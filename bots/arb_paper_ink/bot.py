@@ -35,6 +35,7 @@ L1_FEE_WEI = 1 * 10**12  # OP Stack の L1 データ手数料の目安
 MAX_V2_PAIRS = 400
 TOP_TOKENS = 10
 MAX_LOG_RANGE = 5000
+LOG_WINDOW = 1000          # 1 回の eth_getLogs の範囲（公開 RPC の「block range greater than 1000」に合わせる。両端を含めて 1,000）
 ZERO = "0x" + "00" * 20
 
 
@@ -386,11 +387,28 @@ def tick(c):
         if head - frm > MAX_LOG_RANGE:
             st["log_blocks_skipped"] += head - MAX_LOG_RANGE - frm
             frm = head - MAX_LOG_RANGE
+        # 1,000 ブロックずつ取り、取れた窓まで last_log_block を進める（2026-12-14 02:30 の修正）。
+        # 以前は全範囲を 1 回で取り、どこかで失敗すると周回全体がエラーになり last_log_block も進まず、
+        # 次の周回は範囲がさらに広がって（最大 MAX_LOG_RANGE）また失敗する、を繰り返していた（ink：96 周回中 61 エラー、swap_logs 406 で停止）。
         arbs = []
         if pools and head >= frm:
-            arbs, nlogs = others_arbs({p["addr"]: p for p in pools}, frm, head)
-            st["swap_logs"] += nlogs
-            last_log_block = head
+            pba = {p["addr"]: p for p in pools}
+            for w in range(frm, head + 1, LOG_WINDOW):
+                wto = min(head, w + LOG_WINDOW - 1)
+                try:
+                    a, nlogs = others_arbs(pba, w, wto)
+                except Exception as e:  # noqa: BLE001
+                    k = str(e)[:60]
+                    st["log_errors"] = st.get("log_errors", 0) + 1
+                    ek = st.setdefault("log_error_kinds", {})
+                    ek[k] = ek.get(k, 0) + 1
+                    if len(ek) > 10:
+                        st["log_error_kinds"] = dict(sorted(ek.items(), key=lambda kv: -kv[1])[:10])
+                    st["last_log_error"] = str(e)[:300]
+                    break
+                arbs += a
+                st["swap_logs"] += nlogs
+                last_log_block = wto
         for i, (h, gains, nswap) in enumerate(arbs):
             g_usd = 0.0
             for tok, v in gains.items():

@@ -27,5 +27,6 @@ def step(state):
     _prev.update(cur)
     out.update({"pools": st.get("pools"), "others_arb_tx": st.get("others_arb_tx"),
                 "others_profit_usd": st.get("others_profit_usd"), "max_best_usd": round(st.get("max_best_usd", 0), 4),
-                "last_error": st.get("last_error")})
+                "last_error": st.get("last_error"),
+                "log_errors": st.get("log_errors", 0), "last_log_error": st.get("last_log_error")})
     return out
