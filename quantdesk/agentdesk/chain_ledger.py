@@ -32,7 +32,7 @@ DB = Path(os.environ.get("LEDGER_DB", "state/ledger.db"))
 CHAIN_LIMITS = {
     "ethereum": {"lookback": 6000, "chunk": 1000},
     "arbitrum": {"lookback": 20000, "chunk": 5000},
-    "base": {"lookback": 3000, "chunk": 500},
+    "base": {"lookback": 20000, "chunk": 2000},
 }
 
 

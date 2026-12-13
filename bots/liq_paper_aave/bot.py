@@ -39,7 +39,7 @@ CHAINS = {
     "arbitrum": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
                  "weth": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", "chunk": 5000, "lookback": 40000},
     "base": {"pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
-             "weth": "0x4200000000000000000000000000000000000006", "chunk": 500, "lookback": 6000},
+             "weth": "0x4200000000000000000000000000000000000006", "chunk": 2000, "lookback": 40000},
 }
 
 
