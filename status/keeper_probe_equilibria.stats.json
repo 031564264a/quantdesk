@@ -13,7 +13,7 @@
   },
   "txs": 0,
   "gas_native": 0.0,
-  "last_error": "{'message': 'ranges over 100 blocks are not supported on free plan', 'code': 35}",
+  "last_error": "{'code': -32600, 'message': 'Under the Free tier plan, you can make eth_getLogs requests with up to a 10 block range. Based on your parameters, this block range should work: [0x1962ec2, 0x1962ecb]. Up",
   "top_callers": {},
   "topics": {}
  },
@@ -31,7 +31,7 @@
   },
   "txs": 0,
   "gas_native": 0.0,
-  "last_error": "{'message': 'ranges over 100 blocks are not supported on free plan', 'code': 35}",
+  "last_error": "{'code': -32602, 'message': 'Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode'}",
   "top_callers": {},
   "topics": {}
  },
@@ -54,10 +54,20 @@
   "topics": {}
  },
  "plasma": {
-  "probe": null,
+  "probe": {
+   "has_code": true,
+   "poolLength()": 27,
+   "earmarkIncentive()": 50,
+   "FEE_DENOMINATOR()": null,
+   "estimate_earmark": {
+    "0": 164558,
+    "1": 156497,
+    "2": 160106
+   }
+  },
   "txs": 0,
   "gas_native": 0.0,
-  "last_error": "{'message': 'chain is not available on free plan, please upgrade to paid plan', 'code': 35}",
+  "last_error": null,
   "top_callers": {},
   "topics": {}
  }

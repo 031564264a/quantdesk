@@ -1,10 +1,4 @@
-2026-12-13T13:15:09Z
-qd-bot-arb-ink.service active
-qd-bot-arb-robinhood.service active
-qd-bot-arb-soneium.service active
-qd-bot-atomic-arb.service active
-qd-bot-keeper-aura.service active
-qd-bot-liq-monitor.service active
+2026-12-13T13:30:09Z
 qd-bot-liq-morpho.service active
 qd-bot-liq-paper.service active
 qd-relay.service active
@@ -15,25 +9,24 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:             909         712          62           1         248         197
-mem qd-bot-arb-ink.service 8MB
-mem qd-bot-arb-robinhood.service 8MB
-mem qd-bot-arb-soneium.service 7MB
-mem qd-bot-atomic-arb.service 7MB
-mem qd-bot-keeper-aura.service 1MB
-mem qd-bot-liq-monitor.service 0MB
-mem qd-bot-liq-morpho.service 23MB
-mem qd-bot-liq-paper.service 85MB
-mem qd-relay.service 285MB
-mem qd-runner.service 132MB
-bots_running 8
+Mem:             909         525         142           2         352         383
+mem qd-bot-liq-morpho.service 24MB
+mem qd-bot-liq-paper.service 102MB
+mem qd-relay.service 168MB
+mem qd-runner.service 39MB
+bots_running 2
 -- No entries --
-relay: 6 0 active running 
--- No entries --
-enabled_bots: qd-bot-arb-ink.service qd-bot-arb-robinhood.service qd-bot-arb-soneium.service qd-bot-atomic-arb.service qd-bot-keeper-aura.service qd-bot-liq-monitor.service qd-bot-liq-morpho.service qd-bot-liq-paper.service qd-runner.service 
-Dec 13 13:00:12 ip-172-31-22-67 bash[49170]: restarted qd-bot-arb-ink.service
-Dec 13 13:00:12 ip-172-31-22-67 bash[49170]: restarted qd-bot-arb-robinhood.service
-Dec 13 13:00:12 ip-172-31-22-67 bash[49170]: restarted qd-bot-arb-soneium.service
-Dec 13 13:00:12 ip-172-31-22-67 bash[49170]: restarted qd-bot-atomic-arb.service
-Dec 13 13:00:12 ip-172-31-22-67 bash[49170]: restarted qd-bot-keeper-aura.service
-Dec 13 13:00:13 ip-172-31-22-67 bash[49170]: restarted qd-runner
+relay: 0 0 active running 
+Dec 13 13:15:20 ip-172-31-22-67 systemd[1]: Stopping qd-relay.service - quantdesk RPC relay...
+Dec 13 13:15:20 ip-172-31-22-67 systemd[1]: qd-relay.service: Deactivated successfully.
+Dec 13 13:15:20 ip-172-31-22-67 systemd[1]: Stopped qd-relay.service - quantdesk RPC relay.
+Dec 13 13:15:20 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 5min 32.545s CPU time, 399.9M memory peak, 692.5M memory swap peak.
+Dec 13 13:15:20 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
+enabled_bots: qd-bot-liq-morpho.service qd-bot-liq-paper.service qd-runner.service 
+Dec 13 13:15:12 ip-172-31-22-67 bash[54424]: stopped qd-bot-liq-monitor.service
+Dec 13 13:15:13 ip-172-31-22-67 bash[54424]: stopped qd-bot-atomic-arb.service
+Dec 13 13:15:14 ip-172-31-22-67 bash[54424]: stopped qd-bot-arb-ink.service
+Dec 13 13:15:14 ip-172-31-22-67 bash[54424]: stopped qd-bot-arb-robinhood.service
+Dec 13 13:15:15 ip-172-31-22-67 bash[54424]: stopped qd-bot-arb-soneium.service
+Dec 13 13:15:15 ip-172-31-22-67 bash[54424]: stopped qd-bot-keeper-aura.service
+Dec 13 13:15:20 ip-172-31-22-67 bash[54424]: restarted qd-relay

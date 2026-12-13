@@ -1,0 +1,83 @@
+{
+ "judgements": [
+  {
+   "bot": "arb_paper_celo",
+   "verdict": "fix",
+   "reason": "pools が 0 で RPC のアドレス上限エラー（最大10件）により Swap ログが取れず、機会を測れていない。others_arb_tx が 6 件・利益 0.03 ドルと市場は小さいが、まず計測を成立させる必要がある。",
+   "next_check": "RPC のバッチ上限を回避して pools と swap_logs が 0 でなくなるか、QuoterV2 で検算した verified_polls が出るか"
+  },
+  {
+   "bot": "arb_paper_ink",
+   "verdict": "fix",
+   "reason": "pools は 80 あるが errors 2 と RPC のアドレス上限エラーで swap_logs が 0、機会も 0 で計測不能。出来高 2.4 億ドルの市場なので測れれば価値がある。",
+   "next_check": "RPC エラーを解消して swap_logs と others_arb_tx が取れるか、verified_polls が出るか"
+  },
+  {
+   "bot": "arb_paper_robinhood",
+   "verdict": "wait",
+   "reason": "pools 400・swap_logs 140 と計測は動いており、機会 0 は市場が静かなだけの可能性。ただし others_arb_tx も 0 で競争の実態が未確認。",
+   "next_check": "数日分の polls で verified_polls と others_arb_tx が増えるか、機会が複数周回残るか"
+  },
+  {
+   "bot": "arb_paper_soneium",
+   "verdict": "fix",
+   "reason": "opps 12 はすべて model_only で verified 0、errors 4（100ブロック上限）で検算できておらず、max_best_usd 0.008 ドルはガス代に届かない。推定過大の疑いが強い。",
+   "next_check": "RPC のブロック範囲制限を回避して QuoterV2 検算を通し、ガス控除後の純益がプラスになるか"
+  },
+  {
+   "bot": "atomic_arb_arb1",
+   "verdict": "wait",
+   "reason": "pools 99 で正常稼働だが 4 ポーリングで機会 0。基準データ用の bot であり、機会待ちの段階。",
+   "next_check": "数日分で verified_polls が複数回出るか、同じ循環が数ブロック残るか"
+  },
+  {
+   "bot": "keeper_paper_aura",
+   "verdict": "fix",
+   "reason": "全チェーンで pools 0・claimable_ok 0・earmarks_seen 0 で、ゲージの読み方かアドレスが誤っており機会を一切検出できていない。",
+   "next_check": "BoosterLite とゲージのアドレス・claimable_tokens の読み方が正しいか、pools が 0 でなくなるか"
+  },
+  {
+   "bot": "keeper_paper_convex",
+   "verdict": "fix",
+   "reason": "convex 側は out of gas エラーで cycles 0、aura 側も pools 0・claimable_ok 0 で計測が成立していない。",
+   "next_check": "eth_estimateGas のガス上限設定と Booster アドレスを確認し、cycles と claimable_ok が 0 でなくなるか"
+  },
+  {
+   "bot": "keeper_probe_equilibria",
+   "verdict": "wait",
+   "reason": "probe は has_code true・earmarkIncentive 50 で誰でも呼べる経路があり、sonic は全 estimate 成功。ただし txs 0 で呼び出し実態と競争が未測定。",
+   "next_check": "RPC のブロック範囲制限を回避して txs と top_callers を集め、競争が少ないチェーンがあるか"
+  },
+  {
+   "bot": "liq_monitor_eth",
+   "verdict": "wait",
+   "reason": "1.1 日で清算 0 件、HF<1.05 が 10 件と監視は動いているが機会がまだ来ていない。",
+   "next_check": "数日〜数週間で清算イベントが発生するか、gold の月曜再開時に偏りが出るか"
+  },
+  {
+   "bot": "liq_paper_aave",
+   "verdict": "fix",
+   "reason": "大半のチェーンで RPC 接続エラー（errors 10〜51）と etherscan 無料枠の制限で shots が取れておらず、arbitrum/polygon の open 2 件も検算されていない。",
+   "next_check": "RPC と etherscan の接続を直して shots と lost が記録されるか、open の est_net がガス控除後プラスか"
+  },
+  {
+   "bot": "liq_paper_morpho",
+   "verdict": "wait",
+   "reason": "baseline 1843 に対し shots 1（bad debt）のみで、新規に HF<1 になる機会がまだ来ていない。near_hf_1.05 は複数チェーンに存在する。",
+   "next_check": "価格下落時に shots_positive が出るか、Robinhood/HyperEVM などで open がプラス純益になるか"
+  }
+ ],
+ "summary": "全体に RPC の無料枠制限（アドレス10件・100ブロック上限）と接続エラーで計測が成立していない bot が多く、まず fix が優先。soneium は model_only の機会がガス代に届かず推定過大の疑いが強く、robinhood と morpho は計測は動いており機会待ち。promote に値する bot は現時点で無い。",
+ "at": 1797167895,
+ "model": "deepseek-chat",
+ "usage": {
+  "prompt_tokens": 16529,
+  "completion_tokens": 1304,
+  "total_tokens": 17833,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "prompt_cache_hit_tokens": 0,
+  "prompt_cache_miss_tokens": 16529
+ }
+}
