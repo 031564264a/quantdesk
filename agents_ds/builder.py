@@ -71,8 +71,13 @@ SYSTEM = """あなたは quantdesk の「作り手」（DeepSeek）です。pape
 4. 単位の形：INTERVAL_SEC（300以上）、ENABLED = True、def step(state: dict) -> dict。成績は opportunities（機会の回数）、est_net_usd（ガス代・手数料を引いた推定純益の合計）、positive（推定純益がプラスの回数）、errors を返す。推定は実際の値（Quoter の見積もり、資産ごとのボーナス、ガス価格）で出す。step は60秒以内に終わること。
 5. 良くなったかは数字で決める。manifest.yaml の expectation に、期待値・良い印・悪い印・待っている出来事と、変更前後で比べる指標を書く。
 6. 速さ勝負（数秒を争う）の手口、他人の取引への割り込み、脆弱性の悪用、オラクル操作は作らない。本番の上限は全体10ドル・1回0.50ドル（L2、Ethereum 本体は対象外）。
+調査用の単位（scout）：名前は ds_scout_<対象>。中継の research レーンで公開イベントのログ（清算の LiquidationCall / Liquidate、keeper の Harvest、DEX の Swap など）と、その取引の receipt を読み、
+「同じアドレス（送信者または呼び出し先の契約）が繰り返し利益を出している」ものを見つける。step の戻り値に
+"earners": [{"chain":..., "address":..., "contract":..., "method":"呼んでいる関数や手口", "count_24h":回数, "est_profit_usd_24h":推定利益, "gas_usd_avg":平均ガス代, "speed_race":"yes|no|unknown", "evidence_tx":["0x..."]}]
+を入れる（上位10件まで）。作り手のプログラムがこれを notes/earners/ に自動で書き、次からの「まねる」根拠になる。scout は earner_evidence の代わりに、どのイベントを調べるかを why に書けばよい。
+稼いでいる主体の記録が少ない分野・チェーン（例：L2 の清算、keeper 報酬、オークション）から先に scout を作る。
 出力は JSON だけ：
-{"kind":"new_unit|fix_unit|skip","name":"ds_英小文字と_","why":"日本語2文","earner_evidence":"根拠のノート名・アドレス・関数",
+{"kind":"new_unit|new_scout|fix_unit|skip","name":"ds_英小文字と_（scout は ds_scout_...）","why":"日本語2文","earner_evidence":"根拠のノート名・アドレス・関数",
  "files":{"unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・結論の見込み・前後で比べる指標）"}"""
 
 
@@ -121,12 +126,54 @@ def log(rec):
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def harvest_scouts():
+    """scout の単位が見つけた「稼いでいる主体」を notes/earners/ に書き、commit する（判定役と作り手が読む）。"""
+    sb = ROOT / "runner" / "scoreboard_ds.json"
+    if not sb.exists():
+        return 0
+    try:
+        d = json.loads(sb.read_text())
+    except Exception:  # noqa: BLE001
+        return 0
+    board = d.get("board", {})
+    n = 0
+    ed = ROOT / "notes" / "earners"
+    ed.mkdir(parents=True, exist_ok=True)
+    for unit, v in board.items():
+        if not unit.startswith("ds_scout_") or not isinstance(v, dict):
+            continue
+        for e in (v.get("latest") or {}).get("earners", [])[:10]:
+            addr = str(e.get("address", "")).lower()
+            chain = re.sub(r"[^a-z0-9-]", "", str(e.get("chain", "")).lower())
+            if not re.fullmatch(r"0x[0-9a-f]{40}", addr) or not chain:
+                continue
+            f = ed / f"{chain}-{addr[:10]}.md"
+            body = (f"# {chain} {addr}（scout: {unit}、{jst()} 更新）\n\n"
+                    f"- 手口：{e.get('method','')}（呼び出し先 {e.get('contract','')}）\n"
+                    f"- 直近24時間：{e.get('count_24h','?')} 回、推定利益 {e.get('est_profit_usd_24h','?')} ドル、平均ガス代 {e.get('gas_usd_avg','?')} ドル\n"
+                    f"- 速さ勝負：{e.get('speed_race','unknown')}\n"
+                    f"- 証拠の取引：{', '.join(map(str, (e.get('evidence_tx') or [])[:5]))}\n"
+                    f"- 出典：DeepSeek の scout 単位の自動記録（判定役 Opus が確かめる前の数字）\n")
+            if not f.exists() or "scout:" in f.read_text()[:200]:
+                f.write_text(body)
+                n += 1
+    if n:
+        git("add", "notes/earners")
+        git("-c", "user.name=DeepSeek earner", "-c", "user.email=deepseek@quantdesk.local", "commit", "-qm",
+            f"earn/deepseek: scout の結果から稼いでいる主体 {n} 件を notes/earners に記録")
+        git("push", "-q", "origin", "HEAD:main")
+    return n
+
+
 def main():
     key = os.environ.get("DEEPSEEK_API_KEY", "")
     if not key:
         print("DEEPSEEK_API_KEY がない")
         return
     git("pull", "-q", "--rebase", "origin", "main")
+    harvested = harvest_scouts()
+    if harvested:
+        log({"at": jst(), "result": "earners_recorded", "count": harvested})
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context()}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
@@ -142,7 +189,7 @@ def main():
         return
     rec = {"at": jst(), "kind": out.get("kind"), "name": out.get("name"), "why": out.get("why"),
            "evidence": out.get("earner_evidence"), "usage": usage}
-    if out.get("kind") not in ("new_unit", "fix_unit"):
+    if out.get("kind") not in ("new_unit", "new_scout", "fix_unit"):
         log({**rec, "result": "skip"})
         return
     name = out.get("name", "")
@@ -151,10 +198,13 @@ def main():
             or "unit.py" not in files or any(len(v) > 40000 for v in files.values()):
         log({**rec, "result": "rejected", "reason": "名前かファイルが決まりに合わない"})
         return
-    if out["kind"] == "new_unit" and (ROOT / "bots" / name).exists():
+    if out["kind"] == "new_scout" and not name.startswith("ds_scout_"):
+        log({**rec, "result": "rejected", "reason": "scout の名前は ds_scout_ で始める"})
+        return
+    if out["kind"] in ("new_unit", "new_scout") and (ROOT / "bots" / name).exists():
         log({**rec, "result": "rejected", "reason": "同じ名前の単位がある"})
         return
-    if not out.get("earner_evidence"):
+    if out["kind"] != "new_scout" and not out.get("earner_evidence"):
         log({**rec, "result": "rejected", "reason": "稼いでいる主体の根拠がない（0→1 禁止）"})
         return
     errs = check_code(files["unit.py"])

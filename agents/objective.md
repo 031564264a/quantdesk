@@ -96,3 +96,4 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 - **本番に出すかを決める側 = Opus**（改善ループ）。Opus は新しい bot を作らず、DeepSeek と既存の単位を判定する（promote / fix / wait / demote）。判定は notes/judge/latest.md と notes/judge/YYYY-MM-DD-HHMM.md に書き、DeepSeek はそれを読んで次を作る・直す。demote した ds_ 単位は `bots/<name>/DISABLED` を置いて止める。
 - 原則（CLAUDE.md の4）：0→1 をしない、稼いでいる主体から吸収する／bot に共通ライブラリを持たせない／良くなったかは数字で決め、前後を必ず測る。
 - 検証の結果：Beefy（Base）の 122ドルは harvest の試算で実額 0.03ドル（取れない、notes 03:03）。清算候補2件も取れない（notes 01:50）。
+- （05:35 追記・オーナー決定）**稼いでいる相手の調査も DeepSeek が行う**：DeepSeek は調査用の単位 `ds_scout_*` を作る。scout は中継の research レーンで公開イベントのログと receipt を読み、繰り返し利益を出しているアドレスを `earners` として返す。作り手のプログラムがそれを notes/earners/ に自動で書き（「scout:」と記した未確認の数字）、DeepSeek の次の単位と Opus の判定の根拠になる。Opus は判定のときに、根拠に使われた earners ノートの数字が本物かを確かめる。
