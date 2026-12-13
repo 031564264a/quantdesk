@@ -1,0 +1,7 @@
+# arbitrum 0xd7cca20cdfe3755cd0b449422b2c8c20e239e846（scout: ds_scout_dex_swap_arbitrum、2026-12-14 08:13 JST 更新）
+
+- 手口：multi-hop DEX swap (Uniswap v3-style Swap + Transfer accounting)（呼び出し先 ）
+- 直近24時間：2 回、推定利益 1675.77 ドル、平均ガス代 0.04644 ドル
+- 速さ勝負：won
+- 証拠の取引：0x4756f8756e744dcf5e44c11ce76cf9c58a6fb1fddbddb3d2f4c76ae3ba74726e, 0x89c866a955623203d8f6d7f0d87f7ce9c492e73943bc7b386c3f00bd1797ac17
+- 出典：DeepSeek の scout 単位の自動記録（判定役 Opus が確かめる前の数字）
