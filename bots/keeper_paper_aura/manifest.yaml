@@ -1,0 +1,16 @@
+name: keeper_paper_aura
+author: earner/claude-opus
+category: keeper
+chain: "arbitrum, base, optimism, polygon, gnosis, avalanche (Aura BoosterLite 0x98Ef32edd24e2c92525E59afc4475C1242a30184)"
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 0.5         # live 化しても失うのは失敗時のガス代＋LZ 手数料だけ（ガス上限と msg.value の上限で保証）
+guarantor: gas_only
+legal: "Calls the public earmarkRewards function of Aura Finance BoosterLite, which the protocol pays a published caller incentive for (earmarkIncentive). Uses only public protocol functions; no other user's transaction is involved."
+source: "Aura BoosterLite (aurafinance/aura-contracts tasks/deploy/*-config.ts), Balancer child gauge claimable_tokens, DefiLlama coin prices"
+earner_evidence: "Basescan の BoosterLite 0x98Ef…0184 に Earmark Rewards の呼び出しが 2026-04〜05 に 10 件（呼び出し元 3 者：0xD49C…6A49 が 7 件、0x5452…8bA4、0x123c…e5A3）。うち 2 件は 0.0013〜0.0015 ETH の LZ 手数料付き。5 月以降は呼び出しが見えない（放置の可能性）"
+assumptions: {incentive: "earmarkIncentive / FEE_DENOMINATOR（オンチェーンで読む）", lz_fee_eth: 0.0015, default_gas: 1200000, poll_sec: 900, min_net_usd: 0.05}
+expectation:
+  ev_usd_per_event: 0.3
+  good_signs: ["shot が出て、何時間も誰にも取られない（still_open が増える）チェーンがある", "earmarks_seen が少ない＝呼ぶ人がいない放置チェーンで、claimable_total_bal が積み上がる", "estimate_error が無く needs_value が 0（LZ 手数料なしで呼べる）"]
+  bad_signs: ["claimable_ok が 0（ゲージの読み方が違う）", "shot が数分〜1周回以内に必ず taken になる（常駐 keeper がいる）", "best_net_usd が常にマイナス（BAL 報酬がガス＋LZ 手数料に届かない）"]
+  waiting_for: "ゲージに BAL が貯まり、0.5% の報酬がガス代と LZ 手数料を超えること（数日〜数週間の積み上がり。毎週の Balancer の排出更新の後に増える）"

@@ -6,6 +6,9 @@
   - open      : 10 分たっても誰も取らず HF < 1 のまま → 競争の少ない機会の候補
   - recovered : 誰も清算せず HF が 1 以上に戻った
 推定純益 = 返済額 × (LIF − 1) − ガス代（チェーンごとの目安）。LIF = min(1.15, 1 / (1 − 0.3 × (1 − LLTV)))。
+起動直後の1回目の一覧は「基準（baseline）」として別に数え、模擬送信にしない（以前から HF<1 のまま放置された
+不良債権が多く、機会と取り違えるため）。2回目以降に新しく HF<1 になったものだけを shot とする。
+担保が借入より小さいもの（清算しても返済をまかなえない不良債権）は bad_debt として shot と分けて数える。
 
 注意：API は Morpho の公開 API（api.morpho.org、IP ごとに毎分 750 回まで）。1 サイクル 2〜3 回しか呼ばない。
 GraphQL API は 2027-01-31 に終了予定（Read API へ移行が必要。期限前に改善ループが移行する）。
@@ -73,9 +76,25 @@ def log_event(ev):
         f.write(json.dumps(ev) + "\n")
 
 
+SCHEMA = 2  # 2: 基準（起動時に既にあった HF<1）と新規を分ける
+
+
+def new_chain_stats(cid):
+    return {"chain_id": cid, "baseline": 0, "baseline_bad_debt": 0, "baseline_positive": 0,
+            "shots": 0, "shots_bad_debt": 0, "shots_positive": 0, "lost": 0, "open": 0, "recovered": 0,
+            "positive_open": 0, "est_net_open_usd": 0.0, "est_net_lost_usd": 0.0, "dust": 0, "winners": {},
+            "lost_lag_sec": [], "near_hf_1_05": 0}
+
+
 def main():
     state = load(HERE / "state.json", {"open": {}})
     stats = load(HERE / "stats.json", {"chains": {}, "errors": 0})
+    if stats.get("v") != SCHEMA:
+        # 旧形式の集計は基準と新規が混ざっているので捨てて数え直す（paper.jsonl は残す）
+        log_event({"t": int(time.time()), "event": "reset", "reason": f"schema {stats.get('v')} -> {SCHEMA}"})
+        state = {"open": {}, "baseline": {}, "baseline_done": False}
+        stats = {"v": SCHEMA, "chains": {}, "errors": 0}
+    state.setdefault("baseline", {})
     print(json.dumps({"event": "start", "mode": "paper", "source": API}), flush=True)
     while True:
         now = time.time()
@@ -89,6 +108,7 @@ def main():
                     break
                 skip += 1000
             seen = set()
+            first = not state.get("baseline_done")
             for p in items:
                 st = p.get("state") or {}
                 debt = float(st.get("borrowAssetsUsd") or 0)
@@ -97,12 +117,10 @@ def main():
                 chain = m["morphoBlue"]["chain"]
                 key = f'{chain["id"]}:{m["marketId"]}:{p["user"]["address"].lower()}'
                 seen.add(key)
-                cs = stats["chains"].setdefault(chain["network"], {"chain_id": chain["id"], "shots": 0, "lost": 0,
-                                                                   "open": 0, "recovered": 0, "positive_open": 0,
-                                                                   "est_net_open_usd": 0.0, "est_net_lost_usd": 0.0,
-                                                                   "dust": 0, "winners": {}, "lost_lag_sec": [],
-                                                                   "near_hf_1_05": 0})
+                cs = stats["chains"].setdefault(chain["network"], new_chain_stats(chain["id"]))
                 if debt < MIN_DEBT_USD:
+                    continue
+                if key in state["baseline"]:
                     continue
                 if key in state["open"]:
                     sh = state["open"][key]
@@ -118,13 +136,29 @@ def main():
                 f = lif(lltv)
                 repay = min(debt, coll / f) if coll > 0 else 0.0
                 net = round(repay * (f - 1) - GAS_USD.get(chain["id"], GAS_USD_DEFAULT), 2)
+                bad = coll < debt
+                if first:
+                    state["baseline"][key] = 1
+                    cs["baseline"] += 1
+                    cs["baseline_bad_debt"] += bad
+                    cs["baseline_positive"] += net > 0
+                    continue
+                cs["shots_bad_debt"] += bad
+                cs["shots_positive"] += net > 0
                 state["open"][key] = {"t": now, "est_net": net, "chain": chain["network"], "coll": round(coll, 2),
                                       "debt": round(debt, 2)}
                 cs["shots"] += 1
-                log_event({"t": int(now), "chain": chain["network"], "event": "shot", "key": key,
+                log_event({"t": int(now), "chain": chain["network"], "event": "shot", "key": key, "bad_debt": bad,
                            "hf": p.get("healthFactor"), "debt_usd": round(debt, 2), "coll_usd": round(coll, 2),
                            "lltv": lltv, "lif": round(f, 4), "repay_usd": round(repay, 2), "est_net": net,
                            "pair": f'{(m.get("collateralAsset") or {}).get("symbol")}/{(m.get("loanAsset") or {}).get("symbol")}'})
+            if first:
+                state["baseline_done"] = True
+                log_event({"t": int(now), "event": "baseline", "n": len(state["baseline"]),
+                           "by_chain": {n: c["baseline"] for n, c in stats["chains"].items() if c.get("baseline")}})
+            # 基準のうち一覧から消えたものは外す（後で再び HF<1 になれば新規として数える）
+            for k in [k for k in state["baseline"] if k not in seen]:
+                state["baseline"].pop(k)
             # 2) 一覧から消えた模擬送信の結末：API に清算取引の照会が無いので、ポジションを照会して判定する。
             #    担保が大きく減っていれば「他者が清算した（lost）」、担保がほぼ残っていれば「回復（recovered）」。
             gone = [k for k in state["open"] if k not in seen and now - state["open"][k]["t"] > 120]
@@ -167,6 +201,7 @@ def main():
                     cs["near_hf_1_05"] = cnt.get(n, 0)
             stats["updated"] = int(now)
             stats["open_now"] = len(state["open"])
+            stats["baseline_now"] = len(state["baseline"])
             stats.pop("last_error", None)
         except Exception as e:  # noqa: BLE001
             stats["errors"] = stats.get("errors", 0) + 1

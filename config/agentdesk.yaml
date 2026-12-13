@@ -80,3 +80,5 @@ rpc:
     - {name: fantom_pub0, chains: [fantom], url: "https://fantom-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
     - {name: fantom_pub1, chains: [fantom], url: "https://rpcapi.fantom.network", rps: 3, monthly: 3000000, lanes: [paper, research]}
     - {name: drpc_fantom, chains: [fantom], url: "${DRPC_FANTOM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    # 2026-12-13 追加（arb_paper_robinhood。公開 RPC は枠が小さいので rps を低く）
+    - {name: robinhood_pub0, chains: [robinhood], url: "https://rpc.mainnet.chain.robinhood.com", rps: 2, monthly: 3000000, lanes: [paper, research]}

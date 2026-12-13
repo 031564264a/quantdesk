@@ -1,0 +1,16 @@
+name: arb_paper_robinhood
+author: earner/claude-opus
+category: atomic_arb
+chain: robinhood (Arbitrum Orbit, chain id 4663)
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 0.5         # live 化しても失うのは失敗時のガス代だけ（利益が出なければリバート、ガス上限で保証）
+guarantor: atomic_revert
+legal: "DEX price gaps closed with own funds in one reverting transaction (port of atomic_arb_arb1). Measures other arbitrage transactions only from public Swap logs after they are mined; never orders around other users' trades."
+source: "Uniswap V2 / V3 on Robinhood Chain (factories from Uniswap/sdks sdk-core src/addresses.ts), public RPC rpc.mainnet.chain.robinhood.com"
+earner_evidence: "Robinhood Chain は Morpho の清算で送信者 340・ボーナス約23万ドル（notes/2026-12-13-2045）＝MEV の参加者がいる新しいチェーン。DEX は Uniswap V2/V3・Ramses・Aero（Bitquery）。循環裁定で稼ぐ主体そのものは、この bot の B（Swap ログから他者の循環裁定を数える）で確かめる"
+assumptions: {cap: 0.003, gas_units: "120k + 90k/hop", l1_fee_wei: 2000000000000, poll_sec: 60, max_v2_pairs: 400, top_tokens: 10}
+expectation:
+  ev_usd_per_event: 0.5
+  good_signs: ["verified_polls が 1日に複数回（QuoterV2 で検算してもガス控除後プラス）", "others_arb_tx が多いのに others_bots の数が少ない（少数の主体が独占＝相手が少ない）、または others_arb_tx が少なく自分の機会が残っている", "同じ経路のプラスが複数周回（60秒以上）残る"]
+  bad_signs: ["pools が 0（アドレス違い・RPC 不通）", "others_arb_tx の利益が1日数ドル未満（市場が小さすぎる）", "自分の機会が出ても次の周回には others_arb で取られている（速さ勝負＝infra不足）"]
+  waiting_for: "大口スワップや急変動で Uniswap V2/V3 間に価格差が生じる瞬間（常時）。新しいトークンの上場直後は差が大きい"

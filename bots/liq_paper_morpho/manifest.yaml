@@ -11,5 +11,6 @@ assumptions: {lif: "min(1.15, 1/(1-0.3*(1-lltv)))", gas_usd: {ethereum: 3.0, oth
 expectation:
   ev_usd_per_event: 5
   good_signs: ["open shots with positive estimated net on chains with few liquidators (Robinhood, Flare, Katana, HyperEVM)", "lost shots taken minutes later rather than seconds"]
-  bad_signs: ["every shot lost within seconds to one liquidator", "open shots all negative (too small or bad debt)"]
+  bad_signs: ["every shot lost within seconds to one liquidator", "open shots all negative (too small or bad debt)", "shots_bad_debt close to shots (new HF<1 positions are mostly bad debt, not opportunities)"]
+  note: "since schema v2, positions already below HF 1 at start are counted as baseline (not shots); only newly unhealthy positions are shots"
   waiting_for: "price drops that push borrowers below HF 1; most bonus arrives in crash periods"

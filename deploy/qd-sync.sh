@@ -40,8 +40,8 @@ done
 # 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）
 for f in deploy/qd-bot-*.service; do
   n=$(basename $f)
-  [ -f /etc/systemd/system/$n ] && continue
-  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
+  systemctl is-enabled -q $n 2>/dev/null && continue  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
   if [ "$avail" -lt 150 ]; then echo "skip $n: MemAvailable ${avail}MB" >> $R/wiki/status/services.txt; continue; fi
   cp $f /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now $n && echo "enabled $n"
 done
