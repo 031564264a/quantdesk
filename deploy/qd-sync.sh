@@ -43,7 +43,8 @@ echo "$CHANGED" | grep -q '^runner/runner.py\|^deploy/qd-runner.service' && syst
 for f in deploy/qd-bot-*.service deploy/qd-runner.service; do
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
-  systemctl is-enabled -q $n 2>/dev/null && continue  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  systemctl is-enabled -q $n 2>/dev/null && continue
+  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
   if [ "$avail" -lt 150 ]; then echo "skip $n: MemAvailable ${avail}MB" >> $R/wiki/status/services.txt; continue; fi
   cp $f /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now $n && echo "enabled $n"
   sleep 20   # 起動した bot のメモリが MemAvailable に反映されてから次を判定する（一度に全部起動して足りなくなるのを防ぐ）
