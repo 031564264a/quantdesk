@@ -14,18 +14,22 @@ ROOT = Path(__file__).resolve().parent.parent
 TPL = os.environ.get("DRPC_TEMPLATE", "")
 
 
+def one(url, method):
+    r = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": []}, timeout=10)
+    return int(r.json()["result"], 16)
+
+
 def ask(url):
+    """1件ずつ問い合わせる（dRPC の無料枠はバッチ要求を受け付けないことがある）。"""
     try:
-        r = requests.post(url, json=[{"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []},
-                                     {"jsonrpc": "2.0", "id": 2, "method": "eth_blockNumber", "params": []}], timeout=10)
-        j = r.json()
-        if isinstance(j, list):
-            d = {x["id"]: x.get("result") for x in j}
-            if d.get(1) and d.get(2):
-                return int(d[1], 16), int(d[2], 16)
+        return one(url, "eth_chainId"), one(url, "eth_blockNumber")
     except Exception:  # noqa: BLE001
-        pass
-    return None
+        return None
+
+
+# publicnode の名前が dRPC と違うもの
+PN_ALIAS = {"polygon": "polygon-bor", "avalanche": "avalanche-c-chain", "zksync": "zksync-era", "arbitrum": "arbitrum-one",
+            "harmony-0": "harmony", "kaia": "kaia", "fantom": "fantom", "moonbeam": "moonbeam", "sei": "sei-evm"}
 
 
 def check(net):
@@ -34,7 +38,10 @@ def check(net):
         a = ask(TPL.replace("{net}", net))
         if a:
             out.update(chain_id=a[0], head=a[1], drpc=True)
-    b = ask(f"https://{net}-rpc.publicnode.com")
+    pn = PN_ALIAS.get(net, net)
+    b = ask(f"https://{pn}-rpc.publicnode.com")
+    if b:
+        out["pn_name"] = pn
     if b:
         out.update(chain_id=out.get("chain_id", b[0]), head=out.get("head", b[1]), publicnode=True)
     return out
@@ -53,6 +60,7 @@ def main():
             ok.append(r)
     (ROOT / "config/chains.json").write_text(json.dumps(ok, indent=1))
     print(json.dumps({"candidates": len(nets), "verified": len(ok),
+                      "drpc_ok": sum(1 for r in ok if r.get("drpc")), "publicnode_ok": sum(1 for r in ok if r.get("publicnode")),
                       "missing": [r["net"] for r in res if "chain_id" not in r]}))
     if "--print" in sys.argv:
         print(json.dumps(ok))

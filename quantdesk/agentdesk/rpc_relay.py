@@ -260,7 +260,7 @@ def providers_from_chains(existing: list) -> list:
         if c.get("drpc") and tpl:
             out.append(Provider(f"drpc_{net}", [net], tpl.replace("{net}", net), 5, 3_000_000, ["paper", "research"]))
         if c.get("publicnode"):
-            out.append(Provider(f"pn_{net}", [net], f"https://{net}-rpc.publicnode.com", 3, 3_000_000, ["paper", "research"]))
+            out.append(Provider(f"pn_{net}", [net], f"https://{c.get('pn_name', net)}-rpc.publicnode.com", 3, 3_000_000, ["paper", "research"]))
     return out
 
 
