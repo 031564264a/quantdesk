@@ -6,7 +6,7 @@
 - サービス：qd-relay・qd-runner・qd-bot-liq-paper・qd-bot-liq-morpho はすべて active（qd-sync は実行中）。空きメモリ 305MB。
   中継は 01:15 JST に再起動しており、各単位の last_error の「Connection refused」はその時のもの（以後エラー数は増えていない）。
 - 01:30 JST の status には、01:30〜01:40 JST の push（liq_paper_aave の資産ごとの推定、liq_paper_euler、中継の -32701）はまだ入っていない。
-- DeepSeek（01:24 JST）：promote 1（keeper_paper_beefy）、fix 10、wait 6、demote 1（liq_window_gold）。
+- DeepSeek（01:24 JST）：promote 1（keeper_paper_beefy）、fix 9、wait 6、demote 1（liq_window_gold）。
 
 ## DeepSeek との違い
 - keeper_paper_beefy の promote には同意しない。Base の 114 ドルは callReward の読み違いの疑いが強い（Beefy の呼び出し報酬は収益の 0.05%＝1 回の収益 約 22 万ドルが必要。
