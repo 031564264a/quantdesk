@@ -29,3 +29,8 @@ def test_no_key_does_nothing(monkeypatch, capsys):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     m.main()
     assert "OPENAI_API_KEY" in capsys.readouterr().out
+
+
+def test_parse_json_with_extra_text():
+    m = load()
+    assert m.parse_json('説明\n```json\n{"markdown": "# 判定", "demote_ds": []}\n```')["markdown"] == "# 判定"

@@ -116,3 +116,4 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 - Opus（改善ループ）は ChatGPT の判定を読み、promote 候補の確認（実際の値で）、コードの修正、市場の追加をする。ChatGPT の判定を毎回やり直さない。食い違うときだけ理由を notes に書く。
 - ChatGPT が自分で止められるのは ds_* 単位だけ。既存の bot の停止はオーナーに上げる。
 - OPENAI_API_KEY がまだ無い間は judge.py は何もしない。その間は Opus が従来どおり毎時判定する。
+- （07:45 追記）呼び方は Codex CLI（オーナーの ChatGPT Plus）を優先。qdbot が `codex exec --sandbox read-only` を空のフォルダで動かし、材料は標準入力で渡す。ログインはオーナーが `codex login --device-auth` で行う。API キーは使わない（あれば予備）。

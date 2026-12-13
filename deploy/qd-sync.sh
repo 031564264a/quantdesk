@@ -30,6 +30,8 @@ done
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }
 iptables -C OUTPUT -m owner --uid-owner qdbot -d 169.254.169.254 -j REJECT 2>/dev/null || iptables -I OUTPUT -m owner --uid-owner qdbot -d 169.254.169.254 -j REJECT
 ip6tables -C OUTPUT -m owner --uid-owner qdbot -d fd00:ec2::254 -j REJECT 2>/dev/null || ip6tables -I OUTPUT -m owner --uid-owner qdbot -d fd00:ec2::254 -j REJECT 2>/dev/null
+# ChatGPT 判定役（Codex CLI）のログイン情報の置き場。qdbot だけが読み書きできる（agents_gpt/judge.py）
+mkdir -p /var/lib/qd-codex/work && chown -R qdbot:qdbot /var/lib/qd-codex && chmod 700 /var/lib/qd-codex
 chmod -R g+rwX $R/bots $R/runner 2>/dev/null; chmod g+rx /home/ubuntu
 # 中継の統計（提供元ごとの回数・失敗・平均の遅さ、呼び出し元ごとの回数）
 curl -s -m 10 http://127.0.0.1:8545/ > $R/wiki/status/relay_stats.json 2>/dev/null || true

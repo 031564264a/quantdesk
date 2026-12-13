@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """ChatGPT 判定役（paper_judge/openai）：毎時の成績判定を1回行い、notes/judge/ に書く。
 
+呼び方は2つ（Codex を優先）：
+  1. Codex CLI（オーナーの ChatGPT Plus でログイン、2026-12-14 オーナー決定）。権限の無い利用者 qdbot で
+     `codex exec --sandbox read-only --ephemeral` を空のフォルダで動かす。材料は標準入力で渡すので、Codex はファイルを読まない・書かない。
+     ログイン情報は /var/lib/qd-codex（qdbot だけが読める）。AI はここを読まない。
+  2. OpenAI API（環境変数 OPENAI_API_KEY がある時だけ）。
+
 役割分担（オーナー決定 2026-12-14 07:42）：
   - 作る側 = DeepSeek（agents_ds/builder.py）
   - 毎時の判定 = ChatGPT（このプログラム）。Claude のトークンを節約するため。
@@ -24,6 +30,8 @@ STATUS = ROOT / "wiki" / "status"
 API = "https://api.openai.com/v1/chat/completions"
 MODEL = os.environ.get("OPENAI_MODEL", "gpt-5.4-mini")
 LOG = ROOT / "agents_gpt" / "judge_log.jsonl"
+CODEX_HOME = "/var/lib/qd-codex"
+CODEX_WORK = CODEX_HOME + "/work"
 DS_NAME = re.compile(r"^ds_[a-z0-9_]+$")
 
 
@@ -98,26 +106,63 @@ def log(rec):
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def main():
-    key = os.environ.get("OPENAI_API_KEY", "")
-    if not key:
-        print("OPENAI_API_KEY がない（Secrets Manager の quantdesk/rpc に OPENAI_API_KEY を入れると動く）")
-        return
-    git("pull", "-q", "--rebase", "origin", "main")
+def as_qdbot(*cmd, **kw):
+    return subprocess.run(["sudo", "-n", "-u", "qdbot", "env", f"CODEX_HOME={CODEX_HOME}", "HOME=" + CODEX_HOME, *cmd],
+                          capture_output=True, text=True, **kw)
+
+
+def codex_ready():
+    try:
+        return as_qdbot("codex", "login", "status", timeout=60).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def parse_json(text):
+    """最後のメッセージから JSON を取り出す（前後に文や ``` が付いていても読む）。"""
+    text = text.strip()
+    try:
+        return json.loads(text)
+    except ValueError:
+        a, b = text.find("{"), text.rfind("}")
+        return json.loads(text[a:b + 1])
+
+
+def ask_codex(prompt):
+    p = as_qdbot("codex", "exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check",
+                 "-C", CODEX_WORK, "-", input=prompt, timeout=900)
+    if p.returncode != 0:
+        raise RuntimeError(f"codex exit {p.returncode}: {(p.stderr or '')[-300:]}")
+    return p.stdout, {"backend": "codex"}
+
+
+def ask_api(prompt, key):
     body = {"model": MODEL, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": SYSTEM},
-                         {"role": "user", "content": context() + f"\n\n# この回\n{jst()} の判定。"}]}
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": prompt}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
-        log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
-        return
+        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
     j = r.json()
-    usage = j.get("usage", {})
+    return j["choices"][0]["message"]["content"], {"backend": "api", **j.get("usage", {})}
+
+
+def main():
+    key = os.environ.get("OPENAI_API_KEY", "")
+    use_codex = codex_ready()
+    if not use_codex and not key:
+        print("Codex のログインも OPENAI_API_KEY もない（オーナーが qdbot で codex login --device-auth をすると動く）")
+        return
+    git("pull", "-q", "--rebase", "origin", "main")
+    ctx = context() + f"\n\n# この回\n{jst()} の判定。"
     try:
-        out = json.loads(j["choices"][0]["message"]["content"])
+        if use_codex:
+            text, usage = ask_codex(SYSTEM + "\n\nファイルは読まず、コマンドも実行せず、下の材料だけで判定して、JSON だけを返してください。\n\n" + ctx)
+        else:
+            text, usage = ask_api(ctx, key)
+        out = parse_json(text)
         md = str(out["markdown"]).strip()
     except Exception as e:  # noqa: BLE001
-        log({"at": jst(), "error": f"JSON でない: {e}", "usage": usage})
+        log({"at": jst(), "error": f"{type(e).__name__}: {str(e)[:300]}", "backend": "codex" if use_codex else "api"})
         return
     stopped = []
     for name in out.get("demote_ds") or []:
@@ -126,7 +171,7 @@ def main():
         if DS_NAME.match(name) and d.is_dir() and not (d / "DISABLED").exists():
             (d / "DISABLED").write_text(f"{jst()} ChatGPT 判定役が demote。理由は notes/judge/latest.md\n")
             stopped.append(name)
-    md += f"\n\n---\n判定役：ChatGPT（{MODEL}）。promote は Opus が確かめる候補：{', '.join(out.get('promote_candidates') or []) or 'なし'}。"
+    md += f"\n\n---\n判定役：ChatGPT（{'Codex CLI・ChatGPT Plus' if use_codex else MODEL}）。promote は Opus が確かめる候補：{', '.join(out.get('promote_candidates') or []) or 'なし'}。"
     md += f"\nこの回で止めた ds_ 単位：{', '.join(stopped) or 'なし'}。\n"
     jd = ROOT / "notes" / "judge"
     jd.mkdir(parents=True, exist_ok=True)
