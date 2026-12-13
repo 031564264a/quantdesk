@@ -19,3 +19,9 @@ docs.beefy.finance の strategy-contract・fees breakdown。
 - まねる手口として keeper_paper_beefy を作った（13 チェーン、callReward − ガス代、ガス 0.5 ドル以下だけ数える）。
 - 取れる条件：callReward が L2 のガス代（数セント）を超える時間が、公式 harvester が来る前にあること。
 - 取れない条件：shot が必ず次の周回（15 分）までに taken、または best_net_usd が常にマイナス。
+
+## 追記（2026-12-14 02:10 JST、basescan の 0x03d9964f… のページ）
+- Base でも同じアドレスが動いている：EOA、取引 259,886 件、ETH 残高 0.0278。直近 25 件は Harvest 24 件（16:25〜16:49 の 25 分で 24 件、
+  毎回違う strategy）と Beefy CLM の Move Ticks 1 件。1 件のガス代 0.000004〜0.000025 ETH。名前タグなし。
+- keeper_paper_beefy（Base）で harvest を見つけた strategy の呼び出し元も 9 件がこのアドレス。
+- 結論：Beefy 自身の keeper（CLM の運用も兼ねる）とみてよい。Base では他に 6 つの EOA が交代で harvest している（[[base-0xca732a3d]]）。
