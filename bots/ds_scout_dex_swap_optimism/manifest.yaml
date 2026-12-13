@@ -1,0 +1,16 @@
+name: ds_scout_dex_swap_optimism
+kind: scout
+unit_dir: bots/ds_scout_dex_swap_optimism
+interval_sec: 300
+enabled: true
+chains:
+  - optimism
+description: |
+  Optimism の Uniswap v3 型スワップで繰り返し利益を出している送信者・呼び出し先の契約を調べる
+  （research レーンのみ。署名・送信・鍵・ファイル操作なし）。
+expectation:
+  metric: "24h の strong_txs（正の net）と earners の件数"
+  good: "24h で strong_txs ≥ 3 かつ earners ≥ 1（新規の稼ぎ手が見える）"
+  bad: "strong_txs = 0 のまま、または logs_errors が続く（読み取り失敗）"
+  waiting_for: "Optimism での大きな裁定（急落時やブリッジ差）が出る時間帯"
+  comparison: "ds_scout_dex_swap_base / arbitrum と同じ指標（scanned.candidates, analyzed, strong_txs, earners）で横に並べる"
