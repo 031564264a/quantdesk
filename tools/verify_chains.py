@@ -19,11 +19,22 @@ def one(url, method):
     return int(r.json()["result"], 16)
 
 
-def ask(url):
-    """1件ずつ問い合わせる（dRPC の無料枠はバッチ要求を受け付けないことがある）。"""
+LAST_ERR = {}
+
+
+def ask(url, tag=None):
+    """1件ずつ問い合わせる（dRPC の無料枠はバッチ要求を受け付けないことがある）。失敗の理由は鍵を伏せて残す。"""
     try:
         return one(url, "eth_chainId"), one(url, "eth_blockNumber")
-    except Exception:  # noqa: BLE001
+    except Exception as e:  # noqa: BLE001
+        if tag:
+            msg = str(e)
+            try:
+                r = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}, timeout=10)
+                msg = f"HTTP {r.status_code}: {r.text[:200]}"
+            except Exception:  # noqa: BLE001
+                pass
+            LAST_ERR[tag] = msg.replace(url, "<url>")
         return None
 
 
@@ -35,7 +46,7 @@ PN_ALIAS = {"polygon": "polygon-bor", "avalanche": "avalanche-c-chain", "zksync"
 def check(net):
     out = {"net": net}
     if TPL:
-        a = ask(TPL.replace("{net}", net))
+        a = ask(TPL.replace("{net}", net), tag="drpc:" + net if net in ("arbitrum", "ethereum", "polygon") else None)
         if a:
             out.update(chain_id=a[0], head=a[1], drpc=True)
     pn = PN_ALIAS.get(net, net)
@@ -61,6 +72,7 @@ def main():
     (ROOT / "config/chains.json").write_text(json.dumps(ok, indent=1))
     print(json.dumps({"candidates": len(nets), "verified": len(ok),
                       "drpc_ok": sum(1 for r in ok if r.get("drpc")), "publicnode_ok": sum(1 for r in ok if r.get("publicnode")),
+                      "drpc_errors_sample": LAST_ERR, "template_shape": TPL.split("?")[0].split("/")[2] if TPL else "",
                       "missing": [r["net"] for r in res if "chain_id" not in r]}))
     if "--print" in sys.argv:
         print(json.dumps(ok))
