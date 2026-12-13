@@ -18,6 +18,8 @@ done
 {
   date -u +%FT%TZ
   for s in $(systemctl list-units 'qd-*' --no-legend --plain | awk '{print $1}'); do echo "$s $(systemctl is-active $s)"; done
+  free -m | head -2
+  echo "bots_running $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | wc -l)"
   journalctl -u 'qd-bot-*' --since -15min -p warning --no-pager | tail -n 30
 } > $R/wiki/status/services.txt
 chown -R ubuntu:ubuntu $R/wiki/status $R/wiki/notes
@@ -34,6 +36,14 @@ echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /et
 for s in $(systemctl list-units 'qd-bot-*' --all --no-legend --plain | awk '{print $1}'); do
   dir=$(systemctl show -p WorkingDirectory --value $s | sed "s#^$R/##")
   if echo "$CHANGED" | grep -q "^$dir/\|^deploy/$s"; then systemctl restart $s; echo "restarted $s"; fi
+done
+# 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）
+for f in deploy/qd-bot-*.service; do
+  n=$(basename $f)
+  [ -f /etc/systemd/system/$n ] && continue
+  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
+  if [ "$avail" -lt 150 ]; then echo "skip $n: MemAvailable ${avail}MB" >> $R/wiki/status/services.txt; continue; fi
+  cp $f /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now $n && echo "enabled $n"
 done
 echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^config/agentdesk.yaml' && systemctl restart qd-relay
 exit 0
