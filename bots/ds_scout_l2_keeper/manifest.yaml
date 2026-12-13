@@ -1,0 +1,17 @@
+name: ds_scout_l2_keeper
+kind: scout
+chain: [arbitrum, base, optimism]
+interval_sec: 3600
+enabled: true
+purpose: >
+  L2 で DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・リバランス・決済）から、
+  実際に繰り返し利益を出している主体を見つけ、notes/earners/ に記録する。
+earner_evidence: なし（scout。既存 earners は未確認。本 scout が keeper 分野の根拠を作る）
+expectation:
+  metric: "24h で earners に載る確定プラス主体の数と、その est_profit_usd_24h の合計"
+  expected_value: "数日で 1 件以上の keeper 系 earner（net>gas、全トークン評価で正の値）"
+  good_sign: "earners に net プラスの主体が現れ、その method が keeper 報酬/請求で再現可能"
+  bad_sign: "全 tx が simple/covered で飛ばされ analyzed は多いが found が常に 0、または research レーンの容量切れ（-32005）が続く"
+  waiting_for: "Opus が earners の数字を確認し、まねる単位を作れる状態"
+  compare_before_after: "before: keeper 分野の earners 0 件 → after: 件数と合計利益"
+notes: notes/2026-12-14-keeper-scout.md
