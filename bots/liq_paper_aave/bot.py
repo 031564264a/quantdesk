@@ -1,4 +1,4 @@
-"""liq_paper_aave：Aave v3（Ethereum・Arbitrum・Base）清算の paper 運用。
+"""liq_paper_aave：Aave v3（Ethereum ほか 9 チェーン）清算の paper 運用。
 
 実資金は使わない。借り手のヘルスファクター（HF）が 1 を割った瞬間に「撃っていたら」の
 模擬送信を記録し、その後の結末を判定する。
@@ -40,6 +40,19 @@ CHAINS = {
                  "weth": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", "chunk": 5000, "lookback": 40000},
     "base": {"pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
              "weth": "0x4200000000000000000000000000000000000006", "chunk": 2000, "lookback": 40000},
+    # 競争の少ない L2・別チェーン（2026-12-13 オーナー指示で追加）。native = ガス代の通貨（oracle で USD 換算）
+    "optimism": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+                 "weth": "0x4200000000000000000000000000000000000006", "chunk": 2000, "lookback": 40000},
+    "polygon": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "weth": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
+                "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", "chunk": 2000, "lookback": 40000},
+    "avalanche": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "weth": "0x49D5c2BdFfac6CE2BFdB6640F4F80f226bc10bAB",
+                  "native": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7", "chunk": 2000, "lookback": 40000},
+    "bsc": {"pool": "0x6807dc923806fE8Fd134338EABCA509979a7e0cB", "weth": "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
+            "native": "0xbb4CdB9CBd36B01bD8cBaEBF2De08d9173bc095c", "chunk": 2000, "lookback": 40000},
+    "gnosis": {"pool": "0xb50201558B00496A145fE76f7424749556E326D8", "weth": "0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1",
+               "native": "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d", "chunk": 2000, "lookback": 40000},
+    "scroll": {"pool": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe",
+               "weth": "0x5300000000000000000000000000000000000004", "chunk": 2000, "lookback": 40000},
 }
 
 
@@ -115,11 +128,11 @@ def log_event(ev):
         f.write(json.dumps(ev) + "\n")
 
 
-def eth_usd(chain, cfg):
+def native_usd(chain, cfg):
     if "oracle" not in cfg:
         prov = decode(["address"], call(chain, cfg["pool"], sel("ADDRESSES_PROVIDER()")))[0]
         cfg["oracle"] = decode(["address"], call(chain, prov, sel("getPriceOracle()")))[0]
-    p = decode(["uint256"], call(chain, cfg["oracle"], sel("getAssetPrice(address)") + encode(["address"], [cfg["weth"]])))[0]
+    p = decode(["uint256"], call(chain, cfg["oracle"], sel("getAssetPrice(address)") + encode(["address"], [cfg.get("native", cfg["weth"])])))[0]
     return p / 1e8
 
 
@@ -188,7 +201,7 @@ def main():
                 if full:
                     st["last_full"] = now
                 if ulist:
-                    gas_usd = int(rpc("paper", chain, "eth_gasPrice", []), 16) * GAS_UNITS / 1e18 * eth_usd(chain, cfg)
+                    gas_usd = int(rpc("paper", chain, "eth_gasPrice", []), 16) * GAS_UNITS / 1e18 * native_usd(chain, cfg)
                     res = multicall(chain, [(cfg["pool"], sel("getUserAccountData(address)") + encode(["address"], [u]))
                                             for u in ulist])
                     for u, (ok, ret) in zip(ulist, res):

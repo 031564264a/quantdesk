@@ -1,12 +1,12 @@
 name: liq_paper_aave
 author: earner/claude-opus
 category: liquidation
-chain: [ethereum, arbitrum, base]
+chain: [ethereum, arbitrum, base, optimism, polygon, avalanche, bsc, gnosis, scroll]
 balance_usd: 0
 max_loss_usd: 1.0
 guarantor: flashloan_revert
 legal: "Liquidations of under-collateralized Aave v3 positions as the protocol intends, using a flash loan inside one reverting transaction. Uses only public protocol functions."
-source: "Aave v3 Pool on Ethereum, Arbitrum and Base; borrowers found from Borrow events"
+source: "Aave v3 Pool on 9 chains; borrowers found from Borrow events"
 assumptions: {bonus: 0.05, flash_fee: 0.0005, swap_cost: 0.001, gas_units: 900000, poll_sec: 30}
 expectation:
   ev_usd_per_event: 2

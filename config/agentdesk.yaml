@@ -29,8 +29,15 @@ rpc:
   providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
     - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper]}
     - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [paper, research]}
+    - {name: arb_publicnode, chains: [arbitrum], url: "https://arbitrum-one-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
     # Ethereum / Base: Alchemy は同じキー（URLのホストだけ違う）。過去ログの検索（research）は公開RPCだけに回す
     - {name: alchemy_eth, chains: [ethereum], url: "${ALCHEMY_ETH_URL}", rps: 5, monthly: 300000, lanes: [live, paper]}
     - {name: eth_public, chains: [ethereum], url: "https://ethereum-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
     - {name: alchemy_base, chains: [base], url: "${ALCHEMY_BASE_URL}", rps: 5, monthly: 300000, lanes: [live, paper]}
     - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: op_public, chains: [optimism], url: "https://optimism-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: avax_public, chains: [avalanche], url: "https://avalanche-c-chain-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: bsc_public, chains: [bsc], url: "https://bsc-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: gnosis_public, chains: [gnosis], url: "https://gnosis-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: scroll_public, chains: [scroll], url: "https://scroll-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
