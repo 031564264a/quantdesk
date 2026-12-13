@@ -2,101 +2,105 @@
  "providers": [
   {
    "name": "alchemy",
-   "calls": 12,
+   "calls": 19,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 75.1
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 104.0
   },
   {
    "name": "arb_public",
-   "calls": 4,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 101.7
+   "avg_ms": 128.9
   },
   {
    "name": "arb_publicnode",
-   "calls": 34,
+   "calls": 97,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 121.2
+   "avg_ms": 147.0
   },
   {
    "name": "alchemy_eth",
-   "calls": 13,
+   "calls": 32,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 72.8
+   "avg_ms": 80.8
   },
   {
    "name": "eth_public",
-   "calls": 121,
+   "calls": 315,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 114.6
+   "avg_ms": 113.1
   },
   {
    "name": "alchemy_base",
-   "calls": 23,
+   "calls": 25,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 67.4
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 74.0
   },
   {
    "name": "base_public",
-   "calls": 230,
+   "calls": 583,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 94.3
+   "avg_ms": 97.4
   },
   {
    "name": "op_public",
-   "calls": 12,
+   "calls": 28,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 72.7
+   "avg_ms": 72.2
   },
   {
    "name": "polygon_public",
-   "calls": 118,
+   "calls": 244,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 118.9
+   "avg_ms": 122.7
   },
   {
    "name": "avax_public",
-   "calls": 230,
+   "calls": 533,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 119.2
+   "avg_ms": 112.6
   },
   {
    "name": "bsc_public",
-   "calls": 230,
+   "calls": 512,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 108.7
+   "avg_ms": 110.7
   },
   {
    "name": "gnosis_public",
-   "calls": 22,
+   "calls": 46,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 94.5
+   "avg_ms": 94.7
   },
   {
    "name": "scroll_public",
-   "calls": 73,
+   "calls": 164,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 164.6
+   "avg_ms": 156.7
   },
   {
    "name": "drpc_ethereum",
-   "calls": 121,
+   "calls": 315,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 101.6
+   "avg_ms": 103.7
   },
   {
    "name": "drpc_arbitrum",
@@ -119,17 +123,17 @@
   },
   {
    "name": "drpc_optimism",
-   "calls": 10,
+   "calls": 25,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 65.8
+   "avg_ms": 91.2
   },
   {
    "name": "drpc_polygon",
-   "calls": 117,
+   "calls": 244,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 224.4
+   "avg_ms": 216.7
   },
   {
    "name": "drpc_avalanche",
@@ -152,68 +156,70 @@
   },
   {
    "name": "drpc_gnosis",
-   "calls": 21,
+   "calls": 43,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 93.7
+   "avg_ms": 105.3
   },
   {
    "name": "drpc_scroll",
-   "calls": 73,
+   "calls": 111,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 315.4
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 323.6
   },
   {
    "name": "zksync_pub0",
-   "calls": 13,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 70.6
-  },
-  {
-   "name": "drpc_zksync",
-   "calls": 11,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 35.2
-  },
-  {
-   "name": "sonic_pub0",
-   "calls": 9,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 54.0
-  },
-  {
-   "name": "sonic_pub1",
-   "calls": 9,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 509.6
-  },
-  {
-   "name": "drpc_sonic",
-   "calls": 9,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 246.5
-  },
-  {
-   "name": "celo_pub0",
    "calls": 25,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 177.8
+   "avg_ms": 71.7
+  },
+  {
+   "name": "drpc_zksync",
+   "calls": 23,
+   "remaining": 1.0,
+   "errors": {},
+   "avg_ms": 47.5
+  },
+  {
+   "name": "sonic_pub0",
+   "calls": 21,
+   "remaining": 1.0,
+   "errors": {},
+   "avg_ms": 79.6
+  },
+  {
+   "name": "sonic_pub1",
+   "calls": 21,
+   "remaining": 1.0,
+   "errors": {},
+   "avg_ms": 498.6
+  },
+  {
+   "name": "drpc_sonic",
+   "calls": 20,
+   "remaining": 1.0,
+   "errors": {},
+   "avg_ms": 250.7
+  },
+  {
+   "name": "celo_pub0",
+   "calls": 57,
+   "remaining": 1.0,
+   "errors": {},
+   "avg_ms": 181.2
   },
   {
    "name": "celo_pub1",
-   "calls": 24,
+   "calls": 56,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 5
+    "request_shape": 11
    },
-   "avg_ms": 110.9
+   "avg_ms": 128.1
   },
   {
    "name": "drpc_celo",
@@ -227,38 +233,38 @@
   },
   {
    "name": "linea_pub0",
-   "calls": 12,
+   "calls": 25,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 61.7
+   "avg_ms": 59.3
   },
   {
    "name": "linea_pub1",
-   "calls": 12,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 80.3
+   "avg_ms": 87.6
   },
   {
    "name": "drpc_linea",
-   "calls": 10,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 94.8
+   "avg_ms": 88.2
   },
   {
    "name": "mantle_pub0",
-   "calls": 16,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 57.5
+   "avg_ms": 66.0
   },
   {
    "name": "mantle_pub1",
-   "calls": 16,
+   "calls": 35,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 297.2
+   "avg_ms": 302.7
   },
   {
    "name": "drpc_mantle",
@@ -271,70 +277,70 @@
   },
   {
    "name": "metis_pub0",
-   "calls": 6,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 64.3
+   "avg_ms": 70.8
   },
   {
    "name": "metis_pub1",
-   "calls": 6,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 78.7
+   "avg_ms": 85.5
   },
   {
    "name": "drpc_metis",
-   "calls": 4,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 35.6
+   "avg_ms": 59.9
   },
   {
    "name": "soneium_pub0",
-   "calls": 28,
+   "calls": 64,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 138.6
+   "avg_ms": 139.7
   },
   {
    "name": "soneium_pub1",
-   "calls": 28,
+   "calls": 63,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 1
+    "request_shape": 8
    },
-   "avg_ms": 123.8
+   "avg_ms": 138.1
   },
   {
    "name": "drpc_soneium",
-   "calls": 28,
+   "calls": 63,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 322.8
+   "avg_ms": 313.1
   },
   {
    "name": "plasma_pub0",
-   "calls": 30,
+   "calls": 64,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 51.0
+   "avg_ms": 52.7
   },
   {
    "name": "ink_pub0",
-   "calls": 31,
+   "calls": 70,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 374.1
+   "avg_ms": 369.2
   },
   {
    "name": "ink_pub1",
-   "calls": 31,
+   "calls": 70,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 3
+    "request_shape": 8
    },
-   "avg_ms": 98.4
+   "avg_ms": 108.4
   },
   {
    "name": "drpc_ink",
@@ -356,24 +362,24 @@
   },
   {
    "name": "fantom_pub1",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 341.3
+   "avg_ms": 344.8
   },
   {
    "name": "drpc_fantom",
-   "calls": 5,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 52.2
+   "avg_ms": 75.3
   },
   {
    "name": "robinhood_pub0",
-   "calls": 65,
+   "calls": 140,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 226.0
+   "avg_ms": 249.8
   },
   {
    "name": "hyperevm_pub0",
@@ -384,178 +390,178 @@
   },
   {
    "name": "pn_arbitrum-nova",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 369.9
   },
   {
    "name": "pn_opbnb",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 162.3
   },
   {
    "name": "pn_fraxtal",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 250.4
   },
   {
    "name": "pn_taiko",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 307.1
   },
   {
    "name": "pn_berachain",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 317.7
   },
   {
    "name": "pn_unichain",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 276.5
   },
   {
    "name": "pn_sei",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 302.9
   },
   {
    "name": "pn_hyperliquid",
-   "calls": 64,
+   "calls": 161,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 69.4
+   "avg_ms": 69.1
   },
   {
    "name": "pn_chiliz",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 153.0
   },
   {
    "name": "pn_story",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 215.8
   },
   {
    "name": "pn_pulsechain",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null
+   "avg_ms": 227.9
   },
   {
    "name": "pub_ethereum_0",
-   "calls": 40,
+   "calls": 105,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 435.0
+   "avg_ms": 410.4
   },
   {
    "name": "pub_ethereum_1",
-   "calls": 41,
+   "calls": 105,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 180.5
+   "avg_ms": 181.2
   },
   {
    "name": "pub_ethereum_2",
-   "calls": 41,
+   "calls": 89,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 92.2
+   "avg_ms": 97.6
   },
   {
    "name": "pub_ethereum_3",
-   "calls": 41,
+   "calls": 105,
    "remaining": 1.0,
    "errors": {
-    "timeout": 1
+    "timeout": 4
    },
-   "avg_ms": 273.4
+   "avg_ms": 258.0
   },
   {
    "name": "pub_base_0",
-   "calls": 77,
+   "calls": 195,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 216.1
+   "avg_ms": 194.0
   },
   {
    "name": "pub_base_1",
-   "calls": 77,
+   "calls": 195,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 201.4
+   "avg_ms": 213.8
   },
   {
    "name": "pub_base_2",
-   "calls": 77,
+   "calls": 194,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 741.6
+   "avg_ms": 830.8
   },
   {
    "name": "pub_base_3",
-   "calls": 77,
+   "calls": 194,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 161.7
+   "avg_ms": 158.2
   },
   {
    "name": "pub_bsc_0",
-   "calls": 77,
+   "calls": 172,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 66.1
+   "avg_ms": 61.3
   },
   {
    "name": "pub_bsc_1",
-   "calls": 7,
+   "calls": 16,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 6
+    "rate_limited": 12
    },
-   "avg_ms": 43.0
+   "avg_ms": 84.1
   },
   {
    "name": "pub_bsc_2",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 6
+    "rate_limited": 12
    },
-   "avg_ms": 47.9
+   "avg_ms": 81.0
   },
   {
    "name": "pub_bsc_3",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 6
+    "rate_limited": 12
    },
-   "avg_ms": 61.1
+   "avg_ms": 87.7
   },
   {
    "name": "pub_ink_0",
@@ -568,31 +574,31 @@
   },
   {
    "name": "pub_ink_2",
-   "calls": 11,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 94.3
+   "avg_ms": 117.8
   },
   {
    "name": "pub_ink_3",
-   "calls": 11,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 642.6
+   "avg_ms": 630.1
   },
   {
    "name": "pub_arbitrum_0",
-   "calls": 12,
+   "calls": 33,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 91.8
+   "avg_ms": 124.8
   },
   {
    "name": "pub_arbitrum_1",
-   "calls": 12,
+   "calls": 33,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 174.7
+   "avg_ms": 211.4
   },
   {
    "name": "pub_arbitrum_2",
@@ -605,10 +611,12 @@
   },
   {
    "name": "pub_arbitrum_3",
-   "calls": 12,
+   "calls": 33,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 196.9
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 192.4
   },
   {
    "name": "pub_monad_0",
@@ -640,17 +648,19 @@
   },
   {
    "name": "pub_optimism_0",
-   "calls": 4,
+   "calls": 9,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 92.2
+   "errors": {
+    "rate_limited": 1
+   },
+   "avg_ms": 141.0
   },
   {
    "name": "pub_optimism_1",
-   "calls": 4,
+   "calls": 9,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 148.0
+   "avg_ms": 162.9
   },
   {
    "name": "pub_optimism_3",
@@ -663,12 +673,12 @@
   },
   {
    "name": "pub_avalanche_0",
-   "calls": 22,
+   "calls": 50,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 4
+    "rate_limited": 10
    },
-   "avg_ms": 298.0
+   "avg_ms": 232.1
   },
   {
    "name": "pub_avalanche_1",
@@ -681,10 +691,10 @@
   },
   {
    "name": "pub_avalanche_3",
-   "calls": 77,
+   "calls": 178,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 92.7
+   "avg_ms": 90.2
   },
   {
    "name": "pub_arc_0",
@@ -725,31 +735,33 @@
   },
   {
    "name": "pub_polygon_1",
-   "calls": 39,
+   "calls": 82,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 281.0
+   "errors": {
+    "rate_limited": 1
+   },
+   "avg_ms": 243.0
   },
   {
    "name": "pub_polygon_2",
-   "calls": 39,
+   "calls": 82,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 126.3
+   "avg_ms": 128.1
   },
   {
    "name": "pub_polygon_3",
-   "calls": 39,
+   "calls": 81,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 381.5
+   "avg_ms": 382.2
   },
   {
    "name": "pub_plasma_1",
-   "calls": 10,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 576.7
+   "avg_ms": 656.0
   },
   {
    "name": "pub_okb_0",
@@ -867,10 +879,10 @@
   },
   {
    "name": "pub_mantle_1",
-   "calls": 6,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 97.4
+   "avg_ms": 81.2
   },
   {
    "name": "pub_tempo-presto_0",
@@ -888,12 +900,12 @@
   },
   {
    "name": "pub_gnosis_1",
-   "calls": 8,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 3
    },
-   "avg_ms": 305.8
+   "avg_ms": 254.7
   },
   {
    "name": "pub_gnosis_2",
@@ -906,10 +918,10 @@
   },
   {
    "name": "pub_gnosis_3",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 127.1
+   "avg_ms": 111.3
   },
   {
    "name": "pub_cro_0",
@@ -1123,17 +1135,17 @@
   },
   {
    "name": "pub_linea_0",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 185.6
+   "avg_ms": 158.9
   },
   {
    "name": "pub_linea_2",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 130.9
+   "avg_ms": 125.3
   },
   {
    "name": "pub_linea_3",
@@ -1251,24 +1263,24 @@
   },
   {
    "name": "pub_sonic_0",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 185.3
+   "avg_ms": 207.7
   },
   {
    "name": "pub_sonic_2",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 128.6
+   "avg_ms": 143.5
   },
   {
    "name": "pub_sonic_3",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 140.7
+   "avg_ms": 136.7
   },
   {
    "name": "pub_etlk_0",
@@ -1342,24 +1354,26 @@
   },
   {
    "name": "pub_celo_1",
-   "calls": 8,
+   "calls": 19,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 76.4
+   "avg_ms": 115.0
   },
   {
    "name": "pub_celo_2",
-   "calls": 8,
+   "calls": 13,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 281.9
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 293.8
   },
   {
    "name": "pub_celo_3",
-   "calls": 8,
+   "calls": 19,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 380.7
+   "avg_ms": 493.3
   },
   {
    "name": "pub_fluent_0",
@@ -1426,26 +1440,26 @@
   },
   {
    "name": "pub_soneium_1",
-   "calls": 10,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 165.9
+   "avg_ms": 179.3
   },
   {
    "name": "pub_soneium_2",
-   "calls": 10,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 315.1
+   "avg_ms": 294.1
   },
   {
    "name": "pub_soneium_3",
-   "calls": 9,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 14
    },
-   "avg_ms": 165.7
+   "avg_ms": 152.5
   },
   {
    "name": "pub_reya_0",
@@ -1456,24 +1470,24 @@
   },
   {
    "name": "pub_zksync_1",
-   "calls": 5,
+   "calls": 9,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 145.9
+   "avg_ms": 147.7
   },
   {
    "name": "pub_zksync_2",
-   "calls": 4,
+   "calls": 9,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 125.9
+   "avg_ms": 139.7
   },
   {
    "name": "pub_zksync_3",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 129.9
+   "avg_ms": 125.4
   },
   {
    "name": "pub_megaeth_0",
@@ -1610,24 +1624,24 @@
   },
   {
    "name": "pub_scroll_1",
-   "calls": 24,
+   "calls": 55,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 173.4
+   "avg_ms": 171.5
   },
   {
    "name": "pub_scroll_2",
-   "calls": 24,
+   "calls": 55,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 2194.0
+   "avg_ms": 2100.1
   },
   {
    "name": "pub_scroll_3",
-   "calls": 24,
+   "calls": 55,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 337.4
+   "avg_ms": 336.3
   },
   {
    "name": "pub_kub_0",
@@ -1743,28 +1757,28 @@
   },
   {
    "name": "pub_fantom_0",
-   "calls": 3,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 5
    },
-   "avg_ms": 43.3
+   "avg_ms": 43.1
   },
   {
    "name": "pub_fantom_1",
-   "calls": 3,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 219.8
+   "avg_ms": 316.9
   },
   {
    "name": "pub_fantom_3",
-   "calls": 2,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 2
    },
-   "avg_ms": 158.4
+   "avg_ms": 260.1
   },
   {
    "name": "pub_gatelayer_0",
@@ -1782,19 +1796,19 @@
   },
   {
    "name": "pub_metis_0",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2
+    "rate_limited": 4
    },
-   "avg_ms": 38.7
+   "avg_ms": 38.9
   },
   {
    "name": "pub_metis_3",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 62.2
+   "avg_ms": 61.6
   },
   {
    "name": "pub_telosevm_0",
@@ -2659,229 +2673,252 @@
   }
  ],
  "usage": {
-  "paper:alchemy_eth": 13,
-  "research:eth_public": 26,
+  "paper:alchemy_eth": 32,
+  "research:eth_public": 50,
   "research:pub_ethereum_0": 1,
-  "research:pub_ethereum_1": 14,
-  "paper:drpc_ethereum": 121,
-  "paper:pub_ethereum_2": 17,
-  "paper:pub_ethereum_3": 32,
-  "paper:eth_public": 95,
-  "paper:pub_ethereum_0": 39,
-  "paper:pub_ethereum_1": 27,
-  "paper:alchemy": 12,
-  "research:arb_public": 3,
-  "research:arb_publicnode": 6,
-  "research:pub_arbitrum_0": 4,
+  "research:pub_ethereum_1": 25,
+  "paper:drpc_ethereum": 315,
+  "paper:pub_ethereum_2": 43,
+  "paper:pub_ethereum_3": 79,
+  "paper:eth_public": 265,
+  "paper:pub_ethereum_0": 104,
+  "paper:pub_ethereum_1": 80,
+  "paper:alchemy": 19,
+  "research:arb_public": 4,
+  "research:arb_publicnode": 13,
+  "research:pub_arbitrum_0": 10,
   "paper:drpc_arbitrum": 10,
-  "paper:pub_arbitrum_1": 12,
+  "paper:pub_arbitrum_1": 32,
   "paper:pub_arbitrum_2": 3,
-  "paper:pub_arbitrum_3": 11,
-  "paper:arb_publicnode": 28,
-  "paper:pub_arbitrum_0": 8,
-  "paper:alchemy_base": 23,
-  "research:base_public": 11,
-  "research:pub_base_0": 3,
+  "paper:pub_arbitrum_3": 32,
+  "paper:arb_publicnode": 84,
+  "paper:pub_arbitrum_0": 23,
+  "paper:alchemy_base": 25,
+  "research:base_public": 24,
+  "research:pub_base_0": 7,
   "paper:drpc_base": 16,
-  "paper:pub_base_1": 76,
-  "paper:pub_base_2": 72,
-  "paper:pub_base_3": 70,
-  "paper:base_public": 219,
-  "paper:pub_base_0": 74,
-  "paper:op_public": 5,
-  "research:pub_optimism_0": 3,
-  "research:pub_optimism_1": 3,
-  "paper:polygon_public": 113,
+  "paper:pub_base_1": 194,
+  "paper:pub_base_2": 183,
+  "paper:pub_base_3": 182,
+  "paper:base_public": 559,
+  "paper:pub_base_0": 188,
+  "paper:op_public": 13,
+  "research:pub_optimism_0": 6,
+  "research:pub_optimism_1": 6,
+  "paper:polygon_public": 236,
   "research:pub_polygon_0": 2,
-  "research:pub_polygon_1": 2,
-  "paper:drpc_polygon": 117,
-  "paper:pub_polygon_2": 37,
-  "paper:celo_pub0": 20,
-  "paper:ink_pub0": 24,
-  "paper:soneium_pub0": 22,
-  "paper:robinhood_pub0": 65,
-  "paper:pub_polygon_3": 37,
-  "paper:celo_pub1": 20,
-  "paper:soneium_pub1": 21,
+  "research:pub_polygon_1": 6,
+  "paper:drpc_polygon": 244,
+  "paper:pub_polygon_2": 75,
+  "paper:celo_pub0": 48,
+  "paper:ink_pub0": 54,
+  "paper:soneium_pub0": 53,
+  "paper:robinhood_pub0": 140,
+  "paper:pub_polygon_3": 77,
+  "paper:celo_pub1": 47,
+  "paper:soneium_pub1": 51,
   "paper:drpc_celo": 13,
-  "paper:drpc_soneium": 28,
-  "paper:pub_celo_1": 4,
-  "paper:ink_pub1": 26,
+  "paper:drpc_soneium": 63,
+  "paper:pub_celo_1": 12,
+  "paper:ink_pub1": 60,
   "paper:drpc_ink": 7,
   "paper:pub_ink_0": 3,
-  "paper:pub_soneium_1": 8,
-  "paper:pub_soneium_2": 9,
+  "paper:pub_soneium_1": 17,
+  "paper:pub_soneium_2": 18,
   "paper:pub_polygon_0": 7,
-  "paper:pub_polygon_1": 37,
-  "paper:avax_public": 224,
-  "research:pub_avalanche_0": 5,
+  "paper:pub_polygon_1": 76,
+  "paper:avax_public": 519,
+  "research:pub_avalanche_0": 9,
   "research:pub_avalanche_1": 1,
   "paper:drpc_avalanche": 12,
-  "paper:pub_avalanche_3": 77,
-  "paper:pub_avalanche_0": 17,
+  "paper:pub_avalanche_3": 178,
+  "paper:pub_avalanche_0": 41,
   "paper:pub_avalanche_1": 4,
-  "paper:bsc_public": 218,
-  "research:pub_bsc_0": 3,
-  "research:pub_bsc_1": 5,
-  "research:pub_bsc_2": 5,
-  "research:pub_bsc_3": 5,
-  "research:bsc_public": 12,
+  "paper:bsc_public": 488,
+  "research:pub_bsc_0": 6,
+  "research:pub_bsc_1": 8,
+  "research:pub_bsc_2": 8,
+  "research:pub_bsc_3": 8,
+  "research:bsc_public": 24,
   "paper:drpc_bsc": 8,
-  "paper:pub_bsc_0": 74,
-  "paper:gnosis_public": 10,
-  "research:pub_gnosis_1": 7,
+  "paper:pub_bsc_0": 166,
+  "paper:gnosis_public": 16,
+  "research:pub_gnosis_1": 12,
   "research:pub_gnosis_2": 1,
-  "research:pub_gnosis_3": 6,
-  "paper:drpc_gnosis": 21,
-  "paper:scroll_public": 69,
-  "research:pub_scroll_1": 4,
-  "research:pub_scroll_2": 3,
-  "paper:drpc_scroll": 73,
-  "paper:pub_scroll_3": 23,
-  "paper:pub_scroll_1": 20,
-  "paper:pub_scroll_2": 21,
-  "paper:zksync_pub0": 1,
-  "research:pub_zksync_1": 5,
-  "research:pub_zksync_2": 4,
-  "paper:sonic_pub0": 6,
-  "research:sonic_pub1": 6,
+  "research:pub_gnosis_3": 10,
+  "paper:drpc_gnosis": 43,
+  "paper:scroll_public": 156,
+  "research:pub_scroll_1": 7,
+  "research:pub_scroll_2": 7,
+  "paper:drpc_scroll": 111,
+  "paper:pub_scroll_3": 53,
+  "paper:pub_scroll_1": 48,
+  "paper:pub_scroll_2": 48,
+  "paper:zksync_pub0": 2,
+  "research:pub_zksync_1": 9,
+  "research:pub_zksync_2": 9,
+  "paper:sonic_pub0": 12,
+  "research:sonic_pub1": 12,
   "research:pub_sonic_0": 3,
-  "paper:drpc_sonic": 9,
-  "paper:pub_sonic_2": 3,
-  "paper:pub_sonic_3": 3,
-  "paper:pub_celo_2": 7,
-  "research:pub_celo_3": 3,
-  "research:celo_pub0": 5,
-  "research:celo_pub1": 4,
-  "paper:linea_pub0": 3,
-  "research:linea_pub1": 9,
-  "research:pub_linea_0": 3,
-  "paper:mantle_pub0": 11,
-  "research:mantle_pub1": 7,
+  "paper:drpc_sonic": 20,
+  "paper:pub_sonic_2": 7,
+  "paper:pub_sonic_3": 7,
+  "paper:pub_celo_2": 11,
+  "research:pub_celo_3": 4,
+  "research:celo_pub0": 9,
+  "research:celo_pub1": 9,
+  "paper:linea_pub0": 8,
+  "research:linea_pub1": 17,
+  "research:pub_linea_0": 7,
+  "paper:mantle_pub0": 26,
+  "research:mantle_pub1": 14,
   "research:pub_mantle_0": 1,
-  "research:pub_mantle_1": 1,
+  "research:pub_mantle_1": 3,
   "paper:drpc_mantle": 4,
-  "paper:mantle_pub1": 9,
+  "paper:mantle_pub1": 21,
   "paper:metis_pub0": 1,
-  "research:metis_pub1": 5,
-  "research:pub_metis_0": 2,
-  "research:pub_metis_3": 2,
-  "paper:pub_soneium_3": 8,
-  "research:soneium_pub0": 6,
-  "research:soneium_pub1": 7,
-  "paper:plasma_pub0": 18,
+  "research:metis_pub1": 8,
+  "research:pub_metis_0": 4,
+  "research:pub_metis_3": 4,
+  "paper:pub_soneium_3": 18,
+  "research:soneium_pub0": 11,
+  "research:soneium_pub1": 12,
+  "paper:plasma_pub0": 40,
   "research:pub_plasma_1": 4,
-  "research:plasma_pub0": 12,
-  "paper:pub_plasma_1": 6,
-  "paper:pub_ink_2": 8,
-  "research:pub_ink_3": 2,
-  "research:ink_pub0": 7,
+  "research:plasma_pub0": 24,
+  "paper:pub_plasma_1": 19,
+  "paper:pub_ink_2": 19,
+  "research:pub_ink_3": 4,
+  "research:ink_pub0": 16,
   "paper:fantom_pub0": 1,
   "paper:fantom_pub1": 1,
-  "research:pub_fantom_0": 3,
-  "research:pub_fantom_1": 3,
-  "research:pub_fantom_3": 2,
-  "research:pub_ethereum_2": 24,
-  "research:pub_ethereum_3": 9,
-  "research:gnosis_public": 12,
-  "paper:drpc_zksync": 11,
-  "research:pub_zksync_3": 4,
-  "research:zksync_pub0": 12,
-  "paper:drpc_linea": 10,
-  "research:pub_linea_2": 3,
+  "research:pub_fantom_0": 5,
+  "research:pub_fantom_1": 5,
+  "research:pub_fantom_3": 5,
+  "research:pub_ethereum_2": 46,
+  "research:pub_ethereum_3": 26,
+  "research:gnosis_public": 30,
+  "paper:drpc_zksync": 23,
+  "research:pub_zksync_3": 8,
+  "research:zksync_pub0": 23,
+  "paper:drpc_linea": 23,
+  "research:pub_linea_2": 7,
   "research:pub_linea_3": 1,
-  "research:linea_pub0": 9,
+  "research:linea_pub0": 17,
   "research:pub_base_1": 1,
-  "research:pub_base_2": 5,
-  "research:pub_base_3": 7,
-  "paper:drpc_optimism": 10,
+  "research:pub_base_2": 11,
+  "research:pub_base_3": 12,
+  "paper:drpc_optimism": 25,
   "research:pub_optimism_3": 2,
-  "research:op_public": 7,
-  "research:polygon_public": 5,
-  "research:avax_public": 6,
-  "research:pub_scroll_3": 1,
-  "paper:pub_celo_3": 5,
-  "research:sonic_pub0": 3,
-  "paper:sonic_pub1": 3,
-  "research:pub_celo_1": 4,
-  "paper:linea_pub1": 3,
-  "research:mantle_pub0": 5,
-  "paper:drpc_metis": 4,
-  "research:metis_pub0": 5,
-  "research:pub_soneium_1": 2,
-  "research:ink_pub1": 5,
-  "paper:drpc_fantom": 5,
-  "research:fantom_pub1": 6,
-  "paper:pub_bsc_1": 2,
-  "paper:pub_bsc_2": 2,
-  "paper:pub_bsc_3": 2,
-  "paper:pub_mantle_1": 5,
+  "research:op_public": 15,
+  "research:polygon_public": 8,
+  "research:avax_public": 14,
+  "research:pub_scroll_3": 2,
+  "paper:pub_celo_3": 15,
+  "research:sonic_pub0": 9,
+  "paper:sonic_pub1": 9,
+  "research:pub_celo_1": 7,
+  "paper:linea_pub1": 7,
+  "research:mantle_pub0": 10,
+  "paper:drpc_metis": 10,
+  "research:metis_pub0": 10,
+  "research:pub_soneium_1": 4,
+  "research:ink_pub1": 10,
+  "paper:drpc_fantom": 12,
+  "research:fantom_pub1": 14,
+  "paper:pub_bsc_1": 8,
+  "paper:pub_bsc_2": 7,
+  "paper:pub_bsc_3": 7,
+  "paper:pub_mantle_1": 9,
   "paper:pub_linea_0": 1,
-  "paper:pn_hyperliquid": 64,
+  "paper:pn_hyperliquid": 161,
   "research:pub_arbitrum_2": 1,
   "research:pub_arbitrum_3": 1,
-  "research:scroll_public": 4,
-  "paper:pub_ink_3": 9,
+  "research:scroll_public": 8,
+  "paper:pub_ink_3": 19,
   "paper:pub_linea_2": 1,
-  "research:pub_ink_2": 3,
-  "paper:pub_optimism_0": 1,
-  "research:pub_polygon_2": 2,
-  "paper:pub_gnosis_1": 1,
-  "paper:arb_public": 1,
-  "paper:pub_gnosis_3": 1,
-  "paper:pub_optimism_1": 1,
-  "research:pub_polygon_3": 2,
-  "research:pub_celo_2": 1,
-  "paper:metis_pub1": 1,
-  "research:pub_soneium_2": 1,
-  "research:pub_soneium_3": 1
+  "research:pub_ink_2": 5,
+  "paper:pub_optimism_0": 3,
+  "research:pub_polygon_2": 7,
+  "paper:pub_gnosis_1": 3,
+  "paper:arb_public": 6,
+  "paper:pub_gnosis_3": 5,
+  "paper:pub_optimism_1": 3,
+  "research:pub_polygon_3": 4,
+  "research:pub_celo_2": 2,
+  "paper:metis_pub1": 2,
+  "research:pub_soneium_2": 3,
+  "research:pub_soneium_3": 3,
+  "paper:pn_arbitrum-nova": 1,
+  "paper:pn_opbnb": 1,
+  "paper:pn_fraxtal": 1,
+  "paper:pn_taiko": 1,
+  "paper:pn_berachain": 1,
+  "paper:pn_unichain": 1,
+  "paper:pn_sei": 1,
+  "paper:pub_sonic_0": 4,
+  "paper:pn_chiliz": 1,
+  "paper:pn_story": 1,
+  "paper:pn_pulsechain": 1,
+  "research:pub_arbitrum_1": 1
  },
  "denied": {
-  "paper": 276
+  "paper": 696,
+  "research": 3
  },
- "cache_hits": 25,
- "cache_entries": 38,
+ "cache_hits": 71,
+ "cache_entries": 66,
  "callers": {
-  "unknown:paper:ethereum": 363,
-  "unknown:research:ethereum": 73,
-  "unknown:paper:arbitrum": 84,
-  "unknown:research:arbitrum": 14,
-  "unknown:paper:base": 550,
-  "unknown:research:base": 26,
-  "unknown:paper:optimism": 17,
-  "unknown:research:optimism": 14,
-  "unknown:paper:polygon": 348,
-  "unknown:research:polygon": 12,
-  "unknown:paper:celo": 62,
-  "unknown:paper:ink": 74,
-  "unknown:paper:soneium": 93,
-  "unknown:paper:robinhood": 65,
-  "unknown:paper:avalanche": 328,
-  "unknown:research:avalanche": 12,
-  "unknown:paper:bsc": 300,
-  "unknown:research:bsc": 15,
-  "unknown:paper:gnosis": 33,
-  "unknown:research:gnosis": 24,
-  "unknown:paper:scroll": 206,
-  "unknown:research:scroll": 12,
-  "unknown:paper:zksync": 12,
-  "unknown:research:zksync": 25,
-  "unknown:paper:sonic": 24,
-  "unknown:research:sonic": 12,
-  "unknown:research:celo": 17,
-  "unknown:paper:linea": 18,
-  "unknown:research:linea": 24,
-  "unknown:paper:mantle": 28,
-  "unknown:research:mantle": 13,
-  "unknown:paper:metis": 6,
-  "unknown:research:metis": 12,
-  "unknown:research:soneium": 16,
-  "unknown:paper:plasma": 24,
-  "unknown:research:plasma": 16,
-  "unknown:research:ink": 17,
-  "unknown:paper:fantom": 6,
-  "unknown:research:fantom": 10,
-  "unknown:paper:hyperliquid": 64
+  "unknown:paper:ethereum": 957,
+  "unknown:research:ethereum": 146,
+  "unknown:paper:arbitrum": 213,
+  "unknown:research:arbitrum": 29,
+  "unknown:paper:base": 1351,
+  "unknown:research:base": 54,
+  "unknown:paper:optimism": 44,
+  "unknown:research:optimism": 28,
+  "unknown:paper:polygon": 719,
+  "unknown:research:polygon": 25,
+  "unknown:paper:celo": 134,
+  "unknown:paper:ink": 159,
+  "unknown:paper:soneium": 201,
+  "unknown:paper:robinhood": 140,
+  "unknown:paper:avalanche": 742,
+  "unknown:research:avalanche": 24,
+  "unknown:paper:bsc": 670,
+  "unknown:research:bsc": 30,
+  "unknown:paper:gnosis": 67,
+  "unknown:research:gnosis": 49,
+  "unknown:paper:scroll": 415,
+  "unknown:research:scroll": 24,
+  "unknown:paper:zksync": 25,
+  "unknown:research:zksync": 49,
+  "unknown:paper:sonic": 59,
+  "unknown:research:sonic": 24,
+  "unknown:research:celo": 30,
+  "unknown:paper:linea": 40,
+  "unknown:research:linea": 48,
+  "unknown:paper:mantle": 59,
+  "unknown:research:mantle": 27,
+  "unknown:paper:metis": 13,
+  "unknown:research:metis": 22,
+  "unknown:research:soneium": 30,
+  "unknown:paper:plasma": 59,
+  "unknown:research:plasma": 28,
+  "unknown:research:ink": 35,
+  "unknown:paper:fantom": 13,
+  "unknown:research:fantom": 22,
+  "unknown:paper:hyperliquid": 161,
+  "unknown:paper:arbitrum-nova": 1,
+  "unknown:paper:opbnb": 1,
+  "unknown:paper:fraxtal": 1,
+  "unknown:paper:taiko": 1,
+  "unknown:paper:berachain": 1,
+  "unknown:paper:unichain": 1,
+  "unknown:paper:sei": 1,
+  "unknown:paper:chiliz": 1,
+  "unknown:paper:story": 1,
+  "unknown:paper:pulsechain": 1
  },
  "chains": [
   "0g",
