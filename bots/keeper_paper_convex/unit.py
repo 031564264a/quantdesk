@@ -1,4 +1,4 @@
-"""keeper_paper_convex（runner の単位）：Ethereum の Convex Booster と Aura Booster の earmarkRewards を paper で見張る。
+"""keeper_paper_convex（runner の単位）：Ethereum の Convex Booster の earmarkRewards を paper で見張る（Aura は 2026-12-13 に外した）。
 
 仕組み：Booster.earmarkRewards(pid) は誰でも呼べる。呼ぶと、そのプールのゲージに貯まった報酬（Convex は CRV、Aura は BAL）を
 受け取り、呼んだ人（msg.sender）に earmarkIncentive / FEE_DENOMINATOR を払う（keeper 報酬）。失うのはガス代だけ（gas_only）。
@@ -32,8 +32,12 @@ MIN_NET_USD = 0.5
 DEFAULT_GAS = 900_000
 TARGETS = {  # name: (Booster, 報酬トークンの coingecko id)
     "convex": ("0xF403C135812408BFbE8713b5A23a04b3D48AAE31", "curve-dao-token"),
-    "aura": ("0xA57b8d98dAE62B26Ec3bcC4a365338157060B234", "balancer"),
+    # aura は外した（2026-12-13）：Aura は AIP-78（2026-04-12 可決）で引き出しのみのモードに入り、earmark の対象が無い
+    # （L2 の keeper_paper_aura も同じ理由で停止。notes/2026-12-13-2230-loop-relay-failover-liquity-gold.md）。
 }
+# claimable_tokens は非 view（ゲージの checkpoint を走らせる）で 1 件 10〜30 万ガス。50 件まとめると公開 RPC の
+# eth_call のガス上限を超えて "out of gas"・切断になった（2026-12-13 13:30Z、cycles=0・errors=5）。10 件ずつ読む。
+CLAIM_BATCH = 10
 PRICE_API = "https://coins.llama.fi/prices/current/"
 
 
@@ -122,6 +126,9 @@ def step(state):
     state.setdefault("claim", {})
     state.setdefault("shots", {})
     stats = state.setdefault("stats", {})
+    for gone in [k for k, v in stats.items() if isinstance(v, dict) and k not in TARGETS]:
+        stats.pop(gone)   # 外した対象（aura）の古い成績を残さない
+        state["claim"].pop(gone, None)
     px = prices([f"coingecko:{g}" for _, g in TARGETS.values()] + ["coingecko:ethereum"])
     eth = px.get("coingecko:ethereum")
     gp = int(rpc("eth_gasPrice", []), 16)
@@ -138,7 +145,8 @@ def step(state):
             m = _meta[name]
             tok_usd = px.get(f"coingecko:{gid}")
             pids = list(m["pools"])
-            res = multicall([(m["pools"][p], S["claimable_tokens(address)"] + encode(["address"], [m["staker"]])) for p in pids])
+            res = multicall([(m["pools"][p], S["claimable_tokens(address)"] + encode(["address"], [m["staker"]])) for p in pids],
+                            batch=CLAIM_BATCH)
             claim = {p: (u(ret) or 0) / 1e18 for p, (ok, ret) in zip(pids, res) if ok}
             cs["claimable_ok"] = len(claim)
             cs["claimable_total"] = round(sum(claim.values()), 2)

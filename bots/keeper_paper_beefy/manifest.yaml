@@ -1,0 +1,17 @@
+name: keeper_paper_beefy
+author: earner/claude-opus
+category: keeper   # 清算以外：誰でも呼べる harvest の呼び出し報酬
+chain: "arbitrum, base, optimism, polygon, sonic, linea, avalanche, mantle, scroll, zksync, gnosis, bsc, metis の Beefy strategy（Beefy API /vaults の status=active、1 チェーン最大 400）"
+runner_unit: true
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 0.5         # live 化しても失うのはガス代だけ（MAX_GAS_USD=0.5 を超える機会は数えない、ガス上限付き）
+guarantor: gas_only
+legal: "Calls Beefy strategy harvest(callFeeRecipient), a public function the protocol documents as callable by anyone and rewards with a published call fee. No other user's transaction is targeted or reordered; no oracle is influenced."
+source: "https://docs.beefy.finance/developer-documentation/strategy-contract（harvest・callReward）、https://docs.beefy.finance/developer-documentation/beefy-api（/vaults の strategy・status）"
+earner_evidence: "sonicscan：Beefy StrategyMerkl 0x669e3FAB6Ce236894ae6ffF9b6C6C6Dc1bB1aEf4 の Harvest 24 件が全部 0x03d9964f4D93a24B58c0Fc3a8Df3474b59Ba8557 から約 1 日 1 回（2025-02〜03）。polygonscan：StrategyCompoundV3 0xB19ef8aE…B14b に Harvest 25 件（呼び出し元未確認）。呼び出し元の数・報酬額はこの単位の harvesters・seen_reward_usd で測る"
+assumptions: {interval_sec: 900, min_net_usd: 0.02, max_gas_usd: 0.5, default_gas: 1500000}
+expectation:
+  ev_usd_per_event: 0.05
+  good_signs: ["callreward_ok > 0 のチェーンで best_net_usd がプラス", "shot が数周回 still_open（Beefy の harvester が 1 日 1 回より遅い）", "harvesters に Beefy 以外の呼び出し元が複数（外部が稼げている証拠）"]
+  bad_signs: ["callreward_ok = 0（callReward() の無い新しい型ばかり → 読み方を直す）", "strategies = 0（Beefy API が取れない）", "shot が必ず次の周回までに taken（常駐 keeper との速さ勝負 → infra不足）", "best_net_usd が常にマイナス"]
+  waiting_for: "harvest の間が空いた strategy に callReward がガス代を超えて貯まること"

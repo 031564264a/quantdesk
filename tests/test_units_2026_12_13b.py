@@ -125,3 +125,56 @@ def test_get_logs_fallbacks(monkeypatch):
     # 25 アドレス → 10 個ずつ 3 組、範囲 1501 → 2 つに割る = 各ログ 2 回ずつ
     assert len(out) == 50
     assert all(len(q.get("address", [])) <= 10 for q in calls)
+
+
+def test_beefy_pick_and_evaluate():
+    pytest.importorskip("Crypto")
+    pytest.importorskip("eth_abi")
+    b = load("keeper_paper_beefy")
+    assert b.S["callReward()"].hex() == "97fd323d"
+    assert b.S["harvest(address)"].hex() == "0e5c011e"
+    vaults = [{"chain": "base", "status": "active", "strategy": "0x" + "1" * 40},
+              {"chain": "base", "status": "eol", "strategy": "0x" + "2" * 40},
+              {"chain": "base", "status": "active", "strategy": "0x" + "1" * 40},   # 重複
+              {"chain": "fantom", "status": "active", "strategy": "0x" + "3" * 40},  # 見ないチェーン
+              {"chain": "arbitrum", "status": "active", "strategy": None}]
+    p = b.pick_strategies(vaults)
+    assert p["base"] == ["0x" + "1" * 40] and p["arbitrum"] == []
+    # 0.0001 ETH の報酬（3000 ドル → 0.3 ドル）、50 万ガス × 0.01 gwei → 0.015 ドル + L1 0.003
+    r, g, n = b.evaluate(10**14, 3000, 500_000, 10**7, 0.003)
+    assert r == pytest.approx(0.3) and g == pytest.approx(0.018) and n == pytest.approx(0.282)
+
+
+def test_beefy_step_shot_then_taken(monkeypatch, tmp_path):
+    pytest.importorskip("Crypto")
+    pytest.importorskip("eth_abi")
+    from eth_abi import encode as enc
+    b = load("keeper_paper_beefy")
+    monkeypatch.setattr(b, "HERE", tmp_path)
+    monkeypatch.setattr(b, "CHAINS", {"base": ("base", "ethereum", 0.003)})
+    s1 = "0x" + "1" * 40
+    monkeypatch.setattr(b, "load_strategies", lambda now: {"base": [s1]})
+    monkeypatch.setattr(b, "prices", lambda keys: {"coingecko:ethereum": 3000.0})
+    world = {"lh": 100, "cr": 10**14, "head": 1000}
+
+    def fake_rpc(chain, method, params):
+        if method == "eth_blockNumber":
+            return hex(world["head"])
+        if method == "eth_gasPrice":
+            return hex(10**7)
+        if method == "eth_estimateGas":
+            return hex(500_000)
+        if method == "eth_getLogs":
+            return [{"topics": [b.T_STRAT_HARVEST, "0x" + "0" * 24 + "ab" * 20]}]
+        raise AssertionError(method)
+    monkeypatch.setattr(b, "rpc", fake_rpc)
+    monkeypatch.setattr(b, "multicall", lambda chain, calls, batch=100: [(True, enc(["uint256"], [world["cr"]])),
+                                                                         (True, enc(["uint256"], [world["lh"]]))])
+    st = {}
+    r = b.step(st, 1_000_000)
+    assert r["opportunities"] == 1 and r["est_net_usd"] == pytest.approx(0.282, abs=1e-3)
+    world.update(lh=200, cr=0, head=1450)
+    r = b.step(st, 1_000_900)
+    cs = st["stats"]["base"]
+    assert cs["taken"] == 1 and cs["taken_lag_sec"] == [900] and cs["harvests_seen"] == 1
+    assert cs["harvesters"] == {"0x" + "ab" * 20: 1} and cs["seen_reward_usd"] == pytest.approx(0.3)
