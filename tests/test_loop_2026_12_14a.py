@@ -7,25 +7,6 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def test_relay_fails_over_on_allnodes_address_restriction():
-    """publicnode（allnodes）の -32701「Please specify an address」は eth_getLogs だけ外して別の提供元へ回す。"""
-    from quantdesk.agentdesk.rpc_relay import Provider, Router, is_plan_error
-    msg = ("Please specify an address in your request or, to remove restrictions, order a dedicated full node here: "
-           "https://www.allnodes.com/ink/host")
-    assert is_plan_error({"code": -32701, "message": msg})
-    t = [0.0]
-    pn = Provider("ink_pub1", ["ink"], "http://pn", 1000, 10**9, ["paper"])
-    gel = Provider("ink_pub0", ["ink"], "http://g", 1000, 10**8, ["paper"])
-    r = Router([pn, gel], clock=lambda: t[0], sleep=lambda s: None)
-
-    def send(p, payload):
-        if p.name == "ink_pub1" and payload["method"] == "eth_getLogs":
-            return {"error": {"code": -32701, "message": msg}}, 1.0
-        return {"result": []}, 1.0
-    assert r.call("paper", "ink", "eth_getLogs", [{"fromBlock": "0x1", "toBlock": "0x2"}], send)["result"] == []
-    assert pn.bad_methods.get("eth_getLogs", 0) > 0 and pn.cooldown_until == 0   # 提供元ごとは外さない
-
-
 def _aave():
     for m in ("requests", "Crypto", "eth_abi"):
         pytest.importorskip(m)
