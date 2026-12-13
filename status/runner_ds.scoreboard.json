@@ -1,45 +1,44 @@
 {
- "updated": 1797200060,
+ "updated": 1797200960,
  "units": 1,
  "active": 1,
  "board": {
   "ds_scout_l2_liq_aave": {
-   "runs": 3,
+   "runs": 5,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 2
+    "errors": 4
    },
    "latest": {
     "eth_usd": 1476.94,
     "scanned": {
-     "arbitrum": 533059055,
-     "optimism": 160800282,
-     "base": 70044829
+     "arbitrum": 533063757,
+     "optimism": 160801031,
+     "base": 70052328
     },
     "price_coverage": 0.0,
     "elapsed_sec": 2.9,
     "earners": [],
     "logs_errors": {
-     "arbitrum": "getLogs 533053055-533055054: RuntimeError: {'code': -32602, 'message': 'Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode'}",
-     "base": "getLogs 70038829-70040828: RuntimeError: {'code': -32602, 'message': 'block range exceeds limit of 1000 blocks'}"
+     "arbitrum": "getLogs 533062857-533063756: {'code': -32602, 'message': 'Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode'}"
     },
     "window_hours": {
-     "arbitrum": 0.4,
-     "optimism": 3.3,
-     "base": 3.3
+     "arbitrum": 0.06,
+     "optimism": 0.17,
+     "base": 1.67
     },
     "events_24h": 0,
     "liquidators_24h": 0,
-    "note": "est_profit_usd_24h \u306f\u62c5\u4fdd\u8a55\u4fa1\u984d\u2212\u8fd4\u6e08\u984d\uff08\u58f2\u5374\u306e\u6ed1\u308a\u30fb\u30d5\u30e9\u30c3\u30b7\u30e5\u30ed\u30fc\u30f3\u624b\u6570\u6599\u3092\u542b\u307e\u306a\u3044\u672a\u78ba\u8a8d\u5024\uff09"
+    "note": "est_net_usd \u306f\u62c5\u4fdd\u8a55\u4fa1\u984d\u2212\u8fd4\u6e08\u984d\uff08gas\u30fb\u6ed1\u308a\u30fb\u30d5\u30e9\u30c3\u30b7\u30e5\u30ed\u30fc\u30f3\u672a\u63a7\u9664\uff09\u3002\u58f2\u8cb7\u4e21\u8cc7\u7523\u306e\u4fa1\u683c\u304c\u53d6\u308c\u305f\u5206\u3060\u3051\u6570\u3048\u308b\u3002"
    },
    "last_error": "PermissionError: [Errno 13] Permission denied: '/home/ubuntu/quantdesk/bots/ds_scout_l2_liq_aave/state.json'",
    "last_trace": "r.py\", line 75, in run\n    statef.write_text(json.dumps(st))\n  File \"/usr/lib/python3.12/pathlib.py\", line 1049, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/home/ubuntu/quantdesk/bots/ds_scout_l2_liq_aave/state.json'\n",
-   "last_ok": 1797199340,
-   "last_sec": 0.97
+   "last_ok": 1797200840,
+   "last_sec": 0.66
   }
  }
 }
