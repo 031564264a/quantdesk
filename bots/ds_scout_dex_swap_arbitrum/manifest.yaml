@@ -1,42 +1,27 @@
 name: ds_scout_dex_swap_arbitrum
 kind: scout
 chain: arbitrum
-caller: ds_scout_dex_swap_arbitrum
-interval_sec: 1800
+lane: research
+interval_sec: 1200
 enabled: true
-owner: deepseek
-created: 2026-12-14
-fixed: 2026-12-14 09:05 JST（Opus 判定 08:20 の fix 指示 1〜4）
-rule: "0→1 しない。Opus の fix 指示をそのまま実装した。新しい手口ではない。"
-purpose: >
-  Arbitrum の Swap ログから、同じ主体（tx.from と tx.to）が繰り返し利益を出している相手を見つける。
-  利益は receipt の全 ERC20 Transfer の純増 × coins.llama.fi の価格 − 実測ガス
-  （gasUsed × effectiveGasPrice × ETH 価格）。WETH/USDC/USDC.e/USDT 以外が動いた取引は裁定と数えない。
-inputs:
-  relay_lane: research
-  events: ["UniswapV3 Swap", "UniswapV2 Swap", "ERC20 Transfer"]
-  external: ["https://coins.llama.fi/prices/current/arbitrum:0x..."]
-  window_blocks: 300
-  max_tx_per_run: 8
-outputs:
-  earners: "最大10件（chain, address, contract, method, count_24h, est_profit_usd_24h, gas_usd_avg, speed_race, evidence_tx）"
-  extra: ["scanned.skipped_other_token", "scanned.suspect", "scanned.unvalued", "suspect_top", "race_log"]
+objective: >
+  Arbitrum の Uniswap V2/V3 の Swap ログと receipt を読み、tx.from と tx.to の全 ERC20 増減を
+  トークンごとに集計して「quote（WETH/USDC）以外が動いていない」裁定だけを利益として数える。
+  2026-12-14 08:20 の判定の fix。前の版の 9,798 ドルは他のトークンの流出を数えていない偽の利益。
 expectation:
-  metric: "同じ窓・同じ走査での est_net_usd / positive / skipped_other_token / suspect の内訳（変更前→変更後）"
-  before:
-    opportunities: 3
-    positive: 3
-    est_net_usd: 9798.67
-    note: "0xa23a2df1 が 1 回 8121.71 ドル、0xd7cca20c が 2 回 1675.77 ドル。他トークンの流出を引いていない偽の利益（Opus 08:20 判定）。"
-  good:
-    - "est_net_usd が 9798.67 ドルから 2 桁以上小さくなり、そのうえで positive が 1 以上残る"
-    - "skipped_other_token が analyzed の 5 割以上（普通のスワップを裁定と数えなくなった印）"
-    - "earners が同じ address で count_24h 3 回以上、est_profit_usd_24h が 1 件 1000 ドル未満"
-    - "speed_race=yes の earners が出て、race の won/lost が記録される"
-  bad:
-    - "suspect（1 回 1000 ドル超）が 0 にならない＝集計の欠陥が残っている"
-    - "errors>0 が続く（research レーンの -32005 容量切れ）"
-    - "analyzed が 0 のまま（窓・トピックの取り方の誤り）"
-    - "est_net_usd が 0 で skipped_other_token も 0（全部 unvalued＝価格が取れていない）"
-  waiting_for: "同じ主体が別ブロックでも利益を出し、同じプールを同じブロックで触った競争相手（rival）が現れること"
-  next_action_if_good: "earners を notes/earners/arbitrum-*.md に上げ、Opus に実額確認を依頼。base / polygon / optimism / bnb / newchains の swap scout にも同じ直しを移す"
+  metric: est_net_usd（1 step あたり。24 時間合計ではない）と suspects の件数
+  before: est_net_usd 9,798.67 ドル（arbitrum 3 件。0xa23a2df1… 8,121.71、0xd7cca20c… 1,675.77）、suspects 0 件、skipped_other_token は未計測
+  good: est_net_usd が 0〜50 ドル/step に収まり、1,000 ドル超は suspects にだけ出る。skipped_other_token が実測され、earners の profit が実測ガスを上回る
+  bad: est_net_usd が 1,000 ドル超のまま／skipped_other_token が 0 のまま（会計が効いていない）／skipped_no_native が候補の大半（eth_getBalance が取れない）
+  waiting: 同じブロックで同じプールを触る利益プラスの tx が 2 件以上出て race が won/lost になること
+compare:
+  - est_net_usd per step（前 9,798.67 → 後）
+  - suspects 件数（前 0 → 後）
+  - skipped_other_token / skipped_no_native（前 未計測 → 後）
+  - race の won:lost:unknown
+inputs:
+  rpc: http://127.0.0.1:8545/research/arbitrum（X-QD-Caller: ds_scout_dex_swap_arbitrum）
+  prices: https://coins.llama.fi/prices/current/arbitrum:<token>
+safety:
+  - 送信・署名・鍵・ファイル操作なし
+  - 割り込み（サンドイッチ・フロントラン）なし。race は観測だけ

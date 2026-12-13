@@ -1,337 +1,321 @@
-"""ds_scout_dex_swap_arbitrum（scout・fix 2026-12-14 09:05 JST）：Arbitrum の Swap ログから、同じ主体が繰り返し利益を出している相手を探す。
+"""ds_scout_dex_swap_arbitrum（scout）: Arbitrum の DEX Swap を全トークン会計で調べる。
 
-Opus 判定 2026-12-14 08:20 の指示 1〜4 をそのまま実装（新しい手口ではない）。
- 1. receipt の全ての ERC20 Transfer を、tx.from と tx.to を合わせた主体の増減としてトークンごとに集計
- 2. 「WETH/USDC/USDC.e/USDT 以外の増減がゼロ」かつ「それらの増加 − 実測ガス > 0」の取引だけを裁定と数える
- 3. 同じプールを同じブロックで触った他の利益取引と transactionIndex を比べて race（won/lost/unknown）を出す
- 4. 1 回 1,000 ドル超は suspect として earners に入れない
-自己完結。送信・署名・鍵・ファイル操作はしない。読むのは中継 research レーンと coins.llama.fi だけ。
+2026-12-14 08:20 の判定（notes/judge/2026-12-14-0820.md）の fix。
+前の版は tx.from の WETH/USDC の増減だけを足していたので、他のトークンを USDC に替えた
+普通の大口スワップが「8121 ドルの裁定」に見えた。この版は receipt の全 ERC20 Transfer を
+tx.from と tx.to ごとに集計し、quote（WETH/USDC）以外の増減がゼロのときだけ、
+ERC20 純増×価格＋ネイティブ残高増分（block-1→block、送信者のガス込み）を利益とする。
+1,000 ドルを超える利益は suspects に分離して earners に入れない。自己完結。
 """
 import time
 
 import requests
 
-INTERVAL_SEC = 1800
+RELAY = 'http://127.0.0.1:8545'
+LANE = 'research'
+CHAIN = 'arbitrum'
+CALLER = 'ds_scout_dex_swap_arbitrum'
+
+INTERVAL_SEC = 1200
 ENABLED = True
 
-RELAY = "http://127.0.0.1:8545"
-CALLER = "ds_scout_dex_swap_arbitrum"
-CHAIN = "arbitrum"
+SWAP_V2 = '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822'
+SWAP_V3 = '0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67'
+TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 
-SWAP_V3 = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
-SWAP_V2 = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
-TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+WETH = '0x82af49447d8a07e3bd95bd0d56f35241523fbab1'
+USDC = '0xaf88d065e77c8cc2239327c5edb3a432268e5831'
+USDC_E = '0xff970a61a04b1ca14834a43f5de4533ebddb5cc8'
+QUOTE = [WETH, USDC, USDC_E]
 
-WETH = "0x82af49447d8a07e3bd95bd0d56f35241523fbab1"
-BASE = {
-    WETH: "WETH",
-    "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "USDC",
-    "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": "USDC.e",
-    "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": "USDT",
-}
-DUST_USD = 0.01
+LAG = 4
+MAX_SPAN = 200
+MAX_CANDIDATES = 25
 SUSPECT_USD = 1000.0
-WINDOW_BLOCKS = 300
-MAX_TX = 8
-HIST_SEC = 86400
+TIME_BUDGET = 40.0
 
 
-def rpc(method, params, timeout=25):
+def rpc(method, params, timeout=20):
     r = requests.post(
-        "%s/research/%s" % (RELAY, CHAIN),
-        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-        headers={"X-QD-Caller": CALLER},
+        RELAY + '/' + LANE + '/' + CHAIN,
+        json={'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params},
+        headers={'X-QD-Caller': CALLER},
         timeout=timeout,
     )
-    try:
-        j = r.json()
-    except Exception:
-        raise RuntimeError("bad json from relay")
-    if not isinstance(j, dict) or "error" in j:
-        msg = "rpc error"
-        if isinstance(j, dict) and isinstance(j.get("error"), dict):
-            msg = j["error"].get("message", msg)
-        raise RuntimeError(msg)
-    return j.get("result")
+    j = r.json()
+    if isinstance(j, dict) and j.get('error'):
+        raise RuntimeError(str(j['error'])[:160])
+    return j.get('result')
 
 
-def fetch_prices(addrs, state):
-    """coins.llama.fi の現在価格（10 分キャッシュ）。"""
-    px = state.setdefault("px", {})
-    missing = [a.lower() for a in addrs if a.lower() not in px]
-    if missing and time.time() - float(state.get("px_ts", 0)) > 600:
+def token_nets(receipt, subject):
+    """receipt の全 ERC20 Transfer を subject についてトークン別に足す（増=正、減=負）。"""
+    nets = {}
+    for lg in receipt.get('logs') or []:
+        topics = lg.get('topics') or []
+        if len(topics) < 3:
+            continue
+        if str(topics[0]).lower() != TRANSFER:
+            continue
+        frm = '0x' + str(topics[1])[-40:].lower()
+        to = '0x' + str(topics[2])[-40:].lower()
+        if subject != frm and subject != to:
+            continue
+        data = lg.get('data') or '0x'
         try:
-            keys = ",".join("%s:%s" % (CHAIN, a) for a in missing[:40])
-            j = requests.get("https://coins.llama.fi/prices/current/" + keys, timeout=20).json()
-            for k, v in (j.get("coins") or {}).items():
-                try:
-                    px[k.split(":")[-1].lower()] = float(v.get("price") or 0.0)
-                except Exception:  # noqa: BLE001
-                    pass
-            state["px_ts"] = time.time()
-        except Exception:  # noqa: BLE001
-            pass
-    return px
+            amt = int(data, 16) if len(data) > 2 else 0
+        except ValueError:
+            amt = 0
+        if amt <= 0:
+            continue
+        tok = str(lg.get('address') or '').lower()
+        if subject == frm:
+            nets[tok] = nets.get(tok, 0) - amt
+        if subject == to:
+            nets[tok] = nets.get(tok, 0) + amt
+    return nets
 
 
-def dec_of(token, state, err):
-    d = state.setdefault("dec", {})
-    if token in d:
-        return d[token]
-    v = 18
+def token_decimals(tok, cache, errs):
+    if tok in cache:
+        return cache[tok]
+    dec = None
     try:
-        r = rpc("eth_call", [{"to": token, "data": "0x313ce567"}, "latest"], timeout=15)
-        v = int(r, 16)
-        if v > 36:
-            v = 18
+        res = rpc('eth_call', [{'to': tok, 'data': '0x313ce567'}, 'latest'])
+        dec = int(res, 16)
+        if not 0 < dec <= 36:
+            dec = None
     except Exception:  # noqa: BLE001
-        err[0] += 1
-    d[token] = v
-    return v
+        errs[0] += 1
+    if dec is None:
+        dec = 6 if tok in (USDC, USDC_E) else 18
+    cache[tok] = dec
+    return dec
+
+
+def value_usd(nets, prices, dec_cache, errs):
+    """quote だけ値付けする。quote 以外の ERC20 が動いていたら other に数える（＝利益にしない）。"""
+    total, other = 0.0, 0
+    for tok, amt in nets.items():
+        if amt == 0:
+            continue
+        price = prices.get(tok)
+        if price is None:
+            other += 1
+            continue
+        total += amt / (10 ** token_decimals(tok, dec_cache, errs)) * price
+    return total, other
+
+
+def native_delta(addr, blk, errs):
+    """block-1 と block の残高差（送信者ならガス込み）。取れなければ None。"""
+    try:
+        before = rpc('eth_getBalance', [addr, hex(max(blk - 1, 0))])
+        after = rpc('eth_getBalance', [addr, hex(blk)])
+        return int(after, 16) - int(before, 16)
+    except Exception:  # noqa: BLE001
+        errs[0] += 1
+        return None
 
 
 def step(state):
-    now = int(time.time())
     t0 = time.time()
-    err = [0]
-    scanned = {"from": 0, "to": 0, "swap_logs": 0, "candidates": 0, "analyzed": 0,
-               "skipped_other_token": 0, "suspect": 0, "unvalued": 0, "no_receipt": 0}
+    errs = [0]
+    meta = state.setdefault('meta', {})
+    dec_cache = meta.setdefault('decimals', {})
+    hist = state.setdefault('hist', [])
+    out = {'chain': CHAIN, 'opportunities': 0, 'est_net_usd': 0.0, 'positive': 0,
+           'errors': 0, 'earners': [], 'suspects': [], 'skipped': {},
+           'races': {'won': 0, 'lost': 0, 'unknown': 0}}
 
     try:
-        head = int(rpc("eth_blockNumber", []), 16)
+        head = int(rpc('eth_blockNumber', []), 16)
     except Exception:  # noqa: BLE001
-        return {"errors": 1, "opportunities": 0, "est_net_usd": 0.0, "positive": 0,
-                "earners": [], "scanned": scanned,
-                "note": "blockNumber が取れない（research レーンの -32005 容量切れの可能性）"}
+        out['errors'] = 1
+        out['note'] = 'head の取得に失敗'
+        return out
 
-    frm = head - WINDOW_BLOCKS + 1
-    scanned["from"], scanned["to"] = frm, head
+    prices = {}
     try:
-        logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(head),
-                                     "topics": [[SWAP_V3, SWAP_V2]]}], timeout=45)
+        keys = ','.join('arbitrum:' + t for t in QUOTE)
+        j = requests.get('https://coins.llama.fi/prices/current/' + keys, timeout=15).json()
+        for k, v in (j.get('coins') or {}).items():
+            prices[str(k).split(':')[-1].lower()] = float(v['price'])
     except Exception:  # noqa: BLE001
-        logs = []
-        err[0] += 1
-    logs = logs or []
-    scanned["swap_logs"] = len(logs)
+        errs[0] += 1
+    eth_usd = prices.get(WETH)
 
-    order = []
-    hb = {}
-    for lg in logs:
-        h = (lg.get("transactionHash") or "").lower()
-        if not h:
+    start = int(state.get('last_block') or 0) + 1
+    if start <= 1 or start > head:
+        start = head - MAX_SPAN
+    start = max(start, head - MAX_SPAN)
+    end = head - LAG
+    if end <= start:
+        out['errors'] = errs[0]
+        out['note'] = '窓がまだ（head 待ち）'
+        return out
+
+    try:
+        logs = rpc('eth_getLogs', [{'fromBlock': hex(start), 'toBlock': hex(end),
+                                    'topics': [[SWAP_V2, SWAP_V3]]}])
+    except Exception:  # noqa: BLE001
+        state['last_block'] = end
+        out['errors'] = errs[0] + 1
+        out['note'] = 'eth_getLogs 失敗（この窓は飛ばす）'
+        return out
+    state['last_block'] = end
+
+    cand = {}
+    for lg in logs or []:
+        txh = str(lg.get('transactionHash') or '').lower()
+        if not txh:
             continue
-        if h not in hb:
-            order.append(h)
-            hb[h] = int(lg.get("blockNumber", "0x0"), 16)
-    cand = order[-MAX_TX:]
-    scanned["candidates"] = len(cand)
-    if not cand:
-        return {"errors": err[0], "opportunities": 0, "est_net_usd": 0.0, "positive": 0,
-                "earners": [], "scanned": scanned,
-                "note": "Swap ログ 0 件（窓 %d ブロック）。次回もゼロなら topics と窓を疑う" % WINDOW_BLOCKS}
-
-    txinfo = {}
-    for bn in sorted(set(hb[h] for h in cand))[:6]:
         try:
-            blk = rpc("eth_getBlockByNumber", [hex(bn), True], timeout=35)
+            blk = int(lg.get('blockNumber'), 16)
         except Exception:  # noqa: BLE001
-            err[0] += 1
             continue
-        for t in (blk or {}).get("transactions") or []:
-            ti = t.get("transactionIndex")
-            try:
-                idx = int(ti, 16) if isinstance(ti, str) else int(ti or 0)
-            except Exception:  # noqa: BLE001
-                idx = 0
-            txinfo[(t.get("hash") or "").lower()] = {
-                "from": (t.get("from") or "").lower(),
-                "to": (t.get("to") or "").lower(),
-                "index": idx,
-                "block": bn,
-            }
+        c = cand.setdefault(txh, {'block': blk, 'pools': set()})
+        c['pools'].add(str(lg.get('address') or '').lower())
+    txs = sorted(cand.items(), key=lambda kv: kv[1]['block'])
 
-    records = []
-    for h in cand:
-        if time.time() - t0 > 45:
+    skipped = {}
+    found, suspects = [], []
+
+    def bump(key):
+        skipped[key] = skipped.get(key, 0) + 1
+
+    for txh, info in txs[:MAX_CANDIDATES]:
+        if time.time() - t0 > TIME_BUDGET:
             break
-        info = txinfo.get(h)
-        if not info or not info["from"]:
+        try:
+            tx = rpc('eth_getTransactionByHash', [txh])
+            rc = rpc('eth_getTransactionReceipt', [txh])
+        except Exception:  # noqa: BLE001
+            errs[0] += 1
+            continue
+        if not tx or not rc or rc.get('status') != '0x1':
             continue
         try:
-            rc = rpc("eth_getTransactionReceipt", [h], timeout=25)
+            blk = int(rc.get('blockNumber') or hex(info['block']), 16)
+            tx_index = int(rc.get('transactionIndex') or '0x0', 16)
+            gas_used = int(rc.get('gasUsed') or '0x0', 16)
+            gas_price = int(rc.get('effectiveGasPrice') or tx.get('gasPrice') or '0x0', 16)
         except Exception:  # noqa: BLE001
-            err[0] += 1
+            errs[0] += 1
             continue
-        if not rc or rc.get("status") != "0x1":
-            scanned["no_receipt"] += 1
-            continue
-
-        subj = {a for a in (info["from"], info["to"]) if a}
-        deltas = {}
-        pools = set()
-        for lg in rc.get("logs") or []:
-            topics = lg.get("topics") or []
-            t0p = topics[0] if topics else None
-            if t0p == TRANSFER and len(topics) >= 3:
-                token = (lg.get("address") or "").lower()
-                a = ("0x" + topics[1][-40:]).lower()
-                b = ("0x" + topics[2][-40:]).lower()
-                try:
-                    v = int(lg.get("data") or "0x0", 16)
-                except Exception:  # noqa: BLE001
-                    continue
-                d = 0
-                if a in subj:
-                    d -= v
-                if b in subj:
-                    d += v
-                if d:
-                    deltas[token] = deltas.get(token, 0) + d
-            elif t0p in (SWAP_V3, SWAP_V2):
-                pools.add((lg.get("address") or "").lower())
-
-        gp = rc.get("effectiveGasPrice") or rc.get("gasPrice") or "0x0"
-        try:
-            gas_wei = int(rc.get("gasUsed", "0x0"), 16) * int(gp, 16)
-        except Exception:  # noqa: BLE001
-            gas_wei = 0
-
-        nat_wei = 0
-        try:
-            b1 = int(rpc("eth_getBalance", [info["from"], hex(info["block"] - 1)], timeout=20), 16)
-            b2 = int(rpc("eth_getBalance", [info["from"], hex(info["block"])], timeout=20), 16)
-            nat_wei = b2 - b1 + gas_wei
-        except Exception:  # noqa: BLE001
-            err[0] += 1
-
-        records.append({"h": h, "info": info, "deltas": deltas, "pools": pools,
-                        "gas_wei": gas_wei, "nat_wei": nat_wei})
-
-    toks = set()
-    for r in records:
-        toks.update(r["deltas"].keys())
-    toks.add(WETH)
-    px = fetch_prices(sorted(toks), state)
-    eth_usd = float(px.get(WETH, 0.0))
-
-    qual, suspects = [], []
-    for r in records:
-        scanned["analyzed"] += 1
-        base_usd = 0.0
-        other = False
-        unvalued = False
-        for t, d in r["deltas"].items():
-            p = float(px.get(t, 0.0))
-            if p <= 0:
-                unvalued = True
-                if t not in BASE:
-                    other = True
+        gas_usd = gas_used * gas_price / 1e18 * (eth_usd or 0.0)
+        frm = str(tx.get('from') or '').lower()
+        to = str(tx.get('to') or '').lower()
+        subjects = [s for s in dict.fromkeys([frm, to]) if s]
+        for subj in subjects:
+            nets = token_nets(rc, subj)
+            total, other = value_usd(nets, prices, dec_cache, errs)
+            if other:
+                bump('skipped_other_token')
                 continue
-            usd = d / float(10 ** dec_of(t, state, err)) * p
-            if t in BASE:
-                base_usd += usd
-            elif abs(usd) >= DUST_USD:
-                other = True
-        if unvalued:
-            scanned["unvalued"] += 1
-            continue
-        if other:
-            scanned["skipped_other_token"] += 1
-            continue
-
-        if eth_usd > 0:
-            base_usd += r["nat_wei"] / 1e18 * eth_usd
-            gas_usd = r["gas_wei"] / 1e18 * eth_usd
-        else:
-            gas_usd = 0.0
-        net = base_usd - gas_usd
-        if net <= 0:
-            continue
-        rec = {"ts": now, "tx": r["h"], "from": r["info"]["from"], "to": r["info"]["to"],
-               "block": r["info"]["block"], "index": r["info"]["index"],
-               "net": round(net, 6), "gas": round(gas_usd, 6),
-               "pools": sorted(r["pools"])[:4], "tokens": sorted(r["deltas"].keys())[:6]}
-        if net > SUSPECT_USD:
-            scanned["suspect"] += 1
-            suspects.append(rec)
-            continue
-        qual.append(rec)
+            nat = native_delta(subj, blk, errs)
+            if nat is None or eth_usd is None:
+                bump('skipped_no_native')
+                continue
+            total += nat / 1e18 * eth_usd
+            if total <= 0:
+                bump('skipped_no_profit')
+                continue
+            rec = {'tx': txh, 'block': blk, 'tx_index': tx_index, 'address': subj,
+                   'contract': to or None, 'profit': round(total, 6),
+                   'gas_usd': round(gas_usd, 6), 'pools': sorted(info['pools'])}
+            if total > SUSPECT_USD:
+                suspects.append(rec)
+                bump('suspect')
+            else:
+                found.append(rec)
 
     by_block = {}
-    for q in qual:
-        by_block.setdefault(q["block"], []).append(q)
-    for qs in by_block.values():
-        for q in qs:
-            qp = set(q["pools"])
-            rivals = [o for o in qs if o is not q and qp & set(o["pools"])]
-            if rivals:
-                q["speed_race"] = "yes"
-                q["race"] = "won" if q["index"] < min(o["index"] for o in rivals) else "lost"
-                q["rivals"] = len(rivals)
+    for rec in found:
+        by_block.setdefault(rec['block'], []).append(rec)
+    for recs in by_block.values():
+        for rec in recs:
+            rivals = [o for o in recs
+                      if o['tx'] != rec['tx'] and set(o['pools']) & set(rec['pools'])]
+            rec['detect_block'] = rec['block']
+            if not rivals:
+                rec['race'] = 'unknown'
+                rec['winner_block'] = None
+                rec['winner_tx_index'] = None
             else:
-                q["speed_race"] = "no"
-                q["race"] = "unknown"
-                q["rivals"] = 0
+                best = min([rec] + rivals, key=lambda r: r['tx_index'])
+                rec['winner_block'] = best['block']
+                rec['winner_tx_index'] = best['tx_index']
+                rec['race'] = 'won' if best['tx'] == rec['tx'] else 'lost'
 
-    hist = [h for h in state.get("hist2", []) if isinstance(h, dict) and now - int(h.get("ts", 0)) <= HIST_SEC]
-    hist.extend(qual)
-    state["hist2"] = hist[-400:]
-    state["suspects"] = (state.get("suspects", []) + suspects)[-20:]
+    now = int(time.time())
+    for rec in found:
+        hist.append({'ts': now, 'chain': CHAIN, 'address': rec['address'],
+                     'contract': rec['contract'], 'profit': rec['profit'],
+                     'gas_usd': rec['gas_usd'], 'block': rec['block'],
+                     'tx': rec['tx'], 'race': rec['race']})
+    cut = now - 86400
+    state['hist'] = [h for h in hist if h.get('ts', 0) >= cut][-500:]
 
     agg = {}
-    for h in state["hist2"]:
-        k = h.get("from") or ""
-        if not k:
-            continue
-        a = agg.setdefault(k, {"address": k, "contract": h.get("to") or None,
-                               "count": 0, "profit": 0.0, "gas": [], "tx": [], "race": []})
-        a["count"] += 1
-        a["profit"] += float(h.get("net", 0.0))
-        a["gas"].append(float(h.get("gas", 0.0)))
-        if h.get("tx") and len(a["tx"]) < 3:
-            a["tx"].append(h["tx"])
-        a["race"].append(h.get("race", "unknown"))
-        if h.get("to"):
-            a["contract"] = h["to"]
+    for h in state['hist']:
+        a = h['address']
+        e = agg.setdefault(a, {'contract': h.get('contract'), 'count': 0, 'profit': 0.0,
+                               'gas': [], 'evidence': [], 'races': {}})
+        if not e['contract'] and h.get('contract'):
+            e['contract'] = h.get('contract')
+        e['count'] += 1
+        e['profit'] += h.get('profit') or 0.0
+        e['gas'].append(h.get('gas_usd') or 0.0)
+        if len(e['evidence']) < 3 and h.get('tx'):
+            e['evidence'].append(h['tx'])
+        r = h.get('race') or 'unknown'
+        e['races'][r] = e['races'].get(r, 0) + 1
 
     earners = []
-    for a in sorted(agg.values(), key=lambda x: -x["profit"])[:10]:
-        if a["profit"] <= 0 or a["count"] <= 0:
-            continue
-        races = a["race"]
-        sp = "unknown"
-        if races:
-            sp = "yes" if any(x in ("won", "lost") for x in races) else "no"
+    for a, e in agg.items():
+        races = e['races']
+        if races.get('won', 0) > races.get('lost', 0):
+            speed = 'yes'
+        elif races.get('lost', 0) > 0:
+            speed = 'no'
+        else:
+            speed = 'unknown'
         earners.append({
-            "chain": CHAIN,
-            "address": a["address"],
-            "contract": a["contract"],
-            "method": ("アトミック裁定/MEV の疑い：同一 tx 内で WETH/USDC/USDT だけを回し、"
-                       "それ以外のトークンの増減がゼロ、かつ実測ガスを引いてプラス"),
-            "count_24h": a["count"],
-            "est_profit_usd_24h": round(a["profit"], 6),
-            "gas_usd_avg": round(sum(a["gas"]) / max(1, len(a["gas"])), 8),
-            "speed_race": sp,
-            "race_log": races[-5:],
-            "evidence_tx": a["tx"],
+            'chain': CHAIN,
+            'address': a,
+            'contract': e['contract'],
+            'method': ('DEX swap 裁定（全トークン会計）。利益＝tx.from/tx.to の ERC20 純増×価格'
+                       '（quote 以外の増減がゼロのときだけ）＋ネイティブ残高増分 block-1→block'
+                       '（送信者のガス込み）'),
+            'count_24h': e['count'],
+            'est_profit_usd_24h': round(e['profit'], 6),
+            'gas_usd_avg': round(sum(e['gas']) / max(len(e['gas']), 1), 6),
+            'speed_race': speed,
+            'evidence_tx': e['evidence'],
         })
+    earners.sort(key=lambda r: r['est_profit_usd_24h'], reverse=True)
 
-    est = round(sum(q["net"] for q in qual), 6)
-    return {
-        "errors": err[0],
-        "opportunities": len(qual),
-        "est_net_usd": est,
-        "positive": sum(1 for q in qual if q["net"] > 0),
-        "earners": earners,
-        "scanned": scanned,
-        "suspect_top": [{"tx": s["tx"], "from": s["from"], "net": s["net"]} for s in suspects[:5]],
-        "eth_usd": eth_usd,
-        "window_blocks": WINDOW_BLOCKS,
-        "note": ("est = tx.from と tx.to を合わせた主体の、receipt 全 ERC20 Transfer の純増（decimals×coins.llama.fi 価格）"
-                 "＋ネイティブ残高増分 − 実測ガス（gasUsed×effectiveGasPrice×ETH 価格）。WETH/USDC/USDC.e/USDT 以外が"
-                 "1 セント以上動いた tx は裁定と数えない（skipped_other_token）。1 回 1000 ドル超は suspect として earners に"
-                 "入れない。race は同じブロックで同じプールを触った他の利益 tx との transactionIndex 比較。"
-                 "ネイティブは tx.from のみ見る（tx.to を主体にした分は未計上＝利益は下限）。"
-                 "窓 %d ブロック（約 1 分強）なので 24h の網羅ではなく観測の積み上げ。" % WINDOW_BLOCKS),
-    }
+    out.update({
+        'opportunities': len(found),
+        'positive': len([r for r in found if r['profit'] > 0]),
+        'est_net_usd': round(sum(r['profit'] for r in found), 6),
+        'errors': errs[0],
+        'earners': earners[:10],
+        'suspects': suspects[:10],
+        'skipped': skipped,
+        'races': {k: len([r for r in found if r['race'] == k])
+                  for k in ('won', 'lost', 'unknown')},
+        'scanned': {'from': start, 'to': end, 'swap_logs': len(logs or []),
+                    'candidate_txs': len(txs),
+                    'analyzed': min(len(txs), MAX_CANDIDATES)},
+        'eth_usd': eth_usd,
+        'note': ('est は receipt の全 ERC20 Transfer を tx.from と tx.to ごとに集計し、'
+                 'quote(WETH/USDC) 以外の増減がゼロのときだけ、ERC20 純増×価格＋ネイティブ'
+                 '残高増分（block-1→block、送信者のガス込み）を利益とする。ネイティブを入れる'
+                 'のは、ETH を出して USDC を受け取る swap が ERC20 だけだと利益に見えるため。'
+                 '1,000 ドル超は suspects に分離。race は同じ block で同じプールを触った'
+                 '利益プラスの tx との transactionIndex 比較（相手も条件を満たすときだけ）。'
+                 '割り込みはしない。'),
+    })
+    return out
