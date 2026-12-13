@@ -1,0 +1,6 @@
+[Unit]
+Description=quantdesk: push bot status to GitHub wiki branch, pull main and restart changed bots
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /home/ubuntu/quantdesk/deploy/qd-sync.sh
