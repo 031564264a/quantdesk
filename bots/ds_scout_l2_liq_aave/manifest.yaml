@@ -1,0 +1,38 @@
+name: ds_scout_l2_liq_aave
+kind: scout
+lane: research
+interval_sec: 1200
+chains:
+  - arbitrum
+  - base
+  - optimism
+events:
+  - 'LiquidationCall(address,address,address,uint256,uint256,address,bool)'
+  - 'topics[0] = 0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286'
+  - 'Pool: Arbitrum/OP 0x794a61358D6845594F94dc1DB02A252b5b4814aD, Base 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5'
+objective: >-
+  Aave v3 の清算（LiquidationCall）を L2 で読み、利益を受け取っている liquidator(msg.sender) を洗い出す。
+  返す earners が notes/earners/ の根拠になり、次の清算 paper 単位の まねる相手 になる。
+estimate_method: >-
+  粗利 = 担保評価額 - 返済額（ともに llama.fi の price と decimals で USD 換算）。
+  ガス = 実 receipt の gasUsed * effectiveGasPrice * ETH 価格（coingecko:ethereum）。純益 = 粗利 - ガス。
+  1 日換算は 窓のブロック数 * ブロック時間 から 86400 へ外挿（外挿であることを明記）。
+expectation:
+  expected: >-
+    数十件の清算ログが取れ、上位に 1 日 1 ドル以上の純益を出す liquidator が数件見つかる。
+    少なくとも 1 件は同一 user を複数人が清算している（speed_race の手がかり）はず。
+  good_sign:
+    - 'earners が 3 件以上返り、1 件でも est_profit_usd_24h > 1.0'
+    - 'price_coverage が 0.8 以上（価格が取れた清算の割合）'
+  bad_sign:
+    - 'opportunities(decoded) が 0 件（ログが取れない＝Pool アドレスかトピックが違う）'
+    - 'price_coverage が 0.3 未満（価格が取れず粗利を出せない）'
+    - '全 liquidator が count_24h 1-2 で繰り返す主体が見えない'
+  waiting_for:
+    - '借り手の HF が 1 を割る急落（清算は急落時にまとまる）'
+compare:
+  metric: 'earners の件数 / est_profit_usd_24h 上位の額 / price_coverage'
+  before: 'notes/earners/ に L2 の Aave 清算の実行者記録は無い（Polygon の 19 独占のみ）'
+  after: 'arbitrum/base/optimism の liquidator と 1 日推定純益が数値で出る'
+  better_when: 'earners 3 件以上・est>1ドル・coverage 0.8 以上'
+  worse_when: 'decoded 0・coverage<0.3'
