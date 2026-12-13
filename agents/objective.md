@@ -61,3 +61,12 @@
 1. Morpho Blue の paper bot（Base → Robinhood チェーン → Flare → HyperEVM の順）。Morpho は Aave と仕組みが違う（市場ごとの LLTV・oracle）ので別の bot として自己完結で作る。
 2. Aave v3 の paper bot に zkSync・Sonic・Celo・Mantle・Plasma を追加（Pool アドレスはオンチェーンで確認してから）。
 3. 清算ボーナスは急落時にまとまって出る。paper の判定は「平常時に0件」を失敗とみなさず、急落時に正しく拾えたかで見る。
+
+### 追記（2026-12-13 20:55 オーナー指示）：改善ループの作業順
+1. **liq_paper_morpho（稼働中）**の判定。初回の一覧には、以前から HF<1 のまま放置された不良債権（HF 0.005 など）が多数含まれる。「起動時点で既にあったもの」と「新しく HF<1 になったもの」を分けて集計するよう直す。Robinhood・Flare・Katana・HyperEVM・Worldchain の結果を優先して見る。
+2. **Aave 互換フォークの追加**：ZeroLend（Linea・zkSync・Base・Blast など）、Seamless、Kinza、HyperLend、Lendle、Granary などを `bots/liq_paper_aave/markets.json` に足す。アドレスは公式ドキュメントか公式 GitHub から取り、オンチェーンで確認してから足す。
+3. **清算以外の手法も必ず試す**（オーナー指示：清算にこだわらない）。候補の順：
+   a. アトミック裁定の移植：atomic_arb_arb1 を、競争の少ない新しいチェーン（Robinhood、Katana、Ink、Soneium、Plasma、Unichain など）の DEX に移す paper bot。
+   b. keeper 報酬：誰でも呼べる処理（報酬付きの harvest・poke・期限切れ注文の整理など）で、放置されたプロトコルのもの。
+   c. 時刻が決まった窓：オークション開始、報酬配布、満期など。
+   どれも「実際に稼いでいる主体」をチェーン台帳か Dune の公開クエリ（読み取りのみ。オーナーの Dune は実行不可）で確認してから作る。
