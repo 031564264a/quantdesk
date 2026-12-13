@@ -1,0 +1,110 @@
+"""取りまとめ役（runner）：多数の小さな paper bot（単位）を1つのプロセスで動かす。
+
+- 単位 = bots/<name>/unit.py を持つフォルダ。unit.py は自己完結（他の bot や quantdesk を import しない）。
+- unit.py が定義するもの:
+    INTERVAL_SEC = 300            # 実行間隔（秒）。機会が少ない単位は長くする
+    ENABLED = True                # False で止める（成績表で自動停止された単位もここでなく runner 側で止まる）
+    def step(state: dict) -> dict # 1回分の処理。state は単位ごとに保存・復元される。戻り値は成績（下の標準キー）
+  標準の成績キー（足し上げられる）: opportunities, est_net_usd, positive, errors
+  それ以外のキーは最新値として残る。
+- 1つの単位が例外を出しても他は止まらない。連続10回失敗した単位は自動で一時停止（1時間後に再開）。
+- 成績は runner/scoreboard.json に書く（qd-sync が wiki の status/ に送る）。
+- 単位は bots/ を毎分見直すので、main に新しい単位が入ればプロセスの再起動なしで動き始める。
+"""
+import importlib.util
+import json
+import os
+import threading
+import time
+import traceback
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+BOTS = ROOT / "bots"
+OUT = Path(__file__).resolve().parent / "scoreboard.json"
+WORKERS = int(os.environ.get("RUNNER_WORKERS", "8"))
+SUM_KEYS = ("opportunities", "est_net_usd", "positive", "errors")
+lock = threading.Lock()
+
+
+def load_unit(path):
+    spec = importlib.util.spec_from_file_location(f"unit_{path.parent.name}", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def main():
+    board = json.loads(OUT.read_text()) if OUT.exists() else {}
+    units, mtimes, next_run, running = {}, {}, {}, set()
+    pool = ThreadPoolExecutor(max_workers=WORKERS)
+    last_scan = 0
+
+    def run(name):
+        u = units[name]
+        sb = board.setdefault(name, {"runs": 0, "fail_streak": 0, "paused_until": 0, "totals": {}, "latest": {}})
+        statef = u["dir"] / "state.json"
+        try:
+            st = json.loads(statef.read_text()) if statef.exists() else {}
+        except Exception:  # noqa: BLE001
+            st = {}
+        t0 = time.time()
+        try:
+            res = u["mod"].step(st) or {}
+            statef.write_text(json.dumps(st))
+            with lock:
+                sb["runs"] += 1
+                sb["fail_streak"] = 0
+                for k, v in res.items():
+                    if k in SUM_KEYS and isinstance(v, (int, float)):
+                        sb["totals"][k] = round(sb["totals"].get(k, 0) + v, 4)
+                    else:
+                        sb["latest"][k] = v
+                sb["last_ok"] = int(t0)
+                sb["last_sec"] = round(time.time() - t0, 2)
+        except Exception as e:  # noqa: BLE001
+            with lock:
+                sb["fail_streak"] += 1
+                sb["last_error"] = f"{type(e).__name__}: {str(e)[:200]}"
+                sb["last_trace"] = traceback.format_exc()[-600:]
+                if sb["fail_streak"] >= 10:
+                    sb["paused_until"] = int(time.time() + 3600)
+                    sb["fail_streak"] = 0
+        finally:
+            running.discard(name)
+
+    while True:
+        now = time.time()
+        if now - last_scan > 60:
+            last_scan = now
+            for f in sorted(BOTS.glob("*/unit.py")):
+                name, m = f.parent.name, f.stat().st_mtime
+                if mtimes.get(name) == m:
+                    continue
+                try:
+                    units[name] = {"mod": load_unit(f), "dir": f.parent}
+                    mtimes[name] = m
+                    next_run.setdefault(name, now)
+                except Exception as e:  # noqa: BLE001
+                    board.setdefault(name, {"runs": 0, "fail_streak": 0, "paused_until": 0, "totals": {}, "latest": {}})
+                    board[name]["load_error"] = f"{type(e).__name__}: {str(e)[:200]}"
+            for name in [n for n in units if not (BOTS / n / "unit.py").exists()]:
+                units.pop(name)
+            with lock:
+                OUT.write_text(json.dumps({"updated": int(now), "units": len(units),
+                                           "active": sum(1 for n in units if getattr(units[n]["mod"], "ENABLED", True)),
+                                           "board": board}, indent=1))
+        for name, u in list(units.items()):
+            if not getattr(u["mod"], "ENABLED", True) or name in running or now < next_run.get(name, 0):
+                continue
+            if board.get(name, {}).get("paused_until", 0) > now:
+                continue
+            next_run[name] = now + max(30, int(getattr(u["mod"], "INTERVAL_SEC", 300)))
+            running.add(name)
+            pool.submit(run, name)
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    main()

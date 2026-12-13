@@ -1,0 +1,14 @@
+[Unit]
+Description=quantdesk runner (many small paper bots in one process)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/runner
+ExecStart=/bin/bash /home/ubuntu/quantdesk/runner/run.sh
+Restart=always
+RestartSec=30
+MemoryMax=600M
+
+[Install]
+WantedBy=multi-user.target

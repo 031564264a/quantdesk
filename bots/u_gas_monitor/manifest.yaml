@@ -1,0 +1,13 @@
+name: u_gas_monitor
+author: earner/claude-opus
+category: infra
+chain: all relay chains
+balance_usd: 0
+max_loss_usd: 0
+guarantor: gas_only
+legal: "Reads public gas prices only. Sends no transactions."
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["gas prices for every chain"]
+  bad_signs: ["chains that never answer (RPC missing)"]
+  waiting_for: "nothing"

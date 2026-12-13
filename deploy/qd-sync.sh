@@ -15,6 +15,7 @@ for d in $R/bots/*/; do
   [ -f $d/stats.json ] && cp $d/stats.json $R/wiki/status/$b.stats.json
   [ -f $d/paper.jsonl ] && tail -n 200 $d/paper.jsonl > $R/wiki/status/$b.tail.jsonl
 done
+[ -f $R/runner/scoreboard.json ] && cp $R/runner/scoreboard.json $R/wiki/status/runner.scoreboard.json
 {
   date -u +%FT%TZ
   for s in $(systemctl list-units 'qd-*' --no-legend --plain | awk '{print $1}'); do echo "$s $(systemctl is-active $s)"; done
@@ -38,7 +39,8 @@ for s in $(systemctl list-units 'qd-bot-*' --all --no-legend --plain | awk '{pri
   if echo "$CHANGED" | grep -q "^$dir/\|^deploy/$s"; then systemctl restart $s; echo "restarted $s"; fi
 done
 # 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）
-for f in deploy/qd-bot-*.service; do
+echo "$CHANGED" | grep -q '^runner/runner.py\|^deploy/qd-runner.service' && systemctl restart qd-runner
+for f in deploy/qd-bot-*.service deploy/qd-runner.service; do
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
   systemctl is-enabled -q $n 2>/dev/null && continue  avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
