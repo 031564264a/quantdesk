@@ -22,7 +22,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BOTS = ROOT / "bots"
-OUT = Path(__file__).resolve().parent / "scoreboard.json"
+OUT = Path(os.environ.get("RUNNER_OUT", str(Path(__file__).resolve().parent / "scoreboard.json")))
+# DeepSeek が作った単位（ds_*）は別の runner（権限の無い利用者 qdbot、AWS の認証情報に届かない）で動かす
+ONLY = os.environ.get("RUNNER_ONLY_PREFIX", "")
+SKIP = os.environ.get("RUNNER_SKIP_PREFIX", "ds_")
 WORKERS = int(os.environ.get("RUNNER_WORKERS", "8"))
 SUM_KEYS = ("opportunities", "est_net_usd", "positive", "errors")
 lock = threading.Lock()
@@ -97,6 +100,10 @@ def main():
             last_scan = now
             for f in sorted(BOTS.glob("*/unit.py")):
                 name, m = f.parent.name, f.stat().st_mtime
+                if (ONLY and not name.startswith(ONLY)) or (not ONLY and SKIP and name.startswith(SKIP)):
+                    continue
+                if (f.parent / "DISABLED").exists():
+                    continue
                 if mtimes.get(name) == m:
                     continue
                 try:
@@ -106,8 +113,9 @@ def main():
                 except Exception as e:  # noqa: BLE001
                     board.setdefault(name, {"runs": 0, "fail_streak": 0, "paused_until": 0, "totals": {}, "latest": {}})
                     board[name]["load_error"] = f"{type(e).__name__}: {str(e)[:200]}"
-            for name in [n for n in units if not (BOTS / n / "unit.py").exists()]:
+            for name in [n for n in units if not (BOTS / n / "unit.py").exists() or (BOTS / n / "DISABLED").exists()]:
                 units.pop(name)
+                mtimes.pop(name, None)
             with lock:
                 OUT.write_text(json.dumps({"updated": int(now), "units": len(units),
                                            "active": sum(1 for n in units if getattr(units[n]["mod"], "ENABLED", True)),

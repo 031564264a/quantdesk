@@ -1,0 +1,10 @@
+[Unit]
+Description=quantdesk DeepSeek earner (builds one paper unit per run)
+After=qd-relay.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_ds/run_builder.sh
+TimeoutStartSec=900

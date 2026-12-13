@@ -90,3 +90,9 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 2. 114ドル分の報酬が本当に貯まっているのか（報酬トークンの価格・流動性、strategy が一時停止・廃止されていないか）。
 3. 誰もこの harvest を呼ばない理由（呼び出し報酬の率、ガス代、呼び出し制限）。
 結果を notes/YYYY-MM-DD-HHMM-beefy-check.md に書き、取れるなら live-release の「1. 候補の条件」に当てはめて報告する。
+
+### 追記（2026-12-14 05:30 JST オーナー決定）：役割の入れ替え
+- **作る側 = DeepSeek V4.1 Flash**（`agents_ds/builder.py`、毎時40分に1単位。作るのは `bots/ds_*` だけ）。
+- **本番に出すかを決める側 = Opus**（改善ループ）。Opus は新しい bot を作らず、DeepSeek と既存の単位を判定する（promote / fix / wait / demote）。判定は notes/judge/latest.md と notes/judge/YYYY-MM-DD-HHMM.md に書き、DeepSeek はそれを読んで次を作る・直す。demote した ds_ 単位は `bots/<name>/DISABLED` を置いて止める。
+- 原則（CLAUDE.md の4）：0→1 をしない、稼いでいる主体から吸収する／bot に共通ライブラリを持たせない／良くなったかは数字で決め、前後を必ず測る。
+- 検証の結果：Beefy（Base）の 122ドルは harvest の試算で実額 0.03ドル（取れない、notes 03:03）。清算候補2件も取れない（notes 01:50）。

@@ -25,3 +25,4 @@
 - 02:05 DeepSeek の初の promote（keeper_paper_beefy、Base、推定最大114ドル）を、次の改善ループで eth_call の試算により最優先で検証するよう方針に追記。
 - 02:20 中継を note の形に拡張：chainlist の公開ノードを毎日集めて確かめ（上位120チェーン、1チェーン最大4接続先）、提供元に自動で追加。呼び出し元ごとの回数（X-QD-Caller）と、提供元ごとの失敗・遅さを wiki status/relay_stats.json に出す。
 - 02:45 公開ノードの一覧を初めて作成：上位120チェーン中118チェーン、873接続先中328が応答。中継は提供元370・チェーン127に（note の中継は71チェーン・提供元123・接続先282）。
+- 05:30 役割を入れ替え：作る側 = DeepSeek V4.1 Flash（agents_ds/builder.py、権限の無い qdbot で試運転・実行）、判定 = Opus（改善ループ）。手法の原則（0→1 禁止・自己完結・前後を数字で測る）を CLAUDE.md に。u_deepseek_judge は停止。
