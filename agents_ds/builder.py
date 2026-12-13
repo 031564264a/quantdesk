@@ -216,6 +216,12 @@ def main():
     if out["kind"] in ("new_unit", "new_scout") and (ROOT / "bots" / name).exists():
         log({**rec, "result": "rejected", "reason": "同じ名前の単位がある"})
         return
+    if out["kind"] == "new_unit":
+        ev = json.dumps(out.get("earner_evidence") or "", ensure_ascii=False)
+        known = [f.name for f in (ROOT / "notes" / "earners").glob("*.md")]
+        if not any(k in ev or k[:-3] in ev for k in known):
+            log({**rec, "result": "rejected", "reason": "0→1 禁止：根拠が notes/earners/ の実在ファイルを指していない"})
+            return
     if out["kind"] != "new_scout" and not out.get("earner_evidence"):
         log({**rec, "result": "rejected", "reason": "稼いでいる主体の根拠がない（0→1 禁止）"})
         return
