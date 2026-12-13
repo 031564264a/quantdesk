@@ -1,0 +1,17 @@
+name: ds_scout_l2_comet_auction
+kind: scout
+enabled: true
+chains: [base, arbitrum]
+interval_sec: 600
+lane: research
+description: >
+  Compound v3 Comet の AbsorbDebt と BuyCollateral を読み、担保の割引販売（storeFront の割引）で
+  繰り返し利益を出しているアドレスを探す。送信・署名はしない（research レーンの読み取りのみ）。
+earner_evidence: notes/earners/base-0xb125e668.md — Base/Arbitrum の Comet（absorb / buyCollateral）
+expectation:
+  metric: earners のうち count_24h>=3 かつ est_profit_usd_24h>0 の主体数
+  good: 24h で 1 件以上、同じ買い手が 3 回以上 buyCollateral し net がプラスで出る（まねる候補）
+  bad: 7 日連続で earners が空、または買い手が毎回 1 回だけの単発（在庫が出ても専業がいない）
+  waiting_for: Comet に担保の在庫が出て buyCollateral が呼ばれること（absorb は誰でも呼べるが利益は buyCollateral）
+  compare: 前（Dune 集計：Base cUSDCv3 absorb は 90 日 25 回・塵、Arbitrum cWETHv3 buyCollateral は 90 日 20 件・679k ドル・買い手 3・1 位 76%）→ 後（scout が観測した 24h の買い手数・純益・1 位集中度）
+  metric_names: [count_24h, est_profit_usd_24h, gas_usd_avg, earners_len]
