@@ -1,0 +1,37 @@
+name: ds_scout_liq_newchains
+kind: scout
+enabled: true
+interval_sec: 600
+chain:
+  - plasma
+  - unichain
+  - ink
+  - soneium
+  - worldchain
+  - robinhood
+  - flare
+  - katana
+reads:
+  - research レーンの中継: eth_blockNumber / eth_getLogs（topic0 は Aave v2/v3 の LiquidationCall と Comet の AbsorbDebt）/ eth_getTransactionReceipt / eth_call(decimals)
+  - api.dexscreener.com（借入トークンと WETH の USD 価格だけ）
+writes: なし（送信・署名・鍵・ファイル操作をしない）
+outputs:
+  - earners（上位10件）: chain / address / method / count_24h / est_profit_usd_24h / gas_usd_avg / speed_race / evidence_tx
+  - chains（読めたブロック範囲とログ数）、logs_errors、priced、elapsed_sec
+expectation:
+  expected: "8 チェーンを 10 分ごとに 4 つずつ回し、1 日で全チェーンを 3 周。清算イベントが 1 日 10 件以上、earners に count_24h>=2 のアドレスが 1 件以上出る。"
+  good_sign:
+    - "earners に count_24h >= 2 のアドレスが出る（繰り返し清算している主体がいる）"
+    - "logs_errors が空で、chains の from/to が毎回前進している"
+    - "est_profit_usd_24h が付いたイベント（価格と decimals が取れた）が全イベントの 5 割以上"
+  bad_sign:
+    - "3 周（約 8 時間）で events 0 かつ logs_errors 0（そのチェーンに清算が無い＝対象から外す）"
+    - "同じチェーンで logs_errors が 3 回続く（中継がそのチェーンに届かない）"
+    - "decimals か価格が読めず est が全件 None（借入トークンの絞り方を変える）"
+  waiting_for: "対象 8 チェーンのどれかで Aave 系フォークか Comet の清算が 1 日 10 件出る日（急落の日）"
+  compare:
+    metric: "events_24h（清算イベント数）・earners の件数・logs_errors の数・priced の割合"
+    before: "0（新規 scout。ds_scout_liq_aave_alt は ethereum/polygon/bsc/avalanche/gnosis、ds_scout_liq_aave_wide は polygon/gnosis/scroll だけを見ており、この 8 チェーンは未観測）"
+    after: "最初の 1 日（3 周）の値で判定し、earners が出たチェーンだけ清算の paper 単位の候補にする"
+limits:
+  live: "対象外（読み取りのみ）"
