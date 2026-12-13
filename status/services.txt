@@ -1,4 +1,4 @@
-2026-12-13T15:30:09Z
+2026-12-13T15:45:03Z
 qd-bot-liq-morpho.service active
 qd-bot-liq-paper.service active
 qd-relay.service active
@@ -9,13 +9,18 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:             909         572          64           2         385         337
-mem qd-bot-liq-morpho.service 35MB
-mem qd-bot-liq-paper.service 124MB
-mem qd-relay.service 148MB
-mem qd-runner.service 62MB
+Mem:             909         576          69           2         376         332
+mem qd-bot-liq-morpho.service 34MB
+mem qd-bot-liq-paper.service 116MB
+mem qd-relay.service 117MB
+mem qd-runner.service 66MB
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
-Dec 13 15:23:41 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
+Dec 13 15:30:17 ip-172-31-22-67 systemd[1]: Stopping qd-relay.service - quantdesk RPC relay...
+Dec 13 15:30:17 ip-172-31-22-67 systemd[1]: qd-relay.service: Deactivated successfully.
+Dec 13 15:30:17 ip-172-31-22-67 systemd[1]: Stopped qd-relay.service - quantdesk RPC relay.
+Dec 13 15:30:17 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 1min 21.652s CPU time, 159.0M memory peak, 0B memory swap peak.
+Dec 13 15:30:17 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
 enabled_bots: qd-bot-liq-morpho.service qd-bot-liq-paper.service qd-runner.service 
+Dec 13 15:30:17 ip-172-31-22-67 bash[3369]: restarted qd-relay
