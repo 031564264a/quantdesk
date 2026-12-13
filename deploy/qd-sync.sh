@@ -55,7 +55,8 @@ cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $
 
 cd $R
 OLD=$($U git rev-parse HEAD)
-$U git fetch -q origin main || exit 0
+$U git fetch -q origin main || chmod -R g+rwX $R/bots $R/runner 2>/dev/null   # 取り込んだ新しい単位のフォルダも qdbot が書けるように
+exit 0
 NEW=$($U git rev-parse origin/main)
 CHANGED=""
 if [ "$OLD" != "$NEW" ]; then
@@ -127,4 +128,5 @@ echo "$CHANGED" | grep -q '^agents_ds/' && systemctl start --no-block qd-ds-buil
 echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
   systemctl restart qd-relay; echo "restarted qd-relay"
 fi
+chmod -R g+rwX $R/bots $R/runner 2>/dev/null   # 取り込んだ新しい単位のフォルダも qdbot が書けるように
 exit 0
