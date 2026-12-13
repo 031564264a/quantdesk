@@ -1,0 +1,17 @@
+name: keeper_paper_pegkeeper
+author: earner/claude-opus
+category: keeper
+chain: "ethereum（Curve crvUSD PegKeeperV2、PegKeeperRegulator 0x36a04CAffc681fa179558B2Aaba30395CDdd855f から一覧を読む）"
+runner_unit: true
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 1.0         # live 化しても失うのはガス代だけ（利益がなければ "peg unprofitable" で revert、ガス上限付き）
+guarantor: gas_only
+legal: "Calls Curve PegKeeperV2.update(), a public function the protocol rewards with a published caller_share of the peg-keeping profit. No other user's transaction is targeted or reordered; no oracle is influenced."
+source: "https://docs.curve.finance/docs/developer/crvusd/pegkeepers/peg-keeper-v2.md（update・estimate_caller_profit・caller_share・regulator() の値）"
+earner_evidence: "Dune の decoded テーブル curve_crvusd_ethereum.PegKeeper_V2_{USDC,USDT,PYUSD,TUSD}_call_update と公開クエリ 3903797＝外部からの update 呼び出しが実在。頻度と呼び出し元の数はこの単位の taken・taken_lag_sec で測る"
+assumptions: {update_gas: 350000, interval_sec: 300, lp_usd: "1 LP ≒ get_virtual_price ドル"}
+expectation:
+  ev_usd_per_event: 2
+  good_signs: ["keepers の gross_usd がガス代（約0.5ドル）を超える時間がある", "shot が数周回 still_open のまま（呼ぶ人が少ない）"]
+  bad_signs: ["last_error に getter mismatch（Regulator の読み方が違う）", "gross_usd が常に 0.1 ドル未満", "shot が必ず次の周回までに taken（常駐 keeper との速さ勝負 → infra不足）"]
+  waiting_for: "crvUSD が 1 ドルから 0.1% 以上ずれて PegKeeper が動ける時間"

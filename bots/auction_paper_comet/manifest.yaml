@@ -1,0 +1,17 @@
+name: auction_paper_comet
+author: earner/claude-opus
+category: collateral_auction   # 清算済み担保の割引販売の落札（objective の「オークション落札」）
+chain: "ethereum(6), arbitrum(4), base(5), optimism(3), polygon(2), scroll(1), mantle(1), linea(2) の Compound v3 Comet 24 市場"
+runner_unit: true
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 2.0         # live 化するならフラッシュローン → buyCollateral(minAmount 付き) → DEX 売却 → 返済を1取引にし、利益が出なければ revert。失うのはガス代だけ（ガス上限）
+guarantor: flashloan_revert
+legal: "Buys collateral through Compound v3's public buyCollateral storefront, which the protocol opens to anyone while reserves are below target. No other user's transaction is targeted or reordered; no oracle is influenced."
+source: "https://github.com/compound-finance/comet/tree/main/deployments/<chain>/<market>/roots.json（comet のアドレス）"
+earner_evidence: "Dune 8934028（2026-10-12 実行）：365日の買い手 Ethereum cUSDCv3 39・約7,100万ドル、Base cUSDCv3 66・約520万ドル、Arbitrum cUSDCv3 37・約410万ドル。90日では多くの市場で買い手2〜4・top1 0.7〜1.0。Dune 8934035：買い手の粗利率は月ごとに 5〜27%"
+assumptions: {sell_cost: 0.003, buy_gas: 600000, interval_sec: 300, min_value_usd: 20}
+expectation:
+  ev_usd_per_event: 50
+  good_signs: ["selling が true の市場に inventory_usd があり shot が出る", "still_open が 1 周回（5分）以上残る（すぐ買われない＝競争が少ない）", "小さいチェーン（scroll・mantle・linea）で taken_lag_sec が長い"]
+  bad_signs: ["last_error に numAssets failed（アドレス違い）", "shot が必ず次の周回までに taken（absorb と同じ取引で買う常駐 bot）", "inventory_usd が常に 0（在庫が出ない）"]
+  waiting_for: "急落での absorb（清算）の後、準備金が目標を下回っている市場に担保の在庫が積まれること"

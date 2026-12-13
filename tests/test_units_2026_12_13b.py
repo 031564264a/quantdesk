@@ -56,3 +56,29 @@ def test_gold_window_and_stress(monkeypatch, tmp_path):
     assert r["opportunities"] == 1 and st["stats"]["shots_in_window"] == 1
     m.step(st, t0 + 600)
     assert st["stats"]["taken"] == 1 and st["stats"]["taken_lag_sec"] == [300]
+
+
+def test_runner_load_board_flattens_nested(tmp_path):
+    import json
+    spec = importlib.util.spec_from_file_location("t_runner", ROOT / "runner" / "runner.py")
+    r = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(r)
+    f = tmp_path / "scoreboard.json"
+    f.write_text(json.dumps({"updated": 1, "units": 2, "active": 2, "board": {
+        "updated": 0, "units": 1, "active": 1, "a": {"runs": 5, "totals": {}},
+        "board": {"a": {"runs": 1, "totals": {}}, "b": {"runs": 3, "totals": {}}}}}))
+    r.OUT = f
+    b = r.load_board()
+    assert set(b) == {"a", "b"} and b["a"]["runs"] == 5   # 外側（新しい方）を優先
+
+
+def test_comet_discount_and_pegkeeper_usd():
+    pytest.importorskip("Crypto")
+    pytest.importorskip("eth_abi")
+    c = load("auction_paper_comet")
+    assert c.S["getReserves()"].hex() == "0902f1ac"
+    assert c.discount(0.5, 0.9) == pytest.approx(0.05)
+    assert c.evaluate(10_000, 0.05, 5) == pytest.approx(10_000 * 0.047 - 5)
+    k = load("keeper_paper_pegkeeper")
+    gross, net = k.caller_usd(10 * 10**18, 10**18, 2000, 1.0)   # 10 LP、ガス 35 万 × 1 gwei × 2000 ドル = 0.7 ドル
+    assert gross == pytest.approx(10) and net == pytest.approx(9.3)
