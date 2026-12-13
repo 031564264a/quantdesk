@@ -1,0 +1,27 @@
+name: ds_scout_dex_swap_arbitrum
+version: 1
+type: scout
+description: Arbitrum の DEX Swap を sender 単位で集計し、multi-hop 裁定で繰り返し利益を出しているアドレスを earner として返す。
+interval_sec: 900
+enabled: true
+chain: arbitrum
+notes_file: notes/2026-12-14-1430-ds-scout-dex-swap-arbitrum.md
+expectation:
+  expected: |
+    Arbitrum の Uniswap v3 系 multi-hop 裁定で、24h に利益確定しているアドレスを 3 件以上見つける。
+    上位 1 件は count_24h >= 20、est_profit_usd_24h > 1 ドル、gas_usd_avg < 0.05 ドル。
+  good_sign:
+    - earner_count >= 3 かつ top_profit_24h > 1 ドル
+    - 同じ block に他の裁定送信者がいて race=won / lost が両方観測できる（速さ勝負の実態が分かる）
+    - state.hist が 24h 分たまったあと count_24h が stable（前回比 ±20% 以内）
+  bad_sign:
+    - earners が 3 回連続で 0 件（getLogs / receipts の取得失敗 or 手口仮説の見立て違い）
+    - analyzed_txs > 0 だが positive=0（どの sender もガス負け = multi-hop が利益源ではない）
+  waiting_for:
+    - research/arbitrum の中継で 900 ブロックずつ getLogs が通る（archive エラーが出ない範囲）
+    - WETH/USDC の Transfer を伴う multi-hop が 15 分以内に 1 件以上出る
+  compare_metric:
+    - earner_count（earners の本数、前回比）
+    - top_profit_24h（earners[0].est_profit_usd_24h、前回比）
+    - analyzed_txs と positive（解析件数とプラス件数）
+    - race_won_ratio（races 内で won の比率）
