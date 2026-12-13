@@ -7,7 +7,9 @@
 set -u
 R=/home/ubuntu/quantdesk
 U="sudo -u ubuntu"
-mkdir -p $R/wiki/status
+mkdir -p $R/wiki/status $R/wiki/notes
+# 改善セッションが main の notes/ に書いた知見を wiki に取り込む
+[ -d $R/notes ] && cp -r $R/notes/. $R/wiki/notes/
 for d in $R/bots/*/; do
   b=$(basename $d)
   [ -f $d/stats.json ] && cp $d/stats.json $R/wiki/status/$b.stats.json
@@ -18,8 +20,8 @@ done
   for s in $(systemctl list-units 'qd-*' --no-legend --plain | awk '{print $1}'); do echo "$s $(systemctl is-active $s)"; done
   journalctl -u 'qd-bot-*' --since -15min -p warning --no-pager | tail -n 30
 } > $R/wiki/status/services.txt
-chown -R ubuntu:ubuntu $R/wiki/status
-cd $R/wiki && $U git add status >/dev/null && $U git commit -qm "status: $(date -u +%FT%TZ)" >/dev/null 2>&1; $U git push -q origin HEAD:wiki 2>/dev/null
+chown -R ubuntu:ubuntu $R/wiki/status $R/wiki/notes
+cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $(date -u +%FT%TZ)" >/dev/null 2>&1; $U git push -q origin HEAD:wiki 2>/dev/null
 
 cd $R
 OLD=$($U git rev-parse HEAD)
