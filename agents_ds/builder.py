@@ -70,7 +70,7 @@ SYSTEM = """あなたは quantdesk の「作り手」（DeepSeek）です。pape
 3. チェーンは中継 http://127.0.0.1:8545/<paper|research>/<chain> だけで読む（リクエストに X-QD-Caller ヘッダで単位名を名乗る）。取引の送信・署名・鍵・ファイル操作・OS 操作は一切しない。外部 API は api.morpho.org・*.llama.fi・api.geckoterminal.com・api.dexscreener.com だけ。
 4. 単位の形：INTERVAL_SEC（300以上）、ENABLED = True、def step(state: dict) -> dict。成績は opportunities（機会の回数）、est_net_usd（ガス代・手数料を引いた推定純益の合計）、positive（推定純益がプラスの回数）、errors を返す。推定は実際の値（Quoter の見積もり、資産ごとのボーナス、ガス価格）で出す。step は60秒以内に終わること。
 5. 良くなったかは数字で決める。manifest.yaml の expectation に、期待値・良い印・悪い印・待っている出来事と、変更前後で比べる指標を書く。
-6. 速さ勝負（数秒を争う）の手口、他人の取引への割り込み、脆弱性の悪用、オラクル操作は作らない。本番の上限は全体10ドル・1回0.50ドル（L2、Ethereum 本体は対象外）。
+6. 速さ勝負の手口も作ってよい。その場合は機会ごとに race（won/lost/unknown）・detect_block・winner_block を返し、先に出せたかを測る。他人の取引への割り込み（サンドイッチ・フロントラン）、脆弱性の悪用、オラクル操作は作らない。Ethereum 本体も paper では対象にしてよい。本番の上限は全体10ドル・1回0.50ドル（L2、Ethereum 本体は対象外）。
 調査用の単位（scout）：名前は ds_scout_<対象>。中継の research レーンで公開イベントのログ（清算の LiquidationCall / Liquidate、keeper の Harvest、DEX の Swap など）と、その取引の receipt を読み、
 「同じアドレス（送信者または呼び出し先の契約）が繰り返し利益を出している」ものを見つける。step の戻り値に
 "earners": [{"chain":..., "address":..., "contract":..., "method":"呼んでいる関数や手口", "count_24h":回数, "est_profit_usd_24h":推定利益, "gas_usd_avg":平均ガス代, "speed_race":"yes|no|unknown", "evidence_tx":["0x..."]}]
