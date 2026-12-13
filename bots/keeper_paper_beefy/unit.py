@@ -72,7 +72,7 @@ def sel(sig):
 
 
 S = {n: sel(n) for n in ["tryAggregate(bool,(address,bytes)[])", "callReward()", "lastHarvest()", "harvest(address)",
-                         "native()"]}
+                         "native()", "balanceOf(address)"]}
 assert S["tryAggregate(bool,(address,bytes)[])"].hex() == "bce38bd7", "selector self-check failed"
 T_STRAT_HARVEST = "0x" + keccak_hex("StratHarvest(address,uint256,uint256)").hex()
 
@@ -157,6 +157,31 @@ def estimate_gas(chain, strat):
         return DEFAULT_GAS, str(e)[:120]
 
 
+def hexint(x):
+    return int(x, 16) if isinstance(x, str) and len(x) > 2 else 0
+
+
+def sim_fee(chain, strat):
+    """eth_simulateV1 で [native.balanceOf(R), harvest(R), native.balanceOf(R)] を試算し、呼んだ人に実際に入る額（wei）を返す。
+    2026-12-14 02:30 の u_beefy_check：Base の StrategyMerkl は callReward() が 0.083 WETH（122 ドル）なのに、試算で入るのは
+    0.0000192 WETH（0.03 ドル、約 4,300 分の 1）。過去の実際の harvest（0x03d9964f…）も 0.0000102 WETH でガス代 0.0000197 ETH 未満。
+    ＝ callReward() は当てにならないので、shot はこの試算の額で判定する。使えない提供元なら None（その場合は shot にしない）。"""
+    try:
+        nat = "0x" + multicall(chain, [(strat, S["native()"])])[0][1][12:32].hex()
+        bal = "0x" + (S["balanceOf(address)"] + encode(["address"], [PROBE_FROM])).hex()
+        hv = "0x" + (S["harvest(address)"] + encode(["address"], [PROBE_FROM])).hex()
+        res = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{"calls": [
+            {"from": PROBE_FROM, "to": nat, "data": bal},
+            {"from": PROBE_FROM, "to": strat, "data": hv, "gas": hex(20_000_000)},
+            {"from": PROBE_FROM, "to": nat, "data": bal}]}], "validation": False}, "latest"])
+        c = res[0]["calls"]
+        if c[1].get("status") not in ("0x1", 1, True):
+            return None
+        return max(0, hexint(c[2].get("returnData")) - hexint(c[0].get("returnData")))
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def harvesters(chain, strat, frm, to):
     out = []
     for b in range(frm, to + 1, LOG_CHUNK):
@@ -238,7 +263,11 @@ def step(state, now=None):
                 if cur[s][1] <= 0:
                     continue
                 gas, why = estimate_gas(chain, s)
-                reward, gas_usd, net = evaluate(cur[s][1], nat, gas, gp, l1)
+                sf = sim_fee(chain, s) if why is None else None
+                cs["sim_ok"] = cs.get("sim_ok", 0) + (sf is not None)
+                if sf is not None and cur[s][1] > 0:
+                    cs["sim_ratio_last"] = round(sf / cur[s][1], 6)   # 試算の額 ÷ callReward()
+                reward, gas_usd, net = evaluate(sf if sf is not None else cur[s][1], nat, gas, gp, l1)
                 net = round(net, 4)
                 cs["best_net_usd"] = net if cs["best_net_usd"] is None else max(cs["best_net_usd"], net)
                 key = f"{bc}:{s}"
@@ -252,13 +281,14 @@ def step(state, now=None):
                     log_event({"t": int(now), "chain": bc, "event": "suspect", "strategy": s, "reward_usd": round(reward, 4),
                                "call_reward_raw": str(cur[s][1]), "native": native, "gas": gas, "est_net": net})
                     continue
-                if net > MIN_NET_USD and gas_usd <= MAX_GAS_USD and why is None and key not in shots:
+                if net > MIN_NET_USD and gas_usd <= MAX_GAS_USD and why is None and sf is not None and key not in shots:
                     shots[key] = {"t": now, "net": net}
                     cs["shots"] += 1
                     out["opportunities"] += 1
                     out["positive"] += 1
                     out["est_net_usd"] = round(out["est_net_usd"] + net, 4)
                     log_event({"t": int(now), "chain": bc, "event": "shot", "strategy": s, "reward_usd": round(reward, 4),
+                               "call_reward_usd": round(cur[s][1] / 1e18 * nat, 4),
                                "gas": gas, "gas_usd": round(gas_usd, 4), "est_net": net})
                 elif int(now) // INTERVAL_SEC % 4 == 0:
                     log_event({"t": int(now), "chain": bc, "event": "best", "strategy": s, "reward_usd": round(reward, 4),

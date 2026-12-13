@@ -166,6 +166,9 @@ def test_beefy_step_shot_then_taken(monkeypatch, tmp_path):
             return hex(500_000)
         if method == "eth_getLogs":
             return [{"topics": [b.T_STRAT_HARVEST, "0x" + "0" * 24 + "ab" * 20]}]
+        if method == "eth_simulateV1":   # 2026-12-14 02:30 から shot は試算の額で判定（ここでは callReward と同額）
+            return [{"calls": [{"returnData": "0x" + "0" * 64}, {"status": "0x1"},
+                               {"returnData": "0x" + format(world["cr"], "064x")}]}]
         raise AssertionError(method)
     monkeypatch.setattr(b, "rpc", fake_rpc)
     monkeypatch.setattr(b, "multicall", lambda chain, calls, batch=100: [(True, enc(["uint256"], [world["cr"]])),

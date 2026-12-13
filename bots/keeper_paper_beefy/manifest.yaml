@@ -8,7 +8,7 @@ max_loss_usd: 0.5         # live 化しても失うのはガス代だけ（MAX_G
 guarantor: gas_only
 legal: "Calls Beefy strategy harvest(callFeeRecipient), a public function the protocol documents as callable by anyone and rewards with a published call fee. No other user's transaction is targeted or reordered; no oracle is influenced."
 source: "https://docs.beefy.finance/developer-documentation/strategy-contract（harvest・callReward）、https://docs.beefy.finance/developer-documentation/beefy-api（/vaults の strategy・status）"
-earner_evidence: "sonicscan：Beefy StrategyMerkl 0x669e3FAB6Ce236894ae6ffF9b6C6C6Dc1bB1aEf4 の Harvest 24 件が全部 0x03d9964f4D93a24B58c0Fc3a8Df3474b59Ba8557 から約 1 日 1 回（2025-02〜03）。polygonscan：StrategyCompoundV3 0xB19ef8aE…B14b に Harvest 25 件（呼び出し元未確認）。呼び出し元の数・報酬額はこの単位の harvesters・seen_reward_usd で測る"
+earner_evidence: "2026-12-14 の u_beefy_check：Base の harvest 試算で呼んだ人に入るのは callReward() の約 1/4300（0.03 ドル以下）、Beefy の keeper 0x03d9964f… も 1 回 0.015 ドル受け取りでガス代 0.029 ドルの赤字 → 取れない。sonicscan：Beefy StrategyMerkl 0x669e3FAB6Ce236894ae6ffF9b6C6C6Dc1bB1aEf4 の Harvest 24 件が全部 0x03d9964f4D93a24B58c0Fc3a8Df3474b59Ba8557 から約 1 日 1 回（2025-02〜03）。polygonscan：StrategyCompoundV3 0xB19ef8aE…B14b に Harvest 25 件（呼び出し元未確認）。呼び出し元の数・報酬額はこの単位の harvesters・seen_reward_usd で測る"
 assumptions: {interval_sec: 900, min_net_usd: 0.02, max_gas_usd: 0.5, default_gas: 1500000}
 expectation:
   ev_usd_per_event: 0.05

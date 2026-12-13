@@ -87,3 +87,35 @@ def test_arb_logs_window_keeps_progress(name, tmp_path, monkeypatch):
     assert c["last_log_block"] == 11_000          # 1 つ目の窓までは進む
     assert st["swap_logs"] == 7 and st["log_errors"] == 1 and st["errors"] == 0
     assert "block range" in list(st["log_error_kinds"])[0]
+
+
+def test_beefy_shot_uses_simulated_fee_not_callreward(tmp_path, monkeypatch):
+    """callReward() が 122 ドルでも、試算で入るのが 0.03 ドル未満なら shot にしない（u_beefy_check の結果）。"""
+    b = load("bots/keeper_paper_beefy/unit.py", "t_beefy_sim")
+    monkeypatch.setattr(b, "HERE", tmp_path)
+    monkeypatch.setattr(b, "CHAINS", {"base": ("base", "ethereum", 0.003)})
+    s1 = "0x" + "1" * 40
+    monkeypatch.setattr(b, "load_strategies", lambda now: {"base": [s1]})
+    monkeypatch.setattr(b, "prices", lambda keys: {"coingecko:ethereum": 1470.0})
+    cr = 83 * 10 ** 15     # callReward 0.083 WETH
+    sim = 19 * 10 ** 12    # 試算 0.000019 WETH
+
+    def fake_rpc(chain, method, params):
+        if method == "eth_blockNumber":
+            return hex(1000)
+        if method == "eth_gasPrice":
+            return hex(7 * 10 ** 6)
+        if method == "eth_estimateGas":
+            return hex(4_000_000)
+        if method == "eth_simulateV1":
+            return [{"calls": [{"returnData": "0x" + "0" * 64}, {"status": "0x1"}, {"returnData": "0x" + format(sim, "064x")}]}]
+        raise AssertionError(method)
+    monkeypatch.setattr(b, "rpc", fake_rpc)
+    word = lambda v: (0).to_bytes(12, "big") + bytes(20) if v is None else v.to_bytes(32, "big")  # noqa: E731
+    monkeypatch.setattr(b, "multicall", lambda chain, calls, batch=100: [(True, word(cr)), (True, word(100))])
+    st = {}
+    r = b.step(st, 1_000_000)
+    assert r["opportunities"] == 0 and r["est_net_usd"] == 0.0
+    assert st["stats"]["base"]["sim_ok"] == 1
+    assert st["stats"]["base"]["sim_ratio_last"] == pytest.approx(sim / cr, rel=1e-3)
+    assert r["best_net_usd"]["base"] < 0
