@@ -33,3 +33,20 @@ def test_aave_plan_from_assets_uses_real_bonus_and_seizable_collateral():
     # 担保が小さければ担保 /(1+ボーナス) で頭打ち
     out = m.plan_from_assets([a(asset="C", c=105.0, b=0.05), a(asset="D", d=500.0, en=False)], 0.5, 0.0)
     assert out["repay"] == pytest.approx(100.0)
+
+
+def test_morpho_hilif_decodes_liquidate_log():
+    for m in ("requests", "Crypto", "eth_abi"):
+        pytest.importorskip(m)
+    from eth_abi import encode
+    spec = importlib.util.spec_from_file_location("t_hilif", ROOT / "bots" / "liq_paper_morpho_hilif" / "unit.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    # Morpho Blue EventsLib.Liquidate の topic0（公式の値）
+    assert m.T_LIQUIDATE == "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+    mid = "0x" + "ab" * 32
+    lg = {"topics": [m.T_LIQUIDATE, mid, "0x" + "00" * 12 + "11" * 20, "0x" + "00" * 12 + "22" * 20],
+          "data": "0x" + encode(["uint256"] * 5, [100, 90, 120, 0, 0]).hex(), "blockNumber": "0x10", "transactionHash": "0xff"}
+    d = m.decode_liquidate(lg)
+    assert d["id"] == mid and d["caller"] == "0x" + "11" * 20 and d["borrower"] == "0x" + "22" * 20
+    assert (d["repaid"], d["seized"], d["bad_debt"], d["block"]) == (100, 120, 0, 16)

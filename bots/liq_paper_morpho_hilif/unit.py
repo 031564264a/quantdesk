@@ -9,8 +9,9 @@
   1) 対象を LIF の大きい市場（LLTV ≤ 0.80）と清算者の少ないチェーンに絞る。
   2) 担保が実際に売れるかを確かめる：Robinhood では Uniswap V3 QuoterV2 で「受け取る担保 → 借入トークン」を見積もり、
      verified_net = 売却額 − 返済額 − ガス代 を出す（式だけの est_net と分けて数える）。プールが無ければ no_liquidity。
-  3) 誰が取ったか：Morpho API の清算取引（MarketLiquidation）を読み、清算者ごとの回数・粗利と、
+  3) 誰が取ったか：Morpho Blue の Liquidate ログ（中継の eth_getLogs）を読み、清算者ごとの回数・粗利と、
      自分が見つけてから他者が取るまでの秒数（lag）を記録する。lag が数分以上なら速さ勝負ではない。
+     （2026-12-14：Morpho API の transactions が無くなり毎回エラーだったので、API をやめてオンチェーンに変えた）
 損失の保証者（本番化するなら）：flashloan_revert（Morpho の flashLoan → liquidate → 担保売却 → 返済を1取引、利益が出なければ revert）。
 自己完結。RPC は中継（paper/<chain>）だけ。Morpho API は公開（IP ごとに毎分 750 回まで、この単位は 1 周回 3〜5 回）。
 """
@@ -45,11 +46,11 @@ Q_POS = """query($chains:[Int!]){ marketPositions(first:1000, orderBy: BorrowSha
     market{marketId lltv morphoBlue{chain{id network}}
       loanAsset{address symbol decimals} collateralAsset{address symbol decimals}}
     state{borrowAssets borrowAssetsUsd collateral collateralUsd} } } }"""
-Q_LIQ = """query($chains:[Int!],$since:Int!){ transactions(first:200, orderBy: Timestamp, orderDirection: Desc,
-  where:{type_in:[MarketLiquidation], chainId_in:$chains, timestamp_gte:$since}) { items {
-    hash timestamp chain{id} user{address}
-    data { ... on MarketLiquidationTransactionData { liquidator repaidAssetsUsd seizedAssetsUsd badDebtAssetsUsd
-      market{marketId lltv} } } } } }"""
+Q_BLUE = """query($chains:[Int!]){ morphoBlues(where:{chainId_in:$chains}) { items { address chain{id} } } }"""
+# Morpho Blue の本体（Base は Ethereum と同じアドレス。docs.morpho.org の addresses）。他のチェーンは API の morphoBlues から取る
+MORPHO_FALLBACK = {8453: "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"}
+LOG_CHUNK = 2000          # 1 回の eth_getLogs のブロック数（範囲の制限に当たれば半分に割る）
+LOG_MAX_BLOCKS = 20000    # 1 周回で読む最大ブロック数（遅れたら古い分は飛ばす）
 
 
 def sel(sig):
@@ -119,6 +120,35 @@ def plan(p, gas_usd):
             "repay_usd": round(repay_usd, 2), "seize_usd": round(seize_usd, 2), "seize_raw": seize_raw,
             "loan_usd_per_raw": (debt_usd / debt_raw) if debt_raw else 0.0,
             "est_net": round(seize_usd - repay_usd - gas_usd, 2), "bad_debt": coll_usd < debt_usd}
+
+
+T_LIQUIDATE = "0x" + keccak.new(digest_bits=256, data=b"Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)").hexdigest()
+
+
+def decode_liquidate(lg):
+    """Morpho Blue の Liquidate ログ → id・清算者（caller）・借り手・返済・受け取り・不良債権（すべて生の量）。"""
+    t = lg["topics"]
+    repaid, _, seized, bad, _ = decode(["uint256"] * 5, bytes.fromhex(lg["data"][2:])[:160])
+    return {"id": t[1].lower(), "caller": "0x" + t[2][-40:].lower(), "borrower": "0x" + t[3][-40:].lower(),
+            "repaid": repaid, "seized": seized, "bad_debt": bad, "block": int(lg["blockNumber"], 16), "tx": lg["transactionHash"]}
+
+
+def get_logs(chain, addr, frm, to, depth=0):
+    try:
+        return rpc(chain, "eth_getLogs", [{"address": addr, "topics": [T_LIQUIDATE], "fromBlock": hex(frm), "toBlock": hex(to)}])
+    except RuntimeError as e:
+        if to - frm >= 50 and depth < 6 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block")):
+            mid = (frm + to) // 2
+            return get_logs(chain, addr, frm, mid, depth + 1) + get_logs(chain, addr, mid + 1, to, depth + 1)
+        raise
+
+
+def market_lltv(chain, morpho, mid, cache):
+    """idToMarketParams(id) の lltv（市場ごとにキャッシュ）。"""
+    if mid not in cache:
+        ret = rpc(chain, "eth_call", [{"to": morpho, "data": "0x" + (sel("idToMarketParams(bytes32)") + bytes.fromhex(mid[2:])).hex()}, "latest"])
+        cache[mid] = decode(["address", "address", "address", "address", "uint256"], bytes.fromhex(ret[2:])[:160])[4] / 1e18
+    return cache[mid]
 
 
 def new_chain():
@@ -197,38 +227,58 @@ def step(state):
         stats["chains"].setdefault(name, new_chain())["near_1_03"] = near.get(name, 0)
     if first and pos_ok:
         st["baseline_done"] = True
-    # 2) 誰が取ったか（Morpho API の清算取引）
-    since = st.get("since") or now - 86400
-    try:
-        txs = gql(Q_LIQ, {"chains": cids, "since": since})["transactions"]["items"]
-        for tx in txs:
-            d = tx.get("data") or {}
-            if not d.get("market"):
-                continue
-            cid = int(tx["chain"]["id"])
-            name = CHAINS.get(cid, (str(cid),))[0]
-            cs = stats["chains"].setdefault(name, new_chain())
-            uid = tx["hash"] + (tx.get("user") or {}).get("address", "")
-            if uid in st.setdefault("liq_ids", []):
-                continue
-            st["liq_ids"] = (st["liq_ids"] + [uid])[-500:]
-            cs["liqs_seen"] += 1
-            if int(d["market"]["lltv"]) / 1e18 > MAX_LLTV:
-                continue
-            cs["liqs_hilif"] += 1
-            bonus = float(d.get("seizedAssetsUsd") or 0) - float(d.get("repaidAssetsUsd") or 0)
-            cs["liq_bonus_usd"] = round(cs["liq_bonus_usd"] + max(bonus, 0), 2)
-            w = (d.get("liquidator") or "?").lower()
-            cs["winners"][w] = cs["winners"].get(w, 0) + 1
-            key = f'{cid}:{d["market"]["marketId"]}:{(tx.get("user") or {}).get("address", "").lower()}'
-            seen = st["seen"].get(key)
-            if seen and not seen["first"]:
-                cs["matched"] += 1
-                cs["lag_sec"] = (cs["lag_sec"] + [int(tx["timestamp"]) - seen["t"]])[-100:]
-        st["since"] = now - 600  # API の反映遅れを見込んで 10 分重ねる（重複は liq_ids で除く）
-    except Exception as e:  # noqa: BLE001
-        errors += 1
-        stats["last_error"] = "liquidations: " + str(e)[:200]
+    # 2) 誰が取ったか（Morpho Blue の Liquidate ログ。中継の eth_getLogs）
+    mk = st.setdefault("mk", {})          # marketId -> 借入トークン 1 単位の USD（HF≤1.03 の一覧から）
+    for p in items:
+        pl_m = p["market"]
+        stt = p.get("state") or {}
+        if int(stt.get("borrowAssets") or 0) > 0:
+            mk[pl_m["marketId"].lower()] = float(stt.get("borrowAssetsUsd") or 0) / int(stt["borrowAssets"])
+    blues = st.setdefault("blue", {str(k): v for k, v in MORPHO_FALLBACK.items()})
+    if not st.get("blue_tried"):
+        try:
+            for it in gql(Q_BLUE, {"chains": cids})["morphoBlues"]["items"]:
+                blues[str(int(it["chain"]["id"]))] = it["address"].lower()
+        except Exception as e:  # noqa: BLE001
+            stats["blue_error"] = str(e)[:200]
+        st["blue_tried"] = True
+    lltvs = st.setdefault("lltv", {})
+    for cid in cids:
+        name = CHAINS[cid][0]
+        cs = stats["chains"].setdefault(name, new_chain())
+        morpho = blues.get(str(cid))
+        if not morpho:
+            cs["liq_source"] = "no_morpho_address"
+            continue
+        try:
+            head = int(rpc(name, "eth_blockNumber", []), 16)
+            cur = st.setdefault("cursor", {}).get(name) or head - 100
+            frm = max(cur + 1, head - LOG_MAX_BLOCKS)
+            logs = []
+            for a in range(frm, head + 1, LOG_CHUNK):
+                logs += get_logs(name, morpho, a, min(head, a + LOG_CHUNK - 1))
+            st["cursor"][name] = head
+            cs["liq_source"] = "onchain"
+            for lg in logs:
+                d = decode_liquidate(lg)
+                cs["liqs_seen"] += 1
+                if market_lltv(name, morpho, d["id"], lltvs) > MAX_LLTV:
+                    continue
+                cs["liqs_hilif"] += 1
+                cs["winners"][d["caller"]] = cs["winners"].get(d["caller"], 0) + 1
+                key = f'{cid}:{d["id"]}:{d["borrower"]}'
+                seen = st["seen"].get(key)
+                if seen and not seen["first"]:
+                    cs["matched"] += 1
+                    cs["lag_sec"] = (cs["lag_sec"] + [now - seen["t"]])[-100:]   # 周回の粒度（最大 INTERVAL_SEC の誤差）
+                usd = mk.get(d["id"])
+                if usd:   # 理論ボーナス ≒ 返済 × (LIF − 1)（借入トークンの USD は HF≤1.03 一覧の値）
+                    cs["liq_bonus_usd"] = round(cs["liq_bonus_usd"] + d["repaid"] * usd * (lif(lltvs[d["id"]]) - 1), 2)
+                else:
+                    cs["liq_unpriced"] = cs.get("liq_unpriced", 0) + 1
+        except Exception as e:  # noqa: BLE001
+            errors += 1
+            stats["last_error"] = f"liquidations {name}: " + str(e)[:200]
     # 古い記録の掃除（1 日）
     st["seen"] = {k: v for k, v in st["seen"].items() if now - v["t"] < 86400}
     for cs in stats["chains"].values():
