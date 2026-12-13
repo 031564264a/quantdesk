@@ -2,8 +2,8 @@
 Description=quantdesk sync every 15 minutes
 
 [Timer]
-OnBootSec=3min
-OnUnitActiveSec=15min
+OnCalendar=*:0/15
+Persistent=true
 
 [Install]
 WantedBy=timers.target

@@ -27,7 +27,7 @@ rpc:
   research_reserve_block: 0.5  # 残り枠がこれを下回ったら research を断る
   cache_ttl_sec: 2
   providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
-    - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper, research]}
+    - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper]}
     - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [paper, research]}
     # Ethereum / Base: Alchemy は同じキー（URLのホストだけ違う）。過去ログの検索（research）は公開RPCだけに回す
     - {name: alchemy_eth, chains: [ethereum], url: "${ALCHEMY_ETH_URL}", rps: 5, monthly: 300000, lanes: [live, paper]}
