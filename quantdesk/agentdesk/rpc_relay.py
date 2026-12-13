@@ -1,0 +1,195 @@
+"""RPC 中継：全 bot・全セッションのチェーン読み込みを1か所で受けて振り分ける。
+- 提供元ごとに「1秒あたり」「月あたり」の枠を数え、残りの多いところへ回す
+- エラーの種類ごとに一定時間その提供元を外す
+- 変わらない読み込み（確定ブロック、チェーンID等）はキャッシュで共有
+- レーン live > paper > research。枠が減ったら research から断る
+起動: python -m quantdesk.agentdesk.cli rpc serve"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import threading
+import time
+from collections import defaultdict, deque
+from dataclasses import dataclass, field
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response": 120}
+# 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
+IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
+             "eth_getBlockByHash"}
+LANE_RANK = {"live": 0, "paper": 1, "research": 2}
+
+
+@dataclass
+class Provider:
+    name: str
+    chains: list
+    url: str
+    rps: float
+    monthly: int
+    lanes: list
+    used_month: int = 0
+    window: deque = field(default_factory=deque)
+    cooldown_until: float = 0.0
+    errors: dict = field(default_factory=lambda: defaultdict(int))
+    calls: int = 0
+    latency_ms_sum: float = 0.0
+
+    def resolved_url(self) -> str:
+        return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), self.url)
+
+    def remaining_frac(self) -> float:
+        return max(0.0, 1 - self.used_month / self.monthly)
+
+    def rps_ok(self, now: float) -> bool:
+        while self.window and now - self.window[0] > 1.0:
+            self.window.popleft()
+        return len(self.window) < self.rps
+
+
+class Router:
+    def __init__(self, providers: list[Provider], reserve_for_live: float = 0.2,
+                 research_reserve_block: float = 0.5, cache_ttl: float = 2.0, clock=time.monotonic):
+        self.providers = providers
+        self.reserve = reserve_for_live
+        self.research_block = research_reserve_block
+        self.cache_ttl = cache_ttl
+        self.cache: dict = {}
+        self.clock = clock
+        self.lock = threading.Lock()
+        self.usage = defaultdict(int)       # (lane, provider) -> calls
+        self.denied = defaultdict(int)      # lane -> denied
+        self.cache_hits = 0
+
+    def _cache_key(self, chain, method, params):
+        if method in IMMUTABLE:
+            return (chain, method, json.dumps(params, sort_keys=True)), None
+        if method == "eth_getBlockByNumber" and params and params[0] not in ("latest", "pending", "safe", "finalized"):
+            return (chain, method, json.dumps(params, sort_keys=True)), None
+        return (chain, method, json.dumps(params, sort_keys=True)), self.cache_ttl  # 短時間だけ共有
+
+    def pick(self, lane: str, chain: str) -> Provider | None:
+        now = self.clock()
+        cands = []
+        for p in self.providers:
+            if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until or not p.rps_ok(now):
+                continue
+            rem = p.remaining_frac()
+            if lane != "live" and rem <= self.reserve:
+                continue                      # 残り枠の一部は live 専用
+            if lane == "research" and rem < self.research_block:
+                continue                      # 枠が減ったら research から断る
+            cands.append((rem, -LANE_RANK[lane], p))
+        if not cands:
+            self.denied[lane] += 1
+            return None
+        cands.sort(key=lambda c: (c[0], c[1]), reverse=True)
+        return cands[0][2]
+
+    def report_error(self, p: Provider, kind: str):
+        p.errors[kind] += 1
+        p.cooldown_until = self.clock() + COOLDOWN.get(kind, 30)
+
+    def call(self, lane: str, chain: str, method: str, params: list, send) -> dict:
+        """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。"""
+        key, ttl = self._cache_key(chain, method, params)
+        with self.lock:
+            hit = self.cache.get(key)
+            if hit and (ttl is None or self.clock() - hit[0] <= ttl):
+                self.cache_hits += 1
+                return hit[1]
+        tried = set()
+        while True:
+            with self.lock:
+                p = self.pick(lane, chain)
+                if p is None or p.name in tried:
+                    return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": f"no capacity for lane {lane}"}}
+                tried.add(p.name)
+                p.window.append(self.clock())
+                p.used_month += 1
+                p.calls += 1
+                self.usage[(lane, p.name)] += 1
+            try:
+                res, ms = send(p, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+            except TimeoutError:
+                self.report_error(p, "timeout")
+                continue
+            except Exception:
+                self.report_error(p, "server_error")
+                continue
+            p.latency_ms_sum += ms
+            err = res.get("error") if isinstance(res, dict) else None
+            if err and err.get("code") in (429, -32005):
+                self.report_error(p, "rate_limited")
+                continue
+            if not isinstance(res, dict) or ("result" not in res and not err):
+                self.report_error(p, "bad_response")
+                continue
+            if "result" in res:
+                with self.lock:
+                    self.cache[key] = (self.clock(), res)
+            return res
+
+    def stats(self) -> dict:
+        return {
+            "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
+                           "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None}
+                          for p in self.providers],
+            "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
+            "denied": dict(self.denied), "cache_hits": self.cache_hits,
+        }
+
+
+def http_send(p: Provider, payload: dict, timeout: float = 8.0):
+    import requests
+    t0 = time.monotonic()
+    try:
+        r = requests.post(p.resolved_url(), json=payload, timeout=timeout)
+    except requests.Timeout as e:
+        raise TimeoutError from e
+    if r.status_code == 429:
+        return {"error": {"code": 429, "message": "rate limited"}}, (time.monotonic() - t0) * 1000
+    r.raise_for_status()
+    return r.json(), (time.monotonic() - t0) * 1000
+
+
+def build_router(cfg: dict) -> Router:
+    rc = cfg["rpc"]
+    ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"]) for d in rc["providers"]]
+    return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
+
+
+def serve(cfg: dict):
+    router = build_router(cfg)
+    host, port = cfg["rpc"]["listen"].split(":")
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            parts = self.path.strip("/").split("/")
+            if len(parts) != 2 or parts[0] not in LANE_RANK:
+                self.send_error(404, "use /<live|paper|research>/<chain>")
+                return
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send)
+            res["id"] = body.get("id", 1)
+            out = json.dumps(res).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+
+        def do_GET(self):
+            out = json.dumps(router.stats(), indent=1).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(out)
+
+        def log_message(self, *a):
+            pass
+
+    print(f"rpc relay on http://{host}:{port}/<lane>/<chain>  (GET / for stats)")
+    ThreadingHTTPServer((host, int(port)), H).serve_forever()

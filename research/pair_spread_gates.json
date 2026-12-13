@@ -1,0 +1,52 @@
+{
+  "bot": "pair_spread",
+  "rows": [
+    {
+      "gate": "1 Mechanism",
+      "result": "PASS",
+      "detail": "ホールドアウトで残差の半減期が24本を超える"
+    },
+    {
+      "gate": "2 Execution",
+      "result": "PASS",
+      "detail": "base net 262.21 (n=22, E[R]=0.528) / cost×2 net 104.08 E[R]=0.219"
+    },
+    {
+      "gate": "3 Holdout",
+      "result": "PASS",
+      "detail": "2 folds, combined net 160.23; 2026-02-15:121.4(n=8); 2026-03-17:38.8(n=7)"
+    },
+    {
+      "gate": "4 Stability",
+      "result": "PASS",
+      "detail": "z_entry=1.6: E[R]=0.382; z_entry=2.4: E[R]=nan; exit_after_bars=19: E[R]=0.527; exit_after_bars=29: E[R]=0.566"
+    },
+    {
+      "gate": "5 Luck",
+      "result": "PASS",
+      "detail": "block-bootstrap p95 DD 2.54% of sleeve (limit 6%), P(total>0)=1.00"
+    },
+    {
+      "gate": "6 Baseline",
+      "result": "PASS",
+      "detail": "strategy E[R]=0.528 vs random mean -0.216 (runs=5)"
+    },
+    {
+      "gate": "7 Timestamp",
+      "result": "PASS",
+      "detail": "20 signals recomputed on truncated data, mismatches 0"
+    },
+    {
+      "gate": "8 Paper",
+      "result": "FAIL",
+      "detail": "replay episodes 22 (need 30); live paper count is checked by the ladder"
+    }
+  ],
+  "passed": false,
+  "incomplete": false,
+  "base": {
+    "n": 22,
+    "net": 262.21101362309946,
+    "expR": 0.5275640855756677
+  }
+}

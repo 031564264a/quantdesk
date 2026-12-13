@@ -1,0 +1,127 @@
+import shutil
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+import pytest
+import yaml
+
+from quantdesk.agentdesk import cli
+from quantdesk.agentdesk.gates import check_bot, check_judge
+from quantdesk.agentdesk.rpc_relay import Provider, Router
+from quantdesk.agentdesk.store import Store
+from quantdesk.agentdesk.wiki import DuplicatePage, Wiki
+
+ROOT = Path(__file__).resolve().parents[1]
+CFG = yaml.safe_load(open(ROOT / "config/agentdesk.yaml", encoding="utf-8"))
+
+
+def test_wiki_refuses_duplicates_and_caps_results(tmp_path):
+    w = Wiki(tmp_path / "w", k=3)
+    a = w.write("Base 清算 ボーナス", "Aave v3 の清算ボーナスは5%。", "mechanism", "earner/ds")
+    with pytest.raises(DuplicatePage):
+        w.write("Base 清算 ボーナス まとめ", "Aave v3 の清算ボーナスは5%。", "mechanism", "earner/opus")
+    w.write(a and "x", "追記", "mechanism", "earner/opus", update=a)
+    topics = ["Curve 旧版プール 流動性", "Morpho 凍結市場の小口", "Compound v2 残高",
+              "Aerodrome 投票報酬 期限", "Uniswap v2 移行前ペア", "Balancer 古いプール 手数料"]
+    for t in topics:
+        w.write(t, f"{t}: 残高と参加者を測定。結論は取れない。", "result", "earner/ds")
+    assert len(w.search("プール 調査 流動性")) <= 3
+    ev = w.evaluate([{"q": "清算 ボーナス", "expect": a}])
+    assert ev["recall@3"] == 1.0
+    assert "追記" in w.load(a).body
+
+
+def fake_send(results):
+    def send(p, payload):
+        r = results[p.name]
+        if isinstance(r, Exception):
+            raise r
+        return r, 5.0
+    return send
+
+
+def test_router_lanes_cooldown_cache():
+    t = [0.0]
+    a = Provider("a", ["base"], "u", rps=100, monthly=100, lanes=["live", "paper", "research"])
+    b = Provider("b", ["base"], "u", rps=100, monthly=100, lanes=["live", "paper", "research"])
+    r = Router([a, b], reserve_for_live=0.2, research_reserve_block=0.5, cache_ttl=2, clock=lambda: t[0])
+    ok = {"jsonrpc": "2.0", "id": 1, "result": "0x1"}
+    # a がレート制限 → クールダウンして b に回る
+    res = r.call("paper", "base", "eth_blockNumber", [], fake_send({"a": {"error": {"code": 429}}, "b": ok}))
+    assert res["result"] == "0x1" and a.cooldown_until > 0
+    # 不変メソッドはキャッシュ
+    r.call("paper", "base", "eth_chainId", [], fake_send({"a": ok, "b": ok}))
+    r.call("paper", "base", "eth_chainId", [], fake_send({"a": ok, "b": ok}))
+    assert r.cache_hits == 1
+    # 枠が減ると research が先に断られ、live は残り枠を使える
+    a.used_month = b.used_month = 85
+    t[0] = 1000
+    assert "error" in r.call("research", "base", "eth_gasPrice", [], fake_send({"a": ok, "b": ok}))
+    assert "error" in r.call("paper", "base", "eth_gasPrice", [], fake_send({"a": ok, "b": ok}))
+    assert r.call("live", "base", "eth_gasPrice", [1], fake_send({"a": ok, "b": ok}))["result"] == "0x1"
+
+
+def make_bot(tmp_path, code="import json\n", **over):
+    d = tmp_path / "bots" / "b1"
+    d.mkdir(parents=True)
+    (d / "bot.py").write_text(code)
+    m = {"name": "b1", "author": "earner/deepseek", "category": "liquidation", "chain": "base",
+         "balance_usd": 20, "max_loss_usd": 1, "guarantor": "flashloan_revert", "legal": "ok",
+         "expectation": {"ev_usd_per_event": 0.5, "good_signs": ["x"], "bad_signs": ["y"], "waiting_for": "急落"}}
+    m.update(over)
+    return d, m
+
+
+def test_gate_passes_clean_bot(tmp_path):
+    d, m = make_bot(tmp_path)
+    assert check_bot(d, m, CFG) == []
+
+
+def test_gate_blocks_shared_import_banned_and_loss(tmp_path):
+    d, m = make_bot(tmp_path, code="from quantdesk.onchain import arb\n# sandwich the victim\n",
+                    max_loss_usd=50, guarantor="hope")
+    f = " ".join(check_bot(d, m, CFG))
+    assert "shared import" in f and "sandwich" in f and "max_loss_usd" in f and "guarantor" in f
+
+
+def test_live_gate_total_exposure_and_daily_loss(tmp_path):
+    d, m = make_bot(tmp_path)
+    assert any("X" in x for x in check_bot(d, m, CFG, live_balances=95, for_live=True))
+    assert any("daily loss" in x for x in check_bot(d, m, CFG, for_live=True, today_loss=-6))
+
+
+def test_judge_must_differ():
+    assert check_judge("earner/deepseek", "earner/opus")
+    assert check_judge("earner/deepseek", "paper_judge/deepseek")
+    assert check_judge("earner/deepseek", "paper_judge/opus") is None
+
+
+def test_objective_subtracts_costs(tmp_path):
+    st = Store(tmp_path / "s.db")
+    st.add_pnl("b1", 10)
+    st.add_pnl("b2", -1)
+    st.add_cost("llm", "earner", 6)
+    o = st.objective()
+    assert o["J"] == pytest.approx(3.0)
+
+
+def test_cli_flow(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    shutil.copytree(ROOT / "config", tmp_path / "config")
+    run = lambda *a: cli.main(list(a))  # noqa: E731
+    run("bot", "new", "b1", "--author", "earner/deepseek")
+    with pytest.raises(SystemExit):           # テンプレートのままでは関門を通らない
+        run("bot", "submit", "b1")
+    man = yaml.safe_load((tmp_path / "bots/b1/manifest.yaml").read_text(encoding="utf-8"))
+    man.update({"balance_usd": 10, "max_loss_usd": 1, "guarantor": "atomic_revert",
+                "expectation": {"ev_usd_per_event": 1, "good_signs": ["a"], "bad_signs": ["b"], "waiting_for": "c"}})
+    (tmp_path / "bots/b1/manifest.yaml").write_text(yaml.safe_dump(man, allow_unicode=True), encoding="utf-8")
+    run("bot", "submit", "b1")
+    with pytest.raises(SystemExit):           # 同じモデルは判定できない
+        run("bot", "judge", "b1", "promote", "--by", "paper_judge/deepseek")
+    run("bot", "judge", "b1", "promote", "--by", "paper_judge/opus", "--reason", "検知・模擬送信OK")
+    st = Store("state/agentdesk.db")
+    assert st.bot("b1")["state"] == "live"
+    run("propose", "--kind", "money", "--title", "有料RPC $10/月", "--body", "遅延 250ms 短縮", "--by", "researcher/opus")
+    run("answer", "1", "adopt")
+    assert st.proposals("pending") == []

@@ -1,0 +1,52 @@
+{
+  "bot": "range_trap",
+  "rows": [
+    {
+      "gate": "1 Mechanism",
+      "result": "PASS",
+      "detail": "スイープ後レンジ内回帰したケースの8本後リターンが、同時間帯ランダムと有意差なし"
+    },
+    {
+      "gate": "2 Execution",
+      "result": "FAIL",
+      "detail": "base net -636.70 (n=128, E[R]=-0.248) / cost×2 net -942.06 E[R]=-0.366"
+    },
+    {
+      "gate": "3 Holdout",
+      "result": "FAIL",
+      "detail": "2 folds, combined net -263.78; 2026-02-15:-229.8(n=35); 2026-03-17:-33.9(n=33)"
+    },
+    {
+      "gate": "4 Stability",
+      "result": "FAIL",
+      "detail": "range_bars=19: E[R]=-0.256; range_bars=29: E[R]=-0.268; exit_after_bars=6: E[R]=-0.253; exit_after_bars=10: E[R]=-0.266"
+    },
+    {
+      "gate": "5 Luck",
+      "result": "FAIL",
+      "detail": "block-bootstrap p95 DD 52.14% of sleeve (limit 6%), P(total>0)=0.00"
+    },
+    {
+      "gate": "6 Baseline",
+      "result": "FAIL",
+      "detail": "strategy E[R]=-0.248 vs random mean -0.197 (runs=5)"
+    },
+    {
+      "gate": "7 Timestamp",
+      "result": "PASS",
+      "detail": "20 signals recomputed on truncated data, mismatches 0"
+    },
+    {
+      "gate": "8 Paper",
+      "result": "PASS",
+      "detail": "replay episodes 128 (need 30); live paper count is checked by the ladder"
+    }
+  ],
+  "passed": false,
+  "incomplete": false,
+  "base": {
+    "n": 128,
+    "net": -636.7034615275418,
+    "expR": -0.24832890594327053
+  }
+}

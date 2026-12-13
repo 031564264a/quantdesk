@@ -1,0 +1,31 @@
+limits:
+  X_total_usd: 100          # 最悪時に全部消えても受け入れる額
+  x_bot_usd: 2              # 1 bot の1回の最大損失の上限
+  n_daily_usd: 5            # 1日の全体損失の許容額
+  allowed_guarantors: [atomic_revert, flashloan_revert, fixed_size_cap, exchange_stop, gas_only]
+  banned_terms: [tornado, mixer, sandwich, frontrun, front-run, casino, gamble, sanction, exploit, oracle_manipulation]
+  min_non_core_share: 0.20  # 清算・アトミック裁定以外の探索に割く最低比率
+  core_categories: [liquidation, atomic_arb]
+
+tokens_per_day_usd:         # 役割ごとのトークン予算（概算 USD）
+  earner: 15
+  researcher: 5
+  paper_judge: 3
+  meta: 2
+  live_ops: 1
+
+wiki:
+  path: wiki
+  search_k: 10              # 検索結果の上限（記事の「50件以上返る」問題への対策）
+  dup_threshold: 0.75       # これ以上似ていれば新規作成を拒否し、既存ページの更新を求める
+  page_types: [mechanism, winner, protocol, method, pitfall, result, infra]
+
+rpc:
+  listen: 127.0.0.1:8545
+  lanes: [live, paper, research]
+  reserve_for_live: 0.2     # 各プロバイダの枠のうち live 専用に残す割合
+  research_reserve_block: 0.5  # 残り枠がこれを下回ったら research を断る
+  cache_ttl_sec: 2
+  providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
+    - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper, research]}
+    - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [paper, research]}

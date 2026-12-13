@@ -1,0 +1,14 @@
+name: atomic_arb_arb1
+author: earner/claude-opus
+category: atomic_arb
+chain: arbitrum
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 0.5         # live化する場合も失うのは失敗時のガス代だけ（ガス上限で保証）
+guarantor: atomic_revert
+legal: "DEX price gaps closed with own funds in one reverting transaction. No ordering around other users' trades. Uses only public DEX pools."
+source: "Uniswap V3（4つの手数料帯）と V2系（Sushi・Camelot・Uniswap V2）の WETH/USDC/USDC.e/USDT/WBTC/ARB プール"
+expectation:
+  ev_usd_per_event: 0.5
+  good_signs: ["ガス控除後プラスの循環が1日に複数回見つかる", "同じ循環が数ブロック残る"]
+  bad_signs: ["ガス控除後プラスが一度も出ない", "出ても1ブロックで消える（上位botが即座に取っている）"]
+  waiting_for: "大口スワップや急変動でDEX間に価格差が生じる瞬間（常時）"

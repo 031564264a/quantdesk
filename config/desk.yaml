@@ -1,0 +1,141 @@
+# quantdesk 設定。数値はすべて「ペーパー仮説」の既定値。変更は決定ログ（decisions/owner_log.md）に記録すること。
+desk:
+  name: quantdesk
+  mode: research          # research | paper | live  (live は ladder と環境変数 QD_LIVE_CONFIRM=yes が必要)
+  quote_currency: USDT
+  initial_equity: 10000
+  release_tag: v0.1.0
+  event_calendar: config/calendar.csv   # 指標発表など。前後 event_freeze_min 分は新規停止
+
+instruments:              # 銘柄仕様。実データでは venue カタログと照合すること
+  BTC-SPOT: {venue: SIM, kind: spot, tick: 0.1,  lot: 0.0001, min_notional: 5, taker_bps: 5.0, maker_bps: 1.0}
+  BTC-PERP: {venue: SIM, kind: perp, tick: 0.1,  lot: 0.001,  min_notional: 5, taker_bps: 4.0, maker_bps: 1.0}
+  ETH-SPOT: {venue: SIM, kind: spot, tick: 0.01, lot: 0.001,  min_notional: 5, taker_bps: 5.0, maker_bps: 1.0}
+  # Exness XAUUSD の例（1 lot = 100 oz。qty は oz 単位で扱う）
+  # XAUUSD: {venue: EXNESS, kind: cfd, tick: 0.01, lot: 1.0, min_notional: 0, taker_bps: 0.0, maker_bps: 0.0}
+
+risk:
+  sleeve_alloc: 0.20      # 各スリーブへの配分
+  heat_cap: 0.03          # 予約リスク合計 / デスク資産
+  symbol_risk_cap: 0.015  # 同一銘柄・同方向の予約リスク合計
+  daily_stop: 0.02        # 日次損失で新規停止（翌UTC日まで）
+  sleeve_stop: 0.06       # スリーブ高値からのDD（スリーブ資金比）で停止
+  desk_stop: 0.10         # デスク高値からのDDで全停止（再開はオーナー承認）
+  max_leverage: 2.0
+  event_freeze_min: 30
+
+execution:
+  slippage_bps: 1.0
+  latency_bps: 0.5        # 遅延による不利な価格変化の近似
+  default_spread_bps: 2.0 # bid/ask が無いデータで使う
+  leg_fail_prob: 0.02     # ペア取引で2本目が約定しない確率（失敗時経路のテスト）
+  limit_ttl_min: 3
+  max_cost_to_risk: 0.5   # 想定往復コストがストップ幅の50%を超えるシグナルは見送る
+  seed: 42
+
+regime:
+  symbol: BTC-SPOT
+  er_window: 24           # 1時間足の効率比 (Efficiency Ratio)
+  er_directional: 0.35
+  dislocated_spread_mult: 3.0
+  dislocated_liq_pct: 0.99
+  half_mult: 0.5
+  switchboard:            # state: {bot: ON|HALF|OFF}
+    balanced:    {range_trap: ON,  vwap_reclaim: HALF, basis_clip: ON,   pair_spread: ON,   flush_recovery: OFF}
+    directional: {range_trap: OFF, vwap_reclaim: ON,   basis_clip: ON,   pair_spread: HALF, flush_recovery: OFF}
+    dislocated:  {range_trap: OFF, vwap_reclaim: OFF,  basis_clip: HALF, pair_spread: OFF,  flush_recovery: HALF}
+    stale:       {range_trap: OFF, vwap_reclaim: OFF,  basis_clip: OFF,  pair_spread: OFF,  flush_recovery: OFF}
+
+research:
+  max_trials_per_sleeve_per_day: 40
+  train_days: 45
+  test_days: 30
+  bootstrap_n: 1000
+  baseline_runs: 5
+  timestamp_samples: 20
+  min_episodes: 30
+  stability_pct: 0.20
+
+ladder:
+  levels: [paper, pilot, limited, planned]
+  allocation: {paper: 0.0, pilot: 0.20, limited: 0.50, planned: 1.00}
+  min_episodes: {paper: 30, pilot: 30, limited: 30}
+  drift_window: 20
+
+strategies:
+  range_trap:
+    enabled: true
+    symbol: BTC-SPOT
+    frame: 15min
+    range_bars: 24
+    exit_after_bars: 8
+    max_positions: 2
+    risk_frac: 0.004
+    entry: limit
+    allow_short: false
+    max_spread_bps: 6.0
+    hypothesis: "レンジ外への一時的なスイープはストップ狩りの流動性で起き、売り手が尽きるとレンジ内へ戻る"
+    falsifier: "スイープ後レンジ内回帰したケースの8本後リターンが、同時間帯ランダムと有意差なし"
+    stability_params: [range_bars, exit_after_bars]
+
+  vwap_reclaim:
+    enabled: true
+    symbol: BTC-SPOT
+    frame: 5min
+    exit_after_bars: 12
+    max_positions: 1
+    risk_frac: 0.0035
+    target_r: 1.5
+    hypothesis: "VWAP下での吸収（売りを買いが受ける）後、買い越しでVWAPを回復すると機関の平均コスト防衛で上昇が続く"
+    falsifier: "買い越し条件の有無で回復後リターンに差がない"
+    stability_params: [exit_after_bars, target_r]
+
+  basis_clip:
+    enabled: true
+    spot: BTC-SPOT
+    perp: BTC-PERP
+    frame: 1h
+    max_positions: 1
+    risk_frac: 0.003
+    entry_mult: 1.5        # 往復コスト × 倍率 を超えたら建てる
+    exit_band: 0.0002      # 乖離がこの水準以下で決済
+    stop_widen: 2.0        # 乖離が建値の何倍に広がったら損切り相当（サイズ計算用）
+    max_hold_bars: 72
+    min_depth: 0
+    hypothesis: "先物プレミアムはレバレッジ需要の一時的な偏りで、裁定と funding により縮小する"
+    falsifier: "コスト超過の乖離が max_hold 以内に縮小する割合が50%未満"
+    stability_params: [entry_mult, max_hold_bars]
+
+  pair_spread:
+    enabled: true
+    a: ETH-SPOT
+    b: BTC-SPOT
+    frame: 1h
+    train_bars: 720
+    z_entry: 2.0
+    z_exit: 0.5
+    z_stop: 3.0
+    exit_after_bars: 24
+    max_positions: 1
+    risk_frac: 0.003
+    beta_drift_max: 0.5    # 直近30日βが固定βから50%以上ずれたら新規停止
+    hypothesis: "共和分関係にある2銘柄の残差は一時的なフローの偏りで、平均回帰する"
+    falsifier: "ホールドアウトで残差の半減期が24本を超える"
+    stability_params: [z_entry, exit_after_bars]
+
+  flush_recovery:
+    enabled: true
+    symbol: BTC-PERP
+    frame: 1min
+    liq_pct: 0.95
+    liq_window: 1440
+    pre_window: 30
+    reclaim_window: 15
+    depth_ratio: 0.8
+    exit_after_bars: 10
+    target_r: 1.5
+    max_positions: 1
+    risk_frac: 0.0025
+    hypothesis: "強制清算による売りは情報を含まないため、板が戻れば価格も清算前水準へ戻る"
+    falsifier: "清算スパイク後、清算前安値回復ケースの10分後リターンがゼロと区別できない"
+    stability_params: [liq_pct, reclaim_window]

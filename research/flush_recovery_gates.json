@@ -1,0 +1,52 @@
+{
+  "bot": "flush_recovery",
+  "rows": [
+    {
+      "gate": "1 Mechanism",
+      "result": "PASS",
+      "detail": "清算スパイク後、清算前安値回復ケースの10分後リターンがゼロと区別できない"
+    },
+    {
+      "gate": "2 Execution",
+      "result": "FAIL",
+      "detail": "base net -54.27 (n=25, E[R]=-0.134) / cost×2 net -146.80 E[R]=-0.345"
+    },
+    {
+      "gate": "3 Holdout",
+      "result": "FAIL",
+      "detail": "2 folds, combined net -61.93; 2026-02-15:-46.3(n=9); 2026-03-17:-15.6(n=5)"
+    },
+    {
+      "gate": "4 Stability",
+      "result": "FAIL",
+      "detail": "liq_pct=0.94: E[R]=-0.201; liq_pct=0.96: E[R]=-0.236; reclaim_window=12: E[R]=0.045; reclaim_window=18: E[R]=-0.166"
+    },
+    {
+      "gate": "5 Luck",
+      "result": "FAIL",
+      "detail": "block-bootstrap p95 DD 7.26% of sleeve (limit 6%), P(total>0)=0.05"
+    },
+    {
+      "gate": "6 Baseline",
+      "result": "PASS",
+      "detail": "strategy E[R]=-0.134 vs random mean -0.265 (runs=5)"
+    },
+    {
+      "gate": "7 Timestamp",
+      "result": "PASS",
+      "detail": "20 signals recomputed on truncated data, mismatches 0"
+    },
+    {
+      "gate": "8 Paper",
+      "result": "FAIL",
+      "detail": "replay episodes 25 (need 30); live paper count is checked by the ladder"
+    }
+  ],
+  "passed": false,
+  "incomplete": false,
+  "base": {
+    "n": 25,
+    "net": -54.27107270034916,
+    "expR": -0.13443331209393677
+  }
+}

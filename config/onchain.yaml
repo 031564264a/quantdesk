@@ -1,0 +1,46 @@
+# オンチェーン戦略の研究設定（合成ブロックでのリプレイ用）。実チェーンの値で必ず上書きすること。
+chain:
+  name: base              # 想定: Base（L2、ブロック約2秒）。Arbitrum / Ethereum も同じ形で設定可
+  block_time_sec: 2
+  eth_usd: 3000
+  usd_jpy: 155            # 円換算用の仮定値
+  gas_usd_per_tx: 0.05    # L2 の1トランザクション（L1データ手数料込み）の目安
+  gas_usd_per_hop: 0.02
+  pay_gas_on_fail: true   # L2 はリバートしてもガスを払う。Ethereum のバンドルは失敗時ゼロ
+
+competition:              # ここが損益を決める最大の仮定
+  win_prob: 0.01          # 新規参入ボットが機会を取れる確率（上位ボットが常駐する前提）
+  bid_share: 0.90         # 勝つために優先手数料・オークションで差し出す割合
+  attempts_per_opp: 1
+
+arb:
+  hours: 6                # 合成ブロックで何時間分を再生するか（月次はスケール換算）
+  base_token: WETH
+  max_hops: 3
+  max_in_frac: 0.2
+  user_swaps_per_block: 0.6
+  user_swap_usd_median: 600
+  eth_vol_per_block: 0.0004
+  pools:                  # id, t0, t1, TVL(USD), fee
+    - [uni_v3_005, WETH, USDC, 20000000, 0.0005]
+    - [aero_03,    WETH, USDC, 5000000,  0.003]
+    - [uni_btc,    cbBTC, USDC, 8000000, 0.0005]
+    - [aero_btc,   WETH, cbBTC, 3000000, 0.003]
+  prices: {WETH: 3000, USDC: 1, cbBTC: 90000}
+
+liquidation:
+  positions: 4000
+  position_usd_median: 3000
+  hf_median: 1.6
+  hf_sigma: 0.25
+  liq_threshold: 0.83
+  liq_bonus: 0.05
+  protocol_fee: 0.10
+  close_factor: 0.5
+  flashloan_fee: 0.0005
+  swap_cost_bps: 10
+  svr_share: 0.0          # Chainlink SVR などでオラクル更新時の清算権がオークションされる場合の追加控除
+  scenarios:              # 1日のETH価格変化シナリオ: [名前, 日数/月, 1日の変化率, ボラ/ブロック]
+    - [calm,  27, 0.00, 0.00015]
+    - [selloff, 2, -0.08, 0.0006]
+    - [crash, 1, -0.20, 0.0010]

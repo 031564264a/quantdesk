@@ -1,0 +1,52 @@
+{
+  "bot": "basis_clip",
+  "rows": [
+    {
+      "gate": "1 Mechanism",
+      "result": "PASS",
+      "detail": "コスト超過の乖離が max_hold 以内に縮小する割合が50%未満"
+    },
+    {
+      "gate": "2 Execution",
+      "result": "PASS",
+      "detail": "base net 194.55 (n=29, E[R]=0.329) / cost×2 net 34.57 E[R]=0.058"
+    },
+    {
+      "gate": "3 Holdout",
+      "result": "PASS",
+      "detail": "2 folds, combined net 97.71; 2026-02-15:57.6(n=9); 2026-03-17:40.1(n=6)"
+    },
+    {
+      "gate": "4 Stability",
+      "result": "PASS",
+      "detail": "entry_mult=1.2: E[R]=0.280; entry_mult=1.8: E[R]=0.378; max_hold_bars=58: E[R]=0.324; max_hold_bars=86: E[R]=0.329"
+    },
+    {
+      "gate": "5 Luck",
+      "result": "PASS",
+      "detail": "block-bootstrap p95 DD 0.00% of sleeve (limit 6%), P(total>0)=1.00"
+    },
+    {
+      "gate": "6 Baseline",
+      "result": "PASS",
+      "detail": "strategy E[R]=0.329 vs random mean -0.125 (runs=5)"
+    },
+    {
+      "gate": "7 Timestamp",
+      "result": "PASS",
+      "detail": "20 signals recomputed on truncated data, mismatches 0"
+    },
+    {
+      "gate": "8 Paper",
+      "result": "FAIL",
+      "detail": "replay episodes 29 (need 30); live paper count is checked by the ladder"
+    }
+  ],
+  "passed": false,
+  "incomplete": false,
+  "base": {
+    "n": 29,
+    "net": 194.55151807119717,
+    "expR": 0.328683149430761
+  }
+}
