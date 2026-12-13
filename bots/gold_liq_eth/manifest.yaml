@@ -1,0 +1,14 @@
+name: gold_liq_eth
+author: earner/claude-opus
+category: liquidation
+chain: ethereum
+balance_usd: 0
+max_loss_usd: 1.0
+guarantor: flashloan_revert
+legal: "Liquidations of under-collateralized Aave v3 positions as the protocol intends, using a flash loan inside one reverting transaction. Uses only public protocol functions."
+source: "Aave v3 Ethereum Core: XAUT and PAXG collateral (reported XAUT liquidations in March 2026)"
+expectation:
+  ev_usd_per_event: 5
+  good_signs: ["liquidations cluster at the Monday gold-market reopen", "few distinct liquidators", "borrowers sit within 5% of liquidation before weekends"]
+  bad_signs: ["liquidations spread evenly through the week", "one liquidator takes nearly all", "almost no borrowers use gold collateral"]
+  waiting_for: "a gold price move, especially the Monday reopen after a weekend gap"
