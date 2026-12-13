@@ -55,8 +55,7 @@ cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $
 
 cd $R
 OLD=$($U git rev-parse HEAD)
-$U git fetch -q origin main || chmod -R g+rwX $R/bots $R/runner 2>/dev/null   # 取り込んだ新しい単位のフォルダも qdbot が書けるように
-exit 0
+$U git fetch -q origin main || exit 0
 NEW=$($U git rev-parse origin/main)
 CHANGED=""
 if [ "$OLD" != "$NEW" ]; then
