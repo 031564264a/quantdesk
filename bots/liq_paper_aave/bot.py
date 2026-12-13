@@ -180,11 +180,27 @@ def log_event(ev):
         f.write(json.dumps(ev) + "\n")
 
 
+ETH_USD = {"v": 0.0}
+
+
 def native_usd(chain, cfg):
+    """ガス代の通貨の USD 価格。その市場の oracle に無ければ WETH の価格、さらに無ければ直近の ETH 価格で代用する。"""
+    for asset in ([cfg["native"]] if cfg.get("native") else []) + [cfg["weth"]]:
+        try:
+            v = _price(chain, cfg, asset)
+            if asset == cfg["weth"]:
+                ETH_USD["v"] = v
+            return v
+        except Exception:  # noqa: BLE001
+            continue
+    return ETH_USD["v"]
+
+
+def _price(chain, cfg, asset):
     if "oracle" not in cfg:
         prov = decode(["address"], call(chain, cfg["pool"], sel("ADDRESSES_PROVIDER()")))[0]
         cfg["oracle"] = decode(["address"], call(chain, prov, sel("getPriceOracle()")))[0]
-    p = decode(["uint256"], call(chain, cfg["oracle"], sel("getAssetPrice(address)") + encode(["address"], [cfg.get("native", cfg["weth"])])))[0]
+    p = decode(["uint256"], call(chain, cfg["oracle"], sel("getAssetPrice(address)") + encode(["address"], [asset])))[0]
     return p / 1e8
 
 

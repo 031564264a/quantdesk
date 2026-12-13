@@ -8,7 +8,7 @@ export ALCHEMY_ARB_URL=$(echo "$SECRET" | jq -r .ALCHEMY_ARB_URL)
 # dRPC は1つのキーで多数のチェーン。URL の中のネットワーク名（arbitrum）を差し替えて各チェーン用にする
 DRPC_ARB_URL=$(echo "$SECRET" | jq -r '.DRPC_ARB_URL // empty')
 unset SECRET
-for n in ethereum arbitrum base optimism polygon avalanche bsc gnosis scroll; do
+for n in ethereum arbitrum base optimism polygon avalanche bsc gnosis scroll zksync sonic celo linea mantle metis soneium plasma ink fantom; do
   v="${DRPC_ARB_URL/arbitrum/$n}"
   export "DRPC_$(echo $n | tr a-z A-Z)_URL=$v"
 done

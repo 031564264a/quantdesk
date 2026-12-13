@@ -51,3 +51,32 @@ rpc:
     - {name: drpc_bsc, chains: [bsc], url: "${DRPC_BSC_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
     - {name: drpc_gnosis, chains: [gnosis], url: "${DRPC_GNOSIS_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
     - {name: drpc_scroll, chains: [scroll], url: "${DRPC_SCROLL_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    # 2026-12-13 追加（Aave 互換の市場を 24 に拡大）
+    - {name: zksync_pub0, chains: [zksync], url: "https://mainnet.era.zksync.io", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_zksync, chains: [zksync], url: "${DRPC_ZKSYNC_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: sonic_pub0, chains: [sonic], url: "https://sonic-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: sonic_pub1, chains: [sonic], url: "https://rpc.soniclabs.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_sonic, chains: [sonic], url: "${DRPC_SONIC_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: celo_pub0, chains: [celo], url: "https://forno.celo.org", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: celo_pub1, chains: [celo], url: "https://celo-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_celo, chains: [celo], url: "${DRPC_CELO_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: linea_pub0, chains: [linea], url: "https://linea-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: linea_pub1, chains: [linea], url: "https://rpc.linea.build", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_linea, chains: [linea], url: "${DRPC_LINEA_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: mantle_pub0, chains: [mantle], url: "https://mantle-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: mantle_pub1, chains: [mantle], url: "https://rpc.mantle.xyz", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_mantle, chains: [mantle], url: "${DRPC_MANTLE_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: metis_pub0, chains: [metis], url: "https://andromeda.metis.io/?owner=1088", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: metis_pub1, chains: [metis], url: "https://metis-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_metis, chains: [metis], url: "${DRPC_METIS_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: soneium_pub0, chains: [soneium], url: "https://rpc.soneium.org", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: soneium_pub1, chains: [soneium], url: "https://soneium-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_soneium, chains: [soneium], url: "${DRPC_SONEIUM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: plasma_pub0, chains: [plasma], url: "https://rpc.plasma.to", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_plasma, chains: [plasma], url: "${DRPC_PLASMA_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: ink_pub0, chains: [ink], url: "https://rpc-gel.inkonchain.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: ink_pub1, chains: [ink], url: "https://ink-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_ink, chains: [ink], url: "${DRPC_INK_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: fantom_pub0, chains: [fantom], url: "https://fantom-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: fantom_pub1, chains: [fantom], url: "https://rpcapi.fantom.network", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: drpc_fantom, chains: [fantom], url: "${DRPC_FANTOM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
