@@ -1,0 +1,16 @@
+name: arb_paper_soneium
+author: earner/claude-opus
+category: atomic_arb
+chain: "soneium (OP Stack, chain id 1868)"
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 0.5         # live 化しても失うのは失敗時のガス代だけ（利益が出なければリバート、ガス上限で保証）
+guarantor: atomic_revert
+legal: "DEX price gaps closed with own funds in one reverting transaction (port of atomic_arb_arb1). Measures other arbitrage transactions only from public Swap logs after they are mined; never orders around other users' trades."
+source: "Uniswap V2 / V3 on soneium (factories and QuoterV2 from Uniswap/sdks sdk-core src/addresses.ts), relay lane paper/soneium"
+earner_evidence: "MEV-X Homelander（スワップ直後の裁定をプール内で取るフック）が Soneium で稼働し、DefiLlama で収益が出ている＝この鎖で裁定の利益が実在する（30日の手数料 69 ドル・出来高 1.9万ドルと小さい）。Uniswap 上の他者の循環裁定の量はこの bot の B で数える"
+assumptions: {cap: 0.003, gas_units: "120k + 90k/hop", l1_fee_wei: 1000000000000, poll_sec: 60, max_v2_pairs: 400, top_tokens: 10}
+expectation:
+  ev_usd_per_event: 0.3
+  good_signs: ["verified_polls が 1日に複数回（QuoterV2 で検算してもガス控除後プラス）", "others_arb_tx はあるが others_bots が少数（相手が少ない）、または自分の機会が数周回残る"]
+  bad_signs: ["pools が 0（アドレス違い・RPC 不通）", "others_profit_usd が1日数ドル未満（市場が小さすぎる）", "自分の機会が次の周回には others_arb で取られている（速さ勝負＝infra不足）"]
+  waiting_for: "Uniswap V2/V3 間の価格差（常時）。Homelander のフック付きプールでは裁定がプール内で取られるので、残る機会は Uniswap 側"
