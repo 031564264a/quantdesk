@@ -86,6 +86,7 @@ class Router:
         self.usage = defaultdict(int)       # (lane, provider) -> calls
         self.denied = defaultdict(int)      # lane -> denied
         self.cache_hits = 0
+        self.callers = defaultdict(int)   # (呼び出し元, レーン, チェーン) -> 回数。bot は X-QD-Caller ヘッダで名乗る
 
     def _cache_key(self, chain, method, params):
         if method in IMMUTABLE:
@@ -220,6 +221,8 @@ class Router:
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
             "denied": dict(self.denied), "cache_hits": self.cache_hits, "cache_entries": len(self.cache),
+            "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
+            "chains": sorted({c for p in self.providers for c in p.chains}),
         }
 
 
@@ -274,10 +277,27 @@ def providers_from_chains(existing: list) -> list:
     return out
 
 
+def providers_from_public(existing: list) -> list:
+    """config/public_rpcs.json（tools/build_public_rpcs.py が確かめた公開ノード）を提供元に足す。
+    1チェーンに複数の接続先を持たせ、空いているところへ振り分ける（note の中継と同じ考え方）。"""
+    path = Path(__file__).resolve().parents[2] / "config" / "public_rpcs.json"
+    if not path.exists():
+        return []
+    urls = {p.url for p in existing}
+    out = []
+    for c in json.loads(path.read_text()):
+        for i, e in enumerate(c["endpoints"]):
+            if e["url"] in urls:
+                continue
+            out.append(Provider(f"pub_{c['name']}_{i}", [c["name"]], e["url"], 2, 1_000_000, ["paper", "research"]))
+    return out
+
+
 def build_router(cfg: dict) -> Router:
     rc = cfg["rpc"]
     ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"]) for d in rc["providers"]]
     ps += providers_from_chains(ps)
+    ps += providers_from_public(ps)
     return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
 
 
@@ -292,6 +312,8 @@ def serve(cfg: dict):
                 self.send_error(404, "use /<live|paper|research>/<chain>")
                 return
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            caller = (self.headers.get("X-QD-Caller") or "unknown")[:40]
+            router.callers[(caller, parts[0], parts[1])] += 1
             res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send)
             res["id"] = body.get("id", 1)
             out = json.dumps(res).encode()

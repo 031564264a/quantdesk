@@ -24,6 +24,8 @@ for d in $R/bots/*/; do
   [ -f $d/paper.jsonl ] && tail -n 200 $d/paper.jsonl > $R/wiki/status/$b.tail.jsonl
 done
 [ -f $R/runner/scoreboard.json ] && cp $R/runner/scoreboard.json $R/wiki/status/runner.scoreboard.json
+# 中継の統計（提供元ごとの回数・失敗・平均の遅さ、呼び出し元ごとの回数）
+curl -s -m 10 http://127.0.0.1:8545/ > $R/wiki/status/relay_stats.json 2>/dev/null || true
 {
   echo "更新: $(JST)"
   for s in $(systemctl list-units 'qd-*' --no-legend --plain | awk '{print $1}'); do echo "$s $(systemctl is-active $s)"; done
@@ -94,6 +96,14 @@ for f in deploy/qd-runner.service deploy/qd-bot-*.service; do
   cp $f /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now $n && echo "enabled $n"
   sleep 20   # 起動した bot のメモリが MemAvailable に反映されてから次を判定する（一度に全部起動して足りなくなるのを防ぐ）
 done
+# 公開ノードの一覧（chainlist）を1日1回、またはツールが変わったときに作り直す
+PUB=$R/config/public_rpcs.json
+if [ ! -f $PUB ] || [ $R/tools/build_public_rpcs.py -nt $PUB ] || [ -n "$(find $PUB -mmin +1440 2>/dev/null)" ]; then
+  $U /home/ubuntu/qd/bin/python $R/tools/build_public_rpcs.py 120 > $R/wiki/status/public_rpcs_build.txt 2>&1 && cp $PUB $R/wiki/status/public_rpcs.json
+  chown ubuntu:ubuntu $R/wiki/status/public_rpcs_build.txt $R/wiki/status/public_rpcs.json 2>/dev/null
+  CHANGED="$CHANGED
+config/agentdesk.yaml"
+fi
 # 100チェーン化：候補一覧か確認ツールが変わった（または未生成）なら、確認して config/chains.json を作り直す
 if [ ! -f $R/config/chains.json ] || [ $R/tools/verify_chains.py -nt $R/config/chains.json ] || [ $R/config/chains_candidates.txt -nt $R/config/chains.json ]; then
   $U bash $R/tools/verify_chains.sh > $R/wiki/status/chains_verify.txt 2>&1 && cp $R/config/chains.json $R/wiki/status/chains.json
