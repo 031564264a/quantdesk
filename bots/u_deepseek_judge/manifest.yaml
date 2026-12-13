@@ -1,0 +1,13 @@
+name: u_deepseek_judge
+author: meta/claude-opus
+category: judge
+chain: none
+balance_usd: 0
+max_loss_usd: 0
+guarantor: gas_only
+legal: "Sends bot statistics to the DeepSeek API for an opinion. Sends no transactions and no keys."
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["hourly verdicts for every bot with stats"]
+  bad_signs: ["no_key", "HTTP errors", "promote without positive repeated evidence"]
+  waiting_for: "DEEPSEEK_API_KEY in Secrets Manager quantdesk/rpc"
