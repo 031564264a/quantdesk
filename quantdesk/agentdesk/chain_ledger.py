@@ -27,7 +27,13 @@ from Crypto.Hash import keccak
 
 RELAY = os.environ.get("RELAY", "http://127.0.0.1:8545")
 DB = Path(os.environ.get("LEDGER_DB", "state/ledger.db"))
-MAX_BLOCKS_PER_RUN = int(os.environ.get("LEDGER_MAX_BLOCKS", "20000"))
+# チェーンごとの「1回で遡る最大ブロック数」と「1回の eth_getLogs の幅」。
+# Ethereum の公開ノードは約1日より古い範囲を読めない（wiki「無料RPCの過去ログ制限」）ので 6000 に抑える。
+CHAIN_LIMITS = {
+    "ethereum": {"lookback": 6000, "chunk": 1000},
+    "arbitrum": {"lookback": 20000, "chunk": 5000},
+    "base": {"lookback": 3000, "chunk": 500},
+}
 
 
 def topic(sig: str) -> str:
@@ -63,7 +69,7 @@ class RPCError(RuntimeError):
     pass
 
 
-def rpc(chain: str, method: str, params: list, tries: int = 4):
+def rpc(chain: str, method: str, params: list, tries: int = 6):
     url = f"{RELAY}/research/{chain}"
     for i in range(tries):
         r = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, timeout=60)
@@ -71,7 +77,7 @@ def rpc(chain: str, method: str, params: list, tries: int = 4):
         if "error" not in j:
             return j["result"]
         if "no capacity" in str(j["error"]) and i < tries - 1:
-            time.sleep(2 * (i + 1))
+            time.sleep(5 * (i + 1))
             continue
         raise RPCError(str(j["error"]))
 
@@ -98,14 +104,18 @@ def parse(src: dict, lg: dict) -> dict:
 
 def get_logs(src: dict, frm: int, to: int) -> list[dict]:
     """範囲が広すぎると断られるので、断られたら半分にして読み直す。"""
-    out, start, step = [], frm, to - frm + 1
+    out, start, step = [], frm, CHAIN_LIMITS[src["chain"]]["chunk"]
     while start <= to:
         end = min(to, start + step - 1)
         try:
             out += rpc(src["chain"], "eth_getLogs", [{"address": src["address"], "topics": [src["topic"]],
                                                      "fromBlock": hex(start), "toBlock": hex(end)}])
             start = end + 1
+            time.sleep(0.3)
         except RPCError as e:
+            if "Archive" in str(e):  # 古すぎる範囲は読めないので、その分は飛ばす
+                start = end + 1
+                continue
             if step <= 10:
                 raise
             step = max(10, step // 2)
@@ -125,8 +135,8 @@ def ingest(con: sqlite3.Connection) -> dict:
             row = con.execute("select last_block from cursors where chain=? and protocol=? and address=?",
                               (src["chain"], src["protocol"], src["address"])).fetchone()
             # 初回は直近の範囲だけ（無料 RPC は古いログを読めない：wiki「無料RPCの過去ログ制限」）
-            frm = (row[0] + 1) if row else max(0, head - MAX_BLOCKS_PER_RUN)
-            frm = max(frm, head - MAX_BLOCKS_PER_RUN)
+            lookback = CHAIN_LIMITS[src["chain"]]["lookback"]
+            frm = max((row[0] + 1) if row else 0, head - lookback)
             if frm > head:
                 summary[key] = 0
                 continue
