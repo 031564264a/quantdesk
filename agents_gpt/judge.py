@@ -106,6 +106,15 @@ def log(rec):
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
+def codex_bin():
+    """qdbot の PATH に頼らず、codex の場所を探して絶対パスで呼ぶ。"""
+    import shutil
+    for c in [shutil.which("codex"), "/usr/local/bin/codex", "/usr/bin/codex"]:
+        if c and Path(c).exists():
+            return c
+    return "codex"
+
+
 def as_qdbot(*cmd, **kw):
     return subprocess.run(["sudo", "-n", "-u", "qdbot", "env", f"CODEX_HOME={CODEX_HOME}", "HOME=" + CODEX_HOME, *cmd],
                           capture_output=True, text=True, **kw)
@@ -113,7 +122,7 @@ def as_qdbot(*cmd, **kw):
 
 def codex_ready():
     try:
-        return as_qdbot("codex", "login", "status", timeout=60).returncode == 0
+        return as_qdbot(codex_bin(), "login", "status", timeout=60).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False
 
@@ -129,7 +138,7 @@ def parse_json(text):
 
 
 def ask_codex(prompt):
-    p = as_qdbot("codex", "exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check",
+    p = as_qdbot(codex_bin(), "exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check",
                  "-C", CODEX_WORK, "-", input=prompt, timeout=900)
     if p.returncode != 0:
         raise RuntimeError(f"codex exit {p.returncode}: {(p.stderr or '')[-300:]}")
