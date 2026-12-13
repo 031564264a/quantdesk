@@ -1,8 +1,6 @@
-更新: 2026-12-14 08:30 JST
+更新: 2026-12-14 08:45 JST
 qd-bot-liq-morpho.service active
 qd-bot-liq-paper.service active
-qd-ds-builder.service activating
-qd-ledger.service activating
 qd-relay.service active
 qd-runner-ds.service active
 qd-runner.service active
@@ -14,28 +12,29 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:             909         621          52           2         365         287
-mem qd-bot-liq-morpho.service 32MB
-mem qd-bot-liq-paper.service 159MB
-mem qd-relay.service 68MB
-mem qd-runner-ds.service 26MB
-mem qd-runner.service 93MB
+Mem:             909         580         104           2         352         328
+mem qd-bot-liq-morpho.service 33MB
+mem qd-bot-liq-paper.service 143MB
+mem qd-relay.service 60MB
+mem qd-runner-ds.service 28MB
+mem qd-runner.service 91MB
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:     self.RequestHandlerClass(request, client_address, self)
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:     self.handle()
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:     self.handle_one_request()
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:     method()
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 319, in do_POST
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:     res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send)
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 180, in call
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:     if err and err.get("code") in (429, -32005):
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]:                ^^^^^^^
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]: AttributeError: 'str' object has no attribute 'get'
-Dec 13 23:27:32 ip-172-31-22-67 start_relay.sh[128646]: ----------------------------------------
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:     self.RequestHandlerClass(request, client_address, self)
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:     self.handle()
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:     self.handle_one_request()
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:     method()
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 319, in do_POST
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:     res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send)
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 180, in call
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:     if err and err.get("code") in (429, -32005):
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]:                ^^^^^^^
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]: AttributeError: 'str' object has no attribute 'get'
+Dec 13 23:44:48 ip-172-31-22-67 start_relay.sh[128646]: ----------------------------------------
 enabled_bots: qd-bot-liq-morpho.service qd-bot-liq-paper.service qd-runner-ds.service qd-runner.service 
+Dec 13 23:30:13 ip-172-31-22-67 bash[152343]: error: cannot lock ref 'refs/remotes/origin/main': is at 60b0c9353831d9fb27c7a9a651661b2088782c12 but expected 914c1ecb826e46e2ec21d7d58d4ea00250c273a2

@@ -1,45 +1,60 @@
 {
- "updated": 1797204573,
- "units": 12,
- "active": 12,
+ "updated": 1797205473,
+ "units": 14,
+ "active": 14,
  "board": {
   "ds_scout_l2_liq_aave": {
-   "runs": 11,
+   "runs": 13,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 0,
-    "est_net_usd": 0.0,
-    "positive": 0,
+    "opportunities": 2,
+    "est_net_usd": 0.02,
+    "positive": 2,
     "errors": 4
    },
    "latest": {
     "eth_usd": 1476.94,
     "scanned": {
-     "arbitrum": 533074407,
-     "optimism": 160802725,
-     "base": 70069268
+     "arbitrum": 533078119,
+     "optimism": 160803318,
+     "base": 70075189
     },
     "price_coverage": 0.0,
     "elapsed_sec": 2.9,
-    "earners": [],
+    "earners": [
+     {
+      "chain": "base",
+      "address": "0xe58947f779c3ac018ae69abfb2446b20804d1a55",
+      "contract": "unknown (scout: verify tx.to)",
+      "method": "Pool.liquidationCall",
+      "count_24h": 1,
+      "est_profit_usd_24h": 0.01,
+      "gas_usd_avg": null,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0xbc427860050f10eb9823be6d2441a4ca31816e665047dee0cd173e8777322029"
+      ],
+      "note": "scout: \u62c5\u4fdd\u8a55\u4fa1\u984d\u2212\u8fd4\u6e08\u984d\u3002priced=1/1\u3001\u58f2\u5374\u306e\u6ed1\u308a\u30fb\u30d5\u30e9\u30c3\u30b7\u30e5\u30ed\u30fc\u30f3\u624b\u6570\u6599\u306f\u542b\u307e\u306a\u3044\u672a\u78ba\u8a8d\u5024"
+     }
+    ],
     "logs_errors": {},
     "window_hours": {
      "arbitrum": 0.06,
-     "optimism": 0.11,
-     "base": 1.08
+     "optimism": 0.17,
+     "base": 1.67
     },
-    "events_24h": 0,
-    "liquidators_24h": 0,
+    "events_24h": 1,
+    "liquidators_24h": 1,
     "note": "est_net_usd \u306f\u62c5\u4fdd\u8a55\u4fa1\u984d\u2212\u8fd4\u6e08\u984d\uff08gas\u30fb\u6ed1\u308a\u30fb\u30d5\u30e9\u30c3\u30b7\u30e5\u30ed\u30fc\u30f3\u672a\u63a7\u9664\uff09\u3002\u58f2\u8cb7\u4e21\u8cc7\u7523\u306e\u4fa1\u683c\u304c\u53d6\u308c\u305f\u5206\u3060\u3051\u6570\u3048\u308b\u3002"
    },
    "last_error": "PermissionError: [Errno 13] Permission denied: '/home/ubuntu/quantdesk/bots/ds_scout_l2_liq_aave/state.json'",
    "last_trace": "r.py\", line 75, in run\n    statef.write_text(json.dumps(st))\n  File \"/usr/lib/python3.12/pathlib.py\", line 1049, in write_text\n    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nPermissionError: [Errno 13] Permission denied: '/home/ubuntu/quantdesk/bots/ds_scout_l2_liq_aave/state.json'\n",
-   "last_ok": 1797204226,
-   "last_sec": 3.42
+   "last_ok": 1797205414,
+   "last_sec": 1.77
   },
   "ds_scout_l2_liq_morpho": {
-   "runs": 13,
+   "runs": 16,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -56,36 +71,36 @@
     "logs_errors": {},
     "scanned": {
      "base": {
-      "from": 70069890,
-      "to": 70070690,
-      "advanced": 70070691
+      "from": 70074389,
+      "to": 70075189,
+      "advanced": 70075190
      },
      "arbitrum": {
-      "from": 533074540,
-      "to": 533075340,
-      "advanced": 533075341
+      "from": 533077319,
+      "to": 533078119,
+      "advanced": 533078120
      },
      "optimism": {
-      "from": 160802728,
-      "to": 160802868,
-      "advanced": 160802869
+      "from": 160803171,
+      "to": 160803319,
+      "advanced": 160803320
      }
     },
-    "elapsed_sec": 1.0,
+    "elapsed_sec": 1.3,
     "note": "est_profit_usd_24h \u306f seized_usd - loan_usd\uff08dexscreener \u306e\u6700\u65b0\u4fa1\u683c\u3001\u62c5\u4fdd\u58f2\u5374\u306e\u6ed1\u308a\u30fb\u30ac\u30b9\u672a\u63a7\u9664\uff09\u3002None \u306f\u4fa1\u683c\u304c\u53d6\u308c\u306a\u304b\u3063\u305f\u5206\u3002count_24h \u306f state \u306b\u7a4d\u3093\u3060\u76f4\u8fd124h\u306e Liquidate \u4ef6\u6570\u3002"
    },
-   "last_ok": 1797204513,
-   "last_sec": 1.04
+   "last_ok": 1797205415,
+   "last_sec": 1.34
   },
   "ds_scout_liq_aave_alt": {
-   "runs": 5,
+   "runs": 6,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 7
+    "errors": 8
    },
    "latest": {
     "topic0": "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
@@ -95,8 +110,8 @@
       "events": 0,
       "liquidators": 0,
       "unpriced": 0,
-      "blocks": 23,
-      "window_sec": 264,
+      "blocks": 74,
+      "window_sec": 876,
       "race_share": null,
       "gas_missing": 0,
       "gas_price_ok": true
@@ -105,8 +120,8 @@
       "events": 0,
       "liquidators": 0,
       "unpriced": 0,
-      "blocks": 180,
-      "window_sec": 268,
+      "blocks": 450,
+      "window_sec": 674,
       "race_share": null,
       "gas_missing": 0,
       "gas_price_ok": true
@@ -121,108 +136,105 @@
       "gas_missing": 0,
       "gas_price_ok": true,
       "errors": [
-       "getLogs 139192831-139193330: exceed maximum block range 25"
+       "getLogs 139194799-139195298: exceed maximum block range 25"
       ]
      },
      "avalanche": {
       "events": 0,
       "liquidators": 0,
       "unpriced": 0,
-      "blocks": 251,
-      "window_sec": 0,
+      "blocks": 450,
+      "window_sec": 593,
       "race_share": null,
       "gas_missing": 0,
-      "gas_price_ok": true,
-      "errors": [
-       "getLogs 103041178-103041428: block range too large: total block range in this request exceeds the maximum of 100 blocks"
-      ]
+      "gas_price_ok": true
      },
      "gnosis": {
       "events": 0,
       "liquidators": 0,
       "unpriced": 0,
-      "blocks": 52,
-      "window_sec": 265,
+      "blocks": 173,
+      "window_sec": 885,
       "race_share": null,
       "gas_missing": 0,
       "gas_price_ok": true
      }
     },
-    "elapsed_sec": 4.1,
+    "elapsed_sec": 5.1,
     "note": "est \u306f \u53d7\u53d6\u62c5\u4fdd\u00d7\u4fa1\u683c \u2212 \u8fd4\u6e08\u984d\u00d7\u4fa1\u683c \u2212 \u30ac\u30b9\u4ee3\u3002\u4fa1\u683c=dexscreener\u3001\u30ac\u30b9=receipt \u306e gasUsed\u00d7effectiveGasPrice\u00d7\u30cd\u30a4\u30c6\u30a3\u30d6\u4fa1\u683c\u3002est_profit_usd_24h \u306f\u7a93\u306e\u79d2\u6570\u3067 24 \u6642\u9593\u306b\u5f15\u304d\u4f38\u3070\u3057\u305f\u63a8\u5b9a\u3002"
    },
-   "last_ok": 1797204231,
-   "last_sec": 4.06
+   "last_ok": 1797205117,
+   "last_sec": 5.08
   },
   "ds_scout_liq_aave_wide": {
-   "runs": 5,
+   "runs": 6,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 6
+    "errors": 7
    },
    "latest": {
     "earners": [],
     "scanned": {
      "polygon": {
-      "from": 98999003,
-      "to": 98999142,
+      "from": 98999143,
+      "to": 98999737,
       "logs": 0
      },
      "gnosis": {
-      "from": 49775250,
-      "to": 49775289,
+      "from": 49775290,
+      "to": 49775462,
       "logs": 0
      },
      "scroll": {
-      "from": 36688876,
-      "to": 36688981,
+      "from": 36688982,
+      "to": 36689427,
       "logs": 0
      },
      "avalanche": {
-      "from": 103040808,
-      "to": 103041428,
+      "from": 103041429,
+      "to": 103042114,
       "logs": 0
      }
     },
     "logs_errors": {
      "bnb": "blockNumber: {'code': -32005, 'message': 'no capacity for lane research'}"
     },
-    "eth_usd": 1472.02,
+    "eth_usd": 1473.05,
     "events_chunk": 0,
     "scout_note": "scout: count_24h \u306f state \u306b\u7a4d\u3093\u3060\u76f4\u8fd124h\u306e\u4ef6\u6570\u3002 est_profit_usd_24h \u306f debtToCover \u00d7 0.07\uff08\u30dc\u30fc\u30ca\u30b9\u4e2d\u592e\uff09\u00d7 \u7c21\u6613 USD \u5316\uff0818/6 \u6841\u306e\u5f53\u3066\u63a8\u91cf\uff09\u3002 speed_race=yes \u306f\u540c\u4e00 user\u30fb\u540c\u4e00 block \u3092\u8907\u6570\u306e\u6e05\u7b97\u8005\u304c\u4e89\u3063\u305f\u3053\u3068\u3092\u793a\u3059\u3002 \u5b9f\u984d\u306f\u62c5\u4fdd/\u501f\u5165\u8cc7\u7523\u306e\u4fa1\u683c\u3068\u58f2\u308a\u5148\u30b9\u30ea\u30c3\u30da\u30fc\u30b8\u3067\u5909\u308f\u308b\u3002"
    },
-   "last_ok": 1797204231,
-   "last_sec": 2.26
+   "last_ok": 1797205122,
+   "last_sec": 2.82
   },
   "ds_scout_l2_comet_auction": {
-   "runs": 6,
+   "runs": 8,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0,
     "positive": 0,
-    "errors": 1
+    "errors": 4
    },
    "latest": {
     "earners": [],
     "new_events": 0,
-    "eth_usd": 1475.57,
+    "eth_usd": 1474.94,
     "last_blocks": {
-     "base": 70059828,
-     "arbitrum": 533066774
+     "base": 70061628,
+     "arbitrum": 533067254
     },
     "note": "est_profit_usd_24h \u306f buyCollateral \u306e baseAmount\u00d7(1/storeFrontPriceFactor\u22121) \u306e\u7a4d\u307f\u4e0a\u3052\u3002base=USDC \u306f 1:1\u3001WETH \u306f dexscreener \u306e ETH \u4fa1\u683c\u3002\u30ac\u30b9\u306f\u5b9f\u6e2c\u306e gasPrice\u00d7\u63a8\u5b9a gasUsed\u00d7ETH\u4fa1\u683c\u3002count_24h \u306f scout \u304c\u89b3\u6e2c\u3057\u305f24h\uff08\u8aad\u3081\u3066\u3044\u306a\u3044\u533a\u9593\u306f\u542b\u307e\u306a\u3044\uff1d\u4e0b\u9650\uff09\u3002"
    },
-   "last_ok": 1797204224,
-   "last_sec": 8.5
+   "last_ok": 1797205413,
+   "last_sec": 1.52
   },
   "ds_scout_dex_swap_base": {
-   "runs": 9,
+   "runs": 12,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -261,24 +273,24 @@
      }
     ],
     "scanned": {
-     "from": 70070667,
-     "to": 70070691,
-     "logs": 53,
-     "strong_txs": 2,
-     "analyzed": 2
+     "from": 70075165,
+     "to": 70075189,
+     "logs": 37,
+     "strong_txs": 0,
+     "analyzed": 0
     },
-    "eth_usd": 1472.7,
+    "eth_usd": 1471.7501085000001,
     "note": "est_profit_usd_24h \u306f\u305d\u306e\u9001\u4fe1\u8005\u306e\u88c1\u5b9a tx \u524d\u5f8c\u306e WETH+USDC(USDbC) \u7d14\u5897\uff08\u5b9f Transfer \u3092\u96c6\u8a08\uff09\u2212\u5b9f\u6e2c\u30ac\u30b9\uff08gasUsed\u00d7effectiveGasPrice\u00d7ETH\u4fa1\u683c, DefiLlama\uff09\u306e24h\u5408\u8a08\u3002\u30d7\u30e9\u30b9\u306e\u307f earners\u3002speed_race=yes \u306f\u540c\u3058 block \u306b\u4ed6\u306e\u5f37\u3044\u88c1\u5b9a\u9001\u4fe1\u8005\u304c\u3044\u305f\u5834\u5408\u3002"
    },
-   "last_ok": 1797204513,
-   "last_sec": 1.45
+   "last_ok": 1797205413,
+   "last_sec": 0.5
   },
   "ds_scout_liq_newchains": {
-   "runs": 4,
+   "runs": 6,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "errors": 4,
+    "errors": 6,
     "opportunities": 0,
     "est_net_usd": 0,
     "positive": 0
@@ -288,13 +300,13 @@
     "chains": {
      "robinhood": {
       "logs": 0,
-      "from": 137413988,
-      "to": 137414077
+      "from": 137424411,
+      "to": 137424500
      },
      "katana": {
       "logs": 0,
-      "from": 50460251,
-      "to": 50460340
+      "from": 50462516,
+      "to": 50462605
      }
     },
     "logs_errors": {
@@ -302,15 +314,15 @@
      "flare": "{'code': -32005, 'message': 'no capacity for lane research'}"
     },
     "priced": 0,
-    "elapsed_sec": 2.67,
+    "elapsed_sec": 1.69,
     "note": "est \u306f debtToCover\u00d7\u501f\u5165\u30c8\u30fc\u30af\u30f3\u4fa1\u683c(dexscreener)\u00d7\u30dc\u30fc\u30ca\u30b90.07\u00d7(1\u2212\u6ed1\u308a0.02)\u2212\u30ac\u30b9\u4ee3(\u5b9f\u6e2c receipt\u3001ETH \u30ac\u30b9\u306e\u30c1\u30a7\u30fc\u30f3\u3060\u3051 USD)\u3002\u4fa1\u683c\u304c\u53d6\u308c\u306a\u3044\u30fbdecimals \u304c\u8aad\u3081\u306a\u3044\u5206\u306f None \u3067\u6570\u3048\u306a\u3044\u3002count_24h \u306f state \u306b\u7a4d\u3093\u3060\u76f4\u8fd124h\u306e\u4ef6\u6570\u3002speed_race=yes \u306f\u540c\u3058 block \u3067\u540c\u3058 user \u3092\u8907\u6570\u306e\u6e05\u7b97\u8005\u304c\u4e89\u3063\u305f\u3053\u3068\u3092\u793a\u3059\u3002"
    },
-   "last_ok": 1797204232,
-   "last_sec": 2.67
+   "last_ok": 1797205416,
+   "last_sec": 1.69
   },
   "ds_scout_dex_swap_arbitrum": {
    "runs": 3,
-   "fail_streak": 0,
+   "fail_streak": 1,
    "paused_until": 0,
    "totals": {
     "errors": 0,
@@ -382,20 +394,61 @@
     "note": "count_24h/est_profit_usd_24h \u306f state.hist \u306e 24h \u5b9f\u6e2c\uff08\u521d\u56de\u306f 24h \u672a\u6e80\uff1d\u4e0b\u9650\uff09\u3002est = tx.from \u306e WETH/USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\uff09\u2212 \u5b9f\u6e2c\u30ac\u30b9\u3002race \u306f\u540c block \u306e\u4ed6\u88c1\u5b9a\u9001\u4fe1\u8005\u3068\u306e\u6bd4\u8f03\uff08won/lost/unknown\uff09\u3002\u5272\u308a\u8fbc\u307f\u30fb\u30b5\u30f3\u30c9\u30a4\u30c3\u30c1\u306f\u3057\u306a\u3044\u3002"
    },
    "last_ok": 1797204213,
-   "last_sec": 10.72
+   "last_sec": 10.72,
+   "last_error": "KeyError: 'address'",
+   "last_trace": "Traceback (most recent call last):\n  File \"/home/ubuntu/quantdesk/runner/runner.py\", line 74, in run\n    res = u[\"mod\"].step(st) or {}\n          ^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/quantdesk/bots/ds_scout_dex_swap_arbitrum/unit.py\", line 262, in step\n    a = h['address']\n        ~^^^^^^^^^^^\nKeyError: 'address'\n"
   },
   "ds_scout_dex_swap_optimism": {
-   "runs": 5,
+   "runs": 8,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "errors": 0,
-    "opportunities": 99,
-    "positive": 33,
-    "est_net_usd": 119.5568
+    "opportunities": 162,
+    "positive": 62,
+    "est_net_usd": 44432.6593
    },
    "latest": {
     "earners": [
+     {
+      "chain": "optimism",
+      "address": "0xca6f18fad6e6c41f497ff1ec352a791511aa650a",
+      "contract": null,
+      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
+      "count_24h": 1,
+      "est_profit_usd_24h": 33490.5323,
+      "gas_usd_avg": 3.1e-05,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0xd2117b24e9cf93d0e5bc3f5cb94b8fa642c03a6f76bc4dba6d20b80e0b0409f7"
+      ]
+     },
+     {
+      "chain": "optimism",
+      "address": "0xe82343a116d2179f197111d92f9b53611b43c01c",
+      "contract": null,
+      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
+      "count_24h": 1,
+      "est_profit_usd_24h": 10618.2872,
+      "gas_usd_avg": 4.3e-05,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0x0436dd3fe65334d89eea8554828df65933c287b8ce142f0aa970c62dd03d9d2c"
+      ]
+     },
+     {
+      "chain": "optimism",
+      "address": "0x0aa1bc58cbeb58e326927235e6bebd3372b88dcd",
+      "contract": null,
+      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
+      "count_24h": 1,
+      "est_profit_usd_24h": 47.4589,
+      "gas_usd_avg": 8.6e-05,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0xa51f83e8d12474ed655ceb2260d179234313dce873f639354ff3e2e796b5544d"
+      ]
+     },
      {
       "chain": "optimism",
       "address": "0x0eb119ef72ba0c0d28812f81b3f258eea1df384a",
@@ -409,6 +462,47 @@
        "0x651457812aa1736a9d57b62fb373f8e9579de46c96dfa1beb826d482ce3f29c3",
        "0x819c5f887e0535cb4d1a2b85f97a3b9c86ce9d01600466c75c41e376f3106a99",
        "0x1390d3ecf4af61217b2fab723ccf273c60a0e2629f010fbe5f3ac40852a3d701"
+      ]
+     },
+     {
+      "chain": "optimism",
+      "address": "0x4a5da0df5a1522111c2bfe4ef6333d83f2338338",
+      "contract": null,
+      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
+      "count_24h": 1,
+      "est_profit_usd_24h": 16.5572,
+      "gas_usd_avg": 1e-05,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0x4e61ce8db83438793f3d22a90c0111e92e9f4435eae795f5774af36c6d179fb6"
+      ]
+     },
+     {
+      "chain": "optimism",
+      "address": "0x04d9634df20aa66b23f114d37c45fa6c6ab76d56",
+      "contract": null,
+      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
+      "count_24h": 1,
+      "est_profit_usd_24h": 0.0359,
+      "gas_usd_avg": 0.00122,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0xc6fd1dafce9a06127c77504f37d6c6e9aaa87d9e23dc2a576feae8b65d41b9bd"
+      ]
+     },
+     {
+      "chain": "optimism",
+      "address": "0xf8f14c427485d26d2ec1b36edaeb171e36bd7ec3",
+      "contract": null,
+      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
+      "count_24h": 11,
+      "est_profit_usd_24h": 0.002,
+      "gas_usd_avg": 1.9e-05,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0x8fc812a877cfc064983249923e438d24ec7e322afb784bfb9c8ec7a4483b9919",
+       "0x677149b999e20eb739ff13c67b586b6aa4d27be605a654592ff2d794e732ccf6",
+       "0x87e082b7838bfd97ab6978eec6f03b14f71dcbd7e070c7ed6f89ee7d8b8f0845"
       ]
      },
      {
@@ -427,165 +521,95 @@
      },
      {
       "chain": "optimism",
-      "address": "0xf62b10b2a9c717f4a1e8a327d4494cf972aaa156",
-      "contract": null,
-      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
-      "count_24h": 1,
-      "est_profit_usd_24h": 0.0003,
-      "gas_usd_avg": 0.000282,
-      "speed_race": "unknown",
-      "evidence_tx": [
-       "0x17dd07f26be4984cc011ccf10e5329dd7fb1b4d4c05faf022cd5f4b43a5107b9"
-      ]
-     },
-     {
-      "chain": "optimism",
-      "address": "0xf8f14c427485d26d2ec1b36edaeb171e36bd7ec3",
-      "contract": null,
-      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
-      "count_24h": 5,
-      "est_profit_usd_24h": 0.0002,
-      "gas_usd_avg": 2.4e-05,
-      "speed_race": "unknown",
-      "evidence_tx": [
-       "0xab7275bddcd15edba2da70801fb6b5726ed3b0a9658ce1cd478dda9ec4d6b9cf",
-       "0xb116f7a5dd7b6341ebfbd6369c78475be2e7d7fb0451daddea0bbdce622b61ad",
-       "0xf311d85710cabb1712f1e454c85ac283855e5b00e3dba5ab03743e78dbca8c55"
-      ]
-     },
-     {
-      "chain": "optimism",
-      "address": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-      "contract": null,
-      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
-      "count_24h": 5,
-      "est_profit_usd_24h": 0.0002,
-      "gas_usd_avg": 1e-05,
-      "speed_race": "unknown",
-      "evidence_tx": [
-       "0x777ce379217dd970293ae308a42ea4a483797893065c9776b47f559130464dd5",
-       "0x430860a9983921a56160f4b678f9cf07234a1bd98c6f66fb274c944a773674de",
-       "0xb0e402e03cfbe0bbc9c84459c56484de5a61a3bda730334d544b0cd6ed940309"
-      ]
-     },
-     {
-      "chain": "optimism",
-      "address": "0xbebdceb7a9f4a5233815a441e1d0fc5dc3540987",
-      "contract": null,
-      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
-      "count_24h": 1,
-      "est_profit_usd_24h": 0.0002,
-      "gas_usd_avg": 9e-05,
-      "speed_race": "unknown",
-      "evidence_tx": [
-       "0xe1cf98d637a517ef659cff58ce779f13f180ed53e11da0d618a656cc18e1dd99"
-      ]
-     },
-     {
-      "chain": "optimism",
-      "address": "0x6dd356c7d90a17f26798d4b3219286c76156cd93",
-      "contract": null,
-      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
-      "count_24h": 1,
-      "est_profit_usd_24h": 0.0002,
-      "gas_usd_avg": 9.3e-05,
-      "speed_race": "unknown",
-      "evidence_tx": [
-       "0xcc5744494efaab8a21590c9e33c0c7c06ac665decf5417689c5c0b36407be3d7"
-      ]
-     },
-     {
-      "chain": "optimism",
-      "address": "0x4bd355458b34ff51a80f3b21e40cf006f162b355",
-      "contract": null,
-      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
-      "count_24h": 7,
-      "est_profit_usd_24h": 0.0001,
-      "gas_usd_avg": 4e-06,
-      "speed_race": "unknown",
-      "evidence_tx": [
-       "0x45298137e40a1e58cd134da6dfb326cacf3de6a1ec5a619ed6bc3c3b5a033c54",
-       "0xec883994b0cf1c5b41e39fc0c248f6b312831d50de81f1052f41ef9685fcce44",
-       "0x02823201fbeedb3fc55ce031dfd6141156cb0b5525486d80d4657335d4177e8d"
-      ]
-     },
-     {
-      "chain": "optimism",
-      "address": "0xabceebcc89004cef61c614b72afe5b12d71b0149",
-      "contract": null,
-      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
-      "count_24h": 5,
-      "est_profit_usd_24h": 0.0001,
-      "gas_usd_avg": 7e-06,
-      "speed_race": "unknown",
-      "evidence_tx": [
-       "0x380b099967985b4d80be92c93edca60a45908154c189e4e066fb965f9980b91d",
-       "0x84cdf3ef0965a1a9d116786c7bb2b3711025ade1510f1c1fec19a5fb3fd2a429",
-       "0xc1121e83361f1be878ab939f8857ec94181ea6a66d3860ba6981c7c62fc15e05"
-      ]
-     },
-     {
-      "chain": "optimism",
       "address": "0xf7ae37734b9d5848b285f5308675ef00508aba61",
       "contract": null,
       "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
-      "count_24h": 1,
-      "est_profit_usd_24h": 0.0001,
-      "gas_usd_avg": 0.00019,
+      "count_24h": 3,
+      "est_profit_usd_24h": 0.0008,
+      "gas_usd_avg": 0.000258,
       "speed_race": "unknown",
       "evidence_tx": [
-       "0x160680b919c8a16887f975a6fc05cb47dc460ef51ee90069168d8181d1c42911"
+       "0x160680b919c8a16887f975a6fc05cb47dc460ef51ee90069168d8181d1c42911",
+       "0x4aa966c4241476780497053dfe1970afbfc97a05db8a4542d08e4a26e45077fb",
+       "0xf31ca6110c51a44f49de5855f0ca7a69e1dd2f7e4eb01573dee36ba43dd4cbf6"
+      ]
+     },
+     {
+      "chain": "optimism",
+      "address": "0xf22646d6afec57f10c7aafbd4998322e4f5a254d",
+      "contract": null,
+      "method": "\u540c\u4e00 tx \u3067 5 \u56de\u4ee5\u4e0a WETH/USDC \u3092\u79fb\u3057\u3001tx \u524d\u5f8c\u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\u3001\u5b9f\u6e2c\u30ac\u30b9\u5dee\u5f15\u5f8c\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV \u306e\u7591\u3044\uff09",
+      "count_24h": 1,
+      "est_profit_usd_24h": 0.0004,
+      "gas_usd_avg": 0.000149,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0xa62248d46132c4e7bf84ee4d0973b665afe1f09df39b7061e0b5c5e8c024fa5a"
       ]
      }
     ],
     "scanned": {
-     "from": 160802720,
-     "to": 160802868,
-     "logs": 620,
-     "candidates": 9,
-     "analyzed": 9,
-     "strong_txs": 4
+     "from": 160803169,
+     "to": 160803318,
+     "logs": 1047,
+     "candidates": 30,
+     "analyzed": 30,
+     "strong_txs": 16
     },
     "logs_errors": {},
-    "eth_usd": 1472.7,
+    "eth_usd": 1471.7501085000001,
     "note": "est_profit_usd_24h \u306f state.hist \u306e 24h \u5b9f\u6e2c\u306e\u5408\u8a08\uff08\u521d\u56de\u306f 24h \u672a\u6e80\uff1d\u4e0b\u9650\uff09\u3002est = tx.from \u307e\u305f\u306f tx.to \u306e WETH+USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\uff09\u2212 \u5b9f\u6e2c\u30ac\u30b9\uff08L1 \u30c7\u30fc\u30bf\u8cbb\u7528\u8fbc\u307f\uff09\u3002speed_race \u306f same block \u306e\u4ed6\u88c1\u5b9a\u9001\u4fe1\u8005\u3068\u306e\u6bd4\u8f03\uff08won/lost/unknown\uff09\u3002\u5272\u308a\u8fbc\u307f\uff08\u30b5\u30f3\u30c9\u30a4\u30c3\u30c1\u30fb\u30d5\u30ed\u30f3\u30c8\u30e9\u30f3\uff09\u306f\u3057\u306a\u3044\u3002"
    },
-   "last_ok": 1797204513,
-   "last_sec": 5.56
+   "last_ok": 1797205413,
+   "last_sec": 18.41
   },
   "ds_scout_dex_swap_polygon": {
-   "runs": 4,
+   "runs": 7,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "errors": 0,
-    "opportunities": 47,
-    "est_net_usd": 0.0,
-    "positive": 0
+    "opportunities": 85,
+    "est_net_usd": 200.1669,
+    "positive": 1
    },
    "latest": {
-    "earners": [],
+    "earners": [
+     {
+      "chain": "polygon",
+      "address": "0x36025e751e7b6599152da9cc2b38a5c4225b450e",
+      "contract": null,
+      "method": "Uniswap v3 \u578b\u306e\u30b9\u30ef\u30c3\u30d7\u5faa\u74b0\u3002\u540c\u4e00 tx \u3067 2 \u56de\u4ee5\u4e0a\u30b9\u30ef\u30c3\u30d7\u3057\u3001tx \u524d\u5f8c\u306e WMATIC/WETH/USDC/USDT \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\uff09\u2212 \u5b9f\u6e2c\u30ac\u30b9\u304c\u30d7\u30e9\u30b9\u306e\u9001\u4fe1\u8005\uff08\u30a2\u30c8\u30df\u30c3\u30af\u88c1\u5b9a/MEV\uff09",
+      "count_24h": 1,
+      "est_profit_usd_24h": 200.1669,
+      "gas_usd_avg": 0.0123,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0xcc430007a52e9f1703d253966d7eca0a0c755a9bb8d3cd421a1fcbb95d85afdf"
+      ]
+     }
+    ],
     "scanned": {
-     "from": 98999134,
-     "to": 98999330,
-     "logs": 421,
+     "from": 98999731,
+     "to": 98999930,
+     "logs": 432,
      "txs": 40,
-     "strong_txs": 14,
-     "positive_txs": 0
+     "strong_txs": 16,
+     "positive_txs": 1
     },
     "eth_usd": 1472.7602844983,
     "matic_usd": 0.06126682072320542,
     "note": "est_profit_usd_24h \u306f\u305d\u306e\u9001\u4fe1\u8005\u306e\u88c1\u5b9a tx \u524d\u5f8c\u306e WMATIC/WETH/USDC/USDT \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\uff09\u2212 \u5b9f\u6e2c\u30ac\u30b9\uff08gasUsed\u00d7effectiveGasPrice\u00d7MATIC \u4fa1\u683c, DefiLlama\uff09\u3002\u30d7\u30e9\u30b9\u306e\u307f earners\u3002count_24h \u306f 24h rolling\u3002speed_race=yes \u306f\u540c\u3058 block \u306b\u4ed6\u306e\u4ef2\u88c1\u9001\u4fe1\u8005\u304c\u3044\u305f\u5834\u5408\uff08\u6b21\u306e\u7248\u3067\u62e1\u5f35\uff09\u3002\u5272\u308a\u8fbc\u307f\u30fb\u30b5\u30f3\u30c9\u30a4\u30c3\u30c1\u306f\u3057\u306a\u3044\u3002"
    },
-   "last_ok": 1797204513,
-   "last_sec": 7.15
+   "last_ok": 1797205413,
+   "last_sec": 6.9
   },
   "ds_scout_dex_swap_bnb": {
-   "runs": 2,
+   "runs": 3,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "errors": 10,
+    "errors": 15,
     "opportunities": 0,
     "positive": 0,
     "est_net_usd": 0.0
@@ -593,19 +617,19 @@
    "latest": {
     "earners": [],
     "scanned": {
-     "from": 139192986,
-     "to": 139193286,
+     "from": 139194985,
+     "to": 139195285,
      "swap_logs": 0,
      "candidate_txs": 0,
      "analyzed": 0,
      "hist_len_24h": 0,
      "suspicious_skipped": 0
     },
-    "bnb_usd": 450.49,
+    "bnb_usd": 450.96,
     "note": "est_profit_usd_24h \u306f state.hist \u306e 24h \u5b9f\u6e2c\u5408\u8a08\uff08\u521d\u56de\u306f 24h \u672a\u6e80\uff1d\u4e0b\u9650\uff09\u3002est = tx.from \u306e WBNB/USDT/USDC \u7d14\u5897\uff08\u5b9f Transfer \u96c6\u8a08\uff09\u2212 \u5b9f\u6e2c\u30ac\u30b9\uff08gasUsed\u00d7effectiveGasPrice\u00d7WBNB USD\uff09\u30021 tx \u3067 5,000 \u30c9\u30eb\u8d85\u306e\u7d14\u5897\u306f\u4f1a\u8a08\u30ce\u30a4\u30ba\u3068\u307f\u3066\u6570\u3048\u306a\u3044\uff08suspicious\uff09\u3002speed_race \u306f\u540c\u3058 block \u306b\u4ed6\u306b\u3082\u5229\u76ca\u3092\u51fa\u3057\u305f\u89e3\u6790\u5bfe\u8c61 tx \u304c\u3044\u305f\u5834\u5408\u306b yes\u3002\u5272\u308a\u8fbc\u307f\uff08\u30b5\u30f3\u30c9\u30a4\u30c3\u30c1\u30fb\u30d5\u30ed\u30f3\u30c8\u30e9\u30f3\uff09\u306f\u3057\u306a\u3044\u3002"
    },
-   "last_ok": 1797204213,
-   "last_sec": 3.31
+   "last_ok": 1797205113,
+   "last_sec": 3.18
   },
   "ds_scout_dex_swap_newchains": {
    "runs": 2,
@@ -705,6 +729,89 @@
    },
    "last_ok": 1797204213,
    "last_sec": 27.33
+  },
+  "ds_scout_dex_swap_ethereum": {
+   "runs": 1,
+   "fail_streak": 0,
+   "paused_until": 0,
+   "totals": {
+    "errors": 0,
+    "opportunities": 4,
+    "positive": 2,
+    "est_net_usd": 8.0423
+   },
+   "latest": {
+    "earners": [
+     {
+      "chain": "ethereum",
+      "address": "0x7716e4e47fbd15257feb2e03f356ae56bb0e8fc5",
+      "contract": "0x7716e4e47fbd15257feb2e03f356ae56bb0e8fc5",
+      "method": "multi-hop DEX swap\uff08Swap \u30ed\u30b0 \u5e73\u5747 3.0 \u4ef6\u306e tx\uff09\u3002\u5229\u76ca\uff1d\u547c\u3073\u51fa\u3057\u5148\u306e\u5951\u7d04 \u306e\u30cd\u30a4\u30c6\u30a3\u30d6\u6b8b\u9ad8\u5897\u5206\uff0bERC20 Transfer \u7d14\u5897\u00d7\u4fa1\u683c\u2212\u5b9f\u6e2c\u30ac\u30b9",
+      "count_24h": 1,
+      "est_profit_usd_24h": 7.600736,
+      "gas_usd_avg": 0.257015,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0x530deb583c033fe7bac71eea96c6409275516d269a1b3a2518895d1c11759024"
+      ]
+     },
+     {
+      "chain": "ethereum",
+      "address": "0xa2725346ec0bbbb4c13fabe4242785b314b0e1c0",
+      "contract": "0xa2725346ec0bbbb4c13fabe4242785b314b0e1c0",
+      "method": "multi-hop DEX swap\uff08Swap \u30ed\u30b0 \u5e73\u5747 9.0 \u4ef6\u306e tx\uff09\u3002\u5229\u76ca\uff1dtx.from \u306e\u30cd\u30a4\u30c6\u30a3\u30d6\u6b8b\u9ad8\u5897\u5206\uff0bERC20 Transfer \u7d14\u5897\u00d7\u4fa1\u683c\u2212\u5b9f\u6e2c\u30ac\u30b9",
+      "count_24h": 1,
+      "est_profit_usd_24h": 0.441534,
+      "gas_usd_avg": 0.102529,
+      "speed_race": "unknown",
+      "evidence_tx": [
+       "0x920ec0bbe8451dd7600f379974946bfdf15fd2d4be83cf446c93c3a05a2c5c09"
+      ]
+     }
+    ],
+    "scanned": {
+     "from": 26624644,
+     "to": 26624648,
+     "swap_logs": 78,
+     "candidate_txs": 56,
+     "analyzed": 4,
+     "hist_len_24h": 4
+    },
+    "logs_errors": {},
+    "eth_usd": 1471.99,
+    "unvalued_tokens": [
+     "0x6b6d132aa3f82457b59fb58876eeb718218d5cc1"
+    ],
+    "note": "est = tx.from\uff08\u3060\u3081\u306a\u3089\u547c\u3073\u51fa\u3057\u5148\u306e\u5951\u7d04\uff09\u306e\u30cd\u30a4\u30c6\u30a3\u30d6\u6b8b\u9ad8(tx \u524d\u5f8c)\u306e\u5897\u5206\uff0breceipt \u306e ERC20 Transfer \u7d14\u5897\uff08coins.llama.fi \u306e\u4fa1\u683c\uff09\u2212\u5b9f\u6e2c\u30ac\u30b9\uff08gasUsed\u00d7effectiveGasPrice\u00d7ETH \u4fa1\u683c\uff09\u3002\u4fa1\u683c\u306e\u53d6\u308c\u306a\u3044\u30c8\u30fc\u30af\u30f3\u306f\u6570\u3048\u305a unvalued_tokens \u306b\u6b8b\u3059\uff1d\u5229\u76ca\u306f\u4e0b\u9650\u3002count_24h/est_profit_usd_24h \u306f state.hist \u306e 24h \u5b9f\u6e2c\uff08\u521d\u56de\u306f 24h \u672a\u6e80\uff1d\u4e0b\u9650\uff09\u30021 tx \u3067 20,000 \u30c9\u30eb\u8d85\u306e\u5897\u5206\u306f\u4f1a\u8a08\u30ce\u30a4\u30ba\u3068\u3057\u3066\u6570\u3048\u306a\u3044\u3002\u5272\u308a\u8fbc\u307f\uff08\u30b5\u30f3\u30c9\u30a4\u30c3\u30c1\u30fb\u30d5\u30ed\u30f3\u30c8\u30e9\u30f3\uff09\u306f\u3057\u306a\u3044\u3002"
+   },
+   "last_ok": 1797204753,
+   "last_sec": 2.71
+  },
+  "ds_scout_l2_keeper": {
+   "runs": 1,
+   "fail_streak": 0,
+   "paused_until": 0,
+   "totals": {
+    "errors": 0,
+    "opportunities": 0,
+    "est_net_usd": 0,
+    "positive": 0
+   },
+   "latest": {
+    "earners": [],
+    "scanned": {
+     "blocks": {
+      "arbitrum": 533076505,
+      "base": 70072493,
+      "optimism": 160803049
+     },
+     "analyzed": 10
+    },
+    "eth_usd": 1471.9936231,
+    "note": "L2 \u306e DEX swap\uff08Swap \u30ed\u30b0\uff09\u3068\u6e05\u7b97\uff08LiquidationCall\uff09\u306f\u4ed6\u306e scout \u306e\u62c5\u5f53\u306a\u306e\u3067\u9664\u5916\u3002\u305d\u308c\u4ee5\u5916\u306e\u8907\u96d1\u306a\u95a2\u6570\u547c\u3073\u51fa\u3057\u304b\u3089 tx.from \u306e\u5168\u30c8\u30fc\u30af\u30f3\u7d14\u5897\uff08\u5168 ERC20 \u3092 llama \u4fa1\u683c\u3067\u8a55\u4fa1\u3001\u4fa1\u683c\u306e\u53d6\u308c\u306a\u3044\u30c8\u30fc\u30af\u30f3\u306f\u9664\u5916\uff1d\u4e0b\u9650\uff09\uff0b\u30cd\u30a4\u30c6\u30a3\u30d6\u6b8b\u9ad8\u5897\u5206\uff08gas \u8fbc\u307f\uff09\u304c\u30d7\u30e9\u30b9\u306e\u4e3b\u4f53\u3092 earners \u306b\u3002count_24h/est_profit_usd_24h \u306f state.hist \u306e 24h \u5b9f\u6e2c\uff08\u521d\u56de\u306f 24h \u672a\u6e80\uff1d\u4e0b\u9650\uff09\u3002\u901f\u3055\u52dd\u8ca0\u306f\u540c\u30d6\u30ed\u30c3\u30af\u306b\u4ed6\u306e\u7a3c\u304e\u624b\u304c\u3044\u305f\u3089 yes\u3002\u5272\u308a\u8fbc\u307f\uff08\u30b5\u30f3\u30c9\u30a4\u30c3\u30c1\u30fb\u30d5\u30ed\u30f3\u30c8\u30e9\u30f3\uff09\u306f\u3057\u306a\u3044\u3002"
+   },
+   "last_ok": 1797204873,
+   "last_sec": 4.21
   }
  }
 }
