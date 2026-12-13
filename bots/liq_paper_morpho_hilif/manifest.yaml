@@ -1,0 +1,17 @@
+name: liq_paper_morpho_hilif
+author: earner/claude-opus
+category: liquidation
+chain: "robinhood（QuoterV2 で売却額を検算）, flare・hyperevm（式だけ＝model_only。DEX の Quoter 未確認）"
+runner_unit: true
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 0.5         # 本番化するなら Morpho flashLoan → liquidate → 担保売却 → 返済を1取引にし、利益が出なければ revert。失うのはガス代だけ（ガス上限）
+guarantor: flashloan_revert
+legal: "Calls Morpho Blue's public liquidate() on positions that the protocol itself marks unhealthy (HF < 1). No other user's transaction is targeted or reordered; no oracle is influenced."
+source: "Morpho 公開 API（api.morpho.org/graphql）、Uniswap/sdks sdk-core src/addresses.ts（Robinhood の QuoterV2）"
+earner_evidence: "Dune 4216704 の保存済み結果（2026-09-12〜11-12）：Robinhood の Morpho wsNET/USDG(LLTV 62.5%, LIF 12.7%) で 0x3586aa1d… が 106 回・約2.4万ドル、同市場 289 回を 62 者が分け合い、同じ分に2者以上は 190 分中 15 分。notes/earners/robinhood-0x3586aa1d.md"
+assumptions: {max_lltv: 0.80, min_debt_usd: 5, gas_usd: 0.05, interval_sec: 300}
+expectation:
+  ev_usd_per_event: 15
+  good_signs: ["verified_pos > 0（QuoterV2 で売却額を確かめてもプラス）", "lag_sec が数分以上（5 分周回でも間に合う）", "winners が分散している"]
+  bad_signs: ["no_liquidity ばかり（担保が売れない＝式のボーナスは取れない）", "lag_sec が常に負か 0 付近（見つけた時には取られている）", "last_error に transactions のスキーマ違い"]
+  waiting_for: "急落の日の HF<1（wsNET 等の清算は 9/28〜10/11 に集中、以後は 1 日 0〜2 回）"

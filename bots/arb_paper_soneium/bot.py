@@ -255,6 +255,31 @@ def base_and_usd(live, meta, top):
     return base, (best[1] if best else None)
 
 
+def get_logs(q, addrs, depth=0):
+    """eth_getLogs を中継の各プロバイダの制限に合わせて取る（2026-12-13 の DeepSeek 判定 fix への対応）。
+    - address 無しを拒むもの（allnodes/publicnode の -32701「Please specify an address」）→ address を 10 個ずつに分けて取る
+    - address の数を 10 個までに制限するもの（-32602）→ 同じく 10 個ずつ
+    - 範囲を制限するもの（drpc 無料枠「ranges over 100 blocks」など）→ 範囲を半分に割って取り直す（最小 100 ブロック）
+    取れなかった区間は例外にする（呼び出し側が errors に数える）。"""
+    try:
+        return rpc("eth_getLogs", [q])
+    except RuntimeError as e:
+        msg = str(e).lower()
+        frm, to = int(q["fromBlock"], 16), int(q["toBlock"], 16)
+        if ("range" in msg or ("block" in msg and "limit" in msg)) and to - frm >= 100 and depth < 8:
+            mid = (frm + to) // 2
+            a = dict(q, toBlock=hex(mid))
+            b = dict(q, fromBlock=hex(mid + 1))
+            return get_logs(a, addrs, depth + 1) + get_logs(b, addrs, depth + 1)
+        if ("address" in msg or "-32701" in msg or "-32602" in msg) and "address" not in q and addrs:
+            out = []
+            al = list(addrs)
+            for i in range(0, len(al), 10):
+                out += get_logs(dict(q, address=al[i:i + 10]), None, depth + 1)
+            return out
+        raise
+
+
 def others_arbs(pools_by_addr, frm, to):
     """Swap ログを取引ごとにまとめ、手元のトークンが減らずにどれかが増えた取引（＝循環裁定）を返す。"""
     # 公開 RPC（publicnode）は address を 10 個までしか受け付けない（2026-12-13 13:15Z、全周回が -32602 で失敗）。
@@ -262,7 +287,7 @@ def others_arbs(pools_by_addr, frm, to):
     q = {"fromBlock": hex(frm), "toBlock": hex(to), "topics": [[T_V2_SWAP, T_V3_SWAP]]}
     if len(pools_by_addr) <= 10:
         q["address"] = list(pools_by_addr)
-    logs = rpc("eth_getLogs", [q])
+    logs = get_logs(q, list(pools_by_addr))
     by_tx = {}
     for lg in logs:
         p = pools_by_addr.get(lg["address"].lower())

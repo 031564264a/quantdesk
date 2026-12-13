@@ -82,3 +82,46 @@ def test_comet_discount_and_pegkeeper_usd():
     k = load("keeper_paper_pegkeeper")
     gross, net = k.caller_usd(10 * 10**18, 10**18, 2000, 1.0)   # 10 LP、ガス 35 万 × 1 gwei × 2000 ドル = 0.7 ドル
     assert gross == pytest.approx(10) and net == pytest.approx(9.3)
+
+
+def test_morpho_hilif_plan_and_lif():
+    pytest.importorskip("Crypto")
+    pytest.importorskip("eth_abi")
+    m = load("liq_paper_morpho_hilif")
+    assert m.lif(0.625) == pytest.approx(1.1268, abs=1e-3)   # Dune の li 0.1268 と一致
+    assert m.lif(0.86) == pytest.approx(1.0438, abs=1e-3)
+    p = {"market": {"lltv": str(int(0.625e18))},
+         "state": {"borrowAssetsUsd": 100.0, "collateralUsd": 105.0, "collateral": str(105 * 10**18), "borrowAssets": str(100 * 10**6)}}
+    pl = m.plan(p, 0.05)
+    # 担保 105 ドル / LIF 1.1268 = 返済 93.18 ドルまで、受け取り 105 ドル
+    assert pl["repay_usd"] == pytest.approx(93.18, abs=0.05)
+    assert pl["seize_usd"] == pytest.approx(105.0, abs=0.05)
+    assert pl["est_net"] == pytest.approx(11.77, abs=0.05)
+    assert not pl["bad_debt"]
+    assert pl["loan_usd_per_raw"] == pytest.approx(1e-6)
+
+
+def test_get_logs_fallbacks(monkeypatch):
+    pytest.importorskip("Crypto")
+    pytest.importorskip("eth_abi")
+    import importlib.util as iu
+    spec = iu.spec_from_file_location("t_arb_ink_bot", ROOT / "bots" / "arb_paper_ink" / "bot.py")
+    b = iu.module_from_spec(spec)
+    spec.loader.exec_module(b)
+    calls = []
+
+    def fake_rpc(method, params):
+        q = params[0]
+        calls.append(q)
+        if "address" not in q:
+            raise RuntimeError("{'code': -32701, 'message': 'Please specify an address in your request'}")
+        if int(q["toBlock"], 16) - int(q["fromBlock"], 16) > 1000:
+            raise RuntimeError("{'message': 'ranges over 1000 blocks are not supported', 'code': 35}")
+        return [{"address": a} for a in q["address"]]
+
+    monkeypatch.setattr(b, "rpc", fake_rpc)
+    addrs = [f"0x{i:040x}" for i in range(25)]
+    out = b.get_logs({"fromBlock": hex(0), "toBlock": hex(1500), "topics": []}, addrs)
+    # 25 アドレス → 10 個ずつ 3 組、範囲 1501 → 2 つに割る = 各ログ 2 回ずつ
+    assert len(out) == 50
+    assert all(len(q.get("address", [])) <= 10 for q in calls)
