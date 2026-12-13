@@ -30,3 +30,7 @@
 - 06:55 一連の流れの確認：DeepSeek が ds_scout_l2_liq_aave を作成（06:01）→ Opus が fix と判定（06:25、直し方3点）→ DeepSeek が直しを作成（06:41）したが、ファイルの形式で弾かれた。作り手の受け取りを緩め（パス付きのファイル名を受け付ける）、弾いた理由を詳しく記録するよう修正。qdbot の書き込み権限の不足も修正。
 - 07:10 参考資料の蓄積：あいかわ ひびき氏の note（3か月分のうち取得できたもの）と X（検索で見えた投稿のみ）を要約して notes/sources/aikawa-hibiki.md に。予測市場を禁止事項に明記。
 - 07:15 オーナー指示：速さ勝負を一律除外するのをやめ、paper で勝敗（race）を測る方針に変更（CLAUDE.md・roles・objective・DeepSeek の指示）。Ethereum 本体は paper・調査では対象。本番上限の ethereum: 0 はオーナーのファイルなので変えていない。
+- 07:25 オーナー指示：DeepSeek の bot を増やす。1回の起動で最大4つ作る（DS_ROUNDS）、起動を毎時40分→毎時10・30・50分に。ds_ は400個で上限（メモリ保護）。新規を修正より優先するよう指示。
+- 07:30 0→1 の歯止めを強化：new_unit は根拠が notes/earners/ の実在ファイルを指していないと受け取らない。
+- 07:35 オーナー判断で paper 5単位を停止（arb の celo・ink・robinhood、atomic_arb_arb1、keeper_probe_equilibria）。DISABLED を置き、理由は notes/2026-12-14-0735-demote-5units.md、owner_log にも記録。
+- 07:40 ダッシュボードを 07:30 JST のデータで更新（停止した5本を「停止」と表示、判定を Opus の 07:20 の結果に、裁定の表から計算モデル上だけの利益の列を外した）。

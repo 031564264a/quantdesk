@@ -2,7 +2,7 @@
  "arbitrum": {
   "strategies": 36,
   "callreward_ok": 36,
-  "cycles": 25,
+  "cycles": 26,
   "shots": 0,
   "taken": 0,
   "taken_lag_sec": [],
@@ -35,10 +35,11 @@
    "0xbfff0b9db6bec840512496836f7ee0f50b62187c": 1,
    "0x406c482bccf0b8e06f0c18083046f843f8f6c01f": 1
   },
-  "errors": 1,
+  "errors": 2,
   "suspect": 11,
   "sim_ok": 32,
-  "sim_ratio_last": 0.000231
+  "sim_ratio_last": 0.000231,
+  "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
  },
  "optimism": {
   "strategies": 22,
@@ -54,9 +55,10 @@
   "harvesters": {
    "0x03d9964f4d93a24b58c0fc3a8df3474b59ba8557": 3
   },
-  "errors": 1,
+  "errors": 2,
   "sim_ok": 30,
-  "sim_ratio_last": 0.000231
+  "sim_ratio_last": 0.000231,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co"
  },
  "polygon": {
   "strategies": 0,
@@ -112,7 +114,8 @@
   "seen_reward_usd": 0.0,
   "best_net_usd": null,
   "harvesters": {},
-  "errors": 1
+  "errors": 2,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/avalanche (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new c"
  },
  "mantle": {
   "strategies": 0,
@@ -188,9 +191,10 @@
    "0x03d9964f4d93a24b58c0fc3a8df3474b59ba8557": 2,
    "0x2574e8a3a382028d8f6634498c5253ddcdb61ecf": 2
   },
-  "errors": 1,
+  "errors": 2,
   "sim_ok": 31,
-  "sim_ratio_last": 0.003106
+  "sim_ratio_last": 0.003106,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect"
  },
  "metis": {
   "strategies": 0,
@@ -206,5 +210,5 @@
   "harvesters": {},
   "errors": 0
  },
- "updated": 1797200111
+ "updated": 1797201015
 }
