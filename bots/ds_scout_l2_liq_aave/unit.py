@@ -1,232 +1,356 @@
-'''ds_scout_l2_liq_aave: Aave v3 の清算（L2: Arbitrum / Base / Optimism）を research レーンで読み、
-利益を受け取っている liquidator を洗い出す調査単位（scout）。自己完結。
+"""ds_scout_l2_liq_aave（scout）：Aave v3 の清算（LiquidationCall）を research レーンで読み、
+繰り返し利益を出している清算者を earners として返す。自己完結・送信なし・鍵なし・ファイル操作なし。
 
-返す earners は notes/earners/ の根拠になる（作り手のプログラムが自動で書く）。
-粗利は 担保評価額 - 返済額（llama.fi の価格）、ガスは実 receipt。
-価格が取れない清算は粗利計算から外す（でっち上げない）。
-'''
+Opus 06:25 の fix 指示 1〜3 を反映：
+ 1) getLogs の失敗を握り潰さず logs_errors（チェーン別の最後の失敗理由）を返す
+ 2) チェーンごとの最後のブロックを state に持ち、続きから読む。イベントも state に積み上げて
+    「24h 実数」を出す（外挿しない）。初回だけ過去を CHUNK<=2000 で遡り、読めない時は自動で狭める
+ 3) 粗利は担保評価額−返済額。売却の滑り・フラッシュローン手数料を含まないので unconfirmed=True を付ける
+"""
 import time
+from statistics import median
 
 import requests
 
-INTERVAL_SEC = 1200
+INTERVAL_SEC = 900
 ENABLED = True
 
-RELAY = 'http://127.0.0.1:8545'
-LANE = 'research'
-CALLER = 'ds_scout_l2_liq_aave'
-HEADERS = {'X-QD-Caller': CALLER}
+RELAY = "http://127.0.0.1:8545"
+LANE = "research"
+CALLER = "ds_scout_l2_liq_aave"
 
-# Aave V3 LiquidationCall(address,address,address,uint256,uint256,address,bool)
-LIQ_TOPIC = '0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286'
+TOPIC_LIQ = "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
 
-MARKETS = {
-    'arbitrum': {'pools': ['0x794a61358d6845594f94dc1db02a252b5b4814ad'], 'block_time': 0.26},
-    'base': {'pools': ['0xa238dd80c259a72e81d7e4664a9801593f98d1c5'], 'block_time': 2.0},
-    'optimism': {'pools': ['0x794a61358d6845594f94dc1db02a252b5b4814ad'], 'block_time': 2.0},
+CHAINS = {
+    "arbitrum": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 0.26},
+    "optimism": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 2.0},
+    "base":     {"pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5", "block_sec": 2.0},
+}
+WETH = {
+    "arbitrum": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+    "optimism": "0x4200000000000000000000000000000000000006",
+    "base":     "0x4200000000000000000000000000000000000006",
 }
 
-SCAN_BLOCKS = 18000
-CHUNK = 3000
-MAX_COINS = 120
-MAX_RECEIPTS = 60
-MAX_LOGS_PER_CHAIN = 400
-LLAMA = 'https://coins.llama.fi'
+CHUNK_MAX = 2000
+CHUNK_MIN = 250
+CHUNKS_PER_STEP = 3
+WINDOW = 86400
+MAX_EVENTS = 3000
+SOFT_DEADLINE = 40.0
+DETAIL_BUDGET = 8
+BLOCK_TS_BUDGET = 10
+PRICE_TTL = 1800
 
 
-def rpc(chain, method, params):
-    r = requests.post(f'{RELAY}/{LANE}/{chain}',
-                      json={'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params},
-                      headers=HEADERS, timeout=25)
+def rpc(chain, method, params, timeout=25):
+    r = requests.post(
+        f"{RELAY}/{LANE}/{chain}",
+        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+        headers={"X-QD-Caller": CALLER},
+        timeout=timeout,
+    )
+    if r.status_code != 200:
+        raise RuntimeError(f"HTTP {r.status_code} {r.text[:120]}")
     j = r.json()
-    if 'error' in j:
-        raise RuntimeError(str(j['error'])[:200])
-    return j['result']
+    if j.get("error"):
+        raise RuntimeError(str(j["error"])[:180])
+    return j.get("result")
 
 
-def to_int(x):
-    try:
-        return int(x, 16) if isinstance(x, str) else int(x)
-    except Exception:
-        return 0
-
-
-def word_uint(hexdata, i):
-    s = hexdata[i * 64:(i + 1) * 64]
-    return int(s, 16) if s else 0
-
-
-def word_addr(hexdata, i):
-    s = hexdata[i * 64:(i + 1) * 64]
-    return '0x' + s[-40:].lower()
-
-
-def fetch_prices(coins):
-    if not coins:
-        return {}
-    try:
-        r = requests.get(LLAMA + '/prices/current/' + ','.join(coins[:MAX_COINS]), timeout=20)
-        return r.json().get('coins', {}) or {}
-    except Exception:
-        return {}
-
-
-def eth_usd():
-    p = fetch_prices(['coingecko:ethereum'])
-    return float(p.get('coingecko:ethereum', {}).get('price', 0.0) or 0.0)
-
-
-def scan_chain(chain, conf):
-    pools = conf['pools']
-    block_time = conf['block_time']
-    head = to_int(rpc(chain, 'eth_blockNumber', []))
-    start = max(0, head - SCAN_BLOCKS)
-    logs = []
-    for pool in pools:
-        fb = start
-        while fb <= head and len(logs) < MAX_LOGS_PER_CHAIN:
-            tb = min(fb + CHUNK - 1, head)
-            try:
-                part = rpc(chain, 'eth_getLogs', [{
-                    'fromBlock': hex(fb), 'toBlock': hex(tb),
-                    'address': pool, 'topics': [LIQ_TOPIC]}])
-                if part:
-                    logs.extend(part)
-            except Exception:
-                pass
-            fb = tb + 1
-    window_s = max(1.0, SCAN_BLOCKS * block_time)
-    scale = 86400.0 / window_s
-
-    decoded = []
-    coin_keys = set()
-    for lg in logs:
+def fetch_prices(keys):
+    """keys: ['arbitrum:0x..', ...] -> {key: {'p': float, 'd': int}}（coins.llama.fi だけ）"""
+    out = {}
+    for i in range(0, len(keys), 10):
+        part = keys[i:i + 10]
         try:
-            raw = lg['data']
-            data = raw[2:] if raw.startswith('0x') else raw
-            topics = lg['topics']
-            d = {
-                'coll': ('0x' + topics[1][-40:]).lower(),
-                'debt': ('0x' + topics[2][-40:]).lower(),
-                'user': ('0x' + topics[3][-40:]).lower(),
-                'debt_amt': word_uint(data, 0),
-                'coll_amt': word_uint(data, 1),
-                'liquidator': word_addr(data, 2),
-                'tx': lg.get('transactionHash'),
-            }
-            decoded.append(d)
-            coin_keys.add(chain + ':' + d['coll'])
-            coin_keys.add(chain + ':' + d['debt'])
+            r = requests.get("https://coins.llama.fi/prices/current/" + ",".join(part), timeout=20)
+            j = r.json()
         except Exception:
             continue
+        for k, v in (j.get("coins") or {}).items():
+            try:
+                out[k.lower()] = {"p": float(v["price"]), "d": int(v["decimals"])}
+            except Exception:
+                continue
+    return out
 
-    price = fetch_prices(sorted(coin_keys))
-    agg = {}
-    for d in decoded:
-        a = agg.setdefault(d['liquidator'], {'count': 0, 'gross': 0.0, 'priced': 0, 'txs': []})
-        a['count'] += 1
-        cp = price.get(chain + ':' + d['coll'])
-        dp = price.get(chain + ':' + d['debt'])
-        if cp and dp and cp.get('price') and dp.get('price'):
-            cdec = int(cp.get('decimals', 18))
-            ddec = int(dp.get('decimals', 18))
-            coll_usd = d['coll_amt'] / (10 ** cdec) * float(cp['price'])
-            debt_usd = d['debt_amt'] / (10 ** ddec) * float(dp['price'])
-            a['gross'] += coll_usd - debt_usd
-            a['priced'] += 1
-        if d['tx'] and len(a['txs']) < 3:
-            a['txs'].append(d['tx'])
 
-    user_l = {}
-    for d in decoded:
-        user_l.setdefault(d['user'], set()).add(d['liquidator'])
-    race_users = sum(1 for v in user_l.values() if len(v) >= 2)
+def parse_log(chain, pool, lg):
+    try:
+        topics = lg["topics"]
+        raw = lg["data"]
+        d = raw[2:] if raw.startswith("0x") else raw
+        if len(topics) < 4 or len(d) < 256:
+            return None
+        return {
+            "chain": chain,
+            "pool": pool,
+            "block": int(lg["blockNumber"], 16),
+            "tx": lg["transactionHash"],
+            "log": lg["logIndex"],
+            "collateral": "0x" + topics[1][-40:].lower(),
+            "debt": "0x" + topics[2][-40:].lower(),
+            "user": "0x" + topics[3][-40:].lower(),
+            "debt_amt": int(d[0:64], 16),
+            "col_amt": int(d[64:128], 16),
+            "liquidator": "0x" + d[152:192].lower(),
+            "ts": None,
+        }
+    except Exception:
+        return None
 
-    out = []
-    for liquidator, a in agg.items():
-        out.append({
-            'chain': chain,
-            'pool': pools[0],
-            'address': liquidator,
-            'count': a['count'],
-            'gross': a['gross'],
-            'priced': a['priced'],
-            'txs': a['txs'],
-            'scale': scale,
-            'race_users': race_users,
-        })
-    return out, len(decoded)
+
+def gross_profit(ev, prices):
+    """担保評価額 − 返済額。売却の滑り・フラッシュローン手数料は含まない（未確認）。"""
+    pc = prices.get(f"{ev['chain']}:{ev['collateral']}")
+    pd = prices.get(f"{ev['chain']}:{ev['debt']}")
+    if not pc or not pd:
+        return None
+    try:
+        col_usd = ev["col_amt"] / (10 ** pc["d"]) * pc["p"]
+        debt_usd = ev["debt_amt"] / (10 ** pd["d"]) * pd["p"]
+    except Exception:
+        return None
+    return col_usd - debt_usd
 
 
 def step(state):
     t0 = time.time()
-    errors = 0
-    eth_p = eth_usd()
-    chain_earners = []
-    decoded_total = 0
+    now = int(time.time())
+    logs_errors = {}
     scanned = {}
-    for chain, conf in MARKETS.items():
+    new_events = 0
+
+    cur = state.setdefault("cur", {})
+    csz = state.setdefault("chunk", {})
+    since = state.setdefault("since", {})
+    heads = state.setdefault("heads", {})
+    events = state.setdefault("events", [])
+    txmeta = state.setdefault("txmeta", {})
+    prices = state.setdefault("prices", {})
+    bts = state.setdefault("bts", {})
+
+    seen = {(e["chain"], e["tx"], e["log"]) for e in events}
+
+    for chain, cfg in CHAINS.items():
+        pool = cfg["pool"]
         try:
-            part, ndec = scan_chain(chain, conf)
-            chain_earners.extend(part)
-            decoded_total += ndec
-            scanned[chain] = ndec
-        except Exception:
-            errors += 1
+            latest = int(rpc(chain, "eth_blockNumber", []), 16)
+        except Exception as e:  # noqa: BLE001
+            logs_errors[chain] = f"eth_blockNumber: {type(e).__name__}: {str(e)[:140]}"
+            continue
+        try:
+            hb = rpc(chain, "eth_getBlockByNumber", ["latest", False])
+            hts = int(hb["timestamp"], 16)
+        except Exception as e:  # noqa: BLE001
+            hts = now
+            logs_errors[chain] = f"head block: {type(e).__name__}: {str(e)[:120]}"
+        heads[chain] = {"n": latest, "ts": hts}
+        scanned[chain] = latest
 
-    budget = MAX_RECEIPTS
-    for e in chain_earners:
-        gas_total = 0.0
-        gas_n = 0
-        for tx in e['txs']:
-            if budget <= 0:
+        c = int(csz.get(chain, CHUNK_MAX))
+        start = cur.get(chain)
+        if start is None:
+            span = int(WINDOW / cfg["block_sec"])
+            start = max(0, latest - min(span, CHUNKS_PER_STEP * c))
+        oldest = max(0, latest - int(WINDOW / cfg["block_sec"]))
+        if start < oldest:
+            start = oldest
+        if chain not in since:
+            since[chain] = hts - int((latest - start) * cfg["block_sec"])
+
+        pos = start
+        for _ in range(CHUNKS_PER_STEP):
+            if pos >= latest:
                 break
-            budget -= 1
+            if time.time() - t0 > SOFT_DEADLINE * 0.5:
+                break
+            to_b = min(pos + c - 1, latest)
             try:
-                rc = rpc(e['chain'], 'eth_getTransactionReceipt', [tx])
-                if rc:
-                    gas_used = to_int(rc.get('gasUsed', '0x0'))
-                    eff = rc.get('effectiveGasPrice')
-                    eff = to_int(eff) if eff is not None else to_int(rc.get('gasPrice', '0x0'))
-                    gas_total += (gas_used * eff / 1e18) * eth_p
-                    gas_n += 1
-            except Exception:
-                pass
-        e['gas_usd_avg'] = (gas_total / gas_n) if gas_n else 0.0
-        e['gas_n'] = gas_n
+                logs = rpc(chain, "eth_getLogs", [{
+                    "address": pool,
+                    "fromBlock": hex(pos),
+                    "toBlock": hex(to_b),
+                    "topics": [TOPIC_LIQ],
+                }], timeout=30) or []
+            except Exception as e:  # noqa: BLE001
+                logs_errors[chain] = f"getLogs {pos}-{to_b}: {type(e).__name__}: {str(e)[:140]}"
+                csz[chain] = max(CHUNK_MIN, c // 2)
+                break
+            for lg in logs:
+                key = (chain, lg.get("transactionHash"), lg.get("logIndex"))
+                if key in seen:
+                    continue
+                ev = parse_log(chain, pool, lg)
+                if ev is None:
+                    continue
+                seen.add(key)
+                events.append(ev)
+                new_events += 1
+            pos = to_b + 1
+        cur[chain] = pos
+        csz[chain] = c
 
-    earners = []
-    for e in chain_earners:
-        priced = e['priced']
-        net_raw = e['gross'] - (e['gas_usd_avg'] * priced if e['gas_n'] else 0.0)
-        est_24 = net_raw * e['scale']
-        earners.append({
-            'chain': e['chain'],
-            'address': e['address'],
-            'contract': e['pool'],
-            'method': 'liquidationCall',
-            'count_24h': int(round(e['count'] * e['scale'])),
-            'est_profit_usd_24h': round(est_24, 2),
-            'gas_usd_avg': round(e['gas_usd_avg'], 4),
-            'speed_race': 'yes' if e['race_users'] >= 1 else 'unknown',
-            'evidence_tx': e['txs'][:3],
+    # 時刻：分かっているブロックは実測、予算が尽きたら head からの推定
+    budget = BLOCK_TS_BUDGET
+    for e in reversed([x for x in events if x.get("ts") is None]):
+        if budget <= 0 or time.time() - t0 > SOFT_DEADLINE * 0.7:
+            break
+        ck = e["chain"]
+        cache = bts.setdefault(ck, {})
+        bkey = str(e["block"])
+        if bkey in cache:
+            e["ts"] = cache[bkey]
+            continue
+        try:
+            blk = rpc(ck, "eth_getBlockByNumber", [hex(e["block"]), False])
+            ts = int(blk["timestamp"], 16)
+            cache[bkey] = ts
+            e["ts"] = ts
+            budget -= 1
+        except Exception as ex:  # noqa: BLE001
+            logs_errors.setdefault(ck, f"getBlock: {type(ex).__name__}: {str(ex)[:120]}")
+            break
+    for e in events:
+        if e.get("ts") is None:
+            h = heads.get(e["chain"])
+            if h:
+                e["ts"] = h["ts"] - int((h["n"] - e["block"]) * CHAINS[e["chain"]]["block_sec"])
+            else:
+                e["ts"] = now
+
+    events = [e for e in events if e["ts"] >= now - WINDOW - 600]
+    if len(events) > MAX_EVENTS:
+        events = events[-MAX_EVENTS:]
+    state["events"] = events
+
+    # 送信者・呼び出し先・ガス代（新しいものから予算内で）
+    budget = DETAIL_BUDGET
+    for e in reversed([x for x in events if x["tx"] not in txmeta]):
+        if budget <= 0 or time.time() - t0 > SOFT_DEADLINE * 0.85:
+            break
+        th = e["tx"]
+        try:
+            tx = rpc(e["chain"], "eth_getTransactionByHash", [th], timeout=20)
+        except Exception as ex:  # noqa: BLE001
+            logs_errors.setdefault(e["chain"], f"getTx: {type(ex).__name__}: {str(ex)[:120]}")
+            break
+        m = {"chain": e["chain"], "to": ((tx or {}).get("to") or "").lower(), "gas_usd": None}
+        try:
+            rc = rpc(e["chain"], "eth_getTransactionReceipt", [th], timeout=20)
+            if rc and rc.get("gasUsed") and rc.get("effectiveGasPrice"):
+                m["gas_wei"] = int(rc["gasUsed"], 16) * int(rc["effectiveGasPrice"], 16)
+        except Exception:
+            pass
+        txmeta[th] = m
+        budget -= 1
+
+    # 価格（coins.llama.fi）。足りない・古いものだけ、1 回 20 件まで
+    want = set()
+    for e in events:
+        want.add(f"{e['chain']}:{e['collateral']}")
+        want.add(f"{e['chain']}:{e['debt']}")
+    for ck in CHAINS:
+        want.add(f"{ck}:{WETH[ck]}")
+    missing = sorted(k for k in want if k not in prices or now - prices[k].get("ts", 0) > PRICE_TTL)
+    if missing:
+        for k, v in fetch_prices(missing[:20]).items():
+            v["ts"] = now
+            prices[k] = v
+
+    eth_usd = {ck: (prices.get(f"{ck}:{WETH[ck]}") or {}).get("p") for ck in CHAINS}
+    for _th, m in txmeta.items():
+        if m.get("gas_usd") is None and m.get("gas_wei"):
+            p = eth_usd.get(m.get("chain"))
+            if p:
+                m["gas_usd"] = m["gas_wei"] / 1e18 * p
+
+    # 集計（24h の実数だけ。外挿しない）
+    groups = {}
+    for e in events:
+        key = (e["chain"], e["liquidator"])
+        g = groups.get(key)
+        if g is None:
+            g = groups[key] = {"chain": e["chain"], "address": e["liquidator"], "contract": "",
+                               "count": 0, "profit": 0.0, "n_profit": 0, "gas": [], "tx": []}
+        g["count"] += 1
+        if len(g["tx"]) < 3 and e["tx"] not in g["tx"]:
+            g["tx"].append(e["tx"])
+        pr = gross_profit(e, prices)
+        if pr is not None:
+            g["profit"] += pr
+            g["n_profit"] += 1
+        m = txmeta.get(e["tx"])
+        if m:
+            if not g["contract"] and m.get("to"):
+                g["contract"] = m["to"]
+            if m.get("gas_usd") is not None:
+                g["gas"].append(m["gas_usd"])
+
+    # 速さ勝負の目安：同じ ±1 ブロックに別の清算者がいるか（ブロック内順序は見ない）
+    bmap = {}
+    for e in events:
+        bmap.setdefault((e["chain"], e["block"]), set()).add(e["liquidator"])
+    raced = set()
+    for (ck, b), addrs in bmap.items():
+        if len(addrs) > 1:
+            for a in addrs:
+                raced.add((ck, a))
+        for nb in (b - 1, b + 1):
+            other = bmap.get((ck, nb))
+            if other:
+                for a in addrs:
+                    for o in other:
+                        if o != a:
+                            raced.add((ck, a))
+                            raced.add((ck, o))
+
+    rows = []
+    for (ck, addr), g in groups.items():
+        rows.append({
+            "chain": ck,
+            "address": addr,
+            "contract": g["contract"],
+            "method": "Aave v3 Pool.liquidationCall（LiquidationCall の liquidator＝清算ボーナスの受け取り先）",
+            "count_24h": g["count"],
+            "est_profit_usd_24h": round(g["profit"], 2) if g["n_profit"] else None,
+            "gas_usd_avg": round(median(g["gas"]), 4) if g["gas"] else None,
+            "speed_race": "yes" if (ck, addr) in raced else "unknown",
+            "evidence_tx": g["tx"][:3],
+            "unconfirmed": True,
         })
-    earners.sort(key=lambda x: x['est_profit_usd_24h'], reverse=True)
-    top = earners[:10]
+    rows.sort(key=lambda r: (r["est_profit_usd_24h"] is None,
+                             -(r["est_profit_usd_24h"] or 0.0),
+                             -r["count_24h"]))
+    earners = rows[:10]
 
-    positive = sum(1 for e in top if e['est_profit_usd_24h'] > 0)
-    est_net = round(sum(e['est_profit_usd_24h'] for e in top), 2)
-    priced_total = sum(e['priced'] for e in chain_earners)
-    coverage = round(priced_total / decoded_total, 3) if decoded_total else 0.0
+    wins = {}
+    for ck in CHAINS:
+        h = heads.get(ck)
+        s = since.get(ck)
+        if h and s is not None:
+            wins[ck] = round(max(0.0, min(WINDOW, h["ts"] - s)) / 3600.0, 1)
+
+    # state を太らせない（イベントに残っている分だけ保持）
+    keep_tx = {e["tx"] for e in events}
+    state["txmeta"] = {k: v for k, v in txmeta.items() if k in keep_tx}
+    keep_blocks = {}
+    for e in events:
+        keep_blocks.setdefault(e["chain"], set()).add(str(e["block"]))
+    state["bts"] = {ck: {b: t for b, t in v.items() if b in keep_blocks.get(ck, set())}
+                    for ck, v in bts.items()}
 
     return {
-        'opportunities': decoded_total,
-        'est_net_usd': est_net,
-        'positive': positive,
-        'errors': errors,
-        'eth_usd': round(eth_p, 2),
-        'scanned': scanned,
-        'price_coverage': coverage,
-        'elapsed_sec': round(time.time() - t0, 1),
-        'earners': top,
+        "errors": len(logs_errors),
+        "opportunities": new_events,
+        "est_net_usd": 0.0,
+        "positive": 0,
+        "scanned": scanned,
+        "logs_errors": logs_errors,
+        "window_hours": wins,
+        "events_24h": len(events),
+        "liquidators_24h": len(groups),
+        "earners": earners,
+        "note": "est_profit_usd_24h は担保評価額−返済額（売却の滑り・フラッシュローン手数料を含まない未確認値）",
     }
