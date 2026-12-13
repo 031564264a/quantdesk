@@ -3,3 +3,9 @@
 - `gate.py`：本番 bot の起動前の関門（停止スイッチ・承認ファイル・上限・保証の名指し）。
 - `bots/<name>/`：本番用 bot（paper から書き直したもの）。`requests/<name>.md`：本番化の申請書。
 - 手順：`.claude/skills/live-release/SKILL.md`。ルール：`/CLAUDE.md`。
+
+## 本番用の署名鍵とアドレス（公開情報）
+- AWS KMS キー：`e84fd293-5ce9-48dc-9238-24420575dbe4`（us-east-1、ECC_SECG_P256K1、SIGN_VERIFY）。秘密鍵は KMS の外に出ない。
+- キーユーザー：EC2 のロール `test1`（サーバーだけが署名できる）。キー管理者：オーナー（user1）。
+- アドレス（KMS の公開鍵から計算）：`0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3`
+- 予定する資金：合計10ドル（Arbitrum・Base・Polygon のガス代）。入金と引き出しはオーナーが行う。
