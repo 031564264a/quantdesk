@@ -1,0 +1,15 @@
+name: liq_paper_morpho
+author: earner/claude-opus
+category: liquidation
+chain: "all Morpho Blue chains (from the Morpho API)"
+balance_usd: 0
+max_loss_usd: 1.0
+guarantor: flashloan_revert
+legal: "Liquidations of unhealthy Morpho Blue positions as the protocol intends, repaid with a flash loan inside one reverting transaction. Uses only public protocol functions."
+source: "Morpho public API (positions with health factor below 1, liquidation transactions)"
+assumptions: {lif: "min(1.15, 1/(1-0.3*(1-lltv)))", gas_usd: {ethereum: 3.0, other: 0.10}, min_debt_usd: 20, poll_sec: 60}
+expectation:
+  ev_usd_per_event: 5
+  good_signs: ["open shots with positive estimated net on chains with few liquidators (Robinhood, Flare, Katana, HyperEVM)", "lost shots taken minutes later rather than seconds"]
+  bad_signs: ["every shot lost within seconds to one liquidator", "open shots all negative (too small or bad debt)"]
+  waiting_for: "price drops that push borrowers below HF 1; most bonus arrives in crash periods"

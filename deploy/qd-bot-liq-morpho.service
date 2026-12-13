@@ -1,0 +1,14 @@
+[Unit]
+Description=quantdesk paper bot liq_paper_morpho (Morpho Blue, all chains)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/bots/liq_paper_morpho
+Environment=POLL_SEC=60
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
