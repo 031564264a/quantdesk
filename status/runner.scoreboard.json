@@ -1,10 +1,10 @@
 {
- "updated": 1797193760,
- "units": 19,
- "active": 18,
+ "updated": 1797194707,
+ "units": 18,
+ "active": 17,
  "board": {
   "arb_paper_celo": {
-   "runs": 342,
+   "runs": 357,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14,20 +14,20 @@
     "errors": 83
    },
    "latest": {
-    "pools": 10,
-    "others_arb_tx": 27,
-    "others_profit_usd": 0.282,
+    "pools": 15,
+    "others_arb_tx": 9,
+    "others_profit_usd": 0.0403,
     "max_best_usd": 0.0,
     "last_error": null,
     "error_kinds": null,
-    "log_errors": 22,
+    "log_errors": 2,
     "last_log_error": "{'code': -32019, 'message': 'block is out of range'}"
    },
-   "last_ok": 1797193700,
-   "last_sec": 1.08
+   "last_ok": 1797194647,
+   "last_sec": 1.19
   },
   "arb_paper_ink": {
-   "runs": 342,
+   "runs": 357,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -38,18 +38,18 @@
    },
    "latest": {
     "pools": 80,
-    "others_arb_tx": 1,
+    "others_arb_tx": 0,
     "others_profit_usd": 0.0,
     "max_best_usd": 0.0,
     "last_error": null,
     "log_errors": 1,
-    "last_log_error": "{'message': 'Unknown block', 'code': 26}"
+    "last_log_error": "{'code': -32602, 'message': 'block range extends beyond current head block'}"
    },
-   "last_ok": 1797193700,
-   "last_sec": 1.19
+   "last_ok": 1797194647,
+   "last_sec": 1.77
   },
   "arb_paper_robinhood": {
-   "runs": 342,
+   "runs": 357,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -65,15 +65,15 @@
     "max_best_usd": 0.0,
     "last_error": null
    },
-   "last_ok": 1797193700,
-   "last_sec": 9.2
+   "last_ok": 1797194647,
+   "last_sec": 2.25
   },
   "arb_paper_soneium": {
-   "runs": 342,
+   "runs": 357,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 341,
+    "opportunities": 356,
     "positive": 0,
     "est_net_usd": 0.0,
     "errors": 32
@@ -84,29 +84,29 @@
     "others_profit_usd": 0.0,
     "max_best_usd": 0.0082,
     "last_error": null,
-    "log_errors": 1,
-    "last_log_error": "{'message': 'Unknown block', 'code': 26}"
+    "log_errors": 0,
+    "last_log_error": null
    },
-   "last_ok": 1797193700,
-   "last_sec": 3.38
+   "last_ok": 1797194647,
+   "last_sec": 1.59
   },
   "atomic_arb_arb1": {
-   "runs": 341,
+   "runs": 356,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 4
+    "errors": 5
    },
    "latest": {
     "pools": 99,
-    "polls": 190,
+    "polls": 14,
     "max_best_usd": 0.0
    },
-   "last_ok": 1797193700,
-   "last_sec": 1.92,
+   "last_ok": 1797194647,
+   "last_sec": 2.06,
    "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
    "last_trace": "^^^^\n  File \"/home/ubuntu/qd/lib/python3.12/site-packages/requests/sessions.py\", line 784, in send\n    r = adapter.send(request, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/qd/lib/python3.12/site-packages/requests/adapters.py\", line 729, in send\n    raise ConnectionError(e, request=request)\nrequests.exceptions.ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connection: [Errno 111] Connection refused\"))\n"
   },
@@ -134,7 +134,7 @@
    "last_sec": 4.59
   },
   "keeper_paper_convex": {
-   "runs": 12,
+   "runs": 13,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -142,25 +142,25 @@
     "errors": 4
    },
    "latest": {
-    "gas_gwei": 0.065,
+    "gas_gwei": 0.073,
     "best_net_usd": {
-     "convex": 28.7574
+     "convex": 28.8773
     },
     "still_open": 0,
     "earmarks_seen": 15
    },
-   "last_ok": 1797192917,
-   "last_sec": 12.13,
+   "last_ok": 1797193807,
+   "last_sec": 15.28,
    "last_error": "RuntimeError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
    "last_trace": "ner/runner.py\", line 71, in run\n    res = u[\"mod\"].step(st) or {}\n          ^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/quantdesk/bots/keeper_paper_convex/unit.py\", line 127, in step\n    gp = int(rpc(\"eth_gasPrice\", []), 16)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/quantdesk/bots/keeper_paper_convex/unit.py\", line 63, in rpc\n    raise RuntimeError(str(j[\"error\"])[:200])\nRuntimeError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co\n"
   },
   "keeper_probe_equilibria": {
-   "runs": 13,
+   "runs": 14,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
-    "errors": 30
+    "errors": 32
    },
    "latest": {
     "chains": {
@@ -186,8 +186,8 @@
      }
     }
    },
-   "last_ok": 1797192917,
-   "last_sec": 2.45
+   "last_ok": 1797193809,
+   "last_sec": 3.81
   },
   "u_deepseek_judge": {
    "runs": 8,
@@ -209,7 +209,7 @@
    "last_sec": 8.92
   },
   "u_gas_monitor": {
-   "runs": 24,
+   "runs": 25,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -217,19 +217,19 @@
    },
    "latest": {
     "gwei": {
-     "ethereum": 0.0655,
+     "ethereum": 0.0734,
      "arbitrum": 0.02,
      "base": 0.006,
      "optimism": 0.001,
      "polygon": 280.0,
      "avalanche": 7.5,
      "bsc": 0.05,
-     "gnosis": 0.0002,
+     "gnosis": 0.0,
      "scroll": 0.0001,
      "zksync": 0.0452,
      "sonic": 55.0,
-     "celo": 202.5,
-     "linea": 0.1547,
+     "celo": 200.001,
+     "linea": 0.1108,
      "mantle": 50.0001,
      "metis": 29.8587,
      "soneium": 0.013,
@@ -246,10 +246,10 @@
      "hyperliquid": 0.1,
      "chiliz": 2501.0,
      "story": 0.1,
-     "pulsechain": 2003111.1675
+     "pulsechain": 694366.3354
     },
     "gwei_median_24h": {
-     "ethereum": 0.8061,
+     "ethereum": 0.7511,
      "arbitrum": 0.02,
      "base": 0.006,
      "optimism": 0.001,
@@ -277,16 +277,16 @@
      "hyperliquid": 0.1,
      "chiliz": 2501.0,
      "story": 0.1,
-     "pulsechain": 696183.294,
+     "pulsechain": 694366.3354,
      "sei": 55.0
     },
     "chains_ok": 30
    },
-   "last_ok": 1797192918,
-   "last_sec": 5.85
+   "last_ok": 1797193815,
+   "last_sec": 6.46
   },
   "liq_window_gold": {
-   "runs": 67,
+   "runs": 70,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -316,11 +316,11 @@
     "weekend_drift": {},
     "skipped": true
    },
-   "last_ok": 1797193521,
-   "last_sec": 0.0
+   "last_ok": 1797194410,
+   "last_sec": 4.19
   },
   "redeem_paper_liquity2": {
-   "runs": 35,
+   "runs": 37,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -332,20 +332,20 @@
    "latest": {
     "targets": {
      "liquity_v2_ethereum": {
-      "t": 1797193521,
+      "t": 1797194411,
       "rate": 0.005,
       "bold_buy_px": 1.01647,
-      "gas_usd": 0.12,
-      "est_net_usd": -221.19,
+      "gas_usd": 0.09,
+      "est_net_usd": -221.16,
       "err": null
      }
     }
    },
-   "last_ok": 1797193521,
-   "last_sec": 1.08
+   "last_ok": 1797194410,
+   "last_sec": 1.26
   },
   "auction_paper_comet": {
-   "runs": 64,
+   "runs": 67,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -369,11 +369,11 @@
     },
     "still_open": 0
    },
-   "last_ok": 1797193519,
-   "last_sec": 5.92
+   "last_ok": 1797194407,
+   "last_sec": 8.38
   },
   "keeper_paper_pegkeeper": {
-   "runs": 64,
+   "runs": 67,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -391,18 +391,18 @@
      "0x53876b15": 0.0
     }
    },
-   "last_ok": 1797193519,
-   "last_sec": 1.23
+   "last_ok": 1797194407,
+   "last_sec": 0.7
   },
   "liq_paper_morpho_hilif": {
-   "runs": 60,
+   "runs": 63,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 57
+    "errors": 59
    },
    "latest": {
     "shots": 0,
@@ -413,13 +413,13 @@
      "hyperevm": 0,
      "base": 0
     },
-    "last_error": "liquidations robinhood: {'code': -32005, 'message': 'no capacity for lane paper'}"
+    "last_error": null
    },
-   "last_ok": 1797193521,
-   "last_sec": 8.72
+   "last_ok": 1797194408,
+   "last_sec": 10.29
   },
   "keeper_paper_beefy": {
-   "runs": 19,
+   "runs": 20,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -448,18 +448,18 @@
     "harvests_seen": 58,
     "strategies": 223
    },
-   "last_ok": 1797192918,
-   "last_sec": 11.32
+   "last_ok": 1797193807,
+   "last_sec": 9.89
   },
   "liq_paper_euler": {
-   "runs": 48,
+   "runs": 51,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 55
+    "errors": 57
    },
    "latest": {
     "borrowing": {
@@ -470,21 +470,21 @@
      "hyperliquid": 0
     },
     "backfill_days": {
-     "base": 4.2,
-     "bsc": 35.1,
+     "base": 4.7,
+     "bsc": 39.0,
      "arbitrum": 0.1,
-     "avalanche": 37.1,
-     "hyperliquid": 9.5
+     "avalanche": 41.1,
+     "hyperliquid": 10.5
     },
     "shots": 0,
     "verified_pos": 0,
     "last_error": null
    },
-   "last_ok": 1797193519,
-   "last_sec": 33.87
+   "last_ok": 1797194407,
+   "last_sec": 37.45
   },
   "u_candidate_check": {
-   "runs": 9,
+   "runs": 10,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -493,15 +493,15 @@
    "latest": {
     "checked": 2
    },
-   "last_ok": 1797192917,
-   "last_sec": 7.18
+   "last_ok": 1797193814,
+   "last_sec": 5.42
   },
   "u_beefy_check": {
-   "runs": 3,
+   "runs": 4,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "errors": 2
+    "errors": 3
    },
    "latest": {
     "checked": 6,
@@ -509,8 +509,8 @@
     "max_sim_fee_usd": 0.01,
     "past_harvests": null
    },
-   "last_ok": 1797190216,
-   "last_sec": 6.25
+   "last_ok": 1797193814,
+   "last_sec": 7.85
   }
  }
 }
