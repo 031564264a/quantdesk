@@ -36,30 +36,11 @@ OPEN_AFTER_SEC = 600  # この時間 HF<1 のまま放置されたら open と�
 ETHERSCAN_KEY = os.environ.get("ETHERSCAN_KEY", "")
 ES_DAYS = int(os.environ.get("ES_DAYS", "365"))
 ES_CALLS_PER_CYCLE = 15
-CHAIN_IDS = {"ethereum": 1, "arbitrum": 42161, "base": 8453, "optimism": 10, "polygon": 137, "avalanche": 43114,
-             "bsc": 56, "gnosis": 100, "scroll": 534352}
+MIN_DEBT_USD = float(os.environ.get("MIN_DEBT_USD", "20"))  # これ未満は「ほこり」：ガス代で必ず赤字なので模擬送信しない
 
-CHAINS = {
-    "ethereum": {"pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
-                 "weth": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "chunk": 1000, "lookback": 6000},
-    "arbitrum": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-                 "weth": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", "chunk": 5000, "lookback": 40000},
-    "base": {"pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
-             "weth": "0x4200000000000000000000000000000000000006", "chunk": 2000, "lookback": 40000},
-    # 競争の少ない L2・別チェーン（2026-12-13 オーナー指示で追加）。native = ガス代の通貨（oracle で USD 換算）
-    "optimism": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-                 "weth": "0x4200000000000000000000000000000000000006", "chunk": 2000, "lookback": 40000},
-    "polygon": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "weth": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
-                "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", "chunk": 2000, "lookback": 40000},
-    "avalanche": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "weth": "0x49D5c2BdFfac6CE2BFdB6640F4F80f226bc10bAB",
-                  "native": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7", "chunk": 2000, "lookback": 40000},
-    "bsc": {"pool": "0x6807dc923806fE8Fd134338EABCA509979a7e0cB", "weth": "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
-            "native": "0xbb4CdB9CBd36B01bD8cBaEBF2De08d9173bc095c", "chunk": 2000, "lookback": 40000},
-    "gnosis": {"pool": "0xb50201558B00496A145fE76f7424749556E326D8", "weth": "0x6A023CCd1ff6F2045C3309768eAd9E68F978f6e1",
-               "native": "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d", "chunk": 2000, "lookback": 40000},
-    "scroll": {"pool": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe",
-               "weth": "0x5300000000000000000000000000000000000004", "chunk": 2000, "lookback": 40000},
-}
+# 監視する市場（Aave v3 と同じ ABI の貸付プール）。追加は markets.json に1行足すだけ。
+# id = state/stats のキー、chain = 中継のチェーン名、chain_id = Etherscan V2 用、native = ガス代の通貨（oracle で USD 換算）
+MARKETS = {m["id"]: m for m in json.loads((HERE / "markets.json").read_text())}
 
 
 def k256(b: bytes) -> bytes:
@@ -124,7 +105,7 @@ def logs(chain, cfg, topic, frm, to):
 
 def es(chain, **params):
     """Etherscan V2（1つのキーで複数チェーン）。秒間の上限に合わせて間をあける。"""
-    params.update(chainid=CHAIN_IDS[chain], apikey=ETHERSCAN_KEY)
+    params.update(chainid=chain, apikey=ETHERSCAN_KEY)
     for i in range(4):
         j = requests.get("https://api.etherscan.io/v2/api", params=params, timeout=60).json()
         time.sleep(0.4)
@@ -136,16 +117,16 @@ def es(chain, **params):
         raise RuntimeError(f"etherscan: {j.get('message')} {str(j.get('result'))[:150]}")
 
 
-def es_backfill(chain, cfg, st):
+def es_backfill(cfg, st):
     """過去の Borrow イベントを古い順に読み、借り手を集める。1サイクルに ES_CALLS_PER_CYCLE 回まで。"""
     if not ETHERSCAN_KEY or st.get("es_state") in ("done", "unsupported"):
         return
     try:
         if st.get("es_cur") is None:
-            st["es_cur"] = int(es(chain, module="block", action="getblocknobytime",
+            st["es_cur"] = int(es(cfg["chain_id"], module="block", action="getblocknobytime",
                                   timestamp=int(time.time() - ES_DAYS * 86400), closest="after"))
         for _ in range(ES_CALLS_PER_CYCLE):
-            res = es(chain, module="logs", action="getLogs", address=cfg["pool"], topic0=T_BORROW,
+            res = es(cfg["chain_id"], module="logs", action="getLogs", address=cfg["pool"], topic0=T_BORROW,
                      fromBlock=st["es_cur"], toBlock=st["cursor"], page=1, offset=1000)
             for lg in res:
                 st["users"].setdefault("0x" + lg["topics"][2][-40:], 0.0)
@@ -156,7 +137,7 @@ def es_backfill(chain, cfg, st):
             st["es_cur"] = last if last > st["es_cur"] else last + 1
     except RuntimeError as e:
         msg = str(e).lower()
-        if "not supported" in msg or "free" in msg or "upgrade" in msg or "invalid chain" in msg:
+        if "supported" in msg or "free" in msg or "upgrade" in msg or "invalid chain" in msg:
             st["es_state"] = "unsupported"
         st["es_error"] = str(e)[:200]
 
@@ -191,16 +172,17 @@ def estimate(coll_usd, debt_usd, hf, gas_usd):
 
 def main():
     state = load(HERE / "state.json", {})
-    for c in CHAINS:
+    for c in MARKETS:
         state.setdefault(c, {"users": {}, "cursor": None, "back": None, "back_done": False, "open": {}, "last_full": 0})
     stats = load(HERE / "stats.json", {})
-    print(json.dumps({"event": "start", "mode": "paper", "chains": list(CHAINS)}), flush=True)
+    print(json.dumps({"event": "start", "mode": "paper", "markets": list(MARKETS)}), flush=True)
     while True:
-        for chain, cfg in CHAINS.items():
-            st = state[chain]
-            s = stats.setdefault(chain, {"shots": 0, "lost": 0, "open": 0, "recovered": 0, "est_net_open_usd": 0.0,
+        for mid, cfg in MARKETS.items():
+            chain = cfg["chain"]
+            st = state[mid]
+            s = stats.setdefault(mid, {"shots": 0, "lost": 0, "open": 0, "recovered": 0, "est_net_open_usd": 0.0,
                                          "est_net_lost_usd": 0.0, "positive_open": 0, "lost_block_lag": [],
-                                         "winners": {}, "users": 0, "errors": 0})
+                                         "winners": {}, "users": 0, "errors": 0, "dust": 0})
             try:
                 head = int(rpc("paper", chain, "eth_blockNumber", []), 16)
                 if st["cursor"] is None:
@@ -225,7 +207,7 @@ def main():
                         st["back_done"] = True
                 elif not st["back_done"]:
                     st["back_done"] = True
-                es_backfill(chain, cfg, st)
+                es_backfill(cfg, st)
                 # 他者の清算 → 開いている模擬送信の結末
                 for lg in liqs:
                     u = "0x" + lg["topics"][3][-40:]
@@ -237,7 +219,7 @@ def main():
                         s["est_net_lost_usd"] = round(s["est_net_lost_usd"] + shot["est_net"], 2)
                         s["lost_block_lag"] = (s["lost_block_lag"] + [lag])[-200:]
                         s["winners"][who] = s["winners"].get(who, 0) + 1
-                        log_event({"t": int(time.time()), "chain": chain, "event": "lost", "user": u, "winner": who,
+                        log_event({"t": int(time.time()), "chain": mid, "event": "lost", "user": u, "winner": who,
                                    "block_lag": lag, "est_net": shot["est_net"]})
                 # HF を読む：全員は FULL_SCAN_SEC ごと、HF<WATCH_HF の借り手は毎回
                 now = time.time()
@@ -261,11 +243,16 @@ def main():
                         hf = hfw / 1e18
                         st["users"][u] = round(min(hf, 99.0), 4)
                         coll_usd, debt_usd = coll / 1e8, debt / 1e8
+                        if hf < 1.0 and debt_usd < MIN_DEBT_USD:
+                            if u not in st.setdefault("dust", []):
+                                st["dust"].append(u)
+                                s["dust"] = len(st["dust"])
+                            continue
                         if hf < 1.0 and u not in st["open"]:
                             repay, net = estimate(coll_usd, debt_usd, hf, gas_usd)
                             st["open"][u] = {"t": now, "block": head, "est_net": net}
                             s["shots"] += 1
-                            log_event({"t": int(now), "chain": chain, "event": "shot", "user": u, "hf": round(hf, 4),
+                            log_event({"t": int(now), "chain": mid, "event": "shot", "user": u, "hf": round(hf, 4),
                                        "coll_usd": round(coll_usd, 2), "debt_usd": round(debt_usd, 2), "repay_usd": repay,
                                        "gas_usd": round(gas_usd, 3), "est_net": net})
                         elif u in st["open"]:
@@ -273,14 +260,14 @@ def main():
                             if hf >= 1.0:
                                 st["open"].pop(u)
                                 s["recovered"] += 1
-                                log_event({"t": int(now), "chain": chain, "event": "recovered", "user": u})
+                                log_event({"t": int(now), "chain": mid, "event": "recovered", "user": u})
                             elif now - shot["t"] >= OPEN_AFTER_SEC and not shot.get("counted"):
                                 shot["counted"] = True
                                 s["open"] += 1
                                 s["est_net_open_usd"] = round(s["est_net_open_usd"] + shot["est_net"], 2)
                                 if shot["est_net"] > 0:
                                     s["positive_open"] += 1
-                                log_event({"t": int(now), "chain": chain, "event": "open", "user": u,
+                                log_event({"t": int(now), "chain": mid, "event": "open", "user": u,
                                            "est_net": shot["est_net"]})
                 s["users"] = len(st["users"])
                 s["back_done"] = st["back_done"]

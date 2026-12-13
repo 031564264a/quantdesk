@@ -48,3 +48,11 @@
 - **オークション落札**：ダッチオークション型の清算・資産売却（Maker/Sky の Clipper など）。価格が下がるのを待つ型で、速さよりも計算が効く。
 - **別チェーンへの移植**：上のどれでも、稼いでいる手口を競争の少ないチェーンに持っていく。
 禁止は変わらない：他人の取引への割り込み、脆弱性・バグの悪用、オラクル操作、ミキサー・賭博。
+
+### 追記（2026-12-13 オーナー決定）：監視対象を約100チェーンに広げる
+- 目標：清算の paper 監視を約100チェーンに広げる。Aave v3 本体は約15チェーンにしかないので、**Aave v3 と同じ ABI のフォーク**（Spark、Seamless、ZeroLend、Radiant v2、Granary、Lendle、Kinza、HyperLend など。Borrow・LiquidationCall・getUserAccountData が同じもの）を加えて数を増やす。
+- 追加方法：`bots/liq_paper_aave/markets.json` に1行足し、そのチェーンの公開 RPC を `config/agentdesk.yaml` の providers に足す（publicnode など、lanes は paper と research）。
+- 追加前の確認（必須）：中継経由で `ADDRESSES_PROVIDER()` → `getPriceOracle()`、`getReservesList()` が通ること、Borrow ログが取れることを確かめる。通らない市場は足さない。
+- 改善ループの各回で最大5市場まで追加し、notes に「追加した市場・確認結果・借り手数」を書く。
+- 優先順位：TVL が中くらい（1,000万〜5億ドル）で、清算者が少なそうな市場。チェーン数そのものではなく「競争の少ない市場」を増やすのが目的。
+- 無料 RPC の枠（中継が強制）とサーバーの CPU・メモリを超えないこと。超えそうなら研究役の提案（propose）に回す。
