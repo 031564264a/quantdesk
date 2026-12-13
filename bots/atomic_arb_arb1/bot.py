@@ -222,7 +222,8 @@ def weth_usd(pools):
     return 3000.0
 
 
-def main():
+def new_ctx():
+    """状態の初期化（runner の単位からも使う）。"""
     os.makedirs(OUT_DIR, exist_ok=True)
     log_path, stat_path = os.path.join(OUT_DIR, "paper.jsonl"), os.path.join(OUT_DIR, "stats.json")
     pools = discover()
@@ -230,80 +231,98 @@ def main():
                       "dexes": sorted({p["dex"] for p in pools})}), flush=True)
     st = {"started": time.time(), "polls": 0, "errors": 0, "polls_with_opp": 0, "opps": 0,
           "sum_best_usd": 0.0, "max_best_usd": 0.0, "last_block": None, "pools": len(pools)}
-    last_block, n, gas_price, vcache, streak = None, 0, None, {}, {}
     st.update({"verified_polls": 0, "verified_sum_usd": 0.0, "verified_max_usd": 0.0, "model_only_polls": 0})
+    return {"st": st, "pools": pools, "log_path": log_path, "stat_path": stat_path, "last_block": None, "n": 0,
+            "gas_price": None, "vcache": {}, "streak": {}}
+
+
+def tick(c):
+    """1周分（runner の単位からも呼ぶ）。"""
+    c["backoff"] = False
+    st, pools, log_path, stat_path = c["st"], c["pools"], c["log_path"], c["stat_path"]
+    vcache, streak = c["vcache"], c["streak"]
+    last_block, n, gas_price = c["last_block"], c["n"], c["gas_price"]
+    c.update(_tick(c, st, pools, log_path, stat_path, vcache, streak, last_block, n, gas_price))
+    return st
+
+
+def _tick(c, st, pools, log_path, stat_path, vcache, streak, last_block, n, gas_price):
+    try:
+        block, live = read_state(pools)
+        if gas_price is None or n % 30 == 0:
+            gas_price = int(rpc("eth_gasPrice", []), 16)
+        basefee = gas_price
+        if block == last_block:
+            return {"gas_price": gas_price}
+        last_block = block
+        usd = weth_usd(live)
+        best, pos = None, 0
+        for route, toks in cycles(live):
+            x, gross = best_in(route, toks)
+            gas = (GAS_BASE + GAS_HOP * len(route)) * basefee * 1.1 + L1_FEE_WEI
+            net = gross - gas
+            if net > 0:
+                pos += 1
+            if best is None or net > best[0]:
+                best = (net, gross, gas, x, [f"{p['dex']}:{p['t0']}/{p['t1']}" for p in route], route, toks)
+        st["polls"] += 1
+        st["last_block"] = block
+        if pos:
+            st["polls_with_opp"] += 1
+            st["opps"] += pos
+            bu = best[0] / 1e18 * usd
+            st["sum_best_usd"] += bu
+            st["max_best_usd"] = max(st["max_best_usd"], bu)
+        n += 1
+        vnet = None
+        if pos:
+            key = "|".join(best[4])
+            streak[key] = streak.get(key, 0) + 1
+            c = vcache.get(key)
+            if c is None or time.time() - c[0] > VERIFY_EVERY_SEC:
+                route, toks = best[5], best[6]
+                try:
+                    q = verify(route, toks, best[3])
+                    vnet = q - best[3] - best[2]
+                except Exception as e:  # noqa: BLE001
+                    vnet = None
+                    print(json.dumps({"event": "verify_error", "path": key, "msg": str(e)[:200]}), flush=True)
+                vcache[key] = (time.time(), vnet)
+            else:
+                vnet = c[1]
+            if vnet is not None and vnet > 0:
+                v = vnet / 1e18 * usd
+                st["verified_polls"] += 1
+                st["verified_sum_usd"] += v
+                st["verified_max_usd"] = max(st["verified_max_usd"], v)
+            else:
+                st["model_only_polls"] += 1
+        if pos or n % 60 == 0:
+            rec = {"ts": time.time(), "block": block, "gas_price_gwei": round(basefee / 1e9, 4), "weth_usd": round(usd, 2),
+                   "pools": len(live), "positive_cycles": pos,
+                   "best_net_usd": round(best[0] / 1e18 * usd, 4) if best else None,
+                   "best_gross_usd": round(best[1] / 1e18 * usd, 4) if best else None,
+                   "best_gas_usd": round(best[2] / 1e18 * usd, 4) if best else None,
+                   "best_in_weth": round(best[3] / 1e18, 6) if best else None,
+                   "best_path": best[4] if best else None,
+                   "verified_net_usd": round(vnet / 1e18 * usd, 4) if vnet is not None else None,
+                   "same_path_streak": streak.get("|".join(best[4]), 0) if best else 0}
+            with open(log_path, "a") as f:
+                f.write(json.dumps(rec) + "\n")
+        with open(stat_path, "w") as f:
+            json.dump(st, f, indent=1)
+    except Exception as e:  # noqa: BLE001
+        st["errors"] += 1
+        print(json.dumps({"event": "error", "msg": str(e)[:300]}), flush=True)
+        c["backoff"] = True
+    return {"last_block": last_block, "n": n, "gas_price": gas_price}
+
+
+def main():
+    c = new_ctx()
     while True:
-        try:
-            block, live = read_state(pools)
-            if gas_price is None or n % 30 == 0:
-                gas_price = int(rpc("eth_gasPrice", []), 16)
-            basefee = gas_price
-            if block == last_block:
-                time.sleep(POLL_SEC)
-                continue
-            last_block = block
-            usd = weth_usd(live)
-            best, pos = None, 0
-            for route, toks in cycles(live):
-                x, gross = best_in(route, toks)
-                gas = (GAS_BASE + GAS_HOP * len(route)) * basefee * 1.1 + L1_FEE_WEI
-                net = gross - gas
-                if net > 0:
-                    pos += 1
-                if best is None or net > best[0]:
-                    best = (net, gross, gas, x, [f"{p['dex']}:{p['t0']}/{p['t1']}" for p in route], route, toks)
-            st["polls"] += 1
-            st["last_block"] = block
-            if pos:
-                st["polls_with_opp"] += 1
-                st["opps"] += pos
-                bu = best[0] / 1e18 * usd
-                st["sum_best_usd"] += bu
-                st["max_best_usd"] = max(st["max_best_usd"], bu)
-            n += 1
-            vnet = None
-            if pos:
-                key = "|".join(best[4])
-                streak[key] = streak.get(key, 0) + 1
-                c = vcache.get(key)
-                if c is None or time.time() - c[0] > VERIFY_EVERY_SEC:
-                    route, toks = best[5], best[6]
-                    try:
-                        q = verify(route, toks, best[3])
-                        vnet = q - best[3] - best[2]
-                    except Exception as e:  # noqa: BLE001
-                        vnet = None
-                        print(json.dumps({"event": "verify_error", "path": key, "msg": str(e)[:200]}), flush=True)
-                    vcache[key] = (time.time(), vnet)
-                else:
-                    vnet = c[1]
-                if vnet is not None and vnet > 0:
-                    v = vnet / 1e18 * usd
-                    st["verified_polls"] += 1
-                    st["verified_sum_usd"] += v
-                    st["verified_max_usd"] = max(st["verified_max_usd"], v)
-                else:
-                    st["model_only_polls"] += 1
-            if pos or n % 60 == 0:
-                rec = {"ts": time.time(), "block": block, "gas_price_gwei": round(basefee / 1e9, 4), "weth_usd": round(usd, 2),
-                       "pools": len(live), "positive_cycles": pos,
-                       "best_net_usd": round(best[0] / 1e18 * usd, 4) if best else None,
-                       "best_gross_usd": round(best[1] / 1e18 * usd, 4) if best else None,
-                       "best_gas_usd": round(best[2] / 1e18 * usd, 4) if best else None,
-                       "best_in_weth": round(best[3] / 1e18, 6) if best else None,
-                       "best_path": best[4] if best else None,
-                       "verified_net_usd": round(vnet / 1e18 * usd, 4) if vnet is not None else None,
-                       "same_path_streak": streak.get("|".join(best[4]), 0) if best else 0}
-                with open(log_path, "a") as f:
-                    f.write(json.dumps(rec) + "\n")
-            with open(stat_path, "w") as f:
-                json.dump(st, f, indent=1)
-        except Exception as e:  # noqa: BLE001
-            st["errors"] += 1
-            print(json.dumps({"event": "error", "msg": str(e)[:300]}), flush=True)
-            time.sleep(POLL_SEC * 2)
-            continue
-        time.sleep(POLL_SEC)
+        tick(c)
+        time.sleep(POLL_SEC * (2 if c.get("backoff") else 1))
 
 
 if __name__ == "__main__":

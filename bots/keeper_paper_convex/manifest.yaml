@@ -1,0 +1,17 @@
+name: keeper_paper_convex
+author: earner/claude-opus
+category: keeper
+chain: "ethereum (Convex Booster 0xF403C135812408BFbE8713b5A23a04b3D48AAE31, Aura Booster 0xA57b8d98dAE62B26Ec3bcC4a365338157060B234)"
+runner_unit: true         # 単体のサービスは持たない。runner（qd-runner）の中で unit.py として動く
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 2.0         # live 化しても失うのは失敗時のガス代だけ（ガス上限 1.2M × gasPrice 上限で保証。eth_estimateGas が通らないものは撃たない）
+guarantor: gas_only
+legal: "Calls the public earmarkRewards function of Convex / Aura Booster on Ethereum, which pays a published caller incentive (earmarkIncentive / FEE_DENOMINATOR) to msg.sender. Uses only public protocol functions; no other user's transaction is involved."
+source: "Convex docs contract-addresses（Booster・VoterProxy）、Curve / Balancer gauge claimable_tokens、DefiLlama coin prices"
+earner_evidence: "Dune に Convex Booster の earmarkRewards 呼び出しの decoded テーブル（convex_ethereum.booster_call_earmarkrewards）があり、2026 年に公開クエリ 8513851『Convex earmarkRewards exact CRV caller incentive and gas』・8513867（PID 別の収支）が作られている＝呼び出し元が CRV の報酬を受け取る keeper 業が現役。ただし両クエリの結果は期限切れで、オーナーの Dune は実行不可のため呼び出し元の人数・純益は未確認 → この単位の seen / taken / seen_reward_usd で測る"
+assumptions: {interval_sec: 1800, min_net_usd: 0.5, default_gas: 900000, top_pools_estimated: 3}
+expectation:
+  ev_usd_per_event: 1.0
+  good_signs: ["shot が出て、数時間以上誰にも取られない（still_open が増える）", "best_net_usd がガスの安い時間帯（週末・UTC 深夜）にプラス", "estimate_error が無い"]
+  bad_signs: ["claimable_ok が 0（読み方が違う）", "shot がすぐ taken になる（常駐 keeper がいる＝速さ勝負）", "best_net_usd が常にマイナス（報酬がガス代に届かない）", "disabled（Booster のアドレス違い）"]
+  waiting_for: "ゲージに CRV / BAL が数日分貯まること、かつ Ethereum のガスが安い時間帯（毎日。週末の UTC 深夜が最も安い）"

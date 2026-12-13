@@ -287,7 +287,8 @@ def others_arbs(pools_by_addr, frm, to):
     return out, len(logs)
 
 
-def main():
+def new_ctx():
+    """状態の初期化（runner の単位からも使う）。"""
     os.makedirs(OUT_DIR, exist_ok=True)
     log_path, stat_path = os.path.join(OUT_DIR, "paper.jsonl"), os.path.join(OUT_DIR, "stats.json")
 
@@ -298,100 +299,114 @@ def main():
           "sum_best_usd": 0.0, "max_best_usd": 0.0, "verified_polls": 0, "verified_sum_usd": 0.0,
           "verified_max_usd": 0.0, "model_only_polls": 0, "pools": 0, "v2_pairs_total": 0,
           "others_arb_tx": 0, "others_profit_usd": 0.0, "others_bots": {}, "swap_logs": 0, "log_blocks_skipped": 0}
-    pools, meta, top, t_disc, last_log_block = [], {}, [], 0, None
-    while True:
-        try:
-            if time.time() - t_disc > 3600:
-                pools, meta, top, n2 = discover()
-                t_disc = time.time()
-                st.update({"pools": len(pools), "v2_pairs_total": n2, "multicall3": HAS_MC,
-                           "top_tokens": [meta.get(t, {}).get("sym") for t in top]})
-                log({"ts": time.time(), "event": "discover", "pools": len(pools), "v2_pairs_total": n2,
-                     "v3_pools": sum(p["kind"] == "v3" for p in pools), "top_tokens": st["top_tokens"]})
-            live = read_state(pools)
-            head = int(rpc("eth_blockNumber", []), 16)
-            gas_price = int(rpc("eth_gasPrice", []), 16)
-            base, usd = base_and_usd(live, meta, top)
-            unit_usd = (usd / 10 ** meta[base]["dec"]) if (base and usd) else None
-            # A) 自分の機会
-            best, pos = None, 0
-            for route, toks in (cycles(live, base) if base else []):
-                x, gross = best_in(route, toks)
-                gas_wei = (GAS_BASE + GAS_HOP * len(route)) * gas_price * 1.1 + L1_FEE_WEI
-                gas_base = gas_wei / 1e18 * 10 ** meta[base]["dec"] if meta[base]["sym"].upper() == "WETH" else 0.0
-                net = gross - gas_base
-                pos += net > 0
-                if best is None or net > best[0]:
-                    best = (net, gross, gas_base, x, route, toks)
-            st["polls"] += 1
-            st["last_block"] = head
-            vnet = None
-            if pos and best:
-                st["polls_with_opp"] += 1
-                st["opps"] += pos
-                bu = best[0] * unit_usd if unit_usd else 0.0
-                st["sum_best_usd"] += bu
-                st["max_best_usd"] = max(st["max_best_usd"], bu)
+    return {"st": st, "log": log, "stat_path": stat_path, "pools": [], "meta": {}, "top": [], "t_disc": 0,
+            "last_log_block": None}
+
+
+def tick(c):
+    """1周分（runner の単位からも呼ぶ）。"""
+    st, log, stat_path = c["st"], c["log"], c["stat_path"]
+    pools, meta, top, t_disc, last_log_block = c["pools"], c["meta"], c["top"], c["t_disc"], c["last_log_block"]
+    try:
+        if time.time() - t_disc > 3600:
+            pools, meta, top, n2 = discover()
+            t_disc = time.time()
+            st.update({"pools": len(pools), "v2_pairs_total": n2, "multicall3": HAS_MC,
+                       "top_tokens": [meta.get(t, {}).get("sym") for t in top]})
+            log({"ts": time.time(), "event": "discover", "pools": len(pools), "v2_pairs_total": n2,
+                 "v3_pools": sum(p["kind"] == "v3" for p in pools), "top_tokens": st["top_tokens"]})
+        live = read_state(pools)
+        head = int(rpc("eth_blockNumber", []), 16)
+        gas_price = int(rpc("eth_gasPrice", []), 16)
+        base, usd = base_and_usd(live, meta, top)
+        unit_usd = (usd / 10 ** meta[base]["dec"]) if (base and usd) else None
+        # A) 自分の機会
+        best, pos = None, 0
+        for route, toks in (cycles(live, base) if base else []):
+            x, gross = best_in(route, toks)
+            gas_wei = (GAS_BASE + GAS_HOP * len(route)) * gas_price * 1.1 + L1_FEE_WEI
+            gas_base = gas_wei / 1e18 * 10 ** meta[base]["dec"] if meta[base]["sym"].upper() == "WETH" else 0.0
+            net = gross - gas_base
+            pos += net > 0
+            if best is None or net > best[0]:
+                best = (net, gross, gas_base, x, route, toks)
+        st["polls"] += 1
+        st["last_block"] = head
+        vnet = None
+        if pos and best:
+            st["polls_with_opp"] += 1
+            st["opps"] += pos
+            bu = best[0] * unit_usd if unit_usd else 0.0
+            st["sum_best_usd"] += bu
+            st["max_best_usd"] = max(st["max_best_usd"], bu)
+            try:
+                vnet = verify(best[4], best[5], best[3]) - best[3] - best[2]
+            except Exception as e:  # noqa: BLE001
+                log({"ts": time.time(), "event": "verify_error", "msg": str(e)[:200]})
+            if vnet is not None and vnet > 0:
+                st["verified_polls"] += 1
+                v = vnet * unit_usd if unit_usd else 0.0
+                st["verified_sum_usd"] += v
+                st["verified_max_usd"] = max(st["verified_max_usd"], v)
+            else:
+                st["model_only_polls"] += 1
+        # B) 他者の循環裁定（実際に稼いでいる主体）
+        if last_log_block is None:
+            last_log_block = max(0, head - 1000)
+        frm = last_log_block + 1
+        if head - frm > MAX_LOG_RANGE:
+            st["log_blocks_skipped"] += head - MAX_LOG_RANGE - frm
+            frm = head - MAX_LOG_RANGE
+        arbs = []
+        if pools and head >= frm:
+            arbs, nlogs = others_arbs({p["addr"]: p for p in pools}, frm, head)
+            st["swap_logs"] += nlogs
+            last_log_block = head
+        for i, (h, gains, nswap) in enumerate(arbs):
+            g_usd = 0.0
+            for tok, v in gains.items():
+                m = meta.get(tok, {})
+                if tok == base and unit_usd:
+                    g_usd += v * unit_usd
+                elif "USD" in m.get("sym", "").upper():
+                    g_usd += v / 10 ** m.get("dec", 18)
+            tx_to = None
+            if i < 5:
                 try:
-                    vnet = verify(best[4], best[5], best[3]) - best[3] - best[2]
-                except Exception as e:  # noqa: BLE001
-                    log({"ts": time.time(), "event": "verify_error", "msg": str(e)[:200]})
-                if vnet is not None and vnet > 0:
-                    st["verified_polls"] += 1
-                    v = vnet * unit_usd if unit_usd else 0.0
-                    st["verified_sum_usd"] += v
-                    st["verified_max_usd"] = max(st["verified_max_usd"], v)
-                else:
-                    st["model_only_polls"] += 1
-            # B) 他者の循環裁定（実際に稼いでいる主体）
-            if last_log_block is None:
-                last_log_block = max(0, head - 1000)
-            frm = last_log_block + 1
-            if head - frm > MAX_LOG_RANGE:
-                st["log_blocks_skipped"] += head - MAX_LOG_RANGE - frm
-                frm = head - MAX_LOG_RANGE
-            arbs = []
-            if pools and head >= frm:
-                arbs, nlogs = others_arbs({p["addr"]: p for p in pools}, frm, head)
-                st["swap_logs"] += nlogs
-                last_log_block = head
-            for i, (h, gains, nswap) in enumerate(arbs):
-                g_usd = 0.0
-                for tok, v in gains.items():
-                    m = meta.get(tok, {})
-                    if tok == base and unit_usd:
-                        g_usd += v * unit_usd
-                    elif "USD" in m.get("sym", "").upper():
-                        g_usd += v / 10 ** m.get("dec", 18)
-                tx_to = None
-                if i < 5:
-                    try:
-                        tx = rpc("eth_getTransactionByHash", [h]) or {}
-                        tx_to = (tx.get("to") or "").lower()
-                    except Exception:  # noqa: BLE001
-                        pass
-                st["others_arb_tx"] += 1
-                st["others_profit_usd"] = round(st["others_profit_usd"] + g_usd, 4)
-                if tx_to:
-                    st["others_bots"][tx_to] = st["others_bots"].get(tx_to, 0) + 1
-                log({"ts": time.time(), "event": "others_arb", "tx": h, "to": tx_to, "swaps": nswap,
-                     "gain_usd": round(g_usd, 4), "gains": {meta.get(k, {}).get("sym", k): str(v) for k, v in gains.items()}})
-            if len(st["others_bots"]) > 50:
-                st["others_bots"] = dict(sorted(st["others_bots"].items(), key=lambda kv: -kv[1])[:50])
-            if pos or st["polls"] % 30 == 0:
-                log({"ts": time.time(), "block": head, "gas_price_gwei": round(gas_price / 1e9, 5),
-                     "base": meta.get(base, {}).get("sym"), "base_usd": round(usd, 2) if usd else None,
-                     "pools_live": len(live), "positive_cycles": pos,
-                     "best_net_usd": round(best[0] * unit_usd, 4) if best and unit_usd else None,
-                     "best_path": [f"{p['dex']}:{meta.get(p['t0'], {}).get('sym')}/{meta.get(p['t1'], {}).get('sym')}"
-                                   for p in best[4]] if best else None,
-                     "verified_net_usd": round(vnet * unit_usd, 4) if vnet is not None and unit_usd else None})
-            st.pop("last_error", None)
-        except Exception as e:  # noqa: BLE001
-            st["errors"] += 1
-            st["last_error"] = str(e)[:300]
-        with open(stat_path, "w") as f:
-            json.dump(st, f, indent=1)
+                    tx = rpc("eth_getTransactionByHash", [h]) or {}
+                    tx_to = (tx.get("to") or "").lower()
+                except Exception:  # noqa: BLE001
+                    pass
+            st["others_arb_tx"] += 1
+            st["others_profit_usd"] = round(st["others_profit_usd"] + g_usd, 4)
+            if tx_to:
+                st["others_bots"][tx_to] = st["others_bots"].get(tx_to, 0) + 1
+            log({"ts": time.time(), "event": "others_arb", "tx": h, "to": tx_to, "swaps": nswap,
+                 "gain_usd": round(g_usd, 4), "gains": {meta.get(k, {}).get("sym", k): str(v) for k, v in gains.items()}})
+        if len(st["others_bots"]) > 50:
+            st["others_bots"] = dict(sorted(st["others_bots"].items(), key=lambda kv: -kv[1])[:50])
+        if pos or st["polls"] % 30 == 0:
+            log({"ts": time.time(), "block": head, "gas_price_gwei": round(gas_price / 1e9, 5),
+                 "base": meta.get(base, {}).get("sym"), "base_usd": round(usd, 2) if usd else None,
+                 "pools_live": len(live), "positive_cycles": pos,
+                 "best_net_usd": round(best[0] * unit_usd, 4) if best and unit_usd else None,
+                 "best_path": [f"{p['dex']}:{meta.get(p['t0'], {}).get('sym')}/{meta.get(p['t1'], {}).get('sym')}"
+                               for p in best[4]] if best else None,
+                 "verified_net_usd": round(vnet * unit_usd, 4) if vnet is not None and unit_usd else None})
+        st.pop("last_error", None)
+    except Exception as e:  # noqa: BLE001
+        st["errors"] += 1
+        st["last_error"] = str(e)[:300]
+    with open(stat_path, "w") as f:
+        json.dump(st, f, indent=1)
+    c.update(pools=pools, meta=meta, top=top, t_disc=t_disc, last_log_block=last_log_block)
+    return st
+
+
+def main():
+    c = new_ctx()
+    while True:
+        tick(c)
         time.sleep(POLL_SEC)
 
 

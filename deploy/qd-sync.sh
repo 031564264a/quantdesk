@@ -25,13 +25,18 @@ done
   date -u +%FT%TZ
   for s in $(systemctl list-units 'qd-*' --no-legend --plain | awk '{print $1}'); do echo "$s $(systemctl is-active $s)"; done
   free -m | head -2
+  # サービスごとのメモリ（MB）：どれが重いかを改善ループが判断できるように
+  for s in $(systemctl list-units 'qd-*' --state=active --no-legend --plain | awk '{print $1}'); do
+    m=$(systemctl show -p MemoryCurrent --value $s 2>/dev/null)
+    [[ "$m" =~ ^[0-9]+$ ]] && echo "mem $s $((m/1048576))MB"
+  done
   echo "bots_running $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | wc -l)"
   journalctl -u 'qd-bot-*' --since -15min -p warning --no-pager | tail -n 30
   # 中継と同期自身の様子（中継が activating のままなら再起動を繰り返している）
   echo "relay: $(systemctl show qd-relay -p ActiveState -p SubState -p NRestarts -p ExecMainStatus --value | tr '\n' ' ')"
   journalctl -u qd-relay --since -15min --no-pager | tail -n 15
   echo "enabled_bots: $(systemctl list-unit-files 'qd-bot-*' 'qd-runner*' --state=enabled --no-legend | awk '{print $1}' | tr '\n' ' ')"
-  journalctl -u qd-sync --since -15min --no-pager | grep -E 'enabled|skip|restarted|rror' | tail -n 15
+  journalctl -u qd-sync --since -15min --no-pager | grep -E 'enabled|skip|restarted|stopped|rror' | tail -n 15
 } > $R/wiki/status/services.txt
 chown -R ubuntu:ubuntu $R/wiki/status $R/wiki/notes
 cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $(date -u +%FT%TZ)" >/dev/null 2>&1; $U git push -q origin HEAD:wiki 2>/dev/null
@@ -64,8 +69,20 @@ st=$(started_at qd-runner); st=${st:-$ct}
 if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner.service' || [ "$ct" -gt "$st" ]; then
   systemctl is-active -q qd-runner && { systemctl restart qd-runner; echo "restarted qd-runner"; }
 fi
-# 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）
-for f in deploy/qd-bot-*.service deploy/qd-runner.service; do
+# 止める bot：deploy/stopped.txt に書かれたサービスを停止・無効化する（成績の悪い bot、runner の単位に移した bot）。
+# 有効化より先に行い、空いたメモリで次の有効化ができるようにする。
+if [ -f deploy/stopped.txt ]; then
+  for n in $(grep -v '^#' deploy/stopped.txt | awk '{print $1}'); do
+    if systemctl is-enabled -q $n 2>/dev/null || systemctl is-active -q $n 2>/dev/null; then
+      systemctl disable --now $n && echo "stopped $n"
+    fi
+  done
+  sleep 5
+fi
+# 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）。
+# runner を先に判定する（1プロセスで多数の単位を動かすので、メモリが少ない時ほど先に通したい）
+for f in deploy/qd-runner.service deploy/qd-bot-*.service; do
+  [ -f "$f" ] || continue
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
   systemctl is-enabled -q $n 2>/dev/null && continue

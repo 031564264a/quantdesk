@@ -1,0 +1,17 @@
+name: arb_paper_celo
+author: earner/claude-opus
+category: atomic_arb
+chain: "celo (OP Stack L2, chain id 42220)"
+runner_unit: true         # 単体のサービスは持たない。runner（qd-runner）の中で unit.py として動く
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 0.2         # live 化しても失うのは失敗時のガス代だけ（利益が出なければリバート、ガス上限で保証）
+guarantor: atomic_revert
+legal: "DEX price gaps closed with own funds in one reverting transaction (port of atomic_arb_arb1). Measures other arbitrage transactions only from public Swap logs after they are mined; never orders around other users' trades."
+source: "Uniswap V3 on Celo (Factory 0xAfE2…acDEc, QuoterV2 0x8282…a8E8 from developers.uniswap.org v3-celo-deployments), relay lane paper/celo"
+earner_evidence: "DefiLlama CLMM/Celo（2026-12-13）：Uniswap V3 が Celo の CLMM の 97%、TVL 305万ドル、出来高30日 3,659万ドル・手数料30日 1.3万ドル。Celo フォーラム（Creating the Next FX Market、2025-07）：Bancor の ArbFastLane が Celo の Carbon DeFi で月数千件の裁定取引をしている（利益額は非公開）、提案者は『Celo の価格差はほとんど取られていない』と主張。他者の循環裁定の量と利益はこの bot の B で数える"
+assumptions: {cap: 0.003, gas_units: "120k + 90k/hop", l1_fee_celo: 0.001, poll_sec: 60, discover_blocks: 3000, max_pools: 120, top_tokens: 10}
+expectation:
+  ev_usd_per_event: 0.2
+  good_signs: ["verified_polls が 1日に複数回（QuoterV2 で検算してもガス控除後プラス）", "others_arb_tx が少ない（Uniswap V3 側は誰も取っていない）のに自分の機会がある"]
+  bad_signs: ["pools が 0（Swap ログが取れない・factory 判定の誤り）", "others_profit_usd が1日数ドル未満で自分の機会も0（市場が小さすぎる）", "自分の機会が次の周回には others_arb で取られている（速さ勝負＝infra不足）"]
+  waiting_for: "Uniswap V3 の手数料帯間・3角の価格差（常時）。cUSD・cEUR・USDT・USDC の FX 系プールで Mento の価格更新の後に出やすいと予想"
