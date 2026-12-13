@@ -1,0 +1,34 @@
+name: ds_scout_liq_aave_alt
+owner: deepseek
+kind: scout
+interval_sec: 900
+enabled: true
+chains: [ethereum, polygon, bsc, avalanche, gnosis]
+reads: http://127.0.0.1:8545/research/<chain> のみ（X-QD-Caller: ds_scout_liq_aave_alt）
+events:
+  - LiquidationCall(address,address,address,uint256,uint256,address,bool)  # topic0 は実行時 keccak 導出（Aave v2/v3 共通）
+external_api: [api.dexscreener.com]
+what:
+  - 清算者ごとに件数・推定利益（受取担保×価格 − 返済額×価格 − ガス代）・平均ガス代・同じブロックの競合数を出し、earners を上位10件返す。
+  - 価格や decimals が取れない清算は利益に数えず unpriced に積む（前の scout が price_coverage 0.0 で全滅した反省）。
+  - 速さ勝負の材料として competitors（同じブロックの別清算者の数）と speed_race を返す。割り込み・フロントランはしない。
+expectation:
+  hypothesis: 記録の無い BSC・Avalanche・Gnosis でも、Aave 系 Pool.liquidationCall を繰り返す清算者がいる（Polygon の 0x705dfa3a と同じ手口）。
+  good:
+    - events >= 5 / step（平常時は Ethereum で 0〜3 件。急落時は数十件）
+    - earners >= 3 件（est_profit_usd_24h > 0）
+    - 1 - unpriced/events >= 0.8（価格が取れた清算の割合）
+    - errors == 0
+    - 急落時に race_share > 0.3
+  bad:
+    - 3 step 連続で events == 0 かつ errors == 0（topic0 かチェーンの取り違え）
+    - 1 - unpriced/events < 0.2 が 3 step 続く（価格・decimals が取れない）
+    - gas_price_ok が false のまま（ネイティブ価格が取れず利益を過大評価）
+  waiting: 急落日（大口清算が数分に集中する日）に race_share > 0.3 になり、est_profit_usd_24h 上位に専業の清算契約が並ぶこと。
+  compare_metrics:
+    - events（1 step）: 前 ds_scout_l2_liq_aave 0（07:15 JST）→ 後 >= 5
+    - earners 件数: 前 0 → 後 >= 3
+    - est_profit_usd_24h 合計: 前 0 → 後 >= 50
+    - 価格が取れた割合: 前 price_coverage 0.0 → 後 >= 0.8
+    - errors: 前 4（arbitrum archive・base 1000 ブロック超え）→ 後 0
+notes: notes/2026-12-14-0810-ds-scout-liq-aave-alt.md
