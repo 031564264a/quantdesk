@@ -1,0 +1,42 @@
+name: ds_scout_dex_swap_polygon
+kind: scout
+version: 1
+chain: polygon
+relay_lane: research
+relay_url: http://127.0.0.1:8545/research/polygon
+caller: ds_scout_dex_swap_polygon
+interval_sec: 300
+enabled: true
+self_contained: true
+imports_used: [time, requests]
+method_origin:
+  note: notes/earners/base-0x025a9c98.md
+  pattern: "同一 tx 内で複数（>=2）の Uniswap V2/V3 Swap を行い、WMATIC/WETH/USDC/USDT の純増（実 Transfer 集計）− 実測ガス がプラスの送信者を earners として記録する（アトミック裁定/MEV）"
+events_watched:
+  - "Uniswap V2 Swap(address,uint256,uint256,uint256,uint256,address) topic0=0xd78ad95f..."
+  - "Uniswap V3 Swap(address,address,int256,int256,uint160,uint128,int24) topic0=0xc42079f9..."
+  - "ERC20 Transfer(address,address,uint256) topic0=0xddf252ad..."
+state_contract:
+  keys:
+    last_block: "最後に読んだブロック番号（次回 start の起点）"
+    hist: "送信者アドレス -> [{ts, profit, gas_usd, tx}]（24h rolling）"
+expectation:
+  goal: "Polygon の DEX（Uniswap V3 fork・QuickSwap 等）で繰り返し稼いでいる原子裁定者を notes/earners/ に追加する"
+  good_sign:
+    - "opportunities > 0 かつ earners に 1 件以上入る"
+    - "est_profit_usd_24h > 0 で還元後もプラスのアドレスが出る"
+    - "同一アドレスが 24h で 2 回以上 sightings する（繰り返し稼いでいる証拠）"
+  bad_sign:
+    - "opportunities が 0 のまま 12 時間以上（Polygon に atomic arb が出ていない、または RPC に届いていない）"
+    - "logs_errors が毎回返る（research/polygon に届かない）"
+    - "positive が 0 のまま 24 時間（別の手口に切り替える判断材料）"
+  waiting_for:
+    - "Polygon の夜〜朝（アジア時間）で機会が出る"
+    - "research レーンの polygon が archival な block 範囲（head-200 以内）を安定して返すこと"
+  before_after:
+    - metric: "earners 総数（既存 ds_scout_dex_swap_{arbitrum,base,optimism} の合計）"
+      before: "Polygon 分は 0（未スキャン）"
+      after: "Polygon 由来の earners を 1 件以上 notes/earners/ に追加できるか"
+    - metric: "positive な tx 数"
+      before: 0
+      after: "24h あたり 1 件以上（初期値）"
