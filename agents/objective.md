@@ -101,3 +101,12 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 ## 2026-12-14 07:15 速さ勝負を戻す（オーナー指示）
 - 速さ勝負を一律に除外しない。paper 単位は機会ごとに `race`（won/lost/unknown）、`detect_block`、`winner_block`、`winner_tx_index` を出す。勝率と、勝った回の純益で判断する。
 - Ethereum 本体は paper・調査では対象にする。本番の上限（live/limits.yaml の ethereum: 0）を変えるかはオーナーが決める。
+
+## 2026-12-14 07:41 清算市場の追加を再開する（オーナー指示）
+- 背景：中継が届くチェーンは127まで増えたが、清算の paper 市場は Aave 系 28 のまま 12-13 夜から増えていない（Morpho・Euler を含め重複なしで 46。ダッシュボードの「監視している清算市場」）。
+- 指示：改善ループの各回で、清算市場を**最大5つ**足す（以前の「監視対象を約100チェーンに広げる」の手順と確認をそのまま使う。`.claude/skills/add-market`）。
+  - 対象：Aave v3 と同じ ABI のフォーク（ZeroLend の残り、Kinza、HyperLend、Lendle、Granary、Seamless、Radiant v2 など）を `bots/liq_paper_aave/markets.json` に。Euler v2・Morpho Blue のまだ見ていないチェーンも可（それぞれ liq_paper_euler・liq_paper_morpho の自己完結のまま）。
+  - 0→1 にはあたらない（既存の手口を同じ形の市場に広げるだけ）。ただし優先は「その市場で実際に清算して稼いでいる相手がいる」市場（Dune・notes/earners・chain_ledger で確認）。いなければ TVL が中くらい（1,000万〜5億ドル）で清算者が少なそうな市場。
+  - アドレスは公式ドキュメントか公式 GitHub から取り、中継経由で `ADDRESSES_PROVIDER()`→`getPriceOracle()`、`getReservesList()`、Borrow ログが取れることを確かめてから足す。通らない市場は足さない。
+  - 前後の数字を notes に：足した市場・確認結果・借り手数、清算市場の数（前→後）。サーバーのメモリ（空き 250MB を切りそうなら止めて propose）と無料 RPC の枠を超えないこと。
+- 他の優先（稼いでいる相手の調査、ds_* の判定）は変えない。市場の追加はそれと並行して毎回行う。
