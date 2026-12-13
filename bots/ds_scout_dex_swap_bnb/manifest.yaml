@@ -1,0 +1,17 @@
+name: ds_scout_dex_swap_bnb
+kind: scout
+chain: bsc
+lane: research
+interval_sec: 900
+enabled: true
+what:
+  - "research/bsc で Uniswap v3 型 Swap（topic0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67）を直近 300 ブロック（60 ブロックずつ）読む"
+  - "同一 tx で 2 つ以上のプールを跨いだ tx の receipt を取得し、送信者の WBNB(0xbb4c…095c)/USDT(0x55d3…7955)/USDC(0x8ac7…580d) の純増を実 Transfer で集計、receipt の gasUsed×effectiveGasPrice を BNB 価格（dexscreener の WBNB 最大流動性ペア）で引く"
+  - "24 時間の履歴から利益の大きいアドレス上位 10 を earners として返す（speed_race/detect_block/winner_block/winner_tx_index 付き）"
+  - "1 tx の純増が 5,000 ドル超は会計ノイズとして利益に数えない（suspicious_skipped に数える）"
+expectation:
+  metric: "earners のうち est_profit_usd_24h ≥ 0.05 かつ count_24h ≥ 2 の件数と、positive/analyzed"
+  good: "上記の件数が 1 以上、または positive/analyzed ≥ 0.1 が 2 回連続"
+  bad: "3 回連続で analyzed ≥ 5 かつ positive = 0、または errors が analyzed の半分を超える"
+  waiting_for: "BSC の Uniswap v3 型プール（PancakeSwap v3 など）で同一 tx 内の複数プール裁定が出ること。BSC のガスは 0.05 gwei 前後（u_gas_monitor 実測）なので 1 回 0.50 ドルの上限に余裕がある"
+  compare: "前回までの ds_scout_dex_swap_arbitrum/base/optimism/polygon の earners 件数・est_profit_usd_24h 合計と並べ、BSC が多いか少ないかを数字で見る"
