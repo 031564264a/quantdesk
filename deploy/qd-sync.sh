@@ -5,6 +5,11 @@
 #  2) GitHub の main が進んでいれば取り込み、コードが変わった bot のサービスだけ再起動する
 #     （paper のみ。本番用の鍵はこのサーバーの bot には渡していない）
 set -u
+# 実行中に git reset でこのファイル自身が書き換わると、bash が途中から別の行を読んでしまう。
+# 先に複製してから複製を実行する（以後の改善ループでこのファイルを直しても安全）。
+if [ -z "${QD_SYNC_COPY:-}" ]; then
+  cp "$0" /tmp/qd-sync.run.sh && QD_SYNC_COPY=1 exec /bin/bash /tmp/qd-sync.run.sh
+fi
 R=/home/ubuntu/quantdesk
 U="sudo -u ubuntu"
 mkdir -p $R/wiki/status $R/wiki/notes
@@ -22,6 +27,11 @@ done
   free -m | head -2
   echo "bots_running $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | wc -l)"
   journalctl -u 'qd-bot-*' --since -15min -p warning --no-pager | tail -n 30
+  # 中継と同期自身の様子（中継が activating のままなら再起動を繰り返している）
+  echo "relay: $(systemctl show qd-relay -p ActiveState -p SubState -p NRestarts -p ExecMainStatus --value | tr '\n' ' ')"
+  journalctl -u qd-relay --since -15min --no-pager | tail -n 15
+  echo "enabled_bots: $(systemctl list-unit-files 'qd-bot-*' 'qd-runner*' --state=enabled --no-legend | awk '{print $1}' | tr '\n' ' ')"
+  journalctl -u qd-sync --since -15min --no-pager | grep -E 'enabled|skip|restarted|rror' | tail -n 15
 } > $R/wiki/status/services.txt
 chown -R ubuntu:ubuntu $R/wiki/status $R/wiki/notes
 cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $(date -u +%FT%TZ)" >/dev/null 2>&1; $U git push -q origin HEAD:wiki 2>/dev/null
@@ -30,24 +40,43 @@ cd $R
 OLD=$($U git rev-parse HEAD)
 $U git fetch -q origin main || exit 0
 NEW=$($U git rev-parse origin/main)
-[ "$OLD" = "$NEW" ] && exit 0
-$U git reset -q --hard origin/main
-CHANGED=$($U git diff --name-only $OLD $NEW)
-echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
-for s in $(systemctl list-units 'qd-bot-*' --all --no-legend --plain | awk '{print $1}'); do
+CHANGED=""
+if [ "$OLD" != "$NEW" ]; then
+  $U git reset -q --hard origin/main
+  CHANGED=$($U git diff --name-only $OLD $NEW)
+  echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
+fi
+# コードが変わった bot を再起動する。取り込みの差分に加えて「bot のディレクトリの最終コミットが、サービスの起動より新しい」
+# 場合も再起動する（途中で失敗した周回があっても、次の周回で必ず追いつく）
+started_at() {  # サービスの起動時刻（epoch 秒）。動いていなければ空
+  local t; t=$(systemctl show -p ActiveEnterTimestamp --value "$1")
+  [ -n "$t" ] && [ "$t" != "n/a" ] && date -d "$t" +%s 2>/dev/null
+}
+for s in $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | awk '{print $1}'); do
   dir=$(systemctl show -p WorkingDirectory --value $s | sed "s#^$R/##")
-  if echo "$CHANGED" | grep -q "^$dir/\|^deploy/$s"; then systemctl restart $s; echo "restarted $s"; fi
+  [ -n "$dir" ] || continue
+  ct=$($U git log -1 --format=%ct -- "$dir" 2>/dev/null); ct=${ct:-0}
+  st=$(started_at $s); st=${st:-$ct}
+  if echo "$CHANGED" | grep -q "^$dir/\|^deploy/$s" || [ "$ct" -gt "$st" ]; then systemctl restart $s; echo "restarted $s"; fi
 done
+ct=$($U git log -1 --format=%ct -- runner 2>/dev/null); ct=${ct:-0}
+st=$(started_at qd-runner); st=${st:-$ct}
+if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner.service' || [ "$ct" -gt "$st" ]; then
+  systemctl is-active -q qd-runner && { systemctl restart qd-runner; echo "restarted qd-runner"; }
+fi
 # 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）
-echo "$CHANGED" | grep -q '^runner/runner.py\|^deploy/qd-runner.service' && systemctl restart qd-runner
 for f in deploy/qd-bot-*.service deploy/qd-runner.service; do
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
   systemctl is-enabled -q $n 2>/dev/null && continue
   avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
-  if [ "$avail" -lt 150 ]; then echo "skip $n: MemAvailable ${avail}MB" >> $R/wiki/status/services.txt; continue; fi
+  if [ "${avail:-0}" -lt 150 ]; then echo "skip $n: MemAvailable ${avail}MB"; continue; fi
   cp $f /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now $n && echo "enabled $n"
   sleep 20   # 起動した bot のメモリが MemAvailable に反映されてから次を判定する（一度に全部起動して足りなくなるのを防ぐ）
 done
-echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^config/agentdesk.yaml' && systemctl restart qd-relay
+ct=$($U git log -1 --format=%ct -- quantdesk/agentdesk/rpc_relay.py config/agentdesk.yaml 2>/dev/null); ct=${ct:-0}
+st=$(started_at qd-relay); st=${st:-$ct}
+if echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
+  systemctl restart qd-relay; echo "restarted qd-relay"
+fi
 exit 0
