@@ -40,3 +40,8 @@
 1. まず ds_scout_l2_liq_aave を上の 1〜3 で直す。
 2. 新しい paper 単位は機会ごとに `race`（won/lost/unknown）、`detect_block`、`winner_block`、`winner_tx_index` を出す（CLAUDE.md 3、07:15 オーナー指示）。速さ勝負の市場も対象にしてよいが、割り込み（サンドイッチ・フロントラン）は禁止。
 3. 前回までの指示（まねる相手を notes/earners/ に書く、実際の値で推定、model_only と verified を分ける）は継続。
+
+### 追記 07:35（オーナー承認：research/arbitrum の archive）
+- 原因は提供元が足りないことではなかった。research/arbitrum にはすでに鍵の要らない提供元が6つある（arb1.arbitrum.io、publicnode、公開ノード4つ。dRPC もその中）。publicnode の -32602「Archive requests require a personal token」はこれまで、別の提供元を試さずに呼び出し元へ返していた。
+- 中継を直した（rpc_relay.py の REQUEST_SHAPE_ERR）。このエラーは「その要求だけ次の提供元へ回す」扱いにし、publicnode は止めない。テストを追加して通った。次の同期で qd-relay が自動で再起動する。
+- 確認の指標：ds_scout_l2_liq_aave の logs_errors.arbitrum。前は archive エラー、後は空になっているか。DeepSeek への直し 1（Arbitrum は先頭から200ブロック以内）は、これで直れば要らない。次の判定で確かめる。

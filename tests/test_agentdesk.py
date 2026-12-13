@@ -229,3 +229,19 @@ def test_router_moves_address_required_getlogs_to_next_provider():
     r2 = Router([pn], clock=lambda: t[0], sleep=lambda s: None)
     out = r2.call("paper", "ink", "eth_getLogs", [{"fromBlock": "0x1", "toBlock": "0x2"}], send)
     assert out["error"]["code"] == -32701
+
+
+def test_router_moves_archive_refusal_to_next_provider():
+    """publicnode の -32602「Archive requests require a personal token」は別の提供元へ回し、提供元は止めない（2026-12-14 arbitrum）。"""
+    from quantdesk.agentdesk.rpc_relay import Provider, Router
+    pn = Provider("arb_publicnode", ["arbitrum"], "http://pn", 1000, 10**9, ["research"])
+    arb1 = Provider("arb_public", ["arbitrum"], "http://arb1", 1000, 10**8, ["research"])
+    r = Router([pn, arb1], clock=lambda: 0.0, sleep=lambda s: None)
+    msg = "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+
+    def send(p, payload):
+        if p.name == "arb_publicnode" and payload["method"] == "eth_getLogs":
+            return {"error": {"code": -32602, "message": msg}}, 1.0
+        return {"result": [] if payload["method"] == "eth_getLogs" else "0x1"}, 1.0
+    assert r.call("research", "arbitrum", "eth_getLogs", [{"fromBlock": "0x1", "toBlock": "0x2"}], send)["result"] == []
+    assert pn.cooldown_until == 0 and not pn.bad_methods

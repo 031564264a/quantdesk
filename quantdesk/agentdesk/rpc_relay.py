@@ -27,7 +27,9 @@ PLAN_CODES = {401, 403, 404, -32601}
 # 要求の形によって一部の提供元だけが断るエラー（allnodes/publicnode の -32701「Please specify an address」）。
 # 提供元を止めず、その要求だけ別の提供元に回す（2026-12-13 16:13Z：arb_paper_ink 51 周回中 26、soneium 27 件がこれで失敗。
 # 同じチェーンの rpc-gel・dRPC は address 無しの eth_getLogs を受け付ける）。どこも受け付けなければ最後のエラーを返す。
-REQUEST_SHAPE_ERR = re.compile(r"specify an address", re.I)
+# 2026-12-14 07:02 JST：publicnode の -32602「Archive requests require a personal token」も同じ扱い（少し前のブロックの
+# getLogs を archive として拒む。ds_scout_l2_liq_aave の arbitrum が全件これで失敗。同じチェーンの arb1・dRPC 等へ回す）。
+REQUEST_SHAPE_ERR = re.compile(r"specify an address|archive requests? require|personal token", re.I)
 REQUEST_SHAPE_CODES = {-32701}
 METHOD_BLOCK_SEC = 3600
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
