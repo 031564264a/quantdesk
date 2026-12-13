@@ -1,0 +1,29 @@
+name: ds_scout_l2_liq_morpho
+kind: scout
+interval_sec: 300
+enabled: true
+chains: [base, arbitrum, optimism]
+protocol: morpho-blue
+addresses:
+  morpho: "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb"
+events:
+  - "Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256,uint256)"
+external_apis: ["api.dexscreener.com"]
+notes: notes/2026-12-14-0745-ds-scout-l2-liq-morpho.md
+expectation:
+  expected: "base/arbitrum/optimism の Morpho Blue で 24h に数件の Liquidate ログが取れ、同じ caller が 2 回以上繰り返す事例が 1 件以上見つかる。"
+  good:
+    - "logs_errors が空（または archive のみで他チェーンは取れている）"
+    - "events_24h > 0 かつ price_coverage > 0.5"
+    - "earners に count_24h >= 2 の dominant な caller が 1 件以上"
+  bad:
+    - "events_24h が 24h 連続で 0"
+    - "price_coverage が 24h 連続で 0"
+    - "logs_errors が全チェーンで archive/range のみ"
+  waiting_for:
+    - "research/arbitrum の archive 対応（qd-relay 修正後の logs_errors.arbitrum が空になるか）"
+    - "急落時の Liquidate 集中（平常時の 0 件は正常）"
+  compare:
+    before: "Morpho Blue の liquidate を繰り返す主体の記録は notes/earners/ に 0 件。既存 scout（ds_scout_l2_liq_aave）は Aave の LiquidationCall のみ。"
+    after: "events_24h / price_coverage / earners の count_24h 上位 / dominant_caller の出現"
+    metric: ["events_24h", "price_coverage", "earners_count", "dominant_caller"]
