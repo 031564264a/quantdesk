@@ -1,38 +1,26 @@
-更新: 2026-12-14 02:00 JST
+更新: 2026-12-14 02:15 JST
 qd-bot-liq-morpho.service active
 qd-bot-liq-paper.service active
 qd-relay.service active
 qd-runner.service active
 qd-sync.service activating
-qd-wiki-push.service activating
 qd-ledger.timer active
 qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:             909         578          86           2         358         331
+Mem:             909         605          56           2         360         303
 mem qd-bot-liq-morpho.service 35MB
-mem qd-bot-liq-paper.service 96MB
-mem qd-relay.service 108MB
+mem qd-bot-liq-paper.service 132MB
+mem qd-relay.service 113MB
 mem qd-runner.service 73MB
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]:     self.handle_one_request()
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]:     method()
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 302, in do_POST
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]:     self.wfile.write(out)
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]:   File "/usr/lib/python3.12/socketserver.py", line 840, in write
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]:     self._sock.sendall(b)
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]: BrokenPipeError: [Errno 32] Broken pipe
-Dec 13 16:45:11 ip-172-31-22-67 start_relay.sh[22006]: ----------------------------------------
-Dec 13 16:45:16 ip-172-31-22-67 systemd[1]: Stopping qd-relay.service - quantdesk RPC relay...
-Dec 13 16:45:16 ip-172-31-22-67 systemd[1]: qd-relay.service: Deactivated successfully.
-Dec 13 16:45:16 ip-172-31-22-67 systemd[1]: Stopped qd-relay.service - quantdesk RPC relay.
-Dec 13 16:45:16 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 2min 51.196s CPU time, 121.5M memory peak, 0B memory swap peak.
-Dec 13 16:45:16 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
+Dec 13 17:00:26 ip-172-31-22-67 systemd[1]: Stopping qd-relay.service - quantdesk RPC relay...
+Dec 13 17:00:26 ip-172-31-22-67 systemd[1]: qd-relay.service: Deactivated successfully.
+Dec 13 17:00:26 ip-172-31-22-67 systemd[1]: Stopped qd-relay.service - quantdesk RPC relay.
+Dec 13 17:00:26 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 2min 50.438s CPU time, 109.7M memory peak, 0B memory swap peak.
+Dec 13 17:00:26 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
 enabled_bots: qd-bot-liq-morpho.service qd-bot-liq-paper.service qd-runner.service 
-Dec 13 16:45:11 ip-172-31-22-67 bash[26473]: restarted qd-bot-liq-paper.service
-Dec 13 16:45:16 ip-172-31-22-67 bash[26473]: restarted qd-relay
+Dec 13 17:00:26 ip-172-31-22-67 bash[31202]: restarted qd-relay
