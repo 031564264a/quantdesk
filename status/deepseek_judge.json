@@ -3,117 +3,123 @@
   {
    "bot": "arb_paper_celo",
    "verdict": "fix",
-   "reason": "59回中38回エラーで機会0件、他者の裁定は42件・利益0.29ドルと市場自体が極小。まずRPC/発見ロジックのエラーを直さないと機会の有無を判断できない。",
-   "next_check": "エラー38件の内訳（RPC不通かfactory判定か）を潰し、pools=18で全プールをカバーできているか確認"
+   "reason": "polls 0・pools 0・errors 1 で RPC 接続に失敗し機会を一度も観測できていない。判定材料が無く、まず接続とプール検出の修正が必要。",
+   "next_check": "RPC 接続を復旧し、pools と swap_logs が 0 でなくなること、verified_polls が出ることを確認"
   },
   {
    "bot": "arb_paper_ink",
    "verdict": "fix",
-   "reason": "others_arb_tx=0で市場に裁定者がいない一方、block range 1000超のRPCエラーでログ取得が不完全な可能性。機会0は実力か取得漏れか切り分けが必要。",
-   "next_check": "block range制限を分割取得に直し、swap_logsが実際の全Swapを拾えているか検証"
+   "reason": "polls 0・pools 0・errors 1 で RPC 不通のまま機会観測が始まっていない。出来高は大きいが bot 側が動いていない。",
+   "next_check": "RPC 復旧後に pools/v2_pairs_total が検出され、verified_polls が出るか確認"
   },
   {
    "bot": "arb_paper_robinhood",
-   "verdict": "wait",
-   "reason": "pools=400・エラー1と取得は健全だが機会0、他者裁定も0で現時点で拾える価格差がない。新チェーンで上場直後の変動待ちの段階。",
-   "next_check": "V2ペア16万のうち流動性のある上位のみに絞り、機会が出るか数日観察"
+   "verdict": "fix",
+   "reason": "polls 0・pools 0・errors 1 で RPC 不通、機会ゼロ。チェーン自体は魅力的だが観測が始まっていない。",
+   "next_check": "RPC 復旧と Uniswap アドレス検出、others_arb_tx の計測開始を確認"
   },
   {
    "bot": "arb_paper_soneium",
-   "verdict": "fix",
-   "reason": "opps=177あるが全てmodel_onlyでverified=0、max_best_usdが0.008ドルと推定純益がガス代に届かない。推定が過大な典型で、検算前の数字は信用できない。",
-   "next_check": "QuoterV2で検算できるプールを増やし、verifiedでプラスが残るか確認"
+   "verdict": "wait",
+   "reason": "pools 57 と検出は動き opps 3 だが、sum_best_usd 0.008 ドルと極小で verified 0、others_arb_tx 0 で競争も不明。推定純益がガス代を超える証拠が無い。",
+   "next_check": "QuoterV2 で検算した verified_polls がプラスで出るか、others_arb_tx が観測できるか"
   },
   {
    "bot": "atomic_arb_arb1",
-   "verdict": "fix",
-   "reason": "pollsは回っているが機会0で、直近はRPC接続拒否のエラー。基準データとして動いていない可能性が高い。",
-   "next_check": "RPC接続を復旧し、Arbitrumで既知の裁定が観測できるか（他者arbの検出）を確認"
+   "verdict": "demote",
+   "reason": "111 回ポーリングして opps 0・verified 0 で、競合の多い Arbitrum で機会を一度も拾えていない。基準データとしても見込みが無い。",
+   "next_check": "他チェーンで機会が出るかの比較対象としてのみ残し、Arbitrum は打ち切りを検討"
   },
   {
    "bot": "auction_paper_comet",
    "verdict": "wait",
-   "reason": "全24市場でselling=trueだがinventory_usdがほぼ0でshotが一度も出ていない。在庫が積まれる清算後のタイミング待ちで、現状は機会そのものが無い。",
-   "next_check": "大口清算の直後にinventory_usdが積み上がるか、数日分のabsorb後に再確認"
+   "reason": "全 24 市場で selling だが inventory_usd がほぼ 0（最大 0.07 ドル）で shot が一度も出ていない。機会（在庫）待ちの状態。",
+   "next_check": "清算後に inventory_usd が min_value_usd 20 ドルを超える市場が出るか、そのとき still_open が残るか"
   },
   {
    "bot": "keeper_paper_aura",
    "verdict": "fix",
-   "reason": "全チェーンでpools=0・claimable_ok=0で、ゲージの読み方かBoosterアドレスが誤っている可能性。機会を測る以前の状態。",
-   "next_check": "BoosterLiteのアドレスとgauge claimable_tokensの読み方を検証し、pools>0にする"
+   "reason": "全チェーンで pools 0・claimable_ok 0・earmarks_seen 0 で、ゲージ読み取りが機能していない。機会以前に計測が壊れている。",
+   "next_check": "BoosterLite のプール列挙と claimable_tokens の読み方が正しいか、pools>0 になるか確認"
   },
   {
    "bot": "keeper_paper_beefy",
    "verdict": "promote",
-   "reason": "baseでshots=2・still_open=2・best_net_usd=114ドルと推定純益がプラスで誰にも取られておらず、optimism/bscでも小さいがプラス。callreward_okも全チェーンで読めている。",
-   "next_check": "baseの114ドルがcallRewardの実額か（過大推定でないか）をオンチェーンで1件検算し、live化のガス上限を確認"
+   "reason": "base で shots 2・best_net_usd 118 ドル・still_open 1（taken_lag 2701 秒）と、ガス控除後プラスの機会が複数回あり競争にも勝てる形。optimism/bsc でも小さいがプラスが出ている。",
+   "next_check": "base の seen_reward_usd 257 ドルが過大推定でないか（suspect 5 件の内訳）と、still_open が継続するか"
   },
   {
    "bot": "keeper_paper_convex",
-   "verdict": "wait",
-   "reason": "claimable_ok=460と読みは健全でbest_net_usd=27ドルだが、cycles=1でshotは0、RPCエラーで継続観測できていない。機会が複数回出るか未確認。",
-   "next_check": "RPCを復旧して数サイクル回し、shotが出てstill_openが残るか確認"
+   "verdict": "fix",
+   "reason": "claimable_ok 460・best_net_usd 27 ドルと素材は良いが、errors 6 で disabled になり IncompleteRead で停止している。",
+   "next_check": "RPC の IncompleteRead を解消して cycles を重ね、shot が出て still_open が残るか確認"
   },
   {
    "bot": "keeper_paper_pegkeeper",
    "verdict": "wait",
-   "reason": "全keeperでgross_usd=0・est_lp=0で、crvUSDがペッグからずれておらず機会が無い。net_usdは常にマイナスで現状は見込み薄だが、待ち条件は明確。",
-   "next_check": "crvUSDが0.1%以上ずれる時間帯があるか、数日分のgross_usdを観測"
+   "reason": "gross_usd が全 keeper で 0・est_lp 0 で、peg が動いておらず機会が来ていない。net は -0.77 ドルで現状は赤字。",
+   "next_check": "crvUSD が 0.1% 以上ずれて gross_usd がガス代を超える時間が来るか"
   },
   {
    "bot": "keeper_probe_equilibria",
-   "verdict": "fix",
-   "reason": "earmarkIncentive=50と読めるがFEE_DENOMINATOR=nullで報酬額が計算できず、arbitrumはアーカイブRPCエラー。測定段階として未完成。",
-   "next_check": "FEE_DENOMINATORの読み方を直し、sonic/plasmaでestimate_earmarkが通るプールの報酬額を算出"
+   "verdict": "wait",
+   "reason": "probe は has_code true・incentive 50 で呼べるが、txs 0 で実測がまだ無い測定段階。",
+   "next_check": "RPC 復旧後に earmarkRewards の実呼び出し（txs・top_callers）が観測できるか"
   },
   {
    "bot": "liq_monitor_eth",
    "verdict": "wait",
-   "reason": "1.1日スキャンで清算0件、HF<1.05が10件と機会待ちの状態。監視自体は動いており、価格変動待ちが妥当。",
-   "next_check": "HF<1.05の10件が実際に清算されるか、数日間の清算発生を観測"
+   "reason": "1.1 日スキャンで liquidations 0・liquidators 0、HF<1.05 が 10 件あるのみ。清算機会そのものがまだ来ていない。",
+   "next_check": "HF<1.05 の 10 件が実際に HF<1 へ落ちるか、金曜再開の窓で清算が出るか"
   },
   {
    "bot": "liq_paper_aave",
+   "verdict": "wait",
+   "reason": "arbitrum と polygon で open 2 件ずつ・est_net_open 23.9/59.4 ドルと正の shot があるが、lost 0 で競争の実測がまだ。",
+   "next_check": "open の shot が taken されるか、その lag と winners の分散を確認"
+  },
+  {
+   "bot": "liq_paper_euler",
    "verdict": "fix",
-   "reason": "arbitrum/polygonでpositive_open=1・est_net約24〜29ドルと機会はあるが、大半のチェーンがRPC接続拒否でエラー続出し観測が不完全。",
-   "next_check": "RPCを復旧し、open shotが実際に数分残るか（他者に取られないか）を確認"
+   "reason": "全チェーンで n_accounts 0・n_borrowing 0 で借り手の洗い出しが動いておらず、backfill も 12 日止まり。",
+   "next_check": "EVC の Borrow イベントから n_borrowing>0 になるか、RPC 復旧後に backfill が進むか"
   },
   {
    "bot": "liq_paper_morpho",
-   "verdict": "fix",
-   "reason": "Ethereumでshots=8全てbad_debt・positive_open=0で、新規HF<1はほぼ回収不能債。機会の質が悪く、bad_debt除外の判定が要る。",
-   "next_check": "bad_debtを除いたpositive shotが他チェーン（HyperEVM等）で出るか確認"
+   "verdict": "wait",
+   "reason": "Ethereum で shots 13 だが全て bad_debt で positive 0、est_net_open -30 ドル。新規 HF<1 がほぼ不良債権で機会になっていない。",
+   "next_check": "shots_positive が出るか、HyperEVM 等の near_hf_1_05 が HF<1 に落ちて正の純益になるか"
   },
   {
    "bot": "liq_paper_morpho_hilif",
    "verdict": "fix",
-   "reason": "全チェーンでshots=0かつGraphQLのtransactionsフィールドでエラー、清算観測自体が失敗している。",
-   "next_check": "Morpho APIのスキーマに合わせてクエリを修正し、liqs_seen>0になるか確認"
+   "reason": "blue_error で chainId 14 が unsupported、robinhood/flare/hyperevm は no_morpho_address で全チェーン shots 0。API とアドレス解決が壊れている。",
+   "next_check": "Morpho API の chainId 指定を修正し、robinhood の市場アドレスを解決して shots が出るか"
   },
   {
    "bot": "liq_window_gold",
-   "verdict": "demote",
-   "reason": "gold_positions=0でMorphoに金担保の借り手がおらず、stressも全0。窓の設計以前に市場が存在しない。",
-   "next_check": "AaveのPAXG等、金担保の借り手がいる市場へ対象を移すか判断"
+   "verdict": "wait",
+   "reason": "gold_positions 0・stress 全 0 で Morpho に金担保の借り手がおらず、窓の機会が存在しない。",
+   "next_check": "Morpho に PAXG/XAUt 担保の借り手が現れるか、無ければ Aave の PAXG 市場へ移す"
   },
   {
    "bot": "redeem_paper_liquity2",
    "verdict": "wait",
-   "reason": "BOLDが1.0146ドルとプレミアムで割引が出ておらず、est_netは-204ドル。普段0件が正常で、割引発生待ちの段階。",
-   "next_check": "BOLDが0.6%以上割れる時間帯が数日で出るか、redeemersの競争を観測"
+   "reason": "stats が途中で切れており shots/redeemers の実測が確認できないが、償還は数日に1回と頻度が低い。",
+   "next_check": "bold_buy_px が rate+0.1% を下回る時間が出るか、redeemers が少数で still_open が残るか"
   }
  ],
- "summary": "明確にプラス機会を複数回拾えているのはkeeper_paper_beefy（baseでstill_openのまま114ドル）のみで、promoteはこれだけ。多くはRPC不通・スキーマ違い・ゲージ読み違いで機会を測れていない（fix）、または市場に機会が無い待ち状態（wait）。soneiumはopps=177でも全てmodel_onlyで推定純益がガス代未満、gold窓は借り手ゼロで見込みなし。",
- "at": 1797179040,
+ "summary": "大半の bot は RPC 不通・プール検出 0・借り手洗い出し 0 で機会を観測できておらず、まず fix が必要。promote に値するのは keeper_paper_beefy のみで、base で複数回のプラス機会と still_open が確認できた。soneium・comet・pegkeeper・各清算 bot は機会待ちで、推定純益がガス代を超える証拠がまだ無い。",
+ "at": 1797182126,
  "model": "deepseek-chat",
  "usage": {
-  "prompt_tokens": 25390,
-  "completion_tokens": 1796,
-  "total_tokens": 27186,
+  "prompt_tokens": 25117,
+  "completion_tokens": 1948,
+  "total_tokens": 27065,
   "prompt_tokens_details": {
-   "cached_tokens": 896
+   "cached_tokens": 768
   },
-  "prompt_cache_hit_tokens": 896,
-  "prompt_cache_miss_tokens": 24494
+  "prompt_cache_hit_tokens": 768,
+  "prompt_cache_miss_tokens": 24349
  }
 }
