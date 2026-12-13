@@ -1,4 +1,4 @@
-# arbitrum 0xd7cca20cdfe3755cd0b449422b2c8c20e239e846（scout: ds_scout_dex_swap_arbitrum、2026-12-14 08:14 JST 更新）
+# arbitrum 0xd7cca20cdfe3755cd0b449422b2c8c20e239e846（scout: ds_scout_dex_swap_arbitrum、2026-12-14 08:30 JST 更新）
 
 - 手口：multi-hop DEX swap (Uniswap v3-style Swap + Transfer accounting)（呼び出し先 ）
 - 直近24時間：2 回、推定利益 1675.77 ドル、平均ガス代 0.04644 ドル
