@@ -1,0 +1,19 @@
+name: ds_scout_dex_swap_base
+kind: scout
+enabled: true
+interval_sec: 300
+chain: base
+lane: research
+caller_header: ds_scout_dex_swap_base
+what: "Base の Uniswap v3 型 Swap を research レーンで読み、同一 tx で3回以上スワップし、tx 前後の WETH+USDC 純増（実測ガス差引後）がプラスの送信者を繰り返し出現で拾う（アトミック裁定/MEV の稼ぎ手の特定）"
+returns: "earners[{chain,address,method,count_24h,est_profit_usd_24h,gas_usd_avg,speed_race,evidence_tx}] と opportunities/est_net_usd/positive/errors"
+expectation:
+  estimate: "1 step で strong(3スワップ以上)の tx が数件〜25件。24h で WETH/USDC 純増プラスの稼ぎ手が 5〜50 アドレス"
+  good: "est_profit_usd_24h>0 の earners が5件以上、かつ同じアドレスが count_24h>=5 で再現する"
+  bad: "earners 0、または全員 est_profit_usd_24h<=0（純増がガス負け）"
+  waiting_for: "Base の裁定が出る時間帯。平常でも WETH/USDC 循環裁定は 1日 $2,000〜5,000（notes/earners/base-atomicarb-ranks）"
+  compare_metric: "earners 件数 / est_profit_usd_24h 上位 / speed_race=yes の割合。変更前（Dune 集計のみ・アドレス不明）→ 変更後（個別アドレス・実測純増）"
+limits:
+  sends_tx: false
+  keys: false
+  imports: "json,time,requests,Crypto.Hash のみ"
