@@ -1,0 +1,20 @@
+name: ds_scout_dex_swap_ethereum
+kind: scout
+author: deepseek
+chain: ethereum
+lane: research
+interval_sec: 900
+enabled: true
+created_at: '2026-12-14T09:10:00+09:00'
+method: >-
+  research/ethereum の中継で Uniswap V2/V3 の Swap ログを読み、複数プールをまたぐ tx について
+  tx.from（だめなら呼び出し先の契約）のネイティブ残高増分＋receipt の ERC20 Transfer 純増×実価格
+  −実測ガス を利益として測り、24h で利益が積み上がる主体を earners に出す scout。
+earner_evidence: scout のため無し（調査対象のイベントは why に記載）
+expectation:
+  expected: 24h で earners 1 件以上（est_profit_usd_24h が 1 ドル超）、analyzed 2 件以上
+  good: 24h で earners 2 件以上、かつ est_profit_usd_24h が 10 ドル超の主体が 1 つ以上
+  bad: 3 回続けて earners 0 件（getLogs が常に失敗、または全 tx が est 0 以下）
+  waiting_for: Ethereum 本体の MEV・アトミック裁定 bot が、Swap ログつき tx で残高に利益を残すこと
+  compare: earners 件数（前 0）・positive/opportunities 比・est_net_usd 合計・gas_usd_avg・logs_errors
+notes: notes/2026-12-14-0910-scout-dex-ethereum.md
