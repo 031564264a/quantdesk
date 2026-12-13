@@ -3,81 +3,105 @@
   {
    "bot": "arb_paper_celo",
    "verdict": "fix",
-   "reason": "polls=1・errors=1でRPCの範囲制限（100ブロック超不可）によりSwapログが取れず、pools=16でも機会判定が一度も走っていない。機会の有無を測る以前にデータ取得が壊れている。",
-   "next_check": "無料RPCの100ブロック制限を回避する設定（chunk縮小・有料RPC）に直し、polls_with_oppとothers_arb_txが1日分溜まるか確認"
+   "reason": "stats は polls 0・pools 0 で RPC 接続エラー、runner 側では pools 16・others_arb_tx 20 と動いており、機会1件・positive 0・誤差13で検証不能。",
+   "next_check": "RPC を dedicated node に切り替え、QuoterV2 で verified_polls が1日複数回出るか確認"
   },
   {
    "bot": "arb_paper_ink",
    "verdict": "fix",
-   "reason": "13回中8回エラーで同じRPC範囲制限に当たり、pools=80はあるのにopps=0・swap_logs=0で機会を一度も観測できていない。出来高2.4億ドルの市場で機会ゼロは取得不良の疑いが強い。",
-   "next_check": "RPC制限を解消した上でswap_logsとothers_arb_txが取れるか、V2/V3間の価格差が実際に検出されるか"
+   "reason": "polls 0・errors 32 で RPC 不通、runner では pools 80 だが others_arb_tx 0・機会0で市場の実在すら未確認。",
+   "next_check": "RPC 復旧後に others_arb_tx と verified_polls が出るか、Aero の裁定が Uniswap 側に残るか確認"
   },
   {
    "bot": "arb_paper_robinhood",
    "verdict": "wait",
-   "reason": "pools=400・swap_logs=440とデータは取れておりエラー0だが、opps=0で推定純益プラスの機会がまだ一度も出ていない。機会待ちの段階で、過大推定を疑う材料もまだ無い。",
-   "next_check": "数日分pollsを重ねてverified_polls（QuoterV2検算でガス控除後プラス）が複数回出るか、others_arb_txで競争相手の有無を確認"
+   "reason": "pools 400 と RPC は健全だが機会0・others_arb_tx 0 で、清算の活発さが DEX 裁定に繋がる証拠がまだ無い。",
+   "next_check": "others_arb_tx が観測され始め、verified_polls がプラスで出るか数日観察"
   },
   {
    "bot": "arb_paper_soneium",
-   "verdict": "fix",
-   "reason": "polls_with_opp=13・opps=39だが全てmodel_onlyでverified=0、max_best_usd=0.008と極小でガス代に届かず、推定純益プラスの機会が実質ゼロ。推定が過大な可能性を検算で潰せていない。",
-   "next_check": "QuoterV2で検算したverified_pollsでガス控除後プラスが1件でも出るか、出ないなら機会の閾値とガス見積りを見直す"
+   "verdict": "demote",
+   "reason": "機会37件すべて positive 0・max_best_usd 0.0082 で、ガス代を引くと常にマイナス、市場も出来高1.9万ドルと小さすぎる。",
+   "next_check": "Homelander フック以外に残る機会が本当にあるか、他チェーンへ資源を移す判断"
   },
   {
    "bot": "atomic_arb_arb1",
    "verdict": "wait",
-   "reason": "polls=13・pools=99でエラー0だがopps=0で、基準データとして機会がまだ観測されていない。競争に負けた記録も無く、判断材料が不足。",
-   "next_check": "数日分のpollsでoppsとverified_pollsが出るか、出た場合に同一循環が数ブロック残るか（即消え＝上位botに負け）を確認"
+   "reason": "polls 26・pools 99 で正常稼働だが機会0、基準データとしての役割は果たしている。",
+   "next_check": "大口スワップ後の数ブロックで機会が出るか、ガス控除後のプラスが複数回出るか継続観察"
+  },
+  {
+   "bot": "auction_paper_comet",
+   "verdict": "wait",
+   "reason": "selling は全市場 true だが inventory_usd がほぼ0で shot 0、在庫が積まれる局面を待つ段階。",
+   "next_check": "absorb 後に inventory_usd が min_value_usd を超える市場が出るか、小チェーンで still_open が残るか"
   },
   {
    "bot": "keeper_paper_aura",
    "verdict": "fix",
-   "reason": "全6チェーンでpools=0・claimable_ok=0・earmarks_seen=0で、ゲージの読み方かBoosterLiteアドレスが誤っており機会を一切検出できていない。",
-   "next_check": "Balancer child gaugeのclaimable_tokens読み取りとBoosterLiteアドレスを検証し、claimable_ok>0になるか確認"
+   "reason": "全チェーンで pools 0・claimable_ok 0・earmarks_seen 0 で、ゲージ読み取りか BoosterLite アドレスが誤っている疑い。",
+   "next_check": "Balancer child gauge の claimable_tokens が読めるか、earmarkIncentive と FEE_DENOMINATOR の実値を確認"
   },
   {
    "bot": "keeper_paper_convex",
    "verdict": "fix",
-   "reason": "convexはout of gasエラー4件でcycles=0、auraもclaimable_ok=0でshot・報酬とも一度も観測できていない。読み取り経路が壊れており判定不能。",
-   "next_check": "eth_callのガス上限を上げてclaimable_tokensが読めるか、earmarkIncentive/FEE_DENOMINATORから報酬額が算出できるか"
+   "reason": "convex は pools 461 だが cycles 0・errors 5、aura は RPC 不通で disabled、まだ一度も shot を評価できていない。",
+   "next_check": "RPC 復旧後に cycles が回り、best_net_usd がガス安時間帯にプラスになるか確認"
+  },
+  {
+   "bot": "keeper_paper_pegkeeper",
+   "verdict": "wait",
+   "reason": "gross_usd 常に0・best_net_usd -0.51 で、crvUSD が0.1%以上ずれる時間が来ていないだけの可能性。",
+   "next_check": "estimate_caller_profit がガス代を超える時間帯が出るか、週次で再確認"
   },
   {
    "bot": "keeper_probe_equilibria",
    "verdict": "wait",
-   "reason": "probeはhas_code=true・earmarkIncentive=50でsonic/plasmaはestimate_earmarkが通り呼び出し可能だが、txs=0で実呼び出しの競争状況が未測定。測定専用の第1段階として妥当。",
-   "next_check": "ログ取得の100ブロック制限を直してtop_callersとtxsを1日分集め、競争が少なく報酬がガスを超えるチェーンがあるか確認"
+   "reason": "probe は has_code true・earmarkIncentive 50 と読めるが txs 0・estimate に forbidden があり、測定期間が不足。",
+   "next_check": "1日分の earmarkRewards 呼び出し元とガス代を集め、sonic・plasma で誰でも呼べるか確認"
   },
   {
    "bot": "liq_monitor_eth",
    "verdict": "wait",
-   "reason": "scanned_days=1.1でliquidations=0、near_liquidation_hf_lt_1_05=10と監視は動いているが清算イベントがまだ発生していない。機会待ちで判断材料不足。",
-   "next_check": "数日〜数週間スキャンを続け、清算発生時にliquidatorsの集中度とガス控除後純益がプラスか確認"
+   "reason": "1.1日走査で清算0・liquidators 0、HF<1.05 が10件あるので機会待ちの段階。",
+   "next_check": "HF<1.05 の10件が実際に清算されるか、金担保の清算が月曜再開に集中するか"
   },
   {
    "bot": "liq_paper_aave",
    "verdict": "fix",
-   "reason": "ethereum/base/optimism等でRPC接続エラーが多発しshots=0、arbitrum/polygonでopen=2・est_net_open_usd=23〜29と推定プラスが出ても検算・回収が未確認で過大推定を否定できない。",
-   "next_check": "RPC接続を安定させ、open shotが実際に清算されず残るか（lost_block_lag）と推定純益がガス・フラッシュ手数料控除後もプラスか検算"
+   "reason": "arbitrum・polygon で open 2件・est_net_open 23〜29ドルと正の機会があるのに lost 0・winners 空で、追跡が機能していない疑い。",
+   "next_check": "open の2件が実際に清算されたか、winners が記録されるよう RPC とログ追跡を修正"
   },
   {
    "bot": "liq_paper_morpho",
+   "verdict": "fix",
+   "reason": "Ethereum で shots 6 すべて bad_debt・positive 0、baseline 1366 中 bad_debt 1338 と HF<1 の大半が回収不能で、機会の定義が実態と合っていない。",
+   "next_check": "near_hf_1_05 の442件が実際に HF<1 へ落ちるか、bad_debt を除いた positive shot が出るか"
+  },
+  {
+   "bot": "liq_window_gold",
+   "verdict": "demote",
+   "reason": "gold_positions 0・stress 全0で、Morpho に金担保の借り手が存在せず窓を待っても機会が生まれない。",
+   "next_check": "Aave の PAXG 等へ対象を移すか、Morpho の金市場ができるまで休止"
+  },
+  {
+   "bot": "redeem_paper_liquity2",
    "verdict": "wait",
-   "reason": "baseline_bad_debtが大半（Ethereum 1338/1366等）で新規HF<1のshotは1件のみ・positive_open=0、機会自体がまだほぼ来ていない。",
-   "next_check": "価格下落時にshots_positiveとpositive_openが増えるか、Robinhood/Flare等の少数清算チェーンでopen shotが残るか確認"
+   "reason": "bold_buy_px 1.0146 で割引ではなくプレミアム、est_net -204ドルで普段0件が正常な状態。",
+   "next_check": "BOLD が 1−rate−0.1% を下回る時間が出るか、redeemers が少数か継続観察"
   }
  ],
- "summary": "全体にRPCの100ブロック制限や接続エラーで機会を観測できていないbotが多く、まずfixでデータ取得を直す段階。soneiumはoppsは出るが全てmodel_onlyで純益がガスに届かず過大推定の疑いが強い。robinhood・arb1・equilibria・清算系は機会待ちで、promoteに足る『プラス機会が複数回かつ競争に勝てた』証拠はまだ無い。",
- "at": 1797168623,
+ "summary": "大半の bot は RPC 不通か機会0で、paper で勝った回数ではなく機会を拾えたかの証拠がまだ揃っていない。soneium と gold は市場自体が小さく見込み薄で demote、celo・ink・convex・aave・morpho は読み取りか追跡の不具合で fix。robinhood・arb1・comet・pegkeeper・equilibria・monitor・liquity2 は機会待ちで wait。",
+ "at": 1797175440,
  "model": "deepseek-chat",
  "usage": {
-  "prompt_tokens": 15627,
-  "completion_tokens": 1464,
-  "total_tokens": 17091,
+  "prompt_tokens": 22651,
+  "completion_tokens": 1569,
+  "total_tokens": 24220,
   "prompt_tokens_details": {
    "cached_tokens": 768
   },
   "prompt_cache_hit_tokens": 768,
-  "prompt_cache_miss_tokens": 14859
+  "prompt_cache_miss_tokens": 21883
  }
 }
