@@ -1,8 +1,8 @@
 """liq_paper_morpho：Morpho Blue 清算の paper 運用（全チェーン）。
 
 実資金は使わない。Morpho 公式 API（GraphQL）から、全チェーンの「ヘルスファクター < 1 の借り手」を取得し、
-「撃っていたら」の模擬送信を記録する。その後、同じ API の清算取引で結末を判定する。
-  - lost      : 他の清算者が先に取った（何秒後か、誰か）
+「撃っていたら」の模擬送信を記録する。その後、消えたポジションを照会して結末を判定する（API に清算取引の一覧が無いため）。
+  - lost      : 他の清算者が先に取った（担保と借入が減って一覧から消えた。何秒以内か）
   - open      : 10 分たっても誰も取らず HF < 1 のまま → 競争の少ない機会の候補
   - recovered : 誰も清算せず HF が 1 以上に戻った
 推定純益 = 返済額 × (LIF − 1) − ガス代（チェーンごとの目安）。LIF = min(1.15, 1 / (1 − 0.3 × (1 − LLTV)))。
@@ -30,14 +30,12 @@ GAS_USD_DEFAULT = 0.10
 
 Q_POS = """query($skip:Int!){ marketPositions(first:1000, skip:$skip, orderBy: BorrowShares, orderDirection: Desc,
   where:{healthFactor_lte:1.0}) { items {
-    healthFactor user{address} market{uniqueKey lltv morphoBlue{chain{id network}}
+    healthFactor user{address} market{marketId lltv morphoBlue{chain{id network}}
       loanAsset{symbol} collateralAsset{symbol}}
     state{borrowAssetsUsd collateralUsd} } } }"""
-Q_LIQ = """query($ts:Int!,$skip:Int!){ transactions(first:500, skip:$skip, orderBy: Timestamp, orderDirection: Desc,
-  where:{type_in:[MarketLiquidation], timestamp_gte:$ts}) { items {
-    hash timestamp chain{id network} user{address}
-    data{ ... on MarketLiquidationTransactionData { liquidator repaidAssetsUsd seizedAssetsUsd badDebtAssetsUsd
-      market{uniqueKey} } } } } }"""
+Q_USER = """query($users:[String!],$chains:[Int!]){ marketPositions(first:1000,
+  where:{userAddress_in:$users, chainId_in:$chains}) { items {
+    user{address} market{marketId} state{borrowAssetsUsd collateralUsd} } } }"""
 Q_WATCH = """{ marketPositions(first:1000, where:{healthFactor_lte:1.05, healthFactor_gte:1.0}) {
   items { market{morphoBlue{chain{id network}}} state{borrowAssetsUsd} } } }"""
 
@@ -76,7 +74,7 @@ def log_event(ev):
 
 
 def main():
-    state = load(HERE / "state.json", {"open": {}, "last_liq_ts": int(time.time()) - 3600, "dust": 0})
+    state = load(HERE / "state.json", {"open": {}})
     stats = load(HERE / "stats.json", {"chains": {}, "errors": 0})
     print(json.dumps({"event": "start", "mode": "paper", "source": API}), flush=True)
     while True:
@@ -97,13 +95,13 @@ def main():
                 coll = float(st.get("collateralUsd") or 0)
                 m = p["market"]
                 chain = m["morphoBlue"]["chain"]
-                key = f'{chain["id"]}:{m["uniqueKey"]}:{p["user"]["address"].lower()}'
+                key = f'{chain["id"]}:{m["marketId"]}:{p["user"]["address"].lower()}'
                 seen.add(key)
                 cs = stats["chains"].setdefault(chain["network"], {"chain_id": chain["id"], "shots": 0, "lost": 0,
                                                                    "open": 0, "recovered": 0, "positive_open": 0,
                                                                    "est_net_open_usd": 0.0, "est_net_lost_usd": 0.0,
                                                                    "dust": 0, "winners": {}, "lost_lag_sec": [],
-                                                                   "liquidations_seen": 0, "near_hf_1_05": 0})
+                                                                   "near_hf_1_05": 0})
                 if debt < MIN_DEBT_USD:
                     continue
                 if key in state["open"]:
@@ -120,54 +118,43 @@ def main():
                 f = lif(lltv)
                 repay = min(debt, coll / f) if coll > 0 else 0.0
                 net = round(repay * (f - 1) - GAS_USD.get(chain["id"], GAS_USD_DEFAULT), 2)
-                state["open"][key] = {"t": now, "est_net": net, "chain": chain["network"]}
+                state["open"][key] = {"t": now, "est_net": net, "chain": chain["network"], "coll": round(coll, 2),
+                                      "debt": round(debt, 2)}
                 cs["shots"] += 1
                 log_event({"t": int(now), "chain": chain["network"], "event": "shot", "key": key,
                            "hf": p.get("healthFactor"), "debt_usd": round(debt, 2), "coll_usd": round(coll, 2),
                            "lltv": lltv, "lif": round(f, 4), "repay_usd": round(repay, 2), "est_net": net,
                            "pair": f'{(m.get("collateralAsset") or {}).get("symbol")}/{(m.get("loanAsset") or {}).get("symbol")}'})
-            # 2) 清算取引 → 結末（他者に先を越された）
-            liqs, skip = [], 0
-            ts0 = state["last_liq_ts"]
-            while True:
-                page = gql(Q_LIQ, {"ts": ts0, "skip": skip})["transactions"]["items"]
-                liqs += page
-                if len(page) < 500 or skip >= 2000:
-                    break
-                skip += 500
-            for t in liqs:
-                d = t.get("data") or {}
-                if not d.get("market"):
-                    continue
-                key = f'{t["chain"]["id"]}:{d["market"]["uniqueKey"]}:{t["user"]["address"].lower()}'
-                cs = stats["chains"].setdefault(t["chain"]["network"], {"chain_id": t["chain"]["id"], "shots": 0,
-                    "lost": 0, "open": 0, "recovered": 0, "positive_open": 0, "est_net_open_usd": 0.0,
-                    "est_net_lost_usd": 0.0, "dust": 0, "winners": {}, "lost_lag_sec": [], "liquidations_seen": 0,
-                    "near_hf_1_05": 0})
-                if t["hash"] in state.setdefault("seen_tx", []):
-                    continue
-                state["seen_tx"] = (state["seen_tx"] + [t["hash"]])[-3000:]
-                cs["liquidations_seen"] += 1
-                if key in state["open"]:
-                    sh = state["open"].pop(key)
-                    who = (d.get("liquidator") or "").lower()
-                    cs["lost"] += 1
-                    cs["est_net_lost_usd"] = round(cs["est_net_lost_usd"] + sh["est_net"], 2)
-                    cs["winners"][who] = cs["winners"].get(who, 0) + 1
-                    cs["lost_lag_sec"] = (cs["lost_lag_sec"] + [int(t["timestamp"] - sh["t"])])[-200:]
-                    log_event({"t": int(now), "chain": t["chain"]["network"], "event": "lost", "key": key,
-                               "winner": who, "lag_sec": int(t["timestamp"] - sh["t"]), "est_net": sh["est_net"],
-                               "repaid_usd": d.get("repaidAssetsUsd"), "seized_usd": d.get("seizedAssetsUsd")})
-                state["last_liq_ts"] = max(state["last_liq_ts"], int(t["timestamp"]) - 60)
-            # 3) HF が 1 以上に戻った（API の一覧から消えた）開いている模擬送信
-            for key in [k for k in state["open"] if k not in seen]:
-                sh = state["open"][key]
-                if now - sh["t"] > 300:  # 清算取引の反映待ちを 5 分見てから判定
-                    state["open"].pop(key)
+            # 2) 一覧から消えた模擬送信の結末：API に清算取引の照会が無いので、ポジションを照会して判定する。
+            #    担保が大きく減っていれば「他者が清算した（lost）」、担保がほぼ残っていれば「回復（recovered）」。
+            gone = [k for k in state["open"] if k not in seen and now - state["open"][k]["t"] > 120]
+            by_chain = {}
+            for k in gone:
+                cid, mkt, user = k.split(":")
+                by_chain.setdefault(int(cid), []).append((k, mkt, user))
+            for cid, lst in by_chain.items():
+                users = list({u for _, _, u in lst})[:500]
+                now_pos = {}
+                for p in gql(Q_USER, {"users": users, "chains": [cid]})["marketPositions"]["items"]:
+                    kk = f'{cid}:{p["market"]["marketId"]}:{p["user"]["address"].lower()}'
+                    now_pos[kk] = p
+                for k, mkt, user in lst:
+                    sh = state["open"].pop(k)
                     cs = stats["chains"].get(sh["chain"])
+                    st2 = (now_pos.get(k) or {}).get("state") or {}
+                    coll_now = float(st2.get("collateralUsd") or 0)
+                    debt_now = float(st2.get("borrowAssetsUsd") or 0)
+                    liquidated = coll_now < sh.get("coll", 0) * 0.9 and debt_now < sh.get("debt", 0) * 0.95
+                    ev = "lost" if liquidated else "recovered"
                     if cs:
-                        cs["recovered"] += 1
-                    log_event({"t": int(now), "chain": sh["chain"], "event": "recovered", "key": key})
+                        cs[ev] += 1
+                        if liquidated:
+                            cs["est_net_lost_usd"] = round(cs["est_net_lost_usd"] + sh["est_net"], 2)
+                            cs["lost_lag_sec"] = (cs["lost_lag_sec"] + [int(now - sh["t"])])[-200:]
+                    log_event({"t": int(now), "chain": sh["chain"], "event": ev, "key": k, "est_net": sh["est_net"],
+                               "coll_before": sh.get("coll"), "coll_now": round(coll_now, 2),
+                               "debt_before": sh.get("debt"), "debt_now": round(debt_now, 2),
+                               "within_sec": int(now - sh["t"])})
             # 4) 清算間近（1.00〜1.05）の借り手数（チェーン別）
             if now - state.get("last_watch", 0) > 900:
                 state["last_watch"] = now
