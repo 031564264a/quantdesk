@@ -178,3 +178,11 @@ def test_beefy_step_shot_then_taken(monkeypatch, tmp_path):
     cs = st["stats"]["base"]
     assert cs["taken"] == 1 and cs["taken_lag_sec"] == [900] and cs["harvests_seen"] == 1
     assert cs["harvesters"] == {"0x" + "ab" * 20: 1} and cs["seen_reward_usd"] == pytest.approx(0.3)
+
+def test_morpho_hilif_quoter_without_code_is_error(monkeypatch):
+    pytest.importorskip("Crypto")
+    pytest.importorskip("eth_abi")
+    m = load("liq_paper_morpho_hilif")
+    monkeypatch.setattr(m, "rpc", lambda chain, method, params: "0x")
+    with pytest.raises(RuntimeError):
+        m.best_quote("base", "0x" + "11" * 20, "0x" + "22" * 20, "0x" + "33" * 20, 10**18)

@@ -1,14 +1,14 @@
 name: liq_paper_morpho_hilif
 author: earner/claude-opus
 category: liquidation
-chain: "robinhood（QuoterV2 で売却額を検算）, flare・hyperevm（式だけ＝model_only。DEX の Quoter 未確認）"
+chain: "robinhood・base（QuoterV2 で売却額を検算）, flare・hyperevm（式だけ＝model_only。DEX の Quoter 未確認）"
 runner_unit: true
 balance_usd: 0            # paper のみ。署名鍵を持たない
 max_loss_usd: 0.5         # 本番化するなら Morpho flashLoan → liquidate → 担保売却 → 返済を1取引にし、利益が出なければ revert。失うのはガス代だけ（ガス上限）
 guarantor: flashloan_revert
 legal: "Calls Morpho Blue's public liquidate() on positions that the protocol itself marks unhealthy (HF < 1). No other user's transaction is targeted or reordered; no oracle is influenced."
 source: "Morpho 公開 API（api.morpho.org/graphql）、Uniswap/sdks sdk-core src/addresses.ts（Robinhood の QuoterV2）"
-earner_evidence: "Dune 4216704 の保存済み結果（2026-09-12〜11-12）：Robinhood の Morpho wsNET/USDG(LLTV 62.5%, LIF 12.7%) で 0x3586aa1d… が 106 回・約2.4万ドル、同市場 289 回を 62 者が分け合い、同じ分に2者以上は 190 分中 15 分。notes/earners/robinhood-0x3586aa1d.md"
+earner_evidence: "Dune 4216704 の保存済み結果（2026-09-12〜11-12）：Robinhood の Morpho wsNET/USDG(LLTV 62.5%, LIF 12.7%) で 0x3586aa1d… が 106 回・約2.4万ドル、同市場 289 回を 62 者が分け合い、同じ分に2者以上は 190 分中 15 分。notes/earners/robinhood-0x3586aa1d.md。Base の LLTV 62.5% 市場（cbXRP・SOL・cbZEC 等）は 10/13〜11/12 に 4,345 回・理論ボーナス約130万ドル・清算者 224（notes/earners/base-0x9cbb82b9.md ほか）"
 assumptions: {max_lltv: 0.80, min_debt_usd: 5, gas_usd: 0.05, interval_sec: 300}
 expectation:
   ev_usd_per_event: 15

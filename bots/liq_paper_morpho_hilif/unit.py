@@ -32,6 +32,8 @@ MIN_DEBT_USD = 5.0
 # chain_id: (中継のチェーン名, 1回の清算のガス代の目安 USD, QuoterV2 or None)
 CHAINS = {
     4663: ("robinhood", 0.05, "0x33e885ed0ec9bf04ecfb19341582aadcb4c8a9e7"),  # Uniswap sdk-core addresses.ts（ROBINHOOD）
+    8453: ("base", 0.03, "0x3d4e44eb1374240ce5f1b871ab261cd16335b76a"),  # Uniswap 公式 docs の Base deployments（QuoterV2）。
+    # Base の cb*（cbXRP・cbDOGE 等）は Aerodrome が主な売り場の可能性 → Uniswap に無ければ no_liquidity が過小評価になる
     14: ("flare", 0.05, None),       # DEX の Quoter は未確認 → model_only
     999: ("hyperevm", 0.05, None),
 }
@@ -79,8 +81,16 @@ def rpc(chain, method, params):
     return j["result"]
 
 
+_HAS_CODE = {}
+
+
 def best_quote(chain, quoter, t_in, t_out, amount_in):
-    """QuoterV2 の 4 手数料帯で一番多く受け取れる量（無ければ 0）。"""
+    """QuoterV2 の 4 手数料帯で一番多く受け取れる量（プールが無ければ 0）。
+    Quoter にコードが無い（アドレス違い）なら例外にする（no_liquidity と取り違えないため）。"""
+    if quoter not in _HAS_CODE:
+        _HAS_CODE[quoter] = rpc(chain, "eth_getCode", [quoter, "latest"]) not in ("0x", "0x0", None)
+    if not _HAS_CODE[quoter]:
+        raise RuntimeError(f"quoter {quoter} has no code on {chain}")
     best = 0
     for fee in V3_FEES:
         data = QUOTE + encode(["(address,address,uint256,uint24,uint160)"], [(t_in, t_out, amount_in, fee, 0)])
