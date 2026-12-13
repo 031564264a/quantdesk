@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 import os
 import re
 import threading
@@ -243,9 +244,30 @@ def http_send(p: Provider, payload: dict, timeout: float = 8.0):
     return r.json(), (time.monotonic() - t0) * 1000
 
 
+def providers_from_chains(existing: list) -> list:
+    """config/chains.json（tools/verify_chains.py が確かめたチェーン）から、まだ無いチェーンの提供元を足す。
+    dRPC は環境変数 DRPC_TEMPLATE の {net} をネットワーク名に置き換える。チェーン名は dRPC のネットワーク名。"""
+    path = Path(__file__).resolve().parents[2] / "config" / "chains.json"
+    if not path.exists():
+        return []
+    have = {c for p in existing for c in p.chains}
+    tpl = os.environ.get("DRPC_TEMPLATE", "")
+    out = []
+    for c in json.loads(path.read_text()):
+        net = c["net"]
+        if net in have:
+            continue
+        if c.get("drpc") and tpl:
+            out.append(Provider(f"drpc_{net}", [net], tpl.replace("{net}", net), 5, 3_000_000, ["paper", "research"]))
+        if c.get("publicnode"):
+            out.append(Provider(f"pn_{net}", [net], f"https://{net}-rpc.publicnode.com", 3, 3_000_000, ["paper", "research"]))
+    return out
+
+
 def build_router(cfg: dict) -> Router:
     rc = cfg["rpc"]
     ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"]) for d in rc["providers"]]
+    ps += providers_from_chains(ps)
     return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
 
 
