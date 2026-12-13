@@ -91,6 +91,13 @@ for f in deploy/qd-runner.service deploy/qd-bot-*.service; do
   cp $f /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now $n && echo "enabled $n"
   sleep 20   # 起動した bot のメモリが MemAvailable に反映されてから次を判定する（一度に全部起動して足りなくなるのを防ぐ）
 done
+# 100チェーン化：候補一覧か確認ツールが変わった（または未生成）なら、確認して config/chains.json を作り直す
+if [ ! -f $R/config/chains.json ] || echo "$CHANGED" | grep -q '^config/chains_candidates.txt\|^tools/verify_chains'; then
+  $U bash $R/tools/verify_chains.sh > $R/wiki/status/chains_verify.txt 2>&1 && cp $R/config/chains.json $R/wiki/status/chains.json
+  chown ubuntu:ubuntu $R/wiki/status/chains_verify.txt $R/wiki/status/chains.json 2>/dev/null
+  CHANGED="$CHANGED
+config/agentdesk.yaml"
+fi
 ct=$($U git log -1 --format=%ct -- quantdesk/agentdesk/rpc_relay.py config/agentdesk.yaml 2>/dev/null); ct=${ct:-0}
 st=$(started_at qd-relay); st=${st:-$ct}
 if echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
