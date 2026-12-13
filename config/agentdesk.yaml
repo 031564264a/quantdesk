@@ -41,3 +41,13 @@ rpc:
     - {name: bsc_public, chains: [bsc], url: "https://bsc-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
     - {name: gnosis_public, chains: [gnosis], url: "https://gnosis-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
     - {name: scroll_public, chains: [scroll], url: "https://scroll-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    # dRPC（無料枠は eth_getLogs 100ブロックまで → paper の読み取りだけに使う）
+    - {name: drpc_ethereum, chains: [ethereum], url: "${DRPC_ETHEREUM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: drpc_arbitrum, chains: [arbitrum], url: "${DRPC_ARBITRUM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: drpc_base, chains: [base], url: "${DRPC_BASE_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: drpc_optimism, chains: [optimism], url: "${DRPC_OPTIMISM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: drpc_polygon, chains: [polygon], url: "${DRPC_POLYGON_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: drpc_avalanche, chains: [avalanche], url: "${DRPC_AVALANCHE_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: drpc_bsc, chains: [bsc], url: "${DRPC_BSC_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: drpc_gnosis, chains: [gnosis], url: "${DRPC_GNOSIS_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    - {name: drpc_scroll, chains: [scroll], url: "${DRPC_SCROLL_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
