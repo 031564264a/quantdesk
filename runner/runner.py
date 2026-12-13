@@ -35,8 +35,25 @@ def load_unit(path):
     return mod
 
 
+def load_board():
+    """前回の成績表を読む。以前の版は {"board": {...}} を入れ子で重ねて保存していたので、すべての層から単位の成績を拾う。"""
+    if not OUT.exists():
+        return {}
+    try:
+        d = json.loads(OUT.read_text())
+    except Exception:  # noqa: BLE001
+        return {}
+    out = {}
+    while isinstance(d, dict):
+        for k, v in d.items():
+            if isinstance(v, dict) and "runs" in v and k not in out:
+                out[k] = v
+        d = d.get("board")
+    return out
+
+
 def main():
-    board = json.loads(OUT.read_text()) if OUT.exists() else {}
+    board = load_board()
     units, mtimes, next_run, running = {}, {}, {}, set()
     pool = ThreadPoolExecutor(max_workers=WORKERS)
     last_scan = 0
