@@ -75,7 +75,7 @@ def multicall(calls):
 
 def get_logs(topics, frm, to, state):
     """範囲を自動調整しながら eth_getLogs を分割取得する。"""
-    out, cur = [], frm
+    out, cur, busy = [], frm, 0
     step = state.get("log_step", 5000)
     while cur <= to:
         end = min(to, cur + step - 1)
@@ -83,11 +83,14 @@ def get_logs(topics, frm, to, state):
             out += rpc(RPC_LOGS, "eth_getLogs", [{"address": POOL, "topics": topics,
                                                    "fromBlock": hex(cur), "toBlock": hex(end)}])
             cur = end + 1
+            busy = 0
             step = min(20000, int(step * 1.3))
         except Exception as e:  # noqa: BLE001
-            if "no capacity" in str(e):
+            if "no capacity" in str(e) and busy < 2:   # 一時的な混雑は待つ。続くなら範囲を縮める
+                busy += 1
                 time.sleep(5)
                 continue
+            busy = 0
             if step <= 200:
                 raise
             step = max(200, step // 2)

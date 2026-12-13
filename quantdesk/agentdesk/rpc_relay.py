@@ -176,6 +176,14 @@ def http_send(p: Provider, payload: dict, timeout: float = 8.0):
         raise TimeoutError from e
     if r.status_code == 429:
         return {"error": {"code": 429, "message": "rate limited"}}, (time.monotonic() - t0) * 1000
+    if 400 <= r.status_code < 500:   # 範囲が大きすぎる等の要求側の誤り: 提供元を止めずに呼び出し元へ返す
+        try:
+            body = r.json()
+        except ValueError:
+            body = {"error": {"code": r.status_code, "message": r.text[:200]}}
+        if "error" not in body:
+            body = {"error": {"code": r.status_code, "message": str(body)[:200]}}
+        return body, (time.monotonic() - t0) * 1000
     r.raise_for_status()
     return r.json(), (time.monotonic() - t0) * 1000
 
