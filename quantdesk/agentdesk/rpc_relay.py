@@ -51,13 +51,16 @@ class Provider:
 
 class Router:
     def __init__(self, providers: list[Provider], reserve_for_live: float = 0.2,
-                 research_reserve_block: float = 0.5, cache_ttl: float = 2.0, clock=time.monotonic):
+                 research_reserve_block: float = 0.5, cache_ttl: float = 2.0, clock=time.monotonic,
+                 sleep=time.sleep, max_waits: int = 50):
         self.providers = providers
         self.reserve = reserve_for_live
         self.research_block = research_reserve_block
         self.cache_ttl = cache_ttl
         self.cache: dict = {}
         self.clock = clock
+        self.sleep = sleep
+        self.max_waits = max_waits
         self.lock = threading.Lock()
         self.usage = defaultdict(int)       # (lane, provider) -> calls
         self.denied = defaultdict(int)      # lane -> denied
@@ -88,6 +91,20 @@ class Router:
         cands.sort(key=lambda c: (c[0], c[1]), reverse=True)
         return cands[0][2]
 
+    def _only_rps_blocked(self, lane, chain) -> bool:
+        """枠・クールダウンは問題なく、1秒あたりの上限だけで断られているか。"""
+        now = self.clock()
+        for p in self.providers:
+            if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until:
+                continue
+            rem = p.remaining_frac()
+            if lane != "live" and rem <= self.reserve:
+                continue
+            if lane == "research" and rem < self.research_block:
+                continue
+            return True
+        return False
+
     def report_error(self, p: Provider, kind: str):
         p.errors[kind] += 1
         p.cooldown_until = self.clock() + COOLDOWN.get(kind, 30)
@@ -101,11 +118,19 @@ class Router:
                 self.cache_hits += 1
                 return hit[1]
         tried = set()
+        waits = 0
         while True:
             with self.lock:
                 p = self.pick(lane, chain)
-                if p is None or p.name in tried:
+                if p is None and waits < self.max_waits and self._only_rps_blocked(lane, chain):
+                    p = "wait"
+                elif p is None or p.name in tried:
                     return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": f"no capacity for lane {lane}"}}
+            if p == "wait":                      # 1秒あたりの上限だけが理由なら、少し待って送る
+                waits += 1
+                self.sleep(0.2)
+                continue
+            with self.lock:
                 tried.add(p.name)
                 p.window.append(self.clock())
                 p.used_month += 1

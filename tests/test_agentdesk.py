@@ -44,7 +44,7 @@ def test_router_lanes_cooldown_cache():
     t = [0.0]
     a = Provider("a", ["base"], "u", rps=100, monthly=100, lanes=["live", "paper", "research"])
     b = Provider("b", ["base"], "u", rps=100, monthly=100, lanes=["live", "paper", "research"])
-    r = Router([a, b], reserve_for_live=0.2, research_reserve_block=0.5, cache_ttl=2, clock=lambda: t[0])
+    r = Router([a, b], reserve_for_live=0.2, research_reserve_block=0.5, cache_ttl=2, clock=lambda: t[0], sleep=lambda s: None, max_waits=3)
     ok = {"jsonrpc": "2.0", "id": 1, "result": "0x1"}
     # a がレート制限 → クールダウンして b に回る
     res = r.call("paper", "base", "eth_blockNumber", [], fake_send({"a": {"error": {"code": 429}}, "b": ok}))
@@ -125,3 +125,17 @@ def test_cli_flow(tmp_path, monkeypatch):
     run("propose", "--kind", "money", "--title", "有料RPC $10/月", "--body", "遅延 250ms 短縮", "--by", "researcher/opus")
     run("answer", "1", "adopt")
     assert st.proposals("pending") == []
+
+
+def test_router_waits_when_only_rps_limited():
+    t = [0.0]
+    p = Provider("p", ["eth"], "u", rps=1, monthly=1000, lanes=["research"])
+
+    def sleep(sec):
+        t[0] += sec
+    r = Router([p], clock=lambda: t[0], sleep=sleep)
+    ok = {"jsonrpc": "2.0", "id": 1, "result": "0x1"}
+    send = lambda prov, payload: (ok, 1.0)  # noqa: E731
+    assert r.call("research", "eth", "eth_getLogs", [{"a": 1}], send)["result"] == "0x1"
+    assert r.call("research", "eth", "eth_getLogs", [{"a": 2}], send)["result"] == "0x1"   # 待ってから送れる
+    assert t[0] >= 1.0

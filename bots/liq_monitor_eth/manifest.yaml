@@ -1,0 +1,14 @@
+name: liq_monitor_eth
+author: earner/claude-opus
+category: liquidation
+chain: ethereum
+balance_usd: 0
+max_loss_usd: 1.0
+guarantor: flashloan_revert
+legal: "Liquidations of under-collateralized Aave v3 positions as the protocol intends, using a flash loan inside one reverting transaction. Uses only public protocol functions."
+source: "Aave v3 Ethereum Core, all reserves (gold collateral XAUT included)"
+expectation:
+  ev_usd_per_event: 5
+  good_signs: ["a collateral asset with few distinct liquidators and positive median net after gas", "liquidations clustered at predictable times (e.g. gold at the Monday reopen)"]
+  bad_signs: ["every asset dominated by one or two liquidators", "median net after gas near zero or negative"]
+  waiting_for: "price moves that push borrowers below HF 1 (continuous); for gold, the Monday reopen"
