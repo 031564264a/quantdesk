@@ -1,0 +1,17 @@
+name: keeper_probe_equilibria
+author: earner/claude-opus
+category: keeper
+chain: "ethereum, arbitrum, sonic, plasma (Equilibria pendleBooster)"
+runner_unit: true
+balance_usd: 0            # paper のみ。署名鍵を持たない。第1段階は測るだけで shot も出さない
+max_loss_usd: 1.0         # live 化しても失うのはガス代だけ（eth_estimateGas が通るものだけ、ガス上限付き）
+guarantor: gas_only
+legal: "Observes public Booster logs and probes the public earmarkRewards function with eth_estimateGas. Sends no transactions. Any later live version would only call the protocol's public keeper function."
+source: "Equilibria docs deployed-contracts（pendleBooster: Ethereum/Arbitrum 0x4D32…26bF、Sonic 0x9208…A3B8、Plasma 0xd6eC…d54f）"
+earner_evidence: "Dune の decoded テーブル equilibria_ethereum.pendleboostermainchain_call_earmarkrewards と equilibria_multichain.pendleboostersidechain_call_earmarkrewards（arbitrum・optimism）＝外部からの earmarkRewards 呼び出しが実在。報酬の割合・呼び出し元の人数は未確認 → この単位で測る"
+assumptions: {interval_sec: 1800, log_chunk: 2000}
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["probe.incentive が 0 より大きい", "txs があるのに top_callers が1〜2者だけ（競争が少ない）、または呼び出しが数日に1回（放置）", "estimate_earmark が数値（誰でも呼べる）"]
+  bad_signs: ["has_code が false（アドレス違い）", "estimate_earmark が全部エラー（権限付き）", "earmarkIncentive() が読めない（報酬が無い作り）"]
+  waiting_for: "測定のみ（1日分の呼び出し元とガス代が溜まること）"

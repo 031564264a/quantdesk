@@ -1,3 +1,7 @@
 # qd-sync が停止・無効化するサービス（1行1つ。理由は notes/ に書く）
 qd-bot-liq-monitor.service   # 2026-12-13: liq_paper_aave(ethereum) と chain_ledger と重複。1.1日で清算0件。空きメモリ確保
 qd-bot-atomic-arb.service    # 2026-12-13: 基準データとして runner の単位（bots/atomic_arb_arb1/unit.py）に移した
+qd-bot-arb-ink.service        # 2026-12-13: runner の単位（bots/arb_paper_ink/unit.py）に移した。13:00Z に単体でも起動してしまい二重稼働
+qd-bot-arb-robinhood.service  # 同上（bots/arb_paper_robinhood/unit.py）
+qd-bot-arb-soneium.service    # 同上（bots/arb_paper_soneium/unit.py）
+qd-bot-keeper-aura.service    # 同上（bots/keeper_paper_aura/unit.py）

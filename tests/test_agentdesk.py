@@ -162,3 +162,21 @@ def test_chain_ledger_parse_and_markets(tmp_path):
     m = L.markets(con, 1)
     assert m[0]["liquidations"] == 3 and m[0]["senders"] == 2 and m[0]["top_share"] == 0.67
     assert L.earners(con, 1)[0]["sender"] == "0xa"
+
+
+def test_router_cache_bounded_and_no_logs():
+    from quantdesk.agentdesk import rpc_relay as rr
+    from quantdesk.agentdesk.rpc_relay import Provider, Router
+    t = [0.0]
+    a = Provider("a", ["arbitrum"], "http://a", 1000, 10**9, ["paper"])
+    r = Router([a], reserve_for_live=0.2, research_reserve_block=0.5, cache_ttl=2, clock=lambda: t[0], sleep=lambda s: None)
+    send = lambda p, payload: ({"result": "0x1"}, 1.0)  # noqa: E731
+    for i in range(rr.CACHE_MAX_ENTRIES + 50):
+        r.call("paper", "arbitrum", "eth_call", [{"i": i}], send)
+    assert len(r.cache) <= rr.CACHE_MAX_ENTRIES
+    r.call("paper", "arbitrum", "eth_getLogs", [{"fromBlock": "0x1"}], send)
+    r.call("paper", "arbitrum", "eth_getLogs", [{"fromBlock": "0x1"}], send)
+    assert not any(k[1] == "eth_getLogs" for k in r.cache)
+    big = lambda p, payload: ({"result": "0x" + "00" * rr.CACHE_MAX_ITEM_BYTES}, 1.0)  # noqa: E731
+    r.call("paper", "arbitrum", "eth_call", [{"big": 1}], big)
+    assert ("arbitrum", "eth_call", '[{"big": 1}]') not in r.cache

@@ -11,7 +11,7 @@ import os
 import re
 import threading
 import time
-from collections import defaultdict, deque
+from collections import OrderedDict, defaultdict, deque
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -20,6 +20,11 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
              "eth_getBlockByHash"}
 LANE_RANK = {"live": 0, "paper": 1, "research": 2}
+# キャッシュの上限。以前は期限切れの項目も消さずに溜め続け、eth_getLogs の大きな結果で中継が 400MB 近くまで膨らみ
+# OOM で落ちていた（2026-12-13 12:37Z・12:48Z）。ログはキャッシュせず、件数と大きさに上限を設けて古い順に捨てる。
+NO_CACHE = {"eth_getLogs", "eth_estimateGas", "eth_sendRawTransaction"}
+CACHE_MAX_ENTRIES = 2000
+CACHE_MAX_ITEM_BYTES = 64_000
 
 
 @dataclass
@@ -57,7 +62,8 @@ class Router:
         self.reserve = reserve_for_live
         self.research_block = research_reserve_block
         self.cache_ttl = cache_ttl
-        self.cache: dict = {}
+        self.cache: OrderedDict = OrderedDict()   # key -> (時刻, 結果, ttl)
+        self.cache_inserts = 0
         self.clock = clock
         self.sleep = sleep
         self.max_waits = max_waits
@@ -113,7 +119,7 @@ class Router:
         """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。"""
         key, ttl = self._cache_key(chain, method, params)
         with self.lock:
-            hit = self.cache.get(key)
+            hit = self.cache.get(key) if method not in NO_CACHE else None
             if hit and (ttl is None or self.clock() - hit[0] <= ttl):
                 self.cache_hits += 1
                 return hit[1]
@@ -152,10 +158,24 @@ class Router:
             if not isinstance(res, dict) or ("result" not in res and not err):
                 self.report_error(p, "bad_response")
                 continue
-            if "result" in res:
-                with self.lock:
-                    self.cache[key] = (self.clock(), res)
+            if "result" in res and method not in NO_CACHE:
+                self._cache_put(key, res, ttl)
             return res
+
+    def _cache_put(self, key, res, ttl):
+        r = res.get("result")
+        if isinstance(r, (str, list, dict)) and len(r if isinstance(r, str) else json.dumps(r)) > CACHE_MAX_ITEM_BYTES:
+            return                                # 大きな結果は共有しない（メモリを守る）
+        with self.lock:
+            now = self.clock()
+            self.cache[key] = (now, res, ttl)
+            self.cache.move_to_end(key)
+            self.cache_inserts += 1
+            if self.cache_inserts % 200 == 0:     # 期限切れをまとめて捨てる
+                for k in [k for k, v in self.cache.items() if v[2] is not None and now - v[0] > v[2]]:
+                    del self.cache[k]
+            while len(self.cache) > CACHE_MAX_ENTRIES:
+                self.cache.popitem(last=False)
 
     def stats(self) -> dict:
         return {
@@ -163,7 +183,7 @@ class Router:
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "denied": dict(self.denied), "cache_hits": self.cache_hits,
+            "denied": dict(self.denied), "cache_hits": self.cache_hits, "cache_entries": len(self.cache),
         }
 
 

@@ -73,7 +73,7 @@ rpc:
     - {name: soneium_pub1, chains: [soneium], url: "https://soneium-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
     - {name: drpc_soneium, chains: [soneium], url: "${DRPC_SONEIUM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
     - {name: plasma_pub0, chains: [plasma], url: "https://rpc.plasma.to", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: drpc_plasma, chains: [plasma], url: "${DRPC_PLASMA_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    # drpc_plasma は外した（2026-12-13：dRPC の無料枠では Plasma 非対応 "chain is not available on free plan"、liq_paper_aave の plasma が全件エラー）
     - {name: ink_pub0, chains: [ink], url: "https://rpc-gel.inkonchain.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
     - {name: ink_pub1, chains: [ink], url: "https://ink-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
     - {name: drpc_ink, chains: [ink], url: "${DRPC_INK_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
