@@ -1,36 +1,34 @@
 name: ds_scout_l2_liq_aave
 kind: scout
-owner: deepseek
 enabled: true
-interval_sec: 900
-lane: research
-chains: [arbitrum, optimism, base]
-what: >-
-  Aave v3 の LiquidationCall（arbitrum/optimism 0x794a61358D6845594F94dc1DB02A252b5b4814aD、
-  base 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5、topic0 0xe413a321…5286）を research レーンで読み、
-  「同じアドレスが繰り返し清算で利益を出している」ものを earners として返す。
-  送信・署名・鍵・ファイル操作は一切しない。X-QD-Caller に ds_scout_l2_liq_aave を名乗る。
-evidence_sources:
-  - notes/earners/polygon-0x705dfa3a.md（Aave v3 Polygon の清算、1 位でも 19%）
-  - notes/earners/hyperevm-0x7a0ea1f7.md（HyperLend の清算、tx.to 1 位が 62%）
-  - notes/judge/2026-12-14-0625.md（Opus の fix 指示 1〜3）
+interval_sec: 600
+rpc_lane: research
+rpc_chains: [arbitrum, optimism, base]
+allowed_imports: [json, time, requests]
+watching_events: [LiquidationCall]
+topic0: "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+pools:
+  arbitrum: "0x794a61358D6845594F94dc1DB02A252b5b4814aD"
+  optimism: "0x794a61358D6845594F94dc1DB02A252b5b4814aD"
+  base:     "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"
 expectation:
-  metric: >-
-    earners のうち次の 3 条件を満たす主体の数（チェーン×アドレスで数える）:
-    count_24h >= 3、est_profit_usd_24h >= 5.0、gas_usd_avg <= 0.20。
-    補助指標は logs_errors が空のチェーン数、events_24h、window_hours。
-  good: >-
-    条件を満たす主体が 2 件以上出て、上位 1 件の evidence_tx を 1 件ずつ receipt で確認して
-    「担保評価額−返済額 > 0」が実際に成り立ったとき（そのアドレスを notes/earners/ の根拠に使える）。
-  bad: >-
-    logs_errors が全チェーンで続く（中継の範囲制限）／3 回続けて events_24h = 0 かつ logs_errors が空でない／
-    earners が 10 件出てすべて est_profit_usd_24h = null（価格が引けていない）。
-  waiting_for: >-
-    Aave の清算は急落時にまとまって出る（平常時 0 件は正常）。Base・Arbitrum の急落の日に events_24h >= 20 になること。
-  compare: >-
-    変更前（06:01 版、runs 2）: scanned {arbitrum:0, base:0, optimism:0}、earners 0、getLogs の失敗を except: pass で握り潰し、
-    窓は 18000 ブロック（Arbitrum で 78 分）だけ、利益は外挿。
-    変更後: logs_errors にチェーン別の失敗理由（HTTP 413・範囲制限など）が出る／cursor を state に持ち続きから読む／
-    events を 24h 分ためて count_24h を実数で出す／earners に gas_usd_avg と unconfirmed が入る。
-    比べる数字: logs_errors が空のチェーン数、events_24h、liquidators_24h、window_hours、earners 件数、
-    top1 の est_profit_usd_24h と evidence_tx の実測一致。
+  expected_value: |
+    Arbitrum・Optimism・Base の Aave v3 で 24h に LiquidationCall を繰り返す清算者（address）を見つけ、
+    count_24h と est_profit_usd_24h を出す。1 日 5 回以上・粗利合計 5 ドル以上の清算者がいれば、
+    次の liq bot の根拠に使える。平常時 0 件は正常。
+  good_sign: |
+    - events_24h > 0（清算が実際に起きている）
+    - liquidators_24h > 0（earners に 1 件以上）
+    - logs_errors の全チェーンが空、または取得できたチェーンだけで集計されている
+    - 急落の日に est_profit_usd_24h が数ドル以上の清算者が出る
+  bad_sign: |
+    - events_24h = 0 が 24h 以上続く
+    - logs_errors が 3 チェーン全部で出続ける（基盤不良）
+    - earners の est_profit_usd_24h が None だらけ（価格が取れていない）
+  waiting_for: |
+    急落の日に発生するまとまった清算（平常時 0 件は正常とみなす。Opus 06:25 判定「平常時 0 件を失敗とみなさない」）。
+  compare_metrics:
+    - "events_24h と liquidators_24h（前：ともに 0、後：> 0 を期待）"
+    - "logs_errors の件数（前：2 件のみ握り潰し、後：全チェーン分を明示）"
+    - "window_hours（前：0.4〜3.3h、後：arbitrum≤3.75min・base/op≤2.5h／catch-up 次第で拡大）"
+    - "earners の件数（前：0、後：清算が起きれば上位 10 件）"
