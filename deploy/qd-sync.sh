@@ -120,7 +120,9 @@ config/agentdesk.yaml"
 fi
 ct=$($U git log -1 --format=%ct -- quantdesk/agentdesk/rpc_relay.py config/agentdesk.yaml 2>/dev/null); ct=${ct:-0}
 st=$(started_at qd-relay); st=${st:-$ct}
-if echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
+if # DeepSeek 作り手が変わった、または agents_ds/RUN_NOW が更新されたら、毎時の時刻を待たずにすぐ1回動かす（動作確認用）
+echo "$CHANGED" | grep -q '^agents_ds/' && systemctl start --no-block qd-ds-builder.service && echo "started qd-ds-builder"
+echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
   systemctl restart qd-relay; echo "restarted qd-relay"
 fi
 exit 0
