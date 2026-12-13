@@ -1,0 +1,18 @@
+name: redeem_paper_liquity2
+author: earner/claude-opus
+category: peg_redemption     # 清算・アトミック裁定以外（ステーブルの償還裁定）
+chain: "ethereum (Liquity v2: CollateralRegistry 0xf949982b91c8c61e952b3ba942cbbfaef5386684、Curve BOLD/USDC 0xefc6516323fbd28e80b85a497b65a86243a54b3e)"
+runner_unit: true
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 2.0         # live 化するなら「フラッシュスワップ → 償還 → 担保売却 → 返済」を1取引にし、利益が出なければ revert。失うのはガス代だけ（ガス上限で保証）
+guarantor: atomic_revert
+legal: "Uses Liquity v2's public redemption function (redeemCollateral), which the protocol designed so anyone can redeem BOLD for collateral at face value to hold the peg. Buys BOLD on a public Curve pool. No other user's transaction is targeted or reordered; no oracle is influenced."
+source: "https://docs.liquity.org/llms-full.txt（Technical Docs & Audits > Contract addresses。現行 mainnet。旧版 0xd99d… とは別）、Etherscan の公開名 'Liquity V2: Collateral Registry'"
+earner_evidence: "Dune の Liquity 公式クエリ 5156867 'Redemptions'（2026-12-13 08:39Z 実行）：直近は 2026-12-05 17:23Z の rETH 償還（tx 0xfeccbc25…a32c、約 1,486 BOLD 分を複数の trove から）。償還は実際に行われている。誰が送ったか・頻度はこの単位の redeemers で数える"
+assumptions: {trade_usdc: 10000, sell_cost: 0.001, redeem_gas: 900000, interval_sec: 600, fee: "0.5% + baseRate（6時間半減）"}
+expectation:
+  ev_usd_per_event: 20
+  good_signs: ["last.bold_buy_px が 1 − rate − 0.1% より低い時間がある（shots > 0）", "redeemers が1〜2者だけ、または償還が数日に1回（競争が少ない）", "discount_max が 0.6% を超える"]
+  bad_signs: ["last_error に pool coins mismatch（プールのアドレス違い）", "bold_buy_px が常に 0.998 以上（ペッグが固く割引が出ない）", "BOLD の割引が出た同じブロックで必ず誰かが償還している（常駐の償還 bot と速さ勝負）"]
+  waiting_for: "BOLD が 1 ドルを 0.6% 以上下回る時間（金利の引き下げや大口の売りの後）。普段は 0 件が正常"
+next: "Liquity v2 フォーク（Felix: HyperEVM、Nerite: Arbitrum、Quill: Scroll、Ēnosys: Flare、Ebisu: Plasma など）を TARGETS に足す。アドレスは各公式ドキュメントからとり、中継経由で getRedemptionRateWithDecay() と coins() が読めることを確かめてから"

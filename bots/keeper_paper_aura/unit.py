@@ -7,7 +7,10 @@ import importlib.util
 from pathlib import Path
 
 INTERVAL_SEC = 900
-ENABLED = True
+# 2026-12-13 停止：13:00Z の stats で 6 チェーンとも pools=0（全プール shutdown）。Aura は AIP-78（2026-04-12 可決、
+# 賛成 100%）で「引き出しのみのモード・AURA の排出停止」に入っており、earmark する対象が残っていない。
+# notes/2026-12-13-2230-loop-relay-failover-liquity-gold.md
+ENABLED = False
 _HERE = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("keeper_paper_aura_bot", _HERE / "bot.py")
 bot = importlib.util.module_from_spec(_spec)

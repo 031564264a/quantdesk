@@ -15,7 +15,15 @@ from collections import OrderedDict, defaultdict, deque
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response": 120}
+COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response": 120, "plan_limited": 3600}
+# 提供元の側の都合で断られたエラー（無料枠でそのチェーン・メソッドが使えない、URL が違う等）。
+# 以前はこれを呼び出し元へそのまま返していたため、同じチェーンに動く公開 RPC があっても使われなかった
+# （2026-12-13 13:00Z：celo「eth_blockNumber does not exist」、mantle「Request timeout on the free plan」、
+#  plasma「chain is not available on free plan」、fantom「404」で liq_paper_aave の 4 市場が全件エラー）。
+PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|does not exist|"
+                      r"not supported|unsupported|method not found|not whitelisted|forbidden|unauthori[sz]ed", re.I)
+PLAN_CODES = {401, 403, 404, -32601}
+METHOD_BLOCK_SEC = 3600
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
              "eth_getBlockByHash"}
@@ -41,6 +49,7 @@ class Provider:
     errors: dict = field(default_factory=lambda: defaultdict(int))
     calls: int = 0
     latency_ms_sum: float = 0.0
+    bad_methods: dict = field(default_factory=dict)   # method -> この時刻まで使わない
 
     def resolved_url(self) -> str:
         return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), self.url)
@@ -79,11 +88,13 @@ class Router:
             return (chain, method, json.dumps(params, sort_keys=True)), None
         return (chain, method, json.dumps(params, sort_keys=True)), self.cache_ttl  # 短時間だけ共有
 
-    def pick(self, lane: str, chain: str) -> Provider | None:
+    def pick(self, lane: str, chain: str, method: str | None = None, skip=()) -> Provider | None:
         now = self.clock()
         cands = []
         for p in self.providers:
             if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until or not p.rps_ok(now):
+                continue
+            if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
             rem = p.remaining_frac()
             if lane != "live" and rem <= self.reserve:
@@ -97,11 +108,13 @@ class Router:
         cands.sort(key=lambda c: (c[0], c[1]), reverse=True)
         return cands[0][2]
 
-    def _only_rps_blocked(self, lane, chain) -> bool:
+    def _only_rps_blocked(self, lane, chain, method=None, skip=()) -> bool:
         """枠・クールダウンは問題なく、1秒あたりの上限だけで断られているか。"""
         now = self.clock()
         for p in self.providers:
             if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until:
+                continue
+            if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
             rem = p.remaining_frac()
             if lane != "live" and rem <= self.reserve:
@@ -125,12 +138,15 @@ class Router:
                 return hit[1]
         tried = set()
         waits = 0
+        last_plan_err = None
         while True:
             with self.lock:
-                p = self.pick(lane, chain)
-                if p is None and waits < self.max_waits and self._only_rps_blocked(lane, chain):
+                p = self.pick(lane, chain, method, tried)
+                if p is None and waits < self.max_waits and self._only_rps_blocked(lane, chain, method, tried):
                     p = "wait"
-                elif p is None or p.name in tried:
+                elif p is None:
+                    if last_plan_err is not None:      # どの提供元でも断られた：最後のエラーをそのまま返す
+                        return last_plan_err
                     return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": f"no capacity for lane {lane}"}}
             if p == "wait":                      # 1秒あたりの上限だけが理由なら、少し待って送る
                 waits += 1
@@ -154,6 +170,15 @@ class Router:
             err = res.get("error") if isinstance(res, dict) else None
             if err and err.get("code") in (429, -32005):
                 self.report_error(p, "rate_limited")
+                continue
+            if err and is_plan_error(err):
+                with self.lock:
+                    p.errors["plan_limited"] += 1
+                    if err.get("code") == -32601 or re.search(r"method|does not exist", str(err.get("message", "")), re.I):
+                        p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC   # そのメソッドだけ外す
+                    else:
+                        p.cooldown_until = self.clock() + COOLDOWN["plan_limited"]  # 提供元ごと外す
+                last_plan_err = res
                 continue
             if not isinstance(res, dict) or ("result" not in res and not err):
                 self.report_error(p, "bad_response")
@@ -185,6 +210,16 @@ class Router:
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
             "denied": dict(self.denied), "cache_hits": self.cache_hits, "cache_entries": len(self.cache),
         }
+
+
+def is_plan_error(err: dict) -> bool:
+    """提供元の都合（無料枠・未対応・URL違い）のエラーか。引数の誤り（範囲が大きすぎる等）は False。"""
+    if not isinstance(err, dict):
+        return False
+    msg = str(err.get("message", ""))
+    if re.search(r"range|too many|limit exceeded|block range|execution reverted", msg, re.I) and not re.search(r"free plan|upgrade", msg, re.I):
+        return False
+    return err.get("code") in PLAN_CODES or bool(PLAN_ERR.search(msg))
 
 
 def http_send(p: Provider, payload: dict, timeout: float = 8.0):

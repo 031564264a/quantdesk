@@ -180,3 +180,30 @@ def test_router_cache_bounded_and_no_logs():
     big = lambda p, payload: ({"result": "0x" + "00" * rr.CACHE_MAX_ITEM_BYTES}, 1.0)  # noqa: E731
     r.call("paper", "arbitrum", "eth_call", [{"big": 1}], big)
     assert ("arbitrum", "eth_call", '[{"big": 1}]') not in r.cache
+
+
+def test_router_fails_over_on_plan_errors():
+    """無料枠・未対応のエラーは呼び出し元へ返さず、同じチェーンの別の提供元に回す（2026-12-13 celo・mantle・plasma）。"""
+    from quantdesk.agentdesk.rpc_relay import Provider, Router, is_plan_error
+    t = [0.0]
+    d = Provider("drpc", ["celo"], "http://d", 1000, 10**9, ["paper"])
+    f = Provider("forno", ["celo"], "http://f", 1000, 10**8, ["paper"])   # 月枠が小さい＝後回しにされる側
+    r = Router([d, f], clock=lambda: t[0], sleep=lambda s: None)
+
+    def send(p, payload):
+        if p.name == "drpc":
+            return {"error": {"code": -32601, "message": "the method eth_blockNumber does not exist/is not available"}}, 1.0
+        return {"result": "0x10"}, 1.0
+    assert r.call("paper", "celo", "eth_blockNumber", [], send)["result"] == "0x10"
+    assert d.bad_methods.get("eth_blockNumber", 0) > 0 and d.cooldown_until == 0   # メソッドだけ外す
+    calls = d.calls
+    r.call("paper", "celo", "eth_chainId", [], send)   # 別メソッドはまだ drpc を試してよい
+    assert d.calls == calls + 1
+    # 無料枠のエラーは提供元ごと外す
+    m = Provider("drpc_m", ["mantle"], "http://m", 1000, 10**9, ["paper"])
+    r2 = Router([m], clock=lambda: t[0], sleep=lambda s: None)
+    out = r2.call("paper", "mantle", "eth_call", [{}], lambda p, x: ({"error": {"code": 35, "message": "Request timeout on the free plan, please upgrade"}}, 1.0))
+    assert "free plan" in out["error"]["message"] and m.cooldown_until > 0
+    # 引数の誤りや revert は提供元の問題ではない
+    assert not is_plan_error({"code": -32000, "message": "block range too large"})
+    assert not is_plan_error({"code": 3, "message": "execution reverted: market does not exist"})

@@ -257,8 +257,12 @@ def base_and_usd(live, meta, top):
 
 def others_arbs(pools_by_addr, frm, to):
     """Swap ログを取引ごとにまとめ、手元のトークンが減らずにどれかが増えた取引（＝循環裁定）を返す。"""
-    logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": list(pools_by_addr),
-                                "topics": [[T_V2_SWAP, T_V3_SWAP]]}])
+    # 公開 RPC（publicnode）は address を 10 個までしか受け付けない（2026-12-13 13:15Z、全周回が -32602 で失敗）。
+    # 小さいチェーンは Swap ログ自体が少ないので、address で絞らずに取り、下で手元のプールだけ残す。
+    q = {"fromBlock": hex(frm), "toBlock": hex(to), "topics": [[T_V2_SWAP, T_V3_SWAP]]}
+    if len(pools_by_addr) <= 10:
+        q["address"] = list(pools_by_addr)
+    logs = rpc("eth_getLogs", [q])
     by_tx = {}
     for lg in logs:
         p = pools_by_addr.get(lg["address"].lower())

@@ -1,0 +1,17 @@
+name: liq_window_gold
+author: earner/claude-opus
+category: liquidation       # 時刻が決まった窓（金の週末休場→再開）
+chain: "Morpho Blue 全チェーン（公式 API で担保が PAXG・XAUt 等の市場だけ）"
+runner_unit: true
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 1.0         # live 化するならフラッシュローンでの清算（利益が出なければ revert）。失うのはガス代だけ
+guarantor: flashloan_revert
+legal: "Observes public Morpho positions and would call Morpho Blue's public liquidate function on positions that the protocol's own rules make liquidatable. No oracle influence, no transaction ordering against other users."
+source: "Morpho 公式 GraphQL API（api.morpho.org、2027-01-31 終了予定）、DefiLlama coins API（PAXG・XAUT の価格）"
+earner_evidence: "Morpho の清算者は notes/2026-12-13-2045-dune-liquidation-market-map.md の Dune の地図で確認済み（全体）。金担保の市場に限った清算者の数はまだ未確認 → taken と taken_lag_sec で測る"
+assumptions: {hf_range: "0.90〜1.10", shocks: "−1%・−2%・−3%", window_utc: "日 21:00〜月 03:00", interval_in_window_sec: 300, interval_off_window_sec: 1800, min_debt_usd: 20}
+expectation:
+  ev_usd_per_event: 5
+  good_signs: ["stress の −1%・−2% に件数・借入額がある（窓で清算が起きうる）", "窓の中で shots が出て、still_open が数十分残る（競争が少ない）", "weekend_drift が ±1% を超える週がある"]
+  bad_signs: ["gold_positions が 0（Morpho に金担保の借り手がほとんどいない → Aave の PAXG 等へ移す）", "shot が次の回（5分）には必ず taken（常駐の清算者がいる）"]
+  waiting_for: "日曜 22〜23 時 UTC の金の市場再開で金価格が 1% 以上動く週（月に数回）"
