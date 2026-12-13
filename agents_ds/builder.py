@@ -192,11 +192,23 @@ def main():
     if out.get("kind") not in ("new_unit", "new_scout", "fix_unit"):
         log({**rec, "result": "skip"})
         return
-    name = out.get("name", "")
-    files = out.get("files") or {}
-    if not re.fullmatch(r"ds_[a-z0-9_]{3,40}", name) or set(files) - {"unit.py", "manifest.yaml", "README.md"} \
-            or "unit.py" not in files or any(len(v) > 40000 for v in files.values()):
-        log({**rec, "result": "rejected", "reason": "名前かファイルが決まりに合わない"})
+    name = str(out.get("name", "")).strip()
+    raw = out.get("files") or {}
+    # ファイル名は "bots/ds_x/unit.py" のように書かれることもあるので末尾の名前で受け取り、決まり以外のファイルは捨てる
+    files = {}
+    for k, v in (raw.items() if isinstance(raw, dict) else []):
+        base = str(k).split("/")[-1]
+        if base in ("unit.py", "manifest.yaml", "README.md") and isinstance(v, str):
+            files[base] = v
+    problems = []
+    if not re.fullmatch(r"ds_[a-z0-9_]{3,40}", name):
+        problems.append(f"名前が決まりに合わない: {name[:50]}")
+    if "unit.py" not in files:
+        problems.append(f"unit.py が無い（受け取ったファイル: {list(raw)[:6] if isinstance(raw, dict) else type(raw).__name__}）")
+    if any(len(v) > 40000 for v in files.values()):
+        problems.append("ファイルが大きすぎる（40KB 超）")
+    if problems:
+        log({**rec, "result": "rejected", "reason": problems})
         return
     if out["kind"] == "new_scout" and not name.startswith("ds_scout_"):
         log({**rec, "result": "rejected", "reason": "scout の名前は ds_scout_ で始める"})
