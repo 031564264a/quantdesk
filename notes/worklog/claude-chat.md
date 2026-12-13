@@ -1,0 +1,21 @@
+# Claude（オーナーとのチャット）の作業記録
+
+改善ループ以外に、オーナーとのチャットで Claude が行った作業を残す。新しいものを下に足す。時刻は日本時間。
+
+## 2026-12-13
+- 清算監視を全通貨に拡大（liq_monitor_eth）、RPC 中継の待機・4xx 透過を追加。
+- チェーン台帳（chain_ledger）を作成し、毎時の取り込みを開始。
+- 清算 paper bot（liq_paper_aave）を作成。Etherscan・The Graph で借り手を取り込み、24市場→28市場へ拡大。借入20ドル未満の「ほこり」を除外。
+- Morpho の paper bot（liq_paper_morpho）を作成（Morpho 公式 API）。
+- 自動同期（qd-sync：15分ごとに成績を wiki へ、main の変更を取り込み・再起動・新 bot の自動有効化）を作成。
+- runner（多数の単位を1プロセスで動かす）とスワップ2GB を導入。成績表の入れ子の不具合を修正。
+- DeepSeek を paper 判定役（u_deepseek_judge）として連携。
+- 本番の安全装置：CLAUDE.md（ルール）、.claude/hooks/guard.py（鍵・署名・本番起動・上限変更を AI に禁止）、skills（live-release / paper-loop / add-market）、live/gate.py。
+- 本番の上限を live/limits.yaml に設定（オーナー指示：全体10ドル・1回0.50ドル・1日2ドル）。KMS 署名鍵のアドレスを live/README.md に記録。
+- 改善ループを毎時17分の定期実行に。最優先を「稼いでいる主体を調べてまねる」に変更。
+- ダッシュボード（Claude の Data アーティファクト）を作成・更新。
+
+## 2026-12-14
+- 100チェーン化の土台：候補一覧（config/chains_candidates.txt）と確認ツール（tools/verify_chains）、確かめたチェーンを中継が自動で提供元に追加。初回は 122 候補中 25 が応答（dRPC はバッチ要求を受け付けない疑い → 1件ずつに修正）。
+- サーバー停止への備え：git の古いロックを自動で消す。wiki の時刻表記を日本時間に。
+- 放置された清算候補2件（推定 +53ドル）の検証用の単位 u_candidate_check を追加。

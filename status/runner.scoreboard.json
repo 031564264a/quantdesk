@@ -1,57 +1,57 @@
 {
- "updated": 1797179392,
- "units": 16,
- "active": 15,
+ "updated": 1797180292,
+ "units": 18,
+ "active": 17,
  "board": {
   "arb_paper_celo": {
-   "runs": 103,
+   "runs": 118,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 1,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 54
+    "errors": 64
    },
    "latest": {
     "pools": 11,
-    "others_arb_tx": 42,
-    "others_profit_usd": 0.2948,
+    "others_arb_tx": 50,
+    "others_profit_usd": 0.3371,
     "max_best_usd": 0.0,
-    "last_error": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/celo/host'}"
+    "last_error": "{'code': -32019, 'message': 'block is out of range'}"
    },
-   "last_ok": 1797179332,
-   "last_sec": 0.76
+   "last_ok": 1797180232,
+   "last_sec": 1.24
   },
   "arb_paper_ink": {
-   "runs": 103,
+   "runs": 118,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 68
+    "errors": 80
    },
    "latest": {
     "pools": 80,
     "others_arb_tx": 0,
     "others_profit_usd": 0.0,
     "max_best_usd": 0.0,
-    "last_error": "{'code': -32701, 'message': 'Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/ink/host'}"
+    "last_error": "{'code': -32602, 'message': 'block range greater than 1000 max'}"
    },
-   "last_ok": 1797179332,
-   "last_sec": 1.49
+   "last_ok": 1797180232,
+   "last_sec": 1.54
   },
   "arb_paper_robinhood": {
-   "runs": 103,
+   "runs": 118,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 9
+    "errors": 10
    },
    "latest": {
     "pools": 400,
@@ -60,18 +60,18 @@
     "max_best_usd": 0.0,
     "last_error": null
    },
-   "last_ok": 1797179332,
-   "last_sec": 2.37
+   "last_ok": 1797180232,
+   "last_sec": 2.78
   },
   "arb_paper_soneium": {
-   "runs": 103,
+   "runs": 118,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 102,
+    "opportunities": 117,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 30
+    "errors": 31
    },
    "latest": {
     "pools": 57,
@@ -80,11 +80,11 @@
     "max_best_usd": 0.0082,
     "last_error": null
    },
-   "last_ok": 1797179332,
-   "last_sec": 1.87
+   "last_ok": 1797180232,
+   "last_sec": 2.25
   },
   "atomic_arb_arb1": {
-   "runs": 102,
+   "runs": 117,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -95,11 +95,11 @@
    },
    "latest": {
     "pools": 99,
-    "polls": 65,
+    "polls": 80,
     "max_best_usd": 0.0
    },
-   "last_ok": 1797179332,
-   "last_sec": 2.37,
+   "last_ok": 1797180232,
+   "last_sec": 2.49,
    "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
    "last_trace": "^^^^\n  File \"/home/ubuntu/qd/lib/python3.12/site-packages/requests/sessions.py\", line 784, in send\n    r = adapter.send(request, **kwargs)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/qd/lib/python3.12/site-packages/requests/adapters.py\", line 729, in send\n    raise ConnectionError(e, request=request)\nrequests.exceptions.ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connection: [Errno 111] Connection refused\"))\n"
   },
@@ -199,7 +199,7 @@
    "last_sec": 9.69
   },
   "u_gas_monitor": {
-   "runs": 8,
+   "runs": 9,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -207,19 +207,19 @@
    },
    "latest": {
     "gwei": {
-     "ethereum": 1.0059,
-     "arbitrum": 0.02,
-     "base": 0.006,
+     "ethereum": 1.3523,
+     "arbitrum": 0.0202,
+     "base": 0.0062,
      "optimism": 0.001,
      "polygon": 280.0,
-     "avalanche": 7.529,
+     "avalanche": 7.5856,
      "bsc": 0.05,
-     "gnosis": 0.001,
+     "gnosis": 0.0,
      "scroll": 0.0001,
      "zksync": 0.0452,
      "sonic": 55.0,
-     "celo": 202.5,
-     "linea": 0.0936,
+     "celo": 200.001,
+     "linea": 0.0515,
      "mantle": 50.0001,
      "metis": 29.8587,
      "soneium": 0.013,
@@ -233,25 +233,25 @@
      "berachain": 2.0,
      "unichain": 0.0015,
      "sei": 55.0,
-     "hyperliquid": 0.1,
+     "hyperliquid": 0.2616,
      "chiliz": 2501.0,
      "story": 0.1,
-     "pulsechain": 848548.2268
+     "pulsechain": 1143272.6662
     },
     "gwei_median_24h": {
-     "ethereum": 0.961,
+     "ethereum": 0.9818,
      "arbitrum": 0.02,
      "base": 0.006,
      "optimism": 0.001,
      "polygon": 280.0,
      "avalanche": 7.5,
      "bsc": 0.05,
-     "gnosis": 0.001,
+     "gnosis": 0.0001,
      "scroll": 0.0001,
      "zksync": 0.0452,
      "sonic": 55.0,
      "celo": 202.5,
-     "linea": 0.4,
+     "linea": 0.1065,
      "mantle": 50.0001,
      "metis": 29.8587,
      "soneium": 0.013,
@@ -267,16 +267,16 @@
      "hyperliquid": 0.1,
      "chiliz": 2501.0,
      "story": 0.1,
-     "pulsechain": 696183.294,
+     "pulsechain": 848548.2268,
      "sei": 55.0
     },
     "chains_ok": 30
    },
-   "last_ok": 1797179031,
-   "last_sec": 4.59
+   "last_ok": 1797179931,
+   "last_sec": 6.08
   },
   "liq_window_gold": {
-   "runs": 19,
+   "runs": 22,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -306,11 +306,11 @@
     "weekend_drift": {},
     "skipped": true
    },
-   "last_ok": 1797179331,
-   "last_sec": 3.68
+   "last_ok": 1797180231,
+   "last_sec": 0.0
   },
   "redeem_paper_liquity2": {
-   "runs": 10,
+   "runs": 12,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -322,20 +322,20 @@
    "latest": {
     "targets": {
      "liquity_v2_ethereum": {
-      "t": 1797179031,
+      "t": 1797180232,
       "rate": 0.005,
       "bold_buy_px": 1.01457,
-      "gas_usd": 1.34,
-      "est_net_usd": -204.07,
+      "gas_usd": 1.78,
+      "est_net_usd": -204.51,
       "err": null
      }
     }
    },
-   "last_ok": 1797179031,
-   "last_sec": 1.31
+   "last_ok": 1797180231,
+   "last_sec": 0.56
   },
   "auction_paper_comet": {
-   "runs": 16,
+   "runs": 19,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -348,7 +348,7 @@
     "inventory_usd": {
      "ethereum:cUSDCv3": 0.01,
      "ethereum:cUSDTv3": 0.01,
-     "arbitrum:cUSDCv3": 0.03,
+     "arbitrum:cUSDCv3": 0.02,
      "arbitrum:cUSDCev3": 0.07,
      "arbitrum:cWETHv3": 0.04,
      "arbitrum:cUSDTv3": 0.01,
@@ -359,11 +359,11 @@
     },
     "still_open": 0
    },
-   "last_ok": 1797179331,
-   "last_sec": 7.28
+   "last_ok": 1797180231,
+   "last_sec": 4.87
   },
   "keeper_paper_pegkeeper": {
-   "runs": 16,
+   "runs": 19,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -381,18 +381,18 @@
      "0x53876b15": 0.0
     }
    },
-   "last_ok": 1797179331,
-   "last_sec": 1.79
+   "last_ok": 1797180231,
+   "last_sec": 0.37
   },
   "liq_paper_morpho_hilif": {
-   "runs": 12,
+   "runs": 15,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 24
+    "errors": 30
    },
    "latest": {
     "shots": 0,
@@ -405,11 +405,11 @@
     },
     "last_error": "liquidations: [{'message': 'Cannot query field \"transactions\" on type \"Query\".', 'status': 'GRAPHQL_VALIDATION_FAILED', 'extensions': {}}, {'message': 'Unknown type \"MarketLiquidationTransactionData\". Did you mean "
    },
-   "last_ok": 1797179152,
-   "last_sec": 0.59
+   "last_ok": 1797180052,
+   "last_sec": 0.71
   },
   "keeper_paper_beefy": {
-   "runs": 3,
+   "runs": 4,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -420,9 +420,9 @@
    },
    "latest": {
     "best_net_usd": {
-     "arbitrum": -0.0445,
-     "base": 114.2584,
-     "optimism": 0.0256,
+     "arbitrum": -0.0442,
+     "base": 115.8131,
+     "optimism": 0.0262,
      "polygon": null,
      "sonic": null,
      "linea": null,
@@ -431,15 +431,60 @@
      "scroll": null,
      "zksync": null,
      "gnosis": null,
-     "bsc": 0.033,
+     "bsc": 0.0411,
      "metis": null
     },
-    "still_open": 4,
-    "harvests_seen": 8,
+    "still_open": 3,
+    "harvests_seen": 27,
     "strategies": 223
    },
-   "last_ok": 1797178552,
-   "last_sec": 6.6
+   "last_ok": 1797179452,
+   "last_sec": 13.79
+  },
+  "liq_paper_euler": {
+   "runs": 3,
+   "fail_streak": 0,
+   "paused_until": 0,
+   "totals": {
+    "opportunities": 0,
+    "positive": 0,
+    "est_net_usd": 0.0,
+    "errors": 3
+   },
+   "latest": {
+    "borrowing": {
+     "base": 0,
+     "bsc": 0,
+     "arbitrum": 0,
+     "avalanche": 0,
+     "hyperliquid": 0
+    },
+    "backfill_days": {
+     "base": 4.2,
+     "bsc": 3.9,
+     "arbitrum": 0.0,
+     "avalanche": 4.2,
+     "hyperliquid": 1.0
+    },
+    "shots": 0,
+    "verified_pos": 0,
+    "last_error": "arbitrum: {'code': -32602, 'message': 'Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode'}"
+   },
+   "last_ok": 1797180052,
+   "last_sec": 32.93
+  },
+  "u_candidate_check": {
+   "runs": 1,
+   "fail_streak": 0,
+   "paused_until": 0,
+   "totals": {
+    "errors": 0
+   },
+   "latest": {
+    "checked": 2
+   },
+   "last_ok": 1797179453,
+   "last_sec": 4.54
   }
  }
 }
