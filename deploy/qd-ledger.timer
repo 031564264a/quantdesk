@@ -1,0 +1,9 @@
+[Unit]
+Description=hourly chain ledger ingest
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target

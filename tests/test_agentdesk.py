@@ -139,3 +139,26 @@ def test_router_waits_when_only_rps_limited():
     assert r.call("research", "eth", "eth_getLogs", [{"a": 1}], send)["result"] == "0x1"
     assert r.call("research", "eth", "eth_getLogs", [{"a": 2}], send)["result"] == "0x1"   # 待ってから送れる
     assert t[0] >= 1.0
+
+
+def test_chain_ledger_parse_and_markets(tmp_path):
+    import sqlite3
+    import pytest
+    pytest.importorskip("Crypto")
+    from quantdesk.agentdesk import chain_ledger as L
+    w = lambda x: format(x, "064x")
+    a = lambda h: "0x" + "0" * 24 + h * 40
+    lg = {"topics": [L.AAVE_LIQ, a("1"), a("2"), a("3")], "data": "0x" + w(5) + w(7) + "0" * 24 + "4" * 40 + w(0)}
+    ev = L.parse(L.SOURCES[0], lg)
+    assert ev["collateral"] == "0x" + "1" * 40 and ev["liquidator"] == "0x" + "4" * 40
+    assert ev["repaid"] == 5 and ev["seized"] == 7
+    con = sqlite3.connect(tmp_path / "l.db")
+    con.executescript(L.SCHEMA)
+    import time
+    now = int(time.time())
+    for i, s in enumerate(["0xa", "0xa", "0xb"]):
+        con.execute("insert into events values(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    ("base", "aave_v3", 1, now, f"0x{i}", 0, "", "0xc", "0xd", "0xe", "1", "1", s, s, "0xf", "1000"))
+    m = L.markets(con, 1)
+    assert m[0]["liquidations"] == 3 and m[0]["senders"] == 2 and m[0]["top_share"] == 0.67
+    assert L.earners(con, 1)[0]["sender"] == "0xa"

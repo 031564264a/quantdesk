@@ -15,4 +15,4 @@
 | 状態 | `... status` | J・本番 bot・提案・探索の偏り |
 | RPC | `http://127.0.0.1:8545/<lane>/<chain>`（lane = live/paper/research） | 直接ノードを叩かない |
 | 研究モジュール | `python -m quantdesk.cli onchain` / `research` | 裁定・清算の見積もり、CEX戦略のゲート |
-| チェーン台帳 | （未実装：研究役の最初の提案候補） | 勝っている主体の特定 |
+| チェーン台帳 | `python -m quantdesk.agentdesk.chain_ledger earners --days 7` / `markets --days 7` | 清算で稼いでいる主体と、市場ごとの競争の度合い（Aave v3: Ethereum・Arbitrum・Base、Morpho: Ethereum・Base。毎時取り込み） |
