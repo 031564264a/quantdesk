@@ -36,6 +36,8 @@ OPEN_AFTER_SEC = 600  # この時間 HF<1 のまま放置されたら open と�
 ETHERSCAN_KEY = os.environ.get("ETHERSCAN_KEY", "")
 ES_DAYS = int(os.environ.get("ES_DAYS", "365"))
 ES_CALLS_PER_CYCLE = 15
+GRAPH_API_KEY = os.environ.get("GRAPH_API_KEY", "")
+GRAPH_PAGES_PER_CYCLE = 10  # 1ページ = 1クエリ（無料枠は月10万クエリ）
 MIN_DEBT_USD = float(os.environ.get("MIN_DEBT_USD", "20"))  # これ未満は「ほこり」：ガス代で必ず赤字なので模擬送信しない
 
 # 監視する市場（Aave v3 と同じ ABI の貸付プール）。追加は markets.json に1行足すだけ。
@@ -142,6 +144,30 @@ def es_backfill(cfg, st):
         st["es_error"] = str(e)[:200]
 
 
+def graph_backfill(cfg, st):
+    """The Graph（Aave 公式サブグラフ）から借入残高のある借り手を一括で取り込む。Etherscan の無料枠が
+    対応しないチェーン向け。1回取り切ったら終了（月の無料枠を使い切らないため）。"""
+    if not GRAPH_API_KEY or not cfg.get("graph_id") or st.get("graph_state") == "done":
+        return
+    url = f"https://gateway.thegraph.com/api/{GRAPH_API_KEY}/subgraphs/id/{cfg['graph_id']}"
+    q = "query($last:String!){users(first:1000,orderBy:id,where:{id_gt:$last,borrowedReservesCount_gt:0}){id}}"
+    try:
+        for _ in range(GRAPH_PAGES_PER_CYCLE):
+            j = requests.post(url, json={"query": q, "variables": {"last": st.get("graph_last", "")}}, timeout=60).json()
+            if "errors" in j or "data" not in j:
+                raise RuntimeError(str(j.get("errors") or j)[:200])
+            users = j["data"]["users"]
+            for u in users:
+                st["users"].setdefault(u["id"].lower(), 0.0)
+            if len(users) < 1000:
+                st["graph_state"] = "done"
+                return
+            st["graph_last"] = users[-1]["id"]
+            time.sleep(0.5)
+    except Exception as e:  # noqa: BLE001
+        st["graph_error"] = str(e).replace(GRAPH_API_KEY, "***")[:200]
+
+
 def load(path, default):
     try:
         return json.loads(path.read_text())
@@ -208,6 +234,7 @@ def main():
                 elif not st["back_done"]:
                     st["back_done"] = True
                 es_backfill(cfg, st)
+                graph_backfill(cfg, st)
                 # 他者の清算 → 開いている模擬送信の結末
                 for lg in liqs:
                     u = "0x" + lg["topics"][3][-40:]
@@ -272,6 +299,9 @@ def main():
                 s["users"] = len(st["users"])
                 s["back_done"] = st["back_done"]
                 s["etherscan"] = st.get("es_state") or ("running" if ETHERSCAN_KEY else "no_key")
+                s["graph"] = st.get("graph_state") or ("running" if GRAPH_API_KEY else "no_key")
+                if st.get("graph_error"):
+                    s["graph_error"] = st["graph_error"]
                 if st.get("es_error"):
                     s["etherscan_error"] = st["es_error"]
                 s["updated"] = int(now)
