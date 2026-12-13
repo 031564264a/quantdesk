@@ -56,3 +56,8 @@
 - 改善ループの各回で最大5市場まで追加し、notes に「追加した市場・確認結果・借り手数」を書く。
 - 優先順位：TVL が中くらい（1,000万〜5億ドル）で、清算者が少なそうな市場。チェーン数そのものではなく「競争の少ない市場」を増やすのが目的。
 - 無料 RPC の枠（中継が強制）とサーバーの CPU・メモリを超えないこと。超えそうなら研究役の提案（propose）に回す。
+
+### 追記（2026-12-13）：次に作るもの（Dune の清算市場の地図より。notes/2026-12-13-2045-dune-liquidation-market-map.md）
+1. Morpho Blue の paper bot（Base → Robinhood チェーン → Flare → HyperEVM の順）。Morpho は Aave と仕組みが違う（市場ごとの LLTV・oracle）ので別の bot として自己完結で作る。
+2. Aave v3 の paper bot に zkSync・Sonic・Celo・Mantle・Plasma を追加（Pool アドレスはオンチェーンで確認してから）。
+3. 清算ボーナスは急落時にまとまって出る。paper の判定は「平常時に0件」を失敗とみなさず、急落時に正しく拾えたかで見る。
