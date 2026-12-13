@@ -175,7 +175,7 @@ def main():
     if harvested:
         log({"at": jst(), "result": "earners_recorded", "count": harvested})
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context()}]}
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。オーナーの指示で bot を増やしている。skip は本当に作れるものが無い時だけ。直す（fix_unit）より、新しい単位（new_unit / new_scout）を優先する。既存の単位と同じ名前・同じ手口は作らない。手口・チェーン・プロトコルを変えて広げる（例：同じ清算の手口を別チェーンへ、別の稼ぎ手の手口を新しく、scout を別チェーン・別プロトコルへ）。"}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
@@ -256,5 +256,19 @@ def main():
          "commit": c.returncode == 0})
 
 
+def run_rounds():
+    """1回の起動で複数の bot を作る（オーナー指示 2026-12-14：もっと増やす）。
+    上限：DS_ROUNDS 回（既定 4）、ds_ の単位は DS_MAX_UNITS 個まで（既定 400、t3.micro のメモリ保護）。"""
+    rounds = int(os.environ.get("DS_ROUNDS", "4"))
+    cap = int(os.environ.get("DS_MAX_UNITS", "400"))
+    for i in range(rounds):
+        n = sum(1 for d in (ROOT / "bots").glob("ds_*") if d.is_dir())
+        if n >= cap:
+            log({"at": jst(), "result": "cap_reached", "units": n, "cap": cap})
+            return
+        os.environ["DS_ROUND"] = f"{i + 1}/{rounds}"
+        main()
+
+
 if __name__ == "__main__":
-    main()
+    run_rounds()
