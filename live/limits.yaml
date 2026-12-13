@@ -1,6 +1,6 @@
 # 本番の損失上限（オーナーだけが変更する。AI は書き換えない：.claude/hooks/guard.py）
-# 値は USD。0 のままなら本番 bot は live/gate.py で起動できない。
-X_total_at_risk_usd: 0      # 中間ウォレット＋全本番 bot の残高の合計の上限（全部失っても受け入れる額）
-x_per_tx_usd: 0             # 1回の取引の最大損失（主にガス代）
-n_daily_loss_usd: 0         # 1日の損失の上限。超えたらその日は全本番 bot を止める
-max_gas_gwei: {ethereum: 0, arbitrum: 0, base: 0, polygon: 0}
+# 2026-12-13 オーナーの指示で設定（note の記事を参考に、資金10ドル）。値は USD。0 のままなら本番 bot は live/gate.py で起動できない。
+X_total_at_risk_usd: 10     # 中間ウォレット＋全本番 bot の残高の合計の上限（全部失っても受け入れる額）
+x_per_tx_usd: 0.5           # 1回の取引の最大損失（主にガス代）
+n_daily_loss_usd: 2        # 1日の損失の上限。超えたらその日は全本番 bot を止める
+max_gas_gwei: {ethereum: 0, arbitrum: 0.5, base: 0.5, polygon: 500}   # ethereum は 0（10ドルでは対象外）
