@@ -165,12 +165,27 @@ def step(state):
     errors, opps, est_sum, positive = 0, 0, 0.0, 0
     cids = list(CHAINS)
     # 1) HF ≤ 1.03 のポジション（LIF の大きい市場だけ）
+    # チェーンごとに聞く：Morpho API は対応外のチェーン（Flare 14）が 1 つでも混ざると全体を BAD_USER_INPUT で断り、
+    # 2026-12-14 まで Robinhood・Base・HyperEVM の一覧も毎回 0 件だった。対応外のチェーンは api_unsupported にして飛ばす。
     pos_ok = True
-    try:
-        items = gql(Q_POS, {"chains": cids})["marketPositions"]["items"]
-    except Exception as e:  # noqa: BLE001
-        items, errors, pos_ok = [], errors + 1, False
-        stats["last_error"] = "positions: " + str(e)[:200]
+    items = []
+    unsup = st.setdefault("api_unsupported", {})
+    for cid in cids:
+        cs0 = stats["chains"].setdefault(CHAINS[cid][0], new_chain())
+        if unsup.get(str(cid)) and now - unsup[str(cid)] < 86400:   # 1 日に 1 回だけ聞き直す
+            cs0["api"] = "unsupported"
+            continue
+        try:
+            items += gql(Q_POS, {"chains": [cid]})["marketPositions"]["items"]
+            cs0["api"] = "ok"
+            unsup.pop(str(cid), None)
+        except Exception as e:  # noqa: BLE001
+            if "unsupported chainid" in str(e).lower():
+                unsup[str(cid)] = now
+                cs0["api"] = "unsupported"
+                continue
+            errors, pos_ok = errors + 1, False
+            stats["last_error"] = f"positions {CHAINS[cid][0]}: " + str(e)[:200]
     first = not st["baseline_done"]
     near = {}
     for p in items:
@@ -235,20 +250,24 @@ def step(state):
         if int(stt.get("borrowAssets") or 0) > 0:
             mk[pl_m["marketId"].lower()] = float(stt.get("borrowAssetsUsd") or 0) / int(stt["borrowAssets"])
     blues = st.setdefault("blue", {str(k): v for k, v in MORPHO_FALLBACK.items()})
-    if not st.get("blue_tried"):
-        try:
-            for it in gql(Q_BLUE, {"chains": cids})["morphoBlues"]["items"]:
-                blues[str(int(it["chain"]["id"]))] = it["address"].lower()
-        except Exception as e:  # noqa: BLE001
-            stats["blue_error"] = str(e)[:200]
-        st["blue_tried"] = True
+    if now - st.get("blue_tried_at", 0) > 6 * 3600:   # 本体のアドレスが無いチェーンだけ、6 時間ごとにチェーン別に聞く
+        stats.pop("blue_error", None)
+        for cid in cids:
+            if str(cid) in blues or unsup.get(str(cid)):
+                continue
+            try:
+                for it in gql(Q_BLUE, {"chains": [cid]})["morphoBlues"]["items"]:
+                    blues[str(int(it["chain"]["id"]))] = it["address"].lower()
+            except Exception as e:  # noqa: BLE001
+                stats["blue_error"] = f"{CHAINS[cid][0]}: " + str(e)[:200]
+        st["blue_tried_at"] = now
     lltvs = st.setdefault("lltv", {})
     for cid in cids:
         name = CHAINS[cid][0]
         cs = stats["chains"].setdefault(name, new_chain())
         morpho = blues.get(str(cid))
         if not morpho:
-            cs["liq_source"] = "no_morpho_address"
+            cs["liq_source"] = "api_unsupported" if unsup.get(str(cid)) else "no_morpho_address"
             continue
         try:
             head = int(rpc(name, "eth_blockNumber", []), 16)

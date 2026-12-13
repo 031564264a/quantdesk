@@ -5,7 +5,7 @@
   1 回のガス代 約 0.09 ドル。Base 全体は 9/4〜12/3 に 114 回・送信者 33・1 位の取り分 48%（一騎打ちではない）。
   BNB は 28 回・約 3,500 ドル、HyperEVM 51 回・約 400 ドル（同期間）。
 手口（Euler 公式の清算 bot と同じ。docs.euler.finance/developers/evk/liquidationBot）：
-  EVC の ControllerStatusChanged で借り手を集め、controller（借入 vault）の accountLiquidity(account, true) で
+  EVC の ControllerStatus で借り手を集め、controller（借入 vault）の accountLiquidity(account, true) で
   健全度を見る。HF<1 なら担保ごとに checkLiquidation(liquidator, violator, collateral) → (maxRepay, maxYield)。
   受け取るのは担保 vault の持分なので、convertToAssets で中身に直し、担保 vault の cash（引き出せる現金）が足りるか、
   Uniswap V3 QuoterV2 で借入トークンに売れるかを確かめる（verified_net = 売却額 − 返済額 − ガス代）。
@@ -48,6 +48,10 @@ CHAINS = {
     "hyperliquid": (999, "0xceAA7cdCD7dDBee8601127a9Abb17A974d613db4", None, 0.08, 1.0, 1000, "hyperliquid"),
 }
 V3_FEES = [100, 500, 3000, 10000]
+# 追加の売り場（QuoterV2 と同じ quoteExactInputSingle）。BNB の Euler で稼いでいる清算は USDT/ASTER 市場が中心
+# （notes/earners/bnb-0xc0ca50b7.md）で、ASTER の板は PancakeSwap v3 が主。Uniswap だけだと no_liquidity と過小評価になる。
+# PancakeSwap v3 QuoterV2（developer.pancakeswap.finance の v3 addresses、BSC）。コードが無ければ黙って飛ばす。
+EXTRA_QUOTERS = {"bsc": [("0xB048Bbc1Ee6b733FFfCFb9e9CeF7375518e25997", [100, 500, 2500, 10000])]}
 
 
 def keccak_bytes(s):
@@ -65,7 +69,11 @@ S = {n: sel(n) for n in [
     "getCollaterals(address)", "oracle()", "unitOfAccount()", "asset()", "decimals()", "getQuote(uint256,address,address)",
     "convertToAssets(uint256)", "cash()", "quoteExactInputSingle((address,address,uint256,uint24,uint160))"]}
 assert S["tryAggregate(bool,(address,bytes)[])"].hex() == "bce38bd7", "selector self-check failed"
-T_CONTROLLER = "0x" + keccak_bytes("ControllerStatusChanged(address,address,bool)").hex()
+# EVC のイベント名は ControllerStatus（Events.sol。Dune の euler_v2_base.ethereumvaultconnector_evt_controllerstatus と同じ）。
+# 2026-12-14 まで ControllerStatusChanged と誤っていて、全チェーンで 0 件（n_accounts 0）だった。
+T_CONTROLLER = "0x" + keccak_bytes("ControllerStatus(address,address,bool)").hex()
+STATE_V = 2               # T_CONTROLLER を直した版。古い版の走査位置（0 件のまま進んだ fwd/back）は捨てて最初から
+OLD_BLOCK_ERRS = ("older than", "keyless", "archive", "pruned", "missing trie", "not available")
 T_LIQUIDATE = "0x" + keccak_bytes("Liquidate(address,address,address,uint256,uint256)").hex()
 
 
@@ -116,7 +124,7 @@ def get_logs(chain, q, depth=0):
 
 
 def apply_controller_logs(cs, logs):
-    """ControllerStatusChanged(account, controller, enabled) から「口座 → 借入 vault」を作る。"""
+    """ControllerStatus(account, controller, enabled) から「口座 → 借入 vault」を作る。"""
     for lg in logs:
         t = lg.get("topics") or []
         if len(t) < 3 or t[0].lower() != T_CONTROLLER:
@@ -142,11 +150,11 @@ def plan(repay_usd, yield_usd, sale_usd, gas_usd):
 
 
 def new_chain():
-    return {"accounts": {}, "fwd": 0, "back": 0, "back_floor": 0, "ctrl_meta": {}, "open": {},
+    return {"v": STATE_V, "accounts": {}, "fwd": 0, "back": 0, "back_floor": 0, "ctrl_meta": {}, "open": {},
             "n_accounts": 0, "n_borrowing": 0, "near_1_05": 0, "baseline": 0, "shots": 0, "shots_est_pos": 0,
             "verified": 0, "verified_pos": 0, "verified_net_sum": 0.0, "verified_max": None, "no_liquidity": 0,
             "collateral_locked": 0, "model_only": 0, "liqs_seen": 0, "winners": {}, "matched": 0, "lag_sec": [],
-            "backfill_days_done": 0.0, "last_error": None}
+            "backfill_days_done": 0.0, "backfill_old_errs": 0, "backfill_stopped": None, "last_error": None}
 
 
 def llama_prices(keys):
@@ -184,15 +192,30 @@ def quote_usd(chain, m, amount, base):
 _HAS_CODE = {}
 
 
+def has_code(chain, addr):
+    if addr not in _HAS_CODE:
+        _HAS_CODE[addr] = rpc(chain, "eth_getCode", [addr, "latest"]) not in ("0x", "0x0", None)
+    return _HAS_CODE[addr]
+
+
 def best_quote(chain, quoter, t_in, t_out, amount_in):
     if t_in.lower() == t_out.lower():
         return amount_in
-    if quoter not in _HAS_CODE:
-        _HAS_CODE[quoter] = rpc(chain, "eth_getCode", [quoter, "latest"]) not in ("0x", "0x0", None)
-    if not _HAS_CODE[quoter]:
+    if not has_code(chain, quoter):
         raise RuntimeError(f"quoter {quoter} has no code on {chain}")
+    best = quote_one(chain, quoter, V3_FEES, t_in, t_out, amount_in)
+    for q, fees in EXTRA_QUOTERS.get(chain, []):
+        try:
+            if has_code(chain, q):
+                best = max(best, quote_one(chain, q, fees, t_in, t_out, amount_in))
+        except Exception:  # noqa: BLE001  追加の売り場の失敗で本来の見積もりを捨てない
+            continue
+    return best
+
+
+def quote_one(chain, quoter, fees, t_in, t_out, amount_in):
     best = 0
-    for fee in V3_FEES:
+    for fee in fees:
         data = S["quoteExactInputSingle((address,address,uint256,uint24,uint160))"] + encode(
             ["(address,address,uint256,uint24,uint160)"], [(t_in, t_out, amount_in, fee, 0)])
         try:
@@ -218,12 +241,22 @@ def scan_logs(chain, cs, cfg, now, deadline):
         frm = to + 1
     fwd_from = frm
     calls = 0
-    while cs["back"] > cs["back_floor"] and calls < BACKFILL_CALLS and time.time() < deadline:
-        lo = max(cs["back_floor"], cs["back"] - width)
-        apply_controller_logs(cs, get_logs(chain, {"address": evc, "topics": [T_CONTROLLER],
-                                                   "fromBlock": hex(lo), "toBlock": hex(cs["back"] - 1)}))
-        cs["back"] = lo
-        calls += 1
+    try:   # 遡りの失敗は新しい区間と健全度の確認を止めない（Base の keyless 提供元は直近 1 万ブロックしか返さない）
+        while cs["back"] > cs["back_floor"] and calls < BACKFILL_CALLS and time.time() < deadline:
+            lo = max(cs["back_floor"], cs["back"] - width)
+            apply_controller_logs(cs, get_logs(chain, {"address": evc, "topics": [T_CONTROLLER],
+                                                       "fromBlock": hex(lo), "toBlock": hex(cs["back"] - 1)}))
+            cs["back"] = lo
+            calls += 1
+            cs["backfill_old_errs"] = 0
+    except RuntimeError as e:
+        msg = str(e)
+        cs["backfill_error"] = msg[:160]
+        if any(w in msg.lower() for w in OLD_BLOCK_ERRS):
+            cs["backfill_old_errs"] = cs.get("backfill_old_errs", 0) + 1
+            if cs["backfill_old_errs"] >= 3:   # 3 周回続けて古いブロックを断られたら、そこで遡りを打ち切る
+                cs["back_floor"] = cs["back"]
+                cs["backfill_stopped"] = msg[:120]
     cs["backfill_days_done"] = round((head - cs["back"]) * block_sec / 86400, 1)
     if len(cs["accounts"]) > MAX_ACCOUNTS:  # 古い（健全度不明・借入 0）ものから捨てる
         for k in [k for k, v in cs["accounts"].items() if not v.get("hf")][: len(cs["accounts"]) - MAX_ACCOUNTS]:
@@ -302,6 +335,8 @@ def step(state):
         if time.time() > deadline:
             break
         cs = stats.setdefault(chain, new_chain())
+        if cs.get("v") != STATE_V:      # 旧版（誤ったイベント名）で進めた走査位置を捨てる
+            cs = stats[chain] = new_chain()
         cs["last_error"] = None
         try:
             head, fwd_from = scan_logs(chain, cs, cfg, now, min(deadline, time.time() + TIME_BUDGET_SEC / len(CHAINS)))
