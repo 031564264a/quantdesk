@@ -1,0 +1,17 @@
+name: ds_scout_liq_aave_wide
+kind: scout
+chain_targets: [polygon, gnosis, scroll, bnb, avalanche]
+interval_sec: 900
+events: [LiquidationCall(address,address,address,uint256,uint256,address,bool)]
+contracts:
+  polygon:   "0x794a61358D6845594F94dc1DB02A252b5b4814aD"
+  gnosis:    "0xb50201558B00496A145fE76f7424749556E000e8"
+  scroll:    "0x11fC0c2A5d2Cfc4AAEDe5c1F8dDB76f4eAFd18F8"
+  bnb:       "0x6807dc923806fE8Bd134Ee09B85DD5b9E5CA1c99"
+  avalanche: "0x794a61358D6845594F94dc1DB02A252b5b4814aD"
+expectation:
+  metric: notes/earners/ に polygon/gnosis/scroll/bnb/avalanche の清算者の記録が増える（それぞれ count_24h ≥ 2 で earners に載る）
+  good: 24h で count_24h ≥ 3 かつ est_profit_usd_24h > 5 の earners が 3 件以上、かつ logs_errors が 4 チェーン以上で空
+  bad: 3 日連続で earners が 0 件、または全チェーンで logs_errors が残り続ける
+  waiting_for: 急落日（LiquidationCall が連続する日）に走らせて拾う（平常時 0 件は失敗ではない）
+compare: 前回 ds_scout_l2_liq_aave の earners 0 件と、この wide の earners 件数・scanned.logs 合計（coverage の代理）
