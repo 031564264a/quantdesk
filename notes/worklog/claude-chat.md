@@ -34,3 +34,4 @@
 - 07:30 0→1 の歯止めを強化：new_unit は根拠が notes/earners/ の実在ファイルを指していないと受け取らない。
 - 07:35 オーナー判断で paper 5単位を停止（arb の celo・ink・robinhood、atomic_arb_arb1、keeper_probe_equilibria）。DISABLED を置き、理由は notes/2026-12-14-0735-demote-5units.md、owner_log にも記録。
 - 07:40 ダッシュボードを 07:30 JST のデータで更新（停止した5本を「停止」と表示、判定を Opus の 07:20 の結果に、裁定の表から計算モデル上だけの利益の列を外した）。
+- 07:45 ダッシュボード：検証で取れないと分かった清算候補2件（計84.99ドル）を一覧と合計から外した。清算市場の数を Aave 系・Morpho・Euler の重複なしで数え直した（40→46）。
