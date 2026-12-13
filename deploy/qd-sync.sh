@@ -61,6 +61,8 @@ CHANGED=""
 if [ "$OLD" != "$NEW" ]; then
   $U git reset -q --hard origin/main
   CHANGED=$($U git diff --name-only $OLD $NEW)
+  # 取り込みで増えた bots/ds_* に qdbot（グループ）が state.json を書けるように、取り込み直後にも権限を付ける
+  chmod -R g+rwX $R/bots $R/runner 2>/dev/null
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
 fi
 # コードが変わった bot を再起動する。取り込みの差分に加えて「bot のディレクトリの最終コミットが、サービスの起動より新しい」
