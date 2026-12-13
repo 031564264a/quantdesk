@@ -34,6 +34,10 @@ PROBE_FROM = "0x000000000000000000000000000000000000dEaD"
 VAULTS_API = "https://api.beefy.finance/vaults"
 PRICE_API = "https://coins.llama.fi/prices/current/"
 MIN_NET_USD = 0.02
+# 1 回の報酬がこれを超えたら「疑わしい」として shot に数えない（2026-12-14 の修正）。
+# Beefy の call 手数料は収益の 0.05% が標準なので、報酬 5 ドル＝1 回の収益 1 万ドル。Base で 112 ドル（＝収益 22 万ドル）が
+# 30 分以上誰にも取られずに残っていたのは、単位の読み違い（callReward が native 建てでない等）の可能性が高い。
+SUSPECT_USD = 5.0
 MAX_GAS_USD = 0.5          # live/limits.yaml の 1 回の上限（0.50 ドル）を超えるガスの機会は数えない
 DEFAULT_GAS = 1_500_000
 VAULT_REFRESH_SEC = 12 * 3600
@@ -67,7 +71,8 @@ def sel(sig):
     return keccak_hex(sig)[:4]
 
 
-S = {n: sel(n) for n in ["tryAggregate(bool,(address,bytes)[])", "callReward()", "lastHarvest()", "harvest(address)"]}
+S = {n: sel(n) for n in ["tryAggregate(bool,(address,bytes)[])", "callReward()", "lastHarvest()", "harvest(address)",
+                         "native()"]}
 assert S["tryAggregate(bool,(address,bytes)[])"].hex() == "bce38bd7", "selector self-check failed"
 T_STRAT_HARVEST = "0x" + keccak_hex("StratHarvest(address,uint256,uint256)").hex()
 
@@ -237,6 +242,16 @@ def step(state, now=None):
                 net = round(net, 4)
                 cs["best_net_usd"] = net if cs["best_net_usd"] is None else max(cs["best_net_usd"], net)
                 key = f"{bc}:{s}"
+                if reward > SUSPECT_USD and why is None:
+                    cs["suspect"] = cs.get("suspect", 0) + 1
+                    try:   # 報酬の建て（native()）を記録して、次の回に読み違いかどうか確かめる
+                        nr = multicall(chain, [(s, S["native()"])])[0]
+                        native = ("0x" + nr[1][12:32].hex()) if nr[0] and len(nr[1]) >= 32 else None
+                    except Exception:  # noqa: BLE001
+                        native = None
+                    log_event({"t": int(now), "chain": bc, "event": "suspect", "strategy": s, "reward_usd": round(reward, 4),
+                               "call_reward_raw": str(cur[s][1]), "native": native, "gas": gas, "est_net": net})
+                    continue
                 if net > MIN_NET_USD and gas_usd <= MAX_GAS_USD and why is None and key not in shots:
                     shots[key] = {"t": now, "net": net}
                     cs["shots"] += 1

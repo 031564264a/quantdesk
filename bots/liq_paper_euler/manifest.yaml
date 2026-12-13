@@ -1,0 +1,17 @@
+name: liq_paper_euler
+author: earner/claude-opus
+category: liquidation
+chain: "base・bsc・arbitrum・avalanche（Uniswap V3 QuoterV2 で売却額を検算）, hyperliquid（HyperEVM、式だけ＝model_only）"
+runner_unit: true
+balance_usd: 0            # paper のみ。署名鍵を持たない
+max_loss_usd: 0.5         # 本番化するなら EVC の batch で liquidate → 担保引き出し → 売却 → 返済を1取引、利益が出なければ revert。ガス上限付き
+guarantor: atomic_revert
+legal: "Calls Euler v2 vaults' public liquidate() on accounts the protocol itself marks unhealthy (accountLiquidity: collateral < liability). No other user's transaction is targeted or reordered; no oracle is influenced."
+source: "euler-xyz/euler-interfaces addresses/<chainId>/CoreAddresses.json（EVC）、docs.euler.finance/developers/evk/liquidationBot（手口）、Uniswap 公式 docs（QuoterV2）"
+earner_evidence: "Dune 9244874（2026-09-04〜12-03）：Euler v2 の清算 Base 114 回・送信者 33・1 位 48%・粗利約 3,000 ドル、BNB 28 回・約 3,560 ドル、HyperEVM 51 回・約 400 ドル。Dune 8860226（〜2026-09-27）：Base の 0x3675abef… が 18 日に分けて 27 回、1 回のガス代 約 0.09 ドル。notes/earners/base-0x3675abef.md ほか"
+assumptions: {min_debt_usd: 1, gas_usd: {base: 0.10, bsc: 0.10, arbitrum: 0.08, avalanche: 0.08, hyperliquid: 0.08}, backfill_days: 120, interval_sec: 300}
+expectation:
+  ev_usd_per_event: 2
+  good_signs: ["verified_pos > 0（QuoterV2 で売却額を確かめてもプラス）", "lag_sec が数分以上（5 分周回で間に合う）", "winners が分散している"]
+  bad_signs: ["collateral_locked・no_liquidity ばかり（担保が引き出せない／売れない）", "lag_sec が常に 0 付近", "n_borrowing が 0 のまま（借り手の洗い出しが動いていない）"]
+  waiting_for: "借り手の洗い出し（backfill_days が 120 に届くまで数時間）と、急落の日の HF<1"

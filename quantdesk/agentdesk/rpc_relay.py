@@ -24,6 +24,11 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|does not exist|"
                       r"not supported|unsupported|method not found|not whitelisted|forbidden|unauthori[sz]ed", re.I)
 PLAN_CODES = {401, 403, 404, -32601}
+# 要求の形によって一部の提供元だけが断るエラー（allnodes/publicnode の -32701「Please specify an address」）。
+# 提供元を止めず、その要求だけ別の提供元に回す（2026-12-13 16:13Z：arb_paper_ink 51 周回中 26、soneium 27 件がこれで失敗。
+# 同じチェーンの rpc-gel・dRPC は address 無しの eth_getLogs を受け付ける）。どこも受け付けなければ最後のエラーを返す。
+REQUEST_SHAPE_ERR = re.compile(r"specify an address", re.I)
+REQUEST_SHAPE_CODES = {-32701}
 METHOD_BLOCK_SEC = 3600
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
@@ -171,6 +176,11 @@ class Router:
             err = res.get("error") if isinstance(res, dict) else None
             if err and err.get("code") in (429, -32005):
                 self.report_error(p, "rate_limited")
+                continue
+            if err and (err.get("code") in REQUEST_SHAPE_CODES or REQUEST_SHAPE_ERR.search(str(err.get("message", "")))):
+                with self.lock:
+                    p.errors["request_shape"] += 1
+                last_plan_err = res
                 continue
             if err and is_plan_error(err):
                 with self.lock:

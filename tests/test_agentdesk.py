@@ -207,3 +207,25 @@ def test_router_fails_over_on_plan_errors():
     # 引数の誤りや revert は提供元の問題ではない
     assert not is_plan_error({"code": -32000, "message": "block range too large"})
     assert not is_plan_error({"code": 3, "message": "execution reverted: market does not exist"})
+
+
+def test_router_moves_address_required_getlogs_to_next_provider():
+    """allnodes/publicnode の -32701「Please specify an address」は、提供元を止めずにその要求だけ別の提供元へ（2026-12-14 ink・soneium）。"""
+    from quantdesk.agentdesk.rpc_relay import Provider, Router
+    t = [0.0]
+    pn = Provider("ink_pub1", ["ink"], "http://pn", 1000, 10**9, ["paper"])
+    gel = Provider("ink_pub0", ["ink"], "http://gel", 1000, 10**8, ["paper"])
+    r = Router([pn, gel], clock=lambda: t[0], sleep=lambda s: None)
+    msg = "Please specify an address in your request or, to remove restrictions, order a dedicated full node here"
+
+    def send(p, payload):
+        if p.name == "ink_pub1" and payload["method"] == "eth_getLogs":
+            return {"error": {"code": -32701, "message": msg}}, 1.0
+        return {"result": [] if payload["method"] == "eth_getLogs" else "0x1"}, 1.0
+    assert r.call("paper", "ink", "eth_getLogs", [{"fromBlock": "0x1", "toBlock": "0x2"}], send)["result"] == []
+    assert pn.cooldown_until == 0 and not pn.bad_methods          # 提供元は止めない
+    assert r.call("paper", "ink", "eth_blockNumber", [], send)["result"] == "0x1"
+    # どこも受け付けなければ元のエラーを返す（呼び出し側が address で分けて取り直す）
+    r2 = Router([pn], clock=lambda: t[0], sleep=lambda s: None)
+    out = r2.call("paper", "ink", "eth_getLogs", [{"fromBlock": "0x1", "toBlock": "0x2"}], send)
+    assert out["error"]["code"] == -32701
