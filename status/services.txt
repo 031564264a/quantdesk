@@ -1,4 +1,4 @@
-2026-12-13T12:45:00Z
+2026-12-13T12:50:54Z
 qd-bot-atomic-arb.service active
 qd-bot-liq-monitor.service active
 qd-bot-liq-morpho.service active
@@ -10,6 +10,19 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:             909         829          70           2         129          79
+Mem:             909         632          67           2         328         277
 bots_running 4
 -- No entries --
+relay: 6 0 active running 
+Dec 13 12:37:13 ip-172-31-22-67 systemd[1]: qd-relay.service: Main process exited, code=killed, status=9/KILL
+Dec 13 12:37:13 ip-172-31-22-67 systemd[1]: qd-relay.service: Failed with result 'signal'.
+Dec 13 12:37:13 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 1min 15.411s CPU time.
+Dec 13 12:37:18 ip-172-31-22-67 systemd[1]: qd-relay.service: Scheduled restart job, restart counter is at 5.
+Dec 13 12:37:18 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
+Dec 13 12:48:15 ip-172-31-22-67 systemd[1]: qd-relay.service: A process of this unit has been killed by the OOM killer.
+Dec 13 12:48:15 ip-172-31-22-67 systemd[1]: qd-relay.service: Main process exited, code=killed, status=9/KILL
+Dec 13 12:48:15 ip-172-31-22-67 systemd[1]: qd-relay.service: Failed with result 'oom-kill'.
+Dec 13 12:48:15 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 1min 48.731s CPU time, 396.3M memory peak, 0B memory swap peak.
+Dec 13 12:48:20 ip-172-31-22-67 systemd[1]: qd-relay.service: Scheduled restart job, restart counter is at 6.
+Dec 13 12:48:20 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
+enabled_bots: qd-bot-atomic-arb.service qd-bot-liq-monitor.service qd-bot-liq-morpho.service qd-bot-liq-paper.service 
