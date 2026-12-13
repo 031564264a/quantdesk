@@ -1,0 +1,14 @@
+[Unit]
+Description=quantdesk paper bot liq_paper_aave (Aave v3 Ethereum/Arbitrum/Base)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/bots/liq_paper_aave
+Environment=POLL_SEC=30
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
