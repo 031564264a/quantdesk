@@ -1,0 +1,13 @@
+name: u_candidate_check
+author: earner/claude-opus
+category: research
+chain: [arbitrum, polygon]
+balance_usd: 0
+max_loss_usd: 0
+guarantor: gas_only
+legal: "Reads public Aave v3 positions only. Sends no transactions."
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["per-asset bonus, threshold and flags for both candidates"]
+  bad_signs: ["errors"]
+  waiting_for: "nothing"

@@ -12,6 +12,9 @@ if [ -z "${QD_SYNC_COPY:-}" ]; then
 fi
 R=/home/ubuntu/quantdesk
 U="sudo -u ubuntu"
+JST() { TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'; }
+# サーバーを途中で止めると git の作業中ロックが残り、以後の commit/pull が全部失敗する。10分以上古いロックは消す
+find $R/.git $R/wiki/.git -maxdepth 1 -name '*.lock' -mmin +10 -delete 2>/dev/null
 mkdir -p $R/wiki/status $R/wiki/notes
 # 改善セッションが main の notes/ に書いた知見を wiki に取り込む
 [ -d $R/notes ] && cp -r $R/notes/. $R/wiki/notes/
@@ -22,7 +25,7 @@ for d in $R/bots/*/; do
 done
 [ -f $R/runner/scoreboard.json ] && cp $R/runner/scoreboard.json $R/wiki/status/runner.scoreboard.json
 {
-  date -u +%FT%TZ
+  echo "更新: $(JST)"
   for s in $(systemctl list-units 'qd-*' --no-legend --plain | awk '{print $1}'); do echo "$s $(systemctl is-active $s)"; done
   free -m | head -2
   # サービスごとのメモリ（MB）：どれが重いかを改善ループが判断できるように
@@ -39,7 +42,7 @@ done
   journalctl -u qd-sync --since -15min --no-pager | grep -E 'enabled|skip|restarted|stopped|rror' | tail -n 15
 } > $R/wiki/status/services.txt
 chown -R ubuntu:ubuntu $R/wiki/status $R/wiki/notes
-cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $(date -u +%FT%TZ)" >/dev/null 2>&1; $U git push -q origin HEAD:wiki 2>/dev/null
+cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $(JST)" >/dev/null 2>&1; $U git push -q origin HEAD:wiki 2>/dev/null
 
 cd $R
 OLD=$($U git rev-parse HEAD)
@@ -92,7 +95,7 @@ for f in deploy/qd-runner.service deploy/qd-bot-*.service; do
   sleep 20   # 起動した bot のメモリが MemAvailable に反映されてから次を判定する（一度に全部起動して足りなくなるのを防ぐ）
 done
 # 100チェーン化：候補一覧か確認ツールが変わった（または未生成）なら、確認して config/chains.json を作り直す
-if [ ! -f $R/config/chains.json ] || echo "$CHANGED" | grep -q '^config/chains_candidates.txt\|^tools/verify_chains'; then
+if [ ! -f $R/config/chains.json ] || [ $R/tools/verify_chains.py -nt $R/config/chains.json ] || [ $R/config/chains_candidates.txt -nt $R/config/chains.json ]; then
   $U bash $R/tools/verify_chains.sh > $R/wiki/status/chains_verify.txt 2>&1 && cp $R/config/chains.json $R/wiki/status/chains.json
   chown ubuntu:ubuntu $R/wiki/status/chains_verify.txt $R/wiki/status/chains.json 2>/dev/null
   CHANGED="$CHANGED
