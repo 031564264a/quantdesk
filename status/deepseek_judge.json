@@ -3,123 +3,123 @@
   {
    "bot": "arb_paper_celo",
    "verdict": "wait",
-   "reason": "機会0件で、他者の裁定は21件・利益0.26ドルと小さい。市場自体が薄く、拾える価格差が出ていない。",
-   "next_check": "cUSD/cEUR等FXプールでMento更新直後にQuoterV2検算付きの機会が出るか、log_errors(block out of range)を解消して再測。"
+   "reason": "165回のポーリングで機会ゼロ、他者の裁定は26件・利益0.28ドルと市場が小さく、自分の機会が来た実績がない。pools=10で検出は動いているが、機会が一度も出ていない。",
+   "next_check": "FX系プール（cUSD/cEUR/USDT/USDC）でMento価格更新後にQuoterV2検算付きの機会が出るか、数日分のverified_pollsを確認"
   },
   {
    "bot": "arb_paper_ink",
    "verdict": "wait",
-   "reason": "機会0件、他者裁定も1件のみで利益0。出来高はあるがUniswap V2/V3間の差が観測できていない。",
-   "next_check": "Aero(Slipstream)・V4を足した場合に機会が増えるか、pools=80で価格差が本当に無いか確認。"
+   "reason": "pools=80で検出は動くが機会ゼロ、他者の裁定も1件のみで市場がまだ小さい。出来高は大きいので機会待ちの価値はある。",
+   "next_check": "Aero(Slipstream)・V4を足した場合に機会が増えるか、verified_pollsが出るか"
   },
   {
    "bot": "arb_paper_robinhood",
    "verdict": "wait",
-   "reason": "機会0件・他者裁定0件で、ミームトークン中心の出来高が裁定経路に乗っていない。",
-   "next_check": "WETH/USDC等主要ペアでV2/V3間の差が出るか、新規上場直後の機会を捕捉できるか。"
+   "reason": "pools=400・v2_pairs=16万と検出は広いが機会ゼロ、他者裁定も0件で循環裁定の市場自体が未成熟。errors=6も気になる。",
+   "next_check": "新規上場トークン直後や大口スワップ時に機会が出るか、errorsの内容を確認"
   },
   {
    "bot": "arb_paper_soneium",
    "verdict": "fix",
-   "reason": "105回全てで機会が出るが全てmodel_onlyで検算0、max_best_usdが0.008ドルと過大推定の疑いが強い。",
-   "next_check": "QuoterV2で検算し、ガス控除後プラスが実際に残るか。swap_logs=80と薄い流動性で売却可能か確認。"
+   "reason": "165回すべてで機会が出るが全てmodel_onlyでverified=0、max_best_usd=0.008ドルと推定が過大でガス代に届かない可能性が高い。他者裁定0件で競争はないが、検算されていない推定値は信用できない。",
+   "next_check": "QuoterV2で検算してガス控除後プラスになる機会が実在するか、max_best_usdがガス代を超えるか"
   },
   {
    "bot": "atomic_arb_arb1",
-   "verdict": "demote",
-   "reason": "118回で機会0件、検算0件。基準データとしても裁定機会を一切拾えていない。",
-   "next_check": "pools=99で本当に価格差が無いのか、上位botに全て先取りされているのかをログで確認。"
+   "verdict": "wait",
+   "reason": "176回で機会ゼロ、基準データとしての役割は果たしているが、Arbitrumの主要プールは上位botに取られている可能性。",
+   "next_check": "ガス控除後プラスの循環が一度でも出るか、他者裁定の頻度と利益を測る"
   },
   {
    "bot": "auction_paper_comet",
    "verdict": "wait",
-   "reason": "全24市場でselling=trueだがinventory_usdがほぼ0でshotが一度も出ていない。在庫待ちの状態。",
-   "next_check": "清算(absorb)後に在庫が積まれる市場が出るか、小チェーンでstill_openが残るか。"
+   "reason": "全24市場でselling=trueだがinventory_usdがほぼ0でshotが出ない。在庫が積まれる清算後のタイミングを待つ段階。",
+   "next_check": "急落でabsorbが起きた後にinventory_usdが積み上がりshotが出るか、still_openが残るか"
   },
   {
    "bot": "keeper_paper_aura",
-   "verdict": "fix",
-   "reason": "全チェーンでpools=0・claimable_ok=0で、ゲージ読み取り自体が機能していない。",
-   "next_check": "BoosterLiteのゲージアドレス解決とclaimable_tokensの読み方を修正し、pools>0になるか確認。"
+   "verdict": "demote",
+   "reason": "全6チェーンでpools=0・claimable_ok=0・earmarks_seen=0と読み方が機能しておらず、5月以降呼び出しが見えない放置状態。ゲージ読み取りの根本的な修正が必要で見込みが薄い。",
+   "next_check": "claimable_tokensの読み方が正しいか、BoosterLiteのアドレスが現行か"
   },
   {
    "bot": "keeper_paper_beefy",
    "verdict": "fix",
-   "reason": "baseでshot2件ともtaken(2701s/9863s)され、sim_ratio_lastが0.00023と呼び出し報酬が実質ゼロ。推定が過大。",
-   "next_check": "callRewardの実額とガス代の比較、Beefy公式keeper以外が稼げている戦略があるか確認。"
+   "reason": "Baseでshot 2件が2701秒・9863秒でtakenされbest_net_usd=127ドルと機会は実在するが、sim_ratio_last=0.00023と推定が実際のcallRewardの約1/4300で過大。Optimismはstill_open=1でbest_net_usd=0.03ドルと小さい。",
+   "next_check": "sim_ratioが実際のcallRewardと一致するよう推定を修正し、Baseのshotが本当にプラスか検算する"
   },
   {
    "bot": "keeper_paper_convex",
-   "verdict": "wait",
-   "reason": "claimable_ok=460と読み取りは健全でbest_net_usd=28.6ドルだが、shotがまだ0件。機会待ち。",
-   "next_check": "ガス安時間帯にshotが出てstill_openが残るか、常駐keeperに即取られないか。"
+   "verdict": "fix",
+   "reason": "claimable_ok=460・best_net_usd=28.7ドルと機会は実在するがshots=0で一度も撃てておらず、errors=6。earmarks_seen=13で他者が取っている。",
+   "next_check": "shotが出ない原因（min_net_usd=0.5の閾値かestimateエラーか）を特定し、ガス安時間帯にshotが出るか確認"
   },
   {
    "bot": "keeper_paper_pegkeeper",
-   "verdict": "demote",
-   "reason": "全keeperでest_lp=0・gross_usd=0が続き、crvUSDが動かず機会が構造的に出ない。",
-   "next_check": "PegKeeperのdebt/est_lp読み方が正しいか、実際にupdateが呼ばれているか確認。"
+   "verdict": "wait",
+   "reason": "全keeperでgross_usd=0・est_lp=0・debt=0とPegKeeperが動ける状態になく、crvUSDが1ドルから0.1%以上ずれるのを待つ段階。",
+   "next_check": "crvUSDのペッグが0.1%以上ずれてgross_usdがガス代を超える時間が出るか"
   },
   {
    "bot": "keeper_probe_equilibria",
    "verdict": "wait",
-   "reason": "probeは通りincentive=0.5%と読めるが、txs=0で呼び出し実績が測れていない測定段階。",
-   "next_check": "APIキーを入れてログを取り、外部callerが存在するか・報酬がガスを超えるか確認。"
+   "reason": "probeはhas_code=true・incentive=0.005と読めており、sonic・plasmaでestimate_earmarkが数値（誰でも呼べる）だがtxs=0で測定中。第1段階の測定期間。",
+   "next_check": "sonic・plasmaで実際のearmarkRewards呼び出しが数日分溜まり、呼び出し元が少数か確認"
   },
   {
    "bot": "liq_monitor_eth",
    "verdict": "wait",
-   "reason": "1.1日スキャンで清算0件、HF<1.05が10件のみ。監視は動くが機会がまだ来ていない。",
-   "next_check": "HF<1.05の10件が実際に割れるか、金曜再開の窓で清算が集中するか継続観測。"
+   "reason": "1.1日スキャンで清算0件、HF<1.05が10件と機会待ちの段階。金担保の清算パターンもまだデータ不足。",
+   "next_check": "HF<1.05の10件がHF<1に落ちる価格変動が起きるか、金の月曜再開での清算を観測"
   },
   {
    "bot": "liq_paper_aave",
    "verdict": "fix",
-   "reason": "ethereumでRPC接続失敗、複数チェーンで413/接続エラーが多発し、shotがほぼ拾えていない。",
-   "next_check": "RPCとEtherscan無料枠の制約を解消し、arbitrum/polygonのopen shotが実際に清算可能か検算。"
+   "reason": "Arbitrum・Polygonでopen shot 2件ずつ・est_net_open_usd=23.87/59.38ドルと機会はあるが、errorsが84/15/56とRPC接続失敗が多く、ethereumは接続エラーでshot 0。",
+   "next_check": "RPC接続エラーを解消し、open shotが実際に清算可能か（HF<1か）を検算する"
   },
   {
    "bot": "liq_paper_euler",
    "verdict": "fix",
-   "reason": "base以外はn_borrowing=0で借り手洗い出しが進まず、archive RPC制限でbackfillが止まっている。",
-   "next_check": "archive対応RPCを用意し、baseの3借り手でHF<1が来た時にQuoterV2検算でプラスか確認。"
+   "reason": "Baseでn_borrowing=3と借り手洗い出しがほぼ動いておらず、backfill_days_done=4.0で120日に遠い。archive RPCのキー不足でbackfillが止まっている。",
+   "next_check": "archive RPCのAPIキーを設定してbackfillを進め、n_borrowingが増えるか確認"
   },
   {
    "bot": "liq_paper_morpho",
    "verdict": "fix",
-   "reason": "Ethereumでshots18件全てbad_debt・positive_open=0、est_net_open_usd=-45ドルと機会が成立していない。",
-   "next_check": "bad_debt以外の新規HF<1を拾えるか、LIFと担保売却の現実性を再検証。"
+   "reason": "Ethereumでshots=20だが全てbad_debtでshots_positive=0、est_net_open_usd=-54ドルと機会が全て赤字。baseline_bad_debtが大半で新規HF<1がほぼbad debt。",
+   "next_check": "bad debtでない新規HF<1のポジションが出るか、positive_openが増えるか"
   },
   {
    "bot": "liq_paper_morpho_hilif",
    "verdict": "wait",
-   "reason": "baseで清算1件を観測したがshot0件、robinhood等はnear_1.03が数件のみ。急落待ちの状態。",
-   "next_check": "急落日にHF<1のshotが出てlag_secが数分以上残るか、no_liquidityが多発しないか確認。"
+   "reason": "全チェーンでshots=0、near_1_03がrobinhood 2・hyperevm 3・base 4と機会待ち。last_errorに'no capacity for lane paper'とリソース不足。",
+   "next_check": "lane paperの容量を確保し、急落の日にHF<1のshotが出るか確認"
   },
   {
    "bot": "liq_window_gold",
    "verdict": "demote",
-   "reason": "gold_positions=0で金担保の借り手がMorphoに存在せず、窓が来ても機会が構造的に出ない。",
-   "next_check": "AaveのPAXG等へ対象を移すか、Morphoに金担保市場が本当に無いか確認。"
+   "reason": "gold_positions=0・stress全0件とMorphoに金担保の借り手がほとんどおらず、窓の外でcycles=11と機会が構造的に存在しない。AaveのPAXG等へ移すべき。",
+   "next_check": "Morpho以外（Aave等）の金担保市場に借り手がいるか確認"
   },
   {
    "bot": "redeem_paper_liquity2",
    "verdict": "wait",
-   "reason": "25回でshot0件、best_net_usdが-203ドルと割引が出ていない。普段0件は正常だが機会未到来。",
-   "next_check": "BOLDが0.6%以上割れる時間帯が出るか、redeemersが少数か・同ブロックで取られないか確認。"
+   "reason": "BOLDの割引が出る時間を待つ段階で、普段は0件が正常。redeemersのデータがまだ蓄積されていない。",
+   "next_check": "bold_buy_pxが1-rate-0.1%を下回る時間が出るか、redeemersが少数か確認"
   }
  ],
- "summary": "大半のbotは機会0件で、市場が薄いか読み取り・RPCの不備で機会を拾えていない。soneiumは機会を出すが全てmodel_onlyで検算0、beefyは報酬が実質ゼロと推定過大の疑いが強い。promoteに値するbotは無く、fix（読み取り/RPC/検算の修正）とwait（機会待ち）に分け、構造的に機会が出ないものはdemoteとした。",
- "at": 1797189323,
+ "summary": "機会が実在し推定純益がプラスなのはkeeper_paper_beefy（Base）とkeeper_paper_convexだが、どちらも推定が過大かshotが出ていないためfix。liq_paper_aave・liq_paper_euler・liq_paper_morphoは機会はあるがRPCエラーやbad debtで赤字のためfix。残りは機会待ち（wait）か構造的に機会がない（demote：keeper_paper_aura・liq_window_gold）。promoteに値するbotは現時点でない。",
+ "at": 1797192924,
  "model": "deepseek-chat",
  "usage": {
-  "prompt_tokens": 25612,
-  "completion_tokens": 1707,
-  "total_tokens": 27319,
+  "prompt_tokens": 25588,
+  "completion_tokens": 2026,
+  "total_tokens": 27614,
   "prompt_tokens_details": {
    "cached_tokens": 896
   },
   "prompt_cache_hit_tokens": 896,
-  "prompt_cache_miss_tokens": 24716
+  "prompt_cache_miss_tokens": 24692
  }
 }
