@@ -1,28 +1,35 @@
-2026-12-13T12:50:54Z
+2026-12-13T13:00:09Z
+qd-bot-arb-ink.service active
+qd-bot-arb-robinhood.service active
+qd-bot-arb-soneium.service active
 qd-bot-atomic-arb.service active
+qd-bot-keeper-aura.service active
 qd-bot-liq-monitor.service active
 qd-bot-liq-morpho.service active
 qd-bot-liq-paper.service active
 qd-relay.service active
+qd-runner.service active
 qd-sync.service activating
+qd-wiki-push.service activating
 qd-ledger.timer active
 qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:             909         632          67           2         328         277
-bots_running 4
+Mem:             909         772          81           1         165         136
+bots_running 8
 -- No entries --
 relay: 6 0 active running 
-Dec 13 12:37:13 ip-172-31-22-67 systemd[1]: qd-relay.service: Main process exited, code=killed, status=9/KILL
-Dec 13 12:37:13 ip-172-31-22-67 systemd[1]: qd-relay.service: Failed with result 'signal'.
-Dec 13 12:37:13 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 1min 15.411s CPU time.
-Dec 13 12:37:18 ip-172-31-22-67 systemd[1]: qd-relay.service: Scheduled restart job, restart counter is at 5.
-Dec 13 12:37:18 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
 Dec 13 12:48:15 ip-172-31-22-67 systemd[1]: qd-relay.service: A process of this unit has been killed by the OOM killer.
 Dec 13 12:48:15 ip-172-31-22-67 systemd[1]: qd-relay.service: Main process exited, code=killed, status=9/KILL
 Dec 13 12:48:15 ip-172-31-22-67 systemd[1]: qd-relay.service: Failed with result 'oom-kill'.
 Dec 13 12:48:15 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 1min 48.731s CPU time, 396.3M memory peak, 0B memory swap peak.
 Dec 13 12:48:20 ip-172-31-22-67 systemd[1]: qd-relay.service: Scheduled restart job, restart counter is at 6.
 Dec 13 12:48:20 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
-enabled_bots: qd-bot-atomic-arb.service qd-bot-liq-monitor.service qd-bot-liq-morpho.service qd-bot-liq-paper.service 
+enabled_bots: qd-bot-arb-ink.service qd-bot-arb-robinhood.service qd-bot-arb-soneium.service qd-bot-atomic-arb.service qd-bot-keeper-aura.service qd-bot-liq-monitor.service qd-bot-liq-morpho.service qd-bot-liq-paper.service qd-runner.service 
+Dec 13 12:50:57 ip-172-31-22-67 bash[45684]: restarted qd-bot-atomic-arb.service
+Dec 13 12:50:58 ip-172-31-22-67 bash[45684]: enabled qd-bot-arb-ink.service
+Dec 13 12:51:19 ip-172-31-22-67 bash[45684]: enabled qd-bot-arb-robinhood.service
+Dec 13 12:51:39 ip-172-31-22-67 bash[45684]: enabled qd-bot-arb-soneium.service
+Dec 13 12:52:00 ip-172-31-22-67 bash[45684]: enabled qd-bot-keeper-aura.service
+Dec 13 12:52:21 ip-172-31-22-67 bash[45684]: enabled qd-runner.service
