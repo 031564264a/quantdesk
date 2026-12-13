@@ -35,6 +35,7 @@ L1_FEE_WEI = 1 * 10**15  # OP Stack の L1 データ手数料の目安（CELO �
 MAX_V2_PAIRS = 400
 TOP_TOKENS = 10
 MAX_LOG_RANGE = 5000
+LOG_WINDOW = 1000          # 1 回の eth_getLogs の範囲（公開 RPC の「block range greater than 1000」に合わせる。両端を含めて 1,000）
 ZERO = "0x" + "00" * 20
 
 
@@ -321,6 +322,15 @@ def others_arbs(pools_by_addr, frm, to):
     return out, len(logs)
 
 
+def _count_kind(st, key, msg, keep=10):
+    """エラーの種類（先頭 60 字）ごとに数える。種類が多すぎたら多い順に keep 個だけ残す。"""
+    k = str(msg)[:60]
+    ek = st.setdefault(key, {})
+    ek[k] = ek.get(k, 0) + 1
+    if len(ek) > keep:
+        st[key] = dict(sorted(ek.items(), key=lambda kv: -kv[1])[:keep])
+
+
 def new_ctx():
     """状態の初期化（runner の単位からも使う）。"""
     os.makedirs(OUT_DIR, exist_ok=True)
@@ -342,6 +352,7 @@ def tick(c):
     st, log, stat_path = c["st"], c["log"], c["stat_path"]
     pools, meta, top, t_disc, last_log_block = c["pools"], c["meta"], c["top"], c["t_disc"], c["last_log_block"]
     try:
+        c["stage"] = "discover"
         if time.time() - t_disc > 3600:
             pools, meta, top, n2 = discover()
             t_disc = time.time()
@@ -349,11 +360,14 @@ def tick(c):
                        "top_tokens": [meta.get(t, {}).get("sym") for t in top]})
             log({"ts": time.time(), "event": "discover", "pools": len(pools), "active_v3_addrs": n2,
                  "v3_pools": sum(p["kind"] == "v3" for p in pools), "top_tokens": st["top_tokens"]})
+        c["stage"] = "read_state"
         live = read_state(pools)
+        c["stage"] = "head_gas"
         head = int(rpc("eth_blockNumber", []), 16)
         gas_price = int(rpc("eth_gasPrice", []), 16)
         base, usd = base_and_usd(live, meta, top)
         unit_usd = (usd / 10 ** meta[base]["dec"]) if (base and usd) else None
+        c["stage"] = "cycles"
         # A) 自分の機会
         best, pos = None, 0
         for route, toks in (cycles(live, base) if base else []):
@@ -384,6 +398,7 @@ def tick(c):
                 st["verified_max_usd"] = max(st["verified_max_usd"], v)
             else:
                 st["model_only_polls"] += 1
+        c["stage"] = "others"
         # B) 他者の循環裁定（実際に稼いでいる主体）
         if last_log_block is None:
             last_log_block = max(0, head - 1000)
@@ -391,11 +406,23 @@ def tick(c):
         if head - frm > MAX_LOG_RANGE:
             st["log_blocks_skipped"] += head - MAX_LOG_RANGE - frm
             frm = head - MAX_LOG_RANGE
+        # 1,000 ブロックずつ取り、取れた窓まで last_log_block を進める（2026-12-14 02:40、ink と同じ修正）。
+        # B の失敗は周回全体のエラーにせず log_errors に分ける（A の機会の測定を止めない）。
         arbs = []
         if pools and head >= frm:
-            arbs, nlogs = others_arbs({p["addr"]: p for p in pools}, frm, head)
-            st["swap_logs"] += nlogs
-            last_log_block = head
+            pba = {p["addr"]: p for p in pools}
+            for w in range(frm, head + 1, LOG_WINDOW):
+                wto = min(head, w + LOG_WINDOW - 1)
+                try:
+                    a, nlogs = others_arbs(pba, w, wto)
+                except Exception as e:  # noqa: BLE001
+                    st["log_errors"] = st.get("log_errors", 0) + 1
+                    _count_kind(st, "log_error_kinds", str(e))
+                    st["last_log_error"] = str(e)[:300]
+                    break
+                arbs += a
+                st["swap_logs"] += nlogs
+                last_log_block = wto
         for i, (h, gains, nswap) in enumerate(arbs):
             g_usd = 0.0
             for tok, v in gains.items():
@@ -429,8 +456,12 @@ def tick(c):
                  "verified_net_usd": round(vnet * unit_usd, 4) if vnet is not None and unit_usd else None})
         st.pop("last_error", None)
     except Exception as e:  # noqa: BLE001
+        # 2026-12-14 02:40：17:15Z の stats で 111 周回中 63 エラーだが、成功した周回で last_error を消すため原因が見えなかった。
+        # どの段階で何が起きたかを error_kinds（段階:先頭60字 → 回数）と last_error_at に残す。
         st["errors"] += 1
         st["last_error"] = str(e)[:300]
+        st["last_error_at"] = int(time.time())
+        _count_kind(st, "error_kinds", f"{c.get('stage', '?')}:{e}")
     with open(stat_path, "w") as f:
         json.dump(st, f, indent=1)
     c.update(pools=pools, meta=meta, top=top, t_disc=t_disc, last_log_block=last_log_block)

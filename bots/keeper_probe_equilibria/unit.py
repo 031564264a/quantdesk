@@ -54,19 +54,38 @@ def read_uint(chain, to, sig):
         return None
 
 
+DENOM_SIGS = ("FEE_DENOMINATOR()", "DENOMINATOR()", "FEE_DENOM()", "MaxFees()", "MAX_FEES()", "BASIS_POINTS()",
+              "PRECISION()")
+
+
+def find_denominator(chain, booster, reader=None):
+    """分母の候補を順に読み、0 より大きく earmarkIncentive の分母として妥当（100〜1e18）な最初のものを返す。"""
+    reader = reader or read_uint
+    for sig in DENOM_SIGS:
+        v = reader(chain, booster, sig)
+        if v and 100 <= v <= 10 ** 18:
+            return sig, v
+    return None, None
+
+
 def step(state):
     out = {"opportunities": 0, "errors": 0}
     summary = {}
     for chain, (booster, max_range) in TARGETS.items():
         cs = state.setdefault(chain, {"callers": {}, "txs": 0, "gas_native": 0.0, "topics": {}})
         try:
-            if "probe" not in cs or time.time() - cs.get("probe_t", 0) > 86400:
+            if ("probe" not in cs or "denominator_name" not in cs["probe"]
+                    or time.time() - cs.get("probe_t", 0) > 86400):
                 code = rpc(chain, "eth_getCode", [booster, "latest"])
                 pr = {"has_code": code not in ("0x", "0x0", None)}
-                for sig in ("poolLength()", "earmarkIncentive()", "FEE_DENOMINATOR()"):
+                for sig in ("poolLength()", "earmarkIncentive()"):
                     pr[sig] = read_uint(chain, booster, sig)
-                if pr.get("earmarkIncentive()") is not None and pr.get("FEE_DENOMINATOR()"):
-                    pr["incentive"] = pr["earmarkIncentive()"] / pr["FEE_DENOMINATOR()"]
+                # 2026-12-14 02:40：17:00Z の stats で 4 チェーンとも FEE_DENOMINATOR() が null（earmarkIncentive()=50 は読める）。
+                # Equilibria の Booster は Convex と分母の名前が違う可能性があるので、候補を順に試し、読めた名前を残す。
+                den_name, den = find_denominator(chain, booster)
+                pr["denominator_name"], pr["denominator"] = den_name, den
+                if pr.get("earmarkIncentive()") is not None and den:
+                    pr["incentive"] = pr["earmarkIncentive()"] / den
                 est = {}
                 for pid in range(3):
                     data = sel("earmarkRewards(uint256)") + encode(["uint256"], [pid])
@@ -105,5 +124,6 @@ def step(state):
         summary[chain]["top_callers"] = dict(sorted(cs["callers"].items(), key=lambda kv: -kv[1])[:5])
         summary[chain]["topics"] = cs["topics"]
     (HERE / "stats.json").write_text(json.dumps(summary, indent=1))
-    out["chains"] = {c: {"txs": s.get("txs"), "incentive": (s.get("probe") or {}).get("incentive")} for c, s in summary.items()}
+    out["chains"] = {c: {"txs": s.get("txs"), "incentive": (s.get("probe") or {}).get("incentive"),
+                         "denominator_name": (s.get("probe") or {}).get("denominator_name")} for c, s in summary.items()}
     return out
