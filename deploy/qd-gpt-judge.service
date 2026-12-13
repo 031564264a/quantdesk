@@ -1,0 +1,10 @@
+[Unit]
+Description=quantdesk ChatGPT judge (hourly paper judgement into notes/judge)
+After=qd-relay.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_gpt/run_judge.sh
+TimeoutStartSec=900

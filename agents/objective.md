@@ -110,3 +110,9 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
   - アドレスは公式ドキュメントか公式 GitHub から取り、中継経由で `ADDRESSES_PROVIDER()`→`getPriceOracle()`、`getReservesList()`、Borrow ログが取れることを確かめてから足す。通らない市場は足さない。
   - 前後の数字を notes に：足した市場・確認結果・借り手数、清算市場の数（前→後）。サーバーのメモリ（空き 250MB を切りそうなら止めて propose）と無料 RPC の枠を超えないこと。
 - 他の優先（稼いでいる相手の調査、ds_* の判定）は変えない。市場の追加はそれと並行して毎回行う。
+
+## 2026-12-14 07:42 毎時の判定を ChatGPT に（オーナー決定）
+- 目的：Claude のトークン節約。毎時の判定（成績の分類・DeepSeek への直し方）は ChatGPT（`agents_gpt/judge.py`、毎時5分、qd-gpt-judge.timer）が notes/judge/latest.md に書く。
+- Opus（改善ループ）は ChatGPT の判定を読み、promote 候補の確認（実際の値で）、コードの修正、市場の追加をする。ChatGPT の判定を毎回やり直さない。食い違うときだけ理由を notes に書く。
+- ChatGPT が自分で止められるのは ds_* 単位だけ。既存の bot の停止はオーナーに上げる。
+- OPENAI_API_KEY がまだ無い間は judge.py は何もしない。その間は Opus が従来どおり毎時判定する。
