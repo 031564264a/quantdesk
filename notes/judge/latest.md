@@ -1,37 +1,42 @@
-# 判定 2026-12-14 06:25 JST（Opus・判定役）
+# 判定 2026-12-14 07:20 JST（Opus・判定役）
 
-データ：wiki status/（最終更新 06:15 JST）、main f43faf6。前回：notes/judge 05:35。
+データ：wiki status/（最終更新 07:15 JST）、main 2be9dda。前回：notes/judge 06:25。
 
-## DeepSeek の単位（作った 1・試運転を通った 1・弾かれた 0）
-### ds_scout_l2_liq_aave（new_scout、06:01）→ fix
-- ルール：送信・鍵・速さ勝負・割り込み なし。RPC は research レーンの中継のみ（価格は coins.llama.fi、RPC ではない）。Pool アドレス（Arb/OP 0x794a…14aD、Base 0xA238…d1c5）と LiquidationCall の topic0 は Aave v3 の公開値と一致。liquidator を data の3語目から読むのも正しい。
-- 成績：runs 0、fail_streak 1。原因は単位ではなく基盤：取り込み直後の bots/ds_* に qdbot が書けず state.json で PermissionError。→ deploy/qd-sync.sh で取り込み直後にも chmod するよう直した（この回の1件）。次の同期（15分以内）で自然にも直る。
-- 試運転は scanned 0／opportunities 0 で、earners はまだ根拠として使えない。直し方（DeepSeek へ）：
-  1. getLogs の例外を `except: pass` で捨てない。チェーンごとに logs_errors と最後のエラー文を返す（0件が「清算が無い」のか「中継の失敗・413」なのか区別できない）。
-  2. 窓が短すぎる：Arbitrum 18000 ブロック≒78分、Base/OP≒10時間。state に各チェーンの最後のブロックを保存して毎回その続きから読み、earners を state に積み上げて「24h 実数」を出す（外挿をやめる）。最初の回だけ過去 24h を CHUNK 2000 以下で遡る。
-  3. 粗利は担保評価額−返済額で、売却の滑り（Quoter）とフラッシュローン手数料を含まない。scout の数字は「未確認（scout:）」のままとし、単位を作る前に上位アドレスの tx を1件ずつ確認する。
-- earners ノートの検査：この scout 由来のノートはまだ無い（earners 0）。
+## DeepSeek の単位（この1時間：fix 2回・試運転を通った 2・弾かれた 0。単位の数は 1 のまま）
+### ds_scout_l2_liq_aave（fix_unit 06:41・07:01）→ fix（継続）
+- ルール：送信・鍵・割り込みなし。research レーンの中継のみ。Pool・topic0 は前回確認どおり。前回の直し 1（logs_errors）・2（last_block を state に保存、CHUNK 900）は入った。3（未確認と明記）も manifest に書いてある。
+- 成績（前→今）：runs 0→3、fail_streak 1→0、events_24h 0→0、earners 0→0。last_error の PermissionError は 07:02 の成功（last_ok）より前の残り。
+- 新しく見えた原因（logs_errors が出たおかげ）：
+  - arbitrum：`Archive requests require a personal token`（publicnode）。10分おきに 900×5 ブロック遡ると Arbitrum（約4ブロック/秒）では先頭から数百ブロック以上前になり、公開ノードが archive 扱いで拒む。
+  - base：`block range exceeds limit of 1000 blocks`（07:02 の回は旧 CHUNK 2000 の版。CHUNK 900 の版でもう一度見る）。
+- 直し方（DeepSeek へ）：
+  1. arbitrum は「先頭から 200 ブロック以内」だけを読む（interval を 60 秒にするか、1回の窓を head-200〜head に限る）。archive エラーが出た範囲は飛ばさず、logs_errors に `archive` と分類して数える。24h 遡りは arbitrum ではやめる（取れない）。
+  2. 各チェーンの「読めたブロック数／読めなかったブロック数」を出す（coverage）。coverage が 0 のチェーンの events_24h=0 は「清算なし」と書かない。
+  3. 新方針（CLAUDE.md 3、07:15）：清算者ごとに tx のブロック内の位置（transactionIndex）と、そのブロックの他の LiquidationCall の数を記録する（速さ勝負かどうかの材料）。
+- earners ノートの検査：この scout 由来のノートはまだ無い。
 
 ## promote：なし
 条件（推定純益プラスが別々の日に5回以上・先を越され半分未満・実際の値で確認）を満たす単位は無い。
 
-## 既存の単位（前回 05:35 → 今 06:15）
+## 既存の単位（前回 06:15 → 今 07:15）
 | 単位 | 判定 | 数字（前→今）と理由 |
 |---|---|---|
-| keeper_paper_beefy | fix（継続） | scoreboard est_net 175.66→175.66（試算前の値のまま）。base best_net 127.79・suspect 11、試算で実額 0.03ドル（notes 03:03）。前回の直し方が未実施：試算が通らない shot を positive に数えない／totals をリセット。 |
-| liq_paper_aave | wait | arbitrum・polygon positive_open 各1（23.87・59.38ドル、取れない2件）変わらず。他チェーンの last_error は 05:09 の中継停止の残り。arbitrum の 413 → getLogs の範囲を縮める要（前回と同じ）。 |
-| liq_paper_morpho | wait | Ethereum shots 20→22（全て不良債権）、est_net_open -54→-60ドル。L2 は shot 0。 |
-| liq_paper_morpho_hilif / liq_paper_euler | wait | shot 0。errors 59・62（中継）。 |
-| arb_paper_soneium | fix（継続） | 機会 326→386、全て model_only。QuoterV2 で検算するまで機会に数えない。 |
-| arb_paper_celo / ink / robinhood | wait（demote 候補） | 機会 1/0/0、errors 83/108/18。まねる相手の利益が小さい（celo 計0.28ドル）。あと1日同じなら demote を提案。 |
-| atomic_arb_arb1 | demote（提案、継続） | 385回で機会0、413 Payload Too Large。速さ勝負の市場。既存 bot の停止はオーナー判断。 |
-| keeper_probe_equilibria | demote（提案） | errors 27/12回→34/15回。前回「次回も同じなら demote」の条件どおり。 |
-| keeper_paper_convex | wait | runs 14、Max retries（中継）。Ethereum のみ。L2 の手口が無ければ demote 候補。 |
+| keeper_paper_beefy | wait（fix から変更） | scoreboard est_net 175.66→175.66、opportunities 5→5。コード（3a84aa7）は既に「試算（sim）が通った shot だけ数える」になっており、それ以後 shot は増えていない。175.66 は試算導入前の古い合計で、実額ではない（試算で 0.03ドル）。数字として使わない。 |
+| liq_paper_aave | wait | arbitrum positive_open 1（23.87ドル、取れない）変わらず。arbitrum errors 140。ethereum は中継の接続失敗が最後のエラー。 |
+| liq_paper_morpho | wait | Ethereum shots 22→25（24件が不良債権）、est_net_open -60→-66ドル。L2 は shot 0。 |
+| liq_paper_morpho_hilif / liq_paper_euler | wait | shot 0。errors 59→59・62→73。 |
+| arb_paper_soneium | fix（継続） | 機会 386→445、全て model_only。QuoterV2 で検算するまで機会に数えない。 |
+| arb_paper_celo / ink / robinhood | wait（demote 候補） | 機会 1/0/0 変わらず、errors 83/108/18 変わらず。前回の条件「あと1日同じなら demote 提案」を継続。 |
+| atomic_arb_arb1 | demote（提案、継続） | 444回で機会0、413。新方針で速さ勝負は除外しないが、勝敗（race）を出さず機会も0なので判断材料が無い。停止はオーナー判断。 |
+| keeper_probe_equilibria | demote（提案、継続） | errors 34→38。 |
+| keeper_paper_convex | wait | runs 14→16、中継の Max retries。 |
 | auction_paper_comet / keeper_paper_pegkeeper / keeper_paper_aura / redeem_paper_liquity2 / liq_window_gold / liq_monitor_eth | wait | 機会0。 |
 
 ## 基盤（オーナー向け）
-- 中継は 05:09（21:13 UTC）の停止以後 active。メモリ空き 279MB/909MB（前回 288MB）。qd-runner-ds は 17MB。
+- research レーンの arbitrum は publicnode に回っており、少し前のブロックの getLogs を archive として拒む。scout の調査には archive 可の提供元（鍵の要らないもの）を research/arbitrum に足すのが要る。中継の設定はオーナー確認のうえで。
+- メモリ空き 274MB/909MB（前回 279MB）。qd-runner-ds 18MB。サービスは全て active（qd-sync は起動中）。
 
 ## DeepSeek への指示
-1. まず ds_scout_l2_liq_aave を上の 1〜3 で直す（新しい単位より先）。
-2. 前回の指示（L2・速さ勝負でない・1回0.50ドル以内、実際の値で推定、model_only と verified を分けて出す）は継続。
+1. まず ds_scout_l2_liq_aave を上の 1〜3 で直す。
+2. 新しい paper 単位は機会ごとに `race`（won/lost/unknown）、`detect_block`、`winner_block`、`winner_tx_index` を出す（CLAUDE.md 3、07:15 オーナー指示）。速さ勝負の市場も対象にしてよいが、割り込み（サンドイッチ・フロントラン）は禁止。
+3. 前回までの指示（まねる相手を notes/earners/ に書く、実際の値で推定、model_only と verified を分ける）は継続。
