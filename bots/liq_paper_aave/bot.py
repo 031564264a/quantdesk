@@ -8,7 +8,8 @@
 推定純益 = 清算額 × ボーナス − フラッシュローン手数料 − スワップ費用 − ガス代（すべて USD）。
 
 自己完結（共通ライブラリを import しない）。RPC は中継経由：読み取り = paper レーン、ログ = research レーン。
-環境変数: RELAY（既定 http://127.0.0.1:8545）, POLL_SEC（既定 30）, FULL_SCAN_SEC（既定 600）
+環境変数: RELAY（既定 http://127.0.0.1:8545）, POLL_SEC（既定 30）, FULL_SCAN_SEC（既定 600）,
+          ETHERSCAN_KEY（あれば Etherscan V2 API で過去 ES_DAYS 日分の借り手を取り込む。無料枠が対応しないチェーンは飛ばす）
 """
 import json
 import os
@@ -32,6 +33,11 @@ SWAP_COST = 0.001     # 担保→借入資産のスワップ費用 0.1%
 GAS_UNITS = 900_000   # フラッシュローン＋清算＋スワップのガス量の目安
 WATCH_HF = 1.10       # これ未満の借り手は毎回（POLL_SEC ごとに）見る
 OPEN_AFTER_SEC = 600  # この時間 HF<1 のまま放置されたら open と判定
+ETHERSCAN_KEY = os.environ.get("ETHERSCAN_KEY", "")
+ES_DAYS = int(os.environ.get("ES_DAYS", "365"))
+ES_CALLS_PER_CYCLE = 15
+CHAIN_IDS = {"ethereum": 1, "arbitrum": 42161, "base": 8453, "optimism": 10, "polygon": 137, "avalanche": 43114,
+             "bsc": 56, "gnosis": 100, "scroll": 534352}
 
 CHAINS = {
     "ethereum": {"pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
@@ -116,6 +122,45 @@ def logs(chain, cfg, topic, frm, to):
     return out
 
 
+def es(chain, **params):
+    """Etherscan V2（1つのキーで複数チェーン）。秒間の上限に合わせて間をあける。"""
+    params.update(chainid=CHAIN_IDS[chain], apikey=ETHERSCAN_KEY)
+    for i in range(4):
+        j = requests.get("https://api.etherscan.io/v2/api", params=params, timeout=60).json()
+        time.sleep(0.4)
+        if str(j.get("status")) == "1" or j.get("message") == "No records found":
+            return j.get("result") or []
+        if "rate limit" in str(j.get("result", "")).lower() and i < 3:
+            time.sleep(2)
+            continue
+        raise RuntimeError(f"etherscan: {j.get('message')} {str(j.get('result'))[:150]}")
+
+
+def es_backfill(chain, cfg, st):
+    """過去の Borrow イベントを古い順に読み、借り手を集める。1サイクルに ES_CALLS_PER_CYCLE 回まで。"""
+    if not ETHERSCAN_KEY or st.get("es_state") in ("done", "unsupported"):
+        return
+    try:
+        if st.get("es_cur") is None:
+            st["es_cur"] = int(es(chain, module="block", action="getblocknobytime",
+                                  timestamp=int(time.time() - ES_DAYS * 86400), closest="after"))
+        for _ in range(ES_CALLS_PER_CYCLE):
+            res = es(chain, module="logs", action="getLogs", address=cfg["pool"], topic0=T_BORROW,
+                     fromBlock=st["es_cur"], toBlock=st["cursor"], page=1, offset=1000)
+            for lg in res:
+                st["users"].setdefault("0x" + lg["topics"][2][-40:], 0.0)
+            if len(res) < 1000:
+                st["es_state"] = "done"
+                return
+            last = int(res[-1]["blockNumber"], 16)
+            st["es_cur"] = last if last > st["es_cur"] else last + 1
+    except RuntimeError as e:
+        msg = str(e).lower()
+        if "not supported" in msg or "free" in msg or "upgrade" in msg or "invalid chain" in msg:
+            st["es_state"] = "unsupported"
+        st["es_error"] = str(e)[:200]
+
+
 def load(path, default):
     try:
         return json.loads(path.read_text())
@@ -180,6 +225,7 @@ def main():
                         st["back_done"] = True
                 elif not st["back_done"]:
                     st["back_done"] = True
+                es_backfill(chain, cfg, st)
                 # 他者の清算 → 開いている模擬送信の結末
                 for lg in liqs:
                     u = "0x" + lg["topics"][3][-40:]
@@ -238,6 +284,9 @@ def main():
                                            "est_net": shot["est_net"]})
                 s["users"] = len(st["users"])
                 s["back_done"] = st["back_done"]
+                s["etherscan"] = st.get("es_state") or ("running" if ETHERSCAN_KEY else "no_key")
+                if st.get("es_error"):
+                    s["etherscan_error"] = st["es_error"]
                 s["updated"] = int(now)
             except Exception as e:  # noqa: BLE001
                 s["errors"] += 1

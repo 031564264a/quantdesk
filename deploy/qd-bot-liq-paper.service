@@ -6,7 +6,7 @@ After=qd-relay.service
 User=ubuntu
 WorkingDirectory=/home/ubuntu/quantdesk/bots/liq_paper_aave
 Environment=POLL_SEC=30
-ExecStart=/home/ubuntu/qd/bin/python bot.py
+ExecStart=/bin/bash /home/ubuntu/quantdesk/bots/liq_paper_aave/run.sh
 Restart=always
 RestartSec=30
 
