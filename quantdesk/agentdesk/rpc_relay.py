@@ -21,8 +21,12 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 # 以前はこれを呼び出し元へそのまま返していたため、同じチェーンに動く公開 RPC があっても使われなかった
 # （2026-12-13 13:00Z：celo「eth_blockNumber does not exist」、mantle「Request timeout on the free plan」、
 #  plasma「chain is not available on free plan」、fantom「404」で liq_paper_aave の 4 市場が全件エラー）。
+# allnodes（publicnode）の「Please specify an address in your request or, to remove restrictions, order a dedicated full node」
+# （-32701）も提供元の制限。eth_getLogs だけを外して他の提供元へ回す（2026-12-13 16:14Z、Ink・Soneium の arb_paper が半分の周回で失敗）。
 PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|does not exist|"
-                      r"not supported|unsupported|method not found|not whitelisted|forbidden|unauthori[sz]ed", re.I)
+                      r"not supported|unsupported|method not found|not whitelisted|forbidden|unauthori[sz]ed|"
+                      r"dedicated full node|specify an address", re.I)
+METHOD_ERR = re.compile(r"method|does not exist|dedicated full node|specify an address", re.I)
 PLAN_CODES = {401, 403, 404, -32601}
 # 要求の形によって一部の提供元だけが断るエラー（allnodes/publicnode の -32701「Please specify an address」）。
 # 提供元を止めず、その要求だけ別の提供元に回す（2026-12-13 16:13Z：arb_paper_ink 51 周回中 26、soneium 27 件がこれで失敗。
@@ -185,7 +189,7 @@ class Router:
             if err and is_plan_error(err):
                 with self.lock:
                     p.errors["plan_limited"] += 1
-                    if err.get("code") == -32601 or re.search(r"method|does not exist", str(err.get("message", "")), re.I):
+                    if err.get("code") in (-32601, -32701) or METHOD_ERR.search(str(err.get("message", ""))):
                         p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC   # そのメソッドだけ外す
                     else:
                         p.cooldown_until = self.clock() + COOLDOWN["plan_limited"]  # 提供元ごと外す

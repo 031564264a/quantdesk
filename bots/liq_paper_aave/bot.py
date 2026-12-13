@@ -212,6 +212,87 @@ def estimate(coll_usd, debt_usd, hf, gas_usd):
     return round(repay, 2), round(net, 2)
 
 
+def plan_from_assets(assets, hf, gas_usd):
+    """資産ごとの値から清算の推定を出す（純粋な計算。テストあり）。
+    assets: [{"asset", "coll_usd", "debt_usd", "collateral_enabled", "lt", "bonus", "paused"}]
+    取れる担保 = 担保として有効・清算しきい値 > 0・停止されていない・ボーナス > 0。
+    1回の清算は「借入資産1つ × 担保資産1つ」なので、いちばん大きい借入と、いちばん大きい取れる担保の組で見る。"""
+    seizable = [a for a in assets if a["collateral_enabled"] and a["lt"] > 0 and not a["paused"]
+                and a["bonus"] > 0 and a["coll_usd"] > 0]
+    unseizable_usd = round(sum(a["coll_usd"] for a in assets if a not in seizable), 2)
+    debts = [a for a in assets if a["debt_usd"] > 0 and not a["paused"]]
+    out = {"est_kind": "asset", "unseizable_usd": unseizable_usd, "seizable_usd": round(sum(a["coll_usd"] for a in seizable), 2)}
+    if not seizable or not debts or hf >= 1.0:
+        out.update(repay=0.0, net=round(-gas_usd, 2), reason="no_seizable_collateral" if not seizable else "no_debt")
+        return out
+    best = max(seizable, key=lambda a: a["coll_usd"])
+    debt = max(debts, key=lambda a: a["debt_usd"])
+    close = 1.0 if hf < 0.95 else 0.5
+    repay = min(debt["debt_usd"] * close, best["coll_usd"] / (1 + best["bonus"]))
+    gross = repay * best["bonus"]
+    net = gross - repay * (FLASH_FEE + SWAP_COST) - gas_usd
+    out.update(repay=round(repay, 2), net=round(net, 2), coll_asset=best["asset"], debt_asset=debt["asset"],
+               bonus=round(best["bonus"], 4))
+    return out
+
+
+def _reserves(chain, cfg):
+    """準備金ごとの設定（1時間キャッシュ）。getReserveData の並び（configuration, …, aToken[8], vDebt[10]）は v3.0〜v3.3 で同じ。"""
+    now = time.time()
+    if now - cfg.get("_res_t", 0) < 3600 and cfg.get("_res"):
+        return cfg["_res"]
+    reserves = decode(["address[]"], call(chain, cfg["pool"], sel("getReservesList()")))[0]
+    res = multicall(chain, [(cfg["pool"], sel("getReserveData(address)") + encode(["address"], [a])) for a in reserves])
+    info = []
+    for a, (ok, ret) in zip(reserves, res):
+        if not ok or len(ret) < 352:
+            info.append(None)
+            continue
+        w = decode(["uint256"] * 11, ret[:352])
+        c = w[0]
+        lb = (c >> 32) & 0xFFFF
+        info.append({"asset": a, "dec": (c >> 48) & 0xFF, "lt": ((c >> 16) & 0xFFFF) / 1e4,
+                     "bonus": max(lb / 1e4 - 1, 0) if lb else 0.0, "paused": bool((c >> 60) & 1),
+                     "atoken": "0x" + w[8].to_bytes(32, "big")[-20:].hex(), "vdebt": "0x" + w[10].to_bytes(32, "big")[-20:].hex()})
+    cfg["_res"], cfg["_res_t"] = info, now
+    return info
+
+
+def asset_estimate(chain, cfg, u, hf, gas_usd):
+    """撃つ時だけ、借り手の担保・借入を資産ごとに読んで推定する（2026-12-13 DeepSeek fix への対応）。
+    固定 5% の推定では「担保に使えない資産」「停止中の資産」「資産ごとのボーナス」が反映されず、
+    Arbitrum・Polygon で推定 +23〜29 ドルのまま何時間も誰も取らない shot が open として数えられていた。"""
+    info = _reserves(chain, cfg)
+    ub = encode(["address"], [u])
+    bits = decode(["uint256"], call(chain, cfg["pool"], sel("getUserConfiguration(address)") + ub))[0]
+    if "oracle" not in cfg:
+        prov = decode(["address"], call(chain, cfg["pool"], sel("ADDRESSES_PROVIDER()")))[0]
+        cfg["oracle"] = decode(["address"], call(chain, prov, sel("getPriceOracle()")))[0]
+    used = [(i, r) for i, r in enumerate(info) if r and ((bits >> (2 * i)) & 3)]
+    calls = []
+    for _, r in used:
+        calls += [(r["atoken"], sel("balanceOf(address)") + ub), (r["vdebt"], sel("balanceOf(address)") + ub),
+                  (cfg["oracle"], sel("getAssetPrice(address)") + encode(["address"], [r["asset"]]))]
+    res = multicall(chain, calls) if calls else []
+    assets = []
+    for k, (i, r) in enumerate(used):
+        (ok1, a), (ok2, d), (ok3, p) = res[3 * k:3 * k + 3]
+        if not (ok1 and ok2 and ok3):
+            continue
+        px = decode(["uint256"], p)[0] / 1e8
+        scale = 10 ** r["dec"]
+        assets.append({"asset": r["asset"], "collateral_enabled": bool((bits >> (2 * i + 1)) & 1),
+                       "coll_usd": decode(["uint256"], a)[0] / scale * px if (bits >> (2 * i + 1)) & 1 else 0.0,
+                       "debt_usd": decode(["uint256"], d)[0] / scale * px, "lt": r["lt"], "bonus": r["bonus"],
+                       "paused": r["paused"]})
+    out = plan_from_assets(assets, hf, gas_usd)
+    try:
+        out["emode"] = decode(["uint256"], call(chain, cfg["pool"], sel("getUserEMode(address)") + ub))[0]
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
 def main():
     state = load(HERE / "state.json", {})
     for c in MARKETS:
@@ -292,14 +373,37 @@ def main():
                                 s["dust"] = len(st["dust"])
                             continue
                         if hf < 1.0 and u not in st["open"]:
-                            repay, net = estimate(coll_usd, debt_usd, hf, gas_usd)
-                            st["open"][u] = {"t": now, "block": head, "est_net": net}
+                            try:
+                                detail = asset_estimate(chain, cfg, u, hf, gas_usd)
+                                repay, net = detail.pop("repay"), detail.pop("net")
+                            except Exception as e:  # noqa: BLE001
+                                repay, net = estimate(coll_usd, debt_usd, hf, gas_usd)
+                                detail = {"est_kind": "fixed5", "asset_error": str(e)[:120]}
+                            st["open"][u] = {"t": now, "block": head, "est_net": net, "kind": detail["est_kind"]}
                             s["shots"] += 1
+                            s[f"shots_{detail['est_kind']}"] = s.get(f"shots_{detail['est_kind']}", 0) + 1
+                            if detail.get("reason") == "no_seizable_collateral":
+                                s["no_seizable"] = s.get("no_seizable", 0) + 1
                             log_event({"t": int(now), "chain": mid, "event": "shot", "user": u, "hf": round(hf, 4),
                                        "coll_usd": round(coll_usd, 2), "debt_usd": round(debt_usd, 2), "repay_usd": repay,
-                                       "gas_usd": round(gas_usd, 3), "est_net": net})
+                                       "gas_usd": round(gas_usd, 3), "est_net": net, **detail})
                         elif u in st["open"]:
                             shot = st["open"][u]
+                            if "kind" not in shot:   # 固定 5% で推定した古い shot を資産ごとの値で一度だけ見直す
+                                try:
+                                    d = asset_estimate(chain, cfg, u, hf, gas_usd)
+                                    new_net = d.pop("net")
+                                    d.pop("repay", None)
+                                    if shot.get("counted"):
+                                        s["est_net_open_usd"] = round(s["est_net_open_usd"] - shot["est_net"] + new_net, 2)
+                                        s["positive_open"] += (new_net > 0) - (shot["est_net"] > 0)
+                                    log_event({"t": int(now), "chain": mid, "event": "reestimate", "user": u,
+                                               "old_est_net": shot["est_net"], "est_net": new_net, **d})
+                                    shot["est_net"], shot["kind"] = new_net, d["est_kind"]
+                                except Exception as e:  # noqa: BLE001
+                                    shot["kind"] = "fixed5"
+                                    log_event({"t": int(now), "chain": mid, "event": "reestimate_error", "user": u,
+                                               "msg": str(e)[:120]})
                             if hf >= 1.0:
                                 st["open"].pop(u)
                                 s["recovered"] += 1
