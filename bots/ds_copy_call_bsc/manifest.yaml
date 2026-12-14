@@ -1,28 +1,25 @@
 name: ds_copy_call_bsc
 kind: unit
-owner: deepseek
 chain: bsc
 interval_sec: 300
 enabled: true
-source: fix (notes/judge/latest.md 2026-12-14 18:20 の DeepSeek への指示 2)
 earner_evidence:
-  - notes/earners/bsc-0x0a0f9f7b.md
-  - notes/earners/bsc-0x9f842adb.md
-  - notes/earners/bsc-0xe7cd22dd.md
-method: >-
-  BSC の稼ぎ手 3 人の (送信者, 呼び出し先, selector) と一致する取引を eth_getLogs で拾い、
-  receipt から ERC20 純増 x llama 実価格 - tx.value x BNB 実価格 - gasUsed x effectiveGasPrice x BNB 実価格 を実測。
+  note: notes/earners/bsc-0x0a0f9f7b.md
+  address: "0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126"
+  contract: "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+  method: "selector 0x0dac3134（往復の swap/約定。u_earner_follow で 12/12 件プラス・合計 +1.46・中央値 +0.0348 ドル/件）"
 expectation:
-  before:
-    txs_checked: 0
-    errors: 4
-    reason: "getLogs が BSC の直近 250 ブロック制限で失敗"
-  after:
-    windows_ok: ">0"
-    txs_seen: ">0"
-    copies: ">=1 in 24h"
-    errors_growth: "errors が 1 時間あたり windows_ok を超えない"
-  good: "windows_err=0 かつ txs_seen>0、24 時間で copies>=1 と est_net_usd 正の回"
-  bad: "windows_err が増え続ける、または 24 時間 copies=0 のまま"
-  change: "getLogs の窓を 200 ブロック以下に分割し state.next_block で進める（前: txs_checked=0/errors=4 → 後: windows_ok>0）"
-  watch: "errors の増分、txs_seen、copies、est_net_usd の符合"
+  goal: "BSC の「getLogs 直近250ブロックのみ」で 4 回とも txs_checked 0 だった走査を、200 ブロック窓に分けて通す。稼ぎ手の取引を実測し、eth_call でコピー可能かを測る"
+  good:
+    - "errors（250 ブロック制限）が 0 に戻り、txs_checked >= 1 / 24h"
+    - "earner_txs >= 1 / 24h、価格付き net_usd が 1 件以上、sim_ok true が 1 件以上"
+  bad:
+    - "errors が増え続ける（200 ブロック窓でも getLogs が通らない）"
+    - "24 時間で earner_txs 0 のまま（稼ぎ手の tx が対象コントラクトのログに現れない手口）"
+  watch:
+    - "getLogs が 200 ブロック窓で通るか、窓を半分にした回数"
+    - "稼ぎ手が対象コントラクトを呼んだときにログが出るか（earner_txs で分かる）"
+  compare:
+    before: "txs_checked 0（4 回とも getLogs 失敗）、opportunities 0、errors 4"
+    after: "txs_checked / earner_txs / 価格付き net_usd 件数 / sim_ok 件数 / errors"
+    metric: "opportunities・est_net_usd・positive・errors、txs_checked と earner_txs"
