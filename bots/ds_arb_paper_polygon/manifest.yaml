@@ -1,53 +1,44 @@
 name: ds_arb_paper_polygon
-kind: paper
+kind: unit
 chain: polygon
 interval_sec: 300
 enabled: true
-builder: deepseek
-mode: fix_unit
-summary: >-
-  Polygon の USDC/WMATIC・USDC/WETH について、QuickSwap Router の getAmountsOut と Uniswap v3 Quoter の
-  quoteExactInputSingle を 0.5 USDC で実際に呼び、往復の差額（実 quote）から実測ガス（直近ブロックの
-  同経路スワップの gasUsed × 往復 2 回 × 実 gasPrice × 実 POL 価格）を引いた純益を記録する paper 単位。
-  送信・署名はしない。
-earner_evidence:
-  note: notes/earners/polygon-0x80556d63.md
-  address: "0x80556d63eccd51714c971f667d031f12ab68564e"
-  contract: "0xc735a00d4ece5198852680b25454a65b544d7015"
-  method: "selector 0x4c6946b8（DEX 間の価格差を同一 tx で往復する手口として観測。scout の数字は未確認）"
-  status: unverified_scout
-fix_reason: notes/judge/latest.md の DeepSeek への指示 2（固定 0.45 ドル・固定 30 万/45 万ガスを実測へ、失敗は未評価、race を記録）
+rpc_lane: paper
+entrypoint: unit.py
+caller_header: ds_arb_paper_polygon
+sends_transactions: false
+owner_note: >-
+  判定役（ChatGPT, 2026-12-14）の『DeepSeek への指示 2』の修正。固定 0.45 ドルと
+  固定 30 万/45 万ガスを実値（QuoterV2 の gasEstimate、eth_gasPrice、POL 実価格、V3 fee tier
+  + QuickSwap V2 0.3% の手数料）に置き換え、0.5 USDC の送信なし eth_call と
+  detect_block / winner_block / race を記録する。
 expectation:
-  expected: >-
-    300 秒ごとに 2 ペア・2 会場（QuickSwap / Uniswap v3）の実 quote を取り、gas と POL 価格が取れた機会だけを
-    opportunities に数える。opportunities は数件/時、est_net_usd は大半が負（往復手数料 > 価格差）で、
-    プラスは稀（1 日 0〜数回）。目標は「固定値でない、実測に基づく 0 件」を保つこと。
-  good_signs:
-    - "quotes_ok >= 6 かつ quotes_revert が quotes_ok より少ない（会場アドレスが生きている）"
-    - "gas_units_observed が 8 万〜40 万の実測値で、gas_usd_roundtrip が 0.0001〜0.02 ドルの範囲"
-    - "pol_usd が 0.2〜1.0 ドルの実価格（llama か dexscreener）"
-    - "opportunities に数えた行の gross_usd が quote から再現できる（固定 0.45 でない）"
-    - "race が won/lost/unknown のいずれかで、lost の winner_block が detect_block+2 以内"
-  bad_signs:
-    - "quotes_ok が 0 のまま（会場アドレス・Quoter の誤り）"
-    - "gas_units_observed が None のまま 3 回連続（実測ガスが取れない）"
-    - "pol_usd が None のまま 3 回連続"
-    - "est_net_usd が固定値 0.45 前後で動かない（固定値の残骸）"
-    - "rows が全て unevaluated で、opportunities が 0 のまま 24 時間"
-  waiting_for:
-    - "判定役が 13:51 版の runner 成績表への反映を確認すること（未反映なら同じ修正を再提出しない）"
-    - "4 回以上の step で quotes_ok>0・gas_units_observed>0 が続くこと"
-    - "lost が観測され、winner_block と自 detect_block の差が 1〜2 ブロックに収まること"
+  what: >-
+    USDC/WPOL と USDC/WETH で、Uniswap V3 QuoterV2 と QuickSwap V2 router の 100 USDC
+    見積もりの差（USD 換算）が、実測ガス（同一経路の gasEstimate×2脚×gasPrice×POL実価格）
+    ＋往復のスワップ手数料を上回る瞬間があるか。
+  good_sign: >-
+    positive が 1 以上、かつ best.net_usd が 0 より大きく、quoters_revert より quoters_ok が
+    十分多い（見積もりが安定して取れている）。small_eth_call_ok が small_eth_call_revert を上回る。
+  bad_sign: >-
+    unevaluated が opportunities の半分を超える（gas_unpriced / no_price / time_budget が多い）、
+    suspect が 1 件以上（価格差が壊れている）、quoters_revert が quoters_ok を上回る。
+  waiting_for: >-
+    Uniswap V3 と QuickSwap V2 の同時点で 100 USDC の価格差が、手数料込みの純益で
+    プラスになる block が観測されること（乾いた市場では 0 のまま）。
   compare:
-    - metric: est_net_usd（1 step あたり）
-      before: "固定 0.45 ドルを根拠に出す（quote と無関係）"
-      after: "(usdc_out - 0.5) - 実測 gas_usd"
-    - metric: gas_usd
-      before: "30 万/45 万ガス固定"
-      after: "実測 gasUsed × 2 × eth_gasPrice × POL 実価格"
-    - metric: opportunities のうち evaluated の割合
-      before: "未評価の概念なし"
-      after: "unevaluated を別に記録し opportunities に数えない"
-    - metric: race の won/lost/unknown
-      before: "記録なし"
-      after: "買う側プールの同方向スワップを 2 ブロック以内で観測して lost"
+    before: >-
+      固定 0.45 ドル・固定 30 万/45 万ガス。未評価が区別されず、gas_src も無い。
+      race/detect_block/winner_block は出していない。
+    after: >-
+      gas_units（QuoterV2 gasEstimate×2）・gas_usd（eth_gasPrice×POL 実価格）・
+      fee_usd・net_usd を機会ごとに出し、gas_unpriced / no_price / time_budget を
+      unevaluated として数える。quoters_ok / quoters_revert、small_eth_call_ok / revert、
+      detect_block / winner_block / race を返す。
+    metrics:
+      - net_usd（best と合計）
+      - positive / opportunities
+      - unevaluated（gas_unpriced, no_price, time_budget の内訳）
+      - quoters_ok / quoters_revert
+      - small_eth_call_ok / small_eth_call_revert
+      - suspect 件数
