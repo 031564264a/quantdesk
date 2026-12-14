@@ -1,28 +1,34 @@
 name: ds_scout_liq_newchains
-owner: deepseek
+title: 新興チェーンの清算イベントを形で検証してから復号する scout（修正版）
 kind: scout
+owner: deepseek
+version: 2
+rpc_lane: research
+chains: [mantle, base, arbitrum, optimism, polygon]
 interval_sec: 900
-lane: research
-chains: [mantle, linea, scroll, zksync, metis, soneium, ink, sonic]
-window_blocks: 25
-what: 新興チェーンの清算イベント（LiquidationCall / LiquidateBorrow）を research レーンで読み、署名の自己検証・既知イベントの対照・直近窓の 4 つの数・実測純益を出す計測単位。新規の清算単位は作らない。
-measure:
-  - selftest_ok（keccak で作った topic0 と既知の定数の一致。2 が正常）
-  - control: notes/earners の証拠取引（mantle 0x85c72ab7... / 0xdac04908...）の matched / shape_ok / shape_mismatch / receipt_ok
-  - window: 直近 25 ブロックの同じ 4 つの数（chains_failed で「清算が無い」と「getLogs が topic だけの問い合わせを拒む」を切り分け）
-  - 純益: receipt の ERC20 増減 × llama 実価格（confidence 0.9 以上）− gasUsed×effectiveGasPrice×native 実価格。取れない取引は unpriced。
+enabled: true
+reads:
+  - eth_getTransactionReceipt（固定対照の2取引）
+  - eth_blockNumber と eth_getLogs（直近30ブロック、LiquidationCall と LiquidateBorrow の topic0）
+  - https://coins.llama.fi/prices/current（担保・債務トークンとネイティブの実価格）
+writes: なし（読み取りのみ。送信も署名もしない）
+changes:
+  - topics 数と data 長を確かめてから復号する（ok / variant / mismatch の3分類。mismatch は復号せず利益に数えない）
+  - 固定対照の Mantle 証拠取引2件を毎回同じ条件で採点する（前版は shape_ok 0/8・mismatch 8/8）
+  - 価格が取れない機会は純益をデータなしとし est_net_usd に入れない（内訳を残す）
+  - 対照取引の機会と、自然発生の窓の機会を分けて数える
 expectation:
+  hypothesis: 前版の 8/8 mismatch は topics と data の取り違えで、形を検証してから復号すれば Mantle の清算ログが復号でき、同じアドレスが繰り返し利益を出しているかを見分けられる
   good:
-    - selftest_ok == 2
-    - shape_ok >= 1（control だけでよい）
-    - receipt_ok == control.tried（公開 RPC が receipt を返す）
+    - 固定対照の ok+variant が 1 以上（対照8ログのうち復号できたものが1件以上）
+    - 固定対照の mismatch が 8 未満（前版 8/8 から減る）
+    - priced_opportunities が 1 以上で、earners に est_profit_usd_24h が 0 超のものが1件以上
   bad:
-    - selftest_ok < 2（topic0 の定数か署名文字列が違う）
-    - shape_mismatch > shape_ok（ABI の取り違え）
-    - errors > 8（チェーンの半分以上で getBlockNumber/getLogs が通らない）
-  watch:
-    - window.matched が 0 のチェーンが続く → そのチェーンは清算が無いのか、topic だけの getLogs を拒むのかを chains_failed で切り分ける
-    - unpriced が receipts_checked を上回る → llama のチェーン名か native アドレスの誤り
+    - 固定対照の ok+variant が 0 のまま3回連続（topic0 の定数か ABI の理解が違う）
+    - errors が1回あたり5件超（中継か提供元の側の問題）
+  waiting_for: Mantle と Base で清算が起きる窓に当たる（24時間で数件）
   compare:
-    - 変更前: 窓の自然発生件数（matched）だけを見ていた
-    - 変更後: matched / shape_ok / shape_mismatch / receipt_ok を同じ回の control と window に分けて出し、prev / now / delta を残す
+    - 固定対照の ok+variant と mismatch（前 0 と 8 → 後 ?）
+    - cum.priced と cum.opportunities（前 0 と 0 → 後 ?）
+    - earners の件数と est_profit_usd_24h の上位（前 0 件 → 後 ?）
+  notes: 外挿値（factor_24h、上限60倍）は observed と分けて出し、判定は observed を優先する

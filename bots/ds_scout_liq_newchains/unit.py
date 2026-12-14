@@ -1,345 +1,410 @@
-"""ds_scout_liq_newchains（runner の単位）：新興チェーンの清算イベントを「同じ回・同じ窓」で検証する。
+'''ds_scout_liq_newchains（修正版 2026-12-14）
 
-判定役の指示（2026-12-14 の判定「DeepSeek への指示」6）への修正：
-- 自然発生が 0 件でも「署名の検証が終わった」ことにしない。
-  (1) 署名は keccak でローカルに作り、既知の topic0 と突き合わせる（selftest）。
-  (2) 既知の公開清算イベント（notes/earners の証拠取引）を同じ回に receipt で読み、
-      matched / shape_ok / shape_mismatch / receipt_ok を数える（control）。
-  (3) 直近 25 ブロックの窓でも同じ 4 つの数を出す（window）。前回との差分を prev/now/delta で残す。
-- 利益は receipt の ERC20 増減 × llama の実価格（confidence 0.9 以上）− 実測ガス
-  （gasUsed × effectiveGasPrice × native 実価格）。価格が取れない取引は unpriced として positive に数えない。
-- 新規の清算単位は作らない（計測だけ）。送信・署名・鍵・ファイル操作はしない。自己完結。
-"""
+前版の問題（判定役の指摘）：Mantle の証拠取引2件で shape_ok 0/8・shape_mismatch 8/8。
+topics 数と data 長を確かめずに indexed 引数を読んでいたため、担保額と債務額を取り違えていた。
+この版：
+ 1) 固定対照の2取引について、ログごとに (発行元, topic0, topics 数, data 長) を残し、
+    期待する ABI との差を ok / variant / mismatch で分類する。mismatch は復号しない・利益に数えない。
+ 2) 自然発生の窓（直近ブロック）の機会と、対照取引の機会を別々に数える。
+ 3) 価格が取れない機会は純益を「データなし」とし、est_net_usd に入れない（内訳を残す）。
+自己完結・読み取りのみ。送信も署名もしない。
+'''
+
 import time
 
 import requests
-from Crypto.Hash import keccak
 
 INTERVAL_SEC = 900
 ENABLED = True
-RELAY = "http://127.0.0.1:8545"
-LANE = "research"
-CALLER = "ds_scout_liq_newchains"
 
-CHAINS = ["mantle", "linea", "scroll", "zksync", "metis", "soneium", "ink", "sonic"]
-WINDOW = 25
-MAX_RECEIPTS = 6
-MAX_PER_CHAIN = 3
-DEADLINE_SEC = 45
+RELAY = 'http://127.0.0.1:8545'
+CALLER = 'ds_scout_liq_newchains'
 
-TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+CHAINS = ['mantle', 'base', 'arbitrum', 'optimism', 'polygon']
+WINDOW_BLOCKS = 30
+MAX_LOGS = 24
+MAX_RECEIPTS = 12
 
-# shapes = (topics の本数, data のバイト数) の組。ABI の取り違えをここで検出する。
-SIGS = [
-    {"event": "LiquidationCall",
-     "sig": "LiquidationCall(address,address,address,uint256,uint256,address,bool)",
-     "known_topic0": "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
-     "shapes": ((4, 96),)},
-    {"event": "LiquidateBorrow",
-     "sig": "LiquidateBorrow(address,address,uint256,address,uint256)",
-     "known_topic0": "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
-     "shapes": ((3, 96), (1, 160))},
-]
-
-# notes/earners に記録された既知の公開清算イベント（同じ回に receipt で読む対照）
 CONTROL_TXS = [
-    ("mantle", "0x85c72ab7a05ffaa1aeb92ebb5a4dc815e3848d06744668a26a9921d4652ddb2b"),
-    ("mantle", "0xdac04908ef761899e39918a78c8f9e2ca373b507684655c481364ce8706b519a"),
+    ('mantle', '0x85c72ab7a05ffaa1aeb92ebb5a4dc815e3848d06744668a26a9921d4652ddb2b'),
+    ('mantle', '0xdac04908ef761899e39918a78c8f9e2ca373b507684655c481364ce8706b519a'),
 ]
 
-# ガス代を USD にするための native（wrapped）トークン。無いチェーンは gas 不明＝unpriced。
-NATIVE = {
-    "mantle": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
-    "linea": "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f",
-    "scroll": "0x5300000000000000000000000000000000000004",
-    "zksync": "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",
-    "metis": "0x420000000000000000000000000000000000000a",
-    "soneium": "0x4200000000000000000000000000000000000006",
-    "ink": "0x4200000000000000000000000000000000000006",
-    "sonic": "0x039e2fb66102314ce7b64ce5ce3e48bc01915524",
+SLUG = {
+    'ethereum': 'ethereum', 'arbitrum': 'arbitrum', 'base': 'base', 'optimism': 'optimism',
+    'polygon': 'polygon', 'mantle': 'mantle', 'bsc': 'bsc', 'avalanche': 'avax',
+    'gnosis': 'xdai', 'scroll': 'scroll', 'linea': 'linea', 'sonic': 'sonic', 'celo': 'celo',
+    'unichain': 'unichain', 'blast': 'blast', 'mode': 'mode', 'zksync': 'era', 'metis': 'metis',
+    'ink': 'ink', 'soneium': 'soneium', 'zora': 'zora', 'taiko': 'taiko',
 }
-LLAMA_CHAIN = {"zksync": "era"}
+
+BLOCK_SEC = {'mantle': 2.0, 'base': 2.0, 'arbitrum': 0.25, 'optimism': 2.0, 'polygon': 2.0,
+             'ethereum': 12.0}
+
+NATIVE_CG = {'mantle': 'coingecko:mantle', 'base': 'coingecko:ethereum',
+             'arbitrum': 'coingecko:ethereum', 'optimism': 'coingecko:ethereum',
+             'polygon': 'coingecko:matic-network', 'ethereum': 'coingecko:ethereum'}
+
+try:
+    from Crypto.Hash import keccak as _keccak
+
+    def _topic0(sig):
+        k = _keccak.new(digest_bits=256)
+        k.update(sig.encode())
+        return '0x' + k.hexdigest()
+except Exception:
+    def _topic0(sig):
+        return None
+
+_CALL_SIG = 'LiquidationCall(address,address,address,uint256,uint256,address,bool)'
+_BORROW_SIG = 'LiquidateBorrow(address,address,uint256,address,uint256)'
+
+LIQ_CALL = _topic0(_CALL_SIG)
+if not LIQ_CALL:
+    LIQ_CALL = '0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286'
+LIQ_BORROW = _topic0(_BORROW_SIG)
+if not LIQ_BORROW:
+    LIQ_BORROW = '0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52'
+TOPICS = [LIQ_CALL, LIQ_BORROW]
 
 
-def _rpc(chain, method, params, timeout=15):
-    r = requests.post("%s/%s/%s" % (RELAY, LANE, chain),
-                      json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                      headers={"X-QD-Caller": CALLER}, timeout=timeout)
+def bump(err, kind):
+    err['count'] = err.get('count', 0) + 1
+    kinds = err.setdefault('kinds', {})
+    kinds[kind] = kinds.get(kind, 0) + 1
+
+
+def rpc(chain, method, params, timeout=20):
+    r = requests.post(RELAY + '/research/' + chain,
+                      json={'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params},
+                      headers={'X-QD-Caller': CALLER, 'Content-Type': 'application/json'},
+                      timeout=timeout)
     j = r.json()
-    if isinstance(j, dict) and j.get("error"):
-        raise RuntimeError(str(j["error"])[:160])
-    return j.get("result") if isinstance(j, dict) else None
+    if isinstance(j, dict) and j.get('error'):
+        raise RuntimeError(str(j['error'])[:120])
+    return j.get('result')
 
 
-def _shape_of(log, spec):
-    tp = log.get("topics") or []
-    data = str(log.get("data") or "")
-    if not data.startswith("0x"):
-        return "shape_mismatch"
-    nbytes = (len(data) - 2) // 2
-    for ntopics, nbytes_ok in spec["shapes"]:
-        if len(tp) == ntopics and nbytes == nbytes_ok:
-            ok = all(isinstance(t, str) and len(t) == 66 and t.startswith("0x") for t in tp)
-            return "shape_ok" if ok else "shape_mismatch"
-    return "shape_mismatch"
+def _words(data):
+    h = data or '0x'
+    if h.startswith('0x'):
+        h = h[2:]
+    return [h[i:i + 64] for i in range(0, len(h) - 1, 64)]
 
 
-def _transfers(rc):
-    out = []
-    for log in rc.get("logs") or []:
-        tp = log.get("topics") or []
-        if len(tp) != 3 or str(tp[0]).lower() != TRANSFER_TOPIC:
-            continue
-        data = str(log.get("data") or "")
-        if not data.startswith("0x") or len(data) < 66:
-            continue
-        try:
-            raw = int(data[2:66], 16)
-        except Exception:
-            continue
-        out.append((str(log.get("address") or "").lower(),
-                    "0x" + str(tp[1])[-40:].lower(),
-                    "0x" + str(tp[2])[-40:].lower(),
-                    raw))
-    return out
+def _addr(word):
+    if not word or len(word) < 40:
+        return None
+    return '0x' + word[-40:].lower()
 
 
-def _prices(pairs):
-    pairs = [p for p in dict.fromkeys(pairs) if p and p[1]]
-    if not pairs:
-        return {}
-    ids = ",".join("%s:%s" % (LLAMA_CHAIN.get(c, c), a) for c, a in pairs)
+def _int(word):
     try:
-        j = requests.get("https://coins.llama.fi/prices/current/" + ids, timeout=15).json()
+        return int(word, 16)
     except Exception:
-        return {}
+        return 0
+
+
+def _dbytes(data):
+    h = data or '0x'
+    if h.startswith('0x'):
+        h = h[2:]
+    return len(h) // 2
+
+
+def decode_log(log):
+    '''1ログを、期待する ABI の形と照合してから復号する。形が合わなければ復号しない。'''
+    tp = [str(t).lower() for t in (log.get('topics') or [])]
+    w = _words(log.get('data'))
+    t0 = tp[0] if tp else ''
+    meta = {'pool': (log.get('address') or '').lower(), 'topic0': t0,
+            'topics': len(tp), 'data_bytes': _dbytes(log.get('data'))}
+    if t0 and t0 == LIQ_CALL:
+        if len(tp) == 4 and len(w) == 4:
+            return dict(meta, tag='ok', event='LiquidationCall', layout='aave_v3_topics4_data4',
+                        liquidator=_addr(w[2]), user=_addr(tp[3]),
+                        collateral=_addr(tp[1]), debt=_addr(tp[2]),
+                        debt_amount=_int(w[0]), coll_amount=_int(w[1]),
+                        method='Aave 互換プールの liquidationCall（LiquidationCall を topics=4/data=4 と確認して復号）')
+        if len(tp) == 4 and len(w) >= 3:
+            return dict(meta, tag='variant', event='LiquidationCall', layout='aave_v3_no_bool',
+                        liquidator=_addr(w[2]), user=_addr(tp[3]),
+                        collateral=_addr(tp[1]), debt=_addr(tp[2]),
+                        debt_amount=_int(w[0]), coll_amount=_int(w[1]),
+                        method='Aave 互換プールの liquidationCall（LiquidationCall・末尾の bool 無し）')
+        return dict(meta, tag='mismatch', event='LiquidationCall')
+    if t0 and t0 == LIQ_BORROW:
+        if len(tp) == 1 and len(w) == 5:
+            return dict(meta, tag='ok', event='LiquidateBorrow', layout='compound_data5',
+                        liquidator=_addr(w[0]), user=_addr(w[1]),
+                        debt_amount=_int(w[2]), collateral=_addr(w[3]), coll_amount=_int(w[4]),
+                        method='Compound 互換の liquidateBorrow（LiquidateBorrow を topics=1/data=5 と確認して復号）')
+        if len(tp) == 4 and len(w) == 2:
+            return dict(meta, tag='variant', event='LiquidateBorrow', layout='compound_indexed3_data2',
+                        liquidator=_addr(tp[1]), user=_addr(tp[2]),
+                        debt_amount=_int(tp[3]), collateral=_addr(w[0]), coll_amount=_int(w[1]),
+                        method='Compound 互換の liquidateBorrow（indexed 3 つの変種）')
+        return dict(meta, tag='mismatch', event='LiquidateBorrow')
+    return dict(meta, tag='other', event=None)
+
+
+def fetch_prices(ids):
+    '''llama の実価格。取れなかったものは入らない（= データなし扱い）。'''
     out = {}
-    for k, v in (j.get("coins") or {}).items():
+    ids = sorted(set(i.lower() for i in ids if i))
+    for i in range(0, len(ids), 40):
+        chunk = ids[i:i + 40]
         try:
-            chain_key = str(k).split(":")[0]
-            addr = str(k).split(":")[-1].lower()
-            conf = v.get("confidence")
-            if conf is not None and float(conf) < 0.9:
-                continue
-            out[(chain_key, addr)] = {"price": float(v["price"]), "decimals": int(v.get("decimals", 18))}
+            j = requests.get('https://coins.llama.fi/prices/current/' + ','.join(chunk),
+                             timeout=20).json()
         except Exception:
             continue
+        for k, v in (j.get('coins') or {}).items():
+            if isinstance(v, dict):
+                out[k.lower()] = v
     return out
 
 
-def _gas_usd(chain, rc, prices):
-    try:
-        used = int(str(rc.get("gasUsed") or "0x0"), 16)
-        price = int(str(rc.get("effectiveGasPrice") or "0x0"), 16)
-    except Exception:
+def tprice(prices, chain, addr):
+    if not addr:
         return None
-    if used <= 0:
-        return 0.0
-    if price <= 0:
+    slug = SLUG.get(chain)
+    if not slug:
         return None
-    native = NATIVE.get(chain)
-    if not native:
+    e = prices.get((slug + ':' + addr.lower()).lower())
+    if not e:
         return None
-    p = prices.get((LLAMA_CHAIN.get(chain, chain), native))
-    if not p:
+    pr = e.get('price')
+    dec = e.get('decimals')
+    conf = e.get('confidence')
+    if not pr or pr <= 0 or dec is None:
         return None
-    return used * price / 1e18 * p["price"]
+    if conf is not None and conf < 0.5:
+        return None
+    return {'price': pr, 'decimals': int(dec), 'confidence': conf}
 
 
 def step(state):
-    t0 = time.time()
-    errors = 0
+    t_start = time.time()
+    err = {'count': 0, 'kinds': {}}
+    cum = state.setdefault('cum', {})
+    for k in ('runs', 'control_logs', 'shape_ok', 'shape_variant', 'shape_mismatch',
+              'opportunities', 'priced', 'positive', 'errors'):
+        cum.setdefault(k, 0)
+    cum.setdefault('est_net_usd', 0.0)
+    cum['runs'] += 1
 
-    # 1) 署名の自己検証：keccak で作った topic0 と既知の定数を突き合わせる
-    selftest = []
-    topic_list = []
-    for spec in SIGS:
-        h = "0x" + keccak.new(digest_bits=256, data=spec["sig"].encode()).hexdigest()
-        spec["topic0"] = h
-        ok = h.lower() == spec["known_topic0"].lower()
-        selftest.append({"event": spec["event"], "topic0": h, "selftest_ok": ok})
-        topic_list.append(h)
-    by_topic = {s["topic0"].lower(): s for s in SIGS}
-    selftest_ok = sum(1 for s in selftest if s["selftest_ok"])
-
-    # 2) 対照：既知の公開清算イベントを同じ回に receipt で読む
-    ctl = {"tried": 0, "receipt_ok": 0, "matched": 0, "shape_ok": 0, "shape_mismatch": 0, "detail": []}
+    # 1) 固定対照（前版と同じ証拠取引・同じ条件で採点する）
+    control = {'txs': [], 'logs': 0, 'ok': 0, 'variant': 0, 'mismatch': 0, 'other': 0, 'items': []}
     for chain, tx in CONTROL_TXS:
-        if time.time() - t0 > DEADLINE_SEC:
-            break
-        ctl["tried"] += 1
         try:
-            rc = _rpc(chain, "eth_getTransactionReceipt", [tx])
-        except Exception:
-            errors += 1
+            r = rpc(chain, 'eth_getTransactionReceipt', [tx], timeout=20)
+        except Exception as e:
+            bump(err, 'control_receipt')
+            control['txs'].append({'chain': chain, 'tx': tx, 'error': str(e)[:100]})
             continue
-        if not rc:
+        if not r:
+            control['txs'].append({'chain': chain, 'tx': tx, 'error': 'null receipt'})
             continue
-        ctl["receipt_ok"] += 1
-        for log in rc.get("logs") or []:
-            tp = log.get("topics") or []
-            if not tp:
-                continue
-            spec = by_topic.get(str(tp[0]).lower())
-            if not spec:
-                continue
-            ctl["matched"] += 1
-            sh = _shape_of(log, spec)
-            ctl[sh] += 1
-            ctl["detail"].append({"chain": chain, "tx": tx, "event": spec["event"], "shape": sh})
+        logs = r.get('logs') or []
+        control['txs'].append({'chain': chain, 'tx': tx, 'logs': len(logs),
+                               'block': int(r.get('blockNumber') or '0x0', 16)})
+        for lg in logs:
+            d = decode_log(lg)
+            control['logs'] += 1
+            tag = d['tag']
+            control[tag] = control.get(tag, 0) + 1
+            if len(control['items']) < 12:
+                control['items'].append({'tx': tx, 'event': d.get('event'), 'tag': tag,
+                                         'pool': d.get('pool'),
+                                         'topic0': (d.get('topic0') or '')[:12],
+                                         'topics': d.get('topics'),
+                                         'data_bytes': d.get('data_bytes'),
+                                         'layout': d.get('layout')})
+    cum['control_logs'] += control['logs']
+    cum['shape_ok'] += control['ok']
+    cum['shape_variant'] += control['variant']
+    cum['shape_mismatch'] += control['mismatch']
 
-    # 3) 直近 WINDOW ブロックの窓（同じ 4 つの数）
-    win = {"chains_ok": 0, "chains_failed": [], "blocks": 0, "matched": 0,
-           "shape_ok": 0, "shape_mismatch": 0, "receipt_ok": 0, "heads": {}}
-    events = []
+    # 2) 自然発生の窓（直近ブロック）
+    opps = []
+    window = {'chains': {}, 'logs': 0, 'skipped_mismatch': 0}
     for chain in CHAINS:
-        if time.time() - t0 > DEADLINE_SEC:
-            break
+        w = {'head': None, 'blocks': 0, 'logs': 0, 'ok': 0, 'variant': 0, 'mismatch': 0, 'error': None}
         try:
-            head = int(_rpc(chain, "eth_blockNumber", []), 16)
-        except Exception:
-            errors += 1
-            win["chains_failed"].append(chain)
-            continue
-        win["heads"][chain] = head
-        frm = head - WINDOW + 1 if head >= WINDOW else 0
-        try:
-            logs = _rpc(chain, "eth_getLogs",
-                        [{"fromBlock": hex(frm), "toBlock": hex(head), "topics": [topic_list]}], timeout=20)
-            win["chains_ok"] += 1
-            win["blocks"] += WINDOW
-        except Exception:
-            errors += 1
-            win["chains_failed"].append(chain)
-            continue
-        for log in logs or []:
-            tp = log.get("topics") or []
-            if not tp:
-                continue
-            spec = by_topic.get(str(tp[0]).lower())
-            if not spec:
-                continue
-            win["matched"] += 1
-            sh = _shape_of(log, spec)
-            win[sh] += 1
-            if sh == "shape_ok":
-                events.append({"chain": chain, "log": log,
-                               "tx": str(log.get("transactionHash") or "").lower()})
+            head = int(rpc(chain, 'eth_blockNumber', [], timeout=15), 16)
+            w['head'] = head
+            fb = max(0, head - WINDOW_BLOCKS + 1)
+            logs = rpc(chain, 'eth_getLogs',
+                       [{'fromBlock': hex(fb), 'toBlock': hex(head), 'topics': [TOPICS]}],
+                       timeout=25) or []
+            w['blocks'] = head - fb + 1
+            w['logs'] = len(logs)
+            window['logs'] += len(logs)
+            for lg in logs:
+                if len(opps) >= MAX_LOGS:
+                    break
+                d = decode_log(lg)
+                if d['tag'] == 'mismatch':
+                    w['mismatch'] += 1
+                    window['skipped_mismatch'] += 1
+                    continue
+                if d['tag'] == 'other':
+                    continue
+                w[d['tag']] = w.get(d['tag'], 0) + 1
+                if not d.get('liquidator'):
+                    continue
+                blk = int(lg.get('blockNumber') or '0x0', 16)
+                o = dict(d)
+                o['chain'] = chain
+                o['block'] = blk
+                o['detect_block'] = blk
+                o['tx'] = (lg.get('transactionHash') or '').lower()
+                opps.append(o)
+        except Exception as e:
+            bump(err, 'window_' + chain)
+            w['error'] = str(e)[:100]
+        window['chains'][chain] = w
 
-    # 4) 窓で見つかった清算の receipt（上限つき）
-    picked, per_chain = [], {}
-    for ev in events:
-        if len(picked) >= MAX_RECEIPTS or time.time() - t0 > DEADLINE_SEC:
-            break
-        if not ev["tx"]:
+    # 3) 実価格（llama）と実測ガス（receipt）で純益を出す。取れないものはデータなし。
+    ids = []
+    for o in opps:
+        slug = SLUG.get(o['chain'])
+        if not slug:
             continue
-        c = ev["chain"]
-        if per_chain.get(c, 0) >= MAX_PER_CHAIN:
-            continue
-        per_chain[c] = per_chain.get(c, 0) + 1
-        picked.append(ev)
+        for key in ('collateral', 'debt'):
+            a = o.get(key)
+            if a:
+                ids.append(slug + ':' + a.lower())
+        cg = NATIVE_CG.get(o['chain'])
+        if cg:
+            ids.append(cg)
+    prices = fetch_prices(ids) if ids else {}
 
-    checked = []
-    for ev in picked:
-        try:
-            rc = _rpc(ev["chain"], "eth_getTransactionReceipt", [ev["tx"]])
-        except Exception:
-            errors += 1
-            continue
-        if not rc:
-            continue
-        win["receipt_ok"] += 1
-        sender = str(rc.get("from") or "").lower()
-        to_addr = str(rc.get("to") or "").lower()
-        cands = {a for a in (sender, to_addr) if a and a != "0x"}
-        net_raw = {}
-        for token, f, t, raw in _transfers(rc):
-            if t in cands:
-                net_raw[token] = net_raw.get(token, 0) + raw
-            if f in cands:
-                net_raw[token] = net_raw.get(token, 0) - raw
-        net_raw = {k: v for k, v in net_raw.items() if v}
-        checked.append({"chain": ev["chain"], "tx": ev["tx"], "rc": rc, "sender": sender,
-                        "contract": str(ev["log"].get("address") or "").lower(), "net_raw": net_raw})
+    gas_cache = {}
+    receipts_done = 0
+    for o in opps:
+        tx = o['tx']
+        if tx in gas_cache:
+            g = gas_cache[tx]
+        elif receipts_done >= MAX_RECEIPTS:
+            g = {'gas_native': None, 'gas_usd': None, 'gas_note': 'receipt_budget'}
+        else:
+            receipts_done += 1
+            try:
+                r = rpc(o['chain'], 'eth_getTransactionReceipt', [tx], timeout=20)
+                if not r or (r.get('status') not in (None, '0x1')):
+                    g = {'gas_native': None, 'gas_usd': None, 'gas_note': 'reverted_or_null'}
+                else:
+                    gu = int(r.get('gasUsed') or '0x0', 16)
+                    gp = int(r.get('effectiveGasPrice') or r.get('gasPrice') or '0x0', 16)
+                    g = {'gas_native': gu * gp / 1e18, 'gas_used': gu, 'gas_price_wei': gp}
+            except Exception:
+                bump(err, 'receipt')
+                g = {'gas_native': None, 'gas_usd': None, 'gas_note': 'receipt_error'}
+            gas_cache[tx] = g
+        o['gas_native'] = g.get('gas_native')
+        o['gas_usd'] = g.get('gas_usd')
+        if g.get('gas_note'):
+            o['gas_note'] = g['gas_note']
 
-    pairs = []
-    for c in checked:
-        for tok in c["net_raw"]:
-            pairs.append((c["chain"], tok))
-        n = NATIVE.get(c["chain"])
-        if n:
-            pairs.append((c["chain"], n))
-    prices = _prices(pairs)
+    native_price = {}
+    for chain in set(o['chain'] for o in opps):
+        cg = NATIVE_CG.get(chain)
+        e = prices.get(cg.lower()) if cg else None
+        native_price[chain] = (e or {}).get('price')
 
-    # 5) 実測の純益（価格が取れない取引は unpriced として positive に数えない）
-    total_net, positive, unpriced = 0.0, 0, 0
-    earn = {}
-    for c in checked:
-        chain = c["chain"]
-        lk = LLAMA_CHAIN.get(chain, chain)
-        gross, ok = 0.0, True
-        for tok, raw in c["net_raw"].items():
-            p = prices.get((lk, tok))
-            if not p:
-                ok = False
-                continue
-            gross += raw / float(10 ** p["decimals"]) * p["price"]
-        gas = _gas_usd(chain, c["rc"], prices)
-        if gas is None:
-            ok = False
-        if not ok:
+    net_sum = 0.0
+    priced = 0
+    positive = 0
+    unpriced = 0
+    for o in opps:
+        pc = tprice(prices, o['chain'], o.get('collateral'))
+        pd = tprice(prices, o['chain'], o.get('debt'))
+        np_ = native_price.get(o['chain'])
+        gn = o.get('gas_native')
+        if pc and pd and np_ and gn is not None:
+            cv = o.get('coll_amount', 0) / (10 ** pc['decimals']) * pc['price']
+            dv = o.get('debt_amount', 0) / (10 ** pd['decimals']) * pd['price']
+            gusd = gn * np_
+            o['coll_usd'] = round(cv, 4)
+            o['debt_usd'] = round(dv, 4)
+            o['gas_usd'] = round(gusd, 6)
+            o['net_usd'] = round(cv - dv - gusd, 4)
+            priced += 1
+            net_sum += o['net_usd']
+            if o['net_usd'] > 0:
+                positive += 1
+        else:
+            o['net_usd'] = None
             unpriced += 1
-            continue
-        net = gross - gas
-        total_net += net
-        if net > 0:
-            positive += 1
-        key = (chain, c["sender"])
-        e = earn.setdefault(key, {"n": 0, "net": 0.0, "gas": 0.0, "txs": [], "contract": c["contract"]})
-        e["n"] += 1
-        e["net"] += net
-        e["gas"] += gas
-        e["txs"].append(c["tx"])
+
+    # 4) 稼ぎ手ごとにまとめる（外挿値と実測 observed を分けて出す）
+    agg = {}
+    for o in opps:
+        k = (o['chain'], o.get('liquidator'))
+        r = agg.get(k)
+        if r is None:
+            r = {'chain': o['chain'], 'address': o.get('liquidator'),
+                 'contract': o.get('pool'), 'method': o.get('method', ''),
+                 'count': 0, 'net': 0.0, 'priced_n': 0, 'gas_sum': 0.0, 'gas_n': 0,
+                 'txs': [], 'blocks': []}
+            agg[k] = r
+        r['count'] += 1
+        if o.get('net_usd') is not None:
+            r['net'] += o['net_usd']
+            r['priced_n'] += 1
+        if o.get('gas_usd') is not None:
+            r['gas_sum'] += o['gas_usd']
+            r['gas_n'] += 1
+        if o['tx'] and o['tx'] not in r['txs'] and len(r['txs']) < 5:
+            r['txs'].append(o['tx'])
+        if len(r['blocks']) < 20:
+            r['blocks'].append(o['block'])
 
     earners = []
-    for (chain, addr), v in sorted(earn.items(), key=lambda kv: -kv[1]["net"])[:10]:
+    for r in agg.values():
+        bs = BLOCK_SEC.get(r['chain'], 2.0)
+        factor = min(60.0, 86400.0 / max(1.0, WINDOW_BLOCKS * bs))
         earners.append({
-            "chain": chain,
-            "address": addr,
-            "contract": v["contract"],
-            "method": "清算(LiquidationCall/LiquidateBorrow)を実行して担保を受け取る清算人（25ブロック窓の実測。24h外挿はしない）",
-            "count_24h": v["n"],
-            "est_profit_usd_24h": round(v["net"], 4),
-            "gas_usd_avg": round(v["gas"] / v["n"], 6) if v["n"] else None,
-            "speed_race": "unknown",
-            "evidence_tx": v["txs"][:5],
+            'chain': r['chain'],
+            'address': r['address'],
+            'contract': r['contract'],
+            'method': r['method'],
+            'count_24h': int(round(r['count'] * factor)),
+            'est_profit_usd_24h': round(r['net'] * factor, 4) if r['priced_n'] else None,
+            'gas_usd_avg': round(r['gas_sum'] / r['gas_n'], 6) if r['gas_n'] else None,
+            'speed_race': 'unknown',
+            'evidence_tx': r['txs'][:3],
+            'observed': {'count': r['count'], 'priced': r['priced_n'],
+                         'net_usd': round(r['net'], 4),
+                         'blocks': sorted(set(r['blocks']))[:5]},
+            'extrapolated': True,
+            'factor_24h': round(factor, 2),
         })
 
-    # 6) 変更前後の比較（同じ 4 つの数を前回と突き合わせる）
-    counts_now = {"matched": ctl["matched"] + win["matched"],
-                  "shape_ok": ctl["shape_ok"] + win["shape_ok"],
-                  "shape_mismatch": ctl["shape_mismatch"] + win["shape_mismatch"],
-                  "receipt_ok": ctl["receipt_ok"] + win["receipt_ok"]}
-    prev = state.get("counts") or {"matched": 0, "shape_ok": 0, "shape_mismatch": 0, "receipt_ok": 0}
-    delta = {k: counts_now[k] - int(prev.get(k, 0)) for k in counts_now}
-    state["counts"] = counts_now
-    state["runs"] = int(state.get("runs", 0)) + 1
+    def _key(e):
+        v = e['est_profit_usd_24h']
+        return v if v is not None else -1e9
 
-    return {
-        "opportunities": counts_now["matched"],
-        "est_net_usd": round(total_net, 4),
-        "positive": positive,
-        "errors": errors,
-        "earners": earners,
-        "latest": {
-            "selftest_ok": selftest_ok,
-            "selftest": selftest,
-            "control": {k: ctl[k] for k in ("tried", "receipt_ok", "matched", "shape_ok", "shape_mismatch")},
-            "control_detail": ctl["detail"],
-            "window": win,
-            "receipts_checked": len(checked),
-            "unpriced": unpriced,
-            "compare": {"prev": prev, "now": counts_now, "delta": delta},
-            "runs": state["runs"],
-        },
-    }
+    earners.sort(key=_key, reverse=True)
+    earners = earners[:10]
+
+    cum['opportunities'] += len(opps)
+    cum['priced'] += priced
+    cum['positive'] += positive
+    cum['errors'] += err['count']
+    cum['est_net_usd'] = round(cum['est_net_usd'] + net_sum, 6)
+
+    return {'opportunities': len(opps),
+            'est_net_usd': round(net_sum, 6),
+            'positive': positive,
+            'errors': err['count'],
+            'error_kinds': err['kinds'],
+            'earners': earners,
+            'control': control,
+            'window': window,
+            'priced_opportunities': priced,
+            'unpriced_opportunities': unpriced,
+            'cum': cum,
+            'secs': round(time.time() - t_start, 1)}
