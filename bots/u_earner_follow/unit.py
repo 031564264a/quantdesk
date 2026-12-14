@@ -31,6 +31,7 @@ T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
 STEP_BUDGET_SEC = 50
 TX_PER_EARNER_STEP = 12
 MAX_TARGETS = 12
+THIN_PROBES = 3   # 12-15 05:20 Opus（P34）：verify が thin（確かめられた取引 1 件）にした相手を、1 回 3 人ずつ交代で追って取引を集める
 LOOKBACK_BLOCKS = 20000
 CHUNK = 2000
 BLOCKWALK_MAX = 120   # getLogs の無いチェーンで 1 回に読む先頭ブロック数
@@ -181,6 +182,13 @@ def step(state):
     errs = {}
     tg_all = targets(data)
     tg = tg_all[:MAX_TARGETS]
+    # 12-15 05:20 Opus（P34）：verify の累計 301 件中 thin 133 件（44%）は証拠が 1 件しか無いだけで、誰も取引を集めていなかった。
+    # 主な枠の後ろに、まだ取引の少ない thin を THIN_PROBES 人ずつ足す（交代で回る。主な相手の時間を使い切ったら回らない）。
+    thin = [x for x in tg_all[MAX_TARGETS:] if x["verdict"] == "thin"]
+    thin.sort(key=lambda x: (len((data.get(x["note"]) or {}).get("rows") or []) >= 30, (data.get(x["note"]) or {}).get("probed", 0)))
+    for x in thin[:THIN_PROBES]:
+        data.setdefault(x["note"], {"seen": [], "rows": [], "back": None})["probed"] = int(time.time())
+    tg = tg + thin[:THIN_PROBES]
     for e in tg:
         if time.time() - t0 > STEP_BUDGET_SEC:
             break
@@ -270,7 +278,8 @@ def step(state):
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
     live = {x["note"]: x["verdict"] for x in tg_all}
     summary = {n: {"verdict": live[n], **summarize(v["rows"])}
-               for n, v in data.items() if v["rows"] and live.get(n) in ("plausible", "understated", "overstated")}
+               for n, v in data.items() if v["rows"] and (live.get(n) in ("plausible", "understated", "overstated")
+                                                          or (live.get(n) == "thin" and len(v["rows"]) >= 10))}   # P34
     # 21:20 Opus（P22）：100 件超で見て稼いでいない相手を no_edge に（価格付き 50 件以上・純益合計 0 以下・プラス率 6 割未満）。
     # 追跡は続けるが、作り手の「まねる相手」からは外す。copyable＝価格付き 10 件以上・プラス率 7 割以上・純益合計プラス。
     for s_ in summary.values():
@@ -283,4 +292,6 @@ def step(state):
             "earners_followed": len(summary), "rows_total": total, "dataset": summary,
             "no_edge": sorted(n for n, v in summary.items() if v["edge"] == "no_edge"),
             "copyable": sorted(n for n, v in summary.items() if v["edge"] == "copyable"), "errors_detail": errs,
+            "thin_probed": sum(1 for x in tg_all if x["verdict"] == "thin" and (data.get(x["note"]) or {}).get("probed")),
+            "thin_with_rows": sum(1 for x in tg_all if x["verdict"] == "thin" and (data.get(x["note"]) or {}).get("rows")),
             "note": "まねるデータ：稼ぎ手ごとの取引（受け取り − 支払い − ガス、トークン、相手、関数、時間帯）。1件ずつは bots/u_earner_follow/paper.jsonl。"}
