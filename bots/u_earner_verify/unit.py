@@ -24,6 +24,7 @@ LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "u_earner_verify"}
 EARNERS = Path(__file__).resolve().parents[2] / "notes" / "earners"
 TOP_N = 10
+METHOD = 2   # 12-14 15:20 Opus：tx.value を出金に数え、片側だけの入金（引き出し・借入・ブリッジ受取・ETH 払いの購入）を one_sided に。古い判定はやり直す
 TX_PER_EARNER = 3
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 NATIVE = {"polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin", "avalanche": "coingecko:avalanche-2",
@@ -66,7 +67,7 @@ def read_notes(done=None):
     now = time.time()
     def fresh(x):
         d = done.get(x["note"])
-        if not d or d.get("claim") != x["claim_24h"]:
+        if not d or d.get("claim") != x["claim_24h"] or d.get("m") != METHOD:
             return True
         return d.get("verdict") == "unverified" and now - d.get("t", 0) > 86400
     return sorted([x for x in out if fresh(x)], key=lambda x: -x["claim_24h"])[:TOP_N]
@@ -93,16 +94,25 @@ def tx_net(chain, tx, addr, pcache):
     keys = [f"{lc}:{tok}" for tok in flows]
     nat_key = NATIVE.get(chain, "coingecko:ethereum")
     px = prices(keys + [nat_key], pcache)
-    usd, unpriced = 0.0, 0
+    usd, unpriced, in_usd, out_usd = 0.0, 0, 0.0, 0.0
     for tok, amt in flows.items():
         p, dec = px.get(f"{lc}:{tok}", (None, None))
         if p is None or dec is None:
             unpriced += 1
             continue
-        usd += amt / 10 ** dec * p
+        v = amt / 10 ** dec * p
+        usd += v
+        in_usd, out_usd = in_usd + max(v, 0), out_usd + max(-v, 0)
+    # 送った ETH（tx.value）は出金（15:20 まで数えておらず、ETH 払いの購入が丸ごと利益に見えていた）
+    sent = int(t.get("value") or "0x0", 16) / 1e18 * (px[nat_key][0] or 0)
+    usd -= sent
+    out_usd += sent
     wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
     gas = wei / 1e18 * (px[nat_key][0] or 0)
+    # 裁定・清算なら入りと出が近い額になる。出が入りの半分未満で入りが 100 ドル超＝自分の資金の引き出し等（利益ではない）
+    one_sided = in_usd > 100 and out_usd < 0.5 * in_usd
     return {"tx": tx, "net_usd": round(usd - gas, 4), "gas_usd": round(gas, 4), "tokens": len(flows), "unpriced": unpriced,
+            "in_usd": round(in_usd, 2), "out_usd": round(out_usd, 2), "value_usd": round(sent, 2), "one_sided": one_sided,
             "status": int(r.get("status", "0x1"), 16), "to": (t.get("to") or "").lower()}
 
 
@@ -123,6 +133,8 @@ def step(state):
         est = per_tx * e["count_24h"] if per_tx is not None and e["count_24h"] else None
         if est is None:
             verdict = "unverified"
+        elif any(c.get("one_sided") for c in ok):
+            verdict = "one_sided"
         elif est <= 0:
             verdict = "no_profit"
         elif e["claim_24h"] > 10 * est:
@@ -137,7 +149,7 @@ def step(state):
     state["last"] = int(time.time())
     for r in results:
         done[r["note"]] = {"claim": r["claim_24h"], "verdict": r["verdict"], "t": state["last"],
-                           "verified_24h_usd": r["verified_24h_usd"], "chain": r["chain"]}
+                           "verified_24h_usd": r["verified_24h_usd"], "chain": r["chain"], "m": METHOD}
     plausible = [r for r in results if r["verdict"] == "plausible"]
     allv = {}
     for d in done.values():
@@ -148,4 +160,4 @@ def step(state):
             "verified_sum_usd": round(sum(r["verified_24h_usd"] or 0 for r in results), 2), "earners": results,
             "cumulative": {"checked": len(done), "by_verdict": allv,
                            "plausible": sorted([k for k, d in done.items() if d["verdict"] == "plausible"])},
-            "note": "verified_*＝receipt の ERC20 出入り（相手のアドレス・tx.to・送信者）の差し引き − ガス代。ETH の内部送金は数えない（下限）。"}
+            "note": "verified_*＝receipt の ERC20 出入り（相手のアドレス・tx.to・送信者）の差し引き − ガス代。tx.value は出金に数える。ETH の内部受取は数えない。one_sided＝出が入りの半分未満（引き出し・借入・ブリッジ受取の疑い、利益ではない）。"}
