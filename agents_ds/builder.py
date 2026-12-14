@@ -122,6 +122,7 @@ def git(*args):
 
 
 def log(rec):
+    rec = {"ts": int(time.time()), **rec}
     with open(LOG, "a") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
@@ -154,7 +155,9 @@ def harvest_scouts():
                     f"- 速さ勝負：{e.get('speed_race','unknown')}\n"
                     f"- 証拠の取引：{', '.join(map(str, (e.get('evidence_tx') or [])[:5]))}\n"
                     f"- 出典：DeepSeek の scout 単位の自動記録（判定役 Opus が確かめる前の数字）\n")
-            if not f.exists() or "scout:" in f.read_text()[:200]:
+            old = f.read_text() if f.exists() else ""
+            same = re.sub(r"、[0-9: -]+JST 更新", "", old) == re.sub(r"、[0-9: -]+JST 更新", "", body)
+            if (not f.exists() or "scout:" in old[:200]) and not same:
                 f.write_text(body)
                 n += 1
     if n:
@@ -163,6 +166,70 @@ def harvest_scouts():
             f"earn/deepseek: scout の結果から稼いでいる主体 {n} 件を notes/earners に記録")
         git("push", "-q", "origin", "HEAD:main")
     return n
+
+
+# 新しい単位の枠（2026-12-14 12:10 オーナー指示「指示を無視していたら対応」）
+# 判定役が「新しい単位を作らない」と書いても、プロンプトだけでは止まらなかった（11:20 の判定のあと 8 単位を新規作成）。
+# そこで枠を機械的に決める：動いている ds_ 単位が DS_MAX_ACTIVE 未満・空きメモリが DS_MIN_MEM_MB 以上・
+# 直近 60 分に新規が無いときだけ、新規を1つ許す。止めた単位と同じ手口（名前の最後の部分を除いた接頭辞）も作らない。
+MAX_ACTIVE = int(os.environ.get("DS_MAX_ACTIVE", "20"))
+MIN_MEM_MB = int(os.environ.get("DS_MIN_MEM_MB", "250"))
+
+
+def active_ds():
+    return [d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir() and not (d / "DISABLED").exists()]
+
+
+def disabled_stems():
+    out = set()
+    for d in (ROOT / "bots").glob("ds_*"):
+        if (d / "DISABLED").exists():
+            out.add(d.name)
+            parts = d.name.split("_")
+            if len(parts) >= 4:
+                out.add("_".join(parts[:-1]) + "_")
+    return out
+
+
+def blocked_by_disabled(name):
+    return any(name == s or (s.endswith("_") and name.startswith(s)) for s in disabled_stems())
+
+
+def mem_available_mb():
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) // 1024
+    except OSError:
+        pass
+    return 0
+
+
+def new_in_last_hour():
+    if not LOG.exists():
+        return 0
+    n, cut = 0, time.time() - 3600
+    for line in LOG.read_text().splitlines()[-200:]:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("kind") in ("new_unit", "new_scout") and r.get("result") == "pushed" and r.get("ts", 0) >= cut:
+            n += 1
+    return n
+
+
+def new_slot():
+    """新規を作ってよいか（理由つき）。"""
+    a = len(active_ds())
+    if a >= MAX_ACTIVE:
+        return False, f"動いている ds_ 単位が {a} 個（上限 {MAX_ACTIVE}）"
+    m = mem_available_mb()
+    if m < MIN_MEM_MB:
+        return False, f"空きメモリ {m}MB（下限 {MIN_MEM_MB}MB）"
+    if new_in_last_hour() >= 1:
+        return False, "直近60分に新規を作った（1時間に1つまで）"
+    return True, ""
 
 
 def main():
@@ -174,8 +241,9 @@ def main():
     harvested = harvest_scouts()
     if harvested:
         log({"at": jst(), "result": "earners_recorded", "count": harvested})
+    slot, why_no = new_slot()
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。オーナーの指示で bot を増やしている。skip は本当に作れるものが無い時だけ。直す（fix_unit）より、新しい単位（new_unit / new_scout）を優先する。既存の単位と同じ名前・同じ手口は作らない。手口・チェーン・プロトコルを変えて広げる（例：同じ清算の手口を別チェーンへ、別の稼ぎ手の手口を新しく、scout を別チェーン・別プロトコルへ）。"}]}
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + (("新規の枠：あり（1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めているなら fix_unit を選ぶ。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
@@ -209,6 +277,16 @@ def main():
         problems.append("ファイルが大きすぎる（40KB 超）")
     if problems:
         log({**rec, "result": "rejected", "reason": problems})
+        return
+    if out["kind"] in ("new_unit", "new_scout"):
+        if not slot:
+            log({**rec, "result": "rejected", "reason": f"新規の枠なし：{why_no}"})
+            return
+        if blocked_by_disabled(name):
+            log({**rec, "result": "rejected", "reason": "止めた単位と同じ手口（DISABLED の名前・接頭辞）の作り直し"})
+            return
+    if out["kind"] == "fix_unit" and (ROOT / "bots" / name / "DISABLED").exists():
+        log({**rec, "result": "rejected", "reason": "止めた単位は直さない（判定役が戻すまで）"})
         return
     if out["kind"] == "new_scout" and not name.startswith("ds_scout_"):
         log({**rec, "result": "rejected", "reason": "scout の名前は ds_scout_ で始める"})
