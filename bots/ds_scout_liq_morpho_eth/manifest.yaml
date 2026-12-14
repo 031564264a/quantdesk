@@ -1,0 +1,40 @@
+name: ds_scout_liq_morpho_eth
+kind: scout
+chain: ethereum
+protocol: Morpho Blue
+author: deepseek
+created: 2026-12-14
+interval_sec: 1800
+purpose: >
+  Ethereum 本体の Morpho Blue 清算（Liquidate）を research レーンで読み、
+  繰り返し清算して稼いでいる送信者（caller）を洗い出す。
+  Aave 系でも Morpho の L2 でも Comet でも Compound でもない独立レンディングを、
+  本体チェーンで調べる scout はまだ無い。
+events:
+  - "Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256) @ 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+method: >
+  getLogs(address=MORPHO, topics=[keccak(Liquidate(...))]) で清算だけを読み（低メモリ）、
+  topics の長さから caller/borrower/id を復号。利益＝受け取った担保 seizedAssets×llama実価格
+  −返済した債務 repaidAssets×llama実価格 −実測ガス(gasUsed×effectiveGasPrice×WETH価格)。
+  担保・債務トークンは idToMarketParams(id)、小数桁は decimals()。
+  価格不明の時は −ガス の控えめ表示（過大評価しない）。同一借り手を複数者が割った時のみ speed_race=yes。
+risk:
+  - topic0 の署名が実際の ABI と違うと 0 件（安全側に倒れる）。0 が続けば Opus が ABI を確認して直す。
+  - 空きメモリが 250MB を切りそうなら INTERVAL を延ばす／止める（Opus 判断）。
+expectation:
+  expected:
+    - "24h で Ethereum 本体の Morpho 清算者(caller)が 1〜5 件検出され、est_profit_usd_24h>0 が1件以上"
+  good_signs:
+    - "earners に Morpho の caller が現れ、est_profit_usd_24h>0 の相手がいる"
+    - "gas_usd_avg が控えめ（数セント〜数十セント）で、seized>repaid の清算を捉えている"
+    - "errors が step ごとに増えない"
+  bad_signs:
+    - "opportunities が 0 のまま（topic0 か address が違う疑い）"
+    - "est_profit_usd_24h が1件だけ異常に大きい（価格・小数桁のバグ）"
+    - "errors が増え続ける（中継の getLogs 範囲制限）"
+  waiting_for:
+    - "直近の Ethereum 本体 Morpho 清算（数時間〜数日で発生）。無い間は last_block が進むだけ"
+  compare_metric:
+    - "Morpho-mainnet の earners 検出数（前 0 → 後 N）"
+    - "positive な caller の est_profit_usd_24h の合計（前 0 → 後 N）"
+    - "ds_scout_l2_liq_morpho と ds_scout_liq_ethereum の重複が無いこと（プロトコルが異なる）"
