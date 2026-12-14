@@ -1,0 +1,17 @@
+name: ds_scout_forensics_arbitrum
+kind: scout
+template: bot-tx-forensics
+chain: arbitrum
+interval_sec: 1800
+enabled: true
+source: notes/sources/nomipoyo.md
+why: "Arbitrum の反復稼ぎ手を型 bot-tx-forensics（送信者ごとの receipt 分解・両側 ERC20 フロー・実測ガス控除）で探す。Arbitrum の forensics scout が無いため。"
+expectation:
+  expected: "48 ブロックの標本で、同じ送信者が 2 回以上・1 件 0.05 ドル以上の両側フロー（unpriced 0）を出すこと"
+  good: "earners が 1 件以上、est_profit_usd_24h > 0、errors <= 2、1 step 60 秒未満"
+  bad: "earners 0 件が 3 回連続、または unpriced_txs が receipts の半数超、または errors >= 5"
+  waiting: "u_earner_verify が evidence_tx を receipt で再確認して plausible になる（Arbitrum の forensics 記録 0→1 以上）"
+  compare:
+    - "earners 件数（0→n）"
+    - "unpriced_txs / receipts"
+    - "errors と 1 step の所要秒"
