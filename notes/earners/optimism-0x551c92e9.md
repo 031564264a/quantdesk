@@ -1,4 +1,4 @@
-# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_forensics_optimism、2026-12-15 08:14 JST 更新）
+# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_forensics_optimism、2026-12-15 08:17 JST 更新）
 
 - 手口：Swap tx の呼び出し先トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x00000000 → 呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（pool 0x85149247691df622eaf1a8bd0cafd40bc45154a9）（呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d）
 - 直近24時間：2861 回、推定利益 0.0437 ドル、平均ガス代 4.6e-05 ドル
