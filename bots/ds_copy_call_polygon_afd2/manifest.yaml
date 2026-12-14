@@ -1,0 +1,31 @@
+name: ds_copy_call_polygon_afd2
+kind: unit
+chain: polygon
+interval_sec: 300
+enabled: true
+paper_only: true
+self_contained: true
+rpc:
+  relay: "http://127.0.0.1:8545/paper/polygon"
+  caller: ds_copy_call_polygon_afd2
+mimics:
+  note: notes/earners/polygon-0xafd2e429.md
+  earner: "0xafd2e429262bc62dbecd7f497a003944533383fc"
+  contract: "0x25a4b842cb200e9148ff5a11babf80488c8d8b07"
+  method: "aggregator swap（selector 0xd9f0f7f5 / 0xd286f3cf / 0x5c11d795）を 1 日 120〜450 回"
+  follow_data: "u_earner_follow: txs 40 / priced 12 / net_sum 3.94 USD / median 0.6215 USD / positive_share 0.917 / gas_avg 0.0041 USD"
+measurement:
+  opportunities: "窓（150 ブロック）で見つけた相手の取引のうち、ERC20 の実価格が付いたものの件数"
+  est_net_usd: "receipt の Transfer 純増×llama 実価格 − gasUsed×effectiveGasPrice×ネイティブ実価格 の合計"
+  positive: "上記の純益がプラスの件数"
+  errors: "中継・価格 API の失敗回数（opportunities には数えない）"
+expectation:
+  expected: "24 時間で機会 50 件以上、est_net_usd 合計 +5 ドル以上、positive 比率 70% 以上"
+  good: "1 取引あたり純益の中央値 +0.20 ドル以上かつ positive 比率 70% 以上（=まねる価値あり、1A の候補に上げる）"
+  bad: "6 時間続けて機会 0、または errors が機会の 3 倍（中継・価格 API の失敗が主因）"
+  waiting_for: "u_earner_follow の polygon-0xafd2 行が 40 件で安定し、同 selector の再現性が確認できること"
+  compare:
+    metric: "opportunities・1 取引あたり純益の中央値・positive 比率・errors 率"
+    before: "ds_repeat_call_polygon_afd2: runs 12 / opportunities 0 / est_net_usd 0 / errors 13（calldata 再実行は eth_call で落ちる）"
+    after: "本単位の最初の 24 時間の opportunities（目標 50 以上）・median_net_usd（目標 +0.20 以上）・positive 比率（70% 以上）"
+stop_rule: "6 時間 opportunities 0、または errors が機会の 3 倍が 3 回続いたら DISABLED にする"
