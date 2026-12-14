@@ -1,0 +1,17 @@
+name: ds_liq_paper_mode
+kind: paper
+interval_sec: 600
+enabled: true
+chain: mode
+method: Aave-style liquidation (LiquidationCall) — mimics mode 0x96fc3ca1
+earner:
+  note: notes/earners/mode-0x96fc3ca1.md
+  address: "0x96fc3ca1450338ee301115f05fcfc0b91b56ae80"
+  contract: "0x04c3f4c9b12b1041b2fd2e481452e7c861fe1ff8"
+  method: liquidationCall(LiquidationCall)
+expectation:
+  what: 新しく HF<1 になった借り手を Mode の Aave 互換プールで拾い、実測ボーナス・実測ガス・売却コストで純益を出す paper 清算。
+  good: opportunities>0 かつ positive>0、est_net_usd が実際の bonus/gas でプラス、races.lost が半分未満。
+  bad: errors>opportunities、または positive=0 が続く（窓内に HF<1 が出ない／pool が Aave でない）。
+  waiting: Mode プールに新規 Borrow が続き、数ブロック後に HF<1 になる借り手が出ること。
+  metrics_compared: [opportunities, positive, est_net_usd, errors, races.lost]
