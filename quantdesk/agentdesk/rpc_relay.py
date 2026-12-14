@@ -299,7 +299,8 @@ def providers_from_public(existing: list) -> list:
         for i, e in enumerate(c["endpoints"]):
             if e["url"] in urls:
                 continue
-            out.append(Provider(f"pub_{c['name']}_{i}", [c["name"]], e["url"], 2, 1_000_000, ["paper", "research"]))
+            # 16:40：1 秒 2→4 回。断られたら（429）中継がその提供元を冷ます（cooldown）ので、上限は少し攻めてよい
+            out.append(Provider(f"pub_{c['name']}_{i}", [c["name"]], e["url"], 4, 5_000_000, ["paper", "research"]))
     return out
 
 

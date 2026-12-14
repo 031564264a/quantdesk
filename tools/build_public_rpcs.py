@@ -16,8 +16,8 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-MAX_CHAINS = int(sys.argv[1]) if len(sys.argv) > 1 else 120
-MAX_PER_CHAIN = 4
+MAX_CHAINS = int(sys.argv[1]) if len(sys.argv) > 1 else 150
+MAX_PER_CHAIN = 10   # 16:40 オーナー「RPC を増やせるなら増やして」：1 チェーン 4→10 の公開ノード
 KNOWN = {1: "ethereum", 42161: "arbitrum", 8453: "base", 10: "optimism", 137: "polygon", 43114: "avalanche", 56: "bsc",
          100: "gnosis", 534352: "scroll", 324: "zksync", 146: "sonic", 42220: "celo", 59144: "linea", 5000: "mantle",
          1088: "metis", 1868: "soneium", 9745: "plasma", 57073: "ink", 250: "fantom", 130: "unichain", 80094: "berachain",

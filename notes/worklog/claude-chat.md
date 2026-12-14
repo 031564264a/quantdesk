@@ -57,3 +57,4 @@
 - 15:55 オーナー「市場が少なすぎる、あいかわさんと比べて」：u_liq_missed 4→29 市場（Aave 系 27＋Morpho 2、ブロック間隔は自動計測、順番に回す）、fast_aave_small 4→14 チェーン（増やした分は 1 秒ごと）、u_scout_tx_earners 24→53 チェーン。P15。
 - 16:25 確認ループ：DeepSeek の空振りは消えた（直したばかりの rejected 0）が新規 0、Codex は no_slot。原因は空きメモリ 183MB（下限 200MB）。置き換え済みの見回り型 2 本（liq_paper_aave 94MB・liq_paper_morpho 29MB）を停止。u_earner_follow の one_sided 除外・getLogs の断りは 16:20 の改善ループが修正済み。P16。
 - 16:35 サーバー 8GB（オーナー）に合わせ、作り手と runner の上限を引き上げ（DeepSeek 動く 150・1時間 10、Codex 80・1時間 6（15・35・55 分に 2 つ）、qd-runner-ds 12 並列 3GB、qd-runner 2GB）。
+- 16:45 オーナー「RPC を増やせるなら増やして」：無料でできる範囲で増やした（公開ノード 1 チェーン 4→10・150 チェーン、1 秒あたりの上限を 2 倍、research を断る基準 0.5→0.3）。P17。

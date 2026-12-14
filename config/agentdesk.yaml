@@ -24,23 +24,23 @@ rpc:
   listen: 127.0.0.1:8545
   lanes: [live, paper, research]
   reserve_for_live: 0.2     # 各プロバイダの枠のうち live 専用に残す割合
-  research_reserve_block: 0.5  # 残り枠がこれを下回ったら research を断る
+  research_reserve_block: 0.3  # 残り枠がこれを下回ったら research を断る（16:40：0.5→0.3。公開ノードの月の枠は自分で決めた目安なので）
   cache_ttl_sec: 2
   providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
     - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper]}
     - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [paper, research]}
-    - {name: arb_publicnode, chains: [arbitrum], url: "https://arbitrum-one-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: arb_publicnode, chains: [arbitrum], url: "https://arbitrum-one-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
     # Ethereum / Base: Alchemy は同じキー（URLのホストだけ違う）。過去ログの検索（research）は公開RPCだけに回す
     - {name: alchemy_eth, chains: [ethereum], url: "${ALCHEMY_ETH_URL}", rps: 5, monthly: 300000, lanes: [live, paper]}
-    - {name: eth_public, chains: [ethereum], url: "https://ethereum-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: eth_public, chains: [ethereum], url: "https://ethereum-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
     - {name: alchemy_base, chains: [base], url: "${ALCHEMY_BASE_URL}", rps: 5, monthly: 300000, lanes: [live, paper]}
-    - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
-    - {name: op_public, chains: [optimism], url: "https://optimism-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
-    - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
-    - {name: avax_public, chains: [avalanche], url: "https://avalanche-c-chain-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
-    - {name: bsc_public, chains: [bsc], url: "https://bsc-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
-    - {name: gnosis_public, chains: [gnosis], url: "https://gnosis-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
-    - {name: scroll_public, chains: [scroll], url: "https://scroll-rpc.publicnode.com", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
+    - {name: op_public, chains: [optimism], url: "https://optimism-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
+    - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
+    - {name: avax_public, chains: [avalanche], url: "https://avalanche-c-chain-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
+    - {name: bsc_public, chains: [bsc], url: "https://bsc-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
+    - {name: gnosis_public, chains: [gnosis], url: "https://gnosis-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
+    - {name: scroll_public, chains: [scroll], url: "https://scroll-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
     # dRPC（無料枠は eth_getLogs 100ブロックまで → paper の読み取りだけに使う）
     - {name: drpc_ethereum, chains: [ethereum], url: "${DRPC_ETHEREUM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
     - {name: drpc_arbitrum, chains: [arbitrum], url: "${DRPC_ARBITRUM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
@@ -52,33 +52,33 @@ rpc:
     - {name: drpc_gnosis, chains: [gnosis], url: "${DRPC_GNOSIS_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
     - {name: drpc_scroll, chains: [scroll], url: "${DRPC_SCROLL_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
     # 2026-12-13 追加（Aave 互換の市場を 24 に拡大）
-    - {name: zksync_pub0, chains: [zksync], url: "https://mainnet.era.zksync.io", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: zksync_pub0, chains: [zksync], url: "https://mainnet.era.zksync.io", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_zksync, chains: [zksync], url: "${DRPC_ZKSYNC_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
-    - {name: sonic_pub0, chains: [sonic], url: "https://sonic-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: sonic_pub1, chains: [sonic], url: "https://rpc.soniclabs.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: sonic_pub0, chains: [sonic], url: "https://sonic-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: sonic_pub1, chains: [sonic], url: "https://rpc.soniclabs.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_sonic, chains: [sonic], url: "${DRPC_SONIC_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
-    - {name: celo_pub0, chains: [celo], url: "https://forno.celo.org", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: celo_pub1, chains: [celo], url: "https://celo-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: celo_pub0, chains: [celo], url: "https://forno.celo.org", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: celo_pub1, chains: [celo], url: "https://celo-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_celo, chains: [celo], url: "${DRPC_CELO_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
-    - {name: linea_pub0, chains: [linea], url: "https://linea-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: linea_pub1, chains: [linea], url: "https://rpc.linea.build", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: linea_pub0, chains: [linea], url: "https://linea-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: linea_pub1, chains: [linea], url: "https://rpc.linea.build", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_linea, chains: [linea], url: "${DRPC_LINEA_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
-    - {name: mantle_pub0, chains: [mantle], url: "https://mantle-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: mantle_pub1, chains: [mantle], url: "https://rpc.mantle.xyz", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: mantle_pub0, chains: [mantle], url: "https://mantle-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: mantle_pub1, chains: [mantle], url: "https://rpc.mantle.xyz", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_mantle, chains: [mantle], url: "${DRPC_MANTLE_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
-    - {name: metis_pub0, chains: [metis], url: "https://andromeda.metis.io/?owner=1088", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: metis_pub1, chains: [metis], url: "https://metis-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: metis_pub0, chains: [metis], url: "https://andromeda.metis.io/?owner=1088", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: metis_pub1, chains: [metis], url: "https://metis-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_metis, chains: [metis], url: "${DRPC_METIS_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
-    - {name: soneium_pub0, chains: [soneium], url: "https://rpc.soneium.org", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: soneium_pub1, chains: [soneium], url: "https://soneium-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: soneium_pub0, chains: [soneium], url: "https://rpc.soneium.org", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: soneium_pub1, chains: [soneium], url: "https://soneium-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_soneium, chains: [soneium], url: "${DRPC_SONEIUM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
-    - {name: plasma_pub0, chains: [plasma], url: "https://rpc.plasma.to", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: plasma_pub0, chains: [plasma], url: "https://rpc.plasma.to", rps: 6, monthly: 30000000, lanes: [paper, research]}
     # drpc_plasma は外した（2026-12-13：dRPC の無料枠では Plasma 非対応 "chain is not available on free plan"、liq_paper_aave の plasma が全件エラー）
-    - {name: ink_pub0, chains: [ink], url: "https://rpc-gel.inkonchain.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: ink_pub1, chains: [ink], url: "https://ink-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: ink_pub0, chains: [ink], url: "https://rpc-gel.inkonchain.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: ink_pub1, chains: [ink], url: "https://ink-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_ink, chains: [ink], url: "${DRPC_INK_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
-    - {name: fantom_pub0, chains: [fantom], url: "https://fantom-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
-    - {name: fantom_pub1, chains: [fantom], url: "https://rpcapi.fantom.network", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: fantom_pub0, chains: [fantom], url: "https://fantom-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: fantom_pub1, chains: [fantom], url: "https://rpcapi.fantom.network", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_fantom, chains: [fantom], url: "${DRPC_FANTOM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
     # 2026-12-13 追加（arb_paper_robinhood。公開 RPC は枠が小さいので rps を低く）
     - {name: robinhood_pub0, chains: [robinhood], url: "https://rpc.mainnet.chain.robinhood.com", rps: 2, monthly: 3000000, lanes: [paper, research]}

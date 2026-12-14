@@ -116,7 +116,7 @@ done
 # 公開ノードの一覧（chainlist）を1日1回、またはツールが変わったときに作り直す
 PUB=$R/config/public_rpcs.json
 if [ ! -f $PUB ] || [ $R/tools/build_public_rpcs.py -nt $PUB ] || [ -n "$(find $PUB -mmin +1440 2>/dev/null)" ]; then
-  $U /home/ubuntu/qd/bin/python $R/tools/build_public_rpcs.py 120 > $R/wiki/status/public_rpcs_build.txt 2>&1 && cp $PUB $R/wiki/status/public_rpcs.json
+  $U /home/ubuntu/qd/bin/python $R/tools/build_public_rpcs.py 150 > $R/wiki/status/public_rpcs_build.txt 2>&1 && cp $PUB $R/wiki/status/public_rpcs.json
   chown ubuntu:ubuntu $R/wiki/status/public_rpcs_build.txt $R/wiki/status/public_rpcs.json 2>/dev/null
   CHANGED="$CHANGED
 config/agentdesk.yaml"
