@@ -1,0 +1,34 @@
+name: ds_thin_backrun_bsc_memepools
+kind: unit
+chain: bsc
+interval_sec: 300
+enabled: true
+template: thin-backrun
+earner_evidence: >-
+  notes/earners/bsc-0x29969301.md（bsc 0x2996930126840bdd0e89929d76e023dbc33fffa8、呼び出し先 0x1de460f363af910f51726def188f9004276bf4bc）、
+  notes/earners/bsc-0x19454da6.md（0x19454da65b0ccd577ba27bccdfbeff167cc427ea）、
+  notes/earners/bsc-0x306cd1b6.md（呼び出し先 0xafce9b3e024bbcfa878fd0d2381bf9f50d98dfdc）。
+  PancakeSwap V2 系の薄いプールへ同一ブロックで反対方向の Swap を出して歪みを取る手口。
+expectation:
+  hypothesis: >-
+    確認済みの稼ぎ手と同じ PancakeSwap V2 薄いプール群（7 トークン × WBNB/USDT）で、
+    同一ブロックの大きな Swap が 1% 以上の価格の歪みを作り、往復手数料 0.25%×2 と
+    実測ガス代（eth_gasPrice×130k gas×BNB 実価格）を引いても 0.05 ドル以上の純益になる。
+  good_sign: >-
+    opportunities ≥ 1/時 かつ est_net_usd > 0。races に同一ブロックの勝者（race=lost、
+    winner_block=detect_block）が観測され、race_counts.lost > 0 になる。errors は runs の半分未満。
+  bad_sign: >-
+    24 時間で opportunities 0、または errors が runs の半分を超える、または pools が 0 のまま。
+  waiting_for: >-
+    BSC の薄い PancakeSwap V2 プールでの 1% 以上の価格の歪み（同一ブロックの反対方向 Swap、
+    または単発の大きな Swap）。急落・ミームの急な売りが来た時に集中する。
+  compare_metrics:
+    before: >-
+      ds_thin_backrun_bsc_measure: runs 8・opportunities 3・est_net_usd 9.4265・positive 3・races 0。
+      ds_thin_backrun_bsc_multi: runs 1・opportunities 0・errors 3・swaps 0。
+    after: >-
+      この単位の opportunities / est_net_usd / positive / errors と pools 数、
+      race_counts（lost/unknown）と races の detect_block・winner_block。
+    metric: >-
+      1 run あたりの opportunities と est_net_usd、および同一ブロックで勝者を観測できた割合
+      lost/(lost+unknown)。
