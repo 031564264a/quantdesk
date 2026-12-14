@@ -3,20 +3,51 @@ kind: paper
 chain: polygon
 interval_sec: 300
 enabled: true
-earner: "notes/earners/polygon-0x36025e75.md"
-method: "Uniswap v3 循環裁定（同一ペア複数手数料プールを QuoterV2.quoteExactInput で周回見積、0.5 USDC サイズ）"
+builder: deepseek
+mode: fix_unit
+summary: >-
+  Polygon の USDC/WMATIC・USDC/WETH について、QuickSwap Router の getAmountsOut と Uniswap v3 Quoter の
+  quoteExactInputSingle を 0.5 USDC で実際に呼び、往復の差額（実 quote）から実測ガス（直近ブロックの
+  同経路スワップの gasUsed × 往復 2 回 × 実 gasPrice × 実 POL 価格）を引いた純益を記録する paper 単位。
+  送信・署名はしない。
+earner_evidence:
+  note: notes/earners/polygon-0x80556d63.md
+  address: "0x80556d63eccd51714c971f667d031f12ab68564e"
+  contract: "0xc735a00d4ece5198852680b25454a65b544d7015"
+  method: "selector 0x4c6946b8（DEX 間の価格差を同一 tx で往復する手口として観測。scout の数字は未確認）"
+  status: unverified_scout
+fix_reason: notes/judge/latest.md の DeepSeek への指示 2（固定 0.45 ドル・固定 30 万/45 万ガスを実測へ、失敗は未評価、race を記録）
 expectation:
-  target: "0.5 USDC で net>0 の周回機会を 1日1回以上。positive 率 > 0"
-  good_sign:
-    - "positive >= 1 かつ est_net_usd > 0"
-    - "top に net_usd>0 の route が出る"
-    - "min_size_usd_for_gas の小さい route（小資本でも成り立つ）が出る"
-  bad_sign:
-    - "est_net_usd が 0 未満のまま 24 時間（gas 負け）"
-    - "全 route が skipped で opportunities が常に 0"
+  expected: >-
+    300 秒ごとに 2 ペア・2 会場（QuickSwap / Uniswap v3）の実 quote を取り、gas と POL 価格が取れた機会だけを
+    opportunities に数える。opportunities は数件/時、est_net_usd は大半が負（往復手数料 > 価格差）で、
+    プラスは稀（1 日 0〜数回）。目標は「固定値でない、実測に基づく 0 件」を保つこと。
+  good_signs:
+    - "quotes_ok >= 6 かつ quotes_revert が quotes_ok より少ない（会場アドレスが生きている）"
+    - "gas_units_observed が 8 万〜40 万の実測値で、gas_usd_roundtrip が 0.0001〜0.02 ドルの範囲"
+    - "pol_usd が 0.2〜1.0 ドルの実価格（llama か dexscreener）"
+    - "opportunities に数えた行の gross_usd が quote から再現できる（固定 0.45 でない）"
+    - "race が won/lost/unknown のいずれかで、lost の winner_block が detect_block+2 以内"
+  bad_signs:
+    - "quotes_ok が 0 のまま（会場アドレス・Quoter の誤り）"
+    - "gas_units_observed が None のまま 3 回連続（実測ガスが取れない）"
+    - "pol_usd が None のまま 3 回連続"
+    - "est_net_usd が固定値 0.45 前後で動かない（固定値の残骸）"
+    - "rows が全て unevaluated で、opportunities が 0 のまま 24 時間"
   waiting_for:
-    - "Uniswap v3 USDC/WETH の 0.05% と 0.3% プールに 0.35% 超の価格乖離が出る瞬間"
-  compare_metric:
-    - "positive 回数：前 0 → 後 >=1/日"
-    - "est_net_usd 合計：前 -0.0131 → 後 > 0（または 0 に接近）"
-    - "opportunities を『乖離あり(gross>0)』に統一し、ガス込み positive と分離して数える"
+    - "判定役が 13:51 版の runner 成績表への反映を確認すること（未反映なら同じ修正を再提出しない）"
+    - "4 回以上の step で quotes_ok>0・gas_units_observed>0 が続くこと"
+    - "lost が観測され、winner_block と自 detect_block の差が 1〜2 ブロックに収まること"
+  compare:
+    - metric: est_net_usd（1 step あたり）
+      before: "固定 0.45 ドルを根拠に出す（quote と無関係）"
+      after: "(usdc_out - 0.5) - 実測 gas_usd"
+    - metric: gas_usd
+      before: "30 万/45 万ガス固定"
+      after: "実測 gasUsed × 2 × eth_gasPrice × POL 実価格"
+    - metric: opportunities のうち evaluated の割合
+      before: "未評価の概念なし"
+      after: "unevaluated を別に記録し opportunities に数えない"
+    - metric: race の won/lost/unknown
+      before: "記録なし"
+      after: "買う側プールの同方向スワップを 2 ブロック以内で観測して lost"

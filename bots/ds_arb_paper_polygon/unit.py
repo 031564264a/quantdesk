@@ -1,144 +1,326 @@
-"""ds_arb_paper_polygon（修正）：Polygon の Uniswap v3 循環裁定をまねる。
+"""ds_arb_paper_polygon（fix）：Polygon の USDC/WMATIC・USDC/WETH で QuickSwap と Uniswap v3 の価格差を、
+実際の Router/Quoter への eth_call（0.5 USDC、送信なし）で測る paper 単位。署名・送信は一切しない。自己完結。
 
-まねる相手：notes/earners/polygon-0x36025e75（plausible・receipt +200.14ドル、Uniswap v3 型の循環裁定）。
-同一ペアの複数手数料プール間を 0.5 USDC で周回し、QuoterV2.quoteExactInput の eth_call で
-実額の amountOut を出し、gas を引いた net を測る。プールが無い route は revert を skipped として扱う。
-送信・署名はしない。race は paper なので unknown（detect_block のみ記録）。自己完結。
+まねた相手：notes/earners/polygon-0x80556d63.md（0x80556d63eccd51714c971f667d031f12ab68564e、selector 0x4c6946b8、
+呼び出し先 0xc735a00d4ece5198852680b25454a65b544d7015）——Polygon の DEX 間価格差を同一 tx で往復する手口。
+scout の数字は未確認なので、この単位は「実測して確かめる」側に置く。
+
+直した点（notes/judge/latest.md の DeepSeek への指示 2）：
+- 固定 0.45 ドルをやめ、同時点の quote の差（実測）にする。
+- 固定 30 万/45 万ガスをやめ、直近ブロックの同経路スワップの実 gasUsed × 往復 2 回にする。
+- POL 価格は coins.llama.fi（だめなら dexscreener の WMATIC/USDC）で実価格。
+- POL 価格・gasPrice・ガス使用量のどれかが取れない機会は unevaluated（opportunities に数えない）。
+- Quoter/Router の成功数・revert 数・純益プラス数を返す。
+- detect_block・race・winner_block・winner_tx_index を返す（買う側プールで同方向のスワップが 2 ブロック以内に
+  出たら lost、出なければ won、観測できなければ unknown）。
 """
 import json
 import time
 
 import requests
+from Crypto.Hash import keccak
+from eth_abi import decode as abi_decode, encode as abi_encode
 
 INTERVAL_SEC = 300
 ENABLED = True
-RELAY = "http://127.0.0.1:8545/paper/polygon"
+
+RELAY = "http://127.0.0.1:8545"
+CHAIN = "polygon"
+LANE = "paper"
 CALLER = "ds_arb_paper_polygon"
 
-QUOTER = "0x61ffe014ba17989e743c5f6cb21bf9697530b21e"  # Uniswap V3 QuoterV2（決定的デプロイ）
-USDCE = "0x2791bca1f2de4661ed88a30c99a7a9449aa84174"   # bridged USDC (6)
-USDC = "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"    # native USDC (6)
-WETH = "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619"    # 18
-USDT = "0xc2132d05d31c914a87c6611c10748aeb04b58e8f"    # 6
+USDC = "0x2791bca1f2de4661ed88a30c99a7a9449aa84174"
+WMATIC = "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270"
+WETH = "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619"
+PAIRS = ((USDC, WMATIC), (USDC, WETH))
+USDC_DEC = 6
 
-SIZE_USD = 0.5
-SIZE_IN = int(SIZE_USD * 1e6)  # 出発が USDC/USDCe(6) なので 6 桁
+QUICKSWAP_ROUTER = "0xa5e0829caced8ffdd4de3c43696c57f7d7a678ff"
+QUICKSWAP_FACTORY = "0x5757371414417b8c6caad45baef941abc7d3ab32"
+UNIV3_QUOTER = "0xb27308f9f90d607463bb33ea1bebb41c27ce5ab6"
+UNIV3_FACTORY = "0x1f98431c8ad98523631ae4a59f267346ea31f984"
+UNIV3_FEES = (500, 3000, 10000)
 
-# 循環経路：(トークン並び, 手数料並び)。すべて USDC/USDCe 発着。
-ROUTES = [
-    ([USDCE, WETH, USDCE], [500, 3000]),      # 0.05% / 0.3%
-    ([USDCE, WETH, USDCE], [3000, 500]),
-    ([USDC, WETH, USDC], [500, 3000]),
-    ([USDC, WETH, USDC], [3000, 500]),
-    ([USDC, WETH, USDC], [500, 100]),         # 0.05% / 0.01%（無ければ skip）
-    ([USDC, WETH, USDT, USDC], [500, 500, 100]),
-]
+SIZE_USDC = 500000          # 0.5 USDC。eth_call のみ（送信しない）
+GAS_ROUNDTRIP_FACTOR = 2    # 買い 1 回 + 売り 1 回
+POL_LLAMA = ("https://coins.llama.fi/prices/current/"
+             "polygon:0x0000000000000000000000000000000000001010")
 
 
-def _rpc(method, params):
-    try:
-        r = requests.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                          headers={"X-QD-Caller": CALLER}, timeout=20)
-        j = r.json()
-    except Exception as e:  # noqa: BLE001
-        raise ConnectionError(str(e)[:120])
-    if "result" not in j:
-        raise ValueError(str(j.get("error"))[:120])  # revert 等の JSON-RPC エラー
+# ---- 基本 ----
+def rpc(method, params, timeout=15):
+    j = requests.post(f"{RELAY}/{LANE}/{CHAIN}",
+                      json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                      headers={"X-QD-Caller": CALLER}, timeout=timeout).json()
+    if "error" in j:
+        raise RuntimeError(str(j["error"])[:160])
     return j["result"]
 
 
-def _abi_uint(n):
-    return f"{int(n) & ((1 << 256) - 1):064x}"
+def eth_call(to, data, timeout=15):
+    res = rpc("eth_call", [{"to": to, "data": data}, "latest"], timeout)
+    if not res or res == "0x":
+        raise RuntimeError("empty eth_call")
+    return res
 
 
-def _abi_bytes(hexstr):
-    b = hexstr[2:]
-    length = len(b) // 2
-    padded = b + "0" * ((64 - (len(b) % 64)) % 64)
-    return _abi_uint(32) + _abi_uint(length) + padded
+def sel(sig):
+    k = keccak.new(digest_bits=256)
+    k.update(sig.encode())
+    return k.hexdigest()[:8]
 
 
-def _encode_path(tokens, fees):
-    out = "0x"
-    for i, t in enumerate(tokens):
-        out += t[2:]
-        if i < len(fees):
-            out += f"{fees[i]:06x}"
-    return out
+def topic(sig):
+    k = keccak.new(digest_bits=256)
+    k.update(sig.encode())
+    return "0x" + k.hexdigest()
 
 
-def _quote(path, amount_in):
-    # QuoterV2.quoteExactInput(bytes,uint256) selector 0xcdca1753。先頭ワードが amountOut。
-    data = "0xcdca1753" + _abi_bytes(path) + _abi_uint(amount_in)
-    res = _rpc("eth_call", [{"to": QUOTER, "data": data}, "latest"])
-    return int(res[2:2 + 64], 16)
+V2_SWAP_TOPIC = topic("Swap(address,uint256,uint256,uint256,uint256,address)")
+V3_SWAP_TOPIC = topic("Swap(address,address,int256,int256,uint160,uint128,int24)")
+
+
+# ---- quote（実測）----
+def quickswap_out(amount_in, path):
+    data = "0x" + sel("getAmountsOut(uint256,address[])") + abi_encode(
+        ["uint256", "address[]"], [int(amount_in), list(path)]).hex()
+    res = eth_call(QUICKSWAP_ROUTER, data)
+    arr = abi_decode(["uint256[]"], bytes.fromhex(res[2:]))[0]
+    return int(arr[-1])
+
+
+def univ3_out(token_in, token_out, fee, amount_in):
+    data = "0x" + sel("quoteExactInputSingle(address,address,uint24,uint256,uint160)") + abi_encode(
+        ["address", "address", "uint24", "uint256", "uint160"],
+        [token_in, token_out, int(fee), int(amount_in), 0]).hex()
+    res = eth_call(UNIV3_QUOTER, data)
+    return int(res[2:66], 16)
+
+
+def quickswap_pair(token_a, token_b):
+    data = "0x" + sel("getPair(address,address)") + abi_encode(
+        ["address", "address"], [token_a, token_b]).hex()
+    res = eth_call(QUICKSWAP_FACTORY, data)
+    return "0x" + res[-40:].lower()
+
+
+def univ3_pool(token_a, token_b, fee):
+    data = "0x" + sel("getPool(address,address,uint24)") + abi_encode(
+        ["address", "address", "uint24"], [token_a, token_b, int(fee)]).hex()
+    res = eth_call(UNIV3_FACTORY, data)
+    return "0x" + res[-40:].lower()
+
+
+# ---- 実測値（価格・ガス）----
+def pol_price():
+    try:
+        j = requests.get(POL_LLAMA, timeout=15).json()
+        for v in (j.get("coins") or {}).values():
+            p = v.get("price")
+            if p:
+                return float(p)
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        pair = quickswap_pair(WMATIC, USDC)
+        j = requests.get(f"https://api.dexscreener.com/latest/dex/pairs/polygon/{pair}", timeout=15).json()
+        p = (j.get("pair") or {}).get("priceUsd")
+        if p:
+            return float(p)
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def measure_gas_units():
+    """直近ブロックの QuickSwap Router 宛スワップの実 gasUsed を 1 つ取る（同一経路の実測）。"""
+    head = int(rpc("eth_blockNumber", []), 16)
+    for b in range(head, max(head - 4, 0), -1):
+        try:
+            blk = rpc("eth_getBlockByNumber", [hex(b), True])
+        except Exception:  # noqa: BLE001
+            continue
+        for tx in (blk or {}).get("transactions", []):
+            if not isinstance(tx, dict):
+                continue
+            if (tx.get("to") or "").lower() != QUICKSWAP_ROUTER:
+                continue
+            try:
+                rc = rpc("eth_getTransactionReceipt", [tx["hash"]])
+            except Exception:  # noqa: BLE001
+                continue
+            if rc and rc.get("gasUsed") and int(rc["gasUsed"], 16) > 0:
+                return int(rc["gasUsed"], 16)
+    return None
+
+
+# ---- 速さの観測 ----
+def v2_alt_buy(log, alt):
+    a0, a1, o0, o1 = abi_decode(["uint256", "uint256", "uint256", "uint256"],
+                                bytes.fromhex(log["data"][2:]))
+    token0 = alt if alt < USDC else USDC
+    return o0 > 0 if token0 == alt else o1 > 0
+
+
+def v3_alt_buy(log, alt):
+    a0, a1 = abi_decode(["int256", "int256", "uint160", "uint128", "int24"],
+                        bytes.fromhex(log["data"][2:]))[:2]
+    token0 = alt if alt < USDC else USDC
+    return a0 < 0 if token0 == alt else a1 < 0
+
+
+def watch_race(top, detect_block):
+    """買う側プールで同方向（alt を買う）のスワップが 2 ブロック以内に出たら lost。"""
+    alt = top["pair"]
+    venue = top["buy"]
+    try:
+        if venue == "quickswap":
+            pool = quickswap_pair(alt, USDC)
+            kind = "v2"
+        else:
+            pool = univ3_pool(alt, USDC, int(venue.split(":")[1]))
+            kind = "v3"
+    except Exception:  # noqa: BLE001
+        return "unknown", None, None
+    if len(pool) != 42 or int(pool, 16) == 0:
+        return "unknown", None, None
+    deadline = time.time() + 8.0
+    while time.time() < deadline:
+        time.sleep(2.0)
+        try:
+            head = int(rpc("eth_blockNumber", []), 16)
+        except Exception:  # noqa: BLE001
+            continue
+        if head < detect_block + 2:
+            continue
+        try:
+            logs = rpc("eth_getLogs", [{"address": pool, "fromBlock": hex(detect_block + 1),
+                                         "toBlock": hex(head),
+                                         "topics": [V2_SWAP_TOPIC if kind == "v2" else V3_SWAP_TOPIC]}],
+                       timeout=20)
+        except Exception:  # noqa: BLE001
+            return "unknown", None, None
+        for lg in logs or []:
+            try:
+                hit = v2_alt_buy(lg, alt) if kind == "v2" else v3_alt_buy(lg, alt)
+            except Exception:  # noqa: BLE001
+                continue
+            if hit:
+                return ("lost", int(lg["blockNumber"], 16),
+                        int(lg.get("transactionIndex", "0x0"), 16))
+        return "won", None, None
+    return "unknown", None, None
+
+
+# ---- 本体 ----
+def quote_pair(quote_tok, alt_tok):
+    ok = rev = 0
+    buy = []
+    try:
+        buy.append(("quickswap", quickswap_out(SIZE_USDC, [quote_tok, alt_tok])))
+        ok += 1
+    except Exception:  # noqa: BLE001
+        rev += 1
+    best_v3, best_fee = None, None
+    for fee in UNIV3_FEES:
+        try:
+            a = univ3_out(quote_tok, alt_tok, fee, SIZE_USDC)
+            ok += 1
+            if a and (best_v3 is None or a > best_v3):
+                best_v3, best_fee = a, fee
+        except Exception:  # noqa: BLE001
+            rev += 1
+    if best_v3:
+        buy.append((f"univ3:{best_fee}", best_v3))
+    sells = {}
+    for label, amt in buy:
+        if amt <= 0:
+            continue
+        try:
+            if label == "quickswap":
+                sells[label] = quickswap_out(amt, [alt_tok, quote_tok])
+            else:
+                sells[label] = univ3_out(alt_tok, quote_tok, int(label.split(":")[1]), amt)
+            ok += 1
+        except Exception:  # noqa: BLE001
+            rev += 1
+    return buy, sells, ok, rev
 
 
 def step(state):
-    errors, skipped = 0, 0
-    opps, pos, est_net = 0, 0, 0.0
-    recs = []
+    if not isinstance(state, dict):
+        state = {}
+    out = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0,
+           "quotes_ok": 0, "quotes_revert": 0, "rows": [], "race": "unknown",
+           "detect_block": None, "winner_block": None, "winner_tx_index": None}
 
+    gas_price = None
     try:
-        gwei = int(_rpc("eth_gasPrice", []), 16) / 1e9
+        gas_price = int(rpc("eth_gasPrice", []), 16)
     except Exception:  # noqa: BLE001
-        gwei = 40.0
-        errors += 1
+        out["errors"] += 1
+
+    pol_usd = pol_price()
+    gas_units = state.get("gas_units")
     try:
-        block = int(_rpc("eth_blockNumber", []), 16)
+        g = measure_gas_units()
+        if g:
+            gas_units = g
+            state["gas_units"] = g
     except Exception:  # noqa: BLE001
-        block = 0
-        errors += 1
-    matic_usd = 0.45  # 保守的な目安（Polygon の gas は数セント）
+        out["errors"] += 1
 
-    for tokens, fees in ROUTES:
-        gas_units = 300000 if len(fees) <= 2 else 450000
-        gas_usd = gas_units * gwei * 1e-9 * matic_usd
-        try:
-            out = _quote(_encode_path(tokens, fees), SIZE_IN)
-        except ConnectionError:
-            errors += 1
-            continue
-        except ValueError:
-            skipped += 1  # プール無し/流動性不足の revert → 対象外（error ではない）
-            continue
-        out_usd = out / 1e6  # 戻りは USDC(6)
-        gross = out_usd - SIZE_USD
-        net = gross - gas_usd
-        if gross <= 0:
-            continue  # 乖離なし
-        opps += 1
-        est_net += net  # 負けも含めて合計（前回の −0.0131 と同じ意味）
-        if net > 0:
-            pos += 1
-        rate = gross / SIZE_USD if SIZE_USD else 0.0
-        min_size = round(gas_usd / rate, 2) if rate > 0 else None
-        recs.append({
-            "route": "->".join(t[:6] for t in tokens),
-            "fees": fees,
-            "out_usd": round(out_usd, 6),
-            "gross_usd": round(gross, 6),
-            "gas_usd": round(gas_usd, 6),
-            "net_usd": round(net, 6),
-            "min_size_usd_for_gas": min_size,
-            "detect_block": block,
-            "race": "unknown",
-            "winner_block": None,
-            "winner_tx_index": None,
-        })
+    gas_usd = None
+    if gas_price and gas_units and pol_usd:
+        gas_usd = gas_units * GAS_ROUNDTRIP_FACTOR * gas_price / 1e18 * pol_usd
 
-    recs.sort(key=lambda x: x["net_usd"], reverse=True)
-    hist = state.setdefault("hist", [])
-    hist.append({"ts": int(time.time()), "block": block, "gwei": round(gwei, 3),
-                 "opps": opps, "top_net": recs[0]["net_usd"] if recs else None})
-    state["hist"] = hist[-96:]
-    return {
-        "opportunities": opps,
-        "est_net_usd": round(est_net, 6),
-        "positive": pos,
-        "errors": errors,
-        "skipped_routes": skipped,
-        "block": block,
-        "gwei": round(gwei, 3),
-        "top": recs[:4],
-    }
+    out["gas_price_gwei"] = round(gas_price / 1e9, 6) if gas_price else None
+    out["gas_units_observed"] = gas_units
+    out["gas_usd_roundtrip"] = round(gas_usd, 8) if gas_usd is not None else None
+    out["pol_usd"] = round(pol_usd, 6) if pol_usd else None
+
+    best = None
+    for quote_tok, alt_tok in PAIRS:
+        buy, sells, ok, rev = quote_pair(quote_tok, alt_tok)
+        out["quotes_ok"] += ok
+        out["quotes_revert"] += rev
+        for bl, amt in buy:
+            for sl, uout in sells.items():
+                if bl == sl:
+                    continue
+                gross = (uout - SIZE_USDC) / float(10 ** USDC_DEC)
+                if best is None or gross > best["gross_usd"]:
+                    best = {"pair": alt_tok, "buy": bl, "sell": sl,
+                            "gross_usd": round(gross, 8), "usdc_out": uout}
+
+    if best and best["gross_usd"] > 0:
+        if gas_usd is None:
+            else_row = dict(best)
+            else_row["status"] = "unevaluated"
+            else_row["reason"] = "pol_price_or_gas_unknown"
+            out["rows"].append(else_row)
+        else:
+            net = best["gross_usd"] - gas_usd
+            row = dict(best)
+            row["status"] = "evaluated"
+            row["gas_usd"] = round(gas_usd, 8)
+            row["net_usd"] = round(net, 8)
+            out["rows"].append(row)
+            out["opportunities"] += 1
+            out["est_net_usd"] = round(out["est_net_usd"] + net, 8)
+            if net > 0:
+                out["positive"] += 1
+                try:
+                    detect_block = int(rpc("eth_blockNumber", []), 16)
+                    out["detect_block"] = detect_block
+                    race, wb, wti = watch_race(best, detect_block)
+                    out["race"] = race
+                    out["winner_block"] = wb
+                    out["winner_tx_index"] = wti
+                except Exception:  # noqa: BLE001
+                    out["errors"] += 1
+                    out["race"] = "unknown"
+
+    out["best_gross_usd"] = best["gross_usd"] if best else None
+    out["blocks"] = None
+    return out
