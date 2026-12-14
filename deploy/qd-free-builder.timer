@@ -1,0 +1,9 @@
+[Unit]
+Description=run the free-LLM earner every 10 minutes at :05 (DeepSeek runs at :00, Codex at :02)
+
+[Timer]
+OnCalendar=*:05/10
+Persistent=true
+
+[Install]
+WantedBy=timers.target

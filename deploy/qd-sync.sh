@@ -121,7 +121,7 @@ if [ -f deploy/stopped.txt ]; then
 fi
 # 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）。
 # runner を先に判定する（1プロセスで多数の単位を動かすので、メモリが少ない時ほど先に通したい）
-for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-ds-builder.timer deploy/qd-gpt-judge.timer deploy/qd-cx-builder.timer deploy/qd-bot-*.service; do
+for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-ds-builder.timer deploy/qd-free-builder.timer deploy/qd-gpt-judge.timer deploy/qd-cx-builder.timer deploy/qd-bot-*.service; do
   [ -f "$f" ] || continue
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する

@@ -10,7 +10,7 @@
   - 書けるのは bots/ds_<名前>/ の unit.py・manifest.yaml・README.md と notes/ds/ だけ。
   - 生成コードは静的検査（使ってよい import の一覧、送信・鍵・OS 操作・外部 URL の禁止）を通す。
   - 試運転は権限の無い利用者 qdbot で、時間制限付きで行う（AWS の認証情報には届かない）。
-  - 通ったものだけ main に commit・push する。作者は「earn/deepseek」。
+  - 通ったものだけ main に commit・push する。作者は「earn/{LLM_NAME}」。
 """
 import ast
 import json
@@ -24,8 +24,12 @@ from pathlib import Path
 import requests
 
 ROOT = Path(__file__).resolve().parent.parent
-API = "https://api.deepseek.com/chat/completions"
-MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")  # DeepSeek V4.1 Flash
+# 12-15 06:25 オーナー指示「無料で LLM を増やしたい」：OpenAI 互換の別の提供元（Gemini・Groq・OpenRouter の無料枠）でも
+# 同じ作り手を動かせるように、送り先・モデル・鍵・出力上限を環境変数で差し替えられるようにした（agents_free/run_builder.sh が設定）。
+API = os.environ.get("DS_API_URL", "https://api.deepseek.com/chat/completions")
+MODEL = os.environ.get("DS_MODEL") or os.environ.get("DEEPSEEK_MODEL", "deepseek-flash")  # 既定は DeepSeek V4.1 Flash
+LLM_NAME = os.environ.get("DS_LLM_NAME", "deepseek")
+MAX_TOKENS = int(os.environ.get("DS_MAX_TOKENS", "48000"))
 ALLOWED_IMPORTS = {"json", "time", "math", "re", "decimal", "collections", "itertools", "functools", "statistics",
                    "hashlib", "typing", "dataclasses", "requests", "eth_abi", "Crypto", "Crypto.Hash", "datetime"}
 ALLOWED_URL = re.compile(r"^https?://(127\.0\.0\.1:8545|api\.morpho\.org|api\.llama\.fi|coins\.llama\.fi|yields\.llama\.fi|"
@@ -198,7 +202,7 @@ def git(*args):
 
 
 def log(rec):
-    rec = {"ts": int(time.time()), **rec}
+    rec = {"ts": int(time.time()), "llm": LLM_NAME, **rec}
     with open(LOG, "a") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
@@ -239,7 +243,7 @@ def harvest_scouts():
     if n:
         git("add", "notes/earners")
         git("-c", "user.name=DeepSeek earner", "-c", "user.email=deepseek@quantdesk.local", "commit", "-qm",
-            f"earn/deepseek: scout の結果から稼いでいる主体 {n} 件を notes/earners に記録")
+            f"earn/{LLM_NAME}: scout の結果から稼いでいる主体 {n} 件を notes/earners に記録")
         git("push", "-q", "origin", "HEAD:main")
     return n
 
@@ -345,9 +349,9 @@ def new_slot():
 
 
 def main():
-    key = os.environ.get("DEEPSEEK_API_KEY", "")
+    key = os.environ.get("DS_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
     if not key:
-        print("DEEPSEEK_API_KEY がない")
+        print("API キーがない（DS_API_KEY / DEEPSEEK_API_KEY）")
         return
     git("pull", "-q", "--rebase", "origin", "main")
     harvested = harvest_scouts()
@@ -357,14 +361,14 @@ def main():
     fixed_this_run = recent_fix_pushed(480)   # 19:25：1 回の起動（約 8 分）で直すのは 1 つまで。残りの周は新規に使う
     locked = [d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir() and fixed_recently(d.name)]
     lock_text = ("今は直せない単位（直したばかりで成績表にまだ出ていない。選ぶと弾かれる）：" + ", ".join(locked) + "。") if locked else ""
-    body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"}, "max_tokens": 48000,   # 19:40 に 16000 にしたら 19:51〜20:14 の 11 回すべて考える部分（reasoning_tokens）だけで 16000 を使い切り本文が空（JSON でない）→ 20:20 Opus 48000 に
+    body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"}, "max_tokens": MAX_TOKENS,   # 19:40 に 16000 にしたら 19:51〜20:14 の 11 回すべて考える部分（reasoning_tokens）だけで 16000 を使い切り本文が空（JSON でない）→ 20:20 Opus 48000 に
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + ("この起動ではもう1つ直したので、この周は new_unit か new_scout を作る（fix_unit は弾かれる）。" if fixed_this_run and slot else "") + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手か、まねるデータ（u_earner_follow）で取引10件以上・プラス7割以上の稼ぎ手の手口で new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
-        if r.status_code == 402:
-            # 05:55（P29）：残高切れでは何周しても同じ。この起動は止め、402 を 1 回だけ記録する
-            raise SystemExit("deepseek: insufficient balance (HTTP 402)")
+        if r.status_code in (402, 429):
+            # 05:55（P29）：残高切れ（402）・無料枠の回数切れ（429）では何周しても同じ。この起動は止める
+            raise SystemExit(f"{LLM_NAME}: HTTP {r.status_code}")
         return
     j = r.json()
     usage = j.get("usage", {})
@@ -456,7 +460,7 @@ def main():
         f"{out.get('earner_evidence','')}\n\n## 試運転の結果\n```\n{msg}\n```\n\n{out.get('note','')}\n")
     git("add", f"bots/{name}", "notes/ds")
     c = git("-c", "user.name=DeepSeek earner", "-c", "user.email=deepseek@quantdesk.local", "commit", "-qm",
-            f"earn/deepseek: {out['kind']} {name} — {out.get('why','')[:80]}")
+            f"earn/{LLM_NAME}: {out['kind']} {name} — {out.get('why','')[:80]}")
     p = git("push", "-q", "origin", "HEAD:main")
     if p.returncode != 0:
         git("pull", "-q", "--rebase", "origin", "main")

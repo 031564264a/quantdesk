@@ -1,0 +1,10 @@
+[Unit]
+Description=quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)
+After=qd-relay.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_free/run_builder.sh
+TimeoutStartSec=900
