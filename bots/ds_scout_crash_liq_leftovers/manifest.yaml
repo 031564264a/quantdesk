@@ -1,0 +1,17 @@
+name: ds_scout_crash_liq_leftovers
+kind: scout
+interval_sec: 1800
+enabled: true
+template: liquidation-leftovers
+earner_evidence: "notes/sources/nomipoyo.md（型 liquidation-leftovers。実在の稼ぎ手の記事）"
+why: |
+  Aave 系の清算イベント LiquidationCall（topic0 0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286）を、
+  既存 scout と重ならないマイナー L2 10 チェーン（katana・unichain・worldchain・ink・soneium・linea・scroll・zksync・sonic・celo）で
+  address 指定なしに拾い、清算者ごとの件数・担保/債務数量・推定利益（llama 実価格 − 実測ガス）を集計する。
+  チェーンごとに窓を 1,500 ブロックずつさかのぼるので、急落時に大手が取りこぼした清算を後追いで見つけられる。
+expectation:
+  expected: "平常時 logs 0〜数件。急落日は count_24h>=2 の清算者が 1〜5 人"
+  good_sign: "24 時間以内に earners_count>=1（count_24h>=2・evidence_tx 2 件以上）"
+  bad_sign: "logs=0 が 6 回連続、または errors が全チェーンで増え続ける"
+  waiting_for: "マイナー L2 での清算イベント（急落日）"
+  compare_metric: "1 時間あたりの logs / earners_count / 新規 notes/earners の件数（追加前は対象 0 チェーン）"
