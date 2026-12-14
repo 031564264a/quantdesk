@@ -133,7 +133,7 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
 | 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 15:15） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 24 チェーン（15:20 に 6→24） |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン（15:20 に 6→24、15:55 に 24→53）。取引数は抜き取りでごく一部 |
 | 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | ノート約100、plausible 2 |
 | 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | 0（15:20 に追加） |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 作り手に清算の新規を禁止済み |
@@ -149,3 +149,5 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
   2. u_liq_missed の slow_catchable_net_usd が 1 日 1 ドル以上で、取り逃しの理由が「気づくのが遅い」
   3. 本番候補（1A）が、公開 RPC の遅れ・断りのせいで動かせない
 - 15:15 時点：清算は 4 市場で 24 時間に 1 件、fast の won/tie/lost は 0/0/0、本物の稼ぎ手は 2 件 → 条件を満たさない。
+
+- （15:55 追記）清算の計測：u_liq_missed 4→29 市場、fast_aave_small 4→14 チェーン（オーナー「4 市場は少なすぎる」）。

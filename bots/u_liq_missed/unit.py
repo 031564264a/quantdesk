@@ -26,21 +26,40 @@ RELAY = "http://127.0.0.1:8545/paper/"
 LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "u_liq_missed"}
 STEP_BUDGET_SEC = 50
-MAX_EVENTS_PER_SOURCE = 12      # 1 回で詳しく調べる清算の数（残りは件数とボーナスだけ）
+MAX_EVENTS_PER_SOURCE = 6      # 1 回で詳しく調べる清算の数（残りは件数とボーナスだけ）
 OFFSETS_SEC = [0, 12, 60, 300]  # 0 = 1 ブロック前
 WINDOW = 86400
 
-# 監視する清算（アドレスは bots/liq_paper_aave/markets.json と bots/liq_paper_morpho_hilif/unit.py で確かめ済みのもの）
-SOURCES = [
-    {"id": "morpho_base", "chain": "base", "kind": "morpho", "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
-     "block_sec": 2.0, "chunk": 2000, "native": "0x4200000000000000000000000000000000000006",
-     "aave_pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"},
-    {"id": "aave_base", "chain": "base", "kind": "aave", "addr": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
-     "block_sec": 2.0, "chunk": 2000, "native": "0x4200000000000000000000000000000000000006"},
-    {"id": "aave_polygon", "chain": "polygon", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-     "block_sec": 2.0, "chunk": 2000, "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270"},
-    {"id": "aave_arbitrum", "chain": "arbitrum", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-     "block_sec": 0.25, "chunk": 5000, "native": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"},
+SOURCES = [   # 15:50（オーナー「4 市場は少なすぎる。あいかわさんと比べて」）：4 → Aave 系 27 市場＋Morpho 2（bots/liq_paper_aave/markets.json で確かめ済みのアドレス）
+    {"id": "morpho_base", "chain": "base", "kind": "morpho", "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb", "native": "0x4200000000000000000000000000000000000006", "aave_pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"},
+    {"id": "morpho_ethereum", "chain": "ethereum", "kind": "morpho", "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", "aave_pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2"},
+    {"id": "aave_ethereum" if "ethereum" == "ethereum" else "ethereum", "chain": "ethereum", "kind": "aave", "addr": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "aave_arbitrum" if "arbitrum" == "arbitrum" else "arbitrum", "chain": "arbitrum", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1"},
+    {"id": "aave_base" if "base" == "base" else "base", "chain": "base", "kind": "aave", "addr": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "aave_optimism" if "optimism" == "optimism" else "optimism", "chain": "optimism", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "aave_polygon" if "polygon" == "polygon" else "polygon", "chain": "polygon", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270"},
+    {"id": "aave_avalanche" if "avalanche" == "avalanche" else "avalanche", "chain": "avalanche", "kind": "aave", "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "native": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"},
+    {"id": "aave_bsc" if "bsc" == "bsc" else "bsc", "chain": "bsc", "kind": "aave", "addr": "0x6807dc923806fE8Fd134338EABCA509979a7e0cB", "native": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c"},
+    {"id": "aave_gnosis" if "gnosis" == "gnosis" else "gnosis", "chain": "gnosis", "kind": "aave", "addr": "0xb50201558B00496A145fE76f7424749556E326D8", "native": "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"},
+    {"id": "aave_scroll" if "scroll" == "scroll" else "scroll", "chain": "scroll", "kind": "aave", "addr": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe", "native": "0x5300000000000000000000000000000000000004"},
+    {"id": "aave_zksync" if "zksync" == "zksync" else "zksync", "chain": "zksync", "kind": "aave", "addr": "0x78e30497a3c7527d953c6B1E3541b021A98Ac43c", "native": "0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91"},
+    {"id": "aave_sonic" if "sonic" == "sonic" else "sonic", "chain": "sonic", "kind": "aave", "addr": "0x5362dBb1e601abF3a4c14c22ffEdA64042E5eAA3", "native": "0x039e2fB66102314Ce7b64Ce5Ce3E5183bc94aD38"},
+    {"id": "aave_celo" if "celo" == "celo" else "celo", "chain": "celo", "kind": "aave", "addr": "0x3E59A31363E2ad014dcbc521c4a0d5757d9f3402", "native": "0x471EcE3750Da237f93B8E339c536989b8978a438"},
+    {"id": "aave_linea" if "linea" == "linea" else "linea", "chain": "linea", "kind": "aave", "addr": "0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac", "native": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"},
+    {"id": "aave_mantle" if "mantle" == "mantle" else "mantle", "chain": "mantle", "kind": "aave", "addr": "0x458F293454fE0d67EC0655f3672301301DD51422", "native": "0x78c1b0C915c4FAA5FffA6CAbf0219DA63d7f4cb8"},
+    {"id": "aave_metis" if "metis" == "metis" else "metis", "chain": "metis", "kind": "aave", "addr": "0x90df02551bB792286e8D4f13E0e357b4Bf1D6a57", "native": "0xDeadDeAddeAddEAddeadDEaDDEAdDeaDDeAD0000"},
+    {"id": "aave_soneium" if "soneium" == "soneium" else "soneium", "chain": "soneium", "kind": "aave", "addr": "0xDd3d7A7d03D9fD9ef45f3E587287922eF65CA38B", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "aave_plasma" if "plasma" == "plasma" else "plasma", "chain": "plasma", "kind": "aave", "addr": "0x925a2A7214Ed92428B5b1B090F80b25700095e12", "native": "0x6100E367285b01F48D07953803A2d8dCA5D19873"},
+    {"id": "aave_ink" if "ink" == "ink" else "ink", "chain": "ink", "kind": "aave", "addr": "0x2816cf15F6d2A220E789aA011D5EE4eB6c47FEbA", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "aave_ethereum_lido" if "ethereum_lido" == "ethereum" else "ethereum_lido", "chain": "ethereum", "kind": "aave", "addr": "0x4e033931ad43597d96D6bcc25c280717730B58B1", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "aave_ethereum_etherfi" if "ethereum_etherfi" == "ethereum" else "ethereum_etherfi", "chain": "ethereum", "kind": "aave", "addr": "0x0AA97c284e98396202b6A04024F5E2c65026F3c0", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "aave_ethereum_horizon" if "ethereum_horizon" == "ethereum" else "ethereum_horizon", "chain": "ethereum", "kind": "aave", "addr": "0xAe05Cd22df81871bc7cC2a04BeCfb516bFe332C8", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "aave_spark_ethereum" if "spark_ethereum" == "ethereum" else "spark_ethereum", "chain": "ethereum", "kind": "aave", "addr": "0xC13e21B648A5Ee794902342038FF3aDAB66BE987", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "aave_spark_gnosis" if "spark_gnosis" == "gnosis" else "spark_gnosis", "chain": "gnosis", "kind": "aave", "addr": "0x2Dae5307c5E3FD1CF5A72Cb6F698f915860607e0", "native": "0xe91D153E0b41518A2Ce8Dd3D7944Fa863463a97d"},
+    {"id": "aave_zerolend_zksync" if "zerolend_zksync" == "zksync" else "zerolend_zksync", "chain": "zksync", "kind": "aave", "addr": "0x4d9429246EA989C9CeE203B43F6d1C7D83e3B8F8", "native": "0x5AEa5775959fBC2557Cc8789bC1bf90A239D9a91"},
+    {"id": "aave_zerolend_linea" if "zerolend_linea" == "linea" else "zerolend_linea", "chain": "linea", "kind": "aave", "addr": "0x2f9bB73a8e98793e26Cb2F6C4ad037BDf1C6B269", "native": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"},
+    {"id": "aave_zerolend_base" if "zerolend_base" == "base" else "zerolend_base", "chain": "base", "kind": "aave", "addr": "0x766f21277087E18967c1b10bF602d8Fe56d0c671", "native": "0x4200000000000000000000000000000000000006"},
+    {"id": "aave_zerolend_ethereum_lrt" if "zerolend_ethereum_lrt" == "ethereum" else "zerolend_ethereum_lrt", "chain": "ethereum", "kind": "aave", "addr": "0x3BC3D34C32cc98bf098D832364Df8A222bBaB4c0", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
 ]
 
 
@@ -70,6 +89,20 @@ def call(chain, to, data, block="latest"):
     tag = hex(block) if isinstance(block, int) else block
     ret = rpc(chain, "eth_call", [{"to": to, "data": "0x" + data.hex()}, tag])
     return bytes.fromhex(ret[2:])
+
+
+def block_sec(chain, cache):
+    """チェーンのブロック間隔（秒）を 1 日 1 回、直近 1,000 ブロックの時刻から測る。"""
+    k = f"bt:{chain}"
+    hit = cache.get(k)
+    if hit and time.time() - hit[1] < 86400:
+        return hit[0]
+    head = int(rpc(chain, "eth_blockNumber", []), 16)
+    t1 = int(rpc(chain, "eth_getBlockByNumber", [hex(head), False])["timestamp"], 16)
+    t0 = int(rpc(chain, "eth_getBlockByNumber", [hex(head - 1000), False])["timestamp"], 16)
+    v = max(0.05, (t1 - t0) / 1000)
+    cache[k] = (v, time.time())
+    return v
 
 
 def get_logs(chain, addr, topic, frm, to, depth=0):
@@ -246,12 +279,18 @@ def step(state):
     events = state.setdefault("events", [])
     errors, new_opps, new_net, new_pos = 0, 0, 0.0, 0
     errs = {}
-    for src in SOURCES:
+    start = state.get("rr", 0) % len(SOURCES)
+    order = SOURCES[start:] + SOURCES[:start]     # 29 市場を順番に（予算切れで後ろの市場が飢えないように）
+    done_n = 0
+    for src in order:
         if time.time() - t0 > STEP_BUDGET_SEC:
             break
+        done_n += 1
         chain = src["chain"]
         topic = T_AAVE if src["kind"] == "aave" else T_MORPHO
         try:
+            src = {**src, "block_sec": block_sec(chain, cache)}
+            src["chunk"] = max(500, min(10000, int(1800 / src["block_sec"])))   # 1 回 30 分ぶん
             latest = int(rpc(chain, "eth_blockNumber", []), 16)
             frm = cur.get(src["id"], latest - int(1800 / src["block_sec"]))   # 初回は 30 分前から
             frm = max(frm, latest - int(3600 / src["block_sec"]))             # 遅れても 1 時間より古い分は飛ばす
@@ -268,7 +307,7 @@ def step(state):
             ev = {"src": src["id"], "t": int(time.time() - (latest - b) * src["block_sec"]), "block": b, "tx": lg["transactionHash"]}
             detail = i < MAX_EVENTS_PER_SOURCE and time.time() - t0 < STEP_BUDGET_SEC
             try:
-                r = (read_aave if src["kind"] == "aave" else read_morpho)(src, lg, cache)
+                r = (read_aave if src["kind"] == "aave" else read_morpho)({**src, "aave_pool": src.get("aave_pool", src["addr"])}, lg, cache)
                 ev.update({"user": r["user"], "liquidator": r["liquidator"], "bonus_usd": round(r["bonus_usd"], 4),
                            "debt_usd": round(r["debt_usd"], 2), "bad_debt": r["bad_debt"]})
                 if detail:
@@ -287,6 +326,7 @@ def step(state):
                 errors += 1
                 errs[src["id"]] = str(e)[:160]
             events.append(ev)
+    state["rr"] = (start + max(1, done_n)) % len(SOURCES)
     now = int(time.time())
     state["events"] = [e for e in events if now - e["t"] <= WINDOW][-3000:]
     return {"opportunities": new_opps, "est_net_usd": round(new_net, 4), "positive": new_pos, "errors": errors,

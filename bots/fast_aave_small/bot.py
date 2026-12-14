@@ -37,6 +37,17 @@ CHAINS = {
     "arbitrum": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 0.25, "log_chunk": 10000, "gas_usd": 0.05},
     "optimism": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 2.0, "log_chunk": 500, "gas_usd": 0.03},
     "polygon": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 2.0, "log_chunk": 2000, "gas_usd": 0.03},
+    # 15:50（オーナー「市場が少なすぎる。あいかわさんと比べて」）：4 → 14 チェーン。増やした分は中継の負荷を抑えるため 1 秒ごと
+    "avalanche": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 2.0, "log_chunk": 2000, "gas_usd": 0.03, "poll": 1.0},
+    "bsc": {"pool": "0x6807dc923806fE8Fd134338EABCA509979a7e0cB", "block_sec": 0.75, "log_chunk": 5000, "gas_usd": 0.03, "poll": 1.0},
+    "gnosis": {"pool": "0xb50201558B00496A145fE76f7424749556E326D8", "block_sec": 5.0, "log_chunk": 2000, "gas_usd": 0.01, "poll": 1.0},
+    "scroll": {"pool": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe", "block_sec": 1.0, "log_chunk": 2000, "gas_usd": 0.03, "poll": 1.0},
+    "linea": {"pool": "0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac", "block_sec": 2.0, "log_chunk": 2000, "gas_usd": 0.03, "poll": 1.0},
+    "sonic": {"pool": "0x5362dBb1e601abF3a4c14c22ffEdA64042E5eAA3", "block_sec": 1.0, "log_chunk": 2000, "gas_usd": 0.01, "poll": 1.0},
+    "celo": {"pool": "0x3E59A31363E2ad014dcbc521c4a0d5757d9f3402", "block_sec": 1.0, "log_chunk": 2000, "gas_usd": 0.01, "poll": 1.0},
+    "mantle": {"pool": "0x458F293454fE0d67EC0655f3672301301DD51422", "block_sec": 2.0, "log_chunk": 2000, "gas_usd": 0.03, "poll": 1.0},
+    "soneium": {"pool": "0xDd3d7A7d03D9fD9ef45f3E587287922eF65CA38B", "block_sec": 2.0, "log_chunk": 2000, "gas_usd": 0.01, "poll": 1.0},
+    "ink": {"pool": "0x2816cf15F6d2A220E789aA011D5EE4eB6c47FEbA", "block_sec": 1.0, "log_chunk": 2000, "gas_usd": 0.01, "poll": 1.0},
 }
 BACKFILL_SEC = 30 * 86400   # 13:30：1 日分では借り手が 23〜122 人しか集まらず見張りが 0 → 30 日分を少しずつ遡る
 CLOSE_FACTOR, BONUS = 0.5, 0.05
@@ -252,7 +263,7 @@ class Chain(threading.Thread):
                 self.s["errors"] += 1
                 self.s["last_error"] = str(e)[:160]
                 time.sleep(2)
-            time.sleep(HEAD_POLL_SEC)
+            time.sleep(self.c.get("poll", HEAD_POLL_SEC))
 
 
 def main():

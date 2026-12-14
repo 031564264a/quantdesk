@@ -36,7 +36,20 @@ CHAINS = {
     "hyperevm": ("hyperliquid", "coingecko:hyperliquid", 3), "berachain": ("berachain", "coingecko:berachain-bera", 3),
     "katana": ("katana", ETH, 3), "plasma": ("plasma", "coingecko:plasma", 3), "monad": ("monad", "coingecko:monad", 3),
     "fraxtal": ("fraxtal", "coingecko:frax-share", 3),
+    # 15:50（オーナー「市場が少なすぎる。あいかわさん（約90チェーン）と比べて」）：24 → 53 チェーン
+    "zksync": ("era", ETH, 3), "abstract": ("abstract", ETH, 3), "arbitrum-nova": ("arbitrum_nova", ETH, 3),
+    "apechain": ("apechain", "coingecko:apecoin", 3), "aurora": ("aurora", ETH, 3), "bob": ("bob", ETH, 3),
+    "boba": ("boba", ETH, 3), "cro": ("cronos", "coingecko:crypto-com-chain", 3), "fantom": ("fantom", "coingecko:fantom", 3),
+    "flr": ("flare", "coingecko:flare-networks", 3), "fuse": ("fuse", "coingecko:fuse-network-token", 3), "hemi": ("hemi", ETH, 3),
+    "imx": ("imx", "coingecko:immutable-x", 3), "kava": ("kava", "coingecko:kava", 3), "kaia-mainnet": ("kaia", "coingecko:kaia", 3),
+    "manta": ("manta", ETH, 3), "metis": ("metis", "coingecko:metis-token", 3), "morph": ("morph", ETH, 3),
+    "opbnb": ("op_bnb", "coingecko:binancecoin", 3), "ronin": ("ronin", "coingecko:ronin", 3), "sei": ("sei", "coingecko:sei-network", 3),
+    "shape": ("shape", ETH, 3), "taiko": ("taiko", ETH, 3), "zircuit-mainnet": ("zircuit", ETH, 3),
+    "story": ("story", "coingecko:story-2", 3), "xdc": ("xdc", "coingecko:xdce-crowd-sale", 3),
+    "zetachain-mainnet": ("zeta", "coingecko:zetachain", 3), "megaeth": ("megaeth", ETH, 3), "robinhood": ("robinhood", ETH, 3),
+    "abstract-unused": None,
 }
+CHAINS = {k: v for k, v in CHAINS.items() if v}
 MIN_PROFIT_USD = 0.5
 MAX_PROFIT_USD = 2000       # 15:45：あいかわさん「小口」。1 取引 2,000 ドル超は価格の誤り・借入の取り違えのことがほとんど（検証で 11.9 万ドル→-50 ドル）
 WINDOW = 86400
@@ -174,5 +187,5 @@ def step(state):
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
             "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:30], "errors_detail": errs,
             "chains": len(CHAINS), "chain_hits_total": state.get("chain_hits", {}),
-            "note": "サンプル：24 チェーンを順番に、2 分ごとに 1 チェーン 3 ブロック（予算 50 秒）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
+            "note": "サンプル：53 チェーンを順番に、2 分ごとに 1 チェーン 3 ブロック（予算 50 秒）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
                     "値の分からないトークンを出している取引は捨てる。2 回以上のものだけ earners に出す。"}
