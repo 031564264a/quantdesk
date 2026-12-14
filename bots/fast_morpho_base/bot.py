@@ -39,6 +39,7 @@ WATCH_HF = 1.08
 WATCH_MAX = int(os.environ.get("WATCH_MAX", "250"))
 MIN_DEBT_USD = 20.0
 CHUNK = 120
+SNAP_SEC = 20     # 借り手の量・市場の合計を読み直す間隔（利息は 20 秒ではほぼ変わらない）
 GAS_USD = 0.03
 HERE = Path(__file__).resolve().parent
 Q = """query($c:[Int!]){ marketPositions(first:1000, orderBy: BorrowShares, orderDirection: Desc,
@@ -63,7 +64,7 @@ S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 SESSION = requests.Session()
 
 
-def rpc(method, params, timeout=5):
+def rpc(method, params, timeout=3):
     j = SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, headers=HDR,
                      timeout=timeout).json()
     if "error" in j:
@@ -116,6 +117,12 @@ class Bot:
         self.log_from = None
         self.last_head = None
         self.pool = ThreadPoolExecutor(max_workers=4)
+        # 2026-12-14 13:30：毎ブロック全員（223人・3チャンク）を読むと判断に p50 327ms かかり、since_block p50 514ms で 0.5 秒に届かなかった。
+        # 健全度が変わるのはほぼ価格（oracle）だけなので、借り手の量と市場の合計は SNAP_SEC ごとに読み直して覚え、
+        # 毎ブロックは timestamp と oracle の価格だけ（1 回の小さな eth_call）を読んで手元で計算する。
+        self.snap = {}            # key -> (borrow_shares, collateral)
+        self.mkt = {}             # market -> (totalBorrowAssets, totalBorrowShares)
+        self.last_snap = 0
 
     # ---- 見張りリスト ----
     def refresh_watch(self):
@@ -137,7 +144,56 @@ class Bot:
         self.stats["watching"] = len(self.watch)
         self.stats["watch_hf_max"] = WATCH_HF
 
-    # ---- 1 ブロックの判定 ----
+    # ---- 借り手の量と市場の合計（SNAP_SEC ごと） ----
+    def snapshot(self):
+        mids = sorted({x[0] for x in self.watch})
+        calls = [(MORPHO, S_MKT + bytes.fromhex(m[2:])) for m in mids]
+        calls += [(MORPHO, S_POS + bytes.fromhex(m[2:]) + encode(["address"], [u])) for m, u, *_ in self.watch]
+        chunks = [calls[i:i + CHUNK] for i in range(0, len(calls), CHUNK)]
+        res = [x for p in self.pool.map(multicall, chunks) for x in p]
+        mkt = {}
+        for m, (ok, b) in zip(mids, res[:len(mids)]):
+            if ok:
+                v = decode(["uint128"] * 6, b[:192])
+                mkt[m] = (v[2], v[3])
+        snap = {}
+        for (m, u, *_), (ok, b) in zip(self.watch, res[len(mids):]):
+            if ok:
+                _, bs, coll = decode(["uint256", "uint128", "uint128"], b[:96])
+                snap[f"{u}:{m}"] = (bs, coll)
+        self.mkt, self.snap = mkt, snap
+
+    def evaluate_fast(self, head, t_seen):
+        """毎ブロック：timestamp と oracle の価格だけを読み、覚えた量で健全度を計算する。"""
+        mids = sorted(self.mkt)
+        oracles = sorted({self.params[m] for m in mids if m in self.params})
+        res = multicall([(MULTICALL3, S_TS)] + [(o, S_PRICE) for o in oracles])
+        t_done = time.time()
+        ts = decode(["uint256"], res[0][1])[0] if res[0][0] else None
+        px = {o: decode(["uint256"], b[:32])[0] for o, (ok, b) in zip(oracles, res[1:]) if ok}
+        for (m, u, lltv, debt_usd, coll_usd) in self.watch:
+            key = f"{u}:{m}"
+            if key not in self.snap or m not in self.mkt or self.params.get(m) not in px or key in self.open:
+                continue
+            bs, coll = self.snap[key]
+            if bs == 0:
+                continue
+            tba, tbs = self.mkt[m]
+            borrowed = (bs * (tba + 1) + (tbs + 10 ** 6) - 1) // (tbs + 10 ** 6)
+            if borrowed > coll * px[self.params[m]] // 10 ** 36 * int(lltv * 1e18) // 10 ** 18:
+                f = lif(lltv)
+                repay = min(debt_usd, coll_usd / f) if coll_usd else 0.0
+                shot = {"t": t_done, "block": head, "market": m, "user": u, "est_net": round(repay * (f - 1) - GAS_USD, 2),
+                        "bad_debt": coll_usd < debt_usd, "proc_ms": round((t_done - t_seen) * 1000),
+                        "since_block_ms": None if ts is None else round((t_done - ts) * 1000), "mode": "fast"}
+                self.open[key] = shot
+                self.stats["shots"] += 1
+                log_event({"event": "shot", **shot})
+        self.proc_ms = (self.proc_ms + [(t_done - t_seen) * 1000])[-2000:]
+        if ts is not None:
+            self.since_ms = (self.since_ms + [(t_done - ts) * 1000])[-2000:]
+
+    # ---- 1 ブロックの判定（全員を読む。旧方式・比較用） ----
     def evaluate(self, head, t_seen):
         mids = sorted({x[0] for x in self.watch})
         oracles = sorted({self.params[m] for m in mids if m in self.params})
@@ -234,16 +290,20 @@ class Bot:
                 if now - self.last_watch > 120:
                     self.refresh_watch()
                     self.last_watch = now
+                    self.last_snap = 0
+                if now - self.last_snap > SNAP_SEC and self.watch:
+                    self.snapshot()
+                    self.last_snap = now
                 head = int(rpc("eth_blockNumber", []), 16)
                 t_seen = time.time()
                 if self.last_head is None or head > self.last_head:
-                    if self.last_head is not None and head > self.last_head + 1:
+                    if self.last_head is not None and head > self.last_head + 2:
                         self.stats["head_gaps"] += 1          # 1 ブロック以上見逃した（気づくのが遅い）
                     self.last_head = head
                     self.stats["blocks"] += 1
-                    if self.watch:
+                    if self.watch and self.snap:
                         try:
-                            self.evaluate(head, t_seen)
+                            self.evaluate_fast(head, t_seen)
                         except Exception as e:  # noqa: BLE001
                             self.stats["eval_errors"] += 1
                             self.stats["last_error"] = str(e)[:160]

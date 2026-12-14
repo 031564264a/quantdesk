@@ -35,10 +35,10 @@ CHUNK = 150
 CHAINS = {
     "base": {"pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5", "block_sec": 2.0, "log_chunk": 2000, "gas_usd": 0.03},
     "arbitrum": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 0.25, "log_chunk": 10000, "gas_usd": 0.05},
-    "optimism": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 2.0, "log_chunk": 2000, "gas_usd": 0.03},
+    "optimism": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 2.0, "log_chunk": 500, "gas_usd": 0.03},
     "polygon": {"pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "block_sec": 2.0, "log_chunk": 2000, "gas_usd": 0.03},
 }
-BACKFILL_SEC = 86400
+BACKFILL_SEC = 30 * 86400   # 13:30：1 日分では借り手が 23〜122 人しか集まらず見張りが 0 → 30 日分を少しずつ遡る
 CLOSE_FACTOR, BONUS = 0.5, 0.05
 
 
@@ -123,7 +123,7 @@ class Chain(threading.Thread):
                 self.users.add("0x" + lg["topics"][2][-40:].lower())
             self.fwd = head
         floor = head - int(BACKFILL_SEC / self.c["block_sec"])
-        for _ in range(8):   # 1 回で最大 8 区間（初日の遡りを速く）
+        for _ in range(20):  # 1 回で最大 20 区間
             if self.back <= floor:
                 break
             lo = max(floor, self.back - self.c["log_chunk"])
@@ -231,10 +231,14 @@ class Chain(threading.Thread):
                             self.s["eval_errors"] += 1
                             self.s["last_error"] = str(e)[:160]
                 if now - self.last_full > FULL_SCAN_SEC:
-                    self.collect_borrowers(head)
+                    self.last_full = now   # 13:30：失敗しても 0.5 秒ごとに繰り返さない（Optimism で 306 回連続エラー）
+                    try:
+                        self.collect_borrowers(head)
+                    except Exception as e:  # noqa: BLE001  遡りの失敗（archive を断る提供元）は見張りを止めない
+                        self.s["backfill_error"] = str(e)[:160]
+                        self.back = self.fwd   # 古い区間はあきらめ、新しい分だけ集める
                     if self.users:
                         self.full_scan()
-                    self.last_full = now
                 if now - self.last_logs > 30:
                     self.check_liqs(head)
                     self.last_logs = now

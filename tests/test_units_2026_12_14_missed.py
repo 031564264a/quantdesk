@@ -40,3 +40,25 @@ def test_earner_notes_are_read():
 def test_tx_scout_imports():
     m = load("u_scout_tx_earners")
     assert m.MIN_PROFIT_USD > 0 and "base" in m.CHAINS
+
+
+def test_fast_morpho_local_health(monkeypatch, tmp_path):
+    import importlib.util
+    from eth_abi import encode
+    s = importlib.util.spec_from_file_location("fmb", ROOT / "bots" / "fast_morpho_base" / "bot.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    monkeypatch.setattr(m, "HERE", tmp_path)
+    b = m.Bot()
+    mid = "0x" + "11" * 32
+    b.watch = [(mid, "0x" + "22" * 20, 0.86, 100.0, 110.0)]
+    b.params = {mid: "0x" + "33" * 20}
+    b.mkt = {mid: (1000, 1000 * 10 ** 6)}
+    b.snap = {f"{'0x' + '22' * 20}:{mid}": (100 * 10 ** 6, 100)}    # 借入 ≈100、担保 100
+    price_ok = 2 * 10 ** 36      # 担保 1 = 借入 2 → 健全
+    price_bad = 1 * 10 ** 36     # 担保 1 = 借入 1 → 100×0.86 < 100 → 清算できる
+    for price, want in ((price_ok, 0), (price_bad, 1)):
+        monkeypatch.setattr(m, "multicall", lambda calls, p=price: [(True, encode(["uint256"], [1700000000]))] +
+                            [(True, encode(["uint256"], [p]))])
+        b.evaluate_fast(123, 0.0)
+        assert b.stats["shots"] == want
