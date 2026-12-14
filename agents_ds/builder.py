@@ -53,6 +53,25 @@ def follow_data():
         return "なし"
 
 
+def plausible_notes(limit=6):
+    """u_earner_verify が本物（plausible）と確かめた稼ぎ手のノート全文と、u_earner_follow のデータ量（15:30 追加）。
+    これまでは新しい順の12件しか渡しておらず、本物のノートが材料に入っていなかった（Codex が 4 回続けて skip）。"""
+    try:
+        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
+        ver = (b.get("u_earner_verify", {}).get("latest") or {})
+        verdicts = {e["note"]: e["verdict"] for e in ver.get("earners", [])}
+        for k in (ver.get("cumulative") or {}).get("plausible", []):   # これまでに本物と確かめた全ノート
+            verdicts.setdefault(k, "plausible")
+    except Exception:  # noqa: BLE001
+        verdicts = {}
+    out = []
+    for name, v in verdicts.items():
+        f = ROOT / "notes" / "earners" / name
+        if v == "plausible" and f.exists():
+            out.append(f"## {name}（本物と確認済み）\n{f.read_text()[:2500]}")
+    return "\n\n".join(out[:limit]) or "なし"
+
+
 def context():
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-12:]
     ds_units = sorted(d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir())
@@ -63,7 +82,8 @@ def context():
         "# 方針（agents/objective.md の末尾）\n" + read("agents/objective.md", 5000),
         "# 単位の書き方（runner/README.md）\n" + read("runner/README.md", 2500),
         "# 見本の単位（bots/u_gas_monitor/unit.py）\n" + read("bots/u_gas_monitor/unit.py", 2500),
-        "# 稼いでいる主体の記録（notes/earners/、新しい順に最大12件）\n" +
+        "# 本物と確認済みの稼ぎ手（最優先でまねる）\n" + plausible_notes(),
+        "# 稼いでいる主体の記録（notes/earners/、新しい順に最大12件。未確認を含む）\n" +
         "\n\n".join(f"## {f.name}\n{f.read_text()[:1800]}" for f in reversed(earners)),
         "# 既存の DeepSeek の単位\n" + ", ".join(ds_units) + "\n## 成績表\n" + board,
         "# 稼ぎ手ごとのまねるデータ（u_earner_follow。データの多い稼ぎ手の手口を優先してまねる）\n" + follow_data(),
@@ -272,8 +292,10 @@ def main():
     if harvested:
         log({"at": jst(), "result": "earners_recorded", "count": harvested})
     slot, why_no = new_slot()
+    locked = [d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir() and fixed_recently(d.name)]
+    lock_text = ("今は直せない単位（直したばかりで成績表にまだ出ていない。選ぶと弾かれる）：" + ", ".join(locked) + "。") if locked else ""
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めているなら fix_unit を選ぶ。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手かまねるデータのある稼ぎ手の手口で new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})

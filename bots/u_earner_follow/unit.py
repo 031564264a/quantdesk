@@ -63,8 +63,8 @@ def targets():
         b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"].get("u_earner_verify", {}).get("latest", {})
         for e in b.get("earners", []):
             verdicts[e["note"]] = e["verdict"]
-        for k, v in (b.get("all_verdicts") or {}).items():
-            verdicts.setdefault(k, v.get("verdict") if isinstance(v, dict) else v)
+        for k in (b.get("cumulative") or {}).get("plausible", []):   # これまでに本物と確かめた全ノート
+            verdicts[k] = "plausible"
     except Exception:  # noqa: BLE001
         pass
     out = []

@@ -93,6 +93,25 @@ def follow_data():
         return "なし"
 
 
+def plausible_notes(limit=6):
+    """u_earner_verify が本物（plausible）と確かめた稼ぎ手のノート全文と、u_earner_follow のデータ量（15:30 追加）。
+    これまでは新しい順の12件しか渡しておらず、本物のノートが材料に入っていなかった（Codex が 4 回続けて skip）。"""
+    try:
+        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
+        ver = (b.get("u_earner_verify", {}).get("latest") or {})
+        verdicts = {e["note"]: e["verdict"] for e in ver.get("earners", [])}
+        for k in (ver.get("cumulative") or {}).get("plausible", []):   # これまでに本物と確かめた全ノート
+            verdicts.setdefault(k, "plausible")
+    except Exception:  # noqa: BLE001
+        verdicts = {}
+    out = []
+    for name, v in verdicts.items():
+        f = ROOT / "notes" / "earners" / name
+        if v == "plausible" and f.exists():
+            out.append(f"## {name}（本物と確認済み）\n{f.read_text()[:2500]}")
+    return "\n\n".join(out[:limit]) or "なし"
+
+
 def context():
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-15:]
     ver = verified_earners()
@@ -106,6 +125,7 @@ def context():
         "# 検証済みの稼ぎ手（u_earner_verify。plausible を最優先でまねる）\n" + json.dumps(
             [{k: e.get(k) for k in ("note", "chain", "claim_24h", "verified_24h_usd", "verdict")} for e in ver], ensure_ascii=False),
         "# plausible なノート\n" + (", ".join(plaus) or "なし"),
+        "# 本物と確認済みの稼ぎ手のノート全文（最優先。同じ手口の単位が既にあれば、別のチェーン・別のプール・別のトークンへ広げてよい）\n" + plausible_notes(),
         "# 稼いでいる相手の記録（notes/earners、新しい順に最大15件）\n" +
         "\n\n".join(f"## {f.name}\n{f.read_text()[:1500]}" for f in reversed(earners)),
         "# 既にある単位（同じ手口・同じ名前は作らない）\n" + ", ".join(units),
