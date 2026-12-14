@@ -1,36 +1,15 @@
 name: ds_scout_liq_minor_l2
 kind: scout
 owner: deepseek
-version: 2
+interval_sec: 1800
 enabled: true
-interval_sec: 900
-chains:
-  - mantle
-pools:
-  mantle:
-    - "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3"   # Aave v3 互換（notes/earners/mantle-0x590b48c1.md・mantle-0x5d521b4f.md の証拠と同じ呼び出し先）
-reads: research レーン（eth_blockNumber / eth_getLogs / eth_getTransactionReceipt / eth_call decimals）と coins.llama.fi の実価格のみ
-limits:
-  max_receipts_per_run: 8
-  max_decimals_calls_per_run: 12
-  window_blocks: 700
-  extrapolation_cap: 60
-return_keys: [opportunities, est_net_usd, positive, errors, chains, run, unevaluable_reasons, decode_variant, earners, cum, prev, sec]
+chains: [mantle, mode, linea, scroll, blast, metis, zksync]
 expectation:
-  metric: "チェーン別の evaluated（価格・小数桁・実測ガスが揃った清算の数）、unevaluable と理由別内訳、est_net_usd、errors、earners の est_profit_usd_window"
-  good:
-    - "evaluated + unevaluable == receipts_ok になっている（欠測が必ずどちらかに分類される）"
-    - "est_net_usd に price_missing / decimals_missing / gas_missing の取引が混ざっていない（＝データなしを 0 ドルとして足さない）"
-    - "errors が前回（0）から増えていない。1回の実行が 60 秒以内（sec）"
-    - "Mantle の清算が窓に入った回に、清算人の純益が evaluated として 1 件以上出る"
-  bad:
-    - "evaluated 0 が3回続く（窓に清算が無いのか値付けが壊れているのか切り分けられない）"
-    - "unevaluable が evaluated の 5 倍を超える（aToken 受け取り等、価格の無い資産ばかりを数えている）"
-    - "errors > 0 が2回続く、または eval 合計 ≠ receipts_ok"
-  waiting:
-    - "Mantle の清算が 700 ブロック（約23分）の窓に入るのを待つ。実測は 24 時間に 2 件（notes/earners/mantle-0x590b48c1.md）"
-    - "Aave 互換プールの追加は、公式ドキュメントで ADDRESSES_PROVIDER()→getPriceOracle() と getReservesList() を確かめ、LiquidationCall が取れたものだけ（それまでチェーンは増やさない）"
+  expected: "価格・小数桁・実測ガスが欠けた清算を評価不能として純益から外し、チェーン別に evaluated・unevaluable（no_price/no_gas 内訳）・errors・実測純益（net_before=旧来の0埋め／net_after=strict）を出す。"
+  good_sign: "evaluated>0 のチェーンが現れ、net_after が net_before より控えめになり偽の暴騰利益が消える。no_price/no_gas の内訳が読める。"
+  bad_sign: "errors が増え続ける／全チェーンで evaluated が0のまま3回連続／net_before と net_after の差が説明できないほど大きい。"
+  watching: "評価不能比率が下がり、複数チェーンで evaluated が立ち、清算人の実測利益がまねる根拠に足る水準になること。"
   compare:
-    before: "2026-12-14 17:12 の実行：est_net_usd -0.087924、清算 2 件（mantle-0x590b48c1）、価格・小数桁・ガスの欠損は集計されず、評価不能件数も出ていない"
-    after: "同じ 2 件が (a) evaluated に入る（3点が揃う） (b) 理由別の unevaluable に落ちる のどちらかに必ず分類され、evaluated + unevaluable == receipts_ok になる"
-    metric: "receipts_ok と evaluated+unevaluable の一致、理由別 unevaluable の件数、net_usd の符号と大きさ、errors"
+    - "evaluated のチェーン数（0→1以上）"
+    - "unevaluable 比率と no_price / no_gas の内訳"
+    - "net_before_usd と net_after_usd の差（消えた偽利益の大きさ）"

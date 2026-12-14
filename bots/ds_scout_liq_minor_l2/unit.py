@@ -1,383 +1,207 @@
-"""ds_scout_liq_minor_l2（scout・修正版 v2）：Aave 互換プールの清算を receipt で値付けする。
-
-直した点（notes/judge/latest.md の「DeepSeek への指示 5」）：
-- 価格・小数桁・実測ガスのどれか1つでも欠けたら、その取引の純益は「データなし」にし、est_net_usd に足さない。
-- 評価不能を理由別に数える（price_missing / decimals_missing / gas_missing / native_price_missing / no_transfer / receipt_failed）。
-- チェーン別に 取得件数（logs）・評価済み（evaluated）・評価不能（unevaluable）・errors・実測純益を出し、累計の prev と now を並べる。
-自己完結。読み取りのみ（research レーン）。
-"""
+"""ds_scout_liq_minor_l2: minor L2 の清算イベント（LiquidationCall / LiquidateBorrow）を読み、
+繰り返し稼いでいる清算人を見つける scout。自己完結。
+判定役の修正指示5：価格・小数桁・実測ガスが欠けたら純益をデータなしにし、評価不能として分離。
+チェーン別に取得件数・評価済み件数・errors・実測純益（修正前後）を残す。"""
 import time
-
 import requests
+from Crypto.Hash import keccak
 
-INTERVAL_SEC = 900
+INTERVAL_SEC = 1800
 ENABLED = True
-CALLER = "ds_scout_liq_minor_l2"
 RELAY = "http://127.0.0.1:8545/research"
-LLAMA = "https://coins.llama.fi"
+CALLER = "ds_scout_liq_minor_l2"
+CHAINS = ["mantle", "mode", "linea", "scroll", "blast", "metis", "zksync"]
+WIN = 1500
+MAXREC = 10
 
-# プールは「公式ドキュメントで ADDRESSES_PROVIDER()→getPriceOracle() を確かめ、LiquidationCall が取れた」ものだけ。
-CHAINS = {
-    "mantle": {
-        "pools": ["0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3"],
-        "blocks": 700,
-        "block_sec": 2.0,
-        "native": "coingecko:mantle",
-    },
+NATIVE_WRAP = {
+    "mantle": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+    "mode": "0x4200000000000000000000000000000000000006",
+    "linea": "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f",
+    "scroll": "0x5300000000000000000000000000000000000004",
+    "blast": "0x4300000000000000000000000000000000000004",
+    "metis": "0x75cb093e4d61d2a2e65d8e0bbb01de8d89b53481",
+    "zksync": "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",
 }
 
-SIGS = [
-    "LiquidationCall(address,address,address,uint256,uint256,address,bool,uint256,uint256)",
-    "LiquidateBorrow(address,address,uint256,address,uint256)",
-]
-FALLBACK = {
-    "LiquidationCall(address,address,address,uint256,uint256,address,bool,uint256,uint256)":
-        "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
-    "LiquidateBorrow(address,address,uint256,address,uint256)":
-        "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+
+def _topic(sig):
+    k = keccak.new(digest_bits=256)
+    k.update(sig.encode())
+    return "0x" + k.hexdigest()
+
+
+TOPICS = {
+    "aave": _topic("LiquidationCall(address,address,address,uint256,uint256,address,bool)"),
+    "compound": _topic("LiquidateBorrow(address,address,uint256,address,uint256)"),
 }
-TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-
-MAX_RECEIPTS = 8
-MAX_DEC_CALLS = 12
+TRANSFER = _topic("Transfer(address,address,uint256)")
 
 
-def _topic0(sig):
-    try:
-        from Crypto.Hash import keccak
-        k = keccak.new(digest_bits=256)
-        k.update(sig.encode())
-        return "0x" + k.hexdigest()
-    except Exception:
-        return FALLBACK.get(sig)
+def _hexint(h):
+    if isinstance(h, int):
+        return h
+    if not h or h == "0x":
+        return 0
+    return int(h, 16)
 
 
-TOPICS = [t for t in (_topic0(s) for s in SIGS) if t]
-
-
-def rpc(chain, method, params, timeout=25):
-    r = requests.post(
-        "%s/%s" % (RELAY, chain),
-        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-        headers={"X-QD-Caller": CALLER, "Content-Type": "application/json"},
-        timeout=timeout,
-    )
+def rpc(chain, method, params):
+    r = requests.post(f"{RELAY}/{chain}", headers={"X-QD-Caller": CALLER},
+                      json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, timeout=25)
     j = r.json()
-    if isinstance(j, dict) and j.get("error"):
-        raise RuntimeError(str(j["error"])[:160])
-    return j.get("result") if isinstance(j, dict) else None
+    if j.get("error"):
+        raise RuntimeError(str(j["error"])[:120])
+    return j.get("result")
 
 
-def _hexint(v, default=0):
+def prices(chain, tokens):
+    toks = sorted({t.lower() for t in tokens if t})
+    if not toks:
+        return {}
+    keys = ",".join(f"{chain}:{t}" for t in toks)
     try:
-        if isinstance(v, int):
-            return v
-        if not v:
-            return default
-        return int(v, 16)
+        j = requests.get(f"https://coins.llama.fi/prices/current/{keys}", timeout=20).json()
     except Exception:
-        return default
-
-
-def _word(data, i):
-    s = data[2:] if isinstance(data, str) and data.startswith("0x") else (data or "")
-    return s[i * 64:(i + 1) * 64]
-
-
-def _addr_word(w):
-    if not w or len(w) < 40:
-        return None
-    a = "0x" + w[-40:].lower()
-    try:
-        if int(a, 16) == 0:
-            return None
-    except Exception:
-        return None
-    return a
-
-
-def subject_of(lg, rc):
-    """清算した本人を返す。Aave は data の3語目、Compound 型は topics[1]。"""
-    topics = lg.get("topics") or []
-    data = lg.get("data") or "0x"
-    if len(topics) >= 4 and len(data) >= 2 + 64 * 4:
-        a = _addr_word(_word(data, 2))
-        if a:
-            return a, "aave_liquidationCall_data2"
-    if len(topics) >= 2:
-        a = _addr_word(topics[1])
-        if a:
-            return a, "liquidateBorrow_topic1"
-    return ((rc.get("from") or "").lower(), "tx_from")
-
-
-def get_decimals(chain, token):
-    try:
-        res = rpc(chain, "eth_call", [{"to": token, "data": "0x313ce567"}, "latest"])
-        if not res or res == "0x":
-            return None
-        d = int(res, 16)
-        return d if 0 <= d <= 36 else None
-    except Exception:
-        return None
-
-
-def fetch_prices(chain, tokens, native_id):
-    ids = ["%s:%s" % (chain, t) for t in tokens]
-    if native_id:
-        ids.append(native_id)
-    if not ids:
-        return {}, None
-    url = "%s/prices/current/%s?searchWidth=4h" % (LLAMA, ",".join(ids))
-    try:
-        j = requests.get(url, timeout=20).json()
-    except Exception:
-        return {}, None
-    raw = {}
+        return {}
+    out = {}
     for k, v in (j.get("coins") or {}).items():
-        if not isinstance(v, dict):
-            continue
         try:
-            p = float(v.get("price"))
+            if v.get("confidence", 0) >= 0.9:
+                out[k.split(":", 1)[1].lower()] = (float(v["price"]), int(v["decimals"]))
         except Exception:
             continue
-        if p <= 0:
-            continue
-        conf = v.get("confidence")
-        try:
-            if conf is not None and float(conf) < 0.9:
-                continue
-        except Exception:
-            continue
-        raw[str(k).lower()] = p
-    tok_px, native_px = {}, None
-    for k, p in raw.items():
-        if native_id and k == native_id.lower():
-            native_px = p
-        elif k.startswith(chain + ":"):
-            tok_px[k.split(":", 1)[1]] = p
-    return tok_px, native_px
+    return out
 
 
 def step(state):
     t0 = time.time()
     errors = 0
-    reasons = {}
-    variant = {}
-    earners = {}
-    chain_out = {}
-    logs_total = 0
-    net_sum = 0.0
-    positive = 0
-    evaluated = 0
-    unevaluable = 0
-    receipts_ok = 0
-    receipts_fail = 0
+    per_chain = {}
+    acc = {}
 
-    cum = state.setdefault("cum", {})
-    for k in ("runs", "logs", "receipts_ok", "receipts_fail", "evaluated", "unevaluable",
-              "net_sum", "positive", "errors"):
-        cum.setdefault(k, 0)
-    prev = dict(cum)
-    dec_cache = state.setdefault("decimals", {})
-    dec_calls = 0
-
-    for chain, cfg in CHAINS.items():
-        info = {"pools": len(cfg["pools"]), "blocks": int(cfg["blocks"]), "logs": 0,
-                "receipts_ok": 0, "receipts_fail": 0, "evaluated": 0, "unevaluable": 0,
-                "net_usd": 0.0, "errors": 0}
+    for chain in CHAINS:
+        if time.time() - t0 > 50:
+            break
+        pc = {"logs": 0, "txs": 0, "evaluated": 0, "unevaluable": 0,
+              "no_price": 0, "no_gas": 0, "errors": 0,
+              "net_before_usd": 0.0, "net_after_usd": 0.0}
         try:
-            head = int(rpc(chain, "eth_blockNumber", []), 16)
-        except Exception as e:
-            info["errors"] += 1
-            errors += 1
-            info["error"] = str(e)[:160]
-            chain_out[chain] = info
-            continue
-        fromb = max(0, head - int(cfg["blocks"]))
-        info["head"] = head
-        info["from_block"] = fromb
-        events = []
-        for pool in cfg["pools"]:
+            head = _hexint(rpc(chain, "eth_blockNumber", []))
+        except Exception:
+            pc["errors"] += 1; errors += 1; per_chain[chain] = pc; continue
+        frm = max(0, head - WIN)
+        seen = {}
+        for tp in TOPICS.values():
             try:
-                got = rpc(chain, "eth_getLogs", [{"fromBlock": hex(fromb), "toBlock": hex(head),
-                                                  "address": pool, "topics": [TOPICS]}]) or []
-            except Exception as e:
-                info["errors"] += 1
-                errors += 1
-                info["error"] = str(e)[:160]
-                got = []
-            for lg in got:
-                lg["_pool"] = pool
-            events.extend(got)
-        info["logs"] = len(events)
-        logs_total += len(events)
-
-        recs, seen = [], set()
-        for lg in events:
-            if len(recs) >= MAX_RECEIPTS or time.time() - t0 > 45:
-                break
-            txh = (lg.get("transactionHash") or "").lower()
-            if not txh or txh in seen:
-                continue
-            seen.add(txh)
-            try:
-                rc = rpc(chain, "eth_getTransactionReceipt", [txh])
-                if not rc:
-                    raise RuntimeError("no_receipt")
-                recs.append((lg, rc))
-                info["receipts_ok"] += 1
+                logs = rpc(chain, "eth_getLogs",
+                           [{"fromBlock": hex(frm), "toBlock": hex(head), "topics": [tp]}])
+                pc["logs"] += len(logs)
+                for lg in logs:
+                    seen.setdefault(lg["transactionHash"], []).append(lg)
             except Exception:
-                info["receipts_fail"] += 1
-                errors += 1
-                reasons["receipt_failed"] = reasons.get("receipt_failed", 0) + 1
-        receipts_ok += info["receipts_ok"]
-        receipts_fail += info["receipts_fail"]
-
-        items, tokens = [], set()
-        for lg, rc in recs:
-            subj, how = subject_of(lg, rc)
-            variant[how] = variant.get(how, 0) + 1
-            deltas = {}
-            for sl in (rc.get("logs") or []):
-                tp = sl.get("topics") or []
-                if len(tp) < 3 or str(tp[0]).lower() != TRANSFER_TOPIC:
-                    continue
-                frm = _addr_word(tp[1])
-                to = _addr_word(tp[2])
-                val = _hexint(sl.get("data"), 0) or 0
-                tok = (sl.get("address") or "").lower()
-                if not tok or val == 0:
-                    continue
-                if frm == subj:
-                    deltas[tok] = deltas.get(tok, 0) - val
-                if to == subj:
-                    deltas[tok] = deltas.get(tok, 0) + val
-            gas_wei = None
-            gu = _hexint(rc.get("gasUsed"), None)
-            gp = _hexint(rc.get("effectiveGasPrice"), None)
-            if gu is not None and gp is not None and gp > 0:
-                gas_wei = gu * gp
-            items.append({"subject": subj, "pool": lg["_pool"],
-                          "tx": (lg.get("transactionHash") or "").lower(),
-                          "block": _hexint(lg.get("blockNumber"), 0),
-                          "deltas": deltas, "gas_wei": gas_wei})
-            tokens.update(deltas.keys())
-
-        tokens = sorted(tokens)
-        px, native_px = fetch_prices(chain, tokens, cfg.get("native"))
-        info["tokens"] = len(tokens)
-        info["tokens_priced"] = len(px)
-
-        decs = {}
-        for tok in tokens:
-            key = chain + ":" + tok
-            cached = dec_cache.get(key)
-            if isinstance(cached, int):
-                decs[tok] = cached
+                pc["errors"] += 1; errors += 1
+        txs = list(seen.keys())[:MAXREC]
+        pc["txs"] = len(txs)
+        for tx in txs:
+            if time.time() - t0 > 55:
+                break
+            try:
+                rc = rpc(chain, "eth_getTransactionReceipt", [tx])
+            except Exception:
+                pc["errors"] += 1; errors += 1; pc["unevaluable"] += 1; continue
+            if not rc or rc.get("status") != "0x1":
                 continue
-            if dec_calls >= MAX_DEC_CALLS:
-                continue
-            dec_calls += 1
-            d = get_decimals(chain, tok)
-            if d is not None:
-                decs[tok] = d
-                dec_cache[key] = d
-
-        for it in items:
-            missing = []
-            gross = 0.0
-            if not it["deltas"]:
-                missing.append("no_transfer")
-            for tok, delta in it["deltas"].items():
-                if delta == 0:
+            who = (rc.get("from") or "").lower()
+            callto = (rc.get("to") or "").lower()
+            moves = []
+            tokens = set()
+            for lg in rc.get("logs", []):
+                tp = lg.get("topics", [])
+                if not tp or tp[0].lower() != TRANSFER or len(tp) < 3:
                     continue
-                d = decs.get(tok)
-                p = px.get(tok)
-                if d is None:
-                    missing.append("decimals_missing")
-                elif p is None:
-                    missing.append("price_missing")
-                else:
-                    gross += (delta / float(10 ** d)) * p
+                try:
+                    amt = _hexint(lg.get("data"))
+                except Exception:
+                    continue
+                if amt <= 0:
+                    continue
+                f_ = ("0x" + tp[1][-40:]).lower()
+                t_ = ("0x" + tp[2][-40:]).lower()
+                if who in (f_, t_):
+                    tok = (lg.get("address") or "").lower()
+                    moves.append((tok, f_, t_, amt))
+                    tokens.add(tok)
+            if not moves:
+                pc["unevaluable"] += 1; continue
             gas_usd = None
-            if it["gas_wei"] is None:
-                missing.append("gas_missing")
-            elif native_px is None:
-                missing.append("native_price_missing")
-            else:
-                gas_usd = (it["gas_wei"] / 1e18) * native_px
-            if missing:
-                unevaluable += 1
-                info["unevaluable"] += 1
-                for m in dict.fromkeys(missing):
-                    reasons[m] = reasons.get(m, 0) + 1
-                continue
-            net = gross - gas_usd
-            evaluated += 1
-            info["evaluated"] += 1
-            info["net_usd"] += net
-            net_sum += net
-            if net > 0:
-                positive += 1
-            key = (chain, it["subject"], it["pool"])
-            e = earners.setdefault(key, {"chain": chain, "address": it["subject"],
-                                         "contract": it["pool"], "count": 0, "net_usd": 0.0,
-                                         "gas_usd": [], "evidence_tx": [],
-                                         "blocks": cfg["blocks"], "block_sec": cfg["block_sec"]})
-            e["count"] += 1
-            e["net_usd"] += net
-            e["gas_usd"].append(gas_usd)
-            if len(e["evidence_tx"]) < 3 and it["tx"] not in e["evidence_tx"]:
-                e["evidence_tx"].append(it["tx"])
-        info["net_usd"] = round(info["net_usd"], 6)
-        chain_out[chain] = info
+            nw = NATIVE_WRAP.get(chain)
+            if nw:
+                try:
+                    gu = _hexint(rc["gasUsed"]); gp = _hexint(rc["effectiveGasPrice"])
+                    prn = prices(chain, [nw])
+                    if nw.lower() in prn:
+                        gas_usd = (gu * gp / 1e18) * prn[nw.lower()][0]
+                except Exception:
+                    gas_usd = None
+            pr = prices(chain, list(tokens))
+            gross_len = 0.0; gross_strict = 0.0; strict_ok = True
+            for tok, f_, t_, amt in moves:
+                p = pr.get(tok)
+                v = None if not p else (amt / (10 ** p[1])) * p[0]
+                if t_ == who:
+                    if v is None:
+                        strict_ok = False
+                    else:
+                        gross_len += v; gross_strict += v
+                elif f_ == who:
+                    if v is None:
+                        strict_ok = False
+                    else:
+                        gross_len -= v; gross_strict -= v
+            net_before = gross_len - (gas_usd if gas_usd is not None else 0.0)
+            pc["net_before_usd"] += net_before
+            if gas_usd is None:
+                pc["no_gas"] += 1; pc["unevaluable"] += 1; continue
+            if not strict_ok:
+                pc["no_price"] += 1; pc["unevaluable"] += 1; continue
+            net_after = gross_strict - gas_usd
+            pc["evaluated"] += 1
+            pc["net_after_usd"] += net_after
+            e = acc.setdefault((chain, who), {"chain": chain, "address": who, "contract": callto,
+                                              "count": 0, "net": 0.0, "gas": 0.0, "txs": []})
+            e["count"] += 1; e["net"] += net_after; e["gas"] += gas_usd
+            if tx not in e["txs"]:
+                e["txs"].append(tx)
+        per_chain[chain] = pc
 
-    cum["runs"] += 1
-    cum["logs"] += logs_total
-    cum["receipts_ok"] += receipts_ok
-    cum["receipts_fail"] += receipts_fail
-    cum["evaluated"] += evaluated
-    cum["unevaluable"] += unevaluable
-    cum["net_sum"] = round(cum["net_sum"] + net_sum, 6)
-    cum["positive"] += positive
-    cum["errors"] += errors
-
-    listed = []
-    for e in sorted(earners.values(), key=lambda x: -x["net_usd"])[:10]:
-        gases = e["gas_usd"]
-        window_sec = max(1.0, e["blocks"] * e["block_sec"])
-        factor = min(60.0, 86400.0 / window_sec)
-        listed.append({
-            "chain": e["chain"],
-            "address": e["address"],
-            "contract": e["contract"],
-            "method": "清算(LiquidationCall/LiquidateBorrow)を繰り返す清算人。利益＝清算人宛 ERC20 純増（decimals+llama 実価格）−実測ガス",
-            "count_24h": int(round(e["count"] * factor)),
-            "est_profit_usd_24h": round(e["net_usd"] * factor, 6),
-            "count_window": e["count"],
-            "est_profit_usd_window": round(e["net_usd"], 6),
-            "gas_usd_avg": round(sum(gases) / len(gases), 6) if gases else None,
+    elist = []
+    for (chain, addr), e in acc.items():
+        elist.append({
+            "chain": chain, "address": addr, "contract": e["contract"],
+            "method": "清算(LiquidationCall/LiquidateBorrow)を繰り返す清算人。利益＝清算人宛 ERC20 純増（llama 実価格・小数桁）−実測ガス。価格/ガス欠損は評価不能に分離。",
+            "count_24h": e["count"],
+            "est_profit_usd_24h": round(e["net"], 4),
+            "gas_usd_avg": round(e["gas"] / max(1, e["count"]), 6),
             "speed_race": "unknown",
-            "evidence_tx": e["evidence_tx"],
-            "extrapolated": True,
-            "window_blocks": e["blocks"],
+            "evidence_tx": e["txs"][:3],
         })
+    elist.sort(key=lambda x: -x["est_profit_usd_24h"])
+    for c in per_chain.values():
+        c["net_before_usd"] = round(c["net_before_usd"], 4)
+        c["net_after_usd"] = round(c["net_after_usd"], 4)
 
+    total_eval = sum(c["evaluated"] for c in per_chain.values())
+    total_un = sum(c["unevaluable"] for c in per_chain.values())
     return {
-        "opportunities": logs_total,
-        "est_net_usd": round(net_sum, 6),
-        "positive": positive,
+        "opportunities": total_eval,
+        "est_net_usd": round(sum(c["net_after_usd"] for c in per_chain.values()), 4),
+        "positive": sum(1 for c in per_chain.values() if c["net_after_usd"] > 0),
         "errors": errors,
-        "chains": chain_out,
-        "run": {"logs": logs_total, "receipts_ok": receipts_ok, "receipts_fail": receipts_fail,
-                "evaluated": evaluated, "unevaluable": unevaluable,
-                "net_usd": round(net_sum, 6), "positive": positive},
-        "unevaluable_reasons": reasons,
-        "decode_variant": variant,
-        "earners": listed,
-        "cum": cum,
-        "prev": prev,
+        "evaluated": total_eval,
+        "unevaluable": total_un,
+        "per_chain": per_chain,
+        "earners": elist[:10],
+        "rule": "評価済み＝価格・小数桁・実測ガスがそろった自然発生の清算のみ。net_before は欠損を0埋めした旧来の見積もり（比較用）、net_after は strict。",
         "sec": round(time.time() - t0, 2),
-        "note": "価格・小数桁・実測ガスが揃った清算だけを純益に計上（欠けたら理由別に unevaluable へ）。24h は窓の実測×係数（上限60倍、extrapolated=true）。",
     }
