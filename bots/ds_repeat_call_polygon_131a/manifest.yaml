@@ -1,0 +1,27 @@
+name: ds_repeat_call_polygon_131a
+kind: paper_unit
+runtime: runner
+interval_sec: 600
+enabled: true
+chain: polygon
+relay_lane: paper
+speed_race: no
+imitate:
+  note: notes/earners/polygon-0x131a714d.md
+  verdict: "plausible（u_earner_follow: priced 13/16, positive_share 0.846, net_median 0.0955 USD, gas_avg 0.0034 USD, selectors 0xd9f0f7f5/0xd286f3cf/0x9ebea88c）"
+  address: "0x131a714d9c4170a6cd94ae8ff51e8066adca81d4"
+  contract: "0x25a4b842cb200e9148ff5a11babf80488c8d8b07"
+  selectors: ["0xd9f0f7f5", "0xd286f3cf", "0x9ebea88c"]
+  evidence_tx:
+    - "0x501201e96f1d670bf13d4bddd62fe6e761d62e7e7c3cd971df83bf100c2714b8"
+    - "0x8af43ffc937a7daad348eb27f78472936eca732655921a965c07b247f14775c4"
+expectation:
+  hypothesis: "0x131a714d の呼び出し型（0x25a4b842… を 0xd9f0f7f5 系で叩く）をまねた 1 回あたりの純益は、実価格と実測ガスで中央値 +0.05〜0.10 ドル。活動は 17〜18 時台（JST）に集中する。"
+  target: "opportunities >= 1, priced_flows >= 1, est_net_usd の中央値 > 0, excluded.unpriced < priced_flows"
+  good: "17〜18 時台の 2 回で priced_flows >= 3 かつ est_net_usd 中央値 > +0.05 ドル、positive 比率 >= 0.6"
+  bad: "opportunities 0 が 24 時間続く / est_net_usd 中央値 < 0 / unpriced が priced_flows の 2 倍以上 / errors が毎回増える"
+  waiting_for: "earner の活動時間（17〜18 時台 JST）の 2 回の実行と、そのときの priced_flows"
+  metrics_compare:
+    before: "ds_repeat_call_polygon_afd2（同じ router を叩く別の稼ぎ手 0xafd2…）: opportunities 0, priced_txs 0, errors 7, excluded.sender_not_earner 157（19:00 時点）"
+    after: "この単位: opportunities, priced_flows, est_net_usd 中央値, excluded の内訳（sender_not_earner / other_target / reverted / unpriced / no_native_price）"
+  stop_if: "24 時間 opportunities 0、または 10 機会で positive 0、または unpriced が priced_flows の 2 倍以上が続く"
