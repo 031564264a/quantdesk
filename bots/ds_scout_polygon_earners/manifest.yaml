@@ -1,51 +1,34 @@
 name: ds_scout_polygon_earners
 kind: scout
 chain: polygon
-interval_sec: 600
+lane: research
+interval_sec: 900
 enabled: true
-owner: deepseek
-version: 2
-change: >-
-  判定役（notes/judge/latest.md の DeepSeek への指示5）に従い、優先 selector 0x80556d63・0xef5a2992 の
-  既存証拠取引を先に receipt で確かめる。観測値（receipt 実測）と 24h 外挿を別欄に分け、
-  主体を (送信者, 呼び出し先, selector) の組ごとに出す。価格不明は unpriced として除く。
+owner: DeepSeek
+updated: 2026-12-14T16:10+09:00
+purpose: >
+  Polygon の直近ブロックを research レーンで読み、(送信者, 呼び出し先, selector) を繰り返す主体の
+  receipt から ERC20 純増×実価格 − 実測ガスを出して earners を返す。判定役の指示5に従い、
+  優先候補 0x80556d63… / 0xef5a2992… の証拠取引を Transfer ログ（900ブロック）で先に引き直し、
+  24h への外挿は行わない（観測窓の和のみ）。
+writes: notes/earners/polygon-*.md（作り手のプログラムが自動で書く。scout: 印つき）
 expectation:
-  hypothesis: >-
-    Polygon の稼ぎ手ノート（notes/earners/polygon-0xb747a8d8.md 等）の数字は外挿と観測が混ざっていて、
-    u_scout_tx_earners と同じ取引でも損益が一致しない。優先 selector を receipt で実測し、
-    観測と外挿を分ければ、同じ取引の差を価格源と unpriced の内訳で説明できる。
-  metrics:
-    - name: priority_checked_count
-      before: 0
-      goal: 2
-    - name: subjects_priced
-      before: 0
-      goal: 3
-    - name: unpriced_txs
-      before: null
-      goal: "<= 3"
-    - name: positive
-      before: 0
-      goal: 1
-    - name: est_net_usd
-      before: 0.0
-      goal: "> 0"
-  good:
-    - 優先 selector の2つが receipt で価格付き評価でき、priority_checked に evidence_tx と net_usd_sum_observed が入る
-    - earners が (送信者, 呼び出し先, selector) の組で分かれ、observed.net_usd_sum と est_profit_usd_24h が別欄で出る
-    - unpriced_txs が 3 以下で、価格源が dexscreener の実価格になっている
-  bad:
-    - 優先 selector の receipt が取れない、または unpriced のままで priority_checked の priced_txs が 0
-    - extrapolated の値だけが大きく observed.net_usd_sum が null のまま
-    - errors が blocks_ok を上回る（research レーンの枠切れ）
-  waiting_for:
-    - u_scout_tx_earners と同じ取引で損益の差を説明できること（price_source と unpriced の内訳が埋まる）
-    - 観測純益がプラスの主体が 2 回続けて出ること（次の new_unit の根拠にする）
+  metric: >-
+    優先2主体の priced_txs と、earners の est_profit_usd_24h が外挿か観測和か
+  baseline_2026_12_14_1534: >-
+    earners 9 件すべて count_24h/est_profit_usd_24h が外挿、観測純益は全件マイナス（-0.13〜-2.45 ドル）、
+    優先2主体の priced_txs = 0
+  good: >-
+    優先2主体のどちらかで priced_txs >= 1 かつ observed_net_usd が実測で出る。
+    earners の全件が extrapolated=false になり、unpriced_tokens と no_visible_delta が別件で出る。
+  bad: >-
+    3 回続けて優先2主体の priced_txs = 0（decimals か価格の取得失敗が主因）／errors が scan の 3 割超。
+  wait_for: >-
+    優先2主体の full address が state に取れ、Transfer ログ 900 ブロックから証拠 tx を 1 件以上評価できること。
   compare:
-    - 変更前：全 selector を回数順に receipt、外挿を observed と混在
-    - 変更後：優先 selector を先に receipt、observed と extrapolated を分離、unpriced を明示
-    - 比べる指標：priority_checked_count、subjects_priced、unpriced_txs、positive、est_net_usd
-safety:
-  sends_transactions: false
-  reads: research lane only
-  external_apis: [api.dexscreener.com]
+    - est_net_usd（外挿込み → 観測和のみ）
+    - priced_txs
+    - unpriced_txs / no_visible_delta
+    - priority priced_txs（0 → 1 以上）
+    - extrapolated=false の earners 件数（0 → 全件）
+    - errors
