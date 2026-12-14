@@ -1,0 +1,14 @@
+name: ds_scout_thin_backrun_gnosis
+kind: scout
+chain: gnosis
+template: thin-pool-backrun
+interval_sec: 900
+enabled: true
+source: notes/sources/nomipoyo.md
+expectation:
+  metric: "Gnosis の thin-pool backrun 候補 earners 数と、u_earner_verify で plausible になる件数"
+  good: "earners が 1 人以上、かつ verify で両側取引・実測ガス差引後の純益プラスが別取引 2 回以上"
+  bad: "distortions>0 で backruns 0 が 24 時間続く／earners の全員が one_sided"
+  waiting_for: "初回 3 回のドライラン（blocks_scanned・distortions・backruns）、u_earner_verify の確認"
+  before: "Gnosis の thin-pool backrun を調べた scout 0、earners 0"
+  after: "earners 0→1 以上、plausible 0→1"
