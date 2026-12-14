@@ -46,13 +46,17 @@ def rpc(chain, method, params, timeout=30):
     return j["result"]
 
 
-def get_logs(chain, topics, frm, to, depth=0):
+def get_logs(chain, topics, frm, to, depth=0, address=None):
+    q = {"topics": topics, "fromBlock": hex(frm), "toBlock": hex(to)}
+    if address:
+        q["address"] = address
     try:
-        return rpc(chain, "eth_getLogs", [{"topics": topics, "fromBlock": hex(frm), "toBlock": hex(to)}])
+        return rpc(chain, "eth_getLogs", [q])
     except RuntimeError as e:
         if to - frm >= 20 and depth < 6 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block", "large")):
             mid = (frm + to) // 2
-            return get_logs(chain, topics, frm, mid, depth + 1) + get_logs(chain, topics, mid + 1, to, depth + 1)
+            return (get_logs(chain, topics, frm, mid, depth + 1, address)
+                    + get_logs(chain, topics, mid + 1, to, depth + 1, address))
         raise
 
 
@@ -74,11 +78,12 @@ def targets():
         if not head:
             continue
         v = verdicts.get(f.name, "unverified")
-        if v in ("no_profit", "overstated"):
+        if v in ("no_profit", "overstated", "one_sided"):   # 16:20 Opus：one_sided（引き出し・借入）は稼ぎ手ではない
             continue
         c = re.search(r"呼び出し先 (0x[0-9a-fA-F]{40})", t)
         m = re.search(r"推定利益 ([0-9.]+) ドル", t)
-        out.append({"note": f.name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
+        ev = re.search(r"証拠の取引：(.+)", t)
+        out.append({"evidence": re.findall(r"0x[0-9a-fA-F]{64}", ev.group(1)) if ev else [], "note": f.name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
                     "contract": c.group(1).lower() if c else None, "verdict": v, "claim": float(m.group(1)) if m else 0.0})
     out.sort(key=lambda x: (x["verdict"] != "plausible", -x["claim"]))
     return out[:MAX_TARGETS]
@@ -164,16 +169,38 @@ def step(state):
             break
         d = data.setdefault(e["note"], {"seen": [], "rows": [], "back": None})
         chain = e["chain"]
-        watch = e["contract"] or e["addr"]
-        wallet = {x for x in (e["addr"], e["contract"]) if x}
+        # 16:20 Opus：まず稼ぎ手本人を追う（呼び出し先は Aave Pool のような共有契約のことがあり、他人の取引が混ざる）。
+        # 本人の Transfer が窓に無いときだけ呼び出し先も見る。
+        wallet = {e["addr"]}
         try:
             head = int(rpc(chain, "eth_blockNumber", []), 16)
             hi = head if d["back"] is None or len(d["rows"]) >= 120 else d["back"]
             lo = max(head - LOOKBACK_BLOCKS, hi - CHUNK)
             if lo >= hi:
                 hi, lo = head, head - CHUNK
-            topic_addr = "0x" + "0" * 24 + watch[2:]
-            logs = get_logs(chain, [T_TRANSFER, topic_addr], lo, hi) + get_logs(chain, [T_TRANSFER, None, topic_addr], lo, hi)
+            def flw(watch):
+                ta = "0x" + "0" * 24 + watch[2:]
+                try:
+                    return get_logs(chain, [T_TRANSFER, ta], lo, hi) + get_logs(chain, [T_TRANSFER, None, ta], lo, hi)
+                except RuntimeError as ex:
+                    if "specify an address" not in str(ex).lower():
+                        raise
+                    # 提供元が address 指定を求める（polygon・optimism の publicnode）→ 証拠の取引で使ったトークンに絞る
+                    if not d.get("tokens"):
+                        tk = set()
+                        for h in e["evidence"][:3]:
+                            for lg in rpc(chain, "eth_getTransactionReceipt", [h]).get("logs", []):
+                                if (lg.get("topics") or [None])[0] == T_TRANSFER:
+                                    tk.add(lg["address"].lower())
+                        d["tokens"] = sorted(tk)[:20]
+                    if not d["tokens"]:
+                        raise
+                    return (get_logs(chain, [T_TRANSFER, ta], lo, hi, address=d["tokens"])
+                            + get_logs(chain, [T_TRANSFER, None, ta], lo, hi, address=d["tokens"]))
+            logs = flw(e["addr"])
+            if not logs and e["contract"]:
+                logs = flw(e["contract"])
+                wallet.add(e["contract"])
             d["back"] = lo
             txs = [h for h in dict.fromkeys(lg["transactionHash"] for lg in logs) if h not in d["seen"]]
             for tx in txs[:TX_PER_EARNER_STEP]:
@@ -191,8 +218,9 @@ def step(state):
             errs[e["note"]] = str(ex)[:160]
     now = time.time()
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
-    summary = {n: {"verdict": next((x["verdict"] for x in tg if x["note"] == n), "?"), **summarize(v["rows"])}
-               for n, v in data.items() if v["rows"]}
+    live = {x["note"]: x["verdict"] for x in tg}
+    summary = {n: {"verdict": live[n], **summarize(v["rows"])}
+               for n, v in data.items() if v["rows"] and n in live}   # 対象から外れた（one_sided 等）ものは dataset に出さない
     total = sum(s["txs"] for s in summary.values())
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "new_rows": new_rows,
             "earners_followed": len(summary), "rows_total": total, "dataset": summary, "errors_detail": errs,
