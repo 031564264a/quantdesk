@@ -78,11 +78,25 @@ def call(chain, to, data):
     return bytes.fromhex(rpc("paper", chain, "eth_call", [{"to": to, "data": "0x" + data.hex()}, "latest"])[2:])
 
 
+MC_SIZE = {}   # チェーンごとの1回のまとめ数（大きすぎて断られたら半分にして覚える）
+
+
 def multicall(chain, calls):
-    out = []
-    for i in range(0, len(calls), 200):
-        data = sel("tryAggregate(bool,(address,bytes)[])") + encode(["bool", "(address,bytes)[]"], [False, calls[i:i + 200]])
-        out += decode(["(bool,bytes)[]"], call(chain, MULTICALL3, data))[0]
+    """Multicall3 でまとめて読む。2026-12-14：Arbitrum の公開ノードが 200 件まとめを 413 Payload Too Large で断り、
+    251 回エラーになっていた（L2 最大の Aave 市場がほぼ見えていなかった）→ 断られたら半分にしてやり直す。"""
+    out, i = [], 0
+    while i < len(calls):
+        n = MC_SIZE.get(chain, 200)
+        data = sel("tryAggregate(bool,(address,bytes)[])") + encode(["bool", "(address,bytes)[]"], [False, calls[i:i + n]])
+        try:
+            out += decode(["(bool,bytes)[]"], call(chain, MULTICALL3, data))[0]
+            i += n
+        except RuntimeError as e:
+            msg = str(e).lower()
+            if n > 10 and any(w in msg for w in ("413", "too large", "payload", "gas", "limit", "size")):
+                MC_SIZE[chain] = n // 2
+                continue
+            raise
     return out
 
 

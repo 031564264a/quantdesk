@@ -1,0 +1,15 @@
+name: u_earner_verify
+author: earner/claude-opus
+category: measurement
+chain: chains named in notes/earners
+balance_usd: 0
+max_loss_usd: 0
+guarantor: gas_only
+legal: "Reads public transaction receipts and token prices only. Sends no transactions."
+copies: "notes/earners（DeepSeek の scout が記録した稼ぎ手の上位10件）"
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["plausible な稼ぎ手が見つかる（まねる根拠になる）"]
+  bad_signs: ["overstated ばかり（scout の計算が借りた額を利益に数えている）"]
+  waiting_for: "nothing"
+  compare: "claim_sum_usd と verified_sum_usd。overstated のノートは notes/earners で印を付け、まねる根拠から外す"

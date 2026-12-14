@@ -29,8 +29,13 @@ PLAN_CODES = {401, 403, 404, -32601}
 # 同じチェーンの rpc-gel・dRPC は address 無しの eth_getLogs を受け付ける）。どこも受け付けなければ最後のエラーを返す。
 # 2026-12-14 07:02 JST：publicnode の -32602「Archive requests require a personal token」も同じ扱い（少し前のブロックの
 # getLogs を archive として拒む。ds_scout_l2_liq_aave の arbitrum が全件これで失敗。同じチェーンの arb1・dRPC 等へ回す）。
-REQUEST_SHAPE_ERR = re.compile(r"specify an address|archive requests? require|personal token", re.I)
-REQUEST_SHAPE_CODES = {-32701}
+# 2026-12-14 12:50 JST：古いブロック（過去の状態・過去のログ）を断る提供元も同じ扱いにする。Base の keyless 提供元は
+# 「most recent 10000 blocks only」で断り、liq_paper_euler の Base は借り手を 3 人しか見つけられなかった。
+# u_liq_missed の「何秒前から清算できたか」（過去ブロックの eth_call）も同じ理由で読めない。413（要求が大きすぎる）も別の提供元へ。
+REQUEST_SHAPE_ERR = re.compile(r"specify an address|archive requests? require|personal token|most recent \d+ blocks|"
+                               r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
+                               r"header not found|payload too large", re.I)
+REQUEST_SHAPE_CODES = {-32701, 413}
 METHOD_BLOCK_SEC = 3600
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
@@ -177,6 +182,8 @@ class Router:
                 continue
             p.latency_ms_sum += ms
             err = res.get("error") if isinstance(res, dict) else None
+            if err is not None and not isinstance(err, dict):   # 文字列のエラーを返す提供元への備え（07:23 JST の AttributeError: str has no get の候補）
+                err = {"code": None, "message": str(err)}
             if err and err.get("code") in (429, -32005):
                 self.report_error(p, "rate_limited")
                 continue
