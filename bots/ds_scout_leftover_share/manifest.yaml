@@ -1,0 +1,22 @@
+name: ds_scout_leftover_share
+kind: scout
+template: liquidation-leftovers
+interval_sec: 900
+enabled: true
+why: >-
+  型 liquidation-leftovers の手順「清算者のアドレスごとに件数と取り分を数え、大手が取っていない市場（担保の種類）を探す」を、
+  Aave v3 の公開 LiquidationCall ログで機械的に行う scout。
+expectation:
+  good:
+    - markets に top1_share が 0.5 未満で n_liq が 2 以上の担保が 1 件以上出る
+    - earners に count_24h が 2 以上で est_profit_usd_24h がプラスの清算者が 1 人以上出る
+  bad:
+    - logs_seen が 0 のまま 6 時間続く
+    - errors が 1 回の実行で 10 を超える
+  waiting:
+    - 担保別に大手シェアの低い市場が見つかったら、その市場の清算ボーナスと担保の売り先を調べ、必要なら paper の機会を測る単位を作る
+  compare:
+    - logs_seen（前回→今回）
+    - markets の件数と最小 top1_share
+    - earners_count と est_net_usd
+    - errors
