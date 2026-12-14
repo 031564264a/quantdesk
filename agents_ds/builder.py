@@ -129,19 +129,19 @@ def log(rec):
 
 def harvest_scouts():
     """scout の単位が見つけた「稼いでいる主体」を notes/earners/ に書き、commit する（判定役と作り手が読む）。"""
-    sb = ROOT / "runner" / "scoreboard_ds.json"
-    if not sb.exists():
-        return 0
-    try:
-        d = json.loads(sb.read_text())
-    except Exception:  # noqa: BLE001
-        return 0
-    board = d.get("board", {})
+    # DeepSeek の scout（ds_scout_*）に加え、Claude が作った全取引の流し見（u_scout_*、本体の runner）も読む（2026-12-14 12:44）
+    board = {}
+    for f in ("scoreboard_ds.json", "scoreboard.json"):
+        sb = ROOT / "runner" / f
+        try:
+            board.update(json.loads(sb.read_text()).get("board", {}))
+        except Exception:  # noqa: BLE001
+            continue
     n = 0
     ed = ROOT / "notes" / "earners"
     ed.mkdir(parents=True, exist_ok=True)
     for unit, v in board.items():
-        if not unit.startswith("ds_scout_") or not isinstance(v, dict):
+        if not unit.startswith(("ds_scout_", "u_scout_")) or not isinstance(v, dict):
             continue
         for e in (v.get("latest") or {}).get("earners", [])[:10]:
             addr = str(e.get("address", "")).lower()
@@ -154,7 +154,7 @@ def harvest_scouts():
                     f"- 直近24時間：{e.get('count_24h','?')} 回、推定利益 {e.get('est_profit_usd_24h','?')} ドル、平均ガス代 {e.get('gas_usd_avg','?')} ドル\n"
                     f"- 速さ勝負：{e.get('speed_race','unknown')}\n"
                     f"- 証拠の取引：{', '.join(map(str, (e.get('evidence_tx') or [])[:5]))}\n"
-                    f"- 出典：DeepSeek の scout 単位の自動記録（判定役 Opus が確かめる前の数字）\n")
+                    f"- 出典：scout 単位 {unit} の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）\n")
             old = f.read_text() if f.exists() else ""
             same = re.sub(r"、[0-9: -]+JST 更新", "", old) == re.sub(r"、[0-9: -]+JST 更新", "", body)
             if (not f.exists() or "scout:" in old[:200]) and not same:

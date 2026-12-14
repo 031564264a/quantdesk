@@ -1,0 +1,15 @@
+name: u_scout_tx_earners
+author: earner/claude-opus
+category: research
+chain: base, arbitrum, optimism, polygon, bsc, linea
+balance_usd: 0
+max_loss_usd: 0
+guarantor: gas_only
+legal: "Reads public blocks and receipts only. Sends no transactions."
+copies: "notes/sources/aikawa-hibiki.md（全取引から稼いでいるウォレットを機械的に抜き出す漏斗）"
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["earners に繰り返し稼ぐ (呼び出し先, 関数) が出る", "u_earner_verify で plausible"]
+  bad_signs: ["claim・ブリッジの受け取りばかり（まねられない）", "eth_getBlockReceipts を断るチェーンばかり"]
+  waiting_for: "nothing"
+  compare: "earners の数、plausible の数"

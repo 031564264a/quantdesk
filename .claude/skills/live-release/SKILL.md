@@ -7,11 +7,22 @@ description: paper で見込みのある bot を本番（実資金）に出す�
 
 AI（Claude・DeepSeek）が行うのは 1〜5 まで。6 以降はオーナーだけが行う。CLAUDE.md の「お金と鍵」が最優先。
 
-## 1. 候補の条件（すべて満たすこと）
+## 1. 候補の条件（2026-12-14 12:44 オーナー指示で改定：一時的なエッジも本番に出せるように）
+どちらか一方を満たすこと。
+
+### 1A. 失敗しても損がガス代だけの手口（guarantor が atomic_revert / flashloan_revert）
+- 本番 bot が送るのと同じ取引（同じ calldata）を、実際のブロックの状態で eth_call（または eth_simulateV1）して、
+  ガス代を引いてプラスになったことが **3回以上**ある（同じ日でもよい。一時的なエッジを締め出さないため）。
+- まねる相手が実在する：notes/earners のノートがあり、u_earner_verify の判定が plausible（借りた額を利益に数えていない）。
+- 速さ勝負の手口なら、paper の won/tie/lost で won か tie が lost より多い（fast_* の bot の stats）。
+- 1回の最大損失（ガス上限 × 最大ガス価格）が live/limits.yaml の x_per_tx_usd 以下。
+- 判定役（ChatGPT の Codex か Opus。作り手の DeepSeek とは別のモデル）が promote。
+
+### 1B. それ以外の手口（リバートで守れないもの）
 - paper で「推定純益がプラスの機会」が **5回以上**、別々の日に出ている。
 - そのうち他者に先を越されたもの（lost）が半分未満。先を越された場合も、何秒差かが分かっている。
 - 推定の前提（ボーナス率、担保が使えるか、スワップの流動性、ガス代）を、オンチェーンで実際の値に置き換えて再計算してもプラス。
-- DeepSeek の判定（wiki `status/deepseek_judge.json`）が promote。作り手と判定役が別のモデルであること。
+- 判定役（ChatGPT の Codex か Opus）が promote。作り手と判定役が別のモデルであること。
 
 ## 2. 本番用コードを書く（`live/bots/<name>/`）
 - paper の bot をコピーせずに書き直す。送信部分は「1つのトランザクションで完結し、利益が出なければリバートする」形にする（フラッシュローン＋清算＋スワップ＋最低利益のチェック）。

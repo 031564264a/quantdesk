@@ -1,0 +1,153 @@
+"""u_scout_tx_earners（runner の単位）：全取引を流し見て「小さくても繰り返し稼いでいる」相手を機械的に見つける。
+
+なぜ（オーナー指示 2026-12-14 12:44「全て改善」、notes/sources/aikawa-hibiki.md）：
+  記事の作者は約90チェーン・1日約1.8億取引を機械的に見て、稼いでいるウォレットを抜き出し、小口の一時的なエッジを広く拾っていた。
+  quantdesk の scout は清算などのイベント別で、範囲も狭かった。これは「イベントの種類を決めずに」稼ぎを探す。
+やり方：
+  1. 各チェーンの最新ブロックから数ブロックを抜き取り、eth_getBlockReceipts で全取引の receipt を読む。
+  2. 取引ごとに、送信者（tx.from）と呼び出し先（tx.to）を「相手の財布」とみなし、ERC20 Transfer の出入りを差し引き、
+     DeFiLlama の価格で USD にして、ガス代（gasUsed × effectiveGasPrice ＋ l1Fee）を引く。ETH の内部送金は数えない（下限）。
+  3. 純益が MIN_PROFIT_USD 以上の取引を (チェーン, 呼び出し先, 関数セレクタ) ごとに集め、24 時間の回数・合計・送信者数を数える。
+  4. 2 回以上稼いでいるものを earners として成績表に出す → agents_ds/builder.py の harvest が notes/earners に書き、
+     u_earner_verify が receipt で確かめ直し、DeepSeek がまねる根拠になる。
+自己完結。読むだけで、取引は送らない。中継の research レーンと DeFiLlama の価格 API だけを使う。
+"""
+import time
+
+import requests
+from eth_abi import decode
+
+INTERVAL_SEC = 300
+ENABLED = True
+RELAY = "http://127.0.0.1:8545/research/"
+LLAMA = "https://coins.llama.fi/prices/current/"
+HDR = {"X-QD-Caller": "u_scout_tx_earners"}
+CHAINS = {   # 中継のチェーン名: (DeFiLlama の名前, ネイティブ通貨の価格キー, 1 回に読むブロック数)
+    "base": ("base", "coingecko:ethereum", 2),
+    "arbitrum": ("arbitrum", "coingecko:ethereum", 2),
+    "optimism": ("optimism", "coingecko:ethereum", 2),
+    "polygon": ("polygon", "coingecko:polygon-ecosystem-token", 2),
+    "bsc": ("bsc", "coingecko:binancecoin", 2),
+    "linea": ("linea", "coingecko:ethereum", 2),
+}
+MIN_PROFIT_USD = 0.5
+MAX_PROFIT_USD = 50000      # これを超える 1 取引は価格の誤り・借入の取り違えとして捨てる
+WINDOW = 86400
+STEP_BUDGET_SEC = 50
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+
+def rpc(chain, method, params, timeout=30):
+    j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                      headers=HDR, timeout=timeout).json()
+    if "error" in j:
+        raise RuntimeError(str(j["error"])[:200])
+    return j["result"]
+
+
+def prices(keys, cache):
+    now = time.time()
+    need = [k for k in keys if k not in cache or now - cache[k][2] > 3600]
+    for i in range(0, len(need), 60):
+        try:
+            j = requests.get(LLAMA + ",".join(need[i:i + 60]), timeout=30).json().get("coins", {})
+        except Exception:  # noqa: BLE001
+            j = {}
+        for k in need[i:i + 60]:
+            v = j.get(k) or {}
+            cache[k] = (v.get("price"), v.get("decimals"), now)
+    return cache
+
+
+def tx_profits(chain, block, lname, native_key, pcache):
+    blk = rpc(chain, "eth_getBlockByNumber", [hex(block), True])
+    txs = {t["hash"]: t for t in blk.get("transactions", []) if isinstance(t, dict)}
+    receipts = rpc(chain, "eth_getBlockReceipts", [hex(block)], 60)
+    flows_by_tx, tokens = {}, set()
+    for r in receipts:
+        t = txs.get(r.get("transactionHash"))
+        if not t or not t.get("to") or int(r.get("status", "0x1"), 16) != 1:
+            continue
+        wallet = {t["from"].lower(), t["to"].lower()}
+        flows = {}
+        for lg in r.get("logs", []):
+            tp = lg.get("topics") or []
+            if len(tp) != 3 or tp[0] != T_TRANSFER or len(lg.get("data", "")) < 66:
+                continue
+            frm, to = "0x" + tp[1][-40:], "0x" + tp[2][-40:]
+            if (to in wallet) == (frm in wallet):
+                continue
+            amt = decode(["uint256"], bytes.fromhex(lg["data"][2:66]))[0]
+            tok = lg["address"].lower()
+            flows[tok] = flows.get(tok, 0) + (amt if to in wallet else -amt)
+            tokens.add(f"{lname}:{tok}")
+        if not flows:
+            continue
+        gas_wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
+        flows_by_tx[r["transactionHash"]] = (t, flows, gas_wei)
+    prices(list(tokens) + [native_key], pcache)
+    nat = pcache.get(native_key, (None, None, 0))[0] or 0
+    out = []
+    for h, (t, flows, gas_wei) in flows_by_tx.items():
+        usd, priced = 0.0, True
+        for tok, amt in flows.items():
+            p, dec, _ = pcache.get(f"{lname}:{tok}", (None, None, 0))
+            if p is None or dec is None:
+                if amt < 0:          # 値の分からないトークンを出している → 利益を過大に見る恐れ
+                    priced = False
+                continue
+            usd += amt / 10 ** dec * p
+        net = usd - gas_wei / 1e18 * nat
+        if priced and MIN_PROFIT_USD <= net <= MAX_PROFIT_USD:
+            out.append({"tx": h, "from": t["from"].lower(), "to": t["to"].lower(), "sel": (t.get("input") or "0x")[:10],
+                        "net_usd": round(net, 4), "gas_usd": round(gas_wei / 1e18 * nat, 4)})
+    return out
+
+
+def step(state):
+    t0 = time.time()
+    pcache = state.setdefault("prices", {})
+    hits = state.setdefault("hits", [])
+    seen_blocks = state.setdefault("seen", {})
+    errors, scanned, found = 0, 0, 0
+    errs = {}
+    for chain, (lname, native_key, nblocks) in CHAINS.items():
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
+        try:
+            head = int(rpc(chain, "eth_blockNumber", []), 16)
+            for b in range(head - 2, head - 2 - nblocks, -1):   # 2 ブロック前（確定に近い）から
+                if seen_blocks.get(chain) == b or time.time() - t0 > STEP_BUDGET_SEC:
+                    continue
+                for x in tx_profits(chain, b, lname, native_key, pcache):
+                    hits.append({"t": int(time.time()), "chain": chain, **x})
+                    found += 1
+                scanned += 1
+            seen_blocks[chain] = head - 2
+        except Exception as e:  # noqa: BLE001
+            errors += 1
+            errs[chain] = str(e)[:160]
+    now = int(time.time())
+    hits[:] = [h for h in hits if now - h["t"] <= WINDOW][-5000:]
+    state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
+    groups = {}
+    for h in hits:
+        g = groups.setdefault((h["chain"], h["to"], h["sel"]), {"count": 0, "sum": 0.0, "senders": {}, "gas": 0.0, "txs": []})
+        g["count"] += 1
+        g["sum"] += h["net_usd"]
+        g["gas"] += h["gas_usd"]
+        g["senders"][h["from"]] = g["senders"].get(h["from"], 0) + 1
+        g["txs"].append(h["tx"])
+    earners = []
+    for (chain, to, s), g in sorted(groups.items(), key=lambda kv: -kv[1]["sum"]):
+        if g["count"] < 2:
+            continue
+        top_sender = max(g["senders"].items(), key=lambda x: x[1])[0]
+        earners.append({"chain": chain, "address": top_sender, "contract": to, "method": f"selector {s}（全取引の流し見で検出）",
+                        "count_24h": g["count"], "est_profit_usd_24h": round(g["sum"], 2),
+                        "gas_usd_avg": round(g["gas"] / g["count"], 4), "senders": len(g["senders"]),
+                        "speed_race": "unknown", "evidence_tx": g["txs"][-5:]})
+    return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
+            "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:15], "errors_detail": errs,
+            "note": "サンプル：各チェーンで 5 分ごとに 2 ブロック。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
+                    "値の分からないトークンを出している取引は捨てる。2 回以上のものだけ earners に出す。"}

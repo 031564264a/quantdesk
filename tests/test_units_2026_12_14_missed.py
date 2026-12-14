@@ -35,3 +35,8 @@ def test_earner_notes_are_read():
     m = load("u_earner_verify")
     rows = m.read_notes()
     assert rows and rows == sorted(rows, key=lambda x: -x["claim_24h"])
+
+
+def test_tx_scout_imports():
+    m = load("u_scout_tx_earners")
+    assert m.MIN_PROFIT_USD > 0 and "base" in m.CHAINS
