@@ -1,17 +1,41 @@
 name: ds_scout_polygon_earners
 kind: scout
+mode: fix
 chain: polygon
+lane: research
 interval_sec: 900
 enabled: true
-objective: "Polygon で繰り返し利益を出している送信者を全取引の流し見で見つけ、receipt の実額で確かめて notes/earners の根拠を増やす"
-method: "u_scout_tx_earners と同じ（(送信者, 呼び出し先, selector) の反復 → 代表 tx の ERC20 純増×api.llama.fi 実価格 − 実測ガス）"
-earner_evidence:
-  - "notes/earners/polygon-0x80556d63.md: 0x80556d63eccd51714c971f667d031f12ab68564e → 0xc735a00d4ece5198852680b25454a65b544d7015, selector 0x4c6946b8, 推定452.49ドル/2回（未確認）"
-  - "notes/earners/polygon-0x70323141.md: 0x7032314152d3287cb0107335c3ff10f6649171f0 → 0x6652d0f0d7aec5070804e55b7023d32b9bbc4190, selector 0xd9f0f7f5, 推定33.3ドル/2回（未確認）"
-  - "notes/earners/polygon-0xf784186e.md: 0xf784186ef56a27831d4aa34f8629873ea4acc7ff → 0x6652d0f0d7aec5070804e55b7023d32b9bbc4190, selector 0xd286f3cf, 推定18.08ドル/5回（未確認）"
+fixed_at: '2026-12-14 15:10 JST'
+fixed_by: DeepSeek V4.1 Flash
+reason: 'notes/judge/latest.md の DeepSeek への指示 4・5（単純 transfer の分離、未評価と実測 0 の区別、実数と 24h 外挿の分離）'
+does: >
+  Polygon の直近 40 ブロックの全取引を research レーンで読み、(送信者, 呼び出し先, selector) の反復を数える。
+  代表 tx の receipt から送信者の ERC20 純増を出し、api.llama.fi の実価格でドル化し、
+  receipt の gasUsed x effectiveGasPrice を POL 実価格で引く。送信・署名はしない。
+excludes:
+  - 'transfer 系 selector（0xa9059cbb / 0x23b872dd / 0x095ea7b3）と素の value 送金は transfer_like として earners に入れない'
+  - 'receipt・価格・ガスが欠けたものは 0 ドルにせず evaluated=false（未評価）'
 expectation:
-  metric: "earners のうち receipt で ERC20 純増が取れ net_usd>0 の主体数（plausible_count）と unpriced_tokens、errors、sec"
-  good: "plausible_count >= 3 が2回連続、かつ est_profit_usd_24h の中央値が 0.05 ドル以上、errors 0"
-  bad: "plausible_count が0のまま4回、または unpriced_tokens が全候補の半分超、または errors>0 が3回連続"
-  waiting_for: "receipt 実額で確かめた Polygon の反復主体が出ること。出たら ds_arb_paper_polygon か新しい paper 単位の模倣元にする"
-  compare: "前回: Polygon の earners は u_scout_tx_earners の未確認値のみ（0x80556d63 452.49ドル/2回、0x70323141 33.3ドル/2回、0xf784186e 18.08ドル/5回）。今回: receipt 実額の net_usd と unpriced 件数。比べる指標 = plausible_count, errors, unpriced_tokens, sec"
+  hypothesis: '単純 transfer を除いた反復主体の中に、実測で純益プラスの清算・裁定・keeper が 1 件以上ある'
+  good:
+    - 'evaluated=true かつ est_profit_usd_observed_tx が 0 より大きい earner が 1 件以上'
+    - 'transfer_like_subjects が 0 より大きくても earners 内の transfer_like は 0 件'
+    - 'unpriced_tokens_total が前回の 6 より減る'
+    - 'blocks_fail と receipts_fail の合計が blocks_ok の 1 割未満'
+  bad:
+    - 'evaluated=0（全部未評価）が続く'
+    - 'errors が blocks_ok を上回る（中継の不調）'
+    - 'earners が 0 件（反復主体が見つからない）'
+  waiting_for:
+    - '同じ (送信者, 呼び出し先, selector) が 2 窓連続で上位に残る（再現性）'
+    - 'api.llama.fi が Polygon の USDT/USDC/WETH/POL を返す'
+  compare:
+    before: '14:10 版は subjects 12、unpriced_tokens 6、earners に 0xa9059cbb（USDT transfer）が並び全部 0.0 ドル'
+    after: 'transfer_like を earners から除外して件数だけ報告、evaluated と unevaluated を分離、observed と 24h 外挿を別フィールド化'
+    metrics:
+      - 'earners 内の transfer_like 件数（前 6 → 後 0 目標）'
+      - 'evaluated=true の earner 件数（前 0 → 後 1 以上）'
+      - 'unpriced_tokens_total（前 6 → 後 減）'
+      - 'opportunities / est_net_usd / positive / errors を同一集計条件で前後比較'
+live: false
+cost: '送信なし。RPC は research レーン、外部は api.llama.fi のみ'
