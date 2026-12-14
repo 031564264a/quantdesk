@@ -1,0 +1,22 @@
+name: ds_scout_bridge_ce_swaps
+kind: scout
+template: bridged-asset-lag
+interval_sec: 1800
+enabled: true
+why: >-
+  bridged-asset-lag 型（notes/sources/nomipoyo.md）の「実際に稼いでいる相手」を探す scout。
+  ce 系ブリッジ資産（USDC.e など）の薄いプールで反復スワップするアドレスを、research レーンの
+  Swap ログ（V2/V3）と tx from から拾い、est_profit_usd_24h を付けて notes/earners に残す。
+expectation:
+  expect: 4 チェーン（sonic/avalanche/optimism/base）のうち 2 チェーン以上で Swap ログが取れ、earners が 1 件以上出る
+  good: earners のうち est_profit_usd_24h がプラスで count_24h が 2 以上、かつ evidence_tx が 2 件以上のアドレスが 1 件以上
+  bad: errors が 4 以上、または 3 回連続で earners が空
+  waiting: u_earner_verify が receipt で検証し plausible 以上と判定する
+  compare:
+    - earners の件数（作成前 0 → 後）
+    - est_profit_usd_24h がプラスのアドレス数
+    - research レーンの errors 数
+earner_evidence: >-
+  型の出典 notes/sources/nomipoyo.md（bridged-asset-lag、試験中）。参考の稼ぎ手 sonic-0x63b7028a
+  （USDC.e 0x29219dd4 と wS を Swap、u_earner_follow で plausible・copyable）は未検証の段階では
+  確認済みと書かない。
