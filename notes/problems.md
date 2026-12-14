@@ -16,3 +16,5 @@
 | P9 | 狙いが記事と逆（清算・裁定に集中、一時的なエッジを拾えない） | 探し方がイベント別・本番の条件が「別々の日に5回」 | u_scout_tx_earners（全取引の流し見）、live-release の条件 1A（12-14 13:10） | earners の plausible 数（0→1以上）、1A を満たす候補（0→1） | verify（13:20：plausible 0→2 達成、1A 候補 0） |
 | P10 | 本番の bot が 0 体 | 候補がまだ無い | 1A の候補が出たらその回に live/ を作りオーナーに上げる | 本番申請の数（0→1） | open |
 | P11 | fast_aave_small の Optimism が借り手 0・errors 306/307 | 借り手の遡り（過去ログ）を publicnode が archive として断り、毎回例外で止まる | 13:20 遡りが断られたら諦めて新しい分だけで見張る | optimism の errors（306→増えない）、borrowers（0→1以上） | verify |
+| P8a | fast_morpho_base が 0.5 秒にわずかに届かない（13:15：since_block p50 514ms・p95 1089ms、0.5 秒以内 48.5%、判断 p50 327ms） | 毎ブロック 223 人分を 3 チャンクで読んでいた | 量と市場の合計は 20 秒ごと、毎ブロックは oracle 価格だけ読んで手元で計算（13:35）。中継の読み出し待ちを 5→3 秒 | since_block p50（514→400 以下）、within_500ms_share（0.485→0.9） | verify |
+| P8b | fast_aave_small の見張りが 0 人、Optimism は 306 回連続エラー | Borrow ログ 1 日分では借り手が 23〜122 人。遡りの archive 拒否で毎ループ失敗 | 遡りを 30 日に、失敗しても 10 分に 1 回だけ、Optimism は 500 ブロックずつ（13:35） | borrowers（23→数千）、watching（0→1 以上）、optimism errors（306→増えない） | verify |

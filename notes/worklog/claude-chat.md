@@ -48,3 +48,4 @@
 - 13:20 オーナー指示：一過性の手口は回数にこだわらず、同じ取引の eth_call でプラスになった時点で本番に採用（live-release 1A を「3回」→「1回」に）。
 - 13:30 オーナー指示：Codex を作り手に追加（agents_cx/builder.py、bots/cx_*、毎時20・45分）。qdbot の runner が cx_* も動かす。cx_* は Opus が判定。
 - 13:40 オーナー指示「見回りで残りものしか見えない問題も改善、記事どおりに」：fast_aave_small（Aave v3 の小口 20〜5,000 ドル、Base・Arbitrum・Optimism・Polygon、新しいブロックで 0.5 秒以内に判定、won/tie/lost を記録）を追加。見回り型は比較のため残し、fast が上回ったら止める。
+- 13:35 確認（13:15 status）：fast 2 本と Codex 判定役は稼働。fast_morpho_base は since_block p50 514ms（0.5 秒以内 48.5%）→ 毎ブロックは価格だけ読む方式に変更。fast_aave_small は見張り 0・Optimism 連続エラー → 遡り 30 日・失敗時の扱いを修正。
