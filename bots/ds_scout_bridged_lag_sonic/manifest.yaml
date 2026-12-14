@@ -2,25 +2,22 @@ name: ds_scout_bridged_lag_sonic
 kind: scout
 enabled: true
 interval_sec: 900
-template: bridged-asset-lag
-template_source: notes/sources/nomipoyo.md
 chain: sonic
-caller: ds_scout_bridged_lag_sonic
-events:
-  - Transfer(address,address,uint256) topic0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef on sonic USDC.e (0x29219dd400f2bf60e5a23d13be72b486d4038894) and wS (0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38)
-why: >
-  Sonic のブリッジ資産 USDC.e とラップ資産 wS の薄いプールのずれ（bridged-asset-lag 型）を、research レーンの
-  Transfer ログと DefiLlama 実価格で測る。まねる元は sonic-0x63b7028a（u_earner_follow: copyable、selector 0xa026383e、
-  呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）で、同じトークンペアの繰り返しプラス住所を notes/earners に送る。
-evidence: notes/earners/sonic-0x63b7028a.md
+template: bridged-asset-lag
 expectation:
-  expect: earners の上位に、wS/USDC.e を同一 tx で動かして正味プラスの住所が 1 件以上出る
-  good: opportunities >= 1 かつ positive >= 1、または earners が sonic-0x63b7028a と同型の反復住所を含む
-  bad: errors が 3 回連続で 1 以上、または earners 0 件が 24 時間続く
-  waiting: u_earner_verify が新候補を plausible と判定し、u_earner_follow の copyable が 1→2 以上になる
-  compare_metric:
-    - earners 件数
-    - positive
-    - est_net_usd
-    - 新規 copyable（before 1）
-before_after: 作成前の Sonic の copyable は sonic-0x63b7028a の 1 人のみ。作成後の earners 件数と verify の plausible 件数で比べる。
+  expected: "900ブロック窓で、実行者(tx.from)の両側フロー純益（wS/USDC.e × DefiLlama − native − 実ガス）がプラスの候補だけをearnersに出す。受益者・プール・ルーターの片側入金は除外する。"
+  good_signs:
+    - "old_method_net_usd_same_txs より corrected_executor_net_usd_same_txs が小さく、earners が実行者に限定される"
+    - "categories.one_sided_inflow が旧『受益者』の誤集計を分離して記録される"
+    - "count_window と count_24h が別欄で出る"
+  bad_signs:
+    - "earners の method に beneficiary/pool が混ざる"
+    - "gas_usd_avg が 0 または receipt の実測と一致しない"
+    - "truncated=true が続く"
+  waiting_for:
+    - "同じ実行者が窓内で2回以上プラス、または24時間換算で再現"
+  compare_metrics:
+    - "earners の行数（旧: 受益者込み → 新: 実行者両側プラスのみ）"
+    - "old_method_net_usd_same_txs vs corrected_executor_net_usd_same_txs"
+    - "categories.one_sided_inflow / two_sided_executor_profit / failed_tx"
+    - "count_window vs count_24h、est_profit_window_usd vs est_profit_usd_24h"
