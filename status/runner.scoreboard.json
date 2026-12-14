@@ -1,5 +1,5 @@
 {
- "updated": 1797212681,
+ "updated": 1797213582,
  "units": 13,
  "active": 12,
  "board": {
@@ -71,11 +71,11 @@
    "last_sec": 2.5
   },
   "arb_paper_soneium": {
-   "runs": 656,
+   "runs": 671,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 655,
+    "opportunities": 670,
     "positive": 0,
     "est_net_usd": 0.0,
     "errors": 32
@@ -89,8 +89,8 @@
     "log_errors": 0,
     "last_log_error": null
    },
-   "last_ok": 1797212621,
-   "last_sec": 1.27
+   "last_ok": 1797213522,
+   "last_sec": 0.82
   },
   "atomic_arb_arb1": {
    "runs": 465,
@@ -136,7 +136,7 @@
    "last_sec": 4.59
   },
   "keeper_paper_convex": {
-   "runs": 23,
+   "runs": 24,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -144,15 +144,15 @@
     "errors": 5
    },
    "latest": {
-    "gas_gwei": 0.061,
+    "gas_gwei": 0.065,
     "best_net_usd": {
      "convex": 29.0688
     },
     "still_open": 0,
     "earmarks_seen": 36
    },
-   "last_ok": 1797211420,
-   "last_sec": 10.95,
+   "last_ok": 1797213221,
+   "last_sec": 11.62,
    "last_error": "RuntimeError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
    "last_trace": "ner/runner.py\", line 71, in run\n    res = u[\"mod\"].step(st) or {}\n          ^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/quantdesk/bots/keeper_paper_convex/unit.py\", line 127, in step\n    gp = int(rpc(\"eth_gasPrice\", []), 16)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/quantdesk/bots/keeper_paper_convex/unit.py\", line 63, in rpc\n    raise RuntimeError(str(j[\"error\"])[:200])\nRuntimeError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co\n"
   },
@@ -211,7 +211,7 @@
    "last_sec": 8.92
   },
   "u_gas_monitor": {
-   "runs": 46,
+   "runs": 47,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -219,36 +219,36 @@
    },
    "latest": {
     "gwei": {
-     "ethereum": 0.0753,
+     "ethereum": 0.0653,
      "arbitrum": 0.02,
      "base": 0.006,
      "optimism": 0.001,
      "polygon": 275.0,
      "avalanche": 7.5,
      "bsc": 0.05,
-     "gnosis": 0.001,
-     "scroll": 0.0001,
+     "gnosis": 0.0001,
+     "scroll": 0.015,
      "zksync": 0.0452,
      "sonic": 55.0,
      "celo": 202.5,
-     "linea": 0.1677,
+     "linea": 0.1255,
      "mantle": 50.0001,
      "metis": 29.8587,
      "soneium": 0.013,
-     "plasma": 0.009,
+     "plasma": 1.0,
      "ink": 0.001,
      "fantom": 1.025,
      "arbitrum-nova": 0.02,
      "opbnb": 0.001,
      "fraxtal": 0.001,
      "taiko": 0.11,
-     "berachain": 2.0,
+     "berachain": 1.001,
      "unichain": 0.0015,
      "sei": 55.0,
      "hyperliquid": 0.1,
      "chiliz": 2501.0,
-     "story": 0.1006,
-     "pulsechain": 589081.8678
+     "story": 0.1,
+     "pulsechain": 897653.5942
     },
     "gwei_median_24h": {
      "ethereum": 0.0797,
@@ -263,7 +263,7 @@
      "zksync": 0.0452,
      "sonic": 55.0,
      "celo": 202.5,
-     "linea": 0.1516,
+     "linea": 0.1455,
      "mantle": 50.0001,
      "metis": 29.8587,
      "soneium": 0.013,
@@ -279,16 +279,16 @@
      "hyperliquid": 0.1,
      "chiliz": 2501.0,
      "story": 0.1,
-     "pulsechain": 675917.7267,
+     "pulsechain": 676133.3184,
      "sei": 55.0
     },
     "chains_ok": 30
    },
-   "last_ok": 1797212321,
-   "last_sec": 4.69
+   "last_ok": 1797213225,
+   "last_sec": 5.39
   },
   "liq_window_gold": {
-   "runs": 131,
+   "runs": 134,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -318,11 +318,11 @@
     "weekend_drift": {},
     "skipped": true
    },
-   "last_ok": 1797212621,
-   "last_sec": 3.36
+   "last_ok": 1797213522,
+   "last_sec": 4.44
   },
   "redeem_paper_liquity2": {
-   "runs": 68,
+   "runs": 69,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -334,27 +334,27 @@
    "latest": {
     "targets": {
      "liquity_v2_ethereum": {
-      "t": 1797212622,
+      "t": 1797213224,
       "rate": 0.005,
       "bold_buy_px": 1.01648,
-      "gas_usd": 0.11,
-      "est_net_usd": -221.26,
+      "gas_usd": 0.09,
+      "est_net_usd": -221.23,
       "err": null
      }
     }
    },
-   "last_ok": 1797212621,
-   "last_sec": 1.24
+   "last_ok": 1797213223,
+   "last_sec": 1.46
   },
   "auction_paper_comet": {
-   "runs": 128,
+   "runs": 131,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "positive": 0,
     "est_net_usd": 0.0,
-    "errors": 86
+    "errors": 90
    },
    "latest": {
     "inventory_usd": {
@@ -371,11 +371,11 @@
     },
     "still_open": 0
    },
-   "last_ok": 1797212621,
-   "last_sec": 4.49
+   "last_ok": 1797213522,
+   "last_sec": 4.59
   },
   "keeper_paper_pegkeeper": {
-   "runs": 128,
+   "runs": 131,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -393,11 +393,11 @@
      "0x53876b15": 0.0
     }
    },
-   "last_ok": 1797212621,
-   "last_sec": 0.63
+   "last_ok": 1797213522,
+   "last_sec": 0.59
   },
   "liq_paper_morpho_hilif": {
-   "runs": 124,
+   "runs": 127,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -417,11 +417,11 @@
     },
     "last_error": null
    },
-   "last_ok": 1797212621,
-   "last_sec": 6.74
+   "last_ok": 1797213522,
+   "last_sec": 4.96
   },
   "keeper_paper_beefy": {
-   "runs": 41,
+   "runs": 42,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -447,14 +447,14 @@
      "metis": null
     },
     "still_open": 0,
-    "harvests_seen": 92,
+    "harvests_seen": 97,
     "strategies": 223
    },
-   "last_ok": 1797212321,
-   "last_sec": 5.48
+   "last_ok": 1797213222,
+   "last_sec": 8.5
   },
   "liq_paper_euler": {
-   "runs": 112,
+   "runs": 115,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -472,21 +472,21 @@
      "hyperliquid": 0
     },
     "backfill_days": {
-     "base": 8.0,
+     "base": 8.1,
      "bsc": 80.8,
      "arbitrum": 0.3,
      "avalanche": 120.5,
-     "hyperliquid": 31.2
+     "hyperliquid": 32.3
     },
     "shots": 0,
     "verified_pos": 0,
     "last_error": null
    },
-   "last_ok": 1797212621,
-   "last_sec": 15.9
+   "last_ok": 1797213522,
+   "last_sec": 19.69
   },
   "u_candidate_check": {
-   "runs": 20,
+   "runs": 21,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -495,8 +495,8 @@
    "latest": {
     "checked": 2
    },
-   "last_ok": 1797211420,
-   "last_sec": 6.23
+   "last_ok": 1797213221,
+   "last_sec": 5.47
   },
   "u_beefy_check": {
    "runs": 9,
