@@ -17,18 +17,25 @@ import time
 import requests
 from eth_abi import decode
 
-INTERVAL_SEC = 300
+INTERVAL_SEC = 120
 ENABLED = True
 RELAY = "http://127.0.0.1:8545/research/"
 LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "u_scout_tx_earners"}
-CHAINS = {   # 中継のチェーン名: (DeFiLlama の名前, ネイティブ通貨の価格キー, 1 回に読むブロック数)
-    "base": ("base", "coingecko:ethereum", 2),
-    "arbitrum": ("arbitrum", "coingecko:ethereum", 2),
-    "optimism": ("optimism", "coingecko:ethereum", 2),
-    "polygon": ("polygon", "coingecko:polygon-ecosystem-token", 2),
-    "bsc": ("bsc", "coingecko:binancecoin", 2),
-    "linea": ("linea", "coingecko:ethereum", 2),
+ETH = "coingecko:ethereum"
+# 2026-12-14 15:20（オーナー「稼ぎ手とまねるデータが圧倒的に足りない」、あいかわさん：約90チェーン・1日約1.8億取引を機械的に見る）：
+# 6 チェーン・5 分に 2 ブロック → 24 チェーンを順番に回し、2 分ごとに予算 50 秒の範囲で 1 チェーンあたり 3 ブロック。
+# 中継のチェーン名: (DeFiLlama の名前, ネイティブ通貨の価格キー, 1 回に読むブロック数)
+CHAINS = {
+    "base": ("base", ETH, 3), "arbitrum": ("arbitrum", ETH, 3), "optimism": ("optimism", ETH, 3),
+    "polygon": ("polygon", "coingecko:polygon-ecosystem-token", 3), "bsc": ("bsc", "coingecko:binancecoin", 3),
+    "linea": ("linea", ETH, 3), "ethereum": ("ethereum", ETH, 1), "avalanche": ("avax", "coingecko:avalanche-2", 3),
+    "gnosis": ("xdai", "coingecko:xdai", 3), "scroll": ("scroll", ETH, 3), "sonic": ("sonic", "coingecko:sonic-3", 3),
+    "celo": ("celo", "coingecko:celo", 3), "mantle": ("mantle", "coingecko:mantle", 3), "blast": ("blast", ETH, 3),
+    "mode": ("mode", ETH, 3), "unichain": ("unichain", ETH, 3), "soneium": ("soneium", ETH, 3), "ink": ("ink", ETH, 3),
+    "hyperevm": ("hyperliquid", "coingecko:hyperliquid", 3), "berachain": ("berachain", "coingecko:berachain-bera", 3),
+    "katana": ("katana", ETH, 3), "plasma": ("plasma", "coingecko:plasma", 3), "monad": ("monad", "coingecko:monad", 3),
+    "fraxtal": ("fraxtal", "coingecko:frax-share", 3),
 }
 MIN_PROFIT_USD = 0.5
 MAX_PROFIT_USD = 50000      # これを超える 1 取引は価格の誤り・借入の取り違えとして捨てる
@@ -111,9 +118,15 @@ def step(state):
     seen_blocks = state.setdefault("seen", {})
     errors, scanned, found = 0, 0, 0
     errs = {}
-    for chain, (lname, native_key, nblocks) in CHAINS.items():
+    names = list(CHAINS)
+    start = state.get("rr", 0) % len(names)
+    order = names[start:] + names[:start]          # 毎回、前回の続きのチェーンから回す
+    done_n = 0
+    for chain in order:
+        lname, native_key, nblocks = CHAINS[chain]
         if time.time() - t0 > STEP_BUDGET_SEC:
             break
+        done_n += 1
         try:
             head = int(rpc(chain, "eth_blockNumber", []), 16)
             for b in range(head - 2, head - 2 - nblocks, -1):   # 2 ブロック前（確定に近い）から
@@ -127,6 +140,10 @@ def step(state):
         except Exception as e:  # noqa: BLE001
             errors += 1
             errs[chain] = str(e)[:160]
+    state["rr"] = (start + max(1, done_n)) % len(names)
+    state.setdefault("chain_hits", {})
+    for h in hits[-found:] if found else []:
+        state["chain_hits"][h["chain"]] = state["chain_hits"].get(h["chain"], 0) + 1
     now = int(time.time())
     hits[:] = [h for h in hits if now - h["t"] <= WINDOW][-5000:]
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
@@ -148,6 +165,7 @@ def step(state):
                         "gas_usd_avg": round(g["gas"] / g["count"], 4), "senders": len(g["senders"]),
                         "speed_race": "unknown", "evidence_tx": g["txs"][-5:]})
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
-            "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:15], "errors_detail": errs,
-            "note": "サンプル：各チェーンで 5 分ごとに 2 ブロック。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
+            "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:30], "errors_detail": errs,
+            "chains": len(CHAINS), "chain_hits_total": state.get("chain_hits", {}),
+            "note": "サンプル：24 チェーンを順番に、2 分ごとに 1 チェーン 3 ブロック（予算 50 秒）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
                     "値の分からないトークンを出している取引は捨てる。2 回以上のものだけ earners に出す。"}
