@@ -1,0 +1,30 @@
+name: ds_scout_leftover_rare_collateral
+kind: scout
+template: liquidation-leftovers
+interval_sec: 1800
+enabled: true
+source: notes/sources/nomipoyo.md
+why: >-
+  型 liquidation-leftovers の手順3「変わった担保の市場には取りこぼしが残る」を測る scout。
+  research レーンで Aave v3 互換プールの LiquidationCall を読み、担保ごとの清算件数が
+  少ない清算（希少担保）を拾い、証拠の取引が 2 件以上ある清算者だけを earners に書く。
+expectation:
+  expected: >-
+    8 チェーン（ethereum/optimism/arbitrum/base/polygon/avalanche/bsc/mantle）で、
+    希少担保（担保ごとの清算が 3 件以下）の清算が見つかり、その清算者のうち
+    証拠の取引が 2 件以上あるものが 1 人以上 notes/earners に書かれる。
+  good: >-
+    1) earners_count >= 1 かつ全 earners の evidence_tx が 2 件以上、
+    2) rare_collateral_markets >= 1、
+    3) unpriced が logs_seen の 3 割未満。
+  bad: >-
+    1) 2 ラン連続で logs_seen == 0、または earners_count == 0 かつ rare_collateral_markets == 0、
+    2) errors が 1 ランで 8 以上（チェーンごとの getLogs 断り）、
+    3) unpriced が logs_seen の 5 割以上（価格キーの取り違え）。
+  waiting_for: >-
+    急落時（清算がまとまって出る時間帯）に、希少担保の清算を 2 回以上出す清算者が現れること。
+    平常時は清算そのものが 24 時間に数件のため、earners が空でも正常。
+  compare: >-
+    前回の作り手の scout 記録は「新規 27 件のうち証拠 2 件以上が 2 件（7%）」。
+    比べる指標は (a) earners のうち evidence_tx が 2 件以上の割合（7%→50% 以上）、
+    (b) rare_collateral_markets、(c) logs_seen / unpriced / errors。
