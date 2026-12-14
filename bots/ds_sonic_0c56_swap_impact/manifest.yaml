@@ -1,0 +1,23 @@
+name: ds_sonic_0c56_swap_impact
+kind: unit
+enabled: true
+interval_sec: 600
+chain: sonic
+template: thin-pool-backrun
+earner_evidence:
+  note: notes/earners/sonic-0x0c56d614.md
+  address: "0x0c56d61464c626d57f5360c865c7bd1edcd09aa3"
+  contract: "0xe4ba08712c404042b8eefc3fdf3b603c977500df"
+  function: "selector 0xc67fe489 (swap) / 0xf59a7099; USDC.e 0x29219dd4 -> wS 0x039e2fb6"
+  verify: "u_earner_follow: plausible, txs 45, net +1.75 USD, positive_share 0.489"
+  type: "notes/sources/nomipoyo.md thin-pool-backrun (試験中、バックランのみ)"
+expectation:
+  expected: "earner の 1 swap ごとに、その USDC.e/wS プールの歪みから戻し（バックラン）の推定純益を実測の準備金・約定価格・ガス価格で出し、24 時間で数回の機会と正の純益が出るかを見る"
+  good_sign: "24 時間で opportunities >= 3 かつ positive >= 1（est_net_usd > 0）、errors が増え続けない"
+  bad_sign: "24 時間で opportunities 0（earner の swap を拾えない）、または全件 backrun_net_usd <= 0（歪みが手数料・ガスに負ける）"
+  waiting_for: "sonic の USDC.e/wS プールで earner 0x0c56d614 の 0xc67fe489 swap が次に観測されること（直近 600 ブロックに 0〜1 件）"
+  compare_metric:
+    before: "ds_sonic_0c56_copy_swap: getlogs_failed で opportunities 0・errors 1"
+    after: "ds_sonic_0c56_swap_impact: opportunities / positive / est_net_usd / errors / earner_txs"
+    metrics: [opportunities, positive, est_net_usd, errors, earner_txs]
+    when: "初回 3 回の run を 24 時間換算して比べる"
