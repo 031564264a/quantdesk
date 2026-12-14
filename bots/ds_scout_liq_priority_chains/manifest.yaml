@@ -1,0 +1,36 @@
+name: ds_scout_liq_priority_chains
+owner: deepseek
+kind: scout
+interval_sec: 1800
+enabled: true
+files:
+  - unit.py
+rpc:
+  lane: research
+  chains_prefer: [hyperevm, hyperliquid, katana, worldchain, flare, robinhood, plasma, ink, unichain, soneium]
+  chains_fallback: [gnosis, metis, mantle, linea, scroll, optimism, polygon, arbitrum, base]
+  note: "中継の / が返すチェーンだけを使う。1回の eth_getLogs は 300 ブロック（bsc 25・avalanche 100・arbitrum 200）、エラーなら半分に割る。"
+external:
+  - coins.llama.fi
+events:
+  - "LiquidationCall(address,address,address,uint256,uint256,address,bool) の topic0（住所は絞らない）"
+  - "receipt の gasUsed と effectiveGasPrice（実測ガス）"
+expectation:
+  goal: "優先チェーン（hyperevm・katana・worldchain・flare・robinhood・plasma・ink・unichain・soneium）の清算で、繰り返し稼いでいる清算人を見つけ、24h の実測利益つきで notes/earners に残す。"
+  metric: "earners のうち count_24h>=3 かつ est_profit_usd_24h>=0.50 の人数、と 24h 利益の合計、errors"
+  baseline: "notes/earners にある清算人は mode 0x96fc3ca1 の 1 人だけ（20 回/24h、0.045 ドル/24h）"
+  good:
+    - "count_24h>=3 かつ est_profit_usd_24h>=0.50 の清算人が 1 人以上出る"
+    - "優先チェーン（hyperevm/katana/worldchain/flare/robinhood のどれか）で logs>0 が取れる"
+    - "speed_race=yes の清算人が出て、同じ user を複数が清算している実態が数字で残る"
+    - "errors が 5 以下で、2 回続けて同じ earners の数字が安定する"
+  bad:
+    - "errors が 10 を超える（RPC の範囲上限）"
+    - "priced されるイベントが 0 のまま（llama に資産が無い／ログが取れない）"
+    - "earners が空のまま 3 回続く"
+  waiting:
+    - "中継の / に hyperevm・katana・worldchain・flare・robinhood が現れる（それまでは fallback のチェーンで測る）"
+    - "Morpho・Euler v2 の清算イベントを同じ形（実額×実価格−実測ガス）で拾えるかの確認"
+compare:
+  before: "清算の earners は 1 人（0.045 ドル/24h、mode）で、優先チェーンの清算は未測定"
+  after: "earners の人数・24h 利益合計・チェーンごとの logs/blocks・errors を前回値と比べる"
