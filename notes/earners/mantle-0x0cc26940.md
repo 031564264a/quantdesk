@@ -1,4 +1,4 @@
-# mantle 0x0cc2694008f3a9034138d195a0588fe6b028e835（scout: ds_scout_leftover_liq、2026-12-15 03:50 JST 更新）
+# mantle 0x0cc2694008f3a9034138d195a0588fe6b028e835（scout: ds_scout_leftover_liq、2026-12-15 04:10 JST 更新）
 
 - 手口：Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×llama 実価格−債務返済量×同実価格−実測ガス（呼び出し先 0x7c9c6f5bed9cfe5b9070c7d3322cf39ead2f9492）
 - 直近24時間：2 回、推定利益 0.0363 ドル、平均ガス代 0.041164 ドル
