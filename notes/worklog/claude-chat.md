@@ -70,3 +70,4 @@
 - 20:30 デプロイが『no capacity for lane live』（Base の live はキー付き 2 つだけで両方 plan_limited の 1 時間冷まし）→ 本番チェーン（base・arbitrum・polygon）の公開ノードを live の予備に（キー付きを優先）。Base へのブリッジは成功（status 0x1）。
 - 20:31 オーナーが liq_flash_l2 を本番で起動（Base のみ、契約 0x9009cbd02d11437dc0c61e2bf905859781f2d981）。成績は wiki status/live_liq_flash_l2.stats_send.json・ledger.json。
 - 05:55（12-15）オーナー：DeepSeek に残高追加。P29（402 のとき起動を止める）、P24 3 回目（unit の食い違いを qd-sync が直す）。
+- 06:05（12-15）オーナー：本番の条件は paper の推定利益でよい → live-release 1A 改定。
