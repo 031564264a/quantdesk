@@ -1,0 +1,20 @@
+name: ds_scout_bridge_mint_seller
+kind: scout
+template: bridged-asset-lag
+interval_sec: 900
+enabled: true
+why: >
+  ブリッジで 0x0 から mint された資産を、同じ取引の中で DEX のプールに売っている送信者を探す。
+  bridged-asset-lag 型（notes/sources/nomipoyo.md）の手順 1〜4 の最初の観測。
+expectation:
+  metric: earners_count
+  expect: "mint_swap_txs > 0 かつ earners が 1 件以上（count_24h >= 2・evidence_tx >= 2）"
+  good:
+    - "earners_count >= 1（証拠 tx 2 件以上・同じ sender/contract が 2 回以上）"
+    - "chains_ok >= 3"
+    - "skipped_chains に getLogs 不可のチェーンが入っても errors が増えない"
+  bad:
+    - "mint_swap_txs が 0 のまま 3 回続く"
+    - "errors が毎回増え続ける"
+  wait_for: "earners が出たら u_earner_verify が receipt のトークン純増と価格で利益を確かめる"
+  compare: "前回の earners_count・mint_swap_txs・chains_ok・errors と比べる"
