@@ -1,220 +1,300 @@
-"""ds_bridged_lag_measure — ブリッジ資産の薄いプールの価格遅れ（bridged-asset-lag）を測る paper 単位。
+'''ds_bridged_lag_measure: ブリッジ済みトークンの価格の割れ（cross-venue-split 型）を実データで測る。
 
-根拠: notes/sources/nomipoyo.md（bridged-asset-lag 型）、notes/earners/sonic-0x63b7028a.md。
-測り方: GeckoTerminal で対象トークンのプールを取り、リレーの balanceOf で実残高、
-llama の実価格とリレーの eth_gasPrice で費用を出し、本拠地 USDC=$1 との乖離が往復費用を超えるかを見る。
-取引の送信・署名はしない。自己完結。
-"""
+修正 2026-12-15（judge 指示 1）:
+- 以前はプールの token0/token1 と decimals を確かめずに価格を作り、300 USD の試算で +3509 USD などの
+  異常値（8 件）を出していた。
+- 今回はプールから token0()・token1()・decimals()・fee()・slot0()・liquidity()（無ければ getReserves()）を読み、
+  プール価格を正しく計算して DefiLlama の実価格と比べる。|割れ| > 20% は suspect として隔離（利益に数えない）。
+  300 USD を実際にスワップした受取を流動性から計算し、出口手数料と実測ガスを引く。
+  価格が取れない・流動性が読めない場合は model_only（利益に数えない）。
+'''
 import time
 
 import requests
 
-INTERVAL_SEC = 1800
+INTERVAL_SEC = 600
 ENABLED = True
-RELAY = "http://127.0.0.1:8545"
-CALLER = "ds_bridged_lag_measure"
-HEADERS = {"X-QD-Caller": CALLER}
+RELAY = 'http://127.0.0.1:8545/paper'
+CALLER = 'ds_bridged_lag_measure'
+LLAMA = 'https://coins.llama.fi/prices/current/'
 
-TARGETS = [
-    ("sonic", "sonic", "0x29219dd400f2bf60e5a23d13be72b486d4038894", "USDC.e"),
-    ("optimism", "optimism", "0x7f5c764cbc14f9669b88837ca1490cca17c31607", "USDC.e"),
-    ("arbitrum", "arbitrum", "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8", "USDC.e"),
-    ("polygon", "polygon_pos", "0x2791bca1f2de4661ed88a30c99a7a9449aa84174", "USDC.e"),
-    ("avalanche", "avax", "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "USDC.e"),
-    ("base", "base", "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca", "USDbC"),
+NOTIONAL_USD = 300.0
+MAX_GAP_BPS = 2000.0
+GAS_EST = 250000
+SWAP_TOPIC0 = '0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67'
+
+POOLS = [
+    {'chain': 'sonic', 'pool': '0x6fb30f3fcb864d49cdff15061ed5c6adfee40b40', 'label': 'USDC.e / WETH'},
+    {'chain': 'sonic', 'pool': '0x324963c267c354c7660ce8ca3f5f167e05649970', 'label': 'USDC.e / wS'},
 ]
+NATIVE_PROXY = {'sonic': '0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38'}
 
-LLAMA_CHAIN = {"sonic": "sonic", "optimism": "optimism", "arbitrum": "arbitrum",
-               "polygon": "polygon", "avalanche": "avax", "base": "base"}
-
-NATIVE = {
-    "sonic": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
-    "optimism": "0x4200000000000000000000000000000000000006",
-    "arbitrum": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
-    "polygon": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-    "avalanche": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
-    "base": "0x4200000000000000000000000000000000000006",
+SEL = {
+    'token0': '0x0dfe1681',
+    'token1': '0xd21220a7',
+    'fee': '0xddca3f43',
+    'liquidity': '0x1a686502',
+    'slot0': '0x3850c7bd',
+    'decimals': '0x313ce567',
+    'getReserves': '0x0902f1ac',
 }
 
-HOME_USDC = "base:0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
 
-SWAP_FEE = 0.003
-BRIDGE_BPS = 10.0
-BRIDGE_FIXED_USD = 0.10
-GAS_UNITS = 250000
-CAP_USD = 300.0
-
-
-def _rpc(chain, method, params, timeout=20):
-    r = requests.post(RELAY + "/paper/" + chain,
-                      json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                      headers=HEADERS, timeout=timeout)
+def rpc(chain, method, params, timeout=25):
+    r = requests.post('%s/%s' % (RELAY, chain),
+                      json={'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params},
+                      headers={'X-QD-Caller': CALLER}, timeout=timeout)
     j = r.json()
-    if "result" not in j:
-        raise RuntimeError("rpc " + chain + " " + method)
-    return j["result"]
+    if j.get('error') or 'result' not in j:
+        raise RuntimeError(str(j.get('error'))[:200])
+    return j['result']
 
 
-def _llama_prices(coins, timeout=20):
-    url = "https://coins.llama.fi/prices/current/" + ",".join(coins)
-    r = requests.get(url, timeout=timeout)
-    j = r.json()
+def eth_call(chain, to, data, timeout=25):
+    return rpc(chain, 'eth_call', [{'to': to, 'data': data}, 'latest'], timeout)
+
+
+def words(hexstr):
+    h = hexstr[2:] if hexstr.startswith('0x') else hexstr
+    return [h[i:i + 64] for i in range(0, len(h) - 63, 64)]
+
+
+def w_addr(hexstr, i=0):
+    return '0x' + words(hexstr)[i][24:]
+
+
+def w_uint(hexstr, i=0):
+    return int(words(hexstr)[i], 16)
+
+
+def llama_prices(coins):
+    if not coins:
+        return {}
+    try:
+        r = requests.get(LLAMA + ','.join(coins), timeout=20)
+        j = r.json()
+    except Exception:
+        return {}
     out = {}
-    for k, v in (j.get("coins") or {}).items():
-        if isinstance(v, dict) and v.get("price") is not None:
-            out[k.lower()] = float(v["price"])
+    for k, v in (j.get('coins') or {}).items():
+        p = v.get('price')
+        if isinstance(p, (int, float)) and p > 0:
+            out[k.lower()] = float(p)
     return out
 
 
-def _gecko_pools(net, token, timeout=20):
-    url = "https://api.geckoterminal.com/api/v2/networks/" + net + "/tokens/" + token + "/pools?page=1"
-    r = requests.get(url, headers={"Accept": "application/json"}, timeout=timeout)
-    j = r.json()
-    return j.get("data") or []
-
-
-def _balance_of(chain, token, holder):
-    data = "0x70a08231" + "0" * 24 + holder.lower().replace("0x", "")
-    res = _rpc(chain, "eth_call", [{"to": token, "data": data}, "latest"])
-    return int(res, 16) if res and res != "0x" else 0
-
-
-def _decimals(chain, token, cache):
-    key = chain + ":" + token.lower()
-    if key in cache:
-        return cache[key]
-    res = _rpc(chain, "eth_call", [{"to": token, "data": "0x313ce567"}, "latest"])
-    d = int(res, 16) if res and res != "0x" else 18
-    if d <= 0 or d > 36:
-        d = 18
-    cache[key] = d
-    return d
-
-
-def _gas_price_wei(chain):
-    return int(_rpc(chain, "eth_gasPrice", []), 16)
-
-
 def step(state):
-    t0 = time.time()
+    t_start = time.time()
     errors = 0
-    dec_cache = state.setdefault("decimals", {})
+    dec_cache = state.setdefault('decimals', {})
+    hist = state.setdefault('gap_hist', {})
+
+    # 1) プールの token0/token1 と decimals（キャッシュ）
+    infos = []
+    for cfg in POOLS:
+        c, pool = cfg['chain'], cfg['pool']
+        try:
+            t0 = w_addr(eth_call(c, pool, SEL['token0']))
+            t1 = w_addr(eth_call(c, pool, SEL['token1']))
+        except Exception:
+            errors += 1
+            continue
+        dec = {}
+        for tok in (t0, t1):
+            k = (c + ':' + tok).lower()
+            if dec_cache.get(k) is None:
+                try:
+                    dec_cache[k] = w_uint(eth_call(c, tok, SEL['decimals']))
+                except Exception:
+                    errors += 1
+            dec[tok] = dec_cache.get(k)
+        infos.append({'cfg': cfg, 'token0': t0, 'token1': t1,
+                      'dec0': dec.get(t0), 'dec1': dec.get(t1)})
+
+    # 2) DefiLlama の実価格（1 回にまとめる）
+    coins = []
+    for it in infos:
+        c = it['cfg']['chain']
+        coins.append(c + ':' + it['token0'])
+        coins.append(c + ':' + it['token1'])
+    for c, proxy in NATIVE_PROXY.items():
+        coins.append(c + ':' + proxy)
+    coins = list(dict.fromkeys(coins))
+    prices = llama_prices(coins)
+
+    results = []
     gas_cache = {}
+    for it in infos:
+        c = it['cfg']['chain']
+        pool = it['cfg']['pool']
+        res = {'chain': c, 'pool': pool, 'label': it['cfg']['label'], 'token0': it['token0'],
+               'token1': it['token1'], 'dec0': it['dec0'], 'dec1': it['dec1'],
+               'status': 'model_only', 'reason': None}
 
-    cands = []
-    for chain, net, token, label in TARGETS:
-        try:
-            pools = _gecko_pools(net, token)
-        except Exception:
-            errors += 1
-            continue
-        got = 0
-        for p in pools:
+        # ガス（実測ガス価格 × ネイティブ価格。ネイティブは wS の価格で代用）
+        if c not in gas_cache:
             try:
-                attr = p.get("attributes") or {}
-                addr = (attr.get("address") or "").lower()
-                if not addr.startswith("0x"):
-                    continue
-                reserve_usd = float(attr.get("reserve_in_usd") or 0)
-                if reserve_usd < 10000:
-                    continue
-                rel = p.get("relationships") or {}
-                b_id = ((rel.get("base_token") or {}).get("data") or {}).get("id") or ""
-                q_id = ((rel.get("quote_token") or {}).get("data") or {}).get("id") or ""
-                b_addr = b_id.lower().split("_")[-1]
-                q_addr = q_id.lower().split("_")[-1]
-                if b_addr == token:
-                    quote = q_addr
-                elif q_addr == token:
-                    quote = b_addr
-                else:
-                    continue
-                cands.append({"chain": chain, "label": label, "token": token, "pool": addr,
-                              "quote": quote, "reserve_usd": reserve_usd,
-                              "name": attr.get("name") or ""})
-                got += 1
-                if got >= 2:
-                    break
+                gp = int(rpc(c, 'eth_gasPrice', []), 16)
             except Exception:
-                continue
+                errors += 1
+                gp = None
+            np_ = prices.get((c + ':' + NATIVE_PROXY.get(c, '')).lower())
+            gas_cache[c] = (gp, np_)
+        gp, np_ = gas_cache[c]
+        gas_usd = (GAS_EST * gp / 1e18 * np_) if (gp and np_) else None
 
-    coin_set = {HOME_USDC}
-    for c in cands:
-        lc = LLAMA_CHAIN[c["chain"]]
-        coin_set.add(lc + ":" + c["quote"])
-        coin_set.add(lc + ":" + NATIVE[c["chain"]])
-    prices = {}
-    if coin_set:
-        try:
-            prices = _llama_prices(sorted(coin_set))
-        except Exception:
-            errors += 1
-    home = prices.get(HOME_USDC) or 1.0
-
-    opportunities = 0
-    positive = 0
-    net_total = 0.0
-    best_gap_bps = 0.0
-    details = []
-
-    for c in sorted(cands, key=lambda x: -x["reserve_usd"])[:12]:
-        chain = c["chain"]
-        lc = LLAMA_CHAIN[chain]
-        try:
-            p_quote = prices.get(lc + ":" + c["quote"])
-            p_native = prices.get(lc + ":" + NATIVE[chain])
-            if not p_quote or not p_native:
-                continue
-            dec_b = _decimals(chain, c["token"], dec_cache)
-            dec_q = _decimals(chain, c["quote"], dec_cache)
-            rb = _balance_of(chain, c["token"], c["pool"]) / (10 ** dec_b)
-            rq = _balance_of(chain, c["quote"], c["pool"]) / (10 ** dec_q)
-            if rb <= 0 or rq <= 0:
-                continue
-            if chain not in gas_cache:
-                gas_cache[chain] = _gas_price_wei(chain)
-            gas_usd = gas_cache[chain] / 1e18 * GAS_UNITS * p_native
-            implied = (rq * p_quote) / rb
-            gap_frac = (implied / home) - 1.0
-            gap_bps = abs(gap_frac) * 10000.0
-            if gap_bps > best_gap_bps:
-                best_gap_bps = gap_bps
-            size = min(CAP_USD, max(0.0, 0.01 * c["reserve_usd"]))
-            if size < 10:
-                continue
-            if gap_frac < 0:
-                dx = size / p_quote
-                out_b = rb * dx * (1 - SWAP_FEE) / (rq + dx * (1 - SWAP_FEE))
-                value = out_b * home
-            else:
-                db = size / home
-                out_q = rq * db * (1 - SWAP_FEE) / (rb + db * (1 - SWAP_FEE))
-                value = out_q * p_quote
-            gross = value - size
-            if gross <= 0:
-                continue
-            costs = size * (BRIDGE_BPS / 10000.0) + BRIDGE_FIXED_USD + gas_usd
-            net = gross - costs
-            opportunities += 1
-            net_total += net
-            if net > 0:
-                positive += 1
-            details.append({"chain": chain, "pool": c["pool"], "name": c["name"],
-                            "gap_bps": round(gap_bps, 1), "size_usd": round(size, 2),
-                            "gross_usd": round(gross, 4), "net_usd": round(net, 4)})
-        except Exception:
-            errors += 1
+        # 価格
+        p0 = prices.get((c + ':' + it['token0']).lower())
+        p1 = prices.get((c + ':' + it['token1']).lower())
+        if not p0 or not p1:
+            res['reason'] = 'no_price'
+            results.append(res)
+            continue
+        if it['dec0'] is None or it['dec1'] is None:
+            res['reason'] = 'no_decimals'
+            results.append(res)
             continue
 
-    details.sort(key=lambda x: -x["net_usd"])
+        # プールの形（v3 → だめなら v2）
+        version = None
+        slot0 = None
+        L = None
+        fee_ppm = None
+        reserves = None
+        try:
+            slot0 = w_uint(eth_call(c, pool, SEL['slot0']))
+            L = w_uint(eth_call(c, pool, SEL['liquidity']))
+            version = 'v3'
+            try:
+                fee_ppm = w_uint(eth_call(c, pool, SEL['fee']))
+            except Exception:
+                fee_ppm = None
+        except Exception:
+            version = None
+        if version is None:
+            try:
+                rr = words(eth_call(c, pool, SEL['getReserves']))
+                reserves = [int(rr[0], 16), int(rr[1], 16)]
+                version = 'v2'
+                fee_ppm = 3000
+            except Exception:
+                res['reason'] = 'pool_read_failed'
+                results.append(res)
+                errors += 1
+                continue
+        res['version'] = version
+        res['fee_ppm'] = fee_ppm
+        if version == 'v3' and (slot0 is None or not L):
+            res['reason'] = 'no_liquidity'
+            results.append(res)
+            continue
+
+        # プール価格（token1 per token0、人間単位）
+        if version == 'v3':
+            sqrtp = float(slot0) / float(2 ** 96)
+            pool_price = (sqrtp * sqrtp) * (10.0 ** (it['dec0'] - it['dec1']))
+        else:
+            if not reserves[0] or not reserves[1]:
+                res['reason'] = 'empty_reserves'
+                results.append(res)
+                continue
+            pool_price = (reserves[1] / 10.0 ** it['dec1']) / (reserves[0] / 10.0 ** it['dec0'])
+        if not pool_price or pool_price <= 0:
+            res['reason'] = 'bad_price'
+            results.append(res)
+            continue
+
+        oracle_price = p0 / p1
+        gap_bps = (pool_price / oracle_price - 1.0) * 10000.0
+        res.update({'pool_price': round(pool_price, 10), 'oracle_price': round(oracle_price, 10),
+                    'gap_bps': round(gap_bps, 2)})
+
+        h = hist.setdefault(pool, [])
+        h.append([int(time.time()), round(gap_bps, 2)])
+        if len(h) > 96:
+            del h[:-96]
+
+        if abs(gap_bps) > MAX_GAP_BPS:
+            res['status'] = 'suspect'
+            res['reason'] = 'gap_over_%dbps' % int(MAX_GAP_BPS)
+            results.append(res)
+            continue
+
+        # 300 USD の実行試算（割れの有利な側から入る）
+        fee = (fee_ppm or 3000) / 1e6
+        if gap_bps > 0:
+            amt_in_human = NOTIONAL_USD / p0
+            zero_for_one = True
+            dec_in, dec_out = it['dec0'], it['dec1']
+            out_price = p1
+        else:
+            amt_in_human = NOTIONAL_USD / p1
+            zero_for_one = False
+            dec_in, dec_out = it['dec1'], it['dec0']
+            out_price = p0
+        amt_raw = amt_in_human * (10.0 ** dec_in)
+        eff = amt_raw * (1.0 - fee)
+        if version == 'v3':
+            Ld = float(L)
+            if zero_for_one:
+                new_sqrtp = sqrtp / (1.0 + eff * sqrtp / Ld)
+                out_raw = Ld * (sqrtp - new_sqrtp)
+            else:
+                new_sqrtp = sqrtp + eff / Ld
+                out_raw = Ld * (1.0 / sqrtp - 1.0 / new_sqrtp)
+        else:
+            r_in, r_out = (reserves[0], reserves[1]) if zero_for_one else (reserves[1], reserves[0])
+            out_raw = (r_out * eff / (r_in + eff)) if (r_in + eff) > 0 else 0.0
+        out_human = out_raw / (10.0 ** dec_out)
+        if out_human <= 0:
+            res['reason'] = 'no_output'
+            results.append(res)
+            continue
+        out_value = out_human * out_price
+        gross = out_value - NOTIONAL_USD
+        exit_fee = out_value * fee
+        g = gas_usd if gas_usd is not None else 0.0
+        net = gross - exit_fee - 2.0 * g
+        res.update({'amount_in_usd': NOTIONAL_USD, 'out_usd': round(out_value, 6),
+                    'gross_usd': round(gross, 6), 'exit_fee_usd': round(exit_fee, 6),
+                    'gas_usd': round(g, 6), 'gas_priced': gas_usd is not None,
+                    'net_usd': round(net, 6), 'status': 'ok'})
+
+        # net>0 のときだけ、同じプールの直近の Swap 送信者を記録（相手の証拠）
+        if net > 0:
+            try:
+                bn = int(rpc(c, 'eth_blockNumber', []), 16)
+                logs = rpc(c, 'eth_getLogs', [{'address': pool, 'topics': [SWAP_TOPIC0],
+                                               'fromBlock': hex(max(0, bn - 500)),
+                                               'toBlock': hex(bn)}])
+                seen = {}
+                for lg in logs[-60:]:
+                    tp = lg.get('topics') or []
+                    if len(tp) > 1:
+                        a = ('0x' + tp[1][-40:]).lower()
+                        seen[a] = seen.get(a, 0) + 1
+                top = sorted(seen.items(), key=lambda kv: -kv[1])[:3]
+                res['recent_swappers'] = [{'addr': a, 'n': n} for a, n in top]
+                res['recent_swaps'] = len(logs)
+            except Exception:
+                res['recent_swappers'] = None
+
+        results.append(res)
+
+    ok = [r for r in results if r.get('status') == 'ok']
+    opps = [r for r in ok if (r.get('net_usd') or 0.0) > 0.0]
+    est = sum(r['net_usd'] for r in opps)
     return {
-        "errors": errors,
-        "opportunities": opportunities,
-        "est_net_usd": round(net_total, 6),
-        "positive": positive,
-        "pools_scanned": len(cands),
-        "best_gap_bps": round(best_gap_bps, 1),
-        "home_usdc_usd": round(home, 4),
-        "opportunities_detail": details[:8],
-        "elapsed_sec": round(time.time() - t0, 2),
+        'errors': errors,
+        'opportunities': len(opps),
+        'est_net_usd': round(est, 4),
+        'positive': len(opps),
+        'verified_checks': len(ok),
+        'suspect': sum(1 for r in results if r.get('status') == 'suspect'),
+        'model_only': sum(1 for r in results if r.get('status') == 'model_only'),
+        'pools': len(POOLS),
+        'notional_usd': NOTIONAL_USD,
+        'max_gap_bps': MAX_GAP_BPS,
+        'results': results,
+        'elapsed_sec': round(time.time() - t_start, 2),
     }
