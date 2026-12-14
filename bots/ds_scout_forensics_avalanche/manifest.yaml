@@ -1,0 +1,21 @@
+name: ds_scout_forensics_avalanche
+kind: scout
+entry: unit.py
+interval_sec: 900
+enabled: true
+chain: avalanche
+caller: ds_scout_forensics_avalanche
+why: >-
+  Avalanche C-Chain の DEX Swap ログ（Uniswap V2/V3 系の Swap）を research レーンで読み、その tx の
+  receipt から送信者のトークン正味増減（DefiLlama 実価格）−送付ネイティブ−実測ガスを出し、同じアドレスが
+  繰り返しプラスを出している稼ぎ手を見つける。notes/earners に avalanche の記録が 0 件で、forensics 型
+  scout も arbitrum/base/bsc/optimism/polygon/sonic の 6 チェーンしか無いため、未調査チェーンへ広げる。
+expectation:
+  expected: 'avalanche の候補が notes/earners に 1 件以上。scoreboard で opportunities(txs_priced) 10 以上・positive 1 以上'
+  good: 'earners に 2 回以上・合計プラスのアドレスが 1 件以上出て、u_earner_verify が plausible 以上を付ける'
+  bad: '3 回続けて opportunities 0、または unpriced で全件破棄、または getLogs エラーで読めない'
+  waiting_for: 'u_earner_verify の receipt 検証（scout の数字は判定前なので確認済みとは書かない）'
+metrics:
+  before: {earners_notes_avalanche: 0, forensics_scout_chains: 6, addresses_repeat_positive: 0}
+  after: {earners_notes_avalanche: '>=1', addresses_repeat_positive: '>=1', txs_priced: '>=10'}
+  compare: 'runner/scoreboard の opportunities・positive・est_net_usd と notes/earners/avalanche-*.md の件数（前 0 件）'
