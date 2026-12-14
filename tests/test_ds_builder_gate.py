@@ -34,3 +34,16 @@ def test_one_new_per_hour(monkeypatch, tmp_path):
     monkeypatch.setattr(m, "mem_available_mb", lambda: 999)
     ok, why = m.new_slot()
     assert not ok and "60分" in why
+
+
+def test_same_unit_is_not_fixed_twice_before_it_runs(monkeypatch, tmp_path):
+    m = load()
+    import json, time
+    log = tmp_path / "log.jsonl"
+    log.write_text(json.dumps({"ts": int(time.time()), "kind": "fix_unit", "name": "ds_x", "result": "pushed"}) + "\n")
+    monkeypatch.setattr(m, "LOG", log)
+    monkeypatch.setattr(m, "ROOT", tmp_path)
+    (tmp_path / "runner").mkdir()
+    (tmp_path / "runner" / "scoreboard_ds.json").write_text(json.dumps({"board": {"ds_x": {"last_ok": int(time.time()) - 600}}}))
+    assert m.fixed_recently("ds_x")
+    assert not m.fixed_recently("ds_y")

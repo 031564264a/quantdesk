@@ -220,6 +220,26 @@ def new_in_last_hour():
     return n
 
 
+def fixed_recently(name):
+    """直した後、runner の成績表に1回も出ていないなら True（12:32〜12:35 JST に同じ単位を3回続けて直していた）。"""
+    last_fix = 0
+    if LOG.exists():
+        for line in LOG.read_text().splitlines()[-300:]:
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("kind") == "fix_unit" and r.get("name") == name and r.get("result") == "pushed":
+                last_fix = max(last_fix, r.get("ts", 0))
+    if not last_fix:
+        return False
+    try:
+        sb = json.loads((ROOT / "runner" / "scoreboard_ds.json").read_text()).get("board", {}).get(name, {})
+    except Exception:  # noqa: BLE001
+        sb = {}
+    return sb.get("last_ok", 0) <= last_fix + 60   # 直した後（取り込みの時間も見て60秒後より後）に動いていない
+
+
 def new_slot():
     """新規を作ってよいか（理由つき）。"""
     a = len(active_ds())
@@ -286,6 +306,9 @@ def main():
         if blocked_by_disabled(name):
             log({**rec, "result": "rejected", "reason": "止めた単位と同じ手口（DISABLED の名前・接頭辞）の作り直し"})
             return
+    if out["kind"] == "fix_unit" and fixed_recently(name):
+        log({**rec, "result": "rejected", "reason": "直したばかりの単位（成績表に1回出るまで同じ単位を直さない）"})
+        return
     if out["kind"] == "fix_unit" and (ROOT / "bots" / name / "DISABLED").exists():
         log({**rec, "result": "rejected", "reason": "止めた単位は直さない（判定役が戻すまで）"})
         return
