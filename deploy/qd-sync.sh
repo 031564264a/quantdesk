@@ -87,6 +87,10 @@ st=$(started_at qd-runner); st=${st:-$ct}
 if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner.service' || [ "$ct" -gt "$st" ]; then
   systemctl is-active -q qd-runner && { systemctl restart qd-runner; echo "restarted qd-runner"; }
 fi
+# 16:35：AI が作った単位の runner（qd-runner-ds）も、runner/ か自分の設定が変わったら再起動する（並列数・メモリ上限の変更を反映）
+if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner-ds.service'; then
+  systemctl is-active -q qd-runner-ds && { systemctl restart qd-runner-ds; echo "restarted qd-runner-ds"; }
+fi
 # 止める bot：deploy/stopped.txt に書かれたサービスを停止・無効化する（成績の悪い bot、runner の単位に移した bot）。
 # 有効化より先に行い、空いたメモリで次の有効化ができるようにする。
 if [ -f deploy/stopped.txt ]; then
