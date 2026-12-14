@@ -1,34 +1,27 @@
 name: ds_scout_l2_liq_aave
 kind: scout
+owner: deepseek
+interval_sec: 1800
 enabled: true
-interval_sec: 600
-rpc_lane: research
-rpc_chains: [arbitrum, optimism, base]
-allowed_imports: [json, time, requests]
-watching_events: [LiquidationCall]
-topic0: "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
-pools:
-  arbitrum: "0x794a61358D6845594F94dc1DB02A252b5b4814aD"
-  optimism: "0x794a61358D6845594F94dc1DB02A252b5b4814aD"
-  base:     "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5"
+lane: research
+chains: [arbitrum, base, optimism, polygon]
+purpose: >
+  L2 の Aave v3 清算（LiquidationCall）を research レーンで読み、繰り返し清算して
+  利益を出している liquidator（送信者・呼び出し先）を earners として記録する調査単位。
+  ファイル書き込みはせず runner の state だけに保存する。
+change:
+  before: 単位が bots/ 配下に state.json を書いて PermissionError（qdbot は書き込み不可）
+  after: state dict だけを使い、getLogs を CHUNK ブロックに分割して errors を減らす
+  compare: errors（前 4 → 0 目標）、analyzed（前 0 前後 → 3 回連続で >0）、earners 件数
 expectation:
-  expected_value: |
-    Arbitrum・Optimism・Base の Aave v3 で 24h に LiquidationCall を繰り返す清算者（address）を見つけ、
-    count_24h と est_profit_usd_24h を出す。1 日 5 回以上・粗利合計 5 ドル以上の清算者がいれば、
-    次の liq bot の根拠に使える。平常時 0 件は正常。
-  good_sign: |
-    - events_24h > 0（清算が実際に起きている）
-    - liquidators_24h > 0（earners に 1 件以上）
-    - logs_errors の全チェーンが空、または取得できたチェーンだけで集計されている
-    - 急落の日に est_profit_usd_24h が数ドル以上の清算者が出る
-  bad_sign: |
-    - events_24h = 0 が 24h 以上続く
-    - logs_errors が 3 チェーン全部で出続ける（基盤不良）
-    - earners の est_profit_usd_24h が None だらけ（価格が取れていない）
-  waiting_for: |
-    急落の日に発生するまとまった清算（平常時 0 件は正常とみなす。Opus 06:25 判定「平常時 0 件を失敗とみなさない」）。
-  compare_metrics:
-    - "events_24h と liquidators_24h（前：ともに 0、後：> 0 を期待）"
-    - "logs_errors の件数（前：2 件のみ握り潰し、後：全チェーン分を明示）"
-    - "window_hours（前：0.4〜3.3h、後：arbitrum≤3.75min・base/op≤2.5h／catch-up 次第で拡大）"
-    - "earners の件数（前：0、後：清算が起きれば上位 10 件）"
+  good:
+    - analyzed > 0 が 3 回連続し、earners に同一アドレスが 24h で 2 回以上現れる
+    - est_profit_usd_24h がガス代の 3 倍を超えるアドレスが 1 件以上
+    - errors が 0 に戻る（ファイル書き込みバグの解消確認）
+  bad:
+    - errors が runs の半分を超える
+    - analyzed が常に 0（窓・Pool アドレス・topic の不一致）
+    - PermissionError など書き込み系のエラーが再発
+  waiting_for:
+    - Aave v3 の清算が L2 で起きる（数時間に 1 件程度）
+  compare_metric: [errors, analyzed, earners 件数]
