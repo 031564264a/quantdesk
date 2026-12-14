@@ -38,7 +38,7 @@ CHAINS = {
     "fraxtal": ("fraxtal", "coingecko:frax-share", 3),
 }
 MIN_PROFIT_USD = 0.5
-MAX_PROFIT_USD = 50000      # これを超える 1 取引は価格の誤り・借入の取り違えとして捨てる
+MAX_PROFIT_USD = 2000       # 15:45：あいかわさん「小口」。1 取引 2,000 ドル超は価格の誤り・借入の取り違えのことがほとんど（検証で 11.9 万ドル→-50 ドル）
 WINDOW = 86400
 STEP_BUDGET_SEC = 50
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -62,7 +62,8 @@ def prices(keys, cache):
             j = {}
         for k in need[i:i + 60]:
             v = j.get(k) or {}
-            cache[k] = (v.get("price"), v.get("decimals"), now)
+            ok = (v.get("confidence") or 0) >= 0.9          # 15:45：信頼度の低い価格（薄いトークン）は使わない
+            cache[k] = (v.get("price") if ok else None, v.get("decimals"), now)
     return cache
 
 
@@ -88,8 +89,12 @@ def tx_profits(chain, block, lname, native_key, pcache):
             tok = lg["address"].lower()
             flows[tok] = flows.get(tok, 0) + (amt if to in wallet else -amt)
             tokens.add(f"{lname}:{tok}")
-        if not flows:
+        val = int(t.get("value") or "0x0", 16)
+        # 15:45（P1・P12）：片側だけの入金（引き出し・借入・ブリッジの受け取り・請求）は「稼ぎ」ではない。
+        # 出ていく物（トークンか、送った ETH）と入ってくるトークンの両方がある取引だけを数える（u_earner_verify の METHOD 2 と同じ考え）
+        if not flows or not any(v > 0 for v in flows.values()) or not (any(v < 0 for v in flows.values()) or val > 0):
             continue
+        flows["__eth_out__"] = -val
         gas_wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
         flows_by_tx[r["transactionHash"]] = (t, flows, gas_wei)
     prices(list(tokens) + [native_key], pcache)
@@ -97,6 +102,8 @@ def tx_profits(chain, block, lname, native_key, pcache):
     out = []
     for h, (t, flows, gas_wei) in flows_by_tx.items():
         usd, priced = 0.0, True
+        eth_out = flows.pop("__eth_out__", 0)
+        usd += eth_out / 1e18 * nat
         for tok, amt in flows.items():
             p, dec, _ = pcache.get(f"{lname}:{tok}", (None, None, 0))
             if p is None or dec is None:
