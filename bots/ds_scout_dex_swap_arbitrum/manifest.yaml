@@ -1,24 +1,30 @@
 name: ds_scout_dex_swap_arbitrum
 kind: scout
 chain: arbitrum
-interval_sec: 1800
-enabled: true
+lanes: [research]
+interval_sec: 900
 caller: ds_scout_dex_swap_arbitrum
-description: Arbitrum の Swap を全トークン増減で測り、アトミック裁定だけを earners にする scout（偽の利益を除去）
+enabled: true
+what: >-
+  Arbitrum の DEX swap ログ（Uniswap v3 Swap と v2 Swap）を research レーンで読み、receipt の全 ERC20 Transfer と
+  ネイティブ残高の実測差から『決済トークンだけが増え、実測ガスを引いてもプラス』の主体だけを機会として数え、earners を返す。
+fix_reason: >-
+  2026-12-14 08:20 の Opus 判定 1〜4（全トークンの差し引き、決済トークンのみ、同ブロック同プールの競争だけを race、1,000 ドル超は suspect）を実装した。
 expectation:
-  hypothesis: 修正前は WETH/USDC の増加だけを見て普通の大口スワップを利益と誤認し、arbitrum で合計 9,798 ドルの偽の利益を出した。全トークン純増を要求すれば偽の利益は消え、本当に round-trip した裁定だけが残る。
-  good_signs:
-    - skipped_other_token が大半を占める（全トークン集計が効いている）
-    - suspect が記録される
-    - earners の 1 件あたり利益が 1,000 ドル未満で現実的
-    - race が won/lost で記録される
-  bad_signs:
-    - earners に 1,000 ドル超の項目が残る
-    - skipped_other_token が 0（集計が効いていない）
-    - est_net_usd が依然として数千ドル
-  waiting_for: 24h で複数の clean な裁定（全トークン純増ゼロ）を観測
-  compare:
-    - {metric: est_net_usd, before: 9798.67, after: 測定中}
-    - {metric: skipped_other_token, before: 0, after: 測定中}
-    - {metric: opportunities, before: 3, after: 測定中}
-    - {metric: suspect_count, before: 未計測, after: 測定中}
+  期待値: 1日で 0〜3 件の本物の循環裁定（1件 0.01〜20 ドル）。earners は 0〜5 件。
+  良い印:
+    - skipped_other_token が candidate_txs の 7 割以上（普通のスワップを裁定と数えていない）
+    - earners の est_profit_usd_24h がすべて 1,000 ドル未満で、evidence_tx を辿ると動いたのが決済トークンだけ
+    - 前回の arbitrum の est_net 9798.67 ドルが 100 ドル未満に落ちる（偽の利益の除去）
+  悪い印:
+    - suspect が 0 件なのに est_net_usd が 1,000 ドル超
+    - unvalued_tokens が毎回 5 件以上（価格が取れず機会を落としている）
+    - errors が 3 以上、または 1 step が 60 秒超
+  待っている出来事:
+    - 同じアドレスが別のブロックでも繰り返しプラス（count_24h が 3 以上）
+    - race が won の機会が 1 件以上（同ブロック同プールで先に出せている）
+  比べる指標:
+    est_net_usd: 前 9798.67 → 後 ?（0〜100 に収まること）
+    skipped_other_token_ratio: 前 0 → 後 ?（0.7 以上）
+    earners_max_usd: 前 8121.71 → 後 ?（1000 未満）
+    errors: 前 0 → 後 ?
