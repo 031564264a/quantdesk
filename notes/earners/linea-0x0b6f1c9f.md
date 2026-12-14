@@ -1,4 +1,4 @@
-# linea 0x0b6f1c9f19a54484506bae6185ebcbb82747799d（scout: ds_scout_dex_swap_newchains、2026-12-14 11:10 JST 更新）
+# linea 0x0b6f1c9f19a54484506bae6185ebcbb82747799d（scout: ds_scout_dex_swap_newchains、2026-12-14 11:11 JST 更新）
 
 - 手口：multi-hop DEX swap（Swap ログ 7 件の tx）。利益＝tx.from のネイティブ残高増分＋ERC20 Transfer 純増×価格−実測ガス（呼び出し先 None）
 - 直近24時間：3 回、推定利益 3722.300433 ドル、平均ガス代 0.227091 ドル
