@@ -1,181 +1,146 @@
-'''ds_arb_paper_polygon（fix）：Polygon の V2 DEX（QuickSwap/SushiSwap）間で
-同一通貨ペアの価格差を読み、$0.50 取引の gross / fees / gas / net を機会ごとに出す paper 単位。
-送信・署名・鍵・ファイル操作はしない。中継 paper レーンの eth_call だけを使う。
-根拠：notes/earners/ethereum-0xb03fb581.md（multi-hop DEX swap の稼ぎ手）を Polygon の V2 fork に移植。'''
-import requests
+"""ds_arb_paper_polygon（fix）：Polygon の Uniswap V2 互換ルーター間の裁定を paper で測る。
 
-INTERVAL_SEC = 300
+判定役（notes/judge/latest.md 12:20）の指示に対応し、利益が出なかった候補でも
+gross_usd / fees_usd / gas_usd / net_usd を opps に必ず残す（runs 16・機会 0 の原因を見るため）。
+価格は router.getAmountsOut（AMM 手数料込みの実見積もり）で取り、USDC→X（安い方）→X→USDC（高い方）
+の往復で実現する USDC 純増を出す。ガスは中継の eth_gasPrice × 概算ガス単価 × POL 実価格（api.llama.fi）。
+自己完結。送信・署名・鍵・ファイル操作は一切しない。
+"""
+
+import requests
+from eth_abi import encode, decode
+
+INTERVAL_SEC = 600
 ENABLED = True
 
-RELAY = 'http://127.0.0.1:8545'
-CHAIN = 'polygon'
-CALLER = 'ds_arb_paper_polygon'
-
+RELAY = "http://127.0.0.1:8545"
+NAME = "ds_arb_paper_polygon"
+CHAIN = "polygon"
 TRADE_USD = 0.5
-FEE_PER_LEG = 0.003
-GAS_UNITS = 250000
-GAP_MIN = 0.0002
+ROUND_TRIP_GAS = 400000  # V2 ルーター往復（2 swap）の概算ガス
 
-SEL_GETPAIR = '0xe6a43905'
-SEL_RESERVES = '0x0902f1ac'
+USDC = "0x2791Bca1f2de4661ED88A30C99A7a9449Aa84174"  # USDC.e（6 桁）
 
 TOKENS = {
-    'WMATIC': ('0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270', 18),
-    'WETH': ('0x7ceb23fd6c0ad59e62ac25578270cff1b9f619', 18),
-    'USDC': ('0x2791bca1f2de4661ed88a30c99a7a9449aa84174', 6),
-    'USDT': ('0xc2132d05d31c914a87c6611c10748aeb04b58e8f', 6),
+    "WETH": "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619",
+    "WPOL": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
+    "USDT": "0xc2132D05D31c914a87C6611C10748AEb04B58e8F",
 }
-DEXES = {
-    'quickswap': '0x5757371414417b8c6caad45baef941abc7d3ab32',
-    'sushiswap': '0xc35dadb65012ec5796536bd9864ed8773abc74c4',
+
+ROUTERS = {
+    "quickswap": "0xa5E0829CaCEd8fFDD4De3c43696c57F7D7A678ff",
+    "sushi": "0x1b02dA8Cb0d097eB8D57A175b88c7D8b47997506",
 }
-PAIRS = [('WETH', 'USDC'), ('WETH', 'USDT'), ('WMATIC', 'USDC'), ('WMATIC', 'USDT')]
+
+WPOL = "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270"
+SEL_GET_AMOUNTS_OUT = "d06ca61f"  # getAmountsOut(uint256,address[])
 
 
-def _rpc(method, params):
+def rpc(method, params):
     r = requests.post(
-        RELAY + '/paper/' + CHAIN,
-        json={'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params},
-        headers={'X-QD-Caller': CALLER},
+        f"{RELAY}/paper/{CHAIN}",
+        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+        headers={"X-QD-Caller": NAME},
         timeout=20,
-    )
-    j = r.json()
-    if 'result' not in j:
-        raise RuntimeError(str(j.get('error'))[:140])
-    return j['result']
+    ).json()
+    if "result" not in r:
+        raise ValueError(r.get("error"))
+    return r["result"]
 
 
-def _call(to, data):
-    return _rpc('eth_call', [{'to': to, 'data': data}, 'latest'])
-
-
-def _addr_arg(a):
-    return a[2:].lower().rjust(64, '0')
-
-
-def _word(res, i):
-    if not res:
-        return 0
-    b = res[2:]
-    seg = b[i * 64:(i + 1) * 64]
-    if len(seg) < 64:
-        return 0
-    return int(seg, 16)
-
-
-def _get_pair(factory, ta, tb):
-    res = _call(factory, SEL_GETPAIR + _addr_arg(ta) + _addr_arg(tb))
-    if not res or res == '0x' or len(res) < 66:
+def get_amounts_out(router, amount_in, path):
+    """router.getAmountsOut(amount_in, path) の実見積もり（AMM 手数料込み）。最終出力量を返す。"""
+    data = "0x" + SEL_GET_AMOUNTS_OUT + encode(["uint256", "address[]"], [int(amount_in), path]).hex()
+    res = rpc("eth_call", [{"to": router, "data": data}, "latest"])
+    if not res or res == "0x":
         return None
-    w = res[2:66]
-    if int(w, 16) == 0:
+    try:
+        return int(decode(["uint256[]"], bytes.fromhex(res[2:]))[0][-1])
+    except Exception:  # noqa: BLE001
         return None
-    return '0x' + w[-40:].lower()
 
 
-def _price_usd(pair, a_addr, a_dec, b_addr, b_dec):
-    res = _call(pair, SEL_RESERVES)
-    r0, r1 = _word(res, 0), _word(res, 1)
-    if r0 == 0 or r1 == 0:
-        return None
-    if int(a_addr, 16) < int(b_addr, 16):
-        ra, rb = r0, r1
-    else:
-        ra, rb = r1, r0
-    ha = ra / (10 ** a_dec)
-    hb = rb / (10 ** b_dec)
-    if ha == 0:
-        return None
-    return hb / ha
+def pol_usd_price():
+    coin = f"polygon:{WPOL}"
+    try:
+        j = requests.get(f"https://coins.llama.fi/prices/current/{coin}", timeout=15).json()
+        return float(j["coins"][coin]["price"])
+    except Exception:  # noqa: BLE001
+        return 0.4
 
 
 def step(state):
     errors = 0
     opps = []
-    pools_seen = 0
-    pol_usd = None
+    opportunities = 0
+    positive = 0
+    est_net = 0.0
+
     try:
-        gas_wei = int(_rpc('eth_gasPrice', []), 16)
-    except Exception:
-        gas_wei = 30 * 10 ** 9
+        gas_gwei = int(rpc("eth_gasPrice", []), 16) / 1e9
+    except Exception:  # noqa: BLE001
+        gas_gwei = 30.0
         errors += 1
-    try:
-        detect_block = int(_rpc('eth_blockNumber', []), 16)
-    except Exception:
-        detect_block = None
-        errors += 1
+    pol_usd = pol_usd_price()
+    gas_usd = gas_gwei * 1e-9 * ROUND_TRIP_GAS * pol_usd
 
-    prices = {}
-    for dex, factory in DEXES.items():
-        prices[dex] = {}
-        for vol, stab in PAIRS:
-            va, vd = TOKENS[vol]
-            sa, sd = TOKENS[stab]
-            try:
-                pair = _get_pair(factory, va, sa)
-                if not pair:
-                    continue
-                pr = _price_usd(pair, va, vd, sa, sd)
-                if pr is None or pr <= 0:
-                    continue
-                prices[dex][(vol, stab)] = pr
-                pools_seen += 1
-                if vol == 'WMATIC' and pol_usd is None:
-                    pol_usd = pr
-            except Exception:
-                errors += 1
+    amount_in = int(TRADE_USD * 1_000_000)  # USDC 6 桁 = 0.5 ドル
+    best_gap = None
 
-    if pol_usd is None:
-        pol_usd = 0.4
-    gas_usd = GAS_UNITS * gas_wei * pol_usd / 1e18
-    fees = TRADE_USD * FEE_PER_LEG * 2.0
-
-    for vol, stab in PAIRS:
-        got = {}
-        for dex in DEXES:
-            p = prices[dex].get((vol, stab))
-            if p:
-                got[dex] = p
-        if len(got) < 2:
+    for name, tok in TOKENS.items():
+        try:
+            a = get_amounts_out(ROUTERS["quickswap"], amount_in, [USDC, tok])
+            b = get_amounts_out(ROUTERS["sushi"], amount_in, [USDC, tok])
+        except Exception:  # noqa: BLE001
+            errors += 1
             continue
-        low_dex = min(got, key=got.get)
-        high_dex = max(got, key=got.get)
-        p_low, p_high = got[low_dex], got[high_dex]
-        if p_low <= 0:
+        if a is None or b is None:
+            errors += 1
             continue
-        gap = (p_high - p_low) / p_low
-        if gap < GAP_MIN:
+        # X がより多く出る方で買い、もう一方で売り戻す
+        if a >= b:
+            buy, sell = "quickswap", "sushi"
+            x_out = a
+            back = get_amounts_out(ROUTERS["sushi"], x_out, [tok, USDC])
+        else:
+            buy, sell = "sushi", "quickswap"
+            x_out = b
+            back = get_amounts_out(ROUTERS["quickswap"], x_out, [tok, USDC])
+        if back is None:
+            errors += 1
             continue
-        gross = TRADE_USD * gap
-        net = gross - fees - gas_usd
-        opps.append({
-            'pair': vol + '/' + stab,
-            'buy_dex': low_dex,
-            'sell_dex': high_dex,
-            'buy_price': round(p_low, 4),
-            'sell_price': round(p_high, 4),
-            'gap_pct': round(gap * 100, 4),
-            'gross_usd': round(gross, 6),
-            'fees_usd': round(fees, 6),
-            'gas_usd': round(gas_usd, 6),
-            'net_usd': round(net, 6),
-            'race': 'unknown',
-            'detect_block': detect_block,
-            'winner_block': None,
-        })
+        gross_usd = (back - amount_in) / 1e6  # USDC 建て。AMM 手数料は見積もりに込み
+        net_usd = gross_usd - gas_usd
+        gap_pct = round(gross_usd / TRADE_USD * 100, 4)
+        cand = {
+            "pair": f"USDC/{name}",
+            "buy_dex": buy,
+            "sell_dex": sell,
+            "gap_pct": gap_pct,
+            "gross_usd": round(gross_usd, 6),
+            "fees_usd": 0.0,  # getAmountsOut に AMM 手数料が含まれる
+            "gas_usd": round(gas_usd, 6),
+            "net_usd": round(net_usd, 6),
+        }
+        opps.append(cand)
+        if best_gap is None or gap_pct > best_gap:
+            best_gap = gap_pct
+        if gross_usd > 1e-9:
+            opportunities += 1
+            est_net += net_usd
+            if net_usd > 0:
+                positive += 1
 
-    opps.sort(key=lambda o: o['net_usd'], reverse=True)
-    total_net = round(sum(o['net_usd'] for o in opps), 6)
-    positive = sum(1 for o in opps if o['net_usd'] > 0)
+    opps.sort(key=lambda c: c["net_usd"], reverse=True)
     return {
-        'errors': errors,
-        'opportunities': len(opps),
-        'est_net_usd': total_net,
-        'positive': positive,
-        'pools_seen': pools_seen,
-        'pol_usd': round(pol_usd, 4),
-        'gas_gwei': round(gas_wei / 1e9, 4),
-        'gas_usd_per_arb': round(gas_usd, 6),
-        'trade_usd': TRADE_USD,
-        'opps': opps,
+        "errors": errors,
+        "opportunities": opportunities,
+        "est_net_usd": round(est_net, 6),
+        "positive": positive,
+        "best_gap_pct": best_gap,
+        "gas_usd_per_arb": round(gas_usd, 6),
+        "gas_gwei": round(gas_gwei, 4),
+        "pol_usd": round(pol_usd, 4),
+        "trade_usd": TRADE_USD,
+        "opps": opps[:6],
     }
