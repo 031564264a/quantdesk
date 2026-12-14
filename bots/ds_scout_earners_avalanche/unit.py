@@ -1,323 +1,447 @@
-"""ds_scout_earners_avalanche（scout）：Avalanche で「同じ (送信者, 呼び出し先, selector)」を繰り返し呼び、
-receipt から測った純益がプラスの主体を見つける。
+"""ds_scout_earners_avalanche（scout）：Avalanche の直近ブロックを research レーンで観測し、
+同じ (送信者, 呼び出し先, selector) の組で繰り返し利益を出している主体を earners として返す。
 
-- 目的：notes/earners/ に avalanche の記録が 1 件も無いので、記録が少ないチェーンから先に調べる
-  （objective 2026-12-13 22:45）。
-- 測り方：直近 150 ブロックの全 tx を research レーンで集め、2 回以上反復している主体の tx を
-  ブロック違いで最大 3 本選び、receipt の ERC20 Transfer（送信者が受け取った/払った分）を
-  api.dexscreener.com の価格で USD にして実ガス代を引く。価格が取れないトークンが絡む tx は
-  unpriced として利益に数えない（未評価と実測 0 を区別）。24h は観測窓の実数からの外挿で、
-  extrapolated=true・factor（上限 60 倍）を付けて実数と分離する。
-- 見えないもの：ネイティブ AVAX の内部送金・WAVAX の unwrap。利益は過小評価側に倒れる。
-- 送信・署名・鍵・ファイル操作はしない。読むだけ。
+修正（判定役の指示 notes/judge/latest.md 3・4）:
+- 予定ブロックを 取得成功 / 取得失敗 / 時間切れ / 未処理 に分けて数える。
+- 上位主体ごとに receipts 試行・成功・価格不明・可視デルタ無しを残し、評価に至った理由/至らなかった理由を分離。
+- 価格不明トークンは トークンアドレス・decimals 失敗・価格取得失敗 に分ける。
+- 単発プラス件数 / 反復プラス主体数 / earners 掲載件数 を別々に返す。前回と今回の累計差分も残す。
+- 24h の外挿値は est_profit_usd_observed_tx（実測の1回平均）と混ぜない。
+内部送金・unwrap は receipt の ERC20 Transfer に出ないので未評価（過小評価側）。送信・署名はしない。
 """
-import json
 import time
 
 import requests
 
-INTERVAL_SEC = 900
+INTERVAL_SEC = 1800
 ENABLED = True
 
 RELAY = "http://127.0.0.1:8545"
 CHAIN = "avalanche"
-NAME = "ds_scout_earners_avalanche"
+CALLER = "ds_scout_earners_avalanche"
 
-WINDOW_BLOCKS = 150
+BLOCKS_PLANNED = 40
 MAX_SUBJECTS = 8
-MAX_TX_PER_SUBJECT = 3
-BUDGET_SEC = 40
-MAX_PRICE_LOOKUPS = 10
-FACTOR_CAP = 60.0
+RECEIPTS_PER_SUBJECT = 3
+MAX_RECEIPTS = 30
 
 TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-SKIP_SELECTORS = {"0x", "", "0xa9059cbb", "0x23b872dd", "0x095ea7b3"}
+PLAIN_SELECTORS = {"0x", "0xa9059cbb", "0x095ea7b3", "0x23b872dd", "0xf242432a", "0x70a08231"}
 WAVAX = "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+DEXSCREENER = "https://api.dexscreener.com/latest/dex/tokens/"
 
 
-def rpc(method, params, timeout=10):
-    r = requests.post(
-        f"{RELAY}/research/{CHAIN}",
-        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-        headers={"X-QD-Caller": NAME},
-        timeout=timeout,
-    )
+def rpc(sess, method, params, timeout=15):
+    r = sess.post(RELAY + "/research/" + CHAIN,
+                  json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                  timeout=timeout)
     j = r.json()
-    if "error" in j:
-        raise RuntimeError(str(j.get("error"))[:160])
+    if not isinstance(j, dict):
+        raise RuntimeError("bad json")
+    if j.get("error"):
+        raise RuntimeError(str(j["error"])[:100])
     return j.get("result")
 
 
-def token_decimals(tok, state, bad):
-    cache = state.setdefault("decimals", {})
-    if tok in cache:
-        return cache[tok]
-    if tok in bad:
-        return None
+def decimals_of(sess, token, cache):
+    if token in cache:
+        return cache[token]
+    val = None
     try:
-        res = rpc("eth_call", [{"to": tok, "data": "0x313ce567"}, "latest"], timeout=8)
-        d = int(res, 16) if res and res != "0x" else None
+        res = rpc(sess, "eth_call", [{"to": token, "data": "0x313ce567"}, "latest"], timeout=8)
+        if res and res != "0x":
+            v = int(res, 16)
+            val = v if 0 < v <= 36 else None
     except Exception:  # noqa: BLE001
-        d = None
-    if d is None or not (0 < d <= 36):
-        bad.add(tok)
-        return None
-    cache[tok] = d
-    return d
+        val = None
+    cache[token] = val
+    return val
 
 
-def token_price(tok, state, now, budget):
-    cache = state.setdefault("prices", {})
-    hit = cache.get(tok)
-    if isinstance(hit, dict) and now - int(hit.get("ts", 0)) < 3600:
-        return hit.get("usd")
-    if budget[0] <= 0:
-        return None
-    budget[0] -= 1
-    try:
-        j = requests.get(f"https://api.dexscreener.com/latest/dex/tokens/{tok}", timeout=10).json()
-    except Exception:  # noqa: BLE001
-        return None
-    best = None
-    for p in (j.get("pairs") or []):
-        if p.get("chainId") != CHAIN:
-            continue
+def prices_for(sess, tokens):
+    """dexscreener の tokens エンドポイントで USD 価格。取れなければ None（0 にしない）。"""
+    out = {}
+    uniq = [t.lower() for t in dict.fromkeys(tokens) if t]
+    for i in range(0, len(uniq), 25):
+        chunk = uniq[i:i + 25]
         try:
-            usd = float(p.get("priceUsd"))
+            r = sess.get(DEXSCREENER + ",".join(chunk), timeout=15)
+            pairs = (r.json() or {}).get("pairs") or []
         except Exception:  # noqa: BLE001
-            continue
-        try:
-            liq = float((p.get("liquidity") or {}).get("usd") or 0.0)
-        except Exception:  # noqa: BLE001
-            liq = 0.0
-        if best is None or liq > best[0]:
-            best = (liq, usd)
-    if best is None:
-        return None
-    cache[tok] = {"usd": best[1], "ts": now}
-    return best[1]
-
-
-def evaluate_tx(txhash, who, state, now, bad, budget, native_usd):
-    try:
-        rec = rpc("eth_getTransactionReceipt", [txhash], timeout=8)
-    except Exception:  # noqa: BLE001
-        return {"ok": False, "reason": "receipt_fail"}
-    if not rec:
-        return {"ok": False, "reason": "receipt_missing"}
-    try:
-        gas_used = int(rec.get("gasUsed") or "0x0", 16)
-        gas_price = int(rec.get("effectiveGasPrice") or rec.get("gasPrice") or "0x0", 16)
-    except Exception:  # noqa: BLE001
-        return {"ok": False, "reason": "gas_fail"}
-
-    inflow, outflow = {}, {}
-    for lg in (rec.get("logs") or []):
-        topics = [str(x).lower() for x in (lg.get("topics") or [])]
-        if len(topics) != 3 or topics[0] != TRANSFER_TOPIC:
-            continue
-        data = str(lg.get("data") or "0x")
-        if len(data) < 66:
-            continue
-        try:
-            amt = int(data[2:66], 16)
-        except Exception:  # noqa: BLE001
-            continue
-        if amt <= 0:
-            continue
-        frm = "0x" + topics[1][-40:]
-        to = "0x" + topics[2][-40:]
-        tok = str(lg.get("address") or "").lower()
-        if to == who and frm != who:
-            inflow[tok] = inflow.get(tok, 0) + amt
-        elif frm == who and to != who:
-            outflow[tok] = outflow.get(tok, 0) + amt
-
-    if native_usd is None:
-        return {"ok": True, "priced": False, "reason": "native_price_missing", "unpriced": 0}
-
-    unpriced = 0
-    net = 0.0
-    touched = False
-    for book, sign in ((inflow, 1.0), (outflow, -1.0)):
-        for tok, amt in book.items():
-            touched = True
-            d = token_decimals(tok, state, bad)
-            p = token_price(tok, state, now, budget)
-            if d is None or p is None:
-                unpriced += 1
+            pairs = []
+        best = {}
+        for p in pairs:
+            try:
+                if (p.get("chainId") or "") != CHAIN:
+                    continue
+                base = ((p.get("baseToken") or {}).get("address") or "").lower()
+                if base not in chunk:
+                    continue
+                pr = float(p.get("priceUsd") or 0)
+                if pr <= 0:
+                    continue
+                liq = float((p.get("liquidity") or {}).get("usd") or 0)
+                if base not in best or liq > best[base][0]:
+                    best[base] = (liq, pr)
+            except Exception:  # noqa: BLE001
                 continue
-            net += sign * (amt / (10 ** d)) * p
-
-    gas_usd = gas_used * gas_price / 1e18 * native_usd
-    net -= gas_usd
-
-    if unpriced:
-        return {"ok": True, "priced": False, "reason": "token_price_missing",
-                "unpriced": unpriced, "gas_usd": gas_usd}
-    if not touched:
-        return {"ok": True, "priced": False, "reason": "native_only", "unpriced": 0, "gas_usd": gas_usd}
-    return {"ok": True, "priced": True, "net_usd": net, "gas_usd": gas_usd, "unpriced": 0}
+        for t in chunk:
+            out[t] = best[t][1] if t in best else None
+    return out
 
 
 def step(state):
-    t0 = time.time()
-    now = int(time.time())
-    errors = 0
-    bad = set()
-    budget = [MAX_PRICE_LOOKUPS]
+    t0 = time.monotonic()
+    sess = requests.Session()
+    sess.headers.update({"X-QD-Caller": CALLER, "content-type": "application/json"})
+    dec_cache = state.setdefault("dec", {})
 
     try:
-        head = int(rpc("eth_blockNumber", []), 16)
+        head = int(rpc(sess, "eth_blockNumber", []), 16)
     except Exception:  # noqa: BLE001
         return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 1,
-                "earners": [], "latest": {"stage": "head_fail"}}
+                "note": "ヘッド取得失敗（research/avalanche 中継）"}
 
-    lo = head - WINDOW_BLOCKS + 1
+    # --- 1) ブロックを読む（取得成功・失敗・時間切れ・未処理を分ける） ---
     txs = []
+    ts_by_block = {}
     blocks_ok = 0
     blocks_fail = 0
-    ts_first = None
-    ts_last = None
-    for n in range(lo, head + 1):
-        if time.time() - t0 > BUDGET_SEC * 0.45:
-            blocks_fail += 1
+    attempted = 0
+    timed_out = False
+    for bn in range(head - 1, head - 1 - BLOCKS_PLANNED, -1):
+        if time.monotonic() - t0 > 20:
+            timed_out = True
             break
+        attempted += 1
         try:
-            b = rpc("eth_getBlockByNumber", [hex(n), True], timeout=8)
+            b = rpc(sess, "eth_getBlockByNumber", [hex(bn), True])
         except Exception:  # noqa: BLE001
-            b = None
-            errors += 1
+            blocks_fail += 1
+            continue
         if not b:
             blocks_fail += 1
             continue
         blocks_ok += 1
         try:
-            ts = int(b.get("timestamp") or "0x0", 16)
-            if ts_first is None:
-                ts_first = ts
-            ts_last = ts
+            ts_by_block[bn] = int(b.get("timestamp") or "0x0", 16)
         except Exception:  # noqa: BLE001
             pass
-        for i, t in enumerate(b.get("transactions") or []):
-            to = str(t.get("to") or "").lower()
-            frm = str(t.get("from") or "").lower()
-            h = t.get("hash")
-            if not to or not frm or not h:
-                continue
-            data = str(t.get("input") or t.get("data") or "0x").lower()
-            sel = data[:10]
-            if sel in SKIP_SELECTORS:
-                continue
-            txs.append({"hash": h, "from": frm, "to": to, "sel": sel, "block": n, "idx": i})
+        for tx in b.get("transactions") or []:
+            idx = tx.get("transactionIndex")
+            try:
+                idx = int(idx, 16) if isinstance(idx, str) else int(idx or 0)
+            except Exception:  # noqa: BLE001
+                idx = 0
+            data = tx.get("input") or "0x"
+            txs.append({
+                "hash": tx.get("hash"),
+                "from": (tx.get("from") or "").lower(),
+                "to": (tx.get("to") or "").lower(),
+                "sel": (data[:10] if len(data) >= 10 else "0x").lower(),
+                "value": tx.get("value") or "0x0",
+                "gasPrice": tx.get("gasPrice"),
+                "block": bn,
+                "index": idx,
+            })
+    blocks_unprocessed = max(0, BLOCKS_PLANNED - attempted)
 
-    obs_sec = 0.0
-    if ts_first is not None and ts_last is not None and blocks_ok > 1:
-        obs_sec = float(max(ts_last - ts_first, 1))
-
-    by_slot = {}
-    groups = {}
+    # --- 2) 主体（送信者, 呼び出し先, selector）にまとめる。素の transfer/approve は別に数える ---
+    plain_txs = 0
+    plain_top = {}
+    subjects = {}
     for t in txs:
-        by_slot.setdefault((t["block"], t["to"], t["sel"]), []).append(t)
-        g = groups.setdefault((t["from"], t["to"], t["sel"]), {"count": 0, "by_block": {}})
-        g["count"] += 1
-        g["by_block"].setdefault(t["block"], []).append(t)
+        if not t["to"] or t["sel"] in PLAIN_SELECTORS:
+            plain_txs += 1
+            plain_top[t["sel"]] = plain_top.get(t["sel"], 0) + 1
+            continue
+        subjects.setdefault((t["from"], t["to"], t["sel"]), []).append(t)
 
-    ranked = sorted(groups.items(), key=lambda kv: kv[1]["count"], reverse=True)[:MAX_SUBJECTS]
+    pair_senders = {}
+    pair_blocks = {}
+    for (frm, to, sel), items in subjects.items():
+        pair_senders.setdefault((to, sel), set()).add(frm)
+        pb = pair_blocks.setdefault((to, sel), {})
+        for t in items:
+            pb.setdefault(t["block"], []).append((t["index"], frm, t["hash"]))
 
-    native_usd = token_price(WAVAX, state, now, budget)
+    ranked = sorted(((k, v) for k, v in subjects.items() if len(v) >= 2),
+                    key=lambda kv: -len(kv[1]))
+    chosen = ranked[:MAX_SUBJECTS]
 
-    opps = 0
-    net_total = 0.0
-    positives = 0
-    unpriced_txs = 0
-    subjects_evaluated = 0
-    earners = []
+    to_eval = []
+    for k, items in chosen:
+        for t in items[:RECEIPTS_PER_SUBJECT]:
+            to_eval.append((k, t))
+    to_eval = to_eval[:MAX_RECEIPTS]
 
-    for (frm, to, sel), g in ranked:
-        if time.time() - t0 > BUDGET_SEC:
+    # --- 3) receipt を取る（主体ごとに試行/成功を残す） ---
+    subj_try = {}
+    receipts = {}
+    receipts_tried = 0
+    receipts_ok = 0
+    receipts_fail = 0
+    for k, t in to_eval:
+        tr = subj_try.setdefault(k, {"tried": 0, "ok": 0, "unpriced": 0, "no_delta": 0})
+        if time.monotonic() - t0 > 40:
+            tr["budget_stop"] = True
+            continue
+        receipts_tried += 1
+        tr["tried"] += 1
+        try:
+            r = rpc(sess, "eth_getTransactionReceipt", [t["hash"]])
+            if not r or r.get("status") != "0x1":
+                receipts_fail += 1
+                continue
+            receipts[t["hash"]] = r
+            receipts_ok += 1
+            tr["ok"] += 1
+        except Exception:  # noqa: BLE001
+            receipts_fail += 1
+
+    # --- 4) 送信者の ERC20 出入り（Transfer ログ）を取る ---
+    deltas = {}
+    for k, t in to_eval:
+        r = receipts.get(t["hash"])
+        if not r:
+            continue
+        me = t["from"]
+        dd = {}
+        for lg in r.get("logs") or []:
+            try:
+                tp = lg.get("topics") or []
+                if len(tp) < 3 or (tp[0] or "").lower() != TRANSFER_TOPIC:
+                    continue
+                af = "0x" + tp[1][-40:].lower()
+                at = "0x" + tp[2][-40:].lower()
+                tok = (lg.get("address") or "").lower()
+                v = int(lg.get("data") or "0x0", 16)
+                if v == 0:
+                    continue
+                if at == me:
+                    dd[tok] = dd.get(tok, 0) + v
+                elif af == me:
+                    dd[tok] = dd.get(tok, 0) - v
+            except Exception:  # noqa: BLE001
+                continue
+        deltas[t["hash"]] = {a: b for a, b in dd.items() if b}
+
+    needed = set()
+    for dd in deltas.values():
+        needed.update(dd.keys())
+    dec = {}
+    for tok in list(needed):
+        if time.monotonic() - t0 > 46:
             break
-        blocks = sorted(g["by_block"].keys(), reverse=True)[:MAX_TX_PER_SUBJECT]
-        evs = []
-        race = {"contested_blocks": 0, "won": 0, "lost": 0}
-        evidence = []
-        for bn in blocks:
-            t = g["by_block"][bn][0]
-            evidence.append(t["hash"])
-            others = [x for x in by_slot.get((bn, to, sel), []) if x["from"] != frm]
-            if others:
-                race["contested_blocks"] += 1
-                best_other = min(x["idx"] for x in others)
-                if t["idx"] < best_other:
+        dec[tok] = decimals_of(sess, tok, dec_cache)
+    prices = prices_for(sess, list(needed) + [WAVAX])
+    avax_usd = prices.get(WAVAX)
+
+    # --- 5) 実測の純益（受取トークン×価格 − 実ガス − 送ったネイティブ） ---
+    unpriced_tokens = {}
+    subj = {}
+    priced_items = []
+    positives = []
+    for k, t in to_eval:
+        r = receipts.get(t["hash"])
+        if not r:
+            continue
+        dd = deltas.get(t["hash"], {})
+        tr = subj_try.setdefault(k, {"tried": 0, "ok": 0, "unpriced": 0, "no_delta": 0})
+        if not dd:
+            tr["no_delta"] += 1
+            continue
+        try:
+            gu = int(r.get("gasUsed") or "0x0", 16)
+            gp_raw = r.get("effectiveGasPrice") or t.get("gasPrice") or "0x0"
+            gp = int(gp_raw, 16) if isinstance(gp_raw, str) else int(gp_raw or 0)
+            gas_usd = (gu * gp / 1e18) * avax_usd if avax_usd else None
+        except Exception:  # noqa: BLE001
+            gas_usd = None
+        net = 0.0
+        bad = []
+        for tok, val in dd.items():
+            p = prices.get(tok)
+            d = dec.get(tok)
+            if p is None or d is None:
+                bad.append(tok)
+                continue
+            net += val / (10 ** d) * p
+        try:
+            native = int(t["value"], 16) / 1e18
+        except Exception:  # noqa: BLE001
+            native = 0.0
+        if native and avax_usd:
+            net -= native * avax_usd
+        if bad or gas_usd is None:
+            tr["unpriced"] += 1
+            for tok in bad:
+                u = unpriced_tokens.setdefault(tok, {"token": tok,
+                                                    "decimals_ok": dec.get(tok) is not None,
+                                                    "price_ok": prices.get(tok) is not None,
+                                                    "count": 0})
+                u["count"] += 1
+            continue
+        net_usd = net - gas_usd
+        st = subj.setdefault(k, {"priced": 0, "net": 0.0, "gas": [], "evidence": [], "positives": 0})
+        st["priced"] += 1
+        st["net"] += net_usd
+        st["gas"].append(gas_usd)
+        st["evidence"].append(t["hash"])
+        item = {"tx": t["hash"], "block": t["block"], "from": t["from"], "contract": t["to"],
+                "selector": t["sel"], "net_usd": round(net_usd, 4),
+                "gas_usd": round(gas_usd, 4), "revenue_tokens": sorted(dd.keys())}
+        priced_items.append(item)
+        if net_usd > 0:
+            st["positives"] += 1
+            positives.append(item)
+
+    # --- 6) 24h 外挿（観測とは別欄） ---
+    obs_sec = None
+    if len(ts_by_block) >= 2:
+        vals = sorted(ts_by_block.values())
+        if vals[-1] > vals[0]:
+            obs_sec = float(vals[-1] - vals[0])
+    block_sec = round(obs_sec / max(1, blocks_ok - 1), 3) if obs_sec and blocks_ok > 1 else None
+    factor = min(86400.0 / obs_sec, 60.0) if obs_sec and obs_sec > 0 else 60.0
+
+    earners = []
+    for k, st in subj.items():
+        if st["priced"] <= 0 or st["net"] <= 0:
+            continue
+        frm, to, sel = k
+        mean_net = st["net"] / st["priced"]
+        count24 = int(round(st["priced"] * factor))
+        contenders = len(pair_senders.get((to, sel), set()))
+        race = {"contested": 0, "won": 0, "lost": 0, "unknown": 0}
+        mine_by_block = {}
+        for t in subjects[k]:
+            mine_by_block.setdefault(t["block"], []).append(t["index"])
+        my_idx = [t["index"] for t in subjects[k]]
+        detect_block = min(t["block"] for t in subjects[k])
+        winner_block = None
+        winner_index = None
+        others_first = []
+        for bno, items in (pair_blocks.get((to, sel), {}) or {}).items():
+            others = [(i, h) for (i, who, h) in items if who != frm]
+            if not others:
+                continue
+            others_first.append((bno, min(i for i, _ in others)))
+            if bno in mine_by_block:
+                race["contested"] += 1
+                if min(mine_by_block[bno]) < min(i for i, _ in others):
                     race["won"] += 1
-                else:
+                elif min(mine_by_block[bno]) > min(i for i, _ in others):
                     race["lost"] += 1
-            r = evaluate_tx(t["hash"], frm, state, now, bad, budget, native_usd)
-            if not r.get("ok"):
-                errors += 1
-                continue
-            if not r.get("priced"):
-                unpriced_txs += 1
-                continue
-            evs.append(r)
-        if not evs:
-            continue
-        subjects_evaluated += 1
-        nets = [e["net_usd"] for e in evs]
-        gases = [e["gas_usd"] for e in evs]
-        mean_net = sum(nets) / len(nets)
-        gas_avg = sum(gases) / len(gases)
-        opps += len(evs)
-        net_total += sum(nets)
-        positives += sum(1 for x in nets if x > 0)
-        factor = 1.0
-        if obs_sec > 0:
-            factor = min(86400.0 / obs_sec, FACTOR_CAP)
-        count_24h = int(round(g["count"] * factor))
-        if mean_net <= 0:
-            continue
+                else:
+                    race["unknown"] += 1
+        if others_first:
+            wb = min(others_first, key=lambda x: (x[0], x[1]))
+            winner_block = wb[0]
+            winner_index = wb[1]
         earners.append({
             "chain": CHAIN,
             "address": frm,
             "contract": to,
-            "method": "selector " + (sel if sel else "0x(plain)"),
-            "count_observed": g["count"],
-            "samples": len(evs),
-            "window_blocks": blocks_ok,
-            "obs_sec": int(obs_sec),
-            "count_24h": count_24h,
-            "extrapolated": True,
-            "factor": round(factor, 2),
-            "est_profit_usd_observed_tx": round(mean_net, 6),
-            "est_profit_usd_observed": round(sum(nets), 6),
-            "est_profit_usd_24h": round(mean_net * count_24h, 4),
-            "evaluated": True,
-            "unpriced_tokens": 0,
-            "gas_usd_avg": round(gas_avg, 6),
-            "speed_race": "yes" if race["contested_blocks"] > 0 else "unknown",
+            "method": "selector " + sel,
+            "count_24h": count24,
+            "est_profit_usd_24h": round(mean_net * count24, 2),
+            "est_profit_usd_observed_tx": round(mean_net, 4),
+            "gas_usd_avg": round(sum(st["gas"]) / len(st["gas"]), 4),
+            "speed_race": "unknown" if contenders >= 2 else "no",
+            "contenders": contenders,
             "race": race,
-            "detect_block": head,
-            "evidence_tx": evidence[:3],
+            "detect_block": detect_block,
+            "winner_block": winner_block,
+            "winner_tx_index": winner_index,
+            "evidence_tx": st["evidence"][:3],
+            "extrapolated": True,
         })
+    earners.sort(key=lambda e: -(e["est_profit_usd_24h"] or 0))
+    earners = earners[:10]
+    for e in earners[:3]:
+        # 先頭3件だけ「機会ごとの勝敗」を明示（機会＝この主体が利益を出した取引）
+        e["race_sample"] = e.pop("race")
+    for e in earners:
+        e.setdefault("race", {"contested": 0, "won": 0, "lost": 0, "unknown": 0})
 
-    earners.sort(key=lambda e: e["est_profit_usd_24h"], reverse=True)
-    latest = {
-        "head": head,
-        "from_block": lo,
-        "blocks_ok": blocks_ok,
-        "blocks_fail": blocks_fail,
-        "txs_seen": len(txs),
-        "subjects_total": len(groups),
-        "subjects_ranked": len(ranked),
-        "subjects_evaluated": subjects_evaluated,
-        "unpriced_txs": unpriced_txs,
-        "earners_positive": len(earners),
-        "obs_sec": int(obs_sec),
-        "avax_usd": native_usd,
-        "sec": round(time.time() - t0, 1),
-        "note": ("Avalanche の直近ブロックを research レーンで観測。純益は receipt の ERC20 出入り×dexscreener 価格"
-                 "−実ガス代。ネイティブの内部送金・unwrap は見えないので過小評価。価格が取れないトークンが絡む tx は"
-                 "unpriced として除外。24h は観測窓からの外挿（factor 上限 60 倍、extrapolated=true）で実数と分離。"),
+    # --- 7) 主体別の理由（評価に至らなかった理由を分ける） ---
+    per_subject = []
+    reason_count = {"no_budget": 0, "receipt_fail": 0, "unpriced_tokens": 0,
+                    "no_visible_delta": 0, "evaluated": 0, "not_top": 0}
+    for k, items in chosen:
+        tr = subj_try.get(k, {"tried": 0, "ok": 0, "unpriced": 0, "no_delta": 0})
+        st = subj.get(k)
+        rec = {"from": k[0], "contract": k[1], "selector": k[2],
+               "count_observed": len(items), "receipts_tried": tr.get("tried", 0),
+               "receipts_ok": tr.get("ok", 0), "unpriced_txs": tr.get("unpriced", 0),
+               "no_delta_txs": tr.get("no_delta", 0)}
+        if st is not None:
+            rec["status"] = "evaluated"
+            rec["priced_txs"] = st["priced"]
+            rec["net_usd"] = round(st["net"], 4)
+            reason_count["evaluated"] += 1
+        else:
+            rec["status"] = "unevaluated"
+            if tr.get("budget_stop") and tr.get("tried", 0) == 0:
+                rec["reason"] = "no_budget"
+            elif tr.get("tried", 0) == 0:
+                rec["reason"] = "no_budget"
+            elif tr.get("ok", 0) == 0:
+                rec["reason"] = "receipt_fail"
+            elif tr.get("unpriced", 0) > 0:
+                rec["reason"] = "unpriced_tokens"
+            elif tr.get("no_delta", 0) > 0:
+                rec["reason"] = "no_visible_delta"
+            else:
+                rec["reason"] = "no_visible_delta"
+            reason_count[rec["reason"]] = reason_count.get(rec["reason"], 0) + 1
+        per_subject.append(rec)
+    reason_count["not_top"] = max(0, len(ranked) - len(chosen))
+
+    positive_txs = len(positives)
+    positive_subjects = len([1 for st in subj.values() if st["positives"] > 0])
+    total_net = round(sum(i["net_usd"] for i in priced_items), 4)
+
+    # --- 8) 累計と差分 ---
+    cum = state.setdefault("cum", {"runs": 0, "priced_txs": 0, "est_net_usd": 0.0,
+                                   "positive_txs": 0, "earners_listed": 0})
+    prev = dict(cum)
+    cum["runs"] += 1
+    cum["priced_txs"] += len(priced_items)
+    cum["est_net_usd"] = round(cum["est_net_usd"] + total_net, 4)
+    cum["positive_txs"] += positive_txs
+    cum["earners_listed"] += len(earners)
+    cum_diff = {key: round(cum[key] - prev.get(key, 0), 4) for key in cum}
+    cum_diff["prev"] = prev
+    cum_diff["now"] = dict(cum)
+
+    return {
+        "opportunities": len(priced_items),
+        "est_net_usd": round(total_net, 2),
+        "positive": positive_txs,
+        "errors": 0 if blocks_ok > 0 else 1,
+        "earners": earners,
+        "counts": {"positive_txs": positive_txs, "positive_subjects": positive_subjects,
+                   "earners_listed": len(earners), "priced_txs": len(priced_items)},
+        "positives": positives[:10],
+        "unpriced_tokens": list(unpriced_tokens.values())[:20],
+        "subjects": per_subject[:8],
+        "unevaluated_reasons": reason_count,
+        "scan": {"chain": CHAIN, "head": head, "blocks_planned": BLOCKS_PLANNED,
+                 "blocks_ok": blocks_ok, "blocks_fail": blocks_fail,
+                 "blocks_timeout": 1 if timed_out else 0, "blocks_unprocessed": blocks_unprocessed,
+                 "block_sec": block_sec, "obs_sec": obs_sec, "factor_24h": round(factor, 2),
+                 "txs_seen": len(txs), "plain_txs_excluded": plain_txs,
+                 "plain_selectors_top": sorted(plain_top.items(), key=lambda kv: -kv[1])[:5],
+                 "subjects_total": len(subjects), "subjects_repeated": len(ranked),
+                 "subjects_candidate": len(chosen), "receipts_tried": receipts_tried,
+                 "receipts_ok": receipts_ok, "receipts_fail": receipts_fail,
+                 "avax_usd": avax_usd},
+        "cum_diff": cum_diff,
+        "note": ("Avalanche の直近ブロックを research レーンで観測。純益は receipt の ERC20 出入り"
+                 "×dexscreener 価格−実ガス−送ったネイティブ。内部送金・unwrap は見えないので未評価"
+                 "（過小評価側）。価格不明トークンは decimals/price の別で残し、0ドルに丸めない。"
+                 "24h は観測窓からの外挿（factor 上限60倍、extrapolated=true）で、実測の1回平均"
+                 "est_profit_usd_observed_tx とは混ぜない。送信・署名はしない。"),
     }
-    return {"opportunities": opps, "est_net_usd": round(net_total, 6), "positive": positives,
-            "errors": errors, "earners": earners[:10], "latest": latest}
