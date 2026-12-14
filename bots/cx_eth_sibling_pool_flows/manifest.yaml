@@ -1,0 +1,16 @@
+name: cx_eth_sibling_pool_flows
+template: bot-tx-forensics
+mode: paper
+role: scout
+chain: ethereum
+interval_sec: 900
+enabled: true
+earner_note: notes/earners/ethereum-0x4313c378.md
+earner_address: '0x4313c378cc91ea583c91387b9216e2c03096b27f'
+source_pool: '0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640'
+source_function: 'swap(address,bool,int256,uint160,bytes)'
+source_selector: '0x128acb08'
+target_discovery: 'factory.getPool(token0,token1,3000)'
+exclude_source_pool: true
+verification: plausible
+profit_accounting: disabled_until_executable_simulation
