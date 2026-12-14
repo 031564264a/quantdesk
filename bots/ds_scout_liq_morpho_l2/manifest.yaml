@@ -1,0 +1,29 @@
+name: ds_scout_liq_morpho_l2
+kind: scout
+enabled: true
+interval_sec: 900
+lane: research
+chains: [base, optimism, polygon]
+protocol: Morpho Blue (0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 全チェーン同一アドレス)
+what: >
+  Morpho Blue の Liquidate ログ（topic0 と契約アドレスだけで絞る）を読み、tx の送信者/呼び出し先ごとに
+  「清算で受け取った既知トークン（USDC/USDT/DAI/WETH/wstETH/cbETH/cbBTC/OP/WPOL/WBTC）の純増 × llama 実価格
+  − 実測ガス（gasUsed×effectiveGasPrice×ETH 価格）」を 1 件の純益として 24h 積み上げ、earners（上位10件）に返す。
+price_source: coins.llama.fi のみ（実価格。取れないトークンは数えない＝過大評価しない）
+excludes: >-
+  ethereum は ds_scout_liq_morpho_eth、arbitrum は ds_scout_l2_liq_morpho が既に見ているので対象外（3 回目の重なり指摘への対応）。
+  他の liq_* scout とはプロトコル（Morpho Blue）とチェーンで重ならない。
+earner_evidence: "notes/earners/mode-0x96fc3ca1.md（清算人の純益の測り方）／Morpho Blue 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb の Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256)／既存 ds_scout_liq_morpho_eth と同じ契約でチェーンだけ変える"
+metrics:
+  - earners の count_24h（24h の清算回数）と est_profit_usd_24h（実測の合計純益）
+  - gas_usd_avg と 1 件あたり純益の比（ガスで消えていないか）
+  - positive / opportunities（実測でプラスだった清算の割合）
+  - errors と scanned[chain].logs（アドレス・topic0 が合っているかの確認）
+expectation:
+  keep_if: "earners に count_24h >= 2 かつ est_profit_usd_24h > 0.02 ドルの清算人が出る、または logs>0 が続き errors=0"
+  good: "est_profit_usd_24h > 0.10 ドル かつ count_24h >= 3 の清算人が現れ、evidence_tx の receipt で ERC20 純増が確かめられる"
+  bad: "logs は取れているのに 4 回続けて earners が空、または errors>0 が続く（アドレス違い・topic0 違い・中継の枠切れ）"
+  waiting_for: "Base/Optimism/Polygon で Morpho Blue の清算が起きる（1 日数件〜十数件の想定）"
+  compare: "変更前：Morpho の清算者の実測は ethereum と arbitrum のみで、base/optimism/polygon は 0 件 → 変更後：3 チェーンの清算人の count_24h・est_profit_usd_24h・gas_usd_avg"
+  demote_if: "7 日で earners が 1 件も出ない、または全件 est_profit_usd_24h < 0.01 ドル"
+cost: "15 分ごとに 3 チェーン×(eth_blockNumber + eth_getLogs) + 清算 1 件あたり 2 回（最大 12 件/チェーン）＝通常 6〜30 リクエスト。address で絞った getLogs なので既存 scout より軽い"
