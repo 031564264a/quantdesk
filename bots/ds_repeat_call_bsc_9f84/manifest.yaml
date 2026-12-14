@@ -1,0 +1,21 @@
+name: ds_repeat_call_bsc_9f84
+kind: paper
+chain: bsc
+interval_sec: 300
+enabled: true
+builder: deepseek
+created: "2026-12-14"
+earner_evidence:
+  note: notes/earners/bsc-0x9f842adb.md
+  address: "0x9f842adbf9c98c6bff81c8f3b8f79836df32f7e7"
+  contract: "0x2fba633d7b9bfe947cfa7d2d86aef05014b41024"
+  method: "同じ calldata の往復（selector 0x50e003be / 0x65b0433d）。判定役 2026-12-14 18:20 が receipt で 1 件 +0.55〜+2.35 ドル（177〜688 ドルの往復）を確認"
+expectation:
+  expected: "24 時間で 2〜4 件の機会、1 件あたり純益 +0.5〜+2.3 ドル（相手の実測ベース）。"
+  good: "priced_txs >= 2、positive >= 1、est_net_usd >= +0.5、sim_ok >= 1。"
+  bad: "24 時間 opportunities 0 のまま（相手が止めた）／unpriced が過半／eth_call が全滅（sim_ok 0）。"
+  waiting_for: "相手 0x9f842adb… の次の往復（直近 24 時間で 3 件）。"
+  compare:
+    metric: "priced_txs・est_net_usd・positive・sim_ok・unpriced の割合"
+    before: "この手口を測る単位なし（scout の記録のみ：3 回/24h、推定 +3.67 ドル、follow は 2 件で価格 0）"
+    after: "priced_txs >= 2 かつ est_net_usd > 0 なら 1A の材料。0 が 24 時間続けば demote 候補。"
