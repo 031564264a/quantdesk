@@ -85,6 +85,14 @@ def verified_earners():
         return []
 
 
+def follow_data():
+    try:
+        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
+        return json.dumps((b.get("u_earner_follow", {}).get("latest") or {}).get("dataset", {}), ensure_ascii=False)[:6000]
+    except Exception:  # noqa: BLE001
+        return "なし"
+
+
 def context():
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-15:]
     ver = verified_earners()
@@ -101,6 +109,7 @@ def context():
         "# 稼いでいる相手の記録（notes/earners、新しい順に最大15件）\n" +
         "\n\n".join(f"## {f.name}\n{f.read_text()[:1500]}" for f in reversed(earners)),
         "# 既にある単位（同じ手口・同じ名前は作らない）\n" + ", ".join(units),
+        "# 稼ぎ手ごとのまねるデータ（u_earner_follow：取引数・純益の中央値・プラスの割合・よく使うトークン・相手・関数・時間帯）\n" + follow_data(),
         "# 判定役の最新の判定（notes/judge/latest.md）\n" + read(ROOT / "notes" / "judge" / "latest.md", 3000),
     ])
 

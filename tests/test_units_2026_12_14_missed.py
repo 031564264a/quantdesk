@@ -62,3 +62,12 @@ def test_fast_morpho_local_health(monkeypatch, tmp_path):
                             [(True, encode(["uint256"], [p]))])
         b.evaluate_fast(123, 0.0)
         assert b.stats["shots"] == want
+
+
+def test_earner_follow_targets_and_summary():
+    m = load("u_earner_follow")
+    tg = m.targets()
+    assert all(t["verdict"] not in ("no_profit", "overstated") for t in tg)
+    s = m.summarize([{"net_usd": 1.0, "status": 1, "unpriced": 0, "gas_usd": 0.01, "tokens": ["a"], "peers": ["p"], "sel": "0x1", "t": 0},
+                     {"net_usd": -0.5, "status": 1, "unpriced": 0, "gas_usd": 0.01, "tokens": ["a"], "peers": ["p"], "sel": "0x1", "t": 0}])
+    assert s["txs"] == 2 and s["positive_share"] == 0.5 and s["top_tokens"] == ["a"]

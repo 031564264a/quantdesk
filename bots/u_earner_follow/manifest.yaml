@@ -1,0 +1,15 @@
+name: u_earner_follow
+author: earner/claude-opus
+category: research
+chain: chains named in notes/earners
+balance_usd: 0
+max_loss_usd: 0
+guarantor: gas_only
+legal: "Reads public logs and receipts only. Sends no transactions."
+copies: "notes/sources/aikawa-hibiki.md（漏斗：機械的チェック → 全体把握 → 有望なものを深掘り）"
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["plausible な稼ぎ手ごとに数十件の取引がたまる", "positive_share が高い手口が見つかる"]
+  bad_signs: ["取引が集まらない（ログを出さない bot）", "priced_txs が少ない（価格の無いトークンばかり）"]
+  waiting_for: "nothing"
+  compare: "rows_total（0→数百）、作り手が dataset を根拠に作った単位の数"

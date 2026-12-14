@@ -50,3 +50,4 @@
 - 13:40 オーナー指示「見回りで残りものしか見えない問題も改善、記事どおりに」：fast_aave_small（Aave v3 の小口 20〜5,000 ドル、Base・Arbitrum・Optimism・Polygon、新しいブロックで 0.5 秒以内に判定、won/tie/lost を記録）を追加。見回り型は比較のため残し、fast が上回ったら止める。
 - 13:35 確認（13:15 status）：fast 2 本と Codex 判定役は稼働。fast_morpho_base は since_block p50 514ms（0.5 秒以内 48.5%）→ 毎ブロックは価格だけ読む方式に変更。fast_aave_small は見張り 0・Optimism 連続エラー → 遡り 30 日・失敗時の扱いを修正。
 - 14:25 確認（14:15 status）：fast_morpho_base は判断 327→97ms、since_block p50 514→425ms（中央値は 0.5 秒以内）、0.5 秒以内 48.5→57.7%。残りは新ブロックに気づく遅れ（提供元のばらつき、改善ループが P8a でオーナー判断に上げた）。見回りを 0.25→0.15 秒に。Arbitrum の since_block は時刻が秒単位で大きく出る旨を stats に注記。u_earner_verify：118,534 ドルの Optimism は実際 -50 ドル（no_profit）、plausible は Ethereum の Aave 清算者（1,079 ドル/日）と Polygon の循環裁定（200 ドル）の 2 件。
+- 15:25 オーナー指示（稼ぎ手とまねるデータの不足、あいかわさんの発言を元に改善を繰り返す）：流し見を 24 チェーン・2 分ごとに、u_earner_follow を追加、作り手（DeepSeek・Codex）の材料に稼ぎ手ごとのデータを追加。objective に「あいかわ原則」の比較表と有料 RPC の契約条件。ダッシュボードに反応速度・稼ぎ手の検証・流し見の候補を追加。

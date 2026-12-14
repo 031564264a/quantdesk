@@ -128,3 +128,24 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 - agents_cx/builder.py（qd-cx-builder.timer、毎時20・45分、1時間に2つまで、動く cx_ は15まで）。Codex は qdbot・読み取り専用で JSON を返すだけ。検査と試運転は DeepSeek の作り手と同じ。
 - cx_* の判定は Opus（作った本人に採点させない）。Codex の判定役（agents_gpt/judge.py）は ds_* と既存の bot だけを判定する。
 - Codex の結果は wiki status/codex_builder.tail.jsonl、Codex の判定は status/codex_judge.tail.jsonl。
+
+## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
+改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 15:15） |
+|---|---|---|
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 24 チェーン（15:20 に 6→24） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | ノート約100、plausible 2 |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | 0（15:20 に追加） |
+| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 作り手に清算の新規を禁止済み |
+| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 未集計 |
+| 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | DISABLED 31 件 |
+| 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計 |
+| 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |
+| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | 0（1A の候補待ち） |
+
+## 有料 RPC（15:20 時点の判断：まだ契約しない）
+- 契約の条件（どれか1つを数字で満たしたら、改善ループがオーナーに提案する）：
+  1. fast_* の won＋tie の推定純益が 1 日 1 ドル以上（月 30 ドルを回収できる目安）
+  2. u_liq_missed の slow_catchable_net_usd が 1 日 1 ドル以上で、取り逃しの理由が「気づくのが遅い」
+  3. 本番候補（1A）が、公開 RPC の遅れ・断りのせいで動かせない
+- 15:15 時点：清算は 4 市場で 24 時間に 1 件、fast の won/tie/lost は 0/0/0、本物の稼ぎ手は 2 件 → 条件を満たさない。

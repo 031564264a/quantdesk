@@ -45,6 +45,14 @@ def read(p, n):
     return p.read_text()[-n:] if p.exists() else ""
 
 
+def follow_data():
+    try:
+        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
+        return json.dumps((b.get("u_earner_follow", {}).get("latest") or {}).get("dataset", {}), ensure_ascii=False)[:5000]
+    except Exception:  # noqa: BLE001
+        return "なし"
+
+
 def context():
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-12:]
     ds_units = sorted(d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir())
@@ -58,7 +66,8 @@ def context():
         "# 稼いでいる主体の記録（notes/earners/、新しい順に最大12件）\n" +
         "\n\n".join(f"## {f.name}\n{f.read_text()[:1800]}" for f in reversed(earners)),
         "# 既存の DeepSeek の単位\n" + ", ".join(ds_units) + "\n## 成績表\n" + board,
-        "# Opus（判定役）の最新の判定\n" + judge,
+        "# 稼ぎ手ごとのまねるデータ（u_earner_follow。データの多い稼ぎ手の手口を優先してまねる）\n" + follow_data(),
+        "# 判定役の最新の判定\n" + judge,
     ]
     return "\n\n".join(parts)
 

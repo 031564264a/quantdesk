@@ -1,0 +1,199 @@
+"""u_earner_follow（runner の単位）：見つかった稼ぎ手を追いかけ、「まねるためのデータ」を1人あたり数十件ためる。
+
+なぜ（オーナー指示 2026-12-14 15:16「稼ぎ手の数と、まねるデータの数が圧倒的に足りない」、notes/sources/aikawa-hibiki.md）：
+  これまで1人の稼ぎ手について証拠の取引が 1〜5 件しかなく、作り手（DeepSeek・Codex）は手口をまねようがなかった。
+  あいかわさんの漏斗は「機械的チェック → LLM で全体把握 → 有望なものを深掘り」。これは深掘りの材料を機械的に集める段。
+やり方（1 回 50 秒の予算）：
+  1. 対象：u_earner_verify が plausible にした稼ぎ手を最優先、次に notes/earners の未確認のもの（no_profit・overstated は除く）。
+  2. 稼ぎ手の呼び出し先（なければ稼ぎ手本人）の ERC20 Transfer（出・入）のログを直近から遡り、取引を集める。
+  3. 1 取引ずつ receipt を読み、受け取り − 支払い − ガス代（DeFiLlama の価格）、使ったトークン、相手（プール等）、
+     送信者、ブロック、時刻を記録する（paper.jsonl ＝ まねるデータ、wiki に末尾が出る）。
+  4. 稼ぎ手ごとに集計：取引数、純益の合計・中央値、プラスの割合、よく使うトークン・相手、ガス、動く時間帯。
+自己完結。読むだけで、取引は送らない。中継の research レーンと DeFiLlama の価格 API だけを使う。
+"""
+import json
+import re
+import statistics
+import time
+from pathlib import Path
+
+import requests
+from eth_abi import decode
+
+INTERVAL_SEC = 300
+ENABLED = True
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+RELAY = "http://127.0.0.1:8545/research/"
+LLAMA = "https://coins.llama.fi/prices/current/"
+HDR = {"X-QD-Caller": "u_earner_follow"}
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+STEP_BUDGET_SEC = 50
+TX_PER_EARNER_STEP = 12
+MAX_TARGETS = 12
+LOOKBACK_BLOCKS = 20000
+CHUNK = 2000
+LLAMA_CHAIN = {"avalanche": "avax", "gnosis": "xdai", "zksync": "era", "hyperevm": "hyperliquid"}
+NATIVE = {"polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin", "avalanche": "coingecko:avalanche-2",
+          "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle", "sonic": "coingecko:sonic-3"}
+
+
+def rpc(chain, method, params, timeout=30):
+    j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                      headers=HDR, timeout=timeout).json()
+    if "error" in j:
+        raise RuntimeError(str(j["error"])[:200])
+    return j["result"]
+
+
+def get_logs(chain, topics, frm, to, depth=0):
+    try:
+        return rpc(chain, "eth_getLogs", [{"topics": topics, "fromBlock": hex(frm), "toBlock": hex(to)}])
+    except RuntimeError as e:
+        if to - frm >= 20 and depth < 6 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block", "large")):
+            mid = (frm + to) // 2
+            return get_logs(chain, topics, frm, mid, depth + 1) + get_logs(chain, topics, mid + 1, to, depth + 1)
+        raise
+
+
+def targets():
+    """plausible を先に、次に未確認。ノートの見出しから (chain, address, contract) を読む。"""
+    verdicts = {}
+    try:
+        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"].get("u_earner_verify", {}).get("latest", {})
+        for e in b.get("earners", []):
+            verdicts[e["note"]] = e["verdict"]
+        for k, v in (b.get("all_verdicts") or {}).items():
+            verdicts.setdefault(k, v.get("verdict") if isinstance(v, dict) else v)
+    except Exception:  # noqa: BLE001
+        pass
+    out = []
+    for f in (ROOT / "notes" / "earners").glob("*.md"):
+        t = f.read_text()
+        head = re.match(r"# (\S+) (0x[0-9a-fA-F]{40})", t)
+        if not head:
+            continue
+        v = verdicts.get(f.name, "unverified")
+        if v in ("no_profit", "overstated"):
+            continue
+        c = re.search(r"呼び出し先 (0x[0-9a-fA-F]{40})", t)
+        m = re.search(r"推定利益 ([0-9.]+) ドル", t)
+        out.append({"note": f.name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
+                    "contract": c.group(1).lower() if c else None, "verdict": v, "claim": float(m.group(1)) if m else 0.0})
+    out.sort(key=lambda x: (x["verdict"] != "plausible", -x["claim"]))
+    return out[:MAX_TARGETS]
+
+
+def prices(keys, cache):
+    now = time.time()
+    need = [k for k in keys if k not in cache or now - cache[k][2] > 3600]
+    for i in range(0, len(need), 60):
+        try:
+            j = requests.get(LLAMA + ",".join(need[i:i + 60]), timeout=30).json().get("coins", {})
+        except Exception:  # noqa: BLE001
+            j = {}
+        for k in need[i:i + 60]:
+            v = j.get(k) or {}
+            cache[k] = (v.get("price"), v.get("decimals"), now)
+
+
+def analyze(chain, tx, wallet, pcache):
+    r = rpc(chain, "eth_getTransactionReceipt", [tx])
+    t = rpc(chain, "eth_getTransactionByHash", [tx])
+    w = set(wallet) | {(t.get("from") or "").lower()}
+    flows, peers = {}, {}
+    for lg in r.get("logs", []):
+        tp = lg.get("topics") or []
+        if len(tp) != 3 or tp[0] != T_TRANSFER or len(lg.get("data", "")) < 66:
+            continue
+        frm, to = "0x" + tp[1][-40:], "0x" + tp[2][-40:]
+        if (to in w) == (frm in w):
+            continue
+        amt = decode(["uint256"], bytes.fromhex(lg["data"][2:66]))[0]
+        tok = lg["address"].lower()
+        flows[tok] = flows.get(tok, 0) + (amt if to in w else -amt)
+        peer = frm if to in w else to
+        peers[peer] = peers.get(peer, 0) + 1
+    lc = LLAMA_CHAIN.get(chain, chain)
+    nat = NATIVE.get(chain, "coingecko:ethereum")
+    prices([f"{lc}:{k}" for k in flows] + [nat], pcache)
+    usd, unpriced = 0.0, 0
+    for tok, amt in flows.items():
+        p, dec, _ = pcache.get(f"{lc}:{tok}", (None, None, 0))
+        if p is None or dec is None:
+            unpriced += 1
+            continue
+        usd += amt / 10 ** dec * p
+    wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
+    gas = wei / 1e18 * (pcache.get(nat, (0, 0, 0))[0] or 0)
+    return {"tx": tx, "block": int(r.get("blockNumber", "0x0"), 16), "from": (t.get("from") or "").lower(),
+            "to": (t.get("to") or "").lower(), "sel": (t.get("input") or "0x")[:10], "status": int(r.get("status", "0x1"), 16),
+            "net_usd": round(usd - gas, 4), "gas_usd": round(gas, 4), "tokens": sorted(flows), "unpriced": unpriced,
+            "peers": sorted(peers, key=lambda k: -peers[k])[:5]}
+
+
+def summarize(rows):
+    nets = [r["net_usd"] for r in rows if r.get("status") == 1 and not r.get("unpriced")]
+    tok, peer, sel, hours = {}, {}, {}, {}
+    for r in rows:
+        for x in r.get("tokens", []):
+            tok[x] = tok.get(x, 0) + 1
+        for x in r.get("peers", []):
+            peer[x] = peer.get(x, 0) + 1
+        sel[r.get("sel")] = sel.get(r.get("sel"), 0) + 1
+        h = time.gmtime(r.get("t", 0) + 9 * 3600).tm_hour
+        hours[h] = hours.get(h, 0) + 1
+    top = lambda d: [k for k, _ in sorted(d.items(), key=lambda kv: -kv[1])[:5]]  # noqa: E731
+    return {"txs": len(rows), "priced_txs": len(nets), "net_sum_usd": round(sum(nets), 2),
+            "net_median_usd": round(statistics.median(nets), 4) if nets else None,
+            "positive_share": round(sum(1 for x in nets if x > 0) / len(nets), 3) if nets else None,
+            "failed_txs": sum(1 for r in rows if r.get("status") != 1),
+            "gas_avg_usd": round(statistics.mean(r["gas_usd"] for r in rows), 4) if rows else None,
+            "top_tokens": top(tok), "top_peers": top(peer), "selectors": top(sel), "active_hours_jst": top(hours)}
+
+
+def step(state):
+    t0 = time.time()
+    pcache = state.setdefault("prices", {})
+    data = state.setdefault("data", {})       # note -> {"seen": [tx...], "rows": [...]}
+    errors, new_rows = 0, 0
+    errs = {}
+    tg = targets()
+    for e in tg:
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
+        d = data.setdefault(e["note"], {"seen": [], "rows": [], "back": None})
+        chain = e["chain"]
+        watch = e["contract"] or e["addr"]
+        wallet = {x for x in (e["addr"], e["contract"]) if x}
+        try:
+            head = int(rpc(chain, "eth_blockNumber", []), 16)
+            hi = head if d["back"] is None or len(d["rows"]) >= 120 else d["back"]
+            lo = max(head - LOOKBACK_BLOCKS, hi - CHUNK)
+            if lo >= hi:
+                hi, lo = head, head - CHUNK
+            topic_addr = "0x" + "0" * 24 + watch[2:]
+            logs = get_logs(chain, [T_TRANSFER, topic_addr], lo, hi) + get_logs(chain, [T_TRANSFER, None, topic_addr], lo, hi)
+            d["back"] = lo
+            txs = [h for h in dict.fromkeys(lg["transactionHash"] for lg in logs) if h not in d["seen"]]
+            for tx in txs[:TX_PER_EARNER_STEP]:
+                if time.time() - t0 > STEP_BUDGET_SEC:
+                    break
+                row = analyze(chain, tx, wallet, pcache)
+                row.update({"t": int(time.time()), "note": e["note"], "chain": chain})
+                d["rows"] = (d["rows"] + [row])[-150:]
+                d["seen"] = (d["seen"] + [tx])[-1000:]
+                new_rows += 1
+                with open(HERE / "paper.jsonl", "a") as f:
+                    f.write(json.dumps(row) + "\n")
+        except Exception as ex:  # noqa: BLE001
+            errors += 1
+            errs[e["note"]] = str(ex)[:160]
+    now = time.time()
+    state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
+    summary = {n: {"verdict": next((x["verdict"] for x in tg if x["note"] == n), "?"), **summarize(v["rows"])}
+               for n, v in data.items() if v["rows"]}
+    total = sum(s["txs"] for s in summary.values())
+    return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "new_rows": new_rows,
+            "earners_followed": len(summary), "rows_total": total, "dataset": summary, "errors_detail": errs,
+            "note": "まねるデータ：稼ぎ手ごとの取引（受け取り − 支払い − ガス、トークン、相手、関数、時間帯）。1件ずつは bots/u_earner_follow/paper.jsonl。"}
