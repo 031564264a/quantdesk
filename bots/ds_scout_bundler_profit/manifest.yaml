@@ -1,0 +1,19 @@
+name: ds_scout_bundler_profit
+kind: scout
+template: bot-tx-forensics
+chains: [ethereum, base, optimism, arbitrum]
+interval_sec: 1800
+enabled: true
+why: >-
+  notes/earners は清算と thin backrun に偏り、keeper 報酬・オークション系（ERC-4337 バンドラー）の稼ぎ手が 0 件。
+  判定役 06:20 の宿題（EntryPoint 0x4337084d… の handleOps を呼ぶバンドラーが手数料で本当に利益を出しているか）を、
+  UserOperationEvent.actualGasCost と実測ガス代の突き合わせで確かめる。
+expectation:
+  hypothesis: 一部のバンドラーは actualGasCost の合計が実測ガス代を上回り、繰り返しプラスを出す
+  good: 24 時間推定でプラスのバンドラーが 1 件以上、evidence_tx 付きで notes/earners に載る
+  bad: UserOperationEvent が 0 件、またはプラスのバンドラー 0 件が 3 回続く（窓・チェーンを見直す）
+  waiting_for: u_earner_verify が evidence_tx の receipt で一致を確認し、plausible/copyable に上がる
+  compare_metrics: [opportunities, positive, earners_positive, est_net_usd, errors]
+  before: notes/earners のバンドラー（keeper 報酬・オークション系）0 件
+  after: プラスのバンドラー 1 件以上、evidence_tx 付き
+notes: ds_scout_bundler_profit の仮説・測り方は notes に記載（L2 の L1 データ手数料は引いていないので過大評価寄り）
