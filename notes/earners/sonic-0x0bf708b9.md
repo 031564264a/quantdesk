@@ -1,4 +1,4 @@
-# sonic 0x0bf708b9ed1565fc23769b7e34fc8d2f9c45314a（scout: ds_scout_earners_sonic、2026-12-14 20:11 JST 更新）
+# sonic 0x0bf708b9ed1565fc23769b7e34fc8d2f9c45314a（scout: ds_scout_earners_sonic、2026-12-14 20:12 JST 更新）
 
 - 手口：swap(selector 0x5023b4df)（呼び出し先 0xaa52bb8110fe38d0d2d2af0b85c3a3ee622ca455）
 - 直近24時間：4 回、推定利益 0.0487 ドル、平均ガス代 0.000243 ドル
