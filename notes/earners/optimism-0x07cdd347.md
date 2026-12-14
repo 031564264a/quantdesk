@@ -1,4 +1,4 @@
-# optimism 0x07cdd34742f4b8318e757b232edcbd9ed96af587（scout: ds_scout_leftover_cfork、2026-12-15 04:30 JST 更新）
+# optimism 0x07cdd34742f4b8318e757b232edcbd9ed96af587（scout: ds_scout_leftover_cfork、2026-12-15 04:50 JST 更新）
 
 - 手口：LiquidateBorrow（Compound v2 フォーク）を繰り返す清算人。利益=清算人宛 ERC20 純増×llama 実価格−実測ガス（receipt の gasUsed×effectiveGasPrice）（呼び出し先 0xa3a53899ee8f9f6e963437c5b3f805fec538bf84）
 - 直近24時間：86 回、推定利益 -0.85 ドル、平均ガス代 1.4e-05 ドル
