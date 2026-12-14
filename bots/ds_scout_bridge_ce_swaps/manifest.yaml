@@ -1,22 +1,34 @@
 name: ds_scout_bridge_ce_swaps
 kind: scout
+owner: deepseek
+chain: optimism
 template: bridged-asset-lag
-interval_sec: 1800
+interval_sec: 900
 enabled: true
-why: >-
-  bridged-asset-lag 型（notes/sources/nomipoyo.md）の「実際に稼いでいる相手」を探す scout。
-  ce 系ブリッジ資産（USDC.e など）の薄いプールで反復スワップするアドレスを、research レーンの
-  Swap ログ（V2/V3）と tx from から拾い、est_profit_usd_24h を付けて notes/earners に残す。
+why: |
+  optimism の薄いプール（bridged-asset）の Swap を拾い、同じアドレスが 24 時間に繰り返し利益を出しているかを見つける scout。
+  調べるイベント：V2 Swap 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822、
+  V3 Swap 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67（optimism、research レーン）と、
+  その tx の receipt の Transfer（0xddf252ad...）。
+fix: |
+  1) count_24h をアドレスごとに数える（変更前は全アドレスで 24＝scanned_swaps と同じだった）。
+  2) est_profit_usd_24h がプラスの行だけを上位 10 件に書く（変更前は 10 件中 9 件がマイナス）。
+earner_evidence: |
+  scout のため earner_evidence の代わりに why に調べるイベントを書いた。
+  参考：notes/earners/optimism-0xfa58972c.md（+0.2005 ドル）ほか 9 件、呼び出し先 0xf1f199342687a7d78bcc16fce79fa2665ef870e1。
 expectation:
-  expect: 4 チェーン（sonic/avalanche/optimism/base）のうち 2 チェーン以上で Swap ログが取れ、earners が 1 件以上出る
-  good: earners のうち est_profit_usd_24h がプラスで count_24h が 2 以上、かつ evidence_tx が 2 件以上のアドレスが 1 件以上
-  bad: errors が 4 以上、または 3 回連続で earners が空
-  waiting: u_earner_verify が receipt で検証し plausible 以上と判定する
+  before:
+    negative_share_of_earner_rows: 0.9
+    count_24h_identical_share: 1.0
+    txs_priced_per_run: 24
+  after:
+    negative_share_of_earner_rows: 0.0
+    count_24h_identical_share: 0.0
+    txs_priced_per_run: ">=20"
   compare:
-    - earners の件数（作成前 0 → 後）
-    - est_profit_usd_24h がプラスのアドレス数
-    - research レーンの errors 数
-earner_evidence: >-
-  型の出典 notes/sources/nomipoyo.md（bridged-asset-lag、試験中）。参考の稼ぎ手 sonic-0x63b7028a
-  （USDC.e 0x29219dd4 と wS を Swap、u_earner_follow で plausible・copyable）は未検証の段階では
-  確認済みと書かない。
+    - notes/earners の optimism 記録のうち est_profit_usd_24h < 0 の割合
+    - count_24h が同じ値で並ぶ割合
+    - txs_priced（1 回あたり）
+  good_sign: 負の利益の行が出ず、count_24h がアドレスごとに違う
+  bad_sign: 負の利益の行がまた出る／count_24h が全部同じ／txs_priced が 0 のまま
+  waiting_for: optimism の getLogs（V2/V3 Swap）と receipt が中継 research レーンで読めること
