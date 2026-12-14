@@ -1,0 +1,21 @@
+name: ds_scout_thin_backrun_unichain
+kind: scout
+template: thin-pool-backrun
+chain: unichain
+interval_sec: 900
+enabled: true
+why: >-
+  Unichain は流動性の薄い Uniswap V2/V3 系プールが多く、ブロック時間が短い。同じブロック・同じプールで
+  直前の大口 Swap と逆向きの Swap を打つ送信者を拾い、receipt の実測ガスと DexScreener 価格で
+  1 件 0.05 ドル以上・24 時間に 2 回以上のものだけを earners に残す（P25・型は試験中）。
+earner_evidence: >-
+  notes/earners/unichain-0x2ab62fc2.md（address 0x2ab62fc25063e3b14d5d1097e62c5298aa1056ee /
+  contract 0x4c000bd9ce7d3102bae0dec0b408aeb5b3453fd6、Swap V2/V3 の繰り返し）、
+  notes/sources/nomipoyo.md の thin-pool-backrun 型（オーナー共有 2026-12-14 19:53、期限 2026-12-15 20:00）。
+expectation:
+  metric: "有効（純益 >= 0.05 ドル）なバックランの 24 時間回数・推定純益・earners_count、および unpriced の割合"
+  baseline: "新規 scout のため前値なし（distortions 0 / backruns 0 / earners 0）"
+  good: "blocks_scanned > 0 かつ distortions >= 1、backruns >= 1 で unpriced が 5 割未満。24 時間で earners_count >= 1（count_24h >= 2）"
+  bad: "errors が毎回 > 0、または 24 時間 backruns = 0、または unpriced が 8 割以上"
+  waiting_for: "u_earner_verify が receipt で両側の収支を確認し、copyable の稼ぎ手になること（copyable 0 の間は新規模倣を保留）"
+  compare: "blocks_scanned / logs_seen / pools_seen / distortions / backruns / unpriced / errors / earners_count / est_net_usd / positive"
