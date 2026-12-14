@@ -1,7 +1,7 @@
-# mantle 0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d（scout: ds_scout_leftover_liq、2026-12-15 01:10 JST 更新）
+# mantle 0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d（scout: ds_scout_leftover_rare_collateral、2026-12-15 01:30 JST 更新）
 
-- 手口：Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×llama 実価格−債務返済量×同実価格−実測ガス（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
-- 直近24時間：45 回、推定利益 0.1157 ドル、平均ガス代 0.00641 ドル
+- 手口：Aave v3 LiquidationCall の清算者（希少担保の取りこぼし scout: 担保 0x00000000efe302beaa2b3e6e1b18d08d69a9012a, 0x201eba5cc46d216ce6dc03f6a759e8e766e956ae / 観測 120 回・うち希少担保 0 回）（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
+- 直近24時間：120 回、推定利益 -7.6759 ドル、平均ガス代 0.072055 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xc77daa0ced6bfd66ab520d22c55ea77d8b6b4b91e48862d6ff4a5f453a25e52b, 0x873e02654ea9b180ba03b26f9e56c08f9d3d13c3dd34251e7ec7c9dcd2238f5c, 0xdb3b8db6ba143fc16152178ace60c37bf6068e351e8920da68f3117e31f8e550
-- 出典：scout 単位 ds_scout_leftover_liq の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 証拠の取引：0xdb3b8db6ba143fc16152178ace60c37bf6068e351e8920da68f3117e31f8e550, 0x5f0798ab22ddaeb50c26b37d581d00df02d3eb4e5c6ae24fcca9dd033baa5c8f, 0x6be4e3e756a42d93bbab5702f454c45006fc0a04f612672df9c36460b1c81bdf, 0xbb83b996557bf18841d568c5307092e1d6a2b75a598a80e80f63036d67c5c921, 0x8578bac4e7c440601a17909ee743a1cd2609ad407f72ec05e9359f0f8de1de15
+- 出典：scout 単位 ds_scout_leftover_rare_collateral の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
