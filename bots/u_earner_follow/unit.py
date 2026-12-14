@@ -97,7 +97,11 @@ def targets(data=None):
             return 0
         s_ = summarize(rows)
         return 1 if (s_.get("priced_txs") or 0) >= 50 and (s_.get("net_sum_usd") or 0) <= 0 and (s_.get("positive_share") or 0) < 0.6 else 0
-    out.sort(key=lambda x: (settled(x["note"]), {"plausible": 0, "understated": 0, "overstated": 1}.get(x["verdict"], 2), -x["claim"]))
+    # 12-15 02:20 Opus（P28 2回目）：同じ優先度の中では取引の少ない相手を先に。unichain の blockwalk（予算の 6 割）と
+    # anubi・fantom が 50 秒を使い切り、新しい plausible（bsc×2・celo・avalanche）は rows 0 のままだった。
+    nrows = lambda n: len(((data or {}).get(n) or {}).get("rows") or [])  # noqa: E731
+    out.sort(key=lambda x: (settled(x["note"]), {"plausible": 0, "understated": 0, "overstated": 1}.get(x["verdict"], 2),
+                            0 if nrows(x["note"]) < 30 else 1, -x["claim"]))
     return out   # 呼び出し側が先頭 MAX_TARGETS だけを追う（集計は全員分）
 
 
@@ -221,7 +225,7 @@ def step(state):
                 hi = head
                 hashes = []
                 for bn in range(hi, lo - 1, -1):
-                    if time.time() - t0 > STEP_BUDGET_SEC * 0.6:
+                    if time.time() - t0 > STEP_BUDGET_SEC * 0.3:   # 02:20 Opus：0.6→0.3（他の相手の時間を残す）
                         break
                     blk = rpc(chain, "eth_getBlockByNumber", [hex(bn), True]) or {}
                     hashes += [t["hash"] for t in blk.get("transactions", [])
@@ -235,6 +239,9 @@ def step(state):
                     wallet.add(e["contract"])
                 hashes = [lg["transactionHash"] for lg in logs]
             d["back"] = lo
+            if not d["rows"]:
+                # 12-15 02:20 Opus（P28）：まだ 1 件も無い相手は、verify が receipt で確かめた証拠の取引から始める
+                hashes = list(e["evidence"][:5]) + hashes
             txs = [h for h in dict.fromkeys(hashes) if h not in d["seen"]]
             for tx in txs[:TX_PER_EARNER_STEP]:
                 if time.time() - t0 > STEP_BUDGET_SEC:

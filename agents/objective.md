@@ -131,14 +131,14 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 23:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-15 02:20） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、取れないのは 8 チェーン（kava・metis・scroll キー要、ronin 未対応、zetachain・blast 容量切れ、manta・base 応答形式）。hits_24h 1,421→1,541 |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （12-15 01:20）累計 checked 188→211、plausible 5→11（新規 avalanche・bsc×2・celo・anubi 等）、overstated 4、one_sided 53・thin 68。copyable 0 |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-15 01:20）rows 679→910・dataset 5→8 人（no_edge 4・unproven 4）、copyable 0。追跡枠 12 を no_edge 4 人が埋め、新しい plausible 4 人が追われていない → P28 で no_edge を後ろへ |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、取れないのは 8 チェーン（kava・metis・scroll キー要、ronin 未対応、zetachain・blast 容量切れ、manta・base 応答形式）。hits_24h 1,541→2,222（12-15 02:20） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （12-15 02:20）累計 checked 211→236、plausible 11→10（avalanche が外れた）、overstated 3、one_sided 55・thin 89。copyable 0 |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-15 02:20）rows 910→968・dataset 8→7 人（no_edge 4・unproven 3）、copyable 0。新しい plausible 3 人は rows 0 のまま（unichain の blockwalk 等が 50 秒の予算を使い切る）→ P28 2 回目：取引の少ない相手を先に・証拠の取引から始める |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 作り手に清算の新規を禁止済み |
 | 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 中継の denied research 2,619→4,154・paper 919→1,425・live 1。呼び出し上位は fast_morpho_base（base 5.3 万）・fast_aave_small・liq_flash_l2 |
-| 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | DISABLED 40→41 件 |
+| 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | DISABLED 41→46 件（12-15 02:20：まねる元が no_edge の cx_ 2 本） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計 |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |
 | 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | 1（liq_flash_l2 Base、送信 0・損失 0。借り手 Borrow ログだけで 132→359、candidates 0。dryrun の graph が no_key → 理由を出すようにした（P24）） |
