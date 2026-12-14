@@ -1,0 +1,42 @@
+name: ds_backrun_race_bsc_verified
+kind: unit
+template: bot-tx-forensics
+chain: bsc
+interval_sec: 300
+author: deepseek
+created_at: "2026-12-15T07:10:00+09:00"
+
+evidence:
+  - notes/earners/bsc-0x29969301.md
+  - notes/earners/bsc-0x19454da6.md
+  - notes/earners/bsc-0x98dbea0f.md
+  - notes/earners/bsc-0x306cd1b6.md
+  - notes/earners/bsc-0x50fa7197.md
+  - notes/earners/bsc-0x4ea3c007.md
+
+target:
+  chain: bsc
+  method: "thin-pool backrun: 同一ブロック・同一 PancakeSwap V2 系 pair で歪み Swap の直後に逆方向 Swap"
+  earners:
+    - "0x2996930126840bdd0e89929d76e023dbc33fffa8"
+    - "0x19454da65b0ccd577ba27bccdfbeff167cc427ea"
+    - "0x98dbea0f68c789d666b63114853ee1ca708e57da"
+    - "0x306cd1b67f53b3ec51dabe461c1b7c219a951a3c"
+    - "0x50fa7197d4d1933023200516feeab8334f34c6c9"
+    - "0x4ea3c007097e6ccb2537ebaed655acc668f18b2a"
+  pools_from_evidence_tx:
+    - "0x1de460f363af910f51726def188f9004276bf4bc"
+    - "0x9689992f5b5c09447f15906d8d11214944488341"
+    - "0xafce9b3e024bbcfa878fd0d2381bf9f50d98dfdc"
+    - "0x4803a111e599d81b752b6730017db3620d1c12da"
+    - "0x57b70edd8c70a655855c0bf92ff9b195394e1860"
+
+expectation:
+  expected: "300 秒ごとに新しいブロック（初回 200 ブロック、最大 600 ブロック）を走査し、確認済み稼ぎ手の pair で同ブロック逆方向 Swap を検出する。証拠の頻度（0x29969301 が 24h 4 回、6 人合計 24h 約 12 回）から、1 日あたり数件の opportunities を期待。"
+  good_sign: "7 日で opportunities >= 1/日、races に winner_earner_hits >= 1（確認済み稼ぎ手の新しい backrun TX を捕まえた）、unpriced が機会の 3 割未満、errors が 0〜数件/日。"
+  bad_sign: "7 日で opportunities 0（pair が変わった／getLogs が範囲制限で失敗）、errors が毎回増える、または net_usd が一貫して大きく負（ブロック検出では価格歪みが残っていない＝この経路では取れない）。"
+  waiting_for: "確認済み稼ぎ手（0x29969301 等）の新しい backrun TX が同ブロックで検出され、race と net_usd が数字で出ること。さらに many lost なら pending 監視（有料 RPC 条件 2 の判断材料）に回す。"
+  compare_metrics:
+    - "この単位の opportunities / est_net_usd / positive / errors と race_summary(won,lost,unknown)・winner_earner_hits（23h 窓）"
+    - "既存 ds_thin_backrun_bsc_measure・ds_thin_backrun_bsc_multi の同じ窓の opportunities / est_net_usd と並べ、確認済み pool に絞った検出率の差を見る"
+    - "notes/earners の bsc thin backrun 稼ぎ手の est_profit_usd_24h 合計（前回 6 人で約 +172 ドル）と、この単位の est_net_usd の比"
