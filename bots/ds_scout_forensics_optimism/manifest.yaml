@@ -1,0 +1,22 @@
+name: ds_scout_forensics_optimism
+kind: scout
+template: bot-tx-forensics
+chain: optimism
+lane: research
+interval_sec: 1800
+why: |
+  Optimism は notes/earners に稼ぎ手の記録が無い（0 件）。bot-tx-forensics の手順（notes/sources/nomipoyo.md）で
+  Uniswap V2/V3 の Swap トピックを含む取引を receipt まで分解し、送信者・呼び出し先契約のトークン正味増減
+  （receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス を計算して、count>=2 で繰り返し利益を出す
+  アドレスを見つける。価格が付かないトークンを含む取引は利益に数えない。
+expectation:
+  expectation: "3〜5 回の実行で count>=2・net>0 の earner を 1 件以上 notes/earners に載せる"
+  good: "earners が 1 件以上、priced_txs が txs_inspected の 5 割以上、u_earner_verify が plausible を付ける"
+  bad: "earners 0 件が 5 回連続、または unpriced_txs が txs_inspected の 8 割超、または eth_getLogs が毎回失敗"
+  waiting_for: "u_earner_verify の receipt 検証と u_earner_follow の追跡"
+  compare:
+    - "earners_count_ge2"
+    - "est_net_usd"
+    - "priced_txs / txs_inspected"
+    - "errors"
+    - "notes/earners の optimism ノート数（前 0 → 後 ?）"
