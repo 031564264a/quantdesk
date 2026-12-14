@@ -1,0 +1,37 @@
+name: ds_repeat_call_bsc_0a0f
+kind: unit
+owner: deepseek
+chain: bsc
+interval_sec: 300
+enabled: true
+
+mimics:
+  note: notes/earners/bsc-0x0a0f9f7b.md
+  earner: "0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126"
+  contract: "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+  method: "selector 0x0dac3134 の往復（ERC20 の入りと出の両方がある取引）。判定 2026-12-14 18:20 がガス後 +1.5〜+2.8 ドル/件と確認"
+  not_new_idea: "既存の稼ぎ手 bsc-0x0a0f9f7b の手口を、まだ ds_ 単位が追えていない相手として計測するだけ。0→1 ではない"
+
+expectation:
+  expected: "1日 4〜12 件の稼ぎ手の取引を捕まえ、ガス後プラスの割合 60% 以上、1 件あたり +0.3 ドル以上"
+  good:
+    - "est_net_usd が 1 日 +3 ドル以上（30 日で 90 ドル）"
+    - "positive / opportunities が 0.6 以上"
+    - "unpriced が測れた取引の 20% 未満"
+  bad:
+    - "opportunities が 7 日で 5 件未満（稼ぎ手の取引を捕まえられない）"
+    - "positive が 0.3 未満（まねても負ける）"
+    - "errors が 1 時間で 20 件以上（getLogs の切り方か topic 指定が悪い）"
+  waiting:
+    - "ds_copy_call_bsc の修正後（200 ブロックずつの走査）に、同じ稼ぎ手を二重に数えていないか判定で確かめる"
+    - "本番候補になったら、同じ取引を eth_call（gasPrice 無し）で 1 回でもプラスかを確かめる（1A の条件）"
+  compare:
+    - metric: "txs_checked"
+      before: "0（ds_copy_call_bsc は BSC の getLogs 250 ブロック制限で 0 だった）"
+      after: ">0（200 ブロックずつカーソルで前進）"
+    - metric: "est_net_usd / opportunity"
+      before: "—（この稼ぎ手をまねる ds_ 単位は無し）"
+      after: "+0.3 ドル以上"
+    - metric: "positive / opportunities"
+      before: "—"
+      after: "0.6 以上"
