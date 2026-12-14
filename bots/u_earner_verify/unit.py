@@ -122,6 +122,20 @@ def tx_net(chain, tx, addr, pcache):
             "status": int(r.get("status", "0x1"), 16), "to": (t.get("to") or "").lower()}
 
 
+# 19:50 Opus（オーナーの PolygonScan のスクリーンショット）：0x25a4b842… は預け入れ型の契約（Proxy、操作は Claim と Unstake Principal だけ、
+# 6,300 万件、保有 5.8 万ドル）。selector 0xd9f0f7f5 は「自分の預け入れの報酬の受け取り」で、取引の利益ではなく、他人はまねられない。
+# この契約を呼ぶ稼ぎ手は own_funds（自分のお金の引き出し）として除く。
+OWN_FUNDS_CONTRACTS = {"0x25a4b842cb200e9148ff5a11babf80488c8d8b07"}
+
+
+def own_funds(note_name):
+    try:
+        text = (EARNERS / note_name).read_text().lower()
+    except Exception:  # noqa: BLE001
+        return False
+    return any(c in text for c in OWN_FUNDS_CONTRACTS)
+
+
 def step(state):
     pcache = {}
     results, errors = [], 0
@@ -137,7 +151,9 @@ def step(state):
         ok = [c for c in checked if "net_usd" in c]
         per_tx = sum(c["net_usd"] for c in ok) / len(ok) if ok else None
         est = per_tx * e["count_24h"] if per_tx is not None and e["count_24h"] else None
-        if est is None:
+        if own_funds(e["note"]):
+            verdict = "own_funds"
+        elif est is None:
             verdict = "unverified"
         elif any(c.get("one_sided") for c in ok):
             verdict = "one_sided"
@@ -157,6 +173,9 @@ def step(state):
                         "verified_per_tx_usd": None if per_tx is None else round(per_tx, 4),
                         "verified_24h_usd": None if est is None else round(est, 2), "verdict": verdict, "txs": checked})
     state["last"] = int(time.time())
+    for k in list(done):   # 19:50：前に plausible と判定した own_funds の稼ぎ手も取り消す
+        if done[k].get("verdict") != "own_funds" and own_funds(k):
+            done[k]["verdict"] = "own_funds"
     for r in results:
         done[r["note"]] = {"claim": r["claim_24h"], "verdict": r["verdict"], "t": state["last"],
                            "verified_24h_usd": r["verified_24h_usd"], "chain": r["chain"], "m": METHOD,
