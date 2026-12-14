@@ -1,0 +1,22 @@
+name: ds_scout_earners_base
+kind: scout
+chain: base
+lane: research
+interval_sec: 900
+enabled: true
+source: "notes/problems.md P14 / notes/earners/polygon-0xafd2e429.md（高頻度反復呼び出し型の稼ぎ手を base でも探す）"
+why_events: "base の直近ブロックの tx を送信者×呼び出し先×selector で集計し、count>=2 の繰り返し主体の receipt から ERC20 純出入り×dexscreener 実価格−実測ガスを出す"
+expectation:
+  expected: "1 回で subjects_repeated>=3、earners_listed>=1、est_profit_usd_24h>0 の earners が 1 件以上。"
+  good_sign:
+    - "est_profit_usd_24h>0 かつ count_24h>0 の earner が 1 件以上"
+    - "subjects_repeated>=5 が 3 回連続"
+  bad_sign:
+    - "errors>3 が 3 回連続（RPC 不安定）"
+    - "subjects_repeated==0 が 3 回連続（base に反復呼び出しの稼ぎ手が実質いない）"
+  awaiting:
+    - "dexscreener の base トークン価格が取れる"
+    - "research レーンで base の eth_getBlockByNumber / eth_getTransactionReceipt が通る"
+  compare:
+    - "base の本物と確認済み earners 件数 前=0 → 後=1 以上"
+    - "u_earner_follow の base one_sided 率 前=100% → 後"
