@@ -1,0 +1,40 @@
+name: ds_scout_liq_ethereum
+kind: scout
+author: deepseek
+created: "2026-12-14"
+interval_sec: 3600
+enabled: true
+self_contained: true
+imports: [time, requests, "Crypto.Hash（keccak。無い環境では Aave の固定 topic0 だけで動く）"]
+relay:
+  lane: research
+  chains: [ethereum]
+  caller_header: ds_scout_liq_ethereum
+  load_guard: "1チェーン・3600秒・窓400ブロック（getLogs は200ブロックずつ）・1回10txまで・45秒で打ち切り"
+what:
+  - "Aave v2/v3 型 LiquidationCall の公開ログ（Ethereum 本体）"
+  - "Morpho Blue Liquidate の公開ログ（Ethereum 本体）"
+  - "各 tx の receipt を読み、送信者の全 ERC20 純増×価格＋ネイティブ残高増分（ガス込み）で利益を推定"
+  - "同じブロックに別の清算者がいたかで speed_race を yes/unknown にする"
+why_this_field: >
+  notes/earners/ は DEX swap の12件だけで、清算で稼いでいる主体が0件（notes/judge/2026-12-14-0820 も同旨）。
+  Ethereum 本体は paper・調査の対象にしてよい（CLAUDE.md 2026-12-14 07:15）のに、清算の scout は L2 だけ。
+expectation:
+  baseline: "新規（前の値なし）。分野の確認済み earners 0 件"
+  target: "24時間で清算者 3 主体以上、est_profit_usd_24h が主体ごとに 1.0 ドル以上、speed_race=yes が 1 件以上"
+  good_signs:
+    - "earners が 3 件以上で、それぞれ count_24h >= 2（繰り返し清算している）"
+    - "est_profit_usd_24h が gas_usd_avg の 10 倍以上（ガス負けしていない）"
+    - "Opus の確認で、receipt の全トークンで利益が説明できる"
+  bad_signs:
+    - "earners 0 件が 12 時間続く（窓・topic0・レーンを疑う）"
+    - "errors が 1 run あたり 3 以上（research レーンの容量切れ）"
+    - "20,000ドル超の suspect だけが出る（会計ノイズ）"
+    - "1 run の所要が 60 秒に近づく"
+  waiting_for: "Ethereum 本体で清算が起きる時間帯（急落時・ガスが下がった時間帯）"
+  metrics_to_compare:
+    - "earners 件数（前 0 → 後 ?）"
+    - "Opus が確認済みにした清算 earners の件数（前 0 → 後 ?）"
+    - "errors / run と scanned.sec（前回の scout は 2.8〜4.2 秒）"
+    - "research レーンの容量切れ（-32005）の発生回数（前 3 件/時 → 後 ?）"
+notes_file: notes/2026-12-14-ds-scout-liq-ethereum.md
