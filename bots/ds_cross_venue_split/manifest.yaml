@@ -1,0 +1,14 @@
+name: ds_cross_venue_split
+kind: unit
+template: cross-venue-split
+interval_sec: 600
+enabled: true
+source: notes/sources/nomipoyo.md
+summary: 同じトークン（USDC/USDT/DAI/WETH）のチェーン間・DEX 間の価格の割れを、dexscreener の実価格・プールの fee()・中継の実測ガス価格で測り、$100 の往復の推定純益を出す（署名・送金なし）
+earner_evidence: "notes/sources/nomipoyo.md（ノミぽよ氏の cross-venue-split 型・実在の稼ぎ手の記事）。参考観測 notes/earners/polygon-0x8020381f.md（thin-pool backrun、0x882df4b0fb50a229c3b4124eb18c759911485bfb の Swap）"
+expectation:
+  expected: "10bps 以上の割れが 1 日数回出て、fee()=0.01% のプールや L2 の安いガスでは $100 で +$0.05〜$0.50 の純益が残る"
+  good_sign: "positive が 1 日 5 回以上、est_net_usd がプラス、spreads の net_usd が実測 fee()・実測ガスで説明できる"
+  bad_sign: "24 時間 opportunities>0 で positive 0（割れはあるが手数料・ガスで消える）、または pairs_used 0 が続く（address か API の誤り）"
+  waiting_for: "USDC/USDT のチェーン間デペグ、または unichain・sonic などの流動性・出来高が閾値を超えること"
+  compare: "opportunities・positive・est_net_usd・最大 spread_bps・pairs_used・errors（初回は 0 からの比較）"
