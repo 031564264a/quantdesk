@@ -1,4 +1,4 @@
-# polygon 0x443373fc75968b070511f8e800552e7b082a3496（scout: ds_scout_dex_swap_polygon、2026-12-14 09:30 JST 更新）
+# polygon 0x443373fc75968b070511f8e800552e7b082a3496（scout: ds_scout_dex_swap_polygon、2026-12-14 09:31 JST 更新）
 
 - 手口：Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、tx 前後の WMATIC/WETH/USDC/USDT 純増（実 Transfer 集計）− 実測ガスがプラスの送信者（アトミック裁定/MEV）（呼び出し先 None）
 - 直近24時間：1 回、推定利益 13.0857 ドル、平均ガス代 0.0217 ドル
