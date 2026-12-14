@@ -1,4 +1,4 @@
-# ethereum 0xa7842153fde380a864726d0e91f14f6ffab7d46c（scout: ds_scout_cow_settlement、2026-12-14 11:51 JST 更新）
+# ethereum 0xa7842153fde380a864726d0e91f14f6ffab7d46c（scout: ds_scout_cow_settlement、2026-12-14 11:53 JST 更新）
 
 - 手口：CoW Settlement を解く（Trade feeAmount×実価格の合計−実測ガス、下限）（呼び出し先 0x9008d19f58aabd9ed0d60971565aa8510560ab41）
 - 直近24時間：1344 回、推定利益 -56.3622 ドル、平均ガス代 0.041936 ドル
