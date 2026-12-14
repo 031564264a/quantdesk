@@ -1,4 +1,4 @@
-# avalanche 0xbce0c746856c50db4e78423df0cf28e40871731e（scout: ds_scout_thin_backrun_avalanche、2026-12-15 06:10 JST 更新）
+# avalanche 0xbce0c746856c50db4e78423df0cf28e40871731e（scout: ds_scout_thin_backrun_avalanche、2026-12-15 06:13 JST 更新）
 
 - 手口：thin-pool backrun: 同一ブロック内で同プールに反対方向の Swap（2 本目の送信者）（呼び出し先 0xfae3f424a0a47706811521e3ee268f00cfb5c45e）
 - 直近24時間：298 回、推定利益 129.466 ドル、平均ガス代 0.005717 ドル
