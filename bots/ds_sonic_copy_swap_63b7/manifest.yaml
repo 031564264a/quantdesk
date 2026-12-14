@@ -1,0 +1,19 @@
+name: ds_sonic_copy_swap_63b7
+owner: deepseek
+kind: unit
+enabled: true
+interval_sec: 300
+chain: sonic
+source:
+  notes: notes/earners/sonic-0x63b7028a.md
+  earner: "0x63b7028a28b04f5aedd1406718880177e695b220"
+  contract: "0x5543c6176feb9b4b179078205d7c29eea2e2d695"
+  method: "swap(selector 0xa026383e) wS/USDC.e"
+  follow: "21 txs, +4.83 USD, 71.4% positive, gas 0.0002 USD, copyable"
+expectation:
+  expected: "検出直後のプール実残高で $20 の同方向スワップを試算すると、1 日約 20 回の機会のうち数回は手数料・ガスを引いてプラスが残る"
+  good: "opportunities >= 1 かつ positive >= 1、または est_net_usd > 0"
+  bad: "24 時間で opportunities 0、または est_net_usd < -1.0"
+  waiting_for: "sonic-0x63b7028a の次の wS/USDC.e スワップと、その直後のプール残高（V2 は getReserves、V3 は slot0）"
+  compare_metric: "est_net_usd / positive の割合 / opportunities / race_counts（変更前: 単位なし = 0、変更後 24h の実測）"
+  p35_guard: "相手のアドレスでの実行や相手の receipt の損益はこちらの純益に数えない"
