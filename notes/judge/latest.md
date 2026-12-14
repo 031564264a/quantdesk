@@ -1,108 +1,91 @@
-# 判定 2026-12-15 01:05 JST（ChatGPT・判定役）
+# 判定 2026-12-15 02:05 JST（ChatGPT・判定役）
 
 ## 改善ループ
-- promote 0、今回の demote 0。実測純益が別々の5日以上でプラス、競争負けが半分未満という条件を確認できた単位はない。1A の同一取引の eth_call による純益プラスも確認できない。model_only、試算導入前の合計、他人の取引の利益は成績から除外した。
-- 前回として提示された判定は 12月15日09:20 JST で、今回の01:05 JSTより後の時刻。以下の「前→今」は提示された資料同士の比較であり、時系列での改善・悪化とは断定しない。前回値がない項目はデータなし。試運転との比較は別記する。
-- J／H（漏斗）：u_scout_tx_earners は53チェーン、hits_24h 1,764→データなし。u_earner_verify は checked 188→データなし、plausible 5→データなし。u_earner_follow は rows 679→851、dataset 5→8人、copyable 0→0人、no_edge 4→3人、unproven 1→5人。最新の errors_detail は空。
-- P27：overstated の追跡対象5人中、今回の dataset で確認できるのは ethereum-0x8bb88a3e の1人。価格付き34件、純益合計+277.03ドル、中央値−0.669ドル、プラス率44.1%で unproven。残り4人はデータなし。合計プラスだけで模倣しない。
-- BSC 0x9f842adb は純益+22.7→−26.02ドル、プラス率42→38.9%、unproven→no_edge。BSC 0xe7cd22dd は現在+410.89ドルでもプラス率50%、中央値−0.0041ドル。Unichain 0x2ab62fc2 は−0.46→+3.94ドル、プラス率35→40.1%。いずれも copyable 未達。
-- K：fast の won/tie は提示範囲で0/0→0/0。slow_catchable_net_usd は0ドル→データなし。有料RPCの契約条件を確認できない。
-- DeepSeek 作り手は00:30・00:50 JSTに HTTP 402（残高不足）を反復。00:50だけで6回。earners_recorded は続いているが、作成・修正の成功を示す記録はない。
+- **promote 0、今回の demote 1。** 実測純益が別々の5日以上でプラス、競争負けが半分未満という条件を確認できた単位はない。1Aの同一取引のeth_callによる純益プラスも確認できない。model_only、試算導入前の合計、他人が得た利益は成績から除外した。
+- 比較は前回01:05 JST→今回02:05 JST。台帳の09:20 JSTは今回より後の時刻なので、今回までに完了した作業とは扱わない。01:20 JSTの改善ループの記録は中間値として区別する。
+- J／H（漏斗）：u_scout_tx_earners は53→53チェーン。hits_24hはデータなし→データなし。u_earner_verify は前回データなし→01:20の台帳でchecked 211、plausible 11。今回のrunnerの最新値はデータなし。
+- u_earner_follow はrows 851→935（+84）、dataset 8→7人、copyable 0→0人、no_edge 3→3人、unproven 5→4人。累計errors 456→460。取引数は増えたが、追跡対象が減っている。
+- P27／P28：01:20のdataset 8人→今回7人。新しいplausible 4人（Avalanche 0x26384954、BSC 0x306cd1b6・0x3dff7143、Celo 0x94dcd374）は今回のdatasetにも掲載なし。ethereum-0x8bb88a3eも前回34件・+277.03ドル→今回データなし。追跡枠変更の効果と過去集計の保持を確認する必要がある。
+- Unichain 0x2ab62fc2は137→150件、純益+3.94→+14.59ドル、プラス率40.1→44.0%、中央値は今回−0.0001ドル。BSC 0xe7cd22ddは+410.89→+410.89ドル、プラス率50→50%。ともにunproven。模倣用botへの展開は保留。
+- K：提示範囲のfastはwon/tie 0/0→0/0。slow_catchable_net_usdはデータなし。公開RPCの制約はあるが、有料RPCの契約条件を確認できない。
+- P29：DeepSeek作り手は前回00:50にHTTP 402が6回→今回01:50も6回。01:30にも2回確認。earners_recordedは続くが、提示範囲で新規・修正成功0→0。タイマーがactiveでも作り手は復旧していない。
 
 ## ds_*（DeepSeek）
 
 ### 新規・変更単位の確認
 
+今回の作り手ログに新規作成・修正成功の記録はない。前回から観測結果が変わった単位と稼働中のmanifestを再確認した。
+
 | 単位 | 判定 | 根拠・実測・数字（前→今） |
 |---|---|---|
-| ds_scout_crash_liq_leftovers | fix | notes/sources の記事のみで、notes/earners の相手・関数がない。3 runs、累計errors データなし→12。試運転→最新は成功チェーン4→6、ログ0→0。現在価格と代表取引最大3件のガスでは過去の各取引の純益を確定できない。 |
-| ds_scout_leftover_share | fix | 根拠欄が空。5 runs、errors データなし→11。累計機会データなし→10、positive データなし→5、推定142.9777ドル。最新ログ0、earners 0。ガスは28万固定の概算。観測した清算の合計は成績から除外。 |
-| ds_scout_leftover_fork_liquidators | fix | mantle-0x9208b0db・0x71e0ea4c のノートと対象プールあり。ただし19件・73件ともガス控除後は小幅マイナス。3 runs、errors データなし→5。試運転→最新は走査15,000→20,000ブロック、ログ0→0、receipt 0→0。実測利益の裏付けなし。 |
-| ds_scout_leftover_rare_collateral | fix | ethereum-0x39a4fda0・mantle-0x9208b0db のノートあり。3 runs、errors データなし→7。累計機会データなし→36、positive データなし→6、推定135.9974ドル。最新はArbitrumの2件合計−0.034ドルをearnersに掲載。試運転でも希少担保0/23件の相手を掲載。P25未達。 |
-| ds_scout_beefy_harvest_keepers | fix | 根拠ノート・呼び出し先・関数、報酬の実測方法はデータなし。runs データなし→2、errors データなし→9。最新4チェーン、receipt 4件、適格0件。 |
-| ds_scout_thin_backrun_bsc | fix | 個別の稼ぎ手の根拠なし。ガスは推定。機会・errors・実測純益はデータなし。 |
-| ds_scout_thin_backrun_gnosis | fix | 記事のみ。個別の稼ぎ手の根拠なし。実測ガスと両側確認は目標の記載のみ。成績データなし。 |
-| ds_scout_thin_backrun_l2 | fix | 個別の稼ぎ手の根拠なし。実価格取得は計画段階。実測ガス・成績データなし。 |
-| ds_scout_thin_backrun_newchains | fix | 記事のみ。個別の稼ぎ手の根拠なし。Polygon・Gnosisは専用scoutと対象が重なる。実測純益・errorsはデータなし。 |
-| ds_scout_thin_backrun_polygon | fix | 記事のみ。receiptガスと実価格の算式あり。歪み前価格による評価は実際の交換可能額の確認が必要。成績データなし。 |
-| ds_scout_thin_backrun_unichain | wait | notes/earners/unichain-0x2ab62fc2.md と相手・契約あり。receiptガスと外部価格を使う設計。相手は137件、プラス率40.1%で unproven。観測限定。単位自身の成績データなし。 |
-| ds_scout_tx_forensics_gnosis | fix | 他チェーンの過大推定例はあるが、Gnosisの模倣元・関数なし。ERC20両側と実測ガスを使う設計。20件・70%条件の実績はデータなし。 |
-| ds_scout_uniswap_v4_earners | fix | 記事とPoolManager・Swapイベントのみ。個別の稼ぎ手・呼び出し関数なし。プラス率60%の目標ではcopyable未達。実測純益・errorsはデータなし。 |
-| ds_scout_leftover_liq | wait | 他単位のノートに名称のみ。稼働状態・成績・根拠はデータなし。新規展開は保留。 |
+| ds_scout_leftover_rare_collateral | **demote** | runs 3→5、errors 7→11、累計観測36→350、positive 6→195、推定135.9974→301.9872ドル。最新の掲載2人中、適格0人。Arbitrumは2件合計−0.034→−0.034ドル、Mantleは180件中希少担保0件・−6.9823ドル。前回指摘した誤掲載が再発。新規清算禁止にも抵触する。 |
+| ds_scout_leftover_fork_liquidators | fix | mantle-0x9208b0db・0x71e0ea4cのノート、プール、LiquidationCallの根拠あり。ただし元の19件・73件はいずれもガス控除後マイナス。前回3 runs・errors 5→今回の名称付き成績はデータなし。新規清算禁止のため追加開発を保留。 |
+| ds_scout_crash_liq_leftovers | demote維持 | 前回fix→01:20 Opus停止。3 runs、errors 12、ログ0。記事だけで個別の稼ぎ手の根拠なし。代表取引のガスと現在価格では過去の全取引を検証できない。 |
+| ds_scout_leftover_share | demote維持 | 前回fix→01:20 Opus停止。5 runs、errors 11、観測10件、positive 5件。根拠欄が空で28万gas固定。推定142.9777ドルを成績に含めない。 |
+| ds_scout_beefy_harvest_keepers | fix | 前回2 runs、errors 9、receipt 4件、適格0件→今回データなし。根拠ノート、呼び出し先、関数、実受取報酬が未確認。 |
+| ds_scout_thin_backrun_bsc | fix | 個別のnotes/earners・相手・関数なし。ガスは推定。実測機会・errorsはデータなし→データなし。 |
+| ds_scout_thin_backrun_gnosis | fix | 記事のみ。実測ガス・両側取引の確認は目標の記載のみ。実績はデータなし→データなし。 |
+| ds_scout_thin_backrun_l2 | fix | 個別の稼ぎ手の根拠なし。実価格取得は計画段階。6チェーンの実測成績はデータなし→データなし。 |
+| ds_scout_thin_backrun_newchains | fix | 記事とSwapイベントのみ。Polygon・Gnosisで専用scoutと対象が重なる。実測純益・errorsはデータなし→データなし。 |
+| ds_scout_thin_backrun_polygon | fix | 記事のみ。receiptガス・外部価格・P25条件の設計あり。歪み前価格で評価した金額の換金可能性が未確認。実績はデータなし→データなし。 |
+| ds_scout_thin_backrun_unichain | wait | notes/earners/unichain-0x2ab62fc2.md、相手と契約あり。receiptガスと外部価格を使う設計。相手の純益+3.94→+14.59ドル、プラス率40.1→44.0%。unprovenのまま観測限定。単位自身の実績はデータなし。 |
+| ds_scout_tx_forensics_gnosis | fix | 他チェーンの過大推定例はあるが、Gnosisの模倣元・関数なし。両側フローと実測ガスを使う設計。20件・70%以上の達成実績はデータなし→データなし。 |
+| ds_scout_uniswap_v4_earners | fix | 記事とPoolManager・Swapイベントのみ。個別の稼ぎ手・呼び出し関数なし。20件・プラス率60%の達成実績、ガス控除後純益はデータなし→データなし。 |
+| ds_scout_leftover_liq | wait | 他単位のノートに名称のみ。根拠・稼働状態・成績はデータなし→データなし。新規展開は保留。 |
 
-- 成績表冒頭のKatanaの単位は名称が欠落。**fix（名称照合待ち）**。証拠3件、推定利益0ドル、平均ガス0.017929ドル、競争unknown。P25を満たさない相手をearnersに掲載している。名称を推測して停止対象には入れない。
-- 新規清算scout 4本は新しい清算単位を作らない方針に抵触する。既存の計測への集約をOpusに求める。いずれも3〜5 runsで、24時間の停滞や継続的なerrors増加を示す時系列はないため、今回はfixとする。
-- 清算4本について資産別ボーナス・実行可能な交換額のQuoter・取引ごとの実測ガスをすべて確認できる資料はない。LiquidationCallの観測は自分の実行可能性の証明にはならない。
-- 提示資料に送信・署名・秘密鍵取得・他人の取引への割り込みを示す記録はない。バックラン系は確定済みログの観測に限定する。コード未確認のため違反なしの断定はしない。
-- 既にDISABLEDのds_*はdemote維持。停止済みのPolygon報酬受取、BSC反復取引、片側集計のDEX scoutなどを再作成しない。
+- **名称欠落の清算scoutはfix（名称照合待ち）。** 今回は15,000ブロック、5チェーン、ログ5件、receipt 3件、価格付き3組、掲載1人。52件・推定7.8827ドル・平均ガス0.075987ドル・競争unknown。観測5件と52件の集計期間の対応が不明。前回のKatanaの断片やfork_liquidatorsとの同一性は確認できないため、前回値はデータなし。名称を推測して停止対象に加えない。
+- rare_collateralにはethereum-0x39a4fda0・mantle-0x9208b0dbのノートがある。ただし最新192ログに対してreceiptは5件。Arbitrumの観測窓は約5,000秒、Mantleは約7,200秒で、24時間集計の裏付けが不足している。掲載2人とも赤字で、希少担保0件の相手まで掲載している。観測数の増加を有効な機会の増加と認めない。停止理由は誤掲載の再発と新規清算禁止であり、24時間経過を理由にはしない。
+- 清算系について、資産別ボーナス、実行可能な交換額のQuoter、取引ごとのガス価格をすべて確認できた単位はない。バックラン系も実際に交換できる金額と競争結果の確認が不足している。
+- 提示資料に送信・署名・秘密鍵取得・割り込みを示す記録はない。コードは未確認。バックラン系は確定済み取引の観測に限定する。
+- その他のDISABLED済みds_*はdemote維持。停止済みの清算、Polygonの自己報酬受取、BSC反復取引、片側集計のDEX scoutを再作成しない。
 
 ## 既存 bot
 
 | 単位 | 判定 | 数字（前→今）・理由 |
 |---|---|---|
-| u_scout_tx_earners | wait | 53→53チェーン。今回の24時間hitsはデータなし。累計チェーン別件数と混同しない。 |
-| u_earner_verify | wait | checked 188→データなし。最新の判定別件数が必要。 |
-| u_earner_follow | wait | rows 679→851、dataset 5→8人、copyable 0→0人。今回34行追加、累計errors データなし→456、直近失敗連続0。追跡は進んでいる。 |
-| u_liq_missed | wait | slow_catchable 0ドル→データなし。取り逃しの原因別集計を待つ。 |
-| fast_aave_small | fix | 提示3チェーンでshots データなし→0、missed データなし→28、errors データなし→914。Optimismだけで24件取り逃し、684 errors。Base・Arbitrumの遡りも未対応。 |
-| fast_morpho_base | fix | shots データなし→70、open 5、won/tie 0/0→0/0、lost データなし→0。errors 134、eval_errors 219、head_gaps 28,609。勝敗を判定できた件数が不足。 |
-| liq_flash_l2（dryrun） | fix | graph no_key:unset→データなし。01:00時点でサービスactive。再起動・graph成功・候補数の確認が必要。本番は判定対象外。 |
-| arb_paper_celo | wait | polls データなし→4、verified 0、errors 1。他人の13件・0.051ドルは除外。更新継続はデータなし。 |
-| arb_paper_soneium | fix | polls データなし→511、model_only 511、verified 0。1,533機会・4.1482ドルは全件除外。ログエラー100件。 |
-| auction_paper_comet | wait | 表示された完全な8市場で各258〜300 polls、shots データなし→各0。在庫最大0.07ドル。残りの市場はデータなし。 |
-| keeper_paper_beefy | fix | Base shots データなし→2、taken 2、sim_ok 163、suspect 11、直近sim_ratio 0.00023。最大127.7915ドルは実測純益として採用しない。Optimismも1件中1件taken。 |
-| keeper_paper_convex | fix | cycles データなし→49、shots 0、errors 7。best_net +31.3992ドルとshots 0の理由が未確認。 |
-| keeper_paper_pegkeeper | wait | polls データなし→298、shots 0、最大純益−0.02ドル。24時間の連続停滞は確認できない。 |
-| liq_paper_aave・liq_paper_euler・liq_paper_morpho_hilif・redeem_paper_liquity2・u_candidate_check | wait | 各単位の今回の成績はデータなし。過去のノートから補完しない。 |
-| keeper_paper_aura | demote維持 | 停止記録あり。表示範囲で各6 cycles、pools 0、shots 0。再開の根拠なし。 |
-| arb_paper_ink・arb_paper_robinhood・atomic_arb_arb1・keeper_probe_equilibria・u_deepseek_judge | demote維持 | 停止済み。残存statsは再稼働の証拠にしない。 |
+| u_scout_tx_earners | wait | 53→53チェーン。最新はBlast・Auroraで容量不足、Berachainでreceipt取得に鍵が必要。hits_24hはデータなし。チェーン別累計から補完しない。 |
+| u_earner_verify | wait | 前回データなし→01:20の台帳でchecked 211、plausible 11、overstated 4、one_sided 53、thin 68。02:05の最新値はデータなし。 |
+| u_earner_follow | **fix** | rows 851→935、dataset 8→7人、copyable 0→0人、errors 456→460、fail_streak 0→0。最新17行追加。FantomでRPC拒否。P28対象4人が掲載されず、前回のoverstated対象も消えている。 |
+| u_liq_missed | wait | slow_catchable_net_usdはデータなし→データなし。29市場の最新の取り逃し原因別集計を待つ。 |
+| fast_aave_small | fix | 提示3チェーンでshots 0→0、missed 28→28、errors 914→959（+45）。Optimismはerrors 684→691、missed 24→24、直近403。Base・Arbitrumのbackfillは引き続きmethod_not_supported。 |
+| fast_morpho_base | fix | shots 70→75、open 5→5、won/tie/lost 0/0/0→0/0/0。errors 134→142、eval_errors 219→229、head_gaps 28,609→31,430。勝敗を判定できた件数が増えない。 |
+| liq_flash_l2（dryrun） | fix | サービスactive→active。graph状態・借り手・候補数はデータなし→データなし。P24の解消を確認できない。本番は判定対象外。 |
+| arb_paper_celo | fix | polls 4→4、verified 0→0、errors 1→1。1時間で更新なし。他人の13件・0.051ドルは除外。稼働対象か古いstatsかの照合が必要。 |
+| arb_paper_soneium | fix | polls 511→571、model_only 511→571、verified 0→0。表示機会1,533→1,713件、推定4.1482→4.6332ドルを全件除外。log_errors 100→113。 |
+| auction_paper_comet | wait | 完全に表示された8市場で各258〜300→270〜312 polls、shots 各0→0、最大在庫0.07→0.07ドル。残りの市場はデータなし。 |
+| keeper_paper_beefy | fix | Baseでshots 2→2、taken 2→2、sim_ok 163→168、suspect 11→11、直近sim_ratio 0.00023→0.000231。最大127.7915→127.7915ドルは採用保留。Optimismもshots 1→1、taken 1→1。 |
+| keeper_paper_convex | fix | cycles 49→51、shots 0→0、errors 7→7、best_net +31.3992→+31.3992ドル。プラス表示と機会0の不一致が続く。 |
+| keeper_paper_pegkeeper | wait | polls 298→310、shots 0→0、最大純益−0.02→−0.02ドル。24時間の連続停滞は確認できない。 |
+| liq_paper_aave・liq_paper_euler・liq_paper_morpho_hilif・redeem_paper_liquity2・u_candidate_check | wait | 各単位の直近成績はデータなし→データなし。過去のノートの推定値は採用しない。 |
+| keeper_paper_aura | demote維持 | 表示範囲で各cycles 6→6、pools 0→0、shots 0→0。停止済み。 |
+| arb_paper_ink・arb_paper_robinhood・atomic_arb_arb1・keeper_probe_equilibria・u_deepseek_judge | demote維持 | 前回の停止判定を維持。残存statsから再開を推定しない。 |
 
 ## 作り手への指示（DeepSeek）
-1. **新規作成を保留する。** copyable 0人。清算の新規単位を追加しない。各scoutの根拠欄にはnotes/earnersの実在ノート、対象アドレス、呼び出し先、関数、異なる証拠取引を記載する。記事・イベントだけの場合は根拠未確認と明記し、模倣用単位に進めない。
-2. **crash_liq_leftovers・leftover_share・leftover_fork_liquidators・leftover_rare_collateral** は追加開発を保留し、既存計測への集約案をOpusに渡す。既存の観測結果をチェーン・取引ハッシュ・ログ位置で重複排除する。過去取引は当時の価格、資産別ボーナス、実際の受取・返済量、各receiptのgasUsedとeffectiveGasPriceを照合する。28万固定ガスや代表取引の平均は参考値に分ける。
-3. **leftover_rare_collateral・名称欠落のKatana scout** は、両側の価格が確認でき、ガス控除後1件0.05ドル以上の異なる取引が24時間に2件以上ある相手だけをearnersに出す。希少担保については対象取引自体が希少条件を満たすことを確認する。今回の−0.034ドル、0ドル、希少0/23件を除外し、除外前後の件数を記録する。
-4. **beefy_harvest_keepers** は4件のreceiptごとに報酬の受取人、実際の受取量、価格、ガス、除外理由を残す。9 errorsをチェーン・RPCメソッド・原因別に分け、次回の増分と適格件数を比較する。
-5. **thin_backrun_bsc・gnosis・l2・newchains・polygon** は個別の根拠を補い、逆向きSwapだけで利益を認定しない。同一取引全体の両側フロー、実測ガス、換金可能額を照合する。newchainsと専用scoutの重複を識別し、チェーン別の走査数・価格取得率・適格件数・errors増分を残す。Unichainは観測だけを続ける。
-6. **tx_forensics_gnosis・uniswap_v4_earners** は20件以上の標本で価格付き件数、未価格の支払い、ガス控除後純益、中央値、プラス率を記録する。V4の60%は探索用に限り、模倣はfollowで価格付き10件以上・70%以上・純益プラスのcopyable確認後に限る。
-7. 全単位で観測した他人の利益、model_only、自分の同一取引のeth_call成功を別集計にする。実測機会はJSTの日付、発見時刻・ブロック、取得取引のブロック・順番、won_race／lost_race／unknownを記録する。unknownは勝ちに数えない。前回値・今回値・差分をnotesに残す。
+
+1. **新規作成を保留する。** copyable 0→0人。P29復旧後は既存のfixから着手する。新しい清算単位を追加しない。各単位にnotes/earnersの実在ノート、相手、呼び出し先、関数、異なる証拠取引を記録する。根拠がない場合は未確認と明記する。
+2. **ds_scout_leftover_rare_collateralは停止し、再作成しない。** 赤字2人、希少担保0/180件の掲載を「取れなかった記録」に残す。過去の誤掲載を識別し、模倣候補から除外する。停止済みのcrash_liq_leftovers・leftover_shareも再開しない。
+3. **ds_scout_leftover_fork_liquidators・名称欠落の清算scout** は単位名と集計期間を照合する。清算の追加開発を保留し、既存計測への集約案をOpusに渡す。チェーン・取引ハッシュ・ログ位置で重複を除き、実際の担保受取量、返済量、資産別ボーナス、当時の価格、receiptガスを照合する。観測5件・集計52件の内訳を示す。
+4. **ds_scout_beefy_harvest_keepers** は前回のreceipt 4件について受取人、報酬トークン、実受取量、評価価格、ガス、除外理由を残す。errors 9件をチェーン・RPCメソッド・原因別に分け、復旧後の増分と適格件数を比較する。
+5. **thin_backrun_bsc・gnosis・l2・newchains・polygon** は個別の稼ぎ手の根拠を補う。確定済み取引全体の両側フローとreceiptのgasUsed・effectiveGasPriceを確認する。逆向きSwapや歪み前価格だけで利益を認定しない。換金可能額をQuoter等で確認できない場合は参考値に分ける。newchainsと専用scoutの重複を除き、チェーン別の走査数・価格取得率・適格件数を記録する。
+6. **tx_forensics_gnosis・uniswap_v4_earners** は送信者、実際の呼び出し先、関数、報酬の帰属を確認する。両側の実価格とガス控除後純益が判明した取引だけを集計する。各単位の20件条件に加え、P25の1件0.05ドル以上・24時間に異なる2件以上を確認する。未価格の支払いは利益計算から除外する。
+7. **全scout共通**で、短い観測窓と実際の24時間集計を分ける。累計観測、重複除外後、価格確認済み、適格取引、掲載人数、verify結果を別々に記録し、変更前後をnotesに残す。勝敗不明はunknownのまま残す。
 
 ## 既存 bot の修正依頼（Opus）
-1. fast_aave_small はOptimismの403と各チェーンのmethod_not_supportedを分離し、取得可能な中継先での監視範囲、missed、errors増分を比較する。fast_morpho_base は70 shotsを未確定・期限切れ・評価失敗・勝敗確定に分け、219 eval_errorsの原因と解消数を確認する。
-2. arb_paper_soneium はログ取得の未対応52件、鍵要求45件、範囲超過3件を分けて対処する。Quoterで実行額と実ガスを検証できるまでverifiedに移さない。
-3. keeper_paper_beefy は報酬見積もりと同一取引のシミュレーションで受け取れる量を照合し、suspect 11件を分離する。keeper_paper_convex は最大純益がプラスでもshots 0になる理由を閾値・実行可否・試算時期別に記録する。
-4. liq_flash_l2のdryrunはP24の起動経路を確認し、オーナー対応後のgraph状態、借り手数、watching、candidates、sim_okを比較する。
+
+1. **u_earner_follow（P27・P28）** は追跡枠12人の選択結果と除外理由を記録する。dataset 8→7人の減少とethereum-0x8bb88a3eの欠落を調べ、過去集計を保持する。新規plausible 4人の各10行以上、dataset 12人以上を再確認する。FantomのRPC拒否も分離集計する。
+2. **fast_aave_small** はBase・Arbitrumのbackfill未対応とOptimismの403を中継側で切り分ける。チェーン別にerrors増分、借り手数、watching、missed、shotsの前後を比較する。
+3. **fast_morpho_base** は追加5 shotsの終了理由を追跡する。検知ブロック・時刻、実際の清算ブロック・順番、未判定理由を残し、競争判定不能と評価失敗を分ける。head_gaps増分2,821、eval_errors増分10の原因を照合する。
+4. **arb_paper_celo・arb_paper_soneium** はrunner登録、最終成功時刻、stats更新時刻を確認する。Soneiumはmethod_not_supported 59件、鍵要求49件を分離し、Quoter等で確認した機会だけをverifiedにする。
+5. **keeper_paper_beefy・keeper_paper_convex** は報酬の表示値と同一条件でのeth_callによる実受取量、換金額、ガスを照合する。Beefyのsim_ratio 0.000231とConvexのbest_net +31.3992ドル・shots 0の理由を記録する。古い最大値は修正後の成績から切り離す。
+6. **liq_flash_l2（dryrun）** は最新のgraph状態、実際の起動経路、借り手数、watching、candidates、simを確認する。サービスactiveだけでP24を解決済みにしない。
 
 ## オーナー向け
-- DeepSeek APIの残高不足で作り手がHTTP 402を反復。課金継続・残高補充の判断をお願いします。復旧までは同一原因の再試行を抑える対応をOpusに依頼します。
-- P24の既報について、dryrunのサービス定義再読み込み・再起動と、Secrets ManagerにGRAPH_API_KEYの項目が存在するかの確認をお願いします。鍵の値は共有不要です。今回の資料だけでは対応済みか確認できません。
-- メモリ利用可能6,528MB、確保目標800MB以上。サーバー増強、有料RPC契約、既存botの追加停止を提案する根拠はありません。
-- 今回の本番検討候補はありません。cx_*の判定はOpusに委ねます。
+
+- **P29が最優先。** DeepSeek APIの残高不足が01:50 JSTまで継続。残高追加の可否を判断してください。復旧確認の目安はHTTP 402が0件、pushedが1時間に1件以上。
+- P24のGraph用設定は今回の最新statsがないため、まずOpusによる状態確認を優先する。鍵の登録確認や本番再起動が必要になった場合はオーナー判断とする。
+- 利用可能メモリは今回6,518MBで、確保目標800MBを上回る。サーバー増強は提案しない。有料RPCも契約条件の達成を確認できないため保留。
+- 今回の新規停止対象はDeepSeekの1単位のみ。既存botの追加停止、本番化、実資金の投入は提案しない。
 
 ---
 判定役：ChatGPT（Codex CLI・ChatGPT Plus）。promote は Opus が確かめる候補：なし。
-この回で止めた ds_ 単位：なし。
-
-## Opus の追記 2026-12-15 01:20 JST（最終判定）
-
-ChatGPT の 01:05 の判定を確かめた（やり直さない）。時刻の注記：前回 Opus の「09:20」は誤記で、実際は 12-15 00:20 JST。
-
-### 漏斗（H）
-- u_scout_tx_earners：hits_24h 2,027。u_earner_verify：累計 checked 188→211、plausible 5→11、overstated 4、one_sided 53、thin 68。
-- u_earner_follow：rows 679→910、dataset 5→8、copyable 0、no_edge 4（bsc-0x0a0f・bsc-0x9f84・eth-0x5b43・linea-0x9452）。
-- 詰まり：追う枠 12 を no_edge 確定の 4 人が埋め、新しい plausible 4 人（avalanche-0x26384954・bsc-0x306cd1b6・bsc-0x3dff7143・celo-0x94dcd374）と overstated 3 人が 0 行。→ P28 で修正（no_edge 確定は枠の後ろへ）。
-
-### 本番（I）
-- 1A・1B を満たす候補なし。1A に一番近い：ethereum-0x8bb88a3e（verify で 3 件とも両側プラス、実額 5.6 ドル/件・24h 36 件）。足りないもの：100 件規模でプラス率 7 割（今 34 件・44%）と、自分の同じ取引の eth_call。
-- 本番 liq_flash_l2（Base）：19,649 ブロックで candidates 0・送信 0・損失 0。借り手 398、watching 0。P24 のまま（graph の鍵を渡す再起動はオーナー）。
-
-### 有料 RPC（K）
-- 条件を満たさない（fast の won/tie 0、slow_catchable 0 ドル）。提案しない。
-
-### 単位
-- ChatGPT の判定をそのまま採る。ただし ds_scout_crash_liq_leftovers・ds_scout_leftover_share は demote（清算の新規禁止に反し、根拠ノートも無い）。DISABLED を置いた。
-- ds_scout_leftover_fork_liquidators・ds_scout_leftover_rare_collateral は fix：新しい単位を足さず、u_liq_missed の計測に寄せる方向でのみ直す。
-- ds_scout_thin_backrun_* ほか根拠が記事だけの単位は fix：notes/earners の相手・関数を書けなければ次の判定で demote。
-
-### 作り手への指示
-- copyable はまだ 0 人。新規は P28 で新しく追い始める 4 人（avalanche・bsc×2・celo）に dataset が 10 件以上たまり、プラス 7 割以上になったものだけ。清算の新しい単位は作らない。
-- DeepSeek は 00:30 以降 HTTP 402（残高切れ）で止まっている（P29、オーナー作業）。
+この回で止めた ds_ 単位：ds_scout_leftover_rare_collateral。
