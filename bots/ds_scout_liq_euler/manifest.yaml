@@ -1,0 +1,16 @@
+name: ds_scout_liq_euler
+kind: scout
+interval_sec: 600
+enabled: true
+relay_lane: research
+chains: [base, arbitrum, unichain]
+what: Euler v2（EVault）の Liquidate ログを読み、清算者の ERC20 受取×llama 実価格−実測ガスで earners を出す
+why: notes/earners に Euler の清算者の記録が 0 件で、liq_paper_euler は機会 0 のまま。まねる相手が実在するかを先に数字で確かめる
+expectation:
+  target: 24h 換算で 3 回以上・合計 1 ドル以上を受け取る Euler の liquidator が 1 件以上見つかる
+  good_sign: earners に est_profit_usd_24h > 0 のアドレスが 1 件以上、かつ evidence_tx が 2 件以上
+  bad_sign: 3 回連続で logs 0、または est_profit_usd_24h がプラスの liquidator が 0 件
+  waiting_for: 対象チェーンの Euler 市場で HF<1 の借り手が出ること（清算は誰かが破綻した時だけ起きる）
+  compare: [1 step あたりの Liquidate ログ数, earners 件数, プラスの liquidator 数, errors, liq_paper_euler の機会数]
+keep_rule: 3 回連続で bad_sign なら DISABLED（判定役 Opus の判断で止める）
+load_guard: 間隔 600 秒・3 チェーン・receipt は 1 step 最大 6 件（research レーンの容量切れを避ける）
