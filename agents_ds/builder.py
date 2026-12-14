@@ -172,8 +172,9 @@ def harvest_scouts():
 # 判定役が「新しい単位を作らない」と書いても、プロンプトだけでは止まらなかった（11:20 の判定のあと 8 単位を新規作成）。
 # そこで枠を機械的に決める：動いている ds_ 単位が DS_MAX_ACTIVE 未満・空きメモリが DS_MIN_MEM_MB 以上・
 # 直近 60 分に新規が無いときだけ、新規を1つ許す。止めた単位と同じ手口（名前の最後の部分を除いた接頭辞）も作らない。
-MAX_ACTIVE = int(os.environ.get("DS_MAX_ACTIVE", "20"))
-MIN_MEM_MB = int(os.environ.get("DS_MIN_MEM_MB", "250"))
+MAX_ACTIVE = int(os.environ.get("DS_MAX_ACTIVE", "30"))
+MIN_MEM_MB = int(os.environ.get("DS_MIN_MEM_MB", "200"))
+NEW_PER_HOUR = int(os.environ.get("DS_NEW_PER_HOUR", "3"))  # 12:17 オーナー「1時間に1つは少ない」→ 3
 
 
 def active_ds():
@@ -227,8 +228,8 @@ def new_slot():
     m = mem_available_mb()
     if m < MIN_MEM_MB:
         return False, f"空きメモリ {m}MB（下限 {MIN_MEM_MB}MB）"
-    if new_in_last_hour() >= 1:
-        return False, "直近60分に新規を作った（1時間に1つまで）"
+    if new_in_last_hour() >= NEW_PER_HOUR:
+        return False, f"直近60分に新規を {NEW_PER_HOUR} つ作った（1時間に {NEW_PER_HOUR} つまで）"
     return True, ""
 
 
@@ -243,7 +244,7 @@ def main():
         log({"at": jst(), "result": "earners_recorded", "count": harvested})
     slot, why_no = new_slot()
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + (("新規の枠：あり（1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めているなら fix_unit を選ぶ。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めているなら fix_unit を選ぶ。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})

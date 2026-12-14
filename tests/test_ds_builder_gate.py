@@ -28,7 +28,7 @@ def test_one_new_per_hour(monkeypatch, tmp_path):
     m = load()
     import json, time
     log = tmp_path / "log.jsonl"
-    log.write_text(json.dumps({"ts": int(time.time()) - 60, "kind": "new_scout", "result": "pushed"}) + "\n")
+    log.write_text("".join(json.dumps({"ts": int(time.time()) - 60, "kind": "new_scout", "result": "pushed"}) + "\n" for _ in range(m.NEW_PER_HOUR)))
     monkeypatch.setattr(m, "LOG", log)
     monkeypatch.setattr(m, "MAX_ACTIVE", 999)
     monkeypatch.setattr(m, "mem_available_mb", lambda: 999)
