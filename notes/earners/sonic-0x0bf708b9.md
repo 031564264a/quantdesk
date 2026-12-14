@@ -1,4 +1,4 @@
-# sonic 0x0bf708b9ed1565fc23769b7e34fc8d2f9c45314a（scout: ds_scout_chain_access、2026-12-15 05:50 JST 更新）
+# sonic 0x0bf708b9ed1565fc23769b7e34fc8d2f9c45314a（scout: ds_scout_chain_access、2026-12-15 05:52 JST 更新）
 
 - 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0xaa52bb8110fe38d0d2d2af0b85c3a3ee622ca455）
 - 直近24時間：1 回、推定利益 24.0 ドル、平均ガス代 0.0 ドル
