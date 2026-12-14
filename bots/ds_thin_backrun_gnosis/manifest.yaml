@@ -1,0 +1,14 @@
+name: ds_thin_backrun_gnosis
+chain: gnosis
+interval_sec: 600
+enabled: true
+template: thin-pool-backrun
+earner_evidence:
+  - "notes/earners/gnosis-0xa37d3df3.md: 0xa37d3df388dc4907f18f088b3d1786782ebf4a7d -> 0x0f9d54d9ee044220a3925f9b97509811924fd269 (同一ブロック内の同プール反対方向 Swap)"
+  - "notes/earners/bsc-0x29969301.md: 0x2996930126840bdd0e89929d76e023dbc33fffa8 -> 0x1de460f363af910f51726def188f9004276bf4bc (PancakeSwap V2 系 thin-pool backrun)"
+expectation:
+  expected: "Gnosis の V2 系プールで 50bps 以上の歪みが 1 日数回あり、最適バックランの推定純益（30bps 手数料・5bps フラッシュローン・実測ガスを控除）が 1 回 0.01〜2 ドル程度になる。"
+  good_sign: "24 時間で opportunities >= 3 かつ positive >= 1、race_counts.lost が記録され、est_net_usd > 0。"
+  bad_sign: "7 日間で opportunities = 0（歪み 50bps 未満または価格なし）、または positive = 0 のまま。"
+  waiting_for: "Gnosis の薄い V2 プール（Honeyswap・SushiSwap 等）で 50bps 以上の歪みと同一ブロックの逆方向 Swap が観測されること。"
+  compare_metric: "opportunities / positive / est_net_usd / race_counts.lost / skipped_unpriced を、作成前（計測なし=0）と作成後 24 時間の同じ窓で比べる。"
