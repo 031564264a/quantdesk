@@ -1,0 +1,7 @@
+# bsc 0xc8e2b4b62629b46c3cb0463de0759dbc14365652（scout: ds_scout_chain_access、2026-12-15 04:30 JST 更新）
+
+- 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x10ed43c718714eb63d5aa57b78b54704e256024e）
+- 直近24時間：1 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x81fbbde9c6ab156cd418e76a37aec837c55938bb105f34f43e48b56d88960c40
+- 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
