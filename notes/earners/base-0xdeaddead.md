@@ -1,7 +1,7 @@
-# base 0xdeaddeaddeaddeaddeaddeaddeaddeaddead0001（scout: ds_scout_earners_base、2026-12-14 16:50 JST 更新）
+# base 0xdeaddeaddeaddeaddeaddeaddeaddeaddead0001（scout: ds_scout_earners_base、2026-12-14 16:52 JST 更新）
 
-- 手口：selector 0x86bdf394 x13（呼び出し先 0x4200000000000000000000000000000000000030）
-- 直近24時間：780 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
+- 手口：selector 0x86bdf394 x15（呼び出し先 0x4200000000000000000000000000000000000030）
+- 直近24時間：900 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xb8b36ccfa2c3032f0420e9782734388ffcf209ca295ea7d724f2d598fbb2b802, 0xd080e4baf8dd26822ea959dc96a06245c3269a26f62dc335489fbce235b322bd, 0xa0360652ec9eb506cebb379c709054de58d7737ac36c1b44f3985ba8f96ebb6c
+- 証拠の取引：0x3d928a3577ca8bc42f55e483b9ede147ff3d5f87860ffb817f59c79222dca6c8, 0xa131ba4429a52b884e98074ca7705788737e6f52f067304d48c513ce72fc1076, 0xaf4c980c2323c243c6a2185a53b40a0e0962183db6f726ea8d49a788427e1f0d
 - 出典：scout 単位 ds_scout_earners_base の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
