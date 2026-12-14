@@ -1,26 +1,44 @@
 name: ds_scout_liq_venus_bsc
 kind: scout
+template: liquidation-leftovers
 chain: bsc
+interval_sec: 600
 enabled: true
-interval_sec: 900
+entry: unit.py
+purpose: >
+  BSC の Venus（Compound v2）清算を 1 件ずつ評価し、清算者ごとの 24 時間の観測回数・実測利益・平均ガス代を出す scout。
+  notes/earners/bsc-0x08707932.md の過大な推定（代表取引の当てはめ・2 件で確定扱い）を判定役の指示 8 に沿って作り直す。
+earner_evidence:
+  - notes/earners/bsc-0x08707932.md（清算者 0x0870793286aada55d39ce7f82fb2766e8004cf43、呼び出し先 0x972207a639cc1b374b893cc33fa251b55ceb7c07）
+  - 関数: liquidateBorrow(address,uint256,address) / イベント LiquidateBorrow(address,address,uint256,address,uint256)
+why: >
+  判定役（notes/judge/latest.md 21:00）の指示 8。代表取引の値を全件に当てはめず、取引ごとに返済・担保受取・換算率・
+  小数桁・ガスを確認し、txhash＋logIndex で重複を除き、観測件数と 24 時間集計を分ける。2 件だけの相手は確定として掲載しない。
 expectation:
-  hypothesis: >
-    BSC の Venus（Compound v2 フォーク）には清算 LiquidateBorrow を繰り返して数ドル以上稼ぐ liquidator がいる。
-    既存 scout は BSC を Aave フォーク観点（ds_scout_liq_aave_alt・l2_liq_aave）でしか見ておらず、Venus 単体の earners 記録が無い。
-  method: >
-    research レーン（http://127.0.0.1:8545/research/bsc）の eth_getLogs を 25 ブロックずつ分割し、
-    topic0 = keccak("LiquidateBorrow(address,address,uint256,address,uint256)") のログを集める。
-    liquidator ごとに tx をユニーク集計し、代表 tx の receipt で
-    「liquidator 宛 ERC20 Transfer 純増（llama.fi 実価格）− 実測ガス（BNB 建て）」を計算。
-    同じアドレスが 2 回以上出たら earners に入れる（count_24h は window 内観測値、24h 換算はしない）。
-  good_mark: >
-    24h 換算で合計 est_profit_usd_24h > 0.05 USD の Venus liquidator が 2 件以上、かつ
-    うち 1 件以上が 5 回以上清算している。errors < 5。
-  bad_mark: >
-    24h 通算で earners が 0 件、または全件で est_profit_usd_24h < 0.02 USD。
-    errors >= 5、または getLogs の typeError/time-out で 3 回以上失敗。
-  waiting_for: >
-    1 週間の連続観測。同じアドレスが複数 step で顔を出し、24h 換算純益が 1 USD を超えるかどうか。
-  compare_metric: >
-    実行前（Venus scout 無し）0 件 → 7 日後、earners の合計 est_profit_usd_24h と
-    unique_liquidators の中央値。scout が 60 秒以内で終わるかも併記。
+  metrics:
+    - logs_seen / logs_new / empty_markets / getlog_errors の分離（空結果と取得失敗を混ぜない）
+    - decode_errors と unpriced の件数
+    - count_observed（観測）と count_24h（24 時間の観測集計）と count_24h_scaled（28800/coverage の外挿）
+    - coverage_blocks_24h と gap_blocks
+    - txs の 1 件ごとの repay_usd / seize_usd / gas_usd / net_usd
+    - earners（観測 5 件以上）と provisional（5 件未満）の人数
+  good:
+    - decode_errors が 0 で、観測した清算のすべてに net_usd が出る（unpriced が 0）
+    - getlog_errors が 0、または空結果（empty_markets）と分離して数えられている
+    - 24 時間で 5 件以上観測した清算者が earners に載り、net_usd が 1 件ごとの検算値と一致する
+  bad:
+    - 同じ txhash＋logIndex を 2 回計上している
+    - txs の値が全件同額（代表値の当てはめ）になっている
+    - 観測 2 件の相手が earners（確定）に入る
+    - gap_blocks が 1 日 2,000 ブロックを超える（追いつけていない）
+  waiting:
+    - Venus の清算が BSC で起きること（平常時はまれ。観測は state に 24 時間ためる）
+    - 無料 RPC の「latest N blocks」制限が getlog_errors として分離できること
+  compare:
+    before: notes/earners/bsc-0x08707932.md（2 回・推定利益 0.0 ドル・平均ガス 0.043157 ドル。代表取引の当てはめ）
+    after: 同じ清算者の count_observed / est_profit_usd_24h / gas_usd_avg / positive_share と、txs の 1 件ごとの検算値
+    metric: 1 取引あたりの net_usd が出た件数（0→清算件数）、重複計上 0、確定 earner の観測件数（≥5）、取得失敗と空結果の分離
+limits:
+  - 署名・送金・鍵・ファイル操作・OS 操作はしない
+  - RPC は中継の research/bsc のみ、外部 API は coins.llama.fi のみ
+  - 清算の実行・割り込み（フロントラン・サンドイッチ）はしない（観測のみ）
