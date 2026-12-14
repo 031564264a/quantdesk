@@ -18,6 +18,7 @@
 """
 import json
 import os
+import re
 import threading
 import time
 from datetime import datetime, timezone
@@ -53,6 +54,11 @@ BACKFILL_SEC = 30 * 86400
 # GRAPH_API_KEY は起動スクリプトが Secrets Manager から環境変数に入れる（無ければ今までどおりログだけ）。
 GRAPH_API_KEY = os.environ.get("GRAPH_API_KEY", "")
 GRAPH_PAGES_PER_CYCLE = 10  # 1 ページ 1,000 人・1 クエリ（無料枠は月 10 万クエリ）。取り切ったら終わり
+# 既知のリバートの名前（keccak で照合済み、12-15 07:20 Opus）。Aave v3.3+ の Errors と自作契約・Uniswap
+REVERT_NAMES = {"0x2075cc10": "InvalidBurnAmount", "0xb629b0e4": "MustNotLeaveDust", "0x930bb771": "HealthFactorNotBelowThreshold",
+                "0x979b5ce8": "CollateralCannotBeLiquidated", "0x3653732b": "SpecifiedCurrencyNotBorrowedByUser",
+                "0x08c379a0": "Error(string)", "0x4e487b71": "Panic", "0x6d305815": "ReserveFrozen", "0xd37f5f1c": "ReservePaused",
+                "0x9e3e6060": "LiquidationGraceSentinelCheckFailed", "0x91037009": "PriceOracleSentinelCheckFailed"}
 FEES = (500, 3000, 100, 10000)  # Uniswap v3 の手数料の段階。試算で一番よいものを使う
 GAS_LIMIT_MAX = 3_000_000
 SAFETY_USD = 0.02  # 利益がガス代をこれ以上上回るときだけ送る
@@ -405,7 +411,7 @@ class Chain(threading.Thread):
         override = dry_override(self.c) if MODE != "send" else None
         best = None
         # Aave v3.3：小口は全額の清算が必要なことがある（残りが小さすぎると MustNotLeaveDust）→ 全額と半分の両方を試す
-        for amount in (d_bal, d_bal // 2):
+        for kind, amount in (("full", d_bal), ("half", d_bal // 2)):
             for fee in FEES:
                 data = liq_data(c_asset, d_asset, user, amount, fee, 0)
                 try:
@@ -413,6 +419,12 @@ class Chain(threading.Thread):
                 except RuntimeError as e:
                     self.s["sim_revert"] += 1
                     self.s["last_revert"] = str(e)[:200]
+                    # P36（12-15 07:20 Opus）：どの試し方で何のエラーかを数える（送信には影響しない）
+                    m = re.search(r"0x[0-9a-fA-F]{8}", str(e).split("data", 1)[-1])
+                    sel = m.group(0).lower() if m else "nodata"
+                    key = f"{kind}:{REVERT_NAMES.get(sel, sel)}"
+                    rs = self.s.setdefault("revert_by_kind", {})
+                    rs[key] = rs.get(key, 0) + 1
                     continue
                 profit = decode(["uint256"], ret)[0]
                 usd = profit * d_px / 10 ** d_dec / 1e8

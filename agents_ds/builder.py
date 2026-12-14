@@ -59,6 +59,21 @@ def follow_data():
         return "なし"
 
 
+BAD_VERDICTS = {"one_sided", "no_profit", "own_funds", "dust"}
+OK_VERDICTS = {"plausible", "overstated", "understated"}
+
+
+def earner_status():
+    """u_earner_verify の累計判定と、u_earner_follow の no_edge（P37）。"""
+    try:
+        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
+        verd = ((b.get("u_earner_verify", {}).get("latest") or {}).get("cumulative") or {}).get("verdicts") or {}
+        dead = set((b.get("u_earner_follow", {}).get("latest") or {}).get("no_edge", []))
+        return verd, dead
+    except Exception:  # noqa: BLE001
+        return {}, set()
+
+
 def plausible_notes(limit=6):
     """u_earner_verify が本物（plausible）と確かめた稼ぎ手のノート全文と、u_earner_follow のデータ量（15:30 追加）。
     これまでは新しい順の12件しか渡しておらず、本物のノートが材料に入っていなかった（Codex が 4 回続けて skip）。"""
@@ -428,6 +443,17 @@ def main():
         known = [f.name for f in (ROOT / "notes" / "earners").glob("*.md")]
         if not any(k in ev or k[:-3] in ev for k in known):
             log({**rec, "result": "rejected", "reason": "0→1 禁止：根拠が notes/earners/ の実在ファイルを指していない"})
+            return
+        # 12-15 07:20 Opus（P37）：cx と同じく、今の検証・追跡で偽物／稼いでいない相手は根拠にしない。
+        # 未検証の相手を「本物と確認済み」と書くのも不可（ds_thin_backrun_avalanche で発生）
+        verd, dead = earner_status()
+        cited = [k for k in known if k in ev or k[:-3] in ev]
+        bad = [k for k in cited if k in dead or verd.get(k) in BAD_VERDICTS]
+        if bad:
+            log({**rec, "result": "rejected", "reason": f"根拠の稼ぎ手が検証で偽物か no_edge：{bad[:3]}"})
+            return
+        if "確認済み" in ev and not any(verd.get(k) in OK_VERDICTS for k in cited):
+            log({**rec, "result": "rejected", "reason": "未検証の稼ぎ手を「確認済み」と書いた（u_earner_verify の判定を見る）"})
             return
     if out["kind"] != "new_scout" and not out.get("earner_evidence"):
         log({**rec, "result": "rejected", "reason": "稼いでいる主体の根拠がない（0→1 禁止）"})
