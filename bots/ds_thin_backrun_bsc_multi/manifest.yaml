@@ -1,0 +1,23 @@
+name: ds_thin_backrun_bsc_multi
+unit: ds_thin_backrun_bsc_multi
+kind: unit
+chain: bsc
+enabled: true
+interval_sec: 600
+caller: ds_thin_backrun_bsc_multi
+description: "薄い PancakeSwap V2 プール 3 本の thin-pool backrun 機会を、実レートの準備金・DefiLlama 実価格・実測ガスで試算する（署名・送信なし）"
+earner_evidence:
+  - "notes/earners/bsc-0x29969301.md: 0x1de460f363af910f51726def188f9004276bf4bc（thin-pool backrun、4 回・88.87 ドル/24h、ガス 0.0066）"
+  - "notes/earners/bsc-0x19454da6.md: 0x1de460f363af910f51726def188f9004276bf4bc（2 回・24.89 ドル/24h）"
+  - "notes/earners/bsc-0x98dbea0f.md: 0x9689992f5b5c09447f15906d8d11214944488341（2 回・19.17 ドル/24h）"
+  - "notes/earners/bsc-0xdd59be0b.md: 0xcb8d338eb19912aab6e998dfde2c97d278159b26（2 回・9.82 ドル/24h）"
+expectation:
+  hypothesis: "薄い V2 プールに大きな Swap が入った直後（同一ブロック）に反対方向の Swap で実価格へ戻す backrun は、手数料 0.25% と実測ガスを引いてもプラスの機会がある"
+  expected: "24 時間で opportunities 1 件以上、est_net_usd 合計 +1 ドル以上、errors は runs の 1 割未満"
+  good: "24 時間で opportunities >= 1 かつ positive >= 1（est_net_usd > 0）。race_counts に lost が出れば速さ勝負の実態が測れている"
+  bad: "3 日で opportunities 0 のまま、または positive 0 で est_net_usd がマイナス、errors が runs の 3 割超、skipped_unpriced が全 Swap の 8 割超"
+  waiting_for: "BSC の薄い V2 プールへの 100 ドル級の Swap と、同一ブロック内の反対方向 Swap（earner の backrun）"
+  compare:
+    before: "ds_thin_backrun_bsc_measure（プール 0xafce9b3e… のみ、500 ブロック走査）: 7 runs・opportunities 3・est_net_usd 9.4265・positive 3"
+    after: "ds_thin_backrun_bsc_multi（0x1de460f3…・0x9689992f…・0xcb8d338e… の 3 プール）: 同じ定義で opportunities / est_net_usd / positive を測る"
+    metrics: "opportunities/run、est_net_usd/opportunity、positive 率、race_counts.lost 率、skipped_unpriced、errors/run"
