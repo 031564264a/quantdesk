@@ -1,17 +1,47 @@
 name: ds_scout_bridged_lag_l2
 kind: scout
-template: bridged-asset-lag
-interval_sec: 1200
 enabled: true
-chains: [base, optimism, arbitrum, linea, scroll]
-lane: research
-caller: ds_scout_bridged_lag_l2
-why_events:
-  - 'Transfer(from=0x0) ログ: ブリッジで mint された資産（bridged asset）の検出'
-  - '対象プールの Swap(v2/v3) ログと、その取引の receipt: 送信者・呼び出し先のトークン純増の実測'
+interval_sec: 900
+template: null
+rpc:
+  lane: research
+  caller: ds_scout_bridged_lag_l2
+  chains: [base, arbitrum, optimism]
+  dropped_chains:
+    scroll: "eth_getLogs が API キーを要求（中継の research レーンで取得不能）"
+external_apis:
+  - api.dexscreener.com
+  - coins.llama.fi
+earner_evidence:
+  kind: scout
+  why: "ERC-20 Transfer(from=0x0) の mint と、その直後の薄いプールの売買を base / arbitrum / optimism で見る。mint 取引の receipt と呼び出し先（正規ブリッジ）を確かめる。"
 expectation:
-  expectation: '0x0 から mint された資産のプールで、本拠地比の価格ずれと、それで稼いでいる送信者アドレスが notes/earners に載る'
-  good: 'earners_count >= 1 かつ est_profit_usd_24h > 0 のアドレスが 1 件以上、かつ priced_swaps >= 5'
-  bad: 'chains_err >= 3、または 3 回連続で priced_swaps == 0、または errors >= 20'
-  waiting_for: '中継 research レーンの base/optimism/arbitrum/linea/scroll の eth_getLogs（Transfer / Swap）が通り、dexscreener の tokens / search が引けること'
-  metrics_before_after: [earners_count, priced_swaps, chains_ok, chains_err, errors]
+  hypothesis: "ブリッジで mint されたトークンを薄いプールで売買する主体は、mint を own_funds として除いた純増×実価格−実測ガスでプラスを出している。"
+  good:
+    - "bridge_confirmed >= 1 かつ bridge_confirmed > unknown_mint"
+    - "isolated_abnormal < priced_swaps / 2"
+    - "est_net_usd > 0 かつ earners_count >= 1"
+  bad:
+    - "errors が前回（1）より増える"
+    - "isolated_abnormal >= priced_swaps / 2（価格の読み方がまだ壊れている）"
+    - "unknown_mint > bridge_confirmed（ブリッジ確認の方法が合っていない）"
+  waiting_for: "急落・ブリッジ直後の薄いプールでの売買（平常時は機会が少ない）"
+  compare:
+    - metric: est_net_usd
+      before: -0.0603
+      after: "修正後の step が返す est_net_usd"
+    - metric: positive
+      before: 0
+      after: "修正後の step が返す positive"
+    - metric: priced_swaps
+      before: 6
+      after: "修正後の step が返す priced_swaps"
+    - metric: isolated_abnormal
+      before: null
+      after: "修正後の step が返す isolated_abnormal"
+    - metric: bridge_confirmed / unknown_mint
+      before: null
+      after: "修正後の step が返す値"
+    - metric: chains_ok / chains_err
+      before: "4 / 1（scroll は API キー要求）"
+      after: "3 / 0（scroll を対象外にし base/arbitrum/optimism だけを見る）"

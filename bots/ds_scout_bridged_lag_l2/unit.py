@@ -1,379 +1,410 @@
-'''ds_scout_bridged_lag_l2: ブリッジで 0x0 から mint された資産（bridged asset）の薄いプールを research レーンで調べ、
-別チェーンの最大流動性ペアと比べた価格ずれと、そのプールで取引して稼いでいる送信者を実測で拾う scout。自己完結。'''
+"""ds_scout_bridged_lag_l2（scout）：ブリッジ mint の直後に薄いプールで売買する主体を探す。
+
+修正（2026-12-14 22:40 JST、判定役 notes/judge/latest.md の指示）:
+1. 0x0 からの Transfer（mint）だけで「ブリッジ由来」と確定しない。その取引の to（呼び出し先）が
+   チェーンの正規ブリッジ（L2 ゲートウェイ）のときだけ bridge_confirmed とし、それ以外は
+   unknown_mint に分けて評価しない。
+2. decimals を eth_call（decimals()）で確かめ、価格は dexscreener の「そのチェーン」のペアから、
+   トークンが base か quote か（プールの向き）を確かめて取る（quote なら 1/priceUsd）。
+3. 異常価格の取引は隔離する：受け取り評価額 / 支払い評価額 が 1.5 倍超（または 0.5 未満）の取引は
+   価格の読み違いとみなし、純益に数えず isolated に記録する。既知のステーブルコインの価格が
+   0.9〜1.1 ドルの外ならその取引は評価しない。
+4. 純益は mint を own_funds として除いた送信者のトークン純増 × 実価格 − 実測ガス
+   （gasUsed × effectiveGasPrice × ネイティブ実価格）。価格・ガスが取れない取引は unpriced /
+   gas_unpriced に分け、純益に数えない。
+5. scroll は eth_getLogs が API キーを要求するため対象から外した（取れなかった記録）。
+"""
 import time
-from collections import defaultdict
 
 import requests
 
-INTERVAL_SEC = 1200
+INTERVAL_SEC = 900
 ENABLED = True
 
-RELAY = 'http://127.0.0.1:8545'
-CALLER = 'ds_scout_bridged_lag_l2'
+RELAY = "http://127.0.0.1:8545"
+HEADERS = {"X-QD-Caller": "ds_scout_bridged_lag_l2"}
 
-CHAINS = ['base', 'optimism', 'arbitrum', 'linea', 'scroll']
+TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+ZERO_TOPIC = "0x" + "0" * 64
+ZERO_ADDR = "0x" + "0" * 40
 
-TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
-SWAP_V2 = '0xd78ad95fa46c994b6551d0ca85fc275fe613ce37657fb8d5e3d130840159d822'
-SWAP_V3 = '0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67'
-ZERO = '0x' + '0' * 64
-WETH_ETH = '0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2'
+CHAINS = ["base", "arbitrum", "optimism"]
+DROPPED_CHAINS = {"scroll": "eth_getLogs requires an API key（中継の research レーンで取得不能）"}
 
-WINDOW_BLOCKS = 300
-MAX_TOKENS_PER_CHAIN = 2
-MAX_SWAPS_PER_PAIR = 3
-MIN_LIQ_USD = 1000.0
-RPC_TIMEOUT = 12
-DEX_TIMEOUT = 12
+# 各チェーンの正規ブリッジの L2 側ゲートウェイ（この addr が to の mint だけをブリッジ由来とみなす）
+BRIDGES = {
+    "base": {"0x4200000000000000000000000000000000000010"},
+    "optimism": {"0x4200000000000000000000000000000000000010"},
+    "arbitrum": {"0x096760f208390250649e3e8763348e783aef6662"},
+}
+
+DS_CHAIN = {"base": "base", "arbitrum": "arbitrum", "optimism": "optimism"}
+
+STABLES = {
+    "0x833589fcd6edb6e08f4c7c32d4f71b54bdA02913".lower(),  # USDC base
+    "0xd9aaeC86B65D86f6A7B5B1b0c42FFA531710b6CA".lower(),  # USDbC base
+    "0xaf88d065e77c8cC2239327C5EDb3A432268e5831".lower(),  # USDC arbitrum
+    "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8".lower(),  # USDC.e arbitrum
+    "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85".lower(),  # USDC optimism
+    "0x7F5c764cBc14f9669B88837ca1490cCa17c31607".lower(),  # USDC.e optimism
+}
+
+WINDOW = 80          # 一度に見るブロック数（直近）
+CHUNK = 20           # eth_getLogs の範囲
+MAX_TXS = 25         # 1 チェーンで receipt を読む mint 取引の上限
+MAX_PRICE_CALLS = 40 # dexscreener の呼び出し上限（1 step あたり）
+
+_decimal_cache = {}
+_price_cache = {}
+_price_calls = 0
 
 
-def _rpc(session, chain, method, params, errors):
+def _rpc(chain, method, params, timeout=20):
+    r = requests.post(f"{RELAY}/research/{chain}", headers=HEADERS,
+                      json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                      timeout=timeout)
+    j = r.json()
+    if isinstance(j, dict) and j.get("error"):
+        raise RuntimeError(str(j["error"])[:160])
+    return j.get("result")
+
+
+def _int(x):
+    if isinstance(x, int):
+        return x
+    if isinstance(x, str):
+        return int(x, 16) if x.startswith("0x") else int(x)
+    return 0
+
+
+def token_decimals(chain, token):
+    key = (chain, token.lower())
+    if key in _decimal_cache:
+        return _decimal_cache[key]
+    d = None
     try:
-        r = session.post(
-            f'{RELAY}/research/{chain}',
-            json={'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params},
-            headers={'X-QD-Caller': CALLER},
-            timeout=RPC_TIMEOUT,
-        )
-        j = r.json()
-        if isinstance(j, dict) and j.get('result') is not None:
-            return j['result']
-        err = j.get('error') if isinstance(j, dict) else None
-        errors.append(f'{chain}:{method}:{str(err)[:80]}')
-    except Exception as e:  # noqa: BLE001
-        errors.append(f'{chain}:{method}:{type(e).__name__}')
-    return None
-
-
-def _dex_tokens(session, address, errors, cache):
-    a = address.lower()
-    if a in cache:
-        return cache[a]
-    pairs = []
-    try:
-        r = session.get(f'https://api.dexscreener.com/latest/dex/tokens/{a}', timeout=DEX_TIMEOUT)
-        pairs = r.json().get('pairs') or []
-    except Exception as e:  # noqa: BLE001
-        errors.append(f'dex_tokens:{type(e).__name__}')
-    cache[a] = pairs
-    return pairs
-
-
-def _dex_search(session, symbol, errors, cache):
-    sym = (symbol or '').strip().lower()
-    if not sym:
-        return []
-    if sym in cache:
-        return cache[sym]
-    pairs = []
-    try:
-        r = session.get('https://api.dexscreener.com/latest/dex/search', params={'q': symbol}, timeout=DEX_TIMEOUT)
-        pairs = r.json().get('pairs') or []
-    except Exception as e:  # noqa: BLE001
-        errors.append(f'dex_search:{type(e).__name__}')
-    cache[sym] = pairs
-    return pairs
-
-
-def _f(x):
-    try:
-        v = float(x)
-        if v != v or v in (float('inf'), float('-inf')):
-            return 0.0
-        return v
+        res = _rpc(chain, "eth_call", [{"to": token, "data": "0x313ce567"}, "latest"], timeout=10)
+        v = _int(res)
+        if 0 <= v <= 36:
+            d = v
     except Exception:  # noqa: BLE001
-        return 0.0
+        d = None
+    _decimal_cache[key] = d
+    return d
 
 
-def _eth_usd(session, state, errors, tokcache):
-    cached = state.get('eth_usd')
-    if cached:
-        return _f(cached)
-    pairs = _dex_tokens(session, WETH_ETH, errors, tokcache)
-    best_liq, best_pu = -1.0, 0.0
-    for p in pairs:
-        if p.get('chainId') != 'ethereum':
-            continue
-        pu = _f(p.get('priceUsd'))
-        if pu <= 0:
-            continue
-        liq = _f((p.get('liquidity') or {}).get('usd'))
-        if liq > best_liq:
-            best_liq, best_pu = liq, pu
-    if best_pu > 0:
-        state['eth_usd'] = round(best_pu, 2)
-    return best_pu
-
-
-def _reference_price(session, symbol, errors, searchcache):
-    sym = (symbol or '').strip().lower()
-    pairs = _dex_search(session, symbol, errors, searchcache)
-    best_liq, best_pu = -1.0, 0.0
-    for p in pairs:
-        bt = ((p.get('baseToken') or {}).get('symbol') or '').lower()
-        if bt != sym:
-            continue
-        pu = _f(p.get('priceUsd'))
-        if pu <= 0:
-            continue
-        liq = _f((p.get('liquidity') or {}).get('usd'))
-        if liq > best_liq:
-            best_liq, best_pu = liq, pu
-    return best_pu
-
-
-def _blknum(lg):
+def token_price_usd(chain, token):
+    """dexscreener のそのチェーンのペアから USD 価格を取る。向き（base/quote）を確かめる。"""
+    global _price_calls
+    key = (chain, token.lower())
+    if key in _price_cache:
+        return _price_cache[key]
+    if _price_calls >= MAX_PRICE_CALLS:
+        return (None, None, None)
+    _price_calls += 1
+    out = (None, None, None)
     try:
-        return int(lg.get('blockNumber') or '0x0', 16)
+        j = requests.get(f"https://api.dexscreener.com/latest/dex/tokens/{token}", timeout=15).json()
+        best = None
+        for p in (j.get("pairs") or []):
+            if str(p.get("chainId", "")).lower() != DS_CHAIN.get(chain, chain):
+                continue
+            try:
+                px = float(p.get("priceUsd") or 0)
+            except Exception:  # noqa: BLE001
+                continue
+            if px <= 0:
+                continue
+            base = str((p.get("baseToken") or {}).get("address", "")).lower()
+            quote = str((p.get("quoteToken") or {}).get("address", "")).lower()
+            if base == token.lower():
+                price, side = px, "base"
+            elif quote == token.lower():
+                price, side = 1.0 / px, "quote"
+            else:
+                continue
+            liq = float((p.get("liquidity") or {}).get("usd") or 0)
+            if best is None or liq > best[0]:
+                best = (liq, price, p.get("pairAddress"), side)
+        if best is not None:
+            out = (best[1], best[2], best[3])
     except Exception:  # noqa: BLE001
-        return 0
+        out = (None, None, None)
+    _price_cache[key] = out
+    return out
 
 
-def _net_usd_for(addr, logs, tok, quote_addr, price_tok, price_quote, dec_of):
-    net = defaultdict(int)
-    for lg in logs:
-        topics = lg.get('topics') or []
-        if len(topics) < 3:
-            continue
-        if (topics[0] or '').lower() != TRANSFER:
-            continue
-        ta = (lg.get('address') or '').lower()
-        if ta != tok and ta != quote_addr:
-            continue
-        frm = '0x' + (topics[1] or '').lower()[-40:]
-        to = '0x' + (topics[2] or '').lower()[-40:]
-        if frm != addr and to != addr:
-            continue
-        data = lg.get('data') or '0x'
-        try:
-            val = int(data, 16) if len(data) > 2 else 0
-        except Exception:  # noqa: BLE001
-            continue
-        if val == 0:
-            continue
-        if frm == addr:
-            net[ta] -= val
-        if to == addr:
-            net[ta] += val
-    usd = 0.0
-    for ta, delta in net.items():
-        if delta == 0:
-            continue
-        pr = price_tok if ta == tok else price_quote
-        if pr <= 0:
-            continue
-        usd += (delta / (10.0 ** dec_of(ta))) * pr
-    return usd
+def native_price_usd():
+    key = "native_eth"
+    if key in _price_cache:
+        return _price_cache[key][0]
+    px = None
+    try:
+        j = requests.get(
+            "https://coins.llama.fi/prices/current/ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+            timeout=15).json()
+        for v in (j.get("coins") or {}).values():
+            px = float(v.get("price"))
+            break
+    except Exception:  # noqa: BLE001
+        px = None
+    _price_cache[key] = (px, "llama:ethereum:weth", "base")
+    return px
 
 
 def step(state):
+    global _price_calls
+    _price_calls = 0
     t0 = time.time()
-    session = requests.Session()
-    errors = []
-    tokcache = {}
-    searchcache = {}
-    eth_usd = _eth_usd(session, state, errors, tokcache)
 
-    earners = {}
-    opportunities = 0
-    est_sum = 0.0
-    positive = 0
-    gas_unpriced = 0
-    chains_ok = 0
-    chains_err = 0
-    mint_tokens = 0
-    pairs_seen = 0
-    swaps_seen = 0
+    errors = 0
+    errors_detail = []
+    chains_ok, chains_err = 0, 0
+    blocks_scanned = 0
+    mints_seen = 0
+    mint_tokens = set()
+    bridge_confirmed = 0
+    unknown_mint = 0
+    candidates = 0
     priced_swaps = 0
-
-    dec_cache = state.setdefault('decimals', {})
+    unpriced = 0
+    gas_unpriced = 0
+    isolated = 0
+    positive = 0
+    total_net = 0.0
+    pairs = set()
+    earners = {}
+    diag_isolated, diag_unknown, diag_unpriced = [], [], []
+    last = state.setdefault("last_block", {})
+    eth_usd = native_price_usd()
 
     for chain in CHAINS:
-        blk = _rpc(session, chain, 'eth_blockNumber', [], errors)
-        if not blk:
-            chains_err += 1
-            continue
         try:
-            bn = int(blk, 16)
-        except Exception:  # noqa: BLE001
+            head = _int(_rpc(chain, "eth_blockNumber", [], timeout=15))
+        except Exception as e:  # noqa: BLE001
+            errors += 1
             chains_err += 1
+            errors_detail.append(f"{chain}:eth_blockNumber:{str(e)[:120]}")
             continue
-        frm_b = max(0, bn - WINDOW_BLOCKS)
-        logs = _rpc(session, chain, 'eth_getLogs',
-                    [{'fromBlock': hex(frm_b), 'toBlock': hex(bn), 'topics': [TRANSFER, ZERO]}], errors)
-        if logs is None:
+
+        prev = int(last.get(chain, 0))
+        start = head - WINDOW + 1
+        if prev and prev + 1 > start:
+            start = prev + 1
+        if start > head:
+            start = head - WINDOW + 1
+        if start < 1:
+            start = 1
+        last[chain] = head
+
+        logs = []
+        chain_failed = False
+        scanned = 0
+        b = start
+        while b <= head:
+            end = min(b + CHUNK - 1, head)
+            try:
+                got = _rpc(chain, "eth_getLogs", [{
+                    "fromBlock": hex(b), "toBlock": hex(end),
+                    "topics": [TRANSFER_TOPIC, ZERO_TOPIC]}], timeout=25) or []
+                logs.extend(got)
+                scanned += end - b + 1
+            except Exception as e:  # noqa: BLE001
+                errors += 1
+                chain_failed = True
+                errors_detail.append(f"{chain}:eth_getLogs:{b}-{end}:{str(e)[:120]}")
+                break
+            b = end + 1
+        blocks_scanned += scanned
+        if chain_failed and scanned == 0:
             chains_err += 1
             continue
         chains_ok += 1
 
-        mint_count = defaultdict(int)
+        by_tx = {}
         for lg in logs:
-            ta = (lg.get('address') or '').lower()
-            if ta:
-                mint_count[ta] += 1
-        mint_tokens += len(mint_count)
-        top_tokens = [t for t, _ in sorted(mint_count.items(), key=lambda kv: (-kv[1], kv[0]))[:MAX_TOKENS_PER_CHAIN]]
-
-        def dec_of(ta, _chain=chain, _cache=dec_cache):
-            key = _chain + ':' + ta
-            if key in _cache:
-                return _cache[key]
-            res = _rpc(session, _chain, 'eth_call', [{'to': ta, 'data': '0x313ce567'}, 'latest'], errors)
-            d = 18
+            topics = lg.get("topics") or []
+            if len(topics) < 3:
+                continue
             try:
-                if res and res != '0x':
-                    d = int(res, 16)
-                    if d < 0 or d > 36:
-                        d = 18
+                amt = int(lg.get("data") or "0x0", 16)
             except Exception:  # noqa: BLE001
-                d = 18
-            if len(_cache) > 4000:
-                _cache.clear()
-            _cache[key] = d
-            return d
-
-        gas_price_wei = None
-        for tok in top_tokens:
-            pairs = _dex_tokens(session, tok, errors, tokcache)
-            cand = []
-            for p in pairs:
-                if p.get('chainId') != chain:
-                    continue
-                base = ((p.get('baseToken') or {}).get('address') or '').lower()
-                if base != tok:
-                    continue
-                if _f((p.get('liquidity') or {}).get('usd')) < MIN_LIQ_USD:
-                    continue
-                cand.append(p)
-            if not cand:
                 continue
-            cand.sort(key=lambda p: (-_f((p.get('volume') or {}).get('h24')),
-                                     -_f((p.get('liquidity') or {}).get('usd'))))
-            p = cand[0]
-            pair_addr = (p.get('pairAddress') or '').lower()
-            price_usd = _f(p.get('priceUsd'))
-            price_native = _f(p.get('priceNative'))
-            quote_addr = ((p.get('quoteToken') or {}).get('address') or '').lower()
-            base_sym = (p.get('baseToken') or {}).get('symbol') or ''
-            if not pair_addr or price_usd <= 0:
+            if amt <= 0:
                 continue
-            quote_usd = (price_usd / price_native) if price_native > 0 else 0.0
-            ref = _reference_price(session, base_sym, errors, searchcache)
-            dev = (price_usd / ref - 1.0) if ref > 0 else 0.0
-            pairs_seen += 1
-
-            sw = _rpc(session, chain, 'eth_getLogs',
-                      [{'fromBlock': hex(frm_b), 'toBlock': hex(bn), 'address': pair_addr,
-                        'topics': [[SWAP_V2, SWAP_V3]]}], errors)
-            if not sw:
+            token = str(lg.get("address", "")).lower()
+            txh = str(lg.get("transactionHash", "")).lower()
+            if not txh:
                 continue
-            sw = sorted(sw, key=_blknum, reverse=True)[:MAX_SWAPS_PER_PAIR]
-            swaps_seen += len(sw)
+            mint_tokens.add((chain, token))
+            mints_seen += 1
+            by_tx.setdefault(txh, []).append(token)
 
-            for lg in sw:
-                txh = lg.get('transactionHash')
-                if not txh:
-                    continue
-                rec = _rpc(session, chain, 'eth_getTransactionReceipt', [txh], errors)
-                if not rec:
-                    continue
-                tx = _rpc(session, chain, 'eth_getTransactionByHash', [txh], errors)
-                if not tx:
-                    continue
-                frm_a = (tx.get('from') or '').lower()
-                to_a = (tx.get('to') or '').lower()
-                addrs = []
-                if frm_a and frm_a != pair_addr:
-                    addrs.append(frm_a)
-                if to_a and to_a != pair_addr and to_a != frm_a:
-                    addrs.append(to_a)
-                if not addrs:
-                    continue
-                rec_logs = rec.get('logs') or []
-                best_addr, best_usd = None, None
-                for a in addrs:
-                    v = _net_usd_for(a, rec_logs, tok, quote_addr, price_usd, quote_usd, dec_of)
-                    if best_usd is None or v > best_usd:
-                        best_usd, best_addr = v, a
-                if best_addr is None or best_usd is None:
-                    continue
+        for txh in list(by_tx.keys())[-MAX_TXS:]:
+            candidates += 1
+            try:
+                receipt = _rpc(chain, "eth_getTransactionReceipt", [txh], timeout=20)
+                tx = _rpc(chain, "eth_getTransactionByHash", [txh], timeout=20)
+            except Exception as e:  # noqa: BLE001
+                errors += 1
+                errors_detail.append(f"{chain}:receipt:{txh[:12]}:{str(e)[:100]}")
+                continue
+            if not receipt or not tx:
+                continue
+            sender = str(tx.get("from", "")).lower()
+            to_contract = str(tx.get("to") or "").lower()
+            if not sender or sender == ZERO_ADDR:
+                continue
 
+            # ブリッジ確認：取引の呼び出し先が正規ブリッジ（L2 ゲートウェイ）のときだけ採用
+            if to_contract not in BRIDGES.get(chain, set()):
+                unknown_mint += 1
+                if len(diag_unknown) < 8:
+                    diag_unknown.append({"chain": chain, "tx": txh, "to": to_contract, "sender": sender})
+                continue
+            bridge_confirmed += 1
+
+            # 送信者のトークン純増（mint は own_funds として除く）
+            deltas = {}
+            for lg in (receipt.get("logs") or []):
+                topics = lg.get("topics") or []
+                if len(topics) < 3 or str(topics[0]).lower() != TRANSFER_TOPIC:
+                    continue
+                frm = ("0x" + str(topics[1])[-40:]).lower()
+                to = ("0x" + str(topics[2])[-40:]).lower()
                 try:
-                    gas_used = int(rec.get('gasUsed') or '0x0', 16)
+                    val = int(lg.get("data") or "0x0", 16)
                 except Exception:  # noqa: BLE001
-                    gas_used = 0
-                egp = rec.get('effectiveGasPrice')
-                gp = 0
-                try:
-                    gp = int(egp, 16) if egp else 0
-                except Exception:  # noqa: BLE001
-                    gp = 0
-                if gp <= 0:
-                    if gas_price_wei is None:
-                        r = _rpc(session, chain, 'eth_gasPrice', [], errors)
-                        try:
-                            gas_price_wei = int(r, 16) if r else 0
-                        except Exception:  # noqa: BLE001
-                            gas_price_wei = 0
-                    gp = gas_price_wei or 0
-                if eth_usd > 0:
-                    gas_usd = gas_used * gp / 1e18 * eth_usd
+                    continue
+                if val <= 0 or frm == ZERO_ADDR:
+                    continue
+                token = str(lg.get("address", "")).lower()
+                d = deltas.setdefault(token, [0, 0])
+                if to == sender:
+                    d[0] += val
+                if frm == sender:
+                    d[1] += val
+            if not deltas:
+                continue
+
+            net_usd = 0.0
+            recv_usd = 0.0
+            spent_usd = 0.0
+            missing = False
+            token_details = []
+            for token, (inn, out) in deltas.items():
+                net_raw = inn - out
+                if net_raw == 0:
+                    continue
+                dec = token_decimals(chain, token)
+                price, pair, side = token_price_usd(chain, token)
+                if dec is None or price is None:
+                    missing = True
+                    break
+                if token in STABLES and not (0.9 <= price <= 1.1):
+                    missing = True
+                    if len(diag_isolated) < 10:
+                        diag_isolated.append({"chain": chain, "tx": txh, "why": "stable_price_off",
+                                              "token": token, "price_usd": price, "pair": pair})
+                    break
+                amt = net_raw / (10 ** dec)
+                v = amt * price
+                net_usd += v
+                if v > 0:
+                    recv_usd += v
                 else:
-                    gas_usd = 0.0
-                    gas_unpriced += 1
-                profit = best_usd - gas_usd
+                    spent_usd += -v
+                if pair:
+                    pairs.add(pair)
+                token_details.append({"token": token, "decimals": dec, "amount": round(amt, 6),
+                                      "price_usd": price, "pair": pair, "side": side,
+                                      "value_usd": round(v, 6)})
+            if missing:
+                unpriced += 1
+                if len(diag_unpriced) < 8:
+                    diag_unpriced.append({"chain": chain, "tx": txh, "sender": sender, "why": "price_missing"})
+                continue
 
-                opportunities += 1
-                priced_swaps += 1
-                est_sum += profit
-                if profit > 0:
-                    positive += 1
+            gas_used = _int(receipt.get("gasUsed"))
+            egs = receipt.get("effectiveGasPrice")
+            gas_usd = None
+            if egs is not None and gas_used > 0 and eth_usd:
+                gas_usd = gas_used * _int(egs) / 1e18 * eth_usd
+            if gas_usd is None:
+                gas_unpriced += 1
+                if len(diag_unpriced) < 8:
+                    diag_unpriced.append({"chain": chain, "tx": txh, "sender": sender, "why": "gas_unpriced"})
+                continue
 
-                key = chain + ':' + best_addr
-                e = earners.get(key)
-                if e is None:
-                    e = {'chain': chain, 'address': best_addr, 'contract': to_a or best_addr,
-                         'count_24h': 0, 'est_profit_usd_24h': 0.0, 'gas_sum': 0.0, 'gas_n': 0,
-                         'dev': dev, 'symbol': base_sym, 'evidence_tx': []}
-                    earners[key] = e
-                e['count_24h'] += 1
-                e['est_profit_usd_24h'] += profit
-                e['gas_sum'] += gas_usd
-                e['gas_n'] += 1
-                if len(e['evidence_tx']) < 3:
-                    e['evidence_tx'].append(txh)
+            priced_swaps += 1
+            ratio = (recv_usd / spent_usd) if spent_usd > 0 else None
+            if ratio is not None and (ratio > 1.5 or ratio < 0.5):
+                isolated += 1
+                if len(diag_isolated) < 10:
+                    diag_isolated.append({"chain": chain, "tx": txh, "why": "price_deviation",
+                                          "recv_usd": round(recv_usd, 4), "spent_usd": round(spent_usd, 4),
+                                          "ratio": round(ratio, 4), "sender": sender})
+                    diag_isolated[-1]["tx"] = txh
+                continue
 
-    out = []
-    for e in sorted(earners.values(), key=lambda x: -x['est_profit_usd_24h'])[:10]:
-        out.append({
-            'chain': e['chain'],
-            'address': e['address'],
-            'contract': e['contract'],
-            'method': ('bridged asset thin-pool swap: 0x0 から mint された %s を1つのプールで売買'
-                       '（観測時の本拠地比 %+.1f%%）。純益＝送信者のトークン純増×dexscreener 実価格−実測ガス'
-                       % (e['symbol'] or '?', _f(e['dev']) * 100.0)),
-            'count_24h': e['count_24h'],
-            'est_profit_usd_24h': round(e['est_profit_usd_24h'], 4),
-            'gas_usd_avg': round(e['gas_sum'] / max(1, e['gas_n']), 6),
-            'speed_race': 'unknown',
-            'evidence_tx': e['evidence_tx'],
+            net = net_usd - gas_usd
+            total_net += net
+            if net > 0:
+                positive += 1
+                key = (chain, sender)
+                e = earners.setdefault(key, {"chain": chain, "address": sender, "contract": to_contract,
+                                             "count": 0, "profit": 0.0, "gas": [], "txs": [],
+                                             "tokens": []})
+                e["count"] += 1
+                e["profit"] += net
+                e["gas"].append(gas_usd)
+                if len(e["txs"]) < 5:
+                    e["txs"].append(txh)
+                for td in token_details:
+                    if td["amount"] < 0 and td["token"] not in e["tokens"]:
+                        e["tokens"].append(td["token"])
+
+    ranked = sorted(earners.values(), key=lambda x: -x["profit"])[:10]
+    earners_out = []
+    for e in ranked:
+        avg_gas = sum(e["gas"]) / len(e["gas"]) if e["gas"] else 0.0
+        tok = e["tokens"][0] if e["tokens"] else "unknown"
+        earners_out.append({
+            "chain": e["chain"],
+            "address": e["address"],
+            "contract": e["contract"],
+            "method": (f"bridged thin-pool swap: 0x0 から mint された {tok} を thin pool で売買"
+                       f"（bridge_confirmed、mint を除いた送信者の純増×dexscreener 実価格−実測ガス）"),
+            "count_24h": e["count"],
+            "est_profit_usd_24h": round(e["profit"], 4),
+            "gas_usd_avg": round(avg_gas, 6),
+            "speed_race": "unknown",
+            "evidence_tx": e["txs"][:5],
         })
 
     return {
-        'opportunities': opportunities,
-        'est_net_usd': round(est_sum, 4),
-        'positive': positive,
-        'errors': len(errors),
-        'errors_detail': errors[-5:],
-        'earners': out,
-        'earners_count': len(out),
-        'chains_ok': chains_ok,
-        'chains_err': chains_err,
-        'mint_tokens': mint_tokens,
-        'pairs': pairs_seen,
-        'swaps_seen': swaps_seen,
-        'priced_swaps': priced_swaps,
-        'gas_unpriced': gas_unpriced,
-        'eth_usd': eth_usd,
-        'sec': round(time.time() - t0, 2),
+        "errors": errors,
+        "errors_detail": errors_detail[:15],
+        "opportunities": priced_swaps,
+        "est_net_usd": round(total_net, 4),
+        "positive": positive,
+        "earners": earners_out,
+        "earners_count": len(earners_out),
+        "chains_ok": chains_ok,
+        "chains_err": chains_err,
+        "dropped_chains": DROPPED_CHAINS,
+        "blocks_scanned": blocks_scanned,
+        "mints_seen": mints_seen,
+        "mint_tokens": len(mint_tokens),
+        "candidates": candidates,
+        "bridge_confirmed": bridge_confirmed,
+        "unknown_mint": unknown_mint,
+        "priced_swaps": priced_swaps,
+        "unpriced": unpriced,
+        "gas_unpriced": gas_unpriced,
+        "isolated_abnormal": isolated,
+        "pairs": len(pairs),
+        "eth_usd": eth_usd,
+        "diagnostics": {"isolated": diag_isolated, "unknown_mints": diag_unknown, "unpriced": diag_unpriced},
+        "sec": round(time.time() - t0, 2),
     }
