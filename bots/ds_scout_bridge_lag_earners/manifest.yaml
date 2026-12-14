@@ -1,0 +1,18 @@
+name: ds_scout_bridge_lag_earners
+kind: scout
+template: bridged-asset-lag
+enabled: true
+interval_sec: 1800
+chains: [ink, soneium, plasma]
+why: >
+  判定役が copyable が出るまで新規 bot を止めているので、試験中の bridged-asset-lag 型で稼いでいる相手を探す scout。
+  research レーンの Transfer(from=0x0) と DEX の Swap、dexscreener の価格・流動性だけを読む。
+earner_evidence: >
+  scout のため why に記載。型の出典 notes/sources/nomipoyo.md、既存記録 notes/earners/unichain-0x2ab62fc2.md。
+  読むイベントは research レーンの Transfer(from=0x0) と Swap（V2 0xd78ad95f… / V3 0xc42079f9…）。
+expectation:
+  expected: '3 チェーン×直近 1800 ブロックで、mint トークンのうち流動性 $20k 以上・本拠地比 1〜30% ずれるプールが 1 件以上、往復費用を引いて 1 件 $0.05 以上・2 回以上の送信者が 1 人以上'
+  good: 'earners_count >= 1（est_profit_usd_24h >= 1 ドル）またはずれたプールが 3 件以上'
+  bad: '3 回連続で earners 0 かつずれ 0、または errors が呼び出しの半分超'
+  waiting: 'ink・soneium・plasma のブリッジ資産の薄いプールが本拠地価格から 1% 以上ずれること'
+  compare: 'opportunities（ずれたプール数）、earners_count、est_net_usd、errors、relay_stats の ds_scout_bridge_lag_earners の RPC 回数（変更前後）'
