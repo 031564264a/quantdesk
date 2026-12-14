@@ -1,0 +1,43 @@
+name: ds_scout_thin_backrun_polygon
+kind: scout
+chain: polygon
+template: thin-pool-backrun
+enabled: true
+interval_sec: 600
+source: notes/sources/nomipoyo.md
+description: >-
+  Polygon の Uniswap V2 系プールの Sync ログを research レーンで読み、2% 以上の価格歪みの直後
+  （同じ〜5 ブロック以内）に同じプールで逆方向の Swap で戻している送信者を、歪み前価格を fair に
+  した推定純益（トークンは coins.llama.fi の実価格、ガスは receipt の gasUsed×effectiveGasPrice×MATIC
+  実価格）で測る scout。P25 の条件（両側の取引・1 件 0.05 ドル以上・24 時間に 2 回以上）を満たす
+  アドレスだけ earners に載せる。観測のみで、送信・署名・割り込みはしない。
+expectation:
+  hypothesis: >-
+    Polygon の薄い V2 プール（QuickSwap・SushiSwap などのフォーク）では、2% 以上の歪みの直後に
+    同じプールで逆方向に取る送信者が、24 時間に 2 回以上・1 件 0.05 ドル以上の純益を上げている。
+  good:
+    - earners_count >= 1（P25 の条件を満たすアドレスが 24 時間で見つかる）
+    - priced >= 5（実価格と実測ガスで推定できた backrun が 5 件以上）
+    - errors が 1 ステップあたり 0〜1 で推移
+  bad:
+    - blocks_scanned が 0、または getLogs の拒否で errors が毎回 1 以上
+    - priced / reversion_candidates が 20% 未満（トークン価格が取れない）
+    - earners_count が 24 時間 0 のまま
+  waiting_for: >-
+    notes/earners に自動で書かれた ds_scout_thin_backrun_polygon のノートが u_earner_verify で
+    plausible / copyable になること（なれば作り手が同じ手口を Polygon で単位化できる）。
+  metrics:
+    - blocks_scanned
+    - logs_seen
+    - pools_seen
+    - distortions
+    - reversion_candidates
+    - priced
+    - earners_count
+    - est_net_usd
+    - positive
+    - errors
+  compare_before_after:
+    - "前：Polygon の thin backrun を測る scout なし（earners 0）→ 後：earners_count と priced の実数"
+    - "比較対象：ds_scout_thin_backrun_bsc の earners_count（BSC で 1 件 0.02〜0.06 ドル・speed_race yes の記録）"
+    - "u_earner_verify が確認した one_sided の割合（P25 の目標 20% 以下）と plausible / copyable の数"
