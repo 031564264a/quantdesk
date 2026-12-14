@@ -1,10 +1,10 @@
 {
  "polygon": {
-  "blocks": 25855,
-  "candidates": 0,
+  "blocks": 26364,
+  "candidates": 8,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 0,
+  "sim_revert": 59,
   "skipped": 0,
   "sent": 0,
   "landed": 0,
@@ -12,17 +12,24 @@
   "errors": 271,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 28,
-  "borrowers": 50595,
+  "watching": 52,
+  "borrowers": 18324,
   "last_error": "{\"code\": -32000, \"message\": \"out of gas\"}",
-  "graph": "done"
+  "graph": "running",
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
+  "revert_by_kind": {
+   "full:nodata": 19,
+   "full:Error(string)": 4,
+   "half:MustNotLeaveDust": 28,
+   "full:MustNotLeaveDust": 8
+  }
  },
  "arbitrum": {
-  "blocks": 49661,
-  "candidates": 212,
+  "blocks": 50560,
+  "candidates": 239,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 1696,
+  "sim_revert": 1912,
   "skipped": 0,
   "sent": 0,
   "landed": 0,
@@ -30,14 +37,18 @@
   "errors": 8,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 189,
+  "watching": 41,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 70720,
+  "borrowers": 17866,
   "graph": "running",
-  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xb629b0e4\"}"
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x2075cc10\"}",
+  "revert_by_kind": {
+   "full:InvalidBurnAmount": 108,
+   "half:InvalidBurnAmount": 108
+  }
  },
  "base": {
-  "blocks": 53168,
+  "blocks": 54200,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -49,12 +60,12 @@
   "errors": 12,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 182,
+  "watching": 36,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 60538,
+  "borrowers": 16378,
   "graph": "running"
  },
- "updated": 1797287376,
+ "updated": 1797288277,
  "mode": "dryrun",
  "loss_today_usd": 0.0
 }
