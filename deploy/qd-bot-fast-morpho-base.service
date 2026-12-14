@@ -5,7 +5,7 @@ After=qd-relay.service
 [Service]
 User=ubuntu
 WorkingDirectory=/home/ubuntu/quantdesk/bots/fast_morpho_base
-Environment=HEAD_POLL_SEC=0.25
+Environment=HEAD_POLL_SEC=0.15
 ExecStart=/home/ubuntu/qd/bin/python bot.py
 Restart=always
 RestartSec=30

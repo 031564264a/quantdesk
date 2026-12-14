@@ -210,6 +210,8 @@ class Chain(threading.Thread):
         s["proc_ms_p50"], s["proc_ms_p95"] = pct(self.proc, 0.5), pct(self.proc, 0.95)
         s["since_block_ms_p50"], s["since_block_ms_p95"] = pct(self.since, 0.5), pct(self.since, 0.95)
         s["within_500ms_share"] = round(sum(1 for x in self.since if x <= 500) / len(self.since), 3) if self.since else None
+        if self.c["block_sec"] < 1:   # Arbitrum はブロックの時刻が秒単位なので since_block は平均 0.5 秒ほど大きく出る（proc_ms を見る）
+            s["since_block_note"] = "timestamp は秒単位。since_block は最大 1 秒多く出る"
         s["open_shots"] = len(self.open)
 
     def run(self):
