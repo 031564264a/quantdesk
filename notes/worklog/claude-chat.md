@@ -66,3 +66,4 @@
 - 19:50 オーナーの PolygonScan のスクリーンショットで、0x25a4b842… は預け入れ型の契約（Claim・Unstake Principal）と判明。本物の稼ぎではない → own_funds 判定、まねる単位 6 つを停止（P19）。
 - 19:58 ノミぽよの型スキル 6 つを agents/templates/ に（oracle-lag-perp は対象外）。DeepSeek・Codex が 10 分ごとに別々の型を受け取る。試験期限 2026-12-15 20:00、判定は paper-loop 5d。
 - 20:15 オーナーが Ethereum 本体の KMS アドレスに約 1,800 円分の ETH。Base の公式ブリッジ（L1StandardBridge.depositETH）で移すスクリプト bridge_eth_to_base.py を用意（オーナーが実行、試算してから送る、30 gwei・2 ドルの上限）。
+- 20:15 ブリッジ 1 回目が status 0x0（ガス上限 15 万が足りなかったとみられる。失敗時は送った額は戻りガス代だけ減る）→ eth_estimateGas×1.5 と 30 万の大きい方に、結果に gasUsed を出す。
