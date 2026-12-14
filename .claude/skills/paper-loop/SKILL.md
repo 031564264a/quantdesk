@@ -15,3 +15,8 @@ description: quantdesk の paper 改善ループ（成績の判定 → 原因の
 7. 検証：`python -m pytest -q`、新しいファイルは `python -m py_compile`。main に push（force push しない）。
 8. 記録：`notes/YYYY-MM-DD-HHMM-<topic>.md` に「仮説・測定・結論」。
 9. 報告：オーナーに日本語で5〜8行。
+
+## 5c. 本番候補の試し打ちを確かめる（2026-12-14 19:55 追加）
+- wiki `status/live_liq_flash_l2.stats_dryrun.json` と `.dryrun.tail.jsonl` を見る。`sim_positive` が 1 以上、または `net_usd_worst > 0` の行があれば、
+  `live/requests/liq_flash_l2.md` の「証拠」にチェーン・ブロック・借り手・試算の純益を書き、「状態」を「1A を満たした」に直して push し、オーナーに知らせる（6〜9 はオーナー）。
+- `sim_revert` が多く `last_revert` に同じ理由が続くとき（state override を断る提供元、MustNotLeaveDust など）は原因を直す。
