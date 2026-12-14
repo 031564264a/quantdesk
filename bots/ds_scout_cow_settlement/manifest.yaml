@@ -1,0 +1,28 @@
+name: ds_scout_cow_settlement
+kind: scout
+interval_sec: 900
+enabled: true
+chain: ethereum
+contract: "0x9008D19f58AAbD9eD0D60971565AA8510560ab41"
+events:
+  - "Settlement(address indexed solver)"
+  - "Trade(address indexed owner,address sellToken,address buyToken,uint256 sellAmount,uint256 buyAmount,uint256 feeAmount,bytes orderUid)"
+objective: CoW Protocol の Settlement を research レーンの Ethereum で読み、バッチオークションを繰り返し解いている solver を洗い出して notes/earners に残す。
+expectation:
+  primary_metric: "judge が実価格で確かめた、est_profit_usd_24h > 0 の CoW solver 件数"
+  baseline: "既存 scout は 0（CoW の solver を扱っていない）"
+  good: "1 か月以内に est_profit_usd_24h > 0 の solver が 3 件以上、
+         かつ unpriced 比率が 50% 以下"
+  bad: "unpriced（llama 又は sell-token が値付け不能）が 3 回連続、
+        または受信サンプル数が 0 のまま"
+  compare: "新規単位作成前の『確かめ済み earner 件数 0』→ 後 >=3。
+            unpriced 比率 100%（dex_swap 系）→ 目的 50% 以下。"
+  block_time_sec: 12
+  lookback_blocks: 200
+targets:
+  - chain: ethereum
+    contract: "0x9008D19f58AAbD9eD0D60971565AA8510560ab41"
+    event: "Settlement(address)"
+  - chain: ethereum
+    contract: "0x9008D19f58AAbD9eD0D60971565AA8510560ab41"
+    event: "Trade(address,address,address,uint256,uint256,uint256,bytes)"
