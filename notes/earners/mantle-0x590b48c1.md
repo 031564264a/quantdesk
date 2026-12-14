@@ -1,4 +1,4 @@
-# mantle 0x590b48c195d473881b964721a0480d73323ed065（scout: ds_scout_liq_minor_l2、2026-12-14 17:11 JST 更新）
+# mantle 0x590b48c195d473881b964721a0480d73323ed065（scout: ds_scout_liq_minor_l2、2026-12-14 17:12 JST 更新）
 
 - 手口：清算(LiquidationCall/LiquidateBorrow)を繰り返す清算人。利益＝receipt の清算人宛 ERC20 純増（decimals+llama 実価格）−実測ガス（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
 - 直近24時間：2 回、推定利益 -0.087924 ドル、平均ガス代 0.04396201 ドル
