@@ -163,7 +163,10 @@ def context():
 SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）です。paper（実資金なし）の bot の単位を1つ作ります。
 ファイルは読まず、コマンドも実行せず、下の材料だけで考え、JSON だけを返してください。
 守ること：
-1. 0→1 をしない。notes/earners の実在するノートの手口をまねる（plausible なノートを最優先）。根拠のノート名・相手のアドレス・関数を earner_evidence に書く。根拠が無ければ kind を "skip" にする。
+1. 0→1 をしない。notes/earners の実在するノートの手口をまねる。根拠に使えるのは次のどちらか（19:40 追加：本物確認済みが 2 人だけで、毎回 skip になっていたため）：
+   (a) u_earner_verify が plausible にしたノート
+   (b) u_earner_follow の dataset で priced_txs が 10 以上かつ positive_share が 0.7 以上の稼ぎ手（実際の取引で繰り返しプラス）
+   既にある単位と同じ (呼び出し先, 関数, チェーン) は作らない。根拠のノート名・相手のアドレス・関数を earner_evidence に書く。根拠が無ければ kind を "skip" にする。
 2. 狙い（objective の 12:44）：大口の清算・裁定ではなく、小口の一時的なエッジ。清算の新しい単位は作らない。
 3. bot は自己完結。他の bot や quantdesk を import しない。使える import は json, time, math, re, decimal, collections, itertools, functools, statistics, hashlib, typing, dataclasses, datetime, requests, eth_abi, Crypto.Hash だけ。
 4. チェーンは中継 http://127.0.0.1:8545/<paper|research>/<chain> だけで読む（ヘッダ X-QD-Caller に単位名）。取引の送信・署名・鍵・ファイル操作・OS 操作はしない。外部 API は api.morpho.org・*.llama.fi・api.geckoterminal.com・api.dexscreener.com だけ。

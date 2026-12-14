@@ -61,3 +61,4 @@
 - 17:20 確認ループ：8GB で空き 6.6GB、作り手は DeepSeek 新規 4・Codex 新規 1（cx_polygon_small_repeat、本物の稼ぎ手の手口）。中継の denied は大きく減少。止めたはずの見回り型 2 本が qd-sync の有効化で復活していた → stopped.txt を見るよう修正。
 - 19:20 オーナーが Infura・Ankr・Chainstack を登録する → 中継に配線（キーは Secrets Manager の INFURA_KEY・ANKR_KEY・CHAINSTACK_BASE_URL、無ければ使わない）。Infura 13 チェーン・Ankr 14 チェーン・Chainstack は Base。
 - 19:30 オーナー「bot を増やす速さが少なすぎる」：DeepSeek を 10 分ごと・6 周・1時間 40 まで（1 回の起動で直すのは 1 つまで、残りは新規）、Codex を 10 分ごと・2 つ・1時間 18 まで。
+- 19:40 確認：Infura・Ankr・Chainstack が中継で稼働、denied 大幅減（P17 closed）。Codex が毎回 skip（根拠が本物確認済み 2 人だけ）→ 根拠に u_earner_follow の『取引 10 件以上・プラス 7 割以上』を追加。DeepSeek の出力切れ対策。P18。
