@@ -1,4 +1,4 @@
-# mantle 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88（scout: ds_scout_liq_newchains、2026-12-14 17:12 JST 更新）
+# mantle 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88（scout: ds_scout_liq_newchains、2026-12-14 17:14 JST 更新）
 
 - 手口：Aave 互換プールの liquidationCall（LiquidationCall を topics=4/data=4 と確認して復号）（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
 - 直近24時間：60 回、推定利益 0.66 ドル、平均ガス代 0.021231 ドル
