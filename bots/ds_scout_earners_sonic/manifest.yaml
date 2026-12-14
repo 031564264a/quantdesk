@@ -1,0 +1,16 @@
+name: ds_scout_earners_sonic
+kind: scout
+chain: sonic
+relay: research
+interval_sec: 900
+entrypoint: unit.py
+expectation:
+  expected: "Sonic の DEX（Uniswap V2/V3 系）で繰り返し利益を出している主体を 1 件以上、notes/earners に書ける形で拾う。"
+  good_signal: "earners に est_profit_usd_24h>0 の主体が 1 件以上、evidence_tx が 2 件以上、errors が 0 のまま。"
+  bad_signal: "earners が空のまま 24 時間続く、または errors（中継・llama 失敗）が毎回増え続ける。"
+  waiting_for: "次の ds_*/cx_* の repeat_call 型の単位が、この scout が見つけた (address, contract, selector) をまねて作られること。"
+  compare_metric: "earners 件数（前 0 → 後 ≥1）、earners 上位の est_profit_usd_24h 合計、txs_sampled、tokens_priced、errors 増分。"
+what_we_learn: "Sonic の DEX で誰が繰り返し利益を出しているか。送信者ごとの ERC20 純増×llama 実価格 − 実測ガス（Sonic ネイティブ実価格）で判定する。"
+risks:
+  - "ネイティブ（S）建ての利益は ERC20 Transfer に出ないため過小評価になる（wrap/unwrap を挟む主体は拾いにくい）。"
+  - "Solidly 系（Shadow 等）の独自 Swap イベントは topic 未対応なので、Uniswap V2/V3 フォークのみ対象。"
