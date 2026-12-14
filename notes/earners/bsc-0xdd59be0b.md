@@ -1,0 +1,7 @@
+# bsc 0xdd59be0b9e1981a05956b9c624840b8168c4fc51（scout: ds_scout_thin_backrun_bsc、2026-12-15 02:30 JST 更新）
+
+- 手口：thin-pool backrun: 同一ブロック内で同じ PancakeSwap V2 系プールに反対方向の Swap（歪み直後の逆張り）（呼び出し先 0xcb8d338eb19912aab6e998dfde2c97d278159b26）
+- 直近24時間：2 回、推定利益 9.8223 ドル、平均ガス代 0.003331 ドル
+- 速さ勝負：yes
+- 証拠の取引：0x4fca813700aa886ac84dd82a143b2d7bbe4a0e54cf7e1b4c76dbd4f2a0049caa, 0x1c293a00248b1e5105cc2c66a722c56e5633c091d19929ff06361106de9a5935
+- 出典：scout 単位 ds_scout_thin_backrun_bsc の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
