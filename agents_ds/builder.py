@@ -72,6 +72,31 @@ def plausible_notes(limit=6):
     return "\n\n".join(out[:limit]) or "なし"
 
 
+def wiki_digest():
+    """wiki（notes/）の要点（15:40 追加：作り手が wiki のごく一部しか読んでいなかった）。
+    あいかわさんの原則、問題の台帳、止めた単位とその理由（＝取れなかった記録）、ノートの目次。"""
+    parts = []
+    aik = ROOT / "notes" / "sources" / "aikawa-hibiki.md"
+    if aik.exists():
+        t = aik.read_text()
+        parts.append("## あいかわさんの知見（要約）\n" + t[t.find("## 12/05"):][:2500])
+    pr = ROOT / "notes" / "problems.md"
+    if pr.exists():
+        parts.append("## 問題の台帳（notes/problems.md）\n" + pr.read_text()[-3000:])
+    stopped = []
+    for d in sorted((ROOT / "bots").iterdir()):
+        f = d / "DISABLED"
+        if d.is_dir() and f.exists():
+            stopped.append(f"- {d.name}：{f.read_text().strip()[:120]}")
+    parts.append("## 止めた単位と理由（取れなかった記録。同じ手口を作り直さない）\n" + "\n".join(stopped[-40:]))
+    idx = []
+    for f in sorted((ROOT / "notes").glob("*.md"), key=lambda x: x.stat().st_mtime)[-40:]:
+        first = f.read_text().splitlines()[0][:100] if f.stat().st_size else ""
+        idx.append(f"- {f.name}：{first.lstrip('# ')}")
+    parts.append("## wiki の目次（新しい40件）\n" + "\n".join(idx))
+    return "\n\n".join(parts)
+
+
 def context():
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-12:]
     ds_units = sorted(d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir())
@@ -87,6 +112,7 @@ def context():
         "\n\n".join(f"## {f.name}\n{f.read_text()[:1800]}" for f in reversed(earners)),
         "# 既存の DeepSeek の単位\n" + ", ".join(ds_units) + "\n## 成績表\n" + board,
         "# 稼ぎ手ごとのまねるデータ（u_earner_follow。データの多い稼ぎ手の手口を優先してまねる）\n" + follow_data(),
+        "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 判定役の最新の判定\n" + judge,
     ]
     return "\n\n".join(parts)

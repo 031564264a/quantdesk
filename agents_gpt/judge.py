@@ -61,6 +61,31 @@ def compact_stats():
     return "\n".join(out)
 
 
+def wiki_digest():
+    """wiki（notes/）の要点（15:40 追加：作り手が wiki のごく一部しか読んでいなかった）。
+    あいかわさんの原則、問題の台帳、止めた単位とその理由（＝取れなかった記録）、ノートの目次。"""
+    parts = []
+    aik = ROOT / "notes" / "sources" / "aikawa-hibiki.md"
+    if aik.exists():
+        t = aik.read_text()
+        parts.append("## あいかわさんの知見（要約）\n" + t[t.find("## 12/05"):][:2500])
+    pr = ROOT / "notes" / "problems.md"
+    if pr.exists():
+        parts.append("## 問題の台帳（notes/problems.md）\n" + pr.read_text()[-3000:])
+    stopped = []
+    for d in sorted((ROOT / "bots").iterdir()):
+        f = d / "DISABLED"
+        if d.is_dir() and f.exists():
+            stopped.append(f"- {d.name}：{f.read_text().strip()[:120]}")
+    parts.append("## 止めた単位と理由（取れなかった記録。同じ手口を作り直さない）\n" + "\n".join(stopped[-40:]))
+    idx = []
+    for f in sorted((ROOT / "notes").glob("*.md"), key=lambda x: x.stat().st_mtime)[-40:]:
+        first = f.read_text().splitlines()[0][:100] if f.stat().st_size else ""
+        idx.append(f"- {f.name}：{first.lstrip('# ')}")
+    parts.append("## wiki の目次（新しい40件）\n" + "\n".join(idx))
+    return "\n\n".join(parts)
+
+
 def context():
     ds_units = sorted(d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir() and not (d / "DISABLED").exists())
     manifests = "\n\n".join(f"## {u}\n{head(ROOT / 'bots' / u / 'manifest.yaml', 1500)}" for u in ds_units[-8:])
@@ -68,6 +93,7 @@ def context():
     parts = [
         "# ルール（CLAUDE.md）\n" + head(ROOT / "CLAUDE.md", 4500),
         "# 方針（agents/objective.md の末尾）\n" + read(ROOT / "agents" / "objective.md", 3500),
+        "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 前回の判定（notes/judge/latest.md）\n" + head(ROOT / "notes" / "judge" / "latest.md", 6000),
         "# runner の成績表（既存の単位）\n" + read(STATUS / "runner.scoreboard.json", 9000),
         "# DeepSeek の単位の成績表\n" + read(STATUS / "runner_ds.scoreboard.json", 5000),
