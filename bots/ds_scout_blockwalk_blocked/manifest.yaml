@@ -1,0 +1,12 @@
+name: ds_scout_blockwalk_blocked
+kind: scout
+template: bot-tx-forensics
+interval_sec: 1800
+enabled: true
+chains: [unichain, soneium, blast, berachain, ink]
+expectation:
+  target: getLogs が取れないチェーンで block-walk により両側の ERC-20 収支がある取引だけを集め、同一 sender・to・selector で 2 回以上・1 件 0.05 ドル以上の稼ぎ手を見つける
+  good: earners_count 1 以上、または chains_ok が 3 以上で unpriced が 30% 未満
+  bad: earners_count 0 のまま 24 時間、または chains_ok 0、または errors が毎回 3 以上増え続ける
+  waiting: 24 時間の累積で同一 (sender, to, selector) の機会が 2 回以上現れること
+  metrics: [earners_count, opportunities, both_sided, unpriced, txs_seen, errors, chains_ok]
