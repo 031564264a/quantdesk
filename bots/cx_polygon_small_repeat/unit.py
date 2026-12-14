@@ -90,7 +90,8 @@ def step(state: dict) -> dict:
         gas_price = int(rpc('eth_gasPrice', []), 16)
         if gas_price <= 0:
             raise ValueError('invalid_gas_price')
-        tx = {'from': SENDER, 'to': TARGET, 'data': data, 'value': '0x0', 'gas': hex(GAS_CAP), 'gasPrice': hex(gas_price)}
+        # 18:20 Opus：gasPrice を付けると送信者の残高確認で「insufficient funds」（6/6 回）。eth_call では値段を付けず、費用は gas_price で別に計算
+        tx = {'from': SENDER, 'to': TARGET, 'data': data, 'value': '0x0', 'gas': hex(GAS_CAP)}
         out['opportunities'] = 1
         try:
             result = rpc('eth_call', [tx, 'latest'])  # 17:20 Opus：番号指定だと中継の遅れた提供元で「128 ブロックより古い」になる
@@ -101,7 +102,7 @@ def step(state: dict) -> dict:
             raise
         out['sim_ok'] = True
         out['return_bytes'] = len(bytes.fromhex(result[2:]))
-        request = {'blockStateCalls': [{'calls': [tx]}], 'traceTransfers': True, 'validation': True}
+        request = {'blockStateCalls': [{'stateOverrides': {SENDER: {'balance': hex(10 ** 20)}}, 'calls': [tx]}], 'traceTransfers': True, 'validation': False}  # 18:20 Opus：残高 0 の送信者でも試算できるように（実送金ではない）
         try:
             simulated = rpc('eth_simulateV1', [request, 'latest'])
         except ValueError as exc:

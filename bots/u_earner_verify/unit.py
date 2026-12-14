@@ -24,7 +24,8 @@ LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "u_earner_verify"}
 EARNERS = Path(__file__).resolve().parents[2] / "notes" / "earners"
 TOP_N = 30   # 15:45：検証が詰まり（1時間10件）。流し見の候補が増えたので 1 時間 30 件に
-METHOD = 2   # 12-14 15:20 Opus：tx.value を出金に数え、片側だけの入金（引き出し・借入・ブリッジ受取・ETH 払いの購入）を one_sided に。古い判定はやり直す
+METHOD = 3   # 12-14 18:20 Opus：小口の片側入金（0.12 ドル受取・支払い 0 等）が plausible に入り 2→23 に膨らんだ。100 ドル未満も one_sided、1 件 0.05 ドル未満は dust、確かめられた取引 2 件未満は thin。plausible・understated だけやり直す
+# 旧: METHOD = 2   # 12-14 15:20 Opus：tx.value を出金に数え、片側だけの入金（引き出し・借入・ブリッジ受取・ETH 払いの購入）を one_sided に。古い判定はやり直す
 TX_PER_EARNER = 3
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 NATIVE = {"polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin", "avalanche": "coingecko:avalanche-2",
@@ -67,11 +68,13 @@ def read_notes(done=None):
     now = time.time()
     def fresh(x):
         d = done.get(x["note"])
-        if not d or d.get("claim") != x["claim_24h"] or d.get("m") != METHOD:
+        if not d or d.get("claim") != x["claim_24h"]:
             return True
+        if d.get("m") != METHOD:   # 18:20：METHOD 2 の判定のうち plausible・understated だけ（甘い判定の疑い）やり直す
+            return d.get("m") != 2 or d.get("verdict") in ("plausible", "understated")
         # 17:20 Opus：中継が落ちていて取れなかった unverified（conn_err）は 1 時間後にやり直す（16:28 の回は 30 件すべて接続失敗）
         wait = 3600 if d.get("conn_err") else 86400
-        return d.get("verdict") == "unverified" and now - d.get("t", 0) > wait
+        return d.get("verdict") in ("unverified", "thin") and now - d.get("t", 0) > wait
     return sorted([x for x in out if fresh(x)], key=lambda x: -x["claim_24h"])[:TOP_N]
 
 
@@ -112,7 +115,8 @@ def tx_net(chain, tx, addr, pcache):
     wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
     gas = wei / 1e18 * (px[nat_key][0] or 0)
     # 裁定・清算なら入りと出が近い額になる。出が入りの半分未満で入りが 100 ドル超＝自分の資金の引き出し等（利益ではない）
-    one_sided = in_usd > 100 and out_usd < 0.5 * in_usd
+    # 18:20 Opus：100 ドル未満の片側入金（ほこり・エアドロップ・受取だけ）も one_sided。値段の付かないトークンがあれば片側か分からないので付けない
+    one_sided = in_usd > 0 and out_usd < 0.5 * in_usd and unpriced == 0
     return {"tx": tx, "net_usd": round(usd - gas, 4), "gas_usd": round(gas, 4), "tokens": len(flows), "unpriced": unpriced,
             "in_usd": round(in_usd, 2), "out_usd": round(out_usd, 2), "value_usd": round(sent, 2), "one_sided": one_sided,
             "status": int(r.get("status", "0x1"), 16), "to": (t.get("to") or "").lower()}
@@ -137,6 +141,10 @@ def step(state):
             verdict = "unverified"
         elif any(c.get("one_sided") for c in ok):
             verdict = "one_sided"
+        elif len(ok) < 2:
+            verdict = "thin"        # 18:20：1 件だけでは判定しない（24 時間後にやり直す）
+        elif per_tx < 0.05:
+            verdict = "dust" if per_tx > 0 else "no_profit"   # 18:20：ガスの誤差ほどの利益はまねる意味がない
         elif est <= 0:
             verdict = "no_profit"
         elif e["claim_24h"] > 10 * est:
