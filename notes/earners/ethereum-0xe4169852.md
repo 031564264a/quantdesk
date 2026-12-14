@@ -1,4 +1,4 @@
-# ethereum 0xe41698520e4817b55c1841859a36847d50f0c82f（scout: ds_scout_earners_ethereum、2026-12-15 02:30 JST 更新）
+# ethereum 0xe41698520e4817b55c1841859a36847d50f0c82f（scout: ds_scout_earners_ethereum、2026-12-15 02:50 JST 更新）
 
 - 手口：Uniswap V2/V3 Swap の recipient として反復スワップ（プール 0x11b815efb8f581194ae79006d24e0d814b7697f6）。receipt の ERC20 純増×llama 実価格 − 実測ガス。評価 20 件中プラス 15 件（0.75）、窓 1200 ブロック・24h 換算 ×6（呼び出し先 0x11b815efb8f581194ae79006d24e0d814b7697f6）
 - 直近24時間：738 回、推定利益 1362511.8 ドル、平均ガス代 1.228747 ドル
