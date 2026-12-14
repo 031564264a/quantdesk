@@ -58,6 +58,8 @@ curl -s -m 10 http://127.0.0.1:8545/ > $R/wiki/status/relay_stats.json 2>/dev/nu
   # 中継と同期自身の様子（中継が activating のままなら再起動を繰り返している）
   echo "relay: $(systemctl show qd-relay -p ActiveState -p SubState -p NRestarts -p ExecMainStatus --value | tr '\n' ' ')"
   journalctl -u qd-relay --since -15min --no-pager | tail -n 15
+  # 05:55：本番・試し打ちの起動コマンド（ラッパーを通っているか）。鍵の値は出ない
+  for s in qd-bot-liq-flash-dryrun qd-live-liq-flash-l2; do echo "exec $s: $(systemctl show -p ExecStart --value $s 2>/dev/null | grep -o 'path=[^ ;]*' | head -1)"; done
   echo "enabled_bots: $(systemctl list-unit-files 'qd-bot-*' 'qd-runner*' --state=enabled --no-legend | awk '{print $1}' | tr '\n' ' ')"
   journalctl -u qd-sync --since -15min --no-pager | grep -E 'enabled|skip|restarted|stopped|rror' | tail -n 15
 } > $R/wiki/status/services.txt
@@ -76,6 +78,15 @@ if [ "$OLD" != "$NEW" ]; then
   chmod -R g+rwX $R/bots $R/runner 2>/dev/null
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
 fi
+# 12-15 05:55 Opus（P24 の 3 回目）：repo の deploy/qd-bot-*.service と /etc/systemd/system の中身が違えば、置き直して再起動する。
+# liq_flash_l2 の dryrun が run_dryrun.sh（鍵の取り込み）に変わったはずなのに、stats が no_key:unset（＝ラッパーを通っていない）のままだった
+for f in deploy/qd-bot-*.service; do
+  n=$(basename $f)
+  if ! cmp -s $f /etc/systemd/system/$n; then
+    cp $f /etc/systemd/system/ && systemctl daemon-reload
+    systemctl is-active -q $n && { systemctl restart $n; echo "restarted $n (unit changed)"; }
+  fi
+done
 # コードが変わった bot を再起動する。取り込みの差分に加えて「bot のディレクトリの最終コミットが、サービスの起動より新しい」
 # 場合も再起動する（途中で失敗した周回があっても、次の周回で必ず追いつく）
 started_at() {  # サービスの起動時刻（epoch 秒）。動いていなければ空

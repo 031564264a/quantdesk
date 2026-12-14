@@ -362,6 +362,9 @@ def main():
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
+        if r.status_code == 402:
+            # 05:55（P29）：残高切れでは何周しても同じ。この起動は止め、402 を 1 回だけ記録する
+            raise SystemExit("deepseek: insufficient balance (HTTP 402)")
         return
     j = r.json()
     usage = j.get("usage", {})
