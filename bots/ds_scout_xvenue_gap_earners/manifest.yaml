@@ -1,0 +1,28 @@
+name: ds_scout_xvenue_gap_earners
+kind: scout
+template: cross-venue-split
+enabled: true
+interval_sec: 1800
+chains: [base, arbitrum, sonic, avalanche, optimism, unichain, polygon, bsc]
+why: >-
+  同じトークンの場所・チェーン間の価格差を在庫回しで取る cross-venue-split 型の稼ぎ手を、
+  DEX の Swap ログ（Uniswap V2/V3 系）と receipt から探す。notes/earners は清算と thin backrun に
+  偏っていてこの型の記録が無いため、実在の稼ぎ手の母数を先に増やす。
+earner_evidence: >-
+  scout のため直接の根拠ノートは無し。型の出典 notes/sources/nomipoyo.md（cross-venue-split、試験期限 2026-12-15 20:00）。
+  調べるイベント: Swap V3 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67、
+  Swap V2 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822、
+  Transfer 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef。
+expectation:
+  expected: "1 実行（2 チェーン・各最大 20 取引）で、プラス純益の反復アドレスが 0〜2 件。"
+  good: "earners に count_24h>=2 かつ est_profit_usd_24h>0 が 1 件以上、または positive/txs_sampled が 0.10 以上。"
+  bad: "3 実行連続で earners が 0 件、または unpriced が txs_sampled の 0.5 を超える。"
+  awaiting: "notes/earners に cross-venue 型の本物が増え、u_earner_verify で plausible になること。"
+  metrics:
+    - opportunities（検証した Swap 取引数）
+    - positive（純益プラスの取引数）
+    - est_net_usd（推定純益合計）
+    - unpriced（価格が付かず除外した件数）
+    - errors
+    - earners_count_ge2（count_24h>=2 の人数）
+  compare: "新規のため前=0。以降は同条件（2 チェーン・80 ブロック窓・最大 40 取引）の連続実行で上記を前後比較する。"
