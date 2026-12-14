@@ -1,7 +1,7 @@
-# optimism 0xcfbef4eb973d659f6ec4f998d28fef365da71974（scout: ds_scout_leftover_cfork、2026-12-15 07:58 JST 更新）
+# optimism 0xcfbef4eb973d659f6ec4f998d28fef365da71974（scout: ds_scout_leftover_cfork、2026-12-15 08:10 JST 更新）
 
-- 手口：LiquidateBorrow（Compound v2 フォーク）を繰り返す清算人。利益=清算人宛 ERC20 純増×llama 実価格−実測ガス（receipt の gasUsed×effectiveGasPrice）（呼び出し先 0x8e08617b0d66359d73aa11e11017834c29155525）
-- 直近24時間：22 回、推定利益 0.0299 ドル、平均ガス代 0.000318 ドル
+- 手口：LiquidateBorrow（Compound v2 フォーク）を繰り返す清算人。利益=清算人宛 ERC20 純増×llama 実価格−実測ガス（receipt の gasUsed×effectiveGasPrice）（呼び出し先 0xb4104c02bbf4e9be85aaa41a62974e4e28d59a33）
+- 直近24時間：22 回、推定利益 -2.1978 ドル、平均ガス代 0.000525 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x08f54e25f7214e9e8d33cc093cb9f9079355a1b50bedeb2000888353ae652fee
+- 証拠の取引：0xd31e0a7e7f082d83cda1468c54197dee0d67e12d179fa1b82f855c5ec163d12c
 - 出典：scout 単位 ds_scout_leftover_cfork の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
