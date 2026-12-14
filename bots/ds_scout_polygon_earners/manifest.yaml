@@ -2,33 +2,38 @@ name: ds_scout_polygon_earners
 kind: scout
 chain: polygon
 lane: research
-interval_sec: 900
+interval_sec: 600
 enabled: true
-owner: DeepSeek
-updated: 2026-12-14T16:10+09:00
-purpose: >
-  Polygon の直近ブロックを research レーンで読み、(送信者, 呼び出し先, selector) を繰り返す主体の
-  receipt から ERC20 純増×実価格 − 実測ガスを出して earners を返す。判定役の指示5に従い、
-  優先候補 0x80556d63… / 0xef5a2992… の証拠取引を Transfer ログ（900ブロック）で先に引き直し、
-  24h への外挿は行わない（観測窓の和のみ）。
-writes: notes/earners/polygon-*.md（作り手のプログラムが自動で書く。scout: 印つき）
+caller: ds_scout_polygon_earners
+imports:
+  - time
+  - requests
+relay: http://127.0.0.1:8545/research/polygon
+returns:
+  - opportunities
+  - est_net_usd
+  - positive
+  - errors
+  - earners
 expectation:
-  metric: >-
-    優先2主体の priced_txs と、earners の est_profit_usd_24h が外挿か観測和か
-  baseline_2026_12_14_1534: >-
-    earners 9 件すべて count_24h/est_profit_usd_24h が外挿、観測純益は全件マイナス（-0.13〜-2.45 ドル）、
-    優先2主体の priced_txs = 0
-  good: >-
-    優先2主体のどちらかで priced_txs >= 1 かつ observed_net_usd が実測で出る。
-    earners の全件が extrapolated=false になり、unpriced_tokens と no_visible_delta が別件で出る。
-  bad: >-
-    3 回続けて優先2主体の priced_txs = 0（decimals か価格の取得失敗が主因）／errors が scan の 3 割超。
-  wait_for: >-
-    優先2主体の full address が state に取れ、Transfer ログ 900 ブロックから証拠 tx を 1 件以上評価できること。
+  goal: Polygon で繰り返し呼ばれている (from, to, selector) を特定し、価格評価できた取引だけで純益の符号を出す。0x80556d63 と 0xef5a2992 は完全なアドレスと証拠 tx を解決する
+  good:
+    - priced_txs が 1 以上（前回まで 0）
+    - receipts_ok / receipts_tried が 0.9 以上
+    - unresolved_targets が空（0x80556d63 と 0xef5a2992 の from/to と証拠 tx が埋まる）
+    - priority_progress 8 件の priced_txs が 0 から増える
+  bad:
+    - priced_txs が 0 のまま 3 回連続
+    - unpriced_subjects が評価対象の半分以上
+    - errors が 10 を超える
+    - 同じ理由で not_processed が 3 回連続（60 秒に収まらない）
+  waiting:
+    - 0x80556d63 / 0xef5a2992 が観測窓（直近 12 ブロック）に現れる
+    - 公開 RPC の混雑が引いて receipt が安定して取れる
   compare:
-    - est_net_usd（外挿込み → 観測和のみ）
-    - priced_txs
-    - unpriced_txs / no_visible_delta
-    - priority priced_txs（0 → 1 以上）
-    - extrapolated=false の earners 件数（0 → 全件）
-    - errors
+    - priced_txs（前 0 → 後）
+    - reasons の内訳（前 未記録 → 後 全対象分）
+    - earners の数と est_profit_usd_observed の符号
+    - priority_progress の priced_txs 累計（前 0 → 後）
+    - receipts_ok / receipts_tried
+    - elapsed_sec（60 秒以内か）
