@@ -1,50 +1,36 @@
 name: ds_scout_earners_avalanche
 kind: scout
 chain: avalanche
-interval_sec: 1800
+interval_sec: 600
 enabled: true
-caller: ds_scout_earners_avalanche
-rpc: http://127.0.0.1:8545/research/avalanche
-why: |
-  Avalanche の直近ブロックの公開ログ（ERC20 Transfer を含む反復した (送信者, 呼び出し先, selector)）を読み、
-  同じ主体が繰り返し利益を出している組を earners として返す。判定役の指示（notes/judge/latest.md 3・4）に従い、
-  累計 positive を取引ごとに追跡できる形にし、予定ブロック・receipt・価格不明を理由別に分離する。
-source: scout（earner_evidence の代わりに why。まねる相手の特定はこの scout の出力と notes/earners/ の照合で行う）
-budget:
-  max_seconds: 60
-  self_imposed_seconds: 50
-  blocks_planned: 40
-  max_receipts: 30
+description: >
+  Avalanche の research レーンで直近ブロックを観測し、繰り返し利益を出している主体を測る scout。
+  判定役の指示 #3/#4 に沿って positive の取引追跡・ブロック結果の内訳・価格不明の分離を行う。送信はしない。
 expectation:
-  baseline_2026-12-14:
-    runs: 3
-    opportunities: 9
-    est_net_usd: -238.84
-    positive: 2
-    earners_listed: 0
-    subjects_evaluated: 2
-    subjects_ranked: 8
-    unpriced_txs: 11
-  target_after_fix:
-    earners_listed: ">=1"
-    positive_txs: ">=2（累計と同じ件数を取引単位で説明できる）"
-    unevaluated_reasons_covered: "no_budget / receipt_fail / unpriced_tokens / no_visible_delta の4区分が0でない実績を持つ"
-    unpriced_token_split: "decimals_ok=false と price_ok=false を分けて記録"
+  metric: '評価できた取引数(priced_txs)、positive_subjects、ブロック結果の内訳、unpriced_tokens の内訳'
+  baseline:
+    priced_txs: 2
+    positive_txs: 1
+    positive_subjects: 1
+    subjects_evaluated: 1
+    subjects_no_visible_delta: 5
+    unpriced_tokens: 0
+  target:
+    priced_txs: '5 以上'
+    positive_subjects: '1 以上を取引ごとに全項目で記録'
+    block_outcome: 'ok/fail/timeout/unprocessed を毎回出す'
+    unpriced_tokens: 'address/decimals/price_fail で分離'
   good_signs:
-    - earners に載る主体が1件以上あり、est_profit_usd_observed_tx がプラス（実測の1回平均）
-    - receipts_ok / receipts_tried が 0.5 以上に上がる（従来は大半が失敗）
-    - positives に tx・block・contract・selector・net_usd・gas_usd が揃い、notes/earners に書ける
-    - 同一 (contract, selector) に contenders>=2 の主体が現れ、race が unknown 以外で埋まる
+    - 'priced_txs が前回より増え、positives が取引ごとに全項目（tx/block/from/contract/selector/net/gas/flags）で残る'
+    - 'blocks_ok が大半で timeout/fail が少数、blocks_unprocessed が 0'
+    - 'subject の reason が evaluated/no_visible_delta/unpriced_token/no_budget/receipt_fail に分かれる'
   bad_signs:
-    - priced_txs が 0 のまま（receipt か価格が全滅）
-    - unpriced_tokens が増え続け、decimals_ok / price_ok の切り分けができない
-    - blocks_timeout が常に1で blocks_ok が10未満（予算内に読めない）
+    - 'receipts_ok が 0 のまま、または head 取得が失敗し続ける'
+    - '24h 外挿値が est_profit に混ざる（今回は外挿しない）'
+    - 'unpriced_tokens の内訳が出ない'
   waiting_for:
-    - Avalanche の清算・keeper・アトミック裁定の反復主体が earners に出る（notes/earners/avalanche-*.md の材料）
-    - 判定役/Opus が earners の数字を receipt で再確認できる状態になる
-  compare_metrics:
-    - priced_txs（変更前: 実質未集計 → 変更後: 実測件数）
-    - positive_txs と positive_subjects（従来は累計2件のみ・内訳不明）
-    - earners_listed（変更前0 → 変更後1以上を狙う）
-    - receipts_ok / receipts_tried、blocks_ok / blocks_fail / blocks_timeout / blocks_unprocessed
-    - unpriced_tokens の decimals_ok=false と price_ok=false の件数比
+    - 'selector 0x74eabc3f（contract 0x679ca43b74d3b4b2a417051387571cb6a055fbe4）が反復プラスとして確認できる'
+    - 'u_earner_verify が観測 positives を receipt で再確認し plausible に進む'
+compare:
+  before: 'priced_txs=2, positive_txs=1, positive_subjects=1, subjects_evaluated=1, no_visible_delta=5（scoreboard 2026-12-14 15:30）'
+  after: 'priced_txs>=5, 取引ごとの positive 全項目, ブロック結果の内訳, unpriced_tokens の内訳'
