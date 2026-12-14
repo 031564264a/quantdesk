@@ -1,0 +1,14 @@
+name: ds_scout_beefy_harvest_keepers
+kind: scout
+description: "Beefy の StratHarvest を 4 チェーンで読み、harvest を呼んだアドレス（keeper）の報酬を receipt のトークン流出入と実測ガスから測って earners に載せる"
+interval_sec: 3600
+enabled: true
+chains: [arbitrum, base, optimism, bsc]
+window_blocks: 5000
+why: "notes/earners に keeper 報酬の記録がほとんど無い。Beefy は harvest を呼んだ外部アドレスへ want トークンの call fee を払うため、StratHarvest の取引の receipt（送信者宛 Transfer と実測ガス）で繰り返し稼ぐ keeper を実測できる。証拠 tx を 2 件以上・1 件 0.05 ドル以上に絞る。"
+expectation:
+  expected: "1 step あたり logs_seen > 0、2 件以上の証拠 tx を持つ keeper が earners に 1 人以上"
+  good: "earners_count >= 1 が 2 step 続き、そのアドレスが u_earner_follow で価格付き 10 件・プラス率 7 割以上（copyable）になる"
+  bad: "3 step 続けて logs_seen == 0、または qualifying_txs == 0 のまま"
+  waiting_for: "同じ keeper アドレスが 2 件以上の取引で 1 件 0.05 ドル以上の純益（call fee − ガス）を出すこと"
+  metrics: "logs_seen, receipts, qualifying_txs, earners_count, est_net_usd, unpriced_txs, errors（変更前は keeper 報酬の earner 記録 0 件、変更後は earners 件数と u_earner_follow の copyable 数）"
