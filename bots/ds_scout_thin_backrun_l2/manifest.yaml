@@ -1,0 +1,14 @@
+name: ds_scout_thin_backrun_l2
+kind: scout
+template: thin-pool-backrun
+enabled: true
+interval_sec: 900
+chains: [unichain, ink, soneium, bob, mode, worldchain]
+expectation:
+  target: >-
+    過疎 L2 の Uniswap V3 系プールで、1 本の取引が価格を 2% 以上歪め、4 ブロック以内に
+    別の EOA が逆方向のスワップで 50% 以上戻している「バックラン」を見つける。
+  good: "backruns >= 1 が続き、earners に同じアドレスが複数 tx で現れる（常連のバックラン BOT が見つかる）"
+  bad: "swaps_scanned == 0 が 2 回以上続く、または errors > 0 が続く（getLogs の制限・チェーン未対応）"
+  waiting: "過疎 L2 で歪み→バックランの組が取れ、GeckoTerminal と llama の実価格で純益を推定できること"
+  metrics: "swaps_scanned, pools_seen, backruns, earners_count, est_net_usd, errors（前後で比べる）"
