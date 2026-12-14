@@ -1,0 +1,42 @@
+name: ds_scout_sonic_63b7_flow
+kind: scout
+template: bot-tx-forensics
+chain: sonic
+lane: research
+interval_sec: 900
+enabled: true
+evidence:
+  - notes/earners/sonic-0x63b7028a.md
+  - notes/earners/sonic-0x0c56d614.md
+why: >-
+  Sonic の確認済み稼ぎ手 2 人（0x63b7028a…・呼び出し先 0x5543c617…・selector 0xa026383e と、
+  0x0c56d614…・呼び出し先 0xe4ba0871…・selector 0xc67fe489）の ERC20 Transfer ログを receipt で分解し、
+  トークン増減・ネイティブ送金・実測ガスから利益の流れを 1 本ずつ出す。
+  u_earner_follow で唯一 copyable の 0x63b7028a（21 件・+4.83 USD・プラス 71.4%）が、
+  同じブロックの直前取引に乗る速さ勝負か、ゆっくりでも取れる歪みかを見分ける。
+expectation:
+  expect: >-
+    earners に、receipt のトークン増減を DefiLlama の実価格で USD 化し、tx.value（ネイティブ S）と
+    実測ガス（gasUsed×effectiveGasPrice）を引いた 24h 推定利益と利益の流れの 1 行、
+    同一ブロック先行 tx の割合（before_same_to_share / speed_race）が出る。
+  good:
+    - "0x63b7028a の observed_sum_usd がプラスで、動いた 2 トークン（wS/USDC）の支払・受取が 1 行で書ける"
+    - "before_same_to_share < 0.5（speed_race=no）＝速さ勝負ではなく、こちらの遅い経路でも再現の見込み"
+    - "evaluated >= 1 が 24 時間続く"
+  bad:
+    - "evaluated 0 のまま 24 時間（窓に取引が無い／getLogs が取れない）"
+    - "skipped_unpriced が evaluated より多い（価格の無いトークンで利益が測れない）"
+    - "before_same_to_share >= 0.5（speed_race=yes）＝速さ勝負で、公開 RPC の遅い経路では取れない"
+    - "errors が runs と同数以上に増え続ける"
+  waiting:
+    - "0x63b7028a（または 0x0c56d614）の取引が 16,000 ブロックの窓に入り、receipt の増減が価格付きで揃うこと"
+  metrics:
+    - opportunities（評価できた稼ぎ手の取引数）
+    - earners[].est_profit_usd_24h
+    - earners[].speed_race と before_same_to_share
+    - skipped_unpriced
+    - errors / rpc_calls
+  compare: >-
+    変更前: notes/earners の scout 推定だけ（0x63b7028a は 24h 2 件・1.4419 USD、u_earner_follow は
+    21 件・+4.83 USD・プラス 71.4%）で、速さ勝負は unknown。変更後: receipt 実測の純益（ネイティブ・ガス込み）と
+    同一ブロック先行 tx の割合が付き、こちらのアドレスで eth_call 再現する単位（1A 候補）を作るかの判断材料になる。
