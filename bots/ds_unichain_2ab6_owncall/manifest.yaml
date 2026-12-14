@@ -1,0 +1,21 @@
+name: ds_unichain_2ab6_owncall
+kind: unit
+interval_sec: 900
+enabled: true
+earner:
+  note: notes/earners/unichain-0x2ab62fc2.md
+  chain: unichain
+  address_prefix: "0x2ab62fc2"
+  selectors: ["0x44852024", "0x3df04d71"]
+  peer: "0x1f98400000000000000000000000000000000004"
+  follow: "verdict=plausible, txs=150, net_sum_usd=16.65, positive_share=0.473"
+expectation:
+  hypothesis: "稼ぎ手 0x2ab62fc2 の直近 calldata が当方アドレス（0x721c…）から eth_call で通るなら、receipt のトークン正味増減（DefiLlama 実価格）− 実測ガス（ETH 実価格）がこちらの推定純益になる"
+  good: "opportunities >= 1 かつ sim_ok かつ net_usd > 0（positive >= 1）"
+  bad: "24 時間 opportunities 0、または sim_ok 0 のまま（当方アドレスの残高・allowance 不足）"
+  waiting_for: "Unichain の直近 30 ブロックに 0x2ab62fc2 の新しい tx が現れること（本人の活動時間は JST 0〜2 時台）"
+  metrics_before_after:
+    - "opportunities（0 → 1 以上）"
+    - "positive（0 → 1 以上）"
+    - "sim_ok 率（0 → 1 件以上）"
+    - "ds_scout_forensics_unichain の本人ベース推定との差"
