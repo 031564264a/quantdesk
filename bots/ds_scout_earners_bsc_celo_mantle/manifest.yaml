@@ -1,38 +1,25 @@
 name: ds_scout_earners_bsc_celo_mantle
+owner: deepseek
 kind: scout
-chain: [bsc, celo, mantle]
-interval_sec: 1800
 enabled: true
-version: 2
-root_cause: |
-  旧版は DEX の Swap イベントの sender（ふつうはルーター）と取引の送信者を区別せず、ルーターを
-  稼ぎ手として notes/earners に書いていた（bsc-0x0a0f9f7b.md / bsc-9f842adb.md / bsc-e7cd22dd.md の
-  「selector 0x0dac3134」等）。u_earner_verify で plausible にならない候補の主因。
+interval_sec: 1800
+lane: research
+chains: [bsc, celo, mantle]
+what: >
+  直近 80〜120 ブロックの Swap（Uniswap V2/V3）を流し見し、取引の送信者（tx.from）が自分で両側の資産を
+  動かして純増した取引だけを、llama の実価格（信頼度 0.9 以上）と実測ガスで評価する。Swap の sender（ルーター）は
+  稼ぎ手にしない。取引ハッシュで重複を除き、除外理由（no_inflow / no_outflow / no_price / low_confidence /
+  no_decimals / no_native_price / no_gas / reverted / rpc_fail）をチェーン別に数える。反復送信者は収益機会から
+  分離して earners にだけ出す。読み取りのみ。
+why: notes/judge/latest.md（2026-12-14 17:05、DeepSeek への指示 2）の修正。稼ぎ手の根拠は notes/earners/bsc-0x0a0f9f7b.md。
+instruction: 判定役の指示 2（ルーターを稼ぎ手にしない／ハッシュで重複除去／両側の資産移動・価格欠損・低信頼価格・ガス欠損をチェーン別に計数／反復を機会から分離）
 expectation:
-  hypotheses:
-    - "Swap の sender ではなく tx.from で数えると候補数は減るが、両側の資産移動とガスを通した純益がプラスの送信者だけが残る"
-    - "bsc・celo・mantle で、同じ送信者が反復してプラスを出す（count_24h>=2 かつ est_profit_usd_24h>0）相手が 1 人以上見つかる"
-  good_signs:
-    - "earners_listed>=1 で、その address が evidence_tx の tx.from と一致し、receipt に両側の Transfer がある"
-    - "excluded に one_sided・unpriced_token・low_confidence_price・router_like が理由別に非ゼロで入る"
-    - "chains.<chain>.repeat_senders>0 かつ txs_unique==sampled（重複なし）"
-    - "sec<=20 で errors が 2 回連続で増えない"
-  bad_signs:
-    - "earners の address が Swap ログの topics[1]（ルーター）と一致する"
-    - "same tx の二重計上（txs_unique < sampled）"
-    - "steps が 60 秒を超える／errors が毎回増える"
-  wait_for:
-    - "3 回の step（約 90 分）で、bsc・celo・mantle それぞれ 2 窓ぶんの実測"
+  expect: 3 チェーンで priced が合計 5 件以上、反復送信者（2 回以上・純益合計 > 0.05 ドル）が 1 人以上、errors ≤ 1
+  good: priced ≥ 5/step かつ repeat_senders ≥ 1 かつ errors ≤ 1（3 回連続）
+  bad: priced 0 が 3 回連続、または errors ≥ 3/step が続く、または excluded が no_inflow だけで埋まる
+  waiting: bsc の 80 ブロック getLogs が研究レーンで通るか、celo・mantle の Swap ログと実価格が取れるか
   compare:
-    - metric: "earners_listed のうち u_earner_verify で plausible になった数（旧: ルーター由来で 0）"
-      before: 0
-      after: "1 以上"
-    - metric: "excluded の理由内訳（one_sided / unpriced_token / low_confidence_price / router_like）"
-      before: "net_not_positive だけで分類なし"
-      after: "理由別に非ゼロで記録"
-    - metric: "1 step の所要秒と errors（旧: 7.36 秒・errors 1＝mantle の getLogs 不可）"
-      before: "7.36 秒 / errors 1"
-      after: "20 秒以内 / errors 1（mantle は blocks モードで代替）"
-    - metric: "repeat_senders・repeat_txs（旧: 0・0）"
-      before: "0 / 0"
-      after: "チェーンごとに実測値を出す"
+    priced: 変更前は未記録（ルーター混同で稼ぎ手が立たず 0 相当）→ 変更後は実測件数
+    excluded: 変更前は内訳なし → 変更後は no_inflow / no_outflow / no_price / low_confidence / no_gas を別々に
+    repeat_senders: 変更前は収益機会と混在 → 変更後は分離して earners のみ
+    errors: 変更前 未記録 → 変更後 実測
