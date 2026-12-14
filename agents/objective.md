@@ -121,5 +121,5 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 ## 2026-12-14 12:44 狙いの変更と本番化（オーナー指示「全て改善、本番で動かしましょう」）
 - 根拠：notes/sources/aikawa-hibiki.md。記事の作者は大口の清算・裁定を避け、全取引を機械的に見て「小口の一時的なエッジ」を広く拾った。quantdesk は逆に清算・裁定に集中していた。
 - 探し方：bots/u_scout_tx_earners（全取引の流し見、6チェーン）が稼いでいる (呼び出し先, 関数) を見つけ、notes/earners に書く → u_earner_verify が receipt で確かめる → plausible なものを DeepSeek がまねる。清算は u_liq_missed と fast_morpho_base の計測だけ続け、新しい清算の単位は作らない。
-- 本番の条件：.claude/skills/live-release の 1A（失敗しても損がガス代だけなら、同じ取引の eth_call で3回プラス＋まねる相手が plausible＋判定役の promote）。5日の条件は 1B（リバートで守れないもの）だけ。
+- 本番の条件：.claude/skills/live-release の 1A（失敗しても損がガス代だけなら、同じ取引の eth_call で**1回でも**プラスになった時点で採用（12:47 オーナー指示）＋まねる相手が plausible＋判定役の promote）。5日の条件は 1B（リバートで守れないもの）だけ。
 - 本番の準備ができた候補は、改善ループがその回のうちに live/bots/<name>/ と live/requests/<name>.md を作り、オーナーに上げる（入金・承認・起動はオーナー）。署名鍵は live/README.md の KMS キー（アドレス 0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3）。

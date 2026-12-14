@@ -12,7 +12,8 @@ AI（Claude・DeepSeek）が行うのは 1〜5 まで。6 以降はオーナー�
 
 ### 1A. 失敗しても損がガス代だけの手口（guarantor が atomic_revert / flashloan_revert）
 - 本番 bot が送るのと同じ取引（同じ calldata）を、実際のブロックの状態で eth_call（または eth_simulateV1）して、
-  ガス代を引いてプラスになったことが **3回以上**ある（同じ日でもよい。一時的なエッジを締め出さないため）。
+  ガス代を引いてプラスになったことが **1回でも**あれば採用（2026-12-14 12:47 オーナー指示：一過性のものは回数にこだわらない）。
+  失敗しても損はガス代だけ（リバート）なので、回数を待つより早く出して本番の結果で判断する。
 - まねる相手が実在する：notes/earners のノートがあり、u_earner_verify の判定が plausible（借りた額を利益に数えていない）。
 - 速さ勝負の手口なら、paper の won/tie/lost で won か tie が lost より多い（fast_* の bot の stats）。
 - 1回の最大損失（ガス上限 × 最大ガス価格）が live/limits.yaml の x_per_tx_usd 以下。
