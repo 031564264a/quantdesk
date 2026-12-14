@@ -1,0 +1,33 @@
+name: ds_scout_earners_newchains
+kind: scout
+version: 1
+enabled: true
+interval_sec: 900
+caller: ds_scout_earners_newchains
+lane: research
+chains: [sonic, scroll, gnosis, linea, fantom, unichain]
+events:
+  - "Swap V2 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
+  - "Swap V3 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
+  - "Aave v3 LiquidationCall 0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+sources:
+  relay: research
+  prices: coins.llama.fi
+why: >
+  稼ぎ手スカウトが専用で無いチェーン（sonic・scroll・gnosis・linea・fantom・unichain）で、
+  Swap V2/V3 と Aave v3 互換の LiquidationCall のログ＋receipt を読み、同じ送信者が
+  繰り返し純益を出しているものを集める。Opus 指示 6（plausible 以外を模倣根拠にしない）に沿い、
+  新たな母数を増やすのが目的。
+earner_evidence: >
+  scout のため特定の稼ぎ手をまねるのではなく、下記イベントを調べる。
+  送信者ごとの receipt の ERC20 Transfer 純増 × llama 実価格 − 実測ガス
+  （gasUsed × effectiveGasPrice × ネイティブ実価格）で稼ぎ手を検出する。
+expectation:
+  signals:
+    - {name: earner_candidates, good: ">= 3 / run", bad: "0 が 3 連続"}
+    - {name: errors, good: "<= 2", bad: ">= 5 が 3 連続"}
+    - {name: chains_scanned, good: ">= 5", bad: "<= 2"}
+  waiting_for: "runner 成績表の earners に 3 件以上載り、u_earner_verify の cumulative で plausible が増える"
+  compare:
+    before_after: "全体の plausible 稼ぎ手数（現在 2）と、この scout の earners_listed の推移"
+    start_from: "opportunities=0, earners_listed=0, errors=0"
