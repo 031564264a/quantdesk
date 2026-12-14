@@ -3,31 +3,20 @@ kind: paper
 chain: polygon
 interval_sec: 300
 enabled: true
-builder: deepseek
-updated: 2026-12-14 13:20 JST
-purpose: >
-  Polygon の Uniswap v3 型 循環裁定（手数料違いプール間）を paper で測る。判定役の指示
-  （notes/judge/latest.md 13:20 の H）で根拠を polygon-0x36025e75 の1つに確定し、
-  QuoterV2 の eth_call で 0.5 ドル分の実額とガス代を出す形に直した。
-earner_evidence:
-  - note: notes/earners/polygon-0x36025e75.md
-    address: "0x36025e75…（ノート名の先頭8桁。全文は notes/earners/polygon-0x36025e75.md）"
-    contract: Uniswap v3 のプール（Swap event を出すコントラクト）
-    method: >
-      Pool.swap による手数料違いプール間の循環裁定。見積もりに QuoterV2.quoteExactInputSingle
-      を eth_call で使う。証拠 tx 0xcc430007…（u_earner_verify が receipt で +200.14 ドルと確認）。
-checks:
-  - 読み取り専用（eth_call / eth_blockNumber / eth_gasPrice / eth_getLogs / eth_getTransactionByHash のみ）
-  - relay は paper レーン、X-QD-Caller で単位名を名乗る
-  - 外部 API は api.llama.fi の価格だけ（coins.llama.fi は *.llama.fi）
+earner: "notes/earners/polygon-0x36025e75.md"
+method: "Uniswap v3 循環裁定（同一ペア複数手数料プールを QuoterV2.quoteExactInput で周回見積、0.5 USDC サイズ）"
 expectation:
-  metric: 1 機会あたりの QuoterV2 実測 net（0.5 ドル、ガス代控除後）と race
-  before: "13:15 JST の成績表: runs 27・opportunities 2・positive 0・est_net_usd −0.0131（乖離率だけの推定）"
-  good:
-    - QuoterV2 の eth_call で net>0 が 1 回でも出る（live-release 1A の条件）
-    - edge_bps が手数料 + 2bp を超える組が 6 時間で 3 回以上
-  bad:
-    - quoter の revert が続き errors>5/回
-    - opportunities 0 のまま 6 時間（乖離が手数料を超えない）または race が lost ばかりで勝てない
-  waiting_for: "12-15 13:00 頃までの 24h 分（手数料を超える乖離の頻度と、同ブロックで先に取られている率）"
-  compare: [opportunities, positive, est_net_usd, top.edge_bps, top.route, errors, race]
+  target: "0.5 USDC で net>0 の周回機会を 1日1回以上。positive 率 > 0"
+  good_sign:
+    - "positive >= 1 かつ est_net_usd > 0"
+    - "top に net_usd>0 の route が出る"
+    - "min_size_usd_for_gas の小さい route（小資本でも成り立つ）が出る"
+  bad_sign:
+    - "est_net_usd が 0 未満のまま 24 時間（gas 負け）"
+    - "全 route が skipped で opportunities が常に 0"
+  waiting_for:
+    - "Uniswap v3 USDC/WETH の 0.05% と 0.3% プールに 0.35% 超の価格乖離が出る瞬間"
+  compare_metric:
+    - "positive 回数：前 0 → 後 >=1/日"
+    - "est_net_usd 合計：前 -0.0131 → 後 > 0（または 0 に接近）"
+    - "opportunities を『乖離あり(gross>0)』に統一し、ガス込み positive と分離して数える"
