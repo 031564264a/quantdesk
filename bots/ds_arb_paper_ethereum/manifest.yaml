@@ -1,0 +1,44 @@
+name: ds_arb_paper_ethereum
+type: paper
+enabled: true
+interval_sec: 600
+rpc_lane: paper
+rpc_relay: http://127.0.0.1:8545/paper/ethereum
+chains:
+  - ethereum    # paper のみ。live/limits.yaml は ethereum: 0 なので本番対象外
+dexes:
+  - uniswap_v2: 0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f
+  - sushi_v2: 0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac
+pairs:
+  - WETH/USDC
+  - WBTC/USDC
+  - LINK/USDC
+  - WETH/USDT
+earner_evidence:
+  - notes/earners/ethereum-0xb03fb581.md  # 0xb03fb581128671d50e375d4ec950a22605343a9d
+  - notes/earners/ethereum-0xe4169852.md  # 0xe41698520e4817b55c1841859a36847d50f0c82f
+expectation:
+  hypothesis: >
+    Ethereum 本体でも Uniswap V2 と Sushi V2 の間に、ガス代を引いても
+    プラスになる短時間の価格差が残っている。earner 0xb03fb581 /
+    0xe4169852 の「1 tx に複数の swap ログ」はその裁定を反映している。
+  metric: >
+    機会あたりの gross_usd と gas_usd の比、positive 回数、est_net_usd の合計、
+    gaps_over_fees（価格差が存在しても net でマイナスになる回数）。
+  good_sign:
+    - opportunities > 0 かつ positive > 0
+    - 1 機会の net_usd が 0.01 USD を超える
+    - gaps_over_fees に対する positive の比率が 24h で 1 件以上
+  bad_sign:
+    - runs が 12 を超えても opportunities が 0
+    - gross_usd と gas_usd の差が毎回マイナス（Ethereum 本体の裁定は競争で消えている）
+  waiting_for: >
+    ETH/USDC や WBTC/USDC の価格歪みが 0.3% + ガスを超える大きなボラティリティ。
+  compare_before_after:
+    - before: ds_scout_dex_swap_ethereum の earner 0xb03fb581 が 24h に 1 回 131 USD（scout 推定・未確認）
+    - after: 本 unit の positive 回数・est_net_usd・gaps_over_fees
+    - 目標: 24 時間で 1 回以上 positive
+change_metrics:
+  - 前: 0（新規）
+  - 後: opportunities / positive / est_net_usd / gaps_over_fees / errors
+  - 比べる指標: net_usd 合計（gas_usd を引いた後）と gaps_over_fees に対する positive の比率
