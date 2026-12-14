@@ -1,30 +1,36 @@
 name: ds_scout_liq_minor_l2
 kind: scout
-interval_sec: 1800
-enabled: true
 owner: deepseek
-purpose: >
-  競争の少ない L2（linea/scroll/mantle/gnosis/celo/metis）で Aave v3 系・Compound V2 系の
-  清算を繰り返す清算人を見つけ、address・呼び出し先の契約・回数・推定利益を earners として記録する。
-why_events: >
-  LiquidationCall（Aave v3 と同 ABI のフォーク）と LiquidateBorrow（Compound V2 系）。
-  topic0 だけで読むので、プールのアドレスを先に知らなくても清算を拾える。
+version: 2
+enabled: true
+interval_sec: 900
+chains:
+  - mantle
+pools:
+  mantle:
+    - "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3"   # Aave v3 互換（notes/earners/mantle-0x590b48c1.md・mantle-0x5d521b4f.md の証拠と同じ呼び出し先）
+reads: research レーン（eth_blockNumber / eth_getLogs / eth_getTransactionReceipt / eth_call decimals）と coins.llama.fi の実価格のみ
+limits:
+  max_receipts_per_run: 8
+  max_decimals_calls_per_run: 12
+  window_blocks: 700
+  extrapolation_cap: 60
+return_keys: [opportunities, est_net_usd, positive, errors, chains, run, unevaluable_reasons, decode_variant, earners, cum, prev, sec]
 expectation:
-  expected: >
-    1ステップあたり 0〜数件の清算 tx を拾い、上位 earners に 1〜3 の反復清算アドレスが出る。
-  good_signs:
-    - "earners に count_24h>=3 かつ est_profit_usd_24h>0 のアドレスが出る"
-    - "error_detail が空に近い（getLogs の範囲上限に当たらない）"
-  bad_signs:
-    - "tx_found=0 が続く（清算が起きていない／topic0 不一致）"
-    - "error_detail に block range 上限のエラーが毎回出る"
-  waiting_for:
-    - "同一アドレスが 2 ステップ以上続けて現れ、count が増える"
-    - "decimals/llama 価格が取れて est_profit が 0 でなくなる（取れない間は下限で 0）"
-metrics:
-  compare_before_after:
-    - "opportunities（拾った清算 tx 数）"
-    - "earners の件数と count_24h>=3 のアドレス数"
-    - "error_detail の件数"
-    - "est_net_usd（下限）"
-  baseline: "新規。比較対象は同じ清算系でも major L2 中心の ds_scout_l2_liq_aave（機会 6・合計 0.06 ドル）。"
+  metric: "チェーン別の evaluated（価格・小数桁・実測ガスが揃った清算の数）、unevaluable と理由別内訳、est_net_usd、errors、earners の est_profit_usd_window"
+  good:
+    - "evaluated + unevaluable == receipts_ok になっている（欠測が必ずどちらかに分類される）"
+    - "est_net_usd に price_missing / decimals_missing / gas_missing の取引が混ざっていない（＝データなしを 0 ドルとして足さない）"
+    - "errors が前回（0）から増えていない。1回の実行が 60 秒以内（sec）"
+    - "Mantle の清算が窓に入った回に、清算人の純益が evaluated として 1 件以上出る"
+  bad:
+    - "evaluated 0 が3回続く（窓に清算が無いのか値付けが壊れているのか切り分けられない）"
+    - "unevaluable が evaluated の 5 倍を超える（aToken 受け取り等、価格の無い資産ばかりを数えている）"
+    - "errors > 0 が2回続く、または eval 合計 ≠ receipts_ok"
+  waiting:
+    - "Mantle の清算が 700 ブロック（約23分）の窓に入るのを待つ。実測は 24 時間に 2 件（notes/earners/mantle-0x590b48c1.md）"
+    - "Aave 互換プールの追加は、公式ドキュメントで ADDRESSES_PROVIDER()→getPriceOracle() と getReservesList() を確かめ、LiquidationCall が取れたものだけ（それまでチェーンは増やさない）"
+  compare:
+    before: "2026-12-14 17:12 の実行：est_net_usd -0.087924、清算 2 件（mantle-0x590b48c1）、価格・小数桁・ガスの欠損は集計されず、評価不能件数も出ていない"
+    after: "同じ 2 件が (a) evaluated に入る（3点が揃う） (b) 理由別の unevaluable に落ちる のどちらかに必ず分類され、evaluated + unevaluable == receipts_ok になる"
+    metric: "receipts_ok と evaluated+unevaluable の一致、理由別 unevaluable の件数、net_usd の符号と大きさ、errors"
