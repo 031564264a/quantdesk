@@ -1,0 +1,11 @@
+name: ds_scout_thin_backrun_celo_mantle
+kind: scout
+enabled: true
+interval_sec: 1800
+template: thin-pool-backrun
+expectation:
+  expected: 'Celo/Mantle の同一ブロック〜2ブロック以内の逆方向 Swap を拾い、稼ぎ手候補を1件以上 notes/earners に記録する'
+  good: 'earners が1件以上、est_profit_usd_24h > 0'
+  bad: 'errors が3回連続、または earners が0のまま24時間'
+  waiting_for: 'Celo/Mantle の薄いプールに大口 Swap が入り、別アドレスが逆方向で戻す取引'
+  compare_metric: 'earners 件数（前 0 → 後 1以上）、opportunities、positive'
