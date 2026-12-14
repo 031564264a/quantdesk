@@ -67,6 +67,7 @@ def targets():
         b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"].get("u_earner_verify", {}).get("latest", {})
         for e in b.get("earners", []):
             verdicts[e["note"]] = e["verdict"]
+        verdicts.update((b.get("cumulative") or {}).get("verdicts", {}))   # 17:20 Opus：過去の回の one_sided 等も除く
         for k in (b.get("cumulative") or {}).get("plausible", []):   # これまでに本物と確かめた全ノート
             verdicts[k] = "plausible"
     except Exception:  # noqa: BLE001
@@ -220,7 +221,8 @@ def step(state):
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
     live = {x["note"]: x["verdict"] for x in tg}
     summary = {n: {"verdict": live[n], **summarize(v["rows"])}
-               for n, v in data.items() if v["rows"] and n in live}   # 対象から外れた（one_sided 等）ものは dataset に出さない
+               for n, v in data.items() if v["rows"] and live.get(n) in ("plausible", "understated")}
+    # 17:20 Opus：unverified の稼ぎ手（base で純益 −1,500 万ドル等の偽物）や one_sided 等を作り手の「まねるデータ」に出さない
     total = sum(s["txs"] for s in summary.values())
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "new_rows": new_rows,
             "earners_followed": len(summary), "rows_total": total, "dataset": summary, "errors_detail": errs,

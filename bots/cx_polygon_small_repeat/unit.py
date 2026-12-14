@@ -93,7 +93,7 @@ def step(state: dict) -> dict:
         tx = {'from': SENDER, 'to': TARGET, 'data': data, 'value': '0x0', 'gas': hex(GAS_CAP), 'gasPrice': hex(gas_price)}
         out['opportunities'] = 1
         try:
-            result = rpc('eth_call', [tx, block])
+            result = rpc('eth_call', [tx, 'latest'])  # 17:20 Opus：番号指定だと中継の遅れた提供元で「128 ブロックより古い」になる
         except ValueError as exc:
             if 'revert' in str(exc).lower():
                 out['status'] = 'call_reverted'
@@ -103,7 +103,7 @@ def step(state: dict) -> dict:
         out['return_bytes'] = len(bytes.fromhex(result[2:]))
         request = {'blockStateCalls': [{'calls': [tx]}], 'traceTransfers': True, 'validation': True}
         try:
-            simulated = rpc('eth_simulateV1', [request, block])
+            simulated = rpc('eth_simulateV1', [request, 'latest'])
         except ValueError as exc:
             out['status'] = 'asset_delta_unavailable'
             out['simulation_error'] = str(exc)[:120]

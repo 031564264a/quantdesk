@@ -69,7 +69,9 @@ def read_notes(done=None):
         d = done.get(x["note"])
         if not d or d.get("claim") != x["claim_24h"] or d.get("m") != METHOD:
             return True
-        return d.get("verdict") == "unverified" and now - d.get("t", 0) > 86400
+        # 17:20 Opus：中継が落ちていて取れなかった unverified（conn_err）は 1 時間後にやり直す（16:28 の回は 30 件すべて接続失敗）
+        wait = 3600 if d.get("conn_err") else 86400
+        return d.get("verdict") == "unverified" and now - d.get("t", 0) > wait
     return sorted([x for x in out if fresh(x)], key=lambda x: -x["claim_24h"])[:TOP_N]
 
 
@@ -149,7 +151,9 @@ def step(state):
     state["last"] = int(time.time())
     for r in results:
         done[r["note"]] = {"claim": r["claim_24h"], "verdict": r["verdict"], "t": state["last"],
-                           "verified_24h_usd": r["verified_24h_usd"], "chain": r["chain"], "m": METHOD}
+                           "verified_24h_usd": r["verified_24h_usd"], "chain": r["chain"], "m": METHOD,
+                           "conn_err": r["verdict"] == "unverified" and all(
+                               ("Connection" in c.get("error", "") or "Max retries" in c.get("error", "")) for c in r["txs"])}
     plausible = [r for r in results if r["verdict"] == "plausible"]
     allv = {}
     for d in done.values():
@@ -159,5 +163,6 @@ def step(state):
             "claim_sum_usd": round(sum(r["claim_24h"] for r in results), 2),
             "verified_sum_usd": round(sum(r["verified_24h_usd"] or 0 for r in results), 2), "earners": results,
             "cumulative": {"checked": len(done), "by_verdict": allv,
-                           "plausible": sorted([k for k, d in done.items() if d["verdict"] == "plausible"])},
+                           "plausible": sorted([k for k, d in done.items() if d["verdict"] == "plausible"]),
+                           "verdicts": {k: d["verdict"] for k, d in done.items()}},   # 17:20 Opus：u_earner_follow が全判定を見られるように
             "note": "verified_*＝receipt の ERC20 出入り（相手のアドレス・tx.to・送信者）の差し引き − ガス代。tx.value は出金に数える。ETH の内部受取は数えない。one_sided＝出が入りの半分未満（引き出し・借入・ブリッジ受取の疑い、利益ではない）。"}

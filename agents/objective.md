@@ -131,11 +131,11 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 16:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 17:20） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、うち 5 チェーンは取れない（容量切れ・メソッド無し）。2 分に 1 チェーン 3 ブロックの抜き取り、hits_24h 442 |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | 検証済み 30、plausible 2（m=2 やり直しで 6→2）、one_sided 20 |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | rows_total 466 だが全部 one_sided の偽物、本物 2 人は 0 行 ← いちばん差が大きい（16:20 に u_earner_follow を直した） |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、うち 5 チェーンは取れない。hits_24h 442→575、errors 累計 105→374（16:30 の移行で中継停止の影響） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | 累計 checked 30→60、plausible 2（変わらず）、unverified 32（16:28 の回は中継が落ちていて 30 件すべて接続失敗）← いちばん差が大きい（17:20 に 1 時間後やり直しへ） |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | 本物 2 人の行数 0→123（polygon 36・ethereum 87）。ただし未確認 9 人（純益 −1,500 万ドル等の偽物）も作り手に渡っていた → 17:20 に plausible だけを渡すよう修正 |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 作り手に清算の新規を禁止済み |
 | 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 未集計 |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | DISABLED 31 件 |
