@@ -1,0 +1,32 @@
+name: ds_liq_paper_emerging
+kind: paper_unit
+entry: unit.py
+interval_sec: 900
+lane: research
+enabled: true
+chains: [linea, zksync, metis, mode, scroll]
+
+method: >
+  Aave v3 互換プールの Borrow ログ（topic0 だけで拾い、アドレスは絞らない）からプールと借り手を見つけ、
+  getUserAccountData で HF<1 かを判定する。純益 = min(債務×50%, 担保/ボーナス)×(ボーナス−1)
+  − 売却コスト(30bps) − 実測ガス(500k gas × eth_gasPrice × ETH価格)。
+  ボーナスは pool.getConfiguration(担保資産) の bits 32..47 の実測値、ガスは eth_gasPrice の実測値。
+  送信・署名・鍵・ファイル書き込みはしない（state だけに保存）。
+
+earner_evidence:
+  - notes/earners/mode-0x96fc3ca1.md
+  - chain: mode
+    address: "0x96fc3ca1450338ee301115f05fcfc0b91b56ae80"
+    contract: "0x04c3f4c9b12b1041b2fd2e481452e7c861fe1ff8"
+    method: "Aave 型プールの liquidationCall（LiquidationCall ログ）を 24h に 4 回。ガスを引いてもプラス"
+
+expectation:
+  hypothesis: "新興チェーンの Aave 互換フォークは清算人が少なく、HF<1 を検出できれば 1 件 0.02〜1 ドルの純益が出る"
+  good_sign: "opportunities>0 かつ positive>0、races.won>=1、max(net_usd)>=0.02"
+  bad_sign: "5 実行すべて borrow_logs=0（Aave 互換プールが無い）、または errors>20 が続く"
+  waiting_for: "HF<1 の借り手が watchlist に溜まる（1 時間で 10〜30 人）。races の won/lost は実際の清算が出て初めて付く"
+  compare:
+    metric: [opportunities, positive, est_net_usd, "races.won", errors]
+    before: "新規（前の値なし）"
+    after: "初回 3 実行の中央値と最大 net_usd"
+  stop_if: "5 実行すべて borrow_logs=0 なら、この 5 チェーンに Aave 互換プールは無いと判断して DISABLED"
