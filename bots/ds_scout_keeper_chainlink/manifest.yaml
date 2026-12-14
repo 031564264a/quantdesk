@@ -1,0 +1,36 @@
+name: ds_scout_keeper_chainlink
+kind: scout
+interval_sec: 2400
+enabled: true
+lane: research
+chains: [arbitrum, base, optimism, polygon]
+what: >-
+  Chainlink Automation の UpkeepPerformed ログを research レーンで読み、LINK 報酬を受け取っている
+  keeper（実行者）を、イベントの payment 額（LINK）×coins.llama.fi 価格 − 実測ガス
+  （receipt の gasUsed×effectiveGasPrice×ネイティブ価格）で採点して earners に出す。
+why: >-
+  notes/earners に keeper 報酬の稼ぎ手が 0 件で、ds_scout_l2_keeper も events 0 のため。
+  報酬がイベントに実額で入るので、swap scout のような残高推計をせずに数字をそのまま根拠にできる。
+expectation:
+  expected_value: >-
+    1 回の実行で upkeep ログ 5〜40 件、earners 2〜6 件。24h で LINK 報酬がガス代を上回る keeper が 1 ドル以上。
+  good_signs:
+    - analyzed（receipt まで取れた upkeep）が 24h で 20 件以上、earners 3 件以上
+    - top の est_profit_usd_24h が 1 ドル以上、かつ gas_usd_avg が報酬の 1/3 未満
+    - logs が 0 でないチェーンが 2 つ以上（topic0 とチェーン選びが当たっている証拠）
+  bad_signs:
+    - logs=0 が 3 回連続（topic0 が違う、または Automation がそのチェーンで未使用）
+    - errors が 1 回の実行でチャンク数（約 20）の半分を超える（中継の範囲制限に当たっている）
+    - earners の est_profit_usd_24h が全部 0.01 ドル未満（報酬がガス負け＝まねる価値なし）
+  waiting_for: >-
+    L2 で Automation が実際に使われているチェーンと、LINK 報酬がガス代を上回る upkeep
+    （報酬率の高い registry・ガス代の安いチェーン）。
+metrics:
+  - analyzed_per_run
+  - earners_count
+  - top_est_profit_usd_24h
+  - errors_per_run
+  - logs_by_chain
+baseline: >-
+  2026-12-14 09:14 JST：keeper 報酬の earners 記録 0 件、ds_scout_l2_keeper は runs 1・events 0・earners 0。
+  前後で比べるのは earners の件数、top_est_profit_usd_24h、logs が 0 でないチェーン数、errors/run、1 回の実行時間。
