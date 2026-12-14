@@ -1,0 +1,29 @@
+name: ds_scout_l2_liq_comet
+kind: scout
+description: Compound III（Comet）の清算（absorb）で稼いでいる主体を research レーンで拾う
+interval_sec: 1800
+enabled: true
+lane: research
+caller: ds_scout_l2_liq_comet
+chains: [base, optimism, arbitrum, polygon]
+events:
+  - "AbsorbDebt(address,address,uint256,uint256)"
+  - "AbsorbCollateral(address,address,address,uint256,uint256)"
+overlap: "ds_scout_l2_liq_aave（Aave LiquidationCall）・ds_scout_l2_liq_morpho（Morpho Liquidate）・ds_scout_l2_comet_auction（Comet のオークション入札 BuyCollateral）とは別のプロトコル/イベント/稼ぎ方。重なりなし"
+method: "absorber が base 資産で債務を肩代わりし担保を受け取る手口。利益＝担保(AbsorbCollateral)×実価格−base 支払(AbsorbDebt)×実価格−実測ガス。速さ勝負は同一ブロックの absorber 数で判定"
+expectation:
+  metric: "analyzed（価格の揃った absorb の tx 数）・earners 件数・1 run の中継リクエスト数(requests)・sec"
+  baseline: "この手口の scout は無し。Compound は comet_auction scout のみで events 0 / errors 10（09:15 JST）"
+  good:
+    - "analyzed > 0 が 3 run 連続（窓: base 30 分・arbitrum 60 分）"
+    - "earners に 24h で 2 回以上の absorb をする absorber が入り、est_profit_usd_24h がガス代の 5 倍以上"
+    - "requests ≦ 45 かつ sec < 30"
+  bad:
+    - "analyzed 0 が 6 run 連続（lookback かチェーンを見直す）"
+    - "est_profit_usd_24h が 20,000 ドル超（会計ノイズ。捨てる）"
+    - "requests > 50 または sec > 45（中継とメモリを圧迫）"
+  waiting_for: "L2 で absorber が実際に利益を出した tx が窓に入ること（absorb は稀なので数時間〜数日かかる見込み）"
+  compare:
+    - "analyzed と earners 件数（前: この手口の scout は無し＝0）"
+    - "requests/run と sec（目安: 1 run 34 リクエスト前後、sec < 30）"
+    - "earners の est_profit と、1 件を receipt の生値で突き合わせた値の差"
