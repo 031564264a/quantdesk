@@ -1,0 +1,29 @@
+name: ds_scout_polygon_pool_afd2
+kind: scout
+chain: polygon
+interval_sec: 900
+enabled: true
+owner: deepseek-builder
+objective: >
+  plausible と確認済みの稼ぎ手 2 人が共通して反復スワップしている router
+  0x25a4b842cb200e9148ff5a11babf80488c8d8b07 に、同じ selectors（0xd9f0f7f5 / 0xd286f3cf /
+  0x5c11d795）で他にも送信者がいるかを実測で確かめる。いるなら「市場のエッジ」、いなければ
+  「同一オペレータの専有経路」と判断し、次の単位の優先度を決める。
+evidence:
+  - notes/earners/polygon-0xafd2e429.md（plausible・40 件・中央値 +0.62 ドル・プラス率 91.7%・router 0x25a4b842…）
+  - notes/earners/polygon-0x131a714d.md（plausible・16 件・プラス率 84.6%・同じ router）
+  - notes/judge/latest.md（19:20 Opus：まねる相手は plausible 5 人、polygon-0xafd2 が一番データが多い）
+method: >
+  直近 30 ブロックをフル取得 → router 宛または対象 selector の tx を送信者ごとに集計（反復 2 件以上、
+  既知の 2 人は必ず含める）→ 各 tx の receipt で ERC20 Transfer の入−出を送信者について合計し、
+  llama の実価格で USD 化 → 送ったネイティブ（tx.value）と実測ガス（gasUsed×effectiveGasPrice×POL 実価格）
+  を引く。価格が取れない取引は unpriced に分離。
+expectation:
+  good: 純益プラスの反復送信者が 3 人以上（うち 1 人以上が既知の 2 人以外）
+  bad: 反復送信者が既知の 2 人だけ、または unpriced が 0.3 超
+  waiting_for: 2 回以上観測して同じ送信者が再現すること（1 回だけの観測は採用しない）
+  compare:
+    - 反復送信者の人数（既知 2 人 → 今回の人数）
+    - 稼ぎ手の中央値 est_profit_usd_24h と gas_usd_avg
+    - unpriced の割合（0.3 未満を維持）
+    - errors（中継の拒否。research レーンの denied が増えていないか）
