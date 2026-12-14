@@ -1,0 +1,33 @@
+name: ds_scout_liq_compound_v2
+owner: deepseek
+kind: scout
+enabled: true
+interval_sec: 1800
+entry: unit.py
+rpc:
+  lane: research
+  caller_header: ds_scout_liq_compound_v2
+  chains: [bsc, avalanche, ethereum]
+watches:
+  event: "LiquidateBorrow(address,address,uint256,address,uint256)"
+  contract_hint: "Compound v2 / Venus / Benqi の cToken"
+  estimate: "seizeTokens × exchangeRateStored()/1e18 × 実価格 × 8/108 − 実測ガス(gasUsed × effectiveGasPrice × ネイティブ価格)"
+safety:
+  sends_tx: false
+  signs: false
+  writes_files: false
+  frontrun_or_sandwich: false
+why: |
+  Compound をフォークしたプール（Venus/BSC、Benqi/Avalanche、Compound v2/Ethereum）の清算
+  LiquidateBorrow は、既存の scout（Aave 系 LiquidationCall・Morpho・Comet absorb・keeper）が
+  一つも見ていない分野で、実際に毎日清算が出ている。同じ liquidator が繰り返し呼んでいるか、
+  ガス代を引いてプラスかを実測し、まねる候補（cToken への liquidateBorrow）を notes/earners に残す。
+expectation:
+  expected: "初回から 3 回の実行で、Compound v2 系の liquidator を 3 件以上（うち 1 件は 24h で 1 ドル以上）"
+  good: "Venus(BSC) か Benqi(Avalanche) で同じ liquidator が 3 回以上・est_profit_usd_24h > 1.0・gas_usd_avg < 0.05 で出る／errors ≤ 2"
+  bad: "3 回続けて opportunities 0、または errors > 5（getLogs の分割幅かチェーン名が違う）"
+  waiting_for: "BSC・Avalanche で相場が動いて清算が出る時間帯。count_24h は履歴が 24 時間たまるまで下限"
+  compare_metrics:
+    - "earners に載る Compound v2 系 liquidator の件数（前 0 → 後 ≥3）"
+    - "est_profit_usd_24h が 1 ドル以上の liquidator の数（前 0 → 後 ≥1）"
+    - "errors（前 未測定 → 後 ≤2）と sec（< 60）"
