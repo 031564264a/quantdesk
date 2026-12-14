@@ -1,0 +1,22 @@
+name: ds_scout_earners_arbitrum_optimism
+kind: scout
+enabled: true
+interval_sec: 600
+rpc_lane: research
+chains: [arbitrum, optimism]
+entry: unit.py
+expectation:
+  target_24h: "Arbitrum・Optimism で two-sided に利益を出している (送信者, 呼び出し先, 関数) を 2 件以上 notes/earners に残す"
+  good:
+    - "earners の est_profit_usd_24h > 0 が 1 件以上（清算以外の根拠が初めて増える）"
+    - "u_earner_verify が plausible と判定（前 0 件）"
+    - "errors が 1 時間で 30 未満"
+  bad:
+    - "errors が 1 時間で 30 以上（research レーンの容量切れ → BLOCKS_PER_STEP を 8→4）"
+    - "unpriced_txs が評価対象の 50% 超（価格が取れない → 対象トークンを見直す）"
+    - "earners が 24 時間 0 件（→ チェーンを base・linea に替える）"
+  watch: "notes/earners の plausible のうち清算以外の数（今 0）が増えるか"
+  compare:
+    - "notes/earners の Arbitrum・Optimism の件数（前 0 → 後 ?）"
+    - "plausible のうち清算以外（前 0 → 後 ?）"
+    - "1 step の所要秒（60 秒以内か）"
