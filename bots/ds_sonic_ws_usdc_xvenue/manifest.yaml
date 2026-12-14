@@ -1,0 +1,19 @@
+name: ds_sonic_ws_usdc_xvenue
+entry: unit.py
+interval_sec: 300
+enabled: true
+earner_evidence:
+  note: notes/earners/sonic-0x63b7028a.md
+  chain: sonic
+  earner: "0x63b7028a28b04f5aedd1406718880177e695b220"
+  contracts:
+    - "0x5543c6176feb9b4b179078205d7c29eea2e2d695"
+    - "0xe4ba08712c404042b8eefc3fdf3b603c977500df"
+  functions: "swap(0xa026383e) / swap(0xc67fe489) で wS(0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38) と USDC(0x29219dd400f2bf60e5a23d13be72b486d4038894) を会場間で売買"
+  verdict: "u_earner_follow: plausible・21 件・+4.83 USD・プラス 71.4%・平均ガス 0.0002 USD（判定役 07:20 が copyable として最優先。本人アドレスでの再生はしない=P35）"
+expectation:
+  hypothesis: "Sonic の wS/USDC は会場ごとに 0.10% 以上の価格差が 24 時間に数回以上出て、実測手数料（v3 は 0.05% 等・v2 系は 0.3%）とガスを引いた 50 USD の純益がプラスになる回がある"
+  good: "24 時間で opportunities >= 12 かつ positive >= 1、errors が runs の 2 割未満"
+  bad: "opportunities が 24 時間 0 のまま、または positive 0 のまま 24 時間（手数料負けでエッジ無し）"
+  waiting_for: "dexscreener の sonic wS/USDC プールに流動性 1 万ドル以上の会場が 2 つ以上あり続けること（会場が 1 つになると測れない）"
+  compare_metrics: "opportunities / est_net_usd / positive / gap_pct 中央値 / errors を、同じ 63b7 の手口の ds_sonic_copy_swap_63b7・ds_sonic_backrun_63b7 と並べて比べる（作成前=なし→作成後）"
