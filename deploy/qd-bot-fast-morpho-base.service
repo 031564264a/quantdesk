@@ -1,0 +1,15 @@
+[Unit]
+Description=quantdesk paper bot fast_morpho_base (Morpho Base liquidations, react within 0.5s of a new block)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/bots/fast_morpho_base
+Environment=HEAD_POLL_SEC=0.25
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=always
+RestartSec=30
+MemoryMax=80M
+
+[Install]
+WantedBy=multi-user.target

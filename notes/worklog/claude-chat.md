@@ -43,3 +43,4 @@
 - 12:35 オーナー指示：DeepSeek の新規を1時間に3つまでに緩めた（動く ds_ 30 まで、空き 200MB 以上）。利益が 0 の原因を調査して notes/2026-12-14-1230-why-profit-zero.md に記録。
 - 12:55 オーナー指示（A〜D 全部）：u_liq_missed（取り逃しの計測）と u_earner_verify（稼ぎ手の検証）を追加、liq_paper_aave の 413 対策、中継が古いブロック・413 のエラーを別の提供元に回すように。B は A の数字を見てから。テスト 66 件通過。
 - 12:45 DeepSeek：新規の量産は止まった（12:30 以降の新規 0、空コミットも止まった）が、同じ単位（ds_arb_paper_polygon）を3分で3回直していた → 成績表に1回出るまで同じ単位を直さないよう builder で弾く。問題の台帳 notes/problems.md を作成。
+- 13:05 オーナー指示「反応を 0.5 秒以内に」：fast_morpho_base（Morpho Base、0.25 秒ごとに新ブロックを確認し、見張り最大250人を Multicall3 で一度に判定）を追加。中継に X-QD-Fresh ヘッダ（2 秒キャッシュを使わない）。反応時間と won/tie/lost を stats に出す。

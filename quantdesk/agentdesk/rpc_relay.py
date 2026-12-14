@@ -142,11 +142,12 @@ class Router:
         p.errors[kind] += 1
         p.cooldown_until = self.clock() + COOLDOWN.get(kind, 30)
 
-    def call(self, lane: str, chain: str, method: str, params: list, send) -> dict:
-        """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。"""
+    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False) -> dict:
+        """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。
+        fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。"""
         key, ttl = self._cache_key(chain, method, params)
         with self.lock:
-            hit = self.cache.get(key) if method not in NO_CACHE else None
+            hit = self.cache.get(key) if method not in NO_CACHE and not fresh else None
             if hit and (ttl is None or self.clock() - hit[0] <= ttl):
                 self.cache_hits += 1
                 return hit[1]
@@ -323,7 +324,8 @@ def serve(cfg: dict):
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             caller = (self.headers.get("X-QD-Caller") or "unknown")[:40]
             router.callers[(caller, parts[0], parts[1])] += 1
-            res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send)
+            fresh = self.headers.get("X-QD-Fresh") == "1"
+            res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send, fresh=fresh)
             res["id"] = body.get("id", 1)
             out = json.dumps(res).encode()
             self.send_response(200)

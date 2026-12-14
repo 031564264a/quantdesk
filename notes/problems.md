@@ -12,3 +12,4 @@
 | P5 | 稼ぎ手の数字が未検証（11.9万ドルの疑い） | scout が借りた額を利益に数える | u_earner_verify（12:55） | overstated / plausible の数 | verify |
 | P6 | 中継 research レーンの容量切れ | 単位の増えすぎ | P2 の枠 | relay の denied（research 2044）、no capacity の回数 | verify |
 | P7 | 清算市場が 46 のまま | メモリ不足で改善ループが追加を見送り | — | 清算市場の数、空きメモリ | open |
+| P8 | 反応が遅い（見回りは 60〜300 秒） | 見回り型・中継の 2 秒キャッシュ・公開 RPC | fast_morpho_base（新しいブロックで 0.5 秒以内に判定、12-14 13:05）、中継に X-QD-Fresh（キャッシュを使わない） | since_block_ms_p50（→500 以下）、within_500ms_share（→0.9 以上）、won/tie/lost | verify |

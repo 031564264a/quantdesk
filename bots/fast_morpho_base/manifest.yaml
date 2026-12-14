@@ -1,0 +1,15 @@
+name: fast_morpho_base
+author: earner/claude-opus
+category: liquidation
+chain: base
+balance_usd: 0
+max_loss_usd: 0
+guarantor: paper_only
+legal: "Paper only. Reads public state and logs; sends no transactions. No front-running or sandwiching: liquidations are public calls on unhealthy positions."
+copies: "notes/2026-12-13-2045-dune-liquidation-market-map.md（Morpho Blue Base の清算者、9〜12月 約2.7万件）"
+expectation:
+  ev_usd_per_event: 1
+  good_signs: ["since_block_ms_p50 ≤ 500", "won > lost", "head_gaps が少ない"]
+  bad_signs: ["lost が大半（相手は同じブロック内で取っている）", "since_block_ms が 1000 を超える（公開 RPC が遅い → 有料 RPC が要る）"]
+  waiting_for: "相場の動き（清算の多くは急落時）"
+  compare: "反応時間（proc_ms・since_block_ms の p50/p95、within_500ms_share）と won/tie/lost。前：見回り型（60〜300秒）"
