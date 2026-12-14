@@ -85,6 +85,15 @@ def verified_earners():
         return []
 
 
+def no_edge_notes():
+    try:
+        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
+        ds = (b.get("u_earner_follow", {}).get("latest") or {}).get("dataset", {})
+        return [k for k, v in ds.items() if v.get("edge") == "no_edge"]
+    except Exception:  # noqa: BLE001
+        return []
+
+
 def follow_data():
     try:
         b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
@@ -198,6 +207,7 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
 def main():
     if not GPT.codex_ready():
         print("Codex にログインしていない（qdbot で codex login --device-auth）")
+        log({"at": jst(), "result": "not_ready", "reason": "codex_login"})   # 12-15 04:17 Opus：黙って止まらない
         return
     ok, why = slot()
     if not ok:
@@ -230,6 +240,10 @@ def main():
     known = [f.name for f in (ROOT / "notes" / "earners").glob("*.md")]
     if not any(k in ev or k[:-3] in ev for k in known):
         problems.append("0→1 禁止：根拠が notes/earners の実在ファイルを指していない")
+    dead = no_edge_notes()   # 12-15 04:17 Opus（P33）：judge の古い数字ではなく、今の follow で no_edge の相手は根拠にしない
+    hit = [k for k in dead if k in ev or k[:-3] in ev or k[:-3] in json.dumps(files, ensure_ascii=False)]
+    if hit:
+        problems.append(f"根拠の稼ぎ手が今の follow で no_edge：{hit[:3]}")
     if not problems:
         problems += DS.check_code(files["unit.py"])
     if problems:
