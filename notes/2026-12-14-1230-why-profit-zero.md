@@ -19,3 +19,16 @@ A. 清算 bot に「取り逃し」の計測を入れる：他者の Liquidation
 B. 速さに対応する：取り逃しの数字が大きければ、ポーリングをやめて価格更新（オラクル）イベントで動く形にする（有料 RPC の WebSocket が要る。費用はオーナー判断）。
 C. インフラの穴を直す：Arbitrum のまとめ要求を小さく分ける、Euler の過去分は 1万ブロックずつ新しい方から、または有料 RPC。
 D. earners の数字を検証する：上位 10 件の取引を receipt で読み直し、借りた額を利益に数えていないか確かめる。
+
+## 着手（2026-12-14 12:55 JST、オーナー「A・B・C・D 全部」）
+- A：`bots/u_liq_missed`（runner の単位、2分ごと）。Morpho Base・Aave Base・Aave Polygon・Aave Arbitrum の清算をすべて読み、1件ごとにボーナス・清算者のガス代・「1ブロック前／12秒前／60秒前／300秒前に清算できたか」を記録。scoreboard の latest.summary_24h に、件数・ボーナス・速さの内訳（same_block＝速さ勝負）・slow_catchable（60秒以上前から取れてガス後プラス）・上位の清算者が出る。opportunities / est_net_usd は slow_catchable の新規分。
+- C：
+  - liq_paper_aave の multicall を、413 で断られたら半分にしてやり直すようにした（Arbitrum のエラー 251 回の原因）。
+  - 中継：古いブロックを断るエラー（keyless の「直近1万ブロックだけ」、missing trie node、header not found）と 413 を、別の提供元に回すようにした（Euler Base の遡り、u_liq_missed の過去ブロックの読み出しのため）。文字列のエラーを返す提供元で落ちないようにした。
+- D：`bots/u_earner_verify`（6時間ごと）。notes/earners の上位10件の証拠の取引を receipt で読み直し、ERC20 の出入り − ガス代で 1 取引の純益を出して、ノートの推定と比べる（plausible / overstated / no_profit）。
+- B：A の数字（same_block の割合と、slow_catchable_net_usd）を 24〜48 時間見てから決める。same_block が大半なら、価格更新（オラクル）のイベントで動く作りに変える。その時に有料 RPC（WebSocket）が要る。
+
+## 判断の基準（前もって決めておく）
+- slow_catchable_net_usd が 1日 10 ドル以上の市場がある → 既存の清算 bot の見回りを速くする（1分以内）で取りにいく。
+- same_block が 8 割以上 → B（価格更新で動く作り）。有料 RPC を入れる。
+- どちらも小さい → 清算はやめて、D で plausible だった稼ぎ手の手口（裁定など）に資源を回す。
