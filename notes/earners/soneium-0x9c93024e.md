@@ -1,4 +1,4 @@
-# soneium 0x9c93024e1dc88d7557075cba3f408c3a8a83e675（scout: ds_scout_dex_swap_newchains、2026-12-14 10:30 JST 更新）
+# soneium 0x9c93024e1dc88d7557075cba3f408c3a8a83e675（scout: ds_scout_dex_swap_newchains、2026-12-14 10:31 JST 更新）
 
 - 手口：multi-hop DEX swap（Swap ログ 10 件の tx）。利益＝tx.from のネイティブ残高増分＋ERC20 Transfer 純増×価格−実測ガス（呼び出し先 None）
 - 直近24時間：2 回、推定利益 0.003871 ドル、平均ガス代 0.023074 ドル
