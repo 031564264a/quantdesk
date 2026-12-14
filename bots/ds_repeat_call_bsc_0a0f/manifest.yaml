@@ -1,37 +1,36 @@
 name: ds_repeat_call_bsc_0a0f
-kind: unit
-owner: deepseek
+kind: paper
 chain: bsc
-interval_sec: 300
+interval_sec: 900
 enabled: true
-
-mimics:
+owner: deepseek
+created: 2026-12-13
+changed: 2026-12-14 19:05 JST（fix：BSC の getLogs を 200 ブロックずつに分割＋cursor で継続走査＋直近 5 ブロックの全取引走査）
+earner_evidence:
   note: notes/earners/bsc-0x0a0f9f7b.md
-  earner: "0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126"
+  address: "0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126"
   contract: "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
-  method: "selector 0x0dac3134 の往復（ERC20 の入りと出の両方がある取引）。判定 2026-12-14 18:20 がガス後 +1.5〜+2.8 ドル/件と確認"
-  not_new_idea: "既存の稼ぎ手 bsc-0x0a0f9f7b の手口を、まだ ds_ 単位が追えていない相手として計測するだけ。0→1 ではない"
-
+  method: "selector 0x0dac3134 を 0x278d858f… に繰り返し呼ぶ（u_earner_follow で plausible・価格付き 12/12 件・合計 +1.46 ドル・中央値 +0.0348 ドル・プラス率 91.7%）"
+  evidence_tx: ["0xe6d8ba1c2637a826b8d6e12ab27a7b4482820bd68527b573c5af769d43a49838", "0xd53dd470ea7490823d591374d6e11841d39fbe4b3de37f399ad9be21edf37e67"]
 expectation:
-  expected: "1日 4〜12 件の稼ぎ手の取引を捕まえ、ガス後プラスの割合 60% 以上、1 件あたり +0.3 ドル以上"
+  hypothesis: >
+    BSC の eth_getLogs は直近 250 ブロックまでしか返さないため、600 ブロック一括だった走査が失敗し
+    （logs 0・txs_checked 0・errors 累計 1）、本物と確認済みの稼ぎ手 0x0a0f9f7b を 1 件も測れていなかった。
+    200 ブロックずつの分割と cursor による継続走査、直近 5 ブロックの全取引走査で測れるようにする。
   good:
-    - "est_net_usd が 1 日 +3 ドル以上（30 日で 90 ドル）"
-    - "positive / opportunities が 0.6 以上"
-    - "unpriced が測れた取引の 20% 未満"
+    - "1 回あたり logs が 0 より大きい（24 時間で合計 1 件以上）"
+    - "1 回あたり txs_checked が 0 より大きい（24 時間で合計 1 件以上）"
+    - "priced が 1 件以上出て、net_usd と gas_usd が実測で出る"
+    - "errors が 1 回あたり 2 未満"
   bad:
-    - "opportunities が 7 日で 5 件未満（稼ぎ手の取引を捕まえられない）"
-    - "positive が 0.3 未満（まねても負ける）"
-    - "errors が 1 時間で 20 件以上（getLogs の切り方か topic 指定が悪い）"
-  waiting:
-    - "ds_copy_call_bsc の修正後（200 ブロックずつの走査）に、同じ稼ぎ手を二重に数えていないか判定で確かめる"
-    - "本番候補になったら、同じ取引を eth_call（gasPrice 無し）で 1 回でもプラスかを確かめる（1A の条件）"
+    - "logs が 0 のまま 24 時間（対象コントラクトがイベントを出していない）"
+    - "errors が毎回 3 以上（分割しても中継が断る）"
+    - "priced は出るが net_usd が全件マイナス（まねても儲からない＝この稼ぎ手の根拠を取り下げる）"
+  waiting_for:
+    - "稼ぎ手は 24 時間に 4 回程度しか撃たないので、数時間は 0 件が続く"
+    - "BSC の無料 RPC が全取引つきブロックを返せるか（返せない場合は getLogs 側だけで測る）"
   compare:
-    - metric: "txs_checked"
-      before: "0（ds_copy_call_bsc は BSC の getLogs 250 ブロック制限で 0 だった）"
-      after: ">0（200 ブロックずつカーソルで前進）"
-    - metric: "est_net_usd / opportunity"
-      before: "—（この稼ぎ手をまねる ds_ 単位は無し）"
-      after: "+0.3 ドル以上"
-    - metric: "positive / opportunities"
-      before: "—"
-      after: "0.6 以上"
+    metric: [logs_per_run, txs_checked_per_run, priced_per_run, net_usd_per_priced_tx, errors_per_run]
+    before: {logs: 0, txs_checked: 0, priced_cum: 0, opportunities_cum: 0, errors_cum: 1}
+    after_goal: {logs_per_run: ">= 1（24 時間合計）", txs_checked_per_run: ">= 1（24 時間合計）", priced: ">= 1", errors_per_run: "< 2"}
+    judge_by: "notes/2026-12-14-1905-fix-bsc-getlogs-chunking.md の前後の表（24 時間後に確定）"
