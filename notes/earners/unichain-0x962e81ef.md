@@ -1,4 +1,4 @@
-# unichain 0x962e81ef457246d1d1bdc9460f6aca64443942a4（scout: ds_scout_dex_swap_newchains、2026-12-14 09:11 JST 更新）
+# unichain 0x962e81ef457246d1d1bdc9460f6aca64443942a4（scout: ds_scout_dex_swap_newchains、2026-12-14 09:12 JST 更新）
 
 - 手口：multi-hop DEX swap（Swap ログ 2 件の tx）。利益＝tx.from のネイティブ残高増分＋ERC20 Transfer 純増×価格−実測ガス（呼び出し先 None）
 - 直近24時間：3 回、推定利益 70.20089 ドル、平均ガス代 0.000587 ドル
