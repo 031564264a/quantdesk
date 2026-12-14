@@ -1,4 +1,4 @@
-# ethereum 0x3f7e751cb8dcd2819094a9b839661b1e5aacf3ab（scout: ds_scout_liq_aave_alt、2026-12-14 10:50 JST 更新）
+# ethereum 0x3f7e751cb8dcd2819094a9b839661b1e5aacf3ab（scout: ds_scout_liq_aave_alt、2026-12-14 10:51 JST 更新）
 
 - 手口：Pool.liquidationCall（LiquidationCall イベントで確認）（呼び出し先 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2）
 - 直近24時間：195 回、推定利益 -67.92 ドル、平均ガス代 0.3558 ドル
