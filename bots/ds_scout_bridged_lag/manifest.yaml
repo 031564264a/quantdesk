@@ -1,0 +1,24 @@
+name: ds_scout_bridged_lag
+kind: scout
+template: bridged-asset-lag
+interval_sec: 1800
+enabled: true
+caller: ds_scout_bridged_lag
+chains:
+  - arbitrum
+  - optimism
+  - polygon
+  - base
+events:
+  - Swap (Uniswap V2/V3)
+  - Transfer (ERC20, receipt)
+rpc_lane: research
+external_apis:
+  - api.dexscreener.com
+  - coins.llama.fi
+expectation:
+  metric: pools_scanned, earners_count, est_net_usd, positive, errors
+  good: "ずれ 0.5%〜20% の薄いブリッジ資産プールが 1 件以上見つかり、反復スワップ送信者のうち 1 人以上が receipt 評価で平均プラス（positive_share >= 0.5）"
+  bad: "3 回連続で pools_scanned 0、または earners 0 かつ errors 10 件超が続く"
+  waiting: "無料 RPC の eth_getLogs が直近ブロック（arbitrum/optimism/base 1200、polygon 600）の Swap を返すこと。範囲制限・method_not_supported なら窓を縮める"
+  compare: "変更前（この scout なし・bridged-asset-lag 型の稼ぎ手 0 件）と変更後の earners_count・pools_scanned・est_net_usd を notes に残す"
