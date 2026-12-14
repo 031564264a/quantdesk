@@ -1,12 +1,26 @@
 name: ds_scout_blockwalk_blocked
 kind: scout
-template: bot-tx-forensics
-interval_sec: 1800
 enabled: true
-chains: [unichain, soneium, blast, berachain, ink]
+interval_sec: 900
+lane: research
+chains: [unichain, blast, scroll]
+what: eth_getLogs が使えないチェーンを eth_getBlockByNumber(True) で 25 ブロックおきに 48 点（約 1200 ブロックの窓）歩き、同じ (送信者, 契約) の繰り返し呼び出しを receipt の ERC20 Transfer 純増（両側）と DefiLlama 実価格・実測ガスで評価する。
+evidence_rule: 両側の取引（inflow>0 かつ outflow>0）で 1 件 0.05 ドル以上・同一 (送信者, 契約) で 2 回以上、証拠 tx は最大 3 件、上位 10 件。
+change: fix（前回まで chains_ok 0・errors 10・txs_seen 0 で何も取れていなかった）
 expectation:
-  target: getLogs が取れないチェーンで block-walk により両側の ERC-20 収支がある取引だけを集め、同一 sender・to・selector で 2 回以上・1 件 0.05 ドル以上の稼ぎ手を見つける
-  good: earners_count 1 以上、または chains_ok が 3 以上で unpriced が 30% 未満
-  bad: earners_count 0 のまま 24 時間、または chains_ok 0、または errors が毎回 3 以上増え続ける
-  waiting: 24 時間の累積で同一 (sender, to, selector) の機会が 2 回以上現れること
-  metrics: [earners_count, opportunities, both_sided, unpriced, txs_seen, errors, chains_ok]
+  good:
+    - chains_ok >= 2
+    - txs_seen >= 50
+    - errors <= 3
+    - earners_count >= 1
+  bad:
+    - chains_ok == 0 が続く
+    - errors >= 10 が続く
+    - receipts > 0 なのに priced_txs == 0 が 3 回続く
+  waiting_for:
+    - 同じ (送信者, 契約) が 2 回以上・両側の取引で純益 0.05 ドル以上を出す（notes/earners に載せられる候補）
+  compare:
+    - errors: 前 10 → 後 ?
+    - chains_ok: 前 0 → 後 ?
+    - txs_seen: 前 0 → 後 ?
+    - earners_count: 前 0 → 後 ?
