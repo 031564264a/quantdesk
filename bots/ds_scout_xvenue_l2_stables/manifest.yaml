@@ -1,0 +1,13 @@
+name: ds_scout_xvenue_l2_stables
+template: cross-venue-split
+interval_sec: 1800
+enabled: true
+expectation:
+  hypothesis: "同一チェーン内の USDC DEX プール間で価格差が続くとき、同じ送信者が複数プールを往復して USDC 純増を繰り返す可能性がある。"
+  good: "earners が1件以上、かつ count_24h>=2 または est_profit_usd_24h>0.5"
+  bad: "earners 0件が3回連続、または errors が増え続ける"
+  waiting_for: "リサーチレーンの Uniswap V2/V3 Swap ログで、同じ from が複数プールを同一 tx 内で使う実例"
+  metrics:
+    before: "未作成（earners 0件）"
+    after: "earners 件数、positive tx 数、est_net_usd、errors、logs"
+    compare: "earners 件数と positive tx 数"
