@@ -1,0 +1,19 @@
+name: ds_scout_liquidation_leftovers_gnosis
+kind: scout
+template: liquidation-leftovers
+interval_sec: 3600
+enabled: true
+chain: gnosis
+source:
+  - notes/sources/nomipoyo.md
+  - Aave v3 Pool gnosis 0xb50201558B00496A145fE76f7424749556E000e8
+  - LiquidationCall(address,address,address,uint256,uint256,address,bool)
+expectation:
+  expected: "Aave v3（Gnosis）の過去約24時間の LiquidationCall ログが取得でき、清算者ごとの実測純益（担保評価額 − 返済負債額 − 実測ガス）が出る"
+  good_sign: "earners に net>0 の清算者が 1 人以上、priced_events>0、errors が 0〜2"
+  bad_sign: "events=0 が複数回続く／errors が 5 以上／priced_events=0 のまま／プールにコードが無い"
+  waiting_for: "Gnosis での清算の増加（急落）と、発見した清算者アドレスが notes/earners に記録され u_earner_verify で検証されること"
+  compare:
+    metrics: ["events", "priced_events", "unpriced_events", "liquidators", "earners の人数", "est_net_usd", "errors", "blocks_scanned"]
+    before: "liquidation-leftovers 型の scout 0 本、Gnosis の清算者記録 0 件"
+    after: "上記指標が記録され、次回同じ窓で再現するか"
