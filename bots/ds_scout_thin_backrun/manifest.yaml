@@ -1,0 +1,26 @@
+name: ds_scout_thin_backrun
+title: 薄いプールの大口スワップ直後の逆方向バックランを探す scout
+kind: scout
+template: thin-pool-backrun
+interval_sec: 900
+enabled: true
+chains: [sonic, celo, mantle, avalanche]
+events:
+  - "Swap(address,uint256,uint256,uint256,uint256,address) 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
+  - "Sync(uint112,uint112) 0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1"
+sources:
+  - notes/sources/nomipoyo.md
+  - notes/judge/latest.md
+expectation:
+  expect: "薄い V2 プールで価格が2%以上動いたスワップの直後（同ブロック〜3ブロック）に、別送信者の逆方向スワップ（バックラン）が1件以上見つかり、そのアドレスが notes/earners に載る"
+  good: "earners が1件以上、かつ count_24h >= 2（同じアドレスが繰り返し）が1人以上、または est_profit_usd_24h >= 1.0 のアドレスが1人以上。errors は chains_ok 以下"
+  bad: "2回続けて earners が空、または errors が chains_ok を上回る（中継・GeckoTerminal の取得失敗が続く）"
+  waiting_for: "GeckoTerminal のプール一覧（sonic/celo/mantle/avax）と中继 research の eth_getLogs（Swap/Sync、2000ブロック窓）が通るチェーンで、同ブロック〜3ブロック内に逆方向スワップが観測されること"
+  compare: "notes/earners のバックラン主体の件数（前 0 → 後 ?）、step の opportunities / positive / est_net_usd / errors / swaps_scanned / chains_ok"
+metrics:
+  - opportunities
+  - positive
+  - est_net_usd
+  - errors
+  - earners_count
+  - swaps_scanned
