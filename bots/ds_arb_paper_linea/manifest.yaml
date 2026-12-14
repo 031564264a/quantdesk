@@ -1,0 +1,26 @@
+name: ds_arb_paper_linea
+kind: paper
+chain: linea
+method: cross_dex_arbitrage_linea
+interval_sec: 600
+entrypoint: unit.py
+caller_header: ds_arb_paper_linea
+earner_evidence:
+  note: notes/earners/linea-0xffffc97b.md
+  address: "0xffffc97b34a9bc688bba64a0f56b63494a4e235e"
+  method: "同一 tx 内の複数 DEX スワップ（WETH/USDC・USDT の価格差を取る手口）"
+  scout: ds_scout_dex_swap_linea
+  note_kind: "scout の推定（未検証。Opus の確認が要る）"
+sources:
+  prices: api.dexscreener.com (latest/dex/tokens/{WETH})
+  gas: "relay paper/linea eth_gasPrice"
+expected_limits:
+  trade_usd: 0.5
+  total_fee_pct: 0.5
+  gas_used: 220000
+expectation:
+  expect: "Linea の同一ペアの DEX 間価格差（WETH/stable）が、往復手数料 0.5% + ガスを超える機会が 1 日数回出る。"
+  good_sign: "positive >= 1 かつ est_net_usd > 0。gap_pct が 0.7% を超える観測が tail に出る。"
+  bad_sign: "10 回連続 opportunities = 0、または 1 つの dexId しか取れず gap 計算できない（Dexscreener の Linea カバレッジ不足）。"
+  waiting_for: "Linea の DEX 流動性が増え、Dexscreener が複数 dexId の WETH/stable プールを返すこと。"
+  compare_metric: "opportunities, positive, est_net_usd, gas_usd_per_arb, gap_pct（変更前 = Linea に paper 単位なし → 変更後）"
