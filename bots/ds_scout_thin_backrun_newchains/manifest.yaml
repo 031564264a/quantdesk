@@ -1,0 +1,15 @@
+name: ds_scout_thin_backrun_newchains
+kind: scout
+template: thin-pool-backrun
+enabled: true
+interval_sec: 900
+why: "thin-pool-backrun 型（notes/sources/nomipoyo.md）を、既存 scout（bsc・L2）が未調査のチェーンに広げる。"
+chains: [polygon, avalanche, sonic, mantle, gnosis, linea]
+events: "Uniswap V2 系 Swap（topic0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822）と、その tx の receipt・送信者"
+expectation:
+  before: "新チェーンでの thin-backrun の稼ぎ手 0（copyable 0、notes/earners は bsc と L2 のみ）"
+  after: "新チェーンで est_profit_usd_24h>0 の稼ぎ手が 1 件以上 notes/earners に載る"
+  good: "opportunities≥1 かつ earners に est_profit_usd_24h>0.05 が出る／u_earner_verify が plausible 以上に判定"
+  bad: "chains_err が全チェーン、または unpriced が opportunities の 9 割超（実価格が取れない）"
+  waiting_for: "u_earner_verify による receipt 検証（plausible 以上）と copyable への昇格"
+  compare: "earners_count / opportunities / unpriced / chains_err / est_net_usd の 2 時間前後の値"
