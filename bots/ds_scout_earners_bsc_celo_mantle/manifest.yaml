@@ -1,16 +1,12 @@
 name: ds_scout_earners_bsc_celo_mantle
 kind: scout
-owner: deepseek
-chain: [bsc, celo, mantle]
+chains: [bsc, celo, mantle]
 interval_sec: 900
 enabled: true
-rpc: research lane (relay, X-QD-Caller: ds_scout_earners_bsc_celo_mantle)
-writes: notes/earners/（scout の自動記録。判定役が確かめる前の数字）
 expectation:
-  狙い: "BSC（Venus 清算しか記録が無い）・Celo・Mantle（記録 0）で、同じアドレスが繰り返し利益を出している相手を見つける"
-  期待値: "1 回で priced_txs が 10 以上、est_profit_usd_24h が 5 ドル以上の earner 候補が 1 件以上"
-  良い印: "earners_listed が 1 件以上、かつ notes/earners に書かれた候補のうち u_earner_verify で plausible が 1 件以上。priced_txs が 2 回連続で 10 以上"
-  悪い印: "priced_txs が 0 のまま 3 回連続、または getLogs_failed / no_native_price が 3 回連続。earner の est_profit_usd_24h が全部 0 以下"
-  待っている出来事: "BSC の Swap ログが 1 窓で 300 件以上、Celo・Mantle で 30 件以上取れること。u_earner_follow がそのアドレスの取引を 20 行以上集められること"
-  変更前後で比べる指標: "BSC・Celo・Mantle の notes/earners 件数（前 0〜1 → 後 1 以上）、priced_txs（前なし → 後 10 以上）、errors（0 に近いこと）"
-  比べ方: "作成前: 3 チェーンの earner ノートは BSC の Venus 清算 1 件のみ、Celo/Mantle は 0 件。作成後 3 回の中央値で priced_txs と earner 件数を見る"
+  hypothesis: "BSC・Celo・Mantle で、同じ取引送信者が繰り返し『両側の ERC20 移動＋送金 value − 実測ガス』でプラスなら、それはまねできる稼ぎ手である（ルーターや片側だけの入金は除く）"
+  metric: "priced_txs / earners_listed / receipts_ok÷receipts_tried / excluded の内訳"
+  good: "priced_txs が 5 以上、receipts_ok÷tried が 0.8 以上、earners が 1 件以上（evidence_tx 付き）、excluded の増分が理由別に説明できる"
+  bad: "priced_txs が 0 のまま（unpriced_token と no_decimals が増え続ける）、receipts_ok÷tried が 0.5 未満、errors が毎回増える"
+  waiting_for: "中継 research レーンの bsc/celo/mantle で eth_getLogs（Transfer）と eth_getTransactionReceipt が通り、coins.llama.fi が BSC の主要トークンと CELO/MNT の価格を返すこと"
+  compare: "opportunities（修正前 24 は反復送信者の数＝偽の機会）→ 修正後は価格評価できた取引だけ。priced_txs 0→?、earners_listed 0→?、receipts_ok÷tried ?→?"
