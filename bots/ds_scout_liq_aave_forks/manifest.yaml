@@ -1,0 +1,32 @@
+name: ds_scout_liq_aave_forks
+kind: scout
+version: 1
+created: 2026-12-14
+chain: [linea, zksync, metis, gnosis]
+lane: research
+interval_sec: 1800
+enabled: true
+self_contained: true
+imports: [time, requests]
+rpc: "http://127.0.0.1:8545/research/<chain>"
+x_qd_caller: ds_scout_liq_aave_forks
+what: >
+  Aave v3 互換フォーク（ZeroLend=linea/zksync、Granary=metis/gnosis など）の清算
+  LiquidationCall を topic0 だけで拾い、同じ清算者が繰り返し利益を出しているかを earners にまとめる。address 指定をしないため、正規 Pool アドレスに絞る既存 scout が取りこぼすフォーク清算も入る。
+events:
+  - "LiquidationCall(address,address,address,uint256,uint256,bool) topic0=0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+earner_evidence: "scout。調査対象イベントは Aave v3 互換 LiquidationCall。根拠は notes/judge/latest.md #3 と objective の ZeroLend/Granary 優先。"
+expectation:
+  metric: "errors と earners の品質（24h の清算回数・実測ガス控除後の純益）"
+  good:
+    - "errors = 0 が続く"
+    - "opportunities（24h 清算回数）> 0"
+    - "est_profit_usd_24h がプラスの清算者が 1 件以上"
+    - "同一清算者が 24h に複数回、複数チェーンで再現"
+  bad:
+    - "errors > 0 が続く（getLogs の範囲上限・未対応チェーン）"
+    - "opportunities が 0 のまま"
+    - "unvalued_tokens が多く利益を数えられない"
+  watch_for: "ZeroLend(linea/zksync)・Granary(metis/gnosis) の清算者アドレス・呼び出し先契約の再現"
+  compare: >
+    新規のため基準は 0。目標は errors=0・opportunities>0・プラス利益の清算者 >=1。既存のアドレス絞り scout（ds_scout_l2_liq_aave: events base 0→1 のみ）との差＝フォーク清算の検出有無で比べる。
