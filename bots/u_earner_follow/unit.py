@@ -80,14 +80,16 @@ def targets():
         if not head:
             continue
         v = verdicts.get(f.name, "unverified")
-        if v in ("no_profit", "overstated", "one_sided"):   # 16:20 Opus：one_sided（引き出し・借入）は稼ぎ手ではない
+        # 12-15 09:20 Opus（P27）：overstated は「scout の主張が実額の10倍超」なだけで、receipt では両側・2件以上・1件0.05ドル以上・プラス
+        # （verify の判定順で one_sided・thin・dust・no_profit を通過済み）。稼ぎ手としては本物なので追う。
+        if v in ("no_profit", "one_sided"):   # 16:20 Opus：one_sided（引き出し・借入）は稼ぎ手ではない
             continue
         c = re.search(r"呼び出し先 (0x[0-9a-fA-F]{40})", t)
         m = re.search(r"推定利益 ([0-9.]+) ドル", t)
         ev = re.search(r"証拠の取引：(.+)", t)
         out.append({"evidence": re.findall(r"0x[0-9a-fA-F]{64}", ev.group(1)) if ev else [], "note": f.name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
                     "contract": c.group(1).lower() if c else None, "verdict": v, "claim": float(m.group(1)) if m else 0.0})
-    out.sort(key=lambda x: (x["verdict"] != "plausible", -x["claim"]))
+    out.sort(key=lambda x: ({"plausible": 0, "understated": 0, "overstated": 1}.get(x["verdict"], 2), -x["claim"]))
     return out[:MAX_TARGETS]
 
 
@@ -252,7 +254,7 @@ def step(state):
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
     live = {x["note"]: x["verdict"] for x in tg}
     summary = {n: {"verdict": live[n], **summarize(v["rows"])}
-               for n, v in data.items() if v["rows"] and live.get(n) in ("plausible", "understated")}
+               for n, v in data.items() if v["rows"] and live.get(n) in ("plausible", "understated", "overstated")}
     # 21:20 Opus（P22）：100 件超で見て稼いでいない相手を no_edge に（価格付き 50 件以上・純益合計 0 以下・プラス率 6 割未満）。
     # 追跡は続けるが、作り手の「まねる相手」からは外す。copyable＝価格付き 10 件以上・プラス率 7 割以上・純益合計プラス。
     for s_ in summary.values():
