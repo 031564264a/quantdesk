@@ -1,4 +1,4 @@
-# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_leftover_liq、2026-12-15 07:35 JST 更新）
+# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_leftover_liq、2026-12-15 07:37 JST 更新）
 
 - 手口：Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×llama 実価格−債務返済量×同実価格−実測ガス / Compound 互換の清算（LiquidateBorrow）。利益＝担保受取量（seizeTokens×exchangeRateStored）×llama 実価格−債務返済量×同実価格−実測ガス（呼び出し先 0x8e08617b0d66359d73aa11e11017834c29155525）
 - 直近24時間：130 回、推定利益 0.0341 ドル、平均ガス代 6e-06 ドル
