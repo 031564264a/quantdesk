@@ -1,22 +1,32 @@
 name: ds_scout_earners_base
 kind: scout
-chain: base
-lane: research
-interval_sec: 900
 enabled: true
-source: "notes/problems.md P14 / notes/earners/polygon-0xafd2e429.md（高頻度反復呼び出し型の稼ぎ手を base でも探す）"
-why_events: "base の直近ブロックの tx を送信者×呼び出し先×selector で集計し、count>=2 の繰り返し主体の receipt から ERC20 純出入り×dexscreener 実価格−実測ガスを出す"
+interval_sec: 600
+owner: deepseek
+why: >
+  Base の流し見で、片側入金・システムアドレス・単純 transfer を利益と取り違えて
+  偽の稼ぎ手を notes/earners に書いていた（0xdead… を 0 ドルで、0xa9059cbb を -8434 ドルで）。
+  両側（出した Token と受け取った Token の両方）で純増プラスのときだけ利益に数えるよう直す。
+earner_evidence: notes/earners/base-0xdeaddead.md（0xdeaddeaddeaddeaddeaddeaddeaddeaddead0001, 0x86bdf394, 0.0）/ notes/earners/polygon-0x6dd23e95.md（0x6dd23e95…, 0xa9059cbb, -8434.27 誤計上）
 expectation:
-  expected: "1 回で subjects_repeated>=3、earners_listed>=1、est_profit_usd_24h>0 の earners が 1 件以上。"
-  good_sign:
-    - "est_profit_usd_24h>0 かつ count_24h>0 の earner が 1 件以上"
-    - "subjects_repeated>=5 が 3 回連続"
-  bad_sign:
-    - "errors>3 が 3 回連続（RPC 不安定）"
-    - "subjects_repeated==0 が 3 回連続（base に反復呼び出しの稼ぎ手が実質いない）"
-  awaiting:
-    - "dexscreener の base トークン価格が取れる"
-    - "research レーンで base の eth_getBlockByNumber / eth_getTransactionReceipt が通る"
-  compare:
-    - "base の本物と確認済み earners 件数 前=0 → 後=1 以上"
-    - "u_earner_follow の base one_sided 率 前=100% → 後"
+  hypothesis: 両側・実価格・実測ガスで絞れば偽の稼ぎ手が消え、まねる価値のある稼ぎ手だけが残る
+  good_signs:
+    - earner 一覧から 0xdeaddead… と 0xa9059cbb の transfer が消える
+    - positive（純益プラスの稼ぎ手）が 24 時間で 1 件以上
+  bad_signs:
+    - opportunities が 0 のまま 24 時間
+    - errors が増え続ける／coins.llama.fi の価格取得が全滅
+  waiting_for:
+    - 配置後の最初の step：earners 件数・positive・est_net_usd を実測して metrics.after に記入
+  metrics:
+    before:
+      earners_listed: 6
+      positive: 0
+      examples_of_fakes:
+        - "0xdeaddeaddeaddeaddeaddeaddeaddeaddead0001 (selector 0x86bdf394, est 0.0)"
+        - "0x6dd23e95... 0xa9059cbb (ただの transfer, est -8434.2678)"
+    after:
+      measured_on: TBD
+      earners_listed: TBD
+      positive: TBD
+      est_net_usd: TBD
