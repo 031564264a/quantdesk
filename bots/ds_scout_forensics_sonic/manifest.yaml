@@ -1,0 +1,27 @@
+name: ds_scout_forensics_sonic
+kind: scout
+template: bot-tx-forensics
+source: notes/sources/nomipoyo.md
+interval_sec: 1800
+enabled: true
+calls:
+  - eth_blockNumber
+  - eth_getLogs
+  - eth_getTransactionReceipt
+  - eth_getTransactionByHash
+  - eth_call
+external:
+  - api.dexscreener.com
+expectation:
+  target: "sonic の既知の稼ぎ手3アドレス（0x7d306f6a…, 0x0c56d614…, 0x86de987c…）の証拠tx6件と直近600ブロックの Transfer ログ"
+  look_for: "送信者視点で流入と流出が両方ある取引のみを対象にし、1件0.05ドル以上・観測2回以上で earner に載せる"
+  good_sign: "txs_analyzed 6以上かつ earners_count >= 1、または one_sided の確定で notes/earners の推定を訂正できる"
+  bad_sign: "txs_analyzed <= 6 かつ getLogs が全滅、または unpriced が8割超"
+  waiting_for: "forensics の detail（block, tx_index, flows）から同一ブロックの直前 tx・大口スワップを u_earner_follow で深掘りし、まねる型に落とせるか"
+  compare_metrics:
+    - txs_analyzed
+    - earners_count
+    - est_net_usd
+    - positive
+    - one_sided
+    - unpriced
