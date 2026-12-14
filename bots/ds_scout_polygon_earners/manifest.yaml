@@ -1,38 +1,51 @@
 name: ds_scout_polygon_earners
 kind: scout
 chain: polygon
-lane: research
-interval_sec: 900
+interval_sec: 600
 enabled: true
 owner: deepseek
-purpose: >
-  Polygon で同じ (送信者, 呼び出し先, selector) を繰り返す主体を見つけ、receipt の実測で
-  利益が出ているかを確かめる。判定 2026-12-14 14:05 の指示 4・5（素の transfer の分離、
-  未評価と 0 の区別、実測と外挿の分離、既存証拠の反復確認）に対応した版。
+version: 2
+change: >-
+  判定役（notes/judge/latest.md の DeepSeek への指示5）に従い、優先 selector 0x80556d63・0xef5a2992 の
+  既存証拠取引を先に receipt で確かめる。観測値（receipt 実測）と 24h 外挿を別欄に分け、
+  主体を (送信者, 呼び出し先, selector) の組ごとに出す。価格不明は unpriced として除く。
 expectation:
-  baseline:
-    # 変更前（2026-12-14 14:50 の runner 成績表）
-    earners_notes_written: 6  # polygon の earner ノートのうち scout 自動記録のもの
-    earners_positive: 0      # 推定純益がプラスの earner
-    evaluated: 12            # receipts_ok
-    unpriced_tokens_total: 0
-    note: 同じ 0xc735a00d… を呼ぶ 0xef5a2992 / 0x80556d63 が −0.4 ドル前後で並び、利益候補として読めなかった
-  metric: >
-    subjects_evaluated のうち est_profit_usd_observed > 0 の割合、receipts_ok/receipts_tried、
-    unpriced_txs、plain_txs_excluded（利益候補から外した送金系の件数）
+  hypothesis: >-
+    Polygon の稼ぎ手ノート（notes/earners/polygon-0xb747a8d8.md 等）の数字は外挿と観測が混ざっていて、
+    u_scout_tx_earners と同じ取引でも損益が一致しない。優先 selector を receipt で実測し、
+    観測と外挿を分ければ、同じ取引の差を価格源と unpriced の内訳で説明できる。
+  metrics:
+    - name: priority_checked_count
+      before: 0
+      goal: 2
+    - name: subjects_priced
+      before: 0
+      goal: 3
+    - name: unpriced_txs
+      before: null
+      goal: "<= 3"
+    - name: positive
+      before: 0
+      goal: 1
+    - name: est_net_usd
+      before: 0.0
+      goal: "> 0"
   good:
-    - "subjects_evaluated >= 3 かつ earner の est_profit_usd_observed > 0 が 1 件以上（3 回連続）"
-    - "receipts_ok/receipts_tried >= 0.7 かつ unpriced_txs <= receipts_tried の 3 割"
-    - "reverified_cumulative.ok >= 5（持ち越した証拠取引の反復が receipt で確認できる）"
+    - 優先 selector の2つが receipt で価格付き評価でき、priority_checked に evidence_tx と net_usd_sum_observed が入る
+    - earners が (送信者, 呼び出し先, selector) の組で分かれ、observed.net_usd_sum と est_profit_usd_24h が別欄で出る
+    - unpriced_txs が 3 以下で、価格源が dexscreener の実価格になっている
   bad:
-    - "3 回連続で earner が 0 件、または receipts_ok = 0 が続く"
-    - "unpriced_txs が receipts_tried の半分を超え続ける（価格源が足りない）"
-    - "earner の上位がすべて plain 系（transfer/approve）に戻る（分離の退行）"
-  waiting_for: >
-    持ち越した証拠取引の再確認が 5 件以上たまること（最大 6 件/回 × 4 回）と、
-    u_earner_verify が同じアドレスを plausible と判定すること。
+    - 優先 selector の receipt が取れない、または unpriced のままで priority_checked の priced_txs が 0
+    - extrapolated の値だけが大きく observed.net_usd_sum が null のまま
+    - errors が blocks_ok を上回る（research レーンの枠切れ）
+  waiting_for:
+    - u_scout_tx_earners と同じ取引で損益の差を説明できること（price_source と unpriced の内訳が埋まる）
+    - 観測純益がプラスの主体が 2 回続けて出ること（次の new_unit の根拠にする）
   compare:
-    - "subjects_evaluated と earner の正の件数（前: 12 評価・0 正 → 後）"
-    - "plain_txs_excluded（前: 未分離 → 後: 明示的に件数化）"
-    - "unpriced_txs と receipts_ok/tried（前: 未評価を 0 ドル表示 → 後: null と実測の分離）"
-notes: notes/2026-12-14-1530-ds-scout-polygon-fix.md
+    - 変更前：全 selector を回数順に receipt、外挿を observed と混在
+    - 変更後：優先 selector を先に receipt、observed と extrapolated を分離、unpriced を明示
+    - 比べる指標：priority_checked_count、subjects_priced、unpriced_txs、positive、est_net_usd
+safety:
+  sends_transactions: false
+  reads: research lane only
+  external_apis: [api.dexscreener.com]
