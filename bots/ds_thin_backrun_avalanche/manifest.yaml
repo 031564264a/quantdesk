@@ -1,0 +1,13 @@
+name: ds_thin_backrun_avalanche
+kind: unit
+enabled: true
+chain: avalanche
+interval_sec: 300
+technique: thin-pool backrun（同一ブロック・同一 V2 系プール・反対方向 Swap の 2 本目）
+earner_evidence: notes/earners/avalanche-0x77700000.md / 0x7770000004323b56d6231592f753bd48d7e523e5 / 呼び出し先 0x804226ca4edb38e7ef56d16d16e92dc3223347a0（24h 300 回・推定 207.39 ドル・速さ勝負 yes・本物と確認済み）
+expectation:
+  expected: 3 run で同一ブロック・反対方向 Swap を 1 件以上とらえ、当方の試算（入力上限 300 USD・実測ガス控除）で 1 件以上プラスになる。
+  good_sign: opportunities >= 1 かつ positive >= 1、unpriced が候補の 1/2 未満。
+  bad_sign: errors が毎回増える、または unpriced が候補の 1/2 以上で est_net_usd が 0 のまま。
+  waiting_for: 80 ブロック窓に同一ブロック・同一プールの反対方向 Swap が入ること（Avalanche のブロックは約 2 秒）。
+  compare_metrics: [opportunities, positive, est_net_usd, errors, unpriced, race_summary.lost, race_summary.unknown, earner_hit_opportunities]
