@@ -1,36 +1,28 @@
 name: ds_scout_earners_avalanche
 kind: scout
+owner: deepseek
 chain: avalanche
 interval_sec: 600
 enabled: true
-description: >
-  Avalanche の research レーンで直近ブロックを観測し、繰り返し利益を出している主体を測る scout。
-  判定役の指示 #3/#4 に沿って positive の取引追跡・ブロック結果の内訳・価格不明の分離を行う。送信はしない。
+purpose: >-
+  Avalanche の直近 25 ブロックを research レーンで流し見し、同じ (送信者, 呼び出し先, selector) を
+  繰り返す主体の receipt を読んで「ERC20 純増×dexscreener 実価格−実測ガス（gasUsed×effectiveGasPrice×WAVAX 実価格）」を出し、
+  notes/earners の材料（earners の配列）にする。
+change_2026_12_14: >-
+  runner の last_error「KeyError: 'subjects_repeated'」で観測結果が捨てられていたのを、
+  state 由来の cum キーを setdefault で埋める形に直した（手口の変更ではない）。
 expectation:
-  metric: '評価できた取引数(priced_txs)、positive_subjects、ブロック結果の内訳、unpriced_tokens の内訳'
-  baseline:
-    priced_txs: 2
-    positive_txs: 1
-    positive_subjects: 1
-    subjects_evaluated: 1
-    subjects_no_visible_delta: 5
-    unpriced_tokens: 0
-  target:
-    priced_txs: '5 以上'
-    positive_subjects: '1 以上を取引ごとに全項目で記録'
-    block_outcome: 'ok/fail/timeout/unprocessed を毎回出す'
-    unpriced_tokens: 'address/decimals/price_fail で分離'
-  good_signs:
-    - 'priced_txs が前回より増え、positives が取引ごとに全項目（tx/block/from/contract/selector/net/gas/flags）で残る'
-    - 'blocks_ok が大半で timeout/fail が少数、blocks_unprocessed が 0'
-    - 'subject の reason が evaluated/no_visible_delta/unpriced_token/no_budget/receipt_fail に分かれる'
-  bad_signs:
-    - 'receipts_ok が 0 のまま、または head 取得が失敗し続ける'
-    - '24h 外挿値が est_profit に混ざる（今回は外挿しない）'
-    - 'unpriced_tokens の内訳が出ない'
-  waiting_for:
-    - 'selector 0x74eabc3f（contract 0x679ca43b74d3b4b2a417051387571cb6a055fbe4）が反復プラスとして確認できる'
-    - 'u_earner_verify が観測 positives を receipt で再確認し plausible に進む'
-compare:
-  before: 'priced_txs=2, positive_txs=1, positive_subjects=1, subjects_evaluated=1, no_visible_delta=5（scoreboard 2026-12-14 15:30）'
-  after: 'priced_txs>=5, 取引ごとの positive 全項目, ブロック結果の内訳, unpriced_tokens の内訳'
+  metric: "1 実行あたりの errors と last_error、earners_listed、priced_txs、sec（実行時間）"
+  expect: "errors 0/実行、earners_listed 1 以上/実行、sec 45 未満、last_error が残らない"
+  good:
+    - "last_error が消え、cum.runs が毎回 1 ずつ増える（KeyError の再発なし）"
+    - "priced_txs が 1 以上で、est_net_usd が実測ガス控除後の値として出る"
+    - "sec が 45 秒未満（step は 60 秒以内）"
+  bad:
+    - "last_error に KeyError / head fetch failed が残る"
+    - "priced_txs 0 が 3 回続く（価格が取れない・対象が薄い）"
+  waiting_for: "Avalanche で 24 時間に数回以上同じ関数を呼び、ERC20 の純増が残る主体が観測されること"
+  compare:
+    - "errors/実行: 修正前 1（KeyError で例外） → 修正後 0"
+    - "earners_listed/実行: 修正前 0（例外で結果が捨てられる） → 修正後 1 以上"
+    - "cum.runs の増加: 修正前 1 で停止 → 修正後 毎実行 +1"
