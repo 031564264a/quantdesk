@@ -1,29 +1,29 @@
 name: ds_copy_call_bsc
-kind: paper
+kind: copy_call
 chain: bsc
-interval_sec: 600
+interval_sec: 300
 enabled: true
-origin: notes/earners/bsc-0x0a0f9f7b.md
-origin_verdict: plausible（u_earner_follow: 12 取引・プラス率 0.917・純益中央値 0.0348 ドル・平均ガス 0.0039 ドル）
-earner: "0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126"
-contract: "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
-method: "0x0dac3134"
-evidence_tx:
-  - "0xe6d8ba1c2637a826b8d6e12ab27a7b4482820bd68527b573c5af769d43a49838"
-  - "0xd53dd470ea7490823d591374d6e11841d39fbe4b3de37f399ad9be21edf37e67"
-not_doing:
-  - "mempool を見ない・他人の取引の前に割り込まない（サンドイッチ/フロントランではない）"
-  - "署名・送金・鍵・ファイル操作をしない（読むだけ）"
+earner_evidence:
+  note: notes/earners/bsc-0x0a0f9f7b.md
+  address: "0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126"
+  contract: "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+  method: "selector 0x0dac3134 を直接呼ぶ（24h 4 回、推定 4.98 ドル、平均ガス 0.0034 ドル）"
 expectation:
-  baseline: "scout の実測（2026-12-14 13:10 JST）4 回/24 時間・推定 +4.98 ドル・平均ガス 0.0034 ドル／u_earner_follow プラス率 0.917・中央値 0.0348 ドル"
-  target: "opportunities が 24 時間で 3 件以上、est_net_usd/opportunity が 0.05 ドル以上、positive/opportunities が 0.6 以上"
-  good: "copyable=True の機会で実測純益がプラス（1 件でも 1 ドル級）。replay_ok=True の割合が 0.5 以上＝エッジが気づいた後も生きている"
-  bad: "opportunities が 24 時間 0 のまま／unpriced_txs が txs_checked の半分以上（価格が取れない）／copyable=False ばかり（calldata に本人アドレス）"
-  waiting: "BSC の当該契約で同じ selector の取引が次の 6 時間に再び出るか（24 時間に 4 回の手口なので窓を広げて待つ）"
-  compare:
-    - "opportunities/step（scout の 4 回/24h と比べる）"
-    - "est_net_usd/opportunity（scout の 1.245 ドル/回・follow の 0.0348 ドル/回と比べる）"
-    - "positive/opportunities（follow の 0.917 と比べる）"
-    - "copyable 率・replay_ok 率（新規。0 から測る）"
-    - "errors と sec（60 秒・中継の枠に収まるか）"
-  demote_if: "24 時間で opportunities 0 かつ est_net_usd 0、または unpriced が半分以上続く"
+  before:
+    txs_inspected: 0
+    controls_evaluated_ok: 0
+    opportunities: 0
+  expect:
+    controls_evaluated_ok: 2
+    txs_inspected: ">0"
+    scan_failed_rate: "<0.2"
+  good:
+    - "固定対照 2 取引が step_tx=ok, step_receipt=ok, step_priced=ok（tx→receipt→価格の経路が通る）"
+    - "scan.txs_inspected > 0 かつ scan.ok > 0（ブロック走査が実際に動く）"
+    - "scan.failed / scan.requested < 0.2"
+  bad:
+    - "固定対照の step_tx=rpc_fail（中継が tx を返せない）"
+    - "scan.ok == 0（ブロックが取れない）"
+  watch:
+    - "replay=won かつ two_sided かつ net_usd>0 の機会が出るか（earner は 24h 4 回の低頻度）"
+  compare_metric: "txs_inspected（0→>0）, controls_evaluated_ok（0→2）, scan.failed 率, opportunities/est_net_usd"

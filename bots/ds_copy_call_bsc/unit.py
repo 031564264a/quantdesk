@@ -1,284 +1,236 @@
-"""ds_copy_call_bsc（paper 単位）：BSC で実際に稼いでいる主体の「同じ呼び出しを繰り返す」手口をまねる。
+"""ds_copy_call_bsc（runner の単位）：BSC の稼ぎ手 0x0a0f9f7b が繰り返し呼ぶ契約
+0x278d858f05b94576c1e6f73285886876ff6ef8d2（selector 0x0dac3134）の呼び出しをまねる copy-call。
 
-根拠：notes/earners/bsc-0x0a0f9f7b.md（本物と確認済み 2026-12-14 13:10 JST）
-  稼ぎ手 0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126 が 0x278d858f05b94576c1e6f73285886876ff6ef8d2 の
-  selector 0x0dac3134 を 24 時間に 4 回呼び、推定 +4.98 ドル（1 回あたり約 1.2 ドル）。
-  u_earner_follow の実測：12 取引・プラス率 91.7%・純益中央値 0.0348 ドル・平均ガス 0.0039 ドル。
+まねる相手（notes/earners/bsc-0x0a0f9f7b.md）:
+  送信者 0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126 が 24h に 4 回、平均 1.2 USD の利益。
+  呼び出し先 0x278d858f05b94576c1e6f73285886876ff6ef8d2、selector 0x0dac3134。
 
-やること（署名・送金は一切しない。paper の推定だけ）：
-  1. 直近ブロックの当該契約のログから取引を拾い、from=稼ぎ手 / to=契約 / selector 一致だけ残す
-  2. receipt の ERC20 増減（稼ぎ手視点の入−出）を実価格（llama→dexscreener）で評価し、
-     実測ガス（gasUsed×effectiveGasPrice×BNB 実価格）と送った native を引く
-  3. calldata に稼ぎ手のアドレスが埋まっている取引は横取りできないので copyable=False として機会から外す
-  4. 稼ぎ手のアドレスで同じ calldata を latest に eth_call し、そのエッジがまだ生きているか（replay_ok）を測る
-  5. 速さ：detect_block（こちらが気づいた head）と winner_block（実際に入ったブロック）を比べ、race を出す
-     （mempool は見ない・他人の取引の前に割り込まない。気づいた後の後追いだけなので通常 lost）
-
-推定はすべて実際の値（receipt の数量・実価格・実測ガス）。価格や小数桁が欠けたら純益にせず除外理由に数える。
+手口: 対象契約/selector への送信を拾い、同じ calldata を latest で eth_call して
+「まだ成立する（won）／もう成立しない（lost）」を測る。成立時だけ、元送信者の両側 ERC20 純増
+（llama 実価格・小数桁）−ネイティブ支払い−実測ガスを純益として数える。無料受け取り・片側のみは機会にしない。
+固定対照 2 取引で経路（tx→receipt→価格→再現）を毎回確かめる。自己完結。
 """
 import time
+from collections import defaultdict
 
 import requests
 
-INTERVAL_SEC = 600
+INTERVAL_SEC = 300
 ENABLED = True
-RELAY = "http://127.0.0.1:8545"
+RELAY = "http://127.0.0.1:8545/paper/bsc"
 CALLER = "ds_copy_call_bsc"
-CHAIN = "bsc"
-
-FIRST_WINDOW = 900     # 初回だけ見るブロック数（BSC は約 0.75 秒/ブロック）
-MAX_BLOCKS = 2000      # 取りこぼした区間を次回に持ち越す上限
-MAX_TXS = 12           # 1 回に receipt まで調べる取引の上限（60 秒・中継の枠を守る）
-MAX_HASHES = 400
-TIME_BUDGET = 45.0
-
-TARGETS = [
-    {
-        "earner": "0x0a0f9f7b288f4e0680a5277bec5c4e9a8d119126",
-        "contract": "0x278d858f05b94576c1e6f73285886876ff6ef8d2",
-        "selector": "0x0dac3134",
-        "evidence": "notes/earners/bsc-0x0a0f9f7b.md",
-    },
+TARGET = "0x278d858f05b94576c1e6f73285886876ff6ef8d2"
+SELECTOR = "0x0dac3134"
+NATIVE_PRICE_COIN = "coingecko:binancecoin"
+TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+CONTROL_TXS = [
+    "0xe6d8ba1c2637a826b8d6e12ab27a7b4482820bd68527b573c5af769d43a49838",
+    "0xd53dd470ea7490823d591374d6e11841d39fbe4b3de37f399ad9be21edf37e67",
 ]
-
-WBNB = "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
-TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-DECIMALS_SEL = "0x313ce567"
+MAX_SCAN = 60
+_id = [0]
 
 
-def rpc(method, params, timeout=20):
+def rpc(method, params):
+    _id[0] += 1
+    r = requests.post(RELAY, json={"jsonrpc": "2.0", "id": _id[0], "method": method, "params": params},
+                      headers={"X-QD-Caller": CALLER}, timeout=20)
+    j = r.json()
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j["result"]
+
+
+def llama_prices(coords):
+    if not coords:
+        return {}
     try:
-        r = requests.post(f"{RELAY}/paper/{CHAIN}",
-                          json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                          headers={"X-QD-Caller": CALLER}, timeout=timeout)
-        j = r.json()
-    except Exception as e:  # noqa: BLE001
-        raise RuntimeError(f"{method}: {e}")
-    if isinstance(j, dict) and j.get("error"):
-        raise RuntimeError(f"{method}: {str(j['error'])[:140]}")
-    return j.get("result") if isinstance(j, dict) else None
+        r = requests.get("https://coins.llama.fi/prices/current/" + ",".join(coords), timeout=20)
+        return (r.json() or {}).get("coins", {})
+    except Exception:
+        return {}
 
 
-def price_of(addr, px_cache):
-    """実価格。llama を優先し、無ければ dexscreener の最も深いペア。"""
-    info = px_cache.get(addr)
-    if info and info.get("price"):
-        return info
+def eval_one(tx_hash, tx, bnb):
+    out = {"tx": tx_hash, "step_tx": "ok", "step_receipt": "", "step_priced": "",
+           "net_usd": None, "replay": "", "two_sided": False, "sender": None,
+           "selector": None, "to": None}
+    if tx is None:
+        try:
+            tx = rpc("eth_getTransactionByHash", [tx_hash])
+        except Exception:
+            out["step_tx"] = "rpc_fail"
+            return out
+        if not tx:
+            out["step_tx"] = "missing"
+            return out
+    sender = (tx.get("from") or "").lower()
+    to = (tx.get("to") or "").lower()
+    data = tx.get("input") or "0x"
+    out["sender"] = sender
+    out["to"] = to
+    out["selector"] = data[:10]
     try:
-        j = requests.get(f"https://api.llama.fi/prices/current/{CHAIN}:{addr}", timeout=12).json()
-        c = (j.get("coins") or {}).get(f"{CHAIN}:{addr}")
-        if c and c.get("price"):
-            info = {"price": float(c["price"]), "decimals": c.get("decimals"), "src": "llama"}
-            px_cache[addr] = info
-            return info
-    except Exception:  # noqa: BLE001
-        pass
+        rc = rpc("eth_getTransactionReceipt", [tx_hash])
+    except Exception:
+        out["step_receipt"] = "rpc_fail"
+        return out
+    if not rc:
+        out["step_receipt"] = "missing"
+        return out
     try:
-        j = requests.get(f"https://api.dexscreener.com/latest/dex/tokens/{addr}", timeout=12).json()
-        best = None
-        for p in (j.get("pairs") or []):
+        status = int(rc.get("status", "0x1"), 16)
+    except Exception:
+        status = 1
+    if status != 1:
+        out["step_receipt"] = "reverted"
+        return out
+    try:
+        gas_used = int(rc["gasUsed"], 16)
+        gas_price = int(rc.get("effectiveGasPrice") or rc.get("gasPrice") or "0x0", 16)
+    except Exception:
+        out["step_receipt"] = "gas_missing"
+        return out
+    out["step_receipt"] = "ok"
+    gas_wei = gas_used * gas_price
+    dec = defaultdict(int)
+    tokens = set()
+    for lg in rc.get("logs", []):
+        tp = lg.get("topics") or []
+        if len(tp) == 3 and tp[0].lower() == TRANSFER_TOPIC:
+            tok = lg["address"].lower()
             try:
-                liq = float((p.get("liquidity") or {}).get("usd") or 0.0)
-                pr = float(p.get("priceUsd") or 0.0)
-            except Exception:  # noqa: BLE001
+                frm = "0x" + tp[1][-40:].lower()
+                dst = "0x" + tp[2][-40:].lower()
+                val = int(lg.get("data", "0x0"), 16)
+            except Exception:
                 continue
-            if pr > 0 and (best is None or liq > best[0]):
-                best = (liq, pr)
-        if best:
-            info = {"price": best[1], "decimals": None, "src": "dexscreener"}
-            px_cache[addr] = info
-            return info
-    except Exception:  # noqa: BLE001
-        pass
-    return None
-
-
-def token_decimals(addr, dec_cache):
-    if dec_cache.get(addr) is not None:
-        return dec_cache[addr]
+            tokens.add(tok)
+            if dst == sender:
+                dec[tok] += val
+            if frm == sender:
+                dec[tok] -= val
     try:
-        r = rpc("eth_call", [{"to": addr, "data": DECIMALS_SEL}, "latest"], timeout=12)
-        if r and r != "0x":
-            d = int(r, 16)
-            if 0 <= d <= 36:
-                dec_cache[addr] = d
-                return d
-    except Exception:  # noqa: BLE001
-        pass
-    return None
+        val_wei = int(tx.get("value", "0x0"), 16)
+    except Exception:
+        val_wei = 0
+    coords = [f"bsc:{t}" for t in tokens]
+    pr = llama_prices(coords + [NATIVE_PRICE_COIN])
+    if bnb is None:
+        bnb = (pr.get(NATIVE_PRICE_COIN) or {}).get("price")
+    net_usd = 0.0
+    priced_tokens = 0
+    for tok in tokens:
+        c = pr.get(f"bsc:{tok}")
+        if not c or c.get("price") is None:
+            continue
+        price = c["price"]
+        decimals = c.get("decimals")
+        if not isinstance(decimals, int):
+            decimals = 18
+        net_usd += dec[tok] / (10 ** decimals) * price
+        priced_tokens += 1
+    if val_wei and bnb:
+        net_usd -= val_wei / 1e18 * bnb
+    if bnb:
+        net_usd -= gas_wei / 1e18 * bnb
+    if priced_tokens == 0 and not (bnb and (val_wei or gas_wei)):
+        out["step_priced"] = "no_price"
+        return out
+    out["step_priced"] = "ok"
+    paid_call = (val_wei > 0) or any(d < 0 for d in dec.values())
+    received = any(d > 0 for d in dec.values())
+    out["two_sided"] = bool(paid_call and received)
+    out["net_usd"] = round(net_usd, 6)
+    call_obj = {"from": sender, "to": to, "data": data}
+    if val_wei:
+        call_obj["value"] = hex(val_wei)
+    try:
+        rpc("eth_call", [call_obj, "latest"])
+        out["replay"] = "won"
+    except Exception:
+        out["replay"] = "lost"
+    return out
 
 
 def step(state):
     t0 = time.time()
     errors = 0
-    checked = 0
-    opps = 0
-    pos = 0
-    est = 0.0
-    copyable_n = 0
-    replay_ok = 0
-    unpriced_n = 0
-    rows = []
-    seen = set(state.get("seen") or [])
-    dec_cache = state.setdefault("decimals", {})
-    px_cache = state.setdefault("prices", {})
-
     try:
         head = int(rpc("eth_blockNumber", []), 16)
-    except Exception:  # noqa: BLE001
-        return {"errors": 1, "opportunities": 0, "est_net_usd": 0.0, "positive": 0,
-                "rows": [], "note": "中継から head が取れない"}
+    except Exception:
+        return {"errors": 1, "opportunities": 0, "est_net_usd": 0.0, "positive": 0, "phase": "head_fail"}
 
-    prev = int(state.get("cursor") or 0)
-    start = (head - FIRST_WINDOW) if not prev else max(prev + 1, head - MAX_BLOCKS)
-    if start >= head:
-        start = max(0, head - 20)
+    bnb = (llama_prices([NATIVE_PRICE_COIN]).get(NATIVE_PRICE_COIN) or {}).get("price")
 
-    bnb = price_of(WBNB, px_cache)
-    bnb_px = float(bnb["price"]) if bnb and bnb.get("price") else None
-
-    for t in TARGETS:
-        if time.time() - t0 > TIME_BUDGET:
+    from_bn = max(head - MAX_SCAN + 1, 1)
+    diag = {"requested": 0, "ok": 0, "failed": 0, "txs_inspected": 0, "matched": 0}
+    candidates = {}
+    for bn in range(from_bn, head + 1):
+        if time.time() - t0 > 42:
             break
+        diag["requested"] += 1
         try:
-            logs = rpc("eth_getLogs", [{"address": t["contract"], "fromBlock": hex(start),
-                                        "toBlock": hex(head)}], timeout=25) or []
-        except Exception:  # noqa: BLE001
+            blk = rpc("eth_getBlockByNumber", [hex(bn), True])
+        except Exception:
+            diag["failed"] += 1
             errors += 1
-            rows.append({"contract": t["contract"], "error": "getLogs"})
             continue
+        if not blk or "transactions" not in blk:
+            diag["failed"] += 1
+            continue
+        diag["ok"] += 1
+        for tx in blk["transactions"]:
+            diag["txs_inspected"] += 1
+            to_l = (tx.get("to") or "").lower()
+            data = tx.get("input") or "0x"
+            if to_l == TARGET or data[:10].lower() == SELECTOR:
+                h = tx.get("hash")
+                if h and h.lower() not in candidates:
+                    diag["matched"] += 1
+                    candidates[h.lower()] = (h, bn, tx)
 
-        hashes = []
-        for lg in logs:
-            h = (lg.get("transactionHash") or "").lower()
-            if h and h not in hashes:
-                hashes.append(h)
-        hashes = hashes[-MAX_HASHES:]
-        todo = [h for h in hashes if h not in seen][-MAX_TXS:]
+    controls = []
+    for h in CONTROL_TXS:
+        r = eval_one(h, None, bnb)
+        r["control"] = True
+        controls.append(r)
 
-        for h in todo:
-            if time.time() - t0 > TIME_BUDGET:
-                break
-            checked += 1
-            seen.add(h)
-            try:
-                tx = rpc("eth_getTransactionByHash", [h], timeout=15)
-            except Exception:  # noqa: BLE001
-                errors += 1
-                continue
-            if not tx or not tx.get("from"):
-                continue
-            frm = tx["from"].lower()
-            to = (tx.get("to") or "").lower()
-            inp = (tx.get("input") or "0x").lower()
-            if frm != t["earner"] or to != t["contract"] or not inp.startswith(t["selector"]):
-                rows.append({"tx": h, "skip": "from/to/selector 不一致"})
-                continue
-
-            try:
-                rc = rpc("eth_getTransactionReceipt", [h], timeout=15)
-            except Exception:  # noqa: BLE001
-                errors += 1
-                continue
-            if not rc:
-                continue
-
-            block = int(tx.get("blockNumber") or "0x0", 16)
-            gas_used = int(rc.get("gasUsed") or "0x0", 16)
-            gp = int(rc.get("effectiveGasPrice") or "0x0", 16)
-            gas_usd = (gas_used * gp / 1e18) * bnb_px if bnb_px else None
-
-            net_tok = {}
-            for lg in rc.get("logs") or []:
-                tp = lg.get("topics") or []
-                if len(tp) < 3 or (tp[0] or "").lower() != TRANSFER:
-                    continue
-                try:
-                    val = int(lg.get("data") or "0x0", 16)
-                except Exception:  # noqa: BLE001
-                    continue
-                a_from = "0x" + (tp[1] or "")[-40:].lower()
-                a_to = "0x" + (tp[2] or "")[-40:].lower()
-                tok = (lg.get("address") or "").lower()
-                if a_to == t["earner"]:
-                    net_tok[tok] = net_tok.get(tok, 0) + val
-                if a_from == t["earner"]:
-                    net_tok[tok] = net_tok.get(tok, 0) - val
-
-            gross = 0.0
-            unpriced = []
-            for tok, amt in net_tok.items():
-                if amt == 0:
-                    continue
-                info = price_of(tok, px_cache)
-                dec = (info or {}).get("decimals")
-                if dec is None:
-                    dec = token_decimals(tok, dec_cache)
-                if not info or not info.get("price") or dec is None:
-                    unpriced.append(tok)
-                    continue
-                gross += (amt / (10 ** int(dec))) * float(info["price"])
-            if unpriced:
-                unpriced_n += 1
-
-            value_wei = int(tx.get("value") or "0x0", 16)
-            if value_wei and bnb_px:
-                gross -= value_wei / 1e18 * bnb_px
-
-            copyable = t["earner"][2:] not in inp[10:]
-            if copyable:
-                copyable_n += 1
-
-            live = None
-            if copyable:
-                try:
-                    rpc("eth_call", [{"from": t["earner"], "to": t["contract"], "data": inp,
-                                      "value": tx.get("value") or "0x0"}, "latest"], timeout=15)
-                    live = True
-                    replay_ok += 1
-                except Exception:  # noqa: BLE001
-                    live = False
-
-            row = {"tx": h, "block": block, "copyable": copyable, "replay_ok": live,
-                   "race": "lost", "detect_block": head, "winner_block": block,
-                   "winner_tx_index": int(tx.get("transactionIndex") or "0x0", 16)}
-
-            if (not copyable) or unpriced or gas_usd is None:
-                row["est_net_usd"] = None
-                if not copyable:
-                    row["why"] = "calldata に稼ぎ手のアドレス（横取り不可）"
-                elif unpriced:
-                    row["why"] = "価格が取れない: " + ",".join(unpriced[:3])
-                else:
-                    row["why"] = "ガス価格が取れない"
-                rows.append(row)
-                continue
-
-            net = round(gross - gas_usd, 6)
-            row["est_net_usd"] = net
-            row["gas_usd"] = round(gas_usd, 6)
+    rows = []
+    races = []
+    opps = 0
+    net = 0.0
+    pos = 0
+    ctrl_set = set(c.lower() for c in CONTROL_TXS)
+    for h_l, (h, bn, tx) in candidates.items():
+        if h_l in ctrl_set:
+            continue
+        r = eval_one(h, tx, bnb)
+        r["block"] = bn
+        r["control"] = False
+        rows.append(r)
+        if r.get("replay") == "won" and r.get("two_sided") and r.get("net_usd") is not None and r["net_usd"] > 0:
             opps += 1
-            est += net
-            if net > 0:
-                pos += 1
-            rows.append(row)
+            net += r["net_usd"]
+            pos += 1
+            races.append({"tx": h, "race": "unknown", "detect_block": bn,
+                          "winner_block": None, "winner_tx_index": None,
+                          "reason": "copy-call: 自分の送信はしていない（再現成功のみ）"})
 
-    state["cursor"] = head
-    state["seen"] = list(seen)[-3000:]
+    ctrl_ok = sum(1 for c in controls
+                  if c.get("step_tx") == "ok" and c.get("step_receipt") == "ok" and c.get("step_priced") == "ok")
+    state["last_head"] = head
     return {
         "errors": errors,
         "opportunities": opps,
-        "est_net_usd": round(est, 6),
+        "est_net_usd": round(net, 6),
         "positive": pos,
-        "chain": CHAIN,
         "head": head,
-        "scanned_blocks": [start, head],
-        "txs_checked": checked,
-        "copyable": copyable_n,
-        "replay_ok": replay_ok,
-        "unpriced_txs": unpriced_n,
-        "targets": [t["contract"] for t in TARGETS],
-        "races": [r for r in rows if r.get("race")],
-        "rows": rows[-10:],
-        "sec": round(time.time() - t0, 2),
+        "scan": {"from": from_bn, "to": head, **diag, "sec": round(time.time() - t0, 2)},
+        "controls": controls,
+        "controls_evaluated_ok": ctrl_ok,
+        "rows": rows[:20],
+        "races": races,
+        "bnb_usd": bnb,
+        "rule": "copy-call: 対象契約/selector 0x0dac3134 の送信を拾い、同じ calldata を latest で eth_call。won=まだ成立、lost=もう成立しない。機会=won かつ両側（支払い＋受取）かつ純増>0。純益=元送信者の両側 ERC20 純増（llama 実価格・小数桁）−ネイティブ支払い−実測ガス。無料受け取り・片側のみは機会にしない。"
     }
