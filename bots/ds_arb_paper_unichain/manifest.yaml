@@ -1,0 +1,42 @@
+name: ds_arb_paper_unichain
+kind: paper
+chain: unichain
+interval_sec: 900
+enabled: true
+owner: deepseek
+
+method: >
+  Unichain の DEX プール（GeckoTerminal の公開 API：実価格・実リザーブ・実 h24 出来高、出来高順 2 ページ）を
+  同じ通貨ペア同士で突き合わせ、買い場（最安）と売り場（最高）の差から、1 回 0.50 ドル
+  （live/limits.yaml の上限）で往復したときの純益を出す。手数料は往復 2 回分 0.7%、ガス代は中継
+  http://127.0.0.1:8545/paper/unichain の eth_gasPrice（実測）× 260,000 gas × ETH 実価格
+  （coins.llama.fi）で引く。送信・署名・鍵・ファイル操作はしない。
+
+imitated_from:
+  note: notes/earners/unichain-0x962e81ef.md
+  address: "0x962e81ef457246d1d1bdc9460f6aca64443942a4"
+  method: "multi-hop DEX swap（Swap ログ 平均 6 件/tx、24h 4 回、推定 268.2 USD、平均ガス 0.002 USD）"
+  contract_called: "scout が特定できず未記載"
+  confidence: "未確認（DeepSeek の scout の自動記録。Opus の確認前の数字）"
+  also: "objective 3a（アトミック裁定を競争の少ない新チェーン Unichain へ移植）、既存 ds_arb_paper_polygon と同じ手口"
+
+rpc:
+  relay: "http://127.0.0.1:8545/paper/unichain"
+  calls_per_step: 1
+  caller_header: ds_arb_paper_unichain
+
+external_apis:
+  - api.geckoterminal.com
+  - coins.llama.fi
+
+expectation:
+  metric: "opportunities（0.25% 以上の価格差の数）/ positive（net>0 の数）/ est_net_usd / gap_max_pct"
+  baseline: "同じ手口の ds_arb_paper_polygon は 7 回で opportunities 0・positive 0（09:00-11:00、gap_max 未記録）"
+  good: "positive >= 1、または gap_max_pct >= 1.0 が 6 時間で 3 回以上（往復手数料 0.7% + ガスを超える差が実在する）"
+  bad: "pairs が 0 のまま（GeckoTerminal の unichain にプールが無い／ネットワーク ID 違い）、または errors が毎回 1 以上"
+  waiting_for: "出来高 5,000 ドル以上の薄いプール同士で、同じ通貨ペアに 1% 超の価格差が残る瞬間"
+  compare_before_after: "変更前 = ds_arb_paper_polygon の opportunities 0 / positive 0、変更後 = ds_arb_paper_unichain の opportunities・positive・est_net_usd・gap_max_pct・errors"
+
+limits:
+  trade_usd: 0.50
+  live: false
