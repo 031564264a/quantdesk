@@ -39,3 +39,4 @@
 - 07:55 オーナー指示：毎時の判定を ChatGPT に任せる仕組みを追加（agents_gpt/judge.py、qd-gpt-judge.timer 毎時5分、ds_* だけ停止できる、テスト3件）。OpenAI の API キーはオーナーが Secrets Manager の quantdesk/rpc に OPENAI_API_KEY として入れる。入るまでは何もしない。
 - 08:00 オーナー指示：ChatGPT 判定役を API ではなく Codex CLI（オーナーの ChatGPT Plus）で動くように変更。qdbot・読み取り専用・空フォルダで実行し、ログイン情報は /var/lib/qd-codex（qdbot だけ）。オーナーがサーバーで codex を入れてログインすれば毎時5分に動く。
 - 12:15 オーナー指示：DeepSeek の新規乱造を builder.py 側で機械的に制限（動く ds_ 20 未満・空き 250MB 以上・1時間に1つ、止めた手口の作り直し禁止）。11:20 の判定後に作られた 8 単位を停止。notes/2026-12-14-1215-builder-new-unit-gate.md
+- 12:20 ダッシュボードを 12:00 のデータで更新（DeepSeek の単位 41 を一覧に追加、判定を Opus 11:20 に）。改善ループの指示に清算市場の追加（F）と builder の制限の確認を追加（07:41 の指示後も市場が 28 のままだったため）。
