@@ -1,0 +1,42 @@
+name: ds_repeat_call_sonic
+kind: unit
+owner: deepseek
+enabled: true
+paper: true
+interval_sec: 300
+chain: sonic
+rpc: "http://127.0.0.1:8545/paper/sonic"
+source_note: notes/earners/sonic-0x0bf708b9.md
+imitate:
+  earner: "0x0bf708b9ed1565fc23769b7e34fc8d2f9c45314a"
+  contract: "0xaa52bb8110fe38d0d2d2af0b85c3a3ee622ca455"
+  method: "同一送信者→同一契約の繰り返し呼び出し（Swap V2/V3）の calldata を latest で eth_call して、まだスロットが残るか（won/lost/unknown）を測る。清算を含む取引は対象外"
+  evidence_tx:
+    - "0x11e09e96af7c1429474a5655c01709e1f662b0926a9d31bee1667d1f219f4819"
+    - "0xaf81770e20190b80a1b2d6a9a1e4786166594576b0560141266bfdc86bd65eff"
+  same_method_existing: ds_repeat_call_copy（polygon/bsc のみ。別チェーンへ広げる）
+expectation:
+  hypothesis: "Sonic の反復稼ぎ手 0x0bf708b9… の呼び出しは 24 時間に 100 回以上あり、1 回 0.05〜0.1 ドル。ガスが 0.000244 ドルなので、後追いでも一部は latest の eth_call が通り（won）、純益が積み上がる"
+  metrics:
+    - opportunities
+    - positive
+    - est_net_usd
+    - errors
+    - race_won_lost_unknown
+    - control_copyable
+  good:
+    - "opportunities（支払いを伴うプラス候補）が 24 時間で 5 以上"
+    - "positive（won）が 1 以上"
+    - "errors が 1 回あたり 0〜2"
+    - "control_copyable が 2 のまま（固定対照 2 件の評価経路が健全）"
+  bad:
+    - "opportunities 0 が 24 時間続く（ログを拾えていない）"
+    - "positive 0 が 24 時間続く（全部 lost = 後追いでは取れない）"
+    - "errors が 5/回を超え続ける（中継の容量切れ）"
+    - "control_copyable が 0 に落ちる（評価経路の壊れ）"
+  waiting_for:
+    - "u_earner_verify が 0x0bf708b9… を plausible と判定するか（未確認のままなら数字は仮）"
+    - "中継 paper/sonic の枠（denied）と llama の sonic 価格・ネイティブ価格"
+  compare:
+    before: "Sonic を見る ds_ 単位は 0。ds_repeat_call_copy は polygon/bsc のみで opportunities 0・est_net_usd 0（polygon の一致 5 件は pure_receipt）"
+    after: "ds_repeat_call_sonic の opportunities / positive / est_net_usd / errors / won:lost:unknown / control_copyable"
