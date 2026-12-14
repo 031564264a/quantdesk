@@ -1,0 +1,43 @@
+name: ds_scout_earners_avalanche
+kind: scout
+chain: avalanche
+lane: research
+enabled: true
+interval_sec: 900
+entry: unit.py
+summary: >
+  Avalanche の直近 150 ブロックを research レーンで流し見し、同じ (送信者, 呼び出し先, selector) を
+  2 回以上呼ぶ主体のうち、receipt の ERC20 出入り × dexscreener 価格 − 実ガス代がプラスのものを
+  earners（最大 10 件）として返す。外挿値は extrapolated=true・factor を付けて実数と分離する。
+mimics: []
+evidence:
+  notes: []
+  reason: >
+    scout。notes/earners に avalanche の記録が 1 件も無いため、まず調査する（模倣は u_earner_verify の
+    plausible が出てから。それまで新規の模倣単位は作らない）。
+expectation:
+  expected:
+    blocks_ok: 100-150
+    txs_seen: 200-800
+    subjects_total: 40-200
+    subjects_evaluated: 3-15
+    earners_positive: 0-3
+    sec: 10-40
+  good:
+    - "earners_positive >= 1 かつ samples >= 2 の候補が出る（notes/earners/avalanche-*.md が作られる）"
+    - "3 回連続で earners_positive == 0 かつ subjects_evaluated >= 10（Avalanche には反復稼ぎ手がいないと数字で言える）"
+  bad:
+    - "blocks_ok < 60（中継・公開 RPC の失敗が続く）"
+    - "unpriced_txs > subjects_evaluated * 3（価格・decimals が取れず評価できない）"
+    - "sec > 45"
+  waiting_for: "u_earner_verify が avalanche の候補に plausible を付けること"
+  compare:
+    before: "avalanche の earners ノート 0 件、avalanche を対象にした ds_ scout 0 件"
+    after_metrics:
+      - blocks_ok
+      - subjects_total
+      - subjects_evaluated
+      - unpriced_txs
+      - earners_positive
+      - "samples >= 2 の earners 件数"
+      - sec
