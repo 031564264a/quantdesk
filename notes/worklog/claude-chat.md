@@ -62,3 +62,6 @@
 - 19:20 オーナーが Infura・Ankr・Chainstack を登録する → 中継に配線（キーは Secrets Manager の INFURA_KEY・ANKR_KEY・CHAINSTACK_BASE_URL、無ければ使わない）。Infura 13 チェーン・Ankr 14 チェーン・Chainstack は Base。
 - 19:30 オーナー「bot を増やす速さが少なすぎる」：DeepSeek を 10 分ごと・6 周・1時間 40 まで（1 回の起動で直すのは 1 つまで、残りは新規）、Codex を 10 分ごと・2 つ・1時間 18 まで。
 - 19:40 確認：Infura・Ankr・Chainstack が中継で稼働、denied 大幅減（P17 closed）。Codex が毎回 skip（根拠が本物確認済み 2 人だけ）→ 根拠に u_earner_follow の『取引 10 件以上・プラス 7 割以上』を追加。DeepSeek の出力切れ対策。P18。
+- 19:55 本番用の清算 bot liq_flash_l2 を用意（オーナー指示「本番用のコードと申請書をください」→ cx_polygon_small_repeat は paper プラス 0/11・呼び出し先が不明で不可、代わりに Aave の清算）。契約 FlashLiquidator（フラッシュローン、利益不足でリバート）、bot（dryrun／send、KMS 署名、上限確認）、テスト Foundry 8・pytest 8。試し打ち qd-bot-liq-flash-dryrun を paper で動かし、条件 1A の証拠を待つ。申請書 live/requests/liq_flash_l2.md。
+- 19:50 オーナーの PolygonScan のスクリーンショットで、0x25a4b842… は預け入れ型の契約（Claim・Unstake Principal）と判明。本物の稼ぎではない → own_funds 判定、まねる単位 6 つを停止（P19）。
+- 19:58 ノミぽよの型スキル 6 つを agents/templates/ に（oracle-lag-perp は対象外）。DeepSeek・Codex が 10 分ごとに別々の型を受け取る。試験期限 2026-12-15 20:00、判定は paper-loop 5d。

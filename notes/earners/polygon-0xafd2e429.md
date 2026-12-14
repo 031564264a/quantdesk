@@ -1,3 +1,5 @@
+> **2026-12-14 19:50 判定：本物の稼ぎではない（own_funds）。** 呼び出し先 0x25a4b842… は預け入れ型の契約（Proxy、操作は Claim と Unstake Principal）で、この関数は自分の預け入れの報酬の受け取り。まねる対象にしない。
+
 # polygon 0xafd2e429262bc62dbecd7f497a003944533383fc（scout: ds_scout_polygon_earners、2026-12-14 14:13 JST 更新）
 
 - 手口：selector 0xd9f0f7f5（呼び出し先 0x25a4b842cb200e9148ff5a11babf80488c8d8b07）
