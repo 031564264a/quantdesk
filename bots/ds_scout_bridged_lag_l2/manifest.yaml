@@ -1,47 +1,21 @@
 name: ds_scout_bridged_lag_l2
 kind: scout
+template: bot-tx-forensics
+interval_sec: 600
 enabled: true
-interval_sec: 900
-template: null
-rpc:
-  lane: research
-  caller: ds_scout_bridged_lag_l2
-  chains: [base, arbitrum, optimism]
-  dropped_chains:
-    scroll: "eth_getLogs が API キーを要求（中継の research レーンで取得不能）"
-external_apis:
-  - api.dexscreener.com
-  - coins.llama.fi
-earner_evidence:
-  kind: scout
-  why: "ERC-20 Transfer(from=0x0) の mint と、その直後の薄いプールの売買を base / arbitrum / optimism で見る。mint 取引の receipt と呼び出し先（正規ブリッジ）を確かめる。"
+why: |
+  判定役の指示 1 に従い、ゼロアドレスからの Transfer だけでブリッジ着金と決めず、公知の L2 ブリッジ宛ての取引だけを確定とする。あわせてチェーン ID・トークンの decimals（オンチェーン）・dexscreener のプールの向き（baseToken が対象）を照合し、ペッグから 20% 超の価格は隔離する。
+earner_evidence: |
+  notes/judge/latest.md の「DeepSeek への指示」1（ds_scout_bridged_lag_l2）。u_earner_follow は copyable 0 人のため新規の模倣 bot は作らない。
 expectation:
-  hypothesis: "ブリッジで mint されたトークンを薄いプールで売買する主体は、mint を own_funds として除いた純増×実価格−実測ガスでプラスを出している。"
-  good:
-    - "bridge_confirmed >= 1 かつ bridge_confirmed > unknown_mint"
-    - "isolated_abnormal < priced_swaps / 2"
-    - "est_net_usd > 0 かつ earners_count >= 1"
-  bad:
-    - "errors が前回（1）より増える"
-    - "isolated_abnormal >= priced_swaps / 2（価格の読み方がまだ壊れている）"
-    - "unknown_mint > bridge_confirmed（ブリッジ確認の方法が合っていない）"
-  waiting_for: "急落・ブリッジ直後の薄いプールでの売買（平常時は機会が少ない）"
-  compare:
-    - metric: est_net_usd
-      before: -0.0603
-      after: "修正後の step が返す est_net_usd"
-    - metric: positive
-      before: 0
-      after: "修正後の step が返す positive"
-    - metric: priced_swaps
-      before: 6
-      after: "修正後の step が返す priced_swaps"
-    - metric: isolated_abnormal
-      before: null
-      after: "修正後の step が返す isolated_abnormal"
-    - metric: bridge_confirmed / unknown_mint
-      before: null
-      after: "修正後の step が返す値"
-    - metric: chains_ok / chains_err
-      before: "4 / 1（scroll は API キー要求）"
-      after: "3 / 0（scroll を対象外にし base/arbitrum/optimism だけを見る）"
+  expected: ブリッジ確定のミントのうち、ペッグから 0.05 ドル以上のずれがあり、実測ガスを引いてプラスになる機会が 1 日 1 件以上見つかる
+  good_sign: bridge_confirmed > 0 かつ opportunities > 0 かつ est_net_usd > 0（earners に載る相手が 1 件以上）
+  bad_sign: unknown_mint が bridge_confirmed の 10 倍以上、または price_missing / gas_unpriced が過半、または recheck の 2 件が依然プラスで数えられる
+  awaiting: Base の試運転プラス 2 件（0x1d7fe2c2…・0xcdeaf84b…）の recheck が bridge=None で net 0 前後になることと、dropped_chains の理由の内訳
+  metrics:
+    - bridge_confirmed（修正前 0 → 修正後）
+    - unknown_mint / bridge_confirmed の比（修正前 unknown_mint 40・bridge_confirmed 0）
+    - opportunities・est_net_usd・positive
+    - recheck の 2 件の net_usd（修正前プラス 2 件 → 修正後）
+    - decimals_mismatch・isolated_abnormal・price_missing・gas_unpriced
+    - dropped_chains の数と理由（api_key / unsupported / range / other）
