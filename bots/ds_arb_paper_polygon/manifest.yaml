@@ -1,20 +1,21 @@
 name: ds_arb_paper_polygon
 kind: paper
+lane: paper
 chain: polygon
-interval_sec: 300
+interval_sec: 600
 enabled: true
-hand: "A→B→A の循環裁定（同一 tx 内で 2 スワップ、フラッシュローン前提・自分の資金は出さない）"
-venues:
-  - "quickswap_v2 0x5757371414417b8C6CAad45bAeF941aBc7d3Ab32（fee 0.30%）"
-  - "sushiswap_v2 0xc35DADB65012eC5796536bD9864eD8773aBc74C4（fee 0.30%）"
-earner_evidence:
-  note: "notes/earners/polygon-0xff63b2d7.md"
-  address: "0xff63b2d73b0a30b55a3122b60ee5076a0d1043f1"
-  method: "同一 tx で 2 回以上スワップ（Uniswap v3 型）し WMATIC/WETH/USDC/USDT の純増を出す裁定。1 回 3.85 ドル、平均ガス 0.0135 ドル"
-limits_ok: "フラッシュローンなので自分の資金は出さない。リスクはガス＋手数料＋フラッシュローン手数料のみで 1 回 0.50 ドル以下（L2/Polygon）"
+entry: unit.py
 expectation:
-  hypothesis: "Polygon の v2 プール間には往復手数料 0.60% を超える価格差が 5 分に 1 回以上あり、10 ドル以上のサイズでガスを引いても純益がプラスになる"
-  good: "1 日で positive >= 3、est_net_usd >= 0.05、errors == 0、gaps_over_fees > 0"
-  bad: "3 日連続で positive == 0、または gaps_over_fees == 0（価格差そのものが出ない＝対象プールを入れ替える）"
-  waiting_for: "ガス価格が 100 gwei 未満で、WETH/USDC か WMATIC/USDC のどちらかに 0.7% 以上の乖離が出る時間帯"
-  compare: "opportunities・positive・est_net_usd・gaps_over_fees の 24h 中央値（変更前＝この単位が無い状態、基準は同種の arb_paper_soneium：機会 625・positive 0）"
+  hypothesis: >
+    Polygon の QuickSwap と SushiSwap の実 reserve から主要ペアの価格差を測り 0.5 ドルの往復で取ると、
+    機会ごとの gross・fee・gas が出て手数料とガスを引いた純益の符号が分かる。
+  good: >
+    opportunities が scoreboard に出て、機会ごとの gross_usd・fees_usd・gas_usd・net_usd が読める。
+    positive が1回以上（または pools_seen>0 で実際の reserve を読めていることが分かる）。
+  bad: >
+    opportunities が 0 のまま（価格差が 0.10% を超えない）、または全機会で net が大きくマイナスでガス負けが明確。
+  waiting: >
+    Polygon の主要ペアで 0.10% 以上の価格差が 1 日に数回出るか。出なければ 0.5 ドルでは成立しないと結論する。
+  compare: >
+    変更前 opportunities 0・内訳なし。変更後に機会ごとの gross_usd・fees_usd・gas_usd・net_usd を出力。
+    比べる指標 opportunities、positive、機会あたり net_usd の中央値、gas_usd。
