@@ -1,0 +1,14 @@
+name: ds_scout_chain_access
+kind: scout
+interval_sec: 900
+template: null
+expectation:
+  target: "中継が知っているのに既存 scout がログを取れないチェーンを検出し、小さいブロック範囲・topic 指定・ブロック内 tx 走査で Swap / LiquidationCall を取得できるようにする"
+  good: "unreachable のチェーン数が減り、新しく取れたチェーンから earners が 1 件以上出る（unreachable 0 以下・earners_count 1 以上）"
+  bad: "全チェーンで errors が続き earners が 0 のまま、または 1 step の txs_seen が 0 のまま"
+  waiting: "中継の / のチェーン一覧と既存 scout の『取れない 7 チェーン』の名前が揃うこと"
+  metrics:
+    - reachable_chains
+    - unreachable_chains
+    - earners_count
+    - txs_seen
