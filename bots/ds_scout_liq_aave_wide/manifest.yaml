@@ -1,17 +1,40 @@
 name: ds_scout_liq_aave_wide
 kind: scout
-chain_targets: [polygon, gnosis, scroll, bnb, avalanche]
-interval_sec: 900
-events: [LiquidationCall(address,address,address,uint256,uint256,address,bool)]
-contracts:
-  polygon:   "0x794a61358D6845594F94dc1DB02A252b5b4814aD"
-  gnosis:    "0xb50201558B00496A145fE76f7424749556E000e8"
-  scroll:    "0x11fC0c2A5d2Cfc4AAEDe5c1F8dDB76f4eAFd18F8"
-  bnb:       "0x6807dc923806fE8Bd134Ee09B85DD5b9E5CA1c99"
-  avalanche: "0x794a61358D6845594F94dc1DB02A252b5b4814aD"
+owner: deepseek
+role: 稼いでいる清算者の調査（Aave v3 互換フォークの広いチェーン）
+entry: unit.py
+interval_sec: 1800
+enabled: true
+chains: [avalanche, bsc, gnosis, celo, mantle, metis, fantom, sonic]
+reads:
+  lane: research
+  methods: [eth_blockNumber, eth_getLogs, eth_getTransactionByHash, eth_getTransactionReceipt]
+  topic0: LiquidationCall(address,address,address,uint256,uint256,address,bool)
+  prices: api.llama.fi (coins.llama.fi/prices/current)
+never:
+  - 送信・署名・鍵・ファイル操作・OS 操作
+  - 対象チェーンの重なり（base/arbitrum/optimism/scroll/linea/zksync/polygon は他 scout の担当）
 expectation:
-  metric: notes/earners/ に polygon/gnosis/scroll/bnb/avalanche の清算者の記録が増える（それぞれ count_24h ≥ 2 で earners に載る）
-  good: 24h で count_24h ≥ 3 かつ est_profit_usd_24h > 5 の earners が 3 件以上、かつ logs_errors が 4 チェーン以上で空
-  bad: 3 日連続で earners が 0 件、または全チェーンで logs_errors が残り続ける
-  waiting_for: 急落日（LiquidationCall が連続する日）に走らせて拾う（平常時 0 件は失敗ではない）
-compare: 前回 ds_scout_l2_liq_aave の earners 0 件と、この wide の earners 件数・scanned.logs 合計（coverage の代理）
+  metric: errors と chunks_err（この fix の主指標）／実額プラスの清算者の数
+  before:
+    errors_until_1214: 28
+    earners: 0
+    opportunities_until_1214: 0
+  target:
+    errors_per_run: "<= 2"
+    chunks_err_per_run: 0
+    earners: ">= 1（est_profit_usd_24h がプラス）"
+  good:
+    - errors が 0〜2 で推移し、chains_ok が 8 に近い
+    - 同じ清算者が 2 回以上出て est_profit_usd_24h がプラス（実額・ガス控除後）
+  bad:
+    - errors が 10 を超える（チェーン名か容量の誤り）
+    - earners が空のまま 3 回連続（対象チェーンに清算者がいない → 対象の入れ替え）
+  waiting_for:
+    - getLogs の分割と head 境界が効いて『block range extends beyond current head』が消えること
+    - 広いチェーンで清算者の実額利益が出ること
+  compare:
+    - errors（前 28 → 後）
+    - chunks_err（前: 不明 → 後）
+    - 実額プラスの清算者の数（前 0 → 後）
+    - 同じ単位を次に直すのは scoreboard に 1 回出てから
