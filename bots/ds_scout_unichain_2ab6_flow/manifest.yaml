@@ -1,0 +1,14 @@
+name: ds_scout_unichain_2ab6_flow
+kind: scout
+chain: unichain
+template: thin-pool-backrun
+interval_sec: 600
+expectation:
+  target: "unichain の Uniswap v4 系ルーター（0x1f9840...0004 / 0x5d3e7f5d...）を呼ぶ署名者のうち、0x2ab62fc2... が earners 上位に出て、est_profit_usd_24h > 0 で測れること"
+  good: "earners 上位に 0x2ab62fc2... が現れ est_profit_usd_24h > 0。または router_txs >= 5 で観測 tx の半分以上がプラス"
+  bad: "router_txs == 0 が 3 回続く、または全 earners の est_profit_usd_24h <= 0"
+  waiting: "unichain research レーンの eth_getBlockByNumber が通ること（API key 要求・容量切れでないこと）"
+  compare:
+    before: "notes/earners/unichain-0x2ab62fc2.md（u_earner_follow: 150 tx・+16.65 USD・positive 47.3%）"
+    after: "本 scout の earners[0].est_profit_usd_24h と count_24h、positive 率"
+    metric: "est_profit_usd_24h・positive 率・router_txs・scanned_txs"
