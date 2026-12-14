@@ -1,0 +1,14 @@
+name: ds_sonic_backrun_63b7
+kind: unit
+chain: sonic
+interval_sec: 600
+enabled: true
+template: thin-pool-backrun
+earner_evidence: "notes/earners/sonic-0x63b7028a.md / 0x63b7028a28b04f5aedd1406718880177e695b220 / 0x5543c6176feb9b4b179078205d7c29eea2e2d695 swap(0xa026383e) / pool 0x324963c267c354c7660ce8ca3f5f167e05649970 (u_earner_follow: plausible, 21 txs, +4.83 USD, positive 71%)"
+expectation:
+  expected: "薄いプールの歪み直後に逆方向へ入る機会が 1 日数回以上あり、プール手数料・実測ガス・フラッシュローン手数料を引いてプラスが残る"
+  good_sign: "opportunities >= 5/日 かつ positive >= 1/日、est_net_usd > 0.05 USD/日"
+  bad_sign: "7 日間で opportunities 0、または positive 0 のまま（V2 系プールでない・歪みが 0.3% 未満）"
+  waiting_for: "sonic-0x63b7028a の次の swap と、同プールでの 0.3% 超の価格歪み"
+  compare_metrics: ["opportunities", "est_net_usd", "positive", "swaps_seen", "race.lost", "gas_usd_per_trade"]
+  before: "新規（0）。ds_sonic_copy_swap_63b7 は本人 calldata の再生で、歪み後の逆張り機会は未計測"
