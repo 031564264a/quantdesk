@@ -1,0 +1,16 @@
+name: ds_scout_leftover_fork_liquidators
+kind: scout
+template: liquidation-leftovers
+enabled: true
+interval_sec: 1800
+rpc_lane: research
+chains: [bsc, linea, zksync, gnosis, celo]
+expectation:
+  expected_value: "Aave v3 互換フォーク（Kinza・ZeroLend 等）の清算で、同じ清算者が 1 取引 0.05 ドル以上の純益を 2 取引以上、直近ブロック窓で繰り返す例を 1 件以上見つける。平常時は 0 件でも正常。"
+  good_signal: "earners_count >= 1 かつ各 earner の evidence_tx が 2 件以上。est_net_usd > 0、errors が小さい。"
+  bad_signal: "logs_seen > 0 なのに earners 0 が続く（片側 unpriced・0.05 ドル未満が多い）、または errors が 5 を超える。"
+  waiting_for: "急落日に Aave フォーク系チェーンへ取りこぼし清算が集中した時。"
+  compare_metrics:
+    before: "earners_count 0、evidenced_earners 0（この scout の初回）。"
+    after: "earners_count 1 以上、evidence_tx>=2 の earner 1 以上。"
+    metrics: [earners_count, evidenced_earners, est_net_usd, errors, logs_seen]
