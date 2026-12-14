@@ -1,26 +1,32 @@
 name: ds_arb_paper_polygon
-kind: paper
+title: Polygon の v2 DEX 裁定を 0.5 ドル上限で測る（paper）
+kind: unit
+owner: deepseek
+chain: polygon
+interval_sec: 300
 enabled: true
-interval_sec: 600
-chains: [polygon]
-caller: ds_arb_paper_polygon
-description: >
-  Polygon の Uniswap V2 互換ルーター（QuickSwap / SushiSwap）間で、USDC を 0.5 ドル分
-  X→USDC と往復させたときの USDC 純増を router.getAmountsOut の実見積もりで測る paper bot。
-  AMM 手数料は見積もり込み、ガスは中継の eth_gasPrice × 概算 400k gas × POL 実価格で引く。
+imports: [requests]        # 自己完結。他の bot / quantdesk は import しない
+sends_tx: false            # 送信・署名・鍵・live レーンは使わない（paper レーンの eth_call のみ）
+method: |
+  QuickSwap / SushiSwap の getAmountsOut を paper レーンで読み、同じ 0.5 ドルで
+  「安い DEX で base を買い、高い DEX で quote に戻す」往復の受取額を出す。
+  gross は getAmountsOut の結果（プール手数料 0.30% 込み）、gas は eth_gasPrice × 260,000 × POL 実価格
+  （coins.llama.fi の polygon:0x...1010 / coingecko id を順に試す）。net = gross − gas。
+  機会（gross>0）ごとに pair / buy_dex / sell_dex / gap_pct / gross_usd / fees_usd / gas_usd / net_usd を返し、
+  機会が 0 でも needed_gap_pct（ガスを賄うのに必要な乖離率）と best_gap_pct_24h を残す。
+change: |
+  12:20 の判定の優先1「機会ごとの gross・fee・gas が出ていない／根拠 earner が未差し替え」を直した。
+  出力に内訳キーと needed_gap_pct を追加し、手数料の二重計上を避ける定義（net = gross − gas）を明記。
+  手口・取引額（0.5 ドル）・対象 DEX は変えていない。
+earner_evidence: |
+  notes/earners/linea-0xffffc97b.md — 0xffffc97b34a9bc688bba64a0f56b63494a4e235e、
+  DEX swap を同一 tx で複数実行して利益（scout の未確認値：5 回・541 ドル・平均ガス 0.014 ドル）。
+  Polygon 固有の稼ぎ手はまだ notes/earners に無いため、この単位は「同じ手口が 0.5 ドル上限で成り立つか」の
+  測定として置く（利益の主張はしない）。
 expectation:
-  what: >
-    Polygon の QuickSwap・SushiSwap 間の USDC/WETH・USDC/WPOL・USDC/USDT の裁定を 0.5 ドルで paper 評価。
-    利益が出ない候補も per-opp に gross/fee/gas/net を出す（runs 16・機会 0 の原因診断）。
-  good: >
-    best_gap_pct（往復の USDC 純増率）が gas コスト率を上回り net_usd > 0 になる機会が週 3 回以上。
-  bad: >
-    gross>0 の候補が出ても net が常にマイナス（best_gap_pct が常に gas 率＝約 1% 未満）で、
-    0.5 ドルでは構造的にガス負けと確定する。
-  waiting_for: >
-    大口スワップやイベント直後の一時的な流動性の偏り（V2 ルーター間に数秒〜数十秒だけ価格差が出る場面）。
-  compare_before_after:
-    - "opportunities: 前 0（runs 16、内訳未記録）→ 後: gross_usd>0 の候補件数"
-    - "positive: 前 0 → 後: net_usd>0 の件数"
-    - "best_gap_pct: 前は未記録 → 後: 毎回の最大ギャップ率（%）"
-    - "gas_usd_per_arb / errors: 前は未記録 → 後: 実測（POL 実価格・ガス価格込み）"
+  metric: opportunities / positive / est_net_usd / errors と、機会ごとの gross_usd・fees_usd・gas_usd・net_usd、needed_gap_pct、best_gap_pct_24h
+  before: "12:14 の実績：runs 16・機会 0・内訳キーなし・needed_gap_pct なし・errors 0"
+  good: "errors 0 かつ pool_quote_failures 0／機会 0 でも needed_gap_pct と best_gap_pct_24h が実測値で出る／機会が出た回は net_usd>0 が 1 件以上"
+  bad: "errors ≥ 3／内訳キー（gross_usd・fees_usd・gas_usd）が欠ける／gas_usd_per_arb が 0／pol_usd がフォールバック 0.35 のまま"
+  waiting_for: "gap_pct が needed_gap_pct を超える同時乖離（0.5 ドルで net>0）が 24h 以内に出るか、出ないことの確定"
+  compare: "修正前（12:14）と修正後 1 時間の opportunities・positive・errors・needed_gap_pct・best_gap_pct_24h"
