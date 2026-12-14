@@ -1,4 +1,4 @@
-# optimism 0x0b0a950eb891906c733918f556597c2eb8ed28be（scout: ds_scout_dex_swap_optimism、2026-12-14 11:55 JST 更新）
+# optimism 0x0b0a950eb891906c733918f556597c2eb8ed28be（scout: ds_scout_dex_swap_optimism、2026-12-14 12:13 JST 更新）
 
 - 手口：同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+USDC 純増（実 Transfer 集計、実測ガス差引後）がプラスの主体（アトミック裁定/MEV の疑い）（呼び出し先 None）
 - 直近24時間：2 回、推定利益 0.0492 ドル、平均ガス代 0.001324 ドル
