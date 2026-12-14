@@ -33,6 +33,7 @@ TX_PER_EARNER_STEP = 12
 MAX_TARGETS = 12
 LOOKBACK_BLOCKS = 20000
 CHUNK = 2000
+BLOCKWALK_MAX = 120   # getLogs の無いチェーンで 1 回に読む先頭ブロック数
 LLAMA_CHAIN = {"avalanche": "avax", "gnosis": "xdai", "zksync": "era", "hyperevm": "hyperliquid"}
 NATIVE = {"polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin", "avalanche": "coingecko:avalanche-2",
           "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle", "sonic": "coingecko:sonic-3"}
@@ -202,12 +203,28 @@ def step(state):
                         raise
                     return (get_logs(chain, [T_TRANSFER, ta], lo, hi, address=d["tokens"])
                             + get_logs(chain, [T_TRANSFER, None, ta], lo, hi, address=d["tokens"]))
-            logs = flw(e["addr"])
-            if not logs and e["contract"]:
-                logs = flw(e["contract"])
-                wallet.add(e["contract"])
+            if d.get("blockwalk"):
+                # 23:20 Opus（H）：eth_getLogs が method_not_supported のチェーン（unichain 等）は、先頭の直近ブロックを
+                # 1 つずつ読み、稼ぎ手本人が送った取引だけを拾う（1 回 BLOCKWALK_MAX ブロックまで。全部は追えない＝標本）
+                lo = max(int(d.get("last_head") or 0) + 1, head - BLOCKWALK_MAX + 1)
+                hi = head
+                hashes = []
+                for bn in range(hi, lo - 1, -1):
+                    if time.time() - t0 > STEP_BUDGET_SEC * 0.6:
+                        break
+                    blk = rpc(chain, "eth_getBlockByNumber", [hex(bn), True]) or {}
+                    hashes += [t["hash"] for t in blk.get("transactions", [])
+                               if isinstance(t, dict) and (t.get("from") or "").lower() == e["addr"]]
+                d["last_head"] = hi
+                d["walked"] = int(d.get("walked") or 0) + (hi - lo + 1)
+            else:
+                logs = flw(e["addr"])
+                if not logs and e["contract"]:
+                    logs = flw(e["contract"])
+                    wallet.add(e["contract"])
+                hashes = [lg["transactionHash"] for lg in logs]
             d["back"] = lo
-            txs = [h for h in dict.fromkeys(lg["transactionHash"] for lg in logs) if h not in d["seen"]]
+            txs = [h for h in dict.fromkeys(hashes) if h not in d["seen"]]
             for tx in txs[:TX_PER_EARNER_STEP]:
                 if time.time() - t0 > STEP_BUDGET_SEC:
                     break
@@ -222,6 +239,9 @@ def step(state):
                 d["last_head"] = hi
         except Exception as ex:  # noqa: BLE001
             mm = re.search(r"only the latest (\d+) blocks", str(ex))
+            if "method_not_supported" in str(ex) and not d.get("blockwalk"):
+                d["blockwalk"] = True   # 次の回からブロックを直接読む（エラーには数えない）
+                continue
             if mm and not d.get("head_only"):
                 d["head_only"] = min(int(mm.group(1)), 240)   # 次の回から先頭だけを見る（エラーには数えない）
                 d["back"] = None

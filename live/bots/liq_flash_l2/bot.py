@@ -312,7 +312,7 @@ class Chain(threading.Thread):
 
     def graph_backfill(self):
         if not GRAPH_API_KEY or not self.c.get("graph_id") or self.graph_state == "done":
-            self.s["graph"] = self.graph_state or "no_key"
+            self.s["graph"] = self.graph_state or ("no_key:" + os.environ.get("GRAPH_KEY_SRC", "unset"))
             return
         url = f"https://gateway.thegraph.com/api/{GRAPH_API_KEY}/subgraphs/id/{self.c['graph_id']}"
         q = "query($last:String!){users(first:1000,orderBy:id,where:{id_gt:$last,borrowedReservesCount_gt:0}){id}}"

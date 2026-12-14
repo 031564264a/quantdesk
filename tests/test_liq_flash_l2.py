@@ -338,4 +338,4 @@ def test_graph_backfill_without_key_is_noop():
     c = bot.Chain("base", bot.CHAINS["base"], {}, {}, None, None)
     if not bot.GRAPH_API_KEY:
         c.graph_backfill()
-        assert c.users == set() and c.s["graph"] == "no_key"
+        assert c.users == set() and c.s["graph"].startswith("no_key")
