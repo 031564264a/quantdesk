@@ -65,3 +65,4 @@
 - 19:55 本番用の清算 bot liq_flash_l2 を用意（オーナー指示「本番用のコードと申請書をください」→ cx_polygon_small_repeat は paper プラス 0/11・呼び出し先が不明で不可、代わりに Aave の清算）。契約 FlashLiquidator（フラッシュローン、利益不足でリバート）、bot（dryrun／send、KMS 署名、上限確認）、テスト Foundry 8・pytest 8。試し打ち qd-bot-liq-flash-dryrun を paper で動かし、条件 1A の証拠を待つ。申請書 live/requests/liq_flash_l2.md。
 - 19:50 オーナーの PolygonScan のスクリーンショットで、0x25a4b842… は預け入れ型の契約（Claim・Unstake Principal）と判明。本物の稼ぎではない → own_funds 判定、まねる単位 6 つを停止（P19）。
 - 19:58 ノミぽよの型スキル 6 つを agents/templates/ に（oracle-lag-perp は対象外）。DeepSeek・Codex が 10 分ごとに別々の型を受け取る。試験期限 2026-12-15 20:00、判定は paper-loop 5d。
+- 20:15 オーナーが Ethereum 本体の KMS アドレスに約 1,800 円分の ETH。Base の公式ブリッジ（L1StandardBridge.depositETH）で移すスクリプト bridge_eth_to_base.py を用意（オーナーが実行、試算してから送る、30 gwei・2 ドルの上限）。

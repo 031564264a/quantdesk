@@ -257,3 +257,55 @@ def test_signed_contract_creation(market, monkeypatch):
     _use(monkeypatch, url)
     owner = decode(["address"], bot.call("", rec["contractAddress"], bot.sel("owner()")))[0]
     assert owner.lower() == s.address.lower()
+
+
+def _load_bridge():
+    sys.path.insert(0, str(BOTDIR))
+    try:
+        spec = importlib.util.spec_from_file_location("bridge_eth_to_base", BOTDIR / "bridge_eth_to_base.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        return m
+    finally:
+        sys.path.remove(str(BOTDIR))
+
+
+def test_bridge_build_tx_limits():
+    br = _load_bridge()
+    one = 10 ** 18
+    tx, why = br.build_tx(0, one // 200, 2 * 10 ** 9, 10 ** 9)   # 0.005 ETH、base 2 gwei
+    assert why is None and tx["to"] == br.L1_STANDARD_BRIDGE and tx["chainId"] == 1
+    assert tx["data"].startswith("0xb1a1a882")                    # depositETH(uint32,bytes)
+    assert tx["value"] + tx["gas"] * tx["maxFeePerGas"] < one // 200   # ガス代を残す
+    assert br.build_tx(0, one // 200, 40 * 10 ** 9, 0)[1]          # 混雑時は送らない
+    assert br.build_tx(0, 10 ** 12, 2 * 10 ** 9, 0)[1]             # 残高不足
+    assert br.build_tx(0, one // 200, 2 * 10 ** 9, 0, amount_wei=one)[1]   # 残高より多い額
+
+
+@need_evm
+def test_bridge_tx_signs_and_sends(evm):
+    """ブリッジの取引も自作の署名で送れる（anvil、chainId 1 の別ノード）。"""
+    br = _load_bridge()
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    p = subprocess.Popen([ANVIL, "--port", str(port), "--chain-id", "1", "--silent"])
+    try:
+        url = f"http://127.0.0.1:{port}"
+        for _ in range(50):
+            try:
+                _rpc(url, "eth_chainId", [])
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(0.1)
+        s = LocalSigner()
+        _rpc(url, "anvil_setBalance", [s.address, hex(10 ** 16)])
+        base = int(_rpc(url, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
+        tx, why = br.build_tx(0, 10 ** 16, base, 10 ** 9)
+        assert why is None
+        rec = _receipt(url, _rpc(url, "eth_sendRawTransaction", [bot.sign_tx(tx, s)]))
+        assert rec["status"] == "0x1"
+        assert int(_rpc(url, "eth_getBalance", [br.L1_STANDARD_BRIDGE, "latest"]), 16) == tx["value"]
+    finally:
+        p.terminate()
