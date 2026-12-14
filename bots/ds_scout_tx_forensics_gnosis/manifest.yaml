@@ -1,0 +1,31 @@
+name: ds_scout_tx_forensics_gnosis
+kind: scout
+template: bot-tx-forensics
+enabled: true
+interval_sec: 900
+chain: gnosis
+lane: research（だめなら paper に自動切替、state.lane に記録）
+caller: ds_scout_tx_forensics_gnosis
+purpose: >
+  Gnosis の Swap(V2/V3) ログから tx を拾い、receipt の ERC20 純増×llama 実価格−実測ガスで tx を分解する。
+  同じ送信者を 48 時間の窓で 20 件以上集め、両側フロー・プラス率 0.7 以上・合計プラスのときだけ earners に出す（上位 10 件）。
+rpc:
+  - eth_blockNumber
+  - eth_getLogs（topics: Uniswap V2 Swap 0xd78ad95f… / V3 Swap 0xc42079f9…、範囲は自動で半分に縮める）
+  - eth_getTransactionByHash / eth_getTransactionReceipt（batch、1 step 最大 50 tx）
+  - eth_call decimals()（トークンごとに 1 回、state.decimals にキャッシュ）
+external:
+  - https://coins.llama.fi/prices/current/（接頭辞 gnosis: 、空なら xdai:）
+state:
+  - cursor: 読んだブロック位置（head に追いついた後は新ブロックだけ）
+  - cands: 送信者ごとの ts / net / gas / evidence tx（48 時間で剪定、最大 400 人）
+  - seen: 評価済み tx（7 日で剪定、最大 20000）
+  - decimals / lane
+expectation:
+  metric: notes/earners に残る稼ぎ手の質（証拠 tx 数・positive_share・推定利益）と scout の errors / candidates_tracked
+  before: 既存 scout は証拠 2〜3 件のまま推定 5.5 万ドル/日（notes/earners/ethereum-0xd2666ef1.md）を書き、u_earner_follow で 100 件見ると 4 人とも no_edge（プラス率 40〜59%）
+  after: 20 件以上・両側フロー・プラス率 0.7 以上・合計プラスの相手だけを最大 10 件
+  expected: 数日で earners 0〜2 件。0 件なら「Gnosis の Swap 送信者に継続的な稼ぎ手はいない」という取れなかった記録になる
+  good_sign: candidates_tracked ≥ 50 かつ earners が 1 件以上（evidence_tx 付き・positive_share ≥ 0.7・txs_evaluated ≥ 20）、または earners 0 のまま est_net_usd が 0 近傍で errors が増えない（偽の稼ぎ手を出さない）
+  bad_sign: errors が回を追って増える（getLogs 全滅）／candidates_tracked が増えない（tx が取れない）／earners の count_24h が 0 のまま
+  waiting_for: Gnosis の 24 時間分のブロックを読み終え、cands が 20 件以上の相手を抱えるまで（数日）。それまで判定しない
