@@ -61,8 +61,10 @@ def get_logs(chain, topics, frm, to, depth=0, address=None):
         raise
 
 
-def targets():
-    """plausible を先に、次に未確認。ノートの見出しから (chain, address, contract) を読む。"""
+def targets(data=None):
+    """plausible を先に、次に未確認。ノートの見出しから (chain, address, contract) を読む。
+    12-15 01:20 Opus（P28）：no_edge が確定した相手（価格付き 50 件以上・純益 0 以下・プラス 6 割未満）は枠の後ろへ回す。
+    MAX_TARGETS 12 を no_edge 4 人が埋め、新しい plausible 4 人（avalanche・bsc×2・celo）と overstated 3 人が追われていなかった。"""
     verdicts = {}
     try:
         b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"].get("u_earner_verify", {}).get("latest", {})
@@ -89,8 +91,14 @@ def targets():
         ev = re.search(r"証拠の取引：(.+)", t)
         out.append({"evidence": re.findall(r"0x[0-9a-fA-F]{64}", ev.group(1)) if ev else [], "note": f.name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
                     "contract": c.group(1).lower() if c else None, "verdict": v, "claim": float(m.group(1)) if m else 0.0})
-    out.sort(key=lambda x: ({"plausible": 0, "understated": 0, "overstated": 1}.get(x["verdict"], 2), -x["claim"]))
-    return out[:MAX_TARGETS]
+    def settled(n):
+        rows = ((data or {}).get(n) or {}).get("rows") or []
+        if len(rows) < 50:
+            return 0
+        s_ = summarize(rows)
+        return 1 if (s_.get("priced_txs") or 0) >= 50 and (s_.get("net_sum_usd") or 0) <= 0 and (s_.get("positive_share") or 0) < 0.6 else 0
+    out.sort(key=lambda x: (settled(x["note"]), {"plausible": 0, "understated": 0, "overstated": 1}.get(x["verdict"], 2), -x["claim"]))
+    return out   # 呼び出し側が先頭 MAX_TARGETS だけを追う（集計は全員分）
 
 
 def prices(keys, cache):
@@ -167,7 +175,8 @@ def step(state):
     data = state.setdefault("data", {})       # note -> {"seen": [tx...], "rows": [...]}
     errors, new_rows = 0, 0
     errs = {}
-    tg = targets()
+    tg_all = targets(data)
+    tg = tg_all[:MAX_TARGETS]
     for e in tg:
         if time.time() - t0 > STEP_BUDGET_SEC:
             break
@@ -252,7 +261,7 @@ def step(state):
             errs[e["note"]] = str(ex)[:160]
     now = time.time()
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
-    live = {x["note"]: x["verdict"] for x in tg}
+    live = {x["note"]: x["verdict"] for x in tg_all}
     summary = {n: {"verdict": live[n], **summarize(v["rows"])}
                for n, v in data.items() if v["rows"] and live.get(n) in ("plausible", "understated", "overstated")}
     # 21:20 Opus（P22）：100 件超で見て稼いでいない相手を no_edge に（価格付き 50 件以上・純益合計 0 以下・プラス率 6 割未満）。

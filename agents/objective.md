@@ -134,8 +134,8 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 | 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 23:20） |
 |---|---|---|
 | 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、取れないのは 8 チェーン（kava・metis・scroll キー要、ronin 未対応、zetachain・blast 容量切れ、manta・base 応答形式）。hits_24h 1,421→1,541 |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （12-15 09:20）累計 checked 162→188、plausible 5→5、overstated（実額プラス）5、thin 54（証拠 1 件）。hits_24h 1,541→1,764 |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-15 09:20）rows 666→679・dataset 5 人、no_edge 4、unproven 1（BSC 0x9f84 +22.7 ドル・42%）、copyable 0 ← いちばん差が大きい。verify で実額プラス・両側なのに overstated の 5 人（eth 0x8bb88a3e 7.86 ドル/件・35 件/日など）を follow に入れた（P27） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （12-15 01:20）累計 checked 188→211、plausible 5→11（新規 avalanche・bsc×2・celo・anubi 等）、overstated 4、one_sided 53・thin 68。copyable 0 |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-15 01:20）rows 679→910・dataset 5→8 人（no_edge 4・unproven 4）、copyable 0。追跡枠 12 を no_edge 4 人が埋め、新しい plausible 4 人が追われていない → P28 で no_edge を後ろへ |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 作り手に清算の新規を禁止済み |
 | 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 中継の denied research 2,619→4,154・paper 919→1,425・live 1。呼び出し上位は fast_morpho_base（base 5.3 万）・fast_aave_small・liq_flash_l2 |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | DISABLED 40→41 件 |
