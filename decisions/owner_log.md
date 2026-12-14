@@ -5,3 +5,4 @@
 | 2026-12-14 07:33 JST | paper 5単位を停止：arb_paper_celo / arb_paper_ink / arb_paper_robinhood / atomic_arb_arb1 / keeper_probe_equilibria | notes/2026-12-14-0735-demote-5units.md（機会0〜1が続く、errors 増加） | owner |
 | 2026-12-14 19:53 | ノミぽよの記事の型スキルを試す。だめならやめる | 型を agents/templates/ に置き作り手に回す。期限 2026-12-15 20:00、plausible 0 かつプラス 0 の型は停止。oracle-lag-perp は対象外 |
 | 2026-12-14 20:23 | 本番の bot を動かす | オーナーが自分で Base に契約をデプロイ（0x9009cbd0…d981）し、承認ファイルを作り qd-live-liq-flash-l2 を起動（20:31、gate 通過、active）。Base のみ、上限 1 回 0.5・1 日 2・合計 10 ドル |
+| 2026-12-15 06:04 | 本番に出す条件：paper の利益は推定でもよい | live-release 1A を改定：推定純益プラスが 1 回で候補、事前の eth_call 証拠は不要（送る直前に毎回試算）。guarantor（リバート）・上限・オーナーの承認と起動は変えない |
