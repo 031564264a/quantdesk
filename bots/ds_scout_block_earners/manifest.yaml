@@ -1,0 +1,15 @@
+name: ds_scout_block_earners
+kind: scout
+interval_sec: 1800
+enabled: true
+template: none
+why: >-
+  eth_getLogs を断るチェーン（method_not_supported・範囲制限）でも、eth_getBlockByNumber と receipt を直接読んで
+  稼いでいる送信者を見つける。判定役の指示「既存 scout の取れないチェーン 7 つを取れるようにする」に対応。
+earner_evidence: "scout のため why に記載：中継 research レーンの各チェーンでブロック内 tx の from を集計し、receipt の ERC-20 Transfer から純増×Dexscreener 実価格−実測ガスを計算。"
+expectation:
+  metric: chains_ok, blocks_scanned, receipts_read, earners_count
+  good: chains_ok >= 3 かつ blocks_scanned >= 12 かつ earners_count >= 1
+  bad: errors >= 8、または blocks_scanned == 0、または earners_count が 0 のまま 24 時間
+  waiting_for: getLogs を断るチェーンで blocks_scanned が 0 から 1 以上になり、est_profit_usd_24h > 0 の earner が 1 人以上出る
+  compare_to: ds_scout_getlogs_fallback（chains_ok 11・earners_count 1）と比べ、取れていないチェーンの blocks_scanned と earners_count
