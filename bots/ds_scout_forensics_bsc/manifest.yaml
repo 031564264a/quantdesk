@@ -1,0 +1,20 @@
+name: ds_scout_forensics_bsc
+kind: scout
+template: bot-tx-forensics
+chain: bsc
+interval_sec: 600
+enabled: true
+why: >-
+  BSC は thin-pool backrun の稼ぎ手が 4 人 notes/earners に確認済みだが、送信者起点で全取引を分解する
+  forensics scout はまだ無い。bot-tx-forensics の手順（束ねる→当たりを抜く→1 本ずつ分解）で未記録の稼ぎ手を拾う。
+expectation:
+  expected_value: >-
+    1 走査（直近 30 ブロック）で (送信者, 呼び出し先) を最大 12 組・各 5 本の receipt で評価し、
+    連続 2 回以上・純益プラスの組を earners として 0〜3 件出す。
+  good_sign: "notes/earners に BSC の新しい稼ぎ手が 1 件以上追加され、u_earner_follow の dataset 人数が増える"
+  bad_sign: "5 走査連続で earners 0 件、または errors が 1 走査あたり 2 件を超える／elapsed_sec が 60 を超える"
+  waiting_for: "BSC の通常取引の receipt が価格付きで評価でき、同じ (送信者, 呼び出し先) が窓内で 2 回以上観測されること"
+  compare_metrics:
+    - "notes/earners の BSC の本物と確認済みの人数（前→後）"
+    - "u_earner_follow の dataset 人数・copyable の数（前→後）"
+    - "errors・evaluated・elapsed_sec（60 秒以内）"
