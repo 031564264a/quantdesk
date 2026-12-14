@@ -1,32 +1,35 @@
 name: ds_scout_liq_newchains
 kind: scout
-chain: multi (linea, scroll, mantle, metis, unichain, soneium, ink, taiko, sonic, blast)
+builder: deepseek
+entry: unit.py
 interval_sec: 1800
 enabled: true
-version: 2026-12-14 14:45 (検出精度の修正・指示6)
+chains: [linea, scroll, mantle, sonic, celo, gnosis, soneium]
+lanes: [research]
+watches:
+  - 'Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)'
+  - 'Comet AbsorbDebt(address,address,uint256,uint256)'
 expectation:
-  what: 新興チェーンの Aave v3 LiquidationCall / Compound v2 LiquidateBorrow を topic で検出し、receipt と照合して稼いでいる清算者を返す。
+  what: >
+    清算 scout の検出精度だけを直す版（判定 notes/judge/latest.md 指示6）。署名 topic0 を keccak から
+    自分で作り、topics の数と data のワード数で ABI の形を照合する。検出 log は receipt で実在を確かめ、
+    head 取得失敗・chunks_fail・イベント0 を別欄にして『取得できなかった 0』と『起きなかった 0』を分ける。
   good:
-    - match_known >= 1（検出したログが receipt 上で確認できる）
-    - no_match / logs_total < 0.3
-    - 同一 liquidator の count_observed が window 内に2回以上
-    - head_fail が chains_tried の半数未満
+    - '同じ 200 ブロック窓で shape_ok（検出件数）が変更前より増えるか、変わらず 0 でも zero_event_chains と chunks_fail で理由が言える'
+    - 'head_fail が 0 チェーン、chunks_fail が chunks_ok の 5% 未満'
+    - 'receipt_checks.ok / tried が 0.8 以上（署名の形が正しい証拠）'
   bad:
-    - aave_liq>0 なのに match_known 0（署名/ABI か receipt 照合の不具合）
-    - head_fail が chains_tried の半数超
-    - chunks_fail が継続して増える
-  watching:
-    - 12-15 以降の稼ぎ手（liquidator）の再現と、まねる候補としての採用
-  metrics_before_after:
-    - 指標: 既知清算イベントの検出件数
-      前: 旧単位。topic 照合と receipt 照合が未分離で件数の意味が曖昧
-      後: counters.match_known と counters.aave_liq / comp_liq を分離して記録
-    - 指標: 取得失敗の内訳
-      前: 未分離
-      後: head_fail / chunks_fail / events_zero / decode_fail を別計上
-    - 指標: 価格不明の扱い
-      前: 0 ドル表示の疑い
-      後: priced / unpriced を分離、evaluated を明示
-    - 指標: 外挿
-      前: 不明
-      後: 40ブロック実数×factor(<=50) を extrapolated=true で併記、est_net は実数のみ
+    - 'shape_mismatch が 1 件以上（署名か ABI の形が違う＝検出が効いていない）'
+    - 'head_fail が 2 チェーン以上、または chunks_fail が chunks_ok より多い'
+    - 'detected_this_run が 0 のままなのに zero_event_chains が空（失敗を 0 と取り違えている）'
+  waiting:
+    - 'L2 の新しめのチェーンで清算が実際に起きること（1 日数回のことがあり、窓 200 ブロックでは取りこぼす）'
+    - '中継 research レーンが linea/scroll/mantle/sonic/celo/gnosis/soneium の eth_getLogs を通すこと'
+  metrics:
+    - 'detected_cum.aave_liq / detected_cum.comet_absorb（変更前 → 変更後）'
+    - 'events_by_signature.*.shape_ok と shape_mismatch'
+    - 'head_fail のチェーン数、chunks_fail / chunks_ok、range_fallback'
+    - 'receipt_checks ok/tried、sec（60 秒以内）'
+  compare:
+    - '変更前: 検出件数と RPC 失敗が同じ欄に混ざり、イベント 0 の理由（起きていない/取れていない）を区別できなかった'
+    - '変更後: 署名ごとの matched/shape_ok/shape_mismatch、head_fail、chunks_fail、zero_event_chains を別欄で記録し、同じ窓で前後を比べる'
