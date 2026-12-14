@@ -1,41 +1,22 @@
 name: ds_scout_polygon_earners
 kind: scout
-mode: fix
 chain: polygon
 lane: research
 interval_sec: 900
-enabled: true
-fixed_at: '2026-12-14 15:10 JST'
-fixed_by: DeepSeek V4.1 Flash
-reason: 'notes/judge/latest.md の DeepSeek への指示 4・5（単純 transfer の分離、未評価と実測 0 の区別、実数と 24h 外挿の分離）'
-does: >
-  Polygon の直近 40 ブロックの全取引を research レーンで読み、(送信者, 呼び出し先, selector) の反復を数える。
-  代表 tx の receipt から送信者の ERC20 純増を出し、api.llama.fi の実価格でドル化し、
-  receipt の gasUsed x effectiveGasPrice を POL 実価格で引く。送信・署名はしない。
-excludes:
-  - 'transfer 系 selector（0xa9059cbb / 0x23b872dd / 0x095ea7b3）と素の value 送金は transfer_like として earners に入れない'
-  - 'receipt・価格・ガスが欠けたものは 0 ドルにせず evaluated=false（未評価）'
+caller: ds_scout_polygon_earners
+what:
+  - "research/polygon で直近6ブロックの full tx を読み、(送信者, 呼び出し先, selector) の反復を数える"
+  - "反復上位10件について receipt を取得し、送信者の ERC20 増減（Transfer ログ）− ガス代（gasUsed × effectiveGasPrice × POL 価格）を実測純益とする"
+  - "価格は api.dexscreener.com の最流動性ペアの priceUsd、decimals は eth_call decimals()"
+rules:
+  - "送信・署名・キー操作はしない。研究レーン（research/polygon）だけを読む"
+  - "素の送金・approve（0x / 0xa9059cbb / 0x23b872dd / 0x095ea7b3 / 0xa22cb465）は候補から除外し件数だけ報告"
+  - "receipt が取れない / 価格が取れない / ガス価格が取れない ものは 0 ドルと表示せず未評価（null, evaluated=false）にする"
+  - "観測窓の実数（count_observed, est_profit_usd_observed_tx）と 24h 外挿（count_24h, est_profit_usd_24h, extrapolated=true, 上限50倍）を別フィールドにする"
+  - "est_net_usd には実測だけを入れる（外挿を混ぜない）"
 expectation:
-  hypothesis: '単純 transfer を除いた反復主体の中に、実測で純益プラスの清算・裁定・keeper が 1 件以上ある'
-  good:
-    - 'evaluated=true かつ est_profit_usd_observed_tx が 0 より大きい earner が 1 件以上'
-    - 'transfer_like_subjects が 0 より大きくても earners 内の transfer_like は 0 件'
-    - 'unpriced_tokens_total が前回の 6 より減る'
-    - 'blocks_fail と receipts_fail の合計が blocks_ok の 1 割未満'
-  bad:
-    - 'evaluated=0（全部未評価）が続く'
-    - 'errors が blocks_ok を上回る（中継の不調）'
-    - 'earners が 0 件（反復主体が見つからない）'
-  waiting_for:
-    - '同じ (送信者, 呼び出し先, selector) が 2 窓連続で上位に残る（再現性）'
-    - 'api.llama.fi が Polygon の USDT/USDC/WETH/POL を返す'
-  compare:
-    before: '14:10 版は subjects 12、unpriced_tokens 6、earners に 0xa9059cbb（USDT transfer）が並び全部 0.0 ドル'
-    after: 'transfer_like を earners から除外して件数だけ報告、evaluated と unevaluated を分離、observed と 24h 外挿を別フィールド化'
-    metrics:
-      - 'earners 内の transfer_like 件数（前 6 → 後 0 目標）'
-      - 'evaluated=true の earner 件数（前 0 → 後 1 以上）'
-      - 'unpriced_tokens_total（前 6 → 後 減）'
-      - 'opportunities / est_net_usd / positive / errors を同一集計条件で前後比較'
-live: false
-cost: '送信なし。RPC は research レーン、外部は api.llama.fi のみ'
+  metric: "evaluated な earners 数 / positive 数 / unpriced_tokens 合計率 / est_net_usd（実測合計） / errors"
+  good: "evaluated >= 3 かつ positive >= 1 かつ unpriced_tokens 合計 <= 5 かつ errors <= 5"
+  bad: "evaluated == 0 が3回連続、または errors > 10、または sec > 60"
+  waiting: "WPOL(0x0d50…1270) と主要ステーブルの dexscreener 価格取得、反復主体の receipt 取得成功"
+  compare: "変更前(14:30版): transfer 313件混入・価格不明を 0 ドル表示・50倍外挿と実測が同一フィールドで est_profit_usd_24h が負。変更後: transfer_like_txs を除外、receipts_ok/tried・unpriced_tokens・gas_priced を別集計し、evaluated と positive の件数、unpriced 率、est_net_usd の符号で比べる"
