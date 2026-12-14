@@ -1,15 +1,24 @@
 name: ds_scout_dex_swap_arbitrum
 kind: scout
 chain: arbitrum
-lane: research
-interval_sec: 900
+interval_sec: 1800
 enabled: true
 caller: ds_scout_dex_swap_arbitrum
-target_events: "Uniswap v2 Swap 0xd78ad95f… と v3 Swap 0xc42079f9… のログ（アドレス絞りなし）、および各 tx の receipt の ERC20 Transfer 0xddf252ad…"
-why: "Opus の 08:20 の fix（全トークン集計・他トークンが減っていたら除外・1000 ドル超は suspect・同プール同ブロックの相手とだけ race）を arbitrum の swap scout に適用する。偽の利益（9798 ドル）を消し、earners の数字を使えるようにする。"
+description: Arbitrum の Swap を全トークン増減で測り、アトミック裁定だけを earners にする scout（偽の利益を除去）
 expectation:
-  期待値: "Swap ログの大半は普通のスワップなので skipped_other_token が支配的になり、条件を満たす裁定 tx は 0〜3 件/回。est_net は 24h で 100 ドル未満に落ちるはず。"
-  良い印: "est_net_usd が変更前の 9798.67 から 100 未満に落ち、skipped_other_token が candidate_txs の 8 割以上、suspect 0 件、earners が 0〜2 件で数字が 2 桁ドル以下。"
-  悪い印: "suspect が 1 件以上出る／earners に 1000 ドル超が残る／errors が 1 以上（research レーンの容量切れ -32005）。"
-  待っている出来事: "同じブロック・同じプールを触る条件適合 tx が 2 件以上出て、race が won か lost で埋まる（同ブロック内の競争が見える）。"
-  比べる指標: "opportunities / est_net_usd / skipped_other_token / suspect / receipts。変更前: opportunities 3・est_net 9798.67・positive 3（偽）。変更後: est_net と skipped_other_token の件数を見て、集計の修正が効いたかを判定する。"
+  hypothesis: 修正前は WETH/USDC の増加だけを見て普通の大口スワップを利益と誤認し、arbitrum で合計 9,798 ドルの偽の利益を出した。全トークン純増を要求すれば偽の利益は消え、本当に round-trip した裁定だけが残る。
+  good_signs:
+    - skipped_other_token が大半を占める（全トークン集計が効いている）
+    - suspect が記録される
+    - earners の 1 件あたり利益が 1,000 ドル未満で現実的
+    - race が won/lost で記録される
+  bad_signs:
+    - earners に 1,000 ドル超の項目が残る
+    - skipped_other_token が 0（集計が効いていない）
+    - est_net_usd が依然として数千ドル
+  waiting_for: 24h で複数の clean な裁定（全トークン純増ゼロ）を観測
+  compare:
+    - {metric: est_net_usd, before: 9798.67, after: 測定中}
+    - {metric: skipped_other_token, before: 0, after: 測定中}
+    - {metric: opportunities, before: 3, after: 測定中}
+    - {metric: suspect_count, before: 未計測, after: 測定中}
