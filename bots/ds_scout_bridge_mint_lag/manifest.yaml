@@ -1,0 +1,18 @@
+name: ds_scout_bridge_mint_lag
+kind: scout
+template: bridged-asset-lag
+interval_sec: 1800
+enabled: true
+source: notes/sources/nomipoyo.md
+what: 新 L2 で 0x0 からの Transfer（mint）で作られたブリッジ資産の薄いプール価格を ethereum の同名トークンと比べ、ずれ 1% 以上のプールで Swap している送信者を notes/earners 用に記録する scout（研究レーン、読み取りのみ）
+expectation:
+  expect: ずれ 1% 以上のプールが 1 件以上見つかり、そのプールの Swap 送信者が earners に 1 人以上上がる
+  good: pools_total >= 1 かつ earners_count >= 1（evidence_tx が各 2 件以上、または 1 件でも count_24h 2 以上）
+  bad: pools_total == 0 が 3 回続く、または errors が 15 を超え続ける
+  waiting: unichain・sonic・mantle の直近 300 ブロックで 0x0 からの mint と、ずれプールの Swap が観測されること
+  compare:
+    - pools_total
+    - earners_count
+    - dev_pct_max
+    - u_earner_verify の checked / plausible / copyable の増分
+    - 既存 ds_scout_bridged_lag / ds_scout_bridged_lag_l2 の earners_count との重複
