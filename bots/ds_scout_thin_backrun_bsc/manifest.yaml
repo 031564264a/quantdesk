@@ -1,0 +1,31 @@
+name: ds_scout_thin_backrun_bsc
+kind: scout
+version: 1
+interval_sec: 600
+enabled: true
+template: thin-pool-backrun
+chain: bsc
+lane: research
+description: >
+  BSC の PancakeSwap V2 系プールで、直近の小窓（15→8→4 ブロック）の Swap ログを読み、
+  同一ブロック・同一プールに反対方向の Swap が続けて入った薄いプールの歪み直後を
+  バックランしたアドレスを検出する scout。推定利益＝出力トークンの実価格評価−入力トークンの
+  実価格評価−推定ガス。成果は earners として返し、notes/earners/ に記録させる。
+expectation:
+  target: BSC の薄い PancakeSwap V2 系プールでの同一ブロック内バックラン実行者
+  good_sign:
+    - swaps_scanned > 0
+    - earners_count >= 1
+    - est_net_usd > 0 のアドレスが 1 件以上
+    - window_blocks が 4 以上で errors が 0
+  bad_sign:
+    - errors が毎回 1 以上（getLogs が小窓でも取れない）
+    - swaps_scanned が 0 のまま 6 回連続
+    - earners_count が 0 のまま 6 回連続
+  waiting_for: BSC の Swap ログが 15 ブロック窓で取得でき、同一ブロック・同一プールに反対方向の Swap が現れること
+  compare:
+    - errors
+    - swaps_scanned
+    - candidates
+    - earners_count
+    - est_net_usd
