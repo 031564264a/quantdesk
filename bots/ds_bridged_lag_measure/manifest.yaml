@@ -1,0 +1,14 @@
+name: ds_bridged_lag_measure
+enabled: true
+interval_sec: 1800
+template: bridged-asset-lag
+paper: true
+summary: ブリッジ資産（USDC.e / USDbC）のプール価格が本拠地（USDC=$1）から往復費用を超えて乖離するかを、オンチェーン残高と実測ガスで測る。
+earner_evidence: notes/sources/nomipoyo.md（bridged-asset-lag 型）; notes/earners/sonic-0x63b7028a.md（Sonic 0x63b7028a… が 0x5543c6176feb9b4b179078205d7c29eea2e2d695 の swap(0xa026383e) で wS↔USDC.e を 21 件・71.4% プラス）
+chains: [sonic, optimism, arbitrum, polygon, avalanche, base]
+expectation:
+  expected: 6チェーン・最大12プールの観測で、乖離が往復費用（スワップ 0.3%＋ブリッジ 10bps＋固定 0.10 ドル＋L2 ガス）を超える機会が 24 時間に 1 回以上出る
+  good_sign: opportunities >= 1 かつ positive >= 1 かつ est_net_usd > 0（best_gap_bps が 100bps 以上）
+  bad_sign: opportunities 0 が 24 時間続く、または opportunities は出るが est_net_usd が 24 時間ずっと負（乖離が往復費用に届かない）
+  waiting_for: Sonic の USDC.e/wS など薄いプールで、実測の往復費用を上回る乖離（主にブリッジ資産が安い側）が観測されること
+  compare_metric: 変更前（単位なし）= opportunities 0 / positive 0 / est_net_usd 0 / best_gap_bps 0。変更後は同じ 4 指標を 24 時間で比べる。
