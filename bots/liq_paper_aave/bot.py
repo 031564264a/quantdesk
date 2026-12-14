@@ -93,7 +93,10 @@ def multicall(chain, calls):
             i += n
         except RuntimeError as e:
             msg = str(e).lower()
-            if n > 10 and any(w in msg for w in ("413", "too large", "payload", "gas", "limit", "size")):
+            # 12-14 13:20：「limit」は rate limit（混雑）にも当たり、混雑のたびに半分→最小 12 件まで縮んで
+            # Arbitrum（7万人）の1周が終わらなくなっていた疑い。大きさが原因のエラーだけで縮める。
+            if n > 10 and any(w in msg for w in ("413", "too large", "payload", "out of gas", "gas required", "size")) \
+                    and "rate" not in msg:
                 MC_SIZE[chain] = n // 2
                 continue
             raise

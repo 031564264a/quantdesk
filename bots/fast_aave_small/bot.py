@@ -127,7 +127,15 @@ class Chain(threading.Thread):
             if self.back <= floor:
                 break
             lo = max(floor, self.back - self.c["log_chunk"])
-            for lg in get_logs(self.n, self.c["pool"], T_BORROW, lo, self.back - 1):
+            try:
+                got = get_logs(self.n, self.c["pool"], T_BORROW, lo, self.back - 1)
+            except RuntimeError as e:
+                # 12-14 13:20：Optimism は無料の提供元が過去ログを archive として断り（publicnode -32602）、
+                # 遡りが毎回例外→借り手 0 のまま errors 306/307 ブロック。遡りを諦めて新しい分だけで見張る。
+                self.s["backfill_stopped"] = str(e)[:120]
+                self.back = floor
+                break
+            for lg in got:
                 self.users.add("0x" + lg["topics"][2][-40:].lower())
             self.back = lo
         self.s["borrowers"] = len(self.users)
