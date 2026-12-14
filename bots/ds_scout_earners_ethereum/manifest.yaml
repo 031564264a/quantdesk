@@ -1,0 +1,25 @@
+name: ds_scout_earners_ethereum
+kind: scout
+chain: ethereum
+interval_sec: 1800
+enabled: true
+template: bot-tx-forensics
+why: |
+  Ethereum 本体には DeepSeek の earners scout が無く、notes/earners の ethereum 記録は u_scout_tx_earners の 1 件（推定 5894 ドル/日で水増しの疑い）だけ。
+  bot-tx-forensics の手順で、Uniswap V2/V3 の主要 4 プールの Swap ログから recipient を束ね、receipt の ERC20 純増×llama 実価格−実測ガスで 1 本ずつ利益を出し、20 件以上（24h 換算）・プラス率 7 割以上・純益プラスの相手だけを notes/earners に書く。
+expectation:
+  target: Ethereum mainnet の反復スワップで利益を出している送信者/契約を notes/earners に記録する
+  good: 評価 4 件以上・プラス率 0.75 以上・24h 換算純益 1 ドル以上の earners が 1 件以上出る
+  bad: earners 0 件が 3 回続く、または errors が 5 件以上/回
+  waiting_for: u_earner_verify が receipt で検証し plausible になること
+  metrics:
+    - name: earners_count
+      before: 0
+      after: '>=1'
+    - name: evaluated_txs
+      before: 0
+      after: '>=4'
+    - name: errors
+      before: 0
+      after: '<=4'
+  compare: 変更前は ds の ethereum earners scout が無く earners_count 0。変更後は earners_count・evaluated_txs・errors を 3 回の中央値で比べる。
