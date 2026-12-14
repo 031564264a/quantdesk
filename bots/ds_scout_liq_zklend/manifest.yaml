@@ -1,0 +1,23 @@
+name: ds_scout_liq_zklend
+kind: scout
+lane: research
+interval_sec: 1200
+chains: [linea, scroll, mantle, blast, zksync, base]
+method: >
+  Aave V3 互換の LiquidationCall(address,address,address,uint256,uint256,address,bool) を topic0 のみで読み、
+  liquidator ごとにまとめる scout。純益 = 担保額×価格 − 債務額×価格 − 実測ガス（gasUsed×effectiveGasPrice×ネイティブ価格）。
+  価格は coins.llama.fi。プール住所は絞らないので ZeroLend などどのフォークでも拾う。
+  既存の liq_priority_chains（hyperevm/katana/hyperliquid）とはチェーンが重ならない。
+expectation:
+  goal: "ZeroLend 系で実際に清算して稼いでいる liquidator を見つけ notes/earners に残す"
+  good:
+    - "earners が1件以上（count_24h>=2 かつ est_profit_usd_24h>0.05）"
+    - "errors<=2、scanned で6チェーン中4以上が logs>=1"
+    - "base で約定清算を見つけ、est_profit_usd_24h を実価格で説明できる"
+  bad:
+    - "errors>=20（getLogs 上限や価格欠損で大半が数えられない）"
+    - "3回連続で earners 空 かつ 全チェーン logs==0"
+  waiting_for: "ZeroLend 各チェーンで HF<1 になった借り手が清算されること"
+  metrics:
+    before: "notes/earners に ZeroLend 系の清算者の項が無い（記録ゼロ）。既存清算scoutはerrors数十で窓取得に失敗"
+    after: "earners 件数 / 合計 est_profit_usd_24h / errors 数 / scanned の logs 合計"
