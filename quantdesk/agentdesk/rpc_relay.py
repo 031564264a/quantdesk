@@ -309,6 +309,7 @@ def build_router(cfg: dict) -> Router:
     ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"]) for d in rc["providers"]]
     ps += providers_from_chains(ps)
     ps += providers_from_public(ps)
+    ps = [p for p in ps if p.resolved_url()]   # 19:15：キーが入っていない提供元（Infura・Ankr・Chainstack など）は使わない
     return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
 
 

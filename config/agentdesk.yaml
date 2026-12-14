@@ -77,6 +77,38 @@ rpc:
     - {name: ink_pub0, chains: [ink], url: "https://rpc-gel.inkonchain.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: ink_pub1, chains: [ink], url: "https://ink-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_ink, chains: [ink], url: "${DRPC_INK_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
+    # 2026-12-14 19:15 オーナーが登録（無料枠）。キーは Secrets Manager の quantdesk/rpc：INFURA_KEY・ANKR_KEY・CHAINSTACK_BASE_URL（start_relay.sh が各チェーンの URL を作る）
+    # Infura Core：1日 300 万クレジット・毎秒 500 クレジット（1 回 約 80 クレジット → 1 日 約 3.7 万回）。過去ブロックも同じ値段なので research にも使う
+    - {name: infura_ethereum, chains: [ethereum], url: "${INFURA_ETHEREUM_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_arbitrum, chains: [arbitrum], url: "${INFURA_ARBITRUM_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_base, chains: [base], url: "${INFURA_BASE_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_optimism, chains: [optimism], url: "${INFURA_OPTIMISM_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_polygon, chains: [polygon], url: "${INFURA_POLYGON_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_avalanche, chains: [avalanche], url: "${INFURA_AVALANCHE_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_bsc, chains: [bsc], url: "${INFURA_BSC_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_linea, chains: [linea], url: "${INFURA_LINEA_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_scroll, chains: [scroll], url: "${INFURA_SCROLL_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_zksync, chains: [zksync], url: "${INFURA_ZKSYNC_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_mantle, chains: [mantle], url: "${INFURA_MANTLE_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_celo, chains: [celo], url: "${INFURA_CELO_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    - {name: infura_unichain, chains: [unichain], url: "${INFURA_UNICHAIN_URL}", rps: 2, monthly: 90000, lanes: [paper, research]}
+    # Ankr Freemium：月 2 億 API クレジット（EVM は 1 回 200 → 月 約 100 万回）・全体で毎秒 30 回
+    - {name: ankr_ethereum, chains: [ethereum], url: "${ANKR_ETHEREUM_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_arbitrum, chains: [arbitrum], url: "${ANKR_ARBITRUM_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_base, chains: [base], url: "${ANKR_BASE_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_optimism, chains: [optimism], url: "${ANKR_OPTIMISM_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_polygon, chains: [polygon], url: "${ANKR_POLYGON_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_avalanche, chains: [avalanche], url: "${ANKR_AVALANCHE_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_bsc, chains: [bsc], url: "${ANKR_BSC_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_gnosis, chains: [gnosis], url: "${ANKR_GNOSIS_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_scroll, chains: [scroll], url: "${ANKR_SCROLL_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_zksync, chains: [zksync], url: "${ANKR_ZKSYNC_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_linea, chains: [linea], url: "${ANKR_LINEA_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_mantle, chains: [mantle], url: "${ANKR_MANTLE_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_celo, chains: [celo], url: "${ANKR_CELO_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    - {name: ankr_fantom, chains: [fantom], url: "${ANKR_FANTOM_URL}", rps: 3, monthly: 70000, lanes: [paper, research]}
+    # Chainstack Developer：月 300 万リクエスト・毎秒 25 回・ノード 1 つ → Base（速い bot が一番多いチェーン）
+    - {name: chainstack_base, chains: [base], url: "${CHAINSTACK_BASE_URL}", rps: 15, monthly: 3000000, lanes: [live, paper]}
     - {name: fantom_pub0, chains: [fantom], url: "https://fantom-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: fantom_pub1, chains: [fantom], url: "https://rpcapi.fantom.network", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_fantom, chains: [fantom], url: "${DRPC_FANTOM_URL}", rps: 5, monthly: 3000000, lanes: [paper]}
