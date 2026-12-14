@@ -1,0 +1,17 @@
+name: ds_scout_bridged_lag_l2
+kind: scout
+template: bridged-asset-lag
+interval_sec: 1200
+enabled: true
+chains: [base, optimism, arbitrum, linea, scroll]
+lane: research
+caller: ds_scout_bridged_lag_l2
+why_events:
+  - 'Transfer(from=0x0) ログ: ブリッジで mint された資産（bridged asset）の検出'
+  - '対象プールの Swap(v2/v3) ログと、その取引の receipt: 送信者・呼び出し先のトークン純増の実測'
+expectation:
+  expectation: '0x0 から mint された資産のプールで、本拠地比の価格ずれと、それで稼いでいる送信者アドレスが notes/earners に載る'
+  good: 'earners_count >= 1 かつ est_profit_usd_24h > 0 のアドレスが 1 件以上、かつ priced_swaps >= 5'
+  bad: 'chains_err >= 3、または 3 回連続で priced_swaps == 0、または errors >= 20'
+  waiting_for: '中継 research レーンの base/optimism/arbitrum/linea/scroll の eth_getLogs（Transfer / Swap）が通り、dexscreener の tokens / search が引けること'
+  metrics_before_after: [earners_count, priced_swaps, chains_ok, chains_err, errors]
