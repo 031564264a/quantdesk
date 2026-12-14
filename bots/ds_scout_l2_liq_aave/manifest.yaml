@@ -1,27 +1,32 @@
 name: ds_scout_l2_liq_aave
 kind: scout
 owner: deepseek
+chains: [arbitrum, optimism, base, polygon]
+lane: research
 interval_sec: 1800
 enabled: true
-lane: research
-chains: [arbitrum, base, optimism, polygon]
-purpose: >
-  L2 の Aave v3 清算（LiquidationCall）を research レーンで読み、繰り返し清算して
-  利益を出している liquidator（送信者・呼び出し先）を earners として記録する調査単位。
-  ファイル書き込みはせず runner の state だけに保存する。
-change:
-  before: 単位が bots/ 配下に state.json を書いて PermissionError（qdbot は書き込み不可）
-  after: state dict だけを使い、getLogs を CHUNK ブロックに分割して errors を減らす
-  compare: errors（前 4 → 0 目標）、analyzed（前 0 前後 → 3 回連続で >0）、earners 件数
+mimics:
+  note: notes/earners/mode-0x96fc3ca1.md
+  address: "0x96fc3ca1450338ee301115f05fcfc0b91b56ae80"
+  call_target: "0x04c3f4c9b12b1041b2fd2e481452e7c861fe1ff8"
+  method: "LiquidationCall（Aave 型の清算）を繰り返す liquidator。報酬＝担保の清算ボーナス"
+what_it_reads:
+  - "eth_getLogs topics=[LiquidationCall] を Aave v3 Pool アドレスに限定（arbitrum/optimism/polygon=0x794a61358D6845594F94dc1DB02A252b5b4814aD、base=0xA238Dd80C259a72e81d7e4664a9801593F98d1c5）"
+  - "清算 tx の receipt（liquidator を出入りする ERC20 Transfer の純増）と gasUsed×effectiveGasPrice"
+  - "価格は coins.llama.fi（* .llama.fi のみ）"
+guardrails:
+  - "送信・署名・鍵・OS 操作なし。書き込みは runner が渡す state のみ（ファイルを作らない）"
+  - "RPC は http://127.0.0.1:8545/research/<chain> のみ、X-QD-Caller: ds_scout_l2_liq_aave"
+  - "他人の取引への割り込み・脆弱性の悪用・オラクル操作をしない"
+overlap:
+  - "ds_scout_liq_aave_wide / ds_scout_liq_aave_alt / ds_scout_liq_newchains とはチェーンを分ける（この単位は arbitrum・optimism・base・polygon の Aave v3 だけ）"
+fix_2026_12_14_0920:
+  before: "errors 4、bots/ds_scout_l2_liq_aave/state.json への PermissionError、events_24h 1、analyzed 0"
+  changed: "ファイル書き込みを廃止（state だけ）／チェーン別の窓とチャンク分割（失敗したら半分にして上限を state.chunk に記憶）／receipt の全 ERC20 純増で計算／エラーの中身を errors_detail に出す"
+  after_expected: "errors 0〜1、receipt を読んだ清算の数 analyzed≥1、earners が実額で出る"
 expectation:
-  good:
-    - analyzed > 0 が 3 回連続し、earners に同一アドレスが 24h で 2 回以上現れる
-    - est_profit_usd_24h がガス代の 3 倍を超えるアドレスが 1 件以上
-    - errors が 0 に戻る（ファイル書き込みバグの解消確認）
-  bad:
-    - errors が runs の半分を超える
-    - analyzed が常に 0（窓・Pool アドレス・topic の不一致）
-    - PermissionError など書き込み系のエラーが再発
-  waiting_for:
-    - Aave v3 の清算が L2 で起きる（数時間に 1 件程度）
-  compare_metric: [errors, analyzed, earners 件数]
+  metric: "errors、analyzed（receipt を読んだ清算数）、earners の count_24h と est_profit_usd_24h（実測の下限）"
+  good: "errors 0〜1 かつ analyzed≥1 の回が2回続き、同じ liquidator が 24h で 3 回以上出る"
+  bad: "errors≥5、または analyzed=0 が3回続く、または est_profit_usd_24h が全て 0.001 ドル未満"
+  waiting: "24h で同一 liquidator が3回以上・est_profit_usd_24h≥0.05 ドル（実測）。出たら liq_paper の追加市場（arbitrum/optimism/base/polygon）としてまねる候補にする"
+  compare: "前回 09:15 の errors 4 / analyzed 0 / events_24h 1 → 次回の errors・analyzed・events_24h・est_net_usd"
