@@ -1,0 +1,23 @@
+name: ds_sonic_0c56_copy_swap
+interval_sec: 1800
+enabled: true
+template: copy-swap
+source_earner: notes/earners/sonic-0x0c56d614.md
+chain: sonic
+caller_header: ds_sonic_0c56_copy_swap
+expectation:
+  expected: "sonic-0x0c56d614 は 45 件/日・+1.75 USD・positive 48.9%。1 件あたりは ±0.5 USD に収まり、機会は 1 日 20〜50 件。"
+  good_signs:
+    - "opportunities >= 10 / 日"
+    - "est_net_usd が −941 ドルのような桁違いを出さず ±10 ドル以内"
+    - "sim_ok >= 1（当方アドレスの eth_call が 1 回でも成功）"
+    - "errors < 3 / run"
+  bad_signs:
+    - "24 時間で opportunities = 0 のまま"
+    - "errors が増え続ける（getLogs 失敗・eth_call 失敗）"
+    - "1 件あたり net_usd が 1000 ドル超（decimals の換算ミス）"
+  waiting_for: "actor の tx を 10 件以上観測し、監視アドレス（OWN）の eth_call で 1 回でも成功する（1A の前進条件）"
+  compare:
+    before: "ds_sonic_63b7_owncall の推定 −941.37 ドル（decimals 混在の誤計算）、ds_sonic_copy_swap_63b7 の −3.78 ドル（decimals 不明）"
+    after: "本単位の 1 件あたり net_usd・est_net_usd 累計・sim_ok 率・errors"
+    metric: "1 件あたり net_usd の妥当性（±10 ドル以内）と sim_ok 率（0 → 1 以上）"
