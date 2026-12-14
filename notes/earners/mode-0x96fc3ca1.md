@@ -1,4 +1,4 @@
-# mode 0x96fc3ca1450338ee301115f05fcfc0b91b56ae80（scout: ds_scout_liq_emerging、2026-12-14 11:31 JST 更新）
+# mode 0x96fc3ca1450338ee301115f05fcfc0b91b56ae80（scout: ds_scout_liq_emerging、2026-12-14 11:33 JST 更新）
 
 - 手口：清算(LiquidationCall)を繰り返す liquidator。利益＝receipt の liquidator 宛 ERC20 Transfer 純増×価格−実測ガス（呼び出し先 0x04c3f4c9b12b1041b2fd2e481452e7c861fe1ff8）
 - 直近24時間：20 回、推定利益 0.0453 ドル、平均ガス代 0.00061 ドル
