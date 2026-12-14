@@ -1,7 +1,7 @@
-# mantle 0x71e0ea4c1f09fbb08874d525ebba25200696dece（scout: ds_scout_liq_aave_alt、2026-12-14 20:30 JST 更新）
+# mantle 0x71e0ea4c1f09fbb08874d525ebba25200696dece（scout: ds_scout_liq_newchains、2026-12-14 20:50 JST 更新）
 
-- 手口：清算(LiquidationCall)を繰り返す liquidator。利益＝担保受取量×llama 実価格−債務返済量×同実価格−実測ガス（receipt の gasUsed×effectiveGasPrice）（呼び出し先 0x71e0ea4c1f09fbb08874d525ebba25200696dece）
-- 直近24時間：83 回、推定利益 -8.1773 ドル、平均ガス代 0.108406 ドル
+- 手口：Aave 互換プールの liquidationCall（LiquidationCall を topics=4/data=4 と確認して復号）（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
+- 直近24時間：1320 回、推定利益 -151.71 ドル、平均ガス代 0.122816 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x8649cba00ebaa7848f69997d85423d7bdc7343bd4866082db204ebbb2e86f9e9, 0x8649cba00ebaa7848f69997d85423d7bdc7343bd4866082db204ebbb2e86f9e9
-- 出典：scout 単位 ds_scout_liq_aave_alt の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 証拠の取引：0x3413acdc856f444920e6066c7cca9653db4a894390a7022de5ba771b4f10b7ce
+- 出典：scout 単位 ds_scout_liq_newchains の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
