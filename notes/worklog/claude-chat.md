@@ -46,3 +46,5 @@
 - 13:05 オーナー指示「反応を 0.5 秒以内に」：fast_morpho_base（Morpho Base、0.25 秒ごとに新ブロックを確認し、見張り最大250人を Multicall3 で一度に判定）を追加。中継に X-QD-Fresh ヘッダ（2 秒キャッシュを使わない）。反応時間と won/tie/lost を stats に出す。
 - 13:15 オーナー指示「全て改善、本番で動かしましょう」：全取引の流し見 u_scout_tx_earners を追加（builder の harvest が notes/earners に書く）。live-release の条件に 1A（失敗しても損がガス代だけなら、同じ取引の eth_call で3回プラス）を追加。objective と問題台帳（P9・P10）を更新。
 - 13:20 オーナー指示：一過性の手口は回数にこだわらず、同じ取引の eth_call でプラスになった時点で本番に採用（live-release 1A を「3回」→「1回」に）。
+- 13:30 オーナー指示：Codex を作り手に追加（agents_cx/builder.py、bots/cx_*、毎時20・45分）。qdbot の runner が cx_* も動かす。cx_* は Opus が判定。
+- 13:40 オーナー指示「見回りで残りものしか見えない問題も改善、記事どおりに」：fast_aave_small（Aave v3 の小口 20〜5,000 ドル、Base・Arbitrum・Optimism・Polygon、新しいブロックで 0.5 秒以内に判定、won/tie/lost を記録）を追加。見回り型は比較のため残し、fast が上回ったら止める。
