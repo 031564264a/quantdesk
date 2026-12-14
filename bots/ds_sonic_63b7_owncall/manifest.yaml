@@ -1,0 +1,24 @@
+name: ds_sonic_63b7_owncall
+interval_sec: 300
+template: thin-pool-backrun
+evidence:
+  - notes/earners/sonic-0x63b7028a.md
+  - notes/sources/nomipoyo.md
+earner:
+  chain: sonic
+  address: "0x63b7028a28b04f5aedd1406718880177e695b220"
+  contract: "0x5543c6176feb9b4b179078205d7c29eea2e2d695"
+  function: "swap (selector 0xa026383e)"
+  pool: "0x324963c267c354c7660ce8ca3f5f167e05649970"
+  verdict: "本物と確認済み（u_earner_follow: plausible・copyable, 21 tx, +4.83 USD, プラス 71%）"
+expectation:
+  hypothesis: >-
+    copyable の sonic-0x63b7028a の swap と同じ calldata をこちらのアドレス（0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3）で eth_call し、
+    プール 0x324963... の実レート（getReserves・0.3% 手数料）・llama の WS/USDC 実価格・receipt の実測ガス（gasUsed×effectiveGasPrice）で
+    「今コピーしたら」の純益を出せる。本人アドレスの receipt の受取差分はこちらの純益に使わない（P35）。
+  good: "opportunities が 5/時 以上 かつ positive が 1 以上（または sim_ok の理由が残高不足以外と確認できる）"
+  bad: "errors が 3 連続、または opportunities が 0 のまま 24 時間（earner の新規 swap が来ない/プールが V2 型でない）"
+  waiting: "sonic-0x63b7028a の新しい swap（24 時間に約 20 回）と u_earner_verify の再判定、プールの getReserves 対応の確認"
+  metrics:
+    before: {opportunities: 0, positive: 0, est_net_usd: 0.0, sim_ok: 0, errors: 0}
+    compare: [opportunities, positive, est_net_usd, sim_ok, errors]
