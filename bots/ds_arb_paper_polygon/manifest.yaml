@@ -3,42 +3,35 @@ kind: unit
 chain: polygon
 interval_sec: 300
 enabled: true
-rpc_lane: paper
-entrypoint: unit.py
-caller_header: ds_arb_paper_polygon
-sends_transactions: false
-owner_note: >-
-  判定役（ChatGPT, 2026-12-14）の『DeepSeek への指示 2』の修正。固定 0.45 ドルと
-  固定 30 万/45 万ガスを実値（QuoterV2 の gasEstimate、eth_gasPrice、POL 実価格、V3 fee tier
-  + QuickSwap V2 0.3% の手数料）に置き換え、0.5 USDC の送信なし eth_call と
-  detect_block / winner_block / race を記録する。
+mimics:
+  notes:
+    - notes/earners/polygon-0xafd2e429.md
+    - notes/earners/polygon-0xb747a8d8.md
+  addresses:
+    - "0x25a4b842cb200e9148ff5a11babf80488c8d8b07"
+    - "0xcea0bb7dc9c3ec45036642153360cf179702019c"
+  methods:
+    - "selector 0xd9f0f7f5（関数名は未確認。u_earner_verify / Opus が確かめる）"
+    - "selector 0x2f139e4f（同上）"
+  ours: "V2 型 DEX 2 社の getAmountsOut 実見積もりによる往復（買い DEX×売り DEX の両順）"
 expectation:
-  what: >-
-    USDC/WPOL と USDC/WETH で、Uniswap V3 QuoterV2 と QuickSwap V2 router の 100 USDC
-    見積もりの差（USD 換算）が、実測ガス（同一経路の gasEstimate×2脚×gasPrice×POL実価格）
-    ＋往復のスワップ手数料を上回る瞬間があるか。
-  good_sign: >-
-    positive が 1 以上、かつ best.net_usd が 0 より大きく、quoters_revert より quoters_ok が
-    十分多い（見積もりが安定して取れている）。small_eth_call_ok が small_eth_call_revert を上回る。
-  bad_sign: >-
-    unevaluated が opportunities の半分を超える（gas_unpriced / no_price / time_budget が多い）、
-    suspect が 1 件以上（価格差が壊れている）、quoters_revert が quoters_ok を上回る。
-  waiting_for: >-
-    Uniswap V3 と QuickSwap V2 の同時点で 100 USDC の価格差が、手数料込みの純益で
-    プラスになる block が観測されること（乾いた市場では 0 のまま）。
-  compare:
-    before: >-
-      固定 0.45 ドル・固定 30 万/45 万ガス。未評価が区別されず、gas_src も無い。
-      race/detect_block/winner_block は出していない。
-    after: >-
-      gas_units（QuoterV2 gasEstimate×2）・gas_usd（eth_gasPrice×POL 実価格）・
-      fee_usd・net_usd を機会ごとに出し、gas_unpriced / no_price / time_budget を
-      unevaluated として数える。quoters_ok / quoters_revert、small_eth_call_ok / revert、
-      detect_block / winner_block / race を返す。
-    metrics:
-      - net_usd（best と合計）
-      - positive / opportunities
-      - unevaluated（gas_unpriced, no_price, time_budget の内訳）
-      - quoters_ok / quoters_revert
-      - small_eth_call_ok / small_eth_call_revert
-      - suspect 件数
+  expected: |
+    同ブロックで 12 経路（2 DEX の順序 2 × 中間 3 トークン × 100 USDC 1 本）を実見積もりする。
+    大半は往復でマイナス。プラスが出るのは 1 回 0〜2 経路、額は 0.01〜数ドル程度と見込む。
+    0.5 USDC はガス（ポリゴンで概ね 0.001〜0.01 ドル）に負けてほぼマイナスになる見込み。
+  good_signs:
+    - "best_net_usd_100 がガス代を引いてもプラスで、3 回連続して同じ (buy, sell, mid) に出る"
+    - "opportunities > 0 かつ quotes_fail が 0（ルーターのアドレスが生きている）"
+    - "errors 0 で pol_usd と usdc_usd が取れる（値が実測）"
+  bad_signs:
+    - "opportunities 0 が続く（getAmountsOut が通らない＝アドレス誤り）"
+    - "best_net_usd_100 が常にマイナス（エッジが無い）"
+    - "est_net_usd が一度もプラスにならないまま 24 時間"
+  waiting_for:
+    - "u_earner_verify が polygon 0xafd2e429 / 0xb747a8d8 の関数を本物と確認する"
+    - "原子性を確かめられる手段（同一往復の eth_call）が用意される"
+  compare_metrics:
+    - "記録済みベースライン +15.284118 ドル（2 件・未確認）→ 実見積もりでの best_net_usd_100"
+    - "verified false→true（原子性の確認ができるまで false のまま）"
+    - "quotes_fail の増分（ルーターの生死）"
+    - "errors の増分と pol_usd の取得可否"
