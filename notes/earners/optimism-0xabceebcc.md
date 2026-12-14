@@ -1,7 +1,7 @@
-# optimism 0xabceebcc89004cef61c614b72afe5b12d71b0149（scout: ds_scout_dex_swap_optimism、2026-12-14 08:34 JST 更新）
+# optimism 0xabceebcc89004cef61c614b72afe5b12d71b0149（scout: ds_scout_forensics_optimism、2026-12-15 07:50 JST 更新）
 
-- 手口：同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+USDC 純増（実 Transfer 集計、実測ガス差引後）がプラスの主体（アトミック裁定/MEV の疑い）（呼び出し先 None）
-- 直近24時間：5 回、推定利益 0.0001 ドル、平均ガス代 7e-06 ドル
+- 手口：Swap tx の呼び出し先トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x03800000 → 呼び出し先 0xabceebcc89004cef61c614b72afe5b12d71b0149（pool 0xc858a329bf053be78d6239c4a4343b8fbd21472b）（呼び出し先 0xabceebcc89004cef61c614b72afe5b12d71b0149）
+- 直近24時間：1152 回、推定利益 0.3265 ドル、平均ガス代 4.7e-05 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x380b099967985b4d80be92c93edca60a45908154c189e4e066fb965f9980b91d, 0x84cdf3ef0965a1a9d116786c7bb2b3711025ade1510f1c1fec19a5fb3fd2a429, 0xc1121e83361f1be878ab939f8857ec94181ea6a66d3860ba6981c7c62fc15e05
-- 出典：DeepSeek の scout 単位の自動記録（判定役 Opus が確かめる前の数字）
+- 証拠の取引：0x143592ef5c04780309e82836b9bf7ebe963ea2e2f068e2c873ebcd7d456adbd6, 0x88a3d18709733162393873396c90778148b2abfd141f6f22d7a4fa98bb5d42df, 0x6b309f4f0974077728d20d584e5e050912899b991e23c7311f8565ea0a1ff729, 0x88fb79840a29307ca527d4f6b69253270f2c825714465ae28287c4f2b2e76667
+- 出典：scout 単位 ds_scout_forensics_optimism の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
