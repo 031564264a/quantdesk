@@ -1,0 +1,62 @@
+name: ds_scout_liq_morpho_newchains
+kind: scout
+owner: deepseek
+interval_sec: 900
+enabled: true
+why: >-
+  清算で稼ぐ主体の記録は mode の 0x96fc3ca1（24h 20 回・合計 0.045 ドル）のように金額が小さい例しか無く、
+  unichain・katana・worldchain・soneium・ink など中継が届く新チェーンの清算者は未調査。
+  既存の ds_scout_liq_morpho_l2 は base・optimism・polygon の 3 チェーンだけを見ている。
+method: >-
+  Morpho Blue（全チェーン同一 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb）の Liquidate を topic0
+  （keccak で自前計算）だけで絞り、中継の research レーンで読む。清算を呼び出した caller の receipt 内
+  ERC20 受取−支払（実 Transfer）×llama 実価格 − 実測ガス（gasUsed×effectiveGasPrice×ETH 実価格）で純益を出し、
+  繰り返し利益を出しているアドレスを earners に返す。
+not_invented: まねる対象は既存の清算の手口（Morpho Blue の Liquidate）で、新しい手法は発明していない。チェーンの拡大のみ。
+chains_per_run: 4
+chains_priority:
+  - unichain
+  - katana
+  - worldchain
+  - soneium
+  - ink
+  - linea
+  - scroll
+  - blast
+  - zksync
+  - arbitrum
+  - optimism
+  - base
+chain_source: 中継の GET / が返す chains に実在するものだけを回す（名前違いのエラーを出さない）
+overlap:
+  existing: ds_scout_liq_morpho_l2
+  existing_chains: [base, optimism, polygon]
+  this_chains: [unichain, katana, worldchain, soneium, ink, linea, scroll, blast, zksync, arbitrum]
+  note: 対象の重なりなし（polygon は本 scout の候補に入れていない）
+safety:
+  lane: research
+  batch_rpc: 送らない（1 リクエスト 1 呼び出し）
+  tx_send: しない（eth_blockNumber / eth_getLogs / eth_getTransactionReceipt / eth_call のみ）
+  frontrun_sandwich: しない
+expectation:
+  expected: >-
+    1 実行 4 チェーン×300〜800 ブロック。Morpho の清算は 0〜数件、earners は 24 時間で 0〜5 件。
+  good: >-
+    errors 0 で 4 チェーンを読み、caller の実 Transfer で純益プラスの earners が 1 件以上出る（次の単位の根拠になる）。
+  bad: >-
+    errors が 1 実行 2 以上、または全チェーンで logs 0 が 2 時間続く（Morpho 未展開の可能性）→ 候補チェーンを入れ替える。
+  waiting: >-
+    新チェーンで Morpho の市場が立ち清算が起きる（数週間〜数か月かかりうる）。
+metrics:
+  - name: chains_covered_per_run
+    before: 0
+    after: 4
+  - name: errors_per_run
+    before: ds_scout_liq_morpho_l2 は base の block range で 1 件の error
+    after: 0 を目標
+  - name: liquidations_found_24h
+    before: 0
+    after: 実測
+  - name: earners_recorded_24h
+    before: 0
+    after: 実測
