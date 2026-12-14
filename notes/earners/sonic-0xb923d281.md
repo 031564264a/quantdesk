@@ -1,4 +1,4 @@
-# sonic 0xb923d281f6e508dd1aead4d73803e6aa17405dba（scout: ds_scout_bridged_lag_sonic、2026-12-15 07:57 JST 更新）
+# sonic 0xb923d281f6e508dd1aead4d73803e6aa17405dba（scout: ds_scout_bridged_lag_sonic、2026-12-15 07:58 JST 更新）
 
 - 手口：bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC.e 正味増減（Transfer × DefiLlama 実価格）−ガス概算 0.0003 USD。実行者。窓 900 ブロック（呼び出し先 0x12e66c8f215ddd5d48d150c8f46ad0c6fb0f4406）
 - 直近24時間：13 回、推定利益 9585.8854 ドル、平均ガス代 0.0003 ドル
