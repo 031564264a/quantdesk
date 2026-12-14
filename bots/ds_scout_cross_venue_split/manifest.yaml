@@ -1,0 +1,15 @@
+name: ds_scout_cross_venue_split
+kind: scout
+template: cross-venue-split
+interval_sec: 900
+enabled: true
+source: notes/sources/nomipoyo.md
+why: 同一銘柄のDEX間・チェーン間の価格差をdexscreenerとresearchレーンで測るscout。CEXは使わない。
+expectation:
+  expected: 'USDC/USDT/DAI/WETHで0.4%以上の価格差が1件以上見つかる'
+  good_sign: 'opportunities > 0 かつ positive >= 1'
+  bad_sign: 'pairs_seen < 4 または opportunities == 0 が3回連続'
+  waiting_for: '流動性5万ドル以上の同一銘柄プールが2チェーン以上で取得できること'
+  compare_before_after: 'opportunities, est_net_usd, positive, errors, max_spread_pct, pairs_seen, chains_seen'
+  before: '新規（なし）'
+  after_metric: '初回実行の opportunities と positive、pairs_seen、max_spread_pct'
