@@ -1,0 +1,21 @@
+name: cx_bsc_follow_replay
+mode: paper
+enabled: true
+interval_sec: 600
+chain: bsc
+strategy: confirmed_swap_replay
+atomic: false
+earner_note: notes/earners/bsc-0x0a7832d7.md
+earner_address_prefix: '0x0a7832d7'
+target_address_prefix: '0x2fba633d'
+selector: '0x4b3499cb'
+evidence_source: 'P32 and notes/judge/latest.md 2026-12-15 03:17 JST'
+priced_txs: 50
+positive_share: 0.72
+observed_net_sum_usd: 30.57
+max_observed_input_usd: 300
+max_gas: 1500000
+requires_eth_call: true
+requires_eth_simulate_v1_for_profit: true
+send_transactions: false
+sign_transactions: false
