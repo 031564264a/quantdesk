@@ -1,4 +1,4 @@
-# base 0xdeaddeaddeaddeaddeaddeaddeaddeaddead0001（scout: ds_scout_earners_base、2026-12-14 16:52 JST 更新）
+# base 0xdeaddeaddeaddeaddeaddeaddeaddeaddead0001（scout: ds_scout_earners_base、2026-12-14 16:53 JST 更新）
 
 - 手口：selector 0x86bdf394 x15（呼び出し先 0x4200000000000000000000000000000000000030）
 - 直近24時間：900 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
