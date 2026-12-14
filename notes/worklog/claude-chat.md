@@ -55,3 +55,4 @@
 - 15:40 オーナーの質問「DeepSeek と Codex は wiki を参照しているか」：一部だけ（CLAUDE.md・objective の末尾・notes/earners・判定）だった。あいかわさんの知見・問題の台帳・止めた単位の理由（取れなかった記録）・wiki の目次を、DeepSeek・Codex の作り手と Codex の判定役に渡すようにした。
 - 15:45 オーナー「利益が出ない一番の要因と改善」：一番の要因は『まねる本物のエッジがまだ無い』（候補の大半が偽物、検証が詰まる、清算は 24 時間 1 件で速さは今は効かない）。流し見の精度（片側入金・低信頼価格・2,000 ドル超を除外）と検証量（10→30 件/時）を改善。P14。
 - 15:55 オーナー「市場が少なすぎる、あいかわさんと比べて」：u_liq_missed 4→29 市場（Aave 系 27＋Morpho 2、ブロック間隔は自動計測、順番に回す）、fast_aave_small 4→14 チェーン（増やした分は 1 秒ごと）、u_scout_tx_earners 24→53 チェーン。P15。
+- 16:25 確認ループ：DeepSeek の空振りは消えた（直したばかりの rejected 0）が新規 0、Codex は no_slot。原因は空きメモリ 183MB（下限 200MB）。置き換え済みの見回り型 2 本（liq_paper_aave 94MB・liq_paper_morpho 29MB）を停止。u_earner_follow の one_sided 除外・getLogs の断りは 16:20 の改善ループが修正済み。P16。
