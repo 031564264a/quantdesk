@@ -309,3 +309,33 @@ def test_bridge_tx_signs_and_sends(evm):
         assert int(_rpc(url, "eth_getBalance", [br.L1_STANDARD_BRIDGE, "latest"]), 16) == tx["value"]
     finally:
         p.terminate()
+
+
+def test_graph_backfill_adds_borrowers(monkeypatch):
+    bot = load_bot()
+    monkeypatch.setattr(bot, "GRAPH_API_KEY", "k")
+    pages = [{"data": {"users": [{"id": "0x%040x" % i} for i in range(1000)]}},
+             {"data": {"users": [{"id": "0xAB" + "0" * 38}]}}]
+
+    class R:
+        def __init__(self, j):
+            self.j = j
+
+        def json(self):
+            return self.j
+    monkeypatch.setattr(bot.requests, "post", lambda *a, **k: R(pages.pop(0)))
+    monkeypatch.setattr(bot.time, "sleep", lambda s: None)
+    c = bot.Chain("base", bot.CHAINS["base"], {}, {}, None, None)
+    c.graph_backfill()
+    assert len(c.users) == 1001 and "0xab" + "0" * 38 in c.users
+    assert c.s["graph"] == "done"
+    c.graph_backfill()   # 取り切ったら二度と問い合わせない（pages が空でも例外にならない）
+    assert "graph_error" not in c.s
+
+
+def test_graph_backfill_without_key_is_noop():
+    bot = load_bot()
+    c = bot.Chain("base", bot.CHAINS["base"], {}, {}, None, None)
+    if not bot.GRAPH_API_KEY:
+        c.graph_backfill()
+        assert c.users == set() and c.s["graph"] == "no_key"

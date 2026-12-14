@@ -131,17 +131,17 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 21:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 22:30） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、うち 7 チェーンは取れない（9→7）。hits_24h 1,102→1,256、notes/earners 221→235 |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | 累計 checked 112→126、plausible 4（変わらず）。うち 3 人は 150 件追跡で no_edge → 実質 1（BSC 0x9f84、unproven）。確認率 3% |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | rows_total 512→600・dataset 4 人（各 150 件）。no_edge 0→3（P22 で作り手の材料から外した）、copyable 0 → **まねる価値のある稼ぎ手が 0 人** ← いちばん差が大きい（母数を増やすには verify の 1 回 19 件を増やすか、follow を unproven 以外にも広げる：次の回） |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、取れないのは直近 5 チェーン（blast 容量切れ・kava キー要・monad/aurora/manta 応答形式）。hits_24h 1,256→1,421、notes/earners 235→334 |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | 累計 checked 126→135、plausible 4（変わらず）、one_sided 49・no_profit 26・own_funds 13。verify は詰まっていない（推定プラスの 182 件中 135 件済み）→ 偽物の多い scout が詰まり（P25）。確認率 3% |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | rows_total 600（new 60）・dataset 4 人。no_edge 3→2、unproven 1→2（BSC 0xe7cd が +626 ドル・50% に）、copyable 0 → **まねる価値のある稼ぎ手が 0 人** ← いちばん差が大きい（P25：scout に両側の取引だけを書かせる） |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 作り手に清算の新規を禁止済み |
-| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 未集計。中継の denied research 1,207・paper 400・live 1 |
+| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 未集計。中継の denied research 1,207→2,619・paper 400→919・live 1 |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | DISABLED 31→40 件 |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計 |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |
-| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | 0→1（20:31 オーナーが liq_flash_l2 を Base で起動、原資約 10.8 ドル。21:14 まで送信 0・損失 0。候補 0 は借り手の母数が小さいため：P24） |
+| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | 1（liq_flash_l2 Base、22:15 まで 7,430 ブロック・送信 0・損失 0。借り手 132→320。The Graph の一括取り込みを足した（P24）→ 本番への反映はオーナーの再起動） |
 
 ## 有料 RPC（15:20 時点の判断：まだ契約しない）
 - 契約の条件（どれか1つを数字で満たしたら、改善ループがオーナーに提案する）：

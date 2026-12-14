@@ -48,6 +48,11 @@ DEBT_MIN, DEBT_MAX = 20.0, 5000.0
 WATCH_MAX = 200
 CHUNK = 150
 BACKFILL_SEC = 30 * 86400
+# 12-14 22:30 Opus（P24）：直近 30 日の Borrow ログだけでは借り手が 132〜320 人（Aave Base の借り手は約 6 万）。
+# bots/liq_paper_aave の graph_backfill と同じやり方（Aave 公式サブグラフ、借入のある利用者）を写す（自己完結）。
+# GRAPH_API_KEY は起動スクリプトが Secrets Manager から環境変数に入れる（無ければ今までどおりログだけ）。
+GRAPH_API_KEY = os.environ.get("GRAPH_API_KEY", "")
+GRAPH_PAGES_PER_CYCLE = 10  # 1 ページ 1,000 人・1 クエリ（無料枠は月 10 万クエリ）。取り切ったら終わり
 FEES = (500, 3000, 100, 10000)  # Uniswap v3 の手数料の段階。試算で一番よいものを使う
 GAS_LIMIT_MAX = 3_000_000
 SAFETY_USD = 0.02  # 利益がガス代をこれ以上上回るときだけ送る
@@ -56,13 +61,13 @@ SAFETY_USD = 0.02  # 利益がガス代をこれ以上上回るときだけ送�
 CHAINS = {
     "polygon": {"chain_id": 137, "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
                 "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
-                "wnative": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", "block_sec": 2.0, "log_chunk": 2000, "l1_fee_usd": 0.0},
+                "wnative": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", "block_sec": 2.0, "log_chunk": 2000, "l1_fee_usd": 0.0, "graph_id": "Co2URyXjnxaw8WqxKyVHdirq9Ahhm5vcTs4dMedAq211"},
     "arbitrum": {"chain_id": 42161, "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
                  "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
-                 "wnative": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", "block_sec": 0.25, "log_chunk": 10000, "l1_fee_usd": 0.0},
+                 "wnative": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", "block_sec": 0.25, "log_chunk": 10000, "l1_fee_usd": 0.0, "graph_id": "DLuE98kEb5pQNXAcKFQGQgfSQ57Xdou4jnVbAEqMfy3B"},
     "base": {"chain_id": 8453, "pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
              "router": "0x2626664c2603336E57B271c5C0b26F421741e481",
-             "wnative": "0x4200000000000000000000000000000000000006", "block_sec": 2.0, "log_chunk": 2000, "l1_fee_usd": 0.02},
+             "wnative": "0x4200000000000000000000000000000000000006", "block_sec": 2.0, "log_chunk": 2000, "l1_fee_usd": 0.02, "graph_id": "GQFbb95cE6d8mV989mL5figjaGaKCQB3xqYrr1bRyXqF"},
 }
 
 
@@ -281,12 +286,14 @@ class Chain(threading.Thread):
         self.s.setdefault("sim_best_net_usd", None)
         self.users, self.watch, self.tried = set(), [], {}
         self.back = self.fwd = None
+        self.graph_state, self.graph_last = "", ""
         self.last_full = 0
         self.reserves = None  # asset -> (id, aToken, vDebt, decimals)
         self.oracle = None
 
     # --- 借り手の一覧と見張り（fast_aave_small と同じ考え方） ---
     def collect_borrowers(self, head):
+        self.graph_backfill()   # ログの遡りが method_not_supported で例外になっても、サブグラフは先に取る
         if self.fwd is None:
             self.fwd = self.back = head
         if head > self.fwd:
@@ -302,6 +309,30 @@ class Chain(threading.Thread):
                 self.users.add("0x" + lg["topics"][2][-40:].lower())
             self.back = lo
         self.s["borrowers"] = len(self.users)
+
+    def graph_backfill(self):
+        if not GRAPH_API_KEY or not self.c.get("graph_id") or self.graph_state == "done":
+            self.s["graph"] = self.graph_state or "no_key"
+            return
+        url = f"https://gateway.thegraph.com/api/{GRAPH_API_KEY}/subgraphs/id/{self.c['graph_id']}"
+        q = "query($last:String!){users(first:1000,orderBy:id,where:{id_gt:$last,borrowedReservesCount_gt:0}){id}}"
+        try:
+            for _ in range(GRAPH_PAGES_PER_CYCLE):
+                j = requests.post(url, json={"query": q, "variables": {"last": self.graph_last}}, timeout=60).json()
+                if "errors" in j or "data" not in j:
+                    raise RuntimeError(str(j.get("errors") or j)[:200])
+                users = j["data"]["users"]
+                for u in users:
+                    self.users.add(u["id"].lower())
+                if len(users) < 1000:
+                    self.graph_state = "done"
+                    break
+                self.graph_last = users[-1]["id"]
+                self.graph_state = "running"
+                time.sleep(0.5)
+        except Exception as e:  # noqa: BLE001
+            self.s["graph_error"] = str(e).replace(GRAPH_API_KEY, "***")[:200]
+        self.s["graph"] = self.graph_state
 
     def full_scan(self):
         users = list(self.users)

@@ -6,10 +6,10 @@ After=qd-relay.service
 User=ubuntu
 WorkingDirectory=/home/ubuntu/quantdesk/live/bots/liq_flash_l2
 Environment=MODE=dryrun
-ExecStart=/home/ubuntu/qd/bin/python bot.py
+ExecStart=/bin/bash /home/ubuntu/quantdesk/live/bots/liq_flash_l2/run_dryrun.sh
 Restart=always
 RestartSec=30
-MemoryMax=150M
+MemoryMax=250M
 
 [Install]
 WantedBy=multi-user.target

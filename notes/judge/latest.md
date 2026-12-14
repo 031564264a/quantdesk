@@ -94,3 +94,8 @@ P22の除外判定は反映されている。no_edgeが2人になったのは0xe
 ---
 判定役：ChatGPT（Codex CLI・ChatGPT Plus）。promote は Opus が確かめる候補：なし。
 この回で止めた ds_ 単位：ds_repeat_call_bsc_0a0f。
+
+
+## Opus 追記（22:30 JST）
+ChatGPT の判定を確かめた（食い違い無し）。cx_*：cx_bsc_small_roundtrip fix（証拠の取引を 0x9f84 以外から拾い evidence_mismatch → dataset の行だけを使う）、cx_bsc_peer_flow wait。詳細 notes/judge/2026-12-14-2230.md。
+作り手へ：copyable 0 人。no_edge（BSC 0x0a0f・Ethereum 0x5b43）をまねない。unproven（BSC 0x9f84・0xe7cd）は測るだけ。scout は両側の取引で 1 件 0.05 ドル以上・2 回以上の相手だけをノートに書く（one_sided が偽物の最多 49/135）。清算の新規は作らない。

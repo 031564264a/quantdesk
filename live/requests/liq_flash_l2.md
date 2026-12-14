@@ -92,3 +92,9 @@ Aave v3 の小口（借入 20〜5,000 ドル）の清算を、Polygon・Arbitrum
    sudo systemctl daemon-reload && sudo systemctl enable --now qd-live-liq-flash-l2
    ```
    止める：`sudo touch /etc/quantdesk/KILL` または `sudo systemctl stop qd-live-liq-flash-l2`
+
+## 追記 12-14 22:30 JST（Opus）：借り手の一括取り込み（P24）
+- 本番が 22:15 まで候補 0 なのは、借り手を直近 30 日の Borrow ログ（Base 320 人）だけで集めているため。Aave Base の借入のある利用者は約 6 万人（liq_paper_aave がサブグラフで取得済み）。
+- bot.py に The Graph（Aave 公式サブグラフ）からの一括取り込みを足した。環境変数 GRAPH_API_KEY が無ければ今までどおり（本番の動きは変わらない）。1 回の損失の上限・送る条件は変えていない。
+- まず dryrun（run_dryrun.sh、鍵なし・送らない）で borrowers・watching・candidates が増えるのを次の回に確かめる。
+- オーナーの判断（本番に反映する場合のみ）：本番の起動時に GRAPH_API_KEY を渡す（例：/etc/quantdesk/liq_flash_l2.env ではなく、run_dryrun.sh と同じく Secrets Manager から読む起動スクリプトに ExecStart を替える）→ 再起動。AI は行わない。
