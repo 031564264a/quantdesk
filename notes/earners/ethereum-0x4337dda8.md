@@ -1,7 +1,7 @@
-# ethereum 0x4337dda8319c5422169d5df3cd9d7a8c6a1fb442（scout: ds_scout_bundler_profit、2026-12-15 07:55 JST 更新）
+# ethereum 0x4337dda8319c5422169d5df3cd9d7a8c6a1fb442（scout: ds_scout_bundler_profit、2026-12-15 08:56 JST 更新）
 
 - 手口：ERC-4337 handleOps（バンドラー報酬 actualGasCost − tx 実測ガス代）（呼び出し先 0x0000000071727de22e5e9d8baf0edac6f37da032）
-- 直近24時間：1338.9 回、推定利益 61.8803 ドル、平均ガス代 0.575483 ドル
+- 直近24時間：3337.1 回、推定利益 35.8556 ドル、平均ガス代 0.1165 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x5aaaf8d94b9173165175ccd966583d1cac65a309246cb64886b5be090a17b72c
+- 証拠の取引：0xb41070a6eba09d31556f2ca69935943de4db835af5a82d9381f77d673051b5ce, 0xcc28f9aacb7ca53cc423f633b44f5e690b6f87ba43081c33b764e928d7d0fd88
 - 出典：scout 単位 ds_scout_bundler_profit の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）

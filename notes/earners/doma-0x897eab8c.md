@@ -1,7 +1,7 @@
-# doma 0x897eab8cafb3c87c77602bc65dc515f593fed33d（scout: ds_scout_chain_access、2026-12-15 06:40 JST 更新）
+# doma 0x897eab8cafb3c87c77602bc65dc515f593fed33d（scout: ds_scout_chain_access、2026-12-15 08:56 JST 更新）
 
 - 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x5089863e97196773038f98459262d866f2281f58）
-- 直近24時間：1 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
+- 直近24時間：1 回、推定利益 4.989 ドル、平均ガス代 0.0 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xbc6d64b3ff03d8262d4cf155640ced7d6caab2b9f8533e4691c3082c3d0d6f57
+- 証拠の取引：0x982c49a3a4bb94a5523f071e01034329d43881d046844a8bb080830efbe8f65f
 - 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
