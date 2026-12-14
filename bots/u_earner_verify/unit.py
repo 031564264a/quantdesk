@@ -17,7 +17,7 @@ from pathlib import Path
 import requests
 from eth_abi import decode
 
-INTERVAL_SEC = 21600   # 6 時間に 1 回
+INTERVAL_SEC = 3600    # 1 時間に 1 回（12-14 14:30 Opus：6時間・毎回同じ上位10件だと新しい候補が確かめられない。P9）
 ENABLED = True
 RELAY = "http://127.0.0.1:8545/research/"
 LLAMA = "https://coins.llama.fi/prices/current/"
@@ -49,7 +49,8 @@ def prices(keys, cache):
     return {k: cache[k] for k in keys}
 
 
-def read_notes():
+def read_notes(done=None):
+    done = done or {}
     out = []
     for f in EARNERS.glob("*.md"):
         t = f.read_text()
@@ -61,7 +62,14 @@ def read_notes():
         txs = re.findall(r"0x[0-9a-fA-F]{64}", t.split("証拠の取引：", 1)[-1])
         out.append({"note": f.name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
                     "claim_24h": float(m.group(1)), "count_24h": int(cnt.group(1)) if cnt else None, "txs": txs[:TX_PER_EARNER]})
-    return sorted(out, key=lambda x: -x["claim_24h"])[:TOP_N]
+    # 12-14 14:30：確かめ済み（同じ推定額）は飛ばし、まだのものを推定の大きい順に。unverified は 24 時間後にやり直す
+    now = time.time()
+    def fresh(x):
+        d = done.get(x["note"])
+        if not d or d.get("claim") != x["claim_24h"]:
+            return True
+        return d.get("verdict") == "unverified" and now - d.get("t", 0) > 86400
+    return sorted([x for x in out if fresh(x)], key=lambda x: -x["claim_24h"])[:TOP_N]
 
 
 def tx_net(chain, tx, addr, pcache):
@@ -101,7 +109,8 @@ def tx_net(chain, tx, addr, pcache):
 def step(state):
     pcache = {}
     results, errors = [], 0
-    for e in read_notes():
+    done = state.setdefault("done", {})
+    for e in read_notes(done):
         checked = []
         for tx in e["txs"]:
             try:
@@ -126,9 +135,17 @@ def step(state):
                         "verified_per_tx_usd": None if per_tx is None else round(per_tx, 4),
                         "verified_24h_usd": None if est is None else round(est, 2), "verdict": verdict, "txs": checked})
     state["last"] = int(time.time())
+    for r in results:
+        done[r["note"]] = {"claim": r["claim_24h"], "verdict": r["verdict"], "t": state["last"],
+                           "verified_24h_usd": r["verified_24h_usd"], "chain": r["chain"]}
     plausible = [r for r in results if r["verdict"] == "plausible"]
+    allv = {}
+    for d in done.values():
+        allv[d["verdict"]] = allv.get(d["verdict"], 0) + 1
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "checked": len(results),
             "plausible": len(plausible), "overstated": sum(1 for r in results if r["verdict"] == "overstated"),
             "claim_sum_usd": round(sum(r["claim_24h"] for r in results), 2),
             "verified_sum_usd": round(sum(r["verified_24h_usd"] or 0 for r in results), 2), "earners": results,
+            "cumulative": {"checked": len(done), "by_verdict": allv,
+                           "plausible": sorted([k for k, d in done.items() if d["verdict"] == "plausible"])},
             "note": "verified_*＝receipt の ERC20 出入り（相手のアドレス・tx.to・送信者）の差し引き − ガス代。ETH の内部送金は数えない（下限）。"}
