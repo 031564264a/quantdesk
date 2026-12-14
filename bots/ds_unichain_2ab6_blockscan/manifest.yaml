@@ -1,0 +1,31 @@
+name: ds_unichain_2ab6_blockscan
+template: thin-pool-backrun
+interval_sec: 300
+enabled: true
+chain: unichain
+earner:
+  note: notes/earners/unichain-0x2ab62fc2.md
+  address_prefix: "0x2ab62fc2"
+  selectors: ["0x44852024", "0x3df04d71"]
+  peer: "0x1f98400000000000000000000000000000000004"
+  tokens: ["0x078d782b760474a361dda0af3839290b0ef57ad6", "0x15d0e0c55a3e7ee67152ad7e89acf164253ff68d"]
+expectation:
+  what: >-
+    unichain の稼ぎ手 0x2ab62fc2（u_earner_follow で plausible、to=本人コントラクト、selector 0x44852024 /
+    0x3df04d71、peer は Uniswap v4 PoolManager 0x1f9840…0004）の Swap tx を 1 回 300 ブロック（約 5 分）走査し、
+    同じ calldata を当方 sim アドレス 0x…dead から eth_call したときに通るか（sim_ok）を測る。
+    既存 ds_unichain_2ab6_owncall は 30 ブロック窓で earner_txs 0 だった（unichain は約 1 秒/ブロック、
+    稼ぎ手は約 10 分に 1 件なので 30 ブロックでは 95% 取りこぼす）。
+  good:
+    - "14 日以内に sim_ok >= 1（1A の条件：当方アドレスの eth_call で 1 回でも通れば本番検討へ）"
+    - "1 日あたり earner_txs >= 5（300 ブロック x 288 回/日 = 86,400 ブロックをカバー）"
+  bad:
+    - "3 日で earner_txs = 0（窓の取りこぼし、稼ぎ手の停止、または prefix 不一致）"
+    - "sim_ok 0 のまま sim_fail が増え続ける（details の revert 理由で残高不足か状態依存かを分ける）"
+  watching:
+    - "当方 sim アドレスの残高不足（from=0x…dead のため）か、状態依存の revert か"
+    - "selector 0x44852024 の実体（calldata 長・戻り値）と Uniswap v4 PoolManager との関係"
+  metrics_before_after:
+    - "指標 earner_txs / 走査ブロック：前 = ds_unichain_2ab6_owncall blocks_scanned 30 で earner_txs 0（0.000/ブロック）→ 後 = この単位"
+    - "指標 sim_ok 件数：前 = 0（記録なし）→ 後 = 14 日で 1 以上"
+notes: notes/2026-12-15-0900-ds_unichain_2ab6_blockscan.md
