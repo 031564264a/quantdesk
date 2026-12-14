@@ -1,0 +1,24 @@
+name: ds_scout_liq_katana
+kind: scout
+enabled: true
+interval_sec: 1800
+lane: research
+chains: [katana, worldchain, flare]
+self_contained: true
+imports: [json, requests, "Crypto.Hash.keccak"]
+writes: false
+sends_tx: false
+targets:
+  events:
+    - "LiquidationCall(address,address,address,uint256,uint256,address,bool) = Aave v2/v3 とそのフォーク（topic0 は実行時に keccak で算出）"
+    - "AbsorbDebt(address,address,uint256,uint256) = Compound Comet"
+    - "Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256) = Morpho Blue"
+  why: "Katana・Worldchain・Flare は notes/earners/ に清算で稼いでいる主体の記録が 0 件（objective の優先チェーン）。まず清算の実行者と利益を記録し、次の paper 単位の根拠にする。"
+expectation:
+  metric: "earners 件数 / opportunities（観測した清算 tx 数）/ est_profit_usd_24h が正の earner 数 / errors / gas_priced"
+  baseline: "2026-12-14 12:10 時点：この 3 チェーンの earners ノート 0 件、清算 tx 観測 0。ds_scout_liq_hyper_world は hyperevm・robinhood で logs 0。"
+  good_sign: "同じ address が count_24h>=2 かつ est_profit_usd_24h>0 で 1 件以上出る（＝まねる根拠ができる）"
+  bad_sign: "3 回連続で logs=0、または全 earner が unpriced_tokens>0 で利益 0 のみ（価格が取れない）"
+  waiting_for: "Katana / Worldchain / Flare のいずれかで HF<1 の借り手が発生し清算が起きる"
+  compare: "前回との earners 件数・清算 tx 数・errors・gas_priced の真偽・factor"
+notes: notes/2026-12-14-1210-scout-katana.md
