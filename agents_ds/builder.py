@@ -353,7 +353,7 @@ def main():
     fixed_this_run = recent_fix_pushed(480)   # 19:25：1 回の起動（約 8 分）で直すのは 1 つまで。残りの周は新規に使う
     locked = [d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir() and fixed_recently(d.name)]
     lock_text = ("今は直せない単位（直したばかりで成績表にまだ出ていない。選ぶと弾かれる）：" + ", ".join(locked) + "。") if locked else ""
-    body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"}, "max_tokens": 16000,   # 19:40：出力が途中で切れて JSON が壊れる回があった（18:51・19:15）
+    body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"}, "max_tokens": 48000,   # 19:40 に 16000 にしたら 19:51〜20:14 の 11 回すべて考える部分（reasoning_tokens）だけで 16000 を使い切り本文が空（JSON でない）→ 20:20 Opus 48000 に
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + ("この起動ではもう1つ直したので、この周は new_unit か new_scout を作る（fix_unit は弾かれる）。" if fixed_this_run and slot else "") + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手か、まねるデータ（u_earner_follow）で取引10件以上・プラス7割以上の稼ぎ手の手口で new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
@@ -364,7 +364,8 @@ def main():
     try:
         out = json.loads(j["choices"][0]["message"]["content"])
     except Exception as e:  # noqa: BLE001
-        log({"at": jst(), "error": f"JSON でない: {e}", "usage": usage})
+        rt = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
+        log({"at": jst(), "error": f"JSON でない: {e}", "reasoning_exhausted": bool(rt and rt >= body["max_tokens"] * 0.9), "usage": usage})
         return
     rec = {"at": jst(), "kind": out.get("kind"), "name": out.get("name"), "why": out.get("why"),
            "evidence": out.get("earner_evidence"), "usage": usage}

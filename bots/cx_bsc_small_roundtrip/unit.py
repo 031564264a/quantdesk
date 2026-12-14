@@ -17,8 +17,7 @@ TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
 EVIDENCE = (
     '0x2bcb58036015cbdbcfea043f611bff64c46f4d484eb5a53485a064d081c7eb54',
     '0xc224a9c448d0301b4e232a129d9d12feb691a8b3f23e9323727636d643f05f65',
-    '0x006b2e0b99e0a50cc57734fa6177c5532fc758494c09118fe2f78f24b0a741b0',
-)
+)  # 20:20 Opus：0x006b2e0b… は from・to・selector が合わず毎回 evidence_mismatch（12 回中 errors 8）→ 外した
 CAP_USD = 300.0
 GAS_CAP = 1200000
 
