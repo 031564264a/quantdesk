@@ -1,0 +1,259 @@
+"""live/bots/liq_flash_l2 のテスト。
+
+- 署名：自作の EIP-1559 署名が eth_account と同じバイト列になる／KMS の DER 署名を正しく読む
+- 上限：live/limits.yaml を読み、停止スイッチ・1 回の上限・1 日の上限・ガス価格の上限で送信を止める
+- anvil（ローカルの EVM）：まねのプール・ルーターを置き、
+    (1) デプロイ前の試し打ち（state override で契約を仮のアドレスに置く eth_call）が利益を返す
+    (2) 自作の署名で送ったトランザクションで実際に清算が通り、利益が owner に届く
+    (3) 利益が足りないときは NotEnoughProfit でリバートし、失うのはガス代だけ
+anvil と forge が無い環境（サーバー）では (anvil) の 3 つは飛ばす。
+"""
+import importlib.util
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+import requests
+from eth_abi import decode, encode
+
+ROOT = Path(__file__).resolve().parents[1]
+BOTDIR = ROOT / "live" / "bots" / "liq_flash_l2"
+TOOLS = [Path("/opt/tools"), Path.home() / ".foundry" / "bin"]
+
+
+def tool(name):
+    for d in TOOLS:
+        if (d / name).exists():
+            return str(d / name)
+    return shutil.which(name)
+
+
+def load_bot():
+    spec = importlib.util.spec_from_file_location("liq_flash_l2_bot", BOTDIR / "bot.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+bot = load_bot()
+
+
+class LocalSigner:
+    """テスト専用：実行のたびに作る使い捨ての鍵（ファイルには書かない）。"""
+
+    def __init__(self):
+        from eth_keys import keys
+        self.key = keys.PrivateKey(os.urandom(32))
+        self.address = self.key.public_key.to_checksum_address()
+
+    def sign_digest(self, digest):
+        sig = self.key.sign_msg_hash(digest)
+        return sig.v, sig.r, sig.s
+
+
+def test_sign_tx_matches_eth_account():
+    from eth_account import Account
+    s = LocalSigner()
+    tx = {"chainId": 137, "nonce": 7, "maxPriorityFeePerGas": 30 * 10 ** 9, "maxFeePerGas": 200 * 10 ** 9,
+          "gas": 900_000, "to": "0x00000000000000000000000000000000000f1a54", "value": 0, "data": "0x1234abcd"}
+    ours = bot.sign_tx(tx, s)
+    from eth_utils import to_checksum_address
+    ref = Account.sign_transaction({**tx, "to": to_checksum_address(tx["to"]), "type": 2, "accessList": []}, s.key.to_bytes())
+    raw = getattr(ref, "raw_transaction", None) or ref.rawTransaction
+    assert ours == "0x" + bytes(raw).hex()
+
+
+def _der(r, s):
+    def i(x):
+        b = x.to_bytes((x.bit_length() + 7) // 8 or 1, "big")
+        if b[0] & 0x80:
+            b = b"\x00" + b
+        return b"\x02" + bytes([len(b)]) + b
+    body = i(r) + i(s)
+    return b"\x30" + bytes([len(body)]) + body
+
+
+def test_der_to_rs_and_recover_v():
+    s = LocalSigner()
+    digest = os.urandom(32)
+    v, r, ss = s.sign_digest(digest)
+    # KMS は s が大きい側の署名を返すこともある → 小さい側にそろうこと
+    r2, s2 = bot.der_to_rs(_der(r, bot.SECP_N - ss))
+    assert (r2, s2) == (r, ss)
+    assert bot.recover_v(digest, r2, s2, s.address) == v
+    with pytest.raises(ValueError):
+        bot.recover_v(digest, r2, s2, "0x" + "11" * 20)
+
+
+def test_load_limits_reads_owner_file():
+    lim = bot.load_limits()
+    assert lim["x_per_tx_usd"] == 0.5 and lim["n_daily_loss_usd"] == 2
+    assert lim["max_gas_gwei"]["polygon"] == 500 and lim["max_gas_gwei"]["ethereum"] == 0
+
+
+def test_preflight_blocks(tmp_path, monkeypatch):
+    lim = {"x_per_tx_usd": 0.5, "n_daily_loss_usd": 2.0, "max_gas_gwei": {"polygon": 500, "ethereum": 0}}
+    led = bot.Ledger(tmp_path / "ledger.json")
+    monkeypatch.setattr(bot, "KILL", tmp_path / "KILL")
+    assert bot.preflight(0.05, lim, led, "polygon", 100e9, 50e9) is None
+    assert bot.preflight(0.6, lim, led, "polygon", 100e9, 50e9) == "gas_cost_over_per_tx_limit"
+    assert bot.preflight(0.05, lim, led, "ethereum", 1e9, 1e9) == "chain_not_allowed"
+    assert bot.preflight(0.05, lim, led, "polygon", 600e9, 50e9) == "gas_price_over_cap"
+    led.add(loss_usd=1.99)
+    assert bot.preflight(0.05, lim, led, "polygon", 100e9, 50e9) == "daily_loss_limit"
+    (tmp_path / "KILL").touch()
+    assert bot.preflight(0.0, lim, bot.Ledger(tmp_path / "x.json"), "polygon", 1e9, 1e9) == "kill_switch"
+
+
+# ---------------- anvil ----------------
+ANVIL, FORGE = tool("anvil"), tool("forge")
+need_evm = pytest.mark.skipif(not (ANVIL and FORGE), reason="anvil/forge が無い")
+
+
+@pytest.fixture(scope="module")
+def evm():
+    subprocess.run([FORGE, "build", "-q"], cwd=BOTDIR / "contracts", check=True)
+    sock = socket.socket()
+    sock.bind(("127.0.0.1", 0))
+    port = sock.getsockname()[1]
+    sock.close()
+    p = subprocess.Popen([ANVIL, "--port", str(port), "--chain-id", "137", "--silent"])
+    url = f"http://127.0.0.1:{port}"
+    for _ in range(50):
+        try:
+            requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}, timeout=1)
+            break
+        except Exception:  # noqa: BLE001
+            time.sleep(0.1)
+    yield url
+    p.terminate()
+
+
+def _rpc(url, method, params):
+    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, timeout=10).json()
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j["result"]
+
+
+def _receipt(url, h):
+    for _ in range(100):
+        r = _rpc(url, "eth_getTransactionReceipt", [h])
+        if r:
+            return r
+        time.sleep(0.05)
+    raise TimeoutError(h)
+
+
+def _art(name, file="FlashLiquidator.t.sol"):
+    return json.loads((BOTDIR / "contracts" / "out" / file / f"{name}.json").read_text())
+
+
+def _deploy(url, frm, name, types=(), args=(), file="FlashLiquidator.t.sol"):
+    code = _art(name, file)["bytecode"]["object"] + encode(list(types), list(args)).hex()
+    h = _rpc(url, "eth_sendTransaction", [{"from": frm, "data": code, "gas": hex(8_000_000)}])
+    return _receipt(url, h)["contractAddress"]
+
+
+def _tx(url, frm, to, sig, types, args):
+    data = "0x" + (bot.sel(sig) + encode(types, args)).hex()
+    h = _rpc(url, "eth_sendTransaction", [{"from": frm, "to": to, "data": data, "gas": hex(2_000_000)}])
+    assert _receipt(url, h)["status"] == "0x1"
+
+
+@pytest.fixture(scope="module")
+def market(evm):
+    admin = _rpc(evm, "eth_accounts", [])[0]
+    debt = _deploy(evm, admin, "Token", ["bool"], [False])
+    coll = _deploy(evm, admin, "Token", ["bool"], [False])
+    pool = _deploy(evm, admin, "MockPool", ["address", "uint256", "uint256", "uint256", "uint256"],
+                   [coll, 500, 1, 1, 10 ** 24])
+    router = _deploy(evm, admin, "MockRouter", ["uint256", "uint256"], [1, 1])
+    for tok, to in ((debt, pool), (coll, pool), (debt, router)):
+        _tx(evm, admin, tok, "mint(address,uint256)", ["address", "uint256"], [to, 10 ** 24])
+    return {"url": evm, "admin": admin, "debt": debt, "coll": coll, "pool": pool, "router": router}
+
+
+def _use(monkeypatch, url):
+    monkeypatch.setattr(bot, "RELAY", url + "/")
+
+
+@need_evm
+def test_dryrun_state_override_returns_profit(market, monkeypatch):
+    """デプロイしていない契約を state override で置き、同じ取引を eth_call で試算する（本番の条件 1A の測り方）。"""
+    _use(monkeypatch, market["url"])
+    c = {"pool": market["pool"], "router": market["router"]}
+    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, 500, 0)
+    assert _rpc(market["url"], "eth_getCode", [bot.DRY_ADDR, "latest"]) == "0x"
+    ret = bot.call("", bot.DRY_ADDR, data, frm=bot.OWNER, override=bot.dry_override(c))
+    assert decode(["uint256"], ret)[0] == 495 * 10 ** 16  # 4.95（ボーナス 5% − フラッシュローン手数料 0.05%）
+    # owner 以外からは試算でも NotOwner
+    with pytest.raises(RuntimeError):
+        bot.call("", bot.DRY_ADDR, data, frm="0x000000000000000000000000000000000000dEaD", override=bot.dry_override(c))
+
+
+@need_evm
+def test_signed_send_liquidates_and_pays_owner(market, monkeypatch):
+    """自作の署名（KMS の代わりに使い捨ての鍵）で送ったトランザクションで清算が通り、利益が owner に届く。"""
+    url = market["url"]
+    s = LocalSigner()
+    _rpc(url, "anvil_setBalance", [s.address, hex(10 ** 18)])
+    liq = _deploy(url, market["admin"], "FlashLiquidator", ["address", "address", "address"],
+                  [s.address, market["pool"], market["router"]], file="FlashLiquidator.sol")
+    _use(monkeypatch, url)
+    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, 500, 10 ** 18)
+    nonce = int(_rpc(url, "eth_getTransactionCount", [s.address, "pending"]), 16)
+    base = int(_rpc(url, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
+    tx = {"chainId": 137, "nonce": nonce, "maxPriorityFeePerGas": 10 ** 9, "maxFeePerGas": base * 2 + 10 ** 9,
+          "gas": 1_000_000, "to": liq, "value": 0, "data": "0x" + data.hex()}
+    h = _rpc(url, "eth_sendRawTransaction", [bot.sign_tx(tx, s)])
+    rec = _receipt(url, h)
+    assert rec["status"] == "0x1"
+    bal = decode(["uint256"], bot.call("", market["debt"], bot.S_BAL + encode(["address"], [s.address])))[0]
+    assert bal == 495 * 10 ** 16
+
+
+@need_evm
+def test_not_enough_profit_reverts_gas_only(market, monkeypatch):
+    """利益が minProfit に届かなければリバート（トークンは動かず、失うのはガス代だけ）。"""
+    url = market["url"]
+    s = LocalSigner()
+    _rpc(url, "anvil_setBalance", [s.address, hex(10 ** 18)])
+    liq = _deploy(url, market["admin"], "FlashLiquidator", ["address", "address", "address"],
+                  [s.address, market["pool"], market["router"]], file="FlashLiquidator.sol")
+    _use(monkeypatch, url)
+    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, 500, 5 * 10 ** 18)
+    base = int(_rpc(url, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
+    tx = {"chainId": 137, "nonce": 0, "maxPriorityFeePerGas": 10 ** 9, "maxFeePerGas": base * 2 + 10 ** 9,
+          "gas": 1_000_000, "to": liq, "value": 0, "data": "0x" + data.hex()}
+    h = _rpc(url, "eth_sendRawTransaction", [bot.sign_tx(tx, s)])
+    rec = _receipt(url, h)
+    assert rec["status"] == "0x0"
+    bal = decode(["uint256"], bot.call("", market["debt"], bot.S_BAL + encode(["address"], [s.address])))[0]
+    assert bal == 0
+    spent = 10 ** 18 - int(_rpc(url, "eth_getBalance", [s.address, "latest"]), 16)
+    assert 0 < spent <= 1_000_000 * tx["maxFeePerGas"]
+
+
+@need_evm
+def test_signed_contract_creation(market, monkeypatch):
+    """deploy_contract.py と同じ形（to なし）の作成トランザクションを自作の署名で送り、owner が正しく入る。"""
+    url = market["url"]
+    s = LocalSigner()
+    _rpc(url, "anvil_setBalance", [s.address, hex(10 ** 18)])
+    code = bot.ART["bytecode"] + encode(["address", "address", "address"], [s.address, market["pool"], market["router"]]).hex()
+    code = code if code.startswith("0x") else "0x" + code
+    base = int(_rpc(url, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
+    tx = {"chainId": 137, "nonce": 0, "maxPriorityFeePerGas": 10 ** 9, "maxFeePerGas": base * 2 + 10 ** 9,
+          "gas": 2_000_000, "to": None, "value": 0, "data": code}
+    rec = _receipt(url, _rpc(url, "eth_sendRawTransaction", [bot.sign_tx(tx, s)]))
+    assert rec["status"] == "0x1"
+    _use(monkeypatch, url)
+    owner = decode(["address"], bot.call("", rec["contractAddress"], bot.sel("owner()")))[0]
+    assert owner.lower() == s.address.lower()

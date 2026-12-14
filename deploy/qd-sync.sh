@@ -23,6 +23,13 @@ for d in $R/bots/*/; do
   [ -f $d/stats.json ] && cp $d/stats.json $R/wiki/status/$b.stats.json
   [ -f $d/paper.jsonl ] && tail -n 200 $d/paper.jsonl > $R/wiki/status/$b.tail.jsonl
 done
+# 本番用 bot（live/bots）：試し打ち（dryrun）と本番（send）の成績・帳簿を wiki に出す（鍵や秘密は含まない）
+for d in $R/live/bots/*/; do
+  [ -d "$d" ] || continue
+  b=$(basename $d)
+  for f in stats_dryrun.json stats_send.json ledger.json; do [ -f $d/$f ] && cp $d/$f $R/wiki/status/live_$b.$f; done
+  for f in dryrun send; do [ -f $d/$f.jsonl ] && tail -n 200 $d/$f.jsonl > $R/wiki/status/live_$b.$f.tail.jsonl; done
+done
 [ -f $R/runner/scoreboard.json ] && cp $R/runner/scoreboard.json $R/wiki/status/runner.scoreboard.json
 [ -f $R/runner/scoreboard_ds.json ] && cp $R/runner/scoreboard_ds.json $R/wiki/status/runner_ds.scoreboard.json
 [ -f $R/agents_ds/builder_log.jsonl ] && tail -n 50 $R/agents_ds/builder_log.jsonl > $R/wiki/status/deepseek_builder.tail.jsonl

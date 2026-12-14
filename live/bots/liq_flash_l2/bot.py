@@ -1,0 +1,544 @@
+"""liq_flash_l2：Aave v3 の小口の清算を、フラッシュローンで 1 つのトランザクションにまとめて行う本番用 bot。
+
+まねた相手：notes/earners/ethereum-0xaa8931c0.md（Aave Pool の liquidationCall を呼ぶ、本物と確認済みの清算者）。
+見つけ方は bots/fast_aave_small（paper）と同じ考え方で書き直した（import はしない。bot は自己完結）。
+
+モード（環境変数 MODE）：
+  dryrun（既定）：送信しない。契約をまだデプロイしていなくても、eth_call の state override で
+                   FlashLiquidator を仮のアドレスに置き、同じトランザクションをそのまま試算する（本番の条件 1A の証拠）。
+                   中継の paper レーンを使う。鍵・署名は使わない。
+  send          ：オーナーが live/gate.py を通して起動したときだけ。KMS で署名して送る。中継の live レーンを使う。
+
+1 回の最大損失の保証（manifest の guarantor: flashloan_revert）：
+  - 契約は利益が minProfit に届かなければリバート → 失うのはガス代だけ。
+  - 送る前に「ガス上限 × maxFeePerGas × 現地通貨の価格（＋Base の L1 手数料の目安）」が x_per_tx_usd 以下か確かめる。
+  - maxFeePerGas は live/limits.yaml の max_gas_gwei を超えない。
+  - リバートで失ったガス代を日ごとに足し、n_daily_loss_usd に届いたらその日は送らない。
+  - 送るたびに停止スイッチ /etc/quantdesk/KILL を確かめる。
+"""
+import json
+import os
+import threading
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+from Crypto.Hash import keccak
+from eth_abi import decode, encode
+
+HERE = Path(__file__).resolve().parent
+LIVE = HERE.parent.parent  # live/
+NAME = "liq_flash_l2"
+MODE = os.environ.get("MODE", "dryrun")
+LANE = "live" if MODE == "send" else "paper"
+RELAY = f"http://127.0.0.1:8545/{LANE}/"
+HDR = {"X-QD-Caller": NAME, "X-QD-Fresh": "1"}
+KILL = Path("/etc/quantdesk/KILL")
+MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
+OWNER = os.environ.get("KMS_ADDRESS", "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3")  # live/README.md（公開情報）
+DRY_ADDR = "0x00000000000000000000000000000000000f1a54"  # 試し打ちで契約を置く仮のアドレス
+ART = json.loads((HERE / "FlashLiquidator.json").read_text())
+RUNTIME = ART["deployedBytecode"]
+
+HEAD_POLL_SEC = 0.5
+FULL_SCAN_SEC = 600
+WATCH_HF = 1.05
+DEBT_MIN, DEBT_MAX = 20.0, 5000.0
+WATCH_MAX = 200
+CHUNK = 150
+BACKFILL_SEC = 30 * 86400
+FEES = (500, 3000, 100, 10000)  # Uniswap v3 の手数料の段階。試算で一番よいものを使う
+GAS_LIMIT_MAX = 3_000_000
+SAFETY_USD = 0.02  # 利益がガス代をこれ以上上回るときだけ送る
+
+# プール：bots/liq_paper_aave/markets.json で確かめ済み。ルーター：Uniswap の公式の配置一覧（SwapRouter02）。
+CHAINS = {
+    "polygon": {"chain_id": 137, "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+                "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+                "wnative": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", "block_sec": 2.0, "log_chunk": 2000, "l1_fee_usd": 0.0},
+    "arbitrum": {"chain_id": 42161, "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+                 "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+                 "wnative": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", "block_sec": 0.25, "log_chunk": 10000, "l1_fee_usd": 0.0},
+    "base": {"chain_id": 8453, "pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+             "router": "0x2626664c2603336E57B271c5C0b26F421741e481",
+             "wnative": "0x4200000000000000000000000000000000000006", "block_sec": 2.0, "log_chunk": 2000, "l1_fee_usd": 0.02},
+}
+
+
+def kec(b):
+    k = keccak.new(digest_bits=256)
+    k.update(b if isinstance(b, bytes) else b.encode())
+    return k.digest()
+
+
+def sel(sig):
+    return kec(sig)[:4]
+
+
+T_BORROW = "0x" + kec("Borrow(address,address,address,uint256,uint8,uint256,uint16)").hex()
+S_UAD = sel("getUserAccountData(address)")
+S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
+S_RESERVES = sel("getReservesList()")
+S_RDATA = sel("getReserveData(address)")
+S_UCONF = sel("getUserConfiguration(address)")
+S_BAL = sel("balanceOf(address)")
+S_DEC = sel("decimals()")
+S_PROVIDER = sel("ADDRESSES_PROVIDER()")
+S_ORACLE = sel("getPriceOracle()")
+S_PRICE = sel("getAssetPrice(address)")
+S_LIQ = sel("liquidate(address,address,address,uint256,uint24,uint256)")
+E_NOT_ENOUGH = sel("NotEnoughProfit(uint256,uint256)")
+
+
+# ---------- 上限（live/limits.yaml。読むだけ。書き換えない） ----------
+def load_limits(path=LIVE / "limits.yaml"):
+    out = {}
+    for line in Path(path).read_text().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        v = v.strip()
+        if v.startswith("{"):
+            out[k.strip()] = {a.strip(): float(b) for a, b in (p.split(":") for p in v.strip("{}").split(",") if ":" in p)}
+        elif v:
+            try:
+                out[k.strip()] = float(v)
+            except ValueError:
+                out[k.strip()] = v
+    return out
+
+
+# ---------- 損失の帳簿（日ごと、UTC） ----------
+class Ledger:
+    def __init__(self, path):
+        self.path = Path(path)
+        try:
+            self.d = json.loads(self.path.read_text())
+        except Exception:  # noqa: BLE001
+            self.d = {}
+
+    def today(self):
+        return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+    def loss_today(self):
+        return self.d.get(self.today(), {}).get("loss_usd", 0.0)
+
+    def add(self, loss_usd=0.0, profit_usd=0.0):
+        day = self.d.setdefault(self.today(), {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
+        day["loss_usd"] = round(day["loss_usd"] + loss_usd, 6)
+        day["profit_usd"] = round(day["profit_usd"] + profit_usd, 6)
+        day["sent"] += 1
+        self.path.write_text(json.dumps(self.d, indent=1))
+
+
+def preflight(cost_cap_usd, limits, ledger, chain, max_fee_wei, base_fee_wei):
+    """送ってよいかの最終確認。理由（文字列）を返す。None なら送ってよい。"""
+    if KILL.exists():
+        return "kill_switch"
+    if cost_cap_usd > limits.get("x_per_tx_usd", 0):
+        return "gas_cost_over_per_tx_limit"
+    if ledger.loss_today() + cost_cap_usd > limits.get("n_daily_loss_usd", 0):
+        return "daily_loss_limit"
+    cap_gwei = limits.get("max_gas_gwei", {}).get(chain, 0)
+    if cap_gwei <= 0:
+        return "chain_not_allowed"
+    if max_fee_wei > cap_gwei * 1e9 or base_fee_wei > cap_gwei * 1e9:
+        return "gas_price_over_cap"
+    return None
+
+
+# ---------- 署名（EIP-1559、KMS） ----------
+SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+
+
+def der_to_rs(der):
+    """KMS が返す DER の ECDSA 署名を (r, s) にする。s は小さい側にそろえる（EIP-2）。"""
+    assert der[0] == 0x30
+    i = 2 if der[1] < 0x80 else 2 + (der[1] & 0x7F)
+    assert der[i] == 0x02
+    lr = der[i + 1]
+    r = int.from_bytes(der[i + 2:i + 2 + lr], "big")
+    j = i + 2 + lr
+    assert der[j] == 0x02
+    ls = der[j + 1]
+    s = int.from_bytes(der[j + 2:j + 2 + ls], "big")
+    if s > SECP_N // 2:
+        s = SECP_N - s
+    return r, s
+
+
+def recover_v(digest, r, s, address):
+    from eth_keys import keys
+    for v in (0, 1):
+        try:
+            pub = keys.Signature(vrs=(v, r, s)).recover_public_key_from_msg_hash(digest)
+        except Exception:  # noqa: BLE001
+            continue
+        if pub.to_checksum_address().lower() == address.lower():
+            return v
+    raise ValueError("signature does not match the KMS address")
+
+
+class KmsSigner:
+    """秘密鍵は KMS の外に出ない。サーバーの EC2 ロールでだけ署名できる。"""
+
+    def __init__(self, key_id, address):
+        import boto3
+        self.kms = boto3.client("kms", region_name=os.environ.get("AWS_REGION", "us-east-1"))
+        self.key_id, self.address = key_id, address
+
+    def sign_digest(self, digest):
+        der = self.kms.sign(KeyId=self.key_id, Message=digest, MessageType="DIGEST",
+                            SigningAlgorithm="ECDSA_SHA_256")["Signature"]
+        r, s = der_to_rs(der)
+        return recover_v(digest, r, s, self.address), r, s
+
+
+def _addr(a):
+    return bytes.fromhex(a[2:]) if a else b""
+
+
+def tx_fields(tx):  # noqa: D103
+    return [tx["chainId"], tx["nonce"], tx["maxPriorityFeePerGas"], tx["maxFeePerGas"], tx["gas"],
+            _addr(tx["to"]), tx["value"], bytes.fromhex(tx["data"][2:]), []]
+
+
+def sign_tx(tx, signer):
+    """EIP-1559 のトランザクションに署名し、eth_sendRawTransaction に渡す 16 進を返す。"""
+    import rlp  # 送信のときだけ使う（試し打ちでは不要）
+    digest = kec(b"\x02" + rlp.encode(tx_fields(tx)))
+    v, r, s = signer.sign_digest(digest)
+    return "0x" + (b"\x02" + rlp.encode(tx_fields(tx) + [v, r, s])).hex()
+
+
+# ---------- RPC ----------
+def rpc(chain, method, params, timeout=8):
+    j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                      headers=HDR, timeout=timeout).json()
+    if "error" in j:
+        raise RuntimeError(json.dumps(j["error"])[:300])
+    return j["result"]
+
+
+def call(chain, to, data, frm=None, override=None, block="latest"):
+    tx = {"to": to, "data": "0x" + data.hex()}
+    if frm:
+        tx["from"] = frm
+    params = [tx, block] + ([override] if override else [])
+    return bytes.fromhex(rpc(chain, "eth_call", params, 15)[2:])
+
+
+def multicall(chain, calls):
+    out = []
+    for i in range(0, len(calls), CHUNK):
+        data = S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls[i:i + CHUNK]])
+        ret = call(chain, MULTICALL3, data)
+        out += decode(["(bool,bytes)[]"], ret)[0]
+    return out
+
+
+def get_logs(chain, addr, topic, frm, to, depth=0):
+    try:
+        return rpc(chain, "eth_getLogs", [{"address": addr, "topics": [topic], "fromBlock": hex(frm), "toBlock": hex(to)}], 20)
+    except RuntimeError as e:
+        if to - frm >= 20 and depth < 7 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block", "large")):
+            mid = (frm + to) // 2
+            return get_logs(chain, addr, topic, frm, mid, depth + 1) + get_logs(chain, addr, topic, mid + 1, to, depth + 1)
+        raise
+
+
+LOCK = threading.Lock()
+
+
+def log_event(ev):
+    with LOCK, open(HERE / f"{MODE}.jsonl", "a") as f:
+        f.write(json.dumps(ev) + "\n")
+
+
+def liq_data(collateral, debt, user, amount, fee, min_profit):
+    return S_LIQ + encode(["address", "address", "address", "uint256", "uint24", "uint256"],
+                          [collateral, debt, user, amount, fee, min_profit])
+
+
+def dry_override(c):
+    """FlashLiquidator を仮のアドレスに置き、owner・pool・router をストレージに入れる（デプロイ前の試算）。"""
+    slot = lambda i: "0x" + i.to_bytes(32, "big").hex()  # noqa: E731
+    word = lambda a: "0x" + bytes.fromhex(a[2:].rjust(64, "0")).hex()  # noqa: E731
+    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(OWNER), slot(1): word(c["pool"]), slot(2): word(c["router"])}}}
+
+
+class Chain(threading.Thread):
+    def __init__(self, name, cfg, stats, limits, ledger, signer):
+        super().__init__(daemon=True)
+        self.n, self.c = name, cfg
+        self.limits, self.ledger, self.signer = limits, ledger, signer
+        self.contract = os.environ.get(f"CONTRACT_{name.upper()}", "") if MODE == "send" else DRY_ADDR
+        self.s = stats.setdefault(name, {})
+        for k in ("blocks", "candidates", "sim_ok", "sim_positive", "sim_revert", "skipped", "sent", "landed", "reverted", "errors"):
+            self.s.setdefault(k, 0)
+        self.s.setdefault("sim_best_net_usd", None)
+        self.users, self.watch, self.tried = set(), [], {}
+        self.back = self.fwd = None
+        self.last_full = 0
+        self.reserves = None  # asset -> (id, aToken, vDebt, decimals)
+        self.oracle = None
+
+    # --- 借り手の一覧と見張り（fast_aave_small と同じ考え方） ---
+    def collect_borrowers(self, head):
+        if self.fwd is None:
+            self.fwd = self.back = head
+        if head > self.fwd:
+            for lg in get_logs(self.n, self.c["pool"], T_BORROW, self.fwd + 1, head):
+                self.users.add("0x" + lg["topics"][2][-40:].lower())
+            self.fwd = head
+        floor = head - int(BACKFILL_SEC / self.c["block_sec"])
+        for _ in range(20):
+            if self.back <= floor:
+                break
+            lo = max(floor, self.back - self.c["log_chunk"])
+            for lg in get_logs(self.n, self.c["pool"], T_BORROW, lo, self.back - 1):
+                self.users.add("0x" + lg["topics"][2][-40:].lower())
+            self.back = lo
+        self.s["borrowers"] = len(self.users)
+
+    def full_scan(self):
+        users = list(self.users)
+        res = multicall(self.n, [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users])
+        w = []
+        for u, (ok, b) in zip(users, res):
+            if not ok:
+                continue
+            coll, debt, _, _, _, hf = decode(["uint256"] * 6, b[:192])
+            if debt == 0:
+                self.users.discard(u)
+                continue
+            if hf / 1e18 <= WATCH_HF and DEBT_MIN <= debt / 1e8 <= DEBT_MAX:
+                w.append((u, hf / 1e18))
+        w.sort(key=lambda x: x[1])
+        self.watch = [u for u, _ in w[:WATCH_MAX]]
+        self.s["watching"] = len(self.watch)
+
+    def load_reserves(self):
+        assets = decode(["address[]"], call(self.n, self.c["pool"], S_RESERVES))[0]
+        res = multicall(self.n, [(self.c["pool"], S_RDATA + encode(["address"], [a])) for a in assets]
+                        + [(a, S_DEC) for a in assets])
+        info = {}
+        for i, a in enumerate(assets):
+            ok, b = res[i]
+            okd, bd = res[len(assets) + i]
+            if not (ok and okd):
+                continue
+            w = decode(["uint256"] * 15, b[:480])
+            info[a.lower()] = (w[7], "0x" + w[8].to_bytes(32, "big")[-20:].hex(), "0x" + w[10].to_bytes(32, "big")[-20:].hex(),
+                               decode(["uint8"], bd)[0])
+        self.reserves = info
+        prov = decode(["address"], call(self.n, self.c["pool"], S_PROVIDER))[0]
+        self.oracle = decode(["address"], call(self.n, prov, S_ORACLE))[0]
+
+    def positions(self, user):
+        """借り手の借入と担保を資産ごとに（USD）。最大の借入資産と最大の担保資産を選ぶ。"""
+        cfg = decode(["uint256"], call(self.n, self.c["pool"], S_UCONF + encode(["address"], [user])))[0]
+        borrowed, colls = [], []
+        for a, (rid, atok, vdebt, dec) in self.reserves.items():
+            if cfg >> (2 * rid) & 1:
+                borrowed.append((a, vdebt, dec))
+            if cfg >> (2 * rid + 1) & 1:
+                colls.append((a, atok, dec))
+        calls = [(t, S_BAL + encode(["address"], [user])) for _, t, _ in borrowed + colls]
+        calls += [(self.oracle, S_PRICE + encode(["address"], [a])) for a, _, _ in borrowed + colls]
+        res = multicall(self.n, calls)
+        k = len(borrowed + colls)
+        rows = []
+        for i, (a, _, dec) in enumerate(borrowed + colls):
+            bal = decode(["uint256"], res[i][1])[0] if res[i][0] else 0
+            px = decode(["uint256"], res[k + i][1])[0] if res[k + i][0] else 0
+            rows.append((a, bal, dec, px, bal * px / 10 ** dec / 1e8))
+        debts = sorted(rows[:len(borrowed)], key=lambda r: -r[4])
+        cols = sorted(rows[len(borrowed):], key=lambda r: -r[4])
+        return debts, cols
+
+    def native_usd(self):
+        return decode(["uint256"], call(self.n, self.oracle, S_PRICE + encode(["address"], [self.c["wnative"]])))[0] / 1e8
+
+    def simulate(self, user):
+        """同じトランザクションの eth_call（試し打ちは仮のアドレス、本番はデプロイ済みの契約）。最良の組み合わせを返す。"""
+        if self.reserves is None:
+            self.load_reserves()
+        debts, cols = self.positions(user)
+        if not debts or not cols:
+            return None
+        d_asset, d_bal, d_dec, d_px, _ = debts[0]
+        c_asset = cols[0][0]
+        override = dry_override(self.c) if MODE != "send" else None
+        best = None
+        # Aave v3.3：小口は全額の清算が必要なことがある（残りが小さすぎると MustNotLeaveDust）→ 全額と半分の両方を試す
+        for amount in (d_bal, d_bal // 2):
+            for fee in FEES:
+                data = liq_data(c_asset, d_asset, user, amount, fee, 0)
+                try:
+                    ret = call(self.n, self.contract, data, frm=OWNER, override=override)
+                except RuntimeError as e:
+                    self.s["sim_revert"] += 1
+                    self.s["last_revert"] = str(e)[:200]
+                    continue
+                profit = decode(["uint256"], ret)[0]
+                usd = profit * d_px / 10 ** d_dec / 1e8
+                if best is None or usd > best["profit_usd"]:
+                    best = {"collateral": c_asset, "debt": d_asset, "amount": amount, "fee": fee, "profit": profit,
+                            "profit_usd": round(usd, 6), "debt_price": d_px, "debt_dec": d_dec}
+        return best
+
+    def gas_quote(self):
+        blk = rpc(self.n, "eth_getBlockByNumber", ["latest", False])
+        base = int(blk["baseFeePerGas"], 16)
+        try:
+            tip = int(rpc(self.n, "eth_maxPriorityFeePerGas", []), 16)
+        except RuntimeError:
+            tip = 0
+        return base, base * 2 + tip, tip
+
+    def handle(self, user, head):
+        self.s["candidates"] += 1
+        best = self.simulate(user)
+        if best is None:
+            return
+        self.s["sim_ok"] += 1
+        native = self.native_usd()
+        base, max_fee, tip = self.gas_quote()
+        cap_gas = 1_200_000 if self.n != "arbitrum" else 2_500_000  # Arbitrum は L1 分もガスに含まれる
+        cost_cap = cap_gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
+        net = best["profit_usd"] - cost_cap
+        ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": MODE, **best,
+              "gas_cost_cap_usd": round(cost_cap, 6), "net_usd_worst": round(net, 6)}
+        if net > 0:
+            self.s["sim_positive"] += 1
+            if self.s["sim_best_net_usd"] is None or net > self.s["sim_best_net_usd"]:
+                self.s["sim_best_net_usd"] = round(net, 6)
+        if MODE != "send":
+            log_event({"event": "dryrun", **ev})
+            return
+        if net < SAFETY_USD:
+            self.s["skipped"] += 1
+            log_event({"event": "skip_unprofitable", **ev})
+            return
+        why = preflight(cost_cap, self.limits, self.ledger, self.n, max_fee, base)
+        if why:
+            self.s["skipped"] += 1
+            log_event({"event": "skip_" + why, **ev})
+            return
+        self.send(best, ev, max_fee, tip, native)
+
+    def send(self, best, ev, max_fee, tip, native):
+        # 最低利益は「試算の 8 割」と「ガス代の上限＋余裕」の大きい方（滑りやガスの急変でも赤字にしない）
+        need_usd = ev["gas_cost_cap_usd"] + SAFETY_USD
+        need = int(need_usd * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
+        min_profit = max(best["profit"] * 8 // 10, need)
+        data = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], best["fee"], min_profit)
+        est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data.hex()}]), 16)
+        gas = min(int(est * 1.3), GAS_LIMIT_MAX)
+        cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
+        why = preflight(cost, self.limits, self.ledger, self.n, max_fee, 0)
+        if why:
+            self.s["skipped"] += 1
+            log_event({"event": "skip_" + why, **ev, "gas": gas})
+            return
+        nonce = int(rpc(self.n, "eth_getTransactionCount", [OWNER, "pending"]), 16)
+        tx = {"chainId": self.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee,
+              "gas": gas, "to": self.contract, "value": 0, "data": "0x" + data.hex()}
+        raw = sign_tx(tx, self.signer)
+        h = rpc(self.n, "eth_sendRawTransaction", [raw])
+        self.s["sent"] += 1
+        log_event({"event": "sent", **ev, "tx": h, "gas": gas, "min_profit": min_profit})
+        rec = None
+        for _ in range(60):
+            time.sleep(1)
+            try:
+                rec = rpc(self.n, "eth_getTransactionReceipt", [h])
+            except RuntimeError:
+                rec = None
+            if rec:
+                break
+        if not rec:
+            # 届いたか分からない：最悪の場合（ガス上限すべて）を損失として数える
+            self.ledger.add(loss_usd=cost)
+            log_event({"event": "no_receipt", "tx": h, "loss_assumed_usd": cost})
+            return
+        fee_usd = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", hex(max_fee)), 16) / 1e18 * native
+        if rec["status"] == "0x1":
+            self.s["landed"] += 1
+            self.ledger.add(loss_usd=0.0, profit_usd=ev["profit_usd"] - fee_usd)
+            log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": ev["profit_usd"]})
+        else:
+            self.s["reverted"] += 1
+            self.ledger.add(loss_usd=fee_usd + self.c["l1_fee_usd"])
+            log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
+
+    def run(self):
+        last = None
+        while True:
+            now = time.time()
+            try:
+                head = int(rpc(self.n, "eth_blockNumber", []), 16)
+                if last is None or head > last:
+                    last = head
+                    self.s["blocks"] += 1
+                    if self.watch:
+                        calls = [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in self.watch]
+                        for u, (ok, b) in zip(self.watch, multicall(self.n, calls)):
+                            if not ok:
+                                continue
+                            hf = decode(["uint256"] * 6, b[:192])[5]
+                            if hf < 10 ** 18 and now - self.tried.get(u, 0) > 30:
+                                self.tried[u] = now
+                                try:
+                                    self.handle(u, head)
+                                except Exception as e:  # noqa: BLE001
+                                    self.s["errors"] += 1
+                                    self.s["last_error"] = str(e)[:200]
+                if now - self.last_full > FULL_SCAN_SEC:
+                    self.last_full = now
+                    try:
+                        self.collect_borrowers(head)
+                    except Exception as e:  # noqa: BLE001
+                        self.s["backfill_error"] = str(e)[:160]
+                        self.back = self.fwd
+                    if self.users:
+                        self.full_scan()
+            except Exception as e:  # noqa: BLE001
+                self.s["errors"] += 1
+                self.s["last_error"] = str(e)[:200]
+                time.sleep(2)
+            time.sleep(HEAD_POLL_SEC)
+
+
+def main():
+    limits = load_limits()
+    ledger = Ledger(HERE / "ledger.json")
+    signer = None
+    chains = dict(CHAINS)
+    if MODE == "send":
+        # 本番：gate.py（ExecStartPre）を通ったうえで、契約のアドレスと KMS の鍵が揃っているチェーンだけ動かす
+        signer = KmsSigner(os.environ["KMS_KEY_ID"], OWNER)
+        chains = {n: c for n, c in CHAINS.items() if os.environ.get(f"CONTRACT_{n.upper()}")
+                  and limits.get("max_gas_gwei", {}).get(n, 0) > 0}
+        if not chains:
+            raise SystemExit("CONTRACT_<CHAIN> が 1 つも無い（オーナーがデプロイして環境ファイルに書く）")
+    try:
+        stats = json.loads((HERE / f"stats_{MODE}.json").read_text())
+    except Exception:  # noqa: BLE001
+        stats = {}
+    threads = [Chain(n, c, stats, limits, ledger, signer) for n, c in chains.items()]
+    for t in threads:
+        t.start()
+    while True:
+        time.sleep(30)
+        stats["updated"] = int(time.time())
+        stats["mode"] = MODE
+        stats["loss_today_usd"] = ledger.loss_today()
+        (HERE / f"stats_{MODE}.json").write_text(json.dumps(stats, indent=1))
+
+
+if __name__ == "__main__":
+    main()

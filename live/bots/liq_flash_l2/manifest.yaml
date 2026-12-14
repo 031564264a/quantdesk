@@ -1,0 +1,14 @@
+name: liq_flash_l2
+mode: live_candidate        # 本番の承認はまだ。オーナーが live/requests/liq_flash_l2.md を見て決める
+chains: [polygon, arbitrum, base]
+strategy: aave_v3_flashloan_liquidation
+earner_note: notes/earners/ethereum-0xaa8931c0.md   # まねた相手（Aave の liquidationCall を呼ぶ本物の清算者）
+paper_source: bots/fast_aave_small                  # 見つけ方の元（import はしない）
+contract: live/bots/liq_flash_l2/contracts/src/FlashLiquidator.sol
+guarantor: flashloan_revert   # 利益が minProfit 未満なら全体がリバート → 損失はガス代だけ
+gas_guard: gasLimit × maxFeePerGas × 現地通貨の価格 ≤ x_per_tx_usd、maxFeePerGas ≤ max_gas_gwei（live/limits.yaml）
+daily_guard: リバートのガス代を日ごとに足し、n_daily_loss_usd に届いたら送らない
+kill_switch: /etc/quantdesk/KILL を送るたびに確認
+signer: AWS KMS（KMS_KEY_ID、アドレス 0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3）
+relay_lane: live（send）／paper（dryrun）
+judge: Opus

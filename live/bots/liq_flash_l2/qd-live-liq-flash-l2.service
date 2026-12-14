@@ -1,0 +1,22 @@
+# 本番用（実資金）。AI は起動・有効化しない。オーナーだけが live/requests/liq_flash_l2.md の手順で使う。
+# このファイルは deploy/ に置かない（qd-sync が自動で有効化しないように）。
+[Unit]
+Description=quantdesk LIVE bot liq_flash_l2 (Aave v3 flash-loan liquidations on Polygon/Arbitrum/Base)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/live/bots/liq_flash_l2
+# 関門：停止スイッチ・承認ファイル・上限・guarantor を確かめ、通らなければ起動しない
+ExecStartPre=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/gate.py liq_flash_l2
+Environment=MODE=send
+Environment=AWS_REGION=us-east-1
+# オーナーが作る（root 所有）：KMS_KEY_ID=… と CONTRACT_POLYGON=0x… など。秘密は入れない（キー ID とアドレスは公開情報）
+EnvironmentFile=/etc/quantdesk/liq_flash_l2.env
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=on-failure
+RestartSec=60
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

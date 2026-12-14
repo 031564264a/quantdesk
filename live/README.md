@@ -9,3 +9,7 @@
 - キーユーザー：EC2 のロール `test1`（サーバーだけが署名できる）。キー管理者：オーナー（user1）。
 - アドレス（KMS の公開鍵から計算）：`0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3`
 - 予定する資金：合計10ドル（Arbitrum・Base・Polygon のガス代）。入金と引き出しはオーナーが行う。
+
+## 本番候補
+- `bots/liq_flash_l2/`：Aave v3 の小口の清算（フラッシュローン、Polygon・Arbitrum・Base）。申請書 `requests/liq_flash_l2.md`。
+  試し打ち（`deploy/qd-bot-liq-flash-dryrun.service`）で条件 1A の証拠を待っている。
