@@ -1,0 +1,18 @@
+name: ds_scout_thin_backrun_avalanche
+kind: scout
+status: enabled
+interval_sec: 300
+chain: avalanche
+lane: research
+template: thin-pool-backrun
+source: notes/sources/nomipoyo.md
+events:
+  - topic0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822 (Uniswap V2 形式 Swap)
+  - topic0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67 (Uniswap V3 形式 Swap)
+expectation:
+  metric: earners の件数、est_profit_usd_24h の合計、swap_logs、candidates、errors
+  good: earners が 1 件以上・speed_race=yes・est_profit_usd_24h > 0
+  bad: 24 時間で earners 0 のまま、または errors が毎回 5 以上
+  waiting: notes/earners に avalanche の稼ぎ手が記録され、u_earner_verify で confirmed に昇格すること
+  before: 0（avalanche の thin-pool backrun scout なし、avalanche の notes/earners なし）
+  after: earners 件数（0→1+）、candidates、est_profit_usd_24h
