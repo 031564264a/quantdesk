@@ -1,258 +1,293 @@
-"""ds_scout_earners_extra_chains（scout）：まだ調べていないチェーンで「同じ送信者が繰り返し利益を出す」取引を探す。
+"""ds_scout_earners_extra_chains（scout）：soneium・ink・mode・blast・worldchain の
+ERC20 Transfer ログを流し見して「同じ送信者が繰り返し利益を出している」相手を探す。
 
-見るもの：Uniswap V2 互換 Swap（topic0 0xd78ad95f…）と V3 互換 Swap（0xc42079f9…）の公開ログと、その取引の receipt。
-稼ぎ手：取引の送信者（tx.from）。Swap の sender（ルーター）は稼ぎ手にしない。
-利益：送信者宛の ERC20 Transfer 増分 − 送信者からの Transfer 減分（llama の実価格・小数桁）− 実測ガス
-      （gasUsed × effectiveGasPrice × ネイティブ実価格）。価格・小数桁・ガスが欠けた取引は純益にしない（評価不能に数える）。
-      入る資産と出る資産の両方がある取引だけを数える（片側だけの入金を利益にしない）。
-scout は自分で取引しないので est_net_usd は 0 とし、観測した他人の純益は earners にだけ出す。自己完結。
+2026-12-14 18:25 の修正（判定役 notes/judge/latest.md の指示 2）：
+- 計測した件数（measured / per_chain）と自分の paper 機会（opportunities）を分ける。
+  scout は取引しないので opportunities / est_net_usd / positive は常に 0。
+- 送信者ごとの反復回数と合計純益（per_sender）を出し、earners が 0 件の理由を
+  reason_no_earners に残す。
+- ネイティブ（ETH）の支払いと実測ガス（gasUsed×effectiveGasPrice）を純益から引く。
+- research レーンの容量切れ（no capacity / denied）と、取引 0 件を別の欄で数える。
+
+自己完結。中継の research レーンだけを読む。取引は送らない。
 """
 import time
 
 import requests
 
-INTERVAL_SEC = 1800
+INTERVAL_SEC = 900
 ENABLED = True
-RELAY = "http://127.0.0.1:8545"
-LANE = "research"
+
 CALLER = "ds_scout_earners_extra_chains"
+RELAY = "http://127.0.0.1:8545"
+LLAMA = "https://coins.llama.fi/prices/current/"
 
-CHAINS = ["soneium", "ink", "mode", "blast", "worldchain"]
-# OP スタックの WETH プレデプロイ（soneium/ink/mode/worldchain）と blast の WETH。ガス代の実価格に使う。
-WNATIVE = {
-    "soneium": "0x4200000000000000000000000000000000000006",
-    "ink": "0x4200000000000000000000000000000000000006",
-    "mode": "0x4200000000000000000000000000000000000006",
-    "worldchain": "0x4200000000000000000000000000000000000006",
-    "blast": "0x4300000000000000000000000000000000000004",
-}
-# defillama coins のチェーン名が中継の名前と違う場合の言い換え（無ければ中継の名前をそのまま使う）
-ALT_SLUG = {"worldchain": ["world"]}
-BLOCK_SEC = {"soneium": 2, "ink": 1, "mode": 2, "blast": 2, "worldchain": 2}
-WINDOW_SEC = 600
-MAX_TXS = 10
-MAX_LOGS = 300
-FACTOR_CAP = 60.0
-TOPIC_V2 = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
-TOPIC_V3 = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+SWAP_LABELS = {
+    "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822": "swap_v2",
+    "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67": "swap_v3",
+    "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286": "liquidation_aave",
+    "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52": "liquidation_compound",
+}
+CHAINS = {"soneium": 2, "ink": 1, "mode": 2, "blast": 2, "worldchain": 2}
+WINDOW = 150
+MAX_TXS = 10
+NATIVE_KEYS = ["coingecko:ethereum", "ethereum:0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"]
 
 
-def _rpc(chain, method, params):
-    r = requests.post(f"{RELAY}/{LANE}/{chain}",
+def rpc(chain, method, params, timeout=15):
+    r = requests.post(f"{RELAY}/research/{chain}",
                       json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                      headers={"X-QD-Caller": CALLER}, timeout=15)
+                      headers={"X-QD-Caller": CALLER}, timeout=timeout)
     j = r.json()
-    if isinstance(j, dict) and j.get("error"):
-        e = j["error"]
-        raise RuntimeError(str(e.get("message", e))[:120])
+    if "error" in j:
+        raise RuntimeError(str(j["error"].get("message", j["error"]))[:150])
     return j.get("result")
 
 
-def _prices(chain, tokens):
-    """llama の実価格（price・decimals・confidence）。取れないトークンは入らない。"""
+def topic_addr(t):
+    return ("0x" + t[-40:]).lower()
+
+
+def get_prices(keys):
     out = {}
-    toks = sorted({t.lower() for t in tokens if t})
-    slugs = [chain] + [s for s in ALT_SLUG.get(chain, []) if s != chain]
-    for slug in slugs:
-        for i in range(0, len(toks), 30):
-            part = toks[i:i + 30]
-            try:
-                r = requests.get("https://coins.llama.fi/prices/current/" +
-                                 ",".join(f"{slug}:{t}" for t in part), timeout=12)
-                j = r.json()
-            except Exception:  # noqa: BLE001
-                continue
-            for k, v in (j.get("coins") or {}).items():
-                try:
-                    out[k.split(":", 1)[1].lower()] = v
-                except Exception:  # noqa: BLE001
-                    continue
+    keys = [k for k in dict.fromkeys(keys) if k]
+    for i in range(0, len(keys), 20):
+        chunk = keys[i:i + 20]
+        try:
+            j = requests.get(LLAMA + ",".join(chunk), timeout=20).json()
+        except Exception:  # noqa: BLE001
+            continue
+        for k, v in (j.get("coins") or {}).items():
+            out[k.lower()] = v
     return out
-
-
-def _excl(st, key):
-    ex = st.setdefault("excluded", {})
-    ex[key] = ex.get(key, 0) + 1
 
 
 def step(state):
     t0 = time.time()
-    per_chain, earners = {}, []
-    priced_total, positive_total = 0, 0
-    errors_total = 0
+    deadline = t0 + 55
+    errors = 0
+    per_chain = {}
+    rows_by_chain = {}
+    token_keys = set()
+
     for chain in CHAINS:
-        st = {"logs": 0, "txs": 0, "priced_txs": 0, "positive_txs": 0, "net_sum_usd": 0.0,
-              "excluded": {}, "errors": 0}
-        per_chain[chain] = st
-        if time.time() - t0 > 40:
-            st["skipped"] = "time"
+        info = {"logs": 0, "txs": 0, "priced_txs": 0, "positive_txs": 0, "net_sum_usd": 0.0,
+                "excluded": {}, "errors": 0, "capacity": 0, "range": [0, 0]}
+        per_chain[chain] = info
+        rows_by_chain[chain] = []
+        if time.time() > deadline:
+            info["skipped"] = "deadline"
             continue
         try:
-            head = int(_rpc(chain, "eth_blockNumber", []), 16)
-            span = max(20, min(150, int(WINDOW_SEC / BLOCK_SEC.get(chain, 2))))
-            frm = head - span
-            st["range"] = [frm, head]
-            logs = _rpc(chain, "eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(head),
-                                                "topics": [[TOPIC_V2, TOPIC_V3]]}])
+            head = int(rpc(chain, "eth_blockNumber", []), 16)
+            frm = max(0, head - WINDOW)
+            info["range"] = [frm, head]
+            logs = rpc(chain, "eth_getLogs",
+                       [{"fromBlock": hex(frm), "toBlock": hex(head), "topics": [TRANSFER]}],
+                       timeout=25) or []
+            info["logs"] = len(logs)
         except Exception as e:  # noqa: BLE001
-            st["errors"] += 1
-            errors_total += 1
-            st["logs_error"] = str(e)[:120]
+            errors += 1
+            info["errors"] += 1
+            msg = str(e).lower()
+            if "capacity" in msg or "denied" in msg:
+                info["capacity"] += 1
+            info["logs_error"] = str(e)[:150]
             continue
-        if not isinstance(logs, list):
-            logs = []
-        st["logs"] = len(logs)
-        seen, hashes = set(), []
-        for lg in logs[:MAX_LOGS]:
-            h = (lg.get("transactionHash") or "").lower()
-            if h and h not in seen:
-                seen.add(h)
-                hashes.append(h)
-            if len(hashes) >= MAX_TXS:
-                break
-        items = []
-        for h in hashes:
-            if time.time() - t0 > 50:
+
+        by_tx = {}
+        for l in logs:
+            h = (l.get("transactionHash") or "").lower()
+            if h:
+                by_tx.setdefault(h, []).append(l)
+        hashes = list(by_tx.keys())
+        step_n = max(1, len(hashes) // MAX_TXS) if hashes else 1
+        sample = hashes[::step_n][:MAX_TXS]
+        info["txs"] = len(sample)
+
+        for h in sample:
+            if time.time() > deadline:
+                info["excluded"]["deadline"] = info["excluded"].get("deadline", 0) + 1
                 break
             try:
-                tx = _rpc(chain, "eth_getTransactionByHash", [h])
-                rc = _rpc(chain, "eth_getTransactionReceipt", [h])
+                rc = rpc(chain, "eth_getTransactionReceipt", [h])
             except Exception:  # noqa: BLE001
-                st["errors"] += 1
-                errors_total += 1
+                errors += 1
+                info["errors"] += 1
+                info["excluded"]["receipt_error"] = info["excluded"].get("receipt_error", 0) + 1
                 continue
-            if not tx or not rc:
-                _excl(st, "no_tx")
+            if not rc or rc.get("status") != "0x1":
+                info["excluded"]["reverted"] = info["excluded"].get("reverted", 0) + 1
                 continue
-            snd = (tx.get("from") or "").lower()
-            if not snd:
-                _excl(st, "no_sender")
+            sender = (rc.get("from") or "").lower()
+            contract = (rc.get("to") or "").lower()
+            if not sender:
+                info["excluded"]["no_sender"] = info["excluded"].get("no_sender", 0) + 1
                 continue
-            if str(rc.get("status")) not in ("0x1", "1"):
-                _excl(st, "reverted")
-                continue
-            toks = {}
-            for lg in rc.get("logs") or []:
-                tp = lg.get("topics") or []
-                if len(tp) != 3 or (tp[0] or "").lower() != TRANSFER:
+            try:
+                tx = rpc(chain, "eth_getTransactionByHash", [h]) or {}
+            except Exception:  # noqa: BLE001
+                tx = {}
+            try:
+                value_wei = int(tx.get("value") or "0x0", 16)
+            except (TypeError, ValueError):
+                value_wei = 0
+            try:
+                gas_used = int(rc.get("gasUsed") or "0x0", 16)
+            except (TypeError, ValueError):
+                gas_used = 0
+            gp_hex = rc.get("effectiveGasPrice") or tx.get("gasPrice") or "0x0"
+            try:
+                gas_wei = gas_used * int(gp_hex, 16)
+            except (TypeError, ValueError):
+                gas_wei = 0
+
+            legs, topics0 = {}, set()
+            for l in by_tx.get(h, []):
+                tp = [str(t).lower() for t in (l.get("topics") or [])]
+                if not tp:
                     continue
+                topics0.add(tp[0])
+                if tp[0] != TRANSFER or len(tp) < 3:
+                    continue
+                a, b = topic_addr(tp[1]), topic_addr(tp[2])
+                if a == b or sender not in (a, b):
+                    continue
+                raw = l.get("data") or "0x0"
                 try:
-                    val = int(lg.get("data") or "0x0", 16)
-                except Exception:  # noqa: BLE001
+                    amt = int(raw, 16) if len(raw) > 2 else 0
+                except ValueError:
+                    amt = 0
+                if amt <= 0:
                     continue
-                if val <= 0:
-                    continue
-                src = "0x" + tp[1][-40:].lower()
-                dst = "0x" + tp[2][-40:].lower()
-                tok = (lg.get("address") or "").lower()
-                d = toks.setdefault(tok, [0, 0])
-                if dst == snd:
-                    d[0] += val
-                if src == snd:
-                    d[1] += val
-            st["txs"] += 1
-            if not toks:
-                _excl(st, "no_transfer")
-                continue
-            if not any(v[0] > 0 for v in toks.values()) or not any(v[1] > 0 for v in toks.values()):
-                _excl(st, "one_sided")
-                continue
-            items.append({"hash": h, "sender": snd, "to": (tx.get("to") or "").lower(),
-                          "rc": rc, "toks": toks})
-        if not items:
-            continue
-        tokens = set()
-        for it in items:
-            tokens |= set(it["toks"].keys())
-        tokens.add(WNATIVE.get(chain, ""))
-        px = _prices(chain, tokens)
-        nat = px.get(WNATIVE.get(chain, "").lower()) or {}
+                tok = (l.get("address") or "").lower()
+                legs[tok] = legs.get(tok, 0) + (amt if b == sender else -amt)
+
+            label = "erc20_transfer"
+            for t in topics0:
+                if t in SWAP_LABELS:
+                    label = SWAP_LABELS[t]
+                    break
+            rows_by_chain[chain].append({"hash": h, "sender": sender, "contract": contract,
+                                         "value_wei": value_wei, "gas_wei": gas_wei,
+                                         "legs": legs, "method": label})
+            token_keys.update(f"{chain}:{k}" for k in legs)
+
+    px = get_prices(list(token_keys) + NATIVE_KEYS)
+    native = None
+    for k in NATIVE_KEYS:
+        c = px.get(k.lower()) or {}
         try:
-            nat_px = float(nat["price"])
-            if nat_px <= 0:
-                nat_px = None
-        except Exception:  # noqa: BLE001
-            nat_px = None
-        by_sender = {}
-        for it in items:
-            net = 0.0
-            ok = True
-            for tok, (vi, vo) in it["toks"].items():
-                p = px.get(tok)
-                try:
-                    dec = int(p["decimals"])
-                    pr = float(p["price"])
-                    conf = float(p.get("confidence", 0))
-                except Exception:  # noqa: BLE001
-                    ok = False
+            p = float(c.get("price") or 0)
+        except (TypeError, ValueError):
+            p = 0.0
+        if p > 0:
+            native = p
+            break
+
+    senders = {}
+    measured = {"txs": 0, "priced": 0, "positive": 0, "net_sum_usd": 0.0}
+    for chain, rows in rows_by_chain.items():
+        info = per_chain[chain]
+        measured["txs"] += info["txs"]
+        for r in rows:
+            inc = 0.0
+            out = 0.0
+            priced = True
+            has_in = has_out = False
+            for tok, raw in r["legs"].items():
+                c = px.get(f"{chain}:{tok}") or {}
+                if not c.get("price") or c.get("decimals") is None or (c.get("confidence") or 0) < 0.9:
+                    priced = False
                     break
-                if dec < 0 or pr <= 0 or conf < 0.9:
-                    ok = False
-                    break
-                net += (vi - vo) / (10 ** dec) * pr
-            if not ok:
-                _excl(st, "no_price")
+                v = raw / (10 ** int(c["decimals"])) * float(c["price"])
+                if raw > 0:
+                    inc += v
+                    has_in = True
+                else:
+                    out += -v
+                    has_out = True
+            if not priced:
+                info["excluded"]["no_price"] = info["excluded"].get("no_price", 0) + 1
                 continue
-            try:
-                gas_used = int(it["rc"]["gasUsed"], 16)
-                eff = it["rc"].get("effectiveGasPrice")
-                if eff is None or nat_px is None:
-                    raise ValueError("gas")
-                gas_usd = gas_used * int(eff, 16) / 1e18 * nat_px
-            except Exception:  # noqa: BLE001
-                _excl(st, "no_gas")
+            if native is None:
+                info["excluded"]["no_gas_price"] = info["excluded"].get("no_gas_price", 0) + 1
                 continue
-            net -= gas_usd
-            st["priced_txs"] += 1
-            st["net_sum_usd"] = round(st["net_sum_usd"] + net, 6)
+            if not has_in and not has_out:
+                info["excluded"]["not_direct"] = info["excluded"].get("not_direct", 0) + 1
+                continue
+            value_usd = r["value_wei"] / 1e18 * native
+            gas_usd = r["gas_wei"] / 1e18 * native
+            if not has_out and value_usd <= 0.0:
+                info["excluded"]["one_sided"] = info["excluded"].get("one_sided", 0) + 1
+                continue
+            net = inc - out - value_usd - gas_usd
+            info["priced_txs"] += 1
+            info["net_sum_usd"] = round(info["net_sum_usd"] + net, 6)
+            measured["priced"] += 1
+            measured["net_sum_usd"] = round(measured["net_sum_usd"] + net, 6)
             if net > 0:
-                st["positive_txs"] += 1
-                positive_total += 1
-            a = by_sender.setdefault(it["sender"], {"count": 0, "net": 0.0, "gas": 0.0,
-                                                    "contract": it["to"], "evidence": []})
-            a["count"] += 1
-            a["net"] += net
-            a["gas"] += gas_usd
-            if len(a["evidence"]) < 4:
-                a["evidence"].append(it["hash"])
-        priced_total += st["priced_txs"]
-        factor = min(FACTOR_CAP, 86400.0 / WINDOW_SEC)
-        for addr, a in by_sender.items():
-            if a["count"] >= 2 and a["net"] > 0.05:
-                earners.append({
-                    "chain": chain,
-                    "address": addr,
-                    "contract": a["contract"],
-                    "method": "repeat profitable sender (V2/V3 Swap ログ、稼ぎ手＝tx.from)",
-                    "count_24h": int(round(a["count"] * factor)),
-                    "est_profit_usd_24h": round(a["net"] * factor, 6),
-                    "gas_usd_avg": round(a["gas"] / a["count"], 6),
-                    "speed_race": "unknown",
-                    "evidence_tx": a["evidence"],
-                })
+                info["positive_txs"] += 1
+                measured["positive"] += 1
+            key = (chain, r["sender"])
+            s = senders.setdefault(key, {"chain": chain, "address": r["sender"], "contract": r["contract"],
+                                         "count": 0, "positive": 0, "net_sum_usd": 0.0,
+                                         "gas_sum_usd": 0.0, "methods": {}, "txs": []})
+            s["count"] += 1
+            s["net_sum_usd"] = round(s["net_sum_usd"] + net, 6)
+            s["gas_sum_usd"] = round(s["gas_sum_usd"] + gas_usd, 6)
+            if net > 0:
+                s["positive"] += 1
+            s["methods"][r["method"]] = s["methods"].get(r["method"], 0) + 1
+            if len(s["txs"]) < 3:
+                s["txs"].append(r["hash"])
+
+    per_sender = {}
+    for (chain, _a), s in senders.items():
+        per_sender.setdefault(chain, []).append({"address": s["address"], "contract": s["contract"],
+                                                 "count": s["count"], "positive": s["positive"],
+                                                 "net_sum_usd": s["net_sum_usd"]})
+    for chain in per_sender:
+        per_sender[chain].sort(key=lambda x: -x["net_sum_usd"])
+        per_sender[chain] = per_sender[chain][:10]
+
+    earners = []
+    for (chain, _a), s in senders.items():
+        if s["count"] < 2 or s["net_sum_usd"] <= 0:
+            continue
+        factor = min(60.0, (86400.0 / max(1, CHAINS.get(chain, 2))) / WINDOW)
+        methods = sorted(s["methods"].items(), key=lambda kv: -kv[1])
+        earners.append({"chain": chain, "address": s["address"], "contract": s["contract"],
+                        "method": ",".join(m for m, _n in methods),
+                        "count_24h": int(round(s["count"] * factor)),
+                        "est_profit_usd_24h": round(s["net_sum_usd"] * factor, 6),
+                        "gas_usd_avg": round(s["gas_sum_usd"] / s["count"], 6),
+                        "speed_race": "unknown", "evidence_tx": s["txs"][:3]})
     earners.sort(key=lambda e: -e["est_profit_usd_24h"])
-    hist = state.setdefault("hist", [])
-    if not isinstance(hist, list):
-        hist = []
-        state["hist"] = hist
-    hist.append({"at": int(time.time()),
-                 "chains_ok": sum(1 for c in per_chain.values() if c.get("logs")),
-                 "earners": len(earners), "priced_txs": priced_total,
-                 "errors": errors_total})
-    del hist[:-48]
-    return {
-        "opportunities": priced_total,
-        "est_net_usd": 0.0,
-        "positive": positive_total,
-        "errors": errors_total,
-        "chains_scanned": len(per_chain),
-        "earners": earners[:10],
-        "per_chain": per_chain,
-        "rule": ("稼ぎ手＝取引の送信者（tx.from）。Swap の sender（ルーター）は使わない。"
-                 "利益＝送信者宛 ERC20 Transfer 増分−送信者からの減分（llama 実価格・小数桁、confidence<0.9 は不可）"
-                 "−実測ガス（gasUsed×effectiveGasPrice×ネイティブ実価格）。片側だけの入金・価格/小数桁/ガスの欠損は除外。"
-                 "count_24h と est_profit_usd_24h は観測窓（約10分）の実測×factor（上限60倍）の下限見積もり。"
-                 "scout は自分で取引しないので est_net_usd は 0。"),
-        "sec": round(time.time() - t0, 2),
-    }
+    earners = earners[:10]
+
+    if not earners:
+        if measured["priced"] == 0:
+            cap = sum(i["capacity"] for i in per_chain.values())
+            exc = {}
+            for i in per_chain.values():
+                for k, v in i["excluded"].items():
+                    exc[k] = exc.get(k, 0) + v
+            if cap >= max(1, len(CHAINS) // 2):
+                reason = "capacity_or_rpc"
+            elif exc.get("no_price", 0) >= exc.get("one_sided", 0):
+                reason = "no_price"
+            else:
+                reason = "one_sided_or_not_direct"
+        else:
+            reason = "no_repeat_positive_sender"
+    else:
+        reason = ""
+
+    state["runs"] = int(state.get("runs", 0)) + 1
+    return {"chains_scanned": len(CHAINS), "earners": earners, "per_chain": per_chain,
+            "per_sender": per_sender, "measured": measured, "reason_no_earners": reason,
+            "opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": errors,
+            "sec": round(time.time() - t0, 2),
+            "rule": "earners＝取引の送信者（tx.from）。利益＝送信者宛 ERC20 純増−送信者からの減少（llama 実価格・小数桁・confidence>=0.9）−ネイティブ支払い（tx.value 実価格）−実測ガス（gasUsed×effectiveGasPrice×ネイティブ実価格）。片側だけの入金（無料受け取り）・not_direct・価格欠損は除外し、欄ごとに数える。scout は取引しないので opportunities / est_net_usd / positive は常に 0、計測は measured / per_sender に出す。count_24h と est_profit_usd_24h は観測窓（150ブロック）の実測×factor（上限60倍）の下限見積もり。"}

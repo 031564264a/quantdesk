@@ -1,32 +1,35 @@
 name: ds_scout_earners_extra_chains
 kind: scout
-builder: deepseek
-interval_sec: 1800
 enabled: true
-lane: research
+interval_sec: 900
 chains: [soneium, ink, mode, blast, worldchain]
-why_scout: >
-  notes/earners/sonic-0x0bf708b9.md（ds_scout_earners_newchains が sonic で見つけた repeat profitable sender）と同じ手口を、
-  まだ流し見していないチェーン（soneium/ink/mode/blast/worldchain）に広げる。稼ぎ手＝tx.from、利益＝receipt の
-  ERC20 Transfer 純増×llama 実価格−実測ガス（gasUsed×effectiveGasPrice×ネイティブ実価格）。
-events:
-  - "Uniswap V2 互換 Swap (topic0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822)"
-  - "Uniswap V3 互換 Swap (topic0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67)"
+why: >-
+  soneium・ink・mode・blast・worldchain の ERC20 Transfer を流し見し、同じ送信者が繰り返し利益を出している相手を探す。
+  判定役の指示 2（notes/judge/latest.md）に合わせ、計測件数を paper 機会から分離し、送信者ごとの反復・純益、
+  容量切れと取引0件の区別、ネイティブ支払いと実測ガスの照合を入れた。
 expectation:
-  goal: "extra chains で『同じ送信者が繰り返し利益を出す』候補を 1 件以上 earner として返し、notes/earners に記録される"
-  good:
-    - "earners が 1 件以上（est_profit_usd_24h > 0.05）"
-    - "priced_txs が 1 以上のチェーンが 1 つ以上"
-    - "logs_error が 0 のチェーンが 3 つ以上"
-    - "errors が前回より増えない"
-  bad:
-    - "全チェーンで logs_error（research レーンの eth_getLogs が通らない）"
-    - "priced_txs 0 が 3 回連続"
-    - "no_price + no_gas が priced_txs の 9 割超"
-    - "errors が 5 以上で減らない"
+  baseline_2026_12_14_18_00:
+    opportunities: 6          # 本来は計測件数。scout の機会としては誤り
+    positive: 4               # 同上
+    est_net_usd: 0.0
+    errors: 2
+    per_chain: "soneium logs 2/txs 1/priced 0, ink logs 21/txs 10/priced 6/positive 4/net -0.2349, mode 0, blast no capacity, worldchain no capacity"
+    earners: 0
+  good_signs:
+    - "opportunities / est_net_usd / positive が常に 0 で、計測は measured.txs / measured.priced / per_sender に出る（前回の誤計上 6/4 が 0 になる）"
+    - "per_sender に同じアドレスの反復（count>=2）と合計純益が出て、earners が 1 件以上になる"
+    - "per_chain の capacity と logs 0 が別欄で数えられ、blast/worldchain の容量切れが原因として読める"
+    - "earners が 0 件のとき reason_no_earners が capacity_or_rpc / no_price / one_sided_or_not_direct / no_repeat_positive_sender のどれかで埋まる"
+  bad_signs:
+    - "errors が前回 2 より増え続ける（中継の失敗を握りつぶしていないか）"
+    - "no_price が priced を上回り続ける（llama がこの5チェーンに未対応）"
+    - "5 チェーン中 3 以上が capacity（research レーンの枠不足）"
+    - "measured.priced が 0 のまま 3 回続く"
+  watch:
+    - "blast・worldchain の research レーン容量（no capacity が返るか）"
+    - "ink の no_price と one_sided の内訳（前回 one_sided 4）"
   compare:
-    - "earners 件数（初回 0→?）とチェーン別の内訳"
-    - "priced_txs / チェーン（初回 0→?）"
-    - "logs_error の出たチェーン数（初回 ?→?）"
-    - "notes/earners に増える extra-chain の稼ぎ手（0→?）と u_earner_verify に渡る候補数"
-  waiting_for: "research レーンで soneium/ink/mode/blast/worldchain の eth_getLogs と receipt が通り、llama に各チェーンの WETH と動いたトークンの価格（confidence 0.9 以上）があること"
+    - "opportunities 6→0、positive 4→0（計測の分離）"
+    - "measured.priced 6→?、measured.net_sum_usd -0.2349→?"
+    - "earners 0→?、per_sender の人数 0→?"
+    - "errors 2→?、capacity の内訳（blast/worldchain）"
