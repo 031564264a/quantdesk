@@ -1,0 +1,35 @@
+name: cx_unichain_own_call
+mode: paper
+chain: unichain
+template: bridged-asset-lag
+interval_sec: 600
+enabled: true
+author: earn/codex
+evidence:
+  note: notes/earners/unichain-0x2ab62fc2.md
+  verdict: plausible
+  edge: unproven
+  earner_prefix: '0x2ab62fc2'
+  priced_txs: 150
+  positive_share: 0.473
+  net_sum_usd: 16.65
+  selectors:
+    - '0x44852024'
+    - '0x3df04d71'
+  peers:
+    - '0x1f98400000000000000000000000000000000004'
+    - '0x5d3e7f5da38fbf476e8b36e3b90d02fc4c1a08c3'
+measurement:
+  stage: own_address_swap_simulation
+  max_input_usd: 100
+  gas_limit: 450000
+  require_own_eth_call: true
+  require_simulated_transfer_logs: true
+  require_l1_fee_upper_bound: true
+  bridge_confirmed: false
+  live_eligible: false
+restrictions:
+  signing: false
+  broadcasting: false
+  bridge_transfer: false
+  pending_transactions: false
