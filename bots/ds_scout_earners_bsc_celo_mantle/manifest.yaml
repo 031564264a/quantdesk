@@ -1,12 +1,38 @@
 name: ds_scout_earners_bsc_celo_mantle
 kind: scout
-chains: [bsc, celo, mantle]
-interval_sec: 900
+chain: [bsc, celo, mantle]
+interval_sec: 1800
 enabled: true
+version: 2
+root_cause: |
+  旧版は DEX の Swap イベントの sender（ふつうはルーター）と取引の送信者を区別せず、ルーターを
+  稼ぎ手として notes/earners に書いていた（bsc-0x0a0f9f7b.md / bsc-9f842adb.md / bsc-e7cd22dd.md の
+  「selector 0x0dac3134」等）。u_earner_verify で plausible にならない候補の主因。
 expectation:
-  hypothesis: "BSC・Celo・Mantle で、同じ取引送信者が繰り返し『両側の ERC20 移動＋送金 value − 実測ガス』でプラスなら、それはまねできる稼ぎ手である（ルーターや片側だけの入金は除く）"
-  metric: "priced_txs / earners_listed / receipts_ok÷receipts_tried / excluded の内訳"
-  good: "priced_txs が 5 以上、receipts_ok÷tried が 0.8 以上、earners が 1 件以上（evidence_tx 付き）、excluded の増分が理由別に説明できる"
-  bad: "priced_txs が 0 のまま（unpriced_token と no_decimals が増え続ける）、receipts_ok÷tried が 0.5 未満、errors が毎回増える"
-  waiting_for: "中継 research レーンの bsc/celo/mantle で eth_getLogs（Transfer）と eth_getTransactionReceipt が通り、coins.llama.fi が BSC の主要トークンと CELO/MNT の価格を返すこと"
-  compare: "opportunities（修正前 24 は反復送信者の数＝偽の機会）→ 修正後は価格評価できた取引だけ。priced_txs 0→?、earners_listed 0→?、receipts_ok÷tried ?→?"
+  hypotheses:
+    - "Swap の sender ではなく tx.from で数えると候補数は減るが、両側の資産移動とガスを通した純益がプラスの送信者だけが残る"
+    - "bsc・celo・mantle で、同じ送信者が反復してプラスを出す（count_24h>=2 かつ est_profit_usd_24h>0）相手が 1 人以上見つかる"
+  good_signs:
+    - "earners_listed>=1 で、その address が evidence_tx の tx.from と一致し、receipt に両側の Transfer がある"
+    - "excluded に one_sided・unpriced_token・low_confidence_price・router_like が理由別に非ゼロで入る"
+    - "chains.<chain>.repeat_senders>0 かつ txs_unique==sampled（重複なし）"
+    - "sec<=20 で errors が 2 回連続で増えない"
+  bad_signs:
+    - "earners の address が Swap ログの topics[1]（ルーター）と一致する"
+    - "same tx の二重計上（txs_unique < sampled）"
+    - "steps が 60 秒を超える／errors が毎回増える"
+  wait_for:
+    - "3 回の step（約 90 分）で、bsc・celo・mantle それぞれ 2 窓ぶんの実測"
+  compare:
+    - metric: "earners_listed のうち u_earner_verify で plausible になった数（旧: ルーター由来で 0）"
+      before: 0
+      after: "1 以上"
+    - metric: "excluded の理由内訳（one_sided / unpriced_token / low_confidence_price / router_like）"
+      before: "net_not_positive だけで分類なし"
+      after: "理由別に非ゼロで記録"
+    - metric: "1 step の所要秒と errors（旧: 7.36 秒・errors 1＝mantle の getLogs 不可）"
+      before: "7.36 秒 / errors 1"
+      after: "20 秒以内 / errors 1（mantle は blocks モードで代替）"
+    - metric: "repeat_senders・repeat_txs（旧: 0・0）"
+      before: "0 / 0"
+      after: "チェーンごとに実測値を出す"
