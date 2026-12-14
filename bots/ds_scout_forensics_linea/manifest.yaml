@@ -1,0 +1,29 @@
+name: ds_scout_forensics_linea
+kind: scout
+title: Linea の取引を流し見して繰り返しプラスを出しているアドレスを探す scout
+chain: linea
+lane: research
+interval_sec: 1800
+enabled: true
+why: >
+  notes/earners は bsc・sonic・optimism に偏り、Linea の記録は 0 件。forensics 型
+  （ds_scout_forensics_optimism / polygon / sonic）を Linea に広げ、同じ形で稼ぎ手の候補を増やす。
+expectation:
+  hypothesis: Linea の直近ブロックに、両側送受のある swap/arb 系 tx で繰り返し正味プラスを出す送信者または呼び出し先の契約がいる
+  expect:
+    - 1 run で scanned_blocks >= 10、parsed_txs >= 5、errors <= 2
+    - 数 run 以内に count_window >= 2 かつ profit_window_usd > 0 の earners が 1 件以上
+  good_signs:
+    - earners に count_window >= 2、profit_window_usd > 0、evidence_tx 2 件以上の候補が出る
+    - u_earner_verify の判定が thin より上（plausible 以上）になる候補が出る
+  bad_signs:
+    - parsed_txs が 0 のまま（Linea のブロック・receipt が中継で取れない）
+    - errors / scanned_txs が 0.2 を超えて増え続ける
+    - 3 run 続けて earners 0 件かつ tokens_priced 0
+  waiting_for: Linea の research レーンで 3 run 分の標本が溜まり、u_earner_verify が候補の receipt を確かめる
+  metrics:
+    - earners 件数（0 → 1 以上）
+    - 繰り返しプラス候補（count_window>=2 かつ profit_window_usd>0）の数
+    - errors / scanned_txs
+    - tokens_priced / tokens_seen
+  compare_before_after: 変更前（Linea の notes/earners 記録 0 件）と 3 run 後の earners 件数・u_earner_verify の判定を比べる
