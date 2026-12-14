@@ -11,20 +11,23 @@
   },
   {
    "name": "arb_public",
-   "calls": 5253,
+   "calls": 5277,
    "remaining": 0.982,
-   "errors": {},
-   "avg_ms": 91.5
+   "errors": {
+    "server_error": 1
+   },
+   "avg_ms": 91.9
   },
   {
    "name": "arb_publicnode",
-   "calls": 17974,
+   "calls": 19123,
    "remaining": 0.994,
    "errors": {
-    "request_shape": 466,
-    "rate_limited": 1
+    "request_shape": 550,
+    "rate_limited": 1,
+    "server_error": 1
    },
-   "avg_ms": 99.4
+   "avg_ms": 102.2
   },
   {
    "name": "alchemy_eth",
@@ -37,12 +40,13 @@
   },
   {
    "name": "eth_public",
-   "calls": 970,
+   "calls": 1147,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 2
+    "request_shape": 2,
+    "server_error": 1
    },
-   "avg_ms": 133.8
+   "avg_ms": 151.4
   },
   {
    "name": "alchemy_base",
@@ -55,73 +59,78 @@
   },
   {
    "name": "base_public",
-   "calls": 24457,
-   "remaining": 0.992,
+   "calls": 27166,
+   "remaining": 0.991,
    "errors": {
-    "request_shape": 53
+    "request_shape": 63,
+    "server_error": 2
    },
-   "avg_ms": 94.6
+   "avg_ms": 97.0
   },
   {
    "name": "op_public",
-   "calls": 8369,
+   "calls": 9553,
    "remaining": 0.997,
    "errors": {
-    "request_shape": 864
+    "request_shape": 937,
+    "server_error": 1
    },
-   "avg_ms": 83.7
+   "avg_ms": 90.0
   },
   {
    "name": "polygon_public",
-   "calls": 8630,
+   "calls": 9815,
    "remaining": 0.997,
    "errors": {
-    "request_shape": 73
+    "request_shape": 79,
+    "server_error": 1
    },
-   "avg_ms": 96.4
+   "avg_ms": 101.9
   },
   {
    "name": "avax_public",
-   "calls": 1248,
+   "calls": 1463,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 37
+    "request_shape": 44
    },
-   "avg_ms": 149.2
+   "avg_ms": 163.2
   },
   {
    "name": "bsc_public",
-   "calls": 1342,
-   "remaining": 1.0,
+   "calls": 1523,
+   "remaining": 0.999,
    "errors": {
-    "request_shape": 387
+    "request_shape": 441
    },
-   "avg_ms": 119.3
+   "avg_ms": 132.1
   },
   {
    "name": "gnosis_public",
-   "calls": 155,
+   "calls": 181,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 40
+    "request_shape": 49
    },
-   "avg_ms": 102.0
+   "avg_ms": 115.6
   },
   {
    "name": "scroll_public",
-   "calls": 539,
+   "calls": 601,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 39
+    "request_shape": 44
    },
-   "avg_ms": 163.3
+   "avg_ms": 164.7
   },
   {
    "name": "drpc_ethereum",
-   "calls": 970,
+   "calls": 1146,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 140.1
+   "errors": {
+    "server_error": 1
+   },
+   "avg_ms": 157.4
   },
   {
    "name": "drpc_arbitrum",
@@ -154,12 +163,12 @@
   },
   {
    "name": "drpc_polygon",
-   "calls": 1491,
-   "remaining": 1.0,
+   "calls": 1701,
+   "remaining": 0.999,
    "errors": {
-    "plan_limited": 2
+    "plan_limited": 3
    },
-   "avg_ms": 111.4
+   "avg_ms": 107.1
   },
   {
    "name": "drpc_avalanche",
@@ -182,118 +191,118 @@
   },
   {
    "name": "drpc_gnosis",
-   "calls": 146,
+   "calls": 168,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 133.4
+   "avg_ms": 140.4
   },
   {
    "name": "drpc_scroll",
-   "calls": 537,
+   "calls": 601,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 312.2
+   "avg_ms": 311.0
   },
   {
    "name": "zksync_pub0",
-   "calls": 108,
+   "calls": 118,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 121.4
+   "avg_ms": 117.8
   },
   {
    "name": "drpc_zksync",
-   "calls": 57,
+   "calls": 63,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 88.7
+   "avg_ms": 97.0
   },
   {
    "name": "sonic_pub0",
-   "calls": 64,
+   "calls": 73,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 19
+    "request_shape": 22
    },
-   "avg_ms": 80.9
+   "avg_ms": 90.2
   },
   {
    "name": "sonic_pub1",
-   "calls": 64,
+   "calls": 73,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 482.1
+   "avg_ms": 483.2
   },
   {
    "name": "drpc_sonic",
-   "calls": 61,
+   "calls": 73,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 266.0
+   "avg_ms": 279.2
   },
   {
    "name": "celo_pub0",
-   "calls": 64,
+   "calls": 75,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 162.9
+   "avg_ms": 171.6
   },
   {
    "name": "celo_pub1",
-   "calls": 64,
+   "calls": 75,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 28
+    "request_shape": 35
    },
-   "avg_ms": 108.1
+   "avg_ms": 117.2
   },
   {
    "name": "drpc_celo",
-   "calls": 56,
+   "calls": 65,
    "remaining": 1.0,
    "errors": {
     "server_error": 2
    },
-   "avg_ms": 201.3
+   "avg_ms": 211.6
   },
   {
    "name": "linea_pub0",
-   "calls": 152,
+   "calls": 168,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 21
+    "request_shape": 25
    },
-   "avg_ms": 105.4
+   "avg_ms": 116.9
   },
   {
    "name": "linea_pub1",
-   "calls": 152,
+   "calls": 167,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 144.6
+   "avg_ms": 150.7
   },
   {
    "name": "drpc_linea",
-   "calls": 144,
+   "calls": 157,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 165.1
+   "avg_ms": 179.2
   },
   {
    "name": "mantle_pub0",
-   "calls": 142,
+   "calls": 169,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 32
+    "request_shape": 38
    },
-   "avg_ms": 106.4
+   "avg_ms": 125.0
   },
   {
    "name": "mantle_pub1",
-   "calls": 142,
+   "calls": 169,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 329.4
+   "avg_ms": 361.2
   },
   {
    "name": "drpc_mantle",
@@ -306,42 +315,42 @@
   },
   {
    "name": "metis_pub0",
-   "calls": 94,
+   "calls": 111,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 105.7
+   "avg_ms": 144.9
   },
   {
    "name": "metis_pub1",
-   "calls": 94,
+   "calls": 111,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 46
+    "request_shape": 55
    },
-   "avg_ms": 98.5
+   "avg_ms": 130.9
   },
   {
    "name": "drpc_metis",
-   "calls": 32,
+   "calls": 37,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 155.7
+   "avg_ms": 171.2
   },
   {
    "name": "soneium_pub0",
-   "calls": 328,
+   "calls": 381,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 148.5
+   "avg_ms": 156.5
   },
   {
    "name": "soneium_pub1",
-   "calls": 328,
+   "calls": 380,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 35
+    "request_shape": 39
    },
-   "avg_ms": 124.4
+   "avg_ms": 133.3
   },
   {
    "name": "drpc_soneium",
@@ -354,33 +363,33 @@
   },
   {
    "name": "plasma_pub0",
-   "calls": 139,
+   "calls": 159,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 95.2
+   "avg_ms": 94.3
   },
   {
    "name": "ink_pub0",
-   "calls": 56,
+   "calls": 62,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 330.7
+   "avg_ms": 340.6
   },
   {
    "name": "ink_pub1",
-   "calls": 55,
+   "calls": 62,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 9
+    "request_shape": 10
    },
-   "avg_ms": 93.2
+   "avg_ms": 98.3
   },
   {
    "name": "drpc_ink",
-   "calls": 55,
+   "calls": 62,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 223.6
+   "avg_ms": 236.7
   },
   {
    "name": "fantom_pub0",
@@ -393,77 +402,79 @@
   },
   {
    "name": "fantom_pub1",
-   "calls": 103,
+   "calls": 118,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 368.0
+   "avg_ms": 383.5
   },
   {
    "name": "drpc_fantom",
-   "calls": 32,
+   "calls": 37,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 76.6
+   "avg_ms": 89.5
   },
   {
    "name": "robinhood_pub0",
-   "calls": 83,
+   "calls": 94,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 180.0
+   "avg_ms": 186.3
   },
   {
    "name": "hyperevm_pub0",
-   "calls": 74,
+   "calls": 87,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 280.3
+   "errors": {
+    "rate_limited": 1
+   },
+   "avg_ms": 489.1
   },
   {
    "name": "pn_arbitrum-nova",
-   "calls": 9,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 180.3
+   "avg_ms": 220.5
   },
   {
    "name": "pn_opbnb",
-   "calls": 9,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 264.4
+   "avg_ms": 280.6
   },
   {
    "name": "pn_fraxtal",
-   "calls": 9,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 221.6
+   "avg_ms": 261.3
   },
   {
    "name": "pn_taiko",
-   "calls": 13,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {
     "request_shape": 2
    },
-   "avg_ms": 164.3
+   "avg_ms": 194.5
   },
   {
    "name": "pn_berachain",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 200.3
+   "avg_ms": 308.0
   },
   {
    "name": "pn_unichain",
-   "calls": 19,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 7
+    "request_shape": 8
    },
-   "avg_ms": 114.7
+   "avg_ms": 133.0
   },
   {
    "name": "pn_sei",
@@ -474,10 +485,10 @@
   },
   {
    "name": "pn_hyperliquid",
-   "calls": 893,
+   "calls": 1022,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 104.7
+   "avg_ms": 112.5
   },
   {
    "name": "pn_chiliz",
@@ -488,169 +499,178 @@
   },
   {
    "name": "pn_story",
-   "calls": 9,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 217.8
+   "avg_ms": 211.6
   },
   {
    "name": "pn_pulsechain",
-   "calls": 9,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 193.5
+   "avg_ms": 215.6
   },
   {
    "name": "pub_ethereum_0",
-   "calls": 323,
+   "calls": 382,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 3,
-    "rate_limited": 1
+    "rate_limited": 1,
+    "server_error": 1
    },
-   "avg_ms": 469.4
+   "avg_ms": 490.4
   },
   {
    "name": "pub_ethereum_1",
-   "calls": 323,
+   "calls": 382,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 241.2
+   "errors": {
+    "server_error": 1
+   },
+   "avg_ms": 269.3
   },
   {
    "name": "pub_ethereum_2",
-   "calls": 308,
+   "calls": 373,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 3
+   },
+   "avg_ms": 144.3
+  },
+  {
+   "name": "pub_ethereum_3",
+   "calls": 382,
+   "remaining": 1.0,
+   "errors": {
+    "timeout": 6,
+    "server_error": 1
+   },
+   "avg_ms": 329.8
+  },
+  {
+   "name": "pub_base_0",
+   "calls": 9056,
+   "remaining": 0.991,
+   "errors": {
+    "rate_limited": 14,
+    "plan_limited": 2,
+    "server_error": 1
+   },
+   "avg_ms": 133.9
+  },
+  {
+   "name": "pub_base_1",
+   "calls": 9056,
+   "remaining": 0.991,
+   "errors": {
+    "plan_limited": 3,
+    "server_error": 1
+   },
+   "avg_ms": 129.6
+  },
+  {
+   "name": "pub_base_2",
+   "calls": 9056,
+   "remaining": 0.991,
+   "errors": {
+    "server_error": 85,
+    "request_shape": 13,
+    "timeout": 2
+   },
+   "avg_ms": 342.8
+  },
+  {
+   "name": "pub_base_3",
+   "calls": 3418,
+   "remaining": 0.997,
+   "errors": {
+    "rate_limited": 118,
+    "request_shape": 19,
+    "server_error": 1
+   },
+   "avg_ms": 96.9
+  },
+  {
+   "name": "pub_bsc_0",
+   "calls": 701,
+   "remaining": 0.999,
+   "errors": {},
+   "avg_ms": 110.8
+  },
+  {
+   "name": "pub_bsc_1",
+   "calls": 91,
+   "remaining": 1.0,
+   "errors": {
+    "rate_limited": 59
    },
    "avg_ms": 112.9
   },
   {
-   "name": "pub_ethereum_3",
-   "calls": 313,
-   "remaining": 1.0,
-   "errors": {
-    "timeout": 4
-   },
-   "avg_ms": 303.2
-  },
-  {
-   "name": "pub_base_0",
-   "calls": 8154,
-   "remaining": 0.992,
-   "errors": {
-    "rate_limited": 14,
-    "plan_limited": 2
-   },
-   "avg_ms": 131.9
-  },
-  {
-   "name": "pub_base_1",
-   "calls": 8154,
-   "remaining": 0.992,
-   "errors": {
-    "plan_limited": 3
-   },
-   "avg_ms": 127.9
-  },
-  {
-   "name": "pub_base_2",
-   "calls": 8140,
-   "remaining": 0.992,
-   "errors": {
-    "server_error": 78,
-    "request_shape": 11,
-    "timeout": 2
-   },
-   "avg_ms": 342.4
-  },
-  {
-   "name": "pub_base_3",
-   "calls": 3056,
-   "remaining": 0.997,
-   "errors": {
-    "rate_limited": 107,
-    "request_shape": 15
-   },
-   "avg_ms": 92.9
-  },
-  {
-   "name": "pub_bsc_0",
-   "calls": 620,
-   "remaining": 0.999,
-   "errors": {},
-   "avg_ms": 98.7
-  },
-  {
-   "name": "pub_bsc_1",
-   "calls": 80,
-   "remaining": 1.0,
-   "errors": {
-    "rate_limited": 52
-   },
-   "avg_ms": 110.8
-  },
-  {
    "name": "pub_bsc_2",
-   "calls": 80,
+   "calls": 91,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 52
+    "rate_limited": 59
    },
-   "avg_ms": 110.4
+   "avg_ms": 111.8
   },
   {
    "name": "pub_bsc_3",
-   "calls": 79,
+   "calls": 90,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 52
+    "rate_limited": 59
    },
-   "avg_ms": 110.4
+   "avg_ms": 118.7
   },
   {
    "name": "pub_ink_0",
-   "calls": 4,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 2
+    "plan_limited": 3
    },
-   "avg_ms": 136.4
+   "avg_ms": 116.1
   },
   {
    "name": "pub_ink_2",
-   "calls": 19,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 87.2
+   "avg_ms": 85.4
   },
   {
    "name": "pub_ink_3",
-   "calls": 19,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 537.9
+   "avg_ms": 539.4
   },
   {
    "name": "pub_arbitrum_0",
-   "calls": 2981,
+   "calls": 3266,
    "remaining": 0.997,
    "errors": {
-    "rate_limited": 106,
-    "request_shape": 14
+    "rate_limited": 117,
+    "request_shape": 21,
+    "server_error": 1
    },
-   "avg_ms": 85.8
+   "avg_ms": 91.2
   },
   {
    "name": "pub_arbitrum_1",
-   "calls": 5993,
+   "calls": 6375,
    "remaining": 0.994,
    "errors": {
-    "request_shape": 3136,
-    "plan_limited": 1
+    "request_shape": 3261,
+    "plan_limited": 1,
+    "server_error": 1
    },
-   "avg_ms": 178.5
+   "avg_ms": 181.3
   },
   {
    "name": "pub_arbitrum_2",
@@ -663,12 +683,13 @@
   },
   {
    "name": "pub_arbitrum_3",
-   "calls": 5992,
+   "calls": 6375,
    "remaining": 0.994,
    "errors": {
-    "plan_limited": 5
+    "plan_limited": 5,
+    "server_error": 1
    },
-   "avg_ms": 112.6
+   "avg_ms": 116.1
   },
   {
    "name": "pub_monad_0",
@@ -709,12 +730,13 @@
   },
   {
    "name": "pub_optimism_1",
-   "calls": 2802,
+   "calls": 3184,
    "remaining": 0.997,
    "errors": {
-    "rate_limited": 29
+    "rate_limited": 29,
+    "server_error": 1
    },
-   "avg_ms": 145.5
+   "avg_ms": 153.3
   },
   {
    "name": "pub_optimism_3",
@@ -727,28 +749,28 @@
   },
   {
    "name": "pub_avalanche_0",
-   "calls": 282,
+   "calls": 299,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 8
+    "rate_limited": 13
    },
-   "avg_ms": 404.7
+   "avg_ms": 392.8
   },
   {
    "name": "pub_avalanche_1",
-   "calls": 10,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 2
+    "plan_limited": 3
    },
-   "avg_ms": 265.2
+   "avg_ms": 226.6
   },
   {
    "name": "pub_avalanche_3",
-   "calls": 417,
+   "calls": 488,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 124.0
+   "avg_ms": 142.3
   },
   {
    "name": "pub_arc_0",
@@ -789,38 +811,41 @@
   },
   {
    "name": "pub_polygon_1",
-   "calls": 2868,
+   "calls": 2891,
    "remaining": 0.997,
    "errors": {
-    "rate_limited": 68
+    "rate_limited": 81,
+    "server_error": 1
    },
-   "avg_ms": 198.7
+   "avg_ms": 199.0
   },
   {
    "name": "pub_polygon_2",
-   "calls": 2210,
-   "remaining": 0.998,
+   "calls": 2515,
+   "remaining": 0.997,
    "errors": {
-    "rate_limited": 94,
-    "request_shape": 1
+    "rate_limited": 103,
+    "request_shape": 18,
+    "server_error": 1
    },
-   "avg_ms": 96.6
+   "avg_ms": 102.2
   },
   {
    "name": "pub_polygon_3",
-   "calls": 2877,
+   "calls": 3272,
    "remaining": 0.997,
    "errors": {
-    "plan_limited": 3
+    "plan_limited": 3,
+    "server_error": 1
    },
-   "avg_ms": 205.0
+   "avg_ms": 209.5
   },
   {
    "name": "pub_plasma_1",
-   "calls": 47,
+   "calls": 53,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 1161.7
+   "avg_ms": 1102.3
   },
   {
    "name": "pub_okb_0",
@@ -938,12 +963,12 @@
   },
   {
    "name": "pub_mantle_1",
-   "calls": 47,
+   "calls": 56,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2
+    "rate_limited": 3
    },
-   "avg_ms": 107.3
+   "avg_ms": 110.8
   },
   {
    "name": "pub_tempo-presto_0",
@@ -979,10 +1004,10 @@
   },
   {
    "name": "pub_gnosis_3",
-   "calls": 53,
+   "calls": 62,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 125.3
+   "avg_ms": 150.2
   },
   {
    "name": "pub_cro_0",
@@ -1042,33 +1067,33 @@
   },
   {
    "name": "pub_katana_0",
-   "calls": 4,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 2
+    "plan_limited": 3
    },
-   "avg_ms": 105.7
+   "avg_ms": 136.8
   },
   {
    "name": "pub_katana_1",
-   "calls": 9,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 152.7
+   "avg_ms": 587.9
   },
   {
    "name": "pub_katana_2",
-   "calls": 9,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 172.1
+   "avg_ms": 200.9
   },
   {
    "name": "pub_katana_3",
-   "calls": 8,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 209.6
+   "avg_ms": 232.9
   },
   {
    "name": "pub_berachain_0",
@@ -1086,10 +1111,10 @@
   },
   {
    "name": "pub_berachain_3",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 335.2
+   "avg_ms": 247.6
   },
   {
    "name": "pub_rsk_0",
@@ -1207,19 +1232,19 @@
   },
   {
    "name": "pub_linea_2",
-   "calls": 51,
+   "calls": 56,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 160.5
+   "avg_ms": 166.5
   },
   {
    "name": "pub_linea_3",
-   "calls": 24,
+   "calls": 44,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 220.3
+   "avg_ms": 207.3
   },
   {
    "name": "pub_frax_1",
@@ -1251,17 +1276,17 @@
   },
   {
    "name": "pub_sei_1",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 323.1
+   "avg_ms": 304.3
   },
   {
    "name": "pub_sei_2",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 319.6
+   "avg_ms": 537.7
   },
   {
    "name": "pub_sei_3",
@@ -1272,33 +1297,33 @@
   },
   {
    "name": "pub_unichain_0",
-   "calls": 7,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 177.7
+   "avg_ms": 220.0
   },
   {
    "name": "pub_unichain_1",
-   "calls": 6,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 112.6
+   "avg_ms": 117.7
   },
   {
    "name": "pub_unichain_2",
-   "calls": 6,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 174.7
+   "avg_ms": 229.4
   },
   {
    "name": "pub_unichain_3",
-   "calls": 6,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 173.1
+   "avg_ms": 197.4
   },
   {
    "name": "pub_hdx_0",
@@ -1330,17 +1355,17 @@
   },
   {
    "name": "pub_sonic_0",
-   "calls": 21,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 207.5
+   "avg_ms": 212.2
   },
   {
    "name": "pub_sonic_2",
-   "calls": 21,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 147.2
+   "avg_ms": 158.1
   },
   {
    "name": "pub_sonic_3",
@@ -1423,26 +1448,26 @@
   },
   {
    "name": "pub_celo_1",
-   "calls": 22,
+   "calls": 25,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 119.9
+   "avg_ms": 126.8
   },
   {
    "name": "pub_celo_2",
-   "calls": 5,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 3
+    "plan_limited": 4
    },
-   "avg_ms": 366.8
+   "avg_ms": 277.5
   },
   {
    "name": "pub_celo_3",
-   "calls": 21,
+   "calls": 25,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 449.8
+   "avg_ms": 461.8
   },
   {
    "name": "pub_fluent_0",
@@ -1509,10 +1534,10 @@
   },
   {
    "name": "pub_soneium_1",
-   "calls": 110,
+   "calls": 127,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 174.0
+   "avg_ms": 184.9
   },
   {
    "name": "pub_soneium_2",
@@ -1525,12 +1550,12 @@
   },
   {
    "name": "pub_soneium_3",
-   "calls": 107,
+   "calls": 124,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 67
+    "rate_limited": 79
    },
-   "avg_ms": 157.6
+   "avg_ms": 160.5
   },
   {
    "name": "pub_reya_0",
@@ -1541,28 +1566,28 @@
   },
   {
    "name": "pub_zksync_1",
-   "calls": 6,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 93.1
+   "avg_ms": 100.3
   },
   {
    "name": "pub_zksync_2",
-   "calls": 2,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 2
+    "plan_limited": 3
    },
-   "avg_ms": 108.4
+   "avg_ms": 94.3
   },
   {
    "name": "pub_zksync_3",
-   "calls": 38,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 146.8
+   "avg_ms": 147.9
   },
   {
    "name": "pub_megaeth_0",
@@ -1699,28 +1724,28 @@
   },
   {
    "name": "pub_scroll_1",
-   "calls": 181,
+   "calls": 200,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 182.0
+   "avg_ms": 185.7
   },
   {
    "name": "pub_scroll_2",
-   "calls": 56,
+   "calls": 63,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 47
+    "rate_limited": 53
    },
-   "avg_ms": 115.6
+   "avg_ms": 118.0
   },
   {
    "name": "pub_scroll_3",
-   "calls": 4,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 2
+    "plan_limited": 3
    },
-   "avg_ms": 134.4
+   "avg_ms": 300.9
   },
   {
    "name": "pub_kub_0",
@@ -1836,12 +1861,12 @@
   },
   {
    "name": "pub_fantom_0",
-   "calls": 31,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 28
+    "rate_limited": 32
    },
-   "avg_ms": 75.7
+   "avg_ms": 88.6
   },
   {
    "name": "pub_fantom_1",
@@ -1877,12 +1902,12 @@
   },
   {
    "name": "pub_metis_0",
-   "calls": 31,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 21
+    "rate_limited": 25
    },
-   "avg_ms": 133.4
+   "avg_ms": 157.8
   },
   {
    "name": "pub_metis_3",
@@ -2035,10 +2060,10 @@
   },
   {
    "name": "pub_mode_0",
-   "calls": 16,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 152.4
+   "avg_ms": 273.6
   },
   {
    "name": "pub_mode_1",
@@ -2060,10 +2085,10 @@
   },
   {
    "name": "pub_mode_3",
-   "calls": 15,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 183.1
+   "avg_ms": 331.1
   },
   {
    "name": "pub_doma_0",
@@ -2242,17 +2267,17 @@
   },
   {
    "name": "pub_chiliz_1",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 162.1
+   "avg_ms": 149.5
   },
   {
    "name": "pub_chiliz_2",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 453.9
+   "avg_ms": 622.5
   },
   {
    "name": "pub_chiliz_3",
@@ -2761,209 +2786,209 @@
  ],
  "usage": {
   "paper:alchemy_base": 206,
-  "paper:base_public": 24153,
+  "paper:base_public": 26819,
   "paper:drpc_base": 76,
-  "paper:pub_base_0": 8006,
-  "paper:pub_base_1": 8132,
-  "paper:pub_base_2": 8055,
-  "paper:pub_base_3": 3023,
+  "paper:pub_base_0": 8880,
+  "paper:pub_base_1": 9022,
+  "paper:pub_base_2": 8954,
+  "paper:pub_base_3": 3381,
   "paper:alchemy_eth": 80,
-  "research:eth_public": 129,
-  "research:pub_ethereum_0": 12,
-  "research:pub_ethereum_1": 59,
-  "paper:drpc_ethereum": 970,
-  "paper:pub_ethereum_2": 133,
-  "paper:pub_ethereum_3": 274,
-  "paper:eth_public": 841,
-  "paper:pub_ethereum_0": 311,
-  "paper:pub_ethereum_1": 264,
+  "research:eth_public": 137,
+  "research:pub_ethereum_0": 13,
+  "research:pub_ethereum_1": 66,
+  "paper:drpc_ethereum": 1146,
+  "paper:pub_ethereum_2": 162,
+  "paper:pub_ethereum_3": 341,
+  "paper:eth_public": 1010,
+  "paper:pub_ethereum_0": 369,
+  "paper:pub_ethereum_1": 316,
   "paper:alchemy": 128,
-  "research:arb_public": 115,
-  "paper:polygon_public": 8099,
-  "research:arb_publicnode": 176,
-  "research:pub_arbitrum_0": 34,
-  "paper:drpc_polygon": 1491,
+  "research:arb_public": 116,
+  "paper:polygon_public": 9238,
+  "research:arb_publicnode": 210,
+  "research:pub_arbitrum_0": 46,
+  "paper:drpc_polygon": 1701,
   "paper:pub_polygon_0": 245,
   "paper:drpc_arbitrum": 353,
-  "paper:pub_arbitrum_1": 5943,
-  "paper:pub_polygon_1": 2768,
-  "paper:pub_polygon_2": 2114,
-  "paper:pub_polygon_3": 2721,
-  "paper:soneium_pub0": 288,
-  "paper:soneium_pub1": 290,
+  "paper:pub_arbitrum_1": 6311,
+  "paper:pub_polygon_1": 2782,
+  "paper:pub_polygon_2": 2406,
+  "paper:pub_polygon_3": 3108,
+  "paper:soneium_pub0": 335,
+  "paper:soneium_pub1": 335,
   "paper:drpc_soneium": 231,
-  "paper:pub_soneium_1": 94,
+  "paper:pub_soneium_1": 111,
   "paper:pub_soneium_2": 44,
-  "paper:pub_soneium_3": 102,
+  "paper:pub_soneium_3": 117,
   "paper:pub_arbitrum_2": 133,
-  "paper:pub_arbitrum_3": 5956,
-  "paper:arb_publicnode": 17798,
-  "paper:pub_arbitrum_0": 2947,
-  "paper:arb_public": 5138,
-  "research:base_public": 304,
-  "research:pub_base_0": 148,
-  "research:pub_arbitrum_1": 50,
-  "research:op_public": 353,
+  "paper:pub_arbitrum_3": 6331,
+  "paper:arb_publicnode": 18913,
+  "paper:pub_arbitrum_0": 3221,
+  "paper:arb_public": 5161,
+  "research:base_public": 347,
+  "research:pub_base_0": 176,
+  "research:pub_arbitrum_1": 64,
+  "research:op_public": 435,
   "research:pub_optimism_0": 1,
-  "research:pub_optimism_1": 190,
+  "research:pub_optimism_1": 250,
   "research:pub_optimism_3": 4,
-  "research:pub_polygon_3": 156,
-  "research:polygon_public": 531,
-  "research:pub_polygon_2": 96,
-  "research:bsc_public": 361,
-  "research:pub_bsc_0": 208,
-  "research:pub_bsc_1": 42,
-  "research:pub_bsc_2": 47,
-  "research:pub_bsc_3": 45,
-  "research:linea_pub0": 147,
-  "research:linea_pub1": 143,
+  "research:pub_polygon_3": 164,
+  "research:polygon_public": 577,
+  "research:pub_polygon_2": 109,
+  "research:bsc_public": 419,
+  "research:pub_bsc_0": 234,
+  "research:pub_bsc_1": 45,
+  "research:pub_bsc_2": 50,
+  "research:pub_bsc_3": 48,
+  "research:linea_pub0": 163,
+  "research:linea_pub1": 158,
   "research:pub_linea_0": 2,
-  "research:pub_linea_2": 51,
-  "research:pub_linea_3": 12,
-  "research:avax_public": 331,
-  "research:pub_avalanche_0": 38,
+  "research:pub_linea_2": 56,
+  "research:pub_linea_3": 21,
+  "research:avax_public": 423,
+  "research:pub_avalanche_0": 42,
   "research:pub_avalanche_1": 4,
-  "research:pub_avalanche_3": 134,
-  "research:gnosis_public": 144,
+  "research:pub_avalanche_3": 168,
+  "research:gnosis_public": 170,
   "research:pub_gnosis_1": 1,
   "research:pub_gnosis_2": 9,
-  "research:pub_gnosis_3": 53,
-  "research:celo_pub0": 59,
-  "research:celo_pub1": 59,
-  "research:pub_celo_1": 22,
-  "research:pub_celo_2": 5,
-  "research:pub_celo_3": 20,
-  "research:mantle_pub0": 74,
-  "research:mantle_pub1": 78,
+  "research:pub_gnosis_3": 62,
+  "research:celo_pub0": 70,
+  "research:celo_pub1": 70,
+  "research:pub_celo_1": 25,
+  "research:pub_celo_2": 6,
+  "research:pub_celo_3": 24,
+  "research:mantle_pub0": 93,
+  "research:mantle_pub1": 96,
   "research:pub_mantle_0": 2,
-  "research:pub_mantle_1": 16,
-  "research:metis_pub0": 94,
-  "research:metis_pub1": 94,
-  "research:pub_metis_0": 31,
+  "research:pub_mantle_1": 19,
+  "research:metis_pub0": 111,
+  "research:metis_pub1": 111,
+  "research:pub_metis_0": 36,
   "research:pub_metis_3": 7,
   "research:fantom_pub0": 1,
-  "research:fantom_pub1": 103,
-  "research:pub_fantom_0": 31,
+  "research:fantom_pub1": 118,
+  "research:pub_fantom_0": 36,
   "research:pub_fantom_1": 7,
   "research:pub_fantom_3": 2,
-  "research:sonic_pub0": 51,
-  "research:sonic_pub1": 43,
-  "research:pub_sonic_0": 12,
-  "research:pub_sonic_2": 17,
+  "research:sonic_pub0": 59,
+  "research:sonic_pub1": 49,
+  "research:pub_sonic_0": 15,
+  "research:pub_sonic_2": 20,
   "research:pub_sonic_3": 6,
-  "research:pub_base_3": 33,
+  "research:pub_base_3": 37,
   "paper:drpc_bsc": 7,
-  "paper:bsc_public": 981,
-  "paper:pub_bsc_0": 412,
-  "paper:robinhood_pub0": 80,
+  "paper:bsc_public": 1104,
+  "paper:pub_bsc_0": 467,
+  "paper:robinhood_pub0": 91,
   "paper:drpc_optimism": 652,
-  "paper:hyperevm_pub0": 54,
-  "paper:scroll_public": 426,
-  "paper:drpc_scroll": 537,
+  "paper:hyperevm_pub0": 62,
+  "paper:scroll_public": 477,
+  "paper:drpc_scroll": 601,
   "paper:drpc_mantle": 6,
-  "paper:drpc_linea": 144,
+  "paper:drpc_linea": 157,
   "paper:linea_pub1": 9,
   "paper:drpc_avalanche": 18,
-  "paper:avax_public": 917,
-  "paper:pn_hyperliquid": 873,
-  "research:pub_ethereum_2": 175,
-  "research:pub_polygon_1": 100,
-  "research:pub_ethereum_3": 39,
-  "research:plasma_pub0": 60,
-  "research:pub_plasma_1": 13,
-  "research:pn_unichain": 15,
-  "research:pub_unichain_0": 7,
+  "paper:avax_public": 1040,
+  "paper:pn_hyperliquid": 997,
+  "research:pub_ethereum_2": 211,
+  "research:pub_polygon_1": 109,
+  "research:pub_ethereum_3": 41,
+  "research:plasma_pub0": 68,
+  "research:pub_plasma_1": 15,
+  "research:pn_unichain": 16,
+  "research:pub_unichain_0": 8,
   "research:pub_unichain_1": 6,
-  "research:pub_base_2": 85,
-  "research:ink_pub0": 36,
-  "research:ink_pub1": 31,
-  "research:pub_ink_0": 3,
-  "research:pub_ink_2": 14,
-  "research:soneium_pub0": 40,
-  "research:soneium_pub1": 38,
+  "research:pub_base_2": 102,
+  "research:ink_pub0": 39,
+  "research:ink_pub1": 34,
+  "research:pub_ink_0": 4,
+  "research:pub_ink_2": 16,
+  "research:soneium_pub0": 46,
+  "research:soneium_pub1": 45,
   "research:pub_soneium_1": 16,
   "research:pub_soneium_2": 4,
-  "paper:drpc_gnosis": 146,
-  "paper:pub_scroll_1": 129,
+  "paper:drpc_gnosis": 168,
+  "paper:pub_scroll_1": 141,
   "paper:zksync_pub0": 1,
-  "paper:drpc_sonic": 61,
-  "paper:drpc_celo": 56,
-  "paper:mantle_pub0": 68,
-  "paper:drpc_metis": 32,
-  "paper:plasma_pub0": 79,
-  "paper:drpc_ink": 55,
-  "paper:drpc_fantom": 32,
-  "paper:pn_arbitrum-nova": 9,
-  "paper:pn_opbnb": 9,
-  "paper:pn_fraxtal": 9,
-  "paper:pn_taiko": 9,
-  "paper:pub_optimism_1": 2612,
-  "paper:pn_berachain": 4,
-  "paper:pub_avalanche_1": 6,
-  "paper:op_public": 8016,
-  "paper:pub_unichain_2": 3,
-  "paper:pub_avalanche_3": 283,
+  "paper:drpc_sonic": 73,
+  "paper:drpc_celo": 65,
+  "paper:mantle_pub0": 76,
+  "paper:drpc_metis": 37,
+  "paper:plasma_pub0": 91,
+  "paper:drpc_ink": 62,
+  "paper:drpc_fantom": 37,
+  "paper:pn_arbitrum-nova": 11,
+  "paper:pn_opbnb": 11,
+  "paper:pn_fraxtal": 11,
+  "paper:pn_taiko": 11,
+  "paper:pub_optimism_1": 2934,
+  "paper:pn_berachain": 5,
+  "paper:pub_avalanche_1": 10,
+  "paper:op_public": 9118,
+  "paper:pub_unichain_2": 4,
+  "paper:pub_avalanche_3": 320,
   "paper:pn_sei": 4,
   "paper:pn_chiliz": 4,
-  "paper:pub_scroll_2": 35,
-  "paper:pn_story": 9,
-  "paper:pub_avalanche_0": 244,
-  "paper:pub_scroll_3": 2,
-  "paper:pn_pulsechain": 9,
-  "paper:mantle_pub1": 64,
-  "paper:pub_linea_3": 12,
+  "paper:pub_scroll_2": 40,
+  "paper:pn_story": 11,
+  "paper:pub_avalanche_0": 257,
+  "paper:pub_scroll_3": 7,
+  "paper:pn_pulsechain": 11,
+  "paper:mantle_pub1": 73,
+  "paper:pub_linea_3": 23,
   "paper:linea_pub0": 5,
-  "research:scroll_public": 113,
-  "research:pub_scroll_1": 52,
-  "research:pub_scroll_2": 21,
-  "research:pub_scroll_3": 2,
-  "research:pub_arbitrum_3": 36,
-  "paper:pub_mantle_1": 31,
-  "paper:pub_bsc_1": 38,
-  "paper:pub_bsc_2": 33,
-  "paper:pub_bsc_3": 34,
-  "paper:drpc_zksync": 57,
-  "paper:pub_plasma_1": 34,
-  "paper:pub_ink_3": 8,
+  "research:scroll_public": 124,
+  "research:pub_scroll_1": 59,
+  "research:pub_scroll_2": 23,
+  "research:pub_scroll_3": 4,
+  "research:pub_arbitrum_3": 44,
+  "paper:pub_mantle_1": 37,
+  "paper:pub_bsc_1": 46,
+  "paper:pub_bsc_2": 41,
+  "paper:pub_bsc_3": 42,
+  "paper:drpc_zksync": 63,
+  "paper:pub_plasma_1": 38,
+  "paper:pub_ink_3": 9,
   "paper:pub_berachain_0": 2,
   "paper:pub_unichain_3": 2,
   "paper:pub_sei_0": 2,
   "paper:pub_chiliz_0": 2,
-  "research:hyperevm_pub0": 20,
-  "research:pn_hyperliquid": 20,
-  "research:pub_katana_0": 4,
-  "research:pub_katana_1": 9,
-  "research:pub_katana_2": 9,
-  "research:pub_katana_3": 8,
+  "research:hyperevm_pub0": 25,
+  "research:pn_hyperliquid": 25,
+  "research:pub_katana_0": 6,
+  "research:pub_katana_1": 10,
+  "research:pub_katana_2": 10,
+  "research:pub_katana_3": 10,
   "research:robinhood_pub0": 3,
-  "research:pub_soneium_3": 5,
-  "research:pub_mode_0": 16,
+  "research:pub_soneium_3": 7,
+  "research:pub_mode_0": 21,
   "research:pub_mode_1": 3,
   "research:pub_mode_2": 2,
-  "research:pub_mode_3": 15,
-  "research:pub_base_1": 22,
+  "research:pub_mode_3": 20,
+  "research:pub_base_1": 34,
   "research:pub_unichain_2": 3,
-  "research:pub_unichain_3": 4,
-  "research:pub_ink_3": 11,
-  "research:pub_zksync_1": 5,
+  "research:pub_unichain_3": 5,
+  "research:pub_ink_3": 12,
+  "research:pub_zksync_1": 7,
   "research:pub_zksync_2": 1,
-  "research:pub_zksync_3": 38,
-  "research:zksync_pub0": 107,
+  "research:pub_zksync_3": 39,
+  "research:zksync_pub0": 117,
   "paper:celo_pub0": 5,
   "paper:pub_berachain_1": 2,
   "paper:pn_unichain": 4,
-  "paper:pub_sei_1": 1,
-  "paper:pub_chiliz_1": 1,
+  "paper:pub_sei_1": 2,
+  "paper:pub_chiliz_1": 2,
   "paper:gnosis_public": 11,
-  "paper:sonic_pub1": 21,
-  "paper:pub_berachain_3": 1,
-  "paper:pub_sei_2": 1,
-  "paper:pub_chiliz_2": 1,
+  "paper:sonic_pub1": 24,
+  "paper:pub_berachain_3": 2,
+  "paper:pub_sei_2": 2,
+  "paper:pub_chiliz_2": 2,
   "paper:pub_sonic_0": 9,
-  "paper:ink_pub1": 24,
-  "paper:ink_pub0": 20,
+  "paper:ink_pub1": 28,
+  "paper:ink_pub0": 23,
   "paper:pub_sonic_2": 4,
-  "paper:sonic_pub0": 13,
+  "paper:sonic_pub0": 14,
   "paper:pub_ink_2": 5,
   "paper:pub_sei_3": 1,
   "paper:pub_chiliz_3": 1,
@@ -2981,180 +3006,184 @@
   "paper:fantom_pub0": 2,
   "paper:pub_fantom_1": 2,
   "paper:celo_pub1": 5,
-  "paper:pub_ink_0": 1,
-  "paper:pub_zksync_2": 1,
-  "paper:pub_zksync_1": 1,
+  "paper:pub_ink_0": 2,
+  "paper:pub_zksync_2": 2,
+  "paper:pub_zksync_1": 3,
   "research:pn_taiko": 4,
-  "paper:pub_fantom_3": 1
+  "paper:pub_fantom_3": 1,
+  "paper:pub_unichain_1": 1,
+  "paper:pub_celo_2": 1
  },
  "denied": {
-  "research": 1544,
-  "paper": 9537
+  "research": 1730,
+  "paper": 10681
  },
- "cache_hits": 1149,
- "cache_entries": 845,
+ "cache_hits": 1333,
+ "cache_entries": 1007,
  "callers": {
-  "fast_morpho_base:paper:base": 35318,
-  "unknown:paper:ethereum": 2984,
-  "unknown:research:ethereum": 313,
-  "unknown:paper:arbitrum": 21293,
-  "unknown:research:arbitrum": 80,
-  "ds_arb_paper_polygon:paper:polygon": 440,
-  "unknown:paper:soneium": 965,
-  "u_liq_missed:paper:base": 268,
-  "u_scout_tx_earners:research:base": 132,
-  "u_liq_missed:paper:polygon": 146,
-  "u_liq_missed:paper:arbitrum": 182,
-  "u_scout_tx_earners:research:arbitrum": 135,
-  "u_scout_tx_earners:research:optimism": 135,
-  "u_scout_tx_earners:research:polygon": 135,
-  "u_scout_tx_earners:research:bsc": 131,
-  "u_scout_tx_earners:research:linea": 135,
-  "ds_scout_liq_aave_wide:research:avalanche": 48,
-  "ds_scout_liq_aave_wide:research:bsc": 60,
-  "ds_scout_liq_aave_wide:research:gnosis": 36,
-  "ds_scout_liq_aave_wide:research:celo": 42,
-  "ds_scout_liq_aave_wide:research:mantle": 42,
-  "ds_scout_liq_aave_wide:research:metis": 42,
-  "ds_scout_liq_aave_wide:research:fantom": 42,
-  "ds_scout_liq_aave_wide:research:sonic": 42,
-  "ds_scout_l2_liq_aave:research:base": 18,
-  "ds_scout_l2_liq_aave:research:optimism": 19,
-  "ds_scout_l2_liq_aave:research:arbitrum": 18,
-  "ds_scout_l2_liq_morpho:research:base": 81,
-  "ds_scout_l2_liq_morpho:research:arbitrum": 80,
-  "ds_scout_l2_liq_aave:research:polygon": 18,
-  "ds_scout_l2_liq_morpho:research:optimism": 54,
-  "unknown:paper:base": 4322,
-  "unknown:paper:bsc": 1256,
-  "unknown:paper:robinhood": 80,
-  "unknown:paper:optimism": 296,
-  "unknown:paper:polygon": 2571,
-  "unknown:paper:hyperevm": 54,
-  "unknown:paper:scroll": 1102,
-  "unknown:paper:mantle": 167,
-  "unknown:paper:linea": 171,
-  "unknown:paper:avalanche": 1465,
-  "unknown:paper:hyperliquid": 873,
-  "ds_scout_curve_arb:research:ethereum": 95,
-  "ds_scout_curve_arb:research:arbitrum": 11,
-  "ds_scout_curve_arb:research:base": 10,
-  "ds_scout_curve_arb:research:optimism": 16,
-  "ds_scout_curve_arb:research:polygon": 34,
+  "fast_morpho_base:paper:base": 38967,
+  "unknown:paper:ethereum": 3547,
+  "unknown:research:ethereum": 351,
+  "unknown:paper:arbitrum": 21899,
+  "unknown:research:arbitrum": 88,
+  "ds_arb_paper_polygon:paper:polygon": 472,
+  "unknown:paper:soneium": 1075,
+  "u_liq_missed:paper:base": 300,
+  "u_scout_tx_earners:research:base": 152,
+  "u_liq_missed:paper:polygon": 162,
+  "u_liq_missed:paper:arbitrum": 200,
+  "u_scout_tx_earners:research:arbitrum": 155,
+  "u_scout_tx_earners:research:optimism": 155,
+  "u_scout_tx_earners:research:polygon": 155,
+  "u_scout_tx_earners:research:bsc": 151,
+  "u_scout_tx_earners:research:linea": 155,
+  "ds_scout_liq_aave_wide:research:avalanche": 56,
+  "ds_scout_liq_aave_wide:research:bsc": 70,
+  "ds_scout_liq_aave_wide:research:gnosis": 42,
+  "ds_scout_liq_aave_wide:research:celo": 49,
+  "ds_scout_liq_aave_wide:research:mantle": 53,
+  "ds_scout_liq_aave_wide:research:metis": 49,
+  "ds_scout_liq_aave_wide:research:fantom": 49,
+  "ds_scout_liq_aave_wide:research:sonic": 49,
+  "ds_scout_l2_liq_aave:research:base": 20,
+  "ds_scout_l2_liq_aave:research:optimism": 21,
+  "ds_scout_l2_liq_aave:research:arbitrum": 20,
+  "ds_scout_l2_liq_morpho:research:base": 90,
+  "ds_scout_l2_liq_morpho:research:arbitrum": 88,
+  "ds_scout_l2_liq_aave:research:polygon": 20,
+  "ds_scout_l2_liq_morpho:research:optimism": 60,
+  "unknown:paper:base": 5068,
+  "unknown:paper:bsc": 1419,
+  "unknown:paper:robinhood": 91,
+  "unknown:paper:optimism": 346,
+  "unknown:paper:polygon": 3034,
+  "unknown:paper:hyperevm": 62,
+  "unknown:paper:scroll": 1235,
+  "unknown:paper:mantle": 191,
+  "unknown:paper:linea": 196,
+  "unknown:paper:avalanche": 1638,
+  "unknown:paper:hyperliquid": 997,
+  "ds_scout_curve_arb:research:ethereum": 113,
+  "ds_scout_curve_arb:research:arbitrum": 13,
+  "ds_scout_curve_arb:research:base": 12,
+  "ds_scout_curve_arb:research:optimism": 18,
+  "ds_scout_curve_arb:research:polygon": 36,
   "ds_scout_liq_newchains:research:plasma": 4,
   "ds_scout_liq_newchains:research:unichain": 17,
   "ds_scout_liq_newchains:research:ink": 17,
-  "ds_scout_liq_newchains:research:soneium": 24,
-  "unknown:paper:gnosis": 165,
-  "unknown:paper:zksync": 59,
-  "unknown:paper:sonic": 113,
-  "unknown:paper:celo": 65,
-  "unknown:paper:metis": 34,
-  "unknown:paper:plasma": 113,
-  "unknown:paper:ink": 113,
-  "unknown:paper:fantom": 34,
-  "unknown:paper:arbitrum-nova": 9,
-  "unknown:paper:opbnb": 9,
-  "unknown:paper:fraxtal": 9,
-  "unknown:paper:taiko": 9,
-  "unknown:paper:berachain": 9,
-  "unknown:paper:unichain": 9,
-  "unknown:paper:sei": 9,
-  "unknown:paper:chiliz": 9,
-  "unknown:paper:story": 9,
-  "unknown:paper:pulsechain": 9,
-  "ds_scout_l2_liq_comet:research:base": 40,
-  "ds_scout_l2_liq_comet:research:optimism": 133,
-  "ds_scout_l2_liq_comet:research:arbitrum": 11,
-  "ds_scout_l2_liq_comet:research:polygon": 32,
+  "ds_scout_liq_newchains:research:soneium": 27,
+  "unknown:paper:gnosis": 187,
+  "unknown:paper:zksync": 67,
+  "unknown:paper:sonic": 129,
+  "unknown:paper:celo": 75,
+  "unknown:paper:metis": 39,
+  "unknown:paper:plasma": 129,
+  "unknown:paper:ink": 129,
+  "unknown:paper:fantom": 39,
+  "unknown:paper:arbitrum-nova": 11,
+  "unknown:paper:opbnb": 11,
+  "unknown:paper:fraxtal": 11,
+  "unknown:paper:taiko": 11,
+  "unknown:paper:berachain": 11,
+  "unknown:paper:unichain": 11,
+  "unknown:paper:sei": 11,
+  "unknown:paper:chiliz": 11,
+  "unknown:paper:story": 11,
+  "unknown:paper:pulsechain": 11,
+  "ds_scout_l2_liq_comet:research:base": 48,
+  "ds_scout_l2_liq_comet:research:optimism": 170,
+  "ds_scout_l2_liq_comet:research:arbitrum": 12,
+  "ds_scout_l2_liq_comet:research:polygon": 33,
   "ds_liq_paper_emerging:research:scroll": 32,
   "ds_liq_paper_emerging:research:linea": 36,
-  "ds_scout_liq_venus_bsc:research:bsc": 153,
-  "fast_aave_small:paper:base": 11799,
-  "fast_aave_small:paper:optimism": 11086,
-  "fast_aave_small:paper:polygon": 14264,
-  "fast_aave_small:paper:arbitrum": 13425,
-  "u_earner_verify:research:optimism": 6,
-  "u_earner_verify:research:arbitrum": 6,
-  "u_earner_verify:research:linea": 14,
+  "ds_scout_liq_venus_bsc:research:bsc": 170,
+  "fast_aave_small:paper:base": 13120,
+  "fast_aave_small:paper:optimism": 12458,
+  "fast_aave_small:paper:polygon": 15793,
+  "fast_aave_small:paper:arbitrum": 14780,
+  "u_earner_verify:research:optimism": 18,
+  "u_earner_verify:research:arbitrum": 12,
+  "u_earner_verify:research:linea": 20,
   "u_earner_verify:research:ethereum": 2,
   "u_earner_verify:research:unichain": 2,
-  "u_earner_verify:research:polygon": 2,
-  "ds_scout_liq_priority_chains:research:hyperevm": 20,
-  "ds_scout_liq_priority_chains:research:hyperliquid": 20,
-  "ds_scout_liq_priority_chains:research:katana": 20,
-  "ds_scout_liq_emerging:research:unichain": 8,
+  "u_earner_verify:research:polygon": 8,
+  "ds_scout_liq_priority_chains:research:hyperevm": 32,
+  "ds_scout_liq_priority_chains:research:hyperliquid": 25,
+  "ds_scout_liq_priority_chains:research:katana": 25,
+  "ds_scout_liq_emerging:research:unichain": 10,
   "ds_scout_liq_newchains:research:worldchain": 3,
-  "ds_scout_liq_aave_alt:research:polygon": 15,
+  "ds_scout_liq_aave_alt:research:polygon": 17,
   "ds_scout_liq_newchains:research:robinhood": 3,
-  "ds_scout_liq_emerging:research:soneium": 8,
-  "ds_scout_liq_aave_alt:research:bsc": 18,
-  "ds_scout_liq_emerging:research:ink": 8,
+  "ds_scout_liq_emerging:research:soneium": 10,
+  "ds_scout_liq_aave_alt:research:bsc": 21,
+  "ds_scout_liq_emerging:research:ink": 10,
   "ds_scout_liq_newchains:research:flare": 1,
   "ds_scout_liq_newchains:research:katana": 8,
-  "ds_scout_liq_aave_alt:research:avalanche": 18,
-  "ds_scout_liq_emerging:research:linea": 8,
-  "ds_scout_liq_aave_alt:research:arbitrum": 20,
-  "ds_scout_liq_emerging:research:scroll": 8,
-  "ds_scout_liq_aave_alt:research:optimism": 16,
-  "ds_scout_liq_aave_alt:research:base": 18,
-  "ds_scout_liq_emerging:research:mode": 8,
-  "ds_scout_liq_aave_alt:research:gnosis": 18,
-  "ds_scout_liq_aave_alt:research:fantom": 18,
-  "ds_scout_liq_aave_alt:research:metis": 18,
-  "ds_scout_liq_aave_alt:research:celo": 18,
-  "ds_scout_liq_aave_alt:research:scroll": 18,
-  "ds_scout_liq_aave_alt:research:linea": 18,
-  "ds_scout_liq_aave_alt:research:mantle": 18,
-  "ds_scout_liq_morpho_eth:research:ethereum": 8,
-  "ds_scout_liq_compound_l2:research:base": 15,
-  "ds_scout_liq_compound_l2:research:optimism": 15,
+  "ds_scout_liq_aave_alt:research:avalanche": 21,
+  "ds_scout_liq_emerging:research:linea": 10,
+  "ds_scout_liq_aave_alt:research:arbitrum": 23,
+  "ds_scout_liq_emerging:research:scroll": 10,
+  "ds_scout_liq_aave_alt:research:optimism": 19,
+  "ds_scout_liq_aave_alt:research:base": 21,
+  "ds_scout_liq_emerging:research:mode": 10,
+  "ds_scout_liq_aave_alt:research:gnosis": 21,
+  "ds_scout_liq_aave_alt:research:fantom": 21,
+  "ds_scout_liq_aave_alt:research:metis": 21,
+  "ds_scout_liq_aave_alt:research:celo": 21,
+  "ds_scout_liq_aave_alt:research:scroll": 21,
+  "ds_scout_liq_aave_alt:research:linea": 21,
+  "ds_scout_liq_aave_alt:research:mantle": 21,
+  "ds_scout_liq_morpho_eth:research:ethereum": 10,
+  "ds_scout_liq_compound_l2:research:base": 18,
+  "ds_scout_liq_compound_l2:research:optimism": 18,
   "ds_liq_paper_emerging:research:zksync": 35,
-  "ds_liq_paper_emerging:research:metis": 24,
-  "unknown:research:base": 242,
-  "ds_scout_polygon_earners:research:polygon": 621,
-  "ds_scout_keeper_chainlink:research:arbitrum": 18,
-  "ds_scout_keeper_chainlink:research:base": 18,
-  "ds_scout_keeper_chainlink:research:optimism": 18,
-  "ds_scout_keeper_chainlink:research:polygon": 18,
-  "unknown:research:optimism": 50,
-  "unknown:research:polygon": 52,
-  "unknown:research:avalanche": 66,
-  "ds_scout_liq_ethereum:research:ethereum": 6,
-  "ds_scout_liq_minor_l2:research:linea": 8,
-  "ds_scout_liq_minor_l2:research:scroll": 8,
-  "ds_scout_liq_minor_l2:research:mantle": 8,
-  "ds_scout_liq_minor_l2:research:gnosis": 8,
-  "ds_scout_liq_minor_l2:research:celo": 10,
-  "ds_scout_liq_minor_l2:research:metis": 11,
-  "unknown:research:bsc": 56,
-  "unknown:research:gnosis": 100,
-  "unknown:research:scroll": 50,
-  "unknown:research:zksync": 108,
-  "unknown:research:sonic": 53,
-  "unknown:research:celo": 58,
-  "unknown:research:linea": 100,
-  "unknown:research:mantle": 55,
-  "unknown:research:metis": 50,
-  "unknown:research:soneium": 56,
-  "unknown:research:plasma": 69,
-  "unknown:research:ink": 59,
-  "unknown:research:fantom": 50,
-  "ds_liq_paper_emerging:research:mode": 24,
-  "ds_scout_l2_keeper:research:arbitrum": 13,
-  "ds_scout_l2_keeper:research:base": 20,
-  "ds_scout_l2_keeper:research:optimism": 16,
-  "ds_scout_liq_newchains:research:sonic": 12,
-  "ds_scout_liq_newchains:research:mantle": 12,
+  "ds_liq_paper_emerging:research:metis": 32,
+  "unknown:research:base": 267,
+  "ds_scout_polygon_earners:research:polygon": 693,
+  "ds_scout_keeper_chainlink:research:arbitrum": 24,
+  "ds_scout_keeper_chainlink:research:base": 24,
+  "ds_scout_keeper_chainlink:research:optimism": 24,
+  "ds_scout_keeper_chainlink:research:polygon": 24,
+  "unknown:research:optimism": 58,
+  "unknown:research:polygon": 60,
+  "unknown:research:avalanche": 72,
+  "ds_scout_liq_ethereum:research:ethereum": 9,
+  "ds_scout_liq_minor_l2:research:linea": 10,
+  "ds_scout_liq_minor_l2:research:scroll": 10,
+  "ds_scout_liq_minor_l2:research:mantle": 14,
+  "ds_scout_liq_minor_l2:research:gnosis": 10,
+  "ds_scout_liq_minor_l2:research:celo": 12,
+  "ds_scout_liq_minor_l2:research:metis": 13,
+  "unknown:research:bsc": 62,
+  "unknown:research:gnosis": 112,
+  "unknown:research:scroll": 56,
+  "unknown:research:zksync": 121,
+  "unknown:research:sonic": 60,
+  "unknown:research:celo": 65,
+  "unknown:research:linea": 112,
+  "unknown:research:mantle": 62,
+  "unknown:research:metis": 56,
+  "unknown:research:soneium": 64,
+  "unknown:research:plasma": 79,
+  "unknown:research:ink": 65,
+  "unknown:research:fantom": 56,
+  "ds_liq_paper_emerging:research:mode": 32,
+  "ds_scout_l2_keeper:research:arbitrum": 20,
+  "ds_scout_l2_keeper:research:base": 32,
+  "ds_scout_l2_keeper:research:optimism": 23,
+  "ds_scout_liq_newchains:research:sonic": 15,
+  "ds_scout_liq_newchains:research:mantle": 23,
   "ds_scout_liq_newchains:research:metis": 12,
-  "ds_scout_liq_newchains:research:scroll": 12,
-  "ds_scout_liq_newchains:research:linea": 12,
+  "ds_scout_liq_newchains:research:scroll": 15,
+  "ds_scout_liq_newchains:research:linea": 15,
   "ds_scout_liq_newchains:research:zksync": 5,
-  "ds_scout_liq_newchains:research:celo": 8,
+  "ds_scout_liq_newchains:research:celo": 11,
   "ds_scout_liq_newchains:research:taiko": 4,
   "ds_scout_liq_newchains:research:blast": 2,
-  "ds_scout_earners_avalanche:research:avalanche": 424,
-  "ds_scout_liq_newchains:research:gnosis": 3
+  "ds_scout_earners_avalanche:research:avalanche": 529,
+  "ds_scout_liq_newchains:research:gnosis": 6,
+  "u_earner_verify:research:base": 12,
+  "u_earner_verify:research:bsc": 6
  },
  "chains": [
   "0g",
