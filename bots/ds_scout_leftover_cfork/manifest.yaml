@@ -1,0 +1,29 @@
+name: ds_scout_leftover_cfork
+kind: scout
+template: liquidation-leftovers
+interval_sec: 1800
+enabled: true
+caller: ds_scout_leftover_cfork
+chains: [avalanche, optimism, base]
+events:
+  - topic: 'LiquidateBorrow(address,address,uint256,address,uint256)'
+    note: Compound v2 フォーク（Benqi / Sonne / Moonwell 等）の清算イベント
+expectation:
+  expected: |
+    Compound v2 フォークの清算者を 8 件以内で列挙し、receipt から推定した 24h 利益を出す。
+    Aave 系の大手に比べ競争が少ないチェーンでプラスの清算人が見つかる可能性がある。
+  good:
+    - notes/earners に Compound フォークの清算人が 1 人以上追加される
+    - そのうち est_profit_usd_24h がプラスの人が 1 人以上
+    - errors が 0〜1
+  bad:
+    - errors が 3 以上（getLogs が範囲制限で取れない）
+    - 全 earner の est_profit_usd_24h がマイナス（Aave 清算と同じで競争に負けている）
+    - opportunities が 0 のまま 24 時間
+  waiting_for: |
+    急落時に Benqi/Sonne/Moonwell で発生する清算が直近 2000 ブロックの窓に入ること。
+    平常時は清算が少ないので、2〜3 回に 1 回は 0 件でも正常。
+  compare_metrics:
+    - notes/earners の Compound フォーク清算人の数（前 0 → 後 1 以上）
+    - 推定 24h 利益がプラスの清算人数（前 0 → 後 1 以上）
+    - errors（前 0 → 後 0〜1）
