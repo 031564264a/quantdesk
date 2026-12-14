@@ -1,4 +1,4 @@
-# celo 0x94dcd374511ae9372196d58a8bdf488d20976c4a（scout: ds_scout_thin_backrun_celo_mantle、2026-12-15 08:36 JST 更新）
+# celo 0x94dcd374511ae9372196d58a8bdf488d20976c4a（scout: ds_scout_thin_backrun_celo_mantle、2026-12-15 08:40 JST 更新）
 
 - 手口：thin-pool-backrun: pool 0x6cde5f5a192fbf3fd84df983aa6dc30dbd9f8fac で逆方向 Swap の後続 tx（selector 0x096b207c → 0xa6f999336dde2df3b69b1140063a8009b67409c1）（呼び出し先 0xa6f999336dde2df3b69b1140063a8009b67409c1）
 - 直近24時間：576 回、推定利益 197.9663 ドル、平均ガス代 0.005231 ドル
