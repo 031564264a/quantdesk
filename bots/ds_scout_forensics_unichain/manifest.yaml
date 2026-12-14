@@ -1,0 +1,20 @@
+name: ds_scout_forensics_unichain
+kind: scout
+chain: unichain
+lane: research
+enabled: true
+interval_sec: 1800
+source: "notes/judge/latest.md 2026-12-15 08:20 の DeepSeek への指示：unichain-0x2ab62fc2（plausible・150 件・+16.65 ドル）の手口を根拠ノート・関数で測る"
+events:
+  - "ERC-20 Transfer（topic0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef）を eth_getTransactionReceipt の logs から精算"
+  - "DEX swap tx（u_earner_follow の unichain-0x2ab62fc2: selectors 0x44852024 / 0x3df04d71、top_tokens 0x078d78…（USDC）・0x15d0e0…、top_peers 0x1f9840…0004・0x5d3e7f…）"
+expectation:
+  expect: "unichain の直近 40 ブロックの swap tx から、繰り返しプラスのトークン純増を出している送信者または呼び出し先が 1 人以上見つかり、notes/earners に full address・selector・利益が載る（unichain-0x2ab62fc2 の全アドレスと関数の確認）"
+  good: "earners が 1 件以上、priced_txs >= 20、u_earner_verify が unichain の候補に plausible 以上を付ける"
+  bad: "errors が 5 以上を 3 回続ける／priced_txs が 0 のまま（research レーンが読めない・価格が取れない）"
+  waiting_for: "unichain の research レーン（中継）、coins.llama.fi の unichain 価格、api.geckoterminal.com の unichain WETH 価格"
+  compare:
+    - "unichain の notes/earners 件数（0→1 以上）"
+    - "earners 件数・tokens_priced・priced_txs（0→20 以上）"
+    - "errors（0 が続くこと）"
+    - "u_earner_verify の unichain 判定数と plausible 数（0→1 以上）"
