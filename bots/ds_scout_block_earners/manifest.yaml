@@ -1,31 +1,27 @@
 name: ds_scout_block_earners
 kind: scout
-interval_sec: 900
+interval_sec: 1200
 enabled: true
-source: "判定役 ChatGPT 2026-12-14 22:30 DeepSeek(C)-2（notes/judge/latest.md）"
+chains: [bsc, polygon, base, optimism]
+why: |
+  判定役（notes/judge/latest.md 2026-12-15）の最優先指示。短いブロック窓で同一送信者が繰り返す
+  コントラクト呼び出しだけを receipt で調べ、ERC20 Transfer の両側実収支から実測ガス
+  （gasUsed×effectiveGasPrice、OP 系は l1Fee を加算）と llama の実価格で純益を出す。
+  1 件 0.05 ドル以上が同じアドレスで 2 回以上ある場合だけ earners に載せる。
 expectation:
-  expected: >
-    5チェーン（mantle/base/bsc/arbitrum/optimism）× 最新2ブロック、各ブロック最大20tx。
-    Mantle の 0xdeaddead...0001 を含むシステム取引、自己資金移動、片側だけの入金、
-    価格不明、純益0以下、0.05ドル未満を分離し、earners には純益プラスの両側フローだけを載せる。
-  good_sign:
-    - "counts.system >= 1（Mantle のシステム tx を識別できている）"
-    - "earners 全件で est_profit_usd_24h > 0"
-    - "earners の method 由来が one_sided / unpriced / own_funds / non_profit を含まない"
-    - "chains_ok >= 4"
-    - "repeat_hits >= 1（同じ chain+address が2回以上プラスで観測）"
-  bad_sign:
-    - "earners に est_profit_usd_24h <= 0 が混ざる"
-    - "counts が空で全件 earners に行く（除外が効いていない）"
-    - "errors >= 10"
-    - "elapsed_sec > 55"
-  waiting_for:
-    - "同じ送信者（同一 chain+address）が2回以上プラスで観測される（repeat_hits >= 1）"
-    - "Mantle で counts.system > 0 の観測"
-  compare_metrics:
-    - "earners_non_positive_share（修正前: 大半 / 修正後: 0）"
-    - "counts の内訳（system / one_sided / unpriced / own_funds / non_profit / too_small）"
-    - "chains_ok, txs_seen, errors, elapsed_sec"
-    - "repeat_hits"
-  before: "earners に純益0以下や片側だけの入金、システム取引が混ざる。除外理由が記録されていない。"
-  after: "earners は両側フロー・価格判明・純益>0.05ドルのみ。除外理由別件数とチェーン別取得数を毎回返す。"
+  before:
+    source: notes/judge/latest.md（2026-12-15）
+    analyzed: 147
+    earners_count: 0
+    note: 以前は実測ガス・L1 費用の控除と除外理由の切り分けが不十分だった。
+  good:
+    - analyzed >= 50 を 3 回連続
+    - one_sided_share_pre_verify <= 0.35（verify 前の概算）
+    - earners_count >= 1 が 3 回中 2 回
+  bad:
+    - errors >= 3 が 2 回連続
+    - receipts_ok == 0 が 2 回連続
+    - deadline_hit: true が 3 回中 2 回
+  waiting_for: u_earner_verify が earners を receipt で確かめ、one_sided 比率が下がり copyable が 1 人出る
+  compare:
+    metrics: [analyzed, receipts_ok, excluded.one_sided, excluded.unpriced, excluded.own_funds, excluded.small, excluded.not_repeated, earners_count, one_sided_share_pre_verify, errors]
