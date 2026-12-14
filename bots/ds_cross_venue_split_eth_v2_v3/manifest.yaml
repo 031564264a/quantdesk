@@ -1,0 +1,16 @@
+name: ds_cross_venue_split_eth_v2_v3
+interval_sec: 300
+enabled: true
+template: cross-venue-split
+expectation:
+  expected: 'Ethereum の USDC/WETH で Uniswap V2 と V3 の価格差が往復コストを超える機会を測る。100 ドル想定では実測ガスを引くと positive は 0 が続く見込み（opportunities は 1日 0〜2 回程度）。'
+  good_sign: 'opportunities > 0 かつ positive > 0 が 1 回以上、または spread_bps が 100 を超える記録が残る。'
+  bad_sign: 'errors > 0 が続く、または 7 日間 opportunities=0 で spread_bps の最大も 50 未満。'
+  waiting_for: 'Ethereum の大きな価格変動、V2/V3 の流動性の偏り、またはガス価格の低下で、100 ドルでも往復コストを超える割れが起きること。'
+  compare_metrics:
+    - opportunities
+    - est_net_usd
+    - positive
+    - errors
+    - spread_bps
+    - gas_usd
