@@ -124,7 +124,8 @@ def template_text():
     """19:58 オーナー指示（ノミぽよの型スキルを試す）：起動ごとに agents/templates/ の型を 1 つ回して渡す。stopped/ の型と oracle-lag-perp は渡さない。"""
     import time as _t
     tdir = ROOT / "agents" / "templates"
-    files = sorted(f for f in tdir.glob("*.md") if f.name != "oracle-lag-perp.md")
+    # 12-15 08:20 Opus（P38）：清算の新しい単位は作らせない（定時の指示）ので liquidation-leftovers も渡さない
+    files = sorted(f for f in tdir.glob("*.md") if f.name not in ("oracle-lag-perp.md", "liquidation-leftovers.md"))
     if not files:
         return "", ""
     f = files[(int(_t.time()) // 600) % len(files)]
@@ -170,7 +171,7 @@ SYSTEM = """あなたは quantdesk の「作り手」（DeepSeek）です。pape
 「同じアドレス（送信者または呼び出し先の契約）が繰り返し利益を出している」ものを見つける。step の戻り値に
 "earners": [{"chain":..., "address":..., "contract":..., "method":"呼んでいる関数や手口", "count_24h":回数, "est_profit_usd_24h":推定利益, "gas_usd_avg":平均ガス代, "speed_race":"yes|no|unknown", "evidence_tx":["0x..."]}]
 を入れる（上位10件まで）。作り手のプログラムがこれを notes/earners/ に自動で書き、次からの「まねる」根拠になる。scout は earner_evidence の代わりに、どのイベントを調べるかを why に書けばよい。
-稼いでいる主体の記録が少ない分野・チェーン（例：L2 の清算、keeper 報酬、オークション）から先に scout を作る。
+稼いでいる主体の記録が少ない分野・チェーン（例：keeper 報酬、オークション、DEX の反復取引）から先に scout を作る。清算（LiquidationCall・liquidation・leftover）の新しい単位・scout は作らない（既に 20 本以上あり、取りこぼしは u_liq_missed で 0 ドル）。
 出力は JSON だけ：
 {"kind":"new_unit|new_scout|fix_unit|skip","name":"ds_英小文字と_（scout は ds_scout_...）","why":"日本語2文","earner_evidence":"根拠のノート名・アドレス・関数",
  "files":{"unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・結論の見込み・前後で比べる指標）"}"""
@@ -423,6 +424,11 @@ def main():
         if blocked_by_disabled(name):
             log({**rec, "result": "rejected", "reason": "止めた単位と同じ手口（DISABLED の名前・接頭辞）の作り直し"})
             return
+    # 12-15 08:20 Opus（P38）：清算の新規は機械的に断る（指示を無視して 08:11・08:13 に 2 本作った）
+    if out["kind"] in ("new_unit", "new_scout") and (
+            re.search(r"liq|leftover", name) or re.search(r"清算|liquidat|leftover", str(out.get("why", "")), re.I)):
+        log({**rec, "result": "rejected", "reason": "清算の新しい単位は作らない（判定役の指示、P38）"})
+        return
     if out["kind"] == "fix_unit" and slot and recent_fix_pushed(480):
         log({**rec, "result": "rejected", "reason": "この起動で既に1つ直した（残りの周は新規に使う）"})
         return

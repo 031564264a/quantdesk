@@ -131,12 +131,12 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-15 07:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-15 08:20） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定。hits_24h 2,813→2,933（12-15 07:20） |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （12-15 07:20）verify 累計 checked 351（thin 170・one_sided 70・no_profit 40・plausible 15）。thin_with_rows 34→47。copyable 1（sonic-0x63b7028a）のまま |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-15 07:20）rows 1,880→2,027・追跡 43 人・no_edge 10・copyable 1。いちばんの差：copyable が 1 人のまま。作り手が未検証の稼ぎ手を「確認済み」と書いて新規を作れた（ds_thin_backrun_avalanche）→ P37 で拒否に |
-| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 作り手に清算の新規を禁止済み |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定（metis・ronin・shape・monad 等 8 チェーンはエラー）。hits_24h 2,933→3,297（12-15 08:20） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （12-15 08:20）verify 累計 checked 351→379（thin 190・one_sided 70・no_profit 41・unverified 40・plausible 15）。thin_with_rows 47→76。copyable 1（sonic-0x63b7028a）のまま |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-15 08:20）rows 2,027→2,559・追跡 43→64 人・no_edge 11・unproven 52・copyable 1。P37 は閉じた |
+| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | （12-15 08:20）いちばんの差：DeepSeek が指示を無視して清算の scout を 08:11・08:13 に 2 本（清算の ds_scout は 20 本超）→ P38 で builder が機械的に拒否、型の回しから外した |
 | 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 中継 research・paper の denied は前回と同程度（新しい集計なし）。fast_morpho_base は errors 175・read timeout |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 4→5（cx_bsc_follow_replay：まねる元が no_edge）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計 |
