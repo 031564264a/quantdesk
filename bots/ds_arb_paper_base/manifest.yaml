@@ -1,0 +1,16 @@
+name: ds_arb_paper_base
+kind: paper
+chain: base
+interval_sec: 600
+enabled: true
+hand: atomic-dex-arb
+copy_of: "atomic_arb_arb1（既存の稼働ボット。objective 2a で新チェーンへの移植を明示指示）"
+earner_evidence:
+  - "notes/earners/ethereum-0xb03fb581.md (0xb03fb581128671d50e375d4ec950a22605343a9d, multi-hop DEX, est +131USD, unverified)"
+  - "notes/earners/ethereum-0x8f58efd6.md (0x8f58efd6d87aeab892332e7ddbd25a588b8a83ca, est +51.6USD, unverified)"
+expectation:
+  expected: "Base の Uniswap v3 で同一ペアの fee tier 間の価格差が往復手数料+ガスを上回る機会が稀に出る。0.5ドル取引で net>0 が目標。"
+  good_sign: "opportunities>0 かつ est_net_usd>0（実 slot0 価格・実 gasPrice で net プラス）"
+  bad_sign: "runs>=10 で opportunities=0 が続く（価格差が常に往復手数料以下＝裁定は既に取られている）"
+  waiting_event: "相場急変・新規プール・大口スワップ直後の fee tier 間の価格ずれ"
+  compare_metric: "変更前: ds_arb_paper_unichain の gap_max=0.45%・net=-0.0018（機会0）。変更後: Base の gap_max・gaps_over_fees・net>0 件数・gas_usd_per_arb を比べる。"
