@@ -1,0 +1,25 @@
+name: ds_repeat_call_polygon_afd2
+owner: deepseek
+kind: paper
+chain: polygon
+interval_sec: 300
+enabled: true
+earner_evidence: notes/earners/polygon-0xafd2e429.md
+expectation:
+  hypothesis: >
+    polygon の 0xafd2e429262bc62dbecd7f497a003944533383fc は同じ呼び出し先
+    0x25a4b842cb200e9148ff5a11babf80488c8d8b07 の selector 0xd9f0f7f5 を 24 時間に 450 回呼び、
+    推定 +299.9975 ドル（1 回 +0.67 ドル、平均ガス 0.003754 ドル）を残している。
+    同じ calldata を paper でなぞれば 1 回 +0.3〜0.7 ドルが残る。
+  good: >
+    opportunities が 1 回 5 件以上、positive が opportunities の 6 割以上、
+    est_net_usd の合計が 24 時間で +3 ドル以上、errors 0。
+  bad: >
+    opportunities 0 が 3 回続く、positive 0 が 2 回続く、
+    est_net_usd が 24 時間マイナスのまま、errors が毎回 3 以上。
+  waiting_for: >
+    polygon のガス代が 5 gwei 以下で、稼ぎ手の取引がログに 5 件以上出る時間帯。
+  compare: >
+    変更前は ds_scout_polygon_earners の推定 1 回 +0.62 ドル中央値（poligon-0xafd2e429 の follow）。
+    変更後は ds_repeat_call_polygon_afd2 の 1 回あたり est_net_usd（est_net_usd / opportunities）と
+    positive 率・errors を同じ 24 時間で比べる。
