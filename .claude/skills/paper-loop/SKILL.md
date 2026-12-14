@@ -20,3 +20,8 @@ description: quantdesk の paper 改善ループ（成績の判定 → 原因の
 - wiki `status/live_liq_flash_l2.stats_dryrun.json` と `.dryrun.tail.jsonl` を見る。`sim_positive` が 1 以上、または `net_usd_worst > 0` の行があれば、
   `live/requests/liq_flash_l2.md` の「証拠」にチェーン・ブロック・借り手・試算の純益を書き、「状態」を「1A を満たした」に直して push し、オーナーに知らせる（6〜9 はオーナー）。
 - `sim_revert` が多く `last_revert` に同じ理由が続くとき（state override を断る提供元、MustNotLeaveDust など）は原因を直す。
+
+## 5d. 型スキルの試験（ノミぽよの記事、2026-12-14 19:58 開始、期限 2026-12-15 20:00 JST）
+- 毎時：manifest に `template:` がある単位を型ごとに数え、その単位の成績（推定純益プラスの機会）と、見つけた稼ぎ手の u_earner_verify の判定を見る。壊れている単位は直す。
+- 期限の後の最初の回：型ごとに「plausible の稼ぎ手 0 かつ プラスの機会 0」なら、その型を agents/templates/stopped/ に移し、その型の単位すべてに DISABLED（理由と数字）を置く。
+  残った型・止めた型と数字を notes/<日時>-template-trial.md に「仮説・測定・結論」で書き、オーナーに報告する。全部だめなら型の試験そのものをやめる。

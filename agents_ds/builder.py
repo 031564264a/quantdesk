@@ -97,6 +97,17 @@ def wiki_digest():
     return "\n\n".join(parts)
 
 
+def template_text():
+    """19:58 オーナー指示（ノミぽよの型スキルを試す）：起動ごとに agents/templates/ の型を 1 つ回して渡す。stopped/ の型と oracle-lag-perp は渡さない。"""
+    import time as _t
+    tdir = ROOT / "agents" / "templates"
+    files = sorted(f for f in tdir.glob("*.md") if f.name != "oracle-lag-perp.md")
+    if not files:
+        return "", ""
+    f = files[(int(_t.time()) // 600) % len(files)]
+    return f.stem, f.read_text()[:3500]
+
+
 def context():
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-12:]
     ds_units = sorted(d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir())
@@ -115,6 +126,12 @@ def context():
         "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 判定役の最新の判定\n" + judge,
     ]
+    tname, ttext = template_text()
+    if tname:
+        parts.append(f"# 今回の型（試験中：{tname}。期限 2026-12-15 20:00、notes/sources/nomipoyo.md）\n"
+                     "新しく作るなら、この型の手順で「実際に稼いでいる相手」を探す scout か、この型の機会を測る単位を作ってよい"
+                     "（型の出典が実在の稼ぎ手の記事なので 0→1 にはあたらない）。manifest に template: " + tname + " を書く。"
+                     "署名・送金・割り込み（フロントラン・サンドイッチ）はしない。\n" + ttext)
     return "\n\n".join(parts)
 
 

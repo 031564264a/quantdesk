@@ -137,6 +137,17 @@ def wiki_digest():
     return "\n\n".join(parts)
 
 
+def template_text():
+    """19:58 オーナー指示（ノミぽよの型スキルを試す）：起動ごとに agents/templates/ の型を 1 つ回して渡す。stopped/ の型と oracle-lag-perp は渡さない。"""
+    import time as _t
+    tdir = ROOT / "agents" / "templates"
+    files = sorted(f for f in tdir.glob("*.md") if f.name != "oracle-lag-perp.md")
+    if not files:
+        return "", ""
+    f = files[(int(_t.time()) // 600 + 2) % len(files)]   # DeepSeek と別の型にする
+    return f.stem, f.read_text()[:3500]
+
+
 def context():
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-15:]
     ver = verified_earners()
@@ -157,7 +168,10 @@ def context():
         "# 稼ぎ手ごとのまねるデータ（u_earner_follow：取引数・純益の中央値・プラスの割合・よく使うトークン・相手・関数・時間帯）\n" + follow_data(),
         "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 判定役の最新の判定（notes/judge/latest.md）\n" + read(ROOT / "notes" / "judge" / "latest.md", 3000),
-    ])
+    ] + ([f"# 今回の型（試験中：{template_text()[0]}。期限 2026-12-15 20:00、notes/sources/nomipoyo.md）\n"
+          "新しく作るなら、この型の手順で「実際に稼いでいる相手」を探す scout か、この型の機会を測る単位を作ってよい"
+          "（型の出典が実在の稼ぎ手の記事なので 0→1 にはあたらない）。manifest に template: " + template_text()[0] + " を書く。"
+          "署名・送金・割り込み（フロントラン・サンドイッチ）はしない。\n" + template_text()[1]] if template_text()[0] else []))
 
 
 SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）です。paper（実資金なし）の bot の単位を1つ作ります。
