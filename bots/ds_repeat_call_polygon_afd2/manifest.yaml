@@ -1,25 +1,37 @@
 name: ds_repeat_call_polygon_afd2
-owner: deepseek
-kind: paper
+kind: paper_repeat_call
 chain: polygon
-interval_sec: 300
 enabled: true
-earner_evidence: notes/earners/polygon-0xafd2e429.md
+interval_sec: 300
+caller: ds_repeat_call_polygon_afd2
+earner:
+  address: "0xafd2e429262bc62dbecd7f497a003944533383fc"
+  contract: "0x25a4b842cb200e9148ff5a11babf80488c8d8b07"
+  method: "selector 0xd9f0f7f5 (repeat call)"
+  evidence: "notes/earners/polygon-0xafd2e429.md; u_earner_follow plausible, 12 priced txs, 91.7% positive, median +0.62"
+hypothesis: >
+  送信者(tx.from)を稼ぎ手に一致させず、稼ぎ手アドレス宛の ERC20 純増を Transfer ログで測れば、
+  これまで sender_not_earner で 0 件だった機会が見え、450 回/24h の稼ぎ手の純益を 1 取引単位で評価できるはず。
 expectation:
-  hypothesis: >
-    polygon の 0xafd2e429262bc62dbecd7f497a003944533383fc は同じ呼び出し先
-    0x25a4b842cb200e9148ff5a11babf80488c8d8b07 の selector 0xd9f0f7f5 を 24 時間に 450 回呼び、
-    推定 +299.9975 ドル（1 回 +0.67 ドル、平均ガス 0.003754 ドル）を残している。
-    同じ calldata を paper でなぞれば 1 回 +0.3〜0.7 ドルが残る。
-  good: >
-    opportunities が 1 回 5 件以上、positive が opportunities の 6 割以上、
-    est_net_usd の合計が 24 時間で +3 ドル以上、errors 0。
-  bad: >
-    opportunities 0 が 3 回続く、positive 0 が 2 回続く、
-    est_net_usd が 24 時間マイナスのまま、errors が毎回 3 以上。
-  waiting_for: >
-    polygon のガス代が 5 gwei 以下で、稼ぎ手の取引がログに 5 件以上出る時間帯。
-  compare: >
-    変更前は ds_scout_polygon_earners の推定 1 回 +0.62 ドル中央値（poligon-0xafd2e429 の follow）。
-    変更後は ds_repeat_call_polygon_afd2 の 1 回あたり est_net_usd（est_net_usd / opportunities）と
-    positive 率・errors を同じ 24 時間で比べる。
+  metrics:
+    - opportunities_per_step
+    - errors_per_run
+    - txs_checked
+    - est_net_usd_per_step
+    - excluded.sender_not_earner
+  good:
+    - "opportunities が 1 step で 0 超、累計で増える"
+    - "errors が runs に対して 3 未満"
+    - "txs_checked が > 0、excluded.sender_not_earner が消える（送信者非依存にしたため）"
+    - "est_net_usd が正の値を積む"
+  bad:
+    - "opportunities が 24 時間 0 のまま"
+    - "errors が runs を超えて増え続ける"
+    - "tokens_seen が 0（価格が全滅）で txs_checked が 0 のまま"
+  watching:
+    - "稼ぎ手が bot 契約（別 EOA 送信）でも利益が測れるか"
+    - "polygon 提供元の getLogs 上限（last 250 blocks）に収まるか"
+  compare:
+    before: {runs: 12, opportunities: 0, errors: 13, txs_checked: 0, excluded_sender_not_earner: 272}
+    after_metric: ["opportunities/step", "errors/run", "txs_checked", "est_net_usd/step", "excluded.sender_not_earner"]
+    window: "直近 3 回（約 15 分）で比べる"
