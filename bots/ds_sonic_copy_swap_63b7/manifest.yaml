@@ -1,19 +1,30 @@
 name: ds_sonic_copy_swap_63b7
-owner: deepseek
 kind: unit
-enabled: true
-interval_sec: 300
+caller: ds_sonic_copy_swap_63b7
 chain: sonic
-source:
-  notes: notes/earners/sonic-0x63b7028a.md
+lane: paper
+interval_sec: 600
+enabled: true
+fixed_at: 2026-12-15
+earner_evidence:
+  note: notes/earners/sonic-0x63b7028a.md
   earner: "0x63b7028a28b04f5aedd1406718880177e695b220"
   contract: "0x5543c6176feb9b4b179078205d7c29eea2e2d695"
-  method: "swap(selector 0xa026383e) wS/USDC.e"
-  follow: "21 txs, +4.83 USD, 71.4% positive, gas 0.0002 USD, copyable"
+  selector: "0xa026383e"
+  follow: "u_earner_follow sonic-0x63b7028a: txs 21 / priced 21 / net +4.83 USD / positive_share 0.714 / gas_avg 0.0002 USD / verdict plausible"
+change:
+  before: "本人のアドレス（from=EARNER）で本人の swap を再生し、本人の受取−支払を当方の純益に数えていた（P35 と同型）"
+  after: "当方の notional 20 USD にスケールした呼び出しを取引ブロック-1 の状態で eth_call し、独立にプールの getReserves からも見積もって照合。本人の損益は earner_net_usd_reference に分離。ガスは実測、価格は wS の外部 USD 価格"
 expectation:
-  expected: "検出直後のプール実残高で $20 の同方向スワップを試算すると、1 日約 20 回の機会のうち数回は手数料・ガスを引いてプラスが残る"
-  good: "opportunities >= 1 かつ positive >= 1、または est_net_usd > 0"
-  bad: "24 時間で opportunities 0、または est_net_usd < -1.0"
-  waiting_for: "sonic-0x63b7028a の次の wS/USDC.e スワップと、その直後のプール残高（V2 は getReserves、V3 は slot0）"
-  compare_metric: "est_net_usd / positive の割合 / opportunities / race_counts（変更前: 単位なし = 0、変更後 24h の実測）"
-  p35_guard: "相手のアドレスでの実行や相手の receipt の損益はこちらの純益に数えない"
+  expected: "follow は plausible（21 件・プラス 71%）。当方のアドレスでは残高・承認が無いため eth_call は revert が予想され、スケール見積もりの net_usd がプラスになる率は 30〜70%"
+  good: "検証できた機会が 5 件以上、当方 notional の net_usd 中央値がプラス、unquoted が機会の 2 割以下、detect_block - winner_block の中央値が縮む"
+  bad: "機会 0 のまま 24 時間、または net_usd が全件マイナス（往復の手数料負け）、または unquoted が全件（amountIn ワード不明・履歴状態なし）、または errors が増え続ける"
+  waiting_for: "sonic の相場変動で earner の swap が続くこと、および Sonic の中継が取引ブロック-1 の状態で eth_call を許すこと"
+  compare_metrics:
+    - opportunities
+    - positive / opportunities
+    - est_net_usd 合計と1件あたりの net_usd 中央値
+    - unquoted 件数
+    - eth_call_our_address_ok / eth_call_our_address_revert
+    - race_lost / race_unknown と lag_blocks_median
+    - errors と RPC 呼び出し回数（relay_stats の callers）
