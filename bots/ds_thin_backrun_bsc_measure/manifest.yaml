@@ -1,0 +1,18 @@
+name: ds_thin_backrun_bsc_measure
+interval_sec: 300
+enabled: true
+template: thin-pool-backrun
+earner_evidence: "notes/earners/bsc-0x306cd1b6.md: address 0x306cd1b67f53b3ec51dabe461c1b7c219a951a3c, call target 0xafce9b3e024bbcfa878fd0d2381bf9f50d98dfdc, method thin-pool backrun (same block opposite direction swap on PancakeSwap V2 pool)"
+expectation:
+  expected: "BSC の薄い PancakeSwap V2 プールで 2% 以上の価格歪みが起き、そのうち競合に取られず残る機会の推定純益"
+  good_sign: "opportunities > 0 かつ positive > 0 かつ race=unknown の機会が 1 日 1 件以上"
+  bad_sign: "30 日間で opportunities = 0 または est_net_usd <= 0 が続く"
+  waiting_for: "BSC の薄い PancakeSwap V2 プールでの大口スワップと、同一/次ブロックの逆方向バックラン取引"
+  compare_metrics:
+    - opportunities
+    - est_net_usd
+    - positive
+    - race_counts.lost
+    - race_counts.unknown
+  before: "新規のため比較なし（初回測定）"
+  after: "次回判定で opportunities と est_net_usd を確認"
