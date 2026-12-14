@@ -1,0 +1,33 @@
+name: ds_scout_minor_liq_logs
+kind: scout
+template: liquidation-leftovers
+interval_sec: 1200
+enabled: true
+caller: ds_scout_minor_liq_logs
+why: >
+  notes/sources/nomipoyo.md の liquidation-leftovers 型（急落時に大手が取りこぼすマイナーな
+  レンディング／チェーンの清算を探す）。Aave v2/v3 系の LiquidationCall（topic0
+  0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286）を scroll・linea・
+  celo・soneium・ink・unichain・metis・fantom で巡回し、清算者ごとに回数・推定純益・平均ガス代を
+  集計する。既存の清算 scout は主要 Aave 市場の個別 Pool アドレス指定が中心で、topic0 横断で
+  マイナー L2 の清算者を拾う単位が無い。
+earner_evidence: >
+  scout のため earner_evidence なし。調べるイベントは Aave v2/v3 系 LiquidationCall
+  （topic0 0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286）。
+  型の出典は notes/sources/nomipoyo.md。
+expectation:
+  expected: >
+    8 チェーンを 1200 秒ごとに 1 つずつ巡回し、清算が出たチェーンで清算者アドレスごとの
+    実測利益を notes/earners に残す。24 時間で 1 件以上のプラスの清算者候補が出る。
+  good_sign: >
+    earners が 1 件以上（est_profit_usd_24h > 0）で、unpriced_logs が logs_new の 3 割未満、
+    errors が 2 件以下。
+  bad_sign: >
+    errors が 3 件以上／unpriced_logs が logs_new の半数以上／8 チェーンすべてで 24 時間
+    logs_found が 0 のまま（中継のチェーン非対応を含む）。
+  waiting_for: >
+    急落日（清算が集中する日）。平常時は logs_found 0 が正常で、急落時に清算者が出るのを待つ。
+  compare_metrics:
+    - "notes/earners に残る清算系の稼ぎ手のうち、主要 Aave 市場（個別 Pool アドレスで既に追っているチェーン）以外のチェーン・アドレス数（前→後）"
+    - "earners 件数と est_profit_usd_24h の合計（実測・24時間換算なし）"
+    - "logs_found / logs_new / priced_logs / unpriced_logs / errors（チェーン別）"
