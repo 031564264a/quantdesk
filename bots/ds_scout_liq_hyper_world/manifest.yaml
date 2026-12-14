@@ -1,0 +1,26 @@
+name: ds_scout_liq_hyper_world
+kind: scout
+interval_sec: 1800
+chains: [hyperevm, worldchain, flare, robinhood]
+member: ds_scout_liq_hyper_world
+
+why: >
+  優先チェーン（HyperEVM・Worldchain・Flare・Robinhood）の清算を research レーンで読み、
+  繰り返し清算して稼ぐ liquidator を探す。既存 scout とチェーンが重ならない新規チェーンのみ。
+
+method: >
+  Aave v3 系 LiquidationCall と Compound v2 系 LiquidateBorrow の topic0 で eth_getLogs。
+  各 tx の receipt で送信者(=liquidator)の ERC20 Transfer 純増を集計し、llama→dexscreener の
+  実価格で評価。値の取れないトークンが絡む tx は数えない（下限）。ガスは native 建て。
+
+expectation:
+  expected_value: 優先4チェーンで400ブロック窓に清算 tx が数件、1件以上で送信者を値付けできる
+  good_sign: earners に priced=true が 1 件以上、est_profit_usd_24h がプラス、count_24h が 2 以上（繰り返し）
+  bad_sign: 4 チェーン全てで logs が 0、または priced=true が 0 件（値付け不可）
+  waiting_for: チェーン名が中継に存在し、清算イベントが窓に入ること
+  compare_metric: scanned.logs が 0 から増えるか、priced earners が 0 から増えるか、errors と step 秒数（60 秒以内か）
+
+notes: |
+  既存 ds_scout_liq_newchains / ds_scout_liq_priority_chains とチェーンを重ねない。
+  中継 research 容量を考慮し LOOKBACK=400、receipt 上限 40、INTERVAL 1800。
+  利益は実価格で取れた分のみ（下限）。ガスは native 建てで gas_usd_avg に記録（USD 換算なし）。
