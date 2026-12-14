@@ -123,3 +123,8 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 - 探し方：bots/u_scout_tx_earners（全取引の流し見、6チェーン）が稼いでいる (呼び出し先, 関数) を見つけ、notes/earners に書く → u_earner_verify が receipt で確かめる → plausible なものを DeepSeek がまねる。清算は u_liq_missed と fast_morpho_base の計測だけ続け、新しい清算の単位は作らない。
 - 本番の条件：.claude/skills/live-release の 1A（失敗しても損がガス代だけなら、同じ取引の eth_call で**1回でも**プラスになった時点で採用（12:47 オーナー指示）＋まねる相手が plausible＋判定役の promote）。5日の条件は 1B（リバートで守れないもの）だけ。
 - 本番の準備ができた候補は、改善ループがその回のうちに live/bots/<name>/ と live/requests/<name>.md を作り、オーナーに上げる（入金・承認・起動はオーナー）。署名鍵は live/README.md の KMS キー（アドレス 0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3）。
+
+## 2026-12-14 12:49 Codex も作り手に（オーナー指示「Codex が稼ぎ手をやって bot を作って」）
+- agents_cx/builder.py（qd-cx-builder.timer、毎時20・45分、1時間に2つまで、動く cx_ は15まで）。Codex は qdbot・読み取り専用で JSON を返すだけ。検査と試運転は DeepSeek の作り手と同じ。
+- cx_* の判定は Opus（作った本人に採点させない）。Codex の判定役（agents_gpt/judge.py）は ds_* と既存の bot だけを判定する。
+- Codex の結果は wiki status/codex_builder.tail.jsonl、Codex の判定は status/codex_judge.tail.jsonl。

@@ -1,0 +1,189 @@
+#!/usr/bin/env python3
+"""Codex 作り手（earn/codex）：1回の実行で、稼いでいる相手の手口をまねる paper の単位（bots/cx_*）を1つ作る。
+
+役割分担（オーナー指示 2026-12-14 12:49「Codex が稼ぎ手をやって bot を作って」）：
+  - 作る側 = DeepSeek（bots/ds_*）と Codex（bots/cx_*、このプログラム）
+  - 判定 = Opus（改善ループ）。ChatGPT 判定役（agents_gpt/judge.py）は cx_* を判定しない（作った本人に採点させない）。
+Codex は権限の無い利用者 qdbot で `codex exec --sandbox read-only --ephemeral` を空のフォルダで動かす（agents_gpt/judge.py と同じ）。
+材料は標準入力で渡し、返ってきた JSON のファイルだけを受け取る。受け取ったコードは DeepSeek の作り手と同じ
+静的検査（agents_ds/builder.py の check_code）と qdbot での試運転（dry_run）を通ったものだけ main に push する。
+"""
+import importlib.util
+import json
+import os
+import re
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+LOG = ROOT / "agents_cx" / "builder_log.jsonl"
+STATUS = ROOT / "wiki" / "status"
+MAX_ACTIVE = int(os.environ.get("CX_MAX_ACTIVE", "15"))
+NEW_PER_HOUR = int(os.environ.get("CX_NEW_PER_HOUR", "2"))
+MIN_MEM_MB = int(os.environ.get("CX_MIN_MEM_MB", "200"))
+
+
+def _load(name, rel):
+    s = importlib.util.spec_from_file_location(name, ROOT / rel)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+DS = _load("ds_builder", "agents_ds/builder.py")     # check_code・dry_run・git・blocked_by_disabled・mem_available_mb を使う
+GPT = _load("gpt_judge", "agents_gpt/judge.py")      # ask_codex・codex_ready・parse_json を使う
+
+
+def jst(fmt="%Y-%m-%d %H:%M JST"):
+    return time.strftime(fmt, time.gmtime(time.time() + 9 * 3600))
+
+
+def log(rec):
+    with open(LOG, "a") as f:
+        f.write(json.dumps({"ts": int(time.time()), **rec}, ensure_ascii=False) + "\n")
+
+
+def read(p, n):
+    p = Path(p)
+    return p.read_text()[-n:] if p.exists() else ""
+
+
+def active_cx():
+    return [d.name for d in (ROOT / "bots").glob("cx_*") if d.is_dir() and not (d / "DISABLED").exists()]
+
+
+def new_in_last_hour():
+    if not LOG.exists():
+        return 0
+    cut = time.time() - 3600
+    n = 0
+    for line in LOG.read_text().splitlines()[-200:]:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        n += r.get("kind") in ("new_unit", "new_scout") and r.get("result") == "pushed" and r.get("ts", 0) >= cut
+    return n
+
+
+def slot():
+    if len(active_cx()) >= MAX_ACTIVE:
+        return False, f"動いている cx_ 単位が {len(active_cx())} 個（上限 {MAX_ACTIVE}）"
+    if DS.mem_available_mb() < MIN_MEM_MB:
+        return False, f"空きメモリ {DS.mem_available_mb()}MB（下限 {MIN_MEM_MB}MB）"
+    if new_in_last_hour() >= NEW_PER_HOUR:
+        return False, f"直近60分に {NEW_PER_HOUR} つ作った"
+    return True, ""
+
+
+def verified_earners():
+    """u_earner_verify の結果（wiki status の runner 成績表）。plausible を優先して渡す。"""
+    try:
+        b = json.loads((STATUS / "runner.scoreboard.json").read_text())["board"]
+        return (b.get("u_earner_verify", {}).get("latest") or {}).get("earners", [])
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def context():
+    earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-15:]
+    ver = verified_earners()
+    plaus = [e["note"] for e in ver if e.get("verdict") == "plausible"]
+    units = sorted(d.name for d in (ROOT / "bots").iterdir() if d.is_dir())
+    return "\n\n".join([
+        "# ルール（CLAUDE.md）\n" + read(ROOT / "CLAUDE.md", 4500),
+        "# 方針（agents/objective.md の末尾）\n" + read(ROOT / "agents" / "objective.md", 4000),
+        "# 単位の書き方（runner/README.md）\n" + read(ROOT / "runner" / "README.md", 2500),
+        "# 見本の単位（bots/u_gas_monitor/unit.py）\n" + read(ROOT / "bots" / "u_gas_monitor" / "unit.py", 2500),
+        "# 検証済みの稼ぎ手（u_earner_verify。plausible を最優先でまねる）\n" + json.dumps(
+            [{k: e.get(k) for k in ("note", "chain", "claim_24h", "verified_24h_usd", "verdict")} for e in ver], ensure_ascii=False),
+        "# plausible なノート\n" + (", ".join(plaus) or "なし"),
+        "# 稼いでいる相手の記録（notes/earners、新しい順に最大15件）\n" +
+        "\n\n".join(f"## {f.name}\n{f.read_text()[:1500]}" for f in reversed(earners)),
+        "# 既にある単位（同じ手口・同じ名前は作らない）\n" + ", ".join(units),
+        "# 判定役の最新の判定（notes/judge/latest.md）\n" + read(ROOT / "notes" / "judge" / "latest.md", 3000),
+    ])
+
+
+SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）です。paper（実資金なし）の bot の単位を1つ作ります。
+ファイルは読まず、コマンドも実行せず、下の材料だけで考え、JSON だけを返してください。
+守ること：
+1. 0→1 をしない。notes/earners の実在するノートの手口をまねる（plausible なノートを最優先）。根拠のノート名・相手のアドレス・関数を earner_evidence に書く。根拠が無ければ kind を "skip" にする。
+2. 狙い（objective の 12:44）：大口の清算・裁定ではなく、小口の一時的なエッジ。清算の新しい単位は作らない。
+3. bot は自己完結。他の bot や quantdesk を import しない。使える import は json, time, math, re, decimal, collections, itertools, functools, statistics, hashlib, typing, dataclasses, datetime, requests, eth_abi, Crypto.Hash だけ。
+4. チェーンは中継 http://127.0.0.1:8545/<paper|research>/<chain> だけで読む（ヘッダ X-QD-Caller に単位名）。取引の送信・署名・鍵・ファイル操作・OS 操作はしない。外部 API は api.morpho.org・*.llama.fi・api.geckoterminal.com・api.dexscreener.com だけ。
+5. 単位の形：INTERVAL_SEC（300以上）、ENABLED = True、def step(state: dict) -> dict。opportunities・est_net_usd（ガス後）・positive・errors を返す。
+   本番の条件 1A に近づけるため、機会ごとに「本番で送るのと同じ取引」を eth_call で試算し、sim_ok・sim_net_usd・calldata の要約を latest に出す。step は60秒以内。
+6. 他人の取引への割り込み（サンドイッチ・フロントラン）、脆弱性の悪用、オラクル操作、予測市場・賭博は作らない。
+出力：{"kind":"new_unit|skip","name":"cx_英小文字と_","why":"日本語2文","earner_evidence":"根拠のノート名・アドレス・関数",
+ "files":{"unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・前後で比べる指標）"}"""
+
+
+def main():
+    if not GPT.codex_ready():
+        print("Codex にログインしていない（qdbot で codex login --device-auth）")
+        return
+    ok, why = slot()
+    if not ok:
+        log({"at": jst(), "result": "no_slot", "reason": why})
+        return
+    DS.git("pull", "-q", "--rebase", "origin", "main")
+    try:
+        text, _ = GPT.ask_codex(SYSTEM + "\n\n" + context() + f"\n\n# この回\n{jst()}。新しい単位を1つ。")
+        out = GPT.parse_json(text)
+    except Exception as e:  # noqa: BLE001
+        log({"at": jst(), "error": f"{type(e).__name__}: {str(e)[:300]}"})
+        return
+    name = str(out.get("name", "")).strip()
+    rec = {"at": jst(), "kind": out.get("kind"), "name": name, "why": out.get("why"), "evidence": out.get("earner_evidence")}
+    if out.get("kind") != "new_unit":
+        log({**rec, "result": "skip"})
+        return
+    files = {k.split("/")[-1]: v for k, v in (out.get("files") or {}).items()
+             if k.split("/")[-1] in ("unit.py", "manifest.yaml", "README.md") and isinstance(v, str)}
+    problems = []
+    if not re.fullmatch(r"cx_[a-z0-9_]{3,40}", name):
+        problems.append("名前は cx_ で始める英小文字")
+    if "unit.py" not in files:
+        problems.append("unit.py が無い")
+    if (ROOT / "bots" / name).exists():
+        problems.append("同じ名前の単位がある")
+    if DS.blocked_by_disabled(name):
+        problems.append("止めた単位と同じ手口")
+    ev = json.dumps(out.get("earner_evidence") or "", ensure_ascii=False)
+    known = [f.name for f in (ROOT / "notes" / "earners").glob("*.md")]
+    if not any(k in ev or k[:-3] in ev for k in known):
+        problems.append("0→1 禁止：根拠が notes/earners の実在ファイルを指していない")
+    if not problems:
+        problems += DS.check_code(files["unit.py"])
+    if problems:
+        log({**rec, "result": "rejected", "reason": problems[:6]})
+        return
+    d = ROOT / "bots" / name
+    d.mkdir(parents=True)
+    for f, txt in files.items():
+        (d / f).write_text(txt)
+    ok, msg = DS.dry_run(d)
+    if not ok:
+        for f in files:
+            (d / f).unlink(missing_ok=True)
+        d.rmdir()
+        log({**rec, "result": "dry_run_failed", "detail": msg})
+        return
+    nd = ROOT / "notes" / "cx"
+    nd.mkdir(parents=True, exist_ok=True)
+    (nd / f"{jst('%Y-%m-%d-%H%M')}-{name}.md").write_text(
+        f"# {name}（Codex 作り手、{jst()}）\n\n## なぜ\n{out.get('why','')}\n\n## まねる相手（根拠）\n{out.get('earner_evidence','')}\n\n"
+        f"## 試運転の結果\n```\n{msg}\n```\n\n{out.get('note','')}\n")
+    DS.git("add", f"bots/{name}", "notes/cx")
+    DS.git("-c", "user.name=Codex earner", "-c", "user.email=codex@quantdesk.local", "commit", "-qm",
+           f"earn/codex: new_unit {name} — {str(out.get('why',''))[:80]}")
+    p = DS.git("push", "-q", "origin", "HEAD:main")
+    if p.returncode != 0:
+        DS.git("pull", "-q", "--rebase", "origin", "main")
+        p = DS.git("push", "-q", "origin", "HEAD:main")
+    log({**rec, "result": "pushed" if p.returncode == 0 else "push_failed", "dry_run": msg[:300]})
+
+
+if __name__ == "__main__":
+    main()

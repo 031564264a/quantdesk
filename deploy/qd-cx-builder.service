@@ -1,0 +1,10 @@
+[Unit]
+Description=quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)
+After=qd-relay.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_cx/run_builder.sh
+TimeoutStartSec=1200

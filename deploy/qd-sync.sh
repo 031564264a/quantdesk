@@ -26,6 +26,8 @@ done
 [ -f $R/runner/scoreboard.json ] && cp $R/runner/scoreboard.json $R/wiki/status/runner.scoreboard.json
 [ -f $R/runner/scoreboard_ds.json ] && cp $R/runner/scoreboard_ds.json $R/wiki/status/runner_ds.scoreboard.json
 [ -f $R/agents_ds/builder_log.jsonl ] && tail -n 50 $R/agents_ds/builder_log.jsonl > $R/wiki/status/deepseek_builder.tail.jsonl
+[ -f $R/agents_cx/builder_log.jsonl ] && tail -n 50 $R/agents_cx/builder_log.jsonl > $R/wiki/status/codex_builder.tail.jsonl
+[ -f $R/agents_gpt/judge_log.jsonl ] && tail -n 30 $R/agents_gpt/judge_log.jsonl > $R/wiki/status/codex_judge.tail.jsonl
 # DeepSeek の単位を動かす権限の無い利用者 qdbot（AWS の認証情報＝インスタンスメタデータに届かない）
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }
 iptables -C OUTPUT -m owner --uid-owner qdbot -d 169.254.169.254 -j REJECT 2>/dev/null || iptables -I OUTPUT -m owner --uid-owner qdbot -d 169.254.169.254 -j REJECT
@@ -97,7 +99,7 @@ if [ -f deploy/stopped.txt ]; then
 fi
 # 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）。
 # runner を先に判定する（1プロセスで多数の単位を動かすので、メモリが少ない時ほど先に通したい）
-for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-ds-builder.timer deploy/qd-gpt-judge.timer deploy/qd-bot-*.service; do
+for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-ds-builder.timer deploy/qd-gpt-judge.timer deploy/qd-cx-builder.timer deploy/qd-bot-*.service; do
   [ -f "$f" ] || continue
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
