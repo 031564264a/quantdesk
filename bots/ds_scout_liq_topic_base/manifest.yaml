@@ -1,0 +1,24 @@
+name: ds_scout_liq_topic_base
+kind: scout
+chain: base
+lane: research
+interval_sec: 900
+enabled: true
+entry: unit.py
+expectation:
+  target: "Base で清算を繰り返して利益を出しているアドレス（送信者とその呼び出し先の契約）を、アドレス一覧に依存せず topic0 全走査で見つける"
+  good:
+    - "earners が 3 件以上、かつ est_profit_usd_24h がプラスの主体が 1 件以上"
+    - "errors 0、1 step が 60 秒未満"
+    - "Aave/Compound/Morpho/Comet 以外の清算が topic0 で見つかる（新しい手口の入口）"
+  bad:
+    - "getLogs の失敗で errors が 4 件以上"
+    - "earners 0 が 3 回続く"
+    - "推定利益が全件マイナス（清算者の取り分がガス負け）"
+  waiting_for: "Base で清算が起きる時間帯（価格変動時）。0 件でも scanned に幅を残し、次の回で繰り返す"
+  compare:
+    - "earners 件数（前回→今回）"
+    - "est_profit_usd_24h の中央値（前回→今回）"
+    - "errors 件数と error_detail の中身"
+    - "1 step の所要秒（sec）"
+  evidence: "scout のため earner_evidence の代わりに、調べるイベントを why と note に書く"
