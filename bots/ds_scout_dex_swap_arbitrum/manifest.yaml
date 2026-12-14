@@ -2,35 +2,14 @@ name: ds_scout_dex_swap_arbitrum
 kind: scout
 chain: arbitrum
 lane: research
-caller: ds_scout_dex_swap_arbitrum
 interval_sec: 900
 enabled: true
-owner: deepseek
-replaces: ds_scout_dex_swap_arbitrum（08:20 の判定で fix）
+caller: ds_scout_dex_swap_arbitrum
+target_events: "Uniswap v2 Swap 0xd78ad95f… と v3 Swap 0xc42079f9… のログ（アドレス絞りなし）、および各 tx の receipt の ERC20 Transfer 0xddf252ad…"
+why: "Opus の 08:20 の fix（全トークン集計・他トークンが減っていたら除外・1000 ドル超は suspect・同プール同ブロックの相手とだけ race）を arbitrum の swap scout に適用する。偽の利益（9798 ドル）を消し、earners の数字を使えるようにする。"
 expectation:
-  what: |
-    Arbitrum の DEX swap（Swap ログ）から、WETH/USDC だけを回して純増が実測ガスを上回る主体（アトミック裁定/MEV）を見つける。
-    判定役の指摘（notes/judge 08:20）どおり、receipt の全ての ERC20 Transfer を主体（tx.from と tx.to の契約）ごとに集計し、
-    WETH/USDC 以外の増減がある tx・ネイティブを持ち込んだ tx は除外する。8 ブロック/回・receipt 14 件まで（research レーンの容量対策）。
-  good:
-    - est_net_usd が 2 桁以下になり、skipped_other_token が 0 より大きい（普通の大口スワップを正しく外せている印）
-    - suspect が別枠で数えられ、earners に入っていない
-    - 同じ主体が 24h で 3 回以上、gas_usd_avg < est_profit_usd_24h の記録を残す
-  bad:
-    - est_net_usd が 1,000 ドル超のまま（数え方の欠陥が残っている）
-    - analyzed 0 が 3 回続く（候補の選び方が悪い）
-    - errors > 0 が 3 回連続（research レーンの容量切れ、-32005）
-  waiting_for:
-    - 24h 分の hist が貯まり、同じ主体の count_24h が 5 以上になる
-    - その主体の呼び出し先（ルーター/プール）の関数を追い、paper 単位の候補にできるか決める
-  metrics:
-    - 変更前: totals.est_net_usd 9798.67（opportunities 3、偽の利益 8121.71 と 1675.77）→ 変更後: 同じ 8 ブロック窓で 2 桁以下
-    - skipped_other_token（0 より大きいこと）と skipped_native_in の件数
-    - suspect の件数と、earners に混ざっていないこと
-    - analyzed と errors の回数、last_sec（60 秒未満）
-notes:
-  - notes/2026-12-14-0905-ds-scout-dex-swap-arbitrum-fix.md
-  - notes/judge/latest.md（08:20 の指摘）
-limits:
-  live: 使わない（paper/research のみ）
-  max_loss_per_call_usd: 0.50
+  期待値: "Swap ログの大半は普通のスワップなので skipped_other_token が支配的になり、条件を満たす裁定 tx は 0〜3 件/回。est_net は 24h で 100 ドル未満に落ちるはず。"
+  良い印: "est_net_usd が変更前の 9798.67 から 100 未満に落ち、skipped_other_token が candidate_txs の 8 割以上、suspect 0 件、earners が 0〜2 件で数字が 2 桁ドル以下。"
+  悪い印: "suspect が 1 件以上出る／earners に 1000 ドル超が残る／errors が 1 以上（research レーンの容量切れ -32005）。"
+  待っている出来事: "同じブロック・同じプールを触る条件適合 tx が 2 件以上出て、race が won か lost で埋まる（同ブロック内の競争が見える）。"
+  比べる指標: "opportunities / est_net_usd / skipped_other_token / suspect / receipts。変更前: opportunities 3・est_net 9798.67・positive 3（偽）。変更後: est_net と skipped_other_token の件数を見て、集計の修正が効いたかを判定する。"
