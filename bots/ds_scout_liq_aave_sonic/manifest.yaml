@@ -1,0 +1,20 @@
+name: ds_scout_liq_aave_sonic
+kind: scout
+chain: sonic
+interval_sec: 1800
+why: >
+  Sonic の Aave v3 互換プールの清算を標準 LiquidationCall トピックで読み、receipt の ERC20 純増から
+  繰り返し清算して稼ぐ liquidator を notes/earners の根拠として集める。Sonic 清算は既存の
+  notes/earners に記録が無いため、まねる対象を新規に探す。（scout なので earner_evidence の代わりに
+  調査対象イベントを記す：LiquidationCall topic0 0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286）
+expectation:
+  metric: "earners の件数・est_profit_usd_24h 合計 と errors"
+  good:
+    - "earners に count_24h>=2 かつ est_profit_usd_24h>0.05 のアドレスが1件以上"
+    - "errors==0 が2回連続"
+  bad:
+    - "getLogs 失敗で errors>0 が3回連続（窓を縮める）"
+    - "earners が5回連続で空（この窓に清算が無い→対象チェーン/プロトコルを見直す）"
+  waiting_for:
+    - "Sonic で実際の清算が起きる価格変動・週末の時間帯"
+  compare_metric: "変更前：Sonic 清算の earner 記録 0件 → 変更後：earners 件数と est_profit_usd_24h 合計、errors"
