@@ -233,8 +233,16 @@ def step(state):
     live = {x["note"]: x["verdict"] for x in tg}
     summary = {n: {"verdict": live[n], **summarize(v["rows"])}
                for n, v in data.items() if v["rows"] and live.get(n) in ("plausible", "understated")}
+    # 21:20 Opus（P22）：100 件超で見て稼いでいない相手を no_edge に（価格付き 50 件以上・純益合計 0 以下・プラス率 6 割未満）。
+    # 追跡は続けるが、作り手の「まねる相手」からは外す。copyable＝価格付き 10 件以上・プラス率 7 割以上・純益合計プラス。
+    for s_ in summary.values():
+        pt, ns, ps = s_.get("priced_txs") or 0, s_.get("net_sum_usd") or 0, s_.get("positive_share") or 0
+        s_["edge"] = ("no_edge" if pt >= 50 and ns <= 0 and ps < 0.6 else
+                      "copyable" if pt >= 10 and ps >= 0.7 and ns > 0 else "unproven")
     # 17:20 Opus：unverified の稼ぎ手（base で純益 −1,500 万ドル等の偽物）や one_sided 等を作り手の「まねるデータ」に出さない
     total = sum(s["txs"] for s in summary.values())
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "new_rows": new_rows,
-            "earners_followed": len(summary), "rows_total": total, "dataset": summary, "errors_detail": errs,
+            "earners_followed": len(summary), "rows_total": total, "dataset": summary,
+            "no_edge": sorted(n for n, v in summary.items() if v["edge"] == "no_edge"),
+            "copyable": sorted(n for n, v in summary.items() if v["edge"] == "copyable"), "errors_detail": errs,
             "note": "まねるデータ：稼ぎ手ごとの取引（受け取り − 支払い − ガス、トークン、相手、関数、時間帯）。1件ずつは bots/u_earner_follow/paper.jsonl。"}

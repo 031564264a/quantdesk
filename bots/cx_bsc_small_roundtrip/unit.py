@@ -118,7 +118,8 @@ def step(state: dict) -> dict:
         tx = rpc('eth_getTransactionByHash', [txid])
         data = tx.get('input', '').lower()
         if tx.get('hash', '').lower() != txid or (tx.get('from') or '').lower() != SOURCE or (tx.get('to') or '').lower() != TARGET or not data.startswith(SELECTOR):
-            raise ValueError('evidence_mismatch')
+            # 21:20 Opus：2 件とも合わない理由が見えないので、実際の from・to・selector を残す（直すのは次の回、数字を見てから）
+            raise ValueError('evidence_mismatch from=%s to=%s sel=%s' % ((tx.get('from') or '')[:10], (tx.get('to') or '')[:10], data[:10]))
         if tx.get('blockNumber') is None or len(data) > 32770:
             raise ValueError('invalid_evidence')
         value = number(tx['value'])

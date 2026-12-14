@@ -88,7 +88,9 @@ def verified_earners():
 def follow_data():
     try:
         b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
-        return json.dumps((b.get("u_earner_follow", {}).get("latest") or {}).get("dataset", {}), ensure_ascii=False)[:6000]
+        ds = (b.get("u_earner_follow", {}).get("latest") or {}).get("dataset", {})
+        ds = {k: v for k, v in ds.items() if v.get("edge") != "no_edge"}   # P22：稼いでいない相手はまねる材料に出さない
+        return json.dumps(ds, ensure_ascii=False)[:6000]
     except Exception:  # noqa: BLE001
         return "なし"
 
@@ -100,14 +102,16 @@ def plausible_notes(limit=6):
         b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
         ver = (b.get("u_earner_verify", {}).get("latest") or {})
         verdicts = {e["note"]: e["verdict"] for e in ver.get("earners", [])}
+        no_edge = set((b.get("u_earner_follow", {}).get("latest") or {}).get("no_edge", []))   # P22：100 件超で稼いでいない相手
         for k in (ver.get("cumulative") or {}).get("plausible", []):   # これまでに本物と確かめた全ノート
             verdicts.setdefault(k, "plausible")
     except Exception:  # noqa: BLE001
         verdicts = {}
+        no_edge = set()
     out = []
     for name, v in verdicts.items():
         f = ROOT / "notes" / "earners" / name
-        if v == "plausible" and f.exists():
+        if v == "plausible" and f.exists() and name not in no_edge:
             out.append(f"## {name}（本物と確認済み）\n{f.read_text()[:2500]}")
     return "\n\n".join(out[:limit]) or "なし"
 
