@@ -1,0 +1,18 @@
+name: ds_scout_uniswap_v4_earners
+kind: scout
+template: bot-tx-forensics
+interval_sec: 900
+enabled: true
+source:
+  notes: notes/sources/nomipoyo.md
+  method: bot-tx-forensics
+chains: [ethereum, base, arbitrum]
+contract: "0x000000000004444c5dc75cb358380d2e3de08a90"
+events:
+  - "Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)"
+expectation:
+  expected: "20 件以上の累積でプラス率 6 割以上の送信者が earners に 1 人以上出る"
+  good_sign: "earners_count >= 1 かつ positive_share >= 0.6"
+  bad_sign: "3 回連続で two_sided == 0、または chains_ok == 0 が続く"
+  waiting_for: "Uniswap V4 の取引量が貯まり、同じ送信者で 20 件のサンプルが集まること"
+  compare_metric: "earners_count（前 0 → 後 1 以上）、two_sided、chains_ok、errors"
