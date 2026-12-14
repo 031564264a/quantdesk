@@ -1,0 +1,20 @@
+name: ds_xvenue_split_multichain
+kind: unit
+entry: unit.py
+interval_sec: 900
+enabled: true
+template: cross-venue-split
+source: notes/sources/nomipoyo.md
+summary: "同一資産の DEX プール間（同一チェーン）の価格割れを DexScreener の実価格・実流動性と中継の eth_gasPrice で測り、往復手数料とガスを引いた推定純益を出す。チェーン間の割れはブリッジ費の実測が無いため記録のみ。"
+expectation:
+  hypothesis: "流動性 5 万ドル以上のプール間で 0.4%＋ガスを超える割れが出れば在庫回しで拾える（cross-venue-split 型）。既存の eth v2/v3 の計測を 9 チェーン・7 資産へ広げて確かめる。"
+  target: "24 時間（96 run）で opportunities >= 10、positive >= 1"
+  good_sign: "positive >= 1、または max_spread_pct >= 0.6%（往復手数料 0.4%＋ガスを超える割れを観測）"
+  bad_sign: "opportunities 0 のまま、または positive 0 で max_spread_pct < 0.4% が 24 時間続く"
+  waiting_for: "新規上場・急落・入出金停止で 0.6% を超える割れが出る時刻"
+  compare:
+    before: "新規のため 0（前の値なし）"
+    after: "opportunities / positive / est_net_usd / max_spread_pct（24h 最大）/ pairs_seen"
+    metrics: [opportunities, positive, est_net_usd, max_spread_pct, pairs_seen]
+    direction: "opportunities と positive が多いほど良い。positive 0 のまま 24 時間なら型は手数料負けと結論し notes に残して止める。"
+risk: "読み取り専用（署名・送金なし）。外部 API は api.dexscreener.com のみ、中継は paper レーン（X-QD-Caller: ds_xvenue_split_multichain）。"
