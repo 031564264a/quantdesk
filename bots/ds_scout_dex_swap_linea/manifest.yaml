@@ -1,0 +1,11 @@
+name: ds_scout_dex_swap_linea
+kind: scout
+chain: linea
+interval_sec: 600
+enabled: true
+expectation:
+  expected: "Linea で同じ送信者が繰り返し Swap を行い、USDC/USDT の実 Transfer 純増が実測ガスを上回る earners が 24h で 3 件以上見つかる"
+  良い印: "earners の count_24h が 2 以上、est_profit_usd_24h が 1 ドル以上、errors が 0"
+  悪い印: "3 回連続で earners 0、または errors 5 以上"
+  待っている出来事: "notes/earners/linea-0x0b6f1c9f の 3722 ドルが実在するか、同じ送信者の再現性を確認する"
+  比べる指標: "前回の earners 件数・positive・errors と、今回の earners 件数・est_net_usd・errors"
