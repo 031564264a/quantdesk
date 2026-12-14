@@ -1,0 +1,31 @@
+name: ds_scout_curve_arb
+kind: scout
+interval_sec: 1800
+enabled: true
+chains: [ethereum, arbitrum, base, optimism, polygon]
+lane: research
+caller_header: ds_scout_curve_arb
+what: >
+  Curve 系 stableswap の TokenExchange / TokenExchangeUnderlying を topic0 だけで research レーンから読み、
+  同一 tx が 2 つ以上のプールを触っているもの（プール間裁定 or multi-hop）を候補にする。receipt の
+  Transfer から tx.from の ERC20 正味増分を取り、coins.llama.fi の実価格で評価して実測ガス
+  （gasUsed×effectiveGasPrice×ネイティブ実価格）を引いた額がプラスの送信者だけを earners に返す。
+  value>0 の tx と、価格の取れないトークンが絡む tx は数えない（過大評価を避ける）。
+expected:
+  opportunities: "1 step あたり 0〜3 件（Curve の裁定/multi-hop のうち priced で正味プラスのもの）"
+  est_net_usd: "1 step あたり 0〜1 ドル。24h で合計 1 ドルを超えれば収穫"
+  positive_earners_24h: "3 人以上・同じ人が 5 回以上なら live の 1 回 0.50 ドルに届く手口の候補"
+good_sign:
+  - "同じアドレスが 24h で 5 回以上、est_profit_usd_24h が合計 1 ドル以上"
+  - "gas_usd_avg が est_profit_usd_24h の 1/3 未満（ガス負けしていない）"
+bad_sign:
+  - "candidates は出るが priced な正味がほぼマイナス（普通の multi-hop swap ばかり）"
+  - "errors が 2 以上（getLogs の拒否）または tx_checked が 0"
+watch:
+  - "unpriced で落とした件数と、error_detail の中身"
+  - "同じ block で 2 人以上 → speed_race=yes（won/lost の判定はまだしない）"
+compare:
+  metric: "earners に載る Curve 裁定者の人数・24h 回数・est_profit_usd_24h・speed_race"
+  before: "Curve 系の稼ぎ手の記録 0 件（notes/earners に Curve のノートなし）"
+  after: "notes/earners/curve-<addr先頭8桁>.md に count_24h と est_profit_usd_24h が載る"
+notes: "判定役 Opus は、この scout の利益が実額か（同じ tx の receipt を見直して）確かめてから promote 候補に使う。"
