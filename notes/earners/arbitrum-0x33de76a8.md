@@ -1,4 +1,4 @@
-# arbitrum 0x33de76a8172e84c8bc973b1eb1ad677b2e7bb4d1（scout: ds_scout_leftover_rare_collateral、2026-12-15 06:13 JST 更新）
+# arbitrum 0x33de76a8172e84c8bc973b1eb1ad677b2e7bb4d1（scout: ds_scout_leftover_rare_collateral、2026-12-15 06:15 JST 更新）
 
 - 手口：Aave v3 LiquidationCall の清算者（希少担保の取りこぼし scout: 担保 0x5979d7b546e38e414f7e9822514be443a4800529, 0x82af49447d8a07e3bd95bd0d56f35241523fbab1 / 観測 2 回・うち希少担保 2 回）（呼び出し先 0x794a61358d6845594f94dc1db02a252b5b4814ad）
 - 直近24時間：2 回、推定利益 -0.034 ドル、平均ガス代 0.017455 ドル
