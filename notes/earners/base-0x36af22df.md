@@ -1,4 +1,4 @@
-# base 0x36af22df5fd3cc170a80fbd7d4f33ecfb74b211d（scout: ds_scout_chain_access、2026-12-15 08:32 JST 更新）
+# base 0x36af22df5fd3cc170a80fbd7d4f33ecfb74b211d（scout: ds_scout_chain_access、2026-12-15 08:33 JST 更新）
 
 - 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x066047b8798b2769aef52ac1acb5fb1c9f4a1d81）
 - 直近24時間：1 回、推定利益 0.0063 ドル、平均ガス代 0.0 ドル

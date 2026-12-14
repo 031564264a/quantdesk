@@ -1,4 +1,4 @@
-# scroll 0x174afdecdaf263db32a542d60a86374e8c52db13（scout: ds_scout_minor_liq_logs、2026-12-15 08:32 JST 更新）
+# scroll 0x174afdecdaf263db32a542d60a86374e8c52db13（scout: ds_scout_minor_liq_logs、2026-12-15 08:33 JST 更新）
 
 - 手口：Aave v2/v3 系 LiquidationCall(topic0 0xe413a321) の清算者。利益＝担保受取量×DefiLlama実価格−債務返済量×同実価格−実測ガス。実測 1 件・窓 10800 ブロック・24時間換算なし（呼び出し先 0x174afdecdaf263db32a542d60a86374e8c52db13）
 - 直近24時間：1 回、推定利益 7.4029 ドル、平均ガス代 0.0 ドル
