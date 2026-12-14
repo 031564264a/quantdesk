@@ -1,0 +1,19 @@
+name: ds_scout_getlogs_fallback
+kind: scout
+interval_sec: 1200
+enabled: true
+template: none
+why: |
+  判定役（2026-12-14 21:20 Opus）の指示「新規 scout は既存の scout の取れないチェーンを取れるようにする」に従い、
+  広い範囲の eth_getLogs が失敗するチェーン（notes/problems.md P21 の BSC 250 ブロック制限など）で、窓を 2000→1000→500→250→100 と縮めて直近の清算ログが取れるかを試す。
+  取れたら Aave 系 LiquidationCall の liquidator をログ data から取り、receipt の実測ガスと llama 実価格で純益を出して notes/earners に足す。
+expectation:
+  target: "取れなかったチェーンで清算ログが取れ、稼いでいる清算者が notes/earners に増える"
+  good_sign: "chains_ok >= 6 かつ logs_found >= 1 かつ earners_count >= 1（そのチェーンで清算者が観測できる）"
+  bad_sign: "chains_ok == 0 が続く（全チェーンで eth_blockNumber も取れない）、または errors が 20 以上で毎回終わり RPC を食うだけ"
+  waiting_for: "中継の research レーンで、窓 250 ブロック以下に縮めれば eth_getLogs が通るチェーンが出ること"
+  compare_metrics:
+    - "chains_ok（前: 未計測（新規）→ 後: 1 以上）"
+    - "logs_found と earners_count（notes/earners に新しい清算者が増えるか）"
+    - "errors（20 を超え続けるなら DISABLED）"
+    - "sec（1 回の実行時間、60 秒以内に収まるか）"
