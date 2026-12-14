@@ -1,21 +1,21 @@
 name: ds_arb_paper_polygon
 kind: paper
-lane: paper
+unit: unit.py
+interval_sec: 300
 chain: polygon
-interval_sec: 600
 enabled: true
-entry: unit.py
+caller: ds_arb_paper_polygon
+desc: 'Polygon の V2 DEX（QuickSwap/SushiSwap）間で同一通貨ペアの価格差を読み、$0.50 取引の gross/fees/gas/net を機会ごとに出す paper 単位。送信・署名はしない。'
+earner_evidence:
+  note: notes/earners/ethereum-0xb03fb581.md
+  address: '0xb03fb581128671d50e375d4ec950a22605343a9d'
+  method: 'multi-hop DEX swap を 1 tx に束ね価格差を捕捉（11 swap・net 131 USD）。Polygon の QuickSwap/SushiSwap V2 getPair/getReserves に同型移植。scout の未確認数字。'
 expectation:
-  hypothesis: >
-    Polygon の QuickSwap と SushiSwap の実 reserve から主要ペアの価格差を測り 0.5 ドルの往復で取ると、
-    機会ごとの gross・fee・gas が出て手数料とガスを引いた純益の符号が分かる。
-  good: >
-    opportunities が scoreboard に出て、機会ごとの gross_usd・fees_usd・gas_usd・net_usd が読める。
-    positive が1回以上（または pools_seen>0 で実際の reserve を読めていることが分かる）。
-  bad: >
-    opportunities が 0 のまま（価格差が 0.10% を超えない）、または全機会で net が大きくマイナスでガス負けが明確。
-  waiting: >
-    Polygon の主要ペアで 0.10% 以上の価格差が 1 日に数回出るか。出なければ 0.5 ドルでは成立しないと結論する。
-  compare: >
-    変更前 opportunities 0・内訳なし。変更後に機会ごとの gross_usd・fees_usd・gas_usd・net_usd を出力。
-    比べる指標 opportunities、positive、機会あたり net_usd の中央値、gas_usd。
+  goal: '$0.50/回では V2 往復 0.6% 手数料＋実ガスを gap が上回る必要があり大半の機会で net は負。狙いは機会内訳（gross/fees/gas/net）を実額で残すこと。'
+  good: 'opps[] に gross_usd/fees_usd/gas_usd/net_usd が出る。pools_seen>=3、errors<=1、gas_usd_per_arb>0。gap>1.2% の機会が1件でも出れば尚良い。'
+  bad: 'errors>5、pools_seen<2、opps の内訳が出ない（fix 未反映）。'
+  waiting_for: '1) 次回 scoreboard の latest.opps[] に内訳が出る。2) gas_usd_per_arb が実 gasPrice と POL 実価格で 0 でない値になる。'
+  compare:
+    before: 'runs 16 / opportunities 0 / 機会内訳なし（notes/judge 12:20）'
+    after: 'opportunities（gap 検出数）/ best net_usd / pools_seen / errors / gas_usd_per_arb'
+    metric: 'opportunities, best_net_usd, pools_seen, errors'
