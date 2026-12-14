@@ -1,14 +1,48 @@
 name: ds_scout_l2_liq_aave
-kind: scout
-interval_sec: 1800
+version: 2
+unit: scout
+owner: deepseek
 enabled: true
 lane: research
+interval_sec: 1800
 chains: [base, optimism, arbitrum, polygon]
-why: Aave v3 互換の清算(LiquidationCall)を topic0 で拾い、繰り返し清算している liquidator を測る。
-state: runner の dict のみ（ファイル書き込みなし）
+contracts:
+  base_pool: "0xa238dd80c259a72e81d7e4664a9801593f98d1c5"
+  optimism_pool: "0x794a61358d6845594f94dc1db02a252b5b4814ad"
+  arbitrum_pool: "0x794a61358d6845594f94dc1db02a252b5b4814ad"
+  polygon_pool: "0x794a61358d6845594f94dc1db02a252b5b4814ad"
+events:
+  - "LiquidationCall(address,address,address,uint256,uint256,address,bool) topic0=0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+apis:
+  - coins.llama.fi
+reads_only: true
+writes_files: false
+state: "runner が渡す state(dict) のみ（hist / last_block）。自分のフォルダには書かない"
+outputs:
+  score:
+    - opportunities  # 今回の実行で読んだ清算の件数
+    - est_net_usd    # 今回の実行で新しく測った純益の合計（24h 累計を足し直さない）
+    - positive       # 純益がプラスだった liquidator の数
+    - errors
+  earners:
+    - "{chain,address,contract,method,count_24h,est_profit_usd_24h,gas_usd_avg,speed_race,evidence_tx}"
 expectation:
-  metric: analyzed の件数 / earners の est_profit_usd_24h / errors / error_detail
-  good: analyzed>0 かつ 24h で同じ liquidator が複数回・利益プラス
-  bad: errors が多く analyzed 0、または unvalued ばかりで価格が取れない
-  waiting: state.events が 24h 分たまる（初回は下限）
-  compare: 前版 PermissionError で events 0 → 今回 state のみ・analyzed と errors の中身が latest に出る
+  hypothesis: "L2 の Aave v3 プールで、同じ liquidator が 24h に複数回清算し、担保−債務−ガスがプラスで残る"
+  expected:
+    earners_min: 1
+    count_24h_min: 2
+    est_profit_usd_24h_min: 0.01
+    errors_max: 0
+  good_signs:
+    - "errors 0 のまま liq_logs>0 の回が 3 回続く"
+    - "earners のうち est_profit_usd_24h >= 0.01 が 1 件以上（実価格と実測ガスで）"
+    - "同じ liquidator が別々の日に count_24h>=2（繰り返しの稼ぎ手）"
+  bad_signs:
+    - "12 回連続で liq_logs 0（窓か対象プールが違う）"
+    - "errors>0 が続く（PermissionError / getLogs 上限 / receipt 失敗）"
+    - "est_net_usd が直前の 24h 累計と一致して増え続ける（水増し）"
+  waiting_for: "Base / Optimism / Polygon / Arbitrum のいずれかで清算が起きる（数時間おき）"
+  compare:
+    before: {errors: 4, state_json_permission_error: true, analyzed: 0, interval_sec: 900}
+    after:  {errors: 0, state_json_permission_error: false, analyzed: ">0 の回を 3 回", interval_sec: 1800}
+    metric: "errors、liq_logs、earners の est_profit_usd_24h と gas_usd_avg の実額"
