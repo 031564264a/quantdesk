@@ -67,3 +67,4 @@
 - 19:58 ノミぽよの型スキル 6 つを agents/templates/ に（oracle-lag-perp は対象外）。DeepSeek・Codex が 10 分ごとに別々の型を受け取る。試験期限 2026-12-15 20:00、判定は paper-loop 5d。
 - 20:15 オーナーが Ethereum 本体の KMS アドレスに約 1,800 円分の ETH。Base の公式ブリッジ（L1StandardBridge.depositETH）で移すスクリプト bridge_eth_to_base.py を用意（オーナーが実行、試算してから送る、30 gwei・2 ドルの上限）。
 - 20:15 ブリッジ 1 回目が status 0x0（ガス上限 15 万が足りなかったとみられる。失敗時は送った額は戻りガス代だけ減る）→ eth_estimateGas×1.5 と 30 万の大きい方に、結果に gasUsed を出す。
+- 20:30 デプロイが『no capacity for lane live』（Base の live はキー付き 2 つだけで両方 plan_limited の 1 時間冷まし）→ 本番チェーン（base・arbitrum・polygon）の公開ノードを live の予備に（キー付きを優先）。Base へのブリッジは成功（status 0x1）。

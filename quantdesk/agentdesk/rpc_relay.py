@@ -115,12 +115,13 @@ class Router:
                 continue                      # 残り枠の一部は live 専用
             if lane == "research" and rem < self.research_block:
                 continue                      # 枠が減ったら research から断る
-            cands.append((rem, -LANE_RANK[lane], p))
+            keyed = 0 if (lane == "live" and p.name.startswith("pub_")) else 1   # live はキー付きの提供元を先に
+            cands.append((keyed, rem, -LANE_RANK[lane], p))
         if not cands:
             self.denied[lane] += 1
             return None
-        cands.sort(key=lambda c: (c[0], c[1]), reverse=True)
-        return cands[0][2]
+        cands.sort(key=lambda c: (c[0], c[1], c[2]), reverse=True)
+        return cands[0][-1]
 
     def _only_rps_blocked(self, lane, chain, method=None, skip=()) -> bool:
         """枠・クールダウンは問題なく、1秒あたりの上限だけで断られているか。"""
@@ -287,6 +288,9 @@ def providers_from_chains(existing: list) -> list:
     return out
 
 
+LIVE_PUBLIC_CHAINS = {"base", "arbitrum", "polygon"}
+
+
 def providers_from_public(existing: list) -> list:
     """config/public_rpcs.json（tools/build_public_rpcs.py が確かめた公開ノード）を提供元に足す。
     1チェーンに複数の接続先を持たせ、空いているところへ振り分ける（note の中継と同じ考え方）。"""
@@ -300,7 +304,10 @@ def providers_from_public(existing: list) -> list:
             if e["url"] in urls:
                 continue
             # 16:40：1 秒 2→4 回。断られたら（429）中継がその提供元を冷ます（cooldown）ので、上限は少し攻めてよい
-            out.append(Provider(f"pub_{c['name']}_{i}", [c["name"]], e["url"], 4, 5_000_000, ["paper", "research"]))
+            # 20:30 Opus：本番 bot（liq_flash_l2）のチェーンは、公開ノードも live の予備にする（Base の live がキー付き 2 つだけで、
+            # 両方 plan_limited で 1 時間冷まされ「no capacity for lane live」でデプロイできなかった）。live ではキー付きを先に使う
+            lanes = ["paper", "research"] + (["live"] if c["name"] in LIVE_PUBLIC_CHAINS else [])
+            out.append(Provider(f"pub_{c['name']}_{i}", [c["name"]], e["url"], 4, 5_000_000, lanes))
     return out
 
 
