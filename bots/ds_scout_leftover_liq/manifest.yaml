@@ -1,0 +1,29 @@
+name: ds_scout_leftover_liq
+kind: scout
+template: liquidation-leftovers
+interval_sec: 900
+enabled: true
+summary: >
+  マイナーなレンディングの清算（Aave v2/v3 互換の LiquidationCall と Compound 互換の LiquidateBorrow）を
+  research レーンで 8 チェーンから拾い、清算人ごとの回数・推定利益（担保受取×llama 実価格−債務返済×同実価格−実測ガス）と、
+  市場ごとの上位清算人の取り分（top_share）を出す scout。取りこぼしの多い市場を notes/earners に流す。
+earner_evidence: >
+  scout のため earner_evidence の代わりに why を参照。型 liquidation-leftovers（notes/sources/nomipoyo.md、
+  オーナー共有 2026-12-14 19:53）。監視イベントは Aave の LiquidationCall と Compound の LiquidateBorrow（Venus・Benqi を含む）。
+expectation:
+  expected: >
+    24 時間で「プラスかつ 2 回以上」の清算人が 1 人以上、または top_share <= 0.5（大手が取っていない）市場が 1 つ以上見つかる。
+  good: >
+    earners に est_profit_usd_24h > 0 かつ count_24h >= 2 の清算人が 1 人以上、
+    または leftover_markets に top_share <= 0.5 かつ n_24h >= 3 の市場が 1 つ以上。
+  bad: >
+    3 回連続で opportunities=0 かつ errors>0（ログが取れない）、
+    または earners が全て count_24h=1（同じ清算人の反復が無い＝thin）、
+    または 8 チェーン中 3 チェーン以上でログ取得に失敗し続ける。
+  waiting_for: >
+    相場の急落（清算が連続する時間帯）。型の前提どおり平常時は機会がほぼ無く、利益は急落の数日に集中する。
+  compare: >
+    変更前（ds_scout_liq_minor_l2・ds_scout_liq_aave_wide・ds_scout_liq_aave_alt の notes/earners）と比べ、
+    (1) プラスかつ count_24h>=2 の清算人の人数（0→1 以上）、
+    (2) top_share <= 0.5 の市場の数（未計測 0→1 以上）、
+    (3) 8 チェーン中ログ取得に失敗した数（errors、0〜2 を目標）を比べる。
