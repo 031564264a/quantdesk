@@ -1,4 +1,4 @@
-# mantle 0x71e0ea4c1f09fbb08874d525ebba25200696dece（scout: ds_scout_getlogs_fallback、2026-12-14 22:50 JST 更新）
+# mantle 0x71e0ea4c1f09fbb08874d525ebba25200696dece（scout: ds_scout_getlogs_fallback、2026-12-14 22:52 JST 更新）
 
 - 手口：Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益＝担保受取×llama実価格−債務返済×同実価格−実測ガス（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
 - 直近24時間：19 回、推定利益 -0.644 ドル、平均ガス代 0.13663 ドル
