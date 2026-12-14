@@ -1,0 +1,32 @@
+name: ds_scout_earners_extra_chains
+kind: scout
+builder: deepseek
+interval_sec: 1800
+enabled: true
+lane: research
+chains: [soneium, ink, mode, blast, worldchain]
+why_scout: >
+  notes/earners/sonic-0x0bf708b9.md（ds_scout_earners_newchains が sonic で見つけた repeat profitable sender）と同じ手口を、
+  まだ流し見していないチェーン（soneium/ink/mode/blast/worldchain）に広げる。稼ぎ手＝tx.from、利益＝receipt の
+  ERC20 Transfer 純増×llama 実価格−実測ガス（gasUsed×effectiveGasPrice×ネイティブ実価格）。
+events:
+  - "Uniswap V2 互換 Swap (topic0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822)"
+  - "Uniswap V3 互換 Swap (topic0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67)"
+expectation:
+  goal: "extra chains で『同じ送信者が繰り返し利益を出す』候補を 1 件以上 earner として返し、notes/earners に記録される"
+  good:
+    - "earners が 1 件以上（est_profit_usd_24h > 0.05）"
+    - "priced_txs が 1 以上のチェーンが 1 つ以上"
+    - "logs_error が 0 のチェーンが 3 つ以上"
+    - "errors が前回より増えない"
+  bad:
+    - "全チェーンで logs_error（research レーンの eth_getLogs が通らない）"
+    - "priced_txs 0 が 3 回連続"
+    - "no_price + no_gas が priced_txs の 9 割超"
+    - "errors が 5 以上で減らない"
+  compare:
+    - "earners 件数（初回 0→?）とチェーン別の内訳"
+    - "priced_txs / チェーン（初回 0→?）"
+    - "logs_error の出たチェーン数（初回 ?→?）"
+    - "notes/earners に増える extra-chain の稼ぎ手（0→?）と u_earner_verify に渡る候補数"
+  waiting_for: "research レーンで soneium/ink/mode/blast/worldchain の eth_getLogs と receipt が通り、llama に各チェーンの WETH と動いたトークンの価格（confidence 0.9 以上）があること"
