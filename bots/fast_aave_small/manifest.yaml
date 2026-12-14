@@ -1,0 +1,15 @@
+name: fast_aave_small
+author: earner/claude-opus
+category: liquidation
+chain: base, arbitrum, optimism, polygon
+balance_usd: 0
+max_loss_usd: 0
+guarantor: paper_only
+legal: "Paper only. Reads public state and logs; sends no transactions. No front-running or sandwiching."
+copies: "notes/sources/aikawa-hibiki.md（大口は勝てない→小口の一時的なエッジ）、notes/2026-12-13-2045-dune-liquidation-market-map.md（Aave v3 の清算者）"
+expectation:
+  ev_usd_per_event: 0.5
+  good_signs: ["since_block_ms_p50 ≤ 500", "小口で won が lost より多い（大手が取らない）"]
+  bad_signs: ["小口も same_block で取られる（lost ばかり）", "borrowers が増えない（Borrow ログが読めない）"]
+  waiting_for: "相場の動き"
+  compare: "前：liq_paper_aave（見回り 1〜5 分、shot 4・lost 0）。後：反応時間・won/tie/lost・est_net_won_usd"

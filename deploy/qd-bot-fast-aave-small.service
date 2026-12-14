@@ -1,0 +1,14 @@
+[Unit]
+Description=quantdesk paper bot fast_aave_small (Aave v3 small liquidations on 4 L2s, react within 0.5s of a new block)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/bots/fast_aave_small
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=always
+RestartSec=30
+MemoryMax=100M
+
+[Install]
+WantedBy=multi-user.target
