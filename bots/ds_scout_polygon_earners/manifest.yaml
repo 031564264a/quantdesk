@@ -3,20 +3,36 @@ kind: scout
 chain: polygon
 lane: research
 interval_sec: 900
-caller: ds_scout_polygon_earners
-what:
-  - "research/polygon で直近6ブロックの full tx を読み、(送信者, 呼び出し先, selector) の反復を数える"
-  - "反復上位10件について receipt を取得し、送信者の ERC20 増減（Transfer ログ）− ガス代（gasUsed × effectiveGasPrice × POL 価格）を実測純益とする"
-  - "価格は api.dexscreener.com の最流動性ペアの priceUsd、decimals は eth_call decimals()"
-rules:
-  - "送信・署名・キー操作はしない。研究レーン（research/polygon）だけを読む"
-  - "素の送金・approve（0x / 0xa9059cbb / 0x23b872dd / 0x095ea7b3 / 0xa22cb465）は候補から除外し件数だけ報告"
-  - "receipt が取れない / 価格が取れない / ガス価格が取れない ものは 0 ドルと表示せず未評価（null, evaluated=false）にする"
-  - "観測窓の実数（count_observed, est_profit_usd_observed_tx）と 24h 外挿（count_24h, est_profit_usd_24h, extrapolated=true, 上限50倍）を別フィールドにする"
-  - "est_net_usd には実測だけを入れる（外挿を混ぜない）"
+enabled: true
+owner: deepseek
+purpose: >
+  Polygon で同じ (送信者, 呼び出し先, selector) を繰り返す主体を見つけ、receipt の実測で
+  利益が出ているかを確かめる。判定 2026-12-14 14:05 の指示 4・5（素の transfer の分離、
+  未評価と 0 の区別、実測と外挿の分離、既存証拠の反復確認）に対応した版。
 expectation:
-  metric: "evaluated な earners 数 / positive 数 / unpriced_tokens 合計率 / est_net_usd（実測合計） / errors"
-  good: "evaluated >= 3 かつ positive >= 1 かつ unpriced_tokens 合計 <= 5 かつ errors <= 5"
-  bad: "evaluated == 0 が3回連続、または errors > 10、または sec > 60"
-  waiting: "WPOL(0x0d50…1270) と主要ステーブルの dexscreener 価格取得、反復主体の receipt 取得成功"
-  compare: "変更前(14:30版): transfer 313件混入・価格不明を 0 ドル表示・50倍外挿と実測が同一フィールドで est_profit_usd_24h が負。変更後: transfer_like_txs を除外、receipts_ok/tried・unpriced_tokens・gas_priced を別集計し、evaluated と positive の件数、unpriced 率、est_net_usd の符号で比べる"
+  baseline:
+    # 変更前（2026-12-14 14:50 の runner 成績表）
+    earners_notes_written: 6  # polygon の earner ノートのうち scout 自動記録のもの
+    earners_positive: 0      # 推定純益がプラスの earner
+    evaluated: 12            # receipts_ok
+    unpriced_tokens_total: 0
+    note: 同じ 0xc735a00d… を呼ぶ 0xef5a2992 / 0x80556d63 が −0.4 ドル前後で並び、利益候補として読めなかった
+  metric: >
+    subjects_evaluated のうち est_profit_usd_observed > 0 の割合、receipts_ok/receipts_tried、
+    unpriced_txs、plain_txs_excluded（利益候補から外した送金系の件数）
+  good:
+    - "subjects_evaluated >= 3 かつ earner の est_profit_usd_observed > 0 が 1 件以上（3 回連続）"
+    - "receipts_ok/receipts_tried >= 0.7 かつ unpriced_txs <= receipts_tried の 3 割"
+    - "reverified_cumulative.ok >= 5（持ち越した証拠取引の反復が receipt で確認できる）"
+  bad:
+    - "3 回連続で earner が 0 件、または receipts_ok = 0 が続く"
+    - "unpriced_txs が receipts_tried の半分を超え続ける（価格源が足りない）"
+    - "earner の上位がすべて plain 系（transfer/approve）に戻る（分離の退行）"
+  waiting_for: >
+    持ち越した証拠取引の再確認が 5 件以上たまること（最大 6 件/回 × 4 回）と、
+    u_earner_verify が同じアドレスを plausible と判定すること。
+  compare:
+    - "subjects_evaluated と earner の正の件数（前: 12 評価・0 正 → 後）"
+    - "plain_txs_excluded（前: 未分離 → 後: 明示的に件数化）"
+    - "unpriced_txs と receipts_ok/tried（前: 未評価を 0 ドル表示 → 後: null と実測の分離）"
+notes: notes/2026-12-14-1530-ds-scout-polygon-fix.md
