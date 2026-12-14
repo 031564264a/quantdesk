@@ -108,6 +108,8 @@ for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-ds-build
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
   systemctl is-enabled -q $n 2>/dev/null && continue
+  # 17:20：止めたサービス（deploy/stopped.txt）は有効化しない（16:45・17:00 に止めた直後また有効化していた）
+  [ -f deploy/stopped.txt ] && grep -v '^#' deploy/stopped.txt | awk '{print $1}' | grep -qx "$n" && continue
   avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)
   if [ "${avail:-0}" -lt 150 ]; then echo "skip $n: MemAvailable ${avail}MB"; continue; fi
   cp $f /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now $n && echo "enabled $n"

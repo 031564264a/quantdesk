@@ -58,3 +58,4 @@
 - 16:25 確認ループ：DeepSeek の空振りは消えた（直したばかりの rejected 0）が新規 0、Codex は no_slot。原因は空きメモリ 183MB（下限 200MB）。置き換え済みの見回り型 2 本（liq_paper_aave 94MB・liq_paper_morpho 29MB）を停止。u_earner_follow の one_sided 除外・getLogs の断りは 16:20 の改善ループが修正済み。P16。
 - 16:35 サーバー 8GB（オーナー）に合わせ、作り手と runner の上限を引き上げ（DeepSeek 動く 150・1時間 10、Codex 80・1時間 6（15・35・55 分に 2 つ）、qd-runner-ds 12 並列 3GB、qd-runner 2GB）。
 - 16:45 オーナー「RPC を増やせるなら増やして」：無料でできる範囲で増やした（公開ノード 1 チェーン 4→10・150 チェーン、1 秒あたりの上限を 2 倍、research を断る基準 0.5→0.3）。P17。
+- 17:20 確認ループ：8GB で空き 6.6GB、作り手は DeepSeek 新規 4・Codex 新規 1（cx_polygon_small_repeat、本物の稼ぎ手の手口）。中継の denied は大きく減少。止めたはずの見回り型 2 本が qd-sync の有効化で復活していた → stopped.txt を見るよう修正。
