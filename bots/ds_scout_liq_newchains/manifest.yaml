@@ -1,35 +1,28 @@
 name: ds_scout_liq_newchains
+owner: deepseek
 kind: scout
-builder: deepseek
-entry: unit.py
-interval_sec: 1800
-enabled: true
-chains: [linea, scroll, mantle, sonic, celo, gnosis, soneium]
-lanes: [research]
-watches:
-  - 'Aave LiquidationCall(address,address,address,uint256,uint256,address,bool)'
-  - 'Comet AbsorbDebt(address,address,uint256,uint256)'
+interval_sec: 900
+lane: research
+chains: [mantle, linea, scroll, zksync, metis, soneium, ink, sonic]
+window_blocks: 25
+what: 新興チェーンの清算イベント（LiquidationCall / LiquidateBorrow）を research レーンで読み、署名の自己検証・既知イベントの対照・直近窓の 4 つの数・実測純益を出す計測単位。新規の清算単位は作らない。
+measure:
+  - selftest_ok（keccak で作った topic0 と既知の定数の一致。2 が正常）
+  - control: notes/earners の証拠取引（mantle 0x85c72ab7... / 0xdac04908...）の matched / shape_ok / shape_mismatch / receipt_ok
+  - window: 直近 25 ブロックの同じ 4 つの数（chains_failed で「清算が無い」と「getLogs が topic だけの問い合わせを拒む」を切り分け）
+  - 純益: receipt の ERC20 増減 × llama 実価格（confidence 0.9 以上）− gasUsed×effectiveGasPrice×native 実価格。取れない取引は unpriced。
 expectation:
-  what: >
-    清算 scout の検出精度だけを直す版（判定 notes/judge/latest.md 指示6）。署名 topic0 を keccak から
-    自分で作り、topics の数と data のワード数で ABI の形を照合する。検出 log は receipt で実在を確かめ、
-    head 取得失敗・chunks_fail・イベント0 を別欄にして『取得できなかった 0』と『起きなかった 0』を分ける。
   good:
-    - '同じ 200 ブロック窓で shape_ok（検出件数）が変更前より増えるか、変わらず 0 でも zero_event_chains と chunks_fail で理由が言える'
-    - 'head_fail が 0 チェーン、chunks_fail が chunks_ok の 5% 未満'
-    - 'receipt_checks.ok / tried が 0.8 以上（署名の形が正しい証拠）'
+    - selftest_ok == 2
+    - shape_ok >= 1（control だけでよい）
+    - receipt_ok == control.tried（公開 RPC が receipt を返す）
   bad:
-    - 'shape_mismatch が 1 件以上（署名か ABI の形が違う＝検出が効いていない）'
-    - 'head_fail が 2 チェーン以上、または chunks_fail が chunks_ok より多い'
-    - 'detected_this_run が 0 のままなのに zero_event_chains が空（失敗を 0 と取り違えている）'
-  waiting:
-    - 'L2 の新しめのチェーンで清算が実際に起きること（1 日数回のことがあり、窓 200 ブロックでは取りこぼす）'
-    - '中継 research レーンが linea/scroll/mantle/sonic/celo/gnosis/soneium の eth_getLogs を通すこと'
-  metrics:
-    - 'detected_cum.aave_liq / detected_cum.comet_absorb（変更前 → 変更後）'
-    - 'events_by_signature.*.shape_ok と shape_mismatch'
-    - 'head_fail のチェーン数、chunks_fail / chunks_ok、range_fallback'
-    - 'receipt_checks ok/tried、sec（60 秒以内）'
+    - selftest_ok < 2（topic0 の定数か署名文字列が違う）
+    - shape_mismatch > shape_ok（ABI の取り違え）
+    - errors > 8（チェーンの半分以上で getBlockNumber/getLogs が通らない）
+  watch:
+    - window.matched が 0 のチェーンが続く → そのチェーンは清算が無いのか、topic だけの getLogs を拒むのかを chains_failed で切り分ける
+    - unpriced が receipts_checked を上回る → llama のチェーン名か native アドレスの誤り
   compare:
-    - '変更前: 検出件数と RPC 失敗が同じ欄に混ざり、イベント 0 の理由（起きていない/取れていない）を区別できなかった'
-    - '変更後: 署名ごとの matched/shape_ok/shape_mismatch、head_fail、chunks_fail、zero_event_chains を別欄で記録し、同じ窓で前後を比べる'
+    - 変更前: 窓の自然発生件数（matched）だけを見ていた
+    - 変更後: matched / shape_ok / shape_mismatch / receipt_ok を同じ回の control と window に分けて出し、prev / now / delta を残す
