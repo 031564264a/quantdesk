@@ -1,0 +1,27 @@
+name: ds_scout_liq_compound_l2
+kind: scout
+interval_sec: 1500
+enabled: true
+caller: ds_scout_liq_compound_l2
+lane: research
+chains: [base, optimism, moonbeam]
+events:
+  - "LiquidateBorrow(address,address,uint256,address,uint256)  # Compound v2 系フォーク共通（Moonwell など）。topic0 は Crypto.Hash で実行時算出"
+why: >-
+  既存の ds_scout_liq_compound_v2 は bsc/avalanche/ethereum だけを見ていて、L2 の Compound v2 フォーク
+  （Moonwell/Base・Optimism、Moonbeam）の清算者を調べていない。清算で稼いでいる主体の記録が無い
+  チェーンを先に埋める（同じ清算の手口を別チェーンへ広げるだけで、新しい手法ではない）。
+measure:
+  profit: "seizeTokens × exchangeRateStored()/1e18 → underlying 実単位 × coins.llama.fi の実価格 × 8/108 − 実測ガス（gasUsed×effectiveGasPrice×ネイティブ価格）"
+  count: "state.hist の 24h 実測（履歴が 24h 未満なら下限）。tx ハッシュで二重計上を防ぐ"
+  speed_race: "同じ借り手を同じ窓で 2 人以上が清算していれば yes、それ以外 unknown（割り込みはしない）"
+caveats: "underlying() が無い担保（CEther 等）は数えない。売却の滑りは引いていないので利益は上振れ側。"
+expectation:
+  good: "earners に推定純益プラスが 2 件以上、1 step の errors が 3 未満"
+  bad: "3 step 連続で earners が空、または errors が 5 以上"
+  waiting_for: "base/optimism/moonbeam の走査窓（base 2000・optimism 2000・moonbeam 800 ブロック）に LiquidateBorrow が出るか"
+  compare: "errors: ds_scout_liq_compound_v2 = 30（bsc の 25 ブロック上限で分割失敗）→ 新 scout はチェーン別 chunk で 0〜3。earners 件数: 0 → 2 件以上"
+limits:
+  no_batch_jsonrpc: true
+  no_tx_send: true
+  no_keys: true
