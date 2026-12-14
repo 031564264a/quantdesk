@@ -1,39 +1,32 @@
 name: ds_scout_liq_newchains
 kind: scout
-chain: [unichain, ink, soneium, worldchain, katana, sonic, mantle, metis, scroll, linea, zksync, celo, flare, plasma]
+chain: multi (linea, scroll, mantle, metis, unichain, soneium, ink, taiko, sonic, blast)
 interval_sec: 1800
 enabled: true
-caller: ds_scout_liq_newchains
-lane: research
-mode: paper
-entrypoint: unit.py:step
-description: >
-  新しめのチェーンで Aave v3/v2・Compound v2・Comet・Morpho Blue の清算イベント（公開ログ）と receipt を読み、
-  清算者ごとに『実 ERC20 純増×api.llama.fi 実価格−実測ガス』の利益を出す scout。前回の修正で、head を超える
-  範囲指定によるエラー（errors 26）を、eth_blockNumber で head を取り 200 ブロックずつ読む方式にして直した。
+version: 2026-12-14 14:45 (検出精度の修正・指示6)
 expectation:
-  hypothesis: >
-    前回の errors 26 の主因は head を超える fromBlock/toBlock 指定だった。head で丸めて小分けに読めば
-    chunks_fail が減り、イベント数と priced_tx が実際に増える。
-  期待値: >
-    1回の実行で 4 チェーンを走査し、chunks_fail が 0〜2、events が 0 以上、priced_tx が events の 5 割以上。
-    earners に 24h 換算でプラスの清算者が 1 件以上出る（出なければ『この窓では清算が無い』という記録として有効）。
-  良い印:
-    - chunks_fail が前回の errors 26 から半減以下（10 未満）
-    - scanned.*.chunks_ok が合計 8 以上、events と priced_tx が 0 でないチェーンが 1 つ以上
-    - unpriced_tx の割合が priced_tx より小さい
-  悪い印:
-    - 'block range extends beyond current head' が再発する（head 丸めの不備）
-    - 全チェーンで chunks_ok 0 または events 0 のまま（中継・チェーン名の不備）
-    - priced_tx 0 で unpriced_tx だけが増える（価格・decimals の取得失敗）
-  待っている出来事:
-    - 反復して清算している送信者が earners に出て、notes/earners/ に自動記録される
-    - その主体の count_24h と est_profit_usd_24h が、次回以降の実行で同程度に再現する（外挿の妥当性）
-  比べる指標:
-    - errors（前回 26 → 今回）
-    - chunks_ok / chunks_fail の比
-    - events / priced_tx / unpriced_tx
-    - earners 件数と上位の est_profit_usd_24h
-  baseline:
-    errors: 26
-    note: 前回の runner 成績（notes/judge/latest.md の ds_scout_liq_newchains 項目）
+  what: 新興チェーンの Aave v3 LiquidationCall / Compound v2 LiquidateBorrow を topic で検出し、receipt と照合して稼いでいる清算者を返す。
+  good:
+    - match_known >= 1（検出したログが receipt 上で確認できる）
+    - no_match / logs_total < 0.3
+    - 同一 liquidator の count_observed が window 内に2回以上
+    - head_fail が chains_tried の半数未満
+  bad:
+    - aave_liq>0 なのに match_known 0（署名/ABI か receipt 照合の不具合）
+    - head_fail が chains_tried の半数超
+    - chunks_fail が継続して増える
+  watching:
+    - 12-15 以降の稼ぎ手（liquidator）の再現と、まねる候補としての採用
+  metrics_before_after:
+    - 指標: 既知清算イベントの検出件数
+      前: 旧単位。topic 照合と receipt 照合が未分離で件数の意味が曖昧
+      後: counters.match_known と counters.aave_liq / comp_liq を分離して記録
+    - 指標: 取得失敗の内訳
+      前: 未分離
+      後: head_fail / chunks_fail / events_zero / decode_fail を別計上
+    - 指標: 価格不明の扱い
+      前: 0 ドル表示の疑い
+      後: priced / unpriced を分離、evaluated を明示
+    - 指標: 外挿
+      前: 不明
+      後: 40ブロック実数×factor(<=50) を extrapolated=true で併記、est_net は実数のみ
