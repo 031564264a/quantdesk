@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "agents_cx" / "builder_log.jsonl"
 STATUS = ROOT / "wiki" / "status"
 MAX_ACTIVE = int(os.environ.get("CX_MAX_ACTIVE", "80"))   # 16:30：8GB に。15→80
-NEW_PER_HOUR = int(os.environ.get("CX_NEW_PER_HOUR", "6"))
+NEW_PER_HOUR = int(os.environ.get("CX_NEW_PER_HOUR", "18"))   # 19:25：6→18（10 分ごとに 2 回）
 MIN_MEM_MB = int(os.environ.get("CX_MIN_MEM_MB", "800"))
 
 

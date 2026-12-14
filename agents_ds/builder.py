@@ -229,7 +229,7 @@ def harvest_scouts():
 # 直近 60 分に新規が無いときだけ、新規を1つ許す。止めた単位と同じ手口（名前の最後の部分を除いた接頭辞）も作らない。
 MAX_ACTIVE = int(os.environ.get("DS_MAX_ACTIVE", "150"))   # 16:30：サーバーを 8GB（m7i-flex.large）に。30→150
 MIN_MEM_MB = int(os.environ.get("DS_MIN_MEM_MB", "800"))   # 16:30：8GB では 800MB を残す
-NEW_PER_HOUR = int(os.environ.get("DS_NEW_PER_HOUR", "10"))   # 16:30：8GB に合わせて 3→10  # 12:17 オーナー「1時間に1つは少ない」→ 3
+NEW_PER_HOUR = int(os.environ.get("DS_NEW_PER_HOUR", "40"))   # 19:25 オーナー「少なすぎる」：10→40   # 16:30：8GB に合わせて 3→10  # 12:17 オーナー「1時間に1つは少ない」→ 3
 
 
 def active_ds():
@@ -275,6 +275,21 @@ def new_in_last_hour():
     return n
 
 
+def recent_fix_pushed(sec):
+    """直近 sec 秒に fix_unit を push したか。"""
+    if not LOG.exists():
+        return False
+    cut = time.time() - sec
+    for line in LOG.read_text().splitlines()[-60:]:
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get("kind") == "fix_unit" and r.get("result") == "pushed" and r.get("ts", 0) >= cut:
+            return True
+    return False
+
+
 def fixed_recently(name):
     """直した後、runner の成績表に1回も出ていないなら True（12:32〜12:35 JST に同じ単位を3回続けて直していた）。"""
     last_fix = 0
@@ -318,10 +333,11 @@ def main():
     if harvested:
         log({"at": jst(), "result": "earners_recorded", "count": harvested})
     slot, why_no = new_slot()
+    fixed_this_run = recent_fix_pushed(480)   # 19:25：1 回の起動（約 8 分）で直すのは 1 つまで。残りの周は新規に使う
     locked = [d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir() and fixed_recently(d.name)]
     lock_text = ("今は直せない単位（直したばかりで成績表にまだ出ていない。選ぶと弾かれる）：" + ", ".join(locked) + "。") if locked else ""
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"},
-            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手かまねるデータのある稼ぎ手の手口で new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
+            "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + ("この起動ではもう1つ直したので、この周は new_unit か new_scout を作る（fix_unit は弾かれる）。" if fixed_this_run and slot else "") + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手かまねるデータのある稼ぎ手の手口で new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
     r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
@@ -363,6 +379,9 @@ def main():
         if blocked_by_disabled(name):
             log({**rec, "result": "rejected", "reason": "止めた単位と同じ手口（DISABLED の名前・接頭辞）の作り直し"})
             return
+    if out["kind"] == "fix_unit" and slot and recent_fix_pushed(480):
+        log({**rec, "result": "rejected", "reason": "この起動で既に1つ直した（残りの周は新規に使う）"})
+        return
     if out["kind"] == "fix_unit" and fixed_recently(name):
         log({**rec, "result": "rejected", "reason": "直したばかりの単位（成績表に1回出るまで同じ単位を直さない）"})
         return
@@ -424,7 +443,7 @@ def main():
 def run_rounds():
     """1回の起動で複数の bot を作る（オーナー指示 2026-12-14：もっと増やす）。
     上限：DS_ROUNDS 回（既定 4）、ds_ の単位は DS_MAX_UNITS 個まで（既定 400、t3.micro のメモリ保護）。"""
-    rounds = int(os.environ.get("DS_ROUNDS", "4"))
+    rounds = int(os.environ.get("DS_ROUNDS", "6"))   # 19:25：4→6（10 分ごとに起動）
     cap = int(os.environ.get("DS_MAX_UNITS", "400"))
     for i in range(rounds):
         n = sum(1 for d in (ROOT / "bots").glob("ds_*") if d.is_dir())
