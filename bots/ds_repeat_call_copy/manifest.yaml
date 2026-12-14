@@ -1,0 +1,45 @@
+name: ds_repeat_call_copy
+kind: paper
+chains: [polygon, bsc]
+interval_sec: 300
+enabled: true
+mimics:
+  - notes/earners/polygon-0x131a714d.md   # 本物と確認済み: 0x25a4…8b07 / 0xd9f0f7f5 / 24h 120 回・+9.51 ドル
+  - notes/earners/polygon-0xafd2e429.md   # plausible: 同契約・同関数 / 中央値 +0.62 ドル / プラス率 91.7%
+  - notes/earners/bsc-0x0a0f9f7b.md       # 本物と確認済み: 0x278d…ef8d2 / 0x0dac3134 / +4.98 ドル
+  - notes/earners/bsc-0x9f842adb.md       # 本物と確認済み: 0x2fba…41024 / 0x50e003be / +3.67 ドル
+  - notes/earners/bsc-0xe7cd22dd.md       # 本物と確認済み: 0xe2fa…7a238 / 0x67656e33 / +3.04 ドル
+not_doing:
+  - 他人の取引への割り込み（mempool は見ない。採掘済みの calldata を後から eth_call するだけ）
+  - 送信・署名・鍵（paper。value は元取引の写しで、こちらからは送らない）
+summary: |
+  確認済みの稼ぎ手が「同じ契約・同じ関数を小さく繰り返す」手口を、全送信者の新しい呼び出しから拾い、
+  実測純益（ERC20 純増×llama 実価格 − 実測ガス）と『後からでも同じ呼び出しが成立するか』で測る。
+  cx_polygon_small_repeat（固定 1 本の calldata を自分の送信者で 1 回 eth_call）とは違い、
+  呼び出しの頻度・純益の分布・won/lost（スロットが残るか）を出す。
+expectation:
+  metric: opportunities と est_net_usd / opportunities、won 率、pure_receipt 率
+  baseline:
+    opportunities: 0
+    est_net_usd: 0.0
+    positive: 0
+    errors: 0
+    won_rate: null
+  expected:
+    opportunities_24h: "20〜120（polygon 0x25a4…8b07 は記録上 24h 120 回）"
+    est_net_usd_per_opportunity: "0.3〜0.7 ドル（plausible の中央値 0.62 ドル、gas 0.0034 ドル）"
+    won_rate: "成立する繰り返しなら 30% 以上"
+  good:
+    - "won が opportunities の 30% 以上、かつ est_net_usd/opportunities ≥ 0.3 ドル"
+    - "polygon で opportunities が 24h 20 件以上（記録の 120 回と桁が合う）"
+  bad:
+    - "profitable が 20 件以上あるのに opportunities が 0（＝ほぼ pure_receipt。まねできない手口と判明）"
+    - "lost が 90% 以上（後からではスロットが残らない＝この手口はコピーでは取れない）"
+    - "errors が 3 回続けて増える（中継の容量切れ・eth_getLogs の拒否）"
+  waiting_for:
+    - "24 時間の won/lost/unknown の比と、won の純益中央値"
+    - "pure_receipt 率（この稼ぎ手が資格型の受け取りか、交換型か）"
+    - "BSC 3 契約の出現頻度（記録は 2〜4 回/24h。桁が合うか）"
+  compare_before_after:
+    before: "この手口の測定なし（cx_polygon_small_repeat は既知 1 本の calldata を 1 回 eth_call しただけ）"
+    after: "opportunities / est_net_usd / positive / won・lost・unknown / pure_receipt / errors を同じ 24 時間窓で比べる"
