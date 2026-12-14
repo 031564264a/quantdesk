@@ -1,0 +1,20 @@
+name: ds_scout_polygon_repeat
+kind: scout
+chain: polygon
+lane: research
+interval_sec: 600
+enabled: true
+expectation:
+  expected: "polygon の 0xafd2e429 の selector 0xd9f0f7f5 → 0x25a4b842 呼び出し（1日約450回・1回約0.55ドル）を two-sided の実価格で測り、rows を 24時間で 20 行以上にし、本物かどうかを receipt で確かめる。"
+  good:
+    - "latest.rows（=target_calls）が 1 回で 1 以上、24時間累計 20 行以上たまる"
+    - "est_profit_usd_24h が正で、gas_usd_avg が 1 回 0.01 ドル未満（0xafd2e429 のノート +300ドル/24h と整合）"
+    - "contract_on に別チェーンが入り、同じ手口を別チェーンへ広げられる"
+  bad:
+    - "errors が毎回 1 以上増え続ける（中継の容量切れ・getLogs 拒否で rows が伸びない）"
+    - "opportunities が 24 時間 0 のまま（対象 selector/契約の取り違え、または本人がこの手口を止めた）"
+    - "est_profit_usd_24h が consistently 負（ノートの +300ドルは片側計上の偽物だった＝根拠が崩れる）"
+  waiting:
+    - "rows が 20 行以上になったら、Codex（優先）か DeepSeek が selector 0xd9f0f7f5 → 0x25a4b842 の mimic 単位を作る（判定役 16:20 の条件）"
+    - "contract_on を Opus が確認し、広げるチェーンを決める"
+  compare_metric: "rows（target_calls）/ est_profit_usd_24h / positive の前後。前：u_earner_follow の 0xafd2e429 行数 0、scout ds_scout_polygon_earners は 1 標本で +299.9975。後：本 scout の累計 rows と two-sided の est_profit_usd_24h。"
