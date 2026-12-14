@@ -12,7 +12,7 @@
 ## 2. 本番化の手順
 - paper → 本番は `.claude/skills/live-release/SKILL.md` の手順だけで行う。AI ができるのは「本番用コードとテストの用意」「判定の記録」「オーナーへの提案」まで。
 - 本番 bot は必ず次を満たす：1回の最大損失を保証する仕組み（リバートする取引、送る額の上限、ガス上限）を名指しできる／`live/gate.py` の関門を起動時に通る／停止スイッチで止まる。
-- 作った本人に採点させない：**作る側 = DeepSeek V4.1 Flash（`agents_ds/builder.py`、毎時10・30・50分、bots/ds_*）と Codex（`agents_cx/builder.py`、毎時20・45分、bots/cx_*、2026-12-14 オーナー指示）**、**毎時の判定 = ChatGPT（`agents_gpt/judge.py`、毎時5分、Codex CLI をオーナーの ChatGPT Plus で使う。権限の無い qdbot・読み取り専用。2026-12-14 オーナー決定。Claude のトークン節約）**、**本番に出すかの最終判断・コードの修正 = Opus（改善ループ）**。cx_* は Codex が作るので Codex（ChatGPT 判定役）は判定せず Opus が判定する。ChatGPT・Opus の promote は本番の「検討」に進む条件にすぎない。
+- 作った本人に採点させない：**作る側 = DeepSeek V4.1 Flash（`agents_ds/builder.py`、毎時10・30・50分、bots/ds_*）と Codex（`agents_cx/builder.py`、毎時15・35・55分、bots/cx_*、2026-12-14 オーナー指示）**、**毎時の判定 = ChatGPT（`agents_gpt/judge.py`、毎時5分、Codex CLI をオーナーの ChatGPT Plus で使う。権限の無い qdbot・読み取り専用。2026-12-14 オーナー決定。Claude のトークン節約）**、**本番に出すかの最終判断・コードの修正 = Opus（改善ループ）**。cx_* は Codex が作るので Codex（ChatGPT 判定役）は判定せず Opus が判定する。ChatGPT・Opus の promote は本番の「検討」に進む条件にすぎない。
 
 ## 3. やらないこと（法律・倫理）
 - 他人の取引への割り込み（サンドイッチ・フロントラン）、脆弱性やバグの悪用、オラクル操作、ミキサー・賭博・**予測市場**・制裁対象への関与（日本居住者には海外予測市場が賭博にあたる可能性。notes/sources/aikawa-hibiki.md）。

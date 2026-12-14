@@ -227,9 +227,9 @@ def harvest_scouts():
 # 判定役が「新しい単位を作らない」と書いても、プロンプトだけでは止まらなかった（11:20 の判定のあと 8 単位を新規作成）。
 # そこで枠を機械的に決める：動いている ds_ 単位が DS_MAX_ACTIVE 未満・空きメモリが DS_MIN_MEM_MB 以上・
 # 直近 60 分に新規が無いときだけ、新規を1つ許す。止めた単位と同じ手口（名前の最後の部分を除いた接頭辞）も作らない。
-MAX_ACTIVE = int(os.environ.get("DS_MAX_ACTIVE", "30"))
-MIN_MEM_MB = int(os.environ.get("DS_MIN_MEM_MB", "200"))
-NEW_PER_HOUR = int(os.environ.get("DS_NEW_PER_HOUR", "3"))  # 12:17 オーナー「1時間に1つは少ない」→ 3
+MAX_ACTIVE = int(os.environ.get("DS_MAX_ACTIVE", "150"))   # 16:30：サーバーを 8GB（m7i-flex.large）に。30→150
+MIN_MEM_MB = int(os.environ.get("DS_MIN_MEM_MB", "800"))   # 16:30：8GB では 800MB を残す
+NEW_PER_HOUR = int(os.environ.get("DS_NEW_PER_HOUR", "10"))   # 16:30：8GB に合わせて 3→10  # 12:17 オーナー「1時間に1つは少ない」→ 3
 
 
 def active_ds():

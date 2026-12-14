@@ -18,9 +18,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LOG = ROOT / "agents_cx" / "builder_log.jsonl"
 STATUS = ROOT / "wiki" / "status"
-MAX_ACTIVE = int(os.environ.get("CX_MAX_ACTIVE", "15"))
-NEW_PER_HOUR = int(os.environ.get("CX_NEW_PER_HOUR", "2"))
-MIN_MEM_MB = int(os.environ.get("CX_MIN_MEM_MB", "200"))
+MAX_ACTIVE = int(os.environ.get("CX_MAX_ACTIVE", "80"))   # 16:30：8GB に。15→80
+NEW_PER_HOUR = int(os.environ.get("CX_NEW_PER_HOUR", "6"))
+MIN_MEM_MB = int(os.environ.get("CX_MIN_MEM_MB", "800"))
 
 
 def _load(name, rel):
@@ -241,4 +241,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    for _ in range(int(os.environ.get("CX_ROUNDS", "2"))):   # 16:30：1 回の起動で 2 つまで（1 時間 3 回 × 2 = 6）
+        main()
