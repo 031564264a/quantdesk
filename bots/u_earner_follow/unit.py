@@ -179,6 +179,10 @@ def step(state):
             lo = max(head - LOOKBACK_BLOCKS, hi - CHUNK)
             if lo >= hi:
                 hi, lo = head, head - CHUNK
+            if d.get("head_only"):
+                # 19:20 Opus（P21）：提供元が「直近 N ブロックだけ」（BSC は 250）→ 遡らず、前回の続きから先頭までを毎回見る
+                lo = max(int(d.get("last_head") or 0) + 1, head - d["head_only"] + 10)
+                hi = head
             def flw(watch):
                 ta = "0x" + "0" * 24 + watch[2:]
                 try:
@@ -214,7 +218,14 @@ def step(state):
                 new_rows += 1
                 with open(HERE / "paper.jsonl", "a") as f:
                     f.write(json.dumps(row) + "\n")
+            if d.get("head_only"):
+                d["last_head"] = hi
         except Exception as ex:  # noqa: BLE001
+            mm = re.search(r"only the latest (\d+) blocks", str(ex))
+            if mm and not d.get("head_only"):
+                d["head_only"] = min(int(mm.group(1)), 240)   # 次の回から先頭だけを見る（エラーには数えない）
+                d["back"] = None
+                continue
             errors += 1
             errs[e["note"]] = str(ex)[:160]
     now = time.time()

@@ -131,11 +131,11 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 18:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-14 19:20） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、うち 5 チェーンは取れない。hits_24h 575→785 |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | 累計 checked 60→89、plausible 23 と出たが 20 は片側入金・ほこり（P19、18:20 に判定を厳しく）。両側でプラスは BSC 3 人 ← いちばん差が大きい |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | rows_total 290・dataset 11 人。BSC・Mantle・Polygon は無料提供元の制限で取れない（P21） |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定、うち 9 チェーンは取れない。hits_24h 785→935 |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | 累計 checked 89→95、plausible 23→5（METHOD 3、全員両側：BSC 3・Polygon 2）。確認率 5% |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | rows_total 82・dataset 5 人（plausible だけ）。BSC 3 人は「直近 250 ブロック」で集まらない（0x9f84 は 2 件）← いちばん差が大きい。19:20 先頭だけ見る形に直した（P21） |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 作り手に清算の新規を禁止済み |
 | 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 未集計 |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | DISABLED 31 件 |

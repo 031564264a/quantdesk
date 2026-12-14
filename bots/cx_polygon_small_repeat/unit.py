@@ -94,7 +94,8 @@ def step(state: dict) -> dict:
         tx = {'from': SENDER, 'to': TARGET, 'data': data, 'value': '0x0', 'gas': hex(GAS_CAP)}
         out['opportunities'] = 1
         try:
-            result = rpc('eth_call', [tx, 'latest'])  # 17:20 Opus：番号指定だと中継の遅れた提供元で「128 ブロックより古い」になる
+            # 19:20 Opus（P20）：gasPrice を外しても提供元が既定の値段で残高を確かめ insufficient funds（10 回中 7 回）→ 第3引数の state override で送信者の残高を上書き（試算だけ、実送金ではない）
+            result = rpc('eth_call', [tx, 'latest', {SENDER: {'balance': hex(10 ** 20)}}])  # 17:20 Opus：番号指定だと中継の遅れた提供元で「128 ブロックより古い」になる
         except ValueError as exc:
             if 'revert' in str(exc).lower():
                 out['status'] = 'call_reverted'
