@@ -1,0 +1,20 @@
+name: ds_scout_earners_alt_l2
+kind: scout
+template: bot-tx-forensics
+interval_sec: 900
+enabled: true
+rpc_lane: research
+why: >
+  中継 research レーンの alt L2（scroll/blast/unichain/ink/soneium/zksync 等）で ERC20 Transfer ログを送信者ごとに集計し、
+  片側の取引を除いた両側の取引で 20 件以上・プラス率 6 割以上の稼ぎ手だけを notes/earners に記録する。
+expectation:
+  target: "alt L2 の稼ぎ手を 1 人以上 notes/earners に追加（24h 観測 20 件以上・プラス率 0.6 以上・合計プラス）"
+  good: "earners_count >= 1 かつ est_net_usd > 0 かつ errors が回ごとに増えない"
+  bad: "chains_ok == 0 が 3 回続く、または errors が単調増加"
+  waiting_for: "中継が alt L2 の research レーンで eth_getLogs（Transfer 全件）を通すこと"
+  compare: "notes/earners の alt L2 件数（前 0 → 後 1 以上）、two_sided_txs、priced_txs、earners_count"
+metrics:
+  - "notes/earners の alt L2 件数"
+  - "two_sided_txs"
+  - "priced_txs"
+  - "earners_count"
