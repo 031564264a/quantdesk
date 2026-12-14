@@ -1,13 +1,13 @@
-更新: 2026-12-14 21:45 JST
+更新: 2026-12-14 22:00 JST
 qd-bot-fast-aave-small.service active
 qd-bot-fast-morpho-base.service active
 qd-bot-liq-flash-dryrun.service active
-qd-cx-builder.service activating
 qd-live-liq-flash-l2.service active
 qd-relay.service active
 qd-runner-ds.service active
 qd-runner.service active
 qd-sync.service activating
+qd-wiki-push.service activating
 qd-cx-builder.timer active
 qd-ds-builder.timer active
 qd-gpt-judge.timer active
@@ -16,30 +16,30 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:            7776        1275        5551           2        1217        6500
+Mem:            7776        1212        5612           2        1219        6563
 mem qd-bot-fast-aave-small.service 55MB
-mem qd-bot-fast-morpho-base.service 42MB
-mem qd-bot-liq-flash-dryrun.service 31MB
+mem qd-bot-fast-morpho-base.service 41MB
+mem qd-bot-liq-flash-dryrun.service 32MB
 mem qd-live-liq-flash-l2.service 48MB
-mem qd-relay.service 310MB
-mem qd-runner-ds.service 70MB
-mem qd-runner.service 180MB
+mem qd-relay.service 293MB
+mem qd-runner-ds.service 71MB
+mem qd-runner.service 175MB
 bots_running 3
 -- No entries --
 relay: 0 0 active running 
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:     self.finish_request(request, client_address)
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:     self.RequestHandlerClass(request, client_address, self)
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:     self.handle()
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:     self.handle_one_request()
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:     method()
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 344, in do_POST
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:     self.wfile.write(out)
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/socketserver.py", line 840, in write
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]:     self._sock.sendall(b)
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]: BrokenPipeError: [Errno 32] Broken pipe
-Dec 14 12:43:04 ip-172-31-22-67 start_relay.sh[445100]: ----------------------------------------
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:     self.finish_request(request, client_address)
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:     self.RequestHandlerClass(request, client_address, self)
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:     self.handle()
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:     self.handle_one_request()
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:     method()
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 337, in do_POST
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:     res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send, fresh=fresh)
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]:                                           ~~~~^^^^^^^^^^
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]: TypeError: list indices must be integers or slices, not str
+Dec 14 12:57:08 ip-172-31-22-67 start_relay.sh[445100]: ----------------------------------------
 enabled_bots: qd-bot-fast-aave-small.service qd-bot-fast-morpho-base.service qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner.service 
