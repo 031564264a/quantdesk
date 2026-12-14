@@ -1,0 +1,26 @@
+name: ds_scout_liq_venus_bsc
+kind: scout
+chain: bsc
+enabled: true
+interval_sec: 900
+expectation:
+  hypothesis: >
+    BSC の Venus（Compound v2 フォーク）には清算 LiquidateBorrow を繰り返して数ドル以上稼ぐ liquidator がいる。
+    既存 scout は BSC を Aave フォーク観点（ds_scout_liq_aave_alt・l2_liq_aave）でしか見ておらず、Venus 単体の earners 記録が無い。
+  method: >
+    research レーン（http://127.0.0.1:8545/research/bsc）の eth_getLogs を 25 ブロックずつ分割し、
+    topic0 = keccak("LiquidateBorrow(address,address,uint256,address,uint256)") のログを集める。
+    liquidator ごとに tx をユニーク集計し、代表 tx の receipt で
+    「liquidator 宛 ERC20 Transfer 純増（llama.fi 実価格）− 実測ガス（BNB 建て）」を計算。
+    同じアドレスが 2 回以上出たら earners に入れる（count_24h は window 内観測値、24h 換算はしない）。
+  good_mark: >
+    24h 換算で合計 est_profit_usd_24h > 0.05 USD の Venus liquidator が 2 件以上、かつ
+    うち 1 件以上が 5 回以上清算している。errors < 5。
+  bad_mark: >
+    24h 通算で earners が 0 件、または全件で est_profit_usd_24h < 0.02 USD。
+    errors >= 5、または getLogs の typeError/time-out で 3 回以上失敗。
+  waiting_for: >
+    1 週間の連続観測。同じアドレスが複数 step で顔を出し、24h 換算純益が 1 USD を超えるかどうか。
+  compare_metric: >
+    実行前（Venus scout 無し）0 件 → 7 日後、earners の合計 est_profit_usd_24h と
+    unique_liquidators の中央値。scout が 60 秒以内で終わるかも併記。
