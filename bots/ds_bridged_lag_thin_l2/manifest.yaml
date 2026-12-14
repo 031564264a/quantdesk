@@ -1,0 +1,13 @@
+name: ds_bridged_lag_thin_l2
+template: bridged-asset-lag
+interval_sec: 900
+enabled: true
+calls:
+  relay: ["ethereum", "optimism", "base", "unichain", "soneium", "ink", "arbitrum", "linea", "scroll", "zksync", "gnosis"]
+  external: ["api.dexscreener.com"]
+expectation:
+  期待値: "1:1 ブリッジ資産（WETH・USDC.e）の最厚プール価格と Ethereum 価格のずれが、往復費用（swap 0.6%＋ブリッジ 0.1%＋価格影響＋実測ガス、取引額 300 ドル）を超える回数"
+  良い印: "24 時間で opportunities >= 1、または max_abs_gap_pct > min_breakeven_pct"
+  悪い印: "24 時間 opportunities 0 かつ max_abs_gap_pct < min_breakeven_pct の半分、または errors >= 3/run"
+  待っている出来事: "Unichain・Soneium・Ink などの薄い WETH/USDC.e プールが Ethereum の価格から 1% 以上ずれる"
+  比べる指標: ["opportunities", "est_net_usd", "positive", "max_abs_gap_pct", "min_breakeven_pct", "errors"]
