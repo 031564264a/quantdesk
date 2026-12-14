@@ -1,0 +1,42 @@
+name: ds_scout_thin_backrun_sonic
+kind: scout
+template: thin-pool-backrun
+chain: sonic
+lane: research
+interval_sec: 600
+enabled: true
+caller: ds_scout_thin_backrun_sonic
+why: >
+  Sonic はガス代が実測 0.0002 ドル（notes/earners/sonic-0x63b7028a.md）と安く、copyable の稼ぎ手
+  0x63b7028a が S/USDC.e のスワップを 21 件中 15 件プラス（+4.83 ドル）で回している。
+  薄いプールでの大口スワップ直後の逆方向スワップ（バックラン）で稼ぐ主体が Sonic にいるかを、
+  Swap ログと receipt で確かめる（thin-pool-backrun の scout は bsc・gnosis・l2・newchains・polygon・unichain に既にある。Sonic は未対応）。
+source:
+  - notes/earners/sonic-0x63b7028a.md
+  - notes/earners/sonic-0x0c56d614.md
+  - notes/sources/nomipoyo.md
+rpc:
+  relay: http://127.0.0.1:8545/research/sonic
+  header: X-QD-Caller: ds_scout_thin_backrun_sonic
+  max_rpc_calls_per_step: 120
+external_apis:
+  - api.geckoterminal.com
+  - api.dexscreener.com
+expectation:
+  expected: >
+    24 時間で big_swaps（reserve の 5% 以上）が数十件、backruns（6 ブロック以内の逆方向スワップ）が数件見つかり、
+    earners に speed_race=yes のアドレスが 1 件以上入る。利益は receipt の ERC20 純増 − 実測ガス（gasUsed × effectiveGasPrice × S 価格）。
+  good_sign: >
+    earners が 1 件以上、speed_race=yes の割合が 5 割以上、backruns / big_swaps が 0.1 以上。
+  bad_sign: >
+    24 時間で big_swaps が 20 件以上あるのに backruns が 0 件（Sonic の薄いプールではバックランが取られていない）、
+    または getLogs のエラーで blocks_scanned が 0 のまま。
+  waiting_for: >
+    Sonic の薄いプール（reserve 2,000〜400,000 ドル、GeckoTerminal の 24h 出来高上位 16）で reserve の 5% 以上のスワップが起き、
+    その 6 ブロック以内に同じプールで逆方向のスワップが入ること。
+  compare:
+    - "backruns / big_swaps（検出率）: 0 → 0.1 以上"
+    - "earners の人数: 0 → 1 以上、est_profit_usd_24h の合計: 0 → プラス"
+    - "speed_race=yes の割合: 0 → 0.5 以上"
+    - "rpc_calls / step と errors（中継への負荷）: 新規 → 120 以下・errors 0 を維持"
+  baseline: "新規のため前値なし（0）。次の回に上の compare の数字で比べる。"
