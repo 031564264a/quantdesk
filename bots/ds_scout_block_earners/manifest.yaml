@@ -1,15 +1,31 @@
 name: ds_scout_block_earners
 kind: scout
-interval_sec: 1800
+interval_sec: 900
 enabled: true
-template: none
-why: >-
-  eth_getLogs を断るチェーン（method_not_supported・範囲制限）でも、eth_getBlockByNumber と receipt を直接読んで
-  稼いでいる送信者を見つける。判定役の指示「既存 scout の取れないチェーン 7 つを取れるようにする」に対応。
-earner_evidence: "scout のため why に記載：中継 research レーンの各チェーンでブロック内 tx の from を集計し、receipt の ERC-20 Transfer から純増×Dexscreener 実価格−実測ガスを計算。"
+source: "判定役 ChatGPT 2026-12-14 22:30 DeepSeek(C)-2（notes/judge/latest.md）"
 expectation:
-  metric: chains_ok, blocks_scanned, receipts_read, earners_count
-  good: chains_ok >= 3 かつ blocks_scanned >= 12 かつ earners_count >= 1
-  bad: errors >= 8、または blocks_scanned == 0、または earners_count が 0 のまま 24 時間
-  waiting_for: getLogs を断るチェーンで blocks_scanned が 0 から 1 以上になり、est_profit_usd_24h > 0 の earner が 1 人以上出る
-  compare_to: ds_scout_getlogs_fallback（chains_ok 11・earners_count 1）と比べ、取れていないチェーンの blocks_scanned と earners_count
+  expected: >
+    5チェーン（mantle/base/bsc/arbitrum/optimism）× 最新2ブロック、各ブロック最大20tx。
+    Mantle の 0xdeaddead...0001 を含むシステム取引、自己資金移動、片側だけの入金、
+    価格不明、純益0以下、0.05ドル未満を分離し、earners には純益プラスの両側フローだけを載せる。
+  good_sign:
+    - "counts.system >= 1（Mantle のシステム tx を識別できている）"
+    - "earners 全件で est_profit_usd_24h > 0"
+    - "earners の method 由来が one_sided / unpriced / own_funds / non_profit を含まない"
+    - "chains_ok >= 4"
+    - "repeat_hits >= 1（同じ chain+address が2回以上プラスで観測）"
+  bad_sign:
+    - "earners に est_profit_usd_24h <= 0 が混ざる"
+    - "counts が空で全件 earners に行く（除外が効いていない）"
+    - "errors >= 10"
+    - "elapsed_sec > 55"
+  waiting_for:
+    - "同じ送信者（同一 chain+address）が2回以上プラスで観測される（repeat_hits >= 1）"
+    - "Mantle で counts.system > 0 の観測"
+  compare_metrics:
+    - "earners_non_positive_share（修正前: 大半 / 修正後: 0）"
+    - "counts の内訳（system / one_sided / unpriced / own_funds / non_profit / too_small）"
+    - "chains_ok, txs_seen, errors, elapsed_sec"
+    - "repeat_hits"
+  before: "earners に純益0以下や片側だけの入金、システム取引が混ざる。除外理由が記録されていない。"
+  after: "earners は両側フロー・価格判明・純益>0.05ドルのみ。除外理由別件数とチェーン別取得数を毎回返す。"
