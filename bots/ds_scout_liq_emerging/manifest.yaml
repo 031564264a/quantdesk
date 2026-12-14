@@ -1,0 +1,27 @@
+name: ds_scout_liq_emerging
+kind: scout
+lane: research
+interval_sec: 1800
+enabled: true
+summary: >
+  新興 L2（unichain, soneium, ink, blast, linea, scroll, zora, mode, worldchain）の
+  Aave v3 型 LiquidationCall を research レーンで読み、繰り返し清算して利益を出す
+  liquidator を earners として返す調査単位。自己完結。
+why_scout: >
+  調べるイベント：Aave v3 型 LiquidationCall(collateralAsset, debtAsset, user, debtToCover,
+  liquidatedCollateralAmount, liquidator, receiveAToken) topic0=0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286。
+  清算者の記録がまだ薄い ETH 建て新興 L2 を優先。利益は receipt の liquidator 宛 ERC20 Transfer
+  純増（実トークン移動）×価格 − 実測ガスで出す（swap scout の誤集計を避ける）。
+expectation:
+  metric: earners（24h 利益プラスの liquidator）の数と est_profit_usd_24h
+  good: 同一 liquidator が count_24h>=2 かつ est_profit_usd_24h>0.10 で、別の回でも再現する
+  bad: analyzed>0 でも earners 0 が続く／全 tx が会計ノイズ除外／log_errors が全チェーンで出る
+  waiting_for: 各チェーンで清算が起き、receipt とトークン価格（coins.llama.fi）が取れること
+  compare_before_after: 作る前（新興チェーンの清算者記録 0 件）→ 作った後（earners が notes/earners に増え、est が実測でプラス）
+limits:
+  sends_transactions: false
+  reads_keys: false
+  writes_files: false
+  lanes: [research]
+  external_api: [coins.llama.fi]
+  imports: [time, requests]
