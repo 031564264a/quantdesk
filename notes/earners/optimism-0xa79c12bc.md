@@ -1,4 +1,4 @@
-# optimism 0xa79c12bcf11133af01b6b20f16f8aafaecdebc93（scout: ds_scout_thin_backrun_optimism、2026-12-15 14:30 JST 更新）
+# optimism 0xa79c12bcf11133af01b6b20f16f8aafaecdebc93（scout: ds_scout_thin_backrun_optimism、2026-12-15 14:32 JST 更新）
 
 - 手口：thin-pool backrun: 同一ブロック内で同じプールに反対方向の Swap を含む tx の送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（selector 0x42839af5,0x43aecc8e,0x43b3e13c）（呼び出し先 0xbed703ac827c05069e88135bbffbc985876c38fd）
 - 直近24時間：3 回、推定利益 9.8e-05 ドル、平均ガス代 2.1e-05 ドル
