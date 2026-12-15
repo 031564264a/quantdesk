@@ -1,0 +1,14 @@
+name: ds_scout_thin_backrun_scroll
+enabled: true
+interval_sec: 900
+template: thin-pool-backrun
+chain: scroll
+lane: research
+description: "Scroll の V2/V3 Swap ログから同一ブロック・同一プールの反対方向 Swap を探し、後続 tx の送信者の正味利益を推定する scout"
+earner_evidence: "scout: notes/earners/bsc-0x19454da6.md 等の thin-pool backrun 手口を Scroll で探索。調べるイベントは V2 Swap 0xd78ad95f... と V3 Swap 0xc42079f9... の同一ブロック・同一プール反対方向。"
+expectation:
+  expected: "Scroll で thin-pool backrun を行う送信者を 1 件以上 notes/earners に記録する"
+  good: "earners が 1 件以上、または candidate_txs > 0 かつ priced_txs > 0"
+  bad: "errors が 5 以上、または 3 回連続で earners 0 かつ candidate_txs 0"
+  waiting: "u_earner_verify が receipt で検証し plausible になること"
+  compare_metrics: ["earners_count", "candidate_txs", "priced_txs", "positive_txs", "errors"]
