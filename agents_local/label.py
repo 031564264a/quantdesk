@@ -9,6 +9,7 @@
 - 判定役は wiki/status/unit_labels.json と runner_ds の成績を突き合わせ、ラベル別の歩留まりで次に作らせる型を決める。
 安全：読むのは bots/*/manifest.yaml と README.md だけ。書くのは agents_local/labels.json だけ。送信・鍵・RPC なし。
 """
+import hashlib
 import json
 import re
 import sys
@@ -60,6 +61,13 @@ def main():
         return 0
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
     labels = old.get("units", {})
+    # 12-15 20:10：Claude が PC の Ollama を直接呼んで付けたラベル（agents_local/labels_seed.json、manifest の sha1 付き）を取り込む
+    seed = ROOT / "agents_local" / "labels_seed.json"
+    if seed.exists():
+        for n, lab in json.loads(seed.read_text()).get("units", {}).items():
+            mf = ROOT / "bots" / n / "manifest.yaml"
+            if n not in labels and mf.exists() and hashlib.sha1(mf.read_bytes()).hexdigest()[:12] == lab.get("sha"):
+                labels[n] = {**lab, "mtime": int(mf.stat().st_mtime)}
     done, errors = 0, []
     for d in sorted((ROOT / "bots").glob("*_*/")):
         if not d.name.startswith(("ds_", "cx_")) or done >= PER_RUN:
