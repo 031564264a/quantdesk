@@ -1,0 +1,16 @@
+name: ds_scout_bridged_lag_unichain
+kind: scout
+template: bridged-asset-lag
+chain: unichain
+interval_sec: 600
+enabled: true
+why: "unichain のブリッジ資産（0x0 からの mint の Transfer を受けるトークン）の薄いプールでの価格ずれを、直近ブロックの DEX 取引の送信者純益で調べる。稼いでいるアドレスを notes/earners に記録し、次にまねる根拠にする。"
+earner_evidence: "scout のため earner_evidence の代わりに why に調査対象イベントを記載（Transfer(from=0x0) と Transfer/Swap）。型の出典 notes/sources/nomipoyo.md。"
+expectation:
+  expected: "unichain のブリッジ資産の mint と DEX 取引から、反復してプラスのアドレスを 1 件以上見つける"
+  good_sign: "earners に count_window >= 2 かつ est_profit_usd_window > 0 のアドレスが入る"
+  bad_sign: "candidate_txs が 0 のまま、または priced_txs が 0 で価格が付かない"
+  waiting_event: "ブリッジ資産の薄いプールで価格ずれが起き、同一送信者が複数回取引する"
+  compare_metrics: "candidate_txs, priced_txs, earners の数, est_profit_usd_window, errors"
+  before: "未作成（0）"
+  after: "初回 runs 後に candidate_txs と priced_txs を記録"
