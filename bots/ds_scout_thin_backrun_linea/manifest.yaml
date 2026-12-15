@@ -1,0 +1,16 @@
+name: ds_scout_thin_backrun_linea
+kind: scout
+template: thin-pool-backrun
+chain: linea
+lane: research
+interval_sec: 1800
+enabled: true
+source: notes/sources/nomipoyo.md
+why: "thin-pool-backrun 型の稼ぎ手は BSC で見つかっている（notes/earners/bsc-0x29969301.md ほか：同一ブロック反対方向 Swap の反復、24 時間 4 回・推定 88.87 ドル、平均ガス 0.0066 ドル）。Linea には thin-pool-backrun の scout がまだ無く、低ガスで V2/V3 系の薄いプールがあるため、Swap ログと receipt から同じ反復バックラン者を探す。"
+earner_evidence: "scout のため根拠ノートは不要。調べるイベント：V2 Swap（topic0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822）と V3 Swap（topic0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67）のログ＋当該 tx の receipt。型の出典 notes/sources/nomipoyo.md、BSC の実例 notes/earners/bsc-0x29969301.md（呼び出し先 0x1de460f363af910f51726def188f9004276bf4bc）"
+expectation:
+  expected: "Linea の research レーンで約 600 秒の Swap ログから同一ブロック・同一プールの反対方向 Swap（バックラン）を拾い、送信者の実測利益（ERC20 正味増減×DefiLlama 実価格−ネイティブ−ガス）がプラスのアドレスを earners に最大 10 件出す。"
+  good: "earners にプラスのアドレスが 1 件以上（count_window と evidence_tx 付き）、または backrun_signals>0 で priced_txs>0 の実測が残る。"
+  bad: "observed_swaps が 0、errors が増え続ける、価格欠落で priced_txs=0 が続く。"
+  waiting_for: "同一アドレスが複数回プラスで出て notes/earners に記録され、u_earner_verify の判定が付くこと。"
+  compare_metric: "変更前：Linea の thin-pool-backrun scout 0 本・Linea の thin-pool backrun 稼ぎ手 0 人（notes/earners に無し）。変更後：ds_scout_thin_backrun_linea の earners（プラス人数）・backrun_signals・priced_txs・errors を scoreboard の latest で比べる。"
