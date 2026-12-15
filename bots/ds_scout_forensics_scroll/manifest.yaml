@@ -1,0 +1,24 @@
+name: ds_scout_forensics_scroll
+kind: scout
+enabled: true
+interval_sec: 1800
+template: none
+chain: scroll
+lane: research
+caller: ds_scout_forensics_scroll
+what: >
+  scroll の直近 600 ブロック（約 30 分）の DEX Swap ログ（Uniswap V2/V3 型の topic0）を research レーンで読み、
+  tx を最大 40 件サンプルして receipt の Transfer ログから送信者のトークン正味増減を集計する。
+  DefiLlama の実価格（scroll:<token>、ネイティブは coingecko:ethereum）で USD 評価し、送付ネイティブと
+  実測ガス（gasUsed × effectiveGasPrice）を引く。窓内で 2 回以上の送信者だけを earners（上位 10 件）に出す。
+expectation:
+  expected: "scroll DEX の Swap 送信者で、窓内 2 回以上かつ実価格ベースで正味プラスのアドレスが 0〜3 件見つかる"
+  good_sign: "earners が 1 件以上返り est_profit_usd_24h > 0、notes/earners に scroll の候補が増える。elapsed_sec < 60、errors 0。"
+  bad_sign: "errors が毎回増える／elapsed_sec が 42 秒の打ち切りに張り付く／earners が 0 件のまま 24 時間"
+  waiting_for: "u_earner_verify の receipt 検証と u_earner_follow の追跡で、価格付き 10 件以上・プラス 7 割以上に届くか"
+  compare_metrics:
+    - "notes/earners の scroll 件数（変更前 0 → 変更後 ?）"
+    - "earners の est_profit_usd_24h・positive_share・count_24h"
+    - "elapsed_sec（< 60）と errors"
+    - "ds_ の scout が対象にするチェーン数（scroll 追加で +1）"
+notes: "既存 ds_ scout に scroll 対象は無い。読み取りのみ・署名/送信なし。"
