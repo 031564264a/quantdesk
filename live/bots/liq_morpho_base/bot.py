@@ -59,8 +59,8 @@ RETRY_SEC = 20              # 同じ借り手を試し直す間隔
 
 Q = """query($c:[Int!]){ marketPositions(first:1000, orderBy: BorrowShares, orderDirection: Desc,
   where:{healthFactor_lte:%s, chainId_in:$c}) { items { healthFactor user{address}
-  market{marketId lltv loanAsset{address decimals priceUsd} collateralAsset{address decimals priceUsd}}
-  state{borrowAssetsUsd collateralUsd} } } }""" % WATCH_HF
+  market{marketId lltv loanAsset{address decimals} collateralAsset{address decimals}}
+  state{borrowAssets borrowAssetsUsd collateralUsd} } } }""" % WATCH_HF
 
 
 def kec(b):
@@ -286,10 +286,18 @@ class Bot:
             la, ca = m.get("loanAsset") or {}, m.get("collateralAsset") or {}
             if not la.get("address") or not ca.get("address"):
                 continue
+            # 12-15 20:25 Opus：API が Asset の価格欄を廃止（GRAPHQL_VALIDATION_FAILED で watching 0・candidates 0）。
+            # 借入額の USD ÷ 借入量 で借入トークンの価格を出す。
+            stt = it.get("state") or {}
+            ldec = int(la.get("decimals") or 18)
+            bamt = float(stt.get("borrowAssets") or 0) / 10 ** ldec
+            if bamt <= 0:
+                continue
+            lpx = float(stt.get("borrowAssetsUsd") or 0) / bamt
             key = f"{it['user']['address'].lower()}:{m['marketId'].lower()}"
             w[key] = {"market": m["marketId"].lower(), "user": it["user"]["address"].lower(), "lltv": int(m["lltv"]),
-                      "loan": la["address"], "coll": ca["address"], "ldec": int(la.get("decimals") or 18),
-                      "lpx": float(la.get("priceUsd") or 0), "debt_usd": float((it.get("state") or {}).get("borrowAssetsUsd") or 0)}
+                      "loan": la["address"], "coll": ca["address"], "ldec": ldec,
+                      "lpx": lpx, "debt_usd": float(stt.get("borrowAssetsUsd") or 0)}
         self.watch = w
         need = sorted({x["market"] for x in w.values()} - set(self.params))
         if need:
