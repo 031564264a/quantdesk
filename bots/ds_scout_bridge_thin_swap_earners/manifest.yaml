@@ -1,0 +1,12 @@
+name: ds_scout_bridge_thin_swap_earners
+kind: scout
+template: bridged-asset-lag
+enabled: true
+interval_sec: 3600
+why: "bridged-asset-lag 型（notes/sources/nomipoyo.md）の手順で、薄いブリッジ資産プールを含む V2/V3 Swap ログから送信者の実測ネットがプラスの反復アドレスを探す。bridge 系の記録が手薄な linea・scroll・gnosis・celo・metis を research レーンで調べる。"
+expectation:
+  expected: "5チェーンで Swap tx を最大30件チェックし、窓内実測（24時間換算なし）でプラスの反復送信者を 1 件以上 notes/earners に追加する"
+  good_sign: "earners が 1 件以上返り、u_earner_verify の判定が thin/no_profit でないものが 1 件以上"
+  bad_sign: "errors が 5 以上、または earners が 3 回連続 0 件"
+  waiting: "u_earner_verify が本 scout の evidence_tx を receipt で再計算し verdict を付けること"
+  compare: "notes/earners の bridge 系ノート数（前 0 追加→後 n）、verdict が plausible/copyable の件数（前 0→後）、errors の推移"
