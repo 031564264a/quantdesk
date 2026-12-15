@@ -1,0 +1,25 @@
+name: ds_xvenue_dex_dex_bsc
+kind: unit
+chain: bsc
+interval_sec: 900
+template: cross-venue-split
+summary: >
+  BSC の DEX 同士（PancakeSwap v2/v3・Biswap・Uniswap v3 等）で同じトークンの価格の割れを
+  api.dexscreener.com の実価格・実流動性で測り、往復の LP 手数料（30bps×2）と中継で読んだ
+  実測ガス（2 スワップ 18 万ガス）を引いた推定純益を出す。送信・署名はしない。
+earner_evidence: |
+  cross-venue-split 型（notes/sources/nomipoyo.md、試験中 4/6 回目。出典は実在の稼ぎ手の記事）。
+  最も近い確認済み稼ぎ手は sonic-0x63b7028a28b04f5aedd1406718880177e695b220
+  （notes/earners/sonic-0x63b7028a.md、contract 0x5543c6176feb9b4b179078205d7c29eea2e2d695 の
+  swap selector 0xa026383e、価格付き 25 件 +15.39 USD・76% プラス＝copyable）。
+  BSC の DEX 間の割れはまだ計測していないので、同じ型を別チェーンへ広げる。
+expectation:
+  hypothesis: >
+    BSC はガスが 0.1 ドル未満と安く、PancakeSwap v2/v3 と Biswap・Uniswap v3 で同じトークンの
+    価格が 60bps 以上割れる瞬間が 1 日に何度かある。100 ドル規模なら往復手数料とガスを引いても
+    推定純益がプラスになる。
+  good_sign: opportunities >= 1 かつ positive >= 1（net_usd > 0 の割れが gaps に記録される）
+  bad_sign: errors が続く / tokens_seen < 2 / 24 時間で opportunities が 0 のまま
+  watching: 同じトークン・同じ DEX 組の割れが次のブロックでも残っているか（一瞬で閉じるか）
+  compare_metrics: [opportunities, est_net_usd, positive, errors, gaps[].net_usd]
+  baseline: 既存の ds_cross_venue_split_eth_v2_v3（Ethereum の v2/v3）と ds_arb_paper_base の推定純益
