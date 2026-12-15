@@ -1,252 +1,292 @@
-'''ds_sonic_0c56_copy_swap: sonic-0x0c56d614 の swap を当方アドレスで eth_call 試算する観測専用の単位。
-
-判定役の指示2に従い、本人の receipt の損益と当方アドレスの資産差分を分離する。
-当方の資産差分はまだ取れないため est_net_usd には入れず、sim_ok・未計測・ガス・positive を別々に返す。
-'''
+"""ds_sonic_0c56_copy_swap: sonic 0x0c56... の swap を当方アドレスで eth_call 試算する（計測のみ）。"""
+import json
 import time
 
 import requests
 
-INTERVAL_SEC = 300
+INTERVAL_SEC = 600
 ENABLED = True
-NAME = 'ds_sonic_0c56_copy_swap'
-RELAY = 'http://127.0.0.1:8545'
-LANE = 'paper'
-CHAIN = 'sonic'
-OUR_ADDR = '0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3'
-EARNER = '0x0c56d61464c626d57f5360c865c7bd1edcd09aa3'
-CONTRACT = '0xe4ba08712c404042b8eefc3fdf3b603c977500df'
-SELECTOR = '0xc67fe489'
-TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
-WS_TOKEN = '0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38'
-MAX_BLOCKS = 100
-MAX_TXS = 30
-PRICE_TTL = 600
+
+RELAY = "http://127.0.0.1:8545/paper/sonic"
+CALLER = "ds_sonic_0c56_copy_swap"
+OUR_ADDRESS = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"
+
+EARNER = "0x0c56d61464c626d57f5360c865c7bd1edcd09aa3"
+CONTRACT = "0xe4ba08712c404042b8eefc3fdf3b603c977500df"
+SELECTORS = ("0xc67fe489", "0xf59a7099")
+
+TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+NATIVE_PROXY = "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38"
+CHUNK = 200
+MAX_TXS = 6
+DEADLINE_SEC = 50
 
 
-def rpc(method, params):
-    body = {'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}
-    r = requests.post(f'{RELAY}/{LANE}/{CHAIN}', json=body, headers={'X-QD-Caller': NAME}, timeout=25)
-    r.raise_for_status()
-    j = r.json()
-    if 'error' in j:
-        raise RuntimeError(str(j['error']))
-    return j.get('result')
+def _rpc(method, params, timeout=8):
+    resp = requests.post(
+        RELAY,
+        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+        headers={"X-QD-Caller": CALLER},
+        timeout=timeout,
+    )
+    data = resp.json()
+    if "error" in data:
+        raise RuntimeError(str(data["error"])[:200])
+    return data["result"]
 
 
-def pad_addr(a):
-    return '0x' + '0' * 24 + a.lower()[2:]
+def _hex_int(v):
+    if v is None:
+        return 0
+    if isinstance(v, int):
+        return v
+    return int(v, 16)
 
 
-def hex_to_int(x, default=0):
-    try:
-        if x is None:
-            return default
-        if isinstance(x, int):
-            return x
-        return int(x, 16)
-    except Exception:
-        return default
+def _padded(addr):
+    return "0x" + "0" * 24 + addr.lower().replace("0x", "")
 
 
-def get_decimals(state, token):
-    dec = state.setdefault('decimals', {})
-    t = token.lower()
-    if t in dec:
-        return dec[t]
-    try:
-        res = rpc('eth_call', [{'to': t, 'data': '0x313ce567'}, 'latest'])
-        d = hex_to_int(res, 18)
-        if d <= 0 or d > 36:
-            d = 18
-    except Exception:
-        d = 18
-    dec[t] = d
-    return d
+def _get_tx_hashes(start, end, errors):
+    found = set()
+    padded = _padded(EARNER)
+    filters = [
+        [TRANSFER, padded],
+        [TRANSFER, None, padded],
+    ]
+    block = start
+    while block <= end:
+        stop = min(block + CHUNK - 1, end)
+        for topics in filters:
+            try:
+                logs = _rpc("eth_getLogs", [{
+                    "fromBlock": hex(block),
+                    "toBlock": hex(stop),
+                    "topics": topics,
+                }])
+                for lg in logs or []:
+                    h = lg.get("transactionHash")
+                    if h:
+                        found.add(h.lower())
+            except Exception:
+                errors[0] += 1
+        block = stop + 1
+    return found
 
 
-def get_prices(state, tokens):
-    tokens = [t.lower() for t in tokens if t]
+def _fetch_prices(tokens):
+    tokens = sorted({t.lower() for t in tokens if t})
     if not tokens:
         return {}
-    cache = state.setdefault('prices', {})
-    now = int(time.time())
-    ts = cache.get('ts', 0)
-    pmap = cache.get('map', {})
-    if now - ts < PRICE_TTL and all(t in pmap for t in tokens):
-        return {t: pmap[t] for t in tokens}
+    keys = [f"sonic:{t}" for t in tokens]
+    url = "https://coins.llama.fi/prices/current/" + ",".join(keys)
     try:
-        url = 'https://coins.llama.fi/prices/current/' + ','.join([f'sonic:{t}' for t in tokens])
-        r = requests.get(url, timeout=15)
-        r.raise_for_status()
-        coins = r.json().get('coins', {})
-        for k, v in coins.items():
-            if ':' in k:
-                addr = k.split(':', 1)[1].lower()
-                p = v.get('price')
-                if p is not None:
-                    pmap[addr] = float(p)
-        cache['ts'] = now
-        cache['map'] = pmap
+        resp = requests.get(url, timeout=10)
+        coins = resp.json().get("coins", {})
+        out = {}
+        for key, val in coins.items():
+            addr = key.split(":", 1)[1].lower() if ":" in key else key.lower()
+            price = val.get("price") if isinstance(val, dict) else None
+            if price is not None:
+                out[addr] = float(price)
+        return out
     except Exception:
-        pass
-    return {t: pmap[t] for t in tokens if t in pmap}
+        return {}
 
 
-def token_delta(receipt, who):
-    delta = {}
-    for log in receipt.get('logs', []):
-        topics = log.get('topics') or []
-        if len(topics) < 3:
+def _decimals(token, state, errors):
+    cache = state.setdefault("decimals", {})
+    tok = token.lower()
+    if tok in cache:
+        return cache[tok]
+    try:
+        res = _rpc("eth_call", [{"to": tok, "data": "0x313ce567"}, "latest"])
+        dec = int(res, 16) if isinstance(res, str) and res not in ("", "0x") else 18
+    except Exception:
+        errors[0] += 1
+        dec = None
+    if dec is not None:
+        cache[tok] = dec
+    return dec
+
+
+def _token_flows(receipt, who):
+    flows = {}
+    for lg in receipt.get("logs", []):
+        topics = lg.get("topics") or []
+        if len(topics) < 3 or (topics[0] or "").lower() != TRANSFER:
             continue
-        if topics[0].lower() != TRANSFER_TOPIC:
-            continue
-        data = log.get('data', '0x')
-        if len(data) < 66:
+        frm = "0x" + topics[1][-40:].lower()
+        to = "0x" + topics[2][-40:].lower()
+        if frm != who and to != who:
             continue
         try:
-            amount = int(data, 16)
+            amount = int(lg.get("data", "0x0"), 16)
         except Exception:
             continue
-        token = (log.get('address') or '').lower()
-        from_a = '0x' + topics[1][-40:].lower()
-        to_a = '0x' + topics[2][-40:].lower()
-        if from_a == who:
-            delta[token] = delta.get(token, 0) - amount
-        if to_a == who:
-            delta[token] = delta.get(token, 0) + amount
-    return {k: v for k, v in delta.items() if v != 0}
+        token = (lg.get("address") or "").lower()
+        flow = flows.get(token, 0)
+        if to == who:
+            flow += amount
+        if frm == who:
+            flow -= amount
+        flows[token] = flow
+    return flows
 
 
 def step(state):
-    errors = 0
-    opportunities = 0
-    observed = 0
-    sim_ok = 0
-    sim_revert = 0
-    own_priced = 0
-    unpriced = 0
-    model_priced = 0
-    model_net_sum = 0.0
-    gas_gwei_list = []
-    gas_used_list = []
-
+    errors = [0]
+    started = time.time()
+    out = {
+        "opportunities": 0,
+        "est_net_usd": 0.0,
+        "positive": 0,
+        "errors": 0,
+    }
     try:
-        latest = hex_to_int(rpc('eth_blockNumber', []), 0)
+        latest = _hex_int(_rpc("eth_blockNumber", []))
     except Exception:
-        return {'opportunities': 0, 'est_net_usd': 0.0, 'positive': 0, 'errors': 1,
-                'latest': {'note': 'eth_blockNumber failed'}}
-
-    start = state.get('last_block')
-    if not isinstance(start, int) or start <= 0:
-        start = max(0, latest - MAX_BLOCKS)
+        out["errors"] = 1
+        return out
+    previous = _hex_int(state.get("cursor_block", 0))
+    if previous <= 0 or latest - previous > 2000:
+        start = max(0, latest - 600)
     else:
-        start = start + 1
-    if latest - start > MAX_BLOCKS:
-        start = latest - MAX_BLOCKS
+        start = previous + 1
     end = latest
     if start > end:
-        start = end
+        return out
 
-    txs = set()
-    try:
-        logs_out = rpc('eth_getLogs', [{'fromBlock': hex(start), 'toBlock': hex(end),
-                                        'topics': [TRANSFER_TOPIC, pad_addr(EARNER)]}]) or []
-        for lg in logs_out:
-            if lg.get('transactionHash'):
-                txs.add(lg['transactionHash'].lower())
-    except Exception:
-        errors += 1
-    try:
-        logs_in = rpc('eth_getLogs', [{'fromBlock': hex(start), 'toBlock': hex(end),
-                                       'topics': [TRANSFER_TOPIC, None, pad_addr(EARNER)]}]) or []
-        for lg in logs_in:
-            if lg.get('transactionHash'):
-                txs.add(lg['transactionHash'].lower())
-    except Exception:
-        errors += 1
-
-    for h in list(txs)[:MAX_TXS]:
+    hashes = _get_tx_hashes(start, end, errors)
+    txs = []
+    for tx_hash in sorted(hashes):
+        if len(txs) >= MAX_TXS or time.time() - started > DEADLINE_SEC:
+            break
         try:
-            tx = rpc('eth_getTransactionByHash', [h])
-            if not tx:
-                continue
-            if (tx.get('from') or '').lower() != EARNER:
-                continue
-            observed += 1
-            to = (tx.get('to') or '').lower()
-            inp = (tx.get('input') or '').lower()
-            if to != CONTRACT or not inp.startswith(SELECTOR):
-                continue
-            opportunities += 1
-            receipt = rpc('eth_getTransactionReceipt', [h])
-            if not receipt:
-                errors += 1
-                unpriced += 1
-                continue
-            gas_used = hex_to_int(receipt.get('gasUsed'), 0)
-            eff_price = hex_to_int(receipt.get('effectiveGasPrice', receipt.get('gasPrice')), 0)
-            if gas_used:
-                gas_used_list.append(gas_used)
-            if eff_price:
-                gas_gwei_list.append(eff_price / 1e9)
-
-            delta = token_delta(receipt, EARNER)
-            tokens = list(delta.keys())
-            prices = get_prices(state, tokens + [WS_TOKEN])
-            native_price = prices.get(WS_TOKEN)
-            sum_usd = 0.0
-            all_priced = True
-            for tok, raw in delta.items():
-                p = prices.get(tok)
-                if p is None:
-                    all_priced = False
-                    continue
-                d = get_decimals(state, tok)
-                sum_usd += raw / (10 ** d) * p
-            gas_cost_usd = None
-            if native_price is not None and gas_used and eff_price:
-                gas_cost_usd = gas_used * eff_price / 1e18 * native_price
-            if all_priced and gas_cost_usd is not None:
-                model_priced += 1
-                model_net_sum += sum_usd - gas_cost_usd
-            else:
-                unpriced += 1
-
-            # 当方アドレスでの eth_call 試算（送信はしない）
-            call_obj = {'from': OUR_ADDR, 'to': tx.get('to'), 'data': tx.get('input') or '0x',
-                        'value': tx.get('value', '0x0'), 'gas': hex(1000000)}
-            try:
-                rpc('eth_call', [call_obj, 'latest'])
-                sim_ok += 1
-            except Exception:
-                sim_revert += 1
-            # 当方の全資産差分はまだ取れない（未計測）。own_priced は 0 のまま。
+            tx = _rpc("eth_getTransactionByHash", [tx_hash])
         except Exception:
-            errors += 1
+            errors[0] += 1
             continue
+        if not tx or not tx.get("blockNumber"):
+            continue
+        if (tx.get("from") or "").lower() != EARNER:
+            continue
+        if (tx.get("to") or "").lower() != CONTRACT:
+            continue
+        calldata = (tx.get("input") or "").lower()
+        if calldata[:10] not in SELECTORS:
+            continue
+        txs.append((tx_hash, tx))
 
-    # 当方の全資産差分が取れないため est_net_usd は 0、positive は 0。
-    # 本人 receipt の損益は model_only として別に出す。
-    state['last_block'] = end
-    cum = state.setdefault('cum', {})
-    for k, v in [('opportunities', opportunities), ('observed', observed), ('sim_ok', sim_ok),
-                 ('sim_revert', sim_revert), ('unpriced', unpriced), ('model_priced', model_priced),
-                 ('errors', errors)]:
-        cum[k] = cum.get(k, 0) + v
-    cum['model_net_usd'] = round(cum.get('model_net_usd', 0.0) + model_net_sum, 6)
+    receipts = {}
+    tokens = {NATIVE_PROXY}
+    for tx_hash, tx in txs:
+        try:
+            rc = _rpc("eth_getTransactionReceipt", [tx_hash])
+        except Exception:
+            errors[0] += 1
+            continue
+        if not rc or _hex_int(rc.get("status")) != 1:
+            continue
+        receipts[tx_hash] = rc
+        for lg in rc.get("logs", []):
+            topics = lg.get("topics") or []
+            if len(topics) >= 3 and (topics[0] or "").lower() == TRANSFER:
+                tokens.add((lg.get("address") or "").lower())
 
-    latest_info = {
-        'from_block': start, 'to_block': end,
-        'observed': observed, 'opportunities': opportunities,
-        'sim_ok': sim_ok, 'sim_revert': sim_revert,
-        'own_priced_txs': own_priced, 'unpriced': unpriced,
-        'model_only_priced_txs': model_priced,
-        'model_only_net_usd': round(model_net_sum, 6),
-        'gas_used_avg': int(sum(gas_used_list) / len(gas_used_list)) if gas_used_list else None,
-        'gas_gwei_avg': round(sum(gas_gwei_list) / len(gas_gwei_list), 6) if gas_gwei_list else None,
-        'cumulative': cum,
-        'note': '本人 receipt の損益は model_only。当方アドレスの全資産差分が取れるまで est_net_usd には入れない。',
-    }
-    return {'opportunities': opportunities, 'est_net_usd': 0.0, 'positive': 0,
-            'errors': errors, 'latest': latest_info}
+    prices = _fetch_prices(tokens)
+    native_price = prices.get(NATIVE_PROXY, 0.0)
+
+    sim_ok = 0
+    sim_revert = 0
+    priced = 0
+    earner_total = 0.0
+    samples = []
+
+    for tx_hash, tx in txs:
+        rc = receipts.get(tx_hash)
+        if rc is None:
+            continue
+        block_no = _hex_int(tx.get("blockNumber"))
+        gas_used = _hex_int(rc.get("gasUsed"))
+        effective_price = _hex_int(rc.get("effectiveGasPrice") or tx.get("gasPrice"))
+        base_fee = None
+        try:
+            blk = _rpc("eth_getBlockByNumber", [hex(block_no), False])
+            base_fee = _hex_int((blk or {}).get("baseFeePerGas"))
+        except Exception:
+            errors[0] += 1
+
+        gas_usd = None
+        if effective_price and native_price > 0:
+            gas_usd = gas_used * effective_price / 1e18 * native_price
+
+        flows = _token_flows(rc, EARNER)
+        earner_net = 0.0
+        all_priced = True
+        for token, raw in flows.items():
+            price = prices.get(token)
+            dec = _decimals(token, state, errors)
+            if price is None or dec is None:
+                all_priced = False
+                continue
+            earner_net += raw / (10 ** dec) * price
+        if flows and all_priced and gas_usd is not None:
+            if (tx.get("from") or "").lower() == EARNER:
+                earner_net -= _hex_int(tx.get("value")) / 1e18 * native_price
+            earner_net -= gas_usd
+            priced += 1
+            earner_total += earner_net
+
+        call_obj = {
+            "from": OUR_ADDRESS,
+            "to": tx.get("to"),
+            "data": tx.get("input"),
+        }
+        value = _hex_int(tx.get("value"))
+        if value > 0:
+            call_obj["value"] = hex(value)
+        ok = False
+        revert_reason = None
+        try:
+            _rpc("eth_call", [call_obj, hex(max(0, block_no - 1))])
+            ok = True
+            sim_ok += 1
+        except Exception as exc:
+            sim_revert += 1
+            revert_reason = str(exc)[:160]
+
+        samples.append({
+            "tx": tx_hash,
+            "block": block_no,
+            "selector": (tx.get("input") or "")[:10],
+            "sim_ok": ok,
+            "revert_reason": revert_reason,
+            "gas_used": gas_used,
+            "effective_gas_price_gwei": round(effective_price / 1e9, 6) if effective_price else None,
+            "block_base_fee_gwei": round(base_fee / 1e9, 6) if base_fee else None,
+            "gas_usd": round(gas_usd, 6) if gas_usd is not None else None,
+            "priced": all_priced and gas_usd is not None,
+            "earner_net_usd_separate": round(earner_net, 6) if all_priced and gas_usd is not None else None,
+            "our_delta_usd": None,
+        })
+        if time.time() - started > DEADLINE_SEC:
+            break
+
+    state["cursor_block"] = latest
+    out.update({
+        "opportunities": len(samples),
+        "est_net_usd": 0.0,
+        "positive": 0,
+        "errors": errors[0],
+        "observed_txs": len(txs),
+        "sim_ok": sim_ok,
+        "sim_revert": sim_revert,
+        "priced_txs": priced,
+        "earner_net_usd_separate": round(earner_total, 6) if priced else None,
+        "our_delta_usd": None,
+        "samples": samples[:5],
+        "window": [start, end],
+        "elapsed_sec": round(time.time() - started, 2),
+    })
+    return out

@@ -1,18 +1,20 @@
 name: ds_sonic_0c56_copy_swap
-interval_sec: 300
+kind: unit
+chain: sonic
+interval_sec: 600
 enabled: true
-description: 'sonic-0x0c56d614 の swap(selector 0xc67fe489, contract 0xe4ba08712c404042b8eefc3fdf3b603c977500df) を Transfer ログで拾い、0x721c... を from にした eth_call で試算する観測専用の単位。本人 receipt の損益は model_only に分離する。'
+earner_evidence:
+  note: "notes/earners/sonic-0x0c56d614.md"
+  address: "0x0c56d61464c626d57f5360c865c7bd1edcd09aa3"
+  contract: "0xe4ba08712c404042b8eefc3fdf3b603c977500df"
+  method: "swap selector 0xc67fe489 / 0xf59a7099"
 expectation:
-  expected: 'opportunities は本人の対象 swap の回数。sim_ok が 1 以上になり、当方の資産差分が取れれば est_net_usd に計上できる。'
-  good_sign: 'sim_ok が増え、unpriced が減る。'
-  bad_sign: 'opportunities 0 が 24 時間続く、または sim_revert ばかりで sim_ok 0。'
-  waiting_for: '0x721c... が本人と同じ calldata を eth_call で通せる状態（必要な approve 等）と、当方の全資産差分を測れる経路。'
+  expected: "直近窓の本人 swap を当方アドレス 0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3 から同一ブロック直前状態に eth_call し、sim_ok / sim_revert と拒否理由を測る。当方の資産差分は未計測で、利益は数えない。"
+  good_sign: "sim_ok が 1 件以上出る、または sim_revert の理由が分類できる。"
+  bad_sign: "対象 tx が 0 件のまま、または getLogs が全滅する。"
+  waiting_for: "当方アドレスに Sonic の残高・allowance を用意する、または state override で当方の全資産差分を測る方法。"
   compare_metrics:
-    - opportunities
-    - sim_ok
-    - sim_revert
-    - own_priced_txs
-    - unpriced
-    - positive
-    - est_net_usd
-    - model_only_net_usd
+    - "同一集計窓の対象 tx 数（修正前後の同じ窓）"
+    - "sim_ok 件数と sim_revert 件数"
+    - "priced_txs 件数"
+    - "errors 件数"
