@@ -75,7 +75,10 @@ GAS_LIMIT_MAX = 2_000_000
 L1_FEE_USD = 0.02
 SAFETY_USD = 0.01           # 19:34 オーナー指示：小さくても利益が出るなら拾う
 RETRY_SEC = 20              # 同じ借り手を試し直す間隔
-RETRY_MAX_SEC = 640         # 12-15 21:20 Opus：試算が続けて失敗する借り手は間隔を倍々に（9 人に 20 秒ごと 8 回の eth_call を撃ち続けていた）
+RETRY_MAX_SEC = 3600        # 12-15 21:20 Opus：試算が続けて失敗する借り手は間隔を倍々に。12-16 02:20：640→3600 秒（P56）
+BLOCK_BUDGET_SEC = 4.0      # 12-16 02:20 Opus（P56）：1 ブロックで試算に使う時間の上限。超えたら残りは次のブロックへ（sim_deferred）。
+                            # 試算 1 件＝ルート最大 12×量 5＝60 回の eth_call で約 10 秒かかり、1 回の on_block が数十分続いて
+                            # ブロック（8,824→8,826／55 分）も他人の清算ログも読めていなかった
 WATCH_PAGES = 5
 HOT_MAX = 15                # 他人が清算した市場は、その市場だけで別に問い合わせる（最大 15 市場）
 
@@ -457,7 +460,8 @@ class Bot:
         res = multicall([(o, S_PRICE) for o in oracles])
         px = {o: decode(["uint256"], b[:32])[0] for o, (ok, b) in zip(oracles, res) if ok}
         now = time.time()
-        for k, w in self.watch.items():
+        # 長く試していない借り手から（時間切れで後回しにされた借り手に順番が回るように。P56）
+        for k, w in sorted(self.watch.items(), key=lambda kw: self.tried.get(kw[0], 0)):
             m = w["market"]
             if k not in self.snap or m not in self.mkt or m not in self.params:
                 continue
@@ -474,6 +478,9 @@ class Bot:
             borrowed = to_assets(bs, *self.mkt[m])
             wait = min(RETRY_SEC * 2 ** self.fails.get(k, 0), RETRY_MAX_SEC)
             if liquidatable(borrowed, coll, px[p[2]], p[4]) and now - self.tried.get(k, 0) > wait:
+                if time.time() - now > BLOCK_BUDGET_SEC:
+                    self.s["sim_deferred"] = self.s.get("sim_deferred", 0) + 1
+                    continue
                 self.tried[k] = now
                 try:
                     self.fails[k] = 0 if self.handle(w, bs, coll, head) else self.fails.get(k, 0) + 1

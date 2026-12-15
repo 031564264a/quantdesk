@@ -26,7 +26,7 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 # 文面の「Pro key を作る（x402 で USDC を払う）」には従わない（支払いはオーナーだけ）。そのメソッドだけ別の提供元に回す。
 PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|does not exist|"
                       r"not supported|unsupported|method not found|not whitelisted|forbidden|unauthori[sz]ed|"
-                      r"disabled on public tier|methods disabled", re.I)
+                      r"disabled on public tier|methods disabled|requires an api key", re.I)
 PLAN_CODES = {401, 403, 404, -32601}
 # 要求の形によって一部の提供元だけが断るエラー（allnodes/publicnode の -32701「Please specify an address」）。
 # 提供元を止めず、その要求だけ別の提供元に回す（2026-12-13 16:13Z：arb_paper_ink 51 周回中 26、soneium 27 件がこれで失敗。
@@ -201,7 +201,9 @@ class Router:
             if err and is_plan_error(err):
                 with self.lock:
                     p.errors["plan_limited"] += 1
-                    if err.get("code") == -32601 or re.search(r"method|does not exist", str(err.get("message", "")), re.I):
+                    if err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key", str(err.get("message", "")), re.I):
+                        # 12-16 02:20 Opus（P55）：swiftnodes 等の「eth_getLogs requires an API key」はそのメソッドだけ外す
+                        # （cx_scroll/ink_liquidator_mirror が毎回この文言で失敗していた。提供元ごと外すと他のメソッドまで失う）
                         p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC   # そのメソッドだけ外す
                     else:
                         p.cooldown_until = self.clock() + COOLDOWN["plan_limited"]  # 提供元ごと外す
