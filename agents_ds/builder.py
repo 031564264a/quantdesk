@@ -13,6 +13,7 @@
   - 通ったものだけ main に commit・push する。作者は「earn/{LLM_NAME}」。
 """
 import ast
+import importlib.util
 import json
 import os
 import re
@@ -522,9 +523,51 @@ def main():
          "commit": c.returncode == 0})
 
 
+def ask_llm(system, user):
+    """OpenAI 互換の口（OpenRouter・Gemini・Groq・DeepSeek）か手元の Ollama に 1 回聞き、JSON を返す（cardfill 用）。"""
+    key = os.environ.get("DS_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "") or ("local" if API.endswith("/api/chat") else "")
+    msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
+    if API.endswith("/api/chat"):
+        r = requests.post(API, json={"model": MODEL, "messages": msgs, "stream": False, "format": "json", "keep_alive": "60m",
+                                     "options": {"num_ctx": 16384, "temperature": 0.2, "num_predict": 3000}}, timeout=900)
+        txt = (r.json().get("message") or {}).get("content", "") if r.status_code == 200 else ""
+    else:
+        r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, timeout=300,
+                          json={"model": MODEL, "temperature": 0.2, "max_tokens": min(MAX_TOKENS, 8000), "messages": msgs,
+                                "response_format": {"type": "json_object"}})
+        if r.status_code == 400:   # JSON 指定を受け付けない無料モデル（OpenRouter）があるので、指定なしでもう 1 回
+            r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, timeout=300,
+                              json={"model": MODEL, "temperature": 0.2, "max_tokens": min(MAX_TOKENS, 8000), "messages": msgs})
+        txt = r.json()["choices"][0]["message"]["content"] if r.status_code == 200 else ""
+    if r.status_code != 200:
+        log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
+        if r.status_code == 429 and LLM_NAME.startswith("openrouter"):
+            Path("/tmp/qd-openrouter-limit").write_text(time.strftime("%Y-%m-%d", time.gmtime()))
+        raise RuntimeError(f"HTTP {r.status_code}")
+    m = re.search(r"\{.*\}", txt or "", re.S)
+    return json.loads(m.group(0)) if m else {}
+
+
 def run_rounds():
     """1回の起動で複数の bot を作る（オーナー指示 2026-12-14：もっと増やす）。
     上限：DS_ROUNDS 回（既定 4）、ds_ の単位は DS_MAX_UNITS 個まで（既定 400、t3.micro のメモリ保護）。"""
+    # 12-16 06:30 Opus（オーナー指示「0 から作らない」）：既定は機会カードを型に当てはめるだけ（agents/cardfill.py）。
+    # カードが無ければ LLM を呼ばない。scout の取り込み（harvest）は続ける。以前の作り方は BUILDER_LEGACY=1 のときだけ。
+    if os.environ.get("BUILDER_LEGACY") != "1":
+        spec = importlib.util.spec_from_file_location("cardfill", ROOT / "agents" / "cardfill.py")
+        cf = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cf)
+        git("pull", "-q", "--rebase", "origin", "main")
+        try:
+            did = cf.run(ask_llm, LLM_NAME)
+        except Exception as e:  # noqa: BLE001
+            log({"at": jst(), "error": f"cardfill: {str(e)[:200]}"})
+            return
+        if not did:
+            last = LOG.read_text().splitlines()[-1] if LOG.exists() and LOG.stat().st_size else ""
+            if '"no_card"' not in last:
+                log({"at": jst(), "result": "no_card", "reason": "wiki status/cards.json に ready のカードが無い"})
+        return
     rounds = int(os.environ.get("DS_ROUNDS", "6"))   # 19:25：4→6（10 分ごとに起動）
     cap = int(os.environ.get("DS_MAX_UNITS", "400"))
     for i in range(rounds):

@@ -155,3 +155,19 @@ def test_idempotent_submit():
     ro.trading = False
     with pytest.raises(PermissionError):
         ro.submit_idempotent(o)
+
+
+
+
+def test_runner_sums_verified_and_fail_kinds():
+    """12-16：sim_positive_step は totals.positive_verified、fail_kind は totals.fail_by_kind に足す。"""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("rn", Path(__file__).resolve().parents[1] / "runner" / "runner.py")
+    rn = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rn)
+    sb = {"totals": {}, "latest": {}}
+    for _ in range(2):
+        rn.merge(sb, {"opportunities": 1, "positive": 1, "sim_positive_step": 1, "fail_kind": {"sim_revert_swap": 2}, "x": 5})
+    assert sb["totals"] == {"opportunities": 2, "positive": 2, "positive_verified": 2, "fail_by_kind": {"sim_revert_swap": 4}}
+    assert sb["latest"] == {"x": 5}

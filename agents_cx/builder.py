@@ -241,6 +241,25 @@ def main():
         print("Codex にログインしていない（qdbot で codex login --device-auth）")
         log({"at": jst(), "result": "not_ready", "reason": "codex_login"})   # 12-15 04:17 Opus：黙って止まらない
         return
+    # 12-16 06:30 Opus（オーナー指示「bot 作りを 0 から作らない」）：既定は機会カードを型に当てはめるだけ（agents/cardfill.py）。
+    # カードが無ければ Codex を呼ばない（使用上限の節約）。以前の「unit.py を 0 から書く」は BUILDER_LEGACY=1 のときだけ。
+    if os.environ.get("BUILDER_LEGACY") != "1":
+        CF = _load("cardfill", "agents/cardfill.py")
+
+        def ask(system, user):
+            text, _ = GPT.ask_codex(system + "\n\n" + user)
+            return GPT.parse_json(text)
+        try:
+            did = CF.run(ask, "codex")
+        except Exception as e:  # noqa: BLE001
+            if "usage limit" in str(e):
+                COOL.write_text(str(time.time() + 1800))
+            return
+        if not did:
+            last = LOG.read_text().splitlines()[-1] if LOG.exists() and LOG.stat().st_size else ""
+            if '"no_card"' not in last:
+                log({"at": jst(), "result": "no_card", "reason": "wiki status/cards.json に ready のカードが無い"})
+        return
     ok, why = slot()
     if not ok:
         log({"at": jst(), "result": "no_slot", "reason": why})

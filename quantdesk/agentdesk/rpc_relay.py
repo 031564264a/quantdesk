@@ -43,6 +43,21 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"header not found|payload too large", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
 METHOD_BLOCK_SEC = 3600
+# 12-16 06:30 Opus：eth_getLogs の範囲の上限のエラー（提供元ごとに 25〜10,000 ブロック）。
+# 以前は呼び出し元へそのまま返し、各 bot が自分で分けていた（P55：cx_eth の「25 blocks」、cx_ink の「500」、fast_aave_small の Arbitrum）。
+# 中継が上限を覚え、要求をその幅に分けて読み、結果をつないで返す。
+RANGE_ERR = re.compile(r"(?=.*\b(?:range|blocks?)\b)(?=.*\b(?:exceed\w*|max\w*|limit\w*|up to)\b)", re.I | re.S)
+
+
+def range_limit(msg: str):
+    """範囲の上限のエラーなら、その上限（ブロック数）を返す。文中の 10〜100,000 の数のうち一番小さいもの（ブロック番号は除く）。"""
+    if not RANGE_ERR.search(msg):
+        return None
+    nums = [int(x) for x in re.findall(r"\d+", msg.replace(",", "")) if 10 <= int(x) <= 100_000]
+    return min(nums) if nums else None
+
+
+MAX_SPLIT_CHUNKS = 40
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
              "eth_getBlockByHash"}
@@ -69,6 +84,9 @@ class Provider:
     calls: int = 0
     latency_ms_sum: float = 0.0
     bad_methods: dict = field(default_factory=dict)   # method -> この時刻まで使わない
+    # 12-16 06:30 Opus（オーナー指示「稼ぎ手の抽出・RPC の設計を見直す」）：提供元ごとの能力を自動で覚える
+    log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
+    heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
 
     def resolved_url(self) -> str:
         return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), self.url)
@@ -99,6 +117,7 @@ class Router:
         self.usage = defaultdict(int)       # (lane, provider) -> calls
         self.denied = defaultdict(int)      # lane -> denied
         self.cache_hits = 0
+        self.split_calls = 0
         self.callers = defaultdict(int)   # (呼び出し元, レーン, チェーン) -> 回数。bot は X-QD-Caller ヘッダで名乗る
 
     def _cache_key(self, chain, method, params):
@@ -108,13 +127,20 @@ class Router:
             return (chain, method, json.dumps(params, sort_keys=True)), None
         return (chain, method, json.dumps(params, sort_keys=True)), self.cache_ttl  # 短時間だけ共有
 
-    def pick(self, lane: str, chain: str, method: str | None = None, skip=()) -> Provider | None:
+    def pick(self, lane: str, chain: str, method: str | None = None, skip=(), need_block: int | None = None,
+             span: int | None = None) -> Provider | None:
         now = self.clock()
         cands = []
         for p in self.providers:
             if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until or not p.rps_ok(now):
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
+                continue
+            # 12-16 06:30：要るブロックより遅れている提供元は使わない（P54：遅れた提供元が「まだ無いブロック」のログを空で返していた）
+            if need_block is not None and p.heads.get(chain) is not None and p.heads[chain] < need_block:
+                continue
+            # 範囲の上限を知っている提供元に、それより広い eth_getLogs を送らない（他に回す。どこも無ければ中継が分ける）
+            if span is not None and p.log_range.get(chain) is not None and span > p.log_range[chain]:
                 continue
             rem = p.remaining_frac()
             if lane != "live" and rem <= self.reserve:
@@ -149,7 +175,44 @@ class Router:
         p.errors[kind] += 1
         p.cooldown_until = self.clock() + COOLDOWN.get(kind, 30)
 
-    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False) -> dict:
+    @staticmethod
+    def _block_need(method, params):
+        """要求が要るブロック番号と、eth_getLogs の幅（数字で指定されたときだけ）。"""
+        def num(x):
+            return int(x, 16) if isinstance(x, str) and x.startswith("0x") else None
+        try:
+            if method == "eth_getLogs" and params and isinstance(params[0], dict):
+                f, t = num(params[0].get("fromBlock")), num(params[0].get("toBlock"))
+                return t, (t - f + 1 if f is not None and t is not None else None)
+            if method in ("eth_call", "eth_getBalance", "eth_getCode", "eth_getStorageAt") and len(params) >= 2:
+                return num(params[1]), None
+            if method == "eth_getBlockByNumber" and params:
+                return num(params[0]), None
+        except Exception:  # noqa: BLE001
+            pass
+        return None, None
+
+    def _split_logs(self, lane, chain, params, limit, send, depth):
+        """eth_getLogs を limit ブロックずつに分けて読み、結果をつなぐ。"""
+        q = dict(params[0])
+        f, t = int(q["fromBlock"], 16), int(q["toBlock"], 16)
+        if (t - f + 1 + limit - 1) // limit > MAX_SPLIT_CHUNKS:
+            return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005,
+                    "message": f"log range {t - f + 1} needs more than {MAX_SPLIT_CHUNKS} chunks of {limit}; ask for a smaller range"}}
+        out = []
+        b = f
+        while b <= t:
+            e = min(t, b + limit - 1)
+            r = self.call(lane, chain, "eth_getLogs", [{**q, "fromBlock": hex(b), "toBlock": hex(e)}], send, _depth=depth + 1)
+            if "error" in r:
+                return r
+            out += r.get("result") or []
+            b = e + 1
+        with self.lock:
+            self.split_calls += 1
+        return {"jsonrpc": "2.0", "id": 1, "result": out}
+
+    def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0) -> dict:
         """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。
         fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。"""
         key, ttl = self._cache_key(chain, method, params)
@@ -161,15 +224,26 @@ class Router:
         tried = set()
         waits = 0
         last_plan_err = None
+        need, span = self._block_need(method, params)
         while True:
             with self.lock:
-                p = self.pick(lane, chain, method, tried)
+                p = self.pick(lane, chain, method, tried, need, span)
+                if p is None and method == "eth_getLogs" and span and _depth < 2:
+                    # 幅のせいで誰にも送れない：知っている一番広い上限で分ける
+                    lims = [q.log_range.get(chain) for q in self.providers if chain in q.chains and q.log_range.get(chain)]
+                    if lims and max(lims) < span:
+                        p = ("split", max(lims))
+                if p is None and need is not None and _depth < 2 and any(chain in q.chains and q.heads.get(chain) is not None
+                                                                          and q.heads[chain] < need for q in self.providers):
+                    p = self.pick(lane, chain, method, tried, None, span)   # 全員遅れていれば、最新に近い提供元で試す
                 if p is None and waits < self.max_waits and self._only_rps_blocked(lane, chain, method, tried):
                     p = "wait"
                 elif p is None:
                     if last_plan_err is not None:      # どの提供元でも断られた：最後のエラーをそのまま返す
                         return last_plan_err
                     return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": f"no capacity for lane {lane}"}}
+            if isinstance(p, tuple):
+                return self._split_logs(lane, chain, params, p[1], send, _depth)
             if p == "wait":                      # 1秒あたりの上限だけが理由なら、少し待って送る
                 waits += 1
                 self.sleep(0.2)
@@ -195,6 +269,14 @@ class Router:
             if err and err.get("code") in (429, -32005):
                 self.report_error(p, "rate_limited")
                 continue
+            lim = range_limit(str(err.get("message", ""))) if err and method == "eth_getLogs" and span else None
+            if lim:
+                with self.lock:
+                    p.errors["log_range"] += 1
+                    if 10 <= lim < span:
+                        p.log_range[chain] = lim
+                last_plan_err = res
+                continue
             if err and (err.get("code") in REQUEST_SHAPE_CODES or REQUEST_SHAPE_ERR.search(str(err.get("message", "")))):
                 with self.lock:
                     p.errors["request_shape"] += 1
@@ -214,6 +296,12 @@ class Router:
             if not isinstance(res, dict) or ("result" not in res and not err):
                 self.report_error(p, "bad_response")
                 continue
+            if method == "eth_blockNumber" and isinstance(res.get("result"), str):
+                try:
+                    with self.lock:
+                        p.heads[chain] = int(res["result"], 16)
+                except ValueError:
+                    pass
             if "result" in res and method not in NO_CACHE:
                 self._cache_put(key, res, ttl)
             return res
@@ -236,10 +324,11 @@ class Router:
     def stats(self) -> dict:
         return {
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
-                           "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None}
+                           "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
+                           "log_range": dict(p.log_range), "heads": dict(p.heads)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "denied": dict(self.denied), "cache_hits": self.cache_hits, "cache_entries": len(self.cache),
+            "denied": dict(self.denied), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
         }

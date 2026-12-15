@@ -218,6 +218,7 @@ def read_aave(src, lg, cache):
     native = aave_price(chain, orc, src["native"], b)
     return {"user": user.lower(), "liquidator": liquidator.lower(), "bonus_usd": coll_usd - debt_usd,
             "debt_usd": debt_usd, "native_usd": native, "bad_debt": False,
+            "coll": coll.lower(), "debt": debt.lower(), "debt_amt": str(debt_amt),
             "check": lambda blk: aave_unhealthy(chain, pool, user, blk)}
 
 
@@ -263,9 +264,18 @@ def summarize(events, now):
             s["slow_catchable_net_usd"] += e.get("net_usd") or 0.0
         lq = e.get("liquidator", "?")
         s["liquidators"][lq] = s["liquidators"].get(lq, 0) + 1
-    for s in out.values():
+    for src, s in out.items():
         for k in ("bonus_usd", "net_usd", "net_pos_usd", "slow_catchable_net_usd", "max_net_usd"):
             s[k] = round(s[k], 2)
+        # 12-16 06:30 Opus（市場の表）：清算者の数と「遅くても取れた割合」。狙う市場＝清算者が少ない・遅い市場（あいかわさん：競争なしの歩留まり 66%）
+        s["n_liquidators"] = len(s["liquidators"])
+        checked = sum(v for k, v in s["speed"].items() if k not in ("not_checked", "unknown"))
+        slow = sum(v for k, v in s["speed"].items() if k in (">300s", "60s+"))
+        s["slow_share"] = round(slow / checked, 2) if checked else None
+        ev = [e for e in events if e["src"] == src and now - e["t"] <= WINDOW and (e.get("net_usd") or 0) > 0]
+        ev.sort(key=lambda e: (not e.get("slow"), -(e.get("net_usd") or 0)))
+        s["evidence"] = [{k: e.get(k) for k in ("tx", "block", "liquidator", "user", "coll", "debt", "debt_amt", "net_usd", "bucket")}
+                         for e in ev[:3]]
         top = sorted(s["liquidators"].items(), key=lambda x: -x[1])[:5]
         s["top_liquidators"] = [{"addr": a, "count": c, "share": round(c / s["count"], 2)} for a, c in top]
         del s["liquidators"]
@@ -310,6 +320,9 @@ def step(state):
                 r = (read_aave if src["kind"] == "aave" else read_morpho)({**src, "aave_pool": src.get("aave_pool", src["addr"])}, lg, cache)
                 ev.update({"user": r["user"], "liquidator": r["liquidator"], "bonus_usd": round(r["bonus_usd"], 4),
                            "debt_usd": round(r["debt_usd"], 2), "bad_debt": r["bad_debt"]})
+                for k in ("coll", "debt", "debt_amt"):   # 12-16 06:30：再現テスト（直前のブロックで自分の契約でも取れたか）に使う
+                    if k in r:
+                        ev[k] = r[k]
                 if detail:
                     g, sender = gas_usd(chain, lg["transactionHash"], r["native_usd"])
                     ev["gas_usd"] = round(g, 4)

@@ -1,15 +1,3 @@
 name: u_liq_missed
-author: earner/claude-opus
-category: measurement
-chain: base, polygon, arbitrum
-balance_usd: 0
-max_loss_usd: 0
-guarantor: gas_only
-legal: "Reads public liquidation logs and state only. Sends no transactions."
-copies: "notes/2026-12-13-2045-dune-liquidation-market-map.md（Morpho Base・Aave Polygon/Arbitrum の清算者）"
-expectation:
-  ev_usd_per_event: 0
-  good_signs: ["slow_catchable > 0（60秒以上前から取れた清算がある）", "上位の清算者の share が低い（分散）"]
-  bad_signs: ["speed がほぼ same_block（速さ勝負だけ）", "speed が unknown ばかり（古いブロックの状態を読めない＝archive RPC が要る）"]
-  waiting_for: "相場の動き（清算の多くは急落時）"
-  compare: "24時間ごとの count・bonus_usd・slow_catchable_net_usd を notes に。判断：slow_catchable_net_usd が1日10ドル以上ならポーリング型を直す、same_block が大半なら価格更新で動く作り（B）を検討"
+exploration_only: true   # 12-16：他人の清算の計測。こちらの paper の利益ではない（runner が observed_* に移す）
+type: measure

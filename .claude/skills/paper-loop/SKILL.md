@@ -5,11 +5,16 @@ description: quantdesk の paper 改善ループ（成績の判定 → 原因の
 
 # paper 改善ループ（1回分）
 
-1. 読む：`CLAUDE.md`、`agents/objective.md`（末尾ほど新しい方針）、`runner/README.md`、`notes/` の直近。
-2. 状態を見る：`git fetch origin wiki:refs/remotes/origin/wiki` → `status/services.txt`（メモリ・稼働 bot）、`status/<bot>.stats.json`、`status/runner.scoreboard.json`、`status/deepseek_judge.json`（DeepSeek の判定）。
-3. 判定：bot ごとに「見込みあり／機会待ち／問題あり」。DeepSeek の判定と食い違うときは、理由を notes に書く（多数決にしない）。
-4. 直す（最大2件）：原因を数字で特定してから直す。推定が過大な疑い（担保が使えない、流動性がない）は、オンチェーンで実際の値を取って確かめる。
-5. 増やす：新しい単位を runner の形で追加する。うち1つ以上は清算以外の手法。実際に稼いでいる主体を確かめてから作る。別プロセスの bot は増やさない（サーバーのメモリ）。
+0. （12-16 06:30 から）読む順番は `agents/context.md`：まず wiki `status/STATUS.md`（3,000 字）→ `status/calibration.json` → `status/markets.md`・`status/cards.json` → 必要な単位の stats だけ。notes/ を全部読まない。
+1. 読む：`CLAUDE.md`、`agents/objective.md`（末尾ほど新しい方針）、`agents/failure_codes.md`、`notes/problems.md`（open・fixing だけ）。
+2. 状態を見る：`git fetch --depth 1 origin +refs/heads/wiki:refs/remotes/origin/wiki`（wiki は強制更新されるので + を付ける）→ `status/services.txt`、上の要約、必要な stats。
+3. 判定：bot ごとではなく、まず型×チェーン（calibration.json の groups）で見る。`stop_candidate`（調べた回数 200 以上で機会 0）は型ごと止める（DISABLED に数字）。
+   昇格は `positive_verified`（同じ取引の eth_call がプラス）だけで判断する。`positive`（推定）は昇格に使わない。
+   歩留まり（funnel）の判断が「paper が緩すぎる」なら、推定だけ出す単位を直すか止める。「本番の着地が少ない」なら、送る直前の試算と実際の差（ガス・競争）を調べる。
+4. 直す（最大2件）：原因を数字で特定してから直す。同じ問題の直しが 2 回続けて数字を動かさなければ、3 回目は手を変える（型ごと止める・探索側を直す・オーナーに上げる）。
+5. 増やす（12-16 から）：新しい単位を 0 から書かない。`status/cards.json` の needs_template・blocked のカードを見て、
+   (a) 型（agents/templates/code/registry.json）に足りない欄・チェックを足す、(b) 新しい型を作る（既存の本番用 bot を設定で選べるようにする）、
+   (c) 市場の表の対象を広げる（u_liq_missed の SOURCES に add-market の手順で市場を足す）。カードを型に当てはめるのは作り手（agents/cardfill.py）。
 5b. 清算市場を足す（最大5つ、2026-12-14 07:41 オーナー指示、`agents/objective.md` 末尾）：`.claude/skills/add-market` の手順で確かめてから。足した数と清算市場の数（前→後）を notes に。
 6. 本番の候補が `.claude/skills/live-release` の「1. 候補の条件」をすべて満たしたら、その手順の 2〜5 に進む。
 7. 検証：`python -m pytest -q`、新しいファイルは `python -m py_compile`。main に push（force push しない）。

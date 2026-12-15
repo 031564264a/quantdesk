@@ -49,3 +49,55 @@ def test_public_tier_getlogs_refusal_is_plan_error():
     err = {"code": -32600, "message": "Heavy indexing, filter, debug, and trace methods disabled on public tier. "
                                       "Auto-mint a Pro key via HTTP 402 USDC at POST https://example/v1/x402/mint"}
     assert rpc_relay.is_plan_error(err)
+
+
+def _router(provs):
+    from quantdesk.agentdesk.rpc_relay import Router
+    return Router(provs, 0.2, 0.3, 2, clock=lambda: 0.0, sleep=lambda s: None, max_waits=3)
+
+
+def test_log_range_error_learns_limit_and_splits():
+    """12-16 06:30：「range must not exceed 25 blocks」を覚え、中継が 25 ブロックずつに分けて読み、つないで返す。"""
+    from quantdesk.agentdesk.rpc_relay import Provider
+    a = Provider("a", ["eth"], "u", 1000, 10 ** 6, ["paper"])
+    r = _router([a])
+    seen = []
+
+    def send(p, payload):
+        q = payload["params"][0]
+        f, t = int(q["fromBlock"], 16), int(q["toBlock"], 16)
+        seen.append((f, t))
+        if t - f + 1 > 25:
+            return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32600, "message": "log query range must not exceed 25 blocks"}}, 1.0
+        return {"jsonrpc": "2.0", "id": 1, "result": [{"blockNumber": hex(f)}]}, 1.0
+
+    res = r.call("paper", "eth", "eth_getLogs", [{"fromBlock": hex(100), "toBlock": hex(159), "address": "0x1"}], send)
+    assert a.log_range["eth"] == 25
+    assert [int(x["blockNumber"], 16) for x in res["result"]] == [100, 125, 150]
+    assert r.split_calls == 1
+
+
+def test_range_error_variants():
+    from quantdesk.agentdesk.rpc_relay import range_limit
+    for msg, n in [("block range exceeds maximum 500", 500), ("eth_getLogs is limited to 10000 block range", 10000),
+                   ("query exceeds max block range 2000", 2000), ("Log response size exceeded. You can make eth_getLogs requests with up to a 2000 block range", 2000)]:
+        assert range_limit(msg) == n, msg
+    assert range_limit("execution reverted") is None
+    assert range_limit("keyless requests are served for the most recent 10000 blocks only") is None
+
+
+def test_lagging_provider_skipped_for_new_blocks():
+    """遅れている提供元（head が要るブロックより前）には、その先のブロックの eth_getLogs を送らない。"""
+    from quantdesk.agentdesk.rpc_relay import Provider
+    slow = Provider("slow", ["base"], "u", 1000, 10 ** 6, ["paper"])
+    fast = Provider("fast", ["base"], "u", 1000, 10 ** 6, ["paper"])
+    slow.heads["base"], fast.heads["base"] = 100, 200
+    used = []
+
+    def send(p, payload):
+        used.append(p.name)
+        return {"jsonrpc": "2.0", "id": 1, "result": []}, 1.0
+    r = _router([slow, fast])
+    for _ in range(3):
+        r.call("paper", "base", "eth_getLogs", [{"fromBlock": hex(150), "toBlock": hex(160)}], send)
+    assert set(used) == {"fast"}

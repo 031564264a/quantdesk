@@ -1,0 +1,80 @@
+"""12-16 06:30 の再設計（機会カード・型・市場の表）のテスト。"""
+import importlib.util
+import json
+from pathlib import Path
+
+from eth_abi import encode
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name, rel):
+    s = importlib.util.spec_from_file_location(name, ROOT / rel)
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+CF = _load("cardfill", "agents/cardfill.py")
+WD = _load("wiki_digest", "tools/wiki_digest.py")
+POOL, ROUTER, WN, FAC = "0x" + "11" * 20, "0x" + "22" * 20, "0x" + "33" * 20, "0x" + "44" * 20
+CARD = {"id": "liq_aave_fork:aave_x", "template": "liq_aave_fork", "chain": "scroll", "pool": POOL, "wnative": WN, "evidence": []}
+
+
+def fake_rpc(weth=WN):
+    def rpc(chain, method, params, timeout=15):
+        if method == "eth_chainId":
+            return "0x82750"
+        if method == "eth_blockNumber":
+            return "0x1000"
+        if method == "eth_getBlockByNumber":
+            return {"timestamp": hex(10_000 if params[0] == "0x1000" else 10_000 - 300)}
+        if method == "eth_getCode":
+            return "0x6000"
+        if method == "eth_call":
+            to, sel = params[0]["to"], params[0]["data"]
+            if sel == "0x" + CF.kec("getReservesList()")[:4].hex():
+                return "0x" + encode(["address[]"], [[WN]]).hex()
+            if sel == "0x" + CF.kec("WETH9()")[:4].hex():
+                return "0x" + encode(["address"], [weth]).hex()
+            return "0x" + encode(["address"], [FAC]).hex()
+        raise AssertionError(method)
+    return rpc
+
+
+def test_cardfill_accepts_matching_router(monkeypatch):
+    monkeypatch.setattr(CF, "rpc", fake_rpc())
+    problems, e = CF.check_liq_aave_fork(CARD, "scroll", {"router": ROUTER, "pool": "0x" + "99" * 20})
+    assert problems == []
+    assert e["pool"] == POOL and e["chain_id"] == 534352 and e["block_sec"] == 3.0 and e["log_chunk"] == 2000
+
+
+def test_cardfill_rejects_wrong_router_and_chain(monkeypatch):
+    monkeypatch.setattr(CF, "rpc", fake_rpc(weth="0x" + "55" * 20))
+    problems, _ = CF.check_liq_aave_fork(CARD, "scroll", {"router": ROUTER})
+    assert any("WETH9" in p for p in problems)
+    problems, _ = CF.check_liq_aave_fork(CARD, "base", {"router": ROUTER})
+    assert any("チェーン" in p for p in problems)
+    problems, _ = CF.check_liq_aave_fork(CARD, "scroll", {"router": "unknown"})
+    assert problems == ["router がアドレスでない"]
+
+
+def test_market_table_marks_low_competition_targets():
+    b = {"u_liq_missed": {"latest": {"summary_24h": {
+        "busy": {"count": 50, "net_pos_usd": 500, "n_liquidators": 9, "slow_share": 0.05},
+        "quiet": {"count": 4, "net_pos_usd": 12, "n_liquidators": 1, "slow_share": 0.0},
+        "slow": {"count": 9, "net_pos_usd": 30, "n_liquidators": 6, "speed": {">300s": 4, "same_block": 4, "not_checked": 3}},
+        "dust": {"count": 9, "net_pos_usd": 0, "n_liquidators": 1}}}}}
+    rows = {r["market"]: r for r in WD.markets(b, {})}
+    assert rows["quiet"]["target"] and rows["slow"]["target"] and rows["slow"]["slow_share"] == 0.5
+    assert not rows["busy"]["target"] and not rows["dust"]["target"]
+
+
+def test_liq_flash_l2_targets_overlay(tmp_path):
+    m = _load("lfl2", "live/bots/liq_flash_l2/bot.py")
+    p = tmp_path / "t.json"
+    p.write_text(json.dumps({"scroll": {"chain_id": 534352, "pool": POOL, "router": ROUTER, "wnative": WN, "block_sec": 3, "log_chunk": 2000},
+                             "base": {"chain_id": 1}, "ink": {"pool": POOL}}))
+    t = m.load_targets(p)
+    assert list(t) == ["scroll"] and t["scroll"]["l1_fee_usd"] == 0.0   # 既にある base・欄の足りない ink は入れない
+    assert json.loads((ROOT / "live" / "bots" / "liq_flash_l2" / "targets.json").read_text()) is not None

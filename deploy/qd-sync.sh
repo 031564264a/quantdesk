@@ -36,6 +36,9 @@ done
 [ -f $R/agents_cx/builder_log.jsonl ] && tail -n 50 $R/agents_cx/builder_log.jsonl > $R/wiki/status/codex_builder.tail.jsonl
 [ -f $R/agents_local/labels.json ] && cp $R/agents_local/labels.json $R/wiki/status/unit_labels.json || { [ -f $R/agents_local/labels_seed.json ] && cp $R/agents_local/labels_seed.json $R/wiki/status/unit_labels.json; }
 [ -f $R/agents_gpt/judge_log.jsonl ] && tail -n 30 $R/agents_gpt/judge_log.jsonl > $R/wiki/status/codex_judge.tail.jsonl
+# 12-16 06:30 Opus：機会カードの作り手の記録と、wiki の要約（STATUS.md・市場の表・機会カード・歩留まり）。agents/context.md
+[ -f $R/agents/cardfill_log.jsonl ] && tail -n 50 $R/agents/cardfill_log.jsonl > $R/wiki/status/cardfill.tail.jsonl
+$U /home/ubuntu/qd/bin/python $R/tools/wiki_digest.py $R > $R/wiki/status/wiki_digest.txt 2>&1 || true
 # DeepSeek の単位を動かす権限の無い利用者 qdbot（AWS の認証情報＝インスタンスメタデータに届かない）
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }
 iptables -C OUTPUT -m owner --uid-owner qdbot -d 169.254.169.254 -j REJECT 2>/dev/null || iptables -I OUTPUT -m owner --uid-owner qdbot -d 169.254.169.254 -j REJECT
@@ -82,7 +85,10 @@ fi
 # 12-15 22:00：作り手（Codex・無料 AI）の timer を確実に入れる。21:45 の services.txt に qd-free-builder.timer が無かった（一度も有効化されていない）。
 # 中身が /etc と違うか、有効でなければ、service と timer を置き直して有効化・再起動する。結果は wiki status/builder_install.txt に残す。
 for t in qd-free-builder qd-cx-builder; do
-  if ! systemctl is-enabled -q $t.timer 2>/dev/null || ! cmp -s $R/deploy/$t.timer /etc/systemd/system/$t.timer \
+  # 12-16 06:30：06:06 のオーナーの確認で qd-free-builder.timer は「enabled だが inactive (dead)・Trigger n/a」＝一度も start されていなかった。
+  # enabled だけ見ていたので直さなかった。動いていない（is-active でない）ときも入れ直す。
+  if ! systemctl is-enabled -q $t.timer 2>/dev/null || ! systemctl is-active -q $t.timer 2>/dev/null \
+     || ! cmp -s $R/deploy/$t.timer /etc/systemd/system/$t.timer \
      || ! cmp -s $R/deploy/$t.service /etc/systemd/system/$t.service; then
     { date '+%F %T'; cp $R/deploy/$t.service $R/deploy/$t.timer /etc/systemd/system/ && systemctl daemon-reload \
         && systemctl enable $t.timer && systemctl restart $t.timer && echo "installed $t.timer"; systemctl status $t.timer --no-pager 2>&1 | head -5; } \
@@ -146,7 +152,8 @@ for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-ds-build
   [ -f "$f" ] || continue
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
-  systemctl is-enabled -q $n 2>/dev/null && continue
+  # 12-16 06:30：enabled でも動いていなければ起動する（qd-free-builder.timer が enabled・inactive のまま放置されていた）
+  systemctl is-enabled -q $n 2>/dev/null && systemctl is-active -q $n 2>/dev/null && continue
   # 17:20：止めたサービス（deploy/stopped.txt）は有効化しない（16:45・17:00 に止めた直後また有効化していた）
   [ -f deploy/stopped.txt ] && grep -v '^#' deploy/stopped.txt | awk '{print $1}' | grep -qx "$n" && continue
   avail=$(awk '/MemAvailable/ {print int($2/1024)}' /proc/meminfo)

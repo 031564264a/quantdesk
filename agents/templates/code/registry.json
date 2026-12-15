@@ -1,0 +1,29 @@
+{
+ "_doc": "型（テンプレート）の一覧。12-16 06:30 Opus。作り手はコードを書かず、機会カード（wiki status/cards.json）をここの型に当てはめて、target_file に 1 行（設定）を足すだけ。agents/cardfill.py が受け取り、オンチェーンで確かめてから push する。ready でない型のカードは needs_template（Opus が型を作る）。",
+ "liq_aave_fork": {
+  "status": "ready",
+  "what": "Aave v3 と同じ形の貸し出し（Aave・Spark・ZeroLend などのフォーク）の清算。フラッシュローン＋清算＋Uniswap v3 型のスワップ、利益不足はリバート",
+  "base_code": "live/bots/liq_flash_l2/bot.py（FlashLiquidator.sol）。試し打ち qd-bot-liq-flash-dryrun が targets.json の市場も自動で見る",
+  "target_file": "live/bots/liq_flash_l2/targets.json",
+  "key": "中継のチェーン名。そのチェーンが既にあれば <chain>@<市場>（例 base@zerolend）",
+  "fields": {
+   "chain_id": "整数（cardfill が eth_chainId で確かめる）",
+   "pool": "カードの pool（Aave 系の Pool。変えない）",
+   "router": "そのチェーンの Uniswap v3 の SwapRouter02（exactInput と WETH9() を持つもの）。わからなければ skip",
+   "wnative": "カードの wnative（ルーターの WETH9() と一致すること）",
+   "usdc": "任意：そのチェーンのよく使われる USDC（2 段のスワップの中継に使う）",
+   "block_sec": "ブロックの間隔（秒）",
+   "log_chunk": "eth_getLogs の 1 回の幅。わからなければ 2000"
+  }
+ },
+ "liq_morpho": {
+  "status": "pending",
+  "what": "Morpho Blue の清算（元手不要のコールバック、Aerodrome・Uniswap などプール直で最大 3 段）",
+  "base_code": "live/bots/liq_morpho_base/bot.py（Base 専用。チェーンを設定で選べるようにする作業が残っている）"
+ },
+ "cycle_arb": {
+  "status": "pending",
+  "what": "フラッシュローンの循環裁定（Uniswap v3 と V2 型）",
+  "base_code": "live/bots/arb_cycle_polygon/bot.py（Polygon 専用。12-16 02:20 の 40 万回の試算でプラス 0）"
+ }
+}

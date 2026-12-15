@@ -226,7 +226,8 @@ def sign_tx(tx, signer):
 
 # ---------- RPC ----------
 def rpc(chain, method, params, timeout=8):
-    j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+    # 12-16 06:30：targets.json の「base@zerolend」のような名前は、中継のチェーン名（@ の前）で呼ぶ
+    j = requests.post(RELAY + chain.split("@")[0], json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
                       headers=HDR, timeout=timeout).json()
     if "error" in j:
         raise RuntimeError(json.dumps(j["error"])[:300])
@@ -287,10 +288,10 @@ def routes(coll, debt, chain_cfg, chain):
     if coll.lower() == debt.lower():
         return [("same", v3_path([coll, debt], [500]))]
     out = [(f"direct:{f}", v3_path([coll, debt], [f])) for f in FEES]
-    for mid in (chain_cfg["wnative"], USDC.get(chain, "")):
+    for mid in (chain_cfg["wnative"], chain_cfg.get("usdc") or USDC.get(chain.split("@")[0], "")):
         if not mid or mid.lower() in (coll.lower(), debt.lower()):
             continue
-        for f1, f2 in HOP_FEES:
+        for f1, f2 in HOP_FEES:  # noqa: B007
             out.append((f"hop:{mid[:6]}:{f1}/{f2}", v3_path([coll, mid, debt], [f1, f2])))
     return out
 
@@ -312,7 +313,7 @@ class Chain(threading.Thread):
         super().__init__(daemon=True)
         self.n, self.c = name, cfg
         self.limits, self.ledger, self.signer = limits, ledger, signer
-        self.contract = os.environ.get(f"CONTRACT_{name.upper()}", "") if MODE == "send" else DRY_ADDR
+        self.contract = os.environ.get(f"CONTRACT_{name.upper().replace('@', '_')}", "") if MODE == "send" else DRY_ADDR
         self.s = stats.setdefault(name, {})
         for k in ("blocks", "candidates", "sim_ok", "sim_positive", "sim_revert", "skipped", "sent", "landed", "reverted", "errors"):
             self.s.setdefault(k, 0)
@@ -629,15 +630,28 @@ class Chain(threading.Thread):
             time.sleep(HEAD_POLL_SEC)
 
 
+def load_targets(path=HERE / "targets.json"):
+    """12-16 06:30 Opus（bot 作りの再設計「0 から作らない」）：新しい Aave 系の市場は、新しい bot ではなくこのファイルに 1 行足す。
+    作り手（Codex・無料 AI）は agents/cardfill.py で機会カードから 1 行を作り、オンチェーンで確かめてから足す。
+    キーは中継のチェーン名（同じチェーンの 2 つ目の市場は「base@zerolend」）。既にある CHAINS は上書きしない。"""
+    try:
+        t = json.loads(Path(path).read_text())
+    except Exception:  # noqa: BLE001
+        return {}
+    need = ("chain_id", "pool", "router", "wnative", "block_sec", "log_chunk")
+    return {k: {"l1_fee_usd": 0.0, "graph_id": "", **v} for k, v in t.items()
+            if k not in CHAINS and isinstance(v, dict) and all(x in v for x in need)}
+
+
 def main():
     limits = load_limits()
     ledger = Ledger(HERE / "ledger.json")
     signer = None
-    chains = dict(CHAINS)
+    chains = {**CHAINS, **load_targets()}
     if MODE == "send":
         # 本番：gate.py（ExecStartPre）を通ったうえで、契約のアドレスと KMS の鍵が揃っているチェーンだけ動かす
         signer = KmsSigner(os.environ["KMS_KEY_ID"], OWNER)
-        chains = {n: c for n, c in CHAINS.items() if os.environ.get(f"CONTRACT_{n.upper()}")
+        chains = {n: c for n, c in chains.items() if os.environ.get(f"CONTRACT_{n.upper().replace('@', '_')}")
                   and limits.get("max_gas_gwei", {}).get(n, 0) > 0}
         if not chains:
             raise SystemExit("CONTRACT_<CHAIN> が 1 つも無い（オーナーがデプロイして環境ファイルに書く）")

@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""wiki の要約を作る（qd-sync が 15 分ごとに、サーバーで実行。12-16 06:30 Opus、オーナー指示「1〜6 を是正」）。
+
+作るもの（すべて wiki/status/）：
+  markets.json / markets.md … 清算の市場の表（u_liq_missed の 24 時間）。清算者の数・遅くても取れた割合・狙う市場の印
+  cards.json                … 機会カード。作り手（Codex・無料 AI）はこれを 1 枚ずつ型（agents/templates/code/registry.json）に当てはめる
+  calibration.json          … paper の推定 → 同じ取引の試算 → 本番の着地の歩留まり、型×チェーン別の成績
+  STATUS.md                 … 毎回読む固定の文脈（3,000 字以内）。agents/context.md の「固定」
+
+読むだけ。取引は送らない。外部への通信はしない（サーバーの手元のファイルだけ）。
+"""
+import importlib.util
+import json
+import re
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
+ST = ROOT / "wiki" / "status"
+NOW = time.time()
+
+# 狙う市場の条件（あいかわさん 10/20：競争相手がいない機会の歩留まり 66%、いる機会 27%。旧世代・放置の相手ほど歩留まりが高い）
+TARGET_MAX_LIQUIDATORS = 2
+TARGET_MIN_SLOW_SHARE = 0.3
+MIN_COUNT = 2
+
+
+def jst(t=None):
+    return time.strftime("%m-%d %H:%M", time.gmtime((t or NOW) + 9 * 3600))
+
+
+def load(p, default=None):
+    try:
+        return json.loads(Path(p).read_text())
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def board():
+    b = {}
+    for f in ("runner.scoreboard.json", "runner_ds.scoreboard.json"):
+        d = load(ST / f, {})
+        b.update((d or {}).get("board", {}))
+    return b
+
+
+def sources():
+    """u_liq_missed の市場（アドレス）を読む。import できなければ空。"""
+    try:
+        s = importlib.util.spec_from_file_location("ulm", ROOT / "bots" / "u_liq_missed" / "unit.py")
+        m = importlib.util.module_from_spec(s)
+        s.loader.exec_module(m)
+        return {x["id"]: x for x in m.SOURCES}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def covered_liq_aave():
+    """本番用 liq_flash_l2 が既に見ている Aave 系の市場（(チェーン, プール) の組。プールのアドレスはチェーンをまたいで同じことがある）。"""
+    out = set()
+    try:
+        sp = importlib.util.spec_from_file_location("lfl2", ROOT / "live" / "bots" / "liq_flash_l2" / "bot.py")
+        m = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(m)
+        for k, v in {**m.CHAINS, **m.load_targets(ROOT / "live" / "bots" / "liq_flash_l2" / "targets.json")}.items():
+            out.add((k.split("@")[0], v["pool"].lower()))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def markets(b, srcs):
+    s = ((b.get("u_liq_missed") or {}).get("latest") or {}).get("summary_24h") or {}
+    rows = []
+    for mid, v in s.items():
+        if not isinstance(v, dict) or not v.get("count"):
+            continue
+        n_liq = v.get("n_liquidators") or len(v.get("top_liquidators") or [])
+        slow = v.get("slow_share")
+        if slow is None and v.get("speed"):   # 古い集計（slow_share が無い）でも速さの内訳から出す
+            sp = v["speed"]
+            chk = sum(c for k, c in sp.items() if k not in ("not_checked", "unknown"))
+            slow = round(sum(c for k, c in sp.items() if k in (">300s", "60s+")) / chk, 2) if chk else None
+        target = (v.get("count", 0) >= MIN_COUNT and (v.get("net_pos_usd") or 0) > 0
+                  and (n_liq <= TARGET_MAX_LIQUIDATORS or (slow or 0) >= TARGET_MIN_SLOW_SHARE))
+        src = srcs.get(mid, {})
+        rows.append({"market": mid, "chain": src.get("chain"), "kind": src.get("kind"), "addr": src.get("addr"),
+                     "native": src.get("native"), "count_24h": v["count"], "net_pos_usd": v.get("net_pos_usd"),
+                     "max_net_usd": v.get("max_net_usd"), "n_liquidators": n_liq, "slow_share": slow,
+                     "slow_catchable_net_usd": v.get("slow_catchable_net_usd"), "bad_debt": v.get("bad_debt"),
+                     "top_liquidators": [x["addr"] for x in (v.get("top_liquidators") or [])[:3]],
+                     "evidence": v.get("evidence") or [], "target": bool(target)})
+    rows.sort(key=lambda r: (not r["target"], -(r["net_pos_usd"] or 0)))
+    return rows
+
+
+def builder_attempts():
+    """カードごとの作り手の結果（直近 24 時間）。同じカードで 2 回 skip・rejected なら止める（見送りの記憶）。"""
+    out = {}
+    for f in (ROOT / "agents" / "cardfill_log.jsonl",):
+        if not f.exists():
+            continue
+        for line in f.read_text().splitlines()[-500:]:
+            try:
+                j = json.loads(line)
+            except Exception:  # noqa: BLE001
+                continue
+            if NOW - j.get("ts", 0) > 86400 or not j.get("card"):
+                continue
+            o = out.setdefault(j["card"], {"skip": 0, "rejected": 0, "pushed": 0, "last": None})
+            r = j.get("result", "")
+            if r in ("skip", "rejected", "pushed"):
+                o[r] += 1
+            o["last"] = j.get("reason") or r
+    return out
+
+
+def live_chains():
+    """live/limits.yaml の max_gas_gwei が 0 より大きいチェーン（本番で送れるチェーン。変えるのはオーナー）。"""
+    m = re.search(r"max_gas_gwei:\s*\{([^}]*)\}", (ROOT / "live" / "limits.yaml").read_text())
+    out = set()
+    for part in (m.group(1).split(",") if m else []):
+        k, _, v = part.partition(":")
+        try:
+            if float(v) > 0:
+                out.add(k.strip())
+        except ValueError:
+            pass
+    return out
+
+
+def cards(mrows, b, registry):
+    covered = covered_liq_aave()
+    allowed = live_chains()
+    att = builder_attempts()
+    out = []
+    for r in mrows:
+        if not r["target"] or not r["addr"]:
+            continue
+        tpl = "liq_aave_fork" if r["kind"] == "aave" else "liq_morpho"
+        cid = f"{tpl}:{r['market']}"
+        a = att.get(cid, {})
+        if tpl == "liq_aave_fork" and (r["chain"], r["addr"].lower()) in covered:
+            status = "covered"
+        elif registry.get(tpl, {}).get("status") != "ready":
+            status = "needs_template"
+        elif a.get("skip", 0) + a.get("rejected", 0) >= 2:
+            status = "blocked"          # 2 回見送り・却下：同じ理由で作り直させない。探索（Opus）に回す
+        else:
+            status = "ready"
+        out.append({"id": cid, "template": tpl, "status": status, "chain": r["chain"], "market": r["market"],
+                    "pool": r["addr"], "wnative": r["native"], "count_24h": r["count_24h"], "net_pos_usd": r["net_pos_usd"],
+                    "n_liquidators": r["n_liquidators"], "slow_share": r["slow_share"], "liquidators": r["top_liquidators"],
+                    "evidence": r["evidence"][:2], "attempts": a or None,
+                    "live_allowed": r["chain"] in allowed})   # False なら paper の試し打ちまで。本番に出すにはオーナーが limits.yaml を変える
+    # 稼ぎ手（u_earner_follow の copyable、u_earner_verify の plausible）：まだ型が無いので Opus の深掘りに回す
+    fol = ((b.get("u_earner_follow") or {}).get("latest") or {})
+    for note in (fol.get("copyable") or [])[:10]:
+        out.append({"id": f"earner:{note}", "template": None, "status": "needs_template", "note": f"notes/earners/{note}"})
+    return out
+
+
+def calibration(b):
+    """歩留まり：paper の推定プラス → 同じ取引の試算がプラス → 本番の着地。型×チェーン別の成績。"""
+    est_pos = [k for k, v in b.items() if (v.get("totals", {}).get("positive") or 0) > 0 and "scout" not in k and not k.startswith("u_")]
+    verified = [k for k, v in b.items() if (v.get("totals", {}).get("positive_verified") or 0) > 0]
+    live = {}
+    for f in ST.glob("live_*.stats_*.json"):
+        d = load(f, {}) or {}
+        parts = [d] if "blocks" in d else [v for v in d.values() if isinstance(v, dict) and "blocks" in v]
+        live[f.name.replace(".json", "")] = {k: sum(p.get(k, 0) or 0 for p in parts) for k in ("candidates", "sim_ok", "sim_positive", "sent", "landed", "reverted")}
+    groups = {}
+    for k, v in b.items():
+        if k.startswith("u_"):
+            continue
+        typ = "scout" if "scout" in k else next((t for t in ("liq", "arb", "backrun", "bridged", "keeper", "xvenue", "cross_venue", "repeat_call", "copy")
+                                                 if t in k), "other")
+        chain = next((c for c in k.split("_")[1:] if c in ("base", "polygon", "arbitrum", "optimism", "ethereum", "bsc", "sonic", "gnosis",
+                                                           "avalanche", "linea", "scroll", "unichain", "zksync", "mantle", "celo", "ink",
+                                                           "soneium", "plasma", "fantom")), "multi")
+        g = groups.setdefault(f"{typ}:{chain}", {"units": 0, "runs": 0, "opportunities": 0, "positive": 0, "positive_verified": 0, "errors": 0})
+        t = v.get("totals", {})
+        g["units"] += 1
+        g["runs"] += v.get("runs", 0) or 0
+        for x in ("opportunities", "positive", "positive_verified", "errors"):
+            g[x] += t.get(x, 0) or 0
+    for g in groups.values():
+        g["stop_candidate"] = g["runs"] >= 200 and g["opportunities"] == 0   # 型×チェーンで機会 0：型ごと止める候補
+    sp = sum(v.get("sim_positive", 0) for v in live.values())
+    sent = sum(v.get("sent", 0) for v in live.values())
+    landed = sum(v.get("landed", 0) for v in live.values())
+    funnel = {"paper_est_positive_units": len(est_pos), "paper_verified_units": len(verified),
+              "live_sim_positive": sp, "live_sent": sent, "live_landed": landed,
+              "est_to_verified": round(len(verified) / len(est_pos), 3) if est_pos else None,
+              "verified_to_landed": round(landed / sp, 3) if sp else None}
+    verdict = ("paper が緩すぎる（推定プラスの単位のうち、同じ取引の試算でもプラスは " + f"{len(verified)}/{len(est_pos)}）"
+               if est_pos and len(verified) / len(est_pos) < 0.2 else
+               "本番の着地が少ない（試算プラスに対して着地 " + f"{landed}/{sp}）" if sp and landed / sp < 0.3 else "目立つずれなし")
+    return {"updated": int(NOW), "funnel": funnel, "verdict": verdict, "live": live, "groups": groups}
+
+
+def problems_top(n=5):
+    out = []
+    for line in (ROOT / "notes" / "problems.md").read_text().splitlines():
+        if not line.startswith("| P"):
+            continue
+        c = [x.strip() for x in line.strip().strip("|").split("|")]
+        if c[-1].startswith(("open", "fixing")):
+            out.append(f"{c[0]} {c[1][:70]}（{c[-1].split('。')[0][:12]}）")
+    return out[-n:]
+
+
+def services():
+    t = (ST / "services.txt").read_text() if (ST / "services.txt").exists() else ""
+    live = [l.split()[0] for l in t.splitlines() if l.startswith("qd-live-")]
+    builders = [l for l in t.splitlines() if "builder.timer" in l]
+    return live, builders
+
+
+def last_builder(n=3):
+    out = []
+    for f, who in ((ROOT / "agents" / "cardfill_log.jsonl", "card"), (ROOT / "agents_cx" / "builder_log.jsonl", "codex"),
+                   (ROOT / "agents_ds" / "builder_log.jsonl", "free")):
+        if f.exists():
+            for line in f.read_text().splitlines()[-n:]:
+                try:
+                    j = json.loads(line)
+                except Exception:  # noqa: BLE001
+                    continue
+                out.append(f"{who} {jst(j.get('ts'))} {j.get('llm', '')} {j.get('result') or j.get('error', '')} {str(j.get('card') or j.get('name') or '')[:40]}")
+    return out
+
+
+def status_md(mrows, cds, cal):
+    live, builders = services()
+    lines = [f"# STATUS（{jst()} JST、tools/wiki_digest.py が 15 分ごとに作る。固定の文脈。3,000 字以内）", "",
+             "## 決まり（全文は CLAUDE.md）",
+             "- 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。",
+             "- 0→1 禁止（稼いでいる相手をまねる）。bot は自己完結。良くなったかは前後の数字で決める。",
+             "- 新しい bot は 0 から書かない：機会カード（cards.json）を型（agents/templates/code/registry.json）に当てはめる。", "",
+             "## 本番（実資金）", "- サービス：" + (", ".join(live) or "なし")]
+    for k, v in cal["live"].items():
+        if "send" in k:
+            lines.append(f"- {k.replace('live_', '').replace('.stats_send', '')}：候補 {v['candidates']}・試算プラス {v['sim_positive']}・送信 {v['sent']}・着地 {v['landed']}")
+    f = cal["funnel"]
+    lines += ["", "## 歩留まり（calibration.json）",
+              f"- paper 推定プラスの単位 {f['paper_est_positive_units']} → 同じ取引の試算プラス {f['paper_verified_units']} → 本番 試算プラス {f['live_sim_positive']}・着地 {f['live_landed']}",
+              f"- 判断：{cal['verdict']}"]
+    stop = [k for k, g in cal["groups"].items() if g["stop_candidate"]]
+    if stop:
+        lines.append("- 型×チェーンで機会 0（止める候補）：" + ", ".join(stop[:12]))
+    tg = [r for r in mrows if r["target"]][:5]
+    lines += ["", "## 狙う清算市場（markets.md。清算者 2 人以下 か 遅くても取れた割合 30% 以上）"]
+    lines += [f"- {r['market']}：24h {r['count_24h']} 件・純益 {r['net_pos_usd']} ドル・清算者 {r['n_liquidators']}・遅い割合 {r['slow_share']}" for r in tg] or ["- なし"]
+    cnt = {}
+    for c in cds:
+        cnt[c["status"]] = cnt.get(c["status"], 0) + 1
+    lines += ["", "## 機会カード（cards.json）", "- " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) if cnt else "- なし"]
+    lines += ["", "## 作り手（直近）", *[f"- {x}" for x in builders], *[f"- {x}" for x in last_builder()]]
+    lines += ["", "## 未解決の問題（notes/problems.md の新しい 5 件）", *[f"- {x}" for x in problems_top()]]
+    txt = "\n".join(lines) + "\n"
+    return txt[:3000]
+
+
+def markets_md(rows):
+    out = ["# 清算の市場の表（u_liq_missed の 24 時間、" + jst() + " JST）", "",
+           "狙う＝24h 2 件以上・純益プラスで、清算者 2 人以下か、60 秒以上前から取れた割合 30% 以上。", "",
+           "| 市場 | 狙う | 件数 | 純益（ドル） | 最大 | 清算者 | 遅い割合 | 遅くても取れた（ドル） | 上位の清算者 |", "|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        out.append(f"| {r['market']} | {'◎' if r['target'] else ''} | {r['count_24h']} | {r['net_pos_usd']} | {r['max_net_usd']} | {r['n_liquidators']} | "
+                   f"{r['slow_share']} | {r['slow_catchable_net_usd']} | {' '.join(a[:10] for a in r['top_liquidators'])} |")
+    return "\n".join(out) + "\n"
+
+
+def main():
+    b = board()
+    registry = load(ROOT / "agents" / "templates" / "code" / "registry.json", {}) or {}
+    mrows = markets(b, sources())
+    cds = cards(mrows, b, registry)
+    cal = calibration(b)
+    ST.mkdir(parents=True, exist_ok=True)
+    (ST / "markets.json").write_text(json.dumps(mrows, indent=1))
+    (ST / "markets.md").write_text(markets_md(mrows))
+    (ST / "cards.json").write_text(json.dumps({"updated": int(NOW), "cards": cds}, indent=1))
+    (ST / "calibration.json").write_text(json.dumps(cal, indent=1, ensure_ascii=False))
+    (ST / "STATUS.md").write_text(status_md(mrows, cds, cal))
+    print(f"markets {len(mrows)} (target {sum(r['target'] for r in mrows)}), cards {len(cds)}, groups {len(cal['groups'])}")
+
+
+if __name__ == "__main__":
+    main()

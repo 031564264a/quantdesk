@@ -6,6 +6,9 @@
     ENABLED = True                # False で止める（成績表で自動停止された単位もここでなく runner 側で止まる）
     def step(state: dict) -> dict # 1回分の処理。state は単位ごとに保存・復元される。戻り値は成績（下の標準キー）
   標準の成績キー（足し上げられる）: opportunities, est_net_usd, positive, errors
+  12-16 06:30 追加（agents/failure_codes.md）：
+    sim_positive_step … この回に「本番で送るのと同じ取引の eth_call」がプラスだった回数 → totals.positive_verified（昇格はこれで判断）
+    fail_kind         … {理由コード: 回数}（no_opportunity・sim_revert_swap・race_lost など）→ totals.fail_by_kind に足す
   それ以外のキーは最新値として残る。
 - 1つの単位が例外を出しても他は止まらない。連続10回失敗した単位は自動で一時停止（1時間後に再開）。
 - 成績は runner/scoreboard.json に書く（qd-sync が wiki の status/ に送る）。
@@ -59,6 +62,24 @@ def sanitize(name, unit_dir, res):
         res.pop("est_net_usd")
         res["est_net_rejected"] = 1
     return res
+def merge(sb, res):
+    """1 回分の成績（sanitize 済み）を単位の成績表に足す。"""
+    for k, v in res.items():
+        if k == "sim_positive_step" and isinstance(v, (int, float)):
+            sb["totals"]["positive_verified"] = sb["totals"].get("positive_verified", 0) + v
+            continue
+        if k == "fail_kind" and isinstance(v, dict):
+            fk = sb["totals"].setdefault("fail_by_kind", {})
+            for kk, vv in v.items():
+                if isinstance(vv, (int, float)):
+                    fk[str(kk)[:40]] = fk.get(str(kk)[:40], 0) + vv
+            continue
+        if (k in SUM_KEYS or k.startswith("observed_") or k == "est_net_rejected") and isinstance(v, (int, float)):
+            sb["totals"][k] = round(sb["totals"].get(k, 0) + v, 4)
+        else:
+            sb["latest"][k] = v
+
+
 lock = threading.Lock()
 
 
@@ -115,11 +136,7 @@ def main():
             with lock:
                 sb["runs"] += 1
                 sb["fail_streak"] = 0
-                for k, v in res.items():
-                    if (k in SUM_KEYS or k.startswith("observed_") or k == "est_net_rejected") and isinstance(v, (int, float)):
-                        sb["totals"][k] = round(sb["totals"].get(k, 0) + v, 4)
-                    else:
-                        sb["latest"][k] = v
+                merge(sb, res)
                 sb["last_ok"] = int(t0)
                 sb["last_sec"] = round(time.time() - t0, 2)
         except Exception as e:  # noqa: BLE001
