@@ -1,0 +1,25 @@
+name: ds_polygon_4356_owncall
+kind: unit
+chain: polygon
+template: bot-tx-forensics
+interval_sec: 600
+enabled: true
+earner_evidence: |
+  Opus 指示（notes/judge/2026-12-15-1020.md）：polygon-0x4356bed0 は単位が無いので、
+  当方アドレス（0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3）での同じ取引の eth_call 試算を 1 本（計測のみ）。
+  稼ぎ手：notes/earners/polygon-0x4356bed0.md（u_earner_follow: unproven、+22.41 USD、検証前）。
+  呼んでいる関数：tx から当方が発見（measurement 段階；未確定）。
+expectation:
+  hypothesis: polygon-0x4356bed0 の手口を当方アドレスからの eth_call で再現できるか、sim_ok と matched_txs で測る。
+  expected: sim_ok > 0 が 1 回以上（flashloan 型 arb の場合）。
+  good_signs:
+    - sim_ok > 0
+    - matched_txs > 0 で evidence_tx が取れる
+  bad_signs:
+    - matched_txs = 0 が 3 回連続
+    - errors が積み上がる
+  waiting_for: polygon-0x4356bed0 がスキャン窓（60 ブロック）に入る
+  compare_before_after: |
+    変更前: polygon の owncall 単位 0 本。polygon-0x4356bed0 の再現性は未計測。
+    変更後: ds_polygon_4356_owncall を 1 本追加。
+    比べる指標: sim_ok、matched_txs、evidence_tx 数、errors、gas_cost_reference_usd（eth_gasPrice × DefiLlama ネイティブ価格）。
