@@ -55,6 +55,18 @@ def get_logs(chain, topics, frm, to, depth=0, address=None):
     try:
         return rpc(chain, "eth_getLogs", [q])
     except RuntimeError as e:
+        # 12-15 19:50 Opus（P45）：ethereum の一部の提供元は「25 ブロックまで」。中継は範囲エラーを提供元を替えずに返すので、
+        # 小さい上限（200 未満）なら同じ要求を 3 回まで出し直し、別の提供元に当たるのを待つ（2000 を 25 に割ると 160 回になるため）
+        m = re.search(r"must not exceed (\d+) blocks", str(e))
+        if m and int(m.group(1)) < 200 and depth == 0:
+            for _ in range(3):
+                time.sleep(0.4)
+                try:
+                    return rpc(chain, "eth_getLogs", [q])
+                except RuntimeError as e2:
+                    if "must not exceed" not in str(e2):
+                        e = e2
+                        break
         if to - frm >= 20 and depth < 6 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block", "large")):
             mid = (frm + to) // 2
             return (get_logs(chain, topics, frm, mid, depth + 1, address)

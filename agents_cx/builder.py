@@ -244,6 +244,13 @@ def main():
     hit = [k for k in dead if k in ev or k[:-3] in ev or k[:-3] in json.dumps(files, ensure_ascii=False)]
     if hit:
         problems.append(f"根拠の稼ぎ手が今の follow で no_edge：{hit[:3]}")
+    # 12-15 19:50 Opus（P46）：judge の「sonic の探索はもう作らない」を無視して cx_sonic_split_earners_scout が作られた。
+    # 同じチェーンで動く cx_ が 5 本以上あるときは、探索（scout・map・forensics・flow）の新規を機械的に断る
+    parts = name.split("_")
+    if len(parts) > 2 and any(w in name for w in ("scout", "map", "forensic", "flow")):
+        same = [n for n in active_cx() if n.split("_")[1:2] == parts[1:2]]
+        if len(same) >= 5:
+            problems.append(f"同じチェーン（{parts[1]}）の cx_ が {len(same)} 本動いている。探索の新規は作らない")
     if not problems:
         problems += DS.check_code(files["unit.py"])
     if problems:
