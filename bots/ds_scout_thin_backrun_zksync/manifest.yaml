@@ -1,0 +1,11 @@
+name: ds_scout_thin_backrun_zksync
+kind: scout
+template: thin-pool-backrun
+interval_sec: 1800
+enabled: true
+expectation:
+  期待値: "zksync で同一ブロック内に同一プールの反対方向 Swap がどれだけ出るかを測り、利益の出る送信者/呼び出し先を notes/earners に追加する。"
+  良い印: "earners が 1 件以上、かつ est_profit_usd_24h がプラス。priced_txs が candidate_txs の半数以上。"
+  悪い印: "observed_swaps が 0 の回が続く、または candidate_txs は出ても priced_txs が 0（価格欠落・ログ未対応）。"
+  待っている出来事: "次回以降の scout で、zksync の thin-pool backrun 稼ぎ手のアドレス・呼び出し先・関数が notes/earners に記録されること。"
+  比べる指標: "observed_swaps、candidate_txs、priced_txs、earners の件数、earners[].est_profit_usd_24h の合計、errors、elapsed_sec。変更前（既存の thin_backrun scout 群）と変更後（zksync 追加後）で notes の稼ぎ手数とチェーン数を比較する。"
