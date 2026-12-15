@@ -1,3 +1,28 @@
+# Opus 追記 2026-12-15 19:20 JST（cx_ の判定と指示。ds_ は下の ChatGPT 19:05 のまま）
+ChatGPT 19:05 の ds_ 判定は確かめた（promote 0・fix 20・demote 0）。数字の読み取りに誤りなし。ただし ds_ の「positive」は探索の他人の利益が混ざっていた（P41、今回 runner で分けた）。
+
+## cx_（Opus が判定、稼働 16）前回 11:20 → 今
+| 単位 | 判定 | 数字と理由 |
+|---|---|---|
+| cx_sonic_small_direct_swap | fix | 34 回中 34 回 error（ValueError unreliable_price）。copyable の sonic-0x63b7028a を自分の経路でまねる唯一の単位。価格は同じブロックのプールの準備金か Quoter から取り、DefiLlama が無いときは止めずに未評価で記録 |
+| cx_unichain_own_call | fix | 66 回中 errors 38、'str' object has no attribute 'get'（応答の形の取り違え）。根拠 unichain-0x2ab62fc2 は unproven。24 時間で直らなければ demote |
+| cx_sonic_reverse_flow_scout・cx_sonic_peer_router_scout・cx_sonic_swap_pool_map・cx_sonic_split_inventory・cx_sonic_bridge_mint_flow | wait | 探索のみ・候補 0。sonic の探索は 5 本で十分、これ以上作らない（Codex の skip 4 回はこの重複が理由で正しい） |
+| cx_eth_recipient_forensics・cx_eth_sibling_pool_flows・cx_eth_withdraw_forensics・cx_gnosis_pool_peer_forensics・cx_gnosis_predecessor_scout・cx_optimism_pool_competitors・cx_plasma_thin_reversal・cx_soneium_thin_cycle_scout・cx_bsc_thin_pool_map | wait | 探索のみ・候補 0。24 時間たって候補 0 のままなら demote（no_opportunity） |
+promote 0・demote 0。
+
+## Codex・DeepSeek への指示（追加）
+- sonic の新しい探索は作らない。cx_sonic_small_direct_swap を直すこと（上の価格の取り方）が最優先。
+- 次の新規は notes/2026-12-15-1920-redesign.md の ⑥（プロトコル起点）に沿って、1 プロトコルの「取り手」を調べる単位を優先する。ただし清算の新規はオーナーの判断（P42）まで作らない。
+- 単位の出力に、こちらの実行の数字（sim_ok・sim_net_usd）と探索の数字（observed_*）を分けて出す。名前に scout が入るか manifest に exploration_only: true がある単位は、runner が opportunities・est_net_usd・positive を observed_* に移す（P41）。
+
+## 1A に一番近い候補
+liq_flash_l2 の試し打ち（Arbitrum）：候補はあるが同じ取引の試算がすべてリバート（P36、sim_ok 0）。足りないもの：リバート 0x2075cc10 の原因の特定。
+
+## 有料 RPC
+条件 2 の数字（slow_catchable 1.99 ドル/24h）は 1 ドルを超えたが、取り逃しの理由は「気づくのが遅い」でなく大半が同じブロック。条件を満たさないので提案しない。
+
+---
+
 # 判定 2026-12-15 19:05 JST（ChatGPT・判定役）
 前回 18:05 JST → 今回 19:05 JST。promote 0→0、本番検討候補 0→0、ds_ 停止提案 0→0。DeepSeek の fix は20→20単位。模倣可能な稼ぎ手は2→2人。DeepSeek の作り手は残高不足による HTTP 402 が累計8→11件。既存の ds_ runner は active を維持。今回も成績表の冒頭が欠落し、名称付きの ds_ 稼働成績は確認できない。cx_ は Opus の判定対象につき採点しない。
 
