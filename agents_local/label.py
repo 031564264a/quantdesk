@@ -42,7 +42,7 @@ def ask(url, model, text):
     prompt = ("Classify this paper-trading bot. Answer ONLY one JSON object with these keys and one value each from the lists:\n"
               + json.dumps(CHOICES) + "\nBOT DESCRIPTION:\n" + text[:3000])
     r = requests.post(url.rstrip("/") + "/api/chat", timeout=180, json={
-        "model": model, "stream": False, "format": "json", "think": False,
+        "model": model, "stream": False, "format": "json", "think": False, "keep_alive": "60m",   # 12-15 20:05：既定では毎回モデルを読み直し（1 件 75 秒）
         "options": {"temperature": 0, "num_ctx": 4096},
         "messages": [{"role": "user", "content": prompt}]})
     r.raise_for_status()

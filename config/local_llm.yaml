@@ -1,4 +1,4 @@
 # 手元の PC の LLM（Tailscale 経由の Ollama）。鍵は不要。オーナーが url を書く（例 http://my-pc:11434 か http://100.x.y.z:11434）。
 # url が空のあいだは agents_local/label.py は何もしない、qd-sync も timer を有効にしない。
 url: "http://100.68.54.107:11434"   # 12-15 19:40 オーナーの PC（Windows、Tailscale 名 rikuya）
-model: deepseek-r1:14b   # 12-15 19:45 PC に入っているのは 14b（オーナーの api/tags）
+model: deepseek-r1:8b   # 12-15 20:05：14b は VRAM に入りきらず遅い（約 7 トークン/秒）。8b は VRAM に全部入る（約 67 トークン/秒）
