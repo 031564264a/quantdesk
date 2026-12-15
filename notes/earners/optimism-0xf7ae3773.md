@@ -1,7 +1,7 @@
-# optimism 0xf7ae37734b9d5848b285f5308675ef00508aba61（scout: ds_scout_bridge_ce_swaps、2026-12-15 16:50 JST 更新）
+# optimism 0xf7ae37734b9d5848b285f5308675ef00508aba61（scout: ds_scout_thin_backrun_optimism、2026-12-15 17:50 JST 更新）
 
-- 手口：bridged-asset thin-pool swap（V2/V3 Swap ログ、送信者のトークン正味増減 × llama 実価格 − 送付ネイティブ − ガス）（呼び出し先 0xbf658fc8824ff62d45bc8412b69f41ffa1ee4043）
-- 直近24時間：2 回、推定利益 0.0024 ドル、平均ガス代 0.000266 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0xb9658ab471e8eac88b99f7635669eb07ffad9e1c2c6471601bc6f9cffba0cf2a, 0xcb6b6167ed8224f46bac44fa496c4234990490918d24ce1c5faff112c5954a63
-- 出典：scout 単位 ds_scout_bridge_ce_swaps の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 手口：thin-pool backrun: 同一ブロック内で同じプールに反対方向の Swap を含む tx の送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（selector 0x09c5eabe）（呼び出し先 0xbf658fc8824ff62d45bc8412b69f41ffa1ee4043）
+- 直近24時間：1 回、推定利益 0.000684 ドル、平均ガス代 0.000306 ドル
+- 速さ勝負：yes
+- 証拠の取引：0x1c7eaa5a61800ee62d9be3e5c519b00c259bf9bd02310d5424ac2215c4f3d204
+- 出典：scout 単位 ds_scout_thin_backrun_optimism の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
