@@ -1,0 +1,19 @@
+name: cx_sonic_small_direct_swap
+mode: paper
+enabled: true
+interval_sec: 600
+chain: sonic
+strategy: small_direct_swap
+e arner_note: notes/earners/sonic-0x63b7028a.md
+earner_address: '0x63b7028a28b04f5aedd1406718880177e695b220'
+earner_target: '0x5543c6176feb9b4b179078205d7c29eea2e2d695'
+earner_selector: '0xa026383e'
+earner_evidence: 'sonic-0x63b7028a.md plausible priced_txs=25 positive_share=0.76'
+route_note: notes/earners/sonic-0x86de987c.md
+target: '0x9282a6c62932431b127753c1cd2ac4f6cc4cfd49'
+function: exactInputSingle
+selector: '0x414bf389'
+max_input_usd: 30
+gas_limit: 350000
+simulation: eth_call
+live: false
