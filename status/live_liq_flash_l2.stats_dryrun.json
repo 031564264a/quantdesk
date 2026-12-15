@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 70209,
+  "blocks": 70705,
   "candidates": 1176,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,12 +9,12 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 454,
+  "errors": 456,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
   "watching": 70,
   "borrowers": 52320,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "last_error": "{\"code\": -32000, \"message\": \"out of gas\"}",
   "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted: SPL\", \"data\": \"0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003535",
   "revert_by_kind": {
@@ -81,19 +81,19 @@
   "skip_half_dust": 886
  },
  "arbitrum": {
-  "blocks": 102048,
-  "candidates": 3707,
+  "blocks": 102372,
+  "candidates": 3741,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 14572,
-  "skipped": 1693,
+  "sim_revert": 14741,
+  "skipped": 1710,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
   "errors": 13,
   "sim_best_net_usd": null,
-  "backfill_error": "{\"code\": -32600, \"message\": \"You can make eth_getLogs requests with up to a 10 block range. Based on your parameters, this block range should work: [0x1fce71c8,",
-  "watching": 186,
+  "backfill_error": "{\"code\": -32600, \"message\": \"You can make eth_getLogs requests with up to a 10 block range. Based on your parameters, this block range should work: [0x1fb92277,",
+  "watching": 187,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
   "borrowers": 70349,
   "graph": "done",
@@ -101,8 +101,8 @@
   "revert_by_kind": {
    "full:InvalidBurnAmount": 1236,
    "half:InvalidBurnAmount": 1236,
-   "full:nodata": 8340,
-   "full:Error(string)": 1492,
+   "full:nodata": 8492,
+   "full:Error(string)": 1509,
    "half:MustNotLeaveDust": 572
   },
   "revert_samples": {
@@ -172,11 +172,11 @@
     }
    ]
   },
-  "skip_no_coll": 1693,
-  "skip_half_dust": 1349
+  "skip_no_coll": 1710,
+  "skip_half_dust": 1366
  },
  "base": {
-  "blocks": 117487,
+  "blocks": 118059,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -188,12 +188,12 @@
   "errors": 30,
   "sim_best_net_usd": null,
   "backfill_error": "{\"code\": -32600, \"message\": \"Heavy indexing, filter, debug, and trace methods disabled on public tier. Auto-mint a Pro key via HTTP 402 USDC at POST https://rpc",
-  "watching": 189,
+  "watching": 188,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
   "borrowers": 60817,
   "graph": "done"
  },
- "updated": 1797365691,
+ "updated": 1797366591,
  "mode": "dryrun",
  "loss_today_usd": 0.0
 }
