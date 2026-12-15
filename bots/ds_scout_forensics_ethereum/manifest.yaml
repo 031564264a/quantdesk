@@ -1,33 +1,48 @@
 name: ds_scout_forensics_ethereum
 kind: scout
-fix: true
+template: bot-tx-forensics
+enabled: true
+interval_sec: 300
 chain: ethereum
 lane: research
-interval_sec: 900
-enabled: true
 caller: ds_scout_forensics_ethereum
-evidence:
-  judge: notes/judge/latest.md（DeepSeek への指示 3）
-  before_est_net_usd: 92184.0515
-  before_count_window: 1
+why: |
+  ethereum の直近 8 ブロックの全取引を流し見し、同じ送信者が繰り返し呼んでいる to（コントラクト）と
+  input selector（関数）を洗い出す。その送信者の取引ごとに、支払側（Transfer from=本人）・受取側
+  （Transfer to=本人）・ネイティブ残高差分（eth_getBalance のブロック差分）・decimals（decimals() を
+  キャッシュ）・未価格資産（DefiLlama に価格なし）・ガス（gasUsed×effectiveGasPrice）を照合し、
+  全部そろったものだけを候補（observed・日換算なし）にする。
+change: |
+  判定役 notes/judge/latest.md の DeepSeek 指示 3。変更前は他人の観測利益を totals.est_net_usd
+  （92184.0515 ドル）に混ぜ、桁数・未価格資産・ネイティブ・ガスを照合しないまま候補と日換算額を
+  書いていた。変更後は est_net_usd を 0.0 に固定し、observed_net_usd_window と earners に分離。
+  count_24h / est_profit_usd_24h は window の実測（日換算しない）。
 expectation:
-  expected: >
-    窓（10 ブロック・約 120 秒）で同じ送信者が 2 回以上取引し、各取引の収支が
-    Transfer ログ×decimals 照合済みの DefiLlama 実価格 − 送付ネイティブ − 実ガス
-    （+ WETH Withdrawal のネイティブ受取）で全部照合できたときだけ earners に載る。
-    未価格・未照合の取引と、その日換算は候補に書かない。
-  good_sign:
-    - earners の全件で count_window >= 2 かつ unpriced_txs に数えられていない
-    - est_net_usd が 1 万ドルを超えない（1 件の日換算の外挿をやめた）
-    - latest.unpriced_txs と latest.unmeasured_senders が latest.receipts_read に対して小さい
-  bad_sign:
-    - earners に count_window == 1 のものが混ざる
-    - est_profit_usd_24h に未価格トークンの金額が入る
-    - 1 日換算が 100 万ドル超の候補が載る（桁・価格の取り違え）
-  waiting_for:
-    - 同じ送信者が 2 分の窓で 2 回以上ヒットする Ethereum の反復取引（同じ to・selector の連続呼び出し）
-    - u_earner_verify が evidence_tx の receipt で収支を再計算し plausible を付けること
-  compare_metrics:
-    - 指標 est_net_usd（日換算合計）：変更前 92,184.0515 ドル → 変更後は count_window>=2 かつ全額照合の earner のみ
-    - 指標 earners の count_window==1 の件数：変更前 1 → 変更後 0
-    - 指標 未照合（未価格・decimals 不明）で除外した取引数：以前は集計なし → latest.unpriced_txs で見える化
+  hypothesis: >-
+    照合を厳しくすると、当方成績 est_net_usd は 0 のまま、observed_net_usd_window は
+    照合済みの送信者の実測だけになり、未照合は unpriced_txs / native_mismatch_txs /
+    native_unmeasured_txs に件数として出る。
+  good_signs:
+    - est_net_usd == 0.0 の維持（当方は取引しない）
+    - earners の各 entry に verified（支払側・受取側・ネイティブ・桁数・ガス照合済み）だけが入る
+    - 未価格資産・ネイティブ不一致・残高差分取得不可が件数で見える
+    - elapsed_sec <= 60、rpc_calls が毎回 100 以下
+  bad_signs:
+    - est_net_usd が 0 を超える（観測値の混入の再発）
+    - 未価格トークンや decimals 不明の送信者が earners に入る
+    - native_unmeasured_txs が全件（履歴残高が取れず検証不能）で固定化
+  wait_for: >-
+    3 run 以上の実測で observed と verified の比率、unpriced / mismatch / unmeasured の内訳が読めること
+metrics:
+  before:
+    est_net_usd_totals: 92184.0515
+    opportunities_totals: 1
+    earners_found: 0
+    receipts_read: 18
+    elapsed_sec: 15.28
+  after_to_measure:
+    - est_net_usd（0 の維持）
+    - opportunities（照合済みプラス送信者の数）と opportunities_by_day_jst
+    - verified_txs / unpriced_txs / native_mismatch_txs / native_unmeasured_txs
+    - observed_net_usd_window（日換算しない実測）
+    - rpc_calls / elapsed_sec

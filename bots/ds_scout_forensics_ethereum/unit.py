@@ -1,337 +1,371 @@
-"""ds_scout_forensics_ethereum（scout・計測の修正）：Ethereum の稼ぎ手候補を取引ごとに全額照合して出す。
+"""ds_scout_forensics_ethereum（scout・fix）: ethereum の直近ブロックを流し見し、同じ送信者が
+繰り返し利益を出しているかを取引ごとに照合して測る。
 
-notes/judge/latest.md の DeepSeek への指示 3 の修正：
-- 以前は狭い窓で 1 件しか見えていない取引を 24 時間に日換算し、est_net_usd 92,184 ドルを書いていた。
-- 今は「窓で同じ送信者が 2 回以上取引」かつ「各取引の収支が Transfer ログ×decimals 照合済みの
-  DefiLlama 実価格 − 送付ネイティブ − 実ガス（+ WETH Withdrawal のネイティブ受取）で全部照合できる」
-  ものだけを earners に出す。未価格トークンを含む取引の日換算は候補に書かない。
-- 読み取り専用・自己完結。中継の research/ethereum と coins.llama.fi だけを使う。
+修正（notes/judge/latest.md の DeepSeek 指示 3）:
+- 他人の観測利益を当方成績 est_net_usd に混ぜていた（92184.0515 ドル）。今後 est_net_usd は常に 0。
+- 支払側（Transfer from=本人）/ 受取側（Transfer to=本人）/ ネイティブ残高差分 /
+  decimals / 未価格資産 / ガス（gasUsed×effectiveGasPrice）を照合し、1 つでも未照合なら候補にしない。
+- 日換算しない（window の実測のみ）。候補は earners と observed_* に分ける。
+自己完結・読み取り専用。中継は research レーン。
 """
 import time
 
 import requests
 
-INTERVAL_SEC = 900
+INTERVAL_SEC = 300
 ENABLED = True
 
-RELAY = "http://127.0.0.1:8545"
-LANE = "research"
-CHAIN = "ethereum"
 CALLER = "ds_scout_forensics_ethereum"
-HEADERS = {"X-QD-Caller": CALLER, "Content-Type": "application/json"}
-
-WINDOW_BLOCKS = 10
-BLOCK_SEC = 12.0
-MAX_SENDERS = 6
-TX_PER_SENDER = 3
-MAX_SENDER_COUNT = 200
-MIN_WINDOW_COUNT = 2
-T_BLOCK_CUT = 15
-T_RECV_CUT = 35
-T_DEC_CUT = 42
-MAX_DEC_FETCH = 40
-MAX_DEC_CACHE = 4000
-MAX_DAY_USD = 1000000.0
-
+RELAY = "http://127.0.0.1:8545/research/ethereum"
+LLAMA = "https://coins.llama.fi/prices/current/"
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-WITHDRAWAL = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"
-WETH = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
-SEL_DECIMALS = "0x313ce567"
-ZERO = "0x0000000000000000000000000000000000000000"
+NATIVE_KEYS = [
+    "coingecko:ethereum",
+    "ethereum:0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "ethereum:0x0000000000000000000000000000000000000000",
+]
+HEADERS = {"X-QD-Caller": CALLER}
+
+BLOCKS = 8
+MAX_SENDERS = 8
+MAX_RECEIPTS = 30
+MAX_BAL_PAIRS = 16
+MIN_PROFIT_USD = 0.01
+TIME_BUDGET_SEC = 42.0
 
 
-def rpc(method, params, timeout=10):
-    r = requests.post(
-        f"{RELAY}/{LANE}/{CHAIN}",
-        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-        headers=HEADERS,
-        timeout=timeout,
-    )
-    j = r.json()
-    if j.get("error"):
-        raise RuntimeError(str(j["error"])[:120])
-    return j.get("result")
+class RPC:
+    def __init__(self):
+        self.i = 0
+        self.calls = 0
+
+    def call(self, method, params):
+        self.i += 1
+        self.calls += 1
+        r = requests.post(
+            RELAY,
+            json={"jsonrpc": "2.0", "id": self.i, "method": method, "params": params},
+            headers=HEADERS,
+            timeout=20,
+        )
+        j = r.json()
+        if isinstance(j, dict) and j.get("error"):
+            raise RuntimeError(str(j["error"])[:200])
+        return j.get("result")
 
 
-def get_prices(addrs):
-    keys = sorted({a.lower() for a in addrs} | {WETH})
-    out = {}
-    for i in range(0, len(keys), 40):
-        chunk = keys[i:i + 40]
-        url = "https://coins.llama.fi/prices/current/" + ",".join("ethereum:" + a for a in chunk)
-        try:
-            j = requests.get(url, timeout=8).json()
-        except Exception:
-            continue
-        for k, v in (j.get("coins") or {}).items():
-            try:
-                out[k.split(":")[-1].lower()] = float(v["price"])
-            except Exception:
-                continue
-    return out
+def _prices(tokens):
+    keys = NATIVE_KEYS + ["ethereum:" + t for t in sorted(tokens)]
+    r = requests.get(LLAMA + ",".join(keys), timeout=20)
+    coins = (r.json() or {}).get("coins", {})
+    eth = None
+    for k in NATIVE_KEYS:
+        p = (coins.get(k) or {}).get("price")
+        if p:
+            eth = float(p)
+            break
+    px = {}
+    for t in tokens:
+        p = (coins.get("ethereum:" + t) or {}).get("price")
+        if p:
+            px[t] = float(p)
+    return eth, px
 
 
 def step(state):
     t0 = time.time()
-    err = 0
-    dec = state.setdefault("decimals", {})
-    if len(dec) > MAX_DEC_CACHE:
-        dec.clear()
-        dec[WETH] = 18
+    errors = 0
+    rpc = RPC()
+    dec_cache = state.setdefault("decimals", {})
+    seen = state.setdefault("seen_tx", [])
+    seen_set = set(seen[-4000:])
 
     try:
-        head = int(rpc("eth_blockNumber", []), 16)
+        head = int(rpc.call("eth_blockNumber", []), 16)
     except Exception:
-        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 1,
-                "earners": [], "note": "head_failed"}
+        return {
+            "errors": 1, "opportunities": 0, "est_net_usd": 0.0, "positive": 0,
+            "earners": [], "note": "eth_blockNumber failed",
+        }
 
-    start = max(0, head - WINDOW_BLOCKS + 1)
-    txmap = {}
-    ts_first = None
-    ts_last = None
-    for n in range(start, head + 1):
-        if time.time() - t0 > T_BLOCK_CUT:
+    first = max(1, head - BLOCKS + 1)
+    blocks = {}
+    senders = {}
+    scanned = 0
+    senders_seen = set()
+
+    for n in range(first, head + 1):
+        if time.time() - t0 > TIME_BUDGET_SEC * 0.5:
             break
         try:
-            b = rpc("eth_getBlockByNumber", [hex(n), True], timeout=10)
+            b = rpc.call("eth_getBlockByNumber", [hex(n), True])
         except Exception:
-            err += 1
+            errors += 1
             continue
-        if not isinstance(b, dict):
+        if not b:
             continue
-        try:
-            ts = int(b.get("timestamp") or "0x0", 16)
-        except Exception:
-            ts = 0
-        if ts:
-            if ts_first is None:
-                ts_first = ts
-            ts_last = ts
+        blocks[n] = int(b["timestamp"], 16)
         for tx in b.get("transactions") or []:
-            if not isinstance(tx, dict):
-                continue
-            to = tx.get("to")
-            inp = tx.get("input") or tx.get("data") or "0x"
+            scanned += 1
             frm = (tx.get("from") or "").lower()
+            if not frm:
+                continue
+            senders_seen.add(frm)
             h = (tx.get("hash") or "").lower()
-            if not to or not h or not frm or frm == ZERO:
+            if not h or h in seen_set:
                 continue
-            if not isinstance(inp, str) or len(inp) < 10:
-                continue
-            txmap[h] = tx
+            senders.setdefault(frm, []).append(tx)
 
-    by_sender = {}
-    for h, tx in txmap.items():
-        by_sender.setdefault((tx.get("from") or "").lower(), []).append(h)
+    window_sec = (max(blocks.values()) - min(blocks.values())) if len(blocks) >= 2 else 0
 
-    cands = []
-    for frm, hs in by_sender.items():
-        c = len(hs)
-        if c < MIN_WINDOW_COUNT or c > MAX_SENDER_COUNT:
-            continue
-        cands.append((c, frm, hs))
-    cands.sort(key=lambda x: (-x[0], x[1]))
-    cands = cands[:MAX_SENDERS]
+    repeat = sorted(
+        ((a, t) for a, t in senders.items() if len(t) >= 2),
+        key=lambda x: (-len(x[1]), x[0]),
+    )[:MAX_SENDERS]
 
-    sampled = []
-    for c, frm, hs in cands:
-        for h in hs[:TX_PER_SENDER]:
-            sampled.append((c, frm, h))
+    receipts_read = 0
+    measured = 0
+    sender_data = {}
+    tokens_all = set()
 
-    receipts = {}
-    for c, frm, h in sampled:
-        if time.time() - t0 > T_RECV_CUT:
+    for addr, txs in repeat:
+        if receipts_read >= MAX_RECEIPTS or time.time() - t0 > TIME_BUDGET_SEC:
             break
-        try:
-            rc = rpc("eth_getTransactionReceipt", [h], timeout=8)
-        except Exception:
-            err += 1
-            continue
-        if isinstance(rc, dict):
-            receipts[h] = rc
-
-    per_sender = {}
-    for c, frm, h in sampled:
-        rc = receipts.get(h)
-        tx = txmap.get(h)
-        if not rc or not tx:
-            continue
-        deltas = {}
-        native_in = 0
-        for lg in rc.get("logs") or []:
-            tp = lg.get("topics") or []
-            if len(tp) < 3:
+        txs = sorted(
+            txs,
+            key=lambda t: (int(t.get("blockNumber") or "0x0", 16),
+                           int(t.get("transactionIndex") or "0x0", 16)),
+        )
+        sd = {
+            "in": {}, "out": {}, "gas_wei": 0, "value_wei": 0, "n": 0, "failed": 0,
+            "blocks": set(), "hashes": [], "to": {}, "sel": {},
+        }
+        for tx in txs:
+            if receipts_read >= MAX_RECEIPTS or time.time() - t0 > TIME_BUDGET_SEC:
+                break
+            h = tx.get("hash") or ""
+            try:
+                rc = rpc.call("eth_getTransactionReceipt", [h])
+            except Exception:
+                errors += 1
                 continue
-            topic = (tp[0] or "").lower()
-            token = (lg.get("address") or "").lower()
-            if topic == TRANSFER:
-                f = "0x" + (tp[1] or "")[-40:].lower()
-                t = "0x" + (tp[2] or "")[-40:].lower()
-                try:
-                    val = int(lg.get("data") or "0x0", 16)
-                except Exception:
-                    continue
-                if val == 0:
-                    continue
-                if f == frm:
-                    deltas[token] = deltas.get(token, 0) - val
-                if t == frm:
-                    deltas[token] = deltas.get(token, 0) + val
-            elif topic == WITHDRAWAL and token == WETH:
-                f = "0x" + (tp[1] or "")[-40:].lower()
-                if f == frm:
-                    try:
-                        native_in += int(lg.get("data") or "0x0", 16)
-                    except Exception:
-                        pass
-        rec = per_sender.setdefault(frm, {"window_count": c, "items": [], "to": {}, "sel": {}})
-        to = (tx.get("to") or "").lower()
-        sel = ((tx.get("input") or tx.get("data") or "0x")[:10]).lower()
-        rec["to"][to] = rec["to"].get(to, 0) + 1
-        rec["sel"][sel] = rec["sel"].get(sel, 0) + 1
-        try:
-            value_wei = int(tx.get("value") or "0x0", 16)
+            receipts_read += 1
+            measured += 1
+            sd["n"] += 1
+            sd["hashes"].append(h)
+            to = (tx.get("to") or "").lower()
+            sd["to"][to] = sd["to"].get(to, 0) + 1
+            sel = (tx.get("input") or "0x")[:10].lower()
+            sd["sel"][sel] = sd["sel"].get(sel, 0) + 1
             gas_used = int(rc.get("gasUsed") or "0x0", 16)
             gas_price = int(rc.get("effectiveGasPrice") or tx.get("gasPrice") or "0x0", 16)
-        except Exception:
-            value_wei = gas_used = gas_price = 0
-        rec["items"].append({"hash": h, "deltas": deltas, "native_in": native_in,
-                             "value_wei": value_wei, "gas_used": gas_used, "gas_price": gas_price})
-
-    tokens_needed = set()
-    for rec in per_sender.values():
-        for it in rec["items"]:
-            tokens_needed.update(t for t, v in it["deltas"].items() if v != 0)
-
-    fetched = 0
-    for tok in sorted(tokens_needed) + [WETH]:
-        if tok in dec:
-            continue
-        if fetched >= MAX_DEC_FETCH or time.time() - t0 > T_DEC_CUT:
-            break
-        fetched += 1
-        try:
-            res = rpc("eth_call", [{"to": tok, "data": SEL_DECIMALS}, "latest"], timeout=5)
-            d = int(res, 16) if res and res != "0x" else -1
-            if not (0 <= d <= 36):
-                d = -1
-        except Exception:
-            err += 1
-            d = -1
-        dec[tok] = d
-
-    prices = get_prices(tokens_needed | {WETH})
-    eth_usd = prices.get(WETH)
-    if not eth_usd:
-        err += 1
-        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": err,
-                "earners": [],
-                "latest": {"chain": CHAIN, "head": head, "block_from": start,
-                           "note": "no_eth_price", "elapsed_sec": round(time.time() - t0, 2)}}
-
-    if ts_first and ts_last and ts_last > ts_first:
-        window_sec = float(ts_last - ts_first)
-    else:
-        window_sec = WINDOW_BLOCKS * BLOCK_SEC
-    if window_sec < 1.0:
-        window_sec = WINDOW_BLOCKS * BLOCK_SEC
-
-    earners = []
-    measured_txs = 0
-    unpriced_txs = 0
-    unmeasured_senders = 0
-    dropped_over_cap = 0
-    for frm, rec in per_sender.items():
-        if rec["window_count"] < MIN_WINDOW_COUNT:
-            continue
-        profits = []
-        gas_usds = []
-        bad = 0
-        for it in rec["items"]:
-            usd = 0.0
-            bad_tx = False
-            for tok, raw in it["deltas"].items():
-                if raw == 0:
-                    continue
-                d = dec.get(tok, -1)
-                p = prices.get(tok)
-                if d is None or d < 0 or p is None:
-                    bad_tx = True
-                    continue
-                usd += (raw / float(10 ** d)) * p
-            if bad_tx:
-                bad += 1
+            sd["gas_wei"] += gas_used * gas_price
+            try:
+                sd["value_wei"] += int(tx.get("value") or "0x0", 16)
+            except Exception:
+                pass
+            try:
+                sd["blocks"].add(int(tx.get("blockNumber") or "0x0", 16))
+            except Exception:
+                pass
+            if rc.get("status") != "0x1":
+                sd["failed"] += 1
                 continue
-            gas_usd = (it["gas_used"] * it["gas_price"] / 1e18) * eth_usd
-            usd -= (it["value_wei"] / 1e18) * eth_usd
-            usd += (it["native_in"] / 1e18) * eth_usd
-            usd -= gas_usd
-            profits.append(usd)
-            gas_usds.append(gas_usd)
-        if bad or not profits or len(profits) != len(rec["items"]):
-            unpriced_txs += bad
-            unmeasured_senders += 1
+            for lg in rc.get("logs") or []:
+                tp = lg.get("topics") or []
+                if len(tp) != 3 or (tp[0] or "").lower() != TRANSFER:
+                    continue
+                token = (lg.get("address") or "").lower()
+                if not token:
+                    continue
+                f = "0x" + (tp[1] or "")[-40:].lower()
+                t = "0x" + (tp[2] or "")[-40:].lower()
+                data = lg.get("data") or "0x0"
+                if data in ("0x", ""):
+                    continue
+                try:
+                    val = int(data, 16)
+                except Exception:
+                    continue
+                if val <= 0:
+                    continue
+                if f == addr:
+                    sd["out"][token] = sd["out"].get(token, 0) + val
+                    tokens_all.add(token)
+                if t == addr:
+                    sd["in"][token] = sd["in"].get(token, 0) + val
+                    tokens_all.add(token)
+        sender_data[addr] = sd
+
+    for token in sorted(tokens_all):
+        if token in dec_cache:
             continue
-        measured_txs += len(profits)
-        sum_profit = sum(profits)
-        if sum_profit <= 0:
+        try:
+            res = rpc.call("eth_call", [{"to": token, "data": "0x313ce567"}, "latest"])
+            v = int(res, 16) if res and res != "0x" else -1
+            if v < 0 or v > 36:
+                v = -1
+        except Exception:
+            v = -1
+            errors += 1
+        dec_cache[token] = v
+
+    eth_price, prices = None, {}
+    try:
+        eth_price, prices = _prices(tokens_all)
+    except Exception:
+        errors += 1
+
+    bal_pairs = 0
+    native_measured = 0
+    for addr, sd in sender_data.items():
+        sd["native_delta_wei"] = None
+        if not sd["blocks"] or time.time() - t0 > TIME_BUDGET_SEC:
             continue
-        mean_profit = sum_profit / len(profits)
-        count_24h = int(round(rec["window_count"] * 86400.0 / window_sec))
-        est_24h = mean_profit * count_24h
-        if est_24h > MAX_DAY_USD:
-            dropped_over_cap += 1
-            unmeasured_senders += 1
+        delta = 0
+        ok = True
+        for bn in sorted(sd["blocks"]):
+            if bal_pairs >= MAX_BAL_PAIRS:
+                ok = False
+                break
+            try:
+                b1 = int(rpc.call("eth_getBalance", [addr, hex(bn - 1)]), 16)
+                b2 = int(rpc.call("eth_getBalance", [addr, hex(bn)]), 16)
+                bal_pairs += 1
+                delta += b2 - b1
+            except Exception:
+                errors += 1
+                ok = False
+                break
+        if ok:
+            sd["native_delta_wei"] = delta
+            native_measured += 1
+
+    verified_txs = 0
+    verified_senders = 0
+    pos_senders = 0
+    unpriced_txs = 0
+    mismatch_txs = 0
+    native_unmeasured_txs = 0
+    failed_txs = sum(sd["failed"] for sd in sender_data.values())
+    earners = []
+    observed_total = 0.0
+
+    for addr, sd in sender_data.items():
+        if sd["n"] == 0 or sd["failed"] == sd["n"]:
             continue
-        top_to = max(rec["to"].items(), key=lambda kv: (kv[1], kv[0]))[0]
-        top_sel = max(rec["sel"].items(), key=lambda kv: (kv[1], kv[0]))[0]
+        if sd.get("native_delta_wei") is None:
+            native_unmeasured_txs += sd["n"]
+            continue
+        if eth_price is None:
+            unpriced_txs += sd["n"]
+            continue
+        ok = True
+        in_usd = 0.0
+        out_usd = 0.0
+        for token, raw in sd["in"].items():
+            d = dec_cache.get(token, -1)
+            p = prices.get(token)
+            if d is None or d < 0 or p is None:
+                ok = False
+                break
+            in_usd += raw / (10.0 ** d) * p
+        if ok:
+            for token, raw in sd["out"].items():
+                d = dec_cache.get(token, -1)
+                p = prices.get(token)
+                if d is None or d < 0 or p is None:
+                    ok = False
+                    break
+                out_usd += raw / (10.0 ** d) * p
+        if not ok:
+            unpriced_txs += sd["n"]
+            continue
+        expected = -(sd["value_wei"] + sd["gas_wei"])
+        if sd["native_delta_wei"] != expected:
+            mismatch_txs += sd["n"]
+            continue
+        verified_txs += sd["n"]
+        verified_senders += 1
+        gas_usd = sd["gas_wei"] / 1e18 * eth_price
+        native_usd = sd["native_delta_wei"] / 1e18 * eth_price
+        net = in_usd - out_usd + native_usd
+        if net <= MIN_PROFIT_USD:
+            continue
+        pos_senders += 1
+        observed_total += net
+        main_to = max(sd["to"].items(), key=lambda kv: kv[1])[0] if sd["to"] else ""
+        main_sel = max(sd["sel"].items(), key=lambda kv: kv[1])[0] if sd["sel"] else ""
         earners.append({
-            "chain": CHAIN,
-            "address": frm,
-            "contract": top_to,
-            "method": ("selector %s を %s に送る。収支＝receipt の Transfer ログ×decimals 照合済みの DefiLlama "
-                       "実価格 − 送付ネイティブ − 実ガス（+ WETH Withdrawal のネイティブ受取）。窓 %d ブロックで %d 回"
-                       % (top_sel, top_to, WINDOW_BLOCKS, rec["window_count"])),
-            "count_24h": count_24h,
-            "est_profit_usd_24h": round(est_24h, 4),
-            "gas_usd_avg": round(sum(gas_usds) / len(gas_usds), 8),
+            "chain": "ethereum",
+            "address": addr,
+            "contract": main_to,
+            "selector": main_sel,
+            "method": ("repeat sender %d txs: 支払側/受取側 Transfer × DefiLlama 実価格 + "
+                       "ネイティブ残高差分 − ガス（照合済み・日換算なし）; to %s selector %s"
+                       % (sd["n"], main_to, main_sel)),
+            "count_24h": sd["n"],
+            "est_profit_usd_24h": round(net, 4),
+            "gas_usd_avg": round(gas_usd / sd["n"], 6) if sd["n"] else 0.0,
             "speed_race": "unknown",
-            "evidence_tx": [it["hash"] for it in rec["items"]][:5],
-            "role": "from",
-            "selector": top_sel,
-            "count_window": len(profits),
-            "window_txs": rec["window_count"],
-            "positive_window": sum(1 for p in profits if p > 0),
-            "profit_window_usd": round(sum_profit, 4),
-            "window_blocks": WINDOW_BLOCKS,
-            "window_sec": round(window_sec, 1),
+            "evidence_tx": sd["hashes"][:3],
+            "window_sec": int(window_sec),
         })
 
-    earners.sort(key=lambda e: (-e["est_profit_usd_24h"], e["address"]))
+    earners.sort(key=lambda e: -e["est_profit_usd_24h"])
     earners = earners[:10]
-    est_sum = round(sum(e["est_profit_usd_24h"] for e in earners), 4)
+
+    for sd in sender_data.values():
+        for h in sd["hashes"]:
+            hl = h.lower()
+            if hl and hl not in seen_set:
+                seen.append(hl)
+                seen_set.add(hl)
+    state["seen_tx"] = seen[-4000:]
+    state["decimals"] = dec_cache
+
+    day = time.strftime("%Y-%m-%d", time.gmtime(time.time() + 9 * 3600))
+    dkeys = state.setdefault("day_keys", [])
+    dset = set(dkeys[-5000:])
+    by_day = state.setdefault("by_day_jst", {})
+    for e in earners:
+        key = "%s|%s|%s|%s" % (day, e["address"], e["contract"], e["selector"])
+        if key not in dset:
+            dset.add(key)
+            dkeys.append(key)
+            by_day[day] = by_day.get(day, 0) + 1
+    state["day_keys"] = dkeys[-5000:]
+    state["by_day_jst"] = dict(list(by_day.items())[-14:])
+
     return {
-        "opportunities": len(earners),
-        "est_net_usd": est_sum,
-        "positive": sum(1 for e in earners if e["est_profit_usd_24h"] > 0),
-        "errors": err,
+        "errors": errors,
+        "opportunities": pos_senders,
+        "est_net_usd": 0.0,
+        "positive": 0,
+        "chain": "ethereum",
+        "head": head,
+        "block_from": first,
+        "blocks_scanned": len(blocks),
+        "window_sec": int(window_sec),
+        "scanned_txs": scanned,
+        "senders_seen": len(senders_seen),
+        "repeat_senders": len(repeat),
+        "receipts_read": receipts_read,
+        "measured_txs": measured,
+        "verified_txs": verified_txs,
+        "verified_senders": verified_senders,
+        "pos_senders": pos_senders,
+        "unpriced_txs": unpriced_txs,
+        "native_mismatch_txs": mismatch_txs,
+        "native_unmeasured_txs": native_unmeasured_txs,
+        "failed_txs": failed_txs,
+        "native_delta_measured": native_measured,
+        "observed_net_usd_window": round(observed_total, 4),
+        "earners_count": len(earners),
         "earners": earners,
-        "latest": {
-            "chain": CHAIN,
-            "head": head,
-            "block_from": start,
-            "blocks_scanned": head - start + 1,
-            "window_sec": round(window_sec, 1),
-            "scanned_txs": len(txmap),
-            "senders_seen": len(by_sender),
-            "repeat_senders": len(cands),
-            "receipts_read": len(receipts),
-            "measured_txs": measured_txs,
-            "unpriced_txs": unpriced_txs,
-            "unmeasured_senders": unmeasured_senders,
-            "dropped_over_day_cap": dropped_over_cap,
-            "earners_found": len(earners),
-            "decimals_cached": len(dec),
-            "elapsed_sec": round(time.time() - t0, 2),
-        },
+        "opportunities_by_day_jst": state["by_day_jst"],
+        "decimals_cached": len(dec_cache),
+        "rpc_calls": rpc.calls,
+        "note": "earner profits are observed (not our score); est_net_usd stays 0; no 24h scaling",
+        "elapsed_sec": round(time.time() - t0, 2),
     }
