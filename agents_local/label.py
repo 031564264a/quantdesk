@@ -51,6 +51,8 @@ def ask(url, model, text):
     s = re.sub(r"<think>.*?</think>", "", s, flags=re.S)
     m = re.search(r"\{.*\}", s, re.S)
     d = json.loads(m.group(0)) if m else {}
+    if d.get("type") not in CHOICES["type"]:
+        raise ValueError("bad_output")   # 12-15 20:30：8B は 63 件中 11 件で空・壊れた文を返した。ラベルにせず次の回に回す
     return {k: (d.get(k) if d.get(k) in v else "unknown" if "unknown" in v else "other") for k, v in CHOICES.items()}
 
 
@@ -86,7 +88,7 @@ def main():
             done += 1
         except Exception as e:  # noqa: BLE001
             errors.append(f"{d.name}: {type(e).__name__}: {str(e)[:120]}")
-            if len(errors) >= 3:
+            if len(errors) >= 10:
                 break
     OUT.write_text(json.dumps({"updated": int(time.time()), "model": c.get("model"), "labeled_now": done,
                                "errors": errors, "units": labels}, ensure_ascii=False, indent=1))
