@@ -1,4 +1,4 @@
-# filecoin 0xff000000000000000000000000000000003b355b（scout: ds_scout_chain_access、2026-12-15 13:34 JST 更新）
+# filecoin 0xff000000000000000000000000000000003b355b（scout: ds_scout_chain_access、2026-12-15 13:37 JST 更新）
 
 - 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x0389879e0156033202c44bf784ac18fc02edee4f）
 - 直近24時間：1 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
