@@ -1,0 +1,29 @@
+name: ds_scout_thin_backrun_base
+kind: scout
+template: thin-pool-backrun
+chain: base
+interval_sec: 900
+enabled: true
+why: |
+  Base の Swap ログを research レーンで読み、同一ブロック・同一プールの逆方向 Swap（thin-pool backrun）を
+  行った送信者の実測純益を推定する。型の根拠は notes/sources/nomipoyo.md、稼ぎ手の実例は
+  notes/earners/ethereum-0x0c8c5891.md・bsc-0x29969301.md（thin-pool backrun）。
+expectation:
+  expect: |
+    Base の Swap ログから同一ブロック・同一プールの逆方向 Swap（バックラン）を検出し、
+    1 回ごとの推定純益と earners 上位 10 件を返す。est_profit_usd_24h > 0 のアドレスが 1 件以上出る。
+  good_sign: |
+    priced_txs >= 10 かつ earners に est_profit_usd_24h > 0 が 1 件以上（u_earner_verify に渡す候補）。
+  bad_sign: |
+    3 runs 連続で candidate_txs == 0、または priced_txs / processed_txs < 0.5、
+    または errors が 3 runs 連続で 3 以上。
+  waiting_for: |
+    初回 3 runs の実測（swap_logs・candidate_txs・priced_txs・earners 上位の est_profit_usd_24h）。
+  compare_metrics:
+    - swap_logs
+    - candidate_txs
+    - processed_txs
+    - priced_txs
+    - est_net_usd
+    - positive
+    - earners_top_est_profit_usd_24h
