@@ -262,6 +262,13 @@ def run(ask, llm_name):
         card, tpl = pick_card()
         if not card:
             return False
+        # 12-16 06:50：型が公式の配置（known_routers）を持っていれば LLM を呼ばずに埋める（速く・費用 0・推測が入らない）。確認と再現は同じ
+        kr = (tpl.get("known_routers") or {}).get(card.get("chain") or "")
+        if kr and card["template"] == "liq_aave_fork":
+            cur = load(ROOT / tpl["target_file"], {}) or {}
+            taken = set(cur) | set(load_chains_taken())
+            key = card["chain"] if card["chain"] not in taken else f"{card['chain']}@{card['market']}"
+            return _apply(card, tpl, {"kind": "fill", "key": key, "entry": {"router": kr}, "why": "公式の配置一覧"}, "auto")
         text = prompt(card, tpl)
         log({"card": card["id"], "llm": llm_name, "result": "claimed", "context_chars": len(text), "context_pages": prompt.used})
         try:
@@ -269,36 +276,48 @@ def run(ask, llm_name):
         except Exception as ex:  # noqa: BLE001
             log({"card": card["id"], "llm": llm_name, "result": "error", "reason": str(ex)[:200]})
             raise
-        if out.get("kind") != "fill":
-            log({"card": card["id"], "llm": llm_name, "result": "skip", "reason": str(out.get("why", ""))[:200]})
-            return True
-        key = str(out.get("key") or card["chain"])
-        check, replay = CHECKS[card["template"]]
-        problems, entry = check(card, key, out.get("entry") or {})
-        tf = ROOT / tpl["target_file"]
-        cur = load(tf, {}) or {}
-        if key in cur:
-            problems.append(f"{key} は既に {tpl['target_file']} にある")
-        if problems:
-            log({"card": card["id"], "llm": llm_name, "result": "rejected", "reason": problems[:5], "entry": entry})
-            return True
-        rp = replay(card, key, entry)
-        entry["replay"] = [{k: x.get(k) for k in ("tx", "result", "route")} for x in rp]
-        if rp and all(x["result"] == "revert" for x in rp):
-            log({"card": card["id"], "llm": llm_name, "result": "rejected", "reason": ["証拠の清算を直前のブロックで再現できない（全部リバート）"],
-                 "replay": rp})
-            return True
-        git("pull", "-q", "--rebase", "origin", "main")
-        cur = load(tf, {}) or {}
-        cur[key] = entry
-        tf.write_text(json.dumps(cur, indent=1) + "\n")
-        git("add", str(tf))
-        git("-c", f"user.name={llm_name} card filler", "-c", "user.email=cardfill@quantdesk.local", "commit", "-qm",
-            f"earn/{llm_name}: {card['id']} を {tpl['target_file']} に（再現 {[x['result'] for x in rp] or '証拠なし'}）")
-        p = git("push", "-q", "origin", "HEAD:main")
-        if p.returncode != 0:
-            git("pull", "-q", "--rebase", "origin", "main")
-            p = git("push", "-q", "origin", "HEAD:main")
-        log({"card": card["id"], "llm": llm_name, "result": "pushed" if p.returncode == 0 else "push_failed", "key": key,
-             "replay": [x["result"] for x in rp]})
+        return _apply(card, tpl, out, llm_name)
+
+
+def load_chains_taken():
+    """liq_flash_l2 の CHAINS に既にあるチェーン名（targets.json のキーと重ねない）。"""
+    try:
+        return list(lfl2().CHAINS)
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def _apply(card, tpl, out, llm_name):
+    if out.get("kind") != "fill":
+        log({"card": card["id"], "llm": llm_name, "result": "skip", "reason": str(out.get("why", ""))[:200]})
         return True
+    key = str(out.get("key") or card["chain"])
+    check, replay = CHECKS[card["template"]]
+    problems, entry = check(card, key, out.get("entry") or {})
+    tf = ROOT / tpl["target_file"]
+    cur = load(tf, {}) or {}
+    if key in cur:
+        problems.append(f"{key} は既に {tpl['target_file']} にある")
+    if problems:
+        log({"card": card["id"], "llm": llm_name, "result": "rejected", "reason": problems[:5], "entry": entry})
+        return True
+    rp = replay(card, key, entry)
+    entry["replay"] = [{k: x.get(k) for k in ("tx", "result", "route")} for x in rp]
+    if rp and all(x["result"] == "revert" for x in rp):
+        log({"card": card["id"], "llm": llm_name, "result": "rejected", "reason": ["証拠の清算を直前のブロックで再現できない（全部リバート）"],
+             "replay": rp})
+        return True
+    git("pull", "-q", "--rebase", "origin", "main")
+    cur = load(tf, {}) or {}
+    cur[key] = entry
+    tf.write_text(json.dumps(cur, indent=1) + "\n")
+    git("add", str(tf))
+    git("-c", f"user.name={llm_name} card filler", "-c", "user.email=cardfill@quantdesk.local", "commit", "-qm",
+        f"earn/{llm_name}: {card['id']} を {tpl['target_file']} に（再現 {[x['result'] for x in rp] or '証拠なし'}）")
+    p = git("push", "-q", "origin", "HEAD:main")
+    if p.returncode != 0:
+        git("pull", "-q", "--rebase", "origin", "main")
+        p = git("push", "-q", "origin", "HEAD:main")
+    log({"card": card["id"], "llm": llm_name, "result": "pushed" if p.returncode == 0 else "push_failed", "key": key,
+         "replay": [x["result"] for x in rp]})
+    return True

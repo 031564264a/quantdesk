@@ -139,10 +139,12 @@ def cards(mrows, b, registry):
     allowed = live_chains()
     att = builder_attempts()
     out = []
+    # 12-16 06:50 オーナー指示「チェーンを増やして」：狙う市場（点数の上位）だけでなく、清算が 1 件以上あった Aave 系の市場はすべてカードにする
+    # （試し打ちに足して、本当に取れるかを eth_call で確かめる方が、点数で選ぶより確か）。並びは点数順＝作り手が上から当てはめる。
     for r in mrows:
-        if not r["target"] or not r["addr"]:
+        if not r["addr"] or not (r["target"] or (r["kind"] == "aave" and r["count_24h"] >= 1)):
             continue
-        tpl = "liq_aave_fork" if r["kind"] == "aave" else "liq_morpho"
+        tpl = {"aave": "liq_aave_fork", "aave2": "liq_aave_v2"}.get(r["kind"], "liq_morpho")
         cid = f"{tpl}:{r['market']}"
         a = att.get(cid, {})
         if tpl == "liq_aave_fork" and (r["chain"], r["addr"].lower()) in covered:

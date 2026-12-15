@@ -20,11 +20,12 @@ GAS_CAP_USD = 1.0  # デプロイ 1 回のガス代の上限（L2 なら通常 0
 
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] not in bot.CHAINS:
-        raise SystemExit(f"使い方: deploy_contract.py <{'|'.join(bot.CHAINS)}> [--send]")
+    chains = {**bot.CHAINS, **bot.load_targets()}   # 12-16：targets.json で足した市場（Scroll・Optimism など）にも出せる
+    if len(sys.argv) < 2 or sys.argv[1] not in chains:
+        raise SystemExit(f"使い方: deploy_contract.py <{'|'.join(chains)}> [--send]")
     chain, send = sys.argv[1], "--send" in sys.argv
     bot.RELAY = "http://127.0.0.1:8545/live/"
-    c = bot.CHAINS[chain]
+    c = chains[chain]
     if bot.KILL.exists():
         raise SystemExit("停止スイッチ /etc/quantdesk/KILL がある")
     code = bot.ART["bytecode"] + encode(["address", "address", "address"], [bot.OWNER, c["pool"], c["router"]]).hex()
