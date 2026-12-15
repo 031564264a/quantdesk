@@ -36,7 +36,9 @@ PLAN_CODES = {401, 403, 404, -32601}
 # 2026-12-14 12:50 JST：古いブロック（過去の状態・過去のログ）を断る提供元も同じ扱いにする。Base の keyless 提供元は
 # 「most recent 10000 blocks only」で断り、liq_paper_euler の Base は借り手を 3 人しか見つけられなかった。
 # u_liq_missed の「何秒前から清算できたか」（過去ブロックの eth_call）も同じ理由で読めない。413（要求が大きすぎる）も別の提供元へ。
-REQUEST_SHAPE_ERR = re.compile(r"specify an address|archive requests? require|personal token|most recent \d+ blocks|"
+# 2026-12-16 05:20 JST（P57）：Scroll の一部提供元は address を入れた filter にも「missing required field 'address'」を返す
+# （cx_scroll_liquidator_mirror は 04:20 に address を入れた後も同じ文言で errors 13→15）。同じく別の提供元へ回す。
+REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'address'|archive requests? require|personal token|most recent \d+ blocks|"
                                r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
                                r"header not found|payload too large", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}

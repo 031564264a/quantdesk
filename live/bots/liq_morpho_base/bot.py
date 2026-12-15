@@ -37,7 +37,10 @@ LANE = "live" if MODE == "send" else "paper"
 CHAIN = "base"
 CHAIN_ID = 8453
 RELAY = f"http://127.0.0.1:8545/{LANE}/{CHAIN}"
-LOG_LAG = 5               # 他人の清算ログは最新から 5 ブロック（約 10 秒）手前まで読む（P54）
+LOG_LAG = 60              # 他人の清算ログは最新から 60 ブロック（約 2 分）手前まで読む（P54）。
+# 12-16 05:20 Opus（P54 の 2 回目）：LOG_LAG 5 では liqs_seen 8／9,447 ブロック（u_liq_missed は Morpho Base 24h 122 件＝約 1 件／700 ブロック）。
+# 中継の提供元は最大 90 ブロック遅れ（last_error「beyond the latest block … of this node」）、遅れた提供元は空を返して範囲を飛ばす。
+# 測定と copy_route 用なので 2 分遅れで困らない。
 HDR = {"X-QD-Caller": NAME, "X-QD-Fresh": "1"}
 KILL = Path("/etc/quantdesk/KILL")
 API = "https://api.morpho.org/graphql"
