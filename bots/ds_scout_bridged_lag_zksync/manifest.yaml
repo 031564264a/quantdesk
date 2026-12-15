@@ -1,0 +1,14 @@
+name: ds_scout_bridged_lag_zksync
+kind: scout
+template: bridged-asset-lag
+chains: [zksync]
+interval_sec: 900
+enabled: true
+rpc_lane: research
+caller: ds_scout_bridged_lag_zksync
+expectation:
+  target: "zkSync で 0x0 mint（ブリッジ）された資産の tx から、窓内で反復して純益を出す送信者を見つけ notes/earners に書く"
+  good_sign: "priced_txs >= 5 かつ count_window >= 2 の earner が 1 件以上、est_profit_usd_window > 0"
+  bad_sign: "mint_logs == 0 が 3 run 連続、または priced_txs == 0 が 3 run 連続、または errors が runs の半分超"
+  waiting_for: "中継 research/zksync で 0x0 mint の Transfer と同窓の Transfer/Swap ログ・receipt・DefiLlama 実価格が取れること"
+  compare_before_after: ["mint_logs", "minted_tokens", "candidate_txs", "processed_txs", "priced_txs", "unpriced_txs", "failed_txs", "earners", "errors", "elapsed_sec"]
