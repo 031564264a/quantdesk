@@ -1,0 +1,21 @@
+name: cx_optimism_pool_competitors
+kind: scout
+mode: paper
+template: bot-tx-forensics
+chain: optimism
+interval_sec: 600
+enabled: true
+earner_evidence:
+  note: notes/earners/optimism-0x838113a7.md
+  address: '0x838113a7b9109e04f1c0116f689eabc95b7b9ca9'
+  selector: '0x310b2c63'
+  verdict: plausible
+  verified_24h_usd: 350.06
+pool: '0xc1738d90e2e26c35784a0d3e3d8a9f795074bca4'
+exclude_seed_target: true
+max_observed_outflow_usd: 300
+min_priced_txs: 10
+min_positive_share: 0.7
+accounting: observed_competitor_only
+execution: disabled
+simulation: requires_verified_own_calldata
