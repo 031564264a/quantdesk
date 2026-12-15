@@ -17,7 +17,13 @@ i=$(( ($(date +%s) / 600) % N ))
 case "${NAMES[$i]}" in
   gemini)     DM=gemini-2.5-flash ;;
   groq)       DM=openai/gpt-oss-120b ;;
-  openrouter) DM=meta-llama/llama-3.3-70b-instruct:free ;;
+  openrouter)
+    # 12-15 21:51 オーナー指示「OpenRouter も bot 作成に参加」：その時点で無料（:free）の DeepSeek を選ぶ（無料のモデルは時期で入れ替わる）。
+    # 無ければ無料の大きいモデル。無料枠はクレジット未購入で 1 日 50 回なので、OpenRouter の回は 30 分に 1 回・1 周だけ。
+    [ $(( 10#$(date +%M) / 10 % 3 )) -ne 0 ] && { echo "OpenRouter は 30 分に 1 回（無料枠 1 日 50 回）"; exit 0; }
+    DM=$(curl -s -m 15 https://openrouter.ai/api/v1/models | jq -r '[.data[] | select(.id|endswith(":free")) | .id] as $f
+      | ([$f[] | select(test("deepseek")) | select(test("distill|qwen|llama|zero")|not)] + [$f[] | select(test("qwen3-coder|gpt-oss-120b|deepseek"))] + ["meta-llama/llama-3.3-70b-instruct:free"])[0]')
+    export DS_ROUNDS=1 ;;
 esac
 export DS_LLM_NAME="${NAMES[$i]}" DS_API_URL="${URLS[$i]}" DS_MODEL="${MODELS[$i]:-$DM}" DS_API_KEY="${KEYS[$i]}" DS_MAX_TOKENS="${MAXT[$i]}"
 export DS_ROUNDS=${DS_ROUNDS:-2}

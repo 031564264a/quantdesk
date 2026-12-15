@@ -19,3 +19,8 @@
 ## 2026-12-15 21:43 手元 LLM に bot を作らせない
 - オーナー：「llm に bot は作らせないで」
 - 対応：agents_ds/run_builder.sh を冒頭で終了させる（作り手 agents_ds は停止。有料 DeepSeek API にも戻さない）。手元 LLM はラベル付けなどの worker だけ続ける。作り手は Codex だけ。
+
+## 2026-12-15 21:51 OpenRouter を作り手に加える・手元 LLM は作らない
+- オーナー：「OpenRouter も bot 作成に参加するようにしてください。pc の llm は作らせないでください」
+- 対応：agents_free/run_builder.sh の OpenRouter の回は、その時点で無料（:free）の DeepSeek を自動で選ぶ（無ければ無料の大きいモデル）。無料枠（1 日 50 回）に収めるため 30 分に 1 回・1 周。
+  鍵はオーナーが Secrets Manager quantdesk/rpc に OPENROUTER_API_KEY として入れる（AI は鍵を扱わない）。手元 LLM の作り手（agents_ds）は停止のまま。
