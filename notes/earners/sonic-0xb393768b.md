@@ -1,7 +1,7 @@
-# sonic 0xb393768b9eb173566f5cd7d46fb4f1ec1f3d52ef（scout: ds_scout_bridged_lag_sonic、2026-12-15 08:13 JST 更新）
+# sonic 0xb393768b9eb173566f5cd7d46fb4f1ec1f3d52ef（scout: ds_scout_sonic_63b7_competitors、2026-12-15 11:38 JST 更新）
 
-- 手口：bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC.e 正味増減（Transfer × DefiLlama 実価格）−ガス概算 0.0003 USD。実行者。窓 900 ブロック（呼び出し先 0x12e66c8f215ddd5d48d150c8f46ad0c6fb0f4406）
-- 直近24時間：14 回、推定利益 9909.9305 ドル、平均ガス代 0.0003 ドル
+- 手口：swap(selector 0xa026383e) を 0x5543c617… に送る競合。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス（Swap ログ topic1=router）（呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）
+- 直近24時間：6 回、推定利益 8.223 ドル、平均ガス代 0.00019 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xd06e0187f15106191bd1260a31f0821299fe044f9d10162f2a12e83bff2f8178, 0xa66d89b8b9fc8cd7b412e572d85867c0aa06d06e27ea9ebc151a0275105ded51, 0x1b5c48aef0311e6335e00491e13500e7d456874e431ff723568a53d1111b1cff, 0x8ac2e947a646ccb50962e67cea807d69c4ba9f36aa254dbe1b74a513ce60ce37, 0x8d19a3ce7688b297f368a6f8895fdeced6455d3210acf8df9a7b588f3b69fdfc
-- 出典：scout 単位 ds_scout_bridged_lag_sonic の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 証拠の取引：0x918d4eb9c0233e0833413a30b9a814dc80f5066e80c37caa05cfdd66cd495ed8
+- 出典：scout 単位 ds_scout_sonic_63b7_competitors の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
