@@ -1,0 +1,25 @@
+name: ds_scout_bridged_lag_celo_gnosis
+kind: scout
+template: bridged-asset-lag
+enabled: true
+interval_sec: 1200
+lane: research
+chains:
+  - celo
+  - gnosis
+entry: unit.py
+description: "bridged-asset-lag 型（薄いブリッジ資産プールの価格遅れ）の稼ぎ手を celo・gnosis で探す scout。Swap V2/V3 ログの送信者の ERC20 正味増減 × DefiLlama 実価格 − 送付ネイティブ − 実測ガスで推定し、earners を返す。署名・送金・割り込みはしない。"
+events:
+  - "Swap V2 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
+  - "Swap V3 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
+  - "Transfer 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+expectation:
+  metric: "earners 件数・priced_txs・u_earner_verify の plausible 数"
+  good: "earners が 1 件以上出て、positive_share>=0.6 かつ count_window>=2 のアドレスが u_earner_verify で price 付き 10 件以上・プラス 7 割以上（plausible/copyable）になる"
+  bad: "2 回連続で priced_txs 0 または earners 0、全 earners が positive_share<0.5、または errors が毎回増える"
+  wait_for: "u_earner_verify の receipt 検証と notes/earners への celo・gnosis の記録追加"
+  compare:
+    - "earners 件数（初回 0 → 次回 n）"
+    - "priced_txs / unpriced_txs / failed_txs / errors"
+    - "notes/earners の celo・gnosis の記録数（前 → 後）"
+    - "u_earner_verify の plausible 数（前 → 後）"
