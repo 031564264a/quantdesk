@@ -1,0 +1,9 @@
+[Unit]
+Description=label ds_/cx_ units with the local LLM every 30 minutes (:17, :47)
+
+[Timer]
+OnCalendar=*:17,47
+Persistent=true
+
+[Install]
+WantedBy=timers.target

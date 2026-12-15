@@ -29,6 +29,36 @@ ONLY = tuple(x for x in os.environ.get("RUNNER_ONLY_PREFIX", "").split(",") if x
 SKIP = tuple(x for x in os.environ.get("RUNNER_SKIP_PREFIX", "ds_,cx_").split(",") if x)
 WORKERS = int(os.environ.get("RUNNER_WORKERS", "8"))
 SUM_KEYS = ("opportunities", "est_net_usd", "positive", "errors")
+# 12-15 19:20 Opus（P41）：探索（scout）の単位は「他人の利益」を opportunities・est_net_usd・positive に入れていた
+# （ds_ 144 単位中 104 が positive、ds_scout_liq_venus_bsc は 2.5e167 ドル）。判定役が「こちらの paper の利益」と
+# 区別できないので、探索の単位はこの 3 つを observed_* に移す。探索でない単位でも 1 回 1 万ドル超・非有限の推定は
+# 計算の誤りとして数えず est_net_rejected に数える（live-release 1A「1 回で数万ドル以上は除く」と同じ考え）。
+OWN_KEYS = ("opportunities", "est_net_usd", "positive")
+EST_NET_MAX_PER_STEP = 10_000.0
+
+
+def is_exploration(name, unit_dir):
+    if "scout" in name:
+        return True
+    try:
+        return "exploration_only: true" in (unit_dir / "manifest.yaml").read_text()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def sanitize(name, unit_dir, res):
+    """step の戻り値を、こちらの paper の成績（OWN_KEYS）と探索・誤りの欄に分ける。"""
+    res = dict(res)
+    if is_exploration(name, unit_dir):
+        for k in OWN_KEYS:
+            if k in res:
+                res["observed_" + k] = res.pop(k)
+        return res
+    v = res.get("est_net_usd")
+    if isinstance(v, (int, float)) and (v != v or abs(v) == float("inf") or abs(v) > EST_NET_MAX_PER_STEP):
+        res.pop("est_net_usd")
+        res["est_net_rejected"] = 1
+    return res
 lock = threading.Lock()
 
 
@@ -53,6 +83,14 @@ def load_board():
             if isinstance(v, dict) and "runs" in v and k not in out:
                 out[k] = v
         d = d.get("board")
+    # P41：以前の総計の移し替え（1 回だけ）。探索の単位の OWN_KEYS を observed_* へ
+    for k, v in out.items():
+        t = v.get("totals", {})
+        if "scout" in k and not v.get("p41_migrated"):
+            for o in OWN_KEYS:
+                if o in t:
+                    t["observed_" + o] = t.pop(o)
+            v["p41_migrated"] = 1
     return out
 
 
@@ -72,13 +110,13 @@ def main():
             st = {}
         t0 = time.time()
         try:
-            res = u["mod"].step(st) or {}
+            res = sanitize(name, u["dir"], u["mod"].step(st) or {})
             statef.write_text(json.dumps(st))
             with lock:
                 sb["runs"] += 1
                 sb["fail_streak"] = 0
                 for k, v in res.items():
-                    if k in SUM_KEYS and isinstance(v, (int, float)):
+                    if (k in SUM_KEYS or k.startswith("observed_") or k == "est_net_rejected") and isinstance(v, (int, float)):
                         sb["totals"][k] = round(sb["totals"].get(k, 0) + v, 4)
                     else:
                         sb["latest"][k] = v

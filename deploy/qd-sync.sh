@@ -34,6 +34,7 @@ done
 [ -f $R/runner/scoreboard_ds.json ] && cp $R/runner/scoreboard_ds.json $R/wiki/status/runner_ds.scoreboard.json
 [ -f $R/agents_ds/builder_log.jsonl ] && tail -n 50 $R/agents_ds/builder_log.jsonl > $R/wiki/status/deepseek_builder.tail.jsonl
 [ -f $R/agents_cx/builder_log.jsonl ] && tail -n 50 $R/agents_cx/builder_log.jsonl > $R/wiki/status/codex_builder.tail.jsonl
+[ -f $R/agents_local/labels.json ] && cp $R/agents_local/labels.json $R/wiki/status/unit_labels.json
 [ -f $R/agents_gpt/judge_log.jsonl ] && tail -n 30 $R/agents_gpt/judge_log.jsonl > $R/wiki/status/codex_judge.tail.jsonl
 # DeepSeek の単位を動かす権限の無い利用者 qdbot（AWS の認証情報＝インスタンスメタデータに届かない）
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }
@@ -78,6 +79,9 @@ if [ "$OLD" != "$NEW" ]; then
   chmod -R g+rwX $R/bots $R/runner 2>/dev/null
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
 fi
+# 12-15 19:20 Opus：手元 PC の LLM（Tailscale）の url をオーナーが config/local_llm.yaml に書いたら、ラベル付けの timer を有効にする
+grep -q '^url: *"\?http' $R/config/local_llm.yaml 2>/dev/null && ! systemctl is-enabled -q qd-local-label.timer 2>/dev/null && \
+  { cp $R/deploy/qd-local-label.* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now qd-local-label.timer; echo "enabled qd-local-label.timer"; }
 # 12-15 05:55 Opus（P24 の 3 回目）：repo の deploy/qd-bot-*.service と /etc/systemd/system の中身が違えば、置き直して再起動する。
 # liq_flash_l2 の dryrun が run_dryrun.sh（鍵の取り込み）に変わったはずなのに、stats が no_key:unset（＝ラッパーを通っていない）のままだった
 for f in deploy/qd-bot-*.service; do
