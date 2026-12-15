@@ -1,0 +1,11 @@
+name: ds_scout_fantom_dex_earners
+kind: scout
+interval_sec: 900
+enabled: true
+template: thin-pool-backrun
+expectation:
+  expected: "Fantom の DEX Swap ログ（V2/V3）を直近 60 ブロック走査し、送信者の ERC20 純増×DefiLlama 実価格−送付ネイティブ−実測ガスで、24h 換算の稼ぎ手を 1 人以上見つける。"
+  good: "opportunities > 0 かつ errors == 0 で、earners に count_24h >= 2 かつ est_profit_usd_24h > 0 のアドレスが 1 件以上。"
+  bad: "errors > 0 が 3 runs 続く、または earners が空のまま 3 runs 続く。"
+  waiting: "中継 research/fantom の eth_getLogs が Swap topic を返すこと、DefiLlama の fantom トークン価格が取れること。"
+  compare_metrics: ["opportunities", "est_net_usd", "positive", "errors", "earners_count", "top_earner_est_profit_usd_24h"]
