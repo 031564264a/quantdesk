@@ -1,0 +1,20 @@
+name: ds_bridged_usdc_gap
+template: bridged-asset-lag
+enabled: true
+interval_sec: 900
+chains: [arbitrum, optimism, polygon, base, avalanche]
+what: |
+  1:1 で交換できるはずの旧版（ブリッジ版）USDC と正規 USDC の、同一チェーン・別プールの USD 価格差（bps）を測る。
+  差額 × 取れる額 − 往復手数料（片道 1bp、両側 2bp 想定）− 実測ガス（eth_gasPrice × 260k gas × ネイティブ実価格）
+  − L1 データ代 0.02 USD を推定純益とする。取れる額は浅い方のプールの 0.2%（上限 500 USD）。
+  署名・送金・割り込みはしない（paper の測定のみ）。
+source_article: notes/sources/nomipoyo.md（bridged-asset-lag 型、2026-12-14 19:53 オーナー共有）
+related_earners:
+  - notes/earners/sonic-0x63b7028a.md（ブリッジ版 USDC を含む薄いプールの反復 swap、copyable）
+  - notes/earners/sonic-0x0c56d614.md（WS/USDC.e の swap、plausible）
+expectation:
+  baseline: 新規のため前値なし。初回の evaluated（5 市場のうち両方の価格が取れた数）・best_gap_bps・errors・direct_pool の有無を notes に書く。
+  good: evaluated が 4 以上、かつ best_gap_bps が 2 bps を超える市場が 1 つ以上、または positive ≥ 1（est_net_usd > 0）。
+  bad: errors が毎回 3 以上（中継か DexScreener が取れない）、または best_gap_bps が常に 1 bps 未満（ノイズ以下で手数料に負ける）。
+  waiting_for: DexScreener の 5 チェーン応答、USDC.e/USDC の直接プールの有無と深さ、中継 paper レーンの eth_gasPrice、DefiLlama のネイティブ価格（POL は polygon-ecosystem-token、無ければ matic-network にフォールバック）。
+  compare: 前後で evaluated・best_gap_bps・opportunities・positive・est_net_usd・errors を runner の成績表 latest で比べる。
