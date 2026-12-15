@@ -18,11 +18,23 @@ case "${NAMES[$i]}" in
   gemini)     DM=gemini-2.5-flash ;;
   groq)       DM=openai/gpt-oss-120b ;;
   openrouter)
-    # 12-15 21:51 オーナー指示「OpenRouter も bot 作成に参加」：その時点で無料（:free）の DeepSeek を選ぶ（無料のモデルは時期で入れ替わる）。
-    # 無ければ無料の大きいモデル。無料枠はクレジット未購入で 1 日 50 回なので、OpenRouter の回は 30 分に 1 回・1 周だけ。
+    # 12-15 21:51 オーナー指示「OpenRouter も bot 作成に参加」、21:52「複数の無料 AI が作るように。有名な無料 AI だけ」。
+    # 有名どころ（DeepSeek・Meta Llama・Qwen・Google Gemma・OpenAI gpt-oss・Mistral）の無料（:free）モデルから、提供元ごとに1つ選び、回ごとに順番に使う。
+    # 小さいモデル（〜8B・蒸留版）は使わない。無料枠は OpenRouter のアカウント全体で 1 日 50 回なので、30 分に 1 回・1 周だけ。
     [ $(( 10#$(date +%M) / 10 % 3 )) -ne 0 ] && { echo "OpenRouter は 30 分に 1 回（無料枠 1 日 50 回）"; exit 0; }
-    DM=$(curl -s -m 15 https://openrouter.ai/api/v1/models | jq -r '[.data[] | select(.id|endswith(":free")) | .id] as $f
-      | ([$f[] | select(test("deepseek")) | select(test("distill|qwen|llama|zero")|not)] + [$f[] | select(test("qwen3-coder|gpt-oss-120b|deepseek"))] + ["meta-llama/llama-3.3-70b-instruct:free"])[0]')
+    LIST=$(curl -s -m 15 https://openrouter.ai/api/v1/models | jq -r '
+      [.data[] | select(.id|endswith(":free")) | .id
+       | select(test("^(deepseek|meta-llama|qwen|google|openai|mistralai)/"))
+       | select(test("distill|(^|[-:])(0\\.5|1|1\\.5|2|3|4|7|8|9)b([-:]|$)|nano|tiny|mini|-e[0-9]b")|not)]
+      | group_by(split("/")[0]) | map(.[0]) | .[]')
+    mapfile -t ORM <<< "$LIST"
+    if [ -n "${ORM[0]}" ]; then
+      DM=${ORM[$(( $(date +%s) / 1800 % ${#ORM[@]} ))]}
+    else
+      DM=deepseek/deepseek-chat:free
+    fi
+    MODELS[$i]=""   # 自動選択を優先（固定するときは OPENROUTER_MODEL を Secrets Manager に入れ、この行を消す）
+    NAMES[$i]="openrouter:${DM%%/*}"
     export DS_ROUNDS=1 ;;
 esac
 export DS_LLM_NAME="${NAMES[$i]}" DS_API_URL="${URLS[$i]}" DS_MODEL="${MODELS[$i]:-$DM}" DS_API_KEY="${KEYS[$i]}" DS_MAX_TOKENS="${MAXT[$i]}"

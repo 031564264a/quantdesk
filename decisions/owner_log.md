@@ -24,3 +24,7 @@
 - オーナー：「OpenRouter も bot 作成に参加するようにしてください。pc の llm は作らせないでください」
 - 対応：agents_free/run_builder.sh の OpenRouter の回は、その時点で無料（:free）の DeepSeek を自動で選ぶ（無ければ無料の大きいモデル）。無料枠（1 日 50 回）に収めるため 30 分に 1 回・1 周。
   鍵はオーナーが Secrets Manager quantdesk/rpc に OPENROUTER_API_KEY として入れる（AI は鍵を扱わない）。手元 LLM の作り手（agents_ds）は停止のまま。
+
+## 2026-12-15 21:52 複数の有名な無料 AI に作らせる
+- オーナー：「api いれました。複数の無料 ai が作るようにしてくれますか？有名な無料 ai だけにしてください」
+- 対応：OpenRouter の無料モデルのうち DeepSeek・Meta Llama・Qwen・Google Gemma・OpenAI gpt-oss・Mistral の大きいもの（〜9B・蒸留版を除く）を提供元ごとに1つ選び、30 分ごとに順番に使う。ログの llm 欄は openrouter:<提供元>。
