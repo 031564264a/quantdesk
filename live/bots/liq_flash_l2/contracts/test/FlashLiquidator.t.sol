@@ -114,6 +114,29 @@ contract MockRouter {
         uint160 sqrtPriceLimitX96;
     }
 
+    struct EP {
+        bytes path;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+    }
+
+    /// 経路の最初と最後の通貨だけを見る（途中の通貨はまねしない）
+    function exactInput(EP calldata p) external payable returns (uint256 out) {
+        bytes memory path = p.path;
+        address tin;
+        address tout;
+        uint256 n = path.length;
+        assembly {
+            tin := shr(96, mload(add(path, 32)))
+            tout := shr(96, mload(add(add(path, 32), sub(n, 20))))
+        }
+        SafeCall.tf(tin, msg.sender, address(this), p.amountIn);
+        out = p.amountIn * rateNum / rateDen;
+        require(out >= p.amountOutMinimum, "Too little received");
+        SafeCall.t(tout, p.recipient, out);
+    }
+
     function exactInputSingle(P calldata p) external payable returns (uint256 out) {
         SafeCall.tf(p.tokenIn, msg.sender, address(this), p.amountIn);
         out = p.amountIn * rateNum / rateDen;
@@ -136,6 +159,23 @@ contract FlashLiquidatorTest {
     FlashLiquidator liq;
     address constant USER = address(0xBEEF);
 
+    function P2(address a, address b) internal pure returns (bytes memory) {
+        return abi.encodePacked(a, uint24(500), b);
+    }
+
+    function test_two_hop_path_and_bad_path() public {
+        setUpWith(false, 500, 1, 1);
+        address mid = address(0xCAFE);
+        uint256 p = liq.liquidate(address(coll), address(debt), USER, 100e18,
+            abi.encodePacked(address(coll), uint24(3000), mid, uint24(500), address(debt)), 0);
+        require(p == 4.95e18, "two hop");
+        try liq.liquidate(address(coll), address(debt), USER, 100e18, abi.encodePacked(address(debt), uint24(500), address(coll)), 0) {
+            revert("should revert");
+        } catch (bytes memory err) {
+            require(_bytesEq(err, abi.encodeWithSelector(FlashLiquidator.BadPath.selector)), "bad path");
+        }
+    }
+
     function setUpWith(bool usdt, uint256 bonusBps, uint256 swapNum, uint256 swapDen) internal {
         debt = new Token(usdt);
         coll = new Token(false);
@@ -155,7 +195,7 @@ contract FlashLiquidatorTest {
     /// 利益が出る清算：ボーナス 5%、スワップ 1:1 → 100 借りて 105 受け取り、返済 100.05、利益 4.95 が owner に届く
     function test_profitable_liquidation_pays_owner() public {
         setUpWith(false, 500, 1, 1);
-        uint256 profit = liq.liquidate(address(coll), address(debt), USER, 100e18, 500, 1e18);
+        uint256 profit = liq.liquidate(address(coll), address(debt), USER, 100e18, P2(address(coll), address(debt)), 1e18);
         require(profit == 4.95e18, "profit");
         require(debt.balanceOf(address(this)) == 4.95e18, "owner paid");
         require(debt.balanceOf(address(liq)) == 0, "nothing left in contract");
@@ -165,7 +205,7 @@ contract FlashLiquidatorTest {
     /// minProfit に届かなければ全体がリバートし、何も動かない
     function test_reverts_when_profit_below_min() public {
         setUpWith(false, 500, 1, 1);
-        try liq.liquidate(address(coll), address(debt), USER, 100e18, 500, 5e18) {
+        try liq.liquidate(address(coll), address(debt), USER, 100e18, P2(address(coll), address(debt)), 5e18) {
             revert("should revert");
         } catch (bytes memory err) {
             require(
@@ -179,7 +219,7 @@ contract FlashLiquidatorTest {
     /// スワップの受取がローン＋手数料に届かない（担保が値下がり）→ リバート
     function test_reverts_when_swap_cannot_repay() public {
         setUpWith(false, 500, 90, 100); // 担保 1 が 0.9 にしかならない
-        try liq.liquidate(address(coll), address(debt), USER, 100e18, 500, 0) {
+        try liq.liquidate(address(coll), address(debt), USER, 100e18, P2(address(coll), address(debt)), 0) {
             revert("should revert");
         } catch {}
         require(debt.balanceOf(address(this)) == 0, "no transfer");
@@ -190,7 +230,7 @@ contract FlashLiquidatorTest {
         setUpWith(false, 500, 1, 1);
         Caller c = new Caller();
         (bool ok, bytes memory ret) = c.call(
-            address(liq), abi.encodeCall(FlashLiquidator.liquidate, (address(coll), address(debt), USER, 100e18, 500, 0))
+            address(liq), abi.encodeCall(FlashLiquidator.liquidate, (address(coll), address(debt), USER, 100e18, P2(address(coll), address(debt)), 0))
         );
         require(!ok && _bytesEq(ret, abi.encodeWithSelector(FlashLiquidator.NotOwner.selector)), "not owner");
         (ok, ret) = c.call(address(liq), abi.encodeCall(FlashLiquidator.rescue, (address(debt), 1)));
@@ -201,7 +241,7 @@ contract FlashLiquidatorTest {
     function test_callback_rejects_outsiders() public {
         setUpWith(false, 500, 1, 1);
         debt.mint(address(liq), 10e18);
-        bytes memory params = abi.encode(address(coll), USER, uint24(500));
+        bytes memory params = abi.encode(address(coll), USER, P2(address(coll), address(debt)));
         try liq.executeOperation(address(debt), 1e18, 0, address(liq), params) {
             revert("should revert");
         } catch (bytes memory err) {
@@ -216,14 +256,14 @@ contract FlashLiquidatorTest {
         MockPool p2 = new MockPool(debt, 500, 1, 1, 1_000_000e18);
         debt.mint(address(p2), 2_000_000e18);
         FlashLiquidator l2 = new FlashLiquidator(address(this), address(p2), address(router));
-        uint256 profit = l2.liquidate(address(debt), address(debt), USER, 100e18, 500, 0);
+        uint256 profit = l2.liquidate(address(debt), address(debt), USER, 100e18, P2(address(debt), address(debt)), 0);
         require(profit == 4.95e18, "profit same asset");
     }
 
     /// USDT 型（bool を返さず、0 でない承認を直接変えられない）でも動く
     function test_usdt_style_token() public {
         setUpWith(true, 500, 1, 1);
-        uint256 profit = liq.liquidate(address(coll), address(debt), USER, 100e18, 500, 0);
+        uint256 profit = liq.liquidate(address(coll), address(debt), USER, 100e18, P2(address(coll), address(debt)), 0);
         require(profit == 4.95e18, "profit usdt");
         require(debt.balanceOf(address(this)) == 4.95e18, "owner paid usdt");
     }
@@ -239,7 +279,7 @@ contract FlashLiquidatorTest {
         debt.mint(address(router), 1_000_000e18);
         liq = new FlashLiquidator(address(this), address(pool), address(router));
         // まねのプールは担保が足りなくても借入を全額引き取る（実物の Aave は清算額を減らす）。返せない場合にリバートすることだけを確かめる
-        try liq.liquidate(address(coll), address(debt), USER, 100e18, 500, 0) {
+        try liq.liquidate(address(coll), address(debt), USER, 100e18, P2(address(coll), address(debt)), 0) {
             revert("should revert");
         } catch {}
     }

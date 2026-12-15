@@ -34,6 +34,15 @@ interface ISwapRouter02 {
     }
 
     function exactInputSingle(ExactInputSingleParams calldata params) external payable returns (uint256 amountOut);
+
+    struct ExactInputParams {
+        bytes path;
+        address recipient;
+        uint256 amountIn;
+        uint256 amountOutMinimum;
+    }
+
+    function exactInput(ExactInputParams calldata params) external payable returns (uint256 amountOut);
 }
 
 contract FlashLiquidator {
@@ -49,6 +58,7 @@ contract FlashLiquidator {
     error Busy();
     error NotEnoughProfit(uint256 got, uint256 need);
     error TokenCallFailed();
+    error BadPath();
 
     constructor(address owner_, address pool_, address router_) {
         owner = owner_;
@@ -62,14 +72,14 @@ contract FlashLiquidator {
         address debt,
         address user,
         uint256 debtToCover,
-        uint24 fee,
+        bytes calldata path,
         uint256 minProfit
     ) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
         if (active != 0) revert Busy();
         active = 1;
         uint256 before = IERC20(debt).balanceOf(address(this));
-        IPool(pool).flashLoanSimple(address(this), debt, debtToCover, abi.encode(collateral, user, fee), 0);
+        IPool(pool).flashLoanSimple(address(this), debt, debtToCover, abi.encode(collateral, user, path), 0);
         uint256 afterBal = IERC20(debt).balanceOf(address(this));
         profit = afterBal > before ? afterBal - before : 0;
         if (profit < minProfit) revert NotEnoughProfit(profit, minProfit);
@@ -84,21 +94,21 @@ contract FlashLiquidator {
         returns (bool)
     {
         if (msg.sender != pool || initiator != address(this) || active != 1) revert BadCallback();
-        (address collateral, address user, uint24 fee) = abi.decode(params, (address, address, uint24));
+        (address collateral, address user, bytes memory path) = abi.decode(params, (address, address, bytes));
         _approve(asset, pool, amount);
         IPool(pool).liquidationCall(collateral, asset, user, amount, false);
         if (collateral != asset) {
             uint256 got = IERC20(collateral).balanceOf(address(this));
             _approve(collateral, router, got);
-            ISwapRouter02(router).exactInputSingle(
-                ISwapRouter02.ExactInputSingleParams({
-                    tokenIn: collateral,
-                    tokenOut: asset,
-                    fee: fee,
+            // 12-15 20:15：直のプールが無い担保（Polygon DPI→USDT、Arbitrum WETH→EURS）が試算の大半を落としていた。
+            // Uniswap v3 の経路（担保 → 中継の通貨 → 借入）で替えられるようにする。経路の最初は担保、最後は借入の資産でなければ断る
+            if (path.length < 43 || _first(path) != collateral || _last(path) != asset) revert BadPath();
+            ISwapRouter02(router).exactInput(
+                ISwapRouter02.ExactInputParams({
+                    path: path,
                     recipient: address(this),
                     amountIn: got,
-                    amountOutMinimum: amount + premium,
-                    sqrtPriceLimitX96: 0
+                    amountOutMinimum: amount + premium
                 })
             );
             _approve(collateral, router, 0);
@@ -106,6 +116,15 @@ contract FlashLiquidator {
         // ローン＋手数料をプールが引き取れるように承認する（足りなければプール側でリバート）
         _approve(asset, pool, amount + premium);
         return true;
+    }
+
+    function _first(bytes memory p) private pure returns (address a) {
+        assembly { a := shr(96, mload(add(p, 32))) }
+    }
+
+    function _last(bytes memory p) private pure returns (address a) {
+        uint256 n = p.length;
+        assembly { a := shr(96, mload(add(add(p, 32), sub(n, 20)))) }
     }
 
     /// 契約に残ったトークンを owner に戻す（owner だけ）。

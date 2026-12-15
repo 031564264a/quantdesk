@@ -98,7 +98,7 @@ S_DEC = sel("decimals()")
 S_PROVIDER = sel("ADDRESSES_PROVIDER()")
 S_ORACLE = sel("getPriceOracle()")
 S_PRICE = sel("getAssetPrice(address)")
-S_LIQ = sel("liquidate(address,address,address,uint256,uint24,uint256)")
+S_LIQ = sel("liquidate(address,address,address,uint256,bytes,uint256)")   # 12-15 20:15 v2：手数料 1 つ → Uniswap の経路
 E_NOT_ENOUGH = sel("NotEnoughProfit(uint256,uint256)")
 
 
@@ -268,9 +268,36 @@ def log_event(ev):
         f.write(json.dumps(ev) + "\n")
 
 
-def liq_data(collateral, debt, user, amount, fee, min_profit):
-    return S_LIQ + encode(["address", "address", "address", "uint256", "uint24", "uint256"],
-                          [collateral, debt, user, amount, fee, min_profit])
+def v3_path(tokens, fees):
+    """Uniswap v3 の経路（通貨 20 バイト + 手数料 3 バイト + 通貨 ...）。"""
+    out = bytes.fromhex(tokens[0][2:])
+    for f, t in zip(fees, tokens[1:]):
+        out += f.to_bytes(3, "big") + bytes.fromhex(t[2:])
+    return out
+
+
+# 中継の通貨（2 段のスワップ用）。12-15 20:15：直のプールが無い担保が試算の大半を落としていた（P36）
+USDC = {"polygon": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", "arbitrum": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+        "base": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"}
+HOP_FEES = ((500, 500), (3000, 500), (500, 3000), (3000, 3000), (100, 500), (500, 100))
+
+
+def routes(coll, debt, chain_cfg, chain):
+    """直のプール（手数料 4 段）を先に、だめなら 2 段（WETH／USDC 経由）。"""
+    if coll.lower() == debt.lower():
+        return [("same", v3_path([coll, debt], [500]))]
+    out = [(f"direct:{f}", v3_path([coll, debt], [f])) for f in FEES]
+    for mid in (chain_cfg["wnative"], USDC.get(chain, "")):
+        if not mid or mid.lower() in (coll.lower(), debt.lower()):
+            continue
+        for f1, f2 in HOP_FEES:
+            out.append((f"hop:{mid[:6]}:{f1}/{f2}", v3_path([coll, mid, debt], [f1, f2])))
+    return out
+
+
+def liq_data(collateral, debt, user, amount, path, min_profit):
+    return S_LIQ + encode(["address", "address", "address", "uint256", "bytes", "uint256"],
+                          [collateral, debt, user, amount, path, min_profit])
 
 
 def dry_override(c):
@@ -428,11 +455,15 @@ class Chain(threading.Thread):
         # Aave v3.3：小口は全額の清算が必要なことがある（残りが小さすぎると MustNotLeaveDust）→ 全額と半分の両方を試す
         # P36 10:20：full の MustNotLeaveDust（Polygon 413）は読んだ借入額が eth_call 時点より少ない（中継のキャッシュ・利息）疑い。
         # 0.1% 多く渡す（Aave は実際の借入額で止め、余りはフラッシュローンの返済に回る）。
-        for c_asset, kind, amount, fee in ((c[0], k, a, f) for c in coll_opts for k, a in kinds for f in FEES):
+        ok_route = {}   # (担保, 種類) → 通った経路があれば、同じ担保・種類で残りの経路は試さない（RPC の節約）
+        for c_asset, kind, amount, (fee, path) in ((c[0], k, a, r) for c in coll_opts for k, a in kinds
+                                                   for r in routes(c[0], d_asset, self.c, self.n)):
             if best is not None and best["collateral"] != c_asset:
                 break  # 前の担保で通った組み合わせがあれば次の担保は試さない
+            if ok_route.get((c_asset, kind)) and fee.startswith("hop"):
+                continue  # 直のプールで通っていれば 2 段は試さない
             if True:
-                data = liq_data(c_asset, d_asset, user, amount, fee, 0)
+                data = liq_data(c_asset, d_asset, user, amount, path, 0)
                 try:
                     ret = call(self.n, self.contract, data, frm=OWNER, override=override)
                 except RuntimeError as e:
@@ -453,8 +484,11 @@ class Chain(threading.Thread):
                     continue
                 profit = decode(["uint256"], ret)[0]
                 usd = profit * d_px / 10 ** d_dec / 1e8
+                ok_route[(c_asset, kind)] = True
+                if fee.startswith("hop"):
+                    self.s["sim_ok_hop"] = self.s.get("sim_ok_hop", 0) + 1
                 if best is None or usd > best["profit_usd"]:
-                    best = {"collateral": c_asset, "debt": d_asset, "amount": amount, "fee": fee, "profit": profit,
+                    best = {"collateral": c_asset, "debt": d_asset, "amount": amount, "fee": fee, "path": path.hex(), "profit": profit,
                             "profit_usd": round(usd, 6), "debt_price": d_px, "debt_dec": d_dec}
         return best
 
@@ -497,7 +531,7 @@ class Chain(threading.Thread):
         self.send(best, ev, max_fee, tip, native)
 
     def send(self, best, ev, max_fee, tip, native):
-        data0 = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], best["fee"], 0)
+        data0 = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), 0)
         est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data0.hex()}]), 16)
         gas = min(int(est * 1.3), GAS_LIMIT_MAX)
         cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
@@ -509,7 +543,7 @@ class Chain(threading.Thread):
         # 最低利益は「試算の 8 割」と「実際のガスの上限＋余裕」の大きい方（滑りやガスの急変でも赤字にしない）
         need = int((cost + SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
         min_profit = max(best["profit"] * 8 // 10, need)
-        data = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], best["fee"], min_profit)
+        data = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), min_profit)
         why = preflight(cost, self.limits, self.ledger, self.n, max_fee, 0)
         if why:
             self.s["skipped"] += 1
@@ -546,7 +580,18 @@ class Chain(threading.Thread):
             self.ledger.add(loss_usd=fee_usd + self.c["l1_fee_usd"])
             log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
 
+    def check_contract(self):
+        """本番：デプロイ済みの契約がこの bot の版（FlashLiquidator.json）と同じか。違えば試算が全部落ちるので stats に出す。"""
+        if MODE != "send" or not self.contract:
+            return
+        try:
+            code = rpc(self.n, "eth_getCode", [self.contract, "latest"]).lower()
+            self.s["contract_outdated"] = code != ("0x" + RUNTIME.lower().removeprefix("0x"))
+        except Exception as e:  # noqa: BLE001
+            self.s["contract_check_error"] = str(e)[:120]
+
     def run(self):
+        self.check_contract()
         last = None
         while True:
             now = time.time()

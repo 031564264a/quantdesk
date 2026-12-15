@@ -189,7 +189,7 @@ def test_dryrun_state_override_returns_profit(market, monkeypatch):
     """デプロイしていない契約を state override で置き、同じ取引を eth_call で試算する（本番の条件 1A の測り方）。"""
     _use(monkeypatch, market["url"])
     c = {"pool": market["pool"], "router": market["router"]}
-    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, 500, 0)
+    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, bot.v3_path([market["coll"], market["debt"]], [500]), 0)
     assert _rpc(market["url"], "eth_getCode", [bot.DRY_ADDR, "latest"]) == "0x"
     ret = bot.call("", bot.DRY_ADDR, data, frm=bot.OWNER, override=bot.dry_override(c))
     assert decode(["uint256"], ret)[0] == 495 * 10 ** 16  # 4.95（ボーナス 5% − フラッシュローン手数料 0.05%）
@@ -207,7 +207,7 @@ def test_signed_send_liquidates_and_pays_owner(market, monkeypatch):
     liq = _deploy(url, market["admin"], "FlashLiquidator", ["address", "address", "address"],
                   [s.address, market["pool"], market["router"]], file="FlashLiquidator.sol")
     _use(monkeypatch, url)
-    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, 500, 10 ** 18)
+    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, bot.v3_path([market["coll"], market["debt"]], [500]), 10 ** 18)
     nonce = int(_rpc(url, "eth_getTransactionCount", [s.address, "pending"]), 16)
     base = int(_rpc(url, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
     tx = {"chainId": 137, "nonce": nonce, "maxPriorityFeePerGas": 10 ** 9, "maxFeePerGas": base * 2 + 10 ** 9,
@@ -228,7 +228,7 @@ def test_not_enough_profit_reverts_gas_only(market, monkeypatch):
     liq = _deploy(url, market["admin"], "FlashLiquidator", ["address", "address", "address"],
                   [s.address, market["pool"], market["router"]], file="FlashLiquidator.sol")
     _use(monkeypatch, url)
-    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, 500, 5 * 10 ** 18)
+    data = bot.liq_data(market["coll"], market["debt"], "0x000000000000000000000000000000000000BEEF", 100 * 10 ** 18, bot.v3_path([market["coll"], market["debt"]], [500]), 5 * 10 ** 18)
     base = int(_rpc(url, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
     tx = {"chainId": 137, "nonce": 0, "maxPriorityFeePerGas": 10 ** 9, "maxFeePerGas": base * 2 + 10 ** 9,
           "gas": 1_000_000, "to": liq, "value": 0, "data": "0x" + data.hex()}
@@ -339,3 +339,15 @@ def test_graph_backfill_without_key_is_noop():
     if not bot.GRAPH_API_KEY:
         c.graph_backfill()
         assert c.users == set() and c.s["graph"].startswith("no_key")
+
+
+def test_routes_direct_then_two_hop():
+    c = bot.CHAINS["arbitrum"]
+    r = bot.routes("0x" + "11" * 20, "0x" + "22" * 20, c, "arbitrum")
+    assert [x[0] for x in r[:4]] == ["direct:500", "direct:3000", "direct:100", "direct:10000"]
+    assert any(n.startswith("hop:" + c["wnative"][:6]) for n, _ in r) and any(n.startswith("hop:" + bot.USDC["arbitrum"][:6]) for n, _ in r)
+    p = r[4][1]
+    assert len(p) == 20 + 3 + 20 + 3 + 20 and p[:20] == bytes.fromhex("11" * 20) and p[-20:] == bytes.fromhex("22" * 20)
+    # 担保・借入が中継の通貨そのものなら、その中継は使わない
+    r2 = bot.routes(c["wnative"], "0x" + "22" * 20, c, "arbitrum")
+    assert not any(n.startswith("hop:" + c["wnative"][:6]) for n, _ in r2)
