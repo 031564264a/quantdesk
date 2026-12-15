@@ -1,0 +1,33 @@
+name: cx_plasma_thin_reversal
+kind: scout
+mode: paper
+template: thin-pool-backrun
+chain: plasma
+interval_sec: 900
+enabled: true
+earner_evidence:
+  note: notes/earners/bsc-0x306cd1b6.md
+  address: '0x306cd1b67f53b3ec51dabe461c1b7c219a951a3c'
+  target: '0xafce9b3e024bbcfa878fd0d2381bf9f50d98dfdc'
+  function: V2 inverse Swap
+  selectors: ['0x27772d13', '0xa5fdd7f6', '0xc3c16ee4']
+  verdict: plausible
+  edge: unproven
+  priced_txs: 29
+  positive_share: 0.276
+  net_sum_usd: -1676.53
+source: notes/sources/nomipoyo.md
+observation:
+  min_move_pct: 3
+  max_reverse_blocks: 3
+  max_blocks_per_step: 180
+  max_receipts_per_step: 4
+  max_rpc_per_step: 24
+simulation:
+  selector: '0x38ed1739'
+  function: swapExactTokensForTokens
+  max_input_usd: 100
+  max_gas: 450000
+  own_sender_only: true
+  count_unverified_returns_as_profit: false
+  send_transactions: false
