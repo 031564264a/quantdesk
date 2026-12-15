@@ -1,4 +1,4 @@
-# polygon 0xdcbc90de0e271ae34f95b53411ab4ea8c1b40401（scout: ds_scout_thin_backrun_polygon、2026-12-15 14:16 JST 更新）
+# polygon 0xdcbc90de0e271ae34f95b53411ab4ea8c1b40401（scout: ds_scout_thin_backrun_polygon、2026-12-15 14:19 JST 更新）
 
 - 手口：thin-pool backrun: V2 Sync の 2.0% 以上の価格歪み直後に同一プールで逆方向 Swap（歪み前価格を fair にして推定）（呼び出し先 0xa5cabfc725dfa129f618d527e93702d10412f039）
 - 直近24時間：2 回、推定利益 0.7419 ドル、平均ガス代 0.009163 ドル
