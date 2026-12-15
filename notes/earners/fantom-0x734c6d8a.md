@@ -1,4 +1,4 @@
-# fantom 0x734c6d8ad360dee39a72f63641da9574e1421396（scout: ds_scout_fantom_dex_earners、2026-12-15 15:40 JST 更新）
+# fantom 0x734c6d8ad360dee39a72f63641da9574e1421396（scout: ds_scout_fantom_dex_earners、2026-12-15 15:43 JST 更新）
 
 - 手口：DEX Swap (Swap ログ) selector 0x13dcfc59（送信者のERC20純増×DefiLlama実価格−ネイティブ送付−実測ガス）（呼び出し先 0xa38cd27185a464914d3046f0ab9d43356b34829d）
 - 直近24時間：458.36 回、推定利益 28.067231 ドル、平均ガス代 4.93e-06 ドル
