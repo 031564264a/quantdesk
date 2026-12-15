@@ -1,7 +1,7 @@
-# scroll 0xf22646d6afec57f10c7aafbd4998322e4f5a254d（scout: ds_scout_scroll_dex_earners、2026-12-15 17:50 JST 更新）
+# scroll 0xf22646d6afec57f10c7aafbd4998322e4f5a254d（scout: ds_scout_forensics_scroll、2026-12-15 18:10 JST 更新）
 
-- 手口：DEX Swap 送信者（tx.from の ERC20 純増×DefiLlama 実価格 − 送付ネイティブ − 実測ガス; selector 0x003e1d12; top_tokens 0x5300000000000000000000000000000000000004）（呼び出し先 0xe1c73400f907138db3f1f9414dfb412f390fa6fa）
-- 直近24時間：240.0 回、推定利益 1.0459 ドル、平均ガス代 0.0012695 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0x0f618f946809038ea2b1e3879d0006231ff6c382c1d93b4cee306a75b58601c6
-- 出典：scout 単位 ds_scout_scroll_dex_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 手口：Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（selector 0x00250100、呼び出し先 0xe1c73400f907138db3f1f9414dfb412f390fa6fa）（呼び出し先 0xe1c73400f907138db3f1f9414dfb412f390fa6fa）
+- 直近24時間：96 回、推定利益 1.0816 ドル、平均ガス代 0.000484 ドル
+- 速さ勝負：yes
+- 証拠の取引：0xd033e34c421998c2b5fd88d574ba4091bf5909f71da8728634d57acbc7223345, 0x17fec6513840c92227da5a9b2b7ef55ba298e159fac84833b0970e0f589bab98
+- 出典：scout 単位 ds_scout_forensics_scroll の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
