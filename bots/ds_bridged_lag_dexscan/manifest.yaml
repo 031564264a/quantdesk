@@ -1,0 +1,13 @@
+name: ds_bridged_lag_dexscan
+kind: unit
+interval_sec: 900
+enabled: true
+template: bridged-asset-lag
+earner_evidence: "notes/sources/nomipoyo.md（bridged-asset-lag 型：実在の稼ぎ手の記事）/ 参考 notes/earners/sonic-0x0c56d614.md（DEX Swap 送信者の実測利益）"
+expectation:
+  expected: "bridged 資産の薄いプールで 1% 以上のずれが月に数回、往復費用とガスを引いてプラスになる"
+  good_sign: "opportunities>0 かつ positive>0、best.net_usd>0、errors が 0"
+  bad_sign: "pairs_checked>0 で opportunities 0 が 24 時間継続、または errors が増え続ける"
+  waiting_event: "Dexscreener の検索結果に ETH ガスチェーンの bridged シンボルが載り、ガス代を引いて正の純益が出る"
+  compare_metric: "opportunities / positive / est_net_usd / pairs_checked / errors / best.net_usd を変更前後 24h で比較"
+notes: "notes/2026-12-15-bridged-lag-dexscan.md を参照"
