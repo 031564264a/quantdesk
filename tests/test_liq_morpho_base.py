@@ -40,9 +40,10 @@ def test_math_matches_morpho():
 
 
 def test_selector_and_override():
-    assert bot.S_LIQ == bot.sel("liquidate((address,address,address,address,uint256),address,uint256,uint256,uint24,uint256)")
+    assert bot.S_LIQ == bot.sel(
+        "liquidate((address,address,address,address,uint256),address,uint256,uint256,(address,uint8,address)[],uint256)")
     o = bot.dry_override()[bot.DRY_ADDR]
-    assert o["code"] == bot.RUNTIME and len(o["stateDiff"]) == 3
+    assert o["code"] == bot.RUNTIME and len(o["stateDiff"]) == 2
 
 
 def _rpc(url, m, p):
@@ -91,10 +92,10 @@ def env():
     loan = _deploy(url, admin, "Token", ["bool"], [False])
     coll = _deploy(url, admin, "Token", ["bool"], [False])
     morpho = _deploy(url, admin, "MockMorpho", ["uint256", "uint256", "uint256"], [500, 10 ** 24, 10 ** 24])
-    router = _deploy(url, admin, "MockRouter", ["uint256", "uint256"], [1, 1])
+    pool = _deploy(url, admin, "MockCLPool", ["address", "address", "uint256", "uint256"], [coll, loan, 1, 1])
     _tx(url, admin, coll, "mint(address,uint256)", ["address", "uint256"], [morpho, 10 ** 24])
-    _tx(url, admin, loan, "mint(address,uint256)", ["address", "uint256"], [router, 10 ** 24])
-    yield {"url": url, "loan": loan, "coll": coll, "morpho": morpho, "router": router}
+    _tx(url, admin, loan, "mint(address,uint256)", ["address", "uint256"], [pool, 10 ** 24])
+    yield {"url": url, "loan": loan, "coll": coll, "morpho": morpho, "pool": pool}
     p.terminate()
 
 
@@ -102,10 +103,11 @@ def env():
 def test_dryrun_simulate_picks_profit(env, monkeypatch):
     monkeypatch.setattr(bot, "RELAY", env["url"])
     monkeypatch.setattr(bot, "MORPHO", env["morpho"])
-    monkeypatch.setattr(bot, "ROUTER", env["router"])
     b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger.json"), None)
     mid = "0x" + "11" * 32
     b.params[mid] = (env["loan"], env["coll"], "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
+    # 工場は anvil に無いので、ルートは見つけた体で渡す（Aerodrome 等の探し方は test_find_routes で確かめる）
+    b.routes[mid], b.routes_t[mid] = [[(env["pool"], 0, env["loan"])]], time.time()
     w = {"market": mid, "user": "0x000000000000000000000000000000000000beef", "ldec": 18, "lpx": 1.0}
     best = b.simulate(w, 100 * 10 ** 18, 200 * 10 ** 18)
     # 返済 shares 100 → 利益 5、担保 200 を全部取る → 返済 190.48・利益 9.52。大きい方を選ぶ
@@ -118,9 +120,9 @@ def test_dryrun_simulate_picks_profit(env, monkeypatch):
 def test_not_enough_profit_reverts(env, monkeypatch):
     monkeypatch.setattr(bot, "RELAY", env["url"])
     monkeypatch.setattr(bot, "MORPHO", env["morpho"])
-    monkeypatch.setattr(bot, "ROUTER", env["router"])
     mp = (env["loan"], env["coll"], "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
-    data = bot.liq_data(mp, "0x000000000000000000000000000000000000beef", 0, 100 * 10 ** 18, 500, 6 * 10 ** 18)
+    data = bot.liq_data(mp, "0x000000000000000000000000000000000000beef", 0, 100 * 10 ** 18,
+                        [(env["pool"], 0, env["loan"])], 6 * 10 ** 18)
     with pytest.raises(RuntimeError):
         bot.call(bot.DRY_ADDR, data, frm=bot.OWNER, override=bot.dry_override())
 
@@ -154,3 +156,30 @@ def test_refresh_watch_pages(monkeypatch):
     b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger2.json"), None)
     b.refresh_watch()
     assert seen == [False, True] and b.s["watching"] == 1003 and b.s["watch_pages"] == 2 and "api_error" not in b.s
+
+
+def test_find_routes(monkeypatch):
+    """12-15 22:50（Aerodrome 対応）：直のプール（Aerodrome 旧プールなど）と WETH 経由の 2 段を候補にする。"""
+    coll, loan = "0x" + "c0" * 20, "0x" + "10" * 20
+    aero, cl1, wpool = "0x" + "a1" * 20, "0x" + "a2" * 20, "0x" + "a3" * 20
+
+    def fake_multicall(calls):
+        out = []
+        for to, data in calls:
+            a = "0x" + data[16:36].hex()
+            b = "0x" + data[48:68].hex()
+            hit = None
+            if (a, b) == (coll, loan) and to == bot.AERO_V2_FACTORY and data[-1] == 0:
+                hit = aero
+            if (a, b) == (coll, bot.WETH.lower()) and to == bot.CL_FACTORIES[1] and data[:4] == bot.S_CLPOOL:
+                hit = cl1
+            if (a, b) == (bot.WETH.lower(), loan) and to == bot.UNI_V2_FACTORY:
+                hit = wpool
+            out.append((True, encode(["address"], [hit or bot.ZERO])))
+        return out
+    monkeypatch.setattr(bot, "multicall", fake_multicall)
+    monkeypatch.setattr(bot, "WETH", bot.WETH.lower())
+    r = bot.find_routes(coll, loan)
+    assert r[0] == [(aero, 1, loan)]
+    assert [(cl1, 0, bot.WETH.lower()), (wpool, 3, loan)] in r
+    assert bot.find_routes(loan, loan) == [[]]

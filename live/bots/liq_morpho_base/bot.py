@@ -5,6 +5,11 @@
   本番の liq_flash_l2 は Aave しか見ていないので、この分を取る。fast_morpho_base（paper）は見張り外の清算が 95/95 だった。
 まねた相手：u_liq_missed の morpho_base の top_liquidators（Morpho の liquidate を呼んで稼いでいる清算者。wiki status/runner.scoreboard.json）。
   見張りと健全度の計算は bots/fast_morpho_base を写した（import はしない。bot は自己完結）。署名・上限は live/bots/liq_flash_l2 を写した。
+v2（12-15 22:50 Opus、オーナー指示「Aerodrome でも売れる清算プログラムを作る」）：
+  Base の Morpho で清算されている担保は小型トークン（TOSHI・WMTX・KTA・USR など）で、流動性は Aerodrome にある（notes/2026-12-15-2105-morpho-missed.md）。
+  v1 は Uniswap v3 の直のプールだけだったので試算が全部リバートしていた。v2 の契約はルーターを使わずプールを直接呼び、
+  Uniswap v3・Aerodrome Slipstream・Aerodrome 旧プール・Aero の新プール・Uniswap v2 を最大 3 段（WETH・USDC 経由）で通す。
+  借り手の担保が足りない（不良債権）ときの桁あふれ（Panic 0x11）を避けるため、清算量も全量・半分・9 割を試す。
 仕組み：
   1. 60 秒ごとに Morpho API から Base の HF ≤ 1.15 の借り手を全部（最大 1,000）取る。20 秒ごとに量を読み直す。
   2. 新しいブロックごとに oracle の価格だけ読み、手元で健全度を計算。HF<1 の借り手は、清算の取引そのものを eth_call で試算する
@@ -36,8 +41,22 @@ HDR = {"X-QD-Caller": NAME, "X-QD-Fresh": "1"}
 KILL = Path("/etc/quantdesk/KILL")
 API = "https://api.morpho.org/graphql"
 MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"          # Morpho Blue（Base。bots/fast_morpho_base と同じ）
-ROUTER = "0x2626664c2603336E57B271c5C0b26F421741e481"          # Uniswap SwapRouter02（Base、公式の配置一覧）
 WETH = "0x4200000000000000000000000000000000000006"
+USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+# プールを探す工場（どれも公式の配置一覧で確かめた：docs.base.org の Uniswap、aerodrome-finance/contracts・slipstream の README、
+# dromos-labs/metadex-public・metadex-slipstream-public の deployment-addresses/*-base.json）。
+# 種類：0=集中流動性（swap＋uniswapV3SwapCallback）、1=Aerodrome 旧プール、2=Aero 新プール（MEV 税込みの見積もり）、3=Uniswap v2
+UNI_V3_FACTORY = "0x33128a8fC17869897dcE68Ed026d694621f6FDfD"
+UNI_V3_FEES = (100, 500, 3000, 10000)
+CL_FACTORIES = ("0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A",   # Slipstream 初期
+                "0xaDe65c38CD4849aDBA595a4323a8C7DdfE89716a",   # Slipstream Gauge Caps
+                "0xf8f2eB4940CFE7d13603DDDD87f123820Fc061Ef",   # Slipstream Gauges V3
+                "0x9CB220581b91b0C83223012FE69688b92aD07a76")   # Aero の新しい CL（2026-10）
+CL_TICKS = (1, 10, 50, 100, 200, 2000)
+AERO_V2_FACTORY = "0x420DD381b31aEf6683db6B902084cB0FFECe40Da"     # getPool(a,b,bool stable)
+AERO_NEW_FACTORIES = ("0x8E6a9FCd1d638CC760Ffba397605Fe3355dE76D2", "0x78589E876edcEbdce72ee3436ab3c9AD3a7cEF2D")  # getPool(a,b)
+UNI_V2_FACTORY = "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6"     # getPair(a,b)
+MAX_ROUTES = 12             # 1 回の試算で試すルートの数（直のプール全部＋経由の上位）
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 OWNER = os.environ.get("KMS_ADDRESS", "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3")
 DRY_ADDR = "0x00000000000000000000000000000000000f1a55"
@@ -50,7 +69,6 @@ WATCH_HF = 1.15
 WATCH_SEC = 60
 SNAP_SEC = 20
 CHUNK = 120
-FEES = (500, 100, 3000, 10000)
 GAS_DRYRUN = 800_000
 GAS_LIMIT_MAX = 2_000_000
 L1_FEE_USD = 0.02
@@ -79,7 +97,13 @@ T_LIQ = "0x" + kec("Liquidate(bytes32,address,address,uint256,uint256,uint256,ui
 S_POS, S_MKT, S_PRICE = sel("position(bytes32,address)"), sel("market(bytes32)"), sel("price()")
 S_PARAMS = sel("idToMarketParams(bytes32)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
-S_LIQ = sel("liquidate((address,address,address,address,uint256),address,uint256,uint256,uint24,uint256)")
+S_LIQ = sel("liquidate((address,address,address,address,uint256),address,uint256,uint256,(address,uint8,address)[],uint256)")
+S_V3POOL = sel("getPool(address,address,uint24)")
+S_CLPOOL = sel("getPool(address,address,int24)")
+S_AEROPOOL = sel("getPool(address,address,bool)")
+S_NEWPOOL = sel("getPool(address,address)")
+S_PAIR = sel("getPair(address,address)")
+ZERO = "0x" + "0" * 40
 SESSION = requests.Session()
 
 
@@ -231,12 +255,63 @@ def multicall(calls):
 def dry_override():
     word = lambda a: "0x" + a[2:].lower().rjust(64, "0")  # noqa: E731
     slot = lambda i: "0x" + i.to_bytes(32, "big").hex()  # noqa: E731
-    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(OWNER), slot(1): word(MORPHO), slot(2): word(ROUTER)}}}
+    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(OWNER), slot(1): word(MORPHO)}}}
 
 
-def liq_data(mp, borrower, seized, shares, fee, min_profit):
-    return S_LIQ + encode(["(address,address,address,address,uint256)", "address", "uint256", "uint256", "uint24", "uint256"],
-                          [mp, borrower, seized, shares, fee, min_profit])
+def liq_data(mp, borrower, seized, shares, route, min_profit):
+    """route は [(pool, kind, tokenOut), ...]（担保 → 借入の資産）。"""
+    return S_LIQ + encode(["(address,address,address,address,uint256)", "address", "uint256", "uint256",
+                           "(address,uint8,address)[]", "uint256"],
+                          [mp, borrower, seized, shares, [tuple(h) for h in route], min_profit])
+
+
+def pool_queries(a, b):
+    """a→b の直のプールを探す呼び出し（工場, calldata, 種類）の一覧。"""
+    out = []
+    ab = encode(["address", "address"], [a, b])
+    for f in UNI_V3_FEES:
+        out.append((UNI_V3_FACTORY, S_V3POOL + ab + encode(["uint24"], [f]), 0))
+    for fac in CL_FACTORIES:
+        for t in CL_TICKS:
+            out.append((fac, S_CLPOOL + ab + encode(["int24"], [t]), 0))
+    for st in (False, True):
+        out.append((AERO_V2_FACTORY, S_AEROPOOL + ab + encode(["bool"], [st]), 1))
+    for fac in AERO_NEW_FACTORIES:
+        out.append((fac, S_NEWPOOL + ab, 2))
+    out.append((UNI_V2_FACTORY, S_PAIR + ab, 3))
+    return out
+
+
+def direct_pools(a, b):
+    """a→b の直のプール [(pool, kind)]（重複なし）。"""
+    qs = pool_queries(a, b)
+    res = multicall([(f, d) for f, d, _ in qs])
+    seen, out = set(), []
+    for (_, _, kind), (ok, ret) in zip(qs, res):
+        if not ok or len(ret) < 32:
+            continue
+        p = "0x" + ret[12:32].hex()
+        if p == ZERO or p in seen:
+            continue
+        seen.add(p)
+        out.append((p, kind))
+    return out
+
+
+def find_routes(coll, loan):
+    """担保 → 借入の資産のルート候補。直のプール全部、そのあと WETH・USDC 経由の 2 段（最大 MAX_ROUTES）。"""
+    if coll.lower() == loan.lower():
+        return [[]]
+    routes = [[(p, k, loan)] for p, k in direct_pools(coll, loan)]
+    for mid in (WETH, USDC):
+        if mid.lower() in (coll.lower(), loan.lower()):
+            continue
+        first = direct_pools(coll, mid)
+        second = direct_pools(mid, loan) if first else []
+        for p1, k1 in first[:4]:
+            for p2, k2 in second[:3]:
+                routes.append([(p1, k1, mid), (p2, k2, loan)])
+    return routes[:MAX_ROUTES]
 
 
 LOCK = threading.Lock()
@@ -273,6 +348,10 @@ class Bot:
         self.snap, self.mkt = {}, {}
         self.tried = {}
         self.fails = {}       # 借り手ごとの続けての試算失敗の回数（間隔を倍々に）
+        self.routes = {}      # market -> [route, ...]（担保 → 借入。見つけたら覚えておく。1 時間で作り直す）
+        self.routes_t = {}
+        self.best_route = {}  # market -> 前回プラスだったルート（先に試す）
+        self.outdated = False # send で、デプロイ済みの契約が v2 でない（オーナーの再デプロイ待ち）
         self.eth_usd = None
         self.last_watch = self.last_snap = self.last_logs = 0
         self.log_from = None
@@ -377,16 +456,46 @@ class Bot:
                     self.s["errors"] += 1
                     self.s["last_error"] = str(e)[:200]
 
+    def market_routes(self, m, p):
+        now = time.time()
+        if m not in self.routes or now - self.routes_t.get(m, 0) > 3600:
+            try:
+                self.routes[m] = find_routes(p[1], p[0])
+            except Exception as e:  # noqa: BLE001
+                self.s["route_error"] = str(e)[:120]
+                self.routes[m] = []
+            self.routes_t[m] = now
+            rs = self.s.setdefault("routes_found", {})
+            rs["markets"] = len(self.routes)
+            rs["no_route"] = sum(1 for r in self.routes.values() if not r)
+        rs = list(self.routes[m])
+        b = self.best_route.get(m)
+        if b in rs:
+            rs.remove(b)
+            rs.insert(0, b)
+        return rs
+
     def simulate(self, w, bs, coll):
         p = self.params[w["market"]]
         mp = (p[0], p[1], p[2], p[3], p[4])
-        override = dry_override() if MODE != "send" else None
+        dry = MODE != "send" or self.outdated
+        override = dry_override() if dry else None
+        target = DRY_ADDR if dry else CONTRACT
+        routes = self.market_routes(w["market"], p)
+        if not routes:
+            rk = self.s.setdefault("revert_by_kind", {})
+            rk["no_route"] = rk.get("no_route", 0) + 1
+            return None
         best = None
-        for seized, shares in ((0, bs), (coll, 0)):
-            for fee in FEES if p[0].lower() != p[1].lower() else (500,):
-                data = liq_data(mp, w["user"], seized, shares, fee, 0)
+        # 全量で桁あふれ（不良債権）になる借り手のため、半分・9 割も試す
+        sizes = ((0, bs), (coll, 0), (0, bs // 2), (coll * 9 // 10, 0), (coll // 2, 0))
+        for route in routes:
+            for seized, shares in sizes:
+                if seized == 0 and shares == 0:
+                    continue
+                data = liq_data(mp, w["user"], seized, shares, route, 0)
                 try:
-                    ret = call(CONTRACT, data, frm=OWNER, override=override)
+                    ret = call(target, data, frm=OWNER, override=override)
                 except RuntimeError as e:
                     self.s["sim_revert"] += 1
                     # 12-15 22:40 Opus（P50）：Panic（0x4e487b71）は理由の番号（0x11 桁あふれ／0x12 ゼロ割り）まで残す
@@ -399,8 +508,13 @@ class Bot:
                 profit = decode(["uint256"], ret)[0]
                 usd = profit / 10 ** w["ldec"] * w["lpx"]
                 if best is None or usd > best["profit_usd"]:
-                    best = {"mp": mp, "seized": seized, "shares": shares, "fee": fee, "profit": profit,
+                    best = {"mp": mp, "seized": seized, "shares": shares, "route": route, "profit": profit,
                             "profit_usd": round(usd, 6)}
+        if best is not None:
+            self.best_route[w["market"]] = best["route"]
+            kinds = self.s.setdefault("sim_ok_by_kind", {})
+            k = "+".join(str(h[1]) for h in best["route"]) or "same"
+            kinds[k] = kinds.get(k, 0) + 1
         return best
 
     def gas_quote(self):
@@ -422,20 +536,21 @@ class Bot:
         self.s["sim_ok"] += 1
         base, max_fee, tip = self.gas_quote()
         eth = self.eth_usd or 3000.0
-        if MODE != "send":
+        if MODE != "send" or self.outdated:
             cost = GAS_DRYRUN * max_fee / 1e18 * eth + L1_FEE_USD
             net = best["profit_usd"] - cost
             if net > 0:
                 self.s["sim_positive"] += 1
                 self.s["sim_best_net_usd"] = max(self.s["sim_best_net_usd"] or net, net)
-            log_event({"event": "dryrun", **ev, "profit_usd": best["profit_usd"], "gas_cost_usd": round(cost, 6),
-                       "net_usd": round(net, 6), "fee": best["fee"], "by": "seize" if best["seized"] else "shares"})
+            log_event({"event": "dryrun" if not self.outdated else "outdated_sim", **ev, "profit_usd": best["profit_usd"],
+                       "gas_cost_usd": round(cost, 6), "net_usd": round(net, 6), "route": best["route"],
+                       "by": "seize" if best["seized"] else "shares"})
             return True
         self.send(best, ev, base, max_fee, tip, eth, w)
         return True
 
     def send(self, best, ev, base, max_fee, tip, eth, w):
-        data0 = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["fee"], 0)
+        data0 = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["route"], 0)
         est = int(rpc("eth_estimateGas", [{"from": OWNER, "to": CONTRACT, "data": "0x" + data0.hex()}]), 16)
         gas = min(int(est * 1.3), GAS_LIMIT_MAX)
         cost = gas * max_fee / 1e18 * eth + L1_FEE_USD           # 上限（実際は base fee 分だけ、もっと安い）
@@ -453,7 +568,7 @@ class Bot:
             return
         need = int((cost + SAFETY_USD) / max(w["lpx"], 1e-12) * 10 ** w["ldec"]) + 1
         min_profit = max(best["profit"] * 8 // 10, need)
-        data = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["fee"], min_profit)
+        data = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["route"], min_profit)
         nonce = int(rpc("eth_getTransactionCount", [OWNER, "pending"]), 16)
         tx = {"chainId": CHAIN_ID, "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee, "gas": gas,
               "to": CONTRACT, "value": 0, "data": "0x" + data.hex()}
@@ -506,7 +621,19 @@ class Bot:
         self.s["loss_today_usd"] = self.ledger.loss_today()
         (HERE / f"stats_{MODE}.json").write_text(json.dumps(self.s, indent=1))
 
+    def check_contract(self):
+        """send のとき、デプロイ済みの契約が今の版（v2）か確かめる。古ければ送らず、v2 を仮に置いた試算だけ記録する。"""
+        if MODE != "send":
+            return
+        try:
+            code = rpc("eth_getCode", [CONTRACT, "latest"]).lower()
+            self.outdated = code != "0x" + RUNTIME.lower().removeprefix("0x")
+            self.s["contract_outdated"] = self.outdated
+        except Exception as e:  # noqa: BLE001
+            self.s["contract_check_error"] = str(e)[:120]
+
     def run(self):
+        self.check_contract()
         last_save = 0
         while True:
             now = time.time()

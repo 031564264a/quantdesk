@@ -1,0 +1,19 @@
+# 本番用（実資金）。AI は起動・有効化しない。オーナーだけが live/requests/arb_cycle_polygon.md の手順で使う。
+[Unit]
+Description=quantdesk LIVE bot arb_cycle_polygon (flash-loan cycle arbitrage on Polygon)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/live/bots/arb_cycle_polygon
+ExecStartPre=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/gate.py arb_cycle_polygon
+Environment=MODE=send
+Environment=AWS_REGION=us-east-1
+EnvironmentFile=/etc/quantdesk/arb_cycle_polygon.env
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=on-failure
+RestartSec=60
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

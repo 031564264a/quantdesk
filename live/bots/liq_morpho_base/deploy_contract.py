@@ -24,7 +24,7 @@ def main():
     send = "--send" in sys.argv
     if bot.KILL.exists():
         raise SystemExit("停止スイッチ /etc/quantdesk/KILL がある")
-    code = bot.ART["bytecode"] + encode(["address", "address", "address"], [bot.OWNER, bot.MORPHO, bot.ROUTER]).hex()
+    code = bot.ART["bytecode"] + encode(["address", "address"], [bot.OWNER, bot.MORPHO]).hex()
     code = code if code.startswith("0x") else "0x" + code
     gas = int(int(bot.rpc("eth_estimateGas", [{"from": bot.OWNER, "data": code}]), 16) * 1.2)
     base = int(bot.rpc("eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)

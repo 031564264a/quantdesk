@@ -1,5 +1,26 @@
 # 本番化の申請書：liq_morpho_base（2026-12-15 19:55、Opus）
 
+## 2026-12-15 23:20 追記：契約 v2（Aerodrome 対応）の再デプロイのお願い
+オーナー指示（22:40「Aerodrome でも売れる清算プログラムを作る」）で契約を v2 にした。
+- なぜ：本番の試算は 2,070 人ぶん全部リバート（sim_ok 0）。Base の Morpho で清算されている担保（TOSHI・WMTX・KTA・USR など）の流動性は Aerodrome にあり、
+  v1 は Uniswap v3 の直のプールしか使えなかった（notes/2026-12-15-2105-morpho-missed.md）。リバートの 4 割は Panic（不良債権で全量の清算が桁あふれ）。
+- v2：ルーターを使わずプールを直接呼ぶ。Uniswap v3・Aerodrome Slipstream（3 つの工場）・Aero の新しい CL・Aerodrome 旧プール・Aero の新プール（MEV 税込み）・Uniswap v2 を、
+  直接または WETH・USDC 経由の 2 段で通す（最大 3 段）。清算量も全量・半分・9 割を試す。工場のアドレスは公式の配置一覧で確かめた（bot.py の冒頭）。
+- 保証は同じ（atomic_revert：返済額に届かなければ SwapShort、利益不足は NotEnoughProfit でリバート）。プールのコールバックは「いま呼んでいるプール」からだけ受け付ける。
+- テスト：Foundry 9 件（集中流動性・Aerodrome 旧プール・Aero 新プール・2 段・利益不足・返済不足・ルート不正・権限と偽プール・USDT 型）、pytest 6 件。
+- 今の本番（v1 の契約）のままでも bot は止まらない：起動時に契約が v2 でないと分かると（contract_outdated=true）送らず、v2 を仮に置いた試算だけ記録する（outdated_sim）。
+  試し打ち（qd-bot-liq-morpho-dryrun）は qd-sync が新しいコードで自動で再起動する。
+- オーナーがやること（サーバーで、sudo -iu ubuntu のあと）：
+```
+cd ~/quantdesk && git pull && cd live/bots/liq_morpho_base
+KMS_KEY_ID=e84fd293-5ce9-48dc-9238-24420575dbe4 ~/qd/bin/python deploy_contract.py --send | tee /tmp/deploy_morpho2.txt
+A=$(grep -o '契約のアドレス: 0x[0-9a-fA-F]*' /tmp/deploy_morpho2.txt | grep -o '0x[0-9a-fA-F]*'); echo "A=$A"
+printf 'KMS_KEY_ID=e84fd293-5ce9-48dc-9238-24420575dbe4\nCONTRACT_BASE=%s\n' "$A" | sudo tee /etc/quantdesk/liq_morpho_base.env
+sudo systemctl restart qd-live-liq-morpho-base     # 21:20 の見張り拡大（3bbc7975）もこれで入る
+```
+  古い契約に残高は無い（利益は毎回 owner に送っている）ので、そのまま放置してよい。
+
+
 **状態：2026-12-15 19:46 JST、オーナーが本番で起動（Base）。** 契約 0x44b5842349d17a4352f85c123bee822a8e2319c4（デプロイ tx 0x48eea5cd…25b8、status 0x1）。gate 通過、active。
 
 **（起動前）状態：準備済み。** オーナー指示（19:34「大手の活発な市場でも拾える利益は必ず拾い切る。手法ではなく利益を最優先」）に合わせ、

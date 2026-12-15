@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {MorphoLiquidator, MarketParams} from "../src/MorphoLiquidator.sol";
+import {MorphoLiquidator, MarketParams, Hop} from "../src/MorphoLiquidator.sol";
 
 contract Token {
     mapping(address => uint256) public balanceOf;
@@ -93,30 +93,76 @@ contract MockMorpho {
     }
 }
 
-contract MockRouter {
+
+interface ICLCallback {
+    function uniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata data) external;
+}
+
+/// 集中流動性プールのまね：rateNum/rateDen で替え、先に送ってから callback で払わせる（実物と同じ順番）。
+contract MockCLPool {
+    address public token0;
+    address public token1;
     uint256 public rateNum;
     uint256 public rateDen;
 
-    constructor(uint256 n, uint256 d) {
+    constructor(address a, address b, uint256 n, uint256 d) {
+        (token0, token1) = a < b ? (a, b) : (b, a);
         rateNum = n;
         rateDen = d;
     }
 
-    struct P {
-        address tokenIn;
-        address tokenOut;
-        uint24 fee;
-        address recipient;
-        uint256 amountIn;
-        uint256 amountOutMinimum;
-        uint160 sqrtPriceLimitX96;
+    function swap(address recipient, bool zeroForOne, int256 amountSpecified, uint160, bytes calldata data)
+        external
+        returns (int256 a0, int256 a1)
+    {
+        uint256 inAmt = uint256(amountSpecified);
+        uint256 out = inAmt * rateNum / rateDen;
+        (address tin, address tout) = zeroForOne ? (token0, token1) : (token1, token0);
+        SafeCall.t(tout, recipient, out);
+        uint256 b = Token(tin).balanceOf(address(this));
+        (a0, a1) = zeroForOne ? (int256(inAmt), -int256(out)) : (-int256(out), int256(inAmt));
+        ICLCallback(msg.sender).uniswapV3SwapCallback(a0, a1, data);
+        require(Token(tin).balanceOf(address(this)) >= b + inAmt, "IIA");
+    }
+}
+
+/// Aerodrome の旧プールのまね：getAmountOut と、先に入れてから swap(out0,out1,to)。
+contract MockV2Pool {
+    address public token0;
+    address public token1;
+    uint256 public rateNum;
+    uint256 public rateDen;
+    uint256 public r0;
+    uint256 public r1;
+
+    constructor(address a, address b, uint256 n, uint256 d) {
+        (token0, token1) = a < b ? (a, b) : (b, a);
+        rateNum = n;
+        rateDen = d;
     }
 
-    function exactInputSingle(P calldata p) external payable returns (uint256 out) {
-        SafeCall.tf(p.tokenIn, msg.sender, address(this), p.amountIn);
-        out = p.amountIn * rateNum / rateDen;
-        require(out >= p.amountOutMinimum, "Too little received");
-        SafeCall.t(p.tokenOut, p.recipient, out);
+    function sync() external {
+        r0 = Token(token0).balanceOf(address(this));
+        r1 = Token(token1).balanceOf(address(this));
+    }
+
+    function getAmountOut(uint256 amountIn, address) public view returns (uint256) {
+        return amountIn * rateNum / rateDen;
+    }
+
+    function getAmountOutWithTotalFee(uint256 amountIn, address t) external view returns (uint256) {
+        return getAmountOut(amountIn, t) * 99 / 100;
+    }
+
+    function swap(uint256 o0, uint256 o1, address to, bytes calldata) external {
+        uint256 in0 = Token(token0).balanceOf(address(this)) - r0;
+        uint256 in1 = Token(token1).balanceOf(address(this)) - r1;
+        if (o1 > 0) require(o1 <= getAmountOut(in0, token0), "K");
+        if (o0 > 0) require(o0 <= getAmountOut(in1, token1), "K");
+        if (o0 > 0) SafeCall.t(token0, to, o0);
+        if (o1 > 0) SafeCall.t(token1, to, o1);
+        r0 = Token(token0).balanceOf(address(this));
+        r1 = Token(token1).balanceOf(address(this));
     }
 }
 
@@ -126,51 +172,100 @@ contract Caller {
     }
 }
 
+/// 呼ばれていないのに callback を呼ぶ偽プール（契約の資金を抜けないことを確かめる）
+contract EvilPool {
+    function poke(address liq, address) external {
+        ICLCallback(liq).uniswapV3SwapCallback(1e18, 0, "");
+    }
+}
+
 contract MorphoLiquidatorTest {
     Token loan;
     Token coll;
+    Token mid;
     MockMorpho morpho;
-    MockRouter router;
     MorphoLiquidator liq;
     address constant USER = address(0xBEEF);
 
-    function setUpWith(bool usdt, uint256 bonusBps, uint256 rn, uint256 rd, uint256 collLeft) internal {
+    function setUpWith(bool usdt, uint256 bonusBps) internal {
         loan = new Token(usdt);
         coll = new Token(false);
-        morpho = new MockMorpho(bonusBps, collLeft, 1_000_000e18);
-        router = new MockRouter(rn, rd);
+        mid = new Token(false);
+        morpho = new MockMorpho(bonusBps, 1_000_000e18, 1_000_000e18);
         coll.mint(address(morpho), 1_000_000e18);
-        loan.mint(address(router), 1_000_000e18);
-        liq = new MorphoLiquidator(address(this), address(morpho), address(router));
+        liq = new MorphoLiquidator(address(this), address(morpho));
+    }
+
+    function cl(address a, address b, uint256 n, uint256 d) internal returns (address p) {
+        p = address(new MockCLPool(a, b, n, d));
+        Token(a).mint(p, 1_000_000e18);
+        Token(b).mint(p, 1_000_000e18);
+    }
+
+    function v2(address a, address b, uint256 n, uint256 d) internal returns (address p) {
+        MockV2Pool q = new MockV2Pool(a, b, n, d);
+        Token(a).mint(address(q), 1_000_000e18);
+        Token(b).mint(address(q), 1_000_000e18);
+        q.sync();
+        p = address(q);
     }
 
     function mp() internal view returns (MarketParams memory) {
         return MarketParams(address(loan), address(coll), address(0x1), address(0x2), 0.86e18);
     }
 
+    function one(address pool, uint8 kind, address out) internal pure returns (Hop[] memory r) {
+        r = new Hop[](1);
+        r[0] = Hop(pool, kind, out);
+    }
+
     function _eq(bytes memory a, bytes memory b) internal pure returns (bool) {
         return keccak256(a) == keccak256(b);
     }
 
-    /// 返済 100 で担保 105 → 1:1 で替えて 105、返済 100 → 利益 5 が owner に届く（元手なし）
-    function test_profit_by_shares() public {
-        setUpWith(false, 500, 1, 1, 1_000_000e18);
-        uint256 p = liq.liquidate(mp(), USER, 0, 100e18, 500, 1e18);
-        require(p == 5e18, "profit");
+    /// 集中流動性 1 段：返済 100 で担保 105 → 1:1 で 105 → 利益 5 が owner に届く（元手なし）
+    function test_cl_profit_by_shares() public {
+        setUpWith(false, 500);
+        address p = cl(address(coll), address(loan), 1, 1);
+        uint256 got = liq.liquidate(mp(), USER, 0, 100e18, one(p, 0, address(loan)), 1e18);
+        require(got == 5e18, "profit");
         require(loan.balanceOf(address(this)) == 5e18, "owner paid");
         require(loan.balanceOf(address(liq)) == 0 && coll.balanceOf(address(liq)) == 0, "nothing left");
     }
 
-    /// 担保の量で指定：担保 105 を取る → 返済 100
-    function test_profit_by_seized() public {
-        setUpWith(false, 500, 1, 1, 1_000_000e18);
-        uint256 p = liq.liquidate(mp(), USER, 0 + 105e18, 0, 500, 0);
-        require(p == 5e18, "profit seized");
+    /// Aerodrome の旧プール 1 段（担保の量で指定：105 を取る → 返済 100）
+    function test_aero_v2_profit_by_seized() public {
+        setUpWith(false, 500);
+        address p = v2(address(coll), address(loan), 1, 1);
+        uint256 got = liq.liquidate(mp(), USER, 105e18, 0, one(p, 1, address(loan)), 0);
+        require(got == 5e18, "profit seized");
+    }
+
+    /// Aero の新しいプール（MEV 税込みの見積もり 99%）：105 → 103.95、利益 3.95
+    function test_aero_new_pool_total_fee() public {
+        setUpWith(false, 500);
+        address p = v2(address(coll), address(loan), 1, 1);
+        uint256 got = liq.liquidate(mp(), USER, 0, 100e18, one(p, 2, address(loan)), 0);
+        require(got == 3.95e18, "profit new pool");
+    }
+
+    /// 2 段（担保 → Aerodrome 旧プール → mid → 集中流動性 → 借入）
+    function test_two_hops() public {
+        setUpWith(false, 500);
+        address p1 = v2(address(coll), address(mid), 2, 1);
+        address p2 = cl(address(mid), address(loan), 1, 2);
+        Hop[] memory r = new Hop[](2);
+        r[0] = Hop(p1, 1, address(mid));
+        r[1] = Hop(p2, 0, address(loan));
+        uint256 got = liq.liquidate(mp(), USER, 0, 100e18, r, 0);
+        require(got == 5e18, "two hops");
+        require(mid.balanceOf(address(liq)) == 0, "no mid left");
     }
 
     function test_reverts_below_min_profit() public {
-        setUpWith(false, 500, 1, 1, 1_000_000e18);
-        try liq.liquidate(mp(), USER, 0, 100e18, 500, 6e18) {
+        setUpWith(false, 500);
+        address p = cl(address(coll), address(loan), 1, 1);
+        try liq.liquidate(mp(), USER, 0, 100e18, one(p, 0, address(loan)), 6e18) {
             revert("should revert");
         } catch (bytes memory err) {
             require(_eq(err, abi.encodeWithSelector(MorphoLiquidator.NotEnoughProfit.selector, 5e18, 6e18)), "err");
@@ -179,33 +274,57 @@ contract MorphoLiquidatorTest {
         require(morpho.collLeft() == 1_000_000e18, "rolled back");
     }
 
-    /// 担保が値下がりしてスワップで返済額に届かない → リバート
+    /// 担保が値下がりして返済額に届かない → SwapShort でリバート
     function test_reverts_when_swap_short() public {
-        setUpWith(false, 500, 90, 100, 1_000_000e18);
-        try liq.liquidate(mp(), USER, 0, 100e18, 500, 0) {
+        setUpWith(false, 500);
+        address p = v2(address(coll), address(loan), 90, 100);
+        try liq.liquidate(mp(), USER, 0, 100e18, one(p, 1, address(loan)), 0) {
             revert("should revert");
-        } catch {}
+        } catch (bytes memory err) {
+            require(_eq(err, abi.encodeWithSelector(MorphoLiquidator.SwapShort.selector, 94.5e18, 100e18)), "short");
+        }
         require(loan.balanceOf(address(this)) == 0, "no transfer");
     }
 
-    function test_only_owner_and_callback_guard() public {
-        setUpWith(false, 500, 1, 1, 1_000_000e18);
+    /// ルートの最後が借入の資産でない、4 段以上 → BadRoute
+    function test_bad_route() public {
+        setUpWith(false, 500);
+        address p = v2(address(coll), address(mid), 1, 1);
+        try liq.liquidate(mp(), USER, 0, 100e18, one(p, 1, address(mid)), 0) {
+            revert("should revert");
+        } catch (bytes memory err) {
+            require(_eq(err, abi.encodeWithSelector(MorphoLiquidator.BadRoute.selector)), "bad route");
+        }
+        try liq.liquidate(mp(), USER, 0, 100e18, new Hop[](0), 0) {
+            revert("empty route with coll != loan");
+        } catch {}
+    }
+
+    function test_only_owner_and_callback_guards() public {
+        setUpWith(false, 500);
+        address p = cl(address(coll), address(loan), 1, 1);
         Caller c = new Caller();
-        (bool ok, bytes memory ret) =
-            c.call(address(liq), abi.encodeCall(MorphoLiquidator.liquidate, (mp(), USER, 0, 100e18, 500, 0)));
+        (bool ok, bytes memory ret) = c.call(
+            address(liq), abi.encodeCall(MorphoLiquidator.liquidate, (mp(), USER, 0, 100e18, one(p, 0, address(loan)), 0))
+        );
         require(!ok && _eq(ret, abi.encodeWithSelector(MorphoLiquidator.NotOwner.selector)), "owner");
         loan.mint(address(liq), 10e18);
-        try liq.onMorphoLiquidate(1e18, abi.encode(address(coll), address(loan), uint24(500))) {
+        try liq.onMorphoLiquidate(1e18, abi.encode(address(coll), one(p, 0, address(loan)))) {
             revert("should revert");
         } catch (bytes memory err) {
             require(_eq(err, abi.encodeWithSelector(MorphoLiquidator.BadCallback.selector)), "cb");
         }
+        EvilPool e = new EvilPool();
+        try e.poke(address(liq), address(loan)) {
+            revert("evil pool should fail");
+        } catch {}
         require(loan.balanceOf(address(liq)) == 10e18, "funds untouched");
     }
 
     function test_usdt_style_loan_token() public {
-        setUpWith(true, 500, 1, 1, 1_000_000e18);
-        uint256 p = liq.liquidate(mp(), USER, 0, 100e18, 500, 0);
-        require(p == 5e18, "usdt profit");
+        setUpWith(true, 500);
+        address p = cl(address(coll), address(loan), 1, 1);
+        uint256 got = liq.liquidate(mp(), USER, 0, 100e18, one(p, 0, address(loan)), 0);
+        require(got == 5e18, "usdt profit");
     }
 }

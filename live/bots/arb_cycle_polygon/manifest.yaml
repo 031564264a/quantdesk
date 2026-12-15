@@ -1,0 +1,14 @@
+name: arb_cycle_polygon
+mode: live_candidate        # 本番の承認はまだ。オーナーが live/requests/arb_cycle_polygon.md を見て決める
+chains: [polygon]
+strategy: cycle_arbitrage_uniswap_v3_vs_v2
+earner_note: notes/earners/polygon-0xb747a8d8.md（V2 型 DEX の往復）／paper の根拠は wiki status/runner_ds.scoreboard.json の ds_arb_paper_polygon
+paper_source: bots/ds_arb_paper_polygon              # 往復の実見積もりの元（import はしない）
+contract: live/bots/arb_cycle_polygon/contracts/src/CycleArb.sol
+guarantor: flashloan_revert # Aave v3 のフラッシュローンを返せない・利益が minProfit 未満なら全体がリバート → 損失はガス代だけ。元手不要
+gas_guard: eth_estimateGas×1.3 × maxFeePerGas × POL 価格 ≤ x_per_tx_usd、maxFeePerGas ≤ max_gas_gwei.polygon（live/limits.yaml）
+daily_guard: リバートのガス代を日ごとに足し、n_daily_loss_usd に届いたら送らない
+kill_switch: /etc/quantdesk/KILL を送るたびに確認
+signer: AWS KMS（KMS_KEY_ID、アドレス 0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3）
+relay_lane: live（send）／paper（dryrun）
+judge: Opus

@@ -1,0 +1,15 @@
+[Unit]
+Description=quantdesk paper: arb_cycle_polygon dry-run (same-tx eth_call of the cycle-arb contract via state override; no keys, no sending)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/live/bots/arb_cycle_polygon
+Environment=MODE=dryrun
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=always
+RestartSec=30
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

@@ -41,3 +41,11 @@ def test_live_falls_back_to_public_after_keyed_cooldown():
     assert r.pick("live", "base").name == "alchemy_base"
     keyed.cooldown_until = r.clock() + 3600
     assert r.pick("live", "base").name == "pub_base_0"
+
+
+def test_public_tier_getlogs_refusal_is_plan_error():
+    """12-15 23:20：公開ノードの『methods disabled on public tier』（-32600）は、そのメソッドだけ別の提供元へ回す。"""
+    from quantdesk.agentdesk import rpc_relay
+    err = {"code": -32600, "message": "Heavy indexing, filter, debug, and trace methods disabled on public tier. "
+                                      "Auto-mint a Pro key via HTTP 402 USDC at POST https://example/v1/x402/mint"}
+    assert rpc_relay.is_plan_error(err)

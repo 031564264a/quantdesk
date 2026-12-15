@@ -1,15 +1,22 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-/// Morpho Blue の清算を 1 つのトランザクションで行う契約（live/bots/liq_morpho_base）。
-/// 流れ：Morpho.liquidate を呼ぶ → Morpho が担保をこの契約に送り onMorphoLiquidate を呼ぶ →
-///       担保を Uniswap v3（SwapRouter02）で借入の資産に替える → Morpho が返済額を引き取る → 残り（利益）を owner へ。
-/// 元手は要らない（Morpho が先に担保を渡し、返済はコールバックの後に引き取るため。手数料もかからない）。
+/// Morpho Blue の清算を 1 つのトランザクションで行う契約（live/bots/liq_morpho_base、v2：2026-12-15 22:50 Opus）。
+/// v2 の変更（オーナー指示 12-15「Aerodrome でも売れる清算プログラムを作る」）：
+///   Base の小型トークン担保（TOSHI・WMTX・KTA・USR など）の流動性は Aerodrome にあり、v1 の Uniswap v3 直のスワップでは返済額に届かず全部リバートしていた。
+///   v2 はルーターを使わず、プールを直接呼ぶ。1 回の清算で最大 3 段のプールを通せる。プールの種類：
+///     0 = 集中流動性（Uniswap v3・Aerodrome Slipstream・Aero の新しい CL。どれも swap(...) と uniswapV3SwapCallback）
+///     1 = Aerodrome の旧プール（getAmountOut(amountIn, tokenIn) と swap(out0, out1, to, data)）
+///     2 = Aero の新しいプール（MEV 税を含む getAmountOutWithTotalFee で受取額を出す）
+///     3 = Uniswap v2 のペア（getReserves と 0.3% の手数料で受取額を出す）
+/// 流れ：Morpho.liquidate → 担保がこの契約に届き onMorphoLiquidate → 担保をルートで借入の資産に替える → Morpho が返済額を引き取る → 残り（利益）を owner へ。
+/// 元手は要らない（Morpho が先に担保を渡し、返済はコールバックの後に引き取る。手数料なし）。
 /// 1 回の最大損失の保証（guarantor: atomic_revert）：
 ///   - 利益が minProfit に届かなければ NotEnoughProfit で全体がリバートし、失うのはガス代だけ。
-///   - スワップの最低受取額は返済額なので、返せない取引は必ずリバートする。
-///   - 呼べるのは owner（KMS の署名鍵のアドレス）だけ。コールバックは自分が始めた清算の中でだけ受け付ける。
-/// owner・morpho・router はストレージ（slot 0・1・2）。デプロイ前に state override で仮のアドレスに置いて試算できる。
+///   - ルートの最後の受取額が返済額に届かなければ SwapShort でリバート。
+///   - 呼べるのは owner（KMS の署名鍵のアドレス）だけ。Morpho のコールバックは自分が始めた清算の中だけ、
+///     プールのコールバックは「いま呼んでいるプール」からだけ受け付け、そのとき払うのは渡すと決めたトークンの、求められた量だけ。
+/// owner・morpho はストレージ（slot 0・1）。デプロイ前に state override で仮のアドレスに置いて試算できる。
 
 interface IERC20 {
     function balanceOf(address) external view returns (uint256);
@@ -23,6 +30,13 @@ struct MarketParams {
     uint256 lltv;
 }
 
+/// ルートの 1 段：pool に tokenIn を渡して tokenOut を受け取る。
+struct Hop {
+    address pool;
+    uint8 kind;
+    address tokenOut;
+}
+
 interface IMorpho {
     function liquidate(
         MarketParams memory marketParams,
@@ -33,25 +47,31 @@ interface IMorpho {
     ) external returns (uint256, uint256);
 }
 
-interface ISwapRouter02 {
-    struct ExactInputSingleParams {
-        address tokenIn;
-        address tokenOut;
-        uint24 fee;
-        address recipient;
-        uint256 amountIn;
-        uint256 amountOutMinimum;
-        uint160 sqrtPriceLimitX96;
-    }
+interface ICLPool {
+    function swap(address recipient, bool zeroForOne, int256 amountSpecified, uint160 sqrtPriceLimitX96, bytes calldata data)
+        external
+        returns (int256 amount0, int256 amount1);
+}
 
-    function exactInputSingle(ExactInputSingleParams calldata params) external payable returns (uint256 amountOut);
+interface IV2Pool {
+    function swap(uint256 amount0Out, uint256 amount1Out, address to, bytes calldata data) external;
+    function getAmountOut(uint256 amountIn, address tokenIn) external view returns (uint256);
+    function getAmountOutWithTotalFee(uint256 amountIn, address tokenIn) external view returns (uint256);
+}
+
+interface IUniV2Pair {
+    function getReserves() external view returns (uint112, uint112, uint32);
 }
 
 contract MorphoLiquidator {
     address public owner; // slot 0
     address public morpho; // slot 1
-    address public router; // slot 2
-    uint256 private active; // slot 3：liquidate の実行中だけ 1
+    uint256 private active; // slot 2：liquidate の実行中だけ 1
+    address private curPool; // slot 3：いま swap を呼んでいる集中流動性プール（それ以外は 0）
+    address private curTokenIn; // slot 4：そのプールに払うトークン
+
+    uint160 private constant MIN_SQRT = 4295128740; // TickMath.MIN_SQRT_RATIO + 1
+    uint160 private constant MAX_SQRT = 1461446703485210103287273052203988822378723970341; // MAX_SQRT_RATIO - 1
 
     event Liquidated(address indexed borrower, address loan, address collateral, uint256 profit);
 
@@ -59,29 +79,35 @@ contract MorphoLiquidator {
     error BadCallback();
     error Busy();
     error NotEnoughProfit(uint256 got, uint256 need);
+    error SwapShort(uint256 got, uint256 need);
+    error BadRoute();
     error TokenCallFailed();
 
-    constructor(address owner_, address morpho_, address router_) {
+    constructor(address owner_, address morpho_) {
         owner = owner_;
         morpho = morpho_;
-        router = router_;
     }
 
     /// 清算を 1 回。seizedAssets か repaidShares のどちらか一方だけを 0 でなくする（Morpho の決まり）。
-    /// 利益（借入の資産の増分）が minProfit 未満ならリバート。利益と残った担保は owner に送る。
+    /// route は担保 → 借入の資産。最後の段の tokenOut は借入の資産でなければならない（担保 = 借入なら空）。
+    /// 利益（借入の資産の増分）が minProfit 未満ならリバート。利益は owner に送る。
     function liquidate(
         MarketParams calldata mp,
         address borrower,
         uint256 seizedAssets,
         uint256 repaidShares,
-        uint24 fee,
+        Hop[] calldata route,
         uint256 minProfit
     ) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
         if (active != 0) revert Busy();
+        if (route.length > 3) revert BadRoute();
+        if (route.length == 0 ? mp.collateralToken != mp.loanToken : route[route.length - 1].tokenOut != mp.loanToken) {
+            revert BadRoute();
+        }
         active = 1;
         uint256 before = IERC20(mp.loanToken).balanceOf(address(this));
-        IMorpho(morpho).liquidate(mp, borrower, seizedAssets, repaidShares, abi.encode(mp.collateralToken, mp.loanToken, fee));
+        IMorpho(morpho).liquidate(mp, borrower, seizedAssets, repaidShares, abi.encode(mp.collateralToken, route));
         uint256 afterBal = IERC20(mp.loanToken).balanceOf(address(this));
         profit = afterBal > before ? afterBal - before : 0;
         if (profit < minProfit) revert NotEnoughProfit(profit, minProfit);
@@ -90,27 +116,57 @@ contract MorphoLiquidator {
         emit Liquidated(borrower, mp.loanToken, mp.collateralToken, profit);
     }
 
-    /// Morpho のコールバック：担保は受け取り済み。返済額 repaidAssets を払えるように担保を替えて承認する。
+    /// Morpho のコールバック：担保は受け取り済み。ルートで借入の資産に替え、返済額 repaidAssets を承認する。
     function onMorphoLiquidate(uint256 repaidAssets, bytes calldata data) external {
         if (msg.sender != morpho || active != 1) revert BadCallback();
-        (address collateral, address loan, uint24 fee) = abi.decode(data, (address, address, uint24));
-        if (collateral != loan) {
-            uint256 got = IERC20(collateral).balanceOf(address(this));
-            _approve(collateral, router, got);
-            ISwapRouter02(router).exactInputSingle(
-                ISwapRouter02.ExactInputSingleParams({
-                    tokenIn: collateral,
-                    tokenOut: loan,
-                    fee: fee,
-                    recipient: address(this),
-                    amountIn: got,
-                    amountOutMinimum: repaidAssets,
-                    sqrtPriceLimitX96: 0
-                })
-            );
-            _approve(collateral, router, 0);
+        (address tokenIn, Hop[] memory route) = abi.decode(data, (address, Hop[]));
+        uint256 amount = IERC20(tokenIn).balanceOf(address(this));
+        address loan = tokenIn;
+        for (uint256 i = 0; i < route.length; i++) {
+            amount = _swap(route[i], tokenIn, amount);
+            tokenIn = route[i].tokenOut;
+            loan = tokenIn;
         }
+        uint256 have = IERC20(loan).balanceOf(address(this));
+        if (have < repaidAssets) revert SwapShort(have, repaidAssets);
         _approve(loan, morpho, repaidAssets);
+    }
+
+    function _swap(Hop memory h, address tokenIn, uint256 amountIn) private returns (uint256 out) {
+        if (amountIn == 0 || h.tokenOut == tokenIn) revert BadRoute();
+        uint256 b0 = IERC20(h.tokenOut).balanceOf(address(this));
+        bool zeroForOne = tokenIn < h.tokenOut; // token0 はアドレスの小さい方
+        if (h.kind == 0) {
+            curPool = h.pool;
+            curTokenIn = tokenIn;
+            ICLPool(h.pool).swap(address(this), zeroForOne, int256(amountIn), zeroForOne ? MIN_SQRT : MAX_SQRT, "");
+            curPool = address(0);
+            curTokenIn = address(0);
+        } else {
+            if (h.kind == 1) {
+                out = IV2Pool(h.pool).getAmountOut(amountIn, tokenIn);
+            } else if (h.kind == 2) {
+                out = IV2Pool(h.pool).getAmountOutWithTotalFee(amountIn, tokenIn);
+            } else if (h.kind == 3) {
+                (uint112 r0, uint112 r1,) = IUniV2Pair(h.pool).getReserves();
+                (uint256 rIn, uint256 rOut) = zeroForOne ? (uint256(r0), uint256(r1)) : (uint256(r1), uint256(r0));
+                uint256 x = amountIn * 997;
+                out = x * rOut / (rIn * 1000 + x);
+            } else {
+                revert BadRoute();
+            }
+            _transfer(tokenIn, h.pool, amountIn);
+            (uint256 o0, uint256 o1) = zeroForOne ? (uint256(0), out) : (out, uint256(0));
+            IV2Pool(h.pool).swap(o0, o1, address(this), "");
+        }
+        out = IERC20(h.tokenOut).balanceOf(address(this)) - b0;
+    }
+
+    /// 集中流動性プールのコールバック：いま呼んでいるプールにだけ、渡すと決めたトークンを、求められた量だけ払う。
+    function uniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
+        uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
+        _transfer(curTokenIn, msg.sender, pay);
     }
 
     /// 契約に残ったトークンを owner に戻す（owner だけ）。
