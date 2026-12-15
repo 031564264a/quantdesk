@@ -65,9 +65,11 @@ def test_market_table_marks_low_competition_targets():
         "quiet": {"count": 4, "net_pos_usd": 12, "n_liquidators": 1, "slow_share": 0.0},
         "slow": {"count": 9, "net_pos_usd": 30, "n_liquidators": 6, "speed": {">300s": 4, "same_block": 4, "not_checked": 3}},
         "dust": {"count": 9, "net_pos_usd": 0, "n_liquidators": 1}}}}}
-    rows = {r["market"]: r for r in WD.markets(b, {})}
-    assert rows["quiet"]["target"] and rows["slow"]["target"] and rows["slow"]["slow_share"] == 0.5
-    assert not rows["busy"]["target"] and not rows["dust"]["target"]
+    rows = WD.markets(b, {})
+    by = {r["market"]: r for r in rows}
+    assert by["slow"]["slow_share"] == 0.5 and by["dust"]["score"] == 0 and not by["dust"]["target"]
+    # 点数＝純益×(遅い割合+0.1)÷清算者：quiet 12×0.1/1=1.2、slow 30×0.6/6=3.0、busy 500×0.15/9=8.33
+    assert [r["market"] for r in rows[:3]] == ["busy", "slow", "quiet"] and all(by[m]["target"] for m in ("busy", "slow", "quiet"))
 
 
 def test_liq_flash_l2_targets_overlay(tmp_path):

@@ -228,7 +228,8 @@ class Router:
         while True:
             with self.lock:
                 p = self.pick(lane, chain, method, tried, need, span)
-                if p is None and method == "eth_getLogs" and span and _depth < 2:
+                # 12-16 06:40：本番での挙動が確かめきれていないので、QD_RELAY_LOG_SPLIT=0 で分割を止められる（中継の再起動で効く）
+                if p is None and method == "eth_getLogs" and span and _depth < 2 and os.environ.get("QD_RELAY_LOG_SPLIT", "1") != "0":
                     # 幅のせいで誰にも送れない：知っている一番広い上限で分ける
                     lims = [q.log_range.get(chain) for q in self.providers if chain in q.chains and q.log_range.get(chain)]
                     if lims and max(lims) < span:

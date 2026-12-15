@@ -28,5 +28,5 @@ def test_not_logged_in_does_nothing(capsys):
 def test_runner_prefixes():
     import os
     src = (ROOT / "runner" / "runner.py").read_text()
-    assert '"ds_,cx_"' in src
+    assert '"ds_,cx_' in src   # 12-16：fb_（Fable）も qdbot の runner
     assert "ds_,cx_" in (ROOT / "deploy" / "qd-runner-ds.service").read_text()

@@ -60,6 +60,12 @@ SOURCES = [   # 15:50（オーナー「4 市場は少なすぎる。あいかわ
     {"id": "aave_zerolend_linea" if "zerolend_linea" == "linea" else "zerolend_linea", "chain": "linea", "kind": "aave", "addr": "0x2f9bB73a8e98793e26Cb2F6C4ad037BDf1C6B269", "native": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f"},
     {"id": "aave_zerolend_base" if "zerolend_base" == "base" else "zerolend_base", "chain": "base", "kind": "aave", "addr": "0x766f21277087E18967c1b10bF602d8Fe56d0c671", "native": "0x4200000000000000000000000000000000000006"},
     {"id": "aave_zerolend_ethereum_lrt" if "zerolend_ethereum_lrt" == "ethereum" else "zerolend_ethereum_lrt", "chain": "ethereum", "kind": "aave", "addr": "0x3BC3D34C32cc98bf098D832364Df8A222bBaB4c0", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    # 12-16 06:40 Opus（懸念 3「旧世代の市場が表に出ない」）：Aave v2（旧世代。DefiLlama で TVL 1.1 億ドル、30 日の清算 11 万ドル、うち Avalanche 4 万）。
+    # アドレス：eth_defi の aave_v2/constants（Ethereum・Polygon）、aave/protocol-v2。v2 の神託は ETH 建てのことがあるので価格は DefiLlama で見る（kind aave2）。
+    # LiquidationCall のイベントは v3 と同じ形。初回に getReservesList が読めなければ、その市場は使わない（アドレスの確認）。
+    {"id": "aave2_ethereum", "chain": "ethereum", "kind": "aave2", "addr": "0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
+    {"id": "aave2_polygon", "chain": "polygon", "kind": "aave2", "addr": "0x8dFf5E27EA6b7AC08EbFdf9eB090F32ee9a30fcf", "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270"},
+    {"id": "aave2_avalanche", "chain": "avalanche", "kind": "aave2", "addr": "0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C", "native": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"},
 ]
 
 
@@ -222,6 +228,23 @@ def read_aave(src, lg, cache):
             "check": lambda blk: aave_unhealthy(chain, pool, user, blk)}
 
 
+def read_aave2(src, lg, cache):
+    """Aave v2：イベントは v3 と同じ。価格は DefiLlama（今の価格。清算したブロックの価格ではないので目安）。"""
+    chain, pool = src["chain"], src["addr"]
+    t = lg["topics"]
+    coll, debt, user = "0x" + t[1][-40:], "0x" + t[2][-40:], "0x" + t[3][-40:]
+    debt_amt, coll_amt, liquidator, _ = decode(["uint256", "uint256", "address", "bool"], bytes.fromhex(lg["data"][2:])[:128])
+    cu, du, nu = llama_usd(chain, coll, cache), llama_usd(chain, debt, cache), llama_usd(chain, src["native"], cache)
+    if cu is None or du is None or nu is None:
+        raise ValueError("price_unreliable")
+    coll_usd = coll_amt / 10 ** decimals(chain, coll, cache) * cu
+    debt_usd = debt_amt / 10 ** decimals(chain, debt, cache) * du
+    return {"user": user.lower(), "liquidator": liquidator.lower(), "bonus_usd": coll_usd - debt_usd,
+            "debt_usd": debt_usd, "native_usd": nu, "bad_debt": False,
+            "coll": coll.lower(), "debt": debt.lower(), "debt_amt": str(debt_amt),
+            "check": lambda blk: aave_unhealthy(chain, pool, user, blk)}
+
+
 def read_morpho(src, lg, cache):
     chain, morpho = src["chain"], src["addr"]
     t = lg["topics"]
@@ -297,8 +320,11 @@ def step(state):
             break
         done_n += 1
         chain = src["chain"]
-        topic = T_AAVE if src["kind"] == "aave" else T_MORPHO
+        topic = T_MORPHO if src["kind"] == "morpho" else T_AAVE
         try:
+            if src["kind"] == "aave2" and f"ok:{src['id']}" not in cache:   # 初回だけアドレスを確かめる
+                decode(["address[]"], call(chain, src["addr"], sel("getReservesList()")))
+                cache[f"ok:{src['id']}"] = 1
             src = {**src, "block_sec": block_sec(chain, cache)}
             src["chunk"] = max(500, min(10000, int(1800 / src["block_sec"])))   # 1 回 30 分ぶん
             latest = int(rpc(chain, "eth_blockNumber", []), 16)
@@ -317,7 +343,8 @@ def step(state):
             ev = {"src": src["id"], "t": int(time.time() - (latest - b) * src["block_sec"]), "block": b, "tx": lg["transactionHash"]}
             detail = i < MAX_EVENTS_PER_SOURCE and time.time() - t0 < STEP_BUDGET_SEC
             try:
-                r = (read_aave if src["kind"] == "aave" else read_morpho)({**src, "aave_pool": src.get("aave_pool", src["addr"])}, lg, cache)
+                reader = {"aave": read_aave, "aave2": read_aave2}.get(src["kind"], read_morpho)
+                r = reader({**src, "aave_pool": src.get("aave_pool", src["addr"])}, lg, cache)
                 ev.update({"user": r["user"], "liquidator": r["liquidator"], "bonus_usd": round(r["bonus_usd"], 4),
                            "debt_usd": round(r["debt_usd"], 2), "bad_debt": r["bad_debt"]})
                 for k in ("coll", "debt", "debt_amt"):   # 12-16 06:30：再現テスト（直前のブロックで自分の契約でも取れたか）に使う

@@ -20,9 +20,10 @@ ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().pare
 ST = ROOT / "wiki" / "status"
 NOW = time.time()
 
-# 狙う市場の条件（あいかわさん 10/20：競争相手がいない機会の歩留まり 66%、いる機会 27%。旧世代・放置の相手ほど歩留まりが高い）
-TARGET_MAX_LIQUIDATORS = 2
-TARGET_MIN_SLOW_SHARE = 0.3
+# 狙う市場の選び方（12-16 06:40 改定：決め打ちのしきい値（清算者 2 人以下・遅い割合 30%）は測らずに決めた値だったのでやめる）。
+# あいかわさん 10/20：競争相手がいない機会の歩留まり 66%、いる機会 27%。→ 点数 = 純益 ×（遅くても取れた割合＋0.1）÷ 清算者の数 で並べ、
+# 純益プラス・2 件以上の市場の上位 TARGET_TOP を狙う。どれが当たったかは cards の pushed と試し打ちの sim_ok で後から確かめ、点数の式を直す。
+TARGET_TOP = 6
 MIN_COUNT = 2
 
 
@@ -82,16 +83,19 @@ def markets(b, srcs):
             sp = v["speed"]
             chk = sum(c for k, c in sp.items() if k not in ("not_checked", "unknown"))
             slow = round(sum(c for k, c in sp.items() if k in (">300s", "60s+")) / chk, 2) if chk else None
-        target = (v.get("count", 0) >= MIN_COUNT and (v.get("net_pos_usd") or 0) > 0
-                  and (n_liq <= TARGET_MAX_LIQUIDATORS or (slow or 0) >= TARGET_MIN_SLOW_SHARE))
+        ok = v.get("count", 0) >= MIN_COUNT and (v.get("net_pos_usd") or 0) > 0
+        score = round((v.get("net_pos_usd") or 0) * ((slow or 0) + 0.1) / max(1, n_liq), 3) if ok else 0.0
+        target = False
         src = srcs.get(mid, {})
         rows.append({"market": mid, "chain": src.get("chain"), "kind": src.get("kind"), "addr": src.get("addr"),
                      "native": src.get("native"), "count_24h": v["count"], "net_pos_usd": v.get("net_pos_usd"),
                      "max_net_usd": v.get("max_net_usd"), "n_liquidators": n_liq, "slow_share": slow,
                      "slow_catchable_net_usd": v.get("slow_catchable_net_usd"), "bad_debt": v.get("bad_debt"),
                      "top_liquidators": [x["addr"] for x in (v.get("top_liquidators") or [])[:3]],
-                     "evidence": v.get("evidence") or [], "target": bool(target)})
-    rows.sort(key=lambda r: (not r["target"], -(r["net_pos_usd"] or 0)))
+                     "evidence": v.get("evidence") or [], "score": score, "target": bool(target)})
+    rows.sort(key=lambda r: -r["score"])
+    for r in rows[:TARGET_TOP]:
+        r["target"] = r["score"] > 0
     return rows
 
 
@@ -165,6 +169,8 @@ def calibration(b):
     """歩留まり：paper の推定プラス → 同じ取引の試算がプラス → 本番の着地。型×チェーン別の成績。"""
     est_pos = [k for k, v in b.items() if (v.get("totals", {}).get("positive") or 0) > 0 and "scout" not in k and not k.startswith("u_")]
     verified = [k for k, v in b.items() if (v.get("totals", {}).get("positive_verified") or 0) > 0]
+    reporting = [k for k, v in b.items() if "positive_verified" in v.get("totals", {}) or "fail_by_kind" in v.get("totals", {})]
+    not_reporting = [k for k in est_pos if k not in reporting]
     live = {}
     for f in ST.glob("live_*.stats_*.json"):
         d = load(f, {}) or {}
@@ -191,10 +197,13 @@ def calibration(b):
     sent = sum(v.get("sent", 0) for v in live.values())
     landed = sum(v.get("landed", 0) for v in live.values())
     funnel = {"paper_est_positive_units": len(est_pos), "paper_verified_units": len(verified),
+              "units_reporting_verified": len(reporting), "est_positive_not_reporting": not_reporting[:30],
               "live_sim_positive": sp, "live_sent": sent, "live_landed": landed,
               "est_to_verified": round(len(verified) / len(est_pos), 3) if est_pos else None,
               "verified_to_landed": round(landed / sp, 3) if sp else None}
-    verdict = ("paper が緩すぎる（推定プラスの単位のうち、同じ取引の試算でもプラスは " + f"{len(verified)}/{len(est_pos)}）"
+    verdict = (f"判断できない：推定プラスの単位 {len(not_reporting)} 個が、同じ取引の試算（sim_positive_step）をまだ報告しない。"
+               "直すか止める。それまでは本番用の試し打ち（live_*.stats_dryrun の sim_positive）で判断する" if est_pos and len(not_reporting) == len(est_pos) else
+               "paper が緩すぎる（推定プラスの単位のうち、同じ取引の試算でもプラスは " + f"{len(verified)}/{len(est_pos)}）"
                if est_pos and len(verified) / len(est_pos) < 0.2 else
                "本番の着地が少ない（試算プラスに対して着地 " + f"{landed}/{sp}）" if sp and landed / sp < 0.3 else "目立つずれなし")
     return {"updated": int(NOW), "funnel": funnel, "verdict": verdict, "live": live, "groups": groups}
@@ -267,8 +276,8 @@ def status_md(mrows, cds, cal):
     if stop:
         lines.append("- 型×チェーンで機会 0（止める候補）：" + ", ".join(stop[:12]))
     tg = [r for r in mrows if r["target"]][:5]
-    lines += ["", "## 狙う清算市場（markets.md。清算者 2 人以下 か 遅くても取れた割合 30% 以上）"]
-    lines += [f"- {r['market']}：24h {r['count_24h']} 件・純益 {r['net_pos_usd']} ドル・清算者 {r['n_liquidators']}・遅い割合 {r['slow_share']}" for r in tg] or ["- なし"]
+    lines += ["", "## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）"]
+    lines += [f"- {r['market']}：点数 {r['score']}・24h {r['count_24h']} 件・純益 {r['net_pos_usd']} ドル・清算者 {r['n_liquidators']}・遅い割合 {r['slow_share']}" for r in tg] or ["- なし"]
     cnt = {}
     for c in cds:
         cnt[c["status"]] = cnt.get(c["status"], 0) + 1
@@ -281,10 +290,10 @@ def status_md(mrows, cds, cal):
 
 def markets_md(rows):
     out = ["# 清算の市場の表（u_liq_missed の 24 時間、" + jst() + " JST）", "",
-           "狙う＝24h 2 件以上・純益プラスで、清算者 2 人以下か、60 秒以上前から取れた割合 30% 以上。", "",
-           "| 市場 | 狙う | 件数 | 純益（ドル） | 最大 | 清算者 | 遅い割合 | 遅くても取れた（ドル） | 上位の清算者 |", "|---|---|---|---|---|---|---|---|---|"]
+           "点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。", "",
+           "| 市場 | 狙う | 点数 | 件数 | 純益（ドル） | 最大 | 清算者 | 遅い割合 | 遅くても取れた（ドル） | 上位の清算者 |", "|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        out.append(f"| {r['market']} | {'◎' if r['target'] else ''} | {r['count_24h']} | {r['net_pos_usd']} | {r['max_net_usd']} | {r['n_liquidators']} | "
+        out.append(f"| {r['market']} | {'◎' if r['target'] else ''} | {r['score']} | {r['count_24h']} | {r['net_pos_usd']} | {r['max_net_usd']} | {r['n_liquidators']} | "
                    f"{r['slow_share']} | {r['slow_catchable_net_usd']} | {' '.join(a[:10] for a in r['top_liquidators'])} |")
     return "\n".join(out) + "\n"
 
