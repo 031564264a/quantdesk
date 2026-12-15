@@ -1,4 +1,4 @@
-# scroll 0xaccb588d5eaac2eddc0c36970dce879d2af5c248（scout: ds_scout_forensics_scroll、2026-12-15 14:55 JST 更新）
+# scroll 0xaccb588d5eaac2eddc0c36970dce879d2af5c248（scout: ds_scout_forensics_scroll、2026-12-15 14:56 JST 更新）
 
 - 手口：Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（selector 0x01000000、呼び出し先 0x6c03890d88c9f35e08db454a0131bfb0073ec250）（呼び出し先 0x6c03890d88c9f35e08db454a0131bfb0073ec250）
 - 直近24時間：96 回、推定利益 0.2741 ドル、平均ガス代 7.8e-05 ドル
