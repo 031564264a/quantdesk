@@ -1,0 +1,40 @@
+name: ds_scout_bridged_lag_bsc_polygon
+kind: scout
+template: bridged-asset-lag
+interval_sec: 900
+enabled: true
+why: >
+  BSC と Polygon のブリッジ資産（Binance-Peg USDT/USDC/ETH/BTCB、PoS ブリッジ USDC.e/USDT/WETH/WBTC）の薄いプール
+  （流動性 5,000〜300,000 ドル）の価格を Ethereum 本拠地の価格（DefiLlama）と比べ、1% 以上ずれているプールを探す。
+  そのプールの research レーンの Swap ログ（V2/V3）と各取引の receipt、および同じ期間の mint（Transfer from 0x0）を読み、
+  送信者のトークン正味 × 実価格 − 送付ネイティブ − 実測ガスがプラスのアドレスを繰り返し回数つきで earners に返す。
+source: notes/sources/nomipoyo.md（型: bridged-asset-lag、試験中）
+chains: [bsc, polygon]
+rpc: http://127.0.0.1:8545/research/<chain>（X-QD-Caller: ds_scout_bridged_lag_bsc_polygon）
+external_api: [coins.llama.fi, api.dexscreener.com]
+expectation:
+  expected: >
+    9 分ごとに BSC/Polygon のブリッジ資産の薄いプールの乖離（|gap| >= 1%）と、そのプールの Swap 送信者のうち
+    receipt で純益プラスのアドレスを記録する。1 回の実行で dexscreener 8 リクエスト、中継 getLogs 4 回、
+    receipt/取引 最大 32 回、decimals 最大 48 回で 60 秒以内（TIME_BUDGET_SEC=45 で打ち切り）。
+  good_signs:
+    - earners が 1 人以上、count_window >= 2 で est_profit_usd_24h > 0
+    - lag_pool_count >= 1 で、gap の大きいプールが Dexscreener の価格と DefiLlama 本拠地価格の差で説明できる
+    - priced_txs が processed_txs の半分以上
+    - errors が runs あたり 5 以下
+  bad_signs:
+    - errors が 10 を超え続ける（getLogs 拒否・dexscreener 失敗・価格欠損）
+    - priced_txs が 0 のまま（DefiLlama のチェーン名または decimals() が取れない）
+    - lag_pool_count が 0 のまま 24 時間（GAP_MIN 1% が厳しすぎる）
+    - elapsed_sec が 50 秒を超える
+  waiting_for: >
+    u_earner_verify が evidence_tx を receipt で検証して plausible 以上になること。notes/earners に
+    BSC/Polygon のブリッジ資産ラグの稼ぎ手が載り、次の単位（同じ型の測定・模倣）の根拠になること。
+  compare_metrics:
+    - earners の人数・count_window・est_profit_usd_24h（初回 0 人 → 以後）
+    - lag_pool_count / pairs_seen / top_gap（BSC・Polygon 別、state.max_gap_hist の推移）
+    - processed_txs / priced_txs / unpriced_txs / failed_txs / outliers
+    - errors と elapsed_sec
+  est_net_usd_note: >
+    est_net_usd と positive は 0 を返す（earners の推定利益は当方の収益ではないため earners[] にのみ入れる）。
+    比較は earner_profit_window_usd と earners の人数で行う。
