@@ -1,0 +1,24 @@
+name: ds_scout_bridged_lag_ink_soneium
+kind: scout
+enabled: true
+interval_sec: 900
+template: bridged-asset-lag
+source: notes/sources/nomipoyo.md
+purpose: >-
+  Ink と Soneium の research レーンで 0x0 から mint されたブリッジ資産の薄いプールの Swap を走査し、
+  同じ送信者が繰り返しプラスになっている earner 候補を notes/earners に出す。
+expectation:
+  expected: >-
+    1 回の走査で最大 10 件の earner 候補（chain, address, contract, method, count_24h, est_profit_usd_24h, gas_usd_avg, speed_race, evidence_tx）を返す。
+    利益は receipt の送信者トークン正味×DefiLlama（無ければ Dexscreener）実価格 − 送付ネイティブ − 実測ガス。
+  good: >-
+    earners が 1 件以上出て、u_earner_verify で priced_txs 10 件以上・positive_share 5 割以上、または plausible/copyable になる。
+  bad: >-
+    3 回連続で earners 0 件、または errors が毎回 1 以上（mint/Swap ログが取れない）。
+  waiting_for: >-
+    Ink / Soneium へのブリッジ直後の薄いプールの Swap（ブリッジ資産の価格遅れ・ずれ）。
+  compare_metrics:
+    - earners 件数（変更前 0 → 変更後）
+    - priced_txs と positive_share
+    - 取得できた mint ログ数とプール数
+    - errors 件数
