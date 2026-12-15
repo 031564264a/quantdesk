@@ -13,6 +13,7 @@
 - paper → 本番は `.claude/skills/live-release/SKILL.md` の手順だけで行う。AI ができるのは「本番用コードとテストの用意」「判定の記録」「オーナーへの提案」まで。
 - 本番 bot は必ず次を満たす：1回の最大損失を保証する仕組み（リバートする取引、送る額の上限、ガス上限）を名指しできる／`live/gate.py` の関門を起動時に通る／停止スイッチで止まる。
 - （12-16 06:30 から）作り手は unit.py を 0 から書かない。機会カード（wiki `status/cards.json`、tools/wiki_digest.py が市場の表から作る）を型（`agents/templates/code/registry.json`）の設定 1 行に当てはめるだけ（`agents/cardfill.py`、オンチェーンの確認と直前のブロックでの再現を通ったものだけ push）。カードが無ければ LLM を呼ばない。読む文脈は `agents/context.md`、失敗の理由コードは `agents/failure_codes.md`。以前の作り方は BUILDER_LEGACY=1 のときだけ。
+- （12-16 06:40 オーナー指示）**bot 作成は Fable 5.2**（`agents_fable/run_builder.sh`、Anthropic API の claude-fable-5-2、鍵は Secrets Manager の ANTHROPIC_API_KEY、1 日の呼び出し上限 FABLE_MAX_CALLS_PER_DAY・既定 40）。Fable が答え始めると Codex・OpenRouter の作り手は自分で止まる。毎時の判定（Codex）は続ける。
 - 作った本人に採点させない：**作る側 = DeepSeek V4.1 Flash（`agents_ds/builder.py`、10分ごと、bots/ds_*）と Codex（`agents_cx/builder.py`、10分ごと（2・12・22…分）、bots/cx_*、2026-12-14 オーナー指示）**、**毎時の判定 = ChatGPT（`agents_gpt/judge.py`、毎時5分、Codex CLI をオーナーの ChatGPT Plus で使う。権限の無い qdbot・読み取り専用。2026-12-14 オーナー決定。Claude のトークン節約）**、**本番に出すかの最終判断・コードの修正 = Opus（改善ループ）**。cx_* は Codex が作るので Codex（ChatGPT 判定役）は判定せず Opus が判定する。ChatGPT・Opus の promote は本番の「検討」に進む条件にすぎない。
 
 ## 3. やらないこと（法律・倫理）

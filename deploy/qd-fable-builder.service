@@ -1,0 +1,10 @@
+[Unit]
+Description=quantdesk Fable 5.2 builder (Anthropic API; cards → templates, same gates)
+After=qd-relay.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_fable/run_builder.sh
+TimeoutStartSec=900

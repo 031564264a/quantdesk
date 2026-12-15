@@ -231,7 +231,17 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
 COOL = ROOT / "agents_cx" / ".usage_cooldown"
 
 
+def fable_active():
+    """12-16 06:40 オーナー指示「bot 作成は Fable 5.2」：Fable の作り手が 24 時間以内に答えていれば、Codex は作らない（判定役は続ける）。"""
+    try:
+        return time.time() - float((ROOT / "agents_fable" / ".active").read_text()) < 86400
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def main():
+    if fable_active():
+        return
     try:
         if time.time() < float(COOL.read_text()):
             return   # ChatGPT の使用上限で休み中（記録もしない）

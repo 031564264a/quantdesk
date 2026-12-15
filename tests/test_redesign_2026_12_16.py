@@ -78,3 +78,28 @@ def test_liq_flash_l2_targets_overlay(tmp_path):
     t = m.load_targets(p)
     assert list(t) == ["scroll"] and t["scroll"]["l1_fee_usd"] == 0.0   # 既にある base・欄の足りない ink は入れない
     assert json.loads((ROOT / "live" / "bots" / "liq_flash_l2" / "targets.json").read_text()) is not None
+
+
+def test_anthropic_backend_shapes_reply(monkeypatch):
+    """12-16 06:40：Fable 5.2（Anthropic の Messages API）の返事を OpenAI と同じ形にして、JSON だけを取り出す。"""
+    import requests
+    monkeypatch.setenv("DS_API_URL", "https://api.anthropic.com/v1/messages")
+    monkeypatch.setenv("DS_MODEL", "claude-fable-5-2")
+    monkeypatch.setenv("DS_LLM_NAME", "fable")
+    monkeypatch.setenv("DS_API_KEY", "k")
+    ds = _load("dsb", "agents_ds/builder.py")
+    seen = {}
+
+    def post(url, headers=None, json=None, timeout=None):
+        seen.update(url=url, headers=headers, body=json)
+        r = requests.Response()
+        r.status_code = 200
+        r._content = __import__("json").dumps({"content": [{"type": "text", "text": 'ok {"kind": "skip", "why": "x"}'}],
+                                               "usage": {"input_tokens": 3, "output_tokens": 4}}).encode()
+        return r
+    monkeypatch.setattr(ds.requests, "post", post)
+    monkeypatch.setattr(ds, "ROOT", Path("/tmp/_fable_test"))
+    Path("/tmp/_fable_test").mkdir(exist_ok=True)
+    assert ds.ask_llm("sys", "user") == {"kind": "skip", "why": "x"}
+    assert seen["body"]["model"] == "claude-fable-5-2" and seen["body"]["system"] == "sys"
+    assert seen["headers"]["x-api-key"] == "k" and seen["headers"]["anthropic-version"] == "2023-06-01"

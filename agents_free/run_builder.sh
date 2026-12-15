@@ -6,6 +6,8 @@ umask 0002
 cd "$(dirname "$0")/.."
 # 12-16 06:40 Opus（オーナー「OpenRouter は動かない」）：どこで止まったかを毎回残す（鍵の値は書かない）。qd-sync が wiki status/free_builder.tail.jsonl に出す
 note() { printf '{"ts":%s,"at":"%s","stage":"%s","detail":%s}\n' "$(date +%s)" "$(TZ=Asia/Tokyo date '+%F %H:%M')" "$1" "$(printf '%s' "$2" | jq -Rs . 2>/dev/null || echo '""')" >> agents_free/run_log.jsonl; }
+# 12-16 06:40：Fable 5.2 の作り手が 24 時間以内に答えていれば、無料 AI は作らない（オーナー指示「bot 作成は Fable 5.2」）
+[ -f agents_fable/.active ] && [ $(( $(date +%s) - $(cut -d. -f1 agents_fable/.active) )) -lt 86400 ] && exit 0
 command -v jq >/dev/null || { echo "jq が無い" >> agents_free/run_log.jsonl; exit 0; }
 command -v aws >/dev/null || { note no_aws "aws コマンドが無い"; exit 0; }
 SECRET=$(aws secretsmanager get-secret-value --secret-id quantdesk/rpc --region us-east-1 --query SecretString --output text 2>/dev/null)

@@ -232,9 +232,25 @@ def last_builder(n=3):
     return out
 
 
+def wiki_usage():
+    """作り手（cardfill）に渡した wiki のページの数と、notes の全ページ数。書くだけで読まれないページを数で見る。"""
+    used = set()
+    f = ROOT / "agents" / "cardfill_log.jsonl"
+    if f.exists():
+        for line in f.read_text().splitlines()[-1000:]:
+            try:
+                j = json.loads(line)
+            except Exception:  # noqa: BLE001
+                continue
+            if NOW - j.get("ts", 0) <= 86400:
+                used.update(j.get("context_pages") or [])
+    total = sum(1 for _ in (ROOT / "notes").rglob("*.md"))
+    return f"渡したページ {len(used)} / notes の全ページ {total}"
+
+
 def status_md(mrows, cds, cal):
     live, builders = services()
-    lines = [f"# STATUS（{jst()} JST、tools/wiki_digest.py が 15 分ごとに作る。固定の文脈。3,000 字以内）", "",
+    lines = [f"# STATUS（{jst()} JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）", "",
              "## 決まり（全文は CLAUDE.md）",
              "- 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。",
              "- 0→1 禁止（稼いでいる相手をまねる）。bot は自己完結。良くなったかは前後の数字で決める。",
@@ -259,8 +275,8 @@ def status_md(mrows, cds, cal):
     lines += ["", "## 機会カード（cards.json）", "- " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items())) if cnt else "- なし"]
     lines += ["", "## 作り手（直近）", *[f"- {x}" for x in builders], *[f"- {x}" for x in last_builder()]]
     lines += ["", "## 未解決の問題（notes/problems.md の新しい 5 件）", *[f"- {x}" for x in problems_top()]]
-    txt = "\n".join(lines) + "\n"
-    return txt[:3000]
+    lines += ["", "## wiki の使われ方（直近 24 時間、作り手に渡したページ）", f"- {wiki_usage()}"]
+    return "\n".join(lines) + "\n"
 
 
 def markets_md(rows):

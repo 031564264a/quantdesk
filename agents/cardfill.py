@@ -78,12 +78,52 @@ JSON だけを返します：{"kind":"fill|skip","card":"<カードの id>","key
 - 取引の送信・署名・鍵には関わらない。"""
 
 
+def related_pages(card, limit_chars=12000):
+    """カードのキー（清算者のアドレス・チェーン・市場）で wiki から関連ページを選ぶ。文字数で先頭から切らない。"""
+    pages = []
+    ed = ROOT / "notes" / "earners"
+    for a in card.get("liquidators") or []:
+        for f in ed.glob(f"*{a[2:10].lower()}*.md"):
+            pages.append(f)
+    for f in (ROOT / "notes").glob(f"*{card.get('market', '###')}*.md"):
+        pages.append(f)
+    for d in (ROOT / "bots").glob(f"*{card.get('chain', '###')}*"):
+        if (d / "DISABLED").exists():
+            pages.append(d / "DISABLED")
+    out, used, n = [], [], 0
+    for f in dict.fromkeys(pages):
+        t = f.read_text()
+        if n + len(t) > limit_chars:
+            continue
+        out.append(f"## {f.relative_to(ROOT)}\n{t}")
+        used.append(str(f.relative_to(ROOT)))
+        n += len(t)
+    att = []
+    if LOG.exists():
+        for line in LOG.read_text().splitlines()[-500:]:
+            try:
+                j = json.loads(line)
+            except Exception:  # noqa: BLE001
+                continue
+            if j.get("card") == card["id"] and j.get("result") in ("skip", "rejected"):
+                att.append(f"- {j.get('at')} {j.get('llm')} {j.get('result')}：{j.get('reason')}")
+    if att:
+        out.append("## このカードの前回までの見送り・却下（同じ理由で失敗しない）\n" + "\n".join(att[-6:]))
+    return "\n\n".join(out), used
+
+
 def prompt(card, tpl):
-    status = (ST / "STATUS.md").read_text()[:3000] if (ST / "STATUS.md").exists() else ""
+    status = (ST / "STATUS.md").read_text() if (ST / "STATUS.md").exists() else ""
     tf = ROOT / tpl["target_file"]
     keys = list((load(tf, {}) or {}).keys())
+    rel, used = related_pages(card)
+    prompt.used = used
     return (f"# 固定の文脈（STATUS.md）\n{status}\n\n# 型\n{json.dumps(tpl, ensure_ascii=False, indent=1)}\n\n"
-            f"# 今の {tpl['target_file']} のキー\n{keys}\n\n# 機会カード\n{json.dumps(card, ensure_ascii=False, indent=1)}\n")
+            f"# 今の {tpl['target_file']} のキー\n{keys}\n\n# 機会カード\n{json.dumps(card, ensure_ascii=False, indent=1)}\n\n"
+            f"# 関連する wiki のページ（キーで選んだもの）\n{rel or 'なし'}\n")
+
+
+prompt.used = []
 
 
 # ---------- オンチェーンの確認（中継の paper レーン） ----------
@@ -222,9 +262,10 @@ def run(ask, llm_name):
         card, tpl = pick_card()
         if not card:
             return False
-        log({"card": card["id"], "llm": llm_name, "result": "claimed"})
+        text = prompt(card, tpl)
+        log({"card": card["id"], "llm": llm_name, "result": "claimed", "context_chars": len(text), "context_pages": prompt.used})
         try:
-            out = ask(SYSTEM, prompt(card, tpl)) or {}
+            out = ask(SYSTEM, text) or {}
         except Exception as ex:  # noqa: BLE001
             log({"card": card["id"], "llm": llm_name, "result": "error", "reason": str(ex)[:200]})
             raise

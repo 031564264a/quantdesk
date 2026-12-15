@@ -386,7 +386,9 @@ def main():
     lock_text = ("今は直せない単位（直したばかりで成績表にまだ出ていない。選ぶと弾かれる）：" + ", ".join(locked) + "。") if locked else ""
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"}, "max_tokens": MAX_TOKENS,   # 19:40 に 16000 にしたら 19:51〜20:14 の 11 回すべて考える部分（reasoning_tokens）だけで 16000 を使い切り本文が空（JSON でない）→ 20:20 Opus 48000 に
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + ("この起動ではもう1つ直したので、この周は new_unit か new_scout を作る（fix_unit は弾かれる）。" if fixed_this_run and slot else "") + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手か、まねるデータ（u_earner_follow）で取引10件以上・プラス7割以上の稼ぎ手の手口で new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
-    if API.endswith("/api/chat"):
+    if "anthropic.com" in API:
+        r = anthropic_post(SYSTEM, body["messages"][1]["content"], min(MAX_TOKENS, 32000))
+    elif API.endswith("/api/chat"):
         # 12-15 21:05 オーナー指示「DeepSeek（API）にもうクレジットを払いたくない。無料で bot を作る」：手元 PC の Ollama（無料）。
         # OpenAI 互換の口では文脈長（num_ctx）を指定できず、既定の 4096 で指示が切れるので、Ollama 本来の /api/chat を使い、返事を同じ形に直す。
         nb = {"model": MODEL, "messages": body["messages"], "stream": False, "format": "json", "keep_alive": "60m",
@@ -411,6 +413,9 @@ def main():
         return
     j = r.json()
     usage = j.get("usage", {})
+    if LLM_NAME == "fable":
+        (ROOT / "agents_fable").mkdir(exist_ok=True)
+        (ROOT / "agents_fable" / ".active").write_text(str(time.time()))
     try:
         out = json.loads(j["choices"][0]["message"]["content"])
     except Exception as e:  # noqa: BLE001
@@ -523,11 +528,34 @@ def main():
          "commit": c.returncode == 0})
 
 
+def anthropic_post(system, user, max_tokens):
+    """12-16 06:40 オーナー指示「bot 作成は Fable 5.2 がやって」：Anthropic の Messages API。
+    返事を OpenAI と同じ形（choices[0].message.content・usage）の requests.Response にして返す（呼び出し側を変えないため）。"""
+    key = os.environ.get("DS_API_KEY", "")
+    r = requests.post(API, timeout=900, headers={"x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"},
+                      json={"model": MODEL, "max_tokens": max_tokens, "system": system,
+                            "messages": [{"role": "user", "content": user + "\n\nJSON だけを返してください。"}]})
+    if r.status_code == 200:
+        j = r.json()
+        txt = "".join(b.get("text", "") for b in j.get("content", []) if b.get("type") == "text")
+        m = re.search(r"\{.*\}", txt, re.S)
+        u = j.get("usage", {})
+        r._content = json.dumps({"choices": [{"message": {"content": m.group(0) if m else txt}}],
+                                 "usage": {"prompt_tokens": u.get("input_tokens"), "completion_tokens": u.get("output_tokens")}}).encode()
+    return r
+
+
 def ask_llm(system, user):
     """OpenAI 互換の口（OpenRouter・Gemini・Groq・DeepSeek）か手元の Ollama に 1 回聞き、JSON を返す（cardfill 用）。"""
     key = os.environ.get("DS_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "") or ("local" if API.endswith("/api/chat") else "")
     msgs = [{"role": "system", "content": system}, {"role": "user", "content": user}]
-    if API.endswith("/api/chat"):
+    if "anthropic.com" in API:
+        r = anthropic_post(system, user, 8000)
+        txt = r.json()["choices"][0]["message"]["content"] if r.status_code == 200 else ""
+        if r.status_code == 200:
+            (ROOT / "agents_fable").mkdir(exist_ok=True)
+            (ROOT / "agents_fable" / ".active").write_text(str(time.time()))
+    elif API.endswith("/api/chat"):
         r = requests.post(API, json={"model": MODEL, "messages": msgs, "stream": False, "format": "json", "keep_alive": "60m",
                                      "options": {"num_ctx": 16384, "temperature": 0.2, "num_predict": 3000}}, timeout=900)
         txt = (r.json().get("message") or {}).get("content", "") if r.status_code == 200 else ""
@@ -563,6 +591,20 @@ def run_rounds():
         except Exception as e:  # noqa: BLE001
             log({"at": jst(), "error": f"cardfill: {str(e)[:200]}"})
             return
+        if not did and LLM_NAME == "fable":
+            # 12-16 06:40：当てはめるカードが無ければ、型の無いカード（needs_template：本物と確かめた稼ぎ手など）を 1 枚選び、
+            # Fable がその手口の paper の単位を書く（関門は同じ：根拠のアドレス必須・静的検査・qdbot での試運転）。
+            # 単位は「本番で送るのと同じ取引の eth_call」の結果を sim_positive_step、失敗の理由を fail_kind で返す（agents/failure_codes.md）。
+            cards = (json.loads((ROOT / "wiki" / "status" / "cards.json").read_text()).get("cards", [])
+                     if (ROOT / "wiki" / "status" / "cards.json").exists() else [])
+            nt = [c for c in cards if c.get("status") == "needs_template"]
+            if nt:
+                c = nt[int(time.time() // 600) % len(nt)]
+                os.environ["DS_ROUND"] = ("1/1 機会カード（型がまだ無い）：" + json.dumps(c, ensure_ascii=False)
+                                          + "。このカードの相手の手口をまねる new_unit を 1 つ作る。step は sim_positive_step（本番と同じ取引の eth_call がガス後プラスだった回数）と"
+                                          " fail_kind（agents/failure_codes.md のコード）を必ず返す。片側だけの見積もりは est_net_usd に入れない。")
+                main()
+                return
         if not did:
             last = LOG.read_text().splitlines()[-1] if LOG.exists() and LOG.stat().st_size else ""
             if '"no_card"' not in last:
