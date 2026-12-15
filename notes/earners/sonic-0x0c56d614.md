@@ -1,4 +1,4 @@
-# sonic 0x0c56d61464c626d57f5360c865c7bd1edcd09aa3（scout: ds_scout_sonic_63b7_flow、2026-12-15 14:50 JST 更新）
+# sonic 0x0c56d61464c626d57f5360c865c7bd1edcd09aa3（scout: ds_scout_sonic_63b7_flow、2026-12-15 14:51 JST 更新）
 
 - 手口：swap(selector 0xc67fe489) を 0xe4ba08712c404042b8eefc3fdf3b603c977500df に送る。支払 0x039e2fb6 -11.8817 USD / 受取 0x29219dd4 11.9332 USD（呼び出し先 0xe4ba08712c404042b8eefc3fdf3b603c977500df）
 - 直近24時間：25 回、推定利益 0.1368 ドル、平均ガス代 0.000262 ドル

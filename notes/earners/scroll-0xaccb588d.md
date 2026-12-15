@@ -1,4 +1,4 @@
-# scroll 0xaccb588d5eaac2eddc0c36970dce879d2af5c248（scout: ds_scout_bridged_lag_scroll、2026-12-15 14:50 JST 更新）
+# scroll 0xaccb588d5eaac2eddc0c36970dce879d2af5c248（scout: ds_scout_bridged_lag_scroll、2026-12-15 14:51 JST 更新）
 
 - 手口：bridged-asset-lag scout: 0x0 mint（ブリッジ資産）を含む Swap tx の送信者。送信者の全 ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス（L2、L1 データ手数料は未計上）。selector 0x01000000（呼び出し先 0x6c03890d88c9f35e08db454a0131bfb0073ec250）
 - 直近24時間：144.0 回、推定利益 0.3751 ドル、平均ガス代 6e-05 ドル
