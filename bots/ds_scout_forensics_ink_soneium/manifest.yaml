@@ -1,0 +1,15 @@
+name: ds_scout_forensics_ink_soneium
+kind: scout
+template: bot-tx-forensics
+interval_sec: 1800
+enabled: true
+rpc_lane: research
+chains: [ink, soneium]
+why: "ink・soneium には DEX の反復取引で稼ぐ相手を調べる scout が無く、notes/earners の記録が薄い。V2/V3 の Swap ログを research レーンで読み、receipt の Transfer ログを 1 tx ずつ分解して、同じ送信者が繰り返しプラスを出している相手を探す。"
+earner_evidence: "scout のため無し。調べるイベントは DEX の Swap（V2 0xd78ad95f…、V3 0xc42079f9…）と receipt の ERC20 Transfer（0xddf252ad…）。手順は notes/sources/nomipoyo.md の bot-tx-forensics（1 tx ずつ分解・実価格・実測ガス）。"
+expectation:
+  expected: "2 チェーンで Swap ログが取れ、実価格でプラス純益の送信者が 1 人以上 notes/earners に載る"
+  good: "earners >= 1 かつ priced_txs >= 3 かつ errors == 0"
+  bad: "3 run 連続で swap_logs == 0、または errors >= 10 が続く"
+  waiting_for: "u_earner_verify が receipt で確認する。plausible が 1 人以上出たら copyable 候補として builder に渡す"
+  compare: "earners 件数・priced_txs・unpriced_txs・errors・swap_logs・notes/earners の新規行数（作る前 0 → 作った後 ?）"
