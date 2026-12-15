@@ -1,23 +1,28 @@
 name: ds_thin_backrun_bsc_memepools
-bot: ds_thin_backrun_bsc_memepools
-version: 2
-kind: paper
-chain: bsc
+kind: unit
 interval_sec: 300
 enabled: true
+template: thin-backrun
 earner_evidence:
-  - "notes/earners/bsc-0x19454da6.md: 0x19454da65b0ccd577ba27bccdfbeff167cc427ea, 呼び出し先 0x1de460f363af910f51726def188f9004276bf4bc, thin-pool backrun（同一ブロック・同一 PancakeSwap V2 系プールに反対方向の Swap）。PancakeSwap V2 の Swap イベント/関数を読む"
-  - "notes/earners/bsc-0x29969301.md: 0x2996930126840bdd0e89929d76e023dbc33fffa8, 同契約 0x1de460f363af910f51726def188f9004276bf4bc, 24h 4 回・88.87 ドル"
-  - "notes/earners/bsc-0x98dbea0f.md: 0x98dbea0f68c789d666b63114853ee1ca708e57da, 呼び出し先 0x9689992f5b5c09447f15906d8d11214944488341"
-  - "外した根拠: notes/earners/bsc-0x306cd1b6.md（u_earner_follow: priced 31, net −1640.38 ドル, positive_share 0.258）"
+  - file: notes/earners/bsc-0x19454da6.md
+    address: '0x19454da65b0ccd577ba27bccdfbeff167cc427ea'
+    contract: '0x1de460f363af910f51726def188f9004276bf4bc'
+    method: '同一ブロック内で同じ PancakeSwap V2 系プールに反対方向の Swap（歪み直後の逆張り）'
+  - file: notes/earners/bsc-0x29969301.md
+    address: '0x2996930126840bdd0e89929d76e023dbc33fffa8'
+    contract: '0x1de460f363af910f51726def188f9004276bf4bc'
+    method: '同上'
+  - file: notes/earners/bsc-0x98dbea0f.md
+    address: '0x98dbea0f68c789d666b63114853ee1ca708e57da'
+    contract: '0x9689992f5b5c09447f15906d8d11214944488341'
+    method: '同上'
+excluded_evidence:
+  - file: notes/earners/bsc-0x306cd1b6.md
+    address: '0x306cd1b67f53b3ec51dabe461c1b7c219a951a3c'
+    reason: 'u_earner_follow: priced 30, net_sum -1691.86, positive_share 0.233 -> 有効根拠から外す（judge 2026-12-15）'
 expectation:
-  expected: "同一ブロック・同一プールの反対方向 Swap を拾い、送信者の ERC20 正味×DefiLlama 実価格 − 実測 gas で 1 件ごとに純益を出せる。実測 gas と model_only(130k) が分離され、race は lost/unknown のみになる。"
-  good_sign: "priced_txs > 0 かつ gas_actual_usd_avg と gas_model_only_usd_130k が別々に記録され、model_only なのに勝ち扱いした件数が 0。unpriced_txs の割合が下がる。"
-  bad_sign: "errors が増え続ける、priced_txs が 0 のまま、または race_counts.won > 0（確定ブロック再生で勝ち扱いは誤り）。"
-  waiting_for: "BSC の研究/paper 中継で eth_getLogs（Swap トピック）と eth_getTransactionReceipt が安定して取れること。4 ブロック窓で候補が MAX_CAND 以内に収まること。"
-  compare_metrics:
-    - "変更前→変更後: 根拠に bsc-0x306cd1b6 を含む件数（1→0）"
-    - "変更前→変更後: model_only の 130k gas 試算が勝ち扱いされた件数（>0→0）"
-    - "変更前→変更後: priced_txs / unpriced_txs / errors / gas_actual_usd_avg"
-    - "race_counts（won/lost/unknown）と detect_block と winner_block の差"
-notes: "notes/2026-12-15-thin-backrun-bsc-memepools-fix.md"
+  expected: '前は固定 130,000 gas の model-only で機会と純益を出し、bsc-0x306cd1b6 を根拠に含めていた。修正後は同相手を機会から除外し、実測ガス（競合 tx の gasUsed×effectiveGasPrice）と model_only を別々に記録する。反対方向 Swap の確定だけでは positive にせず、プール残高×DefiLlama 実価格のずれ（0.25% 手数料控除）から出した純益が正のときだけ positive。'
+  good_sign: 'blocked_competitors が opportunities に混ざらない。priced が正のとき gas_used_avg と gas_price_gwei_avg が実測で出て、est_net_usd と model_only_net_sum_usd が別々に記録される。race は won を出さない（lost/unknown のみ）。'
+  bad_sign: 'errors が増え続ける（getLogs・receipt・eth_call の失敗）、unpriced ばかりで priced 0 が続く、または opportunities に BLOCKED の相手が入る。'
+  waiting_for: '直近 20 ブロックで、同一ブロックに反対方向 Swap がある薄い（TVL 50 万ドル以下）BSC の V2 プールが現れ、両トークンと BNB の DefiLlama 価格が取れること。'
+  compare_metrics: 'opportunities（前→後）、est_net_usd（実測ガス、前→後）、positive、model_only_net_sum_usd、blocked_competitors、unpriced、non_thin_skipped、errors、race の lost/unknown、gas_used_avg・gas_price_gwei_avg・gas_usd_actual_avg'
