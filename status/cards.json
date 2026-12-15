@@ -1,10 +1,10 @@
 {
- "updated": 1797372015,
+ "updated": 1797372915,
  "cards": [
   {
    "id": "liq_aave_fork:aave_ethereum",
    "template": "liq_aave_fork",
-   "status": "ready",
+   "status": "covered",
    "chain": "ethereum",
    "market": "aave_ethereum",
    "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
@@ -42,7 +42,12 @@
      "bucket": "same_block"
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 0,
+    "pushed": 1,
+    "last": "pushed"
+   },
    "live_allowed": false
   },
   {
@@ -97,27 +102,16 @@
    "market": "aave_base",
    "pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
    "wnative": "0x4200000000000000000000000000000000000006",
-   "count_24h": 10,
-   "net_pos_usd": 8740.86,
-   "n_liquidators": 6,
-   "slow_share": 0.1,
+   "count_24h": 9,
+   "net_pos_usd": 8740.85,
+   "n_liquidators": 5,
+   "slow_share": 0.0,
    "liquidators": [
     "0x1a19a7efc4ff70c6330eec58c2a75d3134d00005",
-    "0x486c064e7eeee4f68a97d0075c5094bfe9f38a90",
-    "0x2240acd66b5d83bca9ace97252914eafcfd5d595"
+    "0x2240acd66b5d83bca9ace97252914eafcfd5d595",
+    "0x727863ced33d9cb81148870498e769c0153ee299"
    ],
    "evidence": [
-    {
-     "tx": "0x046acb4b824688037f5bfdbdd9393dc6bef4e608ac39405b83b2cef332493cbd",
-     "block": 70478722,
-     "liquidator": "0x486c064e7eeee4f68a97d0075c5094bfe9f38a90",
-     "user": "0x144de47cbe1e88e0afc2cf187de009aa55f787c9",
-     "coll": null,
-     "debt": null,
-     "debt_amt": null,
-     "net_usd": 0.0031,
-     "bucket": ">300s"
-    },
     {
      "tx": "0x34f99960a30cc814a1ad9ab5a0a2feb994d6af20c5d17141d9a8f6845338828b",
      "block": 70490459,
@@ -127,6 +121,17 @@
      "debt": null,
      "debt_amt": null,
      "net_usd": 6405.8437,
+     "bucket": "same_block"
+    },
+    {
+     "tx": "0x186989137ec6951073fc75f535c7c5ab4e16f272dc8db2bc2bb232ab475d5582",
+     "block": 70494779,
+     "liquidator": "0xd12810b19b596347a3afac206d3ca65d08594b3f",
+     "user": "0x22732c901c0c46128b418ae30b7b53fb95d18b38",
+     "coll": null,
+     "debt": null,
+     "debt_amt": null,
+     "net_usd": 1683.2448,
      "bucket": "same_block"
     }
    ],
@@ -180,15 +185,15 @@
   {
    "id": "liq_aave_fork:spark_ethereum",
    "template": "liq_aave_fork",
-   "status": "ready",
+   "status": "covered",
    "chain": "ethereum",
    "market": "spark_ethereum",
    "pool": "0xC13e21B648A5Ee794902342038FF3aDAB66BE987",
    "wnative": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-   "count_24h": 94,
+   "count_24h": 86,
    "net_pos_usd": 76.95,
    "n_liquidators": 4,
-   "slow_share": 0.91,
+   "slow_share": 0.89,
    "liquidators": [
     "0x59acb5030631643421a02dea7c8e31e092afcd60",
     "0x1388a02203a2dfce1eda76275c6c3816cd597eb2",
@@ -221,8 +226,8 @@
    "attempts": {
     "skip": 0,
     "rejected": 0,
-    "pushed": 0,
-    "last": "HTTP 429"
+    "pushed": 1,
+    "last": "pushed"
    },
    "live_allowed": false
   },
@@ -317,7 +322,7 @@
   {
    "id": "liq_aave_fork:aave_bsc",
    "template": "liq_aave_fork",
-   "status": "ready",
+   "status": "covered",
    "chain": "bsc",
    "market": "aave_bsc",
    "pool": "0x6807dc923806fE8Fd134338EABCA509979a7e0cB",
@@ -355,7 +360,12 @@
      "bucket": "same_block"
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 0,
+    "pushed": 1,
+    "last": "pushed"
+   },
    "live_allowed": false
   },
   {
@@ -399,13 +409,18 @@
      "bucket": "same_block"
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 1,
+    "rejected": 0,
+    "pushed": 0,
+    "last": "Ink\u4e0a\u306eUniswap v3\u516c\u5f0fSwapRouter02\u306e\u914d\u7f6e\u30a2\u30c9\u30ec\u30b9\u3092\u78ba\u5b9f\u306b\u7279\u5b9a\u3067\u304d\u306a\u3044\u305f\u3081\u3002"
+   },
    "live_allowed": false
   },
   {
    "id": "liq_aave_fork:aave_avalanche",
    "template": "liq_aave_fork",
-   "status": "ready",
+   "status": "covered",
    "chain": "avalanche",
    "market": "aave_avalanche",
    "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
@@ -443,7 +458,12 @@
      "bucket": "same_block"
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 0,
+    "pushed": 1,
+    "last": "pushed"
+   },
    "live_allowed": false
   },
   {
@@ -571,13 +591,18 @@
      "bucket": "0s+"
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 1,
+    "rejected": 0,
+    "pushed": 0,
+    "last": "Uniswap v3\u306e\u516c\u5f0f\u914d\u7f6e\u4e00\u89a7\u3067Mantle\u306eSwapRouter02\u306e\u30a2\u30c9\u30ec\u30b9\u3092\u78ba\u8a8d\u3067\u304d\u306a\u3044\u305f\u3081\u3002"
+   },
    "live_allowed": false
   },
   {
    "id": "liq_aave_fork:ethereum_lido",
    "template": "liq_aave_fork",
-   "status": "ready",
+   "status": "covered",
    "chain": "ethereum",
    "market": "ethereum_lido",
    "pool": "0x4e033931ad43597d96D6bcc25c280717730B58B1",
@@ -590,7 +615,12 @@
     "0xeb08144eb947211571b729b25be4846e6a251e42"
    ],
    "evidence": [],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 0,
+    "pushed": 1,
+    "last": "pushed"
+   },
    "live_allowed": false
   },
   {

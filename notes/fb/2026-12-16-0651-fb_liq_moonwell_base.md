@@ -60,3 +60,9 @@ Base の Moonwell（Compound v2 型）には、5 分おきに見るだけでも�
 
 ## 結論
 まだ無い（サーバーで動いてから）。anvil のまねでプラスが出ることは、実際の Moonwell でプラスが出ることの証拠ではない。
+
+## 12-16 07:00 サーバーでの初回（オーナーが qdbot で 1 回実行）
+- 前提の確認：Comptroller 0xfBb2…F26C は正しかった（markets 21・markets_skipped 0）。証拠の取引の市場は 2 つとも Moonwell の市場と一致（evidence_markets_match：mUSDC 0xedc8…6c22 ほか）。
+- 失敗：eth_getLogs が「A maximum of 10 addresses is allowed」（allnodes）で 2 回とも断られ、借り手 0。
+- 直し：単位は市場のアドレスを 10 個ずつに分けて読む（ADDR_PER_CALL）。中継もこの文言を別の提供元へ回す。テスト追加。
+- 次に見る数：borrowers（0 → 増える）、shortfall_accounts、third_party_liqs・earner_seen、sim_positive_step。
