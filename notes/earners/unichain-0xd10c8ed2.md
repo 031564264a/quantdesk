@@ -1,7 +1,7 @@
-# unichain 0xd10c8ed263545663ccaadda19083973d40b1f333（scout: ds_scout_chain_access、2026-12-15 05:55 JST 更新）
+# unichain 0xd10c8ed263545663ccaadda19083973d40b1f333（scout: ds_scout_chain_access、2026-12-15 16:30 JST 更新）
 
 - 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x3a7c40f940e3f42635e55363685aaf03c8bcc45f）
 - 直近24時間：1 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x59427d071d08791a7289c3b941397504a6d0d6735c838b94b76336c49a020e27
+- 証拠の取引：0x937bcee1726b2b5ed1c9cdfadeda4ee112ee264387ebdaf9ee83264b4efbfe57
 - 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
