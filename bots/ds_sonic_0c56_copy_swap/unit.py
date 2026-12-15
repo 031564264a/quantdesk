@@ -1,235 +1,135 @@
-"""ds_sonic_0c56_copy_swap: sonic 0x0c56d614 の swap 手口を正しい decimals で測る。
+"""ds_sonic_0c56_copy_swap（fix_unit）：sonic-0x0c56d614 の手口を当方アドレスの eth_call で測る。
 
-根拠: notes/earners/sonic-0x0c56d614.md（plausible, 45件/日, +1.75 USD, positive 48.9%）。
-呼び出し先 0xe4ba08712c404042b8eefc3fdf3b603c977500df に selector 0xc67fe489 / 0xf59a7099 の swap を送る。
-支払 0x29219dd4 (USDC.e, 6桁) / 受取 0x039e2fb6 (wS, 18桁) など。
+根拠：notes/earners/sonic-0x0c56d614.md
+  - 稼ぎ手 0x0c56d61464c626d57f5360c865c7bd1edcd09aa3
+  - 呼び出し先 0xe4ba08712c404042b8eefc3fdf3b603c977500df
+  - selector 0xc67fe489（swap 系、USDC.e 0x29219dd4 → wS 0x039e2fb6）
 
-測り方:
-  1) sonic の直近ブロックから、0x0c56d614 を to とする ERC20 Transfer ログを getLogs。
-  2) tx の from == 0x0c56d614 かつ to == 呼び出し先 を確認、receipt を取得。
-  3) Transfer ログで actor のネット（受取−支払）をトークン別に集計し、decimals を
-     eth_call で取得して数量化、DefiLlama 実価格で USD 化、ガス実測（gasUsed×effectiveGasPrice×S価格）を引く。
-  4) 当方固定アドレス（OWN）を from にして同じ calldata の eth_call を投げ、sim_ok を測る（1A の前進条件）。
-
-注意: 推定純益は copy 型（本人の tx を我々の環境で再現した場合の値）。P35 の教訓から、
-sim_ok は別に記録し、当方アドレスで 1 回でも成功するかを見る。
+直したこと：
+  1. eth_getLogs が失敗して読めなかったので、eth_getBlockByNumber(full=True) の
+     block scan（cursor 付き・45 秒で打ち切り）に一本化した。
+  2. 推定純益は本人の受領を数えるのをやめ、当方アドレス（from 未指定）の eth_call の
+     成否だけを数える。sim が通っても当方の利益は未確認なので est_net_usd は 0。
+自己完結。署名・送金はしない。
 """
+import time
+
 import requests
 
-INTERVAL_SEC = 1800
+INTERVAL_SEC = 300
 ENABLED = True
 
 RELAY = "http://127.0.0.1:8545/paper/sonic"
 CALLER = "ds_sonic_0c56_copy_swap"
-ACTOR = "0x0c56d61464c626d57f5360c865c7bd1edcd09aa3"
-CALL_TO = "0xe4ba08712c404042b8eefc3fdf3b603c977500df"
-SELECTORS = {"0xc67fe489", "0xf59a7099"}
-OWN = "0x000000000000000000000000000000000000dEaD"
-WS = "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38"    # wrapped S (18桁)
-USDC = "0x29219dd400f2bf60e5a23d13be72b486d4038894"  # USDC.e (6桁)
-PRICE_KEYS = {
-    WS: "sonic:0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
-    USDC: "sonic:0x29219dd400f2bf60e5a23d13be72b486d4038894",
-}
-TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-LAMA = "https://coins.llama.fi/prices/current/"
-WINDOW = 1800   # sonic は 1 秒ブロック ≒ 30 分
-MAX_TX = 25
+HEADERS = {"X-QD-Caller": CALLER, "Content-Type": "application/json"}
 
-_DEC = {}
+EARNER = "0x0c56d61464c626d57f5360c865c7bd1edcd09aa3"
+ROUTER = "0xe4ba08712c404042b8eefc3fdf3b603c977500df"
+SELECTOR = "0xc67fe489"
+
+WINDOW_CAP = 600          # 1 回で遡る最大ブロック数（sonic は約 1 秒/ブロック）
+MAX_SCAN_SEC = 45         # ブロック読み取りに使う上限秒
+MAX_SIM = 20              # 1 回で eth_call する最大本数
+
+_id = [0]
 
 
-def rpc(method, params, timeout=25):
-    r = requests.post(
-        RELAY,
-        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-        headers={"X-QD-Caller": CALLER},
-        timeout=timeout,
-    )
+def rpc(method, params, timeout=15):
+    _id[0] += 1
+    r = requests.post(RELAY, json={"jsonrpc": "2.0", "id": _id[0], "method": method, "params": params},
+                      headers=HEADERS, timeout=timeout)
     j = r.json()
     if "error" in j:
-        raise RuntimeError(str(j["error"])[:140])
+        raise RuntimeError(str(j["error"])[:200])
     return j.get("result")
 
 
-def token_decimals(tok, block_hex):
-    """decimals() を eth_call で取得（失敗時は 18）。キャッシュする。"""
-    tok = tok.lower()
-    if tok in _DEC:
-        return _DEC[tok]
-    d = 18
-    try:
-        res = rpc("eth_call", [{"to": tok, "data": "0x313ce567"}, block_hex])
-        if res and res != "0x":
-            v = int(res, 16)
-            if 0 < v <= 36:
-                d = v
-    except Exception:
-        pass
-    _DEC[tok] = d
-    return d
-
-
-def fetch_prices():
-    out = {}
-    try:
-        j = requests.get(LAMA + ",".join(PRICE_KEYS.values()), timeout=20).json()
-        coins = j.get("coins") or {}
-        for tok, key in PRICE_KEYS.items():
-            v = coins.get(key) or {}
-            p = v.get("price")
-            if isinstance(p, (int, float)):
-                out[tok] = float(p)
-    except Exception:
-        pass
-    return out
-
-
 def step(state):
+    t0 = time.time()
     errors = 0
+
     try:
         head = int(rpc("eth_blockNumber", []), 16)
     except Exception:
-        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 1}
+        return {"errors": 1, "opportunities": 0, "est_net_usd": 0.0, "positive": 0,
+                "note": "head_failed"}
 
-    lb = state.get("last_block")
-    if lb is None:
-        start = max(0, head - WINDOW + 1)
-    else:
-        start = int(lb) + 1
-        if head - start + 1 > WINDOW:
-            start = head - WINDOW + 1
-    if start > head:
-        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0,
-                "head": head, "note": "no_new_blocks"}
+    last = state.get("cursor")
+    if not isinstance(last, int) or last <= 0 or last > head:
+        last = max(0, head - WINDOW_CAP)
+    start = max(last, head - WINDOW_CAP)
 
-    actor_topic = "0x" + "0" * 24 + ACTOR[2:].lower()
-    try:
-        logs = rpc("eth_getLogs", [{
-            "fromBlock": hex(start),
-            "toBlock": hex(head),
-            "topics": [TRANSFER, None, actor_topic],
-        }], timeout=30)
-    except Exception:
-        # last_block は進めない（次回もう一度同じ窓を見る）
-        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 1,
-                "head": head, "block_from": start, "note": "getlogs_failed"}
+    seen = state.setdefault("seen", [])
+    seen_set = set(seen)
 
-    seen, hashes = set(), []
-    for lg in logs or []:
-        h = (lg.get("transactionHash") or "").lower()
-        if h and h not in seen:
-            seen.add(h)
-            hashes.append(h)
-    hashes = hashes[:MAX_TX]
+    found = []
+    blocks = 0
+    cursor = start
 
-    prices = fetch_prices()
-    if not prices:
-        errors += 1
-    s_price = prices.get(WS, 0.0)
-
-    opp = pos = sim_ok = unpriced = 0
-    est = 0.0
-    details = []
-    for h in hashes:
+    for b in range(start + 1, head + 1):
+        if time.time() - t0 > MAX_SCAN_SEC:
+            break
         try:
-            tx = rpc("eth_getTransactionByHash", [h])
-            if not tx:
-                continue
-            if (tx.get("from") or "").lower() != ACTOR:
-                continue
-            if (tx.get("to") or "").lower() != CALL_TO:
-                continue
-            sel = (tx.get("input") or "")[:10].lower()
-            if sel not in SELECTORS:
-                continue
-            rc = rpc("eth_getTransactionReceipt", [h])
-            if not rc:
-                continue
-            blk = int(rc.get("blockNumber") or "0x0", 16)
+            blk = rpc("eth_getBlockByNumber", [hex(b), True], timeout=20)
         except Exception:
             errors += 1
+            cursor = b
             continue
-
-        # actor の token ネット（受取−支払）
-        deltas = {}
-        for lg in (rc.get("logs") or []):
-            tps = lg.get("topics") or []
-            if len(tps) < 3 or (tps[0] or "").lower() != TRANSFER:
+        blocks += 1
+        for tx in (blk or {}).get("transactions", []) or []:
+            if not isinstance(tx, dict):
                 continue
-            try:
-                fr = "0x" + tps[1][-40:].lower()
-                to_ = "0x" + tps[2][-40:].lower()
-                val = int(lg.get("data") or "0x0", 16)
-                tok = (lg.get("address") or "").lower()
-            except Exception:
+            frm = (tx.get("from") or "").lower()
+            if frm != EARNER:
                 continue
-            if to_ == ACTOR:
-                deltas[tok] = deltas.get(tok, 0) + val
-            if fr == ACTOR:
-                deltas[tok] = deltas.get(tok, 0) - val
-        if not deltas:
+            to = (tx.get("to") or "").lower()
+            inp = (tx.get("input") or tx.get("data") or "0x").lower()
+            sel = inp[:10]
+            if not (sel == SELECTOR or to == ROUTER):
+                continue
+            h = tx.get("hash")
+            if not h or h in seen_set:
+                continue
+            seen_set.add(h)
+            seen.append(h)
+            found.append({"hash": h, "to": to, "input": inp, "block": b})
+        cursor = b
+
+    state["cursor"] = cursor
+    state["seen"] = seen[-500:]
+
+    sim_ok = 0
+    sim_revert = 0
+    revert_samples = []
+    sim_details = []
+
+    for it in found[-MAX_SIM:]:
+        if not it["to"]:
             continue
-
-        usd = 0.0
-        priced = True
-        for tok, raw in deltas.items():
-            p = prices.get(tok)
-            if p is None:
-                priced = False
-                break
-            dec = token_decimals(tok, hex(blk))
-            usd += raw / (10 ** dec) * p
-        if not priced:
-            unpriced += 1
-            continue
-
-        # ガス実測（sonic ネイティブ = S、wS と同じ価格で換算）
-        gas_usd = 0.0
+        payload = {"to": it["to"], "data": it["input"], "value": "0x0"}
         try:
-            gu = int(rc.get("gasUsed") or "0x0", 16)
-            gp = int(rc.get("effectiveGasPrice") or rc.get("gasPrice") or "0x0", 16)
-            gas_usd = gu * gp / 1e18 * s_price
-        except Exception:
-            gas_usd = 0.0
-
-        net = usd - gas_usd
-
-        # 当方アドレスでの eth_call（同じ calldata, 直前ブロック）
-        ok = False
-        try:
-            res = rpc("eth_call", [{
-                "from": OWN,
-                "to": tx.get("to"),
-                "data": tx.get("input") or "0x",
-                "value": tx.get("value") or "0x0",
-            }, hex(max(0, blk - 1))], timeout=20)
-            ok = res is not None
-        except Exception:
-            ok = False
-        if ok:
+            res = rpc("eth_call", [payload, "latest"], timeout=20)
             sim_ok += 1
+            sim_details.append({"hash": it["hash"], "ok": True, "ret": (res or "0x")[:66]})
+        except Exception as e:
+            sim_revert += 1
+            msg = str(e)[:180]
+            if len(revert_samples) < 5:
+                revert_samples.append({"hash": it["hash"], "err": msg})
+            sim_details.append({"hash": it["hash"], "ok": False, "err": msg})
 
-        opp += 1
-        est += net
-        if net > 0:
-            pos += 1
-        details.append({"tx": h, "block": blk, "net_usd": round(net, 6),
-                        "gas_usd": round(gas_usd, 6), "sim_ok": ok, "sel": sel})
-
-    state["last_block"] = head
     return {
-        "opportunities": opp,
-        "est_net_usd": round(est, 6),
-        "positive": pos,
         "errors": errors,
+        "opportunities": len(found),
+        "est_net_usd": 0.0,
+        "positive": 0,
+        "blocks_scanned": blocks,
         "head": head,
-        "block_from": start,
-        "block_to": head,
-        "logs": len(logs or []),
-        "txs_checked": len(hashes),
+        "cursor": cursor,
+        "head_minus_cursor": head - cursor,
+        "earner_txs": len(found),
         "sim_ok": sim_ok,
-        "unpriced": unpriced,
-        "s_price_usd": s_price,
-        "details": details[-8:],
+        "sim_revert": sim_revert,
+        "revert_samples": revert_samples,
+        "sim_details": sim_details[-5:],
     }
