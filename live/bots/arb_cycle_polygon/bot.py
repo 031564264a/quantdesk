@@ -218,12 +218,24 @@ def call(to, data, frm=None, override=None, timeout=15):
     return bytes.fromhex(rpc("eth_call", [tx, "latest"] + ([override] if override else []), timeout)[2:])
 
 
+CHUNK_STATS = {"chunks": 0, "chunk_errors": 0}
+
+
 def multicall(calls, override=None):
+    # 12-16 01:20 Opus（P53 の 2 回目）：CHUNK 60→20 でも周の失敗は 48%→56%（00:20 以降 484/858 ブロック）。
+    # 1 つのまとまりが out of gas になると、その周の残り全部を捨てていた。失敗したまとまりだけ (False, b"") にして続ける。
     out = []
     for i in range(0, len(calls), CHUNK):
-        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls[i:i + CHUNK]]), override=override,
-                   timeout=20)
-        out += decode(["(bool,bytes)[]"], ret)[0]
+        part = calls[i:i + CHUNK]
+        CHUNK_STATS["chunks"] += 1
+        try:
+            ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]), override=override,
+                       timeout=20)
+            out += decode(["(bool,bytes)[]"], ret)[0]
+        except Exception as e:  # noqa: BLE001
+            CHUNK_STATS["chunk_errors"] += 1
+            CHUNK_STATS["chunk_last_error"] = str(e)[:120]
+            out += [(False, b"chunk_error")] * len(part)
     return out
 
 
@@ -318,7 +330,7 @@ class Bot:
             if not ok or len(ret) < 32:
                 # 12-16 Opus（P53）：失敗の理由（先頭 4 バイト）を数える。損の出る一周（利益不足）と壊れた試算を分ける
                 rk = self.s.setdefault("fail_by_kind", {})
-                k = ret[:4].hex() if ret else "empty"
+                k = "chunk_error" if ret == b"chunk_error" else (ret[:4].hex() if ret else "empty")
                 rk[k] = rk.get(k, 0) + 1
                 continue
             self.s["sim_ok"] += 1
@@ -414,6 +426,7 @@ class Bot:
         self.s["updated"] = int(time.time())
         self.s["mode"] = MODE
         self.s["loss_today_usd"] = self.ledger.loss_today()
+        self.s.update(CHUNK_STATS)  # P53：まとまりごとの失敗（chunk_errors／chunks）
         (HERE / f"stats_{MODE}.json").write_text(json.dumps(self.s, indent=1))
 
     def run(self):

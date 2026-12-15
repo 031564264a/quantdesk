@@ -131,13 +131,13 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-16 00:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-16 01:20） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定。hits_24h 4,686→4,728（流し見は回っている） |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | follow の追跡 177→179 人（unproven 107・no_edge 70・copyable 2）。verify 最新回 checked 30・plausible 1 |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | follow rows 5,380→5,322（入れ替え）・追跡 179。いちばんの差：作り手 3 系統とも止まったまま（DeepSeek 21:31 で最後、Codex 使用上限、OpenRouter 未導入）＝P51 |
-| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 清算は解禁済み。新規の清算単位は cx_ 2 本（22:33・22:35）のみ。作り手停止で増えない |
-| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | liq_morpho_base 試し打ち：候補 5,678・sim_ok 0（SwapShort 3,825・BadRoute 1,245＝ルートは動き出したが、見張りは赤字の借り手ばかり）。他人の清算 9/9 が見張り外 → 00:20 市場ごとの見張りを追加（P47）。arb_cycle_polygon sim_ok 0/192,000・errors 737 → CHUNK 60→20（P53） |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定。hits_24h 4,728→4,700（流し見は回っている） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | follow の追跡 179→181 人（unproven 109・no_edge 70・copyable 2）。verify 最新回 checked 30・plausible 0・overstated 2 |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | follow rows 5,322→5,408・追跡 181。作り手：Codex は再開（00:58〜01:10 に new_unit 1・skip 4）、DeepSeek は 21:31 で止まったまま（P51） |
+| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 清算は解禁済み。新規の清算単位は cx_ 3 本（+ cx_eth_liquidator_unwind、ただしログ窓 25 ブロック上限で 2/2 失敗＝P55） |
+| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | いちばんの差：liq_morpho_base 試し打ちが他人の清算を見ていない（8,824 ブロックで 2 件、本番は 4,700 で 10 件）→ 01:20 ログを 5 ブロック手前まで読む（P54）。候補 5,982・sim_ok 0（SwapShort 10,773・BadRoute 3,129）。arb_cycle_polygon sim_ok 0/281,760、周の失敗 48→56% → まとまり単位で続行（P53） |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 5→6（11:20 cx_fantom_thin_recovery：まねる元が価格付き 26 件で −136 ドル）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計。ラベル付け（P44）のあとラベル別の歩留まりで測る |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |

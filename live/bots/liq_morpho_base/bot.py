@@ -37,6 +37,7 @@ LANE = "live" if MODE == "send" else "paper"
 CHAIN = "base"
 CHAIN_ID = 8453
 RELAY = f"http://127.0.0.1:8545/{LANE}/{CHAIN}"
+LOG_LAG = 5               # 他人の清算ログは最新から 5 ブロック（約 10 秒）手前まで読む（P54）
 HDR = {"X-QD-Caller": NAME, "X-QD-Fresh": "1"}
 KILL = Path("/etc/quantdesk/KILL")
 API = "https://api.morpho.org/graphql"
@@ -631,10 +632,16 @@ class Bot:
         if self.log_from is None:
             self.log_from = head
             return
-        if head < self.log_from:
+        # 12-16 01:20 Opus（P54）：試し打ち（paper レーン）は他人の清算を 8,824 ブロックで 2 件しか見ていない（本番 live レーンは
+        # 4,700 ブロックで 10 件）。head を返したノードより遅れたノードが「まだ無いブロック」を空で返し、その範囲を飛ばしていた疑い。
+        # 最新から LOG_LAG ブロック手前までだけ読む（数秒遅れるだけで、取りこぼしは無くなる）。logs_calls・logs_nonempty で数える。
+        to = head - LOG_LAG
+        if to < self.log_from:
             return
-        logs = rpc("eth_getLogs", [{"address": MORPHO, "topics": [T_LIQ], "fromBlock": hex(self.log_from), "toBlock": hex(head)}], 15)
-        self.log_from = head + 1
+        logs = rpc("eth_getLogs", [{"address": MORPHO, "topics": [T_LIQ], "fromBlock": hex(self.log_from), "toBlock": hex(to)}], 15)
+        self.log_from = to + 1
+        self.s["logs_calls"] = self.s.get("logs_calls", 0) + 1
+        self.s["logs_nonempty"] = self.s.get("logs_nonempty", 0) + (1 if logs else 0)
         for lg in logs:
             self.s["liqs_seen"] += 1
             key = "0x" + lg["topics"][3][-40:].lower() + ":" + lg["topics"][1].lower()

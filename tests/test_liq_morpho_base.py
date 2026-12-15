@@ -194,7 +194,7 @@ def test_hot_markets_queried_per_market(monkeypatch):
     lg = {"topics": ["0x0", mid, "0x" + "0" * 24 + "ee" * 20, "0x" + "0" * 24 + user[2:]], "blockNumber": "0x5", "transactionHash": "0x1"}
     monkeypatch.setattr(bot, "rpc", lambda *a, **k: [lg])
     monkeypatch.setattr(bot, "log_event", lambda ev: None)
-    b.check_logs(5)
+    b.check_logs(5 + bot.LOG_LAG)
     assert b.s["hot_markets"] == [mid] and b.s["liqs_unwatched"] == 1
     sent = []
 
@@ -215,3 +215,17 @@ def test_hot_markets_queried_per_market(monkeypatch):
     b.refresh_watch()
     assert any("marketUniqueKey_in" in j["query"] for j in sent)
     assert f"{user}:{mid}" in b.watch and b.s["hot_items"] == 1
+
+
+def test_logs_read_behind_head(monkeypatch):
+    """12-16 01:20 Opus（P54）：他人の清算ログは最新から LOG_LAG 手前までだけ読み、範囲を飛ばさない。"""
+    b = bot.Bot.__new__(bot.Bot)
+    b.s = {"liqs_seen": 0, "liqs_watched": 0, "liqs_unwatched": 0}
+    b.watch, b.tried, b.log_from = {}, {}, 100
+    asked = []
+    monkeypatch.setattr(bot, "rpc", lambda m, p, t=8: asked.append(p[0]) or [])
+    b.check_logs(100 + bot.LOG_LAG - 1)
+    assert asked == [] and b.log_from == 100
+    b.check_logs(110 + bot.LOG_LAG)
+    assert asked[0]["fromBlock"] == hex(100) and asked[0]["toBlock"] == hex(110) and b.log_from == 111
+    assert b.s["logs_calls"] == 1 and b.s["logs_nonempty"] == 0
