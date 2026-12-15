@@ -1,4 +1,4 @@
-# avalanche 0xc014d4701b50db2c40ffd3c1c1924ee2bba5f21f（scout: u_scout_tx_earners、2026-12-14 15:30 JST 更新）
+# avalanche 0xc014d4701b50db2c40ffd3c1c1924ee2bba5f21f（scout: u_scout_tx_earners、2026-12-15 09:40 JST 更新）
 
 - 手口：selector 0xac9650d8（全取引の流し見で検出）（呼び出し先 0x0b4478e810d48b5882d4019d435a2f864bab4f39）
 - 直近24時間：2 回、推定利益 6574.08 ドル、平均ガス代 0.0749 ドル
