@@ -88,6 +88,7 @@ class Provider:
     # 12-16 06:30 Opus（オーナー指示「稼ぎ手の抽出・RPC の設計を見直す」）：提供元ごとの能力を自動で覚える
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
+    logs_ok: dict = field(default_factory=dict)       # chain -> eth_getLogs で中身のある答えを返した最後の時刻（ログを出せる提供元の証拠）
 
     def resolved_url(self) -> str:
         return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), self.url)
@@ -119,6 +120,7 @@ class Router:
         self.denied = defaultdict(int)      # lane -> denied
         self.cache_hits = 0
         self.split_calls = 0
+        self.empty_logs_caught = 0
         self.callers = defaultdict(int)   # (呼び出し元, レーン, チェーン) -> 回数。bot は X-QD-Caller ヘッダで名乗る
 
     def _cache_key(self, chain, method, params):
@@ -226,6 +228,7 @@ class Router:
         waits = 0
         last_plan_err = None
         need, span = self._block_need(method, params)
+        empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
         while True:
             with self.lock:
                 p = self.pick(lane, chain, method, tried, need, span)
@@ -241,6 +244,8 @@ class Router:
                 if p is None and waits < self.max_waits and self._only_rps_blocked(lane, chain, method, tried):
                     p = "wait"
                 elif p is None:
+                    if empty_res is not None:          # 確かめる先が無い：最初の空の答えを返す
+                        return empty_res
                     if last_plan_err is not None:      # どの提供元でも断られた：最後のエラーをそのまま返す
                         return last_plan_err
                     return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": f"no capacity for lane {lane}"}}
@@ -298,6 +303,25 @@ class Router:
             if not isinstance(res, dict) or ("result" not in res and not err):
                 self.report_error(p, "bad_response")
                 continue
+            if method == "eth_getLogs" and isinstance(res.get("result"), list):
+                # 12-16 07:20 Opus（fb_liq_moonwell_base・P54）：オーナーの確認で、Moonwell Base の 2 市場の 1,500 ブロックが
+                # 「全イベント」でも 0 件だった。ログを出さない・遅れた公開ノードが、エラーではなく空の [] を返している。
+                # 50 ブロック以上の空の答えは、その提供元が 1 時間以内に中身のある答えを返した実績が無ければ、別の提供元で 1 回確かめる。
+                # 別の提供元が中身を返したら、最初の提供元の eth_getLogs を 1 時間外す。
+                now = self.clock()
+                if res["result"]:
+                    with self.lock:
+                        p.logs_ok[chain] = now
+                    if empty_from is not None:
+                        with self.lock:
+                            empty_from.bad_methods["eth_getLogs"] = now + METHOD_BLOCK_SEC
+                            empty_from.errors["empty_logs"] += 1
+                            self.empty_logs_caught += 1
+                    return res
+                if empty_res is None and span and span >= 50 and now - p.logs_ok.get(chain, -1e18) > 3600 and _depth < 2:
+                    empty_res, empty_from = res, p
+                    continue
+                return res
             if method == "eth_blockNumber" and isinstance(res.get("result"), str):
                 try:
                     with self.lock:
@@ -330,7 +354,7 @@ class Router:
                            "log_range": dict(p.log_range), "heads": dict(p.heads)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "denied": dict(self.denied), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "cache_entries": len(self.cache),
+            "denied": dict(self.denied), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
         }

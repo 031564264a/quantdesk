@@ -66,3 +66,8 @@ Base の Moonwell（Compound v2 型）には、5 分おきに見るだけでも�
 - 失敗：eth_getLogs が「A maximum of 10 addresses is allowed」（allnodes）で 2 回とも断られ、借り手 0。
 - 直し：単位は市場のアドレスを 10 個ずつに分けて読む（ADDR_PER_CALL）。中継もこの文言を別の提供元へ回す。テスト追加。
 - 次に見る数：borrowers（0 → 増える）、shortfall_accounts、third_party_liqs・earner_seen、sim_positive_step。
+
+## 12-16 07:16 オーナーの切り分け（中継経由の eth_getLogs、Moonwell の mUSDC・mWETH、直近 1,500 ブロック）
+- 全イベント・Borrow だけ・Borrow と清算 の 3 通りとも n=0、エラーなし。→ イベントの形ではなく、中継の先の一部の公開ノードがログを出さず空の [] を返している（P54 と同じ症状）。
+- 直し（中継）：50 ブロック以上の空の答えは、その提供元に 1 時間以内の「中身のある答え」の実績が無ければ別の提供元で 1 回確かめる。別の提供元が中身を返したら最初の提供元の eth_getLogs を 1 時間外す（relay_stats の empty_logs_caught で数える）。テスト 2 件。
+- 次：中継の再起動後（qd-sync が rpc_relay.py の変更で再起動）に同じ 3 行の確認で n>0、単位の borrowers>0。

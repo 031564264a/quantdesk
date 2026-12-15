@@ -105,3 +105,37 @@ def test_lagging_provider_skipped_for_new_blocks():
 
 def test_address_count_limit_goes_to_other_providers():
     assert REQUEST_SHAPE_ERR.search("A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com")
+
+
+def test_empty_logs_are_double_checked():
+    """12-16 07:20：ログを出さない提供元の空の [] を、別の提供元で 1 回確かめる。中身が出たら最初の提供元の getLogs を外す。"""
+    from quantdesk.agentdesk.rpc_relay import Provider
+    bad = Provider("bad", ["base"], "u", 1000, 10 ** 9, ["paper"])
+    good = Provider("good", ["base"], "u", 1000, 10 ** 8, ["paper"])   # 残りの枠が少ないので後に選ばれる
+    used = []
+
+    def send(p, payload):
+        used.append(p.name)
+        return {"jsonrpc": "2.0", "id": 1, "result": [] if p.name == "bad" else [{"blockNumber": "0x1"}]}, 1.0
+    r = _router([bad, good])
+    q = [{"fromBlock": hex(100), "toBlock": hex(400), "address": ["0x1"]}]
+    res = r.call("paper", "base", "eth_getLogs", q, send)
+    assert used == ["bad", "good"] and res["result"] and r.empty_logs_caught == 1
+    assert bad.bad_methods.get("eth_getLogs")
+    used.clear()
+    r.call("paper", "base", "eth_getLogs", q, send)     # 2 回目は good だけ（bad の getLogs は外れている）
+    assert used == ["good"]
+
+
+def test_empty_logs_agreed_are_returned():
+    from quantdesk.agentdesk.rpc_relay import Provider
+    a = Provider("a", ["base"], "u", 1000, 10 ** 9, ["paper"])
+    b = Provider("b", ["base"], "u", 1000, 10 ** 8, ["paper"])
+    used = []
+
+    def send(p, payload):
+        used.append(p.name)
+        return {"jsonrpc": "2.0", "id": 1, "result": []}, 1.0
+    r = _router([a, b])
+    res = r.call("paper", "base", "eth_getLogs", [{"fromBlock": hex(100), "toBlock": hex(400)}], send)
+    assert res["result"] == [] and used == ["a", "b"] and not a.bad_methods
