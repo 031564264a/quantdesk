@@ -1,13 +1,16 @@
 name: ds_thin_backrun_polygon
-kind: unit
+chain: polygon
+interval_sec: 300
 enabled: true
-interval_sec: 600
 template: thin-pool-backrun
-source: "notes/sources/nomipoyo.md"
-earner_evidence: "notes/earners/avalanche-0xcf4a86b7.md（0xcf4a86b79cbc76dbcfc0d99f28396a57008ee231・呼び出し先 0xfae3f424a0a47706811521e3ee268f00cfb5c45e・同一ブロック同プール反対方向 Swap の 2 本目）; notes/earners/bsc-0x306cd1b6.md（0x306cd1b67f53b3ec51dabe461c1b7c219a951a3c・呼び出し先 0xafce9b3e024bbcfa878fd0d2381bf9f50d98dfdc・PancakeSwap V2 系プールの逆張り）"
+earner_evidence: "有効な根拠なし。旧根拠 bsc-0x306cd1b6（u_earner_follow: net_sum_usd -107.44、priced 19/150、edge unproven）と avalanche-0xcf4a86b7（no_edge）を notes/judge/latest.md 指示5 で除外。模倣ではなく確定ブロックの観測のみ。"
 expectation:
-  expected: "Polygon の薄い V2/V3 プールで同一ブロック内に反対方向の Swap が続くバックラン機会が 24 時間に数件以上見つかり、推定純益（2 本目の実測 Swap 数量×DefiLlama 実価格−実測ガス−フラッシュローン手数料 0.05%）がプラスになる割合が 30% 以上。"
-  good: "latest.blocks_scanned > 0、opportunities > 0、positive > 0、errors が runs より少ない。"
-  bad: "opportunities = 0 が 24 時間続く／getLogs 失敗で blocks_scanned = 0 の回が続く／errors が runs を上回る。"
-  waiting_for: "notes/earners に Polygon の thin-pool backrun 稼ぎ手が追加されたら、その呼び出し先（プール）と呼び出し元アドレスを優先候補に足す。"
-  compare: "変更前：同型の ds_thin_backrun_avalanche・ds_thin_backrun_bsc_* の opportunities/24h と est_net_usd（12-15 09:20 時点）。変更後：ds_thin_backrun_polygon の opportunities/24h、positive_share、est_net_usd/機会、平均ガス、race_counts、blocks_scanned、errors、RPC 回数。"
+  expect: "Polygon の V2 プールで 1% 以上の歪みの直後 4 ブロック以内に反対方向の Swap が確定ブロックで観測され、race（won/lost/unknown）と detect_block / winner_block / logIndex が付く"
+  good_sign: "confirmed_backruns >= 1 かつ race_won/lost/unknown の内訳が出る。won の事象がある"
+  bad_sign: "swaps=0 が続く、または eth_getLogs の範囲超過で errors が増え続ける。reserves_missing ばかりになる"
+  waiting_for: "同一プールで歪み（impact>=1%）→反対方向 Swap が 0〜4 ブロック以内に確定する事例"
+  compare:
+    - "opportunities（confirmed_backruns）：修正前は不適格根拠で模倣成績を計上 → 修正後は確定観測のみ"
+    - "est_net_usd：修正前 est 計上 → 修正後 0.0（計上停止）"
+    - "race_won / race_lost / race_unknown と gap_blocks の分布"
+    - "errors・logs・swaps・reserves_missing・elapsed_sec（60 秒以内）"

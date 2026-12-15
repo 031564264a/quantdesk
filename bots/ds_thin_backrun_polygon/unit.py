@@ -1,443 +1,265 @@
-"""ds_thin_backrun_polygon: Polygon の薄い V2/V3 プールで、同一ブロック内に
-大口 Swap の直後へ反対方向の Swap（バックラン）が入る機会を測る paper 単位。
+"""ds_thin_backrun_polygon：Polygon の V2 プールで「大口の歪み→逆方向の Swap」を確定ブロックから観測し、
+検出ブロック・順番と勝者のブロック・順番で race（won/lost/unknown）を分類する計測単位。
 
-- 型: notes/sources/nomipoyo.md の thin-pool-backrun。
-- まねる相手: notes/earners/avalanche-0xcf4a86b7.md（0xcf4a86b79cbc76dbcfc0d99f28396a57008ee231,
-  呼び出し先 0xfae3f424a0a47706811521e3ee268f00cfb5c45e）ほか BSC の同型稼ぎ手。
-- 推定: 2 本目の実測 Swap 数量×DefiLlama 実価格 − 実測ガス − フラッシュローン手数料 0.05%。
-- 送信・署名・割り込みはしない。自己完結（requests と標準ライブラリのみ）。
+2026-12-15 修正（notes/judge/latest.md 指示5）：
+- 有効な根拠から bsc-0x306cd1b6（u_earner_follow: net -107.44 USD, priced 19/150, edge unproven）と
+  avalanche-0xcf4a86b7（no_edge）を外した。適格な相手がいないので模倣成績は計上しない
+  （est_net_usd=0.0, positive=0）。
+- 確定済み取引の観測に限定し、detect_block / logIndex（順番）・winner_block / logIndex・race を残す。
+自己完結（他の bot や quantdesk を import しない）。署名・送金・割り込みはしない。
 """
 import time
 
 import requests
 
-NAME = "ds_thin_backrun_polygon"
-INTERVAL_SEC = 600
+INTERVAL_SEC = 300
 ENABLED = True
-
 RELAY = "http://127.0.0.1:8545"
-LANE = "paper"
 CHAIN = "polygon"
-HEADERS = {"X-QD-Caller": NAME, "Content-Type": "application/json"}
+CALLER = "ds_thin_backrun_polygon"
 
-V2_SWAP = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
-V3_SWAP = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
+SWAP_V2_TOPIC = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
+SEL_GET_RESERVES = "0x0902f1ac"
 
-SEL_TOKEN0 = "0x0dfe1681"
-SEL_TOKEN1 = "0xd21220a7"
-SEL_DECIMALS = "0x313ce567"
-
-NATIVE_TOKEN = "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270"  # WMATIC/WPOL（ガス代の換算用）
-
-CHUNK = 100
-MIN_CHUNK = 10
-MAX_BLOCKS_PER_RUN = 600
-INIT_BLOCKS = 300
-TIME_BUDGET = 40.0
-
-MIN_FIRST_USD = 100.0
-MIN_DIST = 0.01
-MIN_SECOND_USD = 5.0
-MAX_OPPS = 25
-MAX_POOLS = 80
-MAX_PAIRS = 250
-
-GAS_UNITS_DEFAULT = 180000
-FLASH_FEE_RATE = 0.0005
-
-_pool_tokens = {}
-_token_dec = {}
-_rpc_count = 0
+W_FUTURE_BLOCKS = 4
+MAX_SPAN = 200
+MIN_IMPACT = 0.01
+MAX_RESERVE_CALLS = 30
+MAX_POOLS = 15
+MAX_SAMPLES = 5
+TIME_BUDGET_SEC = 45
 
 
-def _rpc(method, params, timeout=15):
-    global _rpc_count
-    _rpc_count += 1
-    r = requests.post(f"{RELAY}/{LANE}/{CHAIN}", headers=HEADERS,
-                      json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                      timeout=timeout)
+class RpcError(Exception):
+    pass
+
+
+def _rpc(method, params, timeout=25):
+    r = requests.post(
+        f"{RELAY}/paper/{CHAIN}",
+        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+        headers={"X-QD-Caller": CALLER},
+        timeout=timeout,
+    )
+    r.raise_for_status()
     j = r.json()
-    if isinstance(j, dict) and j.get("error"):
-        raise RuntimeError(str(j["error"])[:200])
-    if not isinstance(j, dict) or "result" not in j:
-        raise RuntimeError("rpc_no_result")
-    return j["result"]
+    if "error" in j:
+        raise RpcError(str(j["error"])[:200])
+    return j.get("result")
 
 
-def _call_addr(to, selector):
-    res = _rpc("eth_call", [{"to": to, "data": selector}, "latest"], timeout=10)
-    if not isinstance(res, str) or len(res) < 42:
-        raise ValueError("empty_addr")
-    return "0x" + res[-40:].lower()
+def _hex(n):
+    return hex(int(n))
 
 
-def _call_uint(to, selector):
-    res = _rpc("eth_call", [{"to": to, "data": selector}, "latest"], timeout=10)
-    if not isinstance(res, str) or res in ("0x", ""):
-        raise ValueError("empty_uint")
-    return int(res, 16)
+def _fetch_logs(a, b, err, depth=0):
+    try:
+        res = _rpc("eth_getLogs", [{"fromBlock": _hex(a), "toBlock": _hex(b), "topics": [SWAP_V2_TOPIC]}])
+        return res or []
+    except Exception:  # noqa: BLE001
+        if depth >= 3 or b - a < 5:
+            err[0] += 1
+            return []
+        mid = (a + b) // 2
+        return _fetch_logs(a, mid, err, depth + 1) + _fetch_logs(mid + 1, b, err, depth + 1)
 
 
-def _words(data):
-    h = data[2:] if isinstance(data, str) and data.startswith("0x") else (data or "")
-    if len(h) % 64 != 0:
-        h = h[: (len(h) // 64) * 64]
-    return [h[i:i + 64] for i in range(0, len(h), 64)]
-
-
-def _to_int(hexword):
-    return int(hexword, 16) if hexword else 0
-
-
-def _to_signed(hexword):
-    v = _to_int(hexword)
-    if v >= (1 << 255):
-        v -= (1 << 256)
-    return v
-
-
-def _dec_v2(log):
-    w = _words(log.get("data") if isinstance(log, dict) else None)
-    if len(w) < 4:
+def _decode_amounts(data):
+    if not isinstance(data, str):
         return None
-    a0in, a1in, a0out, a1out = _to_int(w[0]), _to_int(w[1]), _to_int(w[2]), _to_int(w[3])
-    if a0in > 0 and a1out > 0:
-        return (0, a0in, 1, a1out)
-    if a1in > 0 and a0out > 0:
-        return (1, a1in, 0, a0out)
-    return None
-
-
-def _dec_v3(log):
-    w = _words(log.get("data") if isinstance(log, dict) else None)
-    if len(w) < 5:
+    h = data[2:] if data.startswith("0x") else data
+    if len(h) < 64 * 4:
         return None
-    a0, a1 = _to_signed(w[0]), _to_signed(w[1])
-    if a0 > 0 and a1 < 0:
-        return (0, a0, 1, -a1)
-    if a0 < 0 and a1 > 0:
-        return (1, a1, 0, -a0)
-    return None
+    try:
+        return [int(h[i * 64:(i + 1) * 64], 16) for i in range(4)]
+    except ValueError:
+        return None
 
 
-def _llama_prices(tokens):
-    out = {}
-    toks = [t.lower() for t in tokens]
-    for i in range(0, len(toks), 50):
-        part = toks[i:i + 50]
-        url = "https://coins.llama.fi/prices/current/" + ",".join(f"{CHAIN}:{t}" for t in part)
-        r = requests.get(url, timeout=15)
-        j = r.json()
-        coins = j.get("coins", {}) if isinstance(j, dict) else {}
-        for k, v in coins.items():
-            addr = k.split(":")[-1].lower()
-            if isinstance(v, dict) and v.get("price") is not None:
-                out[addr] = {"price": float(v["price"]), "decimals": v.get("decimals")}
+def _parse_swaps(logs):
+    out = []
+    for lg in logs:
+        try:
+            pool = str(lg["address"]).lower()
+            blk = int(lg["blockNumber"], 16)
+            li = int(lg["logIndex"], 16)
+            tx = str(lg["transactionHash"]).lower()
+            amts = _decode_amounts(lg.get("data"))
+        except Exception:  # noqa: BLE001
+            continue
+        if not amts:
+            continue
+        a0in, a1in, _a0out, _a1out = amts
+        if a0in > 0 and a1in == 0:
+            direction, amt_in = 0, a0in
+        elif a1in > 0 and a0in == 0:
+            direction, amt_in = 1, a1in
+        else:
+            continue
+        out.append({"block": blk, "log_index": li, "pool": pool, "tx": tx, "dir": direction, "amt_in": amt_in})
+    out.sort(key=lambda s: (s["block"], s["log_index"]))
     return out
 
 
+def _reversal_pairs(swaps):
+    by_pool = {}
+    for s in swaps:
+        by_pool.setdefault(s["pool"], []).append(s)
+    pairs = []
+    for seq in by_pool.values():
+        for i in range(len(seq)):
+            s = seq[i]
+            for j in range(i + 1, len(seq)):
+                r = seq[j]
+                if r["block"] > s["block"] + W_FUTURE_BLOCKS:
+                    break
+                if r["dir"] != s["dir"]:
+                    pairs.append((s, r))
+                    break
+    return pairs
+
+
+def _reserves(pool, blk, err, cache):
+    key = (pool, blk)
+    if key in cache:
+        return cache[key]
+    try:
+        res = _rpc("eth_call", [{"to": pool, "data": SEL_GET_RESERVES}, _hex(blk)])
+        h = res[2:] if isinstance(res, str) and res.startswith("0x") else ""
+        if len(h) >= 128:
+            val = (int(h[0:64], 16), int(h[64:128], 16))
+        else:
+            val = None
+    except Exception:  # noqa: BLE001
+        err[0] += 1
+        val = None
+    cache[key] = val
+    return val
+
+
 def step(state):
-    global _rpc_count
-    _rpc_count = 0
     t0 = time.time()
-    errors = 0
-    opportunities = 0
-    est_total = 0.0
-    positive = 0
-
+    err = [0]
+    base = {"errors": 0, "opportunities": 0, "est_net_usd": 0.0, "positive": 0}
     try:
-        head = int(_rpc("eth_blockNumber", []), 16)
-    except Exception:
-        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 1,
-                "latest": {"chain": CHAIN, "error": "blockNumber",
-                           "elapsed_sec": round(time.time() - t0, 2)}}
+        head = int(_rpc("eth_blockNumber", []), 16) - 1  # 確定済みのみ
+    except Exception:  # noqa: BLE001
+        base["errors"] = 1
+        base["latest"] = {"note": "eth_blockNumber failed"}
+        return base
+    if head <= W_FUTURE_BLOCKS + 1:
+        base["latest"] = {"block": head, "note": "head too small"}
+        return base
 
-    cursor = int(state.get("cursor") or 0)
-    if cursor <= 0 or cursor > head or (head - cursor) > 20000:
-        cursor = max(0, head - INIT_BLOCKS)
+    eval_end = head - W_FUTURE_BLOCKS
+    prev = state.get("last_block")
+    skipped = 0
+    if isinstance(prev, int) and prev >= 0:
+        start = prev + 1
+        if start > eval_end:
+            base["latest"] = {"block": head, "eval_end": eval_end, "note": "no new block",
+                              "imitation_counted": False}
+            return base
+        if eval_end - start + 1 > MAX_SPAN:
+            skipped = eval_end - start + 1 - MAX_SPAN
+            start = eval_end - MAX_SPAN + 1
+    else:
+        start = max(0, eval_end - MAX_SPAN + 1)
 
-    gas_price = 0
-    try:
-        gas_price = int(_rpc("eth_gasPrice", []), 16)
-    except Exception:
-        errors += 1
+    logs = _fetch_logs(start, head, err)
+    swaps = _parse_swaps(logs)
+    pairs = _reversal_pairs(swaps)
+    cand = [(s, r) for (s, r) in pairs if start <= s["block"] <= eval_end]
 
-    native_price = 0.0
-    try:
-        pinfo0 = _llama_prices([NATIVE_TOKEN])
-        native_price = float((pinfo0.get(NATIVE_TOKEN.lower()) or {}).get("price") or 0.0)
-    except Exception:
-        errors += 1
+    pool_counts = {}
+    for s, _r in cand:
+        pool_counts[s["pool"]] = pool_counts.get(s["pool"], 0) + 1
+    cand.sort(key=lambda p: (-pool_counts[p[0]["pool"]], p[0]["block"], p[0]["log_index"]))
 
-    latest = {
-        "chain": CHAIN, "head": head, "from_block": cursor + 1,
-        "gas_price_gwei": round(gas_price / 1e9, 4) if gas_price else 0.0,
-        "native_price_usd": native_price,
-    }
+    cache = {}
+    reserve_calls = 0
+    reserves_missing = 0
+    pools_seen = set()
+    opp = 0
+    won = lost = unknown = 0
+    samples = []
+    truncated = False
 
-    try:
-        all_logs = []
-        cur = cursor
-        blocks_scanned = 0
-        chunk = CHUNK
-        while cur < head and blocks_scanned < MAX_BLOCKS_PER_RUN and (time.time() - t0) < TIME_BUDGET:
-            to_blk = min(cur + chunk, head)
-            try:
-                logs = _rpc("eth_getLogs", [{
-                    "fromBlock": hex(cur + 1), "toBlock": hex(to_blk),
-                    "topics": [[V2_SWAP, V3_SWAP]],
-                }], timeout=20)
-                if not isinstance(logs, list):
-                    raise ValueError("logs_not_list")
-                all_logs.extend(logs)
-                blocks_scanned += (to_blk - cur)
-                cur = to_blk
-            except Exception:
-                if chunk > MIN_CHUNK:
-                    chunk = max(MIN_CHUNK, chunk // 2)
-                    continue
-                errors += 1
-                break
-        state["cursor"] = cur
-        latest["blocks_scanned"] = blocks_scanned
-        latest["logs"] = len(all_logs)
-
-        by_pool_block = {}
-        by_pool_blocks = {}
-        for lg in all_logs:
-            if not isinstance(lg, dict):
-                continue
-            try:
-                addr = str(lg.get("address", "")).lower()
-                blk = int(lg.get("blockNumber", "0x0"), 16)
-                li = int(lg.get("logIndex", "0x0") or "0x0", 16)
-                topics = lg.get("topics") or []
-                topic0 = str(topics[0]).lower() if topics else ""
-            except Exception:
-                continue
-            if topic0 == V2_SWAP:
-                sw = _dec_v2(lg)
-                kind = "v2"
-            elif topic0 == V3_SWAP:
-                sw = _dec_v3(lg)
-                kind = "v3"
-            else:
-                continue
-            if not sw:
-                continue
-            rec = {
-                "pool": addr, "block": blk, "log_index": li,
-                "tx": str(lg.get("transactionHash", "")).lower(),
-                "dir": sw[0], "paid_raw": sw[1], "recv_dir": sw[2], "recv_raw": sw[3], "kind": kind,
-            }
-            by_pool_block.setdefault((addr, blk), []).append(rec)
-            by_pool_blocks.setdefault(addr, []).append(rec)
-
-        pairs = []
-        for (addr, blk), lst in by_pool_block.items():
-            if len(lst) < 2:
-                continue
-            lst.sort(key=lambda x: x["log_index"])
-            for i in range(len(lst) - 1):
-                a, b = lst[i], lst[i + 1]
-                if a["dir"] == b["dir"]:
-                    continue
-                if a["tx"] == b["tx"]:
-                    continue
-                pairs.append({"pool": addr, "block": blk, "first": a, "second": b})
-        if len(pairs) > MAX_PAIRS:
-            pairs = pairs[-MAX_PAIRS:]
-        latest["pairs"] = len(pairs)
-
-        uniq_pools = []
-        seen = set()
-        for p in pairs:
-            if p["pool"] not in seen:
-                seen.add(p["pool"])
-                uniq_pools.append(p["pool"])
-        uniq_pools = uniq_pools[:MAX_POOLS]
-        pool_set = set(uniq_pools)
-        pairs = [p for p in pairs if p["pool"] in pool_set]
-
-        for pool in uniq_pools:
-            if pool in _pool_tokens:
-                continue
-            try:
-                t0a = _call_addr(pool, SEL_TOKEN0)
-                t1a = _call_addr(pool, SEL_TOKEN1)
-            except Exception:
-                continue
-            if t0a and t1a and t0a != t1a and t0a != "0x" + "0" * 40:
-                _pool_tokens[pool] = (t0a, t1a)
-
-        ready = []
-        tokens = set()
-        for p in pairs:
-            tks = _pool_tokens.get(p["pool"])
-            if not tks:
-                continue
-            p["token0"], p["token1"] = tks
-            tokens.add(tks[0])
-            tokens.add(tks[1])
-            ready.append(p)
-        latest["pools_resolved"] = len([p for p in uniq_pools if p in _pool_tokens])
-
-        prices = {}
-        if tokens:
-            try:
-                pinfo = _llama_prices(tokens)
-            except Exception:
-                pinfo = {}
-                errors += 1
-            for a, info in pinfo.items():
-                if info.get("price"):
-                    prices[a] = float(info["price"])
-                d = info.get("decimals")
-                if isinstance(d, int) and a not in _token_dec:
-                    _token_dec[a] = d
-
-        decs = {}
-        for a in tokens:
-            d = _token_dec.get(a)
-            if d is None:
-                try:
-                    d = _call_uint(a, SEL_DECIMALS)
-                    if not (0 <= d <= 36):
-                        d = None
-                except Exception:
-                    d = None
-                if d is not None:
-                    _token_dec[a] = d
-            if d is not None:
-                decs[a] = d
-
-        candidates = []
-        unpriced = 0
-        for p in ready:
-            t0a, t1a = p["token0"], p["token1"]
-            f, s = p["first"], p["second"]
-            pf = t0a if f["dir"] == 0 else t1a
-            rf = t0a if f["recv_dir"] == 0 else t1a
-            ps = t0a if s["dir"] == 0 else t1a
-            rs = t0a if s["recv_dir"] == 0 else t1a
-            if any(x not in decs or x not in prices for x in (pf, rf, ps, rs)):
-                unpriced += 1
-                continue
-            paid_f = f["paid_raw"] / (10 ** decs[pf])
-            recv_f = f["recv_raw"] / (10 ** decs[rf])
-            paid_s = s["paid_raw"] / (10 ** decs[ps])
-            recv_s = s["recv_raw"] / (10 ** decs[rs])
-            if paid_f <= 0 or recv_f <= 0 or paid_s <= 0 or recv_s <= 0:
-                continue
-            paid_f_usd = paid_f * prices[pf]
-            if paid_f_usd < MIN_FIRST_USD:
-                continue
-            fair = prices[pf] / prices[rf] if prices[rf] > 0 else 0.0
-            if fair <= 0:
-                continue
-            implied = recv_f / paid_f
-            dist = abs(implied / fair - 1.0)
-            if dist < MIN_DIST:
-                continue
-            paid_s_usd = paid_s * prices[ps]
-            recv_s_usd = recv_s * prices[rs]
-            if paid_s_usd < MIN_SECOND_USD:
-                continue
-            gross = recv_s_usd - paid_s_usd
-            candidates.append({
-                "pool": p["pool"], "block": p["block"],
-                "tx_first": f["tx"], "tx_second": s["tx"],
-                "first_usd": round(paid_f_usd, 4), "dist_pct": round(dist * 100.0, 3),
-                "second_paid_usd": round(paid_s_usd, 4), "gross_usd": round(gross, 6),
-                "second_dir": s["dir"], "second_block": s["block"],
+    for s, r in cand:
+        if time.time() - t0 > TIME_BUDGET_SEC:
+            truncated = True
+            break
+        pool = s["pool"]
+        if pool not in pools_seen and len(pools_seen) >= MAX_POOLS:
+            continue
+        if reserve_calls >= MAX_RESERVE_CALLS and (pool, s["block"] - 1) not in cache:
+            continue
+        pools_seen.add(pool)
+        if (pool, s["block"] - 1) not in cache:
+            reserve_calls += 1
+        resv = _reserves(pool, s["block"] - 1, err, cache)
+        if resv is None:
+            reserves_missing += 1
+            continue
+        rin = resv[0] if s["dir"] == 0 else resv[1]
+        denom = rin + s["amt_in"]
+        if denom <= 0:
+            continue
+        impact = s["amt_in"] / denom
+        if impact < MIN_IMPACT:
+            continue
+        gap = r["block"] - s["block"]
+        if gap == 0:
+            race = "lost"
+            lost += 1
+        elif gap == 1:
+            race = "unknown"
+            unknown += 1
+        else:
+            race = "won"
+            won += 1
+        opp += 1
+        if len(samples) < MAX_SAMPLES:
+            samples.append({
+                "pool": pool,
+                "detect_block": s["block"],
+                "detect_tx": s["tx"],
+                "detect_log_index": s["log_index"],
+                "direction": "0in" if s["dir"] == 0 else "1in",
+                "impact_pct": round(impact * 100.0, 3),
+                "winner_block": r["block"],
+                "winner_tx": r["tx"],
+                "winner_log_index": r["log_index"],
+                "gap_blocks": gap,
+                "race": race,
             })
 
-        latest["candidates_all"] = len(candidates)
-        latest["unpriced_pairs"] = unpriced
-
-        candidates.sort(key=lambda c: -c["first_usd"])
-        selected = candidates[:MAX_OPPS]
-
-        pool_swaps = {}
-        for paddr, lst in by_pool_blocks.items():
-            pool_swaps[paddr] = sorted(
-                [(r["block"], r["log_index"], r["dir"]) for r in lst],
-                key=lambda x: (x[0], x[1]),
-            )
-
-        def _revert_blocks(pool, second_block, second_dir):
-            arr = pool_swaps.get(pool) or []
-            for blk, _li, d in arr:
-                if blk > second_block and d != second_dir:
-                    return blk - second_block
-            return None
-
-        receipts = {}
-        opps = []
-        gas_list = []
-        race_counts = {"won": 0, "lost": 0, "unknown": 0}
-
-        for c in selected:
-            if (time.time() - t0) > 52.0:
-                break
-            tx = c["tx_second"]
-            gas_usd = None
-            if tx in receipts:
-                gas_usd = receipts[tx]
-            elif tx:
-                try:
-                    rc = _rpc("eth_getTransactionReceipt", [tx], timeout=10)
-                    if isinstance(rc, dict):
-                        gu = int(rc.get("gasUsed") or "0x0", 16)
-                        egp = rc.get("effectiveGasPrice")
-                        gp = int(egp, 16) if egp else gas_price
-                        if gu > 0 and gp > 0 and native_price > 0:
-                            gas_usd = gu * gp / 1e18 * native_price
-                    receipts[tx] = gas_usd
-                except Exception:
-                    errors += 1
-                    receipts[tx] = None
-            if gas_usd is None:
-                if gas_price > 0 and native_price > 0:
-                    gas_usd = GAS_UNITS_DEFAULT * gas_price / 1e18 * native_price
-                else:
-                    gas_usd = 0.0
-            flash_fee = c["second_paid_usd"] * FLASH_FEE_RATE
-            net = c["gross_usd"] - gas_usd - flash_fee
-            c["gas_usd"] = round(gas_usd, 6)
-            c["flash_fee_usd"] = round(flash_fee, 6)
-            c["net_usd"] = round(net, 6)
-            c["revert_blocks"] = _revert_blocks(c["pool"], c["second_block"], c["second_dir"])
-            c["detect_block"] = head
-            c["winner_block"] = c["second_block"]
-            if c["second_block"] < head:
-                c["race"] = "lost"
-            else:
-                c["race"] = "unknown"
-            race_counts[c["race"]] = race_counts.get(c["race"], 0) + 1
-            est_total += net
-            if net > 0:
-                positive += 1
-            gas_list.append(gas_usd)
-            opps.append(c)
-
-        opportunities = len(opps)
-        latest.update({
-            "opportunities": opportunities,
-            "positive": positive,
-            "est_net_usd": round(est_total, 6),
-            "gas_usd_avg": round(sum(gas_list) / len(gas_list), 6) if gas_list else 0.0,
-            "race_counts": race_counts,
-            "rpc_calls": _rpc_count,
-            "elapsed_sec": round(time.time() - t0, 2),
-        })
-        details = sorted(opps, key=lambda x: -x["net_usd"])[:5]
-        return {"opportunities": opportunities, "est_net_usd": round(est_total, 6),
-                "positive": positive, "errors": errors, "latest": latest, "details": details}
-
-    except Exception as e:  # noqa: BLE001
-        return {"opportunities": opportunities, "est_net_usd": round(est_total, 6),
-                "positive": positive, "errors": errors + 1,
-                "latest": {"chain": CHAIN, "error": str(e)[:200],
-                           "rpc_calls": _rpc_count,
-                           "elapsed_sec": round(time.time() - t0, 2)}}
+    state["last_block"] = eval_end
+    base["errors"] = err[0]
+    base["opportunities"] = opp
+    base["est_net_usd"] = 0.0
+    base["positive"] = 0
+    base["latest"] = {
+        "block": head,
+        "eval_end": eval_end,
+        "start_block": start,
+        "window_blocks": head - start + 1,
+        "skipped_blocks": skipped,
+        "logs": len(logs),
+        "swaps": len(swaps),
+        "reversal_pairs": len(pairs),
+        "candidates": len(cand),
+        "pools_checked": len(pools_seen),
+        "reserve_calls": reserve_calls,
+        "reserves_missing": reserves_missing,
+        "confirmed_backruns": opp,
+        "race_won": won,
+        "race_lost": lost,
+        "race_unknown": unknown,
+        "events": samples,
+        "imitation_counted": False,
+        "not_counted_reason": "適格な根拠なし（bsc-0x306cd1b6 を除外、avalanche-0xcf4a86b7 は no_edge）",
+        "truncated": truncated,
+        "elapsed_sec": round(time.time() - t0, 2),
+    }
+    return base
