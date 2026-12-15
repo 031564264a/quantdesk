@@ -1,0 +1,33 @@
+name: ds_scout_thin_backrun_ethereum
+type: scout
+template: thin-pool-backrun
+chain: ethereum
+lane: research
+interval_sec: 900
+enabled: true
+summary: Ethereum 本体の Uniswap V2 系 Swap ログから同一ブロック・同一プールの逆方向 2 本目（thin-pool backrun）を拾い、繰り返しプラスの送信者・呼び出し先を notes/earners 用に返す scout。
+events:
+  - "Swap(address,uint256,uint256,uint256,uint256) topic0 0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822（Uniswap V2 系）"
+  - "Transfer topic0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef（receipt から本人の正味）"
+evidence:
+  template: notes/sources/nomipoyo.md
+  reference_earner: notes/earners/avalanche-0xcf4a86b7.md（確認済み。同一ブロック逆方向 Swap の 2 本目）
+expectation:
+  expect: "Ethereum 本体でも、同一ブロック・同一プールで逆方向の V2 Swap が 24 時間に数件以上あり、同じ送信者/契約が繰り返しプラスになる相手が 1 件以上見つかる"
+  good:
+    - "earners に count_24h >= 2 かつ est_profit_usd_24h > 0 の相手が 1 件以上"
+    - "blocks_scanned > 0 で errors == 0 の runs が続く"
+  bad:
+    - "candidates == 0 が 24 時間（96 runs）続く"
+    - "errors が runs より速く増える、または getLogs が全滅する"
+  waiting_for: "u_earner_verify が receipt で本人の正味を確認し plausible になること（scout の数字は確認前）"
+  compare:
+    before: "Ethereum 本体の thin-pool backrun scout は 0 本（2026-12-15 09:45 JST）"
+    after: "ds_scout_thin_backrun_ethereum の earners 件数・count_24h・est_profit_usd_24h・errors・RPC 呼び出し数"
+    metrics:
+      - "earners 件数"
+      - "count_24h 合計"
+      - "est_profit_usd_24h 合計"
+      - "errors"
+      - "swaps_seen / candidates"
+notes: "本人の観測値は earners と observed_profit_usd_24h_total に分け、est_net_usd（当方成績）は 0 のまま。24 時間換算はしない（state の rolling 24h のみ）。"
