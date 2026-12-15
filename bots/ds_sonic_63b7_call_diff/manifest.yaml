@@ -1,38 +1,28 @@
 name: ds_sonic_63b7_call_diff
-kind: unit
-template: thin-pool-backrun
-chain: sonic
-interval_sec: 300
+kind: fix_unit
+template: bot-tx-forensics
+description: >-
+  sonic の copyable 稼ぎ手 0x63b7028a の swap（router 0x5543c617…、selector 0xa026383e）を、
+  同じ calldata のまま当方アドレスから eth_call して再現できるかを測る。前版は 200 ブロック窓で
+  稼ぎ手の tx を拾えず swaps_checked 0 だった。1800 ブロック/run の前進カーソルで Swap ログ
+  （topic1=router）を読み、対象 tx ごとに (1) earner からの eth_call（対照）(2) 当方 0x…dead からの
+  eth_call (3) calldata に本人アドレスが埋まっているか、を記録する。送信・署名はしない。
+interval_sec: 900
 enabled: true
-earner_evidence:
-  note: notes/earners/sonic-0x63b7028a.md
-  follower: "u_earner_follow: verdict=plausible, edge=copyable, priced_txs=25, net_sum_usd=15.39, positive_share=0.76, gas_avg_usd=0.0002"
-  address: "0x63b7028a28b04f5aedd1406718880177e695b220"
-  called_contract: "0x5543c6176feb9b4b179078205d7c29eea2e2d695"
-  function: "selector 0xa026383e (wS <-> USDC.e swap)"
-  observed: "25 priced txs / +15.39 USD / 76% positive / gas avg 0.0002 USD"
-description: >
-  copyable な稼ぎ手 sonic-0x63b7028a の wS/USDC.e swap tx を Sonic の WS/USDC Transfer ログから拾い、
-  同じ calldata を相手アドレスと当方 paper アドレスの両方で eth_call する。
-  成否・戻り値の一致、detect_block/winner_block の競争結果、実測トークン純増減×DefiLlama価格−実測ガスから
-  0.50 USD 上限での推定純益を返す。送信・署名・割り込みはしない。
+earner_evidence: >-
+  notes/earners/sonic-0x63b7028a.md（0x63b7028a28b04f5aedd1406718880177e695b220、
+  呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695、selector 0xa026383e、
+  価格付き 25 件・+15.39 USD・76% プラス・copyable）
 expectation:
-  target: "own_call_ok > 0 かつ same_return > 0、できれば est_net_usd > 0 / positive > 0 が 1 日 1 回以上"
-  good_signs:
-    - "own_call_ok / swaps_checked > 0"
-    - "same_return / own_call_ok > 0.5"
-    - "est_net_usd > 0 かつ positive > 0"
-  bad_signs:
-    - "own_call_ok == 0 のまま 24 時間（当方 paper アドレスからは再現不可）"
-    - "errors > 5 / 日"
-  waiting_for: "copyable earner sonic-0x63b7028a の新しい swap tx と eth_call の差分結果"
-  compare_metrics:
-    - opportunities
-    - est_net_usd
-    - positive
-    - swaps_checked
-    - own_call_ok
-    - same_return
-    - errors
-  before: "新規（未実行）"
-  after: "実行後に runner 成績表と notes に記録"
+  expected: >-
+    10 回の実行で swaps_checked ≥ 1、earner_call_ok と own_call_ok の率、revert 理由、
+    earner_in_calldata の有無が出る。
+  good_sign: >-
+    own_call_ok が 1 件以上（対照の earner_call_ok と同率に近い）かつ earner_in_calldata=0 の tx が出る。
+  bad_sign: >-
+    4 回続けて txs_matched = 0、または errors が毎回増える。
+  waiting_for: >-
+    稼ぎ手の swap がスキャン窓に入ること（約 99 回/日＝約 15 分に 1 回、900 秒間隔なら 1 回に 1 件前後）。
+  compare: >-
+    変更前: runs 2・opportunities 1・swaps_checked 0・own_call_ok 0。
+    変更後: swaps_checked（>0 か）、own_call_ok 率、same_return 率、earner_in_calldata 率、est_net_usd。
