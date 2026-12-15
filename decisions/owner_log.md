@@ -15,3 +15,7 @@
 - オーナー：「deepseek もうクレジット払いたくないから無料で bot 作成するようにして」「LLM じゃないほうの deepseek ね。LLM はこのまま進めて」
 - 対応：agents_ds/run_builder.sh を有料の DeepSeek API から手元 PC の Ollama（deepseek-r1:8b、config/local_llm.yaml）に切り替え。PC に届かなければ作らない（有料に戻さない）。
   builder.py は /api/chat（num_ctx 24576、format json）に対応し、手元用に稼ぎ手の記録を 4 件に絞る。Codex の作り手（ChatGPT Plus の定額）はそのまま。
+
+## 2026-12-15 21:43 手元 LLM に bot を作らせない
+- オーナー：「llm に bot は作らせないで」
+- 対応：agents_ds/run_builder.sh を冒頭で終了させる（作り手 agents_ds は停止。有料 DeepSeek API にも戻さない）。手元 LLM はラベル付けなどの worker だけ続ける。作り手は Codex だけ。

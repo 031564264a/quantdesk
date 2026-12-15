@@ -4,6 +4,9 @@
 # 有料の DeepSeek API は使わない。手元 PC の Ollama（config/local_llm.yaml、Tailscale 経由、無料）で同じ作り手・同じ関門を動かす。
 # PC が落ちていれば何もしない（有料の提供元に切り替えない）。DeepSeek API に戻すのはオーナーの指示があったときだけ。
 umask 0002
+# 12-15 21:43 オーナー指示「LLM に bot は作らせないで」：手元 PC の LLM での作り手は止める（ラベル付けなどの worker は続ける）。
+# 有料の DeepSeek API にも戻さない。作り手は Codex（agents_cx）だけ。再開はオーナーの指示があったときだけ。
+echo "作り手（agents_ds）は停止中（12-15 21:43 オーナー指示）"; exit 0
 cd "$(dirname "$0")/.."
 URL=$(grep -E '^url:' config/local_llm.yaml | sed -E 's/^url:[[:space:]]*"?([^"#[:space:]]*)"?.*/\1/')
 MODEL=$(grep -E '^model:' config/local_llm.yaml | sed -E 's/^model:[[:space:]]*"?([^"#[:space:]]*)"?.*/\1/')
