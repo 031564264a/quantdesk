@@ -1,7 +1,7 @@
-# optimism 0xf62b10b2a9c717f4a1e8a327d4494cf972aaa156（scout: ds_scout_dex_swap_optimism、2026-12-14 08:34 JST 更新）
+# optimism 0xf62b10b2a9c717f4a1e8a327d4494cf972aaa156（scout: ds_scout_bridge_ce_swaps、2026-12-15 16:50 JST 更新）
 
-- 手口：同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+USDC 純増（実 Transfer 集計、実測ガス差引後）がプラスの主体（アトミック裁定/MEV の疑い）（呼び出し先 None）
-- 直近24時間：1 回、推定利益 0.0003 ドル、平均ガス代 0.000282 ドル
+- 手口：bridged-asset thin-pool swap（V2/V3 Swap ログ、送信者のトークン正味増減 × llama 実価格 − 送付ネイティブ − ガス）（呼び出し先 0x7e1efaa5947f50215fa1bccecd29985cdb8c28a7）
+- 直近24時間：2 回、推定利益 0.0022 ドル、平均ガス代 0.000266 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x17dd07f26be4984cc011ccf10e5329dd7fb1b4d4c05faf022cd5f4b43a5107b9
-- 出典：DeepSeek の scout 単位の自動記録（判定役 Opus が確かめる前の数字）
+- 証拠の取引：0x442e8662679186363dc3b926b289f8ac786a05dda8dd193e32d5b415390d10de, 0x3916f7e49c5fc3e6d7b08c80c78fc5e2b4e658acca1074c9fab0fc38a642b0b8
+- 出典：scout 単位 ds_scout_bridge_ce_swaps の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
