@@ -1,0 +1,22 @@
+name: ds_scout_bridged_lag_plasma
+kind: scout
+chain: plasma
+lane: research
+template: bridged-asset-lag
+interval_sec: 900
+enabled: true
+source: notes/sources/nomipoyo.md
+description: >-
+  plasma のブリッジ資産（mint されたトークン）を含む Swap の送信者について、
+  receipt の ERC20 正味増減×実価格−送付ネイティブ−実測ガスを数え、プラスの反復ウォレットを探す scout。
+expectation:
+  expected: "plasma でブリッジ資産を含む Swap の送信者に、実測純益がプラスの反復ウォレットが 1 人以上見つかる"
+  good: "earners が 1 人以上、priced_txs >= 3、errors <= 1、elapsed_sec < 60"
+  bad: "priced_txs 0 が 3 回続く / errors >= 4 / mint_logs 0 のまま"
+  waiting: "plasma の中継が eth_getLogs と receipt・tx を返し、トークン価格が coins.llama.fi か api.dexscreener.com で取れること"
+  compare:
+    - "plasma の bridged_lag scout 数: 0 → 1"
+    - "earners 件数と est_profit_usd_window 合計（変更前 0 → 変更後）"
+    - "processed_txs / priced_txs / unpriced_txs / non_bridged_txs / failed_txs"
+    - "errors と elapsed_sec"
+  note: "既存の bridged_lag scout は celo/gnosis/fantom/avalanche/ink/soneium/linea/mantle/scroll/sonic/unichain/zksync/l2/newchains をカバー。plasma は未カバー。"
