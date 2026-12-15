@@ -59,7 +59,8 @@ def test_cardfill_rejects_wrong_router_and_chain(monkeypatch):
     assert problems == ["router がアドレスでない"]
 
 
-def test_market_table_marks_low_competition_targets():
+def test_market_table_marks_low_competition_targets(monkeypatch):
+    monkeypatch.setattr(WD, "FOCUS_CHAINS", set())   # 点数の式だけを見る（チェーンの絞り込みは下の試験）
     b = {"u_liq_missed": {"latest": {"summary_24h": {
         "busy": {"count": 50, "net_pos_usd": 500, "n_liquidators": 9, "slow_share": 0.05},
         "quiet": {"count": 4, "net_pos_usd": 12, "n_liquidators": 1, "slow_share": 0.0},
@@ -70,6 +71,24 @@ def test_market_table_marks_low_competition_targets():
     assert by["slow"]["slow_share"] == 0.5 and by["dust"]["score"] == 0 and not by["dust"]["target"]
     # 点数＝純益×(遅い割合+0.1)÷清算者：quiet 12×0.1/1=1.2、slow 30×0.6/6=3.0、busy 500×0.15/9=8.33
     assert [r["market"] for r in rows[:3]] == ["busy", "slow", "quiet"] and all(by[m]["target"] for m in ("busy", "slow", "quiet"))
+
+
+def test_focus_chains_limit_targets_and_cards(monkeypatch):
+    """12-16 07:45 オーナー指示：狙う市場とカードは Arbitrum・Ethereum・HyperEVM だけ。表には全チェーンを残す。"""
+    monkeypatch.setattr(WD, "FOCUS_CHAINS", {"arbitrum", "ethereum", "hyperevm"})
+    monkeypatch.setattr(WD, "covered_liq_aave", lambda: set())
+    monkeypatch.setattr(WD, "live_chains", lambda: {"arbitrum"})
+    monkeypatch.setattr(WD, "builder_attempts", lambda: {})
+    b = {"u_liq_missed": {"latest": {"summary_24h": {
+        "aave_base": {"count": 50, "net_pos_usd": 900, "n_liquidators": 2, "slow_share": 0.5},
+        "hyperlend_hyperevm": {"count": 5, "net_pos_usd": 40, "n_liquidators": 3, "slow_share": 0.2}}}}}
+    srcs = {"aave_base": {"chain": "base", "kind": "aave", "addr": POOL, "native": WN},
+            "hyperlend_hyperevm": {"chain": "hyperevm", "kind": "aave", "addr": POOL, "native": WN}}
+    rows = WD.markets(b, srcs)
+    by = {r["market"]: r for r in rows}
+    assert len(rows) == 2 and not by["aave_base"]["target"] and by["hyperlend_hyperevm"]["target"]
+    cds = WD.cards(rows, b, {"liq_aave_fork": {"status": "ready"}})
+    assert [c["market"] for c in cds] == ["hyperlend_hyperevm"] and cds[0]["live_allowed"] is False
 
 
 def test_liq_flash_l2_targets_overlay(tmp_path):

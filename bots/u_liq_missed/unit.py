@@ -65,6 +65,13 @@ SOURCES = [   # 15:50（オーナー「4 市場は少なすぎる。あいかわ
     # LiquidationCall のイベントは v3 と同じ形。初回に getReservesList が読めなければ、その市場は使わない（アドレスの確認）。
     {"id": "aave2_ethereum", "chain": "ethereum", "kind": "aave2", "addr": "0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9", "native": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"},
     {"id": "aave2_polygon", "chain": "polygon", "kind": "aave2", "addr": "0x8dFf5E27EA6b7AC08EbFdf9eB090F32ee9a30fcf", "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270"},
+    # 12-16 07:45 オーナー指示「Arbitrum・Ethereum・HyperEVM に絞る」：この 3 つで測っていなかった市場を足す。
+    # HyperLend（Aave v3.2 フォーク）Pool：hyperevmscan の名札「HyperLend: Pool」。DefiLlama で TVL 2.4 億ドル・貸出 1.3 億ドル（11-27）。
+    #   Dune 9244865：90 日で清算 328 回・ボーナス約 23.5 万ドル、清算者 57（notes/earners/hyperevm-0x7a0ea1f7.md）。中継は公開 RPC 1 本（rps 1）。
+    # Morpho Arbitrum：docs.morpho.org の Addresses（Arbitrum の Morpho）。価格は Aave Arbitrum の神託。
+    # HypurrFi は運営終了の情報があり（TVL 329 万ドル）、足さない。初回に getReservesList / 読めなければ使わない（verify）。
+    {"id": "hyperlend_hyperevm", "chain": "hyperevm", "kind": "aave", "addr": "0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b", "native": "0x5555555555555555555555555555555555555555", "verify": True},
+    {"id": "morpho_arbitrum", "chain": "arbitrum", "kind": "morpho", "addr": "0x6c247b1F6182318877311737BaC0844bAa518F5e", "native": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1", "aave_pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD"},
     {"id": "aave2_avalanche", "chain": "avalanche", "kind": "aave2", "addr": "0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C", "native": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7"},
 ]
 
@@ -142,7 +149,11 @@ def aave_price(chain, oracle, asset, block):
     return decode(["uint256"], call(chain, oracle, sel("getAssetPrice(address)") + encode(["address"], [asset]), block))[0] / 1e8
 
 
+LLAMA_CHAIN = {"hyperevm": "hyperliquid"}   # DefiLlama のチェーン名が中継と違うもの
+
+
 def llama_usd(chain, token, cache):
+    chain = LLAMA_CHAIN.get(chain, chain)
     k = f"usd:{chain}:{token.lower()}"
     hit = cache.get(k)
     if hit and time.time() - hit[1] < 3600:
@@ -322,7 +333,7 @@ def step(state):
         chain = src["chain"]
         topic = T_MORPHO if src["kind"] == "morpho" else T_AAVE
         try:
-            if src["kind"] == "aave2" and f"ok:{src['id']}" not in cache:   # 初回だけアドレスを確かめる
+            if (src["kind"] == "aave2" or src.get("verify")) and f"ok:{src['id']}" not in cache:   # 初回だけアドレスを確かめる
                 decode(["address[]"], call(chain, src["addr"], sel("getReservesList()")))
                 cache[f"ok:{src['id']}"] = 1
             src = {**src, "block_sec": block_sec(chain, cache)}

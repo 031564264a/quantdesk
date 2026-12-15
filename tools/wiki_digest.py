@@ -25,6 +25,13 @@ NOW = time.time()
 # 純益プラス・2 件以上の市場の上位 TARGET_TOP を狙う。どれが当たったかは cards の pushed と試し打ちの sim_ok で後から確かめ、点数の式を直す。
 TARGET_TOP = 6
 MIN_COUNT = 2
+# 12-16 07:45 オーナー指示「Arbitrum・Ethereum・HyperEVM に絞る」：狙う市場とカード（作り手が当てはめるもの）はこの 3 チェーンだけ。
+# 市場の表そのものは全チェーンを載せる（比べるため）。外すときは空の集合にする。
+FOCUS_CHAINS = {"arbitrum", "ethereum", "hyperevm"}
+
+
+def in_focus(chain):
+    return not FOCUS_CHAINS or chain in FOCUS_CHAINS
 
 
 def jst(t=None):
@@ -83,7 +90,8 @@ def markets(b, srcs):
             sp = v["speed"]
             chk = sum(c for k, c in sp.items() if k not in ("not_checked", "unknown"))
             slow = round(sum(c for k, c in sp.items() if k in (">300s", "60s+")) / chk, 2) if chk else None
-        ok = v.get("count", 0) >= MIN_COUNT and (v.get("net_pos_usd") or 0) > 0
+        src = srcs.get(mid, {})
+        ok = v.get("count", 0) >= MIN_COUNT and (v.get("net_pos_usd") or 0) > 0 and in_focus(src.get("chain"))
         score = round((v.get("net_pos_usd") or 0) * ((slow or 0) + 0.1) / max(1, n_liq), 3) if ok else 0.0
         target = False
         src = srcs.get(mid, {})
@@ -142,7 +150,7 @@ def cards(mrows, b, registry):
     # 12-16 06:50 オーナー指示「チェーンを増やして」：狙う市場（点数の上位）だけでなく、清算が 1 件以上あった Aave 系の市場はすべてカードにする
     # （試し打ちに足して、本当に取れるかを eth_call で確かめる方が、点数で選ぶより確か）。並びは点数順＝作り手が上から当てはめる。
     for r in mrows:
-        if not r["addr"] or not (r["target"] or (r["kind"] == "aave" and r["count_24h"] >= 1)):
+        if not r["addr"] or not in_focus(r["chain"]) or not (r["target"] or (r["kind"] == "aave" and r["count_24h"] >= 1)):
             continue
         tpl = {"aave": "liq_aave_fork", "aave2": "liq_aave_v2"}.get(r["kind"], "liq_morpho")
         cid = f"{tpl}:{r['market']}"
@@ -163,6 +171,8 @@ def cards(mrows, b, registry):
     # 稼ぎ手（u_earner_follow の copyable、u_earner_verify の plausible）：まだ型が無いので Opus の深掘りに回す
     fol = ((b.get("u_earner_follow") or {}).get("latest") or {})
     for note in (fol.get("copyable") or [])[:10]:
+        if FOCUS_CHAINS and note.split("-")[0] not in FOCUS_CHAINS:
+            continue
         out.append({"id": f"earner:{note}", "template": None, "status": "needs_template", "note": f"notes/earners/{note}"})
     return out
 
@@ -265,7 +275,8 @@ def status_md(mrows, cds, cal):
              "## 決まり（全文は CLAUDE.md）",
              "- 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。",
              "- 0→1 禁止（稼いでいる相手をまねる）。bot は自己完結。良くなったかは前後の数字で決める。",
-             "- 新しい bot は 0 から書かない：機会カード（cards.json）を型（agents/templates/code/registry.json）に当てはめる。", "",
+             "- 新しい bot は 0 から書かない：機会カード（cards.json）を型（agents/templates/code/registry.json）に当てはめる。",
+             "- 狙うチェーン（12-16 07:45 オーナー指示）：" + ("・".join(sorted(FOCUS_CHAINS)) or "すべて") + "。カードと新しい bot はここだけ。", "",
              "## 本番（実資金）", "- サービス：" + (", ".join(live) or "なし")]
     for k, v in cal["live"].items():
         if "send" in k:
