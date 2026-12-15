@@ -1,0 +1,14 @@
+name: liq_morpho_base
+mode: live_candidate        # 本番の承認はまだ。オーナーが live/requests/liq_morpho_base.md を見て決める
+chains: [base]
+strategy: morpho_blue_liquidation
+earner_note: wiki status/runner.scoreboard.json の u_liq_missed.summary_24h.morpho_base.top_liquidators（Morpho の liquidate で稼いでいる清算者）
+paper_source: bots/fast_morpho_base                 # 見張り・健全度の計算の元（import はしない）
+contract: live/bots/liq_morpho_base/contracts/src/MorphoLiquidator.sol
+guarantor: atomic_revert    # 利益が minProfit 未満なら全体がリバート → 損失はガス代だけ。元手不要（Morpho のコールバック）
+gas_guard: eth_estimateGas×1.3 × maxFeePerGas × ETH 価格 ≤ x_per_tx_usd、maxFeePerGas ≤ max_gas_gwei.base（live/limits.yaml）
+daily_guard: リバートのガス代を日ごとに足し、n_daily_loss_usd に届いたら送らない
+kill_switch: /etc/quantdesk/KILL を送るたびに確認
+signer: AWS KMS（KMS_KEY_ID、アドレス 0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3）
+relay_lane: live（send）／paper（dryrun）
+judge: Opus

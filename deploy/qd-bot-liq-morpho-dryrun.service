@@ -1,0 +1,15 @@
+[Unit]
+Description=quantdesk paper: liq_morpho_base dry-run (same-tx eth_call of the Morpho liquidator via state override; no keys, no sending)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/live/bots/liq_morpho_base
+Environment=MODE=dryrun
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=always
+RestartSec=30
+MemoryMax=250M
+
+[Install]
+WantedBy=multi-user.target

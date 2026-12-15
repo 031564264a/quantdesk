@@ -61,7 +61,7 @@ REVERT_NAMES = {"0x2075cc10": "InvalidBurnAmount", "0xb629b0e4": "MustNotLeaveDu
                 "0x9e3e6060": "LiquidationGraceSentinelCheckFailed", "0x91037009": "PriceOracleSentinelCheckFailed"}
 FEES = (500, 3000, 100, 10000)  # Uniswap v3 の手数料の段階。試算で一番よいものを使う
 GAS_LIMIT_MAX = 3_000_000
-SAFETY_USD = 0.02  # 利益がガス代をこれ以上上回るときだけ送る
+SAFETY_USD = 0.01  # 12-15 19:34 オーナー指示「小さくても利益が出るなら拾う」：0.02→0.01
 
 # プール：bots/liq_paper_aave/markets.json で確かめ済み。ルーター：Uniswap の公式の配置一覧（SwapRouter02）。
 CHAINS = {
@@ -487,11 +487,9 @@ class Chain(threading.Thread):
         if MODE != "send":
             log_event({"event": "dryrun", **ev})
             return
-        if net < SAFETY_USD:
-            self.s["skipped"] += 1
-            log_event({"event": "skip_unprofitable", **ev})
-            return
-        why = preflight(cost_cap, self.limits, self.ledger, self.n, max_fee, base)
+        # 12-15 19:34：見送りの判断は、上限の見積もり（ガス 120 万）ではなく、実際の取引の eth_estimateGas で行う（send の中）。
+        # 上限の見積もりは小口の利益を消してしまい、拾える清算を逃していた
+        why = preflight(0.0, self.limits, self.ledger, self.n, max_fee, base)
         if why:
             self.s["skipped"] += 1
             log_event({"event": "skip_" + why, **ev})
@@ -499,14 +497,19 @@ class Chain(threading.Thread):
         self.send(best, ev, max_fee, tip, native)
 
     def send(self, best, ev, max_fee, tip, native):
-        # 最低利益は「試算の 8 割」と「ガス代の上限＋余裕」の大きい方（滑りやガスの急変でも赤字にしない）
-        need_usd = ev["gas_cost_cap_usd"] + SAFETY_USD
-        need = int(need_usd * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
-        min_profit = max(best["profit"] * 8 // 10, need)
-        data = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], best["fee"], min_profit)
-        est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data.hex()}]), 16)
+        data0 = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], best["fee"], 0)
+        est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data0.hex()}]), 16)
         gas = min(int(est * 1.3), GAS_LIMIT_MAX)
         cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
+        if best["profit_usd"] - cost < SAFETY_USD:
+            self.s["skipped"] += 1
+            log_event({"event": "skip_unprofitable", **ev, "gas": gas, "gas_cost_usd": round(cost, 6)})
+            return
+        self.s["sim_positive_send"] = self.s.get("sim_positive_send", 0) + 1
+        # 最低利益は「試算の 8 割」と「実際のガスの上限＋余裕」の大きい方（滑りやガスの急変でも赤字にしない）
+        need = int((cost + SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
+        min_profit = max(best["profit"] * 8 // 10, need)
+        data = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], best["fee"], min_profit)
         why = preflight(cost, self.limits, self.ledger, self.n, max_fee, 0)
         if why:
             self.s["skipped"] += 1

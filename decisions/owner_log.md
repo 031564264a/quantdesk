@@ -8,3 +8,4 @@
 | 2026-12-15 06:04 | 本番に出す条件：paper の利益は推定でもよい | live-release 1A を改定：推定純益プラスが 1 回で候補、事前の eth_call 証拠は不要（送る直前に毎回試算）。guarantor（リバート）・上限・オーナーの承認と起動は変えない |
 | 2026-12-15 06:20 | 無料で LLM を増やしたい | 作り手を OpenAI 互換の提供元に差し替え可能にし、無料 LLM の作り手（agents_free、10 分ごと :05）を用意。鍵（GEMINI_API_KEY・GROQ_API_KEY・OPENROUTER_API_KEY）はオーナーが Secrets Manager に入れる。鍵が無ければ何もしない |
 | 2026-12-15 19:30 | 清算を禁止しない、記事どおりまねる。雛形があっても既存の利益が出ている bot をまねる | P38 の禁止を解除（DeepSeek・Codex の builder、objective）。new_unit はまねる相手のアドレスと証拠の取引を必須に |
+| 2026-12-15 19:34 | 利益を最優先。大手の活発な市場でも拾える利益は拾い切る | liq_flash_l2 の見送り判断を実ガスに・余裕 0.01、Morpho Base の本番用 bot（liq_morpho_base）を用意（デプロイ・起動はオーナー） |

@@ -1,0 +1,20 @@
+# 本番用（実資金）。AI は起動・有効化しない。オーナーだけが live/requests/liq_morpho_base.md の手順で使う。
+[Unit]
+Description=quantdesk LIVE bot liq_morpho_base (Morpho Blue liquidations on Base)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/live/bots/liq_morpho_base
+ExecStartPre=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/gate.py liq_morpho_base
+Environment=MODE=send
+Environment=AWS_REGION=us-east-1
+# 本番の Aave bot と同じ環境ファイル（KMS_KEY_ID と CONTRACT_BASE）。Morpho の契約は CONTRACT_BASE を上書きするため別ファイル
+EnvironmentFile=/etc/quantdesk/liq_morpho_base.env
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=on-failure
+RestartSec=60
+MemoryMax=250M
+
+[Install]
+WantedBy=multi-user.target

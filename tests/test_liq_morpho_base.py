@@ -1,0 +1,125 @@
+"""live/bots/liq_morpho_base のテスト（ローカル EVM で MockMorpho を置いて確かめる）。"""
+import importlib.util
+import json
+import os
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+import requests
+from eth_abi import decode, encode
+
+ROOT = Path(__file__).resolve().parents[1]
+BOTDIR = ROOT / "live" / "bots" / "liq_morpho_base"
+
+
+def tool(name):
+    for d in (Path("/opt/tools"), Path.home() / ".foundry" / "bin"):
+        if (d / name).exists():
+            return str(d / name)
+    return shutil.which(name)
+
+
+spec = importlib.util.spec_from_file_location("liq_morpho_base_bot", BOTDIR / "bot.py")
+bot = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bot)
+ANVIL, FORGE = tool("anvil"), tool("forge")
+need_evm = pytest.mark.skipif(not (ANVIL and FORGE), reason="anvil/forge が無い")
+
+
+def test_math_matches_morpho():
+    # 借入 shares 1e6×100 → assets 100（tba=100,tbs=100e6）
+    assert bot.to_assets(100 * 10 ** 6, 100, 100 * 10 ** 6) == 100
+    # 担保 100、価格 1（1e36）、lltv 0.86：借入 87 は清算できる、86 はできない
+    assert bot.liquidatable(87, 100, 10 ** 36, 86 * 10 ** 16)
+    assert not bot.liquidatable(86, 100, 10 ** 36, 86 * 10 ** 16)
+
+
+def test_selector_and_override():
+    assert bot.S_LIQ == bot.sel("liquidate((address,address,address,address,uint256),address,uint256,uint256,uint24,uint256)")
+    o = bot.dry_override()[bot.DRY_ADDR]
+    assert o["code"] == bot.RUNTIME and len(o["stateDiff"]) == 3
+
+
+def _rpc(url, m, p):
+    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=10).json()
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j["result"]
+
+
+def _receipt(url, h):
+    for _ in range(100):
+        r = _rpc(url, "eth_getTransactionReceipt", [h])
+        if r:
+            return r
+        time.sleep(0.05)
+    raise TimeoutError
+
+
+def _deploy(url, frm, name, types=(), args=()):
+    art = json.loads((BOTDIR / "contracts" / "out" / "MorphoLiquidator.t.sol" / f"{name}.json").read_text())
+    code = art["bytecode"]["object"] + encode(list(types), list(args)).hex()
+    return _receipt(url, _rpc(url, "eth_sendTransaction", [{"from": frm, "data": code, "gas": hex(8_000_000)}]))["contractAddress"]
+
+
+def _tx(url, frm, to, sig, types, args):
+    data = "0x" + (bot.sel(sig) + encode(types, args)).hex()
+    assert _receipt(url, _rpc(url, "eth_sendTransaction", [{"from": frm, "to": to, "data": data, "gas": hex(2_000_000)}]))["status"] == "0x1"
+
+
+@pytest.fixture(scope="module")
+def env():
+    subprocess.run([FORGE, "build", "-q"], cwd=BOTDIR / "contracts", check=True)
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    p = subprocess.Popen([ANVIL, "--port", str(port), "--chain-id", "8453", "--silent"])
+    url = f"http://127.0.0.1:{port}"
+    for _ in range(50):
+        try:
+            _rpc(url, "eth_chainId", [])
+            break
+        except Exception:  # noqa: BLE001
+            time.sleep(0.1)
+    admin = _rpc(url, "eth_accounts", [])[0]
+    loan = _deploy(url, admin, "Token", ["bool"], [False])
+    coll = _deploy(url, admin, "Token", ["bool"], [False])
+    morpho = _deploy(url, admin, "MockMorpho", ["uint256", "uint256", "uint256"], [500, 10 ** 24, 10 ** 24])
+    router = _deploy(url, admin, "MockRouter", ["uint256", "uint256"], [1, 1])
+    _tx(url, admin, coll, "mint(address,uint256)", ["address", "uint256"], [morpho, 10 ** 24])
+    _tx(url, admin, loan, "mint(address,uint256)", ["address", "uint256"], [router, 10 ** 24])
+    yield {"url": url, "loan": loan, "coll": coll, "morpho": morpho, "router": router}
+    p.terminate()
+
+
+@need_evm
+def test_dryrun_simulate_picks_profit(env, monkeypatch):
+    monkeypatch.setattr(bot, "RELAY", env["url"])
+    monkeypatch.setattr(bot, "MORPHO", env["morpho"])
+    monkeypatch.setattr(bot, "ROUTER", env["router"])
+    b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger.json"), None)
+    mid = "0x" + "11" * 32
+    b.params[mid] = (env["loan"], env["coll"], "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
+    w = {"market": mid, "user": "0x000000000000000000000000000000000000beef", "ldec": 18, "lpx": 1.0}
+    best = b.simulate(w, 100 * 10 ** 18, 200 * 10 ** 18)
+    # 返済 shares 100 → 利益 5、担保 200 を全部取る → 返済 190.48・利益 9.52。大きい方を選ぶ
+    assert best is not None and best["seized"] == 200 * 10 ** 18 and best["shares"] == 0
+    assert best["profit"] == 200 * 10 ** 18 - 200 * 10 ** 18 * 10000 // 10500
+    assert abs(best["profit_usd"] - 9.5238) < 1e-3
+
+
+@need_evm
+def test_not_enough_profit_reverts(env, monkeypatch):
+    monkeypatch.setattr(bot, "RELAY", env["url"])
+    monkeypatch.setattr(bot, "MORPHO", env["morpho"])
+    monkeypatch.setattr(bot, "ROUTER", env["router"])
+    mp = (env["loan"], env["coll"], "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
+    data = bot.liq_data(mp, "0x000000000000000000000000000000000000beef", 0, 100 * 10 ** 18, 500, 6 * 10 ** 18)
+    with pytest.raises(RuntimeError):
+        bot.call(bot.DRY_ADDR, data, frm=bot.OWNER, override=bot.dry_override())
