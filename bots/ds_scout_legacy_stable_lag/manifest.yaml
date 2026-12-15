@@ -1,0 +1,18 @@
+name: ds_scout_legacy_stable_lag
+kind: scout
+template: bridged-asset-lag
+interval_sec: 600
+enabled: true
+chains: [polygon, base, optimism]
+why: >
+  型 bridged-asset-lag（notes/sources/nomipoyo.md）の「ブリッジ資産を列挙し、本拠地の価格と
+  プール価格を並べ、往復費用を上回るずれを拾う」手順を、旧版ステーブル（USDC.e / USDbC）と
+  native USDC のプールに当てはめ、ずれを繰り返し取っている主体を探す scout。
+expectation:
+  hypothesis: "旧版（ブリッジ）ステーブルと native ステーブルのプール取引で、同じアドレスが送付ネイティブと実測ガスを引いた後でもプラスの純益を繰り返し出している。"
+  good: "earners に est_profit_usd_24h > 0.05 ドル かつ count_24h が 2 回以上のアドレスが 1 件以上。"
+  bad: "3 runs 連続で earners が 0 件、または errors が増え続ける。"
+  waiting_for: "legacy トークンと native USDC の 2 トークン構成プールの Swap（V2/V3）または Curve TokenExchange のログが research レーンで取れること。"
+metrics:
+  compare: ["earners の件数", "est_profit_usd_24h>0 の件数", "errors", "chains.*.pools"]
+  before: "新規（前回値なし）。既存 ds_bridged_usdc_gap は価格差そのものを測るが、反復主体は未計測。"
