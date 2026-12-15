@@ -1,0 +1,32 @@
+name: ds_scout_bridged_lag_scroll
+kind: scout
+template: bridged-asset-lag
+chain: scroll
+interval_sec: 900
+enabled: true
+source: notes/sources/nomipoyo.md
+why: >-
+  型 bridged-asset-lag の手順 1・2 を scroll で回す scout。research レーンの scroll で 0x0 からの Transfer（ブリッジ mint）
+  ログを読み、その mint トークンを含む V2/V3 Swap ログと tx の receipt を取って、送信者の全 ERC20 正味増減×DefiLlama
+  実価格 − 送付ネイティブ − 実測ガス（L2）を測る。既存の bridged_lag scout は l2・mantle・sonic・ink-soneium・newchains で、
+  scroll は未担当（同じ手口の別チェーン）。
+expectation:
+  expected: >-
+    24 時間で、ブリッジ mint されたトークンを含む Swap の送信者から、プラス利益のアドレスが 1 件以上 earners に出る。
+  good:
+    - earners が 1 件以上
+    - mint_logs が 1 以上（0x0 mint が取れている）
+    - priced_txs が 3 以上で unpriced_txs が priced_txs より少ない
+    - errors が 0〜1
+  bad:
+    - errors が 2 以上続く（research レーンの scroll が引けない）
+    - minted_tokens_known が 0 のまま 3 run 連続
+    - swap_logs が 0 のまま 3 run 連続（窓が狭すぎる／ログが引けない）
+    - unpriced_txs が priced_txs の 3 倍以上（価格が付かない）
+  waiting_for: >-
+    notes/earners/ に scroll のブリッジ資産薄池の稼ぎ手が記録され、u_earner_verify が receipt で plausible 以上を付けること。
+    その後に DeepSeek が同じ手口（mint 直後の薄いプールで買って戻す）の測定単位を作れる。
+  compare:
+    metrics: [mint_logs, minted_tokens_known, swap_logs, candidate_txs, priced_txs, unpriced_txs, earners, est_net_usd, errors, elapsed_sec]
+    before: "新規 scout のため前値なし（第 2/6 回、型 bridged-asset-lag、scroll 担当は 0 本）"
+    after: "次の 2〜3 run を同じ 300 ブロック Swap 窓・2,400 ブロック mint 窓で比較する"
