@@ -1,7 +1,7 @@
-# sonic 0xc6d5ad3c4002a1b48d87b83939698660516ae142（scout: ds_scout_xvenue_gap_earners、2026-12-15 11:53 JST 更新）
+# sonic 0xc6d5ad3c4002a1b48d87b83939698660516ae142（scout: ds_scout_sonic_63b7_competitors、2026-12-15 13:57 JST 更新）
 
-- 手口：cross-venue-split 型の候補: Swap tx の送信者トークン正味増減（receipt の Transfer × llama 実価格）−送付ネイティブ−ガス。selector 0x5ae401dc → 呼び出し先 0xaa52bb8110fe38d0d2d2af0b85c3a3ee622ca455（呼び出し先 0xaa52bb8110fe38d0d2d2af0b85c3a3ee622ca455）
-- 直近24時間：2 回、推定利益 0.0793 ドル、平均ガス代 0.00025 ドル
-- 速さ勝負：no
-- 証拠の取引：0x5b44ee482ad924a5166e5b1197779837c7f64e750fc94f9ef95655e87f5c38b0, 0xef1c6ca023a7dd1430dd2291ee587e51674c8b0644858006da012987d3d34242
-- 出典：scout 単位 ds_scout_xvenue_gap_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 手口：swap(selector 0xa026383e) を 0x5543c617… に送る競合。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス（Swap ログ topic1=router）（呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）
+- 直近24時間：30 回、推定利益 1.1602 ドル、平均ガス代 0.000243 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x88ccbf37153d89f694b40b0912560033753dc64a0c4d6fc86367c9f77ce79b1c, 0x19f432afee31ff943a36ab95128597e01c88811a66b54b2215b30417f39a0e77, 0x5eb51a026a67f2cbfc1108d635f7f95527d97dba148df20466f152fb42db562b
+- 出典：scout 単位 ds_scout_sonic_63b7_competitors の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
