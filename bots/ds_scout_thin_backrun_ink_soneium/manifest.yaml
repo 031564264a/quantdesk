@@ -1,0 +1,24 @@
+name: ds_scout_thin_backrun_ink_soneium
+kind: scout
+template: thin-pool-backrun
+enabled: true
+interval_sec: 600
+chains: [ink, soneium]
+why: "Ink と Soneium には thin-pool backrun の scout が無く、notes/earners の記録も少ない。research レーンの V2/V3 Swap ログ（topic0 d78ad95f…/c42079f9…）から同一ブロック・同一プールの2本目以降の Swap を拾い、送信者の ERC20 正味増減×DefiLlama 実価格−送付ネイティブ−実測ガスで推定利益を出して earners を返す。"
+expectation:
+  expected: "1 回の実行で Ink・Soneium の 300 ブロック（取れなければ 100/30 に縮小）から同一ブロック内の逆方向 Swap 送信者の候補を拾い、価格と decimals が付くもののうち推定純益プラスのアドレスを earners（上位 10 件）に出す。"
+  good_signs:
+    - "earners に推定純益プラスのアドレスが 1 件以上出て、evidence_tx の receipt で正味増減と一致する"
+    - "同一アドレス・同一 contract が複数ブロックで繰り返し出る（count_window >= 2）"
+    - "errors == 0 で chains.ink / chains.soneium の swap_logs > 0"
+  bad_signs:
+    - "errors が増え続ける（blockNumber / getLogs / getTransactionByHash が通らない）"
+    - "priced_txs == 0 が続く（価格または decimals が取れない）"
+    - "earners が 0 件で swap_logs も 0（対象チェーンのログが取れていない）"
+  waiting_for:
+    - "u_earner_verify が evidence_tx を receipt で確認し、plausible 以上の判定を付ける"
+    - "同じ手口の単位を作れるだけの件数（価格付き 10 件・プラス 7 割）が集まる"
+  compare_metrics:
+    - "earners 件数と est_profit_usd_24h の合計（初回 → 24 時間後）"
+    - "swap_logs・backrun_pairs・processed_txs・priced_txs・unpriced_txs・errors"
+    - "notes/earners の ink/soneium の件数（作成前 → 作成後）"
