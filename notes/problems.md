@@ -57,3 +57,5 @@
 | P44 | 手元 PC の無料 LLM（DeepSeek-R1 8B、Tailscale）が動いていない | 未接続 | 12-15 19:20 Opus：agents_local/label.py（単位にあいかわ式ラベルを付ける分類だけ）、deploy/qd-local-label.*。config/local_llm.yaml の url をオーナーが書くと qd-sync が timer を有効にする | wiki/status/unit_labels.json の labeled（0→全 ds_・cx_） | open（オーナー：url の記入） |
 | P29b | DeepSeek の作り手が再び HTTP 402（18:10〜19:10 の 4 回、累計 12） | DeepSeek API の残高切れ | オーナー作業 | 402（毎回→0） | open（オーナー） |
 
+| P38b | 清算の新規の禁止（P38）がオーナーの方針（記事どおり清算もまねる）と食い違っていた | 08:20 の判定役の指示を機械的な禁止にしていた | 12-15 19:35 オーナー指示で解除。代わりに new_unit はまねる相手のアドレス必須 | 清算の新規の rejected（P38）1 時間あたり→0、まねる相手なしの new_unit→0 | closed |
+| P45 | 大手の活発な市場の取り残し（遅い bot でも取れた清算 24h 1.99 ドル、うち Morpho Base 1.89 ドル）を取りにいっていなかった。本番の Aave bot は上限見積もり（ガス 120 万）で小口を見送る作り | 本番は Aave だけ、Morpho は paper の観測（見張り外 95/95）だけだった | 12-15 19:55 Opus：liq_flash_l2 の判断を実ガスに・余裕 0.01、liq_morpho_base を用意（試し打ち自動、本番はオーナー） | Morpho の試し打ちの sim_ok・sim_positive（0→1 以上）、liqs_unwatched の割合、本番の送信・成功 | open |

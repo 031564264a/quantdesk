@@ -71,3 +71,5 @@
 - 20:31 オーナーが liq_flash_l2 を本番で起動（Base のみ、契約 0x9009cbd02d11437dc0c61e2bf905859781f2d981）。成績は wiki status/live_liq_flash_l2.stats_send.json・ledger.json。
 - 05:55（12-15）オーナー：DeepSeek に残高追加。P29（402 のとき起動を止める）、P24 3 回目（unit の食い違いを qd-sync が直す）。
 - 06:05（12-15）オーナー：本番の条件は paper の推定利益でよい → live-release 1A 改定。
+- 19:55（12-15）オーナー：利益を最優先、大手の取り残しも拾い切る → liq_flash_l2 の判断を実ガスに、Morpho Base の本番用 bot liq_morpho_base（申請書あり）。
+- 19:45（12-15）手元 LLM の url を Tailscale の PC（100.68.54.107:11434）に。qd-sync がラベル付けの timer を有効にする。

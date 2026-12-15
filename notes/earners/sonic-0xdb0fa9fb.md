@@ -1,7 +1,7 @@
-# sonic 0xdb0fa9fb757e3b545560edc4c65a2938cb8af6a0（scout: ds_scout_sonic_dex_earners、2026-12-15 19:30 JST 更新）
+# sonic 0xdb0fa9fb757e3b545560edc4c65a2938cb8af6a0（scout: ds_scout_sonic_dex_earners、2026-12-15 19:50 JST 更新）
 
 - 手口：DEX Swap 送信者（Swap V2/V3 ログの router へ tx。selector 0x67ffb66a。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス。top_tokens 0xddf26b42c1d903de8962d3f79a74a501420d5f19）（呼び出し先 0x7635cd591cfe965be8bec60da6ea69b6dcd27e4b）
-- 直近24時間：112.5 回、推定利益 1.1188 ドル、平均ガス代 0.000261 ドル
+- 直近24時間：154.01 回、推定利益 1.1382 ドル、平均ガス代 0.000343 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x275cae4c8fe6806f3814d41cb963d9e3bc7c907d9448bdf9d3817046cf970e78
+- 証拠の取引：0x79a17d00b9cf4ebeaa93eaa3bb55dbf445eaf5b69f3715f565d8731246e09b85
 - 出典：scout 単位 ds_scout_sonic_dex_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
