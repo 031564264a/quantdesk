@@ -1,0 +1,17 @@
+name: ds_scout_bridged_lag_mantle
+kind: scout
+chain: mantle
+interval_sec: 900
+enabled: true
+caller: ds_scout_bridged_lag_mantle
+template: bridged-asset-lag
+expectation:
+  expected: "Mantle の 0x0 mint（ブリッジ資産）を含む薄いプール Swap から、同一アドレスが反復してプラスになる候補を notes/earners に追加する"
+  good: "earners が1件以上、count_24h>=2、est_profit_usd_24h>0、evidence_tx が3件以上"
+  bad: "earners 0件が続く、または tokens_priced=0、errors>0 が継続"
+  waiting_for: "Mantle のブリッジ資産プールで反復スワップするアドレスの出現（0x0 mint ログ）"
+  compare_metrics:
+    - "earners_found（前→後）"
+    - "tokens_priced（前→後）"
+    - "scanned_txs（前→後）"
+    - "errors（前→後）"
