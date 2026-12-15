@@ -1,7 +1,7 @@
-# celo 0x1bd2dc6c90cafb3fb8e77c19042401ea0406e076（scout: ds_scout_thin_backrun_celo_mantle、2026-12-15 17:50 JST 更新）
+# celo 0x1bd2dc6c90cafb3fb8e77c19042401ea0406e076（scout: ds_scout_bridged_lag_celo_gnosis、2026-12-15 18:50 JST 更新）
 
-- 手口：thin-pool-backrun: pool 0xf55791afbb35ad42984f18d6fe3e1ff73d81900c で逆方向 Swap の後続 tx（selector 0x04e45aaf → 0xcd04cc0cdac9031cd85f4b54562b5c0bb5b6bf38）（呼び出し先 0xcd04cc0cdac9031cd85f4b54562b5c0bb5b6bf38）
-- 直近24時間：576 回、推定利益 69.5382 ドル、平均ガス代 0.002437 ドル
+- 手口：bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プールの価格遅れ候補）。Swap V2/V3 ログ→receipt の Transfer で送信者の ERC20 正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（window 600 blocks・599s、×144 で24時間換算）（呼び出し先 0xcd04cc0cdac9031cd85f4b54562b5c0bb5b6bf38）
+- 直近24時間：144.24 回、推定利益 9.0123 ドル、平均ガス代 0.001172 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x0573fc8f55a40000aba5724203c4c65f87caf2bca59eac444ca1abed9ba46fd0, 0xaa6eb667311943f7b67d6a0bdef932fbc76cc5b054e8df08ed4bbed6096226a1
-- 出典：scout 単位 ds_scout_thin_backrun_celo_mantle の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 証拠の取引：0xfbee3879baef06952fd2fec4a4a7fb68fb1741cc4c2b15f20db56f7562ce8491
+- 出典：scout 単位 ds_scout_bridged_lag_celo_gnosis の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
