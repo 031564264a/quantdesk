@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 73228,
+  "blocks": 73707,
   "candidates": 1183,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,11 +9,11 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 465,
+  "errors": 466,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 51,
-  "borrowers": 18344,
+  "watching": 25,
+  "borrowers": 18343,
   "last_error": "{\"code\": -32000, \"message\": \"out of gas\"}",
   "graph": "running",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
@@ -81,21 +81,21 @@
   "skip_half_dust": 893
  },
  "arbitrum": {
-  "blocks": 104722,
-  "candidates": 3925,
+  "blocks": 105496,
+  "candidates": 3951,
   "sim_ok": 0,
   "sim_positive": 0,
   "sim_revert": 15524,
-  "skipped": 1815,
+  "skipped": 1841,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
   "errors": 14,
   "sim_best_net_usd": null,
   "backfill_error": "{\"code\": -32600, \"message\": \"You can make eth_getLogs requests with up to a 10 block range. Based on your parameters, this block range should work: [0x1fb92277,",
-  "watching": 41,
+  "watching": 40,
   "last_error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
-  "borrowers": 17962,
+  "borrowers": 17974,
   "graph": "running",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
@@ -172,11 +172,11 @@
     }
    ]
   },
-  "skip_no_coll": 1815,
+  "skip_no_coll": 1841,
   "skip_half_dust": 1445
  },
  "base": {
-  "blocks": 121420,
+  "blocks": 122303,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -190,10 +190,45 @@
   "backfill_error": "{\"code\": -32600, \"message\": \"Heavy indexing, filter, debug, and trace methods disabled on public tier. Auto-mint a Pro key via HTTP 402 USDC at POST https://rpc",
   "watching": 35,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=15)",
-  "borrowers": 16391,
+  "borrowers": 16389,
   "graph": "running"
  },
- "updated": 1797371091,
+ "updated": 1797371992,
  "mode": "dryrun",
- "loss_today_usd": 0.0
+ "loss_today_usd": 0.0,
+ "scroll": {
+  "blocks": 402,
+  "candidates": 0,
+  "sim_ok": 0,
+  "sim_positive": 0,
+  "sim_revert": 0,
+  "skipped": 0,
+  "sent": 0,
+  "landed": 0,
+  "reverted": 0,
+  "errors": 2,
+  "sim_best_net_usd": null,
+  "graph": "no_key:ok",
+  "backfill_error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "borrowers": 0
+ },
+ "optimism": {
+  "blocks": 422,
+  "candidates": 0,
+  "sim_ok": 0,
+  "sim_positive": 0,
+  "sim_revert": 0,
+  "skipped": 0,
+  "sent": 0,
+  "landed": 0,
+  "reverted": 0,
+  "errors": 2,
+  "sim_best_net_usd": null,
+  "graph": "no_key:ok",
+  "backfill_error": "('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))",
+  "last_error": "\"message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403\"",
+  "borrowers": 18,
+  "watching": 0
+ }
 }
