@@ -76,6 +76,7 @@ SAFETY_USD = 0.01           # 19:34 オーナー指示：小さくても利益�
 RETRY_SEC = 20              # 同じ借り手を試し直す間隔
 RETRY_MAX_SEC = 640         # 12-15 21:20 Opus：試算が続けて失敗する借り手は間隔を倍々に（9 人に 20 秒ごと 8 回の eth_call を撃ち続けていた）
 WATCH_PAGES = 5
+HOT_MAX = 15                # 他人が清算した市場は、その市場だけで別に問い合わせる（最大 15 市場）
 
 Q = """query($c:[Int!]){ marketPositions(first:1000, orderBy: BorrowShares, orderDirection: Desc,
   where:{healthFactor_lte:%s, chainId_in:$c}) { items { healthFactor user{address}
@@ -374,6 +375,28 @@ class Bot:
             if len(got) < 1000:
                 break
         self.s["watch_pages"] = page + 1
+        # 12-16 00:20 Opus（P47 の 2 回目）：BorrowShares は市場ごとに単位が違う（借入トークンの桁 + 1e6）。
+        # 全市場をまとめて上位 5,000 件にすると、6 桁の USDC 市場の大口が 18 桁の市場のほこりに押し出される
+        # （liqs_watched 0／他人の清算 9 件すべて見張り外）。他人が清算した市場は市場ごとに別に問い合わせる。
+        hot = list(self.s.get("hot_markets") or [])[-HOT_MAX:]
+        if hot:
+            qh = Q.replace("chainId_in:$c}", "chainId_in:$c, marketUniqueKey_in:$m}").replace("query($c:[Int!])", "query($c:[Int!], $m:[String!])")
+            got_hot = 0
+            for m in hot:
+                try:
+                    r = requests.post(API, json={"query": qh, "variables": {"c": [CHAIN_ID], "m": [m]}}, timeout=30).json()
+                except Exception as e:  # noqa: BLE001
+                    self.s["hot_error"] = str(e)[:200]
+                    break
+                if r.get("errors"):
+                    self.s["hot_error"] = json.dumps(r["errors"])[:200]
+                    break
+                g = ((r.get("data") or {}).get("marketPositions") or {}).get("items", [])
+                got_hot += len(g)
+                items += g
+            else:
+                self.s.pop("hot_error", None)
+            self.s["hot_items"] = got_hot
         w = {}
         for it in items:
             m = it["market"]
@@ -616,6 +639,12 @@ class Bot:
             self.s["liqs_seen"] += 1
             key = "0x" + lg["topics"][3][-40:].lower() + ":" + lg["topics"][1].lower()
             hit = key in self.watch
+            mid = lg["topics"][1].lower()
+            hot = self.s.setdefault("hot_markets", [])
+            if mid in hot:
+                hot.remove(mid)
+            hot.append(mid)
+            del hot[:-HOT_MAX]
             self.s["liqs_watched" if hit else "liqs_unwatched"] += 1
             log_event({"event": "liq_by_other", "block": int(lg["blockNumber"], 16), "key": key, "watched": hit,
                        "we_tried": key in self.tried, "liquidator": "0x" + lg["topics"][2][-40:], "tx": lg["transactionHash"]})

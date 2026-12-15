@@ -53,7 +53,7 @@ UNI_FEES = (100, 500, 3000, 10000)
 SIZES_USDC = (5, 25, 100, 400)
 USDC_DEC = 6
 HEAD_POLL_SEC = 0.5
-CHUNK = 60                  # 1 回の eth_call にまとめる試算の数（1 つ 30 万ガスほど）
+CHUNK = 20                  # 1 回の eth_call にまとめる試算の数（1 つ 30 万ガスほど）。12-16 00:20 Opus（P53）：60 では公開ノードの eth_call ガス上限に当たり out of gas（errors 737／1,536 ブロック）
 GAS_EST = 350_000           # 試算の段階のガスの見込み（送るときは eth_estimateGas×1.3）
 GAS_LIMIT_MAX = 1_500_000
 SAFETY_USD = 0.01
@@ -316,6 +316,10 @@ class Bot:
         best = None
         for (r, size), (ok, ret) in zip(jobs, res):
             if not ok or len(ret) < 32:
+                # 12-16 Opus（P53）：失敗の理由（先頭 4 バイト）を数える。損の出る一周（利益不足）と壊れた試算を分ける
+                rk = self.s.setdefault("fail_by_kind", {})
+                k = ret[:4].hex() if ret else "empty"
+                rk[k] = rk.get(k, 0) + 1
                 continue
             self.s["sim_ok"] += 1
             profit = decode(["uint256"], ret[:32])[0]

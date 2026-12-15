@@ -183,3 +183,35 @@ def test_find_routes(monkeypatch):
     assert r[0] == [(aero, 1, loan)]
     assert [(cl1, 0, bot.WETH.lower()), (wpool, 3, loan)] in r
     assert bot.find_routes(loan, loan) == [[]]
+
+
+def test_hot_markets_queried_per_market(monkeypatch):
+    """12-16 Opus（P47）：他人が清算した市場は市場ごとに問い合わせ、見張りに入る。"""
+    b = bot.Bot.__new__(bot.Bot)
+    b.s = {"liqs_seen": 0, "liqs_watched": 0, "liqs_unwatched": 0}
+    b.watch, b.tried, b.params, b.log_from = {}, {}, {"0x" + "ab" * 32: None}, 1
+    mid, user = "0x" + "ab" * 32, "0x" + "cd" * 20
+    lg = {"topics": ["0x0", mid, "0x" + "0" * 24 + "ee" * 20, "0x" + "0" * 24 + user[2:]], "blockNumber": "0x5", "transactionHash": "0x1"}
+    monkeypatch.setattr(bot, "rpc", lambda *a, **k: [lg])
+    monkeypatch.setattr(bot, "log_event", lambda ev: None)
+    b.check_logs(5)
+    assert b.s["hot_markets"] == [mid] and b.s["liqs_unwatched"] == 1
+    sent = []
+
+    class R:
+        def __init__(self, j): self.j = j
+        def json(self): return self.j
+
+    def post(url, json=None, timeout=None):
+        sent.append(json)
+        if "m" in json["variables"]:
+            it = {"user": {"address": user}, "market": {"marketId": mid, "lltv": "860000000000000000",
+                  "loanAsset": {"address": "0x" + "11" * 20, "decimals": 6}, "collateralAsset": {"address": "0x" + "22" * 20, "decimals": 18}},
+                  "state": {"borrowAssets": "1000000", "borrowAssetsUsd": 1.0}}
+            return R({"data": {"marketPositions": {"items": [it]}}})
+        return R({"data": {"marketPositions": {"items": []}}})
+    monkeypatch.setattr(bot.requests, "post", post)
+    monkeypatch.setattr(bot.requests, "get", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("x")))
+    b.refresh_watch()
+    assert any("marketUniqueKey_in" in j["query"] for j in sent)
+    assert f"{user}:{mid}" in b.watch and b.s["hot_items"] == 1
