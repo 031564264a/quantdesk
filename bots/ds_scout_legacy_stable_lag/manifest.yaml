@@ -1,18 +1,18 @@
 name: ds_scout_legacy_stable_lag
 kind: scout
-template: bridged-asset-lag
-interval_sec: 600
+interval_sec: 900
 enabled: true
-chains: [polygon, base, optimism]
-why: >
-  型 bridged-asset-lag（notes/sources/nomipoyo.md）の「ブリッジ資産を列挙し、本拠地の価格と
-  プール価格を並べ、往復費用を上回るずれを拾う」手順を、旧版ステーブル（USDC.e / USDbC）と
-  native USDC のプールに当てはめ、ずれを繰り返し取っている主体を探す scout。
+caller: ds_scout_legacy_stable_lag
+why: "旧版ステーブル（USDC.e/USDbC）と native USDC の Uniswap V3 プールの Swap を調べ、送信者のステーブル純増減×$1 − 送付ネイティブ − 実測ガスがプラスの相手だけを notes/earners に返す。"
+events:
+  - "Uniswap V3 Swap (topic0 0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67)"
+  - "ERC20 Transfer (topic0 0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef)"
 expectation:
-  hypothesis: "旧版（ブリッジ）ステーブルと native ステーブルのプール取引で、同じアドレスが送付ネイティブと実測ガスを引いた後でもプラスの純益を繰り返し出している。"
-  good: "earners に est_profit_usd_24h > 0.05 ドル かつ count_24h が 2 回以上のアドレスが 1 件以上。"
-  bad: "3 runs 連続で earners が 0 件、または errors が増え続ける。"
-  waiting_for: "legacy トークンと native USDC の 2 トークン構成プールの Swap（V2/V3）または Curve TokenExchange のログが research レーンで取れること。"
-metrics:
-  compare: ["earners の件数", "est_profit_usd_24h>0 の件数", "errors", "chains.*.pools"]
-  before: "新規（前回値なし）。既存 ds_bridged_usdc_gap は価格差そのものを測るが、反復主体は未計測。"
+  expected: "負の est_profit_usd_24h の相手が notes/earners に出なくなり、正の相手だけが出る"
+  good_sign: "この scout の earners の est_profit_usd_24h がすべて > 0、negative_entries が 0、errors が増え続けない"
+  bad_sign: "負の est_profit_usd_24h が残る、または earners が常に空で正の相手を拾えない"
+  waiting_for: "修正後の scout 実行 2〜3 回（約 30〜45 分）"
+  compare_metrics:
+    - "notes/earners にこの scout が書く負の est_profit_usd_24h の件数（前: 9 件 → 後: 0 件）"
+    - "正の est_profit_usd_24h の件数（前: 0 件 → 後: 1 件以上）"
+    - "errors（前: 0 → 後: 3 以下）"
