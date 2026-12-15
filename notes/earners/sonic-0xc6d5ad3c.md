@@ -1,4 +1,4 @@
-# sonic 0xc6d5ad3c4002a1b48d87b83939698660516ae142（scout: ds_scout_sonic_63b7_competitors、2026-12-15 13:56 JST 更新）
+# sonic 0xc6d5ad3c4002a1b48d87b83939698660516ae142（scout: ds_scout_sonic_63b7_competitors、2026-12-15 13:57 JST 更新）
 
 - 手口：swap(selector 0xa026383e) を 0x5543c617… に送る競合。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス（Swap ログ topic1=router）（呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）
 - 直近24時間：30 回、推定利益 1.1602 ドル、平均ガス代 0.000243 ドル
