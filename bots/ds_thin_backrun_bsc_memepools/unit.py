@@ -1,336 +1,308 @@
-"""ds_thin_backrun_bsc_memepools：PancakeSwap V2 の薄いプールで起きる同一ブロックの価格の歪み
-（thin-pool backrun）を、確認済みの稼ぎ手と同じプール群で測る単位。
+"""ds_thin_backrun_bsc_memepools（runner の単位、fix 版）：BSC の PancakeSwap V2 系で同一ブロック・同一プールに反対方向の Swap が続く thin-pool backrun の機会を測る。
 
-根拠：notes/earners/bsc-0x29969301.md / bsc-0x19454da6.md / bsc-0x98dbea0f.md / bsc-0x306cd1b6.md
-（PancakeSwap V2 系の薄いプールへ同一ブロックで反対方向の Swap を出して歪みを取る稼ぎ手）
-
-作り：プールごとの reserve を state に持ち、eth_getLogs で取った Swap を順に再生して
-「ブロック開始価格からの歪み」を測る。歪みを戻す取引（逆方向・往復手数料 0.25%×2 込み）の
-純益を出し、ガス代（eth_gasPrice×130,000 gas×BNB 実価格）を引く。
-同一ブロック内で歪みを半分以下に戻す Swap があれば race=lost（winner_block を記録）、
-無ければ unknown。won はこちらが送信しないので出ない（paper）。
-自己完結（quantdesk や他の bot を import しない）。
+根拠（notes/earners）: bsc-0x19454da6 / bsc-0x29969301 / bsc-0x98dbea0f（本物と確認済み）。
+判定役の指示11の修正点:
+- 根拠から bsc-0x306cd1b6 を外した（u_earner_follow で priced 31・net −1640.38・positive 0.258）。
+- 固定 130,000 gas の試算は model_only として別フィールドにし、各 tx の receipt の実測 gasUsed×effectiveGasPrice と分ける。
+- 反対方向 Swap の存在だけで勝ちにしない。paper は確定ブロックの再生なので detect_block（観測 head）と winner_block（相手 tx のブロック）を比べ、won は detect_block < winner_block のときだけ。実際は lost/unknown になる。
+自己完結（json, time, requests のみ）。チェーンは中継だけ。署名・送金はしない。
 """
-
+import json
 import time
 
 import requests
 
 INTERVAL_SEC = 300
 ENABLED = True
-
-RELAY = "http://127.0.0.1:8545/paper/bsc"
+RELAY = "http://127.0.0.1:8545"
 CALLER = "ds_thin_backrun_bsc_memepools"
-
-FACTORY = "0xca143ce32fe78f1f7019d7d551a6402fc5350c73"  # PancakeSwap V2 factory
-WBNB = "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
-USDT = "0x55d398326f99059ff775485246999027b3197955"
-QUOTES = [WBNB, USDT]
-# 確認済みの稼ぎ手（bsc-0x306cd1b6 ほか）の取引に出てきたトークン
-TOKENS = [
-    "0x0e3522f9ad1b92c9eca26935ccf141dfdef57777",
-    "0x12eed71595771a99b6c1ee0229f3a4d5a0797777",
-    "0x58796109977d50960e9f359139767e6e1b087777",
-    "0x792a8226cfba102a5262fc4c5f31b1aa47fe7777",
-    "0xee3a25a6eb5266e5869b1f42ca707dc6d95c7777",
-    "0xe5cf23eef2de3a8ade87db0894008a44992e4444",
-    "0x431a3bee82e2ca41e49895cbece5bb0f76a89b7a",
-]
+CHAIN = "bsc"
+LANE = "paper"
 
 SWAP_TOPIC = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
-SEL_GETPAIR = "0xe6a43905"       # getPair(address,address)
-SEL_GETRESERVES = "0x0902f1ac"   # getReserves()
-
-FEE_NUM = 9975
-FEE_DEN = 10000
-GAS_UNITS = 130000
-GAS_PRICE_FALLBACK = 10 ** 8  # 0.1 gwei
-THIN_QUOTE_USD_MIN = 1500.0
-THIN_QUOTE_USD_MAX = 200000.0
-DIST_MIN = 0.01
-MIN_NET_USD = 0.05
-MAX_GETLOGS_CHUNK = 800
-MAX_CHUNKS_PER_STEP = 4
-MAX_RACE_KEEP = 12
+TRANSFER_TOPIC = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+DEPOSIT_TOPIC = "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
+WITHDRAW_TOPIC = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"
+WBNB = "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
+BNB_PRICE_KEY = "coingecko:binancecoin"
+MODEL_GAS = 130000
+MAX_CAND = 8
 
 
-def _rpc(payload, timeout=20):
-    r = requests.post(RELAY, json=payload, headers={"X-QD-Caller": CALLER}, timeout=timeout)
-    r.raise_for_status()
+def _post(method, params):
+    r = requests.post(
+        f"{RELAY}/{LANE}/{CHAIN}",
+        json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+        headers={"Content-Type": "application/json", "X-QD-Caller": CALLER},
+        timeout=25,
+    )
     j = r.json()
-    if j.get("error"):
-        raise RuntimeError(str(j["error"])[:160])
+    if "error" in j:
+        raise RuntimeError(str(j["error"].get("message", j["error"]))[:140])
     return j.get("result")
 
 
-def _word(addr):
-    return addr.lower().replace("0x", "").rjust(64, "0")
+def _hexn(x):
+    if isinstance(x, str):
+        return int(x, 16) if x else 0
+    return int(x or 0)
 
 
-def _eth_call(to, data, tag="latest"):
-    return _rpc({"jsonrpc": "2.0", "id": 1, "method": "eth_call",
-                 "params": [{"to": to, "data": data}, tag]})
+def _addr(topic):
+    t = topic[-40:]
+    return ("0x" + t).lower()
 
 
-def _get_pair(tok, quote):
-    res = _eth_call(FACTORY, SEL_GETPAIR + _word(tok) + _word(quote))
-    if not res or len(res) < 42:
-        return None
-    addr = "0x" + res[-40:].lower()
-    return None if int(addr, 16) == 0 else addr
-
-
-def _get_reserves(pair, tag="latest"):
-    res = _eth_call(pair, SEL_GETRESERVES, tag)
-    h = res[2:]
-    return int(h[0:64], 16), int(h[64:128], 16)
-
-
-def _bnb_price_usd(bnb_pair, tag="latest"):
-    r0, r1 = _get_reserves(bnb_pair, tag)
-    if WBNB.lower() < USDT.lower():
-        rw, ru = r0, r1
-    else:
-        rw, ru = r1, r0
-    return (ru / rw) if rw > 0 else 0.0
-
-
-def _decode_swap(data):
-    if not data or len(data) < 2 + 64 * 4:
-        return None
-    h = data[2:] if data.startswith("0x") else data
-    if len(h) < 64 * 4:
-        return None
+def _decimals(state, tok):
+    cache = state.setdefault("decimals", {})
+    if tok in cache:
+        return cache[tok]
+    val = 18
     try:
-        return (int(h[0:64], 16), int(h[64:128], 16),
-                int(h[128:192], 16), int(h[192:256], 16))
-    except Exception:
-        return None
+        res = _post("eth_call", [{"to": tok, "data": "0x313ce567"}, "latest"])
+        d = int(res, 16)
+        if 0 <= d <= 30:
+            val = d
+    except Exception:  # noqa: BLE001
+        pass
+    cache[tok] = val
+    return val
 
 
-def _backrun_profit(rm, rq, ref):
-    """歪みを ref まで戻す取引の利益（quote の raw 単位）。往復手数料込み。"""
-    if rm <= 0 or rq <= 0 or ref <= 0:
-        return 0.0
-    p_after = rq / rm
-    if p_after >= ref:
-        # メメが割高：メメを売って quote を得る
-        lo, hi = 0.0, float(rm) * 50.0
-        for _ in range(50):
-            mid = (lo + hi) / 2.0
-            out = mid * FEE_NUM * rq / (rm * FEE_DEN + mid * FEE_NUM)
-            price = (rq - out) / (rm + mid)
-            if price > ref:
-                lo = mid
-            else:
-                hi = mid
-        a = (lo + hi) / 2.0
-        out = a * FEE_NUM * rq / (rm * FEE_DEN + a * FEE_NUM)
-        return max(out - a * ref, 0.0)
-    # メメが割安：quote でメメを買う
-    lo, hi = 0.0, float(rq) * 50.0
-    for _ in range(50):
-        mid = (lo + hi) / 2.0
-        out = mid * FEE_NUM * rm / (rq * FEE_DEN + mid * FEE_NUM)
-        price = (rq + mid) / (rm - out)
-        if price < ref:
-            lo = mid
-        else:
-            hi = mid
-    a = (lo + hi) / 2.0
-    out = a * FEE_NUM * rm / (rq * FEE_DEN + a * FEE_NUM)
-    return max(out * ref - a, 0.0)
-
-
-def _mark_lost(races, detect_tx, blk, winner_tx):
-    for o in reversed(races):
-        if o.get("detect_tx") == detect_tx and o.get("race") == "unknown":
-            o["race"] = "lost"
-            o["winner_block"] = blk
-            o["winner_tx"] = winner_tx
-            return True
-    return False
-
-
-def _init(state, h):
-    errs = 0
-    bnb_pair = None
-    try:
-        bnb_pair = _get_pair(WBNB, USDT)
-    except Exception:
-        errs += 1
-    tag = hex(max(h - 1, 0))
-    bnb_usd = 0.0
-    if bnb_pair:
+def _prices(keys):
+    out = {}
+    keys = sorted(set(keys))
+    for i in range(0, len(keys), 40):
+        chunk = keys[i:i + 40]
         try:
-            bnb_usd = _bnb_price_usd(bnb_pair, tag)
-        except Exception:
-            errs += 1
-    pools = {}
-    for tok in TOKENS:
-        for q in QUOTES:
-            try:
-                pair = _get_pair(tok, q)
-            except Exception:
-                errs += 1
-                continue
-            if not pair:
-                continue
-            try:
-                r0, r1 = _get_reserves(pair, tag)
-            except Exception:
-                errs += 1
-                continue
-            meme_is_token0 = tok.lower() < q.lower()
-            rm, rq = (r0, r1) if meme_is_token0 else (r1, r0)
-            if rm <= 0 or rq <= 0:
-                continue
-            qusd = bnb_usd if q == WBNB else 1.0
-            if qusd <= 0:
-                continue
-            q_usd_val = rq / 1e18 * qusd
-            if q_usd_val < THIN_QUOTE_USD_MIN or q_usd_val > THIN_QUOTE_USD_MAX:
-                continue
-            pools[pair] = {"meme": tok, "quote": q, "meme_is_token0": meme_is_token0,
-                           "rm": rm, "rq": rq}
-    state["pools"] = pools
-    state["bnb_pair"] = bnb_pair
-    state["last_block"] = h - 1
-    state.setdefault("races", [])
-    return errs
+            j = requests.get("https://coins.llama.fi/prices/current/" + ",".join(chunk), timeout=20).json()
+            for k, v in (j.get("coins") or {}).items():
+                p = (v or {}).get("price")
+                if p:
+                    out[k.lower()] = float(p)
+        except Exception:  # noqa: BLE001
+            pass
+    return out
 
 
-def step(state: dict) -> dict:
+def _sender_net(receipt, sender):
+    """receipt のログから送信者の ERC20（+WBNB の wrap/unwrap）正味増減を出す。ネイティブ BNB は trace 無しでは取れないので数えない。"""
+    net = {}
+    for lg in receipt.get("logs") or []:
+        topics = lg.get("topics") or []
+        if not topics:
+            continue
+        t0 = topics[0].lower()
+        data = lg.get("data") or "0x"
+        caddr = (lg.get("address") or "").lower()
+        if t0 == TRANSFER_TOPIC and len(topics) >= 3 and len(data) >= 66:
+            frm = _addr(topics[1])
+            to = _addr(topics[2])
+            val = int(data[2:66], 16)
+            if frm == sender:
+                net[caddr] = net.get(caddr, 0) - val
+            if to == sender:
+                net[caddr] = net.get(caddr, 0) + val
+        elif t0 == DEPOSIT_TOPIC and len(topics) >= 2 and len(data) >= 66 and caddr == WBNB:
+            if _addr(topics[1]) == sender:
+                net[WBNB] = net.get(WBNB, 0) + int(data[2:66], 16)
+        elif t0 == WITHDRAW_TOPIC and len(topics) >= 2 and len(data) >= 66 and caddr == WBNB:
+            if _addr(topics[1]) == sender:
+                net[WBNB] = net.get(WBNB, 0) - int(data[2:66], 16)
+    return {k: v for k, v in net.items() if v != 0}
+
+
+def _candidates(logs):
+    groups = {}
+    for lg in logs:
+        try:
+            bn = _hexn(lg.get("blockNumber"))
+            li = _hexn(lg.get("logIndex"))
+        except Exception:  # noqa: BLE001
+            continue
+        pool = (lg.get("address") or "").lower()
+        groups.setdefault((bn, pool), []).append((li, lg))
+    cands = []
+    for (bn, pool), arr in groups.items():
+        arr.sort(key=lambda x: x[0])
+        prev_dir = None
+        prev_tx = None
+        for _li, lg in arr:
+            tx = (lg.get("transactionHash") or "").lower()
+            if not tx:
+                continue
+            if tx == prev_tx:
+                continue
+            data = lg.get("data") or "0x"
+            if len(data) < 2 + 64 * 4:
+                continue
+            try:
+                a0in = int(data[2:66], 16)
+                a1in = int(data[66:130], 16)
+                a0out = int(data[130:194], 16)
+                a1out = int(data[194:258], 16)
+            except Exception:  # noqa: BLE001
+                continue
+            if a0in > 0 and a1out > 0:
+                d = "0to1"
+            elif a1in > 0 and a0out > 0:
+                d = "1to0"
+            else:
+                continue
+            if prev_dir is not None and d != prev_dir:
+                cands.append({"block": bn, "pool": pool, "tx": tx, "prev_tx": prev_tx,
+                              "dir": d, "prev_dir": prev_dir})
+            prev_dir = d
+            prev_tx = tx
+    return cands
+
+
+def step(state):
     t0 = time.time()
-    errs = 0
+    errors = 0
     try:
-        h = int(_rpc({"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}), 16)
-    except Exception:
-        return {"errors": 1, "opportunities": 0, "est_net_usd": 0.0, "positive": 0}
-
-    if not state.get("pools"):
-        errs += _init(state, h)
-    pools = state.get("pools") or {}
-    if not pools:
-        return {"errors": max(errs, 1), "opportunities": 0, "est_net_usd": 0.0, "positive": 0,
-                "pools": 0, "block": h, "elapsed_sec": round(time.time() - t0, 2)}
-
-    last = int(state.get("last_block", h))
-    races = state.setdefault("races", [])
-    if h <= last:
-        return {"errors": errs, "opportunities": 0, "est_net_usd": 0.0, "positive": 0,
-                "pools": len(pools), "block": h, "last_block": last,
-                "races": races[-MAX_RACE_KEEP:], "elapsed_sec": round(time.time() - t0, 2)}
-
+        head = _hexn(_post("eth_blockNumber", []))
+    except Exception:  # noqa: BLE001
+        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 1,
+                "note": "eth_blockNumber failed"}
+    gas_price = 0
     try:
-        gas_price_wei = int(_rpc({"jsonrpc": "2.0", "id": 1, "method": "eth_gasPrice",
-                                  "params": []}), 16)
-    except Exception:
-        errs += 1
-        gas_price_wei = GAS_PRICE_FALLBACK
-    if gas_price_wei <= 0:
-        gas_price_wei = GAS_PRICE_FALLBACK
+        gas_price = _hexn(_post("eth_gasPrice", []))
+    except Exception:  # noqa: BLE001
+        errors += 1
 
-    bnb_usd = 0.0
-    if state.get("bnb_pair"):
+    window = 4
+    frm = max(0, head - window + 1)
+    logs = []
+    try:
+        logs = _post("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(head),
+                                       "topics": [SWAP_TOPIC]}]) or []
+    except Exception:  # noqa: BLE001
+        errors += 1
+    logs = logs[-600:]
+
+    seen = state.setdefault("seen", [])
+    seen_set = set(seen)
+    cands = [c for c in _candidates(logs) if c["tx"] not in seen_set]
+    cands = cands[:MAX_CAND]
+
+    receipts = {}
+    nets = {}
+    failed = 0
+    need = {WBNB, BNB_PRICE_KEY}
+    need_tokens = set()
+    for c in cands:
         try:
-            bnb_usd = _bnb_price_usd(state["bnb_pair"], "latest")
-        except Exception:
-            errs += 1
+            rc = _post("eth_getTransactionReceipt", [c["tx"]])
+        except Exception:  # noqa: BLE001
+            errors += 1
+            continue
+        if not rc:
+            continue
+        if rc.get("status") == "0x0":
+            failed += 1
+            continue
+        sender = (rc.get("from") or "").lower()
+        if not sender:
+            continue
+        net = _sender_net(rc, sender)
+        receipts[c["tx"]] = (rc, sender)
+        nets[c["tx"]] = net
+        need_tokens.update(net.keys())
+    for tok in need_tokens:
+        need.add(f"bsc:{tok}".lower())
+    prices = _prices(need)
+    bnb_usd = prices.get(BNB_PRICE_KEY, 0.0)
+    gas_model_usd = (MODEL_GAS * gas_price / 1e18) * bnb_usd if bnb_usd else 0.0
 
-    addresses = sorted(pools.keys())
-    all_logs = []
-    cursor = last + 1
-    chunks = 0
-    while cursor <= h and chunks < MAX_CHUNKS_PER_STEP:
-        end = min(cursor + MAX_GETLOGS_CHUNK - 1, h)
-        try:
-            res = _rpc({"jsonrpc": "2.0", "id": 1, "method": "eth_getLogs", "params": [{
-                "fromBlock": hex(cursor), "toBlock": hex(end),
-                "address": addresses, "topics": [SWAP_TOPIC]}]}, timeout=25)
-        except Exception:
-            errs += 1
-            break
-        if res:
-            all_logs.extend(res)
-        state["last_block"] = end
-        cursor = end + 1
-        chunks += 1
-
-    gas_usd = gas_price_wei * GAS_UNITS / 1e18 * bnb_usd
-    new_opps = []
-
-    if all_logs:
-        all_logs.sort(key=lambda lg: (int(lg["blockNumber"], 16),
-                                      int(lg.get("logIndex") or "0x0", 16)))
-        for lg in all_logs:
-            pair = lg["address"].lower()
-            p = pools.get(pair)
-            if not p:
-                continue
-            blk = int(lg["blockNumber"], 16)
-            rm, rq = p["rm"], p["rq"]
-            if rm <= 0 or rq <= 0:
-                continue
-            if p.get("blk") != blk:
-                p["blk"] = blk
-                p["ref"] = rq / rm
-                p.pop("pend", None)
-            ref = p["ref"]
-            vals = _decode_swap(lg.get("data", "0x"))
-            if vals is None:
-                continue
-            a0in, a1in, a0out, a1out = vals
-            if p["meme_is_token0"]:
-                m_in, m_out, q_in, q_out = a0in, a0out, a1in, a1out
-            else:
-                m_in, m_out, q_in, q_out = a1in, a1out, a0in, a0out
-            nrm = rm + m_in - m_out
-            nrq = rq + q_in - q_out
-            p["rm"], p["rq"] = max(nrm, 0), max(nrq, 0)
-            if nrm <= 0 or nrq <= 0 or ref <= 0:
-                continue
-            dist = (nrq / nrm) / ref - 1.0
-            pend = p.get("pend")
-            resolved_now = False
-            if pend is not None and abs(dist) <= 0.5 * abs(pend.get("dist", 0.0)):
-                _mark_lost(races, pend.get("detect_tx"), blk, lg.get("transactionHash"))
-                p.pop("pend", None)
-                resolved_now = True
-            qusd = bnb_usd if p["quote"] == WBNB else 1.0
-            if (not resolved_now) and abs(dist) >= DIST_MIN and p.get("pend") is None and qusd > 0:
-                profit_q = _backrun_profit(nrm, nrq, ref)
-                net_usd = profit_q / 1e18 * qusd - gas_usd
-                if net_usd >= MIN_NET_USD:
-                    tx = lg.get("transactionHash")
-                    opp = {"pair": pair, "meme": p["meme"], "quote": p["quote"],
-                           "detect_block": blk, "winner_block": None, "race": "unknown",
-                           "dist_pct": round(dist * 100, 3), "net_usd": round(net_usd, 6),
-                           "gas_usd": round(gas_usd, 6), "detect_tx": tx}
-                    p["pend"] = {"dist": dist, "detect_tx": tx}
-                    races.append(opp)
-                    new_opps.append(opp)
-
-    if len(races) > 200:
-        del races[:-200]
-
+    opportunities = 0
+    priced = 0
+    unpriced = 0
+    positive = 0
+    est_total = 0.0
+    gas_actual_sum = 0.0
+    races = []
     race_counts = {"won": 0, "lost": 0, "unknown": 0}
-    for o in races[-200:]:
-        r = o.get("race", "unknown")
-        race_counts[r] = race_counts.get(r, 0) + 1
+
+    for c in cands:
+        if c["tx"] not in receipts:
+            continue
+        rc, sender = receipts[c["tx"]]
+        net = nets.get(c["tx"]) or {}
+        try:
+            gused = _hexn(rc.get("gasUsed"))
+            gp = _hexn(rc.get("effectiveGasPrice")) if rc.get("effectiveGasPrice") else gas_price
+        except Exception:  # noqa: BLE001
+            gused, gp = 0, gas_price
+        g_usd = (gused * gp / 1e18) * bnb_usd if bnb_usd else 0.0
+        gas_actual_sum += g_usd
+
+        usd = 0.0
+        missing = (not net) or (bnb_usd == 0.0)
+        for tok, raw in net.items():
+            p = prices.get(f"bsc:{tok}".lower())
+            if p is None:
+                missing = True
+                continue
+            dec = _decimals(state, tok)
+            usd += (raw / (10 ** dec)) * p
+        net_usd = round(usd - g_usd, 6) if not missing else 0.0
+        opportunities += 1
+        if missing:
+            unpriced += 1
+        else:
+            priced += 1
+            est_total += net_usd
+            if net_usd > 0:
+                positive += 1
+
+        detect_block = head
+        winner_block = c["block"]
+        if detect_block < winner_block:
+            race = "won"
+        elif detect_block == winner_block:
+            race = "unknown"
+        else:
+            race = "lost"
+        race_counts[race] += 1
+        races.append({
+            "race": race,
+            "detect_block": detect_block,
+            "winner_block": winner_block,
+            "pool": c["pool"],
+            "tx": c["tx"],
+            "sender": sender,
+            "dir": c["dir"],
+            "priced": not missing,
+            "est_net_usd": net_usd,
+            "gas_actual_usd": round(g_usd, 6),
+            "gas_used": gused,
+            "gas_model_only_usd_130k": round((MODEL_GAS * gas_price / 1e18) * bnb_usd, 6) if bnb_usd else 0.0,
+            "model_only": missing,
+        })
+        seen.append(c["tx"])
+
+    state["seen"] = seen[-400:]
+    state["last"] = {"head_block": head, "window_blocks": window}
 
     return {
-        "errors": errs,
-        "opportunities": len(new_opps),
-        "est_net_usd": round(sum(o["net_usd"] for o in new_opps), 6),
-        "positive": sum(1 for o in new_opps if o["net_usd"] > 0),
-        "pools": len(pools),
-        "block": h,
-        "last_block": state.get("last_block"),
-        "logs": len(all_logs),
-        "gas_usd": round(gas_usd, 6),
-        "bnb_usd": round(bnb_usd, 2),
-        "races": races[-MAX_RACE_KEEP:],
+        "opportunities": opportunities,
+        "est_net_usd": round(est_total, 6),
+        "positive": positive,
+        "errors": errors,
+        "head_block": head,
+        "window_blocks": window,
+        "swap_logs": len(logs),
+        "backrun_candidates": len(cands),
+        "failed_txs": failed,
+        "priced_txs": priced,
+        "unpriced_txs": unpriced,
+        "races": races[:20],
         "race_counts": race_counts,
+        "race_note": "paper は確定ブロックの再生なので detect_block>=winner_block になり won にはならない（lost/unknown のみ）",
+        "gas_actual_usd_avg": round(gas_actual_sum / opportunities, 6) if opportunities else 0.0,
+        "gas_model_only_usd_130k": round(gas_model_usd, 6),
+        "gas_model_note": "model_only: 130000 gas x eth_gasPrice。実測は各 tx の receipt の gasUsed x effectiveGasPrice（gas_actual_usd）",
+        "bnb_usd": bnb_usd,
         "elapsed_sec": round(time.time() - t0, 2),
     }
