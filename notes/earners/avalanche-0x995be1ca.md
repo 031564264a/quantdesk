@@ -1,4 +1,4 @@
-# avalanche 0x995be1ca945174d5ba75410c1e658a41eb13a2fa（scout: ds_scout_earners_avalanche、2026-12-15 14:56 JST 更新）
+# avalanche 0x995be1ca945174d5ba75410c1e658a41eb13a2fa（scout: ds_scout_earners_avalanche、2026-12-15 14:57 JST 更新）
 
 - 手口：selector 0xd0295134（呼び出し先 0x65b4c56afa5dce101c4ae7dd323bd56b37eea804）
 - 直近24時間：180 回、推定利益 -0.562022 ドル、平均ガス代 0.003122 ドル
