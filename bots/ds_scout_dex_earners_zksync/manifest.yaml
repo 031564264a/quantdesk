@@ -1,0 +1,16 @@
+name: ds_scout_dex_earners_zksync
+kind: scout
+enabled: true
+interval_sec: 1800
+chain: zksync
+lane: research
+template: bot-tx-forensics
+why: zkSync Era は notes/earners の記録が 0 件で、DEX の反復取引で稼ぐ主体を調べた scout も無い。research レーンの Swap V2/V3 ログと receipt を読み、同じ送信者が繰り返しプラスを出しているか（ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス）を測る。
+earner_evidence: scout のため根拠ノートの代わりに観測対象を書く：Swap V2 topic0 0xd78ad95f… / Swap V3 topic0 0xc42079f9… / Transfer 0xddf252ad… / WETH Withdrawal 0x7fcf532c…（zkSync Era、research レーン）。
+expectation:
+  metric: priced_txs・earners（count_window>=2 かつ measured_profit_usd>0 の人数）・errors の推移、および u_earner_verify の判定
+  expected: 30 分ごとに直近 300 ブロックの Swap ログから最大 40 tx を標本し、priced_txs>=10、繰り返しプラスの送信者 0〜2 人
+  good_sign: priced_txs>=10 かつ earners が 1 人以上（count_window>=2・measured_profit_usd>0）。u_earner_verify で plausible 以上になる候補が出る
+  bad_sign: priced_txs==0 が続く、または errors が毎回増え続ける（getLogs 不可／DefiLlama に zksync の価格キーが無い）、earners が 24 時間 0 のまま
+  awaiting: zkSync Era の research getLogs と DefiLlama の zksync 価格キーの可用性、u_earner_verify による確認
+  compare_before_after: 新規のため前値なし。追加後は ds_scout_sonic_dex_earners の処理率（observed 1475 → processed 60 → priced 60、約 4%）と errors・priced_txs・earners 数を比べる
