@@ -1,4 +1,4 @@
-# avalanche 0x30b2b3b6f163cc438b1297f050c454f3c3e3229d（scout: ds_scout_forensics_avalanche、2026-12-15 12:13 JST 更新）
+# avalanche 0x30b2b3b6f163cc438b1297f050c454f3c3e3229d（scout: ds_scout_forensics_avalanche、2026-12-15 12:14 JST 更新）
 
 - 手口：Swap tx の送信者トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−実測ガス。selector 0x6bf2df86 → 呼び出し先 0xc4729e56b831d74bbc18797e0e17a295fa77488c（呼び出し先 0xc4729e56b831d74bbc18797e0e17a295fa77488c）
 - 直近24時間：3 回、推定利益 0.1242 ドル、平均ガス代 0.01479 ドル
