@@ -124,8 +124,8 @@ def template_text():
     """19:58 オーナー指示（ノミぽよの型スキルを試す）：起動ごとに agents/templates/ の型を 1 つ回して渡す。stopped/ の型と oracle-lag-perp は渡さない。"""
     import time as _t
     tdir = ROOT / "agents" / "templates"
-    # 12-15 08:20 Opus（P38）：清算の新しい単位は作らせない（定時の指示）ので liquidation-leftovers も渡さない
-    files = sorted(f for f in tdir.glob("*.md") if f.name not in ("oracle-lag-perp.md", "liquidation-leftovers.md"))
+    # 12-15 19:35 オーナー指示「清算を禁止しないで、記事どおりにまねて」で P38 の禁止を解除。liquidation-leftovers も渡す
+    files = sorted(f for f in tdir.glob("*.md") if f.name != "oracle-lag-perp.md")
     if not files:
         return "", ""
     f = files[(int(_t.time()) // 600) % len(files)]
@@ -171,7 +171,7 @@ SYSTEM = """あなたは quantdesk の「作り手」（DeepSeek）です。pape
 「同じアドレス（送信者または呼び出し先の契約）が繰り返し利益を出している」ものを見つける。step の戻り値に
 "earners": [{"chain":..., "address":..., "contract":..., "method":"呼んでいる関数や手口", "count_24h":回数, "est_profit_usd_24h":推定利益, "gas_usd_avg":平均ガス代, "speed_race":"yes|no|unknown", "evidence_tx":["0x..."]}]
 を入れる（上位10件まで）。作り手のプログラムがこれを notes/earners/ に自動で書き、次からの「まねる」根拠になる。scout は earner_evidence の代わりに、どのイベントを調べるかを why に書けばよい。
-稼いでいる主体の記録が少ない分野・チェーン（例：keeper 報酬、オークション、DEX の反復取引）から先に scout を作る。清算（LiquidationCall・liquidation・leftover）の新しい単位・scout は作らない（既に 20 本以上あり、取りこぼしは u_liq_missed で 0 ドル）。
+稼いでいる主体の記録が少ない分野・チェーン（例：keeper 報酬、オークション、DEX の反復取引）から先に scout を作る。清算も作ってよい（12-15 19:35 オーナー指示）。ただし大手 Aave・Compound の活発な市場（遅い bot で取れた分は 24h 1.99 ドル）ではなく、旧世代・放置・競争の少ない市場（Aave v2・Compound v2 のフォーク、小さいチェーン、古いバージョン）で、実際に清算して稼いでいる bot（LiquidationCall を出している清算者のアドレス）を探し、その取引をまねる。
 出力は JSON だけ：
 {"kind":"new_unit|new_scout|fix_unit|skip","name":"ds_英小文字と_（scout は ds_scout_...）","why":"日本語2文","earner_evidence":"根拠のノート名・アドレス・関数",
  "files":{"unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・結論の見込み・前後で比べる指標）"}"""
@@ -424,10 +424,9 @@ def main():
         if blocked_by_disabled(name):
             log({**rec, "result": "rejected", "reason": "止めた単位と同じ手口（DISABLED の名前・接頭辞）の作り直し"})
             return
-    # 12-15 08:20 Opus（P38）：清算の新規は機械的に断る（指示を無視して 08:11・08:13 に 2 本作った）
-    if out["kind"] in ("new_unit", "new_scout") and (
-            re.search(r"liq|leftover", name) or re.search(r"清算|liquidat|leftover", str(out.get("why", "")), re.I)):
-        log({**rec, "result": "rejected", "reason": "清算の新しい単位は作らない（判定役の指示、P38）"})
+    # 12-15 19:35 オーナー指示で P38（清算の新規の禁止）を解除。代わりに、実際に稼いでいる相手（取引）の根拠を必須にする
+    if out["kind"] == "new_unit" and not re.search(r"0x[0-9a-fA-F]{40}", str(out.get("earner_evidence", ""))):
+        log({**rec, "result": "rejected", "reason": "まねる相手（実際に稼いでいる bot のアドレス・取引）が無い（12-15 19:35 オーナー指示）"})
         return
     if out["kind"] == "fix_unit" and slot and recent_fix_pushed(480):
         log({**rec, "result": "rejected", "reason": "この起動で既に1つ直した（残りの周は新規に使う）"})
