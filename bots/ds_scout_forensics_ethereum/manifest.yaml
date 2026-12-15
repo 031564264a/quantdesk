@@ -1,0 +1,17 @@
+name: ds_scout_forensics_ethereum
+kind: scout
+chain: ethereum
+lane: research
+interval_sec: 900
+enabled: true
+why: >
+  notes/earners の 12 件は avalanche/bsc/sonic/optimism/mantle/arbitrum/gnosis で ethereum が 0 件。
+  forensics scout は 9 チェーンにあるのに ethereum だけ抜けているので、直近ブロックの tx を標本に
+  receipt の ERC20 Transfer × DefiLlama 実価格 − 送付ネイティブ − ガス で、繰り返しプラスを出す
+  アドレス（tx.from → 呼び出し先）を見つける。
+expectation:
+  expected: "24 時間で earners が 1 件以上出て notes/earners/ethereum-*.md が 1 件以上増える"
+  good_sign: "earners が 1 件以上・est_profit_usd_24h がプラス・u_earner_verify の判定が plausible 以上"
+  bad_sign: "earners 0 のまま 6 回続く、または errors が毎回 1 以上（research の容量切れ・窓が読めない）"
+  waiting_for: "u_earner_verify が ethereum の候補を receipt で確かめる（plausible 判定待ち）"
+  compare_metric: "notes/earners の ethereum 件数（今 0 → 1 以上）、sampled_txs・priced_txs・tokens_priced・earners_found・errors の推移"
