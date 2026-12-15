@@ -79,3 +79,10 @@
 ## 2026-12-15 20:26〜22:40（チャット終了）
 - Morpho 本番 bot の見張りが直ったことを確認（0→1,000）。取りこぼし 2 件を調査。作り手を Codex＋OpenRouter の無料 AI（連続）に、手元 LLM は小さい問いの分類だけに。
 - 引き継ぎ：notes/handoff/2026-12-15-2240-chat.md
+
+## 2026-12-15 22:40〜（新しいチャット、Opus）
+- 22:40 オーナー指示：ダッシュボードの更新、paper で利益が出る可能性のあるものは全部デプロイ、Aerodrome でも売れる清算プログラムを作る。
+- 23:00 Morpho の清算契約 v2：ルーターを使わずプール直（Uniswap v3・Slipstream 3 工場・Aero 新 CL・Aerodrome 旧／新プール・Uniswap v2）、最大 3 段、清算量も半分・9 割を試す。Foundry 9・pytest 6。古い契約のままなら送らず試算だけ（contract_outdated）。
+- 23:15 新しい本番用 bot arb_cycle_polygon（ds_arb_paper_polygon の +15 ドルの往復などを根拠に、Aave のフラッシュローンで回す CycleArb）。Foundry 4・pytest 2。試し打ちは qd-sync が自動で有効化。
+- 23:20 仕分け：notes/2026-12-15-2320-deploy-all-triage.md（出せる 3・計算の誤り 2 系統・他人の利益 70・片側の見積もり 4・元手が要る 1・中身不明 2）。
+- 23:20 中継：公開ノードの「methods disabled on public tier」を提供元の都合として扱う（本番 liq_flash_l2 Base の見張り 0 人の原因）。
