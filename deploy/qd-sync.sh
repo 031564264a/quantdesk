@@ -78,9 +78,17 @@ if [ "$OLD" != "$NEW" ]; then
   # 取り込みで増えた bots/ds_* に qdbot（グループ）が state.json を書けるように、取り込み直後にも権限を付ける
   chmod -R g+rwX $R/bots $R/runner 2>/dev/null
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
-# 12-15 21:57：作り手の timer の間隔を変えたら、次の起動時刻を計算し直させる
-echo "$CHANGED" | grep -qE '^deploy/qd-(free|cx)-builder\.timer' && for t in qd-free-builder.timer qd-cx-builder.timer; do systemctl is-enabled -q $t && systemctl restart $t && echo "restarted $t"; done
 fi
+# 12-15 22:00：作り手（Codex・無料 AI）の timer を確実に入れる。21:45 の services.txt に qd-free-builder.timer が無かった（一度も有効化されていない）。
+# 中身が /etc と違うか、有効でなければ、service と timer を置き直して有効化・再起動する。結果は wiki status/builder_install.txt に残す。
+for t in qd-free-builder qd-cx-builder; do
+  if ! systemctl is-enabled -q $t.timer 2>/dev/null || ! cmp -s $R/deploy/$t.timer /etc/systemd/system/$t.timer \
+     || ! cmp -s $R/deploy/$t.service /etc/systemd/system/$t.service; then
+    { date '+%F %T'; cp $R/deploy/$t.service $R/deploy/$t.timer /etc/systemd/system/ && systemctl daemon-reload \
+        && systemctl enable $t.timer && systemctl restart $t.timer && echo "installed $t.timer"; systemctl status $t.timer --no-pager 2>&1 | head -5; } \
+      >> $R/wiki/status/builder_install.txt 2>&1
+  fi
+done
 # 12-15 19:20 Opus：手元 PC の LLM（Tailscale）の url をオーナーが config/local_llm.yaml に書いたら、ラベル付けの timer を有効にする
 # 12-15 20:25：中身が変わったら置き直す（仕事を途切れなく振る worker に替えた）
 if grep -q '^url: *"\?http' $R/config/local_llm.yaml 2>/dev/null; then
