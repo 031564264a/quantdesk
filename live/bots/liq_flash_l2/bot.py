@@ -408,10 +408,18 @@ class Chain(threading.Thread):
             return None
         d_asset, d_bal, d_dec, d_px, _ = debts[0]
         c_asset = cols[0][0]
+        # P36（12-15 10:20 Opus）：Arbitrum の InvalidBurnAmount 2,263 件は担保 0 ドルの借り手（見本 0x04511e23… 借入 21 ドル・WETH 担保 0）
+        # への試し＝不良債権で、担保を受け取れずに必ず落ちる。半分の返済分の担保も無い借り手は試さない（送信にも使わない）。
+        if cols[0][4] < debts[0][4] * 0.5 * 1.05:
+            self.s["skipped"] += 1
+            self.s["skip_no_coll"] = self.s.get("skip_no_coll", 0) + 1
+            return None
         override = dry_override(self.c) if MODE != "send" else None
         best = None
         # Aave v3.3：小口は全額の清算が必要なことがある（残りが小さすぎると MustNotLeaveDust）→ 全額と半分の両方を試す
-        for kind, amount in (("full", d_bal), ("half", d_bal // 2)):
+        # P36 10:20：full の MustNotLeaveDust（Polygon 413）は読んだ借入額が eth_call 時点より少ない（中継のキャッシュ・利息）疑い。
+        # 0.1% 多く渡す（Aave は実際の借入額で止め、余りはフラッシュローンの返済に回る）。
+        for kind, amount in (("full", d_bal + d_bal // 1000 + 1), ("half", d_bal // 2)):
             for fee in FEES:
                 data = liq_data(c_asset, d_asset, user, amount, fee, 0)
                 try:

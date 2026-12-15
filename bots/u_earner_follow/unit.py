@@ -185,7 +185,13 @@ def step(state):
     # 12-15 05:20 Opus（P34）：verify の累計 301 件中 thin 133 件（44%）は証拠が 1 件しか無いだけで、誰も取引を集めていなかった。
     # 主な枠の後ろに、まだ取引の少ない thin を THIN_PROBES 人ずつ足す（交代で回る。主な相手の時間を使い切ったら回らない）。
     thin = [x for x in tg_all[MAX_TARGETS:] if x["verdict"] == "thin"]
-    thin.sort(key=lambda x: (len((data.get(x["note"]) or {}).get("rows") or []) >= 30, (data.get(x["note"]) or {}).get("probed", 0)))
+    def dead(n):   # P25 10:20：10 件で no_edge と分かった thin は交代の最後へ（まだ見ていない thin を先に）
+        r = (data.get(n) or {}).get("rows") or []
+        if len(r) < 10:
+            return 0
+        s_ = summarize(r); pt = s_.get("priced_txs") or 0
+        return 1 if pt >= 10 and pt * 2 >= len(r) and (s_.get("net_sum_usd") or 0) <= 0 and (s_.get("positive_share") or 0) <= 0.3 else 0
+    thin.sort(key=lambda x: (dead(x["note"]), len((data.get(x["note"]) or {}).get("rows") or []) >= 30, (data.get(x["note"]) or {}).get("probed", 0)))
     for x in thin[:THIN_PROBES]:
         data.setdefault(x["note"], {"seen": [], "rows": [], "back": None})["probed"] = int(time.time())
     tg = tg + thin[:THIN_PROBES]
@@ -284,7 +290,10 @@ def step(state):
     # 追跡は続けるが、作り手の「まねる相手」からは外す。copyable＝価格付き 10 件以上・プラス率 7 割以上・純益合計プラス。
     for s_ in summary.values():
         pt, ns, ps = s_.get("priced_txs") or 0, s_.get("net_sum_usd") or 0, s_.get("positive_share") or 0
-        s_["edge"] = ("no_edge" if pt >= 50 and ns <= 0 and ps < 0.6 else
+        # 12-15 10:20 Opus（P25）：thin の 10〜36 件で「プラス率 3 割以下・純益 0 以下」が 16 人いても 50 件に届かず unproven のまま
+        # 漏斗の「unproven」を水増ししていた。価格付きが取引の半分以上なら 10 件で no_edge にする（7 割の本物がこうなる確率は 1% 未満）。
+        small = pt >= 10 and pt * 2 >= (s_.get("txs") or 0) and ns <= 0 and ps <= 0.3
+        s_["edge"] = ("no_edge" if (pt >= 50 and ns <= 0 and ps < 0.6) or small else
                       "copyable" if pt >= 10 and ps >= 0.7 and ns > 0 else "unproven")
     # 17:20 Opus：unverified の稼ぎ手（base で純益 −1,500 万ドル等の偽物）や one_sided 等を作り手の「まねるデータ」に出さない
     total = sum(s["txs"] for s in summary.values())
