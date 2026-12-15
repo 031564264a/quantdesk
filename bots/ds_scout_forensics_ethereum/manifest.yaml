@@ -1,17 +1,33 @@
 name: ds_scout_forensics_ethereum
 kind: scout
+fix: true
 chain: ethereum
 lane: research
 interval_sec: 900
 enabled: true
-why: >
-  notes/earners の 12 件は avalanche/bsc/sonic/optimism/mantle/arbitrum/gnosis で ethereum が 0 件。
-  forensics scout は 9 チェーンにあるのに ethereum だけ抜けているので、直近ブロックの tx を標本に
-  receipt の ERC20 Transfer × DefiLlama 実価格 − 送付ネイティブ − ガス で、繰り返しプラスを出す
-  アドレス（tx.from → 呼び出し先）を見つける。
+caller: ds_scout_forensics_ethereum
+evidence:
+  judge: notes/judge/latest.md（DeepSeek への指示 3）
+  before_est_net_usd: 92184.0515
+  before_count_window: 1
 expectation:
-  expected: "24 時間で earners が 1 件以上出て notes/earners/ethereum-*.md が 1 件以上増える"
-  good_sign: "earners が 1 件以上・est_profit_usd_24h がプラス・u_earner_verify の判定が plausible 以上"
-  bad_sign: "earners 0 のまま 6 回続く、または errors が毎回 1 以上（research の容量切れ・窓が読めない）"
-  waiting_for: "u_earner_verify が ethereum の候補を receipt で確かめる（plausible 判定待ち）"
-  compare_metric: "notes/earners の ethereum 件数（今 0 → 1 以上）、sampled_txs・priced_txs・tokens_priced・earners_found・errors の推移"
+  expected: >
+    窓（10 ブロック・約 120 秒）で同じ送信者が 2 回以上取引し、各取引の収支が
+    Transfer ログ×decimals 照合済みの DefiLlama 実価格 − 送付ネイティブ − 実ガス
+    （+ WETH Withdrawal のネイティブ受取）で全部照合できたときだけ earners に載る。
+    未価格・未照合の取引と、その日換算は候補に書かない。
+  good_sign:
+    - earners の全件で count_window >= 2 かつ unpriced_txs に数えられていない
+    - est_net_usd が 1 万ドルを超えない（1 件の日換算の外挿をやめた）
+    - latest.unpriced_txs と latest.unmeasured_senders が latest.receipts_read に対して小さい
+  bad_sign:
+    - earners に count_window == 1 のものが混ざる
+    - est_profit_usd_24h に未価格トークンの金額が入る
+    - 1 日換算が 100 万ドル超の候補が載る（桁・価格の取り違え）
+  waiting_for:
+    - 同じ送信者が 2 分の窓で 2 回以上ヒットする Ethereum の反復取引（同じ to・selector の連続呼び出し）
+    - u_earner_verify が evidence_tx の receipt で収支を再計算し plausible を付けること
+  compare_metrics:
+    - 指標 est_net_usd（日換算合計）：変更前 92,184.0515 ドル → 変更後は count_window>=2 かつ全額照合の earner のみ
+    - 指標 earners の count_window==1 の件数：変更前 1 → 変更後 0
+    - 指標 未照合（未価格・decimals 不明）で除外した取引数：以前は集計なし → latest.unpriced_txs で見える化
