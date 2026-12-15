@@ -29,7 +29,7 @@ OUT = Path(os.environ.get("RUNNER_OUT", str(Path(__file__).resolve().parent / "s
 # DeepSeek が作った単位（ds_*）は別の runner（権限の無い利用者 qdbot、AWS の認証情報に届かない）で動かす
 # 2026-12-14：Codex が作った単位（cx_*）も qdbot の runner で動かす。カンマ区切りで複数の接頭辞を受ける
 ONLY = tuple(x for x in os.environ.get("RUNNER_ONLY_PREFIX", "").split(",") if x)
-SKIP = tuple(x for x in os.environ.get("RUNNER_SKIP_PREFIX", "ds_,cx_").split(",") if x)
+SKIP = tuple(x for x in os.environ.get("RUNNER_SKIP_PREFIX", "ds_,cx_,fb_").split(",") if x)
 WORKERS = int(os.environ.get("RUNNER_WORKERS", "8"))
 SUM_KEYS = ("opportunities", "est_net_usd", "positive", "errors")
 # 12-15 19:20 Opus（P41）：探索（scout）の単位は「他人の利益」を opportunities・est_net_usd・positive に入れていた

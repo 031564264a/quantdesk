@@ -7,7 +7,7 @@ After=qd-relay.service
 User=qdbot
 Group=ubuntu
 WorkingDirectory=/home/ubuntu/quantdesk/runner
-Environment=RUNNER_ONLY_PREFIX=ds_,cx_
+Environment=RUNNER_ONLY_PREFIX=ds_,cx_,fb_
 Environment=RUNNER_OUT=/home/ubuntu/quantdesk/runner/scoreboard_ds.json
 Environment=RUNNER_WORKERS=12
 ExecStart=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/runner/runner.py
