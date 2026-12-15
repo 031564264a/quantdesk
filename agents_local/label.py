@@ -18,6 +18,8 @@ from pathlib import Path
 
 import requests
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "agents_local" / "labels.json"
 CHOICES = {
@@ -39,21 +41,20 @@ def cfg():
     return d
 
 
+TYPE_OPTS = [("liquidation", "liquidates loans on a lending protocol"), ("dex_arb", "arbitrage between DEX pools"),
+             ("backrun", "trades right after another big trade"), ("bridge_lag", "price gap between chains or bridges"),
+             ("keeper_reward", "calls keeper/harvest functions for a reward"), ("claim_or_dust", "claims rewards or collects dust"),
+             ("scout_only", "only watches and records others, does not estimate its own trades"), ("other", "none of these")]
+
+
 def ask(url, model, text):
-    prompt = ("Classify this paper-trading bot. Answer ONLY one JSON object with these keys and one value each from the lists:\n"
-              + json.dumps(CHOICES) + "\nBOT DESCRIPTION:\n" + text[:3000])
-    r = requests.post(url.rstrip("/") + "/api/chat", timeout=180, json={
-        "model": model, "stream": False, "format": "json", "think": False, "keep_alive": "60m",   # 12-15 20:05：既定では毎回モデルを読み直し（1 件 75 秒）
-        "options": {"temperature": 0, "num_ctx": 4096},
-        "messages": [{"role": "user", "content": prompt}]})
-    r.raise_for_status()
-    s = r.json()["message"]["content"]
-    s = re.sub(r"<think>.*?</think>", "", s, flags=re.S)
-    m = re.search(r"\{.*\}", s, re.S)
-    d = json.loads(m.group(0)) if m else {}
-    if d.get("type") not in CHOICES["type"]:
-        raise ValueError("bad_output")   # 12-15 20:30：8B は 63 件中 11 件で空・壊れた文を返した。ラベルにせず次の回に回す
-    return {k: (d.get(k) if d.get(k) in v else "unknown" if "unknown" in v else "other") for k, v in CHOICES.items()}
+    # 22:25 オーナー指示「短い資料を1つだけ見せて、選択肢から1つ選ばせる」：聞くのは手口（type）の 1 項目だけ（agents_local/small.py）。
+    # 他の項目は 8B ではほぼ unknown だったので聞かない。
+    import small
+    t = small.pick({"url": url, "model": model}, "What kind of strategy is this paper-trading bot?", TYPE_OPTS, text)
+    if t is None:
+        raise ValueError("bad_output")
+    return {"type": t, "persistence": "unknown", "contract_state": "unknown", "competitor": "unknown", "guarantor": "unknown"}
 
 
 def main():
@@ -88,6 +89,7 @@ def main():
             done += 1
         except Exception as e:  # noqa: BLE001
             errors.append(f"{d.name}: {type(e).__name__}: {str(e)[:120]}")
+            labels[d.name] = {"type": None, "mtime": mt, "error": str(e)[:80], "at": int(time.time())}   # 22:25：同じ単位で詰まらないよう次へ
             if len(errors) >= 10:
                 break
     OUT.write_text(json.dumps({"updated": int(time.time()), "model": c.get("model"), "labeled_now": done,

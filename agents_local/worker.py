@@ -20,10 +20,22 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import label  # noqa: E402
+import small  # noqa: E402
 
 BUDGET_SEC = 17 * 60
 FAIL_TAGS = ["no_source", "source_no_edge", "third_party_profit", "model_only", "price_unreliable", "rpc_denied",
              "rpc_method_missing", "race_lost", "no_opportunity", "code_bug", "dup_of_existing", "owner_stopped", "other"]
+FAIL_OPTS = [("no_source", "no real earning address to copy"), ("source_no_edge", "the copied address does not really make profit"),
+             ("third_party_profit", "counted someone else's profit as our profit"), ("model_only", "only a formula estimate, no real simulation"),
+             ("price_unreliable", "wrong prices, decimals or units"), ("rpc_denied", "node/RPC refused or limited the requests"),
+             ("race_lost", "other bots were faster"), ("no_opportunity", "no opportunities happened"), ("code_bug", "a bug in the code"),
+             ("dup_of_existing", "same as another existing bot"), ("owner_stopped", "the owner decided to stop it"), ("other", "none of these")]
+KIND_OPTS = [("trade_profit", "buys and sells tokens for profit"), ("liquidation", "liquidates loans on a lending protocol"),
+             ("arbitrage", "price difference between pools or chains"), ("backrun", "trades right after another big trade"),
+             ("keeper_reward", "gets paid for calling harvest/keeper functions"),
+             ("claim_or_withdraw", "only claims rewards or withdraws its own deposit"), ("deposit_or_borrow", "just deposits or borrows"),
+             ("transfer_or_airdrop", "receives transfers or airdrops"), ("unknown", "cannot tell")]
+COPYABLE = {"trade_profit", "liquidation", "arbitrage", "backrun", "keeper_reward"}
 EARNER_KIND = {
     "kind": ["trade_profit", "liquidation", "arbitrage", "backrun", "keeper_reward", "claim_or_withdraw",
              "deposit_or_borrow", "transfer_or_airdrop", "unknown"],
@@ -66,21 +78,18 @@ def failure_tags(c, deadline):
             break
         b = d.read_bytes()
         name = d.parent.name
-        if items.get(name, {}).get("sha") == sha(b):
+        if items.get(name, {}).get("sha") == sha(b) and items[name].get("v") == 2:   # 22:25：前の聞き方（v1）の答えは付け直す
             continue
-        prompt = ("A paper-trading bot was stopped. Pick ONE failure tag for why it was stopped. Answer ONLY JSON {\"tag\": ...}.\n"
-                  f"Tags: {json.dumps(FAIL_TAGS)}\n"
-                  "no_source=no real earner to copy; source_no_edge=the copied earner does not actually profit; "
-                  "third_party_profit=counted someone else's profit as ours; model_only=formula estimate, not a real simulation; "
-                  "price_unreliable=bad prices/units; rpc_denied/rpc_method_missing=node limits; race_lost=others were faster; "
-                  "no_opportunity=nothing happened; code_bug; dup_of_existing; owner_stopped=the owner decided.\n"
-                  "STOP REASON:\n" + b.decode("utf-8", "replace")[:1500])
         try:
-            items[name] = {**chat(c, prompt, {"tag": FAIL_TAGS}), "sha": sha(b), "at": int(time.time())}
+            # 22:25 オーナー指示「短い資料を1つだけ見せて、選択肢から1つ選ばせる」（agents_local/small.py）
+            tag = small.pick(c, "Why was this paper-trading bot stopped?", FAIL_OPTS, b.decode("utf-8", "replace"))
+            if tag is None:
+                raise ValueError("bad_output")
+            items[name] = {"tag": tag, "sha": sha(b), "at": int(time.time()), "v": 2}
             n += 1
         except Exception as e:  # noqa: BLE001
             print("failure_tags error", name, str(e)[:120])
-            break
+            items[name] = {"tag": None, "sha": sha(b), "at": int(time.time()), "v": 2, "error": str(e)[:80]}   # 同じ文で詰まらないよう次へ
     save(out, items, {"model": c.get("model"), "tags": FAIL_TAGS})
     return n
 
@@ -94,20 +103,18 @@ def earner_kinds(c, deadline):
         if time.time() > deadline:
             break
         b = p.read_bytes()
-        if items.get(p.name, {}).get("sha") == sha(b):
+        if items.get(p.name, {}).get("sha") == sha(b) and items[p.name].get("v") == 2:
             continue
-        prompt = ("This note describes an on-chain address that some scanner thought was earning money. Classify HOW it gets money. "
-                  "Answer ONLY one JSON object with one value per key from the lists:\n" + json.dumps(EARNER_KIND) + "\n"
-                  "claim_or_withdraw = it only takes back its own deposit or rewards (claim, withdraw, unstake, harvest, redeem) -> copyable unlikely. "
-                  "deposit_or_borrow = money comes from depositing or borrowing, not profit -> copyable unlikely. "
-                  "copyable likely only for trading/arbitrage/liquidation/backrun/keeper where anyone could send the same kind of call.\n"
-                  "NOTE:\n" + b.decode("utf-8", "replace")[:1800])
         try:
-            items[p.name] = {**chat(c, prompt, EARNER_KIND), "sha": sha(b), "at": int(time.time())}
+            kind = small.pick(c, "How does this on-chain address get money?", KIND_OPTS, b.decode("utf-8", "replace"))
+            if kind is None:
+                raise ValueError("bad_output")
+            cp = "unknown" if kind == "unknown" else ("likely" if kind in COPYABLE else "unlikely")
+            items[p.name] = {"kind": kind, "copyable": cp, "sha": sha(b), "at": int(time.time()), "v": 2}
             n += 1
         except Exception as e:  # noqa: BLE001
             print("earner_kinds error", p.name, str(e)[:120])
-            break
+            items[p.name] = {"kind": None, "copyable": "unknown", "sha": sha(b), "at": int(time.time()), "v": 2, "error": str(e)[:80]}
         if n % 20 == 0:
             save(out, items, {"model": c.get("model")})
     save(out, items, {"model": c.get("model")})
