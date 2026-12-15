@@ -1,0 +1,18 @@
+name: ds_scout_thin_backrun_plasma
+kind: scout
+template: thin-pool-backrun
+chain: plasma
+interval_sec: 600
+enabled: true
+expectation:
+  hypothesis: "Plasma の薄いプールで大口が価格を歪めた直後、同一ブロック内に逆方向の Swap（バックラン）を送る送信者がいる。"
+  good_sign: "backrun_pairs > 0、processed_txs > 0、earners が 1 人以上、est_profit_usd_24h がプラス"
+  bad_sign: "v2_logs + v3_logs が 0 のまま、または backrun_pairs 0 が 6 回連続、errors が増え続ける"
+  waiting_for: "Plasma の V2/V3 Swap ログと、同一ブロック・同一プールの逆方向ペアの出現"
+  compare_metrics:
+    - "v2_logs + v3_logs（Swap ログ数）"
+    - "backrun_pairs（同一ブロック・同一プールの逆方向ペア数）"
+    - "processed_txs と priced 比率"
+    - "earners の人数と est_profit_usd_24h"
+    - "errors"
+  baseline: "plasma の thin-backrun scout は 0 本。参考：cx_plasma_thin_reversal は historical_scout で pools 1・shocks 0（12-15 成績表）。"
