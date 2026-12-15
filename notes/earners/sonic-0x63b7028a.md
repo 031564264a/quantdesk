@@ -1,7 +1,7 @@
-# sonic 0x63b7028a28b04f5aedd1406718880177e695b220（scout: ds_scout_sonic_63b7_flow、2026-12-15 09:59 JST 更新）
+# sonic 0x63b7028a28b04f5aedd1406718880177e695b220（scout: ds_scout_bridged_lag_sonic、2026-12-15 10:12 JST 更新）
 
-- 手口：swap(selector 0xa026383e) を 0x5543c6176feb9b4b179078205d7c29eea2e2d695 に送る。支払 0x039e2fb6 -324.7614 USD / 受取 0x29219dd4 322.7189 USD（呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）
-- 直近24時間：15 回、推定利益 -5.9672 ドル、平均ガス代 0.000214 ドル
-- 速さ勝負：no
-- 証拠の取引：0x327601348e0a2a10beabb218e481466b38059f2b7e22bd8e4f4b9402d33e5223, 0x88054d80c2f4bce5d0e56682d156bff8c5a14ee0c655ffa2e58ee42b4051dd3a, 0x1eb43732c555cb49fa3b282b5e7c1531cc7cfd75a23ddd4f5616e6cae539bb7d, 0xe66687da7aa3f6614d68954ed9b1efc89e422419cee1d476b28d3716906987e8, 0x79b9100594dcb23978840e415c58e1bd8a347bfd0ee80ad14d5c0220f3ea6e94
-- 出典：scout 単位 ds_scout_sonic_63b7_flow の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 手口：executor two-sided net: wS/USDC.e Transfer × DefiLlama − native − actual gas; beneficiary/pool/router one-sided flows excluded（呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）
+- 直近24時間：50 回、推定利益 14.6697 ドル、平均ガス代 0.000227 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x35fe42120b0d2dd647cbe4e00636ef32c3ee349fee4cc3b8a4c07a375fe93029
+- 出典：scout 単位 ds_scout_bridged_lag_sonic の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
