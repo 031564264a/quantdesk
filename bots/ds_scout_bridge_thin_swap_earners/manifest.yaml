@@ -2,11 +2,22 @@ name: ds_scout_bridge_thin_swap_earners
 kind: scout
 template: bridged-asset-lag
 enabled: true
-interval_sec: 3600
-why: "bridged-asset-lag 型（notes/sources/nomipoyo.md）の手順で、薄いブリッジ資産プールを含む V2/V3 Swap ログから送信者の実測ネットがプラスの反復アドレスを探す。bridge 系の記録が手薄な linea・scroll・gnosis・celo・metis を research レーンで調べる。"
+interval_sec: 1800
 expectation:
-  expected: "5チェーンで Swap tx を最大30件チェックし、窓内実測（24時間換算なし）でプラスの反復送信者を 1 件以上 notes/earners に追加する"
-  good_sign: "earners が 1 件以上返り、u_earner_verify の判定が thin/no_profit でないものが 1 件以上"
-  bad_sign: "errors が 5 以上、または earners が 3 回連続 0 件"
-  waiting: "u_earner_verify が本 scout の evidence_tx を receipt で再計算し verdict を付けること"
-  compare: "notes/earners の bridge 系ノート数（前 0 追加→後 n）、verdict が plausible/copyable の件数（前 0→後）、errors の推移"
+  expected: "Swap ログの送信者純増を、価格欠損を除外して観測し、同一アドレスの反復（窓内2回以上）だけを earners に残す。当方の opportunities/positive/est_net_usd は 0 のままにする。"
+  good_signs:
+    - "observed.priced_txs が observed.tx_checked の半分以上"
+    - "observed.chains の prices_missing_tokens が 0 か少数"
+    - "1件だけの positive が earners に入らない"
+    - "earners の observed_count がすべて2以上"
+  bad_signs:
+    - "prices_missing_tokens が多く、価格取得が失敗している"
+    - "errors が増え続ける"
+    - "earners に observed_count=1 のアドレスが入る"
+  waiting_for: "同一送信者が窓内で2回以上プラス、かつ全トークンの価格と decimals が揃うこと"
+  compare_metrics:
+    - "当方の opportunities / positive / est_net_usd（修正前 1/1/0.0046 → 修正後 0/0/0）"
+    - "observed.priced_txs / observed.tx_checked"
+    - "observed.positive_txs と observed.observed_net_usd"
+    - "earners の件数と observed_count>=2 の割合"
+    - "errors と elapsed_sec"
