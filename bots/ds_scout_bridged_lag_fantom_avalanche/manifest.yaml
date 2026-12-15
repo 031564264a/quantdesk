@@ -1,0 +1,22 @@
+name: ds_scout_bridged_lag_fantom_avalanche
+kind: scout
+template: bridged-asset-lag
+enabled: true
+interval_sec: 1200
+chains: [fantom, avalanche]
+source: notes/sources/nomipoyo.md
+why: >
+  0x0 からの mint（ブリッジ資産の Transfer）と V2/V3 の Swap ログを中継 research レーンで読み、
+  その tx の receipt で送信者の ERC20 正味増減 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス を計算して
+  稼いでいる送信者を探す。既存の ds_scout_bridged_lag_*（celo・gnosis・linea・scroll・sonic・mantle・
+  unichain・zksync・ink・soneium）が見ていない fantom・avalanche に同じ測定法を広げる（0→1 ではない）。
+expectation:
+  metric: "earners のうち est_profit_usd_window > 0 のアドレス数と count_window（同じ送信者の反復）、priced_txs、unpriced_txs、errors"
+  good: "1 本以上で、同じ送信者が window 内に 2 回以上プラス、または u_earner_verify が receipt で plausible にできる根拠 tx が出る"
+  bad: "両チェーンで mint_logs 0 が続く、または priced_txs 0・unpriced_txs 過多・errors 増加が 3 回連続（DISABLED 候補）"
+  waiting_for: "fantom / avalanche のブリッジ資産プールで反復する送信者と、u_earner_follow の価格付き 10 件以上・プラス 7 割以上の確認"
+  compare: "作成前→後で notes/earners の fantom・avalanche の記録数（前 0 / 後 N）、earners 数、priced_txs、unpriced_txs、errors を比べる"
+limits:
+  no_tx: true
+  no_keys: true
+  read_only: true
