@@ -1,30 +1,18 @@
 name: ds_sonic_0c56_copy_swap
-kind: fix_unit
-template: bot-tx-forensics
 interval_sec: 300
 enabled: true
-chain: sonic
-why: >
-  sonic-0x0c56d614 の手口（selector 0xc67fe489 → 0xe4ba...）は eth_getLogs が失敗して読めず、
-  推定純益 −3.78 ドルも本人の受領を当方の利益に数えた単位取り違え（P35）だった。
-  block scan フォールバックに直し、当方アドレスの eth_call の成否だけを数えて推定純益は 0 に是正する。
-earner_evidence: >
-  notes/earners/sonic-0x0c56d614.md / 稼ぎ手 0x0c56d61464c626d57f5360c865c7bd1edcd09aa3 /
-  呼び出し先 0xe4ba08712c404042b8eefc3fdf3b603c977500df / selector 0xc67fe489
+description: 'sonic-0x0c56d614 の swap(selector 0xc67fe489, contract 0xe4ba08712c404042b8eefc3fdf3b603c977500df) を Transfer ログで拾い、0x721c... を from にした eth_call で試算する観測専用の単位。本人 receipt の損益は model_only に分離する。'
 expectation:
-  hypothesis: >
-    getLogs 失敗を block scan で置き換えれば、この稼ぎ手の tx を確実に拾え、当方アドレスの
-    eth_call の成否（sim_ok / sim_revert）を観測できる。
-  good_signal: >
-    errors が 1→0、earner_txs が 0→1 以上、sim_ok または sim_revert の記録が 1 件以上出る。
-  bad_signal: >
-    3 回連続で earner_txs 0 のまま、または errors が 5 を超える。
-  waiting_for: >
-    USDC.e→wS の swap は approve が必要なので、ゼロアドレスからの eth_call は allowance 不足で
-    revert する公算が高い。revert 理由が記録できたら「当方の approve が足りない」という学びを残して終わる。
+  expected: 'opportunities は本人の対象 swap の回数。sim_ok が 1 以上になり、当方の資産差分が取れれば est_net_usd に計上できる。'
+  good_sign: 'sim_ok が増え、unpriced が減る。'
+  bad_sign: 'opportunities 0 が 24 時間続く、または sim_revert ばかりで sim_ok 0。'
+  waiting_for: '0x721c... が本人と同じ calldata を eth_call で通せる状態（必要な approve 等）と、当方の全資産差分を測れる経路。'
   compare_metrics:
-    - errors: 1 → 0
-    - earner_txs: 観測不能（getlogs_failed）→ 1 以上
-    - sim_ok: 0 → 1 以上なら 1A 候補
-    - sim_revert: 理由を記録
-    - est_net_usd: −3.78（誤り）→ 0（当方の利益は未確認として是正）
+    - opportunities
+    - sim_ok
+    - sim_revert
+    - own_priced_txs
+    - unpriced
+    - positive
+    - est_net_usd
+    - model_only_net_usd
