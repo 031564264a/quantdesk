@@ -123,3 +123,34 @@ def test_not_enough_profit_reverts(env, monkeypatch):
     data = bot.liq_data(mp, "0x000000000000000000000000000000000000beef", 0, 100 * 10 ** 18, 500, 6 * 10 ** 18)
     with pytest.raises(RuntimeError):
         bot.call(bot.DRY_ADDR, data, frm=bot.OWNER, override=bot.dry_override())
+
+
+def test_refresh_watch_pages(monkeypatch):
+    """12-15 21:20：1 ページ目が 1,000 件なら skip で 2 ページ目を読む。2 ページ目でエラーなら 1 ページ目は残す。"""
+    def item(i):
+        return {"user": {"address": "0x%040x" % i}, "market": {"marketId": "0x" + "aa" * 32, "lltv": "860000000000000000",
+                "loanAsset": {"address": "0x" + "01" * 20, "decimals": 6}, "collateralAsset": {"address": "0x" + "02" * 20, "decimals": 18}},
+                "state": {"borrowAssets": "1000000", "borrowAssetsUsd": 1.0}}
+    seen = []
+
+    class R:
+        def __init__(self, j):
+            self.j = j
+
+        def json(self):
+            return self.j
+
+    def post(url, json=None, timeout=None):
+        q = json["query"]
+        seen.append("skip:" in q)
+        if "skip:1000" in q:
+            return R({"data": {"marketPositions": {"items": [item(1000 + i) for i in range(3)]}}})
+        if "skip:" in q:
+            return R({"errors": [{"message": "x"}]})
+        return R({"data": {"marketPositions": {"items": [item(i) for i in range(1000)]}}})
+    monkeypatch.setattr(bot.requests, "post", post)
+    monkeypatch.setattr(bot.requests, "get", lambda *a, **k: (_ for _ in ()).throw(RuntimeError()))
+    monkeypatch.setattr(bot, "multicall", lambda calls: [(False, b"")] * len(calls))
+    b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger2.json"), None)
+    b.refresh_watch()
+    assert seen == [False, True] and b.s["watching"] == 1003 and b.s["watch_pages"] == 2 and "api_error" not in b.s

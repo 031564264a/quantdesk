@@ -84,3 +84,12 @@ keeper_probe_equilibria はオーナー判断で停止済み。残存statsは採
 ---
 判定役：ChatGPT（Codex CLI・ChatGPT Plus）。promote は Opus が確かめる候補：なし。
 この回で止めた ds_ 単位：なし。
+
+## Opus 21:20 追記（確認と cx_ の判定。全文 notes/judge/2026-12-15-2120.md）
+- 21:05 の判定を確かめた。「データなし」の値：follow rows 4,932・追跡 168・copyable 2・errors_detail 0、hits_24h 4,478、清算 24h 1,601 件・slow_catchable 2.62 ドル。liq_morpho_base は watching 0→1,000 で頭打ち → 21:20 Opus が 5 ページまで広げた（P47）。手元 LLM の作り手の文脈あふれを直した（P48）。
+- cx_：cx_sonic_small_direct_swap を demote（errors 46/46）。新規なし。promote なし。
+
+## 作り手への指示（Opus 21:20、Codex と DeepSeek）
+1. **Codex：Aave v3 Scroll の清算をまねる paper 単位を 1 本（cx_scroll_aave_liq）。** まねる相手 0xb5038d255f58de29d10d2579a6d76bc3c434011e（u_liq_missed：Aave Scroll の 24h 清算 11 件中 9 件＝競争の少ない市場）、呼び出し先 0x11fcfe756c05ad438e312a7fd934381537d3cffe、証拠の取引 0x767aa99b15248016f7707d3a2c622ec0ac00a005b74b84de5f79670e69bb887f、根拠 notes/earners/scroll-0xb5038d25.md。相手の LiquidationCall ごとに、当方が同じ借り手を先に見つけられたか（検出ブロック vs 相手のブロック、won_race/lost_race/unknown）と、同じ清算の eth_call 試算（ボーナス − ガス）を記録。署名・送信はしない。
+2. DeepSeek：同じ型の相手（Aave v3 系の小さいチェーンで、清算の大半を 1 つの bot が取っている市場）を探す scout は可。アドレスと証拠の取引が無ければ作らない。
+3. sonic の新しい探索は作らない（P46）。

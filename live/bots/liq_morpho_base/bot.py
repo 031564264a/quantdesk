@@ -56,6 +56,8 @@ GAS_LIMIT_MAX = 2_000_000
 L1_FEE_USD = 0.02
 SAFETY_USD = 0.01           # 19:34 オーナー指示：小さくても利益が出るなら拾う
 RETRY_SEC = 20              # 同じ借り手を試し直す間隔
+RETRY_MAX_SEC = 640         # 12-15 21:20 Opus：試算が続けて失敗する借り手は間隔を倍々に（9 人に 20 秒ごと 8 回の eth_call を撃ち続けていた）
+WATCH_PAGES = 5
 
 Q = """query($c:[Int!]){ marketPositions(first:1000, orderBy: BorrowShares, orderDirection: Desc,
   where:{healthFactor_lte:%s, chainId_in:$c}) { items { healthFactor user{address}
@@ -270,16 +272,28 @@ class Bot:
         self.params = {}      # market -> (loan, coll, oracle, irm, lltv)
         self.snap, self.mkt = {}, {}
         self.tried = {}
+        self.fails = {}       # 借り手ごとの続けての試算失敗の回数（間隔を倍々に）
         self.eth_usd = None
         self.last_watch = self.last_snap = self.last_logs = 0
         self.log_from = None
         self.last_head = None
 
     def refresh_watch(self):
-        r = requests.post(API, json={"query": Q, "variables": {"c": [CHAIN_ID]}}, timeout=30).json()
-        if r.get("errors"):
-            self.s["api_error"] = json.dumps(r["errors"])[:200]
-        items = ((r.get("data") or {}).get("marketPositions") or {}).get("items", [])
+        # 12-15 21:20 Opus：1 ページ（1,000 件）で上限に当たり（watching 1000）、他人の清算 2/2 が見張り外だった。
+        # 2 ページ目から skip で続きを読む（最大 WATCH_PAGES ページ）。1 ページ目は従来の問い合わせのまま（skip 非対応でも壊れない）。
+        items = []
+        for page in range(WATCH_PAGES):
+            q = Q if page == 0 else Q.replace("marketPositions(first:1000,", f"marketPositions(first:1000, skip:{page * 1000},")
+            r = requests.post(API, json={"query": q, "variables": {"c": [CHAIN_ID]}}, timeout=30).json()
+            if r.get("errors"):
+                self.s["api_error"] = json.dumps(r["errors"])[:200]
+                break
+            got = ((r.get("data") or {}).get("marketPositions") or {}).get("items", [])
+            items += got
+            if len(got) < 1000:
+                self.s.pop("api_error", None)
+                break
+        self.s["watch_pages"] = page + 1
         w = {}
         for it in items:
             m = it["market"]
@@ -350,10 +364,11 @@ class Bot:
             if p[2] not in px:
                 continue
             borrowed = to_assets(bs, *self.mkt[m])
-            if liquidatable(borrowed, coll, px[p[2]], p[4]) and now - self.tried.get(k, 0) > RETRY_SEC:
+            wait = min(RETRY_SEC * 2 ** self.fails.get(k, 0), RETRY_MAX_SEC)
+            if liquidatable(borrowed, coll, px[p[2]], p[4]) and now - self.tried.get(k, 0) > wait:
                 self.tried[k] = now
                 try:
-                    self.handle(w, bs, coll, head)
+                    self.fails[k] = 0 if self.handle(w, bs, coll, head) else self.fails.get(k, 0) + 1
                 except Exception as e:  # noqa: BLE001
                     self.s["errors"] += 1
                     self.s["last_error"] = str(e)[:200]
@@ -396,7 +411,7 @@ class Bot:
         ev = {"block": head, "user": w["user"], "market": w["market"], "t": time.time(), "mode": MODE}
         if best is None:
             log_event({"event": "sim_revert", **ev})
-            return
+            return False
         self.s["sim_ok"] += 1
         base, max_fee, tip = self.gas_quote()
         eth = self.eth_usd or 3000.0
@@ -408,8 +423,9 @@ class Bot:
                 self.s["sim_best_net_usd"] = max(self.s["sim_best_net_usd"] or net, net)
             log_event({"event": "dryrun", **ev, "profit_usd": best["profit_usd"], "gas_cost_usd": round(cost, 6),
                        "net_usd": round(net, 6), "fee": best["fee"], "by": "seize" if best["seized"] else "shares"})
-            return
+            return True
         self.send(best, ev, base, max_fee, tip, eth, w)
+        return True
 
     def send(self, best, ev, base, max_fee, tip, eth, w):
         data0 = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["fee"], 0)

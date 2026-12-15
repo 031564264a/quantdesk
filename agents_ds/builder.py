@@ -151,6 +151,11 @@ def context():
         "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 判定役の最新の判定\n" + judge,
     ]
+    if small:
+        # 12-15 21:20 Opus：手元 LLM の文脈は 24,576 トークンが上限。21:11 に 30,886・30,390 トークンで 2 回とも HTTP 400（何も作れない）。
+        # 大きい 3 つを切り詰め、約 37,000→約 21,000 字（約 18,000 トークン）にして、返事の分を残す。
+        cap = {1: 2000, 6: 1500, 8: 3000}
+        parts = [x[:cap[i]] if i in cap else x for i, x in enumerate(parts)]
     tname, ttext = template_text()
     if tname:
         parts.append(f"# 今回の型（試験中：{tname}。期限 2026-12-15 20:00、notes/sources/nomipoyo.md）\n"
