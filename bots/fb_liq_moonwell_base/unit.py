@@ -329,9 +329,17 @@ def load_markets(state, now):
     state["markets_t"] = now
 
 
+ADDR_PER_CALL = 10   # 12-16 06:59 サーバーの初回：公開ノード（allnodes）が「A maximum of 10 addresses is allowed」で断った（市場は 21）
+
+
 def get_logs(markets, frm, to):
-    return rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": sorted(markets),
-                                "topics": [[T_BORROW, T_LIQ]]}], 30)
+    """市場のアドレスを 10 個ずつに分けて読み、つなぐ（ブロック順）。"""
+    ms, out = sorted(markets), []
+    for i in range(0, len(ms), ADDR_PER_CALL):
+        out += rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": ms[i:i + ADDR_PER_CALL],
+                                    "topics": [[T_BORROW, T_LIQ]]}], 30) or []
+    out.sort(key=lambda lg: (int(lg["blockNumber"], 16), int(lg.get("logIndex", "0x0"), 16)))
+    return out
 
 
 def parse_logs(logs):

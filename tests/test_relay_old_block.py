@@ -101,3 +101,7 @@ def test_lagging_provider_skipped_for_new_blocks():
     for _ in range(3):
         r.call("paper", "base", "eth_getLogs", [{"fromBlock": hex(150), "toBlock": hex(160)}], send)
     assert set(used) == {"fast"}
+
+
+def test_address_count_limit_goes_to_other_providers():
+    assert REQUEST_SHAPE_ERR.search("A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com")

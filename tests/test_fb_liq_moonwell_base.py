@@ -527,3 +527,18 @@ def test_evm_gas_estimate_uses_the_same_override(env, monkeypatch):
     st = _state(env)
     r = u.step(st)
     assert r["candidates"] and all(c["gas_src"] == "estimate" and c["gas"] != u.GAS_FALLBACK for c in r["candidates"]), r["candidates"]
+
+
+
+def test_get_logs_splits_addresses_by_ten(monkeypatch):
+    """12-16 07:00：公開ノードは 1 回 10 アドレスまで。21 市場なら 3 回に分けて読み、ブロック順につなぐ。"""
+    calls = []
+
+    def rpc(method, params, timeout=None):
+        calls.append(params[0]["address"])
+        n = len(calls)
+        return [{"blockNumber": hex(100 - n), "logIndex": "0x0"}]
+    monkeypatch.setattr(u, "rpc", rpc)
+    out = u.get_logs(["0x%040x" % i for i in range(21)], 1, 2)
+    assert [len(a) for a in calls] == [10, 10, 1]
+    assert [int(x["blockNumber"], 16) for x in out] == [97, 98, 99]

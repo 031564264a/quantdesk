@@ -38,7 +38,8 @@ PLAN_CODES = {401, 403, 404, -32601}
 # u_liq_missed の「何秒前から清算できたか」（過去ブロックの eth_call）も同じ理由で読めない。413（要求が大きすぎる）も別の提供元へ。
 # 2026-12-16 05:20 JST（P57）：Scroll の一部提供元は address を入れた filter にも「missing required field 'address'」を返す
 # （cx_scroll_liquidator_mirror は 04:20 に address を入れた後も同じ文言で errors 13→15）。同じく別の提供元へ回す。
-REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'address'|archive requests? require|personal token|most recent \d+ blocks|"
+# 12-16 07:00：allnodes の「A maximum of 10 addresses is allowed」（fb_liq_moonwell_base の 21 市場）も別の提供元へ
+REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'address'|maximum of \d+ addresses|archive requests? require|personal token|most recent \d+ blocks|"
                                r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
                                r"header not found|payload too large", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
