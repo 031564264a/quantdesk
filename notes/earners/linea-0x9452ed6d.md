@@ -1,4 +1,4 @@
-# linea 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: ds_scout_bridge_thin_swap_earners、2026-12-15 20:10 JST 更新）
+# linea 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: ds_scout_bridge_thin_swap_earners、2026-12-15 20:30 JST 更新）
 
 - 手口：Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネイティブ−実測ガス。観測窓 32900223-32900423 (200ブロック) の観測 2 回（24h換算なし）。呼び出し先 0x8be024b5c546b5d45cbb23163e1a4dca8fa5052a selector 0xa026383e（呼び出し先 0x8be024b5c546b5d45cbb23163e1a4dca8fa5052a）
 - 直近24時間：2 回、推定利益 0.292807 ドル、平均ガス代 0.00951 ドル
