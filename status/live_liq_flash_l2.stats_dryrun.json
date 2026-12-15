@@ -1,25 +1,25 @@
 {
  "polygon": {
-  "blocks": 35720,
-  "candidates": 352,
+  "blocks": 36254,
+  "candidates": 380,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 2568,
+  "sim_revert": 2680,
   "skipped": 0,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 312,
+  "errors": 314,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
   "watching": 49,
   "borrowers": 46680,
   "last_error": "{\"code\": -32000, \"message\": \"out of gas\"}",
-  "graph": "running",
+  "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted: SPL\", \"data\": \"0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000003535",
   "revert_by_kind": {
-   "full:nodata": 766,
-   "full:Error(string)": 192,
+   "full:nodata": 850,
+   "full:Error(string)": 220,
    "half:MustNotLeaveDust": 1159,
    "full:MustNotLeaveDust": 450,
    "half:nodata": 1
@@ -78,31 +78,31 @@
     }
    ]
   },
-  "skip_half_dust": 62
+  "skip_half_dust": 90
  },
  "arbitrum": {
-  "blocks": 65224,
-  "candidates": 855,
+  "blocks": 66117,
+  "candidates": 898,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 5312,
-  "skipped": 190,
+  "sim_revert": 5376,
+  "skipped": 217,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
   "errors": 9,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 109,
+  "watching": 137,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 40615,
+  "borrowers": 48212,
   "graph": "running",
-  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xb629b0e4\"}",
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted: Too little received\", \"data\": \"0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000",
   "revert_by_kind": {
    "full:InvalidBurnAmount": 1236,
    "half:InvalidBurnAmount": 1236,
-   "full:nodata": 429,
-   "full:Error(string)": 143,
+   "full:nodata": 477,
+   "full:Error(string)": 159,
    "half:MustNotLeaveDust": 572
   },
   "revert_samples": {
@@ -172,10 +172,11 @@
     }
    ]
   },
-  "skip_no_coll": 190
+  "skip_no_coll": 217,
+  "skip_half_dust": 16
  },
  "base": {
-  "blocks": 71607,
+  "blocks": 72628,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -187,12 +188,12 @@
   "errors": 13,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 95,
+  "watching": 121,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 35328,
+  "borrowers": 41650,
   "graph": "running"
  },
- "updated": 1797304484,
+ "updated": 1797305384,
  "mode": "dryrun",
  "loss_today_usd": 0.0
 }
