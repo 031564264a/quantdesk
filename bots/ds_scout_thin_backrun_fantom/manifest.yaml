@@ -1,0 +1,25 @@
+name: ds_scout_thin_backrun_fantom
+kind: scout
+chain: fantom
+interval_sec: 900
+enabled: true
+template: thin-pool-backrun
+role: scout
+why: >-
+  ファントムは notes/earners に稼ぎ手の記録が無い過疎チェーン。中継 research レーンの Swap ログで同一ブロック・同一プールの反対方向 Swap を拾い、receipt の ERC20 正味×DefiLlama 実価格−送付ネイティブ−実測ガスで稼ぐ送信者を探す。
+expectation:
+  expected: >-
+    直近 600 ブロックの Swap ログから同一ブロック・同一プール・別 tx の逆方向ペアを最大 30 件選び、プラス純益の送信者を最大 10 件 earners に返す。
+  good_sign: >-
+    earners にプラスの est_profit_usd_24h と evidence_tx が 1 件以上出て、u_earner_verify が receipt で同じ送信者・取引を確認できる。
+  bad_sign: >-
+    24 時間で priced_txs が 0、逆方向ペアが 0、または全 earners がマイナスで notes/earners に残せる相手が無い。
+  waiting_for: >-
+    中継 research レーンの fantom で eth_getLogs(Swap) と eth_getTransactionReceipt が取れ、DefiLlama の fantom トークン価格（WFTM 含む）が取れること。
+  compare_metrics:
+    - explored.swap_logs
+    - explored.candidates
+    - explored.processed_txs
+    - explored.priced_txs
+    - earners.length
+    - earners[].est_profit_usd_24h
