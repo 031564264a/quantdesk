@@ -1,0 +1,14 @@
+name: cx_eth_withdraw_forensics
+mode: paper
+template: bot-tx-forensics
+chain: ethereum
+interval_sec: 1800
+enabled: true
+role: scout
+earner_evidence: 'notes/earners/ethereum-0x9db87d30.md | 0x9db87d302d3442ef6108510aa08f276a82724633 | 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2 | withdraw(address,uint256,address) 0x69328dec | plausible'
+target: '0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2'
+selector: '0x69328dec'
+max_probe_usd: 25
+max_rpc_calls_per_step: 16
+accounting: exclude_redeemed_principal
+execution: eth_call_only
