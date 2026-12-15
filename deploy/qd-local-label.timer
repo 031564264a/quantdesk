@@ -1,8 +1,8 @@
 [Unit]
-Description=label ds_/cx_ units with the local LLM every 30 minutes (:17, :47)
+Description=keep the local LLM busy: run the worker every 20 minutes (17-minute budget per run)
 
 [Timer]
-OnCalendar=*:17,47
+OnCalendar=*:07/20
 Persistent=true
 
 [Install]

@@ -80,8 +80,15 @@ if [ "$OLD" != "$NEW" ]; then
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
 fi
 # 12-15 19:20 Opus：手元 PC の LLM（Tailscale）の url をオーナーが config/local_llm.yaml に書いたら、ラベル付けの timer を有効にする
-grep -q '^url: *"\?http' $R/config/local_llm.yaml 2>/dev/null && ! systemctl is-enabled -q qd-local-label.timer 2>/dev/null && \
-  { cp $R/deploy/qd-local-label.* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable --now qd-local-label.timer; echo "enabled qd-local-label.timer"; }
+# 12-15 20:25：中身が変わったら置き直す（仕事を途切れなく振る worker に替えた）
+if grep -q '^url: *"\?http' $R/config/local_llm.yaml 2>/dev/null; then
+  if ! systemctl is-enabled -q qd-local-label.timer 2>/dev/null || ! cmp -s $R/deploy/qd-local-label.service /etc/systemd/system/qd-local-label.service \
+     || ! cmp -s $R/deploy/qd-local-label.timer /etc/systemd/system/qd-local-label.timer; then
+    cp $R/deploy/qd-local-label.* /etc/systemd/system/ && systemctl daemon-reload && systemctl enable qd-local-label.timer \
+      && systemctl restart qd-local-label.timer && echo "installed qd-local-label (worker)"
+  fi
+fi
+for f in failure_tags earner_kinds worker_last; do [ -f $R/agents_local/$f.json ] && cp $R/agents_local/$f.json $R/wiki/status/local_llm_$f.json; done
 # 12-15 05:55 Opus（P24 の 3 回目）：repo の deploy/qd-bot-*.service と /etc/systemd/system の中身が違えば、置き直して再起動する。
 # liq_flash_l2 の dryrun が run_dryrun.sh（鍵の取り込み）に変わったはずなのに、stats が no_key:unset（＝ラッパーを通っていない）のままだった
 for f in deploy/qd-bot-*.service; do

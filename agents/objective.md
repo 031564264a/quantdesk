@@ -174,3 +174,7 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
   - 本番の Aave bot（liq_flash_l2）：見送りの判断を「ガス 120 万の上限見積もり」から「実際の取引の eth_estimateGas」に変え、余裕を 0.02→0.01 ドルに（小口を逃さない）。オーナーの再起動で有効。
   - 新しい本番用 bot liq_morpho_base（Morpho Blue Base）：24h の取り残し 1.99 ドルのうち 1.89 ドルが Morpho Base。元手不要、利益不足はリバート。申請書 live/requests/liq_morpho_base.md。試し打ちは自動。
   - 測り方：両 bot とも、他人が取った清算を「見張っていたか・試したか」と記録する（取りこぼしの理由を数える）。
+
+## 2026-12-15 20:25 手元 LLM に仕事を振り続ける（オーナー指示「LLM は起動しっぱなしにするので、タスクを定期的に振り続けて」）
+- agents_local/worker.py を 20 分ごと（17 分の予算）に動かす：①単位のラベル付け ②止めた単位の失敗理由のタグ（failure_tags）③稼ぎ手ノートの一次ふるい（earner_kinds：claim_or_withdraw・deposit_or_borrow は「まねられない」）。
+- 結果は wiki status/unit_labels.json・local_llm_failure_tags.json・local_llm_earner_kinds.json。判定役・改善ループは、earner_kinds で copyable=unlikely の稼ぎ手を根拠にした新規を止める材料に使う（8B の判定なので、最終判断はしない）。

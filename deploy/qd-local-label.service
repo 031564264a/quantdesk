@@ -1,9 +1,9 @@
 [Unit]
-Description=quantdesk local free LLM (DeepSeek-R1 8B on the owner's PC via Tailscale) labels ds_/cx_ units
+Description=quantdesk local free LLM (DeepSeek-R1 on the owner's PC via Tailscale): labels units, tags stop reasons, sorts earner notes
 
 [Service]
 Type=oneshot
 User=ubuntu
 WorkingDirectory=/home/ubuntu/quantdesk
-ExecStart=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/agents_local/label.py
-TimeoutStartSec=1200
+ExecStart=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/agents_local/worker.py
+TimeoutStartSec=1260
