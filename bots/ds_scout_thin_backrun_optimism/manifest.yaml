@@ -1,0 +1,14 @@
+name: ds_scout_thin_backrun_optimism
+kind: scout
+template: thin-pool-backrun
+chain: optimism
+interval_sec: 900
+enabled: true
+purpose: "Optimism の Swap ログから薄いプールの同一ブロック逆方向 Swap を含む tx の送信者を抽出し、トークン正味×DefiLlama 実価格−ネイティブ−ガスで推定利益を出す scout。"
+earner_evidence: "new_scout のため why に記載。型: notes/sources/nomipoyo.md、copyable 例: notes/earners/sonic-0x63b7028a.md"
+expectation:
+  expected: "1回の実行で Optimism の直近 300 ブロック（約10分）を走査し、earners を上位10件返す。est_net_usd は窓内の推定純益合計、positive はプラスの earners 数。"
+  good: "earners が1人以上、かつ est_profit_usd_24h がプラスのアドレスが1人以上。errors が0。"
+  bad: "errors が増え続ける、または earners が0のまま3回連続。"
+  waiting: "中継 research/optimism で Swap ログが取れ、DefiLlama の価格が付くこと。"
+  compare: "実行前後の opportunities（earners 数）、positive、est_net_usd。既存の ds_scout_thin_backrun_l2 と重複しない Optimism 固有のアドレスが出るか。"
