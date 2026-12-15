@@ -1,42 +1,18 @@
 name: ds_scout_sonic_dex_earners
 kind: scout
+type: scout
 chain: sonic
 lane: research
-interval_sec: 1800
+interval_sec: 900
 enabled: true
-author: deepseek
-why: >
-  sonic の DEX Swap（V2/V3 topic）のログを送信者ごとに集計し、同じアドレスが繰り返し利益を出しているものを notes/earners に増やす。
-  copyable な稼ぎ手は sonic-0x63b7028a の 1 人だけで（P40）、同じ Swap 系の計測を特定ルーターに限らず sonic 全体（別ルーター・別プール）へ
-  広げて新しい copyable 候補を探す。借入の強制回収系イベントは調べない（P38）。
-earner_evidence: >
-  notes/earners/sonic-0x63b7028a.md（verdict: copyable、u_earner_follow: 価格付き 25 件・net +15.39 ドル・positive_share 0.76、
-  selector 0xa026383e、呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）の計測方法
-  「送信者の ERC20 正味増減 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス」を、sonic の Swap ログ全体の tx 送信者へ広げる。
-  調べるイベント：Swap V2 topic 0xd78ad95f… / Swap V3 topic 0xc42079f9… のログと、その tx の receipt（Transfer ログ・ガス）。
+fix_of: ds_scout_sonic_dex_earners
+why: >-
+  判定役の指示 3 に従い、Sonic の Swap V2/V3 ログ（topic0 0xd78ad95f… / 0xc42079f9…）と各取引の tx・receipt を research レーンで読み、送信者の ERC20 正味増減（Transfer）×DefiLlama 実価格 − 送付ネイティブ − 実測ガス で利益を出している送信者を探す。
+  observed / processed / priced と送信者別の実取引数を分け、探索結果を当方の opportunities・est_net_usd・positive から分離する。
+earner_evidence: scout のため why のイベントを調べる。根拠は notes/earners/sonic-0x63b7028a.md（u_earner_follow で txs 25 / priced 25 / net +15.39 / positive_share 0.76, copyable）と notes/earners/sonic-0x86de987c.md（本 scout の旧記録、600 回・推定 -6.64 ドル）。
 expectation:
-  question: "sonic の Swap 送信者の中に、u_earner_follow で priced 10 件以上・positive_share 0.7 以上になる稼ぎ手がいるか"
-  baseline: "copyable は sonic-0x63b7028a の 1 人のみ。sonic の DEX 稼ぎ手記録は router 0x5543c617 系の 3 アドレスだけ（notes/earners）"
-  target: "新しい copyable / plausible な sonic DEX 稼ぎ手が 1 人以上 notes/earners に載る（copyable 1 → 2 以上）"
-  good: "初回〜24 時間で earners に新規アドレスが 3 件以上、うち 1 件以上が est_profit_usd_24h > 0 かつ priced 10 件以上相当。observed_txs > 0、errors <= 2/run、elapsed_sec < 60"
-  bad: "2 回連続で earners が空、または observed_txs = 0、または errors が run ごとに増え続ける（getLogs 制限・中継 deny）"
-  wait_for: "u_earner_verify が新規 earners の evidence_tx を receipt で確認し、u_earner_follow が priced_txs 10 件以上を貯めるまで（約 24 時間）"
-  compare:
-    before: "copyable 1 人（sonic-0x63b7028a）／sonic の DEX 稼ぎ手記録 3 アドレス（すべて router 0x5543c617 系）／sonic scout は 63b7 系 2 本のみ"
-    after: "notes/earners の sonic DEX 稼ぎ手の数、ds_scout_sonic_dex_earners の earners 件数と新規アドレス数、u_earner_follow の copyable 数（1 → 2 以上）"
-metrics:
-  - opportunities
-  - est_net_usd
-  - positive
-  - errors
-  - earners
-rpc:
-  lane: research
-  chain: sonic
-  caller_header: ds_scout_sonic_dex_earners
-risk:
-  sends_tx: false
-  signs: false
-  reads_keys: false
-  sandwich_or_frontrun: false
-  touches_forbidden: false
+  expected: 1 回の走査で Swap ログから観測 tx 数百件、処理 250 件前後、priced 率 20% 以上、プラスの送信者 1 件以上
+  good: processed の observed に対する比率が旧 60/1475（4.1%）から 10% 以上に上がり、priced_txs と unpriced_txs が分けられ、earners は priced かつ net>0 の送信者のみ。当方の opportunities / est_net_usd / positive は探索と分離して 0 のまま
+  bad: observed_txs が 0、priced_txs が 0 の run が続く、または errors が run ごとに増え続ける
+  waiting_for: 修正後 3 runs（約 45 分）の比較
+  compare: observed_txs / sampled_txs / processed_txs / priced_txs / unpriced_txs / no_sender_flow_txs / outflow_only_txs / distinct_senders / positive_senders / earners 件数 / errors（旧 observed 1,475・processed 60 = 4.1%）

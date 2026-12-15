@@ -1,334 +1,451 @@
-"""ds_scout_sonic_dex_earners（scout）：sonic の DEX Swap を送信者ごとに集計し、繰り返し利益を出しているアドレスを探す。
+'''ds_scout_sonic_dex_earners: Sonic の Swap V2/V3 ログから、送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス で利益を出している送信者を探す scout（判定役の指示 3 の修正版）。
 
-根拠：notes/earners/sonic-0x63b7028a.md（copyable, selector 0xa026383e, 呼び出し先 0x5543c617...）の
-「送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス」を、特定ルーターに限らず sonic の
-V2/V3 Swap ログ全体へ広げて探す scout。送信・署名・割り込みはしない。自己完結。
-"""
-import json
+observed / processed / priced を分け、探索結果を当方の opportunities・est_net_usd・positive から分離する。
+自己完結。中継 research レーンのみ。署名・送金・ファイル操作なし。
+'''
 import time
+from collections import Counter
 
 import requests
 
-INTERVAL_SEC = 1800
+INTERVAL_SEC = 900
 ENABLED = True
+RELAY = 'http://127.0.0.1:8545'
+CHAIN = 'sonic'
+CALLER = 'ds_scout_sonic_dex_earners'
+RPC = RELAY + '/research/' + CHAIN
+HEADERS = {'X-QD-Caller': CALLER, 'Content-Type': 'application/json'}
 
-NAME = "ds_scout_sonic_dex_earners"
-RELAY = "http://127.0.0.1:8545"
-LANE = "research"
-CHAIN = "sonic"
-HEADERS = {"X-QD-Caller": NAME, "Content-Type": "application/json"}
+SWAP_V2 = '0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822'
+SWAP_V3 = '0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67'
+TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef'
+NATIVE_WRAP = '0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38'
 
-SWAP_V2 = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d822"
-SWAP_V3 = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
-TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-WS = "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38"
-
-WINDOW_BLOCKS = 3600
-CHUNK = 600
-MAX_TXS = 60
-TIME_BUDGET = 42.0
-LLAMA = "https://coins.llama.fi/prices/current/"
+WINDOW_BLOCKS = 300
+MAX_TX = 250
+BATCH = 10
+T_LOGS = 15.0
+T_TS_END = 22.0
+T_REC_END = 34.0
+T_DEC_END = 38.0
+T_HARD_END = 50.0
+LLAMA = 'https://coins.llama.fi/prices/current/'
 
 
-def _rpc(method, params, timeout=15):
-    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
-    r = requests.post(f"{RELAY}/{LANE}/{CHAIN}", headers=HEADERS, json=body, timeout=timeout)
-    j = r.json()
-    if "result" in j and j["result"] is not None:
-        return j["result"]
-    raise RuntimeError(str(j.get("error"))[:200] if j.get("error") is not None else "no result")
+def _post(payload, timeout):
+    r = requests.post(RPC, json=payload, headers=HEADERS, timeout=timeout)
+    return r.json()
+
+
+def rpc(method, params, timeout=15):
+    j = _post({'jsonrpc': '2.0', 'id': 1, 'method': method, 'params': params}, timeout)
+    if not isinstance(j, dict) or 'error' in j:
+        raise RuntimeError('rpc_error')
+    return j.get('result')
+
+
+def rpc_batch(calls, timeout=20):
+    payload = []
+    for i, (m, p) in enumerate(calls):
+        payload.append({'jsonrpc': '2.0', 'id': i, 'method': m, 'params': p})
+    j = _post(payload, timeout)
+    if not isinstance(j, list) or len(j) != len(payload):
+        raise RuntimeError('batch_unsupported')
+    by_id = {}
+    for it in j:
+        if isinstance(it, dict) and 'id' in it:
+            by_id[it['id']] = it
+    out = []
+    for i in range(len(payload)):
+        it = by_id.get(i)
+        if isinstance(it, dict) and 'result' in it:
+            out.append(it.get('result'))
+        else:
+            out.append(None)
+    return out
+
+
+def get_logs_range(b, e, timeout=12):
+    return rpc('eth_getLogs', [{'fromBlock': hex(b), 'toBlock': hex(e),
+                                'topics': [[SWAP_V2, SWAP_V3]]}], timeout=timeout) or []
+
+
+def fetch_swap_logs(b, e, deadline):
+    try:
+        return get_logs_range(b, e, 12), 0
+    except Exception:
+        pass
+    logs = []
+    errs = 0
+    span = max(1, (e - b) // 4)
+    cur = b
+    while cur <= e and time.time() < deadline:
+        end = min(e, cur + span - 1)
+        try:
+            logs += get_logs_range(cur, end, 8)
+        except Exception:
+            errs += 1
+        cur = end + 1
+    if cur <= e:
+        errs += 1
+    return logs, errs
+
+
+def block_ts(num, timeout=8):
+    b = rpc('eth_getBlockByNumber', [hex(num), False], timeout=timeout)
+    return int(b['timestamp'], 16)
+
+
+def sample_even(lst, n):
+    if len(lst) <= n:
+        return list(lst)
+    step = len(lst) / float(n)
+    return [lst[int(i * step)] for i in range(n)]
+
+
+def fetch_tx_receipts(sampled, deadline):
+    out = {}
+    idx = 0
+    while idx < len(sampled):
+        remain = deadline - time.time()
+        if remain < 6:
+            break
+        chunk = sampled[idx:idx + BATCH]
+        idx += BATCH
+        calls = []
+        for h in chunk:
+            calls.append(('eth_getTransactionByHash', [h]))
+            calls.append(('eth_getTransactionReceipt', [h]))
+        got = None
+        try:
+            got = rpc_batch(calls, timeout=min(20.0, max(5.0, remain)))
+        except Exception:
+            got = None
+        if got is None:
+            for h in chunk:
+                if deadline - time.time() < 3:
+                    break
+                try:
+                    tx = rpc('eth_getTransactionByHash', [h], timeout=8)
+                except Exception:
+                    tx = None
+                try:
+                    rc = rpc('eth_getTransactionReceipt', [h], timeout=8)
+                except Exception:
+                    rc = None
+                out[h] = (tx, rc)
+        else:
+            for i, h in enumerate(chunk):
+                tx = got[2 * i] if 2 * i < len(got) else None
+                rc = got[2 * i + 1] if 2 * i + 1 < len(got) else None
+                out[h] = (tx, rc)
+    return out
+
+
+def build_rec(tx, rc):
+    frm = (tx.get('from') or rc.get('from') or '').lower()
+    to = (tx.get('to') or rc.get('to') or '').lower()
+    inp = tx.get('input') or '0x'
+    selector = inp[:10].lower() if len(inp) >= 10 else '0x'
+    try:
+        value = int(tx.get('value') or '0x0', 16)
+    except Exception:
+        value = 0
+    try:
+        gas_used = int(rc.get('gasUsed') or '0x0', 16)
+    except Exception:
+        gas_used = 0
+    egp = rc.get('effectiveGasPrice') or tx.get('gasPrice') or '0x0'
+    try:
+        gas_price = int(egp, 16) if isinstance(egp, str) else int(egp)
+    except Exception:
+        gas_price = 0
+    deltas = {}
+    for lg in rc.get('logs') or []:
+        tps = lg.get('topics') or []
+        if len(tps) < 3 or (tps[0] or '').lower() != TRANSFER:
+            continue
+        token = (lg.get('address') or '').lower()
+        f = '0x' + tps[1][-40:].lower()
+        t = '0x' + tps[2][-40:].lower()
+        try:
+            v = int(lg.get('data') or '0x0', 16)
+        except Exception:
+            continue
+        if v <= 0:
+            continue
+        d = 0
+        if t == frm:
+            d += v
+        if f == frm:
+            d -= v
+        if d:
+            deltas[token] = deltas.get(token, 0) + d
+    return {'from': frm, 'to': to, 'selector': selector, 'value': value,
+            'gas_used': gas_used, 'gas_price': gas_price, 'deltas': deltas}
+
+
+def parse_dec(res):
+    try:
+        if not res or res == '0x':
+            return None
+        d = int(res, 16)
+        if 0 <= d <= 36:
+            return d
+    except Exception:
+        pass
+    return None
+
+
+def fetch_decimals(tokens, cache, deadline):
+    todo = [t for t in tokens if t not in cache]
+    i = 0
+    while i < len(todo):
+        remain = deadline - time.time()
+        if remain < 2:
+            break
+        chunk = todo[i:i + BATCH]
+        i += BATCH
+        got = None
+        try:
+            got = rpc_batch([('eth_call', [{'to': t, 'data': '0x313ce567'}, 'latest']) for t in chunk],
+                            timeout=min(10.0, max(3.0, remain)))
+        except Exception:
+            got = None
+        if got is None:
+            for t in chunk:
+                if time.time() > deadline:
+                    break
+                try:
+                    res = rpc('eth_call', [{'to': t, 'data': '0x313ce567'}, 'latest'], timeout=6)
+                except Exception:
+                    res = None
+                d = parse_dec(res)
+                if d is not None:
+                    cache[t] = d
+        else:
+            for t, res in zip(chunk, got):
+                d = parse_dec(res)
+                if d is not None:
+                    cache[t] = d
+
+
+def fetch_prices(tokens, deadline):
+    out = {}
+    ids = []
+    for t in sorted(tokens):
+        ids.append(CHAIN + ':' + t)
+    i = 0
+    while i < len(ids):
+        remain = deadline - time.time()
+        if remain < 2:
+            break
+        chunk = ids[i:i + 40]
+        i += 40
+        try:
+            r = requests.get(LLAMA + ','.join(chunk), timeout=min(10.0, max(3.0, remain)))
+            coins = (r.json() or {}).get('coins', {})
+        except Exception:
+            coins = {}
+        for k, v in coins.items():
+            try:
+                addr = k.split(':', 1)[1].lower() if ':' in k else k.lower()
+                px = float(v.get('price'))
+                if px > 0:
+                    out[addr] = px
+            except Exception:
+                continue
+    return out
 
 
 def step(state):
     t0 = time.time()
+    dl_logs = t0 + T_LOGS
+    dl_ts = t0 + T_TS_END
+    dl_rec = t0 + T_REC_END
+    dl_dec = t0 + T_DEC_END
+    dl_hard = t0 + T_HARD_END
+    dec_cache = state.setdefault('decimals', {})
+    if len(dec_cache) > 2000:
+        dec_cache.clear()
+    out = {'opportunities': 0, 'est_net_usd': 0.0, 'positive': 0, 'errors': 0,
+           'earners': [], 'chain': CHAIN, 'exploration_only': True}
     errors = 0
-    dec_cache = state.setdefault("decimals", {})
-    if not isinstance(dec_cache, dict):
-        dec_cache = {}
-        state["decimals"] = dec_cache
+    try:
+        head = int(rpc('eth_blockNumber', []), 16)
+    except Exception:
+        out['errors'] = 1
+        out['reason'] = 'head_failed'
+        out['elapsed_sec'] = round(time.time() - t0, 2)
+        return out
+    from_block = max(0, head - WINDOW_BLOCKS)
 
-    def safe(method, params, timeout=15):
-        nonlocal errors
+    logs, log_errs = fetch_swap_logs(from_block, head, dl_logs)
+    errors += log_errs
+
+    window_sec = None
+    if time.time() < dl_ts:
         try:
-            return _rpc(method, params, timeout)
-        except Exception:  # noqa: BLE001
+            ts_head = block_ts(head, min(8.0, max(3.0, dl_ts - time.time())))
+            fnum = from_block - 1 if from_block > 0 else 0
+            ts_from = block_ts(fnum, min(8.0, max(3.0, dl_ts - time.time())))
+            if ts_head > ts_from:
+                window_sec = float(ts_head - ts_from)
+        except Exception:
             errors += 1
-            return None
+    scale = (86400.0 / window_sec) if window_sec and window_sec > 0 else None
 
-    head_hex = safe("eth_blockNumber", [])
-    if head_hex is None:
-        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": errors,
-                "earners": [], "status": "head_error"}
+    hashes = []
+    seen = set()
+    for lg in logs:
+        h = (lg.get('transactionHash') or '').lower()
+        if h and h not in seen:
+            seen.add(h)
+            hashes.append(h)
+    observed_txs = len(hashes)
+    sampled = sample_even(hashes, MAX_TX)
 
-    head = int(head_hex, 16)
+    fetched = fetch_tx_receipts(sampled, dl_rec)
 
-    def ts_of(n):
-        b = safe("eth_getBlockByNumber", [hex(n), False])
-        if not b:
-            return None
-        try:
-            return int(b["timestamp"], 16)
-        except Exception:  # noqa: BLE001
-            return None
-
-    ts_head = ts_of(head)
-    span = 1000 if head > 1000 else max(1, head - 1)
-    ts_prev = ts_of(head - span)
-    if ts_head and ts_prev and ts_head > ts_prev and span > 0:
-        bps = (ts_head - ts_prev) / float(span)
-    else:
-        bps = 2.0
-    blocks_per_day = 86400.0 / max(bps, 0.1)
-
-    start = max(1, head - WINDOW_BLOCKS + 1)
-    window_blocks = head - start + 1
-    scale_blocks = blocks_per_day / float(window_blocks)
-
-    def scan_topic(topic):
-        logs = []
-        b = start
-        chunk = CHUNK
-        while b <= head:
-            if time.time() - t0 > TIME_BUDGET:
-                break
-            e = min(head, b + chunk - 1)
-            got = safe("eth_getLogs", [{"fromBlock": hex(b), "toBlock": hex(e), "topics": [topic]}], timeout=20)
-            if got is None:
-                if chunk > 50:
-                    chunk = max(50, chunk // 2)
-                    continue
-                b = e + 1
-                continue
-            logs.extend(got)
-            b = e + 1
-        return logs
-
-    swap_logs = scan_topic(SWAP_V2) + scan_topic(SWAP_V3)
-
-    tx_info = {}
-    for lg in swap_logs:
-        try:
-            h = lg["transactionHash"].lower()
-            bn = int(lg["blockNumber"], 16)
-        except Exception:  # noqa: BLE001
-            errors += 1
+    processed = []
+    failed_txs = 0
+    reverted = 0
+    for h in sampled:
+        pair = fetched.get(h)
+        if pair is None:
             continue
-        router = ""
-        tps = lg.get("topics") or []
-        if len(tps) > 1 and isinstance(tps[1], str) and len(tps[1]) >= 42:
-            router = "0x" + tps[1][-40:].lower()
-        d = tx_info.setdefault(h, {"block": bn, "router": router})
-        if not d["router"] and router:
-            d["router"] = router
-
-    total_txs = len(tx_info)
-    if total_txs == 0:
-        return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": errors,
-                "earners": [], "observed_txs": 0, "processed_txs": 0, "priced_txs": 0,
-                "window_blocks": window_blocks, "blocks_per_day": round(blocks_per_day, 1),
-                "scale_to_24h": round(scale_blocks, 3), "elapsed_sec": round(time.time() - t0, 2)}
-
-    ordered = sorted(tx_info.items(), key=lambda kv: kv[1]["block"])
-    if len(ordered) > MAX_TXS:
-        k = len(ordered) / float(MAX_TXS)
-        picked = []
-        seen = set()
-        for i in range(MAX_TXS):
-            idx = min(len(ordered) - 1, int(i * k))
-            h = ordered[idx][0]
-            if h not in seen:
-                seen.add(h)
-                picked.append(ordered[idx])
-        ordered = picked
-        tx_scale = total_txs / float(len(ordered))
-    else:
-        tx_scale = 1.0
-
-    per_tx = []
-    processed = 0
-    timed_out = False
-    for h, meta in ordered:
-        if time.time() - t0 > TIME_BUDGET:
-            timed_out = True
-            break
-        tx = safe("eth_getTransactionByHash", [h])
-        if not tx or not tx.get("from"):
+        tx, rc = pair
+        if not isinstance(rc, dict) or not isinstance(tx, dict):
+            failed_txs += 1
             continue
-        rc = safe("eth_getTransactionReceipt", [h])
-        if not rc:
+        st = rc.get('status')
+        if st not in (None, '0x1', 1):
+            reverted += 1
             continue
-        processed += 1
-        sender = tx["from"].lower()
-        to = (tx.get("to") or "").lower()
-        try:
-            native_wei = int(tx.get("value", "0x0"), 16)
-        except Exception:  # noqa: BLE001
-            native_wei = 0
-        try:
-            gas_wei = int(rc.get("gasUsed", "0x0"), 16) * int(rc.get("effectiveGasPrice", "0x0"), 16)
-        except Exception:  # noqa: BLE001
-            gas_wei = 0
-        row = {"sender": sender, "hash": h, "to": to, "native": native_wei, "gas_wei": gas_wei,
-               "deltas": {}, "failed": False, "block": meta["block"]}
-        st = rc.get("status")
-        if st is not None and st not in ("0x1", 1):
-            row["failed"] = True
-            per_tx.append(row)
+        rec = build_rec(tx, rc)
+        if not rec['from']:
+            failed_txs += 1
             continue
-        deltas = {}
-        for lg in rc.get("logs") or []:
-            tps = lg.get("topics") or []
-            if len(tps) != 3:
-                continue
-            if not isinstance(tps[0], str) or tps[0].lower() != TRANSFER:
-                continue
-            frm = "0x" + tps[1][-40:].lower()
-            to_ = "0x" + tps[2][-40:].lower()
-            try:
-                val = int(lg.get("data", "0x0"), 16)
-            except Exception:  # noqa: BLE001
-                continue
-            tok = (lg.get("address") or "").lower()
-            if not tok:
-                continue
-            if frm == sender:
-                deltas[tok] = deltas.get(tok, 0) - val
-            if to_ == sender:
-                deltas[tok] = deltas.get(tok, 0) + val
-        row["deltas"] = deltas
-        per_tx.append(row)
+        rec['hash'] = h
+        processed.append(rec)
 
-    tokens = set()
-    for t in per_tx:
-        for tok, v in t["deltas"].items():
-            if v != 0:
-                tokens.add(tok)
-    tokens.add(WS)
-    prices = {}
-    coin_keys = [f"{CHAIN}:{tok}" for tok in sorted(tokens)]
-    for i in range(0, len(coin_keys), 30):
-        part = coin_keys[i:i + 30]
-        try:
-            r = requests.get(LLAMA + ",".join(part), timeout=20)
-            j = r.json()
-            for k, v in (j.get("coins") or {}).items():
-                addr = k.split(":", 1)[-1].lower()
-                if v.get("price") is not None:
-                    try:
-                        prices[addr] = float(v["price"])
-                    except Exception:  # noqa: BLE001
-                        pass
-                if v.get("decimals") is not None:
-                    try:
-                        dec_cache[addr] = int(v["decimals"])
-                    except Exception:  # noqa: BLE001
-                        pass
-        except Exception:  # noqa: BLE001
-            errors += 1
+    tokens = set([NATIVE_WRAP])
+    for rec in processed:
+        tokens.update(rec['deltas'].keys())
 
-    dec_calls = [0]
-
-    def decimals_of(tok):
-        if tok in dec_cache:
-            try:
-                return int(dec_cache[tok])
-            except Exception:  # noqa: BLE001
-                pass
-        d = 18
-        if dec_calls[0] < 15:
-            dec_calls[0] += 1
-            res = safe("eth_call", [{"to": tok, "data": "0x313ce567"}, "latest"], timeout=10)
-            if isinstance(res, str) and len(res) > 2:
-                try:
-                    d = int(res, 16)
-                except Exception:  # noqa: BLE001
-                    d = 18
-        dec_cache[tok] = d
-        return d
-
-    native_price = float(prices.get(WS, 0.0))
-    for t in per_tx:
-        gas_usd = (t["gas_wei"] / 1e18) * native_price
-        native_usd = (t["native"] / 1e18) * native_price
-        if t["failed"]:
-            t["net_usd"] = round(-gas_usd, 6)
-            t["priced"] = native_price > 0
-            continue
-        net_usd = 0.0
-        any_price = False
-        for tok, val in t["deltas"].items():
-            if val == 0:
-                continue
-            p = prices.get(tok)
-            if p is None:
-                continue
-            dec = decimals_of(tok)
-            net_usd += (val / float(10 ** dec)) * p
-            any_price = True
-        if not any_price and native_price <= 0:
-            t["priced"] = False
-            t["net_usd"] = 0.0
-            continue
-        t["priced"] = True
-        t["net_usd"] = round(net_usd - native_usd - gas_usd, 6)
+    fetch_decimals(tokens, dec_cache, dl_dec)
+    prices = fetch_prices(tokens, dl_hard)
+    native_px = prices.get(NATIVE_WRAP)
 
     senders = {}
-    for t in per_tx:
-        s = t["sender"]
-        d = senders.setdefault(s, {"txs": [], "n_all": 0, "n": 0, "net_sum": 0.0,
-                                   "gas_sum": 0.0, "pos": 0, "to": ""})
-        d["txs"].append(t["hash"])
-        d["n_all"] += 1
-        if t.get("priced"):
-            d["n"] += 1
-            d["net_sum"] += t["net_usd"]
-            d["gas_sum"] += (t["gas_wei"] / 1e18) * native_price
-            if t["net_usd"] > 0:
-                d["pos"] += 1
-        if not d["to"] and t["to"]:
-            d["to"] = t["to"]
+    priced_txs = 0
+    unpriced_txs = 0
+    no_flow_txs = 0
+    outflow_only_txs = 0
+    measured_profit = 0.0
+    for rec in processed:
+        deltas = rec['deltas']
+        if not deltas:
+            no_flow_txs += 1
+            continue
+        if native_px is None:
+            unpriced_txs += 1
+            continue
+        in_usd = 0.0
+        out_usd = 0.0
+        ok = True
+        for tok, raw in deltas.items():
+            px = prices.get(tok)
+            dec = dec_cache.get(tok)
+            if px is None or dec is None:
+                ok = False
+                break
+            usd = raw / (10.0 ** dec) * px
+            if usd > 0:
+                in_usd += usd
+            else:
+                out_usd += usd
+        if not ok:
+            unpriced_txs += 1
+            continue
+        if in_usd <= 0.0 and rec['value'] == 0:
+            outflow_only_txs += 1
+            continue
+        gas_usd = rec['gas_used'] * rec['gas_price'] / 1e18 * native_px
+        sent_usd = rec['value'] / 1e18 * native_px
+        net = in_usd + out_usd - sent_usd - gas_usd
+        priced_txs += 1
+        measured_profit += net
+        s = senders.get(rec['from'])
+        if s is None:
+            s = {'count': 0, 'net_sum': 0.0, 'pos': 0, 'gas_sum': 0.0,
+                 'contracts': Counter(), 'selectors': Counter(),
+                 'tokens': Counter(), 'evidence': []}
+            senders[rec['from']] = s
+        s['count'] += 1
+        s['net_sum'] += net
+        if net > 0:
+            s['pos'] += 1
+        s['gas_sum'] += gas_usd
+        if rec['to']:
+            s['contracts'][rec['to']] += 1
+        s['selectors'][rec['selector']] += 1
+        for tok in deltas:
+            s['tokens'][tok] += 1
+        s['evidence'].append((net, rec['hash']))
 
     earners = []
-    for s, d in senders.items():
-        if d["n_all"] < 2 or d["n"] == 0:
+    for addr, s in sorted(senders.items(), key=lambda kv: -kv[1]['net_sum']):
+        if s['net_sum'] <= 0:
             continue
-        count_24h = d["n_all"] * tx_scale * scale_blocks
-        if count_24h < 2:
-            continue
-        avg_net = d["net_sum"] / float(d["n"])
-        est24 = avg_net * count_24h
+        cnt = s['count']
+        main_c = s['contracts'].most_common(1)[0][0] if s['contracts'] else ''
+        main_sel = s['selectors'].most_common(1)[0][0] if s['selectors'] else '0x'
+        top_toks = ','.join([t for t, _ in s['tokens'].most_common(2)])
+        ev = [h for _, h in sorted(s['evidence'], key=lambda x: -x[0])[:3]]
         earners.append({
-            "chain": CHAIN,
-            "address": s,
-            "contract": d["to"],
-            "method": "DEX Swap 送信者（Swap V2/V3 ログの router へ tx。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス）",
-            "count_24h": int(round(count_24h)),
-            "est_profit_usd_24h": round(est24, 4),
-            "gas_usd_avg": round(d["gas_sum"] / float(d["n"]), 6),
-            "positive_share": round(d["pos"] / float(d["n"]), 3),
-            "speed_race": "unknown",
-            "evidence_tx": d["txs"][:3],
+            'chain': CHAIN,
+            'address': addr,
+            'contract': main_c,
+            'method': ('DEX Swap 送信者（Swap V2/V3 ログの router へ tx。selector ' + main_sel +
+                       '。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス。top_tokens ' + top_toks + '）'),
+            'count_24h': round(cnt * scale, 2) if scale else cnt,
+            'est_profit_usd_24h': round(s['net_sum'] * scale, 4) if scale else round(s['net_sum'], 4),
+            'gas_usd_avg': round(s['gas_sum'] / cnt, 6),
+            'speed_race': 'unknown',
+            'evidence_tx': ev,
+            'count_window': cnt,
+            'est_profit_usd_window': round(s['net_sum'], 4),
+            'positive_share': round(s['pos'] / cnt, 3),
         })
-    earners.sort(key=lambda x: x["est_profit_usd_24h"], reverse=True)
-    earners = earners[:10]
+        if len(earners) >= 10:
+            break
 
-    priced_positive = sum(1 for t in per_tx if t.get("priced") and t["net_usd"] > 0)
-    est_sum = round(sum(e["est_profit_usd_24h"] for e in earners), 4)
-
-    return {
-        "opportunities": total_txs,
-        "est_net_usd": est_sum,
-        "positive": priced_positive,
-        "errors": errors,
-        "earners": earners,
-        "observed_txs": total_txs,
-        "processed_txs": processed,
-        "priced_txs": sum(1 for t in per_tx if t.get("priced")),
-        "senders": len(senders),
-        "window_blocks": window_blocks,
-        "blocks_per_day": round(blocks_per_day, 1),
-        "scale_to_24h": round(scale_blocks * tx_scale, 3),
-        "native_price_usd": round(native_price, 8),
-        "timed_out": timed_out,
-        "elapsed_sec": round(time.time() - t0, 2),
-    }
+    out.update({
+        'errors': errors,
+        'earners': earners,
+        'observed_swap_logs': len(logs),
+        'observed_txs': observed_txs,
+        'sampled_txs': len(sampled),
+        'processed_txs': len(processed),
+        'priced_txs': priced_txs,
+        'unpriced_txs': unpriced_txs,
+        'no_sender_flow_txs': no_flow_txs,
+        'outflow_only_txs': outflow_only_txs,
+        'failed_txs': failed_txs,
+        'reverted_txs': reverted,
+        'distinct_senders': len(senders),
+        'positive_senders': sum(1 for s in senders.values() if s['net_sum'] > 0),
+        'measured_profit_usd': round(measured_profit, 4),
+        'window_blocks': WINDOW_BLOCKS,
+        'window_sec': window_sec,
+        'scale_to_24h': round(scale, 2) if scale else None,
+        'native_price_usd': native_px,
+        'head_block': head,
+        'won_race': 0,
+        'lost_race': 0,
+        'unknown_race': len(earners),
+        'timed_out': len(fetched) < len(sampled),
+        'elapsed_sec': round(time.time() - t0, 2),
+    })
+    return out
