@@ -38,6 +38,10 @@ done
 [ -f $R/agents_gpt/judge_log.jsonl ] && tail -n 30 $R/agents_gpt/judge_log.jsonl > $R/wiki/status/codex_judge.tail.jsonl
 # 12-16 06:30 Opus：機会カードの作り手の記録と、wiki の要約（STATUS.md・市場の表・機会カード・歩留まり）。agents/context.md
 [ -f $R/agents/cardfill_log.jsonl ] && tail -n 50 $R/agents/cardfill_log.jsonl > $R/wiki/status/cardfill.tail.jsonl
+# 12-16 06:40：無料 AI（OpenRouter）の作り手の診断。timer・service の状態、直近のログ、run_builder.sh が残した止まった理由（鍵の値は含まない）
+[ -f $R/agents_free/run_log.jsonl ] && tail -n 40 $R/agents_free/run_log.jsonl > $R/wiki/status/free_builder.tail.jsonl
+{ date '+%F %T'; systemctl status qd-free-builder.timer qd-free-builder.service --no-pager 2>&1 | head -30
+  echo "--- journal"; journalctl -u qd-free-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/free_builder_diag.txt
 $U /home/ubuntu/qd/bin/python $R/tools/wiki_digest.py $R > $R/wiki/status/wiki_digest.txt 2>&1 || true
 # DeepSeek の単位を動かす権限の無い利用者 qdbot（AWS の認証情報＝インスタンスメタデータに届かない）
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }
