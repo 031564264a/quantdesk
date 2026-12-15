@@ -407,20 +407,31 @@ class Chain(threading.Thread):
         if not debts or not cols:
             return None
         d_asset, d_bal, d_dec, d_px, _ = debts[0]
-        c_asset = cols[0][0]
         # P36（12-15 10:20 Opus）：Arbitrum の InvalidBurnAmount 2,263 件は担保 0 ドルの借り手（見本 0x04511e23… 借入 21 ドル・WETH 担保 0）
         # への試し＝不良債権で、担保を受け取れずに必ず落ちる。半分の返済分の担保も無い借り手は試さない（送信にも使わない）。
-        if cols[0][4] < debts[0][4] * 0.5 * 1.05:
+        # P36（12-15 11:20 Opus 4 回目）：最大の担保だけを試すと、スワップの直のプールが無い担保（見本 Polygon DPI 0x8595…→USDT）で
+        # full:nodata・Error(string) になり先へ進めない。返済の半分×1.05 以上ある担保を大きい順に 3 つまで試す。
+        coll_opts = [c for c in cols[:3] if c[4] >= debts[0][4] * 0.5 * 1.05]
+        if not coll_opts:
             self.s["skipped"] += 1
             self.s["skip_no_coll"] = self.s.get("skip_no_coll", 0) + 1
             return None
+        # Aave v3.3：清算後に残る借入が 1,000 ドル未満なら MustNotLeaveDust（half:MustNotLeaveDust Polygon 1,159・Arbitrum 508）。
+        # 借入 2,000 ドル未満では半分の返済は必ず落ちるので試さない（RPC の節約、送信の判断は変わらない）。
+        kinds = [("full", d_bal + d_bal // 1000 + 1)]
+        if debts[0][4] >= 2000:
+            kinds.append(("half", d_bal // 2))
+        else:
+            self.s["skip_half_dust"] = self.s.get("skip_half_dust", 0) + 1
         override = dry_override(self.c) if MODE != "send" else None
         best = None
         # Aave v3.3：小口は全額の清算が必要なことがある（残りが小さすぎると MustNotLeaveDust）→ 全額と半分の両方を試す
         # P36 10:20：full の MustNotLeaveDust（Polygon 413）は読んだ借入額が eth_call 時点より少ない（中継のキャッシュ・利息）疑い。
         # 0.1% 多く渡す（Aave は実際の借入額で止め、余りはフラッシュローンの返済に回る）。
-        for kind, amount in (("full", d_bal + d_bal // 1000 + 1), ("half", d_bal // 2)):
-            for fee in FEES:
+        for c_asset, kind, amount, fee in ((c[0], k, a, f) for c in coll_opts for k, a in kinds for f in FEES):
+            if best is not None and best["collateral"] != c_asset:
+                break  # 前の担保で通った組み合わせがあれば次の担保は試さない
+            if True:
                 data = liq_data(c_asset, d_asset, user, amount, fee, 0)
                 try:
                     ret = call(self.n, self.contract, data, frm=OWNER, override=override)

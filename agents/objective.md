@@ -131,17 +131,17 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-15 10:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-15 11:20） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定。hits_24h 3,498→3,594（12-15 10:20） |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （12-15 10:20）verify 累計 checked 405→431（thin 205→229・plausible 16→16、最新 30 件は thin 25・no_profit 4・overstated 1。scout の主張 955 万ドルに対し確かめた額 −4,308 ドル）。copyable 1（sonic-0x63b7028a）のまま |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-15 10:20）rows 2,760→2,833・追跡 75→81 人・no_edge 11・unproven 69（価格付き 10 件未満 40）・copyable 1。少数で明らかに稼いでいない 14 人を no_edge にする修正（P25、次回 no_edge 約 25 の見込み）。いちばんの差は「価格付き 10 件未満 40 人」 |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定（取れない 6：aurora・kava・metis・ronin・shape・manta）。hits_24h 3,594→3,692（12-15 11:20） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （12-15 11:20）verify 累計 checked 431→452（thin 229→237・plausible 16→17・one_sided 84）。copyable 1（sonic-0x63b7028a）のまま |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-15 11:20）rows 2,833→3,018・追跡 81→86・no_edge 11→29（P25 の修正が効いた）・unproven 69→56・copyable 1。いちばんの差は「まねられる相手が 1 人」で、unproven の大半は価格付き 10 件未満 |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | （12-15 09:20）P38 closed：清算の新規は 08:20 の 1 本（DISABLED）のあと 0、builder の拒否を確認 |
 | 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 中継 research・paper の denied は前回と同程度（新しい集計なし）。fast_morpho_base は errors 175・read timeout |
-| 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 4→5（cx_bsc_follow_replay：まねる元が no_edge）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
+| 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 5→6（11:20 cx_fantom_thin_recovery：まねる元が価格付き 26 件で −136 ドル）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計 |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |
-| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | 1（liq_flash_l2 Base、送信 0・損失 0）。（09:20）候補 Arbitrum 474・Polygon 171 の試算が全部リバート（InvalidBurnAmount は額によらない、P36 で見本を取る） |
+| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | 1（liq_flash_l2 Base、送信 0・損失 0）。（11:20）試し打ち Arbitrum 候補 730・Polygon 290、sim_ok 0。担保 0 の借り手は skip_no_coll 81 で除外できた。次は担保の選び直し・半分返済の省略（P36 4 回目） |
 
 ## 有料 RPC（15:20 時点の判断：まだ契約しない）
 - 契約の条件（どれか1つを数字で満たしたら、改善ループがオーナーに提案する）：
