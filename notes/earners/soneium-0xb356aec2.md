@@ -1,4 +1,4 @@
-# soneium 0xb356aec22759c0b74b27c7a8bdf390bec1f000f7（scout: ds_scout_minor_liq_logs、2026-12-15 11:35 JST 更新）
+# soneium 0xb356aec22759c0b74b27c7a8bdf390bec1f000f7（scout: ds_scout_minor_liq_logs、2026-12-15 11:38 JST 更新）
 
 - 手口：Aave v2/v3 系 LiquidationCall(topic0 0xe413a321) の清算者。利益＝担保受取量×DefiLlama実価格−債務返済量×同実価格−実測ガス。実測 40 件・窓 10800 ブロック・24時間換算なし（呼び出し先 0xb356aec22759c0b74b27c7a8bdf390bec1f000f7）
 - 直近24時間：40 回、推定利益 0.0092 ドル、平均ガス代 0.003761 ドル
