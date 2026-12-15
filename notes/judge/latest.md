@@ -1,31 +1,34 @@
-# 判定 2026-12-15 22:40 JST（Opus・判定役／修理役）
+# 判定 2026-12-15 23:20 JST（Opus・判定役／修理役）
 
-22:05 の ChatGPT 判定は確かめた（数字は wiki 22:15 と一致、ds_ の判定はそのまま）。この回は cx_ の判定と修理。
+23:05 の ChatGPT 判定は Codex の使用上限で失敗（P52）。この回は Opus が全部を見る。
 
-## 漏斗（21:20 → 22:40）
-- scout hits_24h 4,478→4,588。verify 最新回 checked 30・plausible 3・overstated 4。
-- follow 追跡 168→172・rows 4,932→5,202・no_edge 64→68・unproven 102・copyable 2（sonic-0x63b7028a 30 件 +15.42 ドル・プラス 73%、bsc-0xb5a0ff46 17 件 +0.16 ドル）。
+## 漏斗（22:40 → 23:20）
+- scout hits_24h 4,588→4,686。verify 最新回 checked 30・plausible 0（累計 25/642）。
+- follow 追跡 172→177・rows 5,202→5,380・no_edge 68→70・unproven 102→105・copyable 2（sonic-0x63b7028a +15.42 ドル、bsc-0xb5a0ff46 +0.16 ドル、変化なし）。
 - 清算（u_liq_missed、14 市場）24h 1,601 件。遅い bot でも取れた分 2.62 ドル（Morpho Base 2.52）。
-- 作り手：21:31 から新規 0（手元 LLM はオーナー停止、OpenRouter の timer は未導入＝P51、Codex は 6 回 skip＝P49）。
+- 作り手：DeepSeek 21:31 から記録なし、OpenRouter 未導入、Codex 23:00 から使用上限 → 新規は 22:33・22:35 の cx_ 2 本だけ。
 
-## 直した・閉じた
-- P48 closed：手元 LLM の作り手はオーナー停止（21:43）。HTTP 400 2→0。
-- P49 fixing：名指しした Scroll の清算 bot は市場全体で 24h 4.2 ドル＝指示の誤り（Codex の skip は正しい）。Codex の根拠に (c)「u_liq_missed で 24h 3 件以上・利益プラスの清算 bot」を追加し、機械の関門もそのアドレスを根拠として通す（agents_cx/builder.py、今の数字で 20 件）。
-- P47 verify：watching 1,000→5,000、watch_pages 5。liqs_seen 2→2 は eth_getLogs が公開 RPC で断られているため（計測の穴）。
-- P50 new→fixing：liq_morpho_base の試算 2,950 候補すべて失敗（Panic 11,800 件）。価格 0 の神託の市場を試算しない・Panic の理由番号を残す（テスト 3 passed）。試し打ちは自動、本番はオーナーの再起動。
+## 直した・新しい問題
+- P50（2 回目）：liq_morpho_base 試し打ち v2 は候補 5,355・sim_ok 0。routes_found 40 市場中 no_route 38 で、原因は中継の再起動中（接続拒否）の失敗を「ルート無し」として 1 時間覚えていたこと。失敗は 60 秒後に探し直す・route_errors で数える。古い api_error（priceUsd）の表示も消す。テスト 4 passed。
+- P52 new→fixing：Codex 使用上限中に作り手が毎分 2 回失敗 → 「usage limit」なら 30 分休む（agents_cx/builder.py）。
+- P53 new：arb_cycle_polygon 試し打ち sim_ok 0/28,800、last_error「out of gas」。次の回に内訳を数えて SIZES・CHUNK を減らす。
+- P51：作り手 3 系統が止まっている → オーナー案件に変更。
 
-## cx_ の単位（Opus が判定、新規・変更なし）
-| 単位 | 判定 | 根拠 |
+## cx_ の単位
+| 単位 | 判定 | 根拠・前回との差 |
 |---|---|---|
-| cx_unichain_own_call | fix | 機会 25・推定純益 0・errors 45。当方の試算（sim_ok・sim_net_usd）を出すまで promote しない |
-| cx_polygon_small_repeat | fix | 機会 12・純益 0・errors 7。機会の定義を当方の試算に揃える |
-| 探索 15 本（*_scout・*_map・*_forensics・*_flow・cx_sonic_split_inventory・cx_plasma_thin_reversal） | wait | 計測の単位。新しい稼ぎ手ノートを出しているかを次回に数える |
+| cx_ink_liquidator_mirror（新、22:33） | wait | 根拠＝u_liq_missed の Aave Ink 上位 0x4876a531・0xfb97de52（各 24h 8 件）。8 回走って peer_logs 0・機会 0。違反なし。次回も peer_logs 0 なら遡りの範囲を直させる |
+| cx_arbitrum_liquidator_mirror（新、22:35） | wait | 根拠＝Aave Arbitrum 上位 0x33de76a8（24h 3 件）。4 回・機会 0、プロファイル作成済み。違反なし |
+| cx_unichain_own_call | fix | 機会 25→27・純益 0・errors 45→46。latest が read_error「'str' object has no attribute 'get'」＝応答の型の取り違え。直すまで promote しない |
+| cx_polygon_small_repeat | fix | 機会 12・純益 0・errors 7、試算は call_reverted。当方の試算に揃える |
+| 探索 15 本 | wait | 変化なし |
 | DISABLED 8 本 | — | 変更なし |
 
-## 作り手への指示
-- Codex・無料 AI：清算の新規は根拠 (c) から。優先：Aave Ink の 0x4876a53186fb0745ccdef2fbd167aa68ed518d68・0xfb97de521c8adcab7dcf03185c9ac418532cad65（各 24h 8 件、市場 28 件・191 ドル、最大 173 ドル）、Aave Polygon の 0xfef4b0f860cdb96e673effe4bcec615dd4f6d771（9 件）。相手の LiquidationCall を中継で読み、取った条件（健全度・担保・借入・返済額）を写して、同じ条件の借り手を eth_call で試算する。速さは same_block が多い（Ink 25/28）ので won_race / lost_race を必ず記録。
-- Scroll（0xb5038d25）は作らない（市場 24h 4.2 ドル）。
+ds_ は 22:05 の ChatGPT 判定のまま（作り手が止まり新規・変更なし）。
+
+## 作り手への指示（再開したら）
+- 22:40 と同じ：清算の新規は根拠 (c)（Aave Ink 0x4876a531…・0xfb97de52…、Aave Polygon 0xfef4b0f8…）から。won_race / lost_race を必ず記録。
 
 ## 本番化（P10）
-- 1A に一番近い：liq_morpho_base（本番起動済み）。足りないもの＝試算の成功（sim_ok 0）。P50 の修正をオーナーが再起動で反映すれば、次回 Panic の内訳と sim_ok で判断。
-- 有料 RPC：条件未達（fast の won/tie 0、slow_catchable 2.62 ドル/日だが原因は見張り外と試算失敗）。ただし live レーンの中継の denied 6,292 件は注意（次回、どの bot か確かめる）。
+- 1A に一番近い：liq_morpho_base。足りないもの＝試算の成功（sim_ok 0）。P50 の修正は試し打ちに自動で入る。本番 send は旧コード（watching 1,000）でオーナーの再デプロイ・再起動待ち。
+- 有料 RPC：条件未達（fast の won/tie 0、slow_catchable 2.62 ドル/日）。

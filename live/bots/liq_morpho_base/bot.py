@@ -369,8 +369,9 @@ class Bot:
                 break
             got = ((r.get("data") or {}).get("marketPositions") or {}).get("items", [])
             items += got
+            if page == 0:
+                self.s.pop("api_error", None)   # 12-15 23:20 Opus：古い api_error（priceUsd）が残り続けていた
             if len(got) < 1000:
-                self.s.pop("api_error", None)
                 break
         self.s["watch_pages"] = page + 1
         w = {}
@@ -461,10 +462,14 @@ class Bot:
         if m not in self.routes or now - self.routes_t.get(m, 0) > 3600:
             try:
                 self.routes[m] = find_routes(p[1], p[0])
+                self.routes_t[m] = now
             except Exception as e:  # noqa: BLE001
+                # 12-15 23:20 Opus：中継の再起動中（接続拒否）に「ルート無し」を 1 時間覚えていた（no_route 38/40）。
+                # 失敗は覚えず、60 秒後に探し直す。route_errors で数える。
                 self.s["route_error"] = str(e)[:120]
+                self.s["route_errors"] = self.s.get("route_errors", 0) + 1
                 self.routes[m] = []
-            self.routes_t[m] = now
+                self.routes_t[m] = now - 3600 + 60
             rs = self.s.setdefault("routes_found", {})
             rs["markets"] = len(self.routes)
             rs["no_route"] = sum(1 for r in self.routes.values() if not r)

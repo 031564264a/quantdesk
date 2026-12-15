@@ -228,7 +228,15 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
  "files":{"unit.py":"...","manifest.yaml":"..."},"note":"notes に残す markdown（仮説・測定方法・前後で比べる指標）"}"""
 
 
+COOL = ROOT / "agents_cx" / ".usage_cooldown"
+
+
 def main():
+    try:
+        if time.time() < float(COOL.read_text()):
+            return   # ChatGPT の使用上限で休み中（記録もしない）
+    except Exception:  # noqa: BLE001
+        pass
     if not GPT.codex_ready():
         print("Codex にログインしていない（qdbot で codex login --device-auth）")
         log({"at": jst(), "result": "not_ready", "reason": "codex_login"})   # 12-15 04:17 Opus：黙って止まらない
@@ -243,6 +251,8 @@ def main():
         out = GPT.parse_json(text)
     except Exception as e:  # noqa: BLE001
         log({"at": jst(), "error": f"{type(e).__name__}: {str(e)[:300]}"})
+        if "usage limit" in str(e):   # 12-15 23:20 Opus（P52）：上限中に毎分 2 回叩いていた。30 分休む
+            COOL.write_text(str(time.time() + 1800))
         return
     name = str(out.get("name", "")).strip()
     rec = {"at": jst(), "kind": out.get("kind"), "name": name, "why": out.get("why"), "evidence": out.get("earner_evidence")}
