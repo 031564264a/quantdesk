@@ -483,7 +483,7 @@ class Bot:
                     continue
                 self.tried[k] = now
                 try:
-                    self.fails[k] = 0 if self.handle(w, bs, coll, head) else self.fails.get(k, 0) + 1
+                    self.fails[k] = 0 if self.handle(w, bs, coll, head, now + BLOCK_BUDGET_SEC) else self.fails.get(k, 0) + 1
                 except Exception as e:  # noqa: BLE001
                     self.s["errors"] += 1
                     self.s["last_error"] = str(e)[:200]
@@ -511,7 +511,7 @@ class Bot:
             rs.insert(0, b)
         return rs
 
-    def simulate(self, w, bs, coll):
+    def simulate(self, w, bs, coll, deadline=None):
         p = self.params[w["market"]]
         mp = (p[0], p[1], p[2], p[3], p[4])
         dry = MODE != "send" or self.outdated
@@ -525,7 +525,13 @@ class Bot:
         best = None
         # 全量で桁あふれ（不良債権）になる借り手のため、半分・9 割も試す
         sizes = ((0, bs), (coll, 0), (0, bs // 2), (coll * 9 // 10, 0), (coll // 2, 0))
+        cut = False
         for route in routes:
+            # 12-16 03:20 Opus（P56 の 2 回目）：1 件の試算（最大 60 回の eth_call）が 30 秒前後かかり、時間枠 4 秒を
+            # 1 件目の中で使い切っていた（blocks 111／55 分）。時間枠を過ぎたら残りのルートは次の番に回す（sim_cut）。
+            if deadline is not None and time.time() > deadline and best is None:
+                cut = True
+                break
             for seized, shares in sizes:
                 if seized == 0 and shares == 0:
                     continue
@@ -546,6 +552,8 @@ class Bot:
                 if best is None or usd > best["profit_usd"]:
                     best = {"mp": mp, "seized": seized, "shares": shares, "route": route, "profit": profit,
                             "profit_usd": round(usd, 6)}
+        if cut:
+            self.s["sim_cut"] = self.s.get("sim_cut", 0) + 1
         if best is not None:
             self.best_route[w["market"]] = best["route"]
             kinds = self.s.setdefault("sim_ok_by_kind", {})
@@ -562,9 +570,9 @@ class Bot:
             tip = 0
         return base, base * 2 + tip, tip
 
-    def handle(self, w, bs, coll, head):
+    def handle(self, w, bs, coll, head, deadline=None):
         self.s["candidates"] += 1
-        best = self.simulate(w, bs, coll)
+        best = self.simulate(w, bs, coll, deadline)
         ev = {"block": head, "user": w["user"], "market": w["market"], "t": time.time(), "mode": MODE}
         if best is None:
             log_event({"event": "sim_revert", **ev})

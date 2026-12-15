@@ -131,13 +131,13 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-16 02:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-16 03:20） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定。hits_24h 4,700→4,639（流し見は回っている） |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | follow の追跡 181→184 人（unproven 110・no_edge 71・copyable 3＝sonic-0x63b7028a・bsc-0xb5a0ff46・hemi-0xe54d5ed3）。verify 累計 711・plausible 25、最新回 30 件で plausible 0 |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | follow rows 5,408→5,502。作り手：Codex は 01:57〜02:08 に skip 4（重複）、DeepSeek は 21:31 で止まったまま（P51：API 残高不足 402） |
-| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 新規の清算単位 cx_ 4 本（scroll・ink は「eth_getLogs requires an API key」、eth は「100 ブロック超」で失敗＝P55。02:20 中継で前者を直した） |
-| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | いちばんの差：liq_morpho_base 試し打ちが 55 分で 2 ブロックしか進まない（8,824→8,826、試算 1 件＝eth_call 最大 60 回を全員分まとめて撃つ）→ 他人の清算もほぼ読めない。02:20 1 ブロック 4 秒の時間枠・失敗の休み最大 1 時間（P56）。arb_cycle_polygon はまとまりの失敗 498/5,632（9%）で out of gas は解消、sim_ok 0/409,680 は損の一周（P53） |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定。hits_24h 4,639→4,636（流し見は回っている） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | follow の追跡 184→190 人（unproven 113・no_edge 75・copyable 2＝sonic-0x63b7028a・hemi-0xe54d5ed3（overstated））。verify 最新回 30 件は中継の再起動中で全部接続失敗（1 時間後にやり直す作り） |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | follow rows 5,502→5,555。作り手：Codex は 03:03〜03:14 に skip 4（清算の相手が既存単位と重なる）、DeepSeek は 21:31 で止まったまま（P51・P29b：API 残高） |
+| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 清算の cx_ 4 本：scroll の「API key」は中継の修正で消え、残りは単位側（address 無しの filter・500 ブロック上限）。u_liq_missed の遅くても取れた分は 24h 15.22 ドル（Morpho Base 15.12） |
+| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | いちばんの差：Morpho Base の取り残し 15.12 ドル/日 に対し、liq_morpho_base は試算 6,551 件すべて失敗（SwapShort 23,814 ほか、P50）かつブロックが 111／55 分しか進まない（P56）。03:20 試算の中でも時間枠で打ち切り。P50 は次の回、他人が取った 1 件の換金ルートを写す |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 5→6（11:20 cx_fantom_thin_recovery：まねる元が価格付き 26 件で −136 ドル）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計。ラベル付け（P44）のあとラベル別の歩留まりで測る |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |

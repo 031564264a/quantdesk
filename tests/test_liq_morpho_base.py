@@ -229,3 +229,21 @@ def test_logs_read_behind_head(monkeypatch):
     b.check_logs(110 + bot.LOG_LAG)
     assert asked[0]["fromBlock"] == hex(100) and asked[0]["toBlock"] == hex(110) and b.log_from == 111
     assert b.s["logs_calls"] == 1 and b.s["logs_nonempty"] == 0
+
+
+def test_simulate_stops_at_deadline(monkeypatch):
+    # 12-16 03:20 Opus（P56）：時間枠を過ぎたら残りのルートを試さない（1 件で 60 回の eth_call を撃ち切らない）
+    b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger_dl.json"), None)
+    mid = "0x" + "11" * 32
+    b.params[mid] = ("0x" + "44" * 20, "0x" + "55" * 20, "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
+    b.routes[mid], b.routes_t[mid] = [[("0x" + "66" * 20, 0, "0x" + "44" * 20)]] * 3, time.time()
+    n = []
+
+    def fake_call(*a, **k):
+        n.append(1)
+        raise RuntimeError("execution reverted")
+    monkeypatch.setattr(bot, "call", fake_call)
+    w = {"market": mid, "user": "0x000000000000000000000000000000000000beef", "ldec": 18, "lpx": 1.0}
+    assert b.simulate(w, 10 ** 18, 10 ** 18, deadline=time.time() - 1) is None
+    assert n == [] and b.s["sim_cut"] == 1
+    assert b.simulate(w, 10 ** 18, 10 ** 18) is None and len(n) == 15   # 時間枠なしなら全部（3 ルート×5 量）
