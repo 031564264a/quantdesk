@@ -1,18 +1,18 @@
 {
- "updated": 1797343112,
+ "updated": 1797344478,
  "model": "deepseek-r1:8b",
- "labeled_now": 10,
+ "labeled_now": 14,
  "errors": [
-  "cx_bsc_peer_flow: ValueError: bad_output",
-  "cx_bsc_thin_pool_backrun: ValueError: bad_output",
-  "cx_bsc_thin_pool_map: ValueError: bad_output",
-  "cx_eth_withdraw_forensics: ValueError: bad_output",
-  "cx_gnosis_pool_peer_forensics: ValueError: bad_output",
-  "cx_gnosis_predecessor_scout: ValueError: bad_output",
-  "cx_ink_liquidator_mirror: ValueError: bad_output",
-  "cx_optimism_pool_competitors: ValueError: bad_output",
-  "cx_soneium_thin_cycle_scout: ValueError: bad_output",
-  "cx_sonic_bridge_mint_flow: ValueError: bad_output"
+  "ds_liq_paper_emerging: ValueError: bad_output",
+  "ds_liq_paper_mode: ValueError: bad_output",
+  "ds_polygon_4356_owncall: ValueError: bad_output",
+  "ds_repeat_call_copy: ValueError: bad_output",
+  "ds_scout_bridge_lag_earners: ValueError: bad_output",
+  "ds_scout_bridge_mint_lag: ValueError: bad_output",
+  "ds_scout_bridge_mint_seller: ValueError: bad_output",
+  "ds_scout_bridged_lag_bsc_polygon: ValueError: bad_output",
+  "ds_scout_bridged_lag_ink_soneium: ValueError: bad_output",
+  "ds_scout_bridged_lag_l2: ValueError: bad_output"
  ],
  "units": {
   "cx_bsc_follow_replay": {
@@ -150,14 +150,14 @@
    "at": 1797343112
   },
   "cx_sonic_peer_router_scout": {
-   "type": "scout_only",
-   "persistence": "continuous",
+   "type": "liquidation",
+   "persistence": "unknown",
    "contract_state": "unknown",
-   "competitor": "none_seen",
-   "guarantor": "observe_only",
-   "mtime": 1797339603,
+   "competitor": "unknown",
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": false,
-   "at": 1797341404
+   "at": 1797343635
   },
   "cx_sonic_reverse_flow_scout": {
    "type": "scout_only",
@@ -280,84 +280,64 @@
    "at": 1797341588
   },
   "ds_scout_bridge_lag_earners": {
-   "type": "bridge_lag",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "present",
-   "guarantor": "observe_only",
-   "sha": "9530d3376e49",
-   "at": 1797333819,
-   "mtime": 1797332404
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797344098
   },
   "ds_scout_bridge_mint_lag": {
-   "type": "bridge_lag",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "present",
-   "guarantor": "observe_only",
-   "sha": "0de7d1c8dead",
-   "at": 1797333819,
-   "mtime": 1797332404
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797344145
   },
   "ds_scout_bridged_lag": {
-   "type": "scout_only",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "none_seen",
-   "guarantor": "atomic_revert",
-   "sha": "bd6820fbb426",
-   "at": 1797333819,
-   "mtime": 1797332404
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
+   "competitor": "unknown",
+   "guarantor": "unknown",
+   "mtime": 1797341403,
+   "disabled": false,
+   "at": 1797344265
   },
   "ds_scout_bridged_lag_bsc_polygon": {
-   "type": "bridge_lag",
-   "persistence": "slow_refill",
-   "contract_state": "active",
-   "competitor": "none_seen",
-   "guarantor": "observe_only",
-   "sha": "d623ad19a7cc",
-   "at": 1797333819,
-   "mtime": 1797332404
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797344312
   },
   "ds_scout_bridged_lag_celo_gnosis": {
-   "type": "scout_only",
-   "persistence": "slow_refill",
-   "contract_state": "active",
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
    "competitor": "unknown",
-   "guarantor": "observe_only",
-   "sha": "351925c1cbc0",
-   "at": 1797333819,
-   "mtime": 1797332404
+   "guarantor": "unknown",
+   "mtime": 1797341403,
+   "disabled": false,
+   "at": 1797344360
   },
   "ds_scout_bridged_lag_fantom_avalanche": {
-   "type": "bridge_lag",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "present",
-   "guarantor": "flashloan_revert",
-   "sha": "9d77f5d2a4cf",
-   "at": 1797333819,
-   "mtime": 1797332404
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
+   "competitor": "unknown",
+   "guarantor": "unknown",
+   "mtime": 1797341403,
+   "disabled": false,
+   "at": 1797344407
   },
   "ds_scout_bridged_lag_ink_soneium": {
-   "type": "scout_only",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "unknown",
-   "guarantor": "observe_only",
-   "sha": "1d9e12c38174",
-   "at": 1797333819,
-   "mtime": 1797332404
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797344455
   },
   "ds_scout_bridged_lag_l2": {
-   "type": "bridge_lag",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "unknown",
-   "guarantor": "atomic_revert",
-   "sha": "b3125b67bc7a",
-   "at": 1797333819,
-   "mtime": 1797332404
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797344478
   },
   "ds_scout_bridged_lag_linea": {
    "type": "bridge_lag",
@@ -640,144 +620,124 @@
    "at": 1797341571
   },
   "ds_liq_paper_emerging": {
-   "type": "liquidation",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "unknown",
-   "guarantor": "unknown",
-   "mtime": 1797332404,
-   "disabled": false,
-   "at": 1797337644
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797343681
   },
   "ds_liq_paper_mode": {
-   "type": "liquidation",
-   "persistence": "slow_refill",
-   "contract_state": "active",
-   "competitor": "unknown",
-   "guarantor": "atomic_revert",
-   "mtime": 1797332404,
-   "disabled": true,
-   "at": 1797337652
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797343728
   },
   "ds_polygon_4356_owncall": {
-   "type": "claim_or_dust",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "none_seen",
-   "guarantor": "own_funds",
-   "mtime": 1797332404,
-   "disabled": false,
-   "at": 1797337661
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797343741
   },
   "ds_repeat_call_bsc_0a0f": {
-   "type": "scout_only",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "unknown",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
-   "disabled": true,
-   "at": 1797337674
-  },
-  "ds_repeat_call_bsc_9f84": {
-   "type": "scout_only",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "unknown",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
-   "disabled": false,
-   "at": 1797337687
-  },
-  "ds_repeat_call_copy": {
-   "type": "other",
-   "persistence": "continuous",
+   "type": "liquidation",
+   "persistence": "unknown",
    "contract_state": "unknown",
    "competitor": "unknown",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
+   "guarantor": "unknown",
+   "mtime": 1797341403,
+   "disabled": true,
+   "at": 1797343789
+  },
+  "ds_repeat_call_bsc_9f84": {
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
+   "competitor": "unknown",
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": false,
-   "at": 1797337735
+   "at": 1797343804
+  },
+  "ds_repeat_call_copy": {
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797343817
   },
   "ds_repeat_call_polygon_131a": {
-   "type": "backrun",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "present",
+   "type": "scout_only",
+   "persistence": "unknown",
+   "contract_state": "unknown",
+   "competitor": "unknown",
    "guarantor": "unknown",
-   "mtime": 1797332404,
+   "mtime": 1797341403,
    "disabled": true,
-   "at": 1797337745
+   "at": 1797343864
   },
   "ds_repeat_call_polygon_afd2": {
-   "type": "other",
-   "persistence": "one_shot",
-   "contract_state": "active",
-   "competitor": "none_seen",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
+   "competitor": "unknown",
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": true,
-   "at": 1797337754
+   "at": 1797343881
   },
   "ds_repeat_call_sonic": {
-   "type": "scout_only",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "none_seen",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
+   "competitor": "unknown",
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": true,
-   "at": 1797337769
+   "at": 1797343923
   },
   "ds_scout_beefy_harvest_keepers": {
-   "type": "keeper_reward",
-   "persistence": "continuous",
-   "contract_state": "active",
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
    "competitor": "unknown",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": false,
-   "at": 1797337804
+   "at": 1797343970
   },
   "ds_scout_block_earners": {
-   "type": "scout_only",
-   "persistence": "continuous",
-   "contract_state": "active",
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
    "competitor": "unknown",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": false,
-   "at": 1797337867
+   "at": 1797343987
   },
   "ds_scout_blockwalk_blocked": {
-   "type": "scout_only",
-   "persistence": "slow_refill",
-   "contract_state": "active",
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
    "competitor": "unknown",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": false,
-   "at": 1797337883
+   "at": 1797344034
   },
   "ds_scout_bridge_ce_swaps": {
-   "type": "bridge_lag",
-   "persistence": "continuous",
-   "contract_state": "active",
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
    "competitor": "unknown",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": false,
-   "at": 1797337927
+   "at": 1797344082
   },
   "ds_scout_bridge_mint_seller": {
-   "type": "bridge_lag",
-   "persistence": "continuous",
-   "contract_state": "active",
-   "competitor": "none_seen",
-   "guarantor": "atomic_revert",
-   "mtime": 1797332404,
-   "disabled": false,
-   "at": 1797337935
+   "type": null,
+   "mtime": 1797341403,
+   "error": "bad_output",
+   "at": 1797344192
   },
   "ds_scout_cow_settlement": {
    "type": "scout_only",
@@ -870,14 +830,14 @@
    "at": 1797338181
   },
   "ds_scout_bridge_thin_swap_earners": {
-   "type": "scout_only",
-   "persistence": "one_shot",
-   "contract_state": "active",
-   "competitor": "none_seen",
-   "guarantor": "observe_only",
-   "mtime": 1797332404,
+   "type": "liquidation",
+   "persistence": "unknown",
+   "contract_state": "unknown",
+   "competitor": "unknown",
+   "guarantor": "unknown",
+   "mtime": 1797341403,
    "disabled": false,
-   "at": 1797338840
+   "at": 1797344240
   },
   "cx_arbitrum_liquidator_mirror": {
    "type": "liquidation",
