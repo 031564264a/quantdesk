@@ -1,0 +1,26 @@
+name: cx_soneium_thin_cycle_scout
+owner: earn/codex
+mode: paper
+category: scout
+template: thin-pool-backrun
+chain: soneium
+interval_sec: 900
+enabled: true
+evidence:
+  note: notes/earners/bsc-0x306cd1b6.md
+  earner: '0x306cd1b67f53b3ec51dabe461c1b7c219a951a3c'
+  target: '0xafce9b3e024bbcfa878fd0d2381bf9f50d98dfdc'
+  selectors: ['0x27772d13', '0xa5fdd7f6']
+  verdict: plausible
+  priced_txs: 19
+  positive_share: 0.263
+  edge: unproven
+source: notes/sources/nomipoyo.md
+strategy: historical_v2_two_pool_closed_cycle
+max_observed_input_usd: 300
+min_price_move_pct: 3
+recovery_window_blocks: 4
+max_rpc_calls_per_step: 24
+execution: disabled
+simulation: observation_only
+profit_accounting: excluded
