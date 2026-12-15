@@ -1,0 +1,13 @@
+name: ds_scout_sonic_63b7_competitors
+kind: scout
+chain: sonic
+interval_sec: 900
+enabled: true
+rpc_lane: research
+earner_evidence: 'notes/earners/sonic-0x63b7028a.md / 0x63b7028a28b04f5aedd1406718880177e695b220 / 0x5543c6176feb9b4b179078205d7c29eea2e2d695 の swap(selector 0xa026383e)'
+expectation:
+  target: 'selector 0xa026383e を同じ契約に送る競合を wash 出し、copyable を 1→2 人以上に増やす'
+  good_signal: '既知の 0x63b7028a 以外に、推定 +5 USD/24h 以上かつ positive な送信者が 1 人以上見つかる'
+  bad_signal: 'candidate_txs が 0、または全員の est_profit_usd_24h が 0 以下'
+  waiting_for: 'Sonic の V2/V3 Swap ログを topic1=router で絞り、selector 0xa026383e の tx の送信者別正味（llama 実価格・実測ガス）が集まること'
+  compare: 'notes/earners の copyable 人数（1→?）、ds_scout_sonic_63b7_competitors の earners 件数・est_net_usd・positive'
