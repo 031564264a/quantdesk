@@ -24,7 +24,7 @@ import requests
 from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
-INTERVAL_SEC = 300
+INTERVAL_SEC = 900   # 12-16 07:35：Moonwell Lending の TVL が 412 万ドルまで縮小（DefiLlama、12-10）。借り手探しを 30 日分さかのぼり終えるまで間隔を空けて様子を見る
 ENABLED = True
 NAME = "fb_liq_moonwell_base"
 CHAIN = "base"
