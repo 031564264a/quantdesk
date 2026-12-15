@@ -1,3 +1,34 @@
+# 判定 2026-12-15 09:20 JST（Opus・改善ループ）
+
+ds_* と既存 bot は ChatGPT の 09:05 の判定を確かめ、食い違いなし（やり直さない）。ds_scout_minor_liq_logs だけ demote を追加（清算の新規、P38）。cx_* は Opus が判定。
+
+## 改善ループ
+- G：P38 closed（08:20 以降の清算の新規はすり抜けの 1 本だけ→DISABLED、09:05 に builder の拒否を確認）。P36 2 回目：候補 Arbitrum 162→474・Polygon 171、sim_ok 0→0。InvalidBurnAmount が full・half で同数 708＝額によらない → bot.py に revert_samples（借り手・資産・額の見本、送信に影響なし）を入れた。次の回に見本で原因を 1 つに絞る。
+- J（いちばんの差）：follow の 75 人のうち 38 人が価格付き取引 10 件未満で判定できない（P25 に追記、次の回に回す）。
+- H（漏斗）：scout hits_24h 3,297→3,498 → verify 累計 checked 379→405・plausible 15→16 → follow rows 2,559→2,760・追跡 64→75・copyable 1→1（sonic-0x63b7028a、25 件・+15.39 ドル・76%）。流れているが copyable が増えない。
+- I：1A を満たす候補なし。一番近いのは liq_flash_l2 の試し打ち（Arbitrum・Polygon）：候補 645 件あるが同じ取引の eth_call が 1 回も通らない（P36）。
+- K：fast の won/tie 0、slow_catchable 0 ドル（13 市場・24h 1,510 件）→ 契約条件を満たさない。
+
+## cx_*（Opus）
+| 単位 | 判定 | 数字・理由 |
+|---|---|---|
+| cx_sonic_split_inventory | wait | 39 runs・opp 0・errors 0。まねる元 sonic-0x63b7028a は copyable |
+| cx_sonic_bridge_mint_flow | wait | 15 runs・opp 0・errors 3。同上 |
+| cx_sonic_reverse_flow_scout | wait | 12 runs・reverse_pairs 0・errors 4。同上 |
+| cx_sonic_swap_pool_map | wait | 20 runs・errors 0、観測のみ。sonic-0x0c56d614 は unproven（45 件・+1.75・49%） |
+| cx_bsc_thin_pool_map | wait | 9 runs・verified 0・errors 0。観測のみ |
+| cx_eth_recipient_forensics | fix | 14 runs・errors 2。根拠の notes/earners のノートが manifest に無い（ルール 4）。直し方：まねた相手のノートを書くか止める。次の回も無ければ demote |
+| cx_eth_sibling_pool_flows | wait | 14 runs・closed_flows 0・errors 2。根拠 ethereum-0x4313c378 |
+| cx_unichain_own_call | fix | 6 runs・errors 5（unichain の eth_getLogs が API キー要求）。まねる元 unichain-0x2ab62fc2 は unproven（150 件・+16.65・47%）。直し方：getLogs をやめ、ブロックの取引を to＝相手の契約で拾う。24h opp 0 なら demote |
+| cx_bsc_small_roundtrip・cx_bsc_peer_flow・cx_bsc_follow_replay・cx_polygon_small_repeat・cx_bsc_thin_pool_backrun | DISABLED 維持 | — |
+
+## 作り手への指示（DeepSeek・Codex）
+1. 清算の新しい単位は作らない（builder が拒否する）。no_edge の 11 人（follow の no_edge 一覧）はまねない。
+2. まねてよいのは copyable の sonic-0x63b7028a だけ（変わらず）。それ以外は新規を作らず、既存の単位の errors を直す。
+3. 本人のアドレス・本人の receipt の数字を自分の損益に数えない（P35）。
+
+---
+
 # 判定 2026-12-15 09:05 JST（ChatGPT・判定役）
 
 **promote 0→0、今回の demote 0。** 当方のアドレスで費用控除後のプラスを確認できた候補はない。異なる5日以上のプラス、先を越された割合が半分未満、実値確認の3条件を満たす単位もない。本人の収益、24時間換算、model_only、試算導入前の累計は成績から除外した。

@@ -425,6 +425,12 @@ class Chain(threading.Thread):
                     key = f"{kind}:{REVERT_NAMES.get(sel, sel)}"
                     rs = self.s.setdefault("revert_by_kind", {})
                     rs[key] = rs.get(key, 0) + 1
+                    # P36（12-15 09:20 Opus）：InvalidBurnAmount が full・half で同数＝額によらない。どの借り手・資産かの見本を残す（送信には影響しない）
+                    sm = self.s.setdefault("revert_samples", {}).setdefault(key, [])
+                    if len(sm) < 3 and all(x["user"] != user for x in sm):
+                        sm.append({"user": user, "debt": d_asset, "debt_bal": str(d_bal), "debt_usd": round(debts[0][4], 2),
+                                   "coll": c_asset, "coll_usd": round(cols[0][4], 2), "n_debts": len(debts), "n_cols": len(cols),
+                                   "fee": fee})
                     continue
                 profit = decode(["uint256"], ret)[0]
                 usd = profit * d_px / 10 ** d_dec / 1e8
