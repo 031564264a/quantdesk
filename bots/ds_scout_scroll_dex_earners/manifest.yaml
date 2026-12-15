@@ -1,0 +1,12 @@
+name: ds_scout_scroll_dex_earners
+kind: scout
+entry: unit.py
+interval_sec: 900
+description: "Scroll の DEX Swap 送信者を receipt の ERC20 純増×DefiLlama 実価格−送付ネイティブ−実測ガスで集計し、反復して純プラスのアドレスを探す scout"
+expectation:
+  hypothesis: "Scroll の DEX には、Swap ログの送信者として同じアドレスが繰り返しプラスになる主体がいる"
+  expected: "earners に count_24h >= 2 かつ est_profit_usd_24h > 0 のアドレスが 1 件以上出る"
+  good: "u_earner_verify が plausible 以上と判定する earners が 1 件以上"
+  bad: "3 回連続で tx_processed >= 5 かつ positive が 0（または priced_txs が 0）"
+  awaiting: "窓の重複で 24 時間分の観測が溜まり、同一アドレスの反復が確認できる"
+  compare: "chains.scroll.swap_logs / tx_unique / tx_processed / priced_txs、earners 件数、est_net_usd の前後"
