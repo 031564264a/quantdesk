@@ -1,0 +1,42 @@
+name: ds_scout_thin_backrun_arbitrum
+kind: scout
+template: thin-pool-backrun
+interval_sec: 900
+enabled: true
+rpc_lane: research
+chains: [arbitrum]
+external_apis: [coins.llama.fi]
+why: >-
+  Arbitrum は thin-pool-backrun の scout がまだ無い大手チェーンで、BSC の同一ブロック逆方向 Swap
+  （thin-pool backrun）と同じ型の稼ぎ手が未調査。research レーンで Swap V2/V3 ログとその tx の
+  receipt を読み、2 本目の送信者の ERC20 正味増減×DefiLlama 実価格−送付ネイティブ−実測ガスで
+  24 時間換算と実測の両方を出し、earners として返す。
+earner_evidence: >-
+  型の出典 notes/sources/nomipoyo.md（thin-pool-backrun、試験期限 2026-12-15 20:00）。
+  実在の稼ぎ手 notes/earners/bsc-0x29969301.md（BSC 0x2996930126840bdd0e89929d76e023dbc33fffa8、
+  同一ブロック・同一プールの逆方向 Swap、24h 4 回・推定 +88.87 ドル）、notes/earners/bsc-0x19454da6.md、
+  notes/earners/bsc-0x98dbea0f.md。bsc-0x306cd1b6 は u_earner_follow で net -336.49 ドル・unproven のため根拠から外す
+  （判定役 12-15 の指示 5）。
+expectation:
+  expected: >-
+    直近約 1,000 ブロック（約 4 分）で backrun_signals が 1 件以上、priced_txs が 5 件以上、
+    earners の上位に positive_share 0.5 以上の送信者が入る。
+  good_sign: >-
+    earners に count_24h >= 2 かつ est_profit_usd_24h > 0 の送信者が現れ、u_earner_verify で plausible 以上になる。
+  bad_sign: >-
+    3 回連続で swap_logs > 0 なのに backrun_signals = 0、または errors >= 2 が毎回、または timed_out が毎回。
+  waiting_for: >-
+    Arbitrum の大口スワップ歪み直後に同一ブロックで逆方向の Swap を入れている送信者の実測
+    （24 時間換算値と実測値を分けて記録）。
+  compare_metrics:
+    - backrun_signals / swap_logs
+    - priced_txs と missing_price_txs
+    - earners の count_window・est_profit_usd_window・positive_share
+    - errors・timed_out・elapsed_sec
+    - notes/earners の arbitrum 稼ぎ手数と u_earner_verify の plausible 数（前 0 → 後）
+  baseline:
+    arbitrum_thin_backrun_earners: 0
+    arbitrum_thin_backrun_scouts: 0
+stop_conditions: >-
+  backrun_signals が 3 回連続 0、または earners の positive_share が 3 回連続 0.3 未満かつ est_profit_usd_24h <= 0。
+legal: 読み取りのみ。署名・送金・割り込み（フロントラン・サンドイッチ）はしない。
