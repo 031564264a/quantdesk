@@ -1,0 +1,27 @@
+name: cx_fantom_thin_recovery
+kind: scout
+mode: paper
+enabled: true
+interval_sec: 900
+chain: fantom
+template: thin-pool-backrun
+source: notes/sources/nomipoyo.md
+earner_evidence:
+  note: notes/earners/bsc-0x306cd1b6.md
+  address: '0x306cd1b67f53b3ec51dabe461c1b7c219a951a3c'
+  destination: '0xafce9b3e024bbcfa878fd0d2381bf9f50d98dfdc'
+  function: 'swap(uint256,uint256,address,bytes)'
+  function_scope: pool
+  observed_selectors: ['0x27772d13', '0xc3c16ee4', '0xa5fdd7f6']
+  verdict: plausible
+  edge: unproven
+  priced_txs: 20
+  positive_share: 0.25
+strategy: historical_v2_distortion_recovery
+max_observed_input_usd: 300
+min_impact_pct: 3
+recovery_window_blocks: 5
+max_rpc_calls: 24
+own_simulation: unavailable_until_route_verified
+counts_peer_profit_as_own: false
+transaction_submission: false
