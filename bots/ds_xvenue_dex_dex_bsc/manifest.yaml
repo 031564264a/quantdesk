@@ -1,49 +1,43 @@
 name: ds_xvenue_dex_dex_bsc
-title: BSC V2 DEX 間の価格割れ（実価格・実測ガス・V2 定積式）
 kind: fix_unit
-template: cross-venue-split
 chain: bsc
-lane: paper
-interval_sec: 300
+interval_sec: 600
 enabled: true
-source: notes/sources/nomipoyo.md
-why: >
-  判定役（notes/judge/latest.md 12-15 11:20、item 4）の指摘どおり、ds_xvenue_dex_dex_bsc が
-  ネイティブ価格 0.0 の回に 0 ドルのガスで gaps を出していた。DefiLlama の実価格、対象プールの
-  直近 Swap の receipt.gasUsed（実測）、V2 の定積式（プール別手数料・価格影響）で往復を計算し、
-  価格やガスが取れない回は model_only に分けて opportunities から外し、欠損件数を残す。
-earner_evidence: >
-  notes/sources/nomipoyo.md（cross-venue-split 型）。実在の稼ぎ手アドレス・関数は未確認のため、
-  この単位は機会の計測のみで、模倣単位は作らない。
+exploration_only: true
+
+why: |
+  BSC の V2 フォーク間（PancakeSwap V2 / Biswap / ApeSwap）の価格差は、これまで model_only の
+  数字（固定ガス・固定サイズ）で機会として数えていた。判定役の指示（notes/judge/latest.md
+  2026-12-15 13:00、項目 7）に従い、同一ブロック・同一投入量の実測往復だけで数え直す。
+
+method: |
+  eth_blockNumber で固定したブロックで、各 factory.getPair(tokenA, tokenB) → pair.getReserves() を読み、
+  3 会場の価格と深さを取得。USDT/WBNB 建ての同一投入量（50 / 200 ドル）で「買い → 売り」の往復を
+  x*y=k（手数料 25 / 10 / 20 bps）で計算し、実測 eth_gasPrice × 300,000 gas × BNB 実価格（DefiLlama）を引く。
+  ガスや価格が取れない回は機会に数えない（model_only を作らない）。プラスが実測で出た時だけ opportunities。
+
+earner_evidence: |
+  この単位は「まねる新規」ではなく、判定役が名指しした探索単位の修正。採用根拠に稼ぎ手は置かない
+  （plausible を copyable と書かない）。参考: notes/earners/bsc-0x29969301.md は同一プール内の backrun で、
+  本単位の会場間（xvenue）とは別の手口。
+
 expectation:
-  before:
-    native_usd: 0.0
-    tokens_seen: 3
-    pairs_seen: 30
-    gaps: 0
-    opportunities: 0
-    est_net_usd: 0.0
-    positive: 0
-    errors: 0
-    missing_price_counter: なし
-    gas_usd_two_swaps: 0.0
-  expect:
-    native_usd: "> 0（WBNB の DefiLlama 実価格）"
-    candidates_price_missing: ">= 0 を毎回出して欠落を数える"
-    gas_unmeasured: ">= 0 を毎回出して実測できないプールを数える"
-    gaps: "プール別手数料・価格影響・実測ガスを引いた net_usd 付き"
-  good_sign:
-    - "native_usd > 0 のステップで gaps が 1 件以上"
-    - "opportunities と model_only が分離され、model_only を est_net_usd に混ぜない"
-    - "errors が 0 のまま"
-  bad_sign:
-    - "native_usd が 0.0 のまま（DefiLlama 取得失敗）"
-    - "gaps に gas_usd=0 の行が混じる"
-    - "errors が増え続ける"
-  waiting_for:
-    - "2〜3 runs 後：gaps の net_usd が正の機会が出るか、BSC の V2 間では手数料負けで 0 件か"
+  expected: |
+    主要 5 ペア・3 会場の同時点往復は、手数料・価格影響・ガスを足すとマイナスが主。
+    opportunities は 0 付近、verified_quotes は最大 60 件（5 ペア × 会場間 6 通り × 2 サイズ）。
+  good_sign: |
+    gas_price_gwei > 0 と実測 reserve で verified_quotes >= 30、model_only = 0、
+    candidates_price_missing = 0、gas_unmeasured = 0、errors 0。
+  bad_sign: |
+    errors が毎 run 増える / verified_quotes = 0（getPair・getReserves が通らない）/ gas_unmeasured > 0 が続く。
+  waiting_for: |
+    修正後 2〜3 runs の native_usd・candidates_price_missing・gas_unmeasured・model_only・
+    verified_quotes（実値確認件数）と opportunities・est_net_usd。
   compare_metrics:
-    - "native_usd（0.0 → >0）"
-    - "candidates_price_missing / gas_unmeasured（新規カウンタ）"
-    - "opportunities / est_net_usd / positive（0 → 実測値）"
-    - "gaps 件数と net_usd（0 件 → ?）"
+    - opportunities
+    - est_net_usd
+    - verified_quotes
+    - candidates_price_missing
+    - gas_unmeasured
+    - model_only
+    - native_usd
