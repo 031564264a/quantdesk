@@ -1,0 +1,47 @@
+name: fb_liq_moonwell_base
+author: builder/fable-5.2
+type: liquidation            # 清算（Compound v2 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # agents/templates/code/registry.json に Compound v2 型の型はまだ無い（liq_aave_fork は Aave 型だけ）
+chain: base
+runner_unit: true
+interval_sec: 300
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert     # 本番にするなら：利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+earner_evidence: >
+  Base の清算人 0xb28ffbd27f6284005c37c86d5c8a852dc69a3968（呼び出し先の契約 0xfd68f92b45b633bbe0f475294c1a86aecd62985a）。
+  Compound v2 型の LiquidateBorrow を繰り返す。notes/earners/base-0xb28ffbd2.md（ds_scout_leftover_cfork の自動記録、
+  12-15 08:10 JST）：直近 24 時間 1296 回・推定利益 82.4313 ドル・平均ガス代 0.05302 ドル、
+  証拠の取引 0xa3972d050e4c55adff0efccc47c073ee09ecdedf1fd4f34a6a16ff37bd3421d5。
+  ただし u_earner_verify の判定は thin（1 件の receipt では裏付けが薄い）で、24 時間の回数は窓の実測を引き伸ばした値。
+  関数は mToken.liquidateBorrow(borrower, repayAmount, mTokenCollateral)（notes/earners/base-0x704f3fb1.md：
+  Moonwell、2026 年 9 月の Base で 213 回・清算者 41、1 位 15%。Dune 8816397・8816439・8816471）。
+  同じ scout のノート base-0x7094b06e（呼び出し先 0xedc817a2…）・base-0x075a5571（呼び出し先 0x73902f61…）は mToken を直接呼ぶ清算人。
+not_duplicate: >
+  Moonwell（Compound v2 型）を自分で試算する単位は無い。あるのは他人の清算を数える scout（ds_scout_leftover_cfork・
+  ds_scout_liq_compound_l2）だけ。本番用の liq_flash_l2 は Aave v3 型、liq_morpho_base は Morpho Blue。
+simulates: >
+  CForkLiquidator.liquidate(src, mDebt, mColl, borrower, repay, route, minProfit)（contracts/src/CForkLiquidator.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。中身は「Morpho Blue の flashLoan（だめなら Aave v3 の
+  flashLoanSimple）で借りる → liquidateBorrow → 担保の mToken を redeem → Uniswap v3・Aerodrome などのプール直で借入の資産に替える →
+  返す」。戻り値の利益を Moonwell のオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.02 ドル）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった（中継に届かず、公開 RPC は安全の確認で止められた）。Comptroller のアドレス
+  0xfBb21d0380beE3312B33c4353c8936a0F13EF26C と、Moonwell の mWETH の redeem がネイティブで届く点は、サーバーでの最初の回で確かめる
+  （違えば fail_kind の market_config_bad・sim_revert_protocol に出る）。
+expectation:
+  expected: "shortfall のある借り手が見つかり、試算（eth_call）まで進む。多くは塵・不良債権で dust_skipped か sim_negative。急落時に sim_positive_step が立つ。"
+  good_signs:
+    - "markets が 10 以上、evidence_markets_match に 2 つとも出る（Comptroller と証拠の呼び出し先がつながる）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上（5 分おきでも他人より先にプラスを見ていた）"
+    - "earner_seen が増える（まねた相手が同じ市場で清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad（アドレス違い）"
+    - "rpc_range・rpc_denied が毎回（ログが読めず借り手が増えない）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（5 分おきでは間に合わない）"
+    - "revert_detail が LiquidateFailed・revert_no_data ばかり（契約か貸し手の想定違い）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
