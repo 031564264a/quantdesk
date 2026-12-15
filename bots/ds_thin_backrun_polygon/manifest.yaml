@@ -1,0 +1,13 @@
+name: ds_thin_backrun_polygon
+kind: unit
+enabled: true
+interval_sec: 600
+template: thin-pool-backrun
+source: "notes/sources/nomipoyo.md"
+earner_evidence: "notes/earners/avalanche-0xcf4a86b7.md（0xcf4a86b79cbc76dbcfc0d99f28396a57008ee231・呼び出し先 0xfae3f424a0a47706811521e3ee268f00cfb5c45e・同一ブロック同プール反対方向 Swap の 2 本目）; notes/earners/bsc-0x306cd1b6.md（0x306cd1b67f53b3ec51dabe461c1b7c219a951a3c・呼び出し先 0xafce9b3e024bbcfa878fd0d2381bf9f50d98dfdc・PancakeSwap V2 系プールの逆張り）"
+expectation:
+  expected: "Polygon の薄い V2/V3 プールで同一ブロック内に反対方向の Swap が続くバックラン機会が 24 時間に数件以上見つかり、推定純益（2 本目の実測 Swap 数量×DefiLlama 実価格−実測ガス−フラッシュローン手数料 0.05%）がプラスになる割合が 30% 以上。"
+  good: "latest.blocks_scanned > 0、opportunities > 0、positive > 0、errors が runs より少ない。"
+  bad: "opportunities = 0 が 24 時間続く／getLogs 失敗で blocks_scanned = 0 の回が続く／errors が runs を上回る。"
+  waiting_for: "notes/earners に Polygon の thin-pool backrun 稼ぎ手が追加されたら、その呼び出し先（プール）と呼び出し元アドレスを優先候補に足す。"
+  compare: "変更前：同型の ds_thin_backrun_avalanche・ds_thin_backrun_bsc_* の opportunities/24h と est_net_usd（12-15 09:20 時点）。変更後：ds_thin_backrun_polygon の opportunities/24h、positive_share、est_net_usd/機会、平均ガス、race_counts、blocks_scanned、errors、RPC 回数。"
