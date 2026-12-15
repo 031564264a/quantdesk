@@ -86,3 +86,4 @@
 - 23:15 新しい本番用 bot arb_cycle_polygon（ds_arb_paper_polygon の +15 ドルの往復などを根拠に、Aave のフラッシュローンで回す CycleArb）。Foundry 4・pytest 2。試し打ちは qd-sync が自動で有効化。
 - 23:20 仕分け：notes/2026-12-15-2320-deploy-all-triage.md（出せる 3・計算の誤り 2 系統・他人の利益 70・片側の見積もり 4・元手が要る 1・中身不明 2）。
 - 23:20 中継：公開ノードの「methods disabled on public tier」を提供元の都合として扱う（本番 liq_flash_l2 Base の見張り 0 人の原因）。
+- 23:30 ダッシュボードを 22:30 のデータで更新（本番 bot の表に Morpho・arb_cycle_polygon を追加、推定利益の表を「本番に出せるか」の仕分けに、bot の一覧・反応速度・データの時刻）。Aave 系・Morpho の paper の表（12-14 に止めた bot）、清算候補、稼ぎ手の検証・流し見は前の値のまま。
