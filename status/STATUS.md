@@ -1,4 +1,4 @@
-# STATUS（12-16 06:30 JST、tools/wiki_digest.py が 15 分ごとに作る。固定の文脈。3,000 字以内）
+# STATUS（12-16 06:45 JST、tools/wiki_digest.py が 15 分ごとに作る。固定の文脈。3,000 字以内）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,7 +8,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 7605・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 7992・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 16 → 同じ取引の試算プラス 0 → 本番 試算プラス 0・着地 0
@@ -21,17 +21,21 @@
 - aave_optimism：24h 6 件・純益 3.37 ドル・清算者 3・遅い割合 0.5
 
 ## 機会カード（cards.json）
-- needs_template 4, ready 3
+- covered 2, needs_template 4, ready 1
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
-- codex 12-16 06:09  skip cx_optimism_liquidator_mirror
+- qd-free-builder.timer active
+- card 12-16 06:31 codex pushed liq_aave_fork:aave_scroll
+- card 12-16 06:31 codex claimed liq_aave_fork:aave_optimism
+- card 12-16 06:31 codex pushed liq_aave_fork:aave_optimism
 - codex 12-16 06:20  skip cx_spark_ethereum_liquidator_mirror
 - codex 12-16 06:20  skip cx_spark_liquidator_mirror
-- free 12-15 21:30 local earners_recorded 
-- free 12-15 21:31 local HTTP 400 
+- codex 12-16 06:32  no_card 
 - free 12-16 06:22 openrouter:google no_card 
+- free 12-16 06:30 openrouter:google HTTP 429 
+- free 12-16 06:30 openrouter:google cardfill: HTTP 429 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P54 本番用 liq_morpho_base の試し打ちが他人の清算をほとんど見ていない（paper レーン 8,824 ブロックで 2 件、li（fixing 12-16）

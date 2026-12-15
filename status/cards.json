@@ -1,5 +1,5 @@
 {
- "updated": 1797370215,
+ "updated": 1797371115,
  "cards": [
   {
    "id": "liq_aave_fork:spark_ethereum",
@@ -42,13 +42,18 @@
      "bucket": "same_block"
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 0,
+    "pushed": 0,
+    "last": "HTTP 429"
+   },
    "live_allowed": false
   },
   {
    "id": "liq_aave_fork:aave_scroll",
    "template": "liq_aave_fork",
-   "status": "ready",
+   "status": "covered",
    "chain": "scroll",
    "market": "aave_scroll",
    "pool": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe",
@@ -85,13 +90,18 @@
      "bucket": ">300s"
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 0,
+    "pushed": 1,
+    "last": "pushed"
+   },
    "live_allowed": false
   },
   {
    "id": "liq_aave_fork:aave_optimism",
    "template": "liq_aave_fork",
-   "status": "ready",
+   "status": "covered",
    "chain": "optimism",
    "market": "aave_optimism",
    "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
@@ -129,7 +139,12 @@
      "bucket": "same_block"
     }
    ],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 0,
+    "pushed": 1,
+    "last": "pushed"
+   },
    "live_allowed": false
   },
   {
