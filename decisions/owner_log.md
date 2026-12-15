@@ -10,3 +10,8 @@
 | 2026-12-15 19:30 | 清算を禁止しない、記事どおりまねる。雛形があっても既存の利益が出ている bot をまねる | P38 の禁止を解除（DeepSeek・Codex の builder、objective）。new_unit はまねる相手のアドレスと証拠の取引を必須に |
 | 2026-12-15 19:34 | 利益を最優先。大手の活発な市場でも拾える利益は拾い切る | liq_flash_l2 の見送り判断を実ガスに・余裕 0.01、Morpho Base の本番用 bot（liq_morpho_base）を用意（デプロイ・起動はオーナー） |
 | 2026-12-15 19:46 | Morpho の本番 bot を動かす | オーナーが Base に MorphoLiquidator をデプロイ（0x44b58423…19c4）し、qd-live-liq-morpho-base を起動（gate 通過、active）。liq_flash_l2 も再起動（小口も拾う変更） |
+
+## 2026-12-15 20:58 DeepSeek（API）の課金をやめる
+- オーナー：「deepseek もうクレジット払いたくないから無料で bot 作成するようにして」「LLM じゃないほうの deepseek ね。LLM はこのまま進めて」
+- 対応：agents_ds/run_builder.sh を有料の DeepSeek API から手元 PC の Ollama（deepseek-r1:8b、config/local_llm.yaml）に切り替え。PC に届かなければ作らない（有料に戻さない）。
+  builder.py は /api/chat（num_ctx 24576、format json）に対応し、手元用に稼ぎ手の記録を 4 件に絞る。Codex の作り手（ChatGPT Plus の定額）はそのまま。

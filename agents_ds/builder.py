@@ -133,7 +133,8 @@ def template_text():
 
 
 def context():
-    earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-12:]
+    small = API.endswith("/api/chat")   # 手元の 8B は文脈が短いので、稼ぎ手の記録を新しい 4 件に絞る
+    earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-(4 if small else 12):]
     ds_units = sorted(d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir())
     board = read("runner/scoreboard_ds.json", 6000)
     judge = read("notes/judge/latest.md", 4000)
@@ -365,7 +366,7 @@ def new_slot():
 
 
 def main():
-    key = os.environ.get("DS_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
+    key = os.environ.get("DS_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "") or ("local" if API.endswith("/api/chat") else "")
     if not key:
         print("API キーがない（DS_API_KEY / DEEPSEEK_API_KEY）")
         return
@@ -379,7 +380,20 @@ def main():
     lock_text = ("今は直せない単位（直したばかりで成績表にまだ出ていない。選ぶと弾かれる）：" + ", ".join(locked) + "。") if locked else ""
     body = {"model": MODEL, "temperature": 0.3, "response_format": {"type": "json_object"}, "max_tokens": MAX_TOKENS,   # 19:40 に 16000 にしたら 19:51〜20:14 の 11 回すべて考える部分（reasoning_tokens）だけで 16000 を使い切り本文が空（JSON でない）→ 20:20 Opus 48000 に
             "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": context() + "\n\n# この回\n" + os.environ.get("DS_ROUND", "1/1") + " 回目。" + lock_text + ("この起動ではもう1つ直したので、この周は new_unit か new_scout を作る（fix_unit は弾かれる）。" if fixed_this_run and slot else "") + (("新規の枠：あり（この回は1つまで）。ただし判定役（notes/judge/latest.md）の『DeepSeek への指示』が最優先。判定が新規を止めていなければ、本物と確認済みの稼ぎ手か、まねるデータ（u_earner_follow）で取引10件以上・プラス7割以上の稼ぎ手の手口で new_unit を作る（同じ手口の単位が既にあれば、別のチェーン・別のプールへ広げる）。" if slot else "新規の枠：なし（" + why_no + "）。new_unit・new_scout は機械的に弾かれる。判定役の『DeepSeek への指示』にある fix_unit を1つ選ぶ。直すものが無ければ skip。") + "止めた単位（DISABLED）と同じ手口・同じ接頭辞の単位は作らない。")}]}
-    r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
+    if API.endswith("/api/chat"):
+        # 12-15 21:05 オーナー指示「DeepSeek（API）にもうクレジットを払いたくない。無料で bot を作る」：手元 PC の Ollama（無料）。
+        # OpenAI 互換の口では文脈長（num_ctx）を指定できず、既定の 4096 で指示が切れるので、Ollama 本来の /api/chat を使い、返事を同じ形に直す。
+        nb = {"model": MODEL, "messages": body["messages"], "stream": False, "format": "json", "keep_alive": "60m",
+              "options": {"num_ctx": int(os.environ.get("DS_NUM_CTX", "24576")), "temperature": 0.3,
+                          "num_predict": MAX_TOKENS}}
+        r = requests.post(API, json=nb, timeout=1500)
+        if r.status_code == 200:
+            jj = r.json()
+            r._content = json.dumps({"choices": [{"message": {"content": (jj.get("message") or {}).get("content", "")}}],
+                                     "usage": {"prompt_tokens": jj.get("prompt_eval_count"),
+                                               "completion_tokens": jj.get("eval_count")}}).encode()
+    else:
+        r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
         if r.status_code in (402, 429):
