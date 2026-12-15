@@ -1,0 +1,10 @@
+name: ds_scout_bridged_lag_linea
+template: bridged-asset-lag
+interval_sec: 600
+enabled: true
+expectation:
+  expected: "Linea の 0x0 mint ブリッジ資産を含む tx から、24時間換算でプラスの純益を出す送信者を1人以上見つける"
+  good_sign: "earners にプラスの est_profit_usd_24h が1件以上、priced_txs >= 1、errors == 0"
+  bad_sign: "minted_tokens が3回連続 0、または priced_txs が3回連続 0"
+  waiting_for: "Linea のブリッジ資産（0x0 mint）とその薄いプールでの反復取引"
+  compare_metrics: "minted_tokens、candidate_txs、priced_txs、earners 数、est_net_usd、errors"
