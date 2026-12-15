@@ -1,0 +1,21 @@
+name: cx_ink_liquidator_mirror
+kind: paper
+chain: ink
+market: aave_ink
+enabled: true
+interval_sec: 300
+strategy: liquidation
+evidence_source: u_liq_missed
+evidence_rule: c
+liquidators:
+  - '0x4876a53186fb0745ccdef2fbd167aa68ed518d68'
+  - '0xfb97de521c8adcab7dcf03185c9ac418532cad65'
+event: 'LiquidationCall(address,address,address,uint256,uint256,address,bool)'
+function: 'liquidationCall(address,address,address,uint256,bool)'
+execution: constructor_eth_call
+capital_cap_usd: 300
+minimum_net_usd: 0.01
+relay: http://127.0.0.1:8545/paper/ink
+signing: false
+broadcast: false
+validation_status: untested
