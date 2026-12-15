@@ -363,6 +363,10 @@ class Bot:
             p = self.params[m]
             if p[2] not in px:
                 continue
+            # 12-15 22:40 Opus（P50）：価格 0 の神託（作りかけ・偽の市場）では誰でも「清算できる」に見え、試算はゼロ割りで必ず失敗する
+            if px[p[2]] == 0:
+                self.s["skip_zero_price"] = self.s.get("skip_zero_price", 0) + 1
+                continue
             borrowed = to_assets(bs, *self.mkt[m])
             wait = min(RETRY_SEC * 2 ** self.fails.get(k, 0), RETRY_MAX_SEC)
             if liquidatable(borrowed, coll, px[p[2]], p[4]) and now - self.tried.get(k, 0) > wait:
@@ -385,7 +389,10 @@ class Bot:
                     ret = call(CONTRACT, data, frm=OWNER, override=override)
                 except RuntimeError as e:
                     self.s["sim_revert"] += 1
-                    kind = ("seize" if seized else "shares") + ":" + (str(e).split('"data": "')[1][:10] if '"data": "' in str(e) else str(e)[:60])
+                    # 12-15 22:40 Opus（P50）：Panic（0x4e487b71）は理由の番号（0x11 桁あふれ／0x12 ゼロ割り）まで残す
+                    dat = str(e).split('"data": "')[1].split('"')[0] if '"data": "' in str(e) else ""
+                    code = dat[:10] + ("/" + hex(int(dat[10:74], 16)) if dat.startswith("0x4e487b71") and len(dat) >= 74 else "")
+                    kind = ("seize" if seized else "shares") + ":" + (code or str(e)[:60])
                     rk = self.s.setdefault("revert_by_kind", {})
                     rk[kind] = rk.get(kind, 0) + 1
                     continue

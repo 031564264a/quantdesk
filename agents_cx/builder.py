@@ -94,6 +94,26 @@ def no_edge_notes():
         return []
 
 
+def liq_earners():
+    """12-15 22:40 Opus（P49）：u_liq_missed の 24 時間の清算で、3 件以上取って利益（ボーナス − ガス）がプラスの清算 bot。
+    清算 bot は u_earner_verify（流し見）に載らないので、ここを根拠 (c) にする。"""
+    try:
+        b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
+        s = (b.get("u_liq_missed", {}).get("latest") or {}).get("summary_24h", {})
+    except Exception:  # noqa: BLE001
+        return []
+    out = []
+    for m, x in s.items():
+        if (x.get("net_pos_usd") or 0) <= 0:
+            continue
+        for t in x.get("top_liquidators", []):
+            if t.get("count", 0) >= 3:
+                out.append({"market": m, "liquidator": t["addr"].lower(), "count_24h": t["count"],
+                            "market_count_24h": x.get("count"), "market_net_usd_24h": x.get("net_pos_usd"),
+                            "speed": x.get("speed")})
+    return out
+
+
 def follow_data():
     try:
         b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"]
@@ -178,6 +198,7 @@ def context():
         "# 稼いでいる相手の記録（notes/earners、新しい順に最大15件）\n" +
         "\n\n".join(f"## {f.name}\n{f.read_text()[:1500]}" for f in reversed(earners)),
         "# 既にある単位（同じ手口・同じ名前は作らない）\n" + ", ".join(units),
+        "# 清算で稼いでいる bot（u_liq_missed の 24 時間。根拠 (c)）\n" + json.dumps(liq_earners(), ensure_ascii=False)[:3000],
         "# 稼ぎ手ごとのまねるデータ（u_earner_follow：取引数・純益の中央値・プラスの割合・よく使うトークン・相手・関数・時間帯）\n" + follow_data(),
         "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 判定役の最新の判定（notes/judge/latest.md）\n" + read(ROOT / "notes" / "judge" / "latest.md", 3000),
@@ -193,6 +214,9 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
 1. 0→1 をしない。notes/earners の実在するノートの手口をまねる。根拠に使えるのは次のどちらか（19:40 追加：本物確認済みが 2 人だけで、毎回 skip になっていたため）：
    (a) u_earner_verify が plausible にしたノート
    (b) u_earner_follow の dataset で priced_txs が 10 以上かつ positive_share が 0.7 以上の稼ぎ手（実際の取引で繰り返しプラス）
+   (c) 清算のみ（12-15 22:40）：下の「清算で稼いでいる bot（u_liq_missed）」の liquidator（24h で 3 件以上・市場の利益がプラス）。
+       earner_evidence にその 0x… アドレス（40 桁）と市場を書き、unit はその相手の LiquidationCall（Morpho は Liquidate）のログを中継で読んで、
+       相手が取った条件（借り手の健全度・担保・借入・返済額・スワップの経路）を写し、同じ条件の借り手を当方が eth_call で試算する。
    既にある単位と同じ (呼び出し先, 関数, チェーン) は作らない。根拠のノート名・相手のアドレス・関数を earner_evidence に書く。根拠が無ければ kind を "skip" にする。
 2. 狙い（12-15 19:35 オーナー指示で更新）：清算も作ってよい（あいかわさんの収益の 65% は清算）。大手の Aave・Compound の活発な市場ではなく、旧世代・放置・競争の少ない市場（フォーク、小さいチェーン、古いバージョン）で実際に清算して稼いでいる bot をまねる。一回きりの機会も歓迎。
 3. bot は自己完結。他の bot や quantdesk を import しない。使える import は json, time, math, re, decimal, collections, itertools, functools, statistics, hashlib, typing, dataclasses, datetime, requests, eth_abi, Crypto.Hash だけ。
@@ -238,7 +262,8 @@ def main():
         problems.append("止めた単位と同じ手口")
     ev = json.dumps(out.get("earner_evidence") or "", ensure_ascii=False)
     known = [f.name for f in (ROOT / "notes" / "earners").glob("*.md")]
-    if not any(k in ev or k[:-3] in ev for k in known):
+    liq_ok = any(x["liquidator"] in ev.lower() for x in liq_earners())   # 根拠 (c)：清算で稼いでいる bot のアドレス
+    if not liq_ok and not any(k in ev or k[:-3] in ev for k in known):
         problems.append("0→1 禁止：根拠が notes/earners の実在ファイルを指していない")
     dead = no_edge_notes()   # 12-15 04:17 Opus（P33）：judge の古い数字ではなく、今の follow で no_edge の相手は根拠にしない
     hit = [k for k in dead if k in ev or k[:-3] in ev or k[:-3] in json.dumps(files, ensure_ascii=False)]
