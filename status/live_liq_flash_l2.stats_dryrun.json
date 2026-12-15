@@ -1,27 +1,27 @@
 {
  "polygon": {
-  "blocks": 31531,
-  "candidates": 261,
+  "blocks": 32077,
+  "candidates": 290,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 2088,
+  "sim_revert": 2320,
   "skipped": 0,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 293,
+  "errors": 294,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
   "watching": 48,
-  "borrowers": 46679,
-  "last_error": "{\"code\": -32000, \"message\": \"out of gas\"}",
-  "graph": "running",
+  "borrowers": 48984,
+  "last_error": "{\"code\": -32603, \"message\": \"Internal error\"}",
+  "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xb629b0e4\"}",
   "revert_by_kind": {
-   "full:nodata": 517,
-   "full:Error(string)": 114,
-   "half:MustNotLeaveDust": 1043,
-   "full:MustNotLeaveDust": 413,
+   "full:nodata": 580,
+   "full:Error(string)": 130,
+   "half:MustNotLeaveDust": 1159,
+   "full:MustNotLeaveDust": 450,
    "half:nodata": 1
   },
   "revert_samples": {
@@ -80,11 +80,11 @@
   }
  },
  "arbitrum": {
-  "blocks": 57866,
-  "candidates": 607,
+  "blocks": 58704,
+  "candidates": 649,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 4847,
+  "sim_revert": 5184,
   "skipped": 0,
   "sent": 0,
   "landed": 0,
@@ -92,17 +92,17 @@
   "errors": 8,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 106,
+  "watching": 135,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 40729,
+  "borrowers": 48318,
   "graph": "running",
-  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x2075cc10\"}",
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0xb629b0e4\"}",
   "revert_by_kind": {
-   "full:InvalidBurnAmount": 1132,
-   "half:InvalidBurnAmount": 1131,
-   "full:nodata": 333,
-   "full:Error(string)": 111,
-   "half:MustNotLeaveDust": 444
+   "full:InvalidBurnAmount": 1236,
+   "half:InvalidBurnAmount": 1236,
+   "full:nodata": 381,
+   "full:Error(string)": 127,
+   "half:MustNotLeaveDust": 508
   },
   "revert_samples": {
    "full:InvalidBurnAmount": [
@@ -130,11 +130,50 @@
      "n_cols": 1,
      "fee": 500
     }
+   ],
+   "full:nodata": [
+    {
+     "user": "0x9647793d5f9917098c66e7f629e28469f44cb9af",
+     "debt": "0xd22a58f79e9481d1a88e00c343885a588b34b68b",
+     "debt_bal": "91495",
+     "debt_usd": 982.55,
+     "coll": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+     "coll_usd": 1059.5,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": 500
+    }
+   ],
+   "full:Error(string)": [
+    {
+     "user": "0x9647793d5f9917098c66e7f629e28469f44cb9af",
+     "debt": "0xd22a58f79e9481d1a88e00c343885a588b34b68b",
+     "debt_bal": "91495",
+     "debt_usd": 982.55,
+     "coll": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+     "coll_usd": 1059.5,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": 10000
+    }
+   ],
+   "half:MustNotLeaveDust": [
+    {
+     "user": "0x9647793d5f9917098c66e7f629e28469f44cb9af",
+     "debt": "0xd22a58f79e9481d1a88e00c343885a588b34b68b",
+     "debt_bal": "91495",
+     "debt_usd": 982.55,
+     "coll": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+     "coll_usd": 1059.5,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": 500
+    }
    ]
   }
  },
  "base": {
-  "blocks": 63344,
+  "blocks": 64349,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -146,12 +185,12 @@
   "errors": 12,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 95,
+  "watching": 120,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 35415,
+  "borrowers": 41716,
   "graph": "running"
  },
- "updated": 1797297281,
+ "updated": 1797298181,
  "mode": "dryrun",
  "loss_today_usd": 0.0
 }

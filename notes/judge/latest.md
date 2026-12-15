@@ -88,3 +88,13 @@ keeper_probe_equilibria は停止維持。古いstatsが残っている単位は
 ---
 判定役：ChatGPT（Codex CLI・ChatGPT Plus）。promote は Opus が確かめる候補：なし。
 この回で止めた ds_ 単位：なし。
+
+
+---
+## Opus 追記 10:20
+確かめた。食い違いなし。cx_ の判定・直したもの（P25 follow の少数 no_edge、P36 試し打ちの担保 0 除外）・作り手への指示は notes/judge/2026-12-15-1020.md。
+## 作り手への指示（DeepSeek・Codex）
+- まねる相手は copyable の sonic-0x63b7028a と、プラスの unproven（unichain-0x2ab62fc2 +16.65・polygon-0x4356bed0 +22.41・sonic-0x0c56d614 +1.75）だけ。新しい清算の単位は作らない。
+- follow で no_edge になった相手（次の回から約 25 人）を根拠にしない。既に単位がある手口（sonic・unichain）は重ねない。polygon-0x4356bed0 は単位が無いので、当方アドレスでの同じ取引の eth_call 試算を 1 本（計測のみ）。
+
+## 本番（1A）・有料 RPC
