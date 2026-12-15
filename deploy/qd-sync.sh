@@ -78,6 +78,8 @@ if [ "$OLD" != "$NEW" ]; then
   # 取り込みで増えた bots/ds_* に qdbot（グループ）が state.json を書けるように、取り込み直後にも権限を付ける
   chmod -R g+rwX $R/bots $R/runner 2>/dev/null
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
+# 12-15 21:57：作り手の timer の間隔を変えたら、次の起動時刻を計算し直させる
+echo "$CHANGED" | grep -qE '^deploy/qd-(free|cx)-builder\.timer' && for t in qd-free-builder.timer qd-cx-builder.timer; do systemctl is-enabled -q $t && systemctl restart $t && echo "restarted $t"; done
 fi
 # 12-15 19:20 Opus：手元 PC の LLM（Tailscale）の url をオーナーが config/local_llm.yaml に書いたら、ラベル付けの timer を有効にする
 # 12-15 20:25：中身が変わったら置き直す（仕事を途切れなく振る worker に替えた）

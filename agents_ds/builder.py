@@ -401,6 +401,9 @@ def main():
         r = requests.post(API, headers={"Authorization": f"Bearer {key}"}, json=body, timeout=600)
     if r.status_code != 200:
         log({"at": jst(), "error": f"HTTP {r.status_code}", "body": r.text[:300]})
+        if r.status_code == 429 and LLM_NAME.startswith("openrouter"):
+            # 21:57：OpenRouter の無料枠（1 日 50 回）切れ。その UTC 日のあいだは run_builder.sh が OpenRouter を休む
+            Path("/tmp/qd-openrouter-limit").write_text(time.strftime("%Y-%m-%d", time.gmtime()))
         if r.status_code in (402, 429):
             # 05:55（P29）：残高切れ（402）・無料枠の回数切れ（429）では何周しても同じ。この起動は止める
             raise SystemExit(f"{LLM_NAME}: HTTP {r.status_code}")

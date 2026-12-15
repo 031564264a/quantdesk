@@ -21,7 +21,9 @@ case "${NAMES[$i]}" in
     # 12-15 21:51 オーナー指示「OpenRouter も bot 作成に参加」、21:52「複数の無料 AI が作るように。有名な無料 AI だけ」。
     # 有名どころ（DeepSeek・Meta Llama・Qwen・Google Gemma・OpenAI gpt-oss・Mistral）の無料（:free）モデルから、提供元ごとに1つ選び、回ごとに順番に使う。
     # 小さいモデル（〜8B・蒸留版）は使わない。無料枠は OpenRouter のアカウント全体で 1 日 50 回なので、30 分に 1 回・1 周だけ。
-    [ $(( 10#$(date +%M) / 10 % 3 )) -ne 0 ] && { echo "OpenRouter は 30 分に 1 回（無料枠 1 日 50 回）"; exit 0; }
+    # 21:57 オーナー「待っていないなら連続ですぐに」：間隔を空けずに続けて動かす。無料枠（1 日 50 回）を使い切ったら（HTTP 429）、
+    # builder.py が /tmp/qd-openrouter-limit に UTC の日付を書くので、その日（日本時間 9:00 まで）は OpenRouter を休む。
+    [ "$(cat /tmp/qd-openrouter-limit 2>/dev/null)" = "$(date -u +%F)" ] && { echo "OpenRouter の無料枠は今日（UTC）使い切った"; exit 0; }
     LIST=$(curl -s -m 15 https://openrouter.ai/api/v1/models | jq -r '
       [.data[] | select(.id|endswith(":free")) | .id
        | select(test("^(deepseek|meta-llama|qwen|google|openai|mistralai)/"))
@@ -29,7 +31,7 @@ case "${NAMES[$i]}" in
       | group_by(split("/")[0]) | map(.[0]) | .[]')
     mapfile -t ORM <<< "$LIST"
     if [ -n "${ORM[0]}" ]; then
-      DM=${ORM[$(( $(date +%s) / 1800 % ${#ORM[@]} ))]}
+      DM=${ORM[$(( $(date +%s) / 60 % ${#ORM[@]} ))]}   # 毎分の起動ごとに順番に交代
     else
       DM=deepseek/deepseek-chat:free
     fi
@@ -40,5 +42,5 @@ esac
 export DS_LLM_NAME="${NAMES[$i]}" DS_API_URL="${URLS[$i]}" DS_MODEL="${MODELS[$i]:-$DM}" DS_API_KEY="${KEYS[$i]}" DS_MAX_TOKENS="${MAXT[$i]}"
 export DS_ROUNDS=${DS_ROUNDS:-2}
 unset KEYS
-# DeepSeek の作り手と同じ作業ディレクトリで git を使うので、同時に動かないように同じロックを取る（最大 4 分待つ）
-exec flock -w 240 /tmp/qd-ds-builder.lock /home/ubuntu/qd/bin/python agents_ds/builder.py
+# 同じ作業ディレクトリで git を使うので同じロックを取る。21:57：毎分起動し、前の回が動いていれば待たずに抜ける（連続で回す）
+exec flock -n /tmp/qd-ds-builder.lock /home/ubuntu/qd/bin/python agents_ds/builder.py

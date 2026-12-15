@@ -1,8 +1,9 @@
 [Unit]
-Description=run the Codex earner three times an hour
+Description=run the builder back-to-back (every minute; skips while the previous run holds the lock)
 
 [Timer]
-OnCalendar=*:02/10
+# 12-15 21:57 オーナー「連続ですぐに」：毎分起動、前の回が動いていれば flock で抜ける
+OnCalendar=*:*:00
 Persistent=true
 
 [Install]
