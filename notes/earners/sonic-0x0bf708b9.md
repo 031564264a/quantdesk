@@ -1,4 +1,4 @@
-# sonic 0x0bf708b9ed1565fc23769b7e34fc8d2f9c45314a（scout: ds_scout_bridge_thin_swap_earners、2026-12-15 15:33 JST 更新）
+# sonic 0x0bf708b9ed1565fc23769b7e34fc8d2f9c45314a（scout: ds_scout_bridge_thin_swap_earners、2026-12-15 15:35 JST 更新）
 
 - 手口：Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネイティブ−実測ガス。観測窓 84105926-84106126 (200ブロック) の観測 2 回（24h換算なし）。呼び出し先 0xaa52bb8110fe38d0d2d2af0b85c3a3ee622ca455 selector 0x5023b4df（呼び出し先 0xaa52bb8110fe38d0d2d2af0b85c3a3ee622ca455）
 - 直近24時間：2 回、推定利益 0.051742 ドル、平均ガス代 0.00024 ドル
