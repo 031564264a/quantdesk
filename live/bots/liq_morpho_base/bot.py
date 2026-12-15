@@ -670,6 +670,40 @@ class Bot:
             self.s["liqs_watched" if hit else "liqs_unwatched"] += 1
             log_event({"event": "liq_by_other", "block": int(lg["blockNumber"], 16), "key": key, "watched": hit,
                        "we_tried": key in self.tried, "liquidator": "0x" + lg["topics"][2][-40:], "tx": lg["transactionHash"]})
+            self.copy_route(lg, mid)
+
+    def copy_route(self, lg, mid):
+        """12-16 04:20 Opus（P50 の 4 回目・手を変える）：自分の試算は sim_ok 0（SwapShort が最多）。他人が実際に取った清算の
+        receipt から、換金に使ったプール（Transfer・Approval・Morpho 以外のログを出した契約）と量を写す。
+        自分のルート候補にそのプールが入っているか（copied_pools_ours／copied_pools_missing）で、ルート探しの欠けを数える。"""
+        try:
+            rc = rpc("eth_getTransactionReceipt", [lg["transactionHash"]])
+        except Exception as e:  # noqa: BLE001
+            self.s["copy_errors"] = self.s.get("copy_errors", 0) + 1
+            self.s["copy_error"] = str(e)[:120]
+            return
+        if not isinstance(rc, dict):
+            return
+        skip = {MORPHO.lower()}
+        pools = []
+        for x in rc.get("logs", []):
+            a, t = x.get("address", "").lower(), (x.get("topics") or ["0x"])[0]
+            if a in skip or t[:10] in ("0xddf252ad", "0x8c5be1e5") or a in [p for p, _ in pools]:
+                continue
+            pools.append((a, t[:10]))
+        ours = {h[0].lower() for r in self.routes.get(mid, []) for h in r}
+        hit = [p for p, _ in pools if p in ours]
+        self.s["copied"] = self.s.get("copied", 0) + 1
+        self.s["copied_pools_ours"] = self.s.get("copied_pools_ours", 0) + len(hit)
+        self.s["copied_pools_missing"] = self.s.get("copied_pools_missing", 0) + len(pools) - len(hit)
+        d = lg.get("data", "0x")[2:]
+        amt = [int(d[i:i + 64], 16) for i in range(0, min(len(d), 192), 64)] if len(d) >= 192 else []
+        cp = self.s.setdefault("copied_routes", {})
+        cp[mid] = {"tx": lg["transactionHash"], "to": rc.get("to"), "pools": pools[:6], "in_ours": hit,
+                   "repaid": amt[0] if amt else None, "seized": amt[2] if amt else None, "gas_used": int(rc.get("gasUsed", "0x0"), 16)}
+        while len(cp) > HOT_MAX:
+            cp.pop(next(iter(cp)))
+        log_event({"event": "copy_route", "market": mid, **cp[mid]})
 
     def save(self):
         self.s["updated"] = int(time.time())

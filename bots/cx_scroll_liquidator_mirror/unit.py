@@ -20,6 +20,7 @@ LIQ = digest('LiquidationCall(address,address,address,uint256,uint256,address,bo
 BORROW = digest('Borrow(address,address,address,uint256,uint8,uint256,uint16)')
 SWAPS = {digest('Swap(address,uint256,uint256,uint256,uint256,address)'), digest('Swap(address,address,int256,int256,uint160,uint128,int24)')}
 TRANSFER = digest('Transfer(address,address,uint256)')
+POOL = '0x11fcfe756c05ad438e312a7fd934381537d3cffe'  # Aave v3 Scroll Pool
 
 
 def addr(topic):
@@ -81,7 +82,9 @@ def step(state: dict) -> dict:
             if cursor > safe or time.monotonic() > deadline - 24:
                 break
             end = min(safe, cursor + width - 1)
-            query = {'fromBlock': hex(cursor), 'toBlock': hex(end), 'topics': [[LIQ, BORROW]]}
+            # 12-16 04:20 Opus：Scroll の提供元は address の無い filter を断る（13/28 回「missing required field 'address'」）。
+            # 清算者 0xb5038d25 の呼び出し先＝Aave v3 Scroll Pool（u_liq_missed と同じ）に絞る。
+            query = {'address': POOL, 'fromBlock': hex(cursor), 'toBlock': hex(end), 'topics': [[LIQ, BORROW]]}
             try:
                 out['logs_calls'] += 1
                 logs = rpc('eth_getLogs', [query])

@@ -247,3 +247,26 @@ def test_simulate_stops_at_deadline(monkeypatch):
     assert b.simulate(w, 10 ** 18, 10 ** 18, deadline=time.time() - 1) is None
     assert n == [] and b.s["sim_cut"] == 1
     assert b.simulate(w, 10 ** 18, 10 ** 18) is None and len(n) == 15   # 時間枠なしなら全部（3 ルート×5 量）
+
+
+def test_copy_route_from_others_liquidation(monkeypatch):
+    # 12-16 04:20 Opus（P50）：他人の清算の receipt から換金のプールを写し、自分のルート候補と比べる
+    b = bot.Bot.__new__(bot.Bot)
+    b.s = {"liqs_seen": 0, "liqs_watched": 0, "liqs_unwatched": 0}
+    mid, ours, other = "0x" + "ab" * 32, "0x" + "66" * 20, "0x" + "77" * 20
+    b.routes = {mid: [[(ours, 0, "0x" + "44" * 20)]]}
+    d = "0x" + "".join(f"{v:064x}" for v in (5, 4, 9, 0, 0))
+    lg = {"transactionHash": "0xaa", "data": d}
+    rc = {"to": "0x" + "99" * 20, "gasUsed": "0x10", "logs": [
+        {"address": bot.MORPHO, "topics": ["0x1234"]},
+        {"address": "0x" + "88" * 20, "topics": ["0xddf252ad" + "0" * 56]},
+        {"address": ours, "topics": ["0xc42079f9" + "0" * 56]},
+        {"address": other, "topics": ["0xd78ad95f" + "0" * 56]}]}
+    monkeypatch.setattr(bot, "rpc", lambda *a, **k: rc)
+    ev = []
+    monkeypatch.setattr(bot, "log_event", ev.append)
+    b.copy_route(lg, mid)
+    c = b.s["copied_routes"][mid]
+    assert [p for p, _ in c["pools"]] == [ours, other] and c["in_ours"] == [ours]
+    assert c["repaid"] == 5 and c["seized"] == 9 and c["gas_used"] == 16
+    assert b.s["copied_pools_ours"] == 1 and b.s["copied_pools_missing"] == 1 and ev[0]["event"] == "copy_route"
