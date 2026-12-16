@@ -27,7 +27,7 @@ TARGET_TOP = 6
 MIN_COUNT = 2
 # 12-16 07:45 オーナー指示「Arbitrum・Ethereum・HyperEVM に絞る」：狙う市場とカード（作り手が当てはめるもの）はこの 3 チェーンだけ。
 # 市場の表そのものは全チェーンを載せる（比べるため）。外すときは空の集合にする。
-FOCUS_CHAINS = {"arbitrum", "ethereum", "hyperevm"}
+FOCUS_CHAINS = set()   # 12-16 19:13 オーナー指示「（あいかわさんと）全く同じようにして」：絞り込みを外す（あいかわさんは約 90 チェーン）
 
 
 def in_focus(chain):
@@ -328,6 +328,19 @@ def markets_md(rows):
     return "\n".join(out) + "\n"
 
 
+def protocols_md(sv):
+    lines = [f"# プロトコル調査表（DefiLlama の EVM、{jst()}）", "",
+             f"- プロトコル×チェーン {sv['protocol_chains']}・チェーン {sv['chains']}・調べた {sv['researched']}"
+             f"（件数 {sv['coverage_count']:.1%}・TVL {sv['coverage_tvl']:.1%}。あいかわさんは 2 日で TVL 98%・件数 43%）", "",
+             "## 次に深掘りする順（TVL の大きい未調査）", "| チェーン | プロトコル | 種類 | TVL（ドル） | 確かめること |", "|---|---|---|---|---|"]
+    for r in sv.get("queue", [])[:40]:
+        lines.append(f"| {r['chain']} | {r['protocol']} | {r['category']} | {r['tvl']:,} | {r['check']} |")
+    lines += ["", "## チェーン別（TVL 順）", "| チェーン | プロトコル | 調べた | 触らない |", "|---|---|---|---|"]
+    for c, v in list(sv.get("by_chain", {}).items())[:40]:
+        lines.append(f"| {c} | {v['protocols']} | {v['done']} | {v['no_touch']} |")
+    return "\n".join(lines) + "\n"
+
+
 def main():
     b = board()
     registry = load(ROOT / "agents" / "templates" / "code" / "registry.json", {}) or {}
@@ -340,6 +353,19 @@ def main():
     (ST / "cards.json").write_text(json.dumps({"updated": int(NOW), "cards": cds}, indent=1))
     (ST / "calibration.json").write_text(json.dumps(cal, indent=1, ensure_ascii=False))
     (ST / "STATUS.md").write_text(status_md(mrows, cds, cal))
+    # 12-16 19:20：あいかわさんと同じ形の調査表（DefiLlama 一巡）と毎日の日誌
+    sv = ((b.get("u_protocol_survey") or {}).get("latest") or {})
+    if sv.get("protocol_chains"):
+        (ST / "protocols.json").write_text(json.dumps(sv, indent=1, ensure_ascii=False))
+        (ST / "protocols.md").write_text(protocols_md(sv))
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("daily_report", Path(__file__).with_name("daily_report.py"))
+        dr = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(dr)
+        dr.report(ROOT, ST, b)
+    except Exception as e:  # noqa: BLE001
+        print("daily_report", e)
     print(f"markets {len(mrows)} (target {sum(r['target'] for r in mrows)}), cards {len(cds)}, groups {len(cal['groups'])}")
 
 
