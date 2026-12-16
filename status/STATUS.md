@@ -1,4 +1,4 @@
-# STATUS（12-17 08:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 08:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,8 +9,8 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 1893・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 20903・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 1980・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 20938・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 18 → 同じ取引の試算プラス 1 → 本番 試算プラス 0・着地 0
@@ -22,7 +22,7 @@
 - aave_base：点数 56.131・24h 28 件・純益 816.45 ドル・清算者 8・遅い割合 0.45
 - morpho_base：点数 46.787・24h 205 件・純益 14755.79 ドル・清算者 41・遅い割合 0.03
 - hyperlend_hyperevm：点数 40.581・24h 3 件・純益 283.12 ドル・清算者 3・遅い割合 0.33
-- aave_avalanche：点数 24.863・24h 4 件・純益 213.11 ドル・清算者 3・遅い割合 0.25
+- aave_arbitrum：点数 25.754・24h 18 件・純益 813.29 ドル・清算者 12・遅い割合 0.28
 
 ## 機会カード（cards.json）
 - blocked 16, covered 10, needs_template 8, ready 1
@@ -32,12 +32,13 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-17 07:22 codex claimed liq_aave_fork:aave_auto_bob_0x35b3f1
-- card 12-17 07:22 codex skip liq_aave_fork:aave_auto_bob_0x35b3f1
 - card 12-17 07:22 auto rejected liq_aave_fork:aave_auto_ethereum_0x2409a
-- codex 12-17 07:36  JSONDecodeError: Extra data: line 1 column 19463 (char 19462) 
+- card 12-17 08:17 codex claimed liq_aave_fork:aave_mantle
+- card 12-17 08:17 codex error liq_aave_fork:aave_mantle
 - codex 12-17 07:46  JSONDecodeError: Extra data: line 1 column 21422 (char 21421) 
 - codex 12-17 07:46  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 17th, 2026 2:39 AM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 17th,  
+- codex 12-17 08:17  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 17th, 2026 2:39 AM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 17th,  
 - free 12-16 09:00 openrouter:google no_card 
 - free 12-16 09:30 openrouter:google HTTP 429 
