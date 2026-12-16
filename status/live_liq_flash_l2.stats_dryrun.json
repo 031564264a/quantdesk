@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 106968,
+  "blocks": 107498,
   "candidates": 1190,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,12 +9,12 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 584,
+  "errors": 587,
   "sim_best_net_usd": null,
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "watching": 49,
   "borrowers": 52346,
-  "last_error": "{\"code\": -32000, \"message\": \"out of gas\"}",
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
   "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
@@ -81,29 +81,31 @@
   "skip_half_dust": 900
  },
  "arbitrum": {
-  "blocks": 122948,
-  "candidates": 6142,
+  "blocks": 123119,
+  "candidates": 6175,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 25639,
-  "skipped": 3013,
+  "sim_revert": 25819,
+  "skipped": 3029,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
   "errors": 42,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 197,
+  "watching": 200,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 70379,
+  "borrowers": 70375,
   "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
    "full:InvalidBurnAmount": 1236,
    "half:InvalidBurnAmount": 1236,
-   "full:nodata": 18299,
-   "full:Error(string)": 2600,
-   "half:MustNotLeaveDust": 572
+   "full:nodata": 18452,
+   "full:Error(string)": 2617,
+   "half:MustNotLeaveDust": 572,
+   "half:nodata": 9,
+   "half:Error(string)": 1
   },
   "revert_samples": {
    "full:InvalidBurnAmount": [
@@ -143,6 +145,17 @@
      "n_debts": 1,
      "n_cols": 1,
      "fee": 500
+    },
+    {
+     "user": "0xe38c63e23798b6894d98266e6ddbd0cbd5a6760a",
+     "debt": "0xd22a58f79e9481d1a88e00c343885a588b34b68b",
+     "debt_bal": "207950",
+     "debt_usd": 2225.27,
+     "coll": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+     "coll_usd": 2644.57,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": "direct:500"
     }
    ],
    "full:Error(string)": [
@@ -156,6 +169,17 @@
      "n_debts": 1,
      "n_cols": 1,
      "fee": 10000
+    },
+    {
+     "user": "0xe38c63e23798b6894d98266e6ddbd0cbd5a6760a",
+     "debt": "0xd22a58f79e9481d1a88e00c343885a588b34b68b",
+     "debt_bal": "207950",
+     "debt_usd": 2225.27,
+     "coll": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+     "coll_usd": 2644.57,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": "direct:10000"
     }
    ],
    "half:MustNotLeaveDust": [
@@ -170,13 +194,39 @@
      "n_cols": 1,
      "fee": 500
     }
+   ],
+   "half:nodata": [
+    {
+     "user": "0xe38c63e23798b6894d98266e6ddbd0cbd5a6760a",
+     "debt": "0xd22a58f79e9481d1a88e00c343885a588b34b68b",
+     "debt_bal": "207950",
+     "debt_usd": 2225.27,
+     "coll": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+     "coll_usd": 2644.57,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": "direct:500"
+    }
+   ],
+   "half:Error(string)": [
+    {
+     "user": "0xe38c63e23798b6894d98266e6ddbd0cbd5a6760a",
+     "debt": "0xd22a58f79e9481d1a88e00c343885a588b34b68b",
+     "debt_bal": "207950",
+     "debt_usd": 2225.27,
+     "coll": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+     "coll_usd": 2644.57,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": "direct:10000"
+    }
    ]
   },
-  "skip_no_coll": 3013,
-  "skip_half_dust": 2459
+  "skip_no_coll": 3029,
+  "skip_half_dust": 2475
  },
  "base": {
-  "blocks": 147444,
+  "blocks": 147751,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -185,19 +235,19 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 62,
+  "errors": 63,
   "sim_best_net_usd": null,
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "watching": 200,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 60838,
+  "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+  "borrowers": 60836,
   "graph": "done"
  },
- "updated": 1797430495,
+ "updated": 1797431395,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
-  "blocks": 27601,
+  "blocks": 28015,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -206,15 +256,15 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 52,
+  "errors": 53,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "backfill_error": "\"message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403\"",
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "borrowers": 0
  },
  "optimism": {
-  "blocks": 27469,
+  "blocks": 27872,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -228,29 +278,63 @@
   "graph": "no_key:ok",
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 262,
-  "watching": 1
+  "borrowers": 263,
+  "watching": 3
  },
  "ethereum": {
-  "blocks": 4542,
-  "candidates": 0,
+  "blocks": 4608,
+  "candidates": 1,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 0,
+  "sim_revert": 10,
   "skipped": 0,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 147,
+  "errors": 150,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 7192,
-  "watching": 26,
+  "borrowers": 7054,
+  "watching": 30,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "backfill_error": "\"method_not_supported\""
+  "backfill_error": "\"method_not_supported\"",
+  "skip_half_dust": 1,
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted: Too little received\", \"data\": \"0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000",
+  "revert_by_kind": {
+   "full:Error(string)": 7,
+   "full:nodata": 3
+  },
+  "revert_samples": {
+   "full:Error(string)": [
+    {
+     "user": "0xe0022f5f4b36babd3a4030a3c81f73497c6a2bab",
+     "debt": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "debt_bal": "228074280",
+     "debt_usd": 227.86,
+     "coll": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+     "coll_usd": 183.85,
+     "n_debts": 1,
+     "n_cols": 2,
+     "fee": "direct:500"
+    }
+   ],
+   "full:nodata": [
+    {
+     "user": "0xe0022f5f4b36babd3a4030a3c81f73497c6a2bab",
+     "debt": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+     "debt_bal": "228074280",
+     "debt_usd": 227.86,
+     "coll": "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+     "coll_usd": 183.85,
+     "n_debts": 1,
+     "n_cols": 2,
+     "fee": "direct:3000"
+    }
+   ]
+  }
  },
  "ethereum@spark_ethereum": {
-  "blocks": 4747,
+  "blocks": 4822,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -259,7 +343,7 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 157,
+  "errors": 163,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 272,
@@ -268,7 +352,7 @@
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
  },
  "bsc": {
-  "blocks": 58274,
+  "blocks": 58844,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -277,16 +361,16 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 25,
+  "errors": 27,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 223,
-  "watching": 3,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "borrowers": 228,
+  "watching": 5,
+  "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port="
  },
  "avalanche": {
-  "blocks": 32638,
+  "blocks": 33145,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -295,16 +379,16 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 39,
+  "errors": 41,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 325,
   "watching": 6,
-  "last_error": "{\"code\": -32010, \"message\": \"node is syncing; calls are temporarily unavailable\", \"data\": {\"reason\": \"node_syncing\", \"docs_url\": \"https://docs.blockvectra.com/en/errors/#node_syncing\", \"retryable\": tr",
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
   "backfill_error": "\"method_not_supported\""
  },
  "ethereum@ethereum_lido": {
-  "blocks": 4746,
+  "blocks": 4818,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -313,7 +397,7 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 182,
+  "errors": 184,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 39,
@@ -322,7 +406,7 @@
   "backfill_error": "\"method_not_supported\""
  },
  "ink": {
-  "blocks": 34080,
+  "blocks": 34628,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -336,7 +420,7 @@
   "graph": "no_key:ok",
   "backfill_error": "\"method_not_supported\"",
   "watching": 3,
-  "borrowers": 245,
+  "borrowers": 250,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
  }
 }
