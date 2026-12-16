@@ -1,0 +1,18 @@
+# AI の本番 bot の依頼を送る係（live/ai_live.py execute）。12-16 22:40 オーナー決定 A。
+# qd-sync が /etc/quantdesk/AUTO_RELEASE があるときだけ入れて起動し、無いときは止める。鍵は KMS の外に出ない（EC2 ロールで署名）。
+[Unit]
+Description=quantdesk AI live executor (sends intents of AI-built live bots after machine checks)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+Environment=AWS_REGION=us-east-1
+EnvironmentFile=/etc/quantdesk/liq_flash_l2.env
+ExecStart=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/ai_live.py execute
+Restart=on-failure
+RestartSec=60
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

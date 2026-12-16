@@ -1,0 +1,469 @@
+#!/usr/bin/env python3
+"""AI（Astra などの作り手）が作った本番用 bot を、機械の関門で調べてデプロイし、依頼を送る（12-16 22:35 オーナー決定 A）。
+
+あいかわさんと同じく「試算でプラスなら AI の bot をそのまま本番に出す」。ただし AI のコードには署名の鍵を触らせない：
+  - AI の単位（bots/cx_*/ など、qdbot で動き AWS に届かない）は、本番用の契約のソース live/Contract.sol と live/live.yaml を持ち、
+    step の戻り値に intents（依頼：{"chain", "data", "why"}）を書くだけ。宛先（to）は書けない。
+  - このプログラム（Opus が書いた固定のもの）が：
+      gate     … デプロイ前の機械の関門（ソースの静的検査・サーバーでのコンパイル・paper の試算のプラス・guarantor）
+      deploy   … 関門を通った単位の契約を、limits.yaml にあるチェーンにデプロイ（KMS で署名。1 日 3 回まで）
+      execute  … 依頼を調べて送る（宛先は自分がデプロイした契約だけ・value 0・選べる関数は live.yaml の entry だけ・
+                  直前の eth_call が成功・ガス代が x_per_tx_usd 以下・1 日の損失 n_daily_loss_usd 以下・停止スイッチ）
+  - 入口のスイッチ /etc/quantdesk/AUTO_RELEASE（オーナー）が無ければ何もしない。limits.yaml・入金・KILL はオーナーのまま。
+失っても上限は limits.yaml の範囲（合計 10 ドル）。契約は資金を持たない形（フラッシュローン、利益はその取引の中で owner へ）を関門で求める。
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone
+from pathlib import Path
+
+import requests
+from Crypto.Hash import keccak
+from eth_abi import encode
+
+ROOT = Path(__file__).resolve().parents[1]
+ETC = Path("/etc/quantdesk")
+SWITCH, KILL = ETC / "AUTO_RELEASE", ETC / "KILL"
+KMS_ENV = ETC / "liq_flash_l2.env"          # KMS_KEY_ID（キー ID は公開情報。鍵の値ではない）
+OWNER = os.environ.get("KMS_ADDRESS", "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3")
+RELAY = "http://127.0.0.1:8545/live/"
+HDR = {"X-QD-Caller": "ai_live", "X-QD-Fresh": "1"}
+REG = ROOT / "live" / "ai_deployed.json"     # {単位: {チェーン: 契約}}（このプログラムだけが書く）
+LEDGER = ROOT / "live" / "ai_ledger.json"
+OUT = ROOT / "wiki" / "status" / "ai_live.json"
+SB = [ROOT / "runner" / "scoreboard_ds.json", ROOT / "runner" / "scoreboard.json"]
+MAX_DEPLOYS_PER_DAY = 3
+INTENT_MAX_AGE = 180                          # 依頼が古すぎれば送らない（秒）
+SEND_GAP = 60                                 # 同じ単位の送信の間隔（秒）
+SOLC_VERSION = "0.8.24"
+GUARANTORS = {"atomic_revert", "flashloan_revert"}
+CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan",
+             "receiveFlashLoan", "uniswapV3FlashCallback", "onFlashLoan", "hook", "uniswapV2Call", "callFunction"}
+BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]
+
+
+def kec(b):
+    h = keccak.new(digest_bits=256)
+    h.update(b)
+    return h.digest()
+
+
+def jst(t=None):
+    return time.strftime("%Y-%m-%d %H:%M JST", time.gmtime((t or time.time()) + 9 * 3600))
+
+
+def load_limits():
+    out = {}
+    for line in (ROOT / "live" / "limits.yaml").read_text().splitlines():
+        line = line.split("#", 1)[0].strip()
+        if ":" not in line:
+            continue
+        k, v = line.split(":", 1)
+        v = v.strip()
+        if v.startswith("{"):
+            out[k.strip()] = {a.strip(): float(b) for a, b in (p.split(":") for p in v.strip("{}").split(",") if ":" in p)}
+        elif v:
+            try:
+                out[k.strip()] = float(v)
+            except ValueError:
+                out[k.strip()] = v
+    return out
+
+
+def load_yaml_flat(p):
+    out = {}
+    for line in Path(p).read_text().splitlines():
+        line = line.split("#", 1)[0].rstrip()
+        m = re.match(r"^(\w+):\s*(.*)$", line)
+        if m:
+            v = m.group(2).strip()
+            if v.startswith("["):
+                v = [x.strip().strip("'\"") for x in v.strip("[]").split(",") if x.strip()]
+            out[m.group(1)] = v
+    return out
+
+
+def jload(p, default):
+    try:
+        return json.loads(Path(p).read_text())
+    except Exception:  # noqa: BLE001
+        return default
+
+
+def jsave(p, d):
+    Path(p).parent.mkdir(parents=True, exist_ok=True)
+    Path(p).write_text(json.dumps(d, indent=1, ensure_ascii=False))
+
+
+def board():
+    b = {}
+    for f in SB:
+        b.update(jload(f, {}).get("board", {}))
+    return b
+
+
+def rpc(chain, method, params, timeout=15):
+    j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
+                      headers=HDR, timeout=timeout).json()
+    if "error" in j:
+        raise RuntimeError(json.dumps(j["error"])[:300])
+    return j["result"]
+
+
+# ---------------- 関門（デプロイ前） ----------------
+def strip_comments(src):
+    src = re.sub(r"/\*.*?\*/", "", src, flags=re.S)
+    return re.sub(r"//[^\n]*", "", src)
+
+
+def functions(src):
+    """(名前, 修飾子と本体の先頭) の一覧。external/public で view/pure でないもの。"""
+    out = []
+    for m in re.finditer(r"function\s+(\w+)\s*\(([^)]*)\)([^{;]*)\{", src):
+        name, mods = m.group(1), m.group(3)
+        if not re.search(r"\b(external|public)\b", mods) or re.search(r"\b(view|pure)\b", mods):
+            continue
+        depth, i = 1, m.end()
+        while i < len(src) and depth:          # 本体は対応する } まで（次の関数の require を数えない）
+            depth += {"{": 1, "}": -1}.get(src[i], 0)
+            i += 1
+        out.append((name, mods, src[m.end():i]))
+    return out
+
+
+def static_check(src, entry):
+    """ソースの静的検査。問題の一覧を返す（空なら通過）。"""
+    s = strip_comments(src)
+    probs = []
+    for pat in BANNED:
+        if re.search(pat, s):
+            probs.append(f"使えない書き方：{pat}")
+    if not re.search(r"constructor\s*\(\s*address\s+\w+", s):
+        probs.append("constructor の最初の引数が owner の address でない")
+    if "payable" in re.sub(r"address\s+payable", "", s) and not re.search(r"receive\s*\(\s*\)\s*external\s+payable\s*\{\s*\}", s):
+        probs.append("payable の関数がある（ETH を受けて持つ形は不可。空の receive だけ可）")
+    found_entry = False
+    for name, mods, body in functions(s):
+        guarded = "onlyOwner" in mods or re.search(r"require\s*\(\s*msg\.sender\s*==\s*owner", body) or \
+            re.search(r"if\s*\(\s*msg\.sender\s*!=\s*owner\s*\)\s*revert", body)
+        if name == entry:
+            found_entry = True
+        if name in CALLBACKS:
+            if not re.search(r"msg\.sender\s*(==|!=)", body):
+                probs.append(f"callback {name} が呼び出し元を確かめていない")
+            continue
+        if name in ("receive", "fallback"):
+            continue
+        if not guarded:
+            probs.append(f"{name} を owner 以外が呼べる")
+    if not found_entry:
+        probs.append(f"entry の関数 {entry} が external/public に無い")
+    if not re.search(r"\brevert\b|\brequire\s*\(", s):
+        probs.append("利益が無いときに取り消す（revert/require）が無い")
+    return probs
+
+
+def compile_src(src, name):
+    """サーバーでコンパイル（solcx）。(bytecode, abi) を返す。"""
+    import solcx
+    if SOLC_VERSION not in [str(v) for v in solcx.get_installed_solc_versions()]:
+        solcx.install_solc(SOLC_VERSION)
+    out = solcx.compile_source(src, output_values=["abi", "bin"], solc_version=SOLC_VERSION, optimize=True, optimize_runs=200)
+    cands = {k.split(":")[-1]: v for k, v in out.items()}
+    c = cands.get(name) or max(cands.values(), key=lambda v: len(v["bin"]))
+    return c["bin"], c["abi"]
+
+
+def gate(unit, b=None):
+    """単位を本番に出してよいか。(ok, 問題の一覧, 設定) を返す。"""
+    d = ROOT / "bots" / unit / "live"
+    probs = []
+    if not (d / "Contract.sol").exists() or not (d / "live.yaml").exists():
+        return False, ["live/Contract.sol と live/live.yaml が無い"], None
+    if (ROOT / "bots" / unit / "DISABLED").exists():
+        return False, ["単位が止まっている"], None
+    cfg = load_yaml_flat(d / "live.yaml")
+    if cfg.get("guarantor") not in GUARANTORS:
+        probs.append(f"guarantor が {sorted(GUARANTORS)} でない")
+    entry = cfg.get("entry", "")
+    if not re.fullmatch(r"\w+", entry or ""):
+        probs.append("live.yaml に entry（送る関数の名前）が無い")
+    chains = cfg.get("chains") or []
+    if not isinstance(chains, list) or not chains:
+        probs.append("live.yaml に chains が無い")
+    for k in [k for k in cfg if k.startswith("args_")]:
+        for a in cfg[k] if isinstance(cfg[k], list) else [cfg[k]]:
+            if not re.fullmatch(r"0x[0-9a-fA-F]{40}", a):
+                probs.append(f"{k} の {a} がアドレスでない")
+    src = (d / "Contract.sol").read_text()
+    probs += static_check(src, entry)
+    v = (b or board()).get(unit) or {}
+    tot = v.get("totals") or {}
+    if (tot.get("positive_verified") or 0) < 1 and (tot.get("positive") or 0) < 1:
+        probs.append("paper の試算でプラスが 1 回も無い")
+    return not probs, probs, {**cfg, "src": src}
+
+
+# ---------------- 署名（KMS。鍵の値は KMS の外に出ない） ----------------
+SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
+
+
+def der_to_rs(der):
+    i = 2 if der[1] < 0x80 else 2 + (der[1] & 0x7F)
+    lr = der[i + 1]
+    r = int.from_bytes(der[i + 2:i + 2 + lr], "big")
+    j = i + 2 + lr
+    ls = der[j + 1]
+    s = int.from_bytes(der[j + 2:j + 2 + ls], "big")
+    return r, (SECP_N - s if s > SECP_N // 2 else s)
+
+
+class KmsSigner:
+    def __init__(self, key_id):
+        import boto3
+        self.kms = boto3.client("kms", region_name=os.environ.get("AWS_REGION", "us-east-1"))
+        self.key_id = key_id
+
+    def sign_digest(self, digest):
+        from eth_keys import keys
+        der = self.kms.sign(KeyId=self.key_id, Message=digest, MessageType="DIGEST", SigningAlgorithm="ECDSA_SHA_256")["Signature"]
+        r, s = der_to_rs(der)
+        for v in (0, 1):
+            try:
+                if keys.Signature(vrs=(v, r, s)).recover_public_key_from_msg_hash(digest).to_checksum_address().lower() == OWNER.lower():
+                    return v, r, s
+            except Exception:  # noqa: BLE001
+                continue
+        raise ValueError("署名が KMS のアドレスと合わない")
+
+
+def send_tx(chain, signer, to, data, gas, max_fee, tip):
+    import rlp
+    nonce = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16)
+    cid = int(rpc(chain, "eth_chainId", []), 16)
+    f = [cid, nonce, tip, max_fee, gas, bytes.fromhex(to[2:]) if to else b"", 0, bytes.fromhex(data[2:]), []]
+    digest = kec(b"\x02" + rlp.encode(f))
+    v, r, s = signer.sign_digest(digest)
+    return rpc(chain, "eth_sendRawTransaction", ["0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()])
+
+
+def wait_receipt(chain, h, tries=60):
+    for _ in range(tries):
+        time.sleep(2)
+        rec = rpc(chain, "eth_getTransactionReceipt", [h])
+        if rec:
+            return rec
+    return None
+
+
+def native_usd(chain):
+    cg = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
+          "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network"}.get(chain, "ethereum")
+    try:
+        return requests.get(f"https://coins.llama.fi/prices/current/coingecko:{cg}", timeout=20).json()["coins"][f"coingecko:{cg}"]["price"]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def fees(chain, limits):
+    blk = rpc(chain, "eth_getBlockByNumber", ["latest", False])
+    base = int(blk.get("baseFeePerGas") or "0x0", 16)
+    try:
+        tip = int(rpc(chain, "eth_maxPriorityFeePerGas", []), 16)
+    except RuntimeError:
+        tip = 0
+    cap = int(limits.get("max_gas_gwei", {}).get(chain, 0) * 1e9)
+    return min(base * 2 + tip, cap), min(tip, cap), cap
+
+
+def ledger():
+    d = jload(LEDGER, {})
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return d, d.setdefault(day, {"loss_usd": 0.0, "sent": 0, "deploys": 0})
+
+
+def ready(report):
+    if not SWITCH.exists() or KILL.exists():
+        report["note"] = "入口のスイッチ /etc/quantdesk/AUTO_RELEASE が無いか、停止スイッチがある。何もしない"
+        return None
+    if os.environ.get("KMS_KEY_ID"):          # systemd の EnvironmentFile か qd-sync が渡す（ubuntu はファイルを読めないことがある）
+        return os.environ["KMS_KEY_ID"]
+    env = {}
+    try:
+        lines = KMS_ENV.read_text().splitlines() if KMS_ENV.exists() else []
+    except OSError:
+        lines = []
+    for line in lines:
+        if "=" in line and not line.startswith("#"):
+            k, v = line.split("=", 1)
+            env[k.strip()] = v.strip()
+    if not env.get("KMS_KEY_ID"):
+        report["note"] = "KMS_KEY_ID が無い"
+        return None
+    return env["KMS_KEY_ID"]
+
+
+# ---------------- デプロイ ----------------
+def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
+    report = {"updated": jst(), "mode": "deploy", "units": {}}
+    key = ready(report)
+    if not key:
+        return finish(report)
+    limits = load_limits()
+    reg = jload(REG, {})
+    led, today = ledger()
+    b = board()
+    signer = None
+    for d in sorted((ROOT / "bots").glob("*/live/live.yaml")):
+        unit = d.parent.parent.name
+        ok, probs, cfg = gate(unit, b)
+        if not ok:
+            report["units"][unit] = {"gate": probs[:6]}
+            continue
+        for chain in cfg["chains"]:
+            if reg.get(unit, {}).get(chain):
+                continue
+            if limits.get("max_gas_gwei", {}).get(chain, 0) <= 0:
+                report["units"].setdefault(unit, {})[chain] = "limits_missing"
+                continue
+            if today["deploys"] >= MAX_DEPLOYS_PER_DAY:
+                report["units"].setdefault(unit, {})[chain] = "daily_cap"
+                continue
+            try:
+                bytecode, _abi = compile_fn(cfg["src"], cfg.get("contract", "Contract"))
+                args = [OWNER] + (cfg.get(f"args_{chain}") or [])
+                code = "0x" + bytecode + encode(["address"] * len(args), args).hex()
+                gas = int(int(rpc(chain, "eth_estimateGas", [{"from": OWNER, "data": code}]), 16) * 1.2)
+                max_fee, tip, _ = fees(chain, limits)
+                npx = native_usd(chain) or 0
+                cost = gas * max_fee / 1e18 * npx
+                bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16) * npx / 1e18
+                if not npx or cost > limits.get("x_per_tx_usd", 0) * 2 or today["loss_usd"] + cost > limits.get("n_daily_loss_usd", 0):
+                    report["units"].setdefault(unit, {})[chain] = f"cost_over_limit（見積もり ${cost:.4f}）"
+                    continue
+                if bal < cost * 1.5:
+                    report["units"].setdefault(unit, {})[chain] = f"deposit_needed（残高 ${bal:.4f}）"
+                    continue
+                signer = signer or signer_cls(key)
+                h = send_tx(chain, signer, None, code, gas, max_fee, tip)
+                rec = wait_receipt(chain, h)
+                today["deploys"] += 1
+                today["loss_usd"] = round(today["loss_usd"] + cost, 6)
+                if not rec or rec.get("status") != "0x1" or not rec.get("contractAddress"):
+                    report["units"].setdefault(unit, {})[chain] = f"deploy_failed {h}"
+                    continue
+                reg.setdefault(unit, {})[chain] = rec["contractAddress"]
+                report["units"].setdefault(unit, {})[chain] = f"deployed {rec['contractAddress']}"
+            except Exception as e:  # noqa: BLE001
+                report["units"].setdefault(unit, {})[chain] = f"error {str(e)[:160]}"
+    jsave(REG, reg)
+    jsave(LEDGER, led)
+    return finish(report)
+
+
+# ---------------- 依頼を送る ----------------
+def selector_of(abi_or_src, entry):
+    m = re.search(rf"function\s+{entry}\s*\(([^)]*)\)", strip_comments(abi_or_src))
+    if not m:
+        return None
+    types = [re.split(r"\s+", a.strip())[0] for a in m.group(1).split(",") if a.strip()]
+    return "0x" + kec(f"{entry}({','.join(types)})".encode()).hex()[:8]
+
+
+def execute(signer_cls=KmsSigner, now=None):
+    now = now or time.time()
+    report = {"updated": jst(now), "mode": "execute", "sent": [], "skipped": {}}
+    key = ready(report)
+    if not key:
+        return finish(report, OUT.with_name("ai_live_exec.json"))
+    limits = load_limits()
+    reg = jload(REG, {})
+    led, today = ledger()
+    state = led.setdefault("_last_send", {})
+    seen = led.setdefault("_sent_hashes", [])           # 同じ依頼を 2 度送らない
+    b = board()
+    signer = None
+    for unit, chains in reg.items():
+        v = b.get(unit) or {}
+        latest = v.get("latest") or {}
+        ok, probs, cfg = gate(unit, b)
+        if not ok:
+            report["skipped"][unit] = "gate: " + "; ".join(probs[:3])
+            continue
+        if now - float(v.get("last_ok") or 0) > INTENT_MAX_AGE:
+            continue
+        if now - state.get(unit, 0) < SEND_GAP:
+            continue
+        sel = selector_of(cfg["src"], cfg["entry"])
+        for it in (latest.get("intents") or [])[:3]:
+            chain, data = str(it.get("chain", "")), str(it.get("data", ""))
+            to = chains.get(chain)
+            why = None
+            if not to:
+                why = "その単位のそのチェーンに契約が無い"
+            elif not re.fullmatch(r"0x[0-9a-fA-F]+", data) or not sel or data[:10].lower() != sel:
+                why = "関数が live.yaml の entry でない"
+            hk = kec(f"{unit}|{chain}|{data}|{v.get('last_ok')}".encode()).hex()[:16]
+            if not why and hk in seen:
+                why = "送り済みの依頼"
+            if why:
+                report["skipped"][f"{unit}@{chain}"] = why
+                continue
+            try:
+                rpc(chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
+                gas = int(int(rpc(chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}]), 16) * 1.2)
+                max_fee, tip, cap = fees(chain, limits)
+                npx = native_usd(chain) or 0
+                cost = gas * max_fee / 1e18 * npx
+                if KILL.exists() or not cap or not npx:
+                    why = "kill・ガスの上限・価格"
+                elif cost > limits.get("x_per_tx_usd", 0):
+                    why = f"ガス代の上限 ${cost:.4f}"
+                elif today["loss_usd"] + cost > limits.get("n_daily_loss_usd", 0):
+                    why = "1 日の損失の上限"
+                if why:
+                    report["skipped"][f"{unit}@{chain}"] = why
+                    continue
+                signer = signer or signer_cls(key)
+                h = send_tx(chain, signer, to, data, gas, max_fee, tip)
+                state[unit] = now
+                seen.append(hk)
+                del seen[:-500]
+                rec = wait_receipt(chain, h, 30)
+                used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx if rec else cost
+                today["loss_usd"] = round(today["loss_usd"] + used, 6)
+                today["sent"] += 1
+                report["sent"].append({"unit": unit, "chain": chain, "tx": h, "status": rec and rec.get("status"),
+                                       "gas_usd": round(used, 4), "why": str(it.get("why", ""))[:120]})
+            except Exception as e:  # noqa: BLE001
+                report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:120]}"
+    jsave(LEDGER, led)
+    return finish(report, OUT.with_name("ai_live_exec.json"))
+
+
+def finish(report, out=OUT):
+    try:
+        jsave(out, report)
+    except Exception:  # noqa: BLE001
+        pass
+    print(json.dumps(report, ensure_ascii=False)[:600])
+    return report
+
+
+if __name__ == "__main__":
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "deploy"
+    if cmd == "deploy":
+        deploy()
+    elif cmd == "execute":
+        while True:                          # qd-ai-exec.service（root）が動かす。20 秒ごと
+            try:
+                execute()
+            except Exception as e:  # noqa: BLE001
+                print("execute", e)
+            time.sleep(20)
+    elif cmd == "gate":
+        print(json.dumps({u: gate(u)[:2] for u in sys.argv[2:]}, ensure_ascii=False, indent=1))

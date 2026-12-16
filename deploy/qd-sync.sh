@@ -43,6 +43,16 @@ done
 [ -f $R/agents_fable/run_log.jsonl ] && tail -n 40 $R/agents_fable/run_log.jsonl > $R/wiki/status/fable_builder.tail.jsonl
 { date '+%F %T'; systemctl status qd-fable-builder.timer qd-free-builder.timer qd-free-builder.service --no-pager 2>&1 | head -40
   echo "--- journal"; journalctl -u qd-free-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/free_builder_diag.txt
+# 12-16 22:40 オーナー決定 A：AI（Astra など）が作った本番用 bot（bots/*/live/）を関門で調べてデプロイし、依頼を送る係を動かす（live/ai_live.py）。
+# /etc/quantdesk/AUTO_RELEASE（オーナー）がある間だけ。無ければ送る係を止める。
+if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
+  $U /home/ubuntu/qd/bin/python -c "import solcx" 2>/dev/null || $U /home/ubuntu/qd/bin/pip install -q py-solc-x rlp eth-keys >/dev/null 2>&1
+  $U env $(grep '^KMS_KEY_ID=' /etc/quantdesk/liq_flash_l2.env) AWS_REGION=us-east-1 /home/ubuntu/qd/bin/python $R/live/ai_live.py deploy > $R/wiki/status/ai_live_deploy.txt 2>&1 || true
+  cmp -s $R/live/qd-ai-exec.service /etc/systemd/system/qd-ai-exec.service || { cp $R/live/qd-ai-exec.service /etc/systemd/system/; systemctl daemon-reload; }
+  systemctl is-active -q qd-ai-exec || systemctl enable --now qd-ai-exec
+else
+  systemctl is-active -q qd-ai-exec && systemctl disable --now qd-ai-exec
+fi
 # 12-16 19:22 オーナー指示：本番への自動展開（liq_flash_l2 の市場に契約をデプロイして再起動）。
 # オーナーが /etc/quantdesk/AUTO_RELEASE を作るまで何もしない。limits.yaml・入金・停止スイッチはオーナーのまま（live/auto_release.py）
 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
@@ -91,6 +101,7 @@ if [ "$OLD" != "$NEW" ]; then
   # 取り込みで増えた bots/ds_* に qdbot（グループ）が state.json を書けるように、取り込み直後にも権限を付ける
   chmod -R g+rwX $R/bots $R/runner 2>/dev/null
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
+  echo "$CHANGED" | grep -q '^live/ai_live.py' && systemctl is-active -q qd-ai-exec && systemctl restart qd-ai-exec   # 12-16 22:40
 fi
 # 12-15 22:00：作り手（Codex・無料 AI）の timer を確実に入れる。21:45 の services.txt に qd-free-builder.timer が無かった（一度も有効化されていない）。
 # 中身が /etc と違うか、有効でなければ、service と timer を置き直して有効化・再起動する。結果は wiki status/builder_install.txt に残す。

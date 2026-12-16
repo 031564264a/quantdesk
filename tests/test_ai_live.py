@@ -1,0 +1,96 @@
+"""12-16 22:40 オーナー決定 A：AI の本番 bot の関門と送信係。"""
+import importlib.util
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+GOOD = """
+pragma solidity 0.8.24;
+contract Contract {
+    address immutable owner; address pool;
+    error NotEnoughProfit();
+    constructor(address o, address p) { owner = o; pool = p; }
+    function liquidate(address u, uint256 a, uint256 minProfit) external {
+        require(msg.sender == owner, "owner");
+        if (a == 0) revert NotEnoughProfit();
+    }
+    function onMorphoFlashLoan(uint256 x, bytes calldata d) external { require(msg.sender == pool, "pool"); }
+    function rescue(address t) external { require(msg.sender == owner, "owner"); }
+}
+"""
+
+
+def _load(tmp, monkeypatch):
+    s = importlib.util.spec_from_file_location("ail", ROOT / "live" / "ai_live.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    monkeypatch.setattr(m, "ROOT", tmp)
+    monkeypatch.setattr(m, "SWITCH", tmp / "AUTO_RELEASE")
+    monkeypatch.setattr(m, "KILL", tmp / "KILL")
+    monkeypatch.setattr(m, "KMS_ENV", tmp / "env")
+    monkeypatch.setattr(m, "REG", tmp / "reg.json")
+    monkeypatch.setattr(m, "LEDGER", tmp / "led.json")
+    monkeypatch.setattr(m, "OUT", tmp / "out.json")
+    (tmp / "live").mkdir()
+    (tmp / "live" / "limits.yaml").write_text("x_per_tx_usd: 0.5\nn_daily_loss_usd: 2\nmax_gas_gwei: {base: 0.5}\n")
+    (tmp / "env").write_text("KMS_KEY_ID=k\n")
+    u = tmp / "bots" / "cx_a" / "live"
+    u.mkdir(parents=True)
+    (u / "Contract.sol").write_text(GOOD)
+    (u / "live.yaml").write_text("guarantor: flashloan_revert\nentry: liquidate\nchains: [base]\nargs_base: [0x" + "11" * 20 + "]\n")
+    return m
+
+
+def test_static_check_catches_unguarded_and_banned():
+    s = importlib.util.spec_from_file_location("ail2", ROOT / "live" / "ai_live.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    assert m.static_check(GOOD, "liquidate") == []
+    bad = GOOD.replace('require(msg.sender == owner, "owner");\n        if', "if").replace("function rescue", "function sweep")
+    assert any("liquidate を owner 以外" in p for p in m.static_check(bad, "liquidate"))
+    assert any("delegatecall" in p for p in m.static_check(GOOD.replace("revert NotEnoughProfit();", "pool.delegatecall(\"\");"), "liquidate"))
+    assert any("callback" in p for p in m.static_check(GOOD.replace('require(msg.sender == pool, "pool");', ""), "liquidate"))
+
+
+def test_gate_needs_paper_positive(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    ok, probs, _ = m.gate("cx_a", {"cx_a": {"totals": {"positive": 0}}})
+    assert not ok and any("プラス" in p for p in probs)
+    ok, probs, cfg = m.gate("cx_a", {"cx_a": {"totals": {"positive_verified": 1}}})
+    assert ok and cfg["entry"] == "liquidate"
+
+
+def test_execute_only_sends_entry_to_own_contract(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    m.SWITCH.write_text("")
+    ctr = "0x" + "22" * 20
+    m.REG.write_text(json.dumps({"cx_a": {"base": ctr}}))
+    sel = m.selector_of(GOOD, "liquidate")
+    now = 1_000_000.0
+    b = {"cx_a": {"last_ok": now - 10, "totals": {"positive": 1},
+                  "latest": {"intents": [{"chain": "base", "data": "0xdeadbeef" + "00" * 32},
+                                         {"chain": "base", "data": sel + "00" * 96, "why": "x"},
+                                         {"chain": "optimism", "data": sel}]}}}
+    monkeypatch.setattr(m, "board", lambda: b)
+    sent = []
+
+    def rpc(chain, method, params, timeout=15):
+        if method == "eth_call":
+            assert params[0]["to"] == ctr and params[0]["from"] == m.OWNER
+            return "0x"
+        return {"eth_estimateGas": "0x5208", "eth_getBlockByNumber": {"baseFeePerGas": "0x1"}, "eth_maxPriorityFeePerGas": "0x0",
+                "eth_getTransactionReceipt": {"status": "0x1", "gasUsed": "0x5208", "effectiveGasPrice": "0x1"}}[method]
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "native_usd", lambda c: 3000.0)
+    monkeypatch.setattr(m, "send_tx", lambda chain, signer, to, data, gas, mf, tip: sent.append((chain, to, data[:10])) or "0xh")
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    r = m.execute(signer_cls=lambda k: object(), now=now)
+    assert sent == [("base", ctr, sel)]
+    assert any("entry" in v for v in r["skipped"].values()) and any("契約が無い" in v for v in r["skipped"].values())
+
+
+def test_nothing_without_switch(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    r = m.execute(signer_cls=lambda k: 1 / 0)
+    assert not r["sent"] and "スイッチ" in r["note"]

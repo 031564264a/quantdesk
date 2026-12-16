@@ -253,6 +253,19 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
    manifest.yaml に labels を書く：type（清算・裁定・keeper・harvest・オークション・償還）、continuity（一回きり／常にある）、
    counterpart（旧世代・停止／active）、competition（いない／いる）、capital（フラッシュ／自己資金）。
 2. 狙い（12-15 19:35 オーナー指示で更新）：清算も作ってよい（あいかわさんの収益の 65% は清算）。大手の Aave・Compound の活発な市場ではなく、旧世代・放置・競争の少ない市場（フォーク、小さいチェーン、古いバージョン）で実際に清算して稼いでいる bot をまねる。一回きりの機会も歓迎。
+2b. （12-16 22:40 オーナー決定 A：あいかわさんと同じく、paper でプラスなら AI の bot をそのまま本番に出す）
+   清算・裁定など 1 つの取引で完結する手口は、本番用も一緒に作る（files に入れる）：
+   - "live/Contract.sol"：pragma solidity 0.8.24。constructor の最初の引数は owner（address）、残りはプール等のアドレス。
+     状態を変える external/public の関数は必ず `require(msg.sender == owner)` か `if (msg.sender != owner) revert`。
+     callback（onMorphoFlashLoan・executeOperation・uniswapV3SwapCallback など）は必ず msg.sender を確かめる。
+     フラッシュローンで借りて清算・売却・返済し、利益が minProfit 未満なら revert。利益はその取引の中で owner へ送る（契約に残さない）。
+     payable・selfdestruct・delegatecall・tx.origin・create は使わない（関門で落ちる）。資金を預かる形にしない。
+   - "live/live.yaml"：guarantor: flashloan_revert（か atomic_revert）／entry: <送る関数の名前>／contract: <契約名>／
+     chains: [<チェーン>]／args_<チェーン>: [<constructor の 2 番目以降のアドレス>]
+   - unit.py の step は、本番で送る取引を eth_call で試算してプラスだったときだけ、戻り値に
+     "intents": [{"chain": "<チェーン>", "data": "0x<entry の calldata>", "why": "<一言>"}] と "sim_positive_step": 1 を入れる。
+     宛先は書かない（送る係がデプロイした契約に送る）。試算は state override で契約を仮のアドレスに置いて行う。
+   本番に出るのは機械の関門（live/ai_live.py：静的検査・コンパイル・paper のプラス・limits.yaml）を通ったものだけ。
 3a. コードとコメントに「private key」「秘密鍵」「mnemonic」「seed」などの鍵の言葉を書かない（検査で落ちる。20:32 に 1 体落ちた）。
 3. bot は自己完結。他の bot や quantdesk を import しない。使える import は json, time, math, re, decimal, collections, itertools, functools, statistics, hashlib, typing, dataclasses, datetime, requests, eth_abi, Crypto.Hash だけ。
 4. チェーンは中継 http://127.0.0.1:8545/<paper|research>/<chain> だけで読む（ヘッダ X-QD-Caller に単位名）。取引の送信・署名・鍵・ファイル操作・OS 操作はしない。外部 API は api.morpho.org・*.llama.fi・api.geckoterminal.com・api.dexscreener.com だけ。
@@ -328,6 +341,9 @@ def main():
         return
     files = {k.split("/")[-1]: v for k, v in (out.get("files") or {}).items()
              if k.split("/")[-1] in ("unit.py", "manifest.yaml", "README.md") and isinstance(v, str)}
+    # 12-16 22:40：本番用（live/Contract.sol・live/live.yaml）。関門（live/ai_live.py）がデプロイ前に調べる
+    live_files = {k.split("/")[-1]: v for k, v in (out.get("files") or {}).items()
+                  if k.split("/")[-1] in ("Contract.sol", "live.yaml") and isinstance(v, str)}
     problems = []
     if not re.fullmatch(r"cx_[a-z0-9_]{3,40}", name):
         problems.append("名前は cx_ で始める英小文字")
@@ -364,11 +380,14 @@ def main():
     d.mkdir(parents=True)
     for f, txt in files.items():
         (d / f).write_text(txt)
+    if live_files:
+        (d / "live").mkdir()
+        for f, txt in live_files.items():
+            (d / "live" / f).write_text(txt)
     ok, msg = DS.dry_run(d)
     if not ok:
-        for f in files:
-            (d / f).unlink(missing_ok=True)
-        d.rmdir()
+        import shutil
+        shutil.rmtree(d, ignore_errors=True)
         log({**rec, "result": "dry_run_failed", "detail": msg})
         return
     nd = ROOT / "notes" / "cx"
