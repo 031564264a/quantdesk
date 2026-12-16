@@ -328,6 +328,15 @@ class Chain(threading.Thread):
     # --- 借り手の一覧と見張り（fast_aave_small と同じ考え方） ---
     def collect_borrowers(self, head):
         self.graph_backfill()   # ログの遡りが method_not_supported で例外になっても、サブグラフは先に取る
+        if MODE == "send":     # 試し打ち（paper レーン・サブグラフで数万人）が選んだ見張りの借り手を足す（読むだけ。1 時間以内のものだけ）
+            try:
+                j = json.loads((HERE / f"watch_{self.n}.json").read_text())
+                if time.time() - float(j.get("t", 0)) < 3600:
+                    self.users.update(str(u).lower() for u in j.get("users", [])[:WATCH_MAX])
+                    self.s["seeded_from_dryrun"] = len(j.get("users", []))
+                    self.s["borrowers"] = len(self.users)
+            except (OSError, ValueError):
+                pass
         if self.fwd is None:
             self.fwd = self.back = head
         if head > self.fwd:
@@ -383,6 +392,11 @@ class Chain(threading.Thread):
                 w.append((u, hf / 1e18))
         w.sort(key=lambda x: x[1])
         self.watch = [u for u, _ in w[:WATCH_MAX]]
+        if MODE == "dryrun":   # 12-17 01:25：本番（send）は live レーンで借り手を集められないので、試し打ちの見張りを渡す
+            try:
+                (HERE / f"watch_{self.n}.json").write_text(json.dumps({"t": time.time(), "users": self.watch}))
+            except OSError:
+                pass
         self.s["watching"] = len(self.watch)
 
     def load_reserves(self):
