@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 81172,
+  "blocks": 81641,
   "candidates": 1190,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,12 +9,12 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 496,
+  "errors": 498,
   "sim_best_net_usd": null,
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "watching": 49,
   "borrowers": 52316,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "last_error": "{\"code\": -32000, \"message\": \"out of gas\"}",
   "graph": "done",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
@@ -81,28 +81,28 @@
   "skip_half_dust": 900
  },
  "arbitrum": {
-  "blocks": 112307,
-  "candidates": 4428,
+  "blocks": 112464,
+  "candidates": 4456,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 17088,
-  "skipped": 2160,
+  "sim_revert": 17228,
+  "skipped": 2174,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
   "errors": 21,
   "sim_best_net_usd": null,
   "backfill_error": "{\"code\": -32600, \"message\": \"You can make eth_getLogs requests with up to a 10 block range. Based on your parameters, this block range should work: [0x1fb92277,",
-  "watching": 192,
+  "watching": 193,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 70425,
+  "borrowers": 70432,
   "graph": "done",
-  "last_revert": "{\"message\": \"execution reverted\", \"data\": \"0x\", \"code\": 3}",
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
    "full:InvalidBurnAmount": 1236,
    "half:InvalidBurnAmount": 1236,
-   "full:nodata": 10604,
-   "full:Error(string)": 1744,
+   "full:nodata": 10730,
+   "full:Error(string)": 1758,
    "half:MustNotLeaveDust": 572
   },
   "revert_samples": {
@@ -172,11 +172,11 @@
     }
    ]
   },
-  "skip_no_coll": 2160,
-  "skip_half_dust": 1602
+  "skip_no_coll": 2174,
+  "skip_half_dust": 1616
  },
  "base": {
-  "blocks": 130784,
+  "blocks": 131063,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -185,19 +185,19 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 41,
+  "errors": 42,
   "sim_best_net_usd": null,
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "watching": 192,
   "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
-  "borrowers": 60821,
+  "borrowers": 60822,
   "graph": "done"
  },
- "updated": 1797385492,
+ "updated": 1797386392,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
-  "blocks": 6594,
+  "blocks": 7005,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -214,7 +214,7 @@
   "borrowers": 0
  },
  "optimism": {
-  "blocks": 6693,
+  "blocks": 7091,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -228,11 +228,11 @@
   "graph": "no_key:ok",
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 166,
+  "borrowers": 165,
   "watching": 1
  },
  "ethereum": {
-  "blocks": 985,
+  "blocks": 1054,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -245,11 +245,11 @@
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 6959,
-  "watching": 20,
+  "watching": 21,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
  },
  "ethereum@spark_ethereum": {
-  "blocks": 1031,
+  "blocks": 1106,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -266,7 +266,7 @@
   "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
  },
  "bsc": {
-  "blocks": 15497,
+  "blocks": 16333,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -281,10 +281,10 @@
   "borrowers": 100,
   "watching": 0,
   "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
-  "backfill_error": "{\"code\": -32602, \"message\": \"only the latest 250 blocks are served: fromBlock must be >= 139594315\"}"
+  "backfill_error": "{\"code\": -32602, \"message\": \"only the latest 250 blocks are served: fromBlock must be >= 139597219\"}"
  },
  "avalanche": {
-  "blocks": 7866,
+  "blocks": 8332,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -302,7 +302,7 @@
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
  },
  "ethereum@ethereum_lido": {
-  "blocks": 1029,
+  "blocks": 1104,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -311,7 +311,7 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 5,
+  "errors": 6,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 37,
@@ -319,7 +319,7 @@
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
  },
  "ink": {
-  "blocks": 7084,
+  "blocks": 7597,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
