@@ -1,4 +1,4 @@
-# optimism 0x7c04e0b3616a8c9de44e93994424c75db9bbe81c（scout: ds_scout_bridge_ce_swaps、2026-12-17 05:00 JST 更新）
+# optimism 0x7c04e0b3616a8c9de44e93994424c75db9bbe81c（scout: ds_scout_bridge_ce_swaps、2026-12-17 05:15 JST 更新）
 
 - 手口：bridged-asset thin-pool swap（V2/V3 Swap ログ、送信者のトークン正味増減 × llama 実価格 − 送付ネイティブ − ガス）（呼び出し先 0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45）
 - 直近24時間：162 回、推定利益 0.0515 ドル、平均ガス代 4.4e-05 ドル
