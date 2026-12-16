@@ -47,7 +47,10 @@ def snapshot(root=None):
         t["landed"] = sum(c.get("landed") or 0 for c in chains)
         t["reverted"] = sum(c.get("reverted") or 0 for c in chains)
         snap[d.name] = t
-    snap["ai_live"] = {**ledger_totals(load(root / "live" / "ai_ledger.json", {})), "landed": 0, "reverted": 0}
+    ai = load(root / "live" / "ai_ledger.json", {})
+    days = [v for d, v in ai.items() if isinstance(v, dict) and len(d) == 10 and d[4] == "-"]
+    snap["ai_live"] = {**ledger_totals(ai), "landed": sum(v.get("landed") or 0 for v in days),
+                       "reverted": sum(v.get("reverted") or 0 for v in days)}
     return snap
 
 

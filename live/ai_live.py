@@ -454,6 +454,12 @@ def execute(signer_cls=KmsSigner, now=None):
                 used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx if rec else cost
                 today["loss_usd"] = round(today["loss_usd"] + used, 6)
                 today["sent"] += 1
+                # 12-17 01:58：通知とダッシュボード用に、成功・取り消しと利益（送る直前の試算の純益。依頼の why の「純益 X ドル」）を帳簿に残す
+                ok_tx = bool(rec) and rec.get("status") == "0x1"
+                today["landed" if ok_tx else "reverted"] = today.get("landed" if ok_tx else "reverted", 0) + 1
+                pm = re.search(r"純益\s*([0-9.]+)\s*ドル", str(it.get("why", "")))
+                if ok_tx and pm:
+                    today["profit_usd"] = round(today.get("profit_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
                 report["sent"].append({"unit": unit, "chain": chain, "tx": h, "status": rec and rec.get("status"),
                                        "gas_usd": round(used, 4), "why": str(it.get("why", ""))[:120]})
             except Exception as e:  # noqa: BLE001
