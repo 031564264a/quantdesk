@@ -241,8 +241,13 @@ def sign_tx(tx, signer):
 
 # ---------- RPC ----------
 def rpc(method, params, timeout=8):
-    j = SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}, headers=HDR,
-                     timeout=timeout).json()
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        j = SESSION.post(RELAY, json=body, headers=HDR, timeout=timeout).json()
+    except requests.exceptions.ConnectionError:
+        # 12-17 02:25：中継が使い回しの接続を切ると「Connection reset」になる（ブロックの約 4%）。1 回だけ新しい接続でやり直す。
+        # 送信（eth_sendRawTransaction）も同じ署名済みの取引なので、二重に送っても同じ 1 件になる
+        j = requests.post(RELAY, json=body, headers=HDR, timeout=timeout).json()
     if "error" in j:
         raise RuntimeError(json.dumps(j["error"])[:300])
     return j["result"]
