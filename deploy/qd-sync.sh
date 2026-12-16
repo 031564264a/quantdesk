@@ -35,6 +35,7 @@ for d in $R/live/bots/*/; do
   for f in stats_dryrun.json stats_send.json ledger.json; do [ -f $d/$f ] && cp $d/$f $R/wiki/status/live_$b.$f; done
   for f in dryrun send; do [ -f $d/$f.jsonl ] && tail -n 200 $d/$f.jsonl > $R/wiki/status/live_$b.$f.tail.jsonl; done
 done
+timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/pnl_watch.py $R > $R/wiki/status/pnl_watch.txt 2>&1 || true   # 12-17 01:30 本番の損益の見張り（読むだけ）
 timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/live_health.py $R > $R/wiki/status/live_health.txt 2>&1 || true   # 12-17 01:25 本番の健康診断（読むだけ）
 [ -f $R/runner/scoreboard.json ] && cp $R/runner/scoreboard.json $R/wiki/status/runner.scoreboard.json
 [ -f $R/runner/scoreboard_ds.json ] && cp $R/runner/scoreboard_ds.json $R/wiki/status/runner_ds.scoreboard.json

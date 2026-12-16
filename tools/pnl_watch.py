@@ -1,0 +1,74 @@
+#!/usr/bin/env python3
+"""本番の損益の見張り（読むだけ）。12-17 01:25 オーナー指示「本番で利益や損が出たら通知するように」。
+
+15 分ごとに qd-sync が実行し、本番 bot の帳簿（live/bots/*/ledger.json、live/ai_ledger.json）を合計して、
+前回（wiki の status/pnl.json）から増えた送信・利益・損失を events に積む。
+クラウドの定期確認（毎時）が events を読み、新しいものがあればオーナーのスマホに通知する。
+鍵・秘密には触れない。
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+R = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
+OUT = R / "wiki" / "status" / "pnl.json"
+KEEP = 100
+
+
+def load(p, default):
+    try:
+        return json.loads(Path(p).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def books():
+    out = {}
+    for p in sorted((R / "live" / "bots").glob("*/ledger.json")):
+        out[p.parent.name] = load(p, {})
+    out["ai_live"] = load(R / "live" / "ai_ledger.json", {})
+    return out
+
+
+def totals(book):
+    t = {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0, "deploys": 0}
+    for day, v in book.items():
+        if not (isinstance(v, dict) and len(day) == 10 and day[4] == "-"):
+            continue
+        for k in t:
+            t[k] += v.get(k) or 0
+    return {k: round(v, 6) if isinstance(v, float) else v for k, v in t.items()}
+
+
+def diff(prev, cur, now):
+    ev = []
+    for bot, t in cur.items():
+        p = prev.get(bot) or {}
+        d = {k: round((t.get(k) or 0) - (p.get(k) or 0), 6) for k in ("profit_usd", "loss_usd", "sent", "deploys")}
+        if any(d.values()):
+            ev.append({"t": now, "at": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "bot": bot, **d})
+    return ev
+
+
+def main(now=None):
+    now = now or time.time()
+    old = load(OUT, {})
+    cur = {b: totals(v) for b, v in books().items()}
+    ev = diff(old.get("totals") or {}, cur, now) if old.get("totals") is not None else []
+    rep = {
+        "updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)),
+        "t": now,
+        "totals": cur,
+        "sum": {k: round(sum(v.get(k) or 0 for v in cur.values()), 6) for k in ("profit_usd", "loss_usd", "sent", "deploys")},
+        "events": ((old.get("events") or []) + ev)[-KEEP:],
+        "new_events": ev,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    print(json.dumps({"sum": rep["sum"], "new_events": ev}, ensure_ascii=False))
+    return rep
+
+
+if __name__ == "__main__":
+    main()
