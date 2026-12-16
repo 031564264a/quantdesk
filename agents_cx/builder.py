@@ -297,7 +297,9 @@ def main():
         try:
             did = CF.run(ask, "codex")
         except Exception as e:  # noqa: BLE001
-            if "usage limit" in str(e):
+            # 12-16 21:45：ここで黙って抜けていた（20:32 から 2 時間、作り手の記録が 0 件）。理由を残す
+            log({"at": jst(), "stage": "cardfill", "error": f"{type(e).__name__}: {str(e)[:300]}"})
+            if "usage limit" in str(e) or "rate limit" in str(e).lower():
                 COOL.write_text(str(time.time() + 1800))
             return
         if did:
@@ -316,7 +318,7 @@ def main():
         out = GPT.parse_json(text)
     except Exception as e:  # noqa: BLE001
         log({"at": jst(), "error": f"{type(e).__name__}: {str(e)[:300]}"})
-        if "usage limit" in str(e):   # 12-15 23:20 Opus（P52）：上限中に毎分 2 回叩いていた。30 分休む
+        if "usage limit" in str(e) or "rate limit" in str(e).lower():   # 12-15 23:20 Opus（P52）：上限中に毎分 2 回叩いていた。30 分休む
             COOL.write_text(str(time.time() + 1800))
         return
     name = str(out.get("name", "")).strip()
