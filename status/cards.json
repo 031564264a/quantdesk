@@ -1,5 +1,5 @@
 {
- "updated": 1797415217,
+ "updated": 1797416117,
  "cards": [
   {
    "id": "liq_aave_fork:aave_ethereum",
@@ -704,10 +704,10 @@
    "market": "morpho_ethereum",
    "pool": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
    "wnative": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-   "count_24h": 9,
-   "net_pos_usd": 8.27,
-   "n_liquidators": 7,
-   "slow_share": 0.22,
+   "count_24h": 10,
+   "net_pos_usd": 22.98,
+   "n_liquidators": 8,
+   "slow_share": 0.2,
    "liquidators": [
     "0xb0ce843aaa73d8e9c1bb35baa667ca38a4432205",
     "0x9c8812d8cbf94d6530e9750dae66979124bd1222",
@@ -730,19 +730,50 @@
      "route": null
     },
     {
-     "tx": "0x998d6b01428777e9becc58aa2ccfbd7d05b9f24ea5cdff620145e085ffedc4b6",
-     "block": 26640475,
-     "liquidator": "0xb0ce843aaa73d8e9c1bb35baa667ca38a4432205",
-     "sender": "0xf1f26705e3c7d8c0f705c68d9b169d28011cdb71",
-     "user": "0xea80638d865ac0a1737a3fc546ce780ad266a912",
+     "tx": "0xb5822991efed82e7364ecf206fd3ccd848577d98f4d18fc2838b178cf7a1fd43",
+     "block": 26642170,
+     "liquidator": "0x1f2f10d1c40777ae1da742455c65828ff36df387",
+     "sender": "0xae2fc483527b8ef99eb5d9b44875f005ba1fae13",
+     "user": "0x559cedf006cd7753bdc6fcc674611c458c92ce4a",
      "coll": null,
      "debt": null,
      "debt_amt": null,
-     "net_usd": 2.0674,
+     "net_usd": 14.7077,
      "bucket": "same_block",
      "market_id": null,
      "c_coll": null,
-     "route": null
+     "route": {
+      "contract": "0x1f2f10d1c40777ae1da742455c65828ff36df387",
+      "flash": [],
+      "swaps": [
+       {
+        "pool": "0x25a637c80ad90177d0b3ff28aa2d3f74f7165ccb",
+        "kind": "curve",
+        "in": "0x280839980a7ed0d7717f64125fe241012e5f5815",
+        "in_amt": "1059459661635910631424",
+        "out": "0xd0580192e98ea6ceb9c7b6191ed2e27560911697",
+        "out_amt": "1097375012645561899657"
+       },
+       {
+        "pool": "0x000000000004444c5dc75cb358380d2e3de08a90",
+        "kind": "v4",
+        "out": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "out_amt": "79861"
+       },
+       {
+        "pool": "0xfaa318479b7755b2dbfdd34dc306cb28b420ad12",
+        "kind": "v3"
+       }
+      ],
+      "kept": {
+       "0x280839980a7ed0d7717f64125fe241012e5f5815": "1981788513576",
+       "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "31829126",
+       "0xd0580192e98ea6ceb9c7b6191ed2e27560911697": "4243167845001",
+       "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": "2",
+       "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "25653691180646401"
+      },
+      "selector": "0x2bd0a0b8"
+     }
     }
    ],
    "attempts": null,
@@ -785,6 +816,53 @@
         "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "213355"
        },
        "selector": "0x0101bbbb"
+      }
+     ]
+    },
+    "0x1f2f10d1c40777ae1da742455c65828ff36df387": {
+     "n": 1,
+     "contract": "0x1f2f10d1c40777ae1da742455c65828ff36df387",
+     "selector": "0x2bd0a0b8",
+     "flash": {},
+     "pools": {
+      "curve:0x25a637c80ad90177d0b3ff28aa2d3f74f7165ccb": 1,
+      "v4:0x000000000004444c5dc75cb358380d2e3de08a90": 1,
+      "v3:0xfaa318479b7755b2dbfdd34dc306cb28b420ad12": 1
+     },
+     "examples": [
+      {
+       "tx": "0xb5822991efed82e7364ecf206fd3ccd848577d98f4d18fc2838b178cf7a1fd43",
+       "net_usd": 14.7077,
+       "contract": "0x1f2f10d1c40777ae1da742455c65828ff36df387",
+       "flash": [],
+       "swaps": [
+        {
+         "pool": "0x25a637c80ad90177d0b3ff28aa2d3f74f7165ccb",
+         "kind": "curve",
+         "in": "0x280839980a7ed0d7717f64125fe241012e5f5815",
+         "in_amt": "1059459661635910631424",
+         "out": "0xd0580192e98ea6ceb9c7b6191ed2e27560911697",
+         "out_amt": "1097375012645561899657"
+        },
+        {
+         "pool": "0x000000000004444c5dc75cb358380d2e3de08a90",
+         "kind": "v4",
+         "out": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+         "out_amt": "79861"
+        },
+        {
+         "pool": "0xfaa318479b7755b2dbfdd34dc306cb28b420ad12",
+         "kind": "v3"
+        }
+       ],
+       "kept": {
+        "0x280839980a7ed0d7717f64125fe241012e5f5815": "1981788513576",
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "31829126",
+        "0xd0580192e98ea6ceb9c7b6191ed2e27560911697": "4243167845001",
+        "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": "2",
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "25653691180646401"
+       },
+       "selector": "0x2bd0a0b8"
       }
      ]
     }
