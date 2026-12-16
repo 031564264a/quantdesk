@@ -367,10 +367,26 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
 
 # ---------------- 依頼を送る ----------------
 def selector_of(abi_or_src, entry):
-    m = re.search(rf"function\s+{entry}\s*\(([^)]*)\)", strip_comments(abi_or_src))
+    """ソースから entry の関数のセレクタ。struct は ABI の形（tuple）に展開する。"""
+    src = strip_comments(abi_or_src)
+    structs = {}
+    for sm in re.finditer(r"struct\s+(\w+)\s*\{([^}]*)\}", src):
+        structs[sm.group(1)] = [f.strip().split()[0] for f in sm.group(2).split(";") if f.strip()]
+
+    def canon(t):
+        arr = ""
+        while t.endswith("]"):
+            i = t.rindex("[")
+            arr = t[i:] + arr
+            t = t[:i]
+        t = {"uint": "uint256", "int": "int256"}.get(t, t)
+        if t in structs:
+            t = "(" + ",".join(canon(x) for x in structs[t]) + ")"
+        return t + arr
+    m = re.search(rf"function\s+{entry}\s*\(([^)]*)\)", src)
     if not m:
         return None
-    types = [re.split(r"\s+", a.strip())[0] for a in m.group(1).split(",") if a.strip()]
+    types = [canon(re.split(r"\s+", a.strip())[0]) for a in m.group(1).split(",") if a.strip()]
     return "0x" + kec(f"{entry}({','.join(types)})".encode()).hex()[:8]
 
 
