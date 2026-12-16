@@ -139,8 +139,11 @@ def block_sec(chain, cache):
 
 
 def get_logs(chain, addr, topic, frm, to, depth=0):
+    f = {"topics": [topic], "fromBlock": hex(frm), "toBlock": hex(to)}
+    if addr:
+        f["address"] = addr          # addr が None なら、その署名のイベントをチェーンの全契約から（12-16 署名での探索）
     try:
-        return rpc(chain, "eth_getLogs", [{"address": addr, "topics": [topic], "fromBlock": hex(frm), "toBlock": hex(to)}])
+        return rpc(chain, "eth_getLogs", [f])
     except RuntimeError as e:
         if to - frm >= 20 and depth < 7 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block", "large")):
             mid = (frm + to) // 2
@@ -623,7 +626,13 @@ def discover(state, t0, cache, events, cnt, seen):
             frm = dcur.get(chain, latest - int(1800 / bs))
             frm = max(frm, latest - int(3 * 3600 / bs))          # 回りが遅れても 3 時間より古い分は飛ばす
             to = latest
-            logs = rpc(chain, "eth_getLogs", [{"topics": [list(FAMILY)], "fromBlock": hex(frm), "toBlock": hex(to)}]) if to >= frm else []
+            # 12-16 15:50：署名を OR でまとめた 1 回の問い合わせは、Base（Morpho が 1 日 63 件）で 6,781 ブロック見ても 0 件だった
+            # （決め打ちの市場の分 known も 0）。提供元が OR の topics を正しく扱わないとみて、署名ごとに分けて問い合わせる。
+            # 範囲が大きすぎると断られたら半分に分ける（get_logs）。
+            logs = []
+            if to >= frm:
+                for tp in FAMILY:
+                    logs += get_logs(chain, None, tp, frm, to)
             dcur[chain] = to + 1
         except Exception as e:  # noqa: BLE001
             cnt["errors"] += 1

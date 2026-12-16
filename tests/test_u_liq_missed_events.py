@@ -43,8 +43,8 @@ def test_discover_registers_unknown_market_and_reads_it(monkeypatch):
         if method == "eth_blockNumber":
             return "0x64"
         if method == "eth_getLogs":
-            assert "address" not in params[0] and m.T_COMP2 in params[0]["topics"][0]
-            return [lg] if chain == "arbitrum" else []
+            assert "address" not in params[0] and isinstance(params[0]["topics"][0], str)
+            return [lg] if chain == "arbitrum" and params[0]["topics"][0] == m.T_COMP2 else []
         if method == "eth_getTransactionReceipt":
             return {"from": "0x" + "01" * 20, "gasUsed": "0x1", "effectiveGasPrice": "0x1", "logs": []}
         if method == "eth_getTransactionByHash":
