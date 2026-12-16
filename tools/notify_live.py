@@ -3,8 +3,9 @@
 
 qd-notify.service（ubuntu）が常に動かし、15 秒ごとに本番の帳簿（live/bots/*/ledger.json・live/ai_ledger.json）と
 送信の成績（live/bots/*/stats_send.json の sent・landed・reverted）を読み、増えたらすぐ通知する。
-通知先はオーナーが作る /etc/quantdesk/notify.env の NOTIFY_URL（ntfy.sh のトピックの URL。トピック名は秘密として扱い、
-リポジトリには書かない）。無ければ通知せず、標準出力に書くだけ。鍵・署名には触れない。
+通知先はオーナーが作る /etc/quantdesk/notify.env の SLACK_WEBHOOK_URL（Slack の Incoming Webhook。12-17 01:32 オーナー指示）
+と NOTIFY_URL（ntfy.sh のトピックの URL）。どちらも秘密として扱い、リポジトリには書かない。両方あれば両方へ送る。
+無ければ通知せず、標準出力に書くだけ。鍵・署名には触れない。
 """
 import json
 import os
@@ -83,18 +84,25 @@ def message(bot, d, cur):
     return title, body
 
 
-def notify(title, body, url=None):
-    url = url or os.environ.get("NOTIFY_URL", "")
+def notify(title, body, url=None, slack=None):
+    url = url if url is not None else os.environ.get("NOTIFY_URL", "")
+    slack = slack if slack is not None else os.environ.get("SLACK_WEBHOOK_URL", "")
     print(time.strftime("%H:%M:%S"), title, body.replace("\n", " / "), flush=True)
-    if not url:
-        return False
-    try:   # ntfy の JSON 形式（日本語の題名が通る）：https://ntfy.sh/<トピック> → POST https://ntfy.sh/ {"topic": ...}
-        base, topic = url.rstrip("/").rsplit("/", 1)
-        requests.post(base + "/", json={"topic": topic, "title": title, "message": body, "tags": ["moneybag"]}, timeout=10)
-        return True
-    except requests.RequestException as e:
-        print("notify failed", str(e)[:120], flush=True)
-        return False
+    ok = False
+    if slack:
+        try:
+            requests.post(slack, json={"text": f"*{title}*\n{body}"}, timeout=10)
+            ok = True
+        except requests.RequestException as e:
+            print("slack failed", type(e).__name__, flush=True)   # URL（秘密）を出さない
+    if url:
+        try:   # ntfy の JSON 形式（日本語の題名が通る）：https://ntfy.sh/<トピック> → POST https://ntfy.sh/ {"topic": ...}
+            base, topic = url.rstrip("/").rsplit("/", 1)
+            requests.post(base + "/", json={"topic": topic, "title": title, "message": body, "tags": ["moneybag"]}, timeout=10)
+            ok = True
+        except requests.RequestException as e:
+            print("ntfy failed", type(e).__name__, flush=True)
+    return ok
 
 
 def step(prev):
@@ -110,7 +118,7 @@ def step(prev):
 
 def main():
     prev = load(STATE, None) or snapshot()
-    if os.environ.get("NOTIFY_URL"):
+    if os.environ.get("NOTIFY_URL") or os.environ.get("SLACK_WEBHOOK_URL"):
         notify("quantdesk の通知を開始", "本番の利益・損失・送信・デプロイが出たら、すぐここに届きます。")
     while True:
         try:

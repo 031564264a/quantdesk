@@ -14,7 +14,7 @@ def test_change_and_message(tmp_path, monkeypatch):
     monkeypatch.setattr(nl, "R", tmp_path)
     monkeypatch.setattr(nl, "STATE", tmp_path / "st.json")
     sent = []
-    monkeypatch.setattr(nl, "notify", lambda t, m, url=None: sent.append((t, m)))
+    monkeypatch.setattr(nl, "notify", lambda t, m, url=None, slack=None: sent.append((t, m)))
     prev = nl.snapshot()
     prev = nl.step(prev)
     assert sent == []
@@ -22,3 +22,10 @@ def test_change_and_message(tmp_path, monkeypatch):
     (b / "stats_send.json").write_text(json.dumps({"base": {"landed": 1, "reverted": 0}}))
     nl.step(prev)
     assert len(sent) == 1 and "利益" in sent[0][0] and "+$0.1200" in sent[0][1] and "成功 1 件" in sent[0][1]
+
+
+def test_slack_payload(monkeypatch):
+    calls = []
+    monkeypatch.setattr(nl.requests, "post", lambda u, json=None, timeout=None, **k: calls.append((u, json)))
+    assert nl.notify("利益：x", "本文", url="", slack="https://hooks.slack.com/services/T/B/X")
+    assert calls == [("https://hooks.slack.com/services/T/B/X", {"text": "*利益：x*\n本文"})]

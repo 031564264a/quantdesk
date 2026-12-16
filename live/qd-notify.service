@@ -1,5 +1,5 @@
 # 本番の損益のリアルタイム通知（tools/notify_live.py、読むだけ）。12-17 01:28 オーナー指示。
-# 通知先はオーナーが作る /etc/quantdesk/notify.env の NOTIFY_URL（ntfy のトピック。無ければ通知しない）。
+# 通知先はオーナーが作る /etc/quantdesk/notify.env の SLACK_WEBHOOK_URL（Slack）と NOTIFY_URL（ntfy）。無ければ通知しない。
 [Unit]
 Description=quantdesk live P&L notifier (read-only)
 After=network-online.target
