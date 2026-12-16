@@ -90,17 +90,18 @@ def markets(b, srcs):
             sp = v["speed"]
             chk = sum(c for k, c in sp.items() if k not in ("not_checked", "unknown"))
             slow = round(sum(c for k, c in sp.items() if k in (">300s", "60s+")) / chk, 2) if chk else None
-        src = srcs.get(mid, {})
+        # 12-16 14:20：署名で見つけた市場（決め打ちの一覧に無い）は、集計に付いたチェーン・種類・アドレスを使う
+        src = srcs.get(mid) or {"chain": v.get("chain"), "kind": v.get("kind"), "addr": v.get("addr"), "native": None}
         ok = v.get("count", 0) >= MIN_COUNT and (v.get("net_pos_usd") or 0) > 0 and in_focus(src.get("chain"))
         score = round((v.get("net_pos_usd") or 0) * ((slow or 0) + 0.1) / max(1, n_liq), 3) if ok else 0.0
         target = False
-        src = srcs.get(mid, {})
         rows.append({"market": mid, "chain": src.get("chain"), "kind": src.get("kind"), "addr": src.get("addr"),
                      "native": src.get("native"), "count_24h": v["count"], "net_pos_usd": v.get("net_pos_usd"),
                      "max_net_usd": v.get("max_net_usd"), "n_liquidators": n_liq, "slow_share": slow,
                      "slow_catchable_net_usd": v.get("slow_catchable_net_usd"), "bad_debt": v.get("bad_debt"),
                      "top_liquidators": [x["addr"] for x in (v.get("top_liquidators") or [])[:3]],
-                     "evidence": v.get("evidence") or [], "score": score, "target": bool(target)})
+                     "evidence": v.get("evidence") or [], "routes": v.get("routes") or {}, "price_suspect": v.get("price_suspect", 0),
+                     "score": score, "target": bool(target)})
     rows.sort(key=lambda r: -r["score"])
     for r in rows[:TARGET_TOP]:
         r["target"] = r["score"] > 0
@@ -150,9 +151,10 @@ def cards(mrows, b, registry):
     # 12-16 06:50 オーナー指示「チェーンを増やして」：狙う市場（点数の上位）だけでなく、清算が 1 件以上あった Aave 系の市場はすべてカードにする
     # （試し打ちに足して、本当に取れるかを eth_call で確かめる方が、点数で選ぶより確か）。並びは点数順＝作り手が上から当てはめる。
     for r in mrows:
-        if not r["addr"] or not in_focus(r["chain"]) or not (r["target"] or (r["kind"] == "aave" and r["count_24h"] >= 1)):
+        if not r["addr"] or not in_focus(r["chain"]) or not (r["target"] or (r["kind"] in ("aave", "aave_auto") and r["count_24h"] >= 1)):
             continue
-        tpl = {"aave": "liq_aave_fork", "aave2": "liq_aave_v2"}.get(r["kind"], "liq_morpho")
+        tpl = {"aave": "liq_aave_fork", "aave_auto": "liq_aave_fork", "aave2": "liq_aave_v2", "morpho": "liq_morpho", "morpho_auto": "liq_morpho",
+               "comp2": "liq_comp2", "comet": "liq_comet", "euler": "liq_euler"}.get(r["kind"], "liq_morpho")
         cid = f"{tpl}:{r['market']}"
         a = att.get(cid, {})
         if tpl == "liq_aave_fork" and (r["chain"], r["addr"].lower()) in covered:
@@ -167,6 +169,8 @@ def cards(mrows, b, registry):
                     "pool": r["addr"], "wnative": r["native"], "count_24h": r["count_24h"], "net_pos_usd": r["net_pos_usd"],
                     "n_liquidators": r["n_liquidators"], "slow_share": r["slow_share"], "liquidators": r["top_liquidators"],
                     "evidence": r["evidence"][:2], "attempts": a or None,
+                    # 12-16 14:20：まねる相手の換金ルート（受領書から。清算回数の多い順に 2 人）
+                    "routes": dict(sorted(r.get("routes", {}).items(), key=lambda kv: -kv[1].get("n", 0))[:2]),
                     "live_allowed": r["chain"] in allowed})   # False なら paper の試し打ちまで。本番に出すにはオーナーが limits.yaml を変える
     # 稼ぎ手（u_earner_follow の copyable、u_earner_verify の plausible）：まだ型が無いので Opus の深掘りに回す
     fol = ((b.get("u_earner_follow") or {}).get("latest") or {})
@@ -181,7 +185,8 @@ def cards(mrows, b, registry):
                        "status": "ready" if registry.get("copy_call", {}).get("status") == "ready" else "needs_template",
                        "chain": c.get("chain"), "note": f"notes/earners/{c['note']}", "target": c.get("to"), "selector": c.get("sel"),
                        "copy_net_usd": c.get("net_usd"), "evidence": c.get("txs"), "live_allowed": c.get("chain") in allowed})
-    notes = list(dict.fromkeys((fol.get("copyable") or []) + (ver.get("plausible") or [])))
+    # 12-16 14:25：プロトコルのイベントで裏付けのある稼ぎ手だけをカードにする（スワップだけの「受け取り − 支払い」は入金・ブリッジが混ざる）
+    notes = list(dict.fromkeys(ver.get("plausible_evented") or []))
     for note in notes[:60]:
         if FOCUS_CHAINS and note.split("-")[0] not in FOCUS_CHAINS:
             continue

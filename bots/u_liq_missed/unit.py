@@ -89,6 +89,26 @@ def sel(sig):
 T_AAVE = "0x" + kec("LiquidationCall(address,address,address,uint256,uint256,address,bool)").hex()
 T_MORPHO = "0x" + kec("Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)").hex()
 
+# ---------- 12-16 14:20 オーナー指示：プロトコルのイベントから稼ぎ手を探す（アドレスを決め打ちしない） ----------
+# 清算イベントの署名だけで、各チェーンの全契約から清算を拾う（eth_getLogs に address を付けない）。出した契約＝市場として表に足す。
+# イベント自体が手口の証明。利益もイベントの値（受け取った担保 − 返済）から出す。
+T_COMP2 = "0x" + kec("LiquidateBorrow(address,address,uint256,address,uint256)").hex()      # Compound v2 とフォーク（Venus・Moonwell など）。cToken が出す
+T_COMET_BUY = "0x" + kec("BuyCollateral(address,address,uint256,uint256)").hex()            # Compound v3（Comet）：担保の割引買い＝清算の利益
+T_EULER = "0x" + kec("Liquidate(address,address,address,uint256,uint256)").hex()            # Euler v2（EVK の vault が出す）
+FAMILY = {T_AAVE: "aave_auto", T_MORPHO: "morpho_auto", T_COMP2: "comp2", T_COMET_BUY: "comet", T_EULER: "euler"}
+DISCOVER_CHAINS = ["ethereum", "arbitrum", "hyperevm", "base", "optimism", "polygon", "bsc", "avalanche", "gnosis", "scroll", "linea",
+                   "mantle", "sonic", "celo", "zksync", "ink", "unichain", "soneium", "plasma", "berachain", "mode", "blast", "metis",
+                   "fantom", "sei", "katana", "worldchain", "flare", "robinhood", "taiko", "manta", "moonbeam", "kava", "core",
+                   "fraxtal", "zircuit-mainnet", "megaeth", "monad", "abstract", "corn", "hemi", "bob", "lisk", "swellchain", "story"]
+DISCOVER_PER_STEP = 4            # 1 回に見るチェーンの数（順番に回す）
+NATIVE_CG = {"ethereum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin",
+             "avalanche": "coingecko:avalanche-2", "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle",
+             "sonic": "coingecko:sonic-3", "fantom": "coingecko:fantom", "hyperevm": "coingecko:hyperliquid", "metis": "coingecko:metis-token",
+             "berachain": "coingecko:berachain-bera", "sei": "coingecko:sei-network", "flare": "coingecko:flare-networks",
+             "moonbeam": "coingecko:moonbeam", "kava": "coingecko:kava", "core": "coingecko:coredaoorg", "story": "coingecko:story-2",
+             "plasma": "coingecko:plasma", "monad": "coingecko:monad"}
+BONUS_SANE = 0.5   # 受け取った担保が返済の 1.5 倍を超える清算は価格の誤り（12-16 Ethereum の純益 263 万ドルなど）として利益に数えない
+
 
 def rpc(chain, method, params):
     j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
@@ -167,10 +187,12 @@ def llama_usd(chain, token, cache):
     return px
 
 
-def gas_usd(chain, tx, native_usd):
+def gas_usd(chain, tx, native_usd, want_receipt=False):
     r = rpc(chain, "eth_getTransactionReceipt", [tx])
     wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16)
     wei += int(r.get("l1Fee") or "0x0", 16)   # OP Stack（Base）の L1 分
+    if want_receipt:
+        return wei / 1e18 * native_usd, r.get("from", "").lower(), r
     return wei / 1e18 * native_usd, r.get("from", "").lower()
 
 
@@ -232,7 +254,7 @@ def read_aave(src, lg, cache):
     orc = aave_oracle(chain, pool, cache)
     coll_usd = coll_amt / 10 ** decimals(chain, coll, cache) * aave_price(chain, orc, coll, b)
     debt_usd = debt_amt / 10 ** decimals(chain, debt, cache) * aave_price(chain, orc, debt, b)
-    native = aave_price(chain, orc, src["native"], b)
+    native = aave_price(chain, orc, src["native"], b) if src.get("native") else 0.0
     return {"user": user.lower(), "liquidator": liquidator.lower(), "bonus_usd": coll_usd - debt_usd,
             "debt_usd": debt_usd, "native_usd": native, "bad_debt": False,
             "coll": coll.lower(), "debt": debt.lower(), "debt_amt": str(debt_amt),
@@ -274,17 +296,219 @@ def read_morpho(src, lg, cache):
             "check": lambda blk: morpho_unhealthy(chain, morpho, mid, borrower, blk, cache)}
 
 
+def native_usd(chain, cache):
+    k = f"native:{chain}"
+    hit = cache.get(k)
+    if hit and time.time() - hit[1] < 3600:
+        return hit[0]
+    try:
+        j = requests.get(LLAMA + NATIVE_CG.get(chain, "coingecko:ethereum"), timeout=20).json()
+        px = (j.get("coins", {}).get(NATIVE_CG.get(chain, "coingecko:ethereum")) or {}).get("price")
+    except Exception:  # noqa: BLE001
+        px = None
+    cache[k] = (px, time.time())
+    return px
+
+
+def addr_call(chain, to, sig, block="latest"):
+    return "0x" + call(chain, to, sel(sig), block)[-20:].hex()
+
+
+def read_aave_auto(src, lg, cache):
+    """署名で見つけた Aave 系（v3 とフォーク）。神託が読めれば清算したブロックの価格、読めなければ DefiLlama（今の価格）。"""
+    try:
+        r = read_aave(src, lg, cache)
+        r["native_usd"] = r["native_usd"] if r["native_usd"] > 0 else (native_usd(src["chain"], cache) or 0)
+        return r
+    except Exception:  # noqa: BLE001  神託が読めないフォーク → DefiLlama の価格で
+        pass
+    chain, pool = src["chain"], src["addr"]
+    t = lg["topics"]
+    coll, debt, user = "0x" + t[1][-40:], "0x" + t[2][-40:], "0x" + t[3][-40:]
+    debt_amt, coll_amt, liquidator, _ = decode(["uint256", "uint256", "address", "bool"], bytes.fromhex(lg["data"][2:])[:128])
+    cu, du = llama_usd(chain, coll, cache), llama_usd(chain, debt, cache)
+    if cu is None or du is None:
+        raise ValueError("price_unreliable")
+    coll_usd = coll_amt / 10 ** decimals(chain, coll, cache) * cu
+    debt_usd = debt_amt / 10 ** decimals(chain, debt, cache) * du
+    return {"user": user.lower(), "liquidator": liquidator.lower(), "bonus_usd": coll_usd - debt_usd, "debt_usd": debt_usd,
+            "native_usd": native_usd(chain, cache) or 0, "bad_debt": False, "coll": coll.lower(), "debt": debt.lower(),
+            "debt_amt": str(debt_amt), "check": lambda blk: aave_unhealthy(chain, pool, user, blk)}
+
+
+def read_morpho_auto(src, lg, cache):
+    """署名で見つけた Morpho（チェーンごとにアドレスが違う）。ガス代の換算は DefiLlama の価格。"""
+    chain, morpho = src["chain"], src["addr"]
+    t = lg["topics"]
+    mid, caller, borrower = t[1].lower(), "0x" + t[2][-40:], "0x" + t[3][-40:]
+    repaid, _, seized, bad, _ = decode(["uint256"] * 5, bytes.fromhex(lg["data"][2:])[:160])
+    b = int(lg["blockNumber"], 16)
+    loan, _coll, oracle, _lltv = morpho_params(chain, morpho, mid, cache)
+    price = decode(["uint256"], call(chain, oracle, sel("price()"), b))[0]
+    loan_usd = llama_usd(chain, loan, cache) or 0.0
+    ldec = decimals(chain, loan, cache)
+    return {"user": borrower.lower(), "liquidator": caller.lower(),
+            "bonus_usd": (seized * price // 10 ** 36 - repaid) / 10 ** ldec * loan_usd, "debt_usd": repaid / 10 ** ldec * loan_usd,
+            "native_usd": native_usd(chain, cache) or 0, "bad_debt": bad > 0, "priced": loan_usd > 0,
+            "coll": _coll.lower(), "debt": loan.lower(), "debt_amt": str(repaid), "market_id": mid,
+            "check": lambda blk: morpho_unhealthy(chain, morpho, mid, borrower, blk, cache)}
+
+
+def ctoken_underlying(chain, ctoken, cache):
+    k = f"und:{chain}:{ctoken.lower()}"
+    if k not in cache:
+        try:
+            cache[k] = addr_call(chain, ctoken, "underlying()")
+        except Exception:  # noqa: BLE001
+            cache[k] = None          # cETH 型（ネイティブ通貨）
+    return cache[k]
+
+
+def read_comp2(src, lg, cache):
+    """Compound v2 とフォーク：LiquidateBorrow（返済した cToken が出す）。担保＝seizeTokens × 担保 cToken の exchangeRate。"""
+    chain, ctoken = src["chain"], src["addr"]
+    liquidator, borrower, repay, c_coll, seize = decode(["address", "address", "uint256", "address", "uint256"], bytes.fromhex(lg["data"][2:])[:160])
+    b = int(lg["blockNumber"], 16)
+    nat = native_usd(chain, cache) or 0
+    def px(ct):
+        u = ctoken_underlying(chain, ct, cache)
+        return (u, 18, nat) if u is None else (u, decimals(chain, u, cache), llama_usd(chain, u, cache))
+    du, ddec, dpx = px(ctoken)
+    cu, cdec, cpx = px(c_coll)
+    if dpx is None or cpx is None:
+        raise ValueError("price_unreliable")
+    rate = decode(["uint256"], call(chain, c_coll, sel("exchangeRateStored()"), b))[0]
+    coll_amt = seize * rate // 10 ** 18
+    comp = cache.get(f"comp:{chain}:{ctoken}") or addr_call(chain, ctoken, "comptroller()")
+    cache[f"comp:{chain}:{ctoken}"] = comp
+    def unhealthy(blk):
+        r = decode(["uint256"] * 3, call(chain, comp, sel("getAccountLiquidity(address)") + encode(["address"], [borrower]), blk)[:96])
+        return r[2] > 0
+    return {"user": borrower.lower(), "liquidator": liquidator.lower(),
+            "bonus_usd": coll_amt / 10 ** cdec * cpx - repay / 10 ** ddec * dpx, "debt_usd": repay / 10 ** ddec * dpx,
+            "native_usd": nat, "bad_debt": False, "coll": (cu or "native"), "debt": (du or "native"), "debt_amt": str(repay),
+            "c_coll": c_coll.lower(), "check": unhealthy}
+
+
+def read_comet(src, lg, cache):
+    """Compound v3：BuyCollateral（買い手が base を払って割引の担保を受け取る）。利益＝担保の価値 − 払った base。健全性は無い（清算後の買い取り）。"""
+    chain, comet = src["chain"], src["addr"]
+    t = lg["topics"]
+    buyer, asset = "0x" + t[1][-40:], "0x" + t[2][-40:]
+    base_amt, coll_amt = decode(["uint256", "uint256"], bytes.fromhex(lg["data"][2:])[:64])
+    base = cache.get(f"base:{chain}:{comet}") or addr_call(chain, comet, "baseToken()")
+    cache[f"base:{chain}:{comet}"] = base
+    bpx, cpx = llama_usd(chain, base, cache), llama_usd(chain, asset, cache)
+    if bpx is None or cpx is None:
+        raise ValueError("price_unreliable")
+    pay = base_amt / 10 ** decimals(chain, base, cache) * bpx
+    return {"user": "", "liquidator": buyer.lower(), "bonus_usd": coll_amt / 10 ** decimals(chain, asset, cache) * cpx - pay,
+            "debt_usd": pay, "native_usd": native_usd(chain, cache) or 0, "bad_debt": False, "coll": asset.lower(),
+            "debt": base.lower(), "debt_amt": str(base_amt), "check": None}
+
+
+def read_euler(src, lg, cache):
+    """Euler v2：Liquidate（借りた側の vault が出す）。担保＝yieldBalance（担保 vault の持ち分）を資産に換算。"""
+    chain, vault = src["chain"], src["addr"]
+    t = lg["topics"]
+    liquidator, violator = "0x" + t[1][-40:], "0x" + t[2][-40:]
+    coll_vault, repay, yb = decode(["address", "uint256", "uint256"], bytes.fromhex(lg["data"][2:])[:96])
+    b = int(lg["blockNumber"], 16)
+    dasset = cache.get(f"asset:{chain}:{vault}") or addr_call(chain, vault, "asset()")
+    casset = cache.get(f"asset:{chain}:{coll_vault}") or addr_call(chain, coll_vault, "asset()")
+    cache[f"asset:{chain}:{vault}"], cache[f"asset:{chain}:{coll_vault}"] = dasset, casset
+    camt = decode(["uint256"], call(chain, coll_vault, sel("convertToAssets(uint256)") + encode(["uint256"], [yb]), b))[0]
+    dpx, cpx = llama_usd(chain, dasset, cache), llama_usd(chain, casset, cache)
+    if dpx is None or cpx is None:
+        raise ValueError("price_unreliable")
+    debt_usd = repay / 10 ** decimals(chain, dasset, cache) * dpx
+    return {"user": violator.lower(), "liquidator": liquidator.lower(),
+            "bonus_usd": camt / 10 ** decimals(chain, casset, cache) * cpx - debt_usd, "debt_usd": debt_usd,
+            "native_usd": native_usd(chain, cache) or 0, "bad_debt": False, "coll": casset.lower(), "debt": dasset.lower(),
+            "debt_amt": str(repay), "check": None}
+
+
+READERS = {"aave": read_aave, "aave2": read_aave2, "morpho": read_morpho, "aave_auto": read_aave_auto,
+           "morpho_auto": read_morpho_auto, "comp2": read_comp2, "comet": read_comet, "euler": read_euler}
+
+
+# ---------- 12-16 14:20：受領書から換金ルートを読む（何を借り、どのプールで何をいくら売ったか） ----------
+T_SWAPS = {
+    "0x" + kec("Swap(address,address,int256,int256,uint160,uint128,int24)").hex(): "v3",                       # Uniswap V3・Aerodrome CL ほか
+    "0x" + kec("Swap(address,address,int256,int256,uint160,uint128,int24,uint128,uint128)").hex(): "v3",       # Pancake V3
+    "0x" + kec("Swap(address,uint256,uint256,uint256,uint256,address)").hex(): "v2",                           # Uniswap V2 型
+    "0x" + kec("Swap(address,address,uint256,uint256,uint256,uint256)").hex(): "solidly",                     # Aerodrome・Velodrome v2
+    "0x" + kec("Swap(bytes32,address,address,uint256,uint256)").hex(): "balancer",                             # Balancer V2 Vault
+    "0x" + kec("TokenExchange(address,int128,uint256,int128,uint256)").hex(): "curve",
+    "0x" + kec("Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)").hex(): "v4",                # Uniswap V4 PoolManager
+}
+T_FLASH = {
+    "0x" + kec("FlashLoan(address,address,address,uint256,uint8,uint256,uint16)").hex(): "aave_v3",
+    "0x" + kec("FlashLoan(address,address,uint256,uint256)").hex(): "balancer",
+    "0x" + kec("FlashLoan(address,address,uint256)").hex(): "morpho",
+    "0x" + kec("Flash(address,address,uint256,uint256,uint256,uint256)").hex(): "uniswap_v3",
+}
+T_TRANSFER = "0x" + kec("Transfer(address,address,uint256)").hex()
+
+
+def cashout(receipt, tx_to):
+    """受領書から：借りた元（フラッシュローン）、スワップの順番（プール・種類・入れたトークンと量・出たトークンと量）、
+    清算した側（送信者と呼び出し先）に最後に残ったトークンと量。量はトークンの最小単位（decimals を掛ける前）の文字列。"""
+    logs = receipt.get("logs", [])
+    transfers = []
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if len(tp) == 3 and tp[0] == T_TRANSFER and len(lg.get("data", "")) >= 66:
+            transfers.append((int(lg["logIndex"], 16), lg["address"].lower(), "0x" + tp[1][-40:], "0x" + tp[2][-40:],
+                              int(lg["data"][2:66], 16)))
+    flash, swaps = [], []
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if not tp:
+            continue
+        if tp[0] in T_FLASH:
+            flash.append({"by": T_FLASH[tp[0]], "lender": lg["address"].lower()})
+        elif tp[0] in T_SWAPS:
+            kind = T_SWAPS[tp[0]]
+            pool = lg["address"].lower()
+            li = int(lg["logIndex"], 16)
+            if kind == "balancer":
+                tin, tout = "0x" + tp[2][-40:], "0x" + tp[3][-40:]
+                ain, aout = decode(["uint256", "uint256"], bytes.fromhex(lg["data"][2:])[:64])
+                swaps.append({"pool": tp[1][:18], "kind": kind, "in": tin, "in_amt": str(ain), "out": tout, "out_amt": str(aout)})
+                continue
+            # プールへの送金＝入れたトークン、プールからの送金＝出たトークン（その Swap より前後の近い送金）
+            ins = [x for x in transfers if x[3] == pool and abs(x[0] - li) <= 6]
+            outs = [x for x in transfers if x[2] == pool and abs(x[0] - li) <= 6]
+            sw = {"pool": pool, "kind": kind}
+            if ins:
+                sw.update({"in": ins[-1][1], "in_amt": str(ins[-1][4])})
+            if outs:
+                sw.update({"out": outs[0][1], "out_amt": str(outs[0][4])})
+            swaps.append(sw)
+    me = {receipt.get("from", "").lower(), (tx_to or "").lower()}
+    left = {}
+    for _, tok, frm, to, amt in transfers:
+        if to in me and frm not in me:
+            left[tok] = left.get(tok, 0) + amt
+        elif frm in me and to not in me:
+            left[tok] = left.get(tok, 0) - amt
+    return {"contract": (tx_to or "").lower(), "flash": flash, "swaps": swaps[:8],
+            "kept": {k: str(v) for k, v in left.items() if v > 0}}
+
+
 # ---------- まとめ ----------
 def summarize(events, now):
     out = {}
     for e in events:
         if now - e["t"] > WINDOW:
             continue
-        s = out.setdefault(e["src"], {"count": 0, "bonus_usd": 0.0, "net_usd": 0.0, "net_pos_usd": 0.0, "bad_debt": 0,
+        s = out.setdefault(e["src"], {"chain": e.get("chain"), "kind": e.get("kind"), "addr": e.get("addr"), "price_suspect": 0, "count": 0, "bonus_usd": 0.0, "net_usd": 0.0, "net_pos_usd": 0.0, "bad_debt": 0,
                                       "speed": {}, "slow_catchable": 0, "slow_catchable_net_usd": 0.0,
                                       "liquidators": {}, "max_net_usd": 0.0, "detailed": 0})
         s["count"] += 1
         s["bad_debt"] += 1 if e.get("bad_debt") else 0
+        s["price_suspect"] += 1 if e.get("price_suspect") else 0
         if e.get("bonus_usd") is not None:
             s["bonus_usd"] += e["bonus_usd"]
         if e.get("net_usd") is not None:
@@ -308,12 +532,118 @@ def summarize(events, now):
         s["slow_share"] = round(slow / checked, 2) if checked else None
         ev = [e for e in events if e["src"] == src and now - e["t"] <= WINDOW and (e.get("net_usd") or 0) > 0]
         ev.sort(key=lambda e: (not e.get("slow"), -(e.get("net_usd") or 0)))
-        s["evidence"] = [{k: e.get(k) for k in ("tx", "block", "liquidator", "user", "coll", "debt", "debt_amt", "net_usd", "bucket")}
+        s["evidence"] = [{k: e.get(k) for k in ("tx", "block", "liquidator", "sender", "user", "coll", "debt", "debt_amt", "net_usd",
+                                                 "bucket", "market_id", "c_coll", "route")}
                          for e in ev[:3]]
+        # 12-16 14:20：上位の清算者ごとの換金ルートの見本（受領書から。借りた元・スワップのプールと種類・残ったトークン）
+        rt = [e for e in events if e["src"] == src and now - e["t"] <= WINDOW and e.get("route")]
+        s["routes"] = {}
+        for e in rt:
+            r = s["routes"].setdefault(e.get("liquidator", "?"), {"n": 0, "contract": e["route"].get("contract"),
+                                                                    "selector": e["route"].get("selector"), "flash": {}, "pools": {}, "examples": []})
+            r["n"] += 1
+            for f in e["route"].get("flash") or []:
+                r["flash"][f["by"]] = r["flash"].get(f["by"], 0) + 1
+            for sw in e["route"].get("swaps") or []:
+                k = f"{sw.get('kind')}:{sw.get('pool')}"
+                r["pools"][k] = r["pools"].get(k, 0) + 1
+            if len(r["examples"]) < 2:
+                r["examples"].append({"tx": e["tx"], "net_usd": e.get("net_usd"), **e["route"]})
         top = sorted(s["liquidators"].items(), key=lambda x: -x[1])[:5]
         s["top_liquidators"] = [{"addr": a, "count": c, "share": round(c / s["count"], 2)} for a, c in top]
         del s["liquidators"]
     return out
+
+
+def process(src, logs, latest, t0, cache, events, cnt, seen):
+    """1 つの市場の清算ログを読み、events に足す。cnt は回の集計（errors・opps・net・pos）。"""
+    logs = sorted(logs, key=lambda x: -int(x["blockNumber"], 16))   # 新しい順（古いブロックの状態は読めないことがある）
+    reader = READERS.get(src["kind"], read_morpho)
+    for i, lg in enumerate(logs):
+        key = (lg["transactionHash"], lg.get("logIndex"))
+        if key in seen:
+            continue
+        seen.add(key)
+        b = int(lg["blockNumber"], 16)
+        ev = {"src": src["id"], "chain": src["chain"], "kind": src["kind"], "addr": src["addr"].lower(),
+              "t": int(time.time() - (latest - b) * src["block_sec"]), "block": b, "tx": lg["transactionHash"],
+              "log_index": lg.get("logIndex")}
+        detail = i < MAX_EVENTS_PER_SOURCE and time.time() - t0 < STEP_BUDGET_SEC
+        try:
+            r = reader({**src, "aave_pool": src.get("aave_pool", src["addr"])}, lg, cache)
+            sane = r["debt_usd"] <= 0 or r["bonus_usd"] <= BONUS_SANE * r["debt_usd"] + 1
+            ev.update({"user": r["user"], "liquidator": r["liquidator"], "bonus_usd": round(r["bonus_usd"], 4) if sane else None,
+                       "debt_usd": round(r["debt_usd"], 2), "bad_debt": r["bad_debt"], "price_suspect": not sane})
+            for k in ("coll", "debt", "debt_amt", "market_id", "c_coll"):   # 再現テスト（直前のブロックで自分の契約でも取れたか）に使う
+                if k in r:
+                    ev[k] = r[k]
+            if detail:
+                g, sender, rc = gas_usd(src["chain"], lg["transactionHash"], r["native_usd"] or native_usd(src["chain"], cache) or 0, True)
+                ev["gas_usd"] = round(g, 4)
+                ev["sender"] = sender
+                try:
+                    tx = rpc(src["chain"], "eth_getTransactionByHash", [lg["transactionHash"]])
+                    ev["route"] = cashout(rc, tx.get("to"))
+                    ev["route"]["selector"] = (tx.get("input") or "0x")[:10]
+                except Exception:  # noqa: BLE001
+                    pass
+                if sane:
+                    ev["net_usd"] = round(r["bonus_usd"] - g, 4)
+                    if r.get("check"):
+                        ev["bucket"], vis = visible_bucket(r["check"], b, src["block_sec"])
+                    else:
+                        ev["bucket"], vis = "no_health_check", None
+                    ev["slow"] = vis is not None and vis >= 60 and ev["net_usd"] > 0
+                    if ev["slow"]:
+                        cnt["opps"] += 1
+                        cnt["net"] += ev["net_usd"]
+                    if ev["net_usd"] > 0:
+                        cnt["pos"] += 1
+        except Exception as e:  # noqa: BLE001
+            cnt["errors"] += 1
+            cnt["errs"][src["id"]] = str(e)[:160]
+        events.append(ev)
+
+
+def discover(state, t0, cache, events, cnt, seen):
+    """清算イベントの署名だけで、チェーンの全契約の清算を拾う（12-16 14:20）。見つかった契約は state["auto"] に市場として残る。"""
+    auto = state.setdefault("auto", {})
+    dcur = state.setdefault("dcursor", {})
+    known = {(x["chain"], x["addr"].lower()) for x in SOURCES}
+    start = state.get("drr", 0) % len(DISCOVER_CHAINS)
+    chains = (DISCOVER_CHAINS[start:] + DISCOVER_CHAINS[:start])[:DISCOVER_PER_STEP]
+    state["drr"] = (start + DISCOVER_PER_STEP) % len(DISCOVER_CHAINS)
+    for chain in chains:
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
+        try:
+            bs = block_sec(chain, cache)
+            latest = int(rpc(chain, "eth_blockNumber", []), 16)
+            frm = dcur.get(chain, latest - int(1800 / bs))
+            frm = max(frm, latest - int(3 * 3600 / bs))          # 回りが遅れても 3 時間より古い分は飛ばす
+            to = latest
+            logs = rpc(chain, "eth_getLogs", [{"topics": [list(FAMILY)], "fromBlock": hex(frm), "toBlock": hex(to)}]) if to >= frm else []
+            dcur[chain] = to + 1
+        except Exception as e:  # noqa: BLE001
+            cnt["errors"] += 1
+            cnt["errs"][f"discover:{chain}"] = str(e)[:160]
+            continue
+        by = {}
+        for lg in logs:
+            a = lg["address"].lower()
+            if (chain, a) in known:
+                continue                                      # 決め打ちの市場は通常の回で読む
+            kind = FAMILY.get((lg.get("topics") or [""])[0])
+            if not kind:
+                continue
+            by.setdefault((a, kind), []).append(lg)
+        for (a, kind), lgs in by.items():
+            mid = f"{kind}_{chain}_{a[:8]}"
+            m = auto.setdefault(mid, {"id": mid, "chain": chain, "kind": kind, "addr": a, "first_seen": int(time.time()), "seen": 0})
+            m["seen"] += len(lgs)
+            m["last_seen"] = int(time.time())
+            process({**m, "block_sec": bs}, lgs, latest, t0, cache, events, cnt, seen)
+    return auto
 
 
 def step(state):
@@ -321,13 +651,15 @@ def step(state):
     cache = state.setdefault("cache", {})
     cur = state.setdefault("cursor", {})
     events = state.setdefault("events", [])
-    errors, new_opps, new_net, new_pos = 0, 0, 0.0, 0
-    errs = {}
+    cnt = {"errors": 0, "opps": 0, "net": 0.0, "pos": 0, "errs": {}}
+    seen = {(e["tx"], e.get("log_index")) for e in events}
+    seen_tx = {e["tx"] for e in events}
     start = state.get("rr", 0) % len(SOURCES)
-    order = SOURCES[start:] + SOURCES[:start]     # 29 市場を順番に（予算切れで後ろの市場が飢えないように）
+    order = SOURCES[start:] + SOURCES[:start]     # 決め打ちの市場を順番に（予算切れで後ろの市場が飢えないように）
     done_n = 0
+    half = STEP_BUDGET_SEC * 0.6                    # 残り 4 割は署名で全契約を探す（discover）
     for src in order:
-        if time.time() - t0 > STEP_BUDGET_SEC:
+        if time.time() - t0 > half:
             break
         done_n += 1
         chain = src["chain"]
@@ -345,42 +677,19 @@ def step(state):
             logs = get_logs(chain, src["addr"], topic, frm, to) if to >= frm else []
             cur[src["id"]] = to + 1
         except Exception as e:  # noqa: BLE001
-            errors += 1
-            errs[src["id"]] = str(e)[:160]
+            cnt["errors"] += 1
+            cnt["errs"][src["id"]] = str(e)[:160]
             continue
-        logs.sort(key=lambda x: -int(x["blockNumber"], 16))   # 新しい順（古いブロックの状態は読めないことがある）
-        for i, lg in enumerate(logs):
-            b = int(lg["blockNumber"], 16)
-            ev = {"src": src["id"], "t": int(time.time() - (latest - b) * src["block_sec"]), "block": b, "tx": lg["transactionHash"]}
-            detail = i < MAX_EVENTS_PER_SOURCE and time.time() - t0 < STEP_BUDGET_SEC
-            try:
-                reader = {"aave": read_aave, "aave2": read_aave2}.get(src["kind"], read_morpho)
-                r = reader({**src, "aave_pool": src.get("aave_pool", src["addr"])}, lg, cache)
-                ev.update({"user": r["user"], "liquidator": r["liquidator"], "bonus_usd": round(r["bonus_usd"], 4),
-                           "debt_usd": round(r["debt_usd"], 2), "bad_debt": r["bad_debt"]})
-                for k in ("coll", "debt", "debt_amt"):   # 12-16 06:30：再現テスト（直前のブロックで自分の契約でも取れたか）に使う
-                    if k in r:
-                        ev[k] = r[k]
-                if detail:
-                    g, sender = gas_usd(chain, lg["transactionHash"], r["native_usd"])
-                    ev["gas_usd"] = round(g, 4)
-                    ev["net_usd"] = round(r["bonus_usd"] - g, 4)
-                    ev["sender"] = sender
-                    ev["bucket"], vis = visible_bucket(r["check"], b, src["block_sec"])
-                    ev["slow"] = vis is not None and vis >= 60 and ev["net_usd"] > 0
-                    if ev["slow"]:
-                        new_opps += 1
-                        new_net += ev["net_usd"]
-                    if ev["net_usd"] > 0:
-                        new_pos += 1
-            except Exception as e:  # noqa: BLE001
-                errors += 1
-                errs[src["id"]] = str(e)[:160]
-            events.append(ev)
+        logs = [lg for lg in logs if lg["transactionHash"] not in seen_tx]
+        process(src, logs, latest, t0, cache, events, cnt, seen)
     state["rr"] = (start + max(1, done_n)) % len(SOURCES)
+    auto = discover(state, t0, cache, events, cnt, seen)
     now = int(time.time())
-    state["events"] = [e for e in events if now - e["t"] <= WINDOW][-3000:]
-    return {"opportunities": new_opps, "est_net_usd": round(new_net, 4), "positive": new_pos, "errors": errors,
-            "summary_24h": summarize(state["events"], now), "errors_detail": errs,
+    state["events"] = [e for e in events if now - e["t"] <= WINDOW][-6000:]
+    return {"opportunities": cnt["opps"], "est_net_usd": round(cnt["net"], 4), "positive": cnt["pos"], "errors": cnt["errors"],
+            "summary_24h": summarize(state["events"], now), "errors_detail": cnt["errs"],
+            "discovered_markets": len(auto), "discover_chains": len(DISCOVER_CHAINS),
             "note": "slow_catchable＝清算の60秒以上前から清算できる状態で、ガス後プラスだったもの（数分おきに見る bot でも取れた可能性）。"
-                    "speed の same_block＝1ブロック前は健全（価格更新と同じブロックで取られた速さ勝負）。"}
+                    "speed の same_block＝1ブロック前は健全（価格更新と同じブロックで取られた速さ勝負）。"
+                    "12-16 14:20：決め打ちの市場に加え、清算イベントの署名（Aave 系・Morpho・Compound v2 系・Compound v3・Euler v2）で "
+                    f"{len(DISCOVER_CHAINS)} チェーンの全契約を探す。route＝受領書から読んだ換金ルート（借りた元・スワップの順番と量・残ったトークン）。"}

@@ -26,13 +26,59 @@ EARNERS = Path(__file__).resolve().parents[2] / "notes" / "earners"
 TOP_N = 400   # 12-16 14:05：全部確かめる。1 回の上限は時間（STEP_BUDGET_SEC）で切る
 STEP_BUDGET_SEC = 50
 _OLD_TOP_N = 30   # 15:45：検証が詰まり（1時間10件）。流し見の候補が増えたので 1 時間 30 件に
-METHOD = 4   # 12-16 14:05 オーナー指示：「証拠の取引がプラスなら稼いでいる。件数が少ない・たまたまでもよい。ノートの額と比べる決まり（10 分の 1〜10 倍）はノートに無い」。
+METHOD = 5   # 12-16 14:20：証拠の取引のイベントの種類（method）も記録するため、もう一度全部読み直す
+_M4 = 4   # 12-16 14:05 オーナー指示：「証拠の取引がプラスなら稼いでいる。件数が少ない・たまたまでもよい。ノートの額と比べる決まり（10 分の 1〜10 倍）はノートに無い」。
 #   → 読めた取引のうち 1 件でもガス代を引いてプラス（片側の入金でない）なら plausible。thin（1 件だけ）・dust（0.05 ドル未満）・
 #     overstated/understated（ノートの額との比較）で落とさない（比較は参考の値として残す）。推定がマイナスで今まで読まなかったノートも読む。
 _OLD_METHOD = 3   # 12-14 18:20 Opus：小口の片側入金（0.12 ドル受取・支払い 0 等）が plausible に入り 2→23 に膨らんだ。100 ドル未満も one_sided、1 件 0.05 ドル未満は dust、確かめられた取引 2 件未満は thin。plausible・understated だけやり直す
 # 旧: METHOD = 2   # 12-14 15:20 Opus：tx.value を出金に数え、片側だけの入金（引き出し・借入・ブリッジ受取・ETH 払いの購入）を one_sided に。古い判定はやり直す
 TX_PER_EARNER = 3
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+
+def _k(sig):
+    from Crypto.Hash import keccak
+    h = keccak.new(digest_bits=256)
+    h.update(sig.encode())
+    return "0x" + h.hexdigest()
+
+
+# 12-16 14:20 オーナー指示「プロトコルのイベントから始める。イベント自体が手口の証明」：証拠の取引にどのイベントがあるかで分ける
+EVENTS = {
+    "liquidation": ["LiquidationCall(address,address,address,uint256,uint256,address,bool)",                 # Aave 系
+                    "Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)",           # Morpho
+                    "LiquidateBorrow(address,address,uint256,address,uint256)",                             # Compound v2 系
+                    "Liquidate(address,address,address,uint256,uint256)",                                   # Euler v2
+                    "AbsorbCollateral(address,address,address,uint256,uint256)", "BuyCollateral(address,address,uint256,uint256)",  # Compound v3
+                    "Liquidation(uint256,uint256,uint256,uint256)"],                                        # Liquity v1
+    "auction": ["Take(uint256,uint256,uint256,uint256,uint256,uint256,address)",                            # Maker/Sky の Clipper
+                "Kick(uint256,uint256,uint256,uint256,address,address,uint256)"],
+    "harvest": ["StratHarvest(address,uint256,uint256)", "Harvested(uint256,uint256,uint256,uint256)", "Harvest(address,uint256)",
+                "Compound(address,uint256)", "Reinvest(address,uint256,uint256)"],
+    "redemption": ["Redemption(uint256,uint256,uint256,uint256)"],
+    "flashloan": ["FlashLoan(address,address,address,uint256,uint8,uint256,uint16)", "FlashLoan(address,address,uint256,uint256)",
+                  "FlashLoan(address,address,uint256)", "Flash(address,address,uint256,uint256,uint256,uint256)"],
+    "swap": ["Swap(address,address,int256,int256,uint160,uint128,int24)", "Swap(address,address,int256,int256,uint160,uint128,int24,uint128,uint128)",
+             "Swap(address,uint256,uint256,uint256,uint256,address)", "Swap(address,address,uint256,uint256,uint256,uint256)",
+             "Swap(bytes32,address,address,uint256,uint256)", "TokenExchange(address,int128,uint256,int128,uint256)",
+             "Swap(bytes32,address,int128,int128,uint160,uint128,int24,uint24)"],
+}
+TOPIC_KIND = {_k(sig): kind for kind, sigs in EVENTS.items() for sig in sigs}
+
+
+def event_kinds(receipt):
+    """受領書のイベントの種類（liquidation・auction・harvest・redemption・flashloan・swap）。どれも無ければ空。"""
+    return sorted({TOPIC_KIND[lg["topics"][0]] for lg in receipt.get("logs", []) if lg.get("topics") and lg["topics"][0] in TOPIC_KIND})
+
+
+def method_of(kinds):
+    """手口の名前：プロトコルのイベント（清算・オークション・harvest・償還）が最優先。スワップだけなら arb_or_trade（裁定か売買）。"""
+    for k in ("liquidation", "auction", "harvest", "redemption"):
+        if k in kinds:
+            return k
+    if "swap" in kinds:
+        return "arb_or_trade"
+    return "no_protocol_event"
 NATIVE = {"polygon": "coingecko:polygon-ecosystem-token", "bsc": "coingecko:binancecoin", "avalanche": "coingecko:avalanche-2",
           "gnosis": "coingecko:xdai", "celo": "coingecko:celo", "mantle": "coingecko:mantle", "sonic": "coingecko:sonic-3"}
 LLAMA_CHAIN = {"bnb": "bsc", "avalanche": "avax", "zksync": "era"}
@@ -124,7 +170,7 @@ def tx_net(chain, tx, addr, pcache):
     one_sided = in_usd > 0 and out_usd < 0.5 * in_usd and unpriced == 0
     return {"tx": tx, "net_usd": round(usd - gas, 4), "gas_usd": round(gas, 4), "tokens": len(flows), "unpriced": unpriced,
             "in_usd": round(in_usd, 2), "out_usd": round(out_usd, 2), "value_usd": round(sent, 2), "one_sided": one_sided,
-            "status": int(r.get("status", "0x1"), 16), "to": (t.get("to") or "").lower()}
+            "status": int(r.get("status", "0x1"), 16), "to": (t.get("to") or "").lower(), "events": event_kinds(r)}
 
 
 # 19:50 Opus（オーナーの PolygonScan のスクリーンショット）：0x25a4b842… は預け入れ型の契約（Proxy、操作は Claim と Unstake Principal だけ、
@@ -160,6 +206,8 @@ def step(state):
         per_tx = sum(c["net_usd"] for c in ok) / len(ok) if ok else None
         est = per_tx * e["count_24h"] if per_tx is not None and e["count_24h"] else None
         pos = [c for c in ok if c["net_usd"] > 0 and not c.get("one_sided")]
+        kinds = sorted({k for c in ok for k in c.get("events", [])})
+        method = method_of(kinds)
         if own_funds(e["note"]):
             verdict = "own_funds"          # 自分の預け入れの報酬の受け取り（他人はまねられない）
         elif not ok:
@@ -173,7 +221,7 @@ def step(state):
         results.append({"note": e["note"], "chain": e["chain"], "claim_24h": e["claim_24h"], "count_24h": e["count_24h"],
                         "verified_per_tx_usd": None if per_tx is None else round(per_tx, 4),
                         "verified_24h_usd": None if est is None else round(est, 2), "verdict": verdict,
-                        "n_tx": len(ok), "n_pos": len(pos), "best_net_usd": round(max((c["net_usd"] for c in ok), default=0), 4),
+                        "n_tx": len(ok), "n_pos": len(pos), "events": kinds, "method": method, "best_net_usd": round(max((c["net_usd"] for c in ok), default=0), 4),
                         "claim_ratio": (round(e["claim_24h"] / est, 2) if est and e["claim_24h"] is not None else None),   # 参考（判定には使わない）
                         "txs": checked})
     state["last"] = int(time.time())
@@ -182,19 +230,26 @@ def step(state):
             done[k]["verdict"] = "own_funds"
     for r in results:
         done[r["note"]] = {"claim": r["claim_24h"], "verdict": r["verdict"], "t": state["last"], "best_net_usd": r["best_net_usd"],
+                           "method": r["method"], "events": r["events"],
                            "verified_24h_usd": r["verified_24h_usd"], "chain": r["chain"], "m": METHOD,
                            "conn_err": r["verdict"] == "unverified" and all(
                                ("Connection" in c.get("error", "") or "Max retries" in c.get("error", "")) for c in r["txs"])}
     plausible = [r for r in results if r["verdict"] == "plausible"]
-    allv = {}
+    allv, by_method = {}, {}
     for d in done.values():
         allv[d["verdict"]] = allv.get(d["verdict"], 0) + 1
+        if d["verdict"] == "plausible":
+            by_method[d.get("method") or "unknown"] = by_method.get(d.get("method") or "unknown", 0) + 1
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "checked": len(results),
             "plausible": len(plausible), "overstated": sum(1 for r in results if r["verdict"] == "overstated"),
             "claim_sum_usd": round(sum(r["claim_24h"] or 0 for r in results), 2),
             "remaining": len(read_notes(done, None)),
             "verified_sum_usd": round(sum(r["verified_24h_usd"] or 0 for r in results), 2), "earners": results,
             "cumulative": {"checked": len(done), "by_verdict": allv,
+                           # 12-16 14:20：イベントで裏付けのある稼ぎ手（プロトコルの清算・オークション・harvest・償還）と、スワップだけのもの
+                           "plausible_by_method": by_method,
+                           "plausible_evented": sorted([k for k, d in done.items() if d["verdict"] == "plausible"
+                                                        and d.get("method") in ("liquidation", "auction", "harvest", "redemption")]),
                            "plausible": sorted([k for k, d in done.items() if d["verdict"] == "plausible"]),
                            "verdicts": {k: d["verdict"] for k, d in done.items()}},   # 17:20 Opus：u_earner_follow が全判定を見られるように
             "note": "verified_*＝receipt の ERC20 出入り（相手のアドレス・tx.to・送信者）の差し引き − ガス代。tx.value は出金に数える。ETH の内部受取は数えない。one_sided＝出が入りの半分未満（引き出し・借入・ブリッジ受取の疑い、利益ではない）。"}

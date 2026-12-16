@@ -69,7 +69,9 @@ def plausible_notes():
         b = json.loads(SB.read_text()).get("board", {})
     except Exception:  # noqa: BLE001
         return []
-    return list((((b.get("u_earner_verify") or {}).get("latest") or {}).get("cumulative") or {}).get("plausible") or [])
+    cum = (((b.get("u_earner_verify") or {}).get("latest") or {}).get("cumulative") or {})
+    # 12-16 14:25：プロトコルのイベント（清算・オークション・harvest・償還）で裏付けのある稼ぎ手だけを試す（オーナー指示）
+    return list(cum.get("plausible_evented") or [])
 
 
 def note_txs(name):
