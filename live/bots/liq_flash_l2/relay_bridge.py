@@ -1,0 +1,119 @@
+#!/usr/bin/env python3
+"""KMS のアドレスにある Base の ETH を、Relay（relay.link）で他のチェーンの同じアドレスへ移す（オーナーだけが実行する。AI は実行しない）。
+
+なぜ：2026-12-17 00:16 オーナー「0x721c…1D3 にしかお金がない」。残高は Base だけなので、liq_flash_l2 の他のチェーン
+      （Arbitrum・Optimism・Ink・Scroll）にデプロイの費用とガス代を置くには、ここから移すしかない。
+      L2 → L2 の公式ブリッジは無い（L1 経由で 7 日かかる）ので、Relay の API（https://docs.relay.link）を使う。
+受け取りは送り先チェーンの同じアドレス（recipient = 送り主）。数十秒で着く。
+
+使い方（サーバーで、オーナーが）：
+  cd /home/ubuntu/quantdesk/live/bots/liq_flash_l2
+  sudo bash -c 'set -a; . /etc/quantdesk/liq_flash_l2.env; set +a; /home/ubuntu/qd/bin/python relay_bridge.py arbitrum'          # 見積もりだけ
+  sudo bash -c 'set -a; . /etc/quantdesk/liq_flash_l2.env; set +a; /home/ubuntu/qd/bin/python relay_bridge.py arbitrum --send'   # KMS で署名して送る
+  チェーンは arbitrum / optimism / ink / scroll。金額は --amount-eth 0.0008（省略時 0.0008 ETH）。
+
+守り：1 回 MAX_AMOUNT_ETH まで／送った後も Base に KEEP_ON_BASE_ETH を残す／受取先が自分のアドレスで、受け取る額が
+      送る額の 90% 以上の見積もりだけ／送る前に同じ取引を eth_call で試算／停止スイッチがあれば送らない。
+"""
+import os
+import sys
+import time
+
+import requests
+
+import bot
+
+QUOTE_URL = "https://api.relay.link/quote"
+DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352}
+BASE_CHAIN_ID = 8453
+NATIVE = "0x0000000000000000000000000000000000000000"
+DEFAULT_AMOUNT_ETH = 0.0008
+MAX_AMOUNT_ETH = 0.003           # 1 回に送る上限（約 4 ドル）
+KEEP_ON_BASE_ETH = 0.003         # Base の本番（Aave・Morpho・Moonwell）のガス代として残す
+MIN_OUT_RATIO = 0.90             # 受け取りがこれ未満の見積もりは使わない
+MAX_GAS_COST_ETH = 0.0002        # Base で送る取引のガス代の上限
+
+
+def check_quote(q, owner, amount_wei):
+    """Relay の見積もりから送る取引を取り出し、守りを確かめる。(tx, 理由) を返す。"""
+    steps = q.get("steps") or []
+    txs = [it.get("data") or {} for s in steps for it in (s.get("items") or []) if s.get("kind") == "transaction"]
+    if len(txs) != 1:
+        return None, f"取引の数が 1 ではない（{len(txs)}）"
+    d = txs[0]
+    if int(d.get("chainId") or 0) != BASE_CHAIN_ID:
+        return None, f"送る取引が Base ではない（chainId {d.get('chainId')}）"
+    if (d.get("from") or "").lower() != owner.lower():
+        return None, "送り主が KMS のアドレスではない"
+    if int(str(d.get("value") or "0"), 0) != amount_wei:
+        return None, f"送る額が違う（{d.get('value')}）"
+    det = q.get("details") or {}
+    rcpt = (det.get("recipient") or "").lower()
+    if rcpt and rcpt != owner.lower():
+        return None, f"受取先が自分のアドレスではない（{rcpt}）"
+    out = int(((det.get("currencyOut") or {}).get("amount")) or 0)
+    if out < amount_wei * MIN_OUT_RATIO:
+        return None, f"受け取る額が少なすぎる（{out / 1e18:.6f} ETH）"
+    return {"to": d["to"], "data": d.get("data") or "0x", "value": amount_wei}, None
+
+
+def main():
+    if len(sys.argv) < 2 or sys.argv[1] not in DEST:
+        raise SystemExit("使い方: relay_bridge.py <arbitrum|optimism|ink|scroll> [--amount-eth 0.0008] [--send]")
+    dest = sys.argv[1]
+    send = "--send" in sys.argv
+    amount_eth = DEFAULT_AMOUNT_ETH
+    if "--amount-eth" in sys.argv:
+        amount_eth = float(sys.argv[sys.argv.index("--amount-eth") + 1])
+    if amount_eth <= 0 or amount_eth > MAX_AMOUNT_ETH:
+        raise SystemExit(f"金額は 0〜{MAX_AMOUNT_ETH} ETH")
+    if bot.KILL.exists():
+        raise SystemExit("停止スイッチ /etc/quantdesk/KILL がある")
+    amount = int(amount_eth * 10 ** 18)
+    bot.RELAY = "http://127.0.0.1:8545/live/"
+    chain = "base"
+    owner = bot.OWNER
+    bal = int(bot.rpc(chain, "eth_getBalance", [owner, "latest"]), 16)
+    print(f"Base の残高 {bal / 1e18:.6f} ETH")
+    if bal - amount < int(KEEP_ON_BASE_ETH * 10 ** 18):
+        raise SystemExit(f"送ると Base の残りが {KEEP_ON_BASE_ETH} ETH を下回る（Base の本番のガス代が無くなる）")
+    q = requests.post(QUOTE_URL, json={
+        "user": owner, "recipient": owner, "originChainId": BASE_CHAIN_ID, "destinationChainId": DEST[dest],
+        "originCurrency": NATIVE, "destinationCurrency": NATIVE, "amount": str(amount), "tradeType": "EXACT_INPUT",
+    }, timeout=20)
+    if q.status_code != 200:
+        raise SystemExit(f"Relay の見積もりが取れない（{q.status_code}）: {q.text[:300]}")
+    tx, why = check_quote(q.json(), owner, amount)
+    if why:
+        raise SystemExit(why)
+    out = int(q.json()["details"]["currencyOut"]["amount"])
+    print(f"{dest} へ {amount / 1e18:.6f} ETH を送り、{out / 1e18:.6f} ETH を受け取る見積もり（宛先 {tx['to']}）")
+    # 送る前に同じ取引を試算する（失敗するなら送らない）
+    call = {"from": owner, "to": tx["to"], "value": hex(tx["value"]), "data": tx["data"]}
+    bot.rpc(chain, "eth_call", [call, "latest"])
+    gas = int(bot.rpc(chain, "eth_estimateGas", [call]), 16) * 3 // 2
+    base_fee = int(bot.rpc(chain, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
+    tip = 10 ** 6
+    max_fee = base_fee * 2 + tip
+    if gas * max_fee > MAX_GAS_COST_ETH * 10 ** 18:
+        raise SystemExit(f"ガス代が高い（{gas * max_fee / 1e18:.6f} ETH）")
+    if not send:
+        print("見積もりだけ（送るには --send）")
+        return
+    nonce = int(bot.rpc(chain, "eth_getTransactionCount", [owner, "pending"]), 16)
+    full = {"chainId": BASE_CHAIN_ID, "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee, "gas": gas,
+            "to": tx["to"], "value": tx["value"], "data": tx["data"]}
+    signer = bot.KmsSigner(os.environ["KMS_KEY_ID"], owner)
+    h = bot.rpc(chain, "eth_sendRawTransaction", [bot.sign_tx(full, signer)])
+    print("送信:", h, f"（https://basescan.org/tx/{h}）")
+    for _ in range(60):
+        time.sleep(3)
+        rec = bot.rpc(chain, "eth_getTransactionReceipt", [h])
+        if rec:
+            print("status", rec["status"], "（0x1 なら成功。送り先には数十秒〜数分で着く）")
+            return
+    print("受領書がまだ無い。少し待って basescan で確かめる:", h)
+
+
+if __name__ == "__main__":
+    main()
