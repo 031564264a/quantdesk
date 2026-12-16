@@ -1,0 +1,29 @@
+name: cx_base_bridged_usdc_liq
+chain: base
+market: comp2_base_0x225886
+protocol: compound_v2_fork
+target: '0x225886c9beb5eee254f79d58bbd80cf9f200d4d0'
+function: liquidateBorrow(address,uint256,address)
+interval_sec: 600
+evidence:
+  source: u_liq_missed
+  market_table: status/markets.json
+  liquidator: '0x6039b010413ee82c3a7d012e93f57604247e7403'
+  tx: '0xfd143def5151281c2a42730582fb39f270fd807270b9b406afb045ade01252c1'
+  block: 71167640
+  selector: '0xf35facc3'
+  observed_net_usd: 0.0089
+  liquidators_24h: 1
+  slow_share: 1.0
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: 旧世代・停止
+  competition: いる
+  capital: フラッシュ
+simulation:
+  method: eth_call
+  state_override: true
+  runtime_state_field: runtime_code
+  gas_limit: 1100000
+  safety_usd: 0.01
