@@ -1,4 +1,4 @@
-# mantle 0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d（scout: ds_scout_leftover_rare_collateral、2026-12-17 01:00 JST 更新）
+# mantle 0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d（scout: ds_scout_leftover_rare_collateral、2026-12-17 01:15 JST 更新）
 
 - 手口：Aave v3 LiquidationCall の清算者（希少担保の取りこぼし scout: 担保 0x00000000efe302beaa2b3e6e1b18d08d69a9012a, 0x201eba5cc46d216ce6dc03f6a759e8e766e956ae / 観測 180 回・うち希少担保 0 回）（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
 - 直近24時間：180 回、推定利益 -6.9823 ドル、平均ガス代 0.047021 ドル
