@@ -34,6 +34,11 @@ SERVICE = "qd-live-liq-flash-l2"
 STATE = ROOT / "live" / "auto_release_state.json"
 OUT = ROOT / "wiki" / "status" / "auto_release.json"
 MAX_DEPLOYS_PER_DAY = 3
+# 12-16 23:49 オーナー指示「本番へのデプロイ等はあなたがするように」：Morpho（Base）の契約が古い版なら、新しい版を入れ直して再起動する
+MORPHO_DIR = ROOT / "live" / "bots" / "liq_morpho_base"
+MORPHO_ENV = ETC / "liq_morpho_base.env"
+MORPHO_SERVICE = "qd-live-liq-morpho-base"
+RELAY = "http://127.0.0.1:8545/live/"
 
 
 def jst(t=None):
@@ -95,7 +100,68 @@ def parse_estimate(out):
     return (float(m.group(1)), float(m.group(2))) if m else (None, None)
 
 
-def main(deploy=run_deploy, now=None):
+def code_at(chain, addr):
+    import requests
+    j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getCode", "params": [addr, "latest"]},
+                      headers={"X-QD-Caller": "auto_release", "X-QD-Fresh": "1"}, timeout=20).json()
+    return (j.get("result") or "0x").lower()
+
+
+def run_morpho_deploy(key_id, send):
+    cmd = ["sudo", "-u", "ubuntu", "env", f"KMS_KEY_ID={key_id}", "AWS_REGION=us-east-1", PY, "deploy_contract.py"]
+    if send:
+        cmd.append("--send")
+    r = subprocess.run(cmd, cwd=MORPHO_DIR, capture_output=True, text=True, timeout=400)
+    return r.returncode, (r.stdout or "") + (r.stderr or "")
+
+
+def morpho_redeploy(report, today, limits, deploy=run_morpho_deploy, code=code_at):
+    """Morpho（Base）の契約がリポジトリの版（MorphoLiquidator.json の deployedBytecode）と違えば入れ直す。"""
+    env = read_env(MORPHO_ENV)
+    key_id = env.get("KMS_KEY_ID")
+    if not key_id:
+        report["morpho"] = "liq_morpho_base.env に KMS_KEY_ID が無い"
+        return False
+    if limits.get("max_gas_gwei", {}).get("base", 0) <= 0:
+        report["morpho"] = "limits_missing（base）"
+        return False
+    want = json.loads((MORPHO_DIR / "MorphoLiquidator.json").read_text())["deployedBytecode"].lower()
+    want = want if want.startswith("0x") else "0x" + want
+    cur = env.get("CONTRACT_BASE", "")
+    if cur and code("base", cur) == want:
+        report["morpho"] = f"latest {cur}"
+        return False
+    if today["deploys"] >= MAX_DEPLOYS_PER_DAY:
+        report["morpho"] = "daily_cap"
+        return False
+    rc, out = deploy(key_id, False)
+    bal, cost = parse_estimate(out)
+    if rc or bal is None:
+        report["morpho"] = "estimate_failed：" + (out.strip().splitlines() or [""])[-1][:160]
+        return False
+    if bal < cost * 1.5:
+        report["morpho"] = f"deposit_needed（残高 ${bal:.4f} < 費用の見積もり ${cost:.4f} の 1.5 倍）"
+        return False
+    if today["spent_est_usd"] + cost > limits.get("n_daily_loss_usd", 0):
+        report["morpho"] = "daily_loss_cap"
+        return False
+    rc, out = deploy(key_id, True)
+    today["deploys"] += 1
+    today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
+    addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
+    if rc or not addr:
+        report["morpho"] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
+        return False
+    old = MORPHO_ENV.read_text() if MORPHO_ENV.exists() else ""
+    MORPHO_ENV.write_text(re.sub(r"(?m)^CONTRACT_BASE=.*\n?", "", old).rstrip("\n") +
+                          f"\n# {jst()} auto_release（オーナー指示 12-16 23:49）。前の契約 {cur or 'なし'}\nCONTRACT_BASE={addr.group(1)}\n")
+    report["morpho"] = f"deployed {addr.group(1)}（前 {cur or 'なし'}）"
+    report["deployed"].append({"market": "liq_morpho_base", "contract": addr.group(1), "cost_est_usd": cost, "t": jst()})
+    subprocess.run(["systemctl", "restart", MORPHO_SERVICE], capture_output=True, timeout=60)
+    return True
+
+
+def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now + 9 * 3600))
     try:
@@ -154,6 +220,10 @@ def main(deploy=run_deploy, now=None):
     if changed:
         subprocess.run(["systemctl", "restart", SERVICE], capture_output=True, timeout=60)
         report["restarted"] = SERVICE
+    try:
+        morpho(report, today, limits)
+    except Exception as e:  # noqa: BLE001
+        report["morpho"] = f"error {str(e)[:160]}"
     report["today"] = today
     return finish(report, st)
 

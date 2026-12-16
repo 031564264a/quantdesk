@@ -8,7 +8,7 @@
 - `aws secretsmanager get-secret-value`、`aws kms sign` を AI が直接実行しない。
 - 本番の承認ファイル（サーバーの `/etc/quantdesk/live-approved/`）と停止スイッチ（`/etc/quantdesk/KILL`）は、オーナーだけが作る・消す。AI は触らない。
 - `live/limits.yaml`（本番の損失上限）は、オーナーだけが変える。AI は上げる提案はできるが、書き換えない。
-- （12-16 19:22 オーナー指示）例外：`live/auto_release.py`（qd-sync が実行するプログラム）は、オーナーが `/etc/quantdesk/AUTO_RELEASE` を作っている間だけ、liq_flash_l2（フラッシュローン清算、失敗しても損はガス代だけ）の市場に契約をデプロイし、`/etc/quantdesk/liq_flash_l2.env` に CONTRACT_ を書き、本番 bot を再起動してよい。limits.yaml に無いチェーン・残高不足・停止スイッチがあるときは何もしない。1 日 3 回・デプロイ費用は n_daily_loss_usd まで。AI（会話の Claude など）が直接デプロイ・署名・送金をしないことは変わらない。
+- （12-16 19:22 オーナー指示）例外：`live/auto_release.py`（qd-sync が実行するプログラム）は、オーナーが `/etc/quantdesk/AUTO_RELEASE` を作っている間だけ、liq_flash_l2（フラッシュローン清算、失敗しても損はガス代だけ）の市場に契約をデプロイし、`/etc/quantdesk/liq_flash_l2.env` に CONTRACT_ を書き、本番 bot を再起動してよい。limits.yaml に無いチェーン・残高不足・停止スイッチがあるときは何もしない。1 日 3 回・デプロイ費用は n_daily_loss_usd まで。（12-16 23:49 オーナー指示「本番へのデプロイ等はあなたがするように」）同じ条件で、Morpho（Base）の契約がリポジトリの版と違えば入れ直し、`/etc/quantdesk/liq_morpho_base.env` の CONTRACT_BASE を書き換えて qd-live-liq-morpho-base を再起動してよい。AI（会話の Claude など）が直接デプロイ・署名・送金をしないことは変わらない。
 - （12-16 22:35 オーナー決定 A「あいかわさんと同じく、paper でプラスなら AI の bot をそのまま本番に出す」）例外：`live/ai_live.py`（Opus が書いた固定のプログラム。qd-sync と qd-ai-exec が実行）は、`/etc/quantdesk/AUTO_RELEASE` がある間だけ、作り手が作った `bots/<単位>/live/`（Contract.sol・live.yaml）を機械の関門（静的検査・サーバーでのコンパイル・paper のプラス・guarantor が flashloan_revert/atomic_revert）で調べてデプロイし、単位の依頼（intents）を送ってよい。宛先は自分がデプロイした契約、関数は live.yaml の entry だけ、value 0、直前の eth_call が成功、limits.yaml の 1 回・1 日の上限と停止スイッチを守る。作り手のコードは署名の鍵に触れない（qdbot で動く）。
 
 ## 2. 本番化の手順

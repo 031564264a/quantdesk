@@ -32,7 +32,7 @@ def test_respects_limits_balance_and_writes_env(tmp_path, monkeypatch):
         if not send:
             return 0, f"{market}: owner 0x 残高 ${bal:.4f} / ガス 1 / maxFee 0.1 gwei / 上限の費用 $0.0100\n"
         return 0, "送信: 0xabc\nstatus 0x1 契約のアドレス: 0x" + "2" * 40 + "\n"
-    r = m.main(deploy=deploy)
+    r = m.main(deploy=deploy, morpho=lambda *a: None)
     assert r["markets"]["base"] == "live"                         # 既にある
     assert r["markets"]["ink"].startswith("limits_missing")      # limits.yaml に無いチェーンには出さない
     assert r["markets"]["polygon"].startswith("deposit_needed")  # 残高不足は飛ばす
@@ -47,3 +47,23 @@ def test_kill_switch_stops(tmp_path, monkeypatch):
     calls = []
     m.main(deploy=lambda *a: calls.append(a) or (0, ""))
     assert not calls
+
+
+def test_morpho_redeploy_when_outdated(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    m.MORPHO_ENV = tmp_path / "morpho.env"
+    m.MORPHO_ENV.write_text("KMS_KEY_ID=abc\nCONTRACT_BASE=0x" + "3" * 40 + "\n")
+    today = {"deploys": 0, "spent_est_usd": 0.0}
+    rep = {"deployed": []}
+    lim = {"max_gas_gwei": {"base": 0.5}, "n_daily_loss_usd": 2}
+    want = __import__("json").loads((m.MORPHO_DIR / "MorphoLiquidator.json").read_text())["deployedBytecode"].lower()
+    want = want if want.startswith("0x") else "0x" + want
+    assert m.morpho_redeploy(rep, today, lim, deploy=lambda k, s: 1 / 0, code=lambda c, a: want) is False and rep["morpho"].startswith("latest")
+
+    def deploy(key, send):
+        if not send:
+            return 0, "base: owner 0x 残高 $1.0000 / ガス 1 / maxFee 0.1 gwei / 上限の費用 $0.0100\n"
+        return 0, "status 0x1 契約のアドレス: 0x" + "4" * 40 + "\n"
+    assert m.morpho_redeploy(rep, today, lim, deploy=deploy, code=lambda c, a: "0x") is True
+    t = m.MORPHO_ENV.read_text()
+    assert "CONTRACT_BASE=0x" + "4" * 40 in t and t.count("CONTRACT_BASE=") == 1 and "KMS_KEY_ID=abc" in t
