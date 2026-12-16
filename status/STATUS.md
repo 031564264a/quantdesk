@@ -1,4 +1,4 @@
-# STATUS（12-16 22:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-16 23:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -24,7 +24,7 @@
 - comp2_sei_0xd1e6a6：点数 5.253・24h 5 件・純益 9.55 ドル・清算者 2・遅い割合 1.0
 
 ## 機会カード（cards.json）
-- blocked 5, covered 7, needs_template 10, ready 1
+- blocked 5, covered 7, needs_template 10, ready 2
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
