@@ -191,11 +191,12 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
   for s in $(systemctl list-units 'qd-live-*' --state=active --no-legend --plain | awk '{print $1}'); do
     dir=$(systemctl show -p WorkingDirectory --value $s | sed "s#^$R/##")
     [ -n "$dir" ] || continue
-    ct=$($U git log -1 --format=%ct -- "$dir" 2>/dev/null); ct=${ct:-0}
+    # 12-17 02:15：コミットの時刻ではなく、サーバーにファイルが届いた時刻（更新日時）で比べる（コミットの直後に起動していると見逃していた）
+    ct=$(cd $R && $U git ls-files -z -- "$dir" | xargs -0 -r stat -c %Y 2>/dev/null | sort -n | tail -1); ct=${ct:-0}   # git が管理するファイルだけ（bot が書く stats などは数えない）
     st=$(started_at $s); st=${st:-$ct}
     [ "$ct" -gt "$st" ] && { systemctl restart $s; echo "restarted $s (code newer)"; }
   done
-  ct=$($U git log -1 --format=%ct -- live/ai_live.py 2>/dev/null); ct=${ct:-0}
+  ct=$(stat -c %Y $R/live/ai_live.py 2>/dev/null || echo 0)
   st=$(started_at qd-ai-exec); st=${st:-$ct}
   systemctl is-active -q qd-ai-exec && [ "$ct" -gt "$st" ] && { systemctl restart qd-ai-exec; echo "restarted qd-ai-exec (code newer)"; }
 fi

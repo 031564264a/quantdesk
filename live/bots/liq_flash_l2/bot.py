@@ -328,6 +328,7 @@ class Chain(threading.Thread):
     # --- 借り手の一覧と見張り（fast_aave_small と同じ考え方） ---
     def collect_borrowers(self, head):
         self.graph_backfill()   # ログの遡りが method_not_supported で例外になっても、サブグラフは先に取る
+        # 12-17 02:15：本番が 01:21 に古い版で起動したまま、この読み込みが動いていなかった（qd-sync の再起動の判定を直した）
         if MODE == "send":     # 試し打ち（paper レーン・サブグラフで数万人）が選んだ見張りの借り手を足す（読むだけ。1 時間以内のものだけ）
             try:
                 j = json.loads((HERE / f"watch_{self.n}.json").read_text())
