@@ -8,6 +8,7 @@
 - `aws secretsmanager get-secret-value`、`aws kms sign` を AI が直接実行しない。
 - 本番の承認ファイル（サーバーの `/etc/quantdesk/live-approved/`）と停止スイッチ（`/etc/quantdesk/KILL`）は、オーナーだけが作る・消す。AI は触らない。
 - `live/limits.yaml`（本番の損失上限）は、オーナーだけが変える。AI は上げる提案はできるが、書き換えない。
+- （12-16 19:22 オーナー指示）例外：`live/auto_release.py`（qd-sync が実行するプログラム）は、オーナーが `/etc/quantdesk/AUTO_RELEASE` を作っている間だけ、liq_flash_l2（フラッシュローン清算、失敗しても損はガス代だけ）の市場に契約をデプロイし、`/etc/quantdesk/liq_flash_l2.env` に CONTRACT_ を書き、本番 bot を再起動してよい。limits.yaml に無いチェーン・残高不足・停止スイッチがあるときは何もしない。1 日 3 回・デプロイ費用は n_daily_loss_usd まで。AI（会話の Claude など）が直接デプロイ・署名・送金をしないことは変わらない。
 
 ## 2. 本番化の手順
 - paper → 本番は `.claude/skills/live-release/SKILL.md` の手順だけで行う。AI ができるのは「本番用コードとテストの用意」「判定の記録」「オーナーへの提案」まで。
