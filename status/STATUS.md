@@ -1,4 +1,4 @@
-# STATUS（12-16 23:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-16 23:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 19620・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 19659・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 17 → 同じ取引の試算プラス 0 → 本番 試算プラス 0・着地 0
@@ -24,16 +24,16 @@
 - comp2_sei_0xd1e6a6：点数 5.253・24h 5 件・純益 9.55 ドル・清算者 2・遅い割合 1.0
 
 ## 機会カード（cards.json）
-- blocked 5, covered 7, needs_template 10, ready 2
+- blocked 6, covered 7, needs_template 10, ready 1
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-16 20:08 auto rejected liq_aave_fork:aave_auto_base_0x8f44fd
-- card 12-16 22:31 codex claimed liq_aave_fork:aave_auto_fantom_0x9fad24
-- card 12-16 22:31 codex skip liq_aave_fork:aave_auto_fantom_0x9fad24
+- card 12-16 23:02 codex skip liq_aave_fork:aave_auto_fantom_0x9fad24
+- card 12-16 23:02 codex claimed liq_aave_fork:aave_auto_metis_0x65dec6
+- card 12-16 23:02 codex skip liq_aave_fork:aave_auto_metis_0x65dec6
 - codex 12-16 22:29  ValueError: Invalid pattern: '**' can only be an entire path component 
 - codex 12-16 22:30  ValueError: Invalid pattern: '**' can only be an entire path component 
 - codex 12-16 22:30  ValueError: Invalid pattern: '**' can only be an entire path component 
@@ -49,4 +49,4 @@
 - P58 作り手が 2 つとも止まっている：DeepSeek（手元 LLM）は 12-15 21:31 から文脈超過（30,656/24,576 トー（open（オーナー））
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 27 / notes の全ページ 3303
+- 渡したページ 27 / notes の全ページ 3304
