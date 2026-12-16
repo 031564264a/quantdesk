@@ -94,3 +94,17 @@ def test_nothing_without_switch(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
     r = m.execute(signer_cls=lambda k: 1 / 0)
     assert not r["sent"] and "スイッチ" in r["note"]
+
+
+def test_moonwell_live_files_pass_gate_and_selector_matches():
+    """12-17 00:00 オーナー指示：Moonwell（Base）を送信係につなぐ。関門を通り、依頼の関数が live.yaml の entry と一致する。"""
+    s = importlib.util.spec_from_file_location("ail3", ROOT / "live" / "ai_live.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    ok, probs, cfg = m.gate("fb_liq_moonwell_base", {})
+    assert ok, probs
+    su = importlib.util.spec_from_file_location("fbmw", ROOT / "bots" / "fb_liq_moonwell_base" / "unit.py")
+    u = importlib.util.module_from_spec(su)
+    su.loader.exec_module(u)
+    assert m.selector_of(cfg["src"], cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
+    assert cfg["chains"] == ["base"] and len(cfg["args_base"]) == 3

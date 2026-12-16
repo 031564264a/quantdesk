@@ -1,0 +1,9 @@
+# 12-16 23:59 オーナー指示「Moonwell（Base）も拾えるように」。Opus が中身を確かめた（live/ai_reviewed.json）。
+# 契約：contracts/src/CForkLiquidator.sol と同じ（Fable が作成、Foundry のテスト 18 本）。Morpho（手数料なし）か Aave のフラッシュローンで借りて
+# liquidateBorrow → 担保の mToken を redeem → プールを直接呼んで売る → 返す。利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: CForkLiquidator
+chains: [base]
+# constructor(owner, morpho, aavePool, wnative) の 2 番目以降
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5, 0x4200000000000000000000000000000000000006]

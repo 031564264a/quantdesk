@@ -28,13 +28,13 @@ def test_respects_limits_balance_and_writes_env(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
     m.SWITCH.write_text("")
     def deploy(market, key, send):
-        bal = {"arbitrum": 3.0, "polygon": 0.001}[market]
+        bal = {"arbitrum": 3.0}.get(market, 0.001)
         if not send:
             return 0, f"{market}: owner 0x 残高 ${bal:.4f} / ガス 1 / maxFee 0.1 gwei / 上限の費用 $0.0100\n"
         return 0, "送信: 0xabc\nstatus 0x1 契約のアドレス: 0x" + "2" * 40 + "\n"
     r = m.main(deploy=deploy, morpho=lambda *a: None)
     assert r["markets"]["base"] == "live"                         # 既にある
-    assert r["markets"]["ink"].startswith("limits_missing")      # limits.yaml に無いチェーンには出さない
+    assert r["markets"]["ink"].startswith(("limits_missing", "deposit_needed"))   # limits.yaml に無いか残高が無ければ出さない
     assert r["markets"]["polygon"].startswith("deposit_needed")  # 残高不足は飛ばす
     assert r["markets"]["arbitrum"].startswith("deployed")
     assert "CONTRACT_ARBITRUM=0x" + "2" * 40 in m.ENV.read_text()

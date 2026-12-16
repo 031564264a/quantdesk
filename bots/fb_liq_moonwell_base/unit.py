@@ -24,7 +24,8 @@ import requests
 from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
-INTERVAL_SEC = 900   # 12-16 07:35：Moonwell Lending の TVL が 412 万ドルまで縮小（DefiLlama、12-10）。借り手探しを 30 日分さかのぼり終えるまで間隔を空けて様子を見る
+INTERVAL_SEC = 120   # 12-17 00:00 オーナー指示「Moonwell を本番の送信係につなぐ」：2 分ごと（24 時間で 79 件の清算）
+_OLD_INTERVAL = 900   # 12-16 07:35：Moonwell Lending の TVL が 412 万ドルまで縮小（DefiLlama、12-10）。借り手探しを 30 日分さかのぼり終えるまで間隔を空けて様子を見る
 ENABLED = True
 NAME = "fb_liq_moonwell_base"
 CHAIN = "base"
@@ -68,7 +69,7 @@ MAX_BORROWERS = 4000
 MC_CHUNK = 150
 MAX_CANDIDATES = 8        # 1 回に試算する借り手の数
 MAX_ROUTES = 8
-SIZES = ((1, 1), (1, 2), (1, 5))   # 返済額：上限の全部・半分・2 割
+SIZES = ((1, 1), (1, 2), (1, 5), (1, 10))   # 返済額：上限の全部・半分・2 割・1 割（12-17 小口を足す）
 MIN_REPAY_USD = 0.5       # これ未満の返済は塵として試算しない
 STEP_BUDGET_SEC = 150
 SKIP_DUST_SEC = 6 * 3600  # 塵・価格なしの借り手を次に見るまで
@@ -591,6 +592,12 @@ def _step(state, res):
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         positive_now += 1
+        # 12-17 00:00 オーナー指示：本番の依頼。送り先は送る係（live/ai_live.py）がデプロイした契約に決まる。
+        # minProfit は試算の利益の半分（それ未満なら契約が取り消す）
+        res.setdefault("intents", []).append({
+            "chain": CHAIN, "why": f"{borrower[:10]} 純益 {net:.4f} ドル",
+            "data": "0x" + liq_data(best["src"], pair["m_debt"], pair["m_coll"], borrower, best["repay"], best["route"],
+                                    max(1, best["profit"] // 2)).hex()})
         if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[borrower] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1

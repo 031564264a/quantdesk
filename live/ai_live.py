@@ -203,7 +203,8 @@ def gate(unit, b=None):
     probs += static_check(src, entry)
     v = (b or board()).get(unit) or {}
     tot = v.get("totals") or {}
-    if (tot.get("positive_verified") or 0) < 1 and (tot.get("positive") or 0) < 1:
+    reviewed = jload(ROOT / "live" / "ai_reviewed.json", {})      # 12-17 オーナー指示：Opus が確かめた契約は paper のプラスを待たない
+    if unit not in reviewed and (tot.get("positive_verified") or 0) < 1 and (tot.get("positive") or 0) < 1:
         probs.append("paper の試算でプラスが 1 回も無い")
     return not probs, probs, {**cfg, "src": src}
 
