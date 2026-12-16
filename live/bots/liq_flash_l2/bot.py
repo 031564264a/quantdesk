@@ -246,12 +246,23 @@ def call(chain, to, data, frm=None, override=None, block="latest"):
     return bytes.fromhex(rpc(chain, "eth_call", params, 15)[2:])
 
 
+def _mc(chain, part):
+    try:
+        ret = call(chain, MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]))
+        return decode(["(bool,bytes)[]"], ret)[0]
+    except RuntimeError as e:
+        # 12-17 08:50：公開ノードのガス上限で 150 件まとめた呼び出しが「out of gas」になり、全体の見直し（full_scan）が毎回止まって
+        # Polygon の見張りの一覧が 02:31 から更新されていなかった → 半分に分けて読み直す（10 件まで）
+        if "out of gas" in str(e).lower() and len(part) > 10:
+            h = len(part) // 2
+            return _mc(chain, part[:h]) + _mc(chain, part[h:])
+        raise
+
+
 def multicall(chain, calls):
     out = []
     for i in range(0, len(calls), CHUNK):
-        data = S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls[i:i + CHUNK]])
-        ret = call(chain, MULTICALL3, data)
-        out += decode(["(bool,bytes)[]"], ret)[0]
+        out += _mc(chain, calls[i:i + CHUNK])
     return out
 
 

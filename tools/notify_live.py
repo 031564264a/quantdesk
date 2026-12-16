@@ -130,8 +130,7 @@ def health_step(root=None):
     if new:
         notify("要対応：本番の健康診断", "\n".join(f"{p.get('bot')}{'@' + p['chain'] if p.get('chain') else ''}：{p.get('kind')}（{p.get('detail')}）" for p in new[:8]))
         HEALTH["alerted"].update(f"{p.get('bot')}@{p.get('chain', '')}:{p.get('kind')}" for p in new)
-    if gone:
-        notify("解決：本番の健康診断", "\n".join(k for k in gone[:8]))
+    if gone:   # 12-17 08:47 オーナー指示「問題があった時のみ通知」：解決は知らせない（同じ問題がまた出たら知らせ直せるよう記録だけ消す）
         HEALTH["alerted"].difference_update(gone)
 
 

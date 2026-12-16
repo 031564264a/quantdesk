@@ -9,6 +9,7 @@
 live_now.py（1 分ごと）と qd-sync（15 分ごと）が実行する。前回の数字（STATE）と比べて、次をチェーンごとに調べる：
   - blind       … 本番の見張りが試し打ちの 1 割未満（試し打ちが 20 人以上見張っているとき）
   - no_seed     … liq_flash_l2 の本番が試し打ちの見張りを読み込めていない
+  - seed_stale  … 試し打ちの見張りの一覧（watch_<市場>.json）が 1 時間以上更新されていない
   - stale       … stats が 10 分以上更新されていない（bot が止まっている）
   - stalled     … stats は更新されているのに、前回から新しいブロックを 1 つも見ていない（RPC が詰まっている）
   - rpc_errors  … 前回から見たブロックのうち 2% 以上でエラー（RPC の接続切れ・断り）
@@ -86,6 +87,11 @@ def check(now=None, prev=None, relay=...):
                 probs.append({"bot": bot.name, "chain": ch, "kind": "blind", "detail": f"本番の見張り {w} 人 / 試し打ち {dw} 人"})
             if bot.name == "liq_flash_l2" and dw and "seeded_from_dryrun" not in v:
                 probs.append({"bot": bot.name, "chain": ch, "kind": "no_seed", "detail": "試し打ちの見張りを読み込めていない"})
+            wf = bot / f"watch_{ch}.json"
+            if bot.name == "liq_flash_l2" and "seeded_from_dryrun" in v and wf.exists() and now - wf.stat().st_mtime > 3600:
+                # 12-17 08:50：Polygon の一覧が 02:31 から更新されず（試し打ちの見直しが out of gas で毎回止まる）、本番は古い一覧のままだった
+                probs.append({"bot": bot.name, "chain": ch, "kind": "seed_stale",
+                              "detail": f"試し打ちの見張りの一覧が {int((now - wf.stat().st_mtime) / 60)} 分更新されていない"})
     ex = load(R / "wiki" / "status" / "ai_live_exec.json", {})
     for k, why in (ex.get("skipped") or {}).items():
         if "entry でない" in why or "契約が無い" in why:

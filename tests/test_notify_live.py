@@ -58,4 +58,4 @@ def test_health_alert_debounce(tmp_path, monkeypatch):
     assert len(sent) == 1                    # 同じ問題は繰り返さない
     hp.write_text(json.dumps({"updated": "4", "problems": []}))
     nl.health_step(tmp_path)
-    assert len(sent) == 2 and "解決" in sent[1][0]
+    assert len(sent) == 1                    # 解決は知らせない（問題があった時のみ）

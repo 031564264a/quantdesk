@@ -64,3 +64,13 @@ def test_relay_quota_and_denied(tmp_path):
           "usage": {"live:alchemy_base": 5, "paper:x": 3}, "denied": {"live": 12}}
     probs, _ = lh.check(now, {"_relay_denied_live": 10}, rs)
     assert kinds(probs) == {"quota_low", "live_denied"} and len(probs) == 2
+
+
+def test_seed_stale(tmp_path):
+    import os
+    now = time.time()
+    setup(tmp_path, {"updated": now, "polygon": {"watching": 50, "seeded_from_dryrun": 38}}, {})
+    wf = tmp_path / "live" / "bots" / "liq_flash_l2" / "watch_polygon.json"
+    wf.write_text("{}")
+    os.utime(wf, (now - 7200, now - 7200))
+    assert kinds(lh.check(now, {}, OKRELAY)[0]) == {"seed_stale"}
