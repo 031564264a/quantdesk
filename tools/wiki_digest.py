@@ -295,6 +295,12 @@ def status_md(mrows, cds, cal):
              "- 新しい bot は 0 から書かない：機会カード（cards.json）を型（agents/templates/code/registry.json）に当てはめる。",
              "- 狙うチェーン（12-16 07:45 オーナー指示）：" + ("・".join(sorted(FOCUS_CHAINS)) or "すべて") + "。カードと新しい bot はここだけ。", "",
              "## 本番（実資金）", "- サービス：" + (", ".join(live) or "なし")]
+    try:   # 12-17 01:25：本番の健康診断（tools/live_health.py）。問題があれば先頭近くに出す
+        hp = json.loads((ST / "live_health.json").read_text()).get("problems") or []
+        lines.append("- 健康診断：" + ("問題なし" if not hp else "**要対応** " + "／".join(
+            f"{x.get('bot')}{'@' + x['chain'] if x.get('chain') else ''} {x['kind']}（{x['detail']}）" for x in hp[:6])))
+    except (OSError, ValueError):
+        pass
     for k, v in cal["live"].items():
         if "send" in k:
             lines.append(f"- {k.replace('live_', '').replace('.stats_send', '')}：候補 {v['candidates']}・試算プラス {v['sim_positive']}・送信 {v['sent']}・着地 {v['landed']}")
