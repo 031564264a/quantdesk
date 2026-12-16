@@ -199,6 +199,12 @@ def check_liq_aave_fork(card, key, entry):
             problems.append("router にコードが無い")
         else:
             w = addr_of(ecall(chain, e["router"], "WETH9()"))
+            if not e.get("wnative"):
+                # 12-16 20:10：署名で見つけた市場（決め打ちの一覧に無い）は wnative を持たない → ルーターの WETH9() を使い、
+                # それが pool の資産一覧に入っていることで確かめる（Uniswap v3 の SwapRouter02 と同じチェーンのラップ通貨）
+                e["wnative"] = w
+                if not w or w.lower() not in {x.lower() for x in res}:
+                    problems.append(f"router の WETH9() {w} が pool の資産に無い")
             if w.lower() != e["wnative"].lower():
                 problems.append(f"router の WETH9() {w} が wnative と違う（Uniswap v3 の SwapRouter02 でない）")
             fac = addr_of(ecall(chain, e["router"], "factory()"))
