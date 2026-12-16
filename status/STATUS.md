@@ -1,4 +1,4 @@
-# STATUS（12-16 23:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-16 23:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 19706・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 19732・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 17 → 同じ取引の試算プラス 0 → 本番 試算プラス 0・着地 0
@@ -17,14 +17,14 @@
 - 型×チェーンで機会 0（止める候補）：arb:ink, arb:multi, other:multi, scout:multi, scout:base, scout:arbitrum, scout:polygon, scout:ethereum, scout:linea, scout:bsc, scout:sonic, scout:avalanche
 
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
-- aave_ethereum：点数 37764.706・24h 19 件・純益 3068382.34 ドル・清算者 13・遅い割合 0.06
-- morpho_base：点数 310.544・24h 40 件・純益 12876.2 ドル・清算者 17・遅い割合 0.31
+- aave_ethereum：点数 32875.622・24h 20 件・純益 3068391.43 ドル・清算者 14・遅い割合 0.05
+- morpho_base：点数 271.078・24h 42 件・純益 12876.2 ドル・清算者 19・遅い割合 0.3
 - aave_base：点数 187.848・24h 2 件・純益 626.16 ドル・清算者 2・遅い割合 0.5
+- aave_avalanche：点数 24.863・24h 4 件・純益 213.11 ドル・清算者 3・遅い割合 0.25
 - spark_ethereum：点数 22.605・24h 2 件・純益 75.35 ドル・清算者 2・遅い割合 0.5
-- aave_avalanche：点数 20.214・24h 3 件・純益 141.03 ドル・清算者 3・遅い割合 0.33
 
 ## 機会カード（cards.json）
-- blocked 6, covered 9, needs_template 8, ready 1
+- blocked 6, covered 10, needs_template 8, ready 2
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
