@@ -72,6 +72,23 @@ def balances():
     return out
 
 
+def diag():
+    """12-17 02:08：本番・試し打ちの起動時刻と、試し打ちが書き出す見張りの一覧の時刻（サーバーに打ってもらわずに切り分けるため）。"""
+    import subprocess
+    out = {"started": {}, "watch_files": {}}
+    for s in ("qd-live-liq-flash-l2", "qd-bot-liq-flash-dryrun", "qd-live-liq-morpho-base", "qd-ai-exec", "qd-notify"):
+        try:
+            out["started"][s] = subprocess.run(["systemctl", "show", "-p", "ActiveEnterTimestamp", "--value", s],
+                                               capture_output=True, text=True, timeout=5).stdout.strip()
+        except Exception:  # noqa: BLE001
+            out["started"][s] = None
+    for p in sorted((R / "live" / "bots" / "liq_flash_l2").glob("watch_*.json")):
+        j = load(p, {})
+        out["watch_files"][p.name] = {"written": time.strftime("%H:%M:%S", time.gmtime(p.stat().st_mtime + 9 * 3600)),
+                                      "users": len(j.get("users") or [])}
+    return out
+
+
 def main():
     now = time.time()
     books = {p.parent.name: ledger_totals(load(p, {})) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
@@ -88,6 +105,7 @@ def main():
         "health": load(R / "wiki" / "status" / "live_health.json", {}),
         "pnl_events": (load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [])[-20:],
         "balances": balances(),
+        "diag": diag(),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(rep, ensure_ascii=False))
