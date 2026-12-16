@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-17 00:45 JST",
+ "updated": "2026-12-17 01:00 JST",
  "switch": true,
  "kill": false,
  "markets": {
-  "arbitrum": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0604 の 1.5 倍）",
+  "arbitrum": "deployed 0xff3739799a0f385b6a7297307883eaaa3aecc1e7",
   "avalanche": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
   "base": "live",
   "bsc": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
@@ -12,13 +12,27 @@
   "ethereum@spark_ethereum": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
   "ink": "estimate_failed：RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane live\"}",
   "optimism": "estimate_failed：RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane live\"}",
-  "polygon": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0327 の 1.5 倍）",
-  "scroll": "estimate_failed：RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane live\"}"
+  "polygon": "deployed 0xff3739799a0f385b6a7297307883eaaa3aecc1e7",
+  "scroll": "daily_cap（今日のデプロイ上限）"
  },
- "deployed": [],
+ "deployed": [
+  {
+   "market": "arbitrum",
+   "contract": "0xff3739799a0f385b6a7297307883eaaa3aecc1e7",
+   "cost_est_usd": 0.0604,
+   "t": "2026-12-17 01:00 JST"
+  },
+  {
+   "market": "polygon",
+   "contract": "0xff3739799a0f385b6a7297307883eaaa3aecc1e7",
+   "cost_est_usd": 0.0327,
+   "t": "2026-12-17 01:00 JST"
+  }
+ ],
+ "restarted": "qd-live-liq-flash-l2",
  "morpho": "latest 0xa4c3aedf4b23037a1d86433aeeb38fee29ed3a7d",
  "today": {
-  "deploys": 1,
-  "spent_est_usd": 0.0427
+  "deploys": 3,
+  "spent_est_usd": 0.1358
  }
 }
