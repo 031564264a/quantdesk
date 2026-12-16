@@ -1,4 +1,4 @@
-# STATUS（12-17 00:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 00:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 19791・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 19847・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 17 → 同じ取引の試算プラス 0 → 本番 試算プラス 0・着地 0
@@ -18,26 +18,27 @@
 
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - aave_ethereum：点数 32875.622・24h 20 件・純益 3068391.43 ドル・清算者 14・遅い割合 0.05
-- morpho_base：点数 201.068・24h 60 件・純益 17333.42 ドル・清算者 25・遅い割合 0.19
-- aave_base：点数 42.269・24h 6 件・純益 626.2 ドル・清算者 4・遅い割合 0.17
+- aave_base：点数 67.838・24h 14 件・純益 626.2 ドル・清算者 6・遅い割合 0.55
+- morpho_base：点数 58.164・24h 71 件・純益 6049.06 ドル・清算者 26・遅い割合 0.15
 - aave_avalanche：点数 24.863・24h 4 件・純益 213.11 ドル・清算者 3・遅い割合 0.25
-- spark_ethereum：点数 22.605・24h 2 件・純益 75.35 ドル・清算者 2・遅い割合 0.5
+- spark_ethereum：点数 15.552・24h 4 件・純益 133.3 ドル・清算者 3・遅い割合 0.25
 
 ## 機会カード（cards.json）
-- blocked 6, covered 10, needs_template 8, ready 2
+- blocked 7, covered 10, needs_template 8, ready 2
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-16 23:02 codex claimed liq_aave_fork:aave_auto_metis_0x65dec6
 - card 12-16 23:02 codex skip liq_aave_fork:aave_auto_metis_0x65dec6
 - card 12-16 23:49 auto rejected liq_aave_fork:aave_auto_arbitrum_0xef4a2
-- codex 12-16 22:30  ValueError: Invalid pattern: '**' can only be an entire path component 
+- card 12-17 00:20 auto rejected liq_aave_fork:aave_auto_arbitrum_0xef4a2
 - codex 12-16 23:18  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 4:08 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-16 23:49  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 4:08 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
+- codex 12-17 00:20  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 4:08 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - free 12-16 09:00 openrouter:google no_card 
 - free 12-16 09:30 openrouter:google HTTP 429 
