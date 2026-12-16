@@ -10,7 +10,7 @@
   cd /home/ubuntu/quantdesk/live/bots/liq_flash_l2
   sudo bash -c 'set -a; . /etc/quantdesk/liq_flash_l2.env; set +a; /home/ubuntu/qd/bin/python relay_bridge.py arbitrum'          # 見積もりだけ
   sudo bash -c 'set -a; . /etc/quantdesk/liq_flash_l2.env; set +a; /home/ubuntu/qd/bin/python relay_bridge.py arbitrum --send'   # KMS で署名して送る
-  チェーンは arbitrum / optimism / ink / scroll。金額は --amount-eth 0.0008（省略時 0.0008 ETH）。
+  チェーンは arbitrum / optimism / ink / scroll（ETH で受け取る）、polygon（POL で受け取る。ガス代は POL のため）。金額は --amount-eth 0.0008（省略時 0.0008 ETH）。
 
 守り：1 回 MAX_AMOUNT_ETH まで／送った後も Base に KEEP_ON_BASE_ETH を残す／受取先が自分のアドレスで、受け取る額が
       送る額の 90% 以上の見積もりだけ／送る前に同じ取引を eth_call で試算／停止スイッチがあれば送らない。
@@ -24,7 +24,8 @@ import requests
 import bot
 
 QUOTE_URL = "https://api.relay.link/quote"
-DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352}
+DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352, "polygon": 137}
+ETH_DEST = {"arbitrum", "optimism", "ink", "scroll"}  # 受け取りも ETH。polygon は POL（ネイティブ）で受け取る
 BASE_CHAIN_ID = 8453
 NATIVE = "0x0000000000000000000000000000000000000000"
 DEFAULT_AMOUNT_ETH = 0.0008
@@ -34,7 +35,7 @@ MIN_OUT_RATIO = 0.90             # 受け取りがこれ未満の見積もりは
 MAX_GAS_COST_ETH = 0.0002        # Base で送る取引のガス代の上限
 
 
-def check_quote(q, owner, amount_wei):
+def check_quote(q, owner, amount_wei, same_currency=True):
     """Relay の見積もりから送る取引を取り出し、守りを確かめる。(tx, 理由) を返す。"""
     steps = q.get("steps") or []
     txs = [it.get("data") or {} for s in steps for it in (s.get("items") or []) if s.get("kind") == "transaction"]
@@ -51,15 +52,24 @@ def check_quote(q, owner, amount_wei):
     rcpt = (det.get("recipient") or "").lower()
     if rcpt and rcpt != owner.lower():
         return None, f"受取先が自分のアドレスではない（{rcpt}）"
-    out = int(((det.get("currencyOut") or {}).get("amount")) or 0)
-    if out < amount_wei * MIN_OUT_RATIO:
-        return None, f"受け取る額が少なすぎる（{out / 1e18:.6f} ETH）"
+    cin, cout = det.get("currencyIn") or {}, det.get("currencyOut") or {}
+    if same_currency:
+        out = int(cout.get("amount") or 0)
+        if out < amount_wei * MIN_OUT_RATIO:
+            return None, f"受け取る額が少なすぎる（{out / 1e18:.6f} ETH）"
+    else:  # 違う通貨（POL）で受け取るときはドル建てで比べる
+        try:
+            usd_in, usd_out = float(cin.get("amountUsd")), float(cout.get("amountUsd"))
+        except (TypeError, ValueError):
+            return None, "見積もりにドル建ての額が無い"
+        if usd_in <= 0 or usd_out < usd_in * MIN_OUT_RATIO:
+            return None, f"受け取る額が少なすぎる（${usd_out:.2f} / ${usd_in:.2f}）"
     return {"to": d["to"], "data": d.get("data") or "0x", "value": amount_wei}, None
 
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in DEST:
-        raise SystemExit("使い方: relay_bridge.py <arbitrum|optimism|ink|scroll> [--amount-eth 0.0008] [--send]")
+        raise SystemExit("使い方: relay_bridge.py <arbitrum|optimism|ink|scroll|polygon> [--amount-eth 0.0008] [--send]")
     dest = sys.argv[1]
     send = "--send" in sys.argv
     amount_eth = DEFAULT_AMOUNT_ETH
@@ -83,11 +93,11 @@ def main():
     }, timeout=20)
     if q.status_code != 200:
         raise SystemExit(f"Relay の見積もりが取れない（{q.status_code}）: {q.text[:300]}")
-    tx, why = check_quote(q.json(), owner, amount)
+    tx, why = check_quote(q.json(), owner, amount, dest in ETH_DEST)
     if why:
         raise SystemExit(why)
-    out = int(q.json()["details"]["currencyOut"]["amount"])
-    print(f"{dest} へ {amount / 1e18:.6f} ETH を送り、{out / 1e18:.6f} ETH を受け取る見積もり（宛先 {tx['to']}）")
+    co = q.json()["details"]["currencyOut"]
+    print(f"{dest} へ {amount / 1e18:.6f} ETH を送り、{int(co['amount']) / 1e18:.6f}（{'ETH' if dest in ETH_DEST else 'POL'}、${co.get('amountUsd')}）を受け取る見積もり（宛先 {tx['to']}）")
     # 送る前に同じ取引を試算する（失敗するなら送らない）
     call = {"from": owner, "to": tx["to"], "value": hex(tx["value"]), "data": tx["data"]}
     bot.rpc(chain, "eth_call", [call, "latest"])

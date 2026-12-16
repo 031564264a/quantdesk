@@ -37,3 +37,12 @@ def test_rejects(bad):
 def test_two_txs_rejected():
     x = q(); x["steps"].append(x["steps"][0])
     assert rb.check_quote(x, OWN, AMT)[0] is None
+
+
+def test_pol_by_usd():
+    x = q(currencyIn={"amountUsd": "1.07"}, currencyOut={"amount": str(10 ** 19), "amountUsd": "1.02"})
+    assert rb.check_quote(x, OWN, AMT, same_currency=False)[1] is None
+    y = q(currencyIn={"amountUsd": "1.07"}, currencyOut={"amount": str(10 ** 19), "amountUsd": "0.5"})
+    assert rb.check_quote(y, OWN, AMT, same_currency=False)[0] is None
+    z = q(currencyOut={"amount": str(10 ** 19)})
+    assert rb.check_quote(z, OWN, AMT, same_currency=False)[0] is None
