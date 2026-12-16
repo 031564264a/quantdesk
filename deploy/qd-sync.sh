@@ -16,6 +16,11 @@ JST() { TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'; }
 # サーバーを途中で止めると git の作業中ロックが残り、以後の commit/pull が全部失敗する。10分以上古いロックは消す
 find $R/.git $R/wiki/.git -maxdepth 1 -name '*.lock' -mmin +10 -delete 2>/dev/null
 mkdir -p $R/wiki/status $R/wiki/notes
+# 12-17 00:52：同期そのものに時間の上限（oneshot の既定は無限で、1 回止まると以後の同期が全部飛ぶ）。
+mkdir -p /etc/systemd/system/qd-sync.service.d
+if ! grep -qs 'TimeoutStartSec=1500' /etc/systemd/system/qd-sync.service.d/timeout.conf; then
+  printf '[Service]\nTimeoutStartSec=1500\n' > /etc/systemd/system/qd-sync.service.d/timeout.conf; systemctl daemon-reload
+fi
 # 改善セッションが main の notes/ に書いた知見を wiki に取り込む
 [ -d $R/notes ] && cp -r $R/notes/. $R/wiki/notes/
 for d in $R/bots/*/; do
@@ -51,8 +56,8 @@ done
 # 12-16 22:40 オーナー決定 A：AI（Astra など）が作った本番用 bot（bots/*/live/）を関門で調べてデプロイし、依頼を送る係を動かす（live/ai_live.py）。
 # /etc/quantdesk/AUTO_RELEASE（オーナー）がある間だけ。無ければ送る係を止める。
 if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
-  $U /home/ubuntu/qd/bin/python -c "import solcx" 2>/dev/null || $U /home/ubuntu/qd/bin/pip install -q py-solc-x rlp eth-keys >/dev/null 2>&1
-  $U env $(grep '^KMS_KEY_ID=' /etc/quantdesk/liq_flash_l2.env) AWS_REGION=us-east-1 /home/ubuntu/qd/bin/python $R/live/ai_live.py deploy > $R/wiki/status/ai_live_deploy.txt 2>&1 || true
+  $U /home/ubuntu/qd/bin/python -c "import solcx" 2>/dev/null || timeout 300 $U /home/ubuntu/qd/bin/pip install -q py-solc-x rlp eth-keys >/dev/null 2>&1
+  timeout 600 $U env $(grep '^KMS_KEY_ID=' /etc/quantdesk/liq_flash_l2.env) AWS_REGION=us-east-1 /home/ubuntu/qd/bin/python $R/live/ai_live.py deploy > $R/wiki/status/ai_live_deploy.txt 2>&1 || true
   cmp -s $R/live/qd-ai-exec.service /etc/systemd/system/qd-ai-exec.service || { cp $R/live/qd-ai-exec.service /etc/systemd/system/; systemctl daemon-reload; }
   systemctl is-active -q qd-ai-exec || systemctl enable --now qd-ai-exec
 else
@@ -60,7 +65,7 @@ else
 fi
 # 12-16 19:22 オーナー指示：本番への自動展開（liq_flash_l2 の市場に契約をデプロイして再起動）。
 # オーナーが /etc/quantdesk/AUTO_RELEASE を作るまで何もしない。limits.yaml・入金・停止スイッチはオーナーのまま（live/auto_release.py）
-/home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
+timeout 900 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
 # 12-17 00:26 オーナー指示：live/bridge_request.json の依頼を 1 回だけ実行する
 # （KMS のアドレスの Base の ETH → 同じアドレスの Arbitrum・Polygon。relay_bridge.py の守り付き）。AUTO_RELEASE があり停止スイッチが無いときだけ。
 # 同じ id は二度と実行しない（/var/lib/quantdesk/bridge_done_<id>）。結果は wiki status/relay_bridge.txt。
@@ -74,14 +79,14 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R
       while read CH AM; do
         echo "--- $CH $AM"
         ( cd $R/live/bots/liq_flash_l2 && $U env $(grep '^KMS_KEY_ID=' /etc/quantdesk/liq_flash_l2.env) AWS_REGION=us-east-1 \
-            /home/ubuntu/qd/bin/python relay_bridge.py "$CH" --amount-eth "$AM" --send ) 2>&1 || true
+            timeout 300 /home/ubuntu/qd/bin/python relay_bridge.py "$CH" --amount-eth "$AM" --send ) 2>&1 || true
         sleep 10
       done; } > $R/wiki/status/relay_bridge.txt 2>&1
   fi
 fi
 # 12-16 14:10 Opus：稼ぎ手のノート書きを作り手（LLM）から切り離す（作り手が止まると 13 時間止まっていた）
-$U /home/ubuntu/qd/bin/python $R/tools/harvest_earners.py $R > $R/wiki/status/harvest_earners.txt 2>&1 || true
-$U /home/ubuntu/qd/bin/python $R/tools/wiki_digest.py $R > $R/wiki/status/wiki_digest.txt 2>&1 || true
+timeout 300 $U /home/ubuntu/qd/bin/python $R/tools/harvest_earners.py $R > $R/wiki/status/harvest_earners.txt 2>&1 || true
+timeout 300 $U /home/ubuntu/qd/bin/python $R/tools/wiki_digest.py $R > $R/wiki/status/wiki_digest.txt 2>&1 || true
 # DeepSeek の単位を動かす権限の無い利用者 qdbot（AWS の認証情報＝インスタンスメタデータに届かない）
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }
 iptables -C OUTPUT -m owner --uid-owner qdbot -d 169.254.169.254 -j REJECT 2>/dev/null || iptables -I OUTPUT -m owner --uid-owner qdbot -d 169.254.169.254 -j REJECT
