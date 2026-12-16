@@ -30,7 +30,7 @@ def load(p):
 
 
 def per_chain(d):
-    return {k: v for k, v in d.items() if isinstance(v, dict)} if d else {}
+    return {k: v for k, v in d.items() if isinstance(v, dict) and ("watching" in v or "candidates" in v)} if d else {}
 
 
 def check(now=None):

@@ -35,6 +35,11 @@ for d in $R/live/bots/*/; do
   for f in stats_dryrun.json stats_send.json ledger.json; do [ -f $d/$f ] && cp $d/$f $R/wiki/status/live_$b.$f; done
   for f in dryrun send; do [ -f $d/$f.jsonl ] && tail -n 200 $d/$f.jsonl > $R/wiki/status/live_$b.$f.tail.jsonl; done
 done
+# 12-17 01:32 オーナー指示「ダッシュボードもリアルタイムで」：1 分ごとに今の状態を livestatus ブランチへ送るタイマー（読むだけ）
+for u in qd-livestatus.service qd-livestatus.timer; do
+  cmp -s $R/live/$u /etc/systemd/system/$u || { cp $R/live/$u /etc/systemd/system/; systemctl daemon-reload; }
+done
+systemctl is-active -q qd-livestatus.timer || systemctl enable --now qd-livestatus.timer >/dev/null 2>&1
 # 12-17 01:30 オーナー指示「リアルタイムで通知して」：通知の係（読むだけ）を入れて動かし続ける。コードか通知先が変われば入れ直す
 cmp -s $R/live/qd-notify.service /etc/systemd/system/qd-notify.service || { cp $R/live/qd-notify.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-notify >/dev/null 2>&1; systemctl restart qd-notify; }
 systemctl is-active -q qd-notify || systemctl enable --now qd-notify >/dev/null 2>&1

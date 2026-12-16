@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>quantdesk 本番ダッシュボード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#10131a,#e8ebf0);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6eb,#252a33);--red:#e6261f;--blue:#0a5cff;--amber:#ffb400;--green:#00a05a;--panel:light-dark(#f6f7f9,#151a21)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:16px}
+h1{font-weight:800;font-size:clamp(28px,6vw,44px);line-height:1.05;margin:8px 0 4px}
+h2{font-size:20px;margin:28px 0 8px;padding-left:12px;border-left:6px solid var(--blue)}
+.mut{color:var(--mut);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.k{background:var(--panel);border-radius:10px;padding:14px}
+.k b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mut);font-weight:600;white-space:nowrap}
+td.n{text-align:right}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.alert{background:light-dark(#fff4d6,#2b2410);border-radius:10px;padding:12px;margin-top:12px}
+.ok{background:light-dark(#e6f6ee,#0f2219);border-radius:10px;padding:12px;margin-top:12px}
+code{font-size:13px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>quantdesk 本番ダッシュボード</h1>
+<div class="mut" id="age">読み込み中…</div>
+<div id="health"></div>
+
+<div class="kpis">
+  <div class="k"><span class="mut">利益（累計）</span><b class="pos" id="kp">—</b></div>
+  <div class="k"><span class="mut">損失（累計・ガス代とデプロイ費）</span><b class="neg" id="kl">—</b></div>
+  <div class="k"><span class="mut">差し引き</span><b id="kn">—</b></div>
+  <div class="k"><span class="mut">今日の差し引き（UTC の日付）</span><b id="kt">—</b></div>
+</div>
+
+<h2>残高（KMS のアドレス）</h2>
+<div class="kpis" id="bal"></div>
+<p class="mut">アドレス <code id="owner"></code></p>
+
+<h2>本番 bot</h2>
+<p class="mut">どれも送る直前の試算で利益がガス代を超えるときだけ送り、足りなければ取引ごと取り消されます。見込みは試し打ちと市場の 24 時間の数字からの目安で、保証ではありません。</p>
+<div class="scroll"><table id="bots"><thead><tr><th>bot</th><th>チェーン</th><th>作った LLM</th><th>見込み</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>送信</th><th>成功</th><th>取り消し</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
+
+<h2>AI の本番 bot（送る係）</h2>
+<div id="ai"></div>
+
+<h2>損益の出来事（最近 20 件）</h2>
+<div class="scroll"><table id="ev"><thead><tr><th>時刻</th><th>bot</th><th>利益</th><th>損失</th><th>送信</th><th>デプロイ</th></tr></thead><tbody></tbody></table></div>
+
+<h2>清算が起きている市場（24 時間、15 分ごとに更新）</h2>
+<div class="scroll"><table id="mk"><thead><tr><th>市場</th><th>チェーン</th><th>回数</th><th>清算者</th><th>遅くても取れた額</th><th>全体の推定純益</th></tr></thead><tbody></tbody></table></div>
+<p class="mut">データは 1 分ごとにサーバーから GitHub の livestatus ブランチへ送られ、このページは 60 秒ごとに読み直します。</p>
+</main>
+<script>
+{
+const REPO = "031564264a/quantdesk";
+const RAW = (br, p) => `https://raw.githubusercontent.com/${REPO}/${br}/${p}?t=${Date.now()}`;
+const META = {   // 作った LLM と見込み（12-17 01:30 の目安）
+  "liq_flash_l2": ["Claude Opus", "低い（1日に1件 5%未満）"],
+  "liq_morpho_base": ["Claude Opus", "低〜中（1日に1件 10%前後）"],
+  "arb_cycle_polygon": ["Claude Opus", "ほぼ無し"],
+  "fb_liq_moonwell_base": ["Fable 5.2（契約は Opus が確認）", "中（1日に1件 30〜50%・1件数セント）"],
+};
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const num = (v) => (v === null || v === undefined || v === "") ? "—" : Number(v).toLocaleString();
+const usd = (v, sign) => (v === null || v === undefined) ? "—" : (sign && v > 0 ? "+" : "") + "$" + Number(v).toFixed(4);
+
+function sumL(led, key, part) {
+  return Object.values(led || {}).reduce((a, b) => a + ((b[part] || {})[key] || 0), 0);
+}
+
+function render(d) {
+  const age = (Date.now() / 1000 - d.t);
+  $("age").textContent = `最終更新 ${d.at}（${Math.round(age)} 秒前）`;
+  $("age").className = age > 300 ? "warn" : "mut";
+  const p = sumL(d.ledgers, "profit_usd", "total"), l = sumL(d.ledgers, "loss_usd", "total");
+  const tp = sumL(d.ledgers, "profit_usd", "today"), tl = sumL(d.ledgers, "loss_usd", "today");
+  $("kp").textContent = usd(p); $("kl").textContent = usd(l);
+  $("kn").textContent = usd(p - l, true); $("kn").className = p - l >= 0 ? "pos" : "neg";
+  $("kt").textContent = usd(tp - tl, true); $("kt").className = tp - tl >= 0 ? "pos" : "neg";
+  $("owner").textContent = d.owner;
+  $("bal").innerHTML = Object.entries(d.balances || {}).map(([c, b]) =>
+    `<div class="k"><span class="mut">${esc(c)}</span><b>${b ? "$" + esc(b.usd) : "—"}</b><span class="mut">${b ? esc(b.native) : "読めず"}</span></div>`).join("");
+  const hp = (d.health || {}).problems || [];
+  $("health").innerHTML = hp.length
+    ? `<div class="alert"><b>要対応</b><br>${hp.map((x) => `${esc(x.bot)}${x.chain ? "@" + esc(x.chain) : ""}：${esc(x.kind)}（${esc(x.detail)}）`).join("<br>")}</div>`
+    : (d.health && d.health.updated ? `<div class="ok">健康診断：問題なし（${esc(d.health.updated)}）</div>` : "");
+  const rows = (d.bots || []).slice();
+  for (const [u, chains] of Object.entries(d.ai_deployed || {})) for (const c of Object.keys(chains)) rows.push({ bot: u, chain: c });
+  $("bots").tBodies[0].innerHTML = rows.map((r) => {
+    const m = META[r.bot] || ["—", "—"];
+    const live = r.updated && (Date.now() / 1000 - r.updated) < 600;
+    return `<tr><td><span class="dot" style="background:${live || !r.updated ? "var(--green)" : "var(--red)"}"></span>${esc(r.bot)}</td><td>${esc(r.chain)}</td><td>${esc(m[0])}</td><td>${esc(m[1])}</td>`
+      + ["watching", "candidates", "sim_ok", "sim_positive", "sent", "landed", "reverted", "errors"].map((k) => `<td class="n">${num(r[k])}</td>`).join("") + "</tr>";
+  }).join("");
+  const ex = d.ai_exec || {};
+  const sk = Object.entries(ex.skipped || {});
+  $("ai").innerHTML = `<p class="mut">送った依頼 ${(ex.sent || []).length} 件（最近）。${sk.length ? "見送り：" + sk.map(([k, v]) => esc(k) + "（" + esc(v) + "）").join("、") : "見送りなし"}。</p>`;
+  $("ev").tBodies[0].innerHTML = (d.pnl_events || []).slice().reverse().map((e) =>
+    `<tr><td>${esc(e.at)}</td><td>${esc(e.bot)}</td><td class="n pos">${usd(e.profit_usd)}</td><td class="n neg">${usd(e.loss_usd)}</td><td class="n">${num(e.sent)}</td><td class="n">${num(e.deploys)}</td></tr>`).join("")
+    || `<tr><td colspan="6" class="mut">まだありません</td></tr>`;
+}
+
+function renderMarkets(m) {
+  const rows = (m.markets || m || []).filter((r) => (r.count_24h || 0) > 0)
+    .sort((a, b) => (b.slow_catchable_net_usd || 0) - (a.slow_catchable_net_usd || 0) || (b.count_24h || 0) - (a.count_24h || 0)).slice(0, 20);
+  $("mk").tBodies[0].innerHTML = rows.map((r) =>
+    `<tr><td>${esc(r.market)}</td><td>${esc(r.chain)}</td><td class="n">${num(r.count_24h)}</td><td class="n">${num(r.n_liquidators)}</td><td class="n">${usd(r.slow_catchable_net_usd)}</td><td class="n">${usd(r.net_pos_usd)}</td></tr>`).join("");
+}
+
+async function load() {
+  try { const r = await fetch(RAW("livestatus", "live_now.json"), { cache: "no-store" }); if (r.ok) render(await r.json()); else $("age").textContent = "まだデータがありません（サーバーの最初の送信待ち）"; }
+  catch (e) { $("age").textContent = "読み込めませんでした。60 秒後にもう一度読みます"; }
+  try { const r = await fetch(RAW("wiki", "status/markets.json"), { cache: "no-store" }); if (r.ok) renderMarkets(await r.json()); } catch (e) {}
+}
+load();
+setInterval(load, 60000);
+}
+</script>
+</body>
+</html>

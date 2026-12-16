@@ -1,0 +1,8 @@
+[Unit]
+Description=quantdesk: push live status (live_now.json) to the livestatus branch for the realtime dashboard
+
+[Service]
+Type=oneshot
+User=ubuntu
+TimeoutStartSec=120
+ExecStart=/bin/bash /home/ubuntu/quantdesk/deploy/qd-livestatus.sh

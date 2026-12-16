@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""リアルタイムのダッシュボード（docs/index.html、GitHub Pages）用の今の状態を作る（読むだけ）。
+12-17 01:30 オーナー指示「ダッシュボードもリアルタイムで確認するようにしたい」。
+
+deploy/qd-livestatus.sh が 1 分ごとに実行し、出力の live_now.json を livestatus ブランチへ送る。
+中身：本番 bot のチェーンごとの数字（stats_send.json）、帳簿の合計、送る係の状況、健康診断、KMS のアドレスの残高。
+鍵・秘密・環境ファイルの中身は入れない（契約アドレスは stats に出ている公開の値だけ）。
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+R = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else R / "livestatus" / "live_now.json"
+OWNER = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"   # KMS のアドレス（公開情報、live/README.md）
+RELAY = "http://127.0.0.1:8545/research/"
+NATIVE = {"base": "coingecko:ethereum", "arbitrum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token"}
+FIELDS = ("watching", "borrowers", "seeded_from_dryrun", "candidates", "sim_ok", "sim_positive", "sim_best_net_usd",
+          "sent", "landed", "reverted", "skipped", "errors", "last_error", "contract_outdated")
+
+
+def load(p, default):
+    try:
+        return json.loads(Path(p).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def ledger_totals(book):
+    t = {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0, "deploys": 0}
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    td = dict(t)
+    for day, v in (book or {}).items():
+        if isinstance(v, dict) and len(day) == 10 and day[4] == "-":
+            for k in t:
+                t[k] += v.get(k) or 0
+                if day == today:
+                    td[k] += v.get(k) or 0
+    return {"total": t, "today": td}
+
+
+def bots():
+    out = []
+    for d in sorted(p for p in (R / "live" / "bots").iterdir() if p.is_dir()):
+        st = load(d / "stats_send.json", {})
+        if not st:
+            continue
+        chains = {k: v for k, v in st.items() if isinstance(v, dict) and ("watching" in v or "candidates" in v)} or {"base": st}
+        for ch, v in chains.items():
+            out.append({"bot": d.name, "chain": ch, **{k: v.get(k) for k in FIELDS if k in v},
+                        "updated": st.get("updated")})
+    return out
+
+
+def balances():
+    out = {}
+    try:
+        px = requests.get("https://coins.llama.fi/prices/current/" + ",".join(sorted(set(NATIVE.values()))), timeout=10).json()["coins"]
+    except Exception:  # noqa: BLE001
+        px = {}
+    for ch, cid in NATIVE.items():
+        try:
+            j = requests.post(RELAY + ch, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [OWNER, "latest"]},
+                              timeout=8).json()
+            bal = int(j["result"], 16) / 1e18
+            out[ch] = {"native": round(bal, 6), "usd": round(bal * (px.get(cid) or {}).get("price", 0), 2)}
+        except Exception:  # noqa: BLE001
+            out[ch] = None
+    return out
+
+
+def main():
+    now = time.time()
+    books = {p.parent.name: ledger_totals(load(p, {})) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
+    books["ai_live"] = ledger_totals(load(R / "live" / "ai_ledger.json", {}))
+    ex = load(R / "wiki" / "status" / "ai_live_exec.json", {})
+    rep = {
+        "t": now,
+        "at": time.strftime("%Y-%m-%d %H:%M:%S JST", time.gmtime(now + 9 * 3600)),
+        "owner": OWNER,
+        "bots": bots(),
+        "ledgers": books,
+        "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
+        "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
+        "health": load(R / "wiki" / "status" / "live_health.json", {}),
+        "pnl_events": (load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [])[-20:],
+        "balances": balances(),
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(rep, ensure_ascii=False))
+    print(rep["at"], len(rep["bots"]), "rows")
+
+
+if __name__ == "__main__":
+    main()
