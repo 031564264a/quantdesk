@@ -1,8 +1,8 @@
-# 判定 2026-12-16 19:05 JST（ChatGPT・判定役）
+# 判定 2026-12-16 20:05 JST（ChatGPT・判定役）
 
-**promote 0・新規 demote 0・本番候補 0。** DeepSeek は fix 8→8。個別成績の欠落が続く。fast_morpho_base は監視外の取り逃しが115→122件、fast_aave_small は Arbitrum の errors が331→342件。u_earner_follow のエラーは2→0件に改善したが、u_copy_replay の再現成功は0→0件。cx_ は判定対象外。
+**promote 0・新規 demote 0・本番候補 0。** DeepSeek は fix 8→8。個別成績の欠落が続く。新たに成績が確認できた fb_liq_moonwell_base はログ取得制限で fix。fast_aave_small は Arbitrum の errors が342→355件。fast_morpho_base は試算が290→295件に増えたが、勝敗確定は0件。cx_ は判定対象外。
 
-## 前回からの変化（18:05→19:05）
+## 前回からの変化（19:05→20:05）
 
 | 指標 | 前→今 |
 |---|---|
@@ -12,38 +12,40 @@
 | 名前付きの ds_ 成績行 | 0→0 |
 | scout hits_24h | データなし→データなし |
 | verify 最新回 plausible | データなし→データなし |
-| follow 追跡数・rows | データなし→データなし |
-| follow copyable | 2→2 |
-| follow thin_probed | 0→0 |
-| follow thin_with_rows | 0→0 |
-| follow errors_detail の対象数 | 2→0（−2） |
-| u_copy_replay runs | 45→57（＋12） |
-| u_copy_replay 最新回の検査数 | 0→0 |
-| u_copy_replay copy_revert | 6→6 |
-| u_copy_replay orig_fail | 1→1 |
-| u_copy_replay copy_ok | 0→0 |
-| fast_aave_small Base errors | 206→206 |
-| fast_aave_small Arbitrum errors | 331→342（＋11） |
+| follow copyable | 2→データなし |
+| follow thin_probed | 0→データなし |
+| follow thin_with_rows | 0→データなし |
+| follow errors_detail の対象数 | 0→データなし |
+| u_copy_replay runs | 57→データなし |
+| u_copy_replay 最新回の検査数 | 0→データなし |
+| u_copy_replay copy_revert | 6→データなし |
+| u_copy_replay orig_fail | 1→データなし |
+| u_copy_replay copy_ok | 0→データなし |
+| fb_liq_moonwell_base runs | データなし→10 |
+| fb_liq_moonwell_base errors | データなし→2 |
+| fb_liq_moonwell_base positive_verified | データなし→0 |
+| fast_aave_small Base errors | 206→207（＋1） |
+| fast_aave_small Arbitrum errors | 342→355（＋13） |
 | fast_aave_small Arbitrum missed | 16→16 |
-| fast_aave_small Optimism errors | 903→907（＋4） |
-| fast_morpho_base shots | 285→290（＋5） |
-| fast_morpho_base errors | 691→693（＋2） |
-| fast_morpho_base eval_errors | 846→848（＋2） |
-| fast_morpho_base missed_unwatched | 115→122（＋7） |
-| arb_paper_soneium model_only_polls | 163→222（＋59） |
+| fast_aave_small Optimism errors | 907→910（＋3） |
+| fast_morpho_base shots | 290→295（＋5） |
+| fast_morpho_base errors | 693→695（＋2） |
+| fast_morpho_base eval_errors | 848→848 |
+| fast_morpho_base missed_unwatched | 122→122 |
+| arb_paper_soneium model_only_polls | 222→281（＋59） |
 | arb_paper_soneium verified_polls | 0→0 |
-| arb_paper_soneium log_errors | 14→19（＋5） |
+| arb_paper_soneium log_errors | 19→24（＋5） |
 | keeper_paper_beefy Base sim_ok | データなし→データなし |
-| keeper_paper_convex errors | 16→17（＋1） |
+| keeper_paper_convex errors | 17→18（＋1） |
 | liq_morpho_base sim_ok・liqs_seen | データなし→データなし |
 
-別々の日に5回以上の positive_verified、先を越された割合が半分未満、実値による純益確認の全条件を満たす単位はない。同一取引の eth_call を伴わない model_only、試算導入前の合計、他者の利益、単なる sim_ok は除外した。競争結果が全て0の場合は勝率を算出せず、unknown は勝ちに含めない。
+別々の日に5回以上の positive_verified、先を越された割合が半分未満、実値による純益確認の全条件を満たす単位は確認できない。同一取引の eth_call を伴わない model_only、試算導入前の合計、他者の利益、単なる sim_ok は除外した。競争結果が未確定の場合は勝率を算出しない。
 
 ## DeepSeek（稼働中8単位）
 
-19:00 の qd-runner-ds は active。manifest で enabled の8単位を確認した。作成記録の末尾は09:00の ready カードなし、09:30の cardfill HTTP 429 のまま。18:05以降の新規作成・変更成功はデータなし。12月15日の scout ノートは今回の変更に含めない。
+20:00 の qd-runner-ds は active、使用メモリ202MB。manifest で enabled の8単位を確認した。作成記録の末尾は09:00の ready カードなし、09:30の cardfill HTTP 429。19:05以降の新規作成・変更成功はデータなし。12月15日の scout ノートは今回の変更に含めない。
 
-名前付きの ds_ 成績行は0→0。成績表冒頭の清算記録には watching 235、usable_profiles 2、他者の清算取引2件が見えるが、単位名が欠けている。どの ds_ にも帰属させず、成績から除外した。
+名前付きの ds_ 成績行は0→0。冒頭にある名前の欠けた清算記録は watching 235→241、usable_profiles 2→2。掲載された他者の清算取引は2件。単位名を特定できず、8単位の成績から除外した。fb_liq_moonwell_base は別に判定する。
 
 以下8単位の runs・機会・positive_verified・推定純益・errors・競争結果・連続稼働時間は全てデータなし→データなし。
 
@@ -62,13 +64,13 @@
 
 送信・署名・秘密鍵取得・割り込みを実行した記録は提示材料にない。実装と実行ログが不足しているため、違反なしとは断定しない。逆方向 Swap の調査は確定済み取引の観測に限定する。
 
-単一チェーンが特定できる7単位は全て新規対象外。07:45の対象チェーン制限は新規作成に適用する。個別成績が欠けており、機会0の継続や24時間以上の連続稼働を確認できないため、新規 demote は見送る。
+19:13のオーナー指示で3チェーンへの絞り込みは撤回された。前回のチェーンによる新規対象外という扱いを取り消す。個別成績が欠けており、機会0の継続や24時間以上の連続稼働を確認できないため、新規 demote は見送る。
 
 ## DeepSeek への直し方（次回）
 
-前回の修正完了を確認できていない。以下は既存単位の修正要件とし、コード修正は Opus に引き継ぐ。新規作成は Fable 5.2 が Arbitrum・Ethereum・HyperEVM の ready カードと登録済みの型を使用する。停止済みの探索方式は再作成しない。
+前回の修正完了を確認できていない。以下を既存単位の修正要件とし、コード修正は Opus に引き継ぐ。新規作成は Fable 5.2 が全チェーンを対象に ready カードと登録済みの型を使用する。停止済みの探索方式は再作成しない。
 
-1. **全8単位共通・最優先**　判定資料の生成時に manifest の名前で ds_ を抽出し、詳細ログより先に集計を出す。開始・最終成功時刻、直近24時間の runs・errors・機会・positive_verified・純益・won/lost/unknown・検証済み機会の発生日を収録する。試算導入時刻と集計再開始時刻を付け、名前付き成績行を0→8単位にする。出力が途中で切れても集計を残す。
+1. **全8単位共通・最優先**　判定資料の生成時に manifest の名前で ds_ を抽出し、詳細ログより先に集計を出す。開始・最終成功時刻、直近24時間の runs・errors・機会・positive_verified・純益・won/lost/unknown・検証済み機会の発生日を収録する。試算導入時刻と集計再開始時刻を付け、名前付き成績行を0→8単位にする。未取得と実測0を区別する。
 2. **ds_thin_backrun_bsc_memepools**　3主体の証拠取引・呼び出し先・関数を照合する。競合の実測ガスを別集計にし、当方の換金見積もり、同一取引の eth_call、eth_estimateGas、実際のガス価格が揃うまで model_only に限定する。除外主体の混入件数も記録する。
 3. **ds_thin_backrun_bsc_multi**　3プールごとに完全な主体アドレスと証拠取引を照合する。実際の投入量で往復を試算し、memepools と同じ取引を重複計上しない。旧単位の合計を比較基準から外す。
 4. **ds_thin_backrun_gnosis**　プール手数料、借入費用、換金額を同一ブロックで確認する。固定費用による推定を model_only に分ける。検出時刻・ブロック・取得取引の順番を記録し、計測開始前の値をデータなしに直す。
@@ -80,89 +82,77 @@
 
 ## 漏斗・直近の scout
 
-**u_earner_follow は fix。** errors_detail は2→0件。前回の Polygon と Arbitrum のエラーは今回の一覧から消えた。再取得成功件数はデータなし。thin_probed は17→0→0、thin_with_rows は12→0→0。調査方式の変更による意図的な停止か、入力欠落かを区別できない。
+**u_earner_follow は fix 継続。** copyable 2→データなし、thin_probed 0→データなし、thin_with_rows 0→データなし。前回の hemi-0xe54d5ed3 と sonic-0x63b7028a はチェーン制限撤回後の調査対象に含められる。今回の再確認結果はデータなし。前回の arbitrum-0xa23a2df1 の＋275.01ドルも他者の1件に限られ、当方の利益に含めない。
 
-copyable は2→2。hemi-0xe54d5ed3、sonic-0x63b7028a のままで、新規対象3チェーンの copyable は0→0。今回の no_edge はデータなし→24主体。
+**u_copy_replay は fix 継続。** runs 57→データなし、copy_ok 0→データなし。前回までの入力不足と過去取引の評価価格の問題について、修正完了を確認できない。
 
-| 稼ぎ手 | 前→今 | 判断 |
-|---|---|---|
-| arbitrum-0xa23a2df1 | 1件・＋275.01ドル→1件・＋275.01ドル | 調査優先。価格付き1/1件、ガス0.0604ドル、関数0xe3ead59e。unproven。当方の再現成功はデータなし。 |
-| arbitrum-0x056485d1 | データなし→データなし | エラー一覧から消えたが、今回の取引数と純益は確認できない。 |
-| ethereum-0xc5cb8cbe | 36件・−2,634.10ドル→同値 | 正の割合13.9%、中央値−129.325ドル。no_edge を維持。 |
-| ethereum-0xe947edbd | 37件・−166,576.14ドル→同値 | 価格付き30/37件、中央値−0.1038ドル。未評価7件と負の外れ値の確認待ち。 |
-| polygon-0xe66b1a6c | データなし→データなし | 名前と集計値の対応を確認できない。新規対象外。 |
-| sonic-0x96d9fae5 | データなし→データなし | 今回の掲載範囲では確認できない。新規対象外。 |
-| linea-0x3e982097 | 6件・−18.53ドル→8件・−10.77ドル | 価格付き7/8件、正の割合14.3%。新規対象外。 |
-| linea-0x975d81ae | 8件・−3.15ドル→同値 | 価格付き7/8件、正の割合14.3%。新規対象外。 |
-| linea-0xc4ef1525 | 5件・＋7.72ドル→8件・−3.09ドル | 合計が10.81ドル低下して赤字。少数事例の黒字を継続的な利益とみなさない。 |
-| linea-0x3795acf0 | 3件・−10.49ドル→5件・−10.53ドル | 価格付き4/5件、正の割合0%。新規対象外。 |
+**u_liq_missed は wait。** 市場別イベント件数・slow_catchable_net_usd はデータなし→データなし。過去の24時間1.99ドルを今回の利益に含めない。
 
-**u_copy_replay は fix。** runs 45→57、最新回の検査数0→0。累計の機会0→0、positive 0→0、errors 0→0、推定純益0→0ドル。copy_revert 6→6、orig_fail 1→1、copy_ok 0→0。12回の実行増に対して掲載された再現結果の件数は増えていない。過去取引を現在価格で評価する仕様も残る。
+**プロトコル調査表は wait。** 市場表の対象はデータなし→14チェーン。掲載範囲には未調査のプロトコルが並ぶ。調査完了数、取り手確認数、証拠取引数、ready カード数はデータなし。表の対象チェーン数を稼働戦略数に数えない。
 
-**u_liq_missed は wait。** 14:25以降の市場別イベント件数・slow_catchable_net_usd はデータなし→データなし。過去の24時間1.99ドルを今回の利益に含めない。停止済みの u_scout_tx_earners と旧 scout 群は再判定しない。
+停止済みの u_scout_tx_earners と旧 ds_scout 系は停止維持。12月15日の legacy_stable_lag、fantom_dex_earners、scroll_dex_earners の試運転値は今回の収益に含めない。
 
-### 漏斗の直し方（Opus）
-
-1. **u_earner_follow**　入力主体数、対象3チェーンの件数、除外理由、取得成功数を毎回記録する。thin の調査終了が設計どおりなら停止理由を明示する。前回失敗した2主体は再取得結果を個別に出す。
-2. **u_copy_replay**　受け取った候補数、既検査・対象外・証拠不足による除外数、実際の検査件数を各回で出す。累計7件の失敗を取引別に分類し、Arbitrum の＋275.01ドルの事例が検査対象に入ったか確認する。直前ブロックの状態と当時の価格・ガス代で当方の純益を検証し、現在価格による評価は参考値に分ける。
-
-## 既存 bot の判定
+## 既存 bot・Fable の判定
 
 ### promote
 
-該当なし。Opus に渡す本番検討候補は0→0。
+該当なし。Opus への本番検討候補は0→0。
 
 ### fix
 
-| 単位 | 前→今 | 判断 |
+| 単位 | 前→今 | 判定理由 |
 |---|---|---|
-| fast_aave_small | Arbitrum errors 331→342、Base 206→206、Optimism 903→907 | 掲載3チェーンの shots は今回全て0。Arbitrum は method_not_supported、Base は接続障害、Optimism は API キー関連のエラー。 |
-| fast_morpho_base | shots 285→290、監視外115→122、errors 691→693、eval_errors 846→848 | 今回 liqs_seen 122件と監視外122件が同数。won/tie/lost は今回0/0/0、open_shots 5。監視対象の選定を優先して確認する。 |
-| arb_paper_soneium | model_only_polls 163→222、verified_polls 0→0、log_errors 14→19 | 今回888件・合計2.2737ドルは全222回がモデル上の観測。検証済み合計0ドル。ログエラー19件は全て method_not_supported。 |
-| keeper_paper_beefy | Base sim_ok データなし→データなし、shots データなし→2、taken データなし→2 | Base の最大推定130.1534ドルは検証対象。Arbitrum は今回36戦略、sim_ok 0、最大−0.0409ドル。 |
-| keeper_paper_convex | errors 16→17、shots データなし→0 | 今回461プール中460件で claimable_ok。最大推定54.0848ドルと shots 0の差を確認する。 |
-| liq_morpho_base（試し打ち） | sim_ok・liqs_seen データなし→データなし | P54・P56 の修正効果を今回の資料で追跡できない。サービスは active。 |
-| u_earner_follow | errors_detail 2→0、thin_probed 0→0 | 調査入力と停止理由の記録が不足。 |
-| u_copy_replay | runs 45→57、copy_ok 0→0 | 検査対象の流入と除外理由が不明。 |
+| fb_liq_moonwell_base | runs データなし→10、errors データなし→2、機会・positive_verified データなし→各0 | 21市場に対してログ取得先の上限は10アドレス。前方・後方の両方で拒否。借り手15、shortfall 5、他者清算1、競争結果0勝・0敗・不明1。 |
+| fast_aave_small | Base errors 206→207、Arbitrum 342→355、Optimism 907→910 | 掲載3市場の shots は各0。missed は今回14・16・44件。Arbitrum は method_not_supported、Base は接続障害と過去ログ取得停止。 |
+| fast_morpho_base | shots 290→295、errors 693→695、eval_errors 848→848、監視外122→122 | 今回の liqs_seen 122件は全て監視外。watching 223、未決着5件。won/tie/lost は各0、獲得推定純益0ドル。 |
+| arb_paper_soneium | model_only 222→281、verified 0→0、log_errors 19→24 | 281回全てモデル計算。1,124件・合計2.8705ドルは成績から除外。ログエラー24件全て method_not_supported。 |
+| keeper_paper_beefy | Base sim_ok データなし→データなし、shots・taken データなし→各2 | Base の最大推定130.1534ドルと観測報酬2,524.2525ドルは当方の検証済み純益に含めない。Arbitrum は sim_ok 0、最大−0.0409ドル。 |
+| keeper_paper_convex | errors 17→18 | 461プール中460件で claimable を取得。ガス要求が10,000,000を超えるエラー。shots 0、最大推定54.8343ドルは未検証。 |
+
+Moonwell は証拠市場に一致するアドレス2件、観測清算者1主体、earner_seen 0。notes/earners の対応ノート・証拠取引・関数は提示なし。ETH価格1,363.3ドル、gas_price_gwei 0.006の記録はあるが、資産別清算条件、換金見積もり、当方の同一取引による純益確認はデータなし。送信・鍵取得・割り込みの実行記録は提示なし。
 
 ### wait
 
 | 単位 | 前→今 | 判断 |
 |---|---|---|
-| arb_paper_celo | polls データなし→4、verified_polls データなし→0 | errors 1。他者13取引・0.051ドルは除外。最新の稼働状況はデータなし。 |
-| arb_paper_ink | polls データなし→5、verified_polls データなし→0 | errors 0、log_errors 2。最新の稼働状況はデータなし。 |
-| arb_paper_robinhood | polls データなし→4、verified_polls データなし→0 | errors 1。最新の稼働状況はデータなし。 |
-| atomic_arb_arb1 | polls データなし→5、verified_polls データなし→0 | errors 0。更新継続を確認できない。 |
-| auction_paper_comet | Ethereum 6市場の polls データなし→800〜802、shots データなし→全て0 | 掲載された Ethereum 6市場と Arbitrum 2市場の在庫は0〜0.07ドル。試算済み純益はデータなし。 |
-| keeper_paper_pegkeeper | polls データなし→799、shots データなし→0 | 最大純益−0.02ドル、最大粗益0ドル。連続稼働時間はデータなし。 |
-| liq_flash_l2（試し打ち） | 機会・試算結果・競争結果 データなし→データなし | dryrun は active。今回の個別成績がない。 |
-| arb_cycle（試し打ち） | 機会・試算結果 データなし→データなし | dryrun は active。atomic_arb_arb1 との対応は未確認。 |
-| u_liq_missed | 市場別件数・取り逃し純益 データなし→データなし | イベント起点の市場調査を継続。 |
+| arb_paper_celo | polls データなし→4、errors データなし→1、verified データなし→0 | 他者13取引・0.051ドルは除外。現在の継続稼働を確認できない。 |
+| arb_paper_ink | polls データなし→5、log_errors データなし→2、verified データなし→0 | 接続失敗と Unknown block が各1件。最新の稼働状況待ち。 |
+| arb_paper_robinhood | polls データなし→4、errors データなし→1、verified データなし→0 | 機会0。更新時刻と継続稼働の確認待ち。 |
+| atomic_arb_arb1 | polls データなし→5、errors データなし→0、verified データなし→0 | 機会0。古い開始時刻だけで24時間の連続稼働と判断しない。 |
+| auction_paper_comet | Ethereum 各市場 polls データなし→812〜813 | 掲載されたEthereum 6市場は shots・taken 各0、在庫0〜0.01ドル。全市場の経過時間はデータなし。 |
+| keeper_paper_pegkeeper | polls データなし→811、shots データなし→0 | 最大粗益0ドル、最大純益−0.02ドル。稼働期間と前回差分が不足。 |
+| liq_paper_aave | データなし→データなし | 資産別ボーナスと当方の純益試算の更新待ち。 |
+| liq_paper_morpho_hilif | データなし→データなし | 今回の市場別試算と競争結果待ち。 |
+| liq_paper_euler | データなし→データなし | 今回の清算観測・試算結果待ち。 |
+| redeem_paper_liquity2 | データなし→データなし | 償還と換金の検証結果待ち。 |
+| u_candidate_check | データなし→データなし | 過去の候補調査を今回の利益に含めない。 |
+| arb-cycle-dryrun | データなし→データなし | サービスは active。個別成績なし。 |
+| liq_flash_l2 試し打ち | データなし→データなし | サービスは active。今回の試算・獲得結果なし。 |
+| liq_morpho_base 試し打ち | sim_ok・liqs_seen データなし→データなし | サービスは active。P54・P56の最新の改善幅は未確認。 |
 
-liq_paper_aave、liq_paper_morpho_hilif、liq_paper_euler、redeem_paper_liquity2、u_candidate_check は過去の記録に名前があるが、今回の稼働状態・成績はデータなし→データなし。資料上は wait とし、稼働中の本数には含めない。
+keeper_paper_aura は過去に停止記録あり。掲載された各チェーンの pools 0、cycles 6、shots 0は過去の統計として扱い、停止維持。keeper_probe_equilibria も12月14日のオーナー判断による停止を維持する。今回の新規 demote には含めない。
 
 ### demote
 
-**新規該当なし。** fast_aave_small の Arbitrum errors は319→331→342と増加している。ただし単位全体の機会数と全市場の直近24時間の進捗はデータなし。fast_morpho_base は shots が増えている。arb_paper_soneium はモデル観測が増えており、試算方法の修正を先に行う。いずれも今回の資料だけで単位全体の停止を決めない。
+新規該当なし。fast_aave_small と arb_paper_soneium はエラー増加が続くが、前者は市場別の観測障害、後者は試算とログ取得の不足が明確で、修正後の比較を優先する。DeepSeek の8単位は成績欠落を機会0とみなさない。既存 bot の停止判断はオーナーに留保する。
 
-keeper_probe_equilibria、keeper_paper_aura、fb_liq_moonwell_base は停止記録を優先する。残存 stats を新しい稼働実績として数えない。fb_liq_moonwell_base の残存値は runs 8、errors 2、positive_verified 0。再開は提案しない。
+## 既存 bot の直し方（Opus 向け）
 
-## 既存 bot の直し方（Opus）
-
-1. **fast_aave_small**　Arbitrum で未対応の RPC メソッドと提供元を特定し、中継で対応可能な提供元に振り替える。ログ取得範囲を提供元の上限に合わせて分割する。Base の接続障害、Optimism の認証要求を別集計にする。次回は Arbitrum の errors 増分11件、missed 16件、watching 3件を比較する。
-2. **fast_morpho_base**　監視外で増えた7件について、借り手の取得有無、監視入り前の健康度、最終評価時刻、評価失敗、清算ブロックを照合する。監視中222件と未監視の内訳を残す。未決着5件の結果を追跡し、監視外を一律に lost としない。
-3. **arb_paper_soneium**　method_not_supported の対象メソッドを記録し、対応する提供元でログを再取得する。同一ブロックの実行見積もり、往復 eth_call、実際のガス価格とガス見積もりを揃える。次回は verified_polls 0件と log_errors 増分5件を比較する。
-4. **keeper_paper_beefy**　Base の2件について検出時点の報酬受取先、当方の harvest 試算、換金額、ガス控除後純益、他者が取得した時刻を照合する。sim_ok と positive_verified を長い harvesters 一覧より先に出す。最大130.1534ドルを未検証のまま加算しない。
-5. **keeper_paper_convex**　最大54.0848ドルを示したプールの報酬計算、実行条件、当方の受取額、試算結果を照合する。shots 0の理由を条件未達・試算失敗・価格欠落に分ける。未取得1プールと errors 増分1件の対応も確認する。
-6. **liq_morpho_base**　試し打ちの blocks・logs_calls・liqs_seen・sim_cut・sim_deferred・sim_ok・copied を毎時の判定資料に戻す。P54 のログ遅延変更後の清算捕捉数と P56 の処理速度を同じ時間幅で比較する。本番の再起動は行わない。
+1. **fb_liq_moonwell_base**　21市場のログ取得を10・10・1アドレスに分割する。前方・後方の各範囲で全分割の成功を確認してから走査位置を進める。拒否された範囲を再取得し、次回は追加 rpc_denied 0件、未取得範囲、他者清算の再取得件数を比較する。資産別清算条件・換金額・ガス代を同じブロックで検証する。
+2. **fast_aave_small**　Arbitrum の未対応メソッドと Base の接続障害を分け、中継で対応する提供元へ切り替える。取得失敗区間を記録し、backfill の再開を確認する。次回は市場別の追加 errors、欠落ブロック、監視対象内の清算数を比較する。
+3. **fast_morpho_base**　監視外122件を、借り手未登録・監視条件外・更新遅延・取得失敗に分ける。確定ログと検出時点の監視一覧を照合する。未決着5件の結果と、新しく観測した清算の監視内割合を出す。
+4. **arb_paper_soneium**　method_not_supported の対象メソッドを特定し、中継で対応先へ振り分ける。実行可能な往復見積もりと同一取引の eth_call を記録する。次回は追加ログエラー、検証試行数、成功数、失敗理由を比較する。
+5. **keeper_paper_beefy**　Base の2件を戦略別に追跡し、検出時点の harvest 試算、当方への報酬帰属、実際のガス価格、ガス使用量を確認する。試算導入後の sim_ok・positive_verified を成績表の先頭に出す。
+6. **keeper_paper_convex**　ガス超過が一括照会と個別実行のどちらで発生したかを切り分ける。一括照会は分割し、失敗プールを特定する。claimable_ok 460/461、追加 errors、個別試算成功数を比較する。本番のガス上限は変更しない。
+7. **u_earner_follow**　追跡対象数、価格付き件数、copyable、no_edge、エラー、調査対象外の理由を要約の先頭に戻す。イベント起点への移行による意図的な停止と入力欠落を区別する。
+8. **u_copy_replay**　入力候補数、除外理由、直前ブロックでの元取引の再現、当方の試算結果を段階別に出す。取引時点の価格で再評価し、現在価格による参考値と分ける。
 
 ## オーナー向け
 
-- **本番候補・新規停止提案ともに0件。** Base の既存本番2サービスは19:00に active。今回の送信数・損益はデータなし。過去の送信0・損失0を今回の実績として繰り越さない。
-- **サーバー増強は不要。** 19:00 の利用可能メモリはデータなし→6,155MB。確保目標800MBを5,355MB上回る。中継は active だが例外ログの末尾と denied 件数はデータなし。
-- **有料 RPC の契約は保留。** 掲載された fast 系の勝利推定純益は今回0ドル。直近24時間の遅延による取り逃し純益と、公開 RPC が本番候補を妨げた証拠はデータなし。接続障害の件数だけでは契約条件を確認できない。
-- Ethereum の max_gas_gwei は0のまま。今回は本番候補がなく、上限変更・追加入金・鍵の変更・既存 bot の停止を求めない。
-- 最優先は ds_ 8単位の成績表復旧と、Morpho Base の監視外7件の原因確認。作成担当のタイマーが active でも新規作成成功は確認できない。旧作成担当の課金再開は提案しない。
+- **本番検討候補は0件。** 20:00に本番2サービスは active。今回の送信数・実現損益はデータなし。稼働状態から収益や安全性を推定しない。
+- **追加支出の提案なし。** 利用可能メモリ6,114MBは確保目標800MBを上回る。Moonwell の10アドレス制限は分割取得での改善を優先する。有料RPCの契約条件を今回の数字から確認できない。
+- **既存 bot の新規停止提案なし。** 個別成績の欠落解消と、ログ取得障害の修正後に再判定する。
+- 19:13の指示どおりチェーンを絞らない。Ethereum 本番の max_gas_gwei は0のまま。今回は変更を求める検証済み候補なし。19:22の自動リリース例外についても、承認状態・実行結果はデータなし。資金・鍵・承認設定の変更は提案しない。
 
 ---
 判定役：ChatGPT（Codex CLI・ChatGPT Plus）。promote は Opus が確かめる候補：なし。

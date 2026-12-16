@@ -3169,15 +3169,16 @@
   "kind": "aave_auto",
   "addr": "0x3c3987a310ee13f7b8cbbe21d97d4436ba5e4b5f",
   "native": null,
-  "count_24h": 160,
+  "count_24h": 164,
   "net_pos_usd": 0.0,
   "max_net_usd": 0.0,
-  "n_liquidators": 1,
-  "slow_share": 1.0,
+  "n_liquidators": 2,
+  "slow_share": 0.85,
   "slow_catchable_net_usd": 0.0,
   "bad_debt": 0,
   "top_liquidators": [
-   "0xb356aec22759c0b74b27c7a8bdf390bec1f000f7"
+   "0xb356aec22759c0b74b27c7a8bdf390bec1f000f7",
+   "0x4ae688fd70e2c9d88b3edcb5476930316c78dee5"
   ],
   "evidence": [],
   "routes": {
@@ -3239,6 +3240,49 @@
        "0x4200000000000000000000000000000000000006": "1771898435107108"
       },
       "selector": "0xf7da5328"
+     }
+    ]
+   },
+   "0x4ae688fd70e2c9d88b3edcb5476930316c78dee5": {
+    "n": 4,
+    "contract": "0x4ae688fd70e2c9d88b3edcb5476930316c78dee5",
+    "selector": "0xb2036380",
+    "flash": {
+     "aave_v3": 4
+    },
+    "pools": {},
+    "examples": [
+     {
+      "tx": "0x3f6b6e2430b19950b23dcd88eaec8c03ecc5ca70cd3342ca8b5d73fa17c572cf",
+      "net_usd": -0.0066,
+      "contract": "0x4ae688fd70e2c9d88b3edcb5476930316c78dee5",
+      "flash": [
+       {
+        "by": "aave_v3",
+        "lender": "0x3c3987a310ee13f7b8cbbe21d97d4436ba5e4b5f"
+       }
+      ],
+      "swaps": [],
+      "kept": {
+       "0x4200000000000000000000000000000000000006": "11285976756673"
+      },
+      "selector": "0xb2036380"
+     },
+     {
+      "tx": "0x3f6b6e2430b19950b23dcd88eaec8c03ecc5ca70cd3342ca8b5d73fa17c572cf",
+      "net_usd": -0.0133,
+      "contract": "0x4ae688fd70e2c9d88b3edcb5476930316c78dee5",
+      "flash": [
+       {
+        "by": "aave_v3",
+        "lender": "0x3c3987a310ee13f7b8cbbe21d97d4436ba5e4b5f"
+       }
+      ],
+      "swaps": [],
+      "kept": {
+       "0x4200000000000000000000000000000000000006": "11285976756673"
+      },
+      "selector": "0xb2036380"
      }
     ]
    }
@@ -3471,6 +3515,28 @@
     ]
    }
   },
+  "price_suspect": 0,
+  "score": 0.0,
+  "target": false
+ },
+ {
+  "market": "comp2_sei_0xc3c9e3",
+  "chain": "sei",
+  "kind": "comp2",
+  "addr": "0xc3c9e322f4aae352ace79d0e62ade3563fb86e87",
+  "native": null,
+  "count_24h": 1,
+  "net_pos_usd": 0.0,
+  "max_net_usd": 0.0,
+  "n_liquidators": 1,
+  "slow_share": null,
+  "slow_catchable_net_usd": 0.0,
+  "bad_debt": 0,
+  "top_liquidators": [
+   "0xaf23e0e3ba668c3deed7cb59fbbab88f04cf6960"
+  ],
+  "evidence": [],
+  "routes": {},
   "price_suspect": 0,
   "score": 0.0,
   "target": false
