@@ -164,11 +164,20 @@ def parse_json(text):
 
 
 def ask_codex(prompt):
-    p = as_qdbot(codex_bin(), "exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check",
-                 "-C", CODEX_WORK, "-", input=prompt, timeout=900)
-    if p.returncode != 0:
-        raise RuntimeError(f"codex exit {p.returncode}: {(p.stderr or '')[-300:]}")
-    return p.stdout, {"backend": "codex"}
+    """12-16 19:30 オーナー指示「Astra に作らせて」：CODEX_MODEL（カンマ区切り）を前から試す。
+    モデル名が通らなければ次へ、全部だめなら Codex の既定のモデル。作り手（agents_cx/run_builder.sh）だけが指定する。判定役は既定のまま。"""
+    models = [m.strip() for m in os.environ.get("CODEX_MODEL", "").split(",") if m.strip()] + [""]
+    last = ""
+    for m in models:
+        args = ["exec", "--sandbox", "read-only", "--ephemeral", "--skip-git-repo-check"] + (["-m", m] if m else [])
+        p = as_qdbot(codex_bin(), *args, "-C", CODEX_WORK, "-", input=prompt, timeout=900)
+        if p.returncode == 0:
+            return p.stdout, {"backend": "codex", "model": m or "default"}
+        last = (p.stderr or "")[-300:]
+        if m and re.search(r"model|not found|not supported|unknown|does not exist|access", last, re.I) and "usage limit" not in last:
+            continue
+        break
+    raise RuntimeError(f"codex exit {p.returncode}: {last}")
 
 
 def ask_api(prompt, key):

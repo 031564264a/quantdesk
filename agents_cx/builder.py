@@ -294,7 +294,7 @@ def main():
         return
     DS.git("pull", "-q", "--rebase", "origin", "main")
     try:
-        text, _ = GPT.ask_codex(SYSTEM + "\n\n" + context() + f"\n\n# この回\n{jst()}。新しい単位を1つ。")
+        text, meta = GPT.ask_codex(SYSTEM + "\n\n" + context() + f"\n\n# この回\n{jst()}。新しい単位を1つ。")
         out = GPT.parse_json(text)
     except Exception as e:  # noqa: BLE001
         log({"at": jst(), "error": f"{type(e).__name__}: {str(e)[:300]}"})
@@ -302,7 +302,7 @@ def main():
             COOL.write_text(str(time.time() + 1800))
         return
     name = str(out.get("name", "")).strip()
-    rec = {"at": jst(), "kind": out.get("kind"), "name": name, "why": out.get("why"), "evidence": out.get("earner_evidence")}
+    rec = {"at": jst(), "model": meta.get("model"), "kind": out.get("kind"), "name": name, "why": out.get("why"), "evidence": out.get("earner_evidence")}
     if out.get("kind") != "new_unit":
         log({**rec, "result": "skip"})
         return
