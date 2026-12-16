@@ -61,6 +61,24 @@ fi
 # 12-16 19:22 オーナー指示：本番への自動展開（liq_flash_l2 の市場に契約をデプロイして再起動）。
 # オーナーが /etc/quantdesk/AUTO_RELEASE を作るまで何もしない。limits.yaml・入金・停止スイッチはオーナーのまま（live/auto_release.py）
 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
+# 12-17 00:26 オーナー指示：live/bridge_request.json の依頼を 1 回だけ実行する
+# （KMS のアドレスの Base の ETH → 同じアドレスの Arbitrum・Polygon。relay_bridge.py の守り付き）。AUTO_RELEASE があり停止スイッチが無いときだけ。
+# 同じ id は二度と実行しない（/var/lib/quantdesk/bridge_done_<id>）。結果は wiki status/relay_bridge.txt。
+if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R/live/bridge_request.json ]; then
+  BR_ID=$(/home/ubuntu/qd/bin/python -c "import json;print(json.load(open('$R/live/bridge_request.json'))['id'])" 2>/dev/null)
+  mkdir -p /var/lib/quantdesk
+  if [ -n "$BR_ID" ] && [ ! -f /var/lib/quantdesk/bridge_done_$BR_ID ]; then
+    touch /var/lib/quantdesk/bridge_done_$BR_ID
+    { echo "id=$BR_ID at=$(date -u +%FT%TZ)"
+      /home/ubuntu/qd/bin/python -c "import json;[print(m['chain'],m['amount_eth']) for m in json.load(open('$R/live/bridge_request.json'))['moves']]" |
+      while read CH AM; do
+        echo "--- $CH $AM"
+        ( cd $R/live/bots/liq_flash_l2 && $U env $(grep '^KMS_KEY_ID=' /etc/quantdesk/liq_flash_l2.env) AWS_REGION=us-east-1 \
+            /home/ubuntu/qd/bin/python relay_bridge.py "$CH" --amount-eth "$AM" --send ) 2>&1 || true
+        sleep 10
+      done; } > $R/wiki/status/relay_bridge.txt 2>&1
+  fi
+fi
 # 12-16 14:10 Opus：稼ぎ手のノート書きを作り手（LLM）から切り離す（作り手が止まると 13 時間止まっていた）
 $U /home/ubuntu/qd/bin/python $R/tools/harvest_earners.py $R > $R/wiki/status/harvest_earners.txt 2>&1 || true
 $U /home/ubuntu/qd/bin/python $R/tools/wiki_digest.py $R > $R/wiki/status/wiki_digest.txt 2>&1 || true
