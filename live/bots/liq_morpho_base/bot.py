@@ -47,6 +47,9 @@ API = "https://api.morpho.org/graphql"
 MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"          # Morpho Blue（Base。bots/fast_morpho_base と同じ）
 WETH = "0x4200000000000000000000000000000000000006"
 USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
+CBBTC = "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"   # 12-16 23:50：他人の清算は「担保 → cbBTC → USDC」が多い（u_liq_missed の routes）
+MIDS = (WETH, USDC, CBBTC)
+MIN_POTENTIAL_USD = 0.03    # 12-16 23:50：清算報酬の見込み（返済できる額 ×（LIF − 1））がこれ未満の借り手は試算しない（ほこり）
 # プールを探す工場（どれも公式の配置一覧で確かめた：docs.base.org の Uniswap、aerodrome-finance/contracts・slipstream の README、
 # dromos-labs/metadex-public・metadex-slipstream-public の deployment-addresses/*-base.json）。
 # 種類：0=集中流動性（swap＋uniswapV3SwapCallback）、1=Aerodrome 旧プール、2=Aero 新プール（MEV 税込みの見積もり）、3=Uniswap v2
@@ -311,7 +314,7 @@ def find_routes(coll, loan):
     if coll.lower() == loan.lower():
         return [[]]
     routes = [[(p, k, loan)] for p, k in direct_pools(coll, loan)]
-    for mid in (WETH, USDC):
+    for mid in MIDS:
         if mid.lower() in (coll.lower(), loan.lower()):
             continue
         first = direct_pools(coll, mid)
@@ -333,6 +336,19 @@ def log_event(ev):
 def to_assets(shares, total_assets, total_shares):
     """Morpho の toAssetsUp（借入）と同じ丸め。"""
     return (shares * (total_assets + 1) + (total_shares + 10 ** 6) - 1) // (total_shares + 10 ** 6)
+
+
+def lif_of(lltv):
+    """Morpho の清算報酬の倍率：min(1.15, 1 / (0.3 × LLTV + 0.7))。"""
+    return min(1.15, 1 / (0.3 * lltv / 1e18 + 0.7))
+
+
+def potential_usd(borrowed, collateral, price, lltv, w):
+    """清算報酬の見込み（USD）：返済できる額（担保で賄える分まで）×（LIF − 1）。"""
+    lif = lif_of(lltv)
+    coll_in_loan = collateral * price // 10 ** 36
+    repay = min(borrowed, int(coll_in_loan / lif))
+    return repay * (lif - 1) / 10 ** w["ldec"] * w["lpx"]
 
 
 def liquidatable(borrowed, collateral, price, lltv):
@@ -463,8 +479,11 @@ class Bot:
         res = multicall([(o, S_PRICE) for o in oracles])
         px = {o: decode(["uint256"], b[:32])[0] for o, (ok, b) in zip(oracles, res) if ok}
         now = time.time()
-        # 長く試していない借り手から（時間切れで後回しにされた借り手に順番が回るように。P56）
-        for k, w in sorted(self.watch.items(), key=lambda kw: self.tried.get(kw[0], 0)):
+        # 12-16 23:50：清算できる借り手を先に全部数え、清算報酬の見込みが大きい順に試す。見込みが MIN_POTENTIAL_USD 未満
+        # （ほこり・回収できない借金）は試さない。以前は「長く試していない順」で、時間切れの後回しが約 40 万回（sim_deferred）
+        # になり、ほこりに時間を使っていた。
+        cands = []
+        for k, w in self.watch.items():
             m = w["market"]
             if k not in self.snap or m not in self.mkt or m not in self.params:
                 continue
@@ -479,8 +498,19 @@ class Bot:
                 self.s["skip_zero_price"] = self.s.get("skip_zero_price", 0) + 1
                 continue
             borrowed = to_assets(bs, *self.mkt[m])
+            if not liquidatable(borrowed, coll, px[p[2]], p[4]):
+                continue
+            pot = potential_usd(borrowed, coll, px[p[2]], p[4], w)
+            if pot < MIN_POTENTIAL_USD:
+                self.s["skip_dust"] = self.s.get("skip_dust", 0) + 1
+                continue
+            cands.append((pot, k, w, bs, coll))
+        cands.sort(key=lambda c: -c[0])
+        self.s["liquidatable_now"] = len(cands)
+        self.s["best_potential_usd"] = round(cands[0][0], 4) if cands else 0
+        for pot, k, w, bs, coll in cands:
             wait = min(RETRY_SEC * 2 ** self.fails.get(k, 0), RETRY_MAX_SEC)
-            if liquidatable(borrowed, coll, px[p[2]], p[4]) and now - self.tried.get(k, 0) > wait:
+            if now - self.tried.get(k, 0) > wait:
                 if time.time() - now > BLOCK_BUDGET_SEC:
                     self.s["sim_deferred"] = self.s.get("sim_deferred", 0) + 1
                     continue
@@ -526,35 +556,49 @@ class Bot:
             rk["no_route"] = rk.get("no_route", 0) + 1
             return None
         best = None
-        # 全量で桁あふれ（不良債権）になる借り手のため、半分・9 割も試す
-        sizes = ((0, bs), (coll, 0), (0, bs // 2), (coll * 9 // 10, 0), (coll // 2, 0))
+        # 12-16 23:50：全額では売るときの値崩れで返済額に届かない（SwapShort 約 6 万回）、担保の全部では借金を超えて
+        # 計算がはみ出す（Panic 0x11 約 3.7 万回）。小さく分けた清算も試す（Base はガス代が安く、小口でも報酬が残る）。
+        sizes = ((0, bs), (coll, 0), (0, bs // 2), (0, bs // 4), (0, bs // 10), (0, bs // 20), (coll * 9 // 10, 0), (coll // 2, 0), (coll // 10, 0))
         cut = False
+
+        def trial(route, seized, shares):
+            nonlocal best
+            if seized == 0 and shares == 0:
+                return False
+            data = liq_data(mp, w["user"], seized, shares, route, 0)
+            try:
+                ret = call(target, data, frm=OWNER, override=override)
+            except RuntimeError as e:
+                self.s["sim_revert"] += 1
+                # 12-15 22:40 Opus（P50）：Panic（0x4e487b71）は理由の番号（0x11 桁あふれ／0x12 ゼロ割り）まで残す
+                dat = str(e).split('"data": "')[1].split('"')[0] if '"data": "' in str(e) else ""
+                code = dat[:10] + ("/" + hex(int(dat[10:74], 16)) if dat.startswith("0x4e487b71") and len(dat) >= 74 else "")
+                kind = ("seize" if seized else "shares") + ":" + (code or str(e)[:60])
+                rk = self.s.setdefault("revert_by_kind", {})
+                rk[kind] = rk.get(kind, 0) + 1
+                return False
+            profit = decode(["uint256"], ret)[0]
+            usd = profit / 10 ** w["ldec"] * w["lpx"]
+            if best is None or usd > best["profit_usd"]:
+                best = {"mp": mp, "seized": seized, "shares": shares, "route": route, "profit": profit,
+                        "profit_usd": round(usd, 6)}
+            return True
+
+        # 1 段目：小さめの量（借金の 1/10、だめなら担保の 1/10）で全ルートを当て、通ったルートを残す
+        ok_routes = []
         for route in routes:
-            # 12-16 03:20 Opus（P56 の 2 回目）：1 件の試算（最大 60 回の eth_call）が 30 秒前後かかり、時間枠 4 秒を
-            # 1 件目の中で使い切っていた（blocks 111／55 分）。時間枠を過ぎたら残りのルートは次の番に回す（sim_cut）。
             if deadline is not None and time.time() > deadline and best is None:
                 cut = True
                 break
+            if trial(route, 0, bs // 10) or trial(route, coll // 10, 0):
+                ok_routes.append(route)
+        # 2 段目：通ったルート（最大 2 本）で量を変えて、いちばん利益の大きい量を探す
+        for route in ok_routes[:2]:
             for seized, shares in sizes:
-                if seized == 0 and shares == 0:
-                    continue
-                data = liq_data(mp, w["user"], seized, shares, route, 0)
-                try:
-                    ret = call(target, data, frm=OWNER, override=override)
-                except RuntimeError as e:
-                    self.s["sim_revert"] += 1
-                    # 12-15 22:40 Opus（P50）：Panic（0x4e487b71）は理由の番号（0x11 桁あふれ／0x12 ゼロ割り）まで残す
-                    dat = str(e).split('"data": "')[1].split('"')[0] if '"data": "' in str(e) else ""
-                    code = dat[:10] + ("/" + hex(int(dat[10:74], 16)) if dat.startswith("0x4e487b71") and len(dat) >= 74 else "")
-                    kind = ("seize" if seized else "shares") + ":" + (code or str(e)[:60])
-                    rk = self.s.setdefault("revert_by_kind", {})
-                    rk[kind] = rk.get(kind, 0) + 1
-                    continue
-                profit = decode(["uint256"], ret)[0]
-                usd = profit / 10 ** w["ldec"] * w["lpx"]
-                if best is None or usd > best["profit_usd"]:
-                    best = {"mp": mp, "seized": seized, "shares": shares, "route": route, "profit": profit,
-                            "profit_usd": round(usd, 6)}
+                if deadline is not None and time.time() > deadline + 4:
+                    cut = True
+                    break
+                trial(route, seized, shares)
         if cut:
             self.s["sim_cut"] = self.s.get("sim_cut", 0) + 1
         if best is not None:

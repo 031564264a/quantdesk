@@ -246,7 +246,7 @@ def test_simulate_stops_at_deadline(monkeypatch):
     w = {"market": mid, "user": "0x000000000000000000000000000000000000beef", "ldec": 18, "lpx": 1.0}
     assert b.simulate(w, 10 ** 18, 10 ** 18, deadline=time.time() - 1) is None
     assert n == [] and b.s["sim_cut"] == 1
-    assert b.simulate(w, 10 ** 18, 10 ** 18) is None and len(n) == 15   # 時間枠なしなら全部（3 ルート×5 量）
+    assert b.simulate(w, 10 ** 18, 10 ** 18) is None and len(n) == 6   # 12-16 23:50：1 段目だけ（3 ルート×（借金の 1/10・担保の 1/10））。通らなければ 2 段目は無い
 
 
 def test_copy_route_from_others_liquidation(monkeypatch):
@@ -270,3 +270,15 @@ def test_copy_route_from_others_liquidation(monkeypatch):
     assert [p for p, _ in c["pools"]] == [ours, other] and c["in_ours"] == [ours]
     assert c["repaid"] == 5 and c["seized"] == 9 and c["gas_used"] == 16
     assert b.s["copied_pools_ours"] == 1 and b.s["copied_pools_missing"] == 1 and ev[0]["event"] == "copy_route"
+
+
+def test_potential_and_cbbtc_mid():
+    """12-16 23:50：清算報酬の見込み（ほこりを飛ばす）と、cbBTC 経由のルート。"""
+    w = {"ldec": 6, "lpx": 1.0}
+    lltv = 86 * 10 ** 16
+    assert abs(bot.lif_of(lltv) - 1.0438) < 1e-3
+    # 借金 1,000・担保 1,100（同じ単位、価格 1）→ 返済 1,000 × 0.0438 ≒ 43.8 ドル
+    assert abs(bot.potential_usd(1000 * 10 ** 6, 1100 * 10 ** 6, 10 ** 36, lltv, w) - 43.84) < 0.1
+    # 回収できない借金（担保 100）→ 返済できるのは担保で賄える分だけ
+    assert bot.potential_usd(1000 * 10 ** 6, 100 * 10 ** 6, 10 ** 36, lltv, w) < 4.3
+    assert bot.CBBTC in bot.MIDS
