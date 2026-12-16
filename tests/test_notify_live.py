@@ -1,0 +1,24 @@
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import notify_live as nl  # noqa: E402
+
+
+def test_change_and_message(tmp_path, monkeypatch):
+    b = tmp_path / "live" / "bots" / "liq_flash_l2"
+    b.mkdir(parents=True)
+    (b / "ledger.json").write_text("{}")
+    (b / "stats_send.json").write_text(json.dumps({"base": {"landed": 0, "reverted": 0}}))
+    monkeypatch.setattr(nl, "R", tmp_path)
+    monkeypatch.setattr(nl, "STATE", tmp_path / "st.json")
+    sent = []
+    monkeypatch.setattr(nl, "notify", lambda t, m, url=None: sent.append((t, m)))
+    prev = nl.snapshot()
+    prev = nl.step(prev)
+    assert sent == []
+    (b / "ledger.json").write_text(json.dumps({"2026-12-17": {"profit_usd": 0.12, "loss_usd": 0.01, "sent": 1}}))
+    (b / "stats_send.json").write_text(json.dumps({"base": {"landed": 1, "reverted": 0}}))
+    nl.step(prev)
+    assert len(sent) == 1 and "利益" in sent[0][0] and "+$0.1200" in sent[0][1] and "成功 1 件" in sent[0][1]

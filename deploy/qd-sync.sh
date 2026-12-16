@@ -35,6 +35,11 @@ for d in $R/live/bots/*/; do
   for f in stats_dryrun.json stats_send.json ledger.json; do [ -f $d/$f ] && cp $d/$f $R/wiki/status/live_$b.$f; done
   for f in dryrun send; do [ -f $d/$f.jsonl ] && tail -n 200 $d/$f.jsonl > $R/wiki/status/live_$b.$f.tail.jsonl; done
 done
+# 12-17 01:30 オーナー指示「リアルタイムで通知して」：通知の係（読むだけ）を入れて動かし続ける。コードか通知先が変われば入れ直す
+cmp -s $R/live/qd-notify.service /etc/systemd/system/qd-notify.service || { cp $R/live/qd-notify.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-notify >/dev/null 2>&1; systemctl restart qd-notify; }
+systemctl is-active -q qd-notify || systemctl enable --now qd-notify >/dev/null 2>&1
+NT=$(date -d "$(systemctl show -p ActiveEnterTimestamp --value qd-notify)" +%s 2>/dev/null || echo 0)
+for f in $R/tools/notify_live.py /etc/quantdesk/notify.env; do [ -f $f ] && [ "$(stat -c %Y $f)" -gt "$NT" ] && { systemctl restart qd-notify; break; }; done
 timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/pnl_watch.py $R > $R/wiki/status/pnl_watch.txt 2>&1 || true   # 12-17 01:30 本番の損益の見張り（読むだけ）
 timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/live_health.py $R > $R/wiki/status/live_health.txt 2>&1 || true   # 12-17 01:25 本番の健康診断（読むだけ）
 [ -f $R/runner/scoreboard.json ] && cp $R/runner/scoreboard.json $R/wiki/status/runner.scoreboard.json

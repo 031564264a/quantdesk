@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""本番の損益をリアルタイムで通知する（読むだけ）。12-17 01:28 オーナー指示「リアルタイムで通知して」。
+
+qd-notify.service（ubuntu）が常に動かし、15 秒ごとに本番の帳簿（live/bots/*/ledger.json・live/ai_ledger.json）と
+送信の成績（live/bots/*/stats_send.json の sent・landed・reverted）を読み、増えたらすぐ通知する。
+通知先はオーナーが作る /etc/quantdesk/notify.env の NOTIFY_URL（ntfy.sh のトピックの URL。トピック名は秘密として扱い、
+リポジトリには書かない）。無ければ通知せず、標準出力に書くだけ。鍵・署名には触れない。
+"""
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+import requests
+
+R = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
+STATE = Path(os.environ.get("NOTIFY_STATE", "/var/tmp/qd-notify-state.json"))
+POLL_SEC = 15
+KEYS = ("profit_usd", "loss_usd", "sent", "deploys", "landed", "reverted")
+
+
+def load(p, default):
+    try:
+        return json.loads(Path(p).read_text())
+    except (OSError, ValueError):
+        return default
+
+
+def ledger_totals(book):
+    t = {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0, "deploys": 0}
+    for day, v in (book or {}).items():
+        if isinstance(v, dict) and len(day) == 10 and day[4] == "-":
+            for k in t:
+                t[k] += v.get(k) or 0
+    return t
+
+
+def snapshot(root=None):
+    root = root or R
+    snap = {}
+    for d in sorted(p for p in (root / "live" / "bots").iterdir() if p.is_dir()):
+        t = ledger_totals(load(d / "ledger.json", {}))
+        st = load(d / "stats_send.json", {})
+        chains = [v for v in st.values() if isinstance(v, dict)] or [st]
+        t["landed"] = sum(c.get("landed") or 0 for c in chains)
+        t["reverted"] = sum(c.get("reverted") or 0 for c in chains)
+        snap[d.name] = t
+    snap["ai_live"] = {**ledger_totals(load(root / "live" / "ai_ledger.json", {})), "landed": 0, "reverted": 0}
+    return snap
+
+
+def changes(prev, cur):
+    out = []
+    for bot, t in cur.items():
+        p = prev.get(bot)
+        if p is None:
+            continue
+        d = {k: round((t.get(k) or 0) - (p.get(k) or 0), 6) for k in KEYS}
+        if any(d.values()):
+            out.append((bot, d))
+    return out
+
+
+def message(bot, d, cur):
+    parts = []
+    if d["profit_usd"]:
+        parts.append(f"利益 +${d['profit_usd']:.4f}")
+    if d["loss_usd"]:
+        parts.append(f"損失 -${d['loss_usd']:.4f}")
+    if d["landed"]:
+        parts.append(f"成功 {d['landed']} 件")
+    if d["reverted"]:
+        parts.append(f"取り消し {d['reverted']} 件")
+    if d["sent"] and not (d["landed"] or d["reverted"]):
+        parts.append(f"送信 {d['sent']} 件")
+    if d["deploys"]:
+        parts.append(f"デプロイ {d['deploys']} 回")
+    tp = sum(v.get("profit_usd") or 0 for v in cur.values())
+    tl = sum(v.get("loss_usd") or 0 for v in cur.values())
+    title = ("利益" if d["profit_usd"] > 0 else "損失" if d["loss_usd"] > 0 else "動き") + f"：{bot}"
+    body = "、".join(parts) + f"\n累計：利益 ${tp:.4f}・損失 ${tl:.4f}・差し引き ${tp - tl:+.4f}"
+    return title, body
+
+
+def notify(title, body, url=None):
+    url = url or os.environ.get("NOTIFY_URL", "")
+    print(time.strftime("%H:%M:%S"), title, body.replace("\n", " / "), flush=True)
+    if not url:
+        return False
+    try:   # ntfy の JSON 形式（日本語の題名が通る）：https://ntfy.sh/<トピック> → POST https://ntfy.sh/ {"topic": ...}
+        base, topic = url.rstrip("/").rsplit("/", 1)
+        requests.post(base + "/", json={"topic": topic, "title": title, "message": body, "tags": ["moneybag"]}, timeout=10)
+        return True
+    except requests.RequestException as e:
+        print("notify failed", str(e)[:120], flush=True)
+        return False
+
+
+def step(prev):
+    cur = snapshot()
+    for bot, d in changes(prev, cur):
+        notify(*message(bot, d, cur))
+    try:
+        STATE.write_text(json.dumps(cur))
+    except OSError:
+        pass
+    return cur
+
+
+def main():
+    prev = load(STATE, None) or snapshot()
+    if os.environ.get("NOTIFY_URL"):
+        notify("quantdesk の通知を開始", "本番の利益・損失・送信・デプロイが出たら、すぐここに届きます。")
+    while True:
+        try:
+            prev = step(prev)
+        except Exception as e:  # noqa: BLE001
+            print("step", str(e)[:200], flush=True)
+        time.sleep(POLL_SEC)
+
+
+if __name__ == "__main__":
+    main()
