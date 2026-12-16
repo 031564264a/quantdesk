@@ -124,3 +124,13 @@ def test_anthropic_backend_shapes_reply(monkeypatch):
     assert ds.ask_llm("sys", "user") == {"kind": "skip", "why": "x"}
     assert seen["body"]["model"] == "claude-fable-5-2" and seen["body"]["system"] == "sys"
     assert seen["headers"]["x-api-key"] == "k" and seen["headers"]["anthropic-version"] == "2023-06-01"
+
+
+def test_related_pages_with_empty_market_does_not_crash():
+    """12-16 22:20：market・chain が空のカードで glob("**.md") になり、作り手が 2 時間止まっていた。"""
+    import importlib.util
+    s = importlib.util.spec_from_file_location("cf_empty", ROOT / "agents" / "cardfill.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    m.related_pages({"market": "", "chain": "", "liquidators": [""]})
+    m.related_pages({"market": None, "chain": "**", "liquidators": [None]})

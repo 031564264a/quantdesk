@@ -83,11 +83,16 @@ def related_pages(card, limit_chars=12000):
     pages = []
     ed = ROOT / "notes" / "earners"
     for a in card.get("liquidators") or []:
-        for f in ed.glob(f"*{a[2:10].lower()}*.md"):
+        k = re.sub(r"[^0-9a-f]", "", str(a or "")[2:10].lower())
+        for f in (ed.glob(f"*{k}*.md") if k else []):
             pages.append(f)
-    for f in (ROOT / "notes").glob(f"*{card.get('market', '###')}*.md"):
+    # 12-16 22:20：market や chain が空文字のカード（稼ぎ手のカードなど）で glob("**.md") になり、Python 3.13 が ValueError
+    # （20:32〜22:15 の作り手が毎分ここで止まっていた）。空や記号だけの値は使わない
+    mk = re.sub(r"[^A-Za-z0-9_.@-]", "", str(card.get("market") or ""))
+    ch = re.sub(r"[^A-Za-z0-9_-]", "", str(card.get("chain") or ""))
+    for f in ((ROOT / "notes").glob(f"*{mk}*.md") if mk else []):
         pages.append(f)
-    for d in (ROOT / "bots").glob(f"*{card.get('chain', '###')}*"):
+    for d in ((ROOT / "bots").glob(f"*{ch}*") if ch else []):
         if (d / "DISABLED").exists():
             pages.append(d / "DISABLED")
     out, used, n = [], [], 0
