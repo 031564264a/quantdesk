@@ -1,7 +1,7 @@
-# mantle 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88（scout: ds_scout_bridged_lag_mantle、2026-12-15 19:30 JST 更新）
+# mantle 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88（scout: ds_scout_leftover_liq、2026-12-16 14:30 JST 更新）
 
-- 手口：bridged-asset thin-pool swap（0x0 mint のブリッジ資産を含む Swap。トークン正味増減×llama実価格−送付ネイティブ・ガス）（呼び出し先 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88）
-- 直近24時間：434 回、推定利益 2.1456 ドル、平均ガス代 0.0 ドル
+- 手口：Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×llama 実価格−債務返済量×同実価格−実測ガス（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
+- 直近24時間：4 回、推定利益 38.7958 ドル、平均ガス代 1.112222 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xfda4c7adcbb320dbd55be4519bc3aa2085be0e82333ed37490c6a9d13447ef5d, 0x326512c7f52b7de232e5688172bbd22593a20f03af865491979e119ca796c2bd
-- 出典：scout 単位 ds_scout_bridged_lag_mantle の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 証拠の取引：0xc7a061c21eda1830d195e4ef9de1147c6f00fc7a68ba4d24a987ac2a9240a891, 0x7c11ee9ebc5dfa292fd4576488d07c98394d18c5f2824be69ea856347f180284, 0x4c5914448ce458fb0a5a3fa5488671ce165ee2208232fdc904252efdf4eb1d90
+- 出典：scout 単位 ds_scout_leftover_liq の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

@@ -1,7 +1,7 @@
 {
- "updated": 1797399010,
+ "updated": 1797399910,
  "funnel": {
-  "paper_est_positive_units": 16,
+  "paper_est_positive_units": 17,
   "paper_verified_units": 0,
   "units_reporting_verified": 1,
   "est_positive_not_reporting": [
@@ -17,6 +17,7 @@
    "ds_thin_backrun_gnosis",
    "ds_bridged_lag_measure",
    "ds_thin_backrun_avalanche",
+   "ds_sonic_ws_usdc_xvenue",
    "ds_bridged_lag_thin_l2",
    "ds_thin_backrun_polygon",
    "ds_bridged_usdc_gap",
@@ -28,10 +29,10 @@
   "est_to_verified": 0.0,
   "verified_to_landed": null
  },
- "verdict": "判断できない：推定プラスの単位 16 個が、同じ取引の試算（sim_positive_step）をまだ報告しない。直すか止める。それまでは本番用の試し打ち（live_*.stats_dryrun の sim_positive）で判断する",
+ "verdict": "判断できない：推定プラスの単位 17 個が、同じ取引の試算（sim_positive_step）をまだ報告しない。直すか止める。それまでは本番用の試し打ち（live_*.stats_dryrun の sim_positive）で判断する",
  "live": {
   "live_liq_flash_l2.stats_dryrun": {
-   "candidates": 6142,
+   "candidates": 6186,
    "sim_ok": 0,
    "sim_positive": 0,
    "sent": 0,
@@ -47,7 +48,7 @@
    "reverted": 0
   },
   "live_liq_morpho_base.stats_send": {
-   "candidates": 17559,
+   "candidates": 17865,
    "sim_ok": 0,
    "sim_positive": 0,
    "sent": 0,
@@ -63,7 +64,7 @@
    "reverted": 0
   },
   "live_liq_morpho_base.stats_dryrun": {
-   "candidates": 9116,
+   "candidates": 9158,
    "sim_ok": 0,
    "sim_positive": 0,
    "sent": 0,
@@ -101,8 +102,8 @@
   },
   "arb:soneium": {
    "units": 1,
-   "runs": 3753,
-   "opportunities": 3747,
+   "runs": 3768,
+   "opportunities": 3762,
    "positive": 0,
    "positive_verified": 0,
    "errors": 37,
@@ -110,7 +111,7 @@
   },
   "keeper:multi": {
    "units": 5,
-   "runs": 1147,
+   "runs": 1151,
    "opportunities": 5,
    "positive": 5,
    "positive_verified": 0,
@@ -119,20 +120,20 @@
   },
   "liq:multi": {
    "units": 7,
-   "runs": 2923,
+   "runs": 2935,
    "opportunities": 107,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 1162,
+   "errors": 1163,
    "stop_candidate": false
   },
   "other:multi": {
    "units": 4,
-   "runs": 1057,
+   "runs": 1062,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 267,
+   "errors": 268,
    "stop_candidate": true
   },
   "scout:multi": {
@@ -209,7 +210,7 @@
   },
   "scout:bsc": {
    "units": 6,
-   "runs": 843,
+   "runs": 844,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
@@ -245,11 +246,11 @@
   },
   "scout:sonic": {
    "units": 11,
-   "runs": 987,
+   "runs": 989,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 495,
+   "errors": 496,
    "stop_candidate": true
   },
   "arb:linea": {
@@ -272,7 +273,7 @@
   },
   "other:polygon": {
    "units": 2,
-   "runs": 179,
+   "runs": 180,
    "opportunities": 13,
    "positive": 0,
    "positive_verified": 0,
@@ -281,20 +282,20 @@
   },
   "repeat_call:multi": {
    "units": 1,
-   "runs": 538,
+   "runs": 541,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 712,
+   "errors": 717,
    "stop_candidate": true
   },
   "copy:bsc": {
    "units": 1,
-   "runs": 533,
+   "runs": 536,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 81,
+   "errors": 82,
    "stop_candidate": true
   },
   "repeat_call:sonic": {
@@ -326,7 +327,7 @@
   },
   "repeat_call:bsc": {
    "units": 2,
-   "runs": 541,
+   "runs": 544,
    "opportunities": 3,
    "positive": 0,
    "positive_verified": 0,
@@ -344,11 +345,11 @@
   },
   "backrun:bsc": {
    "units": 5,
-   "runs": 1065,
+   "runs": 1072,
    "opportunities": 1089,
    "positive": 967,
    "positive_verified": 0,
-   "errors": 240,
+   "errors": 243,
    "stop_candidate": false
   },
   "scout:gnosis": {
@@ -362,8 +363,8 @@
   },
   "cross_venue:multi": {
    "units": 2,
-   "runs": 624,
-   "opportunities": 308,
+   "runs": 628,
+   "opportunities": 309,
    "positive": 8,
    "positive_verified": 0,
    "errors": 18,
@@ -380,65 +381,65 @@
   },
   "other:sonic": {
    "units": 7,
-   "runs": 1252,
-   "opportunities": 609,
+   "runs": 1260,
+   "opportunities": 614,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 386,
+   "errors": 387,
    "stop_candidate": false
   },
   "xvenue:multi": {
    "units": 1,
-   "runs": 130,
-   "opportunities": 161,
-   "positive": 115,
+   "runs": 131,
+   "opportunities": 163,
+   "positive": 116,
    "positive_verified": 0,
    "errors": 2,
    "stop_candidate": false
   },
   "copy:sonic": {
    "units": 2,
-   "runs": 386,
-   "opportunities": 1301,
+   "runs": 388,
+   "opportunities": 1306,
    "positive": 237,
    "positive_verified": 0,
-   "errors": 325,
+   "errors": 327,
    "stop_candidate": false
   },
   "backrun:gnosis": {
    "units": 1,
-   "runs": 192,
-   "opportunities": 4072,
-   "positive": 4039,
+   "runs": 193,
+   "opportunities": 4078,
+   "positive": 4045,
    "positive_verified": 0,
    "errors": 12,
    "stop_candidate": false
   },
   "bridged:multi": {
    "units": 4,
-   "runs": 474,
-   "opportunities": 272,
-   "positive": 271,
+   "runs": 477,
+   "opportunities": 274,
+   "positive": 273,
    "positive_verified": 0,
    "errors": 45,
    "stop_candidate": false
   },
   "backrun:avalanche": {
    "units": 1,
-   "runs": 374,
+   "runs": 377,
    "opportunities": 36,
    "positive": 32,
    "positive_verified": 0,
-   "errors": 158,
+   "errors": 159,
    "stop_candidate": false
   },
   "backrun:sonic": {
    "units": 1,
-   "runs": 187,
+   "runs": 188,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 205,
+   "errors": 206,
    "stop_candidate": false
   },
   "scout:celo": {
@@ -452,16 +453,16 @@
   },
   "xvenue:sonic": {
    "units": 1,
-   "runs": 370,
-   "opportunities": 337,
-   "positive": 0,
+   "runs": 373,
+   "opportunities": 340,
+   "positive": 1,
    "positive_verified": 0,
    "errors": 4,
    "stop_candidate": false
   },
   "other:unichain": {
    "units": 3,
-   "runs": 656,
+   "runs": 661,
    "opportunities": 252,
    "positive": 0,
    "positive_verified": 0,
@@ -470,7 +471,7 @@
   },
   "scout:mantle": {
    "units": 2,
-   "runs": 161,
+   "runs": 162,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
@@ -479,11 +480,11 @@
   },
   "backrun:polygon": {
    "units": 1,
-   "runs": 329,
+   "runs": 332,
    "opportunities": 1934,
    "positive": 19,
    "positive_verified": 0,
-   "errors": 1676,
+   "errors": 1692,
    "stop_candidate": false
   },
   "other:fantom": {
@@ -515,7 +516,7 @@
   },
   "xvenue:bsc": {
    "units": 1,
-   "runs": 161,
+   "runs": 162,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
@@ -551,7 +552,7 @@
   },
   "other:plasma": {
    "units": 1,
-   "runs": 96,
+   "runs": 97,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
@@ -560,7 +561,7 @@
   },
   "other:gnosis": {
    "units": 1,
-   "runs": 91,
+   "runs": 92,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
@@ -569,7 +570,7 @@
   },
   "scout:soneium": {
    "units": 1,
-   "runs": 89,
+   "runs": 90,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
@@ -578,7 +579,7 @@
   },
   "other:optimism": {
    "units": 1,
-   "runs": 128,
+   "runs": 129,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
@@ -587,16 +588,16 @@
   },
   "liq:ink": {
    "units": 1,
-   "runs": 191,
+   "runs": 194,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 57,
+   "errors": 59,
    "stop_candidate": false
   },
   "liq:arbitrum": {
    "units": 1,
-   "runs": 96,
+   "runs": 97,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
@@ -605,11 +606,11 @@
   },
   "liq:scroll": {
    "units": 1,
-   "runs": 151,
+   "runs": 154,
    "opportunities": 0,
    "positive": 0,
    "positive_verified": 0,
-   "errors": 53,
+   "errors": 54,
    "stop_candidate": false
   },
   "liq:base": {
