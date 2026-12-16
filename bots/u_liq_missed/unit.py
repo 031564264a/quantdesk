@@ -609,6 +609,7 @@ def discover(state, t0, cache, events, cnt, seen):
     """清算イベントの署名だけで、チェーンの全契約の清算を拾う（12-16 14:20）。見つかった契約は state["auto"] に市場として残る。"""
     auto = state.setdefault("auto", {})
     dcur = state.setdefault("dcursor", {})
+    dst = state.setdefault("dstats", {})   # 12-16 15:05：チェーンごとの探索の記録（見た範囲・拾ったログ・決め打ちの市場の分）
     known = {(x["chain"], x["addr"].lower()) for x in SOURCES}
     start = state.get("drr", 0) % len(DISCOVER_CHAINS)
     chains = (DISCOVER_CHAINS[start:] + DISCOVER_CHAINS[:start])[:DISCOVER_PER_STEP]
@@ -628,10 +629,13 @@ def discover(state, t0, cache, events, cnt, seen):
             cnt["errors"] += 1
             cnt["errs"][f"discover:{chain}"] = str(e)[:160]
             continue
+        d = dst.setdefault(chain, {"scans": 0, "blocks": 0, "logs": 0, "known": 0})
+        d.update({"scans": d["scans"] + 1, "blocks": d["blocks"] + max(0, to - frm + 1), "logs": d["logs"] + len(logs), "last": int(time.time())})
         by = {}
         for lg in logs:
             a = lg["address"].lower()
             if (chain, a) in known:
+                d["known"] += 1
                 continue                                      # 決め打ちの市場は通常の回で読む
             kind = FAMILY.get((lg.get("topics") or [""])[0])
             if not kind:
@@ -689,6 +693,7 @@ def step(state):
     return {"opportunities": cnt["opps"], "est_net_usd": round(cnt["net"], 4), "positive": cnt["pos"], "errors": cnt["errors"],
             "summary_24h": summarize(state["events"], now), "errors_detail": cnt["errs"],
             "discovered_markets": len(auto), "discover_chains": len(DISCOVER_CHAINS),
+            "discover_stats": state.get("dstats", {}),
             "note": "slow_catchable＝清算の60秒以上前から清算できる状態で、ガス後プラスだったもの（数分おきに見る bot でも取れた可能性）。"
                     "speed の same_block＝1ブロック前は健全（価格更新と同じブロックで取られた速さ勝負）。"
                     "12-16 14:20：決め打ちの市場に加え、清算イベントの署名（Aave 系・Morpho・Compound v2 系・Compound v3・Euler v2）で "
