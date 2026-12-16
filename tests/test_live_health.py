@@ -9,31 +9,58 @@ import live_health as lh  # noqa: E402
 
 def setup(tmp_path, send, dry, exec_=None):
     b = tmp_path / "live" / "bots" / "liq_flash_l2"
-    b.mkdir(parents=True)
+    b.mkdir(parents=True, exist_ok=True)
     (b / "stats_send.json").write_text(json.dumps(send))
     (b / "stats_dryrun.json").write_text(json.dumps(dry))
     st = tmp_path / "wiki" / "status"
-    st.mkdir(parents=True)
+    st.mkdir(parents=True, exist_ok=True)
     if exec_:
         (st / "ai_live_exec.json").write_text(json.dumps(exec_))
     lh.R, lh.LIVE = tmp_path, tmp_path / "live" / "bots"
+
+
+OKRELAY = {"providers": [], "usage": {}, "denied": {"live": 0}}
+
+
+def kinds(p):
+    return {x["kind"] for x in p}
 
 
 def test_blind_and_no_seed(tmp_path):
     now = time.time()
     setup(tmp_path, {"updated": now, "base": {"watching": 2}}, {"base": {"watching": 200}},
           {"skipped": {"fb@base": "関数が live.yaml の entry でない"}})
-    kinds = {p["kind"] for p in lh.check(now)}
-    assert {"blind", "no_seed", "exec_skip"} <= kinds
+    probs, _ = lh.check(now, {}, OKRELAY)
+    assert {"blind", "no_seed", "exec_skip"} <= kinds(probs)
 
 
 def test_healthy(tmp_path):
     now = time.time()
     setup(tmp_path, {"updated": now, "base": {"watching": 150, "seeded_from_dryrun": 200}}, {"base": {"watching": 200}})
-    assert lh.check(now) == []
+    assert lh.check(now, {}, OKRELAY)[0] == []
 
 
-def test_stale(tmp_path):
+def test_stale_and_relay_down(tmp_path):
     now = time.time()
     setup(tmp_path, {"updated": now - 3600, "base": {"watching": 150, "seeded_from_dryrun": 1}}, {"base": {"watching": 200}})
-    assert [p["kind"] for p in lh.check(now)] == ["stale"]
+    assert kinds(lh.check(now, {}, None)[0]) == {"stale", "relay_down"}
+
+
+def test_stalled_and_rpc_errors(tmp_path):
+    now = time.time()
+    setup(tmp_path, {"updated": now, "base": {"watching": 150, "seeded_from_dryrun": 1, "blocks": 100, "errors": 0},
+                     "arbitrum": {"watching": 150, "seeded_from_dryrun": 1, "blocks": 1000, "errors": 50}}, {})
+    prev = {"liq_flash_l2@base": {"blocks": 100, "errors": 0, "updated": now - 60},
+            "liq_flash_l2@arbitrum": {"blocks": 500, "errors": 10, "updated": now - 60}}
+    probs, cur = lh.check(now, prev, OKRELAY)
+    assert {(p["chain"], p["kind"]) for p in probs} == {("base", "stalled"), ("arbitrum", "rpc_errors")}
+    assert cur["liq_flash_l2@arbitrum"]["blocks"] == 1000
+
+
+def test_relay_quota_and_denied(tmp_path):
+    now = time.time()
+    setup(tmp_path, {"updated": now, "base": {"watching": 150, "seeded_from_dryrun": 1}}, {})
+    rs = {"providers": [{"name": "alchemy_base", "remaining": 0.1}, {"name": "x", "remaining": 0.01}],
+          "usage": {"live:alchemy_base": 5, "paper:x": 3}, "denied": {"live": 12}}
+    probs, _ = lh.check(now, {"_relay_denied_live": 10}, rs)
+    assert kinds(probs) == {"quota_low", "live_denied"} and len(probs) == 2

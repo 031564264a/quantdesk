@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""本番 bot の健康診断（読むだけ）。12-17 01:25 オーナー指示「今後このようなことは起きないように」。
+"""本番 bot の健康診断（読むだけ）。12-17 01:25・02:26 オーナー指示「今後このようなことは起きないように」「RPC が詰まったらすぐ検知」。
 
-起きたこと：本番の liq_flash_l2 が借り手を Base 2 人・Arbitrum 1 人・Polygon 0 人しか見ておらず（試し打ちは数万人）、
-送る係は古いコードのまま Moonwell の依頼を見送っていた。どちらも数字には出ていたのに、誰も気づかなかった。
-→ 15 分ごとに本番と試し打ちの数字を比べ、おかしいものを wiki の status/live_health.json と STATUS の先頭に出す。
+起きたこと（12-17）：本番の liq_flash_l2 が古い版のまま借り手を Base 2 人・Arbitrum 1 人・Polygon 0 人しか見ておらず（試し打ちは
+数十〜百人）、送る係も古いコードのまま Moonwell の依頼を見送っていた。数字には出ていたのに誰も気づかなかった。
+過去の wiki（notes/problems.md）でも、中継の容量切れ（P6）・中継の再起動中の接続拒否を「ルート無し」と覚える（P50）・
+接続失敗を通常の判定と混ぜる（P18）が繰り返し起きている。
 
-調べること（チェーンごと）：
-  - blind     … 本番の見張りが試し打ちの 1 割未満（試し打ちが 20 人以上見張っているとき）
-  - no_seed   … 本番が試し打ちの見張りを読み込めていない（seeded_from_dryrun が無い）
-  - stale     … stats が 30 分以上更新されていない
-  - outdated  … 契約が古い版（contract_outdated）
-  - exec_skip … 送る係が依頼を「entry でない」「契約が無い」で見送っている
+live_now.py（1 分ごと）と qd-sync（15 分ごと）が実行する。前回の数字（STATE）と比べて、次をチェーンごとに調べる：
+  - blind       … 本番の見張りが試し打ちの 1 割未満（試し打ちが 20 人以上見張っているとき）
+  - no_seed     … liq_flash_l2 の本番が試し打ちの見張りを読み込めていない
+  - stale       … stats が 10 分以上更新されていない（bot が止まっている）
+  - stalled     … stats は更新されているのに、前回から新しいブロックを 1 つも見ていない（RPC が詰まっている）
+  - rpc_errors  … 前回から見たブロックのうち 2% 以上でエラー（RPC の接続切れ・断り）
+  - outdated    … 契約が古い版（contract_outdated）
+  - exec_skip   … 送る係が依頼を「entry でない」「契約が無い」で見送っている
+  - relay_down  … 中継（127.0.0.1:8545）が答えない
+  - quota_low   … 本番（live）で使う提供元の月の枠の残りが 15% 未満
+  - live_denied … 中継が本番（live）の呼び出しを断った回数が前回から増えた（容量切れ）
 """
 import json
 import sys
@@ -20,52 +26,106 @@ from pathlib import Path
 R = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
 LIVE = R / "live" / "bots"
 OUT = R / "wiki" / "status" / "live_health.json"
+STATE = Path("/var/tmp/qd-health-prev.json")
+RELAY_STATS = "http://127.0.0.1:8545/"
+ERR_RATE = 0.02
+STALE_SEC = 600
 
 
-def load(p):
+def load(p, default):
     try:
         return json.loads(Path(p).read_text())
     except (OSError, ValueError):
-        return {}
+        return default
 
 
 def per_chain(d):
     return {k: v for k, v in d.items() if isinstance(v, dict) and ("watching" in v or "candidates" in v)} if d else {}
 
 
-def check(now=None):
+def relay_stats():
+    try:
+        import requests
+        return requests.get(RELAY_STATS, timeout=5).json()
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def check(now=None, prev=None, relay=...):
+    """(問題の一覧, 次回に比べる数字) を返す。prev は前回の数字（無ければ差分の項目は調べない）。"""
     now = now or time.time()
+    prev = prev or {}
+    cur = {}
     probs = []
     for bot in sorted(p for p in LIVE.iterdir() if p.is_dir()):
-        send, dry = load(bot / "stats_send.json"), load(bot / "stats_dryrun.json")
+        send, dry = load(bot / "stats_send.json", {}), load(bot / "stats_dryrun.json", {})
         if not send:
             continue
         upd = float(send.get("updated") or 0)
-        if upd and now - upd > 1800:
+        if upd and now - upd > STALE_SEC:
             probs.append({"bot": bot.name, "kind": "stale", "detail": f"{int((now - upd) / 60)} 分更新なし"})
         if send.get("contract_outdated"):
             probs.append({"bot": bot.name, "kind": "outdated", "detail": "契約が古い版"})
         sc, dc = per_chain(send), per_chain(dry)
+        if not sc and "watching" in send:
+            sc = {"base": send}
         for ch, v in sc.items():
+            key = f"{bot.name}@{ch}"
+            blocks, errors = int(v.get("blocks") or 0), int(v.get("errors") or 0)
+            cur[key] = {"blocks": blocks, "errors": errors, "updated": upd}
+            p = prev.get(key)
+            if p and upd and upd > float(p.get("updated") or 0):
+                db, de = blocks - int(p.get("blocks") or 0), errors - int(p.get("errors") or 0)
+                if db <= 0 and blocks:
+                    probs.append({"bot": bot.name, "chain": ch, "kind": "stalled", "detail": "前回から新しいブロックを見ていない（RPC の詰まり）"})
+                elif db > 0 and de / db > ERR_RATE and de >= 3:
+                    probs.append({"bot": bot.name, "chain": ch, "kind": "rpc_errors",
+                                  "detail": f"ブロック {db} 件中エラー {de} 件（{de / db:.0%}）：{str(v.get('last_error'))[:80]}"})
             w, dw = v.get("watching") or 0, (dc.get(ch) or {}).get("watching") or 0
             if dw >= 20 and w < dw * 0.1:
-                probs.append({"bot": bot.name, "chain": ch, "kind": "blind",
-                              "detail": f"本番の見張り {w} 人 / 試し打ち {dw} 人"})
+                probs.append({"bot": bot.name, "chain": ch, "kind": "blind", "detail": f"本番の見張り {w} 人 / 試し打ち {dw} 人"})
             if bot.name == "liq_flash_l2" and dw and "seeded_from_dryrun" not in v:
                 probs.append({"bot": bot.name, "chain": ch, "kind": "no_seed", "detail": "試し打ちの見張りを読み込めていない"})
-    ex = load(R / "wiki" / "status" / "ai_live_exec.json")
+    ex = load(R / "wiki" / "status" / "ai_live_exec.json", {})
     for k, why in (ex.get("skipped") or {}).items():
         if "entry でない" in why or "契約が無い" in why:
             probs.append({"bot": "ai_live", "chain": k, "kind": "exec_skip", "detail": why})
-    return probs
+    rs = relay_stats() if relay is ... else relay
+    if rs is None:
+        probs.append({"bot": "relay", "kind": "relay_down", "detail": "中継（127.0.0.1:8545）が答えない"})
+    else:
+        live_names = {k.split(":", 1)[1] for k in (rs.get("usage") or {}) if k.startswith("live:")}
+        for pv in rs.get("providers") or []:
+            rem = pv.get("remaining")
+            if pv.get("name") in live_names and isinstance(rem, (int, float)) and rem < 0.15:
+                probs.append({"bot": "relay", "chain": pv["name"], "kind": "quota_low", "detail": f"月の枠の残り {rem:.0%}"})
+        dl = int((rs.get("denied") or {}).get("live") or 0)
+        cur["_relay_denied_live"] = dl
+        if "_relay_denied_live" in prev and dl > int(prev["_relay_denied_live"]):
+            probs.append({"bot": "relay", "kind": "live_denied",
+                          "detail": f"本番の呼び出しを断った回数が {dl - int(prev['_relay_denied_live'])} 回増えた（容量切れ）"})
+    return probs, cur
+
+
+def run(now=None):
+    prev = load(STATE, {})
+    probs, cur = check(now, prev)
+    try:
+        STATE.write_text(json.dumps(cur))
+    except OSError:
+        pass
+    return {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime((now or time.time()) + 9 * 3600)),
+            "ok": not probs, "problems": probs}
 
 
 def main():
-    probs = check()
-    rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(time.time() + 9 * 3600)),
-           "ok": not probs, "problems": probs}
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+    rep = run()
+    for p in (OUT, R / "live" / "health_now.json"):
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+        except OSError:
+            pass
     print(json.dumps(rep, ensure_ascii=False))
 
 

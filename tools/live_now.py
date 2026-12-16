@@ -89,6 +89,23 @@ def diag():
     return out
 
 
+def health_now():
+    """12-17 02:30：健康診断を 1 分ごとに（RPC の詰まりをすぐ見つける）。結果は live/health_now.json（通知係が読む）と wiki にも書く。"""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import live_health as lh
+        lh.R, lh.LIVE, lh.OUT = R, R / "live" / "bots", R / "wiki" / "status" / "live_health.json"
+        rep = lh.run()
+        for p in (lh.OUT, R / "live" / "health_now.json"):
+            try:
+                p.write_text(json.dumps(rep, ensure_ascii=False, indent=1))
+            except OSError:
+                pass
+        return rep
+    except Exception as e:  # noqa: BLE001
+        return {"ok": False, "problems": [{"bot": "health", "kind": "error", "detail": str(e)[:160]}]}
+
+
 def main():
     now = time.time()
     books = {p.parent.name: ledger_totals(load(p, {})) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
@@ -102,7 +119,7 @@ def main():
         "ledgers": books,
         "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
-        "health": load(R / "wiki" / "status" / "live_health.json", {}),
+        "health": health_now(),
         "pnl_events": (load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [])[-20:],
         "balances": balances(),
         "diag": diag(),

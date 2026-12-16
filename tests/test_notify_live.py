@@ -38,3 +38,24 @@ def test_flat_stats_morpho(tmp_path, monkeypatch):
     monkeypatch.setattr(nl, "R", tmp_path)
     s = nl.snapshot()
     assert s["liq_morpho_base"]["landed"] == 2 and s["liq_morpho_base"]["reverted"] == 1
+
+
+def test_health_alert_debounce(tmp_path, monkeypatch):
+    (tmp_path / "live").mkdir(exist_ok=True)
+    sent = []
+    monkeypatch.setattr(nl, "notify", lambda t, m, url=None, slack=None: sent.append((t, m)))
+    nl.HEALTH.update({"last": None, "seen": {}, "alerted": set()})
+    hp = tmp_path / "live" / "health_now.json"
+    prob = {"bot": "liq_flash_l2", "chain": "base", "kind": "stalled", "detail": "x"}
+    hp.write_text(json.dumps({"updated": "1", "problems": [prob]}))
+    nl.health_step(tmp_path)
+    assert sent == []                        # 1 回目は知らせない（一時的な揺れを除く）
+    hp.write_text(json.dumps({"updated": "2", "problems": [prob]}))
+    nl.health_step(tmp_path)
+    assert len(sent) == 1 and "要対応" in sent[0][0]
+    hp.write_text(json.dumps({"updated": "3", "problems": [prob]}))
+    nl.health_step(tmp_path)
+    assert len(sent) == 1                    # 同じ問題は繰り返さない
+    hp.write_text(json.dumps({"updated": "4", "problems": []}))
+    nl.health_step(tmp_path)
+    assert len(sent) == 2 and "解決" in sent[1][0]

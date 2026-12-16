@@ -111,10 +111,38 @@ def notify(title, body, url=None, slack=None):
     return ok
 
 
+HEALTH = {"last": None, "seen": {}, "alerted": set()}   # 12-17 02:30：健康診断の問題を Slack に（2 回続けて出たら知らせ、消えたら知らせる）
+
+
+def health_step(root=None):
+    h = load((root or R) / "live" / "health_now.json", {})
+    if not h or h.get("updated") == HEALTH["last"]:
+        return
+    HEALTH["last"] = h.get("updated")
+    now = {f"{p.get('bot')}@{p.get('chain', '')}:{p.get('kind')}": p for p in h.get("problems") or []}
+    for k in list(HEALTH["seen"]):
+        if k not in now:
+            HEALTH["seen"].pop(k)
+    for k in now:
+        HEALTH["seen"][k] = HEALTH["seen"].get(k, 0) + 1
+    new = [now[k] for k in now if HEALTH["seen"][k] >= 2 and k not in HEALTH["alerted"]]
+    gone = [k for k in HEALTH["alerted"] if k not in now]
+    if new:
+        notify("要対応：本番の健康診断", "\n".join(f"{p.get('bot')}{'@' + p['chain'] if p.get('chain') else ''}：{p.get('kind')}（{p.get('detail')}）" for p in new[:8]))
+        HEALTH["alerted"].update(f"{p.get('bot')}@{p.get('chain', '')}:{p.get('kind')}" for p in new)
+    if gone:
+        notify("解決：本番の健康診断", "\n".join(k for k in gone[:8]))
+        HEALTH["alerted"].difference_update(gone)
+
+
 def step(prev):
     cur = snapshot()
     for bot, d in changes(prev, cur):
         notify(*message(bot, d, cur))
+    try:
+        health_step()
+    except Exception as e:  # noqa: BLE001
+        print("health", str(e)[:120], flush=True)
     try:
         STATE.write_text(json.dumps(cur))
     except OSError:

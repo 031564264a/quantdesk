@@ -227,8 +227,12 @@ def sign_tx(tx, signer):
 # ---------- RPC ----------
 def rpc(chain, method, params, timeout=8):
     # 12-16 06:30：targets.json の「base@zerolend」のような名前は、中継のチェーン名（@ の前）で呼ぶ
-    j = requests.post(RELAY + chain.split("@")[0], json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                      headers=HDR, timeout=timeout).json()
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        j = requests.post(RELAY + chain.split("@")[0], json=body, headers=HDR, timeout=timeout).json()
+    except requests.exceptions.ConnectionError:   # 12-17 02:30：中継の接続切れは 1 回だけやり直す（送信も同じ署名済みの取引なので二重にならない）
+        time.sleep(0.2)
+        j = requests.post(RELAY + chain.split("@")[0], json=body, headers=HDR, timeout=timeout).json()
     if "error" in j:
         raise RuntimeError(json.dumps(j["error"])[:300])
     return j["result"]
