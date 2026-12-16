@@ -1,5 +1,5 @@
 {
- "updated": 1797450320,
+ "updated": 1797451219,
  "cards": [
   {
    "id": "liq_aave_fork:aave_ethereum",
@@ -4339,6 +4339,79 @@
         "0xd586e7f844cea2f87f50152665bcbc2c279d8d70": "59439208967643532"
        },
        "selector": "0xe8e8b2ee"
+      }
+     ]
+    }
+   },
+   "live_allowed": false
+  },
+  {
+   "id": "liq_aave_fork:aave_auto_bob_0x35b3f1",
+   "template": "liq_aave_fork",
+   "status": "ready",
+   "chain": "bob",
+   "market": "aave_auto_bob_0x35b3f1",
+   "pool": "0x35b3f1bfe7cbe1e95a3dc2ad054eb6f0d4c879b6",
+   "wnative": null,
+   "count_24h": 1,
+   "net_pos_usd": 0.05,
+   "n_liquidators": 1,
+   "slow_share": 1.0,
+   "liquidators": [
+    "0x9b64f103849a69291c72d946565cec8729470f3d"
+   ],
+   "evidence": [
+    {
+     "tx": "0x5c006108b615dbdf1672ccd30bf9686e7c097ee416f17207fe3b496eeff33d77",
+     "block": 42290144,
+     "liquidator": "0x9b64f103849a69291c72d946565cec8729470f3d",
+     "sender": "0xe4b57b3ee183919903fc9df59b25240dad33a829",
+     "user": "0xfec5134d45c6840d65a45e5c2744952f6bcbf0d8",
+     "coll": "0xcc0966d8418d412c599a6421b760a847eb169a8c",
+     "debt": "0xcc0966d8418d412c599a6421b760a847eb169a8c",
+     "debt_amt": "6105155232938",
+     "net_usd": 0.0472,
+     "bucket": ">300s",
+     "market_id": null,
+     "c_coll": null,
+     "route": {
+      "contract": "0x9b64f103849a69291c72d946565cec8729470f3d",
+      "flash": [
+       {
+        "by": "uniswap_v3",
+        "lender": "0x0905a1a1848d034b51667127ef94e15378294b29"
+       }
+      ],
+      "swaps": [],
+      "kept": {},
+      "selector": "0xab1c432e"
+     }
+    }
+   ],
+   "attempts": null,
+   "routes": {
+    "0x9b64f103849a69291c72d946565cec8729470f3d": {
+     "n": 1,
+     "contract": "0x9b64f103849a69291c72d946565cec8729470f3d",
+     "selector": "0xab1c432e",
+     "flash": {
+      "uniswap_v3": 1
+     },
+     "pools": {},
+     "examples": [
+      {
+       "tx": "0x5c006108b615dbdf1672ccd30bf9686e7c097ee416f17207fe3b496eeff33d77",
+       "net_usd": 0.0472,
+       "contract": "0x9b64f103849a69291c72d946565cec8729470f3d",
+       "flash": [
+        {
+         "by": "uniswap_v3",
+         "lender": "0x0905a1a1848d034b51667127ef94e15378294b29"
+        }
+       ],
+       "swaps": [],
+       "kept": {},
+       "selector": "0xab1c432e"
       }
      ]
     }
