@@ -1,4 +1,4 @@
-# STATUS（12-17 02:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 02:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,9 +8,9 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：**要対応** liq_flash_l2@base blind（本番の見張り 3 人 / 試し打ち 116 人）／liq_flash_l2@base no_seed（試し打ちの見張りを読み込めていない）／liq_flash_l2@polygon blind（本番の見張り 1 人 / 試し打ち 80 人）／liq_flash_l2@polygon no_seed（試し打ちの見張りを読み込めていない）／liq_flash_l2@arbitrum blind（本番の見張り 6 人 / 試し打ち 126 人）／liq_flash_l2@arbitrum no_seed（試し打ちの見張りを読み込めていない）
-- liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 20122・試算プラス 0・送信 0・着地 0
+- 健康診断：問題なし
+- liq_flash_l2：候補 55・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 20152・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 18 → 同じ取引の試算プラス 1 → 本番 試算プラス 0・着地 0
@@ -25,16 +25,16 @@
 - aave_avalanche：点数 24.863・24h 4 件・純益 213.11 ドル・清算者 3・遅い割合 0.25
 
 ## 機会カード（cards.json）
-- blocked 10, covered 10, needs_template 8, ready 2
+- blocked 11, covered 10, needs_template 8, ready 1
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-17 01:56 auto rejected liq_aave_fork:aave_auto_bsc_0xcb0620
-- card 12-17 01:58 codex claimed liq_aave_fork:aave_gnosis
-- card 12-17 01:59 codex skip liq_aave_fork:aave_gnosis
+- card 12-17 02:16 codex skip liq_aave_fork:aave_auto_linea_0xc6ff96
+- card 12-17 02:19 codex claimed liq_aave_fork:aave_soneium
+- card 12-17 02:19 codex skip liq_aave_fork:aave_soneium
 - codex 12-17 00:51  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 4:08 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 01:27  pushed cx_base_bridged_usdc_liq
@@ -44,11 +44,11 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - free 12-16 09:30 openrouter:google cardfill: HTTP 429 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
-- P54 本番用 liq_morpho_base の試し打ちが他人の清算をほとんど見ていない（paper レーン 8,824 ブロックで 2 件、li（fixing 12-16）
 - P55 ログ窓の上限で読めない：cx_eth_liquidator_unwind（2/2 回「log query range must not ex（open 12-16 0）
 - P56 本番用 liq_morpho_base の試し打ちが 55 分で 2 ブロックしか進まない（blocks 8,824→8,826、sim_r（fixing 12-16）
 - P57 Opus の cx_ への直し指示が実行されない（cx_scroll の errors 9→13、同じエラーのまま）（fixing 05:20）
 - P58 作り手が 2 つとも止まっている：DeepSeek（手元 LLM）は 12-15 21:31 から文脈超過（30,656/24,576 トー（open（オーナー））
+- P58 本番が古いコードのまま・見張りが少ない・RPC の接続切れに誰も気づかない（12-17 00:00〜02:30）（fixing）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 27 / notes の全ページ 3307
+- 渡したページ 34 / notes の全ページ 3308

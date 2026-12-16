@@ -1,6 +1,6 @@
 {
  "base": {
-  "blocks": 175391,
+  "blocks": 176024,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -11,22 +11,23 @@
   "reverted": 0,
   "errors": 110,
   "sim_best_net_usd": null,
-  "borrowers": 307,
-  "watching": 3,
+  "borrowers": 309,
+  "watching": 114,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane live\"}",
   "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
   "graph": "no_key:unset",
-  "contract_outdated": false
+  "contract_outdated": false,
+  "seeded_from_dryrun": 20
  },
- "updated": 1797441292,
+ "updated": 1797442181,
  "mode": "send",
  "loss_today_usd": 0.0,
  "polygon": {
-  "blocks": 2221,
-  "candidates": 0,
+  "blocks": 2468,
+  "candidates": 28,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 0,
+  "sim_revert": 448,
   "skipped": 0,
   "sent": 0,
   "landed": 0,
@@ -36,16 +37,52 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "{\"code\": -32011, \"message\": \"block reference is outside the public history window; get a free API key ($3 free credit / 30M CU + extended history) at https://bl",
-  "watching": 1,
-  "last_error": "{\"code\": -32010, \"message\": \"node is syncing; calls are temporarily unavailable\", \"data\": {\"reason\": \"node_syncing\", \"docs_url\": \"https://docs.blockvectra.com/en/errors/#node_syncing\", \"retryable\": tr"
+  "watching": 66,
+  "last_error": "{\"code\": -32010, \"message\": \"node is syncing; calls are temporarily unavailable\", \"data\": {\"reason\": \"node_syncing\", \"docs_url\": \"https://docs.blockvectra.com/en/errors/#node_syncing\", \"retryable\": tr",
+  "seeded_from_dryrun": 80,
+  "borrowers": 80,
+  "skip_half_dust": 28,
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
+  "revert_by_kind": {
+   "full:nodata": 403,
+   "full:Error(string)": 45
+  },
+  "revert_samples": {
+   "full:nodata": [
+    {
+     "user": "0x3360b113c0228c3c57954efac9a25476e2e1c0ff",
+     "debt": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+     "debt_bal": "603854329",
+     "debt_usd": 603.11,
+     "coll": "0x85955046df4668e1dd369d2de9f3aeb98dd2a369",
+     "coll_usd": 8193.85,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": "direct:500"
+    }
+   ],
+   "full:Error(string)": [
+    {
+     "user": "0x3360b113c0228c3c57954efac9a25476e2e1c0ff",
+     "debt": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+     "debt_bal": "603854329",
+     "debt_usd": 603.11,
+     "coll": "0x85955046df4668e1dd369d2de9f3aeb98dd2a369",
+     "coll_usd": 8193.85,
+     "n_debts": 1,
+     "n_cols": 1,
+     "fee": "direct:10000"
+    }
+   ]
+  }
  },
  "arbitrum": {
-  "blocks": 3505,
-  "candidates": 0,
+  "blocks": 4121,
+  "candidates": 27,
   "sim_ok": 0,
   "sim_positive": 0,
   "sim_revert": 0,
-  "skipped": 0,
+  "skipped": 27,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
@@ -54,8 +91,10 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "\"method_not_supported\"",
-  "watching": 6,
+  "watching": 124,
   "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
-  "borrowers": 576
+  "borrowers": 545,
+  "seeded_from_dryrun": 24,
+  "skip_no_coll": 27
  }
 }
