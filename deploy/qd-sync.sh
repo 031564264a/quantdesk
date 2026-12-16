@@ -174,6 +174,20 @@ started_at() {  # サービスの起動時刻（epoch 秒）。動いていな�
   local t; t=$(systemctl show -p ActiveEnterTimestamp --value "$1")
   [ -n "$t" ] && [ "$t" != "n/a" ] && date -d "$t" +%s 2>/dev/null
 }
+# 12-17 01:24 オーナー指示「再起動もあなたがやるようにして」：本番 bot（qd-live-*）と送る係（qd-ai-exec）も、
+# AUTO_RELEASE があり停止スイッチが無いときだけ、コードが起動より新しければ入れ直す（本番 bot は起動前に live/gate.py の関門を通る）。
+if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
+  for s in $(systemctl list-units 'qd-live-*' --state=active --no-legend --plain | awk '{print $1}'); do
+    dir=$(systemctl show -p WorkingDirectory --value $s | sed "s#^$R/##")
+    [ -n "$dir" ] || continue
+    ct=$($U git log -1 --format=%ct -- "$dir" 2>/dev/null); ct=${ct:-0}
+    st=$(started_at $s); st=${st:-$ct}
+    [ "$ct" -gt "$st" ] && { systemctl restart $s; echo "restarted $s (code newer)"; }
+  done
+  ct=$($U git log -1 --format=%ct -- live/ai_live.py 2>/dev/null); ct=${ct:-0}
+  st=$(started_at qd-ai-exec); st=${st:-$ct}
+  systemctl is-active -q qd-ai-exec && [ "$ct" -gt "$st" ] && { systemctl restart qd-ai-exec; echo "restarted qd-ai-exec (code newer)"; }
+fi
 for s in $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | awk '{print $1}'); do
   dir=$(systemctl show -p WorkingDirectory --value $s | sed "s#^$R/##")
   [ -n "$dir" ] || continue
