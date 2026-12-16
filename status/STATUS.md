@@ -1,4 +1,4 @@
-# STATUS（12-16 20:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-16 20:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 19295・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 19331・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 17 → 同じ取引の試算プラス 0 → 本番 試算プラス 0・着地 0
@@ -24,7 +24,7 @@
 - morpho_ethereum：点数 0.862・24h 10 件・純益 22.98 ドル・清算者 8・遅い割合 0.2
 
 ## 機会カード（cards.json）
-- blocked 5, covered 7, needs_template 10
+- blocked 5, covered 7, needs_template 10, ready 1
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -34,9 +34,9 @@
 - card 12-16 20:08 codex claimed liq_aave_fork:aave_auto_soneium_0x3c3987
 - card 12-16 20:08 codex skip liq_aave_fork:aave_auto_soneium_0x3c3987
 - card 12-16 20:08 auto rejected liq_aave_fork:aave_auto_base_0x8f44fd
-- codex 12-16 19:56  skip cx_optimism_dust_liquidation
-- codex 12-16 20:09  skip cx_mantle_liquidator_mirror
-- codex 12-16 20:09  skip cx_optimism_dust_liquidation
+- codex 12-16 20:24  rejected cx_sei_same_asset_dust
+- codex 12-16 20:27  rejected cx_sei_compound_dust
+- codex 12-16 20:29  rejected cx_sei_compound_dust
 - free 12-16 09:00 openrouter:google no_card 
 - free 12-16 09:30 openrouter:google HTTP 429 
 - free 12-16 09:30 openrouter:google cardfill: HTTP 429 
