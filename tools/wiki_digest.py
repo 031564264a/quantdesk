@@ -170,7 +170,10 @@ def cards(mrows, b, registry):
                     "live_allowed": r["chain"] in allowed})   # False なら paper の試し打ちまで。本番に出すにはオーナーが limits.yaml を変える
     # 稼ぎ手（u_earner_follow の copyable、u_earner_verify の plausible）：まだ型が無いので Opus の深掘りに回す
     fol = ((b.get("u_earner_follow") or {}).get("latest") or {})
-    for note in (fol.get("copyable") or [])[:10]:
+    ver = (((b.get("u_earner_verify") or {}).get("latest") or {}).get("cumulative") or {})
+    # 12-16 14:05 オーナー指示「プラスになっていた時点で真似する」：確かめで 1 件でもプラスだった稼ぎ手（plausible）はすべてカードにする
+    notes = list(dict.fromkeys((fol.get("copyable") or []) + (ver.get("plausible") or [])))
+    for note in notes[:60]:
         if FOCUS_CHAINS and note.split("-")[0] not in FOCUS_CHAINS:
             continue
         out.append({"id": f"earner:{note}", "template": None, "status": "needs_template", "note": f"notes/earners/{note}"})

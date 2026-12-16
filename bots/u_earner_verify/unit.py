@@ -17,14 +17,19 @@ from pathlib import Path
 import requests
 from eth_abi import decode
 
-INTERVAL_SEC = 3600    # 1 時間に 1 回（12-14 14:30 Opus：6時間・毎回同じ上位10件だと新しい候補が確かめられない。P9）
+INTERVAL_SEC = 120   # 12-16 14:05 オーナー指示「全部確かめる」：残り約 1,900 件を数時間で終える（下の STEP_BUDGET_SEC で 1 回 50 秒まで）    # 1 時間に 1 回（12-14 14:30 Opus：6時間・毎回同じ上位10件だと新しい候補が確かめられない。P9）
 ENABLED = True
 RELAY = "http://127.0.0.1:8545/research/"
 LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "u_earner_verify"}
 EARNERS = Path(__file__).resolve().parents[2] / "notes" / "earners"
-TOP_N = 30   # 15:45：検証が詰まり（1時間10件）。流し見の候補が増えたので 1 時間 30 件に
-METHOD = 3   # 12-14 18:20 Opus：小口の片側入金（0.12 ドル受取・支払い 0 等）が plausible に入り 2→23 に膨らんだ。100 ドル未満も one_sided、1 件 0.05 ドル未満は dust、確かめられた取引 2 件未満は thin。plausible・understated だけやり直す
+TOP_N = 400   # 12-16 14:05：全部確かめる。1 回の上限は時間（STEP_BUDGET_SEC）で切る
+STEP_BUDGET_SEC = 50
+_OLD_TOP_N = 30   # 15:45：検証が詰まり（1時間10件）。流し見の候補が増えたので 1 時間 30 件に
+METHOD = 4   # 12-16 14:05 オーナー指示：「証拠の取引がプラスなら稼いでいる。件数が少ない・たまたまでもよい。ノートの額と比べる決まり（10 分の 1〜10 倍）はノートに無い」。
+#   → 読めた取引のうち 1 件でもガス代を引いてプラス（片側の入金でない）なら plausible。thin（1 件だけ）・dust（0.05 ドル未満）・
+#     overstated/understated（ノートの額との比較）で落とさない（比較は参考の値として残す）。推定がマイナスで今まで読まなかったノートも読む。
+_OLD_METHOD = 3   # 12-14 18:20 Opus：小口の片側入金（0.12 ドル受取・支払い 0 等）が plausible に入り 2→23 に膨らんだ。100 ドル未満も one_sided、1 件 0.05 ドル未満は dust、確かめられた取引 2 件未満は thin。plausible・understated だけやり直す
 # 旧: METHOD = 2   # 12-14 15:20 Opus：tx.value を出金に数え、片側だけの入金（引き出し・借入・ブリッジ受取・ETH 払いの購入）を one_sided に。古い判定はやり直す
 TX_PER_EARNER = 3
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
@@ -51,31 +56,31 @@ def prices(keys, cache):
     return {k: cache[k] for k in keys}
 
 
-def read_notes(done=None):
+def read_notes(done=None, n=-1):
     done = done or {}
     out = []
     for f in EARNERS.glob("*.md"):
         t = f.read_text()
-        m = re.search(r"推定利益 ([0-9.]+) ドル", t)
+        m = re.search(r"推定利益 (-?[0-9.]+(?:e-?[0-9]+)?) ドル", t)   # 14:05：マイナス・指数表記の推定も読む（954 件が読まれていなかった）
         head = re.match(r"# (\S+) (0x[0-9a-fA-F]{40})", t)
-        if not (m and head):
+        if not head:
             continue
         cnt = re.search(r"直近24時間：([0-9]+) 回", t)
         txs = re.findall(r"0x[0-9a-fA-F]{64}", t.split("証拠の取引：", 1)[-1])
         out.append({"note": f.name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
-                    "claim_24h": float(m.group(1)), "count_24h": int(cnt.group(1)) if cnt else None, "txs": txs[:TX_PER_EARNER]})
+                    "claim_24h": float(m.group(1)) if m else None, "count_24h": int(cnt.group(1)) if cnt else None, "txs": txs[:TX_PER_EARNER]})
     # 12-14 14:30：確かめ済み（同じ推定額）は飛ばし、まだのものを推定の大きい順に。unverified は 24 時間後にやり直す
     now = time.time()
     def fresh(x):
         d = done.get(x["note"])
         if not d or d.get("claim") != x["claim_24h"]:
             return True
-        if d.get("m") != METHOD:   # 18:20：METHOD 2 の判定のうち plausible・understated だけ（甘い判定の疑い）やり直す
-            return d.get("m") != 2 or d.get("verdict") in ("plausible", "understated")
+        if d.get("m") != METHOD:   # 14:05：METHOD 4 で全部やり直す（取引の読み直しはキャッシュが無いので読み直す）
+            return True
         # 17:20 Opus：中継が落ちていて取れなかった unverified（conn_err）は 1 時間後にやり直す（16:28 の回は 30 件すべて接続失敗）
         wait = 3600 if d.get("conn_err") else 86400
         return d.get("verdict") in ("unverified", "thin") and now - d.get("t", 0) > wait
-    return sorted([x for x in out if fresh(x)], key=lambda x: -x["claim_24h"])[:TOP_N]
+    return sorted([x for x in out if fresh(x)], key=lambda x: -(x["claim_24h"] if x["claim_24h"] is not None else -1e18))[:(TOP_N if n == -1 else n)]
 
 
 def tx_net(chain, tx, addr, pcache):
@@ -140,7 +145,10 @@ def step(state):
     pcache = {}
     results, errors = [], 0
     done = state.setdefault("done", {})
+    t0 = time.time()
     for e in read_notes(done):
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
         checked = []
         for tx in e["txs"]:
             try:
@@ -151,33 +159,29 @@ def step(state):
         ok = [c for c in checked if "net_usd" in c]
         per_tx = sum(c["net_usd"] for c in ok) / len(ok) if ok else None
         est = per_tx * e["count_24h"] if per_tx is not None and e["count_24h"] else None
+        pos = [c for c in ok if c["net_usd"] > 0 and not c.get("one_sided")]
         if own_funds(e["note"]):
-            verdict = "own_funds"
-        elif est is None:
-            verdict = "unverified"
-        elif any(c.get("one_sided") for c in ok):
-            verdict = "one_sided"
-        elif len(ok) < 2:
-            verdict = "thin"        # 18:20：1 件だけでは判定しない（24 時間後にやり直す）
-        elif per_tx < 0.05:
-            verdict = "dust" if per_tx > 0 else "no_profit"   # 18:20：ガスの誤差ほどの利益はまねる意味がない
-        elif est <= 0:
-            verdict = "no_profit"
-        elif e["claim_24h"] > 10 * est:
-            verdict = "overstated"
-        elif e["claim_24h"] < est / 10:
-            verdict = "understated"
+            verdict = "own_funds"          # 自分の預け入れの報酬の受け取り（他人はまねられない）
+        elif not ok:
+            verdict = "unverified"         # 取引が読めなかった（中継の失敗など）。後でやり直す
+        elif pos:
+            verdict = "plausible"          # 14:05：1 件でもプラスなら稼いでいる（オーナー指示）
+        elif any(c["net_usd"] > 0 and c.get("one_sided") for c in ok):
+            verdict = "one_sided"          # お金が入っただけ（引き出し・借入・ブリッジの受け取り）。取引の利益ではない
         else:
-            verdict = "plausible"
+            verdict = "no_profit"          # 読めた取引がすべてガス代を引いてマイナス
         results.append({"note": e["note"], "chain": e["chain"], "claim_24h": e["claim_24h"], "count_24h": e["count_24h"],
                         "verified_per_tx_usd": None if per_tx is None else round(per_tx, 4),
-                        "verified_24h_usd": None if est is None else round(est, 2), "verdict": verdict, "txs": checked})
+                        "verified_24h_usd": None if est is None else round(est, 2), "verdict": verdict,
+                        "n_tx": len(ok), "n_pos": len(pos), "best_net_usd": round(max((c["net_usd"] for c in ok), default=0), 4),
+                        "claim_ratio": (round(e["claim_24h"] / est, 2) if est and e["claim_24h"] is not None else None),   # 参考（判定には使わない）
+                        "txs": checked})
     state["last"] = int(time.time())
     for k in list(done):   # 19:50：前に plausible と判定した own_funds の稼ぎ手も取り消す
         if done[k].get("verdict") != "own_funds" and own_funds(k):
             done[k]["verdict"] = "own_funds"
     for r in results:
-        done[r["note"]] = {"claim": r["claim_24h"], "verdict": r["verdict"], "t": state["last"],
+        done[r["note"]] = {"claim": r["claim_24h"], "verdict": r["verdict"], "t": state["last"], "best_net_usd": r["best_net_usd"],
                            "verified_24h_usd": r["verified_24h_usd"], "chain": r["chain"], "m": METHOD,
                            "conn_err": r["verdict"] == "unverified" and all(
                                ("Connection" in c.get("error", "") or "Max retries" in c.get("error", "")) for c in r["txs"])}
@@ -187,7 +191,8 @@ def step(state):
         allv[d["verdict"]] = allv.get(d["verdict"], 0) + 1
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "checked": len(results),
             "plausible": len(plausible), "overstated": sum(1 for r in results if r["verdict"] == "overstated"),
-            "claim_sum_usd": round(sum(r["claim_24h"] for r in results), 2),
+            "claim_sum_usd": round(sum(r["claim_24h"] or 0 for r in results), 2),
+            "remaining": len(read_notes(done, None)),
             "verified_sum_usd": round(sum(r["verified_24h_usd"] or 0 for r in results), 2), "earners": results,
             "cumulative": {"checked": len(done), "by_verdict": allv,
                            "plausible": sorted([k for k, d in done.items() if d["verdict"] == "plausible"]),
