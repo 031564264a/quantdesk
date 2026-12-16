@@ -72,10 +72,6 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
   timeout 600 $U env $(grep '^KMS_KEY_ID=' /etc/quantdesk/liq_flash_l2.env) AWS_REGION=us-east-1 /home/ubuntu/qd/bin/python $R/live/ai_live.py deploy > $R/wiki/status/ai_live_deploy.txt 2>&1 || true
   cmp -s $R/live/qd-ai-exec.service /etc/systemd/system/qd-ai-exec.service || { cp $R/live/qd-ai-exec.service /etc/systemd/system/; systemctl daemon-reload; }
   systemctl is-active -q qd-ai-exec || systemctl enable --now qd-ai-exec
-  # 12-17 01:20：送る係は起動したままの古いコードで動き続けるので、ai_live.py が起動より新しければ入れ直す
-  # （00:00 に古い版のまま残り、struct を展開しない古いセレクタで Moonwell の依頼を「entry でない」と見送っていた）
-  EXEC_T=$(date -d "$(systemctl show -p ActiveEnterTimestamp --value qd-ai-exec)" +%s 2>/dev/null || echo 0)
-  [ "$(stat -c %Y $R/live/ai_live.py)" -gt "$EXEC_T" ] && systemctl restart qd-ai-exec
 else
   systemctl is-active -q qd-ai-exec && systemctl disable --now qd-ai-exec
 fi

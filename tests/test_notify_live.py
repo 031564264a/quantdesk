@@ -29,3 +29,12 @@ def test_slack_payload(monkeypatch):
     monkeypatch.setattr(nl.requests, "post", lambda u, json=None, timeout=None, **k: calls.append((u, json)))
     assert nl.notify("利益：x", "本文", url="", slack="https://hooks.slack.com/services/T/B/X")
     assert calls == [("https://hooks.slack.com/services/T/B/X", {"text": "*利益：x*\n本文"})]
+
+
+def test_flat_stats_morpho(tmp_path, monkeypatch):
+    b = tmp_path / "live" / "bots" / "liq_morpho_base"
+    b.mkdir(parents=True)
+    (b / "stats_send.json").write_text(json.dumps({"watching": 5, "landed": 2, "reverted": 1, "revert_by_kind": {"x": 9}}))
+    monkeypatch.setattr(nl, "R", tmp_path)
+    s = nl.snapshot()
+    assert s["liq_morpho_base"]["landed"] == 2 and s["liq_morpho_base"]["reverted"] == 1

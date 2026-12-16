@@ -43,10 +43,13 @@ def snapshot(root=None):
     for d in sorted(p for p in (root / "live" / "bots").iterdir() if p.is_dir()):
         t = ledger_totals(load(d / "ledger.json", {}))
         st = load(d / "stats_send.json", {})
-        chains = [v for v in st.values() if isinstance(v, dict)] or [st]
+        chains = [v for v in st.values() if isinstance(v, dict) and ({"watching", "candidates", "landed", "sent"} & set(v))] or [st]   # Morpho は平らな形（revert_by_kind などの dict を数えない）
         t["landed"] = sum(c.get("landed") or 0 for c in chains)
         t["reverted"] = sum(c.get("reverted") or 0 for c in chains)
         snap[d.name] = t
+    ar = load(root / "live" / "auto_release_state.json", {}).get("days") or {}   # 自動デプロイ（liq_flash_l2・Morpho）の回数と費用
+    snap["auto_release"] = {"profit_usd": 0.0, "loss_usd": round(sum((v or {}).get("spent_est_usd") or 0 for v in ar.values()), 6),
+                            "sent": 0, "deploys": sum((v or {}).get("deploys") or 0 for v in ar.values()), "landed": 0, "reverted": 0}
     ai = load(root / "live" / "ai_ledger.json", {})
     days = [v for d, v in ai.items() if isinstance(v, dict) and len(d) == 10 and d[4] == "-"]
     snap["ai_live"] = {**ledger_totals(ai), "landed": sum(v.get("landed") or 0 for v in days),
