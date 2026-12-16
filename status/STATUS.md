@@ -1,4 +1,4 @@
-# STATUS（12-17 07:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 07:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,8 +9,8 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 1638・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 20806・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 1721・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 20833・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 18 → 同じ取引の試算プラス 1 → 本番 試算プラス 0・着地 0
@@ -25,7 +25,7 @@
 - aave_avalanche：点数 24.863・24h 4 件・純益 213.11 ドル・清算者 3・遅い割合 0.25
 
 ## 機会カード（cards.json）
-- blocked 17, covered 10, needs_template 8
+- blocked 16, covered 10, needs_template 8, ready 1
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -35,10 +35,9 @@
 - card 12-17 07:22 codex claimed liq_aave_fork:aave_auto_bob_0x35b3f1
 - card 12-17 07:22 codex skip liq_aave_fork:aave_auto_bob_0x35b3f1
 - card 12-17 07:22 auto rejected liq_aave_fork:aave_auto_ethereum_0x2409a
-- codex 12-17 06:08  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 9:22 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 06:49  JSONDecodeError: Extra data: line 1 column 22602 (char 22601) 
 - codex 12-17 07:22  skip cx_linea_comp_dust
+- codex 12-17 07:36  JSONDecodeError: Extra data: line 1 column 19463 (char 19462) 
 - free 12-16 09:00 openrouter:google no_card 
 - free 12-16 09:30 openrouter:google HTTP 429 
 - free 12-16 09:30 openrouter:google cardfill: HTTP 429 
@@ -51,4 +50,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P58 本番が古いコードのまま・見張りが少ない・RPC の接続切れに誰も気づかない（12-17 00:00〜02:30）（fixing）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 32 / notes の全ページ 3309
+- 渡したページ 30 / notes の全ページ 3309
