@@ -1,4 +1,4 @@
-# STATUS（12-17 07:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 07:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,8 +9,8 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 1465・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 20736・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 1550・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 20780・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 18 → 同じ取引の試算プラス 1 → 本番 試算プラス 0・着地 0
@@ -32,9 +32,9 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-17 06:47 codex claimed liq_aave_fork:aave_auto_bob_0x35b3f1
 - card 12-17 06:47 codex skip liq_aave_fork:aave_auto_bob_0x35b3f1
 - card 12-17 06:49 auto rejected liq_aave_fork:aave_auto_ethereum_0x2409a
+- card 12-17 07:14 auto rejected liq_aave_fork:aave_auto_polygon_0x15ec48
 - codex 12-17 05:37  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 9:22 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 06:08  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 9:22 PM.
@@ -52,4 +52,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P58 本番が古いコードのまま・見張りが少ない・RPC の接続切れに誰も気づかない（12-17 00:00〜02:30）（fixing）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 34 / notes の全ページ 3308
+- 渡したページ 32 / notes の全ページ 3309
