@@ -24,7 +24,7 @@ import requests
 from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
-INTERVAL_SEC = 120   # 12-17 00:00 オーナー指示「Moonwell を本番の送信係につなぐ」：2 分ごと（24 時間で 79 件の清算）
+INTERVAL_SEC = 30    # 12-17 02:17 オーナー指示「moonwell はやくできない？」：runner の最短の 30 秒ごと（前は 2 分。先を越された 10 回）
 _OLD_INTERVAL = 900   # 12-16 07:35：Moonwell Lending の TVL が 412 万ドルまで縮小（DefiLlama、12-10）。借り手探しを 30 日分さかのぼり終えるまで間隔を空けて様子を見る
 ENABLED = True
 NAME = "fb_liq_moonwell_base"

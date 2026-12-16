@@ -51,7 +51,7 @@ def test_gate_and_manifest():
     from agents_ds.builder import check_code
     src = (UNITDIR / "unit.py").read_text()
     assert check_code(src) == []
-    assert u.INTERVAL_SEC >= 120 and u.ENABLED is True and u.NAME == "fb_liq_moonwell_base"
+    assert 30 <= u.INTERVAL_SEC <= 120 and u.ENABLED is True and u.NAME == "fb_liq_moonwell_base"
     assert u.RELAY == "http://127.0.0.1:8545/paper/base"
     man = (UNITDIR / "manifest.yaml").read_text()
     for key in ("name: fb_liq_moonwell_base", "type:", "template:", "earner_evidence:", "chain: base", "exploration_only: false"):

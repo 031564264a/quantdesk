@@ -37,7 +37,7 @@ LEDGER = ROOT / "live" / "ai_ledger.json"
 OUT = ROOT / "wiki" / "status" / "ai_live.json"
 SB = [ROOT / "runner" / "scoreboard_ds.json", ROOT / "runner" / "scoreboard.json"]
 MAX_DEPLOYS_PER_DAY = 3
-INTENT_MAX_AGE = 180                          # 依頼が古すぎれば送らない（秒）
+INTENT_MAX_AGE = 90                           # 依頼が古すぎれば送らない（秒）。12-17 02:17：30 秒ごとの単位に合わせて短く
 SEND_GAP = 60                                 # 同じ単位の送信の間隔（秒）
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
@@ -482,11 +482,11 @@ if __name__ == "__main__":
     if cmd == "deploy":
         deploy()
     elif cmd == "execute":
-        while True:                          # qd-ai-exec.service（root）が動かす。20 秒ごと
+        while True:                          # qd-ai-exec.service が動かす。5 秒ごと
             try:
                 execute()
             except Exception as e:  # noqa: BLE001
                 print("execute", e)
-            time.sleep(20)
+            time.sleep(5)    # 12-17 02:17：20 秒 → 5 秒（依頼を早く拾う）
     elif cmd == "gate":
         print(json.dumps({u: gate(u)[:2] for u in sys.argv[2:]}, ensure_ascii=False, indent=1))
