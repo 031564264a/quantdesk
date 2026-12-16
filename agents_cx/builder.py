@@ -315,8 +315,7 @@ def main():
             if "usage limit" in str(e) or "rate limit" in str(e).lower():
                 COOL.write_text(str(time.time() + 1800))
             return
-        if did:
-            return
+        # 12-16 23:10：カードを処理した回（skip を含む）も、そのまま新しい単位を作る回へ進む（22:31 以降、カードの skip で毎回抜けていた疑い）
         # 12-16 19:30 オーナー指示「あいかわさんと全く同じに」：あいかわさんは AI に bot を大量に作らせる（同時に約 450 体）。
         # 型に当てはまるカードが無いときも止まらず、市場の表・稼ぎ手から新しい単位を作る（下の作る回へ進む）。
         if os.environ.get("BUILDER_CARD_ONLY") == "1":

@@ -43,6 +43,11 @@ done
 [ -f $R/agents_fable/run_log.jsonl ] && tail -n 40 $R/agents_fable/run_log.jsonl > $R/wiki/status/fable_builder.tail.jsonl
 { date '+%F %T'; systemctl status qd-fable-builder.timer qd-free-builder.timer qd-free-builder.service --no-pager 2>&1 | head -40
   echo "--- journal"; journalctl -u qd-free-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/free_builder_diag.txt
+# 12-16 23:10：Codex（Astra）の作り手の診断（22:31 から記録が止まった切り分け）。timer・service・ロック・休みのファイル・journal
+{ date '+%F %T'; systemctl status qd-cx-builder.timer qd-cx-builder.service --no-pager 2>&1 | head -30
+  echo "--- cooldown"; cat $R/agents_cx/.usage_cooldown 2>/dev/null; echo; ls -la /tmp/qd-cx-builder.lock /tmp/qd-cardfill.lock 2>&1
+  echo "--- procs"; pgrep -af "agents_cx/builder.py|codex exec" | head
+  echo "--- journal"; journalctl -u qd-cx-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/cx_builder_diag.txt
 # 12-16 22:40 オーナー決定 A：AI（Astra など）が作った本番用 bot（bots/*/live/）を関門で調べてデプロイし、依頼を送る係を動かす（live/ai_live.py）。
 # /etc/quantdesk/AUTO_RELEASE（オーナー）がある間だけ。無ければ送る係を止める。
 if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
