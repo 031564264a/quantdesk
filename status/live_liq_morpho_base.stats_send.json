@@ -1,20 +1,20 @@
 {
- "blocks": 9492,
- "candidates": 19847,
+ "blocks": 9519,
+ "candidates": 19892,
  "sim_ok": 34,
  "sim_positive": 0,
- "sim_revert": 161594,
+ "sim_revert": 161986,
  "skipped": 0,
  "sent": 0,
  "landed": 0,
  "reverted": 0,
  "errors": 394,
- "liqs_seen": 115,
- "liqs_watched": 33,
- "liqs_unwatched": 82,
+ "liqs_seen": 174,
+ "liqs_watched": 63,
+ "liqs_unwatched": 111,
  "sim_best_net_usd": null,
- "watching": 6645,
- "updated": 1797434957,
+ "watching": 6839,
+ "updated": 1797435908,
  "mode": "send",
  "loss_today_usd": 0.0,
  "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
@@ -23,19 +23,19 @@
   "seize:{\"code\": 3, \"message\": \"execution reverted\"}": 24462,
   "shares:{\"code\": 3, \"message\": \"execution reverted\"}": 40668,
   "seize:0x4e487b71": 40825,
-  "seize:0x08c379a0": 8291,
+  "seize:0x08c379a0": 8295,
   "shares:{\"message\": \"execution reverted\", \"code\": 3}": 187,
   "seize:{\"message\": \"execution reverted\", \"code\": 3}": 116,
   "seize:{\"code\": -32005, \"message\": \"no capacity for lane live\"}": 140,
   "shares:{\"code\": -32005, \"message\": \"no capacity for lane live\"}": 125,
   "no_route": 301,
-  "shares:0x4e487b71/0x11": 4313,
-  "seize:0xc4c321d1": 1117,
-  "shares:0xc4c321d1": 302,
-  "shares:0xba0e3cc3": 843,
+  "shares:0x4e487b71/0x11": 4441,
+  "seize:0xc4c321d1": 1160,
+  "shares:0xc4c321d1": 341,
+  "shares:0xba0e3cc3": 868,
   "seize:0x4e487b71/0x11": 737,
-  "seize:0xba0e3cc3": 6646,
-  "shares:0x08c379a0": 82
+  "seize:0xba0e3cc3": 6795,
+  "shares:0x08c379a0": 86
  },
  "contract_outdated": false,
  "watch_pages": 5,
@@ -43,25 +43,25 @@
   "markets": 11,
   "no_route": 0
  },
- "sim_cut": 824,
- "sim_deferred": 45539,
- "logs_calls": 715,
- "logs_nonempty": 24,
+ "sim_cut": 850,
+ "sim_deferred": 46430,
+ "logs_calls": 734,
+ "logs_nonempty": 32,
  "hot_markets": [
   "0x0103cbcd14c690f68a91ec7c84607153311e9954c94ac6eac06c9462db3fabb6",
   "0x669b68ae003954dde5b2be025fa373bfc6b6134fc3180ea746c31e892243ae81",
-  "0x7dc02ff6c536b1d49d7fba770438d79f5bd1f1c78884629b7d1aaee19675782b",
-  "0x09276541cfecb6920a80679a1deced4dde3ae64bf5fc2c9c1f9c21e0c152e1a5",
   "0x4440abd9eff38ebf76b8f64c074682acef8c89e77555075478a7582883206604",
-  "0x0ca10126f6c94cbd9cf0a48cc9516ae5e3dec5aa68303e6d988ee37c5149bf0d",
-  "0x8793cf302b8ffd655ab97bd1c695dbd967807e8367a65cb2f4edaf1380ba1bda",
   "0x73527ddd796e6d4f48387adaae36f6f3d49d606d7f2a15eb0c931416a58875d8",
+  "0x7dc02ff6c536b1d49d7fba770438d79f5bd1f1c78884629b7d1aaee19675782b",
   "0xd4a903dc6d949519060c7707f9604fdc9772c046e05c2e3a8fce0bd7196e4109",
-  "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d312434191836"
+  "0x09276541cfecb6920a80679a1deced4dde3ae64bf5fc2c9c1f9c21e0c152e1a5",
+  "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d312434191836",
+  "0x0ca10126f6c94cbd9cf0a48cc9516ae5e3dec5aa68303e6d988ee37c5149bf0d",
+  "0x8793cf302b8ffd655ab97bd1c695dbd967807e8367a65cb2f4edaf1380ba1bda"
  ],
- "copied": 98,
+ "copied": 157,
  "copied_pools_ours": 10,
- "copied_pools_missing": 368,
+ "copied_pools_missing": 558,
  "copied_routes": {
   "0x73527ddd796e6d4f48387adaae36f6f3d49d606d7f2a15eb0c931416a58875d8": {
    "tx": "0xe5a6d942536afce0c9906383be7e3d892fc0d3d8743c397f75167aabf3e1c972",
@@ -98,40 +98,56 @@
    "gas_used": 539383
   },
   "0xd4a903dc6d949519060c7707f9604fdc9772c046e05c2e3a8fce0bd7196e4109": {
-   "tx": "0x1a0898f9b20963f90ca965a4fa484f4a4139ddf12052911074460a3744376f81",
-   "to": "0x29cea63a3eb280ecc1f17e2df00c2dfd8ff26e8a",
+   "tx": "0xe05733d74269fa1f81302a1f2b05c382c7cf1421c615aeebeaf8296e8c603b82",
+   "to": "0x583dcfef0d240dc80753f0f0b26513fee27d9b77",
    "pools": [
     [
-     "0xa6da283cf7d06b2279626e787c329d6acf7e2994",
+     "0xfa9ebd1fc381c5babb495bb53664ae9b6665e4e4",
+     "0x8d530b9d"
+    ],
+    [
+     "0x46415998764c29ab2a25cbea6254146d50d22687",
+     "0x7120161a"
+    ],
+    [
+     "0x170b6bfc071426aab7c81ae12383219facbb6b6a",
+     "0x19b47279"
+    ],
+    [
+     "0x6c561b446416e1a00e8e93e221854d6ea4171372",
      "0xc42079f9"
     ],
     [
-     "0xb2cc224c1c9fee385f8ad6a55b4d94e92359dc59",
-     "0xc42079f9"
+     "0x4200000000000000000000000000000000000006",
+     "0x7fcf532c"
     ],
     [
-     "0x29cea63a3eb280ecc1f17e2df00c2dfd8ff26e8a",
-     "0xe04d5424"
+     "0x583dcfef0d240dc80753f0f0b26513fee27d9b77",
+     "0x94e79da3"
     ]
    ],
    "in_ours": [],
-   "repaid": 4115862,
-   "seized": 6407088,
-   "gas_used": 498625
+   "repaid": 18079861,
+   "seized": 28288882,
+   "gas_used": 945841
   },
   "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d312434191836": {
-   "tx": "0x4e7b9238a2649955ea334a0e60f384a23270654e734d338f91c42149a5ab047f",
-   "to": "0xba119666e89319f43022dbe90a22b8f9828c6cb0",
+   "tx": "0x66944e83e5d0f7510c07af6d9720351081e1a7077afc199db4661402ebf810ce",
+   "to": "0x3f0a5cc480925174706d251ac9975442c7af2966",
    "pools": [
     [
-     "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
+     "0x160d7e9d948b16c163332a277b393c288408eb12",
      "0xc42079f9"
+    ],
+    [
+     "0x3f0a5cc480925174706d251ac9975442c7af2966",
+     "0x22289e7d"
     ]
    ],
    "in_ours": [],
-   "repaid": 4709886,
-   "seized": 11457,
-   "gas_used": 244560
+   "repaid": 2178954,
+   "seized": 5330,
+   "gas_used": 396243
   },
   "0x0103cbcd14c690f68a91ec7c84607153311e9954c94ac6eac06c9462db3fabb6": {
    "tx": "0x5d5de1133b91bfe54d65c6aab72a30e4999db266e89a6405006bf44c904fd01e",
@@ -178,7 +194,7 @@
    "gas_used": 206385
   },
   "0x7dc02ff6c536b1d49d7fba770438d79f5bd1f1c78884629b7d1aaee19675782b": {
-   "tx": "0xefab61b4da688514d50ec44704d5a29534e69fcb2984b3f15114329d977ddf53",
+   "tx": "0x4624388b0c5cfc92947227d69bbbff1eb8343f8af47c97755ee00ca2914c2f1d",
    "to": "0x583dcfef0d240dc80753f0f0b26513fee27d9b77",
    "pools": [
     [
@@ -190,35 +206,31 @@
      "0x7120161a"
     ],
     [
-     "0xbbbbbbb520d69a9775e85b458c58c648259fad5f",
-     "0xadd7095b"
+     "0xf6c259eb2ac81e4269eb6159e921faebcaf0f4f0",
+     "0xc42079f9"
     ],
     [
-     "0x1a19a7efc4ff70c6330eec58c2a75d3134d00005",
-     "0xa60e670b"
+     "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "0x19b47279"
+    ],
+    [
+     "0x83114ab69e395e071e47158774346904e6e9578a",
+     "0x1f0c6615"
     ],
     [
      "0x4200000000000000000000000000000000000006",
      "0x7fcf532c"
-    ],
-    [
-     "0x583dcfef0d240dc80753f0f0b26513fee27d9b77",
-     "0x94e79da3"
     ]
    ],
    "in_ours": [],
-   "repaid": 573342450,
-   "seized": 11821948351,
-   "gas_used": 790238
+   "repaid": 34231326,
+   "seized": 716720801,
+   "gas_used": 1033575
   },
   "0x09276541cfecb6920a80679a1deced4dde3ae64bf5fc2c9c1f9c21e0c152e1a5": {
-   "tx": "0x030a6027b26dbb86a1aa6fdf10f07feb606c6cfe28a05bf423556573be916d85",
-   "to": "0x583dcfef0d240dc80753f0f0b26513fee27d9b77",
+   "tx": "0x9276dee1eb761643983cb3c8b469b090303b34510c73c63c58e055601a209463",
+   "to": "0xb46327dbebc43c0593ce3a13b4447f56ce2ef465",
    "pools": [
-    [
-     "0x43151d66d653ad888bf909f006a01792d5f33243",
-     "0x8d530b9d"
-    ],
     [
      "0x46415998764c29ab2a25cbea6254146d50d22687",
      "0x7120161a"
@@ -230,52 +242,44 @@
     [
      "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
      "0xc42079f9"
-    ],
-    [
-     "0x069117d6a3bf77282497d010906766db2e1f3a9e",
-     "0xe6f55ac6"
-    ],
-    [
-     "0xd0b53d9277642d899df5c87a3966a349a798f224",
-     "0xc42079f9"
     ]
    ],
    "in_ours": [],
-   "repaid": 80724732,
-   "seized": 1271562472,
-   "gas_used": 1063291
+   "repaid": 3141630,
+   "seized": 50020015,
+   "gas_used": 481628
   },
   "0x0ca10126f6c94cbd9cf0a48cc9516ae5e3dec5aa68303e6d988ee37c5149bf0d": {
-   "tx": "0xac0a743ac538c362deafefcd51fc22ec7c5be6d6d3fbad92fbbc1ed849933112",
-   "to": "0x12bb5b872bd631dbe19cf3c5af766943a54c5cee",
-   "pools": [
-    [
-     "0xc715096eecc3f4a0fdbff055a3db2926adc83244",
-     "0xc42079f9"
-    ],
-    [
-     "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
-     "0x19b47279"
-    ]
-   ],
-   "in_ours": [],
-   "repaid": 2819012,
-   "seized": 2006035648990127,
-   "gas_used": 435764
-  },
-  "0x8793cf302b8ffd655ab97bd1c695dbd967807e8367a65cb2f4edaf1380ba1bda": {
-   "tx": "0xf6fb7b09c844aca38ef809f9dba1b5b506d8969bb581444e6f45a59be1dffaaa",
+   "tx": "0x9894e74dafcb2865c1543c3f59aaa2b8e5e115bb0f80e76d231e2cb319a7324a",
    "to": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
    "pools": [
     [
-     "0xe9d76696f8a35e2e2520e3125875c3af23f1e69c",
-     "0x19b47279"
+     "0xa8e4c55d6daf4d768aeba2378c1ad94c112ef48a",
+     "0xc42079f9"
     ]
    ],
    "in_ours": [],
-   "repaid": 4763469,
-   "seized": 3770810794759331,
-   "gas_used": 252485
+   "repaid": 6220436,
+   "seized": 4458435624630758,
+   "gas_used": 243517
+  },
+  "0x8793cf302b8ffd655ab97bd1c695dbd967807e8367a65cb2f4edaf1380ba1bda": {
+   "tx": "0x8b4b57fa41bffdaa93fd0ef62c003b59adb376bbd51b0c93b09862ad93e08814",
+   "to": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
+   "pools": [
+    [
+     "0x46415998764c29ab2a25cbea6254146d50d22687",
+     "0x7120161a"
+    ],
+    [
+     "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+     "0xc42079f9"
+    ]
+   ],
+   "in_ours": [],
+   "repaid": 14423119,
+   "seized": 11498258197457089,
+   "gas_used": 264208
   },
   "0x4440abd9eff38ebf76b8f64c074682acef8c89e77555075478a7582883206604": {
    "tx": "0x9c2cea73356a5241ac1b13d0c43444f2e5c899553d98ed567c584528c77338a2",
@@ -300,12 +304,12 @@
    "gas_used": 468981
   }
  },
- "hot_items": 3546,
+ "hot_items": 3741,
  "sim_ok_by_kind": {
   "1": 1,
   "0": 33
  },
- "skip_dust": 552,
- "liquidatable_now": 51,
- "best_potential_usd": 14027926.799
+ "skip_dust": 1182,
+ "liquidatable_now": 48,
+ "best_potential_usd": 13970515.9155
 }
