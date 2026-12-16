@@ -1,4 +1,4 @@
-# STATUS（12-17 01:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 01:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,9 +8,9 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：**要対応** liq_flash_l2@base blind（本番の見張り 2 人 / 試し打ち 147 人）／liq_flash_l2@base no_seed（試し打ちの見張りを読み込めていない）／liq_flash_l2@polygon blind（本番の見張り 0 人 / 試し打ち 36 人）／liq_flash_l2@polygon no_seed（試し打ちの見張りを読み込めていない）／liq_flash_l2@arbitrum blind（本番の見張り 1 人 / 試し打ち 164 人）／liq_flash_l2@arbitrum no_seed（試し打ちの見張りを読み込めていない）
+- 健康診断：**要対応** liq_flash_l2@base blind（本番の見張り 2 人 / 試し打ち 54 人）／liq_flash_l2@base no_seed（試し打ちの見張りを読み込めていない）／liq_flash_l2@polygon blind（本番の見張り 0 人 / 試し打ち 80 人）／liq_flash_l2@polygon no_seed（試し打ちの見張りを読み込めていない）／liq_flash_l2@arbitrum blind（本番の見張り 4 人 / 試し打ち 58 人）／liq_flash_l2@arbitrum no_seed（試し打ちの見張りを読み込めていない）
 - liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 19981・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 20024・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 18 → 同じ取引の試算プラス 1 → 本番 試算プラス 0・着地 0
@@ -20,12 +20,12 @@
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - aave_ethereum：点数 28641.618・24h 26 件・純益 3068744.78 ドル・清算者 15・遅い割合 0.04
 - hyperlend_hyperevm：点数 84.933・24h 2 件・純益 283.11 ドル・清算者 2・遅い割合 0.5
-- aave_base：点数 71.152・24h 25 件・純益 790.58 ドル・清算者 7・遅い割合 0.53
-- morpho_base：点数 41.694・24h 174 件・純益 7346.13 ドル・清算者 37・遅い割合 0.11
+- aave_base：点数 56.131・24h 28 件・純益 816.45 ドル・清算者 8・遅い割合 0.45
+- morpho_base：点数 36.13・24h 192 件・純益 7416.15 ドル・清算者 39・遅い割合 0.09
 - aave_avalanche：点数 24.863・24h 4 件・純益 213.11 ドル・清算者 3・遅い割合 0.25
 
 ## 機会カード（cards.json）
-- blocked 8, covered 10, needs_template 8, ready 2
+- blocked 8, covered 10, needs_template 8, ready 3
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -35,11 +35,10 @@
 - card 12-17 01:24 auto rejected liq_aave_fork:aave_auto_bsc_0xcb0620
 - card 12-17 01:27 codex claimed liq_aave_fork:aave_gnosis
 - card 12-17 01:27 codex skip liq_aave_fork:aave_gnosis
-- codex 12-17 00:20  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 4:08 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 00:51  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 4:08 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 01:27  pushed cx_base_bridged_usdc_liq
+- codex 12-17 01:36  pushed cx_base_usdbc_dust
 - free 12-16 09:00 openrouter:google no_card 
 - free 12-16 09:30 openrouter:google HTTP 429 
 - free 12-16 09:30 openrouter:google cardfill: HTTP 429 
@@ -52,4 +51,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P58 作り手が 2 つとも止まっている：DeepSeek（手元 LLM）は 12-15 21:31 から文脈超過（30,656/24,576 トー（open（オーナー））
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 27 / notes の全ページ 3305
+- 渡したページ 27 / notes の全ページ 3306
