@@ -1,5 +1,5 @@
 {
- "updated": 1797400810,
+ "updated": 1797401712,
  "cards": [
   {
    "id": "liq_aave_fork:aave_ethereum",
@@ -60,6 +60,59 @@
    "live_allowed": false
   },
   {
+   "id": "liq_aave_fork:aave_arbitrum",
+   "template": "liq_aave_fork",
+   "status": "covered",
+   "chain": "arbitrum",
+   "market": "aave_arbitrum",
+   "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+   "wnative": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+   "count_24h": 6,
+   "net_pos_usd": 61.12,
+   "n_liquidators": 5,
+   "slow_share": 0.0,
+   "liquidators": [
+    "0x0733d90d93121fd4942d474010e0500de13e0968",
+    "0x60b376a1b0bad9183d5f35940fd524e386bc5200",
+    "0x1a19a7efc4ff70c6330eec58c2a75d3134d00005"
+   ],
+   "evidence": [
+    {
+     "tx": "0xa3582d6c2c1a8489cc6562c9891190340f72bf994d46106a254fab2d15e36d83",
+     "block": 533458178,
+     "liquidator": "0x60b376a1b0bad9183d5f35940fd524e386bc5200",
+     "sender": "0x8640d1bcb165164f69d345ffe4d52624fcf9f4a4",
+     "user": "0x12bb24d553161036461ef1dc789c6f73765e1a57",
+     "coll": null,
+     "debt": null,
+     "debt_amt": null,
+     "net_usd": 26.9201,
+     "bucket": "same_block",
+     "market_id": null,
+     "c_coll": null,
+     "route": null
+    },
+    {
+     "tx": "0xb0a619c223919c6d3b0fa00e57e9c44525f7ffe0d6406d2840660cc17f6fcfbd",
+     "block": 533465358,
+     "liquidator": "0xa680ba7fa0d849413cb3cc4c9003653104b2b77d",
+     "sender": "0x89660c0767dec37951c71a91e0dca878bfe70cc9",
+     "user": "0x0b7fb08d2ace0e433317cfe1285f2464fcee6084",
+     "coll": null,
+     "debt": null,
+     "debt_amt": null,
+     "net_usd": 22.6062,
+     "bucket": "same_block",
+     "market_id": null,
+     "c_coll": null,
+     "route": null
+    }
+   ],
+   "attempts": null,
+   "routes": {},
+   "live_allowed": true
+  },
+  {
    "id": "liq_morpho:morpho_ethereum",
    "template": "liq_morpho",
    "status": "needs_template",
@@ -67,14 +120,14 @@
    "market": "morpho_ethereum",
    "pool": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
    "wnative": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-   "count_24h": 12,
-   "net_pos_usd": 99.78,
-   "n_liquidators": 9,
-   "slow_share": 0.17,
+   "count_24h": 10,
+   "net_pos_usd": 8.45,
+   "n_liquidators": 8,
+   "slow_share": 0.2,
    "liquidators": [
     "0xb0ce843aaa73d8e9c1bb35baa667ca38a4432205",
-    "0xe07da57c961925e8eb59f6adea52ab9da2e5ef44",
-    "0x00acd5005200e7009beb000000e35e1e002b5565"
+    "0x00acd5005200e7009beb000000e35e1e002b5565",
+    "0x3266ef2450a973b20e618caaa0d7283079587c73"
    ],
    "evidence": [
     {
@@ -111,59 +164,6 @@
    "attempts": null,
    "routes": {},
    "live_allowed": false
-  },
-  {
-   "id": "liq_aave_fork:aave_arbitrum",
-   "template": "liq_aave_fork",
-   "status": "covered",
-   "chain": "arbitrum",
-   "market": "aave_arbitrum",
-   "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-   "wnative": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
-   "count_24h": 7,
-   "net_pos_usd": 136.46,
-   "n_liquidators": 5,
-   "slow_share": 0.0,
-   "liquidators": [
-    "0x60b376a1b0bad9183d5f35940fd524e386bc5200",
-    "0x0733d90d93121fd4942d474010e0500de13e0968",
-    "0x1a19a7efc4ff70c6330eec58c2a75d3134d00005"
-   ],
-   "evidence": [
-    {
-     "tx": "0x5d1b085d63127f6e33d18e7aa02535f4e3cf7ce668b0a8d4903ea816ee801b79",
-     "block": 533454722,
-     "liquidator": "0x60b376a1b0bad9183d5f35940fd524e386bc5200",
-     "sender": "0xbdaf054a42a32e7fbc4ef094f6121b8a84410d92",
-     "user": "0xa407bdd50ee4ba59b8378beb935e41892e74362e",
-     "coll": null,
-     "debt": null,
-     "debt_amt": null,
-     "net_usd": 75.3397,
-     "bucket": "same_block",
-     "market_id": null,
-     "c_coll": null,
-     "route": null
-    },
-    {
-     "tx": "0xa3582d6c2c1a8489cc6562c9891190340f72bf994d46106a254fab2d15e36d83",
-     "block": 533458178,
-     "liquidator": "0x60b376a1b0bad9183d5f35940fd524e386bc5200",
-     "sender": "0x8640d1bcb165164f69d345ffe4d52624fcf9f4a4",
-     "user": "0x12bb24d553161036461ef1dc789c6f73765e1a57",
-     "coll": null,
-     "debt": null,
-     "debt_amt": null,
-     "net_usd": 26.9201,
-     "bucket": "same_block",
-     "market_id": null,
-     "c_coll": null,
-     "route": null
-    }
-   ],
-   "attempts": null,
-   "routes": {},
-   "live_allowed": true
   },
   {
    "id": "liq_aave_fork:ethereum_lido",
