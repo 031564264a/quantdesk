@@ -181,6 +181,18 @@ def template_text():
     return f.stem, f.read_text()[:3500]
 
 
+def market_table(n=40):
+    """12-16 19:30：市場の表（u_liq_missed の 24 時間、清算イベント起点・45 チェーン）。清算者が少なく、遅くても取れた割合が高い順。"""
+    try:
+        rows = json.loads((ROOT / "wiki" / "status" / "markets.json").read_text())
+    except Exception:  # noqa: BLE001
+        return "なし"
+    rows = [r for r in rows if r.get("count_24h", 0) >= 1]
+    rows.sort(key=lambda r: ((r.get("n_liquidators") or 99), -(r.get("slow_share") or 0), -(r.get("count_24h") or 0)))
+    keep = ("market", "chain", "kind", "addr", "count_24h", "net_pos_usd", "n_liquidators", "slow_share", "top_liquidators", "evidence", "routes")
+    return json.dumps([{k: r.get(k) for k in keep} for r in rows[:n]], ensure_ascii=False)[:9000]
+
+
 def context():
     earners = sorted((ROOT / "notes" / "earners").glob("*.md"), key=lambda f: f.stat().st_mtime)[-15:]
     ver = verified_earners()
@@ -199,6 +211,7 @@ def context():
         "\n\n".join(f"## {f.name}\n{f.read_text()[:1500]}" for f in reversed(earners)),
         "# 既にある単位（同じ手口・同じ名前は作らない）\n" + ", ".join(units),
         "# 清算で稼いでいる bot（u_liq_missed の 24 時間。根拠 (c)）\n" + json.dumps(liq_earners(), ensure_ascii=False)[:3000],
+        "# 市場の表（清算者が少ない・遅くても取れた割合が高い順。routes＝相手の換金ルート：借りた元・スワップのプールと量。最優先でここから作る）\n" + market_table(),
         "# 稼ぎ手ごとのまねるデータ（u_earner_follow：取引数・純益の中央値・プラスの割合・よく使うトークン・相手・関数・時間帯）\n" + follow_data(),
         "# wiki の要点（あいかわ原則・問題の台帳・取れなかった記録・目次）\n" + wiki_digest(),
         "# 判定役の最新の判定（notes/judge/latest.md）\n" + read(ROOT / "notes" / "judge" / "latest.md", 3000),
@@ -218,6 +231,10 @@ SYSTEM = """あなたは quantdesk の「作り手」（Codex、earn/codex）で
        earner_evidence にその 0x… アドレス（40 桁）と市場を書き、unit はその相手の LiquidationCall（Morpho は Liquidate）のログを中継で読んで、
        相手が取った条件（借り手の健全度・担保・借入・返済額・スワップの経路）を写し、同じ条件の借り手を当方が eth_call で試算する。
    既にある単位と同じ (呼び出し先, 関数, チェーン) は作らない。根拠のノート名・相手のアドレス・関数を earner_evidence に書く。根拠が無ければ kind を "skip" にする。
+2a. （12-16 19:30 オーナー指示「あいかわさんと全く同じに」）数打てば当たる。市場の表で清算者が 0〜3 人の市場・放置された古い契約・少額（塵）を最優先に、
+   1 市場 1 単位で作る（同じ手口でも市場・チェーン・プロトコルが違えば別の単位にしてよい）。換金ルート（routes）があれば同じプール・同じ順で売る試算にする。
+   manifest.yaml に labels を書く：type（清算・裁定・keeper・harvest・オークション・償還）、continuity（一回きり／常にある）、
+   counterpart（旧世代・停止／active）、competition（いない／いる）、capital（フラッシュ／自己資金）。
 2. 狙い（12-15 19:35 オーナー指示で更新）：清算も作ってよい（あいかわさんの収益の 65% は清算）。大手の Aave・Compound の活発な市場ではなく、旧世代・放置・競争の少ない市場（フォーク、小さいチェーン、古いバージョン）で実際に清算して稼いでいる bot をまねる。一回きりの機会も歓迎。
 3. bot は自己完結。他の bot や quantdesk を import しない。使える import は json, time, math, re, decimal, collections, itertools, functools, statistics, hashlib, typing, dataclasses, datetime, requests, eth_abi, Crypto.Hash だけ。
 4. チェーンは中継 http://127.0.0.1:8545/<paper|research>/<chain> だけで読む（ヘッダ X-QD-Caller に単位名）。取引の送信・署名・鍵・ファイル操作・OS 操作はしない。外部 API は api.morpho.org・*.llama.fi・api.geckoterminal.com・api.dexscreener.com だけ。
@@ -265,11 +282,12 @@ def main():
             if "usage limit" in str(e):
                 COOL.write_text(str(time.time() + 1800))
             return
-        if not did:
-            last = LOG.read_text().splitlines()[-1] if LOG.exists() and LOG.stat().st_size else ""
-            if '"no_card"' not in last:
-                log({"at": jst(), "result": "no_card", "reason": "wiki status/cards.json に ready のカードが無い"})
-        return
+        if did:
+            return
+        # 12-16 19:30 オーナー指示「あいかわさんと全く同じに」：あいかわさんは AI に bot を大量に作らせる（同時に約 450 体）。
+        # 型に当てはまるカードが無いときも止まらず、市場の表・稼ぎ手から新しい単位を作る（下の作る回へ進む）。
+        if os.environ.get("BUILDER_CARD_ONLY") == "1":
+            return
     ok, why = slot()
     if not ok:
         log({"at": jst(), "result": "no_slot", "reason": why})
