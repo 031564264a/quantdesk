@@ -1,4 +1,4 @@
-# STATUS（12-16 22:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-16 22:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 19550・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 19601・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 17 → 同じ取引の試算プラス 0 → 本番 試算プラス 0・着地 0
@@ -20,11 +20,11 @@
 - aave_ethereum：点数 15360.722・24h 12 件・純益 646767.26 ドル・清算者 8・遅い割合 0.09
 - morpho_base：点数 481.677・24h 24 件・純益 11796.18 ドル・清算者 12・遅い割合 0.39
 - spark_ethereum：点数 22.605・24h 2 件・純益 75.35 ドル・清算者 2・遅い割合 0.5
+- aave_auto_gnosis_0xfb9b49：点数 10.28・24h 3 件・純益 26.7 ドル・清算者 2・遅い割合 0.67
 - comp2_sei_0xd1e6a6：点数 5.253・24h 5 件・純益 9.55 ドル・清算者 2・遅い割合 1.0
-- aave2_avalanche：点数 2.305・24h 2 件・純益 46.11 ドル・清算者 2・遅い割合 0.0
 
 ## 機会カード（cards.json）
-- blocked 5, covered 7, needs_template 11, ready 1
+- blocked 5, covered 7, needs_template 10, ready 1
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -34,9 +34,9 @@
 - card 12-16 20:08 codex claimed liq_aave_fork:aave_auto_soneium_0x3c3987
 - card 12-16 20:08 codex skip liq_aave_fork:aave_auto_soneium_0x3c3987
 - card 12-16 20:08 auto rejected liq_aave_fork:aave_auto_base_0x8f44fd
-- codex 12-16 22:14  ValueError: Invalid pattern: '**' can only be an entire path component 
-- codex 12-16 22:15  ValueError: Invalid pattern: '**' can only be an entire path component 
-- codex 12-16 22:15  ValueError: Invalid pattern: '**' can only be an entire path component 
+- codex 12-16 22:29  ValueError: Invalid pattern: '**' can only be an entire path component 
+- codex 12-16 22:30  ValueError: Invalid pattern: '**' can only be an entire path component 
+- codex 12-16 22:30  ValueError: Invalid pattern: '**' can only be an entire path component 
 - free 12-16 09:00 openrouter:google no_card 
 - free 12-16 09:30 openrouter:google HTTP 429 
 - free 12-16 09:30 openrouter:google cardfill: HTTP 429 
