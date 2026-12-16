@@ -1,4 +1,4 @@
-# STATUS（12-16 14:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-16 14:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - liq_flash_l2：候補 0・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 16965・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 17262・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 16 → 同じ取引の試算プラス 0 → 本番 試算プラス 0・着地 0
@@ -22,7 +22,7 @@
 - aave_arbitrum：点数 2.729・24h 7 件・純益 136.46 ドル・清算者 5・遅い割合 0.0
 
 ## 機会カード（cards.json）
-- blocked 1, covered 4, needs_template 1
+- blocked 1, covered 4, needs_template 6
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -47,4 +47,4 @@
 - P58 作り手が 2 つとも止まっている：DeepSeek（手元 LLM）は 12-15 21:31 から文脈超過（30,656/24,576 トー（open（オーナー））
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 16 / notes の全ページ 3207
+- 渡したページ 16 / notes の全ページ 3209

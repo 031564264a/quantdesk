@@ -1,8 +1,8 @@
-# 判定 2026-12-16 13:05 JST（ChatGPT・判定役）
+# 判定 2026-12-16 14:05 JST（ChatGPT・判定役）
 
-**promote 0・新規 demote 0・本番候補 0。** DeepSeek は fix 8→8。個別成績の欠落が続く。fast_morpho_base は errors が8件、eval_errors が14件増加し、観測した清算114件が全て監視対象外。arb_paper_soneium はモデル試算が60回増えたが、検証済みは0回のまま。cx_ は判定対象外。
+**promote 0・新規 demote 0・本番候補 0。** DeepSeek は fix 8→8。個別成績の欠落が続く。fast_morpho_base は errors が8件、eval_errors が13件増加。fast_aave_small は確認できた3チェーン全てで errors が増加した。arb_paper_soneium はモデル試算が60回増えたが、検証済みは0回のまま。cx_ は判定対象外。
 
-## 前回からの変化（12:05→13:05）
+## 前回からの変化（13:05→14:05）
 
 | 指標 | 前→今 |
 |---|---|
@@ -15,40 +15,44 @@
 | follow 追跡数 | データなし→データなし |
 | follow rows | データなし→データなし |
 | follow copyable | 4→4 |
-| follow thin_probed | 373→380（+7） |
-| follow thin_with_rows | 265→265 |
-| follow Ethereum 範囲超過 | 0→0（errors_detail は空） |
-| fast_aave_small Base errors | 193→193 |
-| fast_aave_small Arbitrum errors | 314→315（+1） |
+| follow thin_probed | 380→387（+7） |
+| follow thin_with_rows | 265→261（−4） |
+| follow errors_detail の掲載件数 | 0→1（Sonic の時間切れ） |
+| follow Ethereum 範囲超過 | 0→0（掲載なし） |
+| fast_aave_small Base errors | 193→197（+4） |
+| fast_aave_small Arbitrum errors | 315→316（+1） |
 | fast_aave_small Arbitrum missed | 16→16 |
-| fast_aave_small Optimism errors | 893→895（+2） |
-| fast_morpho_base shots | 250→255（+5） |
-| fast_morpho_base errors | 639→647（+8） |
-| fast_morpho_base eval_errors | 765→779（+14） |
-| arb_paper_soneium model_only_polls | 255→315（+60） |
+| fast_aave_small Optimism errors | 895→897（+2） |
+| fast_morpho_base shots | 255→260（+5） |
+| fast_morpho_base errors | 647→655（+8） |
+| fast_morpho_base eval_errors | 779→792（+13） |
+| fast_morpho_base 監視対象外の清算 | 114/114→114/114 |
+| arb_paper_soneium model_only_polls | 315→375（+60） |
 | arb_paper_soneium verified_polls | 0→0 |
-| arb_paper_soneium log_errors | 21→28（+7） |
+| arb_paper_soneium log_errors | 28→33（+5） |
 | keeper_paper_beefy Base sim_ok | データなし→データなし |
-| keeper_paper_convex errors | 11→12（+1） |
+| keeper_paper_convex errors | 12→12 |
 | liq_morpho_base sim_ok | データなし→データなし |
 | liq_morpho_base liqs_seen | データなし→データなし |
 
-同一取引の eth_call でガス控除後の純益が正と確認された positive_verified が別々の日に5回以上あり、先を越された割合が半分未満と確認できる単位はない。model_only、試算導入前の合計、他人の収益、単なる sim_ok は除外した。unknown は勝ちに含めず、競争結果が全て0の場合は勝率を算出しない。
+同一取引の eth_call でガス控除後の純益が正と確認された positive_verified が別々の日に5回以上あり、先を越された割合が半分未満と確認できる単位はない。model_only、試算導入前の合計、他人の収益、単なる sim_ok は成績から除外した。unknown は勝ちに含めず、競争結果が全て0なら勝率は算出しない。
 
 ## DeepSeek（稼働中8単位）
 
-直近の作成記録は09:00の ready カードなし、09:30の cardfill HTTP 429 のまま。12:05以降の新規作成・変更成功はデータなし。12月15日の scout ノートは今回の変更に含めない。
+直近の作成記録は09:00の ready カードなし、09:30の cardfill HTTP 429。13:05以降の新規作成・変更成功はデータなし。12月15日の scout ノートは今回の変更に含めない。
 
-13:00の qd-runner-ds は active。manifest で enabled の8単位を確認した。成績表の先頭が欠けており、名前付きの ds_ 成績行は0→0単位。冒頭の watching 200・usable_profiles 2は帰属不明のため除外する。8単位それぞれの runs・機会・positive_verified・推定純益・errors・競争結果・連続稼働時間は全てデータなし→データなし。
+14:00の qd-runner-ds は active。manifest で enabled の8単位を確認した。成績表の先頭が欠け、名前付きの ds_ 成績行は0→0単位。冒頭の watching 200→203、usable_profiles 2→2、Arbitrum の接続時間切れは帰属不明のため、個別判定に使用しない。
+
+8単位それぞれの runs・機会・positive_verified・推定純益・errors・競争結果・連続稼働時間は全てデータなし→データなし。以下は manifest による点検結果。
 
 | 単位 | 判定 | 根拠・試算の点検 |
 |---|---|---|
 | ds_thin_backrun_bsc_memepools | fix | notes/earners の3主体と契約あり。赤字の 0x306cd1b6 は除外済み。競合の実測ガス、準備金、外部価格による推定で、当方の換金結果と純益は未確認。 |
 | ds_thin_backrun_bsc_multi | fix | 4主体・3プールの参照あり。証拠取引、関数、当方の往復試算が不足。旧単位の9.4265ドルは除外。 |
-| ds_thin_backrun_gnosis | fix | Gnosis の 0xa37d3df3 と参考例あり。手数料30bps・借入費用5bpsの実値、換金見積もり、当方の試算が未確認。 |
+| ds_thin_backrun_gnosis | fix | Gnosis の 0xa37d3df3 と参考例あり。手数料30bps、借入費用5bpsの実値、換金見積もり、当方の試算が未確認。 |
 | ds_thin_backrun_polygon | fix | 有効な模倣根拠なしと明記。旧根拠2件の除外と収益計上停止を維持。事後観測で won を期待する記述が残る。 |
 | ds_unichain_2ab6_blockscan | fix | ノート、関数2個、相手契約あり。完全な本人アドレスと証拠取引が不足。sim_ok 1回で本番検討という条件は現行基準と不一致。 |
-| ds_unichain_2ab6_owncall | fix | 本人の150件・16.65ドルは参考値。当方の eth_call 成功と本人の receipt だけでは、当方への利益帰属が未確認。 |
+| ds_unichain_2ab6_owncall | fix | 本人の150件・16.65ドルは参考値。当方の eth_call 成功と本人の receipt だけでは当方への利益帰属が未確認。 |
 | ds_xvenue_dex_dex_bsc | fix | 同じ会場間裁定を行う稼ぎ手の根拠なし。準備金と gasPrice が実値でも、固定300,000 gas と定積計算による往復は model_only。 |
 | ds_xvenue_split_multichain | fix | 記事の出典のみ。稼ぎ手の証拠なし。DexScreener の表示価格と一律0.4%の費用では実行可能な純益が未確認。対象9チェーンの内訳もデータなし。 |
 
@@ -56,11 +60,11 @@
 
 送信・署名・秘密鍵取得・割り込みを実行した記録は提示材料にない。実装と実行ログが不足しているため、違反なしとは断定しない。逆方向 Swap の調査は確定済み取引の観測に限定する。
 
-単一チェーンを明記した7単位は全て新規対象外。07:45の対象チェーン制限は新規作成に適用する。個別成績の欠落から機会0や24時間の連続稼働を推定できないため、追加 demote は見送る。
+単一チェーンを明記した7単位は全て新規対象外。07:45の対象チェーン制限は機会カードと新規作成に適用する。個別成績の欠落から機会0や24時間の連続稼働を推定できないため、追加 demote は見送る。
 
 ## DeepSeek への直し方（次回）
 
-前回の修正要件は完了を確認できていない。既存単位の修正要件として記録し、コード修正は Opus に引き継ぐ。新規作成は Fable 5.2 が Arbitrum・Ethereum・HyperEVM の ready カードと登録済みの型を使用する。
+前回の修正要件は完了を確認できていない。既存単位の修正要件として記録し、コード修正は Opus に引き継ぐ。新規作成は Fable 5.2 が Arbitrum・Ethereum・HyperEVM の ready カードと登録済みの型を使用する。対象外チェーンの新規作成や停止済み手法の再作成は行わない。
 
 1. **全8単位共通・最優先** — 判定資料の先頭に単位別集計を置き、profiles・取引明細を分離する。単位名、開始・最終成功時刻、直近24時間の runs・errors・機会・positive_verified・純益・won/lost/unknown・検証済み機会の発生日を収録する。試算導入前後を区切る。次回は名前付き成績行を0→8単位にし、欠測と実測0を区別する。
 2. **ds_thin_backrun_bsc_memepools** — 3主体の証拠取引・呼び出し先・関数を紐付ける。競合の実測ガスを別集計にする。当方の換金見積もり、同一取引の eth_call、eth_estimateGas、実際のガス価格が揃うまで model_only に限定する。除外主体の混入件数を記録する。
@@ -74,18 +78,21 @@
 
 ## 漏斗・直近の scout
 
-u_earner_follow は fix。thin_probed は373→380に増えた一方、thin_with_rows は265→265。取得結果ありの割合は71.0%→69.7%に低下した。errors_detail は空。対象集合の入れ替え、集計窓の移動、取得失敗の内訳はデータなし。
+u_earner_follow は fix。thin_probed は380→387、thin_with_rows は265→261。取得結果ありの割合は69.7%→67.4%に低下した。errors_detail は空→Sonic の 0xba122222 で時間切れ1件。対象集合の入れ替え、集計窓の移動、取得失敗の内訳はデータなし。4件減少の原因は確定できない。
 
 copyable は4→4で、bsc-0xb5a0ff46、hemi-0xe54d5ed3、optimism-0x3326bd37、sonic-0x63b7028a のまま。新規対象3チェーンの copyable は0→0。
 
+14:05のオーナー指示に従い、1件でも純益が正の取引がある主体は稼ぎ手の調査対象に含める。全件の確認状況、手法をまねられるか、当方の検証済み純益はそれぞれ分けて判断する。累計赤字の主体でも個別の黒字取引を調査対象から外さない。
+
 | 稼ぎ手 | 前→今 | 判断 |
 |---|---|---|
-| linea-0x44d090cb | 24件・+1.21ドル→47件・+1.23ドル | 23件増えて合計は+0.02ドル。正の割合54.2%→48.9%、中央値+0.0338→−0.0047ドル。unproven 維持。新規対象外。 |
-| sonic-0x6abc9355 | 150件・−10.90ドル→同値 | no_edge 維持。 |
-| hemi-0xe54d5ed3 | 31件・+26.26ドル→同値 | copyable だが overstated。新規対象外。 |
-| mantle-0xe7cac669 | 60件・−2.28ドル→同値 | no_edge 維持。 |
-| unichain-0xb6b0b55a | 68件・−845.15ドル→同値 | 価格付き66件、失敗2件。正の割合81.8%でも累計赤字。unproven。 |
-| ethereum-0x672061b7 | 価格付き11/12件・−8,303.74ドル→同値 | thin・unproven。模倣根拠に採用しない。 |
+| linea-0x44d090cb | 47件・+1.23ドル→65件・+0.93ドル | 18件増加、合計は−0.30ドル。正の割合48.9%→49.2%、中央値−0.0047→−0.0047ドル。黒字取引あり。unproven、新規対象外。 |
+| sonic-0xbdabe5d6 | データなし→5件・+3.82ドル | 5件全て黒字、中央値+0.4382ドル。13時台の観測のみ。unproven、新規対象外。当方の5日分の実績には含めない。 |
+| sonic-0x6abc9355 | 150件・−10.90ドル→同値 | 正の割合42%。黒字取引あり。現在の分類は no_edge。 |
+| hemi-0xe54d5ed3 | 31件・+26.26ドル→データなし | copyable 一覧には掲載。今回の個別成績は先頭欠落。 |
+| mantle-0xe7cac669 | 60件・−2.28ドル→同値 | 正の割合55%。黒字取引あり。現在の分類は no_edge。 |
+| unichain-0xb6b0b55a | 68件・−845.15ドル→同値 | 価格付き66件、失敗2件。正の割合81.8%。unproven。 |
+| ethereum-0x672061b7 | 価格付き11/12件・−8,303.74ドル→同値 | 正の割合45.5%。黒字取引の個別確認を優先。未評価1件あり。thin・unproven。 |
 | avalanche-0x13744e52 | 12件・+40.42ドル→同値 | 正の割合16.7%、中央値−1.1001ドル。thin・unproven。 |
 | manta-0x8b5f9a99 | データなし→データなし | 個別行なし。 |
 | ethereum-0xc3aa3a56 | データなし→データなし | 保留維持。 |
@@ -103,58 +110,51 @@ copyable は4→4で、bsc-0xb5a0ff46、hemi-0xe54d5ed3、optimism-0x3326bd37、
 
 ## 既存 bot
 
-前回の判定本文は arb_paper_ink の途中で切れている。前回の比較表と本文で確認できない数値はデータなしとした。今回も一部の stats が途中で切れており、確認できた市場だけを記載する。
+前回の判定本文は arb_paper_celo の途中で切れている。前回の比較表と本文で確認できない数値はデータなしとした。今回も一部の stats が途中で切れているため、確認できた市場だけを記載する。
 
 | 単位 | 判定 | 前→今 |
 |---|---|---|
-| arb_paper_celo | wait | polls 4→4、機会0→0、errors 1→1。verified_polls データなし→0。他人の13取引は除外。更新停止の可能性あり。 |
-| arb_paper_ink | wait | polls データなし→5、機会データなし→0、errors データなし→0、log_errors データなし→2。最終ログエラーは Unknown block。 |
-| arb_paper_robinhood | wait | polls データなし→4、機会データなし→0、errors データなし→1。連続稼働は未確認。 |
-| arb_paper_soneium | fix | model_only_polls 255→315、verified_polls 0→0、log_errors 21→28。全315回がモデル試算。機会表示1,260件・合計3.2282ドルを成績から除外。 |
-| atomic_arb_arb1 | wait | polls データなし→5、機会データなし→0、errors データなし→0、verified_polls データなし→0。更新状況は未確認。 |
-| auction_paper_comet | wait | Ethereum 6市場の polls はデータなし→728〜730、shots は各市場データなし→0。Arbitrum の確認できた2市場も shots 0。在庫は最大0.07ドル。 |
-| fast_aave_small | fix | Base errors 193→193、Arbitrum 314→315、Optimism 893→895。3市場の shots はデータなし→各0。missed は Base データなし→13、Arbitrum 16→16、Optimism データなし→38。 |
-| fast_morpho_base | fix | shots 250→255、errors 639→647、eval_errors 765→779。liqs_seen・missed_unwatched は各データなし→114。won/tie/lost はデータなし→0/0/0、open_shots データなし→5。 |
-| keeper_paper_aura | wait（停止記録あり） | 確認できた5チェーンで cycles データなし→各6、pools・shots データなし→各0。過去に停止の記録があり、現稼働は未確認。 |
-| keeper_paper_beefy | fix | Arbitrum shots・sim_ok は各データなし→0、最高推定純益データなし→−0.0409ドル。Base shots・taken は各データなし→2、sim_ok データなし→データなし。最高推定127.7915ドルは検証未確認で除外。 |
-| keeper_paper_convex | fix | errors 11→12。cycles データなし→116、shots データなし→0、earmarks_seen データなし→198。最高推定51.7085ドルは検証未確認で除外。 |
-| keeper_paper_pegkeeper | wait | polls データなし→728、shots データなし→0、最高推定純益データなし→−0.02ドル。掲載5プールの粗益は全て0。 |
-| keeper_probe_equilibria | demote（停止済み） | 12月14日07:33のオーナー判断を維持。残存 stats の txs 0を現行成績に含めない。 |
-| fb_liq_moonwell_base | demote（停止済み） | 07:45の停止を維持。残存集計は runs 8、機会0、positive_verified 0、errors 2。Base は新規対象外。 |
-| u_earner_follow | fix | thin_probed 373→380、thin_with_rows 265→265、copyable 4→4。対象3チェーンの copyable 0→0。 |
-| u_liq_missed | wait | 今回の24時間の清算件数・slow_catchable_net_usd はデータなし→データなし。過去の1.99ドルは今回の成果に含めない。 |
-| u_candidate_check | wait | 新しい検証件数・検証済み純益はデータなし→データなし。 |
-| liq_paper_aave | wait | 個別成績はデータなし→データなし。資産別ボーナスを適用した最新試算は未確認。 |
-| liq_paper_morpho_hilif | wait | 個別成績はデータなし→データなし。 |
-| liq_paper_euler | wait | 個別成績はデータなし→データなし。 |
-| redeem_paper_liquity2 | wait | 個別成績はデータなし→データなし。 |
-| arb_cycle（試し打ち） | wait | 13:00にサービス active。試算成功・検証済み純益はデータなし→データなし。 |
-| liq_flash_l2（試し打ち） | wait | 13:00にサービス active。試算成功・検証済み純益はデータなし→データなし。 |
-| liq_morpho_base（試し打ち） | fix | 13:00にサービス active。sim_ok・liqs_seen はデータなし→データなし。P54・P56の修正後の進みを確認できない。 |
+| arb_paper_celo | wait | polls データなし→4、機会 データなし→0、verified_polls データなし→0、errors データなし→1。他人の13取引・0.051ドルは除外。 |
+| arb_paper_ink | wait | polls データなし→5、機会 データなし→0、verified_polls データなし→0、log_errors データなし→2。接続失敗と Unknown block が各1件。 |
+| arb_paper_robinhood | wait | polls データなし→4、機会 データなし→0、verified_polls データなし→0、errors データなし→1。 |
+| arb_paper_soneium | fix | model_only_polls 315→375、verified_polls 0→0、log_errors 28→33。累計1,500件・3.8467ドルは全てモデル試算として除外。ログエラー33件中32件が method_not_supported。 |
+| atomic_arb_arb1 | wait | polls データなし→5、機会 データなし→0、verified_polls データなし→0、errors データなし→0。 |
+| auction_paper_comet | wait | 完全に読める8市場の polls はデータなし→699〜742、shots・taken は各市場データなし→0。在庫は0〜0.07ドル、best_net_usd はデータなし。 |
+| fast_aave_small | fix | Base・Arbitrum・Optimism の errors 合計1,403→1,410（+7）。3チェーンの shots はデータなし→0、missed/読めた清算はそれぞれ13/13、16/16、39/39。Arbitrum missed 16→16。 |
+| fast_morpho_base | fix | shots 255→260、errors 647→655、eval_errors 779→792。監視対象外114/114→114/114。現在 watching 222、open_shots 5、won/tie/lost 0/0/0、勝ち分の推定純益0ドル。 |
+| keeper_paper_aura | demote（停止記録あり） | 過去の停止記録を維持。完全に読める5チェーンは各 cycles データなし→6、pools・shots データなし→0。再稼働の証拠なし。 |
+| keeper_paper_beefy | fix | Arbitrum は cycles データなし→244、shots・sim_ok データなし→0、best_net_usd データなし→−0.0409ドル。Base は cycles データなし→240、shots・taken データなし→2、sim_ok データなし→データなし。最大127.7915ドルは成績から除外。 |
+| keeper_paper_convex | fix | errors 12→12、cycles データなし→118、shots データなし→0、earmarks_seen データなし→203。最大52.4204ドルの検証結果はデータなし。 |
+| keeper_paper_pegkeeper | wait | polls データなし→740、shots データなし→0、最大粗益 データなし→0ドル、最大純益 データなし→−0.02ドル。 |
+| keeper_probe_equilibria | demote（停止済み） | 12月14日07:33のオーナー停止を維持。Ethereum txs データなし→0。過去の試算記録は除外。 |
+| fb_liq_moonwell_base | demote（停止済み） | 07:45の停止を維持。残存成績は runs データなし→8、機会・positive_verified データなし→0、errors データなし→2。Base は新規対象外。 |
+| u_earner_follow | fix | thin_probed 380→387、thin_with_rows 265→261、copyable 4→4。時間切れの掲載0→1件。 |
+| u_liq_missed | wait | 最新の市場別24時間成績・slow_catchable_net_usd はデータなし→データなし。過去の1.99ドルを今回の値に流用しない。 |
+| liq_flash_l2（試し打ち） | wait | 試し打ちサービスは14:00 active。今回の試算成功・検証済み純益・競争結果はデータなし→データなし。 |
+| liq_morpho_base（試し打ち） | wait | 試し打ちサービスは14:00 active。sim_ok・liqs_seen・最新のブロック進行はデータなし→データなし。P54・P56の改善効果は今回確認できない。 |
+| arb-cycle-dryrun | wait | 14:00 active。個別の試算・検証済み純益はデータなし→データなし。 |
 
-fast_morpho_base は監視対象222件に対し、観測した清算114件のうち監視対象外が114件（100%）。直近の RPC エラーでは要求ブロック71015653に対して提供元の先端が71015580で、73ブロック遅れている。監視漏れと RPC 遅延の因果関係は未確認。shots 255件を勝敗判明済みの機会に数えない。
+過去のノートにある liq_paper_aave、liq_paper_morpho_hilif、liq_paper_euler、redeem_paper_liquity2、u_candidate_check は wait。現行の個別成績と稼働状況はデータなし→データなし。その他、名前付き成績行が提示されていない既存単位も判定保留の wait とする。
 
-fast_aave_small は確認できた3市場で清算67件、missed 67件、shots 0件。Arbitrum の500ms以内の割合は8.8%だが、ブロック時刻の精度による最大1秒の誤差がある。速度だけを取り逃しの原因と断定しない。
-
-arb_paper_celo・arb_paper_ink・arb_paper_robinhood・atomic_arb_arb1 は開始時刻が古く、polls は4〜5回にとどまる。開始時刻からの経過だけでは24時間の連続稼働を証明できない。今回の停止提案には含めない。
+arb_paper_celo・ink・robinhood・atomic_arb_arb1 は開始時刻が古くても polls が4〜5回しかなく、連続稼働と最新更新を確認できない。auction_paper_comet・keeper_paper_pegkeeper も今回の累計だけでは24時間の停滞を確認できない。追加停止の根拠には用いない。
 
 ## 既存 bot の直し方（Opus 向け）
 
-1. **fast_morpho_base** — 監視対象外114件を、市場未登録・借り手未取得・監視条件外・更新遅れに分ける。清算直前の監視状態と最後の更新ブロックを照合する。提供元の先端不足を通常の評価失敗から分離し、次回は新規の監視漏れ件数と errors・eval_errors の増分を比較する。
-2. **fast_aave_small** — Arbitrum の過去ログを提供元の上限10ブロック以内に分割し、失敗区間から再開する。Base の method_not_supported は対応する提供元へ切り替える。市場ごとに未取得区間と監視漏れを数え、shots 0の原因を絞る。
-3. **arb_paper_soneium** — log_errors 28件中27件の method_not_supported を解消する。モデル上の候補について同一取引の往復試算とガス見積もりを行い、試算未実施・失敗・純益不足を分ける。次回は verified_polls 0と log_errors 28を基準に比較する。
-4. **keeper_paper_beefy** — Base の shots 2件について検出時刻、報酬の受取先、当方の eth_call、実際のガス見積もり、取得取引の時刻を一緒に出す。taken 2件の遅れ2,701秒・9,863秒だけで勝敗を確定しない。
-5. **keeper_paper_convex** — 最高推定51.7085ドルに対して shots 0の理由を、報酬換算・呼び出し条件・試算失敗・純益不足に分ける。claimable_ok 460/461の未取得1件と接続切断を確認し、未検証の最高値を別欄に移す。
-6. **u_earner_follow** — thin_probed 380件のうち結果がない115件を、取引なし・取得失敗・価格なし・集計窓外に分ける。対象3チェーン別の追跡数、行数、証拠取引付き copyable 数を集計の先頭に置く。
-7. **liq_morpho_base** — P54・P56の確認用に直近1時間の blocks、logs_calls、logs_nonempty、liqs_seen、sim_cut、sim_deferred、sim_ok、copied を提示する。同じ時間帯の u_liq_missed と照合し、ログの欠落と試算の遅れを区別する。
+1. **fast_aave_small** — Arbitrum の eth_getLogs を提供元の上限10ブロック以内に分割し、時間切れの窓を未取得として残す。Base は method_not_supported の提供元を該当メソッドから外す。3チェーンで errors の時間増分、未取得ブロック、監視済み清算、試算到達数を比較する。今回の errors 増分は順に4・1・2件。
+2. **fast_morpho_base** — 監視対象外114件を市場未登録、借り手未取得、監視条件外、更新遅れに分ける。追加5 shots の試算結果と open_shots の対応を照合し、3秒の読み取り時間切れと評価失敗を分ける。次回は監視対象に入った清算の割合、errors +8、eval_errors +13からの変化を記録する。
+3. **arb_paper_soneium** — method_not_supported 32件の対象メソッドと提供元を特定し、中継で対応先へ振り分ける。同一ブロックの往復見積もりと eth_call を実施できた件数、失敗理由を独立集計する。verified_polls 0の解消を確認するまでモデル合計を除外する。
+4. **keeper_paper_beefy** — Base の2件について検出時点の報酬受取先、当方に帰属する報酬、換金額、ガス控除後の純益を再確認する。sim_ok・positive_verified・失敗理由を明細より先に表示する。taken までの2,701秒・9,863秒は競争結果と区別する。
+5. **keeper_paper_convex** — 最大52.4204ドルを示した時点のプールと報酬条件を照合する。shots 0の理由を対象外、報酬評価不能、試算失敗、ガス控除後赤字に分ける。461プール中 claimable_ok 460の未取得1件も記録する。
+6. **u_earner_follow** — Sonic の時間切れを再取得対象として残し、追跡対象の追加・削除、価格取得失敗、取得済み行の減少を分ける。14:05の方針に合わせ、全対象の確認済み件数・未確認件数・黒字取引が1件以上ある主体数・copyable 数を別々に報告する。特に Ethereum の 0x672061b7 は価格未確認1件と黒字取引の根拠を確認する。
+7. **判定資料共通** — 単位別の最終更新時刻、直近1時間と24時間の差分、停止状態を先頭に置く。各 bot の明細が長くなっても他単位の集計が欠けないようにする。中継の denied、時間切れ、接続拒否、メソッド非対応をレーン別・チェーン別に添える。
 
 ## オーナー向け
 
-- **本番候補は0件。** 本番の liq_flash_l2・liq_morpho_base は13:00に active。今回の送信数・損益はデータなし。既存本番の停止・再起動は提案しない。
-- **有料 RPC の契約は保留。** fast_morpho_base の won/tie は0/0、確認できた fast_aave_small の3市場も各0/0。最新の slow_catchable_net_usd と公開 RPC が原因で動かせない本番候補の実績はデータなし。契約条件を満たした証拠がない。
-- **サーバー増強は不要。** 13:00の利用可能メモリは6,045MB、確保目標800MBを5,245MB上回る。qd-runner-ds は222MB、中継は227MB。中継ログは途中で切れており、障害件数と denied はデータなし。
-- **課金・鍵の変更は提案なし。** 過去の DeepSeek HTTP 402、手元 LLM の文脈超過、OpenRouter HTTP 429を今回の新規障害に数えない。Fable の最新作成成功数はデータなし。Ethereum の本番ガス上限は0のままで、変更判断は候補が出た時点で行う。
-- **既存 bot の追加停止は保留。** DeepSeek 8単位の成績欠落と旧裁定 bot の更新状況を先に確認する。今回、新たに停止条件を数字で確認できた単位はない。
+- 今回の本番検討候補は0件。既存 bot の新規停止提案も0件。停止済みの単位は停止維持。
+- 14:00のメモリは利用可能6,022MB、総量7,776MB。確保目標800MBを上回っており、サーバー増強の提案なし。
+- 中継は active だが、接続失敗と時間切れが残る。relay_stats の denied はデータなし。fast 系の確認できた勝ち分は0ドル、u_liq_missed の最新日次純益はデータなし。有料 RPC の契約条件を満たしたと確認できないため、契約提案は保留。
+- Ethereum の max_gas_gwei は0。今回は本番候補がないため変更提案なし。資金・鍵の操作、本番再起動の依頼もない。
+- 14:00に Base の本番2サービスは active。今回の送信数・実損益はデータなし。過去の送信0・損失0を最新値として扱わない。
 
 ---
 判定役：ChatGPT（Codex CLI・ChatGPT Plus）。promote は Opus が確かめる候補：なし。
