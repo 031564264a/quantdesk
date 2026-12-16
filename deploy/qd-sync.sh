@@ -43,6 +43,8 @@ done
 [ -f $R/agents_fable/run_log.jsonl ] && tail -n 40 $R/agents_fable/run_log.jsonl > $R/wiki/status/fable_builder.tail.jsonl
 { date '+%F %T'; systemctl status qd-fable-builder.timer qd-free-builder.timer qd-free-builder.service --no-pager 2>&1 | head -40
   echo "--- journal"; journalctl -u qd-free-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/free_builder_diag.txt
+# 12-16 14:10 Opus：稼ぎ手のノート書きを作り手（LLM）から切り離す（作り手が止まると 13 時間止まっていた）
+$U /home/ubuntu/qd/bin/python $R/tools/harvest_earners.py $R > $R/wiki/status/harvest_earners.txt 2>&1 || true
 $U /home/ubuntu/qd/bin/python $R/tools/wiki_digest.py $R > $R/wiki/status/wiki_digest.txt 2>&1 || true
 # DeepSeek の単位を動かす権限の無い利用者 qdbot（AWS の認証情報＝インスタンスメタデータに届かない）
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }

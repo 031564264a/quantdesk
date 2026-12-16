@@ -50,7 +50,7 @@ CHAINS = {
     "abstract-unused": None,
 }
 CHAINS = {k: v for k, v in CHAINS.items() if v}
-MIN_PROFIT_USD = 0.5
+MIN_PROFIT_USD = 0.0001   # 12-16 14:10 オーナー指示「どんなに小さな利益でもコツコツ積み上げる」：0.5 ドル → ガス代を引いてプラスならすべて
 MAX_PROFIT_USD = 2000       # 15:45：あいかわさん「小口」。1 取引 2,000 ドル超は価格の誤り・借入の取り違えのことがほとんど（検証で 11.9 万ドル→-50 ドル）
 WINDOW = 86400
 STEP_BUDGET_SEC = 50
@@ -177,15 +177,14 @@ def step(state):
         g["txs"].append(h["tx"])
     earners = []
     for (chain, to, s), g in sorted(groups.items(), key=lambda kv: -kv[1]["sum"]):
-        if g["count"] < 2:
-            continue
+        # 12-16 14:10 オーナー指示「エッジは何度も現れない。すぐ真似をする」：2 回以上 → 1 回でも earners に出す
         top_sender = max(g["senders"].items(), key=lambda x: x[1])[0]
         earners.append({"chain": chain, "address": top_sender, "contract": to, "method": f"selector {s}（全取引の流し見で検出）",
                         "count_24h": g["count"], "est_profit_usd_24h": round(g["sum"], 2),
                         "gas_usd_avg": round(g["gas"] / g["count"], 4), "senders": len(g["senders"]),
                         "speed_race": "unknown", "evidence_tx": g["txs"][-5:]})
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
-            "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:30], "errors_detail": errs,
+            "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:200], "errors_detail": errs,
             "chains": len(CHAINS), "chain_hits_total": state.get("chain_hits", {}),
             "note": "サンプル：53 チェーンを順番に、2 分ごとに 1 チェーン 3 ブロック（予算 50 秒）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
-                    "値の分からないトークンを出している取引は捨てる。2 回以上のものだけ earners に出す。"}
+                    "値の分からないトークンを出している取引は捨てる。1 回でもプラスなら earners に出す（12-16 14:10）。"}

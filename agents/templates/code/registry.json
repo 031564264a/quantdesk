@@ -1,45 +1,59 @@
 {
- "_doc": "型（テンプレート）の一覧。12-16 06:30 Opus。作り手はコードを書かず、機会カード（wiki status/cards.json）をここの型に当てはめて、target_file に 1 行（設定）を足すだけ。agents/cardfill.py が受け取り、オンチェーンで確かめてから push する。ready でない型のカードは needs_template（Opus が型を作る）。",
- "liq_aave_fork": {
-  "status": "ready",
-  "what": "Aave v3 と同じ形の貸し出し（Aave・Spark・ZeroLend などのフォーク）の清算。フラッシュローン＋清算＋Uniswap v3 型のスワップ、利益不足はリバート。Aave v3 と同じ Pool（flashLoanSimple・ADDRESSES_PROVIDER）を持つ市場だけ。zkSync は EVM が違うので対象外",
-  "base_code": "live/bots/liq_flash_l2/bot.py（FlashLiquidator.sol）。試し打ち qd-bot-liq-flash-dryrun が targets.json の市場も自動で見る",
-  "target_file": "live/bots/liq_flash_l2/targets.json",
-  "key": "中継のチェーン名。そのチェーンが既にあれば <chain>@<市場>（例 base@zerolend）",
-  "fields": {
-   "chain_id": "整数（cardfill が eth_chainId で確かめる）",
-   "pool": "カードの pool（Aave 系の Pool。変えない）",
-   "router": "そのチェーンの Uniswap v3 の SwapRouter02（exactInput と WETH9() を持つもの）。わからなければ skip",
-   "wnative": "カードの wnative（ルーターの WETH9() と一致すること）",
-   "usdc": "任意：そのチェーンのよく使われる USDC（2 段のスワップの中継に使う）",
-   "block_sec": "ブロックの間隔（秒）",
-   "log_chunk": "eth_getLogs の 1 回の幅。わからなければ 2000"
+  "_doc": "型（テンプレート）の一覧。12-16 06:30 Opus。作り手はコードを書かず、機会カード（wiki status/cards.json）をここの型に当てはめて、target_file に 1 行（設定）を足すだけ。agents/cardfill.py が受け取り、オンチェーンで確かめてから push する。ready でない型のカードは needs_template（Opus が型を作る）。",
+  "liq_aave_fork": {
+    "status": "ready",
+    "what": "Aave v3 と同じ形の貸し出し（Aave・Spark・ZeroLend などのフォーク）の清算。フラッシュローン＋清算＋Uniswap v3 型のスワップ、利益不足はリバート。Aave v3 と同じ Pool（flashLoanSimple・ADDRESSES_PROVIDER）を持つ市場だけ。zkSync は EVM が違うので対象外",
+    "base_code": "live/bots/liq_flash_l2/bot.py（FlashLiquidator.sol）。試し打ち qd-bot-liq-flash-dryrun が targets.json の市場も自動で見る",
+    "target_file": "live/bots/liq_flash_l2/targets.json",
+    "key": "中継のチェーン名。そのチェーンが既にあれば <chain>@<市場>（例 base@zerolend）",
+    "fields": {
+      "chain_id": "整数（cardfill が eth_chainId で確かめる）",
+      "pool": "カードの pool（Aave 系の Pool。変えない）",
+      "router": "そのチェーンの Uniswap v3 の SwapRouter02（exactInput と WETH9() を持つもの）。わからなければ skip",
+      "wnative": "カードの wnative（ルーターの WETH9() と一致すること）",
+      "usdc": "任意：そのチェーンのよく使われる USDC（2 段のスワップの中継に使う）",
+      "block_sec": "ブロックの間隔（秒）",
+      "log_chunk": "eth_getLogs の 1 回の幅。わからなければ 2000"
+    },
+    "known_routers": {
+      "_source": "Uniswap 公式の v3 配置一覧（developers.uniswap.org/docs/protocols/v3/deployments、12-16 確認）。SwapRouter02。受け入れ側が WETH9() と factory() をオンチェーンで確かめる",
+      "ethereum": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "arbitrum": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "optimism": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "polygon": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+      "base": "0x2626664c2603336E57B271c5C0b26F421741e481",
+      "bsc": "0xB971eF87ede563556b2ED4b1C0b0019111Dd85d2",
+      "celo": "0x5615CDAb10dc425a742d643d949a7F474C01abc4",
+      "scroll": "0xfc30937f5cde93df8d48acaf7e6f5d8d8a31f636"
+    }
   },
-  "known_routers": {
-   "_source": "Uniswap 公式の v3 配置一覧（developers.uniswap.org/docs/protocols/v3/deployments、12-16 確認）。SwapRouter02。受け入れ側が WETH9() と factory() をオンチェーンで確かめる",
-   "ethereum": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
-   "arbitrum": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
-   "optimism": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
-   "polygon": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
-   "base": "0x2626664c2603336E57B271c5C0b26F421741e481",
-   "bsc": "0xB971eF87ede563556b2ED4b1C0b0019111Dd85d2",
-   "celo": "0x5615CDAb10dc425a742d643d949a7F474C01abc4",
-   "scroll": "0xfc30937f5cde93df8d48acaf7e6f5d8d8a31f636"
+  "liq_morpho": {
+    "status": "pending",
+    "what": "Morpho Blue の清算（元手不要のコールバック、Aerodrome・Uniswap などプール直で最大 3 段）",
+    "base_code": "live/bots/liq_morpho_base/bot.py（Base 専用。チェーンを設定で選べるようにする作業が残っている）"
+  },
+  "cycle_arb": {
+    "status": "pending",
+    "what": "フラッシュローンの循環裁定（Uniswap v3 と V2 型）",
+    "base_code": "live/bots/arb_cycle_polygon/bot.py（Polygon 専用。12-16 02:20 の 40 万回の試算でプラス 0）"
+  },
+  "liq_aave_v2": {
+    "status": "pending",
+    "what": "Aave v2（旧世代）の清算。v2 は flashLoanSimple が無く、flashLoan（複数資産）と getAddressesProvider の形が違うので、FlashLiquidator の v2 版が要る",
+    "base_code": "live/bots/liq_flash_l2（契約の v2 版を作る作業が残る）"
+  },
+  "copy_call": {
+    "status": "pending",
+    "what": "稼ぎ手と同じ呼び出し（target・selector・calldata の形）を、自分の契約から出し、決めたトークンの残高が増えなければ取り消す（atomic_revert）。u_copy_replay の copy_ok（1 ブロック前に自分から出してガス代を引いてプラス）が根拠。",
+    "fields": [
+      "chain",
+      "target",
+      "selector",
+      "calldata_template",
+      "tokens",
+      "min_profit_usd"
+    ],
+    "source": "bots/u_copy_replay/contracts/src/CopyProbe.sol（試し打ち用）。本番用は CopyExecutor（未作成：残高の増加の確認と owner だけが呼べる形）",
+    "added": "12-16 14:10 オーナー指示「利益が取れる方法があればすぐに真似をする」"
   }
- },
- "liq_morpho": {
-  "status": "pending",
-  "what": "Morpho Blue の清算（元手不要のコールバック、Aerodrome・Uniswap などプール直で最大 3 段）",
-  "base_code": "live/bots/liq_morpho_base/bot.py（Base 専用。チェーンを設定で選べるようにする作業が残っている）"
- },
- "cycle_arb": {
-  "status": "pending",
-  "what": "フラッシュローンの循環裁定（Uniswap v3 と V2 型）",
-  "base_code": "live/bots/arb_cycle_polygon/bot.py（Polygon 専用。12-16 02:20 の 40 万回の試算でプラス 0）"
- },
- "liq_aave_v2": {
-  "status": "pending",
-  "what": "Aave v2（旧世代）の清算。v2 は flashLoanSimple が無く、flashLoan（複数資産）と getAddressesProvider の形が違うので、FlashLiquidator の v2 版が要る",
-  "base_code": "live/bots/liq_flash_l2（契約の v2 版を作る作業が残る）"
- }
 }

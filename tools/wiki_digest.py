@@ -172,6 +172,15 @@ def cards(mrows, b, registry):
     fol = ((b.get("u_earner_follow") or {}).get("latest") or {})
     ver = (((b.get("u_earner_verify") or {}).get("latest") or {}).get("cumulative") or {})
     # 12-16 14:05 オーナー指示「プラスになっていた時点で真似する」：確かめで 1 件でもプラスだった稼ぎ手（plausible）はすべてカードにする
+    # 12-16 14:10：u_copy_replay が「同じ呼び出しを自分から出してもプラス」とした稼ぎ手は最優先のカード（型 copy_call）
+    rep = ((b.get("u_copy_replay") or {}).get("latest") or {})
+    for c in rep.get("copy_ok") or []:
+        if FOCUS_CHAINS and c.get("chain") not in FOCUS_CHAINS:
+            continue
+        out.insert(0, {"id": f"copy_call:{c['note']}", "template": "copy_call",
+                       "status": "ready" if registry.get("copy_call", {}).get("status") == "ready" else "needs_template",
+                       "chain": c.get("chain"), "note": f"notes/earners/{c['note']}", "target": c.get("to"), "selector": c.get("sel"),
+                       "copy_net_usd": c.get("net_usd"), "evidence": c.get("txs"), "live_allowed": c.get("chain") in allowed})
     notes = list(dict.fromkeys((fol.get("copyable") or []) + (ver.get("plausible") or [])))
     for note in notes[:60]:
         if FOCUS_CHAINS and note.split("-")[0] not in FOCUS_CHAINS:

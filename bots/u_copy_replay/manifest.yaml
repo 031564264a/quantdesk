@@ -1,0 +1,14 @@
+name: u_copy_replay
+author: claude-opus（12-16 14:10 オーナー指示「利益が取れる方法があればすぐに真似をする」）
+category: measurement
+chain: chains named in notes/earners（plausible のもの）
+balance_usd: 0
+max_loss_usd: 0
+guarantor: gas_only
+legal: "確定した過去の取引を eth_call で再現するだけ。取引は送らない。公開の待ち行列は読まない（割り込みはしない）。"
+copies: "u_earner_verify の plausible（1 件でもガス代を引いてプラスの稼ぎ手）"
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["copy_ok（同じ呼び出しを自分から出してもプラス）が見つかる → 型 copy_call で本番用（利益が出なければ取り消す契約）を作る"]
+  bad_signs: ["ほぼ全部 copy_revert（相手専用の契約）→ 中身を読んで作り直す道（Fable）に回す", "no_archive ばかり（古いブロックを読める RPC が無い）"]
+  compare: "tally（copy_ok / copy_no_profit / copy_revert / orig_fail / no_archive）"
