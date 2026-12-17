@@ -1,15 +1,59 @@
 {
- "checked_at": "2026-12-17 15:01 JST",
+ "checked_at": "2026-12-17 15:31 JST",
  "results": [
   {
    "chain": "arbitrum",
    "user": "0x9647793d5f9917098c66e7f629e28469f44cb9af",
-   "error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co"
+   "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
   },
   {
    "chain": "polygon",
    "user": "0x3360b113c0228c3c57954efac9a25476e2e1c0ff",
-   "error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con"
+   "hf": 0.0068,
+   "collateral_usd": 8193.94444327,
+   "debt_usd": 603.12989922,
+   "assets": [
+    {
+     "symbol": "USDT0",
+     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+     "collateral_enabled": false,
+     "borrowing": true,
+     "supplied": 0.0,
+     "borrowed": 603.900716,
+     "price_usd": 0.99872362,
+     "supplied_usd": 0.0,
+     "borrowed_usd": 603.13,
+     "ltv": 0.0,
+     "liq_threshold": 0.78,
+     "liq_bonus": 0.050000000000000044,
+     "active": true,
+     "frozen": false,
+     "paused": false
+    },
+    {
+     "symbol": "DPI",
+     "asset": "0x85955046df4668e1dd369d2de9f3aeb98dd2a369",
+     "collateral_enabled": true,
+     "borrowing": false,
+     "supplied": 80.332789,
+     "borrowed": 0.0,
+     "price_usd": 102.0,
+     "supplied_usd": 8193.94,
+     "borrowed_usd": 0.0,
+     "ltv": 0.0,
+     "liq_threshold": 0.0005,
+     "liq_bonus": 0.10000000000000009,
+     "active": true,
+     "frozen": true,
+     "paused": false
+    }
+   ],
+   "liquidatable_now": true,
+   "seize_asset": "DPI",
+   "repay_asset": "USDT0",
+   "real_bonus": 0.10000000000000009,
+   "max_repay_usd": 603.13,
+   "gross_bonus_usd": 60.31
   }
  ]
 }
