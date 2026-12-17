@@ -1,0 +1,85 @@
+import importlib.util
+import json
+from pathlib import Path
+
+P = Path(__file__).resolve().parents[1] / "bots" / "u_event_ledger" / "unit.py"
+spec = importlib.util.spec_from_file_location("u_event_ledger", P)
+u = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(u)
+
+T_AAVE = u.kec("LiquidationCall(address,address,address,uint256,uint256,address,bool)")
+HEAD = 1_000_000
+
+
+def fake_rpc(or_ok=True, calls=None):
+    def rpc(chain, method, params, timeout=25):
+        if calls is not None:
+            calls.append(method)
+        if method == "eth_blockNumber":
+            return hex(HEAD)
+        if method == "eth_getBlockByNumber":
+            return {"timestamp": hex(1_800_000_000 + int(params[0], 16) * 2)}
+        if method == "eth_getTransactionByHash":
+            return {"from": "0x" + "F1" * 20, "to": "0x" + "C0" * 20}
+        if method == "eth_getLogs":
+            f = params[0]
+            frm, to = int(f["fromBlock"], 16), int(f["toBlock"], 16)
+            if to - frm > 5000:
+                raise RuntimeError("block range too large")
+            tps = f["topics"][0]
+            is_or = isinstance(tps, list)
+            if is_or and not or_ok:
+                return []
+            if T_AAVE in (tps if is_or else [tps]):
+                return [{"address": "0x" + "AA" * 20, "topics": [T_AAVE], "blockNumber": hex(b), "transactionHash": f"0x{b:064x}", "logIndex": "0x1"}
+                        for b in range(frm, to + 1) if b % 1000 == 0]
+            return []
+        raise AssertionError(method)
+    return rpc
+
+
+def run(tmp_path, monkeypatch, or_ok, steps=6):
+    calls = []
+    monkeypatch.setattr(u, "rpc", fake_rpc(or_ok, calls))
+    monkeypatch.setattr(u, "relay_chains", lambda: ["base"])
+    monkeypatch.setattr(u, "DB", tmp_path / "l.db")
+    monkeypatch.setattr(u, "EXPORT", tmp_path / "export.json")
+    st, out = {}, {}
+    for _ in range(steps):
+        st["export_at"] = 0
+        out = u.step(st)
+    return st, out, calls
+
+
+def test_topics_are_distinct_and_known():
+    assert len(u.TOPIC) == len(u.SIGS)
+    assert T_AAVE == "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+
+
+def test_accumulates_backfills_and_enriches(tmp_path, monkeypatch):
+    st, out, _ = run(tmp_path, monkeypatch, or_ok=True)
+    c = st["cur"]["base"]
+    assert c["lo"] < HEAD - 300 - 2000 and c["hi"] == HEAD + 1         # 後ろへ進み、前は最新まで
+    assert out["events"] >= 3 and out["sources"] == 1 and out["enriched"] >= 0
+    rep = json.loads((tmp_path / "export.json").read_text())
+    top = rep["top"][0]
+    assert top["sig"] == "aave" and top["kind"] == "liquidation" and top["actors"] == 1 and top["top"][0]["from"] == "0x" + "f1" * 20
+    assert json.dumps(st)                                               # runner が state.json に保存できる
+    n1 = out["events"]
+    st["export_at"] = 0
+    out2 = u.step(st)
+    assert out2["events"] >= n1                                         # 消えない（蓄積）
+
+
+def test_or_query_only_when_verified(tmp_path, monkeypatch):
+    st, _, calls = run(tmp_path, monkeypatch, or_ok=False)
+    assert st["cur"]["base"]["or"] is False
+    st2, _, calls2 = run(tmp_path / "b", monkeypatch, or_ok=True) if (tmp_path / "b").mkdir() is None else (None, None, None)
+    assert st2["cur"]["base"]["or"] is True
+    assert calls2.count("eth_getLogs") < calls.count("eth_getLogs")    # 確かめたチェーンは 1 回の問い合わせで済む
+
+
+def test_range_refusal_halves_chunk(tmp_path, monkeypatch):
+    st, out, _ = run(tmp_path, monkeypatch, or_ok=True, steps=8)
+    assert u.CHUNK_MIN <= st["cur"]["base"]["chunk"] <= 8000           # 5000 超は断られる → 半分に戻る
+    assert st["cur"]["base"].get("fails", 0) >= 1

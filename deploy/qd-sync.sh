@@ -48,6 +48,7 @@ for f in $R/tools/notify_live.py /etc/quantdesk/notify.env; do [ -f $f ] && [ "$
 timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/pnl_watch.py $R > $R/wiki/status/pnl_watch.txt 2>&1 || true   # 12-17 01:30 本番の損益の見張り（読むだけ）
 timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/live_health.py $R > $R/wiki/status/live_health.txt 2>&1 || true   # 12-17 01:25 本番の健康診断（読むだけ）
 [ -f $R/runner/scoreboard.json ] && cp $R/runner/scoreboard.json $R/wiki/status/runner.scoreboard.json
+[ -f $R/bots/u_event_ledger/export.json ] && cp $R/bots/u_event_ledger/export.json $R/wiki/status/event_ledger.json   # 12-18 04:20 イベントの台帳（契約ごとの集計）
 [ -f $R/runner/scoreboard_ds.json ] && cp $R/runner/scoreboard_ds.json $R/wiki/status/runner_ds.scoreboard.json
 [ -f $R/agents_ds/builder_log.jsonl ] && tail -n 50 $R/agents_ds/builder_log.jsonl > $R/wiki/status/deepseek_builder.tail.jsonl
 [ -f $R/agents_cx/builder_log.jsonl ] && tail -n 50 $R/agents_cx/builder_log.jsonl > $R/wiki/status/codex_builder.tail.jsonl

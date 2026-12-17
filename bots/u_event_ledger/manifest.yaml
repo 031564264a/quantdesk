@@ -1,0 +1,14 @@
+name: u_event_ledger
+author: claude-fable（12-18 04:11 オーナー指示「調査する数が少ない。データが蓄積されていない。効率的にデータを取得する仕組みを。あいかわのまねを」）
+category: measurement
+chain: 中継が知っている全チェーン
+balance_usd: 0
+max_loss_usd: 0
+guarantor: gas_only
+legal: "公開のイベントログと取引の送り主を読むだけ。送信しない。"
+copies: "あいかわさんの漏斗（機械的チェック → LLM で全体把握 → 深掘り）と台帳での確認（notes/sources/aikawa-hibiki.md）"
+expectation:
+  ev_usd_per_event: 0
+  good_signs: ["events・sources・chains_with_events が毎時増える", "backfill_days_median が 30 日に近づく", "送り主の少ない契約が top に並ぶ"]
+  bad_signs: ["chains_failing が多い", "by_sig が aave・morpho・compound だけ（他の署名が 0 のまま＝署名の写し間違い）"]
+  compare: "台帳の件数と契約数（前：24 時間の集計のみ・5 署名・45 チェーン）"
