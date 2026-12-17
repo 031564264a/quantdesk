@@ -1,0 +1,58 @@
+name: fb_liq_aave_mantle
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave v3 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork はルーターのアドレスが要る（Mantle は登録が無く、機会カード liq_aave_fork:aave_mantle は blocked）。この単位は相手のプールを直に呼ぶ
+chain: mantle
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 低頻度（1 日 4 件ほど）, counterpart: active, competition: 少ない（2 者）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-18 00:15 JST の版の 24 時間）の aave_mantle：
+  プール 0x458F293454fE0d67EC0655f3672301301DD51422、清算 4 件・清算者 2 人・プラス 5.12 ドル・遅い割合 0.5・遅くても取れた分 0.57 ドル。
+  まねた相手：契約 0xb17ac94078cc90b9a0571b43945e2c279d264054（送信者 0xf22646d6afec57f10c7aafbd4998322e4f5a254d、関数 0x3afce94c）。
+  プール自身のフラッシュローン → liquidationCall（担保 WMNT 0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8、借入 0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9 を
+  70.081971 枚、借り手 0xe51f220d3bd2d78d0525a000a76fe7aa2afcae44）→ 集中流動性のプール 0x8fb12e957edbefd0105857fef675d621c8629a71 で
+  WMNT → 0x779ded0c9e1022225f8e0630b35a9b54be713736、プール 0x36f66548cda219c6fc037037cee063b9f28b13ef で → 借入の資産。残り 6.058254 枚。純益 +3.9882 ドル（0s+）。
+  証拠の取引 0x9f04e1fc43098f48aba205fac8d5fa12f60fdcf8c942f0a2562b82c9b9832dbb（ブロック 104656018）。
+  同じ形の 2 件目 0xfb82c1ca8106351b53b0c9cb1e383a99dc074418cc9ab9f03b46472346b983f9（残り 0.897865 枚、+0.56 ドル）。
+  まねない相手（数えるだけ）：0x9efe22553c33844cf5d40787845acd62d371d324（関数 0x89637572、自己資金・換金なし・300 秒より後、+0.4786・+0.0928 ドル）。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。u_earner_verify の plausible_evented には入っていない。
+  稼ぎ手のノート：notes/earners/2026-12-17-mantle-aave-0xb17ac940-0x9efe2255.md（Opus 調査、同じ 4 件の証拠）。
+not_duplicate: >
+  プール 0x458F2934…1422 を試算する fb_・cx_・ds_ の単位も本番も無い。本番 liq_flash_l2 の対象に mantle は無い。
+  古い liq_paper_aave・fast_aave_small は Aave 型をまとめて見る片側の見積もり（本番と同じ取引の試算ではない）、u_liq_missed は取られた清算を数えるだけ。
+  cx_mantle_pool_dust・ds_scout_leftover_rare_collateral は隣の別のプール（0xcfa5ae…）。fb_liq_aavefork_* はほかのチェーンの別のプール。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ。
+  fb_liq_aavefork_arb と 1 文字も違わない写し）を、実行後バイトコードを state override で仮のアドレスに置いて eth_call する。
+  貸し手は相手と同じプール自身（src 2）だけ。換金のプールは、Mantle の清算者たちの証拠のプール（集中流動性 10）の
+  factory()・token0()・token1()・fee() をオンチェーンで読んで決める（相手の 2 段のルートがそのまま候補に入る）。
+  戻り値の利益をプールのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice、MNT 建て）を引く。ガスが見積もれない回は数えない。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  プールが getReservesList・ADDRESSES_PROVIDER を持つ Aave 型か（違えば market_config_bad）、WMNT の価格がオラクルにあるか、
+  プール自身に flashLoanSimple があり借入の資産を貸せるか（無ければ sim_revert_protocol）、
+  証拠のプールの呼び戻しが uniswapV3SwapCallback か（Mantle の取引所には呼び戻しの名前が違うものがあり、そのときは換金つきの試算が
+  全部 revert_no_data になる。名前を足すには機械の関門の許す一覧に無い名前が要るので、Opus の判断になる。venue_factories に工場のアドレスが出る）、
+  Mantle の eth_estimateGas が L1 に載せる分を含むか（含まないならガス代を少なく見ている）、
+  中継の mantle が state override 付きの eth_call と 2,000 ブロック幅の eth_getLogs を通すか。
+  通貨の名前（USDC・USDT・WETH）は私の推定で、コードでは証拠のアドレスとしてだけ使う。
+expectation:
+  expected: "清算は 1 日 0〜4 件。まねた相手は数秒後に取るので 60 秒おきでは lost_race になりやすい。遅くても取れた分は 1 日 0.6 ドルほど。先に見える回（won_race）と試算のプラスがあるかを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_assets_listed に WMNT と借入の資産、venue_factories が 1 つ以上、evidence_pools_found に相手の 2 プール"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad（プール・オラクルが読めない。3 回続いたら止める）"
+    - "price_unreliable ばかり（ガスが見積もれない・MNT の価格が無い）"
+    - "sim_revert_protocol ばかりで revert_detail が revert_no_data（呼び戻しの名前が違う・state override が通らない）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（market_config_bad / sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
