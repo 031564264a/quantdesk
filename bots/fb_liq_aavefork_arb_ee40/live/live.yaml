@@ -1,0 +1,12 @@
+# 12-17 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# 契約：AaveForkLiquidator（bots/fb_liq_aavefork_arb/live/Contract.sol と 1 文字も違わない写し。12-17 14:55 に Opus が確かめたのはその中身）。
+# まねた相手：Arbitrum の清算人 0xf68bf16aa0d86b3cd2f2da17f027e32d5d320de3（Morpho のフラッシュ → liquidationCall（担保 WBTC・借入 WBTC）、
+# 証拠 0xe5c02bab…2d64、+0.054 ドル）。
+# Morpho（手数料なし）・Balancer の Vault・プール自身のどれかのフラッシュローンで借りて liquidationCall →（資産が違えば）担保をプール直で売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [arbitrum]
+# constructor(owner, pool, morpho, vault) の 2 番目以降
+args_arbitrum: [0xEE40097b7C3DC7Ef73DC21ac7d15Eb00f4b4964e, 0x6c247b1F6182318877311737BaC0844bAa518F5e, 0xBA12222222228d8Ba445958a75a0704d566BF2C8]

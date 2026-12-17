@@ -1,0 +1,42 @@
+name: fb_liq_aavefork_arb_ee40
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave 型フォーク。フラッシュローン＋清算（＋換金）を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork は liq_flash_l2（プール自身のフラッシュ＋ルーター）用。相手と同じ Morpho のフラッシュは型に無い
+chain: arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: たまに, counterpart: active, competition: いる（1 者）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 の 24 時間）の aave_auto_arbitrum_0xee4009：
+  プール 0xEE40097b7C3DC7Ef73DC21ac7d15Eb00f4b4964e、清算 1 件・清算者 1 人・プラス 0.05 ドル。
+  清算人 0xf68bf16aa0d86b3cd2f2da17f027e32d5d320de3（送信者 0xfe836081738af7cc0b7c7e5edc5127a3f62602e1、関数 0xf183befe）：
+  Morpho 0x6c247b1F6182318877311737BaC0844bAa518F5e のフラッシュローン → liquidationCall（担保 WBTC・借入 WBTC、返済 1740・残り 174）。換金なし。
+  純益 0.0541 ドル・12 秒より後。証拠の取引 0xe5c02bab79e9cde4359ce4c731169af02d1f90c7ccaaf5db5fe15642c67c2d64。
+  notes/earners/2026-12-17-multichain-0xfe836081.md。
+not_duplicate: >
+  このプールを試算する単位は無い。fb_liq_aavefork_arb は別のプール（0xef4a21…）、liq_flash_l2 と cx_arbitrum_liquidator_mirror は Aave v3（0x794a61…）。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live/Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。戻り値の利益をフォークのオラクル価格でドルにし、
+  ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。プールが Aave v2 型か v3 型か、オラクルの基準通貨、どのプロトコルのフォークかは
+  サーバーの最初の回で確かめる（違えば fail_kind の market_config_bad・price_unreliable に出る。evidence_asset_listed が false なら設定の誤り）。
+expectation:
+  expected: "清算は 1 日 1 件ほど・1 件 0.05 ドル級。競争相手は 1 者で 12 秒より後に取っているので、60 秒おきでも先に見つかる回がある。"
+  good_signs:
+    - "reserves が 1 以上、evidence_asset_listed が true"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad（プールの型が違う）・price_unreliable（オラクルが読めない）"
+    - "unhealthy_accounts が 3 日 0 のまま（市場が動いていない。止める）"
+    - "sim_negative ばかり（塵でガスに負ける）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
