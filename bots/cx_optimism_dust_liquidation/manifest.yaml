@@ -1,0 +1,19 @@
+name: cx_optimism_dust_liquidation
+chain: optimism
+market: aave_optimism
+template: bot-tx-forensics
+interval_sec: 600
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: フラッシュ
+evidence:
+  source: u_liq_missed
+  note: optimism-0x551c92e9.md
+  liquidator: '0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d'
+  target: '0x794a61358d6845594f94dc1db02a252b5b4814ad'
+  function: liquidationCall(address,address,address,uint256,bool)
+  count_24h: 5
+  market_net_usd_24h: 0.02
