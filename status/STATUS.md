@@ -1,4 +1,4 @@
-# STATUS（12-17 23:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 23:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 6398・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 1113・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 22700・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 6402・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 1149・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 22723・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -19,10 +19,10 @@
 - 型×チェーンで機会 0（止める候補）：arb:ink, scout:multi, scout:base, scout:arbitrum, scout:polygon, scout:ethereum, scout:linea, scout:bsc, scout:sonic, scout:avalanche, repeat_call:multi, copy:bsc
 
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
-- aave_ethereum：点数 64603.917・24h 22 件・純益 2422646.9 ドル・清算者 9・遅い割合 0.14
 - comp2_bsc_0xfd5840：点数 100.488・24h 4 件・純益 167.48 ドル・清算者 1・遅い割合 0.5
-- aave_base：点数 53.069・24h 27 件・純益 816.45 ドル・清算者 8・遅い割合 0.42
-- morpho_base：点数 42.934・24h 196 件・純益 14669.19 ドル・清算者 41・遅い割合 0.02
+- aave_ethereum：点数 61.909・24h 15 件・純益 1031.82 ドル・清算者 5・遅い割合 0.2
+- morpho_base：点数 42.913・24h 181 件・純益 13589.17 ドル・清算者 38・遅い割合 0.02
+- aave_arbitrum：点数 25.539・24h 17 件・純益 720.33 ドル・清算者 11・遅い割合 0.29
 - aave2_ethereum：点数 23.337・24h 7 件・純益 176.13 ドル・清算者 4・遅い割合 0.43
 
 ## 機会カード（cards.json）
@@ -33,24 +33,24 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-17 22:58 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
-- card 12-17 23:01 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0xd9a413
-- card 12-17 23:01 openrouter:google error liq_aave_fork:aave_auto_mantle_0xd9a413
+- card 12-17 23:22 openrouter:google error liq_aave_fork:aave_auto_soneium_0x3c3987
+- card 12-17 23:28 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x5757b1
+- card 12-17 23:28 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
 - codex 12-17 22:26  JSONDecodeError: Extra data: line 1 column 20326 (char 20325) 
 - codex 12-17 22:44  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
 - codex 12-17 23:15  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
-- free 12-17 23:01 openrouter:google HTTP 401 
-- free 12-17 23:01 openrouter:google cardfill: HTTP 401 
-- free 12-17 23:02 openrouter:google no_card 
+- free 12-17 23:28 openrouter:google HTTP 401 
+- free 12-17 23:28 openrouter:google cardfill: HTTP 401 
+- free 12-17 23:29 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
-- P56 本番用 liq_morpho_base の試し打ちが 55 分で 2 ブロックしか進まない（blocks 8,824→8,826、sim_r（fixing 12-16）
 - P57 Opus の cx_ への直し指示が実行されない（cx_scroll の errors 9→13、同じエラーのまま）（fixing 05:20）
 - P58 作り手が 2 つとも止まっている：DeepSeek（手元 LLM）は 12-15 21:31 から文脈超過（30,656/24,576 トー（open（オーナー））
 - P58 本番が古いコードのまま・見張りが少ない・RPC の接続切れに誰も気づかない（12-17 00:00〜02:30）（fixing）
 - P63 作り手が 3 つとも止まっている（12-17 22:15）：Fable は ANTHROPIC_API_KEY が Secrets Mana（open（オーナー））
+- P64 fb_hold_comp2_sei の errors 213→277（1 時間 +64、全部 rpc_denied 扱い）（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 36 / notes の全ページ 3377
+- 渡したページ 36 / notes の全ページ 3380
