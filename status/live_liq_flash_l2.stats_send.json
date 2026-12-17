@@ -1,6 +1,6 @@
 {
  "base": {
-  "blocks": 207089,
+  "blocks": 207517,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -11,25 +11,25 @@
   "reverted": 0,
   "errors": 113,
   "sim_best_net_usd": null,
-  "borrowers": 909,
-  "watching": 188,
-  "backfill_error": "{\"code\": 4444, \"message\": \"pruned history unavailable\"}",
+  "borrowers": 230,
+  "watching": 187,
+  "backfill_error": "{\"code\": 403, \"message\": \"Your current plan does not support the eth_getLogs method. Please upgrade to a paid plan at dashboard.dwellir.com.\\n\"}",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
   "graph": "no_key:unset",
   "contract_outdated": false,
-  "seeded_from_dryrun": 188,
+  "seeded_from_dryrun": 16,
   "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError"
  },
- "updated": 1797499801,
+ "updated": 1797500712,
  "mode": "send",
  "loss_today_usd": 0.0,
  "polygon": {
-  "blocks": 20012,
-  "candidates": 2775,
+  "blocks": 20361,
+  "candidates": 2783,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 28644,
-  "skipped": 983,
+  "sim_revert": 28708,
+  "skipped": 987,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
@@ -38,15 +38,15 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane live\"}",
-  "watching": 116,
+  "watching": 115,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conn",
-  "seeded_from_dryrun": 116,
-  "borrowers": 222,
-  "skip_half_dust": 1792,
+  "seeded_from_dryrun": 25,
+  "borrowers": 146,
+  "skip_half_dust": 1796,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
-   "full:nodata": 25498,
-   "full:Error(string)": 3146
+   "full:nodata": 25554,
+   "full:Error(string)": 3154
   },
   "revert_samples": {
    "full:nodata": [
@@ -76,16 +76,17 @@
     }
    ]
   },
-  "skip_no_coll": 983,
-  "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionEr"
+  "skip_no_coll": 987,
+  "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionEr",
+  "backoff_users": 2
  },
  "arbitrum": {
-  "blocks": 30911,
-  "candidates": 3539,
+  "blocks": 31126,
+  "candidates": 3545,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 16980,
-  "skipped": 1841,
+  "sim_revert": 17010,
+  "skipped": 1844,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
@@ -94,16 +95,16 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane live\"}",
-  "watching": 183,
+  "watching": 182,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "borrowers": 553,
-  "seeded_from_dryrun": 183,
-  "skip_no_coll": 1841,
-  "skip_half_dust": 1698,
+  "borrowers": 212,
+  "seeded_from_dryrun": 22,
+  "skip_no_coll": 1844,
+  "skip_half_dust": 1701,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
-   "full:nodata": 15282,
-   "full:Error(string)": 1698
+   "full:nodata": 15309,
+   "full:Error(string)": 1701
   },
   "revert_samples": {
    "full:nodata": [
@@ -133,6 +134,7 @@
     }
    ]
   },
-  "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/arbitrum (Caused by NewConnectionE"
+  "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/arbitrum (Caused by NewConnectionE",
+  "backoff_users": 2
  }
 }
