@@ -1,0 +1,60 @@
+name: fb_liq_aavefork_manta_2f9b
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork はルーターのアドレスが要る（Manta は登録が無い。カードは ready だが cardfill が止まっている）。この単位は証拠のプールを直に呼ぶ
+chain: manta
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 低頻度（1 日 2 件）, counterpart: active, competition: 少ない（1 者・300 秒より後）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-18 04:15 JST の版の 24 時間）の aave_auto_manta_0x2f9bb7：
+  プール 0x2f9bb73a8e98793e26cb2f6c4ad037bdf1c6b269、清算 2 件・清算者 1 人・遅い割合 1.0・遅くても取れた分 +0.55 ドル。
+  まねた相手：清算者の契約 0x2a6b805207eb0b81beff182de176483747e0d647（関数 0x680866c4、送信者 0xa59c4f8666d7bfa488ced5dabd498f4c55921ced）。
+  集中流動性のプール 0x462609c41ca27bd4240778c53c0908542b59b972・0x12cdded759b14bf6a34fbf6638aec9b735824a9e の flash で借りる →
+  このプールの liquidationCall（担保 0xf417f5a458ec102b90352f697d6e2ac3a3d2851f、借入 0xb73603c5d87fa094b7314c74ace2e64d165016fb を 11064030、
+  借り手 0x8c543b5122b9ed92fac709480e43c0ca2f00e9b9）→ 返す。サーバーは換金の記録を読めていない。純益 +0.5527 ドル（機会が見えてから 300 秒より後）。
+  証拠の取引 0x5392636fe937b561397b9863ad0704b6c188ea3f5f197b394b5c2ee19346fd19（ブロック 10329594）。
+  稼ぎ手のノート：notes/earners/2026-12-18-manta-0x2a6b8052.md。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。証拠は 1 件だけで、u_earner_verify の plausible_evented には入っていない（弱い根拠）。
+not_duplicate: >
+  Manta を見る fb_・cx_・ds_ の単位も本番も無い（u_liq_missed・u_scout_tx_earners・ds_scout_earners_alt_l2 は取られた取引を数えるだけ）。
+  01:30・02:30・03:30 の回は「相手の借り方（集中流動性のプールの flash）が今ある契約に無い」ので見送っていた。
+  この回は借り方だけを変えて（プール自身の flashLoanSimple）、残りを同じ形で試算する。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ。
+  fb_liq_aave2_avax と 1 文字も違わない写し）を、実行後バイトコードを state override で仮のアドレスに置いて eth_call する。
+  貸し手は清算するプール自身（src 2、flashLoanSimple、手数料あり）。相手の貸し手（集中流動性のプールの flash）とは違う。
+  換金のプールは、相手が借りるのに使ったプール 2 つと Manta の別の清算者のプール 1 つの factory()・token0()・token1()・fee() をオンチェーンで読んで決める。
+  通貨のアドレスは 1 つも書かず、ガス代の通貨（ETH）の価格はプールの資産のうち symbol() が WETH のもののオラクル価格を使う。
+  戻り値の利益をプールのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice ＋ L1 に載せる分の見積もり 0.02 ドル）を引く。ガスが見積もれない回は数えない。
+  担保がほとんど残っていない借り手（焦げつき）は試算せず（bad_debt_skipped に数える）、返済額は担保で払える分までに抑える。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  中継が manta を paper のレーンで通すか（通さなければ rpc_denied ばかり）、Multicall3 が Manta にあるか、
+  プールが getReservesList と getAddressesProvider／ADDRESSES_PROVIDER を持つ Aave 型か（違えば market_config_bad）、v2 型か v3 型か（pool_layout）、
+  プール自身が借入の資産を flashLoanSimple で貸せるか（v2 型なら無い。全部 sim_revert_protocol になる）、
+  プールの資産に symbol() が WETH のものがあるか（無ければ native_asset が null で、全部 price_unreliable になる）、
+  証拠のプールが factory()・token0()・token1()・fee() を持つ型か、呼び戻しが uniswapV3SwapCallback か（違えば換金つきの試算が全部 revert_no_data になる）、
+  L1 に載せる分の実際の額（0.02 ドルは Base の単位の数字を置いただけ）。
+  担保・借入の通貨の名前と桁（evidence_symbols に出す）、プロトコルの名前も確かめていない。
+expectation:
+  expected: "清算は 1 日 2 件ほど・清算者は 1 人・300 秒より後。相手の例は返済 約 11 ドルで +0.55 ドル。同じ大きさの借り手が出れば、手数料（0.05%）とガスを引いても 0.3〜0.5 ドルが残る見込み。先に見える回（won_race）があるかを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、pool_layout が v3、native_asset がある、evidence_assets_listed に相手の例の担保と借入、venue_factories が 1 つ以上"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad（プール・オラクルが読めない。3 回続いたら止める）"
+    - "pool_layout が v2（＝プール自身から借りられない。相手と同じ借り方の契約が要る。Opus の判断）"
+    - "price_unreliable ばかりで native_asset が null（WETH がプールに無い。ETH の価格の読み方を変える必要）"
+    - "sim_revert_route・sim_revert_protocol（revert_no_data）ばかり（証拠のプールが別の型の取引所）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（market_config_bad / sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "相手の 24 時間の +0.55 ドル（1 件）と、この単位の est_net_usd の合計"

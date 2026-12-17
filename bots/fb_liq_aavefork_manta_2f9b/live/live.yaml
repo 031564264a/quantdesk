@@ -1,0 +1,14 @@
+# 12-18 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# manta は本番の損失上限の表（オーナーだけが変える）の max_gas_gwei に無いので、オーナーが足すまでデプロイも送信も起きない。
+# 契約：AaveForkLiquidator（bots/fb_liq_aave2_avax/live/Contract.sol と 1 文字も違わない写し＝fb_liq_aavefork_arb の中身
+# （12-17 14:55 に Opus が確かめた）に「別の Aave v3 の Pool から借りる口（src 3）」を足したもの。足した分は Opus がまだ確かめていない。この単位は src 3 を使わない）。
+# まねた相手：Manta の清算者の契約 0x2a6b805207eb0b81beff182de176483747e0d647（送信者 0xa59c4f8666d7bfa488ced5dabd498f4c55921ced。
+# 集中流動性のプールの flash → このプールの liquidationCall。証拠 0x5392636f…fd19、+0.5527 ドル）。借り方だけが相手と違う：
+# 清算するプール自身のフラッシュローン（src 2）で借りて liquidationCall → 担保をプール直で売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。Morpho・Balancer・別の Aave は置かない（0 = 使えば BadSource で取り消し）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [manta]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_manta: [0x2f9bb73a8e98793e26cb2f6c4ad037bdf1c6b269, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000]

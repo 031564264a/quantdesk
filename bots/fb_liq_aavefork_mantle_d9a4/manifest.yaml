@@ -1,0 +1,57 @@
+name: fb_liq_aavefork_mantle_d9a4
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork はルーターのアドレスが要る（Mantle は登録が無い）。この単位は相手のプールを直に呼ぶ
+chain: mantle
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 低頻度（1 日 1 件・塵）, counterpart: active, competition: 少ない（1 者・300 秒より後）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-18 04:15 JST の版の 24 時間）の aave_auto_mantle_0xd9a413：
+  プール 0xd9a41322336133f2b026a65f2426647bd0bf690c、清算 1 件・清算者 1 人・遅い割合 1.0・遅くても取れた分 +0.01 ドル。
+  まねた相手：清算者の契約 0xe50a01fc2d5cfd2ceb9cce11993fdec4848aa0a0（関数 0xf183befe、送信者 0xfe836081738af7cc0b7c7e5edc5127a3f62602e1）。
+  隣の Aave v3 型のプール 0x458F293454fE0d67EC0655f3672301301DD51422 のフラッシュローン → このプールの liquidationCall
+  （担保 0xe6829d9a7ee3040e1276fa75293bde931859e8fa、借入 0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111 を 227184896774764、
+  借り手 0x91ae002a960e63ccb0e5bde83a8c13e51e1cb91a）→ 集中流動性のプール 0x0d9e39d357337edde4a9bc12178da40256e2f533 で
+  担保 215047157631994 → 借入の資産 237087142061322。手元に残った分 9788539245722。純益 +0.0056 ドル（機会が見えてから 300 秒より後）。
+  証拠の取引 0x5c52afabf72a64e05cd7d19658279dbb4daa19c83f84435f2b62db7872d74ffe（ブロック 104690429）。
+  稼ぎ手のノート：notes/earners/2026-12-17-multichain-0xfe836081.md（同じ送信者・同じ関数の Arbitrum の例 +0.05〜0.12 ドル）、notes/earners/metis-0xe50a01fc.md。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。証拠は 1 件だけで、u_earner_verify の plausible_evented には入っていない（弱い根拠）。
+not_duplicate: >
+  このプール（0xd9a41322…）を見る単位は bots にも本番にも無い。fb_liq_aave_mantle は貸し手に使う隣のプール（0x458F2934…1422）、
+  fb_liq_lendle_mantle・cx_mantle_pool_dust は別のプール（0xCFa5aE7c…7cF3）。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ。
+  fb_liq_aave2_avax と 1 文字も違わない写し）を、実行後バイトコードを state override で仮のアドレスに置いて eth_call する。
+  貸し手は相手と同じ隣の Aave v3 型のプール（src 3）だけ。換金のプールは、相手の証拠のプール（先頭）と Mantle のほかの清算者たちの証拠のプール（計 12）の
+  factory()・token0()・token1()・fee() をオンチェーンで読んで決める（相手の 1 段のルートがそのまま候補に入る）。
+  戻り値の利益をプールのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice、MNT 建て）を引く。ガスが見積もれない回は数えない。
+  担保がほとんど残っていない借り手（焦げつき）は試算せず（bad_debt_skipped に数える）、返済額は担保で払える分までに抑える。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  プールが getReservesList と getAddressesProvider／ADDRESSES_PROVIDER を持つ Aave 型か（違えば market_config_bad）、オラクルの目盛り（unit_src）、
+  隣のプールが借入の資産を flashLoanSimple で貸せるか（無い資産は sim_revert_protocol）、
+  証拠のプールの呼び戻しが uniswapV3SwapCallback か（Mantle の取引所には呼び戻しの名前が違うものがあり、そのときは換金つきの試算が
+  全部 revert_no_data になる。fb_liq_lendle_mantle は revert_detail が 0x90cd6f24・0x08c379a0 で、どちらが原因かまだ分かっていない）、
+  Mantle の eth_estimateGas が L1 に載せる分を含むか（含まないならガス代を少なく見ている）。
+  通貨の名前（USDC・USDT・WETH）と桁は私の推定で、コードでは証拠のアドレスとしてだけ使う（桁は decimals() を読む）。プロトコルの名前も確かめていない。
+expectation:
+  expected: "清算は 1 日 1 件ほどの小さな市場。相手は 300 秒より後に 0.3 ドルの返済で +0.0056 ドル。ガス後プラスは 0.01 ドル級しか出ない見込み。先に見える回（won_race）があるかを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_assets_listed に相手の例の担保と借入、venue_factories が 1 つ以上、evidence_pools_found に相手のプール"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad（プール・オラクルが読めない。3 回続いたら止める）"
+    - "dust_skipped・sim_negative ばかり（＝残っているのは塵・焦げつきだけ。3 日で止める）"
+    - "sim_revert_protocol ばかりで revert_detail が revert_no_data（呼び戻しの名前が違う・隣のプールがその資産を貸せない）"
+    - "3 日たっても unhealthy_accounts が 0 のまま（＝市場が小さすぎる。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（market_config_bad / sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "fb_liq_lendle_mantle（同じ形・焦げつきを飛ばさない）の sim_revert_protocol 283 と比べて、bad_debt_skipped で飛ばした分だけ sim_revert_protocol が減るか"
