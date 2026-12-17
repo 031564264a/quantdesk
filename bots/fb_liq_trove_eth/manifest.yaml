@@ -1,0 +1,49 @@
+name: fb_liq_trove_eth
+author: builder/fable-5.2
+type: liquidation            # 清算（Liquity v2 の Trove。Stability Pool が借入を吸収し、呼んだ人はガス補償を受け取る。フラッシュ無し・スワップ無し）
+template: none               # 型（liq_aave_fork など）に Liquity v2 の Trove 清算は無い
+chain: ethereum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約・依頼（intents）は無い
+guarantor: none              # フラッシュローンで包む形ではない（元手はガスだけ）。機械の関門には出さない。Ethereum の本番は max_gas_gwei 0（オーナーの判断）
+labels: {type: 清算, continuity: 急落の日だけ, counterpart: active, competition: いる（同じブロック）, capital: ガスだけ}
+earner_evidence: >
+  notes/earners/2026-12-17-ethereum-liquity2-trove-liquidators.md（Opus が Etherscan の一覧と docs.liquity.org から読んだ。受領書は未確認）。
+  notes/2026-12-17-1720-aikawa-research.md の「次に作る」2 番。
+  Liquity v2 の TroveManager（WETH）0x7bcb64b2c9206a5b699ed43363f6f98d4776cf5a の batchLiquidateTroves を呼ぶ送信者：
+  (1) 0x000000000004fbf65b56ae13b507556c2c06bff5（WETH 6 回・wstETH 1 回、2026-06-03〜06）。
+  証拠の取引 0x0ab8b84c27b20e7fe06d76c7f4d571ec5f074c004cf2174dfa37795dcfc00c8b（ブロック 25256010）。
+  (2) 0x3b802e5f90e55fe4751cca24697df6228627be19（WETH 6 回、2025-11〜2026-02）。
+  証拠の取引 0xd7462e338cbc5ec2c2ca22c24f7a73422cdb3206b59ce6d164f9eb16cddfb8de（ブロック 24391513）。
+  受け取りは決まりで Trove ごとに 0.0375 WETH ＋ 担保の 0.5%（上限 2 WETH）。u_earner_verify の plausible_evented には入っていない。
+not_duplicate: >
+  redeem_paper_liquity2 は償還の裁定で、清算は見ていない。Liquity の清算を試算する単位は無い。
+  wstETH・rETH の TroveManager は別の市場（この単位は WETH だけ）。
+simulates: >
+  TroveManager.batchLiquidateTroves(uint256[])。まず Trove の id を 150 個ずつ Multicall3 から呼ぶ形で eth_call し、
+  前後の WETH の残高の差を同じ eth_call の中で測る（清算できるものが無ければプロトコルが NothingToLiquidate でリバートする）。
+  通った組を半分ずつに割って id を特定し、その id だけで仮の送り主から TroveManager を直接 eth_call する（本番と同じ宛先・関数・引数）。
+  受け取る WETH を ETH のドル価格（Aave v3 Ethereum のオラクル）でドルにし、ガス代（eth_estimateGas × gasPrice）を引く。
+  価格・下限（MCR）・利息はプロトコル自身が計算する（こちらでは推定しない）。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。関数の名前（getTroveIdsCount・getTroveFromTroveIdsArray・getTroveStatus・
+  batchLiquidateTroves(uint256[])・エラー NothingToLiquidate()）は Liquity v2 の公開コードの記憶から書いたもので、このアドレスで動くかは未確認
+  （違えば最初の回で market_config_bad か、probe_reverts に NothingToLiquidate 以外が出る）。
+  相手の 1 回の純益は受領書で確かめられていない（決まりからの値）。150 個の試しの eth_call がノードのガス上限に収まるかも未確認。
+expectation:
+  expected: "平常時は liquidatable_now 0（no_opportunity）。急落の日に数件。1 件あたり 0.0375 WETH 以上 − ガス。同じブロックの競り合いで lost_race が多い見込み。"
+  good_signs:
+    - "probe_reverts が NothingToLiquidate だけ（関数が合っている）、troves が trove_count_onchain と同じ"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じ関数で清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad、probe_reverts に NothingToLiquidate 以外"
+    - "race_cum が lost_race ばかり（60 秒おきでは間に合わない）"
+    - "budget_cut が毎回（Trove が多すぎて 1 回で回り切れない）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）と est_net_usd：0 → 急落の日の額"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "candidates の received_weth と rule_min_weth（測った受け取りと決まりの最低額）"
