@@ -1,6 +1,6 @@
 {
  "base": {
-  "blocks": 205373,
+  "blocks": 205780,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,9 +9,9 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 112,
+  "errors": 113,
   "sim_best_net_usd": null,
-  "borrowers": 781,
+  "borrowers": 856,
   "watching": 186,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane live\"}",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
@@ -20,33 +20,33 @@
   "seeded_from_dryrun": 186,
   "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError"
  },
- "updated": 1797496200,
+ "updated": 1797497101,
  "mode": "send",
  "loss_today_usd": 0.0,
  "polygon": {
-  "blocks": 19200,
-  "candidates": 2565,
+  "blocks": 19398,
+  "candidates": 2615,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 26967,
-  "skipped": 878,
+  "sim_revert": 27367,
+  "skipped": 903,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 24,
+  "errors": 26,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "backfill_error": "{\"code\": -32011, \"message\": \"block reference is outside the public history window; get a free API key ($3 free credit / 30M CU + extended history) at https://bl",
+  "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane live\"}",
   "watching": 116,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conn",
   "seeded_from_dryrun": 116,
-  "borrowers": 121,
-  "skip_half_dust": 1687,
-  "last_revert": "{\"data\": \"0x\", \"code\": 3, \"message\": \"execution reverted\"}",
+  "borrowers": 152,
+  "skip_half_dust": 1712,
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
-   "full:nodata": 24023,
-   "full:Error(string)": 2944
+   "full:nodata": 24377,
+   "full:Error(string)": 2990
   },
   "revert_samples": {
    "full:nodata": [
@@ -76,34 +76,34 @@
     }
    ]
   },
-  "skip_no_coll": 878,
+  "skip_no_coll": 903,
   "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionEr"
  },
  "arbitrum": {
-  "blocks": 29669,
-  "candidates": 3341,
+  "blocks": 30006,
+  "candidates": 3395,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 15989,
-  "skipped": 1742,
+  "sim_revert": 16260,
+  "skipped": 1769,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 3,
+  "errors": 4,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "backfill_error": "\"method_not_supported\"",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 183,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "borrowers": 541,
-  "seeded_from_dryrun": 182,
-  "skip_no_coll": 1742,
-  "skip_half_dust": 1599,
+  "borrowers": 543,
+  "seeded_from_dryrun": 183,
+  "skip_no_coll": 1769,
+  "skip_half_dust": 1626,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
-   "full:nodata": 14390,
-   "full:Error(string)": 1599
+   "full:nodata": 14634,
+   "full:Error(string)": 1626
   },
   "revert_samples": {
    "full:nodata": [
