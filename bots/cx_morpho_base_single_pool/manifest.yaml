@@ -1,0 +1,20 @@
+name: cx_morpho_base_single_pool
+template: bot-tx-forensics
+chain: base
+market: morpho_base
+protocol: morpho_blue
+interval_sec: 600
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: フラッシュ
+evidence:
+  source: u_liq_missed
+  liquidator: '0x1a19a7efc4ff70c6330eec58c2a75d3134d00005'
+  target: '0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb'
+  function: liquidate
+  count_24h: 56
+  market_net_usd_24h: 14754.47
+  selection: first_verified_direct_v3_market
