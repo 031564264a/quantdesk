@@ -1,0 +1,55 @@
+name: fb_liq_venus_bsc
+author: builder/fable-5.2
+type: liquidation            # 清算（Venus＝Compound v2 型、Liquidator 契約ごし。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # agents/templates/code/registry.json に、Liquidator 契約ごしの Compound v2 型の型は無い
+chain: bsc
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 毎日, counterpart: active, competition: いる（証拠 5 件はどれも同じブロック）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 の 24 時間）の comp2_bsc_0xfd5840・0x86ac39・0x3d5e26・0xeca881：
+  清算の取引の宛先はどれも契約 0x21b7d28b882772a1cfe633daee6f42ebb95dec4e（関数 0x4317ca01、送信者は毎回違う）、
+  LiquidateBorrow の liquidator はどれも Venus の Liquidator 契約 0x0870793286aada55d39ce7f82fb2766e8004cf43。5 件・プラスの合計 約 223 ドル・どれも同じブロック。
+  (1) 0x75c6bc407cffa31a2f7bf23ab0593edfbfb312d1233a5cb98f207acf47357fe3（ブロック 139697362）：Aave v3 0x6807dc923806fe8fd134338eabca509979a7e0cb の
+  フラッシュローン → 借入 0x55d398326f99059ff775485246999027b3197955（返済 約 1271.16）・担保の市場 0xf508fcd89b8bd15579dc79a6827cb4686a3592c8 →
+  集中流動性のプール 0x9f599f3d64a9d99ea21e68127bb6ce99f893da61 で換金。+132.07 ドル。
+  (2) 0xf62f32a09c36ca34ee3e5d05236992c0f6f00cec983b70d6a7250ee68c0c7c4e：+51.59 ドル（集中流動性のプール自身から借りる形）。
+  (3) 0x651ae18443039153caf3b4a6b75206720e341a9221359b44f4f9ecf4e22fa3c4：+35.41 ドル。
+  (4) 0x04869ae68c6a6b97c520b2a8c248ee110170c0840b160821611af19f0ec7c938：+3.21 ドル。(5) 0x7c61c662387425bf00c561871aff18f718b7d818f18f9cdb75ffffbb37938baa：+0.64 ドル。
+  notes/earners/bsc-0x08707932.md、notes/2026-12-17-1405-aikawa-research.md（共通の清算契約 0x4317ca01 は base・arbitrum・ink にもある。速さ勝負）。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。u_earner_verify の plausible_evented には入っていない。
+not_duplicate: >
+  Venus を自分で試算する単位は無い。ds_scout_liq_venus_bsc は他人の清算を数える scout（12-16 に停止。市場のアドレスの写し間違いもあった）。
+  fb_liq_aavefork_bsc_cb06 は Aave 型の別のプロトコル、fb_liq_moonwell_base は Base で vToken を直接清算する形（Venus では Comptroller が断る）。
+  本番 liq_flash_l2 の bsc は Aave v3 本家。
+simulates: >
+  VenusLiquidator.liquidate(src, vDebt, vColl, borrower, repay, route, minProfit)（live の Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。中身は「Morpho の flashLoan（だめなら Aave v3 の flashLoanSimple）で借りる →
+  Venus の Liquidator 契約の liquidateBorrow(vDebt, borrower, repay, vColl) → 取り分の vToken を redeem（ネイティブで届けば WBNB に包む）→
+  相手と同じ取引所の集中流動性プール直で借入の資産に替える → 返す」。戻り値の利益を Venus のオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  Liquidator 契約の関数が liquidateBorrow(address,address,uint256,address) で、取り分が vToken で呼び手に届くか（違えば sim_revert_protocol・LiquidateFailed）、
+  Comptroller に liquidatorContract()・closeFactorMantissa()・liquidationIncentiveMantissa() があるか（無ければ liquidator_check: unreadable・params.src: default と出る）、
+  VAI の借入がある借り手は先に VAI を清算させられるか（その借り手は sim_revert_protocol）、Morpho（bsc）に借入の資産の残高があるか（無ければ Aave v3 に回る）、
+  相手のプールの呼び戻しが uniswapV3SwapCallback か pancakeV3SwapCallback のどちらかか、中継の bsc が state override 付きの eth_call と
+  10 アドレス・2,000 ブロック幅の eth_getLogs を通すか。Comptroller のアドレスは記憶から書かず、証拠の市場の comptroller() から引く。
+expectation:
+  expected: "清算は 1 日 数件・1 件 0.6〜130 ドル。証拠はどれも同じブロックなので、60 秒おきでは lost_race が多いはず。先に見える回（won_race）が何割あるかを数字で出す。"
+  good_signs:
+    - "liquidator_check が match、markets が 20 以上、evidence_markets_match に 5 つ、venue_factories が 1 つ以上"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen（清算の取引の宛先が相手の契約）が増える"
+  bad_signs:
+    - "fail_kind に market_config_bad（Comptroller・Liquidator 契約が合わない）"
+    - "rpc_denied・rpc_range が毎回（ログが読めず借り手が増えない）"
+    - "revert_detail が LiquidateFailed・名前の無いリバートばかり（Liquidator 契約の想定違い・state override が通らない）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

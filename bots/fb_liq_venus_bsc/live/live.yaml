@@ -1,0 +1,14 @@
+# 12-17 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# bsc は本番の損失上限の表（オーナーだけが変える）の max_gas_gwei に無いので、オーナーが足すまでデプロイも送信も起きない。
+# 契約：VenusLiquidator（bots/fb_liq_moonwell_base/live/Contract.sol＝12-17 に Opus が確かめた CForkLiquidator を写し、
+# 清算の入口を Venus の Liquidator 契約ごしに変え、ネイティブの担保の扱いと pancakeV3SwapCallback を足したもの）。
+# まねた相手：bsc の契約 0x21b7d28b882772a1cfe633daee6f42ebb95dec4e（関数 0x4317ca01。フラッシュローン → Venus の Liquidator 契約
+# 0x0870793286aada55d39ce7f82fb2766e8004cf43 ごしの清算 → 集中流動性のプールで換金。証拠 0x75c6bc40…7fe3、+132.07 ドル）。
+# Morpho（手数料なし）か Aave v3 のフラッシュローンで借りて Liquidator.liquidateBorrow → 取り分の vToken を redeem → プール直で売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: VenusLiquidator
+chains: [bsc]
+# constructor(owner, morpho, aavePool, wnative, venusLiquidator) の 2 番目以降
+args_bsc: [0x8f73b65b4caaf64fba2af91cc5d4a2a1318e5d8c, 0x6807dc923806fe8fd134338eabca509979a7e0cb, 0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c, 0x0870793286aada55d39ce7f82fb2766e8004cf43]
