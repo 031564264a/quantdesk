@@ -483,4 +483,10 @@ def serve(cfg: dict):
             pass
 
     print(f"rpc relay on http://{host}:{port}/<lane>/<chain>  (GET / for stats)")
-    ThreadingHTTPServer((host, int(port)), H).serve_forever()
+    class Server(ThreadingHTTPServer):
+        # 12-18 07:15：既定の待ち行列は 5 本。bot が同時に何十本も問い合わせると、あふれた分が「Connection reset by peer」になり、
+        # paper の単位で rpc_denied が 1 日数百回（fb_liq_aave2_polygon 796・fb_hold_comp2_sei 530 など）、本番でも約 4% 出ていた
+        request_queue_size = 512
+        daemon_threads = True
+
+    Server((host, int(port)), H).serve_forever()

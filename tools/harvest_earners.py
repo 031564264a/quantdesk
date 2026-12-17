@@ -48,7 +48,8 @@ def harvest(write=True):
     ed = ROOT / "notes" / "earners"
     ed.mkdir(parents=True, exist_ok=True)
     n = 0
-    for unit, v in board().items():
+    done = set()
+    for unit, v in sorted(board().items()):
         if not unit.startswith(("ds_scout_", "u_scout_")) or not isinstance(v, dict):
             continue
         for e in (v.get("latest") or {}).get("earners", []):
@@ -59,6 +60,9 @@ def harvest(write=True):
             if not re.fullmatch(r"0x[0-9a-f]{40}", addr) or not chain:
                 continue
             f = ed / f"{chain}-{addr[:10]}.md"
+            if f in done:
+                continue        # 12-18 07:15：同じ相手を複数の scout が出すと、1 回の中で上書きし合い、時刻だけ変わったコミットが 15 分ごとに出ていた
+            done.add(f)
             new = body(unit, chain, addr, e)
             old = f.read_text() if f.exists() else ""
             same = re.sub(r"、[0-9: -]+JST 更新", "", old) == re.sub(r"、[0-9: -]+JST 更新", "", new)

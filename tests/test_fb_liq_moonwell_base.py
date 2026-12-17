@@ -554,3 +554,16 @@ def test_redeem_code_and_heavy_and_exclude():
            {"m": "0xb", "bal": 500 * 10 ** 18, "borrow": 0, "rate": 10 ** 18, "price": 10 ** 18}]
     assert u.pick_pair(pos, 10 ** 18 // 2, 11 * 10 ** 17)["m_coll"] == "0xa"
     assert u.pick_pair(pos, 10 ** 18 // 2, 11 * 10 ** 17, exclude={"0xa"})["m_coll"] == "0xb"
+
+
+def test_pick_pair_caps_by_market_cash():
+    E = 10 ** 18
+    pos = [{"m": "0xd", "bal": 0, "borrow": 100 * E, "rate": E, "price": E},
+           {"m": "0xa", "bal": 1000 * E, "borrow": 0, "rate": E, "price": E, "cash": 2 * E},      # 担保は多いが現金 2 しかない
+           {"m": "0xb", "bal": 30 * E, "borrow": 0, "rate": E, "price": E, "cash": 500 * E}]
+    pr = u.pick_pair(pos, E // 2, 11 * E // 10)
+    assert pr["m_coll"] == "0xb"                                   # 引き出せる方を選ぶ
+    assert pr["repay_usd"] <= 30 * 0.98 / 1.1 + 1e-6
+    pos[2]["cash"] = E // 10
+    pr = u.pick_pair(pos, E // 2, 11 * E // 10)
+    assert pr["repay_usd"] <= 2 * 0.98 / 1.1 + 1e-6               # どちらも現金が少ない → 返済を現金に合わせて小さく

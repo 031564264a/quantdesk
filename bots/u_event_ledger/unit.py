@@ -117,6 +117,16 @@ def db():
     if "who" not in [r[1] for r in c.execute("PRAGMA table_info(ev)")]:
         c.execute("ALTER TABLE ev ADD COLUMN who TEXT")
     c.execute("CREATE INDEX IF NOT EXISTS ev_who ON ev(chain, who)")
+    # 12-18 07:20：フラッシュローンは 2.5 時間で 19 万行（1 日 160 万行・240MB 相当）になり、ディスクと集計が重くなっていた。
+    # 1 件ずつではなく「チェーン・借り手・日・貸し手」ごとの回数と証拠の取引 1 件にまとめる
+    c.execute("CREATE TABLE IF NOT EXISTS flash(chain TEXT, who TEXT, day INTEGER, sig TEXT, n INTEGER, tx TEXT, first INTEGER, last INTEGER,"
+              " PRIMARY KEY(chain, who, day, sig))")
+    if c.execute("SELECT 1 FROM ev WHERE who IS NOT NULL LIMIT 1").fetchone():
+        c.execute("INSERT INTO flash SELECT chain, who, ts / 86400, sig, COUNT(*), MAX(tx), MIN(ts), MAX(ts) FROM ev WHERE who IS NOT NULL "
+                  "GROUP BY chain, who, ts / 86400, sig ON CONFLICT(chain, who, day, sig) DO UPDATE SET n = n + excluded.n")
+        c.execute("DELETE FROM ev WHERE who IS NOT NULL")
+        c.commit()
+        c.execute("VACUUM")
     c.execute("CREATE TABLE IF NOT EXISTS txs(chain TEXT, tx TEXT, frm TEXT, dst TEXT, PRIMARY KEY(chain, tx))")
     return c
 
@@ -132,19 +142,23 @@ def head_info(chain, meta):
     return head, m["bs"]
 
 
-def scan(chain, frm, to, c=None):
+RARE = [tp for tp, v in TOPIC.items() if v[1] != "flash"]
+
+
+def scan(chain, frm, to, c=None, topics=None):
     """[frm, to] の全署名のログ。範囲が大きすぎて断られたら例外（呼び出し側が chunk を半分にする）。
     署名を OR でまとめた 1 回の問い合わせは 23 倍速いが、正しく扱わない提供元がある（12-16、Base で 0 件）。
     そこでチェーンごとに 1 度、署名ごとの結果と件数を見比べ、合っていたチェーンだけ OR を使う（c["or"]）。"""
     c = c if c is not None else {}
+    topics = topics or list(TOPIC)
     if c.get("or") is True:
-        return rpc(chain, "eth_getLogs", [{"topics": [list(TOPIC)], "fromBlock": hex(frm), "toBlock": hex(to)}])
+        return rpc(chain, "eth_getLogs", [{"topics": [topics], "fromBlock": hex(frm), "toBlock": hex(to)}])
     out = []
-    for topic in TOPIC:
+    for topic in topics:
         out += rpc(chain, "eth_getLogs", [{"topics": [topic], "fromBlock": hex(frm), "toBlock": hex(to)}])
     if out and c.get("or") is None:
         try:
-            got = rpc(chain, "eth_getLogs", [{"topics": [list(TOPIC)], "fromBlock": hex(frm), "toBlock": hex(to)}])
+            got = rpc(chain, "eth_getLogs", [{"topics": [topics], "fromBlock": hex(frm), "toBlock": hex(to)}])
             c["or"] = len(got) == len(out)
         except Exception:  # noqa: BLE001
             c["or"] = False
@@ -160,9 +174,15 @@ def store(con, chain, logs, head, bs, now):
         blk = int(lg["blockNumber"], 16)
         ts = int(now - (head - blk) * bs)
         tps = lg.get("topics") or []
-        who = ("0x" + tps[1][-40:]).lower() if t[1] == "flash" and len(tps) > 1 else None
-        cur = con.execute("INSERT OR IGNORE INTO ev(chain, addr, sig, block, ts, tx, li, who) VALUES(?,?,?,?,?,?,?,?)",
-                          (chain, lg["address"].lower(), t[0], blk, ts, lg["transactionHash"], int(lg.get("logIndex", "0x0"), 16), who))
+        if t[1] == "flash":
+            if len(tps) > 1:
+                con.execute("INSERT INTO flash VALUES(?,?,?,?,1,?,?,?) ON CONFLICT(chain, who, day, sig) DO UPDATE SET "
+                            "n = n + 1, tx = excluded.tx, first = MIN(first, excluded.first), last = MAX(last, excluded.last)",
+                            (chain, ("0x" + tps[1][-40:]).lower(), ts // 86400, t[0], lg["transactionHash"], ts, ts))
+                n += 1
+            continue
+        cur = con.execute("INSERT OR IGNORE INTO ev(chain, addr, sig, block, ts, tx, li) VALUES(?,?,?,?,?,?,?)",
+                          (chain, lg["address"].lower(), t[0], blk, ts, lg["transactionHash"], int(lg.get("logIndex", "0x0"), 16)))
         n += cur.rowcount
     return n
 
@@ -183,7 +203,7 @@ def advance(con, chain, cur, meta, now, res):
             c["hi"] = to + 1
         if c["lo"] > floor and c["lo"] > 1:                # 後ろへ（過去の蓄積）
             frm = max(floor, 1, c["lo"] - chunk)
-            res["new"] += store(con, chain, scan(chain, frm, c["lo"] - 1, c), head, bs, now)
+            res["new"] += store(con, chain, scan(chain, frm, c["lo"] - 1, c, RARE), head, bs, now)   # 過去へは清算などの珍しいイベントだけ（フラッシュは量が多く範囲が縮むため）
             res["blocks"] += c["lo"] - frm
             c["lo"] = frm
         c["chunk"] = min(CHUNK_MAX, chunk * 2)
@@ -200,7 +220,7 @@ def advance(con, chain, cur, meta, now, res):
 def enrich(con, deadline):
     """送り主をまだ調べていない取引を、標本の少ない契約から調べる。"""
     rows = con.execute(
-        "SELECT e.chain, e.tx FROM ev e LEFT JOIN txs t ON t.chain=e.chain AND t.tx=e.tx WHERE t.tx IS NULL AND e.who IS NULL AND "
+        "SELECT e.chain, e.tx FROM ev e LEFT JOIN txs t ON t.chain=e.chain AND t.tx=e.tx WHERE t.tx IS NULL AND "
         "(SELECT COUNT(*) FROM ev e2 JOIN txs t2 ON t2.chain=e2.chain AND t2.tx=e2.tx "
         " WHERE e2.chain=e.chain AND e2.addr=e.addr AND e2.sig=e.sig) < ? GROUP BY e.chain, e.tx ORDER BY e.ts DESC LIMIT ?",
         (ENRICH_PER_SOURCE, ENRICH_PER_STEP)).fetchall()
@@ -222,7 +242,7 @@ def export(con, now):
     """契約ごとの集計。並びは「7 日の回数が多く、送り主が少ない」順（＝速さ勝負でなく、まねしやすい候補が上）。"""
     out = []
     q = ("SELECT chain, addr, sig, COUNT(*), SUM(ts > ?), SUM(ts > ?), MIN(ts), MAX(ts), COUNT(DISTINCT ts / 86400) "
-         "FROM ev WHERE who IS NULL GROUP BY chain, addr, sig")
+         "FROM ev GROUP BY chain, addr, sig")
     for chain, addr, sig, n, n7, n1, t0, t1, days in con.execute(q, (now - 7 * 86400, now - 86400)).fetchall():
         acts = con.execute("SELECT t.frm, t.dst, COUNT(*), MAX(e.tx) FROM ev e JOIN txs t ON t.chain=e.chain AND t.tx=e.tx "
                            "WHERE e.chain=? AND e.addr=? AND e.sig=? AND t.frm<>'' GROUP BY t.frm ORDER BY 3 DESC", (chain, addr, sig)).fetchall()
@@ -240,12 +260,13 @@ def export(con, now):
     total = sum(by_sig.values())
     # フラッシュローンの借り手（＝1 取引で稼ぐ bot）の名簿。動いている日数が多く、回数が中くらいのものがまねやすい
     fl = []
-    fq = ("SELECT chain, who, COUNT(*), SUM(ts > ?), SUM(ts > ?), COUNT(DISTINCT ts / 86400), COUNT(DISTINCT addr), MAX(tx), MIN(ts), MAX(ts), "
-          "GROUP_CONCAT(DISTINCT sig) FROM ev WHERE who IS NOT NULL GROUP BY chain, who ORDER BY 4 DESC LIMIT ?")
-    for chain, who, n, n7, n1, days, lenders, tx, t0, t1, sigs in con.execute(fq, (now - 7 * 86400, now - 86400, FLASH_TOP)).fetchall():
+    fq = ("SELECT chain, who, SUM(n), SUM(CASE WHEN day >= ? THEN n ELSE 0 END), SUM(CASE WHEN day >= ? THEN n ELSE 0 END), "
+          "COUNT(DISTINCT day), COUNT(DISTINCT sig), MAX(tx), MIN(first), MAX(last), GROUP_CONCAT(DISTINCT sig) FROM flash "
+          "GROUP BY chain, who ORDER BY 4 DESC LIMIT ?")
+    for chain, who, n, n7, n1, days, lenders, tx, t0, t1, sigs in con.execute(fq, ((now - 7 * 86400) // 86400, now // 86400, FLASH_TOP)).fetchall():
         fl.append({"chain": chain, "borrower": who, "n": n, "n_7d": n7 or 0, "n_24h": n1 or 0, "active_days": days, "lenders": lenders,
                    "via": sigs, "tx": tx, "first": t0, "last": t1})
-    n_fl = con.execute("SELECT COUNT(*), COUNT(DISTINCT chain || who) FROM ev WHERE who IS NOT NULL").fetchone()
+    n_fl = con.execute("SELECT COALESCE(SUM(n), 0), COUNT(DISTINCT chain || who) FROM flash").fetchone()
     rep = {"flash_events": n_fl[0], "flash_borrowers_total": n_fl[1], "flash_borrowers": fl, "updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "events": total, "sources": len(out),
            "chains_with_events": len(by_chain), "by_sig": by_sig, "by_chain": dict(sorted(by_chain.items(), key=lambda x: -x[1])),
            "top": out[:EXPORT_TOP]}
@@ -268,7 +289,7 @@ def step(state):
     todo = (pri[ps:] + pri[:ps])[:PRIORITY_PER_STEP] + (rest[rs:] + rest[:rs])[:CHAINS_PER_STEP - PRIORITY_PER_STEP]
     todo = list(dict.fromkeys(todo))
     for i, chain in enumerate(todo):
-        if time.time() - t0 > STEP_BUDGET_SEC * 0.7:
+        if time.time() - t0 > STEP_BUDGET_SEC * 0.55:      # 残りは送り主の確認に回す（12-18：送り主の分かった契約が 393 中 103）
             break
         try:
             advance(con, chain, cur, meta, now, res)

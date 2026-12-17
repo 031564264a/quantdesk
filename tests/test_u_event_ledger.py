@@ -110,3 +110,18 @@ def test_flash_borrowers_from_topic(tmp_path, monkeypatch):
     rep = json.loads((tmp_path / "export.json").read_text())
     assert out["flash_events"] == 1 and rep["flash_borrowers"][0]["borrower"] == "0x" + "b0" * 20
     assert rep["flash_borrowers"][0]["via"] == "flash_morpho" and rep["sources"] == 0
+
+
+def test_migrates_flash_rows_to_aggregate(tmp_path, monkeypatch):
+    import sqlite3
+    monkeypatch.setattr(u, "DB", tmp_path / "old.db")
+    c = sqlite3.connect(tmp_path / "old.db")
+    c.execute("CREATE TABLE ev(chain TEXT, addr TEXT, sig TEXT, block INTEGER, ts INTEGER, tx TEXT, li INTEGER, who TEXT, PRIMARY KEY(chain, tx, li))")
+    for i in range(5):
+        c.execute("INSERT INTO ev VALUES('gnosis','0xl','flash_aave_v3',?,?,?,0,'0xbot')", (i, 86400 * 100 + i, f"0x{i}"))
+    c.execute("INSERT INTO ev VALUES('base','0xp','aave',1,1,'0xliq',0,NULL)")
+    c.commit()
+    c.close()
+    con = u.db()
+    assert con.execute("SELECT COUNT(*) FROM ev").fetchone()[0] == 1
+    assert con.execute("SELECT chain, who, day, n FROM flash").fetchall() == [("gnosis", "0xbot", 100, 5)]

@@ -104,6 +104,7 @@ S_ORACLE = sel("oracle()")
 S_LIQUIDITY = sel("getAccountLiquidity(address)")
 S_ASSETS = sel("getAssetsIn(address)")
 S_SNAP = sel("getAccountSnapshot(address)")
+S_CASH = sel("getCash()")   # 12-18 07:20：担保の市場に残っている現金（引き出せる上限）
 S_UNDERLYING = sel("underlying()")
 S_COMPTROLLER = sel("comptroller()")
 S_PRICE = sel("getUnderlyingPrice(address)")
@@ -242,8 +243,14 @@ def pick_pair(positions, close_factor, incentive, exclude=()):
     if not debts or not colls:
         return None
     d = max(debts, key=lambda p: usd(p["borrow"], p["price"]))
-    c = max(colls, key=lambda p: usd(p["bal"] * p["rate"] // 10 ** 18, p["price"]))
-    coll_usd = usd(c["bal"] * c["rate"] // 10 ** 18, c["price"])
+    # 12-18 07:20：取れる担保は「借り手の担保」と「その市場に残っている現金」の小さい方まで。
+    # 現金を超えると担保の引き出しで取り消される（RedeemFailed:14＝現金不足。Base の 4 市場で 960 回）。
+    # 持ち続ける形にはしない（売れない・評価が違って損をする、を避ける）。
+    def takeable(p):
+        v = usd(p["bal"] * p["rate"] // 10 ** 18, p["price"])
+        return min(v, usd(p["cash"], p["price"])) if "cash" in p else v
+    c = max(colls, key=takeable)
+    coll_usd = takeable(c)
     repay = d["borrow"] * close_factor // 10 ** 18
     cap_usd = coll_usd * 0.98 * 1e18 / max(incentive, 10 ** 18)
     if usd(repay, d["price"]) > cap_usd:
@@ -435,7 +442,8 @@ def positions_of(state, borrower):
     ret = call(COMPTROLLER, S_ASSETS + addr_word(borrower))
     ms = [m.lower() for m in decode(["address[]"], ret)[0] if m.lower() in state["markets"]]
     res = multicall([(m, S_SNAP + addr_word(borrower)) for m in ms]
-                    + [(state["oracle"], S_PRICE + addr_word(m)) for m in ms])
+                    + [(state["oracle"], S_PRICE + addr_word(m)) for m in ms]
+                    + [(m, S_CASH) for m in ms])
     out = []
     for i, m in enumerate(ms):
         oks, rs = res[i]
@@ -445,7 +453,11 @@ def positions_of(state, borrower):
         err, bal, borrow, rate = decode(["uint256", "uint256", "uint256", "uint256"], rs[:128])
         if err != 0:
             continue
-        out.append({"m": m, "bal": bal, "borrow": borrow, "rate": rate, "price": int.from_bytes(rp[:32], "big")})
+        okc, rc = res[2 * len(ms) + i]
+        p = {"m": m, "bal": bal, "borrow": borrow, "rate": rate, "price": int.from_bytes(rp[:32], "big")}
+        if okc and len(rc) >= 32:
+            p["cash"] = int.from_bytes(rc[:32], "big")
+        out.append(p)
     return out
 
 
