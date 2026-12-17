@@ -1,5 +1,5 @@
 {
- "updated": 1797525911,
+ "updated": 1797526811,
  "cards": [
   {
    "id": "liq_morpho:morpho_base",
@@ -1176,7 +1176,7 @@
    "market": "comp2_base_0xedc817",
    "pool": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
    "wnative": null,
-   "count_24h": 142,
+   "count_24h": 141,
    "net_pos_usd": 12.39,
    "n_liquidators": 11,
    "slow_share": 0.87,
@@ -1580,7 +1580,7 @@
   {
    "id": "liq_aave_fork:aave_auto_bsc_0xcb0620",
    "template": "liq_aave_fork",
-   "status": "blocked",
+   "status": "ready",
    "chain": "bsc",
    "market": "aave_auto_bsc_0xcb0620",
    "pool": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
@@ -1676,7 +1676,7 @@
    ],
    "attempts": {
     "skip": 0,
-    "rejected": 2,
+    "rejected": 1,
     "pushed": 0,
     "last": [
      "\u8a3c\u62e0\u306e\u6e05\u7b97\u3092\u76f4\u524d\u306e\u30d6\u30ed\u30c3\u30af\u3067\u518d\u73fe\u3067\u304d\u306a\u3044\uff08\u5168\u90e8\u30ea\u30d0\u30fc\u30c8\uff09"
@@ -1867,7 +1867,7 @@
     "skip": 0,
     "rejected": 0,
     "pushed": 0,
-    "last": "codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.\nERROR: You\u2019ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor"
+    "last": "HTTP 401"
    },
    "routes": {
     "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d": {
@@ -2613,88 +2613,6 @@
         "0x4200000000000000000000000000000000000006": "310118077741684"
        },
        "selector": "0xf7da5328"
-      }
-     ]
-    }
-   },
-   "live_allowed": false
-  },
-  {
-   "id": "liq_aave_fork:aave_auto_linea_0xc6ff96",
-   "template": "liq_aave_fork",
-   "status": "blocked",
-   "chain": "linea",
-   "market": "aave_auto_linea_0xc6ff96",
-   "pool": "0xc6ff96aefd1cc757d56e1e8dcc4633dd7aa5222d",
-   "wnative": null,
-   "count_24h": 1,
-   "net_pos_usd": 0.01,
-   "n_liquidators": 1,
-   "slow_share": 1.0,
-   "liquidators": [
-    "0x2ac721a69082d753db54e3229d82df7619fd1a03"
-   ],
-   "evidence": [
-    {
-     "tx": "0xb7b0cc4537f3d5510014e9e5961982037500250caaf16e0b376eed5b0fdc4137",
-     "block": 32910881,
-     "liquidator": "0x2ac721a69082d753db54e3229d82df7619fd1a03",
-     "sender": "0x57ede808cc63d220fb6d352edb6966f76baf5faf",
-     "user": "0x250302de8c3a0443dffc8e25f5d5d276ff5cde7f",
-     "coll": "0xacb54d07ca167934f57f829bee2cc665e1a5ebef",
-     "debt": "0xacb54d07ca167934f57f829bee2cc665e1a5ebef",
-     "debt_amt": "80271162749197259658909",
-     "net_usd": 0.0058,
-     "bucket": ">300s",
-     "market_id": null,
-     "c_coll": null,
-     "route": {
-      "contract": "0x2ac721a69082d753db54e3229d82df7619fd1a03",
-      "flash": [
-       {
-        "by": "uniswap_v3",
-        "lender": "0x1b9ae3f393a3390a0bac6aba1a59f6b6c87244fe"
-       }
-      ],
-      "swaps": [],
-      "kept": {
-       "0xacb54d07ca167934f57f829bee2cc665e1a5ebef": "7197674327824638087514"
-      },
-      "selector": "0x00000000"
-     }
-    }
-   ],
-   "attempts": {
-    "skip": 2,
-    "rejected": 0,
-    "pushed": 0,
-    "last": "\u30ab\u30fc\u30c9\u306ewnative\u304cnull\u3067\u5fc5\u9808\u306e\u30a2\u30c9\u30ec\u30b9\u304c\u6b20\u3051\u3066\u304a\u308a\u3001\u63d0\u793a\u3055\u308c\u305f\u516c\u5f0f\u914d\u7f6e\u4e00\u89a7\u306b\u3082Linea\u306eSwapRouter02\u304c\u306a\u3044\u305f\u3081\u3001\u8a2d\u5b9a\u3092\u78ba\u5b9a\u3067\u304d\u307e\u305b\u3093\u3002"
-   },
-   "routes": {
-    "0x2ac721a69082d753db54e3229d82df7619fd1a03": {
-     "n": 1,
-     "contract": "0x2ac721a69082d753db54e3229d82df7619fd1a03",
-     "selector": "0x00000000",
-     "flash": {
-      "uniswap_v3": 1
-     },
-     "pools": {},
-     "examples": [
-      {
-       "tx": "0xb7b0cc4537f3d5510014e9e5961982037500250caaf16e0b376eed5b0fdc4137",
-       "net_usd": 0.0058,
-       "contract": "0x2ac721a69082d753db54e3229d82df7619fd1a03",
-       "flash": [
-        {
-         "by": "uniswap_v3",
-         "lender": "0x1b9ae3f393a3390a0bac6aba1a59f6b6c87244fe"
-        }
-       ],
-       "swaps": [],
-       "kept": {
-        "0xacb54d07ca167934f57f829bee2cc665e1a5ebef": "7197674327824638087514"
-       },
-       "selector": "0x00000000"
       }
      ]
     }
