@@ -1,4 +1,4 @@
-# arbitrum 0x8fcc48751905c01cb7ddcc7a0c3d491389805ba8（scout: ds_scout_earners_arbitrum_optimism、2026-12-18 03:15 JST 更新）
+# arbitrum 0x8fcc48751905c01cb7ddcc7a0c3d491389805ba8（scout: ds_scout_earners_arbitrum_optimism、2026-12-18 03:30 JST 更新）
 
 - 手口：selector 0x3593564c（receipt の ERC20 純増×llama 実価格 − 実測ガス。two-sided のみ）（呼び出し先 0xa51afafe0263b40edaef0df8781ea9aa03e381a3）
 - 直近24時間：11 回、推定利益 0.5105 ドル、平均ガス代 0.005654 ドル
