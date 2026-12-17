@@ -1,4 +1,4 @@
-# STATUS（12-18 00:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-18 01:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -10,8 +10,8 @@
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
 - liq_flash_l2：候補 6426・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 1323・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 22851・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 1357・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 22874・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-18 00:32 openrouter:google error liq_aave_fork:aave_auto_mantle_0xd9a413
-- card 12-18 00:33 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x7c9c6f
-- card 12-18 00:33 openrouter:google error liq_aave_fork:aave_auto_mantle_0x7c9c6f
-- codex 12-17 23:15  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
+- card 12-18 00:52 openrouter:google error liq_aave_fork:aave_auto_soneium_0x3c3987
+- card 12-18 00:59 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x5757b1
+- card 12-18 00:59 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
 - codex 12-17 23:46  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
 - codex 12-18 00:17  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
-- free 12-18 00:33 openrouter:google HTTP 401 
-- free 12-18 00:33 openrouter:google cardfill: HTTP 401 
-- free 12-18 00:34 openrouter:google no_card 
+- codex 12-18 00:48  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
+- free 12-18 00:59 openrouter:google HTTP 401 
+- free 12-18 00:59 openrouter:google cardfill: HTTP 401 
+- free 12-18 01:00 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P57 Opus の cx_ への直し指示が実行されない（cx_scroll の errors 9→13、同じエラーのまま）（fixing 05:20）
