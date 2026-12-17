@@ -1,12 +1,12 @@
 {
- "checked_at": "2026-12-18 07:01 JST",
+ "checked_at": "2026-12-18 07:31 JST",
  "results": [
   {
    "chain": "arbitrum",
    "user": "0x9647793d5f9917098c66e7f629e28469f44cb9af",
-   "hf": 0.9715,
-   "collateral_usd": 1135.39877753,
-   "debt_usd": 981.7303141,
+   "hf": 0.9601,
+   "collateral_usd": 1121.93305977,
+   "debt_usd": 981.5381284,
    "assets": [
     {
      "symbol": "WETH",
@@ -15,8 +15,8 @@
      "borrowing": false,
      "supplied": 0.76242,
      "borrowed": 0.0,
-     "price_usd": 1489.20417507,
-     "supplied_usd": 1135.4,
+     "price_usd": 1471.54159902,
+     "supplied_usd": 1121.93,
      "borrowed_usd": 0.0,
      "ltv": 0.81,
      "liq_threshold": 0.84,
@@ -32,9 +32,9 @@
      "borrowing": true,
      "supplied": 0.0,
      "borrowed": 915.17,
-     "price_usd": 1.07273,
+     "price_usd": 1.07252,
      "supplied_usd": 0.0,
-     "borrowed_usd": 981.73,
+     "borrowed_usd": 981.54,
      "ltv": 0.0,
      "liq_threshold": 0.67,
      "liq_bonus": 0.07499999999999996,
@@ -47,13 +47,57 @@
    "seize_asset": "WETH",
    "repay_asset": "EURS",
    "real_bonus": 0.050000000000000044,
-   "max_repay_usd": 490.87,
+   "max_repay_usd": 490.77,
    "gross_bonus_usd": 24.54
   },
   {
    "chain": "polygon",
    "user": "0x3360b113c0228c3c57954efac9a25476e2e1c0ff",
-   "error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+   "hf": 0.0068,
+   "collateral_usd": 8194.06058539,
+   "debt_usd": 602.93614895,
+   "assets": [
+    {
+     "symbol": "USDT0",
+     "asset": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+     "collateral_enabled": false,
+     "borrowing": true,
+     "supplied": 0.0,
+     "borrowed": 603.956834,
+     "price_usd": 0.99831,
+     "supplied_usd": 0.0,
+     "borrowed_usd": 602.94,
+     "ltv": 0.0,
+     "liq_threshold": 0.78,
+     "liq_bonus": 0.050000000000000044,
+     "active": true,
+     "frozen": false,
+     "paused": false
+    },
+    {
+     "symbol": "DPI",
+     "asset": "0x85955046df4668e1dd369d2de9f3aeb98dd2a369",
+     "collateral_enabled": true,
+     "borrowing": false,
+     "supplied": 80.333928,
+     "borrowed": 0.0,
+     "price_usd": 102.0,
+     "supplied_usd": 8194.06,
+     "borrowed_usd": 0.0,
+     "ltv": 0.0,
+     "liq_threshold": 0.0005,
+     "liq_bonus": 0.10000000000000009,
+     "active": true,
+     "frozen": true,
+     "paused": false
+    }
+   ],
+   "liquidatable_now": true,
+   "seize_asset": "DPI",
+   "repay_asset": "USDT0",
+   "real_bonus": 0.10000000000000009,
+   "max_repay_usd": 602.94,
+   "gross_bonus_usd": 60.29
   }
  ]
 }
