@@ -1,4 +1,4 @@
-# STATUS（12-17 21:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 21:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 6370・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 829・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 22489・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 6386・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 865・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 22517・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -33,25 +33,25 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-17 20:58 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x5757b1
-- card 12-17 20:58 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
-- card 12-17 21:01 auto pushed liq_aave_fork:aave_auto_optimism_0x801e0
-- codex 12-17 19:44  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:07 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
+- card 12-17 21:21 openrouter:google error liq_aave_fork:aave_auto_soneium_0x3c3987
+- card 12-17 21:28 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x5757b1
+- card 12-17 21:28 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
 - codex 12-17 20:15  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:07 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 20:46  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:07 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
-- free 12-17 20:58 openrouter:google HTTP 401 
-- free 12-17 20:58 openrouter:google cardfill: HTTP 401 
-- free 12-17 20:59 openrouter:google no_card 
+- codex 12-17 21:17  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:07 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
+- free 12-17 21:28 openrouter:google HTTP 401 
+- free 12-17 21:28 openrouter:google cardfill: HTTP 401 
+- free 12-17 21:29 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
+- P56 本番用 liq_morpho_base の試し打ちが 55 分で 2 ブロックしか進まない（blocks 8,824→8,826、sim_r（fixing 12-16）
 - P57 Opus の cx_ への直し指示が実行されない（cx_scroll の errors 9→13、同じエラーのまま）（fixing 05:20）
 - P58 作り手が 2 つとも止まっている：DeepSeek（手元 LLM）は 12-15 21:31 から文脈超過（30,656/24,576 トー（open（オーナー））
 - P58 本番が古いコードのまま・見張りが少ない・RPC の接続切れに誰も気づかない（12-17 00:00〜02:30）（fixing）
-- P61 live レーンの断りが続く（denied live 1,492→2,293、30 分で +801＝live 呼び出しの約 7%）。本番 l（fixing）
-- P62 paper の hyperevm の断り 345（paper で最多）→ fb_liq_hyperlend_hyperevm errors （open）
+- P62 paper の hyperevm の断り 345（paper で最多）→ fb_liq_hyperlend_hyperevm errors （fixing）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 35 / notes の全ページ 3370
+- 渡したページ 35 / notes の全ページ 3373
