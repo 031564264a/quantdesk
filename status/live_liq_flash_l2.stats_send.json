@@ -1,6 +1,6 @@
 {
  "base": {
-  "blocks": 200730,
+  "blocks": 201200,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,43 +9,44 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 110,
+  "errors": 112,
   "sim_best_net_usd": null,
-  "borrowers": 1369,
+  "borrowers": 247,
   "watching": 187,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane live\"}",
-  "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
   "graph": "no_key:unset",
   "contract_outdated": false,
-  "seeded_from_dryrun": 186
+  "seeded_from_dryrun": 15,
+  "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError"
  },
- "updated": 1797487185,
+ "updated": 1797488100,
  "mode": "send",
  "loss_today_usd": 0.0,
  "polygon": {
-  "blocks": 16463,
-  "candidates": 1991,
+  "blocks": 16744,
+  "candidates": 2049,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 22390,
-  "skipped": 591,
+  "sim_revert": 22844,
+  "skipped": 620,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 22,
+  "errors": 24,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "{\"code\": -32011, \"message\": \"block reference is outside the public history window; get a free API key ($3 free credit / 30M CU + extended history) at https://bl",
   "watching": 116,
-  "last_error": "{\"code\": -32603, \"message\": \"context canceled\"}",
-  "seeded_from_dryrun": 116,
-  "borrowers": 162,
-  "skip_half_dust": 1400,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conn",
+  "seeded_from_dryrun": 25,
+  "borrowers": 116,
+  "skip_half_dust": 1429,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
-   "full:nodata": 19965,
-   "full:Error(string)": 2425
+   "full:nodata": 20369,
+   "full:Error(string)": 2475
   },
   "revert_samples": {
    "full:nodata": [
@@ -75,33 +76,34 @@
     }
    ]
   },
-  "skip_no_coll": 591
+  "skip_no_coll": 620,
+  "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionEr"
  },
  "arbitrum": {
-  "blocks": 25631,
-  "candidates": 2777,
+  "blocks": 26065,
+  "candidates": 2833,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 13170,
-  "skipped": 1460,
+  "sim_revert": 13450,
+  "skipped": 1488,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 1,
+  "errors": 3,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "\"method_not_supported\"",
   "watching": 183,
-  "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
-  "borrowers": 912,
-  "seeded_from_dryrun": 183,
-  "skip_no_coll": 1460,
-  "skip_half_dust": 1317,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
+  "borrowers": 183,
+  "seeded_from_dryrun": 20,
+  "skip_no_coll": 1488,
+  "skip_half_dust": 1345,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
-   "full:nodata": 11853,
-   "full:Error(string)": 1317
+   "full:nodata": 12105,
+   "full:Error(string)": 1345
   },
   "revert_samples": {
    "full:nodata": [
@@ -130,6 +132,7 @@
      "fee": "direct:10000"
     }
    ]
-  }
+  },
+  "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/arbitrum (Caused by NewConnectionE"
  }
 }
