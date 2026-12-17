@@ -1,4 +1,4 @@
-# STATUS（12-18 05:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-18 06:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -10,8 +10,8 @@
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
 - liq_flash_l2：候補 6446・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 1879・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 23370・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 1889・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 23393・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -19,8 +19,8 @@
 - 型×チェーンで機会 0（止める候補）：arb:ink, scout:multi, scout:base, scout:arbitrum, scout:polygon, scout:ethereum, scout:linea, scout:bsc, scout:sonic, scout:avalanche, repeat_call:multi, copy:bsc
 
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
-- comp2_base_0x628ff6：点数 5.287・24h 10 件・純益 28.84 ドル・清算者 6・遅い割合 1.0
-- comp2_base_0xedc817：点数 1.792・24h 117 件・純益 11.56 ドル・清算者 6・遅い割合 0.83
+- comp2_base_0x628ff6：点数 4.538・24h 11 件・純益 28.88 ドル・清算者 7・遅い割合 1.0
+- comp2_base_0xedc817：点数 1.77・24h 116 件・純益 11.42 ドル・清算者 6・遅い割合 0.83
 - aave_auto_manta_0x2f9bb7：点数 0.605・24h 2 件・純益 0.55 ドル・清算者 1・遅い割合 1.0
 - aave_auto_bsc_0xcb0620：点数 0.445・24h 3 件・純益 13.35 ドル・清算者 3・遅い割合 0.0
 - morpho_ethereum：点数 0.279・24h 2 件・純益 5.58 ドル・清算者 2・遅い割合 0.0
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-18 05:37 openrouter:google error liq_aave_fork:aave_auto_mantle_0xd9a413
-- card 12-18 05:39 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x7c9c6f
-- card 12-18 05:39 openrouter:google error liq_aave_fork:aave_auto_mantle_0x7c9c6f
-- codex 12-18 04:25  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
+- card 12-18 05:49 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
+- card 12-18 05:53 openrouter:google claimed liq_aave_fork:aave_auto_soneium_0x3c3987
+- card 12-18 05:53 openrouter:google error liq_aave_fork:aave_auto_soneium_0x3c3987
 - codex 12-18 04:56  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
 - codex 12-18 05:27  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
-- free 12-18 05:39 openrouter:google HTTP 401 
-- free 12-18 05:39 openrouter:google cardfill: HTTP 401 
-- free 12-18 05:40 openrouter:google no_card 
+- codex 12-18 05:58  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
+- free 12-18 05:53 openrouter:google HTTP 401 
+- free 12-18 05:53 openrouter:google cardfill: HTTP 401 
+- free 12-18 05:54 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P55 ログ窓の上限で読めない：cx_eth_liquidator_unwind（2/2 回「log query range must not ex（open 12-16 0）
