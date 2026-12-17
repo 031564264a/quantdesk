@@ -137,6 +137,10 @@ def holdings(eth_usd):
         row.update(token_info(h.get("collateral_token")))
         row["sell"] = sell_quote(h.get("collateral_token"), int(h.get("collateral_amount") or 0), eth_usd)
         row["vault"] = vault_info(h.get("collateral_token"))
+        v = row["vault"]
+        if row["sell"] is None and v.get("asset_symbol") in ("USDC", "USDbC", "DAI", "USDT") and str(v.get("convert_to_assets", "")).isdigit():
+            # 12-17 16:05：Uniswap に売り先が無いとき、金庫の換算（convertToAssets）でのドル額を出す（オラクルの評価と大きく違うことがある）
+            row["sell"] = {"usd": round(int(v["convert_to_assets"]) / 10 ** int(v.get("asset_decimals") or 6), 6), "via": "vault_convertToAssets"}
         out["held"].append(row)
     return out
 
