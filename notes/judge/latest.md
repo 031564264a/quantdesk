@@ -1,22 +1,22 @@
-# 判定 2026-12-18 04:20 JST（Opus・修理役）
+# 判定 2026-12-18 05:30 JST（Opus・修理役）
 
-ChatGPT の判定なし（Codex の上限は 12-22 20:06 まで）。前回 03:20 から 1 時間。promote 0・demote 0・コード修正 0。
+ChatGPT の判定なし（Codex の上限は 12-22 20:06 まで）。前回 04:20 から約 1 時間。promote 0・demote 0・コード修正 0・設定修正 1。
 
 ## 自己改善
-- 健康診断 04:15：problems 0 件。
-- P58（本番の健康）を閉じた：Morpho 本番 errors 404/12,314→404/12,416（2 回続けて新しいエラー 0）。
-- P64 を閉じた：fb_hold_comp2_sei は DISABLED。pick_miss paper:sei 761→842（+81、前の 1 時間 +553 から 85% 減）。残りは全チェーンを読む u_liq_missed・u_event_ledger の分。
-- P63（オーナー）：変わらず。Fable no_key、OpenRouter 401（04:07）、401 でない回は ready のカード 0 で no_card、Codex は上限。
-- morpho_hold_base に ConnectionError（中継 127.0.0.1:8545 に接続できず）2 件。中継の再起動の時間と見られ、健康診断は ok。次の回に増えていれば行を足す。
+- 健康診断 05:15：ok=false（04:00〜05:00 は ok）。liq_flash_l2 の Polygon が stalled、live の断り +6。
+- P65（新規・verify）：中継の live:polygon の断り 599→661→699→815（live 断り 971 の 84%、last_error「no capacity for lane live」）。live の Polygon は公開ノード pub_polygon_* だけ。polygon_public（publicnode・rps 10）を live レーンにも入れた（agentdesk のテスト 24 件通過）。次の回：live:polygon の増えが数件/時、stalled 0。
+- morpho_hold_base の errors 2→2（増えていない。前回の ConnectionError は一過性）。
+- P63（オーナー）：変わらず。OpenRouter 401（05:08）、05:09 は no_card、Codex は上限、Fable は no_key。
 
 ## 稼ぎ手の漏斗（H）
-scout hits_24h 4,052（最新回 profitable 0・45 ブロック）→ verify 最新 checked 0（累計 plausible 635）→ follow 136 人・rows 4,619→4,621。notes/earners は 2,911 件（04:1x に harvest の 41 件を追記）。作り手が止まっているので、まねる指示は実行されない（P63 待ち）。
+scout hits_24h 4,052（最新回 profitable 0・45 ブロック）→ verify 最新 checked 0 → follow 136 人・rows 4,621→4,621（+0）。notes/earners 2,913 件。作り手が止まっているので、まねる指示は実行されない（P63 待ち）。
 
 ## 本番化（P10）
-- morpho_hold_base：候補 1,677→1,819、プラス 16→16、送信 1 のまま、損失累計 0.0018 ドル。
-- fb_liq_moonwell_base（ai_live）：直前の試算で取り消し（0x7f268b0c）、送信 0。
-- 1A に一番近い：fb_liq_moonwell_base（プラス 1 件・0.047 ドル）。足りないもの：別の日の追加プラスと試算の成功。
-- 有料 RPC（K）：条件を満たさない。
+- morpho_hold_base：候補 1,819→1,859、試算成功 1,858、プラス 16→16、送信 1・損失累計 0.0018 ドルのまま。見送りの理由は net_below_min 1,402・not_sellable 440・元手不足 15。
+- liq_flash_l2：Base 候補 0、Arbitrum 3,605・Polygon 2,841 は sim_ok 0（P60 の経路なし）。
+- ai_live：送信 0。
+- 1A に一番近い：fb_liq_moonwell_base（プラス 1 件・0.047 ドル）。足りないもの：別の日の追加プラスと送る直前の試算の成功。
+- 有料 RPC（K）：条件を満たさない（fast_morpho_base won 1・推定純益 0 ドル）。
 
 ## 単位（B）
-新しい ds_・cx_ は 0。全単位は前回どおり wait（ai_live の関門：cx_base_* は paper のプラス 0）。
+新しい ds_・cx_ は 0。全単位は前回どおり wait。
