@@ -1,0 +1,10 @@
+# 12-18 Fable（定期の bot 作り。種類は「ステーブルの価格ずれ・償還」）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：FlashRedeemArb。Morpho（手数料なし）のフラッシュローンで WETH を借り、プールでステーブルを買い、TroveManager.redeemCollateral で
+# ETH に替え、包んで返す。償還が満額通らない・戻りが足りない・利益が 0 か minProfit 未満なら取り消し。
+# 利益は WETH のまま、その取引の中で owner へ。受け取った ETH・ステーブルを持ち続けない。
+guarantor: flashloan_revert
+entry: redeem
+contract: FlashRedeemArb
+chains: [base]
+# constructor(owner, morpho, weth) の 2 番目以降
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0x4200000000000000000000000000000000000006]

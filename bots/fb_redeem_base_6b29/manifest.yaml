@@ -1,0 +1,46 @@
+name: fb_redeem_base_6b29
+author: builder/fable-5.2
+type: arbitrage              # 償還の裁定（フラッシュローンで借りてステーブルを買い、額面で ETH に償還して返す。1 取引、利益不足はリバート）
+template: none               # 型の表に Liquity v1 型の償還は無い（redeem_paper_liquity2 は v2・Ethereum・模型の見積もり）
+chain: base
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: flashloan_revert  # 元手は借りた分だけ。買えない・償還が満額通らない・戻りが足りない・利益不足はリバート（失うのはガス代だけ）
+labels: {type: 償還の裁定, continuity: ときどき（ステーブルが額面より安いときだけ）, counterpart: active, competition: 不明, capital: フラッシュ}
+earner_evidence: >
+  wiki status/event_ledger.json（u_event_ledger、12-18 07:12 JST の版）の top：
+  Base の契約 0x6b2983e7d345eea1c385468bc110df94eba4029d が Redemption(uint256,uint256,uint256,uint256)
+  （Liquity v1 の TroveManager の償還のイベント）を 24 時間で 13 件。相手の関数は
+  TroveManager.redeemCollateral(uint256,address,address,address,uint256,uint256,uint256)。
+  弱いところ：根拠は台帳のこの 1 行だけ。13 件は 4 秒の間（first 1797519276・last 1797519280）に固まっている。
+  送り主・証拠の取引は台帳に無い（actors 0・sampled 0）。この作業場からはチェーンを読めず、プロトコルの名前・ステーブル・担保は未確認。
+  単位がサーバーで Redemption のログと受領書を読み、償還者・買ったプール・手取りを earner_stats・evidence_txs に出す。
+not_duplicate: >
+  redeem_paper_liquity2 は Liquity v2（Ethereum の CollateralRegistry・Curve の見積もり・1 万 USDC 固定）で、契約の試算ではない。
+  fb_liq_trove_eth は清算（Ethereum）。Base の Liquity 型・この契約 0x6b2983e7 を見る単位もノートも無い。
+  Base の Moonwell・Morpho の清算の単位とは種類が違う（清算ではなく償還）。
+simulates: >
+  FlashRedeemArb.redeem(amount, route, plan, minProfit)（live/Contract.sol、未デプロイ）を、実行後バイトコードを state override で
+  仮のアドレスに置いて eth_call する。戻り値は WETH で数えた利益（借りる → 買う → 償還 → 包む → 返す、の後の増分）。
+  ドルにするのはガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.02 ドル）と比べるためだけ。オラクルの評価額では数えない。
+unverified: >
+  この作業場からはチェーンを読めなかった。TroveManager が Liquity v1 と同じ関数の名前か・担保が ETH そのものか（ERC20 のフォークなら
+  契約は通らない）・ステーブルに WETH か USDC とのプールがあるか・相手が裁定か（手持ちの償還だけかもしれない）は、
+  サーバーの最初の数回で分かる（shape_verdict・earner_verdict・revert_detail に出る）。
+expectation:
+  expected: "形が読めてプールが見つかれば、試算は大半が RepayShort（ステーブルが額面 − 手数料より高い。あと何 bps かが出る）。プラスはステーブルが安いときだけ。"
+  good_signs:
+    - "shape_verdict が「Liquity v1 型」、routes が 1 以上、candidates に RepayShort か sim_ok が出る"
+    - "earner_verdict が「裁定あり」、earner_stats.earner_net_usd がプラス"
+    - "best_gap_bps が小さい（50 bps 以下）回がある、sim_positive_step が 1 以上"
+  bad_signs:
+    - "shape_verdict が「形が読めない」のまま（Liquity v1 型でない）→ 止める"
+    - "earner_verdict が「償還だけ」で best_gap_bps がいつも大きい（裁定の余地が無い）→ 止める"
+    - "revert_detail が req:… や revert_no_data ばかり（償還の関数・担保の形が違う）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "earner_stats.earner_net_usd（相手の手取りの合計）と est_net_usd"
+    - "best_gap_bps・stable_px・redeem_fee_bps の動き、race_cum の won_race ÷（won_race＋lost_race）"
