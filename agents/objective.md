@@ -131,17 +131,17 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-17 19:30） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-17 20:30） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | scout は 12-16 14:25 から止め（入金・借入が混ざる）。hits_24h 4,052（最新回の profitable 0）。清算の取り残しは u_liq_missed が 29 市場 |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | （12-17 20:30）scout は 12-16 14:25 から止め（入金・借入が混ざる）。hits_24h 4,052（最新回の profitable 0）。清算の取り残しは u_liq_missed が 29 市場 |
 | 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | verify 累計 plausible 635／2,879（最新回 checked 0）。follow 136 人・rows 4,599（新規 0） |
 | 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | 漏斗は止まっている（verify・follow とも新規 0）。今は u_liq_missed → 市場の表 → fb_ 単位が本線 |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 本番の送信 1 件（morpho_hold_base、15:15、返済 3.0→担保評価 3.13 ドル・未換金）。その後 414 候補中プラス 16、not_sellable 80・元手不足 15 |
-| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | P60 の後：本番 liq_flash_l2 の sim_revert/ブロック Arb 0.55→0.05・Poly 1.42→0.04。いちばんの差は live レーンの断り（30 分で +801、live の約 7%）。どのチェーンかを見る denied_by を中継に追加（P61） |
+| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | P60 の後：本番 liq_flash_l2 の sim_revert/ブロック Arb 0.55→0.05・Poly 1.42→0.04。live の断り内訳 arb 223・base 108・poly 86。数え方が途中の空振りも含んでいたので、本当に失敗を返した数だけに直した（P61、中継の再起動で有効） |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 5→6（11:20 cx_fantom_thin_recovery：まねる元が価格付き 26 件で −136 ドル）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計。ラベル付け（P44）のあとラベル別の歩留まりで測る |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |
-| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | 12-17 17:45：本番 3（morpho_hold_base 送信 1・成功、含み益 0.13 ドル／liq_flash_l2・liq_morpho_base 送信 0）。損失 0.03 ドル（デプロイ費用）。元手不足で見送り 15 件 |
+| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | 12-17 17:45：本番 3（morpho_hold_base 送信 1・成功、候補 693・プラス 16／liq_flash_l2・liq_morpho_base 送信 0）。損失 0.03 ドル（デプロイ費用）。元手不足で見送り 15 件 |
 
 ## 有料 RPC（15:20 時点の判断：まだ契約しない）
 - 契約の条件（どれか1つを数字で満たしたら、改善ループがオーナーに提案する）：

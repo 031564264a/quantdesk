@@ -119,6 +119,9 @@ class Router:
         self.usage = defaultdict(int)       # (lane, provider) -> calls
         self.denied = defaultdict(int)      # lane -> denied
         self.denied_by = defaultdict(int)   # "lane:chain" -> denied（12-17 19:30 P61：どのチェーンで断っているかを見る）
+        # 12-17 20:30 P61：pick が空を返した回数（待つ・遅れを許して選び直す・分ける、の途中も含む）。
+        # denied / denied_by は呼び出し元に「no capacity」を返した回数だけにする（前は途中の空振りも数えていた）
+        self.pick_miss_by = defaultdict(int)
         self.cache_hits = 0
         self.split_calls = 0
         self.empty_logs_caught = 0
@@ -154,8 +157,7 @@ class Router:
             keyed = 0 if (lane == "live" and p.name.startswith("pub_")) else 1   # live はキー付きの提供元を先に
             cands.append((keyed, rem, -LANE_RANK[lane], p))
         if not cands:
-            self.denied[lane] += 1
-            self.denied_by[f"{lane}:{chain}"] += 1
+            self.pick_miss_by[f"{lane}:{chain}"] += 1
             return None
         cands.sort(key=lambda c: (c[0], c[1], c[2]), reverse=True)
         return cands[0][-1]
@@ -250,6 +252,8 @@ class Router:
                         return empty_res
                     if last_plan_err is not None:      # どの提供元でも断られた：最後のエラーをそのまま返す
                         return last_plan_err
+                    self.denied[lane] += 1
+                    self.denied_by[f"{lane}:{chain}"] += 1
                     return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": f"no capacity for lane {lane}"}}
             if isinstance(p, tuple):
                 return self._split_logs(lane, chain, params, p[1], send, _depth)
@@ -356,7 +360,7 @@ class Router:
                            "log_range": dict(p.log_range), "heads": dict(p.heads)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "denied": dict(self.denied), "denied_by": dict(self.denied_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
+            "denied": dict(self.denied), "denied_by": dict(self.denied_by), "pick_miss_by": dict(self.pick_miss_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
         }
