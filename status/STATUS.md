@@ -1,4 +1,4 @@
-# STATUS（12-17 13:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 13:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,8 +9,8 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 3968・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 21465・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 4082・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 21496・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 18 → 同じ取引の試算プラス 1 → 本番 試算プラス 0・着地 0
@@ -32,16 +32,17 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-17 12:50 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
-- card 12-17 12:50 codex claimed liq_aave_fork:aave_auto_avalanche_0xb702
-- card 12-17 12:50 codex skip liq_aave_fork:aave_auto_avalanche_0xb702
-- codex 12-17 12:47  pushed cx_optimism_liquidation_receipts
+- card 12-17 13:20 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
+- card 12-17 13:21 openrouter:google claimed liq_aave_fork:aave_auto_avalanche_0xb702
+- card 12-17 13:21 openrouter:google error liq_aave_fork:aave_auto_avalanche_0xb702
 - codex 12-17 12:50  pushed cx_morpho_base_single_pool
 - codex 12-17 12:59  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 7:55 AM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
-- free 12-17 12:50 openrouter:google HTTP 401 
-- free 12-17 12:50 openrouter:google cardfill: HTTP 401 
-- free 12-17 12:51 openrouter:google no_card 
+- codex 12-17 13:29  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 7:55 AM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
+- free 12-17 13:21 openrouter:google HTTP 401 
+- free 12-17 13:21 openrouter:google cardfill: HTTP 401 
+- free 12-17 13:22 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P55 ログ窓の上限で読めない：cx_eth_liquidator_unwind（2/2 回「log query range must not ex（open 12-16 0）
