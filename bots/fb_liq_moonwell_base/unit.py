@@ -137,8 +137,14 @@ class RpcError(RuntimeError):
 
 
 def rpc(method, params, timeout=20):
-    r = SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                     headers={"X-QD-Caller": NAME}, timeout=timeout)
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+    except requests.exceptions.ConnectionError:
+        # 12-18 05:00：中継の接続切れ（Connection reset）で借り手の読み取りが落ち、回の大半が空振りしていた（rpc_denied 153 回）。
+        # 本番 bot と同じく 1 回だけ新しい接続でやり直す
+        time.sleep(0.2)
+        r = requests.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
@@ -590,6 +596,10 @@ def _step(state, res):
             continue
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
+            # 12-18 05:00：担保の市場ごとの失敗の累計（どの市場で・なぜ取り消されるかを数字で見る）
+            rk = pair["m_coll"][:10] + ":" + name
+            rt = state.setdefault("revert_totals", {})
+            rt[rk] = rt.get(rk, 0) + 1
         c = {"borrower": borrower, "shortfall_usd": round(sf / 1e18, 4), "m_debt": pair["m_debt"], "m_coll": pair["m_coll"],
              "repay_usd": pair["repay_usd"], "block": head}
         if best is None:
@@ -635,6 +645,7 @@ def _step(state, res):
         "earner_seen": by.get(EARNER, 0) + by.get(EARNER_CONTRACT, 0),
         "sim_positive_now": positive_now, "open_episodes": len(eps),
         "candidates": cands[:5], "revert_detail": revert_detail,
+        "revert_totals": dict(sorted(state.get("revert_totals", {}).items(), key=lambda x: -x[1])[:15]),
         "eth_usd": round(eth_usd, 2), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 

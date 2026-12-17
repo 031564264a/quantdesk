@@ -29,6 +29,11 @@ RELAY = RELAY_ROOT + "research/"
 HDR = {"X-QD-Caller": "u_event_ledger"}
 STEP_BUDGET_SEC = 45
 CHAINS_PER_STEP = 5
+# 12-18 05:00：最初の 22 回で 152 チェーンを均等に回したら 11 件しか集まらなかった（1 回に進めるのは 2 チェーンほど）。
+# 清算の多い主なチェーンを毎回 3 つ、それ以外を 1〜2 つずつ回す
+PRIORITY = ["base", "ethereum", "arbitrum", "polygon", "optimism", "bsc", "avalanche", "gnosis", "linea", "scroll", "mantle", "sonic",
+            "hyperevm", "unichain", "ink", "berachain", "sei", "celo", "blast", "mode", "fantom", "metis", "zksync", "katana", "worldchain"]
+PRIORITY_PER_STEP = 3
 BACKFILL_DAYS = 30
 CHUNK_MIN, CHUNK_START, CHUNK_MAX = 200, 2000, 50000
 ENRICH_PER_STEP = 60
@@ -235,10 +240,12 @@ def step(state):
     chains = state["chains"]
     cur, meta = state.setdefault("cur", {}), state.setdefault("meta", {})
     con = db()
-    start = state.get("rr", 0) % len(chains)
-    todo = (chains[start:] + chains[:start])[:CHAINS_PER_STEP]
-    done = 0
-    for chain in todo:
+    pri = [c for c in PRIORITY if c in chains] or chains
+    rest = [c for c in chains if c not in pri] or chains
+    ps, rs = state.get("rrp", 0) % len(pri), state.get("rr", 0) % len(rest)
+    todo = (pri[ps:] + pri[:ps])[:PRIORITY_PER_STEP] + (rest[rs:] + rest[:rs])[:CHAINS_PER_STEP - PRIORITY_PER_STEP]
+    todo = list(dict.fromkeys(todo))
+    for i, chain in enumerate(todo):
         if time.time() - t0 > STEP_BUDGET_SEC * 0.7:
             break
         try:
@@ -246,8 +253,10 @@ def step(state):
         except Exception as e:  # noqa: BLE001
             res["errors"] += 1
             cur.setdefault(chain, {})["err"] = str(e)[:120]
-        done += 1
-    state["rr"] = (start + max(1, done)) % len(chains)
+        if chain in pri and i < PRIORITY_PER_STEP:
+            state["rrp"] = (state.get("rrp", 0) + 1) % len(pri)
+        else:
+            state["rr"] = (state.get("rr", 0) + 1) % len(rest)
     enriched = enrich(con, t0 + STEP_BUDGET_SEC)
     out = {"opportunities": res["new"], "est_net_usd": 0.0, "positive": 0, "errors": res["errors"], "new_events": res["new"],
            "blocks_scanned": res["blocks"], "enriched": enriched, "chains": len(chains)}

@@ -463,7 +463,7 @@ def execute(signer_cls=KmsSigner, now=None):
                 report["sent"].append({"unit": unit, "chain": chain, "tx": h, "status": rec and rec.get("status"),
                                        "gas_usd": round(used, 4), "why": str(it.get("why", ""))[:120]})
             except Exception as e:  # noqa: BLE001
-                report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:120]}"
+                report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"
     jsave(LEDGER, led)
     return finish(report, OUT.with_name("ai_live_exec.json"))
 
