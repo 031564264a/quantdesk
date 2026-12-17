@@ -112,16 +112,56 @@ def db():
     return c
 
 
-def read_block(chain, block):
-    """→ (時刻, 取引の一覧 [(tx, from, to, sel, value, receipt)])"""
+UNSUPPORTED = ("not supported", "does not exist", "not available", "unknown method", "method not found", "unsupported",
+               "not whitelisted", "not allowed", "-32601", "no route")
+SINGLE_MAX_TXS = 400       # 1 取引ずつ読むとき、1 ブロックで読む取引の上限（超える分は読まず partial として数える）
+SINGLE_WORKERS = 8
+BULK_RETRY_SEC = 6 * 3600  # 1 取引ずつに切り替えたチェーンも、6 時間ごとにまとめ読みを試し直す
+PRUNED = ("latest 128", "historical", "pruned", "missing trie", "header not found", "state not available", "too old", "beyond")
+BLOCK_RETRIES = 3          # 同じブロックで 3 回続けて失敗したら、そのブロックは飛ばして先へ（止まらない）
+
+
+def receipts_single(chain, hashes):
+    """12-18 08:40 オーナー指示「対応していないチェーンも読む」：eth_getBlockReceipts の無いチェーンは、受領書を 1 取引ずつ（並行に）読む。"""
+    out = {}
+
+    def one(h):
+        try:
+            return h, rpc(chain, "eth_getTransactionReceipt", [h], 20)
+        except Exception:  # noqa: BLE001
+            return h, None
+    with ThreadPoolExecutor(SINGLE_WORKERS) as ex:
+        for h, r in ex.map(one, hashes):
+            if r:
+                out[h] = r
+    return out
+
+
+def read_block(chain, block, meta=None):
+    """→ (時刻, 取引の一覧 [(tx, from, to, sel, value, receipt)])。meta はチェーンごとの読み方の記録（mode: bulk／single）。"""
+    meta = meta if meta is not None else {}
     blk = rpc(chain, "eth_getBlockByNumber", [hex(block), True])
     if not blk:
         raise LookupError("block_not_ready")      # 12-18 08:50：まだ届いていないブロック（Base で 'NoneType' のエラー）→ 次の回に読む
-    rcs = {r.get("transactionHash"): r for r in rpc(chain, "eth_getBlockReceipts", [hex(block)], 60) or []}
+    txs = [t for t in blk.get("transactions", []) if isinstance(t, dict)]
+    rcs = None
+    if meta.get("mode") != "single" or time.time() - meta.get("mode_at", 0) > BULK_RETRY_SEC:
+        try:
+            got = rpc(chain, "eth_getBlockReceipts", [hex(block)], 60)
+            if got is None and txs:
+                raise RuntimeError("eth_getBlockReceipts returned null (not supported)")
+            rcs = {r.get("transactionHash"): r for r in got or []}
+            meta["mode"] = "bulk"
+        except RuntimeError as e:
+            if not any(w in str(e).lower() for w in UNSUPPORTED):
+                raise
+            meta.update({"mode": "single", "mode_at": time.time(), "bulk_err": str(e)[:120]})
+    if rcs is None:
+        hs = [t["hash"] for t in txs[:SINGLE_MAX_TXS]]
+        rcs = receipts_single(chain, hs)
+        meta["partial"] = meta.get("partial", 0) + max(0, len(txs) - SINGLE_MAX_TXS)
     out = []
-    for t in blk.get("transactions", []):
-        if not isinstance(t, dict):
-            continue
+    for t in txs:
         out.append((t["hash"], (t.get("from") or "").lower(), (t.get("to") or "").lower(), (t.get("input") or "0x")[:10],
                     int(t.get("value") or "0x0", 16), rcs.get(t["hash"])))
     return int(blk["timestamp"], 16), out
@@ -149,9 +189,10 @@ def flows_of(frm, to, value, r):
     return flows, toks
 
 
-def scan_chain(chain, cur, pcache, deadline):
+def scan_chain(chain, cur, pcache, deadline, meta=None):
     """1 チェーンを前回の続きから読む。→ 集計（書き込みは呼び出し側がまとめて行う）"""
     lname, native = CHAINS.get(chain, (None, None))          # 価格の分からないチェーンも取引は数える（利益だけ数えない）
+    meta = meta if meta is not None else {}
     res = {"chain": chain, "blocks": [], "contracts": {}, "actors": {}, "tokens": {}, "profits": [], "txs": 0, "err": None}
     try:
         head = int(rpc(chain, "eth_blockNumber", []), 16) - 2
@@ -163,7 +204,29 @@ def scan_chain(chain, cur, pcache, deadline):
         for b in range(frm, head + 1):
             if time.time() > deadline:
                 break
-            ts, txs = read_block(chain, b)
+            try:
+                ts, txs = read_block(chain, b, meta)
+                meta["fail_n"] = 0
+            except LookupError:
+                raise
+            except Exception as e:  # noqa: BLE001
+                m = str(e).lower()
+                meta["last_err"] = str(e)[:160]
+                if any(w in m for w in PRUNED):
+                    # 古いブロックを断る提供元（Polygon の「直近 128 ブロックまで」など）：最新の近くへ飛んで続ける
+                    jump = head - 20 if head - 20 > b else head - 1      # 近くでもまだ断られるなら最新の 1 つ手前へ
+                    res["cur"], res["skipped"] = jump, skipped + (jump - b)
+                    meta["jumps"] = meta.get("jumps", 0) + 1
+                    break
+                meta["fail_n"] = meta.get("fail_n", 0) + 1 if meta.get("fail_block") == b else 1
+                meta["fail_block"] = b
+                if meta["fail_n"] >= BLOCK_RETRIES:
+                    # 同じブロックで続けて失敗：そのブロックだけ飛ばして先へ（全体が止まらないように）
+                    res["cur"], res["skipped"] = b, skipped + 1
+                    meta["failed_blocks"] = meta.get("failed_blocks", 0) + 1
+                    meta["fail_n"] = 0
+                    continue
+                raise
             day = ts // 86400
             res["blocks"].append((b, day, len(txs)))
             res["txs"] += len(txs)
@@ -230,7 +293,7 @@ def save(con, r, now):
     con.executemany("INSERT OR IGNORE INTO profit VALUES(?,?,?,?,?,?,?,?)", r["profits"])
 
 
-def export(con, now):
+def export(con, now, cmeta=None):
     one = lambda q, *a: con.execute(q, a).fetchone()[0] or 0   # noqa: E731
     d7 = now // 86400 - 6
     tot = {
@@ -259,6 +322,12 @@ def export(con, now):
                         "count_7d": n, "est_profit_usd_7d": round(s, 4), "days": days, "contracts": dsts, "txs_7d": ntx or n,
                         "hit_rate": round(n / ntx, 3) if ntx else None, "evidence_tx": [tx], "speed_race": "unknown",
                         "count_24h": n, "est_profit_usd_24h": round(s, 4)})
+    cm = cmeta or {}
+    for r in by_chain:                     # 12-18 08:40：チェーンごとの読み方（まとめ読み／1 取引ずつ）と失敗の理由
+        m = cm.get(r["chain"]) or {}
+        r.update({"mode": m.get("mode"), "failed_blocks": m.get("failed_blocks", 0), "jumps": m.get("jumps", 0),
+                  "partial_txs": m.get("partial", 0), "last_err": m.get("last_err")})
+    tot["chains_single_mode"] = sum(1 for m in cm.values() if m.get("mode") == "single")
     rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), **tot, "by_chain": by_chain, "earners": earners}
     EXPORT.write_text(json.dumps(rep, ensure_ascii=False))
     return rep
@@ -281,7 +350,8 @@ def step(state):
     order = chains
     results = []
     with ThreadPoolExecutor(WORKERS) as ex:
-        futs = [ex.submit(scan_chain, c, cur, pcache, deadline) for c in order]
+        cmeta = state.setdefault("cmeta", {})
+        futs = [ex.submit(scan_chain, c, cur, pcache, deadline, cmeta.setdefault(c, {})) for c in order]
         for f in futs:
             try:
                 results.append(f.result(timeout=STEP_BUDGET_SEC + 20))
@@ -310,7 +380,7 @@ def step(state):
     out = {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": len(errs), "txs_scanned": txs, "blocks_scanned": blocks,
            "profitable_txs_found": profits, "chains_ok": len(results) - len(errs), "errors_detail": dict(list(errs.items())[:8])}
     if t0 - state.get("export_at", 0) > 600:
-        rep = export(con, now)
+        rep = export(con, now, state.get("cmeta"))
         state["export_at"] = t0
         state["summary"] = {k: rep[k] for k in ("updated", "txs_total", "txs_24h", "blocks_total", "blocks_skipped", "coverage", "chains",
                                                  "contracts", "actors", "tokens", "profit_txs", "earner_actors")}

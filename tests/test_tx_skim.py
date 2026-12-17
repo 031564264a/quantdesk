@@ -78,3 +78,42 @@ def test_skips_counted_once_and_missing_block(tmp_path, monkeypatch):
         st["export_at"] = 0
         out = s.step(st)
     assert out["errors"] == 0 and st["cur"]["base"] == HEAD - 500 and out["blocks_skipped"] == 0
+
+
+def test_single_receipt_fallback_and_recovery(tmp_path, monkeypatch):
+    seen = {"bulk": 0, "single": 0}
+
+    def rpc(chain, method, params, timeout=30):
+        if method == "eth_blockNumber":
+            return hex(HEAD + 2)
+        if method == "eth_getBlockByNumber":
+            b = int(params[0], 16)
+            if chain == "flaky" and b == HEAD - 3:
+                raise RuntimeError("internal error")               # このブロックだけいつも失敗
+            if chain == "old" and b < HEAD - 2:
+                raise RuntimeError("Historical queries outside the latest 128 blocks require an API key")
+            return {"timestamp": hex(1_800_000_000 + b * 2), "transactions": [{"hash": f"0x{b:x}{chain}", "from": BOT, "to": POOL,
+                                                                                 "input": "0x", "value": "0x0"}]}
+        if method == "eth_getBlockReceipts":
+            seen["bulk"] += 1
+            if chain == "nobulk":
+                raise RuntimeError("{'code': -32601, 'message': 'the method eth_getBlockReceipts does not exist/is not available'}")
+            return [{"transactionHash": f"0x{int(params[0], 16):x}{chain}", "status": "0x1", "gasUsed": "0x1", "effectiveGasPrice": "0x1", "logs": []}]
+        if method == "eth_getTransactionReceipt":
+            seen["single"] += 1
+            return {"transactionHash": params[0], "status": "0x1", "gasUsed": "0x1", "effectiveGasPrice": "0x1", "logs": []}
+        raise AssertionError(method)
+    monkeypatch.setattr(s, "rpc", rpc)
+    monkeypatch.setattr(s, "relay_chains", lambda: ["nobulk", "flaky", "old"])
+    monkeypatch.setattr(s, "DB", tmp_path / "t.db")
+    monkeypatch.setattr(s, "EXPORT", tmp_path / "e.json")
+    st = {"cur": {"nobulk": HEAD - 5, "flaky": HEAD - 5, "old": HEAD - 50}}
+    for _ in range(4):
+        st["export_at"] = 0
+        s.step(st)
+    m = st["cmeta"]
+    assert m["nobulk"]["mode"] == "single" and st["cur"]["nobulk"] == HEAD and seen["single"] >= 5    # 1 取引ずつで最後まで読めた
+    assert st["cur"]["flaky"] == HEAD and m["flaky"]["failed_blocks"] == 1                            # 失敗し続けるブロックは飛ばして先へ
+    assert st["cur"]["old"] == HEAD and m["old"]["jumps"] >= 1                                          # 古いブロックを断る提供元は最新の近くへ
+    rep = json.loads((tmp_path / "e.json").read_text())
+    assert rep["chains_single_mode"] == 1 and {r["chain"] for r in rep["by_chain"]} == {"nobulk", "flaky", "old"}
