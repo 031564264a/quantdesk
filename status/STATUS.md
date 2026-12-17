@@ -1,4 +1,4 @@
-# STATUS（12-17 12:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 12:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,8 +9,8 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 3394・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 21312・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 3508・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 21342・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 18 → 同じ取引の試算プラス 1 → 本番 試算プラス 0・着地 0
@@ -35,11 +35,9 @@
 - card 12-17 11:49 openrouter:google claimed liq_aave_fork:aave_auto_avalanche_0xb702
 - card 12-17 11:49 openrouter:google error liq_aave_fork:aave_auto_avalanche_0xb702
 - card 12-17 11:50 auto rejected liq_aave_fork:aave_auto_arbitrum_0xee400
-- codex 12-17 10:52  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 2:39 AM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
-- codex 12-17 11:23  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 2:39 AM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
-- codex 12-17 11:58  pushed cx_optimism_dust_liquidation
+- codex 12-17 12:00  pushed cx_mantle_pool_dust
+- codex 12-17 12:03  pushed cx_morpho_eth_dust_mirror
+- codex 12-17 12:09  pushed cx_base_weth_self_dust
 - free 12-17 11:49 openrouter:google HTTP 401 
 - free 12-17 11:49 openrouter:google cardfill: HTTP 401 
 - free 12-17 11:51 openrouter:google no_card 
@@ -52,4 +50,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P58 本番が古いコードのまま・見張りが少ない・RPC の接続切れに誰も気づかない（12-17 00:00〜02:30）（fixing）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 31 / notes の全ページ 3310
+- 渡したページ 31 / notes の全ページ 3314
