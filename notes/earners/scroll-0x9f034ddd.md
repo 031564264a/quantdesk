@@ -1,4 +1,4 @@
-# scroll 0x9f034dddd9c6464e827f648110dda4b6a3a42844（scout: ds_scout_scroll_dex_earners、2026-12-17 15:30 JST 更新）
+# scroll 0x9f034dddd9c6464e827f648110dda4b6a3a42844（scout: ds_scout_scroll_dex_earners、2026-12-17 15:45 JST 更新）
 
 - 手口：DEX Swap 送信者（tx.from の ERC20 純増×DefiLlama 実価格 − 送付ネイティブ − 実測ガス; selector 0x2cc4081e; top_tokens 0x5300000000000000000000000000000000000004,0x3c1bca5a656e69edcd0d4e36bebb3fcdaca60cf1）（呼び出し先 0x80e38291e06339d10aab483c65695d004dbd5c69）
 - 直近24時間：480.0 回、推定利益 31.8841 ドル、平均ガス代 0.00195191 ドル
