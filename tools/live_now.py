@@ -136,7 +136,28 @@ def holdings(eth_usd):
             pass
         row.update(token_info(h.get("collateral_token")))
         row["sell"] = sell_quote(h.get("collateral_token"), int(h.get("collateral_amount") or 0), eth_usd)
+        row["vault"] = vault_info(h.get("collateral_token"))
         out["held"].append(row)
+    return out
+
+
+def vault_info(token):
+    """12-17 15:51 オーナー指示「3.13 ドルを戻して」：担保が ERC4626 の金庫なら、すぐ払い戻せるか（asset・maxRedeem・previewRedeem）。"""
+    w = lambda a: a[2:].lower().rjust(64, "0")   # noqa: E731
+    out = {}
+    try:
+        bal = int(_call("base", token, "0x70a08231" + w(OWNER)), 16)
+        out["balance"] = str(bal)
+        asset = "0x" + _call("base", token, "0x38d52e0f")[-40:]          # asset()
+        out["asset"] = asset
+        out["asset_symbol"] = token_info(asset).get("symbol")
+        out["asset_decimals"] = token_info(asset).get("decimals")
+        out["max_redeem"] = str(int(_call("base", token, "0xd905777e" + w(OWNER)), 16))     # maxRedeem(owner)
+        out["preview_redeem"] = str(int(_call("base", token, "0x4cdad506" + hex(bal)[2:].rjust(64, "0")), 16))  # previewRedeem
+        out["total_assets"] = str(int(_call("base", token, "0x01e1d114"), 16))
+        out["asset_in_vault"] = str(int(_call("base", asset, "0x70a08231" + w(token)), 16))
+    except Exception as e:  # noqa: BLE001
+        out["error"] = str(e)[:120]
     return out
 
 
