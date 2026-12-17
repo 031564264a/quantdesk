@@ -1,0 +1,50 @@
+name: fb_liq_comp2_base_fd68
+author: builder/fable-5.2
+type: liquidation            # 清算（Compound v2 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # agents/templates/code/registry.json に Compound v2 型の型は無い（liq_aave_fork は Aave 型だけ）
+chain: base
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert     # 本番にするなら：利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+earner_evidence: >
+  Base の契約 0x6039b010413ee82c3a7d012e93f57604247e7403（関数 0xf35facc3、送信者 0x1a453cca996076c7072234f550657dc8ea50f6b9）。
+  notes/earners/2026-12-17-base-comp2-0x6039b010.md と wiki status/markets.json の comp2_base_0xfd68f9（サーバーの u_liq_missed の測定）。
+  Morpho Blue のフラッシュローン → cToken 0xfd68f92b45b633bbe0f475294c1a86aecd62985a の liquidateBorrow（担保の市場
+  0x5f5c479fe590cd4442a05ae4a941dd991a633b8e）→ 集中流動性のプール 0xd0b53d9277642d899df5c87a3966a349a798f224 で換金。
+  証拠の取引 0x80b5e8fabae96e79b33af2542898e060f179965006279777eebc060b113d446b（ブロック 71212354、返済 0.132641 USDC、+0.0047 ドル）、
+  0x354399cdef28071f8d0fb0d70b2e6e8272ea6ae8cdec310b6eae46681fce8e4f（+0.0093 ドル）、
+  0x2d46c3f0a5ad5f341c79fa452e00c56924c3736d2d7e60480f5611ecd4f30b83（+0.0091 ドル）、
+  0xf8b9dd5b7f4842ef7f6af59bd78579b2594656888c2486e57ef371136b4c8596（+0.0084 ドル）。どれも清算できる状態から 300 秒より後。
+  u_earner_verify の plausible_evented には入っていない。作り手（Fable）は受領書を読み直していない。
+not_duplicate: >
+  この市場（comp2_base_0xfd68f9・0xb864ba・0x5f5c47 ほか）を自分で試算する単位は無い。fb_liq_moonwell_base・fb_moonwell_hold_base は
+  Moonwell の Comptroller だけを見る（0xfd68f92b… は fb_liq_moonwell_base では「相手の呼び出し先」として数えるだけ）。
+  cx_base_* の 4 つは Morpho Blue。本番の liq_flash_l2 は Aave v3 型、liq_morpho_base は Morpho Blue。
+simulates: >
+  CForkLiquidator.liquidate(src, cDebt, cColl, borrower, repay, route, minProfit)（live/Contract.sol、未デプロイ。fb_liq_moonwell_base の
+  契約と 1 字も違わない写し）を、実行後バイトコードを state override で仮のアドレスに置いて eth_call する。中身は「Morpho Blue の flashLoan
+  （だめなら Aave v3 の flashLoanSimple）で借りる → liquidateBorrow → 担保の cToken を redeem → プール直で借入の資産に替える → 返す」。
+  戻り値の利益を市場のオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice ＋ GasPriceOracle から読んだ L1 の分）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった（中継に届かない）。未確認：プロトコルの名前、Comptroller のアドレス（証拠の市場の
+  comptroller() から毎回引く）、担保の redeem が通るか（市場に現金が無ければ RedeemFailed）、Morpho に借入の資産があるか、
+  GasPriceOracle の getL1FeeUpperBound が読めるか（読めなければ 0.02 ドルの見積もりに戻り、塵は全部マイナスになる。l1_src に出る）、
+  証拠の受領書（数字はサーバーの測定をそのまま引いた）。
+expectation:
+  expected: "shortfall のある借り手が見つかり、試算（eth_call）まで進む。相手と同じ 0.1 ドル前後の返済で、ガス後 +0.005 ドル前後の sim_positive_step が立つ。"
+  good_signs:
+    - "evidence_markets_match に 3 つとも出る（証拠の市場が 1 つの Comptroller につながる）"
+    - "sim_positive_step が 1 以上、candidates の l1_src が oracle"
+    - "earner_seen が増える（まねた相手が同じ市場で清算している）、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad（証拠の市場から Comptroller が引けない）"
+    - "revert_detail が RedeemFailed・LiquidateFailed ばかり（市場に現金が無い・清算が止められている）"
+    - "sim_negative ばかりで l1_src が fallback（L1 の分が読めていない）"
+    - "race_cum が lost_race ばかり（60 秒おきでも相手に間に合わない）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_protocol / sim_revert_swap / sim_negative / dust_skipped / race_lost）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

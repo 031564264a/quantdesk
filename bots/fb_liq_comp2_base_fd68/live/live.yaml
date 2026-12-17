@@ -1,0 +1,13 @@
+# 12-17 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# 契約：CForkLiquidator。bots/fb_liq_moonwell_base/live/Contract.sol（12-17 に Opus が確かめた中身）と 1 字も違わない写し
+# （tests/test_fb_liq_comp2_base_fd68.py がファイルの中身の一致を確かめる）。
+# まねた相手：Base の契約 0x6039b010413ee82c3a7d012e93f57604247e7403（関数 0xf35facc3。Morpho のフラッシュローン → cToken の清算 →
+# 集中流動性のプールで換金。証拠 0x80b5e8fa…446b、+0.0047 ドル。notes/earners/2026-12-17-base-comp2-0x6039b010.md）。
+# Morpho（手数料なし）か Aave v3 のフラッシュローンで借りて liquidateBorrow → 担保の cToken を redeem → プールを直接呼んで売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。1 回の利益は 1 セント未満の見込み（デプロイ費用の方が大きい可能性あり）。
+guarantor: atomic_revert
+entry: liquidate
+contract: CForkLiquidator
+chains: [base]
+# constructor(owner, morpho, aavePool, wnative) の 2 番目以降（fb_liq_moonwell_base の live.yaml と同じ値）
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5, 0x4200000000000000000000000000000000000006]
