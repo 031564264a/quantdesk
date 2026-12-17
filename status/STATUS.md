@@ -1,4 +1,4 @@
-# STATUS（12-17 19:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 19:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 6332・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 519・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 22218・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 6336・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 555・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 22243・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -36,10 +36,11 @@
 - card 12-17 18:25 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
 - card 12-17 18:55 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x5757b1
 - card 12-17 18:55 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
-- codex 12-17 17:43  JSONDecodeError: Extra data: line 1 column 19301 (char 19300) 
 - codex 12-17 18:11  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:07 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 18:42  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:07 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
+- codex 12-17 19:13  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:07 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - free 12-17 18:55 openrouter:google HTTP 401 
 - free 12-17 18:55 openrouter:google cardfill: HTTP 401 
