@@ -70,3 +70,21 @@ def test_calldata_selector():
     mp = [mb.WETH, mb.USDC, "0x" + "11" * 20, "0x" + "22" * 20, 86 * 10 ** 16]
     data = mb.liq_data(mp, "0x" + "33" * 20, 123)
     assert data[:4].hex() == "d8eabcb8"
+
+
+def test_retry_unsold_keeps_unsellable_and_never_sells_below_cost(tmp_path, monkeypatch):
+    lg = ledger(tmp_path, {"held": [
+        {"collateral_token": "0x" + "aa" * 20, "collateral_amount": "100", "cost_usd": 3.0},            # 以前の sUSDX（売り先なし）
+        {"collateral_token": "0x" + "bb" * 20, "collateral_amount": "100", "repaid_weth": "90", "cost_weth": "95", "pending_sell": True},
+    ]})
+    b = mb.Bot.__new__(mb.Bot)
+    b.ledger, b.s = lg, {}
+    sold = []
+    monkeypatch.setattr(b, "sell_weth", lambda tok, amt: (94, 500), raising=False)          # 元値 95 未満
+    monkeypatch.setattr(b, "sell_now", lambda *a: sold.append(a) or (True, 99), raising=False)
+    b.retry_unsold(3000.0)
+    assert sold == [] and len(lg.d["held"]) == 2
+    monkeypatch.setattr(b, "sell_weth", lambda tok, amt: (96, 500), raising=False)          # 元値以上
+    b.retry_unsold(3000.0)
+    assert len(sold) == 1 and sold[0][3] == 95                                               # 最低受け取り＝元値
+    assert [h["collateral_token"][:4] for h in lg.d["held"]] == ["0xaa"]                    # 売れたものだけ消え、sUSDX は残る

@@ -16,7 +16,8 @@
   - 送る直前に、同じ取引を本物の残高で eth_call して、担保をオラクル価格で数えた差額 − ガス代 ≥ MIN_NET_USD のときだけ送る。
   - 返済に使うのは WETH だけ（ETH を包む。ガス代のために GAS_RESERVE_ETH は ETH のまま残す）。
 12-17 15:50：今 Uniswap v3 で売っても返済の 9 割以上になる担保だけ取る（SELL_MIN_RATIO）。
-正直な限界：利益は「担保を Morpho のオラクル価格で数えた評価益」。担保を売ると評価より安いことがある（売れないから残っている清算もある）。
+12-18 04:00（オーナー指示「評価額が実は違って損した、が絶対に無いように」）：送るかは今 Uniswap v3 で売った額で決め、清算の直後に元値（返済＋ガス代）以上で売る。元値未満では売らずに持ち、売れるようになったら売る。
+以前の限界：利益は「担保を Morpho のオラクル価格で数えた評価益」だった。担保を売ると評価より安いことがある（売れないから残っている清算もある）。
   担保は KMS のアドレスに残り、自動では売らない（stats の held に一覧。売るかはオーナーが決める）。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して呼ぶだけ。
 本番用（実資金）。AI は起動・有効化しない。オーナーが live/requests/morpho_hold_base.md の手順で起動する。
@@ -88,6 +89,8 @@ S_BALANCE, S_ALLOWANCE = sel("balanceOf(address)"), sel("allowance(address,addre
 S_APPROVE, S_DEPOSIT = sel("approve(address,uint256)"), sel("deposit()")
 S_V3POOL, S_SLOT0 = sel("getPool(address,address,uint24)"), sel("slot0()")
 S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
+S_EXACT_IN = sel("exactInputSingle((address,address,uint24,address,uint256,uint256,uint160))")   # SwapRouter02
+ROUTER02 = "0x2626664c2603336E57B271c5C0b26F421741e481"   # Uniswap v3 の SwapRouter02（Base）
 ZERO = "0x" + "0" * 40
 SESSION = requests.Session()
 
@@ -377,15 +380,56 @@ class Bot:
     def sell_weth(self, token, amount):
         """担保 amount を今 Uniswap v3 で WETH に売るといくらか（手数料 4 段の一番良いもの）。売り先が無ければ 0。"""
         if token == WETH:
-            return amount
-        best = 0
+            return amount, 0
+        best, best_fee = 0, 0
         for fee in (100, 500, 3000, 10000):
             try:
                 ret = call(QUOTER_V2, S_QUOTE + encode(["(address,address,uint256,uint24,uint160)"], [(token, WETH, amount, fee, 0)]))
-                best = max(best, word_int(ret))
+                if word_int(ret) > best:
+                    best, best_fee = word_int(ret), fee
             except Exception:  # noqa: BLE001
                 continue
-        return best
+        return best, best_fee
+
+    def sell_now(self, token, amount, fee, min_out, eth_usd):
+        """12-18 04:00 オーナー指示「評価額は実は違って損した、が絶対に無いように」：受け取った担保をすぐ Uniswap v3 で WETH に売る。
+        受け取りが min_out（返済＋ガス代＝元値）未満ならリバートする（損をして売らない）。→ (成功, 受け取った WETH)"""
+        if token == WETH:
+            return True, amount
+        h, ok, used = self.send(token, S_APPROVE + encode(["address", "uint256"], [ROUTER02, amount]), 80_000)
+        self.ledger.add(loss_usd=used / 1e18 * eth_usd, sent=0)
+        if not ok:
+            return False, 0
+        before = word_int(call(WETH, S_BALANCE + addr_word(OWNER)))
+        data = S_EXACT_IN + encode(["(address,address,uint24,address,uint256,uint256,uint160)"],
+                                   [(token, WETH, fee, OWNER, amount, min_out, 0)])
+        try:
+            gas = min(400_000, int(int(rpc("eth_estimateGas", [{"from": OWNER, "to": ROUTER02, "data": "0x" + data.hex()}]), 16) * 1.3))
+        except RpcError:
+            return False, 0        # 今の値段では元値に届かない → 売らずに次の回に試す
+        h, ok, used = self.send(ROUTER02, data, gas)
+        self.ledger.add(loss_usd=used / 1e18 * eth_usd, sent=0)
+        got = word_int(call(WETH, S_BALANCE + addr_word(OWNER))) - before
+        self.s["last_sell"] = {"tx": h, "ok": ok, "got_weth": got, "min_out": min_out, "at": int(time.time())}
+        return ok, got
+
+    def retry_unsold(self, eth_usd):
+        """売れ残り（pending_sell）を、元値以上で売れるようになったら売る。元値未満では売らない。"""
+        changed = False
+        for hd in self.ledger.d.get("held", []):
+            if not hd.get("pending_sell"):
+                continue
+            amt, cost = int(hd["collateral_amount"]), int(hd["cost_weth"])
+            q, fee = self.sell_weth(hd["collateral_token"], amt)
+            if q >= cost and fee:
+                ok, got = self.sell_now(hd["collateral_token"], amt, fee, cost, eth_usd)
+                if ok and got >= cost:
+                    hd["pending_sell"], hd["sold_weth"] = False, str(got)
+                    self.ledger.add(profit_usd=(got - int(hd["repaid_weth"])) / 1e18 * eth_usd, sent=0)
+                    changed = True
+        if changed:
+            self.ledger.d["held"] = [h for h in self.ledger.d["held"] if not h.get("sold_weth")]
+            self.ledger.path.write_text(json.dumps(self.ledger.d, indent=1))
 
     # --- 送信 ---
     def fees(self):
@@ -442,6 +486,8 @@ class Bot:
         if not cands:
             return
         eth_usd = self.eth_usd()
+        if MODE == "send":
+            self.retry_unsold(eth_usd)
         gas_price = int(rpc("eth_gasPrice", []), 16)
         now = time.time()
         for p in [c for c in cands if self.skip.get(c["key"], 0) < now][:MAX_CANDIDATES]:
@@ -457,20 +503,19 @@ class Bot:
                 self.skip_reason("sim_revert:" + str(e.err.get("message", ""))[:30])
                 continue
             self.s["sim_ok"] += 1
-            gas = GAS_MAX // 2
-            hold_usd = (s * p["price"] // 10 ** 36 - r) / 1e18 * eth_usd
-            gas_usd = gas * gas_price / 1e18 * eth_usd + L1_FEE_USD
-            net = hold_usd - gas_usd
+            # 12-18 04:00：利益はオラクルの評価ではなく「今 Uniswap v3 で売った額」で数える。清算・承認・売却の 3 回分のガス代を引く。
+            sell, sell_fee = self.sell_weth(mp[1], s)
+            gas_usd = (GAS_MAX // 2 + 80_000 + 200_000) * gas_price / 1e18 * eth_usd + 3 * L1_FEE_USD
+            net = (sell - r) / 1e18 * eth_usd - gas_usd
             repay_usd = r / 1e18 * eth_usd
             self.s["sim_best_net_usd"] = round(max(self.s.get("sim_best_net_usd", -1e9), net), 4)
+            if not sell or (mp[1] != WETH and not sell_fee):
+                self.skip[p["key"]] = now + SKIP_SEC
+                self.skip_reason("not_sellable")       # 売り先が無い担保は取らない
+                continue
             if net < MIN_NET_USD:
                 self.skip[p["key"]] = now + 60
-                self.skip_reason("net_below_min")
-                continue
-            sell = self.sell_weth(mp[1], s)
-            if sell < r * SELL_MIN_RATIO:
-                self.skip[p["key"]] = now + SKIP_SEC
-                self.skip_reason("not_sellable")       # 売り先が無い・薄い担保は持たない（お金が担保に閉じ込められる）
+                self.skip_reason("net_below_min_after_sale")
                 continue
             self.s["sim_positive"] += 1
             self.s["last_positive"] = {"user": user, "market": p["key"].split(":")[1][:18], "repay_usd": round(repay_usd, 4),
@@ -501,11 +546,18 @@ class Bot:
             gas_paid = used / 1e18 * eth_usd
             if ok:
                 self.s["landed"] += 1
-                mark = (s * p["price"] // 10 ** 36 - r) / 1e18 * eth_usd
-                self.ledger.add(loss_usd=gas_paid, profit_usd=max(0.0, mark), held={
-                    "tx": h, "at": int(time.time()), "market": p["key"].split(":")[1], "collateral_token": mp[1],
-                    "collateral_amount": str(s), "repaid_weth": str(r), "cost_usd": round(r / 1e18 * eth_usd, 4),
-                    "mark_usd_at_entry": round(s * p["price"] // 10 ** 36 / 1e18 * eth_usd, 4)})
+                self.ledger.add(loss_usd=gas_paid)
+                cost_weth = r + int(gas_paid / eth_usd * 1e18)          # 元値＝返済＋このガス代
+                min_out = max(cost_weth, int(sell * 0.99))                 # 見積もりから 1% 以上悪ければ売らない
+                okc, got = self.sell_now(mp[1], s, sell_fee, min_out, eth_usd)
+                if okc and got >= cost_weth:
+                    self.ledger.add(profit_usd=(got - r) / 1e18 * eth_usd, sent=0)
+                else:   # すぐ売れなかった：元値以上で売れるまで持ち、毎回試す（元値未満では売らない）
+                    self.ledger.add(sent=0, held={
+                        "tx": h, "at": int(time.time()), "market": p["key"].split(":")[1], "collateral_token": mp[1],
+                        "collateral_amount": str(s), "repaid_weth": str(r), "cost_weth": str(cost_weth),
+                        "cost_usd": round(r / 1e18 * eth_usd, 4), "pending_sell": True,
+                        "mark_usd_at_entry": round(s * p["price"] // 10 ** 36 / 1e18 * eth_usd, 4)})
             else:
                 self.s["reverted"] += 1
                 self.ledger.add(loss_usd=gas_paid)

@@ -120,7 +120,7 @@ def test_classify_revert_and_rpc_kind():
         return u.RpcError({"code": 3, "message": "execution reverted", "data": "0x" + (u.sel(name_sig) + args).hex()})
     assert u.classify_revert(err("SwapShort(uint256,uint256)", encode(["uint256", "uint256"], [1, 2]))) == ("sim_revert_swap", "SwapShort")
     assert u.classify_revert(err("BadRoute()"))[0] == "sim_revert_route"
-    assert u.classify_revert(err("LiquidateFailed(uint256)", encode(["uint256"], [3]))) == ("sim_revert_protocol", "LiquidateFailed")
+    assert u.classify_revert(err("LiquidateFailed(uint256)", encode(["uint256"], [3]))) == ("sim_revert_protocol", "LiquidateFailed:3")
     assert u.classify_revert(err("RedeemFailed(uint256)", encode(["uint256"], [9])))[0] == "sim_revert_protocol"
     assert u.classify_revert(u.RpcError({"code": 3, "message": "execution reverted"})) == ("sim_revert_protocol", "revert_no_data")
     assert u.classify_revert(u.RpcError({"code": -32000, "message": "upstream denied"}))[0] == "rpc_denied"
@@ -470,7 +470,7 @@ def test_evm_simulate_exact_profit(env, monkeypatch):
     # 健全な借り手は Moonwell 側が断る（番号 3）→ LiquidateFailed → sim_revert_protocol
     with pytest.raises(u.RpcError) as ei:
         u.call(u.DRY_ADDR, u.liq_data(0, env["m_debt"], env["m_coll"], CAROL, E18, best["route"]), frm=u.DRY_OWNER, override=u.dry_override())
-    assert u.classify_revert(ei.value) == ("sim_revert_protocol", "LiquidateFailed")
+    assert u.classify_revert(ei.value) == ("sim_revert_protocol", "LiquidateFailed:3")
 
 
 @need_evm
@@ -542,3 +542,15 @@ def test_get_logs_splits_addresses_by_ten(monkeypatch):
     out = u.get_logs(["0x%040x" % i for i in range(21)], 1, 2)
     assert [len(a) for a in calls] == [10, 10, 1]
     assert [int(x["blockNumber"], 16) for x in out] == [97, 98, 99]
+
+
+def test_redeem_code_and_heavy_and_exclude():
+    e = u.RpcError({"code": 3, "message": "execution reverted", "data": "0x" + (u.sel("RedeemFailed(uint256)") + encode(["uint256"], [14])).hex()})
+    assert u.classify_revert(e) == ("sim_revert_protocol", "RedeemFailed:14")
+    heavy = u.RpcError({"code": -32003, "message": "out of gas: gas required exceeds: 10000000"})
+    assert u.classify_revert(heavy) == ("sim_too_heavy", "out_of_gas")
+    pos = [{"m": "0xd", "bal": 0, "borrow": 100 * 10 ** 18, "rate": 10 ** 18, "price": 10 ** 18},
+           {"m": "0xa", "bal": 1000 * 10 ** 18, "borrow": 0, "rate": 10 ** 18, "price": 10 ** 18},
+           {"m": "0xb", "bal": 500 * 10 ** 18, "borrow": 0, "rate": 10 ** 18, "price": 10 ** 18}]
+    assert u.pick_pair(pos, 10 ** 18 // 2, 11 * 10 ** 17)["m_coll"] == "0xa"
+    assert u.pick_pair(pos, 10 ** 18 // 2, 11 * 10 ** 17, exclude={"0xa"})["m_coll"] == "0xb"

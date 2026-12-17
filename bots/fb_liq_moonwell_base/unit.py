@@ -69,7 +69,9 @@ MAX_BORROWERS = 4000
 MC_CHUNK = 150
 MAX_CANDIDATES = 8        # 1 回に試算する借り手の数
 MAX_ROUTES = 8
-SIZES = ((1, 1), (1, 2), (1, 5), (1, 10))   # 返済額：上限の全部・半分・2 割・1 割（12-17 小口を足す）
+SIZES = ((1, 1), (1, 2), (1, 5), (1, 10))
+SIM_GAS = 3_000_000          # 12-18：試算 1 回のガス上限（中継の既定 1,000 万で「重すぎる」と断られていた。清算＋換金は 100 万前後）
+REDEEM_BLOCK_SEC = 1800      # 12-18：担保の引き出し（redeem）が失敗した市場は 30 分外し、別の担保の市場で試す   # 返済額：上限の全部・半分・2 割・1 割（12-17 小口を足す）
 MIN_REPAY_USD = 0.5       # これ未満の返済は塵として試算しない
 STEP_BUDGET_SEC = 150
 SKIP_DUST_SEC = 6 * 3600  # 塵・価格なしの借り手を次に見るまで
@@ -143,10 +145,12 @@ def rpc(method, params, timeout=20):
     return j["result"]
 
 
-def call(to, data, frm=None, override=None):
+def call(to, data, frm=None, override=None, gas=None):
     tx = {"to": to, "data": "0x" + data.hex()}
     if frm:
         tx["from"] = frm
+    if gas:
+        tx["gas"] = hex(gas)
     return bytes.fromhex(rpc("eth_call", [tx, "latest"] + ([override] if override else []))[2:])
 
 
@@ -183,7 +187,12 @@ def classify_revert(e):
     """試算のリバート → (理由コード, 細かい名前)。"""
     d = e.data if isinstance(e, RpcError) else ""
     if d[:10] in REVERT_KIND:
-        return REVERT_KIND[d[:10]]
+        kind, name = REVERT_KIND[d[:10]]
+        if name in ("RedeemFailed", "LiquidateFailed") and len(d) >= 74:
+            name += ":" + str(int(d[10:74], 16))       # 12-18：Compound 型の失敗コード（14＝金庫の現金不足 など）を残す
+        return kind, name
+    if "out of gas" in str(e).lower() or "gas required exceeds" in str(e).lower():
+        return "sim_too_heavy", "out_of_gas"            # 12-18：試算が重すぎる（ガス上限 3M で打ち切る）
     m = str(e).lower()
     if "revert" in m or d:
         return "sim_revert_protocol", (d[:10] or "revert_no_data")
@@ -218,12 +227,12 @@ def net_usd(profit, debt_price, gas, gas_price_wei, eth_usd):
     return p, cost, p - cost
 
 
-def pick_pair(positions, close_factor, incentive):
+def pick_pair(positions, close_factor, incentive, exclude=()):
     """借り手の建玉から（借入の市場, 担保の市場, 返済の上限）を選ぶ。
     positions：[{"m": mToken, "bal": mToken 残高, "borrow": 借入, "rate": exchangeRate, "price": オラクル価格}]
     借入はドルで最大の市場、担保はドルで最大の市場。返済は closeFactor まで、かつ取れる担保（ボーナス込み）が担保の 98% を超えない額。"""
     debts = [p for p in positions if p["borrow"] > 0 and p["price"] > 0]
-    colls = [p for p in positions if p["bal"] > 0 and p["price"] > 0]
+    colls = [p for p in positions if p["bal"] > 0 and p["price"] > 0 and p["m"] not in exclude]   # 12-18：引き出せない担保の市場は外す
     if not debts or not colls:
         return None
     d = max(debts, key=lambda p: usd(p["borrow"], p["price"]))
@@ -462,7 +471,7 @@ def simulate(state, borrower, pair, now, deadline, reverts):
                     continue
                 data = liq_data(src, pair["m_debt"], pair["m_coll"], borrower, repay, route)
                 try:
-                    profit = decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override))[0]
+                    profit = decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override, gas=SIM_GAS))[0]
                 except Exception as e:  # noqa: BLE001
                     reverts.append(classify_revert(e))
                     continue
@@ -547,8 +556,10 @@ def _step(state, res):
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
+        blocked = {m for m, u in state.setdefault("redeem_block", {}).items() if u > t0}
         try:
-            pair = pick_pair(positions_of(state, borrower), state["cf"], state["inc"])
+            positions = positions_of(state, borrower)
+            pair = pick_pair(positions, state["cf"], state["inc"], exclude=blocked)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
@@ -567,6 +578,13 @@ def _step(state, res):
         reverts = []
         try:
             best = simulate(state, borrower, pair, t0, deadline, reverts)
+            if best is None and any(n.startswith("RedeemFailed") for _, n in reverts):
+                # 担保の引き出しで取り消された → その担保の市場を 30 分外し、同じ借り手の別の担保で 1 回だけ試す
+                state["redeem_block"][pair["m_coll"]] = t0 + REDEEM_BLOCK_SEC
+                alt = pick_pair(positions, state["cf"], state["inc"], exclude=blocked | {pair["m_coll"]})
+                if alt and alt["repay_usd"] >= MIN_REPAY_USD:
+                    pair = alt
+                    best = simulate(state, borrower, pair, t0, deadline, reverts)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
             continue
