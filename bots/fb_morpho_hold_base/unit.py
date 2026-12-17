@@ -91,6 +91,10 @@ S_PARAMS = sel("idToMarketParams(bytes32)")
 S_POS, S_MKT, S_PRICE = sel("position(bytes32,address)"), sel("market(bytes32)"), sel("price()")
 S_BALANCE, S_ALLOWANCE = sel("balanceOf(address)"), sel("allowance(address,address)")
 S_V3POOL, S_SLOT0 = sel("getPool(address,address,uint24)"), sel("slot0()")
+# 12-17 17:45 Opus（P59）：本番（live/bots/morpho_hold_base）と同じ「今売れるか」の確認。売り先の無い担保（オラクルだけ高い）をプラスに数えない
+QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"   # Uniswap v3 QuoterV2
+S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
+SELL_MIN_RATIO = 0.90      # 今売っても返済額の 9 割以上になる担保だけ数える（本番と同じ）
 
 
 class RpcError(RuntimeError):
@@ -195,6 +199,21 @@ def plan(borrowed, shares, collateral, price, lltv, cap_loan):
 def hold_profit(seized, repaid, price):
     """担保を Morpho のオラクル価格で数えた差額（借入の資産の量）。"""
     return seized * price // 10 ** 36 - repaid
+
+
+def sell_usd(token, amount, loan, lpx, ldec, native_usd):
+    """担保 amount を今 Uniswap v3 で借入の資産か WETH に売るといくら（ドル）か。売り先が無ければ 0。"""
+    best = 0.0
+    for out, px, dec in ((loan, lpx, ldec), (WNATIVE, native_usd, 18)):
+        if out.lower() == token.lower():
+            return amount / 10 ** dec * px
+        for fee in (100, 500, 3000, 10000):
+            try:
+                ret = call(QUOTER_V2, S_QUOTE + encode(["(address,address,uint256,uint24,uint160)"], [(token, out, amount, fee, 0)]))
+                best = max(best, word_int(ret) / 10 ** dec * px)
+            except Exception:  # noqa: BLE001
+                continue
+    return best
 
 
 def net_usd(profit_usd, gas, gas_price_wei, native_usd):
@@ -484,6 +503,13 @@ def _step(state, res):
         cands.append(c)
         if net <= 0:
             fail(res, "sim_negative")
+            skip[p["key"]] = t0 + SKIP_FAIL_SEC
+            continue
+        sold = sell_usd(mp[1], seized, mp[0], lpx, ldec, native_usd)
+        c["sell_usd"] = round(sold, 6)
+        if sold < repaid / 10 ** ldec * lpx * SELL_MIN_RATIO:
+            fail(res, "not_sellable")      # 本番では取らない（お金が担保に閉じ込められる）
+            c["result"] = "not_sellable"
             skip[p["key"]] = t0 + SKIP_FAIL_SEC
             continue
         positive_now += 1
