@@ -1,0 +1,14 @@
+# 12-18 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# Ethereum は本番の損失上限の表（live/limits.yaml）の max_gas_gwei が 0 なので、オーナーが変えるまでデプロイも送信も起きない。
+# 契約：CForkLiquidator。bots/fb_liq_moonwell_base/live/Contract.sol（12-17 に Opus が確かめた中身）と 1 字も違わない写し
+# （tests/test_fb_liq_comp2_eth_de2a.py がファイルの中身の一致を確かめる）。
+# まねた相手：Ethereum の契約 0x8b81de2db756a980fbdc36ea1658c33cb73dd46b（関数 0x024181a6。Morpho のフラッシュローン → cToken 0xde2af899… の清算
+# （借入も担保も同じ資産）→ 返す。証拠 0x930db483…d3f2、+0.2652 ドル、清算できる状態から 300 秒より後）。
+# Morpho（手数料なし）か Aave v3 のフラッシュローンで借りて liquidateBorrow → 担保の cToken を redeem →（別の資産ならプールを直接呼んで売る）→ 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: CForkLiquidator
+chains: [ethereum]
+# constructor(owner, morpho, aavePool, wnative) の 2 番目以降
+args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2, 0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2]
