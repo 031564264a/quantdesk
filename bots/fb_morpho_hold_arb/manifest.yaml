@@ -1,0 +1,44 @@
+name: fb_morpho_hold_arb
+author: builder/fable-5.2
+type: liquidation            # 清算（Morpho Blue。自己資金で返済して担保を持つ。フラッシュ無し・スワップ無し）
+template: none               # 型は「フラッシュ＋換金」だけ。自己資金で担保を持つ形の型は無い
+chain: arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約・依頼（intents）は無い
+guarantor: none              # 1 取引で完結しない（担保を持ち続ける）ので、機械の関門には出さない。本番にするかはオーナーの判断
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる（2 者）, capital: 自己資金}
+earner_evidence: >
+  notes/earners/2026-12-17-arbitrum-0xb1c7571c.md（数字はサーバーの u_liq_missed、wiki status/markets.json の morpho_arbitrum、12-17 14:00 JST の 24 時間：
+  清算 9 件・清算者 2 人・遅くても取れた割合 0.71・遅くても取れた額 1.60 ドル）。Morpho Blue（Arbitrum）0x6c247b1F6182318877311737BaC0844bAa518F5e。
+  (1) 清算者 0xb1c7571cd7c3ae3a812b27186a7eb5bc8dfe665d（呼び出し先 0x538d7d33ddf725467a65ad8dd9694d2fa5a1352e、関数 0xc6fe8747）：
+  フラッシュ無し・スワップ無し。証拠の取引 0x51e25c28ad77e2a93bc6e410835fa3b248fc8ec1715a53b1ad349a654de840a8（+1.60 ドル、300 秒より後）。
+  (2) 清算者 0xb41b4f02e1d0d9680a820568d00740121c86b4fb：Morpho を直接（関数 0xd8eabcb8 ＝ liquidate(MarketParams,address,uint256,uint256,bytes)）。
+  24 時間で 6 件・どれも 0 ドル級（例 0xa0e444c2a150406c29839390236f015757f2ae51e82902efd4c75a6b44ab1c30、−0.0052 ドル）。
+not_duplicate: >
+  Arbitrum の Morpho を「同じ取引の eth_call」で試算する単位は無い（liq_paper_morpho は API の数字だけの見積もり、ds_scout_liq_morpho_l2 は他人の清算を数えるだけ）。
+simulates: >
+  Morpho.liquidate(市場, 借り手, 取る担保, 0, "") を仮の送り主から eth_call する。仮の送り主には state override で借入の資産の残高と
+  Morpho への承認だけを置く（残高を置けないトークンは model_only として数えない）。戻り値（取った担保, 払った返済）から、
+  担保を Morpho のオラクル価格で数えた差額 − ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）。
+  est_net_usd に入れるのは元手 10 ドルまでの返済の分だけ。元手に上限が無い場合の額は full_hold_usd_now に出す（観測）。
+unverified: >
+  このクラウドの作業場からはチェーンも Morpho の API も読めなかった。API が Arbitrum（chainId 42161）の借り手を返すこと、
+  Uniswap v3 の工場 0x1F98431c…F984 の WETH/USDC 0.05% のプールから ETH の価格が読めることは、サーバーの最初の回で確かめる
+  （だめなら watching 0・fail_kind の rpc_denied・price_unreliable に出る）。
+  純益は「担保をオラクル価格で持てる」前提（売値ではない）。持った後の値下がり・売れない担保の危険は測っていない。
+expectation:
+  expected: "清算できる借り手は 1 日に数人。清算者が 2 人だけで遅いので、60 秒おきでも先に見つけられる分がある（1 日 1〜2 ドル）。"
+  good_signs:
+    - "watching が 1 以上（API が Arbitrum を返す）、sim_positive_step が 1 以上"
+    - "race_cum.won_race が 1 以上、earner_seen が増える"
+  bad_signs:
+    - "watching が 0 のまま（API が Arbitrum を返さない）"
+    - "fail_kind が dust_skipped・sim_negative ばかり（相手 2 と同じく塵しか無い）"
+    - "model_only ばかり（残高を置けないトークン）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）と est_net_usd（元手 10 ドルまで）：0 → 1 日あたりの額（前の値＝市場の表の遅くても取れた額 1.60 ドル/24h）"
+    - "full_hold_usd_now ÷ full_capital_usd_now（元手あたりの取り分）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

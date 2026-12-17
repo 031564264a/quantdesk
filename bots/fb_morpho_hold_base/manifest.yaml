@@ -1,0 +1,44 @@
+name: fb_morpho_hold_base
+author: builder/fable-5.2
+type: liquidation            # 清算（Morpho Blue。自己資金で返済して担保を持つ。フラッシュ無し・スワップ無し）
+template: none               # 型は「フラッシュ＋換金」だけ。自己資金で担保を持つ形の型は無い
+chain: base
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約・依頼（intents）は無い
+guarantor: none              # 1 取引で完結しない（担保を持ち続ける）ので、機械の関門には出さない。本番にするかはオーナーの判断
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる, capital: 自己資金}
+earner_evidence: >
+  notes/earners/2026-12-17-base-morpho-ownfunds.md（数字はサーバーの u_liq_missed、wiki status/markets.json の morpho_base、12-17 14:00 JST の 24 時間）。
+  Morpho Blue 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb を直接呼ぶ（関数 0xd8eabcb8 ＝ liquidate(MarketParams,address,uint256,uint256,bytes)）。
+  (1) EOA 0xb0a7dec8513a8025a16bb7fd529c6208b07a01f9：証拠の取引 0x6ea275f0c8eaa6d210f693b18e13ea274b3b7ec2207010c7ffe3706495495464（+68.47 ドル）・
+  0x6acfe4aa8dc8e5d2b40643dc1a3cc1eacfb8df24e872a8e7b3dc208680296376（+84.98 ドル）。
+  (2) EOA 0xbfd2b1f2c0d46f1057b0089fafd37a1f40e9fa34：証拠の取引 0x42ced998ad6ef313b6a9614aaf9a35511db8afcfc2dd64a0c2115375cbabf55c（+0.056 ドル、300 秒より後）。
+  どちらもフラッシュ無し・スワップ無しで、返済を自分で払って担保を持つ。
+not_duplicate: >
+  本番の liq_morpho_base と cx_morpho_base_single_pool は「担保を売って返す」形。自己資金で担保を持つ形を試算する単位は無い。
+simulates: >
+  Morpho.liquidate(市場, 借り手, 取る担保, 0, "") を仮の送り主から eth_call する。仮の送り主には state override で借入の資産の残高と
+  Morpho への承認だけを置く（残高を置けないトークンは model_only として数えない）。戻り値（取った担保, 払った返済）から、
+  担保を Morpho のオラクル価格で数えた差額 − ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.02 ドル）。
+  est_net_usd に入れるのは元手 10 ドルまでの返済の分だけ。元手に上限が無い場合の額は full_hold_usd_now に出す（観測）。
+unverified: >
+  このクラウドの作業場からはチェーンも Morpho の API も読めなかった。API の欄（marketId など）は本番の liq_morpho_base と同じ問い合わせを写した。
+  純益は「担保をオラクル価格で持てる」前提（売値ではない）。持った後の値下がり・売れない担保の危険は測っていない。
+expectation:
+  expected: "清算できる借り手が常に数人いて、元手 10 ドルまでの分は 1 件 0.1〜0.5 ドル。売ると足りない担保（liq_morpho_base の SwapShort）の分がここに出る。"
+  good_signs:
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上（60 秒おきでも他人より先に見ていた）"
+    - "earner_seen が増える（まねた相手が同じ形で清算している）"
+    - "full_hold_usd_now が大きい（元手があれば取れる額。オーナーが自己資金を入れるかの材料）"
+  bad_signs:
+    - "fail_kind に rpc_denied（API が読めない）・model_only（残高を置けないトークンばかり）"
+    - "race_cum が lost_race ばかり（速い相手に取られ、遅い分は残らない）"
+    - "revert_detail ばかり（API とオンチェーンのずれ）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）と est_net_usd（元手 10 ドルまで）：0 → 1 日あたりの額"
+    - "full_hold_usd_now ÷ full_capital_usd_now（元手あたりの取り分）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "同じ時間の liq_morpho_base の SwapShort の回数と見比べる（売る形で見送った分のうち、持つ形なら取れた件数）"

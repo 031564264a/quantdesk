@@ -1,0 +1,45 @@
+name: fb_liq_aavefork_arb
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave 型フォーク。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork は liq_flash_l2（プール自身のフラッシュ＋ルーター）用。相手と同じ Morpho・Balancer のフラッシュ＋プール直は型に無い
+chain: arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる（2 者）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 14:00 JST の 24 時間）の aave_auto_arbitrum_0xef4a21：
+  プール 0xef4a21e0cf5dc8c1c41c5a578c95eedbbd36cee6、清算 2 件・清算者 2 人・遅くても取れた割合 0.5・プラスの合計 0.21 ドル。
+  (1) 清算人 0xe279904ba0ad273c02eb096b33befcc96e31e2a6（送信者 0x767dc5344d38bba20bb81cdbb97aff5cc3fbcef1、関数 0xcc53d470）：
+  Balancer のフラッシュローン → liquidationCall（担保 USDT・借入 WETH）→ Uniswap v3 0x641c00a822e8b671738d32a431a4fb6074e5c79d で換金。
+  純益 0.0923 ドル・300 秒より後。証拠の取引 0x70fae74b4024c4f419fd017b5620fea6b6a3a22d3e797762418af716c1309bcf。notes/earners/arbitrum-0xe279904b.md。
+  (2) 清算人 0xf68bf16aa0d86b3cd2f2da17f027e32d5d320de3（送信者 0xfe836081738af7cc0b7c7e5edc5127a3f62602e1、関数 0xf183befe）：
+  Morpho のフラッシュローン → liquidationCall（担保 WETH・借入 USDT）→ v3 2 段。純益 0.1187 ドル・12 秒より後。
+  証拠の取引 0xbfc410cefad6a79fcc6bf39680d6f3eb77837524c122766147722b22a173c8f6。notes/earners/2026-12-17-multichain-0xfe836081.md。
+not_duplicate: >
+  このプールを試算する単位は無い。liq_flash_l2 の targets.json に無く、cx_arbitrum_liquidator_mirror は aave_arbitrum（0x794a61…）だけ。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live/Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。戻り値の利益をフォークのオラクル価格でドルにし、
+  ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。プールが Aave v2 型か v3 型か（getReserveData の並びで見分ける）、
+  オラクルの基準通貨、工場のアドレス（Uniswap v3・Sushi v2・Uniswap v2）はサーバーの最初の回で確かめる
+  （違えば fail_kind の market_config_bad・price_unreliable・sim_revert_route に出る）。
+expectation:
+  expected: "healthFactor < 1 の借り手が 1 日に数人見つかり、試算まで進む。額は小さい（1 件 0.1 ドル前後）。"
+  good_signs:
+    - "reserves が 1 以上、evidence_pools_found に相手のプールが出る（ルート探しが相手と同じプールに届く）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad（プールの型が違う）・price_unreliable（オラクルが読めない）"
+    - "rpc_range が毎回（ログが読めず借り手が増えない）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

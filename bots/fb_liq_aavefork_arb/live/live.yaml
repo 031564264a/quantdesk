@@ -1,0 +1,9 @@
+# 12-17 Fable（オーナー指示「fable に、稼いでる bot をまねするかたちで作らせて」）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：AaveForkLiquidator。Morpho（手数料なし）・Balancer の Vault・プール自身のどれかのフラッシュローンで借りて
+# liquidationCall → 担保をプール直で売る → 返す。利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [arbitrum]
+# constructor(owner, pool, morpho, vault) の 2 番目以降
+args_arbitrum: [0xef4a21e0cf5dc8c1c41c5a578c95eedbbd36cee6, 0x6c247b1F6182318877311737BaC0844bAa518F5e, 0xBA12222222228d8Ba445958a75a0704d566BF2C8]
