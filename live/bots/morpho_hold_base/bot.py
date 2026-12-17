@@ -63,7 +63,6 @@ L1_FEE_USD = 0.02
 MAX_CANDIDATES = 6
 SELL_MIN_RATIO = 0.90      # 12-17 15:50：今売っても返済の 9 割以上になる担保だけ取る（1 件目が Uniswap に売り先の無い sUSDX だった）
 QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"   # Uniswap v3 の QuoterV2（Base）
-S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 SKIP_SEC = 900
 MC_CHUNK = 150
 BIG = 10 ** 30
@@ -88,6 +87,7 @@ S_POS, S_MKT, S_PRICE = sel("position(bytes32,address)"), sel("market(bytes32)")
 S_BALANCE, S_ALLOWANCE = sel("balanceOf(address)"), sel("allowance(address,address)")
 S_APPROVE, S_DEPOSIT = sel("approve(address,uint256)"), sel("deposit()")
 S_V3POOL, S_SLOT0 = sel("getPool(address,address,uint24)"), sel("slot0()")
+S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 ZERO = "0x" + "0" * 40
 SESSION = requests.Session()
 
