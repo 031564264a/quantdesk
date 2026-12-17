@@ -131,10 +131,10 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-17 22:30） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-17 23:15） |
 |---|---|---|
 | 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | （12-17 20:30）scout は 12-16 14:25 から止め（入金・借入が混ざる）。hits_24h 4,052（最新回の profitable 0）。清算の取り残しは u_liq_missed が 29 市場 |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | verify 累計 plausible 635／2,879（最新回 checked 0）。follow 136 人・rows 4,599（新規 0） |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | verify 累計 plausible 635／2,879（最新回 checked 0）。follow 136 人・rows 4,608（23:15 新規 1） |
 | 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | 22:30：作り手 3 つとも停止（P63・オーナー）。漏斗は止まっている（verify・follow とも新規 0）。今は u_liq_missed → 市場の表 → fb_ 単位が本線 |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 本番の送信 1 件（morpho_hold_base、15:15、返済 3.0→担保評価 3.13 ドル・未換金）。その後 414 候補中プラス 16、not_sellable 80・元手不足 15 |
 | 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 21:30：P61 の数え直しのあと live の本当の断りは 3（arbitrum のみ、空振りは別に 383）。paper の断り 94 のうち hyperevm 85（提供元 1 つ・rps 1）→ 提供元を 1 つ足した（P62）。 |
