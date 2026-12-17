@@ -1,5 +1,7 @@
 # quantdesk — 一人運用のクオンツ基盤 v0.1
 
+> **本番ダッシュボード（1 分ごとに更新）：https://031564264a.github.io/quantdesk/**
+
 元のプロンプト「One-Person AI Hedge Fund Vol.02」を `PROMPT.md` で最適化し、その仕様をPythonで実装したものです。
 研究 → ゲート判定 → ペーパー → 段階的に本番、の順に進む **証拠ベースのデスク** です。
 
