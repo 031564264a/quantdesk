@@ -1,0 +1,11 @@
+# 12-17 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# 契約：AaveForkLiquidator（bots/fb_liq_aavefork_arb/live/Contract.sol と 1 文字も違わない写し。12-17 14:55 に Opus が確かめたのはその中身）。
+# まねた相手：Polygon の Aave 型フォーク（プール 0x15ec48a4…7fe0）の清算人 0x139a46da68e88a43922d67eacffd71bc381be45a
+# （証拠 0xdd466bfe…6ad3、担保 WETH・借入 WPOL、v3 のプール 0x0287ef25…8225 で換金、+0.0109 ドル）。相手は自己資金。こちらは同じ清算と換金を
+# Morpho（手数料なし）か Balancer の Vault かプール自身のフラッシュローンで包む。利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [polygon]
+# constructor(owner, pool, morpho, vault) の 2 番目以降
+args_polygon: [0x15ec48a46d2d26cf4adf5a39123e4c75e6887fe0, 0x1bF0c2541F820E775182832f06c0B7Fc27A25f67, 0xBA12222222228d8Ba445958a75a0704d566BF2C8]

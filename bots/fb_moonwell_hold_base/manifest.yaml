@@ -1,0 +1,52 @@
+name: fb_moonwell_hold_base
+author: builder/fable-5.2
+type: liquidation            # 清算（Moonwell＝Compound v2 型。自己資金で返済して押収した mToken を持つ。フラッシュ無し・スワップ無し）
+template: none               # 型は「フラッシュ＋換金」だけ。自己資金で担保を持つ形の型は無い
+chain: base
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約・依頼（intents）は無い
+guarantor: none              # 1 取引で完結しない（mToken を持ち続ける）ので、機械の関門には出さない。本番にするかはオーナーの判断
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる（遅い）, capital: 自己資金}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 の 24 時間）の comp2_base_0x628ff6（清算 3 件・清算者 3 人・プラスの合計 28.83 ドル・
+  遅くても取れた割合 1.0・遅くても取れた額 28.83 ドル）と comp2_base_0xedc817。notes/earners/2026-12-17-sei-0xb8bca973.md。
+  EOA 0xb8bca97339555fae3fdc2f71fe9101ca70111b6c（送信者＝清算者）が mToken の liquidateBorrow(address,uint256,address)（0xf5e3c462）を直接呼び、
+  押収した mToken をそのまま持つ。フラッシュ無し・スワップ無し。
+  (1) 証拠の取引 0x7128f32781df348beded136abfd2644c7b8f13f5854274fae4125ab0042ff0fc（ブロック 71516440、呼び先 mWETH
+  0x628ff693426583d9a7fb391e54366292f509d457、返済 0.2029 WETH、押収 mEURC 0xb682c840b5f4fc58b20769e691a6fa1305a501a2、+28.69 ドル、300 秒より後）。
+  (2) 0xb25917e016b2cf41c69463e721f7fc1f9ba02bc1855293c48ff8c8bc6f10a6ed（呼び先 mUSDC 0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22、返済 2.70 USDC、+0.25 ドル）。
+  (3) 0x991d6928f2637a0c41df40aa2216e9aaacf4aa5c7bfa647ef716c316299a5ee4（返済 2.58 USDC、+0.25 ドル）。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。u_earner_verify の plausible_evented には入っていない。
+not_duplicate: >
+  fb_liq_moonwell_base・cx_base_usdbc_dust・cx_base_bridged_usdc_liq・cx_base_weth_self_dust・cx_base_cbeth_weth_dust はどれも
+  「フラッシュで借りて担保を売って返す」形。fb_morpho_hold_base は Morpho。Moonwell で自己資金・保持の形を試算する単位は無い。
+simulates: >
+  借入の mToken の liquidateBorrow(借り手, 返済額, 担保の mToken) を仮の送り主から eth_call する（Comptroller 0xfBb21d0380beE3312B33c4353c8936a0F13EF26C の市場）。
+  仮の送り主には state override で借入の資産の残高と mToken への承認だけを置く（置けないトークンは model_only として数えない）。
+  戻り値 0（成功）のときだけ、Comptroller.liquidateCalculateSeizeTokens（プロトコルが清算の中で使う関数）の量から
+  protocolSeizeShareMantissa を引いた mToken を、exchangeRate とオラクル価格でドルにし、返済額とガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.02 ドル）を引く。
+  est_net_usd に入れるのは元手 10 ドルまでの返済で、担保の市場の現金（getCash）が足りる分だけ。上限が無い場合の額は full_hold_usd_now に出す（観測）。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。protocolSeizeShareMantissa が読めない市場は 3% と仮に置く（seize_share_src: default と出る）。
+  liquidateBorrow の戻り値は成否だけなので、受け取る量は同じブロックの読み取りからの計算。
+  純益は「mToken をオラクル価格で持てる」前提（売値ではない）。持った後の値下がり・引き出しの混雑は測っていない。
+  相手の例の +28.69 ドルは返済の約 1 割。こちらの計算（倍率 − 取り分）が相手の実際の受け取りと合うかは、サーバーの数字で見比べる。
+expectation:
+  expected: "shortfall のまま 5 分以上残る借り手が 1 日に数人。元手 10 ドルまでの分は 1 件 0.1〜0.6 ドル。売れない担保（EURC など）の分がここに出る。"
+  good_signs:
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上（60 秒おきでも相手より先に見ていた）"
+    - "earner_seen が増える（まねた相手が同じ形で清算している）"
+    - "evidence_markets_match に 3 つとも出る、seize_share_src が onchain"
+    - "full_hold_usd_now が大きい（元手があれば取れる額。オーナーが自己資金を入れるかの材料）"
+  bad_signs:
+    - "fail_kind に market_config_bad・model_only（残高を置けない・引き出せない）ばかり"
+    - "revert_detail ばかり（shortfall はあるのに清算が通らない＝不良債権・凍結）"
+    - "race_cum が lost_race ばかり"
+  compare:
+    - "positive_verified（sim_positive_step の合計）と est_net_usd（元手 10 ドルまで）：0 → 1 日あたりの額"
+    - "full_hold_usd_now ÷ full_capital_usd_now（元手あたりの取り分。6〜10% のはず）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "同じ時間の fb_liq_moonwell_base の sim_revert_swap・sim_revert_route と見比べる（売る形で見送った分のうち、持つ形なら取れた件数）"
