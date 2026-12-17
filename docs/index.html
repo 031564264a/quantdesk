@@ -45,6 +45,9 @@ code{font-size:13px;overflow-wrap:anywhere}
 
 <h2>残高（KMS のアドレス）</h2>
 <div class="kpis" id="bal"></div>
+<h2>自己資金型の bot が持っている担保</h2>
+<p class="mut">清算で受け取って持っている担保。今の評価額は Morpho のオラクル価格で数えたもの（売値ではない）。</p>
+<div class="scroll"><table id="held"><thead><tr><th>受け取った時刻</th><th>担保のトークン</th><th>元値（返済）</th><th>受け取った時の評価</th><th>今の評価</th><th>損益（評価）</th></tr></thead><tbody></tbody></table></div>
 <p class="mut">アドレス <code id="owner"></code></p>
 
 <h2>本番 bot</h2>
@@ -70,6 +73,8 @@ const META = {   // 作った LLM と見込み（12-17 01:30 の目安）
   "liq_morpho_base": ["Claude Opus", "低〜中（1日に1件 10%前後）"],
   "arb_cycle_polygon": ["Claude Opus", "ほぼ無し"],
   "fb_liq_moonwell_base": ["Fable 5.2（契約は Opus が確認）", "中（1日に1件 30〜50%・1件数セント）"],
+  "fb_liq_aavefork_arb": ["Fable 5.2（契約は Opus が確認）", "低い（1日 0.2 ドル規模の市場）"],
+  "morpho_hold_base": ["Claude Opus（試算は Fable の単位を写した）", "中（自己資金・1回 3 ドルまで。担保の値下がりで損もある）"],
 };
 const $ = (id) => document.getElementById(id);
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -90,8 +95,23 @@ function render(d) {
   $("kn").textContent = usd(p - l, true); $("kn").className = p - l >= 0 ? "pos" : "neg";
   $("kt").textContent = usd(tp - tl, true); $("kt").className = tp - tl >= 0 ? "pos" : "neg";
   $("owner").textContent = d.owner;
-  $("bal").innerHTML = Object.entries(d.balances || {}).map(([c, b]) =>
-    `<div class="k"><span class="mut">${esc(c)}</span><b>${b ? "$" + esc(b.usd) : "—"}</b><span class="mut">${b ? esc(b.native) : "読めず"}</span></div>`).join("");
+  const hd = d.holdings || {}, ethPx = (d.balances && d.balances.base && d.balances.base.native) ? d.balances.base.usd / d.balances.base.native : 0;
+  const wethUsd = hd.weth ? hd.weth * ethPx : 0;
+  const held = hd.held || [];
+  const heldNow = held.reduce((a, h) => a + (h.now_usd ?? h.mark_usd_at_entry ?? 0), 0);
+  const nativeSum = Object.values(d.balances || {}).reduce((a, b) => a + ((b && b.usd) || 0), 0);
+  $("bal").innerHTML = `<div class="k"><span class="mut">合計（ETH・POL・WETH・担保の評価）</span><b>$${(nativeSum + wethUsd + heldNow).toFixed(2)}</b></div>`
+    + Object.entries(d.balances || {}).map(([c, b]) =>
+    `<div class="k"><span class="mut">${esc(c)}（ガス代の通貨）</span><b>${b ? "$" + esc(b.usd) : "—"}</b><span class="mut">${b ? esc(b.native) : "読めず"}</span></div>`).join("")
+    + `<div class="k"><span class="mut">base の WETH</span><b>$${wethUsd.toFixed(2)}</b><span class="mut">${hd.weth == null ? "読めず" : esc(hd.weth.toFixed(6))}</span></div>`
+    + `<div class="k"><span class="mut">持っている担保（今の評価）</span><b>$${heldNow.toFixed(2)}</b><span class="mut">${held.length} 件</span></div>`;
+  $("held").tBodies[0].innerHTML = held.slice().reverse().map((h) => {
+    const now = h.now_usd ?? h.mark_usd_at_entry, pl = (now ?? 0) - (h.cost_usd ?? 0);
+    const t = h.at ? new Date(h.at * 1000).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }) : "—";
+    return `<tr><td><a href="https://basescan.org/tx/${esc(h.tx)}">${esc(t)}</a></td><td><a href="https://basescan.org/token/${esc(h.token)}"><code>${esc((h.token || "").slice(0, 10))}…</code></a></td>`
+      + `<td class="n">${usd(h.cost_usd)}</td><td class="n">${usd(h.mark_usd_at_entry)}</td><td class="n">${h.now_usd == null ? "—" : usd(h.now_usd)}</td>`
+      + `<td class="n ${pl >= 0 ? "pos" : "neg"}">${usd(pl, true)}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="mut">まだありません</td></tr>`;
   const hp = (d.health || {}).problems || [];
   $("health").innerHTML = hp.length
     ? `<div class="alert"><b>要対応</b><br>${hp.map((x) => `${esc(x.bot)}${x.chain ? "@" + esc(x.chain) : ""}：${esc(x.kind)}（${esc(x.detail)}）`).join("<br>")}</div>`

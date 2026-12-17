@@ -106,6 +106,38 @@ def health_now():
         return {"ok": False, "problems": [{"bot": "health", "kind": "error", "detail": str(e)[:160]}]}
 
 
+WETH_BASE = "0x4200000000000000000000000000000000000006"
+MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+
+
+def _call(chain, to, data):
+    j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": "eth_call",
+                                           "params": [{"to": to, "data": data}, "latest"]}, timeout=8).json()
+    return j["result"]
+
+
+def holdings(eth_usd):
+    """12-17 15:31 オーナー指示「残高にダッシュボード表示されてない」：Base の WETH と、自己資金型の bot が持っている担保（今の評価額）。"""
+    out = {"weth": None, "held": []}
+    try:
+        out["weth"] = int(_call("base", WETH_BASE, "0x70a08231" + OWNER[2:].lower().rjust(64, "0")), 16) / 1e18
+    except Exception:  # noqa: BLE001
+        pass
+    held = load(R / "live" / "bots" / "morpho_hold_base" / "ledger.json", {}).get("held") or []
+    for h in held[-20:]:
+        row = {"token": h.get("collateral_token"), "cost_usd": h.get("cost_usd"), "mark_usd_at_entry": h.get("mark_usd_at_entry"),
+               "tx": h.get("tx"), "at": h.get("at"), "now_usd": None}
+        try:   # Morpho のオラクルで今の評価額（担保 1 単位 = 借入の資産 price/1e36）
+            mp = _call("base", MORPHO, "0x2c3c9157" + h["market"][2:])
+            oracle = "0x" + mp[2 + 64 * 2 + 24:2 + 64 * 3]
+            price = int(_call("base", oracle, "0xa035b1fe"), 16)
+            row["now_usd"] = round(int(h["collateral_amount"]) * price / 10 ** 36 / 1e18 * eth_usd, 4)
+        except Exception:  # noqa: BLE001
+            pass
+        out["held"].append(row)
+    return out
+
+
 def main():
     now = time.time()
     books = {p.parent.name: ledger_totals(load(p, {})) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
@@ -121,7 +153,8 @@ def main():
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
         "health": health_now(),
         "pnl_events": (load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [])[-20:],
-        "balances": balances(),
+        "balances": (bal := balances()),
+        "holdings": holdings(((bal.get("base") or {}).get("usd") or 0) / max((bal.get("base") or {}).get("native") or 1e-18, 1e-18)),
         "diag": diag(),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
