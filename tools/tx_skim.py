@@ -1,0 +1,339 @@
+"""tx_skim（常駐の係、qd-tx-skim.service）：全チェーンの全取引を流し見て、取引・呼び出し先・送り主・トークン・稼いだ取引を台帳（SQLite）にためる単位。
+
+なぜ：2026-12-18 08:09 オーナー指示「無料でできていたときもあるので、まずは量を増やして」・08:10「まずは 90 チェーンの全取引を取得して」。あいかわさんは約 90 チェーン・1 日約 1.8 億取引を
+  機械で流し見て、稼いでいるウォレットを抜き出していた（notes/sources/aikawa-hibiki.md、12/05 の記事）。
+  前の u_scout_tx_earners は 2 分に 1 チェーン 3 ブロック（1 日 3 万ブロック程度）・24 時間で捨てる作りで、止めていた。
+まねた相手：上の漏斗の 1 段目。利益の数え方は u_scout_tx_earners をそのまま写した（import しない）：
+  送り主と呼び出し先の ERC20 の出入り（両側があるものだけ）× DeFiLlama の価格（信頼度 0.9 以上）− ガス代。値の分からないトークンを出す取引は捨てる。
+やること（LLM もお金も使わない。研究用レーンの RPC と DeFiLlama の価格 API だけ）：
+  1. チェーンを並行に（WORKERS 本）、前回の続きから最新まで、1 チェーン 1 回 MAX_BLOCKS ブロックまで、1 ブロック 2 回の問い合わせ
+     （eth_getBlockByNumber と eth_getBlockReceipts）で全取引を読む。
+  2. data/tx_skim.db に、日ごとの集計（チェーン・呼び出し先・送り主・トークン）と、稼いだ取引を 1 件ずつためる。消さない。
+  3. 合計（読んだ取引・ブロック・呼び出し先・送り主・トークン）と、稼ぎ手の候補（何日も・何回も稼いでいる送り主）を export.json に出す。
+読むだけで、取引は送らない。
+"""
+import json
+import sqlite3
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import requests
+from eth_abi import decode
+
+RELAY_ROOT = "http://127.0.0.1:8545/"
+RELAY = RELAY_ROOT + "research/"
+LLAMA = "https://coins.llama.fi/prices/current/"
+HDR = {"X-QD-Caller": "tx_skim"}
+STEP_BUDGET_SEC = 50
+WORKERS = 16
+TARGET_CHAINS = 90                 # 12-18 08:10 オーナー指示「まずは 90 チェーンの全取引」：中継が知っているチェーンのうち、動いている 90 を選ぶ
+MAX_BLOCKS = 120                   # 1 チェーン 1 回に読むブロックの上限。追いつけない分は最新側を優先して飛ばし、飛ばした数を数える（取りこぼし率）
+MIN_PROFIT_USD = 0.0001
+MAX_PROFIT_USD = 2000
+EXPORT_TOP = 300
+ROOT = Path(__file__).resolve().parents[1]
+DB = ROOT / "data" / "tx_skim.db"
+STATE = ROOT / "data" / "tx_skim_state.json"
+EXPORT = ROOT / "data" / "tx_skim_export.json"
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+ETH = "coingecko:ethereum"
+# 中継のチェーン名: (DeFiLlama の名前, ネイティブ通貨の価格キー)。無いチェーンは中継の一覧から足し、ETH 建てとみなさない（価格なし＝利益は数えない）
+CHAINS = {
+    "base": ("base", ETH), "arbitrum": ("arbitrum", ETH), "optimism": ("optimism", ETH),
+    "polygon": ("polygon", "coingecko:polygon-ecosystem-token"), "bsc": ("bsc", "coingecko:binancecoin"),
+    "linea": ("linea", ETH), "ethereum": ("ethereum", ETH), "avalanche": ("avax", "coingecko:avalanche-2"),
+    "gnosis": ("xdai", "coingecko:xdai"), "scroll": ("scroll", ETH), "sonic": ("sonic", "coingecko:sonic-3"),
+    "celo": ("celo", "coingecko:celo"), "mantle": ("mantle", "coingecko:mantle"), "blast": ("blast", ETH),
+    "mode": ("mode", ETH), "unichain": ("unichain", ETH), "soneium": ("soneium", ETH), "ink": ("ink", ETH),
+    "hyperevm": ("hyperliquid", "coingecko:hyperliquid"), "berachain": ("berachain", "coingecko:berachain-bera"),
+    "katana": ("katana", ETH), "plasma": ("plasma", "coingecko:plasma"), "monad": ("monad", "coingecko:monad"),
+    "fraxtal": ("fraxtal", "coingecko:frax-share"), "zksync": ("era", ETH), "abstract": ("abstract", ETH),
+    "arbitrum-nova": ("arbitrum_nova", ETH), "apechain": ("apechain", "coingecko:apecoin"), "aurora": ("aurora", ETH),
+    "bob": ("bob", ETH), "boba": ("boba", ETH), "cro": ("cronos", "coingecko:crypto-com-chain"),
+    "fantom": ("fantom", "coingecko:fantom"), "flr": ("flare", "coingecko:flare-networks"), "hemi": ("hemi", ETH),
+    "kava": ("kava", "coingecko:kava"), "manta": ("manta", ETH), "metis": ("metis", "coingecko:metis-token"),
+    "morph": ("morph", ETH), "opbnb": ("op_bnb", "coingecko:binancecoin"), "ronin": ("ronin", "coingecko:ronin"),
+    "sei": ("sei", "coingecko:sei-network"), "shape": ("shape", ETH), "taiko": ("taiko", ETH), "zircuit-mainnet": ("zircuit", ETH),
+    "story": ("story", "coingecko:story-2"), "megaeth": ("megaeth", ETH), "robinhood": ("robinhood", ETH), "worldchain": ("wc", ETH),
+    "lisk": ("lisk", ETH), "swellchain": ("swellchain", ETH), "corn": ("corn", "coingecko:bitcoin"), "core": ("core", "coingecko:coredaoorg"),
+    "moonbeam": ("moonbeam", "coingecko:moonbeam"), "zetachain-mainnet": ("zeta", "coingecko:zetachain"), "xdc": ("xdc", "coingecko:xdce-crowd-sale"),
+}
+LOCK = threading.Lock()
+
+
+def rpc(chain, method, params, timeout=30):
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        j = requests.post(RELAY + chain, json=body, headers=HDR, timeout=timeout).json()
+    except requests.exceptions.ConnectionError:
+        time.sleep(0.2)
+        j = requests.post(RELAY + chain, json=body, headers=HDR, timeout=timeout).json()
+    if "error" in j:
+        raise RuntimeError(str(j["error"])[:200])
+    return j["result"]
+
+
+def relay_chains():
+    try:
+        c = requests.get(RELAY_ROOT, timeout=5).json().get("chains")
+        return sorted(n for n in (c.keys() if isinstance(c, dict) else c) if isinstance(n, str))
+    except Exception:  # noqa: BLE001
+        return []
+
+
+def prices(keys, cache):
+    now = time.time()
+    need = [k for k in keys if k not in cache or now - cache[k][2] > 3600]
+    for i in range(0, len(need), 60):
+        try:
+            j = requests.get(LLAMA + ",".join(need[i:i + 60]), timeout=30).json().get("coins", {})
+        except Exception:  # noqa: BLE001
+            j = {}
+        for k in need[i:i + 60]:
+            v = j.get(k) or {}
+            ok = (v.get("confidence") or 0) >= 0.9
+            cache[k] = (v.get("price") if ok else None, v.get("decimals"), now)
+    return cache
+
+
+def db():
+    DB.parent.mkdir(parents=True, exist_ok=True)
+    c = sqlite3.connect(DB, timeout=30, check_same_thread=False)
+    c.executescript("""
+    CREATE TABLE IF NOT EXISTS chain_day(chain TEXT, day INTEGER, blocks INTEGER, txs INTEGER, skipped INTEGER DEFAULT 0, PRIMARY KEY(chain, day));
+    CREATE TABLE IF NOT EXISTS contract_day(chain TEXT, day INTEGER, addr TEXT, n INTEGER, PRIMARY KEY(chain, day, addr));
+    CREATE TABLE IF NOT EXISTS actor_day(chain TEXT, day INTEGER, actor TEXT, n INTEGER, n_profit INTEGER, net_usd REAL,
+        PRIMARY KEY(chain, day, actor));
+    CREATE TABLE IF NOT EXISTS token(chain TEXT, addr TEXT, first INTEGER, n INTEGER, PRIMARY KEY(chain, addr));
+    CREATE TABLE IF NOT EXISTS profit(chain TEXT, tx TEXT PRIMARY KEY, ts INTEGER, frm TEXT, dst TEXT, sel TEXT, net_usd REAL, gas_usd REAL);
+    """)
+    return c
+
+
+def read_block(chain, block):
+    """→ (時刻, 取引の一覧 [(tx, from, to, sel, value, receipt)])"""
+    blk = rpc(chain, "eth_getBlockByNumber", [hex(block), True])
+    rcs = {r.get("transactionHash"): r for r in rpc(chain, "eth_getBlockReceipts", [hex(block)], 60) or []}
+    out = []
+    for t in blk.get("transactions", []):
+        if not isinstance(t, dict):
+            continue
+        out.append((t["hash"], (t.get("from") or "").lower(), (t.get("to") or "").lower(), (t.get("input") or "0x")[:10],
+                    int(t.get("value") or "0x0", 16), rcs.get(t["hash"])))
+    return int(blk["timestamp"], 16), out
+
+
+def flows_of(frm, to, value, r):
+    """送り主と呼び出し先を 1 つの財布とみなした ERC20 の出入り（両側があるものだけ）。→ ({token: 量}, 使ったトークン一覧) か None"""
+    wallet = {frm, to}
+    flows, toks = {}, set()
+    for lg in r.get("logs", []):
+        tp = lg.get("topics") or []
+        if not tp or tp[0] != T_TRANSFER:
+            continue
+        toks.add(lg["address"].lower())
+        if len(tp) != 3 or len(lg.get("data", "")) < 66:
+            continue
+        a, b = "0x" + tp[1][-40:], "0x" + tp[2][-40:]
+        if (b in wallet) == (a in wallet):
+            continue
+        amt = decode(["uint256"], bytes.fromhex(lg["data"][2:66]))[0]
+        tok = lg["address"].lower()
+        flows[tok] = flows.get(tok, 0) + (amt if b in wallet else -amt)
+    if not flows or not any(v > 0 for v in flows.values()) or not (any(v < 0 for v in flows.values()) or value > 0):
+        return None, toks
+    return flows, toks
+
+
+def scan_chain(chain, cur, pcache, deadline):
+    """1 チェーンを前回の続きから読む。→ 集計（書き込みは呼び出し側がまとめて行う）"""
+    lname, native = CHAINS.get(chain, (None, None))          # 価格の分からないチェーンも取引は数える（利益だけ数えない）
+    res = {"chain": chain, "blocks": [], "contracts": {}, "actors": {}, "tokens": {}, "profits": [], "txs": 0, "err": None}
+    try:
+        head = int(rpc(chain, "eth_blockNumber", []), 16) - 2
+        c = cur.get(chain) or head - 1
+        frm = max(c + 1, head - MAX_BLOCKS + 1)
+        res["skipped"] = max(0, frm - (c + 1))
+        res["head"] = head
+        cand = []
+        for b in range(frm, head + 1):
+            if time.time() > deadline:
+                break
+            ts, txs = read_block(chain, b)
+            day = ts // 86400
+            res["blocks"].append((b, day, len(txs)))
+            res["txs"] += len(txs)
+            for h, f, to, sel, val, r in txs:
+                if not r:
+                    continue
+                if to:
+                    res["contracts"][(day, to)] = res["contracts"].get((day, to), 0) + 1
+                a = res["actors"].setdefault((day, f), [0, 0, 0.0])
+                a[0] += 1
+                if int(r.get("status", "0x1"), 16) != 1 or not to:
+                    continue
+                flows, toks = flows_of(f, to, val, r)
+                for tk in toks:
+                    res["tokens"][tk] = res["tokens"].get(tk, 0) + 1
+                if flows and lname:
+                    gas = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
+                    cand.append((h, f, to, sel, val, flows, gas, ts, day))
+            res["cur"] = b
+        if cand and lname:
+            keys = {f"{lname}:{tk}" for x in cand for tk in x[5]} | {native}
+            with LOCK:
+                prices(list(keys), pcache)
+            nat = (pcache.get(native) or (None,))[0] or 0
+            for h, f, to, sel, val, flows, gas, ts, day in cand:
+                usd, priced = -val / 1e18 * nat, True
+                for tk, amt in flows.items():
+                    p, dec, _ = pcache.get(f"{lname}:{tk}", (None, None, 0))
+                    if p is None or dec is None:
+                        if amt < 0:
+                            priced = False
+                        continue
+                    usd += amt / 10 ** dec * p
+                net = usd - gas / 1e18 * nat
+                if nat and priced and MIN_PROFIT_USD <= net <= MAX_PROFIT_USD:
+                    res["profits"].append((chain, h, ts, f, to, sel, round(net, 6), round(gas / 1e18 * nat, 6)))
+                    a = res["actors"][(day, f)]
+                    a[1] += 1
+                    a[2] += net
+    except Exception as e:  # noqa: BLE001
+        res["err"] = str(e)[:160]
+    return res
+
+
+def save(con, r, now):
+    ch = r["chain"]
+    for b, day, n in r["blocks"]:
+        con.execute("INSERT INTO chain_day(chain, day, blocks, txs) VALUES(?,?,1,?) ON CONFLICT(chain, day) DO UPDATE SET "
+                    "blocks = blocks + 1, txs = txs + excluded.txs", (ch, day, n))
+    if r.get("skipped"):
+        con.execute("INSERT INTO chain_day(chain, day, blocks, txs, skipped) VALUES(?,?,0,0,?) ON CONFLICT(chain, day) DO UPDATE SET "
+                    "skipped = skipped + excluded.skipped", (ch, now // 86400, r["skipped"]))
+    con.executemany("INSERT INTO contract_day VALUES(?,?,?,?) ON CONFLICT(chain, day, addr) DO UPDATE SET n = n + excluded.n",
+                    [(ch, d, a, n) for (d, a), n in r["contracts"].items()])
+    con.executemany("INSERT INTO actor_day VALUES(?,?,?,?,?,?) ON CONFLICT(chain, day, actor) DO UPDATE SET n = n + excluded.n, "
+                    "n_profit = n_profit + excluded.n_profit, net_usd = net_usd + excluded.net_usd",
+                    [(ch, d, a, v[0], v[1], v[2]) for (d, a), v in r["actors"].items()])
+    con.executemany("INSERT INTO token VALUES(?,?,?,?) ON CONFLICT(chain, addr) DO UPDATE SET n = n + excluded.n",
+                    [(ch, a, now, n) for a, n in r["tokens"].items()])
+    con.executemany("INSERT OR IGNORE INTO profit VALUES(?,?,?,?,?,?,?,?)", r["profits"])
+
+
+def export(con, now):
+    one = lambda q, *a: con.execute(q, a).fetchone()[0] or 0   # noqa: E731
+    d7 = now // 86400 - 6
+    tot = {
+        "txs_total": one("SELECT SUM(txs) FROM chain_day"), "blocks_total": one("SELECT SUM(blocks) FROM chain_day"),
+        "txs_24h": one("SELECT SUM(txs) FROM chain_day WHERE day >= ?", now // 86400 - 1),
+        "chains": one("SELECT COUNT(DISTINCT chain) FROM chain_day"),
+        "contracts": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, addr FROM contract_day)"),
+        "actors": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, actor FROM actor_day)"),
+        "tokens": one("SELECT COUNT(*) FROM token"),
+        "profit_txs": one("SELECT COUNT(*) FROM profit"),
+        "earner_actors": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, frm FROM profit)"),
+    }
+    by_chain = [{"chain": c, "txs": t, "blocks": b, "skipped": k, "coverage": round(b / (b + k), 3) if b + k else None,
+                 "txs_24h": t1 or 0} for c, t, b, k, t1 in
+                con.execute("SELECT chain, SUM(txs), SUM(blocks), SUM(skipped), SUM(CASE WHEN day >= ? THEN txs END) FROM chain_day "
+                            "GROUP BY chain ORDER BY 2 DESC", (now // 86400,)).fetchall()]
+    tot["blocks_skipped"] = sum(x["skipped"] or 0 for x in by_chain)
+    tot["coverage"] = round(tot["blocks_total"] / (tot["blocks_total"] + tot["blocks_skipped"]), 3) if tot["blocks_total"] else None
+    earners = []
+    q = ("SELECT p.chain, p.frm, COUNT(*), SUM(p.net_usd), COUNT(DISTINCT p.ts / 86400), COUNT(DISTINCT p.dst), MAX(p.tx), "
+         "(SELECT dst FROM profit p2 WHERE p2.chain = p.chain AND p2.frm = p.frm GROUP BY dst ORDER BY COUNT(*) DESC LIMIT 1), "
+         "(SELECT SUM(n) FROM actor_day a WHERE a.chain = p.chain AND a.actor = p.frm AND a.day >= ?) "
+         "FROM profit p WHERE p.ts >= ? GROUP BY p.chain, p.frm ORDER BY COUNT(DISTINCT p.ts / 86400) DESC, COUNT(*) DESC LIMIT ?")
+    for ch, f, n, s, days, dsts, tx, top, ntx in con.execute(q, (d7, d7 * 86400, EXPORT_TOP)).fetchall():
+        earners.append({"chain": ch, "address": f, "contract": top, "method": "全取引の流し見（ERC20 の両側の出入り − ガス）",
+                        "count_7d": n, "est_profit_usd_7d": round(s, 4), "days": days, "contracts": dsts, "txs_7d": ntx or n,
+                        "hit_rate": round(n / ntx, 3) if ntx else None, "evidence_tx": [tx], "speed_race": "unknown",
+                        "count_24h": n, "est_profit_usd_24h": round(s, 4)})
+    rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), **tot, "by_chain": by_chain, "earners": earners}
+    EXPORT.write_text(json.dumps(rep, ensure_ascii=False))
+    return rep
+
+
+def step(state):
+    t0 = time.time()
+    deadline = t0 + STEP_BUDGET_SEC
+    if t0 - state.get("chains_at", 0) > 6 * 3600 or not state.get("chains"):
+        known = relay_chains() or list(CHAINS)
+        bad = state.get("bad", {})
+        # 価格の分かるチェーンを先に、続いて中継の残り。続けて失敗する（getBlockReceipts が無い等）チェーンは後回しにして、90 を埋める
+        order = [c for c in CHAINS if c in known] + [c for c in known if c not in CHAINS]
+        order.sort(key=lambda c: bad.get(c, 0) >= 5)
+        state["chains"] = order[:TARGET_CHAINS]
+        state["chains_at"] = t0
+    chains = state.get("chains") or list(CHAINS)
+    cur, pcache = state.setdefault("cur", {}), {}
+    pcache.update({k: tuple(v) for k, v in state.get("prices", {}).items()})
+    order = chains
+    results = []
+    with ThreadPoolExecutor(WORKERS) as ex:
+        futs = [ex.submit(scan_chain, c, cur, pcache, deadline) for c in order]
+        for f in futs:
+            try:
+                results.append(f.result(timeout=STEP_BUDGET_SEC + 20))
+            except Exception:  # noqa: BLE001
+                pass
+    now = int(time.time())
+    con = db()
+    errs = {}
+    txs = blocks = profits = 0
+    for r in results:
+        if r.get("cur"):
+            cur[r["chain"]] = r["cur"]
+        if r["err"]:
+            errs[r["chain"]] = r["err"]
+            state.setdefault("bad", {})[r["chain"]] = state.get("bad", {}).get(r["chain"], 0) + 1
+            if state["bad"][r["chain"]] == 5:
+                state["chains_at"] = 0          # 5 回続けて失敗したら、次の回にチェーンを選び直す
+        else:
+            state.setdefault("bad", {})[r["chain"]] = 0
+        save(con, r, now)
+        txs += r["txs"]
+        blocks += len(r["blocks"])
+        profits += len(r["profits"])
+    con.commit()
+    state["prices"] = {k: list(v) for k, v in pcache.items() if now - v[2] <= 3600}
+    out = {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": len(errs), "txs_scanned": txs, "blocks_scanned": blocks,
+           "profitable_txs_found": profits, "chains_ok": len(results) - len(errs), "errors_detail": dict(list(errs.items())[:8])}
+    if t0 - state.get("export_at", 0) > 600:
+        rep = export(con, now)
+        state["export_at"] = t0
+        state["summary"] = {k: rep[k] for k in ("updated", "txs_total", "txs_24h", "blocks_total", "blocks_skipped", "coverage", "chains",
+                                                 "contracts", "actors", "tokens", "profit_txs", "earner_actors")}
+        state["earners"] = rep["earners"][:200]
+    con.close()
+    out.update(state.get("summary", {}))
+    out["earners"] = state.get("earners", [])
+    return out
+
+
+def main():
+    """常駐。1 周ずつ全チェーンを並行に読み、状態を data/tx_skim_state.json に残す。"""
+    import sys
+    try:
+        state = json.loads(STATE.read_text())
+    except Exception:  # noqa: BLE001
+        state = {}
+    while True:
+        t0 = time.time()
+        try:
+            out = step(state)
+            out.pop("earners", None)
+            print(json.dumps(out, ensure_ascii=False)[:600], flush=True)
+        except Exception as e:  # noqa: BLE001
+            print("step", type(e).__name__, str(e)[:200], file=sys.stderr, flush=True)
+        STATE.parent.mkdir(parents=True, exist_ok=True)
+        STATE.write_text(json.dumps(state))
+        time.sleep(max(1.0, 5 - (time.time() - t0)))
+
+
+if __name__ == "__main__":
+    main()

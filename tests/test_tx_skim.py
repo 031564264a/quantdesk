@@ -1,0 +1,59 @@
+import importlib.util
+import json
+from pathlib import Path
+
+P = Path(__file__).resolve().parents[1] / "tools" / "tx_skim.py"
+spec = importlib.util.spec_from_file_location("tx_skim", P)
+s = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(s)
+
+WETH = "0x" + "42" * 20
+USDC = "0x" + "83" * 20
+BOT, POOL = "0x" + "b0" * 20, "0x" + "c0" * 20
+HEAD = 1000
+
+
+def w(a):
+    return "0x" + "0" * 24 + a[2:]
+
+
+def fake_rpc(chain, method, params, timeout=30):
+    if method == "eth_blockNumber":
+        return hex(HEAD + 2)
+    b = int(params[0], 16)
+    if method == "eth_getBlockByNumber":
+        return {"timestamp": hex(1_800_000_000 + b * 2), "transactions": [
+            {"hash": f"0x{b:x}a", "from": BOT, "to": POOL, "input": "0x12345678", "value": "0x0"},
+            {"hash": f"0x{b:x}b", "from": "0x" + "11" * 20, "to": POOL, "input": "0x", "value": "0x0"}]}
+    if method == "eth_getBlockReceipts":
+        logs = [{"address": USDC, "topics": [s.T_TRANSFER, w(BOT), w("0x" + "99" * 20)], "data": "0x" + (10 * 10 ** 6).to_bytes(32, "big").hex()},
+                {"address": WETH, "topics": [s.T_TRANSFER, w("0x" + "99" * 20), w(BOT)], "data": "0x" + (5 * 10 ** 15).to_bytes(32, "big").hex()}]
+        return [{"transactionHash": f"0x{b:x}a", "status": "0x1", "gasUsed": hex(100000), "effectiveGasPrice": hex(10 ** 7), "logs": logs},
+                {"transactionHash": f"0x{b:x}b", "status": "0x1", "gasUsed": hex(21000), "effectiveGasPrice": hex(10 ** 7), "logs": []}]
+    raise AssertionError(method)
+
+
+def test_skim_accumulates_and_finds_profit(tmp_path, monkeypatch):
+    monkeypatch.setattr(s, "rpc", fake_rpc)
+    monkeypatch.setattr(s, "relay_chains", lambda: ["base", "newchain"])
+    monkeypatch.setattr(s, "DB", tmp_path / "t.db")
+    monkeypatch.setattr(s, "EXPORT", tmp_path / "e.json")
+    monkeypatch.setattr(s, "MAX_BLOCKS", 5)
+
+    def prices(keys, cache):
+        for k in keys:
+            cache[k] = {"base:" + USDC: (1.0, 6, 9e18), "base:" + WETH: (3000.0, 18, 9e18), s.ETH: (3000.0, 18, 9e18)}.get(k, (None, None, 9e18))
+        return cache
+    monkeypatch.setattr(s, "prices", prices)
+    st = {"cur": {"base": HEAD - 5, "newchain": HEAD - 5}}              # 前回の続きから 5 ブロック
+    out = s.step(st)
+    assert out["txs_scanned"] == 20 and out["blocks_scanned"] == 10          # 2 チェーン × 5 ブロック × 2 取引（価格の無いチェーンも数える）
+    assert out["profitable_txs_found"] == 5                                   # base だけ：WETH 15 ドル受け取り − USDC 10 ドル − ガス
+    assert set(st["chains"]) == {"base", "newchain"} and st["cur"]["base"] == HEAD
+    rep = json.loads((tmp_path / "e.json").read_text())
+    assert rep["txs_total"] == 20 and rep["tokens"] == 4 and rep["earner_actors"] == 1 and rep["contracts"] == 2
+    assert rep["earners"][0]["address"] == BOT and abs(rep["earners"][0]["est_profit_usd_7d"] - 5 * (15 - 10 - 0.003)) < 1e-6
+    st["export_at"] = 0
+    out2 = s.step(st)                                                         # 2 回目：新しいブロックが無いので増えない（二重に数えない）
+    assert out2["txs_scanned"] == 0 and out2["txs_total"] == 20
+    assert json.dumps(st)

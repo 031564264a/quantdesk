@@ -1,0 +1,18 @@
+# 全チェーンの全取引の流し見（tools/tx_skim.py、読むだけ・送らない・鍵なし）。12-18 08:10 オーナー指示「まずは 90 チェーンの全取引を取得して」。
+# 本番 bot を邪魔しないよう優先度を下げ、CPU とメモリに上限。
+[Unit]
+Description=quantdesk tx skim (read-only, all transactions on ~90 chains)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+ExecStart=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/tools/tx_skim.py
+Restart=always
+RestartSec=30
+Nice=10
+CPUQuota=70%
+MemoryMax=800M
+
+[Install]
+WantedBy=multi-user.target

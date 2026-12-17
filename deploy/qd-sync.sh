@@ -40,6 +40,13 @@ for u in qd-livestatus.service qd-livestatus.timer; do
   cmp -s $R/live/$u /etc/systemd/system/$u || { cp $R/live/$u /etc/systemd/system/; systemctl daemon-reload; }
 done
 systemctl is-active -q qd-livestatus.timer || systemctl enable --now qd-livestatus.timer >/dev/null 2>&1
+# 12-18 08:10 オーナー指示「まずは 90 チェーンの全取引を取得して」：流し見の係（読むだけ）を入れて動かし続け、コードが変われば入れ直す
+cmp -s $R/live/qd-tx-skim.service /etc/systemd/system/qd-tx-skim.service || { cp $R/live/qd-tx-skim.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-tx-skim >/dev/null 2>&1; systemctl restart qd-tx-skim; }
+systemctl is-active -q qd-tx-skim || systemctl enable --now qd-tx-skim >/dev/null 2>&1
+TS=$(date -d "$(systemctl show -p ActiveEnterTimestamp --value qd-tx-skim)" +%s 2>/dev/null || echo 0)
+[ "$(stat -c %Y $R/tools/tx_skim.py)" -gt "$TS" ] && systemctl restart qd-tx-skim
+[ -f $R/data/tx_skim_export.json ] && cp $R/data/tx_skim_export.json $R/wiki/status/tx_skim.json
+journalctl -u qd-tx-skim -n 3 --no-pager > $R/wiki/status/tx_skim.txt 2>&1 || true
 # 12-17 01:30 オーナー指示「リアルタイムで通知して」：通知の係（読むだけ）を入れて動かし続ける。コードか通知先が変われば入れ直す
 cmp -s $R/live/qd-notify.service /etc/systemd/system/qd-notify.service || { cp $R/live/qd-notify.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-notify >/dev/null 2>&1; systemctl restart qd-notify; }
 systemctl is-active -q qd-notify || systemctl enable --now qd-notify >/dev/null 2>&1
