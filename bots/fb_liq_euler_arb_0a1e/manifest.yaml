@@ -1,0 +1,46 @@
+name: fb_liq_euler_arb_0a1e
+author: builder/fable-5.2
+type: liquidation            # 清算（Euler v2。フラッシュローン＋清算＋引き出し＋換金を 1 取引、利益不足はリバート）
+template: none               # 型の表に Euler（EVC の batch）は無い
+chain: arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: flashloan_revert  # 清算の失敗・引き出せない・換金不足・利益が 0 か minProfit 未満はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: まれ, counterpart: active, competition: いる（1 者）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-18 07:58 JST の版）の euler_arbitrum_0x0a1ecc：
+  借入 vault 0x0a1ecc5fe8c9be3c809844fcbe615b46a869b899、24 時間で清算 1 件・清算者 1 人。
+  清算人の契約 0x4f6ed9dd81e853593c77ccb4ed116cdd5e381db1（送り主 0xa89dfc3fce37f1dc04cb15f9604c3869ca87b1ac、関数 0xf0d8c91f）：
+  Morpho のフラッシュローン（0x6c247b1f6182318877311737bac0844baa518f5e）→ 借り手 0x030f29c6027c02ebe3d8b8d6e77bc533ea69d27e の清算
+  （借入 USDC 125.751448・担保 USDT）→ Curve のプール 0x49b720f1aab26260beaec93a7beb5bf2925b2a8f で USDT 125.940150 → USDC 125.791258 →
+  返して USDC 0.039810 が残る。ガス後の純益 0.0058 ドル。
+  証拠の取引 0x288a2a46585c44e55d028470cba04ddf9606aa9ffc47322d10cd1d111ca831b7（ブロック 534286390）。
+  台帳（status/event_ledger.json）にも同じ vault の euler_v2 が 1 件。
+not_duplicate: >
+  liq_paper_euler（300 秒おき・5 チェーン）は Uniswap v3 の見積もりで片側だけ数える模型で、本番と同じ取引の試算も本番用の契約も無い
+  （Arbitrum は借り手 2 口座・shots 3・verified 0）。fb_・cx_・ds_・本番（liq_flash_l2・liq_morpho_base）に Euler を清算するものは無い。
+simulates: >
+  EulerFlashLiquidator.flashLiquidate(debtVault, collVault, violator, repay, route, minProfit)（単位の live フォルダの Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。戻り値＝借りた通貨（USDC・USDT・WETH）の増分。
+  ドルにするのはガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）と比べるためだけ。オラクルの評価額では数えない。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。本物の EVC・vault で batch が通るか（手順は Euler 公式の清算 bot と同じだが、
+  テストの相手は手元のまね）、Curve のプールの exchange の引数が int128 か、Uniswap v3・v2 の工場のアドレスは、サーバーの最初の回で確かめる
+  （違えば shape_verdict・revert_detail・fail_kind の sim_revert_protocol / sim_revert_route に出る）。
+expectation:
+  expected: "清算できる借り手はまれ（1 日 0〜1 件）。額は小さい（相手の 1 件はガス後 0.006 ドル）。"
+  good_signs:
+    - "shape_verdict が ok、accounts・watched_accounts が増える、evidence_pools_found に相手の Curve のプールが出る"
+    - "candidates に result: sim_ok（本物の EVC で batch が通った）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上、earner_seen が増える"
+  bad_signs:
+    - "shape_verdict が「vault が読めない」（EVC のアドレスが違う）"
+    - "revert_detail が毎回同じプロトコルの断り（手順が本物と違う）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（速さで負け）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

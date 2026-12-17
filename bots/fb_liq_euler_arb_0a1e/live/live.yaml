@@ -1,0 +1,10 @@
+# 12-18 Fable（定期の bot 作り）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。関門が paper のプラスを待つ）。
+# 契約：EulerFlashLiquidator。Morpho（手数料なし）のフラッシュローンで借入の資産を借り、Euler の vault を清算して（EVC の batch：
+# liquidate → repay → disableController）、担保 vault の持分を引き出し、プール直で借りた通貨に替えて返す。
+# 清算の失敗・引き出せない・換金不足・利益が 0 か minProfit 未満はどれも取り消し。利益は借りた通貨のまま、その取引の中で owner へ。
+guarantor: flashloan_revert
+entry: flashLiquidate
+contract: EulerFlashLiquidator
+chains: [arbitrum]
+# constructor(owner, morpho, evc) の 2 番目以降
+args_arbitrum: [0x6c247b1F6182318877311737BaC0844bAa518F5e, 0x6302ef0F34100CDDFb5489fbcB6eE1AA95CD1066]
