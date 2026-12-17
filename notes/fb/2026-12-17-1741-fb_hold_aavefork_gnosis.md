@@ -20,6 +20,9 @@ Gnosis の Aave 型フォーク（プール 0xfb9b496519fca8473fba1af0850b6b8f47
   担保そのものが引き出せなければ aToken で受け取る形も測り、その場合は model_only（atoken_only）として数えない。
 - フォークのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice、xDAI は 1 ドルと置く）を引く。受け取り ÷ 支払いが 1.5 を超えたら価格の読み違いとして数えない。
 - est_net_usd に入れるのは元手 10 ドルまで。借入の全部を返す場合の額は full_hold_usd_now（観測）。
+- **売れるかの線（12-17 17:45 の P59 に合わせた）**：プラスに数えるのは、受け取る担保が USDC・WXDAI・WETH・借入と同じ資産のときだけ。
+  それ以外は fail_kind not_sellable で数えず、額だけ unsold_hold_usd_now に出す。fb_morpho_hold_* のような DEX の見積もりは入れていない
+  （Gnosis の DEX のアドレスがリポジトリに無く、作り出さないため）。**相手の例の担保 0xd3dff217… はこの線の外なので、同じ形の機会は not_sellable に出る。**
 
 ## 弱いところ（正直に）
 - **未確認**：プールが何のプロトコルか（RealT の RMM かもしれないが確かめていない）、v2 型か v3 型か、担保 0xd3dff217… が何のトークンか・売れるか・送金に制限があるか、
@@ -32,11 +35,12 @@ Gnosis の Aave 型フォーク（プール 0xfb9b496519fca8473fba1af0850b6b8f47
 
 ## 前後で比べる指標
 - 前の値：このプールを試算する単位は 0（positive_verified 0）。市場の表の「遅くても取れた額」26.69 ドル/24h・清算 3 件。
-- 後で測る：positive_verified・est_net_usd（元手 10 ドルまで）、full_hold_usd_now ÷ full_capital_usd_now（相手の例は 10%）、recv_modes、race_cum、earner_seen。
+- 後で測る：not_sellable の数と unsold_hold_usd_now（売り先が分かれば取れる額）、positive_verified・est_net_usd（元手 10 ドルまで）、full_hold_usd_now ÷ full_capital_usd_now（相手の例は 10%）、recv_modes、race_cum、earner_seen。
 
 ## テスト
-tests/test_fb_hold_aavefork_gnosis.py：ネットワークなしの 16 本が通る（本番と同じ宛先・関数・override は残高と承認だけ、Multicall3 経由の残高の差、元手の上限、
-aToken でしか受け取れない担保、リバート、塵、ありえない上乗せ、市場が読めない、won/lost_race）。
+tests/test_fb_hold_aavefork_gnosis.py：ネットワークなしの 17 本が通る（本番と同じ宛先・関数・override は残高と承認だけ、Multicall3 経由の残高の差、元手の上限、
+aToken でしか受け取れない担保、売り先を確かめていない担保、リバート、塵、ありえない上乗せ、市場が読めない、won/lost_race）。
 
 ## 結論
-まだ無い（サーバーで動いてから）。3 日で sim_positive_step 0 か、market_config_bad・model_only ばかりなら止める。
+まだ無い（サーバーで動いてから）。not_sellable ばかりなら、担保 0xd3dff217… の売り先（DEX のプール）をサーバーの research レーンで確かめてから
+LIQUID に足すか、止めるかを決める。market_config_bad・model_only ばかりなら止める。

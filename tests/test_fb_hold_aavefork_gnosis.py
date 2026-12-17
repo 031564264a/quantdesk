@@ -144,14 +144,14 @@ def test_parse_logs():
 # ---------- にせのチェーン ----------
 
 class FakeChain:
-    """プール・オラクル・トークン・Multicall を手元の値で答える。借入は USDC（6 桁）、担保は相手と同じ 0xd3dff217…（18 桁、50 ドル）。"""
+    """プール・オラクル・トークン・Multicall を手元の値で答える。借入は USDC（6 桁）、担保は WETH（18 桁、ここでは 50 ドルと置く）。"""
     BONUS = 110            # 清算の上乗せ 10%（相手の例と同じ）
     P_USDC, P_COLL, UNITV = 10 ** 8, 50 * 10 ** 8, 10 ** 8
 
     def __init__(self):
         self.head = 500_000
         self.pool, self.prov, self.oracle = u.POOL, A(0x9801), A(0x0AC1E)
-        self.usdc, self.coll = u.USDC, u.EVIDENCE_COLL
+        self.usdc, self.coll = u.USDC, u.WETH
         self.tok = {self.usdc: (A(0xA1), A(0x51), A(0xD1)), self.coll: (A(0xA2), A(0x52), A(0xD2))}
         self.user = A(0xB0B)
         self.debt = 90 * 10 ** 6                    # 借入 90 USDC
@@ -283,7 +283,7 @@ def test_step_counts_capital_limited_hold_once(monkeypatch):
     st = _ready(monkeypatch, ch)
     r = u.step(st)
     assert r["errors"] == 0, r
-    assert r["reserves"] == 2 and r["base_unit"] == str(10 ** 8) and r["evidence_assets_listed"] == [ch.coll, ch.usdc]
+    assert r["reserves"] == 2 and r["base_unit"] == str(10 ** 8) and r["evidence_assets_listed"] == [ch.usdc]
     assert r["borrowers"] == 1 + len(u.SEED_USERS) and r["unhealthy_accounts"] == 1 and r["opportunities"] == 1
     assert r["sim_positive_step"] == 1 and r["positive"] == 1 and "intents" not in r
     # 測る：元手 10 ドルまで → 返済 10 USDC、そのあと借入の全部（プールが半分の 45 に切る）。直接の呼び出しは 10 USDC・担保そのもの
@@ -333,6 +333,20 @@ def test_atoken_only_collateral_is_not_counted(monkeypatch):
     assert c["result"] == "atoken_only" and c["mode"] == "atoken" and c["hold_usd"] == pytest.approx(1.0)
     assert r["recv_modes"] == {"underlying": 0, "atoken": 1} and ch.direct_calls == []
     assert r["revert_detail"] == {"underlying:0x08c379a0": 1}
+
+
+def test_collateral_without_known_sell_route_is_not_counted(monkeypatch):
+    ch = FakeChain()
+    ch.coll = u.EVIDENCE_COLL       # 相手の例の担保：売り先を確かめていない → オラクル価格のプラスは数えない（P59）
+    ch.tok = {ch.usdc: ch.tok[ch.usdc], ch.coll: ch.tok[u.WETH]}
+    st = _ready(monkeypatch, ch)
+    r = u.step(st)
+    assert r["fail_kind"] == {"not_sellable": 1} and r["sim_positive_step"] == 0 and r["est_net_usd"] == 0.0 and r["positive"] == 0
+    c = r["candidates"][0]
+    assert c["result"] == "not_sellable" and c["mode"] == "underlying" and c["hold_usd"] == pytest.approx(1.0)
+    assert r["unsold_hold_usd_now"] == pytest.approx(1.0) and r["evidence_assets_listed"] == [ch.coll, ch.usdc]
+    assert r["full_hold_usd_now"] == 4.5 and "eth_estimateGas" not in ch.methods
+    assert u.EVIDENCE_COLL not in u.LIQUID and set(u.LIQUID) == {u.USDC, u.WXDAI, u.WETH}
 
 
 def test_revert_then_lost_race(monkeypatch):

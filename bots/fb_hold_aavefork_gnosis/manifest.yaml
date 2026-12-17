@@ -28,7 +28,9 @@ simulates: >
   仮の送り主には state override で借入の資産の残高とプールへの承認だけを置く（置けないトークンは model_only として数えない）。
   受け取る量は推定せず、同じ liquidationCall を Multicall3 から呼ぶ形で、前後の残高の差（支払い・受け取り）を 1 回の eth_call の中で測る。
   フォークのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice、xDAI は 1 ドルと置く）を引く。
-  est_net_usd に入れるのは元手 10 ドルまでの返済で、担保そのもの（aToken でなく）を受け取れた分だけ。上限が無い場合の額は full_hold_usd_now（観測）。
+  est_net_usd に入れるのは元手 10 ドルまでの返済で、担保そのもの（aToken でなく）を受け取れ、受け取る担保が売れると分かっている資産
+  （USDC・WXDAI・WETH・借入と同じ資産）の分だけ。それ以外は not_sellable として数えず unsold_hold_usd_now に出す（P59 と同じ考え）。
+  上限が無い場合の額は full_hold_usd_now（観測）。
 unverified: >
   このクラウドの作業場からはチェーンを読めなかった。プールが何のプロトコルか・v2 型か v3 型か、担保 0xd3dff217… が何のトークンか・
   売れるか・送金に制限があるか、USDC（0xddafbb50…）の残高の slot に override が効くか、Gnosis の中継が state override 付き eth_call を通すかは未確認
@@ -42,6 +44,7 @@ expectation:
     - "evidence_assets_listed に 2 つとも出る、recv_modes.underlying が増える（担保そのものを受け取れる）"
     - "full_hold_usd_now が大きい（元手があれば取れる額。オーナーが自己資金を入れるかの材料）"
   bad_signs:
+    - "fail_kind が not_sellable ばかり（相手の例の担保 0xd3dff217… は売り先を確かめていないので、ここに出る。売り先が分かれば LIQUID に足す）"
     - "fail_kind に market_config_bad・model_only（残高を置けない・aToken でしか受け取れない）ばかり"
     - "revert_detail ばかり（healthFactor < 1 なのに清算が通らない）"
     - "race_cum が lost_race ばかり"

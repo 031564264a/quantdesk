@@ -21,10 +21,14 @@ u_earner_verify の plausible_evented に入っている相手。数字はサー
      （払った借入の資産・受け取った担保）を 1 回の eth_call の中で測る。担保そのものが引き出せないときは aToken で受け取る形も測る。
   6. 受け取りと支払いをフォークのオラクル価格でドルにし、ガス代（見積もり × gasPrice。xDAI は 1 ドルと置く）を引く ＝ 純益。
   7. 2 通りを試算する：元手の上限（CAPITAL_USD）までの返済と、借入の全部（プールが上限で切る）。est_net_usd・sim_positive_step に数えるのは
-     元手の上限までの分で、担保そのもの（aToken でなく）を受け取れたものだけ。
+     元手の上限までの分で、担保そのもの（aToken でなく）を受け取れ、かつ受け取る担保が「売れると分かっている資産」（USDC・WXDAI・WETH・
+     借入と同じ資産）のものだけ。それ以外の担保は not_sellable として数えず、額だけ unsold_hold_usd_now に出す
+     （12-17 17:45 の P59 と同じ考え：売り先の無い担保をオラクル価格でプラスに数えない。Gnosis の DEX のアドレスがリポジトリに無いので、
+     見積もりの呼び出しはまだ入れていない）。
   8. 他人の清算（LiquidationCall）と見比べて、先に見つけていたか（won_race / lost_race / unknown）を記録する。
 正直な限界：純益は「担保をフォークのオラクル価格で持てる」前提の値（売値ではない）。担保 0xd3dff217… が何のトークンか・売れるか・
   送金に制限があるかは未確認（受け取りの eth_call が通るかどうかだけがここで分かる）。プールが何のプロトコルかも未確認。
+  相手の例の担保（0xd3dff217…）は「売れると分かっている資産」に入れていないので、同じ形の機会は not_sellable に出る（プラスには数えない）。
   本番にするには自己資金と、持った担保をどうするかの決めが要る（オーナーの判断）。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。自己完結（他の bot を import しない）。
 """
@@ -52,7 +56,9 @@ WXDAI = "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d"
 EVIDENCE_ASSETS = (EVIDENCE_COLL, USDC)                           # プールの資産の一覧に入っているかを毎回出す
 SEED_USERS = ("0x5c7e96e9bccaeec2b9fab1754ccf7461e2a26594", "0x064e9dd19e02c6bddf471f0db6f50ce3625d6630",
               "0x97e7634be705079ad6769904b1babd82960df851")       # 12-17 に清算された借り手（markets.json の証拠）
+WETH = "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1"               # Gnosis の WETH（liq_paper_aave/markets.json と同じ）
 STABLES = (USDC, WXDAI)                                           # 基準通貨（ドルか別の通貨か）を見分けるのに使う
+LIQUID = (USDC, WXDAI, WETH)                                      # 売れると分かっている資産。これ以外の担保はプラスに数えない（P59）
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 NATIVE_USD = 1.0             # ガスは xDAI で払う。1 ドルと置く（ガス代の換算だけに使う）
 
@@ -548,7 +554,7 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
     todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
-    cands, reverts, positive_now, big_usd, big_capital = [], {}, 0, 0.0, 0.0
+    cands, reverts, positive_now, big_usd, big_capital, unsold_usd = [], {}, 0, 0.0, 0.0, 0.0
     modes = state.setdefault("recv_modes", {"underlying": 0, "atoken": 0})
     for user, _debt_base, hf in todo:
         if time.time() > deadline:
@@ -619,6 +625,13 @@ def _step(state, res):
             cands.append(c)
             skip[user] = t0 + SKIP_FAIL_SEC
             continue
+        if pair["coll"] not in LIQUID and pair["coll"] != pair["debt"]:
+            fail(res, "not_sellable", "売り先を確かめていない担保 " + pair["coll"])     # オラクル価格だけのプラスは数えない（P59）
+            c.update({"result": "not_sellable", "repay_usd": round(got["paid_usd"], 4), "hold_usd": round(diff, 6)})
+            cands.append(c)
+            unsold_usd += max(0.0, diff)
+            skip[user] = t0 + SKIP_FAIL_SEC
+            continue
         gas, gas_src = gas_of(pair, data)
         cost, net = net_usd(diff, gas, gas_price)
         c.update({"result": "sim_ok", "repay_usd": round(got["paid_usd"], 4), "received": str(got["got"]), "hold_usd": round(diff, 6),
@@ -646,6 +659,7 @@ def _step(state, res):
                  "chunk": state.get("chunk", LOG_CHUNK)},
         "capital_usd": CAPITAL_USD, "mark": "fork_oracle（受け取った担保をフォークのオラクル価格で持つ前提。売値ではない）",
         "full_hold_usd_now": round(big_usd, 4), "full_capital_usd_now": round(big_capital, 2),
+        "unsold_hold_usd_now": round(unsold_usd, 4),
         "recv_modes": modes,
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
