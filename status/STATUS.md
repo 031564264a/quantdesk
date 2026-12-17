@@ -1,4 +1,4 @@
-# STATUS（12-17 11:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 11:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,8 +9,8 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 2932・試算プラス 0・送信 0・着地 0
-- liq_morpho_base：候補 21198・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 3046・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 21230・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 18 → 同じ取引の試算プラス 1 → 本番 試算プラス 0・着地 0
@@ -25,7 +25,7 @@
 - aave2_ethereum：点数 23.337・24h 7 件・純益 176.13 ドル・清算者 4・遅い割合 0.43
 
 ## 機会カード（cards.json）
-- blocked 15, covered 10, needs_template 10, ready 3
+- blocked 15, covered 10, needs_template 10, ready 4
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
