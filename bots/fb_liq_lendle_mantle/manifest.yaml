@@ -1,0 +1,61 @@
+name: fb_liq_lendle_mantle
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave v2 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork はルーターのアドレスが要る（Mantle は登録が無い）。この単位は相手のプールを直に呼ぶ
+chain: mantle
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 高頻度（1 日 355 件、ほとんどが塵）, counterpart: active, competition: 多い（8 者）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-18 02:15 JST の版の 24 時間）の aave_auto_mantle_0xcfa5ae：
+  プール 0xCFa5aE7c2CE8Fadc6426C1ff872cA45378Fb7cF3、清算 355 件・清算者 8 人・プラスの合計 3.00 ドル・最大 2.73 ドル・遅い割合 0.61・遅くても取れた分 0。
+  まねた相手：清算者 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88（契約 0xed9576a1eac869511184de15fcd2732ac80841f1・関数 0x55f86501、
+  送信者 0x87376d4adc5f20fda07fdada8418a16f65c33873）。
+  隣の Aave v3 型のプール 0x458F293454fE0d67EC0655f3672301301DD51422 のフラッシュローン → このプールの liquidationCall
+  （担保 0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9、借入 0xc96de26018a54d51c097160568752c4e3bd6c364 を 4030、借り手 0xa289bfec76baea3432179259b1249584c39adeb2）→
+  集中流動性のプール 0x2b5cb88e1480f4ccb69e85436084a0cd36686179 で担保 → 0xcda86a272531e8640cd7f1a92c01839911b90bb0、
+  プール 0x651c9d1f9da787688225f49d63ad1623ba89a8d5 で → 借入の資産 4279。純益 +0.1138 ドル（同じブロック）。
+  証拠の取引 0x26074215b37a8070d85cf53aa54a190cc77be096d7d22adfac5b971ddffd9b9b（ブロック 104686670）。稼ぎ手のノート：notes/earners/mantle-0x5d521b4f.md。
+  数えるだけの相手：0x429b6057c76da68c7d6e6143dad7fb1dfa992ec9（フラッシュの記録なし・同じブロック、+2.7303 ドル、証拠 0x01a218f08973b565bd0075d53296a86e7422ee29a3cbb2eb494d355bc5c6189d）、
+  0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d（cx_mantle_pool_dust がまねている相手）、0xce425230a5d0a80e22570f0217840a5b1f78761a、
+  0x0cc2694008f3a9034138d195a0588fe6b028e835（u_earner_verify の plausible_evented に入っている。notes/earners/mantle-0x0cc26940.md）。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。まねた相手 0x5d521b4f… 自身は plausible_evented に入っていない
+  （同じ市場の表で、この相手のほかの例は −0.05 ドル級のマイナス。プラスの例は上の 1 件と隣の市場の +0.0085 ドル）。
+not_duplicate: >
+  このプールを本番と同じ清算の取引で試算する fb_ の単位も本番も無い。fb_liq_aave_mantle は隣の別のプール（0x458F2934…1422）。
+  cx_mantle_pool_dust は同じプールだが、相手が別（0x9208b0db…）・借り方が別（集中流動性のプールの flash）・契約が別（MantlePoolDust）で、
+  87 回動いて機会 0（reason: no_verified_flash_and_route）。ds_scout_leftover_rare_collateral は取られた清算を数えるだけ。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ。
+  fb_liq_aave2_avax と 1 文字も違わない写し）を、実行後バイトコードを state override で仮のアドレスに置いて eth_call する。
+  貸し手は相手と同じ隣の Aave v3 型のプール（src 3）だけ。換金のプールは、この市場の清算者たちの証拠のプール（集中流動性 13）の
+  factory()・token0()・token1()・fee() をオンチェーンで読んで決める（相手の 2 段のルートがそのまま候補に入る）。
+  戻り値の利益をプールのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice、MNT 建て）を引く。ガスが見積もれない回は数えない。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  プールが getReservesList と getAddressesProvider／ADDRESSES_PROVIDER を持つ Aave 型か（違えば market_config_bad）、オラクルの目盛り（unit_src）、
+  隣のプールが借入の資産を flashLoanSimple で貸せるか（無い資産は sim_revert_protocol）、
+  証拠のプールの呼び戻しが uniswapV3SwapCallback か（Mantle の取引所には呼び戻しの名前が違うものがあり、そのときは換金つきの試算が
+  全部 revert_no_data になる。名前を足すには機械の関門の許す一覧に無い名前が要るので、Opus の判断になる。venue_factories に工場のアドレスが出る）、
+  Mantle の eth_estimateGas が L1 に載せる分を含むか（含まないならガス代を少なく見ている）。
+  通貨の名前（USDC・USDT・WETH）と桁は私の推定で、コードでは証拠のアドレスとしてだけ使う（桁は decimals() を読む）。プロトコルの名前も確かめていない。
+expectation:
+  expected: "清算は 1 日 300 件以上あるが、ほとんどがガス代に届かない塵（市場の表でプラスの合計は 3 ドル）。相手は同じブロックで取るので 60 秒おきでは lost_race が多い見込み。ガス後プラスの試算が出るか、先に見える回（won_race）があるかを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_assets_listed に相手の例の担保と借入、venue_factories が 1 つ以上、evidence_pools_found に相手の 2 プール"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（相手たちが同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad（プール・オラクルが読めない。3 回続いたら止める）"
+    - "dust_skipped・sim_negative ばかり（＝残っているのは塵だけ。3 日で止める）"
+    - "sim_revert_protocol ばかりで revert_detail が revert_no_data（呼び戻しの名前が違う・隣のプールがその資産を貸せない）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（market_config_bad / sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "cx_mantle_pool_dust（同じプール・別の相手）の機会 0 と比べて、この単位の opportunities が 1 以上になるか"

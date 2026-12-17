@@ -1,0 +1,14 @@
+# 12-18 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# mantle は本番の損失上限の表（オーナーだけが変える）の max_gas_gwei に無いので、オーナーが足すまでデプロイも送信も起きない。
+# 契約：AaveForkLiquidator（bots/fb_liq_aave2_avax/live/Contract.sol と 1 文字も違わない写し＝fb_liq_aavefork_arb の中身
+# （12-17 14:55 に Opus が確かめた）に「別の Aave v3 の Pool から借りる口（src 3）」を足したもの。足した分は Opus がまだ確かめていない）。
+# まねた相手：Mantle の清算者 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88（契約 0xed9576a1eac869511184de15fcd2732ac80841f1 から。
+# 隣の Aave v3 型のプール 0x458F2934…1422 のフラッシュ → このプールの liquidationCall → 集中流動性のプール 2 段で換金。証拠 0x26074215…9b9b、+0.1138 ドル）。
+# 隣の Aave v3 型のプールのフラッシュローン（src 3）で借りて liquidationCall → 担保をプール直で売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。Morpho・Balancer は置かない（0 = 使えば BadSource で取り消し）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [mantle]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_mantle: [0xCFa5aE7c2CE8Fadc6426C1ff872cA45378Fb7cF3, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x458F293454fE0d67EC0655f3672301301DD51422]
