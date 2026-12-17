@@ -1,4 +1,4 @@
-# STATUS（12-18 01:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-18 01:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,10 +8,10 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
-- 健康診断：**要対応** liq_flash_l2@arbitrum stalled（前回から新しいブロックを見ていない（RPC の詰まり））
+- 健康診断：問題なし
 - liq_flash_l2：候補 6430・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 1393・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 22898・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 1427・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 22923・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -20,31 +20,31 @@
 
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - aave_ethereum：点数 107.101・24h 8 件・純益 669.38 ドル・清算者 3・遅い割合 0.38
-- morpho_base：点数 60.807・24h 47 件・純益 7483.91 ドル・清算者 16・遅い割合 0.03
-- comp2_bsc_0xfd5840：点数 27.266・24h 3 件・純益 35.41 ドル・清算者 1・遅い割合 0.67
+- morpho_base：点数 69.276・24h 38 件・純益 7422.46 ドル・清算者 15・遅い割合 0.04
 - aave_polygon：点数 10.16・24h 6 件・純益 81.28 ドル・清算者 4・遅い割合 0.4
 - comp2_base_0x628ff6：点数 5.287・24h 9 件・純益 28.84 ドル・清算者 6・遅い割合 1.0
+- aave_mantle：点数 1.536・24h 4 件・純益 5.12 ドル・清算者 2・遅い割合 0.5
 
 ## 機会カード（cards.json）
-- blocked 10, covered 9, needs_template 12, ready 7
+- blocked 9, covered 9, needs_template 12, ready 8
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-18 01:02 openrouter:google error liq_aave_fork:aave_auto_mantle_0xd9a413
-- card 12-18 01:03 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x7c9c6f
-- card 12-18 01:03 openrouter:google error liq_aave_fork:aave_auto_mantle_0x7c9c6f
-- codex 12-17 23:46  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
+- card 12-18 01:22 openrouter:google error liq_aave_fork:aave_auto_soneium_0x3c3987
+- card 12-18 01:29 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x5757b1
+- card 12-18 01:29 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
 - codex 12-18 00:17  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
 - codex 12-18 00:48  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
-- free 12-18 01:03 openrouter:google HTTP 401 
-- free 12-18 01:03 openrouter:google cardfill: HTTP 401 
-- free 12-18 01:04 openrouter:google no_card 
+- codex 12-18 01:19  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
+- free 12-18 01:29 openrouter:google HTTP 401 
+- free 12-18 01:29 openrouter:google cardfill: HTTP 401 
+- free 12-18 01:30 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P57 Opus の cx_ への直し指示が実行されない（cx_scroll の errors 9→13、同じエラーのまま）（fixing 05:20）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P64 fb_hold_comp2_sei の errors 213→277（1 時間 +64、全部 rpc_denied 扱い）（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 36 / notes の全ページ 3386
+- 渡したページ 36 / notes の全ページ 3391
