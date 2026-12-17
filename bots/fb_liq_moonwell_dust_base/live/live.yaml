@@ -1,0 +1,14 @@
+# 12-18 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# 契約：CForkLiquidator。bots/fb_liq_moonwell_base/live/Contract.sol（12-17 に Opus が確かめた中身）と 1 字も違わない写し
+# （tests/test_fb_liq_moonwell_dust_base.py がファイルの中身の一致を確かめる）。
+# まねた相手：Base の清算人 0x303231241b54df9d8b3cdf41c47c41a93fea13c6（契約 0x772cc8e9146ff2aaf6a77363e2301f71d2d01125、関数 0x92053a09、
+# 証拠 0x9285bd05…51c9、+0.0123 ドル）と 0x82732709c04c243fb3d744be009748157cad7a45（契約 0xb03db89c78a724f131b4e412bf32b21a1826d4e9、
+# 関数 0x51d1ebd6、証拠 0xe96badec…ca27、+0.0155 ドル）。Morpho のフラッシュローン → Moonwell の mToken の清算 → Uniswap v3 のプールで換金。
+# Morpho（手数料なし）か Aave v3 のフラッシュローンで借りて liquidateBorrow → 担保の mToken を redeem → プールを直接呼んで売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。1 回の利益は 1〜2 セントの見込み（デプロイ費用の方が大きい可能性あり）。
+guarantor: atomic_revert
+entry: liquidate
+contract: CForkLiquidator
+chains: [base]
+# constructor(owner, morpho, aavePool, wnative) の 2 番目以降（fb_liq_moonwell_base の live.yaml と同じ値）
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5, 0x4200000000000000000000000000000000000006]
