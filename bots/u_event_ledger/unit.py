@@ -39,6 +39,7 @@ CHUNK_MIN, CHUNK_START, CHUNK_MAX = 200, 2000, 50000
 ENRICH_PER_STEP = 60
 ENRICH_PER_SOURCE = 12           # 契約ごとに送り主を調べる取引の数（標本）
 EXPORT_TOP = 600
+FLASH_TOP = 400
 ROOT = Path(__file__).resolve().parents[2]
 DB = ROOT / "data" / "event_ledger.db"
 EXPORT = Path(__file__).resolve().parent / "export.json"
@@ -67,6 +68,14 @@ SIGS = [
     ("ajna_kick", "auction", "Kick(address,uint256,uint256,uint256,uint256)", "mid"),
     ("ajna_take", "auction", "Take(address,uint256,uint256,uint256,uint256,bool)", "mid"),
     ("ajna_bucket_take", "auction", "BucketTake(address,uint256,uint256,uint256,uint256,bool)", "mid"),
+    # 12-18 05:15 オーナー指示「清算だけでなく裁定など自由に」：フラッシュローンの借り手＝1 取引で稼ぐ bot（裁定・清算・その他）の名簿になる。
+    # 借り手の契約は topics[1] に入っているので、追加の問い合わせなしで分かる（who の列）。
+    ("flash_aave_v3", "flash", "FlashLoan(address,address,address,uint256,uint8,uint256,uint16)", "high"),
+    ("flash_balancer_v2", "flash", "FlashLoan(address,address,uint256,uint256)", "high"),
+    ("flash_morpho", "flash", "FlashLoan(address,address,uint256)", "high"),
+    ("flash_uniswap_v3", "flash", "Flash(address,address,uint256,uint256,uint256,uint256)", "high"),
+    ("liquity_v1_redemption", "redemption", "Redemption(uint256,uint256,uint256,uint256)", "high"),
+    ("yearn_v3_report", "harvest", "Reported(address,uint256,uint256,uint256,uint256,uint256,uint256)", "mid"),
     ("liquity_v2", "liquidation", "Liquidation(uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256,uint256)", "mid"),
 ]
 
@@ -105,6 +114,9 @@ def db():
     c.execute("CREATE TABLE IF NOT EXISTS ev(chain TEXT, addr TEXT, sig TEXT, block INTEGER, ts INTEGER, tx TEXT, li INTEGER,"
               " PRIMARY KEY(chain, tx, li))")
     c.execute("CREATE INDEX IF NOT EXISTS ev_src ON ev(chain, addr, sig)")
+    if "who" not in [r[1] for r in c.execute("PRAGMA table_info(ev)")]:
+        c.execute("ALTER TABLE ev ADD COLUMN who TEXT")
+    c.execute("CREATE INDEX IF NOT EXISTS ev_who ON ev(chain, who)")
     c.execute("CREATE TABLE IF NOT EXISTS txs(chain TEXT, tx TEXT, frm TEXT, dst TEXT, PRIMARY KEY(chain, tx))")
     return c
 
@@ -147,8 +159,10 @@ def store(con, chain, logs, head, bs, now):
             continue
         blk = int(lg["blockNumber"], 16)
         ts = int(now - (head - blk) * bs)
-        cur = con.execute("INSERT OR IGNORE INTO ev VALUES(?,?,?,?,?,?,?)",
-                          (chain, lg["address"].lower(), t[0], blk, ts, lg["transactionHash"], int(lg.get("logIndex", "0x0"), 16)))
+        tps = lg.get("topics") or []
+        who = ("0x" + tps[1][-40:]).lower() if t[1] == "flash" and len(tps) > 1 else None
+        cur = con.execute("INSERT OR IGNORE INTO ev(chain, addr, sig, block, ts, tx, li, who) VALUES(?,?,?,?,?,?,?,?)",
+                          (chain, lg["address"].lower(), t[0], blk, ts, lg["transactionHash"], int(lg.get("logIndex", "0x0"), 16), who))
         n += cur.rowcount
     return n
 
@@ -186,7 +200,7 @@ def advance(con, chain, cur, meta, now, res):
 def enrich(con, deadline):
     """送り主をまだ調べていない取引を、標本の少ない契約から調べる。"""
     rows = con.execute(
-        "SELECT e.chain, e.tx FROM ev e LEFT JOIN txs t ON t.chain=e.chain AND t.tx=e.tx WHERE t.tx IS NULL AND "
+        "SELECT e.chain, e.tx FROM ev e LEFT JOIN txs t ON t.chain=e.chain AND t.tx=e.tx WHERE t.tx IS NULL AND e.who IS NULL AND "
         "(SELECT COUNT(*) FROM ev e2 JOIN txs t2 ON t2.chain=e2.chain AND t2.tx=e2.tx "
         " WHERE e2.chain=e.chain AND e2.addr=e.addr AND e2.sig=e.sig) < ? GROUP BY e.chain, e.tx ORDER BY e.ts DESC LIMIT ?",
         (ENRICH_PER_SOURCE, ENRICH_PER_STEP)).fetchall()
@@ -208,7 +222,7 @@ def export(con, now):
     """契約ごとの集計。並びは「7 日の回数が多く、送り主が少ない」順（＝速さ勝負でなく、まねしやすい候補が上）。"""
     out = []
     q = ("SELECT chain, addr, sig, COUNT(*), SUM(ts > ?), SUM(ts > ?), MIN(ts), MAX(ts), COUNT(DISTINCT ts / 86400) "
-         "FROM ev GROUP BY chain, addr, sig")
+         "FROM ev WHERE who IS NULL GROUP BY chain, addr, sig")
     for chain, addr, sig, n, n7, n1, t0, t1, days in con.execute(q, (now - 7 * 86400, now - 86400)).fetchall():
         acts = con.execute("SELECT t.frm, t.dst, COUNT(*), MAX(e.tx) FROM ev e JOIN txs t ON t.chain=e.chain AND t.tx=e.tx "
                            "WHERE e.chain=? AND e.addr=? AND e.sig=? AND t.frm<>'' GROUP BY t.frm ORDER BY 3 DESC", (chain, addr, sig)).fetchall()
@@ -224,7 +238,15 @@ def export(con, now):
         by_sig[r["sig"]] = by_sig.get(r["sig"], 0) + r["n"]
         by_chain[r["chain"]] = by_chain.get(r["chain"], 0) + r["n"]
     total = sum(by_sig.values())
-    rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "events": total, "sources": len(out),
+    # フラッシュローンの借り手（＝1 取引で稼ぐ bot）の名簿。動いている日数が多く、回数が中くらいのものがまねやすい
+    fl = []
+    fq = ("SELECT chain, who, COUNT(*), SUM(ts > ?), SUM(ts > ?), COUNT(DISTINCT ts / 86400), COUNT(DISTINCT addr), MAX(tx), MIN(ts), MAX(ts), "
+          "GROUP_CONCAT(DISTINCT sig) FROM ev WHERE who IS NOT NULL GROUP BY chain, who ORDER BY 4 DESC LIMIT ?")
+    for chain, who, n, n7, n1, days, lenders, tx, t0, t1, sigs in con.execute(fq, (now - 7 * 86400, now - 86400, FLASH_TOP)).fetchall():
+        fl.append({"chain": chain, "borrower": who, "n": n, "n_7d": n7 or 0, "n_24h": n1 or 0, "active_days": days, "lenders": lenders,
+                   "via": sigs, "tx": tx, "first": t0, "last": t1})
+    n_fl = con.execute("SELECT COUNT(*), COUNT(DISTINCT chain || who) FROM ev WHERE who IS NOT NULL").fetchone()
+    rep = {"flash_events": n_fl[0], "flash_borrowers_total": n_fl[1], "flash_borrowers": fl, "updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "events": total, "sources": len(out),
            "chains_with_events": len(by_chain), "by_sig": by_sig, "by_chain": dict(sorted(by_chain.items(), key=lambda x: -x[1])),
            "top": out[:EXPORT_TOP]}
     EXPORT.write_text(json.dumps(rep, ensure_ascii=False))
@@ -263,7 +285,7 @@ def step(state):
     if t0 - state.get("export_at", 0) > 600:
         rep = export(con, now)
         state["export_at"] = t0
-        state["summary"] = {k: rep[k] for k in ("updated", "events", "sources", "chains_with_events", "by_sig")}
+        state["summary"] = {k: rep[k] for k in ("updated", "events", "sources", "chains_with_events", "by_sig", "flash_events", "flash_borrowers_total")}
         state["summary"]["top10"] = [{k: r[k] for k in ("chain", "addr", "sig", "n_7d", "actors", "top_share")} for r in rep["top"][:10]]
     con.close()
     back = [c.get("days_back", 0) for c in cur.values()]

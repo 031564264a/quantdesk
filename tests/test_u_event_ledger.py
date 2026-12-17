@@ -83,3 +83,30 @@ def test_range_refusal_halves_chunk(tmp_path, monkeypatch):
     st, out, _ = run(tmp_path, monkeypatch, or_ok=True, steps=8)
     assert u.CHUNK_MIN <= st["cur"]["base"]["chunk"] <= 8000           # 5000 超は断られる → 半分に戻る
     assert st["cur"]["base"].get("fails", 0) >= 1
+
+
+def test_flash_borrowers_from_topic(tmp_path, monkeypatch):
+    t_flash = u.kec("FlashLoan(address,address,uint256)")
+    borrower = "0x" + "00" * 12 + "b0" * 20
+
+    def rpc(chain, method, params, timeout=25):
+        if method == "eth_blockNumber":
+            return hex(HEAD)
+        if method == "eth_getBlockByNumber":
+            return {"timestamp": hex(1_800_000_000 + int(params[0], 16) * 2)}
+        if method == "eth_getLogs":
+            f = params[0]
+            tps = f["topics"][0]
+            if t_flash in (tps if isinstance(tps, list) else [tps]) and int(f["toBlock"], 16) >= HEAD - 1:
+                return [{"address": "0x" + "bb" * 20, "topics": [t_flash, borrower, borrower], "blockNumber": hex(HEAD - 1),
+                         "transactionHash": "0x" + "ab" * 32, "logIndex": "0x2"}]
+            return []
+        raise AssertionError(method)        # 借り手は topics から分かるので、取引の問い合わせは起きない
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u, "relay_chains", lambda: ["base"])
+    monkeypatch.setattr(u, "DB", tmp_path / "l.db")
+    monkeypatch.setattr(u, "EXPORT", tmp_path / "export.json")
+    out = u.step({})
+    rep = json.loads((tmp_path / "export.json").read_text())
+    assert out["flash_events"] == 1 and rep["flash_borrowers"][0]["borrower"] == "0x" + "b0" * 20
+    assert rep["flash_borrowers"][0]["via"] == "flash_morpho" and rep["sources"] == 0
