@@ -118,6 +118,7 @@ class Router:
         self.lock = threading.Lock()
         self.usage = defaultdict(int)       # (lane, provider) -> calls
         self.denied = defaultdict(int)      # lane -> denied
+        self.denied_by = defaultdict(int)   # "lane:chain" -> denied（12-17 19:30 P61：どのチェーンで断っているかを見る）
         self.cache_hits = 0
         self.split_calls = 0
         self.empty_logs_caught = 0
@@ -154,6 +155,7 @@ class Router:
             cands.append((keyed, rem, -LANE_RANK[lane], p))
         if not cands:
             self.denied[lane] += 1
+            self.denied_by[f"{lane}:{chain}"] += 1
             return None
         cands.sort(key=lambda c: (c[0], c[1], c[2]), reverse=True)
         return cands[0][-1]
@@ -354,7 +356,7 @@ class Router:
                            "log_range": dict(p.log_range), "heads": dict(p.heads)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "denied": dict(self.denied), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
+            "denied": dict(self.denied), "denied_by": dict(self.denied_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
         }
