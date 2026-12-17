@@ -1,0 +1,14 @@
+# 12-17 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# bsc は本番の損失上限の表（オーナーだけが変える）の max_gas_gwei に無いので、オーナーが足すまでデプロイも送信も起きない。
+# 契約：AaveForkLiquidator（bots/fb_liq_aavefork_arb/live/Contract.sol＝12-17 14:55 に Opus が確かめた中身に、pancakeV3SwapCallback を 1 つ足したもの。
+# 足した関数は uniswapV3SwapCallback と同じ中身で、いま swap を呼んでいるプールからだけ受け付ける）。
+# まねた相手：bsc の清算人の契約 0xb5371bbee27bc185c1666c332a0e1c8bdba44620（Morpho のフラッシュ → プール 0xcb0620b1…3c8c の liquidationCall →
+# 集中流動性のプールで換金、証拠 0x0fdd82cf…460f、+12.81 ドル）。
+# Morpho（手数料なし）かプール自身のフラッシュローンで借りて liquidationCall → 担保をプール直で売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。Balancer の Vault は置かない（0 = 使えば BadSource で取り消し）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [bsc]
+# constructor(owner, pool, morpho, vault) の 2 番目以降
+args_bsc: [0xcb0620b181140e57d1c0d8b724cde623ca963c8c, 0x8f73b65b4caaf64fba2af91cc5d4a2a1318e5d8c, 0x0000000000000000000000000000000000000000]

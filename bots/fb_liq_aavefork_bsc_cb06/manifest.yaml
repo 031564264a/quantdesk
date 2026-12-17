@@ -1,0 +1,55 @@
+name: fb_liq_aavefork_bsc_cb06
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave v3 型フォーク。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork は liq_flash_l2（プール自身のフラッシュ＋ルーター）用。相手と同じ Morpho のフラッシュ＋プール直の換金は型に無い
+chain: bsc
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: たまに, counterpart: active, competition: いる（3 者・同じブロックが 1 件）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 の 24 時間）の aave_auto_bsc_0xcb0620：
+  プール 0xcb0620b181140e57d1c0d8b724cde623ca963c8c、清算 3 件・清算者 3 人・プラスの合計 13.35 ドル・遅い清算の割合 0.5・遅くても取れた額 0。
+  (1) 契約 0xb5371bbee27bc185c1666c332a0e1c8bdba44620（送信者 0x63f24d2f60b57da7bf0b73e9612ff4539b958e38、関数 0x52fedb16）：
+  Morpho 0x8f73b65b4caaf64fba2af91cc5d4a2a1318e5d8c のフラッシュローン → liquidationCall（担保・借入とも 0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d、
+  返済 約 178.36）→ 集中流動性のプール 0xf2688fb5b81049dfb7703ada5e770543770612c4 で一部を WBNB に。純益 +12.81 ドル（速さは不明）。
+  証拠の取引 0x0fdd82cf6764a565e33f208e99e1049acabcf013946f0103cf24af05538e460f（ブロック 139813975）。
+  notes/earners/2026-12-17-bsc-aave-0xb5371bbe-0x1e07dce9-0x0189347e.md。
+  (2) 契約 0xec647e189d3ec3390d858cd1f9bb59fb9cc28583（関数 0xc46b30bc、フラッシュ無し、2 段）：+0.53 ドル・同じブロック。
+  証拠の取引 0xd7a86eeb06d90c1034ac48f96ecdf06ad331f2e1e944c0b17f32a7bc3c558ce0。notes/earners/2026-12-17-bsc-aave-0xec647e18.md。
+  (3) 契約 0x1d6f76b36199936f2e45ea18d62fcca5df7c18ed（関数 0xccc8d3d1、フラッシュ無し）：+0.0006 ドル・300 秒より後。
+  証拠の取引 0x33cf31288153771cef5dbbde2376599c51e78169611ae7ad97c8923137d195ff。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。u_earner_verify の plausible_evented には入っていない。
+not_duplicate: >
+  プール 0xcb0620b1…3c8c を試算する単位は無い。本番 liq_flash_l2 の targets と liq_paper_aave の bsc は隣の Aave v3 本家（0x6807dc92…）、
+  u_liq_missed は取られた清算を数えるだけ。fb_liq_aavefork_* は Arbitrum・Polygon・HyperEVM の別のプール。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。貸し手は Morpho（src 0）→ プール自身（src 2）。
+  換金のプールは、相手の証拠のプールの factory()・token0()・token1()・fee() をオンチェーンで読んで決める。
+  契約は fb_liq_aavefork_arb のものに pancakeV3SwapCallback を足した版（bsc の集中流動性プールの呼び戻しの名前に合わせる）。
+  戻り値の利益をプールのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  プールが getReservesList・ADDRESSES_PROVIDER・flashLoanSimple を持つ Aave v3 型か（違えば market_config_bad）、
+  オラクルの目盛りが 8 桁（ドル建て）か、WBNB の価格がオラクルにあるか、相手のプールの呼び戻しが uniswapV3SwapCallback か pancakeV3SwapCallback のどちらかか
+  （違えば sim_revert_protocol）、Morpho に借入の資産の残高があるか。プロトコルの名前・借入 0xc5f0f7b6…6409 のトークンの名前は確かめていない。
+  中継の bsc が state override 付きの eth_call と 2,000 ブロック幅の eth_getLogs を通すか。
+expectation:
+  expected: "清算は 1 日 数件・1 件 0.5〜13 ドル。大きい 1 件は相手 1 が取る。60 秒おきで先に見えるか（won_race）を数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_assets_listed に 3 つ、venue_factories が 1 つ以上、evidence_pools_found に相手のプールが出る"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad・price_unreliable（プール・オラクルが読めない）"
+    - "rpc_denied・rpc_range が毎回（ログが読めず借り手が増えない）"
+    - "sim_revert_protocol ばかり（state override が通らない・取引所の形が違う）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
