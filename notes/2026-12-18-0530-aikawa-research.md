@@ -24,7 +24,7 @@
 
 ## 仕分け（この回 36 件・累計 57 件）
 深掘りする 0／保留 3（Aurora Bastion・Ajna 2 プール）／まねない 33（Beefy 26、Yearn 5、Fraxlend 型の空ペア、SiO2 小口）。
-※ astr・aurora は 1 件ずつ深掘り済み（notes/earners/2026-12-18-aurora-bastion-liq.md、2026-12-18-eth-beefy-rbifi-harvester.md）。
+※ 深掘りは 2 件（Ethereum の Beefy harvester・Aurora の Bastion 清算。Astar の SiO2 は ledger ノートのみ）（notes/earners/2026-12-18-aurora-bastion-liq.md、2026-12-18-eth-beefy-rbifi-harvester.md）。
 
 ## 次に作る上位 5（前回からほぼ変更なし）
 1. Base Moonwell の遅い清算・自己資金で mToken 保持（0xb8bca973）— Base・資金あり・1 取引でリバート可（フラッシュ形 fb_liq_moonwell_base は quantdesk に有り）。換金：原資産は v3 で売れる実例あり、**mToken の払い戻しの空き（getCash）は未確認**。
