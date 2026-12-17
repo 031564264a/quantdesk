@@ -1,0 +1,13 @@
+# 12-17 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# avalanche は本番の損失上限の表（オーナーだけが変える）の max_gas_gwei に無いので、オーナーが足すまでデプロイも送信も起きない。
+# 契約：AaveForkLiquidator（bots/fb_liq_aavefork_arb/live/Contract.sol と 1 文字も違わない写し。12-17 14:55 に Opus が確かめたのはその中身）。
+# まねた相手：Avalanche の清算人の契約 0xfa0072d7776c7d960df2f33d8eb1628aca6a2525（Balancer のフラッシュ → プール 0xb702ce18…eed3 の liquidationCall、
+# 担保・借入とも WAVAX、換金なし。証拠 0xf24d984b…84c1、+0.3591 ドル）。
+# Balancer の Vault（手数料なし）かプール自身のフラッシュローンで借りて liquidationCall →（資産が違えば）担保をプール直で売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。Morpho は置かない（0 = 使えば BadSource で取り消し）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [avalanche]
+# constructor(owner, pool, morpho, vault) の 2 番目以降
+args_avalanche: [0xb702ce183b4e1faa574834715e5d4a6378d0eed3, 0x0000000000000000000000000000000000000000, 0xBA12222222228d8Ba445958a75a0704d566BF2C8]

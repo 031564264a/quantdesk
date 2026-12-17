@@ -1,0 +1,15 @@
+# 12-17 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# avalanche は本番の損失上限の表（オーナーだけが変える）の max_gas_gwei に無いので、オーナーが足すまでデプロイも送信も起きない。
+# 契約：AaveForkLiquidator（bots/fb_liq_aavefork_arb/live/Contract.sol＝12-17 14:55 に Opus が確かめた中身に、
+# 「別の Aave v3 の Pool から借りる口（src 3）」を足したもの。足した分は Opus がまだ確かめていない。
+# 呼び戻し executeOperation は、清算するプールか aave からだけ・自分が始めた清算の中でだけ受け付ける）。
+# まねた相手：Avalanche の清算人の契約 0x8368a3f615c1744c43d1c3764938e6046ef35ce9（Aave v3 のフラッシュ → Aave v2 の liquidationCall、換金なし。
+# 証拠 0xf86a7238…f96a、+0.0153 ドル）と 0x988a2540c30b9ab860ee397e13ccb1976b2eb91e（v2 型のペアで換金。証拠 0xf3f69017…162a、+0.3983 ドル）。
+# Balancer の Vault（手数料なし）か Aave v3 の Pool のフラッシュローンで借りて liquidationCall →（資産が違えば）担保をプール直で売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。Morpho は置かない（0 = 使えば BadSource で取り消し）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [avalanche]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_avalanche: [0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C, 0x0000000000000000000000000000000000000000, 0xBA12222222228d8Ba445958a75a0704d566BF2C8, 0x794a61358D6845594F94dc1DB02A252b5b4814aD]

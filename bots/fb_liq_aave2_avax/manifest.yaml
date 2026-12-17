@@ -1,0 +1,62 @@
+name: fb_liq_aave2_avax
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave v2。フラッシュローン＋清算＋（要れば）換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork は Aave v3（プール自身のフラッシュ）用。v2 のプールに flashLoanSimple は無く、別の貸し手から借りる形は型に無い
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 1 日 数件（小口）, counterpart: active, competition: いる（3 者・どれも同じブロック）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 22:15 JST の版の 24 時間）の aave2_avalanche：
+  LendingPool 0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C、清算 3 件・清算者 3 人・プラスの合計 0.47 ドル・最大 0.40 ドル・3 件とも同じブロック。
+  (1) 契約 0x988a2540c30b9ab860ee397e13ccb1976b2eb91e（送信者 0xd7cb2017e93b2fe6ce1f074c5e43b7e50c02d656、関数 0x15ca35dd、フラッシュ無し）：
+  liquidationCall（担保 0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664・借入 0xd586e7f844cea2f87f50152665bcbc2c279d8d70 を 9.384982 枚、
+  借り手 0x82f947402fa193924af1ce7cea14fc01610511d2）→ v2 型のペア 0x63abe32d0ee76c05a11838722a63e012008416e6 で換金。純益 +0.3983 ドル。
+  証拠の取引 0xf3f690173392a18f55461f759e681519df218a98fa2140f1fdb7a469d73a162a（ブロック 103284343）。
+  (2) 契約 0xfa0072d7776c7d960df2f33d8eb1628aca6a2525（送信者 0x53a3c0a75428e54d09bc6d33c1f79ef7a969a26a、関数 0x00000000）：
+  集中流動性のプール 0x6e3b566454bcf07ccbcf6bc0b6a77f172142868e から借りる → 同じ組の清算（返済 2.003089 枚）。純益 +0.0551 ドル。
+  証拠の取引 0x670c818732f5578fd01ba20350cbf43a40e9e5fb74438f9d67ecee1faca2d037（ブロック 103351932）。notes/earners/avalanche-0xfa0072d7.md。
+  (3) 契約 0x8368a3f615c1744c43d1c3764938e6046ef35ce9（送信者 0x1d917a87f111ede27b846815ea68ec88588b600c、関数 0x7447ffa5）：
+  Aave v3 の Pool 0x794a61358D6845594F94dc1DB02A252b5b4814aD のフラッシュローン → 担保も借入も 0xd586e7f8…8d70 の清算（返済 2.747709 枚）→ 換金なし。
+  純益 +0.0153 ドル。証拠の取引 0xf86a723842c2c744efe6b833de39d6db00e48dab6f42f315556180279c71f96a（ブロック 103287638）。
+  notes/earners/2026-12-17-multichain-sender-0x1d917a87.md。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。u_earner_verify の plausible_evented には入っていない。
+not_duplicate: >
+  Avalanche の Aave v2 を試算する単位は無い（稼ぎ手ノート 2026-12-17-multichain-sender-0x1d917a87.md にも「avalanche の Aave v2 は無い」）。
+  本番 liq_flash_l2 の targets と liq_paper_aave の avalanche は Aave v3 本家（0x794a61…）。fb_liq_aave2_polygon・fb_liq_aave2_eth は別のチェーン。
+  fb_liq_aavefork_avax_b702 は隣の別のプール（0xb702ce18…）。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。貸し手は Balancer の Vault 0xBA12222222228d8Ba445958a75a0704d566BF2C8（src 1）→
+  相手 3 と同じ Aave v3 の Pool（src 3）。契約は fb_liq_aavefork_arb のものに「別の Aave v3 の Pool から借りる口（src 3）」を足した版
+  （増えたのは 8 行。テストが行ごとに読み比べる）。Opus はこの版をまだ確かめていない。
+  換金のプールは、Avalanche の清算者たちの証拠のプール（集中流動性 6・v2 型 2）の factory()・token0()・token1()・fee() をオンチェーンで読んで決める。
+  戻り値の利益をプールのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  オラクルの目盛り（BASE_CURRENCY_UNIT() があるか。無ければステーブルの価格の桁から見分ける。unit_src に出る）、WAVAX の価格がオラクルにあるか、
+  Balancer の Vault に借入の資産（0xd586e7f8…8d70）の残高があるか（相手 2・3 が Balancer を使っていないので、無い見込み）、
+  Aave v3 の Pool がその資産を flashLoanSimple で貸すか（相手 3 の例では貸している）、v2 型のペア 0x63abe32d… の手数料が 0.3% か
+  （違えば換金つきの試算は取り消し）、証拠の集中流動性のプールの呼び戻しが uniswapV3SwapCallback か。
+  担保 0xa7d7079b…・借入 0xd586e7f8… のトークンの名前は確かめていない（換金の比からどちらもドルに近い）。
+  中継の avalanche が state override 付きの eth_call と 2,000 ブロック幅の eth_getLogs を通すか。
+expectation:
+  expected: "清算は 1 日 3 件ほど・1 件 0.02〜0.4 ドル。3 件とも同じブロックで取られている。30 秒おきで先に見える回（won_race）があるかを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_assets_listed に 2 つ、venue_factories が 1 つ以上、evidence_pools_found に 0x63abe32d… が出る"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad・price_unreliable（プール・オラクルが読めない。3 回続いたら止める）"
+    - "rpc_denied・rpc_range が毎回（ログが読めず借り手が増えない）"
+    - "sim_revert_protocol ばかり（state override が通らない・どちらの貸し手にも残高が無い）"
+    - "dust_skipped ばかり（fb_liq_aave2_polygon と同じ：v2 に残っているのは塵だけ）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

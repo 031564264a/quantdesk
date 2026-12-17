@@ -1,0 +1,54 @@
+name: fb_liq_aavefork_avax_b702
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave 型フォーク。フラッシュローン＋清算＋（要れば）換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork は liq_flash_l2（プール自身のフラッシュ＋ルーター）用。相手と同じ Balancer のフラッシュ＋換金なしは型に無い
+chain: avalanche
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 低頻度（1 日 1 件ほど）, counterpart: active, competition: 少ない（1 者・同じブロック）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 22:15 JST の版の 24 時間）の aave_auto_avalanche_0xb702ce：
+  プール 0xb702ce183b4e1faa574834715e5d4a6378d0eed3、清算 1 件・清算者 1 人・プラス 0.36 ドル・同じブロック。
+  契約 0xfa0072d7776c7d960df2f33d8eb1628aca6a2525（送信者 0xf68da72c34c5097e68eab128bf898ec75e9bb044、関数 0x00000000）：
+  Balancer の Vault 0xba12222222228d8ba445958a75a0704d566bf2c8 のフラッシュローン → liquidationCall（担保・借入とも WAVAX
+  0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7、返済 0.650016645445334863 枚、借り手 0xbf5d24cd9732e8e95665699875ef592bebdd0281）→ 換金なし。
+  残り 0.065001664544533486 WAVAX（返済の 1 割）。純益 +0.3591 ドル。
+  証拠の取引 0xf24d984b1836c381ce22b68ae63dc8f41def251467b0121d816f1c424d6d84c1（ブロック 103319012）。
+  notes/earners/avalanche-0xfa0072d7.md（同じ契約。12-15 の scout の記録）。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。u_earner_verify の plausible_evented には入っていない。
+not_duplicate: >
+  プール 0xb702ce18…eed3 を試算する単位は無い。本番 liq_flash_l2 の targets と liq_paper_aave の avalanche は Aave v3 本家（0x794a61…）、
+  u_liq_missed は取られた清算を数えるだけ。fb_liq_aavefork_* はほかのチェーンの別のプール、fb_liq_aave2_avax は隣の Aave v2（0x4F01AeD1…）。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ。
+  fb_liq_aavefork_arb と 1 文字も違わない写し）を、実行後バイトコードを state override で仮のアドレスに置いて eth_call する。
+  貸し手は相手と同じ Balancer（src 1）→ プール自身（src 2）。担保と借入が同じ資産なら換金なし（相手の例と同じ）。
+  違う資産のときの換金のプールは、Avalanche の清算者たちの証拠のプール（集中流動性 5・v2 型 2）の factory()・token0()・token1()・fee() をオンチェーンで読んで決める。
+  戻り値の利益をプールのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  プールが getReservesList・ADDRESSES_PROVIDER（か getAddressesProvider）を持つ Aave 型か（違えば market_config_bad）、
+  オラクルの目盛り（8 桁のドル建てか。unit_src に出る）、WAVAX の価格がオラクルにあるか、Balancer の Vault に借入の資産の残高があるか、
+  プール自身に flashLoanSimple があるか（無ければ src 2 の分は sim_revert_protocol）、証拠のプールの呼び戻しが uniswapV3SwapCallback か
+  （違う名前なら換金つきの試算は sim_revert_protocol）、v2 型のペアの手数料が 0.3% か。
+  プロトコルの名前は確かめていない。Morpho が Avalanche にあるかも確かめていない（置いていない）。
+  中継の avalanche が state override 付きの eth_call と 2,000 ブロック幅の eth_getLogs を通すか。
+expectation:
+  expected: "清算は 1 日 0〜1 件・1 件 0.4 ドルほど。清算者は 1 人で同じブロック。60 秒おきで先に見える回（won_race）があるかを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_assets_listed に WAVAX、venue_factories が 1 つ以上"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad・price_unreliable（プール・オラクルが読めない。3 回続いたら止める）"
+    - "rpc_denied・rpc_range が毎回（ログが読めず借り手が増えない）"
+    - "sim_revert_protocol ばかり（state override が通らない・Balancer に残高が無い）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（market_config_bad / sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
