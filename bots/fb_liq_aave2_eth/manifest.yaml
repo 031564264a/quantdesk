@@ -1,0 +1,51 @@
+name: fb_liq_aave2_eth
+author: builder/fable-5.2
+type: liquidation            # 清算（Aave v2。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_v2 は registry で pending（liq_flash_l2 の v2 版が未作成）。fb_liq_aave2_polygon と同じ契約の写しで試算する
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる（4 者・同じブロック）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 の 24 時間）の aave2_ethereum：
+  LendingPool 0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9、清算 7 件・清算者 4 人・プラスの合計 176.13 ドル・最大 143.27 ドル。
+  (1) 契約 0x4a29b28325dd152b4712bb817e960239644886c8（関数 0x0c89e77a、送信者 0xbaf9fb7f16420b4d8047351ec3771cb8e836d193）：
+  Morpho 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb のフラッシュローン → liquidationCall（担保 LINK・借入 USDC と DAI）→ Uniswap v3・v4・curve で換金。
+  純益 143.2677 ＋ 32.6036 ドル・同じブロック。証拠の取引 0x9f20ab4350a643105bbd34a1acb33cd534b139b0e2d077b102fb47536ee9026f。
+  小口 0x394e7d05096af589bae2c9fada16642ee2dbedaa57c87f1e9a33d7007ef09c32（+0.1899 ドル、フラッシュ無し）。
+  notes/earners/2026-12-17-ethereum-aave2-0x4a29b283.md。
+  (2) 契約 0x4a00d2e63732932d00f3005c006141fe85000000（関数 0x7ff30000）：フラッシュ無し・v2 のプールで換金。+0.0653 ドル。
+  証拠 0xefa0cc2aeadd0b1aac8f1df141c17898b1ee1831e4a654b38ce1921f9855eb0f。
+  (3) 契約 0xe08d97e151473a848c3d9ca3f323cb720472d015（関数 0x1d23a9c4）：Balancer の Vault のフラッシュローン。−0.6246 ドル（小口は赤字の見本）。
+  証拠 0x916974543850e98e7a18b68d61100c4df7ea56bf624dbc46c56206083ef9817a。
+not_duplicate: >
+  このプールを本番と同じ取引で試算する単位は無い。本番の liq_flash_l2 の ethereum は Aave v3 と Spark。u_liq_missed は取られた清算を数えるだけ。
+  fb_liq_aave2_polygon は Polygon の別のプール。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live/Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。戻り値の利益を Aave v2 のオラクル価格（ETH 建て）でドルにし、
+  ガス代（eth_estimateGas × gasPrice）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。Morpho・Balancer のアドレスは相手 (1)・(3) の証拠の取引の貸し手から写した。
+  Morpho・Balancer に借入の資産の残高があるか、オラクルが WETH・USDT の価格を返すか、中継が Ethereum の state override 付き eth_call を通すかは
+  サーバーの最初の回で確かめる（違えば fail_kind の sim_revert_protocol・sim_revert_route・price_unreliable に出る）。
+  相手 (1) は Uniswap v4 と curve も使う。この契約は v4・curve を通れない（v3・v2 型だけ）。
+  本番：Ethereum は損失上限の表のガスの上限が 0 なので、オーナーが変えるまでデプロイも送信も起きない。
+expectation:
+  expected: "healthFactor < 1 の借り手が 1 日に数人。相手は同じブロックで取るので、30 秒おきでは lost_race が多いはず。それを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_pools_found に相手のプールが出る（ルート探しが相手と同じプールに届く）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad・price_unreliable（オラクルが読めない）"
+    - "rpc_range が毎回（ログが読めず借り手が増えない）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

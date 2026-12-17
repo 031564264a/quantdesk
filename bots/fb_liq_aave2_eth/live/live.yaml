@@ -1,0 +1,13 @@
+# 12-17 Fable（定期の bot 作り）。live/ai_reviewed.json には載せていない（機械の関門が paper のプラスを確かめてからデプロイする）。
+# Ethereum は本番の損失上限の表でガスの上限が 0 なので、オーナーが変えるまでデプロイも送信も起きない。
+# 契約：AaveForkLiquidator（bots/fb_liq_aavefork_arb/live/Contract.sol と 1 文字も違わない写し。12-17 14:55 に Opus が確かめたのはその中身）。
+# まねた相手：Ethereum の Aave v2 の清算の契約 0x4a29b28325dd152b4712bb817e960239644886c8
+# （Morpho のフラッシュ、証拠 0x9f20ab43…026f、+143.27 ＋ +32.60 ドル）。
+# Morpho（手数料なし）か Balancer の Vault のフラッシュローンで借りて liquidationCall → 担保をプール直で売る → 返す。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [ethereum]
+# constructor(owner, pool, morpho, vault) の 2 番目以降
+args_ethereum: [0x7d2768dE32b0b80b7a3454c06BdAc94A69DDc7A9, 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xba12222222228d8ba445958a75a0704d566bf2c8]
