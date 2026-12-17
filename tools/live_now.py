@@ -142,22 +142,40 @@ def holdings(eth_usd):
 
 
 def vault_info(token):
-    """12-17 15:51 オーナー指示「3.13 ドルを戻して」：担保が ERC4626 の金庫なら、すぐ払い戻せるか（asset・maxRedeem・previewRedeem）。"""
+    """12-17 15:51 オーナー指示「3.13 ドルを戻して」：担保が金庫（ERC4626・ERC7540 の非同期）なら、すぐ払い戻せるか。1 つずつ調べる。"""
     w = lambda a: a[2:].lower().rjust(64, "0")   # noqa: E731
     out = {}
     try:
         bal = int(_call("base", token, "0x70a08231" + w(OWNER)), 16)
-        out["balance"] = str(bal)
-        asset = "0x" + _call("base", token, "0x38d52e0f")[-40:]          # asset()
-        out["asset"] = asset
-        out["asset_symbol"] = token_info(asset).get("symbol")
-        out["asset_decimals"] = token_info(asset).get("decimals")
-        out["max_redeem"] = str(int(_call("base", token, "0xd905777e" + w(OWNER)), 16))     # maxRedeem(owner)
-        out["preview_redeem"] = str(int(_call("base", token, "0x4cdad506" + hex(bal)[2:].rjust(64, "0")), 16))  # previewRedeem
-        out["total_assets"] = str(int(_call("base", token, "0x01e1d114"), 16))
-        out["asset_in_vault"] = str(int(_call("base", asset, "0x70a08231" + w(token)), 16))
     except Exception as e:  # noqa: BLE001
-        out["error"] = str(e)[:120]
+        return {"error": "balance:" + str(e)[:80]}
+    out["balance"] = str(bal)
+    probes = {
+        "asset": "0x38d52e0f",
+        "max_redeem": "0xd905777e" + w(OWNER),                       # maxRedeem(owner)
+        "max_withdraw": "0xce96cb77" + w(OWNER),                     # maxWithdraw(owner)
+        "preview_redeem": "0x4cdad506" + hex(bal)[2:].rjust(64, "0"),
+        "convert_to_assets": "0x07a2d13a" + hex(bal)[2:].rjust(64, "0"),
+        "total_assets": "0x01e1d114",
+        "paused": "0x5c975abb",
+        "supports_7540_redeem": "0x01ffc9a7" + "620ee8e4".ljust(64, "0"),   # supportsInterface(ERC7540 非同期の払い戻し)
+        "pending_redeem": "0xf5a23d8d" + "0" * 64 + w(OWNER),        # pendingRedeemRequest(0, owner)
+        "claimable_redeem": "0xeaed1d07" + "0" * 64 + w(OWNER),      # claimableRedeemRequest(0, owner)
+        "owner_contract": "0x8da5cb5b",
+    }
+    for k, data in probes.items():
+        try:
+            r = _call("base", token, data)
+            out[k] = ("0x" + r[-40:]) if k in ("asset", "owner_contract") else str(int(r[:66], 16))
+        except Exception as e:  # noqa: BLE001
+            out[k] = "revert"
+    if out.get("asset", "revert") != "revert":
+        info = token_info(out["asset"])
+        out["asset_symbol"], out["asset_decimals"] = info.get("symbol"), info.get("decimals")
+        try:
+            out["asset_in_vault"] = str(int(_call("base", out["asset"], "0x70a08231" + w(token)), 16))
+        except Exception:  # noqa: BLE001
+            pass
     return out
 
 
