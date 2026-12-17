@@ -1,0 +1,19 @@
+# 本番用（実資金）。AI は起動・有効化しない。オーナーだけが live/requests/morpho_hold_base.md の手順で使う。
+[Unit]
+Description=quantdesk LIVE bot morpho_hold_base (Morpho Blue liquidations with own WETH, hold collateral, Base)
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/live/bots/morpho_hold_base
+ExecStartPre=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/live/gate.py morpho_hold_base
+Environment=MODE=send
+Environment=AWS_REGION=us-east-1
+EnvironmentFile=/etc/quantdesk/liq_flash_l2.env
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=on-failure
+RestartSec=60
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,15 @@
+name: morpho_hold_base
+mode: live_candidate        # オーナーが live/requests/morpho_hold_base.md を見て承認ファイルを作り、起動する
+chains: [base]
+strategy: morpho_blue_liquidation_own_funds_hold
+earner_note: notes/earners/2026-12-17-base-morpho-ownfunds.md（EOA 0xb0a7dec8…・0xbfd2b1f2…、Morpho Blue の liquidate を自己資金で直接呼ぶ）
+paper_source: bots/fb_morpho_hold_base                 # 試算の作りの元（import はしない）
+contract: none                                          # 契約なし。KMS のアドレスから Morpho Blue を直接呼ぶ
+guarantor: fixed_size_cap   # 返済は 1 回 3 ドルまで（返済 × 値下がり 15% ＋ ガス代 ≤ x_per_tx_usd）、持っている担保の元値＋損失の合計 ≤ X_total_at_risk_usd
+gas_guard: gasLimit ≤ 600,000、maxFeePerGas ≤ max_gas_gwei.base（live/limits.yaml）
+daily_guard: ガス代を日ごとに足し、n_daily_loss_usd に届いたら送らない
+kill_switch: /etc/quantdesk/KILL を毎回確認
+signer: AWS KMS（KMS_KEY_ID、アドレス 0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3）
+relay_lane: live（send）／paper（dryrun）
+risk: 担保を持つので値下がりで損をすることがある（取引ごと取り消される型ではない）。2026-12-17 14:55 オーナー回答「損失は合計 10 ドルまで」
+judge: Opus

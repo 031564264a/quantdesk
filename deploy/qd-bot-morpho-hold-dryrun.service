@@ -1,0 +1,16 @@
+# 試し打ち（実資金なし・送信なし・鍵なし）。本番と同じ判断を paper レーンで行い、stats_dryrun.json に書く。
+[Unit]
+Description=quantdesk dryrun morpho_hold_base
+After=qd-relay.service
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/live/bots/morpho_hold_base
+Environment=MODE=dryrun
+ExecStart=/home/ubuntu/qd/bin/python bot.py
+Restart=on-failure
+RestartSec=60
+MemoryMax=200M
+
+[Install]
+WantedBy=multi-user.target
