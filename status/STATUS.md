@@ -1,4 +1,4 @@
-# STATUS（12-17 21:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 21:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 6386・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 865・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 22517・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 6390・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 899・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 22552・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
