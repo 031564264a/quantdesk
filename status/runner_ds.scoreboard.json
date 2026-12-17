@@ -1,5 +1,5 @@
 {
- "updated": 1797500691,
+ "updated": 1797501593,
  "units": 75,
  "active": 75,
  "board": {
@@ -1898,7 +1898,7 @@
    "p41_migrated": 1
   },
   "ds_liq_paper_emerging": {
-   "runs": 325,
+   "runs": 326,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -1909,18 +1909,18 @@
    },
    "latest": {
     "chains": {
-     "linea": {
-      "from": 32915563,
-      "to": 32915963,
-      "borrow_logs": 1,
+     "metis": {
+      "from": 23536351,
+      "to": 23536751,
+      "borrow_logs": 0,
       "liq_logs": 0,
       "watch": 1,
       "checked": 1,
       "hf_below_1": 0
      },
-     "zksync": {
-      "from": 73390740,
-      "to": 73391140,
+     "mode": {
+      "from": 48666216,
+      "to": 48666616,
       "borrow_logs": 0,
       "liq_logs": 0,
       "watch": 0,
@@ -1929,10 +1929,10 @@
      }
     },
     "gas_gwei": {
-     "linea": 0.057268,
-     "zksync": 0.04525
+     "metis": 30.517495,
+     "mode": 0.001
     },
-    "eth_usd": 1411.4941720000002,
+    "eth_usd": 1408.4319690999998,
     "races": {
      "won": 0,
      "lost": 0,
@@ -1941,8 +1941,8 @@
     "opportunities_detail": [],
     "note": "\u65b0\u8208\u30c1\u30a7\u30fc\u30f3\u306e Aave v3 \u4e92\u63db\u30d7\u30fc\u30eb\u306e\u6e05\u7b97\u3092\u3001Borrow \u30ed\u30b0(topic0 \u306e\u307f)\u304b\u3089\u898b\u3064\u3051\u305f\u501f\u308a\u624b\u306e getUserAccountData(HF<1)\u3067\u62fe\u3046\u3002\u7d14\u76ca=min(\u50b5\u52d9\u00d750%,\u62c5\u4fdd/\u30dc\u30fc\u30ca\u30b9)\u00d7(\u30dc\u30fc\u30ca\u30b9\u22121)\u2212\u58f2\u5374\u30b3\u30b9\u30c830bps\u2212\u5b9f\u6e2c\u30ac\u30b9(500k gas\u00d7eth_gasPrice\u00d7ETH\u4fa1\u683c)\u3002\u30dc\u30fc\u30ca\u30b9\u306f pool.getConfiguration \u306e bits32..47 \u306e\u5b9f\u6e2c\u3001\u4fa1\u683c\u306f coins.llama.fi\u3002\u5272\u308a\u8fbc\u307f(\u30b5\u30f3\u30c9\u30a4\u30c3\u30c1/\u30d5\u30ed\u30f3\u30c8\u30e9\u30f3)\u306f\u3057\u306a\u3044\u3002race \u306f\u540c\u3058 user \u306e LiquidationCall \u304c\u691c\u51fa\u30d6\u30ed\u30c3\u30af\u3088\u308a\u5f8c\u306b\u51fa\u305f\u3089 won\u3001\u540c\u3058\u4ee5\u524d\u306a\u3089 lost\u3002"
    },
-   "last_ok": 1797499913,
-   "last_sec": 24.23
+   "last_ok": 1797500798,
+   "last_sec": 28.88
   },
   "ds_liq_paper_mode": {
    "runs": 14,
@@ -4434,11 +4434,11 @@
    "p41_migrated": 1
   },
   "ds_repeat_call_copy": {
-   "runs": 877,
+   "runs": 880,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "errors": 1209,
+    "errors": 1216,
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0
@@ -4446,32 +4446,32 @@
    "latest": {
     "chains": {
      "polygon": {
-      "logs": 129,
-      "txs_unique": 128,
-      "matching": 8,
-      "receipts_ok": 8,
+      "logs": 87,
+      "txs_unique": 76,
+      "matching": 11,
+      "receipts_ok": 11,
       "receipts_fail": 0,
-      "priced": 8,
-      "profitable": 8,
-      "pure_receipt": 8,
+      "priced": 10,
+      "profitable": 10,
+      "pure_receipt": 10,
       "opportunities": 0,
       "won": 0,
       "lost": 0,
       "unknown": 0,
       "est_net_usd": 0.0,
       "excluded": {
-       "not_direct": 4,
+       "not_direct": 1,
        "reverted": 0,
-       "no_transfer": 0,
+       "no_transfer": 1,
        "no_price": 0,
        "no_gas": 0,
        "net_not_positive": 0
       },
-      "head": 99196660,
-      "from_block": 99196511,
-      "to_block": 99196660,
-      "missed_blocks": 51,
-      "receipts_skipped": 116
+      "head": 99197261,
+      "from_block": 99197112,
+      "to_block": 99197261,
+      "missed_blocks": 251,
+      "receipts_skipped": 64
      },
      "bsc": {
       "logs": 0,
@@ -4495,10 +4495,10 @@
        "no_gas": 0,
        "net_not_positive": 0
       },
-      "head": 139851120,
-      "from_block": 139850921,
-      "to_block": 139851120,
-      "missed_blocks": 474
+      "head": 139853114,
+      "from_block": 139852915,
+      "to_block": 139853114,
+      "missed_blocks": 512
      }
     },
     "races": [],
@@ -4506,16 +4506,16 @@
      "opportunities": 0,
      "est_net_usd": 0.0,
      "positive": 0,
-     "errors": 1210
+     "errors": 1217
     },
-    "sec": 30.5,
+    "sec": 27.12,
     "rule": "\u6a5f\u4f1a\uff1d\u5bfe\u8c61\u5951\u7d04\u306e\u78ba\u8a8d\u6e08\u307f\u95a2\u6570\u3092\u76f4\u63a5\u547c\u3073\u3001\u9001\u4fe1\u8005\u8996\u70b9\u306e ERC20 \u7d14\u5897\uff08llama \u5b9f\u4fa1\u683c\u30fb\u5c0f\u6570\u6841\uff09\u2212\u5b9f\u6e2c\u30ac\u30b9\uff08gasUsed\u00d7effectiveGasPrice\u00d7\u30cd\u30a4\u30c6\u30a3\u30d6\u5b9f\u4fa1\u683c\uff09\u2212\u9001\u3063\u305f value \u304c\u30d7\u30e9\u30b9\u3067\u3001\u304b\u3064\u4f55\u304b\u3092\u652f\u6255\u3063\u3066\u3044\u308b\u547c\u3073\u51fa\u3057\u3002est_net_usd \u306f\u540c\u3058 calldata \u3092 latest \u3067 eth_call \u3057\u3066\u6210\u7acb\u3057\u305f\uff08won\uff09\u3082\u306e\u3060\u3051\u3002won=\u5f8c\u304b\u3089\u3067\u3082\u30b9\u30ed\u30c3\u30c8\u304c\u6b8b\u3063\u3066\u3044\u305f\uff0flost=\u3082\u3046\u6210\u7acb\u3057\u306a\u3044\uff0funknown=\u4e2d\u7d99\u306e\u5931\u6557\u3002pure_receipt \u306f\u7121\u6599\u53d7\u3051\u53d6\u308a\u3067\u307e\u306d\u3067\u304d\u306a\u3044\u305f\u3081\u6a5f\u4f1a\u306b\u3057\u306a\u3044\u3002"
    },
-   "last_ok": 1797500512,
-   "last_sec": 30.5
+   "last_ok": 1797501413,
+   "last_sec": 27.12
   },
   "ds_copy_call_bsc": {
-   "runs": 872,
+   "runs": 875,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -4526,7 +4526,7 @@
    },
    "latest": {
     "chain": "bsc",
-    "head": 139851059,
+    "head": 139853062,
     "scanned_blocks": [
      139270130,
      139271469
@@ -4872,14 +4872,14 @@
      139275600,
      139275999
     ],
-    "cursor": 139431769,
+    "cursor": 139432369,
     "logs": 0,
     "earner_txs": 0,
     "native_price_usd": 444.160509,
     "reason": "head_fail"
    },
-   "last_ok": 1797500511,
-   "last_sec": 0.61
+   "last_ok": 1797501413,
+   "last_sec": 1.68
   },
   "ds_scout_earners_extra_chains": {
    "runs": 147,
@@ -5278,7 +5278,7 @@
    "last_sec": 1.81
   },
   "ds_repeat_call_bsc_9f84": {
-   "runs": 862,
+   "runs": 865,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -5288,17 +5288,17 @@
     "errors": 133
    },
    "latest": {
-    "head": 139851061,
+    "head": 139853062,
     "range": [
-     139850821,
-     139851061
+     139852822,
+     139853062
     ],
     "logs": 0,
     "txs_checked": 0,
     "priced_txs": 0,
     "positive_txs": 0,
     "sim_ok": 0,
-    "native_price_usd": 432.1473457903969,
+    "native_price_usd": 432.1786318333556,
     "earner": "0x9f842adbf9c98c6bff81c8f3b8f79836df32f7e7",
     "target": "0x2fba633d7b9bfe947cfa7d2d86aef05014b41024",
     "controls": [],
@@ -5324,8 +5324,8 @@
     "net_usd_list": [],
     "per_tx": []
    },
-   "last_ok": 1797500512,
-   "last_sec": 5.88
+   "last_ok": 1797501413,
+   "last_sec": 4.94
   },
   "ds_repeat_call_polygon_131a": {
    "runs": 4,
@@ -7407,12 +7407,12 @@
    "p41_migrated": 1
   },
   "ds_cross_venue_split": {
-   "runs": 410,
+   "runs": 411,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 602,
-    "est_net_usd": -78.6139,
+    "opportunities": 603,
+    "est_net_usd": -78.7748,
     "positive": 10,
     "errors": 2
    },
@@ -7423,14 +7423,14 @@
       "cross_chain": false,
       "buy_chain": "base",
       "buy_dex": "aero",
-      "buy_price": 1408.85,
+      "buy_price": 1408.027,
       "sell_chain": "base",
       "sell_dex": "uniswap",
       "sell_price": 1410.68,
-      "spread_bps": 12.99,
+      "spread_bps": 18.84,
       "fee_bps": 34.68,
       "gas_usd": 0.0026,
-      "net_usd": -0.2195
+      "net_usd": -0.1609
      }
     ],
     "pairs_used": 9,
@@ -7440,8 +7440,8 @@
      "ethereum": 0.05301
     }
    },
-   "last_ok": 1797500500,
-   "last_sec": 0.55
+   "last_ok": 1797501099,
+   "last_sec": 0.61
   },
   "ds_scout_cross_venue_split": {
    "runs": 127,
@@ -7972,19 +7972,19 @@
    "p41_migrated": 1
   },
   "cx_sonic_split_inventory": {
-   "runs": 386,
+   "runs": 387,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 107
+    "errors": 108
    },
    "latest": {
     "latest": {
      "chain": "sonic",
-     "observed_at": 1797500497,
+     "observed_at": 1797501098,
      "sim_ok": false,
      "sim_net_usd": null,
      "calldata": [],
@@ -7992,24 +7992,17 @@
      "route_seconds": null,
      "inventory_status": "unchecked",
      "atomic": false,
-     "block": 84225407,
-     "block_timestamp": 1797500493,
-     "block_hash": "0x175256f87cab999bdb55a1ed276bef0ec3873ab0b08e24f410497c5626e21297",
-     "factory": "0xcb2436774c3e191c85056d248ef4260ce5f27a9d",
-     "markets": [
-      {
-       "pool": "0xecb04e075503bd678241f00155abcb532c0a15eb",
-       "fee": 3000,
-       "usdc_per_ws": 0.024025870647439548
-      }
-     ],
-     "reason": "insufficient_verified_pools",
-     "rpc_calls": 10,
-     "elapsed_sec": 8.631
+     "block": 84225929,
+     "block_timestamp": 1797501095,
+     "block_hash": "0x06a469e953b56bd0efbca7b715948641913d95f782e09354cb2aa3ed5600f266",
+     "error_type": "ConnectTimeout",
+     "reason": "measurement_error",
+     "rpc_calls": 2,
+     "elapsed_sec": 2.316
     }
    },
-   "last_ok": 1797500497,
-   "last_sec": 8.63
+   "last_ok": 1797501098,
+   "last_sec": 2.32
   },
   "cx_bsc_follow_replay": {
    "runs": 4,
@@ -8044,7 +8037,7 @@
    "last_sec": 1.5
   },
   "cx_sonic_swap_pool_map": {
-   "runs": 252,
+   "runs": 253,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -8188,8 +8181,8 @@
      "race": "unknown"
     }
    },
-   "last_ok": 1797499909,
-   "last_sec": 2.95
+   "last_ok": 1797500797,
+   "last_sec": 1.99
   },
   "cx_bsc_thin_pool_map": {
    "runs": 127,
@@ -8228,7 +8221,7 @@
    "last_sec": 0.0
   },
   "cx_eth_recipient_forensics": {
-   "runs": 246,
+   "runs": 247,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -8236,39 +8229,108 @@
     "est_net_usd": 0.0,
     "positive": 0,
     "errors": 52,
-    "observed_block": 3783409406,
-    "observed_at": 255235671384
+    "observed_block": 3810058655,
+    "observed_at": 257033172181
    },
    "latest": {
     "sim_ok": false,
     "sim_net_usd": null,
-    "calldata": null,
+    "calldata": {
+     "to": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108",
+     "selector": "0x765e827f",
+     "bytes": 2404,
+     "source": "historical_only"
+    },
     "mode": "confirmed_receipt_scout",
     "race": "unknown",
-    "rpc_calls": 2,
-    "checked": 0,
-    "verified": 0,
-    "reasons": {},
+    "rpc_calls": 6,
+    "checked": 2,
+    "verified": 2,
+    "reasons": {
+     "ownership_unconfirmed": 2
+    },
     "candidates": [],
-    "latest_tx": null,
+    "latest_tx": {
+     "hash": "0x1dce15a8145c85d34944a557e0791134eff008eff5af760aa13920876c86ad65",
+     "block": 26649179,
+     "tx_index": 111,
+     "sender": "0x905842b7cb519f25cc3b00b0cf4a360fc03f5108",
+     "target": "0x4337084d9e255ff0702461cf8895ce9e3b5ff108",
+     "selector": "0x765e827f",
+     "peers": [
+      "0x869c280d3d5d03578bdc616f1244af321630548d"
+     ],
+     "swaps": [
+      {
+       "pool": "0x869c280d3d5d03578bdc616f1244af321630548d",
+       "kind": "v2",
+       "recipient": "0x4313c378cc91ea583c91387b9216e2c03096b27f",
+       "index": 767
+      },
+      {
+       "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+       "kind": "v3",
+       "recipient": "0x4313c378cc91ea583c91387b9216e2c03096b27f",
+       "index": 770
+      }
+     ],
+     "flows": [
+      {
+       "token": "WETH",
+       "raw": "20541005149023671",
+       "peer": "0x869c280d3d5d03578bdc616f1244af321630548d",
+       "index": 765
+      },
+      {
+       "token": "USDC",
+       "raw": "29008230",
+       "peer": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+       "index": 768
+      },
+      {
+       "token": "WETH",
+       "raw": "-20541005149023671",
+       "peer": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+       "index": 769
+      },
+      {
+       "token": "USDC",
+       "raw": "-290082",
+       "peer": "0xe3ed4c49c9807367784ab0d0d087d8a6815e7427",
+       "index": 771
+      },
+      {
+       "token": "USDC",
+       "raw": "-28718148",
+       "peer": "0xcdaec2e4c1d1f6dc6f58842dd05f1ed7aa8cfe5d",
+       "index": 773
+      }
+     ],
+     "weth_raw": "0",
+     "usdc_raw": "0",
+     "gas_wei": "44922346567977",
+     "unknown_tokens": [],
+     "eligible": false,
+     "reason": "ownership_unconfirmed"
+    },
     "observed_block": 26638419,
     "observed_at": 1797370409,
-    "anchor_hits": 0,
+    "anchor_hits": 2,
     "sampled_out": 0,
-    "elapsed_sec": 0.45
+    "elapsed_sec": 3.606
    },
-   "last_ok": 1797499907,
-   "last_sec": 0.45
+   "last_ok": 1797500797,
+   "last_sec": 3.61
   },
   "cx_eth_sibling_pool_flows": {
-   "runs": 246,
+   "runs": 247,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 128
+    "errors": 129
    },
    "latest": {
     "sim_ok": false,
@@ -8276,12 +8338,12 @@
     "calldata": null,
     "mode": "scout",
     "race": "unknown",
-    "rpc_calls": 1,
+    "rpc_calls": 2,
     "receipts": 0,
     "closed_flows": 0,
     "rejected": 0,
     "samples": [],
-    "block": 26649090,
+    "block": 26649240,
     "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
     "fee": 3000,
     "tokens": [
@@ -8294,10 +8356,10 @@
     "distinct_recipients": 131,
     "sampled_txs": 6,
     "reason": "ConnectTimeout",
-    "elapsed_sec": 1.002
+    "elapsed_sec": 1.152
    },
-   "last_ok": 1797499907,
-   "last_sec": 1.0
+   "last_ok": 1797500797,
+   "last_sec": 1.15
   },
   "ds_scout_thin_backrun_sonic": {
    "runs": 147,
@@ -8373,13 +8435,13 @@
    "p41_migrated": 1
   },
   "ds_thin_backrun_bsc_measure": {
-   "runs": 729,
+   "runs": 732,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 884,
-    "est_net_usd": 2362.7433,
-    "positive": 690,
+    "opportunities": 887,
+    "est_net_usd": 2371.6688,
+    "positive": 693,
     "errors": 116
    },
    "latest": {
@@ -8389,40 +8451,52 @@
      "token1": "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
      "base": "0x0e3522f9ad1b92c9eca26935ccf141dfdef57777",
      "quote": "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
-     "quote_price_usd": 432.1473457903969,
-     "gas_usd": 0.003889,
-     "last_block": 139851073,
-     "scanned_from": 139850573,
-     "races": [],
+     "quote_price_usd": 432.1786318333556,
+     "gas_usd": 0.007779,
+     "last_block": 139853064,
+     "scanned_from": 139852564,
+     "races": [
+      {
+       "tx": "0x6b6230012c8f114bbe18a7d1ad33e33b43ce013f726b00bd26a040c9a463c6a9",
+       "block": 139852613,
+       "impact": 0.0404,
+       "trade_usd": 86.0,
+       "potential_net_usd": 1.4225,
+       "est_net_usd": 1.4225,
+       "race": "unknown",
+       "detect_block": 139852613,
+       "winner_block": null,
+       "winner_tx": null
+      }
+     ],
      "race_counts": {
       "lost": 0,
-      "unknown": 0,
+      "unknown": 1,
       "won": 0
      }
     }
    },
-   "last_ok": 1797500517,
-   "last_sec": 11.52
+   "last_ok": 1797501414,
+   "last_sec": 14.03
   },
   "ds_cross_venue_split_eth_v2_v3": {
-   "runs": 724,
+   "runs": 727,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 1,
     "est_net_usd": 3.1436,
     "positive": 1,
-    "errors": 65
+    "errors": 66
    },
    "latest": {
     "trade_usd": 100.0,
-    "eth_usd": 1409.0082,
-    "gas_gwei": 0.0584,
-    "gas_usd": 0.02469,
+    "eth_usd": 1405.5542,
+    "gas_gwei": 0.0626,
+    "gas_usd": 0.026413,
     "prices_usdc_per_weth": {
-     "uniswap_v2_usdc_weth": 1409.3827,
-     "uniswap_v3_005_usdc_weth": 1409.0082,
-     "uniswap_v3_030_usdc_weth": 1409.5405
+     "uniswap_v3_005_usdc_weth": 1405.5542,
+     "uniswap_v3_030_usdc_weth": 1408.3538
     },
     "best_pair": {
      "pair": [
@@ -8431,48 +8505,16 @@
      ],
      "low": "uniswap_v3_005_usdc_weth",
      "high": "uniswap_v3_030_usdc_weth",
-     "spread_bps": 3.778,
+     "spread_bps": 19.918,
      "fees_pct": 0.35,
-     "gross_usd": 0.037778,
+     "gross_usd": 0.199183,
      "fee_usd": 0.35,
      "slippage_usd": 0.1,
-     "gas_usd": 0.02469,
-     "net_usd": -0.436912,
+     "gas_usd": 0.026413,
+     "net_usd": -0.27723,
      "candidate": false
     },
     "pairs": [
-     {
-      "pair": [
-       "uniswap_v2_usdc_weth",
-       "uniswap_v3_005_usdc_weth"
-      ],
-      "low": "uniswap_v3_005_usdc_weth",
-      "high": "uniswap_v2_usdc_weth",
-      "spread_bps": 2.657,
-      "fees_pct": 0.35,
-      "gross_usd": 0.026574,
-      "fee_usd": 0.35,
-      "slippage_usd": 0.1,
-      "gas_usd": 0.02469,
-      "net_usd": -0.448116,
-      "candidate": false
-     },
-     {
-      "pair": [
-       "uniswap_v2_usdc_weth",
-       "uniswap_v3_030_usdc_weth"
-      ],
-      "low": "uniswap_v2_usdc_weth",
-      "high": "uniswap_v3_030_usdc_weth",
-      "spread_bps": 1.12,
-      "fees_pct": 0.6,
-      "gross_usd": 0.011201,
-      "fee_usd": 0.6,
-      "slippage_usd": 0.1,
-      "gas_usd": 0.02469,
-      "net_usd": -0.713489,
-      "candidate": false
-     },
      {
       "pair": [
        "uniswap_v3_005_usdc_weth",
@@ -8480,30 +8522,30 @@
       ],
       "low": "uniswap_v3_005_usdc_weth",
       "high": "uniswap_v3_030_usdc_weth",
-      "spread_bps": 3.778,
+      "spread_bps": 19.918,
       "fees_pct": 0.35,
-      "gross_usd": 0.037778,
+      "gross_usd": 0.199183,
       "fee_usd": 0.35,
       "slippage_usd": 0.1,
-      "gas_usd": 0.02469,
-      "net_usd": -0.436912,
+      "gas_usd": 0.026413,
+      "net_usd": -0.27723,
       "candidate": false
      }
     ],
-    "spread_bps": 3.778,
-    "ts": 1797500513,
+    "spread_bps": 19.918,
+    "ts": 1797501417,
     "reason": "not_enough_data"
    },
-   "last_ok": 1797500511,
-   "last_sec": 2.0
+   "last_ok": 1797501413,
+   "last_sec": 4.48
   },
   "ds_xvenue_split_multichain": {
-   "runs": 244,
+   "runs": 245,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 391,
-    "est_net_usd": 604.2051,
+    "opportunities": 392,
+    "est_net_usd": 604.0321,
     "positive": 198,
     "errors": 5
    },
@@ -8513,36 +8555,45 @@
      {
       "asset": "WETH",
       "chain": "arbitrum",
-      "spread_pct": 0.6681,
+      "spread_pct": 0.3191,
       "low": {
        "dex": "pancakeswap",
        "pair": "0x4bfc22a4da7f31f8a912a79a7e44a822398b4390",
-       "price": 1405.93,
-       "liq_usd": 529948.1
+       "price": 1405.77,
+       "liq_usd": 529921.8
       },
       "high": {
        "dex": "uniswap",
        "pair": "0xc6962004f452be9203591991d15f6b388e09e8d0",
-       "price": 1415.323721,
-       "liq_usd": 17623461.6
+       "price": 1410.25641,
+       "liq_usd": 17567042.6
       },
       "size_usd": 200.0,
-      "gross_usd": 1.3363,
+      "gross_usd": 0.6383,
       "fee_usd": 0.8,
-      "gas_usd": 0.0114,
-      "est_net_usd": 0.5249
+      "gas_usd": 0.0113,
+      "est_net_usd": -0.173
      }
     ],
-    "cross_chain": [],
-    "max_spread_pct": 0.6681,
+    "cross_chain": [
+     {
+      "asset": "WETH",
+      "low_chain": "polygon",
+      "high_chain": "arbitrum",
+      "spread_pct": 0.084,
+      "low_price": 1409.073,
+      "high_price": 1410.25641
+     }
+    ],
+    "max_spread_pct": 0.3191,
     "max_spread_pct_24h": 4.7626,
-    "elapsed_sec": 1.28
+    "elapsed_sec": 0.96
    },
-   "last_ok": 1797499920,
-   "last_sec": 1.28
+   "last_ok": 1797500799,
+   "last_sec": 0.96
   },
   "ds_thin_backrun_bsc_multi": {
-   "runs": 364,
+   "runs": 365,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -8552,23 +8603,23 @@
     "errors": 8
    },
    "latest": {
-    "latest_block": 139851040,
-    "scanned_from": 139850440,
+    "latest_block": 139852375,
+    "scanned_from": 139851775,
     "swaps": 0,
     "pools": 0,
     "skipped_unpriced": 0,
-    "gas_usd": 0.006482,
+    "gas_usd": 0.003241,
     "race_counts": {
      "won": 0,
      "lost": 0,
      "unknown": 0
     },
     "races": [],
-    "elapsed_sec": 0.51,
+    "elapsed_sec": 0.41,
     "reason": "eth_blockNumber failed"
    },
-   "last_ok": 1797500502,
-   "last_sec": 0.51
+   "last_ok": 1797501104,
+   "last_sec": 0.41
   },
   "ds_thin_backrun_bsc_memepools": {
    "runs": 115,
@@ -8750,14 +8801,14 @@
    "last_trace": "Traceback (most recent call last):\n  File \"/home/ubuntu/quantdesk/runner/runner.py\", line 134, in run\n    res = sanitize(name, u[\"dir\"], u[\"mod\"].step(st) or {})\n                                   ^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/quantdesk/bots/ds_thin_backrun_bsc_memepools/unit.py\", line 202, in step\n    seen[k] = now\n    ~~~~^^^\nTypeError: list indices must be integers or slices, not str\n"
   },
   "ds_sonic_copy_swap_63b7": {
-   "runs": 367,
+   "runs": 368,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 1028,
-    "est_net_usd": -46.8753,
+    "opportunities": 1030,
+    "est_net_usd": -46.9499,
     "positive": 305,
-    "errors": 323
+    "errors": 325
    },
    "latest": {
     "latest": {
@@ -8776,363 +8827,276 @@
      "lost": 0,
      "unknown": 0
     },
-    "head_block": 84225409,
+    "head_block": 84225930,
     "blocks_scanned": 1200,
-    "earner_txs_found": 1,
+    "earner_txs_found": 2,
     "unquoted": 0,
     "price_blocked": false,
     "race": {
      "won": 0,
-     "lost": 1,
+     "lost": 2,
      "unknown": 0
     },
     "race_won": 0,
-    "race_lost": 1,
+    "race_lost": 2,
     "race_unknown": 0,
-    "detect_block": 84225409,
-    "winner_block": 84225340,
-    "lag_blocks_median": 69,
+    "detect_block": 84225930,
+    "winner_block": 84225695,
+    "lag_blocks_median": 235,
     "eth_call_our_address_ok": 0,
-    "eth_call_our_address_revert": 1,
-    "earner_net_reference_usd": -0.0149,
+    "eth_call_our_address_revert": 2,
+    "earner_net_reference_usd": -0.3781,
     "opps": [
      {
       "chain": "sonic",
-      "tx": "0x1baeda6ba061caa96497981471824a3d123c32ca133b493b7c547b0143b08b1b",
+      "tx": "0xf4a931dba6fa0ffcf88b873cf58d69aeccc6412491290473ffd831e0e43329c4",
       "earner": "0x63b7028a28b04f5aedd1406718880177e695b220",
       "contract": "0x5543c6176feb9b4b179078205d7c29eea2e2d695",
       "selector": "0xa026383e",
-      "winner_block": 84225340,
-      "detect_block": 84225409,
+      "winner_block": 84225695,
+      "detect_block": 84225930,
       "race": "lost",
-      "token_in": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
-      "token_out": "0x29219dd400f2bf60e5a23d13be72b486d4038894",
-      "earner_in_usd": 24.3652,
-      "earner_out_usd": 24.3505,
-      "earner_gas_usd": 0.000224,
-      "earner_net_usd_reference": -0.0149,
+      "token_in": "0x29219dd400f2bf60e5a23d13be72b486d4038894",
+      "token_out": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
+      "earner_in_usd": 96.4242,
+      "earner_out_usd": 96.2482,
+      "earner_gas_usd": 0.000233,
+      "earner_net_usd_reference": -0.1762,
       "our_in_usd": 20.0,
-      "gas_usd": 0.000224,
-      "method": "eth_call_scaled@0x5052d3b",
+      "gas_usd": 0.000233,
+      "method": "eth_call_scaled@0x5052e9e",
       "sim_note": "scaled_eth_call;minout_zeroed=1;outword=0;patched_words=1",
       "eth_call_our_address": "revert_or_error",
       "pool": null,
       "pool_quote_raw": null,
       "pool_fee_used": null,
-      "sim_out_raw": 19988114,
+      "sim_out_raw": 832560012525772089908,
       "price_ws_usd": 0.023981,
       "price_source": "geckoterminal",
-      "our_out_raw": 19988114,
-      "our_out_usd": 19.9881,
-      "net_usd": -0.01211
+      "our_out_raw": 832560012525772079104,
+      "our_out_usd": 19.9656,
+      "net_usd": -0.034628
+     },
+     {
+      "chain": "sonic",
+      "tx": "0x3c33190774009f7ba781dcf3a10004f72e0da861bf44868303bf80e8e407bbc2",
+      "earner": "0x63b7028a28b04f5aedd1406718880177e695b220",
+      "contract": "0x5543c6176feb9b4b179078205d7c29eea2e2d695",
+      "selector": "0xa026383e",
+      "winner_block": 84225698,
+      "detect_block": 84225930,
+      "race": "lost",
+      "token_in": "0x29219dd400f2bf60e5a23d13be72b486d4038894",
+      "token_out": "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38",
+      "earner_in_usd": 96.4242,
+      "earner_out_usd": 96.2225,
+      "earner_gas_usd": 0.000232,
+      "earner_net_usd_reference": -0.2019,
+      "our_in_usd": 20.0,
+      "gas_usd": 0.000232,
+      "method": "eth_call_scaled@0x5052ea1",
+      "sim_note": "scaled_eth_call;minout_zeroed=1;outword=0;patched_words=1",
+      "eth_call_our_address": "revert_or_error",
+      "pool": null,
+      "pool_quote_raw": null,
+      "pool_fee_used": null,
+      "sim_out_raw": 832338239168322470574,
+      "price_ws_usd": 0.023981,
+      "price_source": "geckoterminal",
+      "our_out_raw": 832338239168322469888,
+      "our_out_usd": 19.9603,
+      "net_usd": -0.039946
      }
     ]
    },
-   "last_ok": 1797500502,
-   "last_sec": 27.29
+   "last_ok": 1797501103,
+   "last_sec": 34.74
   },
   "ds_thin_backrun_gnosis": {
-   "runs": 362,
+   "runs": 363,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "errors": 21,
-    "opportunities": 7300,
-    "est_net_usd": 9925.5764,
-    "positive": 7245
+    "opportunities": 7311,
+    "est_net_usd": 10054.3543,
+    "positive": 7256
    },
    "latest": {
     "races": [
      {
-      "tx": "0xf1311894795ce8ea7d6d097dcb538d7c4b8216659b71faac57a106a8ba8ded1e",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833468,
-      "detect_block": 49833512,
-      "winner_block": 49833468,
-      "race": "lost",
-      "disloc_bps": 172.39,
-      "best_input_usd": 54.2186,
-      "gross_usd": 0.496438,
-      "gas_usd": 0.0,
-      "net_usd": 0.469328
-     },
-     {
-      "tx": "0x0772421ae71ec7280cf86af3ad201f5f22a1898c2ebdbb15045da0487a651945",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833468,
-      "detect_block": 49833512,
+      "tx": "0x9d8c2e4e0fa90ce9b1dd0f79fb13a1864e66d10c10d71e3e275a900170273bec",
+      "pool": "0x6e34e2c8b655e4db4378bc193e115d55d62789ad",
+      "block": 49833562,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 96.96,
-      "best_input_usd": 21.7684,
-      "gross_usd": 0.101524,
+      "disloc_bps": 751.26,
+      "best_input_usd": 4.7233,
+      "gross_usd": 0.099206,
       "gas_usd": 0.0,
-      "net_usd": 0.090639
+      "net_usd": 0.096844
      },
      {
-      "tx": "0x452390bd3c2338e82104cf1329d2f7adaf59a193df80d9d4eb338398b28733a3",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833468,
-      "detect_block": 49833512,
+      "tx": "0x556a46c41929134ef1fe59574df367577d33ab57db980449e09b0d3f154f12d0",
+      "pool": "0x6e34e2c8b655e4db4378bc193e115d55d62789ad",
+      "block": 49833562,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 90.6,
-      "best_input_usd": 21.7753,
-      "gross_usd": 0.087779,
+      "disloc_bps": 793.69,
+      "best_input_usd": 4.714,
+      "gross_usd": 0.118006,
       "gas_usd": 0.0,
-      "net_usd": 0.076891
+      "net_usd": 0.115648
      },
      {
-      "tx": "0xdddec8e75a1eca1c030d59ac7aa411c76299c3a348cb6921e7ee37dd2e83f345",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833468,
-      "detect_block": 49833512,
+      "tx": "0x9d8c2e4e0fa90ce9b1dd0f79fb13a1864e66d10c10d71e3e275a900170273bec",
+      "pool": "0xfb14c8888ae9e78265a9a61a5b63c93f9545ddf6",
+      "block": 49833562,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 88.98,
-      "best_input_usd": 21.777,
-      "gross_usd": 0.084277,
+      "disloc_bps": 140.55,
+      "best_input_usd": 15.7508,
+      "gross_usd": 0.09448,
       "gas_usd": 0.0,
-      "net_usd": 0.073388
+      "net_usd": 0.086605
      },
      {
-      "tx": "0x2144737f880ab962843dc5255482faae9c212d704a4577ecd498fe253eeebd99",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833468,
-      "detect_block": 49833512,
+      "tx": "0x556a46c41929134ef1fe59574df367577d33ab57db980449e09b0d3f154f12d0",
+      "pool": "0xfb14c8888ae9e78265a9a61a5b63c93f9545ddf6",
+      "block": 49833562,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 88.45,
-      "best_input_usd": 21.7776,
-      "gross_usd": 0.083113,
+      "disloc_bps": 139.28,
+      "best_input_usd": 15.7518,
+      "gross_usd": 0.092494,
       "gas_usd": 0.0,
-      "net_usd": 0.072224
+      "net_usd": 0.084618
      },
      {
-      "tx": "0xc950c4354af9623ce444dd72cd6c342bc33df26ac10c698517e41a005da56b8f",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833468,
-      "detect_block": 49833512,
+      "tx": "0x41d2d7dabc3beb9ad7525b7daefd1fd3325f89723d9a2eed66180ef3d0eeb0bc",
+      "pool": "0x8e27a9512bba4978d1597cceb3bd0865cc0f65aa",
+      "block": 49833563,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 87.14,
-      "best_input_usd": 21.779,
-      "gross_usd": 0.080293,
+      "disloc_bps": 15871.33,
+      "best_input_usd": 143.5137,
+      "gross_usd": 103.516788,
       "gas_usd": 0.0,
-      "net_usd": 0.069403
+      "net_usd": 103.445031
      },
      {
-      "tx": "0x7a73418ac5896ef5190296fd4482a0c8bc7be0dd0740bebef48522e3da194b17",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833468,
-      "detect_block": 49833512,
+      "tx": "0x41d2d7dabc3beb9ad7525b7daefd1fd3325f89723d9a2eed66180ef3d0eeb0bc",
+      "pool": "0xade59006e6a34c9dd43c273d29644fd05d1a3773",
+      "block": 49833563,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 84.64,
-      "best_input_usd": 21.7817,
-      "gross_usd": 0.074874,
+      "disloc_bps": -6177.31,
+      "best_input_usd": 33.4613,
+      "gross_usd": 24.77752,
       "gas_usd": 0.0,
-      "net_usd": 0.063983
+      "net_usd": 24.760789
      },
      {
-      "tx": "0xcc69e8920701b67792e2e2e2357b73f59781937f82c07b0f8737b8043179c35c",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833469,
-      "detect_block": 49833512,
+      "tx": "0xcb2a37c5754ee0c5a926bd108b1bf90c2f2ce0a6fd3ed19b3e419fe52384a462",
+      "pool": "0x1af298d8bfd6e36ccdfd4b3659077d7a3b573d45",
+      "block": 49833564,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 81.33,
-      "best_input_usd": 21.7853,
-      "gross_usd": 0.067713,
+      "disloc_bps": -77.17,
+      "best_input_usd": 0.9474,
+      "gross_usd": 0.002609,
       "gas_usd": 0.0,
-      "net_usd": 0.05682
+      "net_usd": 0.002135
      },
      {
-      "tx": "0x9fe18bdf59c23e193266f896f189d520ec548ef3eae6e9b81024e143d923b875",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833469,
-      "detect_block": 49833512,
+      "tx": "0x9b778b9eca821611b6acab0de3dfc7f37968faf8f851c927050b655047f19692",
+      "pool": "0xc704050a17af0caed763431b80e38e8d8ff15591",
+      "block": 49833564,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 74.17,
-      "best_input_usd": 21.7931,
-      "gross_usd": 0.052225,
+      "disloc_bps": -76.1,
+      "best_input_usd": 1.0042,
+      "gross_usd": 0.002657,
       "gas_usd": 0.0,
-      "net_usd": 0.041328
+      "net_usd": 0.002155
      },
      {
-      "tx": "0xb3232b5e099ea2e15740725a8821c3e15870208ca02b0e24a45492243fb0edc5",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833469,
-      "detect_block": 49833512,
+      "tx": "0x5816f66acede0404b3ecdfea4a949698ed34db838fabde86ca16902127f1baf7",
+      "pool": "0x6b1a2e64403f9a175eeedadbc88a81e12da0f864",
+      "block": 49833565,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 74.16,
-      "best_input_usd": 21.7931,
-      "gross_usd": 0.052199,
+      "disloc_bps": 134.35,
+      "best_input_usd": 0.0911,
+      "gross_usd": 0.000491,
       "gas_usd": 0.0,
-      "net_usd": 0.041302
+      "net_usd": 0.000445
      },
      {
-      "tx": "0x73facab0c7ab6c6729b39edd6007d4d4fee5dbf0564afec1e27e195c01b5f866",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833469,
-      "detect_block": 49833512,
+      "tx": "0x5816f66acede0404b3ecdfea4a949698ed34db838fabde86ca16902127f1baf7",
+      "pool": "0xf38c5b39f29600765849ca38712f302b1522c9b8",
+      "block": 49833565,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 70.58,
-      "best_input_usd": 21.797,
-      "gross_usd": 0.044441,
+      "disloc_bps": 213.08,
+      "best_input_usd": 8.7099,
+      "gross_usd": 0.071355,
       "gas_usd": 0.0,
-      "net_usd": 0.033542
+      "net_usd": 0.067
      },
      {
-      "tx": "0xfa60b32b3da60bdd2dcd56a1bd4df55c8d3831b25e1f97863eb71adc2a32252e",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833469,
-      "detect_block": 49833512,
+      "tx": "0x2543b5b5bb769e3384aa3c8519c7ccf403aaae8fc2c80247e82aa09db4c4d733",
+      "pool": "0x6e34e2c8b655e4db4378bc193e115d55d62789ad",
+      "block": 49833581,
+      "detect_block": 49833631,
       "winner_block": 0,
       "race": "unknown",
-      "disloc_bps": 70.57,
-      "best_input_usd": 21.797,
-      "gross_usd": 0.044421,
+      "disloc_bps": 795.86,
+      "best_input_usd": 4.7135,
+      "gross_usd": 0.118964,
       "gas_usd": 0.0,
-      "net_usd": 0.033522
-     },
-     {
-      "tx": "0x9fe18bdf59c23e193266f896f189d520ec548ef3eae6e9b81024e143d923b875",
-      "pool": "0xb3011007ebbb56c791eaebf87fe035190b8dbe62",
-      "block": 49833469,
-      "detect_block": 49833512,
-      "winner_block": 0,
-      "race": "unknown",
-      "disloc_bps": -62.65,
-      "best_input_usd": 117.3983,
-      "gross_usd": 0.151369,
-      "gas_usd": 0.0,
-      "net_usd": 0.09267
-     },
-     {
-      "tx": "0xa9564f6e18d68c83077160d060cfe0d69b33b80cd0969d045c4189866f3f2a77",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833470,
-      "detect_block": 49833512,
-      "winner_block": 49833470,
-      "race": "lost",
-      "disloc_bps": 138.62,
-      "best_input_usd": 54.3095,
-      "gross_usd": 0.315372,
-      "gas_usd": 0.0,
-      "net_usd": 0.288217
-     },
-     {
-      "tx": "0xffb1779801f567bb8395e2215fba63a130aea6ec1b051871b4ca04ce9133f196",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833470,
-      "detect_block": 49833512,
-      "winner_block": 0,
-      "race": "unknown",
-      "disloc_bps": 82.22,
-      "best_input_usd": 21.7846,
-      "gross_usd": 0.069648,
-      "gas_usd": 0.0,
-      "net_usd": 0.058756
-     },
-     {
-      "tx": "0x2bd3b507477d4a48ee09c11f8fa10ffd241107a17804f9f47f29d50c5fef02c0",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833470,
-      "detect_block": 49833512,
-      "winner_block": 0,
-      "race": "unknown",
-      "disloc_bps": 66.36,
-      "best_input_usd": 21.8018,
-      "gross_usd": 0.035295,
-      "gas_usd": 0.0,
-      "net_usd": 0.024393
-     },
-     {
-      "tx": "0xb2c7b30dece4bdcbe5362755bbe42427ef52ef7f39dc2b349007da5e2eacaa20",
-      "pool": "0x30d79f5161848242ca6b3e256b8973088afbf15a",
-      "block": 49833473,
-      "detect_block": 49833512,
-      "winner_block": 0,
-      "race": "unknown",
-      "disloc_bps": -535.39,
-      "best_input_usd": 0.899,
-      "gross_usd": 0.029491,
-      "gas_usd": 0.0,
-      "net_usd": 0.029041
-     },
-     {
-      "tx": "0xb2c7b30dece4bdcbe5362755bbe42427ef52ef7f39dc2b349007da5e2eacaa20",
-      "pool": "0x8a328e21ccf9d4be7e5f1036245735e943911c56",
-      "block": 49833473,
-      "detect_block": 49833512,
-      "winner_block": 0,
-      "race": "unknown",
-      "disloc_bps": -628.17,
-      "best_input_usd": 1.2784,
-      "gross_usd": 0.055006,
-      "gas_usd": 0.0,
-      "net_usd": 0.054366
-     },
-     {
-      "tx": "0xe9138eff99f6d68f7816d340f2bbdc53853848f8df70592b19be255db5f7981c",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833486,
-      "detect_block": 49833512,
-      "winner_block": 49833486,
-      "race": "lost",
-      "disloc_bps": 70.75,
-      "best_input_usd": 21.7973,
-      "gross_usd": 0.0448,
-      "gas_usd": 0.0,
-      "net_usd": 0.033901
-     },
-     {
-      "tx": "0x199f405160d82c1ccbd87cfe2ee222fe35fefe65e2d1e9279a9c8ccac5f31171",
-      "pool": "0x0f9d54d9ee044220a3925f9b97509811924fd269",
-      "block": 49833486,
-      "detect_block": 49833512,
-      "winner_block": 0,
-      "race": "unknown",
-      "disloc_bps": 70.53,
-      "best_input_usd": 21.7975,
-      "gross_usd": 0.044337,
-      "gas_usd": 0.0,
-      "net_usd": 0.033438
+      "net_usd": 0.116607
      }
     ],
     "race_counts": {
      "won": 0,
-     "lost": 3,
-     "unknown": 25
+     "lost": 0,
+     "unknown": 11
     },
-    "swaps": 220,
-    "pools_seen": 42,
-    "skipped_unpriced": 8,
+    "swaps": 189,
+    "pools_seen": 54,
+    "skipped_unpriced": 11,
     "skipped_nonpool": 0,
-    "gas_gwei": 0.0028,
+    "gas_gwei": 0.0012,
     "gas_usd_per_backrun": 0.0,
     "xdai_usd": 1.0001,
-    "scanned_from": 49833393,
-    "latest_block": 49833512,
-    "elapsed_sec": 50.17,
+    "scanned_from": 49833512,
+    "latest_block": 49833631,
+    "elapsed_sec": 50.31,
     "error": "blockNumber"
    },
-   "last_ok": 1797500503,
-   "last_sec": 50.17
+   "last_ok": 1797501104,
+   "last_sec": 50.31
   },
   "cx_sonic_bridge_mint_flow": {
-   "runs": 363,
+   "runs": 364,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 63
+    "errors": 64
    },
    "latest": {
     "latest": {
@@ -9150,22 +9114,16 @@
      "pool_depth_usd": null,
      "race": "unknown",
      "samples": [],
-     "rpc_calls": 3,
-     "observed_at": 1797500497,
-     "block": 84225404,
-     "from_block": 84225090,
-     "skipped_blocks": 0,
-     "mint_events": 2,
-     "peer_inflows": 5,
-     "retained_mints": 3,
-     "matched_inflows": 0,
-     "unexamined_inflows": 0,
-     "verified_sale_patterns": 0,
-     "status": "scout_only_bridge_and_owner_profit_unverified"
+     "rpc_calls": 2,
+     "observed_at": 1797501098,
+     "block": 84225926,
+     "from_block": 84225527,
+     "skipped_blocks": 122,
+     "error": "AttributeError 'str' object has no attribute 'get'"
     }
    },
-   "last_ok": 1797500497,
-   "last_sec": 1.37
+   "last_ok": 1797501097,
+   "last_sec": 0.84
   },
   "ds_scout_forensics_bsc": {
    "runs": 141,
@@ -9543,7 +9501,7 @@
    "p41_migrated": 1
   },
   "ds_backrun_race_bsc_verified": {
-   "runs": 716,
+   "runs": 719,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -9555,23 +9513,23 @@
    "latest": {
     "races": [],
     "winner_earner_hits": 0,
-    "latest_block": 139851059,
-    "from_block": 139704054,
-    "to_block": 139704653,
+    "latest_block": 139853060,
+    "from_block": 139705854,
+    "to_block": 139706453,
     "pools": 6,
     "scanned_blocks": 600,
-    "unpriced": 8,
+    "unpriced": 13,
     "race_summary": {
      "won": 0,
      "lost": 0,
      "unknown": 0
     }
    },
-   "last_ok": 1797500511,
-   "last_sec": 2.86
+   "last_ok": 1797501413,
+   "last_sec": 4.06
   },
   "ds_bridged_lag_measure": {
-   "runs": 358,
+   "runs": 359,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -9604,7 +9562,7 @@
       "net_usd": 1087.3909
      }
     ],
-    "elapsed_sec": 10.4,
+    "elapsed_sec": 10.04,
     "verified_checks": 2,
     "suspect": 0,
     "model_only": 0,
@@ -9623,17 +9581,17 @@
       "status": "ok",
       "reason": null,
       "version": "v3",
-      "fee_ppm": 1603,
+      "fee_ppm": 1455,
       "pool_price": 0.000709906,
-      "oracle_price": 0.0007120144,
-      "gap_bps": -29.61,
+      "oracle_price": 0.0007120109,
+      "gap_bps": -29.56,
       "amount_in_usd": 300.0,
-      "out_usd": 300.217027,
-      "gross_usd": 0.217027,
-      "exit_fee_usd": 0.481248,
+      "out_usd": 300.259996,
+      "gross_usd": 0.259996,
+      "exit_fee_usd": 0.436878,
       "gas_usd": 0.000331,
       "gas_priced": true,
-      "net_usd": -0.264883
+      "net_usd": -0.177545
      },
      {
       "chain": "sonic",
@@ -9646,41 +9604,41 @@
       "status": "ok",
       "reason": null,
       "version": "v3",
-      "fee_ppm": 2507,
-      "pool_price": 0.0239733317,
-      "oracle_price": 0.0240908521,
-      "gap_bps": -48.78,
+      "fee_ppm": 2595,
+      "pool_price": 0.0239766998,
+      "oracle_price": 0.024090973,
+      "gap_bps": -47.43,
       "amount_in_usd": 300.0,
-      "out_usd": 300.498848,
-      "gross_usd": 0.498848,
-      "exit_fee_usd": 0.753351,
+      "out_usd": 300.575957,
+      "gross_usd": 0.575957,
+      "exit_fee_usd": 0.779995,
       "gas_usd": 0.000331,
       "gas_priced": true,
-      "net_usd": -0.255165
+      "net_usd": -0.204699
      }
     ]
    },
-   "last_ok": 1797500498,
-   "last_sec": 10.4
+   "last_ok": 1797501099,
+   "last_sec": 10.04
   },
   "ds_thin_backrun_avalanche": {
-   "runs": 713,
+   "runs": 716,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 102,
-    "est_net_usd": 4055.1509,
-    "positive": 87,
-    "errors": 316
+    "opportunities": 103,
+    "est_net_usd": 4055.1544,
+    "positive": 88,
+    "errors": 317
    },
    "latest": {
     "unpriced": 0,
-    "pools_seen": 8,
-    "swaps": 8,
+    "pools_seen": 0,
+    "swaps": 0,
     "blocks_scanned": 80,
-    "scan_from": 103351242,
-    "scan_to": 103351321,
-    "latest_block": 103351321,
+    "scan_from": 103352273,
+    "scan_to": 103352352,
+    "latest_block": 103352352,
     "race_summary": {
      "won": 0,
      "lost": 0,
@@ -9688,10 +9646,10 @@
     },
     "earner_hit_opportunities": 0,
     "opportunities_detail": [],
-    "elapsed_sec": 6.56
+    "elapsed_sec": 17.23
    },
-   "last_ok": 1797500516,
-   "last_sec": 6.56
+   "last_ok": 1797501413,
+   "last_sec": 17.23
   },
   "ds_scout_xvenue_l2_stables": {
    "runs": 47,
@@ -9904,11 +9862,11 @@
    "p41_migrated": 1
   },
   "cx_sonic_reverse_flow_scout": {
-   "runs": 359,
+   "runs": 360,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "errors": 119,
+    "errors": 120,
     "observed_opportunities": 0,
     "observed_est_net_usd": 0.0,
     "observed_positive": 0
@@ -9918,7 +9876,7 @@
     "sim_ok": false,
     "sim_net_usd": null,
     "calldata": null,
-    "rpc_calls": 2,
+    "rpc_calls": 4,
     "blocks_scanned": 0,
     "reverse_pairs": 0,
     "excluded_known": 0,
@@ -9926,37 +9884,37 @@
     "candidates": [],
     "race": "unknown",
     "seed_verified": true,
-    "from_block": 84225288,
-    "to_block": 84225407,
-    "gap_blocks": 193,
-    "error_type": "AttributeError",
-    "elapsed_sec": 1.24,
+    "from_block": 84225810,
+    "to_block": 84225929,
+    "gap_blocks": 715,
+    "error_type": "ConnectTimeout",
+    "elapsed_sec": 4.112,
     "pairs_over_budget": 0,
     "distinct_senders": 0,
     "repeat_candidates": 0,
     "sim_reason": "scout_only_no_own_executable_route",
     "error_reason": "rpc_-32600"
    },
-   "last_ok": 1797500497,
-   "last_sec": 1.24,
+   "last_ok": 1797501097,
+   "last_sec": 4.11,
    "p41_migrated": 1
   },
   "ds_sonic_backrun_63b7": {
-   "runs": 357,
+   "runs": 358,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 380
+    "errors": 381
    },
    "latest": {
     "gross_usd": 0.0,
     "swaps_seen": 0,
     "blocks": [
-     84225096,
-     84225408
+     84225409,
+     84225930
     ],
     "pools_active": [
      "0x324963c267c354c7660ce8ca3f5f167e05649970"
@@ -9968,10 +9926,10 @@
      "unknown": 0
     },
     "opps": [],
-    "elapsed_sec": 4.34
+    "elapsed_sec": 5.77
    },
-   "last_ok": 1797500502,
-   "last_sec": 4.34
+   "last_ok": 1797501102,
+   "last_sec": 5.77
   },
   "ds_scout_thin_backrun_celo_mantle": {
    "runs": 47,
@@ -9995,46 +9953,54 @@
    "p41_migrated": 1
   },
   "ds_sonic_ws_usdc_xvenue": {
-   "runs": 709,
+   "runs": 712,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 626,
-    "est_net_usd": -146.5583,
+    "opportunities": 629,
+    "est_net_usd": -147.2541,
     "positive": 1,
     "errors": 34
    },
    "latest": {
     "latest": {
-     "block": 84225415,
-     "detect_block": 84225415,
+     "block": 84226187,
+     "detect_block": 84226187,
      "winner_block": null,
      "race": "unknown",
-     "gap_pct": 0.3342,
+     "gap_pct": 0.2926,
      "gap_pct_median_24h": 0.212,
      "buy": {
-      "dex": "wagmi",
-      "pair": "0x25f746bb206041ed8da6f08ed1d32454a5856d37",
-      "ws_usd": 0.02394,
+      "dex": "equalizer",
+      "pair": "0xb1bc4b830fcba2184b92e15b9133c41160518038",
+      "ws_usd": 0.02392,
       "fee_pct": 0.3,
       "fee_raw": null,
-      "liq_usd": 10162
+      "liq_usd": 10816
      },
      "sell": {
       "dex": "beets",
       "pair": "0x3849ad7f879f8b8f5f41807dc2a6940765d8f14e",
-      "ws_usd": 0.02402,
+      "ws_usd": 0.02399,
       "fee_pct": 0.3,
       "fee_raw": null,
-      "liq_usd": 42988
+      "liq_usd": 42946
      },
      "size_usd": 50.0,
-     "gross_usd": 0.167084,
+     "gross_usd": 0.146321,
      "fees_usd": 0.3,
      "slippage_usd": 0.05,
      "gas_usd": 0.000329,
-     "net_usd": -0.183245,
+     "net_usd": -0.204008,
      "pools": [
+      {
+       "dex": "equalizer",
+       "pair": "0xb1bc4b830fcba2184b92e15b9133c41160518038",
+       "ws_usd": 0.02392,
+       "fee_pct": 0.3,
+       "fee_raw": null,
+       "liq_usd": 10816
+      },
       {
        "dex": "wagmi",
        "pair": "0x25f746bb206041ed8da6f08ed1d32454a5856d37",
@@ -10052,28 +10018,20 @@
        "liq_usd": 11122
       },
       {
-       "dex": "equalizer",
-       "pair": "0xb1bc4b830fcba2184b92e15b9133c41160518038",
+       "dex": "shadow-exchange",
+       "pair": "0x324963c267c354c7660ce8ca3f5f167e05649970",
        "ws_usd": 0.02396,
        "fee_pct": 0.3,
        "fee_raw": null,
-       "liq_usd": 10826
-      },
-      {
-       "dex": "shadow-exchange",
-       "pair": "0x324963c267c354c7660ce8ca3f5f167e05649970",
-       "ws_usd": 0.02397,
-       "fee_pct": 0.3,
-       "fee_raw": null,
-       "liq_usd": 115164
+       "liq_usd": 115394
       },
       {
        "dex": "beets",
        "pair": "0x3849ad7f879f8b8f5f41807dc2a6940765d8f14e",
-       "ws_usd": 0.02402,
+       "ws_usd": 0.02399,
        "fee_pct": 0.3,
        "fee_raw": null,
-       "liq_usd": 42988
+       "liq_usd": 42946
       }
      ],
      "earner": "0x63b7028a28b04f5aedd1406718880177e695b220"
@@ -10082,53 +10040,36 @@
     "reason": "pools<2 or relay failed",
     "race": "unknown"
    },
-   "last_ok": 1797500514,
-   "last_sec": 5.96
+   "last_ok": 1797501413,
+   "last_sec": 11.07
   },
   "ds_sonic_63b7_owncall": {
-   "runs": 708,
+   "runs": 711,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 656,
-    "est_net_usd": -46945.7,
+    "opportunities": 658,
+    "est_net_usd": -47138.5119,
     "positive": 0,
-    "errors": 373
+    "errors": 375
    },
    "latest": {
-    "swaps_seen": 1,
+    "swaps_seen": 0,
     "sim_ok": 0,
     "race": {
      "won": 0,
-     "lost": 1,
+     "lost": 0,
      "unknown": 0
     },
-    "opps": [
-     {
-      "tx": "0x1baeda6ba061caa96497981471824a3d123c32ca133b493b7c547b0143b08b1b",
-      "block": 84225340,
-      "selector": "0xa026383e",
-      "to": "0x5543c6176feb9b4b179078205d7c29eea2e2d695",
-      "copy_in_usd": 24.4724,
-      "earner_out_usd_ref": 24.3458,
-      "our_copy_out_usd": 0.0,
-      "net_usd": -24.4726,
-      "gas_usd": 0.000225,
-      "sim_ok": false,
-      "sim_reason": "{'code': 3, 'message': 'execution reverted', 'data': '0xb8e3f2bf'}",
-      "detect_block": 84225415,
-      "winner_block": 84225340,
-      "race": "lost"
-     }
-    ],
+    "opps": [],
     "prices_ok": true,
     "pool_tvl_usd": 0.0,
-    "latest_block": 84225415,
-    "scanned_blocks": 187,
+    "latest_block": 84226187,
+    "scanned_blocks": 0,
     "error": "blockNumber: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
    },
-   "last_ok": 1797500513,
-   "last_sec": 30.72
+   "last_ok": 1797501413,
+   "last_sec": 1.8
   },
   "ds_scout_forensics_optimism": {
    "runs": 46,
@@ -10221,32 +10162,31 @@
    "p41_migrated": 1
   },
   "ds_bridged_lag_thin_l2": {
-   "runs": 238,
+   "runs": 239,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 2,
     "est_net_usd": 0.8628,
     "positive": 2,
-    "errors": 38
+    "errors": 39
    },
    "latest": {
-    "assets_ok": 11,
-    "assets_skipped": 1,
-    "max_abs_gap_pct": 0.4553,
-    "min_breakeven_pct": 0.7064,
+    "assets_ok": 9,
+    "assets_skipped": 3,
+    "max_abs_gap_pct": 0.2336,
+    "min_breakeven_pct": 0.7057,
     "size_usd": 300.0,
     "ref_usd": {
-     "eth": 1407.89,
+     "eth": 1408.35,
      "usdc": 1.00099
     },
     "gas_gwei": {
-     "arbitrum": 0.02,
      "base": 0.006,
-     "ethereum": 0.0679,
-     "gnosis": 0.003,
+     "ethereum": 0.0585,
+     "gnosis": 0.0054,
      "ink": 0.001,
-     "linea": 0.0588,
+     "linea": 0.2,
      "optimism": 0.001,
      "scroll": 0.0001,
      "soneium": 0.013,
@@ -10255,86 +10195,72 @@
     },
     "gaps": {
      "optimism-weth": {
-      "gap_pct": 0.4553,
-      "liq_usd": 304184.0,
-      "net_usd": -1.3406,
-      "breakeven_pct": 0.9021,
-      "gas_usd": 0.0147
+      "gap_pct": 0.1164,
+      "liq_usd": 303436.0,
+      "net_usd": -2.3566,
+      "breakeven_pct": 0.902,
+      "gas_usd": 0.0127
      },
      "base-weth": {
-      "gap_pct": 0.1982,
-      "liq_usd": 68607096.0,
-      "net_usd": -1.5246,
-      "breakeven_pct": 0.7064,
-      "gas_usd": 0.0165
+      "gap_pct": 0.1654,
+      "liq_usd": 68027411.0,
+      "net_usd": -1.6208,
+      "breakeven_pct": 0.7057,
+      "gas_usd": 0.0145
      },
      "unichain-weth": {
-      "gap_pct": 0.1769,
-      "liq_usd": 754813.0,
-      "net_usd": -1.8228,
-      "breakeven_pct": 0.7844,
-      "gas_usd": 0.0149
+      "gap_pct": 0.2336,
+      "liq_usd": 755418.0,
+      "net_usd": -1.6503,
+      "breakeven_pct": 0.7837,
+      "gas_usd": 0.0129
      },
      "soneium-weth": {
-      "gap_pct": -0.0959,
-      "liq_usd": 33910.0,
-      "net_usd": -7.1394,
-      "breakeven_pct": 2.4757,
-      "gas_usd": 0.0189
+      "gap_pct": 0.0859,
+      "liq_usd": 33971.0,
+      "net_usd": -7.1578,
+      "breakeven_pct": 2.4718,
+      "gas_usd": 0.0169
      },
      "ink-weth": {
-      "gap_pct": 0.2108,
-      "liq_usd": 1043799.0,
-      "net_usd": -1.6547,
-      "breakeven_pct": 0.7624,
-      "gas_usd": 0.0147
-     },
-     "arbitrum-weth": {
-      "gap_pct": 0.4418,
-      "liq_usd": 3327214.0,
-      "net_usd": -0.8501,
-      "breakeven_pct": 0.7252,
-      "gas_usd": 0.0214
+      "gap_pct": -0.0184,
+      "liq_usd": 1043832.0,
+      "net_usd": -2.2301,
+      "breakeven_pct": 0.7617,
+      "gas_usd": 0.0127
      },
      "linea-weth": {
-      "gap_pct": 0.2756,
-      "liq_usd": 281972.0,
-      "net_usd": -1.9466,
-      "breakeven_pct": 0.9245,
-      "gas_usd": 0.035
+      "gap_pct": 0.1612,
+      "liq_usd": 281856.0,
+      "net_usd": -2.3378,
+      "breakeven_pct": 0.9405,
+      "gas_usd": 0.0828
      },
      "scroll-weth": {
-      "gap_pct": 0.3516,
-      "liq_usd": 249090.0,
-      "net_usd": -1.7822,
-      "breakeven_pct": 0.9457,
-      "gas_usd": 0.0144
+      "gap_pct": 0.0149,
+      "liq_usd": 248712.0,
+      "net_usd": -2.7914,
+      "breakeven_pct": 0.9454,
+      "gas_usd": 0.0124
      },
      "zksync-weth": {
-      "gap_pct": 0.2931,
-      "liq_usd": 3203391.0,
-      "net_usd": -1.3071,
-      "breakeven_pct": 0.7288,
-      "gas_usd": 0.0303
-     },
-     "arbitrum-usdce": {
-      "gap_pct": -0.0996,
-      "liq_usd": 497230.0,
-      "net_usd": -2.1846,
-      "breakeven_pct": 0.8278,
-      "gas_usd": 0.0214
+      "gap_pct": 0.2194,
+      "liq_usd": 3202740.0,
+      "net_usd": -1.5263,
+      "breakeven_pct": 0.7282,
+      "gas_usd": 0.0283
      },
      "optimism-usdce": {
       "gap_pct": -0.0989,
       "liq_usd": 100038.0,
-      "net_usd": -3.6173,
-      "breakeven_pct": 1.3047,
-      "gas_usd": 0.0147
+      "net_usd": -3.6153,
+      "breakeven_pct": 1.304,
+      "gas_usd": 0.0127
      }
     }
    },
-   "last_ok": 1797499912,
-   "last_sec": 14.62
+   "last_ok": 1797500797,
+   "last_sec": 9.6
   },
   "ds_scout_bridge_ce_swaps": {
    "runs": 91,
@@ -10847,35 +10773,51 @@
    "p41_migrated": 1
   },
   "cx_unichain_own_call": {
-   "runs": 353,
+   "runs": 354,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 50,
+    "opportunities": 51,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 266
+    "errors": 267
    },
    "latest": {
     "latest": {
      "sim_ok": false,
      "sim_net_usd": null,
-     "calldata": null,
+     "calldata": {
+      "to": "0x4c000bd9ce7d3102bae0dec0b408aeb5b3453fd6",
+      "selector": "0x3df04d71",
+      "bytes": 132,
+      "keccak": "0x667b4993ac9fd6de886c59938be7c87707a717bf7553db820233ce3b5695596c",
+      "value": 0,
+      "from": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+      "gas_limit": 450000,
+      "gas_price_wei": 1500000
+     },
      "race": "unknown",
-     "status": "read_error",
-     "blocks_scanned": 0,
-     "rpc_calls": 2,
-     "source_matches": 0,
+     "status": "no_matching_transfer",
+     "blocks_scanned": 96,
+     "rpc_calls": 9,
+     "source_matches": 1,
      "bridge_confirmed": false,
-     "skipped_blocks": 503,
-     "observed_at": 1797500499,
-     "observed_block": 66752140,
+     "skipped_blocks": 1103,
+     "observed_at": 1797501099,
+     "observed_block": 66752740,
+     "candidate_txs": 27,
+     "source_tx": "0x5fa2948c416119abc7455aee74679798591fac3ebd859bde689aab9f38e7f8ba",
+     "source_block": 66752719,
+     "source_index": 3,
+     "earner": "0x2ab62fc25063e3b14d5d1097e62c5298aa1056ee",
+     "source_input_usd": 6.536614,
+     "simulation_block": 66752740,
      "reason": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/unichain (Caused by ConnectTimeoutError(<HTTPConnecti",
-     "elapsed_sec": 1.879
+     "elapsed_sec": 9.178
     }
    },
-   "last_ok": 1797500498,
-   "last_sec": 1.88
+   "last_ok": 1797501098,
+   "last_sec": 9.18
   },
   "ds_scout_forensics_unichain": {
    "runs": 45,
@@ -10929,7 +10871,7 @@
    "p41_migrated": 1
   },
   "ds_unichain_2ab6_owncall": {
-   "runs": 235,
+   "runs": 236,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -10940,83 +10882,27 @@
    },
    "latest": {
     "latest": {
-     "block": 66751557,
+     "block": 66752441,
      "blocks": 30,
-     "earner_txs": 8,
-     "new_txs": 8,
-     "details": [
-      {
-       "tx": "0x5ae77710cff29d7116cefe486483967d7c0876893b33f0434581173aa86a5828",
-       "selector": "0x44852024",
-       "to": "0x4c000bd9ce7d3102bae0dec0b408aeb5b3453fd6",
-       "sim_ok": false,
-       "sim_err": "execution reverted",
-       "profit_usd": -0.11924,
-       "gas_usd": 0.001531,
-       "net_usd": -0.120771,
-       "tokens": 2
-      },
-      {
-       "tx": "0x2346e1b798adb257a532fe397b05692571014e5527c8fa7ef6fa331785ece7d1",
-       "selector": "0x44852024",
-       "to": "0x4c000bd9ce7d3102bae0dec0b408aeb5b3453fd6",
-       "sim_ok": false,
-       "sim_err": "execution reverted",
-       "profit_usd": -0.032415,
-       "gas_usd": 0.000318,
-       "net_usd": -0.032733,
-       "tokens": 2
-      },
-      {
-       "tx": "0x35ad80bad8178639e9c4b54b343652986294ae303fced779df56c3f1fac343ab",
-       "selector": "0x44852024",
-       "to": "0x4c000bd9ce7d3102bae0dec0b408aeb5b3453fd6",
-       "sim_ok": false,
-       "sim_err": "execution reverted",
-       "profit_usd": -0.101755,
-       "gas_usd": 0.00107,
-       "net_usd": -0.102825,
-       "tokens": 2
-      },
-      {
-       "tx": "0xe4f525fd0c8e9b8dbd902862aa030863d7e4db79b347a8f6682cdc9914571d3d",
-       "selector": "0x44852024",
-       "to": "0x4c000bd9ce7d3102bae0dec0b408aeb5b3453fd6",
-       "sim_ok": false,
-       "sim_err": "execution reverted",
-       "profit_usd": -0.060204,
-       "gas_usd": 0.000585,
-       "net_usd": -0.060789,
-       "tokens": 2
-      },
-      {
-       "tx": "0x3bcbd5368de0b00633863f1375cf4f78c639e42e5a175fd7ca5a89e693a63824",
-       "selector": "0x44852024",
-       "to": "0x4c000bd9ce7d3102bae0dec0b408aeb5b3453fd6",
-       "sim_ok": false,
-       "sim_err": "execution reverted",
-       "profit_usd": -0.085535,
-       "gas_usd": 0.000916,
-       "net_usd": -0.086452,
-       "tokens": 2
-      }
-     ],
-     "sec": 48.49
+     "earner_txs": 0,
+     "new_txs": 0,
+     "details": [],
+     "sec": 24.83
     }
    },
-   "last_ok": 1797499916,
-   "last_sec": 48.49
+   "last_ok": 1797500798,
+   "last_sec": 24.83
   },
   "ds_sonic_0c56_copy_swap": {
-   "runs": 359,
+   "runs": 360,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 1082,
+    "opportunities": 1087,
     "est_net_usd": 0.0,
     "positive": 0,
     "errors": 165,
-    "observed_txs": 652
+    "observed_txs": 657
    },
    "latest": {
     "head": 84098048,
@@ -11027,7 +10913,7 @@
     "head_minus_cursor": 455,
     "earner_txs": 0,
     "sim_ok": 0,
-    "sim_revert": 6,
+    "sim_revert": 5,
     "revert_samples": [],
     "sim_details": [],
     "latest": {
@@ -11056,92 +10942,92 @@
      "note": "\u672c\u4eba receipt \u306e\u640d\u76ca\u306f model_only\u3002\u5f53\u65b9\u30a2\u30c9\u30ec\u30b9\u306e\u5168\u8cc7\u7523\u5dee\u5206\u304c\u53d6\u308c\u308b\u307e\u3067 est_net_usd \u306b\u306f\u5165\u308c\u306a\u3044\u3002"
     },
     "observed_txs": 6,
-    "priced_txs": 6,
-    "earner_net_usd_separate": -0.42137,
+    "priced_txs": 5,
+    "earner_net_usd_separate": 0.338102,
     "our_delta_usd": null,
     "samples": [
      {
-      "tx": "0x657eed959a7916ea4451cf3ba86fe65e1f9d185cab0445b96863306534fd3c15",
-      "block": 84225309,
-      "selector": "0xf59a7099",
+      "tx": "0x5365222056af488d98692d7beaa6dd1e3cf7e8ab847d3da55e910f3df3c90c81",
+      "block": 84225571,
+      "selector": "0xc67fe489",
       "sim_ok": false,
       "revert_reason": "{'code': 3, 'message': 'execution reverted: STF', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000",
-      "gas_used": 166771,
+      "gas_used": 174163,
       "effective_gas_price_gwei": 66.0,
       "block_base_fee_gwei": 50.0,
-      "gas_usd": 0.000265,
+      "gas_usd": 0.000277,
       "priced": true,
-      "earner_net_usd_separate": -0.061307,
+      "earner_net_usd_separate": 0.077279,
       "our_delta_usd": null
      },
      {
-      "tx": "0x9e372b75614464452a7a69e76cc68ad1628548fb241677d24d862b4e23e7fd4f",
-      "block": 84225350,
-      "selector": "0xf59a7099",
+      "tx": "0x559983f4a9537131e6405e2203ec4f8abc04193b89ec46cd1dcaca6bff40958b",
+      "block": 84225683,
+      "selector": "0xc67fe489",
       "sim_ok": false,
       "revert_reason": "{'code': 3, 'message': 'execution reverted: STF', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000",
-      "gas_used": 166802,
+      "gas_used": 169724,
       "effective_gas_price_gwei": 66.0,
       "block_base_fee_gwei": 50.0,
-      "gas_usd": 0.000265,
+      "gas_usd": 0.00027,
       "priced": true,
-      "earner_net_usd_separate": -0.068723,
+      "earner_net_usd_separate": 0.047123,
       "our_delta_usd": null
      },
      {
-      "tx": "0xc0a6936ff39bb71fe97b90196b0680c57f10d3d8ceb7d75e375037fa8a639edc",
-      "block": 84225340,
-      "selector": "0xf59a7099",
+      "tx": "0x6a9301a606386bb78f75804ffc0bf07eaa18a5be20c8f2633d1b8237ca0d8c6e",
+      "block": 84225569,
+      "selector": "0xc67fe489",
       "sim_ok": false,
       "revert_reason": "{'code': 3, 'message': 'execution reverted: STF', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000",
-      "gas_used": 165926,
+      "gas_used": 190419,
       "effective_gas_price_gwei": 66.0,
       "block_base_fee_gwei": 50.0,
-      "gas_usd": 0.000264,
+      "gas_usd": 0.000303,
       "priced": true,
-      "earner_net_usd_separate": -0.070334,
+      "earner_net_usd_separate": 0.081712,
       "our_delta_usd": null
      },
      {
-      "tx": "0xc956afa64ef5a37bc58bf2aa4c58f6a8e504fcc88f1e3e918879b4211063b333",
-      "block": 84225394,
-      "selector": "0xf59a7099",
+      "tx": "0x8b50e27dab80f83750d68e0c66d39a630263eced35afff1638e121f0238ccd58",
+      "block": 84225585,
+      "selector": "0xc67fe489",
       "sim_ok": false,
       "revert_reason": "{'code': 3, 'message': 'execution reverted: STF', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000",
-      "gas_used": 166790,
+      "gas_used": 169697,
       "effective_gas_price_gwei": 66.0,
-      "block_base_fee_gwei": null,
-      "gas_usd": 0.000265,
+      "block_base_fee_gwei": 50.0,
+      "gas_usd": 0.00027,
       "priced": true,
-      "earner_net_usd_separate": -0.080817,
+      "earner_net_usd_separate": 0.06823,
       "our_delta_usd": null
      },
      {
-      "tx": "0xcfa5d9672fa2491afa8940ff8090f74e369ca61c83a94bdf0b9ebe48ec844c2f",
-      "block": 84225346,
-      "selector": "0xf59a7099",
+      "tx": "0xe813d59305ffc9767ffd309659f98b97a088a312b198cbcbe180d37a203cd3e1",
+      "block": 84225588,
+      "selector": "0xc67fe489",
       "sim_ok": false,
       "revert_reason": "{'code': 3, 'message': 'execution reverted: STF', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000",
-      "gas_used": 165926,
+      "gas_used": 175044,
       "effective_gas_price_gwei": 66.0,
       "block_base_fee_gwei": 50.0,
-      "gas_usd": 0.000264,
+      "gas_usd": 0.000278,
       "priced": true,
-      "earner_net_usd_separate": -0.054922,
+      "earner_net_usd_separate": 0.063758,
       "our_delta_usd": null
      }
     ],
     "window": [
-     84225095,
-     84225408
+     84225409,
+     84225930
     ],
-    "elapsed_sec": 28.19
+    "elapsed_sec": 29.85
    },
-   "last_ok": 1797500501,
-   "last_sec": 28.19
+   "last_ok": 1797501101,
+   "last_sec": 29.85
   },
   "ds_sonic_0c56_swap_impact": {
-   "runs": 349,
+   "runs": 350,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -11151,18 +11037,18 @@
     "errors": 47
    },
    "latest": {
-    "head": 84225408,
+    "head": 84225930,
     "mode": "getlogs",
-    "earner_txs": 0,
-    "priced": false,
-    "ws_usd": null,
+    "earner_txs": 5,
+    "priced": true,
+    "ws_usd": 0.024086,
     "latest_details": []
    },
-   "last_ok": 1797500501,
-   "last_sec": 0.56
+   "last_ok": 1797501102,
+   "last_sec": 18.28
   },
   "ds_unichain_2ab6_blockscan": {
-   "runs": 692,
+   "runs": 695,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -11174,25 +11060,25 @@
    "latest": {
     "chain": "unichain",
     "earner_prefix": "0x2ab62fc2",
-    "blocks_scanned": 53,
-    "block_from": 66751870,
-    "block_to": 66751922,
+    "blocks_scanned": 76,
+    "block_from": 66752757,
+    "block_to": 66752832,
     "earner_txs": 0,
     "sim_ok": 0,
     "sim_fail": 0,
     "earner_txs_total": 0,
-    "native_price_usd": 1409.1810765999999,
+    "native_price_usd": 1405.46142,
     "selectors_tracked": [
      "0x44852024",
      "0x3df04d71"
     ],
     "details": [],
-    "sec": 50.48,
+    "sec": 50.5,
     "stop_reason": "time_budget",
     "reason": "blockNumber: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/unichain (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=85"
    },
-   "last_ok": 1797500522,
-   "last_sec": 50.48
+   "last_ok": 1797501415,
+   "last_sec": 50.51
   },
   "ds_scout_unichain_2ab6_flow": {
    "runs": 129,
@@ -11488,29 +11374,29 @@
    "p41_migrated": 1
   },
   "ds_thin_backrun_polygon": {
-   "runs": 668,
+   "runs": 671,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 2108,
     "est_net_usd": -76.5944,
     "positive": 19,
-    "errors": 3040
+    "errors": 3044
    },
    "latest": {
     "latest": {
-     "block": 99196664,
-     "eval_end": 99196660,
-     "start_block": 99196461,
-     "window_blocks": 204,
-     "skipped_blocks": 5,
-     "logs": 524,
-     "swaps": 524,
-     "reversal_pairs": 336,
-     "candidates": 327,
+     "block": 99197260,
+     "eval_end": 99197256,
+     "start_block": 99197060,
+     "window_blocks": 201,
+     "skipped_blocks": 0,
+     "logs": 484,
+     "swaps": 484,
+     "reversal_pairs": 249,
+     "candidates": 248,
      "pools_checked": 1,
      "reserve_calls": 30,
-     "reserves_missing": 12,
+     "reserves_missing": 1,
      "confirmed_backruns": 0,
      "race_won": 0,
      "race_lost": 0,
@@ -11519,7 +11405,7 @@
      "imitation_counted": false,
      "not_counted_reason": "\u9069\u683c\u306a\u6839\u62e0\u306a\u3057\uff08bsc-0x306cd1b6 \u3092\u9664\u5916\u3001avalanche-0xcf4a86b7 \u306f no_edge\uff09",
      "truncated": false,
-     "elapsed_sec": 44.5
+     "elapsed_sec": 39.92
     },
     "details": [
      {
@@ -11543,8 +11429,8 @@
      }
     ]
    },
-   "last_ok": 1797500520,
-   "last_sec": 44.5
+   "last_ok": 1797501414,
+   "last_sec": 39.92
   },
   "cx_fantom_thin_recovery": {
    "runs": 7,
@@ -12308,7 +12194,7 @@
    "p41_migrated": 1
   },
   "ds_polygon_4356_owncall": {
-   "runs": 336,
+   "runs": 337,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -12322,27 +12208,27 @@
     "sim_ok": 0,
     "unmeasured": 0,
     "gas_used_total": 0,
-    "gas_price_gwei": 277.79,
+    "gas_price_gwei": 280.0,
     "native_usd": 0.059,
     "gas_cost_reference_usd": 0.0,
     "observed_addresses": [],
     "observed_targets": [],
     "evidence_tx": [],
     "scan": {
-     "start": 99196594,
-     "end": 99196653
+     "start": 99196992,
+     "end": 99197051
     },
     "note": "eth_call sim_ok \u306f\u5f53\u65b9\u30a2\u30c9\u30ec\u30b9\u304b\u3089\u306e\u3082\u306e\u3002\u672c\u4eba receipt \u306e\u5229\u76ca\u306f\u5f53\u65b9\u306e\u640d\u76ca\u306b\u6570\u3048\u306a\u3044\uff08\u672a\u8a08\u6e2c\uff09"
    },
-   "last_ok": 1797500501,
-   "last_sec": 65.35
+   "last_ok": 1797501099,
+   "last_sec": 64.25
   },
   "ds_sonic_63b7_call_diff": {
-   "runs": 225,
+   "runs": 226,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 427,
+    "opportunities": 428,
     "est_net_usd": 0.0,
     "positive": 0,
     "errors": 99
@@ -12355,8 +12241,8 @@
     "size_cap_usd": 0.5,
     "block": 84099928,
     "scan": [
-     84224632,
-     84225100
+     84225101,
+     84225662
     ],
     "prices": {
      "0x039e2fb66102314ce7b64ce5ce3e5183bc94ad38": 0.02341,
@@ -12364,10 +12250,10 @@
     },
     "latest": [
      {
-      "tx": "0xf70f6cda2fa552e6dd4a14e4b05ed289d3fff7b2a19878422e890935fad24965",
-      "block": 84224653,
-      "net_usd": -0.534917,
-      "gas_usd": 0.000215,
+      "tx": "0x1baeda6ba061caa96497981471824a3d123c32ca133b493b7c547b0143b08b1b",
+      "block": 84225340,
+      "net_usd": -0.126027,
+      "gas_usd": 0.000225,
       "earner_call_ok": true,
       "own_call_ok": false,
       "same_return": false,
@@ -12379,10 +12265,10 @@
     "elapsed_sec": 0.45,
     "txs_matched": 1,
     "earner_in_calldata": 1,
-    "net_earner_usd": -0.534917,
+    "net_earner_usd": -0.126027,
     "revert_samples": [
      {
-      "tx": "0xf70f6cda2fa552e6dd4a14e4b05ed289d3fff7b2a19878422e890935fad24965",
+      "tx": "0x1baeda6ba061caa96497981471824a3d123c32ca133b493b7c547b0143b08b1b",
       "side": "ours",
       "err": "{'code': 3, 'message': 'execution reverted: STF', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000"
      }
@@ -12390,8 +12276,8 @@
     "native_price_usd": 0.02408648682169303,
     "note": "eth_blockNumber failed"
    },
-   "last_ok": 1797499914,
-   "last_sec": 40.39
+   "last_ok": 1797500798,
+   "last_sec": 13.24
   },
   "ds_scout_sonic_63b7_competitors": {
    "runs": 77,
@@ -12678,7 +12564,7 @@
    "p41_migrated": 1
   },
   "ds_xvenue_dex_dex_bsc": {
-   "runs": 331,
+   "runs": 332,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -12691,10 +12577,10 @@
     "observed_positive": 0
    },
    "latest": {
-    "block": 139851046,
+    "block": 139852375,
     "gas_gwei": 0.05,
     "gas_usd_two_swaps": 0.0,
-    "native_usd": 432.28064,
+    "native_usd": 432.30561,
     "tokens_seen": 4,
     "pairs_seen": 18,
     "gaps": [],
@@ -12705,49 +12591,49 @@
     "gas_unmeasured": 0,
     "model_only": 0,
     "exploration_only": true,
-    "gas_price_gwei": 0.1,
+    "gas_price_gwei": 0.05,
     "gas_units_est": 300000,
-    "gas_usd_per_roundtrip": 0.012968,
+    "gas_usd_per_roundtrip": 0.006485,
     "verified_quotes": 52,
-    "max_spread_bps": 13.06,
-    "best_net_usd": -0.139179,
+    "max_spread_bps": 31.86,
+    "best_net_usd": -0.038882,
     "pairs": {
      "WBNB/USDT": {
       "venues": 3,
-      "spread_bps": 13.06,
-      "best_net_usd": -0.139179
+      "spread_bps": 31.86,
+      "best_net_usd": -0.038882
      },
      "ETH/WBNB": {
       "venues": 3,
-      "spread_bps": 1.1,
-      "best_net_usd": -0.220092
+      "spread_bps": 1.09,
+      "best_net_usd": -0.213666
      },
      "BTCB/WBNB": {
       "venues": 3,
-      "spread_bps": 12.69,
-      "best_net_usd": -0.173917
+      "spread_bps": 12.91,
+      "best_net_usd": -0.166341
      },
      "CAKE/WBNB": {
       "venues": 3,
-      "spread_bps": 10.03,
-      "best_net_usd": -0.294058
+      "spread_bps": 4.44,
+      "best_net_usd": -0.280695
      },
      "USDC/USDT": {
       "venues": 2,
-      "spread_bps": 5.22,
-      "best_net_usd": -0.189706
+      "spread_bps": 5.58,
+      "best_net_usd": -0.181417
      }
     },
     "totals": {
-     "runs": 324,
-     "verified_quotes": 16412,
+     "runs": 325,
+     "verified_quotes": 16464,
      "opportunities": 0,
      "net_usd": 0.0
     },
-    "elapsed_sec": 30.45
+    "elapsed_sec": 28.89
    },
-   "last_ok": 1797500504,
-   "last_sec": 30.45
+   "last_ok": 1797501104,
+   "last_sec": 28.89
   },
   "ds_scout_thin_backrun_linea": {
    "runs": 37,
@@ -12782,7 +12668,7 @@
    "p41_migrated": 1
   },
   "cx_sonic_peer_router_scout": {
-   "runs": 220,
+   "runs": 221,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -12799,18 +12685,17 @@
      "calldata": null,
      "race": "unknown",
      "candidates": [],
-     "rpc_calls": 9,
+     "rpc_calls": 10,
      "blocks_scanned": 300,
-     "receipts_checked": 3,
+     "receipts_checked": 4,
      "excluded_known": 0,
-     "excluded_ambiguous": 3,
+     "excluded_ambiguous": 4,
      "priced_observations": 0,
-     "head": 84225093,
-     "observed_at": 1797499910,
-     "peer_transfers": 9,
+     "head": 84225659,
+     "observed_at": 1797500798,
+     "peer_transfers": 6,
      "queue_dropped": 2,
      "price_ok": false,
-     "last_error": "ConnectTimeout:HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/sonic (Caused",
      "groups_24h": [
       {
        "sender": "0x0f0067cd819cb8f20bda62046daff7a2b5c88280",
@@ -12836,12 +12721,12 @@
       }
      ],
      "distinct_senders_24h": 2,
-     "queue_remaining": 37,
+     "queue_remaining": 36,
      "sim_reason": "discovery_only_no_own_transaction"
     }
    },
-   "last_ok": 1797499908,
-   "last_sec": 14.27,
+   "last_ok": 1797500797,
+   "last_sec": 8.38,
    "p41_migrated": 1
   },
   "ds_scout_dex_earners_zksync": {
@@ -13261,7 +13146,7 @@
    "p41_migrated": 1
   },
   "ds_bridged_lag_dexscan": {
-   "runs": 217,
+   "runs": 218,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -13273,11 +13158,11 @@
    "latest": {
     "pairs_checked": 6,
     "best": null,
-    "eth_usd": 1411.49,
-    "home_gas_usd": 0.0173
+    "eth_usd": 1408.43,
+    "home_gas_usd": 0.0148
    },
-   "last_ok": 1797499911,
-   "last_sec": 2.64
+   "last_ok": 1797500797,
+   "last_sec": 1.28
   },
   "ds_scout_thin_backrun_scroll": {
    "runs": 68,
@@ -13770,7 +13655,7 @@
    "p41_migrated": 1
   },
   "cx_plasma_thin_reversal": {
-   "runs": 210,
+   "runs": 211,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -13795,14 +13680,14 @@
     "samples": [],
     "simulations": [],
     "race": "unknown",
-    "skipped_blocks": 733,
-    "head": 40524225,
+    "skipped_blocks": 710,
+    "head": 40525115,
     "sampled_txs": 0,
-    "elapsed_sec": 0.67,
+    "elapsed_sec": 1.995,
     "error": "ConnectionError"
    },
-   "last_ok": 1797499907,
-   "last_sec": 0.67
+   "last_ok": 1797500797,
+   "last_sec": 2.0
   },
   "ds_scout_thin_backrun_plasma": {
    "runs": 93,
@@ -14201,7 +14086,7 @@
    "p41_migrated": 1
   },
   "cx_gnosis_pool_peer_forensics": {
-   "runs": 205,
+   "runs": 206,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14217,16 +14102,39 @@
      "sim_net_usd": null,
      "calldata": null,
      "race": "unknown",
-     "rpc_calls": 1,
+     "rpc_calls": 4,
      "samples": [],
-     "excluded": {},
+     "excluded": {
+      "seed_mismatch": 1
+     },
      "observed_positive": 0,
-     "status": "read_error",
-     "error_type": "ConnectionError"
+     "seed_sequence": [
+      [
+       99,
+       "transfer",
+       "0x2a22f9c3b484c3629090feed35f17ff8f88f76f0",
+       "-1000000000"
+      ],
+      [
+       121,
+       "transfer",
+       "0x420ca0f9b9b604ce0fd9c18ef134c705e5fa3430",
+       "932446330846108184649"
+      ],
+      [
+       122,
+       "transfer",
+       "0xcb444e90d8198415266c6a2724b7900fb12fc56e",
+       "932446330846108184649"
+      ]
+     ],
+     "pools": [],
+     "seed_hash": null,
+     "status": "no_recognized_seed_swap"
     }
    },
-   "last_ok": 1797499907,
-   "last_sec": 2.26
+   "last_ok": 1797500797,
+   "last_sec": 2.31
   },
   "cx_gnosis_predecessor_scout": {
    "runs": 105,
@@ -14262,7 +14170,7 @@
    "p41_migrated": 1
   },
   "cx_soneium_thin_cycle_scout": {
-   "runs": 203,
+   "runs": 204,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14281,10 +14189,10 @@
      "race": "unknown",
      "samples": [],
      "pools": [],
-     "head": 32182578,
-     "from_block": 32182393,
-     "to_block": 32182572,
-     "skipped_blocks": 276,
+     "head": 32183023,
+     "from_block": 32182838,
+     "to_block": 32183017,
+     "skipped_blocks": 265,
      "observed_blocks": 180,
      "candidate_count": 0,
      "competitor_eoas_observed": 0,
@@ -14293,22 +14201,22 @@
      "status": "scanned",
      "rpc_calls": 2,
      "errors": 0,
-     "swaps": 5,
+     "swaps": 0,
      "distortions": 0,
      "reversals": 0,
      "closed_routes": 0,
      "unpriced": 0,
      "ambiguous": 0,
      "verified_sender_gains": 0,
-     "elapsed_sec": 3.096
+     "elapsed_sec": 1.971
     }
    },
-   "last_ok": 1797499908,
-   "last_sec": 3.1,
+   "last_ok": 1797500797,
+   "last_sec": 1.97,
    "p41_migrated": 1
   },
   "cx_optimism_pool_competitors": {
-   "runs": 298,
+   "runs": 299,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14330,18 +14238,18 @@
     },
     "candidates": [],
     "race": "unknown",
-    "from_block": 160950558,
-    "to_block": 160950856,
-    "pool_swaps": 3,
-    "detected_at": 1797500497,
+    "from_block": 160950857,
+    "to_block": 160951156,
+    "pool_swaps": 2,
+    "detected_at": 1797501097,
     "unsampled": 0,
     "competitor_groups": 1,
     "qualified_groups": 0,
     "simulation_reason": "No executable own-address transaction established; historical proceeds excluded.",
     "last_error": "ReadTimeout"
    },
-   "last_ok": 1797500496,
-   "last_sec": 4.85
+   "last_ok": 1797501097,
+   "last_sec": 6.82
   },
   "cx_eth_withdraw_forensics": {
    "runs": 101,
@@ -14371,7 +14279,7 @@
    "last_sec": 0.69
   },
   "cx_bsc_c_token_venue_scout": {
-   "runs": 191,
+   "runs": 192,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14397,8 +14305,8 @@
      "error_samples": []
     }
    },
-   "last_ok": 1797499907,
-   "last_sec": 0.08,
+   "last_ok": 1797500797,
+   "last_sec": 0.14,
    "p41_migrated": 1
   },
   "cx_sonic_split_earners_scout": {
@@ -14482,7 +14390,7 @@
    "p41_migrated": 1
   },
   "cx_mantle_thin_reversal_scout": {
-   "runs": 189,
+   "runs": 190,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14507,31 +14415,31 @@
     "observed_recoveries": 0,
     "observed_competitors": 0,
     "samples": [],
-    "head": 104684789,
-    "from_block": 104684690,
-    "to_block": 104684789,
-    "skipped_blocks": 356,
-    "pools_seen": 1,
-    "logs_seen": 4,
+    "head": 104685233,
+    "from_block": 104685134,
+    "to_block": 104685233,
+    "skipped_blocks": 344,
+    "pools_seen": 4,
+    "logs_seen": 10,
     "uninspected_reversals": 0,
     "error_types": {},
     "rpc_calls": 2,
-    "elapsed_sec": 0.625,
+    "elapsed_sec": 0.966,
     "sim_status": "scout_only_no_own_route"
    },
-   "last_ok": 1797499907,
-   "last_sec": 0.62,
+   "last_ok": 1797500797,
+   "last_sec": 0.97,
    "p41_migrated": 1
   },
   "cx_ink_liquidator_mirror": {
-   "runs": 530,
+   "runs": 533,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 197
+    "errors": 199
    },
    "latest": {
     "sim_ok": false,
@@ -14546,18 +14454,18 @@
     "unsupported_route": 0,
     "unsupported_debt": 0,
     "budget_stop": false,
-    "head": 64002099,
+    "head": 64003000,
     "templates": 0,
     "evidence": [],
     "rpc_calls": 2,
     "pending": 0,
-    "error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ink (Caused by ConnectTimeoutError(<HTTPConnection(host='127.0.0.1', port=8545) at 0x7635ec44"
+    "error": "'str' object has no attribute 'get'"
    },
-   "last_ok": 1797500511,
-   "last_sec": 1.12
+   "last_ok": 1797501413,
+   "last_sec": 1.29
   },
   "cx_arbitrum_liquidator_mirror": {
-   "runs": 266,
+   "runs": 267,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14579,11 +14487,11 @@
      "unknown": 0,
      "rpc": 14,
      "skips": {},
-     "block": 534114789,
-     "observed_at": 1797500495,
+     "block": 534116926,
+     "observed_at": 1797501095,
      "scan": [
-      533991807,
-      533993806
+      533993807,
+      533995806
      ],
      "profiles": [
       {
@@ -14637,21 +14545,21 @@
      ],
      "watching": 400,
      "usable_profiles": 2,
-     "elapsed_sec": 9.641
+     "elapsed_sec": 8.801
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 9.64
+   "last_ok": 1797501095,
+   "last_sec": 8.8
   },
   "cx_eth_liquidator_unwind": {
-   "runs": 253,
+   "runs": 254,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 122
+    "errors": 123
    },
    "latest": {
     "latest": {
@@ -14665,16 +14573,15 @@
      "evidence_checked": 0,
      "borrowers_checked": 0,
      "paper_balance_override": true,
-     "head": 26649227,
      "error": "ConnectTimeout HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by ConnectTimeoutError(<HTTPConnection(host='127.0.0.1', port=8545) at 0x763",
-     "rpc_calls": 3
+     "rpc_calls": 1
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 2.2
+   "last_ok": 1797501095,
+   "last_sec": 1.0
   },
   "cx_scroll_liquidator_mirror": {
-   "runs": 490,
+   "runs": 493,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14693,7 +14600,7 @@
     "blocks_scanned": 150,
     "race": "unknown",
     "attempts": [],
-    "head": 36837120,
+    "head": 36837571,
     "backlog_blocks": 0,
     "models": 0,
     "pending_evidence": 0,
@@ -14701,24 +14608,24 @@
     "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/scroll (Caused by ConnectTimeoutError(<HTTPConnection(host='127.0.0.1', p",
     "ambiguous_receipt": 1
    },
-   "last_ok": 1797500511,
-   "last_sec": 4.77
+   "last_ok": 1797501413,
+   "last_sec": 3.12
   },
   "fb_liq_moonwell_base": {
-   "runs": 1527,
+   "runs": 1546,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 815,
+    "opportunities": 828,
     "est_net_usd": 0.0468,
     "positive": 1,
-    "errors": 32,
+    "errors": 35,
     "positive_verified": 1,
     "fail_by_kind": {
-     "rpc_denied": 25,
-     "no_opportunity": 972,
-     "dust_skipped": 1472,
-     "sim_revert_protocol": 803,
+     "rpc_denied": 28,
+     "no_opportunity": 980,
+     "dust_skipped": 1484,
+     "sim_revert_protocol": 816,
      "race_lost": 25,
      "sim_negative": 11,
      "price_unreliable": 3,
@@ -14729,7 +14636,7 @@
     "error_detail": [
      "logs_fwd:{\"code\": -32602, \"message\": \"invalid_params\", \"data\": {\"reason\": \"invalid_params\", \"docs_url\": \"https://docs.blockvectra"
     ],
-    "head": 71551174,
+    "head": 71555797,
     "markets": 21,
     "markets_skipped": 0,
     "evidence_markets_match": [
@@ -14737,10 +14644,10 @@
      "0x73902f619ceb9b31fd8efecf435cbdf89e369ba6"
     ],
     "borrowers": 772,
-    "shortfall_accounts": 446,
-    "skipped_accounts": 446,
+    "shortfall_accounts": 445,
+    "skipped_accounts": 440,
     "scan": {
-     "fwd": 71551175,
+     "fwd": 71555798,
      "back": 69607927,
      "back_floor": 69607927
     },
@@ -14783,9 +14690,9 @@
     "open_episodes": 0,
     "candidates": [],
     "revert_detail": {},
-    "eth_usd": 1409.37,
+    "eth_usd": 1407.06,
     "gas_price_gwei": 0.006,
-    "sec": 5.47,
+    "sec": 12.63,
     "budget_cut": 1,
     "intents": [
      {
@@ -14796,11 +14703,11 @@
     ],
     "last_error": "RpcError: {\"code\": -32003, \"message\": \"out of gas: gas required exceeds: 10000000\"}"
    },
-   "last_ok": 1797500640,
-   "last_sec": 5.16
+   "last_ok": 1797501535,
+   "last_sec": 12.63
   },
   "cx_base_bridged_usdc_liq": {
-   "runs": 105,
+   "runs": 106,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14819,7 +14726,7 @@
      "race": [],
      "attempts": [],
      "rpc": 6,
-     "block": 71550598,
+     "block": 71553598,
      "reference": {
       "ctrl": "0x1db2466d9f5e10d7090e7152b68d62703a2245f0",
       "shortfall": 26631695339641100,
@@ -14830,16 +14737,16 @@
        "0xd0b53d9277642d899df5c87a3966a349a798f224"
       ]
      },
-     "lag_blocks": 218365,
+     "lag_blocks": 220465,
      "watching": 1,
-     "elapsed_sec": 6.347
+     "elapsed_sec": 3.435
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 6.35
+   "last_ok": 1797501095,
+   "last_sec": 3.44
   },
   "cx_base_usdbc_dust": {
-   "runs": 104,
+   "runs": 105,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14856,8 +14763,8 @@
      "race": "unknown",
      "rpc": 6,
      "shots": [],
-     "block": 71550598,
-     "detected_at": 1797500495,
+     "block": 71553598,
+     "detected_at": 1797501095,
      "reference": {
       "repay": 209887,
       "flash_reference": 209917,
@@ -14865,15 +14772,15 @@
       "block": 71167640,
       "controller": "0x1db2466d9f5e10d7090e7152b68d62703a2245f0"
      },
-     "log_backlog": 217771,
+     "log_backlog": 219871,
      "watching": 1
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 2.0
+   "last_ok": 1797501095,
+   "last_sec": 3.33
   },
   "cx_optimism_dust_liquidation": {
-   "runs": 42,
+   "runs": 43,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14888,19 +14795,19 @@
      "sim_net_usd": null,
      "calldata": null,
      "race": "unknown",
-     "block": 160950860,
+     "block": 160951161,
      "routes": 0,
      "watching": 13,
      "reason": "awaiting_verified_peer_liquidation",
      "rpc_calls": 6,
-     "elapsed_sec": 8.197
+     "elapsed_sec": 9.039
     }
    },
-   "last_ok": 1797500496,
-   "last_sec": 8.2
+   "last_ok": 1797501097,
+   "last_sec": 9.04
   },
   "cx_mantle_pool_dust": {
-   "runs": 42,
+   "runs": 43,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -14918,26 +14825,26 @@
      "rpc": 3,
      "checked": 0,
      "unsupported": 0,
-     "observed_at": 1797500495,
-     "block": 104685092,
-     "scanned_to": 104682683,
+     "observed_at": 1797501095,
+     "block": 104685391,
+     "scanned_to": 104682933,
      "watching": 0,
      "profiles": 0,
      "reason": "no_verified_flash_and_route"
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 2.08
+   "last_ok": 1797501095,
+   "last_sec": 2.27
   },
   "cx_morpho_eth_dust_mirror": {
-   "runs": 41,
+   "runs": 42,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 18
+    "errors": 19
    },
    "latest": {
     "latest": {
@@ -14947,26 +14854,26 @@
      "sim_net_usd": null,
      "calldata": null,
      "race": "unknown",
-     "rpc": 13,
+     "rpc": 4,
      "stage": "find_peer_liquidation",
-     "block": 26649228,
-     "observed_at": 1797500496,
-     "searched_to": 26645807,
+     "block": 26649277,
+     "observed_at": 1797501096,
+     "searched_to": 26645782,
      "last_error": "{'code': -32011, 'message': 'block reference is outside the public history window; get a free API key ($3 free credit / 30M CU + extended history) at https://bl"
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 7.43
+   "last_ok": 1797501096,
+   "last_sec": 0.97
   },
   "cx_base_weth_self_dust": {
-   "runs": 40,
+   "runs": 41,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 32,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 40
+    "errors": 41
    },
    "latest": {
     "latest": {
@@ -14975,22 +14882,36 @@
      "calldata": null,
      "shots": [],
      "races": [],
-     "rpc_calls": 1,
-     "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
+     "rpc_calls": 4,
+     "block": 71553598,
+     "observed_at": 1797501095,
+     "reference": {
+      "borrower": "0x7eba92c0cc29af55d48b3f2d94dc93fe5ab86784",
+      "repay": 75792603213084,
+      "seized": 399810,
+      "block": 71190458,
+      "controller": "0x1db2466d9f5e10d7090e7152b68d62703a2245f0",
+      "route": "Morpho WETH -> liquidateBorrow -> redeem WETH -> Morpho",
+      "pre_error": 0,
+      "pre_liquidity": 0,
+      "pre_shortfall": 34976134869036663,
+      "pre_debt": 156273408686772
+     },
+     "last_error": "{'code': -32011, 'message': 'block reference is outside the public history window; get a free API key ($3 free credit / 30M CU + extended history) at https://bl"
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 1.04
+   "last_ok": 1797501095,
+   "last_sec": 2.4
   },
   "cx_base_cbeth_weth_dust": {
-   "runs": 38,
+   "runs": 39,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 10
+    "errors": 11
    },
    "latest": {
     "latest": {
@@ -14998,10 +14919,10 @@
      "sim_net_usd": null,
      "calldata": null,
      "race": "unknown",
-     "rpc_calls": 15,
+     "rpc_calls": 3,
      "attempts": [],
-     "block": 71550598,
-     "observed_at": 1797500495,
+     "block": 71553598,
+     "observed_at": 1797501095,
      "reference": {
       "ctrl": "0x1db2466d9f5e10d7090e7152b68d62703a2245f0",
       "user": "0x053c8e9a814052c244e57c7c3f00792228f25558",
@@ -15010,23 +14931,22 @@
       "shortfall": 16558830480562050,
       "block": 71190453
      },
-     "skipped_blocks": 2699,
-     "lag_blocks": 900,
-     "watching": 1
+     "skipped_blocks": 2700,
+     "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=3)"
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 10.39
+   "last_ok": 1797501095,
+   "last_sec": 3.41
   },
   "cx_base_cbeth_reversal_window": {
-   "runs": 38,
+   "runs": 39,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 12
+    "errors": 13
    },
    "latest": {
     "latest": {
@@ -15036,7 +14956,7 @@
      "sim_net_usd": null,
      "calldata": null,
      "mode": "historical_scout",
-     "rpc_calls": 4,
+     "rpc_calls": 12,
      "swaps": 0,
      "shocks": 0,
      "reversals": 0,
@@ -15045,18 +14965,18 @@
      "errors_by_reason": {
       "ValueError": 1
      },
-     "head": 71550590,
-     "unscanned_blocks": 2749,
-     "from_block": 71548790,
-     "to_block": 71548839,
+     "head": 71553590,
+     "unscanned_blocks": 2950,
+     "from_block": 71551790,
+     "to_block": 71552039,
      "last_error": "eth_getLogs:{'code': -32011, 'message': 'block reference is outside the public history window; get a free API key ($3 free credit / "
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 1.07
+   "last_ok": 1797501095,
+   "last_sec": 8.13
   },
   "cx_optimism_liquidation_receipts": {
-   "runs": 24,
+   "runs": 25,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -15072,116 +14992,62 @@
      "calldata": "0x00000000",
      "observations": [
       {
-       "tx": "0xd1fb2e207b842d52bc0d6c4ea2b8c4a470046e3a67b97018f77c550cb8cc0b35",
-       "block": 160949664,
-       "position": 42,
-       "sender": "0xafd967320b7b8a75f714b23866def17c9052d000",
+       "tx": "0x3357700e10c248fbd532cfe30de77a345e0727f5030bdf37fe183e3120c324db",
+       "block": 160950510,
+       "position": 9,
+       "sender": "0x148c1ea894ad8a81e22ceaf517a7748ec96c358c",
        "value_wei": "0",
        "liquidations": [],
        "swaps": [
         {
-         "index": 622,
+         "index": 0,
          "pool": "0x2b6b093a6c2aba51e078540ad89ed76a0c6716fa",
          "kind": "v3",
-         "amount0": "686828",
-         "amount1": "-686830"
+         "amount0": "-697059",
+         "amount1": "697076"
         },
         {
-         "index": 628,
+         "index": 8,
          "pool": "0x47029bc8f5cbe3b464004e87ef9c9419a48018cd",
          "kind": "v2",
          "amounts": [
+          "10788573849084210839",
           "0",
-          "686830",
-          "10598876348639542598",
-          "0"
+          "0",
+          "697195"
          ]
-        },
-        {
-         "index": 631,
-         "pool": "0x0b134da3eb8a6a65652f2dd8cb55034fc4e0e38d",
-         "kind": "v3",
-         "amount0": "-686950",
-         "amount1": "10598876348639542598"
         }
        ],
        "net_raw": {
-        "0x0b2c639c533813f4aa9d7837caf62653d097ff85": "122"
+        "0x7f5c764cbc14f9669b88837ca1490cca17c31607": "119"
        },
-       "gas_l2_wei": "10269951485",
-       "gas_l1_wei": "1738332190",
+       "gas_l2_wei": "13907683076",
+       "gas_l1_wei": "2293834342",
        "classification": "other",
        "sim_ok": false,
        "sim_net_usd": null,
        "calldata": {
         "selector": "0x00000000",
-        "bytes": 362
-       }
-      },
-      {
-       "tx": "0x62efa201e084890ed97d3d4764a3c2be6395e4a5b217a9aef00d4982a9f2524d",
-       "block": 160949679,
-       "position": 42,
-       "sender": "0x59502e2ea98e0179749f290b9c479840813c5013",
-       "value_wei": "0",
-       "liquidations": [],
-       "swaps": [
-        {
-         "index": 56,
-         "pool": "0x2b6b093a6c2aba51e078540ad89ed76a0c6716fa",
-         "kind": "v3",
-         "amount0": "245590",
-         "amount1": "-245590"
-        },
-        {
-         "index": 62,
-         "pool": "0x47029bc8f5cbe3b464004e87ef9c9419a48018cd",
-         "kind": "v2",
-         "amounts": [
-          "0",
-          "245590",
-          "3788981293383866695",
-          "0"
-         ]
-        },
-        {
-         "index": 65,
-         "pool": "0x0b134da3eb8a6a65652f2dd8cb55034fc4e0e38d",
-         "kind": "v3",
-         "amount0": "-245605",
-         "amount1": "3788981293383866695"
-        }
-       ],
-       "net_raw": {
-        "0x0b2c639c533813f4aa9d7837caf62653d097ff85": "15"
-       },
-       "gas_l2_wei": "2577427239",
-       "gas_l1_wei": "1987007031",
-       "classification": "other",
-       "sim_ok": false,
-       "sim_net_usd": null,
-       "calldata": {
-        "selector": "0x00000000",
-        "bytes": 362
+        "bytes": 297
        }
       }
      ],
      "race": "unknown",
-     "block": 160950561,
-     "omitted_blocks": 381,
+     "block": 160951006,
+     "omitted_blocks": 370,
      "lag_blocks": 425,
-     "checked_total": 56,
+     "checked_total": 57,
      "matched_total": 0,
      "pending": 0,
      "last_match": null,
      "sim_reason": "receipt_forensics_only"
     }
    },
-   "last_ok": 1797499907,
-   "last_sec": 8.46
+   "last_ok": 1797500797,
+   "last_sec": 2.18
   },
   "cx_morpho_base_single_pool": {
-   "runs": 37,
+   "runs": 38,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -15197,41 +15063,41 @@
      "calldata": null,
      "race": "unknown",
      "attempts": [],
-     "block": 71550601,
-     "observed_at": 1797500496,
+     "block": 71553602,
+     "observed_at": 1797501096,
      "reason": "no_verified_direct_route_yet",
      "rpc_calls": 9
     }
    },
-   "last_ok": 1797500495,
-   "last_sec": 7.23
+   "last_ok": 1797501095,
+   "last_sec": 7.02
   },
   "fb_liq_aavefork_arb": {
-   "runs": 261,
+   "runs": 276,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 17,
+    "opportunities": 18,
     "est_net_usd": 0.0,
     "positive": 0,
     "errors": 28,
     "positive_verified": 0,
     "fail_by_kind": {
-     "sim_revert_protocol": 17,
-     "no_opportunity": 242,
+     "sim_revert_protocol": 18,
+     "no_opportunity": 256,
      "rpc_denied": 28
     }
    },
    "latest": {
-    "head": 534115279,
+    "head": 534118503,
     "reserves": 7,
     "base_unit": "1000000000000000000",
     "borrowers": 4,
     "unhealthy_accounts": 2,
     "skipped_accounts": 2,
     "scan": {
-     "fwd": 534115278,
-     "back": 524150224,
+     "fwd": 534118502,
+     "back": 524060224,
      "back_floor": 524060224,
      "chunk": 10000
     },
@@ -15256,43 +15122,43 @@
     "open_episodes": 0,
     "candidates": [],
     "revert_detail": {},
-    "native_usd": 1408.3161,
-    "gas_price_gwei": 0.020028,
-    "sec": 4.65,
+    "native_usd": 1406.1155,
+    "gas_price_gwei": 0.020012,
+    "sec": 2.18,
     "error_detail": [
      "logs_fwd:{\"message\": \"method_not_supported\"}",
      "logs_back:{\"message\": \"method_not_supported\"}"
     ],
     "last_error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
    },
-   "last_ok": 1797500633,
-   "last_sec": 4.65
+   "last_ok": 1797501535,
+   "last_sec": 2.18
   },
   "fb_morpho_hold_arb": {
-   "runs": 261,
+   "runs": 276,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 1499,
+    "opportunities": 1518,
     "est_net_usd": 6.5245,
     "positive": 8,
     "errors": 15,
     "positive_verified": 8,
     "fail_by_kind": {
-     "dust_skipped": 549,
+     "dust_skipped": 650,
      "rpc_denied": 15,
-     "not_sellable": 88
+     "not_sellable": 107
     }
    },
    "latest": {
-    "head": 534115308,
+    "head": 534118528,
     "watching": 362,
     "liquidatable": 337,
     "skipped_positions": 329,
     "capital_usd": 10.0,
     "mark": "morpho_oracle\uff08\u62c5\u4fdd\u3092\u30aa\u30e9\u30af\u30eb\u4fa1\u683c\u3067\u6301\u3064\u524d\u63d0\u3002\u58f2\u5024\u3067\u306f\u306a\u3044\uff09",
-    "full_hold_usd_now": 58.4359,
-    "full_capital_usd_now": 1384.39,
+    "full_hold_usd_now": 58.4353,
+    "full_capital_usd_now": 1384.37,
     "third_party_liqs": 0,
     "race": {
      "won_race": 0,
@@ -15315,20 +15181,20 @@
       "market": "0xc7670063349ac19d",
       "loan": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
       "coll": "0x35e5db674d8e93a03d814fa0ada70731efe8a4b9",
-      "block": 534115308,
-      "debt_usd": 121211.4764,
-      "potential_usd": 55.0936,
+      "block": 534118528,
+      "debt_usd": 121210.2628,
+      "potential_usd": 55.093,
       "full": {
-       "repay_usd": 1256.6584,
-       "hold_usd": 55.0936
+       "repay_usd": 1256.6458,
+       "hold_usd": 55.093
       },
       "result": "not_sellable",
       "repay_usd": 10.0,
       "hold_usd": 0.438411,
-      "gas": 168011,
+      "gas": 167862,
       "gas_src": "estimate",
-      "gas_usd": 0.014733,
-      "net_usd": 0.423678,
+      "gas_usd": 0.014726,
+      "net_usd": 0.423684,
       "calldata": {
        "to": "0x6c247b1F6182318877311737BaC0844bAa518F5e",
        "selector": "0xd8eabcb8",
@@ -15341,20 +15207,20 @@
       "market": "0x06a5954e8222a1f4",
       "loan": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
       "coll": "0x66cfbd79257dc5217903a36293120282548e2254",
-      "block": 534115308,
-      "debt_usd": 13777.5666,
+      "block": 534118528,
+      "debt_usd": 13777.4286,
       "potential_usd": 3.3423,
       "full": {
-       "repay_usd": 127.7295,
+       "repay_usd": 127.7282,
        "hold_usd": 3.3423
       },
       "result": "not_sellable",
       "repay_usd": 10.0,
       "hold_usd": 0.26167,
-      "gas": 168018,
+      "gas": 167865,
       "gas_src": "estimate",
-      "gas_usd": 0.014734,
-      "net_usd": 0.246936,
+      "gas_usd": 0.014727,
+      "net_usd": 0.246944,
       "calldata": {
        "to": "0x6c247b1F6182318877311737BaC0844bAa518F5e",
        "selector": "0xd8eabcb8",
@@ -15364,23 +15230,23 @@
      }
     ],
     "revert_detail": {},
-    "native_usd": 1408.39,
-    "gas_price_gwei": 0.020004,
-    "sec": 13.18,
+    "native_usd": 1406.14,
+    "gas_price_gwei": 0.020024,
+    "sec": 17.67,
     "error_detail": [
      "logs:{\"message\": \"method_not_supported\"}"
     ],
     "last_error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
    },
-   "last_ok": 1797500640,
-   "last_sec": 13.18
+   "last_ok": 1797501542,
+   "last_sec": 17.68
   },
   "fb_morpho_hold_base": {
-   "runs": 260,
+   "runs": 275,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 1961,
+    "opportunities": 2056,
     "est_net_usd": 3.8789,
     "positive": 9,
     "errors": 5,
@@ -15388,18 +15254,18 @@
     "fail_by_kind": {
      "rpc_denied": 4,
      "rpc_range": 1,
-     "not_sellable": 408
+     "not_sellable": 503
     }
    },
    "latest": {
-    "head": 71551164,
+    "head": 71555674,
     "watching": 510,
     "liquidatable": 238,
     "skipped_positions": 230,
     "capital_usd": 10.0,
     "mark": "morpho_oracle\uff08\u62c5\u4fdd\u3092\u30aa\u30e9\u30af\u30eb\u4fa1\u683c\u3067\u6301\u3064\u524d\u63d0\u3002\u58f2\u5024\u3067\u306f\u306a\u3044\uff09",
-    "full_hold_usd_now": 10665.3237,
-    "full_capital_usd_now": 297453.7,
+    "full_hold_usd_now": 10050.0606,
+    "full_capital_usd_now": 274027.42,
     "third_party_liqs": 0,
     "race": {
      "won_race": 0,
@@ -15436,20 +15302,20 @@
       "market": "0xff0f2bd52ca786a4",
       "loan": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "coll": "0x35e5db674d8e93a03d814fa0ada70731efe8a4b9",
-      "block": 71551164,
-      "debt_usd": 5652250.5996,
-      "potential_usd": 1212.8165,
+      "block": 71555674,
+      "debt_usd": 5652194.0098,
+      "potential_usd": 1212.8044,
       "full": {
-       "repay_usd": 46348.6161,
-       "hold_usd": 1212.8165
+       "repay_usd": 46348.1521,
+       "hold_usd": 1212.8044
       },
       "result": "not_sellable",
       "repay_usd": 10.0,
       "hold_usd": 0.26167,
       "gas": 179779,
       "gas_src": "estimate",
-      "gas_usd": 0.021521,
-      "net_usd": 0.240149,
+      "gas_usd": 0.021518,
+      "net_usd": 0.240152,
       "calldata": {
        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
        "selector": "0xd8eabcb8",
@@ -15462,20 +15328,20 @@
       "market": "0xff0f2bd52ca786a4",
       "loan": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "coll": "0x35e5db674d8e93a03d814fa0ada70731efe8a4b9",
-      "block": 71551164,
-      "debt_usd": 3500832.8446,
-      "potential_usd": 713.6612,
+      "block": 71555674,
+      "debt_usd": 3500797.7946,
+      "potential_usd": 713.654,
       "full": {
-       "repay_usd": 27273.0511,
-       "hold_usd": 713.6612
+       "repay_usd": 27272.778,
+       "hold_usd": 713.654
       },
       "result": "not_sellable",
       "repay_usd": 10.0,
       "hold_usd": 0.26167,
       "gas": 179779,
       "gas_src": "estimate",
-      "gas_usd": 0.021521,
-      "net_usd": 0.240149,
+      "gas_usd": 0.021518,
+      "net_usd": 0.240152,
       "calldata": {
        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
        "selector": "0xd8eabcb8",
@@ -15488,20 +15354,20 @@
       "market": "0xff0f2bd52ca786a4",
       "loan": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "coll": "0x35e5db674d8e93a03d814fa0ada70731efe8a4b9",
-      "block": 71551164,
-      "debt_usd": 2551236.6083,
-      "potential_usd": 547.4244,
+      "block": 71555674,
+      "debt_usd": 2551211.0656,
+      "potential_usd": 547.4189,
       "full": {
-       "repay_usd": 20920.1996,
-       "hold_usd": 547.4244
+       "repay_usd": 20919.9901,
+       "hold_usd": 547.4189
       },
       "result": "not_sellable",
       "repay_usd": 10.0,
       "hold_usd": 0.26167,
       "gas": 179779,
       "gas_src": "estimate",
-      "gas_usd": 0.021521,
-      "net_usd": 0.240149,
+      "gas_usd": 0.021518,
+      "net_usd": 0.240152,
       "calldata": {
        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
        "selector": "0xd8eabcb8",
@@ -15514,20 +15380,20 @@
       "market": "0x1478d70d1fde3fd5",
       "loan": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "coll": "0xc31389794ffac23331e0d9f611b7953f90aa5fdc",
-      "block": 71551164,
-      "debt_usd": 2487276.056,
-      "potential_usd": 790.6761,
+      "block": 71555674,
+      "debt_usd": 2487251.1536,
+      "potential_usd": 790.6682,
       "full": {
-       "repay_usd": 18034.9464,
-       "hold_usd": 790.6761
+       "repay_usd": 18034.7658,
+       "hold_usd": 790.6682
       },
       "result": "not_sellable",
       "repay_usd": 10.0,
       "hold_usd": 0.438411,
       "gas": 186564,
       "gas_src": "estimate",
-      "gas_usd": 0.021578,
-      "net_usd": 0.416833,
+      "gas_usd": 0.021576,
+      "net_usd": 0.416835,
       "calldata": {
        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
        "selector": "0xd8eabcb8",
@@ -15540,20 +15406,20 @@
       "market": "0xff0f2bd52ca786a4",
       "loan": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
       "coll": "0x35e5db674d8e93a03d814fa0ada70731efe8a4b9",
-      "block": 71551164,
-      "debt_usd": 2019957.988,
-      "potential_usd": 433.4264,
+      "block": 71555674,
+      "debt_usd": 2019937.7644,
+      "potential_usd": 433.4221,
       "full": {
-       "repay_usd": 16563.6873,
-       "hold_usd": 433.4264
+       "repay_usd": 16563.5215,
+       "hold_usd": 433.4221
       },
       "result": "not_sellable",
       "repay_usd": 10.0,
       "hold_usd": 0.26167,
       "gas": 179779,
       "gas_src": "estimate",
-      "gas_usd": 0.021521,
-      "net_usd": 0.240149,
+      "gas_usd": 0.021518,
+      "net_usd": 0.240152,
       "calldata": {
        "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
        "selector": "0xd8eabcb8",
@@ -15563,47 +15429,47 @@
      }
     ],
     "revert_detail": {},
-    "native_usd": 1410.01,
+    "native_usd": 1407.64,
     "gas_price_gwei": 0.006,
-    "sec": 40.31,
+    "sec": 41.65,
     "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to estab",
     "error_detail": [
      "simulate:('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
     ],
     "budget_cut": 1
    },
-   "last_ok": 1797500608,
-   "last_sec": 40.31
+   "last_ok": 1797501510,
+   "last_sec": 41.66
   },
   "fb_liq_aave2_polygon": {
-   "runs": 278,
+   "runs": 307,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 123,
+    "errors": 130,
     "positive_verified": 0,
     "fail_by_kind": {
-     "rpc_denied": 123,
-     "no_opportunity": 161,
-     "dust_skipped": 149
+     "rpc_denied": 130,
+     "no_opportunity": 174,
+     "dust_skipped": 178
     }
    },
    "latest": {
     "error_detail": [
      "logs_back:{\"message\": \"Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io\", \"code\""
     ],
-    "head": 99196758,
+    "head": 99197352,
     "reserves": 13,
     "base_unit": "1000000000000000000",
-    "borrowers": 3181,
-    "unhealthy_accounts": 147,
-    "skipped_accounts": 147,
+    "borrowers": 3389,
+    "unhealthy_accounts": 213,
+    "skipped_accounts": 209,
     "scan": {
-     "fwd": 99196757,
-     "back": 92491127,
+     "fwd": 99197351,
+     "back": 91721127,
      "back_floor": 89191127,
      "chunk": 10000
     },
@@ -15635,41 +15501,41 @@
     "open_episodes": 0,
     "candidates": [],
     "revert_detail": {},
-    "native_usd": 0.0593,
-    "gas_price_gwei": 277.79,
-    "sec": 15.19,
+    "native_usd": 0.0592,
+    "gas_price_gwei": 280.0,
+    "sec": 17.26,
     "last_error": "RpcError: {\"code\": -32000, \"message\": \"out of gas\"}",
     "budget_cut": 1
    },
-   "last_ok": 1797500659,
-   "last_sec": 15.19
+   "last_ok": 1797501551,
+   "last_sec": 17.26
   },
   "fb_liq_aavefork_arb_ee40": {
-   "runs": 141,
+   "runs": 156,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 5,
+    "opportunities": 6,
     "est_net_usd": 0.0,
     "positive": 0,
     "errors": 12,
     "positive_verified": 0,
     "fail_by_kind": {
-     "sim_revert_protocol": 5,
-     "no_opportunity": 135,
+     "sim_revert_protocol": 6,
+     "no_opportunity": 149,
      "rpc_denied": 12
     }
    },
    "latest": {
-    "head": 534115274,
+    "head": 534118493,
     "reserves": 9,
     "base_unit": "1000000000000000000",
     "borrowers": 1,
     "unhealthy_accounts": 1,
     "skipped_accounts": 1,
     "scan": {
-     "fwd": 534115273,
-     "back": 528705500,
+     "fwd": 534118492,
+     "back": 528105500,
      "back_floor": 524085500,
      "chunk": 10000
     },
@@ -15692,42 +15558,42 @@
     "open_episodes": 0,
     "candidates": [],
     "revert_detail": {},
-    "native_usd": 1408.3161,
-    "gas_price_gwei": 0.020028,
-    "sec": 6.89,
+    "native_usd": 1406.1155,
+    "gas_price_gwei": 0.020012,
+    "sec": 6.01,
     "error_detail": [
      "logs_back:{\"message\": \"method_not_supported\"}"
     ],
     "last_error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
    },
-   "last_ok": 1797500631,
-   "last_sec": 6.89
+   "last_ok": 1797501533,
+   "last_sec": 6.01
   },
   "fb_liq_aavefork_poly_15ec": {
-   "runs": 78,
+   "runs": 93,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 14,
+    "errors": 16,
     "positive_verified": 0,
     "fail_by_kind": {
-     "no_opportunity": 77,
-     "rpc_denied": 14
+     "no_opportunity": 92,
+     "rpc_denied": 16
     }
    },
    "latest": {
-    "head": 99196739,
+    "head": 99197341,
     "reserves": 6,
     "base_unit": "1000000000000000000",
-    "borrowers": 2,
+    "borrowers": 3,
     "unhealthy_accounts": 0,
     "skipped_accounts": 0,
     "scan": {
-     "fwd": 99196738,
-     "back": 97133653,
+     "fwd": 99197340,
+     "back": 96733653,
      "back_floor": 89193653,
      "chunk": 10000
     },
@@ -15752,34 +15618,34 @@
     "revert_detail": {},
     "native_usd": 0.0,
     "gas_price_gwei": 0.0,
-    "sec": 2.62,
+    "sec": 4.17,
     "error_detail": [
      "logs_back:{\"message\": \"Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io\", \"code\""
     ],
     "last_error": "ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
    },
-   "last_ok": 1797500631,
-   "last_sec": 2.62
+   "last_ok": 1797501533,
+   "last_sec": 4.17
   },
   "fb_moonwell_hold_base": {
-   "runs": 78,
+   "runs": 93,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 7,
+    "opportunities": 8,
     "est_net_usd": 0.0,
     "positive": 0,
     "errors": 6,
     "positive_verified": 0,
     "fail_by_kind": {
-     "no_opportunity": 58,
+     "no_opportunity": 72,
      "rpc_denied": 6,
      "dust_skipped": 49,
-     "model_only": 7
+     "model_only": 8
     }
    },
    "latest": {
-    "head": 71551313,
+    "head": 71555823,
     "markets": 21,
     "markets_skipped": 0,
     "evidence_markets_match": [
@@ -15787,12 +15653,12 @@
      "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
      "0xb682c840b5f4fc58b20769e691a6fa1305a501a2"
     ],
-    "borrowers": 197,
-    "shortfall_accounts": 53,
-    "skipped_accounts": 53,
+    "borrowers": 203,
+    "shortfall_accounts": 52,
+    "skipped_accounts": 52,
     "scan": {
-     "fwd": 71551314,
-     "back": 71061153,
+     "fwd": 71555824,
+     "back": 70971153,
      "back_floor": 70228153
     },
     "capital_usd": 10.0,
@@ -15826,36 +15692,36 @@
     "open_episodes": 0,
     "candidates": [],
     "revert_detail": {},
-    "eth_usd": 1409.37,
-    "gas_price_gwei": 0.006004,
-    "sec": 7.27,
+    "eth_usd": 1407.06,
+    "gas_price_gwei": 0.006,
+    "sec": 10.44,
     "error_detail": [
      "\u62c5\u4fdd\u306e\u5e02\u5834\u306b\u5f15\u304d\u51fa\u305b\u308b\u73fe\u91d1\u304c\u8db3\u308a\u306a\u3044 0xf877acafa28c19b96727966690b2f44d35ad5976"
     ],
     "last_error": "RpcError: {\"code\": -32003, \"message\": \"out of gas: gas required exceeds: 10000000\"}"
    },
-   "last_ok": 1797500638,
-   "last_sec": 7.27
+   "last_ok": 1797501540,
+   "last_sec": 10.44
   },
   "fb_hold_aavefork_gnosis": {
-   "runs": 62,
+   "runs": 77,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 148,
+    "opportunities": 190,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 10,
+    "errors": 18,
     "positive_verified": 0,
     "fail_by_kind": {
-     "sim_revert_protocol": 101,
+     "sim_revert_protocol": 127,
      "no_opportunity": 19,
-     "model_only": 47,
-     "rpc_denied": 10
+     "model_only": 63,
+     "rpc_denied": 18
     }
    },
    "latest": {
-    "head": 49833529,
+    "head": 49833705,
     "reserves": 4,
     "base_unit": "100000000",
     "evidence_assets_listed": [
@@ -15866,7 +15732,7 @@
     "unhealthy_accounts": 145,
     "skipped_accounts": 139,
     "scan": {
-     "fwd": 49833528,
+     "fwd": 49833704,
      "back": 48232815,
      "back_floor": 48232815,
      "chunk": 10000
@@ -15877,7 +15743,7 @@
     "full_capital_usd_now": 0.0,
     "recv_modes": {
      "underlying": 0,
-     "atoken": 47
+     "atoken": 63
     },
     "third_party_liqs": 0,
     "race": {
@@ -15906,28 +15772,28 @@
     "open_episodes": 0,
     "candidates": [
      {
-      "user": "0xe12a24fc8c091db93eb86538f019386ae6429c47",
-      "hf": 0.8977,
+      "user": "0xd325b1dfb97285692b4efbe3fb98f19688cfc3e7",
+      "hf": 0.9701,
       "debt": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
-      "debt_usd": 73360.802291,
-      "block": 49833529,
+      "debt_usd": 137426.146327,
+      "block": 49833705,
       "result": "sim_revert_protocol"
      },
      {
-      "user": "0x97e7634be705079ad6769904b1babd82960df851",
-      "hf": 0.9999,
-      "debt": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
-      "debt_usd": 13752.851178,
-      "block": 49833529,
-      "result": "sim_revert_protocol"
-     },
-     {
-      "user": "0xc432c20250b9c01f7e7b96a521d7b9bfb025c4f5",
-      "hf": 0.941,
+      "user": "0xbc00346212a9eb88b0348922ce919d0bd4d3f4b2",
+      "hf": 0.9674,
       "debt": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
-      "debt_usd": 1630.034152,
-      "block": 49833529,
-      "coll": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+      "debt_usd": 83477.687801,
+      "block": 49833705,
+      "result": "sim_revert_protocol"
+     },
+     {
+      "user": "0x3be7f32e568482bd0c5b842c7ddaf6946636fd86",
+      "hf": 0.951,
+      "debt": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+      "debt_usd": 56219.794026,
+      "block": 49833705,
+      "coll": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
       "mode": "atoken",
       "full": {
        "repay_usd": 0.0,
@@ -15938,43 +15804,59 @@
       "hold_usd": 0.0
      },
      {
-      "user": "0x3656acfd7eabc33cfe9fe9005093ae38feede5d8",
-      "hf": 0.9681,
+      "user": "0x15ed1e0c61ca2fbb98b0ad2f6ed549fe0ee175c7",
+      "hf": 0.9648,
       "debt": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
-      "debt_usd": 1496.455344,
-      "block": 49833529,
-      "result": "sim_revert_protocol"
+      "debt_usd": 56772.483945,
+      "block": 49833705,
+      "coll": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+      "mode": "atoken",
+      "full": {
+       "repay_usd": 0.0,
+       "hold_usd": 0.0
+      },
+      "result": "atoken_only",
+      "repay_usd": 0.0,
+      "hold_usd": 1e-06
      },
      {
-      "user": "0x73266728905263509c4b8ca933fe1b68d808fc57",
-      "hf": 0.9959,
-      "debt": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
-      "debt_usd": 913.284856,
-      "block": 49833529,
-      "result": "sim_revert_protocol"
+      "user": "0x3c63f894b4aefce537d1cfa79d77c86e996fe810",
+      "hf": 0.9221,
+      "debt": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+      "debt_usd": 46060.43243,
+      "block": 49833705,
+      "coll": "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+      "mode": "atoken",
+      "full": {
+       "repay_usd": 0.0,
+       "hold_usd": 0.0
+      },
+      "result": "atoken_only",
+      "repay_usd": 0.0,
+      "hold_usd": 0.0
      }
     ],
     "revert_detail": {
      "underlying:0x5f84237c": 6,
      "atoken:0x672cfed0": 6,
-     "underlying:0x08c379a0": 2,
-     "atoken:0x08c379a0": 2,
-     "underlying:0x4e487b71": 1
+     "underlying:0x4e487b71": 3
     },
     "base_usd": 1.0,
-    "gas_price_gwei": 0.002052,
-    "sec": 14.89,
+    "gas_price_gwei": 0.00686,
+    "sec": 17.75,
     "unsold_hold_usd_now": 0.0,
     "error_detail": [
-     "\u62c5\u4fdd\u305d\u306e\u3082\u306e\u3092\u5f15\u304d\u51fa\u305b\u306a\u3044\uff08aToken \u3067\u3057\u304b\u53d7\u3051\u53d6\u308c\u306a\u3044\uff090xddafbb505ad214d7b80b1f830fccc89b60fb7a83"
+     "\u62c5\u4fdd\u305d\u306e\u3082\u306e\u3092\u5f15\u304d\u51fa\u305b\u306a\u3044\uff08aToken \u3067\u3057\u304b\u53d7\u3051\u53d6\u308c\u306a\u3044\uff090xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+     "\u62c5\u4fdd\u305d\u306e\u3082\u306e\u3092\u5f15\u304d\u51fa\u305b\u306a\u3044\uff08aToken \u3067\u3057\u304b\u53d7\u3051\u53d6\u308c\u306a\u3044\uff090xe91d153e0b41518a2ce8dd3d7944fa863463a97d",
+     "\u62c5\u4fdd\u305d\u306e\u3082\u306e\u3092\u5f15\u304d\u51fa\u305b\u306a\u3044\uff08aToken \u3067\u3057\u304b\u53d7\u3051\u53d6\u308c\u306a\u3044\uff090xe91d153e0b41518a2ce8dd3d7944fa863463a97d"
     ],
-    "last_error": "RpcError: {\"code\": -32003, \"message\": \"out of gas\"}"
+    "last_error": "RpcError: {\"code\": -32000, \"message\": \"out of gas\", \"data\": \"0x\"}"
    },
-   "last_ok": 1797500647,
-   "last_sec": 1.26
+   "last_ok": 1797501549,
+   "last_sec": 1.94
   },
   "fb_liq_trove_eth": {
-   "runs": 62,
+   "runs": 77,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -15984,11 +15866,11 @@
     "errors": 0,
     "positive_verified": 0,
     "fail_by_kind": {
-     "no_opportunity": 62
+     "no_opportunity": 77
     }
    },
    "latest": {
-    "head": 26649239,
+    "head": 26649314,
     "troves": 82,
     "trove_count_onchain": 82,
     "probed_chunks": 1,
@@ -16017,28 +15899,28 @@
     "candidates": [],
     "eth_usd": 0.0,
     "gas_price_gwei": 0.0,
-    "sec": 1.19
+    "sec": 3.19
    },
-   "last_ok": 1797500631,
-   "last_sec": 1.19
+   "last_ok": 1797501533,
+   "last_sec": 3.2
   },
   "fb_hold_comp2_sei": {
-   "runs": 16,
+   "runs": 31,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 1,
+    "errors": 16,
     "positive_verified": 0,
     "fail_by_kind": {
-     "no_opportunity": 16,
-     "rpc_denied": 1
+     "no_opportunity": 31,
+     "rpc_denied": 16
     }
    },
    "latest": {
-    "head": 249268973,
+    "head": 249270889,
     "comptroller": "0x71034bf5ec0fad7aee81a213403c8892f3d8caee",
     "markets": 21,
     "markets_skipped": 0,
@@ -16050,7 +15932,7 @@
     "shortfall_accounts": 0,
     "skipped_accounts": 0,
     "scan": {
-     "fwd": 249268974,
+     "fwd": 249270890,
      "back": 249170062,
      "back_floor": 242767062,
      "chunk": 2000
@@ -16082,26 +15964,26 @@
     "native_usd": 0.0,
     "native_src": "none",
     "gas_price_gwei": 0.0,
-    "sec": 10.7,
+    "sec": 6.57,
     "error_detail": [
      "logs_back:{\"code\": -32000, \"message\": \"state at height 249168069 is unavailable: failed to load state at height 249168069; state s"
     ]
    },
-   "last_ok": 1797500631,
-   "last_sec": 10.7
+   "last_ok": 1797501533,
+   "last_sec": 6.57
   },
   "fb_liq_hyperlend_hyperevm": {
-   "runs": 16,
+   "runs": 31,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 26,
+    "errors": 49,
     "positive_verified": 0,
     "fail_by_kind": {
-     "rpc_denied": 26,
+     "rpc_denied": 49,
      "no_opportunity": 1
     }
    },
@@ -16151,8 +16033,8 @@
     "gas_price_gwei": 0.0,
     "sec": 8.02
    },
-   "last_ok": 1797500631,
-   "last_sec": 4.08
+   "last_ok": 1797501533,
+   "last_sec": 5.0
   }
  }
 }
