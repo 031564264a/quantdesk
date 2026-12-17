@@ -1,4 +1,4 @@
-# STATUS（12-17 15:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-17 16:00 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 5108・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 68・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 21828・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 5223・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 102・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 21870・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-17 15:21 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
-- card 12-17 15:24 openrouter:google claimed liq_aave_fork:aave_auto_avalanche_0xb702
-- card 12-17 15:24 openrouter:google error liq_aave_fork:aave_auto_avalanche_0xb702
+- card 12-17 15:52 openrouter:google error liq_aave_fork:aave_auto_mantle_0x5757b1
+- card 12-17 15:54 openrouter:google claimed liq_aave_fork:aave_auto_avalanche_0xb702
+- card 12-17 15:54 openrouter:google error liq_aave_fork:aave_auto_avalanche_0xb702
 - codex 12-17 14:31  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 7:55 AM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 15:02  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 7:55 AM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-17 15:32  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 7:55 AM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
-- free 12-17 15:24 openrouter:google HTTP 401 
-- free 12-17 15:24 openrouter:google cardfill: HTTP 401 
-- free 12-17 15:25 openrouter:google no_card 
+- free 12-17 15:54 openrouter:google HTTP 401 
+- free 12-17 15:54 openrouter:google cardfill: HTTP 401 
+- free 12-17 15:55 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P55 ログ窓の上限で読めない：cx_eth_liquidator_unwind（2/2 回「log query range must not ex（open 12-16 0）
