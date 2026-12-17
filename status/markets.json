@@ -9023,12 +9023,12 @@
   "kind": "comp2",
   "addr": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
   "native": null,
-  "count_24h": 118,
-  "net_pos_usd": 3.34,
+  "count_24h": 119,
+  "net_pos_usd": 3.45,
   "max_net_usd": 0.96,
   "n_liquidators": 21,
   "slow_share": 0.83,
-  "slow_catchable_net_usd": 2.27,
+  "slow_catchable_net_usd": 2.38,
   "bad_debt": 0,
   "top_liquidators": [
    "0x7094b06e79fb6ed8e228fa27863f79ab704bf99d",
@@ -9339,14 +9339,16 @@
     ]
    },
    "0x3a7a7c390320921dd9ca52505ff2e9226cb701b1": {
-    "n": 1,
+    "n": 2,
     "contract": "0x3a7a7c390320921dd9ca52505ff2e9226cb701b1",
     "selector": "0x06e81289",
     "flash": {
-     "morpho": 1
+     "morpho": 2
     },
     "pools": {
-     "v4:0x498581ff718922c3f8e6a244956af099b2652b2b": 1
+     "v4:0x498581ff718922c3f8e6a244956af099b2652b2b": 1,
+     "v3:0x4c1e404a013bf1917faf2dbf5e5cef3e9bafb5aa": 1,
+     "v3:0x9d14ff91ae2c6e3d1a760542248b6c7f206894b0": 1
     },
     "examples": [
      {
@@ -9367,6 +9369,37 @@
         "in_amt": "16221",
         "out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
         "out_amt": "16221"
+       }
+      ],
+      "kept": {},
+      "selector": "0x06e81289"
+     },
+     {
+      "tx": "0xb272295265a6cc3ccaf19c1d04f3dba3475587f24ca9512716a1bab4bd3fe036",
+      "net_usd": 0.1145,
+      "contract": "0x3a7a7c390320921dd9ca52505ff2e9226cb701b1",
+      "flash": [
+       {
+        "by": "morpho",
+        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0x4c1e404a013bf1917faf2dbf5e5cef3e9bafb5aa",
+        "kind": "v3",
+        "in": "0x4200000000000000000000000000000000000006",
+        "in_amt": "1123133328465287",
+        "out": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "out_amt": "3470"
+       },
+       {
+        "pool": "0x9d14ff91ae2c6e3d1a760542248b6c7f206894b0",
+        "kind": "v3",
+        "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "in_amt": "3470",
+        "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "out_amt": "1523618"
        }
       ],
       "kept": {},
@@ -9520,7 +9553,7 @@
    }
   },
   "price_suspect": 0,
-  "score": 0.148,
+  "score": 0.153,
   "target": false
  },
  {
