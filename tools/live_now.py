@@ -134,8 +134,53 @@ def holdings(eth_usd):
             row["now_usd"] = round(int(h["collateral_amount"]) * price / 10 ** 36 / 1e18 * eth_usd, 4)
         except Exception:  # noqa: BLE001
             pass
+        row.update(token_info(h.get("collateral_token")))
+        row["sell"] = sell_quote(h.get("collateral_token"), int(h.get("collateral_amount") or 0), eth_usd)
         out["held"].append(row)
     return out
+
+
+QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"   # Uniswap v3 の QuoterV2（Base）
+
+
+def _str(hexdata):
+    b = bytes.fromhex(hexdata[2:])
+    if len(b) >= 64:
+        n = int.from_bytes(b[32:64], "big")
+        return b[64:64 + n].decode("utf-8", "ignore")
+    return b.rstrip(b"\0").decode("utf-8", "ignore")
+
+
+def token_info(token):
+    """12-17 15:33：持っている担保のトークン名（symbol・name・decimals）。"""
+    out = {}
+    for k, sig in (("symbol", "0x95d89b41"), ("name", "0x06fdde03")):
+        try:
+            out[k] = _str(_call("base", token, sig))[:40]
+        except Exception:  # noqa: BLE001
+            out[k] = None
+    try:
+        out["decimals"] = int(_call("base", token, "0x313ce567"), 16)
+    except Exception:  # noqa: BLE001
+        out["decimals"] = None
+    return out
+
+
+def sell_quote(token, amount, eth_usd):
+    """今その担保を Uniswap v3 で WETH に売るといくらか（手数料 0.01・0.05・0.3・1% の一番良いもの）。売れなければ None。"""
+    best = None
+    for fee in (100, 500, 3000, 10000):
+        data = ("0xc6a5026a" + token[2:].lower().rjust(64, "0") + WETH_BASE[2:].lower().rjust(64, "0")
+                + hex(amount)[2:].rjust(64, "0") + hex(fee)[2:].rjust(64, "0") + "0" * 64)
+        try:
+            out = int(_call("base", QUOTER_V2, data)[2:66], 16)
+        except Exception:  # noqa: BLE001
+            continue
+        if out and (best is None or out > best[0]):
+            best = (out, fee)
+    if not best:
+        return None
+    return {"weth": best[0] / 1e18, "usd": round(best[0] / 1e18 * eth_usd, 4), "fee": best[1]}
 
 
 def main():
