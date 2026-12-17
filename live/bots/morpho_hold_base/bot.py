@@ -15,6 +15,7 @@
   - ガス代の日ごとの合計 ≤ n_daily_loss_usd。maxFeePerGas ≤ max_gas_gwei.base。停止スイッチ /etc/quantdesk/KILL を送るたびに確認。
   - 送る直前に、同じ取引を本物の残高で eth_call して、担保をオラクル価格で数えた差額 − ガス代 ≥ MIN_NET_USD のときだけ送る。
   - 返済に使うのは WETH だけ（ETH を包む。ガス代のために GAS_RESERVE_ETH は ETH のまま残す）。
+12-17 15:50：今 Uniswap v3 で売っても返済の 9 割以上になる担保だけ取る（SELL_MIN_RATIO）。
 正直な限界：利益は「担保を Morpho のオラクル価格で数えた評価益」。担保を売ると評価より安いことがある（売れないから残っている清算もある）。
   担保は KMS のアドレスに残り、自動では売らない（stats の held に一覧。売るかはオーナーが決める）。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して呼ぶだけ。
@@ -60,6 +61,9 @@ APPROVE_WETH = 10 ** 16    # Morpho への承認（0.01 WETH ≈ 13 ドル。必
 GAS_MAX = 600_000
 L1_FEE_USD = 0.02
 MAX_CANDIDATES = 6
+SELL_MIN_RATIO = 0.90      # 12-17 15:50：今売っても返済の 9 割以上になる担保だけ取る（1 件目が Uniswap に売り先の無い sUSDX だった）
+QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"   # Uniswap v3 の QuoterV2（Base）
+S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 SKIP_SEC = 900
 MC_CHUNK = 150
 BIG = 10 ** 30
@@ -370,6 +374,19 @@ class Bot:
         s, r = decode(["uint256", "uint256"], ret[:64])
         return s, r, data
 
+    def sell_weth(self, token, amount):
+        """担保 amount を今 Uniswap v3 で WETH に売るといくらか（手数料 4 段の一番良いもの）。売り先が無ければ 0。"""
+        if token == WETH:
+            return amount
+        best = 0
+        for fee in (100, 500, 3000, 10000):
+            try:
+                ret = call(QUOTER_V2, S_QUOTE + encode(["(address,address,uint256,uint24,uint160)"], [(token, WETH, amount, fee, 0)]))
+                best = max(best, word_int(ret))
+            except Exception:  # noqa: BLE001
+                continue
+        return best
+
     # --- 送信 ---
     def fees(self):
         base = int(rpc("eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
@@ -449,6 +466,11 @@ class Bot:
             if net < MIN_NET_USD:
                 self.skip[p["key"]] = now + 60
                 self.skip_reason("net_below_min")
+                continue
+            sell = self.sell_weth(mp[1], s)
+            if sell < r * SELL_MIN_RATIO:
+                self.skip[p["key"]] = now + SKIP_SEC
+                self.skip_reason("not_sellable")       # 売り先が無い・薄い担保は持たない（お金が担保に閉じ込められる）
                 continue
             self.s["sim_positive"] += 1
             self.s["last_positive"] = {"user": user, "market": p["key"].split(":")[1][:18], "repay_usd": round(repay_usd, 4),
