@@ -78,6 +78,22 @@ fi
 # 12-16 19:22 オーナー指示：本番への自動展開（liq_flash_l2 の市場に契約をデプロイして再起動）。
 # オーナーが /etc/quantdesk/AUTO_RELEASE を作るまで何もしない。limits.yaml・入金・停止スイッチはオーナーのまま（live/auto_release.py）
 timeout 900 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
+# 12-17 15:06 オーナー指示：承認ファイル /etc/quantdesk/live-approved/morpho_hold_base.json を置いて qd-live-morpho-hold-base を 1 回だけ起動する
+# （live/start_request.json。値は live/requests/morpho_hold_base.md と同じ。起動前に live/gate.py の関門を通る）。
+# AUTO_RELEASE があり停止スイッチが無いときだけ。同じ id は二度と行わない（/var/lib/quantdesk/start_done_<id>）。結果は wiki status/live_start.txt。
+if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R/live/start_request.json ]; then
+  ST_ID=$(/home/ubuntu/qd/bin/python -c "import json;print(json.load(open('$R/live/start_request.json'))['id'])" 2>/dev/null)
+  mkdir -p /var/lib/quantdesk /etc/quantdesk/live-approved
+  if [ -n "$ST_ID" ] && [ ! -f /var/lib/quantdesk/start_done_$ST_ID ] && [ -f $R/live/bots/morpho_hold_base/qd-live-morpho-hold-base.service ]; then
+    touch /var/lib/quantdesk/start_done_$ST_ID
+    { echo "id=$ST_ID at=$(date -u +%FT%TZ)"
+      /home/ubuntu/qd/bin/python -c "import json;print(json.dumps(json.load(open('$R/live/start_request.json'))['approval']))" > /etc/quantdesk/live-approved/morpho_hold_base.json
+      chown root:root /etc/quantdesk/live-approved/morpho_hold_base.json; chmod 644 /etc/quantdesk/live-approved/morpho_hold_base.json
+      cp $R/live/bots/morpho_hold_base/qd-live-morpho-hold-base.service /etc/systemd/system/ && systemctl daemon-reload
+      systemctl enable --now qd-live-morpho-hold-base; sleep 5; systemctl is-active qd-live-morpho-hold-base
+      journalctl -u qd-live-morpho-hold-base -n 5 --no-pager; } > $R/wiki/status/live_start.txt 2>&1
+  fi
+fi
 # 12-17 00:26 オーナー指示：live/bridge_request.json の依頼を 1 回だけ実行する
 # （KMS のアドレスの Base の ETH → 同じアドレスの Arbitrum・Polygon。relay_bridge.py の守り付き）。AUTO_RELEASE があり停止スイッチが無いときだけ。
 # 同じ id は二度と実行しない（/var/lib/quantdesk/bridge_done_<id>）。結果は wiki status/relay_bridge.txt。
