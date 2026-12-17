@@ -1,26 +1,34 @@
 {
- "updated": "2026-12-17 23:45 JST",
+ "updated": "2026-12-18 00:00 JST",
  "switch": true,
  "kill": false,
  "markets": {
   "arbitrum": "live",
   "avalanche": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
   "base": "live",
-  "base@aave_auto_base_0x8f44fd": "daily_cap（今日のデプロイ上限）",
+  "base@aave_auto_base_0x8f44fd": "deployed 0x28ed9c02e70f69d1024a3bc47e9c2db2b2d9153b",
   "bsc": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
   "ethereum": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
   "ethereum@ethereum_lido": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
   "ethereum@spark_ethereum": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
-  "ink": "daily_cap（今日のデプロイ上限）",
-  "optimism": "daily_cap（今日のデプロイ上限）",
-  "optimism@aave_auto_optimism_0x801e0d": "daily_cap（今日のデプロイ上限）",
+  "ink": "estimate_failed：RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane live\"}",
+  "optimism": "estimate_failed：RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane live\"}",
+  "optimism@aave_auto_optimism_0x801e0d": "estimate_failed：RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane live\"}",
   "polygon": "live",
-  "scroll": "daily_cap（今日のデプロイ上限）"
+  "scroll": "estimate_failed：RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane live\"}"
  },
- "deployed": [],
+ "deployed": [
+  {
+   "market": "base@aave_auto_base_0x8f44fd",
+   "contract": "0x28ed9c02e70f69d1024a3bc47e9c2db2b2d9153b",
+   "cost_est_usd": 0.0419,
+   "t": "2026-12-18 00:00 JST"
+  }
+ ],
+ "restarted": "qd-live-liq-flash-l2",
  "morpho": "latest 0xa4c3aedf4b23037a1d86433aeeb38fee29ed3a7d",
  "today": {
-  "deploys": 3,
-  "spent_est_usd": 0.1358
+  "deploys": 1,
+  "spent_est_usd": 0.0419
  }
 }
