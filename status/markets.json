@@ -15074,5 +15074,84 @@
   "price_suspect": 0,
   "score": 0.0,
   "target": false
+ },
+ {
+  "market": "aave_auto_optimism_0x801e0d",
+  "chain": "optimism",
+  "kind": "aave_auto",
+  "addr": "0x801e0dc6383f26e8152fecaafba04f1835583fbf",
+  "native": null,
+  "count_24h": 1,
+  "net_pos_usd": 0.0,
+  "max_net_usd": 0.0,
+  "n_liquidators": 1,
+  "slow_share": 1.0,
+  "slow_catchable_net_usd": 0.0,
+  "bad_debt": 0,
+  "top_liquidators": [
+   "0xcfbef4eb973d659f6ec4f998d28fef365da71974"
+  ],
+  "evidence": [
+   {
+    "tx": "0x462c4969e95f2115ef0637cff0534659ff2f3a22de2f79e99d649b65d7370b99",
+    "block": 160954459,
+    "liquidator": "0xcfbef4eb973d659f6ec4f998d28fef365da71974",
+    "sender": "0xfe836081738af7cc0b7c7e5edc5127a3f62602e1",
+    "user": "0xd695dcd64b3bed0b6bea0ff38c84554c9ec3edb9",
+    "coll": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+    "debt": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+    "debt_amt": "76271",
+    "net_usd": 0.0033,
+    "bucket": ">300s",
+    "market_id": null,
+    "c_coll": null,
+    "route": {
+     "contract": "0xcfbef4eb973d659f6ec4f998d28fef365da71974",
+     "flash": [
+      {
+       "by": "morpho",
+       "lender": "0xce95afbb8ea029495c66020883f87aae8864af92"
+      }
+     ],
+     "swaps": [],
+     "kept": {
+      "0x0b2c639c533813f4aa9d7837caf62653d097ff85": "3433"
+     },
+     "selector": "0xf183befe"
+    }
+   }
+  ],
+  "routes": {
+   "0xcfbef4eb973d659f6ec4f998d28fef365da71974": {
+    "n": 1,
+    "contract": "0xcfbef4eb973d659f6ec4f998d28fef365da71974",
+    "selector": "0xf183befe",
+    "flash": {
+     "morpho": 1
+    },
+    "pools": {},
+    "examples": [
+     {
+      "tx": "0x462c4969e95f2115ef0637cff0534659ff2f3a22de2f79e99d649b65d7370b99",
+      "net_usd": 0.0033,
+      "contract": "0xcfbef4eb973d659f6ec4f998d28fef365da71974",
+      "flash": [
+       {
+        "by": "morpho",
+        "lender": "0xce95afbb8ea029495c66020883f87aae8864af92"
+       }
+      ],
+      "swaps": [],
+      "kept": {
+       "0x0b2c639c533813f4aa9d7837caf62653d097ff85": "3433"
+      },
+      "selector": "0xf183befe"
+     }
+    ]
+   }
+  },
+  "price_suspect": 0,
+  "score": 0.0,
+  "target": false
  }
 ]
