@@ -1,0 +1,9 @@
+# 12-18 Fable（定期の bot 作り。オーナー指示 12-18 05:13「清算だけでなく裁定など自由に」）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：FlashCycleArb。Morpho（手数料なし）のフラッシュローンで借りて、プールを 2〜4 段回って同じ通貨に戻し、返す。
+# 戻りが足りない・利益が 0 か minProfit 未満なら取り消し。利益は借りた通貨のまま、その取引の中で owner へ。受け取ったものを持ち続けない。
+guarantor: flashloan_revert
+entry: arb
+contract: FlashCycleArb
+chains: [base]
+# constructor(owner, morpho) の 2 番目
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb]

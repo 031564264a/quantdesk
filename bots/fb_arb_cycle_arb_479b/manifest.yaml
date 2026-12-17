@@ -1,0 +1,47 @@
+name: fb_arb_cycle_arb_479b
+author: builder/fable-5.2
+type: arbitrage              # 裁定（フラッシュローンで借りてプールを回って同じ通貨に戻す。1 取引、利益不足はリバート）
+template: none               # 型の表に「相手の受領書から輪を覚えて同じ輪を試算する」ものは無い
+chain: arbitrum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: flashloan_revert  # 元手は借りた分だけ。戻りが足りない・利益が 0 か minProfit 未満はリバート（失うのはガス代だけ）
+labels: {type: 裁定, continuity: 常にある, counterpart: active, competition: いる（速さ勝負）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/event_ledger.json（u_event_ledger、12-18 06:05 JST の版）の flash_borrowers：
+  Arbitrum の契約 0x479b2d4c58b9dcc6160bec8a4ace695d356cbf84 が Morpho Blue の FlashLoan の caller として 24 時間で 68 回
+  （Arbitrum の名簿で 2 位）。証拠の取引 0xfd5e12e3ddedb6cf20b95ecd59a12cd4bd8e049b2b58fdcfd66ac01d67ad7e83。
+  同じ契約は notes/earners/arbitrum-0x86bf65cb.md（ds_scout_xvenue_l2_stables、12-15）にも「複数の DEX のプールをまたぐ USDC のスワップ」
+  の呼び出し先として出ている（送信者 0x86bf65cbfc11dc3a6b96cff3504e59b8e7b2a5b0、証拠の取引
+  0x020a25d1e2df2f8a12aa9ddefcb2169f1622d3fcd23ac20dcef062388c1a0cad）。
+  弱いところ：証拠の取引の中身（関数・プール・手取り）は、この作業場からは読めていない。単位がサーバーで受領書を読み、
+  輪になっていて手取りがプラスの取引だけを覚える（earner_stats・earner_verdict に出る）。
+not_duplicate: >
+  atomic_arb_arb1（Arbitrum、決め打ちの 6 通貨・99 プールの模型。465 回で 0 件）・ds_arb_paper_*（模型の見積もり）とは別物：
+  輪は相手が実際に回したものだけ、借り方は相手と同じ Morpho、数えるのは契約の eth_call の戻り値だけ。
+  相手 0x479b2d4c を見る単位は無い（notes/earners のノート 1 つだけ）。
+simulates: >
+  FlashCycleArb.arb(token, amount, route, minProfit)（live/Contract.sol、未デプロイ）を、実行後バイトコードを state override で
+  仮のアドレスに置いて eth_call する。戻り値は借りた通貨で数えた利益。USDC・USDT・USDC.e は 1 ドル、WETH は ETH の価格でドルにし、
+  ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）を引く。ほかの通貨を借りる輪は数えない。
+unverified: >
+  この作業場からはチェーンを読めなかった。相手が輪を回す裁定かどうか、プールが契約の回れる型（Uniswap v3 型・Algebra・Pancake v3・Uniswap v2 型）か、
+  中継が Multicall3 への state override つきの eth_call を通すかは、サーバーの最初の数回で分かる
+  （earner_verdict・earner_stats の unsupported_venue / not_cycle・fail_kind の rpc_denied に出る）。
+expectation:
+  expected: "相手の取引から輪が数個覚えられ、試算は大半が SwapShort（あと数 bps 足りない）。30 秒おきでは相手より遅く、プラスはまれ。"
+  good_signs:
+    - "earner_stats.cycles が 1 以上、earner_verdict が「輪あり」"
+    - "best_gap_bps が小さい（10 bps 以下）回がある、sim_positive_step が 1 以上"
+    - "race_cum.won_race が 1 以上"
+  bad_signs:
+    - "earner_verdict が「輪が 1 つも無い」（相手は裁定でない・対応していないプール）→ 止める"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（速さで負けている）"
+    - "revert_detail が revert_no_data ばかり（プールの型が違う）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "earner_stats.earner_net_usd（相手の手取りの合計）と est_net_usd"
+    - "race_cum の won_race ÷（won_race＋lost_race）、best_gap_bps の分布"
