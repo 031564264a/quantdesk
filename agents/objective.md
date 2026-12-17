@@ -137,7 +137,7 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 | 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | verify 累計 plausible 635／2,879（最新回 checked 0）。follow 136 人・rows 4,599（新規 0） |
 | 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | 漏斗は止まっている（verify・follow とも新規 0）。今は u_liq_missed → 市場の表 → fb_ 単位が本線 |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 本番の送信 1 件（morpho_hold_base、15:15、返済 3.0→担保評価 3.13 ドル・未換金）。その後 414 候補中プラス 16、not_sellable 80・元手不足 15 |
-| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | P60 の後：本番 liq_flash_l2 の sim_revert/ブロック Arb 0.55→0.05・Poly 1.42→0.04。live の断り内訳 arb 223・base 108・poly 86。数え方が途中の空振りも含んでいたので、本当に失敗を返した数だけに直した（P61、中継の再起動で有効） |
+| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 21:30：P61 の数え直しのあと live の本当の断りは 3（arbitrum のみ、空振りは別に 383）。paper の断り 94 のうち hyperevm 85（提供元 1 つ・rps 1）→ 提供元を 1 つ足した（P62）。 |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 5→6（11:20 cx_fantom_thin_recovery：まねる元が価格付き 26 件で −136 ドル）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計。ラベル付け（P44）のあとラベル別の歩留まりで測る |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |

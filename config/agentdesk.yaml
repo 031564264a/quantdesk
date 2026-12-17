@@ -117,3 +117,6 @@ rpc:
     # 2026-12-14 追加（HyperEVM：HyperLend の清算が 90 日でボーナス約 23.5 万ドル。公式の公開 RPC は 1 IP あたり毎分 100 件までなので rps 1）
     # 中継で eth_chainId = 0x3e7（999）が返ることを確かめてから HyperLend を markets.json に足す（notes/earners/hyperevm-0x7a0ea1f7.md）
     - {name: hyperevm_pub0, chains: [hyperevm], url: "https://rpc.hyperliquid.xyz/evm", rps: 1, monthly: 3000000, lanes: [paper, research]}
+    # 2026-12-17 21:30 Opus（P62）：hyperevm は提供元が rps 1 の 1 つだけで断り 85・空振り 312。verify_chains が確かめた pn_hyperliquid（同じ HyperEVM）を hyperevm にも使う。
+    # 次の回：relay_stats の usage に hyperevm_pn1 が出て denied_by paper:hyperevm が減るか。eth_chainId が 0x3e7 でなければこの行を消す。
+    - {name: hyperevm_pn1, chains: [hyperevm], url: "https://hyperliquid-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
