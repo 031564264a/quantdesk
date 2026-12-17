@@ -57,3 +57,24 @@ def test_skim_accumulates_and_finds_profit(tmp_path, monkeypatch):
     out2 = s.step(st)                                                         # 2 回目：新しいブロックが無いので増えない（二重に数えない）
     assert out2["txs_scanned"] == 0 and out2["txs_total"] == 20
     assert json.dumps(st)
+
+
+def test_skips_counted_once_and_missing_block(tmp_path, monkeypatch):
+    calls = {"n": 0}
+
+    def rpc(chain, method, params, timeout=30):
+        if method == "eth_blockNumber":
+            return hex(HEAD + 2)
+        if method == "eth_getBlockByNumber":
+            calls["n"] += 1
+            return None                                   # まだ無いブロック
+        raise AssertionError(method)
+    monkeypatch.setattr(s, "rpc", rpc)
+    monkeypatch.setattr(s, "relay_chains", lambda: ["base"])
+    monkeypatch.setattr(s, "DB", tmp_path / "t.db")
+    monkeypatch.setattr(s, "EXPORT", tmp_path / "e.json")
+    st = {"cur": {"base": HEAD - 500}}
+    for _ in range(3):
+        st["export_at"] = 0
+        out = s.step(st)
+    assert out["errors"] == 0 and st["cur"]["base"] == HEAD - 500 and out["blocks_skipped"] == 0

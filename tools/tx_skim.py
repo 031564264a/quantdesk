@@ -27,7 +27,7 @@ RELAY = RELAY_ROOT + "research/"
 LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "tx_skim"}
 STEP_BUDGET_SEC = 50
-WORKERS = 16
+WORKERS = 48                       # 12-18 08:50：16 本では 1 本が 6 チェーンを順番に読み、Base（2 秒ごと・1 ブロック数百取引）に追いつかなかった
 TARGET_CHAINS = 90                 # 12-18 08:10 オーナー指示「まずは 90 チェーンの全取引」：中継が知っているチェーンのうち、動いている 90 を選ぶ
 MAX_BLOCKS = 120                   # 1 チェーン 1 回に読むブロックの上限。追いつけない分は最新側を優先して飛ばし、飛ばした数を数える（取りこぼし率）
 MIN_PROFIT_USD = 0.0001
@@ -115,6 +115,8 @@ def db():
 def read_block(chain, block):
     """→ (時刻, 取引の一覧 [(tx, from, to, sel, value, receipt)])"""
     blk = rpc(chain, "eth_getBlockByNumber", [hex(block), True])
+    if not blk:
+        raise LookupError("block_not_ready")      # 12-18 08:50：まだ届いていないブロック（Base で 'NoneType' のエラー）→ 次の回に読む
     rcs = {r.get("transactionHash"): r for r in rpc(chain, "eth_getBlockReceipts", [hex(block)], 60) or []}
     out = []
     for t in blk.get("transactions", []):
@@ -155,7 +157,7 @@ def scan_chain(chain, cur, pcache, deadline):
         head = int(rpc(chain, "eth_blockNumber", []), 16) - 2
         c = cur.get(chain) or head - 1
         frm = max(c + 1, head - MAX_BLOCKS + 1)
-        res["skipped"] = max(0, frm - (c + 1))
+        skipped = max(0, frm - (c + 1))
         res["head"] = head
         cand = []
         for b in range(frm, head + 1):
@@ -181,6 +183,8 @@ def scan_chain(chain, cur, pcache, deadline):
                     gas = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
                     cand.append((h, f, to, sel, val, flows, gas, ts, day))
             res["cur"] = b
+            if b == frm:
+                res["skipped"] = skipped      # 12-18 08:50：飛ばした数は、実際に先へ進めた回にだけ数える（失敗の回に同じ隙間を何度も数えていた）
         if cand and lname:
             keys = {f"{lname}:{tk}" for x in cand for tk in x[5]} | {native}
             with LOCK:
@@ -201,6 +205,8 @@ def scan_chain(chain, cur, pcache, deadline):
                     a = res["actors"][(day, f)]
                     a[1] += 1
                     a[2] += net
+    except LookupError:
+        pass
     except Exception as e:  # noqa: BLE001
         res["err"] = str(e)[:160]
     return res
