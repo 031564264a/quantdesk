@@ -1,0 +1,23 @@
+name: cx_morpho_eth_dust_mirror
+mode: paper
+chain: ethereum
+market: morpho_ethereum
+protocol: morpho_blue
+target: '0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb'
+function: 'liquidate((address,address,address,address,uint256),address,uint256,uint256,bytes)'
+evidence_source: u_liq_missed
+liquidator: '0x0869aedc6d553d13af3d217b574e30901b075034'
+interval_sec: 600
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: フラッシュ
+simulation:
+  method: eth_call
+  state_override: true
+  runtime_source: trusted_compiler_deployedBytecode
+  minimum_net_usd: 0.01
+  route: observed_single_v3
+  max_markets: 1
