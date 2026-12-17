@@ -135,6 +135,7 @@ class FakeChain:
         self.borrowed = 90 * 10 ** 6
         self.collateral = E18 // 20
         self.fundable = True
+        self.sellable = True      # Uniswap v3 の見積もり（P59 の「今売れるか」）が返るか
         self.revert = False
         self.api_down = False
         self.sim_calls, self.logs_extra, self.methods = [], [], []
@@ -167,6 +168,10 @@ class FakeChain:
             return encode(["address"], [A(0x9001)])
         if to == A(0x9001) and s == u.S_SLOT0:
             return encode(["uint256"] * 2, [int(math.sqrt(3000e6 / 1e18) * 2 ** 96), 0])
+        if to == u.QUOTER_V2.lower() and s == u.S_QUOTE and self.sellable:
+            tin, tout, amount, _fee, _lim = decode(["(address,address,uint256,uint24,uint160)"], arg)[0]
+            if tin.lower() == self.coll and tout.lower() == self.loan:      # オラクルと同じ値で借入の資産に売れる
+                return encode(["uint256"], [amount * self.PRICE // 10 ** 36])
         raise u.RpcError({"code": 3, "message": "execution reverted"})
 
     def rpc(self, method, params, timeout=20):
@@ -254,6 +259,20 @@ def test_step_counts_capital_limited_hold_once(monkeypatch):
     r3 = u.step(st)
     assert r3["race"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r3["earner_seen"] == 1 and r3["open_episodes"] == 0
     assert r3["won_examples"][0]["their_tx"] == "0x77" and r3["fail_kind"] == {"no_opportunity": 1}
+
+
+
+def test_not_sellable_collateral_is_not_counted(monkeypatch):
+    """P59：試算は通っても、担保に今の売り先が無ければプラスに数えない。"""
+    ch = FakeChain()
+    ch.sellable = False
+    _patch(monkeypatch, ch)
+    r = u.step({})
+    assert r["errors"] == 0, r
+    assert r["fail_kind"] == {"not_sellable": 1} and r["sim_positive_step"] == 0 and r["est_net_usd"] == 0.0 and r["positive"] == 0
+    c = r["candidates"][0]
+    assert c["result"] == "not_sellable" and c["sell_usd"] == 0.0
+    assert not any("send" in m.lower() or "sign" in m.lower() for m in ch.methods)
 
 
 def test_revert_then_lost_race(monkeypatch):
