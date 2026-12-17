@@ -1,3 +1,4 @@
 {
- "fb_liq_moonwell_base": "12-17 00:00 オーナー指示で、paper のプラスを待たずにデプロイしてよい。Opus が確かめた：owner だけが liquidate・rescue を呼べる、コールバックは呼び出し元と実行中の印を確かめる、利益不足・換金不足・清算失敗はリバート、利益はその取引で owner へ。Foundry のテスト 18 本"
+ "fb_liq_moonwell_base": "12-17 00:00 オーナー指示で、paper のプラスを待たずにデプロイしてよい。Opus が確かめた：owner だけが liquidate・rescue を呼べる、コールバックは呼び出し元と実行中の印を確かめる、利益不足・換金不足・清算失敗はリバート、利益はその取引で owner へ。Foundry のテスト 18 本",
+ "fb_liq_aavefork_arb": "2026-12-17 14:55 Opus が live/Contract.sol（AaveForkLiquidator）を確認：liquidate は owner だけ・実行中フラグ、コールバックは呼び元（morpho・vault・pool・いま swap 中のプール）と実行中を確かめる、返済不足（SwapShort）・利益不足（NotEnoughProfit）はリバート、取引の最後に残高を owner へ送り契約に残さない。オーナー指示「もうすぐデプロイして」（14:49）"
 }
