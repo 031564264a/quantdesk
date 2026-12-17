@@ -1,0 +1,54 @@
+name: fb_liq_hyperlend_hyperevm
+author: builder/fable-5.2
+type: liquidation            # 清算（HyperLend＝Aave v3 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork は liq_flash_l2（プール自身のフラッシュ＋ルーター）用。相手と同じ Morpho のフラッシュ＋プール直の換金は型に無い
+chain: hyperevm
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: たまに, counterpart: active, competition: いる（2 者・同じブロック）, capital: フラッシュ}
+earner_evidence: >
+  wiki status/markets.json（u_liq_missed、12-17 の 24 時間）の hyperlend_hyperevm：
+  プール 0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b、清算 2 件・清算者 2 人・プラスの合計 283.12 ドル・遅くても取れた割合 0（どちらも同じブロック）。
+  (1) 清算人 0xe2d4f0d56a7c87f5a5d4e22195a680032d9ee07b（送信者 0x84d5e280903e639a2886efc88403c93267916071、
+  契約 0x7a0ea1f770eef7e6e4d1233a76db16f797c872b5、関数 0x9038624a）：
+  Morpho 0x68e37de8d93d3496ae143f2e900490f6280c57cd のフラッシュローン → liquidationCall（担保 0x9fdbda0a5e284c32744d2f17ee5c74b284993463・
+  借入 0xb88339cb7199b77e23db6e890353e22632ba630f、返済 1573.649671）→ 集中流動性のプール 0x10e8c38bf10f80316603011444d9a1ddc45781f5・
+  0xe7aea6b7d997016d4fbbbae0cf0ab4d02bca087e・0xa4abf3edc4c470675c2dfd01b7e23a81a89cf24e で換金。純益 +283.11 ドル・同じブロック。
+  証拠の取引 0xf1ee11ded1ed937542b1b79e2bdb27682b5c7d8b65c5c53a7255804ebc4febd3（ブロック 54064689）。
+  notes/earners/2026-12-17-hyperevm-hyperlend-0xe2d4f0d5.md・notes/earners/hyperevm-0x7a0ea1f7.md。
+  (2) 清算人 0x372f85418ef5afeb82918a56ed5627c21df3c244（関数 0xe64fa80b、フラッシュ無し、プール 0x1adb022127b150559acd3aa8b02809cc001aae07）：+0.0033 ドル。
+  証拠の取引 0xbaca83ecec816d1b831ddbdaee6977be276f586010802f360c9267ba7a923b11。
+  数字はサーバーの測定。この作業場からはチェーンを読めていない。u_earner_verify の plausible_evented には入っていない。
+not_duplicate: >
+  HyperLend の清算を試算する単位は無い。ds_scout_liq_hyper_world は観察だけ、u_liq_missed は取られた清算を数えるだけ、
+  本番の liq_flash_l2 の targets に hyperevm は無い。fb_liq_aavefork_* は Arbitrum・Polygon の別のプール。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。貸し手は Morpho（src 0）→ プール自身（src 2）。
+  換金のプールは、相手の証拠のプールの factory()・token0()・token1()・fee() をオンチェーンで読んで決める。
+  戻り値の利益を HyperLend のオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。サーバーの最初の回で分かること：
+  中継の hyperevm（公開ノード 1 本）が state override 付きの eth_call・eth_getLogs の 1,000 ブロック幅・Multicall3 を通すか、
+  オラクルの目盛りが 8 桁（ドル建て）か、WHYPE の価格がオラクルにあるか、相手のプールが Uniswap v3 と同じ swap とコールバックの形か
+  （違えば sim_revert_protocol）、Morpho に借入の資産の残高があるか。担保・借入のトークンの名前は確かめていない。
+  相手は担保を 3 つのプールに分けて売っている。この契約は 1 段につきプール 1 つなので、大きい清算では換金の滑りで負ける。
+expectation:
+  expected: "清算は 1 日 数件。大きい 1 件（数百ドル）は相手が同じブロックで取るので、60 秒おきでは lost_race が大半のはず。それを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_assets_listed に 3 つ、venue_factories が 1 つ以上、evidence_pools_found に相手のプールが出る"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad・price_unreliable（プール・オラクルが読めない）"
+    - "rpc_denied・rpc_range が毎回（公開ノードが断る。ログが読めず借り手が増えない）"
+    - "sim_revert_protocol ばかり（state override が通らない・取引所の形が違う）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
