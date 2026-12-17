@@ -334,6 +334,9 @@ class Chain(threading.Thread):
             self.s.setdefault(k, 0)
         self.s.setdefault("sim_best_net_usd", None)
         self.users, self.watch, self.tried = set(), [], {}
+        # P60（12-17 18:40 Opus）：試算が全部落ちた借り手は 30 秒ごとに最大 48 回の eth_call を繰り返していた
+        # （Arbitrum 16,720・Polygon 28,215 回、sim_ok 0、live レーンの容量切れ 671 回）。落ちるたびに待ちを倍（30 秒→最大 1 時間）。
+        self.wait = {}
         self.back = self.fwd = None
         self.graph_state, self.graph_last = "", ""
         self.last_full = 0
@@ -536,7 +539,10 @@ class Chain(threading.Thread):
         self.s["candidates"] += 1
         best = self.simulate(user)
         if best is None:
+            self.wait[user] = min(self.wait.get(user, 30) * 2, 3600)
+            self.s["backoff_users"] = sum(1 for v in self.wait.values() if v > 30)
             return
+        self.wait.pop(user, None)
         self.s["sim_ok"] += 1
         native = self.native_usd()
         base, max_fee, tip = self.gas_quote()
@@ -637,7 +643,7 @@ class Chain(threading.Thread):
                             if not ok:
                                 continue
                             hf = decode(["uint256"] * 6, b[:192])[5]
-                            if hf < 10 ** 18 and now - self.tried.get(u, 0) > 30:
+                            if hf < 10 ** 18 and now - self.tried.get(u, 0) > self.wait.get(u, 30):
                                 self.tried[u] = now
                                 try:
                                     self.handle(u, head)

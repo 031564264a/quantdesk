@@ -131,13 +131,13 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-16 05:20） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-17 18:40） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | 53 チェーン設定。hits_24h 4,683→4,727 |
-| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | follow 追跡 203→205 人（unproven 125・no_edge 76・copyable 4→4＝sonic-0x63b7028a・bsc-0xb5a0ff46・optimism-0x3326bd37・hemi-0xe54d5ed3）。verify 最新回 30 件：plausible 0・thin 14・unverified 14 |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | rows 6,033→6,194。Codex は 04:53 から ChatGPT の利用上限で停止、DeepSeek は 21:31 から止まったまま（文脈超過）＝作り手 0（P58） |
-| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 清算の cx_ 4 本：scroll は address 無し filter を Opus が直接修正（04:20）。ink は別のエラー（str.get）に変わった |
-| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | いちばんの差：Morpho Base の取り残し 15.2 ドル/日 に対し liq_morpho_base は sim_ok 0（SwapShort 最多）→ 04:20 copy_route（P50）。05:20 他人の清算が 1 時間 0 件しか見えず（liqs_seen 8→8）→ ログ読みを 60 ブロック手前まで（P54） |
+| 約90チェーン・1日約1.8億取引を機械的に見る | u_scout_tx_earners の chains・blocks_scanned/日 | scout は 12-16 14:25 から止め（入金・借入が混ざる）。hits_24h 4,052（最新回の profitable 0）。清算の取り残しは u_liq_missed が 29 市場 |
+| 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | verify 累計 plausible 635／2,879（最新回 checked 0）。follow 136 人・rows 4,599（新規 0） |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | 漏斗は止まっている（verify・follow とも新規 0）。今は u_liq_missed → 市場の表 → fb_ 単位が本線 |
+| 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 本番の送信 1 件（morpho_hold_base、15:15、返済 3.0→担保評価 3.13 ドル・未換金）。その後 414 候補中プラス 16、not_sellable 80・元手不足 15 |
+| 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | いちばんの差：本番 liq_flash_l2 が Arbitrum・Polygon で候補 6,208 件・sim_ok 0 のまま試算 44,935 回、live レーンの容量切れ 671 回・Arbitrum 停止 → 18:40 失敗した借り手の待ちを倍に（P60） |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 5→6（11:20 cx_fantom_thin_recovery：まねる元が価格付き 26 件で −136 ドル）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計。ラベル付け（P44）のあとラベル別の歩留まりで測る |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |
