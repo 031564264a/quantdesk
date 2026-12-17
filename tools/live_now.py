@@ -137,6 +137,7 @@ def holdings(eth_usd):
         row.update(token_info(h.get("collateral_token")))
         row["sell"] = sell_quote(h.get("collateral_token"), int(h.get("collateral_amount") or 0), eth_usd)
         row["vault"] = vault_info(h.get("collateral_token"))
+        row["dex_pools"] = dex_pools(h.get("collateral_token"))
         v = row["vault"]
         if row["sell"] is None and v.get("asset_symbol") in ("USDC", "USDbC", "DAI", "USDT") and str(v.get("convert_to_assets", "")).isdigit():
             # 12-17 16:05：Uniswap に売り先が無いとき、金庫の換算（convertToAssets）でのドル額を出す（オラクルの評価と大きく違うことがある）
@@ -183,6 +184,33 @@ def vault_info(token):
     return out
 
 
+def dex_pools(token):
+    """12-17 16:46 オーナー「償還や DEX できないの？」：Base の主な DEX に、担保と USDC・WETH の組のプールがあるか。"""
+    w = lambda a: a[2:].lower().rjust(64, "0")   # noqa: E731
+    found = []
+    for q in (USDC_BASE, WETH_BASE):
+        tries = [("aerodrome_v2_volatile", "0x420DD381b31aEf6683db6B902084cB0FFECe40Da", "0x79bc57d5" + w(token) + w(q) + "0" * 64),
+                 ("aerodrome_v2_stable", "0x420DD381b31aEf6683db6B902084cB0FFECe40Da", "0x79bc57d5" + w(token) + w(q) + "0" * 63 + "1"),
+                 ("uniswap_v2", "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6", "0xe6a43905" + w(token) + w(q))]
+        tries += [(f"slipstream_ts{ts}", "0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A", "0x28af8d0b" + w(token) + w(q) + hex(ts)[2:].rjust(64, "0"))
+                  for ts in (1, 50, 100, 200)]
+        tries += [(f"uniswap_v3_{fee}", "0x33128a8fC17869897dcE68Ed026d694621f6FDfD", "0x1698ee82" + w(token) + w(q) + hex(fee)[2:].rjust(64, "0"))
+                  for fee in (100, 500, 3000, 10000)]
+        for name, fac, data in tries:
+            try:
+                pool = "0x" + _call("base", fac, data)[-40:]
+            except Exception:  # noqa: BLE001
+                continue
+            if int(pool, 16):
+                try:
+                    tb = int(_call("base", token, "0x70a08231" + w(pool)), 16)
+                except Exception:  # noqa: BLE001
+                    tb = None
+                found.append({"dex": name, "quote": "USDC" if q == USDC_BASE else "WETH", "pool": pool, "token_in_pool": str(tb)})
+    return found
+
+
+USDC_BASE = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
 QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"   # Uniswap v3 の QuoterV2（Base）
 
 
