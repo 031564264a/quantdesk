@@ -1,4 +1,4 @@
-# linea 0x2ac721a69082d753db54e3229d82df7619fd1a03（scout: ds_scout_forensics_linea、2026-12-17 17:15 JST 更新）
+# linea 0x2ac721a69082d753db54e3229d82df7619fd1a03（scout: ds_scout_forensics_linea、2026-12-17 17:30 JST 更新）
 
 - 手口：swap/arb 系 tx の呼び出し先トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x00000000 → 呼び出し先 0x2ac721a69082d753db54e3229d82df7619fd1a03。実測 2 件・窓 57 ブロック（約 9.4 分）の標本（呼び出し先 0x2ac721a69082d753db54e3229d82df7619fd1a03）
 - 直近24時間：308 回、推定利益 6.4799 ドル、平均ガス代 0.017612 ドル
