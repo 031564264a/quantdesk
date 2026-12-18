@@ -1,5 +1,5 @@
 """fb_liq_silo1_base：Base の Silo v1（silo 0x839aa8b0641b77db2c9effec724dd2df46290fa2）の清算を、
-本物の silo の flashLiquidate の eth_call ＋ Uniswap v3 の見積もりの eth_call で試算する paper の単位。
+本物の silo の flashLiquidate の eth_call（相手と同じ「元手なし・1 取引」の形）で試算する paper の単位。
 
 作り手：Fable（2026-12-18、定期の bot 作り）。実資金なし・送信なし・鍵なし。本番用の契約は無い（paper のみ。依頼も出さない）。
 まねた相手（notes/earners/base-0x4ced7cf3.md。数字はサーバーが中継で読んだ RPC の答え fb-20261218-1645-peapods-base-pair65 の取引の要約）：
@@ -21,13 +21,15 @@
      本物の silo の flashLiquidate([借り手], "") を eth_call する。戻り値の receivedCollaterals が、清算で実際に受け取る担保の量。
      借り手が健全に戻らなければ silo が取り消すので、通った＝この清算は成立する。
   5. 受け取る担保を Uniswap v3 の QuoterV2 の eth_call で借金の通貨に替えた量（同じ通貨はそのまま）− 返す額 ＝ 利益（借金の通貨で数える。
-     オラクルの評価額では数えない）。ガス代（eth_estimateGas ＋ 換金の分 × gasPrice ＋ L1 の分）を引いてプラスなら sim_positive_step に数える
-     （同じ借り手の同じ機会は 1 回だけ）。
+     オラクルの評価額では数えない）。ガス代（eth_estimateGas × gasPrice ＋ L1 の分）を引く。
+  5b. プラスなら仕上げに、相手と同じ「元手なしの 1 取引の形」を 1 回の eth_call で通す：仮の呼び手にはコードだけを置き（残高は置かない）、
+     コールバックの中で 担保を Uniswap v3 の SwapRouter02 で売る → repayFor で返す → 借金の通貨の残りが下限（試算の利益の 98% と
+     ガス代の 1.5 倍の大きい方）未満なら取り消す。これが通ったときだけ sim_positive_step に数える（同じ借り手の同じ機会は 1 回だけ）。
   6. 他人の清算（Liquidate）と見比べて、先に見つけていたか（won_race / lost_race / unknown）を記録する。
-正直な限界：試算は 2 段（清算の eth_call と、換金の見積もりの eth_call）で、相手のように 1 つの契約の 1 取引にはなっていない
-  （この作業場に solc が無く、契約の実行後バイトコードを作れなかった）。換金の見積もりは清算の前の状態のプールに対するもので、
-  清算はプールに触らないので同じ値になるはず。返す額は借金の持分から計算した値に 0.05% の余裕を足したもの。
-  本番にするには、コールバックで換金まで行う契約（相手と同じ形）を書いてコンパイルし、同じ取引の試算に置き換える（次の回）。
+正直な限界：仮の呼び手のコードは Solidity の契約ではなく、借り手ごとに Python で組む手組みの命令列（この作業場に solc が無い）。
+  相手も清算ごとに使い捨ての契約を作っているので形は同じだが、本番用の契約（live フォルダ）はまだ無く、依頼も出さない。
+  利益の額は見積もり（QuoterV2）の値で、1 取引の形は「その 98% 以上が残る」ことを確かめている。返す額は持分から計算＋0.05%。
+  本番にするには、同じ手順の Solidity の契約を書いてコンパイルし、試算をそれに置き換える（次の回）。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。
 読むのは確定したログといまの状態だけ。自己完結（他の bot を import しない）。試算の骨組みは fb_liq_euler_arb_0a1e・fb_moonwell_hold_base の写し。
 """
@@ -53,6 +55,7 @@ SEED_USERS = ("0xd59051c200125311c5db5b6e7dc79c8243634289",)   # 相手が清算
 WETH = "0x4200000000000000000000000000000000000006"
 STABLES = ("0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca")   # USDC・USDbC（1 ドルとして数える）
 QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"   # Uniswap v3 QuoterV2（Base。fb_morpho_hold_base と同じ）
+ROUTER = "0x2626664c2603336e57b271c5c0b26f421741e481"      # Uniswap v3 SwapRouter02（Base）。exactInputSingle は期限なしの 7 項目
 V3_FEES = (500, 100, 3000, 10000)
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 PRICE_URL = "https://coins.llama.fi/prices/current/coingecko:ethereum"
@@ -110,6 +113,7 @@ S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_DECIMALS = sel("decimals()")
 S_BALANCE = sel("balanceOf(address)")
 S_SUPPLY = sel("totalSupply()")
+S_SWAP = sel("exactInputSingle((address,address,uint24,address,uint256,uint256,uint160))")
 S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 E_STRING = "0x08c379a0"
 REVERT_NAMES = {"0x" + sel("UserIsSolvent()").hex(): "UserIsSolvent", "0x" + sel("NotSolvent()").hex(): "NotSolvent"}
@@ -204,18 +208,28 @@ def classify_revert(e):
 
 # ---------- 試算する取引 ----------
 
-def receiver_code(silo, user, debt_tokens):
-    """仮の呼び手に置く実行コード（手で組んだ EVM の命令列）。どんな呼び出し（＝silo からのコールバック）でも、借金の通貨ごとに
-    token.approve(silo, 最大) と silo.repayFor(token, user, 最大) を呼び、repayFor が失敗したら取り消す。換金はしない（残高は override で置く）。"""
+def receiver_code(silo, user, debt_tokens, swaps=(), min_profit=0):
+    """仮の呼び手に置く実行コード（手で組んだ EVM の命令列）。どんな呼び出し（＝silo からのコールバック）でも、順に：
+    swaps の (担保, 受け取る通貨, 手数料, 量) ごとに 担保.approve(ROUTER, 最大) と ROUTER.exactInputSingle（受け取りは自分）、
+    借金の通貨ごとに token.approve(silo, 最大) と silo.repayFor(token, user, 最大)、
+    min_profit > 0 なら最後に 借金の通貨の自分の残高 < min_profit で取り消す。換金か repayFor が失敗しても取り消す。"""
     a20 = lambda a: bytes.fromhex(a[2:].rjust(40, "0"))  # noqa: E731
     head = lambda s: b"\x63" + s + bytes.fromhex("60e01b600052")              # mem[0:32] = selector << 224
     put = lambda a, off: b"\x73" + a20(a) + bytes([0x60, off, 0x52])          # mem[off:off+32] = address
+    put_int = lambda v, off: b"\x7f" + v.to_bytes(32, "big") + bytes([0x60, off, 0x52])   # noqa: E731
     put_max = lambda off: bytes([0x60, 0x00, 0x19, 0x60, off, 0x52])          # mem[off:off+32] = 2^256-1
     do_call = lambda to, size: bytes([0x60, 0, 0x60, 0, 0x60, size, 0x60, 0, 0x60, 0, 0x73]) + a20(to) + b"\x5a\xf1"   # noqa: E731
-    blocks = []
+    approve = lambda token, spender: head(S_APPROVE) + put(spender, 0x04) + put_max(0x24) + do_call(token, 0x44) + b"\x50"   # noqa: E731
+    blocks = []          # 各ブロックの終わりは「スタックの先頭が 0 でなければ取り消しへ飛ぶ」
+    for tin, tout, fee, amount in swaps:
+        blocks.append(approve(tin, ROUTER) + head(S_SWAP) + put(tin, 0x04) + put(tout, 0x24) + put_int(fee, 0x44) + put(DRY_RECV, 0x64)
+                      + put_int(amount, 0x84) + put_int(0, 0xa4) + put_int(0, 0xc4) + do_call(ROUTER, 0xe4) + b"\x15")
     for t in debt_tokens:
-        blocks.append(head(S_APPROVE) + put(silo, 0x04) + put_max(0x24) + do_call(t, 0x44) + b"\x50"
-                      + head(S_REPAY_FOR) + put(t, 0x04) + put(user, 0x24) + put_max(0x44) + do_call(silo, 0x64) + b"\x15")
+        blocks.append(approve(t, silo) + head(S_REPAY_FOR) + put(t, 0x04) + put(user, 0x24) + put_max(0x44) + do_call(silo, 0x64) + b"\x15")
+    if min_profit > 0:
+        # staticcall 借金の通貨.balanceOf(自分) → mem[0:32]。残高 < min_profit なら 1
+        blocks.append(head(S_BALANCE) + put(DRY_RECV, 0x04) + bytes([0x60, 0x20, 0x60, 0, 0x60, 0x24, 0x60, 0, 0x73]) + a20(debt_tokens[0])
+                      + b"\x5a\xfa\x50" + b"\x7f" + min_profit.to_bytes(32, "big") + bytes([0x60, 0, 0x51, 0x10]))
     body_len = sum(len(b) + 4 for b in blocks)        # 各ブロックのあとに PUSH2 dest JUMPI（4 バイト）
     dest = body_len + 1                               # STOP の次（JUMPDEST）
     code = b"".join(b + b"\x61" + dest.to_bytes(2, "big") + b"\x57" for b in blocks)
@@ -247,6 +261,22 @@ def sim_override(user, debt_tokens):
     return ov
 
 
+def atomic_override(user, debt, swaps, min_profit):
+    """元手なしの 1 取引の形：仮の呼び手に置くのはコードだけ（残高は置かない）。受け取った担保を売って返し、残りが min_profit 未満なら取り消す。"""
+    return {DRY_RECV: {"code": "0x" + receiver_code(SILO, user, [debt], swaps, min_profit).hex()}}
+
+
+def simulate_atomic(user, debt, swaps, min_profit):
+    """相手と同じ形（担保を受け取る → 売る → 返す → 利益が足りなければ取り消す）を 1 回の eth_call で通す。通らなければ RpcError。"""
+    call(SILO, flash_data(user), frm=DRY_RECV, override=atomic_override(user, debt, swaps, min_profit), gas=SIM_GAS)
+
+
+def min_profit_for(profit, cost_usd, px, decimals):
+    """取り消しの下限（借金の通貨の量）：試算の利益の 98% と、ガス代の 1.5 倍の大きい方。試算の利益は超えない。0 にはしない。"""
+    gas_units = int(cost_usd * 1.5 / px * 10 ** decimals) if px > 0 else 0
+    return max(1, min(profit, max(profit * 98 // 100, gas_units)))
+
+
 def flash_data(user):
     """相手が呼んだのと同じ関数：flashLiquidate([借り手], 空のデータ)。"""
     return S_FLASH + encode(["address[]", "bytes"], [[user], b""])
@@ -263,12 +293,17 @@ def simulate(user, debt_tokens):
     return got
 
 
-def gas_of(user, debt_tokens, swaps):
+def gas_of(user, debt, swaps):
+    """元手なしの 1 取引の形のガス。見積もれなければ、返すだけの形の見積もり＋換金の分、それも駄目なら決めた値。"""
     tx = {"from": DRY_RECV, "to": SILO, "data": "0x" + flash_data(user).hex()}
     try:
-        return int(rpc("eth_estimateGas", [tx, "latest", sim_override(user, debt_tokens)]), 16) + SWAP_GAS * swaps, "estimate"
+        return int(rpc("eth_estimateGas", [tx, "latest", atomic_override(user, debt, swaps, 0)]), 16), "estimate"
     except Exception:  # noqa: BLE001
-        return GAS_FALLBACK + SWAP_GAS * swaps, "fallback"
+        pass
+    try:
+        return int(rpc("eth_estimateGas", [tx, "latest", sim_override(user, [debt])]), 16) + SWAP_GAS * len(swaps), "estimate_repay_only"
+    except Exception:  # noqa: BLE001
+        return GAS_FALLBACK + SWAP_GAS * len(swaps), "fallback"
 
 
 def quote_single(token_in, token_out, amount):
@@ -286,17 +321,17 @@ def quote_single(token_in, token_out, amount):
 
 
 def sell_quote(coll, debt, amount):
-    """担保 → 借金の通貨の見積もり。直、無ければ WETH 経由の 2 段。→ (受け取り, 道の説明, 換金の回数)"""
+    """担保 → 借金の通貨の見積もり。直、無ければ WETH 経由の 2 段。→ (受け取り, 道の説明, 換金の一覧 [(入れる通貨, 出る通貨, 手数料, 量)])"""
     if coll.lower() == debt.lower():
-        return amount, "same", 0
+        return amount, "same", []
     out, fee = quote_single(coll, debt, amount)
-    best = (out, "v3:%d" % fee, 1) if out else (0, "no_pool", 0)
+    best = (out, "v3:%d" % fee, [(coll, debt, fee, amount)]) if out else (0, "no_pool", [])
     if WETH not in (coll.lower(), debt.lower()):
         mid, f1 = quote_single(coll, WETH, amount)
         if mid:
             out2, f2 = quote_single(WETH, debt, mid)
             if out2 > best[0]:
-                best = (out2, "v3:%d>weth>v3:%d" % (f1, f2), 2)
+                best = (out2, "v3:%d>weth>v3:%d" % (f1, f2), [(coll, WETH, f1, amount), (WETH, debt, f2, mid)])
     return best
 
 
@@ -538,17 +573,17 @@ def evaluate(state, info, user, eth_usd, gas_price, res, revert_detail, now):
         fail(res, kind, None if kind.startswith("sim_") else "simulate:" + str(e)[:120])
         revert_detail[name] = revert_detail.get(name, 0) + 1
         return dict(c, result=name), None, SKIP_FAIL_SEC
-    out, paths, swaps, unsold = 0, [], 0, []
+    out, paths, swaps, unsold = 0, [], [], []
     for coll, amt in got.items():
-        o, path, n = sell_quote(coll, debt, amt)
+        o, path, hops = sell_quote(coll, debt, amt)
         if o <= 0:
             unsold.append(coll)       # 売れない担保は利益に数えない（手元に残る形は本番にしない）
             continue
         out += o
-        swaps += n
+        swaps += hops
         paths.append(path)
     profit = out - repay
-    gas, gas_src = gas_of(user, [debt], swaps)
+    gas, gas_src = gas_of(user, debt, swaps)
     p_usd, cost, net = net_usd(profit, dec, px, gas, gas_price, eth_usd)
     c.update({"result": "sim_ok", "received": {k: str(v) for k, v in got.items()}, "paths": paths, "unsold": unsold,
               "sell_out": str(out), "profit": str(profit), "profit_usd": round(p_usd, 6), "gas": gas, "gas_src": gas_src,
@@ -559,6 +594,18 @@ def evaluate(state, info, user, eth_usd, gas_price, res, revert_detail, now):
     if net <= 0:
         fail(res, "sim_negative")
         return c, None, SKIP_FAIL_SEC
+    # 仕上げ：元手なしの 1 取引の形（受け取る → 売る → 返す → 残りが下限未満なら取り消す）が 1 回の eth_call で通るか
+    floor = min_profit_for(profit, cost, px, dec)
+    c["min_profit"] = str(floor)
+    try:
+        simulate_atomic(user, debt, swaps, floor)
+    except Exception as e:  # noqa: BLE001
+        kind, name = classify_revert(e)
+        kind = "sim_revert_swap" if kind == "sim_revert_protocol" else kind
+        fail(res, kind, None if kind.startswith("sim_") else "atomic:" + str(e)[:120])
+        revert_detail["atomic:" + name] = revert_detail.get("atomic:" + name, 0) + 1
+        return dict(c, result="atomic_revert:" + name), None, SKIP_FAIL_SEC
+    c["result"] = "atomic_ok"
     return c, net, 0
 
 
@@ -617,7 +664,7 @@ def _step(state, res):
                  "chunk": state.get("chunk", LOG_CHUNK)},
         "third_party_liqs": third, "old_liqs_seen": state.get("old_liqs", 0), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:], "sim_positive_now": positive_now, "open_episodes": len(eps),
-        "candidates": cands[:5], "revert_detail": revert_detail, "sim_kind": "two_step（flashLiquidate の eth_call ＋ QuoterV2 の eth_call）",
+        "candidates": cands[:5], "revert_detail": revert_detail, "sim_kind": "見積もり（flashLiquidate＋QuoterV2）のあと、元手なしの 1 取引の形を 1 回の eth_call で通す",
         "eth_usd": round(eth_usd, 2), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 

@@ -40,7 +40,7 @@ def T(a):
 
 
 def run_evm(code, on_call):
-    """使っている命令だけの EVM。→ "stop" か "revert"。on_call(to, data) → 成否。"""
+    """使っている命令だけの EVM。→ "stop" か "revert"。on_call(to, data) → 成否（読み取りの呼び出しには bytes を返す）。"""
     stack, mem, pc = [], bytearray(512), 0
     while True:
         op = code[pc]
@@ -68,6 +68,19 @@ def run_evm(code, on_call):
             _gas, to, value, aoff, asz, _roff, _rsz = [stack.pop() for _ in range(7)]
             assert value == 0
             stack.append(1 if on_call("0x%040x" % to, bytes(mem[aoff:aoff + asz])) else 0)
+        elif op == 0xfa:
+            _gas, to, aoff, asz, roff, rsz = [stack.pop() for _ in range(6)]
+            ret = on_call("0x%040x" % to, bytes(mem[aoff:aoff + asz]))
+            ok = isinstance(ret, bytes)
+            if ok:
+                mem[roff:roff + rsz] = ret[:rsz]
+            stack.append(1 if ok else 0)
+        elif op == 0x51:
+            off = stack.pop()
+            stack.append(int.from_bytes(mem[off:off + 32], "big"))
+        elif op == 0x10:
+            a, b = stack.pop(), stack.pop()
+            stack.append(1 if a < b else 0)
         elif op == 0x50:
             stack.pop()
         elif op == 0x15:
@@ -149,6 +162,24 @@ def test_receiver_code_calls_approve_then_repay_for():
         # repayFor が失敗したら取り消す（approve の失敗は無視する）
         assert run_evm(code, lambda to, d: to != u.SILO) == "revert"
         assert run_evm(code, lambda to, d: to == u.SILO) == "stop"
+    # 元手なしの形：担保.approve(ROUTER) → ROUTER.exactInputSingle → 借金の通貨.approve(silo) → repayFor → 残高 < 下限なら取り消す
+    code = u.receiver_code(u.SILO, user, [USDC], [(u.WETH, USDC, 500, 7 * E18)], 100 * E6)
+    for bal, want_end in ((100 * E6, "stop"), (100 * E6 - 1, "revert")):
+        calls = []
+
+        def on_call(to, d):
+            calls.append((to, d))
+            return encode(["uint256"], [bal]) if d[:4] == u.S_BALANCE else True
+        assert run_evm(code, on_call) == want_end
+        assert calls == [
+            (u.WETH, u.S_APPROVE + encode(["address", "uint256"], [u.ROUTER, MAXU])),
+            (u.ROUTER, u.S_SWAP + encode(["(address,address,uint24,address,uint256,uint256,uint160)"],
+                                         [(u.WETH, USDC, 500, u.DRY_RECV, 7 * E18, 0, 0)])),
+            (USDC, u.S_APPROVE + encode(["address", "uint256"], [u.SILO, MAXU])),
+            (u.SILO, u.S_REPAY_FOR + encode(["address", "address", "uint256"], [USDC, user, MAXU])),
+            (USDC, u.S_BALANCE + encode(["address"], [u.DRY_RECV]))]
+    assert run_evm(code, lambda to, d: to != u.ROUTER) == "revert"          # 換金が失敗したら取り消す
+    assert u.S_SWAP.hex() == "04e45aaf"
 
 
 def test_money_math():
@@ -162,6 +193,11 @@ def test_money_math():
     # 残高の override：仮の呼び手の mapping の slot を一通り
     ov = u.funds_override([USDC])
     assert set(ov) == {USDC} and len(ov[USDC]["stateDiff"]) == len(u.SLOTS)
+    # 取り消しの下限：試算の利益の 98% とガス代の 1.5 倍の大きい方。試算の利益は超えない。0 にはしない
+    assert u.min_profit_for(1_000_000, 0.028, 1.0, 6) == 980_000 and u.min_profit_for(42_500, 0.028, 1.0, 6) == 42_000
+    assert u.min_profit_for(30_000, 0.028, 1.0, 6) == 30_000 and u.min_profit_for(0, 0.028, 1.0, 6) == 1
+    ao = u.atomic_override(A(0x71), USDC, [(u.WETH, USDC, 500, 5)], 9)
+    assert set(ao) == {u.DRY_RECV} and ao[u.DRY_RECV]["code"] == "0x" + u.receiver_code(u.SILO, A(0x71), [USDC], [(u.WETH, USDC, 500, 5)], 9).hex()
     so = u.sim_override(A(0x71), [USDC])
     assert so[u.DRY_RECV]["code"] == "0x" + u.receiver_code(u.SILO, A(0x71), [USDC]).hex() and USDC in so
 
@@ -195,6 +231,8 @@ class Chain:
         self.coll = {}             # user → WETH の量
         self.weth_px = 3000        # 1 WETH = 3000 USDC（QuoterV2 の 0.05% だけにプールがある）
         self.sims = []
+        self.atomic_ok = 0
+        self.router_down = False
         self.debt_tokens = {u.WETH: A(0xD1), USDC: A(0xD2)}
         self.total_borrow = {u.WETH: 0, USDC: 5000 * E6}
         self.supply = {u.WETH: 0, USDC: 5000 * E6}
@@ -250,18 +288,39 @@ class Chain:
         assert frm == u.DRY_RECV
         code = bytes.fromhex(override[u.DRY_RECV]["code"][2:])
         asset = self.debt[user][0]
-        state = {"approved": False, "repaid": False}
+        owed = self.debt[user][1] * self.total_borrow[asset] // self.supply[asset]
+        funded = asset in override                       # 残高を override で置いた形（見積もり用）か、元手なしの形か
+        bal = {u.WETH: 0, USDC: 0}
+        bal[u.WETH] += self.coll[user]                   # silo は担保を先に渡す
+        if funded:
+            bal[asset] += u.BIG
+        state = {"approved": set(), "repaid": False}
 
         def on_call(to, d):
-            if to == asset and d[:4] == u.S_APPROVE:
-                state["approved"] = decode(["address", "uint256"], d[4:]) == (u.SILO, MAXU)
+            if d[:4] == u.S_APPROVE:
+                spender, amt = decode(["address", "uint256"], d[4:])
+                if amt == MAXU:
+                    state["approved"].add((to, spender))
                 return True
-            if to == u.SILO and d[:4] == u.S_REPAY_FOR and state["approved"] and asset in override:
-                state["repaid"] = decode(["address", "address", "uint256"], d[4:]) == (asset, user, MAXU)
-                return state["repaid"]
+            if d[:4] == u.S_BALANCE:
+                return encode(["uint256"], [bal[to]])
+            if to == u.ROUTER and d[:4] == u.S_SWAP:
+                (tin, tout, fee, rcpt, amt, _mn, _lim), = decode(["(address,address,uint24,address,uint256,uint256,uint160)"], d[4:])
+                if (tin, u.ROUTER) not in state["approved"] or rcpt != u.DRY_RECV or fee != 500 or bal[tin] < amt or self.router_down:
+                    return False
+                bal[tin] -= amt
+                bal[tout] += amt * self.weth_px * E6 // E18 * 9995 // 10000
+                return True
+            if to == u.SILO and d[:4] == u.S_REPAY_FOR and (asset, u.SILO) in state["approved"]:
+                if decode(["address", "address", "uint256"], d[4:]) != (asset, user, MAXU) or bal[asset] < owed:
+                    return False
+                bal[asset] -= owed
+                state["repaid"] = True
+                return True
             return False
         if run_evm(code, on_call) != "stop" or not state["repaid"]:
             raise u.RpcError({"message": "execution reverted", "data": "0x" + u.sel("NotSolvent()").hex()})
+        self.atomic_ok += 0 if funded else 1
         return encode(["address[]", "uint256[][]", "uint256[][]"], [[u.WETH, USDC], [[self.coll[user], 0]], [[0, self.debt[user][1]]]])
 
     def rpc(self, method, params, timeout=20):
@@ -310,9 +369,10 @@ def test_step_counts_a_liquidatable_borrower_once_and_judges_the_race(chain):
     c = r["candidates"][0]
     repay = 3000 * E6 + 3000 * E6 * 5 // 10000 + 1
     sell = 3150 * E6 * 9995 // 10000
-    assert c["result"] == "sim_ok" and c["repay"] == str(repay) and c["sell_out"] == str(sell) and c["paths"] == ["v3:500"]
-    assert c["profit"] == str(sell - repay) and c["gas"] == 900_000 + u.SWAP_GAS
-    assert r["est_net_usd"] == pytest.approx((sell - repay) / E6 - (1_100_000 * 10 ** 7 / 1e18 * 3000 + 0.01), abs=1e-5)
+    assert c["result"] == "atomic_ok" and chain.atomic_ok >= 1 and c["min_profit"] == str((sell - repay) * 98 // 100)
+    assert c["repay"] == str(repay) and c["sell_out"] == str(sell) and c["paths"] == ["v3:500"]
+    assert c["profit"] == str(sell - repay) and c["gas"] == 900_000 and c["gas_src"] == "estimate"
+    assert r["est_net_usd"] == pytest.approx((sell - repay) / E6 - (900_000 * 10 ** 7 / 1e18 * 3000 + 0.01), abs=1e-5)
     # 同じ機会は 2 回数えない
     r = u.step(state)
     assert r["opportunities"] == 1 and r["sim_positive_step"] == 0 and r["est_net_usd"] == 0.0 and r["sim_positive_now"] == 1
@@ -360,3 +420,16 @@ def test_step_stops_when_silo_shape_is_wrong(chain, monkeypatch):
     monkeypatch.setattr(chain, "storage", lambda asset: b"\x00" * 192)
     r = u.step({})
     assert r["errors"] == 1 and r["fail_kind"] == {"market_config_bad": 1} and r["opportunities"] == 0
+
+
+def test_step_does_not_count_when_the_one_call_form_reverts(chain):
+    user = A(0x71)
+    chain.logs = [log([u.T_BORROW, T(USDC), T(user)], encode(["uint256"], [1]), chain.head - 100)]
+    chain.debt = {user: (USDC, 3000 * E6)}
+    chain.coll = {user: 105 * E18 // 100}
+    chain.insolvent.add(user)
+    chain.router_down = True          # 見積もりはプラスだが、元手なしの 1 取引の形では換金が通らない
+    r = u.step({})
+    assert r["opportunities"] == 1 and r["sim_positive_step"] == 0 and r["positive"] == 0 and r["est_net_usd"] == 0.0
+    assert r["fail_kind"].get("sim_revert_swap") == 1 and r["candidates"][0]["result"] == "atomic_revert:NotSolvent"
+    assert r["revert_detail"] == {"atomic:NotSolvent": 1} and chain.atomic_ok == 0

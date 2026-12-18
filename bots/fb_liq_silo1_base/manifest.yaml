@@ -24,9 +24,12 @@ simulates: >
   本物の silo の flashLiquidate([借り手], "") を、仮の呼び手（state override で「コールバックで approve と repayFor だけをする
   手組みのコード」と借金の通貨の残高を置く）から eth_call する（ガス上限 300 万）。戻り値の receivedCollaterals ＝ 受け取る担保。
   それを Uniswap v3 の QuoterV2 の eth_call で借金の通貨に替えた量 − 返す額（持分から計算＋0.05%）＝ 利益（借金の通貨で数える）。
-  ガス代（eth_estimateGas ＋ 換金 1 回 20 万 × gasPrice ＋ L1 の分 0.01 ドル）を引く。
+  ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）を引く。プラスなら、仮の呼び手にコードだけを置く「元手なしの 1 取引の形」
+  （担保を SwapRouter02 0x2626664c2603336e57b271c5c0b26f421741e481 で売る → repayFor → 残りが下限未満なら取り消す）を 1 回の eth_call で通し、
+  通ったときだけ数える（candidates の result: atomic_ok）。
 unverified: >
-  試算は 2 段で、相手のような 1 つの契約の 1 取引ではない（この作業場に solc が無い）。assetStorage の並び（collateralToken・
+  仮の呼び手のコードは手組みの命令列で、Solidity の契約ではない（この作業場に solc が無い）。SwapRouter02 のアドレスと
+  exactInputSingle の形（7 項目・0x04e45aaf）は RPC の依頼 fb-20261218-1725-silo1-base-atomic の答え待ち。assetStorage の並び（collateralToken・
   collateralOnlyToken・debtToken・totalDeposits・collateralOnlyDeposits・totalBorrowAmount）、Borrow のログが実際に返るか、
   repayFor に最大値を渡すと借金の全額になるか、silo の資産は、RPC の依頼 fb-20261218-1705-silo1-base-839a の答え待ち（未確認）。
   違えば shape_verdict・revert_detail（NotSolvent など）・users が増えないことに出る。
@@ -34,11 +37,11 @@ expectation:
   expected: "清算できる借り手はまれ（7 日に 1 回）。1 回は 100 ドル台（相手の 1 件は USDC +158）。"
   good_signs:
     - "shape_verdict が ok、users が増える（Borrow のログが読めている）、old_liqs_seen に相手の清算が出る"
-    - "candidates に result: sim_ok（本物の silo の flashLiquidate が通った）"
+    - "candidates に result: atomic_ok（本物の silo で、元手なしの 1 取引の形が通った）"
     - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
   bad_signs:
     - "shape_verdict が「silo が読めない」（assetStorage の形が違う）"
-    - "revert_detail が毎回 NotSolvent・revert_no_data（コールバックの返済が通っていない）"
+    - "revert_detail が毎回 NotSolvent・revert_no_data（コールバックの返済が通っていない）、atomic:… ばかり（換金の形が違う）"
     - "users が SEED の 1 人のまま（Borrow のイベントの形が違う）"
     - "race_cum が lost_race ばかり（速さで負け）"
   compare:
