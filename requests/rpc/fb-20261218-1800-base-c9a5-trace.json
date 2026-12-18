@@ -1,0 +1,157 @@
+{
+ "id": "fb-20261218-1800-base-c9a5-trace",
+ "by": "builder",
+ "why": "base 0xc9a56bab（Morpho フラッシュローンで 0x335e0ac9 から WETH を受け取る、38 回）の呼び出しの中身（callTracer・入力・ログ）と、0x335e0ac9 が何か（name・symbol・owner・asset）を読み、誰でも呼べる形かを確かめる",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xc9b43a667e5d51e135f05be8ae458b5456844ac5a1b6a100364812bf79423e59"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xc9b43a667e5d51e135f05be8ae458b5456844ac5a1b6a100364812bf79423e59",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xc9b43a667e5d51e135f05be8ae458b5456844ac5a1b6a100364812bf79423e59"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x335e0ac9bd56e2640f0f483a74de84d02d8a3cbb",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x9bd25e67bf390437c8faf480ac735a27bcf6168c",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x335e0ac9bd56e2640f0f483a74de84d02d8a3cbb",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x335e0ac9bd56e2640f0f483a74de84d02d8a3cbb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x335e0ac9bd56e2640f0f483a74de84d02d8a3cbb",
+     "data": "0x8da5cb5b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x335e0ac9bd56e2640f0f483a74de84d02d8a3cbb",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x335e0ac9bd56e2640f0f483a74de84d02d8a3cbb",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc9a56bab690111621c0ebcb055c7c5dc44c48c52",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc9a56bab690111621c0ebcb055c7c5dc44c48c52",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc9a56bab690111621c0ebcb055c7c5dc44c48c52",
+     "data": "0x8da5cb5b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc9a56bab690111621c0ebcb055c7c5dc44c48c52",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc9a56bab690111621c0ebcb055c7c5dc44c48c52",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+     "fromBlock": "0x4491b60",
+     "toBlock": "0x44984d8",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x000000000000000000000000c9a56bab690111621c0ebcb055c7c5dc44c48c52"
+     ]
+    }
+   ]
+  }
+ ]
+}
