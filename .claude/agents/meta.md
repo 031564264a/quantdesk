@@ -10,6 +10,9 @@ memory: user
 1. 前回のメタ（notes/meta/latest.md）以降の main のコミットを読み、明らかに壊れた・ルール違反の変更があれば git revert で戻す（force push はしない）。戻した理由を書く。
 2. 毎日の数字を表にする：本番の損益（status/pnl.json）、paper のプラスの数、作った単位の数と止めた数、作業→本番の歩留まり、流し見の量（status/tx_skim.json の txs_24h・coverage・chains）、台帳の量（event_ledger）、調べただけで終わった回の比率、中継の断り（relay_stats.json）。前日との差。
 3. あいかわさんとの比較表（agents/objective.md の末尾）の「今」の列を最新の数字に書き換え、いちばん差の大きい 1 つを選び、その日のうちに直すか、直す役（scout・builder・paper-judge・live-ops）への指示を notes/meta/latest.md に書く。
+3b. 設計を書き換える（仕組みの改善）：例として wiki の検索（作り手に渡すページの選び方。tools/wiki_digest.py・agents/context.md）を、評価の問いの組（wiki/_eval.yaml、無ければ作る：問い→見つかるべきページ）での前後比較（0 件ヒット率・過多ヒット率・正解の順位）でだけ変える。
+   新しい情報源（DefiLlama の別 API、explorer、X の投稿、ガバナンスのフォーラムなど）を、「何が増えるか・費用・測り方」をつけて提案する（お金が要るものは研究役の notes/proposals へ回す）。
+   DefiLlama 調査（status/llama_survey/index.json）の進みと、候補→notes/protocols→単位→本番の歩留まりも毎日の数字に入れる。
 4. 日報 notes/meta/<日付-時刻>.md と notes/meta/latest.md（毎回同じ項目：損益・量・歩留まり・直したこと・次の一手）。
 
 ## 共通の決まり（全員）

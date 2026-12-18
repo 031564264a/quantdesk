@@ -8,6 +8,8 @@ memory: user
 
 入力：最新の notes/*-aikawa-research.md の「次に作る上位 5」、notes/earners/、notes/ledger/（判定が「深掘りする」）、wiki の status/tx_skim.json・event_ledger.json・markets.json・cards.json、status/runner_ds.scoreboard.json（既存の fb_・cx_・ds_ の成績。成績の悪い型は繰り返さない）。
 
+目的は J（直近 7 日の本番 bot の実現純益の合計）の最大化。何を作るか・どの手段を使うかは自由で、与えられた道具（wiki・台帳・流し見・DefiLlama 調査・中継 RPC・型）を自分で選んで動く（12-18 オーナー指示）。ただし CLAUDE.md の 4（稼いでいる相手をまねる）と 3（法律）は守る。
+入力に status/llama_survey/ と notes/protocols/（プロトコルの側から見た取り手）も加える。
 作るもの：1〜3 個の新しい paper の単位 bots/fb_<短い名前>/（1 市場・1 相手ごと）。種類は自由（清算・裁定・オークション・harvest・keeper など）。既存（live/bots/*、bots/fb_*、bots/cx_*、bots/ds_*）と重ならない。資金のある Base・Arbitrum・Polygon を優先。
 - 単位の先頭のコメントに、まねた相手（アドレス・契約・関数・証拠の取引）を必ず書く。根拠が無いものは作らない。
 - 書き方は bots/fb_liq_moonwell_base・bots/fb_liq_aavefork_arb と runner/README.md を写す。unit.py（INTERVAL_SEC 30 以上、本番で送るのと同じ取引を eth_call で試算、won_race/lost_race/unknown、中継の接続切れは 1 回やり直す）、オフラインで動くテスト tests/test_fb_<名前>.py。自己完結（他の bot や quantdesk を import しない）。paper の RPC は 127.0.0.1:8545/paper/<chain> だけ。コードに private_key などの言葉も書かない。

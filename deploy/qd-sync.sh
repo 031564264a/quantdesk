@@ -47,6 +47,18 @@ TS=$(date -d "$(systemctl show -p ActiveEnterTimestamp --value qd-tx-skim)" +%s 
 [ "$(stat -c %Y $R/tools/tx_skim.py)" -gt "$TS" ] && systemctl restart qd-tx-skim
 [ -f $R/data/tx_skim_export.json ] && cp $R/data/tx_skim_export.json $R/wiki/status/tx_skim.json
 journalctl -u qd-tx-skim -n 3 --no-pager > $R/wiki/status/tx_skim.txt 2>&1 || true
+# 12-18 オーナー指示「DefiLlama の EVM のプロトコルを 1 チェーンずつ全部見る。すべて RPC で確かめる」：tools/llama_survey.py（読むだけ・research レーン）。
+# 1 回 25 件・最大約 9 分なので、同期を止めないよう別のユニットで動かす（qd-sync は oneshot で、& の子は終わるときに止められるため systemd-run）。
+# 同じ名前のユニットが動いていれば systemd-run が断る＝二重に動かない。結果は次の同期で wiki status/llama_survey/ に写す。
+mkdir -p $R/data/llama_survey && chown ubuntu:ubuntu $R/data/llama_survey
+systemctl is-active -q qd-llama-survey || systemd-run --quiet --collect --unit=qd-llama-survey --uid=ubuntu \
+  -p RuntimeMaxSec=900 -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/llama_survey.py $R >/dev/null 2>&1 || true
+if [ -f $R/data/llama_survey/index.json ]; then
+  mkdir -p $R/wiki/status/llama_survey
+  for f in $R/data/llama_survey/*.json; do [ "$(basename $f)" = state.json ] || cp $f $R/wiki/status/llama_survey/; done
+  journalctl -u qd-llama-survey -n 5 --no-pager > $R/wiki/status/llama_survey/last_run.txt 2>&1 || true
+  chown -R ubuntu:ubuntu $R/wiki/status/llama_survey
+fi
 # 12-17 01:30 オーナー指示「リアルタイムで通知して」：通知の係（読むだけ）を入れて動かし続ける。コードか通知先が変われば入れ直す
 cmp -s $R/live/qd-notify.service /etc/systemd/system/qd-notify.service || { cp $R/live/qd-notify.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-notify >/dev/null 2>&1; systemctl restart qd-notify; }
 systemctl is-active -q qd-notify || systemctl enable --now qd-notify >/dev/null 2>&1

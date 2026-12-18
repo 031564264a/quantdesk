@@ -35,8 +35,11 @@ HDR = {"X-QD-Caller": "fast_morpho_base", "X-QD-Fresh": "1"}   # 中継の 2 秒
 MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"   # Base（bots/liq_paper_morpho_hilif の MORPHO_FALLBACK と同じ）
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 HEAD_POLL_SEC = float(os.environ.get("HEAD_POLL_SEC", "0.15"))   # 14:20：0.25→0.15（気づくまでの待ちを平均 125→75ms）
-WATCH_HF = 1.08
-WATCH_MAX = int(os.environ.get("WATCH_MAX", "250"))
+# 2026-12-18：見張りを広げる。前：HF≤1.08・最大250人で、見た清算 323 件のうち 322 件が見張りの外（missed_unwatched）。
+# 急落では価格が 1 ブロックで動き HF 1.08 超→1 未満になる借り手が出る。毎ブロックの判定は oracle の価格だけ、
+# 借り手の量は SNAP_SEC ごとなので、人数を増やしても反応時間はほぼ変わらない（変わったら下の値を戻す）。
+WATCH_HF = float(os.environ.get("WATCH_HF", "1.20"))
+WATCH_MAX = int(os.environ.get("WATCH_MAX", "800"))
 MIN_DEBT_USD = 20.0
 CHUNK = 120
 SNAP_SEC = 20     # 借り手の量・市場の合計を読み直す間隔（利息は 20 秒ではほぼ変わらない）

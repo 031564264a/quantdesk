@@ -48,4 +48,15 @@
 | メタ | meta.md | Opus | 9:37・21:37 |
 | 研究（道具の提案） | researcher.md | Opus | 13:23 |
 | wiki の整理 | wiki-organizer.md | Sonnet | 3:29 |
-機械の部分（LLM なし・サーバー常駐）：全取引の流し見 tools/tx_skim.py、台帳 bots/u_event_ledger、健康診断・通知・同期。
+機械の部分（LLM なし・サーバー常駐）：全取引の流し見 tools/tx_skim.py、台帳 bots/u_event_ledger、
+DefiLlama の全チェーン（611）× 各チェーンのページの全プロトコルを RPC で確かめる tools/llama_survey.py（12-18 追加。qd-sync が systemd-run で動かし、wiki status/llama_survey/ に出す。scout が notes/protocols/ に深掘りを書く）、
+健康診断・通知・同期。
+
+## 2026-12-18 オーナー指示（5 役の中身）
+- 稼ぎ手（builder）：稼げる bot を作る。何を作るか・手段は自由（与えられた道具を自分で選ぶ）。
+- paper 監視（paper-judge）：模擬運用中の bot を見て、本番に出す（promote）／直す（fix）／下げる（demote）を決める。
+- live 運用監視（live-ops）：本番の bot が止まった・おかしい・連絡が来たときだけ動く。資金の分配・集約の案も担当（実行はオーナーの許した範囲だけ）。
+- メタ役（meta）：全員のコミットを読んで通す・戻すを決め、仕組み全体を直す（wiki 検索の改善、新しい情報源の提案、設計の書き換え）。
+- 研究役（researcher）：インフラの増築・有料 API などで最大値そのものを広げる案を測る。人の判断が要るものが多いのでメインループから分け、提案にまとめて出す。
+- RPC（中継 quantdesk/agentdesk/rpc_relay.py）：提供元ごとの毎秒・毎月の枠を数え残りの多い所へ回す／エラーの種類ごとに提供元をしばらく休ませる／同じ読み込みはキャッシュで共有／呼び出し元・提供元ごとの回数と失敗・遅さを relay_stats とダッシュボードに出す。
+  レーンは live（本番）＞ paper ＞ research（調査）の優先で、使ってよい提供元と詰まったときの動き（live は鍵付きを先に・予備枠、research は残りが少ないと断る）を変える。

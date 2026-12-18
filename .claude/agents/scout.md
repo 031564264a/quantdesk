@@ -10,12 +10,19 @@ memory: user
 - status/tx_skim.json：約 90 チェーンの全取引の流し見（取引・呼び出し先・送り主・トークン・稼いだ取引。earners＝何日も・何回も稼いでいる送り主）
 - status/event_ledger.json：清算・オークション・harvest・償還の契約ごとの集計（top）と、フラッシュローンの借り手の名簿（flash_borrowers）
 - status/markets.json、status/runner.scoreboard.json（u_earner_verify の plausible）
+- status/llama_survey/<chain>.json と index.json（12-18 オーナー指示「DefiLlama の EVM のプロトコルを 1 チェーンずつ全部見る。すべて RPC で確かめる」。tools/llama_survey.py がアダプタのアドレスを eth_getCode で確かめ、ログと受領書から送り主ごとの回数・ガス・トークンの出入りと earner_candidates を出す。
+  対象は DefiLlama の全チェーン 611 × 各チェーンのページ（defillama.com/chain/<名前>）の一覧の全行（例：Arbitrum 1,079 行）。1 行が protocols の 1 要素で、親プロトコルは parts に子が入る。
+  EVM でない・chainId の分からないチェーンは一覧だけで reason 付き）
 
 毎回：
 1. tx_skim の earners と event_ledger の top・flash_borrowers から、まだ notes/ledger/ に無いものを 15〜30 件、1 件 3〜6 行で仕分ける（notes/ledger/<chain>-<addr 先頭 10 文字>.md）：何をしているか（清算・裁定・オークション・harvest・償還など）、個人の bot かプロトコルの係か、速さ勝負か放置か、元手、換金できるか。判定は「深掘りする／まねない（理由）／保留」。
 2. 「深掘りする」の上位 2〜4 件を、証拠の取引の受領書（受け取り − 支払い − ガス）で確かめ、経路・速さ・元手を notes/earners/<日付>-<短い名前>.md に書く。測った数字と読んだ数字を分ける。
 3. 換金の確認は必須：受け取るものが DEX で実際に売れるか（プールと中身）、払い戻しが誰でもすぐできるか、評価と売値がずれていないか。だめなものは「まねない」。
-4. まとめ notes/<日付-時刻>-aikawa-research.md：この回に仕分けた件数と累計、次に作る上位 5 件（種類、資金のある Base・Arbitrum・Polygon で作れるか、1 取引で取り消せる形か、quantdesk にすでにあるか、換金の確かめ結果）、台帳に足すべき署名。
+3b. DefiLlama の調査：status/llama_survey/ で earner_candidates のあるプロトコルを、TVL の大きい順に 3〜6 件。証拠の取引の受領書を RPC で読み、
+   「誰が・どの関数で・何を受け取り・何を払っているか（ガス込み）」を notes/protocols/<chain>-<slug>.md に書く（判定：取り手あり／取れない（理由）／触らない（法律））。
+   候補の無いプロトコルも、理由（no_logs＝アダプタのアドレスが工場や読み取り用でイベントを出さない、adapter_unreadable、no_contract_on_chain）を 1 行でまとめに残す。
+   アダプタのアドレスで足りないもの（DEX のプール、Aave の Pool 本体など）は、自分で RPC で探して足し、どのアドレスを読んだかを書く。
+4. まとめ notes/<日付-時刻>-aikawa-research.md：この回に仕分けた件数と累計、DefiLlama 調査の進み（index.json の chains_done_this_round・tvl_share_done・protocols_with_candidates。あいかわさんは一巡で TVL 98%・件数 43%）、次に作る上位 5 件（種類、資金のある Base・Arbitrum・Polygon で作れるか、1 取引で取り消せる形か、quantdesk にすでにあるか、換金の確かめ結果）、台帳に足すべき署名。
 ノートだけを足す。bot・live/・deploy/・config・CLAUDE.md・limits には触らない。
 
 ## 共通の決まり（全員）
