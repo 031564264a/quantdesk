@@ -251,13 +251,17 @@ def pick_pair(positions, close_factor, incentive, exclude=()):
         return min(v, usd(p["cash"], p["price"])) if "cash" in p else v
     c = max(colls, key=takeable)
     coll_usd = takeable(c)
+    # 12-18 16:30 profit-fix：返済が「担保の市場の現金」で抑えられたかを返す（塵の理由が借り手の小ささか、現金不足かを分ける）
+    full_usd = usd(c["bal"] * c["rate"] // 10 ** 18, c["price"])
+    cash_capped = "cash" in c and coll_usd < full_usd
     repay = d["borrow"] * close_factor // 10 ** 18
     cap_usd = coll_usd * 0.98 * 1e18 / max(incentive, 10 ** 18)
     if usd(repay, d["price"]) > cap_usd:
         repay = int(cap_usd * 1e36 / d["price"])
     repay = repay * 999 // 1000
     return {"m_debt": d["m"], "m_coll": c["m"], "repay": repay, "repay_usd": round(usd(repay, d["price"]), 6),
-            "coll_usd": round(coll_usd, 6), "debt_price": d["price"]}
+            "coll_usd": round(coll_usd, 6), "debt_price": d["price"],
+            "cash_capped": cash_capped, "cash": c.get("cash", 0), "coll_price": c["price"]}
 
 
 # ---------- プール探し（liq_morpho_base から写した） ----------
@@ -508,6 +512,31 @@ def gas_of(data):
         return GAS_FALLBACK, "fallback"
 
 
+def release_cash_wait(state, skip, res):
+    """12-18 16:30 profit-fix：現金不足で塵になった借り手は、担保の市場の現金が MIN_REPAY_USD 分以上戻ったら飛ばすのをやめる。
+    前は 6 時間飛ばしていたので、現金が戻った間に他者が取った（24h で 0xceb3fe7e が cbBTC 担保を +10.93 ドル、>=60s）。
+    07:20 の現金の上限のあと、機会は 9 時間で 1,183→1,187、dust_skipped 2,410→2,955。"""
+    cw = {b: v for b, v in state.get("cash_wait", {}).items() if b in skip}
+    state["cash_wait"] = cw
+    if not cw:
+        return
+    ms = sorted({v[0] for v in cw.values()})
+    try:
+        rs = multicall([(m, S_CASH) for m in ms])
+    except Exception as e:  # noqa: BLE001
+        fail(res, rpc_kind(e), "cash_wait:" + str(e)[:120])
+        return
+    now_cash = {m: int.from_bytes(r[:32], "big") for m, (ok, r) in zip(ms, rs) if ok and len(r) >= 32}
+    n = 0
+    for b, (m, cash0, price) in list(cw.items()):
+        if m in now_cash and usd(now_cash[m] - cash0, price) >= MIN_REPAY_USD:
+            skip.pop(b, None)
+            cw.pop(b, None)
+            n += 1
+    res["cash_released"] = n
+    res["cash_waiting"] = len(cw)
+
+
 def fail(res, kind, detail=None):
     fk = res["fail_kind"]
     fk[kind] = fk.get(kind, 0) + 1
@@ -569,6 +598,7 @@ def _step(state, res):
     # 不良債権や塵の借り手が毎回の枠を埋めないよう、だめだった借り手はしばらく飛ばす
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}
     state["skip"] = skip
+    release_cash_wait(state, skip, res)
     todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES]
     for borrower, sf in todo:
         if time.time() > deadline:
@@ -588,6 +618,9 @@ def _step(state, res):
         if pair["repay_usd"] < MIN_REPAY_USD:
             fail(res, "dust_skipped")
             skip[borrower] = t0 + SKIP_DUST_SEC
+            if pair.get("cash_capped"):
+                # 借り手は小さくない。担保の市場の現金が戻ったら（release_cash_wait）すぐ見直す
+                state.setdefault("cash_wait", {})[borrower] = [pair["m_coll"], pair["cash"], pair["coll_price"]]
             continue
         if eth_usd <= 0:
             fail(res, "price_unreliable", "ETH の価格が取れない")

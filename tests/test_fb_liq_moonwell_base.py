@@ -567,3 +567,24 @@ def test_pick_pair_caps_by_market_cash():
     pos[2]["cash"] = E // 10
     pr = u.pick_pair(pos, E // 2, 11 * E // 10)
     assert pr["repay_usd"] <= 2 * 0.98 / 1.1 + 1e-6               # どちらも現金が少ない → 返済を現金に合わせて小さく
+
+
+def test_cash_capped_dust_is_released_when_cash_returns(monkeypatch):
+    """12-18 16:30 profit-fix：現金不足で塵になった借り手は、担保の市場の現金が戻れば 6 時間待たずに見直す。"""
+    E = 10 ** 18
+    pos = [{"m": "0xd", "bal": 0, "borrow": 100 * E, "rate": E, "price": E},
+           {"m": "0xa", "bal": 1000 * E, "borrow": 0, "rate": E, "price": E, "cash": E // 10}]
+    pr = u.pick_pair(pos, E // 2, 11 * E // 10)
+    assert pr["cash_capped"] and pr["repay_usd"] < u.MIN_REPAY_USD and pr["cash"] == E // 10
+    pos[1]["cash"] = 5000 * E
+    assert not u.pick_pair(pos, E // 2, 11 * E // 10)["cash_capped"]
+
+    state = {"cash_wait": {"0xb1": ["0xa", E // 10, E], "0xb2": ["0xa", E // 10, E], "0xgone": ["0xa", 0, E]}}
+    skip = {"0xb1": 9e18, "0xb2": 9e18}
+    res = {"fail_kind": {}, "errors": 0}
+    monkeypatch.setattr(u, "multicall", lambda calls: [(True, encode(["uint256"], [E // 10 + E // 4]))])   # +0.25 ドル：まだ
+    u.release_cash_wait(state, skip, res)
+    assert set(skip) == {"0xb1", "0xb2"} and "0xgone" not in state["cash_wait"] and res["cash_released"] == 0
+    monkeypatch.setattr(u, "multicall", lambda calls: [(True, encode(["uint256"], [50 * E]))])            # 現金が戻った
+    u.release_cash_wait(state, skip, res)
+    assert skip == {} and state["cash_wait"] == {} and res["cash_released"] == 2
