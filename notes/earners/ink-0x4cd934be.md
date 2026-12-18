@@ -6,3 +6,5 @@
 - 流し見：7 日 62 回プラス／160 取引（当たり 0.388）、推定 +62.90 ドル、活動 2 日
 - 証拠の取引：0xfdb3899c579153fa5c8eabe281a6d3a917058f3c5a73c9cc7e8ed640ff23556f
 - 出典：wiki status/tx_skim.json（14:43 JST）
+
+- 同じ相手の台帳ノート：[ledger/ink-0x4cd934be.md](../ledger/ink-0x4cd934be.md)（整理役 12-18）

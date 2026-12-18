@@ -6,3 +6,5 @@
 - 流し見：7 日 20 回プラス／27 取引（当たり 0.741）、推定 +102.70 ドル、活動 2 日
 - 証拠の取引：0xfecfd17d20fe722d83f52ac6f489ad5fb29bf8d2f91921f203169bdad73d474f
 - 出典：wiki status/tx_skim.json（14:43 JST）
+
+- 同じ相手の台帳ノート：[ledger/ethereum-0xb2e3978d.md](../ledger/ethereum-0xb2e3978d.md)（整理役 12-18）
