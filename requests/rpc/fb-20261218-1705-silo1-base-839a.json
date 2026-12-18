@@ -1,0 +1,144 @@
+{
+ "id": "fb-20261218-1705-silo1-base-839a",
+ "by": "fb-builder",
+ "why": "Base の Silo v1 の silo 0x839aa8b0（コードに flashLiquidate・isSolvent・getAssets・siloRepository の selector あり）の清算 1 件（tx 0x3a9b11ab、ブロック 71221517、清算者 0x4ced7cf3 に USDC +158.26）をまねる単位 fb_liq_silo1_base を次の回に作るための確認：SiloRepository・資産の一覧・清算の呼び出しの木（flashLiquidate とコールバックの引数）・Borrow/Deposit のイベントの形・借り手の履歴",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "data": "0xbde12718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "data": "0x4521c019"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "data": "0x67e4ac2c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "data": "0xffa1ad74"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "data": "0x64654cf5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "data": "0x38b51ce1000000000000000000000000d59051c200125311c5db5b6e7dc79c8243634289"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x3a9b11ab05c1bb464a14a72feecc555cb4ccce4b265aaa92a5f91bc3817b3d7e"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x3a9b11ab05c1bb464a14a72feecc555cb4ccce4b265aaa92a5f91bc3817b3d7e",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x5d4d080bb808c563be9c997e182dd73e4561b427",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "fromBlock": "0x438a68d",
+     "toBlock": "0x43ec8dd",
+     "topics": [
+      "0x312a5e5e1079f5dda4e95dbbd0b908b291fd5b992ef22073643ab691572c5b52"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "fromBlock": "0x438a68d",
+     "toBlock": "0x43ec8dd",
+     "topics": [
+      "0xdd160bb401ec5b5e5ca443d41e8e7182f3fe72d70a04b9c0ba844483d212bcb5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "fromBlock": "0x438a68d",
+     "toBlock": "0x43ec8dd",
+     "topics": [
+      "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x839aa8b0641b77db2c9effec724dd2df46290fa2",
+     "fromBlock": "0x410fa4d",
+     "toBlock": "0x43ec10d",
+     "topics": [
+      null,
+      null,
+      "0x000000000000000000000000d59051c200125311c5db5b6e7dc79c8243634289"
+     ]
+    }
+   ]
+  }
+ ]
+}

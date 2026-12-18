@@ -1,0 +1,68 @@
+{
+ "id": "fb-20261218-1705-silo1-arb-ea99",
+ "by": "fb-builder",
+ "why": "台帳の silo_or_firm の Arbitrum 0xea996128（7 日 2 件、時刻 1797436582＝ブロック約 533,843,037）が Base の 0x839aa8b0 と同じ Silo v1 か、清算の取引はどれかを確かめる",
+ "chain": "arbitrum",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xea9961280b48fe521ece83f6cd8a7e9b2c4ffc2e",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea9961280b48fe521ece83f6cd8a7e9b2c4ffc2e",
+     "data": "0xbde12718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea9961280b48fe521ece83f6cd8a7e9b2c4ffc2e",
+     "data": "0x4521c019"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea9961280b48fe521ece83f6cd8a7e9b2c4ffc2e",
+     "data": "0x67e4ac2c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea9961280b48fe521ece83f6cd8a7e9b2c4ffc2e",
+     "data": "0xffa1ad74"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xea9961280b48fe521ece83f6cd8a7e9b2c4ffc2e",
+     "fromBlock": "0x1fd1301d",
+     "toBlock": "0x1fd2689d",
+     "topics": [
+      "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972"
+     ]
+    }
+   ]
+  }
+ ]
+}
