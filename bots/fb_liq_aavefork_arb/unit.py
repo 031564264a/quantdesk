@@ -599,8 +599,11 @@ def _step(state, res):
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
             continue
+        cum = state.setdefault("revert_cum", {})   # 12-18 paper-judge：回をまたいで理由を数える（latest だけでは毎回消える）
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
+            if name in cum or len(cum) < 30:
+                cum[name] = cum.get(name, 0) + 1
         c = {"user": user, "hf": round(hf / 1e18, 5), "coll": pair["coll"], "debt": pair["debt"],
              "debt_usd": pair["debt_usd"], "coll_usd": pair["coll_usd"], "block": head}
         if best is None:
@@ -648,7 +651,7 @@ def _step(state, res):
         "earner_seen": by.get(EARNER, 0) + by.get(EARNER2, 0),
         "evidence_pools_found": [p for p in EVIDENCE_POOLS if p in found],
         "sim_positive_now": positive_now, "open_episodes": len(eps),
-        "candidates": cands[:5], "revert_detail": revert_detail,
+        "candidates": cands[:5], "revert_detail": revert_detail, "revert_cum": state.get("revert_cum", {}),
         "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 
