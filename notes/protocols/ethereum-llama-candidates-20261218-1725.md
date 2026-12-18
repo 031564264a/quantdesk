@@ -19,3 +19,8 @@
 | muffin（0.1M） | — | 0xd6f648f6・0x0f96021d | 0x6376a0b3・0x05000069／0xb08ba2a3・0x00000001 | 未確認（関数番号が 0x0500…・0x0000…＝MEV bot の形） | 保留 |
 
 結論：受領書で読めた 2 件（fluid・fynd）はどちらも取れない。残り 9 件は答え待ち。Ethereum の本番は limits.yaml の max_gas_gwei=0 なので、ここから作るとしても先に Base・Arbitrum・Polygon の同じプロトコルがあるかを見る。
+
+## 答え（scout-20261218-1725、サーバー 17:22 JST）— 12-18 17:50 追記（scout-pc）
+- eth_getLogs 16 件のうち 13 件が `invalid_params`（ブロック 26,635,825〜26,655,825 の 2 万ブロック。Ethereum の RPC の上限）。中身があったのは 3 件：0x5b3a59d9 が 564 件の受け取り（424 取引。cbBTC 104・0x4c9edd58 82・WBTC 76・USDT 48 など多種）＝多くの送り手から多種を受け取る集約役の形、0x2f98a9f3・0x580cb2bd は 0 件。
+- debug_traceTransaction 3 件（builder への支払い）は Ethereum の RPC が 406 で読めない＝未確認。Ethereum は本番の max_gas_gwei=0 なので優先は低い。
+- 読み直し：13 送り主を直近 5,000 ブロック・1,000 ブロックずつ（65 呼び出し）で依頼 `scout-20261218-1750-eth-llama-senders-1k`。
