@@ -551,11 +551,16 @@ def _step(state, res):
             continue
         sold = sell_usd(mp[1], seized, mp[0], lpx, ldec, native_usd, wnative)
         c["sell_usd"] = round(sold, 6)
-        if sold < repaid / 10 ** ldec * lpx * SELL_MIN_RATIO:
-            fail(res, "not_sellable")      # 本番では取らない（お金が担保に閉じ込められる）
-            c["result"] = "not_sellable"
+        # 12-18 17:20 オーナー指示「1 つの取引の中で担保を全部売り、売れなければ取引ごと取り消される形に作り直して」：
+        # 同じ取引の中で全部売った額 − 返済 − ガス代 がプラスのときだけ数える（持つ前提の評価益では数えない）
+        net_atomic = sold - repaid / 10 ** ldec * lpx - cost
+        c["net_atomic_usd"] = round(net_atomic, 6)
+        if net_atomic <= 0:
+            fail(res, "not_sellable" if sold <= 0 else "sell_short")
+            c["result"] = "not_sellable" if sold <= 0 else "sell_short"
             skip[p["key"]] = t0 + SKIP_FAIL_SEC
             continue
+        net = net_atomic
         positive_now += 1
         if p["key"] not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[p["key"]] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
@@ -567,7 +572,7 @@ def _step(state, res):
     by = state.get("liquidators", {})
     res.update({
         "head": head, "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
-        "capital_usd": CAPITAL_USD, "mark": "morpho_oracle（担保をオラクル価格で持つ前提。売値ではない）",
+        "capital_usd": CAPITAL_USD, "mark": "atomic_sell（12-18 17:20 から：同じ取引の中で担保を全部売った額 − 返済 − ガス代。持つ前提の評価益は hold_usd に観測だけ）",
         "full_hold_usd_now": round(big_usd, 4), "full_capital_usd_now": round(big_capital, 2),
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],

@@ -171,7 +171,7 @@ class FakeChain:
         if to == u.QUOTER_V2.lower() and s == u.S_QUOTE and self.sellable:
             tin, tout, amount, _fee, _lim = decode(["(address,address,uint256,uint24,uint160)"], arg)[0]
             if tin.lower() == self.coll and tout.lower() == self.loan:      # オラクルと同じ値で借入の資産に売れる
-                return encode(["uint256"], [amount * self.PRICE // 10 ** 36])
+                return encode(["uint256"], [amount * self.PRICE // 10 ** 36 * getattr(self, 'sell_pct', 100) // 100])
         raise u.RpcError({"code": 3, "message": "execution reverted"})
 
     def rpc(self, method, params, timeout=20):
@@ -393,3 +393,16 @@ def test_evm_own_funds_liquidation_via_override(env, monkeypatch):
     # override なしでは残高が無いので通らない（＝ 試算は「自己資金があれば」の取引）
     with pytest.raises(u.RpcError):
         u.call(env["morpho"], data, frm=u.DRY_OWNER)
+
+
+def test_sale_below_repay_plus_gas_is_not_counted(monkeypatch):
+    """12-18 17:20 オーナー指示：同じ取引の中で全部売って、返済＋ガス代に届かなければ数えない（前は売値が返済の 9 割あれば数えていた）。"""
+    ch = FakeChain()
+    ch.sell_pct = 95      # 評価ではプラスだが、売ると 5% 安い（倍率の上乗せより大きい差）
+    _patch(monkeypatch, ch)
+    r = u.step({})
+    assert r["errors"] == 0, r
+    assert r["fail_kind"] == {"sell_short": 1} and r["positive"] == 0 and r["est_net_usd"] == 0.0
+    c = r["candidates"][0]
+    assert c["result"] == "sell_short" and c["net_atomic_usd"] < 0 < c["hold_usd"]
+    assert r["mark"].startswith("atomic_sell")
