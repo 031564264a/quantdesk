@@ -1,0 +1,158 @@
+{
+ "id": "fb-20261218-1645-base-f89b-retry",
+ "by": "fb-builder",
+ "why": "base 0xf89bf9fd（1 取引 +15.6 USDC、Morpho のフラッシュ）の相手 2 か所の正体の読み直し。scout-20261218-1557-deep-base-0xf89bf9fd は 16:15 に中継の接続拒否（Connection refused）で全部読めなかった。trace は外し、受領書の要約とコード・プールの読み取りだけ",
+ "chain": "base",
+ "txs": [
+  "0xfaef4dea91aaeb93eba41b9d94b6b8f93ba9d29dfa9080b924f8050f914b83db"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xfaef4dea91aaeb93eba41b9d94b6b8f93ba9d29dfa9080b924f8050f914b83db"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xe6dd06601715a72b6901bbe042094847e41f3d92",
+    "latest"
+   ]
+  }
+ ]
+}
