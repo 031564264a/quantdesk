@@ -42,6 +42,32 @@ def test_tx_scout_imports():
     assert m.MIN_PROFIT_USD > 0 and "base" in m.CHAINS
 
 
+def test_tx_scout_reads_chains_in_parallel(monkeypatch):
+    """12-18 15:25：前は 1 回 50 秒で 1〜2 チェーンしか読めなかった。各呼び出しが 0.2 秒かかっても、1 回で全チェーンを読む"""
+    import time as _t
+    m = load("u_scout_tx_earners")
+    monkeypatch.setattr(m, "STEP_BUDGET_SEC", 30)
+
+    def rpc(chain, method, params, timeout=30):
+        _t.sleep(0.2)
+        return hex(1000)
+    monkeypatch.setattr(m, "rpc", rpc)
+
+    def tx_profits(chain, b, *a):
+        _t.sleep(0.2)
+        return [{"tx": f"{chain}-{b}", "from": "0xa", "to": "0xb", "sel": "0x1234", "net_usd": 1.0, "gas_usd": 0.01}] if chain == "base" else []
+    monkeypatch.setattr(m, "tx_profits", tx_profits)
+    st = {}
+    t0 = _t.time()
+    r = m.step(st)
+    took = _t.time() - t0
+    n = len(m.CHAINS)
+    assert r["errors"] == 0 and r["blocks_scanned"] == sum(v[2] for v in m.CHAINS.values())
+    assert took < n * 0.8 * 3 / m.PARALLEL + 5     # 順に読めば n×(0.2+3×0.2) 秒 ≒ 40 秒以上
+    assert r["profitable_txs_found"] == 3 and r["earners"][0]["chain"] == "base" and r["earners"][0]["count_24h"] == 3
+    assert st["seen"]["base"] == 998
+
+
 def test_fast_morpho_local_health(monkeypatch, tmp_path):
     import importlib.util
     from eth_abi import encode

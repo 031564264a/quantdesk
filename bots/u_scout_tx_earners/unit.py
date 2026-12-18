@@ -13,6 +13,7 @@
 自己完結。読むだけで、取引は送らない。中継の research レーンと DeFiLlama の価格 API だけを使う。
 """
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 from eth_abi import decode
@@ -54,6 +55,7 @@ MIN_PROFIT_USD = 0.0001   # 12-16 14:10 オーナー指示「どんなに小さ�
 MAX_PROFIT_USD = 2000       # 15:45：あいかわさん「小口」。1 取引 2,000 ドル超は価格の誤り・借入の取り違えのことがほとんど（検証で 11.9 万ドル→-50 ドル）
 WINDOW = 86400
 STEP_BUDGET_SEC = 50
+PARALLEL = 16   # 12-18 15:25：チェーンを並べて読む数（チェーンごとに提供元が別。中継の残り枠は 98〜99%）
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
 
@@ -141,25 +143,41 @@ def step(state):
     names = list(CHAINS)
     start = state.get("rr", 0) % len(names)
     order = names[start:] + names[:start]          # 毎回、前回の続きのチェーンから回す
-    done_n = 0
-    for chain in order:
+
+    # 12-18 15:25 オーナー指示「前みたいにもっと多く取得するように」：前は 1 チェーンずつ順に読み、1 回（50 秒）で 1〜2 チェーン・
+    # 約 45 ブロックしか読めていなかった（中継の 1 呼び出し約 400ms）。チェーンごとに別の提供元なので、チェーンを並べて読む。
+    def one(chain):
         lname, native_key, nblocks = CHAINS[chain]
+        out, n, err, last = [], 0, None, None
         if time.time() - t0 > STEP_BUDGET_SEC:
-            break
-        done_n += 1
+            return chain, out, n, "skipped_budget", None
         try:
             head = int(rpc(chain, "eth_blockNumber", []), 16)
             for b in range(head - 2, head - 2 - nblocks, -1):   # 2 ブロック前（確定に近い）から
                 if seen_blocks.get(chain) == b or time.time() - t0 > STEP_BUDGET_SEC:
                     continue
-                for x in tx_profits(chain, b, lname, native_key, pcache):
-                    hits.append({"t": int(time.time()), "chain": chain, **x})
-                    found += 1
-                scanned += 1
-            seen_blocks[chain] = head - 2
+                out += tx_profits(chain, b, lname, native_key, pcache)
+                n += 1
+            last = head - 2
         except Exception as e:  # noqa: BLE001
-            errors += 1
-            errs[chain] = str(e)[:160]
+            err = str(e)[:160]
+        return chain, out, n, err, last
+
+    done_n = 0
+    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
+        for chain, out, n, err, last in ex.map(one, order):
+            if err == "skipped_budget":
+                continue
+            done_n += 1
+            scanned += n
+            for x in out:
+                hits.append({"t": int(time.time()), "chain": chain, **x})
+                found += 1
+            if err:
+                errors += 1
+                errs[chain] = err
+            elif last is not None:
+                seen_blocks[chain] = last
     state["rr"] = (start + max(1, done_n)) % len(names)
     state.setdefault("chain_hits", {})
     for h in hits[-found:] if found else []:
@@ -186,5 +204,5 @@ def step(state):
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
             "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:200], "errors_detail": errs,
             "chains": len(CHAINS), "chain_hits_total": state.get("chain_hits", {}),
-            "note": "サンプル：53 チェーンを順番に、2 分ごとに 1 チェーン 3 ブロック（予算 50 秒）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
+            "note": "サンプル：53 チェーンを 16 本並べて、2 分ごとに各チェーン 3 ブロック（予算 50 秒。12-18 15:25 から並列）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
                     "値の分からないトークンを出している取引は捨てる。1 回でもプラスなら earners に出す（12-16 14:10）。"}
