@@ -137,7 +137,9 @@ def best_arb(r0h, r1h, p0, p1):
 
 def step(state):
     errors = 0
-    seen = state.setdefault('seen', {})
+    seen = state.get('seen')
+    if not isinstance(seen, dict):  # 12-18 judge: 古い state.json の list 形で TypeError が続き 06:23 から止まっていた
+        seen = state['seen'] = {}
     now = time.time()
     gas_price_now = _hexint(_rpc_safe('eth_gasPrice', []) or '0x0')
 
