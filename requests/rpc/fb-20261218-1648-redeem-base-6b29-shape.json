@@ -1,0 +1,370 @@
+{
+ "id": "fb-20261218-1648-redeem-base-6b29-shape",
+ "by": "fb-builder",
+ "why": "fb_redeem_base_6b29 は 532 回とも shape_verdict『TroveManager の形が読めない：sorted,stable』。TroveManager 0x6b2983e7 のコード（selector を手元で拾う）・名前違いの読み取り・台帳の償還 13 件（時刻 1797519276＝ブロック約 71,644,507）の前後のログを読み、直すか止めるかを決める",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xae918754"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xb7f8cf9b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x7f7dde4a"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x3cc74225"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x048c661d"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xcda775f9"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x741bef1a"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xb83f91a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xf8d89898"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x630afce5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x92270420"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x9d78d46b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x77e16f1e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xec9f7d46"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x675d65bd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x23019524"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x568bcbb2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xf897a22b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xa9d75b2b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x40c65f72"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x1f7af3c3"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xa3a64017"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x49eefeee"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x1f68f20a"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xa3f4df7e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xb2016bd4"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x31b8c946"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xe2079863"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0xc52861f2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "data": "0x8da5cb5b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "fromBlock": "0x44525bb",
+     "toBlock": "0x44544fb",
+     "topics": [
+      "0x43a3f4082a4dbc33d78e317d2497d3a730bc7fc3574159dcea1056e62e5d9ad8"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6b2983e7d345eea1c385468bc110df94eba4029d",
+     "fromBlock": "0x44525bb",
+     "toBlock": "0x44544fb"
+    }
+   ]
+  }
+ ],
+ "_names": [
+  "sortedTroves()",
+  "borrowerOperationsAddress()",
+  "activePool()",
+  "defaultPool()",
+  "stabilityPool()",
+  "collSurplusPool()",
+  "priceFeed()",
+  "lusdToken()",
+  "debtToken()",
+  "boldToken()",
+  "kusdToken()",
+  "musdToken()",
+  "thusdToken()",
+  "zusdToken()",
+  "vstToken()",
+  "dchfToken()",
+  "yusdToken()",
+  "usdToken()",
+  "stableToken()",
+  "rToken()",
+  "lqtyToken()",
+  "lqtyStaking()",
+  "getTroveOwnersCount()",
+  "baseRate()",
+  "NAME()",
+  "collateralToken()",
+  "collToken()",
+  "troveManagerRedemptions()",
+  "getRedemptionRateWithDecay()",
+  "owner()"
+ ]
+}
