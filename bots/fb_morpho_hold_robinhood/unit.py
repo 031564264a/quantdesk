@@ -120,8 +120,11 @@ class RpcError(RuntimeError):
 
 
 def rpc(method, params, timeout=20):
-    r = SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                     headers={"X-QD-Caller": NAME}, timeout=timeout)
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+    except requests.ConnectionError:      # 中継の接続切れは 1 回だけやり直す
+        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])

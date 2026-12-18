@@ -432,3 +432,29 @@ def test_native_price_from_quoter_and_unreliable(monkeypatch):
     assert u.native_price({}, 1000, ch.wnative, pos) == 0.0
     r = u.step({})
     assert r["fail_kind"] == {"price_unreliable": 1} and r["sim_positive_step"] == 0 and r["est_net_usd"] == 0.0
+
+
+def test_rpc_retries_once_on_connection_reset(monkeypatch):
+    calls = []
+
+    class Resp:
+        def json(self):
+            return {"result": "0x10"}
+
+    def post(url, json=None, headers=None, timeout=None):
+        calls.append((url, json["method"], headers))
+        if len(calls) == 1:
+            raise requests.ConnectionError("Connection reset by peer")
+        return Resp()
+    monkeypatch.setattr(u.SESSION, "post", post)
+    assert u.rpc("eth_blockNumber", []) == "0x10" and len(calls) == 2
+    assert calls[0][0] == u.RELAY and calls[0][2] == {"X-QD-Caller": u.NAME}
+
+    def always(url, json=None, headers=None, timeout=None):
+        calls.append(1)
+        raise requests.ConnectionError("refused")
+    calls.clear()
+    monkeypatch.setattr(u.SESSION, "post", always)
+    with pytest.raises(requests.ConnectionError):
+        u.rpc("eth_blockNumber", [])
+    assert len(calls) == 2          # やり直しは 1 回だけ
