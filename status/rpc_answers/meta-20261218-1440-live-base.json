@@ -1,0 +1,36 @@
+{
+ "id": "meta-20261218-1440-live-base",
+ "chain": "base",
+ "by": "meta",
+ "asked": "本番 morpho_hold_base の送信 2 件（wiki stats_send・ledger にあるもの）の成否・ガス代・ERC20 の出入りを受領書で確かめる（pnl.json の利益 0.13・損失 0.03 の裏付け）",
+ "answered_at": "2026-12-18 14:45:16 JST",
+ "lane": "research",
+ "txs": [
+  {
+   "tx": "0xec34518d378a1999b1eaee8ce330fac44ace069fea461945e66b190dd74e91d3",
+   "block": 71488813,
+   "status": 1,
+   "from": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+   "to": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+   "selector": "0xd8eabcb8",
+   "value_wei": "0",
+   "gas_used": 128779,
+   "gas_cost_wei": "773868032926",
+   "n_logs": 5,
+   "erc20_net": {
+    "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb": {
+     "0xeb6d2c72422e17517d483097a2df29b753a5856c": "-2233526251211019",
+     "0x4200000000000000000000000000000000000006": "2139718148660158"
+    },
+    "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3": {
+     "0xeb6d2c72422e17517d483097a2df29b753a5856c": "2233526251211019",
+     "0x4200000000000000000000000000000000000006": "-2139718148660158"
+    }
+   }
+  },
+  {
+   "tx": "0x9cc1248e9e14dc880a7787801084eb3dfc6378f59163ccb475cf64cab09d73bc",
+   "error": "not_found"
+  }
+ ]
+}
