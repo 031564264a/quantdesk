@@ -5,3 +5,4 @@
 - 速さ勝負：unknown
 - 証拠の取引：0x45221b90944a1a4aba0fac41479bdf8aa1d150aaf1c3a3c1b7de31b822196bc8
 - 出典：scout 単位 ds_scout_getlogs_fallback の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 深掘りのノート：2026-12-17-polygon-aave-0x36f611e6-0x46d9e7b0.md（整理役 12-18）

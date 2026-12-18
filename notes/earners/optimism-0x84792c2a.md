@@ -5,3 +5,4 @@
 - 速さ勝負：unknown
 - 証拠の取引：0x6a1f02cf5072c9cd94d9b67464b285aa60d800442d0abcb73c3e3752bad55945, 0x8cfbf0eae9d1a3dab0e1a78642f263e8ffc84113ac571c276ff15fd26407fa90, 0x9f576302a8a243d94a2f2d4b6d0d4de82b02f73a4d2affc586c406b43ec4c8cc
 - 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 深掘りのノート：../ledger/optimism-0x84792c2a.md（整理役 12-18）
