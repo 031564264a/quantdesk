@@ -197,6 +197,8 @@ class FakeChain:
             return encode(["uint256"], [self.tok[to][2]])
         if s == u.S_BALANCE:
             who = decode(["address"], arg)[0].lower()
+            if to == self.coll and who == self.tok[self.coll][0]:     # 担保の aToken が持つ担保（v2 の流動性）
+                return encode(["uint256"], [getattr(self, "coll_liquidity", 10 * E18)])
             bal = {self.tok[self.debt][1]: 90 * 10 ** 6, self.tok[self.coll][0]: E18 // 20}.get(to, 0)
             return encode(["uint256"], [bal if who == self.user else 0])
         raise u.RpcError({"code": 3, "message": "execution reverted"})
@@ -502,3 +504,23 @@ def test_evm_simulate_and_gas(env, monkeypatch):
     assert best["src"] == 0 and best["profit"] == 90 * 10 ** 6 and best["amount"] == 900 * 10 ** 6 and reverts == []
     gas, src = u.gas_of(best["data"])
     assert src == "estimate" and 100_000 < gas < 800_000
+
+
+def test_cap_by_liquidity_v2_error45():
+    # 12-18 paper-judge：担保の流動性で返済額を切る（Error:45 = v2 の LPCM_NOT_ENOUGH_LIQUIDITY_TO_LIQUIDATE）
+    pair = {"coll": "c", "debt": "d", "amount": 1000, "debt_dec": 6, "debt_usd": 100.0, "coll_usd": 120.0}
+    assert u.cap_by_liquidity(pair, 1000.0) is pair                     # 流動性が足りる → そのまま
+    c = u.cap_by_liquidity(pair, 50.0)                                   # 足りない → 50/1.25 = 40 ドル分に切る
+    assert c["amount"] == 400 and c["debt_usd"] == 40.0 and c["capped_by_liquidity"] == 1 and pair["amount"] == 1000
+    assert u.cap_by_liquidity(pair, 0.1) is None                         # 切ると塵 → 試算しない（aToken で受け取って逃げない）
+
+
+def test_step_skips_illiquid_collateral(monkeypatch):
+    # 担保の aToken に担保がほぼ無い（v2 の Error:45 になる）→ 試算せず collateral_illiquid に数える
+    ch = FakeChain()
+    ch.coll_liquidity = 0
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    r = u.step(st)
+    assert r["opportunities"] == 0 and r["positive"] == 0 and r["fail_kind"].get("collateral_illiquid") == 1
+    assert r["liq_cum"]["illiquid"] == 1 and r["illiquid_last"][0]["user"] == ch.user

@@ -241,6 +241,27 @@ def pick_pair(positions, prices, unit, base_usd):
             "debt_usd": round(val(d, "debt"), 6), "coll_usd": round(val(c, "coll"), 6)}
 
 
+LIQ_MARGIN = 1.25   # 差し押さえ額 ≈ 返済額 × (1 + ボーナス)。ボーナスの上限を 25% とみて、担保の流動性の内に収める
+
+
+def cap_by_liquidity(pair, liq_usd):
+    """12-18 paper-judge：Aave v2 型は、担保の aToken が持つ担保の残高 < 差し押さえ額だと Error:45（LPCM_NOT_ENOUGH_LIQUIDITY_TO_LIQUIDATE）で取り消す。
+    返済額を「担保の流動性 / LIQ_MARGIN」に収めた pair を返す。収めると塵になるなら None。
+    receiveAToken=true で逃げることはしない（引き出せない aToken が手元に残る＝sUSDX と同じ閉じ込め）。"""
+    if pair["debt_usd"] <= 0:
+        return None
+    room = liq_usd / LIQ_MARGIN
+    if room < MIN_DEBT_USD:
+        return None
+    if pair["debt_usd"] <= room:
+        return pair
+    out = dict(pair)
+    out["amount"] = int(pair["amount"] * room / pair["debt_usd"])
+    out["debt_usd"] = round(room, 6)
+    out["capped_by_liquidity"] = 1
+    return out if out["amount"] > 0 else None
+
+
 def base_and_native(prices, unit):
     """(基準通貨のドル, ネイティブのドル)。基準がドルかネイティブかは、ステーブルの価格で見分ける。分からなければ 0。"""
     base = 0.0
@@ -592,6 +613,28 @@ def _step(state, res):
             fail(res, "dust_skipped")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
+        # 12-18 paper-judge：プールは v2 型（RPC 依頼 judge-20261218-1720-arb-ef4a21-version：LENDINGPOOL_REVISION()=2・getAddressesProvider() が返り、
+        # v3 の ADDRESSES_PROVIDER()・POOL_REVISION() は取り消し）。Error:45 = 担保の流動性不足なので、担保の残高で返済額を切る。
+        try:
+            a_tok = state["reserves"][pair["coll"]]["a"]
+            liq_raw = word_int(call(pair["coll"], S_BALANCE + addr_word(a_tok)))
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "liquidity:" + str(e)[:120])
+            continue
+        coll_dec = state["reserves"][pair["coll"]]["dec"]
+        liq_usd = value_usd(liq_raw, coll_dec, prices.get(pair["coll"], 0), state["unit"], base_usd)
+        capped = cap_by_liquidity(pair, liq_usd)
+        lq = state.setdefault("liq_cum", {"illiquid": 0, "capped": 0, "ok": 0})
+        if capped is None:
+            lq["illiquid"] += 1
+            fail(res, "collateral_illiquid")
+            il = state.setdefault("illiquid_last", [])
+            il.append({"user": user, "coll": pair["coll"], "liq_usd": round(liq_usd, 4), "debt_usd": pair["debt_usd"], "block": head})
+            state["illiquid_last"] = il[-5:]
+            skip[user] = t0 + SKIP_FAIL_SEC
+            continue
+        lq["capped" if capped is not pair else "ok"] += 1
+        pair = capped
         res["opportunities"] += 1
         reverts = []
         try:
@@ -657,6 +700,7 @@ def _step(state, res):
         "evidence_pools_found": [p for p in EVIDENCE_POOLS if p in found],
         "sim_positive_now": positive_now, "open_episodes": len(eps),
         "candidates": cands[:5], "revert_detail": revert_detail, "revert_cum": state.get("revert_cum", {}), "revert_last": state.get("revert_last", []),
+        "liq_cum": state.get("liq_cum", {}), "illiquid_last": state.get("illiquid_last", []),
         "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 
