@@ -1,0 +1,47 @@
+name: fb_liq_silo1_base
+author: builder/fable-5.2
+type: liquidation            # 清算（Silo v1 の flashLiquidate。担保を先に受け取り、同じ取引の中で売って返す。元手なし）
+template: none               # 型の表に Silo v1 は無い
+chain: base
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約は無い
+guarantor: none              # paper のみ（本番にするときは atomic_revert：借り手が健全に戻らない・利益が minProfit 未満なら取り消す契約）
+labels: {type: 清算, continuity: まれ, counterpart: active, competition: いる（1 者）, capital: 不要（担保を先に受け取る）}
+earner_evidence: >
+  notes/earners/base-0x4ced7cf3.md。送り主 0x4ced7cf3dfacc7b79b0992cf0653aca7c05c8b8a が、使い捨ての契約の作成の中で
+  silo 0x839aa8b0641b77db2c9effec724dd2df46290fa2 の flashLiquidate(address[],bytes)（関数 0x93a94ca3）を呼ぶ。
+  証拠の取引 0x3a9b11ab05c1bb464a14a72feecc555cb4ccce4b265aaa92a5f91bc3817b3d7e（ブロック 71221517、成功、ガス 3,549,262）：
+  借り手 0xd59051c200125311c5db5b6e7dc79c8243634289 の担保 WETH 2.517431 を受け取り、2.391663 を Uniswap v3 の WETH/USDC 0.05%
+  （0xd0b53d9277642d899df5c87a3966a349a798f224）で USDC 3,158.811133 に替え、silo に USDC 3,000.550830 を返す。送り主に USDC +158.260303。
+  数字はサーバーが中継で読んだ RPC の答え（wiki status/rpc_answers/fb-20261218-1645-peapods-base-pair65 の取引の要約と、
+  fb-20261218-1610-base-small-markets のコード・ログ）。台帳（event_ledger の silo_or_firm）ではこの silo の清算は 7 日で 1 回。
+not_duplicate: >
+  fb_・cx_・ds_・本番（liq_flash_l2・liq_morpho_base）に Silo v1 を清算するものは無い（bots/ に silo の名前の単位なし）。
+simulates: >
+  本物の silo の flashLiquidate([借り手], "") を、仮の呼び手（state override で「コールバックで approve と repayFor だけをする
+  手組みのコード」と借金の通貨の残高を置く）から eth_call する（ガス上限 300 万）。戻り値の receivedCollaterals ＝ 受け取る担保。
+  それを Uniswap v3 の QuoterV2 の eth_call で借金の通貨に替えた量 − 返す額（持分から計算＋0.05%）＝ 利益（借金の通貨で数える）。
+  ガス代（eth_estimateGas ＋ 換金 1 回 20 万 × gasPrice ＋ L1 の分 0.01 ドル）を引く。
+unverified: >
+  試算は 2 段で、相手のような 1 つの契約の 1 取引ではない（この作業場に solc が無い）。assetStorage の並び（collateralToken・
+  collateralOnlyToken・debtToken・totalDeposits・collateralOnlyDeposits・totalBorrowAmount）、Borrow のログが実際に返るか、
+  repayFor に最大値を渡すと借金の全額になるか、silo の資産は、RPC の依頼 fb-20261218-1705-silo1-base-839a の答え待ち（未確認）。
+  違えば shape_verdict・revert_detail（NotSolvent など）・users が増えないことに出る。
+expectation:
+  expected: "清算できる借り手はまれ（7 日に 1 回）。1 回は 100 ドル台（相手の 1 件は USDC +158）。"
+  good_signs:
+    - "shape_verdict が ok、users が増える（Borrow のログが読めている）、old_liqs_seen に相手の清算が出る"
+    - "candidates に result: sim_ok（本物の silo の flashLiquidate が通った）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "shape_verdict が「silo が読めない」（assetStorage の形が違う）"
+    - "revert_detail が毎回 NotSolvent・revert_no_data（コールバックの返済が通っていない）"
+    - "users が SEED の 1 人のまま（Borrow のイベントの形が違う）"
+    - "race_cum が lost_race ばかり（速さで負け）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_protocol / sim_negative / collateral_illiquid / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

@@ -1,0 +1,362 @@
+"""bots/fb_liq_silo1_base のテスト。ネットワークなし（rpc を手元のにせの silo・QuoterV2 に差し替える）。
+仮の呼び手に置く手組みの EVM の命令列は、このテストの中の小さな EVM（使っている命令だけ）で動かして、
+approve と repayFor を正しい宛先・引数で呼ぶこと、repayFor が失敗したら取り消すことを確かめる。
+"""
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+import pytest
+import requests
+from eth_abi import decode, encode
+
+UNIT = "fb_liq_silo1_base"
+ROOT = Path(__file__).resolve().parents[1]
+UNITDIR = ROOT / "bots" / UNIT
+sys.path.insert(0, str(ROOT))
+
+
+def load():
+    spec = importlib.util.spec_from_file_location(UNIT + "_unit", UNITDIR / "unit.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+u = load()
+REQUIRED = ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "fail_kind")
+E6, E18 = 10 ** 6, 10 ** 18
+USDC = u.STABLES[0]
+MAXU = 2 ** 256 - 1
+
+
+def A(n):
+    return "0x%040x" % n
+
+
+def T(a):
+    return "0x" + a[2:].lower().rjust(64, "0")
+
+
+def run_evm(code, on_call):
+    """使っている命令だけの EVM。→ "stop" か "revert"。on_call(to, data) → 成否。"""
+    stack, mem, pc = [], bytearray(512), 0
+    while True:
+        op = code[pc]
+        if 0x60 <= op <= 0x7f:
+            n = op - 0x5f
+            stack.append(int.from_bytes(code[pc + 1:pc + 1 + n], "big"))
+            pc += 1 + n
+            continue
+        pc += 1
+        if op == 0x00:
+            return "stop"
+        if op == 0xfd:
+            return "revert"
+        if op == 0x1b:
+            shift, val = stack.pop(), stack.pop()
+            stack.append((val << shift) & MAXU)
+        elif op == 0x52:
+            off, val = stack.pop(), stack.pop()
+            mem[off:off + 32] = val.to_bytes(32, "big")
+        elif op == 0x19:
+            stack.append(MAXU ^ stack.pop())
+        elif op == 0x5a:
+            stack.append(10 ** 6)
+        elif op == 0xf1:
+            _gas, to, value, aoff, asz, _roff, _rsz = [stack.pop() for _ in range(7)]
+            assert value == 0
+            stack.append(1 if on_call("0x%040x" % to, bytes(mem[aoff:aoff + asz])) else 0)
+        elif op == 0x50:
+            stack.pop()
+        elif op == 0x15:
+            stack.append(1 if stack.pop() == 0 else 0)
+        elif op == 0x57:
+            dest, cond = stack.pop(), stack.pop()
+            if cond:
+                assert code[dest] == 0x5b
+                pc = dest
+        elif op == 0x5b:
+            pass
+        else:
+            raise AssertionError("知らない命令 0x%02x" % op)
+
+
+def test_gate_and_manifest():
+    from agents_ds.builder import check_code
+    src = (UNITDIR / "unit.py").read_text(encoding="utf-8")
+    assert check_code(src) == []
+    assert 30 <= u.INTERVAL_SEC <= 120 and u.ENABLED is True and u.NAME == UNIT
+    assert u.RELAY == "http://127.0.0.1:8545/paper/" + u.CHAIN
+    man = (UNITDIR / "manifest.yaml").read_text(encoding="utf-8")
+    for key in ("name: " + UNIT, "type:", "template:", "earner_evidence:", "chain: " + u.CHAIN, "exploration_only: false"):
+        assert key in man
+    note = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "notes" / "fb").glob("*" + UNIT + ".md"))
+    for text in (src[:2200], man, note):
+        for must in (u.EARNER, u.SILO, u.EVIDENCE_TX, "0x93a94ca3"):
+            assert must in text
+    assert not (UNITDIR / "live").exists()          # 本番用の契約は無い（paper のみ）
+    assert u.S_FLASH.hex() == "93a94ca3" and u.S_REPAY_FOR.hex() == "976ce495" and u.S_SOLVENT.hex() == "38b51ce1"
+    assert u.S_ASSETS.hex() == "67e4ac2c"
+    assert u.T_LIQUIDATE.startswith("0xf3fa0eae") and u.T_BORROW.startswith("0x312a5e5e")
+
+
+def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):
+    def boom(*a, **k):
+        raise requests.exceptions.ConnectionError("Connection refused")
+    monkeypatch.setattr(u.SESSION, "post", boom)
+    monkeypatch.setattr(u.requests, "post", boom)
+    monkeypatch.setattr(u.time, "sleep", lambda s: None)
+    r = u.step({})
+    for k in REQUIRED:
+        assert k in r
+    assert r["errors"] == 1 and r["fail_kind"] == {"rpc_denied": 1} and "intents" not in r
+    json.dumps(r)
+
+
+def test_rpc_retries_once_on_connection_reset(monkeypatch):
+    class Resp:
+        def json(self):
+            return {"result": "0x10"}
+    calls = []
+
+    def first(*a, **k):
+        calls.append("session")
+        raise requests.exceptions.ConnectionError("Connection reset by peer")
+
+    def second(url, **k):
+        calls.append("fresh")
+        assert url == u.RELAY and k["headers"] == {"X-QD-Caller": UNIT}
+        return Resp()
+    monkeypatch.setattr(u.SESSION, "post", first)
+    monkeypatch.setattr(u.requests, "post", second)
+    monkeypatch.setattr(u.time, "sleep", lambda s: None)
+    assert u.rpc("eth_blockNumber", []) == "0x10" and calls == ["session", "fresh"]
+
+
+def test_receiver_code_calls_approve_then_repay_for():
+    user = A(0x71)
+    for tokens in ([USDC], [USDC, u.WETH]):
+        code = u.receiver_code(u.SILO, user, tokens)
+        calls = []
+        assert run_evm(code, lambda to, d: calls.append((to, d)) or True) == "stop"
+        want = []
+        for t in tokens:
+            want.append((t, u.S_APPROVE + encode(["address", "uint256"], [u.SILO, MAXU])))
+            want.append((u.SILO, u.S_REPAY_FOR + encode(["address", "address", "uint256"], [t, user, MAXU])))
+        assert calls == want
+        # repayFor が失敗したら取り消す（approve の失敗は無視する）
+        assert run_evm(code, lambda to, d: to != u.SILO) == "revert"
+        assert run_evm(code, lambda to, d: to == u.SILO) == "stop"
+
+
+def test_money_math():
+    assert u.token_usd(USDC, 3000) == 1.0 and u.token_usd(u.WETH, 3000) == 3000.0 and u.token_usd(A(0x99), 3000) == 0.0
+    # 相手の証拠の取引と同じ数字：USDC +158.260303、ガス 150 万 × 0.01 gwei × 3000 ドル ＋ L1 0.01 ドル
+    p, cost, net = u.net_usd(158_260_303, 6, 1.0, 1_500_000, 10 ** 7, 3000.0)
+    assert p == pytest.approx(158.260303) and cost == pytest.approx(0.055) and net == pytest.approx(158.205303)
+    # 返す額：持分 → 額（切り上げ）＋ 0.05% ＋ 1
+    assert u.repay_amount(10, 3001, 10) == 3001 + 1 + 1 and u.repay_amount(0, 5, 5) == 0 and u.repay_amount(5, 5, 0) == 0
+    assert u.repay_amount(1, 10, 3) == 4 + 0 + 1
+    # 残高の override：仮の呼び手の mapping の slot を一通り
+    ov = u.funds_override([USDC])
+    assert set(ov) == {USDC} and len(ov[USDC]["stateDiff"]) == len(u.SLOTS)
+    so = u.sim_override(A(0x71), [USDC])
+    assert so[u.DRY_RECV]["code"] == "0x" + u.receiver_code(u.SILO, A(0x71), [USDC]).hex() and USDC in so
+
+
+def log(topics, data, blk=10, tx="0xaa", addr=None):
+    return {"address": addr or u.SILO, "topics": topics, "data": "0x" + data.hex(), "blockNumber": hex(blk), "transactionHash": tx}
+
+
+def test_parse_logs():
+    logs = [
+        log([u.T_BORROW, T(USDC), T(A(0x71))], encode(["uint256"], [5]), 10),
+        log([u.T_BORROW, T(USDC), T(A(0x72))], encode(["uint256"], [5]), 11, addr=A(0xBAD)),      # 別の契約は読まない
+        log([u.T_LIQUIDATE, T(u.WETH), T(A(0x73))], encode(["uint256", "uint256"], [0, 7]), 12, "0xbb"),
+        log([u.T_LIQUIDATE, T(USDC), T(A(0x73))], encode(["uint256", "uint256"], [9, 0]), 12, "0xbb"),
+        log([u.T_LIQUIDATE, T(USDC)], b"", 13),                                                       # 形が違う
+    ]
+    users, liqs = u.parse_logs(logs)
+    assert users == [(A(0x71), 10)]
+    assert [(lq["asset"], lq["user"], lq["shares"], lq["seized"], lq["tx"]) for lq in liqs] == [
+        (u.WETH, A(0x73), 0, 7, "0xbb"), (USDC, A(0x73), 9, 0, "0xbb")]
+
+
+class Chain:
+    """にせの Base：silo（資産 WETH・USDC）、QuoterV2、Multicall3。"""
+
+    def __init__(self):
+        self.head = 1_000_000
+        self.logs = []
+        self.insolvent = set()
+        self.debt = {}             # user → (資産, 持分)
+        self.coll = {}             # user → WETH の量
+        self.weth_px = 3000        # 1 WETH = 3000 USDC（QuoterV2 の 0.05% だけにプールがある）
+        self.sims = []
+        self.debt_tokens = {u.WETH: A(0xD1), USDC: A(0xD2)}
+        self.total_borrow = {u.WETH: 0, USDC: 5000 * E6}
+        self.supply = {u.WETH: 0, USDC: 5000 * E6}
+
+    def storage(self, asset):
+        return encode(["address", "address", "address", "uint256", "uint256", "uint256"],
+                      [A(0xC0), A(0xCC), self.debt_tokens[asset], 0, 0, self.total_borrow[asset]])
+
+    def view(self, to, data, override=None, frm=None):
+        to, s, arg = to.lower(), data[:4], data[4:]
+        if to == u.MULTICALL3.lower():
+            _, calls = decode(["bool", "(address,bytes)[]"], arg)
+            out = []
+            for t, d in calls:
+                try:
+                    out.append((True, self.view(t, d)))
+                except u.RpcError:
+                    out.append((False, b""))
+            return encode(["(bool,bytes)[]"], [out])
+        if to == u.SILO:
+            if s == u.S_ASSETS:
+                return encode(["address[]"], [[u.WETH, USDC]])
+            if s == u.S_STORAGE:
+                return self.storage("0x" + arg[12:32].hex())
+            if s == u.S_SOLVENT:
+                return encode(["bool"], ["0x" + arg[12:32].hex() not in self.insolvent])
+            if s == u.S_FLASH:
+                return self.flash(arg, override, frm)
+        if to in (u.WETH, USDC) and s == u.S_DECIMALS:
+            return encode(["uint256"], [18 if to == u.WETH else 6])
+        if to in (u.WETH, USDC) and s == u.S_BALANCE:
+            return encode(["uint256"], [u.BIG if override and to in override else 0])
+        for asset, dt in self.debt_tokens.items():
+            if to == dt and s == u.S_SUPPLY:
+                return encode(["uint256"], [self.supply[asset]])
+            if to == dt and s == u.S_BALANCE:
+                d = self.debt.get("0x" + arg[12:32].hex())
+                return encode(["uint256"], [d[1] if d and d[0] == asset else 0])
+        if to == u.QUOTER_V2.lower() and s == u.S_QUOTE:
+            (tin, tout, amt, fee, _lim), = decode(["(address,address,uint256,uint24,uint160)"], arg)
+            if fee != 500 or {tin, tout} != {u.WETH, USDC}:
+                raise u.RpcError({"message": "execution reverted"})
+            out = amt * self.weth_px * E6 // E18 if tin == u.WETH else amt * E18 // (self.weth_px * E6)
+            return encode(["uint256", "uint160", "uint32", "uint256"], [out * 9995 // 10000, 0, 1, 100000])
+        raise u.RpcError({"message": "execution reverted", "data": "0x"})
+
+    def flash(self, arg, override, frm):
+        users, _data = decode(["address[]", "bytes"], arg)
+        user = users[0]
+        self.sims.append(user)
+        if user not in self.insolvent:
+            raise u.RpcError({"message": "execution reverted", "data": "0x" + u.sel("UserIsSolvent()").hex()})
+        assert frm == u.DRY_RECV
+        code = bytes.fromhex(override[u.DRY_RECV]["code"][2:])
+        asset = self.debt[user][0]
+        state = {"approved": False, "repaid": False}
+
+        def on_call(to, d):
+            if to == asset and d[:4] == u.S_APPROVE:
+                state["approved"] = decode(["address", "uint256"], d[4:]) == (u.SILO, MAXU)
+                return True
+            if to == u.SILO and d[:4] == u.S_REPAY_FOR and state["approved"] and asset in override:
+                state["repaid"] = decode(["address", "address", "uint256"], d[4:]) == (asset, user, MAXU)
+                return state["repaid"]
+            return False
+        if run_evm(code, on_call) != "stop" or not state["repaid"]:
+            raise u.RpcError({"message": "execution reverted", "data": "0x" + u.sel("NotSolvent()").hex()})
+        return encode(["address[]", "uint256[][]", "uint256[][]"], [[u.WETH, USDC], [[self.coll[user], 0]], [[0, self.debt[user][1]]]])
+
+    def rpc(self, method, params, timeout=20):
+        if method == "eth_blockNumber":
+            return hex(self.head)
+        if method == "eth_gasPrice":
+            return hex(10 ** 7)
+        if method == "eth_estimateGas":
+            return hex(900_000)
+        if method == "eth_getLogs":
+            f = params[0]
+            assert f["address"] == u.SILO and f["topics"] == [[u.T_BORROW, u.T_LIQUIDATE]]
+            lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
+            return [lg for lg in self.logs if lo <= int(lg["blockNumber"], 16) <= hi]
+        if method == "eth_call":
+            tx = params[0]
+            if tx["to"].lower() in (u.SILO, u.QUOTER_V2.lower()) and bytes.fromhex(tx["data"][2:10]) in (u.S_FLASH, u.S_QUOTE):
+                assert tx.get("gas") == hex(u.SIM_GAS)          # 試算にはガス上限を付ける
+            ret = self.view(tx["to"], bytes.fromhex(tx["data"][2:]), params[2] if len(params) > 2 else None, tx.get("from"))
+            return "0x" + ret.hex()
+        raise AssertionError(method)
+
+
+@pytest.fixture
+def chain(monkeypatch):
+    c = Chain()
+    monkeypatch.setattr(u, "rpc", c.rpc)
+    monkeypatch.setattr(u, "eth_price", lambda state, now: 3000.0)
+    return c
+
+
+def test_step_counts_a_liquidatable_borrower_once_and_judges_the_race(chain):
+    user, healthy = A(0x71), A(0x72)
+    chain.logs = [log([u.T_BORROW, T(USDC), T(user)], encode(["uint256"], [1]), chain.head - 100),
+                  log([u.T_BORROW, T(USDC), T(healthy)], encode(["uint256"], [1]), chain.head - 90)]
+    chain.debt = {user: (USDC, 3000 * E6), healthy: (USDC, 10 * E6)}
+    chain.coll = {user: 105 * E18 // 100}          # WETH 1.05 ＝ 3,150 USDC 相当
+    state = {}
+    r = u.step(state)
+    assert r["errors"] == 0 and r["shape_verdict"].startswith("ok") and r["users"] == 3 and r["insolvent_users"] == 0
+    assert r["fail_kind"] == {"no_opportunity": 1} and chain.sims == []
+    # 清算できる状態になる
+    chain.insolvent.add(user)
+    r = u.step(state)
+    assert r["opportunities"] == 1 and r["sim_positive_step"] == 1 and r["positive"] == 1 and "intents" not in r
+    c = r["candidates"][0]
+    repay = 3000 * E6 + 3000 * E6 * 5 // 10000 + 1
+    sell = 3150 * E6 * 9995 // 10000
+    assert c["result"] == "sim_ok" and c["repay"] == str(repay) and c["sell_out"] == str(sell) and c["paths"] == ["v3:500"]
+    assert c["profit"] == str(sell - repay) and c["gas"] == 900_000 + u.SWAP_GAS
+    assert r["est_net_usd"] == pytest.approx((sell - repay) / E6 - (1_100_000 * 10 ** 7 / 1e18 * 3000 + 0.01), abs=1e-5)
+    # 同じ機会は 2 回数えない
+    r = u.step(state)
+    assert r["opportunities"] == 1 and r["sim_positive_step"] == 0 and r["est_net_usd"] == 0.0 and r["sim_positive_now"] == 1
+    # 他人が清算した（同じ取引の Liquidate 2 本は 1 回）→ 先に試算できていたので won_race
+    chain.head += 50
+    chain.insolvent.discard(user)
+    chain.logs += [log([u.T_LIQUIDATE, T(u.WETH), T(user)], encode(["uint256", "uint256"], [0, 105 * E18 // 100]), chain.head - 10, "0xcc"),
+                   log([u.T_LIQUIDATE, T(USDC), T(user)], encode(["uint256", "uint256"], [3000 * E6, 0]), chain.head - 10, "0xcc")]
+    r = u.step(state)
+    assert r["race"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r["third_party_liqs"] == 1 and r["open_episodes"] == 0
+    # 知っていた借り手を、試算できないまま取られた → lost_race。知らない借り手 → unknown
+    chain.head += 50
+    chain.logs += [log([u.T_LIQUIDATE, T(USDC), T(healthy)], encode(["uint256", "uint256"], [1, 0]), chain.head - 10, "0xdd"),
+                   log([u.T_LIQUIDATE, T(USDC), T(A(0x99))], encode(["uint256", "uint256"], [1, 0]), chain.head - 9, "0xee")]
+    r = u.step(state)
+    assert r["race"] == {"won_race": 0, "lost_race": 1, "unknown": 1} and r["fail_kind"].get("race_lost") == 1
+    assert r["race_cum"] == {"won_race": 1, "lost_race": 1, "unknown": 1}
+    json.dumps(r)
+    json.dumps(state)
+
+
+def test_step_does_not_count_negative_dust_or_unpriced(chain):
+    neg, dust, odd = A(0x81), A(0x82), A(0x83)
+    chain.logs = [log([u.T_BORROW, T(USDC), T(x)], encode(["uint256"], [1]), chain.head - 100) for x in (neg, dust)]
+    chain.logs.append(log([u.T_BORROW, T(u.WETH), T(odd)], encode(["uint256"], [1]), chain.head - 100))
+    chain.debt = {neg: (USDC, 3000 * E6), dust: (USDC, E6 // 10), odd: (u.WETH, E18)}
+    chain.total_borrow[u.WETH] = chain.supply[u.WETH] = 10 * E18
+    chain.coll = {neg: 9 * E18 // 10, dust: E18, odd: 0}       # 担保 2,700 USDC 相当 < 借金 3,000
+    chain.insolvent |= {neg, dust, odd}
+    state = {}
+    r = u.step(state)
+    assert r["sim_positive_step"] == 0 and r["positive"] == 0 and r["est_net_usd"] == 0.0
+    assert r["fail_kind"].get("sim_negative") == 2 and r["fail_kind"].get("dust_skipped") == 1
+    by = {c["user"]: c for c in r["candidates"]}
+    assert by[neg]["result"] == "sim_ok" and by[neg]["net_usd"] < 0 and by[dust]["result"] == "dust"
+    # 担保を受け取れない借り手（WETH の借金、担保 0）：売値 0 − 返す額 ＜ 0 で数えない
+    assert by[odd]["net_usd"] < 0
+    # 断られた借り手は、しばらく試算し直さない
+    n = len(chain.sims)
+    r = u.step(state)
+    assert len(chain.sims) == n and r["skipped_users"] == 3
+
+
+def test_step_stops_when_silo_shape_is_wrong(chain, monkeypatch):
+    monkeypatch.setattr(chain, "storage", lambda asset: b"\x00" * 192)
+    r = u.step({})
+    assert r["errors"] == 1 and r["fail_kind"] == {"market_config_bad": 1} and r["opportunities"] == 0
