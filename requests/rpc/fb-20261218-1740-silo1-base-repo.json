@@ -1,0 +1,138 @@
+{
+ "id": "fb-20261218-1740-silo1-base-repo",
+ "by": "fb-builder",
+ "why": "Base の Silo v1 の SiloRepository 0xa42001d6 に、0x839aa8b0 のほかの silo があるか（getSilo(資産) を 11 資産で読む：0x2ae3f1ec・WETH・USDC・wstETH・cbBTC・AERO・rETH・weETH・ezETH・DEGEN・VIRTUAL）。借金の大きい silo があれば fb_liq_silo1_base を広げる。getBridgeAssets() と 0x2ae3f1ec の symbol も",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b461720000000000000000000000002ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b461720000000000000000000000004200000000000000000000000000000000000006"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b46172000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b46172000000000000000000000000c1cba3fcea344f92d9239c08c0568f6f2f0ee452"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b46172000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b46172000000000000000000000000940181a94a35a4569e4529a3cdfb74e38fd98631"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b46172000000000000000000000000b6fe221fe9eef5aba221c348ba20a1bf5e73624c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b4617200000000000000000000000004c0599ae5a44757c0af6f9ec3b93da8976c150a"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b461720000000000000000000000002416092f143378750bb29b79ed961ab195cceea5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b461720000000000000000000000004ed4e862860bed51a9570b96d89af5e1b0efefed"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0x18b461720000000000000000000000000b3e328455c4059eeb9e3f84b5543f74e24e7e1b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa42001d6d2237d2c74108fe360403c4b796b7170",
+     "data": "0xee306a34"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
