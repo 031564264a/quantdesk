@@ -64,6 +64,10 @@ def sanitize(name, unit_dir, res):
     return res
 def merge(sb, res):
     """1 回分の成績（sanitize 済み）を単位の成績表に足す。"""
+    # 12-18 Opus：本番の依頼（intents）は「この回に出したもの」だけ。前は出さなかった回も古い依頼が latest に残り、
+    # 送る係（ai_live）が 30 秒ごとに同じ古い清算を試して取り消されていた（fb_liq_moonwell_base：LiquidateFailed(3) が続く）
+    if "intents" not in res:
+        sb["latest"].pop("intents", None)
     for k, v in res.items():
         if k == "sim_positive_step" and isinstance(v, (int, float)):
             sb["totals"]["positive_verified"] = sb["totals"].get("positive_verified", 0) + v

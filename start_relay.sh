@@ -30,12 +30,15 @@ fi
 if [ -n "$INFURA_KEY" ]; then export INFURA_TEMPLATE="https://{net}.infura.io/v3/$INFURA_KEY"; fi
 if [ -n "$ANKR_KEY" ]; then export ANKR_TEMPLATE="https://rpc.ankr.com/{net}/$ANKR_KEY"; fi
 unset INFURA_KEY ANKR_KEY
-export DRPC_TEMPLATE="${DRPC_ARB_URL/arbitrum/{net}}"
+# 12-18 Opus：前は "${DRPC_ARB_URL/arbitrum/{net}}" と書いていて、bash が最初の } で展開を閉じ「{net…}」という壊れた URL になっていた
+# （DRPC_TEMPLATE・ALCHEMY_TEMPLATE が一度も効かず、鍵付きの枠が広がらなかった）。置き換える文字を変数に入れる
+NET_MARK='{net}'
+export DRPC_TEMPLATE="${DRPC_ARB_URL/arbitrum/$NET_MARK}"
 for n in ethereum arbitrum base optimism polygon avalanche bsc gnosis scroll zksync sonic celo linea mantle metis soneium plasma ink fantom; do
   v="${DRPC_ARB_URL/arbitrum/$n}"
   export "DRPC_$(echo $n | tr a-z A-Z)_URL=$v"
 done
 export ALCHEMY_ETH_URL="${ALCHEMY_ARB_URL/arb-mainnet/eth-mainnet}"
 export ALCHEMY_BASE_URL="${ALCHEMY_ARB_URL/arb-mainnet/base-mainnet}"
-export ALCHEMY_TEMPLATE="${ALCHEMY_ARB_URL/arb-mainnet/{net}}"
+export ALCHEMY_TEMPLATE="${ALCHEMY_ARB_URL/arb-mainnet/$NET_MARK}"
 exec python -m quantdesk.agentdesk.cli rpc serve
