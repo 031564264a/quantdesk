@@ -12,8 +12,10 @@
      u_earner_verify が receipt で確かめ直し、DeepSeek がまねる根拠になる。
 自己完結。読むだけで、取引は送らない。中継の research レーンと DeFiLlama の価格 API だけを使う。
 """
+import json
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import requests
 from eth_abi import decode
@@ -54,9 +56,36 @@ CHAINS = {k: v for k, v in CHAINS.items() if v}
 MIN_PROFIT_USD = 0.0001   # 12-16 14:10 オーナー指示「どんなに小さな利益でもコツコツ積み上げる」：0.5 ドル → ガス代を引いてプラスならすべて
 MAX_PROFIT_USD = 2000       # 15:45：あいかわさん「小口」。1 取引 2,000 ドル超は価格の誤り・借入の取り違えのことがほとんど（検証で 11.9 万ドル→-50 ドル）
 WINDOW = 86400
-STEP_BUDGET_SEC = 50
-BACK_BLOCKS = 6   # 12-18 15:35 オーナー指示「過去分も新しいものからさかのぼり続けて取引履歴を取得する」：各チェーン 1 回にさかのぼるブロック数
-PARALLEL = 16   # 12-18 15:25：チェーンを並べて読む数（チェーンごとに提供元が別。中継の残り枠は 98〜99%）
+STEP_BUDGET_SEC = 100   # 12-18 15:45 オーナー指示「ブロック数も増やして」：50 → 100 秒（INTERVAL 120 秒より短く）
+BACK_BLOCKS = 20   # 12-18 15:45 オーナー指示「ブロック数も増やして」：6 → 20
+_OLD_BACK_BLOCKS = 6   # 12-18 15:35 オーナー指示「過去分も新しいものからさかのぼり続けて取引履歴を取得する」：各チェーン 1 回にさかのぼるブロック数
+PARALLEL = 24   # 12-18 15:45：16 → 24
+_OLD_PARALLEL = 16   # 12-18 15:25：チェーンを並べて読む数（チェーンごとに提供元が別。中継の残り枠は 98〜99%）
+# 12-18 15:45 オーナー指示「すべて記録してくださいね wiki に」：見つけた当たり（稼いでいる取引）を 1 件残らず日付ごとのファイルに足していく
+# （成績表の hits は 24 時間分の集計用。こちらは消さない）。読んだブロックの範囲も scan-<日付>.jsonl に残す。qd-sync が wiki の status/scout_tx_hits/ に写す。
+HITS_DIR = Path(__file__).resolve().parent / "hits"
+
+
+def _jst_date(t):
+    return time.strftime("%Y-%m-%d", time.gmtime(t + 9 * 3600))
+
+
+def record(new_hits, scans):
+    try:
+        HITS_DIR.mkdir(exist_ok=True)
+        d = _jst_date(time.time())
+        if new_hits:
+            with open(HITS_DIR / f"{d}.jsonl", "a", encoding="utf-8") as f:
+                for h in new_hits:
+                    f.write(json.dumps(h, ensure_ascii=False) + "\n")
+        if scans:
+            with open(HITS_DIR / f"scan-{d}.jsonl", "a", encoding="utf-8") as f:
+                for x in scans:
+                    f.write(json.dumps(x, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
+
+
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
 
@@ -175,6 +204,7 @@ def step(state):
         return chain, out, n, err, last, back
 
     back_blocks = state.setdefault("back", {})
+    new_hits, scans = [], []
     done_n = 0
     with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
         for chain, out, n, err, last, back in ex.map(one, order):
@@ -185,13 +215,17 @@ def step(state):
             done_n += 1
             scanned += n
             for x in out:
-                hits.append({"t": int(time.time()), "chain": chain, **x})
+                h = {"t": int(time.time()), "chain": chain, **x}
+                hits.append(h)
+                new_hits.append(h)
                 found += 1
+            scans.append({"t": int(time.time()), "chain": chain, "newest": last, "back_to": back, "blocks": n, "hits": len(out), "error": err})
             if err:
                 errors += 1
                 errs[chain] = err
             elif last is not None:
                 seen_blocks[chain] = last
+    record(new_hits, scans)
     state["rr"] = (start + max(1, done_n)) % len(names)
     state.setdefault("chain_hits", {})
     for h in hits[-found:] if found else []:
@@ -218,5 +252,5 @@ def step(state):
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
             "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:200], "errors_detail": errs,
             "chains": len(CHAINS), "past_from_block": dict(back_blocks), "past_hits_24h": sum(1 for h in hits if h.get("past")), "chain_hits_total": state.get("chain_hits", {}),
-            "note": "サンプル：53 チェーンを 16 本並べて、2 分ごとに各チェーン 3 ブロック（予算 50 秒。12-18 15:25 から並列）。12-18 15:35 から、各チェーン 6 ブロックずつ過去へさかのぼり続ける（past_from_block＝次に読む古いブロック）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
+            "note": "サンプル：53 チェーンを 16 本並べて、2 分ごとに各チェーン 3 ブロック（予算 50 秒。12-18 15:25 から並列）。12-18 15:35 から、各チェーン 20 ブロックずつ過去へ（15:45 から。当たりはすべて wiki の status/scout_tx_hits/<日付>.jsonl に残す）さかのぼり続ける（past_from_block＝次に読む古いブロック）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
                     "値の分からないトークンを出している取引は捨てる。1 回でもプラスなら earners に出す（12-16 14:10）。"}

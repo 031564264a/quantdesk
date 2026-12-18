@@ -42,11 +42,12 @@ def test_tx_scout_imports():
     assert m.MIN_PROFIT_USD > 0 and "base" in m.CHAINS
 
 
-def test_tx_scout_reads_chains_in_parallel(monkeypatch):
+def test_tx_scout_reads_chains_in_parallel(monkeypatch, tmp_path):
     """12-18 15:25：前は 1 回 50 秒で 1〜2 チェーンしか読めなかった。各呼び出しが 0.2 秒かかっても、1 回で全チェーンを読む"""
     import time as _t
     m = load("u_scout_tx_earners")
     monkeypatch.setattr(m, "STEP_BUDGET_SEC", 30)
+    monkeypatch.setattr(m, "HITS_DIR", tmp_path / "hits")
 
     def rpc(chain, method, params, timeout=30):
         _t.sleep(0.2)
@@ -63,7 +64,8 @@ def test_tx_scout_reads_chains_in_parallel(monkeypatch):
     took = _t.time() - t0
     n = len(m.CHAINS)
     assert r["errors"] == 0 and r["blocks_scanned"] == sum(v[2] + m.BACK_BLOCKS for v in m.CHAINS.values())
-    assert took < n * 0.2 * 10 / m.PARALLEL + 5     # 順に読めば n×(0.2+9×0.2) 秒 ≒ 100 秒以上
+    per_chain = 0.2 * (1 + m.CHAINS["base"][2] + m.BACK_BLOCKS)
+    assert took < per_chain * (n / m.PARALLEL + 1) + 3     # 順に読めば n×per_chain 秒（約 250 秒）
     nb = m.CHAINS["base"][2]
     assert r["profitable_txs_found"] == nb + m.BACK_BLOCKS and r["earners"][0]["chain"] == "base"
     assert st["seen"]["base"] == 998
@@ -72,6 +74,14 @@ def test_tx_scout_reads_chains_in_parallel(monkeypatch):
     m.step(st)
     assert st["back"]["base"] == 998 - nb - 2 * m.BACK_BLOCKS
     assert r["past_hits_24h"] == m.BACK_BLOCKS
+    # 12-18 15:45「すべて記録して」：当たりは 1 件残らず日付のファイルに、読んだ範囲は scan- のファイルに足していく
+    import json as _j
+    day = m._jst_date(_t.time())
+    rows = [_j.loads(x) for x in (tmp_path / "hits" / f"{day}.jsonl").read_text(encoding="utf-8").splitlines()]
+    # 2 回目は最新の 1 ブロック（読み済み）を飛ばす
+    assert len(rows) == 2 * (nb + m.BACK_BLOCKS) - 1 and all(x["chain"] == "base" and "block" in x for x in rows)
+    scans = (tmp_path / "hits" / f"scan-{day}.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(scans) == 2 * n
 
 
 def test_fast_morpho_local_health(monkeypatch, tmp_path):
