@@ -7,6 +7,7 @@
 集める所:
   wiki status/tx_skim.json        earners[].evidence_tx
   wiki status/event_ledger.json   top[].top[].tx と flash_borrowers[].tx
+  wiki status/scout_tx_hits/*.jsonl  流し見の当たり（scan-* は除く）
   wiki status/llama_survey/*.json 取引ハッシュの全部（chain はファイル名）
   notes/earners・notes/ledger・notes/protocols の <chain>-*.md（日付付きの名前も可）にある 64 桁の値
     （イベントの印 topic と思われる行＝"topic"・"sig"・"イベント" を含む行は除く）
@@ -79,6 +80,15 @@ def main():
             add(r.get("chain"), t.get("tx"), "ledger_top")
     for r in el.get("flash_borrowers", []):
         add(r.get("chain"), r.get("tx"), "flash")
+    for p in wiki_ls("status/scout_tx_hits"):
+        if os.path.basename(p).startswith("scan-"):
+            continue
+        for line in wiki(p).splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            add(r.get("chain"), r.get("tx"), "tx_hits")
     for p in wiki_ls("status/llama_survey"):
         c = os.path.basename(p)[:-5]
         for t in set(HASH.findall(wiki(p))):
