@@ -1,0 +1,27 @@
+{
+ "id": "scout-20261218-1600-deep-ink",
+ "by": "scout",
+ "why": "ink-0xb143f6ca の深掘り：証拠の取引の受領書（輪か片側か・受け取り−支払い−ガス）と呼び出し先のコード",
+ "chain": "ink",
+ "txs": [
+  "0xc1ea75c56b10d936a631a574598b10bf0c63f41d02ca22abf5f3959e8c4f0f38"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x422615e302eb064a440f5be03400e03b6655abb6",
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xc1ea75c56b10d936a631a574598b10bf0c63f41d02ca22abf5f3959e8c4f0f38",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  }
+ ]
+}

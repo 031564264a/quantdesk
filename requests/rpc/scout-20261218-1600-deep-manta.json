@@ -1,0 +1,29 @@
+{
+ "id": "scout-20261218-1600-deep-manta",
+ "by": "scout",
+ "why": "manta-0x3028b250 の深掘り：証拠の取引の受領書（輪か片側か・受け取り−支払い−ガス）と呼び出し先のコード",
+ "chain": "manta",
+ "txs": [
+  "0x6bc7b3eb14e856ef65752072e2929f03f04cc4b4dd961034cffcc6a9e4645926",
+  "0x9cf20ec2a5c921c50f904f8ef7cdc6c16e694ab707f8b8ba0f081ffbc923b649",
+  "0x3daf2136b1306eb39b1c2b81ebfdb42dc1f23fb82698c2e6e5dced0f4d439590"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xfde3eac61c5ad5ed617eb1451cc7c3a0ac197564",
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x6bc7b3eb14e856ef65752072e2929f03f04cc4b4dd961034cffcc6a9e4645926",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  }
+ ]
+}

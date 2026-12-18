@@ -1,0 +1,27 @@
+{
+ "id": "scout-20261218-1600-deep-morph",
+ "by": "scout",
+ "why": "morph-0xc683fea8 の深掘り：証拠の取引の受領書（輪か片側か・受け取り−支払い−ガス）と呼び出し先のコード",
+ "chain": "morph",
+ "txs": [
+  "0x67d1a4bfa45cbe721c0706e608033a2cc31b8984718de183389d52b37f8010cb"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xa7304d322219553d4a85c9ce8eb7462dcaf6453c",
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x67d1a4bfa45cbe721c0706e608033a2cc31b8984718de183389d52b37f8010cb",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  }
+ ]
+}

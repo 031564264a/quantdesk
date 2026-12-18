@@ -1,0 +1,27 @@
+{
+ "id": "scout-20261218-1600-deep-unichain",
+ "by": "scout",
+ "why": "unichain-0x2ab62fc2 の深掘り：証拠の取引の受領書（輪か片側か・受け取り−支払い−ガス）と呼び出し先のコード",
+ "chain": "unichain",
+ "txs": [
+  "0x9b68f0c848a4e22f360c6e857208588de2ff03252c3afb2a5428ef68822707f4"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x4c000bd9ce7d3102bae0dec0b408aeb5b3453fd6",
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x9b68f0c848a4e22f360c6e857208588de2ff03252c3afb2a5428ef68822707f4",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  }
+ ]
+}
