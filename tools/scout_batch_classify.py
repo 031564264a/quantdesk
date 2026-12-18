@@ -1,0 +1,209 @@
+"""偵察役のまとめ仕分け（12-18 16:10 オーナー指示「1 回あたり数千件」）。
+
+読むだけ。RPC は呼ばない。wiki の status/rpc_answers/*.json の txs（サーバーが中継で取った受領書の要約）を
+一度に読み、取引ごとに「送り主＋呼び出し先」（＝相手の側）の ERC20 の差し引きで仕分け、
+(チェーン, 送り主, 呼び出し先) ごとに集計して Markdown の表を出す。
+
+使い方（clone の根で）:
+  git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki
+  PYTHONUTF8=1 python tools/scout_batch_classify.py [--since 2026-12-18] [--out notes/ledger/batch-....md]
+
+取引の種類（相手の側＝from と to の合計の差し引き）:
+  gain     : 増えたトークンだけ（減ったトークン無し）。片側の受け取り（one_sided）か、輪の差し引きがプラス
+  loop_pos : 同じトークンが出て戻る輪の差し引き（輪のトークンが増えた。受領書では net のみなので、
+             他の誰かが同じトークンで減っていて、相手の側は増えたもの）
+  swap     : 増えたトークンと減ったトークンの両方（値段が要る。u_earner_verify に回す）
+  pay      : 減ったトークンだけ
+  flat     : ERC20 の出入りが相手の側に無い
+  fail     : status 0
+判定（集計の行）:
+  深掘り候補 : 成功 2 回以上、gain/loop_pos が過半、安定コインか WETH の差し引きがガスより大きそう
+  値段待ち   : swap が多い → notes/earners を書いて u_earner_verify へ
+  まねない   : 失敗が多い、pay/flat だけ
+"""
+import argparse
+import json
+import subprocess
+import sys
+from collections import defaultdict
+
+# 値段の要らない（ほぼ 1 ドル）トークンと WETH の印。チェーン → {アドレス: (記号, 小数桁)}
+KNOWN = {
+    "base": {
+        "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": ("USDC", 6),
+        "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca": ("USDbC", 6),
+        "0xfde4c96c8593536e31f229ea8f37b2ada2699bb2": ("USDT", 6),
+        "0x4200000000000000000000000000000000000006": ("WETH", 18),
+    },
+    "optimism": {
+        "0x0b2c639c533813f4aa9d7837caf62653d097ff85": ("USDC", 6),
+        "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58": ("USDT", 6),
+        "0x4200000000000000000000000000000000000006": ("WETH", 18),
+    },
+    "arbitrum": {
+        "0xaf88d065e77c8cc2239327c5edb3a432268e5831": ("USDC", 6),
+        "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": ("USDC.e", 6),
+        "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": ("USDT", 6),
+        "0x82af49447d8a07e3bd95bd5d56f35241523fbab1": ("WETH", 18),
+    },
+    "polygon": {
+        "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359": ("USDC", 6),
+        "0x2791bca1f2de4661ed88a30c99a7a9449aa84174": ("USDC.e", 6),
+        "0xc2132d05d31c914a87c6611c10748aeb04b58e8f": ("USDT", 6),
+        "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619": ("WETH", 18),
+    },
+    "ethereum": {
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": ("USDC", 6),
+        "0xdac17f958d2ee523a2206206994597c13d831ec7": ("USDT", 6),
+        "0x6b175474e89094c44da98b954eedeac495271d0f": ("DAI", 18),
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": ("WETH", 18),
+    },
+    "bsc": {
+        "0x55d398326f99059ff775485246999027b3197955": ("USDT", 18),
+        "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": ("USDC", 18),
+        "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c": ("WBNB", 18),
+    },
+    "gnosis": {
+        "0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": ("WXDAI", 18),
+        "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": ("USDC", 6),
+        "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": ("WETH", 18),
+    },
+}
+
+
+def git_show(path):
+    return subprocess.run(["git", "show", f"origin/wiki:{path}"], capture_output=True, check=True).stdout
+
+
+def list_answers():
+    out = subprocess.run(["git", "ls-tree", "--name-only", "origin/wiki", "status/rpc_answers/"],
+                         capture_output=True, text=True, check=True).stdout.split()
+    return [p for p in out if p.endswith(".json") and not p.endswith("index.json")]
+
+
+def classify_tx(t):
+    if t.get("status") != 1:
+        return "fail", {}
+    actor = {(t.get("from") or "").lower(), (t.get("to") or "").lower()}
+    net = defaultdict(int)
+    others_neg = set()
+    for addr, toks in (t.get("erc20_net") or {}).items():
+        for tok, v in toks.items():
+            v = int(v)
+            if addr.lower() in actor:
+                net[tok.lower()] += v
+            elif v < 0:
+                others_neg.add(tok.lower())
+    net = {k: v for k, v in net.items() if v}
+    pos = [k for k, v in net.items() if v > 0]
+    neg = [k for k, v in net.items() if v < 0]
+    if pos and not neg:
+        return ("loop_pos" if any(p in others_neg for p in pos) else "gain"), net
+    if pos and neg:
+        return "swap", net
+    if neg:
+        return "pay", net
+    return "flat", net
+
+
+def fmt_known(chain, tok, v):
+    k = KNOWN.get(chain, {}).get(tok)
+    if not k:
+        return None
+    sym, dec = k
+    return sym, v / 10 ** dec
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--since", default="", help="answered_at がこれ以降（文字列比較、例 2026-12-18）")
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+
+    groups = defaultdict(lambda: {"n": 0, "ok": 0, "kinds": defaultdict(int), "known": defaultdict(float),
+                                  "other_pos": set(), "gas_wei": 0, "txs": [], "sel": defaultdict(int), "files": set()})
+    n_tx = 0
+    n_files = 0
+    seen = set()
+    for p in list_answers():
+        try:
+            d = json.loads(git_show(p))
+        except Exception:
+            continue
+        if a.since and str(d.get("answered_at", "")) < a.since:
+            continue
+        txs = d.get("txs")
+        if not isinstance(txs, list):
+            continue
+        n_files += 1
+        chain = d.get("chain", "?")
+        for t in txs:
+            if not isinstance(t, dict) or not t.get("tx") or t.get("error"):
+                continue
+            if (chain, t["tx"]) in seen:
+                continue
+            seen.add((chain, t["tx"]))
+            n_tx += 1
+            kind, net = classify_tx(t)
+            g = groups[(chain, (t.get("from") or "").lower(), (t.get("to") or "").lower())]
+            g["n"] += 1
+            g["files"].add(d.get("id", p))
+            g["kinds"][kind] += 1
+            g["sel"][t.get("selector") or "-"] += 1
+            if kind != "fail":
+                g["ok"] += 1
+            g["gas_wei"] += int(t.get("gas_cost_wei") or 0)
+            if len(g["txs"]) < 3:
+                g["txs"].append(t["tx"])
+            for tok, v in net.items():
+                k = fmt_known(chain, tok, v)
+                if k:
+                    g["known"][k[0]] += k[1]
+                elif v > 0:
+                    g["other_pos"].add(tok)
+
+    rows = []
+    for (chain, frm, to), g in groups.items():
+        k = g["kinds"]
+        good = k["gain"] + k["loop_pos"]
+        gas_eth = g["gas_wei"] / 1e18
+        stable = sum(v for s, v in g["known"].items() if s.startswith(("USD", "DAI", "WXDAI")))
+        weth = g["known"].get("WETH", 0.0)
+        if g["ok"] == 0 or k["fail"] > g["ok"]:
+            verdict = "まねない（失敗が多い）"
+        elif good * 2 > g["ok"] and (stable > 0.5 or weth > gas_eth) and g["ok"] >= 2:
+            verdict = "深掘り候補"
+        elif good * 2 > g["ok"] and g["other_pos"]:
+            verdict = "値段待ち（未知トークンが増える）"
+        elif k["swap"] * 2 >= g["ok"]:
+            verdict = "値段待ち（swap）"
+        elif stable < 0 or (weth < 0 and stable <= 0):
+            verdict = "まねない（差し引きマイナス）"
+        else:
+            verdict = "まねない（増えない）"
+        kinds = " ".join(f"{kk}{vv}" for kk, vv in sorted(k.items()) if vv)
+        known = " ".join(f"{s}{v:+.4g}" for s, v in sorted(g["known"].items()))
+        sel = max(g["sel"], key=g["sel"].get)
+        rows.append((verdict, chain, frm, to, g["n"], kinds, known, f"{gas_eth:.3g}", sel, g["txs"][0]))
+
+    order = {"深掘り候補": 0}
+    rows.sort(key=lambda r: (order.get(r[0], 1 if r[0].startswith("値段") else 2), r[1], -r[4]))
+    lines = [f"仕分けた取引 {n_tx} 件（答え {n_files} 件）、送り主×呼び出し先 {len(rows)} 組。",
+             "",
+             "| 判定 | チェーン | 送り主 | 呼び出し先 | 回数 | 種類 | 差し引き（安定・WETH） | ガス(native) | 主な関数 | 例の取引 |",
+             "|---|---|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        lines.append("| " + " | ".join([r[0], r[1], r[2][:10], r[3][:10], str(r[4]), r[5], r[6] or "-", r[7], r[8], r[9][:18] + "…"]) + " |")
+    text = "\n".join(lines) + "\n"
+    summary = defaultdict(int)
+    for r in rows:
+        summary[r[0]] += 1
+    text = "判定ごとの組数：" + "、".join(f"{k} {v}" for k, v in summary.items()) + "\n\n" + text
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(text)
+    sys.stdout.write(text if not a.out else text[:3000])
+
+
+if __name__ == "__main__":
+    main()
