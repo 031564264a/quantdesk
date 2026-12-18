@@ -1,0 +1,299 @@
+{
+ "id": "fb-20261218-1610-exactly-op-logs2",
+ "by": "fb-builder",
+ "why": "Optimism の Exactly（exaUSDC 0x6926b434）の清算者を確かめる 3 回目。前の 2 回（fb-20261218-1555・1600）は eth_getLogs が提供元の 403 で読めなかった。中継に鍵付きの提供元が足された（b5a5020e）ので同じ範囲（台帳の清算 1797519709 ＝ブロック約 160,960,467 の前後 1,500）を読み直す。6 市場の symbol・asset も読む",
+ "chain": "optimism",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9980ea7",
+     "toBlock": "0x99810ff",
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99809f7",
+     "toBlock": "0x9980ea6",
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9981100",
+     "toBlock": "0x99815af",
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9980ea7",
+     "toBlock": "0x99810ff",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc4d4500326981eacd020e20a81b1c479c161c7ef",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc4d4500326981eacd020e20a81b1c479c161c7ef",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc4d4500326981eacd020e20a81b1c479c161c7ef",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc4d4500326981eacd020e20a81b1c479c161c7ef",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81c9a7b55a4df39a9b7b5f781ec0e53539694873",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81c9a7b55a4df39a9b7b5f781ec0e53539694873",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81c9a7b55a4df39a9b7b5f781ec0e53539694873",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81c9a7b55a4df39a9b7b5f781ec0e53539694873",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa430a427bd00210506589906a71b54d6c256cedb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa430a427bd00210506589906a71b54d6c256cedb",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa430a427bd00210506589906a71b54d6c256cedb",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa430a427bd00210506589906a71b54d6c256cedb",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x22ab31cd55130435b5efbf9224b6a9d5ec36533f",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x22ab31cd55130435b5efbf9224b6a9d5ec36533f",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x22ab31cd55130435b5efbf9224b6a9d5ec36533f",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x22ab31cd55130435b5efbf9224b6a9d5ec36533f",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6f748fd65d7c71949ba6641b3248c4c191f3b322",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6f748fd65d7c71949ba6641b3248c4c191f3b322",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6f748fd65d7c71949ba6641b3248c4c191f3b322",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6f748fd65d7c71949ba6641b3248c4c191f3b322",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
