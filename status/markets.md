@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-18 12:45 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-18 13:00 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -13,12 +13,11 @@
 | morpho_auto_robinhood_0x9d53d5 |  | 1.161 | 2 | 23.22 | 23.22 | 2 | 0.0 | 0.0 | ? 0x7e7e5a56 |
 | aave_auto_bsc_0xcb0620 |  | 0.641 | 2 | 12.81 | 12.81 | 2 | None | 0.0 | 0xb5371bbe 0x0cc26940 |
 | aave_auto_manta_0x2f9bb7 |  | 0.605 | 2 | 0.55 | 0.55 | 1 | 1.0 | 0.55 | 0x2a6b8052 |
-| aave_auto_mantle_0xcfa5ae |  | 0.247 | 369 | 3.2 | 2.73 | 7 | 0.44 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
+| aave_auto_mantle_0xcfa5ae |  | 0.247 | 338 | 3.2 | 2.73 | 7 | 0.44 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
 | morpho_base |  | 0.117 | 5 | 0.69 | 0.5 | 5 | 0.75 | 0.13 | 0x721c2c3c 0x1302ff83 0x9db93dc4 |
 | aave_arbitrum |  | 0.025 | 5 | 1.0 | 0.49 | 4 | 0.0 | 0.0 | 0x68b570cd 0xf68bf16a 0x22a9d708 |
 | aave2_polygon |  | 0.015 | 4 | 0.61 | 0.33 | 4 | 0.0 | 0.0 | 0xc13aa614 0xa66c1e29 0x626c3668 |
 | aave_optimism |  | 0.001 | 2 | 0.01 | 0.01 | 1 | 0.0 | 0.0 | 0x551c92e9 |
-| comp2_sei_0xc3c9e3 |  | 0.0 | 3 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0xaf23e0e3 |
 | comp2_bsc_0xd83c88 |  | 0.0 | 2 | 0.0 | 0.0 | 2 | None | 0.0 | 0x7a80de9e 0x0cc26940 |
 | aave_auto_fantom_0x9fad24 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_optimism_0x866b83 |  | 0.0 | 6 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x551c92e9 |
@@ -43,6 +42,7 @@
 | euler_polygon_0x6e1eb4 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | euler_polygon_0x1f1465 |  | 0.0 | 3 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | morpho_auto_hyperevm_0x68e37d |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x97c56c93 |
+| comp2_sei_0xc3c9e3 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0xaf23e0e3 |
 | euler_hyperevm_0xf9bb65 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x57685c9d |
 | comp2_base_0x225886 |  | 0.0 | 14 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1fb6b07e |
 | euler_arbitrum_0x0a1ecc |  | 0.0 | 1 | 0.01 | 0.01 | 1 | 0.0 | 0.0 | 0x4f6ed9dd |
@@ -52,3 +52,4 @@
 | euler_bsc_0xbafa52 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_ethereum_0xf5dce5 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | morpho_arbitrum |  | 0.0 | 1 | 0.18 | 0.18 | 1 | 0.0 | 0.0 | 0xb1c7571c |
+| morpho_auto_katana_0xd50f2d |  | 0.0 | 1 | 0.41 | 0.41 | 1 | 0.0 | 0.0 | 0x68bb2424 |
