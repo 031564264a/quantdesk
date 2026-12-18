@@ -71,3 +71,21 @@ def test_bad_request_and_budget(tmp_path):
     ans = json.loads((tmp_path / "data" / "rpc_answers" / "ok-2.json").read_text(encoding="utf-8"))
     assert len(log) == 2  # 予算 2 回で止まる
     assert ans["txs"][1]["error"] == "budget_exhausted"
+
+
+def test_wide_get_logs_is_split(tmp_path):
+    """12-18 15:40：広い範囲の eth_getLogs は LOG_CHUNK ごとに分けて読み、つなげる"""
+    seen = []
+
+    def post(url, body):
+        f = body["params"][0]
+        lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
+        seen.append((lo, hi))
+        return {"result": [{"blockNumber": hex(lo)}]}
+    write_req(tmp_path, "w.json", {"id": "wide-1", "chain": "base",
+                                   "calls": [{"method": "eth_getLogs", "params": [{"address": B, "fromBlock": hex(1), "toBlock": hex(12000)}]}]})
+    rr.step(tmp_path, post=post)
+    ans = json.loads((tmp_path / "data" / "rpc_answers" / "wide-1.json").read_text(encoding="utf-8"))
+    c = ans["calls"][0]
+    assert c["chunks"] == 3 and len(c["result"]) == 3
+    assert seen == [(1, 5000), (5001, 10000), (10001, 12000)]

@@ -124,6 +124,32 @@ def tx_flows(rpc, txh):
     }
 
 
+LOG_CHUNK = 5000      # 12-18 15:40：10 万ブロックの eth_getLogs が、清算 92 件のある範囲でも空 [] で返った（提供元が空で答える。中継の P54 と同じ）
+MAX_LOG_CHUNKS = 60   # 1 つの呼び出しを分ける上限（30 万ブロック）
+
+
+def get_logs_split(rpc, params):
+    """eth_getLogs の範囲が LOG_CHUNK より広ければ分けて読み、つなげて返す（chunks に分けた数）。"""
+    try:
+        f = dict(params[0])
+        lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
+    except Exception:  # noqa: BLE001  （"latest" など。そのまま 1 回で読む）
+        return rpc("eth_getLogs", params)
+    if hi - lo + 1 <= LOG_CHUNK:
+        return rpc("eth_getLogs", params)
+    out, n = [], 0
+    for a in range(lo, hi + 1, LOG_CHUNK):
+        if n >= MAX_LOG_CHUNKS:
+            return {"result": out, "chunks": n, "partial_to_block": hex(a - 1),
+                    "note": f"範囲が広すぎるので {n} 回（{n * LOG_CHUNK} ブロック）で打ち切った。範囲を分けて別の id で出し直す"}
+        r = rpc("eth_getLogs", [{**f, "fromBlock": hex(a), "toBlock": hex(min(hi, a + LOG_CHUNK - 1))}])
+        n += 1
+        if "error" in r:
+            return {"error": r["error"], "result_so_far": out, "chunks": n, "failed_from_block": hex(a)}
+        out += r.get("result") or []
+    return {"result": out, "chunks": n}
+
+
 def answer(req, rpc):
     """1 つの依頼に答える。calls（生の JSON-RPC の並び）と txs（取引の要約）のどちらか、または両方。"""
     out = {"id": req["id"], "chain": req["chain"], "by": req.get("by", ""), "asked": req.get("why", ""),
@@ -131,7 +157,7 @@ def answer(req, rpc):
     calls = []
     for c in (req.get("calls") or [])[:100]:
         m, p = c.get("method", ""), c.get("params", [])
-        calls.append({"method": m, "params": p, **rpc(m, p)})
+        calls.append({"method": m, "params": p, **(get_logs_split(rpc, p) if m == "eth_getLogs" else rpc(m, p))})
     if calls:
         out["calls"] = calls
     txs = [tx_flows(rpc, h) for h in (req.get("txs") or [])[:MAX_TXS_PER_REQUEST]]
