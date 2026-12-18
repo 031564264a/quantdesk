@@ -433,3 +433,23 @@ def test_step_does_not_count_when_the_one_call_form_reverts(chain):
     assert r["opportunities"] == 1 and r["sim_positive_step"] == 0 and r["positive"] == 0 and r["est_net_usd"] == 0.0
     assert r["fail_kind"].get("sim_revert_swap") == 1 and r["candidates"][0]["result"] == "atomic_revert:NotSolvent"
     assert r["revert_detail"] == {"atomic:NotSolvent": 1} and chain.atomic_ok == 0
+
+
+def test_log_chunk_shrinks_on_range_error_and_grows_back(chain, monkeypatch):
+    state, real, n = {}, chain.rpc, {"logs": 0}
+
+    def narrow(method, params, timeout=20):
+        if method == "eth_getLogs":
+            n["logs"] += 1
+            raise u.RpcError({"code": -32602, "message": "logs_range_too_large"})
+        return real(method, params, timeout)
+    monkeypatch.setattr(u, "rpc", narrow)
+    r = u.step(state)
+    assert r["fail_kind"].get("rpc_range") == 2 and state["chunk"] == u.LOG_CHUNK // 2 and r["scan"]["chunk"] == u.LOG_CHUNK // 2
+    # 断られなかった回は倍に戻す（上限は LOG_CHUNK）
+    monkeypatch.setattr(u, "rpc", real)
+    back = state["back"]
+    r = u.step(state)
+    assert "rpc_range" not in r["fail_kind"] and state["chunk"] == u.LOG_CHUNK and state["back"] < back
+    u.step(state)
+    assert state["chunk"] == u.LOG_CHUNK

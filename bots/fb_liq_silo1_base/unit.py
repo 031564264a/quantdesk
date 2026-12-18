@@ -77,7 +77,7 @@ LOG_LAG = 2
 FWD_CHUNKS = 4
 BACK_CHUNKS = 5
 FWD_START = 20000
-BACK_MAX = 6_000_000      # さかのぼる上限（Base は 1 ブロック 0.2 秒 ＝ 約 14 日）
+BACK_MAX = 30_000_000     # さかのぼる上限（Base は 1 ブロック 0.2 秒 ＝ 約 70 日。いまの借り手の借入は古い）
 MAX_USERS = 3000
 CHECK_PER_STEP = 600      # 1 回に isSolvent を読む借り手の数（多いときは順番に回す）
 MC_CHUNK = 150
@@ -440,11 +440,12 @@ def scan(state, head, res):
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
-    fresh = []
+    fresh, shrunk = [], []
 
     def shrink(e, where):
         k = rpc_kind(e)
         fail(res, k, where + ":" + str(e)[:120])
+        shrunk.append(k)
         if k == "rpc_range":
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
 
@@ -471,6 +472,10 @@ def scan(state, head, res):
             shrink(e, "logs_back")
             break
         state["back"] = frm
+    if not shrunk and chunk < LOG_CHUNK:
+        # 12-18 17:40：幅の狭い提供元（最大 100 ブロック）に 1 回当たると 500 のまま戻らなかった（さかのぼりが 1 分 2,500 ブロック）。
+        # 断られなかった回は倍に戻す（中継は提供元を回すので、次の回は通ることが多い）
+        state["chunk"] = min(LOG_CHUNK, chunk * 2)
     if len(known) > MAX_USERS:
         state["users"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_USERS])
     return fresh
