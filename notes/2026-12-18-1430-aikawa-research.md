@@ -19,9 +19,11 @@
 - 仮説 2：**未確認**（読み口が無い）。台帳の top がこの 2 市場で actors 0・sampled 0 のままなので、サーバー側で標本を取るのが先。
 - 仮説 3：**否定**（10 件中 取り手ありは Frax の輪の裁定 1 件だけで、利益の 9 割を builder に払う Ethereum の速さ勝負。残りは 取れない／触らない）。Curve の候補 0x777cc339 は秘匿プールへの入金を含むので **触らない（法律）**。
 
-## 仕分け（この回 21 件・累計 154 件）
+## 仕分け（この回 33 件・累計 166 件）
 - まねない 18：ethereum 0x5b43453f・0x29eb8992・0x6de94789・0x930b88a5・0xf687bd76・0x4ade8715・0x00ae3b7e・0xbeedd60f／base 0xd4311cea・0x944fd29a・0x8eebb43a・0xa9712832・0x1a453cca・0x2d50b504・0x3da47e29・0x6c4d04e6・0xcc549f4b・0x83957b6e（うち 0x930b88a5・0x1a453cca は深掘り済み）
 - 保留 3：gnosis 0x5f886cb3・0x78889a5d・0x6b51835c（受領書が読めない）
+- 追加（14:55）まねない 11：fraxtal 0xc9220831・0x581a9a11／mantle 0x78126dac・0x1c96d7fa・0xc1ed7ed1／linea 0xc5f6fe56／sonic 0x4cd934be／optimism 0x1e3073a1・0x18a3dcf7／hyperevm 0x7e940199・0x7ad21a37。保留 1：avalanche 0xfe04bdf5（snowtrace が空）。
+- 読んだ 9 者すべて片側の売買。関数 0x2f139e4f が Fraxtal・Mantle・Linea・Sonic の別々の契約で共通（同じ型の売買 bot の可能性・未確認）。
 - 深掘り：earners/2026-12-18-base-dust-liq-225886.md、earners/2026-12-18-eth-mevbot-1103-cycle.md
 
 ## DefiLlama 調査の進み（index.json 14:12 JST）
@@ -39,7 +41,7 @@
 
 ## 台帳・採点への提案（コードは触っていない）
 1. event_ledger の top で actors 0・sampled 0 の市場（Base 0xa238dd80・0x8f44fd75・0xfd68f92b・0xb864ba2a）は標本の送り主を取る。
-2. tx_skim の earners に「1 取引で閉じているか」の印（09:30 から再掲。この回も 12 者中 10 者が閉じていない）。
+2. tx_skim の earners に「1 取引で閉じているか」の印（09:30 から再掲。この回、受領書を読んだ 21 者中 19 者が閉じていない）。
 3. llama_survey の earner_candidates は to がアダプタのアドレスの取引に限る。
 
 ## 足すべき署名
