@@ -1,0 +1,230 @@
+{
+ "id": "fb-20261218-1555-exactly-optimism",
+ "chain": "optimism",
+ "by": "fb-builder",
+ "asked": "Optimism の Exactly の市場 0x6926b434（台帳で 24 時間に清算 1 件。Base の Exactly は NotAllowed で許可制だった）で、liquidate を仮の送り主から eth_call して許可のエラー（0xfa5cd00f）か健全のエラー（0x095bf333）かを見分ける。あわせて資産・名前・Auditor と、直近 50 万ブロックの Liquidate のログ（清算者・tx）を取る。誰でも呼べて清算者が閉じていれば fb_liq_exactly_op を作る",
+ "answered_at": "2026-12-18 15:30:47 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x9987caf",
+   "ms": 804.9
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x996f4be",
+    false
+   ],
+   "result": {
+    "hash": "0x4dca56ef2021a57c64b390187286482789aada83c54ebb0346858da81e505705",
+    "parentHash": "0xa4e9547b0d0123b9aba0362758f69d528c73cb826d3398131e334fb4bda8b342",
+    "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+    "miner": "0x4200000000000000000000000000000000000011",
+    "stateRoot": "0xaaaee68cd5624a4a2f2604346af1ee0b58acb5bf9a1dbba76cf2e52a78b595f7",
+    "transactionsRoot": "0x87d56fc4f29cfbb2951faaeaadd4518bc66bafaa29f26868749b2f976adca58d",
+    "receiptsRoot": "0xc11077fcb67098e7b23f1eff1fb7571195883686af7d193adb6fa3778cafbdda",
+    "logsBloom": "0x0000220000000000000000002000000000200008000000000000004000400140000010004001004000000000000010040100000000000000100200000000000000000000040000000008000800000000000000000000000000020000000010080000020002000002000100c004000800000000000000000000180010000000001000000008800000080000020000000000004000200100000000200042000000000000000000000008800000010000000220400000000000000000000101000000000002000000010000000000000002000000100001064010000000000020000000000042000400020000000000100004000400000400000000000420000000",
+    "difficulty": "0x0",
+    "number": "0x996f4be",
+    "gasLimit": "0x2625a00",
+    "gasUsed": "0x130dac8",
+    "timestamp": "0x6b21c335",
+    "extraData": "0x01000000fa000000020000000000000000",
+    "mixHash": "0xa2035c293bb9883f84e59fa34480205253c92095e81dbc35eb76f21cf863f45e",
+    "nonce": "0x0000000000000000",
+    "baseFeePerGas": "0x1792",
+    "withdrawalsRoot": "0xf8de84d020a97e7625e046ee1ff5947a6be26291830221d94503659f449c7b3f",
+    "blobGasUsed": "0x20a440",
+    "excessBlobGas": "0x0",
+    "parentBeaconBlockRoot": "0x9a119bc7514f70ada5e883062eadd8fd79a7ea2ccd82fe427fa6503b59b0fd97",
+    "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "size": "0x20f1",
+    "uncles": [],
+    "transactions": [
+     "0x6acd07c996d0fa8572d71cadd552c1305952f3d5462e9aa0c5a2d0a3e132e13b",
+     "0x03be2867e1fabefca3ce68238e292dceab79a96bfa15ad83fbb9d78c9476c951",
+     "0x52f6576035c85e433f7b459fa93634a9e8a822bb85b47181949f12aa2d5e2d57",
+     "0x803516cb00a2ffbaf1d44ed2b7b27f7d4b96d2d6f6fe7fa52d25bfb6474daa05",
+     "0x58631cd0923a38c62b88f9b02df914ad12a1f4fcf5ba2a39e7e3c2116f4b098a",
+     "0x9944452d513d82829b6663c9d91bb7ae08524a319517c09ca84c7630ba461b26",
+     "0xd72765a7fb80128177634fc5868304835d16b846bc507a008f4ca3adeab88230",
+     "0x8ce9bc32ad7b7fd0a1fa6e9cd9e95fce8c432b042b0a74bbc7d62457fd0db070",
+     "0xdc36e385269aca0be971cf30d107cc2cece801b98dcabbc75b2898c13995f0d1",
+     "0xb0f09cc0824d8ff6639694d30cf638aa1897951fe71e2c299a9d196ff1ab79a8",
+     "0x14cb0054018424cb82f360132eb4ec3cd6f1f108c9c2f5c09924e831b28e171d",
+     "0x3c7cd08f6a5c364d51c379f31476ee9b8a3d7dcf68f431462b340e3e28474134",
+     "0x5636fe49fd39fa21dffd933b935d6e9571b187760a625d015a6fd2e66fb60f43",
+     "0xe3a04625e84b210f5e8241da1e48826fccf1d743eea2251144bc854e1f461ab1",
+     "0xcb16e26498f67f097868d9b3dac7b753c1502f49a583f1d8a431836a674ed49e",
+     "0xe383d862aab9282c3d770a1abca545fa2560117da6f99706684af4877690b0bd",
+     "0x9332f64b0044f3ca4076646ff7b0057605169263763fbaefa8fd1bcba3f2c0ce",
+     "0x92e7acdc8a9e574ffc21677793428ffc62ad70ff8439d17b0e59ffadc7024b0d",
+     "0xa20f8e21d58e6e1323683321a1fffa5b97d13fcc94cb499cd38bdddd1bb46e48",
+     "0x002989233491e4164f82ed377dba1f9c32ffd516785f4f826b3386bb3ca487fb",
+     "0x665053de1e55d9cbe0b748632308ab4a0f6556adb0fa0341361a7059c1107ce3",
+     "0x798bc9160ed6190c1a059c7cecc2db1bb671982a4d75c7a141e30e8f7679dabd",
+     "0x6ccfed8390dd99075d0dce250e39ca10d86eb79819bdf8eda26adb431ecd8e9c",
+     "0x42722fd9ffce7c669a236b8262306f949d8be85424ae912474adb643b657b4db",
+     "0xcf6d9f80bac87914bfa378ea68230cb3ba6024831449bc58a911a409a8b9f04b",
+     "0x751f3aebdc5c4a4c8659533d07cbc80635f3c24faa6a75300cde828e644100ce",
+     "0xca8c047c4bf61e8e906abe7d79ebc5a307d4a30f8dc095bfe810e47ec171b1b9",
+     "0xbd54765013592f5ca7570cc2f4a06b3dba5bc3d859b51e49b562c2f6a7b6fce3",
+     "0xee1cb0d7e15bb8e457338310b774746b64ca15ba52be097a67a02ffa7242c1cc",
+     "0x0ee2f1e124687f75040ae5cd368c71674dcf6a79468219810400fd7893d8eedd",
+     "0xd4c972d4df5fa61460e3b01b519d929ab3a948c9d7f32413f1712a36eb3e1219",
+     "0xc47c1d965b6bb3ccfa36a029b8ba724f85d4a999eb62b0317b108cf1486b903b",
+     "0x26e63e404133532b691a7097c6538221824fbf73bca42f1db54f7afbb23963c5",
+     "0x261384b59215f3e2cd59ebf4944be68031f633b003487535e2db28ba168cd237",
+     "0x834a743154c363350652ad2c7a146fc99928ec51baf4b9f1579a251338199463",
+     "0x867ba7853e537b6290a55a3de420f55cbf176e7daa22c5d11f2309b976ac1efe",
+     "0x4ee1f7a0612fe32761c6bb89460b114397a6ffb08d1a6e41423d6efb693ea7ad",
+     "0x7fbc6a32b91bf9c01dfa1002f0a6645228b4ad30b0a235b42373bf3fc01752da",
+     "0xa3307c224740df679f660b86eef1168c0140231d3cc7172557fc622179fc98e5",
+     "0x99ced922a59860f805dce25a3ce152be5457379336b47487c4e7c6ee9007b2b3",
+     "0xe99d66e6ea08ce7a9f6e53ffd8fc629352ba8ebfed9008085758adcf84a679da",
+     "0x641a70d16835721decca65591763504ea90e51a16b788a5ee1dd184029d494bb",
+     "0x399db70463e9e96c995ddcaafe80992c04dbe942a2011f869e933cd520075f8d",
+     "0x352803fb276710a90a86f3afb4b1264f6d78813e597e71e961b283ab9ca10cc0",
+     "0x053d1a80eb0c699e5b42defb00c8d55cf89fa9358bc300589c42d1966323636c",
+     "0x39715bc88870fc5fa2c8d6fe20c33ffacb5d0fb5f105e3c35452c4500cf382ab",
+     "0xc24b6cac80c3108f155c09119eb1a3211ac81085dd9d9648e7eaca6d1b877873",
+     "0x6dd8146d918a4c46db40da594b8ff4e4ca222ef3fb0005810d319dc6417a85b1"
+    ],
+    "withdrawals": []
+   },
+   "ms": 1256.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff85",
+   "ms": 1648.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000076578615553444300000000000000000000000000000000000000000000000000",
+   "ms": 1273.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x3ec045a6"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000aeb62e6f27bc103702e7bc879ae98bcea56f027e",
+   "ms": 1292.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fbe01",
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "gas": "0x1e8480",
+     "data": "0x4914c008000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x095bf333"
+   },
+   "ms": 1282.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x996f4bf",
+     "toBlock": "0x9987b5e",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 2926.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x9956e1f",
+     "toBlock": "0x996f4be",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 2788.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x993e77f",
+     "toBlock": "0x9956e1e",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 4230.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x99260df",
+     "toBlock": "0x993e77e",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 2963.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x990da3f",
+     "toBlock": "0x99260de",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 2591.1
+  }
+ ]
+}
