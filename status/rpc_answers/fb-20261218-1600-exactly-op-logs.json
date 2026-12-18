@@ -1,0 +1,90 @@
+{
+ "id": "fb-20261218-1600-exactly-op-logs",
+ "chain": "optimism",
+ "by": "fb-builder",
+ "asked": "Optimism の Exactly（exaUSDC 0x6926b434、仮の送り主からの liquidate は InsufficientShortfall ＝誰でも呼べる）の清算者を確かめる。前の依頼 fb-20261218-1555-exactly-optimism の eth_getLogs は提供元の 403 で読めなかったので、台帳の清算の時刻（1797519709）の前後 2,000 ブロックだけに絞って読み直す。Auditor の市場の一覧も読む",
+ "answered_at": "2026-12-18 16:01:10 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x9988fd2",
+    false
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1184.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x9988f0a",
+     "toBlock": "0x998909a",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1342.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x9988802",
+     "toBlock": "0x9988f09",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1530.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x998909b",
+     "toBlock": "0x99897a2",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1207.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9988f0a",
+     "toBlock": "0x998909a",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1651.5
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xaeb62e6f27bc103702e7bc879ae98bcea56f027e",
+     "data": "0x375a7cba"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000006000000000000000000000000c4d4500326981eacd020e20a81b1c479c161c7ef00000000000000000000000081c9a7b55a4df39a9b7b5f781ec0e53539694873000000000000000000000000a430a427bd00210506589906a71b54d6c256cedb00000000000000000000000022ab31cd55130435b5efbf9224b6a9d5ec36533f0000000000000000000000006f748fd65d7c71949ba6641b3248c4c191f3b3220000000000000000000000006926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+   "ms": 1138.7
+  }
+ ]
+}

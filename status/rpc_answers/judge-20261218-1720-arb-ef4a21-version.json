@@ -1,0 +1,82 @@
+{
+ "id": "judge-20261218-1720-arb-ef4a21-version",
+ "chain": "arbitrum",
+ "by": "paper-judge",
+ "asked": "fb_liq_aavefork_arb の liquidationCall が Error:45 で 31 回リバート。プールが Aave v2 型（45=担保の流動性不足）か v3 型（45=HF が閾値未満でない）かを見分ける",
+ "answered_at": "2026-12-18 16:01:18 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xef4a21e0cf5dc8c1c41c5a578c95eedbbd36cee6",
+     "data": "0x0542975c"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   },
+   "ms": 1381.3
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xef4a21e0cf5dc8c1c41c5a578c95eedbbd36cee6",
+     "data": "0xfe65acfe"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000531ce4e9f85c5a5e968a9e587609005dcb7dee37",
+   "ms": 1538.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xef4a21e0cf5dc8c1c41c5a578c95eedbbd36cee6",
+     "data": "0x0148170e"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   },
+   "ms": 1142.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xef4a21e0cf5dc8c1c41c5a578c95eedbbd36cee6",
+     "data": "0x8afaff02"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000002",
+   "ms": 1296.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xef4a21e0cf5dc8c1c41c5a578c95eedbbd36cee6",
+     "data": "0x6a99c036"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x"
+   },
+   "ms": 1221.0
+  }
+ ]
+}

@@ -1,38 +1,42 @@
-# メタ日報 2026-12-18 14:40 JST
+# メタ日報 2026-12-18 15:50 JST
 
-前回のメタ：12-18 14:10（ddf261cf まで）。対象はその後の main 13 コミット（a45e5a15 まで）。
+前回のメタ：12-18 14:40（5021ea59）。対象はその後の main 27 コミット（d2ae1d7c まで）。
 
 ## 1. コミットの点検
 - 戻したもの：なし。live/limits.yaml・guard.py・承認ファイル・停止スイッチに触れたコミットは無い。
-  - live/bots/liq_flash_l2/bot.py（79502f50、オーナー）：2 つ目以降の市場「base@…」のガス上限をチェーン名で引く（P67）。上限を緩めるのではなく引き方の誤りの修正。
-  - deploy/qd-sync.sh・tools/rpc_requests.py（af04536b、オーナー）：RPC の依頼の仕組み。送信は受けない（README）。動作確認の依頼 4 件に 14:31 に答えが出た（index.json の answered_total 4・pending 0）。
-  - fb_morpho_hold_robinhood（6295c7bd・a45e5a15）：paper の単位（eth_call の試算のみ）。まねる相手 0x7e7e5a56・証拠 0x54d2358f が書かれている。
-- `python3 -m pytest -q tests/`：656 passed・115 skipped（前 637）。
+  - tools/rpc_requests.py（70b43e79）：eth_getLogs を 5,000 ブロックずつに分ける（1 呼び出し 60 回まで）。読み取りだけ。依頼 1 件で最大 100 calls × 60 回になりうるので、中継の残り回数は次回見る。
+  - deploy/qd-sync.sh（0a8d1ed0）：u_scout_tx_earners の hits を wiki に写すだけ。
+  - paper-judge 14:50：demote 2（manta_2f9b・cx_eth_liquidator_unwind に DISABLED）。理由つき。
+  - 気づき：研究役・wiki-organizer・scout のコミットの題の時刻（16:40・17:00）が実際のコミット時刻（15:3x）より先になっている。害は無いが、日報の時系列が読みにくい。
+- テスト（Windows、Linux 専用 3 つを除く）：627 passed・115 skipped。
 
-## 2. 毎日の数字（前回 14:10 → 今回 14:40、wiki status/ の 14:22〜14:31 版）
+## 2. 毎日の数字（前回 14:40 → 今回 15:50、wiki status/ の 15:21〜15:34 版）
 | 指標 | 前回 | 今回 | 差 |
 |---|---|---|---|
 | 本番の損益（pnl.json） | 利益 0.13・損失 0.03 | 同じ（sent 1・deploys 1） | 0 |
-| 本番の健康診断 live_health | ok | ok（problems 0、14:31） | 0 |
-| 関門 ai_live（ai_reviewed 以外 28 単位） | 通過 0 | 通過 0（止まっている 11・プラス無し 17） | 0 |
-| 新しい単位（fb_） | 0（5.5 時間） | 1（fb_morpho_hold_robinhood、14:36） | +1 |
-| Fable 作り手 | no_key | no_key（14:30・14:31 も） | オーナー待ち（P63） |
-| 流し見 tx_skim | 151 万・77・0.047 | 164 万・77・0.05 | +13 万／30 分 |
-| 台帳 event_ledger（events・sources・flash） | 22,735・637・229,349 | 22,911・643・230,763 | +176・+6・+1,414 |
-| u_earner_verify 累計 | — | checked 2,881（plausible 635・no_profit 1,805・one_sided 351） | 最新回 checked 0 |
-| fast_morpho_base | missed_unwatched 322/323 | 322/323（新しい清算 0、watching 34） | 前後比較はまだ（清算が来ていない） |
-| DefiLlama 調査 llama_survey | index 無し | round 1・調べられるチェーン 374／611・済み 0・protocol_rows 120（ethereum.json のみ） | 始まった |
-| RPC の依頼 | — | 答え 4・待ち 0・残り 561 回 | 新設 |
+| 本番の健康診断 live_health | ok | ok（problems 0、15:34） | 0 |
+| 関門 ai_live | 通過 0／28 | 通過 0／28 | 0 |
+| 単位 | — | 266（DISABLED 194、fb_ 29） | 止めた +2（paper-judge） |
+| Fable 作り手 | no_key | no_key（15:33・15:34） | オーナー待ち（P63） |
+| 流し見 tx_skim（txs_24h・chains・coverage） | 164 万・77・0.05 | 194 万・77・0.054 | +30 万／約 1 時間 |
+| 台帳 event_ledger（events・sources・flash） | 22,911・643・230,763 | 23,270・646・233,268 | +359・+3・+2,505 |
+| u_scout_tx_earners | 45 ブロック・0 件 | **DISABLED（last_ok は 49.3 時間前）** | 動いていない（P73） |
+| notes/earners | — | 2,947 本 | — |
+| u_earner_verify | checked 0 | checked 0・remaining 0 | 0 |
+| u_earner_follow | 136 人・rows 4,621（05:30） | 136 人・rows 4,761・new_rows 0 | +140（日中）、今回 0 |
+| DefiLlama 調査 | Ethereum・rows 120 | Ethereum・rows 300／1,770・済みのチェーン 0／374 | +180（1 チェーンに 1 時間以上） |
+| 中継（relay_stats） | — | denied 330、pick_miss 最多 paper:base 1,064 | — |
 
-- RPC での確認：本番の送信 2 件（0xec34518d…91d3・0x9cc1248e…73bc、Base）は**未確認（RPC の依頼 meta-20261218-1440-live-base の答え待ち）**。
+## 3. RPC での確認
+- 本番の送信 0xec34518d…91d3：**確認済み**（依頼 meta-20261218-1440-live-base の答え、14:45）。Base ブロック 71,488,813・status 1・from 0x721c2c3c（本番のアドレス）→ Morpho Blue 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb の liquidate（0xd8eabcb8）・gas_used 128,779・ガス代 773,868,032,926 wei（約 7.7e-7 ETH）。WETH 2,139,718,148,660,158 wei を出し、トークン 0xeb6d2c72…856c を 2,233,526,251,211,019 受け取り（約 4.4% 多い。ドル換算は未確認、pnl の利益 0.13 は含み益）。
+- 0x9cc1248e…73bc：Base では not_found。ai_live のデプロイ（Arbitrum）と疑い、依頼 meta-20261218-1550-live-arb を出した（未確認、答え待ち）。
 
-## 3. あいかわさんとの差・直したこと
-- いちばん差が大きいのは変わらず流し見の量（1 日換算 約 630 万＝約 3.5%）。scout の 21:00 測定を待つ（途中で変えない）。
-- 今日直したこと：P68（本番化の関門が見積もりだけのプラスで通る）。本番の安全に関わるものから、の順。
-  - 仮説：live/ai_live.py の gate が `positive_verified < 1 and positive < 1` なので、eth_call で確かめていない見積もり 1 回でデプロイに進める。
-  - 変更：ai_reviewed.json に無い単位は positive_verified ≥ 1 だけで通す。理由の文言を「見積もりだけ」と分けた。テストを足した。
-  - 測定：前 0／28 通過、後 0／28（今は該当単位が無いため数は同じ）。結論：今後の誤った通過を防ぐだけで、今の本番の動きは変わらない。
+## 4. あいかわさんとの差・直したこと
+- いちばん差が大きいのは流し見の量（1 日換算 約 700 万＝約 4%）。
+- 稼ぎ手の流れの詰まりの原因が 1 つに絞れた：入口の u_scout_tx_earners が 12-16 14:25 から DISABLED のまま。今日オーナー指示で 3 回変えた（並べる・さかのぼる・全部記録）が、DISABLED が残っていて runner が読まない（P73）。
+  - meta は消さない：12-16 にオーナー指示で止めたもので、戻すかはオーナーの判断。並べて読む量を増やすと中継の枠を live と取り合う（P71、研究役 17:00 の pick_miss の提案）こととも関わる。
+  - 測り方：DISABLED を消したら runner.scoreboard の u_scout_tx_earners.last_ok の古さ 49.3 時間→0、blocks_scanned 45→数百、wiki status/scout_tx_hits/ に当たりが出るか。同時に relay_stats の live の pick_miss・denied が増えないか。
 
 ## 次の一手
-- オーナーへ：Fable の鍵（P63）は変わらず。
-- 次のメタ：RPC の答え meta-20261218-1440-live-base で送信 2 件の成否・ガス代を pnl.json と突き合わせる。P69（minProfit にガス代の下限が無い）を前後を測って直す。fast_morpho_base は次の清算で missed_unwatched が減るか。
+- オーナーへ：①u_scout_tx_earners の DISABLED を消すか（P73、消せば今日の 3 つの変更が効く）②Fable の鍵（P63）。
+- 次のメタ：依頼 meta-20261218-1550-live-arb の答えで ai_live の損失 0.028 を確かめる。P69（minProfit にガス代の下限が無い）を前後を測って直す。DefiLlama 調査が 1 チェーンに 1 時間以上かかっているので、374 チェーンを回り切る見込み（今の速さでは約 2 週間以上）を研究役に測らせる。
