@@ -231,14 +231,20 @@ def sign_tx(tx, signer):
 
 
 # ---------- RPC ----------
-def rpc(chain, method, params, timeout=8):
+# 12-18 Opus（P71・P75）：借り手を集める過去のログ読み（30 日分のさかのぼり）は急がないので、send でも paper レーンで読む。
+# live レーンは試算・見積もり・送信だけに空けておく（前は backfill が live の枠を使い切り「no capacity for lane live」、Base の 2 つの市場で借り手 0・311 で止まっていた）。
+BULK_RELAY = "http://127.0.0.1:8545/paper/"
+
+
+def rpc(chain, method, params, timeout=8, bulk=False):
     # 12-16 06:30：targets.json の「base@zerolend」のような名前は、中継のチェーン名（@ の前）で呼ぶ
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    url = (BULK_RELAY if bulk else RELAY) + chain.split("@")[0]
     try:
-        j = requests.post(RELAY + chain.split("@")[0], json=body, headers=HDR, timeout=timeout).json()
+        j = requests.post(url, json=body, headers=HDR, timeout=timeout).json()
     except requests.exceptions.ConnectionError:   # 12-17 02:30：中継の接続切れは 1 回だけやり直す（送信も同じ署名済みの取引なので二重にならない）
         time.sleep(0.2)
-        j = requests.post(RELAY + chain.split("@")[0], json=body, headers=HDR, timeout=timeout).json()
+        j = requests.post(url, json=body, headers=HDR, timeout=timeout).json()
     if "error" in j:
         raise RuntimeError(json.dumps(j["error"])[:300])
     return j["result"]
@@ -274,7 +280,7 @@ def multicall(chain, calls):
 
 def get_logs(chain, addr, topic, frm, to, depth=0):
     try:
-        return rpc(chain, "eth_getLogs", [{"address": addr, "topics": [topic], "fromBlock": hex(frm), "toBlock": hex(to)}], 20)
+        return rpc(chain, "eth_getLogs", [{"address": addr, "topics": [topic], "fromBlock": hex(frm), "toBlock": hex(to)}], 20, bulk=True)
     except RuntimeError as e:
         if to - frm >= 20 and depth < 7 and any(w in str(e).lower() for w in ("range", "limit", "too many", "block", "large")):
             mid = (frm + to) // 2

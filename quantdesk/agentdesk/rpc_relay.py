@@ -360,7 +360,7 @@ class Router:
                            "log_range": dict(p.log_range), "heads": dict(p.heads)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "denied": dict(self.denied), "denied_by": dict(self.denied_by), "pick_miss_by": dict(self.pick_miss_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
+            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "pick_miss_by": dict(self.pick_miss_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
         }
@@ -502,6 +502,9 @@ KEYED_FAMILIES = [
 ]
 
 
+KEYED_PROBE: dict = {}
+
+
 def providers_from_keys(existing: list) -> list:
     """鍵付きの無料枠を、対応している全チェーンに足す（同じ提供元・同じチェーンがすでにあれば足さない）。"""
     have = {(p.name.split("_")[0], c) for p in existing for c in p.chains}
@@ -521,26 +524,37 @@ def providers_from_keys(existing: list) -> list:
 def probe_keyed(ps: list, send=None, timeout=6.0) -> list:
     """足した鍵付きの提供元に eth_chainId を 1 回ずつ（並べて）聞き、chainId が合うものだけ残す。答えない・違うものは外す。"""
     from concurrent.futures import ThreadPoolExecutor
-    import urllib.request
 
     def _send(url):
-        req = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}).encode(),
-                                     headers={"Content-Type": "application/json"})
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read())
+        # 12-18：urllib（Python-urllib の UA）では Alchemy・Infura が全部落ちた（足せたのは Ankr の 6 本だけ）。中継と同じ requests で聞く
+        import requests
+        r = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}, timeout=timeout)
+        return r.json()
     send = send or _send
 
     def ok(p):
+        # 理由は種類と番号だけ残す（例外の文には鍵入りの URL が入りうる。relay_stats.json は公開の wiki に出る）
         try:
-            return int(send(p.resolved_url())["result"], 16) == KEYED_CHAINS[p.chains[0]][0]
-        except Exception:  # noqa: BLE001
-            return False
+            j = send(p.resolved_url())
+        except Exception as e:  # noqa: BLE001
+            return type(e).__name__
+        if not isinstance(j, dict) or "result" not in j:
+            err = j.get("error") if isinstance(j, dict) else None
+            return f"rpc_error {err.get('code')}" if isinstance(err, dict) else "no_result"
+        try:
+            got = int(j["result"], 16)
+        except (TypeError, ValueError):
+            return "bad_result"
+        return True if got == KEYED_CHAINS[p.chains[0]][0] else f"chainId {got}"
     if not ps:
         return []
     with ThreadPoolExecutor(max_workers=24) as ex:
-        good = list(ex.map(ok, ps))
-    kept = [p for p, g in zip(ps, good) if g]
-    print(f"[relay] keyed providers: added {len(kept)}/{len(ps)} " + " ".join(p.name for p, g in zip(ps, good) if not g)[:2000], flush=True)
+        res = list(ex.map(ok, ps))
+    kept = [p for p, g in zip(ps, res) if g is True]
+    KEYED_PROBE.clear()
+    KEYED_PROBE.update({"added": len(kept), "tried": len(ps),
+                        "failed": {p.name: g for p, g in zip(ps, res) if g is not True}})   # relay_stats.json の keyed_probe に出す
+    print(f"[relay] keyed providers: added {len(kept)}/{len(ps)}", flush=True)
     return kept
 
 
