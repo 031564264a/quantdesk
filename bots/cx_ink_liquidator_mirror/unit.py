@@ -72,7 +72,8 @@ class Relay:
         r.raise_for_status()
         j = r.json()
         if 'error' in j:
-            raise ValueError(str(j['error'].get('message', 'rpc error'))[:140])
+            err = j['error']   # 12-18 paper-judge：中継が文字列で返すと .get で落ち、本当の理由が消えていた
+            raise ValueError(str(err.get('message', 'rpc error') if isinstance(err, dict) else err)[:140])
         if j.get('result') is None:
             raise ValueError('empty rpc result')
         return j['result']

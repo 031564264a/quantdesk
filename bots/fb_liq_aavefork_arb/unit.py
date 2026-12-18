@@ -607,6 +607,11 @@ def _step(state, res):
         c = {"user": user, "hf": round(hf / 1e18, 5), "coll": pair["coll"], "debt": pair["debt"],
              "debt_usd": pair["debt_usd"], "coll_usd": pair["coll_usd"], "block": head}
         if best is None:
+            # 12-18 paper-judge：Error:45 は v2 なら担保の流動性不足、v3 なら HF が閾値未満でない。借り手と組を残して RPC で見分ける
+            rl = state.setdefault("revert_last", [])
+            rl.append({"user": user, "hf": c["hf"], "coll": pair["coll"], "debt": pair["debt"], "block": head,
+                       "names": sorted({n for _, n in reverts})[:4]})
+            state["revert_last"] = rl[-5:]
             kinds = [k for k, _ in reverts] or ["sim_revert_protocol"]
             top = max(set(kinds), key=kinds.count)
             fail(res, top)
@@ -651,7 +656,7 @@ def _step(state, res):
         "earner_seen": by.get(EARNER, 0) + by.get(EARNER2, 0),
         "evidence_pools_found": [p for p in EVIDENCE_POOLS if p in found],
         "sim_positive_now": positive_now, "open_episodes": len(eps),
-        "candidates": cands[:5], "revert_detail": revert_detail, "revert_cum": state.get("revert_cum", {}),
+        "candidates": cands[:5], "revert_detail": revert_detail, "revert_cum": state.get("revert_cum", {}), "revert_last": state.get("revert_last", []),
         "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 
