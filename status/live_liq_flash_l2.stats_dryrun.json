@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 144978,
+  "blocks": 145042,
   "candidates": 2676,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -12,10 +12,10 @@
   "errors": 665,
   "sim_best_net_usd": null,
   "backfill_error": "{\"code\": -32011, \"message\": \"state_window\", \"data\": {\"reason\": \"state_window\", \"docs_url\": \"https://docs.blockvectra.com/en/errors/#state_window\", \"retryable\": ",
-  "watching": 117,
-  "borrowers": 43689,
+  "watching": 26,
+  "borrowers": 10044,
   "last_error": "{\"code\": -32603, \"message\": \"Internal error\"}",
-  "graph": "done",
+  "graph": "running",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
    "full:nodata": 14927,
@@ -80,25 +80,26 @@
   },
   "skip_half_dust": 1721,
   "skip_no_coll": 665,
-  "backoff_users": 2
+  "backoff_users": 2,
+  "backfill_back": 99207973
  },
  "arbitrum": {
-  "blocks": 147009,
-  "candidates": 8315,
+  "blocks": 147114,
+  "candidates": 8318,
   "sim_ok": 0,
   "sim_positive": 0,
   "sim_revert": 35175,
-  "skipped": 4276,
+  "skipped": 4279,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
   "errors": 62,
   "sim_best_net_usd": null,
   "backfill_error": "\"method_not_supported\"",
-  "watching": 184,
+  "watching": 20,
   "last_error": "('Connection broken: IncompleteRead(0 bytes read, 96171 more expected)', IncompleteRead(0 bytes read, 96171 more expected))",
-  "borrowers": 70995,
-  "graph": "done",
+  "borrowers": 10197,
+  "graph": "running",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
    "full:InvalidBurnAmount": 1236,
@@ -224,12 +225,13 @@
     }
    ]
   },
-  "skip_no_coll": 4276,
+  "skip_no_coll": 4279,
   "skip_half_dust": 3318,
-  "backoff_users": 2
+  "backoff_users": 1,
+  "backfill_back": 534196561
  },
  "base": {
-  "blocks": 183852,
+  "blocks": 183965,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -241,16 +243,17 @@
   "errors": 121,
   "sim_best_net_usd": null,
   "backfill_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
-  "watching": 155,
+  "watching": 16,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=15)",
-  "borrowers": 66803,
-  "graph": "done"
+  "borrowers": 10022,
+  "graph": "running",
+  "backfill_back": 71895539
  },
- "updated": 1797577193,
+ "updated": 1797578110,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
-  "blocks": 90748,
+  "blocks": 91020,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -264,10 +267,12 @@
   "graph": "no_key:ok",
   "backfill_error": "\"message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403\"",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 0
+  "borrowers": 1,
+  "backfill_back": 36835606,
+  "watching": 0
  },
  "optimism": {
-  "blocks": 89194,
+  "blocks": 89454,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -281,11 +286,12 @@
   "graph": "no_key:ok",
   "backfill_error": "\"message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403\"",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 101,
-  "watching": 0
+  "borrowers": 39,
+  "watching": 0,
+  "backfill_back": 160949353
  },
  "ethereum": {
-  "blocks": 15794,
+  "blocks": 15849,
   "candidates": 1,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -297,8 +303,8 @@
   "errors": 736,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 6843,
-  "watching": 16,
+  "borrowers": 2648,
+  "watching": 1,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
   "backfill_error": "\"method_not_supported\"",
   "skip_half_dust": 1,
@@ -334,28 +340,32 @@
      "fee": "direct:3000"
     }
    ]
-  }
+  },
+  "backfill_back": 26615621
  },
  "ethereum@spark_ethereum": {
-  "blocks": 16718,
-  "candidates": 0,
+  "blocks": 16774,
+  "candidates": 9,
   "sim_ok": 0,
   "sim_positive": 0,
   "sim_revert": 0,
-  "skipped": 0,
+  "skipped": 9,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 714,
+  "errors": 715,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 265,
-  "watching": 4,
+  "borrowers": 1455,
+  "watching": 5,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "backfill_error": "\"method_not_supported\""
+  "backfill_error": "\"method_not_supported\"",
+  "backfill_back": 26615621,
+  "skip_no_coll": 9,
+  "backoff_users": 3
  },
  "bsc": {
-  "blocks": 167283,
+  "blocks": 167483,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -367,13 +377,14 @@
   "errors": 53,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 146,
-  "watching": 3,
+  "borrowers": 16,
+  "watching": 1,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port="
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=",
+  "backfill_back": 139982038
  },
  "avalanche": {
-  "blocks": 103052,
+  "blocks": 103362,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -391,7 +402,7 @@
   "backfill_error": "\"method_not_supported\""
  },
  "ethereum@ethereum_lido": {
-  "blocks": 16701,
+  "blocks": 16760,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -400,16 +411,17 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 822,
+  "errors": 823,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 37,
+  "borrowers": 22,
   "watching": 0,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', "
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
+  "backfill_back": 26615621
  },
  "ink": {
-  "blocks": 105249,
+  "blocks": 105555,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -422,12 +434,12 @@
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "backfill_error": "\"method_not_supported\"",
-  "watching": 2,
+  "watching": 0,
   "borrowers": 266,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
  },
  "base@aave_auto_base_0x8f44fd": {
-  "blocks": 46665,
+  "blocks": 47002,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -440,10 +452,11 @@
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 0,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "backfill_back": 71735540
  },
  "optimism@aave_auto_optimism_0x801e0d": {
-  "blocks": 26954,
+  "blocks": 27215,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -455,8 +468,10 @@
   "errors": 51,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 0,
+  "borrowers": 1,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "backfill_error": "\"message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403\""
+  "backfill_error": "\"message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403\"",
+  "backfill_back": 160949353,
+  "watching": 0
  }
 }
