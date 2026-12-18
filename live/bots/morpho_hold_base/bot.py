@@ -62,6 +62,10 @@ APPROVE_WETH = 10 ** 16    # Morpho への承認（0.01 WETH ≈ 13 ドル。必
 GAS_MAX = 600_000
 L1_FEE_USD = 0.02
 MAX_CANDIDATES = 6
+# 12-18 17:30 オーナー指示「本番を修正してデプロイして」（16:55「sUSDX のように閉じ込められることは絶対ないように」）：
+# この bot は清算と売却が別の取引なので、担保が売れずに残る恐れを 0 にできない。新しい清算は送らない（False のまま）。
+# 同じ手口は、同じ取引の中で全部売って届かなければ取り消す liq_morpho_base が受け持つ。手元の売れ残りの売り直し（元値以上のときだけ）は続ける。
+NEW_POSITIONS = False
 SELL_MIN_RATIO = 0.90      # 12-17 15:50：今売っても返済の 9 割以上になる担保だけ取る（1 件目が Uniswap に売り先の無い sUSDX だった）
 QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"   # Uniswap v3 の QuoterV2（Base）
 SKIP_SEC = 900
@@ -488,6 +492,9 @@ class Bot:
         eth_usd = self.eth_usd()
         if MODE == "send":
             self.retry_unsold(eth_usd)
+        if not NEW_POSITIONS:
+            self.s["skip_reasons"]["no_new_positions"] = self.s["skip_reasons"].get("no_new_positions", 0) + len(cands)
+            return
         gas_price = int(rpc("eth_gasPrice", []), 16)
         now = time.time()
         for p in [c for c in cands if self.skip.get(c["key"], 0) < now][:MAX_CANDIDATES]:

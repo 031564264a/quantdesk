@@ -88,3 +88,18 @@ def test_retry_unsold_keeps_unsellable_and_never_sells_below_cost(tmp_path, monk
     b.retry_unsold(3000.0)
     assert len(sold) == 1 and sold[0][3] == 95                                               # 最低受け取り＝元値
     assert [h["collateral_token"][:4] for h in lg.d["held"]] == ["0xaa"]                    # 売れたものだけ消え、sUSDX は残る
+
+
+def test_no_new_positions_after_trap_rule(monkeypatch):
+    """12-18 17:30 オーナー指示：清算と売却が別の取引の bot は新しい清算を送らない（閉じ込めを 0 にできないため）。"""
+    assert mb.NEW_POSITIONS is False
+    b = mb.Bot.__new__(mb.Bot)
+    b.s = {"blocks": 0, "skip_reasons": {}, "candidates": 0}
+    b.t_watch = 10 ** 12
+    b.skip = {}
+    monkeypatch.setattr(b, "positions", lambda: [{"key": "k", "mp": (0, 0, 0, 0, 0), "user": "u", "collateral": 1, "price": 1}], raising=False)
+    monkeypatch.setattr(b, "eth_usd", lambda: 3000.0, raising=False)
+    monkeypatch.setattr(b, "retry_unsold", lambda e: None, raising=False)
+    monkeypatch.setattr(mb, "rpc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("新しい清算に進まない")))
+    b.step()
+    assert b.s["skip_reasons"]["no_new_positions"] == 1 and b.s["candidates"] == 0
