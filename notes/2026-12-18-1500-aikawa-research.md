@@ -14,12 +14,12 @@
 
 ## 結論
 - 仮説 1：**未確認**。29 者中 22 者は公開の入口・判定済みの契約の利用者で「まねない」、7 者（5 契約）を「保留」にして RPC 依頼を出した（notes/earners/2026-12-18-op-base-unknown-contracts.md）。
-- 仮説 2：**ほぼ否定**（受領書は未確認）。6 プロトコルの候補は CoW の solver 2（許可制）・利用者の報酬受け取り 2（UNCX・Resupply）・Ethereum の MEV bot（Vesper、0xc0ffeeba ほか）・保留 1（Sushi の 0x29c81e5a）。
+- 仮説 2：**ほぼ否定**（受領書は未確認）。12 プロトコル中、保留 3（Sushi・Summer.fi の実行係・Concentrator の harvest の形）、残りは取れない・まねない。最初の 6 プロトコルの候補は CoW の solver 2（許可制）・利用者の報酬受け取り 2（UNCX・Resupply）・Ethereum の MEV bot（Vesper、0xc0ffeeba ほか）・保留 1（Sushi の 0x29c81e5a）。
 
 ## 仕分け（この回 29＋19＋21 件・累計 235 件）
 - まねない 22：base 0x5f127216・0xd1cfc9c3・0x994f3fcc・0xebb7f950・0x123d66d1・0x52296a69・0x0f31599e（0x278d858f）／0x2784f347・0x0b24abfc・0xf7f8dd00・0x9fddedf1・0x97526793・0x93ddd9ee（0x29be31e7）／0xbc312a3c・0xb92a1b8a（0xa24cef07）、optimism 0x7c04e0b3・0x31019d5d・0xb69645a1（SwapRouter02）・0xf621c9e6（0x9ee35bf1）、arbitrum 0x0189b5f6・0x3f7b24a6（0x278d858f）
 - 保留 7：optimism 0x79495d41・0x414710ef・0x026b64cb・0xcaff8932（0x860481e3）・0x43c23071・0x26384954、base 0xadd9cf55・0xd14602c8
-- DefiLlama：notes/protocols/ethereum-{uncx-network-v4,vesper,aegis-yusd,treehouse-protocol,resupply,sushiswap}.md。候補の無い行の理由は index の by_reason のとおり（no_logs 47 はアダプタが工場・読み取り用）。
+- DefiLlama：notes/protocols/ethereum-{uncx-network-v4,vesper,aegis-yusd,treehouse-protocol,resupply,sushiswap}.md、15:40 に {team-finance,index-coop,mstable,summer.fi-pro,concentrator,autofinance}.md を追加（Ethereum の候補のある 26 件中 22 件を読んだ。残り Fluid・Derive は 14:30 に読み済みの扱い、Inverse FiRM＝Safe の execTransaction で運営・Aura＝BAL の transferFrom と MEV bot 0xd5dda1b1）。候補の無い行の理由は index の by_reason のとおり（no_logs 47 はアダプタが工場・読み取り用）。
 
 ## 追加（15:20）BSC 19 件・すべて まねない
 - 契約 0xe7595821（5 者）・0xeed871d3（4）・0x753dffd7（4）・0x6f99c5ed（2）・0x1ef25b4b（2）・0x1ad812a5（1）・0x1482dc44（1）。どの送り主も当たり率 0.45〜0.53＝買いと売りを交互に出す片側の売買の印。BSC は limits.yaml に無い。
