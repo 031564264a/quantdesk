@@ -1,0 +1,76 @@
+{
+ "id": "fb-20261218-1600-exactly-op-logs",
+ "by": "fb-builder",
+ "why": "Optimism の Exactly（exaUSDC 0x6926b434、仮の送り主からの liquidate は InsufficientShortfall ＝誰でも呼べる）の清算者を確かめる。前の依頼 fb-20261218-1555-exactly-optimism の eth_getLogs は提供元の 403 で読めなかったので、台帳の清算の時刻（1797519709）の前後 2,000 ブロックだけに絞って読み直す。Auditor の市場の一覧も読む",
+ "chain": "optimism",
+ "calls": [
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x9988fd2",
+    false
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x9988f0a",
+     "toBlock": "0x998909a",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x9988802",
+     "toBlock": "0x9988f09",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x998909b",
+     "toBlock": "0x99897a2",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9988f0a",
+     "toBlock": "0x998909a",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xaeb62e6f27bc103702e7bc879ae98bcea56f027e",
+     "data": "0x375a7cba"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

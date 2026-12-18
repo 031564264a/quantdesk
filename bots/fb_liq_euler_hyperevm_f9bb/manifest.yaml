@@ -1,0 +1,48 @@
+name: fb_liq_euler_hyperevm_f9bb
+author: builder/fable-5.2
+type: liquidation            # 清算（Euler v2。フラッシュローン＋清算＋引き出し＋換金を 1 取引、利益不足はリバート）
+template: none               # 型の表に Euler（EVC の batch）は無い
+chain: hyperevm
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: flashloan_revert  # 清算の失敗・引き出せない・換金不足・利益が 0 か minProfit 未満はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 1 日 2 件ほど, counterpart: active, competition: いる（1 者・優先料の競り）, capital: フラッシュ}
+earner_evidence: >
+  受領書（サーバーが中継の research レーンで読んだ。wiki status/rpc_answers/fb-20261218-1550-euler-hyperevm.json、答え 12-18 15:30 JST）：
+  清算人の契約 0x57685c9d77cb356fdb3c1c26e89301d8545ac393（送り主 0xe40f7de154c04c774b207289b5fed1c3a77984b6、関数 0x88118e0f）。
+  証拠の取引 0x4d482ef52967a16648d62b920d711fa9b152a51a561e40934b54403ad9c594a4（HyperEVM・ブロック 54159430・成功・ガス 1,015,053・0.083943 HYPE）：
+  プール 0x6c9a33e3b592c0d65b3ba59355d5be0d38259285 から USDC 1,884.195100 を先に受け取り → 借入 vault
+  0xf9bb65e113418292d1a3555515fbd64637a0be18（eUSDC-4、資産 USDC 0xb88339cb7199b77e23db6e890353e22632ba630f）に 1,877.134149 を返して清算 →
+  担保 vault 0x23bf20b4d6e280eaca58826a541c9ee5401bd357 の持分 27.416789 を引き出し → プール 0xd727866efc12da4b80ab3c3f9aef90eb80026364 で
+  WHYPE 28.270747 に替え → 0x6c9a33e3 に払って閉じる。清算人の契約に USDC 7.060951 が残る。ガスの単価 82.7 gwei（HYPE 63 ドルで約 5.3 ドル）。
+  台帳（status/event_ledger.json）：この vault の清算は 13 日で 31 件・清算者 1 者。notes/earners/hyperevm-0x57685c9d.md。
+not_duplicate: >
+  liq_paper_euler は止まっていて（DISABLED）、HyperEVM は式だけ（model_only）だった。fb_liq_euler_arb_0a1e は Arbitrum、
+  fb_liq_hyperlend_hyperevm は HyperLend（Aave v3 型）。HyperEVM の Euler を本番と同じ取引で試算する単位は無い。
+simulates: >
+  EulerFlashLiquidator.flashLiquidate(debtVault, collVault, violator, repay, route, minProfit)（単位の live フォルダの Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する（ガス上限 300 万）。戻り値＝借りた通貨（USDC・WHYPE）の増分。
+  ドルにするのはガス代（eth_estimateGas × ガスの単価。単価は相手が払った 83 gwei を下限にする）と比べるためだけ。オラクルの評価額では数えない。
+unverified: >
+  未確認（RPC の依頼 fb-20261218-1600-euler-hyperevm-shape の答え待ち）：vault の EVC() が 0xceAA7cdC…3db4 か、プール 2 つの形（factory・fee・
+  Uniswap v3 と同じコールバックか）、担保の資産 0x5748ae79…5562 の名前、Morpho（HyperEVM）にある USDC の量、相手が清算した借り手。
+  違えば shape_verdict・venue_pools_ok・revert_detail・fail_kind（market_config_bad / sim_revert_route / sim_revert_protocol）に出る。
+  相手は Morpho ではなくプールから先に受け取る形。Morpho に USDC が足りなければ試算は取り消しになる。
+expectation:
+  expected: "清算は 1 日 2 件ほど（13 日 31 件）。相手の 1 件は USDC 7.06 が残り、ガス 5.3 ドルを引いて 1.7 ドル前後。速さと優先料の競り。"
+  good_signs:
+    - "shape_verdict が ok、venue_pools_ok に相手のプールが出る、accounts・watched_accounts が増える"
+    - "candidates に result: sim_ok（本物の EVC で batch が通った）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上、earner_seen が増える"
+  bad_signs:
+    - "shape_verdict が「vault が読めない」（EVC のアドレスが違う）"
+    - "venue_pools_ok が空のまま（相手のプールが Uniswap v3 と違う形）で sim_revert_route ばかり"
+    - "rpc_denied が半分を超える（中継の hyperevm は公開ノード 1 本）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（速さで負け）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

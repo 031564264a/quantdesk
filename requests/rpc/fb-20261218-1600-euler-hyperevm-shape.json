@@ -1,0 +1,275 @@
+{
+ "id": "fb-20261218-1600-euler-hyperevm-shape",
+ "by": "fb-builder",
+ "why": "新しい paper の単位 fb_liq_euler_hyperevm_f9bb の前提を確かめる：vault 0xf9bb65e1 の EVC() が 0xceAA7cdC…3db4 か、相手が換金に使ったプール 2 つの形（factory・token0/1・fee・slot0 か globalState）、担保の資産 0x5748ae79 の名前と桁、担保 vault の asset()、Morpho（HyperEVM）にある USDC と WHYPE の量（フラッシュで借りられるか）、Multicall3 のコード、証拠の取引のブロックの Liquidate のログ（借り手・返済額）",
+ "chain": "hyperevm",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9bb65e113418292d1a3555515fbd64637a0be18",
+     "data": "0xa70354a1"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xceaa7cdcd7ddbee8601127a9abb17a974d613db4",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd727866efc12da4b80ab3c3f9aef90eb80026364",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd727866efc12da4b80ab3c3f9aef90eb80026364",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd727866efc12da4b80ab3c3f9aef90eb80026364",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd727866efc12da4b80ab3c3f9aef90eb80026364",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd727866efc12da4b80ab3c3f9aef90eb80026364",
+     "data": "0xd0c93a7c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd727866efc12da4b80ab3c3f9aef90eb80026364",
+     "data": "0xe76c01e4"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd727866efc12da4b80ab3c3f9aef90eb80026364",
+     "data": "0x3850c7bd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c9a33e3b592c0d65b3ba59355d5be0d38259285",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c9a33e3b592c0d65b3ba59355d5be0d38259285",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c9a33e3b592c0d65b3ba59355d5be0d38259285",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c9a33e3b592c0d65b3ba59355d5be0d38259285",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c9a33e3b592c0d65b3ba59355d5be0d38259285",
+     "data": "0xd0c93a7c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c9a33e3b592c0d65b3ba59355d5be0d38259285",
+     "data": "0xe76c01e4"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c9a33e3b592c0d65b3ba59355d5be0d38259285",
+     "data": "0x3850c7bd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5748ae796ae46a4f1348a1693de4b50560485562",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5748ae796ae46a4f1348a1693de4b50560485562",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x23bf20b4d6e280eaca58826a541c9ee5401bd357",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x23bf20b4d6e280eaca58826a541c9ee5401bd357",
+     "data": "0xa70354a1"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb88339cb7199b77e23db6e890353e22632ba630f",
+     "data": "0x70a0823100000000000000000000000068e37de8d93d3496ae143f2e900490f6280c57cd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5555555555555555555555555555555555555555",
+     "data": "0x70a0823100000000000000000000000068e37de8d93d3496ae143f2e900490f6280c57cd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xcA11bde05977b3631167028862bE2a173976CA11",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf9bb65e113418292d1a3555515fbd64637a0be18",
+     "fromBlock": "0x33a6846",
+     "toBlock": "0x33a6846",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf9bb65e113418292d1a3555515fbd64637a0be18",
+     "fromBlock": "0x33a64c2",
+     "toBlock": "0x33a6845",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf9bb65e113418292d1a3555515fbd64637a0be18",
+     "fromBlock": "0x33a6847",
+     "toBlock": "0x33a6bca",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  }
+ ]
+}

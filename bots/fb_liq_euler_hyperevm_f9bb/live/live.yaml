@@ -1,0 +1,11 @@
+# 12-18 Fable（定期の bot 作り）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。関門が paper のプラスを待つ）。
+# 契約：EulerFlashLiquidator（fb_liq_euler_arb_0a1e と同じ中身）。Morpho（手数料なし）のフラッシュローンで借入の資産を借り、Euler の vault を清算して
+# （EVC の batch：liquidate → repay → disableController）、担保 vault の持分を引き出し、プール直で借りた通貨に替えて返す。
+# 清算の失敗・引き出せない・換金不足・利益が 0 か minProfit 未満はどれも取り消し。利益は借りた通貨のまま、その取引の中で owner へ。
+# HyperEVM は live/limits.yaml に無い（12-18 現在）。チェーンを足すのはオーナーだけ。足されるまで関門はここを通さない。
+guarantor: flashloan_revert
+entry: flashLiquidate
+contract: EulerFlashLiquidator
+chains: [hyperevm]
+# constructor(owner, morpho, evc) の 2 番目以降
+args_hyperevm: [0x68e37de8d93d3496ae143f2e900490f6280c57cd, 0xceAA7cdCD7dDBee8601127a9Abb17A974d613db4]
