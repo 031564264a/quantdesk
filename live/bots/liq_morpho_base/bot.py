@@ -79,6 +79,27 @@ CHUNK = 120
 GAS_DRYRUN = 800_000
 GAS_LIMIT_MAX = 2_000_000
 L1_FEE_USD = 0.02
+# 12-18 16:55 オーナー指示「dry run でガス代を引いてプラスになればいい。でも sUSDX のように閉じ込められてしまうことは絶対ないようにして」
+# 契約は担保を同じ取引の中で全部売り、利益を借入の資産で残す。借入の資産が換金できるお金（ラップした native・WETH・USDC・USDT・DAI）
+# でなければ、利益が売れないトークンで残る恐れがあるので送らない。（bot は自己完結なので表をここに持つ。live/ai_live.py の CASH と同じ）
+CASH_TOKENS = {
+    "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+                 "0xdac17f958d2ee523a2206206994597c13d831ec7", "0x6b175474e89094c44da98b954eedeac495271d0f"},
+    "base": {"0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+             "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca", "0x50c5725949a6f0c72e6c4a641f24049a917db0cb"},
+    "arbitrum": {"0x82af49447d8a07e3bd95bd0d56f35241523fbab1", "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+                 "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8", "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+                 "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1"},
+    "optimism": {"0x4200000000000000000000000000000000000006", "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+                 "0x7f5c764cbc14f9669b88837ca1490cca17c31607", "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58",
+                 "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1"},
+    "polygon": {"0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270", "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619",
+                "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359", "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+                "0xc2132d05d31c914a87c6611c10748aeb04b58e8f", "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063"},
+    "scroll": {"0x5300000000000000000000000000000000000004", "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4"},
+    "gnosis": {"0xe91d153e0b41518a2ce8dd3d7944fa863463a97d", "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83"},
+    "ink": {"0x4200000000000000000000000000000000000006"},
+}
 SAFETY_USD = 0.01           # 19:34 オーナー指示：小さくても利益が出るなら拾う
 RETRY_SEC = 20              # 同じ借り手を試し直す間隔
 RETRY_MAX_SEC = 3600        # 12-15 21:20 Opus：試算が続けて失敗する借り手は間隔を倍々に。12-16 02:20：640→3600 秒（P56）
@@ -646,6 +667,11 @@ class Bot:
         return True
 
     def send(self, best, ev, base, max_fee, tip, eth, w):
+        if str(best["mp"][0]).lower() not in CASH_TOKENS.get(CHAIN, set()):
+            self.s["skipped"] += 1
+            self.s["skip_not_cash"] = self.s.get("skip_not_cash", 0) + 1
+            log_event({"event": "skip_not_cash", **ev})   # 利益（借入の資産）が換金できないトークンで残る恐れ
+            return
         data0 = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["route"], 0)
         est = int(rpc("eth_estimateGas", [{"from": OWNER, "to": CONTRACT, "data": "0x" + data0.hex()}]), 16)
         gas = min(int(est * 1.3), GAS_LIMIT_MAX)

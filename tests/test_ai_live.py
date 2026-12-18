@@ -80,8 +80,13 @@ def test_execute_only_sends_entry_to_own_contract(tmp_path, monkeypatch):
 
     def rpc(chain, method, params, timeout=15):
         if method == "eth_call":
+            if params[0].get("data") == "0x313ce567":
+                return hex(6)
             assert params[0]["to"] == ctr and params[0]["from"] == m.OWNER
             return "0x"
+        if method == "eth_simulateV1":   # 12-18：自分の契約に USDC が 1 ドル入る（換金できるお金だけ・ガス代を超える）
+            return [{"calls": [{"status": "0x1", "logs": [{"address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+                     "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + ctr[2:]], "data": hex(10 ** 6)}]}]}]
         return {"eth_estimateGas": "0x5208", "eth_getBlockByNumber": {"baseFeePerGas": "0x1"}, "eth_maxPriorityFeePerGas": "0x0",
                 "eth_getTransactionReceipt": {"status": "0x1", "gasUsed": "0x5208", "effectiveGasPrice": "0x1"}}[method]
     monkeypatch.setattr(m, "rpc", rpc)
@@ -111,3 +116,43 @@ def test_moonwell_live_files_pass_gate_and_selector_matches():
     su.loader.exec_module(u)
     assert m.selector_of(cfg["src"], cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
     assert cfg["chains"] == ["base"] and len(cfg["args_base"]) == 3
+
+
+def test_no_trap_check_blocks_uncashable_tokens_and_needs_net_after_gas(tmp_path, monkeypatch):
+    """12-18 16:55 オーナー指示：dry run でガス代を引いてプラスなら送ってよい。sUSDX のような閉じ込めは絶対に起こさない。"""
+    m = _load(tmp_path, monkeypatch)
+    ctr, usdc, susdx = "0x" + "22" * 20, "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "0xeb6d2c72" + "00" * 16
+    pad = lambda a: "0x" + "0" * 24 + a[2:]  # noqa: E731
+    state = {}
+
+    def rpc(chain, method, params, timeout=15):
+        if method == "eth_simulateV1":
+            if state.get("sim") == "fail":
+                raise RuntimeError('{"code": -32601, "message": "method not found"}')
+            return [{"calls": [{"status": state.get("status", "0x1"), "logs": state["logs"]}]}]
+        if method == "debug_traceCall":
+            raise RuntimeError("not supported")
+        if method == "eth_call":
+            return hex(6)
+        raise AssertionError(method)
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "native_usd", lambda c: 3000.0)
+    usdc_in = {"address": usdc, "topics": [m.T_TRANSFER, pad("0x" + "99" * 20), pad(ctr)], "data": hex(2 * 10 ** 6)}
+    state["logs"] = [usdc_in]
+    ok, why, net = m.no_trap_check("base", ctr, "0x", 0.05)
+    assert ok and abs(net - 1.95) < 1e-9
+    # 換金できないトークン（sUSDX）が契約に残る → 送らない
+    state["logs"] = [usdc_in, {"address": susdx, "topics": [m.T_TRANSFER, pad("0x" + "99" * 20), pad(ctr)], "data": hex(10 ** 18)}]
+    ok, why, _ = m.no_trap_check("base", ctr, "0x", 0.05)
+    assert not ok and "閉じ込め" in why
+    # いったん受け取っても同じ取引の中で全部売れば残らない → よい
+    state["logs"] += [{"address": susdx, "topics": [m.T_TRANSFER, pad(ctr), pad("0x" + "88" * 20)], "data": hex(10 ** 18)}]
+    assert m.no_trap_check("base", ctr, "0x", 0.05)[0]
+    # 純益がガス代以下 → 送らない
+    state["logs"] = [usdc_in]
+    ok, why, _ = m.no_trap_check("base", ctr, "0x", 2.5)
+    assert not ok and "ガス代以下" in why
+    # 試しに動かせない・知らないチェーン → 送らない（確かめられないときは送らない側）
+    state["sim"] = "fail"
+    assert not m.no_trap_check("base", ctr, "0x", 0.05)[0]
+    assert not m.no_trap_check("zora", ctr, "0x", 0.05)[0]

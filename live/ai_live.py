@@ -393,6 +393,121 @@ def selector_of(abi_or_src, entry):
     return "0x" + kec(f"{entry}({','.join(types)})".encode()).hex()[:8]
 
 
+# ---------------- 閉じ込めの守り（12-18 16:55 オーナー指示） ----------------
+# 「dry run でガス代を引いてプラスになればいい。でも sUSDX のように閉じ込められてしまうことは絶対ないようにして」
+# 送る直前に同じ取引を試しに動かし（eth_simulateV1、無ければ debug_traceCall）、自分（OWNER と自分の契約）に残るトークンを数える。
+# - 換金できるお金（下の CASH：ラップした native・USDC・USDT・DAI・WETH）以外のトークンが 1 つでも増えるなら送らない。
+# - 増えるお金の USD − ガス代 が 0 以下なら送らない（dry run の純益がガス代を引いてプラスのときだけ送る）。
+# - 試しに動かせない・数えられない・知らないチェーンなら送らない（確かめられないときは送らない側に倒す）。
+NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 の traceTransfers が native の移動に使う番地
+T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+LLAMA_CHAIN = {"gnosis": "xdai"}
+CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
+    "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
+                 "0xdac17f958d2ee523a2206206994597c13d831ec7": "usd", "0x6b175474e89094c44da98b954eedeac495271d0f": "usd"},
+    "base": {"0x4200000000000000000000000000000000000006": "price", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "usd",
+             "0xd9aaec86b65d86f6a7b5b1b0c42ffa531710b6ca": "usd", "0x50c5725949a6f0c72e6c4a641f24049a917db0cb": "usd"},
+    "arbitrum": {"0x82af49447d8a07e3bd95bd0d56f35241523fbab1": "price", "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "usd",
+                 "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": "usd", "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": "usd",
+                 "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1": "usd"},
+    "optimism": {"0x4200000000000000000000000000000000000006": "price", "0x0b2c639c533813f4aa9d7837caf62653d097ff85": "usd",
+                 "0x7f5c764cbc14f9669b88837ca1490cca17c31607": "usd", "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58": "usd",
+                 "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1": "usd"},
+    "polygon": {"0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270": "price", "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619": "price",
+                "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359": "usd", "0x2791bca1f2de4661ed88a30c99a7a9449aa84174": "usd",
+                "0xc2132d05d31c914a87c6611c10748aeb04b58e8f": "usd", "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063": "usd"},
+    "scroll": {"0x5300000000000000000000000000000000000004": "price", "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4": "usd"},
+    "gnosis": {"0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": "usd", "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": "usd"},
+    "ink": {"0x4200000000000000000000000000000000000006": "price"},
+}
+
+
+def _sim_logs(chain, to, data):
+    """同じ取引を試しに動かしたときのログ（Transfer を数えるため）。動かせなければ例外。"""
+    call = {"from": OWNER, "to": to, "data": data}
+    try:
+        r = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{"calls": [call]}], "traceTransfers": True}, "latest"], timeout=30)
+        c = r[0]["calls"][0]
+        if c.get("status") != "0x1":
+            raise RuntimeError(f"試しに動かすと取り消し：{str(c.get('error'))[:160]}")
+        return c.get("logs") or []
+    except RuntimeError as e:
+        if "取り消し" in str(e):
+            raise
+    tr = rpc(chain, "debug_traceCall", [call, "latest", {"tracer": "callTracer", "tracerConfig": {"withLog": True}}], timeout=30)
+    if tr.get("error"):
+        raise RuntimeError(f"試しに動かすと取り消し：{str(tr.get('error'))[:160]}")
+    out, stack = [], [tr]
+    while stack:
+        f = stack.pop()
+        out += f.get("logs") or []
+        stack += f.get("calls") or []
+        if f is not tr and int(f.get("value") or "0x0", 16) and (f.get("to") or "").lower() in (OWNER.lower(), to.lower()):
+            out.append({"address": NATIVE_PSEUDO, "topics": [T_TRANSFER, "0x" + "0" * 64, "0x" + "0" * 24 + f["to"][2:]],
+                        "data": f["value"]})
+    return out
+
+
+def _token_usd(chain, token, kind):
+    if token == NATIVE_PSEUDO:
+        return native_usd(chain)
+    if kind == "usd":
+        return 1.0
+    key = f"{LLAMA_CHAIN.get(chain, chain)}:{token}"
+    try:
+        return requests.get(f"https://coins.llama.fi/prices/current/{key}", timeout=20).json()["coins"][key]["price"]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def no_trap_check(chain, to, data, gas_usd):
+    """(送ってよいか, 理由, 純益 USD)。自分に残るのが換金できるお金だけで、その価値がガス代を超えるときだけ True。"""
+    cash = CASH.get(chain)
+    if not cash:
+        return False, f"{chain} は換金できるお金の表（CASH）に無い：閉じ込めを確かめられない", None
+    try:
+        logs = _sim_logs(chain, to, data)
+    except Exception as e:  # noqa: BLE001
+        return False, f"試しに動かせない：{str(e)[:160]}", None
+    me = {OWNER.lower(), to.lower()}
+    net = {}
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if len(tp) < 3 or tp[0].lower() != T_TRANSFER:
+            continue
+        tok = (lg.get("address") or "").lower()
+        frm, dst = ("0x" + tp[1][-40:]).lower(), ("0x" + tp[2][-40:]).lower()
+        try:
+            amt = int(lg.get("data") or "0x0", 16)
+        except ValueError:
+            return False, f"{tok} の Transfer の量が読めない（ERC721 など）", None
+        if frm in me and dst in me:
+            continue
+        net[tok] = net.get(tok, 0) + (amt if dst in me else 0) - (amt if frm in me else 0)
+    usd = 0.0
+    for tok, n in net.items():
+        if n == 0:
+            continue
+        kind = "price" if tok == NATIVE_PSEUDO else cash.get(tok)
+        if kind is None:
+            if n > 0:
+                return False, f"閉じ込めの恐れ：換金できるお金でない {tok} が残る", None
+            continue
+        px = _token_usd(chain, tok, kind)
+        if px is None:
+            return False, f"{tok} の値段が取れない", None
+        dec = 18
+        if tok != NATIVE_PSEUDO:
+            try:
+                dec = int(rpc(chain, "eth_call", [{"to": tok, "data": "0x313ce567"}, "latest"]), 16)
+            except Exception:  # noqa: BLE001
+                return False, f"{tok} の桁が取れない", None
+        usd += n / 10 ** dec * px
+    if usd - gas_usd <= 0:
+        return False, f"dry run の純益がガス代以下（受け取り {usd:.4f} − ガス {gas_usd:.4f} ドル）", usd - gas_usd
+    return True, "", usd - gas_usd
+
+
 def execute(signer_cls=KmsSigner, now=None):
     now = now or time.time()
     report = {"updated": jst(now), "mode": "execute", "sent": [], "skipped": {}}
@@ -444,6 +559,10 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = f"ガス代の上限 ${cost:.4f}"
                 elif today["loss_usd"] + cost > limits.get("n_daily_loss_usd", 0):
                     why = "1 日の損失の上限"
+                if not why:
+                    safe, why_t, net_usd = no_trap_check(chain, to, data, cost)   # 12-18 16:55：閉じ込めの守りと dry run の純益
+                    if not safe:
+                        why = why_t
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     continue

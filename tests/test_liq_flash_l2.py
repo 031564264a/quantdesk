@@ -404,3 +404,17 @@ def test_fork_market_collects_repay_and_liquidation_users_and_resumes(monkeypatc
     calls.clear()
     c3.collect_borrowers(1_000_000)
     assert {t for t, _, _ in calls} == {b.T_BORROW}
+
+
+def test_send_refuses_when_profit_would_stay_in_uncashable_debt_token(monkeypatch):
+    """12-18 16:55 オーナー指示：sUSDX のような閉じ込めは絶対に起こさない。利益が残る借入の資産が換金できるお金でなければ送らない。"""
+    b = load_bot()
+    monkeypatch.setattr(b, "rpc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("RPC を呼ばずに見送る")))
+    monkeypatch.setattr(b, "log_event", lambda e: None)
+    c = b.Chain("base", {"pool": "0x" + "8f" * 20, "block_sec": 2, "log_chunk": 1000, "chain_id": 8453,
+                         "router": "0x" + "26" * 20, "wnative": "0x4200000000000000000000000000000000000006", "l1_fee_usd": 0},
+                {}, {}, None, None)
+    best = {"collateral": "0x" + "aa" * 20, "debt": "0xeb6d2c72" + "00" * 16, "amount": 1, "path": "00", "profit_usd": 5.0}
+    c.send(best, {"user": "0x" + "bb" * 20}, 1, 0, 3000.0)
+    assert c.s.get("skip_not_cash") == 1
+    assert "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913" in b.CASH_TOKENS["base"]
