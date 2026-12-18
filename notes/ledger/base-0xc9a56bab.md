@@ -4,3 +4,5 @@
 - 受領書（status/rpc_answers の要約、tx 0xc9b43a667e5d51e135f05be8ae458b5456844ac5a1b6a100364812bf79423e59・block 71913221・status 1）：送り主 0x44ab518e261788da2a088963aca8f12dfd063acc → 0xc9a56bab（関数 0x64dd891a）、ログ 326、ガス 0.0000427 ETH。0xc9a56bab が 0x335e0ac9bd56e2640f0f483a74de84d02d8a3cbb から WETH 0.005045 を受け取り、同じ取引で 0x335e0ac9 のトークン 0.0000341 が 0 番地から 0x9bd25e67 へ発行。
 - 読み：金庫（0x335e0ac9）の大きなリバランス（フラッシュローン＋326 ログ）で、呼んだ側に WETH の報酬。差し引き +0.0046 WETH/回（ガス後、ドル換算は未確認）。誰でも呼べるか・0x335e0ac9 が何かは**未確認**（RPC の依頼 scout-20261218-1755-base-morpho-flash-borrowers の eth_getCode と FlashLoan のログ待ち）。
 - 判定：**深掘りする**（受け取りは WETH＝換金できる。1 取引で取り消せる形。呼び出しが開かれているかを次に確かめる）。
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/base-0xc9a56bab.md](../earners/base-0xc9a56bab.md)（整理役 12-18）
