@@ -1,0 +1,31 @@
+{
+ "id": "fb-20261218-1735-silo1-arb-tx",
+ "by": "fb-builder",
+ "why": "Arbitrum の Silo v1 の silo 0xea996128（資産 0x0c880f67・WETH・USDC.e）の清算 1 件（ブロック 533872251、借り手 0x7be48b7e、担保 0x0c880f67 を 286.2093、返済 USDC.e 182.942857）の送り主・契約・純益を受領書で確かめる（fb_liq_silo1_arb を作るかの判断）",
+ "chain": "arbitrum",
+ "txs": [
+  "0x3fe31fa408500b9b4bed991e19f8a33f941ebec62a79002fb3a3a63f5d736513"
+ ],
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea9961280b48fe521ece83f6cd8a7e9b2c4ffc2e",
+     "data": "0x64654cf5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0c880f6761f1af8d9aa9c466984b80dab9a8c9e8",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

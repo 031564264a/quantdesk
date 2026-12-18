@@ -1,0 +1,105 @@
+{
+ "id": "fb-20261218-1735-redeem-base-6b29-shape2",
+ "by": "fb-builder",
+ "why": "Base の償還の裁定（tx 0x3b74f589・0xbdbcc3a3：USDC 500 を 0xf0d64b4f に払って 0x78e8cf65 を約 495.3 受け取り、償還で WETH を受け取り、WETH/USDC 0.05% で売って USDC +2.08・+0.47）の部品を確かめる：0x78e8cf65 と 0xf0d64b4f は何か（symbol・コード）、償還者の契約 0x0de33e0b・0x8aa058cc・0x1c3694f7 のコード",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x78e8cf657742e10eac8f64007615aa741fc76414",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x0de33e0b80ae49cf6c4f0e5520579e12c86d425f",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x8aa058cc1b1dff913d7ad33fd130bf2e37c4775a",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88",
+     "data": "0x22be3de1"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x3b74f589919da5d1b2db6ca4639b47407af37b7bd0c6ef63a36812e4ac4212de"
+   ]
+  }
+ ]
+}
