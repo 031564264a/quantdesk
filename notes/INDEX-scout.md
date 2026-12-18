@@ -1,2853 +1,2851 @@
 # scout の自動記録の索引（整理役が作り直す）
 
-作成：2026-12-18。2847 件、推定利益（直近 24 時間、自動記録＝確かめる前の数字）の多い順。
+作成：2026-12-18。2845 件、推定利益（直近 24 時間、自動記録＝確かめる前の数字）の多い順。
 
 | 推定利益 | 回数 | チェーン | 手口 | 更新 | ファイル |
 |---|---|---|---|---|---|
-| 5040024.4844（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x944dcc08.md](earners/arbitrum-0x944dcc08.md) |
-| 3783880.9015（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x0fdcc496.md](earners/arbitrum-0x0fdcc496.md) |
-| 2447022.2228（要確認：桁違い） | 864 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x1e326b2d.md](earners/arbitrum-0x1e326b2d.md) |
-| 1985566.634（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xdc7602e4.md](earners/optimism-0xdc7602e4.md) |
-| 1929654.9231（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xaaefb6d0.md](earners/arbitrum-0xaaefb6d0.md) |
-| 1336958.6554（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x9a0d3b33.md](earners/arbitrum-0x9a0d3b33.md) |
-| 1266687.7541（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xed7bd782.md](earners/arbitrum-0xed7bd782.md) |
-| 1174704.9684（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x17fc3813.md](earners/arbitrum-0x17fc3813.md) |
-| 1088276.6412（要確認：桁違い） | 1152 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xd0d08887.md](earners/arbitrum-0xd0d08887.md) |
-| 1047125.8071（要確認：桁違い） | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3c25b205.md](earners/bsc-0x3c25b205.md) |
-| 973796.8104（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-16 | [earners/linea-0xf70da978.md](earners/linea-0xf70da978.md) |
-| 920669.6595（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x86bf65cb.md](earners/arbitrum-0x86bf65cb.md) |
-| 832156.5646（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xb08c0c66.md](earners/arbitrum-0xb08c0c66.md) |
-| 791033.3605（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xaaeb8818.md](earners/arbitrum-0xaaeb8818.md) |
-| 758195.0484（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0x6d28addc.md](earners/base-0x6d28addc.md) |
-| 757723.3509（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0xbae2bffe.md](earners/base-0xbae2bffe.md) |
-| 753261.4159（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0xd0a987d4.md](earners/base-0xd0a987d4.md) |
-| 706066.6626（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x04963005.md](earners/arbitrum-0x04963005.md) |
-| 660663.1659（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x7a668338.md](earners/arbitrum-0x7a668338.md) |
-| 636635.3131（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x05b7a0d2.md](earners/arbitrum-0x05b7a0d2.md) |
-| 615189.2221（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xfbbf949f.md](earners/arbitrum-0xfbbf949f.md) |
-| 612780.6311（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x9d7ef377.md](earners/arbitrum-0x9d7ef377.md) |
-| 605807.6429（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x1491e10b.md](earners/arbitrum-0x1491e10b.md) |
-| 594242.8986（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x4302b02a.md](earners/arbitrum-0x4302b02a.md) |
-| 581653.5078（要確認：桁違い） | 32327 | unichain | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/unichain-0x66c236c5.md](earners/unichain-0x66c236c5.md) |
-| 578099.9532（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x2ba24e0c.md](earners/optimism-0x2ba24e0c.md) |
-| 573291.2077（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x6c8a6097.md](earners/arbitrum-0x6c8a6097.md) |
-| 565119.7624（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x92fe7df3.md](earners/arbitrum-0x92fe7df3.md) |
-| 563712.199（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x469dab51.md](earners/arbitrum-0x469dab51.md) |
-| 562774.7134（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xcc50f79e.md](earners/arbitrum-0xcc50f79e.md) |
-| 544711.3901（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x94c57b25.md](earners/optimism-0x94c57b25.md) |
-| 515482.8154（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xe71bc05b.md](earners/arbitrum-0xe71bc05b.md) |
-| 479839.7743（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x92992d33.md](earners/arbitrum-0x92992d33.md) |
-| 477276.6873（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x6edd4e99.md](earners/arbitrum-0x6edd4e99.md) |
-| 471702.2104（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x21c47776.md](earners/arbitrum-0x21c47776.md) |
-| 458851.2962（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xd37591e8.md](earners/arbitrum-0xd37591e8.md) |
-| 434164.4425（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0xc4e79789.md](earners/base-0xc4e79789.md) |
-| 423411.9504（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x20184a59.md](earners/arbitrum-0x20184a59.md) |
-| 410891.3417（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x8b5c3b47.md](earners/arbitrum-0x8b5c3b47.md) |
-| 409867.0891（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xff53f806.md](earners/arbitrum-0xff53f806.md) |
-| 407091.7261（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x7b3dd65a.md](earners/arbitrum-0x7b3dd65a.md) |
-| 391877.835（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x49fc616e.md](earners/arbitrum-0x49fc616e.md) |
-| 387453.102（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xbc87ebf7.md](earners/arbitrum-0xbc87ebf7.md) |
-| 387148.9315（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0x60a00a88.md](earners/base-0x60a00a88.md) |
-| 385315.0382（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/arbitrum-0xb2bef54b.md](earners/arbitrum-0xb2bef54b.md) |
-| 383881.9885（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xf421f1a3.md](earners/arbitrum-0xf421f1a3.md) |
-| 354795.6769（要確認：桁違い） | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0x2f5eb3f3.md](earners/ink-0x2f5eb3f3.md) |
-| 351858.2017（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x06cf280c.md](earners/arbitrum-0x06cf280c.md) |
-| 347745.9564（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xd118aa7a.md](earners/arbitrum-0xd118aa7a.md) |
-| 347508.7295（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x4656e735.md](earners/arbitrum-0x4656e735.md) |
-| 327212.2751（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x15b102f6.md](earners/arbitrum-0x15b102f6.md) |
-| 322747.2044（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x975227fc.md](earners/arbitrum-0x975227fc.md) |
-| 319274.0267（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x38d9835b.md](earners/arbitrum-0x38d9835b.md) |
-| 314397.5671（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0x828198a3.md](earners/base-0x828198a3.md) |
-| 296282.7772（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0xea23e902.md](earners/base-0xea23e902.md) |
-| 288700.0072（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x4a29e62b.md](earners/arbitrum-0x4a29e62b.md) |
-| 287443.615（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-17 | [earners/arbitrum-0x056485d1.md](earners/arbitrum-0x056485d1.md) |
-| 284627.1653（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x954cbe65.md](earners/arbitrum-0x954cbe65.md) |
-| 284580.8627（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x934150d3.md](earners/arbitrum-0x934150d3.md) |
-| 275537.7714（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xfd0ccf8d.md](earners/arbitrum-0xfd0ccf8d.md) |
-| 275358.2487（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xea767db0.md](earners/arbitrum-0xea767db0.md) |
-| 270944.2101（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xb4de4a40.md](earners/arbitrum-0xb4de4a40.md) |
-| 264718.5285（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xffd5664a.md](earners/optimism-0xffd5664a.md) |
-| 262741.4322（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x9394f7ec.md](earners/arbitrum-0x9394f7ec.md) |
-| 261034.9421（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x84e6c358.md](earners/arbitrum-0x84e6c358.md) |
-| 257799.2021（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xad2215c5.md](earners/arbitrum-0xad2215c5.md) |
-| 255473.2453（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x225ebe02.md](earners/arbitrum-0x225ebe02.md) |
-| 252677.2441（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xc7f5b85b.md](earners/arbitrum-0xc7f5b85b.md) |
-| 251342.1281（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/arbitrum-0x7423532b.md](earners/arbitrum-0x7423532b.md) |
-| 243445.2215（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x7bb4b180.md](earners/arbitrum-0x7bb4b180.md) |
-| 242133.8558（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x8fd25623.md](earners/arbitrum-0x8fd25623.md) |
-| 235479.2277（要確認：桁違い） | 864 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x46619117.md](earners/optimism-0x46619117.md) |
-| 231883.7531（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x000fbd1e.md](earners/arbitrum-0x000fbd1e.md) |
-| 230711.3883（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/arbitrum-0x7d0afd90.md](earners/arbitrum-0x7d0afd90.md) |
-| 229963.4889（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xdecade4f.md](earners/optimism-0xdecade4f.md) |
-| 217795.3279（要確認：桁違い） | 1 | avalanche | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/avalanche-0x2356f9d1.md](earners/avalanche-0x2356f9d1.md) |
-| 206784.3392（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x33f714f4.md](earners/arbitrum-0x33f714f4.md) |
-| 201865.6605（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/arbitrum-0x55224f18.md](earners/arbitrum-0x55224f18.md) |
-| 198651.3618（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x0583bdf7.md](earners/arbitrum-0x0583bdf7.md) |
-| 193258.5902（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/arbitrum-0x3bfae26d.md](earners/arbitrum-0x3bfae26d.md) |
-| 190577.1461（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x34c3b3d8.md](earners/arbitrum-0x34c3b3d8.md) |
-| 189874.0111（要確認：桁違い） | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xd5acc829.md](earners/ethereum-0xd5acc829.md) |
-| 186754.8258（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/arbitrum-0x25150518.md](earners/arbitrum-0x25150518.md) |
-| 171042.5557（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/arbitrum-0x1d85eafb.md](earners/arbitrum-0x1d85eafb.md) |
-| 156422.9245（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x0f25890c.md](earners/arbitrum-0x0f25890c.md) |
-| 151192.9016（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xc7d62e8d.md](earners/arbitrum-0xc7d62e8d.md) |
-| 141948.6123（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0x3ae66a51.md](earners/base-0x3ae66a51.md) |
-| 136763.5904（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xf4c82820.md](earners/arbitrum-0xf4c82820.md) |
-| 134473.8338（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x906f3a38.md](earners/arbitrum-0x906f3a38.md) |
-| 118534.2842（要確認：桁違い） | 3 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0xca6f18fa.md](earners/optimism-0xca6f18fa.md) |
-| 114014.1095（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x09d2571a.md](earners/arbitrum-0x09d2571a.md) |
-| 109360.3276（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x894203d2.md](earners/arbitrum-0x894203d2.md) |
-| 101733.5009（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x9568a788.md](earners/arbitrum-0x9568a788.md) |
-| 100300.6535（要確認：桁違い） | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0x6bbd436d.md](earners/soneium-0x6bbd436d.md) |
-| 100233.8835（要確認：桁違い） | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0xd6690bbe.md](earners/ink-0xd6690bbe.md) |
-| 92184.0515（要確認：桁違い） | 1440 | ethereum | swap/arb 系 tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/ethereum-0x0000fdf3.md](earners/ethereum-0x0000fdf3.md) |
-| 90426.54（要確認：桁違い） | 2 | optimism | selector 0x048f6a9e | 2026-12-14 | [earners/optimism-0x9dbc3fec.md](earners/optimism-0x9dbc3fec.md) |
-| 71955.6603（要確認：桁違い） | 1144 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/optimism-0xa04317e2.md](earners/optimism-0xa04317e2.md) |
-| 69256.5386（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x8dec0465.md](earners/optimism-0x8dec0465.md) |
-| 55585.0578（要確認：桁違い） | 888 | ethereum | Uniswap V2/V3 Swap の recipient として反復スワップ | 2026-12-14 | [earners/ethereum-0xd2666ef1.md](earners/ethereum-0xd2666ef1.md) |
-| 54724.48（要確認：桁違い） | 3 | base | selector 0x00000000 | 2026-12-14 | [earners/base-0xd12571b4.md](earners/base-0xd12571b4.md) |
-| 50052.2345（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x06791f53.md](earners/optimism-0x06791f53.md) |
-| 46015.4565（要確認：桁違い） | 25920 | unichain | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/unichain-0x389ea624.md](earners/unichain-0x389ea624.md) |
-| 43641.14（要確認：桁違い） | 5 | base | selector 0xa54a672c | 2026-12-15 | [earners/base-0x43aff689.md](earners/base-0x43aff689.md) |
-| 43199.7657（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xcbc390b9.md](earners/optimism-0xcbc390b9.md) |
-| 41188.4178（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x9f310162.md](earners/optimism-0x9f310162.md) |
-| 40427.43（要確認：桁違い） | 2 | base | selector 0x618861cc | 2026-12-15 | [earners/base-0x71bf2b5d.md](earners/base-0x71bf2b5d.md) |
-| 39209.0362（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x1b824b73.md](earners/optimism-0x1b824b73.md) |
-| 38001.3475（要確認：桁違い） | 576 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xba46bceb.md](earners/optimism-0xba46bceb.md) |
-| 35727.23（要確認：桁違い） | 576 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xc5f6fe56.md](earners/optimism-0xc5f6fe56.md) |
-| 33618.5279（要確認：桁違い） | 66 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0x1f2f10d1.md](earners/ethereum-0x1f2f10d1.md) |
-| 30053.1055（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x7c40c792.md](earners/optimism-0x7c40c792.md) |
-| 29874.3306（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/optimism-0x1442511b.md](earners/optimism-0x1442511b.md) |
-| 28956.1456（要確認：桁違い） | 21551 | unichain | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/unichain-0xc3d6e34a.md](earners/unichain-0xc3d6e34a.md) |
-| 28357.5077（要確認：桁違い） | 0 | polygon | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/polygon-0xe66b1a6c.md](earners/polygon-0xe66b1a6c.md) |
-| 27999.8174（要確認：桁違い） | 53878 | unichain | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/unichain-0x27c52abe.md](earners/unichain-0x27c52abe.md) |
-| 26600.5562（要確認：桁違い） | 1914 | ethereum | Uniswap V2/V3 Swap の recipient として反復スワップ | 2026-12-15 | [earners/ethereum-0x4313c378.md](earners/ethereum-0x4313c378.md) |
-| 25017.11（要確認：桁違い） | 4 | base | selector 0xa54a672c | 2026-12-15 | [earners/base-0xf51daaf0.md](earners/base-0xf51daaf0.md) |
-| 23502.4563（要確認：桁違い） | 43 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-15 | [earners/sonic-0x324963c2.md](earners/sonic-0x324963c2.md) |
-| 23325.1382（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x1e3073a1.md](earners/optimism-0x1e3073a1.md) |
-| 22971.6718（要確認：桁違い） | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xe212c04f.md](earners/ethereum-0xe212c04f.md) |
-| 22248.37（要確認：桁違い） | 109 | ethereum | selector 0x3593564c | 2026-12-15 | [earners/ethereum-0x8bb88a3e.md](earners/ethereum-0x8bb88a3e.md) |
-| 19889.669468（要確認：桁違い） | 180 | linea | repeat profitable sender (Swap V2/V3 / L… | 2026-12-15 | [earners/linea-0xb0306054.md](earners/linea-0xb0306054.md) |
-| 19408.5775（要確認：桁違い） | 864 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/optimism-0xa1e24d3c.md](earners/optimism-0xa1e24d3c.md) |
-| 17848.52（要確認：桁違い） | 108 | ethereum | selector 0x3593564c | 2026-12-16 | [earners/ethereum-0xc5cb8cbe.md](earners/ethereum-0xc5cb8cbe.md) |
-| 17817.23（要確認：桁違い） | 2 | base | selector 0x70c6cea8 | 2026-12-14 | [earners/base-0x3b358ff7.md](earners/base-0x3b358ff7.md) |
-| 17738.4902（要確認：桁違い） | 2160 | polygon | selector 0xd9f0f7f5 | 2026-12-16 | [earners/polygon-0xc24bf616.md](earners/polygon-0xc24bf616.md) |
-| 15163.77（要確認：桁違い） | 3 | polygon | selector 0x6a761202 | 2026-12-14 | [earners/polygon-0x1e646119.md](earners/polygon-0x1e646119.md) |
-| 15089.07（要確認：桁違い） | 3 | base | selector 0xa54a672c | 2026-12-15 | [earners/base-0xfda752e5.md](earners/base-0xfda752e5.md) |
-| 15045.8161（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x78126dac.md](earners/optimism-0x78126dac.md) |
-| 14831.3056（要確認：桁違い） | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x789c8a8c.md](earners/sonic-0x789c8a8c.md) |
-| 13803.0754（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xb42833d6.md](earners/optimism-0xb42833d6.md) |
-| 13594.9054（要確認：桁違い） | 4 | sonic | swap(selector 0x07ed2379) | 2026-12-15 | [earners/sonic-0x8485c883.md](earners/sonic-0x8485c883.md) |
-| 12666.0673（要確認：桁違い） | 2 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0xf70da978.md](earners/polygon-0xf70da978.md) |
-| 12044.020993（要確認：桁違い） | 120 | sonic | repeat profitable sender (Swap V2/V3 / L… | 2026-12-18 | [earners/sonic-0xd0d08887.md](earners/sonic-0xd0d08887.md) |
-| 11169.2（要確認：桁違い） | 3 | bsc | selector 0xac9650d8 | 2026-12-14 | [earners/bsc-0x75655602.md](earners/bsc-0x75655602.md) |
-| 11025.585（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x77d06c9e.md](earners/avalanche-0x77d06c9e.md) |
-| 10618.2872（要確認：桁違い） | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0xe82343a1.md](earners/optimism-0xe82343a1.md) |
-| 10032.74（要確認：桁違い） | 2 | polygon | selector 0x6a761202 | 2026-12-15 | [earners/polygon-0xc9a27279.md](earners/polygon-0xc9a27279.md) |
-| 10000.533（要確認：桁違い） | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/polygon-0x64528a28.md](earners/polygon-0x64528a28.md) |
-| 9475.3523（要確認：桁違い） | 86 | avalanche | LiquidateBorrow | 2026-12-15 | [earners/avalanche-0xbf930def.md](earners/avalanche-0xbf930def.md) |
-| 9416.25（要確認：桁違い） | 30 | ethereum | selector 0x00000000 | 2026-12-16 | [earners/ethereum-0x5b43453f.md](earners/ethereum-0x5b43453f.md) |
-| 9342.37（要確認：桁違い） | 25 | ethereum | selector 0x3593564c | 2026-12-14 | [earners/ethereum-0xe947edbd.md](earners/ethereum-0xe947edbd.md) |
-| 8226.9051（要確認：桁違い） | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x27872ee8.md](earners/bsc-0x27872ee8.md) |
-| 8121.706（要確認：桁違い） | 1 | arbitrum | multi-hop DEX swap (Uniswap v3-style Swa… | 2026-12-14 | [earners/arbitrum-0xa23a2df1.md](earners/arbitrum-0xa23a2df1.md) |
-| 8097.7887（要確認：桁違い） | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x0542d885.md](earners/avalanche-0x0542d885.md) |
-| 8042.5961（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/linea-0x3e982097.md](earners/linea-0x3e982097.md) |
-| 7187.51（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x6aeb9196.md](earners/arbitrum-0x6aeb9196.md) |
-| 6574.08（要確認：桁違い） | 2 | avalanche | selector 0xac9650d8 | 2026-12-15 | [earners/avalanche-0xc014d470.md](earners/avalanche-0xc014d470.md) |
-| 6341.4537（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xdcd7ddf3.md](earners/optimism-0xdcd7ddf3.md) |
-| 5952.2879（要確認：桁違い） | 660 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xb81414e4.md](earners/avalanche-0xb81414e4.md) |
-| 4985.060315（要確認：桁違い） | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-16 | [earners/base-0xcfc8e82e.md](earners/base-0xcfc8e82e.md) |
-| 4782.91（要確認：桁違い） | 2 | hyperevm | selector 0x591e36ca | 2026-12-14 | [earners/hyperevm-0x7cbdb1a0.md](earners/hyperevm-0x7cbdb1a0.md) |
-| 4682.7255（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/linea-0x975d81ae.md](earners/linea-0x975d81ae.md) |
-| 4605.3149（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xfd3b62b1.md](earners/avalanche-0xfd3b62b1.md) |
-| 4598.9032（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/linea-0xc4ef1525.md](earners/linea-0xc4ef1525.md) |
-| 4572.06（要確認：桁違い） | 193 | ethereum | selector 0x771d503f | 2026-12-15 | [earners/ethereum-0x9eb9e9b2.md](earners/ethereum-0x9eb9e9b2.md) |
-| 4551.3449（要確認：桁違い） | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x48175759.md](earners/unichain-0x48175759.md) |
-| 4524.71（要確認：桁違い） | 148 | bsc | selector 0x8f638338 | 2026-12-16 | [earners/bsc-0x1b588137.md](earners/bsc-0x1b588137.md) |
-| 4524.1589（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/linea-0x3795acf0.md](earners/linea-0x3795acf0.md) |
-| 4455.063（要確認：桁違い） | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0xd9322e61.md](earners/ethereum-0xd9322e61.md) |
-| 4398.21（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x3326bd37.md](earners/optimism-0x3326bd37.md) |
-| 4356.46（要確認：桁違い） | 4 | base | selector 0x00000000 | 2026-12-16 | [earners/base-0x1dd9855a.md](earners/base-0x1dd9855a.md) |
-| 4261.51（要確認：桁違い） | 2 | base | selector 0x00000000 | 2026-12-15 | [earners/base-0xc1419817.md](earners/base-0xc1419817.md) |
-| 4261.44（要確認：桁違い） | 175 | ethereum | selector 0x771d503f | 2026-12-15 | [earners/ethereum-0xc8df1a59.md](earners/ethereum-0xc8df1a59.md) |
-| 4007.07（要確認：桁違い） | 8 | gnosis | selector 0xe3ead59e | 2026-12-16 | [earners/gnosis-0x5f886cb3.md](earners/gnosis-0x5f886cb3.md) |
-| 3887.9228（要確認：桁違い） | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0x23a956e2.md](earners/ink-0x23a956e2.md) |
-| 3722.300433（要確認：桁違い） | 3 | linea | multi-hop DEX swap | 2026-12-16 | [earners/linea-0x0b6f1c9f.md](earners/linea-0x0b6f1c9f.md) |
-| 3701.16（要確認：桁違い） | 77 | bsc | selector 0x90aa1d30 | 2026-12-16 | [earners/bsc-0x933d6342.md](earners/bsc-0x933d6342.md) |
-| 3688.37（要確認：桁違い） | 183 | ethereum | selector 0x771d503f | 2026-12-16 | [earners/ethereum-0xdca063bd.md](earners/ethereum-0xdca063bd.md) |
-| 3610.494（要確認：桁違い） | 0 | polygon | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/polygon-0xce864107.md](earners/polygon-0xce864107.md) |
-| 3545.8793（要確認：桁違い） | 588 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xcf4a86b7.md](earners/avalanche-0xcf4a86b7.md) |
-| 3482.26（要確認：桁違い） | 2 | base | selector 0xa54a672c | 2026-12-15 | [earners/base-0x8508d1a0.md](earners/base-0x8508d1a0.md) |
-| 3464.79（要確認：桁違い） | 162 | bsc | selector 0x8f638338 | 2026-12-15 | [earners/bsc-0x2f6c5598.md](earners/bsc-0x2f6c5598.md) |
-| 3414.85（要確認：桁違い） | 95 | bsc | selector 0x67656e33 | 2026-12-16 | [earners/bsc-0xbd14d2a8.md](earners/bsc-0xbd14d2a8.md) |
-| 3277.2708（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xd58b4b70.md](earners/avalanche-0xd58b4b70.md) |
-| 3268.42（要確認：桁違い） | 88 | bsc | selector 0x90aa1d30 | 2026-12-15 | [earners/bsc-0xf906bb98.md](earners/bsc-0xf906bb98.md) |
-| 3263.6（要確認：桁違い） | 87 | bsc | selector 0x90aa1d30 | 2026-12-15 | [earners/bsc-0x302c04fb.md](earners/bsc-0x302c04fb.md) |
-| 3063.615（要確認：桁違い） | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x9293f984.md](earners/avalanche-0x9293f984.md) |
-| 3035.8576（要確認：桁違い） | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0x5e4f38b1.md](earners/ink-0x5e4f38b1.md) |
-| 3033.04（要確認：桁違い） | 46 | bsc | selector 0xead6f976 | 2026-12-15 | [earners/bsc-0xabd63841.md](earners/bsc-0xabd63841.md) |
-| 3007.91（要確認：桁違い） | 2 | bsc | selector 0xdd46508f | 2026-12-14 | [earners/bsc-0x5594115b.md](earners/bsc-0x5594115b.md) |
-| 2726.9（要確認：桁違い） | 12 | polygon | selector 0x4c6946b8 | 2026-12-14 | [earners/polygon-0x80556d63.md](earners/polygon-0x80556d63.md) |
-| 2679.64（要確認：桁違い） | 84 | bsc | selector 0xf1ae9ccd | 2026-12-16 | [earners/bsc-0xaab63abd.md](earners/bsc-0xaab63abd.md) |
-| 2640.8886（要確認：桁違い） | 104 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0x0c8c5891.md](earners/ethereum-0x0c8c5891.md) |
-| 2626.3（要確認：桁違い） | 11 | ethereum | selector 0x69328dec | 2026-12-15 | [earners/ethereum-0x9db87d30.md](earners/ethereum-0x9db87d30.md) |
-| 2604.81（要確認：桁違い） | 92 | bsc | selector 0x67656e33 | 2026-12-15 | [earners/bsc-0xe7cd22dd.md](earners/bsc-0xe7cd22dd.md) |
-| 2596.06（要確認：桁違い） | 15 | ethereum | selector 0x69328dec | 2026-12-15 | [earners/ethereum-0x4273e465.md](earners/ethereum-0x4273e465.md) |
-| 2565.37（要確認：桁違い） | 2 | base | selector 0x3593564c | 2026-12-15 | [earners/base-0x27ffbba0.md](earners/base-0x27ffbba0.md) |
-| 2542.6（要確認：桁違い） | 2 | ethereum | selector 0x01b3fe26 | 2026-12-18 | [earners/ethereum-0x930b88a5.md](earners/ethereum-0x930b88a5.md) |
-| 2479.35（要確認：桁違い） | 81 | bsc | selector 0x9f46d8a1 | 2026-12-16 | [earners/bsc-0x359a0d96.md](earners/bsc-0x359a0d96.md) |
-| 2355.12（要確認：桁違い） | 323 | bsc | selector 0x0dac3134 | 2026-12-16 | [earners/bsc-0x0a0f9f7b.md](earners/bsc-0x0a0f9f7b.md) |
-| 2293.1325（要確認：桁違い） | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x777000aa.md](earners/avalanche-0x777000aa.md) |
-| 2268.67（要確認：桁違い） | 370 | bsc | selector 0x0dac3134 | 2026-12-15 | [earners/bsc-0x60e21514.md](earners/bsc-0x60e21514.md) |
-| 2184.81（要確認：桁違い） | 2 | base | selector 0x618861cc | 2026-12-14 | [earners/base-0x8e8dfee5.md](earners/base-0x8e8dfee5.md) |
-| 2169.9（要確認：桁違い） | 8 | ethereum | selector 0x00000008 | 2026-12-15 | [earners/ethereum-0x3148406e.md](earners/ethereum-0x3148406e.md) |
-| 2169.1（要確認：桁違い） | 7 | ethereum | selector 0x00000008 | 2026-12-15 | [earners/ethereum-0xadde5299.md](earners/ethereum-0xadde5299.md) |
-| 2131.71（要確認：桁違い） | 29 | bsc | selector 0x9f46d8a1 | 2026-12-16 | [earners/bsc-0xa8ae7402.md](earners/bsc-0xa8ae7402.md) |
-| 2104.5062（要確認：桁違い） | 4 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xe75ce336.md](earners/ethereum-0xe75ce336.md) |
-| 2066.55（要確認：桁違い） | 3 | ethereum | selector 0x8d7ef9bb | 2026-12-15 | [earners/ethereum-0x454284bf.md](earners/ethereum-0x454284bf.md) |
-| 2050.21（要確認：桁違い） | 13 | ethereum | selector 0x69328dec | 2026-12-16 | [earners/ethereum-0xc3aa3a56.md](earners/ethereum-0xc3aa3a56.md) |
-| 2047.92（要確認：桁違い） | 10 | ethereum | selector 0x0c307f76 | 2026-12-16 | [earners/ethereum-0x430babb8.md](earners/ethereum-0x430babb8.md) |
-| 2022.6993（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x028935c3.md](earners/optimism-0x028935c3.md) |
-| 2011.6（要確認：桁違い） | 2 | polygon | selector 0x23b872dd | 2026-12-14 | [earners/polygon-0x166716c2.md](earners/polygon-0x166716c2.md) |
-| 1992.0488（要確認：桁違い） | 1507 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-16 | [earners/optimism-0x98374401.md](earners/optimism-0x98374401.md) |
-| 1990.84（要確認：桁違い） | 6 | base | selector 0xf7fbf03c | 2026-12-16 | [earners/base-0x190d2134.md](earners/base-0x190d2134.md) |
-| 1970.4037（要確認：桁違い） | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0xee48400c.md](earners/ink-0xee48400c.md) |
-| 1945.2716（要確認：桁違い） | 1440 | polygon | selector 0xd9f0f7f5 | 2026-12-16 | [earners/polygon-0x471145d4.md](earners/polygon-0x471145d4.md) |
-| 1921.3136（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0x63550db0.md](earners/ethereum-0x63550db0.md) |
-| 1893.15（要確認：桁違い） | 23 | ethereum | selector 0xe21fd0e9 | 2026-12-16 | [earners/ethereum-0x86334a6c.md](earners/ethereum-0x86334a6c.md) |
-| 1863.2269（要確認：桁違い） | 0 | fantom | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/fantom-0xc5999b11.md](earners/fantom-0xc5999b11.md) |
-| 1798.55（要確認：桁違い） | 4 | bsc | selector 0x45776f31 | 2026-12-16 | [earners/bsc-0xc75afced.md](earners/bsc-0xc75afced.md) |
-| 1732.86（要確認：桁違い） | 51 | fraxtal | selector 0x38ed1739 | 2026-12-16 | [earners/fraxtal-0x9008ea4c.md](earners/fraxtal-0x9008ea4c.md) |
-| 1707.55（要確認：桁違い） | 38 | bsc | selector 0xead6f976 | 2026-12-16 | [earners/bsc-0xd3b9ed67.md](earners/bsc-0xd3b9ed67.md) |
-| 1692.1709（要確認：桁違い） | 4 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0x3f6f55e8.md](earners/ethereum-0x3f6f55e8.md) |
-| 1675.77（要確認：桁違い） | 2 | arbitrum | multi-hop DEX swap (Uniswap v3-style Swa… | 2026-12-14 | [earners/arbitrum-0xd7cca20c.md](earners/arbitrum-0xd7cca20c.md) |
-| 1643.7703（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0xa34e46d7.md](earners/ethereum-0xa34e46d7.md) |
-| 1627.7342（要確認：桁違い） | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0x089a7f1c.md](earners/ink-0x089a7f1c.md) |
-| 1604.28（要確認：桁違い） | 48 | ethereum | selector 0x38ed1739 | 2026-12-16 | [earners/ethereum-0xd059075b.md](earners/ethereum-0xd059075b.md) |
-| 1588.0703（要確認：桁違い） | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x777000d1.md](earners/avalanche-0x777000d1.md) |
-| 1564.55（要確認：桁違い） | 7 | ethereum | selector 0xa41e223e | 2026-12-16 | [earners/ethereum-0x92354888.md](earners/ethereum-0x92354888.md) |
-| 1506.38（要確認：桁違い） | 13 | ethereum | selector 0xcf15df9e | 2026-12-16 | [earners/ethereum-0xb18ee231.md](earners/ethereum-0xb18ee231.md) |
-| 1496.9765（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xd1c9ac6d.md](earners/avalanche-0xd1c9ac6d.md) |
-| 1469.7211（要確認：桁違い） | 2160 | polygon | selector 0xd286f3cf | 2026-12-16 | [earners/polygon-0x3f39c142.md](earners/polygon-0x3f39c142.md) |
-| 1438.3653（要確認：桁違い） | 7 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0x5283f336.md](earners/ethereum-0x5283f336.md) |
-| 1399.24（要確認：桁違い） | 2 | polygon | selector 0x6a761202 | 2026-12-14 | [earners/polygon-0x699d811f.md](earners/polygon-0x699d811f.md) |
-| 1333.7165（要確認：桁違い） | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/polygon-0xafbf43be.md](earners/polygon-0xafbf43be.md) |
-| 1255.2296（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0xe0d8912f.md](earners/ethereum-0xe0d8912f.md) |
-| 1247.0256（要確認：桁違い） | 1440 | polygon | selector 0xd9f0f7f5 | 2026-12-16 | [earners/polygon-0x0d7c28f2.md](earners/polygon-0x0d7c28f2.md) |
-| 1209.7889（要確認：桁違い） | 12903 | unichain | Swap tx の送信者トークン正味増減 | 2026-12-16 | [earners/unichain-0xb6b0b55a.md](earners/unichain-0xb6b0b55a.md) |
-| 1207.01（要確認：桁違い） | 12 | bsc | selector 0x795338bf | 2026-12-16 | [earners/bsc-0xfe49c355.md](earners/bsc-0xfe49c355.md) |
-| 1200.568（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x8a46165d.md](earners/base-0x8a46165d.md) |
-| 1191.79（要確認：桁違い） | 81 | bsc | selector 0x10ee3cb7 | 2026-12-16 | [earners/bsc-0x2cdc56c6.md](earners/bsc-0x2cdc56c6.md) |
-| 1190.7392（要確認：桁違い） | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0xa8e0c04f.md](earners/polygon-0xa8e0c04f.md) |
-| 1168.48（要確認：桁違い） | 7 | polygon | selector 0xd9f0f7f5 | 2026-12-14 | [earners/polygon-0x70323141.md](earners/polygon-0x70323141.md) |
-| 1133.99（要確認：桁違い） | 32 | bsc | selector 0x17ee14d7 | 2026-12-16 | [earners/bsc-0x7c2212f3.md](earners/bsc-0x7c2212f3.md) |
-| 1093.3（要確認：桁違い） | 4 | base | selector 0x3593564c | 2026-12-16 | [earners/base-0x1d548c6d.md](earners/base-0x1d548c6d.md) |
-| 1090.8478（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xdab6e910.md](earners/avalanche-0xdab6e910.md) |
-| 1052.96（要確認：桁違い） | 15 | bsc | selector 0x10a43e90 | 2026-12-16 | [earners/bsc-0xd4a42cde.md](earners/bsc-0xd4a42cde.md) |
-| 1047.11（要確認：桁違い） | 25 | bsc | selector 0x9f46d8a1 | 2026-12-16 | [earners/bsc-0x3145f609.md](earners/bsc-0x3145f609.md) |
-| 1044.1824（要確認：桁違い） | 2160 | polygon | selector 0xd286f3cf | 2026-12-16 | [earners/polygon-0x437e227c.md](earners/polygon-0x437e227c.md) |
-| 1008.042802（要確認：桁違い） | 120 | unichain | repeat profitable sender (Swap V2/V3 / L… | 2026-12-15 | [earners/unichain-0xbd345f35.md](earners/unichain-0xbd345f35.md) |
-| 968.0894 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-16 | [earners/ethereum-0x45e9b049.md](earners/ethereum-0x45e9b049.md) |
-| 952.65 | 2 | base | selector 0x3593564c | 2026-12-14 | [earners/base-0x03eac601.md](earners/base-0x03eac601.md) |
-| 932.1752 | 1 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-15 | [earners/sonic-0x0b3abe70.md](earners/sonic-0x0b3abe70.md) |
-| 904.6249 | 2160 | polygon | selector 0xd9f0f7f5 | 2026-12-16 | [earners/polygon-0x676f82d0.md](earners/polygon-0x676f82d0.md) |
-| 842.4568 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x7a8cd5c4.md](earners/base-0x7a8cd5c4.md) |
-| 824.8337 | 4 | arbitrum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arb-nova-0xbd955e29.md](earners/arb-nova-0xbd955e29.md) |
-| 821.5 | 3 | polygon | selector 0x6a761202 | 2026-12-14 | [earners/polygon-0x38060431.md](earners/polygon-0x38060431.md) |
-| 819.2397 | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/linea-0x2bf34d51.md](earners/linea-0x2bf34d51.md) |
-| 781.2088 | 1 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0x25eb1a34.md](earners/eni-0x25eb1a34.md) |
-| 780.663 | 2 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0xa791b1db.md](earners/eni-0xa791b1db.md) |
-| 778.6109 | 1 | arc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/arc-0xa94ae34f.md](earners/arc-0xa94ae34f.md) |
-| 768.8979 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xd70cb676.md](earners/ethereum-0xd70cb676.md) |
-| 765.835 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xb5f4aff3.md](earners/avalanche-0xb5f4aff3.md) |
-| 763.3179 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x2da64d78.md](earners/anubi-0x2da64d78.md) |
-| 731.35 | 2 | bsc | selector 0x500bd435 | 2026-12-14 | [earners/bsc-0xf54c1e36.md](earners/bsc-0xf54c1e36.md) |
-| 711.6309 | 5 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x5ec72d01.md](earners/ethereum-0x5ec72d01.md) |
-| 703.5912 | 1 | arbitrum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arb-nova-0x6a01dd8e.md](earners/arb-nova-0x6a01dd8e.md) |
-| 696.2681 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xba412d8b.md](earners/ethereum-0xba412d8b.md) |
-| 688.5032 | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/linea-0xca6868f1.md](earners/linea-0xca6868f1.md) |
-| 673.1543 | 0 | polygon | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/polygon-0x5c127f90.md](earners/polygon-0x5c127f90.md) |
-| 673.1507 | 0 | polygon | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/polygon-0x200cc7c6.md](earners/polygon-0x200cc7c6.md) |
-| 671.7412 | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0xaa23f0ee.md](earners/soneium-0xaa23f0ee.md) |
-| 661.1641 | 1788 | ethereum | Uniswap V2/V3 Swap の recipient として反復スワップ | 2026-12-15 | [earners/ethereum-0x51c72848.md](earners/ethereum-0x51c72848.md) |
-| 628.7213 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x304ac6fc.md](earners/anubi-0x304ac6fc.md) |
-| 600.1566 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x7fddbfaa.md](earners/avalanche-0x7fddbfaa.md) |
-| 581.6368 | 1440 | polygon | selector 0xd286f3cf | 2026-12-16 | [earners/polygon-0x1e96eba8.md](earners/polygon-0x1e96eba8.md) |
-| 574.3028 | 1 | celo | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/celo-0x4eab0434.md](earners/celo-0x4eab0434.md) |
-| 563.5511 | 293 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x777000d9.md](earners/avalanche-0x777000d9.md) |
-| 557.7389 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xb37ba468.md](earners/optimism-0xb37ba468.md) |
-| 541.565307 | 5 | linea | DEX swap | 2026-12-16 | [earners/linea-0xffffc97b.md](earners/linea-0xffffc97b.md) |
-| 530.3786 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xed8f7622.md](earners/ethereum-0xed8f7622.md) |
-| 521.8562 | 1 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0xa2b0d1c7.md](earners/eni-0xa2b0d1c7.md) |
-| 510.4315 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x4502810f.md](earners/ethereum-0x4502810f.md) |
-| 501.6077 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xb7510482.md](earners/anubi-0xb7510482.md) |
-| 499.7096 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x0000006c.md](earners/ethereum-0x0000006c.md) |
-| 494.9151 | 1 | arc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arc-0xa8965966.md](earners/arc-0xa8965966.md) |
-| 464.6518 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0xb77a122a.md](earners/polygon-0xb77a122a.md) |
-| 459.7343 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xd02df3c8.md](earners/ethereum-0xd02df3c8.md) |
-| 459.5294 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x08c730ab.md](earners/avalanche-0x08c730ab.md) |
-| 439.4986 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xdc0773a6.md](earners/sonic-0xdc0773a6.md) |
-| 437.0755 | 0 | plasma | bridged-asset-lag: mint されたブリッジ資産を含む Swa… | 2026-12-15 | [earners/plasma-0xeeadfa14.md](earners/plasma-0xeeadfa14.md) |
-| 425.1763 | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-16 | [earners/linea-0xdcd0abd3.md](earners/linea-0xdcd0abd3.md) |
-| 417.1086 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x4752b435.md](earners/arbitrum-0x4752b435.md) |
-| 412.6539 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x4337cc34.md](earners/base-0x4337cc34.md) |
-| 410.1468 | 332 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xdcfb2055.md](earners/avalanche-0xdcfb2055.md) |
-| 407.5662 | 2 | rbn | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rbn-0x8c32e101.md](earners/rbn-0x8c32e101.md) |
-| 404.1802 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0xdd49f084.md](earners/base-0xdd49f084.md) |
-| 388.7294 | 0 | base | ERC-4337 handleOps | 2026-12-16 | [earners/base-0x466a3820.md](earners/base-0x466a3820.md) |
-| 379.4812 | 301 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xbe254bf0.md](earners/avalanche-0xbe254bf0.md) |
-| 371.3541 | 0 | base | ERC-4337 handleOps | 2026-12-16 | [earners/base-0xbdbebd58.md](earners/base-0xbdbebd58.md) |
-| 355.4611 | 1 | aurora | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/aurora-0x7003ce26.md](earners/aurora-0x7003ce26.md) |
-| 354.7427 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xdf62a233.md](earners/ethereum-0xdf62a233.md) |
-| 347.122 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x23cf3a03.md](earners/ethereum-0x23cf3a03.md) |
-| 346.1737 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xec5b2b40.md](earners/base-0xec5b2b40.md) |
-| 343.2927 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x23617e59.md](earners/ethereum-0x23617e59.md) |
-| 337.8398 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x3436cd8a.md](earners/avalanche-0x3436cd8a.md) |
-| 336.8544 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-15 | [earners/ethereum-0x36d2572e.md](earners/ethereum-0x36d2572e.md) |
-| 331.0869 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xaff2dafc.md](earners/ethereum-0xaff2dafc.md) |
-| 330.612 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xb2da8a3a.md](earners/base-0xb2da8a3a.md) |
-| 329.4966 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x4b5c33c3.md](earners/base-0x4b5c33c3.md) |
-| 328.3126 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/arbitrum-0xd12810b1.md](earners/arbitrum-0xd12810b1.md) |
-| 320.3608 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x88cc0800.md](earners/ethereum-0x88cc0800.md) |
-| 314.9562 | 3 | sonic | swap(selector 0x96318b95) | 2026-12-18 | [earners/sonic-0x96d9fae5.md](earners/sonic-0x96d9fae5.md) |
-| 313.9076 | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0xa4e5fcc5.md](earners/soneium-0xa4e5fcc5.md) |
-| 309.457 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xe961ee18.md](earners/base-0xe961ee18.md) |
-| 309.369 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x34327028.md](earners/sonic-0x34327028.md) |
-| 307.6166 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x59d08820.md](earners/base-0x59d08820.md) |
-| 303.472 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x0f0067cd.md](earners/unichain-0x0f0067cd.md) |
-| 299.9975 | 450 | polygon | selector 0xd9f0f7f5 | 2026-12-17 | [earners/polygon-0xafd2e429.md](earners/polygon-0xafd2e429.md) |
-| 295.9615 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x2da12089.md](earners/base-0x2da12089.md) |
-| 295.5121 | 283 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xd312427b.md](earners/avalanche-0xd312427b.md) |
-| 293.9285 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x6bed325f.md](earners/ethereum-0x6bed325f.md) |
-| 289.334924 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-16 | [earners/base-0xef5d0c66.md](earners/base-0xef5d0c66.md) |
-| 288.6855 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x7ba46b67.md](earners/unichain-0x7ba46b67.md) |
-| 281.9692 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xedba62eb.md](earners/avalanche-0xedba62eb.md) |
-| 268.20346 | 4 | unichain | multi-hop DEX swap | 2026-12-16 | [earners/unichain-0x962e81ef.md](earners/unichain-0x962e81ef.md) |
-| 266.7773 | 2 | manta | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/manta-0x8b5f9a99.md](earners/manta-0x8b5f9a99.md) |
-| 264.3558 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x63d96d42.md](earners/base-0x63d96d42.md) |
-| 263.2849 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x8b40824a.md](earners/anubi-0x8b40824a.md) |
-| 263.2139 | 2160 | polygon | selector 0xd286f3cf | 2026-12-16 | [earners/polygon-0xde50f385.md](earners/polygon-0xde50f385.md) |
-| 262.8767 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x68b85f9d.md](earners/optimism-0x68b85f9d.md) |
-| 262.0115 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xfbdbea68.md](earners/anubi-0xfbdbea68.md) |
-| 258.4673 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xa444caf0.md](earners/ethereum-0xa444caf0.md) |
-| 258.3307 | 10 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x45a490cc.md](earners/ethereum-0x45a490cc.md) |
-| 256.1574 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xae3950cd.md](earners/ethereum-0xae3950cd.md) |
-| 248.3949 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xc9bc5cab.md](earners/arbitrum-0xc9bc5cab.md) |
-| 247.9315 | 1 | arc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arc-0xb143f6ca.md](earners/arc-0xb143f6ca.md) |
-| 247.3492 | 0 | ethereum | ERC-4337 handleOps | 2026-12-16 | [earners/ethereum-0x028323a2.md](earners/ethereum-0x028323a2.md) |
-| 241.137 | 1 | celo | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/celo-0x73f04362.md](earners/celo-0x73f04362.md) |
-| 239.7125 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x8dd3a196.md](earners/optimism-0x8dd3a196.md) |
-| 238.5924 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x2dce2a77.md](earners/avalanche-0x2dce2a77.md) |
-| 230.0932 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-15 | [earners/ethereum-0x97306d63.md](earners/ethereum-0x97306d63.md) |
-| 226.7878 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xa9f19440.md](earners/anubi-0xa9f19440.md) |
-| 217.1247 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xe75834ee.md](earners/avalanche-0xe75834ee.md) |
-| 215.974 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x61a71b8e.md](earners/ethereum-0x61a71b8e.md) |
-| 215.168 | 120 | base | two-sided ERC20 純増 − 実測ガス | 2026-12-15 | [earners/base-0xed7404ac.md](earners/base-0xed7404ac.md) |
-| 206.0223 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x3e70127b.md](earners/base-0x3e70127b.md) |
-| 204.6995 | 1 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0xa4507a8a.md](earners/eni-0xa4507a8a.md) |
-| 204.6046 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0xccd8a643.md](earners/polygon-0xccd8a643.md) |
-| 203.0676 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x148c1ea8.md](earners/optimism-0x148c1ea8.md) |
-| 202.0382 | 1 | arbitrum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arb-nova-0x60169f50.md](earners/arb-nova-0x60169f50.md) |
-| 200.1669 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-16 | [earners/polygon-0x36025e75.md](earners/polygon-0x36025e75.md) |
-| 200.0114 | 1 | arc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arc-0x92981792.md](earners/arc-0x92981792.md) |
-| 199.6978 | 1 | morph | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/morph-0xc683fea8.md](earners/morph-0xc683fea8.md) |
-| 199.3631 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x8d47ba07.md](earners/base-0x8d47ba07.md) |
-| 196.995 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x830cfbc9.md](earners/sonic-0x830cfbc9.md) |
-| 196.4088 | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0xaba2d7ae.md](earners/soneium-0xaba2d7ae.md) |
-| 192.4233 | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0xb6291676.md](earners/soneium-0xb6291676.md) |
-| 191.8883 | 325 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x6da982a4.md](earners/avalanche-0x6da982a4.md) |
-| 189.3625 | 2160 | polygon | selector 0xd9f0f7f5 | 2026-12-16 | [earners/polygon-0x19d999c0.md](earners/polygon-0x19d999c0.md) |
-| 185.0285 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x03964b89.md](earners/avalanche-0x03964b89.md) |
-| 183.0187 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xb923d281.md](earners/sonic-0xb923d281.md) |
-| 179.1251 | 1 | filecoin | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/filecoin-0x528e7af3.md](earners/filecoin-0x528e7af3.md) |
-| 178.978601 | 1 | ethereum | multi-hop DEX swap | 2026-12-18 | [earners/ethereum-0xe4169852.md](earners/ethereum-0xe4169852.md) |
-| 177.5326 | 1 | arc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arc-0xe5e0e8d8.md](earners/arc-0xe5e0e8d8.md) |
-| 174.2856 | 1 | rbn | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rbn-0xf14bceb3.md](earners/rbn-0xf14bceb3.md) |
-| 172.1716 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2abe7bf5.md](earners/bsc-0x2abe7bf5.md) |
-| 170.7029 | 0 | avalanche | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/avalanche-0x063cb8d9.md](earners/avalanche-0x063cb8d9.md) |
-| 170.5965 | 1 | bsc | Aave 系の清算 | 2026-12-15 | [earners/bsc-0x3aaea444.md](earners/bsc-0x3aaea444.md) |
-| 169.4324 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x9008d19f.md](earners/ethereum-0x9008d19f.md) |
-| 169.31 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0x9a8175fe.md](earners/polygon-0x9a8175fe.md) |
-| 168.7819 | 6 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3e62e6b1.md](earners/bsc-0x3e62e6b1.md) |
-| 167.2924 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xb4960af0.md](earners/bsc-0xb4960af0.md) |
-| 165.8821 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x2ab62fc2.md](earners/unichain-0x2ab62fc2.md) |
-| 163.7641 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0x368f3b5f.md](earners/polygon-0x368f3b5f.md) |
-| 162.9137 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcfbfda44.md](earners/bsc-0xcfbfda44.md) |
-| 162.8461 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x8d6ca0ed.md](earners/avalanche-0x8d6ca0ed.md) |
-| 161.5649 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0x106be0e3.md](earners/base-0x106be0e3.md) |
-| 159.8868 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43379d92.md](earners/ethereum-0x43379d92.md) |
-| 158.265 | 584 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/optimism-0x860481e3.md](earners/optimism-0x860481e3.md) |
-| 156.2668 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x37809d85.md](earners/avalanche-0x37809d85.md) |
-| 156.12 | 5 | bsc | selector 0xeb45ea16 | 2026-12-14 | [earners/bsc-0xf6ce8730.md](earners/bsc-0xf6ce8730.md) |
-| 149.921 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0x5606d724.md](earners/polygon-0x5606d724.md) |
-| 149.7122 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0xcf8d75cd.md](earners/polygon-0xcf8d75cd.md) |
-| 149.4015 | 31 | manta | selector 0x414bf389 | 2026-12-16 | [earners/manta-0x3028b250.md](earners/manta-0x3028b250.md) |
-| 148.2377 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0x1bb7e9e3.md](earners/polygon-0x1bb7e9e3.md) |
-| 145.5356 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x79f0b4ca.md](earners/base-0x79f0b4ca.md) |
-| 144.1753 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xc292f994.md](earners/base-0xc292f994.md) |
-| 142.7 | 3 | bsc | selector 0x10a43e90 | 2026-12-14 | [earners/bsc-0xd0b60434.md](earners/bsc-0xd0b60434.md) |
-| 141.8878 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xbfc05e94.md](earners/avalanche-0xbfc05e94.md) |
-| 141.0898 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0x1644a7c6.md](earners/polygon-0x1644a7c6.md) |
-| 140.3794 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-16 | [earners/polygon-0xa7651006.md](earners/polygon-0xa7651006.md) |
-| 139.2339 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa774e10e.md](earners/bsc-0xa774e10e.md) |
-| 138.7071 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x991a6fe9.md](earners/polygon-0x991a6fe9.md) |
-| 136.7368 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0xe20c1ba2.md](earners/polygon-0xe20c1ba2.md) |
-| 134.3067 | 2160 | polygon | selector 0xd9f0f7f5 | 2026-12-16 | [earners/polygon-0x2bbfef91.md](earners/polygon-0x2bbfef91.md) |
-| 132.3108 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x0e398460.md](earners/anubi-0x0e398460.md) |
-| 132.087 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x8cf296ea.md](earners/base-0x8cf296ea.md) |
-| 131.302311 | 1 | ethereum | multi-hop DEX swap | 2026-12-16 | [earners/ethereum-0xb03fb581.md](earners/ethereum-0xb03fb581.md) |
-| 131.2842 | 4 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0xe54d5ed3.md](earners/hemi-0xe54d5ed3.md) |
-| 130.5241 | 300 | polygon | selector 0xd9f0f7f5 | 2026-12-14 | [earners/polygon-0x9ad32af9.md](earners/polygon-0x9ad32af9.md) |
-| 129.3858 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xcff8fc84.md](earners/base-0xcff8fc84.md) |
-| 126.5104 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xe26d7ea2.md](earners/base-0xe26d7ea2.md) |
-| 125.7293 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x7ede4a30.md](earners/avalanche-0x7ede4a30.md) |
-| 124.5374 | 1 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0xbbce0453.md](earners/eni-0xbbce0453.md) |
-| 124.5065 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x5848f1b0.md](earners/avalanche-0x5848f1b0.md) |
-| 122.6441 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x433789a7.md](earners/ethereum-0x433789a7.md) |
-| 121.6398 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa83b73f5.md](earners/bsc-0xa83b73f5.md) |
-| 119.9113 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/bsc-0xfb686c8c.md](earners/bsc-0xfb686c8c.md) |
-| 119.7512 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x606d6c56.md](earners/bsc-0x606d6c56.md) |
-| 117.9409 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x8f7d5e4f.md](earners/base-0x8f7d5e4f.md) |
-| 117.5848 | 1 | avalanche | Compound 互換の清算 | 2026-12-15 | [earners/avalanche-0xd2fad306.md](earners/avalanche-0xd2fad306.md) |
-| 116.1149 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/polygon-0xf276d198.md](earners/polygon-0xf276d198.md) |
-| 115.4008 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x6f36c313.md](earners/base-0x6f36c313.md) |
-| 114.4526 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdd59be0b.md](earners/bsc-0xdd59be0b.md) |
-| 113.5217 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x9c033db6.md](earners/base-0x9c033db6.md) |
-| 111.3243 | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0x2ba97829.md](earners/ink-0x2ba97829.md) |
-| 110.6251 | 2 | ethereum | Aave v3 LiquidationCall の清算者 | 2026-12-14 | [earners/ethereum-0x39a4fda0.md](earners/ethereum-0x39a4fda0.md) |
-| 109.9065 | 8 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xf03c6aab.md](earners/ethereum-0xf03c6aab.md) |
-| 109.736 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x54b00b77.md](earners/base-0x54b00b77.md) |
-| 109.0739 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0xa01ae2f9.md](earners/ethereum-0xa01ae2f9.md) |
-| 108.4649 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x7a946360.md](earners/bsc-0x7a946360.md) |
-| 105.6954 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x8363e6b9.md](earners/ethereum-0x8363e6b9.md) |
-| 102.9819 | 322 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x4aca4f9a.md](earners/avalanche-0x4aca4f9a.md) |
-| 102.679223 | 120 | avalanche | selector 0xac9650d8 | 2026-12-15 | [earners/avalanche-0x77d41ea1.md](earners/avalanche-0x77d41ea1.md) |
-| 99.3154 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xcc73ecfb.md](earners/bsc-0xcc73ecfb.md) |
-| 97.9166 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x1bb6a061.md](earners/ethereum-0x1bb6a061.md) |
-| 95.2945 | 0 | base | ERC-4337 handleOps | 2026-12-16 | [earners/base-0x30d2f78a.md](earners/base-0x30d2f78a.md) |
-| 94.9138 | 0 | ethereum | ERC-4337 handleOps | 2026-12-16 | [earners/ethereum-0x4337363d.md](earners/ethereum-0x4337363d.md) |
-| 94.5238 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x4f4da830.md](earners/base-0x4f4da830.md) |
-| 94.0913 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xa37e1c00.md](earners/ethereum-0xa37e1c00.md) |
-| 93.5496 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x81a7595b.md](earners/ethereum-0x81a7595b.md) |
-| 93.0997 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xc6fbef01.md](earners/base-0xc6fbef01.md) |
-| 92.6333 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x7c42923b.md](earners/polygon-0x7c42923b.md) |
-| 91.5604 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x58b31c3b.md](earners/bsc-0x58b31c3b.md) |
-| 90.3599 | 193 | base | bot-tx-forensics: Transfer/Withdraw ログの両… | 2026-12-16 | [earners/base-0x0f0067cd.md](earners/base-0x0f0067cd.md) |
-| 90.0 | 1 | morph | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/morph-0x58235bf9.md](earners/morph-0x58235bf9.md) |
-| 89.8176 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x6315292a.md](earners/ethereum-0x6315292a.md) |
-| 88.8732 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x29969301.md](earners/bsc-0x29969301.md) |
-| 88.6169 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x4337db6a.md](earners/ethereum-0x4337db6a.md) |
-| 88.3043 | 0 | ethereum | ERC-4337 handleOps | 2026-12-16 | [earners/ethereum-0x43379725.md](earners/ethereum-0x43379725.md) |
-| 87.5898 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x4c1cc953.md](earners/hemi-0x4c1cc953.md) |
-| 87.3107 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xfac8f63b.md](earners/bsc-0xfac8f63b.md) |
-| 87.3105 | 5 | metis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/metis-0xae75b438.md](earners/metis-0xae75b438.md) |
-| 85.6908 | 2 | ethereum | Morpho Blue Liquidate | 2026-12-16 | [earners/ethereum-0xe07da57c.md](earners/ethereum-0xe07da57c.md) |
-| 84.1911 | 287 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xe4572fab.md](earners/avalanche-0xe4572fab.md) |
-| 83.9761 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x0ee67463.md](earners/bsc-0x0ee67463.md) |
-| 83.6871 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x51a8532e.md](earners/base-0x51a8532e.md) |
-| 83.3686 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x033a579a.md](earners/bsc-0x033a579a.md) |
-| 83.2542 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x3972a44d.md](earners/bsc-0x3972a44d.md) |
-| 82.9554 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x3cb14a9e.md](earners/polygon-0x3cb14a9e.md) |
-| 82.4313 | 1296 | base | LiquidateBorrow | 2026-12-15 | [earners/base-0xb28ffbd2.md](earners/base-0xb28ffbd2.md) |
-| 82.2215 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43373bef.md](earners/ethereum-0x43373bef.md) |
-| 81.0471 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x744d6e01.md](earners/base-0x744d6e01.md) |
-| 80.9504 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x433702d3.md](earners/base-0x433702d3.md) |
-| 79.9417 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x568b0798.md](earners/polygon-0x568b0798.md) |
-| 78.7135 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xfff8d79e.md](earners/bsc-0xfff8d79e.md) |
-| 78.5636 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x86d7e1c6.md](earners/ethereum-0x86d7e1c6.md) |
-| 76.6163 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x1e83f277.md](earners/avalanche-0x1e83f277.md) |
-| 76.5737 | 1152 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/optimism-0xb359dc03.md](earners/optimism-0xb359dc03.md) |
-| 75.7725 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x8312110f.md](earners/unichain-0x8312110f.md) |
-| 74.1399 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x00000038.md](earners/ethereum-0x00000038.md) |
-| 73.9402 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x58db0be2.md](earners/polygon-0x58db0be2.md) |
-| 73.8256 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x23cb539e.md](earners/base-0x23cb539e.md) |
-| 72.7882 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xcdb403e8.md](earners/base-0xcdb403e8.md) |
-| 72.6958 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xb5a0ff46.md](earners/bsc-0xb5a0ff46.md) |
-| 72.6779 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/tko-mainnet-0x700074b5.md](earners/tko-mainnet-0x700074b5.md) |
-| 72.0442 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x7b8d6d6b.md](earners/base-0x7b8d6d6b.md) |
-| 71.492029 | 120 | mantle | tx.from 自身が両側の資産を動かした swap | 2026-12-15 | [earners/mantle-0xe7cac669.md](earners/mantle-0xe7cac669.md) |
-| 70.2939 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xca672059.md](earners/base-0xca672059.md) |
-| 69.2334 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x0e267974.md](earners/base-0x0e267974.md) |
-| 68.6949 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xff2951d2.md](earners/base-0xff2951d2.md) |
-| 67.9102 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x368556da.md](earners/hemi-0x368556da.md) |
-| 66.3894 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x8ee8b20e.md](earners/base-0x8ee8b20e.md) |
-| 65.892 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x79737fc7.md](earners/hemi-0x79737fc7.md) |
-| 65.8659 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x1f7e2907.md](earners/base-0x1f7e2907.md) |
-| 65.7674 | 3 | sonic | swap(selector 0xe21fd0e9) | 2026-12-15 | [earners/sonic-0x1da29ca4.md](earners/sonic-0x1da29ca4.md) |
-| 64.8187 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/ethereum-0x17f50000.md](earners/ethereum-0x17f50000.md) |
-| 64.7648 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x84d0085a.md](earners/sonic-0x84d0085a.md) |
-| 64.4395 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xf239bbbb.md](earners/base-0xf239bbbb.md) |
-| 64.4246 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/arbitrum-0xa680ba7f.md](earners/arbitrum-0xa680ba7f.md) |
-| 63.0635 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x657eecaf.md](earners/base-0x657eecaf.md) |
-| 62.7639 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x5e3d9311.md](earners/ethereum-0x5e3d9311.md) |
-| 62.4478 | 3 | filecoin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/filecoin-0xae75b438.md](earners/filecoin-0xae75b438.md) |
-| 62.3312 | 27 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-15 | [earners/sonic-0x6abc9355.md](earners/sonic-0x6abc9355.md) |
-| 61.3425 | 301 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xf1332402.md](earners/avalanche-0xf1332402.md) |
-| 61.3074 | 0 | avalanche | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/avalanche-0x30b2b3b6.md](earners/avalanche-0x30b2b3b6.md) |
-| 61.2552 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf687af47.md](earners/bsc-0xf687af47.md) |
-| 60.6274 | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0xd5e5eadd.md](earners/ink-0xd5e5eadd.md) |
-| 60.2745 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x43377114.md](earners/base-0x43377114.md) |
-| 60.1315 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0x28065981.md](earners/polygon-0x28065981.md) |
-| 60.0526 | 2 | sonic | swap(selector 0x3593564c) | 2026-12-15 | [earners/sonic-0x8d50ea55.md](earners/sonic-0x8d50ea55.md) |
-| 59.9052 | 0 | polygon | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/polygon-0xd7a6c07b.md](earners/polygon-0xd7a6c07b.md) |
-| 59.6405 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xcd382a27.md](earners/bsc-0xcd382a27.md) |
-| 59.0487 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x372e0bdc.md](earners/bsc-0x372e0bdc.md) |
-| 58.4065 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xc7fb838a.md](earners/base-0xc7fb838a.md) |
-| 57.729 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x7172cc88.md](earners/okb-0x7172cc88.md) |
-| 57.7229 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x266b7338.md](earners/bsc-0x266b7338.md) |
-| 56.6004 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0xd0b55cb7.md](earners/anubi-0xd0b55cb7.md) |
-| 56.4989 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x640ec5a3.md](earners/base-0x640ec5a3.md) |
-| 56.4067 | 0 | celo | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/celo-0xb143f6ca.md](earners/celo-0xb143f6ca.md) |
-| 56.2076 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43371d3b.md](earners/ethereum-0x43371d3b.md) |
-| 56.1089 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x0cab9af0.md](earners/ethereum-0x0cab9af0.md) |
-| 55.4552 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x21585311.md](earners/base-0x21585311.md) |
-| 55.0786 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x04bf493b.md](earners/base-0x04bf493b.md) |
-| 54.9016 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x4337b120.md](earners/base-0x4337b120.md) |
-| 54.1091 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x709eb500.md](earners/avalanche-0x709eb500.md) |
-| 53.4203 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xd0224356.md](earners/base-0xd0224356.md) |
-| 53.4018 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xca7de74e.md](earners/base-0xca7de74e.md) |
-| 52.6366 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x65cad108.md](earners/base-0x65cad108.md) |
-| 52.5934 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0xee063103.md](earners/anubi-0xee063103.md) |
-| 51.9771 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x01a21c85.md](earners/bsc-0x01a21c85.md) |
-| 51.9681 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xff25cbf2.md](earners/bsc-0xff25cbf2.md) |
-| 51.595896 | 1 | ethereum | multi-hop DEX swap | 2026-12-16 | [earners/ethereum-0x8f58efd6.md](earners/ethereum-0x8f58efd6.md) |
-| 51.1631 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xaee4b193.md](earners/avalanche-0xaee4b193.md) |
-| 51.1007 | 62 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-15 | [earners/sonic-0xb3c506d6.md](earners/sonic-0xb3c506d6.md) |
-| 50.075116 | 3 | soneium | multi-hop DEX swap | 2026-12-14 | [earners/soneium-0xc50e9912.md](earners/soneium-0xc50e9912.md) |
-| 49.8557 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0x041e9e88.md](earners/base-0x041e9e88.md) |
-| 49.8187 | 0 | ethereum | ERC-4337 handleOps | 2026-12-16 | [earners/ethereum-0x43370e5b.md](earners/ethereum-0x43370e5b.md) |
-| 49.7769 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0xb91a9ed4.md](earners/base-0xb91a9ed4.md) |
-| 49.5222 | 0 | fantom | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/fantom-0xd7f4e3d2.md](earners/fantom-0xd7f4e3d2.md) |
-| 48.5396 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x17a08437.md](earners/ethereum-0x17a08437.md) |
-| 48.4194 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7bcdf93d.md](earners/bsc-0x7bcdf93d.md) |
-| 47.4589 | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x0aa1bc58.md](earners/optimism-0x0aa1bc58.md) |
-| 46.6756 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x5e6e0bc3.md](earners/base-0x5e6e0bc3.md) |
-| 46.6682 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x54de6d9f.md](earners/base-0x54de6d9f.md) |
-| 46.4924 | 1 | avalanche | Aave v3 互換の清算 | 2026-12-16 | [earners/avalanche-0x6ebfb347.md](earners/avalanche-0x6ebfb347.md) |
-| 46.3968 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x63f7c596.md](earners/base-0x63f7c596.md) |
-| 46.2774 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43377e27.md](earners/ethereum-0x43377e27.md) |
-| 46.255291 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-15 | [earners/base-0xcbec67aa.md](earners/base-0xcbec67aa.md) |
-| 45.4407 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x79c9554a.md](earners/bsc-0x79c9554a.md) |
-| 45.3066 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xd2235f9d.md](earners/base-0xd2235f9d.md) |
-| 45.144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9be99603.md](earners/bsc-0x9be99603.md) |
-| 44.6482 | 283 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x644e5b7c.md](earners/avalanche-0x644e5b7c.md) |
-| 44.4987 | 0 | fantom | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/fantom-0x7a168896.md](earners/fantom-0x7a168896.md) |
-| 43.8567 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/ethereum-0xaa67e0bf.md](earners/ethereum-0xaa67e0bf.md) |
-| 43.72 | 3 | polygon | selector 0xd217a3cc | 2026-12-14 | [earners/polygon-0xeaffd1b3.md](earners/polygon-0xeaffd1b3.md) |
-| 43.442 | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0x4752b435.md](earners/soneium-0x4752b435.md) |
-| 43.0351 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0xf97d58c3.md](earners/polygon-0xf97d58c3.md) |
-| 42.8115 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0xd6c3db59.md](earners/base-0xd6c3db59.md) |
-| 42.3365 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x4d254a9b.md](earners/polygon-0x4d254a9b.md) |
-| 42.0225 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x1570d822.md](earners/base-0x1570d822.md) |
-| 41.969 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x9547078e.md](earners/base-0x9547078e.md) |
-| 41.9656 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x5b2d5b25.md](earners/base-0x5b2d5b25.md) |
-| 41.84 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0xa931d9aa.md](earners/ethereum-0xa931d9aa.md) |
-| 41.7121 | 12 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-16 | [earners/sonic-0x3a6b64c5.md](earners/sonic-0x3a6b64c5.md) |
-| 41.3914 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x98c55078.md](earners/ethereum-0x98c55078.md) |
-| 41.3168 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0x0f7e22de.md](earners/polygon-0x0f7e22de.md) |
-| 41.1209 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfc99d8b7.md](earners/bsc-0xfc99d8b7.md) |
-| 40.6422 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x4337cecd.md](earners/ethereum-0x4337cecd.md) |
-| 40.5912 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x09f6c832.md](earners/base-0x09f6c832.md) |
-| 40.5843 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xb11e1de9.md](earners/base-0xb11e1de9.md) |
-| 39.1105 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0x7c9dadd6.md](earners/base-0x7c9dadd6.md) |
-| 39.0965 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x501ef174.md](earners/base-0x501ef174.md) |
-| 39.0534 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x1ed4990f.md](earners/ethereum-0x1ed4990f.md) |
-| 39.0496 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x04832ec0.md](earners/anubi-0x04832ec0.md) |
-| 38.9397 | 1 | avalanche | Aave 系の清算 | 2026-12-15 | [earners/avalanche-0x501fc87d.md](earners/avalanche-0x501fc87d.md) |
-| 38.7958 | 4 | mantle | Aave v3 互換の清算 | 2026-12-16 | [earners/mantle-0x5d521b4f.md](earners/mantle-0x5d521b4f.md) |
-| 38.7885 | 290 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xf5f3ef37.md](earners/avalanche-0xf5f3ef37.md) |
-| 38.3144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x596b7e43.md](earners/bsc-0x596b7e43.md) |
-| 38.3114 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x3bf118ad.md](earners/ethereum-0x3bf118ad.md) |
-| 38.1628 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x1e2dd8cd.md](earners/ethereum-0x1e2dd8cd.md) |
-| 37.994 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x90fd8f2f.md](earners/sonic-0x90fd8f2f.md) |
-| 37.545147 | 1 | hyperevm | Aave 互換プールの liquidationCall | 2026-12-16 | [earners/hyperevm-0xdff9d214.md](earners/hyperevm-0xdff9d214.md) |
-| 37.2061 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x54e2acab.md](earners/base-0x54e2acab.md) |
-| 36.6999 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xb97f9d17.md](earners/anubi-0xb97f9d17.md) |
-| 35.7625 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xfb32a11a.md](earners/base-0xfb32a11a.md) |
-| 35.5632 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x77d287d4.md](earners/base-0x77d287d4.md) |
-| 34.945325 | 5 | bsc | bot-tx-forensics: selector 0x01b7037c を呼… | 2026-12-15 | [earners/bsc-0x0dd206fd.md](earners/bsc-0x0dd206fd.md) |
-| 34.7736 | 290 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xef0e3df0.md](earners/avalanche-0xef0e3df0.md) |
-| 34.6625 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x4263874f.md](earners/base-0x4263874f.md) |
-| 34.4093 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x433732cb.md](earners/ethereum-0x433732cb.md) |
-| 34.3865 | 434 | mantle | bridged-asset thin-pool swap | 2026-12-15 | [earners/mantle-0x9394b8d3.md](earners/mantle-0x9394b8d3.md) |
-| 34.2628 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x440b12f1.md](earners/bsc-0x440b12f1.md) |
-| 34.0678 | 42 | sonic | executor two-sided net: wS/USDC.e Transf… | 2026-12-15 | [earners/sonic-0x76aaff20.md](earners/sonic-0x76aaff20.md) |
-| 33.8107 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43371158.md](earners/ethereum-0x43371158.md) |
-| 33.7885 | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0xb143f6ca.md](earners/ink-0xb143f6ca.md) |
-| 33.6039 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0x661cd6ee.md](earners/base-0x661cd6ee.md) |
-| 33.3931 | 0 | plasma | bridged-asset-lag: mint されたブリッジ資産を含む Swa… | 2026-12-15 | [earners/plasma-0x3f5eaf3e.md](earners/plasma-0x3f5eaf3e.md) |
-| 33.2936 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x672061b7.md](earners/ethereum-0x672061b7.md) |
-| 33.0654 | 325 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x13744e52.md](earners/avalanche-0x13744e52.md) |
-| 32.7825 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x469775d1.md](earners/anubi-0x469775d1.md) |
-| 32.4123 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5f9c947d.md](earners/bsc-0x5f9c947d.md) |
-| 32.273 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x9d4336b3.md](earners/anubi-0x9d4336b3.md) |
-| 32.2418 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x24a4ed6b.md](earners/bsc-0x24a4ed6b.md) |
-| 32.1848 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x930697b1.md](earners/anubi-0x930697b1.md) |
-| 31.9718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xade30b9f.md](earners/bsc-0xade30b9f.md) |
-| 31.7227 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xd09cf068.md](earners/okb-0xd09cf068.md) |
-| 31.6861 | 0 | avalanche | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/avalanche-0x3c409d93.md](earners/avalanche-0x3c409d93.md) |
-| 30.9206 | 3 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x0eb119ef.md](earners/optimism-0x0eb119ef.md) |
-| 30.9031 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x9d4c4f0d.md](earners/arbitrum-0x9d4c4f0d.md) |
-| 30.5824 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0x422db625.md](earners/polygon-0x422db625.md) |
-| 29.9636 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf655c1ec.md](earners/bsc-0xf655c1ec.md) |
-| 29.7166 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43377e0d.md](earners/ethereum-0x43377e0d.md) |
-| 29.6647 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xeb922e6f.md](earners/bsc-0xeb922e6f.md) |
-| 29.0258 | 0 | scroll | bridged-asset-lag scout: 0x0 mint | 2026-12-18 | [earners/scroll-0x9f034ddd.md](earners/scroll-0x9f034ddd.md) |
-| 28.9932 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43372efa.md](earners/ethereum-0x43372efa.md) |
-| 28.8668 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x68ebfb94.md](earners/ethereum-0x68ebfb94.md) |
-| 28.4275 | 3 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xea8206d0.md](earners/anubi-0xea8206d0.md) |
-| 28.3824 | 651 | mantle | bridged-asset thin-pool swap | 2026-12-15 | [earners/mantle-0x00000000.md](earners/mantle-0x00000000.md) |
-| 28.265 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x4337caf5.md](earners/base-0x4337caf5.md) |
-| 28.0389 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x8b102a85.md](earners/polygon-0x8b102a85.md) |
-| 27.9482 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x6474bbca.md](earners/avalanche-0x6474bbca.md) |
-| 27.887178 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x42981436.md](earners/optimism-0x42981436.md) |
-| 27.6326 | 2 | sonic | swap(selector 0xe21fd0e9) | 2026-12-14 | [earners/sonic-0x7d306f6a.md](earners/sonic-0x7d306f6a.md) |
-| 27.4943 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x71a524f5.md](earners/bsc-0x71a524f5.md) |
-| 26.989465 | 1 | soneium | multi-hop DEX swap | 2026-12-14 | [earners/soneium-0xc5a1b9bf.md](earners/soneium-0xc5a1b9bf.md) |
-| 26.6249 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x2c2502a6.md](earners/base-0x2c2502a6.md) |
-| 26.5094 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x7b8d6d6b.md](earners/ethereum-0x7b8d6d6b.md) |
-| 26.4508 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x2b727cf7.md](earners/ethereum-0x2b727cf7.md) |
-| 26.4066 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc406ec6c.md](earners/bsc-0xc406ec6c.md) |
-| 26.0026 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x4337f306.md](earners/ethereum-0x4337f306.md) |
-| 25.9922 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x32865b01.md](earners/polygon-0x32865b01.md) |
-| 25.9146 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x433790f3.md](earners/ethereum-0x433790f3.md) |
-| 25.8622 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x3cca99fb.md](earners/base-0x3cca99fb.md) |
-| 25.8422 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x4639f51b.md](earners/base-0x4639f51b.md) |
-| 25.3208 | 1 | morph | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/morph-0xb143f6ca.md](earners/morph-0xb143f6ca.md) |
-| 25.3153 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xb87240dc.md](earners/base-0xb87240dc.md) |
-| 25.2653 | 1 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0xf10ad495.md](earners/doma-0xf10ad495.md) |
-| 25.2026 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5744b8f2.md](earners/bsc-0x5744b8f2.md) |
-| 25.1448 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x13c2e857.md](earners/ethereum-0x13c2e857.md) |
-| 25.1253 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x2b2b8120.md](earners/base-0x2b2b8120.md) |
-| 25.115 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x3a621a08.md](earners/bsc-0x3a621a08.md) |
-| 25.0585 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x4337d84a.md](earners/ethereum-0x4337d84a.md) |
-| 24.9928 | 0 | arbitrum | ERC-4337 handleOps | 2026-12-15 | [earners/arbitrum-0x7540c25c.md](earners/arbitrum-0x7540c25c.md) |
-| 24.8949 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x19454da6.md](earners/bsc-0x19454da6.md) |
-| 24.5848 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x433746a0.md](earners/base-0x433746a0.md) |
-| 24.5046 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x6c706641.md](earners/polygon-0x6c706641.md) |
-| 24.3206 | 0 | ethereum | ERC-4337 handleOps | 2026-12-16 | [earners/ethereum-0x43374e57.md](earners/ethereum-0x43374e57.md) |
-| 24.2899 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x01af5ed5.md](earners/bsc-0x01af5ed5.md) |
-| 24.1191 | 0 | ethereum | ERC-4337 handleOps | 2026-12-16 | [earners/ethereum-0x43372863.md](earners/ethereum-0x43372863.md) |
-| 23.8972 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-16 | [earners/polygon-0x6e2e7a61.md](earners/polygon-0x6e2e7a61.md) |
-| 23.6896 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43370f34.md](earners/ethereum-0x43370f34.md) |
-| 23.5952 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x4337e954.md](earners/ethereum-0x4337e954.md) |
-| 23.49 | 1 | base | Uniswap v3 型のスワップ循環。同一 tx で3回以上スワップし、tx … | 2026-12-16 | [earners/base-0x8e3cecd7.md](earners/base-0x8e3cecd7.md) |
-| 23.4532 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4337d1da.md](earners/bsc-0x4337d1da.md) |
-| 23.2481 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9a3811b1.md](earners/bsc-0x9a3811b1.md) |
-| 23.2115 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x0f3ba934.md](earners/anubi-0x0f3ba934.md) |
-| 23.1888 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x00000000.md](earners/ethereum-0x00000000.md) |
-| 23.1804 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x68dc6293.md](earners/bsc-0x68dc6293.md) |
-| 23.0659 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x2420f575.md](earners/bsc-0x2420f575.md) |
-| 22.7206 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2aa0757d.md](earners/bsc-0x2aa0757d.md) |
-| 22.6936 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x4337d53d.md](earners/ethereum-0x4337d53d.md) |
-| 22.4414 | 36 | gnosis | bot-tx-forensics: Swap(V2/V3) ログのある tx の… | 2026-12-16 | [earners/gnosis-0xc0aa8d23.md](earners/gnosis-0xc0aa8d23.md) |
-| 22.0587 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xdb2917ac.md](earners/anubi-0xdb2917ac.md) |
-| 22.0153 | 0 | ethereum | ERC-4337 handleOps | 2026-12-16 | [earners/ethereum-0x4337dda8.md](earners/ethereum-0x4337dda8.md) |
-| 21.9662 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x89d4dc0c.md](earners/bsc-0x89d4dc0c.md) |
-| 21.8007 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf6d10037.md](earners/bsc-0xf6d10037.md) |
-| 21.7927 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x14f5376a.md](earners/bsc-0x14f5376a.md) |
-| 21.6161 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x40b67887.md](earners/bsc-0x40b67887.md) |
-| 21.6105 | 1 | astr | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/astr-0xb737d6b6.md](earners/astr-0xb737d6b6.md) |
-| 21.5935 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf0bd845b.md](earners/bsc-0xf0bd845b.md) |
-| 21.5645 | 1 | etlk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/etlk-0xf98ac5f6.md](earners/etlk-0xf98ac5f6.md) |
-| 21.4019 | 396 | linea | swap/arb 系 tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/linea-0x44d090cb.md](earners/linea-0x44d090cb.md) |
-| 21.0484 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0xdfc7bef0.md](earners/base-0xdfc7bef0.md) |
-| 20.9672 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x4b4c60a0.md](earners/bsc-0x4b4c60a0.md) |
-| 20.8403 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x43371158.md](earners/base-0x43371158.md) |
-| 20.6726 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43377010.md](earners/ethereum-0x43377010.md) |
-| 20.6597 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0xa287bdd7.md](earners/pulsechain-0xa287bdd7.md) |
-| 20.63662 | 1 | optimism | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-18 | [earners/optimism-0xa7d9ce2e.md](earners/optimism-0xa7d9ce2e.md) |
-| 20.4401 | 0 | ink | DEX Swap 送信者 | 2026-12-16 | [earners/ink-0x78225c92.md](earners/ink-0x78225c92.md) |
-| 20.3837 | 1 | morph | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/morph-0xf9044bee.md](earners/morph-0xf9044bee.md) |
-| 20.2136 | 464 | linea | swap/arb 系 tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/linea-0xe61d25a0.md](earners/linea-0xe61d25a0.md) |
-| 19.996 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0xe105e13f.md](earners/polygon-0xe105e13f.md) |
-| 19.9609 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x4337765e.md](earners/ethereum-0x4337765e.md) |
-| 19.9101 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xace2f39e.md](earners/bsc-0xace2f39e.md) |
-| 19.844 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6603eb97.md](earners/bsc-0x6603eb97.md) |
-| 19.8168 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x306cd1b6.md](earners/bsc-0x306cd1b6.md) |
-| 19.6948 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6268e6f2.md](earners/bsc-0x6268e6f2.md) |
-| 19.6726 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4d9e4ce7.md](earners/bsc-0x4d9e4ce7.md) |
-| 19.6397 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x78a45b2b.md](earners/bsc-0x78a45b2b.md) |
-| 19.5652 | 9 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd3a7d338.md](earners/bsc-0xd3a7d338.md) |
-| 19.4568 | 6 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-15 | [earners/sonic-0xc2c99ac9.md](earners/sonic-0xc2c99ac9.md) |
-| 19.2438 | 1 | metis | 清算(LiquidationCall/LiquidateBorrow)を繰り返す… | 2026-12-15 | [earners/metis-0xc5999b11.md](earners/metis-0xc5999b11.md) |
-| 19.1658 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x98dbea0f.md](earners/bsc-0x98dbea0f.md) |
-| 19.1593 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5d618d9e.md](earners/bsc-0x5d618d9e.md) |
-| 18.7689 | 1 | bsc | Aave 系の清算 | 2026-12-15 | [earners/bsc-0x1f47307a.md](earners/bsc-0x1f47307a.md) |
-| 18.7216 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xb4f2b73f.md](earners/bsc-0xb4f2b73f.md) |
-| 18.5244 | 6 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-15 | [earners/sonic-0x65fd1142.md](earners/sonic-0x65fd1142.md) |
-| 18.3639 | 2 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x06cc2a46.md](earners/anubi-0x06cc2a46.md) |
-| 18.2737 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xa245f2b9.md](earners/ethereum-0xa245f2b9.md) |
-| 18.2554 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbb9e3400.md](earners/bsc-0xbb9e3400.md) |
-| 18.219282 | 1 | ethereum | multi-hop DEX swap | 2026-12-16 | [earners/ethereum-0xb39ab101.md](earners/ethereum-0xb39ab101.md) |
-| 18.08 | 5 | polygon | selector 0xd286f3cf | 2026-12-14 | [earners/polygon-0xf784186e.md](earners/polygon-0xf784186e.md) |
-| 18.0515 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x50da46d8.md](earners/bsc-0x50da46d8.md) |
-| 18.0089 | 1 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0x992136be.md](earners/eni-0x992136be.md) |
-| 17.6791 | 9 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x10fa3ab3.md](earners/bsc-0x10fa3ab3.md) |
-| 17.6779 | 5 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1a7e3e42.md](earners/bsc-0x1a7e3e42.md) |
-| 17.4996 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/arbitrum-0xc5c46dea.md](earners/arbitrum-0xc5c46dea.md) |
-| 17.474 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x8e1b628a.md](earners/anubi-0x8e1b628a.md) |
-| 17.4703 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x00b87051.md](earners/bsc-0x00b87051.md) |
-| 17.3471 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x72648431.md](earners/bsc-0x72648431.md) |
-| 17.2799 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xe885816c.md](earners/anubi-0xe885816c.md) |
-| 17.0077 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x776d5cbb.md](earners/anubi-0x776d5cbb.md) |
-| 16.9875 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xe7538bfa.md](earners/base-0xe7538bfa.md) |
-| 16.863197 | 120 | mantle | tx.from 自身が両側の資産を動かした swap | 2026-12-15 | [earners/mantle-0x4c1cc953.md](earners/mantle-0x4c1cc953.md) |
-| 16.663 | 1 | avalanche | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/avalanche-0xa700d007.md](earners/avalanche-0xa700d007.md) |
-| 16.6185 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5dddff2e.md](earners/bsc-0x5dddff2e.md) |
-| 16.5982 | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/linea-0xab1f52f0.md](earners/linea-0xab1f52f0.md) |
-| 16.5906 | 2 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x4a5da0df.md](earners/optimism-0x4a5da0df.md) |
-| 16.4566 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x36369170.md](earners/avalanche-0x36369170.md) |
-| 16.035 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xd13846cc.md](earners/arbitrum-0xd13846cc.md) |
-| 16.0187 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x86b39471.md](earners/bsc-0x86b39471.md) |
-| 15.957 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe9550ccc.md](earners/bsc-0xe9550ccc.md) |
-| 15.6848 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0xe4f41502.md](earners/anubi-0xe4f41502.md) |
-| 15.582738 | 1 | ethereum | 清算 aave | 2026-12-16 | [earners/ethereum-0xc85e9d45.md](earners/ethereum-0xc85e9d45.md) |
-| 15.5568 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0xdb114587.md](earners/polygon-0xdb114587.md) |
-| 15.4863 | 0 | arbitrum | ERC-4337 handleOps | 2026-12-15 | [earners/arbitrum-0x43376db2.md](earners/arbitrum-0x43376db2.md) |
-| 15.4705 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x6cb2d0ae.md](earners/bsc-0x6cb2d0ae.md) |
-| 15.4398 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x8f47a238.md](earners/base-0x8f47a238.md) |
-| 15.3934 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4fff5b38.md](earners/bsc-0x4fff5b38.md) |
-| 15.2153 | 14 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-15 | [earners/sonic-0xba122222.md](earners/sonic-0xba122222.md) |
-| 15.0254 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf57e59de.md](earners/bsc-0xf57e59de.md) |
-| 14.953 | 45 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-15 | [earners/sonic-0xbdabe5d6.md](earners/sonic-0xbdabe5d6.md) |
-| 14.9379 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0x12f9f1ff.md](earners/pulsechain-0x12f9f1ff.md) |
-| 14.8601 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4e3269bb.md](earners/bsc-0x4e3269bb.md) |
-| 14.6751 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x19eeb4e5.md](earners/ethereum-0x19eeb4e5.md) |
-| 14.1674 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf4efc353.md](earners/bsc-0xf4efc353.md) |
-| 14.0355 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x43374e57.md](earners/base-0x43374e57.md) |
-| 13.8718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa10a610b.md](earners/bsc-0xa10a610b.md) |
-| 13.8256 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x6acaf7b4.md](earners/avalanche-0x6acaf7b4.md) |
-| 13.8144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0da8687b.md](earners/bsc-0x0da8687b.md) |
-| 13.7854 | 0 | fantom | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/fantom-0x7c85a30d.md](earners/fantom-0x7c85a30d.md) |
-| 13.7009 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xfbc12aec.md](earners/avalanche-0xfbc12aec.md) |
-| 13.5983 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6c971c4b.md](earners/bsc-0x6c971c4b.md) |
-| 13.5874 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xe65f354c.md](earners/bsc-0xe65f354c.md) |
-| 13.5152 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4337c7ab.md](earners/bsc-0x4337c7ab.md) |
-| 13.2721 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x6db23ffa.md](earners/bsc-0x6db23ffa.md) |
-| 13.267 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xcae60766.md](earners/bsc-0xcae60766.md) |
-| 13.1953 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x02fea911.md](earners/ethereum-0x02fea911.md) |
-| 13.1864 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x417e6fb7.md](earners/sonic-0x417e6fb7.md) |
-| 13.1337 | 1 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0x5d294e25.md](earners/polygon-0x5d294e25.md) |
-| 13.0857 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-16 | [earners/polygon-0x443373fc.md](earners/polygon-0x443373fc.md) |
-| 13.0796 | 1 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/mantle-0x77a76566.md](earners/mantle-0x77a76566.md) |
-| 13.0349 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf0e80e81.md](earners/bsc-0xf0e80e81.md) |
-| 12.9886 | 2 | bsc | selector 0x0dac3134 | 2026-12-15 | [earners/bsc-0x278d858f.md](earners/bsc-0x278d858f.md) |
-| 12.903 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x095925ce.md](earners/bsc-0x095925ce.md) |
-| 12.8664 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x358a10d1.md](earners/bsc-0x358a10d1.md) |
-| 12.8594 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x6c82a36c.md](earners/bsc-0x6c82a36c.md) |
-| 12.8477 | 40 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-15 | [earners/sonic-0xb1bc4b83.md](earners/sonic-0xb1bc4b83.md) |
-| 12.7413 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xd72d3be7.md](earners/bsc-0xd72d3be7.md) |
-| 12.3708 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xae75b438.md](earners/sonic-0xae75b438.md) |
-| 12.3349 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xc9e45985.md](earners/bsc-0xc9e45985.md) |
-| 12.0678 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x95406cfd.md](earners/bsc-0x95406cfd.md) |
-| 11.9108 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x17eb32d9.md](earners/bsc-0x17eb32d9.md) |
-| 11.7003 | 4 | sonic | swap(selector 0x3593564c) | 2026-12-15 | [earners/sonic-0xbb9261bc.md](earners/sonic-0xbb9261bc.md) |
-| 11.5812 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0024876d.md](earners/bsc-0x0024876d.md) |
-| 11.4639 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa5c84c5a.md](earners/bsc-0xa5c84c5a.md) |
-| 11.4285 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x73fe6031.md](earners/bsc-0x73fe6031.md) |
-| 11.3773 | 25 | optimism | Compound 互換の清算 | 2026-12-15 | [earners/optimism-0x8e57ba2c.md](earners/optimism-0x8e57ba2c.md) |
-| 11.273599 | 1 | ink | multi-hop DEX swap | 2026-12-14 | [earners/ink-0xcd6b9800.md](earners/ink-0xcd6b9800.md) |
-| 11.1974 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x43379ab0.md](earners/base-0x43379ab0.md) |
-| 11.1583 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8d948db4.md](earners/bsc-0x8d948db4.md) |
-| 10.971467 | 120 | linea | repeat profitable sender (Swap V2/V3 / L… | 2026-12-15 | [earners/linea-0x1ce8da03.md](earners/linea-0x1ce8da03.md) |
-| 10.9491 | 1 | ethereum | Aave v3 LiquidationCall の清算者 | 2026-12-14 | [earners/ethereum-0x50d5a612.md](earners/ethereum-0x50d5a612.md) |
-| 10.9321 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6572bc35.md](earners/bsc-0x6572bc35.md) |
-| 10.9301 | 1 | ethereum | Aave v3 LiquidationCall の清算者 | 2026-12-14 | [earners/ethereum-0xaa8931c0.md](earners/ethereum-0xaa8931c0.md) |
-| 10.6614 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0x54c90912.md](earners/polygon-0x54c90912.md) |
-| 10.6501 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x03d22fa8.md](earners/anubi-0x03d22fa8.md) |
-| 10.6193 | 25 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-15 | [earners/sonic-0xc6d5ad3c.md](earners/sonic-0xc6d5ad3c.md) |
-| 10.326151 | 120 | mantle | tx.from 自身が両側の資産を動かした swap | 2026-12-15 | [earners/mantle-0x655cdce9.md](earners/mantle-0x655cdce9.md) |
-| 10.2672 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4f8db164.md](earners/bsc-0x4f8db164.md) |
-| 10.1902 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xc88cedeb.md](earners/bsc-0xc88cedeb.md) |
-| 10.1827 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-16 | [earners/polygon-0xb07892aa.md](earners/polygon-0xb07892aa.md) |
-| 10.058 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x4337eb35.md](earners/base-0x4337eb35.md) |
-| 10.0434 | 0 | arbitrum | ERC-4337 handleOps | 2026-12-15 | [earners/arbitrum-0x0392b4cc.md](earners/arbitrum-0x0392b4cc.md) |
-| 10.0277 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xdf4520c6.md](earners/anubi-0xdf4520c6.md) |
-| 10.0155 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0951b77b.md](earners/bsc-0x0951b77b.md) |
-| 9.9958 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xed815b0c.md](earners/anubi-0xed815b0c.md) |
-| 9.9905 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xad7c65f5.md](earners/anubi-0xad7c65f5.md) |
-| 9.9835 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x676a1a4e.md](earners/scroll-0x676a1a4e.md) |
-| 9.8856 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x9dded5cc.md](earners/scroll-0x9dded5cc.md) |
-| 9.8299 | 318 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x324e4923.md](earners/avalanche-0x324e4923.md) |
-| 9.8214 | 2 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xc2db307a.md](earners/anubi-0xc2db307a.md) |
-| 9.8089 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x75dd4a99.md](earners/bsc-0x75dd4a99.md) |
-| 9.7106 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8b5649db.md](earners/bsc-0x8b5649db.md) |
-| 9.594309 | 1 | arbitrum | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-17 | [earners/arbitrum-0x9eedf4c6.md](earners/arbitrum-0x9eedf4c6.md) |
-| 9.5333 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x2d2e3fd0.md](earners/ethereum-0x2d2e3fd0.md) |
-| 9.512121 | 120 | polygon | selector 0xd9f0f7f5 | 2026-12-17 | [earners/polygon-0x131a714d.md](earners/polygon-0x131a714d.md) |
-| 9.4952 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xf71816b6.md](earners/avalanche-0xf71816b6.md) |
-| 9.4543 | 20 | gnosis | bot-tx-forensics: Swap(V2/V3) ログのある tx の… | 2026-12-16 | [earners/gnosis-0x09b263f4.md](earners/gnosis-0x09b263f4.md) |
-| 9.4035 | 2 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x9b96d31c.md](earners/polygon-0x9b96d31c.md) |
-| 9.39443 | 120 | avalanche | selector 0x7715ee75 | 2026-12-14 | [earners/avalanche-0xc39a59af.md](earners/avalanche-0xc39a59af.md) |
-| 9.3134 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9b26fe6e.md](earners/bsc-0x9b26fe6e.md) |
-| 9.2473 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xe891251e.md](earners/scroll-0xe891251e.md) |
-| 9.22 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xbd8ff567.md](earners/anubi-0xbd8ff567.md) |
-| 9.2014 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe861a0b8.md](earners/bsc-0xe861a0b8.md) |
-| 9.0503 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa572bf38.md](earners/bsc-0xa572bf38.md) |
-| 9.0474 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x744d6e01.md](earners/ethereum-0x744d6e01.md) |
-| 8.8948 | 572 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/optimism-0xc6680f7a.md](earners/optimism-0xc6680f7a.md) |
-| 8.8868 | 1 | ronin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ronin-0xf7a2c9c5.md](earners/ronin-0xf7a2c9c5.md) |
-| 8.7882 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0xcd2fda71.md](earners/ethereum-0xcd2fda71.md) |
-| 8.7434 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x55fc2277.md](earners/bsc-0x55fc2277.md) |
-| 8.5217 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2f285fc1.md](earners/bsc-0x2f285fc1.md) |
-| 8.4271 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x56763b1e.md](earners/ethereum-0x56763b1e.md) |
-| 8.4227 | 2 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-15 | [earners/sonic-0x160393c0.md](earners/sonic-0x160393c0.md) |
-| 8.4102 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x87ef2dd1.md](earners/polygon-0x87ef2dd1.md) |
-| 8.3611 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2e7e7d25.md](earners/bsc-0x2e7e7d25.md) |
-| 8.3205 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x90a120e1.md](earners/bsc-0x90a120e1.md) |
-| 8.2461 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x8feab81d.md](earners/ethereum-0x8feab81d.md) |
-| 8.2361 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x78a1f72c.md](earners/bsc-0x78a1f72c.md) |
-| 8.1147 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x18bcf3d6.md](earners/anubi-0x18bcf3d6.md) |
-| 8.0952 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x49082c7b.md](earners/bsc-0x49082c7b.md) |
-| 8.0757 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-16 | [earners/polygon-0x32998820.md](earners/polygon-0x32998820.md) |
-| 8.0647 | 137 | polygon | ブリッジ資産 WBTC の薄いプール | 2026-12-15 | [earners/polygon-0xde0a99fb.md](earners/polygon-0xde0a99fb.md) |
-| 7.9145 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4b37a1ce.md](earners/bsc-0x4b37a1ce.md) |
-| 7.7911 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe2c4c415.md](earners/bsc-0xe2c4c415.md) |
-| 7.7428 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0xe5036100.md](earners/celo-0xe5036100.md) |
-| 7.7356 | 1 | avalanche | Compound 互換の清算 | 2026-12-15 | [earners/avalanche-0xa8e1389f.md](earners/avalanche-0xa8e1389f.md) |
-| 7.7271 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x97025e9b.md](earners/plasma-0x97025e9b.md) |
-| 7.6987 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x692bd464.md](earners/bsc-0x692bd464.md) |
-| 7.6822 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0x5cf544f8.md](earners/base-0x5cf544f8.md) |
-| 7.671 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0x43375bfa.md](earners/base-0x43375bfa.md) |
-| 7.6498 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x64fc19dc.md](earners/polygon-0x64fc19dc.md) |
-| 7.600736 | 1 | ethereum | multi-hop DEX swap | 2026-12-16 | [earners/ethereum-0x7716e4e4.md](earners/ethereum-0x7716e4e4.md) |
-| 7.5386 | 1 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x1a276eb1.md](earners/doma-0x1a276eb1.md) |
-| 7.4491 | 63 | zksync | Swap V2/V3 ログの tx 送信者。送信者の ERC20 正味増減×De… | 2026-12-15 | [earners/zksync-0x07ad4c34.md](earners/zksync-0x07ad4c34.md) |
-| 7.3896 | 411 | polygon | ブリッジ資産 WBTC の薄いプール | 2026-12-15 | [earners/polygon-0x1d917a87.md](earners/polygon-0x1d917a87.md) |
-| 7.3571 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x992b60a9.md](earners/bsc-0x992b60a9.md) |
-| 7.2767 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0xc7d72fa6.md](earners/polygon-0xc7d72fa6.md) |
-| 7.2761 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe0dd8153.md](earners/bsc-0xe0dd8153.md) |
-| 7.261 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0xca4cfc27.md](earners/polygon-0xca4cfc27.md) |
-| 7.2471 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x42c77264.md](earners/anubi-0x42c77264.md) |
-| 7.194 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xd8c95b3f.md](earners/anubi-0xd8c95b3f.md) |
-| 7.1553 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x18e09632.md](earners/bsc-0x18e09632.md) |
-| 7.072 | 3 | polygon | thin-pool backrun: V2 Sync の 2.0% 以上の価格歪… | 2026-12-15 | [earners/polygon-0x40b8726a.md](earners/polygon-0x40b8726a.md) |
-| 7.0382 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43374e17.md](earners/ethereum-0x43374e17.md) |
-| 7.0103 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0xc4717530.md](earners/ethereum-0xc4717530.md) |
-| 6.9729 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5fc553e6.md](earners/bsc-0x5fc553e6.md) |
-| 6.9137 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0x4b95ea06.md](earners/polygon-0x4b95ea06.md) |
-| 6.8642 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x26758755.md](earners/arbitrum-0x26758755.md) |
-| 6.8376 | 1 | avalanche | Aave v3 互換の清算 | 2026-12-15 | [earners/avalanche-0x2512902a.md](earners/avalanche-0x2512902a.md) |
-| 6.8159 | 0 | base | ERC-4337 handleOps | 2026-12-15 | [earners/base-0xcfdee1e8.md](earners/base-0xcfdee1e8.md) |
-| 6.7734 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x51608d99.md](earners/bsc-0x51608d99.md) |
-| 6.7538 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8c4283ea.md](earners/bsc-0x8c4283ea.md) |
-| 6.6309 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0xb85845ff.md](earners/plasma-0xb85845ff.md) |
-| 6.6158 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xee4cf53f.md](earners/anubi-0xee4cf53f.md) |
-| 6.5219 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x985c85e1.md](earners/bsc-0x985c85e1.md) |
-| 6.4883 | 74 | zksync | Swap V2/V3 ログの tx 送信者。送信者の ERC20 正味増減×De… | 2026-12-15 | [earners/zksync-0x9452ed6d.md](earners/zksync-0x9452ed6d.md) |
-| 6.4799 | 308 | linea | swap/arb 系 tx の呼び出し先トークン正味増減 | 2026-12-18 | [earners/linea-0x2ac721a6.md](earners/linea-0x2ac721a6.md) |
-| 6.4435 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-15 | [earners/ethereum-0x78e276fe.md](earners/ethereum-0x78e276fe.md) |
-| 6.3859 | 3 | ethereum | Morpho Blue Liquidate | 2026-12-16 | [earners/ethereum-0xb0ce843a.md](earners/ethereum-0xb0ce843a.md) |
-| 6.312 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x05208eb9.md](earners/ethereum-0x05208eb9.md) |
-| 6.1618 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0xe40a4dee.md](earners/polygon-0xe40a4dee.md) |
-| 6.118 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1a2f2deb.md](earners/bsc-0x1a2f2deb.md) |
-| 6.1077 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xce919fdd.md](earners/anubi-0xce919fdd.md) |
-| 6.0954 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0x5c9bb7a4.md](earners/polygon-0x5c9bb7a4.md) |
-| 6.092 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xeff6cb8b.md](earners/ethereum-0xeff6cb8b.md) |
-| 6.062 | 2 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0x278d858f.md](earners/base-0x278d858f.md) |
-| 6.0374 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8baca50e.md](earners/bsc-0x8baca50e.md) |
-| 6.0283 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x28b98458.md](earners/bsc-0x28b98458.md) |
-| 6.0242 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x139b3295.md](earners/scroll-0x139b3295.md) |
-| 5.9913 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xba2c983c.md](earners/bsc-0xba2c983c.md) |
-| 5.9715 | 2009 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-18 | [earners/optimism-0x551c92e9.md](earners/optimism-0x551c92e9.md) |
-| 5.9311 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xbd6b8bbd.md](earners/sonic-0xbd6b8bbd.md) |
-| 5.8839 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xd49c1b59.md](earners/anubi-0xd49c1b59.md) |
-| 5.8732 | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0x61f3129d.md](earners/soneium-0x61f3129d.md) |
-| 5.8203 | 0 | ethereum | ERC-4337 handleOps | 2026-12-15 | [earners/ethereum-0x43377f28.md](earners/ethereum-0x43377f28.md) |
-| 5.7115 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x025a9c98.md](earners/sonic-0x025a9c98.md) |
-| 5.6906 | 2 | polygon | thin-pool backrun: V2 Sync の 2.0% 以上の価格歪… | 2026-12-15 | [earners/polygon-0x674e19d4.md](earners/polygon-0x674e19d4.md) |
-| 5.5364 | 3 | optimism | Aave v3 互換の清算 | 2026-12-18 | [earners/optimism-0x549fa712.md](earners/optimism-0x549fa712.md) |
-| 5.5289 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd05078f4.md](earners/bsc-0xd05078f4.md) |
-| 5.4241 | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0x8007d304.md](earners/soneium-0x8007d304.md) |
-| 5.3525 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xc6099a9e.md](earners/bsc-0xc6099a9e.md) |
-| 5.2792 | 1 | arbitrum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arbitrum-0x4ab94dd7.md](earners/arbitrum-0x4ab94dd7.md) |
-| 5.2052 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x39e74e0a.md](earners/anubi-0x39e74e0a.md) |
-| 5.1876 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x31bbb220.md](earners/bsc-0x31bbb220.md) |
-| 5.1416 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe9a99515.md](earners/bsc-0xe9a99515.md) |
-| 5.0 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0x8e998d70.md](earners/base-0x8e998d70.md) |
-| 4.9881 | 1 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x897eab8c.md](earners/doma-0x897eab8c.md) |
-| 4.9758 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe3f50f24.md](earners/bsc-0xe3f50f24.md) |
-| 4.9689 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7f7910e1.md](earners/bsc-0x7f7910e1.md) |
-| 4.9447 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbf21a8f8.md](earners/bsc-0xbf21a8f8.md) |
-| 4.9266 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6e36d460.md](earners/bsc-0x6e36d460.md) |
-| 4.8237 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x01fe004d.md](earners/bsc-0x01fe004d.md) |
-| 4.8023 | 2 | optimism | bridged-asset thin-pool swap | 2026-12-16 | [earners/optimism-0x151a4b8d.md](earners/optimism-0x151a4b8d.md) |
-| 4.7848 | 0 | arbitrum | ERC-4337 handleOps | 2026-12-15 | [earners/arbitrum-0x433746a0.md](earners/arbitrum-0x433746a0.md) |
-| 4.6597 | 3 | unichain | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/unichain-0xe7597cb2.md](earners/unichain-0xe7597cb2.md) |
-| 4.6582 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x44d38b49.md](earners/bsc-0x44d38b49.md) |
-| 4.6371 | 2 | bsc | selector 0x8046274b | 2026-12-15 | [earners/bsc-0x1482dc44.md](earners/bsc-0x1482dc44.md) |
-| 4.5811 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x5ff0247e.md](earners/bsc-0x5ff0247e.md) |
-| 4.5583 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0xcd4bed49.md](earners/plasma-0xcd4bed49.md) |
-| 4.3343 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf5faeb06.md](earners/bsc-0xf5faeb06.md) |
-| 4.2827 | 1 | pepu | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pepu-0xbfbf55d1.md](earners/pepu-0xbfbf55d1.md) |
-| 4.2699 | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0x0b79d77b.md](earners/ink-0x0b79d77b.md) |
-| 4.2681 | 6 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-15 | [earners/sonic-0xb393768b.md](earners/sonic-0xb393768b.md) |
-| 4.2662 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xed4438ef.md](earners/bsc-0xed4438ef.md) |
-| 4.2644 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/bsc-0x5994814f.md](earners/bsc-0x5994814f.md) |
-| 4.0975 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x43228965.md](earners/bsc-0x43228965.md) |
-| 4.0798 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x80dde880.md](earners/bsc-0x80dde880.md) |
-| 4.0582 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x5541b7d1.md](earners/sonic-0x5541b7d1.md) |
-| 4.0321 | 1 | scroll | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/scroll-0x174afdec.md](earners/scroll-0x174afdec.md) |
-| 3.990656 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-16 | [earners/base-0x2b329f3b.md](earners/base-0x2b329f3b.md) |
-| 3.9731 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xc4f98090.md](earners/scroll-0xc4f98090.md) |
-| 3.9418 | 3 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0xd5e5eadd.md](earners/optimism-0xd5e5eadd.md) |
-| 3.8896 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa1215ee6.md](earners/bsc-0xa1215ee6.md) |
-| 3.8754 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-16 | [earners/polygon-0xa6fff8c0.md](earners/polygon-0xa6fff8c0.md) |
-| 3.8514 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-16 | [earners/polygon-0xff63b2d7.md](earners/polygon-0xff63b2d7.md) |
-| 3.8451 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x16a5ee18.md](earners/bsc-0x16a5ee18.md) |
-| 3.8053 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x972ae645.md](earners/anubi-0x972ae645.md) |
-| 3.7845 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x8dc2631f.md](earners/bsc-0x8dc2631f.md) |
-| 3.7766 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2e1fc13e.md](earners/bsc-0x2e1fc13e.md) |
-| 3.7585 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0xc37184b6.md](earners/polygon-0xc37184b6.md) |
-| 3.7246 | 1 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0x46d9e7b0.md](earners/polygon-0x46d9e7b0.md) |
-| 3.71113 | 120 | mantle | tx.from 自身が両側の資産を動かした swap | 2026-12-15 | [earners/mantle-0x0e3fd56b.md](earners/mantle-0x0e3fd56b.md) |
-| 3.7001 | 5 | optimism | bridged-asset thin-pool swap | 2026-12-16 | [earners/optimism-0xb3c506d6.md](earners/optimism-0xb3c506d6.md) |
-| 3.67 | 3 | bsc | selector 0x50e003be | 2026-12-14 | [earners/bsc-0x9f842adb.md](earners/bsc-0x9f842adb.md) |
-| 3.6392 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0xc687a170.md](earners/anubi-0xc687a170.md) |
-| 3.5625 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0xc6f09f3c.md](earners/arbitrum-0xc6f09f3c.md) |
-| 3.4473 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x0ef6b17b.md](earners/bsc-0x0ef6b17b.md) |
-| 3.3867 | 0 | arbitrum | ERC-4337 handleOps | 2026-12-15 | [earners/arbitrum-0x4337d84a.md](earners/arbitrum-0x4337d84a.md) |
-| 3.3402 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x9f0c58a4.md](earners/bsc-0x9f0c58a4.md) |
-| 3.3086 | 1 | sonic | thin-pool backrun: pool 0xcfd41df89d060b… | 2026-12-16 | [earners/sonic-0x6098f91e.md](earners/sonic-0x6098f91e.md) |
-| 3.2989 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x76cada61.md](earners/bsc-0x76cada61.md) |
-| 3.2955 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x170c32b8.md](earners/bsc-0x170c32b8.md) |
-| 3.1764 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/bsc-0x7e67bb21.md](earners/bsc-0x7e67bb21.md) |
-| 3.1329 | 1 | optimism | Aave v3 互換の清算 | 2026-12-15 | [earners/optimism-0xfd132b23.md](earners/optimism-0xfd132b23.md) |
-| 3.0787 | 1 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/avalanche-0x5971a5ab.md](earners/avalanche-0x5971a5ab.md) |
-| 3.0213 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0xd73340eb.md](earners/polygon-0xd73340eb.md) |
-| 2.9332 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x5e55b056.md](earners/bsc-0x5e55b056.md) |
-| 2.9274 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb65add2b.md](earners/bsc-0xb65add2b.md) |
-| 2.8782 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x20d13a55.md](earners/polygon-0x20d13a55.md) |
-| 2.8327 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x90f91ab7.md](earners/bsc-0x90f91ab7.md) |
-| 2.807524 | 43 | mantle | Aave v3 互換の清算 | 2026-12-14 | [earners/mantle-0x4f9b0f0d.md](earners/mantle-0x4f9b0f0d.md) |
-| 2.7891 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x96b32f0e.md](earners/bsc-0x96b32f0e.md) |
-| 2.7656 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x94c7aef9.md](earners/bsc-0x94c7aef9.md) |
-| 2.7571 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7cbb5da5.md](earners/bsc-0x7cbb5da5.md) |
-| 2.7424 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1a1fb690.md](earners/bsc-0x1a1fb690.md) |
-| 2.7414 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe1fd6c91.md](earners/bsc-0xe1fd6c91.md) |
-| 2.7353 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xcd6b9800.md](earners/sonic-0xcd6b9800.md) |
-| 2.7346 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf614efca.md](earners/bsc-0xf614efca.md) |
-| 2.7264 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x11ee6e49.md](earners/bsc-0x11ee6e49.md) |
-| 2.7225 | 11 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4b0a3f5c.md](earners/bsc-0x4b0a3f5c.md) |
-| 2.7223 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8b6f0f70.md](earners/bsc-0x8b6f0f70.md) |
-| 2.7217 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xe6dd0660.md](earners/arbitrum-0xe6dd0660.md) |
-| 2.7198 | 2 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xb04dfaa5.md](earners/gnosis-0xb04dfaa5.md) |
-| 2.6719 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xab8b57ce.md](earners/bsc-0xab8b57ce.md) |
-| 2.6708 | 0 | arbitrum | ERC-4337 handleOps | 2026-12-15 | [earners/arbitrum-0x4337765e.md](earners/arbitrum-0x4337765e.md) |
-| 2.6321 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xc4ceadbe.md](earners/polygon-0xc4ceadbe.md) |
-| 2.5767 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2fb62bab.md](earners/bsc-0x2fb62bab.md) |
-| 2.5547 | 0 | gnosis | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/gnosis-0x14cca530.md](earners/gnosis-0x14cca530.md) |
-| 2.5243 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xf62b10b2.md](earners/sonic-0xf62b10b2.md) |
-| 2.5238 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1781b814.md](earners/bsc-0x1781b814.md) |
-| 2.4785 | 0 | celo | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/celo-0x1bd2dc6c.md](earners/celo-0x1bd2dc6c.md) |
-| 2.4665 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0xf33b46da.md](earners/base-0xf33b46da.md) |
-| 2.4019 | 1 | berachain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/berachain-0xb2ac79c3.md](earners/berachain-0xb2ac79c3.md) |
-| 2.3775 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x323d9164.md](earners/polygon-0x323d9164.md) |
-| 2.363667 | 2 | linea | Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネ… | 2026-12-18 | [earners/linea-0xde0a99fb.md](earners/linea-0xde0a99fb.md) |
-| 2.3623 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9c930549.md](earners/bsc-0x9c930549.md) |
-| 2.3463 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x402d190e.md](earners/polygon-0x402d190e.md) |
-| 2.3362 | 3 | optimism | bridged-asset thin-pool swap | 2026-12-16 | [earners/optimism-0x2575a7e3.md](earners/optimism-0x2575a7e3.md) |
-| 2.309 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x98d5de07.md](earners/scroll-0x98d5de07.md) |
-| 2.2917 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x4356bed0.md](earners/polygon-0x4356bed0.md) |
-| 2.275929 | 1 | hyperevm | Aave 互換プールの liquidationCall | 2026-12-16 | [earners/hyperevm-0x429b6057.md](earners/hyperevm-0x429b6057.md) |
-| 2.2732 | 0 | ink | DEX Swap 送信者 | 2026-12-15 | [earners/ink-0x1eaa95e8.md](earners/ink-0x1eaa95e8.md) |
-| 2.2234 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-16 | [earners/ethereum-0x9255618d.md](earners/ethereum-0x9255618d.md) |
-| 2.1994 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x29ad22bc.md](earners/avalanche-0x29ad22bc.md) |
-| 2.1862 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3dff7143.md](earners/bsc-0x3dff7143.md) |
-| 2.1725 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x1eeaca57.md](earners/bsc-0x1eeaca57.md) |
-| 2.1577 | 0 | avalanche | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/avalanche-0xb80d90fc.md](earners/avalanche-0xb80d90fc.md) |
-| 2.155309 | 1 | arbitrum | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-16 | [earners/arbitrum-0xdc4ea357.md](earners/arbitrum-0xdc4ea357.md) |
-| 2.136 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-16 | [earners/ethereum-0x9fc77f42.md](earners/ethereum-0x9fc77f42.md) |
-| 2.1358 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xd9f797fb.md](earners/anubi-0xd9f797fb.md) |
-| 2.1314 | 434 | mantle | bridged-asset thin-pool swap | 2026-12-15 | [earners/mantle-0x575229dc.md](earners/mantle-0x575229dc.md) |
-| 2.1243 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xc5ba809e.md](earners/bsc-0xc5ba809e.md) |
-| 2.0836 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x4f12ce3f.md](earners/polygon-0x4f12ce3f.md) |
-| 2.0483 | 3 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/avalanche-0x278d858f.md](earners/avalanche-0x278d858f.md) |
-| 2.0354 | 288 | celo | thin-pool-backrun: pool 0x6cde5f5a192fbf… | 2026-12-15 | [earners/celo-0x1d917a87.md](earners/celo-0x1d917a87.md) |
-| 2.0098 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0xdbea4fce.md](earners/polygon-0xdbea4fce.md) |
-| 1.992 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0xf310818d.md](earners/pls-0xf310818d.md) |
-| 1.9593 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x428eb1ce.md](earners/bsc-0x428eb1ce.md) |
-| 1.936 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x19ed284c.md](earners/sonic-0x19ed284c.md) |
-| 1.888 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0xbdadc2dc.md](earners/polygon-0xbdadc2dc.md) |
-| 1.8523 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xf78c6792.md](earners/arbitrum-0xf78c6792.md) |
-| 1.8139 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x49719d25.md](earners/polygon-0x49719d25.md) |
-| 1.8137 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf6001e87.md](earners/bsc-0xf6001e87.md) |
-| 1.8086 | 13 | optimism | bridged-asset thin-pool swap | 2026-12-16 | [earners/optimism-0x0f0067cd.md](earners/optimism-0x0f0067cd.md) |
-| 1.7821 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xc559f454.md](earners/bsc-0xc559f454.md) |
-| 1.7817 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x6a0a17dd.md](earners/bsc-0x6a0a17dd.md) |
-| 1.7728 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0a5b11ea.md](earners/bsc-0x0a5b11ea.md) |
-| 1.7613 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5227198b.md](earners/bsc-0x5227198b.md) |
-| 1.7411 | 348 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-16 | [earners/avalanche-0x4598ee12.md](earners/avalanche-0x4598ee12.md) |
-| 1.7312 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xa37d3df3.md](earners/gnosis-0xa37d3df3.md) |
-| 1.7116 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0x13b63a4b.md](earners/arbitrum-0x13b63a4b.md) |
-| 1.7113 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x86291aaa.md](earners/polygon-0x86291aaa.md) |
-| 1.6748 | 1 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0xa66c1e29.md](earners/polygon-0xa66c1e29.md) |
-| 1.6562 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x29086c79.md](earners/bsc-0x29086c79.md) |
-| 1.653 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5b4d0388.md](earners/bsc-0x5b4d0388.md) |
-| 1.641113 | 1 | linea | DEX swap | 2026-12-16 | [earners/linea-0x9c87bb37.md](earners/linea-0x9c87bb37.md) |
-| 1.64 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x66d0bbcf.md](earners/bsc-0x66d0bbcf.md) |
-| 1.615089 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x479d2bfc.md](earners/optimism-0x479d2bfc.md) |
-| 1.6112 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x02a7b632.md](earners/bsc-0x02a7b632.md) |
-| 1.5976 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc153c9e2.md](earners/bsc-0xc153c9e2.md) |
-| 1.5902 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/bsc-0xc76beff4.md](earners/bsc-0xc76beff4.md) |
-| 1.586379 | 1 | hyperevm | Aave 互換プールの liquidationCall | 2026-12-14 | [earners/hyperevm-0x10eba497.md](earners/hyperevm-0x10eba497.md) |
-| 1.5787 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd098dc86.md](earners/bsc-0xd098dc86.md) |
-| 1.5691 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/bsc-0x10ed43c7.md](earners/bsc-0x10ed43c7.md) |
-| 1.56 | 2 | bsc | selector 0x4b3499cb | 2026-12-14 | [earners/bsc-0x0a7832d7.md](earners/bsc-0x0a7832d7.md) |
-| 1.5393 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf8edf689.md](earners/bsc-0xf8edf689.md) |
-| 1.5199 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc1c71835.md](earners/bsc-0xc1c71835.md) |
-| 1.5034 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0xc7ad6773.md](earners/polygon-0xc7ad6773.md) |
-| 1.5032 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x773b4718.md](earners/bsc-0x773b4718.md) |
-| 1.4869 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x877af245.md](earners/bsc-0x877af245.md) |
-| 1.476 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xf873dfcd.md](earners/ethereum-0xf873dfcd.md) |
-| 1.4546 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc04ccc3e.md](earners/bsc-0xc04ccc3e.md) |
-| 1.4245 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8633a0ce.md](earners/bsc-0x8633a0ce.md) |
-| 1.4022 | 0 | fantom | bridged-asset-lag 型の Swap 送信者 | 2026-12-16 | [earners/fantom-0x734c6d8a.md](earners/fantom-0x734c6d8a.md) |
-| 1.3875 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xe67b8134.md](earners/arbitrum-0xe67b8134.md) |
-| 1.3794 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x22ca934e.md](earners/bsc-0x22ca934e.md) |
-| 1.3602 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x619696a3.md](earners/bsc-0x619696a3.md) |
-| 1.357 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-16 | [earners/ethereum-0xfe1dcc4d.md](earners/ethereum-0xfe1dcc4d.md) |
-| 1.3474 | 2 | avalanche | Swap tx の送信者トークン正味増減 | 2026-12-15 | [earners/avalanche-0x49e1bf43.md](earners/avalanche-0x49e1bf43.md) |
-| 1.336 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x9eb21190.md](earners/polygon-0x9eb21190.md) |
-| 1.32 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc2b15f7e.md](earners/bsc-0xc2b15f7e.md) |
-| 1.3143 | 1 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0x626c3668.md](earners/polygon-0x626c3668.md) |
-| 1.29 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x01135eb9.md](earners/bsc-0x01135eb9.md) |
-| 1.2839 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x8d9dea56.md](earners/bsc-0x8d9dea56.md) |
-| 1.2808 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x59eeb97b.md](earners/bsc-0x59eeb97b.md) |
-| 1.2799 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc6eb9edb.md](earners/bsc-0xc6eb9edb.md) |
-| 1.2771 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x1b6fb00d.md](earners/bsc-0x1b6fb00d.md) |
-| 1.273788 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x000960bc.md](earners/optimism-0x000960bc.md) |
-| 1.2654 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xc0b1ab7f.md](earners/bsc-0xc0b1ab7f.md) |
-| 1.2599 | 0 | soneium | DEX Swap 送信者 | 2026-12-15 | [earners/soneium-0x4804a2c8.md](earners/soneium-0x4804a2c8.md) |
-| 1.2597 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf6b96a34.md](earners/bsc-0xf6b96a34.md) |
-| 1.2485 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xee496831.md](earners/bsc-0xee496831.md) |
-| 1.2444 | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x7b4aab54.md](earners/optimism-0x7b4aab54.md) |
-| 1.2382 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x19a09cc9.md](earners/polygon-0x19a09cc9.md) |
-| 1.2329 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xaa601196.md](earners/bsc-0xaa601196.md) |
-| 1.2318 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x49ad1c97.md](earners/bsc-0x49ad1c97.md) |
-| 1.2274 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xca7ded7e.md](earners/bsc-0xca7ded7e.md) |
-| 1.2183 | 331 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xdc68c23f.md](earners/avalanche-0xdc68c23f.md) |
-| 1.2156 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x43cbba48.md](earners/bsc-0x43cbba48.md) |
-| 1.1965 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x95c36d48.md](earners/anubi-0x95c36d48.md) |
-| 1.1931 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdff3c85c.md](earners/bsc-0xdff3c85c.md) |
-| 1.1902 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0x677068fc.md](earners/celo-0x677068fc.md) |
-| 1.1857 | 1 | linea | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/linea-0x04bc3d6c.md](earners/linea-0x04bc3d6c.md) |
-| 1.185 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xffa2851c.md](earners/bsc-0xffa2851c.md) |
-| 1.1818 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/polygon-0xa58cebe8.md](earners/polygon-0xa58cebe8.md) |
-| 1.1628 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd88255f1.md](earners/bsc-0xd88255f1.md) |
-| 1.1623 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6c17d750.md](earners/bsc-0x6c17d750.md) |
-| 1.1613 | 43 | avalanche | LiquidateBorrow | 2026-12-15 | [earners/avalanche-0xfa0072d7.md](earners/avalanche-0xfa0072d7.md) |
-| 1.1564 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x59f6c466.md](earners/bsc-0x59f6c466.md) |
-| 1.1461 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0x41f7e905.md](earners/celo-0x41f7e905.md) |
-| 1.1382 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xdb0fa9fb.md](earners/sonic-0xdb0fa9fb.md) |
-| 1.119 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xaaa33330.md](earners/polygon-0xaaa33330.md) |
-| 1.11 | 1 | base | Uniswap v3 型のスワップ循環。同一 tx で3回以上スワップし、tx … | 2026-12-16 | [earners/base-0x5a70b608.md](earners/base-0x5a70b608.md) |
-| 1.1089 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7a169942.md](earners/bsc-0x7a169942.md) |
-| 1.1085 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf080995d.md](earners/bsc-0xf080995d.md) |
-| 1.0999 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5460ecf0.md](earners/bsc-0x5460ecf0.md) |
-| 1.0909 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/hyperliquid-0x000babe4.md](earners/hyperliquid-0x000babe4.md) |
-| 1.0816 | 96 | scroll | Swap ログ | 2026-12-15 | [earners/scroll-0xf22646d6.md](earners/scroll-0xf22646d6.md) |
-| 1.0568 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0x92db1604.md](earners/celo-0x92db1604.md) |
-| 1.0541 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x9452e56e.md](earners/bsc-0x9452e56e.md) |
-| 1.0468 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x604937c8.md](earners/bsc-0x604937c8.md) |
-| 1.0397 | 2 | linea | selector 0x617ba037 | 2026-12-15 | [earners/linea-0xf7888df0.md](earners/linea-0xf7888df0.md) |
-| 1.0315 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3249d8ea.md](earners/bsc-0x3249d8ea.md) |
-| 1.0209 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9d227bbc.md](earners/bsc-0x9d227bbc.md) |
-| 1.0132 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x78eec63e.md](earners/bsc-0x78eec63e.md) |
-| 1.0062 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x3c482919.md](earners/polygon-0x3c482919.md) |
-| 1.0014 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/arbitrum-0x09a99a9d.md](earners/arbitrum-0x09a99a9d.md) |
-| 0.9987 | 2 | polygon | thin-pool backrun: V2 Sync の 2.0% 以上の価格歪… | 2026-12-15 | [earners/polygon-0xb5e99e43.md](earners/polygon-0xb5e99e43.md) |
-| 0.9874 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x18f64337.md](earners/sonic-0x18f64337.md) |
-| 0.9858 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0656721c.md](earners/bsc-0x0656721c.md) |
-| 0.9832 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x3461a499.md](earners/sonic-0x3461a499.md) |
-| 0.9716 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-16 | [earners/ethereum-0x42a1b1b5.md](earners/ethereum-0x42a1b1b5.md) |
-| 0.9637 | 279 | optimism | bridged-asset thin-pool swap | 2026-12-18 | [earners/optimism-0xf621c9e6.md](earners/optimism-0xf621c9e6.md) |
-| 0.9533 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6126929e.md](earners/bsc-0x6126929e.md) |
-| 0.9528 | 1 | unichain | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/unichain-0x5e5a7f6d.md](earners/unichain-0x5e5a7f6d.md) |
-| 0.9367 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x41b8ec3a.md](earners/bsc-0x41b8ec3a.md) |
-| 0.9299 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb4e8c832.md](earners/bsc-0xb4e8c832.md) |
-| 0.923 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xc61996dd.md](earners/ethereum-0xc61996dd.md) |
-| 0.9149 | 3 | bsc | selector 0xe1414aef | 2026-12-15 | [earners/bsc-0xdc60c88b.md](earners/bsc-0xdc60c88b.md) |
-| 0.9005 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x32b92504.md](earners/bsc-0x32b92504.md) |
-| 0.8958 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x2e5fc6c6.md](earners/polygon-0x2e5fc6c6.md) |
-| 0.8949 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0x2603253e.md](earners/celo-0x2603253e.md) |
-| 0.8863 | 2 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0xf62b10b2.md](earners/arbitrum-0xf62b10b2.md) |
-| 0.8817 | 68 | optimism | bridged-asset thin-pool swap | 2026-12-16 | [earners/optimism-0x4a753e9c.md](earners/optimism-0x4a753e9c.md) |
-| 0.8751 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x8529d898.md](earners/anubi-0x8529d898.md) |
-| 0.8722 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6b8767d8.md](earners/bsc-0x6b8767d8.md) |
-| 0.8666 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0x87a3a3f5.md](earners/celo-0x87a3a3f5.md) |
-| 0.8658 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x363f0d41.md](earners/bsc-0x363f0d41.md) |
-| 0.8458 | 2 | base | selector 0xbae2edd3 | 2026-12-15 | [earners/base-0x2192bc3b.md](earners/base-0x2192bc3b.md) |
-| 0.83 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xaae28f3a.md](earners/bsc-0xaae28f3a.md) |
-| 0.8223 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3a2555ea.md](earners/bsc-0x3a2555ea.md) |
-| 0.8058 | 580 | optimism | Swap tx の送信者トークン正味増減 | 2026-12-15 | [earners/optimism-0x31019d5d.md](earners/optimism-0x31019d5d.md) |
-| 0.785 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3eb07207.md](earners/bsc-0x3eb07207.md) |
-| 0.7782 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xc1e604d1.md](earners/bsc-0xc1e604d1.md) |
-| 0.769296 | 1 | bsc | block-walk: 同じ送信者が両側フローでプラスの取引を繰り返す | 2026-12-14 | [earners/bsc-0x45ae8bc6.md](earners/bsc-0x45ae8bc6.md) |
-| 0.7419 | 2 | polygon | thin-pool backrun: V2 Sync の 2.0% 以上の価格歪… | 2026-12-15 | [earners/polygon-0xdcbc90de.md](earners/polygon-0xdcbc90de.md) |
-| 0.7395 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x05b1f86f.md](earners/bsc-0x05b1f86f.md) |
-| 0.7389 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbcee3bb6.md](earners/bsc-0xbcee3bb6.md) |
-| 0.7319 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8dd6e7b7.md](earners/bsc-0x8dd6e7b7.md) |
-| 0.7293 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xf26c1a54.md](earners/polygon-0xf26c1a54.md) |
-| 0.7288 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x704f6865.md](earners/bsc-0x704f6865.md) |
-| 0.7277 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x08ad80f5.md](earners/bsc-0x08ad80f5.md) |
-| 0.726 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x389a8f16.md](earners/bsc-0x389a8f16.md) |
-| 0.7142 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x10b76c1f.md](earners/bsc-0x10b76c1f.md) |
-| 0.71 | 1 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/avalanche-0x350945b3.md](earners/avalanche-0x350945b3.md) |
-| 0.71 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x93395b3b.md](earners/bsc-0x93395b3b.md) |
-| 0.7031 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x80792826.md](earners/bsc-0x80792826.md) |
-| 0.6974 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x8e062181.md](earners/bsc-0x8e062181.md) |
-| 0.6932 | 3 | optimism | bridged-asset thin-pool swap | 2026-12-16 | [earners/optimism-0xf5c29931.md](earners/optimism-0xf5c29931.md) |
-| 0.6879 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x329ca263.md](earners/bsc-0x329ca263.md) |
-| 0.6861 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8a604e3f.md](earners/bsc-0x8a604e3f.md) |
-| 0.6824 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7a54ceba.md](earners/bsc-0x7a54ceba.md) |
-| 0.6796 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe0028e9d.md](earners/bsc-0xe0028e9d.md) |
-| 0.6708 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9fbc734e.md](earners/bsc-0x9fbc734e.md) |
-| 0.6639 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xafd9c4ad.md](earners/bsc-0xafd9c4ad.md) |
-| 0.6545 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x04487536.md](earners/bsc-0x04487536.md) |
-| 0.654 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x093e2b48.md](earners/bsc-0x093e2b48.md) |
+| 5.04002e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x944dcc08.md](earners/arbitrum-0x944dcc08.md) |
+| 3.78388e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x0fdcc496.md](earners/arbitrum-0x0fdcc496.md) |
+| 2.44702e+06（要確認：桁違い） | 864 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x1e326b2d.md](earners/arbitrum-0x1e326b2d.md) |
+| 1.98557e+06（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xdc7602e4.md](earners/optimism-0xdc7602e4.md) |
+| 1.92965e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xaaefb6d0.md](earners/arbitrum-0xaaefb6d0.md) |
+| 1.33696e+06（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x9a0d3b33.md](earners/arbitrum-0x9a0d3b33.md) |
+| 1.26669e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xed7bd782.md](earners/arbitrum-0xed7bd782.md) |
+| 1.1747e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x17fc3813.md](earners/arbitrum-0x17fc3813.md) |
+| 1.08828e+06（要確認：桁違い） | 1152 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xd0d08887.md](earners/arbitrum-0xd0d08887.md) |
+| 1.04713e+06（要確認：桁違い） | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3c25b205.md](earners/bsc-0x3c25b205.md) |
+| 973797（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0xf70da978.md](earners/linea-0xf70da978.md) |
+| 920670（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x86bf65cb.md](earners/arbitrum-0x86bf65cb.md) |
+| 832157（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xb08c0c66.md](earners/arbitrum-0xb08c0c66.md) |
+| 791033（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xaaeb8818.md](earners/arbitrum-0xaaeb8818.md) |
+| 758195（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x6d28addc.md](earners/base-0x6d28addc.md) |
+| 757723（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xbae2bffe.md](earners/base-0xbae2bffe.md) |
+| 753261（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xd0a987d4.md](earners/base-0xd0a987d4.md) |
+| 706067（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x04963005.md](earners/arbitrum-0x04963005.md) |
+| 660663（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x7a668338.md](earners/arbitrum-0x7a668338.md) |
+| 636635（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x05b7a0d2.md](earners/arbitrum-0x05b7a0d2.md) |
+| 615189（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xfbbf949f.md](earners/arbitrum-0xfbbf949f.md) |
+| 612781（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x9d7ef377.md](earners/arbitrum-0x9d7ef377.md) |
+| 605808（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x1491e10b.md](earners/arbitrum-0x1491e10b.md) |
+| 594243（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x4302b02a.md](earners/arbitrum-0x4302b02a.md) |
+| 581654（要確認：桁違い） | 32327 | unichain | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/unichain-0x66c236c5.md](earners/unichain-0x66c236c5.md) |
+| 578100（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x2ba24e0c.md](earners/optimism-0x2ba24e0c.md) |
+| 573291（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x6c8a6097.md](earners/arbitrum-0x6c8a6097.md) |
+| 565120（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x92fe7df3.md](earners/arbitrum-0x92fe7df3.md) |
+| 563712（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x469dab51.md](earners/arbitrum-0x469dab51.md) |
+| 562775（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xcc50f79e.md](earners/arbitrum-0xcc50f79e.md) |
+| 544711（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x94c57b25.md](earners/optimism-0x94c57b25.md) |
+| 515483（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xe71bc05b.md](earners/arbitrum-0xe71bc05b.md) |
+| 479840（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x92992d33.md](earners/arbitrum-0x92992d33.md) |
+| 477277（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x6edd4e99.md](earners/arbitrum-0x6edd4e99.md) |
+| 471702（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x21c47776.md](earners/arbitrum-0x21c47776.md) |
+| 458851（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xd37591e8.md](earners/arbitrum-0xd37591e8.md) |
+| 434164（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xc4e79789.md](earners/base-0xc4e79789.md) |
+| 423412（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x20184a59.md](earners/arbitrum-0x20184a59.md) |
+| 410891（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x8b5c3b47.md](earners/arbitrum-0x8b5c3b47.md) |
+| 409867（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xff53f806.md](earners/arbitrum-0xff53f806.md) |
+| 407092（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x7b3dd65a.md](earners/arbitrum-0x7b3dd65a.md) |
+| 391878（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x49fc616e.md](earners/arbitrum-0x49fc616e.md) |
+| 387453（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xbc87ebf7.md](earners/arbitrum-0xbc87ebf7.md) |
+| 387149（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x60a00a88.md](earners/base-0x60a00a88.md) |
+| 385315（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xb2bef54b.md](earners/arbitrum-0xb2bef54b.md) |
+| 383882（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xf421f1a3.md](earners/arbitrum-0xf421f1a3.md) |
+| 354796（要確認：桁違い） | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0x2f5eb3f3.md](earners/ink-0x2f5eb3f3.md) |
+| 351858（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x06cf280c.md](earners/arbitrum-0x06cf280c.md) |
+| 347746（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xd118aa7a.md](earners/arbitrum-0xd118aa7a.md) |
+| 347509（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x4656e735.md](earners/arbitrum-0x4656e735.md) |
+| 327212（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x15b102f6.md](earners/arbitrum-0x15b102f6.md) |
+| 322747（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x975227fc.md](earners/arbitrum-0x975227fc.md) |
+| 319274（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x38d9835b.md](earners/arbitrum-0x38d9835b.md) |
+| 314398（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x828198a3.md](earners/base-0x828198a3.md) |
+| 296283（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xea23e902.md](earners/base-0xea23e902.md) |
+| 288700（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x4a29e62b.md](earners/arbitrum-0x4a29e62b.md) |
+| 287444（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x056485d1.md](earners/arbitrum-0x056485d1.md) |
+| 284627（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x954cbe65.md](earners/arbitrum-0x954cbe65.md) |
+| 284581（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x934150d3.md](earners/arbitrum-0x934150d3.md) |
+| 275538（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xfd0ccf8d.md](earners/arbitrum-0xfd0ccf8d.md) |
+| 275358（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xea767db0.md](earners/arbitrum-0xea767db0.md) |
+| 270944（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xb4de4a40.md](earners/arbitrum-0xb4de4a40.md) |
+| 264719（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xffd5664a.md](earners/optimism-0xffd5664a.md) |
+| 262741（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x9394f7ec.md](earners/arbitrum-0x9394f7ec.md) |
+| 261035（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x84e6c358.md](earners/arbitrum-0x84e6c358.md) |
+| 257799（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xad2215c5.md](earners/arbitrum-0xad2215c5.md) |
+| 255473（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x225ebe02.md](earners/arbitrum-0x225ebe02.md) |
+| 252677（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xc7f5b85b.md](earners/arbitrum-0xc7f5b85b.md) |
+| 251342（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x7423532b.md](earners/arbitrum-0x7423532b.md) |
+| 243445（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x7bb4b180.md](earners/arbitrum-0x7bb4b180.md) |
+| 242134（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x8fd25623.md](earners/arbitrum-0x8fd25623.md) |
+| 235479（要確認：桁違い） | 864 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x46619117.md](earners/optimism-0x46619117.md) |
+| 231884（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x000fbd1e.md](earners/arbitrum-0x000fbd1e.md) |
+| 230711（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x7d0afd90.md](earners/arbitrum-0x7d0afd90.md) |
+| 229963（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xdecade4f.md](earners/optimism-0xdecade4f.md) |
+| 217795（要確認：桁違い） | 1 | avalanche | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/avalanche-0x2356f9d1.md](earners/avalanche-0x2356f9d1.md) |
+| 206784（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x33f714f4.md](earners/arbitrum-0x33f714f4.md) |
+| 201866（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x55224f18.md](earners/arbitrum-0x55224f18.md) |
+| 198651（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x0583bdf7.md](earners/arbitrum-0x0583bdf7.md) |
+| 193259（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x3bfae26d.md](earners/arbitrum-0x3bfae26d.md) |
+| 190577（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x34c3b3d8.md](earners/arbitrum-0x34c3b3d8.md) |
+| 189874（要確認：桁違い） | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xd5acc829.md](earners/ethereum-0xd5acc829.md) |
+| 186755（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x25150518.md](earners/arbitrum-0x25150518.md) |
+| 171043（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x1d85eafb.md](earners/arbitrum-0x1d85eafb.md) |
+| 156423（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x0f25890c.md](earners/arbitrum-0x0f25890c.md) |
+| 151193（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xc7d62e8d.md](earners/arbitrum-0xc7d62e8d.md) |
+| 141949（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x3ae66a51.md](earners/base-0x3ae66a51.md) |
+| 136764（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0xf4c82820.md](earners/arbitrum-0xf4c82820.md) |
+| 134474（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x906f3a38.md](earners/arbitrum-0x906f3a38.md) |
+| 118534（要確認：桁違い） | 3 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0xca6f18fa.md](earners/optimism-0xca6f18fa.md) |
+| 114014（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x09d2571a.md](earners/arbitrum-0x09d2571a.md) |
+| 109360（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x894203d2.md](earners/arbitrum-0x894203d2.md) |
+| 101734（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x9568a788.md](earners/arbitrum-0x9568a788.md) |
+| 100301（要確認：桁違い） | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0x6bbd436d.md](earners/soneium-0x6bbd436d.md) |
+| 100234（要確認：桁違い） | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0xd6690bbe.md](earners/ink-0xd6690bbe.md) |
+| 92184.1（要確認：桁違い） | 1440 | ethereum | swap/arb 系 tx の呼び出し先トークン正味増減（receipt の T… | 2026-12-18 | [earners/ethereum-0x0000fdf3.md](earners/ethereum-0x0000fdf3.md) |
+| 90426.5（要確認：桁違い） | 2 | optimism | selector 0x048f6a9e（全取引の流し見で検出） | 2026-12-18 | [earners/optimism-0x9dbc3fec.md](earners/optimism-0x9dbc3fec.md) |
+| 71955.7（要確認：桁違い） | 1144 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0xa04317e2.md](earners/optimism-0xa04317e2.md) |
+| 69256.5（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x8dec0465.md](earners/optimism-0x8dec0465.md) |
+| 55585.1（要確認：桁違い） | 888 | ethereum | Uniswap V2/V3 Swap の recipient として反復スワップ… | 2026-12-18 | [earners/ethereum-0xd2666ef1.md](earners/ethereum-0xd2666ef1.md) |
+| 54724.5（要確認：桁違い） | 3 | base | selector 0x00000000（全取引の流し見で検出） | 2026-12-18 | [earners/base-0xd12571b4.md](earners/base-0xd12571b4.md) |
+| 50052.2（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x06791f53.md](earners/optimism-0x06791f53.md) |
+| 46015.5（要確認：桁違い） | 25920 | unichain | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/unichain-0x389ea624.md](earners/unichain-0x389ea624.md) |
+| 43641.1（要確認：桁違い） | 5 | base | selector 0xa54a672c（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x43aff689.md](earners/base-0x43aff689.md) |
+| 43199.8（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xcbc390b9.md](earners/optimism-0xcbc390b9.md) |
+| 41188.4（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x9f310162.md](earners/optimism-0x9f310162.md) |
+| 40427.4（要確認：桁違い） | 2 | base | selector 0x618861cc（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x71bf2b5d.md](earners/base-0x71bf2b5d.md) |
+| 39209（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x1b824b73.md](earners/optimism-0x1b824b73.md) |
+| 38001.3（要確認：桁違い） | 576 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xba46bceb.md](earners/optimism-0xba46bceb.md) |
+| 35727.2（要確認：桁違い） | 576 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xc5f6fe56.md](earners/optimism-0xc5f6fe56.md) |
+| 33618.5（要確認：桁違い） | 66 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x1f2f10d1.md](earners/ethereum-0x1f2f10d1.md) |
+| 30053.1（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x7c40c792.md](earners/optimism-0x7c40c792.md) |
+| 29874.3（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x1442511b.md](earners/optimism-0x1442511b.md) |
+| 28956.1（要確認：桁違い） | 21551 | unichain | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/unichain-0xc3d6e34a.md](earners/unichain-0xc3d6e34a.md) |
+| 28357.5（要確認：桁違い） | 0 | polygon | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/polygon-0xe66b1a6c.md](earners/polygon-0xe66b1a6c.md) |
+| 27999.8（要確認：桁違い） | 53878 | unichain | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/unichain-0x27c52abe.md](earners/unichain-0x27c52abe.md) |
+| 26600.6（要確認：桁違い） | 1914 | ethereum | Uniswap V2/V3 Swap の recipient として反復スワップ… | 2026-12-18 | [earners/ethereum-0x4313c378.md](earners/ethereum-0x4313c378.md) |
+| 25017.1（要確認：桁違い） | 4 | base | selector 0xa54a672c（全取引の流し見で検出） | 2026-12-18 | [earners/base-0xf51daaf0.md](earners/base-0xf51daaf0.md) |
+| 23502.5（要確認：桁違い） | 43 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-18 | [earners/sonic-0x324963c2.md](earners/sonic-0x324963c2.md) |
+| 23325.1（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x1e3073a1.md](earners/optimism-0x1e3073a1.md) |
+| 22971.7（要確認：桁違い） | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xe212c04f.md](earners/ethereum-0xe212c04f.md) |
+| 22248.4（要確認：桁違い） | 109 | ethereum | selector 0x3593564c（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x8bb88a3e.md](earners/ethereum-0x8bb88a3e.md) |
+| 19889.7（要確認：桁違い） | 180 | linea | repeat profitable sender (Swap V2/V3 / L… | 2026-12-18 | [earners/linea-0xb0306054.md](earners/linea-0xb0306054.md) |
+| 19408.6（要確認：桁違い） | 864 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xa1e24d3c.md](earners/optimism-0xa1e24d3c.md) |
+| 17848.5（要確認：桁違い） | 108 | ethereum | selector 0x3593564c（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0xc5cb8cbe.md](earners/ethereum-0xc5cb8cbe.md) |
+| 17817.2（要確認：桁違い） | 2 | base | selector 0x70c6cea8（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x3b358ff7.md](earners/base-0x3b358ff7.md) |
+| 17738.5（要確認：桁違い） | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0xc24bf616.md](earners/polygon-0xc24bf616.md) |
+| 15163.8（要確認：桁違い） | 3 | polygon | selector 0x6a761202（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0x1e646119.md](earners/polygon-0x1e646119.md) |
+| 15089.1（要確認：桁違い） | 3 | base | selector 0xa54a672c（全取引の流し見で検出） | 2026-12-18 | [earners/base-0xfda752e5.md](earners/base-0xfda752e5.md) |
+| 15045.8（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x78126dac.md](earners/optimism-0x78126dac.md) |
+| 14831.3（要確認：桁違い） | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x789c8a8c.md](earners/sonic-0x789c8a8c.md) |
+| 13803.1（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xb42833d6.md](earners/optimism-0xb42833d6.md) |
+| 13594.9（要確認：桁違い） | 4 | sonic | swap(selector 0x07ed2379) | 2026-12-18 | [earners/sonic-0x8485c883.md](earners/sonic-0x8485c883.md) |
+| 12666.1（要確認：桁違い） | 2 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xf70da978.md](earners/polygon-0xf70da978.md) |
+| 12044（要確認：桁違い） | 120 | sonic | repeat profitable sender (Swap V2/V3 / L… | 2026-12-18 | [earners/sonic-0xd0d08887.md](earners/sonic-0xd0d08887.md) |
+| 11169.2（要確認：桁違い） | 3 | bsc | selector 0xac9650d8（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x75655602.md](earners/bsc-0x75655602.md) |
+| 11025.6（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x77d06c9e.md](earners/avalanche-0x77d06c9e.md) |
+| 10618.3（要確認：桁違い） | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0xe82343a1.md](earners/optimism-0xe82343a1.md) |
+| 10032.7（要確認：桁違い） | 2 | polygon | selector 0x6a761202（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0xc9a27279.md](earners/polygon-0xc9a27279.md) |
+| 10000.5（要確認：桁違い） | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0x64528a28.md](earners/polygon-0x64528a28.md) |
+| 9475.35（要確認：桁違い） | 86 | avalanche | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/avalanche-0xbf930def.md](earners/avalanche-0xbf930def.md) |
+| 9416.25（要確認：桁違い） | 30 | ethereum | selector 0x00000000（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x5b43453f.md](earners/ethereum-0x5b43453f.md) |
+| 9342.37（要確認：桁違い） | 25 | ethereum | selector 0x3593564c（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0xe947edbd.md](earners/ethereum-0xe947edbd.md) |
+| 8226.91（要確認：桁違い） | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x27872ee8.md](earners/bsc-0x27872ee8.md) |
+| 8121.71（要確認：桁違い） | 1 | arbitrum | multi-hop DEX swap (Uniswap v3-style Swa… | 2026-12-18 | [earners/arbitrum-0xa23a2df1.md](earners/arbitrum-0xa23a2df1.md) |
+| 8097.79（要確認：桁違い） | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x0542d885.md](earners/avalanche-0x0542d885.md) |
+| 8042.6（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0x3e982097.md](earners/linea-0x3e982097.md) |
+| 7187.51（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/arbitrum-0x6aeb9196.md](earners/arbitrum-0x6aeb9196.md) |
+| 6574.08（要確認：桁違い） | 2 | avalanche | selector 0xac9650d8（全取引の流し見で検出） | 2026-12-18 | [earners/avalanche-0xc014d470.md](earners/avalanche-0xc014d470.md) |
+| 6341.45（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xdcd7ddf3.md](earners/optimism-0xdcd7ddf3.md) |
+| 5952.29（要確認：桁違い） | 660 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xb81414e4.md](earners/avalanche-0xb81414e4.md) |
+| 4985.06（要確認：桁違い） | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/base-0xcfc8e82e.md](earners/base-0xcfc8e82e.md) |
+| 4782.91（要確認：桁違い） | 2 | hyperevm | selector 0x591e36ca（全取引の流し見で検出） | 2026-12-18 | [earners/hyperevm-0x7cbdb1a0.md](earners/hyperevm-0x7cbdb1a0.md) |
+| 4682.73（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0x975d81ae.md](earners/linea-0x975d81ae.md) |
+| 4605.31（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xfd3b62b1.md](earners/avalanche-0xfd3b62b1.md) |
+| 4598.9（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0xc4ef1525.md](earners/linea-0xc4ef1525.md) |
+| 4572.06（要確認：桁違い） | 193 | ethereum | selector 0x771d503f（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x9eb9e9b2.md](earners/ethereum-0x9eb9e9b2.md) |
+| 4551.34（要確認：桁違い） | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x48175759.md](earners/unichain-0x48175759.md) |
+| 4524.71（要確認：桁違い） | 148 | bsc | selector 0x8f638338（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x1b588137.md](earners/bsc-0x1b588137.md) |
+| 4524.16（要確認：桁違い） | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0x3795acf0.md](earners/linea-0x3795acf0.md) |
+| 4455.06（要確認：桁違い） | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xd9322e61.md](earners/ethereum-0xd9322e61.md) |
+| 4398.21（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x3326bd37.md](earners/optimism-0x3326bd37.md) |
+| 4356.46（要確認：桁違い） | 4 | base | selector 0x00000000（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x1dd9855a.md](earners/base-0x1dd9855a.md) |
+| 4261.51（要確認：桁違い） | 2 | base | selector 0x00000000（全取引の流し見で検出） | 2026-12-18 | [earners/base-0xc1419817.md](earners/base-0xc1419817.md) |
+| 4261.44（要確認：桁違い） | 175 | ethereum | selector 0x771d503f（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0xc8df1a59.md](earners/ethereum-0xc8df1a59.md) |
+| 4007.07（要確認：桁違い） | 8 | gnosis | selector 0xe3ead59e（全取引の流し見で検出） | 2026-12-18 | [earners/gnosis-0x5f886cb3.md](earners/gnosis-0x5f886cb3.md) |
+| 3887.92（要確認：桁違い） | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0x23a956e2.md](earners/ink-0x23a956e2.md) |
+| 3722.3（要確認：桁違い） | 3 | linea | multi-hop DEX swap（Swap ログ 7 件の tx）。利益＝t… | 2026-12-18 | [earners/linea-0x0b6f1c9f.md](earners/linea-0x0b6f1c9f.md) |
+| 3701.16（要確認：桁違い） | 77 | bsc | selector 0x90aa1d30（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x933d6342.md](earners/bsc-0x933d6342.md) |
+| 3688.37（要確認：桁違い） | 183 | ethereum | selector 0x771d503f（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0xdca063bd.md](earners/ethereum-0xdca063bd.md) |
+| 3610.49（要確認：桁違い） | 0 | polygon | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/polygon-0xce864107.md](earners/polygon-0xce864107.md) |
+| 3545.88（要確認：桁違い） | 588 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xcf4a86b7.md](earners/avalanche-0xcf4a86b7.md) |
+| 3482.26（要確認：桁違い） | 2 | base | selector 0xa54a672c（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x8508d1a0.md](earners/base-0x8508d1a0.md) |
+| 3464.79（要確認：桁違い） | 162 | bsc | selector 0x8f638338（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x2f6c5598.md](earners/bsc-0x2f6c5598.md) |
+| 3414.85（要確認：桁違い） | 95 | bsc | selector 0x67656e33（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xbd14d2a8.md](earners/bsc-0xbd14d2a8.md) |
+| 3277.27（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xd58b4b70.md](earners/avalanche-0xd58b4b70.md) |
+| 3268.42（要確認：桁違い） | 88 | bsc | selector 0x90aa1d30（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xf906bb98.md](earners/bsc-0xf906bb98.md) |
+| 3263.6（要確認：桁違い） | 87 | bsc | selector 0x90aa1d30（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x302c04fb.md](earners/bsc-0x302c04fb.md) |
+| 3063.61（要確認：桁違い） | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x9293f984.md](earners/avalanche-0x9293f984.md) |
+| 3035.86（要確認：桁違い） | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0x5e4f38b1.md](earners/ink-0x5e4f38b1.md) |
+| 3033.04（要確認：桁違い） | 46 | bsc | selector 0xead6f976（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xabd63841.md](earners/bsc-0xabd63841.md) |
+| 3007.91（要確認：桁違い） | 2 | bsc | selector 0xdd46508f（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x5594115b.md](earners/bsc-0x5594115b.md) |
+| 2726.9（要確認：桁違い） | 12 | polygon | selector 0x4c6946b8（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0x80556d63.md](earners/polygon-0x80556d63.md) |
+| 2679.64（要確認：桁違い） | 84 | bsc | selector 0xf1ae9ccd（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xaab63abd.md](earners/bsc-0xaab63abd.md) |
+| 2640.89（要確認：桁違い） | 104 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x0c8c5891.md](earners/ethereum-0x0c8c5891.md) |
+| 2626.3（要確認：桁違い） | 11 | ethereum | selector 0x69328dec（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x9db87d30.md](earners/ethereum-0x9db87d30.md) |
+| 2604.81（要確認：桁違い） | 92 | bsc | selector 0x67656e33（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xe7cd22dd.md](earners/bsc-0xe7cd22dd.md) |
+| 2596.06（要確認：桁違い） | 15 | ethereum | selector 0x69328dec（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x4273e465.md](earners/ethereum-0x4273e465.md) |
+| 2565.37（要確認：桁違い） | 2 | base | selector 0x3593564c（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x27ffbba0.md](earners/base-0x27ffbba0.md) |
+| 2542.6（要確認：桁違い） | 2 | ethereum | selector 0x01b3fe26（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x930b88a5.md](earners/ethereum-0x930b88a5.md) |
+| 2479.35（要確認：桁違い） | 81 | bsc | selector 0x9f46d8a1（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x359a0d96.md](earners/bsc-0x359a0d96.md) |
+| 2355.12（要確認：桁違い） | 323 | bsc | selector 0x0dac3134（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x0a0f9f7b.md](earners/bsc-0x0a0f9f7b.md) |
+| 2293.13（要確認：桁違い） | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x777000aa.md](earners/avalanche-0x777000aa.md) |
+| 2268.67（要確認：桁違い） | 370 | bsc | selector 0x0dac3134（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x60e21514.md](earners/bsc-0x60e21514.md) |
+| 2184.81（要確認：桁違い） | 2 | base | selector 0x618861cc（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x8e8dfee5.md](earners/base-0x8e8dfee5.md) |
+| 2169.9（要確認：桁違い） | 8 | ethereum | selector 0x00000008（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x3148406e.md](earners/ethereum-0x3148406e.md) |
+| 2169.1（要確認：桁違い） | 7 | ethereum | selector 0x00000008（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0xadde5299.md](earners/ethereum-0xadde5299.md) |
+| 2131.71（要確認：桁違い） | 29 | bsc | selector 0x9f46d8a1（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xa8ae7402.md](earners/bsc-0xa8ae7402.md) |
+| 2104.51（要確認：桁違い） | 4 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xe75ce336.md](earners/ethereum-0xe75ce336.md) |
+| 2066.55（要確認：桁違い） | 3 | ethereum | selector 0x8d7ef9bb（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x454284bf.md](earners/ethereum-0x454284bf.md) |
+| 2050.21（要確認：桁違い） | 13 | ethereum | selector 0x69328dec（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0xc3aa3a56.md](earners/ethereum-0xc3aa3a56.md) |
+| 2047.92（要確認：桁違い） | 10 | ethereum | selector 0x0c307f76（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x430babb8.md](earners/ethereum-0x430babb8.md) |
+| 2022.7（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x028935c3.md](earners/optimism-0x028935c3.md) |
+| 2011.6（要確認：桁違い） | 2 | polygon | selector 0x23b872dd（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0x166716c2.md](earners/polygon-0x166716c2.md) |
+| 1992.05（要確認：桁違い） | 1507 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0x98374401.md](earners/optimism-0x98374401.md) |
+| 1990.84（要確認：桁違い） | 6 | base | selector 0xf7fbf03c（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x190d2134.md](earners/base-0x190d2134.md) |
+| 1970.4（要確認：桁違い） | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0xee48400c.md](earners/ink-0xee48400c.md) |
+| 1945.27（要確認：桁違い） | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0x471145d4.md](earners/polygon-0x471145d4.md) |
+| 1921.31（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x63550db0.md](earners/ethereum-0x63550db0.md) |
+| 1893.15（要確認：桁違い） | 23 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x86334a6c.md](earners/ethereum-0x86334a6c.md) |
+| 1863.23（要確認：桁違い） | 0 | fantom | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/fantom-0xc5999b11.md](earners/fantom-0xc5999b11.md) |
+| 1798.55（要確認：桁違い） | 4 | bsc | selector 0x45776f31（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xc75afced.md](earners/bsc-0xc75afced.md) |
+| 1732.86（要確認：桁違い） | 51 | fraxtal | selector 0x38ed1739（全取引の流し見で検出） | 2026-12-18 | [earners/fraxtal-0x9008ea4c.md](earners/fraxtal-0x9008ea4c.md) |
+| 1707.55（要確認：桁違い） | 38 | bsc | selector 0xead6f976（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xd3b9ed67.md](earners/bsc-0xd3b9ed67.md) |
+| 1692.17（要確認：桁違い） | 4 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x3f6f55e8.md](earners/ethereum-0x3f6f55e8.md) |
+| 1675.77（要確認：桁違い） | 2 | arbitrum | multi-hop DEX swap (Uniswap v3-style Swa… | 2026-12-18 | [earners/arbitrum-0xd7cca20c.md](earners/arbitrum-0xd7cca20c.md) |
+| 1643.77（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xa34e46d7.md](earners/ethereum-0xa34e46d7.md) |
+| 1627.73（要確認：桁違い） | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0x089a7f1c.md](earners/ink-0x089a7f1c.md) |
+| 1604.28（要確認：桁違い） | 48 | ethereum | selector 0x38ed1739（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0xd059075b.md](earners/ethereum-0xd059075b.md) |
+| 1588.07（要確認：桁違い） | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x777000d1.md](earners/avalanche-0x777000d1.md) |
+| 1564.55（要確認：桁違い） | 7 | ethereum | selector 0xa41e223e（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0x92354888.md](earners/ethereum-0x92354888.md) |
+| 1506.38（要確認：桁違い） | 13 | ethereum | selector 0xcf15df9e（全取引の流し見で検出） | 2026-12-18 | [earners/ethereum-0xb18ee231.md](earners/ethereum-0xb18ee231.md) |
+| 1496.98（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xd1c9ac6d.md](earners/avalanche-0xd1c9ac6d.md) |
+| 1469.72（要確認：桁違い） | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0x3f39c142.md](earners/polygon-0x3f39c142.md) |
+| 1438.37（要確認：桁違い） | 7 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x5283f336.md](earners/ethereum-0x5283f336.md) |
+| 1399.24（要確認：桁違い） | 2 | polygon | selector 0x6a761202（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0x699d811f.md](earners/polygon-0x699d811f.md) |
+| 1333.72（要確認：桁違い） | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0xafbf43be.md](earners/polygon-0xafbf43be.md) |
+| 1255.23（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xe0d8912f.md](earners/ethereum-0xe0d8912f.md) |
+| 1247.03（要確認：桁違い） | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0x0d7c28f2.md](earners/polygon-0x0d7c28f2.md) |
+| 1209.79（要確認：桁違い） | 12903 | unichain | Swap tx の送信者トークン正味増減（receipt の Transfer … | 2026-12-18 | [earners/unichain-0xb6b0b55a.md](earners/unichain-0xb6b0b55a.md) |
+| 1207.01（要確認：桁違い） | 12 | bsc | selector 0x795338bf（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xfe49c355.md](earners/bsc-0xfe49c355.md) |
+| 1200.57（要確認：桁違い） | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x8a46165d.md](earners/base-0x8a46165d.md) |
+| 1191.79（要確認：桁違い） | 81 | bsc | selector 0x10ee3cb7（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x2cdc56c6.md](earners/bsc-0x2cdc56c6.md) |
+| 1190.74（要確認：桁違い） | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xa8e0c04f.md](earners/polygon-0xa8e0c04f.md) |
+| 1168.48（要確認：桁違い） | 7 | polygon | selector 0xd9f0f7f5（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0x70323141.md](earners/polygon-0x70323141.md) |
+| 1133.99（要確認：桁違い） | 32 | bsc | selector 0x17ee14d7（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x7c2212f3.md](earners/bsc-0x7c2212f3.md) |
+| 1093.3（要確認：桁違い） | 4 | base | selector 0x3593564c（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x1d548c6d.md](earners/base-0x1d548c6d.md) |
+| 1090.85（要確認：桁違い） | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xdab6e910.md](earners/avalanche-0xdab6e910.md) |
+| 1052.96（要確認：桁違い） | 15 | bsc | selector 0x10a43e90（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xd4a42cde.md](earners/bsc-0xd4a42cde.md) |
+| 1047.11（要確認：桁違い） | 25 | bsc | selector 0x9f46d8a1（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x3145f609.md](earners/bsc-0x3145f609.md) |
+| 1044.18（要確認：桁違い） | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0x437e227c.md](earners/polygon-0x437e227c.md) |
+| 1008.04（要確認：桁違い） | 120 | unichain | repeat profitable sender (Swap V2/V3 / L… | 2026-12-18 | [earners/unichain-0xbd345f35.md](earners/unichain-0xbd345f35.md) |
+| 968.089 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x45e9b049.md](earners/ethereum-0x45e9b049.md) |
+| 952.65 | 2 | base | selector 0x3593564c（全取引の流し見で検出） | 2026-12-18 | [earners/base-0x03eac601.md](earners/base-0x03eac601.md) |
+| 932.175 | 1 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-18 | [earners/sonic-0x0b3abe70.md](earners/sonic-0x0b3abe70.md) |
+| 904.625 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0x676f82d0.md](earners/polygon-0x676f82d0.md) |
+| 842.457 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x7a8cd5c4.md](earners/base-0x7a8cd5c4.md) |
+| 824.834 | 4 | arb-nova | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arb-nova-0xbd955e29.md](earners/arb-nova-0xbd955e29.md) |
+| 821.5 | 3 | polygon | selector 0x6a761202（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0x38060431.md](earners/polygon-0x38060431.md) |
+| 819.24 | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0x2bf34d51.md](earners/linea-0x2bf34d51.md) |
+| 781.209 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0x25eb1a34.md](earners/eni-0x25eb1a34.md) |
+| 780.663 | 2 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0xa791b1db.md](earners/eni-0xa791b1db.md) |
+| 778.611 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arc-0xa94ae34f.md](earners/arc-0xa94ae34f.md) |
+| 768.898 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xd70cb676.md](earners/ethereum-0xd70cb676.md) |
+| 765.835 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xb5f4aff3.md](earners/avalanche-0xb5f4aff3.md) |
+| 763.318 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x2da64d78.md](earners/anubi-0x2da64d78.md) |
+| 731.35 | 2 | bsc | selector 0x500bd435（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xf54c1e36.md](earners/bsc-0xf54c1e36.md) |
+| 711.631 | 5 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x5ec72d01.md](earners/ethereum-0x5ec72d01.md) |
+| 703.591 | 1 | arb-nova | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arb-nova-0x6a01dd8e.md](earners/arb-nova-0x6a01dd8e.md) |
+| 696.268 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xba412d8b.md](earners/ethereum-0xba412d8b.md) |
+| 688.503 | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0xca6868f1.md](earners/linea-0xca6868f1.md) |
+| 673.154 | 0 | polygon | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/polygon-0x5c127f90.md](earners/polygon-0x5c127f90.md) |
+| 673.151 | 0 | polygon | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/polygon-0x200cc7c6.md](earners/polygon-0x200cc7c6.md) |
+| 671.741 | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0xaa23f0ee.md](earners/soneium-0xaa23f0ee.md) |
+| 661.164 | 1788 | ethereum | Uniswap V2/V3 Swap の recipient として反復スワップ… | 2026-12-18 | [earners/ethereum-0x51c72848.md](earners/ethereum-0x51c72848.md) |
+| 628.721 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x304ac6fc.md](earners/anubi-0x304ac6fc.md) |
+| 600.157 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x7fddbfaa.md](earners/avalanche-0x7fddbfaa.md) |
+| 581.637 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0x1e96eba8.md](earners/polygon-0x1e96eba8.md) |
+| 574.303 | 1 | celo | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/celo-0x4eab0434.md](earners/celo-0x4eab0434.md) |
+| 563.551 | 293 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x777000d9.md](earners/avalanche-0x777000d9.md) |
+| 557.739 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0xb37ba468.md](earners/optimism-0xb37ba468.md) |
+| 541.565 | 5 | linea | DEX swap（Swap ログ複数）を同一 tx で実行。利益＝USDC/US… | 2026-12-18 | [earners/linea-0xffffc97b.md](earners/linea-0xffffc97b.md) |
+| 530.379 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xed8f7622.md](earners/ethereum-0xed8f7622.md) |
+| 521.856 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0xa2b0d1c7.md](earners/eni-0xa2b0d1c7.md) |
+| 510.432 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x4502810f.md](earners/ethereum-0x4502810f.md) |
+| 501.608 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xb7510482.md](earners/anubi-0xb7510482.md) |
+| 499.71 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x0000006c.md](earners/ethereum-0x0000006c.md) |
+| 494.915 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arc-0xa8965966.md](earners/arc-0xa8965966.md) |
+| 464.652 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0xb77a122a.md](earners/polygon-0xb77a122a.md) |
+| 459.734 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xd02df3c8.md](earners/ethereum-0xd02df3c8.md) |
+| 459.529 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x08c730ab.md](earners/avalanche-0x08c730ab.md) |
+| 439.499 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xdc0773a6.md](earners/sonic-0xdc0773a6.md) |
+| 437.075 | 0 | plasma | bridged-asset-lag: mint されたブリッジ資産を含む Swa… | 2026-12-18 | [earners/plasma-0xeeadfa14.md](earners/plasma-0xeeadfa14.md) |
+| 425.176 | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0xdcd0abd3.md](earners/linea-0xdcd0abd3.md) |
+| 417.109 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x4752b435.md](earners/arbitrum-0x4752b435.md) |
+| 412.654 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x4337cc34.md](earners/base-0x4337cc34.md) |
+| 410.147 | 332 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xdcfb2055.md](earners/avalanche-0xdcfb2055.md) |
+| 407.566 | 2 | rbn | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rbn-0x8c32e101.md](earners/rbn-0x8c32e101.md) |
+| 404.18 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0xdd49f084.md](earners/base-0xdd49f084.md) |
+| 388.729 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x466a3820.md](earners/base-0x466a3820.md) |
+| 379.481 | 301 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xbe254bf0.md](earners/avalanche-0xbe254bf0.md) |
+| 371.354 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xbdbebd58.md](earners/base-0xbdbebd58.md) |
+| 355.461 | 1 | aurora | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/aurora-0x7003ce26.md](earners/aurora-0x7003ce26.md) |
+| 354.743 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xdf62a233.md](earners/ethereum-0xdf62a233.md) |
+| 347.122 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x23cf3a03.md](earners/ethereum-0x23cf3a03.md) |
+| 346.174 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xec5b2b40.md](earners/base-0xec5b2b40.md) |
+| 343.293 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x23617e59.md](earners/ethereum-0x23617e59.md) |
+| 337.84 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x3436cd8a.md](earners/avalanche-0x3436cd8a.md) |
+| 336.854 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0x36d2572e.md](earners/ethereum-0x36d2572e.md) |
+| 331.087 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xaff2dafc.md](earners/ethereum-0xaff2dafc.md) |
+| 330.612 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xb2da8a3a.md](earners/base-0xb2da8a3a.md) |
+| 329.497 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x4b5c33c3.md](earners/base-0x4b5c33c3.md) |
+| 328.313 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/arbitrum-0xd12810b1.md](earners/arbitrum-0xd12810b1.md) |
+| 320.361 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x88cc0800.md](earners/ethereum-0x88cc0800.md) |
+| 314.956 | 3 | sonic | swap(selector 0x96318b95) | 2026-12-18 | [earners/sonic-0x96d9fae5.md](earners/sonic-0x96d9fae5.md) |
+| 313.908 | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0xa4e5fcc5.md](earners/soneium-0xa4e5fcc5.md) |
+| 309.457 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xe961ee18.md](earners/base-0xe961ee18.md) |
+| 309.369 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x34327028.md](earners/sonic-0x34327028.md) |
+| 307.617 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x59d08820.md](earners/base-0x59d08820.md) |
+| 303.472 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x0f0067cd.md](earners/unichain-0x0f0067cd.md) |
+| 295.962 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x2da12089.md](earners/base-0x2da12089.md) |
+| 295.512 | 283 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xd312427b.md](earners/avalanche-0xd312427b.md) |
+| 293.928 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x6bed325f.md](earners/ethereum-0x6bed325f.md) |
+| 289.335 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/base-0xef5d0c66.md](earners/base-0xef5d0c66.md) |
+| 288.685 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x7ba46b67.md](earners/unichain-0x7ba46b67.md) |
+| 281.969 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xedba62eb.md](earners/avalanche-0xedba62eb.md) |
+| 268.203 | 4 | unichain | multi-hop DEX swap（Swap ログ 6 件の tx）。利益＝t… | 2026-12-18 | [earners/unichain-0x962e81ef.md](earners/unichain-0x962e81ef.md) |
+| 266.777 | 2 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/manta-0x8b5f9a99.md](earners/manta-0x8b5f9a99.md) |
+| 264.356 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x63d96d42.md](earners/base-0x63d96d42.md) |
+| 263.285 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x8b40824a.md](earners/anubi-0x8b40824a.md) |
+| 263.214 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0xde50f385.md](earners/polygon-0xde50f385.md) |
+| 262.877 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x68b85f9d.md](earners/optimism-0x68b85f9d.md) |
+| 262.012 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xfbdbea68.md](earners/anubi-0xfbdbea68.md) |
+| 258.467 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xa444caf0.md](earners/ethereum-0xa444caf0.md) |
+| 258.331 | 10 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x45a490cc.md](earners/ethereum-0x45a490cc.md) |
+| 256.157 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xae3950cd.md](earners/ethereum-0xae3950cd.md) |
+| 248.395 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xc9bc5cab.md](earners/arbitrum-0xc9bc5cab.md) |
+| 247.931 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arc-0xb143f6ca.md](earners/arc-0xb143f6ca.md) |
+| 247.349 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x028323a2.md](earners/ethereum-0x028323a2.md) |
+| 241.137 | 1 | celo | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/celo-0x73f04362.md](earners/celo-0x73f04362.md) |
+| 239.713 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x8dd3a196.md](earners/optimism-0x8dd3a196.md) |
+| 238.592 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x2dce2a77.md](earners/avalanche-0x2dce2a77.md) |
+| 230.093 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0x97306d63.md](earners/ethereum-0x97306d63.md) |
+| 226.788 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xa9f19440.md](earners/anubi-0xa9f19440.md) |
+| 217.125 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xe75834ee.md](earners/avalanche-0xe75834ee.md) |
+| 215.974 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x61a71b8e.md](earners/ethereum-0x61a71b8e.md) |
+| 215.168 | 120 | base | two-sided ERC20 純増 − 実測ガス（片側・システム・大型は除外） | 2026-12-18 | [earners/base-0xed7404ac.md](earners/base-0xed7404ac.md) |
+| 206.022 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x3e70127b.md](earners/base-0x3e70127b.md) |
+| 204.7 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0xa4507a8a.md](earners/eni-0xa4507a8a.md) |
+| 204.605 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xccd8a643.md](earners/polygon-0xccd8a643.md) |
+| 203.068 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-18 | [earners/optimism-0x148c1ea8.md](earners/optimism-0x148c1ea8.md) |
+| 202.038 | 1 | arb-nova | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arb-nova-0x60169f50.md](earners/arb-nova-0x60169f50.md) |
+| 200.167 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-18 | [earners/polygon-0x36025e75.md](earners/polygon-0x36025e75.md) |
+| 200.011 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arc-0x92981792.md](earners/arc-0x92981792.md) |
+| 199.698 | 1 | morph | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/morph-0xc683fea8.md](earners/morph-0xc683fea8.md) |
+| 199.363 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x8d47ba07.md](earners/base-0x8d47ba07.md) |
+| 196.995 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x830cfbc9.md](earners/sonic-0x830cfbc9.md) |
+| 196.409 | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0xaba2d7ae.md](earners/soneium-0xaba2d7ae.md) |
+| 192.423 | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0xb6291676.md](earners/soneium-0xb6291676.md) |
+| 191.888 | 325 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x6da982a4.md](earners/avalanche-0x6da982a4.md) |
+| 189.363 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0x19d999c0.md](earners/polygon-0x19d999c0.md) |
+| 185.029 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x03964b89.md](earners/avalanche-0x03964b89.md) |
+| 183.019 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xb923d281.md](earners/sonic-0xb923d281.md) |
+| 179.125 | 1 | filecoin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/filecoin-0x528e7af3.md](earners/filecoin-0x528e7af3.md) |
+| 178.979 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 8.0 件の tx）… | 2026-12-18 | [earners/ethereum-0xe4169852.md](earners/ethereum-0xe4169852.md) |
+| 177.533 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arc-0xe5e0e8d8.md](earners/arc-0xe5e0e8d8.md) |
+| 174.286 | 1 | rbn | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rbn-0xf14bceb3.md](earners/rbn-0xf14bceb3.md) |
+| 172.172 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2abe7bf5.md](earners/bsc-0x2abe7bf5.md) |
+| 170.703 | 0 | avalanche | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/avalanche-0x063cb8d9.md](earners/avalanche-0x063cb8d9.md) |
+| 170.596 | 1 | bsc | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/bsc-0x3aaea444.md](earners/bsc-0x3aaea444.md) |
+| 169.432 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x9008d19f.md](earners/ethereum-0x9008d19f.md) |
+| 169.31 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x9a8175fe.md](earners/polygon-0x9a8175fe.md) |
+| 168.782 | 6 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3e62e6b1.md](earners/bsc-0x3e62e6b1.md) |
+| 167.292 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xb4960af0.md](earners/bsc-0xb4960af0.md) |
+| 165.882 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x2ab62fc2.md](earners/unichain-0x2ab62fc2.md) |
+| 163.764 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x368f3b5f.md](earners/polygon-0x368f3b5f.md) |
+| 162.914 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcfbfda44.md](earners/bsc-0xcfbfda44.md) |
+| 162.846 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x8d6ca0ed.md](earners/avalanche-0x8d6ca0ed.md) |
+| 161.565 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0x106be0e3.md](earners/base-0x106be0e3.md) |
+| 159.887 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43379d92.md](earners/ethereum-0x43379d92.md) |
+| 158.265 | 584 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0x860481e3.md](earners/optimism-0x860481e3.md) |
+| 156.267 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x37809d85.md](earners/avalanche-0x37809d85.md) |
+| 156.12 | 5 | bsc | selector 0xeb45ea16（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xf6ce8730.md](earners/bsc-0xf6ce8730.md) |
+| 149.921 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x5606d724.md](earners/polygon-0x5606d724.md) |
+| 149.712 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xcf8d75cd.md](earners/polygon-0xcf8d75cd.md) |
+| 149.401 | 31 | manta | selector 0x414bf389（0xfde3eac61c5ad5ed61… | 2026-12-18 | [earners/manta-0x3028b250.md](earners/manta-0x3028b250.md) |
+| 148.238 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x1bb7e9e3.md](earners/polygon-0x1bb7e9e3.md) |
+| 145.536 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x79f0b4ca.md](earners/base-0x79f0b4ca.md) |
+| 144.175 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xc292f994.md](earners/base-0xc292f994.md) |
+| 142.7 | 3 | bsc | selector 0x10a43e90（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0xd0b60434.md](earners/bsc-0xd0b60434.md) |
+| 141.888 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xbfc05e94.md](earners/avalanche-0xbfc05e94.md) |
+| 141.09 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x1644a7c6.md](earners/polygon-0x1644a7c6.md) |
+| 140.379 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xa7651006.md](earners/polygon-0xa7651006.md) |
+| 139.234 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa774e10e.md](earners/bsc-0xa774e10e.md) |
+| 138.707 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x991a6fe9.md](earners/polygon-0x991a6fe9.md) |
+| 136.737 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xe20c1ba2.md](earners/polygon-0xe20c1ba2.md) |
+| 134.307 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-18 | [earners/polygon-0x2bbfef91.md](earners/polygon-0x2bbfef91.md) |
+| 132.311 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x0e398460.md](earners/anubi-0x0e398460.md) |
+| 132.087 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x8cf296ea.md](earners/base-0x8cf296ea.md) |
+| 131.302 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 11.0 件の tx… | 2026-12-18 | [earners/ethereum-0xb03fb581.md](earners/ethereum-0xb03fb581.md) |
+| 131.284 | 4 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0xe54d5ed3.md](earners/hemi-0xe54d5ed3.md) |
+| 130.524 | 300 | polygon | selector 0xd9f0f7f5 | 2026-12-18 | [earners/polygon-0x9ad32af9.md](earners/polygon-0x9ad32af9.md) |
+| 129.386 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xcff8fc84.md](earners/base-0xcff8fc84.md) |
+| 126.51 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xe26d7ea2.md](earners/base-0xe26d7ea2.md) |
+| 125.729 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x7ede4a30.md](earners/avalanche-0x7ede4a30.md) |
+| 124.537 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0xbbce0453.md](earners/eni-0xbbce0453.md) |
+| 124.507 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x5848f1b0.md](earners/avalanche-0x5848f1b0.md) |
+| 122.644 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x433789a7.md](earners/ethereum-0x433789a7.md) |
+| 121.64 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa83b73f5.md](earners/bsc-0xa83b73f5.md) |
+| 119.911 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/bsc-0xfb686c8c.md](earners/bsc-0xfb686c8c.md) |
+| 119.751 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x606d6c56.md](earners/bsc-0x606d6c56.md) |
+| 117.941 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x8f7d5e4f.md](earners/base-0x8f7d5e4f.md) |
+| 117.585 | 1 | avalanche | Compound 互換の清算（LiquidateBorrow）。利益＝担保受取量… | 2026-12-18 | [earners/avalanche-0xd2fad306.md](earners/avalanche-0xd2fad306.md) |
+| 116.115 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0xf276d198.md](earners/polygon-0xf276d198.md) |
+| 115.401 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x6f36c313.md](earners/base-0x6f36c313.md) |
+| 114.453 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdd59be0b.md](earners/bsc-0xdd59be0b.md) |
+| 113.522 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x9c033db6.md](earners/base-0x9c033db6.md) |
+| 111.324 | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0x2ba97829.md](earners/ink-0x2ba97829.md) |
+| 110.625 | 2 | ethereum | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-18 | [earners/ethereum-0x39a4fda0.md](earners/ethereum-0x39a4fda0.md) |
+| 109.906 | 8 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xf03c6aab.md](earners/ethereum-0xf03c6aab.md) |
+| 109.736 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x54b00b77.md](earners/base-0x54b00b77.md) |
+| 109.074 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0xa01ae2f9.md](earners/ethereum-0xa01ae2f9.md) |
+| 108.465 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x7a946360.md](earners/bsc-0x7a946360.md) |
+| 105.695 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x8363e6b9.md](earners/ethereum-0x8363e6b9.md) |
+| 102.982 | 322 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x4aca4f9a.md](earners/avalanche-0x4aca4f9a.md) |
+| 102.679 | 120 | avalanche | selector 0xac9650d8 | 2026-12-18 | [earners/avalanche-0x77d41ea1.md](earners/avalanche-0x77d41ea1.md) |
+| 99.3154 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xcc73ecfb.md](earners/bsc-0xcc73ecfb.md) |
+| 97.9166 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x1bb6a061.md](earners/ethereum-0x1bb6a061.md) |
+| 95.2945 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x30d2f78a.md](earners/base-0x30d2f78a.md) |
+| 94.9138 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337363d.md](earners/ethereum-0x4337363d.md) |
+| 94.5238 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x4f4da830.md](earners/base-0x4f4da830.md) |
+| 94.0913 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xa37e1c00.md](earners/ethereum-0xa37e1c00.md) |
+| 93.5496 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x81a7595b.md](earners/ethereum-0x81a7595b.md) |
+| 93.0997 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xc6fbef01.md](earners/base-0xc6fbef01.md) |
+| 92.6333 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x7c42923b.md](earners/polygon-0x7c42923b.md) |
+| 91.5604 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x58b31c3b.md](earners/bsc-0x58b31c3b.md) |
+| 90.3599 | 193 | base | bot-tx-forensics: Transfer/Withdraw ログの両… | 2026-12-18 | [earners/base-0x0f0067cd.md](earners/base-0x0f0067cd.md) |
+| 90 | 1 | morph | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/morph-0x58235bf9.md](earners/morph-0x58235bf9.md) |
+| 89.8176 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x6315292a.md](earners/ethereum-0x6315292a.md) |
+| 88.8732 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x29969301.md](earners/bsc-0x29969301.md) |
+| 88.6169 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337db6a.md](earners/ethereum-0x4337db6a.md) |
+| 88.3043 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43379725.md](earners/ethereum-0x43379725.md) |
+| 87.5898 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x4c1cc953.md](earners/hemi-0x4c1cc953.md) |
+| 87.3107 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xfac8f63b.md](earners/bsc-0xfac8f63b.md) |
+| 87.3105 | 5 | metis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/metis-0xae75b438.md](earners/metis-0xae75b438.md) |
+| 85.6908 | 2 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0xe07da57c.md](earners/ethereum-0xe07da57c.md) |
+| 84.1911 | 287 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xe4572fab.md](earners/avalanche-0xe4572fab.md) |
+| 83.9761 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0ee67463.md](earners/bsc-0x0ee67463.md) |
+| 83.6871 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x51a8532e.md](earners/base-0x51a8532e.md) |
+| 83.3686 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x033a579a.md](earners/bsc-0x033a579a.md) |
+| 83.2542 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3972a44d.md](earners/bsc-0x3972a44d.md) |
+| 82.9554 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x3cb14a9e.md](earners/polygon-0x3cb14a9e.md) |
+| 82.4313 | 1296 | base | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/base-0xb28ffbd2.md](earners/base-0xb28ffbd2.md) |
+| 82.2215 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43373bef.md](earners/ethereum-0x43373bef.md) |
+| 81.0471 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x744d6e01.md](earners/base-0x744d6e01.md) |
+| 80.9504 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x433702d3.md](earners/base-0x433702d3.md) |
+| 79.9417 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x568b0798.md](earners/polygon-0x568b0798.md) |
+| 78.7135 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xfff8d79e.md](earners/bsc-0xfff8d79e.md) |
+| 78.5636 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x86d7e1c6.md](earners/ethereum-0x86d7e1c6.md) |
+| 76.6163 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x1e83f277.md](earners/avalanche-0x1e83f277.md) |
+| 76.5737 | 1152 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0xb359dc03.md](earners/optimism-0xb359dc03.md) |
+| 75.7725 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x8312110f.md](earners/unichain-0x8312110f.md) |
+| 74.1399 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x00000038.md](earners/ethereum-0x00000038.md) |
+| 73.9402 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x58db0be2.md](earners/polygon-0x58db0be2.md) |
+| 73.8256 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x23cb539e.md](earners/base-0x23cb539e.md) |
+| 72.7882 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xcdb403e8.md](earners/base-0xcdb403e8.md) |
+| 72.6958 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb5a0ff46.md](earners/bsc-0xb5a0ff46.md) |
+| 72.6779 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x700074b5.md](earners/tko-mainnet-0x700074b5.md) |
+| 72.0442 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x7b8d6d6b.md](earners/base-0x7b8d6d6b.md) |
+| 71.492 | 120 | mantle | tx.from 自身が両側の資産を動かした swap（selector 0x41… | 2026-12-18 | [earners/mantle-0xe7cac669.md](earners/mantle-0xe7cac669.md) |
+| 70.2939 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xca672059.md](earners/base-0xca672059.md) |
+| 69.2334 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x0e267974.md](earners/base-0x0e267974.md) |
+| 68.6949 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xff2951d2.md](earners/base-0xff2951d2.md) |
+| 67.9102 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x368556da.md](earners/hemi-0x368556da.md) |
+| 66.3894 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x8ee8b20e.md](earners/base-0x8ee8b20e.md) |
+| 65.892 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x79737fc7.md](earners/hemi-0x79737fc7.md) |
+| 65.8659 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x1f7e2907.md](earners/base-0x1f7e2907.md) |
+| 65.7674 | 3 | sonic | swap(selector 0xe21fd0e9) | 2026-12-18 | [earners/sonic-0x1da29ca4.md](earners/sonic-0x1da29ca4.md) |
+| 64.8187 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x17f50000.md](earners/ethereum-0x17f50000.md) |
+| 64.7648 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x84d0085a.md](earners/sonic-0x84d0085a.md) |
+| 64.4395 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xf239bbbb.md](earners/base-0xf239bbbb.md) |
+| 64.4246 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/arbitrum-0xa680ba7f.md](earners/arbitrum-0xa680ba7f.md) |
+| 63.0635 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x657eecaf.md](earners/base-0x657eecaf.md) |
+| 62.7639 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x5e3d9311.md](earners/ethereum-0x5e3d9311.md) |
+| 62.4478 | 3 | filecoin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/filecoin-0xae75b438.md](earners/filecoin-0xae75b438.md) |
+| 62.3312 | 27 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-18 | [earners/sonic-0x6abc9355.md](earners/sonic-0x6abc9355.md) |
+| 61.3425 | 301 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xf1332402.md](earners/avalanche-0xf1332402.md) |
+| 61.3074 | 0 | avalanche | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/avalanche-0x30b2b3b6.md](earners/avalanche-0x30b2b3b6.md) |
+| 61.2552 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf687af47.md](earners/bsc-0xf687af47.md) |
+| 60.6274 | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0xd5e5eadd.md](earners/ink-0xd5e5eadd.md) |
+| 60.2745 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x43377114.md](earners/base-0x43377114.md) |
+| 60.1315 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0x28065981.md](earners/polygon-0x28065981.md) |
+| 60.0526 | 2 | sonic | swap(selector 0x3593564c) | 2026-12-18 | [earners/sonic-0x8d50ea55.md](earners/sonic-0x8d50ea55.md) |
+| 59.9052 | 0 | polygon | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/polygon-0xd7a6c07b.md](earners/polygon-0xd7a6c07b.md) |
+| 59.6405 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcd382a27.md](earners/bsc-0xcd382a27.md) |
+| 59.0487 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x372e0bdc.md](earners/bsc-0x372e0bdc.md) |
+| 58.4065 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xc7fb838a.md](earners/base-0xc7fb838a.md) |
+| 57.729 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x7172cc88.md](earners/okb-0x7172cc88.md) |
+| 57.7229 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x266b7338.md](earners/bsc-0x266b7338.md) |
+| 56.6004 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xd0b55cb7.md](earners/anubi-0xd0b55cb7.md) |
+| 56.4989 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x640ec5a3.md](earners/base-0x640ec5a3.md) |
+| 56.4067 | 0 | celo | bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プー… | 2026-12-18 | [earners/celo-0xb143f6ca.md](earners/celo-0xb143f6ca.md) |
+| 56.2076 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43371d3b.md](earners/ethereum-0x43371d3b.md) |
+| 56.1089 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x0cab9af0.md](earners/ethereum-0x0cab9af0.md) |
+| 55.4552 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x21585311.md](earners/base-0x21585311.md) |
+| 55.0786 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x04bf493b.md](earners/base-0x04bf493b.md) |
+| 54.9016 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x4337b120.md](earners/base-0x4337b120.md) |
+| 54.1091 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x709eb500.md](earners/avalanche-0x709eb500.md) |
+| 53.4203 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xd0224356.md](earners/base-0xd0224356.md) |
+| 53.4018 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xca7de74e.md](earners/base-0xca7de74e.md) |
+| 52.6366 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x65cad108.md](earners/base-0x65cad108.md) |
+| 52.5934 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xee063103.md](earners/anubi-0xee063103.md) |
+| 51.9771 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x01a21c85.md](earners/bsc-0x01a21c85.md) |
+| 51.9681 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xff25cbf2.md](earners/bsc-0xff25cbf2.md) |
+| 51.5959 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 2.0 件の tx）… | 2026-12-18 | [earners/ethereum-0x8f58efd6.md](earners/ethereum-0x8f58efd6.md) |
+| 51.1631 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xaee4b193.md](earners/avalanche-0xaee4b193.md) |
+| 51.1007 | 62 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-18 | [earners/sonic-0xb3c506d6.md](earners/sonic-0xb3c506d6.md) |
+| 50.0751 | 3 | soneium | multi-hop DEX swap（Swap ログ 2 件の tx）。利益＝t… | 2026-12-18 | [earners/soneium-0xc50e9912.md](earners/soneium-0xc50e9912.md) |
+| 49.8557 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0x041e9e88.md](earners/base-0x041e9e88.md) |
+| 49.8187 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43370e5b.md](earners/ethereum-0x43370e5b.md) |
+| 49.7769 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0xb91a9ed4.md](earners/base-0xb91a9ed4.md) |
+| 49.5222 | 0 | fantom | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/fantom-0xd7f4e3d2.md](earners/fantom-0xd7f4e3d2.md) |
+| 48.5396 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x17a08437.md](earners/ethereum-0x17a08437.md) |
+| 48.4194 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7bcdf93d.md](earners/bsc-0x7bcdf93d.md) |
+| 47.4589 | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x0aa1bc58.md](earners/optimism-0x0aa1bc58.md) |
+| 46.6756 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x5e6e0bc3.md](earners/base-0x5e6e0bc3.md) |
+| 46.6682 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x54de6d9f.md](earners/base-0x54de6d9f.md) |
+| 46.4924 | 1 | avalanche | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/avalanche-0x6ebfb347.md](earners/avalanche-0x6ebfb347.md) |
+| 46.3968 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x63f7c596.md](earners/base-0x63f7c596.md) |
+| 46.2774 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43377e27.md](earners/ethereum-0x43377e27.md) |
+| 46.2553 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/base-0xcbec67aa.md](earners/base-0xcbec67aa.md) |
+| 45.4407 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x79c9554a.md](earners/bsc-0x79c9554a.md) |
+| 45.3066 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xd2235f9d.md](earners/base-0xd2235f9d.md) |
+| 45.144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9be99603.md](earners/bsc-0x9be99603.md) |
+| 44.6482 | 283 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x644e5b7c.md](earners/avalanche-0x644e5b7c.md) |
+| 44.4987 | 0 | fantom | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/fantom-0x7a168896.md](earners/fantom-0x7a168896.md) |
+| 43.8567 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xaa67e0bf.md](earners/ethereum-0xaa67e0bf.md) |
+| 43.72 | 3 | polygon | selector 0xd217a3cc（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0xeaffd1b3.md](earners/polygon-0xeaffd1b3.md) |
+| 43.442 | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0x4752b435.md](earners/soneium-0x4752b435.md) |
+| 43.0351 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xf97d58c3.md](earners/polygon-0xf97d58c3.md) |
+| 42.8115 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0xd6c3db59.md](earners/base-0xd6c3db59.md) |
+| 42.3365 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x4d254a9b.md](earners/polygon-0x4d254a9b.md) |
+| 42.0225 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x1570d822.md](earners/base-0x1570d822.md) |
+| 41.969 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x9547078e.md](earners/base-0x9547078e.md) |
+| 41.9656 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x5b2d5b25.md](earners/base-0x5b2d5b25.md) |
+| 41.84 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0xa931d9aa.md](earners/ethereum-0xa931d9aa.md) |
+| 41.7121 | 12 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-18 | [earners/sonic-0x3a6b64c5.md](earners/sonic-0x3a6b64c5.md) |
+| 41.3914 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x98c55078.md](earners/ethereum-0x98c55078.md) |
+| 41.3168 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0x0f7e22de.md](earners/polygon-0x0f7e22de.md) |
+| 41.1209 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfc99d8b7.md](earners/bsc-0xfc99d8b7.md) |
+| 40.6422 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337cecd.md](earners/ethereum-0x4337cecd.md) |
+| 40.5912 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x09f6c832.md](earners/base-0x09f6c832.md) |
+| 40.5843 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xb11e1de9.md](earners/base-0xb11e1de9.md) |
+| 39.1105 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0x7c9dadd6.md](earners/base-0x7c9dadd6.md) |
+| 39.0965 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x501ef174.md](earners/base-0x501ef174.md) |
+| 39.0534 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x1ed4990f.md](earners/ethereum-0x1ed4990f.md) |
+| 39.0496 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x04832ec0.md](earners/anubi-0x04832ec0.md) |
+| 38.9397 | 1 | avalanche | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/avalanche-0x501fc87d.md](earners/avalanche-0x501fc87d.md) |
+| 38.7958 | 4 | mantle | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/mantle-0x5d521b4f.md](earners/mantle-0x5d521b4f.md) |
+| 38.7885 | 290 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xf5f3ef37.md](earners/avalanche-0xf5f3ef37.md) |
+| 38.3144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x596b7e43.md](earners/bsc-0x596b7e43.md) |
+| 38.3114 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x3bf118ad.md](earners/ethereum-0x3bf118ad.md) |
+| 38.1628 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x1e2dd8cd.md](earners/ethereum-0x1e2dd8cd.md) |
+| 37.994 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x90fd8f2f.md](earners/sonic-0x90fd8f2f.md) |
+| 37.5451 | 1 | hyperevm | Aave 互換プールの liquidationCall（LiquidationC… | 2026-12-18 | [earners/hyperevm-0xdff9d214.md](earners/hyperevm-0xdff9d214.md) |
+| 37.2061 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x54e2acab.md](earners/base-0x54e2acab.md) |
+| 36.6999 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xb97f9d17.md](earners/anubi-0xb97f9d17.md) |
+| 35.7625 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xfb32a11a.md](earners/base-0xfb32a11a.md) |
+| 35.5632 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x77d287d4.md](earners/base-0x77d287d4.md) |
+| 34.9453 | 5 | bsc | bot-tx-forensics: selector 0x01b7037c を呼… | 2026-12-18 | [earners/bsc-0x0dd206fd.md](earners/bsc-0x0dd206fd.md) |
+| 34.7736 | 290 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xef0e3df0.md](earners/avalanche-0xef0e3df0.md) |
+| 34.6625 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x4263874f.md](earners/base-0x4263874f.md) |
+| 34.4093 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x433732cb.md](earners/ethereum-0x433732cb.md) |
+| 34.3865 | 434 | mantle | bridged-asset thin-pool swap（0x0 mint のブ… | 2026-12-18 | [earners/mantle-0x9394b8d3.md](earners/mantle-0x9394b8d3.md) |
+| 34.2628 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x440b12f1.md](earners/bsc-0x440b12f1.md) |
+| 34.0678 | 42 | sonic | executor two-sided net: wS/USDC.e Transf… | 2026-12-18 | [earners/sonic-0x76aaff20.md](earners/sonic-0x76aaff20.md) |
+| 33.8107 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43371158.md](earners/ethereum-0x43371158.md) |
+| 33.7885 | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0xb143f6ca.md](earners/ink-0xb143f6ca.md) |
+| 33.6039 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0x661cd6ee.md](earners/base-0x661cd6ee.md) |
+| 33.3931 | 0 | plasma | bridged-asset-lag: mint されたブリッジ資産を含む Swa… | 2026-12-18 | [earners/plasma-0x3f5eaf3e.md](earners/plasma-0x3f5eaf3e.md) |
+| 33.2936 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x672061b7.md](earners/ethereum-0x672061b7.md) |
+| 33.0654 | 325 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x13744e52.md](earners/avalanche-0x13744e52.md) |
+| 32.7825 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x469775d1.md](earners/anubi-0x469775d1.md) |
+| 32.4123 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5f9c947d.md](earners/bsc-0x5f9c947d.md) |
+| 32.273 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x9d4336b3.md](earners/anubi-0x9d4336b3.md) |
+| 32.2418 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x24a4ed6b.md](earners/bsc-0x24a4ed6b.md) |
+| 32.1848 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x930697b1.md](earners/anubi-0x930697b1.md) |
+| 31.9718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xade30b9f.md](earners/bsc-0xade30b9f.md) |
+| 31.7227 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xd09cf068.md](earners/okb-0xd09cf068.md) |
+| 31.6861 | 0 | avalanche | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/avalanche-0x3c409d93.md](earners/avalanche-0x3c409d93.md) |
+| 30.9206 | 3 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x0eb119ef.md](earners/optimism-0x0eb119ef.md) |
+| 30.9031 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x9d4c4f0d.md](earners/arbitrum-0x9d4c4f0d.md) |
+| 30.5824 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0x422db625.md](earners/polygon-0x422db625.md) |
+| 29.9636 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf655c1ec.md](earners/bsc-0xf655c1ec.md) |
+| 29.7166 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43377e0d.md](earners/ethereum-0x43377e0d.md) |
+| 29.6647 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xeb922e6f.md](earners/bsc-0xeb922e6f.md) |
+| 29.0258 | 0 | scroll | bridged-asset-lag scout: 0x0 mint（ブリッジ資産… | 2026-12-18 | [earners/scroll-0x9f034ddd.md](earners/scroll-0x9f034ddd.md) |
+| 28.9932 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43372efa.md](earners/ethereum-0x43372efa.md) |
+| 28.8668 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x68ebfb94.md](earners/ethereum-0x68ebfb94.md) |
+| 28.4275 | 3 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xea8206d0.md](earners/anubi-0xea8206d0.md) |
+| 28.3824 | 651 | mantle | bridged-asset thin-pool swap（0x0 mint のブ… | 2026-12-18 | [earners/mantle-0x00000000.md](earners/mantle-0x00000000.md) |
+| 28.265 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x4337caf5.md](earners/base-0x4337caf5.md) |
+| 28.0389 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x8b102a85.md](earners/polygon-0x8b102a85.md) |
+| 27.9482 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x6474bbca.md](earners/avalanche-0x6474bbca.md) |
+| 27.8872 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x42981436.md](earners/optimism-0x42981436.md) |
+| 27.6326 | 2 | sonic | swap(selector 0xe21fd0e9) | 2026-12-18 | [earners/sonic-0x7d306f6a.md](earners/sonic-0x7d306f6a.md) |
+| 27.4943 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x71a524f5.md](earners/bsc-0x71a524f5.md) |
+| 26.9895 | 1 | soneium | multi-hop DEX swap（Swap ログ 1 件の tx）。利益＝t… | 2026-12-18 | [earners/soneium-0xc5a1b9bf.md](earners/soneium-0xc5a1b9bf.md) |
+| 26.6249 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x2c2502a6.md](earners/base-0x2c2502a6.md) |
+| 26.5094 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x7b8d6d6b.md](earners/ethereum-0x7b8d6d6b.md) |
+| 26.4508 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x2b727cf7.md](earners/ethereum-0x2b727cf7.md) |
+| 26.4066 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc406ec6c.md](earners/bsc-0xc406ec6c.md) |
+| 26.0026 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337f306.md](earners/ethereum-0x4337f306.md) |
+| 25.9922 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x32865b01.md](earners/polygon-0x32865b01.md) |
+| 25.9146 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x433790f3.md](earners/ethereum-0x433790f3.md) |
+| 25.8622 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x3cca99fb.md](earners/base-0x3cca99fb.md) |
+| 25.8422 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x4639f51b.md](earners/base-0x4639f51b.md) |
+| 25.3208 | 1 | morph | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/morph-0xb143f6ca.md](earners/morph-0xb143f6ca.md) |
+| 25.3153 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xb87240dc.md](earners/base-0xb87240dc.md) |
+| 25.2653 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0xf10ad495.md](earners/doma-0xf10ad495.md) |
+| 25.2026 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5744b8f2.md](earners/bsc-0x5744b8f2.md) |
+| 25.1448 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x13c2e857.md](earners/ethereum-0x13c2e857.md) |
+| 25.1253 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x2b2b8120.md](earners/base-0x2b2b8120.md) |
+| 25.115 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3a621a08.md](earners/bsc-0x3a621a08.md) |
+| 25.0585 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337d84a.md](earners/ethereum-0x4337d84a.md) |
+| 24.9928 | 0 | arbitrum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/arbitrum-0x7540c25c.md](earners/arbitrum-0x7540c25c.md) |
+| 24.8949 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x19454da6.md](earners/bsc-0x19454da6.md) |
+| 24.5848 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x433746a0.md](earners/base-0x433746a0.md) |
+| 24.5046 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x6c706641.md](earners/polygon-0x6c706641.md) |
+| 24.3206 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43374e57.md](earners/ethereum-0x43374e57.md) |
+| 24.2899 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x01af5ed5.md](earners/bsc-0x01af5ed5.md) |
+| 24.1191 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43372863.md](earners/ethereum-0x43372863.md) |
+| 23.8972 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-18 | [earners/polygon-0x6e2e7a61.md](earners/polygon-0x6e2e7a61.md) |
+| 23.6896 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43370f34.md](earners/ethereum-0x43370f34.md) |
+| 23.5952 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337e954.md](earners/ethereum-0x4337e954.md) |
+| 23.49 | 1 | base | Uniswap v3 型のスワップ循環。同一 tx で3回以上スワップし、tx … | 2026-12-18 | [earners/base-0x8e3cecd7.md](earners/base-0x8e3cecd7.md) |
+| 23.4532 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4337d1da.md](earners/bsc-0x4337d1da.md) |
+| 23.2481 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9a3811b1.md](earners/bsc-0x9a3811b1.md) |
+| 23.2115 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x0f3ba934.md](earners/anubi-0x0f3ba934.md) |
+| 23.1888 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x00000000.md](earners/ethereum-0x00000000.md) |
+| 23.1804 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x68dc6293.md](earners/bsc-0x68dc6293.md) |
+| 23.0659 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x2420f575.md](earners/bsc-0x2420f575.md) |
+| 22.7206 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2aa0757d.md](earners/bsc-0x2aa0757d.md) |
+| 22.6936 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337d53d.md](earners/ethereum-0x4337d53d.md) |
+| 22.4414 | 36 | gnosis | bot-tx-forensics: Swap(V2/V3) ログのある tx の… | 2026-12-18 | [earners/gnosis-0xc0aa8d23.md](earners/gnosis-0xc0aa8d23.md) |
+| 22.0587 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xdb2917ac.md](earners/anubi-0xdb2917ac.md) |
+| 22.0153 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337dda8.md](earners/ethereum-0x4337dda8.md) |
+| 21.9662 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x89d4dc0c.md](earners/bsc-0x89d4dc0c.md) |
+| 21.8007 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf6d10037.md](earners/bsc-0xf6d10037.md) |
+| 21.7927 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x14f5376a.md](earners/bsc-0x14f5376a.md) |
+| 21.6161 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x40b67887.md](earners/bsc-0x40b67887.md) |
+| 21.6105 | 1 | astr | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/astr-0xb737d6b6.md](earners/astr-0xb737d6b6.md) |
+| 21.5935 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf0bd845b.md](earners/bsc-0xf0bd845b.md) |
+| 21.5645 | 1 | etlk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/etlk-0xf98ac5f6.md](earners/etlk-0xf98ac5f6.md) |
+| 21.4019 | 396 | linea | swap/arb 系 tx の呼び出し先トークン正味増減（receipt の T… | 2026-12-18 | [earners/linea-0x44d090cb.md](earners/linea-0x44d090cb.md) |
+| 21.0484 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0xdfc7bef0.md](earners/base-0xdfc7bef0.md) |
+| 20.9672 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x4b4c60a0.md](earners/bsc-0x4b4c60a0.md) |
+| 20.8403 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x43371158.md](earners/base-0x43371158.md) |
+| 20.6726 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43377010.md](earners/ethereum-0x43377010.md) |
+| 20.6597 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0xa287bdd7.md](earners/pulsechain-0xa287bdd7.md) |
+| 20.6366 | 1 | optimism | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/optimism-0xa7d9ce2e.md](earners/optimism-0xa7d9ce2e.md) |
+| 20.4401 | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0x78225c92.md](earners/ink-0x78225c92.md) |
+| 20.3837 | 1 | morph | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/morph-0xf9044bee.md](earners/morph-0xf9044bee.md) |
+| 20.2136 | 464 | linea | swap/arb 系 tx の呼び出し先トークン正味増減（receipt の T… | 2026-12-18 | [earners/linea-0xe61d25a0.md](earners/linea-0xe61d25a0.md) |
+| 19.996 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0xe105e13f.md](earners/polygon-0xe105e13f.md) |
+| 19.9609 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x4337765e.md](earners/ethereum-0x4337765e.md) |
+| 19.9101 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xace2f39e.md](earners/bsc-0xace2f39e.md) |
+| 19.844 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6603eb97.md](earners/bsc-0x6603eb97.md) |
+| 19.8168 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x306cd1b6.md](earners/bsc-0x306cd1b6.md) |
+| 19.6948 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6268e6f2.md](earners/bsc-0x6268e6f2.md) |
+| 19.6726 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4d9e4ce7.md](earners/bsc-0x4d9e4ce7.md) |
+| 19.6397 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x78a45b2b.md](earners/bsc-0x78a45b2b.md) |
+| 19.5652 | 9 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd3a7d338.md](earners/bsc-0xd3a7d338.md) |
+| 19.4568 | 6 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-18 | [earners/sonic-0xc2c99ac9.md](earners/sonic-0xc2c99ac9.md) |
+| 19.2438 | 1 | metis | 清算(LiquidationCall/LiquidateBorrow)を繰り返す… | 2026-12-18 | [earners/metis-0xc5999b11.md](earners/metis-0xc5999b11.md) |
+| 19.1658 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x98dbea0f.md](earners/bsc-0x98dbea0f.md) |
+| 19.1593 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5d618d9e.md](earners/bsc-0x5d618d9e.md) |
+| 18.7689 | 1 | bsc | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/bsc-0x1f47307a.md](earners/bsc-0x1f47307a.md) |
+| 18.7216 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb4f2b73f.md](earners/bsc-0xb4f2b73f.md) |
+| 18.5244 | 6 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-18 | [earners/sonic-0x65fd1142.md](earners/sonic-0x65fd1142.md) |
+| 18.3639 | 2 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x06cc2a46.md](earners/anubi-0x06cc2a46.md) |
+| 18.2737 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xa245f2b9.md](earners/ethereum-0xa245f2b9.md) |
+| 18.2554 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbb9e3400.md](earners/bsc-0xbb9e3400.md) |
+| 18.2193 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 4.0 件の tx）… | 2026-12-18 | [earners/ethereum-0xb39ab101.md](earners/ethereum-0xb39ab101.md) |
+| 18.08 | 5 | polygon | selector 0xd286f3cf（全取引の流し見で検出） | 2026-12-18 | [earners/polygon-0xf784186e.md](earners/polygon-0xf784186e.md) |
+| 18.0515 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x50da46d8.md](earners/bsc-0x50da46d8.md) |
+| 18.0089 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0x992136be.md](earners/eni-0x992136be.md) |
+| 17.6791 | 9 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x10fa3ab3.md](earners/bsc-0x10fa3ab3.md) |
+| 17.6779 | 5 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1a7e3e42.md](earners/bsc-0x1a7e3e42.md) |
+| 17.4996 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/arbitrum-0xc5c46dea.md](earners/arbitrum-0xc5c46dea.md) |
+| 17.474 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x8e1b628a.md](earners/anubi-0x8e1b628a.md) |
+| 17.4703 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x00b87051.md](earners/bsc-0x00b87051.md) |
+| 17.3471 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x72648431.md](earners/bsc-0x72648431.md) |
+| 17.2799 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xe885816c.md](earners/anubi-0xe885816c.md) |
+| 17.0077 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x776d5cbb.md](earners/anubi-0x776d5cbb.md) |
+| 16.9875 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xe7538bfa.md](earners/base-0xe7538bfa.md) |
+| 16.8632 | 120 | mantle | tx.from 自身が両側の資産を動かした swap（selector 0x93… | 2026-12-18 | [earners/mantle-0x4c1cc953.md](earners/mantle-0x4c1cc953.md) |
+| 16.663 | 1 | avalanche | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/avalanche-0xa700d007.md](earners/avalanche-0xa700d007.md) |
+| 16.6185 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5dddff2e.md](earners/bsc-0x5dddff2e.md) |
+| 16.5982 | 0 | linea | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/linea-0xab1f52f0.md](earners/linea-0xab1f52f0.md) |
+| 16.5906 | 2 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x4a5da0df.md](earners/optimism-0x4a5da0df.md) |
+| 16.4566 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x36369170.md](earners/avalanche-0x36369170.md) |
+| 16.035 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xd13846cc.md](earners/arbitrum-0xd13846cc.md) |
+| 16.0187 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x86b39471.md](earners/bsc-0x86b39471.md) |
+| 15.957 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe9550ccc.md](earners/bsc-0xe9550ccc.md) |
+| 15.6848 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xe4f41502.md](earners/anubi-0xe4f41502.md) |
+| 15.5827 | 1 | ethereum | 清算 aave（LiquidationCall=Aave v2/v3 型、Liq… | 2026-12-18 | [earners/ethereum-0xc85e9d45.md](earners/ethereum-0xc85e9d45.md) |
+| 15.5568 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xdb114587.md](earners/polygon-0xdb114587.md) |
+| 15.4863 | 0 | arbitrum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/arbitrum-0x43376db2.md](earners/arbitrum-0x43376db2.md) |
+| 15.4705 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6cb2d0ae.md](earners/bsc-0x6cb2d0ae.md) |
+| 15.4398 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x8f47a238.md](earners/base-0x8f47a238.md) |
+| 15.3934 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4fff5b38.md](earners/bsc-0x4fff5b38.md) |
+| 15.2153 | 14 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-18 | [earners/sonic-0xba122222.md](earners/sonic-0xba122222.md) |
+| 15.0254 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf57e59de.md](earners/bsc-0xf57e59de.md) |
+| 14.953 | 45 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-18 | [earners/sonic-0xbdabe5d6.md](earners/sonic-0xbdabe5d6.md) |
+| 14.9379 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0x12f9f1ff.md](earners/pulsechain-0x12f9f1ff.md) |
+| 14.8601 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4e3269bb.md](earners/bsc-0x4e3269bb.md) |
+| 14.6751 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x19eeb4e5.md](earners/ethereum-0x19eeb4e5.md) |
+| 14.1674 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf4efc353.md](earners/bsc-0xf4efc353.md) |
+| 14.0355 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x43374e57.md](earners/base-0x43374e57.md) |
+| 13.8718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa10a610b.md](earners/bsc-0xa10a610b.md) |
+| 13.8256 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x6acaf7b4.md](earners/avalanche-0x6acaf7b4.md) |
+| 13.8144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0da8687b.md](earners/bsc-0x0da8687b.md) |
+| 13.7854 | 0 | fantom | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/fantom-0x7c85a30d.md](earners/fantom-0x7c85a30d.md) |
+| 13.7009 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xfbc12aec.md](earners/avalanche-0xfbc12aec.md) |
+| 13.5983 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6c971c4b.md](earners/bsc-0x6c971c4b.md) |
+| 13.5874 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe65f354c.md](earners/bsc-0xe65f354c.md) |
+| 13.5152 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4337c7ab.md](earners/bsc-0x4337c7ab.md) |
+| 13.2721 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x6db23ffa.md](earners/bsc-0x6db23ffa.md) |
+| 13.267 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcae60766.md](earners/bsc-0xcae60766.md) |
+| 13.1953 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x02fea911.md](earners/ethereum-0x02fea911.md) |
+| 13.1864 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x417e6fb7.md](earners/sonic-0x417e6fb7.md) |
+| 13.1337 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0x5d294e25.md](earners/polygon-0x5d294e25.md) |
+| 13.0857 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-18 | [earners/polygon-0x443373fc.md](earners/polygon-0x443373fc.md) |
+| 13.0796 | 1 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/mantle-0x77a76566.md](earners/mantle-0x77a76566.md) |
+| 13.0349 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf0e80e81.md](earners/bsc-0xf0e80e81.md) |
+| 12.9886 | 2 | bsc | selector 0x0dac3134（同一アドレスの反復・実測ガス控除後プラス… | 2026-12-18 | [earners/bsc-0x278d858f.md](earners/bsc-0x278d858f.md) |
+| 12.903 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x095925ce.md](earners/bsc-0x095925ce.md) |
+| 12.8664 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x358a10d1.md](earners/bsc-0x358a10d1.md) |
+| 12.8594 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6c82a36c.md](earners/bsc-0x6c82a36c.md) |
+| 12.8477 | 40 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-18 | [earners/sonic-0xb1bc4b83.md](earners/sonic-0xb1bc4b83.md) |
+| 12.7413 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd72d3be7.md](earners/bsc-0xd72d3be7.md) |
+| 12.3708 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xae75b438.md](earners/sonic-0xae75b438.md) |
+| 12.3349 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xc9e45985.md](earners/bsc-0xc9e45985.md) |
+| 12.0678 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x95406cfd.md](earners/bsc-0x95406cfd.md) |
+| 11.9108 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x17eb32d9.md](earners/bsc-0x17eb32d9.md) |
+| 11.7003 | 4 | sonic | swap(selector 0x3593564c) | 2026-12-18 | [earners/sonic-0xbb9261bc.md](earners/sonic-0xbb9261bc.md) |
+| 11.5812 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0024876d.md](earners/bsc-0x0024876d.md) |
+| 11.4639 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa5c84c5a.md](earners/bsc-0xa5c84c5a.md) |
+| 11.4285 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x73fe6031.md](earners/bsc-0x73fe6031.md) |
+| 11.3773 | 25 | optimism | Compound 互換の清算（LiquidateBorrow）。利益＝担保受取量… | 2026-12-18 | [earners/optimism-0x8e57ba2c.md](earners/optimism-0x8e57ba2c.md) |
+| 11.2736 | 1 | ink | multi-hop DEX swap（Swap ログ 15 件の tx）。利益＝… | 2026-12-18 | [earners/ink-0xcd6b9800.md](earners/ink-0xcd6b9800.md) |
+| 11.1974 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x43379ab0.md](earners/base-0x43379ab0.md) |
+| 11.1583 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8d948db4.md](earners/bsc-0x8d948db4.md) |
+| 10.9715 | 120 | linea | repeat profitable sender (Swap V2/V3 / L… | 2026-12-18 | [earners/linea-0x1ce8da03.md](earners/linea-0x1ce8da03.md) |
+| 10.9491 | 1 | ethereum | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-18 | [earners/ethereum-0x50d5a612.md](earners/ethereum-0x50d5a612.md) |
+| 10.9321 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6572bc35.md](earners/bsc-0x6572bc35.md) |
+| 10.9301 | 1 | ethereum | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-18 | [earners/ethereum-0xaa8931c0.md](earners/ethereum-0xaa8931c0.md) |
+| 10.6614 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0x54c90912.md](earners/polygon-0x54c90912.md) |
+| 10.6501 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x03d22fa8.md](earners/anubi-0x03d22fa8.md) |
+| 10.6193 | 25 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-18 | [earners/sonic-0xc6d5ad3c.md](earners/sonic-0xc6d5ad3c.md) |
+| 10.3262 | 120 | mantle | tx.from 自身が両側の資産を動かした swap（selector 0x41… | 2026-12-18 | [earners/mantle-0x655cdce9.md](earners/mantle-0x655cdce9.md) |
+| 10.2672 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4f8db164.md](earners/bsc-0x4f8db164.md) |
+| 10.1902 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc88cedeb.md](earners/bsc-0xc88cedeb.md) |
+| 10.1827 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-18 | [earners/polygon-0xb07892aa.md](earners/polygon-0xb07892aa.md) |
+| 10.058 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x4337eb35.md](earners/base-0x4337eb35.md) |
+| 10.0434 | 0 | arbitrum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/arbitrum-0x0392b4cc.md](earners/arbitrum-0x0392b4cc.md) |
+| 10.0277 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xdf4520c6.md](earners/anubi-0xdf4520c6.md) |
+| 10.0155 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0951b77b.md](earners/bsc-0x0951b77b.md) |
+| 9.9958 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xed815b0c.md](earners/anubi-0xed815b0c.md) |
+| 9.9905 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xad7c65f5.md](earners/anubi-0xad7c65f5.md) |
+| 9.9835 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x676a1a4e.md](earners/scroll-0x676a1a4e.md) |
+| 9.8856 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x9dded5cc.md](earners/scroll-0x9dded5cc.md) |
+| 9.8299 | 318 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x324e4923.md](earners/avalanche-0x324e4923.md) |
+| 9.8214 | 2 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xc2db307a.md](earners/anubi-0xc2db307a.md) |
+| 9.8089 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x75dd4a99.md](earners/bsc-0x75dd4a99.md) |
+| 9.7106 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8b5649db.md](earners/bsc-0x8b5649db.md) |
+| 9.59431 | 1 | arbitrum | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/arbitrum-0x9eedf4c6.md](earners/arbitrum-0x9eedf4c6.md) |
+| 9.5333 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x2d2e3fd0.md](earners/ethereum-0x2d2e3fd0.md) |
+| 9.4952 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xf71816b6.md](earners/avalanche-0xf71816b6.md) |
+| 9.4543 | 20 | gnosis | bot-tx-forensics: Swap(V2/V3) ログのある tx の… | 2026-12-18 | [earners/gnosis-0x09b263f4.md](earners/gnosis-0x09b263f4.md) |
+| 9.4035 | 2 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x9b96d31c.md](earners/polygon-0x9b96d31c.md) |
+| 9.39443 | 120 | avalanche | selector 0x7715ee75 | 2026-12-18 | [earners/avalanche-0xc39a59af.md](earners/avalanche-0xc39a59af.md) |
+| 9.3134 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9b26fe6e.md](earners/bsc-0x9b26fe6e.md) |
+| 9.2473 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xe891251e.md](earners/scroll-0xe891251e.md) |
+| 9.22 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xbd8ff567.md](earners/anubi-0xbd8ff567.md) |
+| 9.2014 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe861a0b8.md](earners/bsc-0xe861a0b8.md) |
+| 9.0503 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa572bf38.md](earners/bsc-0xa572bf38.md) |
+| 9.0474 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x744d6e01.md](earners/ethereum-0x744d6e01.md) |
+| 8.8948 | 572 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0xc6680f7a.md](earners/optimism-0xc6680f7a.md) |
+| 8.8868 | 1 | ronin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ronin-0xf7a2c9c5.md](earners/ronin-0xf7a2c9c5.md) |
+| 8.7882 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0xcd2fda71.md](earners/ethereum-0xcd2fda71.md) |
+| 8.7434 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x55fc2277.md](earners/bsc-0x55fc2277.md) |
+| 8.5217 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2f285fc1.md](earners/bsc-0x2f285fc1.md) |
+| 8.4271 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x56763b1e.md](earners/ethereum-0x56763b1e.md) |
+| 8.4227 | 2 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-18 | [earners/sonic-0x160393c0.md](earners/sonic-0x160393c0.md) |
+| 8.4102 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x87ef2dd1.md](earners/polygon-0x87ef2dd1.md) |
+| 8.3611 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2e7e7d25.md](earners/bsc-0x2e7e7d25.md) |
+| 8.3205 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x90a120e1.md](earners/bsc-0x90a120e1.md) |
+| 8.2461 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x8feab81d.md](earners/ethereum-0x8feab81d.md) |
+| 8.2361 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x78a1f72c.md](earners/bsc-0x78a1f72c.md) |
+| 8.1147 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x18bcf3d6.md](earners/anubi-0x18bcf3d6.md) |
+| 8.0952 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x49082c7b.md](earners/bsc-0x49082c7b.md) |
+| 8.0757 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-18 | [earners/polygon-0x32998820.md](earners/polygon-0x32998820.md) |
+| 8.0647 | 137 | polygon | ブリッジ資産 WBTC の薄いプール（0x6f207374c5c7946fbae… | 2026-12-18 | [earners/polygon-0xde0a99fb.md](earners/polygon-0xde0a99fb.md) |
+| 7.9145 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4b37a1ce.md](earners/bsc-0x4b37a1ce.md) |
+| 7.7911 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe2c4c415.md](earners/bsc-0xe2c4c415.md) |
+| 7.7428 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-18 | [earners/celo-0xe5036100.md](earners/celo-0xe5036100.md) |
+| 7.7356 | 1 | avalanche | Compound 互換の清算（LiquidateBorrow）。利益＝担保受取量… | 2026-12-18 | [earners/avalanche-0xa8e1389f.md](earners/avalanche-0xa8e1389f.md) |
+| 7.7271 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x97025e9b.md](earners/plasma-0x97025e9b.md) |
+| 7.6987 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x692bd464.md](earners/bsc-0x692bd464.md) |
+| 7.6822 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0x5cf544f8.md](earners/base-0x5cf544f8.md) |
+| 7.671 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0x43375bfa.md](earners/base-0x43375bfa.md) |
+| 7.6498 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x64fc19dc.md](earners/polygon-0x64fc19dc.md) |
+| 7.60074 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 3.0 件の tx）… | 2026-12-18 | [earners/ethereum-0x7716e4e4.md](earners/ethereum-0x7716e4e4.md) |
+| 7.5386 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x1a276eb1.md](earners/doma-0x1a276eb1.md) |
+| 7.4491 | 63 | zksync | Swap V2/V3 ログの tx 送信者。送信者の ERC20 正味増減×De… | 2026-12-18 | [earners/zksync-0x07ad4c34.md](earners/zksync-0x07ad4c34.md) |
+| 7.3896 | 411 | polygon | ブリッジ資産 WBTC の薄いプール（0x6f207374c5c7946fbae… | 2026-12-18 | [earners/polygon-0x1d917a87.md](earners/polygon-0x1d917a87.md) |
+| 7.3571 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x992b60a9.md](earners/bsc-0x992b60a9.md) |
+| 7.2767 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0xc7d72fa6.md](earners/polygon-0xc7d72fa6.md) |
+| 7.2761 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe0dd8153.md](earners/bsc-0xe0dd8153.md) |
+| 7.261 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0xca4cfc27.md](earners/polygon-0xca4cfc27.md) |
+| 7.2471 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x42c77264.md](earners/anubi-0x42c77264.md) |
+| 7.194 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xd8c95b3f.md](earners/anubi-0xd8c95b3f.md) |
+| 7.1553 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x18e09632.md](earners/bsc-0x18e09632.md) |
+| 7.072 | 3 | polygon | thin-pool backrun: V2 Sync の 2.0% 以上の価格歪… | 2026-12-18 | [earners/polygon-0x40b8726a.md](earners/polygon-0x40b8726a.md) |
+| 7.0382 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43374e17.md](earners/ethereum-0x43374e17.md) |
+| 7.0103 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0xc4717530.md](earners/ethereum-0xc4717530.md) |
+| 6.9729 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5fc553e6.md](earners/bsc-0x5fc553e6.md) |
+| 6.9137 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0x4b95ea06.md](earners/polygon-0x4b95ea06.md) |
+| 6.8642 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x26758755.md](earners/arbitrum-0x26758755.md) |
+| 6.8376 | 1 | avalanche | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/avalanche-0x2512902a.md](earners/avalanche-0x2512902a.md) |
+| 6.8159 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/base-0xcfdee1e8.md](earners/base-0xcfdee1e8.md) |
+| 6.7734 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x51608d99.md](earners/bsc-0x51608d99.md) |
+| 6.7538 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8c4283ea.md](earners/bsc-0x8c4283ea.md) |
+| 6.6309 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xb85845ff.md](earners/plasma-0xb85845ff.md) |
+| 6.6158 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xee4cf53f.md](earners/anubi-0xee4cf53f.md) |
+| 6.5219 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x985c85e1.md](earners/bsc-0x985c85e1.md) |
+| 6.4883 | 74 | zksync | Swap V2/V3 ログの tx 送信者。送信者の ERC20 正味増減×De… | 2026-12-18 | [earners/zksync-0x9452ed6d.md](earners/zksync-0x9452ed6d.md) |
+| 6.4799 | 308 | linea | swap/arb 系 tx の呼び出し先トークン正味増減（receipt の T… | 2026-12-18 | [earners/linea-0x2ac721a6.md](earners/linea-0x2ac721a6.md) |
+| 6.4435 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0x78e276fe.md](earners/ethereum-0x78e276fe.md) |
+| 6.3859 | 3 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0xb0ce843a.md](earners/ethereum-0xb0ce843a.md) |
+| 6.312 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x05208eb9.md](earners/ethereum-0x05208eb9.md) |
+| 6.1618 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0xe40a4dee.md](earners/polygon-0xe40a4dee.md) |
+| 6.118 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1a2f2deb.md](earners/bsc-0x1a2f2deb.md) |
+| 6.1077 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xce919fdd.md](earners/anubi-0xce919fdd.md) |
+| 6.0954 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0x5c9bb7a4.md](earners/polygon-0x5c9bb7a4.md) |
+| 6.092 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xeff6cb8b.md](earners/ethereum-0xeff6cb8b.md) |
+| 6.062 | 2 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0x278d858f.md](earners/base-0x278d858f.md) |
+| 6.0374 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8baca50e.md](earners/bsc-0x8baca50e.md) |
+| 6.0283 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x28b98458.md](earners/bsc-0x28b98458.md) |
+| 6.0242 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x139b3295.md](earners/scroll-0x139b3295.md) |
+| 5.9913 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xba2c983c.md](earners/bsc-0xba2c983c.md) |
+| 5.9715 | 2009 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0x551c92e9.md](earners/optimism-0x551c92e9.md) |
+| 5.9311 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xbd6b8bbd.md](earners/sonic-0xbd6b8bbd.md) |
+| 5.8839 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xd49c1b59.md](earners/anubi-0xd49c1b59.md) |
+| 5.8732 | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0x61f3129d.md](earners/soneium-0x61f3129d.md) |
+| 5.8203 | 0 | ethereum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/ethereum-0x43377f28.md](earners/ethereum-0x43377f28.md) |
+| 5.7115 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x025a9c98.md](earners/sonic-0x025a9c98.md) |
+| 5.6906 | 2 | polygon | thin-pool backrun: V2 Sync の 2.0% 以上の価格歪… | 2026-12-18 | [earners/polygon-0x674e19d4.md](earners/polygon-0x674e19d4.md) |
+| 5.5364 | 3 | optimism | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/optimism-0x549fa712.md](earners/optimism-0x549fa712.md) |
+| 5.5289 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd05078f4.md](earners/bsc-0xd05078f4.md) |
+| 5.4241 | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0x8007d304.md](earners/soneium-0x8007d304.md) |
+| 5.3525 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc6099a9e.md](earners/bsc-0xc6099a9e.md) |
+| 5.2792 | 1 | arbitrum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arbitrum-0x4ab94dd7.md](earners/arbitrum-0x4ab94dd7.md) |
+| 5.2052 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x39e74e0a.md](earners/anubi-0x39e74e0a.md) |
+| 5.1876 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x31bbb220.md](earners/bsc-0x31bbb220.md) |
+| 5.1416 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe9a99515.md](earners/bsc-0xe9a99515.md) |
+| 5 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0x8e998d70.md](earners/base-0x8e998d70.md) |
+| 4.9881 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x897eab8c.md](earners/doma-0x897eab8c.md) |
+| 4.9758 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe3f50f24.md](earners/bsc-0xe3f50f24.md) |
+| 4.9689 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7f7910e1.md](earners/bsc-0x7f7910e1.md) |
+| 4.9447 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbf21a8f8.md](earners/bsc-0xbf21a8f8.md) |
+| 4.9266 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6e36d460.md](earners/bsc-0x6e36d460.md) |
+| 4.8237 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x01fe004d.md](earners/bsc-0x01fe004d.md) |
+| 4.8023 | 2 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x151a4b8d.md](earners/optimism-0x151a4b8d.md) |
+| 4.7848 | 0 | arbitrum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/arbitrum-0x433746a0.md](earners/arbitrum-0x433746a0.md) |
+| 4.6597 | 3 | unichain | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/unichain-0xe7597cb2.md](earners/unichain-0xe7597cb2.md) |
+| 4.6582 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x44d38b49.md](earners/bsc-0x44d38b49.md) |
+| 4.6371 | 2 | bsc | selector 0x8046274b（同一アドレスの反復・実測ガス控除後プラス… | 2026-12-18 | [earners/bsc-0x1482dc44.md](earners/bsc-0x1482dc44.md) |
+| 4.5811 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x5ff0247e.md](earners/bsc-0x5ff0247e.md) |
+| 4.5583 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xcd4bed49.md](earners/plasma-0xcd4bed49.md) |
+| 4.3343 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf5faeb06.md](earners/bsc-0xf5faeb06.md) |
+| 4.2827 | 1 | pepu | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pepu-0xbfbf55d1.md](earners/pepu-0xbfbf55d1.md) |
+| 4.2699 | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0x0b79d77b.md](earners/ink-0x0b79d77b.md) |
+| 4.2681 | 6 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-18 | [earners/sonic-0xb393768b.md](earners/sonic-0xb393768b.md) |
+| 4.2662 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xed4438ef.md](earners/bsc-0xed4438ef.md) |
+| 4.2644 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/bsc-0x5994814f.md](earners/bsc-0x5994814f.md) |
+| 4.0975 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x43228965.md](earners/bsc-0x43228965.md) |
+| 4.0798 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x80dde880.md](earners/bsc-0x80dde880.md) |
+| 4.0582 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x5541b7d1.md](earners/sonic-0x5541b7d1.md) |
+| 4.0321 | 1 | scroll | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/scroll-0x174afdec.md](earners/scroll-0x174afdec.md) |
+| 3.99066 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/base-0x2b329f3b.md](earners/base-0x2b329f3b.md) |
+| 3.9731 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xc4f98090.md](earners/scroll-0xc4f98090.md) |
+| 3.9418 | 3 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xd5e5eadd.md](earners/optimism-0xd5e5eadd.md) |
+| 3.8896 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa1215ee6.md](earners/bsc-0xa1215ee6.md) |
+| 3.8754 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-18 | [earners/polygon-0xa6fff8c0.md](earners/polygon-0xa6fff8c0.md) |
+| 3.8514 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-18 | [earners/polygon-0xff63b2d7.md](earners/polygon-0xff63b2d7.md) |
+| 3.8451 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x16a5ee18.md](earners/bsc-0x16a5ee18.md) |
+| 3.8053 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x972ae645.md](earners/anubi-0x972ae645.md) |
+| 3.7845 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8dc2631f.md](earners/bsc-0x8dc2631f.md) |
+| 3.7766 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2e1fc13e.md](earners/bsc-0x2e1fc13e.md) |
+| 3.7585 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0xc37184b6.md](earners/polygon-0xc37184b6.md) |
+| 3.7246 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0x46d9e7b0.md](earners/polygon-0x46d9e7b0.md) |
+| 3.71113 | 120 | mantle | tx.from 自身が両側の資産を動かした swap（selector 0x41… | 2026-12-18 | [earners/mantle-0x0e3fd56b.md](earners/mantle-0x0e3fd56b.md) |
+| 3.7001 | 5 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xb3c506d6.md](earners/optimism-0xb3c506d6.md) |
+| 3.67 | 3 | bsc | selector 0x50e003be（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x9f842adb.md](earners/bsc-0x9f842adb.md) |
+| 3.6392 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xc687a170.md](earners/anubi-0xc687a170.md) |
+| 3.5625 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0xc6f09f3c.md](earners/arbitrum-0xc6f09f3c.md) |
+| 3.4473 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0ef6b17b.md](earners/bsc-0x0ef6b17b.md) |
+| 3.3867 | 0 | arbitrum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/arbitrum-0x4337d84a.md](earners/arbitrum-0x4337d84a.md) |
+| 3.3402 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x9f0c58a4.md](earners/bsc-0x9f0c58a4.md) |
+| 3.3086 | 1 | sonic | thin-pool backrun: pool 0xcfd41df89d060b… | 2026-12-18 | [earners/sonic-0x6098f91e.md](earners/sonic-0x6098f91e.md) |
+| 3.2989 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x76cada61.md](earners/bsc-0x76cada61.md) |
+| 3.2955 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x170c32b8.md](earners/bsc-0x170c32b8.md) |
+| 3.1764 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/bsc-0x7e67bb21.md](earners/bsc-0x7e67bb21.md) |
+| 3.1329 | 1 | optimism | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/optimism-0xfd132b23.md](earners/optimism-0xfd132b23.md) |
+| 3.0787 | 1 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/avalanche-0x5971a5ab.md](earners/avalanche-0x5971a5ab.md) |
+| 3.0213 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xd73340eb.md](earners/polygon-0xd73340eb.md) |
+| 2.9332 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x5e55b056.md](earners/bsc-0x5e55b056.md) |
+| 2.9274 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb65add2b.md](earners/bsc-0xb65add2b.md) |
+| 2.8782 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x20d13a55.md](earners/polygon-0x20d13a55.md) |
+| 2.8327 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x90f91ab7.md](earners/bsc-0x90f91ab7.md) |
+| 2.80752 | 43 | mantle | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-18 | [earners/mantle-0x4f9b0f0d.md](earners/mantle-0x4f9b0f0d.md) |
+| 2.7891 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x96b32f0e.md](earners/bsc-0x96b32f0e.md) |
+| 2.7656 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x94c7aef9.md](earners/bsc-0x94c7aef9.md) |
+| 2.7571 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7cbb5da5.md](earners/bsc-0x7cbb5da5.md) |
+| 2.7424 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1a1fb690.md](earners/bsc-0x1a1fb690.md) |
+| 2.7414 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe1fd6c91.md](earners/bsc-0xe1fd6c91.md) |
+| 2.7353 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xcd6b9800.md](earners/sonic-0xcd6b9800.md) |
+| 2.7346 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf614efca.md](earners/bsc-0xf614efca.md) |
+| 2.7264 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x11ee6e49.md](earners/bsc-0x11ee6e49.md) |
+| 2.7225 | 11 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4b0a3f5c.md](earners/bsc-0x4b0a3f5c.md) |
+| 2.7223 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8b6f0f70.md](earners/bsc-0x8b6f0f70.md) |
+| 2.7217 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xe6dd0660.md](earners/arbitrum-0xe6dd0660.md) |
+| 2.7198 | 2 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xb04dfaa5.md](earners/gnosis-0xb04dfaa5.md) |
+| 2.6719 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xab8b57ce.md](earners/bsc-0xab8b57ce.md) |
+| 2.6708 | 0 | arbitrum | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-18 | [earners/arbitrum-0x4337765e.md](earners/arbitrum-0x4337765e.md) |
+| 2.6321 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xc4ceadbe.md](earners/polygon-0xc4ceadbe.md) |
+| 2.5767 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2fb62bab.md](earners/bsc-0x2fb62bab.md) |
+| 2.5547 | 0 | gnosis | bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プー… | 2026-12-18 | [earners/gnosis-0x14cca530.md](earners/gnosis-0x14cca530.md) |
+| 2.5243 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xf62b10b2.md](earners/sonic-0xf62b10b2.md) |
+| 2.5238 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1781b814.md](earners/bsc-0x1781b814.md) |
+| 2.4785 | 0 | celo | bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プー… | 2026-12-18 | [earners/celo-0x1bd2dc6c.md](earners/celo-0x1bd2dc6c.md) |
+| 2.4665 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0xf33b46da.md](earners/base-0xf33b46da.md) |
+| 2.4019 | 1 | berachain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/berachain-0xb2ac79c3.md](earners/berachain-0xb2ac79c3.md) |
+| 2.3775 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x323d9164.md](earners/polygon-0x323d9164.md) |
+| 2.36367 | 2 | linea | Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネ… | 2026-12-18 | [earners/linea-0xde0a99fb.md](earners/linea-0xde0a99fb.md) |
+| 2.3623 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9c930549.md](earners/bsc-0x9c930549.md) |
+| 2.3463 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x402d190e.md](earners/polygon-0x402d190e.md) |
+| 2.3362 | 3 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x2575a7e3.md](earners/optimism-0x2575a7e3.md) |
+| 2.309 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x98d5de07.md](earners/scroll-0x98d5de07.md) |
+| 2.2917 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x4356bed0.md](earners/polygon-0x4356bed0.md) |
+| 2.27593 | 1 | hyperevm | Aave 互換プールの liquidationCall（LiquidationC… | 2026-12-18 | [earners/hyperevm-0x429b6057.md](earners/hyperevm-0x429b6057.md) |
+| 2.2732 | 0 | ink | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/ink-0x1eaa95e8.md](earners/ink-0x1eaa95e8.md) |
+| 2.2234 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0x9255618d.md](earners/ethereum-0x9255618d.md) |
+| 2.1994 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x29ad22bc.md](earners/avalanche-0x29ad22bc.md) |
+| 2.1862 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3dff7143.md](earners/bsc-0x3dff7143.md) |
+| 2.1725 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x1eeaca57.md](earners/bsc-0x1eeaca57.md) |
+| 2.1577 | 0 | avalanche | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/avalanche-0xb80d90fc.md](earners/avalanche-0xb80d90fc.md) |
+| 2.15531 | 1 | arbitrum | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/arbitrum-0xdc4ea357.md](earners/arbitrum-0xdc4ea357.md) |
+| 2.136 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0x9fc77f42.md](earners/ethereum-0x9fc77f42.md) |
+| 2.1358 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xd9f797fb.md](earners/anubi-0xd9f797fb.md) |
+| 2.1314 | 434 | mantle | bridged-asset thin-pool swap（0x0 mint のブ… | 2026-12-18 | [earners/mantle-0x575229dc.md](earners/mantle-0x575229dc.md) |
+| 2.1243 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc5ba809e.md](earners/bsc-0xc5ba809e.md) |
+| 2.0836 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x4f12ce3f.md](earners/polygon-0x4f12ce3f.md) |
+| 2.0483 | 3 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/avalanche-0x278d858f.md](earners/avalanche-0x278d858f.md) |
+| 2.0354 | 288 | celo | thin-pool-backrun: pool 0x6cde5f5a192fbf… | 2026-12-18 | [earners/celo-0x1d917a87.md](earners/celo-0x1d917a87.md) |
+| 2.0098 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xdbea4fce.md](earners/polygon-0xdbea4fce.md) |
+| 1.992 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0xf310818d.md](earners/pls-0xf310818d.md) |
+| 1.9593 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x428eb1ce.md](earners/bsc-0x428eb1ce.md) |
+| 1.936 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x19ed284c.md](earners/sonic-0x19ed284c.md) |
+| 1.888 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xbdadc2dc.md](earners/polygon-0xbdadc2dc.md) |
+| 1.8523 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xf78c6792.md](earners/arbitrum-0xf78c6792.md) |
+| 1.8139 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x49719d25.md](earners/polygon-0x49719d25.md) |
+| 1.8137 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf6001e87.md](earners/bsc-0xf6001e87.md) |
+| 1.8086 | 13 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x0f0067cd.md](earners/optimism-0x0f0067cd.md) |
+| 1.7821 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc559f454.md](earners/bsc-0xc559f454.md) |
+| 1.7817 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6a0a17dd.md](earners/bsc-0x6a0a17dd.md) |
+| 1.7728 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0a5b11ea.md](earners/bsc-0x0a5b11ea.md) |
+| 1.7613 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5227198b.md](earners/bsc-0x5227198b.md) |
+| 1.7411 | 348 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x4598ee12.md](earners/avalanche-0x4598ee12.md) |
+| 1.7312 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xa37d3df3.md](earners/gnosis-0xa37d3df3.md) |
+| 1.7116 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0x13b63a4b.md](earners/arbitrum-0x13b63a4b.md) |
+| 1.7113 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x86291aaa.md](earners/polygon-0x86291aaa.md) |
+| 1.6748 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0xa66c1e29.md](earners/polygon-0xa66c1e29.md) |
+| 1.6562 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x29086c79.md](earners/bsc-0x29086c79.md) |
+| 1.653 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5b4d0388.md](earners/bsc-0x5b4d0388.md) |
+| 1.64111 | 1 | linea | DEX swap（Swap ログ複数）を同一 tx で実行。利益＝USDC/US… | 2026-12-18 | [earners/linea-0x9c87bb37.md](earners/linea-0x9c87bb37.md) |
+| 1.64 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x66d0bbcf.md](earners/bsc-0x66d0bbcf.md) |
+| 1.61509 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x479d2bfc.md](earners/optimism-0x479d2bfc.md) |
+| 1.6112 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x02a7b632.md](earners/bsc-0x02a7b632.md) |
+| 1.5976 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc153c9e2.md](earners/bsc-0xc153c9e2.md) |
+| 1.5902 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/bsc-0xc76beff4.md](earners/bsc-0xc76beff4.md) |
+| 1.58638 | 1 | hyperevm | Aave 互換プールの liquidationCall（LiquidationC… | 2026-12-18 | [earners/hyperevm-0x10eba497.md](earners/hyperevm-0x10eba497.md) |
+| 1.5787 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd098dc86.md](earners/bsc-0xd098dc86.md) |
+| 1.5691 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/bsc-0x10ed43c7.md](earners/bsc-0x10ed43c7.md) |
+| 1.56 | 2 | bsc | selector 0x4b3499cb（全取引の流し見で検出） | 2026-12-18 | [earners/bsc-0x0a7832d7.md](earners/bsc-0x0a7832d7.md) |
+| 1.5393 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf8edf689.md](earners/bsc-0xf8edf689.md) |
+| 1.5199 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc1c71835.md](earners/bsc-0xc1c71835.md) |
+| 1.5034 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0xc7ad6773.md](earners/polygon-0xc7ad6773.md) |
+| 1.5032 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x773b4718.md](earners/bsc-0x773b4718.md) |
+| 1.4869 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x877af245.md](earners/bsc-0x877af245.md) |
+| 1.476 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xf873dfcd.md](earners/ethereum-0xf873dfcd.md) |
+| 1.4546 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc04ccc3e.md](earners/bsc-0xc04ccc3e.md) |
+| 1.4245 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8633a0ce.md](earners/bsc-0x8633a0ce.md) |
+| 1.4022 | 0 | fantom | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/fantom-0x734c6d8a.md](earners/fantom-0x734c6d8a.md) |
+| 1.3875 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xe67b8134.md](earners/arbitrum-0xe67b8134.md) |
+| 1.3794 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x22ca934e.md](earners/bsc-0x22ca934e.md) |
+| 1.3602 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x619696a3.md](earners/bsc-0x619696a3.md) |
+| 1.357 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0xfe1dcc4d.md](earners/ethereum-0xfe1dcc4d.md) |
+| 1.3474 | 2 | avalanche | Swap tx の送信者トークン正味増減（receipt の Transfer … | 2026-12-18 | [earners/avalanche-0x49e1bf43.md](earners/avalanche-0x49e1bf43.md) |
+| 1.336 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x9eb21190.md](earners/polygon-0x9eb21190.md) |
+| 1.32 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc2b15f7e.md](earners/bsc-0xc2b15f7e.md) |
+| 1.3143 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0x626c3668.md](earners/polygon-0x626c3668.md) |
+| 1.29 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x01135eb9.md](earners/bsc-0x01135eb9.md) |
+| 1.2839 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8d9dea56.md](earners/bsc-0x8d9dea56.md) |
+| 1.2808 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x59eeb97b.md](earners/bsc-0x59eeb97b.md) |
+| 1.2799 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc6eb9edb.md](earners/bsc-0xc6eb9edb.md) |
+| 1.2771 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1b6fb00d.md](earners/bsc-0x1b6fb00d.md) |
+| 1.27379 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x000960bc.md](earners/optimism-0x000960bc.md) |
+| 1.2654 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc0b1ab7f.md](earners/bsc-0xc0b1ab7f.md) |
+| 1.2599 | 0 | soneium | DEX Swap 送信者（V2/V3 Swap ログ→receipt の Tra… | 2026-12-18 | [earners/soneium-0x4804a2c8.md](earners/soneium-0x4804a2c8.md) |
+| 1.2597 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf6b96a34.md](earners/bsc-0xf6b96a34.md) |
+| 1.2485 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xee496831.md](earners/bsc-0xee496831.md) |
+| 1.2444 | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x7b4aab54.md](earners/optimism-0x7b4aab54.md) |
+| 1.2382 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x19a09cc9.md](earners/polygon-0x19a09cc9.md) |
+| 1.2329 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xaa601196.md](earners/bsc-0xaa601196.md) |
+| 1.2318 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x49ad1c97.md](earners/bsc-0x49ad1c97.md) |
+| 1.2274 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xca7ded7e.md](earners/bsc-0xca7ded7e.md) |
+| 1.2183 | 331 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xdc68c23f.md](earners/avalanche-0xdc68c23f.md) |
+| 1.2156 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x43cbba48.md](earners/bsc-0x43cbba48.md) |
+| 1.1965 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x95c36d48.md](earners/anubi-0x95c36d48.md) |
+| 1.1931 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdff3c85c.md](earners/bsc-0xdff3c85c.md) |
+| 1.1902 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-18 | [earners/celo-0x677068fc.md](earners/celo-0x677068fc.md) |
+| 1.1857 | 1 | linea | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/linea-0x04bc3d6c.md](earners/linea-0x04bc3d6c.md) |
+| 1.185 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xffa2851c.md](earners/bsc-0xffa2851c.md) |
+| 1.1818 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0xa58cebe8.md](earners/polygon-0xa58cebe8.md) |
+| 1.1628 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd88255f1.md](earners/bsc-0xd88255f1.md) |
+| 1.1623 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6c17d750.md](earners/bsc-0x6c17d750.md) |
+| 1.1613 | 43 | avalanche | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/avalanche-0xfa0072d7.md](earners/avalanche-0xfa0072d7.md) |
+| 1.1564 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x59f6c466.md](earners/bsc-0x59f6c466.md) |
+| 1.1461 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-18 | [earners/celo-0x41f7e905.md](earners/celo-0x41f7e905.md) |
+| 1.1382 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xdb0fa9fb.md](earners/sonic-0xdb0fa9fb.md) |
+| 1.119 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xaaa33330.md](earners/polygon-0xaaa33330.md) |
+| 1.11 | 1 | base | Uniswap v3 型のスワップ循環。同一 tx で3回以上スワップし、tx … | 2026-12-18 | [earners/base-0x5a70b608.md](earners/base-0x5a70b608.md) |
+| 1.1089 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7a169942.md](earners/bsc-0x7a169942.md) |
+| 1.1085 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf080995d.md](earners/bsc-0xf080995d.md) |
+| 1.0999 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5460ecf0.md](earners/bsc-0x5460ecf0.md) |
+| 1.0909 | 1 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0x000babe4.md](earners/hyperliquid-0x000babe4.md) |
+| 1.0816 | 96 | scroll | Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlam… | 2026-12-18 | [earners/scroll-0xf22646d6.md](earners/scroll-0xf22646d6.md) |
+| 1.0568 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-18 | [earners/celo-0x92db1604.md](earners/celo-0x92db1604.md) |
+| 1.0541 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x9452e56e.md](earners/bsc-0x9452e56e.md) |
+| 1.0468 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x604937c8.md](earners/bsc-0x604937c8.md) |
+| 1.0397 | 2 | linea | selector 0x617ba037（送信者の ERC20 純増×llama … | 2026-12-18 | [earners/linea-0xf7888df0.md](earners/linea-0xf7888df0.md) |
+| 1.0315 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3249d8ea.md](earners/bsc-0x3249d8ea.md) |
+| 1.0209 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9d227bbc.md](earners/bsc-0x9d227bbc.md) |
+| 1.0132 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x78eec63e.md](earners/bsc-0x78eec63e.md) |
+| 1.0062 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x3c482919.md](earners/polygon-0x3c482919.md) |
+| 1.0014 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/arbitrum-0x09a99a9d.md](earners/arbitrum-0x09a99a9d.md) |
+| 0.9987 | 2 | polygon | thin-pool backrun: V2 Sync の 2.0% 以上の価格歪… | 2026-12-18 | [earners/polygon-0xb5e99e43.md](earners/polygon-0xb5e99e43.md) |
+| 0.9874 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x18f64337.md](earners/sonic-0x18f64337.md) |
+| 0.9858 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0656721c.md](earners/bsc-0x0656721c.md) |
+| 0.9832 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x3461a499.md](earners/sonic-0x3461a499.md) |
+| 0.9716 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0x42a1b1b5.md](earners/ethereum-0x42a1b1b5.md) |
+| 0.9637 | 279 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xf621c9e6.md](earners/optimism-0xf621c9e6.md) |
+| 0.9533 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6126929e.md](earners/bsc-0x6126929e.md) |
+| 0.9528 | 1 | unichain | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/unichain-0x5e5a7f6d.md](earners/unichain-0x5e5a7f6d.md) |
+| 0.9367 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x41b8ec3a.md](earners/bsc-0x41b8ec3a.md) |
+| 0.9299 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb4e8c832.md](earners/bsc-0xb4e8c832.md) |
+| 0.923 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xc61996dd.md](earners/ethereum-0xc61996dd.md) |
+| 0.9149 | 3 | bsc | selector 0xe1414aef（同一アドレスの反復・実測ガス控除後プラス… | 2026-12-18 | [earners/bsc-0xdc60c88b.md](earners/bsc-0xdc60c88b.md) |
+| 0.9005 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x32b92504.md](earners/bsc-0x32b92504.md) |
+| 0.8958 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x2e5fc6c6.md](earners/polygon-0x2e5fc6c6.md) |
+| 0.8949 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-18 | [earners/celo-0x2603253e.md](earners/celo-0x2603253e.md) |
+| 0.8863 | 2 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0xf62b10b2.md](earners/arbitrum-0xf62b10b2.md) |
+| 0.8817 | 68 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x4a753e9c.md](earners/optimism-0x4a753e9c.md) |
+| 0.8751 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x8529d898.md](earners/anubi-0x8529d898.md) |
+| 0.8722 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6b8767d8.md](earners/bsc-0x6b8767d8.md) |
+| 0.8666 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-18 | [earners/celo-0x87a3a3f5.md](earners/celo-0x87a3a3f5.md) |
+| 0.8658 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x363f0d41.md](earners/bsc-0x363f0d41.md) |
+| 0.8458 | 2 | base | selector 0xbae2edd3（同一アドレスの反復・実測ガス控除後プラス… | 2026-12-18 | [earners/base-0x2192bc3b.md](earners/base-0x2192bc3b.md) |
+| 0.83 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xaae28f3a.md](earners/bsc-0xaae28f3a.md) |
+| 0.8223 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3a2555ea.md](earners/bsc-0x3a2555ea.md) |
+| 0.8058 | 580 | optimism | Swap tx の送信者トークン正味増減（receipt の Transfer … | 2026-12-18 | [earners/optimism-0x31019d5d.md](earners/optimism-0x31019d5d.md) |
+| 0.785 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3eb07207.md](earners/bsc-0x3eb07207.md) |
+| 0.7782 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xc1e604d1.md](earners/bsc-0xc1e604d1.md) |
+| 0.769296 | 1 | bsc | block-walk: 同じ送信者が両側フローでプラスの取引を繰り返す（純益 >… | 2026-12-18 | [earners/bsc-0x45ae8bc6.md](earners/bsc-0x45ae8bc6.md) |
+| 0.7419 | 2 | polygon | thin-pool backrun: V2 Sync の 2.0% 以上の価格歪… | 2026-12-18 | [earners/polygon-0xdcbc90de.md](earners/polygon-0xdcbc90de.md) |
+| 0.7395 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x05b1f86f.md](earners/bsc-0x05b1f86f.md) |
+| 0.7389 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbcee3bb6.md](earners/bsc-0xbcee3bb6.md) |
+| 0.7319 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8dd6e7b7.md](earners/bsc-0x8dd6e7b7.md) |
+| 0.7293 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xf26c1a54.md](earners/polygon-0xf26c1a54.md) |
+| 0.7288 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x704f6865.md](earners/bsc-0x704f6865.md) |
+| 0.7277 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x08ad80f5.md](earners/bsc-0x08ad80f5.md) |
+| 0.726 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x389a8f16.md](earners/bsc-0x389a8f16.md) |
+| 0.7142 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x10b76c1f.md](earners/bsc-0x10b76c1f.md) |
+| 0.71 | 1 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/avalanche-0x350945b3.md](earners/avalanche-0x350945b3.md) |
+| 0.71 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x93395b3b.md](earners/bsc-0x93395b3b.md) |
+| 0.7031 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x80792826.md](earners/bsc-0x80792826.md) |
+| 0.6974 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8e062181.md](earners/bsc-0x8e062181.md) |
+| 0.6932 | 3 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xf5c29931.md](earners/optimism-0xf5c29931.md) |
+| 0.6879 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x329ca263.md](earners/bsc-0x329ca263.md) |
+| 0.6861 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8a604e3f.md](earners/bsc-0x8a604e3f.md) |
+| 0.6824 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7a54ceba.md](earners/bsc-0x7a54ceba.md) |
+| 0.6796 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe0028e9d.md](earners/bsc-0xe0028e9d.md) |
+| 0.6708 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9fbc734e.md](earners/bsc-0x9fbc734e.md) |
+| 0.6639 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xafd9c4ad.md](earners/bsc-0xafd9c4ad.md) |
+| 0.6545 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x04487536.md](earners/bsc-0x04487536.md) |
+| 0.654 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x093e2b48.md](earners/bsc-0x093e2b48.md) |
 | 0.6347 | 3 | sonic | swap(selector 0xfd66ae06) | 2026-12-18 | [earners/sonic-0x0f0067cd.md](earners/sonic-0x0f0067cd.md) |
-| 0.6339 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xae4f1014.md](earners/bsc-0xae4f1014.md) |
-| 0.6316 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/arbitrum-0xe557a7d7.md](earners/arbitrum-0xe557a7d7.md) |
-| 0.6263 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe3bf24fb.md](earners/bsc-0xe3bf24fb.md) |
-| 0.6188 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xdfe295f4.md](earners/bsc-0xdfe295f4.md) |
-| 0.6042 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x206ef2e0.md](earners/plasma-0x206ef2e0.md) |
-| 0.5974 | 2 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0x29be31e7.md](earners/base-0x29be31e7.md) |
-| 0.5936 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xba6019d3.md](earners/bsc-0xba6019d3.md) |
-| 0.5798 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8dbe055a.md](earners/bsc-0x8dbe055a.md) |
-| 0.5764 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe9d60043.md](earners/bsc-0xe9d60043.md) |
-| 0.5718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9df79aa6.md](earners/bsc-0x9df79aa6.md) |
-| 0.5712 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x463a9906.md](earners/bsc-0x463a9906.md) |
-| 0.5504 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xb2b3308a.md](earners/polygon-0xb2b3308a.md) |
-| 0.5366 | 2 | bsc | selector 0x9f46d8a1 | 2026-12-15 | [earners/bsc-0xce55e2e5.md](earners/bsc-0xce55e2e5.md) |
-| 0.5356 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbf5cafbb.md](earners/bsc-0xbf5cafbb.md) |
-| 0.5257 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0x5971a5ab.md](earners/arbitrum-0x5971a5ab.md) |
-| 0.5176 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd180bdeb.md](earners/bsc-0xd180bdeb.md) |
-| 0.517 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd51a0e72.md](earners/bsc-0xd51a0e72.md) |
-| 0.5151 | 1 | polygon | Aave 系の清算 | 2026-12-14 | [earners/polygon-0x71018de0.md](earners/polygon-0x71018de0.md) |
-| 0.5105 | 11 | arbitrum | selector 0x3593564c | 2026-12-18 | [earners/arbitrum-0x8fcc4875.md](earners/arbitrum-0x8fcc4875.md) |
-| 0.5085 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3a5b814e.md](earners/bsc-0x3a5b814e.md) |
-| 0.5026 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7e617ce9.md](earners/bsc-0x7e617ce9.md) |
-| 0.489 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/bsc-0xa1464c74.md](earners/bsc-0xa1464c74.md) |
-| 0.4792 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x08bb17cf.md](earners/gnosis-0x08bb17cf.md) |
-| 0.4775 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfd31caf6.md](earners/bsc-0xfd31caf6.md) |
-| 0.4757 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x24901f64.md](earners/anubi-0x24901f64.md) |
-| 0.468521 | 2 | ink | Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネ… | 2026-12-16 | [earners/ink-0x094176c8.md](earners/ink-0x094176c8.md) |
-| 0.4662 | 1 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0x3dfdc33f.md](earners/polygon-0x3dfdc33f.md) |
-| 0.441534 | 1 | ethereum | multi-hop DEX swap | 2026-12-16 | [earners/ethereum-0xa2725346.md](earners/ethereum-0xa2725346.md) |
-| 0.4383 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0xe4a42541.md](earners/base-0xe4a42541.md) |
-| 0.4343 | 1 | optimism | Aave v3 互換の清算 | 2026-12-15 | [earners/optimism-0x15d76284.md](earners/optimism-0x15d76284.md) |
-| 0.4304 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2c73f8b3.md](earners/bsc-0x2c73f8b3.md) |
-| 0.4234 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x383c2dda.md](earners/bsc-0x383c2dda.md) |
-| 0.4201 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xab2e73f7.md](earners/anubi-0xab2e73f7.md) |
-| 0.4155 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x0653af19.md](earners/anubi-0x0653af19.md) |
-| 0.4041 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe290ece8.md](earners/bsc-0xe290ece8.md) |
-| 0.404 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0xc2bc5084.md](earners/polygon-0xc2bc5084.md) |
-| 0.4029 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc7591575.md](earners/bsc-0xc7591575.md) |
-| 0.398 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfa4ce731.md](earners/bsc-0xfa4ce731.md) |
-| 0.3974 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xab72eb7b.md](earners/bsc-0xab72eb7b.md) |
-| 0.3961 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0xfd7a734a.md](earners/plasma-0xfd7a734a.md) |
-| 0.3932 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa857cb8b.md](earners/bsc-0xa857cb8b.md) |
-| 0.3899 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbc81dedd.md](earners/bsc-0xbc81dedd.md) |
-| 0.3887 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x7bc3be5a.md](earners/polygon-0x7bc3be5a.md) |
-| 0.3813 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x147b63b6.md](earners/bsc-0x147b63b6.md) |
-| 0.3764 | 576 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/optimism-0xbebdceb7.md](earners/optimism-0xbebdceb7.md) |
-| 0.3644 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbec592c0.md](earners/bsc-0xbec592c0.md) |
-| 0.3627 | 120 | mantle | Aave v3 互換の清算 | 2026-12-18 | [earners/mantle-0x9208b0db.md](earners/mantle-0x9208b0db.md) |
-| 0.3598 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x14a1e567.md](earners/bsc-0x14a1e567.md) |
-| 0.3596 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7c654554.md](earners/bsc-0x7c654554.md) |
-| 0.354563 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x49719d25.md](earners/optimism-0x49719d25.md) |
-| 0.3525 | 2 | polygon | selector 0xa00597a0 | 2026-12-15 | [earners/polygon-0x278d858f.md](earners/polygon-0x278d858f.md) |
-| 0.3521 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6e8e11d5.md](earners/bsc-0x6e8e11d5.md) |
-| 0.3519 | 2 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0x278d858f.md](earners/arbitrum-0x278d858f.md) |
-| 0.3516 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x532f47cc.md](earners/bsc-0x532f47cc.md) |
-| 0.3483 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4c0b111f.md](earners/bsc-0x4c0b111f.md) |
-| 0.3449 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcea24f10.md](earners/bsc-0xcea24f10.md) |
-| 0.3441 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf1149b18.md](earners/bsc-0xf1149b18.md) |
-| 0.3403 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x091fd4f3.md](earners/bsc-0x091fd4f3.md) |
-| 0.3376 | 2 | polygon | selector 0x2f139e4f | 2026-12-15 | [earners/polygon-0xcea0bb7d.md](earners/polygon-0xcea0bb7d.md) |
-| 0.3374 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb1d3549c.md](earners/bsc-0xb1d3549c.md) |
-| 0.337 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1a58f25c.md](earners/bsc-0x1a58f25c.md) |
-| 0.3361 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe56c907e.md](earners/bsc-0xe56c907e.md) |
-| 0.3315 | 1 | ink | backrun_swap_v3(thinswap) | 2026-12-15 | [earners/ink-0x8b849576.md](earners/ink-0x8b849576.md) |
-| 0.3304 | 1 | sonic | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/sonic-0x1f52d79e.md](earners/sonic-0x1f52d79e.md) |
-| 0.3299 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x98f2405b.md](earners/bsc-0x98f2405b.md) |
-| 0.3139 | 2 | sonic | swap(selector 0x8dc39d96) | 2026-12-15 | [earners/sonic-0x1a7c82c5.md](earners/sonic-0x1a7c82c5.md) |
-| 0.3039 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0x0bdb635a.md](earners/polygon-0x0bdb635a.md) |
-| 0.2968 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1d799692.md](earners/bsc-0x1d799692.md) |
-| 0.2944 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0xfc9cac67.md](earners/arbitrum-0xfc9cac67.md) |
-| 0.2944 | 3 | optimism | bridged-asset thin-pool swap | 2026-12-16 | [earners/optimism-0xe507bca9.md](earners/optimism-0xe507bca9.md) |
-| 0.294 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x1e6f62de.md](earners/bsc-0x1e6f62de.md) |
-| 0.2928 | 3 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x2f85b148.md](earners/optimism-0x2f85b148.md) |
-| 0.2919 | 1 | linea | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/linea-0x08461dcd.md](earners/linea-0x08461dcd.md) |
-| 0.2837 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x2d7945e2.md](earners/bsc-0x2d7945e2.md) |
-| 0.279 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x60ed22ed.md](earners/bsc-0x60ed22ed.md) |
-| 0.2788 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x045e0623.md](earners/bsc-0x045e0623.md) |
-| 0.2736 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x1cf157e2.md](earners/bsc-0x1cf157e2.md) |
-| 0.2655 | 0 | celo | bridged-asset-lag 型の Swap 送信者 | 2026-12-16 | [earners/celo-0x94dcd374.md](earners/celo-0x94dcd374.md) |
-| 0.2604 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減 | 2026-12-15 | [earners/polygon-0xee105788.md](earners/polygon-0xee105788.md) |
-| 0.2513 | 0 | scroll | bridged-asset-lag scout: 0x0 mint | 2026-12-15 | [earners/scroll-0x94c9765a.md](earners/scroll-0x94c9765a.md) |
-| 0.242 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x49719d25.md](earners/gnosis-0x49719d25.md) |
-| 0.2342 | 1 | avalanche | Aave 系の清算 | 2026-12-15 | [earners/avalanche-0x67f7f5a5.md](earners/avalanche-0x67f7f5a5.md) |
-| 0.2308 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0x6f8ccbda.md](earners/hyperevm-0x6f8ccbda.md) |
-| 0.2228 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2c9c38ee.md](earners/bsc-0x2c9c38ee.md) |
-| 0.2196 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe25cc1bd.md](earners/bsc-0xe25cc1bd.md) |
-| 0.218015 | 3 | linea | Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネ… | 2026-12-15 | [earners/linea-0x9452ed6d.md](earners/linea-0x9452ed6d.md) |
-| 0.2164 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x00000043.md](earners/bsc-0x00000043.md) |
-| 0.2156 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x28b35532.md](earners/bsc-0x28b35532.md) |
-| 0.2155 | 2 | base | selector 0x017ea7b5 | 2026-12-15 | [earners/base-0x8cbe7428.md](earners/base-0x8cbe7428.md) |
-| 0.2042 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xd84de27d.md](earners/bsc-0xd84de27d.md) |
-| 0.2005 | 24 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0xfa58972c.md](earners/optimism-0xfa58972c.md) |
-| 0.1962 | 0 | gnosis | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/gnosis-0x1f3089ae.md](earners/gnosis-0x1f3089ae.md) |
-| 0.196 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd0ab0d32.md](earners/bsc-0xd0ab0d32.md) |
-| 0.193 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x189873b4.md](earners/bsc-0x189873b4.md) |
-| 0.1925 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x2f7df564.md](earners/bsc-0x2f7df564.md) |
-| 0.1904 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x33d4e52b.md](earners/bsc-0x33d4e52b.md) |
-| 0.186886 | 5 | bsc | bot-tx-forensics: selector 0x01b7037c を呼… | 2026-12-15 | [earners/bsc-0x15602585.md](earners/bsc-0x15602585.md) |
-| 0.185 | 1 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/avalanche-0x2d5805a4.md](earners/avalanche-0x2d5805a4.md) |
-| 0.1804 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x70f81edb.md](earners/bsc-0x70f81edb.md) |
-| 0.1798 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0x6f8faea3.md](earners/base-0x6f8faea3.md) |
-| 0.1779 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x3a61202b.md](earners/bsc-0x3a61202b.md) |
-| 0.167 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe3a993d0.md](earners/bsc-0xe3a993d0.md) |
-| 0.1649 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc2772864.md](earners/bsc-0xc2772864.md) |
-| 0.1635 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x5d326369.md](earners/plasma-0x5d326369.md) |
-| 0.163 | 144 | scroll | Swap ログ | 2026-12-15 | [earners/scroll-0xa79c12bc.md](earners/scroll-0xa79c12bc.md) |
-| 0.1602 | 2 | avalanche | Swap tx の送信者トークン正味増減 | 2026-12-15 | [earners/avalanche-0x26384954.md](earners/avalanche-0x26384954.md) |
-| 0.1575 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0xe143175e.md](earners/base-0xe143175e.md) |
-| 0.1557 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-16 | [earners/polygon-0xeeacece4.md](earners/polygon-0xeeacece4.md) |
-| 0.1556 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x24519ab8.md](earners/bsc-0x24519ab8.md) |
-| 0.1534 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x390e7054.md](earners/polygon-0x390e7054.md) |
-| 0.1486 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x2acde165.md](earners/ethereum-0x2acde165.md) |
-| 0.1483 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x8c55353b.md](earners/bsc-0x8c55353b.md) |
-| 0.1476 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x221f8f7a.md](earners/polygon-0x221f8f7a.md) |
-| 0.1434 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x41b808a3.md](earners/bsc-0x41b808a3.md) |
-| 0.1427 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x8ad5387e.md](earners/bsc-0x8ad5387e.md) |
-| 0.1419 | 1 | polygon | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/polygon-0x1924855b.md](earners/polygon-0x1924855b.md) |
-| 0.1416 | 2 | mantle | Aave v3 互換の清算 | 2026-12-16 | [earners/mantle-0x0cc26940.md](earners/mantle-0x0cc26940.md) |
-| 0.1407 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd9e3f4cc.md](earners/bsc-0xd9e3f4cc.md) |
-| 0.1406 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x948da51d.md](earners/polygon-0x948da51d.md) |
-| 0.1405 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbd50716f.md](earners/bsc-0xbd50716f.md) |
-| 0.1405 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x922f9cdf.md](earners/polygon-0x922f9cdf.md) |
-| 0.1338 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x3f033f10.md](earners/bsc-0x3f033f10.md) |
-| 0.1265 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x29183fbb.md](earners/bsc-0x29183fbb.md) |
-| 0.1218 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x72951218.md](earners/bsc-0x72951218.md) |
-| 0.1214 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x2a652858.md](earners/bsc-0x2a652858.md) |
-| 0.1208 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x09afe718.md](earners/bsc-0x09afe718.md) |
-| 0.1202 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf2980086.md](earners/bsc-0xf2980086.md) |
-| 0.12 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1a1f2853.md](earners/bsc-0x1a1f2853.md) |
-| 0.1153 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x762d7fc0.md](earners/bsc-0x762d7fc0.md) |
-| 0.1142 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/bsc-0x00000000.md](earners/bsc-0x00000000.md) |
-| 0.1139 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xb9fe8587.md](earners/bsc-0xb9fe8587.md) |
-| 0.1134 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xdfdd4543.md](earners/sonic-0xdfdd4543.md) |
-| 0.1104 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xd9708b5a.md](earners/bsc-0xd9708b5a.md) |
-| 0.1101 | 576 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/optimism-0x70fbad54.md](earners/optimism-0x70fbad54.md) |
+| 0.6339 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xae4f1014.md](earners/bsc-0xae4f1014.md) |
+| 0.6316 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/arbitrum-0xe557a7d7.md](earners/arbitrum-0xe557a7d7.md) |
+| 0.6263 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe3bf24fb.md](earners/bsc-0xe3bf24fb.md) |
+| 0.6188 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdfe295f4.md](earners/bsc-0xdfe295f4.md) |
+| 0.6042 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x206ef2e0.md](earners/plasma-0x206ef2e0.md) |
+| 0.5974 | 2 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0x29be31e7.md](earners/base-0x29be31e7.md) |
+| 0.5936 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xba6019d3.md](earners/bsc-0xba6019d3.md) |
+| 0.5798 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8dbe055a.md](earners/bsc-0x8dbe055a.md) |
+| 0.5764 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe9d60043.md](earners/bsc-0xe9d60043.md) |
+| 0.5718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9df79aa6.md](earners/bsc-0x9df79aa6.md) |
+| 0.5712 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x463a9906.md](earners/bsc-0x463a9906.md) |
+| 0.5504 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xb2b3308a.md](earners/polygon-0xb2b3308a.md) |
+| 0.5366 | 2 | bsc | selector 0x9f46d8a1（同一アドレスの反復・実測ガス控除後プラス… | 2026-12-18 | [earners/bsc-0xce55e2e5.md](earners/bsc-0xce55e2e5.md) |
+| 0.5356 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbf5cafbb.md](earners/bsc-0xbf5cafbb.md) |
+| 0.5257 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0x5971a5ab.md](earners/arbitrum-0x5971a5ab.md) |
+| 0.5176 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd180bdeb.md](earners/bsc-0xd180bdeb.md) |
+| 0.517 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd51a0e72.md](earners/bsc-0xd51a0e72.md) |
+| 0.5151 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0x71018de0.md](earners/polygon-0x71018de0.md) |
+| 0.5105 | 11 | arbitrum | selector 0x3593564c（receipt の ERC20 純増×l… | 2026-12-18 | [earners/arbitrum-0x8fcc4875.md](earners/arbitrum-0x8fcc4875.md) |
+| 0.5085 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3a5b814e.md](earners/bsc-0x3a5b814e.md) |
+| 0.5026 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7e617ce9.md](earners/bsc-0x7e617ce9.md) |
+| 0.489 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/bsc-0xa1464c74.md](earners/bsc-0xa1464c74.md) |
+| 0.4792 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x08bb17cf.md](earners/gnosis-0x08bb17cf.md) |
+| 0.4775 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfd31caf6.md](earners/bsc-0xfd31caf6.md) |
+| 0.4757 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x24901f64.md](earners/anubi-0x24901f64.md) |
+| 0.468521 | 2 | ink | Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネ… | 2026-12-18 | [earners/ink-0x094176c8.md](earners/ink-0x094176c8.md) |
+| 0.4662 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0x3dfdc33f.md](earners/polygon-0x3dfdc33f.md) |
+| 0.441534 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 9.0 件の tx）… | 2026-12-18 | [earners/ethereum-0xa2725346.md](earners/ethereum-0xa2725346.md) |
+| 0.4383 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0xe4a42541.md](earners/base-0xe4a42541.md) |
+| 0.4343 | 1 | optimism | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/optimism-0x15d76284.md](earners/optimism-0x15d76284.md) |
+| 0.4304 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2c73f8b3.md](earners/bsc-0x2c73f8b3.md) |
+| 0.4234 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x383c2dda.md](earners/bsc-0x383c2dda.md) |
+| 0.4201 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xab2e73f7.md](earners/anubi-0xab2e73f7.md) |
+| 0.4155 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x0653af19.md](earners/anubi-0x0653af19.md) |
+| 0.4041 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe290ece8.md](earners/bsc-0xe290ece8.md) |
+| 0.404 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xc2bc5084.md](earners/polygon-0xc2bc5084.md) |
+| 0.4029 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc7591575.md](earners/bsc-0xc7591575.md) |
+| 0.398 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfa4ce731.md](earners/bsc-0xfa4ce731.md) |
+| 0.3974 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xab72eb7b.md](earners/bsc-0xab72eb7b.md) |
+| 0.3961 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xfd7a734a.md](earners/plasma-0xfd7a734a.md) |
+| 0.3932 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa857cb8b.md](earners/bsc-0xa857cb8b.md) |
+| 0.3899 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbc81dedd.md](earners/bsc-0xbc81dedd.md) |
+| 0.3887 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x7bc3be5a.md](earners/polygon-0x7bc3be5a.md) |
+| 0.3813 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x147b63b6.md](earners/bsc-0x147b63b6.md) |
+| 0.3764 | 576 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0xbebdceb7.md](earners/optimism-0xbebdceb7.md) |
+| 0.3644 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbec592c0.md](earners/bsc-0xbec592c0.md) |
+| 0.3627 | 120 | mantle | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/mantle-0x9208b0db.md](earners/mantle-0x9208b0db.md) |
+| 0.3598 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x14a1e567.md](earners/bsc-0x14a1e567.md) |
+| 0.3596 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7c654554.md](earners/bsc-0x7c654554.md) |
+| 0.354563 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x49719d25.md](earners/optimism-0x49719d25.md) |
+| 0.3525 | 2 | polygon | selector 0xa00597a0（同一アドレスの反復・実測ガス控除後プラス… | 2026-12-18 | [earners/polygon-0x278d858f.md](earners/polygon-0x278d858f.md) |
+| 0.3521 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6e8e11d5.md](earners/bsc-0x6e8e11d5.md) |
+| 0.3519 | 2 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0x278d858f.md](earners/arbitrum-0x278d858f.md) |
+| 0.3516 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x532f47cc.md](earners/bsc-0x532f47cc.md) |
+| 0.3483 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4c0b111f.md](earners/bsc-0x4c0b111f.md) |
+| 0.3449 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcea24f10.md](earners/bsc-0xcea24f10.md) |
+| 0.3441 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf1149b18.md](earners/bsc-0xf1149b18.md) |
+| 0.3403 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x091fd4f3.md](earners/bsc-0x091fd4f3.md) |
+| 0.3376 | 2 | polygon | selector 0x2f139e4f（同一アドレスの反復・実測ガス控除後プラス… | 2026-12-18 | [earners/polygon-0xcea0bb7d.md](earners/polygon-0xcea0bb7d.md) |
+| 0.3374 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb1d3549c.md](earners/bsc-0xb1d3549c.md) |
+| 0.337 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1a58f25c.md](earners/bsc-0x1a58f25c.md) |
+| 0.3361 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe56c907e.md](earners/bsc-0xe56c907e.md) |
+| 0.3315 | 1 | ink | backrun_swap_v3(thinswap) | 2026-12-18 | [earners/ink-0x8b849576.md](earners/ink-0x8b849576.md) |
+| 0.3304 | 1 | sonic | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/sonic-0x1f52d79e.md](earners/sonic-0x1f52d79e.md) |
+| 0.3299 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x98f2405b.md](earners/bsc-0x98f2405b.md) |
+| 0.3139 | 2 | sonic | swap(selector 0x8dc39d96) | 2026-12-18 | [earners/sonic-0x1a7c82c5.md](earners/sonic-0x1a7c82c5.md) |
+| 0.3039 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0x0bdb635a.md](earners/polygon-0x0bdb635a.md) |
+| 0.2968 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1d799692.md](earners/bsc-0x1d799692.md) |
+| 0.2944 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0xfc9cac67.md](earners/arbitrum-0xfc9cac67.md) |
+| 0.2944 | 3 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xe507bca9.md](earners/optimism-0xe507bca9.md) |
+| 0.294 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1e6f62de.md](earners/bsc-0x1e6f62de.md) |
+| 0.2928 | 3 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x2f85b148.md](earners/optimism-0x2f85b148.md) |
+| 0.2919 | 1 | linea | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/linea-0x08461dcd.md](earners/linea-0x08461dcd.md) |
+| 0.2837 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2d7945e2.md](earners/bsc-0x2d7945e2.md) |
+| 0.279 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x60ed22ed.md](earners/bsc-0x60ed22ed.md) |
+| 0.2788 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x045e0623.md](earners/bsc-0x045e0623.md) |
+| 0.2736 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1cf157e2.md](earners/bsc-0x1cf157e2.md) |
+| 0.2655 | 0 | celo | bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プー… | 2026-12-18 | [earners/celo-0x94dcd374.md](earners/celo-0x94dcd374.md) |
+| 0.2604 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-18 | [earners/polygon-0xee105788.md](earners/polygon-0xee105788.md) |
+| 0.2513 | 0 | scroll | bridged-asset-lag scout: 0x0 mint（ブリッジ資産… | 2026-12-18 | [earners/scroll-0x94c9765a.md](earners/scroll-0x94c9765a.md) |
+| 0.242 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x49719d25.md](earners/gnosis-0x49719d25.md) |
+| 0.2342 | 1 | avalanche | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/avalanche-0x67f7f5a5.md](earners/avalanche-0x67f7f5a5.md) |
+| 0.2308 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0x6f8ccbda.md](earners/hyperevm-0x6f8ccbda.md) |
+| 0.2228 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2c9c38ee.md](earners/bsc-0x2c9c38ee.md) |
+| 0.2196 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe25cc1bd.md](earners/bsc-0xe25cc1bd.md) |
+| 0.218015 | 3 | linea | Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネ… | 2026-12-18 | [earners/linea-0x9452ed6d.md](earners/linea-0x9452ed6d.md) |
+| 0.2164 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x00000043.md](earners/bsc-0x00000043.md) |
+| 0.2156 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x28b35532.md](earners/bsc-0x28b35532.md) |
+| 0.2155 | 2 | base | selector 0x017ea7b5（同一アドレスの反復・実測ガス控除後プラス… | 2026-12-18 | [earners/base-0x8cbe7428.md](earners/base-0x8cbe7428.md) |
+| 0.2042 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd84de27d.md](earners/bsc-0xd84de27d.md) |
+| 0.2005 | 24 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xfa58972c.md](earners/optimism-0xfa58972c.md) |
+| 0.1962 | 0 | gnosis | bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プー… | 2026-12-18 | [earners/gnosis-0x1f3089ae.md](earners/gnosis-0x1f3089ae.md) |
+| 0.196 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd0ab0d32.md](earners/bsc-0xd0ab0d32.md) |
+| 0.193 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x189873b4.md](earners/bsc-0x189873b4.md) |
+| 0.1925 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2f7df564.md](earners/bsc-0x2f7df564.md) |
+| 0.1904 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x33d4e52b.md](earners/bsc-0x33d4e52b.md) |
+| 0.186886 | 5 | bsc | bot-tx-forensics: selector 0x01b7037c を呼… | 2026-12-18 | [earners/bsc-0x15602585.md](earners/bsc-0x15602585.md) |
+| 0.185 | 1 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/avalanche-0x2d5805a4.md](earners/avalanche-0x2d5805a4.md) |
+| 0.1804 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x70f81edb.md](earners/bsc-0x70f81edb.md) |
+| 0.1798 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0x6f8faea3.md](earners/base-0x6f8faea3.md) |
+| 0.1779 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3a61202b.md](earners/bsc-0x3a61202b.md) |
+| 0.167 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe3a993d0.md](earners/bsc-0xe3a993d0.md) |
+| 0.1649 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc2772864.md](earners/bsc-0xc2772864.md) |
+| 0.1635 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x5d326369.md](earners/plasma-0x5d326369.md) |
+| 0.163 | 144 | scroll | Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlam… | 2026-12-18 | [earners/scroll-0xa79c12bc.md](earners/scroll-0xa79c12bc.md) |
+| 0.1602 | 2 | avalanche | Swap tx の送信者トークン正味増減（receipt の Transfer … | 2026-12-18 | [earners/avalanche-0x26384954.md](earners/avalanche-0x26384954.md) |
+| 0.1575 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0xe143175e.md](earners/base-0xe143175e.md) |
+| 0.1557 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xeeacece4.md](earners/polygon-0xeeacece4.md) |
+| 0.1556 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x24519ab8.md](earners/bsc-0x24519ab8.md) |
+| 0.1534 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x390e7054.md](earners/polygon-0x390e7054.md) |
+| 0.1486 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x2acde165.md](earners/ethereum-0x2acde165.md) |
+| 0.1483 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8c55353b.md](earners/bsc-0x8c55353b.md) |
+| 0.1476 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x221f8f7a.md](earners/polygon-0x221f8f7a.md) |
+| 0.1434 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x41b808a3.md](earners/bsc-0x41b808a3.md) |
+| 0.1427 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x8ad5387e.md](earners/bsc-0x8ad5387e.md) |
+| 0.1419 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/polygon-0x1924855b.md](earners/polygon-0x1924855b.md) |
+| 0.1416 | 2 | mantle | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/mantle-0x0cc26940.md](earners/mantle-0x0cc26940.md) |
+| 0.1407 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd9e3f4cc.md](earners/bsc-0xd9e3f4cc.md) |
+| 0.1406 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x948da51d.md](earners/polygon-0x948da51d.md) |
+| 0.1405 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbd50716f.md](earners/bsc-0xbd50716f.md) |
+| 0.1405 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x922f9cdf.md](earners/polygon-0x922f9cdf.md) |
+| 0.1338 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3f033f10.md](earners/bsc-0x3f033f10.md) |
+| 0.1265 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x29183fbb.md](earners/bsc-0x29183fbb.md) |
+| 0.1218 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x72951218.md](earners/bsc-0x72951218.md) |
+| 0.1214 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2a652858.md](earners/bsc-0x2a652858.md) |
+| 0.1208 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x09afe718.md](earners/bsc-0x09afe718.md) |
+| 0.1202 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf2980086.md](earners/bsc-0xf2980086.md) |
+| 0.12 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1a1f2853.md](earners/bsc-0x1a1f2853.md) |
+| 0.1153 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x762d7fc0.md](earners/bsc-0x762d7fc0.md) |
+| 0.1142 | 1 | bsc | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/bsc-0x00000000.md](earners/bsc-0x00000000.md) |
+| 0.1139 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb9fe8587.md](earners/bsc-0xb9fe8587.md) |
+| 0.1134 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xdfdd4543.md](earners/sonic-0xdfdd4543.md) |
+| 0.1104 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd9708b5a.md](earners/bsc-0xd9708b5a.md) |
+| 0.1101 | 576 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0x70fbad54.md](earners/optimism-0x70fbad54.md) |
 | 0.1066 | 2 | sonic | swap(selector 0xa026383e) | 2026-12-18 | [earners/sonic-0xdbdff0bd.md](earners/sonic-0xdbdff0bd.md) |
-| 0.1058 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xada5bb90.md](earners/bsc-0xada5bb90.md) |
-| 0.1036 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xfd804737.md](earners/anubi-0xfd804737.md) |
-| 0.1025 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0xf29178e4.md](earners/polygon-0xf29178e4.md) |
-| 0.102 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x31b28e8a.md](earners/gnosis-0x31b28e8a.md) |
-| 0.1011 | 1 | celo | Aave 系の清算 | 2026-12-15 | [earners/celo-0x6c341e1e.md](earners/celo-0x6c341e1e.md) |
-| 0.0995 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0x20cde229.md](earners/celo-0x20cde229.md) |
-| 0.0992 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x42d4fb57.md](earners/anubi-0x42d4fb57.md) |
-| 0.0992 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x7c4880eb.md](earners/anubi-0x7c4880eb.md) |
-| 0.0992 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xdfdb4cde.md](earners/anubi-0xdfdb4cde.md) |
-| 0.0981 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb266ef18.md](earners/bsc-0xb266ef18.md) |
-| 0.0972 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0x00000000.md](earners/arbitrum-0x00000000.md) |
-| 0.0957 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xafa54e69.md](earners/bsc-0xafa54e69.md) |
-| 0.0955 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x07c790a8.md](earners/bsc-0x07c790a8.md) |
-| 0.0948 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x871b741c.md](earners/bsc-0x871b741c.md) |
-| 0.0925 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/optimism-0x838113a7.md](earners/optimism-0x838113a7.md) |
-| 0.0917 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa7ab03fa.md](earners/bsc-0xa7ab03fa.md) |
-| 0.0905 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0xc69b9d6e.md](earners/plasma-0xc69b9d6e.md) |
-| 0.0891 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xc1f613e5.md](earners/bsc-0xc1f613e5.md) |
-| 0.0862 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x14c0a2e6.md](earners/bsc-0x14c0a2e6.md) |
-| 0.086 | 3 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x32636d53.md](earners/optimism-0x32636d53.md) |
-| 0.0857 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0xfbe0b30d.md](earners/ethereum-0xfbe0b30d.md) |
-| 0.0838 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4244558a.md](earners/bsc-0x4244558a.md) |
-| 0.0812 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9a83daa6.md](earners/bsc-0x9a83daa6.md) |
-| 0.0811 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x22e2a4a9.md](earners/bsc-0x22e2a4a9.md) |
-| 0.0807 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3033c4d3.md](earners/bsc-0x3033c4d3.md) |
-| 0.0802 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x939ebf99.md](earners/bsc-0x939ebf99.md) |
-| 0.0795 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0x0d596a6e.md](earners/base-0x0d596a6e.md) |
-| 0.0793 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x67337a62.md](earners/bsc-0x67337a62.md) |
-| 0.0792 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x75775fca.md](earners/bsc-0x75775fca.md) |
-| 0.0788 | 2 | avalanche | Swap tx の送信者トークン正味増減 | 2026-12-15 | [earners/avalanche-0x897fd197.md](earners/avalanche-0x897fd197.md) |
-| 0.0784 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x23bc2414.md](earners/ethereum-0x23bc2414.md) |
-| 0.0767 | 96 | scroll | Swap ログ | 2026-12-15 | [earners/scroll-0xa415061e.md](earners/scroll-0xa415061e.md) |
-| 0.0766 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0xb21e8ec8.md](earners/polygon-0xb21e8ec8.md) |
-| 0.0756 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xc6f10103.md](earners/polygon-0xc6f10103.md) |
-| 0.0727 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xfa981d6a.md](earners/polygon-0xfa981d6a.md) |
-| 0.0722 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf93bb2cd.md](earners/bsc-0xf93bb2cd.md) |
-| 0.071267 | 2 | bsc | bot-tx-forensics: selector 0xfd66ae06 を呼… | 2026-12-15 | [earners/bsc-0x0f0067cd.md](earners/bsc-0x0f0067cd.md) |
-| 0.0692 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd48c5aef.md](earners/bsc-0xd48c5aef.md) |
-| 0.0687 | 2 | celo | Aave v3 互換の清算 | 2026-12-16 | [earners/celo-0x4cf56a2e.md](earners/celo-0x4cf56a2e.md) |
-| 0.0671 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x3e696cdc.md](earners/bsc-0x3e696cdc.md) |
-| 0.066 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe950337f.md](earners/bsc-0xe950337f.md) |
-| 0.0659 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3fb791dd.md](earners/bsc-0x3fb791dd.md) |
-| 0.0658 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0x263620e5.md](earners/bsc-0x263620e5.md) |
-| 0.0654 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x64ae5805.md](earners/bsc-0x64ae5805.md) |
-| 0.0652 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x8e7855f3.md](earners/bsc-0x8e7855f3.md) |
-| 0.0642 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/optimism-0x5971a5ab.md](earners/optimism-0x5971a5ab.md) |
-| 0.0614 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x55aecb4c.md](earners/bsc-0x55aecb4c.md) |
-| 0.06 | 1 | base | Uniswap v3 型のスワップ循環。同一 tx で3回以上スワップし、tx … | 2026-12-16 | [earners/base-0x025a9c98.md](earners/base-0x025a9c98.md) |
-| 0.0592 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x47740ef4.md](earners/polygon-0x47740ef4.md) |
-| 0.0592 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0xb61d49e5.md](earners/polygon-0xb61d49e5.md) |
-| 0.0577 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe064a0e7.md](earners/bsc-0xe064a0e7.md) |
-| 0.0576 | 1152 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/optimism-0xf8f14c42.md](earners/optimism-0xf8f14c42.md) |
-| 0.0575 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf4c093b4.md](earners/bsc-0xf4c093b4.md) |
-| 0.0571 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xe742285a.md](earners/bsc-0xe742285a.md) |
-| 0.0554 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xac01e686.md](earners/bsc-0xac01e686.md) |
-| 0.0554 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xa5894255.md](earners/sonic-0xa5894255.md) |
-| 0.0544 | 1 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0x36f611e6.md](earners/polygon-0x36f611e6.md) |
-| 0.0537 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd9588595.md](earners/bsc-0xd9588595.md) |
-| 0.053 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0fcd26e6.md](earners/bsc-0x0fcd26e6.md) |
-| 0.0515 | 162 | optimism | bridged-asset thin-pool swap | 2026-12-18 | [earners/optimism-0x7c04e0b3.md](earners/optimism-0x7c04e0b3.md) |
-| 0.0511 | 1 | avalanche | Aave v3 互換の清算 | 2026-12-16 | [earners/avalanche-0x17b8eac7.md](earners/avalanche-0x17b8eac7.md) |
-| 0.051 | 1 | metis | Compound 互換の清算 | 2026-12-16 | [earners/metis-0xe50a01fc.md](earners/metis-0xe50a01fc.md) |
-| 0.0494 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8a530cbc.md](earners/bsc-0x8a530cbc.md) |
-| 0.0492 | 2 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x0b0a950e.md](earners/optimism-0x0b0a950e.md) |
+| 0.1058 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xada5bb90.md](earners/bsc-0xada5bb90.md) |
+| 0.1036 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xfd804737.md](earners/anubi-0xfd804737.md) |
+| 0.1025 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0xf29178e4.md](earners/polygon-0xf29178e4.md) |
+| 0.102 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x31b28e8a.md](earners/gnosis-0x31b28e8a.md) |
+| 0.1011 | 1 | celo | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/celo-0x6c341e1e.md](earners/celo-0x6c341e1e.md) |
+| 0.0995 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-18 | [earners/celo-0x20cde229.md](earners/celo-0x20cde229.md) |
+| 0.0992 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x42d4fb57.md](earners/anubi-0x42d4fb57.md) |
+| 0.0992 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x7c4880eb.md](earners/anubi-0x7c4880eb.md) |
+| 0.0992 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xdfdb4cde.md](earners/anubi-0xdfdb4cde.md) |
+| 0.0981 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb266ef18.md](earners/bsc-0xb266ef18.md) |
+| 0.0972 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0x00000000.md](earners/arbitrum-0x00000000.md) |
+| 0.0957 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xafa54e69.md](earners/bsc-0xafa54e69.md) |
+| 0.0955 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x07c790a8.md](earners/bsc-0x07c790a8.md) |
+| 0.0948 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x871b741c.md](earners/bsc-0x871b741c.md) |
+| 0.0925 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/optimism-0x838113a7.md](earners/optimism-0x838113a7.md) |
+| 0.0917 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa7ab03fa.md](earners/bsc-0xa7ab03fa.md) |
+| 0.0905 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xc69b9d6e.md](earners/plasma-0xc69b9d6e.md) |
+| 0.0891 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc1f613e5.md](earners/bsc-0xc1f613e5.md) |
+| 0.0862 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x14c0a2e6.md](earners/bsc-0x14c0a2e6.md) |
+| 0.086 | 3 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x32636d53.md](earners/optimism-0x32636d53.md) |
+| 0.0857 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0xfbe0b30d.md](earners/ethereum-0xfbe0b30d.md) |
+| 0.0838 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4244558a.md](earners/bsc-0x4244558a.md) |
+| 0.0812 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9a83daa6.md](earners/bsc-0x9a83daa6.md) |
+| 0.0811 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x22e2a4a9.md](earners/bsc-0x22e2a4a9.md) |
+| 0.0807 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3033c4d3.md](earners/bsc-0x3033c4d3.md) |
+| 0.0802 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x939ebf99.md](earners/bsc-0x939ebf99.md) |
+| 0.0795 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0x0d596a6e.md](earners/base-0x0d596a6e.md) |
+| 0.0793 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x67337a62.md](earners/bsc-0x67337a62.md) |
+| 0.0792 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x75775fca.md](earners/bsc-0x75775fca.md) |
+| 0.0788 | 2 | avalanche | Swap tx の送信者トークン正味増減（receipt の Transfer … | 2026-12-18 | [earners/avalanche-0x897fd197.md](earners/avalanche-0x897fd197.md) |
+| 0.0784 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x23bc2414.md](earners/ethereum-0x23bc2414.md) |
+| 0.0767 | 96 | scroll | Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlam… | 2026-12-18 | [earners/scroll-0xa415061e.md](earners/scroll-0xa415061e.md) |
+| 0.0766 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0xb21e8ec8.md](earners/polygon-0xb21e8ec8.md) |
+| 0.0756 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xc6f10103.md](earners/polygon-0xc6f10103.md) |
+| 0.0727 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xfa981d6a.md](earners/polygon-0xfa981d6a.md) |
+| 0.0722 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf93bb2cd.md](earners/bsc-0xf93bb2cd.md) |
+| 0.071267 | 2 | bsc | bot-tx-forensics: selector 0xfd66ae06 を呼… | 2026-12-18 | [earners/bsc-0x0f0067cd.md](earners/bsc-0x0f0067cd.md) |
+| 0.0692 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd48c5aef.md](earners/bsc-0xd48c5aef.md) |
+| 0.0687 | 2 | celo | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/celo-0x4cf56a2e.md](earners/celo-0x4cf56a2e.md) |
+| 0.0671 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3e696cdc.md](earners/bsc-0x3e696cdc.md) |
+| 0.066 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe950337f.md](earners/bsc-0xe950337f.md) |
+| 0.0659 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3fb791dd.md](earners/bsc-0x3fb791dd.md) |
+| 0.0658 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x263620e5.md](earners/bsc-0x263620e5.md) |
+| 0.0654 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x64ae5805.md](earners/bsc-0x64ae5805.md) |
+| 0.0652 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8e7855f3.md](earners/bsc-0x8e7855f3.md) |
+| 0.0642 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/optimism-0x5971a5ab.md](earners/optimism-0x5971a5ab.md) |
+| 0.0614 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x55aecb4c.md](earners/bsc-0x55aecb4c.md) |
+| 0.06 | 1 | base | Uniswap v3 型のスワップ循環。同一 tx で3回以上スワップし、tx … | 2026-12-18 | [earners/base-0x025a9c98.md](earners/base-0x025a9c98.md) |
+| 0.0592 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x47740ef4.md](earners/polygon-0x47740ef4.md) |
+| 0.0592 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0xb61d49e5.md](earners/polygon-0xb61d49e5.md) |
+| 0.0577 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe064a0e7.md](earners/bsc-0xe064a0e7.md) |
+| 0.0576 | 1152 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0xf8f14c42.md](earners/optimism-0xf8f14c42.md) |
+| 0.0575 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf4c093b4.md](earners/bsc-0xf4c093b4.md) |
+| 0.0571 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe742285a.md](earners/bsc-0xe742285a.md) |
+| 0.0554 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xac01e686.md](earners/bsc-0xac01e686.md) |
+| 0.0554 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xa5894255.md](earners/sonic-0xa5894255.md) |
+| 0.0544 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0x36f611e6.md](earners/polygon-0x36f611e6.md) |
+| 0.0537 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd9588595.md](earners/bsc-0xd9588595.md) |
+| 0.053 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0fcd26e6.md](earners/bsc-0x0fcd26e6.md) |
+| 0.0515 | 162 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x7c04e0b3.md](earners/optimism-0x7c04e0b3.md) |
+| 0.0511 | 1 | avalanche | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/avalanche-0x17b8eac7.md](earners/avalanche-0x17b8eac7.md) |
+| 0.051 | 1 | metis | Compound 互換の清算（LiquidateBorrow）。利益＝担保受取量… | 2026-12-18 | [earners/metis-0xe50a01fc.md](earners/metis-0xe50a01fc.md) |
+| 0.0494 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8a530cbc.md](earners/bsc-0x8a530cbc.md) |
+| 0.0492 | 2 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x0b0a950e.md](earners/optimism-0x0b0a950e.md) |
 | 0.048227 | 3 | sonic | Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネ… | 2026-12-18 | [earners/sonic-0x0bf708b9.md](earners/sonic-0x0bf708b9.md) |
-| 0.0482 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xd0d6b863.md](earners/bsc-0xd0d6b863.md) |
-| 0.0471 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap | 2026-12-15 | [earners/ethereum-0x1c37aca7.md](earners/ethereum-0x1c37aca7.md) |
-| 0.0467 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8cfbe4c8.md](earners/bsc-0x8cfbe4c8.md) |
-| 0.046266 | 1 | arbitrum | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-18 | [earners/arbitrum-0x8808c5e5.md](earners/arbitrum-0x8808c5e5.md) |
-| 0.045 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xe2235376.md](earners/polygon-0xe2235376.md) |
-| 0.043 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7e0b8af8.md](earners/bsc-0x7e0b8af8.md) |
-| 0.0405 | 16 | mode | 清算(LiquidationCall)を繰り返す liquidator。利益＝r… | 2026-12-15 | [earners/mode-0x96fc3ca1.md](earners/mode-0x96fc3ca1.md) |
-| 0.0402 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-16 | [earners/plasma-0xe41d20cc.md](earners/plasma-0xe41d20cc.md) |
-| 0.0399 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x00e153aa.md](earners/bsc-0x00e153aa.md) |
-| 0.0396 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1ae454f1.md](earners/bsc-0x1ae454f1.md) |
-| 0.039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x0172fac0.md](earners/bsc-0x0172fac0.md) |
-| 0.039 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-16 | [earners/optimism-0x26384954.md](earners/optimism-0x26384954.md) |
-| 0.039 | 1 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0x139a46da.md](earners/polygon-0x139a46da.md) |
-| 0.0385 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x96b2ede7.md](earners/polygon-0x96b2ede7.md) |
-| 0.0384 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x4c874ed4.md](earners/bsc-0x4c874ed4.md) |
-| 0.0381 | 2 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x04d9634d.md](earners/optimism-0x04d9634d.md) |
-| 0.037735 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x42e16d14.md](earners/optimism-0x42e16d14.md) |
-| 0.0373 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x61702808.md](earners/bsc-0x61702808.md) |
-| 0.0367 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9acb2948.md](earners/bsc-0x9acb2948.md) |
-| 0.0363 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x4e83f787.md](earners/polygon-0x4e83f787.md) |
-| 0.0356 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x672a465b.md](earners/sonic-0x672a465b.md) |
-| 0.0334 | 1 | scroll | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-15 | [earners/scroll-0x260764d2.md](earners/scroll-0x260764d2.md) |
-| 0.0329 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0xc084a134.md](earners/base-0xc084a134.md) |
-| 0.0327 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x392991a5.md](earners/bsc-0x392991a5.md) |
-| 0.0325 | 0 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x86de987c.md](earners/sonic-0x86de987c.md) |
-| 0.032346 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0xc06ebbef.md](earners/optimism-0xc06ebbef.md) |
-| 0.0315 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf3ba2252.md](earners/bsc-0xf3ba2252.md) |
-| 0.03 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xab95c617.md](earners/bsc-0xab95c617.md) |
-| 0.0299 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0xde38c16c.md](earners/arbitrum-0xde38c16c.md) |
-| 0.0298 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0f649b27.md](earners/bsc-0x0f649b27.md) |
-| 0.0294 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1d807fbc.md](earners/bsc-0x1d807fbc.md) |
-| 0.0292 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xab4f62d0.md](earners/bsc-0xab4f62d0.md) |
-| 0.0291 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa4990d06.md](earners/bsc-0xa4990d06.md) |
-| 0.0281 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x80e30fc7.md](earners/bsc-0x80e30fc7.md) |
-| 0.0281 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9999b0cd.md](earners/bsc-0x9999b0cd.md) |
-| 0.0278 | 2 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0xc1c0ef81.md](earners/polygon-0xc1c0ef81.md) |
-| 0.0274 | 4 | optimism | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-15 | [earners/optimism-0x7d96e58c.md](earners/optimism-0x7d96e58c.md) |
-| 0.0256 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x31856ca9.md](earners/bsc-0x31856ca9.md) |
-| 0.0251 | 9 | scroll | Aave 系の清算 | 2026-12-15 | [earners/scroll-0xb5038d25.md](earners/scroll-0xb5038d25.md) |
-| 0.025 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-16 | [earners/ethereum-0x00acd500.md](earners/ethereum-0x00acd500.md) |
-| 0.0249 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc9daf98d.md](earners/bsc-0xc9daf98d.md) |
-| 0.0247 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x83b6aed3.md](earners/bsc-0x83b6aed3.md) |
-| 0.0246 | 2 | optimism | bridged-asset thin-pool swap | 2026-12-16 | [earners/optimism-0x2101968b.md](earners/optimism-0x2101968b.md) |
-| 0.0246 | 1507 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-16 | [earners/optimism-0xabceebcc.md](earners/optimism-0xabceebcc.md) |
-| 0.0238 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xefaaa85a.md](earners/bsc-0xefaaa85a.md) |
-| 0.0236 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x9a0e6015.md](earners/polygon-0x9a0e6015.md) |
-| 0.0232 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x94bd0d01.md](earners/bsc-0x94bd0d01.md) |
-| 0.0231 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x2018a354.md](earners/bsc-0x2018a354.md) |
-| 0.022345 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x29e97b6d.md](earners/optimism-0x29e97b6d.md) |
-| 0.0223 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1df287d0.md](earners/bsc-0x1df287d0.md) |
-| 0.0209 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xea79d99d.md](earners/bsc-0xea79d99d.md) |
-| 0.0208 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/bsc-0x1d2c6c2e.md](earners/bsc-0x1d2c6c2e.md) |
-| 0.0199 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x766bb035.md](earners/polygon-0x766bb035.md) |
-| 0.0198 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-16 | [earners/plasma-0x2331c08b.md](earners/plasma-0x2331c08b.md) |
-| 0.0194 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x1334db15.md](earners/plasma-0x1334db15.md) |
-| 0.0192 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x0449410e.md](earners/plasma-0x0449410e.md) |
-| 0.0192 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x587ed164.md](earners/polygon-0x587ed164.md) |
-| 0.018 | 3 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0xfef4b0f8.md](earners/polygon-0xfef4b0f8.md) |
-| 0.0178 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x13a2246f.md](earners/bsc-0x13a2246f.md) |
-| 0.0174 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x8a5e3f76.md](earners/polygon-0x8a5e3f76.md) |
-| 0.0172 | 4 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0xdb4af51f.md](earners/polygon-0xdb4af51f.md) |
-| 0.0171 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x8d2bd15e.md](earners/polygon-0x8d2bd15e.md) |
-| 0.0169 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x0dc2c93d.md](earners/plasma-0x0dc2c93d.md) |
-| 0.0165 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x42297dbb.md](earners/bsc-0x42297dbb.md) |
-| 0.0161 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdd68b41c.md](earners/bsc-0xdd68b41c.md) |
-| 0.016028 | 0 | fantom | DEX Swap (Swap ログ) selector 0xfdb5a03e | 2026-12-15 | [earners/fantom-0xe3ad8e8b.md](earners/fantom-0xe3ad8e8b.md) |
-| 0.016 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd178eaec.md](earners/bsc-0xd178eaec.md) |
-| 0.0159 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/base-0x167be138.md](earners/base-0x167be138.md) |
-| 0.0156 | 1 | optimism | Aave v3 互換の清算 | 2026-12-16 | [earners/optimism-0x0cc26940.md](earners/optimism-0x0cc26940.md) |
-| 0.0153 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x11cf9d30.md](earners/bsc-0x11cf9d30.md) |
-| 0.0152 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8d451c9c.md](earners/bsc-0x8d451c9c.md) |
-| 0.015 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x1daa4f9e.md](earners/gnosis-0x1daa4f9e.md) |
-| 0.0149 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-16 | [earners/plasma-0xdecae63e.md](earners/plasma-0xdecae63e.md) |
-| 0.0149 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x1aecf9f8.md](earners/polygon-0x1aecf9f8.md) |
-| 0.0139 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6a4c6ff0.md](earners/bsc-0x6a4c6ff0.md) |
-| 0.0129 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7d6931b2.md](earners/bsc-0x7d6931b2.md) |
-| 0.0129 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb4e4e96a.md](earners/bsc-0xb4e4e96a.md) |
-| 0.0127 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x666b5cf7.md](earners/plasma-0x666b5cf7.md) |
-| 0.0124 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x799ca6b0.md](earners/bsc-0x799ca6b0.md) |
-| 0.0121 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdba46460.md](earners/bsc-0xdba46460.md) |
-| 0.012 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x062c2ebb.md](earners/bsc-0x062c2ebb.md) |
-| 0.0119 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8bd8f5a9.md](earners/bsc-0x8bd8f5a9.md) |
-| 0.0119 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-16 | [earners/plasma-0xa14efb40.md](earners/plasma-0xa14efb40.md) |
-| 0.011 | 1 | ronin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ronin-0x54d68bbd.md](earners/ronin-0x54d68bbd.md) |
-| 0.010974 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し | 2026-12-16 | [earners/base-0xfe29135a.md](earners/base-0xfe29135a.md) |
-| 0.0101 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb1b1a12a.md](earners/bsc-0xb1b1a12a.md) |
-| 0.01 | 1 | base | Pool.liquidationCall | 2026-12-14 | [earners/base-0xe58947f7.md](earners/base-0xe58947f7.md) |
-| 0.0099 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0f6fed30.md](earners/bsc-0x0f6fed30.md) |
-| 0.0095 | 576 | optimism | Swap tx の呼び出し先トークン正味増減 | 2026-12-15 | [earners/optimism-0xc43fd459.md](earners/optimism-0xc43fd459.md) |
-| 0.0092 | 40 | soneium | Aave v2/v3 系 LiquidationCall(topic0 0xe4… | 2026-12-16 | [earners/soneium-0xb356aec2.md](earners/soneium-0xb356aec2.md) |
-| 0.009 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x5fe5256a.md](earners/gnosis-0x5fe5256a.md) |
-| 0.008989 | 2 | scroll | multi-hop DEX swap | 2026-12-18 | [earners/scroll-0xaccb588d.md](earners/scroll-0xaccb588d.md) |
-| 0.0086 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0cea272b.md](earners/bsc-0x0cea272b.md) |
-| 0.0085 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0xa2c7dcb9.md](earners/plasma-0xa2c7dcb9.md) |
-| 0.0083 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xadfad3c5.md](earners/polygon-0xadfad3c5.md) |
-| 0.008 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfc7df07c.md](earners/bsc-0xfc7df07c.md) |
-| 0.0078 | 0 | celo | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/celo-0xee5cbbf2.md](earners/celo-0xee5cbbf2.md) |
-| 0.0074 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0xde5aa348.md](earners/polygon-0xde5aa348.md) |
-| 0.0071 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/arbitrum-0x4cbdd4ed.md](earners/arbitrum-0x4cbdd4ed.md) |
-| 0.0071 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa683f0c5.md](earners/bsc-0xa683f0c5.md) |
-| 0.00706 | 1 | hyperevm | Aave 互換プールの liquidationCall | 2026-12-16 | [earners/hyperevm-0x86885a82.md](earners/hyperevm-0x86885a82.md) |
-| 0.0068 | 1 | polygon | Aave 系の清算 | 2026-12-15 | [earners/polygon-0xcc43360b.md](earners/polygon-0xcc43360b.md) |
-| 0.0065 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7612ae46.md](earners/bsc-0x7612ae46.md) |
-| 0.0063 | 1 | mantle | 清算(LiquidationCall/LiquidateBorrow)を繰り返す… | 2026-12-15 | [earners/mantle-0x16074648.md](earners/mantle-0x16074648.md) |
-| 0.0063 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-16 | [earners/plasma-0xa8c416e5.md](earners/plasma-0xa8c416e5.md) |
-| 0.0061 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd92144c0.md](earners/bsc-0xd92144c0.md) |
-| 0.0055 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x1205c7ec.md](earners/polygon-0x1205c7ec.md) |
-| 0.0054 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/bsc-0x7748b1f1.md](earners/bsc-0x7748b1f1.md) |
-| 0.0051 | 1 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-15 | [earners/mantle-0xce425230.md](earners/mantle-0xce425230.md) |
-| 0.005 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x4ffa663c.md](earners/hemi-0x4ffa663c.md) |
-| 0.0049 | 9 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0x6dd356c7.md](earners/optimism-0x6dd356c7.md) |
-| 0.0045 | 1 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x0737e8e4.md](earners/doma-0x0737e8e4.md) |
-| 0.0044 | 6 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0xd82aa58f.md](earners/optimism-0xd82aa58f.md) |
-| 0.0041 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x889815a9.md](earners/plasma-0x889815a9.md) |
-| 0.004 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0x18131636.md](earners/base-0x18131636.md) |
-| 0.00394 | 1 | hyperevm | Aave 互換プールの liquidationCall | 2026-12-15 | [earners/hyperliquid-0xfa37a65c.md](earners/hyperliquid-0xfa37a65c.md) |
-| 0.0039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd9f823d6.md](earners/bsc-0xd9f823d6.md) |
-| 0.003871 | 2 | soneium | multi-hop DEX swap | 2026-12-16 | [earners/soneium-0x9c93024e.md](earners/soneium-0x9c93024e.md) |
-| 0.0038 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xddd4c1cc.md](earners/bsc-0xddd4c1cc.md) |
-| 0.0038 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x2b5844f9.md](earners/polygon-0x2b5844f9.md) |
-| 0.0033 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x954b0b17.md](earners/bsc-0x954b0b17.md) |
-| 0.0033 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc0a4aba7.md](earners/bsc-0xc0a4aba7.md) |
-| 0.0033 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x649ca550.md](earners/hemi-0x649ca550.md) |
-| 0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xddb285b2.md](earners/bsc-0xddb285b2.md) |
-| 0.0032 | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-14 | [earners/optimism-0x69530679.md](earners/optimism-0x69530679.md) |
-| 0.003018 | 1 | ethereum | 清算 aave | 2026-12-16 | [earners/ethereum-0xc0ffeeba.md](earners/ethereum-0xc0ffeeba.md) |
-| 0.003 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd7f2117b.md](earners/bsc-0xd7f2117b.md) |
-| 0.002806 | 1 | hyperevm | Aave 互換プールの liquidationCall | 2026-12-14 | [earners/hyperevm-0xcf0e6270.md](earners/hyperevm-0xcf0e6270.md) |
-| 0.0025 | 12 | kcs | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kcs-0xc657dec9.md](earners/kcs-0xc657dec9.md) |
-| 0.0024 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x01ee4fdf.md](earners/bsc-0x01ee4fdf.md) |
-| 0.0022 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x771ed2fd.md](earners/bsc-0x771ed2fd.md) |
-| 0.0022 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x85f96d1e.md](earners/gnosis-0x85f96d1e.md) |
-| 0.0022 | 2 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0xf62b10b2.md](earners/optimism-0xf62b10b2.md) |
-| 0.002 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x3a139a92.md](earners/bsc-0x3a139a92.md) |
-| 0.002 | 0 | fantom | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/fantom-0x4a403dea.md](earners/fantom-0x4a403dea.md) |
-| 0.0018 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfeed0014.md](earners/bsc-0xfeed0014.md) |
+| 0.0482 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd0d6b863.md](earners/bsc-0xd0d6b863.md) |
+| 0.0471 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-18 | [earners/ethereum-0x1c37aca7.md](earners/ethereum-0x1c37aca7.md) |
+| 0.0467 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8cfbe4c8.md](earners/bsc-0x8cfbe4c8.md) |
+| 0.046266 | 1 | arbitrum | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/arbitrum-0x8808c5e5.md](earners/arbitrum-0x8808c5e5.md) |
+| 0.045 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xe2235376.md](earners/polygon-0xe2235376.md) |
+| 0.043 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7e0b8af8.md](earners/bsc-0x7e0b8af8.md) |
+| 0.0405 | 16 | mode | 清算(LiquidationCall)を繰り返す liquidator。利益＝r… | 2026-12-18 | [earners/mode-0x96fc3ca1.md](earners/mode-0x96fc3ca1.md) |
+| 0.0402 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xe41d20cc.md](earners/plasma-0xe41d20cc.md) |
+| 0.0399 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x00e153aa.md](earners/bsc-0x00e153aa.md) |
+| 0.0396 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1ae454f1.md](earners/bsc-0x1ae454f1.md) |
+| 0.039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0172fac0.md](earners/bsc-0x0172fac0.md) |
+| 0.039 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/optimism-0x26384954.md](earners/optimism-0x26384954.md) |
+| 0.039 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0x139a46da.md](earners/polygon-0x139a46da.md) |
+| 0.0385 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x96b2ede7.md](earners/polygon-0x96b2ede7.md) |
+| 0.0384 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4c874ed4.md](earners/bsc-0x4c874ed4.md) |
+| 0.0381 | 2 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x04d9634d.md](earners/optimism-0x04d9634d.md) |
+| 0.037735 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x42e16d14.md](earners/optimism-0x42e16d14.md) |
+| 0.0373 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x61702808.md](earners/bsc-0x61702808.md) |
+| 0.0367 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9acb2948.md](earners/bsc-0x9acb2948.md) |
+| 0.0363 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x4e83f787.md](earners/polygon-0x4e83f787.md) |
+| 0.0356 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x672a465b.md](earners/sonic-0x672a465b.md) |
+| 0.0334 | 1 | scroll | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/scroll-0x260764d2.md](earners/scroll-0x260764d2.md) |
+| 0.0329 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0xc084a134.md](earners/base-0xc084a134.md) |
+| 0.0327 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x392991a5.md](earners/bsc-0x392991a5.md) |
+| 0.0325 | 0 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x86de987c.md](earners/sonic-0x86de987c.md) |
+| 0.032346 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0xc06ebbef.md](earners/optimism-0xc06ebbef.md) |
+| 0.0315 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf3ba2252.md](earners/bsc-0xf3ba2252.md) |
+| 0.03 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xab95c617.md](earners/bsc-0xab95c617.md) |
+| 0.0299 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0xde38c16c.md](earners/arbitrum-0xde38c16c.md) |
+| 0.0298 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0f649b27.md](earners/bsc-0x0f649b27.md) |
+| 0.0294 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1d807fbc.md](earners/bsc-0x1d807fbc.md) |
+| 0.0292 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xab4f62d0.md](earners/bsc-0xab4f62d0.md) |
+| 0.0291 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa4990d06.md](earners/bsc-0xa4990d06.md) |
+| 0.0281 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x80e30fc7.md](earners/bsc-0x80e30fc7.md) |
+| 0.0281 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9999b0cd.md](earners/bsc-0x9999b0cd.md) |
+| 0.0278 | 2 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0xc1c0ef81.md](earners/polygon-0xc1c0ef81.md) |
+| 0.0274 | 4 | optimism | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/optimism-0x7d96e58c.md](earners/optimism-0x7d96e58c.md) |
+| 0.0256 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x31856ca9.md](earners/bsc-0x31856ca9.md) |
+| 0.0251 | 9 | scroll | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/scroll-0xb5038d25.md](earners/scroll-0xb5038d25.md) |
+| 0.025 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0x00acd500.md](earners/ethereum-0x00acd500.md) |
+| 0.0249 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc9daf98d.md](earners/bsc-0xc9daf98d.md) |
+| 0.0247 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x83b6aed3.md](earners/bsc-0x83b6aed3.md) |
+| 0.0246 | 2 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x2101968b.md](earners/optimism-0x2101968b.md) |
+| 0.0246 | 1507 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0xabceebcc.md](earners/optimism-0xabceebcc.md) |
+| 0.0238 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xefaaa85a.md](earners/bsc-0xefaaa85a.md) |
+| 0.0236 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x9a0e6015.md](earners/polygon-0x9a0e6015.md) |
+| 0.0232 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x94bd0d01.md](earners/bsc-0x94bd0d01.md) |
+| 0.0231 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2018a354.md](earners/bsc-0x2018a354.md) |
+| 0.022345 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x29e97b6d.md](earners/optimism-0x29e97b6d.md) |
+| 0.0223 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1df287d0.md](earners/bsc-0x1df287d0.md) |
+| 0.0209 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xea79d99d.md](earners/bsc-0xea79d99d.md) |
+| 0.0208 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x1d2c6c2e.md](earners/bsc-0x1d2c6c2e.md) |
+| 0.0199 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x766bb035.md](earners/polygon-0x766bb035.md) |
+| 0.0198 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x2331c08b.md](earners/plasma-0x2331c08b.md) |
+| 0.0194 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x1334db15.md](earners/plasma-0x1334db15.md) |
+| 0.0192 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x0449410e.md](earners/plasma-0x0449410e.md) |
+| 0.0192 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x587ed164.md](earners/polygon-0x587ed164.md) |
+| 0.018 | 3 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0xfef4b0f8.md](earners/polygon-0xfef4b0f8.md) |
+| 0.0178 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x13a2246f.md](earners/bsc-0x13a2246f.md) |
+| 0.0174 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x8a5e3f76.md](earners/polygon-0x8a5e3f76.md) |
+| 0.0172 | 4 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0xdb4af51f.md](earners/polygon-0xdb4af51f.md) |
+| 0.0171 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x8d2bd15e.md](earners/polygon-0x8d2bd15e.md) |
+| 0.0169 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x0dc2c93d.md](earners/plasma-0x0dc2c93d.md) |
+| 0.0165 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x42297dbb.md](earners/bsc-0x42297dbb.md) |
+| 0.0161 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdd68b41c.md](earners/bsc-0xdd68b41c.md) |
+| 0.016028 | 0 | fantom | DEX Swap (Swap ログ) selector 0xfdb5a03e（送… | 2026-12-18 | [earners/fantom-0xe3ad8e8b.md](earners/fantom-0xe3ad8e8b.md) |
+| 0.016 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd178eaec.md](earners/bsc-0xd178eaec.md) |
+| 0.0159 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0x167be138.md](earners/base-0x167be138.md) |
+| 0.0156 | 1 | optimism | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-18 | [earners/optimism-0x0cc26940.md](earners/optimism-0x0cc26940.md) |
+| 0.0153 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x11cf9d30.md](earners/bsc-0x11cf9d30.md) |
+| 0.0152 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8d451c9c.md](earners/bsc-0x8d451c9c.md) |
+| 0.015 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x1daa4f9e.md](earners/gnosis-0x1daa4f9e.md) |
+| 0.0149 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xdecae63e.md](earners/plasma-0xdecae63e.md) |
+| 0.0149 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0x1aecf9f8.md](earners/polygon-0x1aecf9f8.md) |
+| 0.0139 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6a4c6ff0.md](earners/bsc-0x6a4c6ff0.md) |
+| 0.0129 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7d6931b2.md](earners/bsc-0x7d6931b2.md) |
+| 0.0129 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb4e4e96a.md](earners/bsc-0xb4e4e96a.md) |
+| 0.0127 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x666b5cf7.md](earners/plasma-0x666b5cf7.md) |
+| 0.0124 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x799ca6b0.md](earners/bsc-0x799ca6b0.md) |
+| 0.0121 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdba46460.md](earners/bsc-0xdba46460.md) |
+| 0.012 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x062c2ebb.md](earners/bsc-0x062c2ebb.md) |
+| 0.0119 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8bd8f5a9.md](earners/bsc-0x8bd8f5a9.md) |
+| 0.0119 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xa14efb40.md](earners/plasma-0xa14efb40.md) |
+| 0.011 | 1 | ronin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ronin-0x54d68bbd.md](earners/ronin-0x54d68bbd.md) |
+| 0.010974 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/base-0xfe29135a.md](earners/base-0xfe29135a.md) |
+| 0.0101 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb1b1a12a.md](earners/bsc-0xb1b1a12a.md) |
+| 0.01 | 1 | base | Pool.liquidationCall | 2026-12-18 | [earners/base-0xe58947f7.md](earners/base-0xe58947f7.md) |
+| 0.0099 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0f6fed30.md](earners/bsc-0x0f6fed30.md) |
+| 0.0095 | 576 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-18 | [earners/optimism-0xc43fd459.md](earners/optimism-0xc43fd459.md) |
+| 0.0092 | 40 | soneium | Aave v2/v3 系 LiquidationCall(topic0 0xe4… | 2026-12-18 | [earners/soneium-0xb356aec2.md](earners/soneium-0xb356aec2.md) |
+| 0.009 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x5fe5256a.md](earners/gnosis-0x5fe5256a.md) |
+| 0.008989 | 2 | scroll | multi-hop DEX swap（Swap ログ 2 件の tx）。利益＝t… | 2026-12-18 | [earners/scroll-0xaccb588d.md](earners/scroll-0xaccb588d.md) |
+| 0.0086 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0cea272b.md](earners/bsc-0x0cea272b.md) |
+| 0.0085 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xa2c7dcb9.md](earners/plasma-0xa2c7dcb9.md) |
+| 0.0083 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xadfad3c5.md](earners/polygon-0xadfad3c5.md) |
+| 0.008 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfc7df07c.md](earners/bsc-0xfc7df07c.md) |
+| 0.0078 | 0 | celo | bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プー… | 2026-12-18 | [earners/celo-0xee5cbbf2.md](earners/celo-0xee5cbbf2.md) |
+| 0.0074 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/polygon-0xde5aa348.md](earners/polygon-0xde5aa348.md) |
+| 0.0071 | 1 | arbitrum | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/arbitrum-0x4cbdd4ed.md](earners/arbitrum-0x4cbdd4ed.md) |
+| 0.0071 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa683f0c5.md](earners/bsc-0xa683f0c5.md) |
+| 0.00706 | 1 | hyperevm | Aave 互換プールの liquidationCall（LiquidationC… | 2026-12-18 | [earners/hyperevm-0x86885a82.md](earners/hyperevm-0x86885a82.md) |
+| 0.0068 | 1 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/polygon-0xcc43360b.md](earners/polygon-0xcc43360b.md) |
+| 0.0065 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7612ae46.md](earners/bsc-0x7612ae46.md) |
+| 0.0063 | 1 | mantle | 清算(LiquidationCall/LiquidateBorrow)を繰り返す… | 2026-12-18 | [earners/mantle-0x16074648.md](earners/mantle-0x16074648.md) |
+| 0.0063 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xa8c416e5.md](earners/plasma-0xa8c416e5.md) |
+| 0.0061 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd92144c0.md](earners/bsc-0xd92144c0.md) |
+| 0.0055 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x1205c7ec.md](earners/polygon-0x1205c7ec.md) |
+| 0.0054 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x7748b1f1.md](earners/bsc-0x7748b1f1.md) |
+| 0.0051 | 1 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/mantle-0xce425230.md](earners/mantle-0xce425230.md) |
+| 0.005 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x4ffa663c.md](earners/hemi-0x4ffa663c.md) |
+| 0.0049 | 9 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x6dd356c7.md](earners/optimism-0x6dd356c7.md) |
+| 0.0045 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x0737e8e4.md](earners/doma-0x0737e8e4.md) |
+| 0.0044 | 6 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xd82aa58f.md](earners/optimism-0xd82aa58f.md) |
+| 0.0041 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x889815a9.md](earners/plasma-0x889815a9.md) |
+| 0.004 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/base-0x18131636.md](earners/base-0x18131636.md) |
+| 0.00394 | 1 | hyperliquid | Aave 互換プールの liquidationCall（LiquidationC… | 2026-12-18 | [earners/hyperliquid-0xfa37a65c.md](earners/hyperliquid-0xfa37a65c.md) |
+| 0.0039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd9f823d6.md](earners/bsc-0xd9f823d6.md) |
+| 0.003871 | 2 | soneium | multi-hop DEX swap（Swap ログ 10 件の tx）。利益＝… | 2026-12-18 | [earners/soneium-0x9c93024e.md](earners/soneium-0x9c93024e.md) |
+| 0.0038 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xddd4c1cc.md](earners/bsc-0xddd4c1cc.md) |
+| 0.0038 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x2b5844f9.md](earners/polygon-0x2b5844f9.md) |
+| 0.0033 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x954b0b17.md](earners/bsc-0x954b0b17.md) |
+| 0.0033 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc0a4aba7.md](earners/bsc-0xc0a4aba7.md) |
+| 0.0033 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x649ca550.md](earners/hemi-0x649ca550.md) |
+| 0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xddb285b2.md](earners/bsc-0xddb285b2.md) |
+| 0.0032 | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-18 | [earners/optimism-0x69530679.md](earners/optimism-0x69530679.md) |
+| 0.003018 | 1 | ethereum | 清算 aave（LiquidationCall=Aave v2/v3 型、Liq… | 2026-12-18 | [earners/ethereum-0xc0ffeeba.md](earners/ethereum-0xc0ffeeba.md) |
+| 0.003 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd7f2117b.md](earners/bsc-0xd7f2117b.md) |
+| 0.002806 | 1 | hyperevm | Aave 互換プールの liquidationCall（LiquidationC… | 2026-12-18 | [earners/hyperevm-0xcf0e6270.md](earners/hyperevm-0xcf0e6270.md) |
+| 0.0025 | 12 | kcs | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kcs-0xc657dec9.md](earners/kcs-0xc657dec9.md) |
+| 0.0024 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x01ee4fdf.md](earners/bsc-0x01ee4fdf.md) |
+| 0.0022 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x771ed2fd.md](earners/bsc-0x771ed2fd.md) |
+| 0.0022 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x85f96d1e.md](earners/gnosis-0x85f96d1e.md) |
+| 0.0022 | 2 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xf62b10b2.md](earners/optimism-0xf62b10b2.md) |
+| 0.002 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3a139a92.md](earners/bsc-0x3a139a92.md) |
+| 0.002 | 0 | fantom | bridged-asset-lag 型の Swap 送信者（0x0 からの mi… | 2026-12-18 | [earners/fantom-0x4a403dea.md](earners/fantom-0x4a403dea.md) |
+| 0.0018 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfeed0014.md](earners/bsc-0xfeed0014.md) |
 | 0.0017 | 3 | sonic | swap(selector 0x29d05b8b) | 2026-12-18 | [earners/sonic-0x4c3c2632.md](earners/sonic-0x4c3c2632.md) |
-| 0.0014 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0x8312110f.md](earners/optimism-0x8312110f.md) |
-| 0.0013 | 6 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0xf22646d6.md](earners/optimism-0xf22646d6.md) |
-| 0.0012 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe6330645.md](earners/bsc-0xe6330645.md) |
-| 0.0011 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xda94c1ad.md](earners/bsc-0xda94c1ad.md) |
-| 0.0011 | 0 | gnosis | bridged-asset-lag 型の Swap 送信者 | 2026-12-15 | [earners/gnosis-0x3aa3f883.md](earners/gnosis-0x3aa3f883.md) |
-| 0.001 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xe927a34b.md](earners/gnosis-0xe927a34b.md) |
-| 0.0009 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0xaf528367.md](earners/plasma-0xaf528367.md) |
-| 0.00086 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0xf7ae3773.md](earners/optimism-0xf7ae3773.md) |
-| 0.0006 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc72310cf.md](earners/bsc-0xc72310cf.md) |
-| 0.0004 | 1 | base | Aave v3 LiquidationCall の清算者 | 2026-12-16 | [earners/base-0x26e95a6c.md](earners/base-0x26e95a6c.md) |
-| 0.0004 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x841be9fc.md](earners/gnosis-0x841be9fc.md) |
-| 0.0004 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/optimism-0xb69645a1.md](earners/optimism-0xb69645a1.md) |
-| 0.0003 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb904a990.md](earners/bsc-0xb904a990.md) |
-| 0.0003 | 1 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x108c6c64.md](earners/doma-0x108c6c64.md) |
-| 0.0003 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x34cea577.md](earners/plasma-0x34cea577.md) |
-| 0.0003 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x6424865d.md](earners/polygon-0x6424865d.md) |
-| 0.000212 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-16 | [earners/optimism-0x48191078.md](earners/optimism-0x48191078.md) |
-| 0.000211 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x1faec72a.md](earners/optimism-0x1faec72a.md) |
-| 0.0001 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x09f57c52.md](earners/bsc-0x09f57c52.md) |
-| 0.0001 | 2 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-16 | [earners/optimism-0x4bd35545.md](earners/optimism-0x4bd35545.md) |
-| 0.0 | 2 | abstract | bridge mint 直後の同一 tx 内 DEX Swap | 2026-12-15 | [earners/abstract-0x10b18227.md](earners/abstract-0x10b18227.md) |
-| 0.0 | 1 | abstract | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/abstract-0x1e0295c9.md](earners/abstract-0x1e0295c9.md) |
-| 0.0 | 1 | abstract | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/abstract-0x2f6adc1c.md](earners/abstract-0x2f6adc1c.md) |
-| 0.0 | 1 | abstract | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/abstract-0x44ede98f.md](earners/abstract-0x44ede98f.md) |
-| 0.0 | 1 | abstract | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/abstract-0x5535c485.md](earners/abstract-0x5535c485.md) |
-| 0.0 | 1 | abstract | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/abstract-0x8ab85ff3.md](earners/abstract-0x8ab85ff3.md) |
-| 0.0 | 1 | abstract | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/abstract-0x9df3047f.md](earners/abstract-0x9df3047f.md) |
-| 0.0 | 1 | abstract | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/abstract-0xf253f07f.md](earners/abstract-0xf253f07f.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x007d8c95.md](earners/anubi-0x007d8c95.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x0f3507a9.md](earners/anubi-0x0f3507a9.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x16093c55.md](earners/anubi-0x16093c55.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x4cbbbd65.md](earners/anubi-0x4cbbbd65.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/anubi-0x5f1e4cc0.md](earners/anubi-0x5f1e4cc0.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0x89b0e1c4.md](earners/anubi-0x89b0e1c4.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xa71897fc.md](earners/anubi-0xa71897fc.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xbd5a59f9.md](earners/anubi-0xbd5a59f9.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xc6ad2881.md](earners/anubi-0xc6ad2881.md) |
-| 0.0 | 1 | anubi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/anubi-0xeb254043.md](earners/anubi-0xeb254043.md) |
-| 0.0 | 2 | arbitrum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arbitrum-0x81c8b580.md](earners/arbitrum-0x81c8b580.md) |
-| 0.0 | 1 | arbitrum | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/arbitrum-0xb5c50166.md](earners/arbitrum-0xb5c50166.md) |
-| 0.0 | 1 | arbitrum | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/arbitrum-0xb8293fc0.md](earners/arbitrum-0xb8293fc0.md) |
-| 0.0 | 3 | arc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/arc-0x768c9b3f.md](earners/arc-0x768c9b3f.md) |
-| 0.0 | 1 | avalanche | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/avalanche-0x2a84a9b1.md](earners/avalanche-0x2a84a9b1.md) |
-| 0.0 | 1 | avalanche | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/avalanche-0x99e1d1a7.md](earners/avalanche-0x99e1d1a7.md) |
-| 0.0 | 1 | avalanche | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/avalanche-0xb6c19e12.md](earners/avalanche-0xb6c19e12.md) |
-| 0.0 | 1 | avalanche | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/avalanche-0xf1418e17.md](earners/avalanche-0xf1418e17.md) |
-| 0.0 | 1 | base | Uniswap v3 型のスワップ循環。同一 tx で3回以上スワップし、tx … | 2026-12-16 | [earners/base-0x36af22df.md](earners/base-0x36af22df.md) |
-| 0.0 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0x4874edcf.md](earners/base-0x4874edcf.md) |
-| 0.0 | 3 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/base-0x902357c8.md](earners/base-0x902357c8.md) |
-| 0.0 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0xc019c75c.md](earners/base-0xc019c75c.md) |
-| 0.0 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0xc46bbb85.md](earners/base-0xc46bbb85.md) |
-| 0.0 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0xd36fb770.md](earners/base-0xd36fb770.md) |
-| 0.0 | 900 | base | selector 0x86bdf394 x15 | 2026-12-14 | [earners/base-0xdeaddead.md](earners/base-0xdeaddead.md) |
-| 0.0 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0xe177cd5e.md](earners/base-0xe177cd5e.md) |
-| 0.0 | 1 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0xe935f33f.md](earners/base-0xe935f33f.md) |
-| 0.0 | 4 | base | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/base-0xf4e5de6b.md](earners/base-0xf4e5de6b.md) |
-| 0.0 | 5 | beam | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/beam-0x84792c2a.md](earners/beam-0x84792c2a.md) |
-| 0.0 | 2 | beam | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/beam-0xfbb2b180.md](earners/beam-0xfbb2b180.md) |
-| 0.0 | 1 | berachain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/berachain-0x09cffa2b.md](earners/berachain-0x09cffa2b.md) |
-| 0.0 | 2 | berachain | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/berachain-0x581a9a11.md](earners/berachain-0x581a9a11.md) |
-| 0.0 | 1 | bittensor | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bittensor-evm-mainnet-0x8da29408.md](earners/bittensor-evm-mainnet-0x8da29408.md) |
-| 0.0 | 2 | bsc | Venus | 2026-12-14 | [earners/bsc-0x08707932.md](earners/bsc-0x08707932.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x0a126094.md](earners/bsc-0x0a126094.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x1b48362f.md](earners/bsc-0x1b48362f.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x1dd062ef.md](earners/bsc-0x1dd062ef.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/bsc-0x1f1c027c.md](earners/bsc-0x1f1c027c.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x278b8d13.md](earners/bsc-0x278b8d13.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x28e5a6e6.md](earners/bsc-0x28e5a6e6.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x40042b0a.md](earners/bsc-0x40042b0a.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x4403ae2b.md](earners/bsc-0x4403ae2b.md) |
-| 0.0 | 16 | bsc | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/bsc-0x4848489f.md](earners/bsc-0x4848489f.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x4b1b55e8.md](earners/bsc-0x4b1b55e8.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x4b3e76cd.md](earners/bsc-0x4b3e76cd.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x5bf99972.md](earners/bsc-0x5bf99972.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x6299d83a.md](earners/bsc-0x6299d83a.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x7c869363.md](earners/bsc-0x7c869363.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x88bc59bd.md](earners/bsc-0x88bc59bd.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0x97d46ebb.md](earners/bsc-0x97d46ebb.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/bsc-0x997b6825.md](earners/bsc-0x997b6825.md) |
-| -0.0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9b40fc8a.md](earners/bsc-0x9b40fc8a.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/bsc-0x9d75fd28.md](earners/bsc-0x9d75fd28.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xad94de00.md](earners/bsc-0xad94de00.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/bsc-0xade13b19.md](earners/bsc-0xade13b19.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xba31691d.md](earners/bsc-0xba31691d.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xc19e74e5.md](earners/bsc-0xc19e74e5.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/bsc-0xc3b6c437.md](earners/bsc-0xc3b6c437.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xc6c50209.md](earners/bsc-0xc6c50209.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xc8e2b4b6.md](earners/bsc-0xc8e2b4b6.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xc912027e.md](earners/bsc-0xc912027e.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xceedf36a.md](earners/bsc-0xceedf36a.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xe435ff2a.md](earners/bsc-0xe435ff2a.md) |
-| 0.0 | 2 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xec05f7e8.md](earners/bsc-0xec05f7e8.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xf16e0e04.md](earners/bsc-0xf16e0e04.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/bsc-0xf2f3c008.md](earners/bsc-0xf2f3c008.md) |
-| 0.0 | 1 | bsc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/bsc-0xf45520bd.md](earners/bsc-0xf45520bd.md) |
-| 0.0 | 1 | celo | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/celo-0x0ff9f59d.md](earners/celo-0x0ff9f59d.md) |
-| 0.0 | 1 | celo | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/celo-0x301e63ec.md](earners/celo-0x301e63ec.md) |
-| 0.0 | 1 | celo | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/celo-0x610b45e7.md](earners/celo-0x610b45e7.md) |
-| 0.0 | 2 | celo | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/celo-0x88c6bd48.md](earners/celo-0x88c6bd48.md) |
-| 0.0 | 1 | celo | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/celo-0xbc7af78d.md](earners/celo-0xbc7af78d.md) |
-| 0.0 | 1 | celo | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/celo-0xd653bf0d.md](earners/celo-0xd653bf0d.md) |
-| 0.0 | 1 | celo | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/celo-0xdeaddead.md](earners/celo-0xdeaddead.md) |
-| 0.0 | 4 | celo | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/celo-0xf62b10b2.md](earners/celo-0xf62b10b2.md) |
-| 0.0 | 1 | chiliz | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/chiliz-0xca1d2a91.md](earners/chiliz-0xca1d2a91.md) |
-| 0.0 | 1 | core | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/core-0x0449410e.md](earners/core-0x0449410e.md) |
-| 0.0 | 1 | core | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/core-0x2a3effa7.md](earners/core-0x2a3effa7.md) |
-| 0.0 | 2 | core | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/core-0xa9a8d856.md](earners/core-0xa9a8d856.md) |
-| 0.0 | 2 | cro | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/cro-0x9d5ebdda.md](earners/cro-0x9d5ebdda.md) |
-| 0.0 | 1 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x37c47f6b.md](earners/doma-0x37c47f6b.md) |
-| 0.0 | 3 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x49234f14.md](earners/doma-0x49234f14.md) |
-| 0.0 | 4 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x563453fc.md](earners/doma-0x563453fc.md) |
-| 0.0 | 3 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x6c200195.md](earners/doma-0x6c200195.md) |
-| 0.0 | 1 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0x9367f4b5.md](earners/doma-0x9367f4b5.md) |
-| 0.0 | 4 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0xd81c5f2f.md](earners/doma-0xd81c5f2f.md) |
-| 0.0 | 1 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0xe23153b2.md](earners/doma-0xe23153b2.md) |
-| 0.0 | 3 | doma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/doma-0xe6f2d92a.md](earners/doma-0xe6f2d92a.md) |
-| 0.0 | 1 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0x370938af.md](earners/eni-0x370938af.md) |
-| 0.0 | 1 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0xc3a35800.md](earners/eni-0xc3a35800.md) |
-| 0.0 | 1 | eni | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/eni-0xfecc1c59.md](earners/eni-0xfecc1c59.md) |
-| 0.0 | 1 | esc | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/esc-0x06e19019.md](earners/esc-0x06e19019.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x03d9c4e0.md](earners/ethereum-0x03d9c4e0.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x08b00cee.md](earners/ethereum-0x08b00cee.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x0c2b29c6.md](earners/ethereum-0x0c2b29c6.md) |
-| 0.0 | 2 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x11111215.md](earners/ethereum-0x11111215.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x188c91da.md](earners/ethereum-0x188c91da.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x1ba98272.md](earners/ethereum-0x1ba98272.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x1f70e93e.md](earners/ethereum-0x1f70e93e.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x28924df4.md](earners/ethereum-0x28924df4.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x31bc6cb6.md](earners/ethereum-0x31bc6cb6.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x331d9a04.md](earners/ethereum-0x331d9a04.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x477cac2f.md](earners/ethereum-0x477cac2f.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x50bf9347.md](earners/ethereum-0x50bf9347.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/ethereum-0x50dcb3f5.md](earners/ethereum-0x50dcb3f5.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/ethereum-0x536f65eb.md](earners/ethereum-0x536f65eb.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x5699a79a.md](earners/ethereum-0x5699a79a.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x56fc0708.md](earners/ethereum-0x56fc0708.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/ethereum-0x58a49701.md](earners/ethereum-0x58a49701.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/ethereum-0x5c4b1c03.md](earners/ethereum-0x5c4b1c03.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x5deec5fe.md](earners/ethereum-0x5deec5fe.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x5e837be4.md](earners/ethereum-0x5e837be4.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x5eb81de9.md](earners/ethereum-0x5eb81de9.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x66c6778d.md](earners/ethereum-0x66c6778d.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x6de94789.md](earners/ethereum-0x6de94789.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x7194f393.md](earners/ethereum-0x7194f393.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x78f2f659.md](earners/ethereum-0x78f2f659.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x7aa20d3e.md](earners/ethereum-0x7aa20d3e.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x7b3b50de.md](earners/ethereum-0x7b3b50de.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x8105f8af.md](earners/ethereum-0x8105f8af.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x867bdc57.md](earners/ethereum-0x867bdc57.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0x9a01c337.md](earners/ethereum-0x9a01c337.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xa136cf96.md](earners/ethereum-0xa136cf96.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xac28eb28.md](earners/ethereum-0xac28eb28.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xbb9e3400.md](earners/ethereum-0xbb9e3400.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xbf3cb4ad.md](earners/ethereum-0xbf3cb4ad.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xc3334a05.md](earners/ethereum-0xc3334a05.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/ethereum-0xc337f005.md](earners/ethereum-0xc337f005.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xc3ab4b97.md](earners/ethereum-0xc3ab4b97.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xdc0d3715.md](earners/ethereum-0xdc0d3715.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xdd087f82.md](earners/ethereum-0xdd087f82.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xde6faa89.md](earners/ethereum-0xde6faa89.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xe0a5c287.md](earners/ethereum-0xe0a5c287.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xe49bcc0c.md](earners/ethereum-0xe49bcc0c.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xe9637f28.md](earners/ethereum-0xe9637f28.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xebedc8e9.md](earners/ethereum-0xebedc8e9.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/ethereum-0xeefa4e26.md](earners/ethereum-0xeefa4e26.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xfad18529.md](earners/ethereum-0xfad18529.md) |
-| 0.0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ethereum-0xff83d6e3.md](earners/ethereum-0xff83d6e3.md) |
-| 0.0 | 1 | fantom | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/fantom-0x0b031290.md](earners/fantom-0x0b031290.md) |
-| 0.0 | 1 | fantom | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/fantom-0x0c9efac2.md](earners/fantom-0x0c9efac2.md) |
-| 0.0 | 1 | fantom | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/fantom-0x0dc2c93d.md](earners/fantom-0x0dc2c93d.md) |
-| 0.0 | 1 | fantom | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/fantom-0x0ff9f59d.md](earners/fantom-0x0ff9f59d.md) |
-| 0.0 | 1 | fantom | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/fantom-0x1334db15.md](earners/fantom-0x1334db15.md) |
-| 0.0 | 1 | fantom | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/fantom-0x19dd53ad.md](earners/fantom-0x19dd53ad.md) |
-| 0.0 | 1 | fantom | Aave 系の清算 | 2026-12-15 | [earners/fantom-0x283e9e8c.md](earners/fantom-0x283e9e8c.md) |
-| 0.0 | 2 | fantom | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/fantom-0xecea5bfd.md](earners/fantom-0xecea5bfd.md) |
-| 0.0 | 3 | filecoin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/filecoin-0x581a9a11.md](earners/filecoin-0x581a9a11.md) |
-| 0.0 | 1 | filecoin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/filecoin-0x59be8215.md](earners/filecoin-0x59be8215.md) |
-| 0.0 | 2 | filecoin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/filecoin-0xa4728a29.md](earners/filecoin-0xa4728a29.md) |
-| 0.0 | 7 | filecoin | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/filecoin-0xff000000.md](earners/filecoin-0xff000000.md) |
-| 0.0 | 1 | flow | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/flow-mainnet-0xae75b438.md](earners/flow-mainnet-0xae75b438.md) |
-| 0.0 | 1 | flare | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/flr-0x4cd934be.md](earners/flr-0x4cd934be.md) |
-| 0.0 | 3 | flare | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/flr-0x9accf03b.md](earners/flr-0x9accf03b.md) |
-| 0.0 | 1 | flare | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/flr-0xb4e98d59.md](earners/flr-0xb4e98d59.md) |
-| 0.0 | 2 | fraxtal | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/frax-0x2e8d0cc9.md](earners/frax-0x2e8d0cc9.md) |
-| 0.0 | 3 | fraxtal | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/frax-0xca585e09.md](earners/frax-0xca585e09.md) |
-| 0.0 | 3 | fraxtal | Swap/LiquidationCall の receipt 観測 | 2026-12-16 | [earners/frax-0xe5052828.md](earners/frax-0xe5052828.md) |
-| 0.0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/gnosis-0x0ca1c32b.md](earners/gnosis-0x0ca1c32b.md) |
-| 0.0 | 8 | gnosis | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/gnosis-0x11c30401.md](earners/gnosis-0x11c30401.md) |
-| -0.0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x19a93df3.md](earners/gnosis-0x19a93df3.md) |
-| 0.0 | 8 | gnosis | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/gnosis-0x22d525a5.md](earners/gnosis-0x22d525a5.md) |
-| -0.0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x28ac379a.md](earners/gnosis-0x28ac379a.md) |
-| -0.0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x2a833e0c.md](earners/gnosis-0x2a833e0c.md) |
-| 0.0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/gnosis-0x2d3c3cff.md](earners/gnosis-0x2d3c3cff.md) |
-| 0.0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/gnosis-0x410dfc52.md](earners/gnosis-0x410dfc52.md) |
-| 0.0 | 8 | gnosis | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/gnosis-0x6687a25e.md](earners/gnosis-0x6687a25e.md) |
-| 0.0 | 2 | gnosis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/gnosis-0x69495735.md](earners/gnosis-0x69495735.md) |
-| 0.0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x8ee64c6d.md](earners/gnosis-0x8ee64c6d.md) |
-| 0.0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/gnosis-0x9844017c.md](earners/gnosis-0x9844017c.md) |
-| -0.0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xab459b64.md](earners/gnosis-0xab459b64.md) |
-| -0.0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xbce31f3d.md](earners/gnosis-0xbce31f3d.md) |
-| 0.0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/gnosis-0xbd9e8353.md](earners/gnosis-0xbd9e8353.md) |
-| 0.0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/gnosis-0xcca235c3.md](earners/gnosis-0xcca235c3.md) |
-| -0.0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xd1ca09cd.md](earners/gnosis-0xd1ca09cd.md) |
-| -0.0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xe8877025.md](earners/gnosis-0xe8877025.md) |
-| 0.0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/gnosis-0xfa5d3f85.md](earners/gnosis-0xfa5d3f85.md) |
-| 0.0 | 6 | hdx | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hdx-0x73796e74.md](earners/hdx-0x73796e74.md) |
-| 0.0 | 1 | hela | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hela-0x1526a70c.md](earners/hela-0x1526a70c.md) |
-| 0.0 | 1 | hela | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hela-0x3556bae8.md](earners/hela-0x3556bae8.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x1111d340.md](earners/hemi-0x1111d340.md) |
-| 0.0 | 2 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x13ece8c9.md](earners/hemi-0x13ece8c9.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x400560d4.md](earners/hemi-0x400560d4.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x7e093ba1.md](earners/hemi-0x7e093ba1.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x8a8afe1a.md](earners/hemi-0x8a8afe1a.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x929c43c8.md](earners/hemi-0x929c43c8.md) |
-| 0.0 | 2 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/hemi-0x97c3f474.md](earners/hemi-0x97c3f474.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0x9b2af393.md](earners/hemi-0x9b2af393.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0xa4728a29.md](earners/hemi-0xa4728a29.md) |
-| 0.0 | 2 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0xae75b438.md](earners/hemi-0xae75b438.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0xb9c9c245.md](earners/hemi-0xb9c9c245.md) |
-| 0.0 | 1 | hemi | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hemi-0xf3185e4d.md](earners/hemi-0xf3185e4d.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0x18e2248c.md](earners/hyperevm-0x18e2248c.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0x46576ea5.md](earners/hyperevm-0x46576ea5.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0x4a55dd4a.md](earners/hyperevm-0x4a55dd4a.md) |
-| 0.0 | 4 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0x7ad21a37.md](earners/hyperevm-0x7ad21a37.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0x8a2940b1.md](earners/hyperevm-0x8a2940b1.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0x9e08da54.md](earners/hyperevm-0x9e08da54.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0xc7f9a7d7.md](earners/hyperevm-0xc7f9a7d7.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0xcedbf3a7.md](earners/hyperevm-0xcedbf3a7.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0xffff51be.md](earners/hyperevm-0xffff51be.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0xffff5c44.md](earners/hyperevm-0xffff5c44.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0xfffff97b.md](earners/hyperevm-0xfffff97b.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0xffffff7e.md](earners/hyperevm-0xffffff7e.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperevm-0xffffffff.md](earners/hyperevm-0xffffffff.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0x19743ae4.md](earners/hyperliquid-0x19743ae4.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0x29b0145d.md](earners/hyperliquid-0x29b0145d.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0x7e940199.md](earners/hyperliquid-0x7e940199.md) |
-| 0.0 | 2 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0xc875f227.md](earners/hyperliquid-0xc875f227.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0xf15f19fe.md](earners/hyperliquid-0xf15f19fe.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0xf327ae8d.md](earners/hyperliquid-0xf327ae8d.md) |
-| 0.0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0xf366a3be.md](earners/hyperliquid-0xf366a3be.md) |
-| 0.0 | 2 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0xf78916cf.md](earners/hyperliquid-0xf78916cf.md) |
-| 0.0 | 2 | hyperevm | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/hyperliquid-0xfffbabe8.md](earners/hyperliquid-0xfffbabe8.md) |
-| 0.0 | 3 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0x1e3073a1.md](earners/ink-0x1e3073a1.md) |
-| 0.0 | 1 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0x2264d48a.md](earners/ink-0x2264d48a.md) |
-| 0.0 | 1 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0x25658458.md](earners/ink-0x25658458.md) |
-| 0.0 | 1 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0x2efc4931.md](earners/ink-0x2efc4931.md) |
-| 0.0 | 1 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0x38ab43d5.md](earners/ink-0x38ab43d5.md) |
-| 0.0 | 1 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0x63f16416.md](earners/ink-0x63f16416.md) |
-| 0.0 | 1 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0x72a2fccd.md](earners/ink-0x72a2fccd.md) |
-| 0.0 | 1 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0x7fd9b072.md](earners/ink-0x7fd9b072.md) |
-| 0.0 | 1 | ink | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ink-0xdeaddead.md](earners/ink-0xdeaddead.md) |
-| 0.0 | 4 | kaia | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kaia-mainnet-0xb32c8a68.md](earners/kaia-mainnet-0xb32c8a68.md) |
-| 0.0 | 2 | katana | bridge mint 直後の同一 tx 内 DEX Swap | 2026-12-15 | [earners/katana-0xb143f6ca.md](earners/katana-0xb143f6ca.md) |
-| 0.0 | 2 | kub | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kub-0x000c66dc.md](earners/kub-0x000c66dc.md) |
-| 0.0 | 1 | kub | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kub-0x3b12fff1.md](earners/kub-0x3b12fff1.md) |
-| 0.0 | 2 | kub | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kub-0x65a40c36.md](earners/kub-0x65a40c36.md) |
-| 0.0 | 1 | kub | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kub-0x89877fc9.md](earners/kub-0x89877fc9.md) |
-| 0.0 | 1 | kub | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kub-0xdb5fe5d8.md](earners/kub-0xdb5fe5d8.md) |
-| 0.0 | 2 | kub | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kub-0xdbafcd1c.md](earners/kub-0xdbafcd1c.md) |
-| 0.0 | 2 | kub | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kub-0xe2f20d11.md](earners/kub-0xe2f20d11.md) |
-| 0.0 | 1 | kub | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/kub-0xea5cf59e.md](earners/kub-0xea5cf59e.md) |
-| 0.0 | 1 | linea | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/linea-0x3c7cf4a9.md](earners/linea-0x3c7cf4a9.md) |
-| 0.0 | 1 | linea | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/linea-0x4503923a.md](earners/linea-0x4503923a.md) |
-| 0.0 | 1 | linea | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/linea-0x82d3acdf.md](earners/linea-0x82d3acdf.md) |
-| 0.0 | 2 | linea | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/linea-0x8e35ee64.md](earners/linea-0x8e35ee64.md) |
-| 0.0 | 3 | linea | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/linea-0x954df929.md](earners/linea-0x954df929.md) |
-| 0.0 | 1 | manta | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/manta-0x0a8577eb.md](earners/manta-0x0a8577eb.md) |
-| 0.0 | 1 | manta | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/manta-0x12cc433a.md](earners/manta-0x12cc433a.md) |
-| 0.0 | 4 | manta | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/manta-0x3861a792.md](earners/manta-0x3861a792.md) |
-| 0.0 | 1 | manta | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/manta-0x56080559.md](earners/manta-0x56080559.md) |
-| 0.0 | 1 | manta | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/manta-0x68298bf5.md](earners/manta-0x68298bf5.md) |
-| 0.0 | 2 | manta | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/manta-0xb03c70b6.md](earners/manta-0xb03c70b6.md) |
-| 0.0 | 1 | mantle | bridged-asset lag swap | 2026-12-15 | [earners/mantle-0x7ab9aac7.md](earners/mantle-0x7ab9aac7.md) |
-| 0.0 | 1 | mantle | bridged-asset lag swap | 2026-12-15 | [earners/mantle-0x99bb2996.md](earners/mantle-0x99bb2996.md) |
-| 0.0 | 8 | mantle | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/mantle-0xdeaddead.md](earners/mantle-0xdeaddead.md) |
-| 0.0 | 1 | mantle | bridged-asset lag swap | 2026-12-15 | [earners/mantle-0xe20476cf.md](earners/mantle-0xe20476cf.md) |
-| 0.0 | 1 | metis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/metis-0x256efafe.md](earners/metis-0x256efafe.md) |
-| 0.0 | 3 | metis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/metis-0x400560d4.md](earners/metis-0x400560d4.md) |
-| 0.0 | 3 | metis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/metis-0x68298bf5.md](earners/metis-0x68298bf5.md) |
-| 0.0 | 1 | metis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/metis-0x7e093ba1.md](earners/metis-0x7e093ba1.md) |
-| 0.0 | 1 | metis | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/metis-0xc850b351.md](earners/metis-0xc850b351.md) |
-| 0.0 | 1 | mode | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/mode-0xa79c12bc.md](earners/mode-0xa79c12bc.md) |
-| 0.0 | 1 | monad | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/monad-0x50ba92cf.md](earners/monad-0x50ba92cf.md) |
-| 0.0 | 1 | monad | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/monad-0x9486c0f4.md](earners/monad-0x9486c0f4.md) |
-| 0.0 | 1 | monad | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/monad-0xb42f812a.md](earners/monad-0xb42f812a.md) |
-| 0.0 | 1 | morph | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/morph-0xc5f6fe56.md](earners/morph-0xc5f6fe56.md) |
-| 0.0 | 1 | obnb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/obnb-0x237f2f85.md](earners/obnb-0x237f2f85.md) |
-| 0.0 | 1 | obnb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/obnb-0x40abd145.md](earners/obnb-0x40abd145.md) |
-| 0.0 | 1 | obnb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/obnb-0x7b05c487.md](earners/obnb-0x7b05c487.md) |
-| 0.0 | 1 | obnb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/obnb-0xbedfab63.md](earners/obnb-0xbedfab63.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x006e1d61.md](earners/okb-0x006e1d61.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x05a649fc.md](earners/okb-0x05a649fc.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x0ecd4d40.md](earners/okb-0x0ecd4d40.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x1521912e.md](earners/okb-0x1521912e.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x59e1ec31.md](earners/okb-0x59e1ec31.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x59fa69b0.md](earners/okb-0x59fa69b0.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x64717a72.md](earners/okb-0x64717a72.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x8d5097c6.md](earners/okb-0x8d5097c6.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x8dc06cfb.md](earners/okb-0x8dc06cfb.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x8fa2ce83.md](earners/okb-0x8fa2ce83.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0x9ad0261b.md](earners/okb-0x9ad0261b.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xb5f23146.md](earners/okb-0xb5f23146.md) |
-| 0.0 | 3 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xb747a8d8.md](earners/okb-0xb747a8d8.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xbc800ca9.md](earners/okb-0xbc800ca9.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xc030cb55.md](earners/okb-0xc030cb55.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xe02e758f.md](earners/okb-0xe02e758f.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xf04106c1.md](earners/okb-0xf04106c1.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xf2f1bd59.md](earners/okb-0xf2f1bd59.md) |
-| 0.0 | 2 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xf62ac9dd.md](earners/okb-0xf62ac9dd.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xf8e3e18f.md](earners/okb-0xf8e3e18f.md) |
-| 0.0 | 1 | okb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/okb-0xfa9960c3.md](earners/okb-0xfa9960c3.md) |
-| 0.0 | 1 | opbnb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/opbnb-0x471b5b83.md](earners/opbnb-0x471b5b83.md) |
-| 0.0 | 1 | opbnb | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/opbnb-0x692067d6.md](earners/opbnb-0x692067d6.md) |
-| 0.0 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x46f4aebd.md](earners/optimism-0x46f4aebd.md) |
-| 0.0 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0x4c1c289d.md](earners/optimism-0x4c1c289d.md) |
-| 0.0 | 2 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0x574214d3.md](earners/optimism-0x574214d3.md) |
-| 0.0 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0x57831233.md](earners/optimism-0x57831233.md) |
-| 0.0 | 3 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0x581a9a11.md](earners/optimism-0x581a9a11.md) |
-| 0.0 | 2 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0x5aab0956.md](earners/optimism-0x5aab0956.md) |
-| 0.0 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0x7bc42ae6.md](earners/optimism-0x7bc42ae6.md) |
-| 0.0 | 3 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0x84792c2a.md](earners/optimism-0x84792c2a.md) |
-| 0.0 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0xa40833c4.md](earners/optimism-0xa40833c4.md) |
-| 0.0 | 2 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0xa79c12bc.md](earners/optimism-0xa79c12bc.md) |
-| 0.0 | 2 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0xaa634d95.md](earners/optimism-0xaa634d95.md) |
-| 0.0 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0xabfc581f.md](earners/optimism-0xabfc581f.md) |
-| 0.0 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0xddd2cc3e.md](earners/optimism-0xddd2cc3e.md) |
-| 0.0 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0xe48ff58d.md](earners/optimism-0xe48ff58d.md) |
-| 0.0 | 1 | optimism | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/optimism-0xefa8da93.md](earners/optimism-0xefa8da93.md) |
-| 0.0 | 1 | pharos | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pharos-0xc5f6fe56.md](earners/pharos-0xc5f6fe56.md) |
-| 0.0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x170e5a9c.md](earners/plasma-0x170e5a9c.md) |
-| -0.0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x3f4e1602.md](earners/plasma-0x3f4e1602.md) |
-| 0.0 | 2 | plasma | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/plasma-0x87f4414f.md](earners/plasma-0x87f4414f.md) |
-| -0.0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x91f658d9.md](earners/plasma-0x91f658d9.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x085ed4c1.md](earners/pls-0x085ed4c1.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x0dbefa01.md](earners/pls-0x0dbefa01.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x22d4d7a7.md](earners/pls-0x22d4d7a7.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x33036179.md](earners/pls-0x33036179.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x63db8d73.md](earners/pls-0x63db8d73.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x64953f16.md](earners/pls-0x64953f16.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x67e8bd55.md](earners/pls-0x67e8bd55.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x6c4e1693.md](earners/pls-0x6c4e1693.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0x6dcc1373.md](earners/pls-0x6dcc1373.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0xaac11979.md](earners/pls-0xaac11979.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0xab38e37b.md](earners/pls-0xab38e37b.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0xb77fac45.md](earners/pls-0xb77fac45.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0xba57a1e5.md](earners/pls-0xba57a1e5.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0xc0f457ec.md](earners/pls-0xc0f457ec.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0xe43dad08.md](earners/pls-0xe43dad08.md) |
-| 0.0 | 2 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pls-0xf4fe5ffa.md](earners/pls-0xf4fe5ffa.md) |
-| 0.0 | 300 | polygon | selector 0x765e827f | 2026-12-14 | [earners/polygon-0x0392b4cc.md](earners/polygon-0x0392b4cc.md) |
-| 0.0 | 750 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0x0a29c25c.md](earners/polygon-0x0a29c25c.md) |
-| 0.0 | 700 | polygon | selector 0xd96ee754 | 2026-12-14 | [earners/polygon-0x1eecd110.md](earners/polygon-0x1eecd110.md) |
-| 0.0 | 300 | polygon | selector 0x3161b7f6 | 2026-12-14 | [earners/polygon-0x339d413c.md](earners/polygon-0x339d413c.md) |
-| 0.0 | 300 | polygon | selector 0x4a502f39 | 2026-12-14 | [earners/polygon-0x33b12dd7.md](earners/polygon-0x33b12dd7.md) |
-| 0.0 | 400 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0x343d752b.md](earners/polygon-0x343d752b.md) |
-| 0.0 | 800 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0x4a673851.md](earners/polygon-0x4a673851.md) |
-| 0.0 | 400 | polygon | selector 0x | 2026-12-14 | [earners/polygon-0x5642fe20.md](earners/polygon-0x5642fe20.md) |
-| 0.0 | 750 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0x5c68bbb3.md](earners/polygon-0x5c68bbb3.md) |
-| 0.0 | 1000 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0x762ac916.md](earners/polygon-0x762ac916.md) |
-| 0.0 | 700 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0xae7bf078.md](earners/polygon-0xae7bf078.md) |
-| 0.0 | 450 | polygon | selector 0xc68d7b98 | 2026-12-14 | [earners/polygon-0xc14cfa2d.md](earners/polygon-0xc14cfa2d.md) |
-| 0.0 | 1250 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0xddc24d2a.md](earners/polygon-0xddc24d2a.md) |
-| 0.0 | 3050 | polygon | selector 0xad8733ca | 2026-12-14 | [earners/polygon-0xe6e7ec8d.md](earners/polygon-0xe6e7ec8d.md) |
-| 0.0 | 2 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0x1aa18a6c.md](earners/pulsechain-0x1aa18a6c.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0x5065af8c.md](earners/pulsechain-0x5065af8c.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0x57ede935.md](earners/pulsechain-0x57ede935.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0x69d983ef.md](earners/pulsechain-0x69d983ef.md) |
-| 0.0 | 8 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0xa56ae371.md](earners/pulsechain-0xa56ae371.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0xb1c9b8d6.md](earners/pulsechain-0xb1c9b8d6.md) |
-| 0.0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/pulsechain-0xcb6e4d21.md](earners/pulsechain-0xcb6e4d21.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0x07493e0a.md](earners/robinhood-0x07493e0a.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x18652e61.md](earners/robinhood-0x18652e61.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0x26d07a33.md](earners/robinhood-0x26d07a33.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0x29f7902e.md](earners/robinhood-0x29f7902e.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0x3229df63.md](earners/robinhood-0x3229df63.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x354dcb38.md](earners/robinhood-0x354dcb38.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0x447ed670.md](earners/robinhood-0x447ed670.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x60afa590.md](earners/robinhood-0x60afa590.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x6467a893.md](earners/robinhood-0x6467a893.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x693cc0d2.md](earners/robinhood-0x693cc0d2.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x7521e08f.md](earners/robinhood-0x7521e08f.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x75b431c2.md](earners/robinhood-0x75b431c2.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0x78c0b5ea.md](earners/robinhood-0x78c0b5ea.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0x907201cc.md](earners/robinhood-0x907201cc.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x97ba1cc9.md](earners/robinhood-0x97ba1cc9.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/robinhood-0x99f23875.md](earners/robinhood-0x99f23875.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0x9e607c6e.md](earners/robinhood-0x9e607c6e.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0xabb2acd3.md](earners/robinhood-0xabb2acd3.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0xae924b5f.md](earners/robinhood-0xae924b5f.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0xb9dbcf73.md](earners/robinhood-0xb9dbcf73.md) |
-| 0.0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/robinhood-0xc2d129a0.md](earners/robinhood-0xc2d129a0.md) |
-| 0.0 | 1 | ronin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ronin-0x37683cce.md](earners/ronin-0x37683cce.md) |
-| 0.0 | 1 | ronin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ronin-0x5f12753d.md](earners/ronin-0x5f12753d.md) |
-| 0.0 | 1 | ronin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ronin-0x791b8996.md](earners/ronin-0x791b8996.md) |
-| 0.0 | 1 | ronin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ronin-0xc9c5d34d.md](earners/ronin-0xc9c5d34d.md) |
-| 0.0 | 1 | ronin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ronin-0xe95c03a0.md](earners/ronin-0xe95c03a0.md) |
-| 0.0 | 1 | ronin | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/ronin-0xf8be2fe1.md](earners/ronin-0xf8be2fe1.md) |
-| 0.0 | 1 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0x00000000.md](earners/rsk-0x00000000.md) |
-| 0.0 | 1 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0x023b4d82.md](earners/rsk-0x023b4d82.md) |
-| 0.0 | 1 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0x024acdc6.md](earners/rsk-0x024acdc6.md) |
-| 0.0 | 1 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0x0e4b3d08.md](earners/rsk-0x0e4b3d08.md) |
-| 0.0 | 2 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0x339d413c.md](earners/rsk-0x339d413c.md) |
-| 0.0 | 1 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0x3f7ec3a1.md](earners/rsk-0x3f7ec3a1.md) |
-| 0.0 | 1 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0xa7d611e9.md](earners/rsk-0xa7d611e9.md) |
-| 0.0 | 1 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0xf05e75e4.md](earners/rsk-0xf05e75e4.md) |
-| 0.0 | 1 | rsk | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/rsk-0xfef0d8a0.md](earners/rsk-0xfef0d8a0.md) |
-| -0.0 | 1 | scroll | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/scroll-0x6efaf57a.md](earners/scroll-0x6efaf57a.md) |
-| -0.0 | 1 | scroll | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/scroll-0xb8d682a8.md](earners/scroll-0xb8d682a8.md) |
-| -0.0 | 1 | scroll | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/scroll-0xf98a7c56.md](earners/scroll-0xf98a7c56.md) |
-| 0.0 | 1 | sei | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/sei-0x6b15d474.md](earners/sei-0x6b15d474.md) |
-| 0.0 | 2 | sonic | bridge mint 直後の同一 tx 内 DEX Swap | 2026-12-15 | [earners/sonic-0x3fa0b4ca.md](earners/sonic-0x3fa0b4ca.md) |
-| 0.0 | 1 | sonic | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/sonic-0x4cd934be.md](earners/sonic-0x4cd934be.md) |
-| 0.0 | 1 | sonic | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/sonic-0x655b68e8.md](earners/sonic-0x655b68e8.md) |
-| 0.0 | 2 | sonic | bridge mint 直後の同一 tx 内 DEX Swap | 2026-12-15 | [earners/sonic-0x7878b705.md](earners/sonic-0x7878b705.md) |
-| 0.0 | 1 | sonic | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/sonic-0xa1e9d851.md](earners/sonic-0xa1e9d851.md) |
-| 0.0 | 2 | sonic | bridge mint 直後の同一 tx 内 DEX Swap | 2026-12-15 | [earners/sonic-0xb0bada5d.md](earners/sonic-0xb0bada5d.md) |
-| 0.0 | 1 | sonic | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/sonic-0xcf0ca073.md](earners/sonic-0xcf0ca073.md) |
-| 0.0 | 1 | sonic | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/sonic-0xeee4b6fa.md](earners/sonic-0xeee4b6fa.md) |
-| 0.0 | 1 | theta | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/theta-mainnet-0x50292c80.md](earners/theta-mainnet-0x50292c80.md) |
-| 0.0 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/tko-mainnet-0x00003c6d.md](earners/tko-mainnet-0x00003c6d.md) |
-| 0.0 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/tko-mainnet-0x0000a6d5.md](earners/tko-mainnet-0x0000a6d5.md) |
-| 0.0 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/tko-mainnet-0x0372b633.md](earners/tko-mainnet-0x0372b633.md) |
-| 0.0 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/tko-mainnet-0x05c6516a.md](earners/tko-mainnet-0x05c6516a.md) |
-| 0.0 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/tko-mainnet-0x164247bc.md](earners/tko-mainnet-0x164247bc.md) |
-| 0.0 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/tko-mainnet-0x2b48d74a.md](earners/tko-mainnet-0x2b48d74a.md) |
-| 0.0 | 3 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/tko-mainnet-0x34acf0bf.md](earners/tko-mainnet-0x34acf0bf.md) |
-| 0.0 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/tko-mainnet-0x3588e850.md](earners/tko-mainnet-0x3588e850.md) |
-| 0.0 | 1 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/tko-mainnet-0x66a4a32c.md](earners/tko-mainnet-0x66a4a32c.md) |
-| 0.0 | 2 | tko | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/tko-mainnet-0xb38f9307.md](earners/tko-mainnet-0xb38f9307.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x01fc0e51.md](earners/unichain-0x01fc0e51.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x129c7f15.md](earners/unichain-0x129c7f15.md) |
-| 0.0 | 6 | unichain | bridge mint 直後の同一 tx 内 DEX Swap | 2026-12-15 | [earners/unichain-0x2e662150.md](earners/unichain-0x2e662150.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x39ed4b71.md](earners/unichain-0x39ed4b71.md) |
-| 0.0 | 2 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x6a75d98e.md](earners/unichain-0x6a75d98e.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x6b30840c.md](earners/unichain-0x6b30840c.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x6d415923.md](earners/unichain-0x6d415923.md) |
-| 0.0 | 2 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x7ae46799.md](earners/unichain-0x7ae46799.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x90b2962c.md](earners/unichain-0x90b2962c.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x9fdf8a8d.md](earners/unichain-0x9fdf8a8d.md) |
-| 0.0 | 2 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0x9ff7d690.md](earners/unichain-0x9ff7d690.md) |
-| 0.0 | 5 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0xcbe7672f.md](earners/unichain-0xcbe7672f.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0xcfdc0307.md](earners/unichain-0xcfdc0307.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0xd10c8ed2.md](earners/unichain-0xd10c8ed2.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0xd26f9e76.md](earners/unichain-0xd26f9e76.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0xd4d27252.md](earners/unichain-0xd4d27252.md) |
-| 0.0 | 1 | unichain | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/unichain-0xdeaddead.md](earners/unichain-0xdeaddead.md) |
-| 0.0 | 3 | wan | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/wan-0x0e4caab7.md](earners/wan-0x0e4caab7.md) |
-| 0.0 | 1 | wan | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/wan-0x2eb676e5.md](earners/wan-0x2eb676e5.md) |
-| 0.0 | 2 | wan | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/wan-0x55454701.md](earners/wan-0x55454701.md) |
-| 0.0 | 1 | wan | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/wan-0x5f7955d2.md](earners/wan-0x5f7955d2.md) |
-| 0.0 | 4 | wan | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/wan-0xbc250d91.md](earners/wan-0xbc250d91.md) |
-| 0.0 | 3 | wan | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/wan-0xbc2a52c6.md](earners/wan-0xbc2a52c6.md) |
-| 0.0 | 1 | wan | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/wan-0xcae6b3a2.md](earners/wan-0xcae6b3a2.md) |
-| 0.0 | 1 | wan | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/wan-0xd87dfc42.md](earners/wan-0xd87dfc42.md) |
-| 0.0 | 2 | xdc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/xdc-0x45ff504c.md](earners/xdc-0x45ff504c.md) |
-| 0.0 | 2 | xdc | Swap/LiquidationCall の receipt 観測 | 2026-12-14 | [earners/xdc-0xfd146d7c.md](earners/xdc-0xfd146d7c.md) |
-| 0.0 | 88 | zksync | thin-pool backrun 候補 | 2026-12-15 | [earners/zksync-0x22ae6e6f.md](earners/zksync-0x22ae6e6f.md) |
-| 0.0 | 1 | zksync | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/zksync-0x61b8a6be.md](earners/zksync-0x61b8a6be.md) |
-| 0.0 | 2 | zksync | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/zksync-0x7ad12af6.md](earners/zksync-0x7ad12af6.md) |
-| 0.0 | 1 | zksync | Swap/LiquidationCall の receipt 観測 | 2026-12-15 | [earners/zksync-0xffffffff.md](earners/zksync-0xffffffff.md) |
-| -0.0001 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xc20eb0a8.md](earners/gnosis-0xc20eb0a8.md) |
-| -0.0001 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xde5cfe7d.md](earners/gnosis-0xde5cfe7d.md) |
-| -0.0001 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xe341badb.md](earners/gnosis-0xe341badb.md) |
-| -0.0001 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xe84103cf.md](earners/gnosis-0xe84103cf.md) |
-| -0.0001 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-16 | [earners/plasma-0x94860c01.md](earners/plasma-0x94860c01.md) |
-| -0.0003 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x1a992799.md](earners/gnosis-0x1a992799.md) |
-| -0.0003 | 1 | mode | 清算(LiquidationCall/LiquidateBorrow)を繰り返す… | 2026-12-15 | [earners/mode-0xac775f18.md](earners/mode-0xac775f18.md) |
-| -0.0003 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xfbb0ccf3.md](earners/polygon-0xfbb0ccf3.md) |
-| -0.0004 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xf077e7d2.md](earners/gnosis-0xf077e7d2.md) |
-| -0.0005 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4376cb4f.md](earners/bsc-0x4376cb4f.md) |
-| -0.0005 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x277e0928.md](earners/gnosis-0x277e0928.md) |
-| -0.0006 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xc41dc2c0.md](earners/gnosis-0xc41dc2c0.md) |
-| -0.0007 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x072378fc.md](earners/gnosis-0x072378fc.md) |
-| -0.0008 | 4 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/polygon-0xb23360cc.md](earners/polygon-0xb23360cc.md) |
-| -0.0009 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x85dfb929.md](earners/gnosis-0x85dfb929.md) |
-| -0.0014 | 9 | bsc | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/bsc-0xc8e1f159.md](earners/bsc-0xc8e1f159.md) |
-| -0.0015 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x3d6f8b6b.md](earners/gnosis-0x3d6f8b6b.md) |
-| -0.0017 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4bb4dee0.md](earners/bsc-0x4bb4dee0.md) |
-| -0.0017 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x81106d2b.md](earners/gnosis-0x81106d2b.md) |
-| -0.0019 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x5458d464.md](earners/gnosis-0x5458d464.md) |
-| -0.0023 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x036d29cc.md](earners/polygon-0x036d29cc.md) |
-| -0.0024 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xad94ee77.md](earners/bsc-0xad94ee77.md) |
-| -0.0025 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb342a560.md](earners/bsc-0xb342a560.md) |
-| -0.0025 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x972cdf53.md](earners/gnosis-0x972cdf53.md) |
-| -0.0025 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xdbd98ba7.md](earners/gnosis-0xdbd98ba7.md) |
-| -0.0026 | 1 | base | bridged asset thin-pool swap: 0x0 から min… | 2026-12-14 | [earners/base-0xfb4e91f9.md](earners/base-0xfb4e91f9.md) |
-| -0.0027 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x0ac384b3.md](earners/polygon-0x0ac384b3.md) |
-| -0.0028 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd28a2944.md](earners/bsc-0xd28a2944.md) |
-| -0.0028 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xc290b9bb.md](earners/polygon-0xc290b9bb.md) |
-| -0.0029 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x56c26202.md](earners/bsc-0x56c26202.md) |
-| -0.0029 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x90f37a39.md](earners/bsc-0x90f37a39.md) |
-| -0.003 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x853d380a.md](earners/polygon-0x853d380a.md) |
-| -0.0031 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb14cc58b.md](earners/bsc-0xb14cc58b.md) |
-| -0.0031 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xb350cca9.md](earners/gnosis-0xb350cca9.md) |
-| -0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x10d86fc9.md](earners/bsc-0x10d86fc9.md) |
-| -0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4d913b73.md](earners/bsc-0x4d913b73.md) |
-| -0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x97eebd8c.md](earners/bsc-0x97eebd8c.md) |
-| -0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa7c9d2c3.md](earners/bsc-0xa7c9d2c3.md) |
-| -0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc15ee49a.md](earners/bsc-0xc15ee49a.md) |
-| -0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf246ccb6.md](earners/bsc-0xf246ccb6.md) |
-| -0.0032 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf71d73a4.md](earners/bsc-0xf71d73a4.md) |
-| -0.0033 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4c233d14.md](earners/bsc-0x4c233d14.md) |
-| -0.0033 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x522a5dd3.md](earners/bsc-0x522a5dd3.md) |
-| -0.0033 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9a67f4c4.md](earners/bsc-0x9a67f4c4.md) |
-| -0.0035 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc168696a.md](earners/bsc-0xc168696a.md) |
-| -0.0036 | 1 | base | bridged asset thin-pool swap: 0x0 から min… | 2026-12-14 | [earners/base-0x0fef9e88.md](earners/base-0x0fef9e88.md) |
-| -0.0036 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xec397644.md](earners/gnosis-0xec397644.md) |
-| -0.0037 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6d8e8dcc.md](earners/bsc-0x6d8e8dcc.md) |
-| -0.0037 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcfc5b2cf.md](earners/bsc-0xcfc5b2cf.md) |
-| -0.0038 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5bb03182.md](earners/bsc-0x5bb03182.md) |
-| -0.0038 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x976de39f.md](earners/bsc-0x976de39f.md) |
-| -0.0039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x88737899.md](earners/bsc-0x88737899.md) |
-| -0.0039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbc5277f1.md](earners/bsc-0xbc5277f1.md) |
-| -0.004 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8e77d4aa.md](earners/bsc-0x8e77d4aa.md) |
-| -0.004 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe571759d.md](earners/bsc-0xe571759d.md) |
-| -0.004 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x90d7cc9c.md](earners/polygon-0x90d7cc9c.md) |
-| -0.0041 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x165d3c14.md](earners/bsc-0x165d3c14.md) |
-| -0.0042 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7da421a4.md](earners/bsc-0x7da421a4.md) |
-| -0.0042 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x0f6b8b4b.md](earners/polygon-0x0f6b8b4b.md) |
-| -0.0043 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xdcdb726e.md](earners/polygon-0xdcdb726e.md) |
-| -0.0045 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xeff52132.md](earners/bsc-0xeff52132.md) |
-| -0.0045 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x9537d003.md](earners/polygon-0x9537d003.md) |
-| -0.0046 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0b4923a7.md](earners/bsc-0x0b4923a7.md) |
-| -0.0048 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xeb90cef4.md](earners/bsc-0xeb90cef4.md) |
-| -0.0049 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe1120ed0.md](earners/bsc-0xe1120ed0.md) |
-| -0.005 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7f59ff38.md](earners/bsc-0x7f59ff38.md) |
-| -0.0053 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x820dc8ee.md](earners/bsc-0x820dc8ee.md) |
-| -0.005433 | 50 | fantom | Aave v3 互換の清算 | 2026-12-15 | [earners/fantom-0xefac9403.md](earners/fantom-0xefac9403.md) |
-| -0.0055 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/gnosis-0xe5c7c128.md](earners/gnosis-0xe5c7c128.md) |
-| -0.0055 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x145714b8.md](earners/polygon-0x145714b8.md) |
-| -0.0057 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x45ee15cb.md](earners/bsc-0x45ee15cb.md) |
-| -0.0059 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd2270bcc.md](earners/bsc-0xd2270bcc.md) |
-| -0.0059 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf43ecc51.md](earners/bsc-0xf43ecc51.md) |
-| -0.006 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x661c83f3.md](earners/gnosis-0x661c83f3.md) |
-| -0.0061 | 3 | arbitrum | selector 0xd9755d0f | 2026-12-15 | [earners/arbitrum-0x93240ad8.md](earners/arbitrum-0x93240ad8.md) |
-| -0.0061 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x093ac82e.md](earners/bsc-0x093ac82e.md) |
-| -0.0063 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x85478179.md](earners/bsc-0x85478179.md) |
-| -0.0063 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x8e0e10e5.md](earners/polygon-0x8e0e10e5.md) |
-| -0.0064 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x78b7a718.md](earners/bsc-0x78b7a718.md) |
-| -0.0064 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x920581c8.md](earners/polygon-0x920581c8.md) |
-| -0.0065 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf097323a.md](earners/bsc-0xf097323a.md) |
-| -0.0066 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7e86ea1e.md](earners/bsc-0x7e86ea1e.md) |
-| -0.0066 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0xce7c9854.md](earners/polygon-0xce7c9854.md) |
-| -0.0067 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf55c5596.md](earners/bsc-0xf55c5596.md) |
-| -0.0072 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x93ea9cbe.md](earners/bsc-0x93ea9cbe.md) |
-| -0.0073 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5beffba0.md](earners/bsc-0x5beffba0.md) |
-| -0.0073 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xef09d6c5.md](earners/bsc-0xef09d6c5.md) |
-| -0.0076 | 0 | optimism | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/optimism-0x4116ce84.md](earners/optimism-0x4116ce84.md) |
-| -0.0076 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x355494eb.md](earners/polygon-0x355494eb.md) |
-| -0.0077 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x356182ae.md](earners/polygon-0x356182ae.md) |
-| -0.0078 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa283bbec.md](earners/bsc-0xa283bbec.md) |
-| -0.0078 | 0 | optimism | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/optimism-0x3ffd19a5.md](earners/optimism-0x3ffd19a5.md) |
-| -0.0079 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x02403a29.md](earners/polygon-0x02403a29.md) |
-| -0.008 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x69d9da5e.md](earners/bsc-0x69d9da5e.md) |
-| -0.008 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6cf01a8e.md](earners/bsc-0x6cf01a8e.md) |
-| -0.0081 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0a0022b2.md](earners/bsc-0x0a0022b2.md) |
-| -0.0081 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x80c83995.md](earners/bsc-0x80c83995.md) |
-| -0.0084 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4229ac92.md](earners/bsc-0x4229ac92.md) |
-| -0.0084 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5b33e6cb.md](earners/bsc-0x5b33e6cb.md) |
-| -0.0084 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xabe71d33.md](earners/bsc-0xabe71d33.md) |
-| -0.0084 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xa30b1b59.md](earners/polygon-0xa30b1b59.md) |
-| -0.0085 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa6ba9394.md](earners/bsc-0xa6ba9394.md) |
-| -0.0088 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x426d24d8.md](earners/bsc-0x426d24d8.md) |
-| -0.0088 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0xe93a9763.md](earners/polygon-0xe93a9763.md) |
-| -0.0089 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x0f7a5b05.md](earners/gnosis-0x0f7a5b05.md) |
-| -0.00905 | 0 | fantom | DEX Swap (Swap ログ) selector 0x00002cc4 | 2026-12-15 | [earners/fantom-0x95965c7e.md](earners/fantom-0x95965c7e.md) |
-| -0.0092 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x96a7b5a4.md](earners/bsc-0x96a7b5a4.md) |
-| -0.0092 | 0 | optimism | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/optimism-0xb6679df6.md](earners/optimism-0xb6679df6.md) |
-| -0.0093 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbc8f1ff2.md](earners/bsc-0xbc8f1ff2.md) |
-| -0.0096 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xa0f1adcd.md](earners/gnosis-0xa0f1adcd.md) |
-| -0.0097 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0x2f4266ea.md](earners/bsc-0x2f4266ea.md) |
-| -0.0097 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa40d375a.md](earners/bsc-0xa40d375a.md) |
-| -0.0099 | 0 | optimism | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/optimism-0xaa46890d.md](earners/optimism-0xaa46890d.md) |
-| -0.01 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4751a98f.md](earners/bsc-0x4751a98f.md) |
-| -0.01 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9cf27434.md](earners/bsc-0x9cf27434.md) |
-| -0.0103 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x32806ebb.md](earners/bsc-0x32806ebb.md) |
-| -0.0103 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x541e3d04.md](earners/bsc-0x541e3d04.md) |
-| -0.0103 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0xcf9dfd12.md](earners/polygon-0xcf9dfd12.md) |
-| -0.0104 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x27e16115.md](earners/bsc-0x27e16115.md) |
-| -0.0104 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5e7381b4.md](earners/bsc-0x5e7381b4.md) |
-| -0.0105 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfb1576c0.md](earners/bsc-0xfb1576c0.md) |
-| -0.0106 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0x5b32c7d2.md](earners/bsc-0x5b32c7d2.md) |
-| -0.0106 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x823e45bc.md](earners/bsc-0x823e45bc.md) |
-| -0.011 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x580284a5.md](earners/bsc-0x580284a5.md) |
-| -0.0111 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6dfb7a80.md](earners/bsc-0x6dfb7a80.md) |
-| -0.0112 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5779c0b6.md](earners/bsc-0x5779c0b6.md) |
-| -0.0113 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x99e5ee40.md](earners/polygon-0x99e5ee40.md) |
-| -0.0115 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0x56ad26e3.md](earners/bsc-0x56ad26e3.md) |
-| -0.0115 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd6295502.md](earners/bsc-0xd6295502.md) |
-| -0.0117 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9298e3bb.md](earners/bsc-0x9298e3bb.md) |
-| -0.0119 | 24 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0xec1423b0.md](earners/optimism-0xec1423b0.md) |
-| -0.012 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xaf40adb8.md](earners/bsc-0xaf40adb8.md) |
-| -0.012 | 24 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0x05c6516a.md](earners/optimism-0x05c6516a.md) |
-| -0.0123 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0xfb22337f.md](earners/bsc-0xfb22337f.md) |
-| -0.0123 | 22 | optimism | LiquidateBorrow | 2026-12-15 | [earners/optimism-0xccfafeb0.md](earners/optimism-0xccfafeb0.md) |
-| -0.0124 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x96815e10.md](earners/bsc-0x96815e10.md) |
-| -0.0128 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x013286a7.md](earners/bsc-0x013286a7.md) |
-| -0.0128 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0262a535.md](earners/bsc-0x0262a535.md) |
-| -0.0128 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x328d537b.md](earners/bsc-0x328d537b.md) |
-| -0.0128 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0x36c8e7db.md](earners/bsc-0x36c8e7db.md) |
-| -0.0128 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0x50c1813b.md](earners/bsc-0x50c1813b.md) |
-| -0.013 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xad6ca188.md](earners/bsc-0xad6ca188.md) |
-| -0.013 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x809b3e11.md](earners/gnosis-0x809b3e11.md) |
-| -0.0132 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd1dba3ec.md](earners/bsc-0xd1dba3ec.md) |
-| -0.0133 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0xaaa33331.md](earners/polygon-0xaaa33331.md) |
-| -0.0137 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf0568d8d.md](earners/bsc-0xf0568d8d.md) |
-| -0.0142 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x59b6bcfc.md](earners/bsc-0x59b6bcfc.md) |
-| -0.0144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x54bac2a2.md](earners/bsc-0x54bac2a2.md) |
-| -0.0148 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x55d41a71.md](earners/bsc-0x55d41a71.md) |
-| -0.0158 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x92ae0335.md](earners/bsc-0x92ae0335.md) |
-| -0.0158 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xd96867d8.md](earners/polygon-0xd96867d8.md) |
-| -0.0159 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6a87b634.md](earners/bsc-0x6a87b634.md) |
-| -0.0159 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb7ecc99e.md](earners/bsc-0xb7ecc99e.md) |
-| -0.0159 | 24 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0x098a08eb.md](earners/optimism-0x098a08eb.md) |
-| -0.0161 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8eb66c26.md](earners/bsc-0x8eb66c26.md) |
-| -0.0162 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x1a94187f.md](earners/polygon-0x1a94187f.md) |
-| -0.0163 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-14 | [earners/arbitrum-0x91819a5f.md](earners/arbitrum-0x91819a5f.md) |
-| -0.0164 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6b8840d2.md](earners/bsc-0x6b8840d2.md) |
-| -0.0164 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbc731d6f.md](earners/bsc-0xbc731d6f.md) |
-| -0.0166 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb6277a70.md](earners/bsc-0xb6277a70.md) |
-| -0.0168 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1be04bd9.md](earners/bsc-0x1be04bd9.md) |
-| -0.017 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9dd2cf7d.md](earners/bsc-0x9dd2cf7d.md) |
-| -0.017 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdcb65d9e.md](earners/bsc-0xdcb65d9e.md) |
-| -0.0176 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x12530216.md](earners/bsc-0x12530216.md) |
-| -0.0181 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xef197728.md](earners/bsc-0xef197728.md) |
-| -0.0188 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7e11b383.md](earners/bsc-0x7e11b383.md) |
-| -0.0194 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xed22cef2.md](earners/bsc-0xed22cef2.md) |
-| -0.0198 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x000d114a.md](earners/gnosis-0x000d114a.md) |
-| -0.02 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb800a3b8.md](earners/bsc-0xb800a3b8.md) |
-| -0.02 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xda6c34aa.md](earners/bsc-0xda6c34aa.md) |
-| -0.02 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdf95e31a.md](earners/bsc-0xdf95e31a.md) |
-| -0.0201 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa202f34c.md](earners/bsc-0xa202f34c.md) |
-| -0.0207 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x71dba79b.md](earners/bsc-0x71dba79b.md) |
-| -0.0207 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x95b86a8b.md](earners/bsc-0x95b86a8b.md) |
-| -0.0208 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x5c28925e.md](earners/polygon-0x5c28925e.md) |
-| -0.0209 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x92399aca.md](earners/polygon-0x92399aca.md) |
-| -0.0222 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x418e685b.md](earners/bsc-0x418e685b.md) |
-| -0.0224 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x19016b5b.md](earners/bsc-0x19016b5b.md) |
-| -0.0231 | 24 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0x1d1143f9.md](earners/optimism-0x1d1143f9.md) |
-| -0.0233 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x96abdeca.md](earners/bsc-0x96abdeca.md) |
-| -0.0234 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe146a875.md](earners/bsc-0xe146a875.md) |
-| -0.0237 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf68345f1.md](earners/bsc-0xf68345f1.md) |
-| -0.0237 | 24 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0xa2015d9c.md](earners/optimism-0xa2015d9c.md) |
-| -0.0242 | 24 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0x0771483e.md](earners/optimism-0x0771483e.md) |
-| -0.0243 | 24 | optimism | bridged-asset thin-pool swap | 2026-12-15 | [earners/optimism-0x59182b26.md](earners/optimism-0x59182b26.md) |
-| -0.0245 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd7b77cf8.md](earners/bsc-0xd7b77cf8.md) |
-| -0.0247 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xd4f221f7.md](earners/bsc-0xd4f221f7.md) |
-| -0.0253 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4bf767bf.md](earners/bsc-0x4bf767bf.md) |
-| -0.0263 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xd6301af7.md](earners/polygon-0xd6301af7.md) |
-| -0.0267 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xea785346.md](earners/bsc-0xea785346.md) |
-| -0.0271 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0c3d0f49.md](earners/bsc-0x0c3d0f49.md) |
-| -0.0274 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb8df025a.md](earners/bsc-0xb8df025a.md) |
-| -0.0276 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x3b5b1f7a.md](earners/polygon-0x3b5b1f7a.md) |
-| -0.0284 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x412786c9.md](earners/bsc-0x412786c9.md) |
-| -0.0284 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x85dc9cd5.md](earners/bsc-0x85dc9cd5.md) |
-| -0.0288 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6818077e.md](earners/bsc-0x6818077e.md) |
-| -0.0288 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe854d2ae.md](earners/bsc-0xe854d2ae.md) |
-| -0.0289 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf77532e2.md](earners/bsc-0xf77532e2.md) |
-| -0.029 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xce0d9478.md](earners/bsc-0xce0d9478.md) |
-| -0.0296 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3b8cfdd9.md](earners/bsc-0x3b8cfdd9.md) |
-| -0.0298 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x4c6f6335.md](earners/polygon-0x4c6f6335.md) |
-| -0.0303 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x4a0451bf.md](earners/polygon-0x4a0451bf.md) |
-| -0.0305 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xe33fb335.md](earners/polygon-0xe33fb335.md) |
-| -0.0313 | 1 | base | bridged asset thin-pool swap: 0x0 から min… | 2026-12-14 | [earners/base-0x52944b13.md](earners/base-0x52944b13.md) |
-| -0.0315 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5eb8b524.md](earners/bsc-0x5eb8b524.md) |
-| -0.0321 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0bab40f4.md](earners/bsc-0x0bab40f4.md) |
-| -0.0325 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xeded4704.md](earners/bsc-0xeded4704.md) |
-| -0.0326 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0fb30cca.md](earners/bsc-0x0fb30cca.md) |
-| -0.0326 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xb9a7f2b5.md](earners/polygon-0xb9a7f2b5.md) |
-| -0.0326 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xf67b664a.md](earners/polygon-0xf67b664a.md) |
-| -0.0329 | 6 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/polygon-0x7485cc77.md](earners/polygon-0x7485cc77.md) |
-| -0.0335 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xfda48b7b.md](earners/bsc-0xfda48b7b.md) |
-| -0.034 | 2 | arbitrum | Aave v3 LiquidationCall の清算者 | 2026-12-18 | [earners/arbitrum-0x33de76a8.md](earners/arbitrum-0x33de76a8.md) |
-| -0.034 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x41940f5d.md](earners/bsc-0x41940f5d.md) |
-| -0.0344 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x777cd9a6.md](earners/arbitrum-0x777cd9a6.md) |
-| -0.0346 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x162db7e5.md](earners/bsc-0x162db7e5.md) |
-| -0.0354 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xc1aa34c9.md](earners/polygon-0xc1aa34c9.md) |
-| -0.0363 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa8497e13.md](earners/bsc-0xa8497e13.md) |
-| -0.0368 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7b505e04.md](earners/bsc-0x7b505e04.md) |
-| -0.0373 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xaad289bc.md](earners/bsc-0xaad289bc.md) |
-| -0.0373 | 108 | optimism | LiquidateBorrow | 2026-12-15 | [earners/optimism-0x49bbf067.md](earners/optimism-0x49bbf067.md) |
-| -0.0375 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf50cd429.md](earners/bsc-0xf50cd429.md) |
-| -0.0375 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0xe6315e8e.md](earners/polygon-0xe6315e8e.md) |
-| -0.0379 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7c98474b.md](earners/bsc-0x7c98474b.md) |
-| -0.0379 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc96b0fde.md](earners/bsc-0xc96b0fde.md) |
-| -0.0388 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xa36204f4.md](earners/polygon-0xa36204f4.md) |
-| -0.039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1fa1d4ef.md](earners/bsc-0x1fa1d4ef.md) |
-| -0.039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd10a2afb.md](earners/bsc-0xd10a2afb.md) |
-| -0.0397 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x9fef7a3f.md](earners/polygon-0x9fef7a3f.md) |
-| -0.04 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0672d9b9.md](earners/bsc-0x0672d9b9.md) |
-| -0.0402 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x32a4a6d9.md](earners/bsc-0x32a4a6d9.md) |
-| -0.0406 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x22ea9395.md](earners/bsc-0x22ea9395.md) |
-| -0.0406 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf4801dee.md](earners/bsc-0xf4801dee.md) |
-| -0.0407 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xec5c6652.md](earners/polygon-0xec5c6652.md) |
-| -0.0411 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcd95f1fc.md](earners/bsc-0xcd95f1fc.md) |
-| -0.0416 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6ccb0f93.md](earners/bsc-0x6ccb0f93.md) |
-| -0.0419 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xcf462c25.md](earners/bsc-0xcf462c25.md) |
-| -0.042 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x716a5e9d.md](earners/bsc-0x716a5e9d.md) |
-| -0.042 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe438a62e.md](earners/bsc-0xe438a62e.md) |
-| -0.0422 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc97544b2.md](earners/bsc-0xc97544b2.md) |
-| -0.0424 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xa0a09461.md](earners/bsc-0xa0a09461.md) |
-| -0.0424 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf2ca5145.md](earners/bsc-0xf2ca5145.md) |
-| -0.0425 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xb8e19dc1.md](earners/bsc-0xb8e19dc1.md) |
-| -0.0426 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x70007f28.md](earners/bsc-0x70007f28.md) |
-| -0.0427 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xfe848f0e.md](earners/bsc-0xfe848f0e.md) |
-| -0.0429 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x929bfee1.md](earners/bsc-0x929bfee1.md) |
-| -0.0433 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x476115df.md](earners/bsc-0x476115df.md) |
-| -0.0436 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xabcf987b.md](earners/bsc-0xabcf987b.md) |
-| -0.0441 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x50900756.md](earners/bsc-0x50900756.md) |
-| -0.0444 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x2c2f2edd.md](earners/polygon-0x2c2f2edd.md) |
-| -0.0448 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xc93d7aea.md](earners/bsc-0xc93d7aea.md) |
-| -0.0452 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x33fc17b3.md](earners/bsc-0x33fc17b3.md) |
-| -0.0455 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0xda319804.md](earners/plasma-0xda319804.md) |
-| -0.0458 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x625fed3d.md](earners/bsc-0x625fed3d.md) |
-| -0.0461 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x4e865cc0.md](earners/bsc-0x4e865cc0.md) |
-| -0.0461 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x8c0db7b0.md](earners/bsc-0x8c0db7b0.md) |
-| -0.0463 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x342748c1.md](earners/bsc-0x342748c1.md) |
-| -0.0467 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0x85c9d985.md](earners/gnosis-0x85c9d985.md) |
-| -0.0467 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xb2e25b7f.md](earners/polygon-0xb2e25b7f.md) |
-| -0.0468 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8461c3bd.md](earners/bsc-0x8461c3bd.md) |
-| -0.0471 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb8b58ee5.md](earners/bsc-0xb8b58ee5.md) |
-| -0.0471 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd77d5300.md](earners/bsc-0xd77d5300.md) |
-| -0.0474 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x297d1c40.md](earners/polygon-0x297d1c40.md) |
-| -0.0483 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xc6ea6c2f.md](earners/polygon-0xc6ea6c2f.md) |
-| -0.0484 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x387ce035.md](earners/bsc-0x387ce035.md) |
-| -0.049 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x86fc2f6f.md](earners/bsc-0x86fc2f6f.md) |
-| -0.0492 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0b2b31fc.md](earners/bsc-0x0b2b31fc.md) |
-| -0.0493 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4c2c998f.md](earners/bsc-0x4c2c998f.md) |
-| -0.0497 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe4f341d3.md](earners/bsc-0xe4f341d3.md) |
-| -0.0498 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x59f88610.md](earners/bsc-0x59f88610.md) |
-| -0.0499 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x24334c6e.md](earners/bsc-0x24334c6e.md) |
-| -0.0499 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x435e777a.md](earners/polygon-0x435e777a.md) |
-| -0.05 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4b60e2fd.md](earners/bsc-0x4b60e2fd.md) |
-| -0.0506 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x06c9c5b6.md](earners/bsc-0x06c9c5b6.md) |
-| -0.0512 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcbb29bf5.md](earners/bsc-0xcbb29bf5.md) |
-| -0.0513 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xa4221486.md](earners/bsc-0xa4221486.md) |
-| -0.0514 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xd82f2d65.md](earners/bsc-0xd82f2d65.md) |
-| -0.0517 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x698994bb.md](earners/bsc-0x698994bb.md) |
-| -0.0519 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x583946e2.md](earners/polygon-0x583946e2.md) |
-| -0.052 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x75d6a57f.md](earners/bsc-0x75d6a57f.md) |
-| -0.0521 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xb672ef11.md](earners/gnosis-0xb672ef11.md) |
-| -0.0522 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x68800c85.md](earners/polygon-0x68800c85.md) |
-| -0.0528 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4f39cd5a.md](earners/bsc-0x4f39cd5a.md) |
-| -0.0534 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xb0be9703.md](earners/bsc-0xb0be9703.md) |
-| -0.0535 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa249a5e6.md](earners/bsc-0xa249a5e6.md) |
-| -0.0538 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1886ca94.md](earners/bsc-0x1886ca94.md) |
-| -0.0538 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x84add310.md](earners/bsc-0x84add310.md) |
-| -0.0541 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8834bb20.md](earners/bsc-0x8834bb20.md) |
-| -0.0548 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x377c11ee.md](earners/bsc-0x377c11ee.md) |
-| -0.0566 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x62abc8e8.md](earners/bsc-0x62abc8e8.md) |
-| -0.0585 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xe9c14bee.md](earners/polygon-0xe9c14bee.md) |
-| -0.0589 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0fd7b437.md](earners/bsc-0x0fd7b437.md) |
-| -0.059 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xefcbad24.md](earners/bsc-0xefcbad24.md) |
-| -0.0594 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5e544c8f.md](earners/bsc-0x5e544c8f.md) |
-| -0.0596 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf947844e.md](earners/bsc-0xf947844e.md) |
-| -0.0598 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2516a8b2.md](earners/bsc-0x2516a8b2.md) |
-| -0.0614 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9ae3e1a3.md](earners/bsc-0x9ae3e1a3.md) |
-| -0.0621 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x21a73712.md](earners/bsc-0x21a73712.md) |
-| -0.0623 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x24d8dab0.md](earners/bsc-0x24d8dab0.md) |
-| -0.063 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0e59ce1f.md](earners/bsc-0x0e59ce1f.md) |
-| -0.063 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9a77c28a.md](earners/bsc-0x9a77c28a.md) |
-| -0.0633 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x354465c1.md](earners/bsc-0x354465c1.md) |
-| -0.0634 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6e62cdd2.md](earners/bsc-0x6e62cdd2.md) |
-| -0.0634 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x6ae068bc.md](earners/polygon-0x6ae068bc.md) |
-| -0.0636 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xda098410.md](earners/bsc-0xda098410.md) |
-| -0.0638 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7c30e4be.md](earners/bsc-0x7c30e4be.md) |
-| -0.0641 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x91290765.md](earners/bsc-0x91290765.md) |
-| -0.0645 | 1 | ethereum | Morpho Blue Liquidate | 2026-12-16 | [earners/ethereum-0x9c8812d8.md](earners/ethereum-0x9c8812d8.md) |
-| -0.0647 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x94b32a45.md](earners/bsc-0x94b32a45.md) |
-| -0.065 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7452a6e4.md](earners/bsc-0x7452a6e4.md) |
-| -0.0662 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x47ca79bc.md](earners/bsc-0x47ca79bc.md) |
-| -0.0662 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x9872f53e.md](earners/bsc-0x9872f53e.md) |
-| -0.0667 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6124da5c.md](earners/bsc-0x6124da5c.md) |
-| -0.0676 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x94272f6f.md](earners/bsc-0x94272f6f.md) |
-| -0.0677 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xaca2afd9.md](earners/bsc-0xaca2afd9.md) |
-| -0.0679 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xaf65b0e1.md](earners/bsc-0xaf65b0e1.md) |
-| -0.0681 | 180 | base | selector 0xa5d354e0 x3 | 2026-12-14 | [earners/base-0x072509bb.md](earners/base-0x072509bb.md) |
-| -0.0681 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc448074b.md](earners/bsc-0xc448074b.md) |
-| -0.0682 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4a7f51a3.md](earners/bsc-0x4a7f51a3.md) |
-| -0.0682 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf0edc240.md](earners/bsc-0xf0edc240.md) |
-| -0.0688 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3fd75eb5.md](earners/bsc-0x3fd75eb5.md) |
-| -0.0692 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2365e3a2.md](earners/bsc-0x2365e3a2.md) |
-| -0.0704 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc15260f6.md](earners/bsc-0xc15260f6.md) |
-| -0.0705 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbfc21ddf.md](earners/bsc-0xbfc21ddf.md) |
-| -0.0709 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9620f454.md](earners/bsc-0x9620f454.md) |
-| -0.0717 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x798d02b9.md](earners/bsc-0x798d02b9.md) |
-| -0.0717 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xe7ddea40.md](earners/bsc-0xe7ddea40.md) |
-| -0.0718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x229c35ca.md](earners/bsc-0x229c35ca.md) |
-| -0.072 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa42abb74.md](earners/bsc-0xa42abb74.md) |
-| -0.0724 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x97d3874f.md](earners/bsc-0x97d3874f.md) |
-| -0.0726 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x87e0cd81.md](earners/bsc-0x87e0cd81.md) |
-| -0.073 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2195158e.md](earners/bsc-0x2195158e.md) |
-| -0.0736 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x9f4e24ab.md](earners/bsc-0x9f4e24ab.md) |
-| -0.0736 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x54517740.md](earners/polygon-0x54517740.md) |
-| -0.0742 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x460d1dd9.md](earners/bsc-0x460d1dd9.md) |
-| -0.0744 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf4c21a1c.md](earners/bsc-0xf4c21a1c.md) |
-| -0.0745 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb3e6f357.md](earners/bsc-0xb3e6f357.md) |
-| -0.0749 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6e59330b.md](earners/bsc-0x6e59330b.md) |
-| -0.0751 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6a4fe5a3.md](earners/bsc-0x6a4fe5a3.md) |
-| -0.0753 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa73373b7.md](earners/bsc-0xa73373b7.md) |
-| -0.0754 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x12d003b7.md](earners/bsc-0x12d003b7.md) |
-| -0.0755 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbc63d512.md](earners/bsc-0xbc63d512.md) |
-| -0.0759 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x901f4dbd.md](earners/bsc-0x901f4dbd.md) |
-| -0.0764 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8159c1b6.md](earners/bsc-0x8159c1b6.md) |
-| -0.0765 | 2 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x7387f232.md](earners/polygon-0x7387f232.md) |
-| -0.0784 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1372ac23.md](earners/bsc-0x1372ac23.md) |
-| -0.0784 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6331eadf.md](earners/bsc-0x6331eadf.md) |
-| -0.0784 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xadd551c5.md](earners/bsc-0xadd551c5.md) |
-| -0.0787 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdd713b60.md](earners/bsc-0xdd713b60.md) |
-| -0.0788 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8dcbcc9d.md](earners/bsc-0x8dcbcc9d.md) |
-| -0.0789 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5b61ebe4.md](earners/bsc-0x5b61ebe4.md) |
-| -0.0792 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc332afbd.md](earners/bsc-0xc332afbd.md) |
-| -0.0801 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x666de88e.md](earners/bsc-0x666de88e.md) |
-| -0.0802 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfe74967f.md](earners/bsc-0xfe74967f.md) |
-| -0.0803 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2b60ea3b.md](earners/bsc-0x2b60ea3b.md) |
-| -0.0804 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbc2764d2.md](earners/bsc-0xbc2764d2.md) |
-| -0.0808 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xedd3ed17.md](earners/bsc-0xedd3ed17.md) |
-| -0.0817 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbf50e31e.md](earners/bsc-0xbf50e31e.md) |
-| -0.0818 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xae6e384f.md](earners/bsc-0xae6e384f.md) |
-| -0.082 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd6e53e7b.md](earners/bsc-0xd6e53e7b.md) |
-| -0.0822 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x175217e7.md](earners/bsc-0x175217e7.md) |
-| -0.0829 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3cbec04c.md](earners/bsc-0x3cbec04c.md) |
-| -0.0832 | 477 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0xd4d0c490.md](earners/sonic-0xd4d0c490.md) |
-| -0.0833 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd1557dc0.md](earners/bsc-0xd1557dc0.md) |
-| -0.0833 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xde4dbfe1.md](earners/bsc-0xde4dbfe1.md) |
-| -0.0835 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9a075968.md](earners/bsc-0x9a075968.md) |
-| -0.0836 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd0e64474.md](earners/bsc-0xd0e64474.md) |
-| -0.0837 | 477 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x22c52dd7.md](earners/sonic-0x22c52dd7.md) |
-| -0.0839 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x66fc1377.md](earners/bsc-0x66fc1377.md) |
-| -0.0843 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfb85a286.md](earners/bsc-0xfb85a286.md) |
-| -0.0845 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x418b11b7.md](earners/bsc-0x418b11b7.md) |
-| -0.0847 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x509059e2.md](earners/bsc-0x509059e2.md) |
-| -0.0849 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xef05909b.md](earners/bsc-0xef05909b.md) |
-| -0.0851 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8e40409e.md](earners/bsc-0x8e40409e.md) |
-| -0.0855 | 1 | ethereum | Aave v3 LiquidationCall の清算者 | 2026-12-14 | [earners/ethereum-0xa756bfcb.md](earners/ethereum-0xa756bfcb.md) |
-| -0.0857 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x79f07047.md](earners/bsc-0x79f07047.md) |
-| -0.0857 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe77ad529.md](earners/bsc-0xe77ad529.md) |
-| -0.0864 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe8243e2e.md](earners/bsc-0xe8243e2e.md) |
-| -0.0867 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2b399653.md](earners/bsc-0x2b399653.md) |
-| -0.0875 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2a3971b2.md](earners/bsc-0x2a3971b2.md) |
-| -0.0878 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0b005908.md](earners/bsc-0x0b005908.md) |
-| -0.0883 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0x04493c0a.md](earners/bsc-0x04493c0a.md) |
-| -0.0901 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5e045149.md](earners/bsc-0x5e045149.md) |
-| -0.0901 | 9 | bsc | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/bsc-0xc7d4187c.md](earners/bsc-0xc7d4187c.md) |
-| -0.0912 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x47246893.md](earners/bsc-0x47246893.md) |
-| -0.0926 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdb1d4b97.md](earners/bsc-0xdb1d4b97.md) |
-| -0.0929 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3fdb8acd.md](earners/bsc-0x3fdb8acd.md) |
-| -0.0942 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7db6c275.md](earners/bsc-0x7db6c275.md) |
-| -0.0947 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0c855560.md](earners/bsc-0x0c855560.md) |
-| -0.095 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa683765d.md](earners/bsc-0xa683765d.md) |
-| -0.0952 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x665eeeae.md](earners/bsc-0x665eeeae.md) |
-| -0.0953 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xd9227a7c.md](earners/polygon-0xd9227a7c.md) |
-| -0.0958 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x25fa4ad5.md](earners/bsc-0x25fa4ad5.md) |
-| -0.0962 | 550 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x95fbbf64.md](earners/sonic-0x95fbbf64.md) |
-| -0.0972 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8fda1426.md](earners/bsc-0x8fda1426.md) |
-| -0.0973 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfee805b1.md](earners/bsc-0xfee805b1.md) |
-| -0.0977 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf93e3c53.md](earners/bsc-0xf93e3c53.md) |
-| -0.098 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3f232dad.md](earners/bsc-0x3f232dad.md) |
-| -0.098 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd28e20f3.md](earners/bsc-0xd28e20f3.md) |
-| -0.0986 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x772132ab.md](earners/bsc-0x772132ab.md) |
-| -0.0987 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x14ffa63c.md](earners/bsc-0x14ffa63c.md) |
-| -0.0994 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x385df582.md](earners/bsc-0x385df582.md) |
-| -0.1004 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x7598c1dd.md](earners/polygon-0x7598c1dd.md) |
-| -0.1006 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x5f51786a.md](earners/polygon-0x5f51786a.md) |
-| -0.1008 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3a2094da.md](earners/bsc-0x3a2094da.md) |
-| -0.1021 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe80d4045.md](earners/bsc-0xe80d4045.md) |
-| -0.1023 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcac80b91.md](earners/bsc-0xcac80b91.md) |
-| -0.1027 | 1 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-15 | [earners/mantle-0x5597ff7f.md](earners/mantle-0x5597ff7f.md) |
-| -0.1033 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x99717cdd.md](earners/bsc-0x99717cdd.md) |
-| -0.1035 | 1 | ethereum | Aave v3 LiquidationCall の清算者 | 2026-12-14 | [earners/ethereum-0xeb08144e.md](earners/ethereum-0xeb08144e.md) |
-| -0.1042 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1e3c1818.md](earners/bsc-0x1e3c1818.md) |
-| -0.1042 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa061e4ad.md](earners/bsc-0xa061e4ad.md) |
-| -0.1043 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf4c25bc1.md](earners/bsc-0xf4c25bc1.md) |
-| -0.1043 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x00001111.md](earners/polygon-0x00001111.md) |
-| -0.1044 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5c9dd058.md](earners/bsc-0x5c9dd058.md) |
-| -0.1048 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x451a9f93.md](earners/bsc-0x451a9f93.md) |
-| -0.1048 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xf2ff35b6.md](earners/polygon-0xf2ff35b6.md) |
-| -0.1049 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe273af3c.md](earners/bsc-0xe273af3c.md) |
-| -0.1052 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2475a47b.md](earners/bsc-0x2475a47b.md) |
-| -0.106 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3f16b765.md](earners/bsc-0x3f16b765.md) |
-| -0.1062 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe6df1726.md](earners/bsc-0xe6df1726.md) |
-| -0.1068 | 6 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-15 | [earners/arbitrum-0xf5fba66a.md](earners/arbitrum-0xf5fba66a.md) |
-| -0.1085 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbf844d78.md](earners/bsc-0xbf844d78.md) |
-| -0.1093 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x966c4c25.md](earners/bsc-0x966c4c25.md) |
-| -0.1094 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x82123c0d.md](earners/bsc-0x82123c0d.md) |
-| -0.1094 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x9e198b16.md](earners/bsc-0x9e198b16.md) |
-| -0.1094 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa40e2c6f.md](earners/bsc-0xa40e2c6f.md) |
-| -0.1095 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x6a82a84f.md](earners/polygon-0x6a82a84f.md) |
-| -0.1106 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x99afba73.md](earners/bsc-0x99afba73.md) |
-| -0.1121 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x03636b4e.md](earners/bsc-0x03636b4e.md) |
-| -0.1121 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc718cece.md](earners/bsc-0xc718cece.md) |
-| -0.1123 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd250a0f5.md](earners/bsc-0xd250a0f5.md) |
-| -0.1125 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x90544765.md](earners/bsc-0x90544765.md) |
-| -0.1133 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x578526a4.md](earners/bsc-0x578526a4.md) |
-| -0.1137 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x6df2932b.md](earners/bsc-0x6df2932b.md) |
-| -0.1144 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbe1ef291.md](earners/bsc-0xbe1ef291.md) |
-| -0.1152 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x86b7d05b.md](earners/polygon-0x86b7d05b.md) |
-| -0.1179 | 43 | optimism | LiquidateBorrow | 2026-12-15 | [earners/optimism-0x07cdd347.md](earners/optimism-0x07cdd347.md) |
-| -0.1182 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xf549b0ee.md](earners/unichain-0xf549b0ee.md) |
-| -0.1188 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x03592c6f.md](earners/polygon-0x03592c6f.md) |
-| -0.1194 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc6368f16.md](earners/bsc-0xc6368f16.md) |
-| -0.1209 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0280bda1.md](earners/bsc-0x0280bda1.md) |
-| -0.1231 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x36d0cd93.md](earners/bsc-0x36d0cd93.md) |
-| -0.1232 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdb5a8c40.md](earners/bsc-0xdb5a8c40.md) |
-| -0.1249 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1a261430.md](earners/bsc-0x1a261430.md) |
-| -0.1251 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x68fdf574.md](earners/bsc-0x68fdf574.md) |
-| -0.1268 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xb998721c.md](earners/unichain-0xb998721c.md) |
-| -0.1288 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf82f4d8d.md](earners/bsc-0xf82f4d8d.md) |
-| -0.1288 | 1 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-15 | [earners/mantle-0xb4ac05ed.md](earners/mantle-0xb4ac05ed.md) |
-| -0.1291 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x642271ba.md](earners/bsc-0x642271ba.md) |
-| -0.1305 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6f8a82dc.md](earners/bsc-0x6f8a82dc.md) |
-| -0.131 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2e2954ad.md](earners/bsc-0x2e2954ad.md) |
-| -0.1316 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2b73ed21.md](earners/bsc-0x2b73ed21.md) |
-| -0.1325 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x400bcb89.md](earners/bsc-0x400bcb89.md) |
-| -0.135 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcc4815da.md](earners/bsc-0xcc4815da.md) |
-| -0.1351 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe34c5556.md](earners/bsc-0xe34c5556.md) |
-| -0.1352 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x821e279a.md](earners/bsc-0x821e279a.md) |
-| -0.1356 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x26a5d00a.md](earners/bsc-0x26a5d00a.md) |
-| -0.1357 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x31ee4dd4.md](earners/bsc-0x31ee4dd4.md) |
-| -0.1359 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0927f10a.md](earners/bsc-0x0927f10a.md) |
-| -0.1362 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xebc079f3.md](earners/bsc-0xebc079f3.md) |
-| -0.1362 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfab430d0.md](earners/bsc-0xfab430d0.md) |
-| -0.137 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x34ea2a81.md](earners/bsc-0x34ea2a81.md) |
-| -0.1375 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2e104f9e.md](earners/bsc-0x2e104f9e.md) |
-| -0.1377 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x13dda403.md](earners/bsc-0x13dda403.md) |
-| -0.1384 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc3fc0b1d.md](earners/bsc-0xc3fc0b1d.md) |
-| -0.1386 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x93f6121b.md](earners/bsc-0x93f6121b.md) |
-| -0.1388 | 750 | polygon | selector 0x5efd6f04 | 2026-12-14 | [earners/polygon-0xb806cc74.md](earners/polygon-0xb806cc74.md) |
-| -0.1391 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6566ac62.md](earners/bsc-0x6566ac62.md) |
-| -0.1402 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x4af8487b.md](earners/bsc-0x4af8487b.md) |
-| -0.1406 | 650 | polygon | selector 0x0f75e81f | 2026-12-14 | [earners/polygon-0x2bd1b06d.md](earners/polygon-0x2bd1b06d.md) |
-| -0.1406 | 700 | polygon | selector 0x0f75e81f | 2026-12-14 | [earners/polygon-0x405ddc81.md](earners/polygon-0x405ddc81.md) |
-| -0.1406 | 700 | polygon | selector 0x0f75e81f | 2026-12-14 | [earners/polygon-0x44d0229d.md](earners/polygon-0x44d0229d.md) |
-| -0.1406 | 700 | polygon | selector 0x0f75e81f | 2026-12-14 | [earners/polygon-0x5a7bd84f.md](earners/polygon-0x5a7bd84f.md) |
-| -0.1419 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe870ada6.md](earners/bsc-0xe870ada6.md) |
-| -0.1424 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x67cb5c2e.md](earners/bsc-0x67cb5c2e.md) |
-| -0.1427 | 360 | base | selector 0x92057d6b x6 | 2026-12-14 | [earners/base-0x10168749.md](earners/base-0x10168749.md) |
-| -0.1428 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc2701509.md](earners/bsc-0xc2701509.md) |
-| -0.1435 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3c6aa2af.md](earners/bsc-0x3c6aa2af.md) |
-| -0.1437 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7eb3e372.md](earners/bsc-0x7eb3e372.md) |
-| -0.144 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x406755ce.md](earners/bsc-0x406755ce.md) |
-| -0.1452 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5180151e.md](earners/bsc-0x5180151e.md) |
-| -0.1454 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6f8ddde2.md](earners/bsc-0x6f8ddde2.md) |
-| -0.1458 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xdf671d7c.md](earners/gnosis-0xdf671d7c.md) |
-| -0.1461 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9568e592.md](earners/bsc-0x9568e592.md) |
-| -0.147 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x32419a01.md](earners/bsc-0x32419a01.md) |
-| -0.1507 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xe2af8814.md](earners/unichain-0xe2af8814.md) |
-| -0.1516 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb5a82ac8.md](earners/bsc-0xb5a82ac8.md) |
-| -0.1519 | 0 | optimism | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/optimism-0x1b9e309f.md](earners/optimism-0x1b9e309f.md) |
-| -0.1526 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb80ede8e.md](earners/bsc-0xb80ede8e.md) |
-| -0.154 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0bb09030.md](earners/bsc-0x0bb09030.md) |
-| -0.1545 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd1b657f2.md](earners/bsc-0xd1b657f2.md) |
-| -0.1556 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x43371386.md](earners/bsc-0x43371386.md) |
-| -0.1561 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x11b9c1a2.md](earners/bsc-0x11b9c1a2.md) |
-| -0.1604 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1d113763.md](earners/bsc-0x1d113763.md) |
-| -0.1604 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x75e14998.md](earners/bsc-0x75e14998.md) |
-| -0.1607 | 600 | polygon | selector 0x1f7fdffa | 2026-12-14 | [earners/polygon-0x924c7387.md](earners/polygon-0x924c7387.md) |
-| -0.1615 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x950279c7.md](earners/bsc-0x950279c7.md) |
-| -0.1624 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1b65ebc0.md](earners/bsc-0x1b65ebc0.md) |
-| -0.164 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xdcfcf981.md](earners/bsc-0xdcfcf981.md) |
-| -0.1662 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x63270589.md](earners/bsc-0x63270589.md) |
-| -0.1667 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xff299825.md](earners/bsc-0xff299825.md) |
-| -0.1691 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x191a561f.md](earners/bsc-0x191a561f.md) |
-| -0.1702 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x61312cad.md](earners/polygon-0x61312cad.md) |
-| -0.1706 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf34566aa.md](earners/bsc-0xf34566aa.md) |
-| -0.175951 | 120 | avalanche | selector 0x2e1a7d4d | 2026-12-15 | [earners/avalanche-0x120a0bc6.md](earners/avalanche-0x120a0bc6.md) |
-| -0.17837 | 120 | avalanche | selector 0x9547bd3f | 2026-12-14 | [earners/avalanche-0xd451759d.md](earners/avalanche-0xd451759d.md) |
-| -0.1786 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x7a650a48.md](earners/polygon-0x7a650a48.md) |
-| -0.1788 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xbd119420.md](earners/unichain-0xbd119420.md) |
-| -0.1797 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xed1808b6.md](earners/bsc-0xed1808b6.md) |
-| -0.180489 | 120 | avalanche | selector 0x9076c166 | 2026-12-15 | [earners/avalanche-0x757ff383.md](earners/avalanche-0x757ff383.md) |
-| -0.1805 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4eb0abef.md](earners/bsc-0x4eb0abef.md) |
-| -0.1824 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x848416f4.md](earners/bsc-0x848416f4.md) |
-| -0.1826 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfe4261ce.md](earners/bsc-0xfe4261ce.md) |
-| -0.1828 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xddf70adc.md](earners/bsc-0xddf70adc.md) |
-| -0.1834 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbdbcbedf.md](earners/bsc-0xbdbcbedf.md) |
-| -0.1836 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbde217cb.md](earners/bsc-0xbde217cb.md) |
-| -0.1861 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x41bcb132.md](earners/bsc-0x41bcb132.md) |
-| -0.1885 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7d83478f.md](earners/bsc-0x7d83478f.md) |
-| -0.1893 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x8b7e597e.md](earners/polygon-0x8b7e597e.md) |
-| -0.1903 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc661ebb3.md](earners/bsc-0xc661ebb3.md) |
-| -0.1942 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xc2107b85.md](earners/unichain-0xc2107b85.md) |
-| -0.1986 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1964b0cf.md](earners/bsc-0x1964b0cf.md) |
-| -0.2024 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x336a53cf.md](earners/bsc-0x336a53cf.md) |
-| -0.2025 | 4 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-15 | [earners/arbitrum-0xe279904b.md](earners/arbitrum-0xe279904b.md) |
-| -0.2056 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xaa02350e.md](earners/bsc-0xaa02350e.md) |
-| -0.2058 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x87595a73.md](earners/bsc-0x87595a73.md) |
-| -0.2122 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa9dae38b.md](earners/bsc-0xa9dae38b.md) |
-| -0.2136 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xafd5379f.md](earners/polygon-0xafd5379f.md) |
-| -0.2139 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x448d9fa4.md](earners/bsc-0x448d9fa4.md) |
-| -0.2151 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe1985118.md](earners/bsc-0xe1985118.md) |
-| -0.2156 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xe75e6a3c.md](earners/unichain-0xe75e6a3c.md) |
-| -0.2164 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa2ae9496.md](earners/bsc-0xa2ae9496.md) |
-| -0.2165 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x299216e6.md](earners/polygon-0x299216e6.md) |
-| -0.219 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd0a7cca6.md](earners/bsc-0xd0a7cca6.md) |
-| -0.2193 | 2 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xb4b919dd.md](earners/polygon-0xb4b919dd.md) |
-| -0.2209 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xaef9f672.md](earners/unichain-0xaef9f672.md) |
-| -0.2213 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xfd42bf44.md](earners/bsc-0xfd42bf44.md) |
-| -0.2227 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x50345f67.md](earners/bsc-0x50345f67.md) |
-| -0.224 | 2 | ethereum | Aave v3 LiquidationCall の清算者 | 2026-12-14 | [earners/ethereum-0x3f7e751c.md](earners/ethereum-0x3f7e751c.md) |
-| -0.2253 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x7ecae8a7.md](earners/scroll-0x7ecae8a7.md) |
-| -0.2277 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc6ca2bf9.md](earners/bsc-0xc6ca2bf9.md) |
-| -0.2292 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4679e88d.md](earners/bsc-0x4679e88d.md) |
-| -0.2327 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa20014d8.md](earners/bsc-0xa20014d8.md) |
-| -0.2386 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xd1f8d770.md](earners/unichain-0xd1f8d770.md) |
-| -0.2389 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x893cd569.md](earners/bsc-0x893cd569.md) |
-| -0.2415 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd1cdf81e.md](earners/bsc-0xd1cdf81e.md) |
-| -0.2483 | 0 | scroll | DEX Swap 送信者 | 2026-12-16 | [earners/scroll-0x7e208e15.md](earners/scroll-0x7e208e15.md) |
-| -0.2487 | 0 | scroll | DEX Swap 送信者 | 2026-12-16 | [earners/scroll-0xfb936c52.md](earners/scroll-0xfb936c52.md) |
-| -0.2513 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xc4242174.md](earners/scroll-0xc4242174.md) |
-| -0.2549 | 3 | arbitrum | selector 0xd2b50391 | 2026-12-15 | [earners/arbitrum-0x728d299e.md](earners/arbitrum-0x728d299e.md) |
-| -0.256 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x4b4459ff.md](earners/polygon-0x4b4459ff.md) |
-| -0.2603 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbdf90e12.md](earners/bsc-0xbdf90e12.md) |
-| -0.2718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5fa4419e.md](earners/bsc-0x5fa4419e.md) |
-| -0.274 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf1ce11d8.md](earners/bsc-0xf1ce11d8.md) |
-| -0.277965 | 120 | avalanche | selector 0x28f1d23c | 2026-12-15 | [earners/avalanche-0xf64b5654.md](earners/avalanche-0xf64b5654.md) |
-| -0.2814 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x36370d35.md](earners/polygon-0x36370d35.md) |
-| -0.3031 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x200da84b.md](earners/bsc-0x200da84b.md) |
-| -0.3044 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2d585051.md](earners/bsc-0x2d585051.md) |
-| -0.306 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcd78d9c8.md](earners/bsc-0xcd78d9c8.md) |
-| -0.3064 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x98c38f1b.md](earners/bsc-0x98c38f1b.md) |
-| -0.3065 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xec87f1df.md](earners/scroll-0xec87f1df.md) |
-| -0.3166 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbc430f32.md](earners/bsc-0xbc430f32.md) |
-| -0.322523 | 120 | avalanche | selector 0xd114c9dc | 2026-12-15 | [earners/avalanche-0x10caeafb.md](earners/avalanche-0x10caeafb.md) |
-| -0.3272 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x2b93c8aa.md](earners/scroll-0x2b93c8aa.md) |
-| -0.3287 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x358c06a1.md](earners/scroll-0x358c06a1.md) |
-| -0.329 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xb8d90daa.md](earners/scroll-0xb8d90daa.md) |
-| -0.3321 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x382eae6e.md](earners/bsc-0x382eae6e.md) |
-| -0.3348 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x14d6da54.md](earners/bsc-0x14d6da54.md) |
-| -0.3354 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xd994be28.md](earners/scroll-0xd994be28.md) |
-| -0.3358 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x72145879.md](earners/scroll-0x72145879.md) |
-| -0.3384 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1125cc8b.md](earners/bsc-0x1125cc8b.md) |
-| -0.3412 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x07e25397.md](earners/scroll-0x07e25397.md) |
-| -0.344 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x86a71b2e.md](earners/bsc-0x86a71b2e.md) |
-| -0.345287 | 120 | avalanche | selector 0xfd9f1e10 | 2026-12-15 | [earners/avalanche-0x0cc1b436.md](earners/avalanche-0x0cc1b436.md) |
-| -0.3493 | 420 | base | selector 0x8d6cc56d x7 | 2026-12-14 | [earners/base-0x96dcdec7.md](earners/base-0x96dcdec7.md) |
-| -0.3496 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x79246403.md](earners/arbitrum-0x79246403.md) |
-| -0.3499 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0a567950.md](earners/bsc-0x0a567950.md) |
-| -0.3537 | 100 | polygon | selector 0x6fadcf72 | 2026-12-14 | [earners/polygon-0x7bf377f6.md](earners/polygon-0x7bf377f6.md) |
-| -0.3581 | 180 | base | selector 0xfe7cdd42 x3 | 2026-12-14 | [earners/base-0x467f3acd.md](earners/base-0x467f3acd.md) |
-| -0.3603 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x98f2a2bf.md](earners/bsc-0x98f2a2bf.md) |
-| -0.3616 | 100 | polygon | selector 0x6fadcf72 | 2026-12-14 | [earners/polygon-0x8ed47843.md](earners/polygon-0x8ed47843.md) |
-| -0.362 | 100 | polygon | selector 0x6fadcf72 | 2026-12-14 | [earners/polygon-0xe6c27255.md](earners/polygon-0xe6c27255.md) |
-| -0.3623 | 100 | polygon | selector 0x6fadcf72 | 2026-12-14 | [earners/polygon-0x7ba865f7.md](earners/polygon-0x7ba865f7.md) |
-| -0.3653 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5e323eeb.md](earners/bsc-0x5e323eeb.md) |
-| -0.3676 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd93141ed.md](earners/bsc-0xd93141ed.md) |
-| -0.3679 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1531812a.md](earners/bsc-0x1531812a.md) |
-| -0.3685 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5e4ee534.md](earners/bsc-0x5e4ee534.md) |
-| -0.3701 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa25814c2.md](earners/bsc-0xa25814c2.md) |
-| -0.374638 | 120 | avalanche | selector 0x4a502f39 | 2026-12-16 | [earners/avalanche-0x33b12dd7.md](earners/avalanche-0x33b12dd7.md) |
-| -0.3769 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x94cfa2d8.md](earners/bsc-0x94cfa2d8.md) |
-| -0.3842 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x215a3231.md](earners/bsc-0x215a3231.md) |
-| -0.3843 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0xc863dc31.md](earners/polygon-0xc863dc31.md) |
-| -0.3847 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x6256d6e7.md](earners/bsc-0x6256d6e7.md) |
-| -0.3849 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x816e5821.md](earners/bsc-0x816e5821.md) |
-| -0.3855 | 120 | avalanche | selector 0xac756684 | 2026-12-15 | [earners/avalanche-0x995be1ca.md](earners/avalanche-0x995be1ca.md) |
-| -0.3893 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x17bee1ab.md](earners/bsc-0x17bee1ab.md) |
-| -0.3924 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd837b5df.md](earners/bsc-0xd837b5df.md) |
-| -0.3934 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x18aa3b4c.md](earners/bsc-0x18aa3b4c.md) |
-| -0.3938 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x11fcb641.md](earners/bsc-0x11fcb641.md) |
-| -0.3944 | 960 | base | selector 0xd0f24257 x16 | 2026-12-14 | [earners/base-0x4376b752.md](earners/base-0x4376b752.md) |
-| -0.3944 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa45a0dbd.md](earners/bsc-0xa45a0dbd.md) |
-| -0.3972 | 450 | polygon | selector 0x765e827f | 2026-12-14 | [earners/polygon-0x657eecaf.md](earners/polygon-0x657eecaf.md) |
-| -0.3997 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-16 | [earners/polygon-0x48eab9d2.md](earners/polygon-0x48eab9d2.md) |
-| -0.4064 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x704640f4.md](earners/bsc-0x704640f4.md) |
-| -0.4065 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x02139ab3.md](earners/scroll-0x02139ab3.md) |
-| -0.4083 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbcc93303.md](earners/bsc-0xbcc93303.md) |
-| -0.4113 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x26960d28.md](earners/unichain-0x26960d28.md) |
-| -0.421533 | 120 | avalanche | selector 0xe3ee160e | 2026-12-15 | [earners/avalanche-0x4b9e841a.md](earners/avalanche-0x4b9e841a.md) |
-| -0.4372 | 100 | polygon | selector 0x4c6946b8 | 2026-12-14 | [earners/polygon-0xef5a2992.md](earners/polygon-0xef5a2992.md) |
-| -0.4439 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x0372b633.md](earners/scroll-0x0372b633.md) |
-| -0.4468 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x05c6516a.md](earners/scroll-0x05c6516a.md) |
-| -0.4562 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x0449410e.md](earners/scroll-0x0449410e.md) |
-| -0.465 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x54eae1fe.md](earners/unichain-0x54eae1fe.md) |
-| -0.465 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x5bc2dbb5.md](earners/unichain-0x5bc2dbb5.md) |
-| -0.4725 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x0000ba13.md](earners/scroll-0x0000ba13.md) |
-| -0.4839 | 400 | polygon | selector 0x6fadcf72 | 2026-12-14 | [earners/polygon-0xa1ab1c84.md](earners/polygon-0xa1ab1c84.md) |
-| -0.499978 | 120 | avalanche | selector 0xbf4c072f | 2026-12-15 | [earners/avalanche-0xabe7af63.md](earners/avalanche-0xabe7af63.md) |
-| -0.5094 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x7eea69e7.md](earners/scroll-0x7eea69e7.md) |
-| -0.5126 | 43 | base | LiquidateBorrow | 2026-12-15 | [earners/base-0x075a5571.md](earners/base-0x075a5571.md) |
-| -0.515042 | 120 | avalanche | selector 0x3d6810aa | 2026-12-15 | [earners/avalanche-0xd7935731.md](earners/avalanche-0xd7935731.md) |
-| -0.5211 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcd1d910f.md](earners/bsc-0xcd1d910f.md) |
-| -0.545 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xeb0201db.md](earners/bsc-0xeb0201db.md) |
-| -0.559337 | 120 | avalanche | selector 0x3d6810aa | 2026-12-15 | [earners/avalanche-0xc3ae82b7.md](earners/avalanche-0xc3ae82b7.md) |
-| -0.572688 | 120 | avalanche | selector 0x95435ac9 | 2026-12-15 | [earners/avalanche-0x61ecbf31.md](earners/avalanche-0x61ecbf31.md) |
-| -0.5794 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4337d4bb.md](earners/bsc-0x4337d4bb.md) |
-| -0.58616 | 120 | avalanche | selector 0x3d6810aa | 2026-12-15 | [earners/avalanche-0xbebf93e9.md](earners/avalanche-0xbebf93e9.md) |
-| -0.597862 | 120 | avalanche | selector 0x3d6810aa | 2026-12-15 | [earners/avalanche-0x1b8158b9.md](earners/avalanche-0x1b8158b9.md) |
-| -0.600937 | 300 | avalanche | selector 0x40c10f19 | 2026-12-16 | [earners/avalanche-0x36d832b9.md](earners/avalanche-0x36d832b9.md) |
-| -0.6054 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/gnosis-0xd4229b73.md](earners/gnosis-0xd4229b73.md) |
-| -0.6146 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb20045be.md](earners/bsc-0xb20045be.md) |
-| -0.621422 | 120 | avalanche | selector 0xb61d27f6 | 2026-12-15 | [earners/avalanche-0x9020475a.md](earners/avalanche-0x9020475a.md) |
-| -0.6239 | 100 | polygon | selector 0x405cec67 | 2026-12-14 | [earners/polygon-0x6f87c9d5.md](earners/polygon-0x6f87c9d5.md) |
-| -0.6288 | 300 | polygon | selector 0xc4192b6e | 2026-12-14 | [earners/polygon-0x5782107d.md](earners/polygon-0x5782107d.md) |
-| -0.629528 | 180 | avalanche | selector 0xfd9f1e10 | 2026-12-14 | [earners/avalanche-0xaaff884a.md](earners/avalanche-0xaaff884a.md) |
-| -0.6855 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x3cb708b8.md](earners/unichain-0x3cb708b8.md) |
-| -0.720107 | 120 | avalanche | selector 0x32e822e4 | 2026-12-15 | [earners/avalanche-0xf9ee0a8d.md](earners/avalanche-0xf9ee0a8d.md) |
-| -0.7359 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x3e6cc40a.md](earners/bsc-0x3e6cc40a.md) |
-| -0.7495 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9c14538b.md](earners/bsc-0x9c14538b.md) |
-| -0.750112 | 120 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0xbce0c746.md](earners/avalanche-0xbce0c746.md) |
-| -0.7589 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4ea3c007.md](earners/bsc-0x4ea3c007.md) |
-| -0.7684 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x107cb624.md](earners/scroll-0x107cb624.md) |
-| -0.7788 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0aa33a54.md](earners/bsc-0x0aa33a54.md) |
-| -0.7946 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xca1ecd7b.md](earners/bsc-0xca1ecd7b.md) |
-| -0.7964 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xd56d34ac.md](earners/scroll-0xd56d34ac.md) |
-| -0.820405 | 120 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0x86d99170.md](earners/avalanche-0x86d99170.md) |
-| -0.8294 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x2c2fe120.md](earners/bsc-0x2c2fe120.md) |
-| -0.8363 | 300 | polygon | selector 0xc4192b6e | 2026-12-14 | [earners/polygon-0x1a33b1c9.md](earners/polygon-0x1a33b1c9.md) |
-| -0.8374 | 450 | polygon | selector 0xe6287728 | 2026-12-14 | [earners/polygon-0x5a60e711.md](earners/polygon-0x5a60e711.md) |
-| -0.839853 | 120 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0xc22b8d72.md](earners/avalanche-0xc22b8d72.md) |
-| -0.851641 | 120 | avalanche | selector 0xf1389899 | 2026-12-15 | [earners/avalanche-0xb3c0a60d.md](earners/avalanche-0xb3c0a60d.md) |
-| -0.871437 | 120 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0x09d81931.md](earners/avalanche-0x09d81931.md) |
-| -0.883614 | 180 | avalanche | selector 0x95435ac9 | 2026-12-15 | [earners/avalanche-0x01f61984.md](earners/avalanche-0x01f61984.md) |
-| -0.891 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x8020381f.md](earners/polygon-0x8020381f.md) |
-| -0.893 | 550 | sonic | DEX Swap 送信者 | 2026-12-15 | [earners/sonic-0x7c40c792.md](earners/sonic-0x7c40c792.md) |
-| -0.9089 | 250 | polygon | selector 0x6fadcf72 | 2026-12-14 | [earners/polygon-0x84a611b7.md](earners/polygon-0x84a611b7.md) |
-| -0.9257 | 450 | polygon | selector 0x48d9f01e | 2026-12-14 | [earners/polygon-0x8726555b.md](earners/polygon-0x8726555b.md) |
-| -0.938115 | 120 | avalanche | selector 0x2aa260a6 | 2026-12-15 | [earners/avalanche-0x63ffc7ff.md](earners/avalanche-0x63ffc7ff.md) |
-| -1.004403 | 180 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0xc63b4ca1.md](earners/avalanche-0xc63b4ca1.md) |
-| -1.0139 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xa41aa47a.md](earners/polygon-0xa41aa47a.md) |
-| -1.015679 | 120 | avalanche | selector 0x95435ac9 | 2026-12-15 | [earners/avalanche-0xeeef83e4.md](earners/avalanche-0xeeef83e4.md) |
-| -1.0174 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0ec4e45f.md](earners/bsc-0x0ec4e45f.md) |
-| -1.037643 | 120 | avalanche | selector 0x95435ac9 | 2026-12-15 | [earners/avalanche-0x52b9af19.md](earners/avalanche-0x52b9af19.md) |
-| -1.0425 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x129c7f15.md](earners/arbitrum-0x129c7f15.md) |
-| -1.0453 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x590ae033.md](earners/arbitrum-0x590ae033.md) |
-| -1.061581 | 120 | avalanche | selector 0x95435ac9 | 2026-12-15 | [earners/avalanche-0x297e8aca.md](earners/avalanche-0x297e8aca.md) |
-| -1.0773 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x26518093.md](earners/arbitrum-0x26518093.md) |
-| -1.0798 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x1d1fa210.md](earners/arbitrum-0x1d1fa210.md) |
-| -1.0813 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xbd119420.md](earners/arbitrum-0xbd119420.md) |
-| -1.0869 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xeb43e914.md](earners/polygon-0xeb43e914.md) |
-| -1.0887 | 300 | polygon | selector 0x4c6946b8 | 2026-12-14 | [earners/polygon-0xa6bf9adf.md](earners/polygon-0xa6bf9adf.md) |
-| -1.0952 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xa19dca96.md](earners/arbitrum-0xa19dca96.md) |
-| -1.1196 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x7de358d2.md](earners/arbitrum-0x7de358d2.md) |
-| -1.1262 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x42f404c0.md](earners/polygon-0x42f404c0.md) |
-| -1.1321 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x4eecdb70.md](earners/scroll-0x4eecdb70.md) |
-| -1.1423 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xb896389b.md](earners/arbitrum-0xb896389b.md) |
-| -1.163348 | 43 | mantle | Aave v3 互換の清算 | 2026-12-15 | [earners/mantle-0xefd516e9.md](earners/mantle-0xefd516e9.md) |
-| -1.1673 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x58e6620f.md](earners/bsc-0x58e6620f.md) |
-| -1.1766 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xabdbbe01.md](earners/bsc-0xabdbbe01.md) |
-| -1.1834 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc03410e7.md](earners/bsc-0xc03410e7.md) |
-| -1.19664 | 120 | avalanche | selector 0x7ea2f04c | 2026-12-15 | [earners/avalanche-0x25825ec1.md](earners/avalanche-0x25825ec1.md) |
-| -1.2039 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x9826021a.md](earners/base-0x9826021a.md) |
-| -1.2052 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-16 | [earners/arbitrum-0x0e6e8a00.md](earners/arbitrum-0x0e6e8a00.md) |
-| -1.2108 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x69f63b74.md](earners/arbitrum-0x69f63b74.md) |
-| -1.2118 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x5f127216.md](earners/base-0x5f127216.md) |
-| -1.2344 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x4a703cdf.md](earners/arbitrum-0x4a703cdf.md) |
-| -1.2367 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x99b6eaea.md](earners/bsc-0x99b6eaea.md) |
-| -1.251353 | 240 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0x4e860eb5.md](earners/avalanche-0x4e860eb5.md) |
-| -1.2682 | 1 | linea | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/linea-0xce14ea59.md](earners/linea-0xce14ea59.md) |
-| -1.2721 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x1cfaab4e.md](earners/arbitrum-0x1cfaab4e.md) |
-| -1.2937 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x0587a02e.md](earners/arbitrum-0x0587a02e.md) |
-| -1.294206 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-14 | [earners/avalanche-0x5b17db96.md](earners/avalanche-0x5b17db96.md) |
-| -1.3051 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbab7e16d.md](earners/bsc-0xbab7e16d.md) |
-| -1.305907 | 120 | avalanche | selector 0x9496ef1b | 2026-12-15 | [earners/avalanche-0xa780c467.md](earners/avalanche-0xa780c467.md) |
-| -1.3301 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x47a26857.md](earners/base-0x47a26857.md) |
-| -1.3326 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x256831b9.md](earners/arbitrum-0x256831b9.md) |
-| -1.3438 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x39d38b42.md](earners/base-0x39d38b42.md) |
-| -1.3531 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xa02828a4.md](earners/arbitrum-0xa02828a4.md) |
-| -1.37721 | 180 | avalanche | selector 0xa44ecb45 | 2026-12-15 | [earners/avalanche-0xe25b12d2.md](earners/avalanche-0xe25b12d2.md) |
-| -1.4057 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4f622133.md](earners/bsc-0x4f622133.md) |
-| -1.4309 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xecdb68c5.md](earners/base-0xecdb68c5.md) |
-| -1.4368 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x3f7b24a6.md](earners/arbitrum-0x3f7b24a6.md) |
-| -1.4538 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x26872a10.md](earners/arbitrum-0x26872a10.md) |
-| -1.4567 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x13bc345d.md](earners/arbitrum-0x13bc345d.md) |
-| -1.4642 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xad96d169.md](earners/arbitrum-0xad96d169.md) |
-| -1.464746 | 43 | mantle | Aave v3 互換の清算 | 2026-12-15 | [earners/mantle-0x590b48c1.md](earners/mantle-0x590b48c1.md) |
-| -1.488795 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-15 | [earners/avalanche-0xd877d01d.md](earners/avalanche-0xd877d01d.md) |
-| -1.522053 | 180 | avalanche | selector 0x2f139e4f | 2026-12-15 | [earners/avalanche-0xc5f6fe56.md](earners/avalanche-0xc5f6fe56.md) |
-| -1.5641 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x068a1e54.md](earners/bsc-0x068a1e54.md) |
-| -1.583 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x5f0c94eb.md](earners/arbitrum-0x5f0c94eb.md) |
-| -1.5855 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcb3a627b.md](earners/bsc-0xcb3a627b.md) |
-| -1.5995 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-16 | [earners/arbitrum-0x4e208cc7.md](earners/arbitrum-0x4e208cc7.md) |
-| -1.6117 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x124ae9d4.md](earners/arbitrum-0x124ae9d4.md) |
-| -1.6419 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x8f3b1485.md](earners/base-0x8f3b1485.md) |
-| -1.645247 | 180 | avalanche | selector 0xbed7c271 | 2026-12-15 | [earners/avalanche-0x7a983658.md](earners/avalanche-0x7a983658.md) |
-| -1.665936 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-15 | [earners/avalanche-0xa317ebd3.md](earners/avalanche-0xa317ebd3.md) |
-| -1.676182 | 29 | metis | Aave v3 互換の清算 | 2026-12-15 | [earners/metis-0xfe836081.md](earners/metis-0xfe836081.md) |
-| -1.6929 | 400 | polygon | selector 0x8ff7337e | 2026-12-14 | [earners/polygon-0x8b96b29e.md](earners/polygon-0x8b96b29e.md) |
-| -1.7115 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x15eaaba4.md](earners/arbitrum-0x15eaaba4.md) |
-| -1.724047 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-15 | [earners/avalanche-0xe5b37dc6.md](earners/avalanche-0xe5b37dc6.md) |
-| -1.734 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-14 | [earners/avalanche-0x2b0a62d7.md](earners/avalanche-0x2b0a62d7.md) |
-| -1.735015 | 180 | avalanche | selector 0x49c36c07 | 2026-12-15 | [earners/avalanche-0xb5caca56.md](earners/avalanche-0xb5caca56.md) |
-| -1.7792 | 360 | base | selector 0x00000002 x6 | 2026-12-14 | [earners/base-0x25c29519.md](earners/base-0x25c29519.md) |
-| -1.8034 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf7c13a30.md](earners/bsc-0xf7c13a30.md) |
-| -1.8148 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x81a043be.md](earners/arbitrum-0x81a043be.md) |
-| -1.819249 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-15 | [earners/avalanche-0x00b1943f.md](earners/avalanche-0x00b1943f.md) |
-| -1.8277 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xd6795530.md](earners/arbitrum-0xd6795530.md) |
-| -1.8322 | 400 | polygon | selector 0x8ff7337e | 2026-12-14 | [earners/polygon-0x4c74c361.md](earners/polygon-0x4c74c361.md) |
-| -1.8373 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0x8cfcec77.md](earners/polygon-0x8cfcec77.md) |
-| -1.8844 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x4c580945.md](earners/arbitrum-0x4c580945.md) |
-| -1.902 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe9b87a29.md](earners/bsc-0xe9b87a29.md) |
-| -1.911 | 400 | polygon | selector 0x8ff7337e | 2026-12-14 | [earners/polygon-0xc545fecc.md](earners/polygon-0xc545fecc.md) |
-| -1.915929 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-14 | [earners/avalanche-0x69dd5981.md](earners/avalanche-0x69dd5981.md) |
-| -1.9293 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x0809434d.md](earners/arbitrum-0x0809434d.md) |
-| -1.942247 | 120 | avalanche | selector 0xccb5f809 | 2026-12-15 | [earners/avalanche-0xcf0c7a14.md](earners/avalanche-0xcf0c7a14.md) |
-| -1.9934 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9b2fdfb8.md](earners/bsc-0x9b2fdfb8.md) |
-| -2.0099 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x0c9efac2.md](earners/arbitrum-0x0c9efac2.md) |
-| -2.01564 | 120 | avalanche | selector 0x07ed2379 | 2026-12-14 | [earners/avalanche-0x4763ee6c.md](earners/avalanche-0x4763ee6c.md) |
-| -2.03133 | 120 | avalanche | selector 0x248c344e | 2026-12-15 | [earners/avalanche-0x91739a1d.md](earners/avalanche-0x91739a1d.md) |
-| -2.051239 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-15 | [earners/avalanche-0xafbb53c9.md](earners/avalanche-0xafbb53c9.md) |
-| -2.061761 | 300 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0x3ff12473.md](earners/avalanche-0x3ff12473.md) |
-| -2.075552 | 180 | avalanche | selector 0xcfc84cd9 | 2026-12-15 | [earners/avalanche-0x60d8ee6e.md](earners/avalanche-0x60d8ee6e.md) |
-| -2.0897 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x4634fd39.md](earners/base-0x4634fd39.md) |
-| -2.1153 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x79f71cdd.md](earners/base-0x79f71cdd.md) |
-| -2.1331 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xba45d084.md](earners/arbitrum-0xba45d084.md) |
-| -2.1375 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-15 | [earners/avalanche-0xa6cd0e36.md](earners/avalanche-0xa6cd0e36.md) |
-| -2.1384 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x68cdc74d.md](earners/base-0x68cdc74d.md) |
-| -2.139126 | 180 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0x2e923bf5.md](earners/avalanche-0x2e923bf5.md) |
-| -2.1392 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xc8c3c0b6.md](earners/base-0xc8c3c0b6.md) |
-| -2.1569 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x240655a8.md](earners/base-0x240655a8.md) |
-| -2.1804 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xaf3e892f.md](earners/base-0xaf3e892f.md) |
-| -2.1978 | 22 | optimism | LiquidateBorrow | 2026-12-15 | [earners/optimism-0xcfbef4eb.md](earners/optimism-0xcfbef4eb.md) |
-| -2.2032 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x77176194.md](earners/unichain-0x77176194.md) |
-| -2.208776 | 120 | avalanche | selector 0xcdef39e5 | 2026-12-15 | [earners/avalanche-0x5c739252.md](earners/avalanche-0x5c739252.md) |
-| -2.2437 | 240 | avalanche | selector 0x765e827f | 2026-12-15 | [earners/avalanche-0x24ae8afd.md](earners/avalanche-0x24ae8afd.md) |
-| -2.247586 | 240 | avalanche | selector 0x6c68385c | 2026-12-15 | [earners/avalanche-0xa5ca6bea.md](earners/avalanche-0xa5ca6bea.md) |
-| -2.2894 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x01ff0aa2.md](earners/base-0x01ff0aa2.md) |
-| -2.3283 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xc5f6fe56.md](earners/scroll-0xc5f6fe56.md) |
-| -2.3515 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xbb0e68ad.md](earners/arbitrum-0xbb0e68ad.md) |
-| -2.3532 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xf27424c0.md](earners/base-0xf27424c0.md) |
-| -2.404189 | 120 | avalanche | selector 0x3fd7beff | 2026-12-14 | [earners/avalanche-0x90f17e10.md](earners/avalanche-0x90f17e10.md) |
-| -2.4277 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x8e7ea3d2.md](earners/arbitrum-0x8e7ea3d2.md) |
-| -2.4297 | 300 | polygon | selector 0x4c6946b8 | 2026-12-14 | [earners/polygon-0xbf42c19b.md](earners/polygon-0xbf42c19b.md) |
-| -2.4512 | 1700 | polygon | selector 0x2f139e4f | 2026-12-14 | [earners/polygon-0xb747a8d8.md](earners/polygon-0xb747a8d8.md) |
-| -2.4809 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0x3965d154.md](earners/base-0x3965d154.md) |
-| -2.4964 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x3d8d2bbd.md](earners/base-0x3d8d2bbd.md) |
-| -2.4977 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xcd8e51a9.md](earners/base-0xcd8e51a9.md) |
-| -2.5949 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x97e00b50.md](earners/base-0x97e00b50.md) |
-| -2.60936 | 180 | avalanche | selector 0xa00597a0 | 2026-12-15 | [earners/avalanche-0xc4e1fbe8.md](earners/avalanche-0xc4e1fbe8.md) |
-| -2.6286 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xbffaac51.md](earners/polygon-0xbffaac51.md) |
-| -2.6911 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xefe4813a.md](earners/arbitrum-0xefe4813a.md) |
-| -2.724 | 331 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x0bca4909.md](earners/avalanche-0x0bca4909.md) |
-| -2.8166 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x189af870.md](earners/arbitrum-0x189af870.md) |
-| -2.8233 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xf4df9a40.md](earners/unichain-0xf4df9a40.md) |
-| -2.9253 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xf62f2fc1.md](earners/arbitrum-0xf62f2fc1.md) |
-| -2.934279 | 50 | bsc | Aave v3 互換の清算 | 2026-12-15 | [earners/bsc-0x5284dd8f.md](earners/bsc-0x5284dd8f.md) |
-| -2.9391 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xc714e991.md](earners/arbitrum-0xc714e991.md) |
-| -2.956 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xb918bb08.md](earners/arbitrum-0xb918bb08.md) |
-| -2.9665 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-14 | [earners/polygon-0x601597f6.md](earners/polygon-0x601597f6.md) |
-| -2.9907 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x845b993e.md](earners/arbitrum-0x845b993e.md) |
-| -3.0032 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x715ff090.md](earners/unichain-0x715ff090.md) |
-| -3.0418 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x94e4ff19.md](earners/avalanche-0x94e4ff19.md) |
-| -3.0605 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x094b9da6.md](earners/base-0x094b9da6.md) |
-| -3.1433 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xc3731ab6.md](earners/arbitrum-0xc3731ab6.md) |
-| -3.1858 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-16 | [earners/arbitrum-0x61faebeb.md](earners/arbitrum-0x61faebeb.md) |
-| -3.2253 | 350 | polygon | selector 0xc68d7b98 | 2026-12-14 | [earners/polygon-0x9ad7bcac.md](earners/polygon-0x9ad7bcac.md) |
-| -3.2871 | 350 | polygon | selector 0xc68d7b98 | 2026-12-14 | [earners/polygon-0x4824d7e0.md](earners/polygon-0x4824d7e0.md) |
-| -3.4126 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xdbbfdb6e.md](earners/arbitrum-0xdbbfdb6e.md) |
-| -3.5153 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x7885a342.md](earners/base-0x7885a342.md) |
-| -3.5725 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xaf1dc9e8.md](earners/base-0xaf1dc9e8.md) |
-| -3.6897 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xcccb48a0.md](earners/base-0xcccb48a0.md) |
-| -3.7183 | 0 | polygon | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/polygon-0xa7b0609c.md](earners/polygon-0xa7b0609c.md) |
-| -3.7427 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x043d44cb.md](earners/arbitrum-0x043d44cb.md) |
-| -3.8075 | 400 | polygon | selector 0xc68d7b98 | 2026-12-14 | [earners/polygon-0xb9eac2b0.md](earners/polygon-0xb9eac2b0.md) |
-| -3.8726 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-16 | [earners/arbitrum-0x5e6edf74.md](earners/arbitrum-0x5e6edf74.md) |
-| -4.0489 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xace00000.md](earners/arbitrum-0xace00000.md) |
-| -4.0981 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x5313424d.md](earners/arbitrum-0x5313424d.md) |
-| -4.121962 | 240 | avalanche | selector 0x00000000 | 2026-12-15 | [earners/avalanche-0x6ac1bbb6.md](earners/avalanche-0x6ac1bbb6.md) |
-| -4.1436 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xe1479391.md](earners/arbitrum-0xe1479391.md) |
-| -4.2711 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x3b774d3c.md](earners/arbitrum-0x3b774d3c.md) |
-| -4.275 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-14 | [earners/avalanche-0xfb821dfd.md](earners/avalanche-0xfb821dfd.md) |
-| -4.2793 | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xdaa418e7.md](earners/avalanche-0xdaa418e7.md) |
-| -4.3082 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xa0b043d3.md](earners/arbitrum-0xa0b043d3.md) |
-| -4.373467 | 480 | avalanche | selector 0x20265830 | 2026-12-14 | [earners/avalanche-0xb92949bd.md](earners/avalanche-0xb92949bd.md) |
-| -4.3795 | 342 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xe0a87b61.md](earners/avalanche-0xe0a87b61.md) |
-| -4.4011 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x7414b359.md](earners/base-0x7414b359.md) |
-| -4.4894 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x28359b47.md](earners/base-0x28359b47.md) |
-| -4.6423 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xe843c09a.md](earners/arbitrum-0xe843c09a.md) |
-| -4.7013 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x6dfcac55.md](earners/base-0x6dfcac55.md) |
-| -4.8023 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xa0f4eae1.md](earners/unichain-0xa0f4eae1.md) |
-| -4.8072 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x9f7940ce.md](earners/base-0x9f7940ce.md) |
-| -4.8812 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xe8c9bc21.md](earners/arbitrum-0xe8c9bc21.md) |
-| -4.9636 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xf3522618.md](earners/arbitrum-0xf3522618.md) |
-| -4.9991 | 342 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x53a3c0a7.md](earners/avalanche-0x53a3c0a7.md) |
-| -5.0412 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0xe47eff3f.md](earners/plasma-0xe47eff3f.md) |
-| -5.0638 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x65304b6c.md](earners/arbitrum-0x65304b6c.md) |
-| -5.5822 | 309 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x23c0dd4a.md](earners/avalanche-0x23c0dd4a.md) |
-| -5.6206 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x482bd29a.md](earners/base-0x482bd29a.md) |
-| -5.6495 | 0 | polygon | bridged-asset-lag swap | 2026-12-15 | [earners/polygon-0x723dec2c.md](earners/polygon-0x723dec2c.md) |
-| -5.696394 | 43 | mantle | Aave v3 互換の清算 | 2026-12-15 | [earners/mantle-0xdf4eeb1d.md](earners/mantle-0xdf4eeb1d.md) |
-| -5.9049 | 318 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x77700000.md](earners/avalanche-0x77700000.md) |
-| -6.0718 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xb093bfe9.md](earners/arbitrum-0xb093bfe9.md) |
-| -6.1896 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-16 | [earners/bsc-0x2413fda9.md](earners/bsc-0x2413fda9.md) |
-| -6.4573 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xf40da0df.md](earners/unichain-0xf40da0df.md) |
-| -6.463 | 342 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x447d9c96.md](earners/avalanche-0x447d9c96.md) |
-| -6.6203 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x00000000.md](earners/base-0x00000000.md) |
-| -6.837 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1250ece5.md](earners/bsc-0x1250ece5.md) |
-| -6.883 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x8073abc0.md](earners/arbitrum-0x8073abc0.md) |
-| -6.8893 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x87691db2.md](earners/bsc-0x87691db2.md) |
-| -6.9047 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xfa3666c1.md](earners/base-0xfa3666c1.md) |
-| -6.9609 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x0b59ea68.md](earners/bsc-0x0b59ea68.md) |
-| -7.1122 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x757210e7.md](earners/arbitrum-0x757210e7.md) |
-| -7.1283 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xd05078f4.md](earners/arbitrum-0xd05078f4.md) |
-| -7.2561 | 43 | base | LiquidateBorrow | 2026-12-15 | [earners/base-0xb6af8c9a.md](earners/base-0xb6af8c9a.md) |
-| -7.4431 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xda4d8dc1.md](earners/base-0xda4d8dc1.md) |
-| -7.499199 | 540 | avalanche | selector 0x348011ae | 2026-12-14 | [earners/avalanche-0xcbd8eae5.md](earners/avalanche-0xcbd8eae5.md) |
-| -7.7724 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x81568a92.md](earners/arbitrum-0x81568a92.md) |
-| -7.8044 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xc335750d.md](earners/base-0xc335750d.md) |
-| -7.9818 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xcea08434.md](earners/avalanche-0xcea08434.md) |
-| -8.0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x91ccdf40.md](earners/base-0x91ccdf40.md) |
-| -8.0329 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x50f419d7.md](earners/base-0x50f419d7.md) |
-| -8.1993 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x5e4a575a.md](earners/arbitrum-0x5e4a575a.md) |
-| -8.2636 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x1e7efabe.md](earners/arbitrum-0x1e7efabe.md) |
-| -8.5319 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x8396c4ff.md](earners/base-0x8396c4ff.md) |
-| -8.6555 | 296 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x3cbb7289.md](earners/avalanche-0x3cbb7289.md) |
-| -8.8201 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x69b70f97.md](earners/arbitrum-0x69b70f97.md) |
-| -9.0438 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x59e7c9d3.md](earners/base-0x59e7c9d3.md) |
-| -9.222 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x768fb85f.md](earners/arbitrum-0x768fb85f.md) |
-| -9.4912 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x6011b76b.md](earners/arbitrum-0x6011b76b.md) |
-| -9.6108 | 293 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x30301278.md](earners/avalanche-0x30301278.md) |
-| -11.1554 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd4f4372f.md](earners/bsc-0xd4f4372f.md) |
-| -11.2242 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x92199017.md](earners/arbitrum-0x92199017.md) |
-| -11.3471 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x9666f2a2.md](earners/base-0x9666f2a2.md) |
-| -11.5549 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x50fa7197.md](earners/bsc-0x50fa7197.md) |
-| -11.898 | 22 | base | LiquidateBorrow | 2026-12-15 | [earners/base-0x7094b06e.md](earners/base-0x7094b06e.md) |
-| -12.284559 | 50 | avalanche | Aave v3 互換の清算 | 2026-12-14 | [earners/avalanche-0x3f9afaa1.md](earners/avalanche-0x3f9afaa1.md) |
-| -12.2987 | 309 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xd1ac0118.md](earners/avalanche-0xd1ac0118.md) |
-| -14.3556 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x311cae16.md](earners/avalanche-0x311cae16.md) |
-| -14.4662 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x912ccbce.md](earners/arbitrum-0x912ccbce.md) |
-| -14.8336 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x570ed981.md](earners/arbitrum-0x570ed981.md) |
-| -15.6811 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xc8409740.md](earners/arbitrum-0xc8409740.md) |
-| -15.9791 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xdc328eeb.md](earners/unichain-0xdc328eeb.md) |
-| -16.516 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x4b82847c.md](earners/base-0x4b82847c.md) |
-| -16.7716 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xebdd7efa.md](earners/unichain-0xebdd7efa.md) |
-| -17.0386 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xcc03d638.md](earners/arbitrum-0xcc03d638.md) |
-| -17.1242 | 60 | sonic | swap(selector 0xc67fe489) を 0xe4ba08712c… | 2026-12-16 | [earners/sonic-0x0c56d614.md](earners/sonic-0x0c56d614.md) |
-| -18.001417 | 180 | avalanche | selector 0xaae42407 | 2026-12-15 | [earners/avalanche-0x99bc4dcc.md](earners/avalanche-0x99bc4dcc.md) |
-| -18.9308 | 96 | scroll | Swap ログ | 2026-12-15 | [earners/scroll-0xacc18e53.md](earners/scroll-0xacc18e53.md) |
-| -19.1371 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xe748f5c6.md](earners/arbitrum-0xe748f5c6.md) |
-| -20.1124 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xd739d18e.md](earners/base-0xd739d18e.md) |
-| -21.6146 | 287 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xbd7882ab.md](earners/avalanche-0xbd7882ab.md) |
-| -23.658384 | 1 | mantle | bridged-asset lag swap | 2026-12-15 | [earners/mantle-0xf5f3ef37.md](earners/mantle-0xf5f3ef37.md) |
-| -25.5758 | 229 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-15 | [earners/mantle-0x71e0ea4c.md](earners/mantle-0x71e0ea4c.md) |
-| -27.0195 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x70acd1d3.md](earners/arbitrum-0x70acd1d3.md) |
-| -27.3238 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x04b5e74a.md](earners/base-0x04b5e74a.md) |
-| -27.521 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0xae75b438.md](earners/scroll-0xae75b438.md) |
-| -27.877 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x13eb9892.md](earners/base-0x13eb9892.md) |
-| -28.074511 | 120 | avalanche | selector 0x23eab2c2 | 2026-12-14 | [earners/avalanche-0x5f8bf9f5.md](earners/avalanche-0x5f8bf9f5.md) |
-| -29.6635 | 342 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xe06a00ba.md](earners/avalanche-0xe06a00ba.md) |
-| -31.2498 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xd90d7180.md](earners/avalanche-0xd90d7180.md) |
-| -31.3992 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xd0ca2e8c.md](earners/base-0xd0ca2e8c.md) |
-| -31.802585 | 120 | avalanche | selector 0x0a2b8f36 | 2026-12-15 | [earners/avalanche-0xf70da978.md](earners/avalanche-0xf70da978.md) |
-| -37.0034 | 973 | ethereum | CoW Settlement を解く | 2026-12-16 | [earners/ethereum-0xbee162fa.md](earners/ethereum-0xbee162fa.md) |
-| -37.012 | 537 | ethereum | CoW Settlement を解く | 2026-12-14 | [earners/ethereum-0x62cef545.md](earners/ethereum-0x62cef545.md) |
-| -39.0641 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-16 | [earners/arbitrum-0xc2029fec.md](earners/arbitrum-0xc2029fec.md) |
-| -39.5519 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xea306d4a.md](earners/base-0xea306d4a.md) |
-| -39.5556 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x9eddf877.md](earners/bsc-0x9eddf877.md) |
-| -42.3912 | 291 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xebec4645.md](earners/avalanche-0xebec4645.md) |
-| -51.0172 | 283 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x7e337736.md](earners/avalanche-0x7e337736.md) |
-| -51.3408 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-15 | [earners/plasma-0x46565eed.md](earners/plasma-0x46565eed.md) |
-| -55.7236 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x66b5f7dd.md](earners/base-0x66b5f7dd.md) |
-| -56.3526 | 3 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/polygon-0xd3cec4a2.md](earners/polygon-0xd3cec4a2.md) |
-| -58.6776 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0177fc7b.md](earners/bsc-0x0177fc7b.md) |
-| -60.4835 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xf1eaaaee.md](earners/avalanche-0xf1eaaaee.md) |
-| -70.7349 | 16 | sonic | swap(selector 0xa026383e) を 0x5543c6176f… | 2026-12-16 | [earners/sonic-0x63b7028a.md](earners/sonic-0x63b7028a.md) |
-| -77.6068 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xd384e0fa.md](earners/base-0xd384e0fa.md) |
-| -78.1692 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xcafec0ae.md](earners/base-0xcafec0ae.md) |
-| -78.369 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-16 | [earners/base-0xa912e205.md](earners/base-0xa912e205.md) |
-| -81.4856 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x37dd02fb.md](earners/base-0x37dd02fb.md) |
-| -82.1697 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xedf0e2ac.md](earners/base-0xedf0e2ac.md) |
-| -86.9064 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x8b29dfec.md](earners/base-0x8b29dfec.md) |
-| -92.6264 | 1654 | ethereum | CoW Settlement を解く | 2026-12-16 | [earners/ethereum-0xa7842153.md](earners/ethereum-0xa7842153.md) |
-| -97.5235 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x58a62fbc.md](earners/avalanche-0x58a62fbc.md) |
-| -98.3813 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x45335fa8.md](earners/arbitrum-0x45335fa8.md) |
-| -101.5168 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x74eb390c.md](earners/scroll-0x74eb390c.md) |
-| -101.8052 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x24fca185.md](earners/avalanche-0x24fca185.md) |
-| -106.8146 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap | 2026-12-15 | [earners/polygon-0xe649a923.md](earners/polygon-0xe649a923.md) |
-| -108.3215 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x72b3f3e5.md](earners/base-0x72b3f3e5.md) |
-| -111.3543 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x527b39eb.md](earners/base-0x527b39eb.md) |
-| -111.9353 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x5dc8be0a.md](earners/base-0x5dc8be0a.md) |
-| -124.916 | 778 | ethereum | CoW Settlement を解く | 2026-12-16 | [earners/ethereum-0x2a246c8e.md](earners/ethereum-0x2a246c8e.md) |
-| -125.146 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xe51540f7.md](earners/unichain-0xe51540f7.md) |
-| -130.2267 | 285 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x5866152c.md](earners/avalanche-0x5866152c.md) |
-| -156.0991 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x3ffd7bb8.md](earners/unichain-0x3ffd7bb8.md) |
-| -156.3321 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xfc22ab8e.md](earners/avalanche-0xfc22ab8e.md) |
-| -163.2319 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x421e9d98.md](earners/avalanche-0x421e9d98.md) |
-| -164.6548 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x34ce2197.md](earners/avalanche-0x34ce2197.md) |
-| -177.212 | 768 | ethereum | CoW Settlement を解く | 2026-12-14 | [earners/ethereum-0x5c359348.md](earners/ethereum-0x5c359348.md) |
-| -208.2465 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x48fcafbf.md](earners/base-0x48fcafbf.md) |
-| -221.29755 | 120 | avalanche | selector 0x39ecce49 | 2026-12-14 | [earners/avalanche-0x8f2f8d85.md](earners/avalanche-0x8f2f8d85.md) |
-| -231.0652 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xbd449451.md](earners/base-0xbd449451.md) |
-| -237.103995 | 360 | avalanche | selector 0xd0cee0d9 | 2026-12-14 | [earners/avalanche-0x30d82cf5.md](earners/avalanche-0x30d82cf5.md) |
-| -251.5029 | 2530 | ethereum | CoW Settlement を解く | 2026-12-16 | [earners/ethereum-0x49406f6d.md](earners/ethereum-0x49406f6d.md) |
-| -279.1371 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0x33730517.md](earners/arbitrum-0x33730517.md) |
-| -369.8502 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0x9d9547ce.md](earners/unichain-0x9d9547ce.md) |
-| -369.9861 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xbbc4333a.md](earners/unichain-0xbbc4333a.md) |
-| -418.6247 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xe5d2d74a.md](earners/avalanche-0xe5d2d74a.md) |
-| -466.2813 | 1 | mantle | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/mantle-0xd8169f09.md](earners/mantle-0xd8169f09.md) |
-| -485.7207 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xdb389c3a.md](earners/avalanche-0xdb389c3a.md) |
-| -499.5848 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-15 | [earners/unichain-0xa354ddf9.md](earners/unichain-0xa354ddf9.md) |
-| -649.4772 | 295 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x00e7478e.md](earners/avalanche-0x00e7478e.md) |
-| -675.477617 | 120 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0x3964d9ac.md](earners/polygon-0x3964d9ac.md) |
-| -1092.1242 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x2ded5d49.md](earners/base-0x2ded5d49.md) |
-| -1435.7825 | 340 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x12645e24.md](earners/avalanche-0x12645e24.md) |
-| -1635.2271 | 295 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x77700088.md](earners/avalanche-0x77700088.md) |
-| -2142.5775 | 0 | scroll | DEX Swap 送信者 | 2026-12-15 | [earners/scroll-0x3ee7dd6e.md](earners/scroll-0x3ee7dd6e.md) |
-| -3454.3014 | 301 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x351087a7.md](earners/avalanche-0x351087a7.md) |
-| -3487.2559 | 144 | scroll | Swap ログ | 2026-12-15 | [earners/scroll-0x07de15fc.md](earners/scroll-0x07de15fc.md) |
-| -5154.8344 | 4 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/polygon-0x6872b663.md](earners/polygon-0x6872b663.md) |
-| -5287.7338 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x3b4fd35b.md](earners/avalanche-0x3b4fd35b.md) |
-| -7866.8479 | 0 | optimism | legacy-stable lag: 旧版ステーブル | 2026-12-15 | [earners/optimism-0xf7463e73.md](earners/optimism-0xf7463e73.md) |
-| -8434.266796 | 180 | polygon | selector 0xa9059cbb | 2026-12-14 | [earners/polygon-0x6dd23e95.md](earners/polygon-0x6dd23e95.md) |
-| -10001.7818 | 0 | scroll | DEX Swap 送信者 | 2026-12-16 | [earners/scroll-0xdcd0abd3.md](earners/scroll-0xdcd0abd3.md) |
-| -12278.389244 | 120 | avalanche | selector 0xe21fd0e9 | 2026-12-15 | [earners/avalanche-0xf9d13ee4.md](earners/avalanche-0xf9d13ee4.md) |
-| -25200.323598 | 600 | polygon | selector 0xa9059cbb | 2026-12-16 | [earners/polygon-0x28174b3f.md](earners/polygon-0x28174b3f.md) |
-| -27869.620108 | 120 | avalanche | selector 0x0c307f76 | 2026-12-14 | [earners/avalanche-0xaa7939df.md](earners/avalanche-0xaa7939df.md) |
-| -49625.8292 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/arbitrum-0xb047052c.md](earners/arbitrum-0xb047052c.md) |
+| 0.0014 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0x8312110f.md](earners/optimism-0x8312110f.md) |
+| 0.0013 | 6 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xf22646d6.md](earners/optimism-0xf22646d6.md) |
+| 0.0012 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe6330645.md](earners/bsc-0xe6330645.md) |
+| 0.0011 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xda94c1ad.md](earners/bsc-0xda94c1ad.md) |
+| 0.0011 | 0 | gnosis | bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プー… | 2026-12-18 | [earners/gnosis-0x3aa3f883.md](earners/gnosis-0x3aa3f883.md) |
+| 0.001 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xe927a34b.md](earners/gnosis-0xe927a34b.md) |
+| 0.0009 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xaf528367.md](earners/plasma-0xaf528367.md) |
+| 0.00086 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0xf7ae3773.md](earners/optimism-0xf7ae3773.md) |
+| 0.0006 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc72310cf.md](earners/bsc-0xc72310cf.md) |
+| 0.0004 | 1 | base | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-18 | [earners/base-0x26e95a6c.md](earners/base-0x26e95a6c.md) |
+| 0.0004 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x841be9fc.md](earners/gnosis-0x841be9fc.md) |
+| 0.0004 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-18 | [earners/optimism-0xb69645a1.md](earners/optimism-0xb69645a1.md) |
+| 0.0003 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb904a990.md](earners/bsc-0xb904a990.md) |
+| 0.0003 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x108c6c64.md](earners/doma-0x108c6c64.md) |
+| 0.0003 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x34cea577.md](earners/plasma-0x34cea577.md) |
+| 0.0003 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x6424865d.md](earners/polygon-0x6424865d.md) |
+| 0.000212 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x48191078.md](earners/optimism-0x48191078.md) |
+| 0.000211 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x1faec72a.md](earners/optimism-0x1faec72a.md) |
+| 0.0001 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x09f57c52.md](earners/bsc-0x09f57c52.md) |
+| 0.0001 | 2 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x4bd35545.md](earners/optimism-0x4bd35545.md) |
+| 0 | 2 | abstract | bridge mint 直後の同一 tx 内 DEX Swap（薄いプールで売っ… | 2026-12-18 | [earners/abstract-0x10b18227.md](earners/abstract-0x10b18227.md) |
+| 0 | 1 | abstract | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/abstract-0x1e0295c9.md](earners/abstract-0x1e0295c9.md) |
+| 0 | 1 | abstract | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/abstract-0x2f6adc1c.md](earners/abstract-0x2f6adc1c.md) |
+| 0 | 1 | abstract | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/abstract-0x44ede98f.md](earners/abstract-0x44ede98f.md) |
+| 0 | 1 | abstract | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/abstract-0x5535c485.md](earners/abstract-0x5535c485.md) |
+| 0 | 1 | abstract | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/abstract-0x8ab85ff3.md](earners/abstract-0x8ab85ff3.md) |
+| 0 | 1 | abstract | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/abstract-0x9df3047f.md](earners/abstract-0x9df3047f.md) |
+| 0 | 1 | abstract | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/abstract-0xf253f07f.md](earners/abstract-0xf253f07f.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x007d8c95.md](earners/anubi-0x007d8c95.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x0f3507a9.md](earners/anubi-0x0f3507a9.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x16093c55.md](earners/anubi-0x16093c55.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x4cbbbd65.md](earners/anubi-0x4cbbbd65.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x5f1e4cc0.md](earners/anubi-0x5f1e4cc0.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0x89b0e1c4.md](earners/anubi-0x89b0e1c4.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xa71897fc.md](earners/anubi-0xa71897fc.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xbd5a59f9.md](earners/anubi-0xbd5a59f9.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xc6ad2881.md](earners/anubi-0xc6ad2881.md) |
+| 0 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/anubi-0xeb254043.md](earners/anubi-0xeb254043.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x043d44cb.md](earners/arbitrum-0x043d44cb.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x0587a02e.md](earners/arbitrum-0x0587a02e.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x0809434d.md](earners/arbitrum-0x0809434d.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x0c9efac2.md](earners/arbitrum-0x0c9efac2.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x0e6e8a00.md](earners/arbitrum-0x0e6e8a00.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x124ae9d4.md](earners/arbitrum-0x124ae9d4.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x129c7f15.md](earners/arbitrum-0x129c7f15.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x13bc345d.md](earners/arbitrum-0x13bc345d.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x15eaaba4.md](earners/arbitrum-0x15eaaba4.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x189af870.md](earners/arbitrum-0x189af870.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x1cfaab4e.md](earners/arbitrum-0x1cfaab4e.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x1d1fa210.md](earners/arbitrum-0x1d1fa210.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x1e7efabe.md](earners/arbitrum-0x1e7efabe.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x256831b9.md](earners/arbitrum-0x256831b9.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x26518093.md](earners/arbitrum-0x26518093.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x26872a10.md](earners/arbitrum-0x26872a10.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x33730517.md](earners/arbitrum-0x33730517.md) |
+| 0 | 2 | arbitrum | Aave v3 LiquidationCall の清算者（希少担保の取りこぼし … | 2026-12-18 | [earners/arbitrum-0x33de76a8.md](earners/arbitrum-0x33de76a8.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x3b774d3c.md](earners/arbitrum-0x3b774d3c.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x3f7b24a6.md](earners/arbitrum-0x3f7b24a6.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x45335fa8.md](earners/arbitrum-0x45335fa8.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x4a703cdf.md](earners/arbitrum-0x4a703cdf.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x4c580945.md](earners/arbitrum-0x4c580945.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x4e208cc7.md](earners/arbitrum-0x4e208cc7.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x5313424d.md](earners/arbitrum-0x5313424d.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x570ed981.md](earners/arbitrum-0x570ed981.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x590ae033.md](earners/arbitrum-0x590ae033.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x5e4a575a.md](earners/arbitrum-0x5e4a575a.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x5e6edf74.md](earners/arbitrum-0x5e6edf74.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x5f0c94eb.md](earners/arbitrum-0x5f0c94eb.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x6011b76b.md](earners/arbitrum-0x6011b76b.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x61faebeb.md](earners/arbitrum-0x61faebeb.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x65304b6c.md](earners/arbitrum-0x65304b6c.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x69b70f97.md](earners/arbitrum-0x69b70f97.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x69f63b74.md](earners/arbitrum-0x69f63b74.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x70acd1d3.md](earners/arbitrum-0x70acd1d3.md) |
+| 0 | 3 | arbitrum | selector 0xd2b50391（receipt の ERC20 純増×l… | 2026-12-18 | [earners/arbitrum-0x728d299e.md](earners/arbitrum-0x728d299e.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x757210e7.md](earners/arbitrum-0x757210e7.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x768fb85f.md](earners/arbitrum-0x768fb85f.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x777cd9a6.md](earners/arbitrum-0x777cd9a6.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x79246403.md](earners/arbitrum-0x79246403.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x7de358d2.md](earners/arbitrum-0x7de358d2.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x8073abc0.md](earners/arbitrum-0x8073abc0.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x81568a92.md](earners/arbitrum-0x81568a92.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x81a043be.md](earners/arbitrum-0x81a043be.md) |
+| 0 | 2 | arbitrum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arbitrum-0x81c8b580.md](earners/arbitrum-0x81c8b580.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x845b993e.md](earners/arbitrum-0x845b993e.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x8e7ea3d2.md](earners/arbitrum-0x8e7ea3d2.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x912ccbce.md](earners/arbitrum-0x912ccbce.md) |
+| 0 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/arbitrum-0x91819a5f.md](earners/arbitrum-0x91819a5f.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0x92199017.md](earners/arbitrum-0x92199017.md) |
+| 0 | 3 | arbitrum | selector 0xd9755d0f（receipt の ERC20 純増×l… | 2026-12-18 | [earners/arbitrum-0x93240ad8.md](earners/arbitrum-0x93240ad8.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xa02828a4.md](earners/arbitrum-0xa02828a4.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xa0b043d3.md](earners/arbitrum-0xa0b043d3.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xa19dca96.md](earners/arbitrum-0xa19dca96.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xace00000.md](earners/arbitrum-0xace00000.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xad96d169.md](earners/arbitrum-0xad96d169.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xb047052c.md](earners/arbitrum-0xb047052c.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xb093bfe9.md](earners/arbitrum-0xb093bfe9.md) |
+| 0 | 1 | arbitrum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arbitrum-0xb5c50166.md](earners/arbitrum-0xb5c50166.md) |
+| 0 | 1 | arbitrum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arbitrum-0xb8293fc0.md](earners/arbitrum-0xb8293fc0.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xb896389b.md](earners/arbitrum-0xb896389b.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xb918bb08.md](earners/arbitrum-0xb918bb08.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xba45d084.md](earners/arbitrum-0xba45d084.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xbb0e68ad.md](earners/arbitrum-0xbb0e68ad.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xbd119420.md](earners/arbitrum-0xbd119420.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xc2029fec.md](earners/arbitrum-0xc2029fec.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xc3731ab6.md](earners/arbitrum-0xc3731ab6.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xc714e991.md](earners/arbitrum-0xc714e991.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xc8409740.md](earners/arbitrum-0xc8409740.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xcc03d638.md](earners/arbitrum-0xcc03d638.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xd05078f4.md](earners/arbitrum-0xd05078f4.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xd6795530.md](earners/arbitrum-0xd6795530.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xdbbfdb6e.md](earners/arbitrum-0xdbbfdb6e.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xe1479391.md](earners/arbitrum-0xe1479391.md) |
+| 0 | 4 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/arbitrum-0xe279904b.md](earners/arbitrum-0xe279904b.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xe748f5c6.md](earners/arbitrum-0xe748f5c6.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xe843c09a.md](earners/arbitrum-0xe843c09a.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xe8c9bc21.md](earners/arbitrum-0xe8c9bc21.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xefe4813a.md](earners/arbitrum-0xefe4813a.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xf3522618.md](earners/arbitrum-0xf3522618.md) |
+| 0 | 6 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/arbitrum-0xf5fba66a.md](earners/arbitrum-0xf5fba66a.md) |
+| 0 | 0 | arbitrum | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/arbitrum-0xf62f2fc1.md](earners/arbitrum-0xf62f2fc1.md) |
+| 0 | 3 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/arc-0x768c9b3f.md](earners/arc-0x768c9b3f.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0x00b1943f.md](earners/avalanche-0x00b1943f.md) |
+| 0 | 295 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x00e7478e.md](earners/avalanche-0x00e7478e.md) |
+| 0 | 180 | avalanche | selector 0x95435ac9 | 2026-12-18 | [earners/avalanche-0x01f61984.md](earners/avalanche-0x01f61984.md) |
+| 0 | 120 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0x09d81931.md](earners/avalanche-0x09d81931.md) |
+| 0 | 331 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x0bca4909.md](earners/avalanche-0x0bca4909.md) |
+| 0 | 120 | avalanche | selector 0xfd9f1e10 | 2026-12-18 | [earners/avalanche-0x0cc1b436.md](earners/avalanche-0x0cc1b436.md) |
+| 0 | 120 | avalanche | selector 0xd114c9dc | 2026-12-18 | [earners/avalanche-0x10caeafb.md](earners/avalanche-0x10caeafb.md) |
+| 0 | 120 | avalanche | selector 0x2e1a7d4d | 2026-12-18 | [earners/avalanche-0x120a0bc6.md](earners/avalanche-0x120a0bc6.md) |
+| 0 | 340 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x12645e24.md](earners/avalanche-0x12645e24.md) |
+| 0 | 120 | avalanche | selector 0x3d6810aa | 2026-12-18 | [earners/avalanche-0x1b8158b9.md](earners/avalanche-0x1b8158b9.md) |
+| 0 | 309 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x23c0dd4a.md](earners/avalanche-0x23c0dd4a.md) |
+| 0 | 240 | avalanche | selector 0x765e827f | 2026-12-18 | [earners/avalanche-0x24ae8afd.md](earners/avalanche-0x24ae8afd.md) |
+| 0 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x24fca185.md](earners/avalanche-0x24fca185.md) |
+| 0 | 120 | avalanche | selector 0x7ea2f04c | 2026-12-18 | [earners/avalanche-0x25825ec1.md](earners/avalanche-0x25825ec1.md) |
+| 0 | 120 | avalanche | selector 0x95435ac9 | 2026-12-18 | [earners/avalanche-0x297e8aca.md](earners/avalanche-0x297e8aca.md) |
+| 0 | 1 | avalanche | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/avalanche-0x2a84a9b1.md](earners/avalanche-0x2a84a9b1.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0x2b0a62d7.md](earners/avalanche-0x2b0a62d7.md) |
+| 0 | 180 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0x2e923bf5.md](earners/avalanche-0x2e923bf5.md) |
+| 0 | 293 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x30301278.md](earners/avalanche-0x30301278.md) |
+| 0 | 360 | avalanche | selector 0xd0cee0d9 | 2026-12-18 | [earners/avalanche-0x30d82cf5.md](earners/avalanche-0x30d82cf5.md) |
+| 0 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x311cae16.md](earners/avalanche-0x311cae16.md) |
+| 0 | 120 | avalanche | selector 0x4a502f39 | 2026-12-18 | [earners/avalanche-0x33b12dd7.md](earners/avalanche-0x33b12dd7.md) |
+| 0 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x34ce2197.md](earners/avalanche-0x34ce2197.md) |
+| 0 | 301 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x351087a7.md](earners/avalanche-0x351087a7.md) |
+| 0 | 300 | avalanche | selector 0x40c10f19 | 2026-12-18 | [earners/avalanche-0x36d832b9.md](earners/avalanche-0x36d832b9.md) |
+| 0 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x3b4fd35b.md](earners/avalanche-0x3b4fd35b.md) |
+| 0 | 296 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x3cbb7289.md](earners/avalanche-0x3cbb7289.md) |
+| 0 | 50 | avalanche | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-18 | [earners/avalanche-0x3f9afaa1.md](earners/avalanche-0x3f9afaa1.md) |
+| 0 | 300 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0x3ff12473.md](earners/avalanche-0x3ff12473.md) |
+| 0 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x421e9d98.md](earners/avalanche-0x421e9d98.md) |
+| 0 | 342 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x447d9c96.md](earners/avalanche-0x447d9c96.md) |
+| 0 | 120 | avalanche | selector 0x07ed2379 | 2026-12-18 | [earners/avalanche-0x4763ee6c.md](earners/avalanche-0x4763ee6c.md) |
+| 0 | 120 | avalanche | selector 0xe3ee160e | 2026-12-18 | [earners/avalanche-0x4b9e841a.md](earners/avalanche-0x4b9e841a.md) |
+| 0 | 240 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0x4e860eb5.md](earners/avalanche-0x4e860eb5.md) |
+| 0 | 120 | avalanche | selector 0x95435ac9 | 2026-12-18 | [earners/avalanche-0x52b9af19.md](earners/avalanche-0x52b9af19.md) |
+| 0 | 342 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x53a3c0a7.md](earners/avalanche-0x53a3c0a7.md) |
+| 0 | 285 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x5866152c.md](earners/avalanche-0x5866152c.md) |
+| 0 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x58a62fbc.md](earners/avalanche-0x58a62fbc.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0x5b17db96.md](earners/avalanche-0x5b17db96.md) |
+| 0 | 120 | avalanche | selector 0xcdef39e5 | 2026-12-18 | [earners/avalanche-0x5c739252.md](earners/avalanche-0x5c739252.md) |
+| 0 | 120 | avalanche | selector 0x23eab2c2 | 2026-12-18 | [earners/avalanche-0x5f8bf9f5.md](earners/avalanche-0x5f8bf9f5.md) |
+| 0 | 180 | avalanche | selector 0xcfc84cd9 | 2026-12-18 | [earners/avalanche-0x60d8ee6e.md](earners/avalanche-0x60d8ee6e.md) |
+| 0 | 120 | avalanche | selector 0x95435ac9 | 2026-12-18 | [earners/avalanche-0x61ecbf31.md](earners/avalanche-0x61ecbf31.md) |
+| 0 | 120 | avalanche | selector 0x2aa260a6 | 2026-12-18 | [earners/avalanche-0x63ffc7ff.md](earners/avalanche-0x63ffc7ff.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0x69dd5981.md](earners/avalanche-0x69dd5981.md) |
+| 0 | 240 | avalanche | selector 0x00000000 | 2026-12-18 | [earners/avalanche-0x6ac1bbb6.md](earners/avalanche-0x6ac1bbb6.md) |
+| 0 | 120 | avalanche | selector 0x9076c166 | 2026-12-18 | [earners/avalanche-0x757ff383.md](earners/avalanche-0x757ff383.md) |
+| 0 | 318 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x77700000.md](earners/avalanche-0x77700000.md) |
+| 0 | 295 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x77700088.md](earners/avalanche-0x77700088.md) |
+| 0 | 180 | avalanche | selector 0xbed7c271 | 2026-12-18 | [earners/avalanche-0x7a983658.md](earners/avalanche-0x7a983658.md) |
+| 0 | 283 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x7e337736.md](earners/avalanche-0x7e337736.md) |
+| 0 | 120 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0x86d99170.md](earners/avalanche-0x86d99170.md) |
+| 0 | 120 | avalanche | selector 0x39ecce49 | 2026-12-18 | [earners/avalanche-0x8f2f8d85.md](earners/avalanche-0x8f2f8d85.md) |
+| 0 | 120 | avalanche | selector 0xb61d27f6 | 2026-12-18 | [earners/avalanche-0x9020475a.md](earners/avalanche-0x9020475a.md) |
+| 0 | 120 | avalanche | selector 0x3fd7beff | 2026-12-18 | [earners/avalanche-0x90f17e10.md](earners/avalanche-0x90f17e10.md) |
+| 0 | 120 | avalanche | selector 0x248c344e | 2026-12-18 | [earners/avalanche-0x91739a1d.md](earners/avalanche-0x91739a1d.md) |
+| 0 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0x94e4ff19.md](earners/avalanche-0x94e4ff19.md) |
+| 0 | 120 | avalanche | selector 0xac756684 | 2026-12-18 | [earners/avalanche-0x995be1ca.md](earners/avalanche-0x995be1ca.md) |
+| 0 | 180 | avalanche | selector 0xaae42407 | 2026-12-18 | [earners/avalanche-0x99bc4dcc.md](earners/avalanche-0x99bc4dcc.md) |
+| 0 | 1 | avalanche | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/avalanche-0x99e1d1a7.md](earners/avalanche-0x99e1d1a7.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0xa317ebd3.md](earners/avalanche-0xa317ebd3.md) |
+| 0 | 240 | avalanche | selector 0x6c68385c | 2026-12-18 | [earners/avalanche-0xa5ca6bea.md](earners/avalanche-0xa5ca6bea.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0xa6cd0e36.md](earners/avalanche-0xa6cd0e36.md) |
+| 0 | 120 | avalanche | selector 0x9496ef1b | 2026-12-18 | [earners/avalanche-0xa780c467.md](earners/avalanche-0xa780c467.md) |
+| 0 | 120 | avalanche | selector 0x0c307f76 | 2026-12-18 | [earners/avalanche-0xaa7939df.md](earners/avalanche-0xaa7939df.md) |
+| 0 | 180 | avalanche | selector 0xfd9f1e10 | 2026-12-18 | [earners/avalanche-0xaaff884a.md](earners/avalanche-0xaaff884a.md) |
+| 0 | 120 | avalanche | selector 0xbf4c072f | 2026-12-18 | [earners/avalanche-0xabe7af63.md](earners/avalanche-0xabe7af63.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0xafbb53c9.md](earners/avalanche-0xafbb53c9.md) |
+| 0 | 120 | avalanche | selector 0xf1389899 | 2026-12-18 | [earners/avalanche-0xb3c0a60d.md](earners/avalanche-0xb3c0a60d.md) |
+| 0 | 180 | avalanche | selector 0x49c36c07 | 2026-12-18 | [earners/avalanche-0xb5caca56.md](earners/avalanche-0xb5caca56.md) |
+| 0 | 1 | avalanche | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/avalanche-0xb6c19e12.md](earners/avalanche-0xb6c19e12.md) |
+| 0 | 480 | avalanche | selector 0x20265830 | 2026-12-18 | [earners/avalanche-0xb92949bd.md](earners/avalanche-0xb92949bd.md) |
+| 0 | 120 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0xbce0c746.md](earners/avalanche-0xbce0c746.md) |
+| 0 | 287 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xbd7882ab.md](earners/avalanche-0xbd7882ab.md) |
+| 0 | 120 | avalanche | selector 0x3d6810aa | 2026-12-18 | [earners/avalanche-0xbebf93e9.md](earners/avalanche-0xbebf93e9.md) |
+| 0 | 120 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0xc22b8d72.md](earners/avalanche-0xc22b8d72.md) |
+| 0 | 120 | avalanche | selector 0x3d6810aa | 2026-12-18 | [earners/avalanche-0xc3ae82b7.md](earners/avalanche-0xc3ae82b7.md) |
+| 0 | 180 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0xc4e1fbe8.md](earners/avalanche-0xc4e1fbe8.md) |
+| 0 | 180 | avalanche | selector 0x2f139e4f | 2026-12-18 | [earners/avalanche-0xc5f6fe56.md](earners/avalanche-0xc5f6fe56.md) |
+| 0 | 180 | avalanche | selector 0xa00597a0 | 2026-12-18 | [earners/avalanche-0xc63b4ca1.md](earners/avalanche-0xc63b4ca1.md) |
+| 0 | 540 | avalanche | selector 0x348011ae | 2026-12-18 | [earners/avalanche-0xcbd8eae5.md](earners/avalanche-0xcbd8eae5.md) |
+| 0 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xcea08434.md](earners/avalanche-0xcea08434.md) |
+| 0 | 120 | avalanche | selector 0xccb5f809 | 2026-12-18 | [earners/avalanche-0xcf0c7a14.md](earners/avalanche-0xcf0c7a14.md) |
+| 0 | 309 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xd1ac0118.md](earners/avalanche-0xd1ac0118.md) |
+| 0 | 120 | avalanche | selector 0x9547bd3f | 2026-12-18 | [earners/avalanche-0xd451759d.md](earners/avalanche-0xd451759d.md) |
+| 0 | 120 | avalanche | selector 0x3d6810aa | 2026-12-18 | [earners/avalanche-0xd7935731.md](earners/avalanche-0xd7935731.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0xd877d01d.md](earners/avalanche-0xd877d01d.md) |
+| 0 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xd90d7180.md](earners/avalanche-0xd90d7180.md) |
+| 0 | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xdaa418e7.md](earners/avalanche-0xdaa418e7.md) |
+| 0 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xdb389c3a.md](earners/avalanche-0xdb389c3a.md) |
+| 0 | 342 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xe06a00ba.md](earners/avalanche-0xe06a00ba.md) |
+| 0 | 342 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xe0a87b61.md](earners/avalanche-0xe0a87b61.md) |
+| 0 | 180 | avalanche | selector 0xa44ecb45 | 2026-12-18 | [earners/avalanche-0xe25b12d2.md](earners/avalanche-0xe25b12d2.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0xe5b37dc6.md](earners/avalanche-0xe5b37dc6.md) |
+| 0 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xe5d2d74a.md](earners/avalanche-0xe5d2d74a.md) |
+| 0 | 291 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xebec4645.md](earners/avalanche-0xebec4645.md) |
+| 0 | 120 | avalanche | selector 0x95435ac9 | 2026-12-18 | [earners/avalanche-0xeeef83e4.md](earners/avalanche-0xeeef83e4.md) |
+| 0 | 1 | avalanche | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/avalanche-0xf1418e17.md](earners/avalanche-0xf1418e17.md) |
+| 0 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xf1eaaaee.md](earners/avalanche-0xf1eaaaee.md) |
+| 0 | 120 | avalanche | selector 0x28f1d23c | 2026-12-18 | [earners/avalanche-0xf64b5654.md](earners/avalanche-0xf64b5654.md) |
+| 0 | 120 | avalanche | selector 0x0a2b8f36 | 2026-12-18 | [earners/avalanche-0xf70da978.md](earners/avalanche-0xf70da978.md) |
+| 0 | 120 | avalanche | selector 0xe21fd0e9 | 2026-12-18 | [earners/avalanche-0xf9d13ee4.md](earners/avalanche-0xf9d13ee4.md) |
+| 0 | 120 | avalanche | selector 0x32e822e4 | 2026-12-18 | [earners/avalanche-0xf9ee0a8d.md](earners/avalanche-0xf9ee0a8d.md) |
+| 0 | 120 | avalanche | selector 0x6fadcf72 | 2026-12-18 | [earners/avalanche-0xfb821dfd.md](earners/avalanche-0xfb821dfd.md) |
+| 0 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-18 | [earners/avalanche-0xfc22ab8e.md](earners/avalanche-0xfc22ab8e.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x00000000.md](earners/base-0x00000000.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x01ff0aa2.md](earners/base-0x01ff0aa2.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x04b5e74a.md](earners/base-0x04b5e74a.md) |
+| 0 | 180 | base | selector 0xa5d354e0 x3 | 2026-12-18 | [earners/base-0x072509bb.md](earners/base-0x072509bb.md) |
+| 0 | 43 | base | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/base-0x075a5571.md](earners/base-0x075a5571.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x094b9da6.md](earners/base-0x094b9da6.md) |
+| 0 | 1 | base | bridged asset thin-pool swap: 0x0 から min… | 2026-12-18 | [earners/base-0x0fef9e88.md](earners/base-0x0fef9e88.md) |
+| 0 | 360 | base | selector 0x92057d6b x6 | 2026-12-18 | [earners/base-0x10168749.md](earners/base-0x10168749.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x13eb9892.md](earners/base-0x13eb9892.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x240655a8.md](earners/base-0x240655a8.md) |
+| 0 | 360 | base | selector 0x00000002 x6 | 2026-12-18 | [earners/base-0x25c29519.md](earners/base-0x25c29519.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x28359b47.md](earners/base-0x28359b47.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x2ded5d49.md](earners/base-0x2ded5d49.md) |
+| 0 | 1 | base | Uniswap v3 型のスワップ循環。同一 tx で3回以上スワップし、tx … | 2026-12-18 | [earners/base-0x36af22df.md](earners/base-0x36af22df.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x37dd02fb.md](earners/base-0x37dd02fb.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x3965d154.md](earners/base-0x3965d154.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x39d38b42.md](earners/base-0x39d38b42.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x3d8d2bbd.md](earners/base-0x3d8d2bbd.md) |
+| 0 | 960 | base | selector 0xd0f24257 x16 | 2026-12-18 | [earners/base-0x4376b752.md](earners/base-0x4376b752.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x4634fd39.md](earners/base-0x4634fd39.md) |
+| 0 | 180 | base | selector 0xfe7cdd42 x3 | 2026-12-18 | [earners/base-0x467f3acd.md](earners/base-0x467f3acd.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x47a26857.md](earners/base-0x47a26857.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x482bd29a.md](earners/base-0x482bd29a.md) |
+| 0 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0x4874edcf.md](earners/base-0x4874edcf.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x48fcafbf.md](earners/base-0x48fcafbf.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x4b82847c.md](earners/base-0x4b82847c.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x50f419d7.md](earners/base-0x50f419d7.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x527b39eb.md](earners/base-0x527b39eb.md) |
+| 0 | 1 | base | bridged asset thin-pool swap: 0x0 から min… | 2026-12-18 | [earners/base-0x52944b13.md](earners/base-0x52944b13.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x59e7c9d3.md](earners/base-0x59e7c9d3.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x5dc8be0a.md](earners/base-0x5dc8be0a.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x5f127216.md](earners/base-0x5f127216.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x66b5f7dd.md](earners/base-0x66b5f7dd.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x68cdc74d.md](earners/base-0x68cdc74d.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x6dfcac55.md](earners/base-0x6dfcac55.md) |
+| 0 | 22 | base | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/base-0x7094b06e.md](earners/base-0x7094b06e.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x72b3f3e5.md](earners/base-0x72b3f3e5.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x7414b359.md](earners/base-0x7414b359.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x7885a342.md](earners/base-0x7885a342.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x79f71cdd.md](earners/base-0x79f71cdd.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x8396c4ff.md](earners/base-0x8396c4ff.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x8b29dfec.md](earners/base-0x8b29dfec.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x8f3b1485.md](earners/base-0x8f3b1485.md) |
+| 0 | 3 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0x902357c8.md](earners/base-0x902357c8.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x91ccdf40.md](earners/base-0x91ccdf40.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x9666f2a2.md](earners/base-0x9666f2a2.md) |
+| 0 | 420 | base | selector 0x8d6cc56d x7 | 2026-12-18 | [earners/base-0x96dcdec7.md](earners/base-0x96dcdec7.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x97e00b50.md](earners/base-0x97e00b50.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x9826021a.md](earners/base-0x9826021a.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0x9f7940ce.md](earners/base-0x9f7940ce.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xa912e205.md](earners/base-0xa912e205.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xaf1dc9e8.md](earners/base-0xaf1dc9e8.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xaf3e892f.md](earners/base-0xaf3e892f.md) |
+| 0 | 43 | base | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/base-0xb6af8c9a.md](earners/base-0xb6af8c9a.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xbd449451.md](earners/base-0xbd449451.md) |
+| 0 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0xc019c75c.md](earners/base-0xc019c75c.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xc335750d.md](earners/base-0xc335750d.md) |
+| 0 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0xc46bbb85.md](earners/base-0xc46bbb85.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xc8c3c0b6.md](earners/base-0xc8c3c0b6.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xcafec0ae.md](earners/base-0xcafec0ae.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xcccb48a0.md](earners/base-0xcccb48a0.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xcd8e51a9.md](earners/base-0xcd8e51a9.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xd0ca2e8c.md](earners/base-0xd0ca2e8c.md) |
+| 0 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0xd36fb770.md](earners/base-0xd36fb770.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xd384e0fa.md](earners/base-0xd384e0fa.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xd739d18e.md](earners/base-0xd739d18e.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xda4d8dc1.md](earners/base-0xda4d8dc1.md) |
+| 0 | 900 | base | selector 0x86bdf394 x15 | 2026-12-18 | [earners/base-0xdeaddead.md](earners/base-0xdeaddead.md) |
+| 0 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0xe177cd5e.md](earners/base-0xe177cd5e.md) |
+| 0 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0xe935f33f.md](earners/base-0xe935f33f.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xea306d4a.md](earners/base-0xea306d4a.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xecdb68c5.md](earners/base-0xecdb68c5.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xedf0e2ac.md](earners/base-0xedf0e2ac.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xf27424c0.md](earners/base-0xf27424c0.md) |
+| 0 | 4 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/base-0xf4e5de6b.md](earners/base-0xf4e5de6b.md) |
+| 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-18 | [earners/base-0xfa3666c1.md](earners/base-0xfa3666c1.md) |
+| 0 | 1 | base | bridged asset thin-pool swap: 0x0 から min… | 2026-12-18 | [earners/base-0xfb4e91f9.md](earners/base-0xfb4e91f9.md) |
+| 0 | 5 | beam | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/beam-0x84792c2a.md](earners/beam-0x84792c2a.md) |
+| 0 | 2 | beam | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/beam-0xfbb2b180.md](earners/beam-0xfbb2b180.md) |
+| 0 | 1 | berachain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/berachain-0x09cffa2b.md](earners/berachain-0x09cffa2b.md) |
+| 0 | 2 | berachain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/berachain-0x581a9a11.md](earners/berachain-0x581a9a11.md) |
+| 0 | 1 | bittensor-evm-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bittensor-evm-mainnet-0x8da29408.md](earners/bittensor-evm-mainnet-0x8da29408.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x013286a7.md](earners/bsc-0x013286a7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0177fc7b.md](earners/bsc-0x0177fc7b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0262a535.md](earners/bsc-0x0262a535.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0280bda1.md](earners/bsc-0x0280bda1.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x03636b4e.md](earners/bsc-0x03636b4e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x04493c0a.md](earners/bsc-0x04493c0a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0672d9b9.md](earners/bsc-0x0672d9b9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x068a1e54.md](earners/bsc-0x068a1e54.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x06c9c5b6.md](earners/bsc-0x06c9c5b6.md) |
+| 0 | 2 | bsc | Venus（Compound v2）清算 LiquidateBorrow を繰り… | 2026-12-18 | [earners/bsc-0x08707932.md](earners/bsc-0x08707932.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0927f10a.md](earners/bsc-0x0927f10a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x093ac82e.md](earners/bsc-0x093ac82e.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0a0022b2.md](earners/bsc-0x0a0022b2.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x0a126094.md](earners/bsc-0x0a126094.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0a567950.md](earners/bsc-0x0a567950.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0aa33a54.md](earners/bsc-0x0aa33a54.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0b005908.md](earners/bsc-0x0b005908.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0b2b31fc.md](earners/bsc-0x0b2b31fc.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0b4923a7.md](earners/bsc-0x0b4923a7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0b59ea68.md](earners/bsc-0x0b59ea68.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0bab40f4.md](earners/bsc-0x0bab40f4.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0bb09030.md](earners/bsc-0x0bb09030.md) |
+| 0 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0c3d0f49.md](earners/bsc-0x0c3d0f49.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0c855560.md](earners/bsc-0x0c855560.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0e59ce1f.md](earners/bsc-0x0e59ce1f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0ec4e45f.md](earners/bsc-0x0ec4e45f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0fb30cca.md](earners/bsc-0x0fb30cca.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x0fd7b437.md](earners/bsc-0x0fd7b437.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x10d86fc9.md](earners/bsc-0x10d86fc9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1125cc8b.md](earners/bsc-0x1125cc8b.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x11b9c1a2.md](earners/bsc-0x11b9c1a2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x11fcb641.md](earners/bsc-0x11fcb641.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1250ece5.md](earners/bsc-0x1250ece5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x12530216.md](earners/bsc-0x12530216.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x12d003b7.md](earners/bsc-0x12d003b7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1372ac23.md](earners/bsc-0x1372ac23.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x13dda403.md](earners/bsc-0x13dda403.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x14d6da54.md](earners/bsc-0x14d6da54.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x14ffa63c.md](earners/bsc-0x14ffa63c.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1531812a.md](earners/bsc-0x1531812a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x162db7e5.md](earners/bsc-0x162db7e5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x165d3c14.md](earners/bsc-0x165d3c14.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x175217e7.md](earners/bsc-0x175217e7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x17bee1ab.md](earners/bsc-0x17bee1ab.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1886ca94.md](earners/bsc-0x1886ca94.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x18aa3b4c.md](earners/bsc-0x18aa3b4c.md) |
+| 0 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x19016b5b.md](earners/bsc-0x19016b5b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x191a561f.md](earners/bsc-0x191a561f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1964b0cf.md](earners/bsc-0x1964b0cf.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1a261430.md](earners/bsc-0x1a261430.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x1b48362f.md](earners/bsc-0x1b48362f.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1b65ebc0.md](earners/bsc-0x1b65ebc0.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1be04bd9.md](earners/bsc-0x1be04bd9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1d113763.md](earners/bsc-0x1d113763.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x1dd062ef.md](earners/bsc-0x1dd062ef.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1e3c1818.md](earners/bsc-0x1e3c1818.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x1f1c027c.md](earners/bsc-0x1f1c027c.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x1fa1d4ef.md](earners/bsc-0x1fa1d4ef.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x200da84b.md](earners/bsc-0x200da84b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x215a3231.md](earners/bsc-0x215a3231.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2195158e.md](earners/bsc-0x2195158e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x21a73712.md](earners/bsc-0x21a73712.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x229c35ca.md](earners/bsc-0x229c35ca.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x22ea9395.md](earners/bsc-0x22ea9395.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2365e3a2.md](earners/bsc-0x2365e3a2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2413fda9.md](earners/bsc-0x2413fda9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x24334c6e.md](earners/bsc-0x24334c6e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2475a47b.md](earners/bsc-0x2475a47b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x24d8dab0.md](earners/bsc-0x24d8dab0.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2516a8b2.md](earners/bsc-0x2516a8b2.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x25fa4ad5.md](earners/bsc-0x25fa4ad5.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x26a5d00a.md](earners/bsc-0x26a5d00a.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x278b8d13.md](earners/bsc-0x278b8d13.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x27e16115.md](earners/bsc-0x27e16115.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x28e5a6e6.md](earners/bsc-0x28e5a6e6.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2a3971b2.md](earners/bsc-0x2a3971b2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2b399653.md](earners/bsc-0x2b399653.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2b60ea3b.md](earners/bsc-0x2b60ea3b.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2b73ed21.md](earners/bsc-0x2b73ed21.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2c2fe120.md](earners/bsc-0x2c2fe120.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2d585051.md](earners/bsc-0x2d585051.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2e104f9e.md](earners/bsc-0x2e104f9e.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2e2954ad.md](earners/bsc-0x2e2954ad.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x2f4266ea.md](earners/bsc-0x2f4266ea.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x31ee4dd4.md](earners/bsc-0x31ee4dd4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x32419a01.md](earners/bsc-0x32419a01.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x32806ebb.md](earners/bsc-0x32806ebb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x328d537b.md](earners/bsc-0x328d537b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x32a4a6d9.md](earners/bsc-0x32a4a6d9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x336a53cf.md](earners/bsc-0x336a53cf.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x33fc17b3.md](earners/bsc-0x33fc17b3.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x342748c1.md](earners/bsc-0x342748c1.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x34ea2a81.md](earners/bsc-0x34ea2a81.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x354465c1.md](earners/bsc-0x354465c1.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x36c8e7db.md](earners/bsc-0x36c8e7db.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x36d0cd93.md](earners/bsc-0x36d0cd93.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x377c11ee.md](earners/bsc-0x377c11ee.md) |
+| 0 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x382eae6e.md](earners/bsc-0x382eae6e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x385df582.md](earners/bsc-0x385df582.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x387ce035.md](earners/bsc-0x387ce035.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3a2094da.md](earners/bsc-0x3a2094da.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3b8cfdd9.md](earners/bsc-0x3b8cfdd9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3c6aa2af.md](earners/bsc-0x3c6aa2af.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3cbec04c.md](earners/bsc-0x3cbec04c.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3e6cc40a.md](earners/bsc-0x3e6cc40a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3f16b765.md](earners/bsc-0x3f16b765.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3f232dad.md](earners/bsc-0x3f232dad.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3fd75eb5.md](earners/bsc-0x3fd75eb5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x3fdb8acd.md](earners/bsc-0x3fdb8acd.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x40042b0a.md](earners/bsc-0x40042b0a.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x400bcb89.md](earners/bsc-0x400bcb89.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x406755ce.md](earners/bsc-0x406755ce.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x412786c9.md](earners/bsc-0x412786c9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x418b11b7.md](earners/bsc-0x418b11b7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x418e685b.md](earners/bsc-0x418e685b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x41940f5d.md](earners/bsc-0x41940f5d.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x41bcb132.md](earners/bsc-0x41bcb132.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4229ac92.md](earners/bsc-0x4229ac92.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x426d24d8.md](earners/bsc-0x426d24d8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x43371386.md](earners/bsc-0x43371386.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4337d4bb.md](earners/bsc-0x4337d4bb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4376cb4f.md](earners/bsc-0x4376cb4f.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x4403ae2b.md](earners/bsc-0x4403ae2b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x448d9fa4.md](earners/bsc-0x448d9fa4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x451a9f93.md](earners/bsc-0x451a9f93.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x45ee15cb.md](earners/bsc-0x45ee15cb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x460d1dd9.md](earners/bsc-0x460d1dd9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4679e88d.md](earners/bsc-0x4679e88d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x47246893.md](earners/bsc-0x47246893.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4751a98f.md](earners/bsc-0x4751a98f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x476115df.md](earners/bsc-0x476115df.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x47ca79bc.md](earners/bsc-0x47ca79bc.md) |
+| 0 | 16 | bsc | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/bsc-0x4848489f.md](earners/bsc-0x4848489f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4a7f51a3.md](earners/bsc-0x4a7f51a3.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4af8487b.md](earners/bsc-0x4af8487b.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x4b1b55e8.md](earners/bsc-0x4b1b55e8.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x4b3e76cd.md](earners/bsc-0x4b3e76cd.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4b60e2fd.md](earners/bsc-0x4b60e2fd.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4bb4dee0.md](earners/bsc-0x4bb4dee0.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4bf767bf.md](earners/bsc-0x4bf767bf.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4c233d14.md](earners/bsc-0x4c233d14.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4c2c998f.md](earners/bsc-0x4c2c998f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4d913b73.md](earners/bsc-0x4d913b73.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4e865cc0.md](earners/bsc-0x4e865cc0.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4ea3c007.md](earners/bsc-0x4ea3c007.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4eb0abef.md](earners/bsc-0x4eb0abef.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4f39cd5a.md](earners/bsc-0x4f39cd5a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x4f622133.md](earners/bsc-0x4f622133.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x50345f67.md](earners/bsc-0x50345f67.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x50900756.md](earners/bsc-0x50900756.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x509059e2.md](earners/bsc-0x509059e2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x50c1813b.md](earners/bsc-0x50c1813b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x50fa7197.md](earners/bsc-0x50fa7197.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5180151e.md](earners/bsc-0x5180151e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x522a5dd3.md](earners/bsc-0x522a5dd3.md) |
+| 0 | 50 | bsc | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-18 | [earners/bsc-0x5284dd8f.md](earners/bsc-0x5284dd8f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x541e3d04.md](earners/bsc-0x541e3d04.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x54bac2a2.md](earners/bsc-0x54bac2a2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x55d41a71.md](earners/bsc-0x55d41a71.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x56ad26e3.md](earners/bsc-0x56ad26e3.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x56c26202.md](earners/bsc-0x56c26202.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5779c0b6.md](earners/bsc-0x5779c0b6.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x578526a4.md](earners/bsc-0x578526a4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x580284a5.md](earners/bsc-0x580284a5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x58e6620f.md](earners/bsc-0x58e6620f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x59b6bcfc.md](earners/bsc-0x59b6bcfc.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x59f88610.md](earners/bsc-0x59f88610.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5b32c7d2.md](earners/bsc-0x5b32c7d2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5b33e6cb.md](earners/bsc-0x5b33e6cb.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5b61ebe4.md](earners/bsc-0x5b61ebe4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5bb03182.md](earners/bsc-0x5bb03182.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5beffba0.md](earners/bsc-0x5beffba0.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x5bf99972.md](earners/bsc-0x5bf99972.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5c9dd058.md](earners/bsc-0x5c9dd058.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5e045149.md](earners/bsc-0x5e045149.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5e323eeb.md](earners/bsc-0x5e323eeb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5e4ee534.md](earners/bsc-0x5e4ee534.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5e544c8f.md](earners/bsc-0x5e544c8f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5e7381b4.md](earners/bsc-0x5e7381b4.md) |
+| 0 | 4 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5eb8b524.md](earners/bsc-0x5eb8b524.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x5fa4419e.md](earners/bsc-0x5fa4419e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6124da5c.md](earners/bsc-0x6124da5c.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6256d6e7.md](earners/bsc-0x6256d6e7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x625fed3d.md](earners/bsc-0x625fed3d.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x6299d83a.md](earners/bsc-0x6299d83a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x62abc8e8.md](earners/bsc-0x62abc8e8.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x63270589.md](earners/bsc-0x63270589.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6331eadf.md](earners/bsc-0x6331eadf.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x642271ba.md](earners/bsc-0x642271ba.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6566ac62.md](earners/bsc-0x6566ac62.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x665eeeae.md](earners/bsc-0x665eeeae.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x666de88e.md](earners/bsc-0x666de88e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x66fc1377.md](earners/bsc-0x66fc1377.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x67cb5c2e.md](earners/bsc-0x67cb5c2e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6818077e.md](earners/bsc-0x6818077e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x68fdf574.md](earners/bsc-0x68fdf574.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x698994bb.md](earners/bsc-0x698994bb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x69d9da5e.md](earners/bsc-0x69d9da5e.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6a4fe5a3.md](earners/bsc-0x6a4fe5a3.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6a87b634.md](earners/bsc-0x6a87b634.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6b8840d2.md](earners/bsc-0x6b8840d2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6ccb0f93.md](earners/bsc-0x6ccb0f93.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6cf01a8e.md](earners/bsc-0x6cf01a8e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6d8e8dcc.md](earners/bsc-0x6d8e8dcc.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6df2932b.md](earners/bsc-0x6df2932b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6dfb7a80.md](earners/bsc-0x6dfb7a80.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6e59330b.md](earners/bsc-0x6e59330b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6e62cdd2.md](earners/bsc-0x6e62cdd2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6f8a82dc.md](earners/bsc-0x6f8a82dc.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x6f8ddde2.md](earners/bsc-0x6f8ddde2.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x70007f28.md](earners/bsc-0x70007f28.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x704640f4.md](earners/bsc-0x704640f4.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x716a5e9d.md](earners/bsc-0x716a5e9d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x71dba79b.md](earners/bsc-0x71dba79b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7452a6e4.md](earners/bsc-0x7452a6e4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x75d6a57f.md](earners/bsc-0x75d6a57f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x75e14998.md](earners/bsc-0x75e14998.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x772132ab.md](earners/bsc-0x772132ab.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x78b7a718.md](earners/bsc-0x78b7a718.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x798d02b9.md](earners/bsc-0x798d02b9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x79f07047.md](earners/bsc-0x79f07047.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7b505e04.md](earners/bsc-0x7b505e04.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7c30e4be.md](earners/bsc-0x7c30e4be.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x7c869363.md](earners/bsc-0x7c869363.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7c98474b.md](earners/bsc-0x7c98474b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7d83478f.md](earners/bsc-0x7d83478f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7da421a4.md](earners/bsc-0x7da421a4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7db6c275.md](earners/bsc-0x7db6c275.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7e11b383.md](earners/bsc-0x7e11b383.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7e86ea1e.md](earners/bsc-0x7e86ea1e.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7eb3e372.md](earners/bsc-0x7eb3e372.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x7f59ff38.md](earners/bsc-0x7f59ff38.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x80c83995.md](earners/bsc-0x80c83995.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8159c1b6.md](earners/bsc-0x8159c1b6.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x816e5821.md](earners/bsc-0x816e5821.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x820dc8ee.md](earners/bsc-0x820dc8ee.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x82123c0d.md](earners/bsc-0x82123c0d.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x821e279a.md](earners/bsc-0x821e279a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x823e45bc.md](earners/bsc-0x823e45bc.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8461c3bd.md](earners/bsc-0x8461c3bd.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x848416f4.md](earners/bsc-0x848416f4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x84add310.md](earners/bsc-0x84add310.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x85478179.md](earners/bsc-0x85478179.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x85dc9cd5.md](earners/bsc-0x85dc9cd5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x86a71b2e.md](earners/bsc-0x86a71b2e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x86fc2f6f.md](earners/bsc-0x86fc2f6f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x87595a73.md](earners/bsc-0x87595a73.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x87691db2.md](earners/bsc-0x87691db2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x87e0cd81.md](earners/bsc-0x87e0cd81.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8834bb20.md](earners/bsc-0x8834bb20.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x88737899.md](earners/bsc-0x88737899.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x88bc59bd.md](earners/bsc-0x88bc59bd.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x893cd569.md](earners/bsc-0x893cd569.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8c0db7b0.md](earners/bsc-0x8c0db7b0.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8dcbcc9d.md](earners/bsc-0x8dcbcc9d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8e40409e.md](earners/bsc-0x8e40409e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8e77d4aa.md](earners/bsc-0x8e77d4aa.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8eb66c26.md](earners/bsc-0x8eb66c26.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x8fda1426.md](earners/bsc-0x8fda1426.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x901f4dbd.md](earners/bsc-0x901f4dbd.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x90544765.md](earners/bsc-0x90544765.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x90f37a39.md](earners/bsc-0x90f37a39.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x91290765.md](earners/bsc-0x91290765.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9298e3bb.md](earners/bsc-0x9298e3bb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x929bfee1.md](earners/bsc-0x929bfee1.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x92ae0335.md](earners/bsc-0x92ae0335.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x93ea9cbe.md](earners/bsc-0x93ea9cbe.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x93f6121b.md](earners/bsc-0x93f6121b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x94272f6f.md](earners/bsc-0x94272f6f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x94b32a45.md](earners/bsc-0x94b32a45.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x94cfa2d8.md](earners/bsc-0x94cfa2d8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x950279c7.md](earners/bsc-0x950279c7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9568e592.md](earners/bsc-0x9568e592.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x95b86a8b.md](earners/bsc-0x95b86a8b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9620f454.md](earners/bsc-0x9620f454.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x966c4c25.md](earners/bsc-0x966c4c25.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x96815e10.md](earners/bsc-0x96815e10.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x96a7b5a4.md](earners/bsc-0x96a7b5a4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x96abdeca.md](earners/bsc-0x96abdeca.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x976de39f.md](earners/bsc-0x976de39f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x97d3874f.md](earners/bsc-0x97d3874f.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x97d46ebb.md](earners/bsc-0x97d46ebb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x97eebd8c.md](earners/bsc-0x97eebd8c.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9872f53e.md](earners/bsc-0x9872f53e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x98c38f1b.md](earners/bsc-0x98c38f1b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x98f2a2bf.md](earners/bsc-0x98f2a2bf.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x99717cdd.md](earners/bsc-0x99717cdd.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x997b6825.md](earners/bsc-0x997b6825.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x99afba73.md](earners/bsc-0x99afba73.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x99b6eaea.md](earners/bsc-0x99b6eaea.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9a075968.md](earners/bsc-0x9a075968.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9a67f4c4.md](earners/bsc-0x9a67f4c4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9a77c28a.md](earners/bsc-0x9a77c28a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9ae3e1a3.md](earners/bsc-0x9ae3e1a3.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9b2fdfb8.md](earners/bsc-0x9b2fdfb8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9b40fc8a.md](earners/bsc-0x9b40fc8a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9c14538b.md](earners/bsc-0x9c14538b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9cf27434.md](earners/bsc-0x9cf27434.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0x9d75fd28.md](earners/bsc-0x9d75fd28.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9dd2cf7d.md](earners/bsc-0x9dd2cf7d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9e198b16.md](earners/bsc-0x9e198b16.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9eddf877.md](earners/bsc-0x9eddf877.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0x9f4e24ab.md](earners/bsc-0x9f4e24ab.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa061e4ad.md](earners/bsc-0xa061e4ad.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa0a09461.md](earners/bsc-0xa0a09461.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa20014d8.md](earners/bsc-0xa20014d8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa202f34c.md](earners/bsc-0xa202f34c.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa249a5e6.md](earners/bsc-0xa249a5e6.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa25814c2.md](earners/bsc-0xa25814c2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa283bbec.md](earners/bsc-0xa283bbec.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa2ae9496.md](earners/bsc-0xa2ae9496.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa40d375a.md](earners/bsc-0xa40d375a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa40e2c6f.md](earners/bsc-0xa40e2c6f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa4221486.md](earners/bsc-0xa4221486.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa42abb74.md](earners/bsc-0xa42abb74.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa45a0dbd.md](earners/bsc-0xa45a0dbd.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa683765d.md](earners/bsc-0xa683765d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa6ba9394.md](earners/bsc-0xa6ba9394.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa73373b7.md](earners/bsc-0xa73373b7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa7c9d2c3.md](earners/bsc-0xa7c9d2c3.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa8497e13.md](earners/bsc-0xa8497e13.md) |
+| 0 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xa9dae38b.md](earners/bsc-0xa9dae38b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xaa02350e.md](earners/bsc-0xaa02350e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xaad289bc.md](earners/bsc-0xaad289bc.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xabcf987b.md](earners/bsc-0xabcf987b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xabdbbe01.md](earners/bsc-0xabdbbe01.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xabe71d33.md](earners/bsc-0xabe71d33.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xaca2afd9.md](earners/bsc-0xaca2afd9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xad6ca188.md](earners/bsc-0xad6ca188.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xad94de00.md](earners/bsc-0xad94de00.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xad94ee77.md](earners/bsc-0xad94ee77.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xadd551c5.md](earners/bsc-0xadd551c5.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xade13b19.md](earners/bsc-0xade13b19.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xae6e384f.md](earners/bsc-0xae6e384f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xaf40adb8.md](earners/bsc-0xaf40adb8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xaf65b0e1.md](earners/bsc-0xaf65b0e1.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb0be9703.md](earners/bsc-0xb0be9703.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb14cc58b.md](earners/bsc-0xb14cc58b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb20045be.md](earners/bsc-0xb20045be.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb342a560.md](earners/bsc-0xb342a560.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb3e6f357.md](earners/bsc-0xb3e6f357.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb5a82ac8.md](earners/bsc-0xb5a82ac8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb6277a70.md](earners/bsc-0xb6277a70.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb7ecc99e.md](earners/bsc-0xb7ecc99e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb800a3b8.md](earners/bsc-0xb800a3b8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb80ede8e.md](earners/bsc-0xb80ede8e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb8b58ee5.md](earners/bsc-0xb8b58ee5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb8df025a.md](earners/bsc-0xb8df025a.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xb8e19dc1.md](earners/bsc-0xb8e19dc1.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xba31691d.md](earners/bsc-0xba31691d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbab7e16d.md](earners/bsc-0xbab7e16d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbc2764d2.md](earners/bsc-0xbc2764d2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbc430f32.md](earners/bsc-0xbc430f32.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbc5277f1.md](earners/bsc-0xbc5277f1.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbc63d512.md](earners/bsc-0xbc63d512.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbc731d6f.md](earners/bsc-0xbc731d6f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbc8f1ff2.md](earners/bsc-0xbc8f1ff2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbcc93303.md](earners/bsc-0xbcc93303.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbdbcbedf.md](earners/bsc-0xbdbcbedf.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbde217cb.md](earners/bsc-0xbde217cb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbdf90e12.md](earners/bsc-0xbdf90e12.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbe1ef291.md](earners/bsc-0xbe1ef291.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbf50e31e.md](earners/bsc-0xbf50e31e.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbf844d78.md](earners/bsc-0xbf844d78.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xbfc21ddf.md](earners/bsc-0xbfc21ddf.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc03410e7.md](earners/bsc-0xc03410e7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc15260f6.md](earners/bsc-0xc15260f6.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc15ee49a.md](earners/bsc-0xc15ee49a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc168696a.md](earners/bsc-0xc168696a.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xc19e74e5.md](earners/bsc-0xc19e74e5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc2701509.md](earners/bsc-0xc2701509.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc332afbd.md](earners/bsc-0xc332afbd.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xc3b6c437.md](earners/bsc-0xc3b6c437.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc3fc0b1d.md](earners/bsc-0xc3fc0b1d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc448074b.md](earners/bsc-0xc448074b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc6368f16.md](earners/bsc-0xc6368f16.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc661ebb3.md](earners/bsc-0xc661ebb3.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xc6c50209.md](earners/bsc-0xc6c50209.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc6ca2bf9.md](earners/bsc-0xc6ca2bf9.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc718cece.md](earners/bsc-0xc718cece.md) |
+| 0 | 9 | bsc | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/bsc-0xc7d4187c.md](earners/bsc-0xc7d4187c.md) |
+| 0 | 9 | bsc | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/bsc-0xc8e1f159.md](earners/bsc-0xc8e1f159.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xc8e2b4b6.md](earners/bsc-0xc8e2b4b6.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xc912027e.md](earners/bsc-0xc912027e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc93d7aea.md](earners/bsc-0xc93d7aea.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc96b0fde.md](earners/bsc-0xc96b0fde.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xc97544b2.md](earners/bsc-0xc97544b2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xca1ecd7b.md](earners/bsc-0xca1ecd7b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcac80b91.md](earners/bsc-0xcac80b91.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcb3a627b.md](earners/bsc-0xcb3a627b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcbb29bf5.md](earners/bsc-0xcbb29bf5.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcc4815da.md](earners/bsc-0xcc4815da.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcd1d910f.md](earners/bsc-0xcd1d910f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcd78d9c8.md](earners/bsc-0xcd78d9c8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcd95f1fc.md](earners/bsc-0xcd95f1fc.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xce0d9478.md](earners/bsc-0xce0d9478.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xceedf36a.md](earners/bsc-0xceedf36a.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcf462c25.md](earners/bsc-0xcf462c25.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xcfc5b2cf.md](earners/bsc-0xcfc5b2cf.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd0a7cca6.md](earners/bsc-0xd0a7cca6.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd0e64474.md](earners/bsc-0xd0e64474.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd10a2afb.md](earners/bsc-0xd10a2afb.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd1557dc0.md](earners/bsc-0xd1557dc0.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd1b657f2.md](earners/bsc-0xd1b657f2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd1cdf81e.md](earners/bsc-0xd1cdf81e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd1dba3ec.md](earners/bsc-0xd1dba3ec.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd2270bcc.md](earners/bsc-0xd2270bcc.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd250a0f5.md](earners/bsc-0xd250a0f5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd28a2944.md](earners/bsc-0xd28a2944.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd28e20f3.md](earners/bsc-0xd28e20f3.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd4f221f7.md](earners/bsc-0xd4f221f7.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd4f4372f.md](earners/bsc-0xd4f4372f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd6295502.md](earners/bsc-0xd6295502.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd6e53e7b.md](earners/bsc-0xd6e53e7b.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd77d5300.md](earners/bsc-0xd77d5300.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd7b77cf8.md](earners/bsc-0xd7b77cf8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd82f2d65.md](earners/bsc-0xd82f2d65.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd837b5df.md](earners/bsc-0xd837b5df.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xd93141ed.md](earners/bsc-0xd93141ed.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xda098410.md](earners/bsc-0xda098410.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xda6c34aa.md](earners/bsc-0xda6c34aa.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdb1d4b97.md](earners/bsc-0xdb1d4b97.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdb5a8c40.md](earners/bsc-0xdb5a8c40.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdcb65d9e.md](earners/bsc-0xdcb65d9e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdcfcf981.md](earners/bsc-0xdcfcf981.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdd713b60.md](earners/bsc-0xdd713b60.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xddf70adc.md](earners/bsc-0xddf70adc.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xde4dbfe1.md](earners/bsc-0xde4dbfe1.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xdf95e31a.md](earners/bsc-0xdf95e31a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe1120ed0.md](earners/bsc-0xe1120ed0.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe146a875.md](earners/bsc-0xe146a875.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe1985118.md](earners/bsc-0xe1985118.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe273af3c.md](earners/bsc-0xe273af3c.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe34c5556.md](earners/bsc-0xe34c5556.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xe435ff2a.md](earners/bsc-0xe435ff2a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe438a62e.md](earners/bsc-0xe438a62e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe4f341d3.md](earners/bsc-0xe4f341d3.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe571759d.md](earners/bsc-0xe571759d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe6df1726.md](earners/bsc-0xe6df1726.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe77ad529.md](earners/bsc-0xe77ad529.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe7ddea40.md](earners/bsc-0xe7ddea40.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe80d4045.md](earners/bsc-0xe80d4045.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe8243e2e.md](earners/bsc-0xe8243e2e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe854d2ae.md](earners/bsc-0xe854d2ae.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe870ada6.md](earners/bsc-0xe870ada6.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xe9b87a29.md](earners/bsc-0xe9b87a29.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xea785346.md](earners/bsc-0xea785346.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xeb0201db.md](earners/bsc-0xeb0201db.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xeb90cef4.md](earners/bsc-0xeb90cef4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xebc079f3.md](earners/bsc-0xebc079f3.md) |
+| 0 | 2 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xec05f7e8.md](earners/bsc-0xec05f7e8.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xed1808b6.md](earners/bsc-0xed1808b6.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xed22cef2.md](earners/bsc-0xed22cef2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xedd3ed17.md](earners/bsc-0xedd3ed17.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xeded4704.md](earners/bsc-0xeded4704.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xef05909b.md](earners/bsc-0xef05909b.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xef09d6c5.md](earners/bsc-0xef09d6c5.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xef197728.md](earners/bsc-0xef197728.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xefcbad24.md](earners/bsc-0xefcbad24.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xeff52132.md](earners/bsc-0xeff52132.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf0568d8d.md](earners/bsc-0xf0568d8d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf097323a.md](earners/bsc-0xf097323a.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf0edc240.md](earners/bsc-0xf0edc240.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xf16e0e04.md](earners/bsc-0xf16e0e04.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf1ce11d8.md](earners/bsc-0xf1ce11d8.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf246ccb6.md](earners/bsc-0xf246ccb6.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf2ca5145.md](earners/bsc-0xf2ca5145.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xf2f3c008.md](earners/bsc-0xf2f3c008.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf34566aa.md](earners/bsc-0xf34566aa.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf43ecc51.md](earners/bsc-0xf43ecc51.md) |
+| 0 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/bsc-0xf45520bd.md](earners/bsc-0xf45520bd.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf4801dee.md](earners/bsc-0xf4801dee.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf4c21a1c.md](earners/bsc-0xf4c21a1c.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf4c25bc1.md](earners/bsc-0xf4c25bc1.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf50cd429.md](earners/bsc-0xf50cd429.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf55c5596.md](earners/bsc-0xf55c5596.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf68345f1.md](earners/bsc-0xf68345f1.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf71d73a4.md](earners/bsc-0xf71d73a4.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf77532e2.md](earners/bsc-0xf77532e2.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf7c13a30.md](earners/bsc-0xf7c13a30.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf82f4d8d.md](earners/bsc-0xf82f4d8d.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf93e3c53.md](earners/bsc-0xf93e3c53.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xf947844e.md](earners/bsc-0xf947844e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfab430d0.md](earners/bsc-0xfab430d0.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfb1576c0.md](earners/bsc-0xfb1576c0.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfb22337f.md](earners/bsc-0xfb22337f.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfb85a286.md](earners/bsc-0xfb85a286.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfd42bf44.md](earners/bsc-0xfd42bf44.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfda48b7b.md](earners/bsc-0xfda48b7b.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfe4261ce.md](earners/bsc-0xfe4261ce.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfe74967f.md](earners/bsc-0xfe74967f.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfe848f0e.md](earners/bsc-0xfe848f0e.md) |
+| 0 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xfee805b1.md](earners/bsc-0xfee805b1.md) |
+| 0 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-18 | [earners/bsc-0xff299825.md](earners/bsc-0xff299825.md) |
+| 0 | 1 | celo | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/celo-0x0ff9f59d.md](earners/celo-0x0ff9f59d.md) |
+| 0 | 1 | celo | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/celo-0x301e63ec.md](earners/celo-0x301e63ec.md) |
+| 0 | 1 | celo | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/celo-0x610b45e7.md](earners/celo-0x610b45e7.md) |
+| 0 | 2 | celo | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/celo-0x88c6bd48.md](earners/celo-0x88c6bd48.md) |
+| 0 | 1 | celo | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/celo-0xbc7af78d.md](earners/celo-0xbc7af78d.md) |
+| 0 | 1 | celo | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/celo-0xd653bf0d.md](earners/celo-0xd653bf0d.md) |
+| 0 | 1 | celo | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/celo-0xdeaddead.md](earners/celo-0xdeaddead.md) |
+| 0 | 4 | celo | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/celo-0xf62b10b2.md](earners/celo-0xf62b10b2.md) |
+| 0 | 1 | chiliz | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/chiliz-0xca1d2a91.md](earners/chiliz-0xca1d2a91.md) |
+| 0 | 1 | core | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/core-0x0449410e.md](earners/core-0x0449410e.md) |
+| 0 | 1 | core | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/core-0x2a3effa7.md](earners/core-0x2a3effa7.md) |
+| 0 | 2 | core | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/core-0xa9a8d856.md](earners/core-0xa9a8d856.md) |
+| 0 | 2 | cro | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/cro-0x9d5ebdda.md](earners/cro-0x9d5ebdda.md) |
+| 0 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x37c47f6b.md](earners/doma-0x37c47f6b.md) |
+| 0 | 3 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x49234f14.md](earners/doma-0x49234f14.md) |
+| 0 | 4 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x563453fc.md](earners/doma-0x563453fc.md) |
+| 0 | 3 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x6c200195.md](earners/doma-0x6c200195.md) |
+| 0 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0x9367f4b5.md](earners/doma-0x9367f4b5.md) |
+| 0 | 4 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0xd81c5f2f.md](earners/doma-0xd81c5f2f.md) |
+| 0 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0xe23153b2.md](earners/doma-0xe23153b2.md) |
+| 0 | 3 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/doma-0xe6f2d92a.md](earners/doma-0xe6f2d92a.md) |
+| 0 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0x370938af.md](earners/eni-0x370938af.md) |
+| 0 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0xc3a35800.md](earners/eni-0xc3a35800.md) |
+| 0 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/eni-0xfecc1c59.md](earners/eni-0xfecc1c59.md) |
+| 0 | 1 | esc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/esc-0x06e19019.md](earners/esc-0x06e19019.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x03d9c4e0.md](earners/ethereum-0x03d9c4e0.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x08b00cee.md](earners/ethereum-0x08b00cee.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x0c2b29c6.md](earners/ethereum-0x0c2b29c6.md) |
+| 0 | 2 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x11111215.md](earners/ethereum-0x11111215.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x188c91da.md](earners/ethereum-0x188c91da.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x1ba98272.md](earners/ethereum-0x1ba98272.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x1f70e93e.md](earners/ethereum-0x1f70e93e.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x28924df4.md](earners/ethereum-0x28924df4.md) |
+| 0 | 778 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-18 | [earners/ethereum-0x2a246c8e.md](earners/ethereum-0x2a246c8e.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x31bc6cb6.md](earners/ethereum-0x31bc6cb6.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x331d9a04.md](earners/ethereum-0x331d9a04.md) |
+| 0 | 2 | ethereum | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-18 | [earners/ethereum-0x3f7e751c.md](earners/ethereum-0x3f7e751c.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x477cac2f.md](earners/ethereum-0x477cac2f.md) |
+| 0 | 2530 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-18 | [earners/ethereum-0x49406f6d.md](earners/ethereum-0x49406f6d.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x50bf9347.md](earners/ethereum-0x50bf9347.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x50dcb3f5.md](earners/ethereum-0x50dcb3f5.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x536f65eb.md](earners/ethereum-0x536f65eb.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x5699a79a.md](earners/ethereum-0x5699a79a.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x56fc0708.md](earners/ethereum-0x56fc0708.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x58a49701.md](earners/ethereum-0x58a49701.md) |
+| 0 | 768 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-18 | [earners/ethereum-0x5c359348.md](earners/ethereum-0x5c359348.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x5c4b1c03.md](earners/ethereum-0x5c4b1c03.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x5deec5fe.md](earners/ethereum-0x5deec5fe.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x5e837be4.md](earners/ethereum-0x5e837be4.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x5eb81de9.md](earners/ethereum-0x5eb81de9.md) |
+| 0 | 537 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-18 | [earners/ethereum-0x62cef545.md](earners/ethereum-0x62cef545.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x66c6778d.md](earners/ethereum-0x66c6778d.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x6de94789.md](earners/ethereum-0x6de94789.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x7194f393.md](earners/ethereum-0x7194f393.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x78f2f659.md](earners/ethereum-0x78f2f659.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x7aa20d3e.md](earners/ethereum-0x7aa20d3e.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x7b3b50de.md](earners/ethereum-0x7b3b50de.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x8105f8af.md](earners/ethereum-0x8105f8af.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x867bdc57.md](earners/ethereum-0x867bdc57.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0x9a01c337.md](earners/ethereum-0x9a01c337.md) |
+| 0 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-18 | [earners/ethereum-0x9c8812d8.md](earners/ethereum-0x9c8812d8.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xa136cf96.md](earners/ethereum-0xa136cf96.md) |
+| 0 | 1 | ethereum | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-18 | [earners/ethereum-0xa756bfcb.md](earners/ethereum-0xa756bfcb.md) |
+| 0 | 1654 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-18 | [earners/ethereum-0xa7842153.md](earners/ethereum-0xa7842153.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xac28eb28.md](earners/ethereum-0xac28eb28.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xbb9e3400.md](earners/ethereum-0xbb9e3400.md) |
+| 0 | 973 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-18 | [earners/ethereum-0xbee162fa.md](earners/ethereum-0xbee162fa.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xbf3cb4ad.md](earners/ethereum-0xbf3cb4ad.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xc3334a05.md](earners/ethereum-0xc3334a05.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xc337f005.md](earners/ethereum-0xc337f005.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xc3ab4b97.md](earners/ethereum-0xc3ab4b97.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xdc0d3715.md](earners/ethereum-0xdc0d3715.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xdd087f82.md](earners/ethereum-0xdd087f82.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xde6faa89.md](earners/ethereum-0xde6faa89.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xe0a5c287.md](earners/ethereum-0xe0a5c287.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xe49bcc0c.md](earners/ethereum-0xe49bcc0c.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xe9637f28.md](earners/ethereum-0xe9637f28.md) |
+| 0 | 1 | ethereum | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-18 | [earners/ethereum-0xeb08144e.md](earners/ethereum-0xeb08144e.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xebedc8e9.md](earners/ethereum-0xebedc8e9.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xeefa4e26.md](earners/ethereum-0xeefa4e26.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xfad18529.md](earners/ethereum-0xfad18529.md) |
+| 0 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ethereum-0xff83d6e3.md](earners/ethereum-0xff83d6e3.md) |
+| 0 | 1 | fantom | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/fantom-0x0b031290.md](earners/fantom-0x0b031290.md) |
+| 0 | 1 | fantom | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/fantom-0x0c9efac2.md](earners/fantom-0x0c9efac2.md) |
+| 0 | 1 | fantom | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/fantom-0x0dc2c93d.md](earners/fantom-0x0dc2c93d.md) |
+| 0 | 1 | fantom | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/fantom-0x0ff9f59d.md](earners/fantom-0x0ff9f59d.md) |
+| 0 | 1 | fantom | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/fantom-0x1334db15.md](earners/fantom-0x1334db15.md) |
+| 0 | 1 | fantom | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/fantom-0x19dd53ad.md](earners/fantom-0x19dd53ad.md) |
+| 0 | 1 | fantom | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-18 | [earners/fantom-0x283e9e8c.md](earners/fantom-0x283e9e8c.md) |
+| 0 | 0 | fantom | DEX Swap (Swap ログ) selector 0x00002cc4（送… | 2026-12-18 | [earners/fantom-0x95965c7e.md](earners/fantom-0x95965c7e.md) |
+| 0 | 2 | fantom | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/fantom-0xecea5bfd.md](earners/fantom-0xecea5bfd.md) |
+| 0 | 50 | fantom | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-18 | [earners/fantom-0xefac9403.md](earners/fantom-0xefac9403.md) |
+| 0 | 3 | filecoin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/filecoin-0x581a9a11.md](earners/filecoin-0x581a9a11.md) |
+| 0 | 1 | filecoin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/filecoin-0x59be8215.md](earners/filecoin-0x59be8215.md) |
+| 0 | 2 | filecoin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/filecoin-0xa4728a29.md](earners/filecoin-0xa4728a29.md) |
+| 0 | 7 | filecoin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/filecoin-0xff000000.md](earners/filecoin-0xff000000.md) |
+| 0 | 1 | flow-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/flow-mainnet-0xae75b438.md](earners/flow-mainnet-0xae75b438.md) |
+| 0 | 1 | flr | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/flr-0x4cd934be.md](earners/flr-0x4cd934be.md) |
+| 0 | 3 | flr | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/flr-0x9accf03b.md](earners/flr-0x9accf03b.md) |
+| 0 | 1 | flr | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/flr-0xb4e98d59.md](earners/flr-0xb4e98d59.md) |
+| 0 | 2 | frax | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/frax-0x2e8d0cc9.md](earners/frax-0x2e8d0cc9.md) |
+| 0 | 3 | frax | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/frax-0xca585e09.md](earners/frax-0xca585e09.md) |
+| 0 | 3 | frax | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/frax-0xe5052828.md](earners/frax-0xe5052828.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x000d114a.md](earners/gnosis-0x000d114a.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x072378fc.md](earners/gnosis-0x072378fc.md) |
+| 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/gnosis-0x0ca1c32b.md](earners/gnosis-0x0ca1c32b.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x0f7a5b05.md](earners/gnosis-0x0f7a5b05.md) |
+| 0 | 8 | gnosis | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/gnosis-0x11c30401.md](earners/gnosis-0x11c30401.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x19a93df3.md](earners/gnosis-0x19a93df3.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x1a992799.md](earners/gnosis-0x1a992799.md) |
+| 0 | 8 | gnosis | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/gnosis-0x22d525a5.md](earners/gnosis-0x22d525a5.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x277e0928.md](earners/gnosis-0x277e0928.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x28ac379a.md](earners/gnosis-0x28ac379a.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x2a833e0c.md](earners/gnosis-0x2a833e0c.md) |
+| 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/gnosis-0x2d3c3cff.md](earners/gnosis-0x2d3c3cff.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x3d6f8b6b.md](earners/gnosis-0x3d6f8b6b.md) |
+| 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/gnosis-0x410dfc52.md](earners/gnosis-0x410dfc52.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x5458d464.md](earners/gnosis-0x5458d464.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x661c83f3.md](earners/gnosis-0x661c83f3.md) |
+| 0 | 8 | gnosis | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/gnosis-0x6687a25e.md](earners/gnosis-0x6687a25e.md) |
+| 0 | 2 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/gnosis-0x69495735.md](earners/gnosis-0x69495735.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x809b3e11.md](earners/gnosis-0x809b3e11.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x81106d2b.md](earners/gnosis-0x81106d2b.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x85c9d985.md](earners/gnosis-0x85c9d985.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x85dfb929.md](earners/gnosis-0x85dfb929.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x8ee64c6d.md](earners/gnosis-0x8ee64c6d.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0x972cdf53.md](earners/gnosis-0x972cdf53.md) |
+| 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/gnosis-0x9844017c.md](earners/gnosis-0x9844017c.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xa0f1adcd.md](earners/gnosis-0xa0f1adcd.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xab459b64.md](earners/gnosis-0xab459b64.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xb350cca9.md](earners/gnosis-0xb350cca9.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xb672ef11.md](earners/gnosis-0xb672ef11.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xbce31f3d.md](earners/gnosis-0xbce31f3d.md) |
+| 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/gnosis-0xbd9e8353.md](earners/gnosis-0xbd9e8353.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xc20eb0a8.md](earners/gnosis-0xc20eb0a8.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xc41dc2c0.md](earners/gnosis-0xc41dc2c0.md) |
+| 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/gnosis-0xcca235c3.md](earners/gnosis-0xcca235c3.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xd1ca09cd.md](earners/gnosis-0xd1ca09cd.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xd4229b73.md](earners/gnosis-0xd4229b73.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xdbd98ba7.md](earners/gnosis-0xdbd98ba7.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xde5cfe7d.md](earners/gnosis-0xde5cfe7d.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xdf671d7c.md](earners/gnosis-0xdf671d7c.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xe341badb.md](earners/gnosis-0xe341badb.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xe5c7c128.md](earners/gnosis-0xe5c7c128.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xe84103cf.md](earners/gnosis-0xe84103cf.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xe8877025.md](earners/gnosis-0xe8877025.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xec397644.md](earners/gnosis-0xec397644.md) |
+| 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/gnosis-0xf077e7d2.md](earners/gnosis-0xf077e7d2.md) |
+| 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/gnosis-0xfa5d3f85.md](earners/gnosis-0xfa5d3f85.md) |
+| 0 | 6 | hdx | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hdx-0x73796e74.md](earners/hdx-0x73796e74.md) |
+| 0 | 1 | hela | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hela-0x1526a70c.md](earners/hela-0x1526a70c.md) |
+| 0 | 1 | hela | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hela-0x3556bae8.md](earners/hela-0x3556bae8.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x1111d340.md](earners/hemi-0x1111d340.md) |
+| 0 | 2 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x13ece8c9.md](earners/hemi-0x13ece8c9.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x400560d4.md](earners/hemi-0x400560d4.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x7e093ba1.md](earners/hemi-0x7e093ba1.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x8a8afe1a.md](earners/hemi-0x8a8afe1a.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x929c43c8.md](earners/hemi-0x929c43c8.md) |
+| 0 | 2 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x97c3f474.md](earners/hemi-0x97c3f474.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0x9b2af393.md](earners/hemi-0x9b2af393.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0xa4728a29.md](earners/hemi-0xa4728a29.md) |
+| 0 | 2 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0xae75b438.md](earners/hemi-0xae75b438.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0xb9c9c245.md](earners/hemi-0xb9c9c245.md) |
+| 0 | 1 | hemi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hemi-0xf3185e4d.md](earners/hemi-0xf3185e4d.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0x18e2248c.md](earners/hyperevm-0x18e2248c.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0x46576ea5.md](earners/hyperevm-0x46576ea5.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0x4a55dd4a.md](earners/hyperevm-0x4a55dd4a.md) |
+| 0 | 4 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0x7ad21a37.md](earners/hyperevm-0x7ad21a37.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0x8a2940b1.md](earners/hyperevm-0x8a2940b1.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0x9e08da54.md](earners/hyperevm-0x9e08da54.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0xc7f9a7d7.md](earners/hyperevm-0xc7f9a7d7.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0xcedbf3a7.md](earners/hyperevm-0xcedbf3a7.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0xffff51be.md](earners/hyperevm-0xffff51be.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0xffff5c44.md](earners/hyperevm-0xffff5c44.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0xfffff97b.md](earners/hyperevm-0xfffff97b.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0xffffff7e.md](earners/hyperevm-0xffffff7e.md) |
+| 0 | 1 | hyperevm | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperevm-0xffffffff.md](earners/hyperevm-0xffffffff.md) |
+| 0 | 1 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0x19743ae4.md](earners/hyperliquid-0x19743ae4.md) |
+| 0 | 1 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0x29b0145d.md](earners/hyperliquid-0x29b0145d.md) |
+| 0 | 1 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0x7e940199.md](earners/hyperliquid-0x7e940199.md) |
+| 0 | 2 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0xc875f227.md](earners/hyperliquid-0xc875f227.md) |
+| 0 | 1 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0xf15f19fe.md](earners/hyperliquid-0xf15f19fe.md) |
+| 0 | 1 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0xf327ae8d.md](earners/hyperliquid-0xf327ae8d.md) |
+| 0 | 1 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0xf366a3be.md](earners/hyperliquid-0xf366a3be.md) |
+| 0 | 2 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0xf78916cf.md](earners/hyperliquid-0xf78916cf.md) |
+| 0 | 2 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/hyperliquid-0xfffbabe8.md](earners/hyperliquid-0xfffbabe8.md) |
+| 0 | 3 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0x1e3073a1.md](earners/ink-0x1e3073a1.md) |
+| 0 | 1 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0x2264d48a.md](earners/ink-0x2264d48a.md) |
+| 0 | 1 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0x25658458.md](earners/ink-0x25658458.md) |
+| 0 | 1 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0x2efc4931.md](earners/ink-0x2efc4931.md) |
+| 0 | 1 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0x38ab43d5.md](earners/ink-0x38ab43d5.md) |
+| 0 | 1 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0x63f16416.md](earners/ink-0x63f16416.md) |
+| 0 | 1 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0x72a2fccd.md](earners/ink-0x72a2fccd.md) |
+| 0 | 1 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0x7fd9b072.md](earners/ink-0x7fd9b072.md) |
+| 0 | 1 | ink | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ink-0xdeaddead.md](earners/ink-0xdeaddead.md) |
+| 0 | 4 | kaia-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kaia-mainnet-0xb32c8a68.md](earners/kaia-mainnet-0xb32c8a68.md) |
+| 0 | 2 | katana | bridge mint 直後の同一 tx 内 DEX Swap（薄いプールで売っ… | 2026-12-18 | [earners/katana-0xb143f6ca.md](earners/katana-0xb143f6ca.md) |
+| 0 | 2 | kub | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kub-0x000c66dc.md](earners/kub-0x000c66dc.md) |
+| 0 | 1 | kub | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kub-0x3b12fff1.md](earners/kub-0x3b12fff1.md) |
+| 0 | 2 | kub | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kub-0x65a40c36.md](earners/kub-0x65a40c36.md) |
+| 0 | 1 | kub | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kub-0x89877fc9.md](earners/kub-0x89877fc9.md) |
+| 0 | 1 | kub | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kub-0xdb5fe5d8.md](earners/kub-0xdb5fe5d8.md) |
+| 0 | 2 | kub | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kub-0xdbafcd1c.md](earners/kub-0xdbafcd1c.md) |
+| 0 | 2 | kub | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kub-0xe2f20d11.md](earners/kub-0xe2f20d11.md) |
+| 0 | 1 | kub | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/kub-0xea5cf59e.md](earners/kub-0xea5cf59e.md) |
+| 0 | 1 | linea | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/linea-0x3c7cf4a9.md](earners/linea-0x3c7cf4a9.md) |
+| 0 | 1 | linea | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/linea-0x4503923a.md](earners/linea-0x4503923a.md) |
+| 0 | 1 | linea | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/linea-0x82d3acdf.md](earners/linea-0x82d3acdf.md) |
+| 0 | 2 | linea | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/linea-0x8e35ee64.md](earners/linea-0x8e35ee64.md) |
+| 0 | 3 | linea | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/linea-0x954df929.md](earners/linea-0x954df929.md) |
+| 0 | 1 | linea | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/linea-0xce14ea59.md](earners/linea-0xce14ea59.md) |
+| 0 | 1 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/manta-0x0a8577eb.md](earners/manta-0x0a8577eb.md) |
+| 0 | 1 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/manta-0x12cc433a.md](earners/manta-0x12cc433a.md) |
+| 0 | 4 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/manta-0x3861a792.md](earners/manta-0x3861a792.md) |
+| 0 | 1 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/manta-0x56080559.md](earners/manta-0x56080559.md) |
+| 0 | 1 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/manta-0x68298bf5.md](earners/manta-0x68298bf5.md) |
+| 0 | 2 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/manta-0xb03c70b6.md](earners/manta-0xb03c70b6.md) |
+| 0 | 1 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/mantle-0x5597ff7f.md](earners/mantle-0x5597ff7f.md) |
+| 0 | 43 | mantle | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-18 | [earners/mantle-0x590b48c1.md](earners/mantle-0x590b48c1.md) |
+| 0 | 229 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/mantle-0x71e0ea4c.md](earners/mantle-0x71e0ea4c.md) |
+| 0 | 1 | mantle | bridged-asset lag swap（ずれプール 0xefc38c1b0… | 2026-12-18 | [earners/mantle-0x7ab9aac7.md](earners/mantle-0x7ab9aac7.md) |
+| 0 | 1 | mantle | bridged-asset lag swap（ずれプール 0xefc38c1b0… | 2026-12-18 | [earners/mantle-0x99bb2996.md](earners/mantle-0x99bb2996.md) |
+| 0 | 1 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-18 | [earners/mantle-0xb4ac05ed.md](earners/mantle-0xb4ac05ed.md) |
+| 0 | 1 | mantle | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/mantle-0xd8169f09.md](earners/mantle-0xd8169f09.md) |
+| 0 | 8 | mantle | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/mantle-0xdeaddead.md](earners/mantle-0xdeaddead.md) |
+| 0 | 43 | mantle | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-18 | [earners/mantle-0xdf4eeb1d.md](earners/mantle-0xdf4eeb1d.md) |
+| 0 | 1 | mantle | bridged-asset lag swap（ずれプール 0xefc38c1b0… | 2026-12-18 | [earners/mantle-0xe20476cf.md](earners/mantle-0xe20476cf.md) |
+| 0 | 43 | mantle | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-18 | [earners/mantle-0xefd516e9.md](earners/mantle-0xefd516e9.md) |
+| 0 | 1 | mantle | bridged-asset lag swap（ずれプール 0xefc38c1b0… | 2026-12-18 | [earners/mantle-0xf5f3ef37.md](earners/mantle-0xf5f3ef37.md) |
+| 0 | 1 | metis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/metis-0x256efafe.md](earners/metis-0x256efafe.md) |
+| 0 | 3 | metis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/metis-0x400560d4.md](earners/metis-0x400560d4.md) |
+| 0 | 3 | metis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/metis-0x68298bf5.md](earners/metis-0x68298bf5.md) |
+| 0 | 1 | metis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/metis-0x7e093ba1.md](earners/metis-0x7e093ba1.md) |
+| 0 | 1 | metis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/metis-0xc850b351.md](earners/metis-0xc850b351.md) |
+| 0 | 29 | metis | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-18 | [earners/metis-0xfe836081.md](earners/metis-0xfe836081.md) |
+| 0 | 1 | mode | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/mode-0xa79c12bc.md](earners/mode-0xa79c12bc.md) |
+| 0 | 1 | mode | 清算(LiquidationCall/LiquidateBorrow)を繰り返す… | 2026-12-18 | [earners/mode-0xac775f18.md](earners/mode-0xac775f18.md) |
+| 0 | 1 | monad | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/monad-0x50ba92cf.md](earners/monad-0x50ba92cf.md) |
+| 0 | 1 | monad | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/monad-0x9486c0f4.md](earners/monad-0x9486c0f4.md) |
+| 0 | 1 | monad | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/monad-0xb42f812a.md](earners/monad-0xb42f812a.md) |
+| 0 | 1 | morph | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/morph-0xc5f6fe56.md](earners/morph-0xc5f6fe56.md) |
+| 0 | 1 | obnb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/obnb-0x237f2f85.md](earners/obnb-0x237f2f85.md) |
+| 0 | 1 | obnb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/obnb-0x40abd145.md](earners/obnb-0x40abd145.md) |
+| 0 | 1 | obnb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/obnb-0x7b05c487.md](earners/obnb-0x7b05c487.md) |
+| 0 | 1 | obnb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/obnb-0xbedfab63.md](earners/obnb-0xbedfab63.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x006e1d61.md](earners/okb-0x006e1d61.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x05a649fc.md](earners/okb-0x05a649fc.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x0ecd4d40.md](earners/okb-0x0ecd4d40.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x1521912e.md](earners/okb-0x1521912e.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x59e1ec31.md](earners/okb-0x59e1ec31.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x59fa69b0.md](earners/okb-0x59fa69b0.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x64717a72.md](earners/okb-0x64717a72.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x8d5097c6.md](earners/okb-0x8d5097c6.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x8dc06cfb.md](earners/okb-0x8dc06cfb.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x8fa2ce83.md](earners/okb-0x8fa2ce83.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0x9ad0261b.md](earners/okb-0x9ad0261b.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xb5f23146.md](earners/okb-0xb5f23146.md) |
+| 0 | 3 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xb747a8d8.md](earners/okb-0xb747a8d8.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xbc800ca9.md](earners/okb-0xbc800ca9.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xc030cb55.md](earners/okb-0xc030cb55.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xe02e758f.md](earners/okb-0xe02e758f.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xf04106c1.md](earners/okb-0xf04106c1.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xf2f1bd59.md](earners/okb-0xf2f1bd59.md) |
+| 0 | 2 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xf62ac9dd.md](earners/okb-0xf62ac9dd.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xf8e3e18f.md](earners/okb-0xf8e3e18f.md) |
+| 0 | 1 | okb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/okb-0xfa9960c3.md](earners/okb-0xfa9960c3.md) |
+| 0 | 1 | opbnb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/opbnb-0x471b5b83.md](earners/opbnb-0x471b5b83.md) |
+| 0 | 1 | opbnb | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/opbnb-0x692067d6.md](earners/opbnb-0x692067d6.md) |
+| 0 | 24 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x05c6516a.md](earners/optimism-0x05c6516a.md) |
+| 0 | 24 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x0771483e.md](earners/optimism-0x0771483e.md) |
+| 0 | 43 | optimism | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/optimism-0x07cdd347.md](earners/optimism-0x07cdd347.md) |
+| 0 | 24 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x098a08eb.md](earners/optimism-0x098a08eb.md) |
+| 0 | 0 | optimism | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/optimism-0x1b9e309f.md](earners/optimism-0x1b9e309f.md) |
+| 0 | 24 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x1d1143f9.md](earners/optimism-0x1d1143f9.md) |
+| 0 | 0 | optimism | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/optimism-0x3ffd19a5.md](earners/optimism-0x3ffd19a5.md) |
+| 0 | 0 | optimism | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/optimism-0x4116ce84.md](earners/optimism-0x4116ce84.md) |
+| 0 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0x46f4aebd.md](earners/optimism-0x46f4aebd.md) |
+| 0 | 108 | optimism | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/optimism-0x49bbf067.md](earners/optimism-0x49bbf067.md) |
+| 0 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0x4c1c289d.md](earners/optimism-0x4c1c289d.md) |
+| 0 | 2 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0x574214d3.md](earners/optimism-0x574214d3.md) |
+| 0 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0x57831233.md](earners/optimism-0x57831233.md) |
+| 0 | 3 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0x581a9a11.md](earners/optimism-0x581a9a11.md) |
+| 0 | 24 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0x59182b26.md](earners/optimism-0x59182b26.md) |
+| 0 | 2 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0x5aab0956.md](earners/optimism-0x5aab0956.md) |
+| 0 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0x7bc42ae6.md](earners/optimism-0x7bc42ae6.md) |
+| 0 | 3 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0x84792c2a.md](earners/optimism-0x84792c2a.md) |
+| 0 | 24 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xa2015d9c.md](earners/optimism-0xa2015d9c.md) |
+| 0 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0xa40833c4.md](earners/optimism-0xa40833c4.md) |
+| 0 | 2 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-18 | [earners/optimism-0xa79c12bc.md](earners/optimism-0xa79c12bc.md) |
+| 0 | 0 | optimism | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/optimism-0xaa46890d.md](earners/optimism-0xaa46890d.md) |
+| 0 | 2 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0xaa634d95.md](earners/optimism-0xaa634d95.md) |
+| 0 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0xabfc581f.md](earners/optimism-0xabfc581f.md) |
+| 0 | 0 | optimism | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/optimism-0xb6679df6.md](earners/optimism-0xb6679df6.md) |
+| 0 | 22 | optimism | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/optimism-0xccfafeb0.md](earners/optimism-0xccfafeb0.md) |
+| 0 | 22 | optimism | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-18 | [earners/optimism-0xcfbef4eb.md](earners/optimism-0xcfbef4eb.md) |
+| 0 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0xddd2cc3e.md](earners/optimism-0xddd2cc3e.md) |
+| 0 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0xe48ff58d.md](earners/optimism-0xe48ff58d.md) |
+| 0 | 24 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-18 | [earners/optimism-0xec1423b0.md](earners/optimism-0xec1423b0.md) |
+| 0 | 1 | optimism | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/optimism-0xefa8da93.md](earners/optimism-0xefa8da93.md) |
+| 0 | 0 | optimism | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/optimism-0xf7463e73.md](earners/optimism-0xf7463e73.md) |
+| 0 | 1 | pharos | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pharos-0xc5f6fe56.md](earners/pharos-0xc5f6fe56.md) |
+| 0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x170e5a9c.md](earners/plasma-0x170e5a9c.md) |
+| 0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x3f4e1602.md](earners/plasma-0x3f4e1602.md) |
+| 0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x46565eed.md](earners/plasma-0x46565eed.md) |
+| 0 | 2 | plasma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/plasma-0x87f4414f.md](earners/plasma-0x87f4414f.md) |
+| 0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x91f658d9.md](earners/plasma-0x91f658d9.md) |
+| 0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0x94860c01.md](earners/plasma-0x94860c01.md) |
+| 0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xda319804.md](earners/plasma-0xda319804.md) |
+| 0 | 0 | plasma | thin-pool backrun: 同一ブロック内で同じプールに逆方向の Sw… | 2026-12-18 | [earners/plasma-0xe47eff3f.md](earners/plasma-0xe47eff3f.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x085ed4c1.md](earners/pls-0x085ed4c1.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x0dbefa01.md](earners/pls-0x0dbefa01.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x22d4d7a7.md](earners/pls-0x22d4d7a7.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x33036179.md](earners/pls-0x33036179.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x63db8d73.md](earners/pls-0x63db8d73.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x64953f16.md](earners/pls-0x64953f16.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x67e8bd55.md](earners/pls-0x67e8bd55.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x6c4e1693.md](earners/pls-0x6c4e1693.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0x6dcc1373.md](earners/pls-0x6dcc1373.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0xaac11979.md](earners/pls-0xaac11979.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0xab38e37b.md](earners/pls-0xab38e37b.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0xb77fac45.md](earners/pls-0xb77fac45.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0xba57a1e5.md](earners/pls-0xba57a1e5.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0xc0f457ec.md](earners/pls-0xc0f457ec.md) |
+| 0 | 1 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0xe43dad08.md](earners/pls-0xe43dad08.md) |
+| 0 | 2 | pls | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pls-0xf4fe5ffa.md](earners/pls-0xf4fe5ffa.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x00001111.md](earners/polygon-0x00001111.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x02403a29.md](earners/polygon-0x02403a29.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x03592c6f.md](earners/polygon-0x03592c6f.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x036d29cc.md](earners/polygon-0x036d29cc.md) |
+| 0 | 300 | polygon | selector 0x765e827f | 2026-12-18 | [earners/polygon-0x0392b4cc.md](earners/polygon-0x0392b4cc.md) |
+| 0 | 750 | polygon | selector 0xa9059cbb（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0x0a29c25c.md](earners/polygon-0x0a29c25c.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x0ac384b3.md](earners/polygon-0x0ac384b3.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x0f6b8b4b.md](earners/polygon-0x0f6b8b4b.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x145714b8.md](earners/polygon-0x145714b8.md) |
+| 0 | 300 | polygon | selector 0xc4192b6e | 2026-12-18 | [earners/polygon-0x1a33b1c9.md](earners/polygon-0x1a33b1c9.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x1a94187f.md](earners/polygon-0x1a94187f.md) |
+| 0 | 700 | polygon | selector 0xd96ee754（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0x1eecd110.md](earners/polygon-0x1eecd110.md) |
+| 0 | 600 | polygon | selector 0xa9059cbb（from と to を区別。receip… | 2026-12-18 | [earners/polygon-0x28174b3f.md](earners/polygon-0x28174b3f.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x297d1c40.md](earners/polygon-0x297d1c40.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x299216e6.md](earners/polygon-0x299216e6.md) |
+| 0 | 650 | polygon | selector 0x0f75e81f | 2026-12-18 | [earners/polygon-0x2bd1b06d.md](earners/polygon-0x2bd1b06d.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x2c2f2edd.md](earners/polygon-0x2c2f2edd.md) |
+| 0 | 300 | polygon | selector 0x3161b7f6 | 2026-12-18 | [earners/polygon-0x339d413c.md](earners/polygon-0x339d413c.md) |
+| 0 | 300 | polygon | selector 0x4a502f39 | 2026-12-18 | [earners/polygon-0x33b12dd7.md](earners/polygon-0x33b12dd7.md) |
+| 0 | 400 | polygon | selector 0xa9059cbb（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0x343d752b.md](earners/polygon-0x343d752b.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x355494eb.md](earners/polygon-0x355494eb.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x356182ae.md](earners/polygon-0x356182ae.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x36370d35.md](earners/polygon-0x36370d35.md) |
+| 0 | 120 | polygon | selector 0xa9059cbb（from と to を区別。receip… | 2026-12-18 | [earners/polygon-0x3964d9ac.md](earners/polygon-0x3964d9ac.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x3b5b1f7a.md](earners/polygon-0x3b5b1f7a.md) |
+| 0 | 700 | polygon | selector 0x0f75e81f | 2026-12-18 | [earners/polygon-0x405ddc81.md](earners/polygon-0x405ddc81.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x42f404c0.md](earners/polygon-0x42f404c0.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x435e777a.md](earners/polygon-0x435e777a.md) |
+| 0 | 700 | polygon | selector 0x0f75e81f | 2026-12-18 | [earners/polygon-0x44d0229d.md](earners/polygon-0x44d0229d.md) |
+| 0 | 350 | polygon | selector 0xc68d7b98 | 2026-12-18 | [earners/polygon-0x4824d7e0.md](earners/polygon-0x4824d7e0.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x48eab9d2.md](earners/polygon-0x48eab9d2.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x4a0451bf.md](earners/polygon-0x4a0451bf.md) |
+| 0 | 800 | polygon | selector 0xa9059cbb（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0x4a673851.md](earners/polygon-0x4a673851.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x4b4459ff.md](earners/polygon-0x4b4459ff.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x4c6f6335.md](earners/polygon-0x4c6f6335.md) |
+| 0 | 400 | polygon | selector 0x8ff7337e | 2026-12-18 | [earners/polygon-0x4c74c361.md](earners/polygon-0x4c74c361.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x54517740.md](earners/polygon-0x54517740.md) |
+| 0 | 400 | polygon | selector 0x（Polygon の全取引の流し見で反復検出） | 2026-12-18 | [earners/polygon-0x5642fe20.md](earners/polygon-0x5642fe20.md) |
+| 0 | 300 | polygon | selector 0xc4192b6e | 2026-12-18 | [earners/polygon-0x5782107d.md](earners/polygon-0x5782107d.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x583946e2.md](earners/polygon-0x583946e2.md) |
+| 0 | 450 | polygon | selector 0xe6287728 | 2026-12-18 | [earners/polygon-0x5a60e711.md](earners/polygon-0x5a60e711.md) |
+| 0 | 700 | polygon | selector 0x0f75e81f | 2026-12-18 | [earners/polygon-0x5a7bd84f.md](earners/polygon-0x5a7bd84f.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x5c28925e.md](earners/polygon-0x5c28925e.md) |
+| 0 | 750 | polygon | selector 0xa9059cbb（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0x5c68bbb3.md](earners/polygon-0x5c68bbb3.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x5f51786a.md](earners/polygon-0x5f51786a.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x601597f6.md](earners/polygon-0x601597f6.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x61312cad.md](earners/polygon-0x61312cad.md) |
+| 0 | 450 | polygon | selector 0x765e827f | 2026-12-18 | [earners/polygon-0x657eecaf.md](earners/polygon-0x657eecaf.md) |
+| 0 | 4 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/polygon-0x6872b663.md](earners/polygon-0x6872b663.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x68800c85.md](earners/polygon-0x68800c85.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x6a82a84f.md](earners/polygon-0x6a82a84f.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x6ae068bc.md](earners/polygon-0x6ae068bc.md) |
+| 0 | 180 | polygon | selector 0xa9059cbb（from と to を区別。receip… | 2026-12-18 | [earners/polygon-0x6dd23e95.md](earners/polygon-0x6dd23e95.md) |
+| 0 | 100 | polygon | selector 0x405cec67 | 2026-12-18 | [earners/polygon-0x6f87c9d5.md](earners/polygon-0x6f87c9d5.md) |
+| 0 | 0 | polygon | bridged-asset-lag swap（selector 0x14d08f… | 2026-12-18 | [earners/polygon-0x723dec2c.md](earners/polygon-0x723dec2c.md) |
+| 0 | 2 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x7387f232.md](earners/polygon-0x7387f232.md) |
+| 0 | 6 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/polygon-0x7485cc77.md](earners/polygon-0x7485cc77.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x7598c1dd.md](earners/polygon-0x7598c1dd.md) |
+| 0 | 1000 | polygon | selector 0xa9059cbb（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0x762ac916.md](earners/polygon-0x762ac916.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x7a650a48.md](earners/polygon-0x7a650a48.md) |
+| 0 | 100 | polygon | selector 0x6fadcf72 | 2026-12-18 | [earners/polygon-0x7ba865f7.md](earners/polygon-0x7ba865f7.md) |
+| 0 | 100 | polygon | selector 0x6fadcf72 | 2026-12-18 | [earners/polygon-0x7bf377f6.md](earners/polygon-0x7bf377f6.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x8020381f.md](earners/polygon-0x8020381f.md) |
+| 0 | 250 | polygon | selector 0x6fadcf72 | 2026-12-18 | [earners/polygon-0x84a611b7.md](earners/polygon-0x84a611b7.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x853d380a.md](earners/polygon-0x853d380a.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x86b7d05b.md](earners/polygon-0x86b7d05b.md) |
+| 0 | 450 | polygon | selector 0x48d9f01e | 2026-12-18 | [earners/polygon-0x8726555b.md](earners/polygon-0x8726555b.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x8b7e597e.md](earners/polygon-0x8b7e597e.md) |
+| 0 | 400 | polygon | selector 0x8ff7337e | 2026-12-18 | [earners/polygon-0x8b96b29e.md](earners/polygon-0x8b96b29e.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x8cfcec77.md](earners/polygon-0x8cfcec77.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x8e0e10e5.md](earners/polygon-0x8e0e10e5.md) |
+| 0 | 100 | polygon | selector 0x6fadcf72 | 2026-12-18 | [earners/polygon-0x8ed47843.md](earners/polygon-0x8ed47843.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x90d7cc9c.md](earners/polygon-0x90d7cc9c.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x920581c8.md](earners/polygon-0x920581c8.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x92399aca.md](earners/polygon-0x92399aca.md) |
+| 0 | 600 | polygon | selector 0x1f7fdffa | 2026-12-18 | [earners/polygon-0x924c7387.md](earners/polygon-0x924c7387.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x9537d003.md](earners/polygon-0x9537d003.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x99e5ee40.md](earners/polygon-0x99e5ee40.md) |
+| 0 | 350 | polygon | selector 0xc68d7b98 | 2026-12-18 | [earners/polygon-0x9ad7bcac.md](earners/polygon-0x9ad7bcac.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0x9fef7a3f.md](earners/polygon-0x9fef7a3f.md) |
+| 0 | 400 | polygon | selector 0x6fadcf72 | 2026-12-18 | [earners/polygon-0xa1ab1c84.md](earners/polygon-0xa1ab1c84.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xa30b1b59.md](earners/polygon-0xa30b1b59.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xa36204f4.md](earners/polygon-0xa36204f4.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xa41aa47a.md](earners/polygon-0xa41aa47a.md) |
+| 0 | 300 | polygon | selector 0x4c6946b8 | 2026-12-18 | [earners/polygon-0xa6bf9adf.md](earners/polygon-0xa6bf9adf.md) |
+| 0 | 0 | polygon | legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）… | 2026-12-18 | [earners/polygon-0xa7b0609c.md](earners/polygon-0xa7b0609c.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xaaa33331.md](earners/polygon-0xaaa33331.md) |
+| 0 | 700 | polygon | selector 0xa9059cbb（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0xae7bf078.md](earners/polygon-0xae7bf078.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xafd5379f.md](earners/polygon-0xafd5379f.md) |
+| 0 | 4 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/polygon-0xb23360cc.md](earners/polygon-0xb23360cc.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xb2e25b7f.md](earners/polygon-0xb2e25b7f.md) |
+| 0 | 2 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xb4b919dd.md](earners/polygon-0xb4b919dd.md) |
+| 0 | 1700 | polygon | selector 0x2f139e4f | 2026-12-18 | [earners/polygon-0xb747a8d8.md](earners/polygon-0xb747a8d8.md) |
+| 0 | 750 | polygon | selector 0x5efd6f04 | 2026-12-18 | [earners/polygon-0xb806cc74.md](earners/polygon-0xb806cc74.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xb9a7f2b5.md](earners/polygon-0xb9a7f2b5.md) |
+| 0 | 400 | polygon | selector 0xc68d7b98 | 2026-12-18 | [earners/polygon-0xb9eac2b0.md](earners/polygon-0xb9eac2b0.md) |
+| 0 | 300 | polygon | selector 0x4c6946b8 | 2026-12-18 | [earners/polygon-0xbf42c19b.md](earners/polygon-0xbf42c19b.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xbffaac51.md](earners/polygon-0xbffaac51.md) |
+| 0 | 450 | polygon | selector 0xc68d7b98（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0xc14cfa2d.md](earners/polygon-0xc14cfa2d.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xc1aa34c9.md](earners/polygon-0xc1aa34c9.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xc290b9bb.md](earners/polygon-0xc290b9bb.md) |
+| 0 | 400 | polygon | selector 0x8ff7337e | 2026-12-18 | [earners/polygon-0xc545fecc.md](earners/polygon-0xc545fecc.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xc6ea6c2f.md](earners/polygon-0xc6ea6c2f.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xc863dc31.md](earners/polygon-0xc863dc31.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xce7c9854.md](earners/polygon-0xce7c9854.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xcf9dfd12.md](earners/polygon-0xcf9dfd12.md) |
+| 0 | 3 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/polygon-0xd3cec4a2.md](earners/polygon-0xd3cec4a2.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xd6301af7.md](earners/polygon-0xd6301af7.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xd9227a7c.md](earners/polygon-0xd9227a7c.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xd96867d8.md](earners/polygon-0xd96867d8.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xdcdb726e.md](earners/polygon-0xdcdb726e.md) |
+| 0 | 1250 | polygon | selector 0xa9059cbb（Polygon の全取引の流し見で反復検… | 2026-12-18 | [earners/polygon-0xddc24d2a.md](earners/polygon-0xddc24d2a.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xe33fb335.md](earners/polygon-0xe33fb335.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xe6315e8e.md](earners/polygon-0xe6315e8e.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xe649a923.md](earners/polygon-0xe649a923.md) |
+| 0 | 100 | polygon | selector 0x6fadcf72 | 2026-12-18 | [earners/polygon-0xe6c27255.md](earners/polygon-0xe6c27255.md) |
+| 0 | 3050 | polygon | selector 0xad8733ca | 2026-12-18 | [earners/polygon-0xe6e7ec8d.md](earners/polygon-0xe6e7ec8d.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xe93a9763.md](earners/polygon-0xe93a9763.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xe9c14bee.md](earners/polygon-0xe9c14bee.md) |
+| 0 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xeb43e914.md](earners/polygon-0xeb43e914.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xec5c6652.md](earners/polygon-0xec5c6652.md) |
+| 0 | 100 | polygon | selector 0x4c6946b8 | 2026-12-18 | [earners/polygon-0xef5a2992.md](earners/polygon-0xef5a2992.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xf2ff35b6.md](earners/polygon-0xf2ff35b6.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xf67b664a.md](earners/polygon-0xf67b664a.md) |
+| 0 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-18 | [earners/polygon-0xfbb0ccf3.md](earners/polygon-0xfbb0ccf3.md) |
+| 0 | 2 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0x1aa18a6c.md](earners/pulsechain-0x1aa18a6c.md) |
+| 0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0x5065af8c.md](earners/pulsechain-0x5065af8c.md) |
+| 0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0x57ede935.md](earners/pulsechain-0x57ede935.md) |
+| 0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0x69d983ef.md](earners/pulsechain-0x69d983ef.md) |
+| 0 | 8 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0xa56ae371.md](earners/pulsechain-0xa56ae371.md) |
+| 0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0xb1c9b8d6.md](earners/pulsechain-0xb1c9b8d6.md) |
+| 0 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0xcb6e4d21.md](earners/pulsechain-0xcb6e4d21.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x07493e0a.md](earners/robinhood-0x07493e0a.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x18652e61.md](earners/robinhood-0x18652e61.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x26d07a33.md](earners/robinhood-0x26d07a33.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x29f7902e.md](earners/robinhood-0x29f7902e.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x3229df63.md](earners/robinhood-0x3229df63.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x354dcb38.md](earners/robinhood-0x354dcb38.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x447ed670.md](earners/robinhood-0x447ed670.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x60afa590.md](earners/robinhood-0x60afa590.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x6467a893.md](earners/robinhood-0x6467a893.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x693cc0d2.md](earners/robinhood-0x693cc0d2.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x7521e08f.md](earners/robinhood-0x7521e08f.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x75b431c2.md](earners/robinhood-0x75b431c2.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x78c0b5ea.md](earners/robinhood-0x78c0b5ea.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x907201cc.md](earners/robinhood-0x907201cc.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x97ba1cc9.md](earners/robinhood-0x97ba1cc9.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x99f23875.md](earners/robinhood-0x99f23875.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0x9e607c6e.md](earners/robinhood-0x9e607c6e.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0xabb2acd3.md](earners/robinhood-0xabb2acd3.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0xae924b5f.md](earners/robinhood-0xae924b5f.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0xb9dbcf73.md](earners/robinhood-0xb9dbcf73.md) |
+| 0 | 1 | robinhood | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/robinhood-0xc2d129a0.md](earners/robinhood-0xc2d129a0.md) |
+| 0 | 1 | ronin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ronin-0x37683cce.md](earners/ronin-0x37683cce.md) |
+| 0 | 1 | ronin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ronin-0x5f12753d.md](earners/ronin-0x5f12753d.md) |
+| 0 | 1 | ronin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ronin-0x791b8996.md](earners/ronin-0x791b8996.md) |
+| 0 | 1 | ronin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ronin-0xc9c5d34d.md](earners/ronin-0xc9c5d34d.md) |
+| 0 | 1 | ronin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ronin-0xe95c03a0.md](earners/ronin-0xe95c03a0.md) |
+| 0 | 1 | ronin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/ronin-0xf8be2fe1.md](earners/ronin-0xf8be2fe1.md) |
+| 0 | 1 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0x00000000.md](earners/rsk-0x00000000.md) |
+| 0 | 1 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0x023b4d82.md](earners/rsk-0x023b4d82.md) |
+| 0 | 1 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0x024acdc6.md](earners/rsk-0x024acdc6.md) |
+| 0 | 1 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0x0e4b3d08.md](earners/rsk-0x0e4b3d08.md) |
+| 0 | 2 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0x339d413c.md](earners/rsk-0x339d413c.md) |
+| 0 | 1 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0x3f7ec3a1.md](earners/rsk-0x3f7ec3a1.md) |
+| 0 | 1 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0xa7d611e9.md](earners/rsk-0xa7d611e9.md) |
+| 0 | 1 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0xf05e75e4.md](earners/rsk-0xf05e75e4.md) |
+| 0 | 1 | rsk | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/rsk-0xfef0d8a0.md](earners/rsk-0xfef0d8a0.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x0000ba13.md](earners/scroll-0x0000ba13.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x02139ab3.md](earners/scroll-0x02139ab3.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x0372b633.md](earners/scroll-0x0372b633.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x0449410e.md](earners/scroll-0x0449410e.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x05c6516a.md](earners/scroll-0x05c6516a.md) |
+| 0 | 144 | scroll | Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlam… | 2026-12-18 | [earners/scroll-0x07de15fc.md](earners/scroll-0x07de15fc.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x07e25397.md](earners/scroll-0x07e25397.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x107cb624.md](earners/scroll-0x107cb624.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x2b93c8aa.md](earners/scroll-0x2b93c8aa.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x358c06a1.md](earners/scroll-0x358c06a1.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x3ee7dd6e.md](earners/scroll-0x3ee7dd6e.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x4eecdb70.md](earners/scroll-0x4eecdb70.md) |
+| 0 | 1 | scroll | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/scroll-0x6efaf57a.md](earners/scroll-0x6efaf57a.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x72145879.md](earners/scroll-0x72145879.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x74eb390c.md](earners/scroll-0x74eb390c.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x7e208e15.md](earners/scroll-0x7e208e15.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x7ecae8a7.md](earners/scroll-0x7ecae8a7.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0x7eea69e7.md](earners/scroll-0x7eea69e7.md) |
+| 0 | 96 | scroll | Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlam… | 2026-12-18 | [earners/scroll-0xacc18e53.md](earners/scroll-0xacc18e53.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xae75b438.md](earners/scroll-0xae75b438.md) |
+| 0 | 1 | scroll | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/scroll-0xb8d682a8.md](earners/scroll-0xb8d682a8.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xb8d90daa.md](earners/scroll-0xb8d90daa.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xc4242174.md](earners/scroll-0xc4242174.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xc5f6fe56.md](earners/scroll-0xc5f6fe56.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xd56d34ac.md](earners/scroll-0xd56d34ac.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xd994be28.md](earners/scroll-0xd994be28.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xdcd0abd3.md](earners/scroll-0xdcd0abd3.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xec87f1df.md](earners/scroll-0xec87f1df.md) |
+| 0 | 1 | scroll | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-18 | [earners/scroll-0xf98a7c56.md](earners/scroll-0xf98a7c56.md) |
+| 0 | 0 | scroll | DEX Swap 送信者（tx.from の ERC20 純増×DefiLlam… | 2026-12-18 | [earners/scroll-0xfb936c52.md](earners/scroll-0xfb936c52.md) |
+| 0 | 1 | sei | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/sei-0x6b15d474.md](earners/sei-0x6b15d474.md) |
+| 0 | 60 | sonic | swap(selector 0xc67fe489) を 0xe4ba08712c… | 2026-12-18 | [earners/sonic-0x0c56d614.md](earners/sonic-0x0c56d614.md) |
+| 0 | 477 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x22c52dd7.md](earners/sonic-0x22c52dd7.md) |
+| 0 | 2 | sonic | bridge mint 直後の同一 tx 内 DEX Swap（薄いプールで売っ… | 2026-12-18 | [earners/sonic-0x3fa0b4ca.md](earners/sonic-0x3fa0b4ca.md) |
+| 0 | 1 | sonic | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/sonic-0x4cd934be.md](earners/sonic-0x4cd934be.md) |
+| 0 | 16 | sonic | swap(selector 0xa026383e) を 0x5543c6176f… | 2026-12-18 | [earners/sonic-0x63b7028a.md](earners/sonic-0x63b7028a.md) |
+| 0 | 1 | sonic | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/sonic-0x655b68e8.md](earners/sonic-0x655b68e8.md) |
+| 0 | 2 | sonic | bridge mint 直後の同一 tx 内 DEX Swap（薄いプールで売っ… | 2026-12-18 | [earners/sonic-0x7878b705.md](earners/sonic-0x7878b705.md) |
+| 0 | 550 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x7c40c792.md](earners/sonic-0x7c40c792.md) |
+| 0 | 550 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0x95fbbf64.md](earners/sonic-0x95fbbf64.md) |
+| 0 | 1 | sonic | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/sonic-0xa1e9d851.md](earners/sonic-0xa1e9d851.md) |
+| 0 | 2 | sonic | bridge mint 直後の同一 tx 内 DEX Swap（薄いプールで売っ… | 2026-12-18 | [earners/sonic-0xb0bada5d.md](earners/sonic-0xb0bada5d.md) |
+| 0 | 1 | sonic | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/sonic-0xcf0ca073.md](earners/sonic-0xcf0ca073.md) |
+| 0 | 477 | sonic | DEX Swap 送信者（Swap V2/V3 ログの router へ tx。… | 2026-12-18 | [earners/sonic-0xd4d0c490.md](earners/sonic-0xd4d0c490.md) |
+| 0 | 1 | sonic | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/sonic-0xeee4b6fa.md](earners/sonic-0xeee4b6fa.md) |
+| 0 | 1 | theta-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/theta-mainnet-0x50292c80.md](earners/theta-mainnet-0x50292c80.md) |
+| 0 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x00003c6d.md](earners/tko-mainnet-0x00003c6d.md) |
+| 0 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x0000a6d5.md](earners/tko-mainnet-0x0000a6d5.md) |
+| 0 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x0372b633.md](earners/tko-mainnet-0x0372b633.md) |
+| 0 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x05c6516a.md](earners/tko-mainnet-0x05c6516a.md) |
+| 0 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x164247bc.md](earners/tko-mainnet-0x164247bc.md) |
+| 0 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x2b48d74a.md](earners/tko-mainnet-0x2b48d74a.md) |
+| 0 | 3 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x34acf0bf.md](earners/tko-mainnet-0x34acf0bf.md) |
+| 0 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x3588e850.md](earners/tko-mainnet-0x3588e850.md) |
+| 0 | 1 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0x66a4a32c.md](earners/tko-mainnet-0x66a4a32c.md) |
+| 0 | 2 | tko-mainnet | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/tko-mainnet-0xb38f9307.md](earners/tko-mainnet-0xb38f9307.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x01fc0e51.md](earners/unichain-0x01fc0e51.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x129c7f15.md](earners/unichain-0x129c7f15.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x26960d28.md](earners/unichain-0x26960d28.md) |
+| 0 | 6 | unichain | bridge mint 直後の同一 tx 内 DEX Swap（薄いプールで売っ… | 2026-12-18 | [earners/unichain-0x2e662150.md](earners/unichain-0x2e662150.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x39ed4b71.md](earners/unichain-0x39ed4b71.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x3cb708b8.md](earners/unichain-0x3cb708b8.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x3ffd7bb8.md](earners/unichain-0x3ffd7bb8.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x54eae1fe.md](earners/unichain-0x54eae1fe.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x5bc2dbb5.md](earners/unichain-0x5bc2dbb5.md) |
+| 0 | 2 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x6a75d98e.md](earners/unichain-0x6a75d98e.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x6b30840c.md](earners/unichain-0x6b30840c.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x6d415923.md](earners/unichain-0x6d415923.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x715ff090.md](earners/unichain-0x715ff090.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x77176194.md](earners/unichain-0x77176194.md) |
+| 0 | 2 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x7ae46799.md](earners/unichain-0x7ae46799.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x90b2962c.md](earners/unichain-0x90b2962c.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0x9d9547ce.md](earners/unichain-0x9d9547ce.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x9fdf8a8d.md](earners/unichain-0x9fdf8a8d.md) |
+| 0 | 2 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0x9ff7d690.md](earners/unichain-0x9ff7d690.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xa0f4eae1.md](earners/unichain-0xa0f4eae1.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xa354ddf9.md](earners/unichain-0xa354ddf9.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xaef9f672.md](earners/unichain-0xaef9f672.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xb998721c.md](earners/unichain-0xb998721c.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xbbc4333a.md](earners/unichain-0xbbc4333a.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xbd119420.md](earners/unichain-0xbd119420.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xc2107b85.md](earners/unichain-0xc2107b85.md) |
+| 0 | 5 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0xcbe7672f.md](earners/unichain-0xcbe7672f.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0xcfdc0307.md](earners/unichain-0xcfdc0307.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0xd10c8ed2.md](earners/unichain-0xd10c8ed2.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xd1f8d770.md](earners/unichain-0xd1f8d770.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0xd26f9e76.md](earners/unichain-0xd26f9e76.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0xd4d27252.md](earners/unichain-0xd4d27252.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xdc328eeb.md](earners/unichain-0xdc328eeb.md) |
+| 0 | 1 | unichain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/unichain-0xdeaddead.md](earners/unichain-0xdeaddead.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xe2af8814.md](earners/unichain-0xe2af8814.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xe51540f7.md](earners/unichain-0xe51540f7.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xe75e6a3c.md](earners/unichain-0xe75e6a3c.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xebdd7efa.md](earners/unichain-0xebdd7efa.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xf40da0df.md](earners/unichain-0xf40da0df.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xf4df9a40.md](earners/unichain-0xf4df9a40.md) |
+| 0 | 0 | unichain | bridged-asset-lag: 0x0 mint のブリッジ資産を含む t… | 2026-12-18 | [earners/unichain-0xf549b0ee.md](earners/unichain-0xf549b0ee.md) |
+| 0 | 3 | wan | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/wan-0x0e4caab7.md](earners/wan-0x0e4caab7.md) |
+| 0 | 1 | wan | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/wan-0x2eb676e5.md](earners/wan-0x2eb676e5.md) |
+| 0 | 2 | wan | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/wan-0x55454701.md](earners/wan-0x55454701.md) |
+| 0 | 1 | wan | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/wan-0x5f7955d2.md](earners/wan-0x5f7955d2.md) |
+| 0 | 4 | wan | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/wan-0xbc250d91.md](earners/wan-0xbc250d91.md) |
+| 0 | 3 | wan | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/wan-0xbc2a52c6.md](earners/wan-0xbc2a52c6.md) |
+| 0 | 1 | wan | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/wan-0xcae6b3a2.md](earners/wan-0xcae6b3a2.md) |
+| 0 | 1 | wan | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/wan-0xd87dfc42.md](earners/wan-0xd87dfc42.md) |
+| 0 | 2 | xdc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/xdc-0x45ff504c.md](earners/xdc-0x45ff504c.md) |
+| 0 | 2 | xdc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/xdc-0xfd146d7c.md](earners/xdc-0xfd146d7c.md) |
+| 0 | 88 | zksync | thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の… | 2026-12-18 | [earners/zksync-0x22ae6e6f.md](earners/zksync-0x22ae6e6f.md) |
+| 0 | 1 | zksync | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/zksync-0x61b8a6be.md](earners/zksync-0x61b8a6be.md) |
+| 0 | 2 | zksync | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/zksync-0x7ad12af6.md](earners/zksync-0x7ad12af6.md) |
+| 0 | 1 | zksync | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/zksync-0xffffffff.md](earners/zksync-0xffffffff.md) |
