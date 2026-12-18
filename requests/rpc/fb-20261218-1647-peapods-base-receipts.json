@@ -1,0 +1,56 @@
+{
+ "id": "fb-20261218-1647-peapods-base-receipts",
+ "by": "fb-builder",
+ "why": "Base の Peapods pfUSDC-65（0x2e5109aa）の清算 2 件の受領書の全ログ・入力・呼び出しの木を読み、清算者が同じ取引の中で担保を USDC に戻しているか（道筋の契約と関数）を確かめる。0x3a667cf9 は同じ組の 36 件の Transfer がある取引（担保のほどき方の手本の疑い）",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xeb389685014e2f037d92bb6cb3b2e1859964ff6a50f510026132c4a19cecf5ad"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x8729a7c208ec5681b6c778fbdb56c1ce11ae30bc984157ae561007617ee425ce"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x3a667cf9e6eeb850d85dd63ab75e9e01b00e73d922c52242d1564c6445ab571e"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xeb389685014e2f037d92bb6cb3b2e1859964ff6a50f510026132c4a19cecf5ad"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x8729a7c208ec5681b6c778fbdb56c1ce11ae30bc984157ae561007617ee425ce"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xeb389685014e2f037d92bb6cb3b2e1859964ff6a50f510026132c4a19cecf5ad",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x8729a7c208ec5681b6c778fbdb56c1ce11ae30bc984157ae561007617ee425ce",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  }
+ ]
+}
