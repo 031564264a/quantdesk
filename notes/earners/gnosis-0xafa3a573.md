@@ -6,3 +6,5 @@
 - 流し見：7 日 814 回プラス／2810 取引（当たり 0.29）、推定 +19.76 ドル、活動 2 日
 - 証拠の取引：0xff838352db80b2c5bdb6d520530246afed1fde47d8514fd524d2fcec397ce7ae
 - 出典：wiki status/tx_skim.json（14:43 JST）
+
+- 同じ相手の台帳ノート：[ledger/gnosis-0xafa3a573.md](../ledger/gnosis-0xafa3a573.md)（整理役 12-18）

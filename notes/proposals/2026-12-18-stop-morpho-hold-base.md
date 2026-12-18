@@ -30,9 +30,14 @@
 3. qd-sync が id ごとに 1 回起動する処理（live/start_request.json の id 2026-12-17-1506-morpho-hold-base）は、同じ id ではもう動かない。念のため、AI に「start_request.json を空にして、deploy/stopped.txt に qd-live-morpho-hold-base を書く」と指示してもらえれば、次の同期以降も起動しないようにできる（止める向きの変更だけ）。
 4. 手元の sUSDX（元値 3.00 ドル）は売れないので、損として確定させるか持ち続けるかを決める。売ったり送ったりはしない（AI は資金を動かさない）。
 
-## 止めたあとに同じ手口をやるなら
-- 1 つの取引の中で「清算 → 担保を全部売る → 返済の額以上でなければ取り消し」をする契約に作り直す（liq_morpho_base の形）。自己資金で返済してもよいが、担保を手元に残さない。
-- 同じ理由で、profit-fix が 16:30 に書いた notes/proposals/2026-12-18-moonwell-hold-base.md（押収した mToken を持ち続ける）も、12-18 16:55 の決まりに合わないので採らない。
+## 止めたあとに同じ手口をやるなら（12-18 17:20 オーナー指示「1 つの取引の中で担保を全部売り、売れなければ取引ごと取り消される形に作り直して」）
+- 本番：その形の bot はすでにある。liq_morpho_base（Base の Morpho Blue、MorphoLiquidator 契約）は、清算 → 受け取った担保を同じ取引の中で全部売る
+  （Uniswap v3・Aerodrome など最大 3 段）→ 返済額＋最低利益に届かなければ契約ごと取り消し（atomic_revert）。12-18 16:55 から、利益が残る借入の資産が
+  換金できるお金でなければ送らない。自己資金で返済しても、受け取った担保を同じ取引で売るなら利益はこれと同じになるので、別の bot は作らない。
+- paper：fb_morpho_hold_base・_arb・_robinhood の数え方を作り直した。前は「担保をオラクル価格で持つ」評価益で数え、売値が返済の 9 割あればプラスに
+  していた。今は「同じ取引の中で全部売った額 − 返済 − ガス代」がプラスのときだけ数える（足りなければ sell_short、売り先が無ければ not_sellable）。
+  前の値：fb_morpho_hold_arb positive_verified 8（6.52 ドル）・fb_morpho_hold_base 9（3.88 ドル）。後の値は次の同期以降の runner_ds.scoreboard で見る。
+- profit-fix が 16:30 に書いた notes/proposals/2026-12-18-moonwell-hold-base.md（押収した mToken を持ち続ける）も、同じ理由で採らない。
 
 ## 測り方
 - live_now.json の bots に qd-live-morpho-hold-base が出なくなる（inactive）。

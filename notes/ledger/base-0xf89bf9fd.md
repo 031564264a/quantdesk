@@ -10,3 +10,5 @@
 - ガス込みの純益：**約 +15.58 ドル（1 回）**。WETH を 1,458.66 USDC で買い 1,459.18 で売った差（0.036%）× 30 WETH。
 - 何をしているか：フラッシュで USDC 4.4 万を借り、0x25a4d820（ちょうどの額で約定＝指値・RFQ・TWAMM などの注文の疑い）から WETH を買い、0x5520385b で売る。主体：個人の bot（受け取り口 0xe6dd0660 は Arbitrum の ds_scout の thin-pool backrun の送り主と同じアドレス＝notes/earners/arbitrum-0xe6dd0660.md。複数チェーンで動く運用者）。速さ：速さ勝負。元手：なし（フラッシュ）。換金：USDC で受け取る＝そのまま。
 - 判定：**深掘りする（24 時間 0 回で止まっている。0x25a4d820・0x5520385b の正体と、36 回の各回の額を RPC で確かめる：依頼 scout-20261218-1557-deep-base-0xf89bf9fd）**
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/base-0xf89bf9fd.md](../earners/base-0xf89bf9fd.md)（整理役 12-18）
