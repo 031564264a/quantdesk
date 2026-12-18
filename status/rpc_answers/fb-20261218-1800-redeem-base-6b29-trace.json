@@ -1,0 +1,100 @@
+{
+ "id": "fb-20261218-1800-redeem-base-6b29-trace",
+ "chain": "base",
+ "by": "builder",
+ "asked": "Base の VaultManager 0x6b2983e7（Liquity 型の名前違い）の償還の裁定 2 件の呼び出しの中身（償還の関数・引数・ヒント・買った場所 0xf0d64b4f の関数）を callTracer で読み、fb_redeem_base_6b29 の読み方（shape が sorted・stable で読めない）を合わせる",
+ "answered_at": "2026-12-18 18:00:25 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x3b74f589919da5d1b2db6ca4639b47407af37b7bd0c6ef63a36812e4ac4212de",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "debug_traceTransaction method is disabled"
+   },
+   "ms": 3075.4
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x3b74f589919da5d1b2db6ca4639b47407af37b7bd0c6ef63a36812e4ac4212de"
+   ],
+   "result": {
+    "type": "0x2",
+    "chainId": "0x2105",
+    "nonce": "0x1",
+    "gas": "0x2dc6c0",
+    "maxFeePerGas": "0x1d6d6e1",
+    "maxPriorityFeePerGas": "0xe14dfd",
+    "to": "0x0de33e0b80ae49cf6c4f0e5520579e12c86d425f",
+    "value": "0x0",
+    "accessList": [],
+    "input": "0x24b912e5000000000000000000000000000000000000000000000000000000001dcd65000000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000001941e",
+    "r": "0xfd77272b20758bf090335fbefa0a2358898233dbba3fc49efbb91d579de22a7a",
+    "s": "0x3264336e176762efa8578f7ae997aba1b5f9c873187fb6b7a1681e1dd4fc599d",
+    "yParity": "0x1",
+    "v": "0x1",
+    "hash": "0x3b74f589919da5d1b2db6ca4639b47407af37b7bd0c6ef63a36812e4ac4212de",
+    "blockHash": "0x4bef2550050bc97f4887594a423b5376b446aaf82bb3ecfc37509d5255ef91a7",
+    "blockNumber": "0x445355e",
+    "transactionIndex": "0x55",
+    "blockTimestamp": "0x6b23f7ad",
+    "blockTimestampMs": "0x1a2847f7e20",
+    "from": "0x45356c885ad19dca12bb0f5936adcc9f786e1975",
+    "gasPrice": "0x15fb8a8"
+   },
+   "ms": 2851.7
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xbdbcc3a33a5b3283d2bbf3e26ca06a0b7fd5c0fa1797be9c9829ece13fc44a07",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "tracing methods require a paid plan"
+   },
+   "ms": 3912.5
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xbdbcc3a33a5b3283d2bbf3e26ca06a0b7fd5c0fa1797be9c9829ece13fc44a07"
+   ],
+   "result": {
+    "type": "0x2",
+    "chainId": "0x2105",
+    "nonce": "0xf",
+    "gas": "0xf87d2",
+    "maxFeePerGas": "0x3fed8c6",
+    "maxPriorityFeePerGas": "0x2faf080",
+    "to": "0x8aa058cc1b1dff913d7ad33fd130bf2e37c4775a",
+    "value": "0x0",
+    "accessList": [],
+    "input": "0xf00a6d1b000000000000000000000000000000000000000000000000000000001dcd6500000000000000000000000000000000000000000000000000000000000002a7e6",
+    "r": "0x9eef75193d67ad87af848e0c73bc91f99ebd30080d948724baab17126c6eb422",
+    "s": "0x5ce7457c21e97a26fae71fc83c78fdd35cd77b3db55df390da36ce77c3059fe",
+    "yParity": "0x0",
+    "v": "0x0",
+    "hash": "0xbdbcc3a33a5b3283d2bbf3e26ca06a0b7fd5c0fa1797be9c9829ece13fc44a07",
+    "blockHash": "0x9e074b3e97a739de9146200c6e4458db4deb656d3bc9663e7a1551cc1a0588f1",
+    "blockNumber": "0x4453573",
+    "transactionIndex": "0x4a",
+    "blockTimestamp": "0x6b23f7b1",
+    "blockTimestampMs": "0x1a2847f8e88",
+    "from": "0x2fcd09398faf4fc721ab99e856a8e2a95d769853",
+    "gasPrice": "0x384561f"
+   },
+   "ms": 3046.4
+  }
+ ]
+}

@@ -1,0 +1,98 @@
+{
+ "id": "pc-20261218-1820-mantle-aave-logs",
+ "chain": "mantle",
+ "by": "chat-pc",
+ "asked": "fast_aave_small の Mantle が借り手 14・見張り 0（遡りが API key の要る提供元で止まる）。中継の research レーンで Mantle の Aave（0x458f2934…1422）のログが読めるかを確かめる。清算 2 件（純益 400.68 ドル）のあったブロック 104711709 の前後",
+ "answered_at": "2026-12-18 18:00:29 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x63e0214",
+   "ms": 3432.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x458f293454fe0d67ec0655f3672301301dd51422",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ],
+     "fromBlock": "0x63dc0c5",
+     "toBlock": "0x63dc895"
+    }
+   ],
+   "result": [
+    {
+     "address": "0x458f293454fe0d67ec0655f3672301301dd51422",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x00000000000000000000000078c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+      "0x00000000000000000000000009bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+      "0x000000000000000000000000f9467f8645b1b8df6ed8431a326253ef94607608"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000befe47b0000000000000000000000000000000000000000000000403da9ae873ad15e03000000000000000000000000ce425230a5d0a80e22570f0217840a5b1f78761a0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x63dc5fe",
+     "transactionHash": "0x9e090886ec99c01fd09e57f957e8ebda44d33c8327ab64603c13e69c8699d108",
+     "transactionIndex": "0xf",
+     "blockHash": "0xb845b3d1b6e58ae5ae29622594d2e9edffcfc4b7a2d408f6bac74eb1504e58e7",
+     "blockTimestamp": "0x6b247e04",
+     "logIndex": "0x3a",
+     "removed": false
+    },
+    {
+     "address": "0x458f293454fe0d67ec0655f3672301301dd51422",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x00000000000000000000000078c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+      "0x00000000000000000000000009bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+      "0x0000000000000000000000006ceebbff9faa802990f58659c1ff227b4534570c"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000010f2f80f800000000000000000000000000000000000000000000063decee74193ab38c79000000000000000000000000bfd8bc7c8f099e5c18a585deda54bcd9bb64cb490000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x63dc61d",
+     "transactionHash": "0x8d5d4857034114a388301bff805bc0d4cf69f5265c9825a55b7172c7ab8cf11b",
+     "transactionIndex": "0x3",
+     "blockHash": "0xea14a8a771b627d8181558e0c1ef1f22e627838d8bbbb0c92e7cc814cf1cc1c4",
+     "blockTimestamp": "0x6b247e42",
+     "logIndex": "0xd",
+     "removed": false
+    },
+    {
+     "address": "0x458f293454fe0d67ec0655f3672301301dd51422",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x00000000000000000000000078c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+      "0x00000000000000000000000009bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+      "0x0000000000000000000000005b8b87331e484afb35138da956aa30be26c1f22f"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000e956a50000000000000000000000000000000000000000000000055eea97e7c461e637000000000000000000000000b17ac94078cc90b9a0571b43945e2c279d2640540000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x63dc61d",
+     "transactionHash": "0x327d32a60a91226443287ac171f2a8ed8aad56ef1a061d4f48f832f1fd364990",
+     "transactionIndex": "0x6",
+     "blockHash": "0xea14a8a771b627d8181558e0c1ef1f22e627838d8bbbb0c92e7cc814cf1cc1c4",
+     "blockTimestamp": "0x6b247e42",
+     "logIndex": "0x29",
+     "removed": false
+    }
+   ],
+   "ms": 3540.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x458f293454fe0d67ec0655f3672301301dd51422",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ],
+     "fromBlock": "0x63dc0c5",
+     "toBlock": "0x63dc895"
+    }
+   ],
+   "result": [],
+   "ms": 3689.1
+  }
+ ]
+}

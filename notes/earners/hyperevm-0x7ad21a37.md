@@ -1,17 +1,7 @@
-# hyperevm 0x7ad21a37d3de89a9b81fd85a1ddae675dced1e70（scout: ds_scout_chain_access、2026-12-15 11:30 JST 更新）
+# hyperevm 0x7ad21a37d3de89a9b81fd85a1ddae675dced1e70（scout: u_scout_tx_earners、2026-12-18 18:00 JST 更新）
 
-- 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x278d858f05b94576c1e6f73285886876ff6ef8d2）
-- 直近24時間：4 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
+- 手口：selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x278d858f05b94576c1e6f73285886876ff6ef8d2）
+- 直近24時間：28 回、推定利益 40.64 ドル、平均ガス代 0.0017 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x28fb54ebe6c64890fc8a474f2806c1866dfe2d138f57303b9b49c42c89228b12, 0x658b0495cbcefe2815469c27e9df0c082e9727a6b88278f6df1e954d6a5c880e, 0x6c226c4307682f5a6425a41651caa922d23ebdfa842c18d68786b53fc7d0046e
-- 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
-
-## 履歴：hyperliquid-0x7ad21a37.md からまとめた（2026-12-18 整理役。同じ相手のノートが 2 つあったため。中身はそのまま）
-
-元の見出し：hyperliquid 0x7ad21a37d3de89a9b81fd85a1ddae675dced1e70（scout: ds_scout_chain_access、2026-12-15 19:50 JST 更新）
-
-- 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x278d858f05b94576c1e6f73285886876ff6ef8d2）
-- 直近24時間：3 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0x62168d13464d4a2bcc2384cf2103e30479d89547b8ff7a99b63501ad8cdd1607, 0x28eae369555c825d47703da0f76d0c3fdae39d0ee5537d3bf83ebbef262c2336, 0xaf0a797011237325989d7b9a593cedfa9e3c3d6300c3f7821f151929c0cac39c
-- 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 証拠の取引：0xf07f555f12f3a59094c05df6d189490a73390cc53b42bf8559d6491be9e16f2d, 0x853f3ce4a969759bc8ba4af4c56cf054e3d3b4a3ea8b787d703029dcdfe2c285, 0xddb44dbc607e7b13facb5e79a1a35aeb062d88a1a5bdd342c24d74b005ca2484, 0x2dc2307f57a834a9d62ac9a8c90e9671d66d96b44b23063363653644e43f566b, 0x226eaf0ad7a35b45b9eb347a190ee8f25371006d742950eeb7bca0bcb7bea1e7
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
