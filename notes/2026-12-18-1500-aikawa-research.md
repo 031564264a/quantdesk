@@ -16,10 +16,14 @@
 - 仮説 1：**未確認**。29 者中 22 者は公開の入口・判定済みの契約の利用者で「まねない」、7 者（5 契約）を「保留」にして RPC 依頼を出した（notes/earners/2026-12-18-op-base-unknown-contracts.md）。
 - 仮説 2：**ほぼ否定**（受領書は未確認）。6 プロトコルの候補は CoW の solver 2（許可制）・利用者の報酬受け取り 2（UNCX・Resupply）・Ethereum の MEV bot（Vesper、0xc0ffeeba ほか）・保留 1（Sushi の 0x29c81e5a）。
 
-## 仕分け（この回 29 件・累計 195 件）
+## 仕分け（この回 29＋19 件・累計 214 件）
 - まねない 22：base 0x5f127216・0xd1cfc9c3・0x994f3fcc・0xebb7f950・0x123d66d1・0x52296a69・0x0f31599e（0x278d858f）／0x2784f347・0x0b24abfc・0xf7f8dd00・0x9fddedf1・0x97526793・0x93ddd9ee（0x29be31e7）／0xbc312a3c・0xb92a1b8a（0xa24cef07）、optimism 0x7c04e0b3・0x31019d5d・0xb69645a1（SwapRouter02）・0xf621c9e6（0x9ee35bf1）、arbitrum 0x0189b5f6・0x3f7b24a6（0x278d858f）
 - 保留 7：optimism 0x79495d41・0x414710ef・0x026b64cb・0xcaff8932（0x860481e3）・0x43c23071・0x26384954、base 0xadd9cf55・0xd14602c8
 - DefiLlama：notes/protocols/ethereum-{uncx-network-v4,vesper,aegis-yusd,treehouse-protocol,resupply,sushiswap}.md。候補の無い行の理由は index の by_reason のとおり（no_logs 47 はアダプタが工場・読み取り用）。
+
+## 追加（15:20）BSC 19 件・すべて まねない
+- 契約 0xe7595821（5 者）・0xeed871d3（4）・0x753dffd7（4）・0x6f99c5ed（2）・0x1ef25b4b（2）・0x1ad812a5（1）・0x1482dc44（1）。どの送り主も当たり率 0.45〜0.53＝買いと売りを交互に出す片側の売買の印。BSC は limits.yaml に無い。
+- 累計 214 件（この回 48 件）。依頼 `scout-20261218-0620-bsc`（受領書 19）で輪でないことを確かめる。
 
 ## RPC の依頼（次の回に答えを読む）
 - `scout-20261218-0600-base`（受領書 17・コード 4・ログ 3）・`scout-20261218-0600-optimism`（受領書 10・コード 4・ログ 3）・`scout-20261218-0600-arbitrum`（受領書 2）。ログのブロックは時刻からの推定（外れていれば空）。
@@ -27,7 +31,7 @@
 ## 次に作る上位 5（14:30 から変わらず。新しい根拠はこの回なし）
 1. Base Aave v3／Seamless の遅い清算 — 取り手が未確認。台帳で標本を取るのが先。本番 liq_flash_l2 あり。
 2. fb_arb_cycle_base_8a7c に ALTBC 型プールの Swap を足す — 0xa24cef07 の送り主はこの回も 2 者増えたが片側。
-3. Optimism 0x860481e3（4 者）— 受領書が輪なら新しい単位（Optimism は limits.yaml に要確認）。未確認。
+3. Optimism 0x860481e3（4 者）— 受領書が輪なら新しい単位（Optimism は limits.yaml の max_gas_gwei 0.5 で本番可）。未確認。
 4. Base Morpho の直接清算 — 本番 liq_morpho_base あり。
 5. HyperLend（hyperevm）— fb_liq_hyperlend_hyperevm、結果待ち。
 
