@@ -1,0 +1,48 @@
+name: fb_morpho_hold_robinhood
+author: builder/fable-5.2
+type: liquidation            # 清算（Morpho Blue。自己資金で返済して担保を持つ。フラッシュ無し・スワップ無し）
+template: none               # 型は「フラッシュ＋換金」だけ。自己資金で担保を持つ形の型は無い
+chain: robinhood
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約・依頼（intents）は無い
+guarantor: none              # 1 取引で完結しない（担保を持ち続ける）ので、機械の関門には出さない。本番にするかはオーナーの判断
+labels: {type: 清算, continuity: 急落の日にまとまる, counterpart: active, competition: いる（24 時間で 2 者）, capital: 自己資金}
+earner_evidence: >
+  数字はサーバーの u_liq_missed（中継 RPC）の測定：wiki status/markets.json の morpho_auto_robinhood_0x9d53d5（12-18 14:15 JST 版）＝
+  24 時間で清算 2 件・清算者 2 人・プラス合計 23.22 ドル。Morpho Blue（Robinhood）0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010。
+  (1) 清算者 0x7e7e5a5643123e8f343dc5bf7faba990769a9f67（呼び出し先 0x1977174e0f1fd81e67514019107dde0790028fa4、関数 0xd2126a98、
+  送信者 0x46a5858d2b6b4e442ba52230f5fdd9f0b7b340a1）：フラッシュ無し・スワップ無し。
+  証拠の取引 0x54d2358f668e1b4247804df878f0dfe3ab50517274a2909feb9b0e281388cddb（block 140642689、+23.22 ドル、同じブロック）。
+  (2) 清算者 0x3586aa1db9523bb223916b8ec0405261c8a625e1（notes/earners/robinhood-0x3586aa1d.md、Dune 4216704 の保存結果：
+  2026-09-26〜10-11 に 106 回・理論の取り分 約 2.37 万ドル・中央値 14.5 ドル）。
+not_duplicate: >
+  Robinhood の Morpho を「同じ取引の eth_call」で試算する単位は無い（liq_paper_morpho・liq_paper_morpho_hilif は API の数字と QuoterV2 の見積もりで、
+  12-18 時点で Robinhood の shots 0。fb_morpho_hold_arb・fb_morpho_hold_base は別のチェーン）。
+simulates: >
+  Morpho.liquidate(市場, 借り手, 取る担保, 0, "") を仮の送り主から eth_call する（ガス上限 300 万）。仮の送り主には state override で借入の資産の残高と
+  Morpho への承認だけを置く（残高を置けないトークンは model_only として数えない）。戻り値（取った担保, 払った返済）から、
+  担保を Morpho のオラクル価格で数えた差額 − ガス代（eth_estimateGas × gasPrice ＋ 親チェーンの分 0.01 ドル）。
+  今 Uniswap v3 で売って返済額の 9 割に届かない担保は not_sellable で数えない。
+  est_net_usd に入れるのは元手 10 ドルまでの返済の分だけ。元手に上限が無い場合の額は full_hold_usd_now に出す（観測）。
+unverified: >
+  このクラウドの作業場からは RPC が使えず（公開 RPC は 403）、次は自分では確かめていない：Morpho のアドレス（市場の表の写し）、
+  QuoterV2 0x33e885ed…a9e7（bots/arb_paper_robinhood の写し）、Morpho の API が chainId 4663 の借り手を返すこと、ガスの通貨が ETH であること、
+  相手 1 の契約（関数 0xd2126a98）が中で Morpho.liquidate を呼んでいること。
+  単位は起動のたびに eth_getCode（Morpho）と QuoterV2.WETH9() を確かめ、だめなら market_config_bad で止まる。
+  純益は「担保をオラクル価格で持てる」前提（売値ではない）。持った後の値下がりは測っていない。
+expectation:
+  expected: "清算できる借り手は急落の日にまとまって出る（普段は 1 日 0〜2 件）。相手 1 は同じブロックで取るので、60 秒おきでは負ける回が多い。"
+  good_signs:
+    - "fail_kind に market_config_bad が出ない、watching が 1 以上（API が Robinhood を返す）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "market_config_bad が続く（アドレスの写しが違う）"
+    - "watching が 0 のまま（API が chainId 4663 を返さない）"
+    - "race_cum が lost_race ばかり（同じブロックの速さ勝負）、not_sellable・model_only ばかり"
+  compare:
+    - "positive_verified（sim_positive_step の合計）と est_net_usd（元手 10 ドルまで）：0 → 1 日あたりの額（前の値＝市場の表の 24 時間のプラス合計 23.22 ドル・うち遅くても取れた額 0）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "full_hold_usd_now ÷ full_capital_usd_now（元手あたりの取り分）"
