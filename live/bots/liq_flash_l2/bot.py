@@ -88,6 +88,11 @@ def sel(sig):
 
 
 T_BORROW = "0x" + kec("Borrow(address,address,address,uint256,uint8,uint256,uint16)").hex()
+# 12-18 16:00 Opus：Seamless（base@aave_auto_base_0x8f44fd）は新しい借入がほとんど無く、Borrow のログだけでは借り手 0 人のまま
+# （dryrun 45,112 ブロックで 0 人。Base は 0.2 秒ごとのブロックで、10 分に 4 万ブロック＝約 2.2 時間分しかさかのぼれず、再起動で最初から）。
+# サブグラフの無い市場（フォークなど）は、返済（Repay の user＝topics[2]）と清算（LiquidationCall の user＝topics[3]）の相手も借り手として集める。
+T_REPAY = "0x" + kec("Repay(address,address,address,uint256,bool)").hex()
+T_LIQCALL = "0x" + kec("LiquidationCall(address,address,address,uint256,uint256,address,bool)").hex()
 S_UAD = sel("getUserAccountData(address)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_RESERVES = sel("getReservesList()")
@@ -357,21 +362,55 @@ class Chain(threading.Thread):
                     self.s["borrowers"] = len(self.users)
             except (OSError, ValueError):
                 pass
+        self.load_saved()
+        # サブグラフの無い市場は返済・清算の相手も集める（Borrow だけだと借入の少ない古い市場で 0 人になる）
+        kinds = [(T_BORROW, 2)] if self.c.get("graph_id") else [(T_BORROW, 2), (T_REPAY, 2), (T_LIQCALL, 3)]
+
+        def add(lo, hi):
+            for topic, idx in kinds:
+                for lg in get_logs(self.n, self.c["pool"], topic, lo, hi):
+                    tp = lg.get("topics") or []
+                    if len(tp) > idx:
+                        self.users.add("0x" + tp[idx][-40:].lower())
         if self.fwd is None:
             self.fwd = self.back = head
         if head > self.fwd:
-            for lg in get_logs(self.n, self.c["pool"], T_BORROW, self.fwd + 1, head):
-                self.users.add("0x" + lg["topics"][2][-40:].lower())
+            add(self.fwd + 1, head)
             self.fwd = head
         floor = head - int(BACKFILL_SEC / self.c["block_sec"])
         for _ in range(20):
             if self.back <= floor:
                 break
             lo = max(floor, self.back - self.c["log_chunk"])
-            for lg in get_logs(self.n, self.c["pool"], T_BORROW, lo, self.back - 1):
-                self.users.add("0x" + lg["topics"][2][-40:].lower())
+            add(lo, self.back - 1)
             self.back = lo
+            self.save()
         self.s["borrowers"] = len(self.users)
+        self.s["backfill_back"] = self.back
+        self.save()
+
+    # 12-18 16:00：集めた借り手とさかのぼった位置をファイルに残し、再起動しても続きから（前は再起動のたびに最初から）
+    def _saved_path(self):
+        return HERE / f"users_{MODE}_{self.n}.json"
+
+    def load_saved(self):
+        if getattr(self, "_loaded", False):
+            return
+        self._loaded = True
+        try:
+            j = json.loads(self._saved_path().read_text())
+            self.users.update(str(u).lower() for u in j.get("users", []))
+            if j.get("back") is not None and j.get("fwd") is not None:
+                self.back, self.fwd = int(j["back"]), int(j["fwd"])
+        except (OSError, ValueError):
+            pass
+
+    def save(self):
+        try:
+            self._saved_path().write_text(json.dumps({"t": time.time(), "back": self.back, "fwd": self.fwd,
+                                                      "users": sorted(self.users)[:100000]}))
+        except OSError:
+            pass
 
     def graph_backfill(self):
         if not GRAPH_API_KEY or not self.c.get("graph_id") or self.graph_state == "done":
@@ -656,8 +695,9 @@ class Chain(threading.Thread):
                     try:
                         self.collect_borrowers(head)
                     except Exception as e:  # noqa: BLE001
+                        # 12-18 16:00：前はここでさかのぼりを捨てていた（self.back = self.fwd）。容量切れなど一時の失敗が多いので、
+                        # 位置はそのまま残し、次の回（10 分後）に同じ所から続ける
                         self.s["backfill_error"] = str(e)[:160]
-                        self.back = self.fwd
                     if self.users:
                         self.full_scan()
             except Exception as e:  # noqa: BLE001

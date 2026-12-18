@@ -361,3 +361,46 @@ def test_routes_direct_then_two_hop():
     # 担保・借入が中継の通貨そのものなら、その中継は使わない
     r2 = bot.routes(c["wnative"], "0x" + "22" * 20, c, "arbitrum")
     assert not any(n.startswith("hop:" + c["wnative"][:6]) for n, _ in r2)
+
+
+def test_fork_market_collects_repay_and_liquidation_users_and_resumes(monkeypatch, tmp_path):
+    """12-18 16:00：Seamless（サブグラフの無いフォーク）で借り手 0 人だった。Borrow に加えて Repay・LiquidationCall の相手も集め、
+    さかのぼった位置と借り手をファイルに残して再起動後も続きから読む。失敗しても位置を捨てない。"""
+    b = load_bot()
+    monkeypatch.setattr(b, "HERE", tmp_path)
+    monkeypatch.setattr(b, "graph_backfill", lambda *a: None, raising=False)
+    cfg = {"pool": "0x" + "8f" * 20, "block_sec": 0.2, "log_chunk": 10000, "chain_id": 8453,
+           "router": "0x" + "26" * 20, "wnative": "0x" + "42" * 20}
+    u_b, u_r, u_l = "0x" + "b1" * 20, "0x" + "c2" * 20, "0x" + "d3" * 20
+    calls = []
+
+    def get_logs(chain, addr, topic, lo, hi, depth=0):
+        calls.append((topic, lo, hi))
+        pad = lambda a: "0x" + "0" * 24 + a[2:]  # noqa: E731
+        if topic == b.T_BORROW and lo <= 900_000 <= hi:
+            return [{"topics": [topic, pad("0x" + "11" * 20), pad(u_b)]}]
+        if topic == b.T_REPAY and lo <= 950_000 <= hi:
+            return [{"topics": [topic, pad("0x" + "11" * 20), pad(u_r), pad("0x" + "99" * 20)]}]
+        if topic == b.T_LIQCALL and lo <= 990_000 <= hi:
+            return [{"topics": [topic, pad("0x" + "11" * 20), pad("0x" + "22" * 20), pad(u_l)]}]
+        return []
+    monkeypatch.setattr(b, "get_logs", get_logs)
+    c = b.Chain("base@x", cfg, {}, {}, None, None)
+    c.graph_backfill = lambda: None
+    c.collect_borrowers(1_000_000)          # 1 回 20 チャンク × 1 万 = 20 万ブロックさかのぼる
+    assert {u_b, u_r, u_l} <= c.users and c.s["borrowers"] == 3
+    assert c.back == 800_000
+    assert {t for t, _, _ in calls} == {b.T_BORROW, b.T_REPAY, b.T_LIQCALL}
+    # 再起動：ファイルから借り手と位置を読み、続き（80 万より前）から
+    c2 = b.Chain("base@x", cfg, {}, {}, None, None)
+    c2.graph_backfill = lambda: None
+    calls.clear()
+    c2.collect_borrowers(1_000_000)
+    assert {u_b, u_r, u_l} <= c2.users and c2.back == 600_000
+    assert min(lo for _, lo, _ in calls) == 600_000
+    # サブグラフのある市場（本体）は Borrow だけ（呼び出しを増やさない）
+    c3 = b.Chain("base", {**cfg, "graph_id": "x"}, {}, {}, None, None)
+    c3.graph_backfill = lambda: None
+    calls.clear()
+    c3.collect_borrowers(1_000_000)
+    assert {t for t, _, _ in calls} == {b.T_BORROW}
