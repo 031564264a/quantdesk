@@ -1,0 +1,58 @@
+{
+ "id": "fb-20261218-1512-exactly-events-base",
+ "by": "fb-builder",
+ "chain": "base",
+ "why": "Exactly（Base）の USDC 市場 0x61edacb5 の全ログ（約 6.5 時間分を 3 区間）と cbBTC・WETH の市場の 1 区間。借り手を集めるイベント（Borrow・BorrowAtMaturity など）の topic0 と引数の形を、書く前に実際のログで確かめる",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x4494b0a",
+     "toBlock": "0x4495aa9"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x4493b6a",
+     "toBlock": "0x4494b09"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x4492bca",
+     "toBlock": "0x4493b69"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8c2f35c8076bcb5d4b696bae11aca0ac0dd873e4",
+     "fromBlock": "0x4494ef2",
+     "toBlock": "0x4495aaa"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x52ee5238e5676598551c8d2bbccb62c72fc3a0c4",
+     "fromBlock": "0x4494ef2",
+     "toBlock": "0x4495aaa"
+    }
+   ]
+  }
+ ]
+}
