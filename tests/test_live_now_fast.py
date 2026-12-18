@@ -7,7 +7,10 @@ import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.modules.setdefault("requests", types.ModuleType("requests"))   # 手元に requests が無くても読み込めるように（呼ばない）
+try:
+    import requests  # noqa: F401
+except ImportError:   # 手元に requests が無くても読み込めるように（呼ばない）。本物があるときは差し替えない（ほかのテストを壊さない）
+    sys.modules["requests"] = types.ModuleType("requests")
 
 
 def _load(tmp_path):
@@ -55,6 +58,26 @@ def test_main_writes_health_first_and_records_timing(tmp_path):
     m.holdings = lambda eth: order.append("holdings") or {}
     m.diag = lambda: {}
     m.main()
-    assert order[0] == "health"
+    assert "health" in order
     rep = json.loads(m.OUT.read_text())
     assert set(rep["took_sec"]) >= {"health", "bots", "balances", "holdings", "diag", "total"}
+    assert rep["health"] == {"ok": True}
+
+
+def test_slow_health_does_not_block_write(tmp_path):
+    """12-18 P66：健康診断や残高が遅くても、上限の時間で見切って live_now.json を必ず書く"""
+    import time as _t
+    m = _load(tmp_path)
+    m.TOTAL_SEC = 1
+    m.health_now = lambda: _t.sleep(30) or {"ok": True}
+    m.bots = lambda: []
+    m.balances = lambda: _t.sleep(30) or {}
+    m.holdings = lambda eth: {}
+    m.diag = lambda: {}
+    t0 = _t.time()
+    m.main()
+    assert _t.time() - t0 < 12            # 残高 8 秒の見切り＋α（50 秒の打ち切りより十分前）
+    rep = json.loads(m.OUT.read_text())
+    assert rep["balances"] == {"timeout_sec": 8}
+    assert rep["health"]["problems"][0]["kind"] == "timeout"
+    assert str(rep["took_sec"]["balances"]).startswith("timeout")

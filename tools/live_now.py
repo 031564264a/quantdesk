@@ -7,6 +7,7 @@ deploy/qd-livestatus.sh が 1 分ごとに実行し、出力の live_now.json �
 鍵・秘密・環境ファイルの中身は入れない（契約アドレスは stats に出ている公開の値だけ）。
 """
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -58,20 +59,24 @@ def bots():
 
 
 def balances():
-    out = {}
+    """12-18：チェーンごとに並べて読む（前は順に 1 本 8 秒待ちで、50 秒の打ち切りに引っかかっていた。P66）"""
+    from concurrent.futures import ThreadPoolExecutor
     try:
-        px = requests.get("https://coins.llama.fi/prices/current/" + ",".join(sorted(set(NATIVE.values()))), timeout=10).json()["coins"]
+        px = requests.get("https://coins.llama.fi/prices/current/" + ",".join(sorted(set(NATIVE.values()))), timeout=5).json()["coins"]
     except Exception:  # noqa: BLE001
         px = {}
-    for ch, cid in NATIVE.items():
+
+    def one(item):
+        ch, cid = item
         try:
             j = requests.post(RELAY + ch, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [OWNER, "latest"]},
-                              timeout=8, headers=HDR).json()
+                              timeout=5, headers=HDR).json()
             bal = int(j["result"], 16) / 1e18
-            out[ch] = {"native": round(bal, 6), "usd": round(bal * (px.get(cid) or {}).get("price", 0), 2)}
+            return ch, {"native": round(bal, 6), "usd": round(bal * (px.get(cid) or {}).get("price", 0), 2)}
         except Exception:  # noqa: BLE001
-            out[ch] = None
-    return out
+            return ch, None
+    with ThreadPoolExecutor(max_workers=max(1, len(NATIVE))) as ex:
+        return dict(ex.map(one, NATIVE.items()))
 
 
 def diag():
@@ -270,41 +275,75 @@ def sell_quote(token, amount, eth_usd):
     return {"weth": best[0] / 1e18, "usd": round(best[0] / 1e18 * eth_usd, 4), "fee": best[1]}
 
 
+TOTAL_SEC = 40   # qd-livestatus.sh の 50 秒の打ち切りより前に必ず書き出す
+
+
+def _bounded(name, f, sec, took):
+    """f を別スレッドで動かし、sec 秒で見切る（12-18 P66：live_now が毎分 50 秒で打ち切られ、何も書けていなかった）。"""
+    import threading
+    box = {}
+    t0 = time.time()
+
+    def run():
+        try:
+            box["v"] = f()
+        except Exception as e:  # noqa: BLE001
+            box["v"] = {"error": f"{type(e).__name__}: {str(e)[:160]}"}
+    th = threading.Thread(target=run, daemon=True)
+    th.start()
+    th.join(sec)
+    took[name] = round(time.time() - t0, 1)
+    if th.is_alive():
+        took[name] = f"timeout>{sec}s"
+        return {"timeout_sec": sec}
+    return box.get("v")
+
+
 def main():
+    import threading
     now = time.time()
     took = {}
-
-    def timed(name, f):
-        t = time.time()
-        try:
-            return f()
-        finally:
-            took[name] = round(time.time() - t, 1)
-
-    health = timed("health", health_now)   # 通知の係（live/health_now.json）を先に書く。後ろが遅くても通知は止まらない
+    # 健康診断（通知の係が読む live/health_now.json を書く）は別スレッドで先に始め、ほかと並べて走らせる
+    hbox = {}
+    hth = threading.Thread(target=lambda: hbox.setdefault("v", health_now()), daemon=True)
+    hth.start()
     books = {p.parent.name: ledger_totals(load(p, {})) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
     books["ai_live"] = ledger_totals(load(R / "live" / "ai_ledger.json", {}))
     ex = load(R / "wiki" / "status" / "ai_live_exec.json", {})
+    bots_rows = _bounded("bots", bots, 5, took)
+    bal = _bounded("balances", balances, 8, took) or {}
+    if not isinstance(bal, dict) or "timeout_sec" in bal:
+        bal = bal if isinstance(bal, dict) else {}
+    base = bal.get("base") if isinstance(bal.get("base"), dict) else {}
+    eth_usd = (base.get("usd") or 0) / max(base.get("native") or 1e-18, 1e-18)
+    hold = _bounded("holdings", lambda: holdings(eth_usd), 12, took)
+    dg = _bounded("diag", diag, 6, took)
+    left = max(0.5, TOTAL_SEC - (time.time() - now))
+    hth.join(left)
+    took["health"] = round(time.time() - now, 1) if not hth.is_alive() else f"timeout>{round(time.time() - now)}s"
+    health = hbox.get("v") if not hth.is_alive() else {"ok": None, "problems": [{"bot": "health", "kind": "timeout",
+                                                                                   "detail": f"live_health.run() が {TOTAL_SEC} 秒で終わらなかった（P66）"}]}
     rep = {
         "t": now,
         "at": time.strftime("%Y-%m-%d %H:%M:%S JST", time.gmtime(now + 9 * 3600)),
         "owner": OWNER,
-        "bots": timed("bots", bots),
+        "bots": bots_rows if isinstance(bots_rows, list) else [],
         "ledgers": books,
         "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
         "health": health,
         "pnl_events": (load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [])[-20:],
-        "balances": (bal := timed("balances", balances)),
-        "holdings": timed("holdings", lambda: holdings(((bal.get("base") or {}).get("usd") or 0)
-                                                       / max((bal.get("base") or {}).get("native") or 1e-18, 1e-18))),
-        "diag": timed("diag", diag),
+        "balances": bal,
+        "holdings": hold,
+        "diag": dg,
     }
     rep["took_sec"] = {**took, "total": round(time.time() - now, 1)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(rep, ensure_ascii=False))
-    print(rep["at"], len(rep["bots"]), "rows")
+    print(rep["at"], len(rep["bots"]), "rows", json.dumps(rep["took_sec"], ensure_ascii=False))
+    sys.stdout.flush()
 
 
 if __name__ == "__main__":
     main()
+    os._exit(0)  # 見切ったスレッド（daemon）を待たずに終える
