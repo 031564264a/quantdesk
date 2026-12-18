@@ -1,0 +1,126 @@
+{
+ "id": "fb-20261218-1555-exactly-optimism",
+ "by": "fb-builder",
+ "chain": "optimism",
+ "why": "Optimism の Exactly の市場 0x6926b434（台帳で 24 時間に清算 1 件。Base の Exactly は NotAllowed で許可制だった）で、liquidate を仮の送り主から eth_call して許可のエラー（0xfa5cd00f）か健全のエラー（0x095bf333）かを見分ける。あわせて資産・名前・Auditor と、直近 50 万ブロックの Liquidate のログ（清算者・tx）を取る。誰でも呼べて清算者が閉じていれば fb_liq_exactly_op を作る",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x996f4be",
+    false
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x3ec045a6"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fbe01",
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "gas": "0x1e8480",
+     "data": "0x4914c008000000000000000000000000000000000000000000000000000000000000dead00000000000000000000000000000000000000000000000000000000000000010000000000000000000000006926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x996f4bf",
+     "toBlock": "0x9987b5e",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x9956e1f",
+     "toBlock": "0x996f4be",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x993e77f",
+     "toBlock": "0x9956e1e",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x99260df",
+     "toBlock": "0x993e77e",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "fromBlock": "0x990da3f",
+     "toBlock": "0x99260de",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  }
+ ]
+}
