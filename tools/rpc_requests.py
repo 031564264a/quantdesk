@@ -70,13 +70,15 @@ def make_rpc(chain, budget, post=None):
         if not budget.ok():
             return {"error": "budget_exhausted"}
         budget.calls -= 1
+        t0 = time.monotonic()
         try:
             j = send(url, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
         except Exception as e:  # 中継の接続切れなど
             return {"error": f"{type(e).__name__}: {str(e)[:200]}"}
+        ms = round((time.monotonic() - t0) * 1000, 1)  # 中継＋提供元の往復（研究役 12-18：遅さの内訳を測るため）
         if "error" in j:
-            return {"error": j["error"]}
-        return {"result": j.get("result")}
+            return {"error": j["error"], "ms": ms}
+        return {"result": j.get("result"), "ms": ms}
     return rpc
 
 

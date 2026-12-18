@@ -1,0 +1,74 @@
+{
+ "id": "researcher-20261218-1430-latency-polygon",
+ "by": "researcher",
+ "why": "中継の 1 回の往復（ms）を測る。relay_stats の avg_ms が提供元・チェーンを問わず約 400ms なのは接続の使い回しが無いせいか（notes/proposals/2026-12-18-relay-keepalive.md）",
+ "chain": "polygon",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000000001",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000000002",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000000003",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000000004",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000000005",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000000006",
+    "latest"
+   ]
+  }
+ ]
+}
