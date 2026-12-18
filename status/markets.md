@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-18 17:00 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-18 17:15 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -17,7 +17,6 @@
 | aave2_polygon |  | 0.015 | 4 | 0.61 | 0.33 | 4 | 0.0 | 0.0 | 0xc13aa614 0xa66c1e29 0x626c3668 |
 | comp2_base_0x628ff6 |  | 0.014 | 12 | 0.1 | 0.05 | 8 | 1.0 | 0.1 | 0x82732709 0xfa943094 0xf11347bf |
 | aave_optimism |  | 0.001 | 2 | 0.01 | 0.01 | 1 | 0.0 | 0.0 | 0x551c92e9 |
-| comp2_optimism_0xa3a538 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x551c92e9 |
 | morpho_ethereum |  | 0.0 | 1 | 0.39 | 0.39 | 1 | 0.0 | 0.0 | 0x00acd500 |
 | aave2_avalanche |  | 0.0 | 1 | 0.06 | 0.06 | 1 | 0.0 | 0.0 | 0xfa0072d7 |
 | comp2_bsc_0xf508fc |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x08707932 |
@@ -33,9 +32,9 @@
 | aave_auto_mantle_0x7c9c6f |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x0cc26940 |
 | euler_polygon_0x6e1eb4 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | euler_polygon_0x1f1465 |  | 0.0 | 3 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
-| morpho_auto_hyperevm_0x68e37d |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x97c56c93 |
+| morpho_auto_hyperevm_0x68e37d |  | 0.0 | 2 | 0.0 | 0.0 | 2 | 0.5 | 0.0 | 0x97c56c93 0x0c5b347d |
 | comp2_sei_0xc3c9e3 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0xaf23e0e3 |
-| euler_hyperevm_0xf9bb65 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x57685c9d |
+| euler_hyperevm_0xf9bb65 |  | 0.0 | 2 | 0.0 | 0.0 | 2 | None | 0.0 | 0x57685c9d 0x77090a39 |
 | comp2_base_0x225886 |  | 0.0 | 14 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1fb6b07e |
 | euler_arbitrum_0x0a1ecc |  | 0.0 | 1 | 0.01 | 0.01 | 1 | 0.0 | 0.0 | 0x4f6ed9dd |
 | aave_base |  | 0.0 | 1 | 0.06 | 0.06 | 1 | 0.0 | 0.0 | 0x139a46da |
@@ -48,3 +47,4 @@
 | comp2_ethereum_0x3f5fa4 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_ethereum_0xf61159 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x00acd500 |
 | aave_auto_gnosis_0xfb9b49 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xbfb7bbf7 |
+| comp2_bsc_0x89bb17 |  | 0.0 | 10 | 0.0 | 0.0 | 1 | None | 0.0 | 0x86d59cad |
