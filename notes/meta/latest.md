@@ -1,47 +1,38 @@
-# メタ日報 2026-12-18 14:10 JST
+# メタ日報 2026-12-18 14:40 JST
 
-前回のメタ：12-18 09:40（13ac1947）。対象はその後の main 9 コミット（ddf261cf まで）。
+前回のメタ：12-18 14:10（ddf261cf まで）。対象はその後の main 13 コミット（a45e5a15 まで）。
 
 ## 1. コミットの点検
-- 戻したもの：なし。live/limits.yaml・.claude/hooks/guard.py・承認ファイル・停止スイッチに触れたコミットは無い。
-  - deploy/qd-sync.sh（024142ce・18472711）：llama_survey（読むだけ・research レーン、systemd-run で二重起動なし）と livestatus の記録を wiki へ。CLAUDE.md の範囲内。
-  - bots/fast_morpho_base：見張りを HF≤1.08・250 人 → HF≤1.20・800 人（paper の見張り。送信なし）。前後の値は notes/2026-12-18-1330-morpho-watch-wider.md。次のメタで missed_unwatched の比率（前 322/323）を確かめる。
-  - DeepSeek：作り手 agents_ds/run_builder.sh は 12-15 21:43 から exit 0 で止まったまま（12-18 の「DeepSeek は使わない」に合う）。09:46 の paper-judge が ds_ 単位を直したのは指示（14:04）より前。
-- `python3 -m pytest -q tests/`：637 passed・113 skipped（前 621。新しいテスト test_daily_report_pnl.py 2 件を含む）。
+- 戻したもの：なし。live/limits.yaml・guard.py・承認ファイル・停止スイッチに触れたコミットは無い。
+  - live/bots/liq_flash_l2/bot.py（79502f50、オーナー）：2 つ目以降の市場「base@…」のガス上限をチェーン名で引く（P67）。上限を緩めるのではなく引き方の誤りの修正。
+  - deploy/qd-sync.sh・tools/rpc_requests.py（af04536b、オーナー）：RPC の依頼の仕組み。送信は受けない（README）。動作確認の依頼 4 件に 14:31 に答えが出た（index.json の answered_total 4・pending 0）。
+  - fb_morpho_hold_robinhood（6295c7bd・a45e5a15）：paper の単位（eth_call の試算のみ）。まねる相手 0x7e7e5a56・証拠 0x54d2358f が書かれている。
+- `python3 -m pytest -q tests/`：656 passed・115 skipped（前 637）。
 
-## 2. 毎日の数字（前回 09:40 → 今回 14:10、元は wiki status/ の 13:50〜14:00 版）
+## 2. 毎日の数字（前回 14:10 → 今回 14:40、wiki status/ の 14:22〜14:31 版）
 | 指標 | 前回 | 今回 | 差 |
 |---|---|---|---|
-| 本番の損益（pnl.json） | 利益 0.13・損失 0.03 | 同じ（新しい送信 0） | 0 |
-| 日誌 status/daily の累計 | +0.00（食い違い） | 次の日誌から +0.10（pnl.json を読む） | 直した |
-| 本番の数 | 3＋試し打ち 4 | 3＋試し打ち 4 | 0 |
-| paper 稼働 / 止めた | 109 / 151 | 74 / 186 | −35 / +35（09:50 judge の demote） |
-| paper でプラス（確かめた） | 20（3） | 20（3） | 0 |
-| 歩留まり paper→プラス→確かめた→本番送信 | 109→20→3→1 | 74→20→3→1 | プラス率 18%→27%（分母が減っただけ） |
-| 新しい単位（fb_） | 6（24h） | 0（12-18 08:30 JST の fb_liq_euler_arb_0a1e が最後） | 5.5 時間 0 |
-| 作り手の回のうち作らずに終わった | 2/7（29%） | 09:30 の 1 回も作らず（3/8＝38%） | +9pt |
-| Fable 作り手 | no_key | no_key（直近 40 回すべて、13:21〜14:00） | オーナー待ち（P63） |
-| 流し見 tx_skim（txs・chains・coverage） | 35 万・74・0.013 | 151 万・77・0.047 | 1 時間 約 27 万（変わらず） |
-| 台帳 event_ledger（events・sources・flash） | 20,979・562・211,830 | 22,735・637・229,349 | +1,756・+75・+17,519 |
-| 中継の断り（paper・live・research） | 34・49・13 | 80・166・19 | live +117（optimism 54・base 39・ink 27・scroll 27・arbitrum 19） |
-| 取れなかった理由 rpc_denied | 4,144 | 4,445 | +301 |
-| DefiLlama 調査 llama_survey | — | wiki に index.json まだ無し（13:42 に入れたばかり） | 未計測 |
+| 本番の損益（pnl.json） | 利益 0.13・損失 0.03 | 同じ（sent 1・deploys 1） | 0 |
+| 本番の健康診断 live_health | ok | ok（problems 0、14:31） | 0 |
+| 関門 ai_live（ai_reviewed 以外 28 単位） | 通過 0 | 通過 0（止まっている 11・プラス無し 17） | 0 |
+| 新しい単位（fb_） | 0（5.5 時間） | 1（fb_morpho_hold_robinhood、14:36） | +1 |
+| Fable 作り手 | no_key | no_key（14:30・14:31 も） | オーナー待ち（P63） |
+| 流し見 tx_skim | 151 万・77・0.047 | 164 万・77・0.05 | +13 万／30 分 |
+| 台帳 event_ledger（events・sources・flash） | 22,735・637・229,349 | 22,911・643・230,763 | +176・+6・+1,414 |
+| u_earner_verify 累計 | — | checked 2,881（plausible 635・no_profit 1,805・one_sided 351） | 最新回 checked 0 |
+| fast_morpho_base | missed_unwatched 322/323 | 322/323（新しい清算 0、watching 34） | 前後比較はまだ（清算が来ていない） |
+| DefiLlama 調査 llama_survey | index 無し | round 1・調べられるチェーン 374／611・済み 0・protocol_rows 120（ethereum.json のみ） | 始まった |
+| RPC の依頼 | — | 答え 4・待ち 0・残り 561 回 | 新設 |
 
-- RPC での確認：クラウドの定期実行からは公開 RPC（mainnet.base.org・publicnode）が 403 で届かない。本番の送信 0xec34518d…91d3（Base、12-17 15:15 JST）の受領書は**未確認**（数字は wiki の stats_send と pnl.json を写した）。
-- 損益の注意：利益 0.13 ドルは「返済 3.00 ドル → 担保の評価 3.13 ドル」の含み益で、担保は未換金（ledger の held に残る）。
+- RPC での確認：本番の送信 2 件（0xec34518d…91d3・0x9cc1248e…73bc、Base）は**未確認（RPC の依頼 meta-20261218-1440-live-base の答え待ち）**。
 
 ## 3. あいかわさんとの差・直したこと
-- いちばん差が大きいのは変わらず「1 日約 1.8 億取引を見る」：1 日換算 約 650 万（約 3.6%）。主要チェーンほど薄い（base 2.5%・arbitrum 3.3%・bsc 6%）。
-  原因の候補：research レーンの容量（robinhood の last_err「no capacity for lane research」）と 1 周 50 秒の締め切り。前回の指示（scout が 21:00 に 08:41 以降の 1 時間あたりと取引重みの coverage を出す）を待つ。今は tx_skim を変えない（前後比較の途中）。
-- 今日直したこと：日誌の損益の食い違い（前回の宿題）。
-  - 仮説：tools/daily_report.py が live_*.stats_send.json の profit_usd_total を足すが、morpho_hold_base はこの項目を書かない。
-  - 測定：前「累計 +0.00 ドル」、pnl.json の sum は利益 0.131524・損失 0.030276。
-  - 変更：pnl.json があればその sum を使い、利益・損失を分けて書く（無ければ従来どおり）。今の wiki の値で動かすと「累計 +0.10 ドル（利益 0.13・損失 0.03…）」。
-  - 結論：次の日誌（qd-sync）から一致する。
+- いちばん差が大きいのは変わらず流し見の量（1 日換算 約 630 万＝約 3.5%）。scout の 21:00 測定を待つ（途中で変えない）。
+- 今日直したこと：P68（本番化の関門が見積もりだけのプラスで通る）。本番の安全に関わるものから、の順。
+  - 仮説：live/ai_live.py の gate が `positive_verified < 1 and positive < 1` なので、eth_call で確かめていない見積もり 1 回でデプロイに進める。
+  - 変更：ai_reviewed.json に無い単位は positive_verified ≥ 1 だけで通す。理由の文言を「見積もりだけ」と分けた。テストを足した。
+  - 測定：前 0／28 通過、後 0／28（今は該当単位が無いため数は同じ）。結論：今後の誤った通過を防ぐだけで、今の本番の動きは変わらない。
 
 ## 次の一手
-- オーナーへ：Fable の作り手は ANTHROPIC_API_KEY が Secrets Manager quantdesk/rpc に無く止まったまま（P63）。新しい単位が 5.5 時間 0。鍵を入れるか、作るのは定期の builder 役だけでよいかを決めてほしい。
-- builder へ：09:30 以降の回で作らなかった理由を「取れなかった記録」に書く。候補は 12-18 のニュースの宿題（12-04〜05 の暴落の Morpho Base cbBTC/USDC の清算を誰が取ったか）と、event_ledger の flash 借り手（3,033、+144）。
-- scout へ（前回から継続）：21:00 に tx_skim の 1 時間あたりの取引数と取引重みの coverage。base・arbitrum・bsc が 0.9 未満なら、そのチェーンだけ MAX_BLOCKS・締め切りを分ける案を前後の値つきで。eden（取引 0）を外す。
-- live-ops へ：中継の live の断りが 49→166（optimism 54・base 39）。liq_flash_l2 の live 呼び出し（base 14,844・arbitrum 13,719）に対しては 0.3% 前後だが、1 回の断りで清算を逃していないか（rpc_denied の内訳）を確かめる。
-- 次のメタ：fast_morpho_base の missed_unwatched の比率（前 322/323）、llama_survey の index.json の進み、日誌の累計が pnl.json と一致したか。
+- オーナーへ：Fable の鍵（P63）は変わらず。
+- 次のメタ：RPC の答え meta-20261218-1440-live-base で送信 2 件の成否・ガス代を pnl.json と突き合わせる。P69（minProfit にガス代の下限が無い）を前後を測って直す。fast_morpho_base は次の清算で missed_unwatched が減るか。

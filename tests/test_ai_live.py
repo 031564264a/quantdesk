@@ -57,6 +57,9 @@ def test_gate_needs_paper_positive(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
     ok, probs, _ = m.gate("cx_a", {"cx_a": {"totals": {"positive": 0}}})
     assert not ok and any("プラス" in p for p in probs)
+    # P68：見積もりだけの positive では通らない
+    ok, probs, _ = m.gate("cx_a", {"cx_a": {"totals": {"positive": 5, "positive_verified": 0}}})
+    assert not ok and any("見積もりだけ" in p for p in probs)
     ok, probs, cfg = m.gate("cx_a", {"cx_a": {"totals": {"positive_verified": 1}}})
     assert ok and cfg["entry"] == "liquidate"
 
@@ -68,7 +71,7 @@ def test_execute_only_sends_entry_to_own_contract(tmp_path, monkeypatch):
     m.REG.write_text(json.dumps({"cx_a": {"base": ctr}}))
     sel = m.selector_of(GOOD, "liquidate")
     now = 1_000_000.0
-    b = {"cx_a": {"last_ok": now - 10, "totals": {"positive": 1},
+    b = {"cx_a": {"last_ok": now - 10, "totals": {"positive_verified": 1},
                   "latest": {"intents": [{"chain": "base", "data": "0xdeadbeef" + "00" * 32},
                                          {"chain": "base", "data": sel + "00" * 96, "why": "x"},
                                          {"chain": "optimism", "data": sel}]}}}
