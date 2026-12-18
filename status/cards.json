@@ -1,5 +1,5 @@
 {
- "updated": 1797614133,
+ "updated": 1797615036,
  "cards": [
   {
    "id": "liq_aave_fork:aave_ethereum",
@@ -816,14 +816,14 @@
    "market": "aave_ink",
    "pool": "0x2816cf15F6d2A220E789aA011D5EE4eB6c47FEbA",
    "wnative": "0x4200000000000000000000000000000000000006",
-   "count_24h": 4,
+   "count_24h": 3,
    "net_pos_usd": 27.25,
-   "n_liquidators": 4,
-   "slow_share": 0.25,
+   "n_liquidators": 3,
+   "slow_share": 0.0,
    "liquidators": [
-    "0x1082d7d7d06178e96465653b9fb6078c255763e6",
     "0x20998a383638a155e699261951fb052a0a92424d",
-    "0xaeb682158eaf9705511661043796355af0abb753"
+    "0xaeb682158eaf9705511661043796355af0abb753",
+    "0xf89338015be5ab84d8ceebbdd27376b4a8a08753"
    ],
    "evidence": [
     {
@@ -919,26 +919,6 @@
    ],
    "attempts": null,
    "routes": {
-    "0x1082d7d7d06178e96465653b9fb6078c255763e6": {
-     "n": 1,
-     "contract": "0x1082d7d7d06178e96465653b9fb6078c255763e6",
-     "selector": "0xb7bf3ddd",
-     "flash": {},
-     "pools": {},
-     "examples": [
-      {
-       "tx": "0xdfaef05f6a17e25322cba436a8311ab5aa72d4bd2d0c6c112a70ac3330abd17d",
-       "net_usd": -0.0,
-       "contract": "0x1082d7d7d06178e96465653b9fb6078c255763e6",
-       "flash": [],
-       "swaps": [],
-       "kept": {
-        "0x4200000000000000000000000000000000000006": "379074826"
-       },
-       "selector": "0xb7bf3ddd"
-      }
-     ]
-    },
     "0x20998a383638a155e699261951fb052a0a92424d": {
      "n": 1,
      "contract": "0x20998a383638a155e699261951fb052a0a92424d",
@@ -967,6 +947,62 @@
        "selector": "0x00000000"
       }
      ]
+    },
+    "0xaeb682158eaf9705511661043796355af0abb753": {
+     "n": 1,
+     "contract": "0x3efbabe0ee916a4677d281c417e895a3e7411ac2",
+     "selector": "0x4317ca01",
+     "flash": {},
+     "pools": {
+      "v3:0xf3c750ea813ee9e71f801d68a668fcf9f980f5f4": 1,
+      "v4:0x360e68faccca8ca495c1b759fd9eee466db9fb32": 1,
+      "v3:0xa7b947ffe3b14e71be2c60e316ea315a24ccc73c": 1,
+      "v3:0x63469b9532e95c3a269d3070a31cf9f5c23204e7": 1
+     },
+     "examples": [
+      {
+       "tx": "0xb4630213b3be5f80e0b044e617a7035cac6614f1227c1c417d9a5a91360c1e6c",
+       "net_usd": 2.3405,
+       "contract": "0x3efbabe0ee916a4677d281c417e895a3e7411ac2",
+       "flash": [],
+       "swaps": [
+        {
+         "pool": "0xf3c750ea813ee9e71f801d68a668fcf9f980f5f4",
+         "kind": "v3",
+         "in": "0x73e0c0d45e048d25fc26fa3159b0aa04bfa4db98",
+         "in_amt": "123894",
+         "out": "0x0200c29006150606b650577bbe7b6248f58470c1",
+         "out_amt": "54405230"
+        },
+        {
+         "pool": "0x360e68faccca8ca495c1b759fd9eee466db9fb32",
+         "kind": "v4",
+         "in": "0x0200c29006150606b650577bbe7b6248f58470c1",
+         "in_amt": "54405230",
+         "out": "0x2d270e6886d130d724215a266106e6832161eaed",
+         "out_amt": "2207273"
+        },
+        {
+         "pool": "0xa7b947ffe3b14e71be2c60e316ea315a24ccc73c",
+         "kind": "v3",
+         "in": "0x2d270e6886d130d724215a266106e6832161eaed",
+         "in_amt": "2311354",
+         "out": "0x0200c29006150606b650577bbe7b6248f58470c1",
+         "out_amt": "2313472"
+        },
+        {
+         "pool": "0x63469b9532e95c3a269d3070a31cf9f5c23204e7",
+         "kind": "v3",
+         "in": "0x0200c29006150606b650577bbe7b6248f58470c1",
+         "in_amt": "2313472",
+         "out": "0x4200000000000000000000000000000000000006",
+         "out_amt": "1623278735181614"
+        }
+       ],
+       "kept": {},
+       "selector": "0x4317ca01"
+      }
+     ]
     }
    },
    "live_allowed": true
@@ -979,10 +1015,10 @@
    "market": "morpho_base",
    "pool": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
    "wnative": "0x4200000000000000000000000000000000000006",
-   "count_24h": 16,
-   "net_pos_usd": 2.45,
-   "n_liquidators": 7,
-   "slow_share": 0.29,
+   "count_24h": 18,
+   "net_pos_usd": 2.67,
+   "n_liquidators": 9,
+   "slow_share": 0.25,
    "liquidators": [
     "0x0b1fa504a05093060a6214aed75a57aff27ae698",
     "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
