@@ -20,6 +20,9 @@
   深掘り候補 : 成功 2 回以上、gain/loop_pos が過半、安定コインか WETH の差し引きがガスより大きそう
   値段待ち   : swap が多い → notes/earners を書いて u_earner_verify へ
   まねない   : 失敗が多い、pay/flat だけ
+  まねない（公開の入口の利用者） : 呼び出し先が PUBLIC_ENTRY（notes で測って公開のルーター・入口と分かったもの、
+             先頭 10 文字で照合）か、この回の答えで 5 者以上の送り主がそれぞれ 2 回以下しか呼ばない呼び出し先
+             （notes/2026-12-18-1645-aikawa-research.md の提案。当たりの 6 割以上がこれ）
 """
 import argparse
 import json
@@ -69,6 +72,15 @@ KNOWN = {
         "0x6a023ccd1ff6f2045c3309768ead9e68f978f6e1": ("WETH", 18),
     },
 }
+
+
+# 測って公開の入口と分かった呼び出し先（先頭 10 文字）。出典：notes/2026-12-18-1525・1645-aikawa-research.md
+PUBLIC_ENTRY = {
+    "0x278d858f", "0x51c72848", "0x66a9893c", "0xe7595821", "0x29be31e7", "0xa24cef07",
+    "0x753dffd7", "0x47f47288", "0xf09bef60", "0x1e129f94", "0xce55e2e5", "0xdc60c88b",
+}
+AUTO_PUBLIC_MIN_SENDERS = 5
+AUTO_PUBLIC_MAX_EACH = 2
 
 
 def git_show(path):
@@ -162,6 +174,13 @@ def main():
                 elif v > 0:
                     g["other_pos"].add(tok)
 
+    # 呼び出し先ごとの送り主の数と、各送り主の回数の最大
+    callers = defaultdict(list)
+    for (chain, frm, to), g in groups.items():
+        callers[(chain, to)].append(g["n"])
+    auto_public = {ct for ct, ns in callers.items()
+                   if len(ns) >= AUTO_PUBLIC_MIN_SENDERS and max(ns) <= AUTO_PUBLIC_MAX_EACH}
+
     rows = []
     for (chain, frm, to), g in groups.items():
         k = g["kinds"]
@@ -169,7 +188,9 @@ def main():
         gas_eth = g["gas_wei"] / 1e18
         stable = sum(v for s, v in g["known"].items() if s.startswith(("USD", "DAI", "WXDAI")))
         weth = g["known"].get("WETH", 0.0)
-        if g["ok"] == 0 or k["fail"] > g["ok"]:
+        if to[:10] in PUBLIC_ENTRY or (chain, to) in auto_public:
+            verdict = "まねない（公開の入口の利用者）"
+        elif g["ok"] == 0 or k["fail"] > g["ok"]:
             verdict = "まねない（失敗が多い）"
         elif good * 2 > g["ok"] and (stable > 0.5 or weth > gas_eth) and g["ok"] >= 2:
             verdict = "深掘り候補"
