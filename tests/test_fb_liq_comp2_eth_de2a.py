@@ -361,7 +361,9 @@ def test_step_same_asset_like_the_earner(monkeypatch):
     it = r["intents"][0]
     assert set(it) == {"chain", "why", "data"} and it["chain"] == "ethereum" and it["data"][:10] == "0x" + u.S_LIQUIDATE.hex()
     args = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"], bytes.fromhex(it["data"][10:]))
-    assert args[4] == FULL and args[6] == FULL * 800 // 10000 // 2 and args[5] == ()
+    profit = FULL * 800 // 10000
+    # 12-18 P69：minProfit は利益の半分とガス代の 1.5 倍の大きい方（ここはガス 0.6 ドル × 1.5 ＞ 利益 1.5984 ドルの半分）
+    assert args[4] == FULL and args[6] == u.min_profit_floor(profit, c["profit_usd"], c["gas_usd"]) > profit // 2 and args[5] == ()
     assert "eth_sendRawTransaction" not in ch.methods and "eth_sendTransaction" not in ch.methods
     json.dumps(r), json.dumps(st)
     # 2 回目：同じ借り手の同じ機会は数え直さない

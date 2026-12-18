@@ -221,6 +221,15 @@ def dry_override():
                                                       slot(2): word(MORPHO), slot(3): word(VAULT)}}}
 
 
+
+def min_profit_floor(profit, p_usd, cost_usd):
+    """本番の minProfit（借りた通貨の量）。12-18 P69（オーナー指示「P69 を直す」）：試算の利益の半分と、ガス代の 1.5 倍の大きい方。
+    試算の利益は超えない。前は半分だけで、通っても半分がガス代より少なければガス後マイナスになりえた。"""
+    if p_usd <= 0:
+        return max(1, profit)
+    floor = int(profit * min(1.0, 1.5 * cost_usd / p_usd)) + 1
+    return max(1, min(profit, max(profit // 2, floor)))
+
 def liq_data(src, coll, debt, user, amount, route, min_profit=0):
     """本番で送るのと同じ calldata。route は [(pool, kind, tokenOut), ...]（担保の資産 → 借入の資産）。"""
     return S_LIQUIDATE + encode(["uint8", "address", "address", "address", "uint256", HOP, "uint256"],
@@ -634,11 +643,11 @@ def _step(state, res):
             continue
         positive_now += 1
         # 本番の依頼。送り先は送る係（live の固定のプログラム）がデプロイした契約に決まる。
-        # minProfit は試算の利益の半分（それ未満なら契約が取り消す）
+        # minProfit は試算の利益の半分とガス代の 1.5 倍の大きい方（それ未満なら契約が取り消す。12-18 P69）
         res.setdefault("intents", []).append({
             "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
             "data": "0x" + liq_data(best["src"], pair["coll"], pair["debt"], user, best["amount"], best["route"],
-                                    max(1, best["profit"] // 2)).hex()})
+                                    min_profit_floor(best["profit"], p_usd, cost)).hex()})
         if user not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[user] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
