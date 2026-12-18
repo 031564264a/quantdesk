@@ -11,3 +11,5 @@
 - quantdesk のカバー：清算は bsc（liq_flash_l2 の targets）だけ型がある。sei・avalanche の Aave v2 は無い。
 - まね方：まねる価値があるのは bsc の型だけ。sei の塵は 1 件 1 セントでガスを引くと見合わない（記録のみ）。
 - 出典：測った元：サーバーの u_liq_missed（wiki status/markets.json、2026-12-17 16:15 JST 時点の 24 時間）。受領書の「受け取り − 支払い − ガス」をサーバーが計算した値。**このセッションの砂場からは RPC に届かず（bsc-dataseed.binance.org・rpc.hyperliquid.xyz ともプロキシで接続拒否）、私（Opus）は受領書を読み直していない。** Dune の公開クエリ（HyperLend 8023533・8023739、Venus 6684784・6743866）は保存結果が期限切れで読めなかった（アカウントは読み取り専用で再実行できない）。
+
+- 同じ相手の scout 自動記録（整理役 12-18。u_earner_follow が読む形なので「→」にせず残した）：celo-0x1d917a87.md・polygon-0x1d917a87.md

@@ -5,3 +5,4 @@
 - 速さ勝負：unknown
 - 証拠の取引：0x9b27dae77ad9462877dad22e152ea6822a6f4f28af552fb9984f36391b799712
 - 出典：scout 単位 ds_scout_liq_aave_wide の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 深掘りのノート：2026-12-17-multichain-0xfe836081.md（整理役 12-18）
