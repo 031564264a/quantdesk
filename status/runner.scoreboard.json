@@ -1,5 +1,5 @@
 {
- "updated": 1797572696,
+ "updated": 1797573838,
  "units": 15,
  "active": 14,
  "board": {
@@ -136,7 +136,7 @@
    "last_sec": 4.59
   },
   "keeper_paper_convex": {
-   "runs": 222,
+   "runs": 223,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -144,15 +144,15 @@
     "errors": 30
    },
    "latest": {
-    "gas_gwei": 0.072,
+    "gas_gwei": 0.052,
     "best_net_usd": {
-     "convex": 85.2892
+     "convex": 86.0373
     },
     "still_open": 0,
-    "earmarks_seen": 342
+    "earmarks_seen": 344
    },
-   "last_ok": 1797571915,
-   "last_sec": 90.55,
+   "last_ok": 1797573716,
+   "last_sec": 93.89,
    "last_error": "RuntimeError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
    "last_trace": "Traceback (most recent call last):\n  File \"/home/ubuntu/quantdesk/runner/runner.py\", line 134, in run\n    res = sanitize(name, u[\"dir\"], u[\"mod\"].step(st) or {})\n                                   ^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/quantdesk/bots/keeper_paper_convex/unit.py\", line 134, in step\n    gp = int(rpc(\"eth_gasPrice\", []), 16)\n             ^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/ubuntu/quantdesk/bots/keeper_paper_convex/unit.py\", line 67, in rpc\n    raise RuntimeError(str(j[\"error\"])[:200])\nRuntimeError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))\n"
   },
@@ -211,7 +211,7 @@
    "last_sec": 8.92
   },
   "u_gas_monitor": {
-   "runs": 448,
+   "runs": 450,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -219,36 +219,36 @@
    },
    "latest": {
     "gwei": {
-     "ethereum": 0.0747,
+     "ethereum": 0.054,
      "arbitrum": 0.02,
      "base": 0.006,
      "optimism": 0.001,
-     "polygon": 275.5,
-     "avalanche": 7.5,
+     "polygon": 277.5,
+     "avalanche": 7.5196,
      "bsc": 0.05,
-     "gnosis": 0.0011,
+     "gnosis": 0.0008,
      "scroll": 0.0001,
      "zksync": 0.0452,
      "sonic": 55.0,
-     "celo": 200.1483,
+     "celo": 202.5,
      "linea": 0.1712,
      "mantle": 50.0001,
-     "metis": 30.2156,
+     "metis": 30.1864,
      "soneium": 0.013,
-     "plasma": 0.001,
+     "plasma": 0.009,
      "ink": 0.001,
      "fantom": 1.025,
      "arbitrum-nova": 0.02,
      "opbnb": 0.001,
      "fraxtal": 0.001,
      "taiko": 0.144,
-     "berachain": 1.001,
+     "berachain": 2.0,
      "unichain": 0.0015,
      "sei": 55.0,
      "hyperliquid": 0.1,
      "chiliz": 2501.0,
-     "story": 35.7296,
-     "pulsechain": 623674.9261
+     "story": 0.1447,
+     "pulsechain": 572344.9045
     },
     "gwei_median_24h": {
      "ethereum": 0.1261,
@@ -265,7 +265,7 @@
      "celo": 200.001,
      "linea": 0.094,
      "mantle": 50.0001,
-     "metis": 30.1909,
+     "metis": 30.1864,
      "soneium": 0.013,
      "ink": 0.001,
      "fantom": 1.025,
@@ -284,11 +284,11 @@
     },
     "chains_ok": 30
    },
-   "last_ok": 1797571938,
-   "last_sec": 64.55
+   "last_ok": 1797573739,
+   "last_sec": 53.89
   },
   "liq_window_gold": {
-   "runs": 1333,
+   "runs": 1337,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -318,11 +318,11 @@
     "weekend_drift": {},
     "skipped": true
    },
-   "last_ok": 1797572635,
+   "last_ok": 1797573837,
    "last_sec": 0.0
   },
   "redeem_paper_liquity2": {
-   "runs": 671,
+   "runs": 673,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -334,20 +334,20 @@
    "latest": {
     "targets": {
      "liquity_v2_ethereum": {
-      "t": 1797572565,
+      "t": 1797573767,
       "rate": 0.00509,
       "bold_buy_px": 1.01709,
-      "gas_usd": 0.06,
-      "est_net_usd": -227.95,
+      "gas_usd": 0.07,
+      "est_net_usd": -227.93,
       "err": null
      }
     }
    },
-   "last_ok": 1797572562,
-   "last_sec": 4.26
+   "last_ok": 1797573763,
+   "last_sec": 6.02
   },
   "auction_paper_comet": {
-   "runs": 1329,
+   "runs": 1332,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -371,8 +371,8 @@
     },
     "still_open": 0
    },
-   "last_ok": 1797572635,
-   "last_sec": 54.14
+   "last_ok": 1797573536,
+   "last_sec": 52.04
   },
   "keeper_paper_pegkeeper": {
    "runs": 1269,
@@ -421,7 +421,7 @@
    "last_sec": 13.08
   },
   "keeper_paper_beefy": {
-   "runs": 443,
+   "runs": 445,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -447,11 +447,11 @@
      "metis": null
     },
     "still_open": 0,
-    "harvests_seen": 902,
+    "harvests_seen": 906,
     "strategies": 223
    },
-   "last_ok": 1797571938,
-   "last_sec": 73.58
+   "last_ok": 1797573739,
+   "last_sec": 56.12
   },
   "liq_paper_euler": {
    "runs": 1253,
@@ -486,7 +486,7 @@
    "last_sec": 45.29
   },
   "u_candidate_check": {
-   "runs": 225,
+   "runs": 226,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -495,11 +495,11 @@
    "latest": {
     "checked": 2
    },
-   "last_ok": 1797571915,
-   "last_sec": 73.2
+   "last_ok": 1797573716,
+   "last_sec": 75.63
   },
   "u_beefy_check": {
-   "runs": 114,
+   "runs": 115,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -507,22 +507,22 @@
    },
    "latest": {
     "checked": 6,
-    "sim_ok": 6,
+    "sim_ok": 4,
     "max_sim_fee_usd": 0.02,
     "past_harvests": 0
    },
-   "last_ok": 1797570102,
-   "last_sec": 121.28
+   "last_ok": 1797573703,
+   "last_sec": 127.06
   },
   "u_earner_verify": {
-   "runs": 1490,
+   "runs": 1499,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 0,
     "est_net_usd": 0,
     "positive": 0,
-    "errors": 565
+    "errors": 566
    },
    "latest": {
     "checked": 0,
@@ -533,16 +533,16 @@
     "earners": [],
     "note": "verified_*\uff1dreceipt \u306e ERC20 \u51fa\u5165\u308a\uff08\u76f8\u624b\u306e\u30a2\u30c9\u30ec\u30b9\u30fbtx.to\u30fb\u9001\u4fe1\u8005\uff09\u306e\u5dee\u3057\u5f15\u304d \u2212 \u30ac\u30b9\u4ee3\u3002tx.value \u306f\u51fa\u91d1\u306b\u6570\u3048\u308b\u3002ETH \u306e\u5185\u90e8\u53d7\u53d6\u306f\u6570\u3048\u306a\u3044\u3002one_sided\uff1d\u51fa\u304c\u5165\u308a\u306e\u534a\u5206\u672a\u6e80\uff08\u5f15\u304d\u51fa\u3057\u30fb\u501f\u5165\u30fb\u30d6\u30ea\u30c3\u30b8\u53d7\u53d6\u306e\u7591\u3044\u3001\u5229\u76ca\u3067\u306f\u306a\u3044\uff09\u3002",
     "cumulative": {
-     "checked": 2881,
+     "checked": 2889,
      "by_verdict": {
-      "plausible": 635,
+      "plausible": 640,
       "one_sided": 351,
-      "no_profit": 1805,
-      "unverified": 75,
+      "no_profit": 1809,
+      "unverified": 74,
       "own_funds": 15
      },
      "plausible_by_method": {
-      "arb_or_trade": 606,
+      "arb_or_trade": 611,
       "no_protocol_event": 20,
       "liquidation": 9
      },
@@ -668,6 +668,7 @@
       "base-0xcccb48a0.md",
       "base-0xcd8e51a9.md",
       "base-0xcff8fc84.md",
+      "base-0xd14602c8.md",
       "base-0xd6c3db59.md",
       "base-0xda4d8dc1.md",
       "base-0xe177cd5e.md",
@@ -1078,6 +1079,7 @@
       "okb-0xd09cf068.md",
       "okb-0xf04106c1.md",
       "optimism-0x000960bc.md",
+      "optimism-0x026b64cb.md",
       "optimism-0x0aa1bc58.md",
       "optimism-0x0f0067cd.md",
       "optimism-0x151a4b8d.md",
@@ -1086,8 +1088,10 @@
       "optimism-0x2101968b.md",
       "optimism-0x2575a7e3.md",
       "optimism-0x31019d5d.md",
+      "optimism-0x414710ef.md",
       "optimism-0x42981436.md",
       "optimism-0x42e16d14.md",
+      "optimism-0x43c23071.md",
       "optimism-0x46f4aebd.md",
       "optimism-0x479d2bfc.md",
       "optimism-0x4a753e9c.md",
@@ -1101,6 +1105,7 @@
       "optimism-0x98374401.md",
       "optimism-0xa2015d9c.md",
       "optimism-0xca6f18fa.md",
+      "optimism-0xcaff8932.md",
       "optimism-0xd5e5eadd.md",
       "optimism-0xe507bca9.md",
       "optimism-0xe82343a1.md",
@@ -1620,7 +1625,7 @@
       "arbitrum-0x4656e735.md": "no_profit",
       "arbitrum-0xea767db0.md": "no_profit",
       "ethereum-0x0000fdf3.md": "plausible",
-      "optimism-0x1b824b73.md": "unverified",
+      "optimism-0x1b824b73.md": "no_profit",
       "optimism-0x7c40c792.md": "no_profit",
       "optimism-0xba46bceb.md": "no_profit",
       "linea-0xb0306054.md": "no_profit",
@@ -4075,191 +4080,310 @@
       "2026-12-17-gnosis-0x10497611.md": "plausible",
       "arbitrum-0x9eedf4c6.md": "plausible",
       "optimism-0xa7d9ce2e.md": "one_sided",
-      "arbitrum-0x8808c5e5.md": "no_profit"
+      "arbitrum-0x8808c5e5.md": "no_profit",
+      "base-0xd14602c8.md": "plausible",
+      "base-0xadd9cf55.md": "no_profit",
+      "base-0x76b60dcf.md": "no_profit",
+      "optimism-0x79495d41.md": "no_profit",
+      "optimism-0x414710ef.md": "plausible",
+      "optimism-0x026b64cb.md": "plausible",
+      "optimism-0xcaff8932.md": "plausible",
+      "optimism-0x43c23071.md": "plausible"
      }
     },
     "remaining": 0
    },
-   "last_ok": 1797572636,
-   "last_sec": 0.48
+   "last_ok": 1797573718,
+   "last_sec": 0.46
   },
   "u_liq_missed": {
-   "runs": 2927,
+   "runs": 2936,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
     "opportunities": 23,
     "est_net_usd": 15.3046,
     "positive": 198,
-    "errors": 5517,
+    "errors": 5533,
     "observed_opportunities": 72,
     "observed_est_net_usd": 92.2469,
     "observed_positive": 318
    },
    "latest": {
     "summary_24h": {
-     "comp2_optimism_0x866b83": {
-      "chain": "optimism",
-      "kind": "comp2",
-      "addr": "0x866b838b97ee43f2c818b3cb5cc77a0dc22003fc",
+     "morpho_base": {
+      "chain": "base",
+      "kind": "morpho",
+      "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
       "price_suspect": 0,
       "count": 5,
-      "bonus_usd": 0.0,
-      "net_usd": 0.0,
-      "net_pos_usd": 0.0,
-      "bad_debt": 0,
+      "bonus_usd": 3.96,
+      "net_usd": 0.63,
+      "net_pos_usd": 0.69,
+      "bad_debt": 1,
       "speed": {
-       ">300s": 4,
-       "not_checked": 1
+       ">300s": 3,
+       "same_block": 1,
+       "unknown": 1
       },
-      "slow_catchable": 0,
-      "slow_catchable_net_usd": 0.0,
-      "max_net_usd": 0.0,
-      "detailed": 4,
-      "n_liquidators": 1,
-      "slow_share": 1.0,
-      "evidence": [],
+      "slow_catchable": 1,
+      "slow_catchable_net_usd": 0.13,
+      "max_net_usd": 0.5,
+      "detailed": 5,
+      "n_liquidators": 5,
+      "slow_share": 0.75,
+      "evidence": [
+       {
+        "tx": "0xec34518d378a1999b1eaee8ce330fac44ace069fea461945e66b190dd74e91d3",
+        "block": 71488813,
+        "liquidator": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+        "sender": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+        "user": "0x176f97bee02c981415621a2d58e82d7d05d92c70",
+        "coll": null,
+        "debt": null,
+        "debt_amt": null,
+        "net_usd": 0.1306,
+        "bucket": ">300s",
+        "market_id": null,
+        "c_coll": null,
+        "route": {
+         "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+         "flash": [],
+         "swaps": [],
+         "kept": {},
+         "selector": "0xd8eabcb8"
+        }
+       },
+       {
+        "tx": "0x803529754886ac484bc19b1f3e21ff5bedef09e587b32be622134c04836a2414",
+        "block": 71845131,
+        "liquidator": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
+        "sender": "0x68954b1a5b61f9385f577dee61afdc3a9da43025",
+        "user": "0x5d2d2aa53758cb3d5b6cc6132bcfe51bd0d3ada6",
+        "coll": null,
+        "debt": null,
+        "debt_amt": null,
+        "net_usd": 0.4993,
+        "bucket": "unknown",
+        "market_id": null,
+        "c_coll": null,
+        "route": {
+         "contract": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
+         "flash": [],
+         "swaps": [],
+         "kept": {
+          "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22": "32477309570930338"
+         },
+         "selector": "0x80033c12"
+        }
+       },
+       {
+        "tx": "0x456c6781a3382408f5740e95ed2751f427e251c3a8e25134044d7b0c4053ed15",
+        "block": 71738327,
+        "liquidator": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
+        "sender": "0x052bb5a4edfd7c0ebac8c0d876bf5b96d3d782be",
+        "user": "0x4b5217386cf9ad0a1b4e020c62a94fa911860736",
+        "coll": null,
+        "debt": null,
+        "debt_amt": null,
+        "net_usd": 0.0576,
+        "bucket": "same_block",
+        "market_id": null,
+        "c_coll": null,
+        "route": {
+         "contract": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
+         "flash": [],
+         "swaps": [
+          {
+           "pool": "0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf",
+           "kind": "v3",
+           "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+           "in_amt": "4364",
+           "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+           "out_amt": "1982915"
+          },
+          {
+           "pool": "0xe9e25e35aa99a2a60155010802b81a25c45ba185",
+           "kind": "v3",
+           "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+           "in_amt": "1998",
+           "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+           "out_amt": "906671"
+          }
+         ],
+         "kept": {},
+         "selector": "0x014b5217"
+        }
+       }
+      ],
       "routes": {
-       "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d": {
-        "n": 4,
-        "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-        "selector": "0x00000000",
-        "flash": {
-         "uniswap_v3": 4
-        },
-        "pools": {
-         "solidly:0xe9581d0f1a628b038fc8b2a7f5a7d904f0e2f937": 4
-        },
+       "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3": {
+        "n": 1,
+        "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+        "selector": "0xd8eabcb8",
+        "flash": {},
+        "pools": {},
         "examples": [
          {
-          "tx": "0x6d082e785d1db7581d21f6a0eaaa5d2ecc8711a5dc5dd5770f7d86c69403036b",
-          "net_usd": 0.0,
-          "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-          "flash": [
-           {
-            "by": "uniswap_v3",
-            "lender": "0x7cfc2da3ba598ef4de692905fedca32565ab836e"
-           }
-          ],
-          "swaps": [
-           {
-            "pool": "0xe9581d0f1a628b038fc8b2a7f5a7d904f0e2f937",
-            "kind": "solidly",
-            "in": "0x4200000000000000000000000000000000000042",
-            "in_amt": "183407860408444",
-            "out": "0x9560e827af36c94d2ac33a39bce1fe78631088db",
-            "out_amt": "782021767433429"
-           }
-          ],
-          "kept": {
-           "0x9560e827af36c94d2ac33a39bce1fe78631088db": "357282069599163"
-          },
-          "selector": "0x00000000"
-         },
-         {
-          "tx": "0x1f95bbf941cddfe496d433e6a866ea9d4bdc5a8b42fa95458b4b73aa8abb450a",
-          "net_usd": 0.0,
-          "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-          "flash": [
-           {
-            "by": "uniswap_v3",
-            "lender": "0x7cfc2da3ba598ef4de692905fedca32565ab836e"
-           }
-          ],
-          "swaps": [
-           {
-            "pool": "0xe9581d0f1a628b038fc8b2a7f5a7d904f0e2f937",
-            "kind": "solidly",
-            "in": "0x4200000000000000000000000000000000000042",
-            "in_amt": "179516981624687",
-            "out": "0x9560e827af36c94d2ac33a39bce1fe78631088db",
-            "out_amt": "765431684779602"
-           }
-          ],
-          "kept": {
-           "0x9560e827af36c94d2ac33a39bce1fe78631088db": "349698233815352"
-          },
-          "selector": "0x00000000"
+          "tx": "0xec34518d378a1999b1eaee8ce330fac44ace069fea461945e66b190dd74e91d3",
+          "net_usd": 0.1306,
+          "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+          "flash": [],
+          "swaps": [],
+          "kept": {},
+          "selector": "0xd8eabcb8"
          }
         ]
-       }
-      },
-      "top_liquidators": [
-       {
-        "addr": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-        "count": 5,
-        "share": 1.0
-       }
-      ]
-     },
-     "comp2_optimism_0xed37cd": {
-      "chain": "optimism",
-      "kind": "comp2",
-      "addr": "0xed37cd7872c6fe4020982d35104be7919b8f8b33",
-      "price_suspect": 0,
-      "count": 2,
-      "bonus_usd": 0.0,
-      "net_usd": 0.0,
-      "net_pos_usd": 0.0,
-      "bad_debt": 0,
-      "speed": {
-       "not_checked": 1,
-       ">300s": 1
-      },
-      "slow_catchable": 0,
-      "slow_catchable_net_usd": 0.0,
-      "max_net_usd": 0.0,
-      "detailed": 1,
-      "n_liquidators": 1,
-      "slow_share": 1.0,
-      "evidence": [],
-      "routes": {
-       "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d": {
+       },
+       "0x1302ff831c85cddbfe741ed0240b9b345319bba4": {
         "n": 1,
-        "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-        "selector": "0x00000000",
+        "contract": "0x1302ff831c85cddbfe741ed0240b9b345319bba4",
+        "selector": "0xad0ae88b",
         "flash": {},
         "pools": {
-         "v3:0x36b34113cd2daef6782558ac1647b70407afaeb3": 1,
-         "v3:0xa9f987869bfe56d3a2ece2e79df55684d0bbcd8b": 1
+         "v2:0x2963c3e74e865b8684edab7e78aeb0d0bc13256e": 1,
+         "v4:0x498581ff718922c3f8e6a244956af099b2652b2b": 1,
+         "v3:0x4c9f68e780523feb4c9bb1aad2e5cc3b6476892b": 1
         },
         "examples": [
          {
-          "tx": "0x6d8204eab45ed5b27b52b2fc6e4e0836ab45e7a50181ab66510e650000ba2c4e",
-          "net_usd": 0.0,
-          "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
+          "tx": "0x143af303ef727d5f6f94f022a4e5eeee02f38e554c396d8f624fc4491981b9c2",
+          "net_usd": -0.0587,
+          "contract": "0x1302ff831c85cddbfe741ed0240b9b345319bba4",
           "flash": [],
           "swaps": [
            {
-            "pool": "0x36b34113cd2daef6782558ac1647b70407afaeb3",
-            "kind": "v3",
-            "in": "0x4200000000000000000000000000000000000042",
-            "in_amt": "1308345167640921",
+            "pool": "0x2963c3e74e865b8684edab7e78aeb0d0bc13256e",
+            "kind": "v2",
+            "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "in_amt": "12",
             "out": "0x4200000000000000000000000000000000000006",
-            "out_amt": "59992009673"
+            "out_amt": "3723384172165"
            },
            {
-            "pool": "0xa9f987869bfe56d3a2ece2e79df55684d0bbcd8b",
+            "pool": "0x498581ff718922c3f8e6a244956af099b2652b2b",
+            "kind": "v4",
+            "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "out_amt": "5547"
+           },
+           {
+            "pool": "0x4c9f68e780523feb4c9bb1aad2e5cc3b6476892b",
             "kind": "v3",
-            "in": "0x4200000000000000000000000000000000000006",
-            "in_amt": "59992009673",
-            "out": "0x01bff41798a0bcf287b996046ca68b395dbc1071",
-            "out_amt": "84"
+            "in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "in_amt": "5547",
+            "out": "0x5875eee11cf8398102fdad704c9e96607675467a",
+            "out_amt": "5006376834081853"
            }
           ],
           "kept": {
-           "0x01bff41798a0bcf287b996046ca68b395dbc1071": "5"
+           "0x4200000000000000000000000000000000000006": "3723384172165"
           },
-          "selector": "0x00000000"
+          "selector": "0xad0ae88b"
+         }
+        ]
+       },
+       "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3": {
+        "n": 1,
+        "contract": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
+        "selector": "0x014b5217",
+        "flash": {},
+        "pools": {
+         "v3:0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf": 1,
+         "v3:0xe9e25e35aa99a2a60155010802b81a25c45ba185": 1
+        },
+        "examples": [
+         {
+          "tx": "0x456c6781a3382408f5740e95ed2751f427e251c3a8e25134044d7b0c4053ed15",
+          "net_usd": 0.0576,
+          "contract": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
+          "flash": [],
+          "swaps": [
+           {
+            "pool": "0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf",
+            "kind": "v3",
+            "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "in_amt": "4364",
+            "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "out_amt": "1982915"
+           },
+           {
+            "pool": "0xe9e25e35aa99a2a60155010802b81a25c45ba185",
+            "kind": "v3",
+            "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "in_amt": "1998",
+            "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "out_amt": "906671"
+           }
+          ],
+          "kept": {},
+          "selector": "0x014b5217"
+         }
+        ]
+       },
+       "0x5b9a6a3f89a6a812f1974c4810ac4ab2c56af470": {
+        "n": 1,
+        "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+        "selector": "0xd8eabcb8",
+        "flash": {},
+        "pools": {},
+        "examples": [
+         {
+          "tx": "0x292fa711a364a52fc1bfed351601d8fc888e6a3c0d95c894b0c62da0cb0bb3b9",
+          "net_usd": -0.0019,
+          "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+          "flash": [],
+          "swaps": [],
+          "kept": {},
+          "selector": "0xd8eabcb8"
+         }
+        ]
+       },
+       "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9": {
+        "n": 1,
+        "contract": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
+        "selector": "0x80033c12",
+        "flash": {},
+        "pools": {},
+        "examples": [
+         {
+          "tx": "0x803529754886ac484bc19b1f3e21ff5bedef09e587b32be622134c04836a2414",
+          "net_usd": 0.4993,
+          "contract": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
+          "flash": [],
+          "swaps": [],
+          "kept": {
+           "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22": "32477309570930338"
+          },
+          "selector": "0x80033c12"
          }
         ]
        }
       },
       "top_liquidators": [
        {
-        "addr": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-        "count": 2,
-        "share": 1.0
+        "addr": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+        "count": 1,
+        "share": 0.2
+       },
+       {
+        "addr": "0x1302ff831c85cddbfe741ed0240b9b345319bba4",
+        "count": 1,
+        "share": 0.2
+       },
+       {
+        "addr": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
+        "count": 1,
+        "share": 0.2
+       },
+       {
+        "addr": "0x5b9a6a3f89a6a812f1974c4810ac4ab2c56af470",
+        "count": 1,
+        "share": 0.2
+       },
+       {
+        "addr": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
+        "count": 1,
+        "share": 0.2
        }
       ]
      },
@@ -4268,19 +4392,18 @@
       "kind": "comp2",
       "addr": "0x8e08617b0d66359d73aa11e11017834c29155525",
       "price_suspect": 0,
-      "count": 13,
+      "count": 1,
       "bonus_usd": 0.0,
       "net_usd": 0.0,
       "net_pos_usd": 0.0,
       "bad_debt": 0,
       "speed": {
-       ">300s": 2,
-       "not_checked": 11
+       ">300s": 1
       },
       "slow_catchable": 0,
       "slow_catchable_net_usd": 0.0,
       "max_net_usd": 0.0,
-      "detailed": 2,
+      "detailed": 1,
       "n_liquidators": 1,
       "slow_share": 1.0,
       "evidence": [],
@@ -4327,7 +4450,7 @@
       "top_liquidators": [
        {
         "addr": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-        "count": 13,
+        "count": 1,
         "share": 1.0
        }
       ]
@@ -4337,13 +4460,12 @@
       "kind": "comp2",
       "addr": "0xb4104c02bbf4e9be85aaa41a62974e4e28d59a33",
       "price_suspect": 0,
-      "count": 3,
+      "count": 2,
       "bonus_usd": 0.0,
       "net_usd": 0.0,
       "net_pos_usd": 0.0,
       "bad_debt": 0,
       "speed": {
-       "not_checked": 1,
        ">300s": 2
       },
       "slow_catchable": 0,
@@ -4421,7 +4543,7 @@
       "top_liquidators": [
        {
         "addr": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-        "count": 3,
+        "count": 2,
         "share": 1.0
        }
       ]
@@ -4431,13 +4553,12 @@
       "kind": "comp2",
       "addr": "0x9fc345a20541bf8773988515c5950ed69af01847",
       "price_suspect": 0,
-      "count": 2,
+      "count": 1,
       "bonus_usd": 0.0,
       "net_usd": 0.0,
       "net_pos_usd": 0.0,
       "bad_debt": 0,
       "speed": {
-       "not_checked": 1,
        ">300s": 1
       },
       "slow_catchable": 0,
@@ -4479,23 +4600,22 @@
       "top_liquidators": [
        {
         "addr": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-        "count": 2,
+        "count": 1,
         "share": 1.0
        }
       ]
      },
-     "comp2_optimism_0xa3a538": {
+     "comp2_optimism_0xed37cd": {
       "chain": "optimism",
       "kind": "comp2",
-      "addr": "0xa3a53899ee8f9f6e963437c5b3f805fec538bf84",
+      "addr": "0xed37cd7872c6fe4020982d35104be7919b8f8b33",
       "price_suspect": 0,
-      "count": 3,
+      "count": 1,
       "bonus_usd": 0.0,
       "net_usd": 0.0,
       "net_pos_usd": 0.0,
       "bad_debt": 0,
       "speed": {
-       "not_checked": 2,
        ">300s": 1
       },
       "slow_catchable": 0,
@@ -4512,26 +4632,35 @@
         "selector": "0x00000000",
         "flash": {},
         "pools": {
-         "v3:0xb2ac2e5a3684411254d58b1c5a542212b782114d": 1
+         "v3:0x36b34113cd2daef6782558ac1647b70407afaeb3": 1,
+         "v3:0xa9f987869bfe56d3a2ece2e79df55684d0bbcd8b": 1
         },
         "examples": [
          {
-          "tx": "0xdf90d5a6e4739889ab206903824e596e6a5c3c147dde54946ddffb0ba726840e",
+          "tx": "0x6d8204eab45ed5b27b52b2fc6e4e0836ab45e7a50181ab66510e650000ba2c4e",
           "net_usd": 0.0,
           "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
           "flash": [],
           "swaps": [
            {
-            "pool": "0xb2ac2e5a3684411254d58b1c5a542212b782114d",
+            "pool": "0x36b34113cd2daef6782558ac1647b70407afaeb3",
             "kind": "v3",
             "in": "0x4200000000000000000000000000000000000042",
-            "in_amt": "1364069057175402",
-            "out": "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58",
-            "out_amt": "87"
+            "in_amt": "1308345167640921",
+            "out": "0x4200000000000000000000000000000000000006",
+            "out_amt": "59992009673"
+           },
+           {
+            "pool": "0xa9f987869bfe56d3a2ece2e79df55684d0bbcd8b",
+            "kind": "v3",
+            "in": "0x4200000000000000000000000000000000000006",
+            "in_amt": "59992009673",
+            "out": "0x01bff41798a0bcf287b996046ca68b395dbc1071",
+            "out_amt": "84"
            }
           ],
           "kept": {
-           "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58": "5"
+           "0x01bff41798a0bcf287b996046ca68b395dbc1071": "5"
           },
           "selector": "0x00000000"
          }
@@ -4541,8 +4670,262 @@
       "top_liquidators": [
        {
         "addr": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
-        "count": 3,
+        "count": 1,
         "share": 1.0
+       }
+      ]
+     },
+     "comp2_arbitrum_0xf8ec0f": {
+      "chain": "arbitrum",
+      "kind": "comp2",
+      "addr": "0xf8ec0f87036565d6b2b19780a54996c3b03e91ea",
+      "price_suspect": 0,
+      "count": 1,
+      "bonus_usd": 0.0,
+      "net_usd": 0.0,
+      "net_pos_usd": 0.0,
+      "bad_debt": 0,
+      "speed": {
+       "not_checked": 1
+      },
+      "slow_catchable": 0,
+      "slow_catchable_net_usd": 0.0,
+      "max_net_usd": 0.0,
+      "detailed": 0,
+      "n_liquidators": 1,
+      "slow_share": null,
+      "evidence": [],
+      "routes": {},
+      "top_liquidators": [
+       {
+        "addr": "?",
+        "count": 1,
+        "share": 1.0
+       }
+      ]
+     },
+     "comp2_base_0xedc817": {
+      "chain": "base",
+      "kind": "comp2",
+      "addr": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+      "price_suspect": 0,
+      "count": 125,
+      "bonus_usd": 22.68,
+      "net_usd": 10.58,
+      "net_pos_usd": 10.93,
+      "bad_debt": 0,
+      "speed": {
+       ">300s": 14,
+       ">=0s": 2,
+       "unknown": 1,
+       "not_checked": 106,
+       ">=60s": 2
+      },
+      "slow_catchable": 2,
+      "slow_catchable_net_usd": 10.93,
+      "max_net_usd": 10.93,
+      "detailed": 19,
+      "n_liquidators": 6,
+      "slow_share": 0.78,
+      "evidence": [
+       {
+        "tx": "0xfd6e96b75b0e5d658a5ec711cb20a895d5003ee1e6de5b7a4d3e38c57ec0bcf4",
+        "block": 71641801,
+        "liquidator": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
+        "sender": "0xa1500dcf76336a358eea5c2ca8081924678fdf8a",
+        "user": "0x0b44120ac206d975068e519b74f63982dd1cdb32",
+        "coll": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+        "debt": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "debt_amt": "217774249",
+        "net_usd": 10.9326,
+        "bucket": ">=60s",
+        "market_id": null,
+        "c_coll": "0xf877acafa28c19b96727966690b2f44d35ad5976",
+        "route": {
+         "contract": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
+         "flash": [
+          {
+           "by": "morpho",
+           "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+          }
+         ],
+         "swaps": [
+          {
+           "pool": "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
+           "kind": "v3",
+           "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+           "in_amt": "513391",
+           "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+           "out_amt": "232323264"
+          }
+         ],
+         "kept": {},
+         "selector": "0xa3f08419"
+        }
+       },
+       {
+        "tx": "0x92def8e57133562ef01d5b99e47498ebbba4c272f832974b1b397afc5d45bcd2",
+        "block": 71513042,
+        "liquidator": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
+        "sender": "0xe90de0624bc3109c174cc318fa1e91df15df2be6",
+        "user": "0x18675c54e294a1fad38ddab8f91cc506cafd49eb",
+        "coll": "0x4200000000000000000000000000000000000006",
+        "debt": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "debt_amt": "115656",
+        "net_usd": 0.0003,
+        "bucket": ">300s",
+        "market_id": null,
+        "c_coll": "0x628ff693426583d9a7fb391e54366292f509d457",
+        "route": {
+         "contract": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
+         "flash": [],
+         "swaps": [
+          {
+           "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+           "kind": "v3",
+           "in": "0x4200000000000000000000000000000000000006",
+           "in_amt": "164679342701103"
+          }
+         ],
+         "kept": {},
+         "selector": "0xf3e8d4e2"
+        }
+       },
+       {
+        "tx": "0x92def8e57133562ef01d5b99e47498ebbba4c272f832974b1b397afc5d45bcd2",
+        "block": 71513042,
+        "liquidator": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
+        "sender": "0xe90de0624bc3109c174cc318fa1e91df15df2be6",
+        "user": "0x49a8e5790b125e88bbc8cf1fb55fe695e057f207",
+        "coll": "0x4200000000000000000000000000000000000006",
+        "debt": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "debt_amt": "115762",
+        "net_usd": 0.0003,
+        "bucket": "unknown",
+        "market_id": null,
+        "c_coll": "0x628ff693426583d9a7fb391e54366292f509d457",
+        "route": {
+         "contract": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
+         "flash": [],
+         "swaps": [
+          {
+           "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+           "kind": "v3",
+           "in": "0x4200000000000000000000000000000000000006",
+           "in_amt": "164679342701103"
+          }
+         ],
+         "kept": {},
+         "selector": "0xf3e8d4e2"
+        }
+       }
+      ],
+      "routes": {
+       "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea": {
+        "n": 18,
+        "contract": "",
+        "selector": "0x60808060",
+        "flash": {},
+        "pools": {
+         "v3:0xb4cb800910b228ed3d0834cf79d697127bbb00e5": 18
+        },
+        "examples": [
+         {
+          "tx": "0xe1de17014b3c6a7aabc9ff806d8ebec6cf09f3000e7f48f315b42ea44f093590",
+          "net_usd": -0.0066,
+          "contract": "",
+          "flash": [],
+          "swaps": [
+           {
+            "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+            "kind": "v3",
+            "in": "0x4200000000000000000000000000000000000006",
+            "in_amt": "277371507287271"
+           }
+          ],
+          "kept": {},
+          "selector": "0x60808060"
+         },
+         {
+          "tx": "0xe1de17014b3c6a7aabc9ff806d8ebec6cf09f3000e7f48f315b42ea44f093590",
+          "net_usd": -0.0059,
+          "contract": "",
+          "flash": [],
+          "swaps": [
+           {
+            "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+            "kind": "v3",
+            "in": "0x4200000000000000000000000000000000000006",
+            "in_amt": "277371507287271"
+           }
+          ],
+          "kept": {},
+          "selector": "0x60808060"
+         }
+        ]
+       },
+       "0xceb3fe7e7e8efdab381c2e1c88da30c023204798": {
+        "n": 1,
+        "contract": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
+        "selector": "0xa3f08419",
+        "flash": {
+         "morpho": 1
+        },
+        "pools": {
+         "v3:0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef": 1
+        },
+        "examples": [
+         {
+          "tx": "0xfd6e96b75b0e5d658a5ec711cb20a895d5003ee1e6de5b7a4d3e38c57ec0bcf4",
+          "net_usd": 10.9326,
+          "contract": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
+          "flash": [
+           {
+            "by": "morpho",
+            "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+           }
+          ],
+          "swaps": [
+           {
+            "pool": "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
+            "kind": "v3",
+            "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+            "in_amt": "513391",
+            "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            "out_amt": "232323264"
+           }
+          ],
+          "kept": {},
+          "selector": "0xa3f08419"
+         }
+        ]
+       }
+      },
+      "top_liquidators": [
+       {
+        "addr": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
+        "count": 115,
+        "share": 0.92
+       },
+       {
+        "addr": "?",
+        "count": 6,
+        "share": 0.05
+       },
+       {
+        "addr": "0xb752d791c6e05d20336cd48483f50ba874de548f",
+        "count": 1,
+        "share": 0.01
+       },
+       {
+        "addr": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
+        "count": 1,
+        "share": 0.01
+       },
+       {
+        "addr": "0xf1a0bce2e1b518a65b00371c43b90ed62061e302",
+        "count": 1,
+        "share": 0.01
        }
       ]
      },
@@ -4551,15 +4934,15 @@
       "kind": "aave_auto",
       "addr": "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3",
       "price_suspect": 0,
-      "count": 303,
-      "bonus_usd": 13.1,
+      "count": 302,
+      "bonus_usd": 13.02,
       "net_usd": 2.79,
       "net_pos_usd": 3.2,
       "bad_debt": 0,
       "speed": {
-       "not_checked": 290,
        "0s+": 2,
        "same_block": 7,
+       "not_checked": 289,
        ">300s": 4
       },
       "slow_catchable": 0,
@@ -4939,13 +5322,13 @@
       "top_liquidators": [
        {
         "addr": "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
-        "count": 217,
+        "count": 216,
         "share": 0.72
        },
        {
         "addr": "0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88",
         "count": 74,
-        "share": 0.24
+        "share": 0.25
        },
        {
         "addr": "0x0cc2694008f3a9034138d195a0588fe6b028e835",
@@ -4960,536 +5343,6 @@
        {
         "addr": "0xce425230a5d0a80e22570f0217840a5b1f78761a",
         "count": 2,
-        "share": 0.01
-       }
-      ]
-     },
-     "morpho_base": {
-      "chain": "base",
-      "kind": "morpho",
-      "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
-      "price_suspect": 0,
-      "count": 5,
-      "bonus_usd": 3.96,
-      "net_usd": 0.63,
-      "net_pos_usd": 0.69,
-      "bad_debt": 1,
-      "speed": {
-       ">300s": 3,
-       "same_block": 1,
-       "unknown": 1
-      },
-      "slow_catchable": 1,
-      "slow_catchable_net_usd": 0.13,
-      "max_net_usd": 0.5,
-      "detailed": 5,
-      "n_liquidators": 5,
-      "slow_share": 0.75,
-      "evidence": [
-       {
-        "tx": "0xec34518d378a1999b1eaee8ce330fac44ace069fea461945e66b190dd74e91d3",
-        "block": 71488813,
-        "liquidator": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
-        "sender": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
-        "user": "0x176f97bee02c981415621a2d58e82d7d05d92c70",
-        "coll": null,
-        "debt": null,
-        "debt_amt": null,
-        "net_usd": 0.1306,
-        "bucket": ">300s",
-        "market_id": null,
-        "c_coll": null,
-        "route": {
-         "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
-         "flash": [],
-         "swaps": [],
-         "kept": {},
-         "selector": "0xd8eabcb8"
-        }
-       },
-       {
-        "tx": "0x803529754886ac484bc19b1f3e21ff5bedef09e587b32be622134c04836a2414",
-        "block": 71845131,
-        "liquidator": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
-        "sender": "0x68954b1a5b61f9385f577dee61afdc3a9da43025",
-        "user": "0x5d2d2aa53758cb3d5b6cc6132bcfe51bd0d3ada6",
-        "coll": null,
-        "debt": null,
-        "debt_amt": null,
-        "net_usd": 0.4993,
-        "bucket": "unknown",
-        "market_id": null,
-        "c_coll": null,
-        "route": {
-         "contract": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
-         "flash": [],
-         "swaps": [],
-         "kept": {
-          "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22": "32477309570930338"
-         },
-         "selector": "0x80033c12"
-        }
-       },
-       {
-        "tx": "0x456c6781a3382408f5740e95ed2751f427e251c3a8e25134044d7b0c4053ed15",
-        "block": 71738327,
-        "liquidator": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
-        "sender": "0x052bb5a4edfd7c0ebac8c0d876bf5b96d3d782be",
-        "user": "0x4b5217386cf9ad0a1b4e020c62a94fa911860736",
-        "coll": null,
-        "debt": null,
-        "debt_amt": null,
-        "net_usd": 0.0576,
-        "bucket": "same_block",
-        "market_id": null,
-        "c_coll": null,
-        "route": {
-         "contract": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
-         "flash": [],
-         "swaps": [
-          {
-           "pool": "0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf",
-           "kind": "v3",
-           "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-           "in_amt": "4364",
-           "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-           "out_amt": "1982915"
-          },
-          {
-           "pool": "0xe9e25e35aa99a2a60155010802b81a25c45ba185",
-           "kind": "v3",
-           "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-           "in_amt": "1998",
-           "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-           "out_amt": "906671"
-          }
-         ],
-         "kept": {},
-         "selector": "0x014b5217"
-        }
-       }
-      ],
-      "routes": {
-       "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3": {
-        "n": 1,
-        "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
-        "selector": "0xd8eabcb8",
-        "flash": {},
-        "pools": {},
-        "examples": [
-         {
-          "tx": "0xec34518d378a1999b1eaee8ce330fac44ace069fea461945e66b190dd74e91d3",
-          "net_usd": 0.1306,
-          "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
-          "flash": [],
-          "swaps": [],
-          "kept": {},
-          "selector": "0xd8eabcb8"
-         }
-        ]
-       },
-       "0x1302ff831c85cddbfe741ed0240b9b345319bba4": {
-        "n": 1,
-        "contract": "0x1302ff831c85cddbfe741ed0240b9b345319bba4",
-        "selector": "0xad0ae88b",
-        "flash": {},
-        "pools": {
-         "v2:0x2963c3e74e865b8684edab7e78aeb0d0bc13256e": 1,
-         "v4:0x498581ff718922c3f8e6a244956af099b2652b2b": 1,
-         "v3:0x4c9f68e780523feb4c9bb1aad2e5cc3b6476892b": 1
-        },
-        "examples": [
-         {
-          "tx": "0x143af303ef727d5f6f94f022a4e5eeee02f38e554c396d8f624fc4491981b9c2",
-          "net_usd": -0.0587,
-          "contract": "0x1302ff831c85cddbfe741ed0240b9b345319bba4",
-          "flash": [],
-          "swaps": [
-           {
-            "pool": "0x2963c3e74e865b8684edab7e78aeb0d0bc13256e",
-            "kind": "v2",
-            "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-            "in_amt": "12",
-            "out": "0x4200000000000000000000000000000000000006",
-            "out_amt": "3723384172165"
-           },
-           {
-            "pool": "0x498581ff718922c3f8e6a244956af099b2652b2b",
-            "kind": "v4",
-            "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-            "out_amt": "5547"
-           },
-           {
-            "pool": "0x4c9f68e780523feb4c9bb1aad2e5cc3b6476892b",
-            "kind": "v3",
-            "in": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-            "in_amt": "5547",
-            "out": "0x5875eee11cf8398102fdad704c9e96607675467a",
-            "out_amt": "5006376834081853"
-           }
-          ],
-          "kept": {
-           "0x4200000000000000000000000000000000000006": "3723384172165"
-          },
-          "selector": "0xad0ae88b"
-         }
-        ]
-       },
-       "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3": {
-        "n": 1,
-        "contract": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
-        "selector": "0x014b5217",
-        "flash": {},
-        "pools": {
-         "v3:0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf": 1,
-         "v3:0xe9e25e35aa99a2a60155010802b81a25c45ba185": 1
-        },
-        "examples": [
-         {
-          "tx": "0x456c6781a3382408f5740e95ed2751f427e251c3a8e25134044d7b0c4053ed15",
-          "net_usd": 0.0576,
-          "contract": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
-          "flash": [],
-          "swaps": [
-           {
-            "pool": "0x4f5905e36ac07ee1f01ffb939aa7f212a58d5cdf",
-            "kind": "v3",
-            "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-            "in_amt": "4364",
-            "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-            "out_amt": "1982915"
-           },
-           {
-            "pool": "0xe9e25e35aa99a2a60155010802b81a25c45ba185",
-            "kind": "v3",
-            "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-            "in_amt": "1998",
-            "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-            "out_amt": "906671"
-           }
-          ],
-          "kept": {},
-          "selector": "0x014b5217"
-         }
-        ]
-       },
-       "0x5b9a6a3f89a6a812f1974c4810ac4ab2c56af470": {
-        "n": 1,
-        "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
-        "selector": "0xd8eabcb8",
-        "flash": {},
-        "pools": {},
-        "examples": [
-         {
-          "tx": "0x292fa711a364a52fc1bfed351601d8fc888e6a3c0d95c894b0c62da0cb0bb3b9",
-          "net_usd": -0.0019,
-          "contract": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
-          "flash": [],
-          "swaps": [],
-          "kept": {},
-          "selector": "0xd8eabcb8"
-         }
-        ]
-       },
-       "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9": {
-        "n": 1,
-        "contract": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
-        "selector": "0x80033c12",
-        "flash": {},
-        "pools": {},
-        "examples": [
-         {
-          "tx": "0x803529754886ac484bc19b1f3e21ff5bedef09e587b32be622134c04836a2414",
-          "net_usd": 0.4993,
-          "contract": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
-          "flash": [],
-          "swaps": [],
-          "kept": {
-           "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22": "32477309570930338"
-          },
-          "selector": "0x80033c12"
-         }
-        ]
-       }
-      },
-      "top_liquidators": [
-       {
-        "addr": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
-        "count": 1,
-        "share": 0.2
-       },
-       {
-        "addr": "0x1302ff831c85cddbfe741ed0240b9b345319bba4",
-        "count": 1,
-        "share": 0.2
-       },
-       {
-        "addr": "0x9db93dc4e4d25d43f8b7c5279532ceb2709b2bf3",
-        "count": 1,
-        "share": 0.2
-       },
-       {
-        "addr": "0x5b9a6a3f89a6a812f1974c4810ac4ab2c56af470",
-        "count": 1,
-        "share": 0.2
-       },
-       {
-        "addr": "0x2fb8f03532ccbf9b54d063b89339d94e38ea09c9",
-        "count": 1,
-        "share": 0.2
-       }
-      ]
-     },
-     "comp2_arbitrum_0xf8ec0f": {
-      "chain": "arbitrum",
-      "kind": "comp2",
-      "addr": "0xf8ec0f87036565d6b2b19780a54996c3b03e91ea",
-      "price_suspect": 0,
-      "count": 1,
-      "bonus_usd": 0.0,
-      "net_usd": 0.0,
-      "net_pos_usd": 0.0,
-      "bad_debt": 0,
-      "speed": {
-       "not_checked": 1
-      },
-      "slow_catchable": 0,
-      "slow_catchable_net_usd": 0.0,
-      "max_net_usd": 0.0,
-      "detailed": 0,
-      "n_liquidators": 1,
-      "slow_share": null,
-      "evidence": [],
-      "routes": {},
-      "top_liquidators": [
-       {
-        "addr": "?",
-        "count": 1,
-        "share": 1.0
-       }
-      ]
-     },
-     "comp2_base_0xedc817": {
-      "chain": "base",
-      "kind": "comp2",
-      "addr": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
-      "price_suspect": 0,
-      "count": 113,
-      "bonus_usd": 22.63,
-      "net_usd": 10.58,
-      "net_pos_usd": 10.93,
-      "bad_debt": 0,
-      "speed": {
-       ">300s": 14,
-       ">=0s": 2,
-       "unknown": 1,
-       "not_checked": 94,
-       ">=60s": 2
-      },
-      "slow_catchable": 2,
-      "slow_catchable_net_usd": 10.93,
-      "max_net_usd": 10.93,
-      "detailed": 19,
-      "n_liquidators": 6,
-      "slow_share": 0.78,
-      "evidence": [
-       {
-        "tx": "0xfd6e96b75b0e5d658a5ec711cb20a895d5003ee1e6de5b7a4d3e38c57ec0bcf4",
-        "block": 71641801,
-        "liquidator": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
-        "sender": "0xa1500dcf76336a358eea5c2ca8081924678fdf8a",
-        "user": "0x0b44120ac206d975068e519b74f63982dd1cdb32",
-        "coll": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-        "debt": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-        "debt_amt": "217774249",
-        "net_usd": 10.9326,
-        "bucket": ">=60s",
-        "market_id": null,
-        "c_coll": "0xf877acafa28c19b96727966690b2f44d35ad5976",
-        "route": {
-         "contract": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
-         "flash": [
-          {
-           "by": "morpho",
-           "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
-          }
-         ],
-         "swaps": [
-          {
-           "pool": "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
-           "kind": "v3",
-           "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-           "in_amt": "513391",
-           "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-           "out_amt": "232323264"
-          }
-         ],
-         "kept": {},
-         "selector": "0xa3f08419"
-        }
-       },
-       {
-        "tx": "0x92def8e57133562ef01d5b99e47498ebbba4c272f832974b1b397afc5d45bcd2",
-        "block": 71513042,
-        "liquidator": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
-        "sender": "0xe90de0624bc3109c174cc318fa1e91df15df2be6",
-        "user": "0x18675c54e294a1fad38ddab8f91cc506cafd49eb",
-        "coll": "0x4200000000000000000000000000000000000006",
-        "debt": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-        "debt_amt": "115656",
-        "net_usd": 0.0003,
-        "bucket": ">300s",
-        "market_id": null,
-        "c_coll": "0x628ff693426583d9a7fb391e54366292f509d457",
-        "route": {
-         "contract": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
-         "flash": [],
-         "swaps": [
-          {
-           "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
-           "kind": "v3",
-           "in": "0x4200000000000000000000000000000000000006",
-           "in_amt": "164679342701103"
-          }
-         ],
-         "kept": {},
-         "selector": "0xf3e8d4e2"
-        }
-       },
-       {
-        "tx": "0x92def8e57133562ef01d5b99e47498ebbba4c272f832974b1b397afc5d45bcd2",
-        "block": 71513042,
-        "liquidator": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
-        "sender": "0xe90de0624bc3109c174cc318fa1e91df15df2be6",
-        "user": "0x49a8e5790b125e88bbc8cf1fb55fe695e057f207",
-        "coll": "0x4200000000000000000000000000000000000006",
-        "debt": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-        "debt_amt": "115762",
-        "net_usd": 0.0003,
-        "bucket": "unknown",
-        "market_id": null,
-        "c_coll": "0x628ff693426583d9a7fb391e54366292f509d457",
-        "route": {
-         "contract": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
-         "flash": [],
-         "swaps": [
-          {
-           "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
-           "kind": "v3",
-           "in": "0x4200000000000000000000000000000000000006",
-           "in_amt": "164679342701103"
-          }
-         ],
-         "kept": {},
-         "selector": "0xf3e8d4e2"
-        }
-       }
-      ],
-      "routes": {
-       "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea": {
-        "n": 18,
-        "contract": "",
-        "selector": "0x60808060",
-        "flash": {},
-        "pools": {
-         "v3:0xb4cb800910b228ed3d0834cf79d697127bbb00e5": 18
-        },
-        "examples": [
-         {
-          "tx": "0xe1de17014b3c6a7aabc9ff806d8ebec6cf09f3000e7f48f315b42ea44f093590",
-          "net_usd": -0.0066,
-          "contract": "",
-          "flash": [],
-          "swaps": [
-           {
-            "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
-            "kind": "v3",
-            "in": "0x4200000000000000000000000000000000000006",
-            "in_amt": "277371507287271"
-           }
-          ],
-          "kept": {},
-          "selector": "0x60808060"
-         },
-         {
-          "tx": "0xe1de17014b3c6a7aabc9ff806d8ebec6cf09f3000e7f48f315b42ea44f093590",
-          "net_usd": -0.0059,
-          "contract": "",
-          "flash": [],
-          "swaps": [
-           {
-            "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
-            "kind": "v3",
-            "in": "0x4200000000000000000000000000000000000006",
-            "in_amt": "277371507287271"
-           }
-          ],
-          "kept": {},
-          "selector": "0x60808060"
-         }
-        ]
-       },
-       "0xceb3fe7e7e8efdab381c2e1c88da30c023204798": {
-        "n": 1,
-        "contract": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
-        "selector": "0xa3f08419",
-        "flash": {
-         "morpho": 1
-        },
-        "pools": {
-         "v3:0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef": 1
-        },
-        "examples": [
-         {
-          "tx": "0xfd6e96b75b0e5d658a5ec711cb20a895d5003ee1e6de5b7a4d3e38c57ec0bcf4",
-          "net_usd": 10.9326,
-          "contract": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
-          "flash": [
-           {
-            "by": "morpho",
-            "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
-           }
-          ],
-          "swaps": [
-           {
-            "pool": "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef",
-            "kind": "v3",
-            "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
-            "in_amt": "513391",
-            "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
-            "out_amt": "232323264"
-           }
-          ],
-          "kept": {},
-          "selector": "0xa3f08419"
-         }
-        ]
-       }
-      },
-      "top_liquidators": [
-       {
-        "addr": "0x04f504f392eb0837918c7a15f3310e65bc5ca0ea",
-        "count": 107,
-        "share": 0.95
-       },
-       {
-        "addr": "?",
-        "count": 2,
-        "share": 0.02
-       },
-       {
-        "addr": "0xb752d791c6e05d20336cd48483f50ba874de548f",
-        "count": 1,
-        "share": 0.01
-       },
-       {
-        "addr": "0xceb3fe7e7e8efdab381c2e1c88da30c023204798",
-        "count": 1,
-        "share": 0.01
-       },
-       {
-        "addr": "0xf1a0bce2e1b518a65b00371c43b90ed62061e302",
-        "count": 1,
         "share": 0.01
        }
       ]
@@ -6935,6 +6788,135 @@
        {
         "addr": "0x0870793286aada55d39ce7f82fb2766e8004cf43",
         "count": 2,
+        "share": 1.0
+       }
+      ]
+     },
+     "comp2_optimism_0x866b83": {
+      "chain": "optimism",
+      "kind": "comp2",
+      "addr": "0x866b838b97ee43f2c818b3cb5cc77a0dc22003fc",
+      "price_suspect": 0,
+      "count": 1,
+      "bonus_usd": 0.0,
+      "net_usd": 0.0,
+      "net_pos_usd": 0.0,
+      "bad_debt": 0,
+      "speed": {
+       ">300s": 1
+      },
+      "slow_catchable": 0,
+      "slow_catchable_net_usd": 0.0,
+      "max_net_usd": 0.0,
+      "detailed": 1,
+      "n_liquidators": 1,
+      "slow_share": 1.0,
+      "evidence": [],
+      "routes": {
+       "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d": {
+        "n": 1,
+        "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
+        "selector": "0x00000000",
+        "flash": {
+         "uniswap_v3": 1
+        },
+        "pools": {
+         "solidly:0xe9581d0f1a628b038fc8b2a7f5a7d904f0e2f937": 1
+        },
+        "examples": [
+         {
+          "tx": "0x157f9ea5c8460a30c00d1014cbcede6f0f5c39a09b18e8d256607fc8d7051ce7",
+          "net_usd": 0.0,
+          "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
+          "flash": [
+           {
+            "by": "uniswap_v3",
+            "lender": "0x39ed27d101aa4b7ce1cb4293b877954b8b5e14e5"
+           }
+          ],
+          "swaps": [
+           {
+            "pool": "0xe9581d0f1a628b038fc8b2a7f5a7d904f0e2f937",
+            "kind": "solidly",
+            "in": "0x4200000000000000000000000000000000000042",
+            "in_amt": "146689829037387",
+            "out": "0x9560e827af36c94d2ac33a39bce1fe78631088db",
+            "out_amt": "627071318286025"
+           }
+          ],
+          "kept": {
+           "0x9560e827af36c94d2ac33a39bce1fe78631088db": "287293130070950"
+          },
+          "selector": "0x00000000"
+         }
+        ]
+       }
+      },
+      "top_liquidators": [
+       {
+        "addr": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
+        "count": 1,
+        "share": 1.0
+       }
+      ]
+     },
+     "comp2_optimism_0xa3a538": {
+      "chain": "optimism",
+      "kind": "comp2",
+      "addr": "0xa3a53899ee8f9f6e963437c5b3f805fec538bf84",
+      "price_suspect": 0,
+      "count": 1,
+      "bonus_usd": 0.0,
+      "net_usd": 0.0,
+      "net_pos_usd": 0.0,
+      "bad_debt": 0,
+      "speed": {
+       ">300s": 1
+      },
+      "slow_catchable": 0,
+      "slow_catchable_net_usd": 0.0,
+      "max_net_usd": 0.0,
+      "detailed": 1,
+      "n_liquidators": 1,
+      "slow_share": 1.0,
+      "evidence": [],
+      "routes": {
+       "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d": {
+        "n": 1,
+        "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
+        "selector": "0x00000000",
+        "flash": {},
+        "pools": {
+         "v3:0xb2ac2e5a3684411254d58b1c5a542212b782114d": 1
+        },
+        "examples": [
+         {
+          "tx": "0xdf90d5a6e4739889ab206903824e596e6a5c3c147dde54946ddffb0ba726840e",
+          "net_usd": 0.0,
+          "contract": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
+          "flash": [],
+          "swaps": [
+           {
+            "pool": "0xb2ac2e5a3684411254d58b1c5a542212b782114d",
+            "kind": "v3",
+            "in": "0x4200000000000000000000000000000000000042",
+            "in_amt": "1364069057175402",
+            "out": "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58",
+            "out_amt": "87"
+           }
+          ],
+          "kept": {
+           "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58": "5"
+          },
+          "selector": "0x00000000"
+         }
+        ]
+       }
+      },
+      "top_liquidators": [
+       {
+        "addr": "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
+        "count": 1,
         "share": 1.0
        }
       ]
@@ -9945,7 +9927,7 @@
      }
     },
     "errors_detail": {
-     "discover:sonic": "method_not_supported"
+     "comp2_base_0xedc817": "{'code': -32011, 'message': 'state_window', 'data': {'reason': 'state_window', 'docs_url': 'https://docs.blockvectra.com/en/errors/#state_window', 'retryable': "
     },
     "note": "slow_catchable\uff1d\u6e05\u7b97\u306e60\u79d2\u4ee5\u4e0a\u524d\u304b\u3089\u6e05\u7b97\u3067\u304d\u308b\u72b6\u614b\u3067\u3001\u30ac\u30b9\u5f8c\u30d7\u30e9\u30b9\u3060\u3063\u305f\u3082\u306e\uff08\u6570\u5206\u304a\u304d\u306b\u898b\u308b bot \u3067\u3082\u53d6\u308c\u305f\u53ef\u80fd\u6027\uff09\u3002speed \u306e same_block\uff1d1\u30d6\u30ed\u30c3\u30af\u524d\u306f\u5065\u5168\uff08\u4fa1\u683c\u66f4\u65b0\u3068\u540c\u3058\u30d6\u30ed\u30c3\u30af\u3067\u53d6\u3089\u308c\u305f\u901f\u3055\u52dd\u8ca0\uff09\u300212-16 14:20\uff1a\u6c7a\u3081\u6253\u3061\u306e\u5e02\u5834\u306b\u52a0\u3048\u3001\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\u306e\u7f72\u540d\uff08Aave \u7cfb\u30fbMorpho\u30fbCompound v2 \u7cfb\u30fbCompound v3\u30fbEuler v2\uff09\u3067 45 \u30c1\u30a7\u30fc\u30f3\u306e\u5168\u5951\u7d04\u3092\u63a2\u3059\u3002route\uff1d\u53d7\u9818\u66f8\u304b\u3089\u8aad\u3093\u3060\u63db\u91d1\u30eb\u30fc\u30c8\uff08\u501f\u308a\u305f\u5143\u30fb\u30b9\u30ef\u30c3\u30d7\u306e\u9806\u756a\u3068\u91cf\u30fb\u6b8b\u3063\u305f\u30c8\u30fc\u30af\u30f3\uff09\u3002",
     "discovered_markets": 89,
@@ -9966,11 +9948,11 @@
       "last": 1797571946
      },
      "megaeth": {
-      "scans": 119,
-      "blocks": 169866,
+      "scans": 120,
+      "blocks": 172800,
       "logs": 0,
       "known": 0,
-      "last": 1797570462
+      "last": 1797573406
      },
      "abstract": {
       "scans": 88,
@@ -9980,32 +9962,32 @@
       "last": 1797570576
      },
      "hemi": {
-      "scans": 106,
-      "blocks": 14157,
+      "scans": 107,
+      "blocks": 14400,
       "logs": 0,
       "known": 0,
-      "last": 1797570583
+      "last": 1797573514
      },
      "ethereum": {
-      "scans": 104,
-      "blocks": 14124,
+      "scans": 105,
+      "blocks": 14234,
       "logs": 88,
       "known": 68,
-      "last": 1797572311
+      "last": 1797573627
      },
      "arbitrum": {
-      "scans": 108,
-      "blocks": 615263,
+      "scans": 109,
+      "blocks": 625097,
       "logs": 41,
       "known": 32,
-      "last": 1797570829
+      "last": 1797573643
      },
      "base": {
-      "scans": 108,
-      "blocks": 835730,
-      "logs": 656,
+      "scans": 109,
+      "blocks": 863976,
+      "logs": 668,
       "known": 237,
-      "last": 1797568112
+      "last": 1797573757
      },
      "optimism": {
       "scans": 85,
@@ -10099,11 +10081,11 @@
       "last": 1797551971
      },
      "metis": {
-      "scans": 123,
-      "blocks": 11779,
+      "scans": 124,
+      "blocks": 11882,
       "logs": 2,
       "known": 0,
-      "last": 1797571594
+      "last": 1797572936
      },
      "fantom": {
       "scans": 88,
@@ -10113,11 +10095,11 @@
       "last": 1797568843
      },
      "sei": {
-      "scans": 81,
-      "blocks": 352807,
+      "scans": 82,
+      "blocks": 364765,
       "logs": 10,
       "known": 0,
-      "last": 1797567424
+      "last": 1797573079
      },
      "katana": {
       "scans": 65,
@@ -10127,18 +10109,18 @@
       "last": 1797571713
      },
      "robinhood": {
-      "scans": 119,
-      "blocks": 1598307,
+      "scans": 120,
+      "blocks": 1625437,
       "logs": 2,
       "known": 0,
-      "last": 1797570232
+      "last": 1797573144
      },
      "manta": {
-      "scans": 120,
-      "blocks": 17280,
+      "scans": 121,
+      "blocks": 17414,
       "logs": 8,
       "known": 0,
-      "last": 1797571846
+      "last": 1797573192
      },
      "unichain": {
       "scans": 41,
@@ -10198,8 +10180,8 @@
      }
     }
    },
-   "last_ok": 1797572621,
-   "last_sec": 61.36
+   "last_ok": 1797573703,
+   "last_sec": 70.66
   },
   "u_scout_tx_earners": {
    "runs": 1437,
@@ -10807,7 +10789,7 @@
    "p41_migrated": 1
   },
   "u_earner_follow": {
-   "runs": 1144,
+   "runs": 1147,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -15128,11 +15110,11 @@
     "thin_probed": 0,
     "thin_with_rows": 0
    },
-   "last_ok": 1797572635,
-   "last_sec": 60.38
+   "last_ok": 1797573536,
+   "last_sec": 55.1
   },
   "u_copy_replay": {
-   "runs": 582,
+   "runs": 586,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -15152,11 +15134,11 @@
     "recent": [],
     "note": "copy_ok\uff1d\u7a3c\u304e\u624b\u3068\u540c\u3058\u547c\u3073\u51fa\u3057\u3092\u81ea\u5206\u306e\u5951\u7d04\u304b\u3089 1 \u30d6\u30ed\u30c3\u30af\u524d\u306b\u51fa\u3057\u305f\u3089\u30ac\u30b9\u4ee3\u3092\u5f15\u3044\u3066\u30d7\u30e9\u30b9\uff08\u305d\u306e\u307e\u307e\u307e\u306d\u3089\u308c\u308b\uff09\u3002copy_revert\uff1d\u76f8\u624b\u5c02\u7528\u306e\u5951\u7d04\u304b\u5143\u624b\u304c\u8981\u308b\uff08\u4e2d\u8eab\u3092\u8aad\u3093\u3067\u4f5c\u308a\u76f4\u3059\uff09\u3002\u4fa1\u683c\u306f\u4eca\u306e\u5024\u3002\u8aad\u3080\u3060\u3051\u3002"
    },
-   "last_ok": 1797572635,
-   "last_sec": 0.14
+   "last_ok": 1797573837,
+   "last_sec": 0.12
   },
   "u_protocol_survey": {
-   "runs": 8,
+   "runs": 9,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
@@ -15168,9 +15150,9 @@
    "latest": {
     "protocol_chains": 11754,
     "chains": 444,
-    "researched": 54,
-    "coverage_count": 0.0046,
-    "coverage_tvl": 0.2235,
+    "researched": 70,
+    "coverage_count": 0.006,
+    "coverage_tvl": 0.2674,
     "by_category": {
      "Dexs": 3102,
      "Lending": 1190,
@@ -15206,520 +15188,506 @@
     "by_chain": {
      "ethereum": {
       "protocols": 1664,
-      "tvl": 86420659952,
-      "done": 22,
-      "done_tvl": 21252957357,
+      "tvl": 84365359758,
+      "done": 37,
+      "done_tvl": 25510908152,
       "no_touch": 54
      },
      "base": {
       "protocols": 898,
-      "tvl": 5853916145,
+      "tvl": 5760149550,
       "done": 10,
-      "done_tvl": 3150468116,
+      "done_tvl": 3070718463,
       "no_touch": 72
      },
      "binance": {
       "protocols": 1061,
-      "tvl": 5451986740,
+      "tvl": 5354684444,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 44
      },
      "ink": {
       "protocols": 34,
-      "tvl": 1882746039,
+      "tvl": 1863888439,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "arbitrum": {
       "protocols": 966,
-      "tvl": 1803053133,
-      "done": 7,
-      "done_tvl": 386614132,
+      "tvl": 1786428719,
+      "done": 9,
+      "done_tvl": 529469272,
       "no_touch": 34
      },
      "robinhood-chain": {
       "protocols": 344,
-      "tvl": 1601312531,
+      "tvl": 1599906009,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 27
      },
      "monad": {
       "protocols": 159,
-      "tvl": 1218289248,
+      "tvl": 1211807954,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 7
      },
-     "optimism": {
-      "protocols": 332,
-      "tvl": 1022414802,
-      "done": 6,
-      "done_tvl": 33274684,
-      "no_touch": 8
-     },
      "avalanche": {
       "protocols": 497,
-      "tvl": 1018803173,
+      "tvl": 1008411343,
       "done": 3,
-      "done_tvl": 253595484,
+      "done_tvl": 248164073,
       "no_touch": 11
+     },
+     "optimism": {
+      "protocols": 332,
+      "tvl": 1005391591,
+      "done": 6,
+      "done_tvl": 32093115,
+      "no_touch": 8
      },
      "arc": {
       "protocols": 78,
-      "tvl": 803660310,
+      "tvl": 800208211,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
      },
      "stable": {
       "protocols": 22,
-      "tvl": 631135368,
+      "tvl": 626803381,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "polygon": {
       "protocols": 639,
-      "tvl": 624046178,
+      "tvl": 620578450,
       "done": 2,
-      "done_tvl": 97968449,
+      "done_tvl": 95397932,
       "no_touch": 38
      },
      "x-layer": {
       "protocols": 61,
-      "tvl": 602559848,
+      "tvl": 601148409,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "anubis": {
       "protocols": 9,
-      "tvl": 447201683,
+      "tvl": 447279513,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "plasma": {
       "protocols": 66,
-      "tvl": 439652440,
+      "tvl": 438931875,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "pharos": {
       "protocols": 18,
-      "tvl": 377342632,
+      "tvl": 390499903,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "bittensor": {
       "protocols": 3,
-      "tvl": 299599414,
+      "tvl": 292655262,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "gnosis": {
       "protocols": 83,
-      "tvl": 274121956,
+      "tvl": 272171595,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 6
      },
      "flare": {
       "protocols": 51,
-      "tvl": 194691729,
+      "tvl": 191937505,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "mantle": {
       "protocols": 127,
-      "tvl": 191020115,
+      "tvl": 189285218,
       "done": 1,
-      "done_tvl": 14281494,
+      "done_tvl": 14118459,
       "no_touch": 5
      },
      "provenance": {
       "protocols": 3,
-      "tvl": 164057888,
+      "tvl": 167994293,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "tempo": {
       "protocols": 16,
-      "tvl": 118878559,
+      "tvl": 119073635,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
      },
      "zklighter": {
       "protocols": 2,
-      "tvl": 113755541,
+      "tvl": 115525439,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "cronos": {
       "protocols": 134,
-      "tvl": 89950360,
+      "tvl": 88064678,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 6
      },
      "morph": {
       "protocols": 18,
-      "tvl": 72040980,
+      "tvl": 71106955,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "dydx": {
       "protocols": 3,
-      "tvl": 59434236,
+      "tvl": 59544555,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "pulse": {
       "protocols": 63,
-      "tvl": 49768046,
+      "tvl": 48415632,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
      },
      "berachain": {
       "protocols": 106,
-      "tvl": 42892686,
+      "tvl": 42531156,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
      },
      "rsk": {
       "protocols": 29,
-      "tvl": 41594168,
+      "tvl": 40774964,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "katana": {
       "protocols": 30,
-      "tvl": 40866440,
-      "done": 0,
-      "done_tvl": 0,
+      "tvl": 40451959,
+      "done": 1,
+      "done_tvl": 12460336,
       "no_touch": 0
      },
      "mezo": {
       "protocols": 12,
-      "tvl": 37906329,
+      "tvl": 37278054,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "worldchain": {
       "protocols": 26,
-      "tvl": 36809364,
+      "tvl": 36682095,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 3
      },
-     "bsquared": {
-      "protocols": 23,
-      "tvl": 32045567,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
      "rise": {
       "protocols": 8,
-      "tvl": 31320027,
+      "tvl": 31327930,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
-     "proton": {
-      "protocols": 5,
-      "tvl": 30097243,
+     "bsquared": {
+      "protocols": 23,
+      "tvl": 31230102,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "manta": {
       "protocols": 63,
-      "tvl": 29962867,
+      "tvl": 29884093,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
+     "proton": {
+      "protocols": 5,
+      "tvl": 29740822,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
      "hydradx": {
       "protocols": 2,
-      "tvl": 29672241,
+      "tvl": 29362014,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "plume-mainnet": {
       "protocols": 39,
-      "tvl": 27612970,
+      "tvl": 27613149,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "linea": {
       "protocols": 150,
-      "tvl": 26218049,
+      "tvl": 25418447,
       "done": 1,
-      "done_tvl": 61856,
+      "done_tvl": 61462,
       "no_touch": 6
      },
      "fraxtal": {
       "protocols": 30,
-      "tvl": 23769842,
+      "tvl": 23487264,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
-     "unichain": {
-      "protocols": 62,
-      "tvl": 20227303,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 1
-     },
      "sonic": {
       "protocols": 169,
-      "tvl": 19802098,
+      "tvl": 19821313,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 3
      },
+     "unichain": {
+      "protocols": 62,
+      "tvl": 19680656,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 1
+     },
      "elysium-kinetiq": {
       "protocols": 38,
-      "tvl": 18961110,
+      "tvl": 18493054,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "etherlink": {
       "protocols": 18,
-      "tvl": 18525044,
+      "tvl": 18287998,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "kaia": {
       "protocols": 72,
-      "tvl": 17928077,
+      "tvl": 17863697,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 3
      },
      "immutable-zkevm": {
       "protocols": 4,
-      "tvl": 17006132,
+      "tvl": 16998030,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "filecoin": {
       "protocols": 23,
-      "tvl": 14516207,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "canton": {
-      "protocols": 6,
-      "tvl": 13776984,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "aleo": {
-      "protocols": 3,
-      "tvl": 13751904,
+      "tvl": 14255134,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "wemix": {
       "protocols": 11,
-      "tvl": 13510379,
+      "tvl": 13783256,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
+     "aleo": {
+      "protocols": 3,
+      "tvl": 13710622,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
+     "canton": {
+      "protocols": 6,
+      "tvl": 13582984,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
      "celo": {
       "protocols": 69,
-      "tvl": 12786870,
+      "tvl": 12697539,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 5
      },
      "strato": {
       "protocols": 3,
-      "tvl": 12487741,
+      "tvl": 12402556,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "fluent": {
       "protocols": 5,
-      "tvl": 11994576,
+      "tvl": 11992070,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "citrea": {
       "protocols": 12,
-      "tvl": 11831085,
+      "tvl": 11615006,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
      },
      "zigchain": {
       "protocols": 5,
-      "tvl": 11267158,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "chainflip": {
-      "protocols": 2,
-      "tvl": 10914559,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "bifrost-network": {
-      "protocols": 5,
-      "tvl": 10258706,
+      "tvl": 11399214,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "soneium": {
       "protocols": 36,
-      "tvl": 10241891,
+      "tvl": 10223585,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 3
      },
-     "merlin": {
-      "protocols": 23,
-      "tvl": 10043409,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 1
-     },
-     "reya-network": {
-      "protocols": 3,
-      "tvl": 9868142,
+     "bifrost-network": {
+      "protocols": 5,
+      "tvl": 10123866,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
+     "reya-network": {
+      "protocols": 3,
+      "tvl": 9861365,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
+     "merlin": {
+      "protocols": 23,
+      "tvl": 9668508,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 1
+     },
      "megaeth": {
       "protocols": 52,
-      "tvl": 9421254,
+      "tvl": 9394858,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
      },
      "kava": {
       "protocols": 137,
-      "tvl": 8766553,
+      "tvl": 8685244,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 7
      },
      "zksync": {
       "protocols": 132,
-      "tvl": 8513548,
+      "tvl": 8327429,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 4
      },
      "conflux": {
       "protocols": 15,
-      "tvl": 8325198,
+      "tvl": 8141286,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "qubic": {
       "protocols": 2,
-      "tvl": 8107605,
+      "tvl": 7840138,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "xdc": {
       "protocols": 26,
-      "tvl": 7085385,
+      "tvl": 6989622,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "ronin": {
       "protocols": 11,
-      "tvl": 6980101,
+      "tvl": 6863473,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "op-bnb": {
       "protocols": 42,
-      "tvl": 4979939,
+      "tvl": 4970663,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "zircuit-mainnet": {
       "protocols": 19,
-      "tvl": 4909199,
+      "tvl": 4714363,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "aurora": {
       "protocols": 55,
-      "tvl": 4545546,
+      "tvl": 4484538,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "bitcoincash": {
       "protocols": 6,
-      "tvl": 4098240,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "xphere": {
-      "protocols": 4,
-      "tvl": 4066834,
+      "tvl": 4045010,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "bitkub": {
       "protocols": 16,
-      "tvl": 4035188,
+      "tvl": 4009936,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
-     "scroll": {
-      "protocols": 128,
-      "tvl": 4028900,
-      "done": 1,
-      "done_tvl": 951664,
+     "xphere": {
+      "protocols": 4,
+      "tvl": 3998717,
+      "done": 0,
+      "done_tvl": 0,
       "no_touch": 0
      },
      "initia": {
@@ -15729,145 +15697,145 @@
       "done_tvl": 0,
       "no_touch": 0
      },
+     "scroll": {
+      "protocols": 128,
+      "tvl": 3912023,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
      "0g": {
       "protocols": 15,
-      "tvl": 3629449,
+      "tvl": 3463068,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "bob": {
       "protocols": 26,
-      "tvl": 3546319,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "supra": {
-      "protocols": 11,
-      "tvl": 3317824,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 1
-     },
-     "verus": {
-      "protocols": 1,
-      "tvl": 3254542,
+      "tvl": 3454831,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "story": {
       "protocols": 11,
-      "tvl": 3251234,
+      "tvl": 3249981,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
+     "supra": {
+      "protocols": 11,
+      "tvl": 3241402,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 1
+     },
      "vechain": {
       "protocols": 8,
-      "tvl": 3018271,
+      "tvl": 3018802,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
+     "verus": {
+      "protocols": 1,
+      "tvl": 2835801,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "somnia-tokyo": {
       "protocols": 2,
-      "tvl": 2664590,
+      "tvl": 2662885,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "acala": {
       "protocols": 7,
-      "tvl": 2655199,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "dusk": {
-      "protocols": 1,
-      "tvl": 2454168,
+      "tvl": 2626727,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "fantom": {
       "protocols": 315,
-      "tvl": 2452286,
-      "done": 1,
-      "done_tvl": 2189,
+      "tvl": 2452565,
+      "done": 0,
+      "done_tvl": 0,
       "no_touch": 7
+     },
+     "dusk": {
+      "protocols": 1,
+      "tvl": 2402134,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
      },
      "gatelayer": {
       "protocols": 3,
-      "tvl": 2304687,
+      "tvl": 2297527,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "gala": {
       "protocols": 1,
-      "tvl": 2273842,
+      "tvl": 2227689,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "dexalot": {
       "protocols": 2,
-      "tvl": 2201099,
+      "tvl": 2181531,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "metis": {
       "protocols": 56,
-      "tvl": 1940898,
+      "tvl": 1913368,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "zcash": {
       "protocols": 2,
-      "tvl": 1838399,
+      "tvl": 1770048,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
-     "apechain": {
-      "protocols": 22,
-      "tvl": 1626348,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 1
-     },
      "iotex": {
       "protocols": 29,
-      "tvl": 1602202,
+      "tvl": 1646623,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
      },
+     "apechain": {
+      "protocols": 22,
+      "tvl": 1602174,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 1
+     },
      "bitlayer": {
       "protocols": 30,
-      "tvl": 1519978,
+      "tvl": 1484886,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "astar": {
       "protocols": 45,
-      "tvl": 1477720,
+      "tvl": 1468004,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
-     },
-     "boba": {
-      "protocols": 26,
-      "tvl": 1434356,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
      },
      "abstract": {
       "protocols": 25,
@@ -15876,149 +15844,156 @@
       "done_tvl": 0,
       "no_touch": 4
      },
-     "beam": {
-      "protocols": 2,
-      "tvl": 1348650,
+     "boba": {
+      "protocols": 26,
+      "tvl": 1401308,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "stratis": {
       "protocols": 3,
-      "tvl": 1341521,
+      "tvl": 1331725,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "telos": {
       "protocols": 41,
-      "tvl": 1310633,
+      "tvl": 1289663,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
+     "beam": {
+      "protocols": 2,
+      "tvl": 1284165,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "eni": {
       "protocols": 3,
-      "tvl": 1161581,
+      "tvl": 1161277,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "neo": {
       "protocols": 6,
-      "tvl": 1115649,
+      "tvl": 1108284,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "somnia": {
       "protocols": 14,
-      "tvl": 1047013,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "core": {
-      "protocols": 68,
-      "tvl": 1034280,
+      "tvl": 1055573,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "fuse": {
       "protocols": 26,
-      "tvl": 1014783,
+      "tvl": 1013814,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
+     "core": {
+      "protocols": 68,
+      "tvl": 1009619,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "doma": {
       "protocols": 3,
-      "tvl": 1013031,
+      "tvl": 996941,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "iota": {
       "protocols": 5,
-      "tvl": 997048,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
-     "mode": {
-      "protocols": 78,
-      "tvl": 944225,
+      "tvl": 979563,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "lukso": {
       "protocols": 5,
-      "tvl": 891638,
+      "tvl": 891662,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
+     "mode": {
+      "protocols": 78,
+      "tvl": 850847,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "hemi": {
       "protocols": 44,
-      "tvl": 799781,
+      "tvl": 784743,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "alephium": {
       "protocols": 9,
-      "tvl": 655148,
+      "tvl": 645828,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "tac": {
       "protocols": 15,
-      "tvl": 627507,
+      "tvl": 626246,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "adi": {
       "protocols": 1,
-      "tvl": 621886,
+      "tvl": 625386,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "wanchain": {
       "protocols": 9,
-      "tvl": 611449,
+      "tvl": 605973,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
      },
      "chiliz": {
       "protocols": 12,
-      "tvl": 576758,
+      "tvl": 573373,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 2
      },
-     "prom": {
-      "protocols": 2,
-      "tvl": 557425,
-      "done": 0,
-      "done_tvl": 0,
-      "no_touch": 0
-     },
      "obyte": {
       "protocols": 9,
-      "tvl": 551479,
+      "tvl": 569144,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 3
      },
+     "prom": {
+      "protocols": 2,
+      "tvl": 551212,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
      "cyber": {
       "protocols": 3,
-      "tvl": 529550,
+      "tvl": 530716,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
@@ -16032,14 +16007,21 @@
      },
      "nibiru": {
       "protocols": 15,
-      "tvl": 433189,
+      "tvl": 426785,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 1
      },
      "kucoin": {
       "protocols": 24,
-      "tvl": 432419,
+      "tvl": 419530,
+      "done": 0,
+      "done_tvl": 0,
+      "no_touch": 0
+     },
+     "sapphire": {
+      "protocols": 8,
+      "tvl": 388476,
       "done": 0,
       "done_tvl": 0,
       "no_touch": 0
@@ -16052,7 +16034,7 @@
       "protocol": "Lido Liquid Staking",
       "slug": "lido-liquid-staking",
       "category": "Liquid Staking",
-      "tvl": 14242007366,
+      "tvl": 13780644986,
       "forked_from": [],
       "parent": "parent#lido",
       "url": "https://lido.fi/",
@@ -16065,7 +16047,7 @@
       "protocol": "SSV Network",
       "slug": "ssv-network",
       "category": "Staking Pool",
-      "tvl": 7737651389,
+      "tvl": 7428888719,
       "forked_from": [],
       "parent": null,
       "url": "https://ssv.network/",
@@ -16078,7 +16060,7 @@
       "protocol": "Binance staked ETH",
       "slug": "binance-staked-eth",
       "category": "Liquid Staking",
-      "tvl": 5475172843,
+      "tvl": 5250885472,
       "forked_from": [],
       "parent": null,
       "url": "https://www.binance.com/en/wbeth",
@@ -16091,7 +16073,7 @@
       "protocol": "Ethena USDe",
       "slug": "ethena-usde",
       "category": "Basis Trading",
-      "tvl": 4709218109,
+      "tvl": 4714401331,
       "forked_from": [],
       "parent": "parent#ethena",
       "url": "https://www.app.ethena.fi/join/3y20d",
@@ -16104,7 +16086,7 @@
       "protocol": "Sky Lending",
       "slug": "sky-lending",
       "category": "CDP",
-      "tvl": 4247717809,
+      "tvl": 4217936514,
       "forked_from": [],
       "parent": "parent#maker",
       "url": "https://app.sky.money/",
@@ -16114,23 +16096,10 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "EigenCloud",
-      "slug": "eigencloud",
-      "category": "Restaking",
-      "tvl": 3090532721,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://www.eigencloud.xyz",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
       "protocol": "ether.fi Stake",
       "slug": "ether.fi-stake",
       "category": "Liquid Staking",
-      "tvl": 2920228539,
+      "tvl": 2799875424,
       "forked_from": [],
       "parent": "parent#ether-fi",
       "url": "https://www.ether.fi",
@@ -16143,7 +16112,7 @@
       "protocol": "Sentora Curator",
       "slug": "sentora-curator",
       "category": "Risk Curators",
-      "tvl": 1561427542,
+      "tvl": 1560106996,
       "forked_from": [],
       "parent": "parent#sentora",
       "url": "https://sentora.com/",
@@ -16156,7 +16125,7 @@
       "protocol": "Falcon Finance",
       "slug": "falcon-finance",
       "category": "Basis Trading",
-      "tvl": 1336810759,
+      "tvl": 1336663624,
       "forked_from": [],
       "parent": null,
       "url": "https://app.falcon.finance",
@@ -16169,7 +16138,7 @@
       "protocol": "Obol",
       "slug": "obol",
       "category": "Staking Pool",
-      "tvl": 1042952248,
+      "tvl": 1007215391,
       "forked_from": [],
       "parent": null,
       "url": "https://obol.org/",
@@ -16182,7 +16151,7 @@
       "protocol": "PancakeSwap AMM",
       "slug": "pancakeswap-amm",
       "category": "Dexs",
-      "tvl": 1014074616,
+      "tvl": 991891811,
       "forked_from": [],
       "parent": "parent#pancakeswap",
       "url": "https://pancakeswap.finance/",
@@ -16195,7 +16164,7 @@
       "protocol": "Steakhouse Financial",
       "slug": "steakhouse-financial",
       "category": "Risk Curators",
-      "tvl": 865053061,
+      "tvl": 866170907,
       "forked_from": [],
       "parent": null,
       "url": "https://www.steakhouse.financial/",
@@ -16208,7 +16177,7 @@
       "protocol": "Curve DEX",
       "slug": "curve-dex",
       "category": "Dexs",
-      "tvl": 834188595,
+      "tvl": 826499771,
       "forked_from": [],
       "parent": "parent#curve-finance",
       "url": "https://curve.finance",
@@ -16218,23 +16187,10 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "Maple",
-      "slug": "maple",
-      "category": "Lending",
-      "tvl": 826921942,
-      "forked_from": [],
-      "parent": "parent#maple-finance",
-      "url": "https://www.maple.finance",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
       "protocol": "Concrete",
       "slug": "concrete",
       "category": "Onchain Capital Allocator",
-      "tvl": 790785236,
+      "tvl": 770699021,
       "forked_from": [],
       "parent": null,
       "url": "https://app.concrete.xyz",
@@ -16247,7 +16203,7 @@
       "protocol": "Venus Core Pool",
       "slug": "venus-core-pool",
       "category": "Lending",
-      "tvl": 744187138,
+      "tvl": 732318275,
       "forked_from": [],
       "parent": "parent#venus-finance",
       "url": "https://app.venus.io/#/core-pool",
@@ -16260,7 +16216,7 @@
       "protocol": "Rocket Pool",
       "slug": "rocket-pool",
       "category": "Liquid Staking",
-      "tvl": 709484532,
+      "tvl": 678863539,
       "forked_from": [],
       "parent": null,
       "url": "https://rocketpool.net",
@@ -16273,7 +16229,7 @@
       "protocol": "Grove Finance",
       "slug": "grove-finance",
       "category": "Onchain Capital Allocator",
-      "tvl": 666866414,
+      "tvl": 666866814,
       "forked_from": [],
       "parent": null,
       "url": "https://data.grove.finance/",
@@ -16286,7 +16242,7 @@
       "protocol": "Tydro",
       "slug": "tydro",
       "category": "Lending",
-      "tvl": 646415824,
+      "tvl": 646349562,
       "forked_from": [],
       "parent": null,
       "url": "https://tydro.com/",
@@ -16299,7 +16255,7 @@
       "protocol": "Morpho Blue",
       "slug": "morpho-blue",
       "category": "Lending",
-      "tvl": 642100297,
+      "tvl": 644070121,
       "forked_from": [],
       "parent": "parent#morpho",
       "url": "https://app.morpho.org",
@@ -16312,7 +16268,7 @@
       "protocol": "Lista Lending",
       "slug": "lista-lending",
       "category": "Lending",
-      "tvl": 619226735,
+      "tvl": 607861069,
       "forked_from": [],
       "parent": "parent#lista-dao",
       "url": "https://lista.org/lending",
@@ -16325,36 +16281,10 @@
       "protocol": "Steakhouse Financial",
       "slug": "steakhouse-financial",
       "category": "Risk Curators",
-      "tvl": 605295674,
+      "tvl": 604975517,
       "forked_from": [],
       "parent": null,
       "url": "https://www.steakhouse.financial/",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ink",
-      "llama_chain": "Ink",
-      "protocol": "Veda",
-      "slug": "veda",
-      "category": "Onchain Capital Allocator",
-      "tvl": 589761251,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://veda.tech",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ink",
-      "llama_chain": "Ink",
-      "protocol": "Sentora Curator",
-      "slug": "sentora-curator",
-      "category": "Risk Curators",
-      "tvl": 589244789,
-      "forked_from": [],
-      "parent": "parent#sentora",
-      "url": "https://sentora.com/",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -16364,7 +16294,7 @@
       "protocol": "Steakhouse Financial",
       "slug": "steakhouse-financial",
       "category": "Risk Curators",
-      "tvl": 586183057,
+      "tvl": 587728078,
       "forked_from": [],
       "parent": null,
       "url": "https://www.steakhouse.financial/",
@@ -16377,7 +16307,7 @@
       "protocol": "Uniswap V3",
       "slug": "uniswap-v3",
       "category": "Dexs",
-      "tvl": 581453401,
+      "tvl": 582352299,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -16385,12 +16315,38 @@
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
      },
      {
+      "chain": "ink",
+      "llama_chain": "Ink",
+      "protocol": "Sentora Curator",
+      "slug": "sentora-curator",
+      "category": "Risk Curators",
+      "tvl": 580689634,
+      "forked_from": [],
+      "parent": "parent#sentora",
+      "url": "https://sentora.com/",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "ink",
+      "llama_chain": "Ink",
+      "protocol": "Veda",
+      "slug": "veda",
+      "category": "Onchain Capital Allocator",
+      "tvl": 580086379,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://veda.tech",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Uniswap V4",
       "slug": "uniswap-v4",
       "category": "Dexs",
-      "tvl": 548914411,
+      "tvl": 545857549,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -16403,7 +16359,7 @@
       "protocol": "Gauntlet",
       "slug": "gauntlet",
       "category": "Risk Curators",
-      "tvl": 531441378,
+      "tvl": 532367355,
       "forked_from": [],
       "parent": null,
       "url": "https://www.gauntlet.xyz",
@@ -16413,23 +16369,10 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "StakeWise V3",
-      "slug": "stakewise-v3",
-      "category": "Liquid Staking",
-      "tvl": 508860551,
-      "forked_from": [],
-      "parent": "parent#stakewise",
-      "url": "https://stakewise.io/",
-      "status": "todo",
-      "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
       "protocol": "Uniswap V2",
       "slug": "uniswap-v2",
       "category": "Dexs",
-      "tvl": 508452178,
+      "tvl": 497284675,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -16437,12 +16380,25 @@
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
      },
      {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "StakeWise V3",
+      "slug": "stakewise-v3",
+      "category": "Liquid Staking",
+      "tvl": 487378987,
+      "forked_from": [],
+      "parent": "parent#stakewise",
+      "url": "https://stakewise.io/",
+      "status": "todo",
+      "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
+     },
+     {
       "chain": "binance",
       "llama_chain": "Binance",
       "protocol": "PancakeSwap AMM V3",
       "slug": "pancakeswap-amm-v3",
       "category": "Dexs",
-      "tvl": 484722756,
+      "tvl": 478828360,
       "forked_from": [],
       "parent": "parent#pancakeswap",
       "url": "https://pancakeswap.finance/swap",
@@ -16455,7 +16411,7 @@
       "protocol": "RocketSwap Anubis V2",
       "slug": "rocketswap-anubis-v2",
       "category": "Dexs",
-      "tvl": 445063523,
+      "tvl": 445127898,
       "forked_from": [],
       "parent": "parent#rocketswap-anubis",
       "url": "",
@@ -16468,7 +16424,7 @@
       "protocol": "Lista Liquid Staking",
       "slug": "lista-liquid-staking",
       "category": "Liquid Staking",
-      "tvl": 422713748,
+      "tvl": 410321745,
       "forked_from": [],
       "parent": "parent#lista-dao",
       "url": "https://lista.org/",
@@ -16481,7 +16437,7 @@
       "protocol": "Kelp",
       "slug": "kelp",
       "category": "Liquid Restaking",
-      "tvl": 413613719,
+      "tvl": 400256823,
       "forked_from": [],
       "parent": "parent#kelp-dao",
       "url": "https://kerneldao.com/kelp/restake/",
@@ -16494,7 +16450,7 @@
       "protocol": "Liquid Collective",
       "slug": "liquid-collective",
       "category": "Liquid Staking",
-      "tvl": 408739147,
+      "tvl": 395151316,
       "forked_from": [],
       "parent": null,
       "url": "https://liquidcollective.io",
@@ -16507,10 +16463,23 @@
       "protocol": "Defi Saver Asset Management",
       "slug": "defi-saver-asset-management",
       "category": "CDP Manager",
-      "tvl": 403234528,
+      "tvl": 391189729,
       "forked_from": [],
       "parent": "parent#defi-saver",
       "url": "https://defisaver.com/",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "binance",
+      "llama_chain": "Binance",
+      "protocol": "Gauntlet",
+      "slug": "gauntlet",
+      "category": "Risk Curators",
+      "tvl": 373116497,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://www.gauntlet.xyz",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -16520,7 +16489,7 @@
       "protocol": "Morpho Blue",
       "slug": "morpho-blue",
       "category": "Lending",
-      "tvl": 381802544,
+      "tvl": 372548814,
       "forked_from": [],
       "parent": "parent#morpho",
       "url": "https://app.morpho.org",
@@ -16528,25 +16497,12 @@
       "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
      },
      {
-      "chain": "binance",
-      "llama_chain": "Binance",
-      "protocol": "Gauntlet",
-      "slug": "gauntlet",
-      "category": "Risk Curators",
-      "tvl": 378374946,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://www.gauntlet.xyz",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Fluid Lending",
       "slug": "fluid-lending",
       "category": "Lending",
-      "tvl": 342909828,
+      "tvl": 341215234,
       "forked_from": [],
       "parent": "parent#fluid",
       "url": "https://www.fluid.io/",
@@ -16559,7 +16515,7 @@
       "protocol": "mETH Protocol",
       "slug": "meth-protocol",
       "category": "Liquid Staking",
-      "tvl": 342154329,
+      "tvl": 328086324,
       "forked_from": [],
       "parent": null,
       "url": "https://www.methprotocol.xyz/",
@@ -16567,25 +16523,12 @@
       "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Veda",
-      "slug": "veda",
-      "category": "Onchain Capital Allocator",
-      "tvl": 334007749,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://veda.tech",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
       "chain": "arbitrum",
       "llama_chain": "Arbitrum",
       "protocol": "Spark Savings",
       "slug": "spark-savings",
       "category": "Yield",
-      "tvl": 326677170,
+      "tvl": 326478502,
       "forked_from": [],
       "parent": "parent#spark",
       "url": "https://spark.finance/",
@@ -16595,10 +16538,23 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
+      "protocol": "Veda",
+      "slug": "veda",
+      "category": "Onchain Capital Allocator",
+      "tvl": 321973837,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://veda.tech",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
       "protocol": "Ethena USDtb",
       "slug": "ethena-usdtb",
       "category": "RWA",
-      "tvl": 320735961,
+      "tvl": 320639419,
       "forked_from": [],
       "parent": "parent#ethena",
       "url": "https://usdtb.money",
@@ -16606,25 +16562,12 @@
       "check": "\u511f\u9084"
      },
      {
-      "chain": "binance",
-      "llama_chain": "Binance",
-      "protocol": "Binance staked ETH",
-      "slug": "binance-staked-eth",
-      "category": "Liquid Staking",
-      "tvl": 316457967,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://www.binance.com/en/wbeth",
-      "status": "todo",
-      "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
-     },
-     {
       "chain": "arc",
       "llama_chain": "Arc",
       "protocol": "Morpho Blue",
       "slug": "morpho-blue",
       "category": "Lending",
-      "tvl": 313863000,
+      "tvl": 310635088,
       "forked_from": [],
       "parent": "parent#morpho",
       "url": "https://app.morpho.org",
@@ -16632,17 +16575,17 @@
       "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Convex Finance",
-      "slug": "convex-finance",
-      "category": "Yield",
-      "tvl": 309946144,
+      "chain": "binance",
+      "llama_chain": "Binance",
+      "protocol": "Binance staked ETH",
+      "slug": "binance-staked-eth",
+      "category": "Liquid Staking",
+      "tvl": 303323766,
       "forked_from": [],
       "parent": null,
-      "url": "https://www.convexfinance.com/",
+      "url": "https://www.binance.com/en/wbeth",
       "status": "todo",
-      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
+      "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
      },
      {
       "chain": "ethereum",
@@ -16650,36 +16593,10 @@
       "protocol": "Upshift",
       "slug": "upshift",
       "category": "Onchain Capital Allocator",
-      "tvl": 302068980,
+      "tvl": 300841582,
       "forked_from": [],
       "parent": null,
       "url": "https://app.upshift.finance",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "optimism",
-      "llama_chain": "Optimism",
-      "protocol": "EtherFi Borrowing Market",
-      "slug": "etherfi-borrowing-market",
-      "category": "Lending",
-      "tvl": 301856892,
-      "forked_from": [],
-      "parent": "parent#ether-fi",
-      "url": "https://www.ether.fi",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "M0",
-      "slug": "m0",
-      "category": "Stablecoin Issuer",
-      "tvl": 300583823,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://www.m0.org/",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -16689,7 +16606,7 @@
       "protocol": "Pendle V2",
       "slug": "pendle-v2",
       "category": "Yield",
-      "tvl": 297527147,
+      "tvl": 298831683,
       "forked_from": [],
       "parent": "parent#pendle",
       "url": "https://pendle.finance/",
@@ -16697,12 +16614,25 @@
       "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
      },
      {
+      "chain": "optimism",
+      "llama_chain": "Optimism",
+      "protocol": "EtherFi Borrowing Market",
+      "slug": "etherfi-borrowing-market",
+      "category": "Lending",
+      "tvl": 298484069,
+      "forked_from": [],
+      "parent": "parent#ether-fi",
+      "url": "https://www.ether.fi",
+      "status": "todo",
+      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
+     },
+     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Coinbase Wrapped Staked ETH",
       "slug": "coinbase-wrapped-staked-eth",
       "category": "Liquid Staking",
-      "tvl": 289747690,
+      "tvl": 280507804,
       "forked_from": [],
       "parent": null,
       "url": "https://www.coinbase.com/price/coinbase-wrapped-staked-eth",
@@ -16715,7 +16645,7 @@
       "protocol": "Aave V3",
       "slug": "aave-v3",
       "category": "Lending",
-      "tvl": 277220739,
+      "tvl": 276944516,
       "forked_from": [],
       "parent": "parent#aave",
       "url": "https://aave.com",
@@ -16723,25 +16653,12 @@
       "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
      },
      {
-      "chain": "bittensor",
-      "llama_chain": "Bittensor",
-      "protocol": "Bittensor dTAO",
-      "slug": "bittensor-dtao",
-      "category": "Dexs",
-      "tvl": 269481224,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://bittensor.com",
-      "status": "todo",
-      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
-     },
-     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Re",
       "slug": "re",
       "category": "RWA",
-      "tvl": 269239887,
+      "tvl": 269183019,
       "forked_from": [],
       "parent": null,
       "url": "https://app.re.xyz",
@@ -16762,12 +16679,25 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
+      "chain": "bittensor",
+      "llama_chain": "Bittensor",
+      "protocol": "Bittensor dTAO",
+      "slug": "bittensor-dtao",
+      "category": "Dexs",
+      "tvl": 263347232,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://bittensor.com",
+      "status": "todo",
+      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
       "chain": "base",
       "llama_chain": "Base",
       "protocol": "Uniswap V3",
       "slug": "uniswap-v3",
       "category": "Dexs",
-      "tvl": 237729904,
+      "tvl": 235014533,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -16780,7 +16710,7 @@
       "protocol": "ether.fi Liquid",
       "slug": "ether.fi-liquid",
       "category": "Onchain Capital Allocator",
-      "tvl": 236447355,
+      "tvl": 229098170,
       "forked_from": [],
       "parent": "parent#ether-fi",
       "url": "https://www.ether.fi",
@@ -16793,7 +16723,7 @@
       "protocol": "Obex",
       "slug": "obex",
       "category": "Onchain Capital Allocator",
-      "tvl": 229112582,
+      "tvl": 229067735,
       "forked_from": [],
       "parent": null,
       "url": "",
@@ -16806,23 +16736,10 @@
       "protocol": "Gauntlet",
       "slug": "gauntlet",
       "category": "Risk Curators",
-      "tvl": 227723783,
+      "tvl": 225726470,
       "forked_from": [],
       "parent": null,
       "url": "https://www.gauntlet.xyz",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Nonce Capital",
-      "slug": "nonce-capital",
-      "category": "Risk Curators",
-      "tvl": 226173875,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://nonce-capital.xyz/",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -16832,10 +16749,23 @@
       "protocol": "EtherFi Cash Liquid",
       "slug": "etherfi-cash-liquid",
       "category": "Crypto Card Issuer",
-      "tvl": 223118548,
+      "tvl": 219890591,
       "forked_from": [],
       "parent": "parent#ether-fi",
       "url": "https://www.ether.fi",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Nonce Capital",
+      "slug": "nonce-capital",
+      "category": "Risk Curators",
+      "tvl": 217740417,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://nonce-capital.xyz/",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -16845,7 +16775,7 @@
       "protocol": "Aave V3",
       "slug": "aave-v3",
       "category": "Lending",
-      "tvl": 214981903,
+      "tvl": 215436739,
       "forked_from": [],
       "parent": "parent#aave",
       "url": "https://aave.com",
@@ -16858,7 +16788,7 @@
       "protocol": "Nonce Capital",
       "slug": "nonce-capital",
       "category": "Risk Curators",
-      "tvl": 208862028,
+      "tvl": 205013432,
       "forked_from": [],
       "parent": null,
       "url": "https://nonce-capital.xyz/",
@@ -16871,7 +16801,7 @@
       "protocol": "Veda",
       "slug": "veda",
       "category": "Onchain Capital Allocator",
-      "tvl": 186369764,
+      "tvl": 181918926,
       "forked_from": [],
       "parent": null,
       "url": "https://veda.tech",
@@ -16884,7 +16814,7 @@
       "protocol": "KPK",
       "slug": "kpk",
       "category": "Risk Curators",
-      "tvl": 178898498,
+      "tvl": 177123334,
       "forked_from": [],
       "parent": null,
       "url": "https://kpk.io/",
@@ -16897,7 +16827,7 @@
       "protocol": "Symbiotic",
       "slug": "symbiotic",
       "category": "Collateral Markets",
-      "tvl": 176058372,
+      "tvl": 171907101,
       "forked_from": [],
       "parent": null,
       "url": "https://symbiotic.fi",
@@ -16905,17 +16835,17 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Mellow Core",
-      "slug": "mellow-core",
-      "category": "Onchain Capital Allocator",
-      "tvl": 165254202,
+      "chain": "pharos",
+      "llama_chain": "Pharos",
+      "protocol": "Morpho Blue",
+      "slug": "morpho-blue",
+      "category": "Lending",
+      "tvl": 169672846,
       "forked_from": [],
-      "parent": "parent#mellow-protocol",
-      "url": "https://app.mellow.finance/vaults",
+      "parent": "parent#morpho",
+      "url": "https://app.morpho.org",
       "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
      },
      {
       "chain": "stable",
@@ -16923,7 +16853,7 @@
       "protocol": "Galaxy Curation",
       "slug": "galaxy-curation",
       "category": "Risk Curators",
-      "tvl": 160615875,
+      "tvl": 165540730,
       "forked_from": [],
       "parent": null,
       "url": "https://www.galaxy.com/",
@@ -16933,10 +16863,23 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
+      "protocol": "Mellow Core",
+      "slug": "mellow-core",
+      "category": "Onchain Capital Allocator",
+      "tvl": 159968492,
+      "forked_from": [],
+      "parent": "parent#mellow-protocol",
+      "url": "https://app.mellow.finance/vaults",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
       "protocol": "Cooler Loans",
       "slug": "cooler-loans",
       "category": "Lending",
-      "tvl": 160526708,
+      "tvl": 158358335,
       "forked_from": [],
       "parent": null,
       "url": "https://app.olympusdao.finance/#/lending/cooler",
@@ -16949,7 +16892,7 @@
       "protocol": "RealT Tokens",
       "slug": "realt-tokens",
       "category": "RWA",
-      "tvl": 155028145,
+      "tvl": 155018558,
       "forked_from": [],
       "parent": "parent#realt",
       "url": "",
@@ -16957,25 +16900,12 @@
       "check": "\u511f\u9084"
      },
      {
-      "chain": "pharos",
-      "llama_chain": "Pharos",
-      "protocol": "Morpho Blue",
-      "slug": "morpho-blue",
-      "category": "Lending",
-      "tvl": 154936506,
-      "forked_from": [],
-      "parent": "parent#morpho",
-      "url": "https://app.morpho.org",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
-     },
-     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Derive V3 Options",
       "slug": "derive-v3-options",
       "category": "Options",
-      "tvl": 154637419,
+      "tvl": 153357172,
       "forked_from": [],
       "parent": "parent#lyra",
       "url": "https://app.derive.xyz",
@@ -16983,25 +16913,12 @@
       "check": "\u6e05\u7b97\u30fb\u6e80\u671f\u306e\u7cbe\u7b97"
      },
      {
-      "chain": "arbitrum",
-      "llama_chain": "Arbitrum",
-      "protocol": "Morpho Blue",
-      "slug": "morpho-blue",
-      "category": "Lending",
-      "tvl": 150930743,
-      "forked_from": [],
-      "parent": "parent#morpho",
-      "url": "https://app.morpho.org",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
-     },
-     {
       "chain": "arc",
       "llama_chain": "Arc",
       "protocol": "Aave V4",
       "slug": "aave-v4",
       "category": "Lending",
-      "tvl": 143463687,
+      "tvl": 143260467,
       "forked_from": [],
       "parent": "parent#aave",
       "url": "https://aave.com",
@@ -17014,7 +16931,7 @@
       "protocol": "CIAN Yield Layer",
       "slug": "cian-yield-layer",
       "category": "Yield Aggregator",
-      "tvl": 143143842,
+      "tvl": 142922946,
       "forked_from": [],
       "parent": "parent#cian-protocol",
       "url": "https://yieldlayer.cian.app/vaults/0xB13aa2d0345b0439b064f26B82D8dCf3f508775d?chainId=1&utm_source=TPFDZE",
@@ -17022,25 +16939,12 @@
       "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
      },
      {
-      "chain": "binance",
-      "llama_chain": "Binance",
-      "protocol": "Aave V3",
-      "slug": "aave-v3",
-      "category": "Lending",
-      "tvl": 142161263,
-      "forked_from": [],
-      "parent": "parent#aave",
-      "url": "https://aave.com",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
-     },
-     {
       "chain": "provenance",
       "llama_chain": "Provenance",
       "protocol": "Figure Markets Exchange",
       "slug": "figure-markets-exchange",
       "category": "OTC Marketplace",
-      "tvl": 141979601,
+      "tvl": 142137701,
       "forked_from": [],
       "parent": "parent#figure-markets",
       "url": "https://www.figuremarkets.com/crypto-exchange/",
@@ -17053,7 +16957,20 @@
       "protocol": "Aave V3",
       "slug": "aave-v3",
       "category": "Lending",
-      "tvl": 141151144,
+      "tvl": 139485538,
+      "forked_from": [],
+      "parent": "parent#aave",
+      "url": "https://aave.com",
+      "status": "todo",
+      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
+     },
+     {
+      "chain": "binance",
+      "llama_chain": "Binance",
+      "protocol": "Aave V3",
+      "slug": "aave-v3",
+      "category": "Lending",
+      "tvl": 139313990,
       "forked_from": [],
       "parent": "parent#aave",
       "url": "https://aave.com",
@@ -17066,7 +16983,7 @@
       "protocol": "Benqi Staked Avax",
       "slug": "benqi-staked-avax",
       "category": "Liquid Staking",
-      "tvl": 137948087,
+      "tvl": 135593191,
       "forked_from": [],
       "parent": "parent#benqi",
       "url": "https://app.benqi.fi/savax",
@@ -17079,7 +16996,7 @@
       "protocol": "GMX EVM",
       "slug": "gmx-evm",
       "category": "Derivatives",
-      "tvl": 137619208,
+      "tvl": 135125778,
       "forked_from": [],
       "parent": "parent#gmx",
       "url": "https://gmx.io",
@@ -17092,7 +17009,7 @@
       "protocol": "Lagoon",
       "slug": "lagoon",
       "category": "Onchain Capital Allocator",
-      "tvl": 133881570,
+      "tvl": 133057215,
       "forked_from": [],
       "parent": null,
       "url": "https://lagoon.finance",
@@ -17100,12 +17017,25 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
+      "chain": "x-layer",
+      "llama_chain": "X Layer",
+      "protocol": "Spark Savings",
+      "slug": "spark-savings",
+      "category": "Yield",
+      "tvl": 128944754,
+      "forked_from": [],
+      "parent": "parent#spark",
+      "url": "https://spark.finance/",
+      "status": "todo",
+      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
+     },
+     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Fluid DEX",
       "slug": "fluid-dex",
       "category": "Dexs",
-      "tvl": 131197543,
+      "tvl": 128944227,
       "forked_from": [],
       "parent": "parent#fluid",
       "url": "https://www.fluid.io/",
@@ -17115,28 +17045,15 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "Fluid Lite",
-      "slug": "fluid-lite",
-      "category": "Yield Aggregator",
-      "tvl": 130228887,
+      "protocol": "Theo Network thUSD",
+      "slug": "theo-network-thusd",
+      "category": "RWA",
+      "tvl": 127700306,
       "forked_from": [],
-      "parent": "parent#fluid",
-      "url": "https://www.fluid.io/",
+      "parent": "parent#theo",
+      "url": "https://app.theo.xyz/",
       "status": "todo",
-      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
-     },
-     {
-      "chain": "x-layer",
-      "llama_chain": "X Layer",
-      "protocol": "Spark Savings",
-      "slug": "spark-savings",
-      "category": "Yield",
-      "tvl": 128000083,
-      "forked_from": [],
-      "parent": "parent#spark",
-      "url": "https://spark.finance/",
-      "status": "todo",
-      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
+      "check": "\u511f\u9084"
      },
      {
       "chain": "arbitrum",
@@ -17144,7 +17061,7 @@
       "protocol": "Fluid Lending",
       "slug": "fluid-lending",
       "category": "Lending",
-      "tvl": 127737993,
+      "tvl": 127240669,
       "forked_from": [],
       "parent": "parent#fluid",
       "url": "https://www.fluid.io/",
@@ -17154,15 +17071,15 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "Theo Network thUSD",
-      "slug": "theo-network-thusd",
-      "category": "RWA",
-      "tvl": 127708792,
+      "protocol": "Fluid Lite",
+      "slug": "fluid-lite",
+      "category": "Yield Aggregator",
+      "tvl": 127200660,
       "forked_from": [],
-      "parent": "parent#theo",
-      "url": "https://app.theo.xyz/",
+      "parent": "parent#fluid",
+      "url": "https://www.fluid.io/",
       "status": "todo",
-      "check": "\u511f\u9084"
+      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
      },
      {
       "chain": "monad",
@@ -17170,7 +17087,7 @@
       "protocol": "Euler V2",
       "slug": "euler-v2",
       "category": "Lending",
-      "tvl": 126528113,
+      "tvl": 125807561,
       "forked_from": [],
       "parent": "parent#euler",
       "url": "https://www.euler.finance",
@@ -17183,7 +17100,7 @@
       "protocol": "Curvance",
       "slug": "curvance",
       "category": "Lending",
-      "tvl": 124460275,
+      "tvl": 124378335,
       "forked_from": [],
       "parent": null,
       "url": "https://app.curvance.com",
@@ -17196,7 +17113,7 @@
       "protocol": "Aster USDF",
       "slug": "aster-usdf",
       "category": "Basis Trading",
-      "tvl": 121925223,
+      "tvl": 121939251,
       "forked_from": [],
       "parent": "parent#astherus",
       "url": "https://www.asterdex.com/en/usdf",
@@ -17209,7 +17126,7 @@
       "protocol": "Morpho Blue",
       "slug": "morpho-blue",
       "category": "Lending",
-      "tvl": 121428526,
+      "tvl": 121503459,
       "forked_from": [],
       "parent": "parent#morpho",
       "url": "https://app.morpho.org",
@@ -17219,15 +17136,41 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "cap",
-      "slug": "cap",
-      "category": "Lending",
-      "tvl": 121130459,
+      "protocol": "Huma",
+      "slug": "huma",
+      "category": "RWA",
+      "tvl": 120100363,
       "forked_from": [],
       "parent": null,
-      "url": "https://cap.app/",
+      "url": "https://app.huma.finance",
       "status": "todo",
-      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
+      "check": "\u511f\u9084"
+     },
+     {
+      "chain": "zklighter",
+      "llama_chain": "zkLighter",
+      "protocol": "Lighter LLP",
+      "slug": "lighter-llp",
+      "category": "Derivatives",
+      "tvl": 115469405,
+      "forked_from": [],
+      "parent": "parent#lighter",
+      "url": "https://app.lighter.xyz",
+      "status": "todo",
+      "check": "\u6e05\u7b97\u30fbkeeper \u306e\u5831\u916c\u30fb\u8cc7\u91d1\u8abf\u9054\u7387\u306e\u7cbe\u7b97"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Yearn Finance",
+      "slug": "yearn-finance",
+      "category": "Yield Aggregator",
+      "tvl": 113631864,
+      "forked_from": [],
+      "parent": "parent#yearn",
+      "url": "https://yearn.fi/",
+      "status": "todo",
+      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
      },
      {
       "chain": "binance",
@@ -17235,7 +17178,7 @@
       "protocol": "Solv Basis Trading",
       "slug": "solv-basis-trading",
       "category": "Basis Trading",
-      "tvl": 116203493,
+      "tvl": 112516784,
       "forked_from": [],
       "parent": "parent#solv-protocol",
       "url": "https://solv.finance/",
@@ -17248,7 +17191,7 @@
       "protocol": "CIAN Yield Layer",
       "slug": "cian-yield-layer",
       "category": "Yield Aggregator",
-      "tvl": 115446711,
+      "tvl": 112412181,
       "forked_from": [],
       "parent": "parent#cian-protocol",
       "url": "https://yieldlayer.cian.app/vaults/0xB13aa2d0345b0439b064f26B82D8dCf3f508775d?chainId=1&utm_source=TPFDZE",
@@ -17258,36 +17201,10 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "Yearn Finance",
-      "slug": "yearn-finance",
-      "category": "Yield Aggregator",
-      "tvl": 115060004,
-      "forked_from": [],
-      "parent": "parent#yearn",
-      "url": "https://yearn.fi/",
-      "status": "todo",
-      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
-     },
-     {
-      "chain": "zklighter",
-      "llama_chain": "zkLighter",
-      "protocol": "Lighter LLP",
-      "slug": "lighter-llp",
-      "category": "Derivatives",
-      "tvl": 113701588,
-      "forked_from": [],
-      "parent": "parent#lighter",
-      "url": "https://app.lighter.xyz",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30fbkeeper \u306e\u5831\u916c\u30fb\u8cc7\u91d1\u8abf\u9054\u7387\u306e\u7cbe\u7b97"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
       "protocol": "Avalon Superearn",
       "slug": "avalon-superearn",
       "category": "Yield",
-      "tvl": 111504604,
+      "tvl": 111491761,
       "forked_from": [],
       "parent": "parent#avalon-labs",
       "url": "https://app.avalonfinance.xyz/earn",
@@ -17300,7 +17217,7 @@
       "protocol": "3Jane Lending",
       "slug": "3jane-lending",
       "category": "Uncollateralized Lending",
-      "tvl": 111303700,
+      "tvl": 110950743,
       "forked_from": [],
       "parent": "parent#3jane",
       "url": "https://www.3jane.xyz/",
@@ -17308,25 +17225,12 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Huma",
-      "slug": "huma",
-      "category": "RWA",
-      "tvl": 110108192,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://app.huma.finance",
-      "status": "todo",
-      "check": "\u511f\u9084"
-     },
-     {
       "chain": "monad",
       "llama_chain": "Monad",
       "protocol": "Valos",
       "slug": "valos",
       "category": "RWA",
-      "tvl": 106696688,
+      "tvl": 106709769,
       "forked_from": [],
       "parent": null,
       "url": "https://valos.io/",
@@ -17334,25 +17238,12 @@
       "check": "\u511f\u9084"
      },
      {
-      "chain": "monad",
-      "llama_chain": "Monad",
-      "protocol": "Morpho Blue",
-      "slug": "morpho-blue",
-      "category": "Lending",
-      "tvl": 105803228,
-      "forked_from": [],
-      "parent": "parent#morpho",
-      "url": "https://app.morpho.org",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
-     },
-     {
       "chain": "arc",
       "llama_chain": "Arc",
       "protocol": "Galaxy Curation",
       "slug": "galaxy-curation",
       "category": "Risk Curators",
-      "tvl": 105671007,
+      "tvl": 105667594,
       "forked_from": [],
       "parent": null,
       "url": "https://www.galaxy.com/",
@@ -17365,7 +17256,7 @@
       "protocol": "Saturn",
       "slug": "saturn",
       "category": "Stablecoin Wrapper",
-      "tvl": 105155801,
+      "tvl": 104428549,
       "forked_from": [],
       "parent": null,
       "url": "https://app.saturn.credit/",
@@ -17373,12 +17264,25 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
+      "chain": "monad",
+      "llama_chain": "Monad",
+      "protocol": "Morpho Blue",
+      "slug": "morpho-blue",
+      "category": "Lending",
+      "tvl": 103463509,
+      "forked_from": [],
+      "parent": "parent#morpho",
+      "url": "https://app.morpho.org",
+      "status": "todo",
+      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
+     },
+     {
       "chain": "binance",
       "llama_chain": "Binance",
       "protocol": "PinkSale",
       "slug": "pinksale",
       "category": "Launchpad",
-      "tvl": 104308801,
+      "tvl": 102442339,
       "forked_from": [],
       "parent": null,
       "url": "https://www.pinksale.finance",
@@ -17391,36 +17295,10 @@
       "protocol": "R25",
       "slug": "r25",
       "category": "RWA",
-      "tvl": 101884312,
+      "tvl": 101874623,
       "forked_from": [],
       "parent": null,
       "url": "https://www.r25.xyz/",
-      "status": "todo",
-      "check": "\u511f\u9084"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Liquity V1",
-      "slug": "liquity-v1",
-      "category": "CDP",
-      "tvl": 101299352,
-      "forked_from": [],
-      "parent": "parent#liquity",
-      "url": "https://www.liquity.org/",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30fb\u30aa\u30fc\u30af\u30b7\u30e7\u30f3\uff08Take/Kick\uff09\u30fb\u511f\u9084\uff08Redemption\uff09"
-     },
-     {
-      "chain": "arbitrum",
-      "llama_chain": "Arbitrum",
-      "protocol": "USD AI",
-      "slug": "usd-ai",
-      "category": "RWA",
-      "tvl": 96815929,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://usd.ai/",
       "status": "todo",
       "check": "\u511f\u9084"
      },
@@ -17430,7 +17308,7 @@
       "protocol": "Aero Slipstream",
       "slug": "aero-slipstream",
       "category": "Dexs",
-      "tvl": 94615892,
+      "tvl": 97159438,
       "forked_from": [],
       "parent": "parent#aero-protocol",
       "url": "https://aero.xyz/",
@@ -17438,12 +17316,38 @@
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
      },
      {
+      "chain": "arbitrum",
+      "llama_chain": "Arbitrum",
+      "protocol": "USD AI",
+      "slug": "usd-ai",
+      "category": "RWA",
+      "tvl": 96827524,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://usd.ai/",
+      "status": "todo",
+      "check": "\u511f\u9084"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Liquity V1",
+      "slug": "liquity-v1",
+      "category": "CDP",
+      "tvl": 96427943,
+      "forked_from": [],
+      "parent": "parent#liquity",
+      "url": "https://www.liquity.org/",
+      "status": "todo",
+      "check": "\u6e05\u7b97\u30fb\u30aa\u30fc\u30af\u30b7\u30e7\u30f3\uff08Take/Kick\uff09\u30fb\u511f\u9084\uff08Redemption\uff09"
+     },
+     {
       "chain": "robinhood-chain",
       "llama_chain": "Robinhood Chain",
       "protocol": "Uniswap V4",
       "slug": "uniswap-v4",
       "category": "Dexs",
-      "tvl": 93603167,
+      "tvl": 92042441,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -17456,7 +17360,7 @@
       "protocol": "Hyperithm",
       "slug": "hyperithm",
       "category": "Risk Curators",
-      "tvl": 90208776,
+      "tvl": 89256571,
       "forked_from": [],
       "parent": null,
       "url": "https://www.hyperithm.com",
@@ -17469,7 +17373,7 @@
       "protocol": "Stake DAO Yield",
       "slug": "stake-dao-yield",
       "category": "Yield",
-      "tvl": 88707052,
+      "tvl": 88031189,
       "forked_from": [],
       "parent": "parent#stake-dao",
       "url": "https://stakedao.org/",
@@ -17482,7 +17386,7 @@
       "protocol": "RockawayX",
       "slug": "rockawayx",
       "category": "Risk Curators",
-      "tvl": 87972521,
+      "tvl": 87957349,
       "forked_from": [],
       "parent": null,
       "url": "https://rockawayx.com/",
@@ -17495,7 +17399,7 @@
       "protocol": "Lighter Robinhood Perps",
       "slug": "lighter-robinhood-perps",
       "category": "Derivatives",
-      "tvl": 86307138,
+      "tvl": 86133115,
       "forked_from": [],
       "parent": "parent#lighter",
       "url": "https://robinhoodchain.lighter.xyz/trade/LIT",
@@ -17508,7 +17412,7 @@
       "protocol": "Avant avUSD",
       "slug": "avant-avusd",
       "category": "Basis Trading",
-      "tvl": 85859606,
+      "tvl": 85803923,
       "forked_from": [],
       "parent": "parent#avant-protocol",
       "url": "https://app.avantprotocol.com/products",
@@ -17521,7 +17425,7 @@
       "protocol": "Frax USD",
       "slug": "frax-usd",
       "category": "RWA",
-      "tvl": 85582239,
+      "tvl": 85488385,
       "forked_from": [],
       "parent": "parent#frax-finance",
       "url": "https://frax.com/",
@@ -17534,7 +17438,7 @@
       "protocol": "Curve LlamaLend",
       "slug": "curve-llamalend",
       "category": "Lending",
-      "tvl": 81948528,
+      "tvl": 81679547,
       "forked_from": [],
       "parent": "parent#curve-finance",
       "url": "https://www.curve.finance/lend/ethereum/markets/",
@@ -17547,7 +17451,7 @@
       "protocol": "Grove Finance",
       "slug": "grove-finance",
       "category": "Onchain Capital Allocator",
-      "tvl": 81595345,
+      "tvl": 81588423,
       "forked_from": [],
       "parent": null,
       "url": "https://data.grove.finance/",
@@ -17560,7 +17464,7 @@
       "protocol": "Lorenzo sUSD1+",
       "slug": "lorenzo-susd1+",
       "category": "Yield",
-      "tvl": 79903663,
+      "tvl": 79919645,
       "forked_from": [],
       "parent": "parent#lorenzo-protocol",
       "url": "https://lorenzo-protocol.xyz/home",
@@ -17573,7 +17477,7 @@
       "protocol": "Sky RWA",
       "slug": "sky-rwa",
       "category": "RWA",
-      "tvl": 79246208,
+      "tvl": 79235812,
       "forked_from": [],
       "parent": "parent#maker",
       "url": "https://sky.money/",
@@ -17586,7 +17490,7 @@
       "protocol": "Extended Perps",
       "slug": "extended-perps",
       "category": "Derivatives",
-      "tvl": 77911985,
+      "tvl": 77639782,
       "forked_from": [],
       "parent": "parent#extended",
       "url": "https://app.extended.exchange",
@@ -17594,25 +17498,12 @@
       "check": "\u6e05\u7b97\u30fbkeeper \u306e\u5831\u916c\u30fb\u8cc7\u91d1\u8abf\u9054\u7387\u306e\u7cbe\u7b97"
      },
      {
-      "chain": "base",
-      "llama_chain": "Base",
-      "protocol": "Uniswap V4",
-      "slug": "uniswap-v4",
-      "category": "Dexs",
-      "tvl": 76924906,
-      "forked_from": [],
-      "parent": "parent#uniswap",
-      "url": "https://app.uniswap.org/",
-      "status": "todo",
-      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
-     },
-     {
       "chain": "monad",
       "llama_chain": "Monad",
       "protocol": "Veda",
       "slug": "veda",
       "category": "Onchain Capital Allocator",
-      "tvl": 75723520,
+      "tvl": 76254844,
       "forked_from": [],
       "parent": null,
       "url": "https://veda.tech",
@@ -17620,12 +17511,25 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
+      "chain": "base",
+      "llama_chain": "Base",
+      "protocol": "Uniswap V4",
+      "slug": "uniswap-v4",
+      "category": "Dexs",
+      "tvl": 76172751,
+      "forked_from": [],
+      "parent": "parent#uniswap",
+      "url": "https://app.uniswap.org/",
+      "status": "todo",
+      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Shift DeFi",
       "slug": "shift-defi",
       "category": "Yield",
-      "tvl": 75493923,
+      "tvl": 75491861,
       "forked_from": [],
       "parent": null,
       "url": "https://shiftdefi.com/",
@@ -17638,7 +17542,7 @@
       "protocol": "Keyrock",
       "slug": "keyrock",
       "category": "Risk Curators",
-      "tvl": 75362357,
+      "tvl": 75359149,
       "forked_from": [],
       "parent": null,
       "url": "https://keyrock.com/",
@@ -17646,25 +17550,12 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Frax Ether",
-      "slug": "frax-ether",
-      "category": "Liquid Staking",
-      "tvl": 71888105,
-      "forked_from": [],
-      "parent": "parent#frax-finance",
-      "url": "https://frax.com/",
-      "status": "todo",
-      "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
-     },
-     {
       "chain": "avalanche",
       "llama_chain": "Avalanche",
       "protocol": "Benqi Lending",
       "slug": "benqi-lending",
       "category": "Lending",
-      "tvl": 71435040,
+      "tvl": 70024981,
       "forked_from": [],
       "parent": "parent#benqi",
       "url": "https://benqi.fi",
@@ -17677,7 +17568,7 @@
       "protocol": "Polymarket Perps",
       "slug": "polymarket-perps",
       "category": "Derivatives",
-      "tvl": 69698643,
+      "tvl": 69689326,
       "forked_from": [],
       "parent": "parent#polymarket",
       "url": "https://polymarket.com",
@@ -17690,7 +17581,7 @@
       "protocol": "Reservoir Protocol",
       "slug": "reservoir-protocol",
       "category": "CDP",
-      "tvl": 69602802,
+      "tvl": 69605108,
       "forked_from": [],
       "parent": null,
       "url": "https://app.reservoir.xyz",
@@ -17698,12 +17589,25 @@
       "check": "\u6e05\u7b97\u30fb\u30aa\u30fc\u30af\u30b7\u30e7\u30f3\uff08Take/Kick\uff09\u30fb\u511f\u9084\uff08Redemption\uff09"
      },
      {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Frax Ether",
+      "slug": "frax-ether",
+      "category": "Liquid Staking",
+      "tvl": 69577419,
+      "forked_from": [],
+      "parent": "parent#frax-finance",
+      "url": "https://frax.com/",
+      "status": "todo",
+      "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
+     },
+     {
       "chain": "stable",
       "llama_chain": "Stable",
       "protocol": "Concrete",
       "slug": "concrete",
       "category": "Onchain Capital Allocator",
-      "tvl": 68743725,
+      "tvl": 68742110,
       "forked_from": [],
       "parent": null,
       "url": "https://app.concrete.xyz",
@@ -17716,7 +17620,7 @@
       "protocol": "Nexus Mutual Insurance",
       "slug": "nexus-mutual-insurance",
       "category": "Insurance",
-      "tvl": 67796401,
+      "tvl": 66760498,
       "forked_from": [],
       "parent": "parent#nexus-mutual",
       "url": "https://nexusmutual.io/",
@@ -17729,7 +17633,7 @@
       "protocol": "Uniswap V3",
       "slug": "uniswap-v3",
       "category": "Dexs",
-      "tvl": 67393800,
+      "tvl": 66108149,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -17739,36 +17643,10 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "Stader",
-      "slug": "stader",
-      "category": "Liquid Staking",
-      "tvl": 64768568,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://staderlabs.com",
-      "status": "todo",
-      "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
-     },
-     {
-      "chain": "binance",
-      "llama_chain": "Binance",
-      "protocol": "BitFi Basis",
-      "slug": "bitfi-basis",
-      "category": "Basis Trading",
-      "tvl": 64353761,
-      "forked_from": [],
-      "parent": "parent#bitfi",
-      "url": "https://www.bitfi.one",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
       "protocol": "Circle Gateway",
       "slug": "circle-gateway",
       "category": "Cross Chain Bridge",
-      "tvl": 63901974,
+      "tvl": 63954656,
       "forked_from": [],
       "parent": "parent#circle",
       "url": "https://www.circle.com/gateway",
@@ -17781,10 +17659,23 @@
       "protocol": "Armitage by Wintermute",
       "slug": "armitage-by-wintermute",
       "category": "Risk Curators",
-      "tvl": 63751314,
+      "tvl": 63615358,
       "forked_from": [],
       "parent": null,
       "url": "https://armitage.wintermute.com",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "binance",
+      "llama_chain": "Binance",
+      "protocol": "BitFi Basis",
+      "slug": "bitfi-basis",
+      "category": "Basis Trading",
+      "tvl": 63028683,
+      "forked_from": [],
+      "parent": "parent#bitfi",
+      "url": "https://www.bitfi.one",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -17794,7 +17685,7 @@
       "protocol": "USDCx",
       "slug": "usdcx",
       "category": "Stablecoin Wrapper",
-      "tvl": 62861187,
+      "tvl": 62940094,
       "forked_from": [],
       "parent": "parent#circle",
       "url": "https://www.circle.com/xreserve",
@@ -17802,12 +17693,38 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
+      "chain": "binance",
+      "llama_chain": "Binance",
+      "protocol": "PancakeSwap Infinity",
+      "slug": "pancakeswap-infinity",
+      "category": "Dexs",
+      "tvl": 62200121,
+      "forked_from": [],
+      "parent": "parent#pancakeswap",
+      "url": "https://pancakeswap.finance/",
+      "status": "todo",
+      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Stader",
+      "slug": "stader",
+      "category": "Liquid Staking",
+      "tvl": 62124223,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://staderlabs.com",
+      "status": "todo",
+      "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
+     },
+     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Hyperithm",
       "slug": "hyperithm",
       "category": "Risk Curators",
-      "tvl": 61998080,
+      "tvl": 61423222,
       "forked_from": [],
       "parent": null,
       "url": "https://www.hyperithm.com",
@@ -17820,36 +17737,10 @@
       "protocol": "Tori Finance",
       "slug": "tori-finance",
       "category": "Basis Trading",
-      "tvl": 60720238,
+      "tvl": 60705236,
       "forked_from": [],
       "parent": null,
       "url": "https://tori.finance/",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "binance",
-      "llama_chain": "Binance",
-      "protocol": "PancakeSwap Infinity",
-      "slug": "pancakeswap-infinity",
-      "category": "Dexs",
-      "tvl": 60666804,
-      "forked_from": [],
-      "parent": "parent#pancakeswap",
-      "url": "https://pancakeswap.finance/",
-      "status": "todo",
-      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
-     },
-     {
-      "chain": "monad",
-      "llama_chain": "Monad",
-      "protocol": "K3 Capital",
-      "slug": "k3-capital",
-      "category": "Risk Curators",
-      "tvl": 60381546,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://k3.capital",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -17859,7 +17750,7 @@
       "protocol": "Aera V3",
       "slug": "aera-v3",
       "category": "Onchain Capital Allocator",
-      "tvl": 60227122,
+      "tvl": 60220357,
       "forked_from": [],
       "parent": "parent#aera",
       "url": "https://www.aera.finance",
@@ -17872,7 +17763,7 @@
       "protocol": "Spark Liquidity Layer",
       "slug": "spark-liquidity-layer",
       "category": "Onchain Capital Allocator",
-      "tvl": 59940249,
+      "tvl": 59922057,
       "forked_from": [],
       "parent": "parent#spark",
       "url": "https://spark.finance/",
@@ -17885,10 +17776,23 @@
       "protocol": "Steakhouse Financial",
       "slug": "steakhouse-financial",
       "category": "Risk Curators",
-      "tvl": 59683305,
+      "tvl": 59664530,
       "forked_from": [],
       "parent": null,
       "url": "https://www.steakhouse.financial/",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "monad",
+      "llama_chain": "Monad",
+      "protocol": "K3 Capital",
+      "slug": "k3-capital",
+      "category": "Risk Curators",
+      "tvl": 59351126,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://k3.capital",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -17898,7 +17802,7 @@
       "protocol": "Gauntlet",
       "slug": "gauntlet",
       "category": "Risk Curators",
-      "tvl": 58855230,
+      "tvl": 58877119,
       "forked_from": [],
       "parent": null,
       "url": "https://www.gauntlet.xyz",
@@ -17911,7 +17815,7 @@
       "protocol": "Ember",
       "slug": "ember",
       "category": "RWA",
-      "tvl": 57325742,
+      "tvl": 57573517,
       "forked_from": [],
       "parent": null,
       "url": "https://ember.so/",
@@ -17919,38 +17823,12 @@
       "check": "\u511f\u9084"
      },
      {
-      "chain": "pharos",
-      "llama_chain": "Pharos",
-      "protocol": "BitFi Basis",
-      "slug": "bitfi-basis",
-      "category": "Basis Trading",
-      "tvl": 57106690,
-      "forked_from": [],
-      "parent": "parent#bitfi",
-      "url": "https://www.bitfi.one",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "UNCX Network V2",
-      "slug": "uncx-network-v2",
-      "category": "Token Locker",
-      "tvl": 56021771,
-      "forked_from": [],
-      "parent": "parent#uncx-network",
-      "url": "https://uncx.network/",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
       "chain": "tempo",
       "llama_chain": "Tempo",
       "protocol": "Morpho Blue",
       "slug": "morpho-blue",
       "category": "Lending",
-      "tvl": 55793903,
+      "tvl": 55935840,
       "forked_from": [],
       "parent": "parent#morpho",
       "url": "https://app.morpho.org",
@@ -17958,12 +17836,25 @@
       "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
      },
      {
+      "chain": "pharos",
+      "llama_chain": "Pharos",
+      "protocol": "BitFi Basis",
+      "slug": "bitfi-basis",
+      "category": "Basis Trading",
+      "tvl": 55930833,
+      "forked_from": [],
+      "parent": "parent#bitfi",
+      "url": "https://www.bitfi.one",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
       "chain": "tempo",
       "llama_chain": "Tempo",
       "protocol": "Sentora Curator",
       "slug": "sentora-curator",
       "category": "Risk Curators",
-      "tvl": 55502891,
+      "tvl": 55587166,
       "forked_from": [],
       "parent": "parent#sentora",
       "url": "https://sentora.com/",
@@ -17973,15 +17864,28 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "Enzyme Finance",
-      "slug": "enzyme-finance",
-      "category": "Onchain Capital Allocator",
-      "tvl": 54300743,
+      "protocol": "UNCX Network V2",
+      "slug": "uncx-network-v2",
+      "category": "Token Locker",
+      "tvl": 54252784,
       "forked_from": [],
-      "parent": null,
-      "url": "https://enzyme.finance/",
+      "parent": "parent#uncx-network",
+      "url": "https://uncx.network/",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "dydx",
+      "llama_chain": "dYdX",
+      "protocol": "dYdX V4",
+      "slug": "dydx-v4",
+      "category": "Derivatives",
+      "tvl": 53942133,
+      "forked_from": [],
+      "parent": "parent#dydx",
+      "url": "https://dydx.trade",
+      "status": "todo",
+      "check": "\u6e05\u7b97\u30fbkeeper \u306e\u5831\u916c\u30fb\u8cc7\u91d1\u8abf\u9054\u7387\u306e\u7cbe\u7b97"
      },
      {
       "chain": "x-layer",
@@ -17989,7 +17893,7 @@
       "protocol": "Pendle V2",
       "slug": "pendle-v2",
       "category": "Yield",
-      "tvl": 54208344,
+      "tvl": 53786641,
       "forked_from": [],
       "parent": "parent#pendle",
       "url": "https://pendle.finance/",
@@ -17999,10 +17903,23 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
+      "protocol": "Enzyme Finance",
+      "slug": "enzyme-finance",
+      "category": "Onchain Capital Allocator",
+      "tvl": 53110038,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://enzyme.finance/",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
       "protocol": "stake.link liquid",
       "slug": "stake.link-liquid",
       "category": "Liquid Staking",
-      "tvl": 53786177,
+      "tvl": 52955255,
       "forked_from": [],
       "parent": "parent#stake.link",
       "url": "https://stake.link/staking-pools",
@@ -18010,25 +17927,12 @@
       "check": "\u511f\u9084\u30fb\u5f15\u304d\u51fa\u3057\u306e\u5217\u306e\u7cbe\u7b97\u30fb\u5272\u5b89\u306a LST \u306e\u88c1\u5b9a"
      },
      {
-      "chain": "dydx",
-      "llama_chain": "dYdX",
-      "protocol": "dYdX V4",
-      "slug": "dydx-v4",
-      "category": "Derivatives",
-      "tvl": 53715839,
-      "forked_from": [],
-      "parent": "parent#dydx",
-      "url": "https://dydx.trade",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30fbkeeper \u306e\u5831\u916c\u30fb\u8cc7\u91d1\u8abf\u9054\u7387\u306e\u7cbe\u7b97"
-     },
-     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "infiniFi",
       "slug": "infinifi",
       "category": "Yield",
-      "tvl": 52490395,
+      "tvl": 52486273,
       "forked_from": [],
       "parent": null,
       "url": "https://infinifi.xyz",
@@ -18036,38 +17940,12 @@
       "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Vesper V1",
-      "slug": "vesper-v1",
-      "category": "Yield Aggregator",
-      "tvl": 51821126,
-      "forked_from": [],
-      "parent": "parent#vesper",
-      "url": "https://vesper.finance/",
-      "status": "todo",
-      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Yield Basis",
-      "slug": "yield-basis",
-      "category": "Leveraged Farming",
-      "tvl": 51695940,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://yieldbasis.com/",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
       "chain": "robinhood-chain",
       "llama_chain": "Robinhood Chain",
       "protocol": "Uniswap V3",
       "slug": "uniswap-v3",
       "category": "Dexs",
-      "tvl": 51694921,
+      "tvl": 51333014,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -18075,25 +17953,12 @@
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Stargate V2",
-      "slug": "stargate-v2",
-      "category": "Cross Chain Bridge",
-      "tvl": 50859862,
-      "forked_from": [],
-      "parent": "parent#stargate-finance",
-      "url": "https://stargate.finance/",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
       "chain": "binance",
       "llama_chain": "Binance",
       "protocol": "Unitas USDu",
       "slug": "unitas-usdu",
       "category": "Basis Trading",
-      "tvl": 50824490,
+      "tvl": 50936481,
       "forked_from": [],
       "parent": "parent#unitas",
       "url": "https://app.unitas.so",
@@ -18101,12 +17966,25 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Vesper V1",
+      "slug": "vesper-v1",
+      "category": "Yield Aggregator",
+      "tvl": 50909436,
+      "forked_from": [],
+      "parent": "parent#vesper",
+      "url": "https://vesper.finance/",
+      "status": "todo",
+      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
+     },
+     {
       "chain": "arbitrum",
       "llama_chain": "Arbitrum",
       "protocol": "AZverse Perps",
       "slug": "azverse-perps",
       "category": "Derivatives",
-      "tvl": 50486954,
+      "tvl": 50474588,
       "forked_from": [],
       "parent": "parent#azverse",
       "url": "",
@@ -18114,12 +17992,38 @@
       "check": "\u6e05\u7b97\u30fbkeeper \u306e\u5831\u916c\u30fb\u8cc7\u91d1\u8abf\u9054\u7387\u306e\u7cbe\u7b97"
      },
      {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Stargate V2",
+      "slug": "stargate-v2",
+      "category": "Cross Chain Bridge",
+      "tvl": 50324640,
+      "forked_from": [],
+      "parent": "parent#stargate-finance",
+      "url": "https://stargate.finance/",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Sky Money",
+      "slug": "sky-money",
+      "category": "Risk Curators",
+      "tvl": 49843815,
+      "forked_from": [],
+      "parent": "parent#maker",
+      "url": "https://app.sky.money/?network=ethereum&widget=vaults",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
       "chain": "cronos",
       "llama_chain": "Cronos",
       "protocol": "VVS Standard",
       "slug": "vvs-standard",
       "category": "Dexs",
-      "tvl": 50465303,
+      "tvl": 49467132,
       "forked_from": [],
       "parent": "parent#vvs-finance",
       "url": "https://vvs.finance",
@@ -18132,7 +18036,7 @@
       "protocol": "Frankencoin",
       "slug": "frankencoin",
       "category": "CDP",
-      "tvl": 49761016,
+      "tvl": 48923247,
       "forked_from": [],
       "parent": null,
       "url": "https://frankencoin.com",
@@ -18142,23 +18046,10 @@
      {
       "chain": "base",
       "llama_chain": "Base",
-      "protocol": "Uniswap V2",
-      "slug": "uniswap-v2",
-      "category": "Dexs",
-      "tvl": 49526739,
-      "forked_from": [],
-      "parent": "parent#uniswap",
-      "url": "https://app.uniswap.org/",
-      "status": "todo",
-      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
-     },
-     {
-      "chain": "base",
-      "llama_chain": "Base",
       "protocol": "Aerodrome Slipstream",
       "slug": "aerodrome-slipstream",
       "category": "Dexs",
-      "tvl": 49423002,
+      "tvl": 48895924,
       "forked_from": [],
       "parent": "parent#aero-protocol",
       "url": "https://aerodrome.finance/",
@@ -18166,15 +18057,28 @@
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
      },
      {
+      "chain": "base",
+      "llama_chain": "Base",
+      "protocol": "Uniswap V2",
+      "slug": "uniswap-v2",
+      "category": "Dexs",
+      "tvl": 48368681,
+      "forked_from": [],
+      "parent": "parent#uniswap",
+      "url": "https://app.uniswap.org/",
+      "status": "todo",
+      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "Sky Money",
-      "slug": "sky-money",
-      "category": "Risk Curators",
-      "tvl": 49363017,
+      "protocol": "Yield Basis",
+      "slug": "yield-basis",
+      "category": "Leveraged Farming",
+      "tvl": 48040196,
       "forked_from": [],
-      "parent": "parent#maker",
-      "url": "https://app.sky.money/?network=ethereum&widget=vaults",
+      "parent": null,
+      "url": "https://yieldbasis.com/",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -18184,7 +18088,7 @@
       "protocol": "Arcus Perps",
       "slug": "arcus-perps",
       "category": "Derivatives",
-      "tvl": 47780807,
+      "tvl": 47911350,
       "forked_from": [],
       "parent": "parent#arcus",
       "url": "https://arcus.xyz/",
@@ -18192,25 +18096,12 @@
       "check": "\u6e05\u7b97\u30fbkeeper \u306e\u5831\u916c\u30fb\u8cc7\u91d1\u8abf\u9054\u7387\u306e\u7cbe\u7b97"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Renzo",
-      "slug": "renzo",
-      "category": "Liquid Restaking",
-      "tvl": 47369478,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://app.renzoprotocol.com/restake",
-      "status": "todo",
-      "check": "\u511f\u9084\u30fb\u5272\u5b89\u306a LRT \u306e\u88c1\u5b9a"
-     },
-     {
       "chain": "monad",
       "llama_chain": "Monad",
       "protocol": "Pendle V2",
       "slug": "pendle-v2",
       "category": "Yield",
-      "tvl": 47222676,
+      "tvl": 47037479,
       "forked_from": [],
       "parent": "parent#pendle",
       "url": "https://pendle.finance/",
@@ -18236,7 +18127,7 @@
       "protocol": "Usual USD0",
       "slug": "usual-usd0",
       "category": "RWA",
-      "tvl": 46176201,
+      "tvl": 46176231,
       "forked_from": [],
       "parent": "parent#usual",
       "url": "https://usual.money",
@@ -18246,10 +18137,23 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
+      "protocol": "Renzo",
+      "slug": "renzo",
+      "category": "Liquid Restaking",
+      "tvl": 45840606,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://app.renzoprotocol.com/restake",
+      "status": "todo",
+      "check": "\u511f\u9084\u30fb\u5272\u5b89\u306a LRT \u306e\u88c1\u5b9a"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
       "protocol": "Axis",
       "slug": "axis",
       "category": "Basis Trading",
-      "tvl": 45590025,
+      "tvl": 45499361,
       "forked_from": [],
       "parent": null,
       "url": "https://axis.to",
@@ -18262,7 +18166,7 @@
       "protocol": "BitFi Basis",
       "slug": "bitfi-basis",
       "category": "Basis Trading",
-      "tvl": 45059929,
+      "tvl": 44132122,
       "forked_from": [],
       "parent": "parent#bitfi",
       "url": "https://www.bitfi.one",
@@ -18275,7 +18179,7 @@
       "protocol": "IPOR Fusion",
       "slug": "ipor-fusion",
       "category": "Onchain Capital Allocator",
-      "tvl": 44528100,
+      "tvl": 43830811,
       "forked_from": [],
       "parent": "parent#ipor",
       "url": "https://app.ipor.io/fusion",
@@ -18283,38 +18187,12 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
-      "chain": "base",
-      "llama_chain": "Base",
-      "protocol": "Clearstar",
-      "slug": "clearstar",
-      "category": "Risk Curators",
-      "tvl": 44292166,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://clearstar.xyz",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Liquity V2",
-      "slug": "liquity-v2",
-      "category": "CDP",
-      "tvl": 43708463,
-      "forked_from": [],
-      "parent": "parent#liquity",
-      "url": "https://www.liquity.org/",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30fb\u30aa\u30fc\u30af\u30b7\u30e7\u30f3\uff08Take/Kick\uff09\u30fb\u511f\u9084\uff08Redemption\uff09"
-     },
-     {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
       "protocol": "Flux Finance",
       "slug": "flux-finance",
       "category": "Lending",
-      "tvl": 43278774,
+      "tvl": 43278287,
       "forked_from": [],
       "parent": null,
       "url": "https://fluxfinance.com",
@@ -18327,7 +18205,7 @@
       "protocol": "Gauntlet",
       "slug": "gauntlet",
       "category": "Risk Curators",
-      "tvl": 42505332,
+      "tvl": 42503391,
       "forked_from": [],
       "parent": null,
       "url": "https://www.gauntlet.xyz",
@@ -18340,7 +18218,7 @@
       "protocol": "Aera V3",
       "slug": "aera-v3",
       "category": "Onchain Capital Allocator",
-      "tvl": 42331415,
+      "tvl": 42132554,
       "forked_from": [],
       "parent": "parent#aera",
       "url": "https://www.aera.finance",
@@ -18350,15 +18228,15 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "Wise Token",
-      "slug": "wise-token",
-      "category": "Yield",
-      "tvl": 41825534,
+      "protocol": "Liquity V2",
+      "slug": "liquity-v2",
+      "category": "CDP",
+      "tvl": 41844085,
       "forked_from": [],
-      "parent": null,
-      "url": "https://app.wisetoken.com/",
+      "parent": "parent#liquity",
+      "url": "https://www.liquity.org/",
       "status": "todo",
-      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
+      "check": "\u6e05\u7b97\u30fb\u30aa\u30fc\u30af\u30b7\u30e7\u30f3\uff08Take/Kick\uff09\u30fb\u511f\u9084\uff08Redemption\uff09"
      },
      {
       "chain": "binance",
@@ -18366,7 +18244,7 @@
       "protocol": "Lista DEX",
       "slug": "lista-dex",
       "category": "Dexs",
-      "tvl": 40536402,
+      "tvl": 40460015,
       "forked_from": [],
       "parent": "parent#lista-dao",
       "url": "https://lista.org/swap",
@@ -18376,15 +18254,15 @@
      {
       "chain": "ethereum",
       "llama_chain": "Ethereum",
-      "protocol": "SolvBTC LSTs",
-      "slug": "solvbtc-lsts",
-      "category": "Restaked BTC",
-      "tvl": 39953676,
+      "protocol": "Wise Token",
+      "slug": "wise-token",
+      "category": "Yield",
+      "tvl": 40345189,
       "forked_from": [],
-      "parent": "parent#solv-protocol",
-      "url": "https://solv.finance",
+      "parent": null,
+      "url": "https://app.wisetoken.com/",
       "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
      },
      {
       "chain": "ink",
@@ -18392,7 +18270,7 @@
       "protocol": "Nado Spot",
       "slug": "nado-spot",
       "category": "Dexs",
-      "tvl": 39610823,
+      "tvl": 39422212,
       "forked_from": [],
       "parent": "parent#nado",
       "url": "https://app.nado.xyz?join=sP6or8A",
@@ -18400,12 +18278,38 @@
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
      },
      {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "SolvBTC LSTs",
+      "slug": "solvbtc-lsts",
+      "category": "Restaked BTC",
+      "tvl": 38878384,
+      "forked_from": [],
+      "parent": "parent#solv-protocol",
+      "url": "https://solv.finance",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "base",
+      "llama_chain": "Base",
+      "protocol": "Clearstar",
+      "slug": "clearstar",
+      "category": "Risk Curators",
+      "tvl": 38791739,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://clearstar.xyz",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
       "chain": "flare",
       "llama_chain": "Flare",
       "protocol": "Firelight",
       "slug": "firelight",
       "category": "Insurance",
-      "tvl": 38227989,
+      "tvl": 37742933,
       "forked_from": [],
       "parent": null,
       "url": "https://firelight.finance/",
@@ -18413,25 +18317,12 @@
       "check": "\u7cbe\u7b97\u306e keeper"
      },
      {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Lombard Vaults",
-      "slug": "lombard-vaults",
-      "category": "Onchain Capital Allocator",
-      "tvl": 38050628,
-      "forked_from": [],
-      "parent": "parent#lombard-finance",
-      "url": "https://www.lombard.finance/app/stake/?referrer=ssybnl",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
       "chain": "binance",
       "llama_chain": "Binance",
       "protocol": "Uniswap V4",
       "slug": "uniswap-v4",
       "category": "Dexs",
-      "tvl": 37863252,
+      "tvl": 37446349,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -18439,17 +18330,17 @@
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
      },
      {
-      "chain": "base",
-      "llama_chain": "Base",
-      "protocol": "Aerodrome V1",
-      "slug": "aerodrome-v1",
-      "category": "Dexs",
-      "tvl": 36981208,
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Lombard Vaults",
+      "slug": "lombard-vaults",
+      "category": "Onchain Capital Allocator",
+      "tvl": 37031850,
       "forked_from": [],
-      "parent": "parent#aero-protocol",
-      "url": "https://aerodrome.finance/",
+      "parent": "parent#lombard-finance",
+      "url": "https://www.lombard.finance/app/stake/?referrer=ssybnl",
       "status": "todo",
-      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
       "chain": "ethereum",
@@ -18457,7 +18348,7 @@
       "protocol": "Fira",
       "slug": "fira",
       "category": "Lending",
-      "tvl": 36792514,
+      "tvl": 36745867,
       "forked_from": [],
       "parent": null,
       "url": "https://www.fira.money/",
@@ -18465,12 +18356,25 @@
       "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
      },
      {
+      "chain": "base",
+      "llama_chain": "Base",
+      "protocol": "Aerodrome V1",
+      "slug": "aerodrome-v1",
+      "category": "Dexs",
+      "tvl": 36058405,
+      "forked_from": [],
+      "parent": "parent#aero-protocol",
+      "url": "https://aerodrome.finance/",
+      "status": "todo",
+      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
       "chain": "morph",
       "llama_chain": "Morph",
       "protocol": "Aera V3",
       "slug": "aera-v3",
       "category": "Onchain Capital Allocator",
-      "tvl": 36785011,
+      "tvl": 35990851,
       "forked_from": [],
       "parent": "parent#aera",
       "url": "https://www.aera.finance",
@@ -18483,7 +18387,7 @@
       "protocol": "Hyperlane",
       "slug": "hyperlane",
       "category": "Cross Chain Bridge",
-      "tvl": 36120632,
+      "tvl": 35890343,
       "forked_from": [],
       "parent": null,
       "url": "https://www.hyperlane.xyz/",
@@ -18491,15 +18395,41 @@
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
      {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "USDD",
+      "slug": "usdd",
+      "category": "CDP",
+      "tvl": 35367855,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://usdd.io/",
+      "status": "todo",
+      "check": "\u6e05\u7b97\u30fb\u30aa\u30fc\u30af\u30b7\u30e7\u30f3\uff08Take/Kick\uff09\u30fb\u511f\u9084\uff08Redemption\uff09"
+     },
+     {
       "chain": "mezo",
       "llama_chain": "Mezo",
       "protocol": "Mezo Earn",
       "slug": "mezo-earn",
       "category": "Governance Incentives",
-      "tvl": 35904860,
+      "tvl": 35285510,
       "forked_from": [],
       "parent": null,
       "url": "https://mezo.org/earn/lock",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "avalanche",
+      "llama_chain": "Avalanche",
+      "protocol": "Ethena Pay",
+      "slug": "ethena-pay",
+      "category": "Crypto Card Issuer",
+      "tvl": 34868940,
+      "forked_from": [],
+      "parent": "parent#ethena",
+      "url": "https://pay.ethena.fi/",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -18509,7 +18439,7 @@
       "protocol": "Clearstar",
       "slug": "clearstar",
       "category": "Risk Curators",
-      "tvl": 35145073,
+      "tvl": 34767730,
       "forked_from": [],
       "parent": null,
       "url": "https://clearstar.xyz",
@@ -18522,7 +18452,7 @@
       "protocol": "Aero Basic",
       "slug": "aero-basic",
       "category": "Dexs",
-      "tvl": 34702372,
+      "tvl": 34624852,
       "forked_from": [],
       "parent": "parent#aero-protocol",
       "url": "https://aero.xyz/",
@@ -18535,7 +18465,7 @@
       "protocol": "Uniswap V3",
       "slug": "uniswap-v3",
       "category": "Dexs",
-      "tvl": 34685477,
+      "tvl": 34457236,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
@@ -18543,15 +18473,15 @@
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
      },
      {
-      "chain": "avalanche",
-      "llama_chain": "Avalanche",
-      "protocol": "Ethena Pay",
-      "slug": "ethena-pay",
-      "category": "Crypto Card Issuer",
-      "tvl": 34655317,
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Makina",
+      "slug": "makina",
+      "category": "Onchain Capital Allocator",
+      "tvl": 33701540,
       "forked_from": [],
-      "parent": "parent#ethena",
-      "url": "https://pay.ethena.fi/",
+      "parent": null,
+      "url": "https://app.makina.finance/",
       "status": "todo",
       "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
      },
@@ -18561,75 +18491,10 @@
       "protocol": "Lista Launchpool Staking",
       "slug": "lista-launchpool-staking",
       "category": "Yield",
-      "tvl": 34427485,
+      "tvl": 33597150,
       "forked_from": [],
       "parent": "parent#lista-dao",
       "url": "https://lista.org",
-      "status": "todo",
-      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "USDD",
-      "slug": "usdd",
-      "category": "CDP",
-      "tvl": 34179967,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://usdd.io/",
-      "status": "todo",
-      "check": "\u6e05\u7b97\u30fb\u30aa\u30fc\u30af\u30b7\u30e7\u30f3\uff08Take/Kick\uff09\u30fb\u511f\u9084\uff08Redemption\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Makina",
-      "slug": "makina",
-      "category": "Onchain Capital Allocator",
-      "tvl": 33855289,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://app.makina.finance/",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Treehouse Protocol",
-      "slug": "treehouse-protocol",
-      "category": "DOR",
-      "tvl": 33328487,
-      "forked_from": [],
-      "parent": null,
-      "url": "https://www.treehouse.finance/",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "ethereum",
-      "llama_chain": "Ethereum",
-      "protocol": "Aegis YUSD",
-      "slug": "aegis-yusd",
-      "category": "Basis Trading",
-      "tvl": 33015854,
-      "forked_from": [],
-      "parent": "parent#aegis",
-      "url": "https://app.aegis.im",
-      "status": "todo",
-      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
-     },
-     {
-      "chain": "binance",
-      "llama_chain": "Binance",
-      "protocol": "Aster asBNB",
-      "slug": "aster-asbnb",
-      "category": "Yield",
-      "tvl": 32991589,
-      "forked_from": [],
-      "parent": "parent#astherus",
-      "url": "https://www.asterdex.com/en/earn",
       "status": "todo",
       "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
      },
@@ -18639,12 +18504,129 @@
       "protocol": "Uniswap V4",
       "slug": "uniswap-v4",
       "category": "Dexs",
-      "tvl": 32672372,
+      "tvl": 32460534,
       "forked_from": [],
       "parent": "parent#uniswap",
       "url": "https://app.uniswap.org/",
       "status": "todo",
       "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
+      "chain": "arbitrum",
+      "llama_chain": "Arbitrum",
+      "protocol": "Pendle V2",
+      "slug": "pendle-v2",
+      "category": "Yield",
+      "tvl": 32338490,
+      "forked_from": [],
+      "parent": "parent#pendle",
+      "url": "https://pendle.finance/",
+      "status": "todo",
+      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
+     },
+     {
+      "chain": "binance",
+      "llama_chain": "Binance",
+      "protocol": "Aster asBNB",
+      "slug": "aster-asbnb",
+      "category": "Yield",
+      "tvl": 32195841,
+      "forked_from": [],
+      "parent": "parent#astherus",
+      "url": "https://www.asterdex.com/en/earn",
+      "status": "todo",
+      "check": "harvest \u306e\u547c\u3073\u51fa\u3057\u5831\u916c\uff08callFee\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "CommunityV3",
+      "slug": "communityv3",
+      "category": "Dexs",
+      "tvl": 32183476,
+      "forked_from": [],
+      "parent": null,
+      "url": "",
+      "status": "todo",
+      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Reserve Protocol",
+      "slug": "reserve-protocol",
+      "category": "Indexes",
+      "tvl": 31868343,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://reserve.org",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "polygon",
+      "llama_chain": "Polygon",
+      "protocol": "Quickswap Dex",
+      "slug": "quickswap-dex",
+      "category": "Dexs",
+      "tvl": 31546983,
+      "forked_from": [],
+      "parent": "parent#quickswap",
+      "url": "https://quickswap.exchange/",
+      "status": "todo",
+      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
+      "chain": "pharos",
+      "llama_chain": "Pharos",
+      "protocol": "RockawayX",
+      "slug": "rockawayx",
+      "category": "Risk Curators",
+      "tvl": 31437733,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://rockawayx.com/",
+      "status": "todo",
+      "check": "\uff08\u53d6\u308a\u624b\u3092\u63a2\u3059\uff09"
+     },
+     {
+      "chain": "gnosis",
+      "llama_chain": "xDai",
+      "protocol": "Aave V3",
+      "slug": "aave-v3",
+      "category": "Lending",
+      "tvl": 30901371,
+      "forked_from": [],
+      "parent": "parent#aave",
+      "url": "https://aave.com",
+      "status": "todo",
+      "check": "\u6e05\u7b97\u30a4\u30d9\u30f3\u30c8\uff08u_liq_missed \u306e\u7f72\u540d\u3067\u62fe\u3048\u308b\u304b\uff09\u30fb\u6e05\u7b97\u8005\u306e\u6570\u3068\u63db\u91d1\u30eb\u30fc\u30c8"
+     },
+     {
+      "chain": "pulse",
+      "llama_chain": "Pulse",
+      "protocol": "PulseX V1",
+      "slug": "pulsex-v1",
+      "category": "Dexs",
+      "tvl": 30744366,
+      "forked_from": [],
+      "parent": "parent#pulsex",
+      "url": "https://app.pulsex.com/",
+      "status": "todo",
+      "check": "\u88c1\u5b9a\uff08\u540c\u3058\u30da\u30a2\u306e\u4ed6\u306e DEX \u3068\u306e\u4fa1\u683c\u5dee\uff09\u30fb\u624b\u6570\u6599\u306e\u56de\u53ce\uff08collect\uff09"
+     },
+     {
+      "chain": "ethereum",
+      "llama_chain": "Ethereum",
+      "protocol": "Zircuit Staking",
+      "slug": "zircuit-staking",
+      "category": "Farm",
+      "tvl": 30742175,
+      "forked_from": [],
+      "parent": null,
+      "url": "https://app.zircuit.com/liquidity-hub",
+      "status": "todo",
+      "check": "harvest\u30fb\u8907\u5229\u306e\u547c\u3073\u51fa\u3057\u5831\u916c"
      }
     ],
     "market_table_chains": [
@@ -18654,51 +18636,50 @@
      "bsc",
      "core",
      "ethereum",
-     "fantom",
      "hyperevm",
      "ink",
+     "katana",
      "linea",
      "manta",
      "mantle",
      "optimism",
      "polygon",
      "robinhood",
-     "scroll",
      "sei"
     ],
     "note": "\u8abf\u67fb\u8868\uff08\u3042\u3044\u304b\u308f\u3055\u3093\u306e DefiLlama \u4e00\u5de1\uff09\u3002queue\uff1dTVL \u306e\u5927\u304d\u3044\u672a\u8abf\u67fb\u304b\u3089\u3002\u6df1\u6398\u308a\u306f notes/protocols/<chain>-<slug>.md \u306b\u300c\u72b6\u614b\uff1a\u53d6\u308a\u624b\u3042\u308a\uff0f\u53d6\u308c\u306a\u3044\uff0f\u53d6\u308a\u624b\u306a\u3057\u300d\u300c\u8ab0\u304c\u30fb\u3069\u3046\u3084\u3063\u3066\u30fb\u8a3c\u62e0\u306e\u53d6\u5f15\u30fb\u63db\u91d1\u30eb\u30fc\u30c8\u300d\u3092\u66f8\u304f\u30026 \u6642\u9593\u3054\u3068\u306b\u53d6\u308a\u76f4\u3059\uff08\u518d\u5de1\u56de\uff09\u3002"
    },
-   "last_ok": 1797552093,
-   "last_sec": 0.96
+   "last_ok": 1797573694,
+   "last_sec": 0.94
   },
   "u_event_ledger": {
-   "runs": 288,
+   "runs": 293,
    "fail_streak": 0,
    "paused_until": 0,
    "totals": {
-    "opportunities": 254507,
+    "opportunities": 255299,
     "est_net_usd": 0.0,
     "positive": 0,
-    "errors": 327
+    "errors": 333
    },
    "latest": {
-    "new_events": 174,
-    "blocks_scanned": 53584,
+    "new_events": 7,
+    "blocks_scanned": 51746,
     "enriched": 0,
     "chains": 152,
-    "updated": "2026-12-18 14:35 JST",
-    "events": 23028,
-    "sources": 645,
+    "updated": "2026-12-18 14:46 JST",
+    "events": 23080,
+    "sources": 646,
     "chains_with_events": 21,
     "by_sig": {
-     "aave": 12188,
+     "aave": 12191,
      "compound_v2": 1677,
-     "beefy_harvest": 4892,
+     "beefy_harvest": 4902,
      "morpho_blue": 1948,
      "flash_morpho": 72,
+     "euler_v2": 122,
      "exactly": 18,
      "liquity_v1_redemption": 117,
-     "euler_v2": 83,
      "yearn_v2_harvest": 597,
      "silo_or_firm": 13,
      "llamalend": 206,
@@ -18741,7 +18722,7 @@
       "chain": "ethereum",
       "addr": "0xdef1be4d80a990847f8c7a1e15e824ff2749c0de",
       "sig": "beefy_harvest",
-      "n_7d": 497,
+      "n_7d": 496,
       "actors": 4,
       "top_share": 0.29
      },
@@ -18789,7 +18770,7 @@
       "chain": "ethereum",
       "addr": "0x7d2768de32b0b80b7a3454c06bdac94a69ddc7a9",
       "sig": "aave",
-      "n_7d": 33,
+      "n_7d": 32,
       "actors": 0,
       "top_share": null
      }
@@ -18797,12 +18778,12 @@
     "chains_started": 146,
     "chains_failing": 46,
     "chains_fast_query": 25,
-    "backfill_days_median": 0.08,
-    "flash_events": 231305,
-    "flash_borrowers_total": 3051
+    "backfill_days_median": 0.1,
+    "flash_events": 232045,
+    "flash_borrowers_total": 3053
    },
-   "last_ok": 1797572322,
-   "last_sec": 179.48
+   "last_ok": 1797573364,
+   "last_sec": 72.2
   }
  }
 }

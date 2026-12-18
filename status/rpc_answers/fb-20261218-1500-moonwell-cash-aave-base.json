@@ -1,0 +1,167 @@
+{
+ "id": "fb-20261218-1500-moonwell-cash-aave-base",
+ "chain": "base",
+ "by": "fb-builder",
+ "asked": "(1) fb_liq_moonwell_base の試算が RedeemFailed:14（現金不足）で 1,152 回落ちている。Moonwell の mcbBTC 0xf877acaf・mEURC 0xb682c840 の getCash と totalBorrows を読み、担保を引き出せない状態かを確かめる。(2) 調査の上位 1：Base の Aave v3 0xa238dd80 と Seamless 0x8f44fd75 の LiquidationCall（直近約 1 日）の tx と取り手",
+ "answered_at": "2026-12-18 15:01:13 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf877acafa28c19b96727966690b2f44d35ad5976",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000001",
+   "ms": 903.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf877acafa28c19b96727966690b2f44d35ad5976",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000157fb88d3",
+   "ms": 960.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb682c840b5f4fc58b20769e691a6fa1305a501a2",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000004565",
+   "ms": 1184.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb682c840b5f4fc58b20769e691a6fa1305a501a2",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000000043f4d78058",
+   "ms": 885.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "0x8f44fd754285aa6a2b8b9b97739b79746e0475a7"
+     ],
+     "fromBlock": "0x44300e0",
+     "toBlock": "0x444877f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1083.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "0x8f44fd754285aa6a2b8b9b97739b79746e0475a7"
+     ],
+     "fromBlock": "0x4448780",
+     "toBlock": "0x4460e1f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 718.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "0x8f44fd754285aa6a2b8b9b97739b79746e0475a7"
+     ],
+     "fromBlock": "0x4460e20",
+     "toBlock": "0x44794bf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1272.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "0x8f44fd754285aa6a2b8b9b97739b79746e0475a7"
+     ],
+     "fromBlock": "0x44794c0",
+     "toBlock": "0x4491b5f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x000000000000000000000000cbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+      "0x000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+      "0x000000000000000000000000026784b924f11e3dca28d1258bd7a374e3c33a3e"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000021c07a00000000000000000000000000000000000000000000000000000000000013ea000000000000000000000000139a46da68e88a43922d67eacffd71bc381be45a0000000000000000000000000000000000000000000000000000000000000000",
+     "blockHash": "0x017a33c644fe05f6f4f0cc49152b93f0185248066c2be0f1a2ee99b39969731b",
+     "blockNumber": "0x4479747",
+     "blockTimestamp": "0x6b2471a9",
+     "transactionHash": "0xe166456d92d48707757ad29b3b36722125ad6130daab92b1c641a6ef27f64700",
+     "transactionIndex": "0x15",
+     "logIndex": "0x22",
+     "removed": false,
+     "blockTimestampMs": "0x1a2865bfc28"
+    }
+   ],
+   "ms": 1094.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xa238dd80c259a72e81d7e4664a9801593f98d1c5",
+      "0x8f44fd754285aa6a2b8b9b97739b79746e0475a7"
+     ],
+     "fromBlock": "0x4491b61",
+     "toBlock": "latest",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 624.7
+  }
+ ]
+}

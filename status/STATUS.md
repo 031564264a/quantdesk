@@ -1,4 +1,4 @@
-# STATUS（12-18 14:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-18 15:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 6502・試算プラス 0・送信 0・着地 0
-- morpho_hold_base：候補 2239・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 23930・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 6506・試算プラス 0・送信 0・着地 0
+- morpho_hold_base：候補 2249・試算プラス 16・送信 1・着地 1
+- liq_morpho_base：候補 23939・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -23,7 +23,7 @@
 - spark_ethereum：点数 20.524・24h 3 件・純益 53.31 ドル・清算者 2・遅い割合 0.67
 - aave_mantle：点数 13.377・24h 3 件・純益 401.32 ドル・清算者 3・遅い割合 0.0
 - comp2_base_0x628ff6：点数 3.519・24h 13 件・純益 28.79 ドル・清算者 9・遅い割合 1.0
-- comp2_base_0xedc817：点数 1.603・24h 113 件・純益 10.93 ドル・清算者 6・遅い割合 0.78
+- comp2_base_0xedc817：点数 1.603・24h 125 件・純益 10.93 ドル・清算者 6・遅い割合 0.78
 
 ## 機会カード（cards.json）
 - blocked 1, covered 8, needs_template 11, ready 5
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-18 14:41 openrouter:google error liq_aave_fork:aave_auto_mantle_0xd9a413
-- card 12-18 14:45 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0x7c9c6f
-- card 12-18 14:45 openrouter:google error liq_aave_fork:aave_auto_mantle_0x7c9c6f
+- card 12-18 14:48 openrouter:google error liq_aave_fork:aave_mantle
+- card 12-18 14:53 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0xcfa5ae
+- card 12-18 14:53 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
 - codex 12-18 13:43  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
 - codex 12-18 14:14  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
 - codex 12-18 14:44  RuntimeError: codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd,  
-- free 12-18 14:42 openrouter:google no_card 
-- free 12-18 14:45 openrouter:google HTTP 401 
-- free 12-18 14:45 openrouter:google cardfill: HTTP 401 
+- free 12-18 14:53 openrouter:google HTTP 401 
+- free 12-18 14:53 openrouter:google cardfill: HTTP 401 
+- free 12-18 14:54 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P63 作り手が 3 つとも止まっている（12-17 22:15）：Fable は ANTHROPIC_API_KEY が Secrets Mana（open（オーナー））
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P72 cx の本番用契約を持つ 9 単位（cx_morpho_base_single_pool ほか）は、runner がコンパイル済みのコードを（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 32 / notes の全ページ 3623
+- 渡したページ 32 / notes の全ページ 3741
