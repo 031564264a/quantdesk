@@ -17,6 +17,8 @@ R = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else R / "livestatus" / "live_now.json"
 OWNER = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"   # KMS のアドレス（公開情報、live/README.md）
 RELAY = "http://127.0.0.1:8545/research/"
+HDR = {"X-QD-Caller": "live_now"}   # 12-18：中継の記録（relay_stats の callers）で回数を追えるように名乗る
+SLOW_EVERY_SEC = 1800               # 担保の金庫の調査・DEX のプール探し（1 件約 40 回の RPC）は 30 分に 1 回だけ読み直す
 NATIVE = {"base": "coingecko:ethereum", "arbitrum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token"}
 FIELDS = ("watching", "borrowers", "seeded_from_dryrun", "candidates", "sim_ok", "sim_positive", "sim_best_net_usd",
           "sent", "landed", "reverted", "skipped", "errors", "last_error", "contract_outdated")
@@ -64,7 +66,7 @@ def balances():
     for ch, cid in NATIVE.items():
         try:
             j = requests.post(RELAY + ch, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [OWNER, "latest"]},
-                              timeout=8).json()
+                              timeout=8, headers=HDR).json()
             bal = int(j["result"], 16) / 1e18
             out[ch] = {"native": round(bal, 6), "usd": round(bal * (px.get(cid) or {}).get("price", 0), 2)}
         except Exception:  # noqa: BLE001
@@ -112,7 +114,7 @@ MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
 
 def _call(chain, to, data):
     j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": "eth_call",
-                                           "params": [{"to": to, "data": data}, "latest"]}, timeout=8).json()
+                                           "params": [{"to": to, "data": data}, "latest"]}, timeout=8, headers=HDR).json()
     return j["result"]
 
 
@@ -124,6 +126,10 @@ def holdings(eth_usd):
     except Exception:  # noqa: BLE001
         pass
     held = load(R / "live" / "bots" / "morpho_hold_base" / "ledger.json", {}).get("held") or []
+    # 12-18：10:09 JST から live_now.json が止まった（毎分の処理が 50 秒の上限を超えて、黙って終わっていたとみられる）。
+    # 変わらない情報（トークン名・金庫の調査・DEX のプール）は 30 分ごとに読み直して使い回し、毎分は評価と売値だけ読む。
+    cache_p = OUT.parent / "holdings_cache.json"
+    cache = load(cache_p, {})
     for h in held[-20:]:
         row = {"token": h.get("collateral_token"), "cost_usd": h.get("cost_usd"), "mark_usd_at_entry": h.get("mark_usd_at_entry"),
                "tx": h.get("tx"), "at": h.get("at"), "now_usd": None}
@@ -134,15 +140,25 @@ def holdings(eth_usd):
             row["now_usd"] = round(int(h["collateral_amount"]) * price / 10 ** 36 / 1e18 * eth_usd, 4)
         except Exception:  # noqa: BLE001
             pass
-        row.update(token_info(h.get("collateral_token")))
-        row["sell"] = sell_quote(h.get("collateral_token"), int(h.get("collateral_amount") or 0), eth_usd)
-        row["vault"] = vault_info(h.get("collateral_token"))
-        row["dex_pools"] = dex_pools(h.get("collateral_token"))
+        tok = h.get("collateral_token")
+        c = cache.get(tok) or {}
+        if time.time() - c.get("t", 0) > SLOW_EVERY_SEC:
+            c = {"t": time.time(), "info": token_info(tok), "vault": vault_info(tok), "dex_pools": dex_pools(tok)}
+            cache[tok] = c
+        row.update(c["info"])
+        row["sell"] = sell_quote(tok, int(h.get("collateral_amount") or 0), eth_usd)
+        row["vault"] = c["vault"]
+        row["dex_pools"] = c["dex_pools"]
+        row["slow_checked_at"] = int(c["t"])
         v = row["vault"]
         if row["sell"] is None and v.get("asset_symbol") in ("USDC", "USDbC", "DAI", "USDT") and str(v.get("convert_to_assets", "")).isdigit():
             # 12-17 16:05：Uniswap に売り先が無いとき、金庫の換算（convertToAssets）でのドル額を出す（オラクルの評価と大きく違うことがある）
             row["sell"] = {"usd": round(int(v["convert_to_assets"]) / 10 ** int(v.get("asset_decimals") or 6), 6), "via": "vault_convertToAssets"}
         out["held"].append(row)
+    try:
+        cache_p.write_text(json.dumps(cache, ensure_ascii=False))
+    except OSError:
+        pass
     return out
 
 
@@ -256,6 +272,16 @@ def sell_quote(token, amount, eth_usd):
 
 def main():
     now = time.time()
+    took = {}
+
+    def timed(name, f):
+        t = time.time()
+        try:
+            return f()
+        finally:
+            took[name] = round(time.time() - t, 1)
+
+    health = timed("health", health_now)   # 通知の係（live/health_now.json）を先に書く。後ろが遅くても通知は止まらない
     books = {p.parent.name: ledger_totals(load(p, {})) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
     books["ai_live"] = ledger_totals(load(R / "live" / "ai_ledger.json", {}))
     ex = load(R / "wiki" / "status" / "ai_live_exec.json", {})
@@ -263,16 +289,18 @@ def main():
         "t": now,
         "at": time.strftime("%Y-%m-%d %H:%M:%S JST", time.gmtime(now + 9 * 3600)),
         "owner": OWNER,
-        "bots": bots(),
+        "bots": timed("bots", bots),
         "ledgers": books,
         "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
-        "health": health_now(),
+        "health": health,
         "pnl_events": (load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [])[-20:],
-        "balances": (bal := balances()),
-        "holdings": holdings(((bal.get("base") or {}).get("usd") or 0) / max((bal.get("base") or {}).get("native") or 1e-18, 1e-18)),
-        "diag": diag(),
+        "balances": (bal := timed("balances", balances)),
+        "holdings": timed("holdings", lambda: holdings(((bal.get("base") or {}).get("usd") or 0)
+                                                       / max((bal.get("base") or {}).get("native") or 1e-18, 1e-18))),
+        "diag": timed("diag", diag),
     }
+    rep["took_sec"] = {**took, "total": round(time.time() - now, 1)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(rep, ensure_ascii=False))
     print(rep["at"], len(rep["bots"]), "rows")

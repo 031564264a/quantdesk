@@ -40,6 +40,8 @@ for u in qd-livestatus.service qd-livestatus.timer; do
   cmp -s $R/live/$u /etc/systemd/system/$u || { cp $R/live/$u /etc/systemd/system/; systemctl daemon-reload; }
 done
 systemctl is-active -q qd-livestatus.timer || systemctl enable --now qd-livestatus.timer >/dev/null 2>&1
+# 12-18：livestatus が 10:09 JST から止まっていた。毎回の記録（所要時間・終了コード・push）を wiki に出して外から見えるように
+{ tail -n 60 $R/livestatus/run.log 2>/dev/null; echo "--- systemctl"; systemctl status qd-livestatus.service --no-pager 2>&1 | head -8; } > $R/wiki/status/livestatus_run.txt 2>&1 || true
 # 12-18 08:10 オーナー指示「まずは 90 チェーンの全取引を取得して」：流し見の係（読むだけ）を入れて動かし続け、コードが変われば入れ直す
 cmp -s $R/live/qd-tx-skim.service /etc/systemd/system/qd-tx-skim.service || { cp $R/live/qd-tx-skim.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-tx-skim >/dev/null 2>&1; systemctl restart qd-tx-skim; }
 systemctl is-active -q qd-tx-skim || systemctl enable --now qd-tx-skim >/dev/null 2>&1
