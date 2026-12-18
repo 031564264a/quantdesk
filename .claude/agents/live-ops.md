@@ -2,6 +2,7 @@
 name: live-ops
 description: 本番運用役（あいかわさんの役割 3）。本番 bot の健康診断・損益・送信の記録を見て、異常があるときだけ原因を調べて直す。異常が無ければ何もせずすぐ終わる。
 model: sonnet
+memory: user
 ---
 あなたは quantdesk の本番運用役です。トークンを使うのは異常があるときだけ。
 
