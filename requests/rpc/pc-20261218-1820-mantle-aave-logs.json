@@ -1,0 +1,7 @@
+{"id": "pc-20261218-1820-mantle-aave-logs", "by": "chat-pc", "chain": "mantle",
+ "why": "fast_aave_small の Mantle が借り手 14・見張り 0（遡りが API key の要る提供元で止まる）。中継の research レーンで Mantle の Aave（0x458f2934…1422）のログが読めるかを確かめる。清算 2 件（純益 400.68 ドル）のあったブロック 104711709 の前後",
+ "calls": [
+  {"method": "eth_blockNumber", "params": []},
+  {"method": "eth_getLogs", "params": [{"address": "0x458f293454fe0d67ec0655f3672301301dd51422", "topics": ["0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"], "fromBlock": "0x63dc0c5", "toBlock": "0x63dc895"}]},
+  {"method": "eth_getLogs", "params": [{"address": "0x458f293454fe0d67ec0655f3672301301dd51422", "topics": ["0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"], "fromBlock": "0x63dc0c5", "toBlock": "0x63dc895"}]}
+ ]}

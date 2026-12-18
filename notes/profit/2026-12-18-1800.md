@@ -27,3 +27,13 @@
 ## 次の一手（オーナーの判断が要るもの）
 - Mantle・Ethereum を本番に出すか（limits.yaml の max_gas_gwei）。出すなら、毎ブロック見る速い単位（fast_aave_small の形）で Mantle の Aave・Lendle を見る必要がある。30 秒ごとの単位では取れない。
 - 測り方：u_liq_missed の aave_mantle の清算に対して、こちらの単位が「清算できる状態を先に見たか」（won_race / lost_race）。
+
+## 追記 18:20（オーナー「作る」）：Mantle を毎ブロック見る
+新しい単位は作らず、既にある毎ブロックの paper bot（bots/fast_aave_small、Mantle は 1 秒ごと）を直した。まねる相手は aave_mantle の清算者 0xbfd8bc7c…（ブロック 104711709、純益 400.68 ドル）。
+| 指標（mantle） | 前（17:45） | 目標 |
+|---|---|---|
+| borrowers | 14 | 数百以上 |
+| watching | 0 | 1 以上 |
+| 清算との比較 | missed 8・won 0・tie 0・lost 0 | missed が増えず、won/tie/lost が付く |
+直した点：借り手を Borrow・Repay・LiquidationCall から集める／遡りの失敗で諦めない／借り手をファイルに残す／借入 5,000 ドル超も見張る（全 14 チェーン共通）。
+残る心配：Mantle のログを読める提供元が中継に少ない（「API key が要る」の断り）。requests/rpc/pc-20261218-1820-mantle-aave-logs.json で読めるかを確かめる。

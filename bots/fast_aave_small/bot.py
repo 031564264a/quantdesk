@@ -28,7 +28,9 @@ HERE = Path(__file__).resolve().parent
 HEAD_POLL_SEC = 0.5
 FULL_SCAN_SEC = 600
 WATCH_HF = 1.05
-DEBT_MIN, DEBT_MAX = 20.0, 5000.0
+# 12-18 18:20：上限 5,000 → 5,000 万ドル（実質なし）。24 時間の清算の純益 745 ドルのうち 401 ドルは Mantle の 1 件で、小口だけの見張りでは測れない。
+# 先に見られたか（won/tie/lost/missed）を大口も含めて測る。見張りは HF の低い順に WATCH_MAX 人まで
+DEBT_MIN, DEBT_MAX = 20.0, 50_000_000.0
 WATCH_MAX = 200
 CHUNK = 150
 # プールのアドレスは bots/liq_paper_aave/markets.json で確かめ済み。gas_usd は清算1回の目安。
@@ -64,6 +66,7 @@ def sel(sig):
 
 
 T_BORROW = "0x" + kec("Borrow(address,address,address,uint256,uint8,uint256,uint16)").hex()
+T_REPAY = "0x" + kec("Repay(address,address,address,uint256,bool)").hex()
 T_LIQ = "0x" + kec("LiquidationCall(address,address,address,uint256,uint256,address,bool)").hex()
 S_UAD, S_TS = sel("getUserAccountData(address)"), sel("getCurrentBlockTimestamp()")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
@@ -126,31 +129,63 @@ class Chain(threading.Thread):
         self.liq_from = None
 
     def collect_borrowers(self, head):
-        """Borrow ログ：新しい分を毎回、古い分は 1 日前まで少しずつ遡る。"""
+        """借り手を集める：新しい分を毎回、古い分は 30 日前まで少しずつ遡る。
+        12-18 18:20 Opus（オーナー指示「Mantle を毎ブロック見る」）：Mantle は借り手 14・見張り 0 で、24 時間の清算 8/8 を見ていなかった（1 件は純益 400 ドル）。
+          - Borrow に加えて Repay（user＝topics[2]）・LiquidationCall（user＝topics[3]）の相手も借り手にする。
+          - 遡りが失敗しても諦めない（前は 1 回の失敗で遡りを捨てていた。中継の再起動でも止まる）。位置を残して次の回（10 分後）に続ける。
+          - 借り手と位置をファイルに残し、再起動しても続きから。"""
+        self.load_saved()
+
+        def add(lo, hi):
+            for topic, idx in ((T_BORROW, 2), (T_REPAY, 2), (T_LIQ, 3)):
+                for lg in get_logs(self.n, self.c["pool"], topic, lo, hi):
+                    tp = lg.get("topics") or []
+                    if len(tp) > idx:
+                        self.users.add("0x" + tp[idx][-40:].lower())
         if self.fwd is None:
             self.fwd = self.back = head
         if head > self.fwd:
-            for lg in get_logs(self.n, self.c["pool"], T_BORROW, self.fwd + 1, head):
-                self.users.add("0x" + lg["topics"][2][-40:].lower())
+            if head - self.fwd > 20 * self.c["log_chunk"]:      # 長く止まっていた後は、新しい 20 区間分だけ読む
+                self.fwd = head - 20 * self.c["log_chunk"]
+            add(self.fwd + 1, head)
             self.fwd = head
         floor = head - int(BACKFILL_SEC / self.c["block_sec"])
+        self.s.pop("backfill_stopped", None)
         for _ in range(20):  # 1 回で最大 20 区間
             if self.back <= floor:
                 break
             lo = max(floor, self.back - self.c["log_chunk"])
             try:
-                got = get_logs(self.n, self.c["pool"], T_BORROW, lo, self.back - 1)
-            except RuntimeError as e:
-                # 12-14 13:20：Optimism は無料の提供元が過去ログを archive として断り（publicnode -32602）、
-                # 遡りが毎回例外→借り手 0 のまま errors 306/307 ブロック。遡りを諦めて新しい分だけで見張る。
-                self.s["backfill_stopped"] = str(e)[:120]
-                self.back = floor
+                add(lo, self.back - 1)
+            except Exception as e:  # noqa: BLE001
+                self.s["backfill_error"] = str(e)[:120]
+                self.s["backfill_fails"] = self.s.get("backfill_fails", 0) + 1
                 break
-            for lg in got:
-                self.users.add("0x" + lg["topics"][2][-40:].lower())
             self.back = lo
         self.s["borrowers"] = len(self.users)
         self.s["backfill_hours"] = round((head - self.back) * self.c["block_sec"] / 3600, 1)
+        self.save()
+
+    def _saved_path(self):
+        return HERE / f"users_{self.n}.json"
+
+    def load_saved(self):
+        if getattr(self, "_loaded", False):
+            return
+        self._loaded = True
+        try:
+            j = json.loads(self._saved_path().read_text())
+            self.users.update(str(u).lower() for u in j.get("users", []))
+            if j.get("back") is not None and j.get("fwd") is not None:
+                self.back, self.fwd = int(j["back"]), int(j["fwd"])
+        except (OSError, ValueError):
+            pass
+
+    def save(self):
+        try:
+            self._saved_path().write_text(json.dumps({"t": time.time(), "back": self.back, "fwd": self.fwd, "users": sorted(self.users)[:100000]}))
+        except OSError:
+            pass
 
     def full_scan(self):
         users = list(self.users)
