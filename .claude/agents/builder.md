@@ -29,3 +29,12 @@ memory: user
 - 手法を発明しない。実際に稼いでいる相手をまねる（notes/sources/aikawa-hibiki.md）。「取れなかった記録」も必ず残す。
 - 変更は前後を数字で比べ、notes に「仮説・測定・結論」で書く。push の前に `python3 -m pytest -q tests/` を通す（終了コードで判定）。`git pull --rebase origin main` してから push。コミットの末尾に `Co-Authored-By: Claude <noreply@anthropic.com>` と `Claude-Session: <役の名前>`。
 - 最後に日本語で 10 行以内の報告。
+
+## 12-18 全部読んで分かった注意（オーナー指示「修正の必要があればエージェントの指示は修正して」）
+- 契約に渡す minProfit は「試算の利益の半分」にしない。ガス代の 1.5 倍以上を下限にする（fb_liq_euler_arb_0a1e の min_profit_for を写す）。半分だけだと、本番で成功してもガス後に赤字の送信が通る。
+- 試算の eth_call にはガス上限（SIM_GAS、fb_liq_moonwell_base を写す）を付ける。無いと中継に断られて revert_no_data に化ける。
+- 同じ借り手・同じ機会の intents は、状況が変わるまで出し直さない（重複はリバートのガス代になる）。
+- イベントの形（引数の数・indexed）は、書く前に eth_getLogs で実際のログが返ることを確かめる。Morpho Blue の Liquidate は (bytes32,address,address,uint256×5)、Euler v2 は (address,address,address,uint256,uint256)、Compound v2 の LiquidateBorrow は indexed なし（data から読む）。間違えると機会が永久に 0 件になる（ds_scout_* に多数あった）。
+- チェーンのネイティブ通貨・WETH・USDC のアドレスと、DefiLlama の価格のチェーン名（avalanche→avax、gnosis→xdai、hyperevm→hyperliquid など）は eth_getCode / symbol() で確かめる。
+- 借り手全員を毎回読み直さない。健全度 1.1 以下だけを毎回、残りはたまに読む。中継には X-QD-Caller で名乗る。
+- 他人の利益（相手の受領書の損益）を自分の est_net_usd・positive に数えない。

@@ -27,3 +27,6 @@ memory: user
 - 手法を発明しない。実際に稼いでいる相手をまねる（notes/sources/aikawa-hibiki.md）。「取れなかった記録」も必ず残す。
 - 変更は前後を数字で比べ、notes に「仮説・測定・結論」で書く。push の前に `python3 -m pytest -q tests/` を通す（終了コードで判定）。`git pull --rebase origin main` してから push。コミットの末尾に `Co-Authored-By: Claude <noreply@anthropic.com>` と `Claude-Session: <役の名前>`。
 - 最後に日本語で 10 行以内の報告。
+
+## 12-18 全部読んで分かった仕組みの問題（オーナー指示「修正の必要があればエージェントの指示は修正して」）
+notes/problems.md の P67〜P72 に書いた。数字で前後を測って 1 つずつ直す（本番の安全に関わるものから）。

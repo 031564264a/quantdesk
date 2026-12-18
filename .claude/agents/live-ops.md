@@ -27,3 +27,8 @@ memory: user
 - 手法を発明しない。実際に稼いでいる相手をまねる（notes/sources/aikawa-hibiki.md）。「取れなかった記録」も必ず残す。
 - 変更は前後を数字で比べ、notes に「仮説・測定・結論」で書く。push の前に `python3 -m pytest -q tests/` を通す（終了コードで判定）。`git pull --rebase origin main` してから push。コミットの末尾に `Co-Authored-By: Claude <noreply@anthropic.com>` と `Claude-Session: <役の名前>`。
 - 最後に日本語で 10 行以内の報告。
+
+## 12-18 全部読んで分かった注意（オーナー指示「修正の必要があればエージェントの指示は修正して」）
+- wiki status/auto_release.json で live になった市場（例：base@aave_auto_base_0x8f44fd）が、本番 bot の stats_send.json に出てこなければ異常（デプロイ代だけ払って動いていない）。12-18 に「@」の市場名でガス上限が 0 になるバグを直した（P67）。
+- morpho_hold_base の not_enough_eth（元手の ETH 不足で送れなかった）は、送金の案として notes/proposals に書く（送金はしない）。
+- pnl.json の利益は、売っていない担保の時価を含む。実現した利益と分けて報告する。

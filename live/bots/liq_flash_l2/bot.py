@@ -152,7 +152,8 @@ def preflight(cost_cap_usd, limits, ledger, chain, max_fee_wei, base_fee_wei):
         return "gas_cost_over_per_tx_limit"
     if ledger.loss_today() + cost_cap_usd > limits.get("n_daily_loss_usd", 0):
         return "daily_loss_limit"
-    cap_gwei = limits.get("max_gas_gwei", {}).get(chain, 0)
+    # 12-18：「base@aave_auto_base_0x8f44fd」のような 2 つ目以降の市場も、ガスの上限は中継のチェーン名（@ の前）で引く
+    cap_gwei = limits.get("max_gas_gwei", {}).get(chain.split("@")[0], 0)
     if cap_gwei <= 0:
         return "chain_not_allowed"
     if max_fee_wei > cap_gwei * 1e9 or base_fee_wei > cap_gwei * 1e9:
@@ -688,7 +689,7 @@ def main():
         # 本番：gate.py（ExecStartPre）を通ったうえで、契約のアドレスと KMS の鍵が揃っているチェーンだけ動かす
         signer = KmsSigner(os.environ["KMS_KEY_ID"], OWNER)
         chains = {n: c for n, c in chains.items() if os.environ.get(f"CONTRACT_{n.upper().replace('@', '_')}")
-                  and limits.get("max_gas_gwei", {}).get(n, 0) > 0}
+                  and limits.get("max_gas_gwei", {}).get(n.split("@")[0], 0) > 0}
         if not chains:
             raise SystemExit("CONTRACT_<CHAIN> が 1 つも無い（オーナーがデプロイして環境ファイルに書く）")
     try:

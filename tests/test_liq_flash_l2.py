@@ -111,6 +111,16 @@ def test_preflight_blocks(tmp_path, monkeypatch):
     assert bot.preflight(0.0, lim, bot.Ledger(tmp_path / "x.json"), "polygon", 1e9, 1e9) == "kill_switch"
 
 
+def test_preflight_market_with_at(tmp_path, monkeypatch):
+    """12-18：auto_release が足す「base@aave_auto_base_0x8f44fd」も、ガスの上限は @ の前のチェーン名で引く（前は 0 扱いで送れなかった）"""
+    lim = {"x_per_tx_usd": 0.5, "n_daily_loss_usd": 2.0, "max_gas_gwei": {"base": 0.5, "ethereum": 0}}
+    monkeypatch.setattr(bot, "KILL", tmp_path / "KILL")
+    led = bot.Ledger(tmp_path / "ledger.json")
+    assert bot.preflight(0.01, lim, led, "base@aave_auto_base_0x8f44fd", 0.1e9, 0.01e9) is None
+    assert bot.preflight(0.01, lim, led, "base@aave_auto_base_0x8f44fd", 1e9, 0.01e9) == "gas_price_over_cap"
+    assert bot.preflight(0.01, lim, led, "ethereum@spark_ethereum", 0.1e9, 0.01e9) == "chain_not_allowed"
+
+
 # ---------------- anvil ----------------
 ANVIL, FORGE = tool("anvil"), tool("forge")
 need_evm = pytest.mark.skipif(not (ANVIL and FORGE), reason="anvil/forge が無い")
