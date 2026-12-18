@@ -45,3 +45,10 @@
 
 ## オーナーにお願いすること
 - なし（費用 0。入れるのは live-ops／Opus）
+
+## 追記：依頼の答え（researcher 12-18 17:00）
+- `status/rpc_answers/researcher-20261218-1430-latency-{base,arbitrum,polygon}`（12-18 14:30 JST、research レーン、tools/rpc_requests.py が中継まで含めて測った ms）：
+  Base 388〜2,256ms、Arbitrum 1,596〜3,025ms、Polygon 318〜1,125ms。eth_blockNumber（キャッシュ候補）も eth_getBalance とほぼ同じ遅さ（呼び出しの間が 2 秒を超えるのでキャッシュは切れていた）。
+- 提供元の avg_ms（約 400）との差 0.4〜2.6 秒は、接続の張り直しではなく**中継の中の待ち（rps の空き待ち 0.2 秒刻み）と送り直し（request_shape 断り）**が大きいと読める。Arbitrum の arb_publicnode は request_shape 10,325 回。
+- 結論の修正：keep-alive（A）は 1 往復あたり 100〜300ms の改善にとどまる見込み。秒単位の遅れは rps の空き不足のほうが大きい → notes/proposals/2026-12-18-live-lane-capacity.md を先に。
+- 未確認：1 回ごとの「待った ms・送り直し回数」。中継が記録していないので分けられない。
