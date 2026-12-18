@@ -55,3 +55,17 @@
 ## 結論（次に見る数字）
 - shape_verdict が ok・venue_pools_ok に 0x6c9a33e3 が出る → 前提どおり。出なければ答えを見て直す。
 - 1 日たって positive_verified 0・lost_race ばかりなら demote（速さで負け）。won_race が出れば、オーナーに HyperEVM を limits.yaml に足す提案を書く。
+
+## 追記（12-18 16:12 JST、builder-pc）：未確認だった前提を RPC の答えで確かめた（fb-20261218-1600-euler-hyperevm-shape、答え 16:00:16 JST、research レーン）
+- vault 0xf9bb65e1 と担保 vault 0x23bf20b4 の EVC()（0xa70354a1）＝ **0xceaa7cdc…3db4**（単位の設定と同じ。コードあり・name "Ethereum Vault Connector"）。
+- プール 0xd727866e：factory() 0xff7b3e8c00e57ea31477c32a5b52a58eea47b072・token0 WHYPE 0x5555…5555・token1 0x5748ae79…5562・fee 100・tickSpacing 1・**slot0() が返る・globalState() はリバート＝Uniswap v3 と同じ形**。
+  プール 0x6c9a33e3：同じ工場・token0 WHYPE・token1 USDC 0xb88339cb…630f・fee 500・tickSpacing 10・slot0() あり。契約の受け口（uniswapV3SwapCallback）のままでよい。
+  slot0 の値段：WHYPE 1 = 63.78 USDC、WHYPE 1 = 0.9690 LHYPE（LHYPE 1 = 1.032 WHYPE）。
+- 担保の資産 0x5748ae79…5562：symbol **LHYPE**・18 桁。担保 vault の asset() も同じ。
+- Morpho（0x68e37de8…57cd）にある量：**USDC 5,118,696.80・WHYPE 413,738.11**（1,900 USDC のフラッシュは借りられる）。Multicall3 0xcA11…CA11 はコードあり。
+- 証拠のブロック 54159430（0x33a6846）の Liquidate のログ（topic0 0x8246cc71…3962、indexed 2 つ＝清算者・借り手、data＝担保 vault・返済額・受け取った持分）：
+  清算者 0x57685c9d…c393・借り手 **0x934c8b08a12a2c06641de0e5755fcf77ef609db9**・担保 0x23bf20b4…d357・返済 **1,877.134149 USDC**・持分 **27.416789 LHYPE**（受領書の出入りと一致）。
+  イベントの形は単位の読み方（address,address,address,uint256,uint256）と同じ。前後 1,400 ブロックにほかの Liquidate は 0 件。
+- eth_gasPrice ＝ 0.1 gwei（相手が払った 82.7 gwei は優先料の上乗せ）。
+- サーバーの成績（wiki 16:04 JST 版）：6 回・shape_verdict ok・errors 0・借り手 0 人（さかのぼり 54,194,553 まで。下限 52,908,553）。借り手が入ってくるまで機会は 0 のまま。
+- 残る未確認：なし（前提は全部一致）。次に見る数字は accounts（借り手の数）と race_cum。
