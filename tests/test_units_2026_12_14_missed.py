@@ -113,3 +113,23 @@ def test_earner_follow_targets_and_summary():
     s = m.summarize([{"net_usd": 1.0, "status": 1, "unpriced": 0, "gas_usd": 0.01, "tokens": ["a"], "peers": ["p"], "sel": "0x1", "t": 0},
                      {"net_usd": -0.5, "status": 1, "unpriced": 0, "gas_usd": 0.01, "tokens": ["a"], "peers": ["p"], "sel": "0x1", "t": 0}])
     assert s["txs"] == 2 and s["positive_share"] == 0.5 and s["top_tokens"] == ["a"]
+
+
+def test_earner_verify_reads_earners_in_parallel(monkeypatch):
+    """12-18 18:00 meta：前は直列で 1 回 6〜7 人（残り 54→150）。1 取引 0.3 秒でも 2 秒の予算で 6 人より多く確かめる"""
+    import time as _t
+    m = load("u_earner_verify")
+    monkeypatch.setattr(m, "STEP_BUDGET_SEC", 2)
+    rows = [{"note": f"base-{i:08x}.md", "chain": "base", "addr": "0x" + "a" * 40, "claim_24h": 1.0, "count_24h": 1,
+             "txs": ["0x" + "1" * 64, "0x" + "2" * 64]} for i in range(40)]
+    monkeypatch.setattr(m, "read_notes", lambda done=None, n=-1: [r for r in rows if r["note"] not in (done or {})])
+    monkeypatch.setattr(m, "own_funds", lambda name: False)
+
+    def tx_net(chain, tx, addr, pcache):
+        _t.sleep(0.3)
+        return {"tx": tx, "net_usd": 1.0, "one_sided": False, "events": ["liquidation"]}
+    monkeypatch.setattr(m, "tx_net", tx_net)
+    state = {}
+    out = m.step(state)
+    assert out["checked"] > 7 and out["plausible"] == out["checked"]
+    assert out["remaining"] == 40 - out["checked"]

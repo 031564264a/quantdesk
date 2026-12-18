@@ -12,6 +12,7 @@
 """
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import requests
@@ -25,6 +26,7 @@ HDR = {"X-QD-Caller": "u_earner_verify"}
 EARNERS = Path(__file__).resolve().parents[2] / "notes" / "earners"
 TOP_N = 400   # 12-16 14:05：全部確かめる。1 回の上限は時間（STEP_BUDGET_SEC）で切る
 STEP_BUDGET_SEC = 50
+WORKERS = 6   # 12-18 18:00 meta：稼ぎ手を 6 人ずつ並べて読む（前：直列で 1 回 6〜7 人、残り 54→150）
 _OLD_TOP_N = 30   # 15:45：検証が詰まり（1時間10件）。流し見の候補が増えたので 1 時間 30 件に
 METHOD = 5   # 12-16 14:20：証拠の取引のイベントの種類（method）も記録するため、もう一度全部読み直す
 _M4 = 4   # 12-16 14:05 オーナー指示：「証拠の取引がプラスなら稼いでいる。件数が少ない・たまたまでもよい。ノートの額と比べる決まり（10 分の 1〜10 倍）はノートに無い」。
@@ -192,16 +194,28 @@ def step(state):
     results, errors = [], 0
     done = state.setdefault("done", {})
     t0 = time.time()
-    for e in read_notes(done):
-        if time.time() - t0 > STEP_BUDGET_SEC:
-            break
-        checked = []
+    # 12-18 18:00 meta：1 回 50 秒で直列に 6〜7 人しか確かめられず、残り（remaining）が 54→150 に増えた（earn/harvest が 1 時間に数百本足す）。
+    # 稼ぎ手を WORKERS 人ずつ並べて読む（1 人の中の 3 取引は今までどおり順に）。判定のやり方は変えない。
+    def read_txs(e):
+        out, err = [], 0
         for tx in e["txs"]:
             try:
-                checked.append(tx_net(e["chain"], tx, e["addr"], pcache))
+                out.append(tx_net(e["chain"], tx, e["addr"], pcache))
             except Exception as ex:  # noqa: BLE001
-                errors += 1
-                checked.append({"tx": tx, "error": str(ex)[:120]})
+                err += 1
+                out.append({"tx": tx, "error": str(ex)[:120]})
+        return out, err
+
+    todo = read_notes(done)
+    pairs = []
+    with ThreadPoolExecutor(max_workers=WORKERS) as ex:
+        for i in range(0, len(todo), WORKERS):
+            if time.time() - t0 > STEP_BUDGET_SEC:
+                break
+            batch = todo[i:i + WORKERS]
+            pairs.extend(zip(batch, ex.map(read_txs, batch)))
+    for e, (checked, err) in pairs:
+        errors += err
         ok = [c for c in checked if "net_usd" in c]
         per_tx = sum(c["net_usd"] for c in ok) / len(ok) if ok else None
         est = per_tx * e["count_24h"] if per_tx is not None and e["count_24h"] else None
