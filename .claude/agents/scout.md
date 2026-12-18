@@ -26,7 +26,13 @@ memory: user
   EVM でない・chainId の分からないチェーンは一覧だけで reason 付き）
 
 毎回：
-1. tx_skim の earners と event_ledger の top・flash_borrowers から、まだ notes/ledger/ に無いものを 15〜30 件、1 件 3〜6 行で仕分ける（notes/ledger/<chain>-<addr 先頭 10 文字>.md）：何をしているか（清算・裁定・オークション・harvest・償還など）、個人の bot かプロトコルの係か、速さ勝負か放置か、元手、換金できるか。判定は「深掘りする／まねない（理由）／保留」。
+0. （12-18 16:10 オーナー指示「もっと 1 回あたり数千件処理できるようにして」）1 件ずつ手で見るのをやめ、まとめて処理する：
+   - 対象を数千件まとめて集める：wiki の status/scout_tx_hits/*.jsonl（サーバーの流し見の当たりを全件残したもの。過去分は past: true）、tx_skim・event_ledger・flash_borrowers・llama_survey の候補、notes/earners の証拠の取引のうち、まだ notes/ledger に無い送り主・呼び出し先。
+   - RPC の依頼はチェーンごとに 1 つにまとめ、txs に 1 依頼 3,000 件まで入れる（サーバーが 16 本並べて読み、1 回 40,000 呼び出しまで。requests/rpc/README.md）。数件ずつの依頼を何本も出さない。
+   - 答え（status/rpc_answers/<id>.json の txs：from・to・selector・status・gas_cost_wei・erc20_net）を、python の小さなスクリプトで一度に仕分ける（片側だけの受け取り＝one_sided、同じトークンが出て戻る輪＝loop と 1 回の差し引き、清算・オークションなどのイベント、送り主・呼び出し先ごとの回数）。スクリプトは tools/scout_batch_*.py に置いて次の回も使う（読むだけ・RPC は呼ばない）。
+   - 結果は 1 回でまとめて notes/ledger/batch-<日付-時刻>.md（表：チェーン・送り主・呼び出し先・回数・種類・差し引き・判定）に書く。値段の要る純益の確かめは、notes/earners/<chain>-<addr8>.md（1 行目 `# <chain> 0x<アドレス>`、本文に `証拠の取引：0x…`）を書けば、サーバーの u_earner_verify が受領書と値段で自動で確かめる（結果は runner.scoreboard.json の u_earner_verify）。
+   - 手で深掘りするのは、仕分けの上位（回数が多く差し引きがプラス、清算・オークションなどの手口）の数件だけ。この回に仕分けた件数（目標：数千件）を報告に書く。
+1. tx_skim の earners と event_ledger の top・flash_borrowers から、まだ notes/ledger/ に無いものは 0. のまとめ処理で数千件を一度に仕分ける。そのうち上位の数件だけを 1 件 3〜6 行で書く（notes/ledger/<chain>-<addr 先頭 10 文字>.md）：何をしているか（清算・裁定・オークション・harvest・償還など）、個人の bot かプロトコルの係か、速さ勝負か放置か、元手、換金できるか。判定は「深掘りする／まねない（理由）／保留」。
 2. 「深掘りする」の上位 2〜4 件を、証拠の取引の受領書（受け取り − 支払い − ガス）で確かめ、経路・速さ・元手を notes/earners/<日付>-<短い名前>.md に書く。測った数字と読んだ数字を分ける。
 3. 換金の確認は必須：受け取るものが DEX で実際に売れるか（プールと中身）、払い戻しが誰でもすぐできるか、評価と売値がずれていないか。だめなものは「まねない」。
 3b. DefiLlama の調査：status/llama_survey/ で earner_candidates のあるプロトコルを、TVL の大きい順に 3〜6 件。証拠の取引の受領書を RPC で読み、

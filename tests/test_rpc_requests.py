@@ -70,7 +70,8 @@ def test_bad_request_and_budget(tmp_path):
     assert "error" in bad
     ans = json.loads((tmp_path / "data" / "rpc_answers" / "ok-2.json").read_text(encoding="utf-8"))
     assert len(log) == 2  # 予算 2 回で止まる
-    assert ans["txs"][1]["error"] == "budget_exhausted"
+    assert ans["incomplete"] >= 1 and any(t.get("error") == "budget_exhausted" for t in ans["txs"])
+    assert "ok-2" in idx["pending"]   # 予算切れの依頼は「済み」にせず、次の回にやり直す
 
 
 def test_wide_get_logs_is_split(tmp_path):
@@ -89,3 +90,22 @@ def test_wide_get_logs_is_split(tmp_path):
     c = ans["calls"][0]
     assert c["chunks"] == 3 and len(c["result"]) == 3
     assert seen == [(1, 5000), (5001, 10000), (10001, 12000)]
+
+
+def test_thousands_of_txs_in_parallel(tmp_path):
+    """12-18 16:10「1 回あたり数千件」：取引 2,000 件の依頼を、1 呼び出し 5ms でも並べて数秒で答える"""
+    import time as _t
+    write_req(tmp_path, "big.json", {"id": "big-1", "chain": "base", "txs": ["0x%064x" % i for i in range(2000)]})
+    log = []
+    slow = fake_post(log)
+
+    def post(url, body):
+        _t.sleep(0.005)
+        return slow(url, body)
+    t0 = _t.time()
+    idx = rr.step(tmp_path, post=post)
+    assert idx["answered_this_run"] == ["big-1"]
+    ans = json.loads((tmp_path / "data" / "rpc_answers" / "big-1.json").read_text(encoding="utf-8"))
+    assert len(ans["txs"]) == 2000 and all(t.get("status") == 1 for t in ans["txs"])
+    assert ans["txs"][5]["tx"] == "0x%064x" % 5      # 順番は依頼のまま
+    assert _t.time() - t0 < 4000 * 0.005 / 2          # 順に読めば 20 秒

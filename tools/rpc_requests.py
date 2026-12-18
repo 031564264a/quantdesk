@@ -32,10 +32,12 @@ READ_METHODS = {
     "eth_getTransactionCount", "eth_gasPrice", "eth_feeHistory", "eth_estimateGas",
     "debug_traceTransaction", "trace_transaction",
 }
-MAX_CALLS_PER_RUN = int(os.environ.get("RPC_REQ_MAX_CALLS", "600"))
-DEADLINE_SEC = int(os.environ.get("RPC_REQ_DEADLINE", "540"))
-MAX_ANSWER_BYTES = 200_000
-MAX_TXS_PER_REQUEST = 50
+MAX_CALLS_PER_RUN = int(os.environ.get("RPC_REQ_MAX_CALLS", "40000"))   # 12-18 16:10 オーナー指示「1 回あたり数千件処理できるように」：600 → 40,000
+DEADLINE_SEC = int(os.environ.get("RPC_REQ_DEADLINE", "780"))
+MAX_ANSWER_BYTES = 10_000_000   # 200KB → 10MB（取引 3,000 件の要約が入る大きさ）
+MAX_TXS_PER_REQUEST = 3000      # 50 → 3,000
+MAX_CALLS_PER_REQUEST = 3000    # 100 → 3,000
+PARALLEL = int(os.environ.get("RPC_REQ_PARALLEL", "16"))   # 1 つの依頼の中の取引・呼び出しを並べて読む数（中継の 1 回は約 400ms）
 ID_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,100}$")
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
@@ -46,11 +48,21 @@ def jst(fmt):
 
 class Budget:
     def __init__(self, calls, deadline):
+        import threading
         self.calls = calls
         self.until = time.time() + deadline
+        self.lock = threading.Lock()
 
     def ok(self):
         return self.calls > 0 and time.time() < self.until
+
+    def take(self):
+        """1 回分を使う（並べて読むので鍵を掛ける）。使えなければ False。"""
+        with self.lock:
+            if self.calls <= 0 or time.time() >= self.until:
+                return False
+            self.calls -= 1
+            return True
 
 
 def make_rpc(chain, budget, post=None):
@@ -67,9 +79,8 @@ def make_rpc(chain, budget, post=None):
     def rpc(method, params):
         if method not in READ_METHODS:
             return {"error": f"method_not_allowed:{method}"}
-        if not budget.ok():
+        if not budget.take():
             return {"error": "budget_exhausted"}
-        budget.calls -= 1
         t0 = time.monotonic()
         try:
             j = send(url, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
@@ -154,15 +165,21 @@ def answer(req, rpc):
     """1 つの依頼に答える。calls（生の JSON-RPC の並び）と txs（取引の要約）のどちらか、または両方。"""
     out = {"id": req["id"], "chain": req["chain"], "by": req.get("by", ""), "asked": req.get("why", ""),
            "answered_at": jst("%Y-%m-%d %H:%M:%S JST"), "lane": LANE}
-    calls = []
-    for c in (req.get("calls") or [])[:100]:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one_call(c):
         m, p = c.get("method", ""), c.get("params", [])
-        calls.append({"method": m, "params": p, **(get_logs_split(rpc, p) if m == "eth_getLogs" else rpc(m, p))})
+        return {"method": m, "params": p, **(get_logs_split(rpc, p) if m == "eth_getLogs" else rpc(m, p))}
+    with ThreadPoolExecutor(max_workers=PARALLEL) as ex:   # 12-18 16:10：並べて読む（順番は依頼のまま）
+        calls = list(ex.map(one_call, (req.get("calls") or [])[:MAX_CALLS_PER_REQUEST]))
+        txs = list(ex.map(lambda h: tx_flows(rpc, h), (req.get("txs") or [])[:MAX_TXS_PER_REQUEST]))
     if calls:
         out["calls"] = calls
-    txs = [tx_flows(rpc, h) for h in (req.get("txs") or [])[:MAX_TXS_PER_REQUEST]]
     if txs:
         out["txs"] = txs
+    n_left = sum(1 for x in calls + txs if x.get("error") == "budget_exhausted")
+    if n_left:
+        out["incomplete"] = n_left   # この回の予算が尽きた。答えは書くが「済み」にせず、次の回に全部読み直す
     s = json.dumps(out, ensure_ascii=False)
     if len(s) > MAX_ANSWER_BYTES:
         out = {k: v for k, v in out.items() if k not in ("calls", "txs")}
@@ -203,7 +220,9 @@ def step(root, post=None, budget=None):
         else:
             res = answer(req, make_rpc(req["chain"], budget, post))
         safe = rid if ID_RE.match(rid) else re.sub(r"[^A-Za-z0-9_.\-]", "_", rid)[:100] or "bad"
-        (outdir / f"{safe}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        (outdir / f"{safe}.json").write_text(json.dumps(res, ensure_ascii=False, indent=None if len(res.get("txs") or []) > 50 else 1), encoding="utf-8")
+        if res.get("incomplete"):
+            break      # 予算切れ：済みにしない（次の回にやり直す）
         state["done"][rid] = res.get("answered_at") or jst("%Y-%m-%d %H:%M:%S JST")
         did.append(rid)
     state_p.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")

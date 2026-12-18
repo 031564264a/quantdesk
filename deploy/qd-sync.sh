@@ -64,11 +64,14 @@ fi
 # 12-18 オーナー指示「AWS のサーバーが RPC で取ってください」：クラウドの役が requests/rpc/<id>.json に書いた依頼に、
 # 中継の research レーンで答える（読むだけの method だけ・id ごとに 1 回）。答えは同じ同期で wiki status/rpc_answers/ へ。
 mkdir -p $R/data/rpc_answers && chown ubuntu:ubuntu $R/data/rpc_answers
-RPC_REQ_DEADLINE=240 timeout 300 $U env RPC_REQ_DEADLINE=240 /home/ubuntu/qd/bin/python $R/tools/rpc_requests.py $R \
-  > $R/data/rpc_answers/last_run.txt 2>&1 || true
+# 12-18 16:10 オーナー指示「1 回あたり数千件処理できるように」：1 回 40,000 呼び出し・13 分まで・16 本並べて読むので、
+# 同期を止めないよう llama_survey と同じく別のユニットで動かす（動いていれば二重に起動しない）。答えは次の同期で写す。
+systemctl is-active -q qd-rpc-requests || systemd-run --quiet --collect --unit=qd-rpc-requests --uid=ubuntu \
+  -p RuntimeMaxSec=840 -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/rpc_requests.py $R >/dev/null 2>&1 || true
+journalctl -u qd-rpc-requests -n 3 --no-pager > $R/data/rpc_answers/last_run.txt 2>&1 || true
 mkdir -p $R/wiki/status/rpc_answers
 for f in $R/data/rpc_answers/*.json $R/data/rpc_answers/last_run.txt; do
-  [ -f "$f" ] && [ "$(basename $f)" != state.json ] && cp "$f" $R/wiki/status/rpc_answers/
+  [ -f "$f" ] && [ "$(basename $f)" != state.json ] && cp -u "$f" $R/wiki/status/rpc_answers/
 done
 chown -R ubuntu:ubuntu $R/wiki/status/rpc_answers
 # 12-17 01:30 オーナー指示「リアルタイムで通知して」：通知の係（読むだけ）を入れて動かし続ける。コードか通知先が変われば入れ直す
