@@ -224,6 +224,12 @@ def classify_revert(e):
     if d[:10] in REVERT_KIND:
         return REVERT_KIND[d[:10]]
     m = str(e).lower()
+    if d[:10] == "0x08c379a0":      # Error(string)：プロトコル・プール・トークンの require の文を名前に残す（どこで落ちたかを見分ける）
+        try:
+            msg = decode(["string"], bytes.fromhex(d[10:]))[0]
+        except Exception:  # noqa: BLE001
+            msg = "?"
+        return "sim_revert_protocol", "Error:" + str(msg)[:40]
     if "revert" in m or d:
         return "sim_revert_protocol", (d[:10] or "revert_no_data")
     return rpc_kind(e), "rpc"
