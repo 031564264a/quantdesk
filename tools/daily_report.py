@@ -73,9 +73,18 @@ def report(root, st, board, now=None):
         for k, n in ((v.get("totals") or {}).get("fail_by_kind") or {}).items():
             fails[k] = fails.get(k, 0) + n
     profit = sum(x["profit"] or 0 for x in live)
+    # 12-18 meta：stats_send の profit_usd_total を書かない bot（morpho_hold_base）があり、日誌が「+0.00」で pnl.json（0.13）と食い違った。
+    # 損益の元は pnl.json（status/pnl.json の sum）。あればそれを使い、利益・損失を分けて書く（利益は含み益を含む）。
+    pnl_line = None
+    try:
+        s = json.loads((st / "pnl.json").read_text()).get("sum") or {}
+        p, lo = float(s.get("profit_usd") or 0), float(s.get("loss_usd") or 0)
+        pnl_line = f"- 累計：{p - lo:+.2f} ドル（利益 {p:.2f}・損失 {lo:.2f}、pnl.json。利益は持ち高の含み益を含む）"
+    except Exception:  # noqa: BLE001
+        pass
     lines = [f"# 日誌 {day}（{time.strftime('%H:%M', time.gmtime(now + 9 * 3600))} JST 更新、毎日同じ項目）", "",
              "## 損益（本番）",
-             f"- 累計：{profit:+.2f} ドル（本番の送信 {sum(x['sent'] for x in live)} 回・成功 {sum(x['landed'] for x in live)} 回・取り消し {sum(x['reverted'] for x in live)} 回）",
+             (pnl_line or f"- 累計：{profit:+.2f} ドル") + f"（本番の送信 {sum(x['sent'] for x in live)} 回・成功 {sum(x['landed'] for x in live)} 回・取り消し {sum(x['reverted'] for x in live)} 回）",
              "- 24 時間：未計測（本番の利益を日ごとに残す記録が無い。送信が始まったら足す）", "",
              "## 体数",
              f"- 本番：{len(live)} 体（送信モード）＋試し打ち {dry} 体",
