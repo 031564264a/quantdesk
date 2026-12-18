@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-19 05:30 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-19 05:45 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -9,19 +9,20 @@
 | spark_ethereum | ◎ | 15.993 | 2 | 53.31 | 53.31 | 2 | 0.5 | 0.0 | 0xeb08144e 0x5ec72d01 |
 | aave_mantle | ◎ | 13.377 | 3 | 401.32 | 400.68 | 3 | 0.0 | 0.0 | 0xbfd8bc7c 0xb17ac940 0xce425230 |
 | aave_ink | ◎ | 3.406 | 5 | 27.25 | 19.93 | 4 | 0.4 | 0.0 | 0x1082d7d7 0x20998a38 0xaeb68215 |
-| morpho_base | ◎ | 0.102 | 18 | 3.26 | 0.65 | 7 | 0.12 | 0.0 | 0x0b1fa504 0x2fb8f035 0x0a10e030 |
+| morpho_auto_hyperevm_0x68e37d | ◎ | 0.369 | 3 | 1.23 | 1.23 | 2 | 0.5 | 1.23 | 0xd7055c0f 0x0c5b347d |
+| morpho_base |  | 0.102 | 18 | 3.26 | 0.65 | 7 | 0.12 | 0.0 | 0x0b1fa504 0x2fb8f035 0x0a10e030 |
 | aave_base |  | 0.051 | 4 | 0.44 | 0.31 | 3 | 0.25 | 0.0 | 0x139a46da 0xc7730fbd 0x8697690f |
-| comp2_base_0x628ff6 |  | 0.029 | 6 | 0.13 | 0.05 | 5 | 1.0 | 0.13 | 0x82732709 0x139a46da 0x7094b06e |
+| comp2_base_0x628ff6 |  | 0.025 | 5 | 0.09 | 0.05 | 4 | 1.0 | 0.09 | 0x82732709 0x7094b06e 0xf1a0bce2 |
 | aave2_ethereum |  | 0.021 | 4 | 0.14 | 0.13 | 4 | 0.5 | 0.01 | 0x00acd500 0xe08d97e1 0x4a00d2e6 |
 | comp2_linea_0xad7f33 |  | 0.015 | 2 | 0.3 | 0.3 | 2 | 0.0 | 0.0 | 0x2ac721a6 0x8e595231 |
 | aave_optimism |  | 0.001 | 2 | 0.01 | 0.01 | 1 | 0.0 | 0.0 | 0x551c92e9 |
-| aave_auto_mantle_0xcfa5ae |  | 0.001 | 302 | 0.01 | 0.01 | 6 | 0.5 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
 | comp2_base_0xedc817 |  | 0.0 | 14 | 0.0 | 0.0 | 4 | None | 0.0 | 0x04f504f3 ? 0xf1a0bce2 |
 | comp2_base_0x225886 |  | 0.0 | 14 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1fb6b07e |
 | morpho_auto_robinhood_0x9d53d5 |  | 0.0 | 1 | 23.22 | 23.22 | 1 | 0.0 | 0.0 | 0x7e7e5a56 |
 | euler_arbitrum_0x0a1ecc |  | 0.0 | 1 | 0.01 | 0.01 | 1 | 0.0 | 0.0 | 0x4f6ed9dd |
 | comp2_manta_0x033f5e |  | 0.0 | 5 | 0.0 | 0.0 | 1 | 0.5 | 0.0 | 0x928dff78 |
 | euler_bsc_0xbafa52 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| aave_auto_mantle_0xcfa5ae |  | 0.0 | 305 | 0.0 | 0.0 | 6 | 1.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
 | comp2_ethereum_0xf5dce5 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | morpho_arbitrum |  | 0.0 | 1 | 0.18 | 0.18 | 1 | 0.0 | 0.0 | 0xb1c7571c |
 | comp2_sei_0xc3c9e3 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xaf23e0e3 |
@@ -30,7 +31,6 @@
 | comp2_ethereum_0x3f5fa4 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_ethereum_0xf61159 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x00acd500 |
 | aave_auto_gnosis_0xfb9b49 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xbfb7bbf7 |
-| morpho_auto_hyperevm_0x68e37d |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x0c5b347d |
 | euler_hyperevm_0xf9bb65 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x77090a39 |
 | comp2_bsc_0x89bb17 |  | 0.0 | 10 | 0.0 | 0.0 | 1 | None | 0.0 | 0x86d59cad |
 | comp2_bsc_0xb275b6 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1d6f76b3 |
