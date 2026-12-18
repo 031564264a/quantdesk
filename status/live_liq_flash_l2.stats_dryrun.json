@@ -1,18 +1,18 @@
 {
  "polygon": {
-  "blocks": 145255,
-  "candidates": 2691,
+  "blocks": 145256,
+  "candidates": 2692,
   "sim_ok": 0,
   "sim_positive": 0,
   "sim_revert": 19345,
-  "skipped": 671,
+  "skipped": 672,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
   "errors": 671,
   "sim_best_net_usd": null,
-  "backfill_error": "\"method_not_supported\"",
-  "watching": 122,
+  "backfill_error": "{\"message\": \"Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io\", \"code\": -32001}",
+  "watching": 123,
   "borrowers": 26739,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
   "graph": "done",
@@ -79,17 +79,17 @@
    ]
   },
   "skip_half_dust": 1730,
-  "skip_no_coll": 671,
+  "skip_no_coll": 672,
   "backoff_users": 2,
   "backfill_back": 98999973
  },
  "arbitrum": {
-  "blocks": 147376,
-  "candidates": 8333,
+  "blocks": 147377,
+  "candidates": 8335,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 35215,
-  "skipped": 4290,
+  "sim_revert": 35225,
+  "skipped": 4291,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
@@ -104,8 +104,8 @@
   "revert_by_kind": {
    "full:InvalidBurnAmount": 1236,
    "half:InvalidBurnAmount": 1236,
-   "full:nodata": 26494,
-   "full:Error(string)": 3511,
+   "full:nodata": 26503,
+   "full:Error(string)": 3512,
    "half:MustNotLeaveDust": 572,
    "half:nodata": 423,
    "half:Error(string)": 47
@@ -225,13 +225,13 @@
     }
    ]
   },
-  "skip_no_coll": 4290,
-  "skip_half_dust": 3322,
+  "skip_no_coll": 4291,
+  "skip_half_dust": 3323,
   "backoff_users": 2,
   "backfill_back": 531616561
  },
  "base": {
-  "blocks": 184250,
+  "blocks": 184251,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -245,15 +245,15 @@
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port",
   "watching": 192,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connec",
-  "borrowers": 60853,
+  "borrowers": 60852,
   "graph": "done",
-  "backfill_back": 71183539
+  "backfill_back": 71143539
  },
- "updated": 1797592493,
+ "updated": 1797593393,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
-  "blocks": 94332,
+  "blocks": 94571,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -267,12 +267,12 @@
   "graph": "no_key:ok",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/scroll (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', po",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
-  "borrowers": 46,
-  "backfill_back": 35945606,
+  "borrowers": 45,
+  "backfill_back": 35905606,
   "watching": 0
  },
  "optimism": {
-  "blocks": 92070,
+  "blocks": 92259,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -286,12 +286,12 @@
   "graph": "no_key:ok",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
-  "borrowers": 1095,
+  "borrowers": 1177,
   "watching": 0,
-  "backfill_back": 160063353
+  "backfill_back": 159983353
  },
  "ethereum": {
-  "blocks": 16539,
+  "blocks": 16596,
   "candidates": 1,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -300,12 +300,12 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 757,
+  "errors": 759,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 11795,
+  "borrowers": 11793,
   "watching": 18,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "last_error": "{\"code\": -32603, \"message\": \"upstream unavailable\"}",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
   "skip_half_dust": 1,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted: Too little received\", \"data\": \"0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000",
@@ -344,24 +344,24 @@
   "backfill_back": 26440005
  },
  "ethereum@spark_ethereum": {
-  "blocks": 17740,
-  "candidates": 51,
+  "blocks": 17811,
+  "candidates": 54,
   "sim_ok": 0,
   "sim_positive": 0,
   "sim_revert": 0,
-  "skipped": 51,
+  "skipped": 54,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 733,
+  "errors": 734,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 1978,
   "watching": 8,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
+  "last_error": "{\"code\": -32603, \"message\": \"upstream unavailable\"}",
   "backfill_error": "{\"code\": -32000, \"message\": \"method not available\"}",
   "backfill_back": 26439952,
-  "skip_no_coll": 51,
+  "skip_no_coll": 54,
   "backoff_users": 3
  },
  "bsc": {
@@ -384,7 +384,7 @@
   "backfill_back": 139654038
  },
  "avalanche": {
-  "blocks": 107159,
+  "blocks": 107412,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -402,7 +402,7 @@
   "backfill_error": "\"method_not_supported\""
  },
  "ethereum@ethereum_lido": {
-  "blocks": 17732,
+  "blocks": 17805,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -421,7 +421,7 @@
   "backfill_back": 26440102
  },
  "ink": {
-  "blocks": 108329,
+  "blocks": 108481,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -439,7 +439,7 @@
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
  },
  "base@aave_auto_base_0x8f44fd": {
-  "blocks": 49681,
+  "blocks": 49809,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -451,14 +451,14 @@
   "errors": 59,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 141,
+  "borrowers": 142,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connec",
-  "backfill_back": 67285540,
+  "backfill_back": 66885540,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port",
   "watching": 0
  },
  "optimism@aave_auto_optimism_0x801e0d": {
-  "blocks": 29898,
+  "blocks": 30102,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -473,7 +473,7 @@
   "borrowers": 1,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
-  "backfill_back": 160063353,
+  "backfill_back": 159983353,
   "watching": 0
  }
 }
