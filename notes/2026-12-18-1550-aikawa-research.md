@@ -34,3 +34,8 @@
 - Gnosis 24 者（7 日 25〜5,963 回、Aave v3・Balancer v2 から借りる。Gnosis は limits.yaml にある＝max_gas_gwei 5）・HyperEVM 10・Arbitrum 2・Optimism 4・Unichain・Mantle・Linea 各 1。
 - まねない 1（optimism 0x551c92e9＝15:50 に受領書で 1 回 約 0.0001 ドル）、保留 42（受領書の依頼 scout-20261218-1600-flash-{gnosis-1,gnosis-2,hyperevm,arbitrum,optimism,unichain,mantle,linea}、各 12 件以下。Optimism の 2 者は証拠の tx が not_found）。
 - 仮説：Base・Arbitrum と同じく 1 回 1 セント前後の輪が大半。Gnosis の 5,000 回／7 日級は、1 回の残りが 0.05 ドルを超えるなら深掘りする。
+
+## 追記 16:10：流し見 tx_skim（15:37 JST）の earners で台帳に無い、資金のあるチェーンの 7 者（台帳 累計 397 件）
+- gnosis 0xafa3a573（942 回・+21.8 ドル）・0xd6c3b88b・0x6687a25e、ink 0x1e3073a1（+135.2 ドル、earners ノートは no_profit）・0x4cd934be、scroll 0xc5f6fe56、arbitrum 0x8fcc4875（当たり 0.524）。
+- 全員 保留（受領書とコードの依頼 scout-20261218-1610-skim-{gnosis,ink,scroll,arbitrum}）。15:50 の 37/37 が片側だったので、片側なら まねない。
+- 台帳に無い流し見の earners は残り 115 者（すべて limits.yaml に無いチェーン）。
