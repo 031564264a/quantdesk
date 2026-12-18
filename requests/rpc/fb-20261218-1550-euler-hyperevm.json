@@ -1,0 +1,48 @@
+{
+ "id": "fb-20261218-1550-euler-hyperevm",
+ "by": "fb-builder",
+ "chain": "hyperevm",
+ "why": "HyperEVM の Euler v2 の vault 0xf9bb65e1（台帳で 13 日 31 件・清算者の契約 0x57685c9d・送り主 0xe40f7de1）の証拠の取引の受領書（借り元・換金・残った額－ガス）と、清算者のコード・vault の資産を読む",
+ "txs": [
+  "0x4d482ef52967a16648d62b920d711fa9b152a51a561e40934b54403ad9c594a4"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x57685c9d77cb356fdb3c1c26e89301d8545ac393",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9bb65e113418292d1a3555515fbd64637a0be18",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9bb65e113418292d1a3555515fbd64637a0be18",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9bb65e113418292d1a3555515fbd64637a0be18",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

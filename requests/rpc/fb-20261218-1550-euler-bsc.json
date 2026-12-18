@@ -1,0 +1,198 @@
+{
+ "id": "fb-20261218-1550-euler-bsc",
+ "by": "fb-builder",
+ "chain": "bsc",
+ "why": "BSC の Euler v2 の vault 3 つ（台帳で 7 日 53 件・送り主の標本 0、liq_paper_euler は bsc で liqs_seen 0）の Liquidate のログ（直近 2 万ブロック）から清算者と tx を取る。ブロックの時刻 2 点で 1 ブロックの秒数も測る。清算者が分かれば次の回に受領書を頼み、fb_liq_euler_arb_0a1e と同じ形の単位を作るか決める",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x857cac7",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x851b047",
+    false
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xbafa52e329fd7c6404ea9112a28714b24368ce31",
+     "fromBlock": "0x857b740",
+     "toBlock": "0x857cac7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xbafa52e329fd7c6404ea9112a28714b24368ce31",
+     "fromBlock": "0x857a3b8",
+     "toBlock": "0x857b73f",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xbafa52e329fd7c6404ea9112a28714b24368ce31",
+     "fromBlock": "0x8579030",
+     "toBlock": "0x857a3b7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xbafa52e329fd7c6404ea9112a28714b24368ce31",
+     "fromBlock": "0x8577ca8",
+     "toBlock": "0x857902f",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbafa52e329fd7c6404ea9112a28714b24368ce31",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbafa52e329fd7c6404ea9112a28714b24368ce31",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbafa52e329fd7c6404ea9112a28714b24368ce31",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbafa52e329fd7c6404ea9112a28714b24368ce31",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
