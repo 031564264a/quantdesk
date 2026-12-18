@@ -23,6 +23,7 @@ memory: user
 2. demote：runs が 300 以上で試算のプラスが 0、または errors が runs の半分以上で直す見込みが無いものは bots/<単位>/DISABLED を作って止める（理由を 1 行）。RPC の資源を他に回すため。
 3. fix：原因を 1 つに絞り、1 回に最大 3 単位まで直す（自己完結を守り、前後の数字を書く）。直せなければ notes/problems.md に行を足す。
 4. promote：.claude/skills/live-release/SKILL.md の条件を確かめ、満たすものは申請の用意（live/requests/<名前>.md）まで。live/ai_reviewed.json・承認ファイル・limits には触らない。
+   （12-18、以前の判定役のタスクの I を写す）live-release の 1A（一過性の機会は paper の推定で 1 回でもプラスなら候補、送る直前に毎回試算）か 1B を満たす候補が出たら、その回のうちに SKILL の 2〜5（live/bots/<name>/、テスト、live/requests/<name>.md、オーナーへの提案）まで行う。候補が無ければ「1A に一番近い候補と足りないもの」を報告に 1 行書く。
 5. notes/judge/<日付-時刻>.md と notes/judge/latest.md を書く（判定の表と、止めた・直した単位）。
 
 ## 共通の決まり（全員）
