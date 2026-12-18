@@ -1,4 +1,4 @@
-# STATUS（12-18 23:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-18 23:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,10 +8,10 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
-- 健康診断：**要対応** liq_flash_l2@arbitrum stalled（前回から新しいブロックを見ていない（RPC の詰まり））／liq_flash_l2@base@aave_auto_base_0x8f44fd stalled（前回から新しいブロックを見ていない（RPC の詰まり））
+- 健康診断：**要対応** liq_flash_l2@arbitrum stalled（前回から新しいブロックを見ていない（RPC の詰まり））
 - liq_flash_l2：候補 6611・試算プラス 0・送信 0・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 24182・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 24187・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 20 → 同じ取引の試算プラス 3 → 本番 試算プラス 45・着地 1
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P80 利益ゼロの一番の原因（12-18 18:00）：遅くても取れる清算は 44 市場の 24h で 11.6 ドルだけ。全員の純益 745.5 （open（オーナー））
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 28 / notes の全ページ 4485
+- 渡したページ 28 / notes の全ページ 4488
