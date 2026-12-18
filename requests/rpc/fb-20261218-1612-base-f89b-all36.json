@@ -1,0 +1,37 @@
+{
+ "id": "fb-20261218-1612-base-f89b-all36",
+ "by": "fb-builder",
+ "why": "base 0xf89bf9fd（1 取引 +15.6 USDC、Morpho のフラッシュ、台帳 36 回・1 日）のほかの 35 回の取引を得る：Morpho の FlashLoan（caller=0xf89bf9fd）と、借り手が WETH を受け取った Transfer（買いの相手のアドレスの一覧）。台帳の first 1797503546〜last 1797549531 ＝ブロック約 71,565,857〜71,795,782。次の回に各回の受領書を依頼し、相手（0x25a4d820）が毎回同じか・額の分布を見て、まねる単位を作るか決める",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+     "fromBlock": "0x443f669",
+     "toBlock": "0x4478ffe",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      "0x000000000000000000000000f89bf9fd114062feabf0b630f9df336ce00f829e"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4200000000000000000000000000000000000006",
+     "fromBlock": "0x443f669",
+     "toBlock": "0x4478ffe",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x000000000000000000000000f89bf9fd114062feabf0b630f9df336ce00f829e"
+     ]
+    }
+   ]
+  }
+ ]
+}
