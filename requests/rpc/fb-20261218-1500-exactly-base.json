@@ -1,0 +1,185 @@
+{
+ "id": "fb-20261218-1500-exactly-base",
+ "by": "fb-builder",
+ "chain": "base",
+ "why": "Base の Exactly 市場 0x61edacb5 の Liquidate（7 日 17 件・送り主の標本 0）の tx と清算者（topic1）を取る。清算者と純益が分かれば fb_liq_exactly_base を作る（notes/fb/2026-12-18-1430-none.md の条件 1）",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x439d920",
+     "toBlock": "0x43b5fbf",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x43b5fc0",
+     "toBlock": "0x43ce65f",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x43ce660",
+     "toBlock": "0x43e6cff",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x43e6d00",
+     "toBlock": "0x43ff39f",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x43ff3a0",
+     "toBlock": "0x4417a3f",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x4417a40",
+     "toBlock": "0x44300df",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x44300e0",
+     "toBlock": "0x444877f",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x4448780",
+     "toBlock": "0x4460e1f",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x4460e20",
+     "toBlock": "0x44794bf",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x44794c0",
+     "toBlock": "0x4491b5f",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "fromBlock": "0x4491b61",
+     "toBlock": "latest",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "data": "0x3ec045a6"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

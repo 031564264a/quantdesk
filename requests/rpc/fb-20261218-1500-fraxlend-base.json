@@ -1,0 +1,120 @@
+{
+ "id": "fb-20261218-1500-fraxlend-base",
+ "by": "fb-builder",
+ "chain": "base",
+ "why": "Base の Fraxlend 型の組 0xcd055f88（24 時間で清算 4 件・送り主 0x76b60dcf が組を直接呼ぶ）の清算の中身（返済・受け取り）と、組の資産・担保・名前を読む。まねる単位を作れるかの判断用",
+ "txs": [
+  "0x7aa02e6954d974bd55d0941a316420a1957a00c92a6a4159d0d67ffe09d79976"
+ ],
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "fromBlock": "0x44300e0",
+     "toBlock": "0x444877f",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "fromBlock": "0x4448780",
+     "toBlock": "0x4460e1f",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "fromBlock": "0x4460e20",
+     "toBlock": "0x44794bf",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "fromBlock": "0x44794c0",
+     "toBlock": "0x4491b5f",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "fromBlock": "0x4491b61",
+     "toBlock": "latest",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "data": "0xc6e1c7c9"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcd055f88629514a9a7a4ee6ebfedc48dbcec8333",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
