@@ -12,21 +12,21 @@
 - Base 4 者：すべて片側の売買（うち 2 者は 09:30 と同じ ALTBC 型プール 0x59e6f913）。
 - Base の清算市場 0x225886c9：送り主 0x1a453cca が Morpho フラッシュで 8 件まとめて清算、差し引き約 +0.003 ドル。
 - Base Aave v3／Seamless の清算の取り手：**未確認**。basescan の取引一覧は直近 25 件だけで LiquidationCall が無く、blockscout は遮断、Dune の公開クエリ（8023815・4050370）は保存結果なし（この Dune は読み取り専用で実行できない）。
-- DefiLlama Ethereum 5 プロトコル：上の protocols/ の 5 ノート。
+- DefiLlama Ethereum 10 プロトコル（Morpho・Curve・Maple・Convex・M0・Aave v4・EigenCloud・Frax・cap・Stake DAO）：notes/protocols/ethereum-*.md。候補 10 件中 7 件は利用者の預け入れ・引き出し・自分の報酬の受け取り。
 
 ## 結論
 - 仮説 1：**ほぼ否定**。流し見の推定は片側の売買・薄いトークンの時価で大きく出る（8 万ドル → 実測 1 取引 +370 ドル gross、しかも在庫型）。
 - 仮説 2：**未確認**（読み口が無い）。台帳の top がこの 2 市場で actors 0・sampled 0 のままなので、サーバー側で標本を取るのが先。
-- 仮説 3：**否定**（5 件すべて 取れない／触らない）。Curve の候補 0x777cc339 は秘匿プールへの入金を含むので **触らない（法律）**。
+- 仮説 3：**否定**（10 件中 取り手ありは Frax の輪の裁定 1 件だけで、利益の 9 割を builder に払う Ethereum の速さ勝負。残りは 取れない／触らない）。Curve の候補 0x777cc339 は秘匿プールへの入金を含むので **触らない（法律）**。
 
 ## 仕分け（この回 21 件・累計 154 件）
-- まねない 17：ethereum 0x5b43453f・0x29eb8992・0x6de94789・0x930b88a5・0xf687bd76・0x4ade8715・0x00ae3b7e・0xbeedd60f／base 0xd4311cea・0x944fd29a・0x8eebb43a・0xa9712832・0x1a453cca・0x2d50b504・0x3da47e29・0x6c4d04e6・0xcc549f4b・0x83957b6e（0x83957b6e までで 18、うち 0x930b88a5・0x1a453cca は深掘り済み）
-- 保留 3〜4：gnosis 0x5f886cb3・0x78889a5d・0x6b51835c（受領書が読めない）
+- まねない 18：ethereum 0x5b43453f・0x29eb8992・0x6de94789・0x930b88a5・0xf687bd76・0x4ade8715・0x00ae3b7e・0xbeedd60f／base 0xd4311cea・0x944fd29a・0x8eebb43a・0xa9712832・0x1a453cca・0x2d50b504・0x3da47e29・0x6c4d04e6・0xcc549f4b・0x83957b6e（うち 0x930b88a5・0x1a453cca は深掘り済み）
+- 保留 3：gnosis 0x5f886cb3・0x78889a5d・0x6b51835c（受領書が読めない）
 - 深掘り：earners/2026-12-18-base-dust-liq-225886.md、earners/2026-12-18-eth-mevbot-1103-cycle.md
 
 ## DefiLlama 調査の進み（index.json 14:12 JST）
 - chains_done_this_round 0／374、tvl_share_done 0.0、Ethereum 60／1,770 行、protocols_with_candidates 12（理由：no_logs 19・no_candidate 17・candidates 12・no_address 5・adapter_unreadable 3・legal_no_touch 3・no_contract_on_chain 1）。あいかわさんの一巡（TVL 98%・件数 43%）にはまだ遠い。
-- この回 5 件を読んだ（Morpho・Curve・Maple・Convex・M0）。残り候補：Aave（v4、0x01e281a2）・EigenCloud・Fluid（Morpho と同じ送り主）・Frax・Derive（0x278d858f 経由＝利用者）・cap・Stake DAO。
+- この回 候補のある 12 件中 10 件を読んだ。残り：Fluid（Morpho と同じ送り主 0xb1056bf4＝読み済みの扱い）・Derive（0x278d858f 経由＝利用者）。
 - 候補の拾い方の問題：Maple の候補は Aethir の報酬受け取り、Curve の候補は Curve を通らない売買だった。**「アダプタのアドレスを to に含む取引」だけに絞る**とよい（提案・コードは触っていない）。
 
 ## 次に作る上位 5
