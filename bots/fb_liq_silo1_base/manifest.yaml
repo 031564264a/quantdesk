@@ -33,8 +33,13 @@ unverified: >
   collateralOnlyToken・debtToken・totalDeposits・collateralOnlyDeposits・totalBorrowAmount）、Borrow のログが実際に返るか、
   repayFor に最大値を渡すと借金の全額になるか、silo の資産は、RPC の依頼 fb-20261218-1705-silo1-base-839a の答え待ち（未確認）。
   違えば shape_verdict・revert_detail（NotSolvent など）・users が増えないことに出る。
+measured_1218: >
+  RPC の答え（fb-20261218-1705-silo1-base-839a・1720-silo1-base-dryrun・1725-silo1-base-atomic）：資産と assetStorage の並びは一致。
+  証拠の取引の 1 つ前のブロックでは、この試算は NotEnoughLiquidity()（0x4323a555）で断られた（担保の WETH が貸し出されていた。
+  相手は先に WETH を silo に入れ、その持分を手元に残している）。その形は試算せず collateral_illiquid に数える。
+  いまの silo の借金は WETH 0.1228 だけ。
 expectation:
-  expected: "清算できる借り手はまれ（7 日に 1 回）。1 回は 100 ドル台（相手の 1 件は USDC +158）。"
+  expected: "清算できる借り手はまれ（7 日に 1 回）。担保が silo に残っている清算だけ数える。いまの借金は WETH 0.12 なので、1 回は数十ドルまで。"
   good_signs:
     - "shape_verdict が ok、users が増える（Borrow のログが読めている）、old_liqs_seen に相手の清算が出る"
     - "candidates に result: atomic_ok（本物の silo で、元手なしの 1 取引の形が通った）"

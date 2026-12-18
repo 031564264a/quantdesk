@@ -453,3 +453,19 @@ def test_log_chunk_shrinks_on_range_error_and_grows_back(chain, monkeypatch):
     assert "rpc_range" not in r["fail_kind"] and state["chunk"] == u.LOG_CHUNK and state["back"] < back
     u.step(state)
     assert state["chunk"] == u.LOG_CHUNK
+
+
+def test_not_enough_liquidity_is_counted_as_illiquid_not_positive(chain, monkeypatch):
+    user = A(0x71)
+    chain.logs = [log([u.T_BORROW, T(USDC), T(user)], encode(["uint256"], [1]), chain.head - 100)]
+    chain.debt = {user: (USDC, 3000 * E6)}
+    chain.coll = {user: 105 * E18 // 100}
+    chain.insolvent.add(user)
+
+    def dry(arg, override, frm):        # 証拠の取引の 1 つ前のブロックの本物の silo と同じ断り方
+        raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0x4323a555"})
+    monkeypatch.setattr(chain, "flash", dry)
+    r = u.step({})
+    assert r["opportunities"] == 1 and r["sim_positive_step"] == 0 and r["est_net_usd"] == 0.0 and r["errors"] == 0
+    assert r["fail_kind"] == {"collateral_illiquid": 1} and r["revert_detail"] == {"NotEnoughLiquidity": 1}
+    assert r["candidates"][0]["result"] == "NotEnoughLiquidity"

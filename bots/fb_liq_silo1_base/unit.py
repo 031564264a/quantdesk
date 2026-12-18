@@ -30,6 +30,9 @@
   相手も清算ごとに使い捨ての契約を作っているので形は同じだが、本番用の契約（live フォルダ）はまだ無く、依頼も出さない。
   利益の額は見積もり（QuoterV2）の値で、1 取引の形は「その 98% 以上が残る」ことを確かめている。返す額は持分から計算＋0.05%。
   本番にするには、同じ手順の Solidity の契約を書いてコンパイルし、試算をそれに置き換える（次の回）。
+  12-18 17:50 に RPC の答えで分かったこと：証拠の取引の 1 つ前のブロックでは、この試算は NotEnoughLiquidity()（0x4323a555）で断られる
+  （担保の WETH が貸し出されていて silo に足りない）。相手は先に WETH を silo に入れてから清算している。その形はまだ試算しない
+  （collateral_illiquid に数える）。silo は健全な借り手を断らず、何もせずに 0 を返す（その場合は担保 0 ＝ 利益なしになる）。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。
 読むのは確定したログといまの状態だけ。自己完結（他の bot を import しない）。試算の骨組みは fb_liq_euler_arb_0a1e・fb_moonwell_hold_base の写し。
 """
@@ -116,7 +119,8 @@ S_SUPPLY = sel("totalSupply()")
 S_SWAP = sel("exactInputSingle((address,address,uint24,address,uint256,uint256,uint160))")
 S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 E_STRING = "0x08c379a0"
-REVERT_NAMES = {"0x" + sel("UserIsSolvent()").hex(): "UserIsSolvent", "0x" + sel("NotSolvent()").hex(): "NotSolvent"}
+REVERT_NAMES = {"0x" + sel("UserIsSolvent()").hex(): "UserIsSolvent", "0x" + sel("NotSolvent()").hex(): "NotSolvent",
+                "0x" + sel("NotEnoughLiquidity()").hex(): "NotEnoughLiquidity"}     # 0x4323a555：担保が貸し出されていて silo から引き出せない
 
 
 class RpcError(RuntimeError):
@@ -575,7 +579,11 @@ def evaluate(state, info, user, eth_usd, gas_price, res, revert_detail, now):
         got = simulate(user, [debt])
     except Exception as e:  # noqa: BLE001
         kind, name = classify_revert(e)
-        fail(res, kind, None if kind.startswith("sim_") else "simulate:" + str(e)[:120])
+        if name == "NotEnoughLiquidity":
+            # 12-18 17:50：証拠の取引の 1 つ前のブロックで実際にこれだった。相手は先に silo へ WETH を入れて（Balancer のフラッシュローン）
+            # 引き出せるようにしてから清算し、入れた分の持分は手元に残している。この単位はまだその形を試算しない（数えない）
+            kind = "collateral_illiquid"
+        fail(res, kind, None if kind.startswith("sim_") or kind == "collateral_illiquid" else "simulate:" + str(e)[:120])
         revert_detail[name] = revert_detail.get(name, 0) + 1
         return dict(c, result=name), None, SKIP_FAIL_SEC
     out, paths, swaps, unsold = 0, [], [], []
