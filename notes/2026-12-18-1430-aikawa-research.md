@@ -11,7 +11,7 @@
 - Ethereum 8 者：閉じた輪は 2 者だけ（MEV Bot 0x1103 の +18.4 ドル gross、7702 の EOA 0xf687bd76 の ≈0）。残りは在庫型の多トークン売買（0x5b43453f、+370 ドル gross・builder 心付け）、片側の売買 2、Universal Router の利用者 1、UniswapX の埋め手 1、Beefy の harvest 呼び 1（≈0）。
 - Base 4 者：すべて片側の売買（うち 2 者は 09:30 と同じ ALTBC 型プール 0x59e6f913）。
 - Base の清算市場 0x225886c9：送り主 0x1a453cca が Morpho フラッシュで 8 件まとめて清算、差し引き約 +0.003 ドル。
-- Base Aave v3／Seamless の清算の取り手：**未確認**。basescan の取引一覧は直近 25 件だけで LiquidationCall が無く、blockscout は遮断、Dune の公開クエリ（8023815・4050370）は保存結果なし（この Dune は読み取り専用で実行できない）。
+- Base Aave v3／Seamless の清算の取り手：**未確認**。basescan の取引一覧は直近 25 件だけで LiquidationCall が無く、blockscout は遮断、Dune の公開クエリ（8023815・4050370）は保存結果なし（この Dune は読み取り専用で実行できない）。basescan の advanced-filter・txsInternal も client_error。**この砂場からは Base の清算の取り手を読む口が無い**。
 - DefiLlama Ethereum 10 プロトコル（Morpho・Curve・Maple・Convex・M0・Aave v4・EigenCloud・Frax・cap・Stake DAO）：notes/protocols/ethereum-*.md。候補 10 件中 7 件は利用者の預け入れ・引き出し・自分の報酬の受け取り。
 
 ## 結論
