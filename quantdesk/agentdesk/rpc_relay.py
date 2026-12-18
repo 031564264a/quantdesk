@@ -440,10 +440,116 @@ def providers_from_public(existing: list) -> list:
     return out
 
 
+# 12-18 16:30 オーナー指示「鍵付きの無料枠をそれぞれ対応している全チェーンに広げる」。
+# 中継のチェーン名 -> (chainId, Alchemy の名前, Infura の名前, Ankr の名前, dRPC の名前)。None はその提供元が無い。
+# 名前が違っていても、起動時に eth_chainId を確かめて合わないものは使わない（probe_keyed）。
+KEYED_CHAINS = {
+    "ethereum": (1, "eth-mainnet", "mainnet", "eth", "ethereum"),
+    "arbitrum": (42161, "arb-mainnet", "arbitrum-mainnet", "arbitrum", "arbitrum"),
+    "base": (8453, "base-mainnet", "base-mainnet", "base", "base"),
+    "optimism": (10, "opt-mainnet", "optimism-mainnet", "optimism", "optimism"),
+    "polygon": (137, "polygon-mainnet", "polygon-mainnet", "polygon", "polygon"),
+    "avalanche": (43114, "avax-mainnet", "avalanche-mainnet", "avalanche", "avalanche"),
+    "bsc": (56, "bnb-mainnet", "bsc-mainnet", "bsc", "bsc"),
+    "gnosis": (100, "gnosis-mainnet", None, "gnosis", "gnosis"),
+    "scroll": (534352, "scroll-mainnet", "scroll-mainnet", "scroll", "scroll"),
+    "linea": (59144, "linea-mainnet", "linea-mainnet", "linea", "linea"),
+    "zksync": (324, "zksync-mainnet", "zksync-mainnet", "zksync_era", "zksync"),
+    "mantle": (5000, "mantle-mainnet", "mantle-mainnet", "mantle", "mantle"),
+    "celo": (42220, "celo-mainnet", "celo-mainnet", "celo", "celo"),
+    "unichain": (130, "unichain-mainnet", "unichain-mainnet", "unichain", "unichain"),
+    "sonic": (146, "sonic-mainnet", "sonic-mainnet", "sonic_mainnet", "sonic"),
+    "fantom": (250, "fantom-mainnet", None, "fantom", "fantom"),
+    "blast": (81457, "blast-mainnet", "blast-mainnet", "blast", "blast"),
+    "zora": (7777777, "zora-mainnet", None, None, "zora"),
+    "ink": (57073, "ink-mainnet", None, "ink", "ink"),
+    "soneium": (1868, "soneium-mainnet", None, "soneium", "soneium"),
+    "worldchain": (480, "worldchain-mainnet", None, None, "worldchain"),
+    "berachain": (80094, "berachain-mainnet", None, "berachain", "berachain"),
+    "arbitrum-nova": (42170, "arbnova-mainnet", None, "arbitrumnova", "arbitrum-nova"),
+    "metis": (1088, "metis-mainnet", None, "metis", "metis"),
+    "abstract": (2741, "abstract-mainnet", None, None, "abstract"),
+    "apechain": (33139, "apechain-mainnet", None, None, "apechain"),
+    "ronin": (2020, "ronin-mainnet", None, None, "ronin"),
+    "rsk": (30, "rootstock-mainnet", None, "rootstock", "rootstock"),
+    "fraxtal": (252, "frax-mainnet", None, None, "fraxtal"),
+    "story": (1514, "story-mainnet", None, "story", "story"),
+    "sei": (1329, "sei-mainnet", None, None, "sei"),
+    "hyperevm": (999, "hyperliquid-mainnet", None, None, "hyperliquid"),
+    "monad": (143, "monad-mainnet", None, "monad_mainnet", "monad"),
+    "plasma": (9745, "plasma-mainnet", None, None, "plasma"),
+    "katana": (747474, "katana-mainnet", None, None, "katana"),
+    "taiko": (167000, "taiko-mainnet", None, "taiko", "taiko"),
+    "mode": (34443, "mode-mainnet", None, None, "mode"),
+    "manta": (169, None, None, None, "manta-pacific"),
+    "kava": (2222, None, None, "kava_evm", "kava"),
+    "core": (1116, None, None, "core", "core"),
+    "moonbeam": (1284, None, None, "moonbeam", "moonbeam"),
+    "cro": (25, None, None, None, "cronos"),
+    "bob": (60808, "bob-mainnet", None, None, "bob"),
+    "opbnb": (204, "opbnb-mainnet", None, None, "opbnb"),
+    "flr": (14, None, None, "flare", "flare"),
+    "chiliz": (88888, None, None, "chiliz", "chiliz"),
+    "shape": (360, "shape-mainnet", None, None, "shape"),
+    "megaeth": (4326, "megaeth-mainnet", None, None, "megaeth"),
+}
+# 提供元ごと：テンプレートの環境変数（{net} を差し替える。start_relay.sh が Secrets Manager の鍵から作る）・1 秒の回数・月の上限・レーン
+KEYED_FAMILIES = [
+    ("alchemy", 1, "ALCHEMY_TEMPLATE", 10, 3_000_000, ["paper", "research"]),
+    ("infura", 2, "INFURA_TEMPLATE", 2, 90_000, ["paper", "research"]),
+    ("ankr", 3, "ANKR_TEMPLATE", 3, 70_000, ["paper", "research"]),
+    ("drpc", 4, "DRPC_TEMPLATE", 5, 3_000_000, ["paper", "research"]),
+]
+
+
+def providers_from_keys(existing: list) -> list:
+    """鍵付きの無料枠を、対応している全チェーンに足す（同じ提供元・同じチェーンがすでにあれば足さない）。"""
+    have = {(p.name.split("_")[0], c) for p in existing for c in p.chains}
+    out = []
+    for fam, col, env, rps, monthly, lanes in KEYED_FAMILIES:
+        tpl = os.environ.get(env, "")
+        if "{net}" not in tpl:
+            continue
+        for chain, row in KEYED_CHAINS.items():
+            net = row[col]
+            if not net or (fam, chain) in have:
+                continue
+            out.append(Provider(f"{fam}_{chain}", [chain], tpl.replace("{net}", net), rps, monthly, lanes))
+    return out
+
+
+def probe_keyed(ps: list, send=None, timeout=6.0) -> list:
+    """足した鍵付きの提供元に eth_chainId を 1 回ずつ（並べて）聞き、chainId が合うものだけ残す。答えない・違うものは外す。"""
+    from concurrent.futures import ThreadPoolExecutor
+    import urllib.request
+
+    def _send(url):
+        req = urllib.request.Request(url, data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_chainId", "params": []}).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read())
+    send = send or _send
+
+    def ok(p):
+        try:
+            return int(send(p.resolved_url())["result"], 16) == KEYED_CHAINS[p.chains[0]][0]
+        except Exception:  # noqa: BLE001
+            return False
+    if not ps:
+        return []
+    with ThreadPoolExecutor(max_workers=24) as ex:
+        good = list(ex.map(ok, ps))
+    kept = [p for p, g in zip(ps, good) if g]
+    print(f"[relay] keyed providers: added {len(kept)}/{len(ps)} " + " ".join(p.name for p, g in zip(ps, good) if not g)[:2000], flush=True)
+    return kept
+
+
 def build_router(cfg: dict) -> Router:
     rc = cfg["rpc"]
     ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"]) for d in rc["providers"]]
     ps += providers_from_chains(ps)
+    if os.environ.get("QD_RELAY_KEYED", "1") != "0":
+        ps += probe_keyed(providers_from_keys(ps))
     ps += providers_from_public(ps)
     ps = [p for p in ps if p.resolved_url()]   # 19:15：キーが入っていない提供元（Infura・Ankr・Chainstack など）は使わない
     return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])

@@ -25,6 +25,10 @@ if [ -n "$ANKR_KEY" ]; then
     export "ANKR_$(echo ${pair%%:*} | tr a-z A-Z)_URL=https://rpc.ankr.com/${pair#*:}/$ANKR_KEY"
   done
 fi
+# 12-18 16:30 オーナー指示「鍵付きの無料枠を対応している全チェーンに広げる」：{net} を差し替えるテンプレートも渡す。
+# 中継（rpc_relay.providers_from_keys）が KEYED_CHAINS の全チェーンに足し、起動時に eth_chainId で確かめて合うものだけ使う
+if [ -n "$INFURA_KEY" ]; then export INFURA_TEMPLATE="https://{net}.infura.io/v3/$INFURA_KEY"; fi
+if [ -n "$ANKR_KEY" ]; then export ANKR_TEMPLATE="https://rpc.ankr.com/{net}/$ANKR_KEY"; fi
 unset INFURA_KEY ANKR_KEY
 export DRPC_TEMPLATE="${DRPC_ARB_URL/arbitrum/{net}}"
 for n in ethereum arbitrum base optimism polygon avalanche bsc gnosis scroll zksync sonic celo linea mantle metis soneium plasma ink fantom; do
@@ -33,4 +37,5 @@ for n in ethereum arbitrum base optimism polygon avalanche bsc gnosis scroll zks
 done
 export ALCHEMY_ETH_URL="${ALCHEMY_ARB_URL/arb-mainnet/eth-mainnet}"
 export ALCHEMY_BASE_URL="${ALCHEMY_ARB_URL/arb-mainnet/base-mainnet}"
+export ALCHEMY_TEMPLATE="${ALCHEMY_ARB_URL/arb-mainnet/{net}}"
 exec python -m quantdesk.agentdesk.cli rpc serve
