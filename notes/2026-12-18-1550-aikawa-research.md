@@ -28,3 +28,9 @@
 ## 台帳・採点への提案（コードは触っていない）
 1. tx_skim の earners の「稼いだ」は片側の売買を含む。受領書で「同じトークンに戻るか（輪）」の印を付けて分ければ、この回の 37 件の手間が要らなくなる（この 2 回で保留→まねない 37/37）。
 2. rpc_answers の budget_exhausted が続く（morph の 1 件）：debug_traceTransaction と受領書を同じ依頼に入れると枠が足りない。依頼側は trace を別の依頼に分ける。
+
+## 追記 16:00：台帳に無いフラッシュの借り手 43 者を仕分け（台帳 累計 345 → 390 件。15:50 の新規 2 件を含む）
+- 入力：wiki status/event_ledger.json（15:31 JST）の flash_borrowers のうち notes/ledger に無いもの。Base の 18 者はすべて scout-20261218-1630-flash-base-rest{1,2} の答え待ちに入っているので除いた。
+- Gnosis 24 者（7 日 25〜5,963 回、Aave v3・Balancer v2 から借りる。Gnosis は limits.yaml にある＝max_gas_gwei 5）・HyperEVM 10・Arbitrum 2・Optimism 4・Unichain・Mantle・Linea 各 1。
+- まねない 1（optimism 0x551c92e9＝15:50 に受領書で 1 回 約 0.0001 ドル）、保留 42（受領書の依頼 scout-20261218-1600-flash-{gnosis-1,gnosis-2,hyperevm,arbitrum,optimism,unichain,mantle,linea}、各 12 件以下。Optimism の 2 者は証拠の tx が not_found）。
+- 仮説：Base・Arbitrum と同じく 1 回 1 セント前後の輪が大半。Gnosis の 5,000 回／7 日級は、1 回の残りが 0.05 ドルを超えるなら深掘りする。
