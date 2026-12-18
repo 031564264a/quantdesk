@@ -62,10 +62,16 @@ def test_tx_scout_reads_chains_in_parallel(monkeypatch):
     r = m.step(st)
     took = _t.time() - t0
     n = len(m.CHAINS)
-    assert r["errors"] == 0 and r["blocks_scanned"] == sum(v[2] for v in m.CHAINS.values())
-    assert took < n * 0.8 * 3 / m.PARALLEL + 5     # 順に読めば n×(0.2+3×0.2) 秒 ≒ 40 秒以上
-    assert r["profitable_txs_found"] == 3 and r["earners"][0]["chain"] == "base" and r["earners"][0]["count_24h"] == 3
+    assert r["errors"] == 0 and r["blocks_scanned"] == sum(v[2] + m.BACK_BLOCKS for v in m.CHAINS.values())
+    assert took < n * 0.2 * 10 / m.PARALLEL + 5     # 順に読めば n×(0.2+9×0.2) 秒 ≒ 100 秒以上
+    nb = m.CHAINS["base"][2]
+    assert r["profitable_txs_found"] == nb + m.BACK_BLOCKS and r["earners"][0]["chain"] == "base"
     assert st["seen"]["base"] == 998
+    # 過去分：新しいほうから古いほうへ、回をまたいで続けてさかのぼる
+    assert st["back"]["base"] == 998 - nb - m.BACK_BLOCKS
+    m.step(st)
+    assert st["back"]["base"] == 998 - nb - 2 * m.BACK_BLOCKS
+    assert r["past_hits_24h"] == m.BACK_BLOCKS
 
 
 def test_fast_morpho_local_health(monkeypatch, tmp_path):

@@ -55,6 +55,7 @@ MIN_PROFIT_USD = 0.0001   # 12-16 14:10 オーナー指示「どんなに小さ�
 MAX_PROFIT_USD = 2000       # 15:45：あいかわさん「小口」。1 取引 2,000 ドル超は価格の誤り・借入の取り違えのことがほとんど（検証で 11.9 万ドル→-50 ドル）
 WINDOW = 86400
 STEP_BUDGET_SEC = 50
+BACK_BLOCKS = 6   # 12-18 15:35 オーナー指示「過去分も新しいものからさかのぼり続けて取引履歴を取得する」：各チェーン 1 回にさかのぼるブロック数
 PARALLEL = 16   # 12-18 15:25：チェーンを並べて読む数（チェーンごとに提供元が別。中継の残り枠は 98〜99%）
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
@@ -149,23 +150,36 @@ def step(state):
     def one(chain):
         lname, native_key, nblocks = CHAINS[chain]
         out, n, err, last = [], 0, None, None
+        back = back_blocks.get(chain)
         if time.time() - t0 > STEP_BUDGET_SEC:
-            return chain, out, n, "skipped_budget", None
+            return chain, out, n, "skipped_budget", None, back
         try:
             head = int(rpc(chain, "eth_blockNumber", []), 16)
             for b in range(head - 2, head - 2 - nblocks, -1):   # 2 ブロック前（確定に近い）から
                 if seen_blocks.get(chain) == b or time.time() - t0 > STEP_BUDGET_SEC:
                     continue
-                out += tx_profits(chain, b, lname, native_key, pcache)
+                out += [{**x, "block": b} for x in tx_profits(chain, b, lname, native_key, pcache)]
                 n += 1
             last = head - 2
+            # 過去分：前の回にさかのぼった所の 1 つ前から、新しい順に BACK_BLOCKS ずつ古いほうへ読み続ける（止まらない）
+            if back is None:
+                back = head - 2 - nblocks
+            for _ in range(BACK_BLOCKS):
+                if back <= 0 or time.time() - t0 > STEP_BUDGET_SEC:
+                    break
+                out += [{**x, "block": back, "past": True} for x in tx_profits(chain, back, lname, native_key, pcache)]
+                n += 1
+                back -= 1
         except Exception as e:  # noqa: BLE001
             err = str(e)[:160]
-        return chain, out, n, err, last
+        return chain, out, n, err, last, back
 
+    back_blocks = state.setdefault("back", {})
     done_n = 0
     with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
-        for chain, out, n, err, last in ex.map(one, order):
+        for chain, out, n, err, last, back in ex.map(one, order):
+            if back is not None:
+                back_blocks[chain] = back
             if err == "skipped_budget":
                 continue
             done_n += 1
@@ -183,7 +197,7 @@ def step(state):
     for h in hits[-found:] if found else []:
         state["chain_hits"][h["chain"]] = state["chain_hits"].get(h["chain"], 0) + 1
     now = int(time.time())
-    hits[:] = [h for h in hits if now - h["t"] <= WINDOW][-5000:]
+    hits[:] = [h for h in hits if now - h["t"] <= WINDOW][-20000:]   # 12-18：過去分も足すので 5,000 → 20,000
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
     groups = {}
     for h in hits:
@@ -203,6 +217,6 @@ def step(state):
                         "speed_race": "unknown", "evidence_tx": g["txs"][-5:]})
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
             "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:200], "errors_detail": errs,
-            "chains": len(CHAINS), "chain_hits_total": state.get("chain_hits", {}),
-            "note": "サンプル：53 チェーンを 16 本並べて、2 分ごとに各チェーン 3 ブロック（予算 50 秒。12-18 15:25 から並列）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
+            "chains": len(CHAINS), "past_from_block": dict(back_blocks), "past_hits_24h": sum(1 for h in hits if h.get("past")), "chain_hits_total": state.get("chain_hits", {}),
+            "note": "サンプル：53 チェーンを 16 本並べて、2 分ごとに各チェーン 3 ブロック（予算 50 秒。12-18 15:25 から並列）。12-18 15:35 から、各チェーン 6 ブロックずつ過去へさかのぼり続ける（past_from_block＝次に読む古いブロック）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
                     "値の分からないトークンを出している取引は捨てる。1 回でもプラスなら earners に出す（12-16 14:10）。"}
