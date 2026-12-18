@@ -1,0 +1,11 @@
+{
+  "id": "pc-20261218-1440-selftest-base",
+  "by": "opus-pc",
+  "why": "RPC の依頼の仕組みの動作確認（Base の chainId・最新ブロック・P67 の市場 0x8f44fd75 のコードの長さ）",
+  "chain": "base",
+  "calls": [
+    {"method": "eth_chainId", "params": []},
+    {"method": "eth_blockNumber", "params": []},
+    {"method": "eth_getCode", "params": ["0x8f44fd754285aa6a2b8b9b97739b79746e0475a7", "latest"]}
+  ]
+}

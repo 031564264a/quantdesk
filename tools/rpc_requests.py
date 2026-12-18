@@ -1,0 +1,190 @@
+"""クラウドの役（偵察・作り手・判定など）の「RPC で確かめて」という依頼に、AWS のサーバーが中継の RPC で答える（12-18 オーナー指示「AWS のサーバーが RPC で取ってください。そのほか AWS のサーバーで済むことは使ってください」）。
+
+なぜ：クラウドの実行環境からは公開 RPC にもエクスプローラーにもつながらない（12-18 14:17、作り手が Web ページの許可待ちで止まった）。
+サーバーには中継（127.0.0.1:8545）があり、全チェーンを読める。
+
+流れ：
+  1. 役は requests/rpc/<id>.json を main に push する（書き方は requests/rpc/README.md）。
+  2. qd-sync（15 分ごと）がこのプログラムを動かす。まだ答えていない依頼を読み、中継の research レーンで読むだけの RPC を呼ぶ。
+  3. 答えを data/rpc_answers/<id>.json に書き、qd-sync が wiki の status/rpc_answers/ に写す。次の回の役がそれを読む。
+
+守り：
+  - 読むだけの method だけ（WRITE になる eth_sendRawTransaction などは受けない）。鍵に触れない。live レーンは使わない。
+  - 1 回の実行の呼び出し回数と時間に上限。1 つの答えは 200KB まで。
+  - 依頼は id ごとに 1 回だけ答える（同じ id は答え直さない。やり直しは別の id で出す）。
+標準ライブラリだけで書く（サーバーの qd の python で動く）。
+"""
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+RELAY = os.environ.get("QD_RELAY", "http://127.0.0.1:8545")
+LANE = "research"
+HDR = {"Content-Type": "application/json", "X-QD-Caller": "rpc_requests"}
+READ_METHODS = {
+    "eth_chainId", "eth_blockNumber", "eth_getBlockByNumber", "eth_getBlockByHash",
+    "eth_getTransactionByHash", "eth_getTransactionReceipt", "eth_getBlockReceipts",
+    "eth_getLogs", "eth_call", "eth_getCode", "eth_getBalance", "eth_getStorageAt",
+    "eth_getTransactionCount", "eth_gasPrice", "eth_feeHistory", "eth_estimateGas",
+    "debug_traceTransaction", "trace_transaction",
+}
+MAX_CALLS_PER_RUN = int(os.environ.get("RPC_REQ_MAX_CALLS", "600"))
+DEADLINE_SEC = int(os.environ.get("RPC_REQ_DEADLINE", "540"))
+MAX_ANSWER_BYTES = 200_000
+MAX_TXS_PER_REQUEST = 50
+ID_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,100}$")
+TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+
+def jst(fmt):
+    return time.strftime(fmt, time.gmtime(time.time() + 9 * 3600))
+
+
+class Budget:
+    def __init__(self, calls, deadline):
+        self.calls = calls
+        self.until = time.time() + deadline
+
+    def ok(self):
+        return self.calls > 0 and time.time() < self.until
+
+
+def make_rpc(chain, budget, post=None):
+    """中継の research レーンへ 1 回の JSON-RPC。post は (url, body) -> dict（テストで差し替える）。"""
+    url = f"{RELAY}/{LANE}/{chain}"
+
+    def _post(u, body):
+        req = urllib.request.Request(u, data=json.dumps(body).encode(), headers=HDR)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.loads(r.read())
+
+    send = post or _post
+
+    def rpc(method, params):
+        if method not in READ_METHODS:
+            return {"error": f"method_not_allowed:{method}"}
+        if not budget.ok():
+            return {"error": "budget_exhausted"}
+        budget.calls -= 1
+        try:
+            j = send(url, {"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+        except Exception as e:  # 中継の接続切れなど
+            return {"error": f"{type(e).__name__}: {str(e)[:200]}"}
+        if "error" in j:
+            return {"error": j["error"]}
+        return {"result": j.get("result")}
+    return rpc
+
+
+def _addr(topic):
+    return "0x" + topic[-40:].lower()
+
+
+def tx_flows(rpc, txh):
+    """1 つの取引の要約：送り主・宛先・関数番号・成否・ガス代（ネイティブ）・ERC20 の出入り（アドレスごと・トークンごと）。
+    「誰がいくら得たか」を受領書から確かめるためのもの（値段は付けない。トークンの量は最小単位の整数）。"""
+    tx = rpc("eth_getTransactionByHash", [txh])
+    rc = rpc("eth_getTransactionReceipt", [txh])
+    if "error" in tx or "error" in rc or not tx.get("result") or not rc.get("result"):
+        return {"tx": txh, "error": tx.get("error") or rc.get("error") or "not_found"}
+    t, r = tx["result"], rc["result"]
+    gas_used = int(r.get("gasUsed", "0x0"), 16)
+    price = int(r.get("effectiveGasPrice") or t.get("gasPrice") or "0x0", 16)
+    l1_fee = int(r.get("l1Fee", "0x0") or "0x0", 16)
+    flows = {}
+    for lg in r.get("logs", []):
+        tp = lg.get("topics") or []
+        if len(tp) == 3 and tp[0].lower() == TRANSFER:
+            amt = int(lg.get("data") or "0x0", 16) if (lg.get("data") or "0x") != "0x" else 0
+            tok = lg["address"].lower()
+            for who, sign in ((_addr(tp[1]), -1), (_addr(tp[2]), 1)):
+                d = flows.setdefault(who, {})
+                d[tok] = d.get(tok, 0) + sign * amt
+    flows = {a: {k: str(v) for k, v in d.items() if v} for a, d in flows.items()}
+    flows = {a: d for a, d in flows.items() if d}
+    inp = t.get("input") or "0x"
+    return {
+        "tx": txh,
+        "block": int(r.get("blockNumber", "0x0"), 16),
+        "status": int(r.get("status", "0x0"), 16),
+        "from": (t.get("from") or "").lower(),
+        "to": (t.get("to") or "").lower(),
+        "selector": inp[:10],
+        "value_wei": str(int(t.get("value", "0x0"), 16)),
+        "gas_used": gas_used,
+        "gas_cost_wei": str(gas_used * price + l1_fee),
+        "n_logs": len(r.get("logs", [])),
+        "erc20_net": flows,
+    }
+
+
+def answer(req, rpc):
+    """1 つの依頼に答える。calls（生の JSON-RPC の並び）と txs（取引の要約）のどちらか、または両方。"""
+    out = {"id": req["id"], "chain": req["chain"], "by": req.get("by", ""), "asked": req.get("why", ""),
+           "answered_at": jst("%Y-%m-%d %H:%M:%S JST"), "lane": LANE}
+    calls = []
+    for c in (req.get("calls") or [])[:100]:
+        m, p = c.get("method", ""), c.get("params", [])
+        calls.append({"method": m, "params": p, **rpc(m, p)})
+    if calls:
+        out["calls"] = calls
+    txs = [tx_flows(rpc, h) for h in (req.get("txs") or [])[:MAX_TXS_PER_REQUEST]]
+    if txs:
+        out["txs"] = txs
+    s = json.dumps(out, ensure_ascii=False)
+    if len(s) > MAX_ANSWER_BYTES:
+        out = {k: v for k, v in out.items() if k not in ("calls", "txs")}
+        out["truncated"] = f"答えが {len(s)} バイトで上限 {MAX_ANSWER_BYTES} を超えた。呼び出しを減らして別の id で出し直す"
+        out["calls_head"] = json.loads(s)["calls"][:3] if calls else []
+    return out
+
+
+def load_requests(root):
+    reqs = []
+    for p in sorted((root / "requests" / "rpc").glob("*.json")):
+        try:
+            r = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as e:
+            reqs.append({"id": p.stem, "_bad": f"json: {e}"})
+            continue
+        r.setdefault("id", p.stem)
+        reqs.append(r)
+    return reqs
+
+
+def step(root, post=None, budget=None):
+    root = Path(root)
+    outdir = root / "data" / "rpc_answers"
+    outdir.mkdir(parents=True, exist_ok=True)
+    state_p = outdir / "state.json"
+    state = json.loads(state_p.read_text()) if state_p.exists() else {"done": {}}
+    budget = budget or Budget(MAX_CALLS_PER_RUN, DEADLINE_SEC)
+    did = []
+    for req in load_requests(root):
+        rid = str(req.get("id", ""))
+        if rid in state["done"]:
+            continue
+        if not budget.ok():
+            break
+        if "_bad" in req or not ID_RE.match(rid) or not re.match(r"^[a-z0-9_\-]{2,40}$", str(req.get("chain", ""))):
+            res = {"id": rid, "error": req.get("_bad") or "bad_id_or_chain（id は英数字と ._-、chain は中継のチェーン名：base・arbitrum など）"}
+        else:
+            res = answer(req, make_rpc(req["chain"], budget, post))
+        safe = rid if ID_RE.match(rid) else re.sub(r"[^A-Za-z0-9_.\-]", "_", rid)[:100] or "bad"
+        (outdir / f"{safe}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        state["done"][rid] = res.get("answered_at") or jst("%Y-%m-%d %H:%M:%S JST")
+        did.append(rid)
+    state_p.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+    pending = [r.get("id") for r in load_requests(root) if str(r.get("id")) not in state["done"]]
+    index = {"updated": jst("%Y-%m-%d %H:%M JST"), "answered_this_run": did,
+             "pending": pending, "answered_total": len(state["done"]), "calls_left": budget.calls}
+    (outdir / "index.json").write_text(json.dumps(index, ensure_ascii=False, indent=1), encoding="utf-8")
+    return index
+
+
+if __name__ == "__main__":
+    print(json.dumps(step(sys.argv[1] if len(sys.argv) > 1 else "."), ensure_ascii=False))

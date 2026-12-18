@@ -1,0 +1,73 @@
+"""tools/rpc_requests.py（クラウドの役の RPC の依頼に、サーバーが中継で答える）のオフラインのテスト。"""
+import importlib.util
+import json
+from pathlib import Path
+
+spec = importlib.util.spec_from_file_location("rpc_requests", Path(__file__).resolve().parents[1] / "tools" / "rpc_requests.py")
+rr = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rr)
+
+TX = "0x" + "ab" * 32
+A = "0x" + "11" * 20
+B = "0x" + "22" * 20
+TOK = "0x" + "33" * 20
+
+
+def topic(addr):
+    return "0x" + "0" * 24 + addr[2:]
+
+
+def fake_post(log):
+    def post(url, body):
+        log.append((url, body["method"]))
+        m = body["method"]
+        if m == "eth_getTransactionByHash":
+            return {"result": {"from": A, "to": B, "input": "0x12345678ffff", "value": "0x0", "gasPrice": "0x2"}}
+        if m == "eth_getTransactionReceipt":
+            return {"result": {"blockNumber": "0x10", "status": "0x1", "gasUsed": "0x64", "effectiveGasPrice": "0x3", "l1Fee": "0x5",
+                               "logs": [{"address": TOK, "topics": [rr.TRANSFER, topic(B), topic(A)], "data": hex(700)}]}}
+        if m == "eth_getCode":
+            return {"result": "0x6080"}
+        return {"error": {"code": -32601, "message": "nope"}}
+    return post
+
+
+def write_req(root, name, obj):
+    d = root / "requests" / "rpc"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / name).write_text(json.dumps(obj), encoding="utf-8")
+
+
+def test_answers_once_with_tx_flows_and_calls(tmp_path):
+    write_req(tmp_path, "a.json", {"id": "scout-1", "chain": "base", "txs": [TX],
+                                   "calls": [{"method": "eth_getCode", "params": [B, "latest"]},
+                                             {"method": "eth_sendRawTransaction", "params": ["0x00"]}]})
+    log = []
+    idx = rr.step(tmp_path, post=fake_post(log))
+    assert idx["answered_this_run"] == ["scout-1"] and idx["pending"] == []
+    ans = json.loads((tmp_path / "data" / "rpc_answers" / "scout-1.json").read_text(encoding="utf-8"))
+    t = ans["txs"][0]
+    assert t["status"] == 1 and t["selector"] == "0x12345678" and t["gas_cost_wei"] == str(100 * 3 + 5)
+    assert t["erc20_net"] == {A: {TOK: "700"}, B: {TOK: "-700"}}
+    assert ans["calls"][0]["result"] == "0x6080"
+    assert ans["calls"][1]["error"].startswith("method_not_allowed")  # 送信は受けない
+    assert all(u.endswith("/research/base") for u, _ in log)  # research レーンだけ
+    assert ("eth_sendRawTransaction" not in [m for _, m in log])
+    # 2 回目は答え直さない
+    log.clear()
+    idx2 = rr.step(tmp_path, post=fake_post(log))
+    assert idx2["answered_this_run"] == [] and log == []
+
+
+def test_bad_request_and_budget(tmp_path):
+    write_req(tmp_path, "b.json", {"id": "../etc", "chain": "base"})
+    write_req(tmp_path, "c.json", {"id": "ok-2", "chain": "base", "txs": [TX, TX, TX]})
+    log = []
+    idx = rr.step(tmp_path, post=fake_post(log), budget=rr.Budget(2, 60))
+    names = sorted(p.name for p in (tmp_path / "data" / "rpc_answers").glob("*.json"))
+    assert ".._etc.json" in names  # パスを抜け出さない名前で書く
+    bad = json.loads((tmp_path / "data" / "rpc_answers" / ".._etc.json").read_text(encoding="utf-8"))
+    assert "error" in bad
+    ans = json.loads((tmp_path / "data" / "rpc_answers" / "ok-2.json").read_text(encoding="utf-8"))
+    assert len(log) == 2  # 予算 2 回で止まる
+    assert ans["txs"][1]["error"] == "budget_exhausted"

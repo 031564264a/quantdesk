@@ -61,6 +61,16 @@ if [ -f $R/data/llama_survey/index.json ]; then
   journalctl -u qd-llama-survey -n 5 --no-pager > $R/wiki/status/llama_survey/last_run.txt 2>&1 || true
   chown -R ubuntu:ubuntu $R/wiki/status/llama_survey
 fi
+# 12-18 オーナー指示「AWS のサーバーが RPC で取ってください」：クラウドの役が requests/rpc/<id>.json に書いた依頼に、
+# 中継の research レーンで答える（読むだけの method だけ・id ごとに 1 回）。答えは同じ同期で wiki status/rpc_answers/ へ。
+mkdir -p $R/data/rpc_answers && chown ubuntu:ubuntu $R/data/rpc_answers
+RPC_REQ_DEADLINE=240 timeout 300 $U env RPC_REQ_DEADLINE=240 /home/ubuntu/qd/bin/python $R/tools/rpc_requests.py $R \
+  > $R/data/rpc_answers/last_run.txt 2>&1 || true
+mkdir -p $R/wiki/status/rpc_answers
+for f in $R/data/rpc_answers/*.json $R/data/rpc_answers/last_run.txt; do
+  [ -f "$f" ] && [ "$(basename $f)" != state.json ] && cp "$f" $R/wiki/status/rpc_answers/
+done
+chown -R ubuntu:ubuntu $R/wiki/status/rpc_answers
 # 12-17 01:30 オーナー指示「リアルタイムで通知して」：通知の係（読むだけ）を入れて動かし続ける。コードか通知先が変われば入れ直す
 cmp -s $R/live/qd-notify.service /etc/systemd/system/qd-notify.service || { cp $R/live/qd-notify.service /etc/systemd/system/; systemctl daemon-reload; systemctl enable qd-notify >/dev/null 2>&1; systemctl restart qd-notify; }
 systemctl is-active -q qd-notify || systemctl enable --now qd-notify >/dev/null 2>&1

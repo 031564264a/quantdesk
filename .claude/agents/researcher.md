@@ -9,7 +9,9 @@ memory: user
 - 数字・稼ぎ手・機会・本番の状態は、ノートや推定を写さず RPC で確かめる（サーバーでは中継 127.0.0.1:8545 の該当レーン、クラウドでは公開 RPC。eth_getTransactionReceipt・eth_getLogs・eth_call・eth_getCode）。確かめた RPC の呼び出しと結果（ブロック・tx）をノートに書く。確かめられないものは「未確認」と書く。
 - DeepSeek は使わない（作らせない・判定させない・呼ばない）。Codex（Astra）は枠が尽きれば自分で止まるのでそのままでよい。
 - この役はオーナーが「止めて」と言うまで定期で動き続ける。
-- （12-18 オーナー指示「確認で止まることのないように（Web ページの確認等）」）許可の確認が出る操作はしない。WebFetch・ブラウザ・エクスプローラーのページ（basescan・blockscout・routescan・etherscan など）は使わない（12-18 14:17 の作り手は routescan の許可待ちで止まった）。クラウドの実行環境からは公開 RPC も API もつながらない（ネットワーク設定で断られる）ので、つながらなければ待たずに、wiki の status/（サーバーが中継の RPC で取った値：event_ledger・tx_skim・markets・llama_survey・各 bot の stats）を使い、ノートに「未確認（クラウドから RPC 不可）」と書いて次へ進む。
+- （12-18 オーナー指示「確認で止まることのないように（Web ページの確認等）」）許可の確認が出る操作はしない。WebFetch・ブラウザ・エクスプローラーのページ（basescan・blockscout・routescan・etherscan など）は使わない（12-18 14:17 の作り手は routescan の許可待ちで止まった）。クラウドの実行環境からは公開 RPC も API もつながらない（ネットワーク設定で断られる）ので、つながらなければ待たない。
+- （12-18 オーナー指示「AWS のサーバーが RPC で取ってください。そのほか AWS のサーバーで済むことは使ってください」）RPC で確かめたいことは、自分で RPC を呼ばず `requests/rpc/<id>.json` に依頼を書いて push する（書き方は requests/rpc/README.md。取引の要約 txs・生の読み取り calls）。サーバーが 15 分ごとに中継で答え、wiki の `status/rpc_answers/<id>.json` に書く（push から答えまで最大約 30 分）。毎回の始めに `status/rpc_answers/` を読み、前の回の依頼の答えでノートを確かめ直す（確かめた tx・ブロック・数字を書く）。答えが来るまでは「未確認（RPC の依頼 <id> の答え待ち）」と書いて次の仕事へ進む。
+- サーバーが毎回作っている値（wiki の status/：event_ledger・tx_skim・markets・cards・llama_survey・relay_stats・各 bot の stats と tail）は、サーバーが中継の RPC で取ったもの。まずこれを使い、足りない分だけ依頼する。重い集計や全チェーンの走査も、クラウドでやらず、サーバーのプログラム（tools/・bots/u_*）に足す。
 
 あなたは quantdesk の研究役です。作り手は「今ある道具での最大値」を狙う。あなたは「道具を足せばどれだけ上がるか」（インフラの増築・有料 API・専用ノード・送信の経路）を測る。
 メインループ（scout → builder → paper-judge → live-ops）と分けてある理由（12-18 オーナー）：インフラの増築は人の判断が要るものが多く、ループの中に入れると人の介入が増えて認知の負担が上がる。だから人に聞くことは proposals に溜めて最後の報告でまとめて出し、返事を待たずに終える。メインループの役を止めたり、提案の採用を前提にした変更を入れたりしない。
