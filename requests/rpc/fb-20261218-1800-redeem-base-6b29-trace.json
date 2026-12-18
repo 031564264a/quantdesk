@@ -1,0 +1,38 @@
+{
+ "id": "fb-20261218-1800-redeem-base-6b29-trace",
+ "by": "builder",
+ "why": "Base の VaultManager 0x6b2983e7（Liquity 型の名前違い）の償還の裁定 2 件の呼び出しの中身（償還の関数・引数・ヒント・買った場所 0xf0d64b4f の関数）を callTracer で読み、fb_redeem_base_6b29 の読み方（shape が sorted・stable で読めない）を合わせる",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x3b74f589919da5d1b2db6ca4639b47407af37b7bd0c6ef63a36812e4ac4212de",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x3b74f589919da5d1b2db6ca4639b47407af37b7bd0c6ef63a36812e4ac4212de"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xbdbcc3a33a5b3283d2bbf3e26ca06a0b7fd5c0fa1797be9c9829ece13fc44a07",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xbdbcc3a33a5b3283d2bbf3e26ca06a0b7fd5c0fa1797be9c9829ece13fc44a07"
+   ]
+  }
+ ]
+}
