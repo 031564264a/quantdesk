@@ -1,0 +1,411 @@
+{
+ "id": "fb-20261218-1610-exactly-op-logs2",
+ "chain": "optimism",
+ "by": "fb-builder",
+ "asked": "Optimism の Exactly（exaUSDC 0x6926b434）の清算者を確かめる 3 回目。前の 2 回（fb-20261218-1555・1600）は eth_getLogs が提供元の 403 で読めなかった。中継に鍵付きの提供元が足された（b5a5020e）ので同じ範囲（台帳の清算 1797519709 ＝ブロック約 160,960,467 の前後 1,500）を読み直す。6 市場の symbol・asset も読む",
+ "answered_at": "2026-12-18 16:15:26 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9980ea7",
+     "toBlock": "0x99810ff",
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db",
+      "0x000000000000000000000000e7f725a171c06f5b33d77e4890384d93841ed62c",
+      "0x0000000000000000000000008288a13dc4ddb1d5a8f38dd3427fb41e67f94754",
+      "0x0000000000000000000000006926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000003f5c900000000000000000000000000000000000000000000000000000000000002880000000000000000000000000000000000000000000000000000000000042b03",
+     "blockHash": "0x3fcbdd9696e5c26df684fb09e6df1ee6bf5e30fcfd367262988917fb775841d5",
+     "blockNumber": "0x9980fd2",
+     "blockTimestamp": "0x6b23f95d",
+     "transactionHash": "0x4a0d2e4d11f686aeb9deed0de19e198f3b11beb09a71096fe9658291d98f7bae",
+     "transactionIndex": "0x1",
+     "logIndex": "0x10",
+     "removed": false
+    }
+   ],
+   "ms": 4365.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99809f7",
+     "toBlock": "0x9980ea6",
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 5215.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9981100",
+     "toBlock": "0x99815af",
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 5157.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9980ea7",
+     "toBlock": "0x99810ff",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db"
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "topics": [
+      "0x67bb48f97d82192848c24158abf58ec614777328e19655e0a219652b773fd1db",
+      "0x000000000000000000000000e7f725a171c06f5b33d77e4890384d93841ed62c",
+      "0x0000000000000000000000008288a13dc4ddb1d5a8f38dd3427fb41e67f94754",
+      "0x0000000000000000000000006926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000003f5c900000000000000000000000000000000000000000000000000000000000002880000000000000000000000000000000000000000000000000000000000042b03",
+     "blockHash": "0x3fcbdd9696e5c26df684fb09e6df1ee6bf5e30fcfd367262988917fb775841d5",
+     "blockNumber": "0x9980fd2",
+     "blockTimestamp": "0x6b23f95d",
+     "transactionHash": "0x4a0d2e4d11f686aeb9deed0de19e198f3b11beb09a71096fe9658291d98f7bae",
+     "transactionIndex": "0x1",
+     "logIndex": "0x10",
+     "removed": false
+    }
+   ],
+   "ms": 3743.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc4d4500326981eacd020e20a81b1c479c161c7ef",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000076578615745544800000000000000000000000000000000000000000000000000",
+   "ms": 3225.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc4d4500326981eacd020e20a81b1c479c161c7ef",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000004200000000000000000000000000000000000006",
+   "ms": 3320.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc4d4500326981eacd020e20a81b1c479c161c7ef",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000b14c43bf99f3a2a28",
+   "ms": 3545.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc4d4500326981eacd020e20a81b1c479c161c7ef",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted"
+   },
+   "ms": 3496.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81c9a7b55a4df39a9b7b5f781ec0e53539694873",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000009657861555344432e650000000000000000000000000000000000000000000000",
+   "ms": 3378.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81c9a7b55a4df39a9b7b5f781ec0e53539694873",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000007f5c764cbc14f9669b88837ca1490cca17c31607",
+   "ms": 3451.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81c9a7b55a4df39a9b7b5f781ec0e53539694873",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000880b826eb",
+   "ms": 3486.5
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x81c9a7b55a4df39a9b7b5f781ec0e53539694873",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted"
+   },
+   "ms": 3384.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa430a427bd00210506589906a71b54d6c256cedb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000056578614f50000000000000000000000000000000000000000000000000000000",
+   "ms": 3479.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa430a427bd00210506589906a71b54d6c256cedb",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000004200000000000000000000000000000000000042",
+   "ms": 3491.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa430a427bd00210506589906a71b54d6c256cedb",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000001606167f73001536c037",
+   "ms": 3562.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa430a427bd00210506589906a71b54d6c256cedb",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted"
+   },
+   "ms": 3628.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x22ab31cd55130435b5efbf9224b6a9d5ec36533f",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000096578617773744554480000000000000000000000000000000000000000000000",
+   "ms": 3671.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x22ab31cd55130435b5efbf9224b6a9d5ec36533f",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000001f32b1c2345538c0c6f582fcb022739c4a194ebb",
+   "ms": 3483.5
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x22ab31cd55130435b5efbf9224b6a9d5ec36533f",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000228e3a308d881600f",
+   "ms": 3378.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x22ab31cd55130435b5efbf9224b6a9d5ec36533f",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted"
+   },
+   "ms": 3607.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6f748fd65d7c71949ba6641b3248c4c191f3b322",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000076578615742544300000000000000000000000000000000000000000000000000",
+   "ms": 3614.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6f748fd65d7c71949ba6641b3248c4c191f3b322",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000068f180fcce6836688e9084f035309e29bf0a2095",
+   "ms": 3767.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6f748fd65d7c71949ba6641b3248c4c191f3b322",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000001a8db817",
+   "ms": 3654.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6f748fd65d7c71949ba6641b3248c4c191f3b322",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted"
+   },
+   "ms": 3679.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000076578615553444300000000000000000000000000000000000000000000000000",
+   "ms": 3576.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff85",
+   "ms": 3432.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000001ca663a7c96",
+   "ms": 3609.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6926b434cce9b5b7966ae1bfeef6d0a7dcf3a8bb",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted"
+   },
+   "ms": 3538.3
+  }
+ ]
+}

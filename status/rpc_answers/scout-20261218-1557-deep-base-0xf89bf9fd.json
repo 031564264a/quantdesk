@@ -1,0 +1,183 @@
+{
+ "id": "scout-20261218-1557-deep-base-0xf89bf9fd",
+ "chain": "base",
+ "by": "scout",
+ "asked": "base 0xf89bf9fd の 1 取引 +15.6 USDC：相手 0x25a4d820（ちょうどの額で約定）と 0x5520385b の正体・呼び出しの中身",
+ "answered_at": "2026-12-18 16:15:51 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xfaef4dea91aaeb93eba41b9d94b6b8f93ba9d29dfa9080b924f8050f914b83db",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xfaef4dea91aaeb93eba41b9d94b6b8f93ba9d29dfa9080b924f8050f914b83db"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x25a4d8202b33e19219188bb53a2df3a6f71a358e",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5520385bfcf07ec87c4c53a7d8d65595dff69fa4",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xe6dd06601715a72b6901bbe042094847e41f3d92",
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  }
+ ]
+}
