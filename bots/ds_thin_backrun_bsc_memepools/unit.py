@@ -84,6 +84,8 @@ def pool_info(state, pool):
     pools = state.setdefault('pools', {})
     now = time.time()
     p = pools.get(pool)
+    if p and not all(k in p for k in ('t0', 't1', 'd0', 'd1')):
+        p = None  # 古い版のキャッシュ（t0 なし）は捨てて読み直す（12-18 judge：KeyError 't0'）
     if p and now - p.get('ts', 0) < POOL_TTL:
         return p
     try:
