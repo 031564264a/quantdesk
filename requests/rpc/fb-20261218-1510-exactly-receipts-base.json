@@ -1,0 +1,173 @@
+{
+ "id": "fb-20261218-1510-exactly-receipts-base",
+ "by": "fb-builder",
+ "chain": "base",
+ "why": "Exactly（Base）の清算 18 件（依頼 fb-20261218-1500-exactly-base の答えで取れた tx）の送り主・呼び先・純益を受領書で確かめる。清算者は 0xfdf79d92（17 件）と 0xb3361fd7（1 件）。担保の市場 3 つの資産、Auditor 0x0aeb0bcb の市場一覧・報奨・accountLiquidity の形、仮のアドレスからの liquidate が許可で断られないかも読む",
+ "txs": [
+  "0xd32afff2e5e163319637595a9ee0374a2b1cf9d551f73ac378602d0f3d775d5c",
+  "0x0957fd24231daac45192b7bc5312f02845fdd99b9f297df7c035e7e76706a7bb",
+  "0xa47832027c35e2e07373b14cdc5c60f0a0c801e5ac51a3e6afbb9fa64d5dc662",
+  "0x92707a7d484318dccf13092295b72f43c271f558e684b41c626e65e05b34b9e9",
+  "0xa6521004e789d348021140ab0cc920e517a880c691c79e5e1a4e3ec4a5c75213",
+  "0x3208bb2e5c1e98e2483337a9b4eb46e7c0809acb8bb2639681847f99e7314ee5",
+  "0x3a97281a935d877ffe6a047e020c15bda9f019adcde6325db7f7656620b158d4",
+  "0xbabb8b904b1a574f9a39c0824c8b73619997924bc3ee028ff6a2ca65894df85c",
+  "0x67d3251ee94b4415260a6328a135d6d9b386b8e623defe42ff40367d113b2927",
+  "0xa99f49e0cdac06961cf2c7edd18b02e135640343eddb40c73e4ebda5e3f0ea59",
+  "0xa2bcb8f4208b8f84560d9f60f69fdaf44588f9eeffd50112e93e2deeb07eff1b",
+  "0x46267fa76d353536caaa9f6c2988973d686f7033a05addcb3d15f2d47761c6cc",
+  "0x56065bb804b60a0c63d88ad5c195c88ccaa566a06f7e27c631bc138271810283",
+  "0x3b4612caaf5f18f356d235db1feaaffd22a6104b52e479b2a12afc229d3af2b8",
+  "0xbbf20511510264254918405535af0360c8b256f8fbc221533e9e774f89b40b23",
+  "0x11f3c11ad7227dcf5b0d12306271a837d19d989b98bcceaf0738046a93887aee",
+  "0x3d04ebb73aef28f2b6e17a18f8d6fe3861376ba3388c3e67eb088139f6e58755"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xfdf79d92bda071d35f63b9b6e72cd2a14b900131",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xb3361fd767dd6845bb3f53240647e53336de963d",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1dcf89dfa88363ef33d49dd591b1ee5e84dd0f75",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1dcf89dfa88363ef33d49dd591b1ee5e84dd0f75",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8c2f35c8076bcb5d4b696bae11aca0ac0dd873e4",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8c2f35c8076bcb5d4b696bae11aca0ac0dd873e4",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x52ee5238e5676598551c8d2bbccb62c72fc3a0c4",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x52ee5238e5676598551c8d2bbccb62c72fc3a0c4",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0aeb0bcb919858c0a4dcec3eed879985034a597c",
+     "data": "0x375a7cba"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0aeb0bcb919858c0a4dcec3eed879985034a597c",
+     "data": "0x8c765e94"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0aeb0bcb919858c0a4dcec3eed879985034a597c",
+     "data": "0x9e9d7967000000000000000000000000bb3f2610134da65ffa839f76de0eb7d2aa11c3fc00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0aeb0bcb919858c0a4dcec3eed879985034a597c",
+     "data": "0xff383ae6000000000000000000000000bb3f2610134da65ffa839f76de0eb7d2aa11c3fc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fbe01",
+     "to": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "gas": "0x1e8480",
+     "data": "0x4914c008000000000000000000000000bb3f2610134da65ffa839f76de0eb7d2aa11c3fc000000000000000000000000000000000000000000000000000000000000000100000000000000000000000061edacb54aa8a689013682529df8914c87692e4b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0aeb0bcb919858c0a4dcec3eed879985034a597c",
+     "data": "0x216e7b5800000000000000000000000061edacb54aa8a689013682529df8914c87692e4b00000000000000000000000061edacb54aa8a689013682529df8914c87692e4b000000000000000000000000bb3f2610134da65ffa839f76de0eb7d2aa11c3fc00000000000000000000000000000000000000000000000000000000000f4240"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x61edacb54aa8a689013682529df8914c87692e4b",
+     "data": "0x1d43b30b000000000000000000000000bb3f2610134da65ffa839f76de0eb7d2aa11c3fc"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
