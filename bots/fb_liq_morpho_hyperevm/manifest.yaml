@@ -1,0 +1,45 @@
+name: fb_liq_morpho_hyperevm
+author: builder/fable-5.2
+type: liquidation            # 清算（Morpho Blue・HyperEVM。元手なし：Morpho のコールバックの中で担保をプールで売って返す 1 取引）
+template: none               # 型（フラッシュ＋換金）には Morpho のコールバックの形が無い。契約のコードは本番の liq_morpho_base の写し
+chain: hyperevm
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。依頼（intents）を出さない
+guarantor: none              # この単位に本番用の契約（live/）は付けない。契約そのものは atomic_revert（利益が minProfit 未満なら取り消し）
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる（4 者）, capital: 元手なし}
+earner_evidence: >
+  数字はサーバーの u_liq_missed（中継 RPC の測定。wiki status/markets.json の morpho_auto_hyperevm_0x68e37d、12-19 14:01 JST 版：24 時間 7 件・清算者 4 人・60 秒より後が半分）。
+  Morpho Blue（HyperEVM）0x68e37de8d93d3496ae143f2e900490f6280c57cd。
+  (1) 清算者の契約 0x0c5b347d78db9453c715e4953c6921cdf42368e3（関数 0xd1555555）：フラッシュ無し・同じ取引の中で担保をプール 0xff0a1d682e614b8f913751ac97fe2086a40c476a で WHYPE に売る。
+  証拠の取引 0xb7650aaf20ced96aa5fadd527d03c9f060f9a86067735a2925da2d6489efc1d4（WHYPE 0.038672 が残る。サーバーの測定ではガス後 −0.2191 ドル）。
+  (2) 清算者 0xd7055c0fb84d6ef180ab15e257caa34ab4773d2b：Morpho を直接（0xd8eabcb8）、担保を持つ形。
+  証拠の取引 0xcddd66e92602b5a4ef34f371194f7850be57481b6b3ddd143e08fd483eeeba64（block 54256715、+1.2327 ドル＝オラクルの評価、300 秒より後）。
+  (3) 清算者 0xa3f50477afa601c771874260a3b34b40e244fa0e（件数 1 位、手口は未確認）。
+  (4) 同じ形で Base で動いている本番の live/bots/liq_morpho_base（契約 MorphoLiquidator。この単位の試算はそのコードの写しを置く）。
+not_duplicate: >
+  HyperEVM の Morpho を試算する単位は無い（fb_liq_euler_hyperevm_f9bb・fb_liq_hyperlend_hyperevm は Morpho を貸し手に使うだけ。
+  fb_liq_morpho_arb・fb_morpho_hold_* は別のチェーン）。
+simulates: >
+  仮の契約アドレスに本番と同じコード（MorphoLiquidator の deployedBytecode）を state override で置き（slot 0 = 仮の owner、slot 1 = Morpho）、
+  liquidate(市場, 借り手, 取る担保, 返す持分, ルート, 最低利益 1) を仮の owner から eth_call する（ガス上限 300 万）。戻り値＝借入の資産で数えた利益。
+  ルートは相手のプールの factory() から引いた工場（getPool が同じプールを返すことを確かめたもの）のプールだけ（直、WHYPE・USDC を挟む 2 段）。
+  純益 ＝ 利益 × API の価格 − ガス代（eth_estimateGas × gasPrice × HYPE の価格（DefiLlama coingecko:hyperliquid））。
+unverified: >
+  RPC の依頼 fb-20261219-1415-morpho-hyperevm-shape の答え待ち：相手 1 のプールの factory・fee とコールバックの名前（uniswapV3SwapCallback か）、
+  HyperEVM の中継で MorphoLiquidator のコードの override が効くか、証拠の取引 2 件の受領書（相手 1 のガス代・相手 2 が担保を持ったままか）。
+  Morpho の API が chainId 999 の借り手を返すかは未確認（返さなければ watching 0）。ガス代はふだんの eth_gasPrice（入札で上がる分は入らない）。
+expectation:
+  expected: "60 秒より後に取られる清算（24 時間で約 3 件）のうち、相手のプールと同じ取引所で売れる担保が sim_ok になる。売れない担保は no_route・sim_revert_swap。"
+  good_signs:
+    - "factory が 0x… で venue_pools_ok に 0xff0a1d68 が出る、watching が 1 以上"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上、earner_seen が増える"
+  bad_signs:
+    - "watching 0 が続く（Morpho の API が chainId 999 を返していない）"
+    - "market_config_bad（工場を読めない）、sim_revert_swap ばかり（コールバックの名前が違う・売り先が無い）"
+    - "race_cum が lost_race ばかり（ガスの入札に負ける）"
+  compare:
+    - "positive_verified・est_net_usd：0 → 1 日あたりの額（市場の表の slow_catchable 1.23 ドル/日と見比べる）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
