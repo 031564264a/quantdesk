@@ -601,6 +601,16 @@ def execute(signer_cls=KmsSigner, now=None):
             except Exception as e:  # noqa: BLE001
                 report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"
     jsave(LEDGER, led)
+    if report["sent"]:
+        # 12-20 00:20：送った取引の記録が次の回（1 分後）に上書きされて消え、「どの単位がどの取引で稼いだか」を後から追えなかった。
+        # 送信の履歴を別のファイルに足していく（新しい 300 件）。利益は送る直前の試算（estimate）で、受領書からの実測ではないと明記する
+        try:
+            hp = OUT.with_name("ai_live_sent.json")
+            hist = (json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}).get("sent") or []
+            hist += [{**x, "at": jst(now), "profit_is": "estimate_before_send"} for x in report["sent"]]
+            jsave(hp, {"updated": jst(now), "sent": hist[-300:]})
+        except Exception:  # noqa: BLE001
+            pass
     return finish(report, OUT.with_name("ai_live_exec.json"))
 
 
