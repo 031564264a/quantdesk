@@ -1,7 +1,7 @@
-# ink 0xb0da767951257d18130a5c3806b43561782b0f06（scout: u_scout_tx_earners、2026-12-19 19:32 JST 更新）
+# ink 0xb0da767951257d18130a5c3806b43561782b0f06（scout: u_scout_tx_earners、2026-12-19 20:46 JST 更新）
 
 - 手口：selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x112908dac86e20e7241b0927479ea3bf935d1fa0）
-- 直近24時間：20 回、推定利益 900.33 ドル、平均ガス代 0.0004 ドル
+- 直近24時間：19 回、推定利益 900.18 ドル、平均ガス代 0.0005 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x319bd1b77a4e4fe424dfc6fb38bbaaf6a1386b9650cc38c6587994c55f6a69c1, 0x886156ad10726164f3b69c0274b94a51077f3c1271cf1e63e8e2f73a2b3cab83, 0x7bb467b9ff03e7efac309d260291f98bbdd308e6e1911e9b8cef4c0320d8d6b3, 0x38d8c308fbe0ada1509c4ef093d7af91e22c9d18ef6e88ff07d3794d1aaa183d, 0xfd7073fad36a9686d4b92385edeadbbc10bdd16c71f8e46f019ecc3b3d7763b0
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
