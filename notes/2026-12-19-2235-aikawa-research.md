@@ -60,3 +60,21 @@
   - ds_scout_leftover_share：ethereum 0x68119328、Aave v3（0x87870bca）の WBTC 担保の清算 2 件を 1 人で取り、推定 +578 ドル（**読んだ数字**。証拠の取引は 1 件が 2 回書かれている）。Ethereum の Aave 本体は速さ勝負の本場で、台帳の既知の型（清算）。
   - ds_scout_bridged_lag_linea：linea 0x23546c96 は関数 0xa9059cbb（ただの transfer）で推定 +3,007 万ドル/日 ＝ **値段か数え方の間違い**（送金を純益と数えている）。0xce1a4bcb と 0x8efd385a は同じ契約 0x0b64ba23 の 0xad271fa3 で +73.4 ドルずつ（**読んだ数字**）。
 - 5 人とも 23:18 JST に notes/earners へ自動で書かれている（earn/harvest の d8b1abfe）ので、値段付きの確かめは u_earner_verify が行う。形（片側か両側か）を見るため受領書も依頼した：scout-20261219-2335-research2-bsc（1）・-ethereum（1）・-linea（4）。受領書でプラスと確かめたもの 0（答え待ち）。
+- plausible（u_earner_verify）で台帳に無い送り主は 5 人に増えた（前の回 1 人）：base 0xb8d70514→0xe4a42541（0x42377c20）、ethereum 0x5614c860→0x38b0c12a（0xb1268765）・0x7767fea8→0xbd7d6a9a と 0x7d63a725→0xd322a490（どちらも 0x80500d20）・0xbe30de53→0xd2666ef1（0x1fff991f）。額は流し見の値（**読んだ数字**）。証拠の取引 13 件はどの依頼にも入っていなかったので依頼した：scout-20261219-2340-plausible-base（3）・-ethereum（10）。tx_skim・event_ledger の送り主で台帳に無いものは 0（tools/scout_batch_skim.py）。
+
+## 追記 23:45 JST（scout-pc、読むだけ・wiki 23:32 版）
+- 仮説：23:10 に頼んだ 5 本の答えで、保留の polygon 0x1458a8d2 が「ふつうの価格差の裁定」か「プールの計算の穴」か決まる。残りの候補に受け取りの相手がいるか。
+- 測定：答え 5 本は 23:17 JST に届いた（受領書 50 件・calls 33）。
+  - **polygon 0x1458a8d2→0xcbf4cda6 は「まねない」に変更**（notes/ledger/polygon-0x1458a8d2.md）。相手は Uniswap v3 の USDC.e/DAI（fee 100）と、名前「aUSDC-DAI」の別の AMM（0x9e31214d、残高 2 万ドル×2）。1 取引の中で aUSDC-DAI に流動性を入れて抜く組を 11〜118 回くり返し、最後に Uniswap v3 で 1 回戻す（tx 0x6b43cb7b…・ブロック 99316315・ログ 2,613 件）。受領書 22 件で +25.05 ドル（安定コイン＝1 ドル）・ガス 68.53 POL、もうけは回数にほぼ比例（1 回の出し入れで約 0.03 ドル）。小分けでだけ出るもうけ＝プールの計算のずれに頼る形で、CLAUDE.md 3 章にかかるおそれ（コードは読んでいないので脆弱性とは**未確認**）。
+  - 流し見の深掘り候補 6 組（全期間 76,848 件・11,290 組）：まねない（両側の売買）4 組（base 0x1b015b35・0x8afc3a57・0xd105fbbc、bsc 0x12d83450）、答え待ち 2 組（23:30 に頼んだ base 0x6abea499・bsc 0x4f9eb8b7）。notes/ledger/batch-20261219-2345-candcheck.md。
+  - research の候補の受領書 16 件：CoW の solver 4 人は決済の契約（0x9008d19f）に残る手数料で本人の受け取りではない＝まねない（係）。ERC-4337 のバンドラー 7 件は ERC20 の出入り 0 で、native のもうけは受領書の要約では**確かめられない**（保留・作らない）。sonic 1 件は KyberSwap の利用者。
+  - 23:18 JST より後の当たり 374 件（234 組・22 チェーン）：深掘り候補 0。
+  - DefiLlama 調査の Arbitrum 240〜288 行（49 行。notes/protocols/arbitrum-llama-20261219-2345.md）：候補あり 0、触らない（法律）4、利用者だけ 4、イベント無しなど 41。index.json：list_rows_seen 4,464 → 4,513/5,126、候補あり 91（変わらず）、tvl_share_done 0.8382。
+- 結論：この回に仕分けたのは受領書 50 件（候補 6 組・research 13 組・polygon 19 件）＋当たり 374 件（234 組）＋プロトコル 49 行。**まねる相手 0、保留 0**（polygon はまねないへ）。23:10 の表の 18 組は答えが出そろい、受け取り（gain・loop_pos）が続く相手は 0。次に作る上位 5 件：無し。台帳に足すべき署名：無し。
+- 答え待ち（23:30〜23:40 の依頼 7 本・19 件）：cand4-base・-bsc、research2-bsc・-ethereum・-linea、plausible-base・-ethereum。新しい依頼は出していない。
+
+
+## 追記 23:50 JST（scout-pc、読むだけ・wiki 23:32 版のまま）
+- 仮説：23:30〜23:40 に頼んだ 7 本の答えか、新しい当たり・DefiLlama の行が届いている。
+- 測定：wiki は 23:32 JST 版のまま（06c805b2。23:42 JST に 2 回取り直して同じ）。答え 7 本（cand4-base・-bsc、research2-bsc・-ethereum・-linea、plausible-base・-ethereum）は未着。当たりは 56,392 行＋scan 24,147 行で前の回と同じ、llama_survey の index.json も list_rows_seen 4,513/5,126・候補あり 91・Arbitrum 288/1,081 行で同じ。候補ありの 186 行（arbitrum 9・base 34・bsc 8・ethereum 135）を notes/protocols と突き合わせ、名前で当たらない 12 行（Curve DEX・Stake DAO Yield・Orion Pools・Parallel Staking・TempleDAO・UFarm・Krystal）は、どれも親プロトコルの名前か送り主（0xf958627c・0x8d1627dc・0x4c521367 など）で既にノートにあると確かめた。
+- 結論：この回に新しく仕分けたもの 0 件（突き合わせ 186 行は確かめ直しだけ）。まねる相手 0、新しい依頼 0。答え待ち 7 本は次の回に読む。

@@ -36,3 +36,10 @@ last_ok を回の終わりにする／依頼に作った時刻を持たせる／
 - 前：依頼が見えた時点の年齢 97 秒（sec 68.56 の回）。ai_live の sent 0（positive_verified 4・live_dry ok 1）。
 - 後で見る：成績表の `fast_path`・その回の `sec`（数秒のはず）・`intents`、status/ai_live_exec.json の sent（tx・status・gas_usd）と skipped の理由、status/pnl.json の ai_live.sent。
 - 見込み（未確認）：いまの候補は 1 回 +0.009〜+0.02 ドル（利益 0.041 − ガス）。小さいが、本番の契約で初めての送信になり、道具立てが端から端まで通るかが分かる。
+
+## 追記（同じ回）：fb_liq_aave2_poly_3f4a にも同じ直し
+- 測定（wiki 23:14 JST 版）：runs 341・sec 58.51（scan 11.21＋accounts 19.24＋試算）＝ 依頼を出しても、見える時点で 58〜118 秒。本番の契約は 12-19 22:45 にデプロイ済み（0x9009cbd0…）。機会はまだ 0（残っている借り手は塵：dust_skipped 40）。
+- 直し：遅い回（始めから 10 秒より後）のプラスは pending に置き（intent_held: next_run）、次の回の頭で同じ取引（仮の置き場所の契約への eth_call 1 回・今の価格とガスの値段）を確かめ直して依頼を出し、読みに行かずに終える。
+  取り消しなら依頼は出さずふつうの回を続ける。テストは test_slow_reading_does_not_starve_the_simulation に足した。
+- 次に見る数字：成績表の fast_path・intents・intent_held（next_run・recheck:*）、ai_live_exec.json の sent。
+- 触っていない：fb_liq_hyperlend_hyperevm（sec 41.15、hyperevm は本番の表に無い）ほか。runner・送る係の側が直れば、この回り道は要らなくなる。
