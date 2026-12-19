@@ -1,0 +1,156 @@
+{
+ "id": "fb-20261219-2335-mantle-agni-callback",
+ "by": "builder",
+ "why": "Mantle が本番の表に入った（12-19 23:11）。fb_liq_aave_mantle の相手のプール 2 つ（工場 0x25780dc8）が支払いを agniSwapCallback（0x5bee97a3）で取りに来るかを、プールのコードに関数番号があるかで確かめる（uniswapV3SwapCallback 0xfa461e33 が無ければ、今の契約では換金が必ず取り消し）。Agni のルーター 0x319B6988 の factory() が同じ工場か。Mantle の 3 単位のほかの証拠のプールの factory()（どの取引所か）",
+ "chain": "mantle",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x8fb12e957edbefd0105857fef675d621c8629a71",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x36f66548cda219c6fc037037cee063b9f28b13ef",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x319B69888b0d11cEC22caA5034e25FfFBDc88421",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa125af1a4704044501fe12ca9567ef1550e430e8",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x262255f4770aebe2d0c8b97a46287dcecc2a0aff",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x651c9d1f9da787688225f49d63ad1623ba89a8d5",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2b5cb88e1480f4ccb69e85436084a0cd36686179",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf449ad0367829534f68161efef8d1c3b9e26f782",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0d290c8e7f3ffa5267de4b1f9f6f6d8d578624ac",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9608fecddbeea59cff57f61353f6654962500566",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb11d56e78076df5b4fea0f3f9f1febdb043fabf3",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0d9e39d357337edde4a9bc12178da40256e2f533",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1858d52cf57c07a018171d7a1e68dc081f17144f",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbcf99c834e65e8a58090e20edc058279317865bd",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf9b5f2babdd388737be702dd732fb6b6bfe9dc20",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  }
+ ]
+}

@@ -1,0 +1,12 @@
+# 12-19 23:35 作り手（builder-pc）。確認済みの一覧には載せていない。
+# 契約：AaveForkLiquidator（fb_liq_aavefork_arb＝Opus が 12-17 14:55 に確かめた中身に、agniSwapCallback を 1 つ足したもの。中身は uniswapV3SwapCallback と同じ）。
+# いまは機械の関門の静的検査で止まる（許す呼び戻しの一覧に agniSwapCallback が無い）。Opus が中身を確かめて一覧に足すまで、デプロイも送信も起きない。
+# まねた相手：Mantle の清算人の契約 0xb17ac94078cc90b9a0571b43945e2c279d264054（プール 0x458F2934…1422 自身のフラッシュ → liquidationCall →
+# Agni の集中流動性のプール 2 段（0x8fb12e95…9a71・0x36f66548…13ef、工場 0x25780dc8…2035）で換金。証拠 0x9f04e1fc…2dbb、+3.9882 ドル）。
+# 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。Morpho・Balancer は置かない（0 = 使えば BadSource で取り消し）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [mantle]
+# constructor(owner, pool, morpho, vault) の 2 番目以降
+args_mantle: [0x458F293454fE0d67EC0655f3672301301DD51422, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000]
