@@ -141,6 +141,13 @@ fi
 if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R/live/bridge_request.json ]; then
   BR_ID=$(/home/ubuntu/qd/bin/python -c "import json;print(json.load(open('$R/live/bridge_request.json'))['id'])" 2>/dev/null)
   mkdir -p /var/lib/quantdesk
+  # 12-20 meta（P104）：読めない依頼を黙って捨てない。読めないときは理由を wiki に残す（実行はしない）
+  if [ -z "$BR_ID" ]; then
+    { echo "at=$(date -u +%FT%TZ) live/bridge_request.json が読めない（実行していない）"
+      /home/ubuntu/qd/bin/python -c "import json;json.load(open('$R/live/bridge_request.json'))['id']" 2>&1 | tail -1; } > $R/wiki/status/relay_bridge_error.txt 2>&1
+  else
+    rm -f $R/wiki/status/relay_bridge_error.txt
+  fi
   if [ -n "$BR_ID" ] && [ ! -f /var/lib/quantdesk/bridge_done_$BR_ID ]; then
     touch /var/lib/quantdesk/bridge_done_$BR_ID
     { echo "id=$BR_ID at=$(date -u +%FT%TZ)"

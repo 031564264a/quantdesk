@@ -1,48 +1,44 @@
-# メタ日報 2026-12-19 23:55 JST
+# メタ日報 2026-12-20 04:00 JST
 
-前回のメタ：12-19 22:40（追記 22:45）。対象はその後の main 30 コミット（03b8d952 まで。作り手 10・偵察 8・earn/harvest 4・判定 1・live-ops 1・整理 1・オーナー 2・会話の Opus 3）。
+前回のメタ：12-19 23:55。対象はその後の main 32 コミット（faa8ae7b まで。earn/harvest 16・偵察 5・作り手 3・オーナー 3・会話の Opus 3・研究 1・整理 1）。
 
 ## 1. コミットの点検
 - 戻したもの：なし。
-- オーナーの 3887ece5（limits.yaml：ethereum 0→0.3 gwei・mantle 100 を追加）と 5456faec（bridge_request.json に 2 つ目の依頼）はオーナー本人の変更。
-- **5456faec の bridge_request.json が JSON として読めない**（2 つの依頼を並べたため「Extra data: line 5」）。qd-sync.sh:142 は失敗を 2>/dev/null で捨てるので、ethereum・mantle・optimism・scroll・ink への送金依頼は黙って実行されない。資金の移動なので AI は書き換えず、オーナーへ上げた（P104）。
-- 会話の Opus の 7e161c23・786663cc・1193966f（オーナー指示 22:50・23:10・「今のお金を使ってよい」に沿う）：ルール違反は見当たらない。
-- 「1 日 3 回のデプロイ上限を無くす」（オーナー指示 23:35）は別の会話が P103 で入れた（点検の時点では未着）。
-- テスト（Windows、Linux 専用の 3 つを除く）：866 passed・134 skipped、終了コード 0（前回 832）。
+- オーナーの f2f2ff7e（limits.yaml）・d9e88a36／101e355e（bridge_request.json）は本人の変更。101e355e で依頼が 1 つになり JSON として読める（P104 を閉じた）。
+- 会話の Opus の 3751f7e6（relay_bridge の少額の守り：割合 90% 未満でも手数料 0.00005 ETH 以下なら送る）・cdfd6219（ai_live の送信履歴）・73e12932（live_now の時間切れ）：ルール違反は見当たらない。
+- テスト（Windows、Linux 専用 3 つを除く）：870 passed・134 skipped、終了コード 0（前回 866）。
 
-## 2. 毎日の数字（前回 22:40 → 今回。wiki status/ の 23:23〜23:32 版）
+## 2. 毎日の数字（前回 23:55 → 今回。wiki status/ の 03:23〜03:32 版）
 | 指標 | 前回 | 今回 | 差 |
 |---|---|---|---|
-| 本番の損益（pnl.json 23:30） | 利益 0.13・損失 0.03 | 利益 0.13・損失 0.25（ai_live のデプロイ 4 回・送信 0） | 損失 +0.22（デプロイ費用） |
-| live_health | ok | ok（problems 0） | — |
-| ai_live の関門 | — | daily_cap 3（mantle 2・base 1）・limits_missing 5（avalanche 2・hyperevm 2・bsc 1）・止まっている単位 多数 | — |
-| 単位（bots/） | 274（fb_ 37） | 275（fb_ 38） | +1 |
-| 流し見 tx_skim | 813 万・82・0.067 | 820 万・82・0.067 | +7 万 |
-| 台帳 event_ledger | 32,711・752・flash 369,078 | 33,044・770・386,262（借り手 3,807） | +333・+18・+17,184 |
-| u_scout_tx_earners | 460・37・hits 20,000 | 311・57・hits 20,000 | 上限に張り付いたまま |
+| 本番の損益（pnl.json 03:30） | 利益 0.13・損失 0.25 | 利益 0.154・損失 0.380（ai_live：デプロイ 7・送信 1、利益 0.023） | 損失 +0.13（デプロイ費用） |
+| live_health | ok | ok=false（liq_flash_l2 の新チェーン stalled、polygon seed_stale 222 分）→ P106 | 悪化 |
+| ai_live の関門 | daily_cap 3・limits_missing 5 | daily_cap 0、deposit_needed 6（avalanche 2・hyperevm 2・bsc 1・残高 $0）、agni 1、止まっている単位 20 | daily_cap 消えた |
+| 単位（bots/） | 275（fb_ 38） | 275（fb_ 38） | 0 |
+| 流し見 tx_skim | 820 万・82・0.067 | 905 万・82・0.067 | +85 万 |
+| 台帳 event_ledger | 33,044・770・flash 386,262 | 33,923・800・429,364（借り手 7,767） | +879・+30・+43,102 |
+| u_scout_tx_earners | 311・57・hits 20,000 | 293・83・hits 20,000 | 上限に張り付いたまま |
 | u_earner_verify | 残り 0 | checked 0・残り 0 | — |
-| u_earner_follow | 148 人・5,010 行・new 0 | 148 人・5,036 行・new 0 | +26 行 |
-| notes/earners | 4,017 | 4,047 | +30 |
-| 中継の断り denied | research 283・paper 9 | research 387・paper 10 | +104（blast 77・zetachain 75・kava 69・aurora 68・metis 66） |
-| RPC の答え | 514 | 548 | +34 |
-| 調査専用の単位（runner_ds の research） | 0 | 49 | +49（P100 の目標 100 以上には未達） |
-| DefiLlama 調査 | Arbitrum 137/1,081 で停止 | Arbitrum 288/1,081・protocol_rows 4,514 | P98 を閉じた |
+| u_earner_follow | 148 人・5,036 行・new 0 | 152 人・5,256 行・new 0 | +4 人・+220 行 |
+| notes/earners | 4,047 | 4,199 | +152 |
+| 中継の断り denied | research 387・paper 10 | research 392・paper 12 | +5（前回の +104 から落ち着いた） |
+| 調査専用の単位（runner_ds の research） | 49 | 132 | +83（P100 を閉じた） |
+| DefiLlama 調査 | protocol_rows 4,514 | 5,427（TVL の 79.8% を済み） | +913 |
+| 本番 liq_flash_l2 | — | polygon 候補 3,026・sim_ok 0・revert 30,650（P60 のまま）、arbitrum 候補 3,741・sim_ok 0、新チェーン 4 つは候補 0 | — |
 
 ## 3. RPC での確かめ
-- 新しい依頼は無し。数字はすべてサーバーが中継で取った wiki の status/。
+- 新しい依頼は無し。ブリッジの結果は wiki status/relay_bridge.txt（optimism 0x8521069da6182f4857f5cb1d1148bf4adff6c2b61ed54dd9a945247c0665bdfe・scroll 0x2cab4969… ともに status 0x1）。それ以外の数字はサーバーが中継で取った status/。
 
 ## 4. 問題の台帳・直したこと
-- P98 closed：updated 1797678906→1797690498、protocols_seen 137→288、最新回は timeout 無し。problems_closed.md へ移した。
-- P104 新規（オーナー待ち）：bridge_request.json の形。
-- P99 verify：mantle・base は daily_cap（1 日 3 回。P103 で撤去済み、wiki はまだ前の版）、avalanche・hyperevm・bsc は limits.yaml に無い（オーナー次第）。
-- P100 verify：research の単位 49（目標 100 以上）。
-- 中継の research の断りが 1 時間で +104、同じ 5 チェーン。調査専用の単位 49 本が動き出した時刻と重なる見込み（未確認）。
+- P104 closed：オーナーが依頼を 1 つに直し、送金は実行済み。再発の守りとして deploy/qd-sync.sh に「読めない依頼は実行せず、理由を status/relay_bridge_error.txt に残す」を足した（前：黙って捨てる → 後：wiki に理由が出る。送金の動きは変えていない）。
+- P100 closed：research の単位 49→132。
+- P106 新規：liq_flash_l2 の新チェーンの stalled（未確認の仮説：11 市場を 1 本で順に回すので 1 周が長い）。live-ops へ。
 
 ## 5. あいかわさんとの差
-- objective.md の末尾は方針の追記で、比較表は末尾に無い（今回は書き換えず）。いちばん差の大きいのは引き続き「本番の市場の数」。今は daily_cap と limits.yaml に無いチェーンが止めている。
+- いちばん差の大きいのは「本番で実際に送れた数」（今は 1 日で送信 1、利益 0.023 ドル）。止めているのは (a) liq_flash_l2 の sim_ok 0（P60）、(b) ai_live の deposit_needed（avalanche・hyperevm・bsc の残高 0。資金の移動はオーナー）。
 
 ## 次の一手
-- オーナーへ：(1) live/bridge_request.json を 2 つ目の依頼 1 つだけにする（P104）。(2) avalanche・hyperevm・bsc を本番に出すなら limits.yaml の max_gas_gwei に足す。
-- scout へ：調査専用の単位 49 本の呼び出しが blast・zetachain・kava・aurora・metis の断りを増やしていないか、relay_stats の callers で確かめる。
-- builder へ：plausible_evented からまねる 1 本（前回と同じ）。
-- 次のメタ：P104 の実行の記録、daily_cap 撤去後の ai_live の deployed、P95・P96 の確かめ。
+- オーナーへ：avalanche・hyperevm・bsc の単位 6 本は残高 $0 で出られない。出すならそれぞれの KMS のアドレスへガス代を（bridge_request.json の次の依頼など）。
+- live-ops へ：P106（2 回続く stalled か確かめる）、polygon の seed_stale 222 分。
+- builder へ：plausible で dataset のある稼ぎ手からまねる 1 本（前回と同じ）。
+- 次のメタ：P106、ai_live の 2 回目以降の送信と損益、P60 の sim_ok。
