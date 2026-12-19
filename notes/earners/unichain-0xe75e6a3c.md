@@ -1,7 +1,7 @@
-# unichain 0xe75e6a3c6a329107482f820d07d07777040a1b49（scout: u_scout_tx_earners、2026-12-20 02:17 JST 更新）
+# unichain 0xe75e6a3c6a329107482f820d07d07777040a1b49（scout: u_scout_tx_earners、2026-12-20 02:32 JST 更新）
 
 - 手口：selector 0x0000003f（全取引の流し見で検出）（呼び出し先 0x5ba5d50744459386cff9a0b951c6ad78b32e9f29）
-- 直近24時間：149 回、推定利益 3075.59 ドル、平均ガス代 0.0002 ドル
+- 直近24時間：144 回、推定利益 2700.65 ドル、平均ガス代 0.0002 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x23bbbba3f5fd9b0e3e6a9b0753042e7ac34b54d262e57e148e764bf82bed48a2, 0xfb0cb35bd531d39f3bad20a8ce7dbad0ac2e2bbf1d0d7d30c4f86ad0cf0c6bff, 0x7bb4140f8de0c52f5f921dfb2a3fac77e1d742e97d1c7584cf0ee28870590f1f, 0xf718044955c2f27da752a669c4a449dcd70621d5c1b3d10c8a9617909cac088e, 0x7e5b19d1ad65203485c094181e60fca685f857663668a7d32cff7f10152cb3e4
+- 証拠の取引：0x7bb4140f8de0c52f5f921dfb2a3fac77e1d742e97d1c7584cf0ee28870590f1f, 0xf718044955c2f27da752a669c4a449dcd70621d5c1b3d10c8a9617909cac088e, 0x7e5b19d1ad65203485c094181e60fca685f857663668a7d32cff7f10152cb3e4, 0xfaad59697dd014f916e4d798d8ece5cd24932a3388cdd2bc06ea727fc193dba5, 0x42fa72af5affe93a830bfab3c47caab775b52092e0a6534d02a5ea5250038557
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
