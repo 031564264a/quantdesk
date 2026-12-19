@@ -42,11 +42,34 @@ def load_public_entry():
     return set(m.PUBLIC_ENTRY)
 
 
-def ledger_text():
-    led = " ".join(os.listdir("notes/ledger")).lower()
+def ledger_text(skip=""):
+    # skip：この回の --out（前の実行の自分の出力を台帳として読むと、上位の候補が「台帳にあり」に化ける。12-19 18:15）
+    led = " ".join(n for n in os.listdir("notes/ledger") if n != os.path.basename(skip)).lower()
     for f in glob.glob("notes/ledger/batch-*.md"):
+        if skip and os.path.basename(f) == os.path.basename(skip):
+            continue
         led += open(f, encoding="utf-8").read().lower()
     return led
+
+
+def verify_verdicts():
+    """u_earner_verify が受領書と値段で出した判定（wiki の runner.scoreboard.json）。{"<chain>-<addr8>": 判定}"""
+    try:
+        d = json.loads(git("show", "origin/wiki:status/runner.scoreboard.json"))
+        v = d["board"]["u_earner_verify"]["latest"]["cumulative"]["verdicts"]
+        return {k[:-3].lower(): x for k, x in v.items() if k.endswith(".md")}
+    except Exception:
+        return {}
+
+
+def requested_txs():
+    seen = set()
+    for f in glob.glob("requests/rpc/*.json"):
+        try:
+            seen.update(t.lower() for t in json.load(open(f, encoding="utf-8")).get("txs") or [])
+        except Exception:
+            pass
+    return seen
 
 
 MANY_CALLERS = 8
@@ -57,6 +80,8 @@ def main():
     ap.add_argument("--since-t", type=int, default=0)
     ap.add_argument("--top", type=int, default=60)
     ap.add_argument("--out", default="")
+    ap.add_argument("--request", default="", help="深掘り候補の取引（1 組 3 件まで・まだ頼んでいないもの）を requests/rpc/<prefix>-<chain>.json に書く")
+    ap.add_argument("--request-chains", default="", help="依頼を書くチェーン（, 区切り。空なら全部）")
     a = ap.parse_args()
 
     names = [n for n in git("ls-tree", "-r", "--name-only", "origin/wiki", "status/scout_tx_hits").split()
@@ -78,7 +103,8 @@ def main():
             rows.append(h)
 
     pub = load_public_entry()
-    led = ledger_text()
+    led = ledger_text(a.out)
+    ver = verify_verdicts()
     g = defaultdict(list)
     callers = defaultdict(lambda: defaultdict(int))
     for h in rows:
@@ -107,8 +133,15 @@ def main():
         for h in hs:
             sels[h.get("sel") or "-"] += 1
         sel = max(sels, key=sels.get)
+        # 12-19 18:15：台帳は notes/ledger だけを見ていたので、u_earner_verify が受領書で one_sided などと決めた送り主
+        # （notes/earners の自動ノート）や、呼び出し先が台帳にある組が深掘り候補に残っていた。前後の数は notes のまとめに記録。
+        vv = ver.get("%s-%s" % (chain, fr[:10]))
         if fr[:10] in led:
             v = "台帳にあり"
+        elif vv and vv != "plausible":
+            v = "確かめ済み（%s）" % vv
+        elif to and to[:10] in led:
+            v = "台帳にあり（呼び出し先）"
         elif to[:10] in pub or (chain, to) in auto_pub:
             v = "公開の入口"
         elif len(ok) >= 3 and span_h >= 2 and pnl > 1.0 and neg <= 0.2 * len(ok):
@@ -121,6 +154,7 @@ def main():
         ex = max(ok or hs, key=lambda h: (h.get("net_usd") or 0))
         out.append(dict(v=v, chain=chain, fr=fr, to=to, n=len(hs), span_h=span_h, net=net, gas=gas, pnl=pnl,
                         neg=neg, sel=sel, nsel=len(sels), tx=ex["tx"], nout=nout,
+                        txs=[h["tx"] for h in sorted(ok or hs, key=lambda h: -(h.get("net_usd") or 0))[:3]],
                         nblocks=len(set(blocks)), past=sum(1 for h in hs if h.get("past"))))
 
     def key(r):
@@ -153,6 +187,22 @@ def main():
         L.append("| %s | %s | %s | %s | %d | %.1f | %.2f | %.2f | %.2f | %.3f | %d | %s(%d) | %s |" % (
             r["v"], r["chain"], r["fr"], r["to"], r["n"], r["span_h"], r["net"], r["gas"], r["pnl"],
             r["pnl"] / max(1, r["n"] - r["nout"]), r["neg"], r["sel"], r["nsel"], r["tx"]))
+    if a.request:
+        want = {c for c in a.request_chains.split(",") if c}
+        done = requested_txs()
+        by = defaultdict(list)
+        for r in out:
+            if r["v"].startswith("深掘り候補") and (not want or r["chain"] in want):
+                by[r["chain"]] += [t for t in r["txs"] if t.lower() not in done]
+        for ch, txs in sorted(by.items()):
+            if not txs:
+                continue
+            rid = "%s-%s" % (a.request, ch)
+            json.dump({"id": rid, "by": "scout", "why": "流し見の当たりの深掘り候補（tools/scout_batch_hits.py）の受領書",
+                       "chain": ch, "txs": txs[:3000]}, open("requests/rpc/%s.json" % rid, "w", encoding="utf-8"),
+                      ensure_ascii=False, indent=1)
+            L.append("")
+            L.append("依頼 %s：%d 件" % (rid, len(txs[:3000])))
     text = "\n".join(L) + "\n"
     if a.out:
         head = "# 流し見の当たりのまとめ仕分け（%s JST、tools/scout_batch_hits.py）\n\n" % time.strftime("%Y-%m-%d %H:%M")
