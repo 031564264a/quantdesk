@@ -8,3 +8,4 @@
 - 読み：担保が MetaMorpho 型の金庫の持分（0xc1256ae5・0x543257ef）の貸付で、清算で受け取った持分を金庫から引き出し（Morpho から現物が出る）、売って借入を返す形に見える。0x3f6fedf6・0x5e868c8c・0xedc817a2 が何の契約かは受領書の差し引きだけでは**未確認**（RPC の依頼 scout-20261218-1805-base-0x1294-receipts の答え待ち：2 件の受領書のログと 5 契約の eth_getCode）。
 - 主体：個人の bot。額が小さい（動いたのは 1.2 ドルと 0.8 ドル）ので、小さすぎて他の清算者が取らない端数を拾っている可能性。換金：WETH・USDC が残る＝CASH。
 - 判定：**深掘りする（プロトコルの特定待ち）**。quantdesk の liq_morpho_base は Morpho Blue 本体の清算で、金庫の持分が担保の市場を扱っているかは未確認。
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/base-0x1294d0ee.md](../earners/base-0x1294d0ee.md)（整理役 12-19）
