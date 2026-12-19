@@ -1,0 +1,207 @@
+"""bots/fb_liq_moonwell_split_base のテスト（ネットワークなし）。
+
+試算する取引の形は、サーバーが証拠の取引の 1 つ前のブロックで動かして成功した eth_call
+（requests/rpc/fb-20261219-1430-moonwell-split-shape.json の最後の呼び出し）と 1 バイトも違わないことを確かめる。
+"""
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+from eth_abi import encode
+
+ROOT = Path(__file__).resolve().parents[1]
+UNITDIR = ROOT / "bots" / "fb_liq_moonwell_split_base"
+sys.path.insert(0, str(ROOT))
+
+
+def load():
+    spec = importlib.util.spec_from_file_location("fb_liq_moonwell_split_base_unit", UNITDIR / "unit.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+u = load()
+MUSDC = "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22"
+MCBBTC = "0xf877acafa28c19b96727966690b2f44d35ad5976"
+MWETH = "0x628ff693426583d9a7fb391e54366292f509d457"
+BORROWER = "0x21df358f33a331bd6a3db8c6588ee55e6a03acdc"
+POOL = "0xd0b53d9277642d899df5c87a3966a349a798f224"
+INC = 107 * 10 ** 16
+P_USDC = 10 ** 30          # 6 桁の通貨が 1 ドル
+P_WETH = 3000 * 10 ** 18
+
+
+def agg(results):
+    return encode(["(bool,bytes)[]"], [results])
+
+
+def w(n):
+    return n.to_bytes(32, "big")
+
+
+def test_gate_and_manifest():
+    from agents_ds.builder import check_code
+    src = (UNITDIR / "unit.py").read_text(encoding="utf-8")
+    assert check_code(src) == []
+    assert 30 <= u.INTERVAL_SEC <= 120 and u.ENABLED is True and u.NAME == "fb_liq_moonwell_split_base"
+    assert u.RELAY == "http://127.0.0.1:8545/paper/base"
+    man = (UNITDIR / "manifest.yaml").read_text(encoding="utf-8")
+    for key in ("name: fb_liq_moonwell_split_base", "type:", "template:", "earner_evidence:", "chain: base", "exploration_only: false"):
+        assert key in man
+    assert u.EARNER in man and u.EARNER_CONTRACT in man
+    head = src.split('"""')[1]
+    for s in (u.EARNER, u.EARNER_CONTRACT, "0x6e4ffa65", "0x73cc1c47", "0xce5a0a41", "split()"):
+        assert s in head
+    assert not (UNITDIR / "live").exists()          # paper のみ。本番用の契約は置かない
+    assert list((ROOT / "notes" / "fb").glob("*fb_liq_moonwell_split_base*.md"))
+
+
+def test_same_call_as_verified_dry_run():
+    req = json.loads((ROOT / "requests/rpc/fb-20261219-1430-moonwell-split-shape.json").read_text(encoding="utf-8"))
+    tx, _block, override = req["calls"][-1]["params"]
+    data = u.liq_data(0, MWETH, MUSDC, BORROWER, 0x29c4ff3d3a2fe, [(POOL, 0, u.WETH)])
+    assert "0x" + u.split_data(MUSDC, data).hex() == tx["data"]
+    assert tx["to"].lower() == u.MULTICALL3.lower() and tx["from"] == u.DRY_OWNER and int(tx["gas"], 16) == u.SIM_GAS
+    mine = u.dry_override()
+    assert set(mine) == set(override) == {u.DRY_ADDR}
+    assert mine[u.DRY_ADDR]["code"] == override[u.DRY_ADDR]["code"]
+    assert {k: v.lower() for k, v in mine[u.DRY_ADDR]["stateDiff"].items()} == override[u.DRY_ADDR]["stateDiff"]
+    # 分配口は RPC の答えの mToken() と同じ組
+    assert u.SPLITTERS[MUSDC] == "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320"
+    assert u.SPLITTERS[MCBBTC] == "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec"
+    assert u.S_SPLIT.hex() == "f7654176"
+
+
+def test_split_then(monkeypatch):
+    seen = {}
+
+    def fake_call(to, data, frm=None, override=None, gas=None):
+        seen.update(to=to, frm=frm, gas=gas, override=override)
+        return seen["ret"]
+
+    monkeypatch.setattr(u, "call", fake_call)
+    seen["ret"] = agg([(True, b""), (True, w(0x2c6f65f6e07c))])
+    assert u.split_then(MUSDC, b"\x01", {"x": 1}) == 0x2c6f65f6e07c
+    assert seen["to"] == u.MULTICALL3 and seen["frm"] == u.DRY_OWNER and seen["gas"] == u.SIM_GAS and seen["override"] == {"x": 1}
+    # 清算の側が取り消し（現金不足）→ 理由が残る
+    seen["ret"] = agg([(True, b""), (False, u.sel("RedeemFailed(uint256)") + w(14))])
+    try:
+        u.split_then(MUSDC, b"\x01", {})
+        raise AssertionError("取り消しを見逃した")
+    except u.RpcError as e:
+        assert u.classify_revert(e) == ("sim_revert_protocol", "RedeemFailed:14")
+    # split() の側が失敗
+    seen["ret"] = agg([(False, b""), (True, w(5))])
+    try:
+        u.split_then(MUSDC, b"\x01", {})
+        raise AssertionError("split の失敗を見逃した")
+    except u.RpcError as e:
+        assert u.classify_revert(e) == ("sim_revert_protocol", "SplitFailed")
+
+
+def test_split_cash(monkeypatch):
+    state = {"markets": {MUSDC: u.USDC.lower(), MCBBTC: "0xcb", MWETH: u.WETH.lower()}}
+    # mUSDC は 10,309 → 1,208,356（証拠と同じ大きさ）、mcbBTC は増えない
+    ret = agg([(True, w(10309)), (True, b""), (True, w(1208356)), (True, w(54)), (True, b""), (True, w(54))])
+    monkeypatch.setattr(u, "call", lambda to, data, frm=None, override=None, gas=None: ret)
+    res = {"fail_kind": {}, "errors": 0}
+    assert u.split_cash(state, res) == {MUSDC}
+    assert state["split_cash"] == {MUSDC: [10309, 1208356], MCBBTC: [54, 54]}
+    # split() が失敗した市場は使わない
+    ret = agg([(True, w(10309)), (False, b""), (True, w(10309)), (True, w(54)), (True, b""), (True, w(1814))])
+    assert u.split_cash(state, res) == {MCBBTC}
+    assert res["split_failed"] == [MUSDC[:10]] and MUSDC not in state["split_cash"]
+    # 読めなければ空（理由コードが残る）
+    def boom(*a, **k):
+        raise RuntimeError("Connection reset")
+    monkeypatch.setattr(u, "call", boom)
+    assert u.split_cash(state, res) == set() and res["fail_kind"].get("rpc_denied") == 1
+
+
+def positions(cash_after=1208356, cash_now=10309):
+    # 借入 WETH 0.0015、担保 mUSDC（裏付け 5 USDC 相当）と mWETH 少し
+    return [
+        {"m": MWETH, "bal": 10 ** 6, "borrow": 15 * 10 ** 14, "rate": 10 ** 18, "price": P_WETH, "cash": 10 ** 20},
+        {"m": MUSDC, "bal": 5_000_000, "borrow": 0, "rate": 10 ** 18, "price": P_USDC, "cash": cash_after, "cash_now": cash_now},
+    ]
+
+
+def test_pick_pair_only_split_markets():
+    pair = u.pick_pair(positions(), 5 * 10 ** 17, INC, only={MUSDC})
+    assert pair["m_coll"] == MUSDC and pair["m_debt"] == MWETH
+    # 取る担保（ボーナス込み）は split() のあとの現金（1.208356 USDC）を超えない
+    assert 0 < pair["repay_usd"] * INC / 1e18 <= 1.208356
+    assert pair["cash_now"] == 10309 and pair["cash_capped"] is True
+    # 分配口の市場が対象に無ければ組は無い
+    assert u.pick_pair(positions(), 5 * 10 ** 17, INC, only={MCBBTC}) is None
+
+
+def patch_step(monkeypatch, pos, split_ms={MUSDC}, profit=48857000000000, sims=None):
+    monkeypatch.setattr(u, "rpc", lambda method, params, timeout=20: {"eth_blockNumber": hex(71761495), "eth_gasPrice": hex(6 * 10 ** 6)}[method])
+    monkeypatch.setattr(u, "load_markets", lambda state, now: state.update(
+        markets={MUSDC: u.USDC.lower(), MWETH: u.WETH.lower()}, cf=5 * 10 ** 17, inc=INC, oracle="0x" + "0a" * 20))
+    monkeypatch.setattr(u, "scan", lambda state, head, res: [])
+    monkeypatch.setattr(u, "shortfalls", lambda state: [(BORROWER, 3 * 10 ** 17)])
+    monkeypatch.setattr(u, "eth_price", lambda state: 3000.0)
+    monkeypatch.setattr(u, "split_cash", lambda state, res: set(split_ms))
+    monkeypatch.setattr(u, "positions_of", lambda state, b: pos)
+
+    def fake_sim(state, borrower, pair, now, deadline, reverts):
+        if sims is not None:
+            sims.append(pair)
+        return {"src": 0, "route": [(POOL, 0, u.WETH)], "repay": pair["repay"], "profit": profit, "data": b"\x00"}
+
+    monkeypatch.setattr(u, "simulate", fake_sim)
+    monkeypatch.setattr(u, "gas_of", lambda data: (700_000, "estimate"))
+
+
+def test_step_positive_once_and_no_intents(monkeypatch):
+    sims = []
+    patch_step(monkeypatch, positions(), sims=sims)
+    state = {}
+    r = u.step(state)
+    assert r["errors"] == 0, r
+    assert r["opportunities"] == 1 and r["sim_positive_step"] == 1 and r["positive"] == 1
+    # 利益 0.000048857 WETH × 3000 = 0.1466 ドル、ガス 700k × 0.006 gwei × 3000 = 0.0126 ＋ L1 0.02
+    assert abs(r["est_net_usd"] - (0.146571 - 0.0126 - 0.02)) < 1e-4
+    assert "intents" not in r                      # paper のみ
+    c = r["candidates"][0]
+    assert c["result"] == "sim_ok" and c["m_coll"] == MUSDC
+    # 契約に渡すはずの下限はガス代の 1.5 倍以上（利益は超えない）
+    assert 48857000000000 >= c["min_profit"] >= int(1.5 * (0.0126 + 0.02) / 3000 * 1e18)
+    assert sims[0]["m_coll"] == MUSDC
+    # 同じ借り手の同じ機会は数え直さない
+    r2 = u.step(state)
+    assert r2["sim_positive_step"] == 0 and r2["positive"] == 0 and r2["sim_positive_now"] == 1
+
+
+def test_step_negative_after_gas(monkeypatch):
+    patch_step(monkeypatch, positions(), profit=5 * 10 ** 12)      # 0.015 ドル < ガス代
+    r = u.step({})
+    assert r["positive"] == 0 and r["est_net_usd"] == 0 and r["fail_kind"].get("sim_negative") == 1
+
+
+def test_step_leaves_cash_rich_market_to_base(monkeypatch):
+    sims = []
+    patch_step(monkeypatch, positions(cash_after=10 ** 9, cash_now=10 ** 9 - 1), sims=sims)
+    r = u.step({})
+    assert r["left_to_base"] == 1 and r["opportunities"] == 0 and sims == []
+
+
+def test_step_no_split_cash_reads_nothing(monkeypatch):
+    patch_step(monkeypatch, positions(), split_ms=set())
+    monkeypatch.setattr(u, "positions_of", lambda state, b: (_ for _ in ()).throw(AssertionError("読まないはず")))
+    r = u.step({})
+    assert r["errors"] == 0 and r["opportunities"] == 0 and r["fail_kind"].get("no_opportunity") == 1
+
+
+def test_shortfalls_cached(monkeypatch):
+    n = []
+    monkeypatch.setattr(u, "shortfalls", lambda state: n.append(1) or [(BORROWER, 7)])
+    state = {}
+    assert u.shortfalls_cached(state, 1000) == [(BORROWER, 7)]
+    assert u.shortfalls_cached(state, 1000 + u.SHORT_TTL - 1) == [(BORROWER, 7)] and len(n) == 1
+    u.shortfalls_cached(state, 1000 + u.SHORT_TTL)
+    assert len(n) == 2

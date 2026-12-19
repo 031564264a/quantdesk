@@ -1,0 +1,41 @@
+name: fb_liq_moonwell_split_base
+author: builder/fable-5.2
+type: liquidation            # 清算（Compound v2 型）。先に手数料の分配口 split() で担保の市場に現金を入れてから、フラッシュローン＋清算＋換金
+template: none
+chain: base
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない。intents も出さない
+guarantor: atomic_revert     # 本番にするなら：split() と清算を 1 取引で行う契約（利益が minProfit 未満・換金不足・清算の失敗はリバート）。契約は未作成
+earner_evidence: >
+  Base の送り主 0x1294d0ee4a0a47b8c06e63a3aac0ce9223331376 → 契約 0xf1a0bce2e1b518a65b00371c43b90ed62061e302（関数 0x6e4ffa65）。
+  notes/ledger/base-0x1294d0ee.md（偵察役が受領書のログで確かめた。RPC の答え scout-20261219-1340-base-0x1294-receipts）。
+  証拠の取引 0x73cc1c47…（ブロック 71,761,496）：分配口 0x5e868c8c の split() で mUSDC に USDC 1.198047 を足し（足す前の現金 0.010309）、
+  Morpho の flashLoan で WETH 0.000734817 → 借り手 0x21df358f を清算 → mUSDC を換金 → WETH に替えて返す。残り WETH +0.0000488570。
+  証拠の取引 0xce5a0a41…（ブロック 71,761,540）：分配口 0x5994f9a4 で mcbBTC に 1,760 sats、USDC +0.049898。
+  同じ形の eth_call を証拠の 1 つ前のブロック（0x446fe57）で動かし、利益 0x2c6f65f6e07c（相手と同じ）が返った
+  （RPC の答え fb-20261219-1430-moonwell-split-shape、12-19 14:30:31 JST）。split() は仮の送り主からも通る（誰でも呼べる）。
+not_duplicate: >
+  fb_liq_moonwell_base は担保の市場の現金までしか取らず、現金の無い市場は塵・RedeemFailed:14 で飛ばす。
+  この単位は分配口のある市場（mUSDC・mcbBTC）で split() のあとに増える現金の分だけを扱い、今の現金で足りる借り手は扱わない（left_to_base）。
+simulates: >
+  Multicall3.tryAggregate(false, [分配口.split(), 仮の契約.liquidate(src, mDebt, mColl, borrower, repay, route, 0)]) を eth_call。
+  仮の契約は fb_liq_moonwell_base と同じ CForkLiquidator の実行後バイトコード（state override、owner は Multicall3）。
+  戻り値の利益（借入の資産）を Moonwell のオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.02 ドル）を引く。
+unverified: >
+  1 日に分配口へたまる手数料の大きさ（12-19 14:30 の時点で USDC の金庫の持分は約 6.5 USDC、cbBTC は約 1,400 sats）。
+  split() が足す割合（証拠では引き出した持分の 36% が現金になった）。額は小さい見込み。
+expectation:
+  expected: "split_cash に 2 市場が出る。たまった手数料が小さい間は dust_skipped・no_opportunity。たまると sim_positive_step が立つ（1 回 0.1 ドル前後）。"
+  good_signs:
+    - "split_cash に 0xedc817a2・0xf877acaf が出て、あとの現金が今の現金より大きい回がある"
+    - "sim_positive_step が 1 以上、earner_seen が増える"
+  bad_signs:
+    - "split_failed が毎回（分配口が止まった・呼べなくなった）"
+    - "revert_detail が RedeemFailed:14 ばかり（split() のあとの現金の読みが違う）"
+    - "left_to_base ばかり（現金が戻っていて fb_liq_moonwell_base の持ち場）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "split_cash の（あと − 今）の大きさと、fail_by_kind の dust_skipped の割合"
