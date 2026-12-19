@@ -453,3 +453,56 @@ def test_split_cash_measures_weth_market_too(monkeypatch):
     assert u.split_cash(state, res) == {MUSDC, MWETH}
     assert state["split_cash"][MWETH] == [324075877146, 13401258926110340]
     assert asked["calls"][3:] == [(MWETH, u.S_CASH), (u.SPLITTERS[MWETH], u.S_SPLIT), (MWETH, u.S_CASH)]
+
+
+def test_slow_run_defers_intent_to_the_head_of_the_next_run(monkeypatch):
+    """12-19 23:45：遅い回の依頼は送る係に届く前に 90 秒を超える（last_ok は回の始まり・成績表は 60 秒に 1 回）。
+    遅い回は候補を置くだけにし、次の回の頭で本番の契約に確かめ直して出し、その回は読みに行かずに終える。"""
+    sims = []
+    patch_step(monkeypatch, positions(), sims=sims)
+    monkeypatch.setattr(u, "FRESH_SEC", -1)                 # どの回も「遅い回」扱い
+    state = {}
+    r = u.step(state)
+    assert r["errors"] == 0 and r["positive"] == 1 and "intents" not in r and r["intent_held"] == {"next_run": 1}
+    assert r["candidates"][0]["intent_held"] == "next_run" and r["live_dry"] == {"ok": 1}
+    (p,) = state["pending"]
+    assert p["borrower"] == BORROWER and p["repay"] == sims[0]["repay"] and p["gas"] == 700_000 and BORROWER not in state["intent_sent"]
+    json.dumps(state)                                       # 置いた候補は state.json に書ける形
+    # 次の回：頭で確かめ直して依頼を出す。借り手の読み（scan）には行かない
+    monkeypatch.setattr(u, "FRESH_SEC", 10)
+    monkeypatch.setattr(u, "scan", lambda state, head, res: (_ for _ in ()).throw(AssertionError("読みに行った")))
+    r2 = u.step(state)
+    assert r2["errors"] == 0 and r2["fast_path"] == 1 and r2["positive"] == 0 and r2["sim_positive_step"] == 0
+    (it,) = r2["intents"]
+    sp, src_, md, mc, bw, repay, route, minp = decode(
+        ["address", "uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], bytes.fromhex(it["data"][2:])[4:])
+    assert bytes.fromhex(it["data"][2:])[:4] == u.S_LAS and sp.lower() == u.SPLITTERS[MUSDC] and bw.lower() == BORROWER
+    assert repay == sims[0]["repay"] and [h[0].lower() for h in route] == [POOL.lower()]
+    c = r2["candidates"][0]
+    assert c["result"] == "fast_recheck" and c["intent"] == 1 and minp == c["min_profit"]
+    assert 48857000000000 >= minp >= int(1.5 * (0.0126 + 0.02) / 3000 * 1e18) and "intent_held" not in r2
+    assert "pending" not in state and state["intent_sent"][BORROWER][0].endswith("|0|1") and r2["sec"] < u.FRESH_END_SEC
+    # その次の（遅い）回：同じ形は出し直さない・置き直さない
+    monkeypatch.setattr(u, "FRESH_SEC", -1)
+    monkeypatch.setattr(u, "scan", lambda state, head, res: [])
+    r3 = u.step(state)
+    assert "intents" not in r3 and r3["intent_held"] == {"repeat": 1} and not state.get("pending")
+
+
+def test_fast_recheck_failure_falls_back_to_the_normal_run(monkeypatch):
+    patch_step(monkeypatch, positions())
+    monkeypatch.setattr(u, "FRESH_SEC", -1)
+    state = {}
+    u.step(state)
+    assert len(state["pending"]) == 1
+    # 確かめ直しが本番の契約で通らない（先に取られた・状況が変わった）→ 依頼は出さず、ふつうの回を続ける
+    patch_step(monkeypatch, positions(), live_ok=False)
+    r = u.step(state)
+    assert "intents" not in r and r["fast_path"] == 1 and r["fast_candidates"][0]["intent_held"] == "live_dry"
+    assert r["live_dry"] == {"SplitFailed": 2} and r["intent_held"] == {"live_dry": 2} and "head" in r and not state.get("pending")
+    # 古すぎる候補は確かめ直さずに捨てる
+    patch_step(monkeypatch, positions())
+    monkeypatch.setattr(u, "FRESH_SEC", 10)
+    state["pending"] = [{"t": 0, "borrower": BORROWER}]
+    r = u.step(state)
+    assert "fast_path" not in r and r["errors"] == 0

@@ -116,6 +116,13 @@ L1_FEE_USD = 0.02         # L1 に載せる分（liq_morpho_base と同じ見積
 # 受け取りが超えるときだけ送る。試算の利益が「L2 のガス代（L1 の見積もりを除く）のこの倍数」に届かない小口は、依頼を出さず intent_held に数えるだけ
 INTENT_MARGIN = 2.5
 INTENT_REPEAT_SEC = 600   # 同じ借り手・同じ形の依頼を出し直すまで（状況が変わればすぐ出す）
+# 12-19 23:45：依頼は「速い回」でだけ出す。送る係は成績表の last_ok（＝回の始まりの時刻）から 90 秒を超えた依頼を黙って捨て、成績表のファイルは 60 秒に 1 回しか
+# 書かれない（runner/runner.py）。1 回 68〜79 秒かかるこの単位の依頼は、見える前に必ず 90 秒を超えていた（23:02 JST 版：last_ok から書き出しまで 97 秒）。
+# 遅い回で見つけたプラスは pending に置き、次の回の頭で本番の契約に確かめ直して依頼を出し、その回はそこで終える（数秒）。
+FRESH_SEC = 10            # 回の始めからこの秒数までなら、その回のうちに依頼を出してよい
+FRESH_END_SEC = 20        # 依頼を出した回は、始めからこの秒数で試算を打ち切る（20 ＋ 書き出し待ち 60 ＋ 送る係の見回り 5 ＜ 90）
+PENDING_MAX_SEC = 240     # 置いた依頼の候補を確かめ直すまでの上限（これより古ければ捨てて、ふつうの回で探し直す）
+PENDING_MAX = 3           # 送る係が 1 回に読む依頼は 3 本まで
 # 利益が残る借入の資産がこの中（換金できるお金：WETH・USDC）のときだけ依頼を出す（12-18 16:55 閉じ込めの守り）
 # 12-19 22:55 本番の契約：サーバーの送る係（live/ai_live.py）が 12-19 22:45 JST に Base にデプロイした（wiki status/ai_live.json の
 # units.fb_liq_moonwell_split_base.base ＝ deployed 0x1b00e4d8…）。プラスの候補は、本番で送るのと 1 バイトも違わない取引
@@ -353,7 +360,7 @@ def intent_for(state, borrower, pair, best, p_usd, cost, net, now):
     # 前は L1 の見積もり 0.02 ドルごと 2.5 倍にしていて、ガス後プラスの候補（利益 0.039・L2 のガス 0.0135 ドル）を止めていた
     if p_usd < INTENT_MARGIN * max(0.0, cost - L1_FEE_USD):
         return None, "margin"
-    key = "%s|%s|%s|%d|%d" % (pair["m_debt"], pair["m_coll"], best["repay"], best["src"], len(best["route"]))
+    key = intent_key(pair["m_debt"], pair["m_coll"], best["repay"], best["src"], len(best["route"]))
     sent = state.setdefault("intent_sent", {})
     last = sent.get(borrower)
     if last and last[0] == key and now - last[1] < INTENT_REPEAT_SEC:
@@ -364,6 +371,64 @@ def intent_for(state, borrower, pair, best, p_usd, cost, net, now):
     data = las_data(SPLITTERS[pair["m_coll"]], best["src"], pair["m_debt"], pair["m_coll"], borrower, best["repay"], best["route"],
                     min_profit_floor(best["profit"], p_usd, cost))
     return {"chain": CHAIN, "why": f"{borrower[:10]} 純益 {net:.4f} ドル", "data": "0x" + data.hex()}, None
+
+
+def intent_key(m_debt, m_coll, repay, src, hops):
+    return "%s|%s|%s|%d|%d" % (m_debt, m_coll, repay, src, hops)
+
+
+def fast_intents(state, res, t0):
+    """前の回（遅い回）が置いた依頼の候補を、回の頭で本番の契約に確かめ直して出す。→ 1 本でも出したら True（その回はそこで終える）。
+    確かめるのは owner → 本番の契約の eth_call 1 回（送る係が送るのと同じ取引）。ガスの数は置いたときの見積もり、ガスの値段と ETH の価格は今の値。"""
+    pend = [p for p in state.pop("pending", []) if t0 - p.get("t", 0) <= PENDING_MAX_SEC]
+    if not pend or not state.get("markets"):
+        return False
+    res["fast_path"] = len(pend)
+    gas_price = int(rpc("eth_gasPrice", []), 16)
+    eth_usd = eth_price(state)
+    ld, held, cands = res.setdefault("live_dry", {}), res.setdefault("intent_held", {}), []
+    sent = state.setdefault("intent_sent", {})
+    for p in pend[:PENDING_MAX]:
+        why = None
+        route = [tuple(h) for h in p["route"]]
+        splitter = SPLITTERS.get(p["m_coll"])
+        c = {"borrower": p["borrower"], "m_debt": p["m_debt"], "m_coll": p["m_coll"], "result": "fast_recheck", "found_block": p.get("block")}
+        cands.append(c)
+        if not splitter or str(state["markets"].get(p["m_debt"], "")).lower() not in LIVE_CASH or eth_usd <= 0:
+            why = "debt_not_cash" if eth_usd > 0 else "price"
+        else:
+            ok, out = live_dry(las_data(splitter, p["src"], p["m_debt"], p["m_coll"], p["borrower"], p["repay"], route, 1))
+            name = "ok" if ok else str(out)
+            ld[name] = ld.get(name, 0) + 1
+            c["live_dry"] = name
+            if not ok:
+                why = "live_dry"
+            else:
+                p_usd, cost, net = net_usd(out, p["debt_price"], p["gas"], gas_price, eth_usd)
+                c.update({"live_profit_usd": round(p_usd, 6), "gas_usd": round(cost, 6), "net_usd": round(net, 6)})
+                if net <= 0 or p_usd < INTENT_MARGIN * max(0.0, cost - L1_FEE_USD):
+                    why = "margin"
+                elif time.time() - t0 > FRESH_SEC:
+                    why = "slow_run"          # 確かめ直しが遅れた（中継が重い）。古い依頼は出さない
+                else:
+                    mp = min_profit_floor(out, p_usd, cost)
+                    c["min_profit"] = mp
+                    data = las_data(splitter, p["src"], p["m_debt"], p["m_coll"], p["borrower"], p["repay"], route, mp)
+                    res.setdefault("intents", []).append(
+                        {"chain": CHAIN, "why": f"{p['borrower'][:10]} 純益 {net:.4f} ドル", "data": "0x" + data.hex()})
+                    c["intent"] = 1
+                    sent[p["borrower"]] = [intent_key(p["m_debt"], p["m_coll"], p["repay"], p["src"], len(route)), int(t0)]
+        if why:
+            c["intent_held"] = why
+            held[why] = held.get(why, 0) + 1
+    if not held:
+        res.pop("intent_held", None)
+    if not res.get("intents"):
+        res["fast_candidates"] = cands[:PENDING_MAX]
+        return False
+    res.update({"candidates": cands[:PENDING_MAX], "eth_usd": round(eth_usd, 2), "gas_price_gwei": round(gas_price / 1e9, 6),
+                "sec": round(time.time() - t0, 2)})
+    return True
 
 
 def usd(amount, price):
@@ -773,6 +838,8 @@ def _step(state, res):
         fail(res, "market_config_bad", "Comptroller の市場が読めない・一致しない")
         res["errors"] += 1
         return
+    if fast_intents(state, res, t0):
+        return              # 依頼を出した回は読みに行かない（回を数秒で終えて、依頼が新しいうちに送る係に見せる）
     known_before = set(state.get("borrowers", {}))
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, known_before, res)
@@ -882,9 +949,19 @@ def _step(state, res):
             elif it:
                 it, held = None, "live_dry"     # 本番の契約で通らない依頼は出さない（次の回にもう一度確かめる）
                 state.get("intent_sent", {}).pop(borrower, None)
+        if it and time.time() - t0 > FRESH_SEC:
+            # 遅い回の依頼は送る係に届く前に古くなる → 次の回の頭で確かめ直して出す（fast_intents）
+            pend = state.setdefault("pending", [])
+            if len(pend) < PENDING_MAX:
+                pend.append({"t": int(time.time()), "borrower": borrower, "m_debt": pair["m_debt"], "m_coll": pair["m_coll"],
+                             "repay": best["repay"], "src": best["src"], "route": [list(h) for h in best["route"]],
+                             "gas": gas, "debt_price": pair["debt_price"], "block": head})
+            it, held = None, "next_run"
+            state.get("intent_sent", {}).pop(borrower, None)
         if it:
             res.setdefault("intents", []).append(it)
             c["intent"] = 1
+            deadline = min(deadline, t0 + FRESH_END_SEC)     # 依頼を出した回は早く終える
         else:
             c["intent_held"] = held
             hk = res.setdefault("intent_held", {})
