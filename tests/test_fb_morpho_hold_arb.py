@@ -423,3 +423,21 @@ def test_log_range_refused_shrinks_chunk_and_catches_up(monkeypatch):
     tip = ch.head - u.LOG_LAG
     assert st["fwd"] == tip + 1                                   # 先頭まで追いついた
     assert r["log_chunk"] == 100 and r["log_skipped"] == st["log_skipped"] > 0
+
+
+def test_sim_budget_starts_after_reading(monkeypatch):
+    """12-19 13:50：読み（API・ログ・multicall）に STEP_BUDGET_SEC を超える時間がかかっても、1 件目は必ず試算する。"""
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    clock = {"t": 1_000_000.0}
+    inner = ch.rpc
+
+    def rpc(method, params, timeout=20):
+        clock["t"] += 30.0          # 中継の 1 呼び出しが 30 秒かかる（読みだけで上限 40 秒を超える）
+        return inner(method, params, timeout)
+
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u.time, "time", lambda: clock["t"])
+    r = u.step({})
+    assert r["read_sec"] > u.STEP_BUDGET_SEC
+    assert r["opportunities"] == 1 and "budget_cut" not in r

@@ -35,3 +35,11 @@
   Base 0x61edacb5・Optimism 0x6926b434（Exactly）は許可制（notes/fb/2026-12-18-1530-none-exactly-base.md）。残りは beefy_harvest（keeper_paper_beefy がある）。Polygon は台帳に事象が無い。
 - 偵察の 13:45 の候補（polygon 0xb21e8ec8 の 0x192b4f9e など）は受領書の答え待ちで、まねる根拠がまだ無い。
 - 既知のまま：fb_morpho_hold_robinhood は price_unreliable 4086 件（API に借入の資産のドル価格が無い。native_usd は 1554 で取れている）。資金の無いチェーンなので後回し。
+
+## 5. 追記 13:50：同じ数え方を fb_morpho_hold_arb・fb_morpho_hold_base・fb_liq_morpho_arb にも（直した）
+- 仮説：この 3 つも、読み（API・ログ・multicall）で上限 40 秒の大半を使い、試算が 1 回に 1 件しか進んでいない。
+- 測定（成績表 13:32 JST 版の latest）：fb_morpho_hold_arb は sec 50.49・candidates 1 件（試算の対象は 8 件）、fb_morpho_hold_base は sec 54.82・candidates 1 件（対象 8 件）、
+  fb_liq_morpho_arb は sec 18.45・candidates 0 件（対象 6 件）。読みだけの秒数はこれまで成績に出していなかったので、どこで時間を使っているかは未確認。
+- 直し：試算の時間を読み終わってから数える。read_sec を成績に出す（次の回に、読みが何秒かを数字で見る）。
+- 比べる指標：candidates の件数（1 → 上限の 5 まで）、read_sec、1 回の sec（40 秒＋読みの秒数まで延びる。runner はスレッドで動かすのでほかの単位は待たない）。
+- 注意：成績表の latest は前の回の値が残ることがある（fb_morpho_hold_robinhood は sec 10.8 なのに budget_cut 1）。budget_cut だけでは判断しない。

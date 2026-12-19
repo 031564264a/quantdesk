@@ -481,7 +481,6 @@ def judge_races(state, fresh, watched_before, res):
 
 def _step(state, res):
     t0 = time.time()
-    deadline = t0 + STEP_BUDGET_SEC
     head = int(rpc("eth_blockNumber", []), 16)
     watched_before = set(state.get("watch", {}))
     try:
@@ -503,6 +502,9 @@ def _step(state, res):
     liq.sort(key=lambda p: -p["borrowed"] / 10 ** p["ldec"] * p["lpx"])
     todo = [p for p in liq if p["key"] not in skip][:MAX_CANDIDATES]
     cands, reverts, positive_now = [], {}, 0
+    read_sec = time.time() - t0
+    # 12-19 13:50：試算の時間は、読み終わったここから数える（前は step の始めから。読みに 40 秒近くかかる回は 1 件しか試算できなかった）
+    deadline = time.time() + STEP_BUDGET_SEC
     for p in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1
@@ -572,7 +574,7 @@ def _step(state, res):
         "earner_seen": sum(by.get(e, 0) for e in EARNERS),
         "sim_positive_now": positive_now, "open_episodes": len(eps),
         "candidates": cands[:5], "revert_detail": reverts,
-        "native_usd": round(native_usd, 2), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
+        "native_usd": round(native_usd, 2), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2), "read_sec": round(read_sec, 2),
     })
 
 

@@ -406,3 +406,21 @@ def test_sale_below_repay_plus_gas_is_not_counted(monkeypatch):
     c = r["candidates"][0]
     assert c["result"] == "sell_short" and c["net_atomic_usd"] < 0 < c["hold_usd"]
     assert r["mark"].startswith("atomic_sell")
+
+
+def test_sim_budget_starts_after_reading(monkeypatch):
+    """12-19 13:50：読み（API・ログ・multicall）に STEP_BUDGET_SEC を超える時間がかかっても、1 件目は必ず試算する。"""
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    clock = {"t": 1_000_000.0}
+    inner = ch.rpc
+
+    def rpc(method, params, timeout=20):
+        clock["t"] += 30.0          # 中継の 1 呼び出しが 30 秒かかる（読みだけで上限 40 秒を超える）
+        return inner(method, params, timeout)
+
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u.time, "time", lambda: clock["t"])
+    r = u.step({})
+    assert r["read_sec"] > u.STEP_BUDGET_SEC
+    assert r["opportunities"] == 1 and "budget_cut" not in r
