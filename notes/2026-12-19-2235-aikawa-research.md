@@ -23,3 +23,9 @@
 - 直し：ledger_text が candcheck の表の「答え待ち」の行だけを読み飛ばす（ほかの表の扱いは変えない）。テスト tests/test_scout_batch_hits.py を 1 本足した。
 - 測定（全期間の当たり 75,006 件・同じ wiki）：前＝表を置いたままだと深掘り候補 0 組（14 組が台帳にあり）。後＝表を置いたままで深掘り候補 15 組（表を外したときの 14 組と、19:45 の表で答え待ちのままだった bsc 0x00f7e25d→0x86d5db2a 5 回・1.61 ドル。受領書の成功した答えが無いので scout-20261219-2250-cand-bsc で 5 件を頼み直した）。比べた指標：scout_batch_hits.py の「深掘り候補」の組数。
 - やり直しの対象（中継につながらなかった取引。tools/scout_batch_retry.py --dry）は全チェーンで 19,325 件。答え係は 1 回 780 秒なので一度には出さず、候補の組だけを頼む（今回は bsc の 5 件）。
+
+## 追記 22:55 JST（scout-pc、読むだけ・wiki 22:48 版）
+- 22:35・22:50 に出した依頼 12 本（71 件）の答えはまだ無い（status/rpc_answers/index.json は 22:30 JST 版・pending 0・answered_total 511）。候補 16 組と plausible 8 人は**未確認（答え待ち）**のまま。
+- 22:31 JST より後の当たり 349 件（223 組・24 チェーン。tools/scout_batch_hits.py --since-t 1797687060）：台帳にあり 124・台帳にあり（呼び出し先）77・小さい 20・確かめ済み 2・**深掘り候補 0**。まねる相手 0。
+- 調査専用の単位（research: 1。12-19 22:50 の指示）：wiki の status/runner_ds.scoreboard.json（22:44 JST 版・244 単位）に research の印がある単位は 0。サーバーがまだ新しい版で回していないので、見た単位 0・拾った候補 0。次の回に読む。
+- DefiLlama 調査：index.json は 20:15 JST のまま（Arbitrum 137/1,081 行・tvl_share_done 0.8384・候補あり 88）。last_run.txt は 22:30 JST 開始の回も 900 秒で timeout。meta が 22:36 に直し（f62f7889、P98）を入れており、直しが効いたかは 22:45 JST 開始の回の結果待ちで**未確認**。

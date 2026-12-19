@@ -1,0 +1,346 @@
+{
+ "id": "researcher-20261219-2330-relay-overhead-base",
+ "chain": "base",
+ "by": "researcher",
+ "asked": "中継の中の費用を分ける。fast_aave_small の proc_ms p50 が全 14 チェーンで 2.5〜3.1 秒（1 回の eth_call）なのに、提供元の avg_ms は約 420。eth_chainId はキャッシュ（IMMUTABLE）に当たる＝中継だけの費用、eth_blockNumber は 2 秒キャッシュ、eth_getBalance（毎回別のアドレス）は提供元まで。各 16 回（サーバーは 16 本並べて読む）",
+ "answered_at": "2026-12-19 22:47:09 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 3430.8
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521555",
+   "ms": 3476.4
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001000",
+    "latest"
+   ],
+   "result": "0x28b9e39abb839",
+   "ms": 3685.9
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 3461.0
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521555",
+   "ms": 3480.4
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001001",
+    "latest"
+   ],
+   "result": "0x12309ce54000",
+   "ms": 3714.2
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 3565.2
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521555",
+   "ms": 3557.5
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001002",
+    "latest"
+   ],
+   "result": "0x6d23ad5f8000",
+   "ms": 3892.2
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 3571.3
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521555",
+   "ms": 3713.4
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001003",
+    "latest"
+   ],
+   "result": "0x12309ce54000",
+   "ms": 4055.7
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 3651.1
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521555",
+   "ms": 3712.7
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001004",
+    "latest"
+   ],
+   "result": "0x142fabf06f56",
+   "ms": 4210.8
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 3712.1
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x452156b",
+   "ms": 4048.7
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001005",
+    "latest"
+   ],
+   "result": "0x12309ce54000",
+   "ms": 4523.4
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 4154.1
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x452156b",
+   "ms": 4170.1
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001006",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4422.9
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 4141.5
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x452156b",
+   "ms": 4146.6
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001007",
+    "latest"
+   ],
+   "result": "0x5af3107a4000",
+   "ms": 4409.5
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 4154.7
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x452156b",
+   "ms": 4126.2
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001008",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4946.7
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 4126.0
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x452156b",
+   "ms": 4184.3
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001009",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4329.4
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 4015.3
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x452156b",
+   "ms": 4013.3
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100a",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4270.0
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 3964.6
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521584",
+   "ms": 4007.4
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100b",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4325.7
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 4012.0
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521584",
+   "ms": 3902.3
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100c",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4317.2
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 3901.4
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521584",
+   "ms": 3843.1
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100d",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4172.4
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 4066.3
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521584",
+   "ms": 4037.5
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100e",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4359.2
+  },
+  {
+   "method": "eth_chainId",
+   "params": [],
+   "result": "0x2105",
+   "ms": 4209.8
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x4521584",
+   "ms": 4250.6
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100f",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 4411.6
+  }
+ ]
+}
