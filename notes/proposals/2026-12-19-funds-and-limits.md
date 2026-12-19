@@ -14,13 +14,14 @@ AI は暗号資産を動かす指示を自分では出さず、`live/limits.yaml
 
 ## 1. 資金の移動：`live/bridge_request.json` を次の中身に置き換える
 ```json
-{"id": "2026-12-19-2325-all-chains",
- "moves": [{"chain": "optimism", "amount_eth": 0.0002}, {"chain": "scroll", "amount_eth": 0.0002}, {"chain": "ink", "amount_eth": 0.0002},
-           {"chain": "mantle", "amount_eth": 0.0003}, {"chain": "avalanche", "amount_eth": 0.0003}, {"chain": "bsc", "amount_eth": 0.0002},
-           {"chain": "hyperevm", "amount_eth": 0.0003}],
- "why": "2026-12-19 23:10 オーナー指示「0x721c2C3c…a1D3 から移動させて」。Base の ETH を同じアドレスの各チェーンへ（ガス代用）"}
+{"id": "2026-12-19-2335-live-chains",
+ "moves": [{"chain": "ethereum", "amount_eth": 0.0012}, {"chain": "mantle", "amount_eth": 0.0003},
+           {"chain": "optimism", "amount_eth": 0.0001}, {"chain": "scroll", "amount_eth": 0.0001}, {"chain": "ink", "amount_eth": 0.0001}],
+ "why": "2026-12-19 23:10 オーナー指示「0x721c2C3c…a1D3 から移動させて」。Base の ETH を同じアドレスの各チェーンへ（ガス代・デプロイ費用）"}
 ```
-- 合計 0.0017 ETH。Base には 0.0015 ETH ほど残る。
+- 合計 0.0018 ETH（1 ETH ≈ 1,560 ドルで約 2.8 ドル）。Base には 0.0014 ETH ほど残る。
+- ethereum が多いのは、デプロイ 1 回が 0.43〜0.68 ドルで、今の残高 0.40 ドルでは 1 つも出せないため（auto_release の 23:30 の見積もり）。3 市場で約 1.6 ドル＋余裕。
+- avalanche・bsc・hyperevm は、上限の表に入れてから別の id で足す（今送っても使われない）。
 - 次の同期（15 分ごと）で `relay_bridge.py` が 1 回だけ実行する（受取先は同じアドレス・受け取りが送る額の 9 割未満なら送らない・停止スイッチで止まる）。結果は wiki `status/relay_bridge.txt`。
 - mantle・avalanche・bsc・hyperevm はこの回に道具に足した。Relay が対応していないチェーンは見積もりの段階で止まり、送られない。
 
