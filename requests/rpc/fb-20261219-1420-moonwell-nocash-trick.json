@@ -1,0 +1,194 @@
+{
+ "id": "fb-20261219-1420-moonwell-nocash-trick",
+ "by": "builder",
+ "why": "fb_liq_moonwell_base は担保の市場に現金が無くて RedeemFailed:14 が 1,152 回・清算できる借り手 453 人を全部飛ばしている。相手 base 0x1294d0ee（契約 0xf1a0bce2、関数 0x6e4ffa65）は同じ取引の中で Morpho の金庫（0xc1256ae5・0x543257ef）から現物を出して現金の無い市場の担保を換金できている（受領書の出入り：scout-20261218-1735-retry-base）。ログの順と 0x5e868c8c・0x3f6fedf6・0x5994f9a4 の正体を読み、誰でも呼べる道か（欠陥の悪用でないか）を確かめる。前の依頼 scout-20261218-1805・scout-20261219-1245 は中継の接続切れで全部エラーだった。あわせて mUSDC の直近約 1 日の LiquidateBorrow（件数 1 位 0x04f504f3 の取引を知る）",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x73cc1c47692c13dfee510282be9ccfc069444e42b1dc612d17e89d7b55615033"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xce5a0a4134b162795365bb498b77ef54fd90787e95164763371a27c890922f48"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3f6fedf68df6933958d8197dc857668ed300216a",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3f6fedf68df6933958d8197dc857668ed300216a",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc1256ae5ff1cf2719d4937adb3bbccab2e00a2ca",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc1256ae5ff1cf2719d4937adb3bbccab2e00a2ca",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x543257ef2161176d7c8cd90ba65c2d4caef5a796",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x543257ef2161176d7c8cd90ba65c2d4caef5a796",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x3f6fedf68df6933958d8197dc857668ed300216a",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xf1a0bce2e1b518a65b00371c43b90ed62061e302",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf877acafa28c19b96727966690b2f44d35ad5976",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf877acafa28c19b96727966690b2f44d35ad5976",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+     "fromBlock": "0x448cc78",
+     "toBlock": "0x44faa48",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ]
+    }
+   ]
+  }
+ ]
+}
