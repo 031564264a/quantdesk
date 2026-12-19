@@ -427,6 +427,8 @@ class Chain(threading.Thread):
             self.fwd = self.back = head
         if head > self.fwd:
             add(self.fwd + 1, head)
+            if MODE == "dryrun":
+                self.count_lost(self.fwd + 1, head)
             self.fwd = head
         floor = head - int(BACKFILL_SEC / self.c["block_sec"])
         for _ in range(20):
@@ -439,6 +441,26 @@ class Chain(threading.Thread):
         self.s["borrowers"] = len(self.users)
         self.s["backfill_back"] = self.back
         self.save()
+
+    # 12-20 live-ops（meta の依頼）：他人に取られた清算を、見張りにいた（読み遅れ）／借り手の表だけにいた／いなかった（母数不足）に分けて数える。
+    # 試し打ち（paper レーン）だけで数える。live レーンには読みを足さない。
+    def count_lost(self, lo, hi):
+        try:
+            logs = get_logs(self.n, self.c["pool"], T_LIQCALL, lo, hi)
+        except Exception:  # noqa: BLE001  数えられなくても本体は止めない
+            return
+        watch = set(self.watch)
+        lost = self.s.setdefault("lost_liq", {"watched": 0, "known": 0, "unknown": 0})
+        for lg in logs:
+            tp = lg.get("topics") or []
+            if len(tp) < 4:
+                continue
+            u = "0x" + tp[3][-40:].lower()
+            k = "watched" if u in watch else ("known" if u in self.users else "unknown")
+            lost[k] += 1
+            self.users.add(u)
+            if k == "watched":
+                self.s["lost_liq_last_watched"] = {"user": u, "tx": lg.get("transactionHash"), "block": lg.get("blockNumber")}
 
     # 12-18 16:00：集めた借り手とさかのぼった位置をファイルに残し、再起動しても続きから（前は再起動のたびに最初から）
     def _saved_path(self):
