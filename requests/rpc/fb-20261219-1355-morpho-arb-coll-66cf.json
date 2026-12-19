@@ -1,0 +1,65 @@
+{
+ "id": "fb-20261219-1355-morpho-arb-coll-66cf",
+ "by": "builder",
+ "why": "fb_morpho_hold_arb・fb_liq_morpho_arb でいちばん大きい清算できる借り手（0x05444b88、借金 約 13,778 ドル、清算報酬の見込み 3.34 ドル）の担保 0x66cfbd79 が Uniswap v3 で売れない（not_sellable）。何の通貨か（symbol・name・decimals・ERC4626 の asset()・totalSupply・コード）を確かめ、払い戻して売る道があるかを見る",
+ "chain": "arbitrum",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x66cfbd79257dc5217903a36293120282548e2254",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x66cfbd79257dc5217903a36293120282548e2254",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x66cfbd79257dc5217903a36293120282548e2254",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x66cfbd79257dc5217903a36293120282548e2254",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x66cfbd79257dc5217903a36293120282548e2254",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x66cfbd79257dc5217903a36293120282548e2254",
+    "latest"
+   ]
+  }
+ ]
+}

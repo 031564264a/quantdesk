@@ -487,3 +487,21 @@ def test_sim_budget_starts_after_reading(monkeypatch):
     r = u.step({})
     assert r["read_sec"] > u.STEP_BUDGET_SEC
     assert r["opportunities"] == 1 and len(ch.sim_calls) >= 1 and "budget_cut" not in r
+
+
+def test_unsellable_collateral_is_skipped_for_hours(monkeypatch):
+    """12-19 13:55：売り先の無い担保は 6 時間飛ばす（前は 15 分ごとに同じ上位だけを試算し直していた）。"""
+    ch = FakeChain()
+    ch.sellable = False
+    _patch(monkeypatch, ch)
+    clock = {"t": 2_000_000.0}
+    monkeypatch.setattr(u.time, "time", lambda: clock["t"])
+    st = {}
+    r = u.step(st)
+    assert r["fail_kind"].get("not_sellable") == 1 and r["opportunities"] == 1
+    clock["t"] += 3600            # 1 時間後：まだ飛ばす（15 分では戻らない）
+    r = u.step(st)
+    assert r["opportunities"] == 0 and r["skipped_positions"] == 1 and "not_sellable" not in r["fail_kind"]
+    clock["t"] += u.SKIP_LONG_SEC["not_sellable"]      # 6 時間たったら試算し直す
+    r = u.step(st)
+    assert r["opportunities"] == 1 and r["fail_kind"].get("not_sellable") == 1

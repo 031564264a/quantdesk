@@ -68,6 +68,9 @@ STEP_BUDGET_SEC = 40      # 試算に使う時間の上限（12-19 13:40 から�
                           # Ethereum の中継は 1 呼び出し約 5 秒・見張り 2000 件の読みで 59 秒かかり、12 回とも 1 件も試算できなかった）
 WATCH_MIN_USD = 1.0       # 借入がこれ未満（清算報酬は最大でも 15% ＝ 0.15 ドル）の借り手は見張りに入れない（読む量を減らす）
 SKIP_FAIL_SEC = 900
+# 12-19 13:55：変わりにくい理由は長く飛ばす（fb_liq_morpho_arb と同じ）。前は全部 15 分で、1 回 8 件 × 15 回 ＝ 借入の大きい順の上位 120 件
+# （売り先の無い担保・にせの巨額の市場）だけを回り続け、それより小さい借り手は 1 度も試算されなかった。
+SKIP_LONG_SEC = {"dust_skipped": 21600, "model_only": 21600, "not_sellable": 21600, "sell_short": 7200}
 GAS_FALLBACK = 250_000
 SIM_GAS = 3_000_000      # 試算 1 回のガス上限（無いと中継に断られて revert_no_data に化ける）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の送り主（eth_call の from に使うだけ）
@@ -487,11 +490,11 @@ def _step(state, res):
         potential = pl["full_repay"] * (lif_of(p["lltv"]) - 1) / 10 ** ldec * lpx
         if potential < MIN_POTENTIAL_USD:
             fail(res, "dust_skipped")
-            skip[p["key"]] = t0 + SKIP_FAIL_SEC
+            skip[p["key"]] = t0 + SKIP_LONG_SEC["dust_skipped"]
             continue
         if not funded(state, mp[0]):
             fail(res, "model_only", "残高を仮に置けない借入の資産 " + mp[0])     # 同じ取引を試算できない → 数えない
-            skip[p["key"]] = t0 + SKIP_FAIL_SEC
+            skip[p["key"]] = t0 + SKIP_LONG_SEC["model_only"]
             continue
         res["opportunities"] += 1
         c = {"user": user, "market": p["market"][:18], "loan": mp[0], "coll": mp[1], "block": head,
@@ -540,7 +543,7 @@ def _step(state, res):
         if net_atomic <= 0:
             fail(res, "not_sellable" if sold <= 0 else "sell_short")
             c["result"] = "not_sellable" if sold <= 0 else "sell_short"
-            skip[p["key"]] = t0 + SKIP_FAIL_SEC
+            skip[p["key"]] = t0 + SKIP_LONG_SEC[c["result"]]
             continue
         net = net_atomic
         if not (full and full[0] != seized):

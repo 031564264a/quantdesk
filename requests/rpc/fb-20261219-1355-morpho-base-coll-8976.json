@@ -1,0 +1,65 @@
+{
+ "id": "fb-20261219-1355-morpho-base-coll-8976",
+ "by": "builder",
+ "why": "fb_morpho_hold_base の candidates の先頭（借り手 0x176f97be、API の借金 約 7.96 億ドル・担保 0x8976b35b）がにせの巨額の市場かを確かめる（symbol・name・decimals・asset()・totalSupply・コード）。にせなら見張りから外す条件を決める",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8976b35b26c14feae130dbc0d601f3adf4e10b07",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8976b35b26c14feae130dbc0d601f3adf4e10b07",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8976b35b26c14feae130dbc0d601f3adf4e10b07",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8976b35b26c14feae130dbc0d601f3adf4e10b07",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8976b35b26c14feae130dbc0d601f3adf4e10b07",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x8976b35b26c14feae130dbc0d601f3adf4e10b07",
+    "latest"
+   ]
+  }
+ ]
+}
