@@ -1,0 +1,148 @@
+{
+ "id": "scout-20261219-1450-moonwell-splitter-state",
+ "by": "scout",
+ "why": "base 0x1294d0ee の清算は、Moonwell の手数料分配の契約（0x5e868c8c＝USDC の金庫 0xc1256ae5、0x5994f9a4＝cbBTC の金庫 0x543257ef）の split()（0xf7654176）で現金の無い市場に準備金を足してから担保を換金していた（受領書 scout-20261219-1340-base-0x1294-receipts）。1 回に足せる現金の大きさ（＝この道で取れる清算の上限）を知るため、今の分配契約の持分・引き出せる額・市場の現金・分け方（splitA・splitB）・向き先を読む",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc1256ae5ff1cf2719d4937adb3bbccab2e00a2ca",
+     "data": "0xce96cb770000000000000000000000005e868c8c6fd597f436fbe60f1ebd5a3a07b3c320"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc1256ae5ff1cf2719d4937adb3bbccab2e00a2ca",
+     "data": "0x70a082310000000000000000000000005e868c8c6fd597f436fbe60f1ebd5a3a07b3c320"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",
+     "data": "0xffab0f4a"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",
+     "data": "0x562a94ae"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",
+     "data": "0xc3b6f939"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",
+     "data": "0xf83ebfec"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x543257ef2161176d7c8cd90ba65c2d4caef5a796",
+     "data": "0xce96cb770000000000000000000000005994f9a49e9a5203a63dab2d4a7893f7fe9510ec"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x543257ef2161176d7c8cd90ba65c2d4caef5a796",
+     "data": "0x70a082310000000000000000000000005994f9a49e9a5203a63dab2d4a7893f7fe9510ec"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf877acafa28c19b96727966690b2f44d35ad5976",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",
+     "data": "0xffab0f4a"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",
+     "data": "0x562a94ae"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",
+     "data": "0xc3b6f939"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",
+     "data": "0xf83ebfec"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
