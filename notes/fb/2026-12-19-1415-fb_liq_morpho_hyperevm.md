@@ -41,3 +41,8 @@ morpho_auto_hyperevm_0x68e37d、12-19 14:01 JST 版。サーバーの u_liq_miss
   1.0182・145.35 WHYPE（9,593 ドル）、1.0173・23.93 WHYPE。HYPE は約 66 ドル。
 - 結論：見張りの入口は動く。HYPE があと約 1% 下がると 27.7 万ドルの借り手が清算できる状態になる（清算報酬の率は LLTV 86% で約 4.4%）。
   担保 0xfD739d4e を相手のプールと同じ取引所で WHYPE に売れるかが次の数字（成績表の candidates の result：sim_ok か no_route・sim_revert_swap）。
+
+## 追記 14:23 JST：市場の大きさ（サーバーの u_liq_missed、wiki status/runner.scoreboard.json 14:01 JST 版の summary_24h）
+- 測定：morpho_auto_hyperevm_0x68e37d は 24 時間で清算 7 件・**清算報酬の合計 4,621.3 ドル**（bonus_usd。オラクルの評価）。純益まで測れたのは 2 件だけ（detailed 2：+1.23・−0.22 ドル）、
+  速さは same_block 1・300 秒より後 1・未確認 5。清算者 4 人。
+- 結論：純益の測れている額は小さいが、清算報酬の合計は 1 日 4,600 ドルあり、5 件は誰がいくら残したか測れていない。この単位の成績（sim_ok の額・lost_race）が、その 5 件の代わりの測定になる。
