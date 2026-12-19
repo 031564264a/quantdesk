@@ -1,0 +1,51 @@
+{
+ "id": "fb-20261219-2350-mantle-0x813a-txs",
+ "by": "builder",
+ "why": "Mantle が本番の表に入った（12-19 23:11）。u_earner_verify が plausible とした mantle 0x813aaee4…（契約 0x75587161…、関数 0xa4fc442e・0x3620875e、流し見の純益 +251.57・+311.00・+407.92・+3.61 ドル、12-19 08:08〜10:15 JST、ブロック 104737457〜104741253）は、受領書での深掘りの依頼がまだ 1 本も無い（notes/ledger/batch-20261219-1345-hits.md で深掘り候補のまま）。4 件の受領書の出入り（片側の受け取りか・両側の売買か・フラッシュローンの有無・相手の契約）と、取引の input、契約のコードを読む。1 取引で閉じる裁定・清算でプラスが受領書で確かめられたら、次の回に写しの単位を作る。自己資金の売買なら作らない",
+ "chain": "mantle",
+ "txs": [
+  "0xb12845b5680b9aafd50f6af86ee1aed9eb671e2bd9c2b8e49912529b3cd46225",
+  "0x4245bbb9c267b39bf052de9446a9bd4a8388cb5308ae0cb7cafa5d60b2c4139e",
+  "0x1db229095d5d95f6360763406b5561e1eb17e2902943c4f3595c9b0ed8259e3b",
+  "0x88acf1da7346b1dee0aec5c21a76ec4394065dcc8513e0a12ad1cf7eaad852f2"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xb12845b5680b9aafd50f6af86ee1aed9eb671e2bd9c2b8e49912529b3cd46225"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x4245bbb9c267b39bf052de9446a9bd4a8388cb5308ae0cb7cafa5d60b2c4139e"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x1db229095d5d95f6360763406b5561e1eb17e2902943c4f3595c9b0ed8259e3b"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x88acf1da7346b1dee0aec5c21a76ec4394065dcc8513e0a12ad1cf7eaad852f2"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x1db229095d5d95f6360763406b5561e1eb17e2902943c4f3595c9b0ed8259e3b"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x755871615174d7bfd52f7ad24cc8852c3ac66064",
+    "latest"
+   ]
+  }
+ ]
+}
