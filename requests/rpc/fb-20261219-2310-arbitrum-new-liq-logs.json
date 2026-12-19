@@ -1,0 +1,28 @@
+{
+ "id": "fb-20261219-2310-arbitrum-new-liq-logs",
+ "by": "builder",
+ "why": "台帳（wiki status/event_ledger.json 12-19 22:40 JST 版）に 24 時間で 1 件ずつ出た清算のイベント（標本なし・単位なし）の取引を探す：Arbitrum の silo_or_firm 0x027e578a・0x61c7c9ea。契約のログを last の時刻から見積もったブロックの幅（1 秒あたり 2.9〜4.3 ブロックで逆算）で読む。取引が分かったら受領書を依頼し、純益がプラスの清算者がいれば写しの単位を作る",
+ "chain": "arbitrum",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x027e578ab1886e1fdb8922be6df9cbf48e0a7ef6",
+     "fromBlock": "0x1fdda6e1",
+     "toBlock": "0x1fde7eb3"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61c7c9ea51a7a535d807692e14c0b9c84bcf52ff",
+     "fromBlock": "0x1fdd54a5",
+     "toBlock": "0x1fde473d"
+    }
+   ]
+  }
+ ]
+}

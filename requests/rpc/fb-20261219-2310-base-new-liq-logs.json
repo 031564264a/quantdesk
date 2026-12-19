@@ -1,0 +1,28 @@
+{
+ "id": "fb-20261219-2310-base-new-liq-logs",
+ "by": "builder",
+ "why": "台帳（wiki status/event_ledger.json 12-19 22:40 JST 版）に 24 時間で 1 件ずつ出た清算のイベント（標本なし・単位なし）の取引を探す：Base の compound_v2 0x63082048・euler_v2 0x859160db。契約のログを last の時刻から見積もったブロックの幅（1 秒あたり 4.45〜5.15 ブロックで逆算）で読む。取引が分かったら受領書を依頼し、純益がプラスの清算者がいれば写しの単位を作る",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6308204872bdb7432df97b04b42443c714904f3e",
+     "fromBlock": "0x44e33a3",
+     "toBlock": "0x44ebc72"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x859160db5841e5cfb8d3f144c6b3381a85a4b410",
+     "fromBlock": "0x44e9b8f",
+     "toBlock": "0x44f163e"
+    }
+   ]
+  }
+ ]
+}
