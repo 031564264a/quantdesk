@@ -1,0 +1,7 @@
+# linea 0xc5f6fe56976e0a55aed6c0e08951a8a2f8980f45（scout: u_scout_tx_earners、2026-12-20 03:02 JST 更新）
+
+- 手口：selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0xc29ec2ba2a18d7e3a88574864be3af0cacf92614）
+- 直近24時間：67 回、推定利益 293.45 ドル、平均ガス代 0.0162 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x615c05e5a2d07e04c10872ed5ce64d174e78adeae54ea5b0f3e32bd212604ef0, 0x219a16b740c09becdb2b1273dcae9bd7c6c43efece703cf404d950994c263ee8, 0x31c23b5910b29accb328840d7a74bf942190ef8b67a5c19be85c91645b499d4f, 0xfde78d8164b7b7574cfc0d87b61679e88b03989da9c1249096c61aed2dfa6626, 0xac11381a9ac633c7a1381e793ab38f3f49302dfdd65f1e78d6b09c739af4a947
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
