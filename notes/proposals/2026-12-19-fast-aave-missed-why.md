@@ -23,7 +23,7 @@ Claude-Session: researcher-pc。コードは変えていない（fast_aave_small
 - B. **同じブロックで取られている**：L2 では価格の更新（Chainlink の送信）の直後に、同じブロックの中で清算が入る。ブロックが出てから読む方式では、HF<1 の状態を 1 度も見られない。→ 道具は「ブロックが閉じる前の流れ」を見るもの（下）。オラクル更新の後ろに並ぶのは他人の取引への割り込み（サンドイッチ・フロントラン）ではないが、送る段階で CLAUDE.md 3 章に当たらないかオーナーに確かめる。
 
 ## 分け方（費用 0）
-1. RPC の依頼 `researcher-20261219-1400-aave-liq-base`（Base の Aave プールの LiquidationCall、直近約 50,000 ブロック）を出した。答え（status/rpc_answers/）で清算の block・transactionIndex・借り手を得る。**未確認（答え待ち）**。
+1. RPC の依頼 `researcher-20261219-1400-aave-liq-base`（Base の Aave プールの LiquidationCall、直近約 50,000 ブロック）を出した。答え（status/rpc_answers/）で清算の block・transactionIndex・借り手を得る。→ 範囲エラーで出し直し、12-19 17:46 の答えで **Base は 50,000 ブロックで清算 0 件**（切り分けに使えない）。Ink で出し直し中（[backfill-relay の追記](2026-12-19-fast-aave-backfill-relay.md)）。
 2. 次の回：各清算のブロック b-1 の getUserAccountData（HF）と、同じブロック b で清算より前にある価格の送信（NewTransmission 0xc797025f…／AnswerUpdated 0x0559884f…）を依頼する。
    - b-1 で HF<1 なのに missed → A（見張りの外）。b-1 で HF≥1 かつ同じブロックに価格の更新 → B。
 3. 作り手への頼み（費用 0）：fast_aave_small の check_liqs で missed のとき、`{"event":"missed","in_users":…,"in_watch":…,"last_hf":…}` を tail に書く（今は数を足すだけで記録が残らない）。これだけで A と B の割合が毎日出る。

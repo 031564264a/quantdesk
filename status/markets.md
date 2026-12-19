@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-19 18:31 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-19 18:46 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -11,7 +11,6 @@
 | aave_auto_bsc_0xcb0620 | ◎ | 0.492 | 2 | 1.64 | 1.64 | 2 | 0.5 | 0.0 | 0xb5371bbe 0x1d6f76b3 |
 | morpho_auto_hyperevm_0x68e37d | ◎ | 0.451 | 6 | 1.23 | 1.23 | 3 | 1.0 | 1.23 | 0xa3f50477 0xd7055c0f 0x86885a82 |
 | morpho_arbitrum |  | 0.129 | 2 | 2.57 | 2.57 | 2 | 0.0 | 0.0 | 0xb1c7571c 0x139a46da |
-| aave2_avalanche |  | 0.072 | 2 | 1.45 | 1.23 | 2 | 0.0 | 0.0 | 0x2512902a 0xf7f10685 |
 | morpho_base |  | 0.044 | 21 | 4.44 | 1.09 | 10 | 0.0 | 0.0 | 0x0b1fa504 0x0a10e030 0x2fb8f035 |
 | aave2_ethereum |  | 0.039 | 2 | 0.13 | 0.13 | 2 | 0.5 | 0.01 | 0x4a00d2e6 0x9c8812d8 |
 | comp2_linea_0xad7f33 |  | 0.015 | 3 | 0.3 | 0.3 | 2 | 0.0 | 0.0 | 0x2ac721a6 0x8e595231 |
@@ -32,6 +31,7 @@
 | comp2_bsc_0xde8365 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xf665790f |
 | comp2_manta_0x033f5e |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xeaae8acf |
 | comp2_base_0xedc817 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xf1a0bce2 |
+| aave2_avalanche |  | 0.0 | 1 | 0.22 | 0.22 | 1 | 0.0 | 0.0 | 0xf7f10685 |
 | euler_hyperevm_0xf9bb65 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x936a487f |
 | comp2_linea_0x9b4971 |  | 0.0 | 1 | 0.15 | 0.15 | 1 | 0.0 | 0.0 | 0x2ac721a6 |
 | comp2_arbitrum_0x5eb35d |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xf68bf16a |
@@ -41,7 +41,7 @@
 | comp2_bsc_0xd83c88 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1d6f76b3 |
 | aave_auto_abstract_0x8f16b5 |  | 0.0 | 1 | 1.32 | 1.32 | 1 | 1.0 | 1.32 | 0x56fc4f33 |
 | comet_scroll_0xb2f97c |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x23c0f31c |
-| aave_auto_celo_0x970b12 |  | 0.0 | 12 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| aave_auto_celo_0x970b12 |  | 0.0 | 15 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | aave_arbitrum |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x139a46da |
 | aave_auto_fantom_0x9fad24 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x283e9e8c |
 | aave_avalanche |  | 0.0 | 1 | 0.22 | 0.22 | 1 | 0.0 | 0.0 | 0x9b64f103 |
