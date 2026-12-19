@@ -1,0 +1,44 @@
+{
+ "id": "fb-20261220-0340-arbitrum-surge-borrow-logs",
+ "by": "builder",
+ "why": "fb_liq_surge_arb の借り手集め：Surge 型 4 プールの全イベント（清算の前後 534,600,000〜534,846,000）を読み、Borrow・Deposit・AddCollateral などの topic0 と形（indexed の数）を確かめる（前の依頼は清算より前の 30 万ブロックで 0 本だった）。あわせて、USDC.e の 2 プールの清算 2 件（呼び手 0x139a46da…381be45a）の純益を受領書で見る。",
+ "chain": "arbitrum",
+ "txs": [
+  "0xa022b6b260380ba0dfc7844228a90395f54dbf958601950b2396e96a771c31f0",
+  "0x3383822c974051e27ab6690d04b335c093bc6c530ca4cbfcc77d370401fdbac4"
+ ],
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0x027e578ab1886e1fdb8922be6df9cbf48e0a7ef6",
+      "0x61c7c9ea51a7a535d807692e14c0b9c84bcf52ff",
+      "0x2f1d464bfb0c2f1167ea887a31cc688d46eb517e",
+      "0x58863574d9bd4717867f0e1830d7364c9ff0470f"
+     ],
+     "fromBlock": "0x1fdd5940",
+     "toBlock": "0x1fe11a30"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x503a14768e23456620fb3cb61e37a36a2736cbd0",
+     "data": "0xefde4e64"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x503a14768e23456620fb3cb61e37a36a2736cbd0",
+    "latest"
+   ]
+  }
+ ]
+}

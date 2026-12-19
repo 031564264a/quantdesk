@@ -1,0 +1,60 @@
+name: fb_liq_surge_arb
+author: builder/fable-5.2
+type: liquidation            # 清算（Surge 型のプールの liquidate。オラクルなし。貸す通貨を返して担保を全部受け取り、同じ取引の中で売る）
+template: none               # 型の表に Surge 型は無い
+chain: arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約は無い
+guarantor: none              # paper のみ（本番にするときは atomic_revert：貸す通貨の残りが minProfit 未満なら取り消す契約）
+labels: {type: 清算, continuity: 毎日数件（小口）, counterpart: active, competition: いる（2 者）, capital: 不要（同じ取引の中で用立てる）}
+earner_evidence: >
+  notes/fb/2026-12-20-0030-fb_liq_surge_arb.md。数字はサーバーが中継で読んだ RPC の答え（wiki status/rpc_answers/
+  fb-20261219-2310-arbitrum-new-liq-logs のログ、fb-20261219-2345-arbitrum-silo-like-txs の取引の要約）。
+  1. 送り主 0xdda9128988bfba5fe415850e7de7902a8944d918 → 契約 0x1fa4431bc113d308bee1d46b0e98cb805fb48c13（関数 0x374f435d）。
+  証拠の取引 0x0ff4773527e0cf0104d02a44ea06c477e9a4370396ca57a868a6caf84e785802（ブロック 534651920、ガス 389,513・0.00000779 ETH）：
+  プール 0x027e578ab1886e1fdb8922be6df9cbf48e0a7ef6（Surge A9 Pool）に USDT 6.985784 を返し WETH 0.004614 を受け取り、全部売って USDT 7.181959。
+  差 0.196175 USDT（送り主 +0.186075・0x9954afb6 +0.010081・契約 +0.000019）。
+  2. 送り主 0xfe836081738af7cc0b7c7e5edc5127a3f62602e1 → 契約 0xf68bf16aa0d86b3cd2f2da17f027e32d5d320de3（関数 0xf183befe）。
+  証拠の取引 0xb506b9b33ea461332185dd9ae7b73dfe4eee4ef89ba6e03075ee23812b0aeac7（ブロック 534634767、ガス 387,545・0.00000892 ETH）：
+  プール 0x61c7c9ea51a7a535d807692e14c0b9c84bcf52ff（Surge A94 Pool）に DAI 4.587504 を返し WETH 0.003 を受け取り、全部売って DAI 4.666337。差 +0.078833 DAI。
+  イベント 0xf3fa0eae… は Liquidate(address indexed user,address indexed caller,uint256 amount,uint256 collateralReward)（実際のログ 2 本と一致）。
+  台帳（event_ledger の silo_or_firm）では Arbitrum に同じ形のプールが 4 つ、24 時間に 1 件ずつ。
+not_duplicate: >
+  Surge 型のプールを見る fb_・cx_・ds_・本番の単位は無い（プールのアドレス 4 つ・清算者の契約 0x1fa4431b はどの単位にも出てこない）。
+  fb_liq_silo1_arb は同じ topic0 だが Silo v1 の silo 0xea996128 だけを見る。
+simulates: >
+  本物のプールの liquidate(借り手, 最大) を、仮の呼び手（state override で「貸す通貨を approve して liquidate を呼び、貸す通貨と担保の残高を返す
+  手組みのコード」と貸す通貨の残高を置く）から Multicall3 経由で順に eth_call（ガス上限 900 万・1 回に 12 人まで）。通った借り手 ＝ いま清算できる。
+  残高の差 ＝ 実際に返す額と受け取る担保。担保を Uniswap v3 の QuoterV2（0x61fFE014…B21e）の eth_call で貸す通貨に替えた量（直か WETH・USDC 経由）
+  − 返す額 ＝ 利益（貸す通貨で数える。オラクルの評価では数えない）。ガス代（eth_estimateGas × gasPrice ＋ L1 0.01 ドル）を引く。
+  プラスなら、相手と同じ「元手なしの 1 取引の形」を 1 回の eth_call で通す：仮の呼び手にコードだけを置き（残高は置かない）、Uniswap v3 のプール
+  （工場 0x1F98431c…F984 の getPool）の swap で貸す通貨を先に受け取る → 呼び戻しの中で liquidate → 受け取った担保でプールに払う → 貸す通貨の残りが下限
+  （試算の利益の 98% と ガス代の 1.5 倍の大きい方）未満なら取り消す。通って、残りがガス後プラスのときだけ数える（result: atomic_ok）。換金が 2 段の組は数えない。
+unverified: >
+  読み取りの関数（LOAN_TOKEN・COLLATERAL_TOKEN・debtSharesBalanceOf・collateralBalanceOf）と Borrow(address,uint256) のログがこのプールで返るか、
+  liquidate(借り手, 最大) が「全部返す」の意味で通るか、相手の換金場所（0x641c00a8・0x31fa55e0）の種類、プール 0x2f1d464b・0x58863574 の正体
+  （RPC の依頼 fb-20261220-0012-arbitrum-surge-pools の答えで確かめる）。違えば shape_verdict・users が増えないこと・not_liquidatable の理由に出る。
+  Uniswap v3 の工場のアドレス（Arbitrum）と、プールの呼び戻しが uniswapV3SwapCallback であること（仮の呼び手は呼び手のアドレスで見分けるので名前によらない）。
+  仮の呼び手のコードは手組みの命令列で、Solidity の契約ではない（本番用の契約は paper にプラスが出てから作る）。
+expectation:
+  expected: "清算は 4 プールで 1 日 数件、1 件 0.1〜0.2 ドル（借金 5〜7 ドル・担保の値段との差 1.7〜2.8%）。清算者は 2 者。"
+  good_signs:
+    - "shape_verdict が ok：プール 4／4、users・debtors が増える（Borrow のログが読めている）、old_liqs_seen に相手の清算が出る"
+    - "top_liquidators に 0x1fa4431b・0xf68bf16a が出る（earner_seen 1 以上）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "shape_verdict が「プールが読めない」（関数の名前が違う）"
+    - "users が SEED の 2 人のまま（Borrow のイベントの形が違う）"
+    - "fund_override_failed が多い（貸す通貨の残高の slot が違う）"
+    - "not_liquidatable が「Pool: borrower not liquidatable」以外ばかり（liquidate の引数の形が違う）"
+    - "liquidatable は出るが sim_negative ばかり（担保の値段が借金より安い＝焦げ付き。得になる機会が無い）"
+    - "candidates が atomic_revert:… ばかり（1 取引の形が通らない。理由が liquidate の文なら引数の形、理由なしなら残りが下限未満）"
+    - "sim_revert_route ばかり（担保と貸す通貨の Uniswap v3 のプールが無い・2 段になる。相手の換金場所に合わせる）"
+    - "race_cum が lost_race ばかり（速さで負け）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_negative / sim_revert_swap / sim_revert_route / collateral_illiquid / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
