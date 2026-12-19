@@ -29,3 +29,14 @@
 - 22:31 JST より後の当たり 349 件（223 組・24 チェーン。tools/scout_batch_hits.py --since-t 1797687060）：台帳にあり 124・台帳にあり（呼び出し先）77・小さい 20・確かめ済み 2・**深掘り候補 0**。まねる相手 0。
 - 調査専用の単位（research: 1。12-19 22:50 の指示）：wiki の status/runner_ds.scoreboard.json（22:44 JST 版・244 単位）に research の印がある単位は 0。サーバーがまだ新しい版で回していないので、見た単位 0・拾った候補 0。次の回に読む。
 - DefiLlama 調査：index.json は 20:15 JST のまま（Arbitrum 137/1,081 行・tvl_share_done 0.8384・候補あり 88）。last_run.txt は 22:30 JST 開始の回も 900 秒で timeout。meta が 22:36 に直し（f62f7889、P98）を入れており、直しが効いたかは 22:45 JST 開始の回の結果待ちで**未確認**。
+
+## 追記 23:10 JST（scout-pc、読むだけ・wiki 23:02 版）
+- 仮説：22:35・22:50 に頼んだ 12 本（71 件）の答えの中に、受領書で受け取りが続く相手がいるか。
+- 測定：答えは 12 本とも届いた（22:45〜22:46 JST）。全期間の当たり 75,875 件（11,210 組）の深掘り候補 18 組を受領書で確かめ直し（notes/ledger/batch-20261219-2310-candcheck.md）：**まねない（両側の売買）14 組**（ethereum 0xb1c3d1d8・robinhood 0x3f5a585e・0xc6307994・0x79eb8e01・0x0000004c、linea 0xc5ad90ca、gnosis 0x17fc3813、kaia 0xf577b34e、mantle 0x12517ec7、sonic 0x06afa7ca、base 0xd985b9fe・0xd8daf12b、ethereum 0x26c8de1b、bsc 0x00f7e25d＝USDT −54〜−60 と別トークン＋）、答え待ち 4 組（base 0x1b015b35・0x8afc3a57・0xd105fbbc、bsc 0x12d83450。受領書 0〜1 件）。
+- **道具の表で「両側の売買」になるが中身が違う 1 組**：polygon 0x1458a8d2→0xcbf4cda6。受領書 3 件とも USDC.e を払って DAI を多く受け取り、差は +3.71〜+3.92 ドル（安定コイン同士）、ガス 8.5 POL。ただし 1 取引にログ 2,613 件・ガス 3,000 万で、丸めの悪用の疑いが残る → notes/ledger/polygon-0x1458a8d2.md に**保留**で書いた。gnosis 0x3617cb13→0x5302d26c は WETH→wstETH の在庫の売買でまねない。
+- plausible の答え（base 6・ethereum 18、うち not_found 5）：base 0x61040e14（関数 0x00002082）と 0x08fb3354（0x000000d5）、ethereum 0x23617e59（Universal Router 0x3593564c）・0x02912516・0xeff6cb8b・0xf007476b・0x6a000f20 は、どれも複数の送り主が 1 回ずつ呼び、送り主か契約の側で増えたものと減ったものの両方 ＝ 公開の入口の利用者・両側の売買。まねない。残る plausible で台帳に無い送り主は base 0xb8d70514→0xe4a42541 の 1 人（証拠 3 件の受領書は答え待ち）。
+- 22:48 JST より後の当たり（--since-t 1797688080）：深掘り候補 0。
+- **調査専用の単位（research: 1）**：wiki の runner_ds.scoreboard.json に 11 本（見た単位 11）。候補があったのは 3 本・拾った候補は取引 16 件・アドレス 17 個：ds_scout_cow_settlement（CoW の solver 4 人。単位の推定は 4 人とも 24 時間でマイナス −53〜−101 ドル。solver は保証金つきの係なのでまねない見込み）、ds_scout_bundler_profit（ERC-4337 のバンドラー 7 人・推定 +58〜+345 ドル/日。**読んだ数字**。もうけは native で払われるので受領書の ERC20 の差し引きには出ない）、cx_sonic_peer_router_scout（sonic 1 件）。残り 8 本は結果が空（エラーの累計：ds_scout_forensics_arbitrum 261・cx_sonic_peer_router_scout 219・ds_scout_l2_liq_comet 202・ds_xvenue_dex_dex_bsc 115・ds_scout_forensics_base 96 ほか）。受領書でプラスと確かめたもの 0（答え待ち）。
+- DefiLlama 調査：index.json が 23:04 JST に更新（meta の直し P98 が効いた）。list_rows_seen 4,362 → 4,407/5,126、候補あり 88 → 89、tvl_share_done 0.8383、今も Arbitrum。
+- 結論：この回に仕分けたのは受領書 71 件（候補 18 組・plausible 7 つの呼び出し先）＋research の単位 11 本。**まねる相手 0、保留 1（polygon 0x1458a8d2）**。次に作る上位 5 件：無し。
+- 出した依頼 5 本：scout-20261219-2310-deep-polygon-0xcbf4（txs 19・calls 33）、-cand3-base（10）、-cand3-bsc（5）、-research-ethereum（15）、-research-sonic（1）。答えは次の回に読む。
