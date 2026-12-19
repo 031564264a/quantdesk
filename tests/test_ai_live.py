@@ -171,3 +171,15 @@ def test_mantle_is_ready_for_live_but_waits_for_owner_limits():
     a = (root / "bots" / "fb_liq_aave_mantle" / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n")
     b = (root / "bots" / "fb_liq_aavefork_arb" / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n")
     assert a == b                                                                         # 確認済みの契約と同じ中身
+
+
+def test_cash_table_covers_every_reviewed_units_chain():
+    """12-19：確認済みの一覧に載せた単位のチェーンは、どれも換金できるお金の表にある（無いと全部見送りになる）。"""
+    import json as _j
+    from pathlib import Path as _P
+    from live import ai_live as al
+    root = _P(__file__).resolve().parents[1]
+    for unit in _j.loads((root / "live" / "ai_reviewed.json").read_text(encoding="utf-8")):
+        cfg = al.load_yaml_flat(root / "bots" / unit / "live" / "live.yaml")
+        for ch in cfg["chains"]:
+            assert ch in al.CASH and all(t == t.lower() and len(t) == 42 for t in al.CASH[ch]), (unit, ch)

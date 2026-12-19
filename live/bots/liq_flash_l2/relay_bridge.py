@@ -24,8 +24,10 @@ import requests
 import bot
 
 QUOTE_URL = "https://api.relay.link/quote"
-DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352, "polygon": 137}
-ETH_DEST = {"arbitrum", "optimism", "ink", "scroll"}  # 受け取りも ETH。polygon は POL（ネイティブ）で受け取る
+# 12-19：mantle（MNT で受け取る。ガス代は MNT のため）を足した。polygon と同じく、違う通貨で受け取るのでドル建てで比べる
+DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352, "polygon": 137, "mantle": 5000,
+        "avalanche": 43114, "bsc": 56, "hyperevm": 999, "ethereum": 1}   # avalanche＝AVAX・bsc＝BNB・hyperevm＝HYPE で受け取る
+ETH_DEST = {"arbitrum", "optimism", "ink", "scroll", "ethereum"}  # 受け取りも ETH。polygon は POL（ネイティブ）で受け取る
 BASE_CHAIN_ID = 8453
 NATIVE = "0x0000000000000000000000000000000000000000"
 DEFAULT_AMOUNT_ETH = 0.0008
@@ -69,7 +71,7 @@ def check_quote(q, owner, amount_wei, same_currency=True):
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in DEST:
-        raise SystemExit("使い方: relay_bridge.py <arbitrum|optimism|ink|scroll|polygon> [--amount-eth 0.0008] [--send]")
+        raise SystemExit("使い方: relay_bridge.py <arbitrum|optimism|ink|scroll|polygon|mantle|avalanche|bsc|hyperevm|ethereum> [--amount-eth 0.0008] [--send]")
     dest = sys.argv[1]
     send = "--send" in sys.argv
     amount_eth = DEFAULT_AMOUNT_ETH
@@ -97,7 +99,7 @@ def main():
     if why:
         raise SystemExit(why)
     co = q.json()["details"]["currencyOut"]
-    print(f"{dest} へ {amount / 1e18:.6f} ETH を送り、{int(co['amount']) / 1e18:.6f}（{'ETH' if dest in ETH_DEST else 'POL'}、${co.get('amountUsd')}）を受け取る見積もり（宛先 {tx['to']}）")
+    print(f"{dest} へ {amount / 1e18:.6f} ETH を送り、{int(co['amount']) / 1e18:.6f}（{'ETH' if dest in ETH_DEST else 'そのチェーンのガスの通貨'}、${co.get('amountUsd')}）を受け取る見積もり（宛先 {tx['to']}）")
     # 送る前に同じ取引を試算する（失敗するなら送らない）
     call = {"from": owner, "to": tx["to"], "value": hex(tx["value"]), "data": tx["data"]}
     bot.rpc(chain, "eth_call", [call, "latest"])

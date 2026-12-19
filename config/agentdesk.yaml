@@ -37,8 +37,8 @@ rpc:
     - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
     - {name: op_public, chains: [optimism], url: "https://optimism-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
     - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-18 05:30 Opus P65 live:polygon の断り対策
-    - {name: avax_public, chains: [avalanche], url: "https://avalanche-c-chain-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
-    - {name: bsc_public, chains: [bsc], url: "https://bsc-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
+    - {name: avax_public, chains: [avalanche], url: "https://avalanche-c-chain-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
+    - {name: bsc_public, chains: [bsc], url: "https://bsc-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
     - {name: gnosis_public, chains: [gnosis], url: "https://gnosis-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
     - {name: scroll_public, chains: [scroll], url: "https://scroll-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
     # dRPC（無料枠は eth_getLogs 100ブロックまで → paper の読み取りだけに使う）
@@ -63,8 +63,8 @@ rpc:
     - {name: linea_pub0, chains: [linea], url: "https://linea-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: linea_pub1, chains: [linea], url: "https://rpc.linea.build", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_linea, chains: [linea], url: "${DRPC_LINEA_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}
-    - {name: mantle_pub0, chains: [mantle], url: "https://mantle-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
-    - {name: mantle_pub1, chains: [mantle], url: "https://rpc.mantle.xyz", rps: 6, monthly: 30000000, lanes: [paper, research]}
+    - {name: mantle_pub0, chains: [mantle], url: "https://mantle-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
+    - {name: mantle_pub1, chains: [mantle], url: "https://rpc.mantle.xyz", rps: 6, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
     - {name: drpc_mantle, chains: [mantle], url: "${DRPC_MANTLE_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}
     - {name: metis_pub0, chains: [metis], url: "https://andromeda.metis.io/?owner=1088", rps: 6, monthly: 30000000, lanes: [paper, research]}
     - {name: metis_pub1, chains: [metis], url: "https://metis-rpc.publicnode.com", rps: 6, monthly: 30000000, lanes: [paper, research]}
@@ -116,7 +116,7 @@ rpc:
     - {name: robinhood_pub0, chains: [robinhood], url: "https://rpc.mainnet.chain.robinhood.com", rps: 2, monthly: 3000000, lanes: [paper, research]}
     # 2026-12-14 追加（HyperEVM：HyperLend の清算が 90 日でボーナス約 23.5 万ドル。公式の公開 RPC は 1 IP あたり毎分 100 件までなので rps 1）
     # 中継で eth_chainId = 0x3e7（999）が返ることを確かめてから HyperLend を markets.json に足す（notes/earners/hyperevm-0x7a0ea1f7.md）
-    - {name: hyperevm_pub0, chains: [hyperevm], url: "https://rpc.hyperliquid.xyz/evm", rps: 1, monthly: 3000000, lanes: [paper, research]}
+    - {name: hyperevm_pub0, chains: [hyperevm], url: "https://rpc.hyperliquid.xyz/evm", rps: 1, monthly: 3000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
     # 2026-12-17 21:30 Opus（P62）：hyperevm は提供元が rps 1 の 1 つだけで断り 85・空振り 312。verify_chains が確かめた pn_hyperliquid（同じ HyperEVM）を hyperevm にも使う。
     # 次の回：relay_stats の usage に hyperevm_pn1 が出て denied_by paper:hyperevm が減るか。eth_chainId が 0x3e7 でなければこの行を消す。
-    - {name: hyperevm_pn1, chains: [hyperevm], url: "https://hyperliquid-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [paper, research]}
+    - {name: hyperevm_pn1, chains: [hyperevm], url: "https://hyperliquid-rpc.publicnode.com", rps: 3, monthly: 3000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元

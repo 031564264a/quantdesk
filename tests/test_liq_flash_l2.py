@@ -94,7 +94,8 @@ def test_der_to_rs_and_recover_v():
 def test_load_limits_reads_owner_file():
     lim = bot.load_limits()
     assert lim["x_per_tx_usd"] == 0.5 and lim["n_daily_loss_usd"] == 2
-    assert lim["max_gas_gwei"]["polygon"] == 500 and lim["max_gas_gwei"]["ethereum"] == 0
+    # 12-19：ethereum の値はオーナーが変える（23:11 に 0 → 0.3）。値そのものは決め打ちしない
+    assert lim["max_gas_gwei"]["polygon"] == 500 and lim["max_gas_gwei"]["ethereum"] >= 0
 
 
 def test_preflight_blocks(tmp_path, monkeypatch):

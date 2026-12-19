@@ -401,7 +401,7 @@ def selector_of(abi_or_src, entry):
 # - 試しに動かせない・数えられない・知らないチェーンなら送らない（確かめられないときは送らない側に倒す）。
 NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 の traceTransfers が native の移動に使う番地
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-LLAMA_CHAIN = {"gnosis": "xdai"}
+LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
     "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
                  "0xdac17f958d2ee523a2206206994597c13d831ec7": "usd", "0x6b175474e89094c44da98b954eedeac495271d0f": "usd"},
@@ -423,6 +423,16 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # WMNT・WETH・USDC・USDT。稼ぎ手が中継に使う USDT0（0x779ded0c…）は決まりの一覧（ラップした native・WETH・USDC・USDT・DAI）に無いので入れない
     "mantle": {"0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8": "price", "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111": "price",
                "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9": "usd", "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae": "usd"},
+    # 12-19 オーナー指示「本番の契約を持って動いてる単位を全て本番に」。symbol・decimals をサーバーの RPC で確かめた
+    # （status/rpc_answers/pc-20261219-2255-cash-*.json）：avalanche＝WAVAX・WETH.e・USDC・USDt・DAI.e、bsc＝WBNB・ETH・USDC・USDT・DAI、
+    # hyperevm＝WHYPE・USDC（USDT0 は決まりの一覧に無いので入れない）
+    "avalanche": {"0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7": "price", "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab": "price",
+                  "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e": "usd", "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7": "usd",
+                  "0xd586e7f844cea2f87f50152665bcbc2c279d8d70": "usd"},
+    "bsc": {"0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c": "price", "0x2170ed0880ac9a755fd29b2688956bd959f933f8": "price",
+            "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": "usd", "0x55d398326f99059ff775485246999027b3197955": "usd",
+            "0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3": "usd"},
+    "hyperevm": {"0x5555555555555555555555555555555555555555": "price", "0xb88339cb7199b77e23db6e890353e22632ba630f": "usd"},
 }
 
 

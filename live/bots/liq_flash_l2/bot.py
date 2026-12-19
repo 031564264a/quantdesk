@@ -327,6 +327,13 @@ CASH_TOKENS = {
     "scroll": {"0x5300000000000000000000000000000000000004", "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4"},
     "gnosis": {"0xe91d153e0b41518a2ce8dd3d7944fa863463a97d", "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83"},
     "ink": {"0x4200000000000000000000000000000000000006"},
+    # 12-19：avalanche・bsc（targets.json に市場がある。上限の表に入ったら出る）。symbol をサーバーの RPC で確かめた（live/ai_live.py の CASH と同じ）
+    "avalanche": {"0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7", "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
+                  "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e", "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7",
+                  "0xd586e7f844cea2f87f50152665bcbc2c279d8d70"},
+    "bsc": {"0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c", "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+            "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d", "0x55d398326f99059ff775485246999027b3197955",
+            "0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3"},
 }
 HOP_FEES = ((500, 500), (3000, 500), (500, 3000), (3000, 3000), (100, 500), (500, 100))
 
