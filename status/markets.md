@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-19 19:01 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-19 19:16 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -15,7 +15,6 @@
 | aave2_ethereum |  | 0.039 | 2 | 0.13 | 0.13 | 2 | 0.5 | 0.01 | 0x4a00d2e6 0x9c8812d8 |
 | comp2_linea_0xad7f33 |  | 0.015 | 3 | 0.3 | 0.3 | 2 | 0.0 | 0.0 | 0x2ac721a6 0x8e595231 |
 | aave_auto_mantle_0xcfa5ae |  | 0.001 | 707 | 0.03 | 0.03 | 6 | 0.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
-| aave_optimism |  | 0.0 | 2 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x551c92e9 |
 | aave_auto_soneium_0x3c3987 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x429b6057 |
 | comp2_ethereum_0x7fcb7d |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | euler_hyperevm_0x94f5c7 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x936a487f |
@@ -38,6 +37,7 @@
 | aave_auto_optimism_0x8fd4af |  | 0.0 | 5 | 0.0 | 0.0 | 1 | None | 0.0 | 0xcfbef4eb |
 | comp2_bsc_0x27ff56 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x08707932 |
 | aave2_polygon |  | 0.0 | 1 | 79.29 | 79.29 | 1 | 0.0 | 0.0 | 0x3f4a1a5a |
+| aave_optimism |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x551c92e9 |
 | comp2_bsc_0xd83c88 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1d6f76b3 |
 | aave_auto_abstract_0x8f16b5 |  | 0.0 | 1 | 1.32 | 1.32 | 1 | 1.0 | 1.32 | 0x56fc4f33 |
 | comet_scroll_0xb2f97c |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x23c0f31c |

@@ -2,25 +2,25 @@
  "providers": [
   {
    "name": "alchemy",
-   "calls": 326,
-   "remaining": 1.0,
+   "calls": 641,
+   "remaining": 0.999,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 411.4,
+   "avg_ms": 409.4,
    "log_range": {
     "arbitrum": 10
    },
    "heads": {
-    "arbitrum": 534740300
+    "arbitrum": 534743411
    }
   },
   {
    "name": "arb_public",
-   "calls": 153,
+   "calls": 386,
    "remaining": 0.999,
    "errors": {},
-   "avg_ms": 416.9,
+   "avg_ms": 422.1,
    "log_range": {},
    "heads": {
     "arbitrum": 534737272
@@ -28,140 +28,143 @@
   },
   {
    "name": "arb_publicnode",
-   "calls": 1165,
+   "calls": 2519,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 473
+    "request_shape": 1124
    },
-   "avg_ms": 413.6,
+   "avg_ms": 420.3,
    "log_range": {},
    "heads": {
-    "arbitrum": 534740248
+    "arbitrum": 534743393
    }
   },
   {
    "name": "alchemy_eth",
-   "calls": 17,
+   "calls": 37,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 412.3,
+   "avg_ms": 418.1,
    "log_range": {},
    "heads": {
-    "ethereum": 26663673
+    "ethereum": 26663747
    }
   },
   {
    "name": "eth_public",
-   "calls": 1603,
+   "calls": 3613,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 4
+    "request_shape": 5
    },
-   "avg_ms": 410.5,
+   "avg_ms": 410.1,
    "log_range": {},
    "heads": {
-    "ethereum": 26663677
+    "ethereum": 26663753
    }
   },
   {
    "name": "alchemy_base",
-   "calls": 1022,
-   "remaining": 0.997,
+   "calls": 2034,
+   "remaining": 0.993,
    "errors": {
-    "log_range": 1
+    "log_range": 1,
+    "rate_limited": 1
    },
-   "avg_ms": 389.1,
+   "avg_ms": 395.2,
    "log_range": {
     "base": 10
    },
    "heads": {
-    "base": 72420555
+    "base": 72425152
    }
   },
   {
    "name": "base_public",
-   "calls": 1803,
+   "calls": 3524,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 425.7,
+   "errors": {
+    "request_shape": 1
+   },
+   "avg_ms": 424.1,
    "log_range": {},
    "heads": {
-    "base": 72420564
+    "base": 72425145
    }
   },
   {
    "name": "op_public",
-   "calls": 949,
+   "calls": 1826,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 367
+    "request_shape": 667
    },
-   "avg_ms": 408.4,
+   "avg_ms": 412.3,
    "log_range": {},
    "heads": {
-    "optimism": 161037854
+    "optimism": 161038314
    }
   },
   {
    "name": "polygon_public",
-   "calls": 1196,
+   "calls": 2482,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 426.3,
+   "avg_ms": 429.3,
    "log_range": {},
    "heads": {
-    "polygon": 99312644
+    "polygon": 99313252
    }
   },
   {
    "name": "avax_public",
-   "calls": 416,
+   "calls": 869,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 7,
-    "timeout": 1
+    "request_shape": 23,
+    "timeout": 2
    },
-   "avg_ms": 415.1,
+   "avg_ms": 422.6,
    "log_range": {},
    "heads": {
-    "avalanche": 103537195
+    "avalanche": 103538129
    }
   },
   {
    "name": "bsc_public",
-   "calls": 1045,
+   "calls": 2246,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 351
+    "request_shape": 926
    },
-   "avg_ms": 420.0,
+   "avg_ms": 416.6,
    "log_range": {},
    "heads": {
-    "bsc": 140237491
+    "bsc": 140239527
    }
   },
   {
    "name": "gnosis_public",
-   "calls": 805,
+   "calls": 1387,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 30
+    "request_shape": 32
    },
-   "avg_ms": 400.6,
+   "avg_ms": 415.5,
    "log_range": {},
    "heads": {
-    "gnosis": 49867688
+    "gnosis": 49867869
    }
   },
   {
    "name": "scroll_public",
-   "calls": 355,
+   "calls": 703,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 425.5,
+   "avg_ms": 425.0,
    "log_range": {},
    "heads": {
-    "scroll": 36924101
+    "scroll": 36924561
    }
   },
   {
@@ -227,10 +230,12 @@
   },
   {
    "name": "drpc_avalanche",
-   "calls": 43,
+   "calls": 45,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 421.9,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 415.1,
    "log_range": {},
    "heads": {
     "avalanche": 103537191
@@ -277,13 +282,15 @@
   },
   {
    "name": "zksync_pub0",
-   "calls": 86,
+   "calls": 230,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 655.4,
+   "errors": {
+    "timeout": 1
+   },
+   "avg_ms": 730.7,
    "log_range": {},
    "heads": {
-    "zksync": 73437557
+    "zksync": 73437819
    }
   },
   {
@@ -299,26 +306,26 @@
   },
   {
    "name": "sonic_pub0",
-   "calls": 159,
+   "calls": 331,
    "remaining": 1.0,
    "errors": {
     "request_shape": 7
    },
-   "avg_ms": 402.2,
+   "avg_ms": 399.5,
    "log_range": {},
    "heads": {
-    "sonic": 84324686
+    "sonic": 84325037
    }
   },
   {
    "name": "sonic_pub1",
-   "calls": 158,
+   "calls": 331,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 762.3,
+   "avg_ms": 761.4,
    "log_range": {},
    "heads": {
-    "sonic": 84324692
+    "sonic": 84325039
    }
   },
   {
@@ -336,24 +343,26 @@
   },
   {
    "name": "celo_pub0",
-   "calls": 175,
+   "calls": 366,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 484.6,
+   "avg_ms": 487.5,
    "log_range": {},
    "heads": {
-    "celo": 85773726
+    "celo": 85774640
    }
   },
   {
    "name": "celo_pub1",
-   "calls": 175,
+   "calls": 365,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 415.0,
+   "errors": {
+    "request_shape": 1
+   },
+   "avg_ms": 416.6,
    "log_range": {},
    "heads": {
-    "celo": 85773722
+    "celo": 85774648
    }
   },
   {
@@ -369,26 +378,26 @@
   },
   {
    "name": "linea_pub0",
-   "calls": 205,
+   "calls": 406,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 49
+    "request_shape": 128
    },
-   "avg_ms": 395.8,
+   "avg_ms": 394.0,
    "log_range": {},
    "heads": {
-    "linea": 32936460
+    "linea": 32936537
    }
   },
   {
    "name": "linea_pub1",
-   "calls": 204,
+   "calls": 406,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 431.6,
+   "avg_ms": 433.4,
    "log_range": {},
    "heads": {
-    "linea": 32936460
+    "linea": 32936538
    }
   },
   {
@@ -404,26 +413,26 @@
   },
   {
    "name": "mantle_pub0",
-   "calls": 234,
+   "calls": 493,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 1
+    "request_shape": 2
    },
-   "avg_ms": 399.4,
+   "avg_ms": 411.2,
    "log_range": {},
    "heads": {
-    "mantle": 104772087
+    "mantle": 104772538
    }
   },
   {
    "name": "mantle_pub1",
-   "calls": 234,
+   "calls": 493,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 608.2,
+   "avg_ms": 612.7,
    "log_range": {},
    "heads": {
-    "mantle": 104772080
+    "mantle": 104772546
    }
   },
   {
@@ -441,38 +450,40 @@
   },
   {
    "name": "metis_pub0",
-   "calls": 32,
+   "calls": 47,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 453.7,
+   "avg_ms": 449.1,
    "log_range": {},
    "heads": {
-    "metis": 23548703
+    "metis": 23548765
    }
   },
   {
    "name": "metis_pub1",
-   "calls": 32,
+   "calls": 45,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "request_shape": 3
    },
-   "avg_ms": 340.8,
+   "avg_ms": 371.6,
    "log_range": {},
    "heads": {
-    "metis": 23548706
+    "metis": 23548761
    }
   },
   {
    "name": "drpc_metis",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "server_error": 1
    },
-   "avg_ms": 569.0,
+   "avg_ms": 455.2,
    "log_range": {},
    "heads": {
     "metis": 23548702
@@ -480,30 +491,30 @@
   },
   {
    "name": "soneium_pub0",
-   "calls": 232,
+   "calls": 479,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 426.2,
+   "avg_ms": 426.3,
    "log_range": {
     "soneium": 1000
    },
    "heads": {
-    "soneium": 32269863
+    "soneium": 32270326
    }
   },
   {
    "name": "soneium_pub1",
-   "calls": 232,
+   "calls": 478,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 10
+    "request_shape": 26
    },
-   "avg_ms": 412.8,
+   "avg_ms": 415.1,
    "log_range": {},
    "heads": {
-    "soneium": 32269869
+    "soneium": 32270323
    }
   },
   {
@@ -521,39 +532,39 @@
   },
   {
    "name": "plasma_pub0",
-   "calls": 260,
+   "calls": 524,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 391.3,
+   "avg_ms": 380.5,
    "log_range": {},
    "heads": {
-    "plasma": 40697962
+    "plasma": 40698809
    }
   },
   {
    "name": "ink_pub0",
-   "calls": 331,
+   "calls": 762,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 688.0,
+   "avg_ms": 686.5,
    "log_range": {
     "ink": 1000
    },
    "heads": {
-    "ink": 64176056
+    "ink": 64176991
    }
   },
   {
    "name": "ink_pub1",
-   "calls": 331,
+   "calls": 761,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 412.7,
+   "avg_ms": 416.6,
    "log_range": {},
    "heads": {
-    "ink": 64176071
+    "ink": 64176991
    }
   },
   {
@@ -571,52 +582,52 @@
   },
   {
    "name": "infura_ethereum",
-   "calls": 5,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 426.0,
+   "avg_ms": 424.6,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "infura_arbitrum",
-   "calls": 50,
+   "calls": 92,
    "remaining": 0.999,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 9
    },
-   "avg_ms": 389.4,
+   "avg_ms": 387.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "infura_base",
-   "calls": 19,
-   "remaining": 1.0,
+   "calls": 49,
+   "remaining": 0.999,
    "errors": {
-    "rate_limited": 4
+    "rate_limited": 7
    },
-   "avg_ms": 323.8,
+   "avg_ms": 340.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "infura_optimism",
-   "calls": 7,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 2
    },
-   "avg_ms": 432.6,
+   "avg_ms": 419.1,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "infura_polygon",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 482.6,
+   "avg_ms": 464.0,
    "log_range": {},
    "heads": {
     "polygon": 99312073
@@ -624,23 +635,26 @@
   },
   {
    "name": "infura_avalanche",
-   "calls": 6,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 1,
+    "log_range": 1
    },
-   "avg_ms": 391.4,
-   "log_range": {},
+   "avg_ms": 401.0,
+   "log_range": {
+    "avalanche": 10000
+   },
    "heads": {}
   },
   {
    "name": "infura_bsc",
-   "calls": 74,
-   "remaining": 0.999,
+   "calls": 279,
+   "remaining": 0.997,
    "errors": {
-    "rate_limited": 6
+    "rate_limited": 10
    },
-   "avg_ms": 461.3,
+   "avg_ms": 518.7,
    "log_range": {},
    "heads": {
     "bsc": 140235596
@@ -648,65 +662,65 @@
   },
   {
    "name": "infura_linea",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 693.7,
+   "avg_ms": 478.9,
    "log_range": {},
    "heads": {
-    "linea": 32936364
+    "linea": 32936509
    }
   },
   {
    "name": "infura_scroll",
-   "calls": 8,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 304.1,
+   "avg_ms": 339.7,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "infura_zksync",
-   "calls": 7,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1
    },
-   "avg_ms": 518.2,
+   "avg_ms": 462.3,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "infura_mantle",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 663.7,
+   "avg_ms": 679.9,
    "log_range": {},
    "heads": {
-    "mantle": 104771662
+    "mantle": 104772284
    }
   },
   {
    "name": "infura_celo",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 750.7,
+   "avg_ms": 616.6,
    "log_range": {},
    "heads": {
-    "celo": 85772883
+    "celo": 85774543
    }
   },
   {
    "name": "infura_unichain",
-   "calls": 3,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1
    },
-   "avg_ms": 302.0,
+   "avg_ms": 335.3,
    "log_range": {},
    "heads": {
     "unichain": 66925335
@@ -714,10 +728,10 @@
   },
   {
    "name": "ankr_ethereum",
-   "calls": 4,
+   "calls": 9,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 423.7,
+   "avg_ms": 378.3,
    "log_range": {},
    "heads": {
     "ethereum": 26663607
@@ -725,55 +739,55 @@
   },
   {
    "name": "ankr_arbitrum",
-   "calls": 39,
+   "calls": 93,
    "remaining": 0.999,
    "errors": {},
-   "avg_ms": 411.8,
+   "avg_ms": 384.0,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_base",
-   "calls": 30,
-   "remaining": 1.0,
+   "calls": 43,
+   "remaining": 0.999,
    "errors": {},
-   "avg_ms": 434.0,
+   "avg_ms": 434.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_optimism",
-   "calls": 6,
+   "calls": 9,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 388.6,
+   "avg_ms": 396.1,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_polygon",
-   "calls": 4,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 514.8,
+   "avg_ms": 493.6,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_avalanche",
-   "calls": 4,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 398.5,
+   "avg_ms": 512.2,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_bsc",
-   "calls": 188,
-   "remaining": 0.997,
+   "calls": 361,
+   "remaining": 0.995,
    "errors": {},
-   "avg_ms": 408.9,
+   "avg_ms": 398.8,
    "log_range": {},
    "heads": {
     "bsc": 140235599
@@ -781,46 +795,46 @@
   },
   {
    "name": "ankr_gnosis",
-   "calls": 12,
+   "calls": 13,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 666.3,
+   "avg_ms": 676.0,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_scroll",
-   "calls": 7,
+   "calls": 9,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 397.5,
+   "avg_ms": 393.5,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_zksync",
-   "calls": 8,
+   "calls": 9,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 378.3,
+   "avg_ms": 370.6,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_linea",
-   "calls": 8,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 453.5,
+   "avg_ms": 414.3,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "ankr_mantle",
-   "calls": 6,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 361.6,
+   "avg_ms": 428.7,
    "log_range": {},
    "heads": {}
   },
@@ -870,21 +884,21 @@
   },
   {
    "name": "fantom_pub1",
-   "calls": 115,
+   "calls": 235,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 711.7,
+   "avg_ms": 734.8,
    "log_range": {},
    "heads": {
-    "fantom": 124464625
+    "fantom": 124464744
    }
   },
   {
    "name": "drpc_fantom",
-   "calls": 12,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 326.1,
+   "avg_ms": 334.5,
    "log_range": {},
    "heads": {
     "fantom": 124464668
@@ -892,303 +906,309 @@
   },
   {
    "name": "robinhood_pub0",
-   "calls": 369,
+   "calls": 699,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 402.2,
+   "avg_ms": 417.9,
    "log_range": {},
    "heads": {
-    "robinhood": 141836167
+    "robinhood": 141842539
    }
   },
   {
    "name": "hyperevm_pub0",
-   "calls": 27,
+   "calls": 66,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 13
+    "rate_limited": 27
    },
-   "avg_ms": 871.6,
+   "avg_ms": 796.3,
    "log_range": {},
    "heads": {
-    "hyperevm": 54307483
+    "hyperevm": 54308241
    }
   },
   {
    "name": "hyperevm_pn1",
-   "calls": 380,
+   "calls": 757,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 401.3,
+   "avg_ms": 410.1,
    "log_range": {},
    "heads": {
-    "hyperevm": 54307511
+    "hyperevm": 54308385
    }
   },
   {
    "name": "pn_arbitrum-nova",
-   "calls": 60,
+   "calls": 163,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 443.7,
+   "avg_ms": 433.4,
    "log_range": {},
    "heads": {
-    "arbitrum-nova": 85298251
+    "arbitrum-nova": 85298252
    }
   },
   {
    "name": "pn_opbnb",
-   "calls": 125,
+   "calls": 249,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 396.6,
+   "avg_ms": 415.8,
    "log_range": {},
    "heads": {
-    "opbnb": 218230093
+    "opbnb": 218232519
    }
   },
   {
    "name": "pn_fraxtal",
-   "calls": 84,
+   "calls": 178,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 401.0,
+   "avg_ms": 444.6,
    "log_range": {},
    "heads": {
-    "fraxtal": 45431687
+    "fraxtal": 45432301
    }
   },
   {
    "name": "pn_taiko",
-   "calls": 106,
+   "calls": 234,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 407.3,
+   "avg_ms": 414.0,
    "log_range": {},
    "heads": {
-    "taiko": 15514950
+    "taiko": 15515368
    }
   },
   {
    "name": "pn_berachain",
-   "calls": 22,
+   "calls": 44,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 341.1,
+   "avg_ms": 363.1,
    "log_range": {},
    "heads": {
-    "berachain": 30329488
+    "berachain": 30330295
    }
   },
   {
    "name": "pn_sei",
-   "calls": 28,
+   "calls": 46,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 14
+    "request_shape": 15
    },
-   "avg_ms": 420.4,
+   "avg_ms": 419.0,
    "log_range": {},
    "heads": {
-    "sei": 249639183
+    "sei": 249640453
    }
   },
   {
    "name": "pn_hyperliquid",
-   "calls": 8,
+   "calls": 17,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 397.9,
+   "avg_ms": 368.1,
    "log_range": {},
    "heads": {
-    "hyperliquid": 54307482
+    "hyperliquid": 54308442
    }
   },
   {
    "name": "pn_chiliz",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 712.5,
+   "avg_ms": 507.3,
    "log_range": {},
    "heads": {
-    "chiliz": 40301133
+    "chiliz": 40301631
    }
   },
   {
    "name": "pn_story",
-   "calls": 135,
+   "calls": 301,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 386.5,
+   "errors": {
+    "request_shape": 37
+   },
+   "avg_ms": 409.8,
    "log_range": {},
    "heads": {
-    "story": 25895510
+    "story": 25895847
    }
   },
   {
    "name": "pn_pulsechain",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 297.5,
+   "avg_ms": 298.6,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "alchemy_optimism",
-   "calls": 95,
+   "calls": 183,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 415.2,
+   "avg_ms": 408.8,
    "log_range": {
     "optimism": 10
    },
    "heads": {
-    "optimism": 161037837
+    "optimism": 161038310
    }
   },
   {
    "name": "alchemy_polygon",
-   "calls": 120,
+   "calls": 248,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 399.7,
+   "avg_ms": 392.7,
    "log_range": {
     "polygon": 10
    },
    "heads": {
-    "polygon": 99312605
+    "polygon": 99313187
    }
   },
   {
    "name": "alchemy_avalanche",
-   "calls": 42,
+   "calls": 87,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 416.7,
+   "avg_ms": 428.8,
    "log_range": {
     "avalanche": 10
    },
    "heads": {
-    "avalanche": 103537137
+    "avalanche": 103537927
    }
   },
   {
    "name": "alchemy_bsc",
-   "calls": 105,
+   "calls": 226,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 405.5,
+   "avg_ms": 406.0,
    "log_range": {
     "bsc": 10
    },
    "heads": {
-    "bsc": 140237480
+    "bsc": 140239477
    }
   },
   {
    "name": "alchemy_gnosis",
-   "calls": 81,
+   "calls": 139,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 355.2,
+   "avg_ms": 374.6,
    "log_range": {
     "gnosis": 10
    },
    "heads": {
-    "gnosis": 49867686
+    "gnosis": 49867867
    }
   },
   {
    "name": "alchemy_scroll",
-   "calls": 36,
+   "calls": 71,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 388.3,
+   "avg_ms": 400.9,
    "log_range": {
     "scroll": 10
    },
    "heads": {
-    "scroll": 36924057
+    "scroll": 36924552
    }
   },
   {
    "name": "alchemy_linea",
-   "calls": 21,
+   "calls": 41,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 345.6,
+   "avg_ms": 383.9,
    "log_range": {
     "linea": 10
    },
    "heads": {
-    "linea": 32936458
+    "linea": 32936524
    }
   },
   {
    "name": "alchemy_zksync",
-   "calls": 9,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 343.6,
+   "avg_ms": 408.5,
    "log_range": {
     "zksync": 10
    },
    "heads": {
-    "zksync": 73437347
+    "zksync": 73437707
    }
   },
   {
    "name": "alchemy_mantle",
-   "calls": 24,
+   "calls": 50,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 392.1,
+   "avg_ms": 367.7,
    "log_range": {
     "mantle": 10
    },
    "heads": {
-    "mantle": 104772020
+    "mantle": 104772502
    }
   },
   {
    "name": "alchemy_celo",
-   "calls": 18,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 400.6,
-   "log_range": {},
-   "heads": {
-    "celo": 85773635
-   }
-  },
-  {
-   "name": "alchemy_unichain",
-   "calls": 26,
+   "calls": 37,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 356.4,
+   "avg_ms": 396.2,
+   "log_range": {
+    "celo": 10
+   },
+   "heads": {
+    "celo": 85774636
+   }
+  },
+  {
+   "name": "alchemy_unichain",
+   "calls": 53,
+   "remaining": 1.0,
+   "errors": {
+    "log_range": 1
+   },
+   "avg_ms": 384.5,
    "log_range": {
     "unichain": 10
    },
@@ -1196,17 +1216,17 @@
   },
   {
    "name": "alchemy_sonic",
-   "calls": 16,
+   "calls": 34,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 342.1,
+   "avg_ms": 340.4,
    "log_range": {
     "sonic": 10
    },
    "heads": {
-    "sonic": 84324625
+    "sonic": 84325021
    }
   },
   {
@@ -1220,51 +1240,64 @@
   },
   {
    "name": "alchemy_ink",
-   "calls": 33,
+   "calls": 77,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 369.1,
+   "avg_ms": 418.5,
    "log_range": {
     "ink": 10
    },
    "heads": {
-    "ink": 64176075
+    "ink": 64176882
    }
   },
   {
    "name": "alchemy_soneium",
-   "calls": 24,
+   "calls": 48,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 413.9,
+   "avg_ms": 436.9,
    "log_range": {
     "soneium": 10
    },
    "heads": {
-    "soneium": 32269866
+    "soneium": 32270268
    }
   },
   {
    "name": "alchemy_worldchain",
-   "calls": 0,
+   "calls": 148,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": null,
-   "log_range": {},
-   "heads": {}
+   "errors": {
+    "log_range": 1,
+    "rate_limited": 1
+   },
+   "avg_ms": 353.1,
+   "log_range": {
+    "worldchain": 10
+   },
+   "heads": {
+    "worldchain": 39169754
+   }
   },
   {
    "name": "alchemy_berachain",
-   "calls": 22,
+   "calls": 44,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 342.8,
-   "log_range": {},
-   "heads": {}
+   "errors": {
+    "log_range": 1
+   },
+   "avg_ms": 361.0,
+   "log_range": {
+    "berachain": 10
+   },
+   "heads": {
+    "berachain": 30330297
+   }
   },
   {
    "name": "alchemy_metis",
@@ -1279,32 +1312,34 @@
   },
   {
    "name": "alchemy_abstract",
-   "calls": 34,
+   "calls": 79,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 424.4,
+   "avg_ms": 405.4,
    "log_range": {},
    "heads": {
-    "abstract": 90352202
+    "abstract": 90352222
    }
   },
   {
    "name": "alchemy_apechain",
-   "calls": 41,
+   "calls": 93,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 371.2,
+   "errors": {
+    "rate_limited": 1
+   },
+   "avg_ms": 391.6,
    "log_range": {},
    "heads": {
-    "apechain": 57754881
+    "apechain": 57755885
    }
   },
   {
    "name": "alchemy_ronin",
-   "calls": 5,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 437.6,
+   "avg_ms": 459.9,
    "log_range": {},
    "heads": {
     "ronin": 65102493
@@ -1321,64 +1356,69 @@
   },
   {
    "name": "alchemy_fraxtal",
-   "calls": 83,
+   "calls": 178,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 376.1,
+   "avg_ms": 379.6,
    "log_range": {},
    "heads": {
-    "fraxtal": 45431871
+    "fraxtal": 45432298
    }
   },
   {
    "name": "alchemy_story",
-   "calls": 134,
+   "calls": 301,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 381.5,
-   "log_range": {},
+   "errors": {
+    "log_range": 1
+   },
+   "avg_ms": 387.7,
+   "log_range": {
+    "story": 10
+   },
    "heads": {
-    "story": 25895525
+    "story": 25895905
    }
   },
   {
    "name": "alchemy_sei",
-   "calls": 28,
+   "calls": 46,
    "remaining": 1.0,
    "errors": {
-    "log_range": 1
+    "log_range": 1,
+    "rate_limited": 1
    },
-   "avg_ms": 391.3,
+   "avg_ms": 391.4,
    "log_range": {
     "sei": 10
    },
    "heads": {
-    "sei": 249639158
+    "sei": 249639700
    }
   },
   {
    "name": "alchemy_hyperevm",
-   "calls": 379,
+   "calls": 761,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 379.8,
+   "avg_ms": 387.8,
    "log_range": {
     "hyperevm": 10
    },
    "heads": {
-    "hyperevm": 54307491
+    "hyperevm": 54308468
    }
   },
   {
    "name": "alchemy_monad",
-   "calls": 22,
+   "calls": 35,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 347.3,
+   "avg_ms": 339.6,
    "log_range": {},
    "heads": {
     "monad": 132123638
@@ -1386,12 +1426,12 @@
   },
   {
    "name": "alchemy_plasma",
-   "calls": 39,
+   "calls": 64,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 399.9,
+   "avg_ms": 388.0,
    "log_range": {
     "plasma": 10
    },
@@ -1399,32 +1439,40 @@
   },
   {
    "name": "alchemy_katana",
-   "calls": 29,
+   "calls": 59,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 359.2,
-   "log_range": {},
+   "errors": {
+    "log_range": 1
+   },
+   "avg_ms": 365.8,
+   "log_range": {
+    "katana": 10
+   },
    "heads": {
-    "katana": 50931294
+    "katana": 50931944
    }
   },
   {
    "name": "alchemy_mode",
-   "calls": 43,
+   "calls": 88,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 336.0,
-   "log_range": {},
+   "errors": {
+    "log_range": 1
+   },
+   "avg_ms": 343.7,
+   "log_range": {
+    "mode": 10
+   },
    "heads": {
-    "mode": 48753055
+    "mode": 48753534
    }
   },
   {
    "name": "alchemy_cro",
-   "calls": 15,
+   "calls": 37,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 336.8,
+   "avg_ms": 382.5,
    "log_range": {},
    "heads": {
     "cro": 112842664
@@ -1432,32 +1480,34 @@
   },
   {
    "name": "alchemy_bob",
-   "calls": 31,
+   "calls": 65,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 373.4,
+   "avg_ms": 385.6,
    "log_range": {},
    "heads": {
-    "bob": 42406164
+    "bob": 42406288
    }
   },
   {
    "name": "alchemy_opbnb",
-   "calls": 125,
+   "calls": 247,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 356.6,
+   "errors": {
+    "rate_limited": 1
+   },
+   "avg_ms": 377.1,
    "log_range": {},
    "heads": {
-    "opbnb": 218230142
+    "opbnb": 218233530
    }
   },
   {
    "name": "alchemy_shape",
-   "calls": 10,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 388.3,
+   "avg_ms": 401.1,
    "log_range": {},
    "heads": {
     "shape": 37964674
@@ -1465,13 +1515,18 @@
   },
   {
    "name": "alchemy_megaeth",
-   "calls": 29,
+   "calls": 71,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 399.9,
-   "log_range": {},
+   "errors": {
+    "log_range": 1,
+    "rate_limited": 1
+   },
+   "avg_ms": 379.4,
+   "log_range": {
+    "megaeth": 10
+   },
    "heads": {
-    "megaeth": 34876973
+    "megaeth": 34878050
    }
   },
   {
@@ -1485,21 +1540,21 @@
   },
   {
    "name": "alchemy_astar",
-   "calls": 55,
+   "calls": 137,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 363.5,
+   "avg_ms": 378.5,
    "log_range": {},
    "heads": {
-    "astar": 15961989
+    "astar": 15962134
    }
   },
   {
    "name": "alchemy_boba",
-   "calls": 40,
+   "calls": 126,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 402.5,
+   "avg_ms": 415.0,
    "log_range": {},
    "heads": {
     "boba": 43334452
@@ -1516,10 +1571,10 @@
   },
   {
    "name": "ankr_arbitrum-nova",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 248.3,
+   "avg_ms": 456.8,
    "log_range": {},
    "heads": {
     "arbitrum-nova": 85298251
@@ -1536,10 +1591,10 @@
   },
   {
    "name": "ankr_taiko",
-   "calls": 3,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 327.8,
+   "avg_ms": 367.4,
    "log_range": {},
    "heads": {}
   },
@@ -1558,10 +1613,10 @@
   },
   {
    "name": "ankr_flr",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 399.8,
+   "avg_ms": 517.6,
    "log_range": {},
    "heads": {
     "flr": 77205893
@@ -1600,63 +1655,65 @@
   },
   {
    "name": "drpc_worldchain",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": null,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 411.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "drpc_berachain",
-   "calls": 22,
+   "calls": 44,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 375.2,
+   "avg_ms": 390.5,
    "log_range": {},
    "heads": {
-    "berachain": 30329513
+    "berachain": 30330010
    }
   },
   {
    "name": "drpc_arbitrum-nova",
-   "calls": 59,
+   "calls": 162,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 442.0,
+   "avg_ms": 471.2,
    "log_range": {},
    "heads": {
-    "arbitrum-nova": 85298251
+    "arbitrum-nova": 85298252
    }
   },
   {
    "name": "drpc_abstract",
-   "calls": 33,
+   "calls": 79,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 561.2,
+   "avg_ms": 575.2,
    "log_range": {},
    "heads": {
-    "abstract": 90352192
+    "abstract": 90352230
    }
   },
   {
    "name": "drpc_apechain",
-   "calls": 40,
+   "calls": 93,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 510.0,
+   "avg_ms": 544.6,
    "log_range": {},
    "heads": {
-    "apechain": 57754193
+    "apechain": 57755573
    }
   },
   {
    "name": "drpc_ronin",
-   "calls": 5,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 863.4,
+   "avg_ms": 901.1,
    "log_range": {},
    "heads": {}
   },
@@ -1671,13 +1728,13 @@
   },
   {
    "name": "drpc_fraxtal",
-   "calls": 84,
+   "calls": 178,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 426.1,
+   "avg_ms": 457.7,
    "log_range": {},
    "heads": {
-    "fraxtal": 45431878
+    "fraxtal": 45432219
    }
   },
   {
@@ -1707,45 +1764,47 @@
   },
   {
    "name": "drpc_monad",
-   "calls": 22,
+   "calls": 35,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 473.5,
+   "avg_ms": 462.7,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "drpc_katana",
-   "calls": 29,
+   "calls": 48,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 431.7,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 409.9,
    "log_range": {},
    "heads": {
-    "katana": 50931415
+    "katana": 50932331
    }
   },
   {
    "name": "drpc_taiko",
-   "calls": 106,
+   "calls": 233,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 383.5,
+   "avg_ms": 406.7,
    "log_range": {},
    "heads": {
-    "taiko": 15514938
+    "taiko": 15515242
    }
   },
   {
    "name": "drpc_mode",
-   "calls": 43,
+   "calls": 76,
    "remaining": 1.0,
    "errors": {
-    "server_error": 14
+    "server_error": 29
    },
-   "avg_ms": 423.6,
+   "avg_ms": 400.0,
    "log_range": {},
    "heads": {
     "mode": 48753398
@@ -1753,35 +1812,37 @@
   },
   {
    "name": "drpc_manta",
-   "calls": 32,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 367.7,
-   "log_range": {},
-   "heads": {
-    "manta": 10344982
-   }
-  },
-  {
-   "name": "drpc_kava",
-   "calls": 9,
+   "calls": 40,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 506.1,
+   "avg_ms": 362.8,
+   "log_range": {},
+   "heads": {
+    "manta": 10345074
+   }
+  },
+  {
+   "name": "drpc_kava",
+   "calls": 11,
+   "remaining": 1.0,
+   "errors": {
+    "plan_limited": 2
+   },
+   "avg_ms": 466.4,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "drpc_core",
-   "calls": 18,
+   "calls": 34,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 491.4,
+   "avg_ms": 457.8,
    "log_range": {},
    "heads": {
-    "core": 41452999
+    "core": 41453351
    }
   },
   {
@@ -1795,10 +1856,10 @@
   },
   {
    "name": "drpc_cro",
-   "calls": 18,
+   "calls": 37,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 330.3,
+   "avg_ms": 357.7,
    "log_range": {},
    "heads": {}
   },
@@ -1815,19 +1876,23 @@
   },
   {
    "name": "drpc_flr",
-   "calls": 33,
+   "calls": 62,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 397.8,
+   "avg_ms": 400.7,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "flr": 77206820
+   }
   },
   {
    "name": "drpc_megaeth",
-   "calls": 29,
+   "calls": 37,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 352.2,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 364.2,
    "log_range": {},
    "heads": {
     "megaeth": 34877247
@@ -1866,45 +1931,45 @@
   },
   {
    "name": "pub_ethereum_0",
-   "calls": 268,
+   "calls": 603,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 413.9,
+   "avg_ms": 404.2,
    "log_range": {
     "ethereum": 25
    },
    "heads": {
-    "ethereum": 26663677
+    "ethereum": 26663753
    }
   },
   {
    "name": "pub_ethereum_1",
-   "calls": 267,
+   "calls": 603,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 5
    },
-   "avg_ms": 671.0,
+   "avg_ms": 651.9,
    "log_range": {},
    "heads": {
-    "ethereum": 26663672
+    "ethereum": 26663753
    }
   },
   {
    "name": "pub_ethereum_2",
-   "calls": 267,
+   "calls": 603,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 420.7,
+   "avg_ms": 428.6,
    "log_range": {
     "ethereum": 25
    },
    "heads": {
-    "ethereum": 26663675
+    "ethereum": 26663753
    }
   },
   {
@@ -1946,45 +2011,45 @@
   },
   {
    "name": "pub_ethereum_7",
-   "calls": 267,
+   "calls": 602,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
     "log_range": 1
    },
-   "avg_ms": 414.5,
+   "avg_ms": 411.9,
    "log_range": {
     "ethereum": 50
    },
    "heads": {
-    "ethereum": 26663676
+    "ethereum": 26663752
    }
   },
   {
    "name": "pub_ethereum_8",
-   "calls": 94,
+   "calls": 250,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 13
+    "rate_limited": 27
    },
-   "avg_ms": 549.4,
+   "avg_ms": 533.6,
    "log_range": {},
    "heads": {
-    "ethereum": 26663669
+    "ethereum": 26663750
    }
   },
   {
    "name": "pub_ethereum_9",
-   "calls": 239,
+   "calls": 573,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 5,
-    "request_shape": 7
+    "rate_limited": 13,
+    "request_shape": 9
    },
-   "avg_ms": 399.7,
+   "avg_ms": 413.2,
    "log_range": {},
    "heads": {
-    "ethereum": 26663671
+    "ethereum": 26663749
    }
   },
   {
@@ -2000,15 +2065,15 @@
   },
   {
    "name": "pub_base_2",
-   "calls": 291,
+   "calls": 579,
    "remaining": 1.0,
    "errors": {
-    "timeout": 107
+    "timeout": 234
    },
-   "avg_ms": 437.8,
+   "avg_ms": 397.8,
    "log_range": {},
    "heads": {
-    "base": 72420431
+    "base": 72425031
    }
   },
   {
@@ -2024,178 +2089,182 @@
   },
   {
    "name": "pub_base_4",
-   "calls": 158,
+   "calls": 348,
    "remaining": 1.0,
    "errors": {
-    "server_error": 53,
-    "log_range": 1
+    "server_error": 96,
+    "log_range": 1,
+    "rate_limited": 1
    },
-   "avg_ms": 516.7,
+   "avg_ms": 584.3,
    "log_range": {
     "base": 50
    },
    "heads": {
-    "base": 72420254
+    "base": 72425070
    }
   },
   {
    "name": "pub_base_5",
-   "calls": 301,
+   "calls": 588,
    "remaining": 1.0,
    "errors": {
-    "log_range": 1
+    "log_range": 1,
+    "request_shape": 1
    },
    "avg_ms": 532.7,
    "log_range": {
     "base": 2000
    },
    "heads": {
-    "base": 72420527
+    "base": 72425155
    }
   },
   {
    "name": "pub_base_6",
-   "calls": 301,
+   "calls": 588,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1,
     "plan_limited": 3
    },
-   "avg_ms": 439.2,
+   "avg_ms": 446.5,
    "log_range": {},
    "heads": {
-    "base": 72420526
+    "base": 72425032
    }
   },
   {
    "name": "pub_base_7",
-   "calls": 236,
+   "calls": 453,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 14
+    "rate_limited": 32
    },
-   "avg_ms": 502.9,
+   "avg_ms": 503.6,
    "log_range": {},
    "heads": {
-    "base": 72420392
+    "base": 72425127
    }
   },
   {
    "name": "pub_base_8",
-   "calls": 301,
+   "calls": 588,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 962.0,
+   "errors": {
+    "request_shape": 1
+   },
+   "avg_ms": 963.0,
    "log_range": {},
    "heads": {
-    "base": 72420451
+    "base": 72425109
    }
   },
   {
    "name": "pub_base_9",
-   "calls": 71,
+   "calls": 145,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 22
+    "rate_limited": 48
    },
-   "avg_ms": 649.5,
+   "avg_ms": 660.1,
    "log_range": {},
    "heads": {
-    "base": 72420406
+    "base": 72424999
    }
   },
   {
    "name": "pub_bsc_0",
-   "calls": 35,
+   "calls": 68,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 17
+    "rate_limited": 35
    },
-   "avg_ms": 414.0,
+   "avg_ms": 387.6,
    "log_range": {},
    "heads": {
-    "bsc": 140237391
+    "bsc": 140238875
    }
   },
   {
    "name": "pub_bsc_1",
-   "calls": 35,
+   "calls": 70,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 14
+    "rate_limited": 40
    },
-   "avg_ms": 389.4,
+   "avg_ms": 373.8,
    "log_range": {},
    "heads": {
-    "bsc": 140237248
+    "bsc": 140238717
    }
   },
   {
    "name": "pub_bsc_2",
-   "calls": 35,
+   "calls": 71,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 16
+    "rate_limited": 37
    },
-   "avg_ms": 438.1,
+   "avg_ms": 420.4,
    "log_range": {},
    "heads": {
-    "bsc": 140237392
+    "bsc": 140238724
    }
   },
   {
    "name": "pub_bsc_3",
-   "calls": 35,
+   "calls": 66,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 20
+    "rate_limited": 38
    },
-   "avg_ms": 448.5,
+   "avg_ms": 418.9,
    "log_range": {},
    "heads": {
-    "bsc": 140237240
+    "bsc": 140238864
    }
   },
   {
    "name": "pub_bsc_4",
-   "calls": 181,
+   "calls": 394,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 389.6,
+   "avg_ms": 377.6,
    "log_range": {
     "bsc": 25
    },
    "heads": {
-    "bsc": 140237456
+    "bsc": 140239363
    }
   },
   {
    "name": "pub_bsc_5",
-   "calls": 34,
+   "calls": 103,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 16
+    "rate_limited": 34
    },
-   "avg_ms": 390.8,
+   "avg_ms": 372.3,
    "log_range": {},
    "heads": {
-    "bsc": 140237335
+    "bsc": 140238754
    }
   },
   {
    "name": "pub_bsc_6",
-   "calls": 35,
+   "calls": 68,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 16
+    "rate_limited": 35
    },
-   "avg_ms": 411.9,
+   "avg_ms": 414.4,
    "log_range": {},
    "heads": {
-    "bsc": 140237260
+    "bsc": 140238877
    }
   },
   {
@@ -2214,54 +2283,55 @@
   },
   {
    "name": "pub_bsc_8",
-   "calls": 35,
+   "calls": 66,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 16
+    "rate_limited": 37
    },
-   "avg_ms": 347.0,
+   "avg_ms": 364.0,
    "log_range": {},
    "heads": {
-    "bsc": 140237392
+    "bsc": 140239418
    }
   },
   {
    "name": "pub_bsc_9",
-   "calls": 34,
+   "calls": 69,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 15
+    "rate_limited": 34
    },
-   "avg_ms": 442.4,
+   "avg_ms": 414.1,
    "log_range": {},
    "heads": {
-    "bsc": 140237259
+    "bsc": 140238875
    }
   },
   {
    "name": "pub_ink_1",
-   "calls": 55,
+   "calls": 127,
    "remaining": 1.0,
    "errors": {
-    "log_range": 2
+    "log_range": 2,
+    "request_shape": 2
    },
-   "avg_ms": 811.1,
+   "avg_ms": 825.2,
    "log_range": {
     "ink": 500
    },
    "heads": {
-    "ink": 64176065
+    "ink": 64176963
    }
   },
   {
    "name": "pub_ink_2",
-   "calls": 55,
+   "calls": 127,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 405.9,
+   "avg_ms": 409.3,
    "log_range": {},
    "heads": {
-    "ink": 64176042
+    "ink": 64176981
    }
   },
   {
@@ -2279,29 +2349,29 @@
   },
   {
    "name": "pub_ink_5",
-   "calls": 45,
+   "calls": 127,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 10
    },
-   "avg_ms": 689.2,
+   "avg_ms": 648.0,
    "log_range": {},
    "heads": {
-    "ink": 64176033
+    "ink": 64176897
    }
   },
   {
    "name": "pub_ink_6",
-   "calls": 46,
+   "calls": 124,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 2
+    "rate_limited": 9
    },
-   "avg_ms": 1021.9,
+   "avg_ms": 1059.9,
    "log_range": {},
    "heads": {
-    "ink": 64176020
+    "ink": 64176968
    }
   },
   {
@@ -2346,102 +2416,106 @@
   },
   {
    "name": "pub_arbitrum_4",
-   "calls": 195,
+   "calls": 429,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "plan_limited": 2
    },
-   "avg_ms": 395.6,
+   "avg_ms": 417.2,
    "log_range": {
     "arbitrum": 50
    },
    "heads": {
-    "arbitrum": 534740275
+    "arbitrum": 534742572
    }
   },
   {
    "name": "pub_arbitrum_5",
-   "calls": 194,
+   "calls": 429,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 509.6,
+   "avg_ms": 525.4,
    "log_range": {
     "arbitrum": 2000
    },
    "heads": {
-    "arbitrum": 534740178
+    "arbitrum": 534742548
    }
   },
   {
    "name": "pub_arbitrum_6",
-   "calls": 34,
+   "calls": 69,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 27,
-    "plan_limited": 2
+    "rate_limited": 53,
+    "plan_limited": 2,
+    "timeout": 1
    },
-   "avg_ms": 808.5,
+   "avg_ms": 804.2,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "arbitrum": 534740992
+   }
   },
   {
    "name": "pub_arbitrum_7",
-   "calls": 164,
+   "calls": 330,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 13,
-    "request_shape": 48
+    "rate_limited": 37,
+    "request_shape": 77,
+    "timeout": 1
    },
-   "avg_ms": 860.4,
+   "avg_ms": 953.5,
    "log_range": {},
    "heads": {
-    "arbitrum": 534740102
+    "arbitrum": 534743171
    }
   },
   {
    "name": "pub_arbitrum_9",
-   "calls": 222,
+   "calls": 426,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 120,
-    "rate_limited": 4
+    "request_shape": 230,
+    "rate_limited": 10
    },
-   "avg_ms": 415.5,
+   "avg_ms": 405.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_monad_0",
-   "calls": 36,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 4
    },
-   "avg_ms": 397.0,
+   "avg_ms": 414.7,
    "log_range": {},
    "heads": {
-    "monad": 132126201
+    "monad": 132127768
    }
   },
   {
    "name": "pub_monad_1",
-   "calls": 36,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 627.4,
+   "avg_ms": 595.0,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_monad_2",
-   "calls": 36,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 423.2,
+   "avg_ms": 423.9,
    "log_range": {},
    "heads": {
     "monad": 132124935
@@ -2449,132 +2523,134 @@
   },
   {
    "name": "pub_monad_3",
-   "calls": 36,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 416.8,
+   "avg_ms": 414.8,
    "log_range": {},
    "heads": {
-    "monad": 132125507
+    "monad": 132128592
    }
   },
   {
    "name": "pub_monad_4",
-   "calls": 36,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 500.3,
+   "avg_ms": 512.4,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_monad_5",
-   "calls": 35,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 366.7,
+   "avg_ms": 374.7,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "monad": 132128987
+   }
   },
   {
    "name": "pub_monad_6",
-   "calls": 35,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 419.1,
+   "avg_ms": 413.7,
    "log_range": {},
    "heads": {
-    "monad": 132125003
+    "monad": 132127136
    }
   },
   {
    "name": "pub_monad_7",
-   "calls": 35,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 412.9,
+   "avg_ms": 421.4,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_monad_8",
-   "calls": 35,
+   "calls": 58,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 387.1,
+   "avg_ms": 398.0,
    "log_range": {},
    "heads": {
-    "monad": 132125473
+    "monad": 132129008
    }
   },
   {
    "name": "pub_monad_9",
-   "calls": 35,
+   "calls": 58,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 414.5,
+   "avg_ms": 423.4,
    "log_range": {},
    "heads": {
-    "monad": 132126160
+    "monad": 132127306
    }
   },
   {
    "name": "pub_optimism_0",
-   "calls": 159,
+   "calls": 305,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 3
    },
-   "avg_ms": 493.4,
+   "avg_ms": 502.5,
    "log_range": {},
    "heads": {
-    "optimism": 161037849
+    "optimism": 161038312
    }
   },
   {
    "name": "pub_optimism_1",
-   "calls": 159,
+   "calls": 305,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 5
    },
-   "avg_ms": 505.1,
+   "avg_ms": 507.3,
    "log_range": {},
    "heads": {
-    "optimism": 161037838
+    "optimism": 161038312
    }
   },
   {
    "name": "pub_optimism_2",
-   "calls": 159,
+   "calls": 305,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
     "log_range": 1
    },
-   "avg_ms": 404.1,
+   "avg_ms": 407.0,
    "log_range": {
     "optimism": 50
    },
    "heads": {
-    "optimism": 161037839
+    "optimism": 161038313
    }
   },
   {
    "name": "pub_optimism_4",
-   "calls": 159,
+   "calls": 305,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 574.6,
+   "avg_ms": 577.8,
    "log_range": {
     "optimism": 1024
    },
    "heads": {
-    "optimism": 161037836
+    "optimism": 161038313
    }
   },
   {
@@ -2590,53 +2666,53 @@
   },
   {
    "name": "pub_optimism_6",
-   "calls": 159,
+   "calls": 305,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 530.5,
+   "avg_ms": 536.1,
    "log_range": {},
    "heads": {
-    "optimism": 161037840
+    "optimism": 161038308
    }
   },
   {
    "name": "pub_optimism_7",
-   "calls": 159,
+   "calls": 305,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 10
+    "request_shape": 28
    },
-   "avg_ms": 515.4,
+   "avg_ms": 523.9,
    "log_range": {},
    "heads": {
-    "optimism": 161037843
+    "optimism": 161038290
    }
   },
   {
    "name": "pub_optimism_8",
-   "calls": 158,
+   "calls": 305,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 806.0,
+   "avg_ms": 830.8,
    "log_range": {},
    "heads": {
-    "optimism": 161037852
+    "optimism": 161038305
    }
   },
   {
    "name": "pub_optimism_9",
-   "calls": 36,
+   "calls": 73,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 29,
+    "rate_limited": 59,
     "plan_limited": 1
    },
-   "avg_ms": 850.1,
+   "avg_ms": 839.1,
    "log_range": {},
    "heads": {
-    "optimism": 161037716
+    "optimism": 161038209
    }
   },
   {
@@ -2654,92 +2730,97 @@
   },
   {
    "name": "pub_avalanche_2",
-   "calls": 69,
-   "remaining": 1.0,
-   "errors": {
-    "plan_limited": 1
-   },
-   "avg_ms": 452.2,
-   "log_range": {},
-   "heads": {
-    "avalanche": 103537149
-   }
-  },
-  {
-   "name": "pub_avalanche_3",
-   "calls": 69,
-   "remaining": 1.0,
-   "errors": {
-    "plan_limited": 2
-   },
-   "avg_ms": 597.9,
-   "log_range": {},
-   "heads": {
-    "avalanche": 103537156
-   }
-  },
-  {
-   "name": "pub_avalanche_4",
-   "calls": 69,
+   "calls": 145,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
     "log_range": 1
    },
-   "avg_ms": 547.8,
+   "avg_ms": 450.7,
    "log_range": {
     "avalanche": 100
    },
    "heads": {
-    "avalanche": 103537150
+    "avalanche": 103538106
+   }
+  },
+  {
+   "name": "pub_avalanche_3",
+   "calls": 145,
+   "remaining": 1.0,
+   "errors": {
+    "plan_limited": 3
+   },
+   "avg_ms": 615.6,
+   "log_range": {},
+   "heads": {
+    "avalanche": 103538095
+   }
+  },
+  {
+   "name": "pub_avalanche_4",
+   "calls": 145,
+   "remaining": 1.0,
+   "errors": {
+    "plan_limited": 1,
+    "log_range": 1
+   },
+   "avg_ms": 544.9,
+   "log_range": {
+    "avalanche": 100
+   },
+   "heads": {
+    "avalanche": 103538097
    }
   },
   {
    "name": "pub_avalanche_5",
-   "calls": 69,
+   "calls": 145,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2
+    "rate_limited": 5
    },
-   "avg_ms": 511.9,
+   "avg_ms": 515.3,
    "log_range": {},
    "heads": {
-    "avalanche": 103537159
+    "avalanche": 103538121
    }
   },
   {
    "name": "pub_avalanche_6",
-   "calls": 69,
+   "calls": 146,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 826.2,
+   "avg_ms": 844.6,
    "log_range": {},
    "heads": {
-    "avalanche": 103537175
+    "avalanche": 103538134
    }
   },
   {
    "name": "pub_avalanche_7",
-   "calls": 69,
+   "calls": 145,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 5
    },
-   "avg_ms": 594.5,
+   "avg_ms": 583.3,
    "log_range": {},
    "heads": {
-    "avalanche": 103537160
+    "avalanche": 103538134
    }
   },
   {
    "name": "pub_avalanche_8",
-   "calls": 69,
+   "calls": 145,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 828.6,
+   "errors": {
+    "server_error": 1
+   },
+   "avg_ms": 822.1,
    "log_range": {},
    "heads": {
-    "avalanche": 103537153
+    "avalanche": 103538114
    }
   },
   {
@@ -2755,79 +2836,83 @@
   },
   {
    "name": "pub_arc_0",
-   "calls": 13,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 345.7,
+   "avg_ms": 370.7,
    "log_range": {},
    "heads": {
-    "arc": 37162442
+    "arc": 37164321
    }
   },
   {
    "name": "pub_arc_1",
-   "calls": 13,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 403.2,
+   "avg_ms": 404.0,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "arc": 37163019
+   }
   },
   {
    "name": "pub_arc_2",
-   "calls": 13,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 474.3,
+   "avg_ms": 472.3,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "arc": 37163204
+   }
   },
   {
    "name": "pub_arc_3",
-   "calls": 13,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 646.7,
+   "avg_ms": 634.7,
    "log_range": {},
    "heads": {
-    "arc": 37162220
+    "arc": 37164069
    }
   },
   {
    "name": "pub_arc_4",
-   "calls": 13,
+   "calls": 22,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 399.2,
+   "avg_ms": 409.8,
    "log_range": {},
    "heads": {
-    "arc": 37162612
+    "arc": 37163587
    }
   },
   {
    "name": "pub_arc_5",
-   "calls": 12,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 393.3,
+   "avg_ms": 423.2,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_arc_6",
-   "calls": 12,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 386.3,
+   "avg_ms": 390.9,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_arc_7",
-   "calls": 12,
+   "calls": 22,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 392.2,
+   "avg_ms": 426.9,
    "log_range": {},
    "heads": {
     "arc": 37161719
@@ -2862,56 +2947,57 @@
   },
   {
    "name": "pub_polygon_1",
-   "calls": 200,
+   "calls": 414,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 3
    },
-   "avg_ms": 595.8,
+   "avg_ms": 582.9,
    "log_range": {},
    "heads": {
-    "polygon": 99312620
+    "polygon": 99313240
    }
   },
   {
    "name": "pub_polygon_2",
-   "calls": 190,
+   "calls": 414,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 7,
-    "plan_limited": 2
+    "rate_limited": 13,
+    "plan_limited": 2,
+    "timeout": 1
    },
-   "avg_ms": 1219.4,
+   "avg_ms": 1326.0,
    "log_range": {},
    "heads": {
-    "polygon": 99312571
+    "polygon": 99313250
    }
   },
   {
    "name": "pub_polygon_3",
-   "calls": 185,
+   "calls": 402,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 36,
-    "rate_limited": 6
+    "request_shape": 64,
+    "rate_limited": 11
    },
-   "avg_ms": 409.9,
+   "avg_ms": 418.0,
    "log_range": {},
    "heads": {
-    "polygon": 99312583
+    "polygon": 99313097
    }
   },
   {
    "name": "pub_polygon_4",
-   "calls": 43,
+   "calls": 78,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 32
+    "rate_limited": 59
    },
-   "avg_ms": 452.2,
+   "avg_ms": 455.3,
    "log_range": {},
    "heads": {
-    "polygon": 99312162
+    "polygon": 99313194
    }
   },
   {
@@ -2927,45 +3013,46 @@
   },
   {
    "name": "pub_polygon_6",
-   "calls": 144,
+   "calls": 260,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 13,
+    "rate_limited": 28,
     "timeout": 8
    },
-   "avg_ms": 553.6,
+   "avg_ms": 574.3,
    "log_range": {},
    "heads": {
-    "polygon": 99312643
+    "polygon": 99313132
    }
   },
   {
    "name": "pub_polygon_7",
-   "calls": 186,
+   "calls": 306,
    "remaining": 1.0,
    "errors": {
-    "server_error": 34
+    "server_error": 78,
+    "rate_limited": 3
    },
-   "avg_ms": 768.1,
+   "avg_ms": 709.6,
    "log_range": {},
    "heads": {
-    "polygon": 99312636
+    "polygon": 99313229
    }
   },
   {
    "name": "pub_polygon_8",
-   "calls": 199,
+   "calls": 413,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "plan_limited": 1
    },
-   "avg_ms": 571.0,
+   "avg_ms": 586.7,
    "log_range": {
     "polygon": 100
    },
    "heads": {
-    "polygon": 99312641
+    "polygon": 99313185
    }
   },
   {
@@ -3035,27 +3122,27 @@
   },
   {
    "name": "pub_anubi_0",
-   "calls": 101,
+   "calls": 183,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 1078.2,
+   "avg_ms": 1105.8,
    "log_range": {},
    "heads": {
-    "anubi": 22047687
+    "anubi": 22048546
    }
   },
   {
    "name": "pub_plasma_1",
-   "calls": 43,
+   "calls": 83,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 1
+    "rate_limited": 5
    },
-   "avg_ms": 1271.1,
+   "avg_ms": 1186.6,
    "log_range": {},
    "heads": {
-    "plasma": 40697864
+    "plasma": 40698684
    }
   },
   {
@@ -3087,45 +3174,45 @@
   },
   {
    "name": "pub_flr_0",
-   "calls": 55,
+   "calls": 104,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 500.7,
+   "avg_ms": 505.0,
    "log_range": {},
    "heads": {
-    "flr": 77206498
+    "flr": 77207217
    }
   },
   {
    "name": "pub_flr_1",
-   "calls": 55,
+   "calls": 104,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 379.7,
+   "avg_ms": 405.9,
    "log_range": {},
    "heads": {
-    "flr": 77206582
+    "flr": 77207046
    }
   },
   {
    "name": "pub_flr_2",
-   "calls": 55,
+   "calls": 104,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 414.7,
+   "avg_ms": 431.4,
    "log_range": {},
    "heads": {
-    "flr": 77206570
+    "flr": 77207335
    }
   },
   {
    "name": "pub_flr_3",
-   "calls": 19,
+   "calls": 35,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 11
+    "rate_limited": 24
    },
-   "avg_ms": 455.5,
+   "avg_ms": 456.5,
    "log_range": {},
    "heads": {
     "flr": 77206476
@@ -3133,26 +3220,27 @@
   },
   {
    "name": "pub_flr_4",
-   "calls": 54,
+   "calls": 104,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 1096.5,
+   "avg_ms": 1095.6,
    "log_range": {},
    "heads": {
-    "flr": 77206046
+    "flr": 77207362
    }
   },
   {
    "name": "pub_mantle_1",
-   "calls": 39,
+   "calls": 83,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 13
+    "request_shape": 28,
+    "rate_limited": 1
    },
-   "avg_ms": 419.2,
+   "avg_ms": 401.3,
    "log_range": {},
    "heads": {
-    "mantle": 104771924
+    "mantle": 104772384
    }
   },
   {
@@ -3168,38 +3256,40 @@
   },
   {
    "name": "pub_mantle_3",
-   "calls": 14,
+   "calls": 34,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 14
+    "rate_limited": 32
    },
-   "avg_ms": 312.5,
+   "avg_ms": 371.4,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "mantle": 104772094
+   }
   },
   {
    "name": "pub_mantle_5",
-   "calls": 39,
+   "calls": 83,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 788.2,
+   "avg_ms": 775.3,
    "log_range": {},
    "heads": {
-    "mantle": 104772052
+    "mantle": 104772541
    }
   },
   {
    "name": "pub_mantle_6",
-   "calls": 39,
+   "calls": 82,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2,
+    "rate_limited": 10,
     "plan_limited": 2
    },
-   "avg_ms": 1123.2,
+   "avg_ms": 1486.8,
    "log_range": {},
    "heads": {
-    "mantle": 104772076
+    "mantle": 104772537
    }
   },
   {
@@ -3222,65 +3312,65 @@
   },
   {
    "name": "pub_gnosis_0",
-   "calls": 135,
+   "calls": 233,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 500.5,
+   "avg_ms": 506.5,
    "log_range": {},
    "heads": {
-    "gnosis": 49867684
+    "gnosis": 49867870
    }
   },
   {
    "name": "pub_gnosis_1",
-   "calls": 135,
+   "calls": 232,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 403.8,
+   "avg_ms": 405.8,
    "log_range": {},
    "heads": {
-    "gnosis": 49867668
+    "gnosis": 49867861
    }
   },
   {
    "name": "pub_gnosis_2",
-   "calls": 135,
+   "calls": 232,
    "remaining": 1.0,
    "errors": {
     "request_shape": 1
    },
-   "avg_ms": 772.7,
+   "avg_ms": 803.5,
    "log_range": {},
    "heads": {
-    "gnosis": 49867674
+    "gnosis": 49867850
    }
   },
   {
    "name": "pub_gnosis_3",
-   "calls": 135,
+   "calls": 232,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 495.6,
+   "avg_ms": 501.6,
    "log_range": {},
    "heads": {
-    "gnosis": 49867683
+    "gnosis": 49867868
    }
   },
   {
    "name": "pub_gnosis_4",
-   "calls": 29,
+   "calls": 63,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 19
+    "rate_limited": 43
    },
-   "avg_ms": 490.8,
+   "avg_ms": 503.2,
    "log_range": {},
    "heads": {
-    "gnosis": 49867676
+    "gnosis": 49867825
    }
   },
   {
@@ -3296,26 +3386,26 @@
   },
   {
    "name": "pub_gnosis_6",
-   "calls": 135,
+   "calls": 232,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 591.9,
+   "avg_ms": 610.2,
    "log_range": {},
    "heads": {
-    "gnosis": 49867681
+    "gnosis": 49867851
    }
   },
   {
    "name": "pub_cro_0",
-   "calls": 19,
+   "calls": 42,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 462.4,
+   "avg_ms": 543.9,
    "log_range": {},
    "heads": {
-    "cro": 112844300
+    "cro": 112846273
    }
   },
   {
@@ -3331,30 +3421,30 @@
   },
   {
    "name": "pub_cro_2",
-   "calls": 30,
+   "calls": 61,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 445.1,
+   "avg_ms": 426.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_cro_3",
-   "calls": 30,
+   "calls": 61,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 451.4,
+   "avg_ms": 447.2,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_cro_4",
-   "calls": 16,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 10
+    "rate_limited": 26
    },
-   "avg_ms": 442.2,
+   "avg_ms": 478.5,
    "log_range": {},
    "heads": {
     "cro": 112844273
@@ -3362,10 +3452,10 @@
   },
   {
    "name": "pub_cro_5",
-   "calls": 24,
+   "calls": 61,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 385.7,
+   "avg_ms": 385.2,
    "log_range": {},
    "heads": {
     "cro": 112842748
@@ -3373,98 +3463,98 @@
   },
   {
    "name": "pub_cro_6",
-   "calls": 30,
+   "calls": 61,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 473.4,
+   "avg_ms": 461.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_cro_7",
-   "calls": 30,
+   "calls": 61,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 690.4,
+   "avg_ms": 677.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_cro_8",
-   "calls": 29,
+   "calls": 57,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3,
+    "rate_limited": 6,
     "plan_limited": 1
    },
-   "avg_ms": 886.3,
+   "avg_ms": 931.1,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_morph_0",
-   "calls": 44,
+   "calls": 85,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 560.8,
+   "avg_ms": 598.3,
    "log_range": {},
    "heads": {
-    "morph": 31648086
+    "morph": 31648466
    }
   },
   {
    "name": "pub_morph_1",
-   "calls": 43,
+   "calls": 87,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 330.7,
+   "avg_ms": 349.5,
    "log_range": {},
    "heads": {
-    "morph": 31647952
+    "morph": 31648533
    }
   },
   {
    "name": "pub_morph_2",
-   "calls": 43,
+   "calls": 87,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 379.0,
+   "avg_ms": 371.1,
    "log_range": {},
    "heads": {
-    "morph": 31647935
+    "morph": 31648601
    }
   },
   {
    "name": "pub_morph_3",
-   "calls": 43,
+   "calls": 85,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 545.6,
+   "avg_ms": 566.2,
    "log_range": {},
    "heads": {
-    "morph": 31648132
+    "morph": 31648193
    }
   },
   {
    "name": "pub_morph_4",
-   "calls": 42,
+   "calls": 85,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 568.0,
+   "avg_ms": 593.4,
    "log_range": {},
    "heads": {
-    "morph": 31647881
+    "morph": 31648396
    }
   },
   {
    "name": "pub_morph_5",
-   "calls": 44,
+   "calls": 84,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 356.2,
+   "avg_ms": 381.6,
    "log_range": {},
    "heads": {
-    "morph": 31648138
+    "morph": 31648328
    }
   },
   {
@@ -3541,69 +3631,75 @@
   },
   {
    "name": "pub_berachain_1",
-   "calls": 37,
+   "calls": 45,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 413.7,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 416.3,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_berachain_2",
-   "calls": 36,
+   "calls": 73,
    "remaining": 1.0,
    "errors": {},
    "avg_ms": 382.2,
    "log_range": {},
    "heads": {
-    "berachain": 30329769
+    "berachain": 30330172
    }
   },
   {
    "name": "pub_berachain_3",
-   "calls": 36,
+   "calls": 73,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 523.5,
+   "avg_ms": 517.3,
    "log_range": {},
    "heads": {
-    "berachain": 30329683
+    "berachain": 30330116
    }
   },
   {
    "name": "pub_berachain_4",
-   "calls": 36,
+   "calls": 73,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 742.1,
+   "errors": {
+    "request_shape": 1
+   },
+   "avg_ms": 743.7,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "berachain": 30330235
+   }
   },
   {
    "name": "pub_berachain_5",
-   "calls": 16,
+   "calls": 32,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 11
+    "rate_limited": 24
    },
-   "avg_ms": 712.7,
+   "avg_ms": 773.6,
    "log_range": {},
    "heads": {
-    "berachain": 30329825
+    "berachain": 30330111
    }
   },
   {
    "name": "pub_berachain_6",
-   "calls": 36,
+   "calls": 73,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
-    "rate_limited": 1
+    "rate_limited": 2
    },
-   "avg_ms": 1020.7,
+   "avg_ms": 1082.7,
    "log_range": {},
    "heads": {
-    "berachain": 30329868
+    "berachain": 30330212
    }
   },
   {
@@ -3635,10 +3731,12 @@
   },
   {
    "name": "pub_katana_0",
-   "calls": 49,
+   "calls": 76,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 480.4,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 476.6,
    "log_range": {},
    "heads": {
     "katana": 50931632
@@ -3646,57 +3744,59 @@
   },
   {
    "name": "pub_katana_1",
-   "calls": 48,
+   "calls": 97,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 464.0,
+   "avg_ms": 483.2,
    "log_range": {},
    "heads": {
-    "katana": 50931557
+    "katana": 50932377
    }
   },
   {
    "name": "pub_katana_2",
-   "calls": 48,
+   "calls": 97,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 490.9,
+   "avg_ms": 506.8,
    "log_range": {},
    "heads": {
-    "katana": 50931643
+    "katana": 50932502
    }
   },
   {
    "name": "pub_katana_3",
-   "calls": 48,
+   "calls": 97,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 506.4,
+   "errors": {
+    "rate_limited": 1
+   },
+   "avg_ms": 502.3,
    "log_range": {},
    "heads": {
-    "katana": 50931446
+    "katana": 50932496
    }
   },
   {
    "name": "pub_hedera-mainnet_0",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 585.6,
+   "avg_ms": 532.4,
    "log_range": {},
    "heads": {
-    "hedera-mainnet": 103708175
+    "hedera-mainnet": 103708614
    }
   },
   {
    "name": "pub_hedera-mainnet_1",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 410.2,
+   "avg_ms": 457.4,
    "log_range": {},
    "heads": {
-    "hedera-mainnet": 103708125
+    "hedera-mainnet": 103708558
    }
   },
   {
@@ -3737,46 +3837,46 @@
   },
   {
    "name": "pub_hdx_0",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 692.8,
+   "avg_ms": 695.5,
    "log_range": {},
    "heads": {
-    "hdx": 18312094
+    "hdx": 18312484
    }
   },
   {
    "name": "pub_hdx_1",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 798.1,
+   "avg_ms": 812.5,
    "log_range": {},
    "heads": {
-    "hdx": 18312164
+    "hdx": 18312535
    }
   },
   {
    "name": "pub_hdx_2",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 1045.9,
+   "avg_ms": 1037.9,
    "log_range": {},
    "heads": {
-    "hdx": 18312205
+    "hdx": 18312580
    }
   },
   {
    "name": "pub_hdx_3",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 997.2,
+   "avg_ms": 1082.9,
    "log_range": {},
    "heads": {
-    "hdx": 18312064
+    "hdx": 18312433
    }
   },
   {
@@ -3799,26 +3899,26 @@
   },
   {
    "name": "pub_linea_0",
-   "calls": 34,
+   "calls": 68,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 8
    },
-   "avg_ms": 513.0,
+   "avg_ms": 485.8,
    "log_range": {},
    "heads": {
-    "linea": 32936458
+    "linea": 32936536
    }
   },
   {
    "name": "pub_linea_2",
-   "calls": 34,
+   "calls": 68,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 713.3,
+   "avg_ms": 746.2,
    "log_range": {},
    "heads": {
-    "linea": 32936458
+    "linea": 32936503
    }
   },
   {
@@ -3834,18 +3934,18 @@
   },
   {
    "name": "pub_linea_5",
-   "calls": 34,
+   "calls": 68,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "plan_limited": 1
    },
-   "avg_ms": 587.9,
+   "avg_ms": 558.6,
    "log_range": {
     "linea": 100
    },
    "heads": {
-    "linea": 32936459
+    "linea": 32936537
    }
   },
   {
@@ -3863,81 +3963,81 @@
   },
   {
    "name": "pub_linea_7",
-   "calls": 34,
+   "calls": 68,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 1034.8,
+   "avg_ms": 1149.5,
    "log_range": {},
    "heads": {
-    "linea": 32936457
+    "linea": 32936523
    }
   },
   {
    "name": "pub_frax_0",
-   "calls": 2,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 409.0,
+   "avg_ms": 386.8,
    "log_range": {},
    "heads": {
-    "frax": 45431803
+    "frax": 45432047
    }
   },
   {
    "name": "pub_frax_1",
-   "calls": 2,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 647.9,
+   "avg_ms": 567.1,
    "log_range": {},
    "heads": {
-    "frax": 45431856
+    "frax": 45432142
    }
   },
   {
    "name": "pub_frax_2",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 624.9,
+   "avg_ms": 609.6,
    "log_range": {},
    "heads": {
-    "frax": 45431612
+    "frax": 45432204
    }
   },
   {
    "name": "pub_frax_3",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 747.0,
+   "avg_ms": 933.3,
    "log_range": {},
    "heads": {
-    "frax": 45431676
+    "frax": 45432267
    }
   },
   {
    "name": "pub_frax_5",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 510.2,
+   "avg_ms": 646.7,
    "log_range": {},
    "heads": {
-    "frax": 45431715
+    "frax": 45432328
    }
   },
   {
    "name": "pub_sei_0",
-   "calls": 46,
+   "calls": 76,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 427.5,
+   "avg_ms": 423.8,
    "log_range": {},
    "heads": {
-    "sei": 249638734
+    "sei": 249640704
    }
   },
   {
@@ -3953,65 +4053,65 @@
   },
   {
    "name": "pub_sei_2",
-   "calls": 23,
+   "calls": 48,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 4,
-    "request_shape": 1
+    "rate_limited": 10,
+    "request_shape": 2
    },
-   "avg_ms": 933.6,
+   "avg_ms": 993.0,
    "log_range": {},
    "heads": {
-    "sei": 249638923
+    "sei": 249640969
    }
   },
   {
    "name": "pub_sei_3",
-   "calls": 46,
+   "calls": 76,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 3,
+    "request_shape": 7,
     "log_range": 1
    },
-   "avg_ms": 625.0,
+   "avg_ms": 593.9,
    "log_range": {
     "sei": 2000
    },
    "heads": {
-    "sei": 249638973
+    "sei": 249640704
    }
   },
   {
    "name": "pub_sei_4",
-   "calls": 47,
+   "calls": 75,
    "remaining": 1.0,
    "errors": {
     "request_shape": 23
    },
-   "avg_ms": 754.6,
+   "avg_ms": 761.3,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_unichain_0",
-   "calls": 43,
+   "calls": 88,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 3
+    "request_shape": 5
    },
-   "avg_ms": 379.6,
+   "avg_ms": 388.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_unichain_1",
-   "calls": 43,
+   "calls": 87,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 408.5,
+   "avg_ms": 413.8,
    "log_range": {
     "unichain": 1000
    },
@@ -4019,12 +4119,12 @@
   },
   {
    "name": "pub_unichain_2",
-   "calls": 38,
+   "calls": 87,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 6
+    "rate_limited": 10
    },
-   "avg_ms": 512.9,
+   "avg_ms": 531.1,
    "log_range": {},
    "heads": {
     "unichain": 66925424
@@ -4032,26 +4132,26 @@
   },
   {
    "name": "pub_unichain_3",
-   "calls": 42,
+   "calls": 87,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 2
    },
-   "avg_ms": 459.3,
+   "avg_ms": 476.1,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_unichain_4",
-   "calls": 23,
+   "calls": 47,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 3
    },
-   "avg_ms": 422.6,
+   "avg_ms": 465.1,
    "log_range": {},
    "heads": {
-    "unichain": 66926095
+    "unichain": 66926954
    }
   },
   {
@@ -4067,66 +4167,66 @@
   },
   {
    "name": "pub_unichain_6",
-   "calls": 30,
+   "calls": 63,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 4
+    "rate_limited": 8
    },
-   "avg_ms": 942.3,
+   "avg_ms": 870.7,
    "log_range": {},
    "heads": {
-    "unichain": 66925866
+    "unichain": 66926580
    }
   },
   {
    "name": "pub_sonic_0",
-   "calls": 27,
+   "calls": 56,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 588.1,
+   "avg_ms": 600.7,
    "log_range": {},
    "heads": {
-    "sonic": 84324686
+    "sonic": 84325024
    }
   },
   {
    "name": "pub_sonic_3",
-   "calls": 27,
+   "calls": 56,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 4
    },
-   "avg_ms": 507.0,
+   "avg_ms": 507.6,
    "log_range": {},
    "heads": {
-    "sonic": 84324661
+    "sonic": 84325040
    }
   },
   {
    "name": "pub_sonic_4",
-   "calls": 27,
+   "calls": 55,
    "remaining": 1.0,
    "errors": {
     "request_shape": 1
    },
-   "avg_ms": 770.5,
+   "avg_ms": 756.8,
    "log_range": {},
    "heads": {
-    "sonic": 84324614
+    "sonic": 84325030
    }
   },
   {
    "name": "pub_sonic_5",
-   "calls": 27,
+   "calls": 55,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 2
    },
-   "avg_ms": 465.2,
+   "avg_ms": 499.9,
    "log_range": {},
    "heads": {
-    "sonic": 84324691
+    "sonic": 84324960
    }
   },
   {
@@ -4144,131 +4244,131 @@
   },
   {
    "name": "pub_sonic_7",
-   "calls": 27,
+   "calls": 55,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
     "rate_limited": 2
    },
-   "avg_ms": 1258.8,
+   "avg_ms": 1406.9,
    "log_range": {},
    "heads": {
-    "sonic": 84324671
+    "sonic": 84325035
    }
   },
   {
    "name": "pub_sonic_8",
-   "calls": 25,
+   "calls": 55,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
     "rate_limited": 3
    },
-   "avg_ms": 954.1,
+   "avg_ms": 972.1,
    "log_range": {},
    "heads": {
-    "sonic": 84324667
+    "sonic": 84325018
    }
   },
   {
    "name": "pub_etlk_0",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 329.9,
+   "avg_ms": 352.8,
    "log_range": {},
    "heads": {
-    "etlk": 60786869
+    "etlk": 60787491
    }
   },
   {
    "name": "pub_etlk_1",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 536.2,
+   "avg_ms": 436.6,
    "log_range": {},
    "heads": {
-    "etlk": 60786798
+    "etlk": 60787410
    }
   },
   {
    "name": "pub_kaia-mainnet_0",
-   "calls": 38,
+   "calls": 80,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 6
+    "rate_limited": 13
    },
-   "avg_ms": 465.2,
+   "avg_ms": 474.5,
    "log_range": {},
    "heads": {
-    "kaia-mainnet": 235468396
+    "kaia-mainnet": 235469121
    }
   },
   {
    "name": "pub_kaia-mainnet_1",
-   "calls": 58,
+   "calls": 117,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 575.0,
+   "avg_ms": 590.6,
    "log_range": {},
    "heads": {
-    "kaia-mainnet": 235468519
+    "kaia-mainnet": 235469240
    }
   },
   {
    "name": "pub_kaia-mainnet_2",
-   "calls": 56,
+   "calls": 117,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 712.9,
+   "avg_ms": 732.8,
    "log_range": {},
    "heads": {
-    "kaia-mainnet": 235468159
+    "kaia-mainnet": 235468879
    }
   },
   {
    "name": "pub_filecoin_0",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 363.3,
+   "avg_ms": 410.6,
    "log_range": {},
    "heads": {
-    "filecoin": 6645590
+    "filecoin": 6645622
    }
   },
   {
    "name": "pub_filecoin_1",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 490.4,
+   "avg_ms": 394.6,
    "log_range": {},
    "heads": {
-    "filecoin": 6645595
+    "filecoin": 6645627
    }
   },
   {
    "name": "pub_filecoin_2",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 581.1,
+   "avg_ms": 464.4,
    "log_range": {},
    "heads": {
-    "filecoin": 6645599
+    "filecoin": 6645631
    }
   },
   {
    "name": "pub_filecoin_3",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 435.8,
+   "avg_ms": 328.3,
    "log_range": {},
    "heads": {
-    "filecoin": 6645587
+    "filecoin": 6645618
    }
   },
   {
@@ -4287,106 +4387,107 @@
   },
   {
    "name": "pub_celo_1",
-   "calls": 29,
+   "calls": 61,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 424.0,
+   "avg_ms": 403.7,
    "log_range": {},
    "heads": {
-    "celo": 85773677
+    "celo": 85774526
    }
   },
   {
    "name": "pub_celo_3",
-   "calls": 29,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 2
+    "rate_limited": 5,
+    "timeout": 1
    },
-   "avg_ms": 1004.8,
+   "avg_ms": 1005.8,
    "log_range": {},
    "heads": {
-    "celo": 85773704
+    "celo": 85774529
    }
   },
   {
    "name": "pub_celo_4",
-   "calls": 29,
+   "calls": 61,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 780.5,
+   "avg_ms": 813.7,
    "log_range": {},
    "heads": {
-    "celo": 85773679
+    "celo": 85774610
    }
   },
   {
    "name": "pub_fluent_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 621.5,
+   "avg_ms": 610.8,
    "log_range": {},
    "heads": {
-    "fluent": 23904587
+    "fluent": 23905529
    }
   },
   {
    "name": "pub_citrea_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 382.1,
+   "avg_ms": 394.9,
    "log_range": {},
    "heads": {
-    "citrea": 16785931
+    "citrea": 16786402
    }
   },
   {
    "name": "pub_flow-mainnet_0",
-   "calls": 6,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 395.4,
+   "avg_ms": 407.5,
    "log_range": {},
    "heads": {
-    "flow-mainnet": 88856120
+    "flow-mainnet": 88857144
    }
   },
   {
    "name": "pub_flow-mainnet_1",
-   "calls": 5,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 4
+    "rate_limited": 7
    },
-   "avg_ms": 435.9,
+   "avg_ms": 426.1,
    "log_range": {},
    "heads": {
-    "flow-mainnet": 88855511
+    "flow-mainnet": 88857299
    }
   },
   {
    "name": "pub_imx_0",
-   "calls": 77,
+   "calls": 147,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 684.3,
+   "avg_ms": 693.6,
    "log_range": {},
    "heads": {
-    "imx": 47695555
+    "imx": 47696005
    }
   },
   {
    "name": "pub_imx_1",
-   "calls": 75,
+   "calls": 147,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 374.0,
+   "avg_ms": 375.9,
    "log_range": {},
    "heads": {
-    "imx": 47695494
+    "imx": 47696020
    }
   },
   {
@@ -4404,15 +4505,15 @@
   },
   {
    "name": "pub_soneium_2",
-   "calls": 39,
+   "calls": 80,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2
+    "rate_limited": 7
    },
-   "avg_ms": 508.5,
+   "avg_ms": 485.6,
    "log_range": {},
    "heads": {
-    "soneium": 32269848
+    "soneium": 32270315
    }
   },
   {
@@ -4426,67 +4527,73 @@
   },
   {
    "name": "pub_megaeth_0",
-   "calls": 48,
+   "calls": 118,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 427.1,
+   "avg_ms": 430.7,
    "log_range": {},
    "heads": {
-    "megaeth": 34876996
+    "megaeth": 34878303
    }
   },
   {
    "name": "pub_megaeth_1",
-   "calls": 50,
+   "calls": 60,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 389.1,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 398.3,
    "log_range": {},
    "heads": {
-    "megaeth": 34877357
+    "megaeth": 34877553
    }
   },
   {
    "name": "pub_megaeth_2",
-   "calls": 48,
+   "calls": 117,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 507.0,
+   "errors": {
+    "rate_limited": 1
+   },
+   "avg_ms": 506.1,
    "log_range": {},
    "heads": {
-    "megaeth": 34877074
+    "megaeth": 34878188
    }
   },
   {
    "name": "pub_megaeth_3",
-   "calls": 49,
+   "calls": 117,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 901.8,
+   "avg_ms": 946.6,
    "log_range": {},
    "heads": {
-    "megaeth": 34877444
+    "megaeth": 34878178
    }
   },
   {
    "name": "pub_kava_0",
-   "calls": 15,
+   "calls": 25,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 338.0,
+   "avg_ms": 405.1,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "kava": 24016574
+   }
   },
   {
    "name": "pub_kava_1",
-   "calls": 15,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 348.5,
+   "avg_ms": 364.8,
    "log_range": {},
    "heads": {
     "kava": 24016549
@@ -4494,51 +4601,56 @@
   },
   {
    "name": "pub_kava_2",
-   "calls": 15,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "log_range": 1
    },
-   "avg_ms": 325.0,
-   "log_range": {},
+   "avg_ms": 337.3,
+   "log_range": {
+    "kava": 50
+   },
    "heads": {
-    "kava": 24016488
+    "kava": 24016655
    }
   },
   {
    "name": "pub_kava_3",
-   "calls": 15,
+   "calls": 25,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 5
+    "rate_limited": 12
    },
-   "avg_ms": 385.3,
+   "avg_ms": 440.3,
    "log_range": {},
    "heads": {
-    "kava": 24016530
+    "kava": 24016634
    }
   },
   {
    "name": "pub_kava_4",
-   "calls": 14,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "server_error": 1
    },
-   "avg_ms": 500.0,
+   "avg_ms": 510.3,
    "log_range": {},
    "heads": {
-    "kava": 24016534
+    "kava": 24016614
    }
   },
   {
    "name": "pub_kava_5",
-   "calls": 14,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "request_shape": 8
    },
-   "avg_ms": 412.5,
+   "avg_ms": 442.1,
    "log_range": {},
    "heads": {
     "kava": 24016551
@@ -4546,76 +4658,82 @@
   },
   {
    "name": "pub_kava_6",
-   "calls": 14,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "request_shape": 6
    },
-   "avg_ms": 760.1,
+   "avg_ms": 722.3,
    "log_range": {},
    "heads": {
-    "kava": 24016467
+    "kava": 24016656
    }
   },
   {
    "name": "pub_kava_7",
-   "calls": 14,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 355.2,
+   "avg_ms": 353.8,
    "log_range": {},
    "heads": {
-    "kava": 24016471
+    "kava": 24016568
    }
   },
   {
    "name": "pub_kava_8",
-   "calls": 14,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "rate_limited": 3
    },
-   "avg_ms": 1067.0,
+   "avg_ms": 966.0,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "kava": 24016677
+   }
   },
   {
    "name": "pub_zksync_0",
-   "calls": 15,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2
+    "rate_limited": 3
    },
-   "avg_ms": 422.6,
+   "avg_ms": 482.4,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "zksync": 73437711
+   }
   },
   {
    "name": "pub_zksync_2",
-   "calls": 15,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 1604.4,
+   "avg_ms": 1592.7,
    "log_range": {},
    "heads": {
-    "zksync": 73437554
+    "zksync": 73437820
    }
   },
   {
    "name": "pub_zksync_3",
-   "calls": 15,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 1
+    "request_shape": 9
    },
-   "avg_ms": 695.9,
+   "avg_ms": 754.2,
    "log_range": {},
    "heads": {
-    "zksync": 73437378
+    "zksync": 73437787
    }
   },
   {
@@ -4644,45 +4762,45 @@
   },
   {
    "name": "pub_zksync_6",
-   "calls": 15,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 2
    },
-   "avg_ms": 1039.6,
+   "avg_ms": 1317.5,
    "log_range": {},
    "heads": {
-    "zksync": 73437521
+    "zksync": 73437757
    }
   },
   {
    "name": "pub_xdc_0",
-   "calls": 15,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {
-    "timeout": 2
+    "timeout": 4
    },
-   "avg_ms": 819.6,
+   "avg_ms": 861.8,
    "log_range": {},
    "heads": {
-    "xdc": 110522694
+    "xdc": 110523116
    }
   },
   {
    "name": "pub_xdc_1",
-   "calls": 15,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 411.9,
+   "avg_ms": 434.9,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_xdc_2",
-   "calls": 15,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 401.5,
+   "avg_ms": 421.0,
    "log_range": {},
    "heads": {
     "xdc": 110522875
@@ -4690,10 +4808,10 @@
   },
   {
    "name": "pub_xdc_3",
-   "calls": 15,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 625.8,
+   "avg_ms": 603.1,
    "log_range": {},
    "heads": {
     "xdc": 110522754
@@ -4701,19 +4819,21 @@
   },
   {
    "name": "pub_xdc_4",
-   "calls": 15,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 444.9,
+   "avg_ms": 473.6,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "xdc": 110523171
+   }
   },
   {
    "name": "pub_xdc_5",
-   "calls": 15,
+   "calls": 35,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 588.3,
+   "avg_ms": 566.2,
    "log_range": {},
    "heads": {
     "xdc": 110522935
@@ -4721,107 +4841,110 @@
   },
   {
    "name": "pub_xdc_6",
-   "calls": 10,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 8
+    "rate_limited": 18
    },
-   "avg_ms": 1211.7,
+   "avg_ms": 1084.1,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "xdc": 110523290
+   }
   },
   {
    "name": "pub_xdc_7",
-   "calls": 15,
+   "calls": 35,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 819.0,
+   "avg_ms": 828.0,
    "log_range": {},
    "heads": {
-    "xdc": 110523006
+    "xdc": 110523230
    }
   },
   {
    "name": "pub_ronin_0",
-   "calls": 9,
+   "calls": 17,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 497.3,
+   "avg_ms": 464.3,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_ronin_1",
-   "calls": 8,
+   "calls": 16,
    "remaining": 1.0,
    "errors": {
-    "server_error": 4
+    "server_error": 8
    },
-   "avg_ms": 140.2,
+   "avg_ms": 144.2,
    "log_range": {},
    "heads": {
-    "ronin": 65102838
+    "ronin": 65103198
    }
   },
   {
    "name": "pub_zircuit-mainnet_0",
-   "calls": 100,
+   "calls": 178,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 469.3,
+   "avg_ms": 488.6,
    "log_range": {},
    "heads": {
-    "zircuit-mainnet": 38869120
+    "zircuit-mainnet": 38869308
    }
   },
   {
    "name": "pub_zircuit-mainnet_1",
-   "calls": 45,
+   "calls": 145,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 10
+    "rate_limited": 19
    },
-   "avg_ms": 518.8,
+   "avg_ms": 521.5,
    "log_range": {},
    "heads": {
-    "zircuit-mainnet": 38869133
+    "zircuit-mainnet": 38869427
    }
   },
   {
    "name": "pub_zircuit-mainnet_2",
-   "calls": 99,
+   "calls": 179,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 455.9,
+   "avg_ms": 468.5,
    "log_range": {},
    "heads": {
-    "zircuit-mainnet": 38869065
+    "zircuit-mainnet": 38869549
    }
   },
   {
    "name": "pub_aurora_0",
-   "calls": 9,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {
-    "server_error": 5
+    "server_error": 6,
+    "plan_limited": 1
    },
-   "avg_ms": 117.9,
+   "avg_ms": 232.7,
    "log_range": {},
    "heads": {
-    "aurora": 229720597
+    "aurora": 229722231
    }
   },
   {
    "name": "pub_aurora_1",
-   "calls": 7,
+   "calls": 13,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 461.1,
+   "avg_ms": 515.0,
    "log_range": {},
    "heads": {
-    "aurora": 229720888
+    "aurora": 229722058
    }
   },
   {
@@ -4895,86 +5018,88 @@
   },
   {
    "name": "pub_scroll_3",
-   "calls": 60,
+   "calls": 118,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 471.1,
+   "avg_ms": 484.5,
    "log_range": {},
    "heads": {
-    "scroll": 36924089
+    "scroll": 36924557
    }
   },
   {
    "name": "pub_scroll_4",
-   "calls": 60,
+   "calls": 118,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1
    },
-   "avg_ms": 486.4,
+   "avg_ms": 489.4,
    "log_range": {},
    "heads": {
-    "scroll": 36924103
+    "scroll": 36924561
    }
   },
   {
    "name": "pub_scroll_5",
-   "calls": 60,
+   "calls": 118,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 4
+    "rate_limited": 7
    },
-   "avg_ms": 619.7,
+   "avg_ms": 643.3,
    "log_range": {},
    "heads": {
-    "scroll": 36924095
+    "scroll": 36924512
    }
   },
   {
    "name": "pub_scroll_6",
-   "calls": 53,
+   "calls": 118,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1,
-    "rate_limited": 11
+    "plan_limited": 2,
+    "rate_limited": 19
    },
-   "avg_ms": 979.5,
+   "avg_ms": 950.8,
    "log_range": {},
    "heads": {
-    "scroll": 36924074
+    "scroll": 36924554
    }
   },
   {
    "name": "pub_scroll_7",
-   "calls": 60,
+   "calls": 117,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 746.0,
+   "avg_ms": 760.4,
    "log_range": {},
    "heads": {
-    "scroll": 36924098
+    "scroll": 36924550
    }
   },
   {
    "name": "pub_scroll_8",
-   "calls": 59,
+   "calls": 117,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 1139.5,
+   "avg_ms": 1222.6,
    "log_range": {},
    "heads": {
-    "scroll": 36924094
+    "scroll": 36924559
    }
   },
   {
    "name": "pub_manta_0",
-   "calls": 53,
+   "calls": 66,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 458.9,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 436.3,
    "log_range": {},
    "heads": {
     "manta": 10345012
@@ -4982,30 +5107,32 @@
   },
   {
    "name": "pub_manta_1",
-   "calls": 53,
+   "calls": 129,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 472.2,
+   "errors": {
+    "rate_limited": 3
+   },
+   "avg_ms": 487.4,
    "log_range": {},
    "heads": {
-    "manta": 10345049
+    "manta": 10345135
    }
   },
   {
    "name": "pub_manta_2",
-   "calls": 53,
+   "calls": 128,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 474.4,
+   "avg_ms": 530.4,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_manta_3",
-   "calls": 52,
+   "calls": 128,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 471.2,
+   "avg_ms": 481.5,
    "log_range": {},
    "heads": {
     "manta": 10344992
@@ -5024,32 +5151,34 @@
   },
   {
    "name": "pub_manta_5",
-   "calls": 52,
+   "calls": 128,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 463.0,
+   "avg_ms": 478.3,
    "log_range": {},
    "heads": {
-    "manta": 10345050
+    "manta": 10345060
    }
   },
   {
    "name": "pub_manta_6",
-   "calls": 52,
+   "calls": 128,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 1027.1,
+   "avg_ms": 1048.2,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "manta": 10345059
+   }
   },
   {
    "name": "pub_bob_0",
-   "calls": 43,
+   "calls": 101,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 4
+    "rate_limited": 9
    },
-   "avg_ms": 596.3,
+   "avg_ms": 630.6,
    "log_range": {},
    "heads": {
     "bob": 42406135
@@ -5057,57 +5186,57 @@
   },
   {
    "name": "pub_bob_1",
-   "calls": 46,
+   "calls": 109,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 474.3,
+   "avg_ms": 474.9,
    "log_range": {},
    "heads": {
-    "bob": 42406059
+    "bob": 42406664
    }
   },
   {
    "name": "pub_bob_2",
-   "calls": 45,
+   "calls": 108,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 468.5,
+   "avg_ms": 468.8,
    "log_range": {},
    "heads": {
-    "bob": 42405945
+    "bob": 42406333
    }
   },
   {
    "name": "pub_bob_3",
-   "calls": 39,
+   "calls": 94,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1,
-    "rate_limited": 4
+    "plan_limited": 2,
+    "rate_limited": 13
    },
-   "avg_ms": 1234.2,
+   "avg_ms": 1161.2,
    "log_range": {},
    "heads": {
-    "bob": 42406240
+    "bob": 42406661
    }
   },
   {
    "name": "pub_data_0",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 346.7,
+   "avg_ms": 425.4,
    "log_range": {},
    "heads": {
-    "data": 25895185
+    "data": 25895585
    }
   },
   {
    "name": "pub_data_1",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 691.5,
+   "avg_ms": 639.6,
    "log_range": {},
    "heads": {
     "data": 20818218
@@ -5115,32 +5244,32 @@
   },
   {
    "name": "pub_data_2",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 476.8,
+   "avg_ms": 560.9,
    "log_range": {},
    "heads": {
-    "data": 25895269
+    "data": 25895670
    }
   },
   {
    "name": "pub_data_3",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 576.4,
+   "avg_ms": 718.2,
    "log_range": {},
    "heads": {
-    "data": 25895329
+    "data": 25895758
    }
   },
   {
    "name": "pub_data_4",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 622.5,
+   "avg_ms": 664.0,
    "log_range": {},
    "heads": {
     "data": 18172999
@@ -5148,54 +5277,56 @@
   },
   {
    "name": "pub_data_5",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 330.5,
+   "avg_ms": 342.1,
    "log_range": {},
    "heads": {
-    "data": 25895445
+    "data": 25895872
    }
   },
   {
    "name": "pub_data_6",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 2688.9,
+   "avg_ms": 1739.3,
    "log_range": {},
    "heads": {
-    "data": 25895496
+    "data": 25895929
    }
   },
   {
    "name": "pub_data_7",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null,
+   "avg_ms": 906.0,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "data": 25895536
+   }
   },
   {
    "name": "pub_fantom_1",
-   "calls": 20,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 9
+    "rate_limited": 19
    },
-   "avg_ms": 396.6,
+   "avg_ms": 396.2,
    "log_range": {},
    "heads": {
-    "fantom": 124464668
+    "fantom": 124464684
    }
   },
   {
    "name": "pub_fantom_2",
-   "calls": 20,
+   "calls": 40,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 415.0,
+   "avg_ms": 390.7,
    "log_range": {},
    "heads": {
     "fantom": 124464659
@@ -5203,41 +5334,43 @@
   },
   {
    "name": "pub_fantom_3",
-   "calls": 20,
+   "calls": 40,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 730.6,
+   "avg_ms": 781.2,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_fantom_4",
-   "calls": 20,
+   "calls": 40,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 728.8,
+   "avg_ms": 745.8,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_fantom_5",
-   "calls": 20,
+   "calls": 40,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 739.2,
+   "avg_ms": 729.5,
    "log_range": {},
    "heads": {
-    "fantom": 124464590
+    "fantom": 124464742
    }
   },
   {
    "name": "pub_fantom_6",
-   "calls": 20,
+   "calls": 40,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 706.7,
+   "avg_ms": 703.5,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "fantom": 124464722
+   }
   },
   {
    "name": "pub_fantom_7",
@@ -5252,70 +5385,74 @@
   },
   {
    "name": "pub_gatelayer_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 580.7,
+   "avg_ms": 587.8,
    "log_range": {},
    "heads": {
-    "gatelayer": 39591227
+    "gatelayer": 39592171
    }
   },
   {
    "name": "pub_dexalot_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 380.1,
+   "avg_ms": 378.4,
    "log_range": {},
    "heads": {
-    "dexalot": 81705665
+    "dexalot": 81706336
    }
   },
   {
    "name": "pub_metis_0",
-   "calls": 6,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "server_error": 1
    },
-   "avg_ms": 473.6,
+   "avg_ms": 527.2,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_metis_2",
-   "calls": 7,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 5
+    "rate_limited": 12
    },
-   "avg_ms": 317.8,
+   "avg_ms": 327.7,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_metis_4",
-   "calls": 6,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 2
+    "plan_limited": 2,
+    "log_range": 1
    },
-   "avg_ms": 357.5,
-   "log_range": {},
+   "avg_ms": 377.5,
+   "log_range": {
+    "metis": 50
+   },
    "heads": {
-    "metis": 23548695
+    "metis": 23548754
    }
   },
   {
    "name": "pub_metis_5",
-   "calls": 6,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1,
-    "plan_limited": 1
+    "plan_limited": 2
    },
-   "avg_ms": 1020.1,
+   "avg_ms": 932.5,
    "log_range": {},
    "heads": {}
   },
@@ -5366,24 +5503,24 @@
   },
   {
    "name": "pub_apechain_0",
-   "calls": 66,
+   "calls": 155,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 558.6,
+   "avg_ms": 590.7,
    "log_range": {},
    "heads": {
-    "apechain": 57754755
+    "apechain": 57755896
    }
   },
   {
    "name": "pub_apechain_1",
-   "calls": 69,
+   "calls": 155,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 469.7,
+   "avg_ms": 497.4,
    "log_range": {},
    "heads": {
-    "apechain": 57754898
+    "apechain": 57755717
    }
   },
   {
@@ -5399,24 +5536,26 @@
   },
   {
    "name": "pub_astr_1",
-   "calls": 25,
+   "calls": 57,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 982.9,
+   "avg_ms": 967.3,
    "log_range": {},
    "heads": {
-    "astr": 15961936
+    "astr": 15962134
    }
   },
   {
    "name": "pub_astr_2",
-   "calls": 24,
+   "calls": 56,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 511.7,
+   "errors": {
+    "timeout": 3
+   },
+   "avg_ms": 553.0,
    "log_range": {},
    "heads": {
-    "astr": 15961990
+    "astr": 15962115
    }
   },
   {
@@ -5432,61 +5571,61 @@
   },
   {
    "name": "pub_boba_1",
-   "calls": 46,
+   "calls": 137,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 430.3,
+   "avg_ms": 428.1,
    "log_range": {},
    "heads": {
-    "boba": 43334812
+    "boba": 43335236
    }
   },
   {
    "name": "pub_abstract_0",
-   "calls": 55,
+   "calls": 131,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 615.2,
+   "avg_ms": 601.8,
    "log_range": {},
    "heads": {
-    "abstract": 90352202
+    "abstract": 90352226
    }
   },
   {
    "name": "pub_abstract_1",
-   "calls": 55,
+   "calls": 131,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 605.5,
+   "avg_ms": 642.2,
    "log_range": {},
    "heads": {
-    "abstract": 90352196
+    "abstract": 90352230
    }
   },
   {
    "name": "pub_beam_0",
-   "calls": 17,
+   "calls": 34,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 335.2,
+   "avg_ms": 372.6,
    "log_range": {},
    "heads": {
-    "beam": 9985231
+    "beam": 9985238
    }
   },
   {
    "name": "pub_beam_1",
-   "calls": 17,
+   "calls": 34,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 616.2,
+   "avg_ms": 598.0,
    "log_range": {},
    "heads": {
-    "beam": 9985228
+    "beam": 9985238
    }
   },
   {
@@ -5608,100 +5747,101 @@
   },
   {
    "name": "pub_core_0",
-   "calls": 30,
+   "calls": 56,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 347.7,
+   "avg_ms": 360.7,
    "log_range": {},
    "heads": {
-    "core": 41453253
+    "core": 41453455
    }
   },
   {
    "name": "pub_core_1",
-   "calls": 30,
+   "calls": 56,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 462.2,
+   "avg_ms": 480.1,
    "log_range": {},
    "heads": {
-    "core": 41453187
+    "core": 41453415
    }
   },
   {
    "name": "pub_core_2",
-   "calls": 29,
+   "calls": 55,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "rate_limited": 1
    },
-   "avg_ms": 1500.8,
+   "avg_ms": 1493.1,
    "log_range": {},
    "heads": {
-    "core": 41453224
+    "core": 41453539
    }
   },
   {
    "name": "pub_doma_0",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 448.7,
+   "avg_ms": 488.6,
    "log_range": {},
    "heads": {
-    "doma": 19852836
+    "doma": 19853307
    }
   },
   {
    "name": "pub_doma_1",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 536.9,
+   "avg_ms": 429.4,
    "log_range": {},
    "heads": {
-    "doma": 19852781
+    "doma": 19853245
    }
   },
   {
    "name": "pub_fuse_0",
-   "calls": 52,
+   "calls": 101,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 567.1,
+   "avg_ms": 607.0,
    "log_range": {},
    "heads": {
-    "fuse": 45717141
+    "fuse": 45717392
    }
   },
   {
    "name": "pub_fuse_1",
-   "calls": 54,
+   "calls": 101,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 408.9,
+   "avg_ms": 420.6,
    "log_range": {},
    "heads": {
-    "fuse": 45717285
+    "fuse": 45717465
    }
   },
   {
    "name": "pub_fuse_2",
-   "calls": 51,
+   "calls": 101,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 693.5,
+   "avg_ms": 729.9,
    "log_range": {},
    "heads": {
-    "fuse": 45717261
+    "fuse": 45717463
    }
   },
   {
    "name": "pub_lukso_0",
-   "calls": 39,
+   "calls": 57,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 624.7,
+   "avg_ms": 620.0,
    "log_range": {},
    "heads": {
     "lukso": 9011012
@@ -5709,39 +5849,39 @@
   },
   {
    "name": "pub_mode_0",
-   "calls": 58,
+   "calls": 106,
    "remaining": 1.0,
    "errors": {
-    "server_error": 16
+    "server_error": 35
    },
-   "avg_ms": 480.9,
+   "avg_ms": 479.7,
    "log_range": {},
    "heads": {
-    "mode": 48753435
+    "mode": 48753679
    }
   },
   {
    "name": "pub_mode_1",
-   "calls": 56,
+   "calls": 101,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 9
+    "rate_limited": 19
    },
-   "avg_ms": 636.7,
+   "avg_ms": 665.5,
    "log_range": {},
    "heads": {
-    "mode": 48753251
+    "mode": 48753865
    }
   },
   {
    "name": "pub_mode_2",
-   "calls": 70,
+   "calls": 147,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 474.1,
+   "avg_ms": 459.9,
    "log_range": {},
    "heads": {
-    "mode": 48753081
+    "mode": 48753695
    }
   },
   {
@@ -5757,12 +5897,16 @@
   },
   {
    "name": "pub_mode_4",
-   "calls": 70,
+   "calls": 147,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 470.8,
+   "errors": {
+    "rate_limited": 1
+   },
+   "avg_ms": 466.7,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "mode": 48753739
+   }
   },
   {
    "name": "pub_obnb_0",
@@ -5829,12 +5973,12 @@
   },
   {
    "name": "pub_hemi_0",
-   "calls": 121,
+   "calls": 286,
    "remaining": 1.0,
    "errors": {
     "server_error": 10
    },
-   "avg_ms": 445.3,
+   "avg_ms": 482.3,
    "log_range": {},
    "heads": {
     "hemi": 5983924
@@ -5842,13 +5986,15 @@
   },
   {
    "name": "pub_hemi_1",
-   "calls": 152,
+   "calls": 173,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 485.3,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 481.1,
    "log_range": {},
    "heads": {
-    "hemi": 5983949
+    "hemi": 5984009
    }
   },
   {
@@ -5871,24 +6017,24 @@
   },
   {
    "name": "pub_adi_0",
-   "calls": 53,
+   "calls": 98,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 804.0,
+   "avg_ms": 815.2,
    "log_range": {},
    "heads": {
-    "adi": 2285926
+    "adi": 2286052
    }
   },
   {
    "name": "pub_adi_1",
-   "calls": 53,
+   "calls": 97,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 729.2,
+   "avg_ms": 710.7,
    "log_range": {},
    "heads": {
-    "adi": 2285943
+    "adi": 2286037
    }
   },
   {
@@ -5911,79 +6057,79 @@
   },
   {
    "name": "pub_chiliz_0",
-   "calls": 2,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 495.5,
+   "avg_ms": 422.5,
    "log_range": {},
    "heads": {
-    "chiliz": 40301194
+    "chiliz": 40301672
    }
   },
   {
    "name": "pub_chiliz_1",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 372.4,
+   "avg_ms": 342.2,
    "log_range": {},
    "heads": {
-    "chiliz": 40301322
+    "chiliz": 40301589
    }
   },
   {
    "name": "pub_chiliz_2",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 419.3,
+   "avg_ms": 536.0,
    "log_range": {},
    "heads": {
-    "chiliz": 40301358
+    "chiliz": 40301485
    }
   },
   {
    "name": "pub_cyeth_0",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 348.5,
+   "avg_ms": 411.2,
    "log_range": {},
    "heads": {
-    "cyeth": 42122927
+    "cyeth": 42123398
    }
   },
   {
    "name": "pub_cyeth_1",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 552.8,
+   "avg_ms": 538.7,
    "log_range": {},
    "heads": {
-    "cyeth": 42122872
+    "cyeth": 42123336
    }
   },
   {
    "name": "pub_btr_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 585.8,
+   "avg_ms": 561.5,
    "log_range": {},
    "heads": {
-    "btr": 28405855
+    "btr": 28406169
    }
   },
   {
    "name": "pub_cataclysm-1_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 639.2,
+   "avg_ms": 609.4,
    "log_range": {},
    "heads": {
-    "cataclysm-1": 52700409
+    "cataclysm-1": 52701391
    }
   },
   {
@@ -6033,35 +6179,37 @@
   },
   {
    "name": "pub_bittensor-evm-mainnet_0",
-   "calls": 3,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 293.6,
+   "avg_ms": 364.6,
    "log_range": {},
    "heads": {
-    "bittensor-evm-mainnet": 9755830
+    "bittensor-evm-mainnet": 9755897
    }
   },
   {
    "name": "pub_bittensor-evm-mainnet_1",
-   "calls": 2,
+   "calls": 9,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 499.8,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 695.2,
    "log_range": {},
    "heads": {
-    "bittensor-evm-mainnet": 9755807
+    "bittensor-evm-mainnet": 9755908
    }
   },
   {
    "name": "pub_bittensor-evm-mainnet_2",
-   "calls": 2,
+   "calls": 9,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 787.5,
+   "avg_ms": 796.8,
    "log_range": {},
    "heads": {
-    "bittensor-evm-mainnet": 9755821
+    "bittensor-evm-mainnet": 9755877
    }
   },
   {
@@ -6111,9 +6259,33 @@
   },
   {
    "name": "pub_arb-nova_0",
-   "calls": 3,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {},
+   "avg_ms": 345.6,
+   "log_range": {},
+   "heads": {
+    "arb-nova": 85298252
+   }
+  },
+  {
+   "name": "pub_arb-nova_2",
+   "calls": 6,
+   "remaining": 1.0,
+   "errors": {},
+   "avg_ms": 385.4,
+   "log_range": {},
+   "heads": {
+    "arb-nova": 85298252
+   }
+  },
+  {
+   "name": "pub_arb-nova_3",
+   "calls": 5,
+   "remaining": 1.0,
+   "errors": {
+    "plan_limited": 1
+   },
    "avg_ms": 418.9,
    "log_range": {},
    "heads": {
@@ -6121,35 +6293,13 @@
    }
   },
   {
-   "name": "pub_arb-nova_2",
-   "calls": 2,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 264.8,
-   "log_range": {},
-   "heads": {
-    "arb-nova": 85298251
-   }
-  },
-  {
-   "name": "pub_arb-nova_3",
-   "calls": 2,
-   "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 465.9,
-   "log_range": {},
-   "heads": {
-    "arb-nova": 85298251
-   }
-  },
-  {
    "name": "pub_arb-nova_4",
-   "calls": 2,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 4
    },
-   "avg_ms": 238.7,
+   "avg_ms": 387.0,
    "log_range": {},
    "heads": {
     "arb-nova": 85298251
@@ -6157,12 +6307,14 @@
   },
   {
    "name": "pub_igra_0",
-   "calls": 0,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null,
+   "avg_ms": 762.7,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "igra": 24610164
+   }
   },
   {
    "name": "pub_theta-mainnet_0",
@@ -6175,10 +6327,10 @@
   },
   {
    "name": "pub_emerald_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 450.0,
+   "avg_ms": 500.5,
    "log_range": {},
    "heads": {
     "emerald": 22381898
@@ -6197,24 +6349,24 @@
   },
   {
    "name": "pub_esc_0",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 487.2,
+   "avg_ms": 550.0,
    "log_range": {},
    "heads": {
-    "esc": 39469338
+    "esc": 39469526
    }
   },
   {
    "name": "pub_esc_1",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 726.7,
+   "avg_ms": 621.9,
    "log_range": {},
    "heads": {
-    "esc": 39469316
+    "esc": 39469501
    }
   },
   {
@@ -6237,55 +6389,55 @@
   },
   {
    "name": "pub_shape_0",
-   "calls": 17,
+   "calls": 33,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 430.9,
+   "avg_ms": 382.6,
    "log_range": {},
    "heads": {}
   },
   {
    "name": "pub_shape_1",
-   "calls": 17,
+   "calls": 32,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 466.1,
+   "avg_ms": 435.4,
    "log_range": {},
    "heads": {
-    "shape": 37965003
+    "shape": 37965358
    }
   },
   {
    "name": "pub_btt_0",
-   "calls": 3,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 398.7,
+   "avg_ms": 388.3,
    "log_range": {},
    "heads": {
-    "btt": 76809091
+    "btt": 76809427
    }
   },
   {
    "name": "pub_btt_1",
-   "calls": 2,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 398.4,
+   "avg_ms": 357.7,
    "log_range": {},
    "heads": {
-    "btt": 76808955
+    "btt": 76809488
    }
   },
   {
    "name": "pub_btt_2",
-   "calls": 2,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 567.0,
+   "avg_ms": 488.5,
    "log_range": {},
    "heads": {
-    "btt": 76809038
+    "btt": 76809548
    }
   },
   {
@@ -6362,68 +6514,68 @@
   },
   {
    "name": "pub_etn-mainnet_0",
-   "calls": 4,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 365.7,
+   "avg_ms": 346.0,
    "log_range": {},
    "heads": {
-    "etn-mainnet": 17512849
+    "etn-mainnet": 17513038
    }
   },
   {
    "name": "pub_etn-mainnet_1",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 389.0,
+   "avg_ms": 461.7,
    "log_range": {},
    "heads": {
-    "etn-mainnet": 17512828
+    "etn-mainnet": 17513013
    }
   },
   {
    "name": "pub_dymension_0",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 312.7,
+   "avg_ms": 313.4,
    "log_range": {},
    "heads": {
-    "dymension": 25063206
+    "dymension": 25063389
    }
   },
   {
    "name": "pub_dymension_1",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 492.8,
+   "avg_ms": 485.2,
    "log_range": {},
    "heads": {
-    "dymension": 25063241
+    "dymension": 25063414
    }
   },
   {
    "name": "pub_dymension_2",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 781.2,
+   "avg_ms": 793.2,
    "log_range": {},
    "heads": {
-    "dymension": 25063260
+    "dymension": 25063437
    }
   },
   {
    "name": "pub_dymension_3",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 546.8,
+   "avg_ms": 645.3,
    "log_range": {},
    "heads": {
-    "dymension": 25063191
+    "dymension": 25063367
    }
   },
   {
@@ -6455,13 +6607,13 @@
   },
   {
    "name": "pub_0g_0",
-   "calls": 117,
+   "calls": 209,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 418.4,
+   "avg_ms": 423.7,
    "log_range": {},
    "heads": {
-    "0g": 53428655
+    "0g": 53429361
    }
   },
   {
@@ -6520,90 +6672,90 @@
   },
   {
    "name": "pub_etc_0",
-   "calls": 2,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 795.1,
+   "avg_ms": 804.3,
    "log_range": {},
    "heads": {
-    "etc": 25955817
+    "etc": 25955865
    }
   },
   {
    "name": "pub_etc_1",
-   "calls": 2,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 916.3,
+   "avg_ms": 910.9,
    "log_range": {},
    "heads": {
-    "etc": 25955831
+    "etc": 25955872
    }
   },
   {
    "name": "pub_etc_2",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 751.0,
+   "avg_ms": 758.8,
    "log_range": {},
    "heads": {
-    "etc": 25955779
+    "etc": 25955877
    }
   },
   {
    "name": "pub_etc_3",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 894.8,
+   "avg_ms": 934.9,
    "log_range": {},
    "heads": {
-    "etc": 25955791
+    "etc": 25955887
    }
   },
   {
    "name": "pub_etc_4",
-   "calls": 1,
+   "calls": 3,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 655.5,
+   "avg_ms": 821.9,
    "log_range": {},
    "heads": {
-    "etc": 25955801
+    "etc": 25955894
    }
   },
   {
    "name": "pub_goat_0",
-   "calls": 3,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 453.3,
+   "avg_ms": 494.3,
    "log_range": {},
    "heads": {
-    "goat": 17702721
+    "goat": 17702919
    }
   },
   {
    "name": "pub_goat_1",
-   "calls": 2,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 447.0,
+   "avg_ms": 437.2,
    "log_range": {},
    "heads": {
-    "goat": 17702640
+    "goat": 17702954
    }
   },
   {
    "name": "pub_goat_2",
-   "calls": 2,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 623.6,
+   "avg_ms": 483.9,
    "log_range": {},
    "heads": {
-    "goat": 17702690
+    "goat": 17702989
    }
   },
   {
@@ -6653,13 +6805,13 @@
   },
   {
    "name": "pub_ewt_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 552.6,
+   "avg_ms": 478.7,
    "log_range": {},
    "heads": {
-    "ewt": 44242651
+    "ewt": 44242836
    }
   },
   {
@@ -6718,13 +6870,13 @@
   },
   {
    "name": "pub_besc_0",
-   "calls": 11,
+   "calls": 49,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 784.4,
+   "avg_ms": 774.5,
    "log_range": {},
    "heads": {
-    "besc": 13998417
+    "besc": 13998723
    }
   },
   {
@@ -6771,19 +6923,21 @@
   },
   {
    "name": "pub_matchain_0",
-   "calls": 0,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null,
+   "avg_ms": 760.3,
    "log_range": {},
-   "heads": {}
+   "heads": {
+    "matchain": 188231967
+   }
   },
   {
    "name": "pub_matchain_1",
-   "calls": 0,
+   "calls": 35,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null,
+   "avg_ms": 518.8,
    "log_range": {},
    "heads": {}
   },
@@ -6807,26 +6961,26 @@
   },
   {
    "name": "pub_go_0",
-   "calls": 5,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 9
    },
-   "avg_ms": 660.1,
+   "avg_ms": 525.7,
    "log_range": {},
    "heads": {
-    "go": 54142804
+    "go": 54142894
    }
   },
   {
    "name": "pub_go_1",
-   "calls": 5,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 488.3,
+   "avg_ms": 400.1,
    "log_range": {},
    "heads": {
-    "go": 54142876
+    "go": 54143065
    }
   },
   {
@@ -6858,35 +7012,35 @@
   },
   {
    "name": "pub_eden_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 672.6,
+   "avg_ms": 752.7,
    "log_range": {},
    "heads": {
-    "eden": 278098035
+    "eden": 278107406
    }
   },
   {
    "name": "pub_ggchain_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 780.0,
+   "avg_ms": 797.1,
    "log_range": {},
    "heads": {
-    "ggchain": 1241036
+    "ggchain": 1241113
    }
   },
   {
    "name": "pub_brise_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 557.1,
+   "avg_ms": 510.5,
    "log_range": {},
    "heads": {
-    "brise": 10183624
+    "brise": 10183686
    }
   },
   {
@@ -6972,21 +7126,21 @@
   },
   {
    "name": "pub_etica_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 790.1,
+   "avg_ms": 725.9,
    "log_range": {},
    "heads": {
-    "etica": 11411309
+    "etica": 11411371
    }
   },
   {
    "name": "pub_edu-chain_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 481.4,
+   "avg_ms": 534.8,
    "log_range": {},
    "heads": {
     "edu-chain": 76398905
@@ -7003,59 +7157,60 @@
   },
   {
    "name": "pub_hela_0",
-   "calls": 6,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 617.5,
+   "avg_ms": 696.5,
    "log_range": {},
    "heads": {
-    "hela": 1128578
+    "hela": 1128613
    }
   },
   {
    "name": "pub_hela_1",
-   "calls": 4,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 1
+    "rate_limited": 5,
+    "timeout": 1
    },
-   "avg_ms": 2183.5,
+   "avg_ms": 1101.7,
    "log_range": {},
    "heads": {
-    "hela": 1128573
+    "hela": 1128592
    }
   },
   {
    "name": "pub_campmainnet_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 443.9,
+   "avg_ms": 426.4,
    "log_range": {},
    "heads": {
-    "campmainnet": 28064158
+    "campmainnet": 28064161
    }
   },
   {
    "name": "pub_ace_0",
-   "calls": 113,
+   "calls": 205,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 482.8,
+   "avg_ms": 508.2,
    "log_range": {},
    "heads": {
-    "ace": 7279115
+    "ace": 7279187
    }
   },
   {
    "name": "pub_darwinia_0",
-   "calls": 7,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 843.0,
+   "avg_ms": 785.4,
    "log_range": {},
    "heads": {
-    "darwinia": 14326151
+    "darwinia": 14326276
    }
   },
   {
@@ -7115,649 +7270,649 @@
  ],
  "usage": {
   "paper:alchemy_base": 1,
-  "paper:base_public": 1387,
+  "paper:base_public": 2683,
   "live:chainstack_base": 96,
   "paper:drpc_base": 2,
-  "paper:infura_base": 19,
-  "paper:ankr_base": 30,
+  "paper:infura_base": 49,
+  "paper:ankr_base": 42,
   "paper:pub_base_0": 3,
-  "paper:pub_base_2": 231,
+  "paper:pub_base_2": 468,
   "paper:pub_base_3": 1,
-  "paper:polygon_public": 466,
-  "paper:op_public": 505,
-  "paper:gnosis_public": 195,
-  "paper:alchemy": 2,
+  "paper:polygon_public": 987,
+  "paper:op_public": 998,
+  "paper:gnosis_public": 338,
+  "paper:alchemy": 3,
   "paper:drpc_optimism": 7,
-  "paper:pub_base_4": 136,
-  "paper:pub_base_5": 231,
+  "paper:pub_base_4": 296,
+  "paper:pub_base_5": 423,
   "paper:drpc_polygon": 4,
   "paper:drpc_gnosis": 5,
-  "paper:pub_base_6": 240,
-  "paper:infura_polygon": 4,
-  "paper:arb_public": 153,
-  "paper:infura_optimism": 7,
-  "paper:arb_publicnode": 803,
-  "paper:mantle_pub0": 147,
-  "paper:mantle_pub1": 139,
-  "paper:ankr_polygon": 4,
-  "paper:pub_base_7": 199,
-  "live:alchemy": 324,
-  "live:polygon_public": 308,
-  "live:alchemy_base": 1021,
-  "paper:ankr_optimism": 6,
-  "paper:pub_base_8": 227,
-  "paper:alchemy_polygon": 62,
-  "paper:alchemy_eth": 17,
-  "paper:avax_public": 357,
-  "paper:pub_base_9": 48,
-  "paper:bsc_public": 850,
+  "paper:pub_base_6": 455,
+  "paper:infura_polygon": 7,
+  "paper:arb_public": 378,
+  "paper:infura_optimism": 11,
+  "paper:arb_publicnode": 1697,
+  "paper:mantle_pub0": 316,
+  "paper:mantle_pub1": 299,
+  "paper:ankr_polygon": 5,
+  "paper:pub_base_7": 367,
+  "live:alchemy": 638,
+  "live:polygon_public": 607,
+  "live:alchemy_base": 2033,
+  "paper:ankr_optimism": 9,
+  "paper:pub_base_8": 428,
+  "paper:alchemy_polygon": 132,
+  "paper:alchemy_eth": 37,
+  "paper:avax_public": 730,
+  "paper:pub_base_9": 96,
+  "paper:bsc_public": 1799,
   "paper:drpc_bsc": 4,
-  "paper:scroll_public": 249,
-  "paper:alchemy_optimism": 39,
-  "paper:ink_pub0": 183,
-  "paper:eth_public": 601,
+  "paper:scroll_public": 495,
+  "paper:alchemy_optimism": 69,
+  "paper:ink_pub0": 358,
+  "paper:eth_public": 1276,
   "paper:drpc_ethereum": 37,
-  "paper:pub_optimism_0": 46,
-  "paper:pub_polygon_1": 111,
-  "paper:ankr_gnosis": 12,
-  "paper:pub_optimism_1": 51,
+  "paper:pub_optimism_0": 100,
+  "paper:pub_polygon_1": 225,
+  "paper:ankr_gnosis": 13,
+  "paper:pub_optimism_1": 103,
   "paper:drpc_arbitrum": 1,
   "paper:drpc_mantle": 7,
-  "paper:linea_pub0": 137,
+  "paper:linea_pub0": 275,
   "paper:drpc_scroll": 10,
-  "paper:celo_pub0": 97,
-  "paper:infura_mantle": 1,
-  "paper:soneium_pub0": 105,
-  "paper:drpc_avalanche": 37,
-  "paper:ink_pub1": 204,
-  "paper:sonic_pub0": 93,
-  "paper:infura_bsc": 74,
-  "paper:infura_arbitrum": 50,
-  "paper:infura_avalanche": 6,
-  "paper:ankr_mantle": 5,
-  "paper:ankr_arbitrum": 39,
-  "paper:pub_polygon_2": 78,
-  "paper:pub_polygon_3": 106,
+  "paper:celo_pub0": 215,
+  "paper:infura_mantle": 2,
+  "paper:soneium_pub0": 253,
+  "paper:drpc_avalanche": 39,
+  "paper:ink_pub1": 391,
+  "paper:sonic_pub0": 182,
+  "paper:infura_bsc": 280,
+  "paper:infura_arbitrum": 92,
+  "paper:infura_avalanche": 10,
+  "paper:ankr_mantle": 13,
+  "paper:ankr_arbitrum": 92,
+  "paper:pub_polygon_2": 191,
+  "paper:pub_polygon_3": 214,
   "paper:pub_arbitrum_0": 1,
-  "paper:infura_ethereum": 4,
-  "paper:infura_scroll": 8,
-  "paper:ankr_ethereum": 1,
+  "paper:infura_ethereum": 5,
+  "paper:infura_scroll": 11,
+  "paper:ankr_ethereum": 3,
   "paper:drpc_ink": 8,
-  "paper:ankr_bsc": 188,
-  "paper:alchemy_bsc": 67,
-  "paper:pub_optimism_2": 57,
-  "paper:pub_ethereum_0": 97,
-  "paper:pub_polygon_4": 26,
-  "paper:ankr_avalanche": 4,
-  "paper:ankr_scroll": 6,
-  "paper:celo_pub1": 90,
-  "paper:linea_pub1": 114,
-  "paper:pub_bsc_0": 30,
-  "paper:alchemy_ink": 19,
-  "paper:sonic_pub1": 88,
-  "paper:alchemy_mantle": 12,
-  "paper:pub_mantle_1": 22,
-  "paper:hyperevm_pub0": 18,
-  "paper:pub_optimism_4": 52,
-  "paper:alchemy_avalanche": 33,
+  "paper:ankr_bsc": 361,
+  "paper:alchemy_bsc": 134,
+  "paper:pub_optimism_2": 113,
+  "paper:pub_ethereum_0": 197,
+  "paper:pub_polygon_4": 46,
+  "paper:ankr_avalanche": 10,
+  "paper:ankr_scroll": 8,
+  "paper:celo_pub1": 174,
+  "paper:linea_pub1": 269,
+  "paper:pub_bsc_0": 57,
+  "paper:alchemy_ink": 42,
+  "paper:sonic_pub1": 184,
+  "paper:alchemy_mantle": 23,
+  "paper:pub_mantle_1": 51,
+  "paper:hyperevm_pub0": 47,
+  "paper:pub_optimism_4": 103,
+  "paper:alchemy_avalanche": 75,
   "paper:pub_polygon_5": 1,
   "paper:pub_mantle_2": 1,
   "paper:pub_arbitrum_1": 39,
-  "paper:pub_bsc_1": 31,
-  "paper:soneium_pub1": 127,
+  "paper:pub_bsc_1": 62,
+  "paper:soneium_pub1": 262,
   "paper:pub_optimism_5": 1,
   "paper:pub_avalanche_0": 4,
-  "paper:alchemy_scroll": 29,
+  "paper:alchemy_scroll": 60,
   "paper:pub_scroll_0": 15,
   "paper:drpc_linea": 1,
   "paper:pub_arbitrum_3": 2,
-  "paper:pub_polygon_6": 102,
-  "paper:pub_polygon_7": 115,
-  "paper:pub_bsc_2": 29,
-  "paper:pub_ethereum_1": 98,
-  "paper:pub_ethereum_2": 96,
-  "paper:pub_bsc_3": 31,
-  "paper:alchemy_gnosis": 25,
-  "paper:pub_arbitrum_4": 85,
+  "paper:pub_polygon_6": 179,
+  "paper:pub_polygon_7": 198,
+  "paper:pub_bsc_2": 60,
+  "paper:pub_ethereum_1": 218,
+  "paper:pub_ethereum_2": 201,
+  "paper:pub_bsc_3": 57,
+  "paper:alchemy_gnosis": 39,
+  "paper:pub_arbitrum_4": 162,
   "paper:pub_ethereum_3": 1,
-  "paper:pub_bsc_4": 90,
-  "paper:pub_mantle_3": 9,
-  "paper:pub_ink_1": 43,
-  "paper:pub_bsc_5": 31,
-  "paper:pub_optimism_6": 64,
-  "paper:pub_ink_2": 33,
-  "paper:pub_arbitrum_5": 117,
-  "paper:pub_polygon_8": 109,
-  "paper:pub_mantle_5": 29,
-  "paper:pub_bsc_6": 28,
-  "paper:pub_avalanche_2": 61,
-  "paper:pub_arbitrum_6": 22,
-  "paper:pub_optimism_7": 55,
+  "paper:pub_bsc_4": 162,
+  "paper:pub_mantle_3": 23,
+  "paper:pub_ink_1": 84,
+  "paper:pub_bsc_5": 93,
+  "paper:pub_optimism_6": 126,
+  "paper:pub_ink_2": 67,
+  "paper:pub_arbitrum_5": 193,
+  "paper:pub_polygon_8": 215,
+  "paper:pub_mantle_5": 55,
+  "paper:pub_bsc_6": 57,
+  "paper:pub_avalanche_2": 130,
+  "paper:pub_arbitrum_6": 43,
+  "paper:pub_optimism_7": 116,
   "paper:pub_ethereum_4": 23,
-  "paper:pub_arbitrum_7": 95,
+  "paper:pub_arbitrum_7": 210,
   "paper:pub_polygon_9": 6,
   "paper:drpc_celo": 3,
   "paper:pub_scroll_1": 1,
-  "paper:pub_optimism_8": 67,
+  "paper:pub_optimism_8": 124,
   "paper:pub_bsc_7": 29,
-  "paper:pub_mantle_6": 15,
-  "paper:pub_optimism_9": 21,
-  "paper:pub_arbitrum_9": 220,
-  "paper:hyperevm_pn1": 241,
+  "paper:pub_mantle_6": 43,
+  "paper:pub_optimism_9": 43,
+  "paper:pub_arbitrum_9": 419,
+  "paper:hyperevm_pn1": 496,
   "paper:drpc_soneium": 4,
-  "paper:pub_gnosis_0": 39,
+  "paper:pub_gnosis_0": 77,
   "paper:pub_ethereum_6": 54,
   "paper:drpc_sonic": 3,
-  "paper:infura_celo": 1,
-  "paper:pub_scroll_3": 44,
-  "paper:pub_bsc_8": 30,
+  "paper:infura_celo": 2,
+  "paper:pub_scroll_3": 90,
+  "paper:pub_bsc_8": 59,
   "paper:pub_ink_3": 13,
-  "paper:pub_bsc_9": 30,
-  "paper:pub_avalanche_3": 62,
-  "paper:alchemy_hyperevm": 233,
-  "paper:pub_ethereum_7": 105,
-  "paper:infura_linea": 1,
-  "paper:pub_scroll_4": 43,
+  "paper:pub_bsc_9": 60,
+  "paper:pub_avalanche_3": 133,
+  "paper:alchemy_hyperevm": 493,
+  "paper:pub_ethereum_7": 229,
+  "paper:infura_linea": 2,
+  "paper:pub_scroll_4": 88,
   "paper:drpc_hyperevm": 4,
-  "paper:pub_avalanche_4": 55,
-  "paper:pub_ethereum_8": 52,
-  "paper:alchemy_soneium": 12,
-  "paper:pub_ink_5": 33,
-  "paper:pub_ethereum_9": 89,
-  "paper:pub_scroll_5": 51,
+  "paper:pub_avalanche_4": 119,
+  "paper:pub_ethereum_8": 114,
+  "paper:alchemy_soneium": 21,
+  "paper:pub_ink_5": 81,
+  "paper:pub_ethereum_9": 205,
+  "paper:pub_scroll_5": 99,
   "paper:pub_soneium_0": 6,
   "paper:ankr_celo": 1,
-  "paper:pub_avalanche_5": 52,
-  "paper:pub_ink_6": 39,
-  "paper:alchemy_sonic": 8,
-  "paper:ankr_linea": 8,
-  "paper:pub_gnosis_1": 32,
-  "paper:pub_scroll_6": 43,
-  "paper:pub_avalanche_6": 57,
-  "paper:pub_scroll_7": 45,
-  "paper:pub_gnosis_2": 26,
-  "paper:pub_sonic_0": 17,
-  "paper:alchemy_celo": 8,
-  "paper:pub_avalanche_7": 61,
-  "paper:pub_soneium_2": 16,
-  "paper:alchemy_linea": 4,
-  "paper:pub_avalanche_8": 58,
-  "paper:pub_scroll_8": 52,
+  "paper:pub_avalanche_5": 101,
+  "paper:pub_ink_6": 96,
+  "paper:alchemy_sonic": 17,
+  "paper:ankr_linea": 12,
+  "paper:pub_gnosis_1": 56,
+  "paper:pub_scroll_6": 95,
+  "paper:pub_avalanche_6": 123,
+  "paper:pub_scroll_7": 89,
+  "paper:pub_gnosis_2": 50,
+  "paper:pub_sonic_0": 33,
+  "paper:alchemy_celo": 17,
+  "paper:pub_avalanche_7": 125,
+  "paper:pub_soneium_2": 40,
+  "paper:alchemy_linea": 10,
+  "paper:pub_avalanche_8": 116,
+  "paper:pub_scroll_8": 101,
   "paper:pub_avalanche_9": 1,
-  "paper:pub_linea_0": 25,
-  "paper:pub_gnosis_3": 23,
-  "paper:pub_sonic_3": 18,
+  "paper:pub_linea_0": 54,
+  "paper:pub_gnosis_3": 43,
+  "paper:pub_sonic_3": 32,
   "paper:pub_celo_0": 4,
-  "paper:pub_gnosis_4": 10,
-  "paper:pub_linea_2": 24,
-  "paper:pub_celo_1": 16,
-  "paper:pub_sonic_4": 13,
+  "paper:pub_gnosis_4": 27,
+  "paper:pub_linea_2": 45,
+  "paper:pub_celo_1": 32,
+  "paper:pub_sonic_4": 32,
   "paper:pub_gnosis_5": 1,
   "paper:pub_linea_3": 1,
-  "paper:pub_celo_3": 17,
-  "paper:pub_gnosis_6": 23,
-  "paper:pub_sonic_5": 14,
-  "paper:pub_linea_5": 16,
-  "research:arb_publicnode": 362,
-  "research:pub_polygon_8": 90,
-  "research:pub_base_9": 23,
+  "paper:pub_celo_3": 33,
+  "paper:pub_gnosis_6": 50,
+  "paper:pub_sonic_5": 31,
+  "paper:pub_linea_5": 29,
+  "research:arb_publicnode": 822,
+  "research:pub_polygon_8": 198,
+  "research:pub_base_9": 48,
   "paper:pub_linea_6": 7,
-  "paper:pub_celo_4": 13,
+  "paper:pub_celo_4": 32,
   "paper:pub_sonic_6": 13,
-  "research:pub_base_8": 66,
-  "paper:pub_linea_7": 10,
-  "research:pub_base_5": 65,
-  "paper:pub_sonic_7": 19,
-  "research:base_public": 416,
-  "research:pub_ethereum_9": 150,
-  "research:eth_public": 1002,
-  "research:pub_base_4": 22,
-  "paper:pub_sonic_8": 14,
-  "research:pub_ethereum_2": 171,
+  "research:pub_base_8": 137,
+  "paper:pub_linea_7": 20,
+  "research:pub_base_5": 135,
+  "paper:pub_sonic_7": 38,
+  "research:base_public": 841,
+  "research:pub_ethereum_9": 368,
+  "research:eth_public": 2337,
+  "research:pub_base_4": 51,
+  "paper:pub_sonic_8": 28,
+  "research:pub_ethereum_2": 402,
   "research:pub_ethereum_4": 64,
   "research:pub_ethereum_6": 119,
-  "research:pub_ethereum_7": 162,
-  "research:pub_ethereum_8": 42,
+  "research:pub_ethereum_7": 373,
+  "research:pub_ethereum_8": 136,
   "research:drpc_ethereum": 68,
-  "research:pub_ethereum_0": 171,
-  "research:pub_ethereum_1": 169,
-  "paper:robinhood_pub0": 66,
-  "live:pub_base_5": 5,
-  "live:pub_base_8": 8,
+  "research:pub_ethereum_0": 406,
+  "research:pub_ethereum_1": 385,
+  "paper:robinhood_pub0": 152,
+  "live:pub_base_5": 30,
+  "live:pub_base_8": 23,
   "research:drpc_avalanche": 6,
-  "research:pn_fraxtal": 83,
-  "research:alchemy_fraxtal": 83,
-  "research:avax_public": 59,
-  "research:polygon_public": 422,
+  "research:pn_fraxtal": 177,
+  "research:alchemy_fraxtal": 177,
+  "research:avax_public": 139,
+  "research:polygon_public": 888,
   "research:pub_avalanche_0": 1,
-  "research:alchemy_mode": 43,
-  "research:alchemy_hyperevm": 146,
-  "research:pn_berachain": 22,
-  "research:infura_unichain": 1,
-  "research:alchemy_katana": 29,
-  "research:alchemy_monad": 22,
-  "research:plasma_pub0": 190,
-  "research:drpc_fraxtal": 84,
-  "research:alchemy_abstract": 34,
-  "research:pn_arbitrum-nova": 59,
-  "research:alchemy_apechain": 41,
-  "research:zksync_pub0": 80,
-  "research:alchemy_cro": 15,
-  "research:pub_hemi_0": 121,
-  "research:alchemy_bob": 31,
-  "research:drpc_manta": 32,
+  "research:alchemy_mode": 88,
+  "research:alchemy_hyperevm": 268,
+  "research:pn_berachain": 44,
+  "research:infura_unichain": 3,
+  "research:alchemy_katana": 59,
+  "research:alchemy_monad": 35,
+  "research:plasma_pub0": 382,
+  "research:drpc_fraxtal": 178,
+  "research:alchemy_abstract": 79,
+  "research:pn_arbitrum-nova": 161,
+  "research:alchemy_apechain": 94,
+  "research:zksync_pub0": 219,
+  "research:alchemy_cro": 37,
+  "research:pub_hemi_0": 280,
+  "research:alchemy_bob": 65,
+  "research:drpc_manta": 40,
   "research:ankr_kava": 2,
-  "research:pub_avalanche_3": 7,
+  "research:pub_avalanche_3": 12,
   "research:ankr_fantom": 1,
-  "research:ankr_flr": 1,
-  "research:metis_pub0": 31,
-  "research:pn_opbnb": 125,
-  "research:pn_sei": 14,
-  "research:pub_morph_0": 44,
-  "research:pn_taiko": 105,
-  "research:alchemy_megaeth": 29,
-  "research:pn_story": 135,
-  "research:robinhood_pub0": 303,
-  "research:pub_zircuit-mainnet_0": 100,
-  "research:pub_avalanche_4": 14,
-  "research:drpc_core": 18,
-  "research:pub_0g_0": 117,
-  "research:pub_ace_0": 113,
-  "research:pub_adi_0": 53,
-  "research:pub_anubi_0": 101,
-  "research:pub_optimism_7": 104,
-  "research:bsc_public": 195,
-  "research:pub_linea_2": 10,
-  "research:pub_avalanche_5": 17,
-  "research:gnosis_public": 610,
-  "research:sonic_pub1": 70,
+  "research:ankr_flr": 2,
+  "research:metis_pub0": 44,
+  "research:pn_opbnb": 249,
+  "research:pn_sei": 32,
+  "research:pub_morph_0": 85,
+  "research:pn_taiko": 233,
+  "research:alchemy_megaeth": 70,
+  "research:pn_story": 264,
+  "research:robinhood_pub0": 547,
+  "research:pub_zircuit-mainnet_0": 178,
+  "research:pub_avalanche_4": 26,
+  "research:drpc_core": 34,
+  "research:pub_0g_0": 209,
+  "research:pub_ace_0": 205,
+  "research:pub_adi_0": 98,
+  "research:pub_anubi_0": 183,
+  "research:pub_optimism_7": 189,
+  "research:bsc_public": 447,
+  "research:pub_linea_2": 23,
+  "research:pub_avalanche_5": 44,
+  "research:gnosis_public": 1049,
+  "research:sonic_pub1": 147,
   "research:pub_celo_0": 4,
-  "research:pub_scroll_6": 10,
-  "research:soneium_pub0": 127,
-  "research:mantle_pub1": 95,
-  "research:ink_pub1": 122,
+  "research:pub_scroll_6": 23,
+  "research:soneium_pub0": 226,
+  "research:mantle_pub1": 194,
+  "research:ink_pub1": 362,
   "research:pub_arbitrum_1": 42,
-  "research:pub_polygon_1": 89,
-  "research:pub_celo_1": 13,
-  "research:alchemy_unichain": 25,
-  "research:drpc_mode": 43,
-  "research:drpc_katana": 29,
-  "research:alchemy_berachain": 22,
+  "research:pub_polygon_1": 189,
+  "research:pub_celo_1": 29,
+  "research:alchemy_unichain": 52,
+  "research:drpc_mode": 76,
+  "research:drpc_katana": 48,
+  "research:alchemy_berachain": 44,
   "research:ankr_monad": 1,
-  "research:alchemy_plasma": 20,
-  "research:drpc_cro": 18,
-  "research:drpc_apechain": 40,
-  "research:pub_arb-nova_0": 3,
+  "research:alchemy_plasma": 26,
+  "research:drpc_cro": 37,
+  "research:drpc_apechain": 93,
+  "research:pub_arb-nova_0": 6,
   "research:drpc_zksync": 3,
-  "research:pub_manta_0": 53,
-  "research:drpc_abstract": 33,
-  "research:drpc_kava": 9,
-  "research:pub_bob_0": 43,
-  "research:pub_hemi_1": 152,
-  "research:pub_arc_0": 13,
-  "research:drpc_flr": 33,
-  "research:ankr_taiko": 3,
-  "research:alchemy_sei": 27,
-  "research:metis_pub1": 30,
-  "research:alchemy_story": 133,
-  "research:drpc_megaeth": 29,
-  "research:alchemy_opbnb": 124,
-  "research:pub_core_0": 30,
-  "research:pub_morph_1": 43,
-  "research:pub_zircuit-mainnet_1": 45,
-  "research:pub_bsc_0": 5,
-  "research:pub_adi_1": 53,
-  "research:op_public": 430,
-  "research:pub_optimism_0": 113,
-  "research:pub_optimism_1": 108,
-  "research:pub_optimism_2": 102,
-  "research:pub_optimism_4": 107,
-  "research:pub_optimism_6": 95,
-  "research:pub_linea_5": 18,
-  "research:pub_avalanche_8": 11,
-  "research:pub_optimism_8": 91,
+  "research:pub_manta_0": 66,
+  "research:drpc_abstract": 79,
+  "research:drpc_kava": 10,
+  "research:pub_bob_0": 100,
+  "research:pub_hemi_1": 172,
+  "research:pub_arc_0": 24,
+  "research:drpc_flr": 62,
+  "research:ankr_taiko": 6,
+  "research:alchemy_sei": 45,
+  "research:metis_pub1": 42,
+  "research:alchemy_story": 259,
+  "research:drpc_megaeth": 36,
+  "research:alchemy_opbnb": 245,
+  "research:pub_core_0": 56,
+  "research:pub_morph_1": 87,
+  "research:pub_zircuit-mainnet_1": 145,
+  "research:pub_bsc_0": 11,
+  "research:pub_adi_1": 97,
+  "research:op_public": 800,
+  "research:pub_optimism_0": 205,
+  "research:pub_optimism_1": 202,
+  "research:pub_optimism_2": 192,
+  "research:pub_optimism_4": 202,
+  "research:pub_optimism_6": 179,
+  "research:pub_linea_5": 39,
+  "research:pub_avalanche_8": 29,
+  "research:pub_optimism_8": 181,
   "research:drpc_optimism": 6,
-  "research:alchemy_gnosis": 56,
-  "research:pub_gnosis_0": 96,
-  "research:pub_gnosis_1": 103,
-  "research:pub_gnosis_2": 109,
-  "research:pub_gnosis_3": 112,
-  "research:pub_gnosis_6": 112,
-  "research:soneium_pub1": 105,
-  "research:sonic_pub0": 66,
-  "research:pub_base_7": 35,
-  "research:hyperevm_pn1": 139,
-  "research:pub_celo_3": 12,
-  "research:pub_mantle_3": 5,
-  "research:mantle_pub0": 87,
+  "research:alchemy_gnosis": 100,
+  "research:pub_gnosis_0": 156,
+  "research:pub_gnosis_1": 176,
+  "research:pub_gnosis_2": 182,
+  "research:pub_gnosis_3": 189,
+  "research:pub_gnosis_6": 182,
+  "research:soneium_pub1": 216,
+  "research:sonic_pub0": 149,
+  "research:pub_base_7": 74,
+  "research:hyperevm_pn1": 261,
+  "research:pub_celo_3": 26,
+  "research:pub_mantle_3": 11,
+  "research:mantle_pub0": 177,
   "research:drpc_unichain": 13,
-  "research:pub_scroll_8": 7,
-  "research:drpc_berachain": 22,
-  "research:pub_polygon_2": 112,
-  "research:pub_katana_0": 49,
-  "research:alchemy_polygon": 58,
-  "research:drpc_monad": 22,
-  "research:scroll_public": 99,
-  "research:pub_monad_0": 36,
-  "research:pub_monad_1": 36,
-  "research:pub_monad_2": 36,
-  "research:pub_monad_3": 36,
-  "research:pub_monad_4": 36,
-  "research:pub_arbitrum_4": 110,
-  "research:pub_monad_5": 35,
-  "research:pub_monad_6": 35,
-  "research:pub_celo_4": 16,
-  "research:pub_plasma_1": 40,
-  "research:pub_mode_0": 58,
-  "research:pub_cro_0": 19,
-  "research:pub_mode_1": 56,
-  "research:pub_mode_2": 70,
-  "research:alchemy_astar": 55,
-  "research:pub_arc_1": 13,
-  "research:pub_manta_1": 53,
-  "research:pub_manta_2": 53,
-  "research:pub_manta_3": 53,
+  "research:pub_scroll_8": 16,
+  "research:drpc_berachain": 44,
+  "research:pub_polygon_2": 223,
+  "research:pub_katana_0": 76,
+  "research:alchemy_polygon": 116,
+  "research:drpc_monad": 35,
+  "research:scroll_public": 194,
+  "research:pub_monad_0": 59,
+  "research:pub_monad_1": 59,
+  "research:pub_monad_2": 59,
+  "research:pub_monad_3": 59,
+  "research:pub_monad_4": 59,
+  "research:pub_arbitrum_4": 267,
+  "research:pub_monad_5": 59,
+  "research:pub_monad_6": 59,
+  "research:pub_celo_4": 29,
+  "research:pub_plasma_1": 78,
+  "research:pub_mode_0": 106,
+  "research:pub_cro_0": 42,
+  "research:pub_mode_1": 101,
+  "research:pub_mode_2": 147,
+  "research:alchemy_astar": 137,
+  "research:pub_arc_1": 23,
+  "research:pub_manta_1": 129,
+  "research:pub_manta_2": 128,
+  "research:pub_manta_3": 128,
   "research:pub_manta_4": 1,
-  "research:pub_manta_5": 52,
-  "research:pub_manta_6": 52,
-  "research:drpc_taiko": 106,
-  "research:pub_abstract_0": 55,
+  "research:pub_manta_5": 128,
+  "research:pub_manta_6": 128,
+  "research:drpc_taiko": 232,
+  "research:pub_abstract_0": 131,
   "research:pub_kava_0": 15,
-  "research:pub_bob_1": 46,
+  "research:pub_bob_1": 109,
   "research:drpc_opbnb": 3,
   "research:drpc_sei": 11,
-  "research:pub_flr_0": 55,
-  "research:pub_apechain_0": 66,
-  "research:infura_zksync": 1,
-  "research:pub_megaeth_0": 48,
-  "research:pub_core_1": 30,
-  "research:pub_morph_2": 43,
-  "research:pub_zircuit-mainnet_2": 99,
-  "research:drpc_metis": 4,
-  "research:pub_bsc_5": 3,
-  "research:alchemy_optimism": 56,
-  "research:ink_pub0": 146,
-  "research:pub_linea_7": 24,
-  "research:pub_sonic_0": 10,
-  "research:pub_base_2": 59,
-  "research:pub_unichain_0": 40,
-  "research:pub_berachain_1": 37,
-  "research:pub_katana_1": 48,
-  "research:pub_monad_7": 35,
-  "research:pub_monad_8": 35,
-  "research:pub_monad_9": 35,
+  "research:pub_flr_0": 104,
+  "research:pub_apechain_0": 155,
+  "research:infura_zksync": 2,
+  "research:pub_megaeth_0": 102,
+  "research:pub_core_1": 56,
+  "research:pub_morph_2": 87,
+  "research:pub_zircuit-mainnet_2": 179,
+  "research:drpc_metis": 5,
+  "research:pub_bsc_5": 10,
+  "research:alchemy_optimism": 114,
+  "research:ink_pub0": 398,
+  "research:pub_linea_7": 48,
+  "research:pub_sonic_0": 23,
+  "research:pub_base_2": 102,
+  "research:pub_unichain_0": 85,
+  "research:pub_berachain_1": 45,
+  "research:pub_katana_1": 97,
+  "research:pub_monad_7": 59,
+  "research:pub_monad_8": 58,
+  "research:pub_monad_9": 58,
   "research:pub_cro_1": 1,
-  "research:celo_pub1": 85,
-  "research:pub_sei_0": 22,
-  "research:pub_flr_1": 55,
+  "research:celo_pub1": 191,
+  "research:pub_sei_0": 52,
+  "research:pub_flr_1": 104,
   "research:drpc_astar": 17,
   "research:pub_mode_3": 1,
-  "research:pub_arc_2": 13,
-  "research:pub_apechain_1": 69,
+  "research:pub_arc_2": 23,
+  "research:pub_apechain_1": 155,
   "research:pub_kava_1": 15,
-  "research:pub_bob_2": 45,
-  "research:pub_abstract_1": 55,
-  "research:pub_megaeth_1": 50,
-  "research:pub_core_2": 29,
-  "research:pub_morph_3": 43,
-  "research:ankr_zksync": 1,
-  "research:linea_pub1": 90,
-  "research:pub_cro_2": 30,
+  "research:pub_bob_2": 108,
+  "research:pub_abstract_1": 131,
+  "research:pub_megaeth_1": 59,
+  "research:pub_core_2": 55,
+  "research:pub_morph_3": 85,
+  "research:ankr_zksync": 2,
+  "research:linea_pub1": 137,
+  "research:pub_cro_2": 61,
   "research:alchemy_metis": 2,
-  "research:pub_bsc_1": 4,
+  "research:pub_bsc_1": 8,
   "research:drpc_gnosis": 13,
-  "research:linea_pub0": 68,
-  "research:alchemy_avalanche": 9,
-  "research:pub_mode_4": 70,
-  "research:pub_ink_2": 22,
-  "research:pub_sonic_4": 14,
-  "research:pub_unichain_1": 40,
-  "research:pub_berachain_2": 35,
-  "research:pub_polygon_4": 17,
-  "research:pub_katana_2": 48,
-  "research:pub_flr_2": 55,
-  "research:pub_arc_3": 13,
-  "research:pub_kava_2": 15,
-  "research:pub_megaeth_2": 48,
-  "research:pub_bob_3": 39,
+  "research:linea_pub0": 131,
+  "research:alchemy_avalanche": 12,
+  "research:pub_mode_4": 147,
+  "research:pub_ink_2": 60,
+  "research:pub_sonic_4": 23,
+  "research:pub_unichain_1": 85,
+  "research:pub_berachain_2": 72,
+  "research:pub_polygon_4": 32,
+  "research:pub_katana_2": 97,
+  "research:pub_flr_2": 104,
+  "research:pub_arc_3": 23,
+  "research:pub_kava_2": 17,
+  "research:pub_megaeth_2": 116,
+  "research:pub_bob_3": 92,
   "research:pub_sei_1": 20,
   "research:pub_astr_0": 1,
-  "research:pub_morph_4": 42,
-  "research:pub_metis_0": 6,
-  "research:pub_bsc_6": 7,
-  "research:pub_cro_3": 30,
-  "research:pub_astr_1": 25,
-  "research:pub_ink_5": 12,
+  "research:pub_morph_4": 85,
+  "research:pub_metis_0": 9,
+  "research:pub_bsc_6": 11,
+  "research:pub_cro_3": 61,
+  "research:pub_astr_1": 57,
+  "research:pub_ink_5": 46,
   "research:drpc_soneium": 4,
-  "research:pub_sonic_5": 13,
-  "research:pub_unichain_2": 37,
-  "research:pub_berachain_3": 36,
-  "research:pub_katana_3": 48,
-  "research:pub_scroll_3": 16,
-  "research:pub_flr_3": 19,
-  "research:pub_kava_3": 15,
-  "research:pub_megaeth_3": 49,
-  "research:pub_sei_2": 21,
-  "research:pub_arc_4": 13,
+  "research:pub_sonic_5": 24,
+  "research:pub_unichain_2": 86,
+  "research:pub_berachain_3": 73,
+  "research:pub_katana_3": 97,
+  "research:pub_scroll_3": 28,
+  "research:pub_flr_3": 35,
+  "research:pub_kava_3": 25,
+  "research:pub_megaeth_3": 107,
+  "research:pub_sei_2": 45,
+  "research:pub_arc_4": 22,
   "research:drpc_linea": 1,
-  "research:pub_polygon_3": 79,
-  "research:alchemy_bsc": 38,
-  "research:alchemy_linea": 17,
-  "research:pub_avalanche_7": 8,
-  "research:pub_morph_5": 44,
-  "research:pub_metis_2": 7,
-  "research:pub_cro_4": 16,
-  "research:pub_cro_5": 24,
-  "research:pub_optimism_9": 15,
+  "research:pub_polygon_3": 188,
+  "research:alchemy_bsc": 92,
+  "research:alchemy_linea": 31,
+  "research:pub_avalanche_7": 20,
+  "research:pub_morph_5": 84,
+  "research:pub_metis_2": 14,
+  "research:pub_cro_4": 36,
+  "research:pub_cro_5": 61,
+  "research:pub_optimism_9": 30,
   "research:pub_sonic_6": 10,
-  "research:pub_unichain_3": 41,
-  "research:pub_berachain_4": 36,
-  "research:pub_astr_2": 24,
-  "research:pub_scroll_7": 15,
-  "research:pub_flr_4": 54,
-  "research:pub_kava_4": 14,
-  "research:pub_arc_5": 12,
-  "research:pub_sei_3": 27,
-  "research:pub_beam_0": 17,
+  "research:pub_unichain_3": 86,
+  "research:pub_berachain_4": 73,
+  "research:pub_astr_2": 56,
+  "research:pub_scroll_7": 28,
+  "research:pub_flr_4": 104,
+  "research:pub_kava_4": 20,
+  "research:pub_arc_5": 24,
+  "research:pub_sei_3": 57,
+  "research:pub_beam_0": 34,
   "research:pub_lightlink_phoenix_0": 434,
-  "research:pub_cro_6": 30,
-  "research:alchemy_ink": 14,
-  "research:pub_polygon_7": 71,
-  "research:pub_sonic_8": 11,
-  "research:pub_unichain_4": 19,
-  "research:pub_berachain_5": 16,
+  "research:pub_cro_6": 61,
+  "research:alchemy_ink": 35,
+  "research:pub_polygon_7": 108,
+  "research:pub_sonic_8": 27,
+  "research:pub_unichain_4": 41,
+  "research:pub_berachain_5": 32,
   "research:drpc_celo": 2,
-  "research:pub_kava_5": 14,
-  "research:pub_arc_6": 12,
-  "research:pub_beam_1": 17,
-  "research:pub_sei_4": 26,
+  "research:pub_kava_5": 15,
+  "research:pub_arc_6": 24,
+  "research:pub_beam_1": 34,
+  "research:pub_sei_4": 54,
   "research:pub_linea_6": 5,
-  "research:pub_cro_7": 30,
+  "research:pub_cro_7": 61,
   "research:pub_soneium_0": 6,
   "research:pub_unichain_5": 22,
-  "research:pub_polygon_6": 42,
-  "research:pub_berachain_6": 36,
-  "research:celo_pub0": 78,
-  "research:pub_arbitrum_5": 77,
-  "research:pub_arc_7": 12,
-  "research:pub_kava_6": 14,
-  "research:pub_cro_8": 29,
+  "research:pub_polygon_6": 81,
+  "research:pub_berachain_6": 72,
+  "research:celo_pub0": 151,
+  "research:pub_arbitrum_5": 236,
+  "research:pub_arc_7": 22,
+  "research:pub_kava_6": 16,
+  "research:pub_cro_8": 57,
   "paper:alchemy_zksync": 2,
-  "research:pub_unichain_6": 29,
-  "research:alchemy_scroll": 7,
-  "research:pub_kava_7": 14,
-  "research:pub_base_6": 61,
-  "paper:pub_zksync_0": 3,
-  "paper:pub_zksync_2": 1,
-  "research:pub_kava_8": 14,
+  "research:pub_unichain_6": 62,
+  "research:alchemy_scroll": 11,
+  "research:pub_kava_7": 15,
+  "research:pub_base_6": 122,
+  "paper:pub_zksync_0": 4,
+  "paper:pub_zksync_2": 2,
+  "research:pub_kava_8": 22,
   "paper:pub_zksync_3": 2,
   "research:pub_ink_3": 5,
-  "research:pub_linea_0": 9,
+  "research:pub_linea_0": 14,
   "research:drpc_mantle": 2,
   "research:drpc_sonic": 2,
-  "research:pub_arbitrum_7": 69,
-  "research:pub_avalanche_6": 12,
-  "research:pub_mantle_6": 24,
+  "research:pub_arbitrum_7": 120,
+  "research:pub_avalanche_6": 23,
+  "research:pub_mantle_6": 39,
   "research:pub_scroll_0": 5,
-  "research:pub_gnosis_4": 19,
-  "research:pub_besc_0": 11,
-  "research:pub_soneium_2": 23,
-  "research:pub_bittensor-evm-mainnet_0": 3,
-  "research:pub_aurora_0": 9,
-  "research:ankr_arbitrum-nova": 2,
-  "research:pub_brise_0": 7,
+  "research:pub_gnosis_4": 36,
+  "research:pub_besc_0": 49,
+  "research:pub_soneium_2": 40,
+  "research:pub_bittensor-evm-mainnet_0": 10,
+  "research:pub_aurora_0": 15,
+  "research:ankr_arbitrum-nova": 4,
+  "research:pub_brise_0": 15,
   "research:pub_zksync_4": 10,
-  "research:alchemy_boba": 40,
-  "research:pub_fuse_0": 52,
-  "research:pub_imx_0": 77,
+  "research:alchemy_boba": 126,
+  "research:pub_fuse_0": 101,
+  "research:pub_imx_0": 147,
   "research:fantom_pub0": 1,
-  "research:pub_btr_0": 7,
-  "research:pub_btt_0": 3,
-  "research:fantom_pub1": 114,
-  "research:pub_campmainnet_0": 7,
-  "research:pub_cataclysm-1_0": 7,
-  "research:pn_chiliz": 1,
-  "research:pub_citrea_0": 7,
-  "research:pub_cyeth_0": 4,
-  "research:pub_darwinia_0": 7,
-  "research:pub_data_0": 1,
-  "research:pub_dexalot_0": 7,
-  "research:pub_doma_0": 4,
-  "research:pub_dymension_0": 2,
-  "research:pub_eden_0": 7,
-  "research:pub_edu-chain_0": 7,
-  "research:pub_emerald_0": 7,
-  "research:pub_esc_0": 4,
-  "research:pub_etc_0": 2,
-  "research:pub_etica_0": 7,
-  "research:pub_etlk_0": 4,
+  "research:pub_btr_0": 15,
+  "research:pub_btt_0": 5,
+  "research:fantom_pub1": 233,
+  "research:pub_campmainnet_0": 15,
+  "research:pub_cataclysm-1_0": 15,
+  "research:pn_chiliz": 3,
+  "research:pub_citrea_0": 15,
+  "research:pub_cyeth_0": 8,
+  "research:pub_darwinia_0": 15,
+  "research:pub_data_0": 2,
+  "research:pub_dexalot_0": 15,
+  "research:pub_doma_0": 8,
+  "research:pub_dymension_0": 4,
+  "research:pub_eden_0": 15,
+  "research:pub_edu-chain_0": 15,
+  "research:pub_emerald_0": 15,
+  "research:pub_esc_0": 8,
+  "research:pub_etc_0": 3,
+  "research:pub_etica_0": 15,
+  "research:pub_etlk_0": 8,
   "research:drpc_ink": 3,
-  "research:pub_etn-mainnet_0": 4,
-  "research:pub_ewt_0": 7,
-  "research:pub_filecoin_0": 2,
-  "research:pub_fluent_0": 7,
-  "research:pub_flow-mainnet_0": 6,
-  "research:pub_aurora_1": 7,
-  "research:pub_frax_0": 2,
-  "research:drpc_arbitrum-nova": 59,
+  "research:pub_etn-mainnet_0": 8,
+  "research:pub_ewt_0": 15,
+  "research:pub_filecoin_0": 4,
+  "research:pub_fluent_0": 15,
+  "research:pub_flow-mainnet_0": 11,
+  "research:pub_aurora_1": 13,
+  "research:pub_frax_0": 3,
+  "research:drpc_arbitrum-nova": 162,
   "research:pub_zksync_5": 1,
-  "research:pub_fuse_1": 54,
+  "research:pub_fuse_1": 101,
   "research:pub_boba_0": 4,
-  "research:pub_imx_1": 75,
-  "research:pub_fuse_2": 51,
-  "research:pub_gatelayer_0": 7,
-  "research:pub_ggchain_0": 7,
-  "research:pub_boba_1": 46,
-  "research:pub_go_0": 5,
-  "research:pub_goat_0": 3,
-  "research:pub_hdx_0": 2,
-  "research:pub_hedera-mainnet_0": 4,
-  "research:pub_hela_0": 6,
-  "research:drpc_fantom": 12,
-  "research:pn_hyperliquid": 7,
-  "research:pub_zksync_6": 12,
-  "research:pub_kaia-mainnet_0": 38,
-  "research:pub_fantom_1": 20,
-  "research:pub_fantom_2": 20,
-  "research:pub_kaia-mainnet_1": 58,
-  "research:pub_fantom_3": 20,
-  "research:pub_zksync_0": 12,
-  "research:pub_kaia-mainnet_2": 56,
-  "research:pub_fantom_4": 20,
-  "research:pub_zksync_2": 14,
-  "research:pub_fantom_5": 20,
-  "research:pub_metis_4": 6,
-  "research:pub_fantom_6": 20,
-  "research:pub_metis_5": 6,
+  "research:pub_imx_1": 147,
+  "research:pub_fuse_2": 101,
+  "research:pub_gatelayer_0": 15,
+  "research:pub_ggchain_0": 15,
+  "research:pub_boba_1": 137,
+  "research:pub_go_0": 12,
+  "research:pub_goat_0": 5,
+  "research:pub_hdx_0": 4,
+  "research:pub_hedera-mainnet_0": 8,
+  "research:pub_hela_0": 12,
+  "research:drpc_fantom": 24,
+  "research:pn_hyperliquid": 15,
+  "research:pub_zksync_6": 36,
+  "research:pub_kaia-mainnet_0": 80,
+  "research:pub_fantom_1": 39,
+  "research:pub_fantom_2": 40,
+  "research:pub_kaia-mainnet_1": 117,
+  "research:pub_fantom_3": 40,
+  "research:pub_zksync_0": 35,
+  "research:pub_kaia-mainnet_2": 117,
+  "research:pub_fantom_4": 40,
+  "research:pub_zksync_2": 37,
+  "research:pub_fantom_5": 40,
+  "research:pub_metis_4": 10,
+  "research:pub_fantom_6": 40,
+  "research:pub_metis_5": 7,
   "research:pub_fantom_7": 1,
-  "research:pub_ink_6": 7,
-  "research:pub_zksync_3": 13,
-  "research:alchemy_ronin": 5,
-  "research:drpc_ronin": 5,
-  "research:hyperevm_pub0": 9,
-  "research:pub_ronin_0": 9,
-  "research:pub_arb-nova_2": 2,
+  "research:pub_ink_6": 28,
+  "research:pub_zksync_3": 37,
+  "research:alchemy_ronin": 10,
+  "research:drpc_ronin": 10,
+  "research:hyperevm_pub0": 19,
+  "research:pub_ronin_0": 17,
+  "research:pub_arb-nova_2": 6,
   "research:drpc_scroll": 3,
-  "research:pub_ink_1": 12,
-  "research:pub_sonic_3": 9,
-  "research:pub_scroll_5": 9,
-  "research:pub_sonic_7": 8,
-  "research:alchemy_zksync": 7,
-  "research:pub_mantle_5": 10,
-  "research:pub_bsc_4": 91,
-  "research:alchemy_soneium": 12,
-  "research:alchemy_sonic": 8,
-  "research:alchemy_shape": 10,
-  "research:pub_shape_0": 17,
-  "research:pub_arbitrum_6": 12,
-  "research:infura_ethereum": 1,
-  "research:pub_shape_1": 17,
-  "research:pub_mantle_1": 17,
-  "research:pub_bittensor-evm-mainnet_1": 2,
-  "research:pub_btt_1": 2,
+  "research:pub_ink_1": 43,
+  "research:pub_sonic_3": 24,
+  "research:pub_scroll_5": 19,
+  "research:pub_sonic_7": 17,
+  "research:alchemy_zksync": 21,
+  "research:pub_mantle_5": 28,
+  "research:pub_bsc_4": 232,
+  "research:alchemy_soneium": 27,
+  "research:alchemy_sonic": 17,
+  "research:alchemy_shape": 20,
+  "research:pub_shape_0": 33,
+  "research:pub_arbitrum_6": 26,
+  "research:infura_ethereum": 6,
+  "research:pub_shape_1": 32,
+  "research:pub_mantle_1": 32,
+  "research:pub_bittensor-evm-mainnet_1": 9,
+  "research:pub_btt_1": 5,
   "research:ankr_chiliz": 1,
-  "research:pub_cyeth_1": 3,
-  "research:pub_data_1": 1,
-  "research:pub_doma_1": 3,
-  "research:pub_dymension_1": 2,
+  "research:pub_cyeth_1": 7,
+  "research:pub_data_1": 2,
+  "research:pub_doma_1": 7,
+  "research:pub_dymension_1": 4,
   "research:pub_emerald_1": 1,
-  "research:pub_esc_1": 3,
-  "research:pub_etc_1": 2,
-  "research:pub_etlk_1": 3,
-  "research:pub_etn-mainnet_1": 3,
-  "research:pub_filecoin_1": 2,
-  "research:pub_flow-mainnet_1": 5,
-  "research:pub_frax_1": 2,
-  "research:pub_go_1": 5,
-  "research:pub_goat_1": 2,
-  "research:pub_hdx_1": 2,
-  "research:pub_hedera-mainnet_1": 3,
-  "research:pub_hela_1": 4,
-  "research:ankr_ethereum": 3,
-  "research:pub_xdc_0": 15,
-  "research:pub_xdc_1": 15,
-  "research:pub_xdc_2": 15,
-  "research:pub_avalanche_2": 8,
-  "research:pub_xdc_3": 15,
-  "research:pub_xdc_4": 15,
-  "research:alchemy_mantle": 12,
-  "research:pub_xdc_5": 15,
-  "research:pub_xdc_6": 10,
-  "research:pub_xdc_7": 15,
-  "research:pub_arb-nova_3": 2,
-  "research:pub_scroll_4": 17,
-  "research:alchemy_celo": 10,
-  "research:pub_bsc_8": 5,
-  "research:pub_bsc_9": 4,
-  "research:pub_bsc_2": 6,
+  "research:pub_esc_1": 7,
+  "research:pub_etc_1": 3,
+  "research:pub_etlk_1": 7,
+  "research:pub_etn-mainnet_1": 7,
+  "research:pub_filecoin_1": 4,
+  "research:pub_flow-mainnet_1": 11,
+  "research:pub_frax_1": 3,
+  "research:pub_go_1": 12,
+  "research:pub_goat_1": 5,
+  "research:pub_hdx_1": 4,
+  "research:pub_hedera-mainnet_1": 7,
+  "research:pub_hela_1": 11,
+  "research:ankr_ethereum": 6,
+  "research:pub_xdc_0": 36,
+  "research:pub_xdc_1": 36,
+  "research:pub_xdc_2": 36,
+  "research:pub_avalanche_2": 15,
+  "research:pub_xdc_3": 36,
+  "research:pub_xdc_4": 36,
+  "research:alchemy_mantle": 27,
+  "research:pub_xdc_5": 35,
+  "research:pub_xdc_6": 21,
+  "research:pub_xdc_7": 35,
+  "research:pub_arb-nova_3": 5,
+  "research:pub_scroll_4": 30,
+  "research:alchemy_celo": 20,
+  "research:pub_bsc_8": 7,
+  "research:pub_bsc_9": 9,
+  "research:pub_bsc_2": 11,
   "research:pub_bsc_7": 2,
-  "research:pub_bsc_3": 4,
-  "research:pub_bittensor-evm-mainnet_2": 2,
-  "research:pub_btt_2": 2,
-  "research:pub_chiliz_0": 1,
-  "research:pub_data_2": 1,
-  "research:pub_dymension_2": 2,
-  "research:pub_etc_2": 1,
-  "research:pub_filecoin_2": 2,
-  "research:pub_frax_2": 1,
-  "research:pub_goat_2": 2,
-  "research:pub_hdx_2": 2,
-  "research:pub_ronin_1": 8,
+  "research:pub_bsc_3": 9,
+  "research:pub_bittensor-evm-mainnet_2": 9,
+  "research:pub_btt_2": 5,
+  "research:pub_chiliz_0": 4,
+  "research:pub_data_2": 2,
+  "research:pub_dymension_2": 4,
+  "research:pub_etc_2": 3,
+  "research:pub_filecoin_2": 4,
+  "research:pub_frax_2": 3,
+  "research:pub_goat_2": 5,
+  "research:pub_hdx_2": 4,
+  "research:pub_ronin_1": 16,
   "paper:pub_zksync_6": 3,
   "paper:drpc_zksync": 1,
-  "paper:infura_zksync": 6,
+  "paper:infura_zksync": 8,
   "paper:ankr_zksync": 7,
-  "paper:zksync_pub0": 6,
+  "paper:zksync_pub0": 11,
   "paper:pub_zksync_4": 3,
-  "research:pub_arb-nova_4": 2,
-  "research:pub_chiliz_1": 2,
-  "research:pub_data_3": 1,
-  "research:pub_dymension_3": 1,
-  "research:pub_etc_3": 1,
-  "research:pub_filecoin_3": 1,
-  "research:pub_frax_3": 1,
-  "research:pub_hdx_3": 1,
-  "paper:pub_unichain_4": 4,
+  "research:pub_arb-nova_4": 5,
+  "research:pub_chiliz_1": 4,
+  "research:pub_data_3": 2,
+  "research:pub_dymension_3": 3,
+  "research:pub_etc_3": 3,
+  "research:pub_filecoin_3": 3,
+  "research:pub_frax_3": 3,
+  "research:pub_hdx_3": 3,
+  "paper:pub_unichain_4": 6,
   "paper:drpc_unichain": 1,
   "paper:pub_unichain_0": 3,
   "paper:pub_unichain_1": 3,
@@ -7766,32 +7921,32 @@
   "paper:alchemy_unichain": 1,
   "paper:pub_unichain_6": 1,
   "paper:infura_unichain": 2,
-  "research:pub_chiliz_2": 2,
-  "research:pub_data_4": 1,
-  "research:pub_etc_4": 1,
-  "research:pub_frax_5": 1,
+  "research:pub_chiliz_2": 3,
+  "research:pub_data_4": 2,
+  "research:pub_etc_4": 3,
+  "research:pub_frax_5": 3,
   "paper:pub_unichain_2": 1,
-  "paper:metis_pub0": 1,
-  "paper:pub_plasma_1": 3,
-  "paper:fantom_pub1": 1,
-  "live:pub_base_2": 1,
-  "paper:pn_arbitrum-nova": 1,
+  "paper:metis_pub0": 3,
+  "paper:pub_plasma_1": 5,
+  "paper:fantom_pub1": 2,
+  "live:pub_base_2": 9,
+  "paper:pn_arbitrum-nova": 2,
   "paper:drpc_opbnb": 1,
-  "paper:alchemy_opbnb": 1,
+  "paper:alchemy_opbnb": 2,
   "paper:pn_fraxtal": 1,
   "paper:pn_taiko": 1,
-  "paper:metis_pub1": 2,
+  "paper:metis_pub1": 3,
   "paper:pub_berachain_2": 1,
-  "paper:pub_sei_2": 2,
-  "paper:pn_hyperliquid": 1,
+  "paper:pub_sei_2": 3,
+  "paper:pn_hyperliquid": 2,
   "paper:pub_chiliz_0": 1,
-  "paper:alchemy_plasma": 19,
-  "paper:alchemy_story": 1,
-  "paper:pn_pulsechain": 1,
-  "paper:plasma_pub0": 70,
-  "research:pub_arbitrum_9": 2,
-  "live:pub_base_7": 2,
-  "research:pub_data_5": 1,
+  "paper:alchemy_plasma": 38,
+  "paper:alchemy_story": 42,
+  "paper:pn_pulsechain": 2,
+  "paper:plasma_pub0": 142,
+  "research:pub_arbitrum_9": 7,
+  "live:pub_base_7": 12,
+  "research:pub_data_5": 2,
   "paper:drpc_sei": 2,
   "paper:pub_sei_3": 19,
   "paper:pub_sei_4": 21,
@@ -7801,12 +7956,53 @@
   "paper:pub_sei_0": 24,
   "research:ankr_mantle": 1,
   "paper:alchemy_sei": 1,
-  "research:pub_lukso_0": 39,
-  "research:pub_data_6": 1,
-  "live:ink_pub1": 5,
-  "live:ink_pub0": 2,
-  "live:op_public": 14,
-  "live:scroll_public": 7
+  "research:pub_lukso_0": 57,
+  "research:pub_data_6": 2,
+  "live:ink_pub1": 8,
+  "live:ink_pub0": 6,
+  "live:op_public": 28,
+  "live:scroll_public": 14,
+  "research:pub_data_7": 1,
+  "research:ankr_avalanche": 1,
+  "paper:pub_kava_0": 10,
+  "paper:pub_kava_8": 1,
+  "paper:drpc_kava": 1,
+  "paper:pub_kava_1": 8,
+  "paper:pub_kava_2": 7,
+  "paper:pub_kava_4": 3,
+  "paper:pub_kava_5": 8,
+  "paper:pub_kava_6": 7,
+  "paper:pub_kava_7": 8,
+  "research:infura_polygon": 1,
+  "paper:pub_megaeth_0": 16,
+  "paper:pub_megaeth_3": 10,
+  "paper:alchemy_megaeth": 1,
+  "paper:pub_megaeth_1": 1,
+  "paper:pub_megaeth_2": 1,
+  "paper:drpc_megaeth": 1,
+  "research:ankr_polygon": 1,
+  "paper:pub_hemi_0": 6,
+  "paper:pub_hemi_1": 1,
+  "paper:pub_bob_3": 2,
+  "paper:pub_bob_0": 1,
+  "paper:pn_story": 37,
+  "paper:pub_metis_5": 1,
+  "paper:pub_metis_0": 1,
+  "paper:alchemy_fraxtal": 1,
+  "paper:drpc_taiko": 1,
+  "paper:pub_berachain_6": 1,
+  "paper:pub_chiliz_2": 1,
+  "research:alchemy_worldchain": 148,
+  "research:drpc_worldchain": 1,
+  "live:pub_base_6": 11,
+  "live:pub_base_4": 1,
+  "live:pub_base_9": 1,
+  "research:pub_igra_0": 2,
+  "research:ankr_base": 1,
+  "research:pub_matchain_0": 36,
+  "research:pub_matchain_1": 35,
+  "research:arb_public": 8,
+  "research:ankr_arbitrum": 1
  },
  "keyed_probe": {
   "added": 72,
@@ -7839,355 +8035,408 @@
   }
  },
  "denied": {
-  "research": 28
+  "research": 62
  },
  "denied_by": {
-  "research:blast": 5,
-  "research:zetachain-mainnet": 4,
-  "research:aurora": 4,
-  "research:kava": 4,
-  "research:metis": 3,
-  "research:robinhood": 8
+  "research:blast": 10,
+  "research:zetachain-mainnet": 9,
+  "research:aurora": 8,
+  "research:kava": 13,
+  "research:metis": 13,
+  "research:robinhood": 8,
+  "research:worldchain": 1
  },
  "pick_miss_by": {
-  "paper:bsc": 50,
-  "paper:robinhood": 37,
-  "paper:hyperevm": 28,
-  "paper:sonic": 17,
+  "paper:bsc": 96,
+  "paper:robinhood": 68,
+  "paper:hyperevm": 66,
+  "paper:sonic": 34,
   "research:lightlink_phoenix": 486,
-  "research:blast": 5,
-  "research:aurora": 5,
-  "research:kava": 5,
-  "research:metis": 5,
-  "research:zetachain-mainnet": 4,
-  "research:bsc": 7,
+  "research:blast": 10,
+  "research:aurora": 10,
+  "research:kava": 14,
+  "research:metis": 19,
+  "research:zetachain-mainnet": 9,
+  "research:bsc": 46,
   "paper:gnosis": 6,
-  "paper:celo": 6,
-  "paper:soneium": 411,
+  "paper:celo": 14,
+  "paper:soneium": 1232,
   "paper:base": 2,
-  "paper:ink": 3,
+  "paper:ink": 14,
   "paper:polygon": 1,
   "paper:unichain": 48,
-  "paper:plasma": 7,
-  "research:hyperevm": 3,
+  "paper:plasma": 14,
+  "research:hyperevm": 4,
   "paper:sei": 6,
   "research:sonic": 1,
-  "research:lukso": 36,
+  "research:lukso": 54,
   "research:robinhood": 1363,
-  "live:base": 2
+  "live:base": 7,
+  "research:ink": 75,
+  "paper:kava": 3,
+  "research:berachain": 1,
+  "research:kaia-mainnet": 2,
+  "paper:megaeth": 7,
+  "research:celo": 1,
+  "paper:hemi": 5,
+  "paper:bob": 1,
+  "research:bob": 7,
+  "paper:story": 2,
+  "research:mode": 13,
+  "research:zircuit-mainnet": 1,
+  "research:katana": 7,
+  "research:worldchain": 9,
+  "research:opbnb": 2
  },
- "cache_hits": 426,
- "log_splits": 119,
+ "cache_hits": 819,
+ "log_splits": 202,
  "empty_logs_caught": 0,
- "cache_entries": 2000,
+ "cache_entries": 1922,
  "callers": {
-  "liq_morpho_base:paper:base": 278,
-  "liq_morpho_base:live:base": 314,
-  "fast_morpho_base:paper:base": 300,
-  "fast_aave_small:paper:polygon": 298,
-  "fast_aave_small:paper:optimism": 302,
-  "fast_aave_small:paper:gnosis": 276,
-  "fast_aave_small:paper:arbitrum": 294,
-  "morpho_hold_base:live:base": 204,
-  "fast_aave_small:paper:base": 293,
-  "arb_cycle_polygon:paper:polygon": 301,
-  "liq_flash_l2:paper:arbitrum": 309,
-  "fb_liq_aavefork_mantle_d9a4:paper:mantle": 42,
-  "fb_liq_aave_mantle:paper:mantle": 42,
-  "liq_flash_l2:live:arbitrum": 324,
-  "liq_flash_l2:live:polygon": 308,
-  "liq_flash_l2:live:base": 606,
-  "liq_flash_l2:paper:optimism": 578,
-  "liq_flash_l2:paper:polygon": 300,
-  "liq_flash_l2:paper:ethereum": 881,
-  "liq_flash_l2:paper:avalanche": 299,
-  "liq_flash_l2:paper:base": 573,
-  "liq_flash_l2:paper:bsc": 567,
-  "liq_flash_l2:paper:scroll": 289,
-  "liq_flash_l2:paper:ink": 293,
-  "morpho_hold_base:paper:base": 101,
-  "fast_aave_small:paper:linea": 269,
-  "fast_aave_small:paper:scroll": 265,
-  "fast_aave_small:paper:celo": 238,
-  "fast_aave_small:paper:mantle": 280,
-  "fast_aave_small:paper:soneium": 242,
-  "fast_aave_small:paper:avalanche": 275,
-  "fast_aave_small:paper:ink": 267,
-  "fast_aave_small:paper:sonic": 226,
-  "fast_aave_small:paper:bsc": 246,
-  "fb_liq_morpho_hyperevm:paper:hyperevm": 98,
-  "fb_liq_euler_arb_0a1e:paper:arbitrum": 42,
-  "fb_liq_silo1_base:paper:base": 42,
-  "fb_liq_euler_hyperevm_f9bb:paper:hyperevm": 42,
-  "fb_liq_aavefork_arb:paper:arbitrum": 72,
-  "live_now:research:arbitrum": 14,
-  "live_now:research:polygon": 14,
-  "live_now:research:base": 84,
-  "fb_liq_moonwell_base:paper:base": 231,
-  "fb_liq_aave2_poly_3f4a:paper:polygon": 184,
-  "fb_liq_aavefork_bsc_cb06:paper:bsc": 107,
-  "fb_liq_trove_eth:paper:ethereum": 42,
-  "fb_liq_aavefork_avax_b702:paper:avalanche": 70,
-  "fb_liq_aave2_avax:paper:avalanche": 162,
-  "fb_liq_moonwell_split_base:paper:base": 183,
-  "u_earner_verify:research:ethereum": 422,
-  "fb_morpho_hold_robinhood:paper:robinhood": 64,
-  "fb_redeem_base_6b29:paper:base": 205,
-  "fb_morpho_hold_base:paper:base": 268,
-  "fb_liq_hyperlend_hyperevm:paper:hyperevm": 182,
-  "fb_morpho_hold_eth:paper:ethereum": 303,
+  "liq_morpho_base:paper:base": 530,
+  "liq_morpho_base:live:base": 603,
+  "fast_morpho_base:paper:base": 609,
+  "fast_aave_small:paper:polygon": 590,
+  "fast_aave_small:paper:optimism": 595,
+  "fast_aave_small:paper:gnosis": 547,
+  "fast_aave_small:paper:arbitrum": 579,
+  "morpho_hold_base:live:base": 403,
+  "fast_aave_small:paper:base": 555,
+  "arb_cycle_polygon:paper:polygon": 594,
+  "liq_flash_l2:paper:arbitrum": 609,
+  "fb_liq_aavefork_mantle_d9a4:paper:mantle": 90,
+  "fb_liq_aave_mantle:paper:mantle": 90,
+  "liq_flash_l2:live:arbitrum": 638,
+  "liq_flash_l2:live:polygon": 607,
+  "liq_flash_l2:live:base": 1192,
+  "liq_flash_l2:paper:optimism": 1145,
+  "liq_flash_l2:paper:polygon": 593,
+  "liq_flash_l2:paper:ethereum": 1751,
+  "liq_flash_l2:paper:avalanche": 593,
+  "liq_flash_l2:paper:base": 1117,
+  "liq_flash_l2:paper:bsc": 1120,
+  "liq_flash_l2:paper:scroll": 571,
+  "liq_flash_l2:paper:ink": 578,
+  "morpho_hold_base:paper:base": 204,
+  "fast_aave_small:paper:linea": 543,
+  "fast_aave_small:paper:scroll": 528,
+  "fast_aave_small:paper:celo": 477,
+  "fast_aave_small:paper:mantle": 562,
+  "fast_aave_small:paper:soneium": 479,
+  "fast_aave_small:paper:avalanche": 544,
+  "fast_aave_small:paper:ink": 530,
+  "fast_aave_small:paper:sonic": 456,
+  "fast_aave_small:paper:bsc": 496,
+  "fb_liq_morpho_hyperevm:paper:hyperevm": 208,
+  "fb_liq_euler_arb_0a1e:paper:arbitrum": 90,
+  "fb_liq_silo1_base:paper:base": 90,
+  "fb_liq_euler_hyperevm_f9bb:paper:hyperevm": 90,
+  "fb_liq_aavefork_arb:paper:arbitrum": 154,
+  "live_now:research:arbitrum": 30,
+  "live_now:research:polygon": 30,
+  "live_now:research:base": 169,
+  "fb_liq_moonwell_base:paper:base": 485,
+  "fb_liq_aave2_poly_3f4a:paper:polygon": 406,
+  "fb_liq_aavefork_bsc_cb06:paper:bsc": 223,
+  "fb_liq_trove_eth:paper:ethereum": 90,
+  "fb_liq_aavefork_avax_b702:paper:avalanche": 147,
+  "fb_liq_aave2_avax:paper:avalanche": 334,
+  "fb_liq_moonwell_split_base:paper:base": 356,
+  "u_earner_verify:research:ethereum": 820,
+  "fb_morpho_hold_robinhood:paper:robinhood": 136,
+  "fb_redeem_base_6b29:paper:base": 421,
+  "fb_morpho_hold_base:paper:base": 501,
+  "fb_liq_hyperlend_hyperevm:paper:hyperevm": 392,
+  "fb_morpho_hold_eth:paper:ethereum": 611,
   "fb_liq_morpho_base_v4:paper:base": 65,
-  "fb_morpho_hold_arb:paper:arbitrum": 114,
-  "fb_liq_silo1_arb:paper:arbitrum": 149,
+  "fb_morpho_hold_arb:paper:arbitrum": 238,
+  "fb_liq_silo1_arb:paper:arbitrum": 321,
   "u_event_ledger:research:avalanche": 2,
-  "u_earner_verify:research:fraxtal": 6,
-  "tx_skim:research:arbitrum": 264,
-  "tx_skim:research:base": 545,
-  "tx_skim:research:polygon": 869,
-  "tx_skim:research:optimism": 749,
-  "tx_skim:research:bsc": 122,
-  "tx_skim:research:linea": 162,
-  "tx_skim:research:avalanche": 102,
-  "tx_skim:research:ethereum": 1608,
-  "tx_skim:research:gnosis": 1093,
-  "tx_skim:research:sonic": 111,
-  "tx_skim:research:celo": 120,
-  "tx_skim:research:mode": 176,
-  "tx_skim:research:scroll": 106,
-  "tx_skim:research:mantle": 134,
-  "tx_skim:research:soneium": 121,
-  "tx_skim:research:ink": 111,
-  "tx_skim:research:hyperevm": 121,
-  "tx_skim:research:berachain": 110,
-  "tx_skim:research:unichain": 117,
-  "tx_skim:research:katana": 119,
-  "tx_skim:research:monad": 349,
-  "tx_skim:research:plasma": 117,
-  "tx_skim:research:fraxtal": 119,
-  "tx_skim:research:abstract": 81,
-  "tx_skim:research:arbitrum-nova": 8,
-  "tx_skim:research:apechain": 115,
-  "tx_skim:research:zksync": 100,
-  "tx_skim:research:cro": 111,
-  "tx_skim:research:hemi": 113,
-  "tx_skim:research:bob": 110,
-  "tx_skim:research:manta": 294,
-  "tx_skim:research:kava": 116,
-  "tx_skim:research:fantom": 94,
-  "tx_skim:research:flr": 113,
-  "tx_skim:research:metis": 70,
-  "tx_skim:research:opbnb": 121,
-  "tx_skim:research:sei": 112,
-  "tx_skim:research:morph": 115,
-  "tx_skim:research:taiko": 121,
-  "tx_skim:research:megaeth": 111,
-  "tx_skim:research:story": 119,
-  "tx_skim:research:robinhood": 118,
-  "tx_skim:research:zircuit-mainnet": 115,
-  "tx_skim:research:core": 106,
-  "tx_skim:research:0g": 117,
-  "tx_skim:research:ace": 113,
-  "tx_skim:research:adi": 106,
-  "tx_skim:research:anubi": 101,
-  "fb_liq_morpho_arb:paper:arbitrum": 115,
-  "tx_skim:research:arb-nova": 8,
-  "tx_skim:research:arc": 101,
+  "u_earner_verify:research:fraxtal": 12,
+  "tx_skim:research:arbitrum": 609,
+  "tx_skim:research:base": 1085,
+  "tx_skim:research:polygon": 1803,
+  "tx_skim:research:optimism": 1396,
+  "tx_skim:research:bsc": 217,
+  "tx_skim:research:linea": 278,
+  "tx_skim:research:avalanche": 200,
+  "tx_skim:research:ethereum": 3684,
+  "tx_skim:research:gnosis": 1771,
+  "tx_skim:research:sonic": 205,
+  "tx_skim:research:celo": 211,
+  "tx_skim:research:mode": 268,
+  "tx_skim:research:scroll": 169,
+  "tx_skim:research:mantle": 235,
+  "tx_skim:research:soneium": 219,
+  "tx_skim:research:ink": 203,
+  "tx_skim:research:hyperevm": 213,
+  "tx_skim:research:berachain": 201,
+  "tx_skim:research:unichain": 211,
+  "tx_skim:research:katana": 211,
+  "tx_skim:research:monad": 537,
+  "tx_skim:research:plasma": 211,
+  "tx_skim:research:fraxtal": 217,
+  "tx_skim:research:abstract": 147,
+  "tx_skim:research:arbitrum-nova": 17,
+  "tx_skim:research:apechain": 207,
+  "tx_skim:research:zksync": 190,
+  "tx_skim:research:cro": 204,
+  "tx_skim:research:hemi": 205,
+  "tx_skim:research:bob": 199,
+  "tx_skim:research:manta": 533,
+  "tx_skim:research:kava": 135,
+  "tx_skim:research:fantom": 183,
+  "tx_skim:research:flr": 203,
+  "tx_skim:research:metis": 92,
+  "tx_skim:research:opbnb": 213,
+  "tx_skim:research:sei": 205,
+  "tx_skim:research:morph": 207,
+  "tx_skim:research:taiko": 215,
+  "tx_skim:research:megaeth": 203,
+  "tx_skim:research:story": 213,
+  "tx_skim:research:robinhood": 213,
+  "tx_skim:research:zircuit-mainnet": 207,
+  "tx_skim:research:core": 199,
+  "tx_skim:research:0g": 209,
+  "tx_skim:research:ace": 205,
+  "tx_skim:research:adi": 195,
+  "tx_skim:research:anubi": 183,
+  "fb_liq_morpho_arb:paper:arbitrum": 240,
+  "tx_skim:research:arb-nova": 17,
+  "tx_skim:research:arc": 185,
   "u_event_ledger:research:gnosis": 2,
-  "tx_skim:research:astar": 71,
+  "tx_skim:research:astar": 153,
   "u_event_ledger:research:linea": 3,
-  "tx_skim:research:astr": 49,
-  "tx_skim:research:beam": 33,
+  "tx_skim:research:astr": 110,
+  "tx_skim:research:beam": 67,
   "u_event_ledger:research:lightlink_phoenix": 55,
-  "u_liq_missed:paper:zksync": 17,
-  "u_liq_missed:paper:linea": 10,
-  "u_liq_missed:paper:base": 14,
-  "tx_skim:research:besc": 11,
-  "u_scout_tx_earners:research:blast": 5,
-  "u_scout_tx_earners:research:mode": 125,
-  "u_scout_tx_earners:research:unichain": 125,
-  "u_scout_tx_earners:research:soneium": 167,
-  "u_scout_tx_earners:research:ink": 123,
-  "u_scout_tx_earners:research:berachain": 139,
-  "u_scout_tx_earners:research:plasma": 131,
-  "u_scout_tx_earners:research:hyperevm": 163,
-  "u_scout_tx_earners:research:monad": 49,
-  "u_scout_tx_earners:research:katana": 133,
-  "tx_skim:research:bittensor-evm-mainnet": 7,
-  "u_scout_tx_earners:research:abstract": 110,
-  "u_scout_tx_earners:research:fraxtal": 124,
-  "u_scout_tx_earners:research:apechain": 102,
-  "u_scout_tx_earners:research:aurora": 15,
-  "u_scout_tx_earners:research:arbitrum-nova": 108,
-  "tx_skim:research:brise": 7,
-  "u_scout_tx_earners:research:zksync": 53,
-  "u_scout_tx_earners:research:bob": 85,
-  "u_scout_tx_earners:research:cro": 114,
-  "u_scout_tx_earners:research:boba": 86,
-  "u_scout_tx_earners:research:flr": 148,
-  "u_scout_tx_earners:research:fuse": 150,
-  "u_scout_tx_earners:research:hemi": 152,
-  "u_scout_tx_earners:research:imx": 152,
-  "u_scout_tx_earners:research:fantom": 144,
-  "tx_skim:research:btr": 7,
-  "tx_skim:research:btt": 7,
-  "tx_skim:research:campmainnet": 7,
-  "tx_skim:research:cataclysm-1": 7,
-  "tx_skim:research:chiliz": 7,
-  "tx_skim:research:citrea": 7,
-  "tx_skim:research:cyeth": 7,
-  "u_liq_missed:paper:ethereum": 20,
-  "tx_skim:research:darwinia": 7,
-  "tx_skim:research:data": 7,
-  "tx_skim:research:dexalot": 7,
-  "tx_skim:research:doma": 7,
-  "tx_skim:research:dymension": 7,
-  "tx_skim:research:eden": 7,
-  "tx_skim:research:edu-chain": 7,
-  "tx_skim:research:emerald": 7,
-  "tx_skim:research:esc": 7,
-  "tx_skim:research:etc": 7,
-  "tx_skim:research:etica": 7,
-  "tx_skim:research:etlk": 7,
-  "u_scout_tx_earners:research:kava": 15,
-  "tx_skim:research:etn-mainnet": 7,
-  "tx_skim:research:ewt": 7,
-  "tx_skim:research:filecoin": 7,
-  "tx_skim:research:fluent": 7,
-  "tx_skim:research:flow-mainnet": 7,
-  "tx_skim:research:frax": 7,
-  "tx_skim:research:fuse": 7,
-  "tx_skim:research:gatelayer": 7,
-  "tx_skim:research:ggchain": 7,
-  "tx_skim:research:go": 7,
-  "tx_skim:research:goat": 7,
-  "tx_skim:research:hdx": 7,
-  "tx_skim:research:hedera-mainnet": 7,
-  "tx_skim:research:hela": 7,
-  "tx_skim:research:hyperliquid": 7,
-  "u_scout_tx_earners:research:kaia-mainnet": 146,
-  "u_scout_tx_earners:research:manta": 54,
-  "u_liq_missed:paper:optimism": 14,
-  "u_scout_tx_earners:research:metis": 15,
-  "u_scout_tx_earners:research:morph": 144,
-  "u_scout_tx_earners:research:opbnb": 128,
-  "u_scout_tx_earners:research:ronin": 23,
-  "u_scout_tx_earners:research:sei": 45,
-  "u_earner_verify:research:arbitrum-nova": 6,
-  "u_earner_verify:research:unichain": 12,
-  "u_scout_tx_earners:research:shape": 45,
-  "u_earner_verify:research:hyperevm": 6,
-  "u_liq_missed:paper:polygon": 6,
-  "u_scout_tx_earners:research:taiko": 93,
-  "u_liq_missed:paper:hyperevm": 4,
-  "u_liq_missed:paper:arbitrum": 6,
-  "u_liq_missed:paper:avalanche": 6,
-  "ds_bridged_lag_measure:paper:sonic": 23,
-  "ds_thin_backrun_gnosis:paper:gnosis": 30,
-  "unknown:paper:ethereum": 29,
-  "u_scout_tx_earners:research:zircuit-mainnet": 119,
-  "u_scout_tx_earners:research:story": 149,
-  "u_scout_tx_earners:research:megaeth": 142,
-  "u_scout_tx_earners:research:xdc": 99,
-  "u_scout_tx_earners:research:base": 70,
-  "u_scout_tx_earners:research:zetachain-mainnet": 4,
-  "u_scout_tx_earners:research:robinhood": 139,
-  "u_scout_tx_earners:research:optimism": 100,
-  "u_scout_tx_earners:research:arbitrum": 146,
-  "u_scout_tx_earners:research:linea": 79,
-  "u_scout_tx_earners:research:bsc": 46,
-  "u_scout_tx_earners:research:ethereum": 64,
-  "u_scout_tx_earners:research:polygon": 62,
-  "u_scout_tx_earners:research:avalanche": 52,
-  "u_scout_tx_earners:research:gnosis": 124,
-  "u_scout_tx_earners:research:scroll": 85,
-  "u_scout_tx_earners:research:celo": 108,
-  "u_scout_tx_earners:research:mantle": 108,
-  "u_scout_tx_earners:research:sonic": 110,
-  "u_earner_follow:research:bsc": 12,
-  "ds_cross_venue_split_eth_v2_v3:paper:ethereum": 12,
-  "ds_thin_backrun_avalanche:paper:avalanche": 23,
-  "ds_thin_backrun_bsc_measure:paper:bsc": 9,
-  "u_liq_missed:paper:gnosis": 16,
-  "ds_thin_backrun_bsc_memepools:paper:bsc": 78,
-  "unknown:paper:arbitrum": 16,
-  "u_earner_verify:research:bsc": 42,
-  "unknown:paper:base": 24,
-  "u_earner_follow:research:arbitrum": 2,
-  "u_earner_follow:research:ethereum": 7,
-  "u_earner_verify:research:gnosis": 5,
-  "unknown:paper:optimism": 16,
-  "u_earner_verify:research:arbitrum": 6,
-  "unknown:paper:polygon": 7,
-  "unknown:paper:scroll": 5,
-  "unknown:paper:mantle": 5,
-  "unknown:paper:linea": 7,
-  "u_liq_missed:paper:bsc": 2,
-  "u_liq_missed:paper:scroll": 2,
-  "u_liq_missed:paper:sonic": 12,
-  "u_earner_verify:research:base": 12,
-  "u_liq_missed:paper:celo": 2,
+  "u_liq_missed:paper:zksync": 21,
+  "u_liq_missed:paper:linea": 16,
+  "u_liq_missed:paper:base": 20,
+  "tx_skim:research:besc": 49,
+  "u_scout_tx_earners:research:blast": 10,
+  "u_scout_tx_earners:research:mode": 263,
+  "u_scout_tx_earners:research:unichain": 271,
+  "u_scout_tx_earners:research:soneium": 318,
+  "u_scout_tx_earners:research:ink": 214,
+  "u_scout_tx_earners:research:berachain": 267,
+  "u_scout_tx_earners:research:plasma": 269,
+  "u_scout_tx_earners:research:hyperevm": 310,
+  "u_scout_tx_earners:research:monad": 118,
+  "u_scout_tx_earners:research:katana": 259,
+  "tx_skim:research:bittensor-evm-mainnet": 27,
+  "u_scout_tx_earners:research:abstract": 298,
+  "u_scout_tx_earners:research:fraxtal": 302,
+  "u_scout_tx_earners:research:apechain": 291,
+  "u_scout_tx_earners:research:aurora": 30,
+  "u_scout_tx_earners:research:arbitrum-nova": 302,
+  "tx_skim:research:brise": 15,
+  "u_scout_tx_earners:research:zksync": 199,
+  "u_scout_tx_earners:research:bob": 253,
+  "u_scout_tx_earners:research:cro": 276,
+  "u_scout_tx_earners:research:boba": 263,
+  "u_scout_tx_earners:research:flr": 291,
+  "u_scout_tx_earners:research:fuse": 288,
+  "u_scout_tx_earners:research:hemi": 242,
+  "u_scout_tx_earners:research:imx": 292,
+  "u_scout_tx_earners:research:fantom": 293,
+  "tx_skim:research:btr": 15,
+  "tx_skim:research:btt": 15,
+  "tx_skim:research:campmainnet": 15,
+  "tx_skim:research:cataclysm-1": 15,
+  "tx_skim:research:chiliz": 15,
+  "tx_skim:research:citrea": 15,
+  "tx_skim:research:cyeth": 15,
+  "u_liq_missed:paper:ethereum": 36,
+  "tx_skim:research:darwinia": 15,
+  "tx_skim:research:data": 15,
+  "tx_skim:research:dexalot": 15,
+  "tx_skim:research:doma": 15,
+  "tx_skim:research:dymension": 15,
+  "tx_skim:research:eden": 15,
+  "tx_skim:research:edu-chain": 15,
+  "tx_skim:research:emerald": 15,
+  "tx_skim:research:esc": 15,
+  "tx_skim:research:etc": 15,
+  "tx_skim:research:etica": 15,
+  "tx_skim:research:etlk": 15,
+  "u_scout_tx_earners:research:kava": 27,
+  "tx_skim:research:etn-mainnet": 15,
+  "tx_skim:research:ewt": 15,
+  "tx_skim:research:filecoin": 15,
+  "tx_skim:research:fluent": 15,
+  "tx_skim:research:flow-mainnet": 15,
+  "tx_skim:research:frax": 15,
+  "tx_skim:research:fuse": 15,
+  "tx_skim:research:gatelayer": 15,
+  "tx_skim:research:ggchain": 15,
+  "tx_skim:research:go": 15,
+  "tx_skim:research:goat": 15,
+  "tx_skim:research:hdx": 15,
+  "tx_skim:research:hedera-mainnet": 15,
+  "tx_skim:research:hela": 15,
+  "tx_skim:research:hyperliquid": 15,
+  "u_scout_tx_earners:research:kaia-mainnet": 301,
+  "u_scout_tx_earners:research:manta": 105,
+  "u_liq_missed:paper:optimism": 16,
+  "u_scout_tx_earners:research:metis": 27,
+  "u_scout_tx_earners:research:morph": 307,
+  "u_scout_tx_earners:research:opbnb": 281,
+  "u_scout_tx_earners:research:ronin": 45,
+  "u_scout_tx_earners:research:sei": 85,
+  "u_earner_verify:research:arbitrum-nova": 18,
+  "u_earner_verify:research:unichain": 24,
+  "u_scout_tx_earners:research:shape": 87,
+  "u_earner_verify:research:hyperevm": 12,
+  "u_liq_missed:paper:polygon": 10,
+  "u_scout_tx_earners:research:taiko": 257,
+  "u_liq_missed:paper:hyperevm": 10,
+  "u_liq_missed:paper:arbitrum": 10,
+  "u_liq_missed:paper:avalanche": 13,
+  "ds_bridged_lag_measure:paper:sonic": 39,
+  "ds_thin_backrun_gnosis:paper:gnosis": 49,
+  "unknown:paper:ethereum": 117,
+  "u_scout_tx_earners:research:zircuit-mainnet": 277,
+  "u_scout_tx_earners:research:story": 311,
+  "u_scout_tx_earners:research:megaeth": 287,
+  "u_scout_tx_earners:research:xdc": 243,
+  "u_scout_tx_earners:research:base": 139,
+  "u_scout_tx_earners:research:zetachain-mainnet": 9,
+  "u_scout_tx_earners:research:robinhood": 288,
+  "u_scout_tx_earners:research:optimism": 213,
+  "u_scout_tx_earners:research:arbitrum": 273,
+  "u_scout_tx_earners:research:linea": 151,
+  "u_scout_tx_earners:research:bsc": 89,
+  "u_scout_tx_earners:research:ethereum": 95,
+  "u_scout_tx_earners:research:polygon": 124,
+  "u_scout_tx_earners:research:avalanche": 131,
+  "u_scout_tx_earners:research:gnosis": 279,
+  "u_scout_tx_earners:research:scroll": 194,
+  "u_scout_tx_earners:research:celo": 258,
+  "u_scout_tx_earners:research:mantle": 253,
+  "u_scout_tx_earners:research:sonic": 262,
+  "u_earner_follow:research:bsc": 29,
+  "ds_cross_venue_split_eth_v2_v3:paper:ethereum": 24,
+  "ds_thin_backrun_avalanche:paper:avalanche": 51,
+  "ds_thin_backrun_bsc_measure:paper:bsc": 19,
+  "u_liq_missed:paper:gnosis": 20,
+  "ds_thin_backrun_bsc_memepools:paper:bsc": 204,
+  "unknown:paper:arbitrum": 61,
+  "u_earner_verify:research:bsc": 84,
+  "unknown:paper:base": 70,
+  "u_earner_follow:research:arbitrum": 3,
+  "u_earner_follow:research:ethereum": 9,
+  "u_earner_verify:research:gnosis": 11,
+  "unknown:paper:optimism": 38,
+  "u_earner_verify:research:arbitrum": 12,
+  "unknown:paper:polygon": 36,
+  "unknown:paper:scroll": 12,
+  "unknown:paper:mantle": 12,
+  "unknown:paper:linea": 17,
+  "u_liq_missed:paper:bsc": 4,
+  "u_liq_missed:paper:scroll": 4,
+  "u_liq_missed:paper:sonic": 16,
+  "u_earner_verify:research:base": 30,
+  "u_liq_missed:paper:celo": 6,
   "u_liq_missed:paper:unichain": 2,
-  "u_earner_verify:research:optimism": 6,
-  "cx_optimism_liquidation_receipts:paper:optimism": 4,
-  "ds_bridged_lag_dexscan:paper:ethereum": 1,
-  "ds_bridged_lag_thin_l2:paper:arbitrum": 1,
-  "ds_bridged_lag_thin_l2:paper:base": 1,
-  "ds_xvenue_split_multichain:paper:arbitrum": 1,
-  "ds_bridged_lag_thin_l2:paper:ethereum": 1,
-  "ds_bridged_lag_thin_l2:paper:gnosis": 1,
-  "ds_bridged_lag_thin_l2:paper:ink": 1,
-  "ds_bridged_lag_thin_l2:paper:linea": 1,
-  "unknown:paper:avalanche": 4,
-  "ds_bridged_lag_thin_l2:paper:optimism": 1,
-  "unknown:paper:bsc": 10,
-  "ds_bridged_lag_thin_l2:paper:scroll": 1,
-  "unknown:paper:gnosis": 1,
-  "ds_bridged_lag_thin_l2:paper:soneium": 1,
-  "ds_bridged_lag_thin_l2:paper:unichain": 1,
-  "unknown:paper:zksync": 1,
-  "ds_bridged_lag_thin_l2:paper:zksync": 1,
-  "unknown:paper:sonic": 1,
-  "unknown:paper:celo": 1,
-  "unknown:paper:metis": 1,
-  "unknown:paper:soneium": 1,
-  "unknown:paper:plasma": 1,
-  "unknown:paper:ink": 1,
-  "unknown:paper:fantom": 1,
-  "unknown:paper:arbitrum-nova": 1,
-  "unknown:paper:opbnb": 1,
-  "u_liq_missed:paper:mantle": 2,
-  "unknown:paper:fraxtal": 1,
-  "unknown:paper:taiko": 1,
-  "u_liq_missed:paper:metis": 2,
-  "u_earner_follow:research:avalanche": 1,
-  "unknown:paper:berachain": 1,
-  "u_earner_follow:research:optimism": 3,
-  "unknown:paper:unichain": 1,
-  "u_liq_missed:paper:soneium": 2,
-  "unknown:paper:sei": 1,
-  "unknown:paper:hyperliquid": 1,
-  "u_liq_missed:paper:plasma": 8,
-  "unknown:paper:chiliz": 1,
-  "unknown:paper:story": 1,
-  "unknown:paper:pulsechain": 1,
+  "u_earner_verify:research:optimism": 12,
+  "cx_optimism_liquidation_receipts:paper:optimism": 8,
+  "ds_bridged_lag_dexscan:paper:ethereum": 2,
+  "ds_bridged_lag_thin_l2:paper:arbitrum": 2,
+  "ds_bridged_lag_thin_l2:paper:base": 2,
+  "ds_xvenue_split_multichain:paper:arbitrum": 2,
+  "ds_bridged_lag_thin_l2:paper:ethereum": 2,
+  "ds_bridged_lag_thin_l2:paper:gnosis": 2,
+  "ds_bridged_lag_thin_l2:paper:ink": 2,
+  "ds_bridged_lag_thin_l2:paper:linea": 2,
+  "unknown:paper:avalanche": 9,
+  "ds_bridged_lag_thin_l2:paper:optimism": 2,
+  "unknown:paper:bsc": 20,
+  "ds_bridged_lag_thin_l2:paper:scroll": 2,
+  "unknown:paper:gnosis": 2,
+  "ds_bridged_lag_thin_l2:paper:soneium": 2,
+  "ds_bridged_lag_thin_l2:paper:unichain": 2,
+  "unknown:paper:zksync": 2,
+  "ds_bridged_lag_thin_l2:paper:zksync": 2,
+  "unknown:paper:sonic": 2,
+  "unknown:paper:celo": 2,
+  "unknown:paper:metis": 2,
+  "unknown:paper:soneium": 2,
+  "unknown:paper:plasma": 2,
+  "unknown:paper:ink": 2,
+  "unknown:paper:fantom": 2,
+  "unknown:paper:arbitrum-nova": 2,
+  "unknown:paper:opbnb": 2,
+  "u_liq_missed:paper:mantle": 40,
+  "unknown:paper:fraxtal": 2,
+  "unknown:paper:taiko": 2,
+  "u_liq_missed:paper:metis": 4,
+  "u_earner_follow:research:avalanche": 2,
+  "unknown:paper:berachain": 2,
+  "u_earner_follow:research:optimism": 6,
+  "unknown:paper:unichain": 2,
+  "u_liq_missed:paper:soneium": 4,
+  "unknown:paper:sei": 2,
+  "unknown:paper:hyperliquid": 2,
+  "u_liq_missed:paper:plasma": 16,
+  "unknown:paper:chiliz": 2,
+  "unknown:paper:story": 2,
+  "unknown:paper:pulsechain": 2,
   "u_earner_follow:research:ink": 1,
-  "u_liq_missed:paper:ink": 2,
+  "u_liq_missed:paper:ink": 4,
   "u_liq_missed:paper:sei": 3,
   "u_event_ledger:research:scroll": 2,
   "u_event_ledger:research:mantle": 2,
   "u_event_ledger:research:sonic": 2,
-  "u_event_ledger:research:lukso": 39,
+  "u_event_ledger:research:lukso": 57,
   "rpc_requests:research:hela": 2,
-  "liq_flash_l2:live:ink": 7,
-  "rpc_requests:research:ethereum": 4,
+  "liq_flash_l2:live:ink": 14,
+  "rpc_requests:research:ethereum": 38,
   "rpc_requests:research:xdc": 6,
   "rpc_requests:research:robinhood": 58,
-  "liq_flash_l2:live:optimism": 14,
+  "liq_flash_l2:live:optimism": 28,
   "llama_survey:research:bsc": 2,
-  "liq_flash_l2:live:scroll": 7,
-  "rpc_requests:research:ink": 113,
-  "u_liq_missed:paper:robinhood": 2,
-  "auto_release:live:base": 1
+  "liq_flash_l2:live:scroll": 14,
+  "rpc_requests:research:ink": 551,
+  "u_liq_missed:paper:robinhood": 16,
+  "auto_release:live:base": 2,
+  "u_liq_missed:paper:kava": 3,
+  "u_event_ledger:research:hyperevm": 2,
+  "u_event_ledger:research:unichain": 3,
+  "u_event_ledger:research:ink": 13,
+  "u_event_ledger:research:berachain": 2,
+  "u_event_ledger:research:sei": 3,
+  "u_liq_missed:paper:megaeth": 16,
+  "u_event_ledger:research:celo": 2,
+  "u_event_ledger:research:manta": 58,
+  "u_liq_missed:paper:hemi": 6,
+  "u_liq_missed:paper:bob": 2,
+  "u_earner_verify:research:ink": 6,
+  "u_liq_missed:paper:story": 3,
+  "u_event_ledger:research:mode": 4,
+  "u_earner_verify:research:abstract": 6,
+  "u_earner_verify:research:avalanche": 8,
+  "cx_eth_withdraw_forensics:paper:ethereum": 2,
+  "cx_gnosis_predecessor_scout:research:gnosis": 5,
+  "ds_bridged_usdc_gap:paper:optimism": 9,
+  "u_event_ledger:research:fantom": 3,
+  "ds_bridged_usdc_gap:paper:arbitrum": 8,
+  "u_event_ledger:research:metis": 2,
+  "u_event_ledger:research:zksync": 2,
+  "ds_bridged_usdc_gap:paper:base": 9,
+  "ds_bridged_usdc_gap:paper:polygon": 8,
+  "u_event_ledger:research:katana": 2,
+  "u_event_ledger:research:worldchain": 9,
+  "ds_bridged_usdc_gap:paper:avalanche": 9,
+  "tx_skim:research:igra": 2,
+  "tx_skim:research:imx": 2,
+  "u_event_ledger:research:base": 3,
+  "u_event_ledger:research:ethereum": 2,
+  "u_event_ledger:research:arbitrum": 3,
+  "u_event_ledger:research:matchain": 36,
+  "rpc_requests:research:arbitrum": 9,
+  "llama_survey:research:arbitrum": 28,
+  "rpc_requests:research:base": 8
  },
  "chains": [
   "0g",
