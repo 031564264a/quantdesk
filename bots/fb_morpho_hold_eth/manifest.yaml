@@ -1,0 +1,48 @@
+name: fb_morpho_hold_eth
+author: builder/fable-5.2
+type: liquidation            # 清算（Morpho Blue・Ethereum。Morpho.liquidate を直接。数えるのは同じ取引の中で担保を売り切れる分だけ）
+template: none               # 型は「フラッシュ＋換金」だけ。この単位は fb_morpho_hold_base の写し
+chain: ethereum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約・依頼（intents）は無い
+guarantor: none              # 本番用の契約は無い。Ethereum の本番は limits.yaml の max_gas_gwei が 0（オーナーの変更が要る）
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる（3 者）, capital: 自己資金}
+earner_evidence: >
+  数字はサーバーの u_liq_missed（中継 RPC の測定）。wiki status/markets.json 12-19 13:00 JST 版の morpho_ethereum：24 時間で清算 34 件・清算者 3 人・
+  プラス合計 296.37 ドル・最大 181.48 ドル・遅くても取れた割合 0.5・遅くても取れた額 296.02 ドル。Morpho Blue（Ethereum）0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb。
+  (1) 清算者 0x6b66d9a424268eaf3219d2873159bf55e94bc62a（送信者 0xb3983cddba4b127960a4cdd531ab989264509e23、関数 0x6a761202）：フラッシュ無し・スワップ無し、
+  担保 0x657d9aba1dbb59e53f9f3ecaa878447dcfc96dcb を持つ。証拠の取引 0xe7ab246d29956fe87b3deec8e712a97097189301ff34ed7e8404e5dfcf41351f
+  （block 26659561、2 人を清算：+181.48・+114.54 ドル＝オラクル価格の評価、300 秒より後）。
+  (2) 清算者 0x00acd5005200e7009beb000000e35e1e002b5565（送信者 0x00cf7439ff00f30000540000ac00a4055000c5ab、関数 0x0102c02a）：同じ取引の中で担保を
+  Uniswap v3（0x6dcba3657ee750a51a13a235b4ed081317da3066）で WETH に売る。証拠の取引 0xe2f815ee768de69a6e5a871eb3e58084dbda9b528218a4d2187aa1d423475cf1
+  （block 26657091、+0.35 ドル、同じブロック）。
+  (3) 清算者 0x9fc77f4251840037858a78fc29cd0a79d062d438（Morpho のフラッシュローン）：0x1b0a90b8f8434a71e7f754aaa374c88a9d5813e490ad7676c4dbf8a7dc81366d は −0.28 ドル。
+not_duplicate: >
+  Ethereum の Morpho で Morpho.liquidate そのものを eth_call で試算する単位は無い。cx_morpho_eth_dust_mirror は別の相手（0x0869aedc）の契約の run(...) の写し、
+  liq_paper_morpho は API の数字だけの見積もり。fb_morpho_hold_base・arb・robinhood は別のチェーン。
+simulates: >
+  Morpho.liquidate(市場, 借り手, 取る担保, 0, "")（0xd8eabcb8）を仮の送り主から eth_call する（ガス上限 300 万）。仮の送り主には state override で
+  借入の資産の残高と Morpho への承認だけを置く（置けないトークンは model_only として数えない）。戻り値（取った担保, 払った返済）から、
+  担保を今 Uniswap v3 で売った見積もり − 返済 − ガス代（eth_estimateGas × gasPrice）。est_net_usd に入れるのは元手 10 ドルまでの返済の分だけ。
+  清算できる最大の分を売り切った額は full_atomic_usd_now、オラクル価格で持つ前提の額は full_hold_usd_now（どちらも観測）。
+unverified: >
+  この作業場からは RPC で確かめていない（依頼 fb-20261219-1310-morpho-eth-config の答え待ち）：WETH・USDC・Uniswap v3 の工場・QuoterV2 のアドレス、
+  証拠の取引の受領書。Morpho の API が chainId 1 の借り手を返すことは liq_paper_morpho と同じ問い合わせ。
+  売値は Uniswap v3 の 1 プールだけ（v4・Curve は見ていない）なので、売れる分を少なめに数える。
+expectation:
+  expected: "元手 10 ドルまでの分はガス代（1 件 0.1〜数ドル）でほとんど sim_negative。full_atomic_usd_now に、遅い清算のうち売り切れる分が 1 日数ドル〜数十ドル出る。"
+  good_signs:
+    - "watching が 1 以上、native_usd が 1,000〜10,000 の間（設定のアドレスが正しい）"
+    - "full_atomic_usd_now が 1 ドル以上、race_cum.won_race が 1 以上（60 秒おきでも他人より先に見ていた）"
+    - "earner_seen が増える（まねた相手が清算している）"
+  bad_signs:
+    - "fail_kind が price_unreliable ばかり（アドレス違い）・rpc_denied ばかり（API か中継）"
+    - "not_sellable ばかり（相手 1 のように、売り先の無い担保しか残っていない）"
+    - "race_cum が lost_race ばかり"
+  compare:
+    - "full_atomic_usd_now の 1 日の合計：0 → 市場の表の遅くても取れた額 296.02 ドル/24h（オラクル価格の評価）のうち何割が売り切れるか"
+    - "positive_verified と est_net_usd（元手 10 ドルまで）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
