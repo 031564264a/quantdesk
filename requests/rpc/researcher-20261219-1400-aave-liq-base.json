@@ -1,0 +1,9 @@
+{
+  "id": "researcher-20261219-1400-aave-liq-base",
+  "by": "researcher",
+  "why": "fast_aave_small は Base で清算 47 件を見て shot 0・missed 47。清算の取引がブロックの何番目か（transactionIndex）と清算された借り手を知り、次の回にブロック b-1 の HF とオラクル更新の位置を読む",
+  "chain": "base",
+  "calls": [
+    {"method": "eth_getLogs", "params": [{"address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5", "fromBlock": "0x44ec498", "toBlock": "latest", "topics": ["0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"]}]}
+  ]
+}
