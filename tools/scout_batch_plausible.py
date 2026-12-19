@@ -20,7 +20,7 @@ import json
 import os
 import re
 import subprocess
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location("sbc", os.path.join(HERE, "scout_batch_classify.py"))
@@ -125,8 +125,15 @@ def main():
 
     routers = sbc.PUBLIC_ENTRY | KNOWN_ROUTERS
 
+    # 12-19 18:10：同じ呼び出し先に plausible の送り主が 5 人以上いれば、受領書を待たずに公開の入口の見込みとする
+    # （scout_batch_classify の「5 者以上」と同じ考え。BSC の 0x10ed43c7 は 70 人）
+    n_senders = Counter(r["callee"] for r in rows)
+
     def verdict(r):
         n_ans = sum(r["kinds"].values())
+        if r["callee"][:10] in routers or n_senders[r["callee"]] >= 5:
+            if not (r["kinds"].get("loop_pos") or r["kinds"].get("gain")) or r["callee"][:10] in routers:
+                return f"まねない見込み（公開の入口：plausible の送り主 {n_senders[r['callee']]} 人）"
         if not n_ans:
             return "答え待ち"
         if r["kinds"].get("loop_pos") or r["kinds"].get("gain"):
@@ -148,7 +155,6 @@ def main():
         out.append(f"| {r['verdict']} | {r['chain']} | {r['sender']} | {r['callee']} | {r['n']} | {sum(r['kinds'].values())} | {ki} | {kn} | "
                    f"{','.join(r['other']) or '-'} | {r['gas']:.2g} | {','.join(r['sel'])} | {r['method'][:40]} {r['claim']} |")
     s = "\n".join(out)
-    from collections import Counter
     print(dict(Counter(r["verdict"] for r in rows)))
     print(f"対象 {len(rows)} 送り主、答えのある証拠 {sum(sum(r['kinds'].values()) for r in rows)}、答えの無い証拠 {sum(len(v) for v in need.values())}")
     if a.out:
