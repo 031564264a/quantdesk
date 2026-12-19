@@ -86,6 +86,7 @@ LOG_LAG = 2
 FWD_CHUNKS = 5
 STEP_BUDGET_SEC = 40
 SKIP_FAIL_SEC = 900
+COLL_BLOCK_AFTER = 5      # 12-19 17:50：同じ担保が 5 人続けて売り切れなければ、その担保の残りの借り手も 2 時間試算しない
 SKIP_LONG_SEC = {"dust_skipped": 21600, "no_route": 21600, "sim_revert_swap": 7200}   # 変わりにくい理由は長く飛ばす（売り先の無い担保が数百あり、同じ上位だけを見直し続けないため）
 GAS_FALLBACK = 600_000
 SIM_GAS = 3_000_000      # 試算 1 回のガス上限（無いと中継に断られて revert_no_data に化ける）
@@ -564,7 +565,12 @@ def _step(state, res):
     skip = {k: u for k, u in state.get("skip", {}).items() if u > t0 and k in live_keys}
     state["skip"] = skip
     liq.sort(key=lambda p: -p["borrowed"] / 10 ** p["ldec"] * p["lpx"])
-    todo = [p for p in liq if p["key"] not in skip][:MAX_CANDIDATES]
+    # 12-19 17:50：売れない担保 1 つ（0xd0ee0cf3、借り手 216 人が全員 sim_revert_swap）に試算の枠を使い切り、ほかの市場まで回らなかった。
+    # 担保ごとに止める（止めた人数は coll_blocked_positions に出す）
+    cb = {c: t for c, t in state.get("coll_block", {}).items() if t > t0}
+    state["coll_block"] = cb
+    res["coll_blocked_positions"] = sum(1 for p in liq if p["mp"][1].lower() in cb and p["key"] not in skip)
+    todo = [p for p in liq if p["key"] not in skip and p["mp"][1].lower() not in cb][:MAX_CANDIDATES]
     cands, reverts, positive_now = [], {}, 0
     read_sec = time.time() - t0
     # 12-19 13:50：試算の時間は、読み終わったここから数える（前は step の始めから。読みに 40 秒近くかかる回は 1 件しか試算できなかった）
@@ -609,6 +615,8 @@ def _step(state, res):
             c["result"] = top
             if top == "sim_revert_swap":
                 note_unsold(state, mp[1], top, c["debt_usd"], c["potential_usd"])
+                if state["unsold"].get(mp[1].lower(), {}).get("n", 0) % COLL_BLOCK_AFTER == 0:
+                    state["coll_block"][mp[1].lower()] = t0 + SKIP_LONG_SEC["sim_revert_swap"]
             cands.append(c)
             skip[p["key"]] = t0 + SKIP_LONG_SEC.get(top, SKIP_FAIL_SEC)
             continue

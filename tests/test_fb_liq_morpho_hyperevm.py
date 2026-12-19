@@ -323,6 +323,30 @@ def test_unsellable_positions_are_skipped_for_hours(monkeypatch):
     assert st3["skip"][key] - __import__("time").time() > u.SKIP_LONG_SEC["no_route"] - 5
 
 
+def test_collateral_is_blocked_after_repeated_swap_short(monkeypatch):
+    """12-19 17:50：同じ担保が COLL_BLOCK_AFTER 人続けて売り切れなければ、その担保の残りの借り手は試算しない（ほかの市場に枠を回す）。"""
+    ch = FakeChain()
+    ch.sell_pct = {A(0x7001): 90, A(0x7002): 90}
+    _patch(monkeypatch, ch)
+    st = {"unsold": {ch.coll: {"n": u.COLL_BLOCK_AFTER - 1, "kind": "sim_revert_swap", "debt_usd": 1.0, "potential_usd": 1.0}}}
+    r = u.step(st)
+    assert r["fail_kind"] == {"sim_revert_swap": 1} and st["unsold"][ch.coll]["n"] == u.COLL_BLOCK_AFTER
+    left = st["coll_block"][ch.coll] - __import__("time").time()
+    assert u.SKIP_LONG_SEC["sim_revert_swap"] - 5 < left <= u.SKIP_LONG_SEC["sim_revert_swap"]
+    # 同じ担保の別の借り手（飛ばす表に無い）も、担保が止まっている間は試算しない
+    st["skip"] = {}
+    n = len(ch.sims)
+    ch.head += 100
+    r2 = u.step(st)
+    assert len(ch.sims) == n and r2["coll_blocked_positions"] == 1 and r2["fail_kind"] == {"no_opportunity": 1}
+    # 止める時間が過ぎたらまた試す
+    st["coll_block"][ch.coll] = 1
+    st["skip"] = {}
+    ch.head += 100
+    u.step(st)
+    assert len(ch.sims) > n
+
+
 def test_no_route_and_protocol_revert_and_lost_race(monkeypatch):
     ch = FakeChain()
     ch.pools = {(u.WNATIVE.lower(), ch.loan, 500): A(0x9001)}      # 担保を売れるプールが無い

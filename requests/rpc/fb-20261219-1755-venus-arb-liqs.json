@@ -1,0 +1,83 @@
+{
+ "id": "fb-20261219-1755-venus-arb-liqs",
+ "by": "builder",
+ "why": "Arbitrum の Venus（vUSDC_Core 0x7d8609f8、comptroller 0x317c1a57、借入 157,667 USDC）の清算 2 件（台帳の時刻 1797369885＝ブロック約 533524725 の前後 3 万）の取引と清算者を知る。あわせて市場の一覧・closeFactor・上乗せ・オラクル・minLiquidatableCollateral と、仮の送り主からの liquidateBorrow が許可のエラーか健全のエラーかを見る。清算者の受領書がプラスなら fb_liq_comp2_base_fd68 の写しで単位を作る",
+ "chain": "arbitrum",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7d8609f8da70ff9027e9bc5229af4f6727662707",
+     "fromBlock": "0x1fcc7bc5",
+     "toBlock": "0x1fcd6625",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x317c1a5739f39046e20b08ac9beea3f10fd43326",
+     "data": "0xb0772d0b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x317c1a5739f39046e20b08ac9beea3f10fd43326",
+     "data": "0xe8755446"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x317c1a5739f39046e20b08ac9beea3f10fd43326",
+     "data": "0x4ada90af"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x317c1a5739f39046e20b08ac9beea3f10fd43326",
+     "data": "0x7dc0d1d0"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x317c1a5739f39046e20b08ac9beea3f10fd43326",
+     "data": "0xdb5c65de"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x00000000000000000000000000000000000fb0e1",
+     "to": "0x7d8609f8da70ff9027e9bc5229af4f6727662707",
+     "data": "0xf5e3c46200000000000000000000000000000000000000000000000000000000000fb0e300000000000000000000000000000000000000000000000000000000000000010000000000000000000000007d8609f8da70ff9027e9bc5229af4f6727662707",
+     "gas": "0x2dc6c0"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
