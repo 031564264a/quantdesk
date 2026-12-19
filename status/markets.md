@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-20 05:30 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-20 05:45 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -11,10 +11,8 @@
 | aave_auto_bsc_0xcb0620 | ◎ | 0.492 | 2 | 1.64 | 1.64 | 2 | 0.5 | 0.0 | 0xb5371bbe 0x1d6f76b3 |
 | morpho_ethereum | ◎ | 0.397 | 4 | 4.54 | 4.1 | 4 | 0.25 | 0.0 | 0x9fc77f42 0x553763de 0x4a29b283 |
 | morpho_base |  | 0.217 | 12 | 12.03 | 7.63 | 10 | 0.08 | 7.63 | 0x2fb8f035 0x7ba987f3 0x0a10e030 |
-| aave_auto_mantle_0xcfa5ae |  | 0.001 | 725 | 0.03 | 0.03 | 6 | 0.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
-| comp2_base_0xedc817 |  | 0.0 | 3 | 0.0 | 0.0 | 3 | None | 0.0 | 0xf1a0bce2 0x7094b06e 0x1b00e4d8 |
+| aave_auto_mantle_0xcfa5ae |  | 0.001 | 721 | 0.03 | 0.03 | 6 | 0.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
 | aave2_avalanche |  | 0.0 | 1 | 0.22 | 0.22 | 1 | 0.0 | 0.0 | 0xf7f10685 |
-| morpho_auto_hyperevm_0x68e37d |  | 0.0 | 12 | 0.0 | 0.0 | 5 | None | 0.0 | 0x86885a82 0xa3f50477 0x0cc26940 |
 | euler_hyperevm_0xf9bb65 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x936a487f |
 | comp2_linea_0x9b4971 |  | 0.0 | 1 | 0.15 | 0.15 | 1 | 0.0 | 0.0 | 0x2ac721a6 |
 | comp2_linea_0xad7f33 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x2ac721a6 |
@@ -24,6 +22,7 @@
 | aave2_polygon |  | 0.0 | 1 | 79.29 | 79.29 | 1 | 0.0 | 0.0 | 0x3f4a1a5a |
 | aave_optimism |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x551c92e9 |
 | comp2_bsc_0xd83c88 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1d6f76b3 |
+| morpho_auto_hyperevm_0x68e37d |  | 0.0 | 11 | 0.0 | 0.0 | 5 | None | 0.0 | 0x86885a82 0xa3f50477 0x0cc26940 |
 | aave_auto_abstract_0x8f16b5 |  | 0.0 | 1 | 1.32 | 1.32 | 1 | 1.0 | 1.32 | 0x56fc4f33 |
 | comet_scroll_0xb2f97c |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x23c0f31c |
 | aave_auto_celo_0x970b12 |  | 0.0 | 20 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
@@ -39,6 +38,7 @@
 | aave_auto_mode_0x04c3f4 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0xe4089b64 |
 | comp2_base_0x628ff6 |  | 0.0 | 3 | 0.0 | 0.0 | 2 | None | 0.0 | 0x82732709 0x075a5571 |
 | comp2_bob_0x4a98bf |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| comp2_base_0xedc817 |  | 0.0 | 2 | 0.0 | 0.0 | 2 | None | 0.0 | 0x7094b06e 0x1b00e4d8 |
 | euler_linea_0xa7ada0 |  | 0.0 | 41 | 0.0 | 0.0 | 1 | None | 0.0 | 0xabcbf880 |
 | comp2_base_0xfd68f9 |  | 0.0 | 9 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1fb6b07e |
 | aave2_ethereum |  | 0.0 | 1 | 0.01 | 0.01 | 1 | 0.0 | 0.0 | 0x00acd500 |
