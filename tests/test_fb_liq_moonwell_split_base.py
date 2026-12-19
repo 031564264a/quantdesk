@@ -230,3 +230,20 @@ def test_borrower_without_split_collateral_is_skipped_long(monkeypatch):
     assert r["fail_kind"].get("dust_skipped") == 1 and r["opportunities"] == 0
     left = st["skip"][BORROWER] - __import__("time").time()
     assert left > u.SKIP_OTHER_SEC - 5 > u.SKIP_DUST_SEC
+
+
+def test_scan_seeds_evidence_borrower_and_reads_back(monkeypatch):
+    """最初の回から証拠の借り手を見る。ログが読めなくても借り手 0 人にならない。"""
+    asked = []
+
+    def fake_logs(markets, frm, to):
+        asked.append((frm, to))
+        return []
+
+    monkeypatch.setattr(u, "get_logs", fake_logs)
+    st = {"markets": {MUSDC: u.USDC.lower()}}
+    res = {"fail_kind": {}, "errors": 0}
+    assert u.scan(st, 72_000_000, res) == []
+    assert BORROWER in st["borrowers"] and u.SEED_BORROWERS == (BORROWER,)
+    back = [a for a in asked if a[1] < 72_000_000 - u.FWD_START]
+    assert len(back) == u.BACK_CHUNKS == 8 and st["back"] == 72_000_000 - u.FWD_START - 8 * u.LOG_CHUNK

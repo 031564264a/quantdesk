@@ -56,6 +56,7 @@ SPLITTERS = {
     "0xf877acafa28c19b96727966690b2f44d35ad5976": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",   # mcbBTC ← 金庫 0x543257ef
 }
 SKIP_OTHER_SEC = 6 * 3600 # 分配口の市場に担保が無い借り手を次に見るまで
+SEED_BORROWERS = ("0x21df358f33a331bd6a3db8c6588ee55e6a03acdc",)   # 証拠の取引 1 で相手が清算した借り手（最初から見る）
 SHORT_TTL = 600           # shortfall の読み直し（借り手全員）は 10 分に 1 回
 
 MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"      # Morpho Blue（Base）。flashLoan は手数料なし（src 0）
@@ -81,7 +82,7 @@ MARKETS_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
 LOG_CHUNK = 2000
 FWD_CHUNKS = 5            # 新しい側：1 回に最大 1 万ブロック
-BACK_CHUNKS = 4           # 古い側：1 回に 8,000 ブロックずつさかのぼる
+BACK_CHUNKS = 8           # 古い側：1 回に 16,000 ブロックずつ（12-19 17:55：最初の回は借り手 0 人から。60 秒おきで約 80 回＝80 分で上限まで）
 BACK_MAX = 1_300_000      # さかのぼる上限（約 30 日）
 FWD_START = 3000          # 初回は 3,000 ブロック前から
 MAX_BORROWERS = 4000
@@ -475,6 +476,8 @@ def scan(state, head, res):
         state["fwd"] = max(0, head - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, head - BACK_MAX)
+        for b in SEED_BORROWERS:
+            known.setdefault(b, 0)
     fresh = []
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -690,7 +693,7 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}
     state["skip"] = skip
     release_cash_wait(state, skip, res)
-    split_ms = split_cash(state, res) if short else set()   # split() で現金が増える市場
+    split_ms = split_cash(state, res)   # split() で現金が増える市場（借り手がいない回も測る：手数料のたまる速さを成績に残す）
     res["left_to_base"] = 0
     todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES] if split_ms else []
     for borrower, sf in todo:
