@@ -197,3 +197,28 @@ def test_non_evm_chain_gets_full_list_with_reason(tmp_path):
     assert d["chain"] == "Base"
     ar = json.loads((tmp_path / "data/llama_survey/arweave.json").read_text())
     assert ar["reason"] == "not_evm" and ar["protocols_total"] == 1 and ar["protocols"][0]["reason"] == "not_evm"
+
+
+def test_shrunk_list_does_not_finish_chain_and_cut_chain_is_resumed(tmp_path):
+    """12-19 19:00 JST の BSC：一覧が 0 行で返った回に 180/1,227 行で「済み」になった。済みにせず、切れた分は続きから戻す。"""
+    chains = [{"name": "Base", "chainId": 8453, "tvl": 70}, {"name": "Ink", "chainId": 57073, "tvl": 30}]
+    protos = [{"slug": f"p{i}", "name": f"p{i}", "chains": ["Base"], "category": "Dexs", "chainTvls": {"Base": 10 - i},
+               "module": f"p{i + 1}/index.js"} for i in range(3)]
+    kw = dict(chains_data=chains, fetch=fetch, rpc_factory=lambda n, u: FakeRpc(), max_protocols=2, rankings=lambda n: None)
+    d1 = ls.step(tmp_path, protocols_data=protos, **kw)
+    assert d1["protocols_seen"] == 2 and not d1["finished"]
+    d2 = ls.step(tmp_path, protocols_data=[], **kw)          # 一覧が空で返る
+    assert d2["reason"] == "list_shrunk" and not d2["finished"]
+    sp = tmp_path / "data/llama_survey/state.json"
+    st = json.loads(sp.read_text())
+    assert st["current"] == "Base" and st["offset"] == 2 and "Base" not in st["done"]
+    # 前の版が切れたまま済みにした形を作る
+    fp = tmp_path / "data/llama_survey/base.json"
+    doc = json.loads(fp.read_text())
+    doc.update(protocols_total=0, finished=True)
+    fp.write_text(json.dumps(doc))
+    st["done"]["Base"] = {"round": st["round"], "at": 1, "rows": 0, "result": "surveyed"}
+    st["current"], st["offset"] = None, 0
+    sp.write_text(json.dumps(st))
+    d3 = ls.step(tmp_path, protocols_data=protos, **kw)
+    assert d3["chain"] == "Base" and d3["protocols_seen"] == 3 and d3["finished"] and len(d3["protocols"]) == 3

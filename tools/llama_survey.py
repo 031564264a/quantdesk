@@ -455,6 +455,21 @@ def step(root, rpcs_path=None, only_chain=None, max_protocols=MAX_PROTOCOLS, blo
     def save_state():
         state_p.write_text(json.dumps(state, indent=1, ensure_ascii=False))
 
+    # 途中で切れたまま「済み」になったチェーンを戻す（12-19 19:00 JST の BSC：一覧が 0 行で返り、180/1,227 行で済みになった）
+    if not only_chain and state["current"] is None:
+        for x in chains:
+            d = state["done"].get(x["name"])
+            if not (d and d.get("round") == state["round"] and d.get("result") == "surveyed" and x["chainId"]):
+                continue
+            fp = file_for(x)
+            try:
+                doc0 = json.loads(fp.read_text()) if fp.exists() else {}
+            except ValueError:
+                doc0 = {}
+            if doc0.get("chain") == x["name"] and (doc0.get("protocols_seen") or 0) > (doc0.get("protocols_total") or 0):
+                del state["done"][x["name"]]
+                state["current"], state["offset"] = x["name"], int(doc0["protocols_seen"])
+                break
     # どのチェーンを進めるか
     done_now = {n for n, d in state["done"].items() if d.get("round") == state["round"]}
     if only_chain:
@@ -499,6 +514,11 @@ def step(root, rpcs_path=None, only_chain=None, max_protocols=MAX_PROTOCOLS, blo
     rpc = rpc_factory(relay_name, urls) if rpc_factory else Rpc(relay_name, urls if rpcs_path else None)
     protos, src = targets_for(c)
     chain_p = out_dir / f"{relay_name}.json"
+    if state["offset"] > len(protos):
+        # 一覧が、もう見た行数より短く返った（API の失敗）。済みにせず、位置もファイルもそのままにして次の回にやり直す
+        save_state()
+        return {"chain": c["name"], "list_only": None, "protocols_seen": state["offset"], "protocols_total": len(protos),
+                "finished": False, "reason": "list_shrunk", "rpc": {}}
     prev = json.loads(chain_p.read_text()) if chain_p.exists() and state["offset"] else {"protocols": []}
     head, note = None, None
     try:
