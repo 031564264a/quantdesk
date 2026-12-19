@@ -743,3 +743,14 @@ def test_relay_disconnect_is_retried_once(monkeypatch):
     monkeypatch.setattr(u.requests, "post", fresh)
     monkeypatch.setattr(u.time, "sleep", lambda s: None)
     assert u.rpc("eth_blockNumber", []) == "0x10" and calls == ["session", "fresh"]
+
+
+def test_back_scan_stops_when_log_reading_takes_too_long(monkeypatch):
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    monkeypatch.setattr(u, "SCAN_BUDGET_SEC", -1)        # もう時間を使い切っている
+    st = _state_with_route(ch)
+    r = u.step(st)
+    assert r["back_cut"] == 1 and st["back"] == ch.head - u.LOG_LAG - u.FWD_START      # 古い側は読まない
+    assert st["fwd"] >= ch.head - u.LOG_LAG and r["sim_positive_step"] == 1          # 新しい側と試算はいつもどおり
+    assert u.SCAN_BUDGET_SEC < u.INTERVAL_SEC

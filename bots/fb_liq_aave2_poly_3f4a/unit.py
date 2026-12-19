@@ -94,6 +94,7 @@ LOG_LAG = 30              # ログは最新から 30 ブロック（約 1 分）
 FWD_CHUNKS = 8            # 新しい側：最初の回で FWD_START（20,000 ブロック）を読み切る
 BACK_CHUNKS = 6           # 古い側：1 回に 6 回まで試す（全部通れば 15,000 ブロック。1,000 万ブロックを約 5.5 時間で）
 BACK_CHUNK = 2500         # 古い側の幅（写し元が読めていた幅）
+SCAN_BUDGET_SEC = 10      # ログ読みがこの秒数を超えたら、古い側は次の回へ（最初の 12 回は借り手 4 人で 1 回 22 秒＝ほぼログ読み）
 BACK_MIN_CHUNK = 500
 BACK_HALVE_AFTER = 12     # 続けてこの回数（2 回ぶん）幅で断られたら半分に
 FWD_START = 20000
@@ -464,6 +465,7 @@ def scan(state, head, res):
         state["back_floor"] = max(0, tip - BACK_MAX)
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
+    t_scan = time.time()
 
     def shrink(e, where):
         k = rpc_kind(e)
@@ -491,6 +493,9 @@ def scan(state, head, res):
     # 中継は提供元を回すので、幅で断られたら失敗に数えず同じ回の中でもう一度試す。続けて BACK_HALVE_AFTER 回だめなら半分に。
     bchunk = max(BACK_MIN_CHUNK, min(BACK_CHUNK, state.get("back_chunk", BACK_CHUNK)))
     for _ in range(BACK_CHUNKS):
+        if time.time() - t_scan > SCAN_BUDGET_SEC:
+            res["back_cut"] = 1      # さかのぼりで回を長引かせない（清算できる借り手の読みと試算が先）
+            break
         to = state["back"] - 1
         frm = max(state["back_floor"], to - bchunk + 1)
         if to < frm:
