@@ -1,0 +1,106 @@
+{
+ "id": "fb-20261220-0025-base-sdr-comp2",
+ "by": "builder",
+ "chain": "base",
+ "why": "Base の Compound v2 型の市場 0x2aa93d31…（symbol sdrETH、comptroller 0x3f2b7c60…＝Moonwell ではない。答え fb-20261219-2345-base-new-liq-txs）に、ブロック 72,274,977 の取引 0xeda2338c… で LiquidateBorrow が出た。この comptroller を見る単位は無い。清算者の純益（取引の要約・受領書）、市場の一覧（getAllMarkets）、清算の報奨・closeFactor・オラクル、市場の現金と借入、前後 約 35 時間の LiquidateBorrow のログ（清算者が何者いて何件か）を読む。プラスの清算者がいれば次の回に写しの単位を作る",
+ "txs": [
+  "0xeda2338cbcbd823b41ff318cff9a51cff61178ffbcf3cddfe91540715880f620"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xeda2338cbcbd823b41ff318cff9a51cff61178ffbcf3cddfe91540715880f620"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xeda2338cbcbd823b41ff318cff9a51cff61178ffbcf3cddfe91540715880f620"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3f2b7c60a7bb8f2dbb779ad14aa0a5614f008d3b",
+     "data": "0xb0772d0b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3f2b7c60a7bb8f2dbb779ad14aa0a5614f008d3b",
+     "data": "0x4ada90af"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3f2b7c60a7bb8f2dbb779ad14aa0a5614f008d3b",
+     "data": "0xe8755446"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3f2b7c60a7bb8f2dbb779ad14aa0a5614f008d3b",
+     "data": "0x7dc0d1d0"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2aa93d3142d7327307b770dba2e87c97b86b95bc",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2aa93d3142d7327307b770dba2e87c97b86b95bc",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2aa93d3142d7327307b770dba2e87c97b86b95bc",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x2aa93d3142d7327307b770dba2e87c97b86b95bc",
+     "fromBlock": "0x448b9a1",
+     "toBlock": "0x4527da1",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ]
+    }
+   ]
+  }
+ ]
+}
