@@ -509,13 +509,18 @@ KEYED_CHAINS = {
     "kava": (2222, None, None, "kava_evm", "kava"),
     "core": (1116, None, None, "core", "core"),
     "moonbeam": (1284, None, None, "moonbeam", "moonbeam"),
-    "cro": (25, None, None, None, "cronos"),
+    "cro": (25, "cronos-mainnet", None, None, "cronos"),      # 12-19：オーナーが Alchemy のアプリで全ネットワークを有効にした
     "bob": (60808, "bob-mainnet", None, None, "bob"),
     "opbnb": (204, "opbnb-mainnet", None, None, "opbnb"),
     "flr": (14, None, None, "flare", "flare"),
     "chiliz": (88888, None, None, "chiliz", "chiliz"),
     "shape": (360, "shape-mainnet", None, None, "shape"),
     "megaeth": (4326, "megaeth-mainnet", None, None, "megaeth"),
+    # 12-19：Alchemy の一覧にあるチェーンを追加。起動時に eth_chainId が合うものだけ使う（合わなければ足されないだけ）
+    "xlayer": (196, "xlayer-mainnet", None, None, "xlayer"),
+    "astar": (592, "astar-mainnet", None, None, "astar"),
+    "boba": (288, "boba-mainnet", None, None, "boba"),
+    "lens": (232, "lens-mainnet", None, None, "lens"),
 }
 # 提供元ごと：テンプレートの環境変数（{net} を差し替える。start_relay.sh が Secrets Manager の鍵から作る）・1 秒の回数・月の上限・レーン
 KEYED_FAMILIES = [
