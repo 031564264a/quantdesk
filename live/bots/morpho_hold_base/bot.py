@@ -516,6 +516,7 @@ class Bot:
             except Exception as e:  # noqa: BLE001
                 self.s["errors"] += 1
                 self.s["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
+                self.s["last_error_at"] = int(time.time())
             if time.time() - last > 30:
                 self.write_stats()
                 last = time.time()

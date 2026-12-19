@@ -722,6 +722,7 @@ class Chain(threading.Thread):
                                 except Exception as e:  # noqa: BLE001
                                     self.s["errors"] += 1
                                     self.s["last_error"] = str(e)[:200]
+                                    self.s["last_error_at"] = int(time.time())
                 if now - self.last_full > FULL_SCAN_SEC:
                     self.last_full = now
                     try:
@@ -735,6 +736,7 @@ class Chain(threading.Thread):
             except Exception as e:  # noqa: BLE001
                 self.s["errors"] += 1
                 self.s["last_error"] = str(e)[:200]
+                self.s["last_error_at"] = int(time.time())
                 time.sleep(2)
             time.sleep(HEAD_POLL_SEC)
 

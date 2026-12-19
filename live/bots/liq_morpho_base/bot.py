@@ -546,6 +546,7 @@ class Bot:
                 except Exception as e:  # noqa: BLE001
                     self.s["errors"] += 1
                     self.s["last_error"] = str(e)[:200]
+                    self.s["last_error_at"] = int(time.time())
 
     def market_routes(self, m, p):
         now = time.time()
@@ -825,6 +826,7 @@ class Bot:
             except Exception as e:  # noqa: BLE001
                 self.s["errors"] += 1
                 self.s["last_error"] = str(e)[:200]
+                self.s["last_error_at"] = int(time.time())
                 time.sleep(1)
             if now - last_save > 30:
                 self.save()
