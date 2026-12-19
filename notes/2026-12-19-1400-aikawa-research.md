@@ -62,3 +62,14 @@
 - 深掘り候補の 3 つは Ethereum だけ：0x881d4023 は MetaMask の swap ルーター（13:20 のノートで公開の入口と判定済み。ETH を払って受け取るので ERC20 だけ見ると「受け取りだけ」に見える）＝まねない。0xa43b017a（9 件・送り主 8 人・例 WETH +0.0057）と 0xaa700e1e（18 件・送り主 14 人・例 WETH +0.2366）は送り主がほぼ 1 回ずつ＝公開の入口の見込み（**未確認**。native の出入りは受領書の要約に無い）。
 - 台帳に足すべきこと：u_earner_verify・流し見の「稼いだ」は、送り主に出入りが無く呼び出し先の契約が両方向に動く取引（inventory_swap）を除くと、在庫の売買の誤検出が消える（今回 38 人・受領書 800 件あまりがこの形）。
 - この回に仕分けた件数（14:25・14:30 の追記の合計）：送り主 273 人・受領書 約 1,400 件。
+
+## 追記 14:40（実際は 14:20）：新しく届いた答え 12 本と直近 90 分の当たりを仕分け。まねる相手は 0
+- 仮説：14:00 に組み直した依頼（1 本 300 件まで・小さいチェーンから）は答えが届き始めていて、届いた分に輪（1 取引で閉じてプラス）の相手がいれば深掘りできる。
+- 測定（読むだけ。RPC は呼んでいない。wiki 14:01 版・index.json は 13:46 版）：
+  - 答えの列：pending 前 64（13:43）→ 後 47（13:46）、answered_this_run 前 3 → 後 17。偵察役の 1400-rq は 49 本のうち 8 本（cro・fraxtal・imx・kaia・katana・kava・megaeth・mode）、1410-plausible は 5 本のうち 4 本（ethereum 以外）が届いた。base・arbitrum・polygon・optimism の 1400-rq はまだ届いていない。14:01 の回は index.json を更新していない（未確認：答え係がその回に動いたか）。
+  - 届いた 12 本：受領書 31 件を呼び出し先×関数 16 組に仕分け。売買（利用者・自己資金）7・在庫の売買 2・払っただけ 1・既に判定済み（0xb143f6ca）1・額が小さい 5、**深掘りする 0**。表：notes/ledger/batch-20261219-1440-answers.md。
+  - fraxtal の 7 件は全部つながらず（RemoteDisconnected・ConnectionReset）。出し直した（requests/rpc/scout-20261219-1440-retry-fraxtal、7 件）。**未確認（答え待ち）**。
+  - 流し見の当たり（tools/scout_batch_hits.py、直近 90 分）：2,699 件・送り主×呼び出し先 1,269 組・30 チェーン。台帳にあり 572・公開の入口 375・小さい 322、**深掘り候補 0**。
+  - u_earner_verify の plausible で台帳に無い相手：前 244 人 → 後 4 人（Ethereum。2 人は在庫の売買の呼び出し先、1 人は Safe の execTransaction、1 人は ERC4626 の deposit＝まねない見込み）。
+  - DefiLlama 調査（index.json）：Base は一覧 1,133 行のうち 前 720 → 後 960 行。候補のあるプロトコルは 17 のまま（送り主 25 行は全部 13:00 のノートに既出。新しい 240 行は no_module 116・adapter_unreadable 62・no_contract_on_chain 32・no_logs 14・legal_no_touch 8・no_address 8）。chains_done_this_round 3、tvl_share_done 0.677、protocols_with_candidates 83（変わらず）。
+- 結論：この回に仕分けた件数は 2,730 取引（当たり 2,699 ＋ 受領書 31）と plausible 4 人。新しくまねる相手は 0。次に作る上位 5 件は 13:45 の表から変わらず全部「保留（未確認）」（polygon 0xb21e8ec8、optimism 0x6c250e34、base 0xcfb98c6d・0xa61aabee・0xa983e332。受領書は 1400-rq の base-01・polygon-01・optimism-01 の答え待ち）。台帳に足すべき署名：無し。
