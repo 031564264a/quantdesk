@@ -1,7 +1,7 @@
-# base 0xfe29135a34921c73026839bbed5982033ad4bc2c（scout: u_scout_tx_earners、2026-12-19 12:15 JST 更新）
+# base 0xfe29135a34921c73026839bbed5982033ad4bc2c（scout: ds_scout_l2_keeper、2026-12-19 17:46 JST 更新）
 
-- 手口：selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x9ee35bf1bd69a03c6f0393582030fce8bb93d418）
-- 直近24時間：74 回、推定利益 933.13 ドル、平均ガス代 0.0098 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0x581995be5af5d022f0a82b69c58002b9e16e3cfe7a0a6d32db3f7af39613d8f3, 0x25c437a1e82c86b6d15fac3c94ab3d9c34d20404641d5b1d49045b62579cc5f6, 0x697ba142ba004642462763475c27c9d4bf02e10da5dfcb3ff12f37d2a3d13b22, 0x5e1f29e8d1681eee4522d2f07246d11e67a4819c18cf321bf35cad6c69b7d542, 0xdded5e1ecdc4cfc6e08af4d7017a96fde0feef38bb7d8102da00a2e7e0a5451c
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・リバランス・決済の疑い）。利益＝tx.from の全 ERC20 Transfer 純増×価格＋ネイティブ残高増分（gas 込み）（呼び出し先 None）
+- 直近24時間：1 回、推定利益 0.14598 ドル、平均ガス代 0.005839 ドル
+- 速さ勝負：no
+- 証拠の取引：0x35f7be8d33843d097f10e321885d22ee3bd375e7dd9014d3d993676746e9ecea
+- 出典：scout 単位 ds_scout_l2_keeper の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
