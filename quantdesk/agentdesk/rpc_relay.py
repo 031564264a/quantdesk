@@ -108,6 +108,9 @@ class Provider:
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
     logs_ok: dict = field(default_factory=dict)       # chain -> eth_getLogs で中身のある答えを返した最後の時刻（ログを出せる提供元の証拠）
+    # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-keyed-cooldown.md の 1）：冷ましの原因の文面を残す。
+    # chainstack_base が plan_limited 1 回で 1 時間外れていたが文面が残っておらず、メソッドだけ外すべきか分からなかった
+    last_err: dict = field(default_factory=dict)      # kind -> {code, message（鍵らしい長い文字列は伏せる）, method, at}
 
     def resolved_url(self) -> str:
         return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1), ""), self.url)
@@ -197,9 +200,11 @@ class Router:
             return True
         return False
 
-    def report_error(self, p: Provider, kind: str):
+    def report_error(self, p: Provider, kind: str, err=None, method=None):
         p.errors[kind] += 1
         p.cooldown_until = self.clock() + COOLDOWN.get(kind, 30)
+        if err is not None:
+            note_last_err(p, kind, err, method, self.clock())
 
     @staticmethod
     def _block_need(method, params):
@@ -299,7 +304,7 @@ class Router:
             if err is not None and not isinstance(err, dict):   # 文字列のエラーを返す提供元への備え（07:23 JST の AttributeError: str has no get の候補）
                 err = {"code": None, "message": str(err)}
             if err and err.get("code") in (429, -32005):
-                self.report_error(p, "rate_limited")
+                self.report_error(p, "rate_limited", err, method)
                 continue
             lim = range_limit_err(err) if err and method == "eth_getLogs" and span else None
             if lim:
@@ -317,6 +322,7 @@ class Router:
             if err and is_plan_error(err):
                 with self.lock:
                     p.errors["plan_limited"] += 1
+                    note_last_err(p, "plan_limited", err, method, self.clock())
                     if err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key", str(err.get("message", "")), re.I):
                         # 12-16 02:20 Opus（P55）：swiftnodes 等の「eth_getLogs requires an API key」はそのメソッドだけ外す
                         # （cx_scroll/ink_liquidator_mirror が毎回この文言で失敗していた。提供元ごと外すと他のメソッドまで失う）
@@ -376,7 +382,7 @@ class Router:
         return {
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
-                           "log_range": dict(p.log_range), "heads": dict(p.heads)}
+                           "log_range": dict(p.log_range), "heads": dict(p.heads), "last_err": dict(p.last_err)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
             "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "pick_miss_by": dict(self.pick_miss_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
@@ -402,6 +408,20 @@ def note_handler_ms(lane: str, ms: float):
 def handler_ms_stats() -> dict:
     return {k: {"n": v["n"], "avg_ms": round(v["sum"] / v["n"], 1) if v["n"] else None, "max_ms": round(v["max"], 1),
                 "over_2s": v["over_2s"]} for k, v in HANDLER_MS.items()}
+
+
+_SECRETISH = re.compile(r"[A-Za-z0-9_\-]{20,}")
+
+
+def note_last_err(p, kind: str, err, method, at: float):
+    """提供元の最後のエラーの文面を kind ごとに 1 件残す（relay_stats に出る。wiki は公開なので鍵らしい文字列は伏せる）。"""
+    try:
+        if not isinstance(err, dict):
+            err = {"code": None, "message": str(err)}
+        msg = _SECRETISH.sub("<redacted>", str(err.get("message", "")))[:160]
+        p.last_err[kind] = {"code": err.get("code"), "message": msg, "method": method, "at": round(at, 1)}
+    except Exception:
+        pass
 
 
 def is_plan_error(err: dict) -> bool:
