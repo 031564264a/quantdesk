@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-20 02:47 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-20 03:02 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -9,13 +9,12 @@
 | aave_ethereum | ◎ | 34.919 | 2 | 349.19 | 326.55 | 1 | 0.0 | 0.0 | 0x68119328 |
 | aave_auto_linea_0xc6ff96 | ◎ | 0.723 | 14 | 2.63 | 2.63 | 4 | 1.0 | 2.63 | 0x2ac721a6 0x8e595231 0x2103b800 |
 | aave_auto_bsc_0xcb0620 | ◎ | 0.492 | 2 | 1.64 | 1.64 | 2 | 0.5 | 0.0 | 0xb5371bbe 0x1d6f76b3 |
-| morpho_auto_hyperevm_0x68e37d | ◎ | 0.271 | 8 | 1.23 | 1.23 | 5 | 1.0 | 1.23 | 0xa3f50477 0xd7055c0f 0x86885a82 |
-| morpho_base |  | 0.261 | 10 | 10.45 | 7.63 | 8 | 0.1 | 7.63 | 0x0a10e030 0x2fb8f035 0x7ba987f3 |
+| morpho_base | ◎ | 0.261 | 10 | 10.45 | 7.63 | 8 | 0.1 | 7.63 | 0x0a10e030 0x2fb8f035 0x7ba987f3 |
+| morpho_auto_hyperevm_0x68e37d |  | 0.226 | 14 | 1.23 | 1.23 | 6 | 1.0 | 1.23 | 0x86885a82 0xa3f50477 0xd7055c0f |
 | morpho_arbitrum |  | 0.129 | 2 | 2.57 | 2.57 | 2 | 0.0 | 0.0 | 0xb1c7571c 0x139a46da |
 | comp2_base_0x628ff6 |  | 0.022 | 3 | 0.04 | 0.04 | 2 | 1.0 | 0.04 | 0x82732709 0x075a5571 |
 | comp2_linea_0xad7f33 |  | 0.015 | 2 | 0.3 | 0.3 | 2 | 0.0 | 0.0 | 0x8e595231 0x2ac721a6 |
 | aave_auto_mantle_0xcfa5ae |  | 0.001 | 767 | 0.03 | 0.03 | 6 | 0.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
-| comet_ethereum_0xc3d688 |  | 0.0 | 2 | 0.0 | 0.0 | 2 | None | 0.0 | 0x4302accc 0x50d3865a |
 | comp2_bsc_0xde8365 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xf665790f |
 | aave_ink |  | 0.0 | 2 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1082d7d7 |
 | comp2_manta_0x033f5e |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xeaae8acf |
@@ -35,6 +34,7 @@
 | aave_arbitrum |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x139a46da |
 | aave_auto_fantom_0x9fad24 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x283e9e8c |
 | aave_avalanche |  | 0.0 | 1 | 0.22 | 0.22 | 1 | 0.0 | 0.0 | 0x9b64f103 |
+| comet_ethereum_0xc3d688 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x50d3865a |
 | euler_ethereum_0xe1ce9a |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x00000000 |
 | hyperlend_hyperevm |  | 0.0 | 2 | 0.0 | 0.0 | 2 | 0.0 | 0.0 | 0xdf02eeee 0x86885a82 |
 | aave_auto_linea_0xbdaa00 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xb2bd3ecd |
