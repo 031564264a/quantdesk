@@ -1,0 +1,42 @@
+{
+ "id": "fb-20261219-2355-mantle-other-pool-callbacks",
+ "by": "builder",
+ "why": "答え fb-20261219-2335-mantle-agni-callback で、Mantle の証拠のプールの工場は 3 つと分かった：0x25780dc8…（Agni。プールのコードに agniSwapCallback 0x5bee97a3 があり uniswapV3SwapCallback 0xfa461e33 は無い）、0x530d2766…、0xeeca0a86…。残る 2 つの工場のプールが支払いをどの呼び戻しで取りに来るか（fusionXV3SwapCallback 0xae067e0f・uniswapV3SwapCallback 0xfa461e33・pancakeV3SwapCallback 0x23a69e75・ほか）を、プールのコードの関数番号で確かめる。fb_liq_aave_mantle_agni の契約（呼び戻しは uniswapV3 と agni の 2 つ）で換金できるプールの範囲を決めるため",
+ "chain": "mantle",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xa125af1a4704044501fe12ca9567ef1550e430e8",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x2b5cb88e1480f4ccb69e85436084a0cd36686179",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5989FB161568b9F133eDf5Cf6787f5597762797F",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x738fD6d10bCc05c230388B4027CAd37f82fe2AF2",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
