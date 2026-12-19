@@ -78,3 +78,24 @@
 - 仮説：23:30〜23:40 に頼んだ 7 本の答えか、新しい当たり・DefiLlama の行が届いている。
 - 測定：wiki は 23:32 JST 版のまま（06c805b2。23:42 JST に 2 回取り直して同じ）。答え 7 本（cand4-base・-bsc、research2-bsc・-ethereum・-linea、plausible-base・-ethereum）は未着。当たりは 56,392 行＋scan 24,147 行で前の回と同じ、llama_survey の index.json も list_rows_seen 4,513/5,126・候補あり 91・Arbitrum 288/1,081 行で同じ。候補ありの 186 行（arbitrum 9・base 34・bsc 8・ethereum 135）を notes/protocols と突き合わせ、名前で当たらない 12 行（Curve DEX・Stake DAO Yield・Orion Pools・Parallel Staking・TempleDAO・UFarm・Krystal）は、どれも親プロトコルの名前か送り主（0xf958627c・0x8d1627dc・0x4c521367 など）で既にノートにあると確かめた。
 - 結論：この回に新しく仕分けたもの 0 件（突き合わせ 186 行は確かめ直しだけ）。まねる相手 0、新しい依頼 0。答え待ち 7 本は次の回に読む。
+
+
+## 追記 23:55 JST（scout-pc、読むだけ・wiki 23:48 版）
+- 仮説：23:30〜23:40 に頼んだ 7 本の答えの中に、受領書で受け取りが続く相手がいるか。
+- 測定：答えは 5 本届いた（23:30 JST、受領書 9 件）。plausible-base・-ethereum の 2 本（13 件）は pending のまま＝**未確認（答え待ち）**。
+  - base 0x6abea499→0xeb7c90d3（関数 0x95dd87c6、ブロック 72495098・72495099）：契約がトークン 0xfb31f85a を 11,550 枚・2,310 枚売って USDC +86.87・+17.39 を受け取る（tx 0xf35bc74e…・0x6c64272f…）＝在庫の売り。**まねない（両側の売買）**。
+  - bsc 0x4f9eb8b7→0x42582479（0x9bd09ca4、ブロック 140270601）：契約が USDC +32.48 を受け取りトークン 0x53ec33cd を払う（tx 0x39a6fdeb…）。受領書 1 件で形は売買。残り 2 件は答え待ち。
+  - research の bsc 0xe4846280→0xb300000b（tx 0x0fc777b2…）：value 0.0059 BNB を払って USDT +2.687 を受け取る売買。単位の「+2.66 ドル」は受け取った USDT をそのまま純益に数えたもの（native の支払いを引いていない）。道具の表では loop_pos になる（native の出が受領書の要約に無いため）が、**まねない（利用者の売買）**。
+  - research の ethereum（tx 0xbb2e4fd2…、ブロック 26660859）：送り主は 0xb18ee231、契約 0x43f3c246（関数 0xcf15df9e）。契約の WETH −5.6167 を払い WBTC +0.19797562 を受け取る、Aave v3 の清算（借り手 0xdd2336db の aWBTC と WETH の借りが消える）。**自己資金（契約の在庫）で払う清算**で、単位が書いた 0x68119328 は送り主でも契約でもない。純益は値段が要るので**未確認**（u_earner_verify 待ち）。Ethereum の Aave 本体＝既知の型・速さ勝負で、新しくまねる相手ではない。
+  - research の linea：0x23546c96 は transfer（−42.02）のあと 0x40b977dd で同じトークン 41.98 と別トークン 44.65 を受け取る＝預けて引き出す利用者（+3,007 万ドル/日は数え違い）。0xce1a4bcb・0x8efd385a（契約 0x0b64ba23・0xad271fa3）は、トークン 0x5ec5b1e9 を 3,292〜3,295 払って（大半は 0x0 へ焼く）USDC +0.1838 を受け取るだけ＝利用者。+73.4 ドルは値段の付け違い。**3 人ともまねない**。
+  - 23:32 JST より後の当たり 393 件（254 組・20 チェーン。--since-t 1797690720）：台帳にあり 171・台帳にあり（呼び出し先）56・小さい 24・確かめ済み（no_profit）3・深掘り候補 0。
+  - 全期間の当たり 77,243 件（11,316 組）の深掘り候補 6 組（notes/ledger/batch-20261219-2355-candcheck.md）：まねない 1（base 0x6abea499）、答え待ち 5。新しく入った 4 組は polygon 0xf9d37c9b→0x1b47e9b1（3 回・+14.91 ドル。関数 0x6a761202＝Safe の execTransaction なので持ち主の操作の見込み）、base 0x03a76cd8→0x136fa001（3 回・+5.37）、bsc 0xad79d89a→0xf09541b6（3 回・+7.25）、hemi 0xe42af614→0xde42a179（3 回・+4.29）。額は**読んだ数字**。
+  - **調査専用の単位（research: 1）**：wiki の runner_ds.scoreboard.json（23:44 JST 版）に 65 本（前の回 23 本 → 見た単位 65、新しく見た 42 本）。新しい 42 本のうち earners に候補があったのは 6 本・取引 16 件・送り主 16 人、残り 36 本は結果が空。
+    - ds_scout_thin_backrun_bsc 7 人（推定 +1.75〜−4.07 ドル/日、プラスは 3 人でうち 2 人は 0.02 ドル以下）・_plasma 3 人（1 回 0.00001 ドル台）・_fantom 1 人（0.03 ドル/日）・_ethereum 1 人（0x05208eb9、+3.09）＝同じブロックの逆向きの swap。どれも 1 回ずつで額が小さい。
+    - ds_scout_bridged_lag_fantom_avalanche：avalanche 0xf8d7467c（1 回 +11.80 ドルを 288 倍して +3,399 ドル/日と書いている＝100 秒の窓の引き伸ばし）、fantom 0x7d699553（関数 0x0e5c011e＝harvest、0.0001 ドル）。
+    - ds_scout_liq_emerging：linea 0x2ac721a6→0xc6ff96ae、清算 3 回で +1.00 ドル/日（Aave 型の清算。小さい）。
+    - どれも**読んだ数字**。受領書でプラスと確かめたもの 0。エラーの累計が多い単位：ds_scout_bridged_lag_l2 578・ds_scout_liq_minor_l2 375・ds_scout_earners_extra_chains 372・ds_scout_liq_aave_wide 353。
+  - DefiLlama 調査の Arbitrum 289〜348 行（60 行。notes/protocols/arbitrum-llama-20261219-2355.md）：読んだ取引 0・候補 0（no_contract_on_chain 43・adapter_unreadable 12・no_address 2・取引所 2・触らない（法律）1）。index.json：list_rows_seen 4,513 → 4,573/5,116、候補あり 91（変わらず）、tvl_share_done 0.8379。
+- 結論：この回に仕分けたのは受領書 9 件（候補 2 組・research 5 組）＋当たり 393 件（254 組）＋research の単位 42 本＋プロトコル 60 行。**まねる相手 0**。次に作る上位 5 件：無し。台帳に足すべき署名：無し。
+- 出した依頼 10 本（27 件）：scout-20261219-2355-cand5-{base 2・bsc 2・hemi 3・polygon 3}、-research3-{avalanche 1・bsc 7・ethereum 1・fantom 2・linea 2・plasma 3}。答え待ちは 23:40 の plausible 2 本と合わせて 12 本。
+- 提案（メタ役・作り手へ）：(1) Arbitrum の 289 行からは 60/60 が読めていない（no_contract_on_chain 43）。Venus Isolated Pools・Clipper など契約があるはずの行も入っているので、アドレスの拾い方の確かめが要る。(2) research の単位が 100〜300 秒の窓の 1 回を 288 倍・864 倍して 1 日の額にしている（avalanche +3,399、linea +3,007 万）。count_window が 1 のものは earners に出さないほうが、偵察の依頼が減る。
