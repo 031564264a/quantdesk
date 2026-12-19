@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-20 02:18 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-20 02:32 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -10,16 +10,16 @@
 | aave_auto_linea_0xc6ff96 | ◎ | 0.723 | 14 | 2.63 | 2.63 | 4 | 1.0 | 2.63 | 0x2ac721a6 0x8e595231 0x2103b800 |
 | aave_auto_bsc_0xcb0620 | ◎ | 0.492 | 2 | 1.64 | 1.64 | 2 | 0.5 | 0.0 | 0xb5371bbe 0x1d6f76b3 |
 | morpho_auto_hyperevm_0x68e37d | ◎ | 0.271 | 8 | 1.23 | 1.23 | 5 | 1.0 | 1.23 | 0xa3f50477 0xd7055c0f 0x86885a82 |
-| morpho_base |  | 0.215 | 11 | 10.76 | 7.63 | 10 | 0.1 | 7.63 | 0x0a10e030 0x3a73ac52 0x999dfe66 |
+| morpho_base |  | 0.234 | 10 | 10.55 | 7.63 | 9 | 0.1 | 7.63 | 0x0a10e030 0xb29dc032 0x7ba987f3 |
 | morpho_arbitrum |  | 0.129 | 2 | 2.57 | 2.57 | 2 | 0.0 | 0.0 | 0xb1c7571c 0x139a46da |
 | comp2_base_0x628ff6 |  | 0.022 | 3 | 0.04 | 0.04 | 2 | 1.0 | 0.04 | 0x82732709 0x075a5571 |
 | comp2_linea_0xad7f33 |  | 0.015 | 2 | 0.3 | 0.3 | 2 | 0.0 | 0.0 | 0x8e595231 0x2ac721a6 |
 | aave_auto_mantle_0xcfa5ae |  | 0.001 | 722 | 0.03 | 0.03 | 6 | 0.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
-| comet_ethereum_0xc3d688 |  | 0.0 | 4 | 0.0 | 0.0 | 2 | None | 0.0 | 0x50d3865a 0x4302accc |
+| comet_ethereum_0xc3d688 |  | 0.0 | 3 | 0.0 | 0.0 | 2 | None | 0.0 | 0x50d3865a 0x4302accc |
 | comp2_bsc_0xde8365 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xf665790f |
 | aave_ink |  | 0.0 | 2 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1082d7d7 |
 | comp2_manta_0x033f5e |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xeaae8acf |
-| comp2_base_0xedc817 |  | 0.0 | 2 | 0.0 | 0.0 | 2 | None | 0.0 | 0xf1a0bce2 0x7094b06e |
+| comp2_base_0xedc817 |  | 0.0 | 3 | 0.0 | 0.0 | 3 | None | 0.0 | 0xf1a0bce2 0x7094b06e 0x1b00e4d8 |
 | aave2_avalanche |  | 0.0 | 1 | 0.22 | 0.22 | 1 | 0.0 | 0.0 | 0xf7f10685 |
 | euler_hyperevm_0xf9bb65 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x936a487f |
 | comp2_linea_0x9b4971 |  | 0.0 | 1 | 0.15 | 0.15 | 1 | 0.0 | 0.0 | 0x2ac721a6 |
@@ -43,3 +43,4 @@
 | aave_auto_mode_0x04c3f4 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0xe4089b64 |
 | comp2_bob_0x4a98bf |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | euler_linea_0xa7ada0 |  | 0.0 | 41 | 0.0 | 0.0 | 1 | None | 0.0 | 0xabcbf880 |
+| comp2_base_0xfd68f9 |  | 0.0 | 9 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1fb6b07e |
