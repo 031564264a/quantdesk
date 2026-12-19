@@ -1,0 +1,53 @@
+name: fb_liq_aave2_poly_3f4a
+author: builder-pc
+type: liquidation            # 清算（Aave v2。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # 型 liq_aave_fork は liq_flash_l2（プール自身の flashLoanSimple＋ルーター）用。v2 のプールに flashLoanSimple は無い
+chain: polygon
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる（12-19 の 24 時間は 1 者・同じブロック）, capital: フラッシュ}
+earner_evidence: >
+  この単位でまねる相手（wiki status/markets.json 12-19 17:46 JST 版）：清算人 0x3f4a1a5a1a5ca6bc35aeef99112056182c36945b（関数 0x0605eb0b、
+  送り主 0x256a80940296ccfcc1599e819735cbdaf06e231d）。Balancer の Vault のフラッシュ → liquidationCall（担保 WETH・借入 WETH 1.041865、換金なし）。
+  純益 +79.29 ドル・同じブロック。証拠の取引 0xd3aa1ccd8cc6a8dd83002a39738fdd88d917519d9c0c1e30421c8d40c7aeeb61（ブロック 99289978）。
+  notes/earners/polygon-0x3f4a1a5a.md。以下は写し元（fb_liq_aave2_polygon）の相手：
+  wiki status/markets.json（u_liq_missed、12-17 の 24 時間）の aave2_polygon：
+  LendingPool 0x8dFf5E27EA6b7AC08EbFdf9eB090F32ee9a30fcf、清算 4 件・清算者 3 人・プラスの合計 17.95 ドル・最大 15.96 ドル・遅くても取れた割合 0。
+  (1) 清算人 0x5d294e2558f1c610a563a0ec03c2160e5c0de413（契約 0xf18401443033029c04b9f30979f9f422d973a5c2、関数 0x00000000）：
+  liquidationCall（担保 USDC.e・借入 USDT）→ Uniswap v3 0xdac8a8e6dbf8c690ec6815e0ff03491b2770255d で換金。純益 15.9578 ドル・同じブロック。
+  証拠の取引 0xe16912ce5f7c5364ebbf62db0b873d9675eff511c1fe471f3949a3e43b8333e9。
+  もう 1 件 0xaf6b295bc5ce6cc74a7b460b7c8d3886b05be29595f7e8ef69228d58a27ebd5a（担保 DAI・借入 USDT、+1.9713 ドル）。notes/earners/polygon-0x5d294e25.md。
+  (2) 清算人 0x71018de060ae368ec4f20e3ebfa208f582f972cd（関数 0x8e1d430b）：Morpho 0x1bF0c2541F820E775182832f06c0B7Fc27A25f67 のフラッシュローン →
+  liquidationCall（担保 WPOL・借入 WPOL）。+0.0166 ドル。証拠 0x98656a6a92fa289aa402a1cac866d0a1c8cd3c9b2c6dfcf1dc17b04adc82c0da。notes/earners/polygon-0x71018de0.md。
+  (3) 清算人 0x626c36682792ecbbbe25eabd13f8a825bf098292（関数 0x00841cd5）：Balancer の Vault のフラッシュローン。−0.0203 ドル（小口は赤字の見本）。
+  証拠 0x03ab73e5ec13ca30edfc3823fc1863eeac7d800f4b187ffe246c957d6bbfda6e。notes/earners/polygon-0x626c3668.md。
+not_duplicate: >
+  同じプールの fb_liq_aave2_polygon は 12-18 09:50 に判定役が止めた（DISABLED。1,899 回で機会 0・errors 930＝out of gas と invalid block range）。
+  この単位はその読み方を直した写しで、動いている単位に同じプールを試算するものは無い。本番の liq_flash_l2 の polygon は Aave v3（0x794a61…）。u_liq_missed は取られた清算を数えるだけ。
+simulates: >
+  AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live/Contract.sol、未デプロイ）を、
+  実行後バイトコードを state override で仮のアドレスに置いて eth_call する。戻り値の利益を Aave v2 のオラクル価格（ETH 建て）でドルにし、
+  ガス代（eth_estimateGas × gasPrice）を引く。
+unverified: >
+  このクラウドの作業場からはチェーンを読めなかった。Morpho（Polygon）のアドレスは相手 (2) の証拠の取引の貸し手から写した。
+  Morpho・Balancer に借入の資産の残高があるか、QuickSwap v2・Sushi v2 の工場のアドレス、オラクルが WPOL・USDT の価格を返すかは
+  サーバーの最初の回で確かめる（違えば fail_kind の sim_revert_protocol・sim_revert_route・price_unreliable に出る）。
+  相手 (1) は Uniswap v4 のプールも使う。この契約は v4 を通れない（v3・v2 型だけ）。
+expectation:
+  expected: "healthFactor < 1 の借り手が 1 日に数人。相手は同じブロックで取るので、30 秒おきでは lost_race が多いはず。それを数字で確かめる。"
+  good_signs:
+    - "reserves が 1 以上、evidence_pools_found に相手のプールが出る（ルート探しが相手と同じプールに届く）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "earner_seen が増える（まねた相手が同じプールで清算している）"
+  bad_signs:
+    - "fail_kind に market_config_bad・price_unreliable（オラクルが読めない）"
+    - "rpc_range が毎回（ログが読めず借り手が増えない）"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま（＝速さで負けている。止める）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
