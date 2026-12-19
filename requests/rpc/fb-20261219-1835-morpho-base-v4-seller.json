@@ -1,0 +1,98 @@
+{
+ "id": "fb-20261219-1835-morpho-base-v4-seller",
+ "by": "builder",
+ "why": "Base の Morpho の清算者 0x0b1fa504（市場の表 morpho_base の routes：関数 0x9e5faafc・Morpho のフラッシュ 6 回・Uniswap v4 の PoolManager 0x498581ff で換金）。fb_morpho_hold_base は同じ借り手 2 人を約 32 時間前（ブロック 71,472,933）から清算できると見ていたが、Uniswap v3 では担保が売れず（not_sellable 5,672・sell_short 975）、この相手が 72,059,365 で取った。受領書で純益と換金の道（v4 のプールの id・PoolKey）を確かめる：取引の中身（input）と受領書、v4 の Quoter・StateView・Universal Router・PoolManager のコードがあるか（アドレスは未確認の候補）、相手の契約のコード、いま売れずに残っている担保 0xc0634090 の symbol・decimals・asset",
+ "chain": "base",
+ "txs": [
+  "0x60584cf6a79d463984a9a3f87fd4f5155389e1474ae83495e51b78fb1424003a"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x60584cf6a79d463984a9a3f87fd4f5155389e1474ae83495e51b78fb1424003a"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x60584cf6a79d463984a9a3f87fd4f5155389e1474ae83495e51b78fb1424003a"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x0d5e0F971ED27FBfF6c2837bf31316121532048D",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xA3c0c9b65baD0b08107Aa264b0f3dB444b867A71",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x6fF5693b99212Da76ad316178A184AB56D299b43",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x498581fF718922c3f8e6A244956aF099B2652b2b",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x0b1fa504a05093060a6214aed75a57aff27ae698",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc0634090f2fe6c6d75e61be2b949464abb498973",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
