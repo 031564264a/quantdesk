@@ -46,3 +46,18 @@ def test_pol_by_usd():
     assert rb.check_quote(y, OWN, AMT, same_currency=False)[0] is None
     z = q(currencyOut={"amount": str(10 ** 19)})
     assert rb.check_quote(z, OWN, AMT, same_currency=False)[0] is None
+
+
+def test_small_amount_passes_when_fee_is_small_in_absolute_terms():
+    """12-20：0.0001 ETH で受け取り 61〜87%（手数料 0.000013〜0.000039 ETH）は送ってよい。手数料が大きければ駄目。"""
+    amt = 10 ** 14
+    for out in (87 * 10 ** 12, 61 * 10 ** 12):
+        d = q(data={"value": str(amt)}, currencyOut={"amount": str(out)})
+        assert rb.check_quote(d, OWN, amt)[1] is None
+    d = q(data={"value": str(amt)}, currencyOut={"amount": str(4 * 10 ** 13)})     # 手数料 0.00006 ETH
+    assert "少なすぎる" in rb.check_quote(d, OWN, amt)[1]
+    d = q(data={"value": str(amt)}, currencyOut={"amount": "0"})
+    assert "少なすぎる" in rb.check_quote(d, OWN, amt)[1]
+    big = 2 * 10 ** 15                                                              # 大きい額は今までどおり割合で見る
+    d = q(data={"value": str(big)}, currencyOut={"amount": str(big * 85 // 100)})
+    assert "少なすぎる" in rb.check_quote(d, OWN, big)[1]

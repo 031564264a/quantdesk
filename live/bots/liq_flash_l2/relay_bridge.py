@@ -13,7 +13,7 @@
   チェーンは arbitrum / optimism / ink / scroll（ETH で受け取る）、polygon（POL で受け取る。ガス代は POL のため）。金額は --amount-eth 0.0008（省略時 0.0008 ETH）。
 
 守り：1 回 MAX_AMOUNT_ETH まで／送った後も Base に KEEP_ON_BASE_ETH を残す／受取先が自分のアドレスで、受け取る額が
-      送る額の 90% 以上の見積もりだけ／送る前に同じ取引を eth_call で試算／停止スイッチがあれば送らない。
+      送る額の 90% 以上か、手数料が 0.00005 ETH（約 0.08 ドル）以下の見積もりだけ／送る前に同じ取引を eth_call で試算／停止スイッチがあれば送らない。
 """
 import os
 import sys
@@ -35,7 +35,11 @@ MAX_AMOUNT_ETH = 0.003           # 1 回に送る上限（約 4 ドル）
 # 12-19 23:40（オーナー指示「今のお金を使ってもいい」「0x721c… から移動させて」）：0.003 → 0.0012。前の値では残高 0.00325 ETH のうち 0.00025 しか動かせず、
 # ethereum のデプロイ（1 回 0.43〜0.68 ドル）に足りなかった。Base のガスは 0.006 gwei で、100 万ガスの取引でも 0.000006 ETH＝0.0012 ETH で約 200 回分ある
 KEEP_ON_BASE_ETH = 0.0012        # Base の本番（Aave・Morpho・Moonwell）のガス代として残す
-MIN_OUT_RATIO = 0.90             # 受け取りがこれ未満の見積もりは使わない
+MIN_OUT_RATIO = 0.90             # 受け取りがこれ未満の見積もりは使わない（ただし手数料が下の絶対額以下なら使う）
+# 12-20 00:30（オーナー指示「改善して」）：少額（0.0001 ETH）は Relay の固定の手数料の割合が大きく、optimism 87%・scroll 61%・ink 87% で
+# 3 件とも止まった。手数料そのものは 0.02〜0.06 ドル。割合で駄目でも、手数料が絶対額でこれ以下なら送る（どちらも超えたら送らない）
+MAX_FEE_ETH = 0.00005            # 約 0.08 ドル
+MAX_FEE_USD = 0.10
 MAX_GAS_COST_ETH = 0.0002        # Base で送る取引のガス代の上限
 
 
@@ -59,14 +63,14 @@ def check_quote(q, owner, amount_wei, same_currency=True):
     cin, cout = det.get("currencyIn") or {}, det.get("currencyOut") or {}
     if same_currency:
         out = int(cout.get("amount") or 0)
-        if out < amount_wei * MIN_OUT_RATIO:
+        if out <= 0 or (out < amount_wei * MIN_OUT_RATIO and amount_wei - out > int(MAX_FEE_ETH * 10 ** 18)):
             return None, f"受け取る額が少なすぎる（{out / 1e18:.6f} ETH）"
     else:  # 違う通貨（POL）で受け取るときはドル建てで比べる
         try:
             usd_in, usd_out = float(cin.get("amountUsd")), float(cout.get("amountUsd"))
         except (TypeError, ValueError):
             return None, "見積もりにドル建ての額が無い"
-        if usd_in <= 0 or usd_out < usd_in * MIN_OUT_RATIO:
+        if usd_in <= 0 or usd_out <= 0 or (usd_out < usd_in * MIN_OUT_RATIO and usd_in - usd_out > MAX_FEE_USD):
             return None, f"受け取る額が少なすぎる（${usd_out:.2f} / ${usd_in:.2f}）"
     return {"to": d["to"], "data": d.get("data") or "0x", "value": amount_wei}, None
 
