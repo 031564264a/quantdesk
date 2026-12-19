@@ -25,6 +25,7 @@ import time
 import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from pathlib import Path
 
 LLAMA = "https://api.llama.fi"
@@ -560,10 +561,20 @@ def step(root, rpcs_path=None, only_chain=None, max_protocols=MAX_PROTOCOLS, blo
         shared = frozenset(a for a, n in seen.items() if n >= 2 and tok.get(a))
         with ThreadPoolExecutor(workers) as ex:
             futs = [ex.submit(survey_row, rpc, head, row, fetch, blocks, shared, pre) for row in batch]
-            for row, f in zip(batch, futs):
+            for i, (row, f) in enumerate(zip(batch, futs)):
                 left = max(1, deadline - (time.time() - t0))
                 try:
                     results.append(f.result(timeout=left))
+                except FutureTimeout:
+                    # 時間切れの行を「見た」ことにしない（12-19 19:15 JST の Arbitrum：60 行のうち Balancer・LFJ など 8 行が
+                    # 理由の無い error のまま飛ばされた）。そこで止めて次の回にその行からやり直す。
+                    # 回の最初の行が時間切れなら、その行だけ timeout と書いて進む（同じ行で止まり続けない）。
+                    if i > 0:
+                        for g in futs[i:]:
+                            g.cancel()
+                        break
+                    results.append({**{k: v for k, v in row.items() if k != "parts"}, "reason": "error", "error": "timeout",
+                                    "parts": row["parts"]})
                 except Exception as e:  # noqa: BLE001
                     results.append({**{k: v for k, v in row.items() if k != "parts"}, "reason": "error", "error": str(e)[:160],
                                     "parts": row["parts"]})

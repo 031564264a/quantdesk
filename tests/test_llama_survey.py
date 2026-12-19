@@ -222,3 +222,26 @@ def test_shrunk_list_does_not_finish_chain_and_cut_chain_is_resumed(tmp_path):
     sp.write_text(json.dumps(st))
     d3 = ls.step(tmp_path, protocols_data=protos, **kw)
     assert d3["chain"] == "Base" and d3["protocols_seen"] == 3 and d3["finished"] and len(d3["protocols"]) == 3
+
+
+def test_timed_out_row_is_not_counted_as_seen(tmp_path, monkeypatch):
+    """12-19 19:15 JST の Arbitrum：時間切れの 8 行が理由の無い error で「見た」ことになった。止めて次の回にその行からやり直す。"""
+    import time as _t
+    chains = [{"name": "Base", "chainId": 8453, "tvl": 1}]
+    protos = [{"slug": f"p{i}", "name": f"p{i}", "chains": ["Base"], "category": "Dexs", "chainTvls": {"Base": 10 - i},
+               "module": f"p{i + 1}/index.js"} for i in range(3)]
+    real = ls.survey_row
+    slow = {"p1"}
+
+    def row_fn(rpc, head, row, *a):
+        if row["slug"] in slow:
+            _t.sleep(2.5)
+        return real(rpc, head, row, *a)
+    monkeypatch.setattr(ls, "survey_row", row_fn)
+    kw = dict(chains_data=chains, protocols_data=protos, fetch=fetch, rpc_factory=lambda n, u: FakeRpc(),
+              rankings=lambda n: None, deadline=1)
+    d1 = ls.step(tmp_path, **kw)
+    assert d1["protocols_seen"] == 1 and not d1["finished"] and [r["slug"] for r in d1["protocols"]] == ["p0"]
+    d2 = ls.step(tmp_path, **kw)                          # p1 が回の最初でまた時間切れ → timeout と書いて進む
+    assert d2["protocols_seen"] == 3 and d2["finished"]
+    assert [(r["slug"], r.get("error")) for r in d2["protocols"]][1] == ("p1", "timeout")
