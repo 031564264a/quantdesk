@@ -1,0 +1,658 @@
+{
+ "id": "researcher-20261219-1520-aave-liq-base-chunked",
+ "by": "researcher",
+ "why": "前の依頼 researcher-20261219-1400-aave-liq-base は toBlock=latest で 'block range exceeds limit of 1000 blocks' になった。数字の範囲で 1000 ブロックずつに分けて出し直す。Base の Aave の LiquidationCall の block・transactionIndex・借り手を得て、fast_aave_small の missed が見張りの外か同じブロックかを分ける",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ec498",
+     "toBlock": "0x44ec87f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ec880",
+     "toBlock": "0x44ecc67",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ecc68",
+     "toBlock": "0x44ed04f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ed050",
+     "toBlock": "0x44ed437",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ed438",
+     "toBlock": "0x44ed81f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ed820",
+     "toBlock": "0x44edc07",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44edc08",
+     "toBlock": "0x44edfef",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44edff0",
+     "toBlock": "0x44ee3d7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ee3d8",
+     "toBlock": "0x44ee7bf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ee7c0",
+     "toBlock": "0x44eeba7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44eeba8",
+     "toBlock": "0x44eef8f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44eef90",
+     "toBlock": "0x44ef377",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ef378",
+     "toBlock": "0x44ef75f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ef760",
+     "toBlock": "0x44efb47",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44efb48",
+     "toBlock": "0x44eff2f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44eff30",
+     "toBlock": "0x44f0317",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f0318",
+     "toBlock": "0x44f06ff",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f0700",
+     "toBlock": "0x44f0ae7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f0ae8",
+     "toBlock": "0x44f0ecf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f0ed0",
+     "toBlock": "0x44f12b7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f12b8",
+     "toBlock": "0x44f169f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f16a0",
+     "toBlock": "0x44f1a87",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f1a88",
+     "toBlock": "0x44f1e6f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f1e70",
+     "toBlock": "0x44f2257",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f2258",
+     "toBlock": "0x44f263f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f2640",
+     "toBlock": "0x44f2a27",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f2a28",
+     "toBlock": "0x44f2e0f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f2e10",
+     "toBlock": "0x44f31f7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f31f8",
+     "toBlock": "0x44f35df",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f35e0",
+     "toBlock": "0x44f39c7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f39c8",
+     "toBlock": "0x44f3daf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f3db0",
+     "toBlock": "0x44f4197",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f4198",
+     "toBlock": "0x44f457f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f4580",
+     "toBlock": "0x44f4967",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f4968",
+     "toBlock": "0x44f4d4f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f4d50",
+     "toBlock": "0x44f5137",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f5138",
+     "toBlock": "0x44f551f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f5520",
+     "toBlock": "0x44f5907",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f5908",
+     "toBlock": "0x44f5cef",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f5cf0",
+     "toBlock": "0x44f60d7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f60d8",
+     "toBlock": "0x44f64bf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f64c0",
+     "toBlock": "0x44f68a7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f68a8",
+     "toBlock": "0x44f6c8f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f6c90",
+     "toBlock": "0x44f7077",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f7078",
+     "toBlock": "0x44f745f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f7460",
+     "toBlock": "0x44f7847",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f7848",
+     "toBlock": "0x44f7c2f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f7c30",
+     "toBlock": "0x44f8017",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f8018",
+     "toBlock": "0x44f83ff",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f8400",
+     "toBlock": "0x44f87e7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  }
+ ]
+}
