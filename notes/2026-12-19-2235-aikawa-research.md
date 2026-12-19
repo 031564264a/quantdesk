@@ -53,3 +53,10 @@
 - DefiLlama 調査の Arbitrum 183〜239 行（57 行）を仕分けた（notes/protocols/arbitrum-llama-20261219-2330.md）：候補ありは Krystal と Saffron Vaults の 2 行で、どちらも Uniswap v3 の NFT 係（0xc36442b4）の利用者が自分の LP の手数料を受け取っているだけ（同じ送り主・同じ数字を二重に数えている）＝取れない。触らない（法律）3、残り 52 はイベント無し・読めないなど。index.json：list_rows_seen 4,407 → 4,464/5,126、候補あり 89 → 91、tvl_share_done 0.8382、今も Arbitrum（239/1,081 行）。
 - この回に仕分けた件数：当たり 874 件（481 組）＋プロトコル 57 行。**まねる相手 0**、保留 1（polygon 0x1458a8d2、変わらず）。次に作る上位 5 件：無し。
 - 提案（偵察役は道具を直さない）：tools/llama_survey.py が各チェーンの NonfungiblePositionManager（Arbitrum は 0xc36442b4…）を共有の契約として飛ばせば、UFarm・Krystal・Saffron のような「LP の利用者を候補と数える」行が出なくなる。
+
+## 追記 23:40 JST（scout-pc、調査専用の単位・wiki 23:18 版）
+- 調査専用の単位（research: 1）は wiki の runner_ds.scoreboard.json に 23 本（前の回 11 本 → 見た単位 23、新しく見た 12 本）。新しい 12 本のうち候補があったのは 3 本・拾った候補は取引 6 件・アドレス 5 個、残り 9 本は結果が空（ds_scout_liq_aave_wide・l2_comet_auction・liq_katana・liq_aave_sonic・earners_arbitrum_optimism・earners_alt_l2・cross_venue_split・bridge_mint_lag・beefy_harvest_keepers・crash_liq_leftovers・forensics_avalanche・forensics_ethereum・bridged_lag_zksync のうち空のもの）。
+  - ds_scout_dex_swap_bnb：bsc 0xe4846280→0xb300000b、1 回・推定 +2.66 ドル（**読んだ数字**）。1 回だけなので稼ぎ手とは言えない。
+  - ds_scout_leftover_share：ethereum 0x68119328、Aave v3（0x87870bca）の WBTC 担保の清算 2 件を 1 人で取り、推定 +578 ドル（**読んだ数字**。証拠の取引は 1 件が 2 回書かれている）。Ethereum の Aave 本体は速さ勝負の本場で、台帳の既知の型（清算）。
+  - ds_scout_bridged_lag_linea：linea 0x23546c96 は関数 0xa9059cbb（ただの transfer）で推定 +3,007 万ドル/日 ＝ **値段か数え方の間違い**（送金を純益と数えている）。0xce1a4bcb と 0x8efd385a は同じ契約 0x0b64ba23 の 0xad271fa3 で +73.4 ドルずつ（**読んだ数字**）。
+- 5 人とも 23:18 JST に notes/earners へ自動で書かれている（earn/harvest の d8b1abfe）ので、値段付きの確かめは u_earner_verify が行う。形（片側か両側か）を見るため受領書も依頼した：scout-20261219-2335-research2-bsc（1）・-ethereum（1）・-linea（4）。受領書でプラスと確かめたもの 0（答え待ち）。
