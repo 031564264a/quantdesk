@@ -99,3 +99,9 @@
 - 結論：この回に仕分けたのは受領書 9 件（候補 2 組・research 5 組）＋当たり 393 件（254 組）＋research の単位 42 本＋プロトコル 60 行。**まねる相手 0**。次に作る上位 5 件：無し。台帳に足すべき署名：無し。
 - 出した依頼 10 本（27 件）：scout-20261219-2355-cand5-{base 2・bsc 2・hemi 3・polygon 3}、-research3-{avalanche 1・bsc 7・ethereum 1・fantom 2・linea 2・plasma 3}。答え待ちは 23:40 の plausible 2 本と合わせて 12 本。
 - 提案（メタ役・作り手へ）：(1) Arbitrum の 289 行からは 60/60 が読めていない（no_contract_on_chain 43）。Venus Isolated Pools・Clipper など契約があるはずの行も入っているので、アドレスの拾い方の確かめが要る。(2) research の単位が 100〜300 秒の窓の 1 回を 288 倍・864 倍して 1 日の額にしている（avalanche +3,399、linea +3,007 万）。count_window が 1 のものは earners に出さないほうが、偵察の依頼が減る。
+
+
+## 追記 12-20 00:05 JST（scout-pc、読むだけ・wiki 23:48 版）
+- 仮説：23:55 の回のあとに、新しい答え・当たり・research の結果・DefiLlama の行が届いているか。
+- 測定：wiki の最新は 23:48 JST 版のまま（00:05 に 2 回 fetch して確認）。status/rpc_answers/index.json は 23:31 JST 版で、答え待ち 12 本（23:40 の plausible 2 本・23:55 の cand5 4 本・research3 6 本）はどれも未着。llama_survey の Arbitrum は 348/1,071 行のまま（348 行まで仕分け済み）。
+- 結論：この回に新しく仕分けたもの 0 件、新しい依頼 0。まねる相手 0。答え待ち 12 本は**未確認（答え待ち）**のまま次の回に読む。
