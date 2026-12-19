@@ -1,8 +1,8 @@
 # notes の索引（整理役が作り直す。手で直さない）
 
-作成：2026-12-19 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
-- 手で書いたノート 725 件（まねない 297・保留 132・（未記入） 87・paper 待ち 56・取れない 25・plausible 21・個人の利用者 15・値段待ち 7・深掘りする 6・ほか）。
-- scout の自動記録 4075 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+作成：2026-12-20 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
+- 手で書いたノート 735 件（まねない 297・保留 132・（未記入） 92・paper 待ち 56・取れない 25・plausible 21・個人の利用者 15・値段待ち 8・深掘りする 6・ほか）。
+- scout の自動記録 4127 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
@@ -220,9 +220,19 @@
 | 保留 | ledger | hyperevm | 清算 | 2026-12-17 | [ledger/hyperevm-0xf9bb65e1.md](ledger/hyperevm-0xf9bb65e1.md) | hyperevm 0xf9bb65e113418292d1a3555515fbd… |
 | 保留 | ledger | optimism | 清算 | 2026-12-17 | [ledger/optimism-0x794a6135.md](ledger/optimism-0x794a6135.md) | optimism 0x794a6135（Aave v3 Pool・Optimis… |
 | 保留 | ledger | optimism | 裁定 | 2026-12-17 | [ledger/optimism-0xbed703ac.md](ledger/optimism-0xbed703ac.md) | optimism-0xbed703ac：フラッシュローンの借り手（flash_b… |
+| （未記入） | earners | arbitrum | 清算 | 2026-12-20 | [earners/arbitrum-0xdda91289.md](earners/arbitrum-0xdda91289.md) | arbitrum 0xdda9128988bfba5fe415850e7de79… |
+| （未記入） | earners | base | 清算 | 2026-12-20 | [earners/base-0xefd516e9.md](earners/base-0xefd516e9.md) | base 0xefd516e9653bc000aeee3ba1cce06ad38… |
 | debt token | fb | - | 清算 | 2026-12-20 | [fb/2026-12-20-0025-none-rpc-answers.md](fb/2026-12-20-0025-none-rpc-answers.md) | 作らなかった記録：前の回の答え 3 本（Mantle 0x813aaee4 は自… |
+| 形は合っている | fb | - | 清算 | 2026-12-20 | [fb/2026-12-20-0030-fb_liq_surge_arb.md](fb/2026-12-20-0030-fb_liq_surge_arb.md) | fb_liq_surge_arb：Arbitrum の Surge 型プールの清… |
 | 答え待ち 6 | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0010-candcheck.md](ledger/batch-20261220-0010-candcheck.md) | 判定ごとの組数：答え待ち 6 |
 | 値段待ち | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0025-answers.md](ledger/batch-20261220-0025-answers.md) | 判定ごとの組数：値段待ち（swap） 6、値段待ち（未知トークンが増える） 6、… |
+| 値段待ち | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0340-answers.md](ledger/batch-20261220-0340-answers.md) | 判定ごとの組数：値段待ち（swap） 2、値段待ち（未知トークンが増える） 1、… |
+| 台帳にあり | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0340-hits.md](ledger/batch-20261220-0340-hits.md) | 流し見の当たりのまとめ仕分け（2026-12-20 03:37 JST、tool… |
+| （未記入） | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0340-plausible.md](ledger/batch-20261220-0340-plausible.md) | ／ 判定 ／ チェーン ／ 送り主 ／ 呼び出し先 ／ 証拠 ／ 答え ／ 種類… |
+| 台帳にあり 177 | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0355-hits.md](ledger/batch-20261220-0355-hits.md) | 流し見の当たりのまとめ仕分け（2026-12-20 03:55 JST、tool… |
+| （未記入） | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0355-plausible.md](ledger/batch-20261220-0355-plausible.md) | ／ 判定 ／ チェーン ／ 送り主 ／ 呼び出し先 ／ 証拠 ／ 答え ／ 種類… |
+| 台帳にあり 241 | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0425-hits.md](ledger/batch-20261220-0425-hits.md) | 流し見の当たりのまとめ仕分け（2026-12-20 04:25 JST、tool… |
+| （未記入） | ledger | batch | ? | 2026-12-20 | [ledger/batch-20261220-0425-plausible.md](ledger/batch-20261220-0425-plausible.md) | ／ 判定 ／ チェーン ／ 送り主 ／ 呼び出し先 ／ 証拠 ／ 答え ／ 種類… |
 | 349〜408 行 | protocols | arbitrum | 裁定 | 2026-12-20 | [protocols/arbitrum-llama-20261220-0010.md](protocols/arbitrum-llama-20261220-0010.md) | Arbitrum の DefiLlama 調査：349〜408 行（12-20 … |
 | （未記入） | earners | arbitrum | 清算 | 2026-12-19 | [earners/arbitrum-0x628b1590.md](earners/arbitrum-0x628b1590.md) | arbitrum 0x628b159026103e7915fb54712256d… |
 | （未記入） | earners | ethereum | 清算 | 2026-12-19 | [earners/ethereum-6b66d9a4.md](earners/ethereum-6b66d9a4.md) | ethereum 0x6b66d9a424268eaf3219d2873159b… |
@@ -764,25 +774,25 @@
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1131 | 630 |
-| ethereum | 933 | 838 |
-| base | 355 | 195 |
+| bsc | 1140 | 639 |
+| ethereum | 948 | 853 |
+| base | 368 | 201 |
 | polygon | 283 | 153 |
 | arbitrum | 206 | 111 |
-| avalanche | 184 | 80 |
-| optimism | 129 | 99 |
+| avalanche | 185 | 79 |
+| optimism | 129 | 98 |
 | gnosis | 70 | 17 |
-| sonic | 65 | 28 |
+| sonic | 65 | 27 |
 | anubi | 57 | 47 |
 | unichain | 57 | 12 |
-| robinhood | 45 | 24 |
+| robinhood | 47 | 27 |
+| hyperevm | 45 | 31 |
 | scroll | 45 | 7 |
-| hyperevm | 42 | 28 |
-| linea | 40 | 22 |
-| plasma | 32 | 0 |
+| linea | 41 | 22 |
+| plasma | 35 | 0 |
+| fantom | 30 | 0 |
 | mantle | 29 | 17 |
-| fantom | 29 | 0 |
-| ink | 28 | 8 |
+| ink | 29 | 8 |
 | celo | 27 | 14 |
 | okb | 23 | 2 |
 | hemi | 19 | 7 |
@@ -794,14 +804,14 @@
 | tko-mainnet | 11 | 1 |
 | eni | 9 | 6 |
 | metis | 9 | 3 |
+| manta | 9 | 2 |
 | pulsechain | 9 | 2 |
 | abstract | 9 | 1 |
 | rsk | 9 | 0 |
-| manta | 8 | 2 |
+| fraxtal | 8 | 8 |
 | ronin | 8 | 2 |
 | kub | 8 | 0 |
 | wan | 8 | 0 |
-| fraxtal | 7 | 7 |
 | xdc | 7 | 5 |
 | zksync | 7 | 4 |
 | arc | 6 | 5 |
@@ -809,7 +819,7 @@
 | filecoin | 6 | 2 |
 | morph | 5 | 5 |
 | arbitrum-nova | 4 | 4 |
-| berachain | 4 | 2 |
+| berachain | 4 | 3 |
 | obnb | 4 | 0 |
 | arb-nova | 3 | 3 |
 | mode | 3 | 1 |
@@ -833,6 +843,7 @@
 | hedera-mainnet | 1 | 0 |
 | kaia-mainnet | 1 | 0 |
 | katana | 1 | 0 |
+| nrg | 1 | 0 |
 | pharos | 1 | 0 |
 | sei | 1 | 0 |
 | theta-mainnet | 1 | 0 |

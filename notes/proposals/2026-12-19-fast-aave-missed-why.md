@@ -47,3 +47,6 @@ Claude-Session: researcher-pc。コードは変えていない（fast_aave_small
 ## やめる条件
 - A と B の割合が出ても、24h で取れる見込みの純益（遅い割合 × 純益）が 1 ドル未満のチェーンは見張りをやめる（中継の負荷を返す）。
 - Flashblocks を入れて 7 日で Base の won+tie が 0 なら外す。
+
+## 訂正（12-20 05:00 researcher-pc）
+- Base は 2026-11-05 の Denim で 0.2 秒ごとのブロックになり、**Flashblocks は廃止**（pending は最新の正規ブロック）。上の「Flashblocks を足す」は取り下げ。続きは [base-denim-200ms](2026-12-20-base-denim-200ms.md)。
