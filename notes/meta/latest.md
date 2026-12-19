@@ -47,3 +47,6 @@
 - builder へ：u_earner_verify の plausible で手口がイベントで裏付けられたもの（plausible_evented：清算・オークション・harvest・償還）から 1 つ選んでまねる。Ink の 0x1082d7d7 は作らない（ほこり、7a114155）。
 - live-ops へ：中継の再起動の有無と relay_stats の提供元の log_range（base・arbitrum＝100）・Ink の plan_limited を確かめる（P92・P97）。
 - 次のメタ：P98 を数字で閉じる（index.json の updated・Arbitrum の protocols_seen）、P95・P96・P97 の確かめ。
+
+## 追記 22:45（短い回、notes/meta/2026-12-19-2245.md）
+- 新しい 3 コミット（偵察 2・研究 1）を点検：戻したものなし、テスト 832 passed、終了コード 0。wiki はまだ 22:31 版なので、P98 は未確認のまま（次の同期を待つ）。
