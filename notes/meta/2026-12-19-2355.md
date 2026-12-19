@@ -5,9 +5,9 @@
 ## 1. コミットの点検
 - 戻したもの：なし。
 - オーナーの 3887ece5（limits.yaml：ethereum 0→0.3 gwei・mantle 100 を追加）と 5456faec（bridge_request.json に 2 つ目の依頼）はオーナー本人の変更。
-- **5456faec の bridge_request.json が JSON として読めない**（2 つの依頼を並べたため「Extra data: line 5」）。qd-sync.sh:142 は失敗を 2>/dev/null で捨てるので、ethereum・mantle・optimism・scroll・ink への送金依頼は黙って実行されない。資金の移動なので AI は書き換えず、オーナーへ上げた（P101）。
+- **5456faec の bridge_request.json が JSON として読めない**（2 つの依頼を並べたため「Extra data: line 5」）。qd-sync.sh:142 は失敗を 2>/dev/null で捨てるので、ethereum・mantle・optimism・scroll・ink への送金依頼は黙って実行されない。資金の移動なので AI は書き換えず、オーナーへ上げた（P104）。
 - 会話の Opus の 7e161c23・786663cc・1193966f（オーナー指示 22:50・23:10・「今のお金を使ってよい」に沿う）：ルール違反は見当たらない。
-- 「1 日 3 回のデプロイ上限を無くす」（オーナー指示 23:35）は main にまだ無い（ai_live.py:337 の daily_cap が残る）。別の会話の作業中と見て触らない。
+- 「1 日 3 回のデプロイ上限を無くす」（オーナー指示 23:35）は別の会話が P103 で入れた（点検の時点では未着）。
 - テスト（Windows、Linux 専用の 3 つを除く）：866 passed・134 skipped、終了コード 0（前回 832）。
 
 ## 2. 毎日の数字（前回 22:40 → 今回。wiki status/ の 23:23〜23:32 版）
@@ -33,8 +33,8 @@
 
 ## 4. 問題の台帳・直したこと
 - P98 closed：updated 1797678906→1797690498、protocols_seen 137→288、最新回は timeout 無し。problems_closed.md へ移した。
-- P101 新規（オーナー待ち）：bridge_request.json の形。
-- P99 verify：mantle・base は daily_cap（1 日 3 回）、avalanche・hyperevm・bsc は limits.yaml に無い。前者はオーナー 23:35 の指示の実装待ち、後者はオーナーの limits.yaml 次第。
+- P104 新規（オーナー待ち）：bridge_request.json の形。
+- P99 verify：mantle・base は daily_cap（1 日 3 回。P103 で撤去済み、wiki はまだ前の版）、avalanche・hyperevm・bsc は limits.yaml に無い（オーナー次第）。
 - P100 verify：research の単位 49（目標 100 以上）。
 - 中継の research の断りが 1 時間で +104、同じ 5 チェーン。調査専用の単位 49 本が動き出した時刻と重なる見込み（未確認）。
 
@@ -42,7 +42,7 @@
 - objective.md の末尾は方針の追記で、比較表は末尾に無い（今回は書き換えず）。いちばん差の大きいのは引き続き「本番の市場の数」。今は daily_cap と limits.yaml に無いチェーンが止めている。
 
 ## 次の一手
-- オーナーへ：(1) live/bridge_request.json を 2 つ目の依頼 1 つだけにする（P101）。(2) avalanche・hyperevm・bsc を本番に出すなら limits.yaml の max_gas_gwei に足す。
+- オーナーへ：(1) live/bridge_request.json を 2 つ目の依頼 1 つだけにする（P104）。(2) avalanche・hyperevm・bsc を本番に出すなら limits.yaml の max_gas_gwei に足す。
 - scout へ：調査専用の単位 49 本の呼び出しが blast・zetachain・kava・aurora・metis の断りを増やしていないか、relay_stats の callers で確かめる。
 - builder へ：plausible_evented からまねる 1 本（前回と同じ）。
-- 次のメタ：P101 の実行の記録、daily_cap 撤去後の ai_live の deployed、P95・P96 の確かめ。
+- 次のメタ：P104 の実行の記録、daily_cap 撤去後の ai_live の deployed、P95・P96 の確かめ。

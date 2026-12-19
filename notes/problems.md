@@ -82,3 +82,4 @@
 | P101 | 中継の警告 relay_down の誤報：設定を入れ替えた直後の再起動（鍵付き 96 本の確認）のたびに 1 回鳴る | 12-19 23:32 | 直した：2 回続けて答えないときだけ知らせる（tools/live_health.py）。23:36 以降は problems 0・中継は答えている |
 | P102 | 残高の表示が base・arbitrum・polygon だけで、polygon は 1 回断られると「読めず」 | 12-19 23:35 | 直した：limits.yaml の全チェーン＋avalanche・bsc・hyperevm を表示、research が断られたら paper で読む、それでも駄目なら前回の値（tools/live_now.py・index.html） |
 | P103 | デプロイが 1 日 3 回の上限で翌日送りになる（base の償還・mantle 2 本が daily_cap） | 12-19 23:35 | オーナー指示で回数の上限を無しに（費用の上限は残す）。live/ai_live.py・live/auto_release.py |
+| P104 | live/bridge_request.json が JSON として読めない：オーナーの 5456faec（23:36）が 2 つ目の依頼（id 2026-12-19-2335-live-chains：ethereum 0.0012・mantle 0.0003・optimism/scroll/ink 0.0001 ETH）を 1 つ目の後ろに並べたため json.load が「Extra data: line 5」で失敗。deploy/qd-sync.sh:142 は 2>/dev/null で BR_ID が空になり、この依頼は黙って実行されない | 12-19 23:55 meta | 資金の移動の依頼なので AI は書き換えない。オーナーへ：ファイルを 2 つ目の依頼 1 つだけにする。qd-sync で読めないとき wiki に出す直しも提案 | open |
