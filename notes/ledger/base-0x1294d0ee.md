@@ -9,3 +9,19 @@
 - 主体：個人の bot。額が小さい（動いたのは 1.2 ドルと 0.8 ドル）ので、小さすぎて他の清算者が取らない端数を拾っている可能性。換金：WETH・USDC が残る＝CASH。
 - 判定：**深掘りする（プロトコルの特定待ち）**。quantdesk の liq_morpho_base は Morpho Blue 本体の清算で、金庫の持分が担保の市場を扱っているかは未確認。
 - 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/base-0x1294d0ee.md](../earners/base-0x1294d0ee.md)（整理役 12-19）
+
+## 12-19 14:45 追記（偵察役・scout-pc）：受領書のログで仕組みを確かめた。担保は金庫の持分ではなく Moonwell
+
+出典：wiki status/rpc_answers/scout-20261219-1340-base-0x1294-receipts（サーバーが中継の research レーンで取った受領書 2 件と eth_getCode 8 件、14:17 の版）。上の「読み」（担保が金庫の持分）は**誤りで、直す**。
+
+- プロトコル：**Moonwell（Base）の清算**。0x628ff693＝mWETH、0xedc817a2＝mUSDC、0xf877acaf＝mcbBTC（どれも LiquidateBorrow 0x298637f6・RepayBorrow 0x1a2a22cb・Redeem 0xe5b754fb を出す）。
+- 取引 1（0x73cc1c47…、ブロック 71,761,496、ログ 61 本）の順：
+  1. 0x5e868c8c の関数で、金庫 0xc1256ae5（USDC、総資産 2,172,918.73 USDC）の手数料の持分を半分 0x3f6fedf6（Safe の proxy、171 バイト）へ送り、半分を金庫から引き出して USDC 1.198047 を得て、mUSDC に準備金として足す（ReservesAdded 0xa91e67c5）。**足す前の mUSDC の現金は 0.010309 USDC**（AccrueInterest の cashPrior）。
+  2. Morpho Blue のフラッシュローンで WETH 0.000734817 を借り、借り手 0x21df358f（EOA）の mWETH の借入を返し、mUSDC の担保を受け取る。
+  3. mUSDC を換金して USDC 1.166801（足した 1.198047 より少ない）、Uniswap v3 のプール 0xd0b53d92 で WETH 0.000783674 に替え、Morpho に返す。
+  4. 残り **WETH +0.0000488570**、ガス 0.0000120764 ETH（＋L1 0.0000000032）→ 差し引き **+0.0000367774 ETH**。
+- 取引 2（0xce5a0a41…、ブロック 71,761,540、ログ 53 本）：同じ形で 0x5994f9a4 → 金庫 0x543257ef（cbBTC）から 1,760 sats を mcbBTC に足す（足す前の現金 54 sats）。USDC 0.753815 を借りて借り手 0x0b44120a の mUSDC の借入を返し、mcbBTC を 1,751 sats に換金、プール 0xfbb6eed8 で USDC 0.803713、**送り主に USDC +0.049898**、ガス 0.0000092688 ETH。
+- 0x5e868c8c・0x5994f9a4 の正体：コード 3,213 バイト（2 つは長さが同じで中身は違う）。関数表は split()（0xf7654176）・mToken()・metaMorphoVault()・splitA()・splitB()・b()・token() ほか 1 つで、owner() は無い＝**誰でも呼べる分配の入口の見込み（呼び出し元の制限の有無は未確認）**。清算の契約 0xf1a0bce2 は 12,589 バイト、関数 4 つ。
+- 分かったこと：現金の無い市場（fb_liq_moonwell_base が RedeemFailed:14 で飛ばしている形）でも、同じ取引の先頭で split() を呼べば金庫の手数料の半分だけ現金が入り、その分だけ担保を換金できる。**1 回に取れる額は分配契約にたまった手数料の半分まで**（この 2 件は 1.2 ドルと 1,760 sats）。清算できる借り手 453 人を全部取れる道ではない。
+- 判定：**深掘りする（小さい）**。まねるなら fb_liq_moonwell_base に「先に split() を呼び、足された現金以下の額だけ清算する」を足す形。残るのは WETH・USDC＝CASH。1 日に足せる現金の大きさは未確認（RPC の依頼 scout-20261219-1450-moonwell-splitter-state の答え待ち：分配契約の持分・引き出せる額・市場の現金・splitA/splitB）。作り手の依頼 fb-20261219-1420-moonwell-nocash-trick と同じ相手。
+- この回のまとめ仕分け：14:17 に届いた答え 39 本のうち受領書 989 件（547 組）を tools/scout_batch_classify.py で仕分け。深掘り候補 3 組（base の輪、1 回 WETH +0.000007〜0.000018）と、未知のトークンが増える組（pulsechain 0xa56ae371・scroll 0xaccb588d・0xa79c12bc・linea 0x954df929・mantle 0x7ab9aac7・plasma 0xcd4bed49）は、受領書の差し引きがガスの 1〜3 倍ほどの薄い速さ勝負の裁定で、まねる相手 0。

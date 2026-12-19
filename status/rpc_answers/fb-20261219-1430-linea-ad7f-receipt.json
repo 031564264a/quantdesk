@@ -1,0 +1,75 @@
+{
+ "id": "fb-20261219-1430-linea-ad7f-receipt",
+ "chain": "linea",
+ "by": "builder",
+ "asked": "markets.json の comp2_linea_0xad7f33（清算者 0x8e595231、Aave v3 のフラッシュで WETH を借りて WETH 担保を清算、+0.295 ドル、同じブロック）の受領書と、市場の comptroller・symbol",
+ "answered_at": "2026-12-19 14:15:16 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xad7f33984bed10518012013d4ab0458d37fee6f3",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000001b4d3b0421ddc1eb216d230bc01527422fb93103",
+   "ms": 4776.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xad7f33984bed10518012013d4ab0458d37fee6f3",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000066d65574554480000000000000000000000000000000000000000000000000000",
+   "ms": 4854.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xad7f33984bed10518012013d4ab0458d37fee6f3",
+     "data": "0x6f307dc3"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000e5d7c2a44ffddf6b295a15c148167daaaf5cf34f",
+   "ms": 4878.5
+  }
+ ],
+ "txs": [
+  {
+   "tx": "0xde860e65ddc6aa7beb4ee9af508e66d53b4d4329c11149cdee5fb5acf08a2d6b",
+   "block": 32931527,
+   "status": 1,
+   "from": "0xde0a99fb39e78efd3529e31d78434f7645601163",
+   "to": "0x8e595231305efc7ef256679ad95847cb255ef846",
+   "selector": "0x00000000",
+   "value_wei": "0",
+   "gas_used": 517828,
+   "gas_cost_wei": "113922164660452",
+   "n_logs": 21,
+   "erc20_net": {
+    "0x787897df92703bb3fc4d9ee98e15c0b8130bf163": {
+     "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f": "1941385147874"
+    },
+    "0xad7f33984bed10518012013d4ab0458d37fee6f3": {
+     "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f": "-193206704931461",
+     "0xad7f33984bed10518012013d4ab0458d37fee6f3": "19497943"
+    },
+    "0x87c60d115f03907dc68ecde7e7effa57bb7ad11b": {
+     "0xad7f33984bed10518012013d4ab0458d37fee6f3": "-19497943"
+    },
+    "0xde0a99fb39e78efd3529e31d78434f7645601163": {
+     "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f": "191265319783587"
+    }
+   }
+  }
+ ]
+}
