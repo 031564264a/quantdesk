@@ -75,7 +75,10 @@ def read_env(path):
 
 def markets():
     """本番 bot が知っている市場（bot.CHAINS の名前と targets.json のキー）。"""
-    names = set(re.findall(r'^\s{4}"([a-z0-9@_-]+)":\s*\{', (BOT_DIR / "bot.py").read_text(), re.M))
+    # 12-19 meta（P91）：CHAINS = { … } の中だけを読む。前はファイル全体を読み、CASH_TOKENS の "gnosis": { を市場と取り違えていた
+    src = (BOT_DIR / "bot.py").read_text(encoding="utf-8")
+    blk = re.search(r'^CHAINS = \{\n(.*?)^\}', src, re.M | re.S)
+    names = set(re.findall(r'^\s{4}"([a-z0-9@_-]+)":\s*\{', blk.group(1) if blk else "", re.M))
     try:
         names |= set(json.loads((BOT_DIR / "targets.json").read_text()))
     except Exception:  # noqa: BLE001
