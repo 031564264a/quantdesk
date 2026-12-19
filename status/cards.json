@@ -1,5 +1,5 @@
 {
- "updated": 1797681709,
+ "updated": 1797682599,
  "cards": [
   {
    "id": "liq_aave_fork:aave_base",
@@ -191,10 +191,10 @@
    "market": "morpho_ethereum",
    "pool": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
    "wnative": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-   "count_24h": 35,
-   "net_pos_usd": 300.47,
+   "count_24h": 34,
+   "net_pos_usd": 300.11,
    "n_liquidators": 4,
-   "slow_share": 0.43,
+   "slow_share": 0.5,
    "liquidators": [
     "0x6b66d9a424268eaf3219d2873159bf55e94bc62a",
     "0x00acd5005200e7009beb000000e35e1e002b5565",
@@ -251,35 +251,14 @@
    "attempts": null,
    "routes": {
     "0x00acd5005200e7009beb000000e35e1e002b5565": {
-     "n": 3,
+     "n": 2,
      "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
-     "selector": "0x0102c02a",
+     "selector": "0x0100a7c0",
      "flash": {},
      "pools": {
-      "v3:0x6dcba3657ee750a51a13a235b4ed081317da3066": 1,
       "v4:0x000000000004444c5dc75cb358380d2e3de08a90": 2
      },
      "examples": [
-      {
-       "tx": "0xe2f815ee768de69a6e5a871eb3e58084dbda9b528218a4d2187aa1d423475cf1",
-       "net_usd": 0.3545,
-       "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
-       "flash": [],
-       "swaps": [
-        {
-         "pool": "0x6dcba3657ee750a51a13a235b4ed081317da3066",
-         "kind": "v3",
-         "in": "0x97ad75064b20fb2b2447fed4fa953bf7f007a706",
-         "in_amt": "42239504701779026",
-         "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
-         "out_amt": "42223830019849748"
-        }
-       ],
-       "kept": {
-        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "835379915666660"
-       },
-       "selector": "0x0102c02a"
-      },
       {
        "tx": "0x6f2b53edd548036990104baae089bb71d7a07142fdc3977756af7954a52bb3a7",
        "net_usd": 0.0017,
@@ -297,6 +276,22 @@
        ],
        "kept": {},
        "selector": "0x0100a7c0"
+      },
+      {
+       "tx": "0xce9243fb74dfaedf6004b9f528d0cb06adffd7d5fddfc00452f8e281df0a6755",
+       "net_usd": -0.018,
+       "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
+       "flash": [],
+       "swaps": [
+        {
+         "pool": "0x000000000004444c5dc75cb358380d2e3de08a90",
+         "kind": "v4",
+         "in": "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+         "in_amt": "17877"
+        }
+       ],
+       "kept": {},
+       "selector": "0x0102c02a"
       }
      ]
     },
@@ -1371,7 +1366,7 @@
     "skip": 0,
     "rejected": 0,
     "pushed": 0,
-    "last": "codex exit 1: , visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 22nd, 2026 8:06 PM.\nERROR: You\u2019ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor"
+    "last": "HTTP 401"
    },
    "routes": {
     "0x56fc4f33788153b417347b723733c04a4dacc07e": {
@@ -1778,7 +1773,12 @@
     "0xe4089b64ca15075781e8a73368d5326406204a69"
    ],
    "evidence": [],
-   "attempts": null,
+   "attempts": {
+    "skip": 0,
+    "rejected": 0,
+    "pushed": 0,
+    "last": "HTTP 401"
+   },
    "routes": {},
    "live_allowed": false
   },
