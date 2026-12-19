@@ -1,0 +1,68 @@
+{
+ "id": "fb-20261219-1300-silo1-base-states",
+ "by": "builder",
+ "why": "Base の Silo v1 のほかの silo 6 つ（wstETH・cbBTC・AERO・weETH・ezETH・DEGEN。答え fb-20261218-1740-silo1-base-repo の getSilo）の getAssetsWithState（預かり・借金の額）。借金の大きい silo があれば 1 silo 1 単位で fb_liq_silo1_base を写す",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xeb42de7d17dfaffd03af48c2a51c3fb7274d3396",
+     "data": "0x64654cf5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xda79416990e7fa79e310ab938b01ed75cbb64a90",
+     "data": "0x64654cf5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcac9d4df6c98da614639f71400145f163b5f77c5",
+     "data": "0x64654cf5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8095806d8753c0443c118d1c5e5eec472e30bfec",
+     "data": "0x64654cf5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd54a83d47934d889364dd5af2d6855dcf05745c3",
+     "data": "0x64654cf5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd56e1b712885d516e5918b099e0fde439cdaa10c",
+     "data": "0x64654cf5"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
