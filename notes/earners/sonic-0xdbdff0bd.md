@@ -1,7 +1,7 @@
-# sonic 0xdbdff0bd800478aea3c8f674c9bbca4c1806a949（scout: u_scout_tx_earners、2026-12-20 05:45 JST 更新）
+# sonic 0xdbdff0bd800478aea3c8f674c9bbca4c1806a949（scout: ds_scout_sonic_63b7_competitors、2026-12-20 06:00 JST 更新）
 
-- 手口：selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）
-- 直近24時間：65 回、推定利益 163.25 ドル、平均ガス代 0.0003 ドル
+- 手口：swap(selector 0xa026383e) を 0x5543c617… に送る競合。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス（Swap ログ topic1=router）（呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）
+- 直近24時間：330 回、推定利益 10.1566 ドル、平均ガス代 0.000258 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x6bdb098568c06cdf46fe117a51942e85a7a6454c0e31ffee6e2eb58704148160, 0x9529aab4ab695968f0589d922ab551653e956b73758c740e1e086f8489516c4e, 0x5c51d3a7ad58624baebd281d6086b3a5d7747c47bcd4deed702d2dd44b24e6e3, 0x2f1f61c816f17dd4b4b31613ed3f826da8a6a910c4c71f00f986b624e4abd06d, 0x7f5e2566e058f482d8f3911a8b372739b2f3675db1b654cc85c5d36548ab1081
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x9cd571e6a94ea4aefca0b78893ce976737ea821044872900a5c75140bcf3666b, 0x65bd2b40265f93e77c6e8a942e90f382ea4ae15bb9d6cedf94f0309d38ff8c1c, 0x31df7a6171b25cd7b2075e17dfaeee6a80d6aedf68ed3770c276e9d1e89f6f3a
+- 出典：scout 単位 ds_scout_sonic_63b7_competitors の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
