@@ -77,11 +77,11 @@ def balances():
 
     def one(item):
         ch, cid = item
-        for lane in ("research", "paper"):   # research が断られたら paper の提供元でもう 1 回
+        for lane in ("paper", "research"):   # 12-20：paper を先に（research の断りが 392 回・paper 12 回で、7 チェーンが毎回「前回の値」だった）
             try:
                 j = requests.post(RELAY.replace("/research/", f"/{lane}/") + ch,
                                   json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [OWNER, "latest"]},
-                                  timeout=3, headers=HDR).json()
+                                  timeout=4, headers=HDR).json()
                 bal = int(j["result"], 16) / 1e18
                 LAST_BAL[ch] = {"native": round(bal, 6), "usd": round(bal * (px.get(cid) or {}).get("price", 0), 2)}
                 return ch, LAST_BAL[ch]
@@ -335,11 +335,16 @@ def main():
     hth.start()
     books = {p.parent.name: ledger_totals(load(p, {})) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
     books["ai_live"] = ledger_totals(load(R / "live" / "ai_ledger.json", {}))
+    # 12-20 03:50：liq_flash_l2 の市場の契約のデプロイ費用（auto_release の見積もり。12-19〜20 の 7 回で約 1 ドル）が損失に入っていなかった
+    ar = {d: {"loss_usd": v.get("spent_est_usd") or 0, "deploys": v.get("deploys") or 0}
+          for d, v in (load(R / "live" / "auto_release_state.json", {}).get("days") or {}).items() if isinstance(v, dict)}
+    books["auto_release"] = ledger_totals(ar)
     ex = load(R / "wiki" / "status" / "ai_live_exec.json", {})
     bots_rows = _bounded("bots", bots, 5, took)
-    bal = _bounded("balances", balances, 8, took) or {}
+    bal = _bounded("balances", balances, 10, took) or {}
     if not isinstance(bal, dict) or "timeout_sec" in bal:
-        bal = bal if isinstance(bal, dict) else {}
+        # 12-20：時間切れのとき {"timeout_sec": 8} がそのまま残高の表に「timeout_sec」というチェーンとして出ていた → 前回の値を使う
+        bal = {k: {**v, "stale": int(v.get("stale") or 0) + 1} for k, v in (load(OUT, {}).get("balances") or {}).items() if isinstance(v, dict)}
     base = bal.get("base") if isinstance(bal.get("base"), dict) else {}
     eth_usd = (base.get("usd") or 0) / max(base.get("native") or 1e-18, 1e-18)
     part = {}
@@ -362,6 +367,8 @@ def main():
         "ledgers": books,
         "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
+        # 12-20：送った取引の履歴（live/ai_live.py が wiki に足していく。利益は送る直前の試算）
+        "ai_sent": (load(R / "wiki" / "status" / "ai_live_sent.json", {}).get("sent") or [])[-20:],
         "health": health,
         "pnl_events": (load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [])[-20:],
         "balances": bal,

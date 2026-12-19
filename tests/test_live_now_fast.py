@@ -73,12 +73,13 @@ def test_slow_health_does_not_block_write(tmp_path):
     m.health_now = lambda: _t.sleep(30) or {"ok": True}
     m.bots = lambda: []
     m.balances = lambda: _t.sleep(30) or {}
-    m.holdings = lambda eth: {}
+    m.holdings = lambda eth, out=None: {}
     m.diag = lambda: {}
     t0 = _t.time()
     m.main()
-    assert _t.time() - t0 < 12            # 残高 8 秒の見切り＋α（50 秒の打ち切りより十分前）
+    assert _t.time() - t0 < 14            # 残高 10 秒の見切り＋α（50 秒の打ち切りより十分前）
     rep = json.loads(m.OUT.read_text())
-    assert rep["balances"] == {"timeout_sec": 8}
+    # 12-20：時間切れの印 {"timeout_sec": ...} を残高の表に出さない（チェーン名として表示されていた）。前回の値が無ければ空
+    assert rep["balances"] == {}
     assert rep["health"]["problems"][0]["kind"] == "timeout"
     assert str(rep["took_sec"]["balances"]).startswith("timeout")

@@ -37,8 +37,8 @@ code{font-size:13px;overflow-wrap:anywhere}
 <div id="health"></div>
 
 <div class="kpis">
-  <div class="k"><span class="mut">利益（累計）</span><b class="pos" id="kp">—</b></div>
-  <div class="k"><span class="mut">損失（累計・ガス代とデプロイ費）</span><b class="neg" id="kl">—</b></div>
+  <div class="k"><span class="mut">利益（累計・入ったもの）</span><b class="pos" id="kp">—</b><span class="mut" id="kpn"></span></div>
+  <div class="k"><span class="mut">損失（累計・ガス代とデプロイ費）</span><b class="neg" id="kl">—</b><span class="mut" id="kln"></span></div>
   <div class="k"><span class="mut">差し引き</span><b id="kn">—</b></div>
   <div class="k"><span class="mut">今日の差し引き（UTC の日付）</span><b id="kt">—</b></div>
 </div>
@@ -46,7 +46,7 @@ code{font-size:13px;overflow-wrap:anywhere}
 <h2>残高（KMS のアドレス）</h2>
 <div class="kpis" id="bal"></div>
 <h2>自己資金型の bot が持っている担保</h2>
-<p class="mut">清算で受け取って持っている担保。今の評価額は Morpho のオラクル価格で数えたもの（売値ではない）。</p>
+<p class="mut">清算で受け取って持っている担保。「評価」は Morpho のオラクル価格で、売れる値段ではありません。残高の合計には売値（売り先が無ければ 0）で入れています。</p>
 <div class="scroll"><table id="held"><thead><tr><th>受け取った時刻</th><th>担保のトークン</th><th>元値（返済）</th><th>受け取った時の評価</th><th>今の評価</th><th>損益（評価）</th><th>今売ると</th><th>損益（売値）</th></tr></thead><tbody></tbody></table></div>
 <p class="mut">アドレス <code id="owner"></code></p>
 
@@ -56,6 +56,7 @@ code{font-size:13px;overflow-wrap:anywhere}
 
 <h2>AI の本番 bot（送る係）</h2>
 <div id="ai"></div>
+<div class="scroll"><table id="aisent"><thead><tr><th>時刻</th><th>単位</th><th>チェーン</th><th>結果</th><th>ガス代</th><th>理由（送る前の試算）</th></tr></thead><tbody></tbody></table></div>
 
 <h2>損益の出来事（最近 20 件）</h2>
 <div class="scroll"><table id="ev"><thead><tr><th>時刻</th><th>bot</th><th>利益</th><th>損失</th><th>送信</th><th>デプロイ</th></tr></thead><tbody></tbody></table></div>
@@ -89,9 +90,17 @@ function render(d) {
   const age = (Date.now() / 1000 - d.t);
   $("age").textContent = `最終更新 ${d.at}（${Math.round(age)} 秒前）`;
   $("age").className = age > 300 ? "warn" : "mut";
-  const p = sumL(d.ledgers, "profit_usd", "total"), l = sumL(d.ledgers, "loss_usd", "total");
-  const tp = sumL(d.ledgers, "profit_usd", "today"), tl = sumL(d.ledgers, "loss_usd", "today");
+  // 12-20：自己資金型の bot の利益は「受け取った担保の評価 − 返済」で、担保が売れていなければ入っていないお金。利益から分けて出す
+  const held0 = ((d.holdings || {}).held) || [];
+  const unsold = held0.some((h) => !h.sell);
+  const hold = ((d.ledgers || {}).morpho_hold_base || {});
+  const unrl = unsold ? ((hold.total || {}).profit_usd || 0) : 0, unrlT = unsold ? ((hold.today || {}).profit_usd || 0) : 0;
+  const p = sumL(d.ledgers, "profit_usd", "total") - unrl, l = sumL(d.ledgers, "loss_usd", "total");
+  const tp = sumL(d.ledgers, "profit_usd", "today") - unrlT, tl = sumL(d.ledgers, "loss_usd", "today");
   $("kp").textContent = usd(p); $("kl").textContent = usd(l);
+  $("kpn").textContent = (unrl ? `売れていない担保の評価益 ${usd(unrl)} は含めない。` : "") + "AI の送信の利益は送る直前の試算";
+  const ar = ((d.ledgers || {}).auto_release || {}).total;
+  $("kln").textContent = ar ? `うち清算の契約のデプロイ ${usd(ar.loss_usd)}（見積もり・${num(ar.deploys)} 回）` : "";
   $("kn").textContent = usd(p - l, true); $("kn").className = p - l >= 0 ? "pos" : "neg";
   $("kt").textContent = usd(tp - tl, true); $("kt").className = tp - tl >= 0 ? "pos" : "neg";
   $("owner").textContent = d.owner;
@@ -99,19 +108,20 @@ function render(d) {
   const wethUsd = hd.weth ? hd.weth * ethPx : 0;
   const held = hd.held || [];
   const heldNow = held.reduce((a, h) => a + (h.now_usd ?? h.mark_usd_at_entry ?? 0), 0);
+  const heldSell = held.reduce((a, h) => a + ((h.sell && h.sell.usd) || 0), 0);
   const nativeSum = Object.values(d.balances || {}).reduce((a, b) => a + ((b && b.usd) || 0), 0);
-  $("bal").innerHTML = `<div class="k"><span class="mut">合計（各チェーンのガス代の通貨・WETH・担保の評価）</span><b>$${(nativeSum + wethUsd + heldNow).toFixed(2)}</b></div>`
-    + Object.entries(d.balances || {}).map(([c, b]) =>
+  $("bal").innerHTML = `<div class="k"><span class="mut">合計（各チェーンのガス代の通貨・WETH・担保の売値）</span><b>$${(nativeSum + wethUsd + heldSell).toFixed(2)}</b></div>`
+    + Object.entries(d.balances || {}).filter(([c, b]) => b === null || typeof b === "object").map(([c, b]) =>
     `<div class="k"><span class="mut">${esc(c)}（ガス代の通貨）</span><b>${b ? "$" + esc(b.usd) : "—"}</b><span class="mut">${b ? esc(b.native) + (b.stale >= 3 ? "（前回の値）" : "") : "読めず"}</span></div>`).join("")
     + `<div class="k"><span class="mut">base の WETH</span><b>$${wethUsd.toFixed(2)}</b><span class="mut">${hd.weth == null ? "読めず" : esc(hd.weth.toFixed(6))}</span></div>`
-    + `<div class="k"><span class="mut">持っている担保（今の評価）</span><b>$${heldNow.toFixed(2)}</b><span class="mut">${held.length} 件</span></div>`;
+    + `<div class="k"><span class="mut">持っている担保（売値）</span><b>$${heldSell.toFixed(2)}</b><span class="mut">${held.length} 件・オラクルの評価 $${heldNow.toFixed(2)}</span></div>`;
   $("held").tBodies[0].innerHTML = held.slice().reverse().map((h) => {
     const now = h.now_usd ?? h.mark_usd_at_entry, pl = (now ?? 0) - (h.cost_usd ?? 0);
     const t = h.at ? new Date(h.at * 1000).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }) : "—";
     return `<tr><td><a href="https://basescan.org/tx/${esc(h.tx)}">${esc(t)}</a></td><td><a href="https://basescan.org/token/${esc(h.token)}">${h.symbol ? esc(h.symbol) : "<code>" + esc((h.token || "").slice(0, 10)) + "…</code>"}</a>${h.name ? '<br><span class="mut">' + esc(h.name) + "</span>" : ""}</td>`
       + `<td class="n">${usd(h.cost_usd)}</td><td class="n">${usd(h.mark_usd_at_entry)}</td><td class="n">${h.now_usd == null ? "—" : usd(h.now_usd)}</td>`
       + `<td class="n ${pl >= 0 ? "pos" : "neg"}">${usd(pl, true)}</td>`
-      + `<td class="n">${h.sell ? usd(h.sell.usd) : "Uniswap v3 に売り先なし"}</td><td class="n ${h.sell && h.sell.usd - h.cost_usd >= 0 ? "pos" : "neg"}">${h.sell ? usd(h.sell.usd - (h.cost_usd ?? 0), true) : "—"}</td></tr>`;
+      + `<td class="n">${h.sell ? usd(h.sell.usd) : "売り先なし（DEX のプールが空・払い戻しの関数なし）"}</td><td class="n ${h.sell && h.sell.usd - h.cost_usd >= 0 ? "pos" : "neg"}">${h.sell ? usd(h.sell.usd - (h.cost_usd ?? 0), true) : "—"}</td></tr>`;
   }).join("") || `<tr><td colspan="8" class="mut">まだありません</td></tr>`;
   const hp = (d.health || {}).problems || [];
   $("health").innerHTML = hp.length
@@ -120,14 +130,26 @@ function render(d) {
   const rows = (d.bots || []).slice();
   for (const [u, chains] of Object.entries(d.ai_deployed || {})) for (const c of Object.keys(chains)) rows.push({ bot: u, chain: c });
   $("bots").tBodies[0].innerHTML = rows.map((r) => {
-    const m = META[r.bot] || ["—", "—"];
+    const m = META[r.bot] || (r.bot.startsWith("fb_") ? ["Fable 5.2（契約は Opus が確認）", "未知数（paper の試算プラスなしで出した）"] : ["—", "—"]);
+    if (r.bot.startsWith("fb_") && r.sent === undefined) {   // AI の単位は送る係が送る。送信・成功・取り消しを送信の履歴から数える
+      const mine = (d.ai_sent || []).filter((x) => x.unit === r.bot && x.chain === r.chain);
+      r.sent = mine.length; r.landed = mine.filter((x) => x.status === "0x1").length; r.reverted = mine.filter((x) => x.status && x.status !== "0x1").length;
+    }
     const live = r.updated && (Date.now() / 1000 - r.updated) < 600;
     return `<tr><td><span class="dot" style="background:${live || !r.updated ? "var(--green)" : "var(--red)"}"></span>${esc(r.bot)}</td><td>${esc(r.chain)}</td><td>${esc(m[0])}</td><td>${esc(m[1])}</td>`
       + ["watching", "candidates", "sim_ok", "sim_positive", "sent", "landed", "reverted", "errors"].map((k) => `<td class="n">${num(r[k])}</td>`).join("") + "</tr>";
   }).join("");
   const ex = d.ai_exec || {};
   const sk = Object.entries(ex.skipped || {});
-  $("ai").innerHTML = `<p class="mut">送った依頼 ${(ex.sent || []).length} 件（最近）。${sk.length ? "見送り：" + sk.map(([k, v]) => esc(k) + "（" + esc(v) + "）").join("、") : "見送りなし"}。</p>`;
+  const hist = d.ai_sent || [];
+  $("ai").innerHTML = `<p class="mut">直近 1 分：送信 ${(ex.sent || []).length} 件。${sk.length ? "見送り：" + sk.map(([k, v]) => esc(k) + "（" + esc(v) + "）").join("、") : "見送りなし"}。下は送った取引の履歴（12-20 から記録）。</p>`;
+  const EXP = {base: "basescan.org", arbitrum: "arbiscan.io", polygon: "polygonscan.com", ethereum: "etherscan.io", optimism: "optimistic.etherscan.io",
+               scroll: "scrollscan.com", mantle: "mantlescan.xyz", bsc: "bscscan.com", avalanche: "snowtrace.io"};
+  $("aisent").tBodies[0].innerHTML = hist.slice().reverse().map((x) => {
+    const host = EXP[x.chain], ok = x.status === "0x1";
+    return `<tr><td>${host ? `<a href="https://${host}/tx/${esc(x.tx)}">${esc(x.at)}</a>` : esc(x.at)}</td><td>${esc(x.unit)}</td><td>${esc(x.chain)}</td>`
+      + `<td class="${ok ? "pos" : "neg"}">${ok ? "成功" : x.status ? "取り消し" : "不明"}</td><td class="n">${usd(x.gas_usd)}</td><td>${esc(x.why)}</td></tr>`;
+  }).join("") || `<tr><td colspan="6" class="mut">まだありません（12-20 00:00 の 1 件は記録を残す前の送信）</td></tr>`;
   $("ev").tBodies[0].innerHTML = (d.pnl_events || []).slice().reverse().map((e) =>
     `<tr><td>${esc(e.at)}</td><td>${esc(e.bot)}</td><td class="n pos">${usd(e.profit_usd)}</td><td class="n neg">${usd(e.loss_usd)}</td><td class="n">${num(e.sent)}</td><td class="n">${num(e.deploys)}</td></tr>`).join("")
     || `<tr><td colspan="8" class="mut">まだありません</td></tr>`;
