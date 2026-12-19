@@ -77,6 +77,25 @@ def test_log_range_error_learns_limit_and_splits():
     assert r.split_calls == 1
 
 
+def test_log_range_error_reads_data_max():
+    """12-19 meta（P92）：blockvectra の logs_range_too_large は文に数が無く data.max=100 にある。それを覚えて 100 ずつ読む。"""
+    from quantdesk.agentdesk.rpc_relay import Provider
+    a = Provider("a", ["base"], "u", 1000, 10 ** 6, ["paper"])
+    r = _router([a])
+
+    def send(p, payload):
+        q = payload["params"][0]
+        f, t = int(q["fromBlock"], 16), int(q["toBlock"], 16)
+        if t - f + 1 > 100:
+            return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32602, "message": "logs_range_too_large; see https://example/go/logs_range_too_large?chain=base_mainnet",
+                                                         "data": {"reason": "logs_range_too_large", "max": 100, "retryable": False}}}, 1.0
+        return {"jsonrpc": "2.0", "id": 1, "result": [{"blockNumber": hex(f)}]}, 1.0
+
+    res = r.call("paper", "base", "eth_getLogs", [{"fromBlock": hex(1000), "toBlock": hex(1249), "address": "0x1"}], send)
+    assert a.log_range["base"] == 100
+    assert [int(x["blockNumber"], 16) for x in res["result"]] == [1000, 1100, 1200]
+
+
 def test_range_error_variants():
     from quantdesk.agentdesk.rpc_relay import range_limit
     for msg, n in [("block range exceeds maximum 500", 500), ("eth_getLogs is limited to 10000 block range", 10000),

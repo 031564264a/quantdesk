@@ -58,6 +58,20 @@ def range_limit(msg: str):
     return min(nums) if nums else None
 
 
+def range_limit_err(err: dict):
+    """12-19 meta（P92・研究 19:30）：blockvectra は文に数を書かず data に {"reason": "logs_range_too_large", "max": 100} を入れる。
+    data.max を先に読み、無ければ文から読む。"""
+    data = err.get("data") if isinstance(err, dict) else None
+    if isinstance(data, dict) and "range" in str(data.get("reason", "")).lower():
+        try:
+            m = int(data.get("max"))
+            if 10 <= m <= 100_000:
+                return m
+        except (TypeError, ValueError):
+            pass
+    return range_limit(str(err.get("message", ""))) if isinstance(err, dict) else None
+
+
 MAX_SPLIT_CHUNKS = 40
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
@@ -282,7 +296,7 @@ class Router:
             if err and err.get("code") in (429, -32005):
                 self.report_error(p, "rate_limited")
                 continue
-            lim = range_limit(str(err.get("message", ""))) if err and method == "eth_getLogs" and span else None
+            lim = range_limit_err(err) if err and method == "eth_getLogs" and span else None
             if lim:
                 with self.lock:
                     p.errors["log_range"] += 1
