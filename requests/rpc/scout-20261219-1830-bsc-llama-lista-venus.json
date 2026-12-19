@@ -1,0 +1,101 @@
+{
+ "id": "scout-20261219-1830-bsc-llama-lista-venus",
+ "by": "scout",
+ "why": "DefiLlama 調査（BSC、head 140229354・直近 2,000 ブロック）の Lista Lending の候補（送り主 6 人・7 取引）と Venus Isolated Pools の送り主には取引ハッシュが無い。Lista Lending の契約 4 つのログ（同じ範囲。調査では 123 件）と Venus の 0xfd36e2c2 のログ（直近 200 ブロック）を読んで証拠の取引を得る。呼び出し先 6 件は eth_getCode で契約かを確かめる",
+ "chain": "bsc",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8f73b65b4caaf64fba2af91cc5d4a2a1318e5d8c",
+     "fromBlock": "0x85bb31a",
+     "toBlock": "0x85bbaea"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf820fb4680712cd7263a0d3d024d5b5aea82fd70",
+     "fromBlock": "0x85bb31a",
+     "toBlock": "0x85bbaea"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xe4153eb04417be05b8d6b2222e4cdd8ae674ee76",
+     "fromBlock": "0x85bb31a",
+     "toBlock": "0x85bbaea"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x87e01662febb5145ff648c1fa7b73d81519d9c66",
+     "fromBlock": "0x85bb31a",
+     "toBlock": "0x85bbaea"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xfd36e2c2a6789db23113685031d7f16329158384",
+     "fromBlock": "0x85bba22",
+     "toBlock": "0x85bbaea"
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x87726e9fe0d1cc8b016574d39abfc9b58b234645",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x2f68417a18da681589f4ea64b9cc9839209acff7",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x96f7b966882647e843643cdbc58628cc5b8e6a3b",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x95c7aae3639af513ddd25a14a95432126c10adcc",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x01166078c63878b7a7a0546d4bdf23bfcb4db14f",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x0989942f8e5b778e804858a0cc791b4469a5fd63",
+    "latest"
+   ]
+  }
+ ]
+}
