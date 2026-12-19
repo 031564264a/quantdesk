@@ -652,6 +652,9 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
     todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
+    # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
+    deadline = max(deadline, time.time() + 14)
     for user, _debt_base, hf in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1

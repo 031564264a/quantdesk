@@ -104,13 +104,16 @@ MC_GAS = 10_000_000       # まとめ読みのガス上限
 INTENT_REPEAT_SEC = 600   # 同じ機会の依頼を出し直すまでの時間
 SIM_GAS = 3_000_000       # 試算 1 回のガス上限（フラッシュ＋清算＋換金 2 段で 150 万前後）
 NEAR_HF = 11 * 10 ** 17   # 健全度がこれ以下の借り手は毎回読む
-REST_PER_RUN = 240        # それ以外は 1 回にこの人数ずつ順番に読む（3,700 人で約 8 分で一巡）
+REST_PER_RUN = 90         # それ以外は 1 回にこの人数ずつ順番に読む。12-19 23:00：240 → 90（1 回 35〜57 秒・間隔 30 秒で、読みだけで持ち時間を使い切っていた。2,245 人で約 25 回で一巡）
 HF_CAP = 10 ** 20         # 借入なしの健全度（2^256−1）は state に入れない
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
 MAX_ROUTES = 6
 SIZES = ((1, 1), (1, 2), (1, 10))   # 返済額：借入の全部（上限＝半分を超えた分はプールが切り詰める）・半分・1 割
 MIN_DEBT_USD = 0.5        # これ未満の借入は塵として試算しない（相手 3 は小口で赤字だった）
 STEP_BUDGET_SEC = 22
+# 12-19 23:00：試算の持ち時間は「読み終わってから」数える。前は回の始めから 22 秒で、読み（ログ＋借り手 431 人）に 35〜57 秒かかるので、
+# 試算の前に必ず時間切れ（budget_cut）になっていた：307 回で機会 0・dust_skipped 3・no_opportunity 114（残りの約 190 回は試算に届かず）
+CAND_BUDGET_SEC = 14
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 1800
 GAS_FALLBACK = 1_200_000
@@ -653,7 +656,9 @@ def _step(state, res):
     known_before = set(state.get("borrowers", {}))
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, known_before, res)
+    t_read = time.time()
     bad = unhealthy(state)
+    res["sec_parts"] = {"scan": round(t_read - t0, 2), "accounts": round(time.time() - t_read, 2)}
     eps = state.setdefault("episodes", {})
     bad_set = {b for b, _, _ in bad}
     for b in [b for b in eps if b not in bad_set]:
@@ -667,6 +672,7 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
     todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    deadline = max(deadline, time.time() + CAND_BUDGET_SEC)      # 読みが長引いた回も、試算には必ず時間を残す
     for user, _debt_base, hf in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1

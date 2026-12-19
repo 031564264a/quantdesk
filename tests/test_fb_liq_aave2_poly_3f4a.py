@@ -755,3 +755,26 @@ def test_back_scan_stops_when_log_reading_takes_too_long(monkeypatch):
     assert r["back_cut"] == 1 and st["back"] == ch.head - u.LOG_LAG - u.FWD_START      # 古い側は読まない
     assert st["fwd"] >= ch.head - u.LOG_LAG and r["sim_positive_step"] == 1          # 新しい側と試算はいつもどおり
     assert u.SCAN_BUDGET_SEC < u.INTERVAL_SEC
+
+
+def test_slow_reading_does_not_starve_the_simulation(monkeypatch):
+    """12-19 23:00：読み（ログ＋借り手）が持ち時間より長くかかった回も、試算に時間を残す。
+    前は回の始めから 22 秒で、読みに 35〜57 秒かかるので試算の前に必ず budget_cut になっていた（307 回で機会 0）。"""
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    real = u.unhealthy
+    clock = {"skew": 0.0}
+    real_time = time.time
+    monkeypatch.setattr(u.time, "time", lambda: real_time() + clock["skew"])
+
+    def slow_unhealthy(state):
+        out = real(state)
+        clock["skew"] += u.STEP_BUDGET_SEC + 30          # 読み終わった時には、回の始めからの持ち時間を過ぎている
+        return out
+    monkeypatch.setattr(u, "unhealthy", slow_unhealthy)
+    r = u.step(st)
+    assert r["errors"] == 0, r
+    assert "budget_cut" not in r and r["opportunities"] == 1 and r["positive"] == 1 and len(r["intents"]) == 1
+    assert r["sec_parts"]["accounts"] >= u.STEP_BUDGET_SEC and u.CAND_BUDGET_SEC >= 10
+    assert u.REST_PER_RUN <= 120
