@@ -36,5 +36,32 @@ def test_balances_cover_limits_chains_and_keep_last_value(monkeypatch, tmp_path)
         return R({"result": hex(10 ** 15)})
     monkeypatch.setattr(ln.requests, "post", post)
     out = ln.balances()
-    assert out["polygon"] == {"native": 17.0, "usd": 1.5, "stale": True}
+    assert out["polygon"] == {"native": 17.0, "usd": 1.5, "stale": 1}
     assert out["base"]["native"] == 0.001     # research が断られても paper で読めた
+
+
+def test_holdings_partial_and_slow_cache_saved_stepwise(monkeypatch, tmp_path):
+    """遅い調査が途中で止まっても、WETH と担保の行は out に入っていて、済んだ分の調査は保存されている。"""
+    import json
+    import live_now as ln
+    monkeypatch.setattr(ln, "OUT", tmp_path / "live_now.json")
+    monkeypatch.setattr(ln, "R", tmp_path)
+    d = tmp_path / "live" / "bots" / "morpho_hold_base"
+    d.mkdir(parents=True)
+    (d / "ledger.json").write_text(json.dumps({"held": [{"collateral_token": "0xtok", "market": "0x" + "1" * 64,
+                                                         "collateral_amount": "1000", "cost_usd": 3.0, "tx": "0xab"}]}))
+    monkeypatch.setattr(ln, "_call", lambda ch, to, data: hex(5 * 10 ** 17) if data.startswith("0x70a08231") else (_ for _ in ()).throw(OSError("x")))
+    monkeypatch.setattr(ln, "sell_quote", lambda *a: None)
+    monkeypatch.setattr(ln, "token_info", lambda t: {"symbol": "sUSDX"})
+
+    def boom(t):
+        raise SystemExit   # 時間切れの代わり：ここでスレッドが止まる
+    monkeypatch.setattr(ln, "vault_info", boom)
+    part = {}
+    try:
+        ln.holdings(1500.0, part)
+    except SystemExit:
+        pass
+    assert part["weth"] == 0.5 and part["held"][0]["cost_usd"] == 3.0
+    saved = json.loads((tmp_path / "holdings_cache.json").read_text())
+    assert saved["0xtok"]["info"] == {"symbol": "sUSDX"} and "vault" not in saved["0xtok"]

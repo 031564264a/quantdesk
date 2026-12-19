@@ -43,7 +43,8 @@ def test_slow_checks_are_cached_for_30_minutes(tmp_path):
     m.holdings(1000.0)
     assert calls == {"vault": 1, "dex": 1, "info": 1, "sell": 2}      # 売値は毎回、遅い調査は 1 回だけ
     cache = json.loads((m.OUT.parent / "holdings_cache.json").read_text())
-    cache["0xabc"]["t"] -= m.SLOW_EVERY_SEC + 1                         # 30 分たったら読み直す
+    for k in ("t", "t_info", "t_vault", "t_dex_pools"):                  # 30 分たったら読み直す（12-19：調査ごとに時刻を持つ）
+        cache["0xabc"][k] -= m.SLOW_EVERY_SEC + 1
     (m.OUT.parent / "holdings_cache.json").write_text(json.dumps(cache))
     m.holdings(1000.0)
     assert calls["vault"] == 2

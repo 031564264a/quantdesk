@@ -102,7 +102,7 @@ function render(d) {
   const nativeSum = Object.values(d.balances || {}).reduce((a, b) => a + ((b && b.usd) || 0), 0);
   $("bal").innerHTML = `<div class="k"><span class="mut">合計（各チェーンのガス代の通貨・WETH・担保の評価）</span><b>$${(nativeSum + wethUsd + heldNow).toFixed(2)}</b></div>`
     + Object.entries(d.balances || {}).map(([c, b]) =>
-    `<div class="k"><span class="mut">${esc(c)}（ガス代の通貨）</span><b>${b ? "$" + esc(b.usd) : "—"}</b><span class="mut">${b ? esc(b.native) + (b.stale ? "（前回の値）" : "") : "読めず"}</span></div>`).join("")
+    `<div class="k"><span class="mut">${esc(c)}（ガス代の通貨）</span><b>${b ? "$" + esc(b.usd) : "—"}</b><span class="mut">${b ? esc(b.native) + (b.stale >= 3 ? "（前回の値）" : "") : "読めず"}</span></div>`).join("")
     + `<div class="k"><span class="mut">base の WETH</span><b>$${wethUsd.toFixed(2)}</b><span class="mut">${hd.weth == null ? "読めず" : esc(hd.weth.toFixed(6))}</span></div>`
     + `<div class="k"><span class="mut">持っている担保（今の評価）</span><b>$${heldNow.toFixed(2)}</b><span class="mut">${held.length} 件</span></div>`;
   $("held").tBodies[0].innerHTML = held.slice().reverse().map((h) => {

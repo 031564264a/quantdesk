@@ -72,7 +72,7 @@ def balances():
         px = {}
 
     if not LAST_BAL:
-        LAST_BAL.update({k: {"native": v["native"], "usd": v["usd"]} for k, v in (load(OUT, {}).get("balances") or {}).items()
+        LAST_BAL.update({k: {"native": v["native"], "usd": v["usd"], "stale": int(v.get("stale") or 0)} for k, v in (load(OUT, {}).get("balances") or {}).items()
                          if isinstance(v, dict) and "native" in v})
 
     def one(item):
@@ -87,7 +87,10 @@ def balances():
                 return ch, LAST_BAL[ch]
             except Exception:  # noqa: BLE001
                 continue
-        return ch, ({**LAST_BAL[ch], "stale": True} if ch in LAST_BAL else None)
+        if ch not in LAST_BAL:
+            return ch, None
+        LAST_BAL[ch] = {**LAST_BAL[ch], "stale": int(LAST_BAL[ch].get("stale") or 0) + 1}   # 続けて読めなかった回数
+        return ch, LAST_BAL[ch]
     with ThreadPoolExecutor(max_workers=max(1, len(NATIVE))) as ex:
         return dict(ex.map(one, NATIVE.items()))
 
@@ -136,9 +139,13 @@ def _call(chain, to, data):
     return j["result"]
 
 
-def holdings(eth_usd):
+def holdings(eth_usd, out=None):
     """12-17 15:31 オーナー指示「残高にダッシュボード表示されてない」：Base の WETH と、自己資金型の bot が持っている担保（今の評価額）。"""
-    out = {"weth": None, "held": []}
+    # 12-19 23:55：毎回 12 秒で時間切れになり、WETH と担保が丸ごと「読めず」になっていた。原因＝遅い調査（1 件約 40 回の RPC）の
+    # 結果を最後にまとめて保存していて、時間切れのたびに捨てていた（毎分やり直し）。直し：途中までの結果を out に入れていく（時間切れでも使う）、
+    # 遅い調査は行を作った後に 1 つずつ進めてその都度保存する（古い保存があればそれを表示に使う）。
+    out = out if out is not None else {}
+    out.update({"weth": None, "held": []})
     try:
         out["weth"] = int(_call("base", WETH_BASE, "0x70a08231" + OWNER[2:].lower().rjust(64, "0")), 16) / 1e18
     except Exception:  # noqa: BLE001
@@ -160,23 +167,29 @@ def holdings(eth_usd):
             pass
         tok = h.get("collateral_token")
         c = cache.get(tok) or {}
-        if time.time() - c.get("t", 0) > SLOW_EVERY_SEC:
-            c = {"t": time.time(), "info": token_info(tok), "vault": vault_info(tok), "dex_pools": dex_pools(tok)}
-            cache[tok] = c
-        row.update(c["info"])
+        row.update(c.get("info") or {})
+        row["vault"] = c.get("vault") or {}
+        row["dex_pools"] = c.get("dex_pools") or []
+        row["slow_checked_at"] = int(c.get("t") or 0)
+        out["held"].append(row)          # ここまでで表示できる。売値は下で足す
+        row["sell"] = None
         row["sell"] = sell_quote(tok, int(h.get("collateral_amount") or 0), eth_usd)
-        row["vault"] = c["vault"]
-        row["dex_pools"] = c["dex_pools"]
-        row["slow_checked_at"] = int(c["t"])
         v = row["vault"]
         if row["sell"] is None and v.get("asset_symbol") in ("USDC", "USDbC", "DAI", "USDT") and str(v.get("convert_to_assets", "")).isdigit():
             # 12-17 16:05：Uniswap に売り先が無いとき、金庫の換算（convertToAssets）でのドル額を出す（オラクルの評価と大きく違うことがある）
             row["sell"] = {"usd": round(int(v["convert_to_assets"]) / 10 ** int(v.get("asset_decimals") or 6), 6), "via": "vault_convertToAssets"}
-        out["held"].append(row)
-    try:
-        cache_p.write_text(json.dumps(cache, ensure_ascii=False))
-    except OSError:
-        pass
+    # 遅い調査：古くなったものを 1 つずつ読み直し、その都度保存する（途中で時間切れになっても次の回は続きから）
+    for tok in dict.fromkeys(h.get("collateral_token") for h in held[-20:]):
+        c = cache.setdefault(tok, {})
+        for key, f in (("info", token_info), ("vault", vault_info), ("dex_pools", dex_pools)):
+            if time.time() - (c.get("t_" + key) or 0) <= SLOW_EVERY_SEC:
+                continue
+            c[key] = f(tok)
+            c["t_" + key] = c["t"] = time.time()
+            try:
+                cache_p.write_text(json.dumps(cache, ensure_ascii=False))
+            except OSError:
+                pass
     return out
 
 
@@ -329,7 +342,12 @@ def main():
         bal = bal if isinstance(bal, dict) else {}
     base = bal.get("base") if isinstance(bal.get("base"), dict) else {}
     eth_usd = (base.get("usd") or 0) / max(base.get("native") or 1e-18, 1e-18)
-    hold = _bounded("holdings", lambda: holdings(eth_usd), 12, took)
+    part = {}
+    hold = _bounded("holdings", lambda: holdings(eth_usd, part), 12, took)
+    if not (isinstance(hold, dict) and "held" in hold):   # 時間切れ：途中までの結果を使い、無い所は前回の値
+        prevh = load(OUT, {}).get("holdings") or {}
+        hold = {"weth": part.get("weth") if part.get("weth") is not None else prevh.get("weth"),
+                "held": list(part.get("held") or prevh.get("held") or []), "partial": True}
     dg = _bounded("diag", diag, 6, took)
     left = max(0.5, TOTAL_SEC - (time.time() - now))
     hth.join(left)
