@@ -42,10 +42,25 @@ DRY_ADDR = "0x00000000000000000000000000000000000f1a54"  # 試し打ちで契約
 ART = json.loads((HERE / "FlashLiquidator.json").read_text())
 RUNTIME = ART["deployedBytecode"]
 
+def is_zombie(coll, lt_bps):
+    """清算しても取れる物が無い借り手か（担保 0、または清算の閾値が 1% 未満）。"""
+    return coll == 0 or lt_bps < ZOMBIE_LT_BPS
+
+
+def watch_order(pairs):
+    """(借り手, HF) を見張る順に並べる：HF が 1 に近い順（前は低い順で、HF 0.007 の取れない相手が上に居座っていた）。"""
+    return sorted(pairs, key=lambda x: abs(x[1] - 1.0))
+
+
 HEAD_POLL_SEC = 0.5
 FULL_SCAN_SEC = 600
 WATCH_HF = 1.05
-DEBT_MIN, DEBT_MAX = 20.0, 5000.0
+# 12-20 04:05（オーナー指示「利益が出ない要因を全て修正して」、研究役の提案 2026-12-20-flashl2-debt-cap-zombies）：
+# DEBT_MAX 5,000 → 50,000,000 ドル。24 時間の利益の 98%（1,052 ドル）を出した 2 件は借入 35,247・16,596 ドルで、見張りにすら入っていなかった。
+# 損の上限は変わらない（フラッシュローンは足りなければ取引ごと取り消し＝損はガス代だけ。送る前の試算と閉じ込めの確認もそのまま）。
+DEBT_MIN, DEBT_MAX = 20.0, 50_000_000.0
+# 取れない借り手（ゾンビ）：担保が 0、または清算の閾値が 1% 未満（Aave が担保から外した資産。HF は永遠に 1 未満で、試算の 9 割を食っていた）
+ZOMBIE_LT_BPS = 100
 WATCH_MAX = 200
 CHUNK = 150
 BACKFILL_SEC = 30 * 86400
@@ -473,20 +488,24 @@ class Chain(threading.Thread):
         self.s["graph"] = self.graph_state
 
     def full_scan(self):
+        zombies = 0
         users = list(self.users)
         res = multicall(self.n, [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users])
         w = []
         for u, (ok, b) in zip(users, res):
             if not ok:
                 continue
-            coll, debt, _, _, _, hf = decode(["uint256"] * 6, b[:192])
+            coll, debt, _, lt, _, hf = decode(["uint256"] * 6, b[:192])
             if debt == 0:
                 self.users.discard(u)
                 continue
+            if is_zombie(coll, lt):
+                zombies += 1
+                continue
             if hf / 1e18 <= WATCH_HF and DEBT_MIN <= debt / 1e8 <= DEBT_MAX:
                 w.append((u, hf / 1e18))
-        w.sort(key=lambda x: x[1])
-        self.watch = [u for u, _ in w[:WATCH_MAX]]
+        self.s["zombies_skipped"] = zombies
+        self.watch = [u for u, _ in watch_order(w)[:WATCH_MAX]]
         if MODE == "dryrun":   # 12-17 01:25：本番（send）は live レーンで借り手を集められないので、試し打ちの見張りを渡す
             try:
                 (HERE / f"watch_{self.n}.json").write_text(json.dumps({"t": time.time(), "users": self.watch}))

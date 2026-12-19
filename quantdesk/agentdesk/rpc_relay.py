@@ -378,7 +378,26 @@ class Router:
             "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "pick_miss_by": dict(self.pick_miss_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
+            "handler_ms": handler_ms_stats(),
         }
+
+
+# 12-20：中継の中でかかった時間（待ち・選び直し・提供元の往復を全部含む）をレーンごとに数える。
+# 提供元の avg_ms（往復だけ）との差が「中継の中で消えている時間」（研究役の測定では bot から見て約 2.9 秒・提供元まで 0.42 秒）
+HANDLER_MS = defaultdict(lambda: {"n": 0, "sum": 0.0, "max": 0.0, "over_2s": 0})
+
+
+def note_handler_ms(lane: str, ms: float):
+    h = HANDLER_MS[lane]
+    h["n"] += 1
+    h["sum"] += ms
+    h["max"] = max(h["max"], ms)
+    h["over_2s"] += 1 if ms > 2000 else 0
+
+
+def handler_ms_stats() -> dict:
+    return {k: {"n": v["n"], "avg_ms": round(v["sum"] / v["n"], 1) if v["n"] else None, "max_ms": round(v["max"], 1),
+                "over_2s": v["over_2s"]} for k, v in HANDLER_MS.items()}
 
 
 def is_plan_error(err: dict) -> bool:
@@ -391,11 +410,39 @@ def is_plan_error(err: dict) -> bool:
     return err.get("code") in PLAN_CODES or bool(PLAN_ERR.search(msg))
 
 
+_SESSION = None
+_SESSION_LOCK = threading.Lock()
+
+
+def _session():
+    """提供元への接続を使い回す（12-20：前は 1 回ごとに接続を張り直していた＝毎回 TLS の握手。研究役の提案 relay-keepalive・relay-overhead）。
+    urllib3 の接続の置き場はスレッド間で使える。QD_RELAY_KEEPALIVE=0 で元の動きに戻せる（中継の再起動で効く）。"""
+    global _SESSION
+    if os.environ.get("QD_RELAY_KEEPALIVE", "1") == "0":
+        return None
+    with _SESSION_LOCK:
+        if _SESSION is None:
+            import requests
+            from requests.adapters import HTTPAdapter
+            s = requests.Session()
+            ad = HTTPAdapter(pool_connections=256, pool_maxsize=32, max_retries=0)
+            s.mount("https://", ad)
+            s.mount("http://", ad)
+            _SESSION = s
+    return _SESSION
+
+
 def http_send(p: Provider, payload: dict, timeout: float = 8.0):
     import requests
     t0 = time.monotonic()
     try:
-        r = requests.post(p.resolved_url(), json=payload, timeout=timeout)
+        s = _session()
+        try:
+            r = (s or requests).post(p.resolved_url(), json=payload, timeout=timeout)
+        except requests.ConnectionError:
+            if s is None:
+                raise
+            r = requests.post(p.resolved_url(), json=payload, timeout=timeout)   # 使い回した接続が相手に切られていた：張り直して 1 回だけ
     except requests.Timeout as e:
         raise TimeoutError from e
     if r.status_code == 429:
@@ -627,7 +674,9 @@ def serve(cfg: dict):
             caller = (self.headers.get("X-QD-Caller") or "unknown")[:40]
             router.callers[(caller, parts[0], parts[1])] += 1
             fresh = self.headers.get("X-QD-Fresh") == "1"
+            t0 = time.monotonic()
             res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send, fresh=fresh)
+            note_handler_ms(parts[0], (time.monotonic() - t0) * 1000)
             res["id"] = body.get("id", 1)
             out = json.dumps(res).encode()
             self.send_response(200)
