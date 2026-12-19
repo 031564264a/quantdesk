@@ -1,0 +1,83 @@
+{
+ "id": "fb-20261219-2345-base-new-liq-txs",
+ "by": "builder",
+ "why": "依頼 fb-20261219-2310-base-new-liq-logs の答えで出た清算 2 件の純益を受領書で確かめる：Euler v2 0x859160db…（清算者 0x0a09cb84…、返済 0x5ac85b92d6ff1）と、Compound v2 型 0x63082048…（清算者 0x30323124…、担保は Moonwell の mUSDC 0xedc817a2… ＝ Moonwell の市場の見込み。symbol()・comptroller() で確かめる）。台帳に 24 時間で 1 件出た別の Compound v2 型 0x2aa93d31…（標本なし）も、symbol()・comptroller()・underlying() と、last の時刻 1797645369 から逆算したブロック（72241400 ↔ 1797638655、1 秒 5 ブロック）±1,500 のログを読む。comptroller が Moonwell（0xfbb21d02…）なら既存の fb_liq_moonwell_base が見ている市場なので単位は作らない",
+ "chain": "base",
+ "txs": [
+  "0xc75eede4a860d25ed7a20c33f5c521fd0b214383bea43de5160a1f43348b2167",
+  "0xe85f5fa6f4bd00bf47b4cd7f33053ac5a48cdab8481a8978ceb69c5d902ef641",
+  "0x491f8b1c73ccec94bd87f2168d55be45ec6caccef40707f51856078a592005e4"
+ ],
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6308204872bdb7432df97b04b42443c714904f3e",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6308204872bdb7432df97b04b42443c714904f3e",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6308204872bdb7432df97b04b42443c714904f3e",
+     "data": "0x6f307dc3"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2aa93d3142d7327307b770dba2e87c97b86b95bc",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2aa93d3142d7327307b770dba2e87c97b86b95bc",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2aa93d3142d7327307b770dba2e87c97b86b95bc",
+     "data": "0x6f307dc3"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x2aa93d3142d7327307b770dba2e87c97b86b95bc",
+     "fromBlock": "0x44ece3e",
+     "toBlock": "0x44ed9f6"
+    }
+   ]
+  }
+ ]
+}

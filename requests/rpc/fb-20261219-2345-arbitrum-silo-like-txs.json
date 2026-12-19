@@ -1,0 +1,72 @@
+{
+ "id": "fb-20261219-2345-arbitrum-silo-like-txs",
+ "by": "builder",
+ "why": "依頼 fb-20261219-2310-arbitrum-new-liq-logs の答えで出た清算らしい取引 2 件（契約 0x027e578a…・0x61c7c9ea…、イベント 0xf3fa0eae…）の送り主・関数・ERC20 の出入り（純益）を受領書で確かめる。イベントの額だけで大きさを決めない（1 個目は 6,985,784 ＝ 6 桁なら約 7 ドル、8 桁なら大口）。プラスの清算者なら次の回に写しの単位を作る。あわせて 2 つの契約の正体（asset()・symbol()）を読む",
+ "chain": "arbitrum",
+ "txs": [
+  "0x0ff4773527e0cf0104d02a44ea06c477e9a4370396ca57a868a6caf84e785802",
+  "0xb506b9b33ea461332185dd9ae7b73dfe4eee4ef89ba6e03075ee23812b0aeac7"
+ ],
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x027e578ab1886e1fdb8922be6df9cbf48e0a7ef6",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x027e578ab1886e1fdb8922be6df9cbf48e0a7ef6",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x027e578ab1886e1fdb8922be6df9cbf48e0a7ef6",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x61c7c9ea51a7a535d807692e14c0b9c84bcf52ff",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x61c7c9ea51a7a535d807692e14c0b9c84bcf52ff",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x61c7c9ea51a7a535d807692e14c0b9c84bcf52ff",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
