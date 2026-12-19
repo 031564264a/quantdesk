@@ -73,3 +73,8 @@
 - 結論：この回に仕分けたのは受領書 50 件（候補 6 組・research 13 組・polygon 19 件）＋当たり 374 件（234 組）＋プロトコル 49 行。**まねる相手 0、保留 0**（polygon はまねないへ）。23:10 の表の 18 組は答えが出そろい、受け取り（gain・loop_pos）が続く相手は 0。次に作る上位 5 件：無し。台帳に足すべき署名：無し。
 - 答え待ち（23:30〜23:40 の依頼 7 本・19 件）：cand4-base・-bsc、research2-bsc・-ethereum・-linea、plausible-base・-ethereum。新しい依頼は出していない。
 
+
+## 追記 23:50 JST（scout-pc、読むだけ・wiki 23:32 版のまま）
+- 仮説：23:30〜23:40 に頼んだ 7 本の答えか、新しい当たり・DefiLlama の行が届いている。
+- 測定：wiki は 23:32 JST 版のまま（06c805b2。23:42 JST に 2 回取り直して同じ）。答え 7 本（cand4-base・-bsc、research2-bsc・-ethereum・-linea、plausible-base・-ethereum）は未着。当たりは 56,392 行＋scan 24,147 行で前の回と同じ、llama_survey の index.json も list_rows_seen 4,513/5,126・候補あり 91・Arbitrum 288/1,081 行で同じ。候補ありの 186 行（arbitrum 9・base 34・bsc 8・ethereum 135）を notes/protocols と突き合わせ、名前で当たらない 12 行（Curve DEX・Stake DAO Yield・Orion Pools・Parallel Staking・TempleDAO・UFarm・Krystal）は、どれも親プロトコルの名前か送り主（0xf958627c・0x8d1627dc・0x4c521367 など）で既にノートにあると確かめた。
+- 結論：この回に新しく仕分けたもの 0 件（突き合わせ 186 行は確かめ直しだけ）。まねる相手 0、新しい依頼 0。答え待ち 7 本は次の回に読む。
