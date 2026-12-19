@@ -1,8 +1,8 @@
 # notes の索引（整理役が作り直す。手で直さない）
 
 作成：2026-12-19 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
-- 手で書いたノート 652 件（まねない 286・保留 132・（未記入） 73・paper 待ち 44・取れない 24・plausible 21・個人の利用者 15・深掘りする 6・取れる候補 3・ほか）。
-- scout の自動記録 3818 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+- 手で書いたノート 670 件（まねない 287・保留 132・（未記入） 76・paper 待ち 51・取れない 25・plausible 21・個人の利用者 15・深掘りする 6・取れる候補 3・ほか）。
+- scout の自動記録 3838 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
@@ -12,6 +12,7 @@
 | 深掘りする | ledger | base | 清算 | 2026-12-19 | [ledger/base-0x1294d0ee.md](ledger/base-0x1294d0ee.md) | base-0x1294d0ee：金庫の持分を受け取って USDC に戻し売る（清… |
 | 深掘りする | ledger | base | 裁定 | 2026-12-19 | [ledger/base-0xc9a56bab.md](ledger/base-0xc9a56bab.md) | base 0xc9a56bab690111621c0ebcb055c7c5dc4… |
 | 深掘り候補 14 | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1335.md](ledger/batch-20261219-1335.md) | 判定ごとの組数：深掘り候補 14、値段待ち（swap） 321、値段待ち（未知ト… |
+| 深掘り候補 1 | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1810-answers.md](ledger/batch-20261219-1810-answers.md) | 判定ごとの組数：深掘り候補 1、値段待ち（swap） 68、値段待ち（未知トーク… |
 | 深掘りする | earners | arbitrum | 裁定 | 2026-12-18 | [earners/arbitrum-0xc11cc37d.md](earners/arbitrum-0xc11cc37d.md) | arbitrum 0xc11cc37df866094a3c043bbd17f57… |
 | 深掘りする | ledger | base | 裁定 | 2026-12-18 | [ledger/base-0xf89bf9fd.md](ledger/base-0xf89bf9fd.md) | base-0xf89bf9fd：フラッシュの借り手（flash_morpho）—… |
 | 深掘り候補 12・値段待ち | ledger | batch | 裁定 | 2026-12-18 | [ledger/batch-20261218-1700.md](ledger/batch-20261218-1700.md) | 偵察のまとめ 2026-12-18 17:00 JST |
@@ -34,6 +35,13 @@
 | paper 待ち | fb | - | 裁定 | 2026-12-19 | [fb/2026-12-19-1300-none-base-c9a5.md](fb/2026-12-19-1300-none-base-c9a5.md) | 12-19 13:00 JST（builder-pc）：base 0xc9a56… |
 | paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1310-fb_morpho_hold_eth.md](fb/2026-12-19-1310-fb_morpho_hold_eth.md) | fb_morpho_hold_eth（Fable、12-19 13:10 JST… |
 | paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1320-fb_liq_morpho_arb.md](fb/2026-12-19-1320-fb_liq_morpho_arb.md) | fb_liq_morpho_arb（Fable、12-19 13:20 JST、… |
+| paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1745-fb_liq_moonwell_split_base.md](fb/2026-12-19-1745-fb_liq_moonwell_split_base.md) | fb_liq_moonwell_split_base（Base・Moonwell… |
+| paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1750-rpc-answers.md](fb/2026-12-19-1750-rpc-answers.md) | 12-19 17:50 RPC の答え 5 件の読み（作り手）と fb_liq_… |
+| paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1810-fb_liq_aave2_poly_3f4a.md](fb/2026-12-19-1810-fb_liq_aave2_poly_3f4a.md) | fb_liq_aave2_poly_3f4a（Polygon・Aave v2：フ… |
+| paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1815-fix-arb-log-range.md](fb/2026-12-19-1815-fix-arb-log-range.md) | 12-19 18:15 Arbitrum の 2 単位：ログが幅で断られ続けてい… |
+| paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1820-moonwell-base-sec-parts.md](fb/2026-12-19-1820-moonwell-base-sec-parts.md) | 12-19 18:20 fb_liq_moonwell_base：1 回の時間の… |
+| paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1825-rpc-answers.md](fb/2026-12-19-1825-rpc-answers.md) | 12-19 18:25 RPC の答え 3 件の読み（作り手 builder-p… |
+| paper 待ち | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1835-next-morpho-base-v4.md](fb/2026-12-19-1835-next-morpho-base-v4.md) | 12-19 18:35 次に作る候補：Base の Morpho の清算を Un… |
 | paper 待ち | fb | - | 清算 | 2026-12-18 | [fb/2026-12-16-0651-fb_liq_moonwell_base.md](fb/2026-12-16-0651-fb_liq_moonwell_base.md) | fb_liq_moonwell_base（Fable、12-16 06:51 J… |
 | paper 待ち | fb | - | 清算 | 2026-12-18 | [fb/2026-12-18-0930-none.md](fb/2026-12-18-0930-none.md) | 12-18 09:30 JST（Fable、定期の bot 作り）：新しい単位は… |
 | paper 待ち | fb | - | 清算 | 2026-12-18 | [fb/2026-12-18-1430-none.md](fb/2026-12-18-1430-none.md) | 12-18 14:30 JST（Fable、定期の bot 作り）：新しい単位は… |
@@ -207,7 +215,9 @@
 | 保留 | ledger | optimism | 清算 | 2026-12-17 | [ledger/optimism-0x794a6135.md](ledger/optimism-0x794a6135.md) | optimism 0x794a6135（Aave v3 Pool・Optimis… |
 | 保留 | ledger | optimism | 裁定 | 2026-12-17 | [ledger/optimism-0xbed703ac.md](ledger/optimism-0xbed703ac.md) | optimism-0xbed703ac：フラッシュローンの借り手（flash_b… |
 | （未記入） | earners | arbitrum | 清算 | 2026-12-19 | [earners/arbitrum-0x628b1590.md](earners/arbitrum-0x628b1590.md) | arbitrum 0x628b159026103e7915fb54712256d… |
+| （未記入） | earners | base | 清算 | 2026-12-19 | [earners/base-0x0b1fa504.md](earners/base-0x0b1fa504.md) | base 0x0b1fa504a05093060a6214aed75a57aff… |
 | （未記入） | earners | ethereum | 清算 | 2026-12-19 | [earners/ethereum-6b66d9a4.md](earners/ethereum-6b66d9a4.md) | ethereum 0x6b66d9a424268eaf3219d2873159b… |
+| （未記入） | earners | polygon | 清算 | 2026-12-19 | [earners/polygon-0x3f4a1a5a.md](earners/polygon-0x3f4a1a5a.md) | polygon 0x3f4a1a5a1a5ca6bc35aeef99112056… |
 | 本物の stETH ではない同名の通貨 | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1325-rpc-answers.md](fb/2026-12-19-1325-rpc-answers.md) | 12-19 13:25 JST（builder-pc）：前の回の RPC の依頼… |
 | Ethereum の Morpho で「同じ取引 | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1345-fix-morpho-eth-budget-arb-logs.md](fb/2026-12-19-1345-fix-morpho-eth-budget-arb-logs.md) | 12-19 13:45 JST（builder-pc）：Morpho の 3 単… |
 | 市場の表の +2.57・+1.60 ドルは | fb | - | 清算 | 2026-12-19 | [fb/2026-12-19-1400-rpc-answers.md](fb/2026-12-19-1400-rpc-answers.md) | 12-19 14:00 JST（builder-pc）：RPC の答え 3 件を… |
@@ -227,7 +237,11 @@
 | （未記入） | ledger | batch | 清算 | 2026-12-19 | [ledger/batch-20261219-1410-plausible.md](ledger/batch-20261219-1410-plausible.md) | ／ 判定 ／ チェーン ／ 送り主 ／ 呼び出し先 ／ 証拠 ／ 答え ／ 種類… |
 | （未記入） | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1430-target.md](ledger/batch-20261219-1430-target.md) | 答え待ちの plausible を「呼び出し先」で引き直した表（2026-12-… |
 | （未記入） | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1440-answers.md](ledger/batch-20261219-1440-answers.md) | 新しく届いた答え 12 本（31 取引）の仕分け（2026-12-19 14:4… |
-| （未記入） | protocols | base | 裁定 | 2026-12-19 | [protocols/base-llama-candidates-20261219-1300.md](protocols/base-llama-candidates-20261219-1300.md) | base：DefiLlama 調査の earner_candidates 17 … |
+| （未記入） | ledger | batch | ? | 2026-12-19 | [ledger/batch-20261219-1745-skim.md](ledger/batch-20261219-1745-skim.md) | tx_skim の earners と event_ledger の top で… |
+| （未記入） | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1810-plausible.md](ledger/batch-20261219-1810-plausible.md) | ／ 判定 ／ チェーン ／ 送り主 ／ 呼び出し先 ／ 証拠 ／ 答え ／ 種類… |
+| 台帳にあり | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1815-hits-all.md](ledger/batch-20261219-1815-hits-all.md) | 流し見の当たりのまとめ仕分け（2026-12-19 18:14 JST、tool… |
+| 台帳にあり 148 | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1830-hits.md](ledger/batch-20261219-1830-hits.md) | 流し見の当たりのまとめ仕分け（2026-12-19 18:25 JST、tool… |
+| Base の候補 17 プロトコルのうち | protocols | base | 裁定 | 2026-12-19 | [protocols/base-llama-candidates-20261219-1300.md](protocols/base-llama-candidates-20261219-1300.md) | base：DefiLlama 調査の earner_candidates 17 … |
 | （未記入） | protocols | ethereum | 裁定 | 2026-12-19 | [protocols/ethereum-llama-candidates-20261219-1320.md](protocols/ethereum-llama-candidates-20261219-1320.md) | ethereum：DefiLlama 調査の earner_candidates… |
 | 「相手の実額は 1 取引 +0.003 ドル」 | earners | base | 清算 | 2026-12-18 | [earners/2026-12-18-base-dust-liq-225886.md](earners/2026-12-18-base-dust-liq-225886.md) | Base の Compound v2 型市場 0x225886c9 の粉の清算（… |
 | （未記入） | earners | base | 清算 | 2026-12-18 | [earners/base-0x1294d0ee.md](earners/base-0x1294d0ee.md) | base 0x1294d0ee4a0a47b8c06e63a3aac0ce922… |
@@ -350,8 +364,10 @@
 | まねない | ledger | base | ? | 2026-12-19 | [ledger/base-0x5a41161d.md](ledger/base-0x5a41161d.md) | base-0x5a41161d：片側の売買（EURC→WETH） |
 | まねない | ledger | base | ? | 2026-12-19 | [ledger/base-0xbc312a3c.md](ledger/base-0xbc312a3c.md) | base-0xbc312a3c：ALTBC 型プール周りの契約 0xa24cef… |
 | まねない | ledger | base | ? | 2026-12-19 | [ledger/base-0xc013f79b.md](ledger/base-0xc013f79b.md) | base-0xc013f79b：公開の契約の利用者（0x29be31e7） |
+| 3 つとも **まねない | ledger | base | 清算 | 2026-12-19 | [ledger/base-0xcfb98c6d.md](ledger/base-0xcfb98c6d.md) | base-0xcfb98c6d：契約の在庫でプール 1 つと売り買いする形（まね… |
 | まねない | ledger | base | ? | 2026-12-19 | [ledger/base-0xd4311cea.md](ledger/base-0xd4311cea.md) | base-0xd4311cea：ALTBC 型プールでの片側の売買（契約 0xa… |
 | まねない | ledger | base | ? | 2026-12-19 | [ledger/base-0xe4a42541.md](ledger/base-0xe4a42541.md) | base 0xe4a42541e0f1623539652d33c612e9aee… |
+| まねない | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1740-answers.md](ledger/batch-20261219-1740-answers.md) | 14:18 以降に届いた受領書 1,329 件と、直近 3.5 時間の当たり 7… |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x0ceeeb9b.md](ledger/bsc-0x0ceeeb9b.md) | bsc-0x0ceeeb9b：BSC の契約 0xeed871d3 を呼ぶ売買 … |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x12b490a7.md](ledger/bsc-0x12b490a7.md) | bsc-0x12b490a7：流し見の earner（呼び先 0x47f4728… |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x1b588137.md](ledger/bsc-0x1b588137.md) | bsc-0x1b588137：BSC の契約 0xe7595821 を呼ぶ売買 … |
@@ -365,6 +381,7 @@
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x3145f609.md](ledger/bsc-0x3145f609.md) | bsc-0x3145f609：契約 0x8955a9dd の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x359a0d96.md](ledger/bsc-0x359a0d96.md) | bsc-0x359a0d96：BSC の契約 0x1ef25b4b を呼ぶ売買 … |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x416e204c.md](ledger/bsc-0x416e204c.md) | bsc-0x416e204c：0xce55e2e5 の送り主（流し見） |
+| まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x50506e2a.md](ledger/bsc-0x50506e2a.md) | bsc-0x50506e2a：流し見の earner（呼び先 0xf09bef6… |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x5b03db74.md](ledger/bsc-0x5b03db74.md) | bsc-0x5b03db74：0x1e129f94 の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x5d0e7503.md](ledger/bsc-0x5d0e7503.md) | bsc-0x5d0e7503：0x1e129f94 の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0x5f44e2d3.md](ledger/bsc-0x5f44e2d3.md) | bsc-0x5f44e2d3：0x1e129f94 の送り主（流し見） |
@@ -392,6 +409,7 @@
 | まねない | ledger | bsc | 裁定 | 2026-12-19 | [ledger/bsc-0xc3cefdd8.md](ledger/bsc-0xc3cefdd8.md) | bsc-0xc3cefdd8：流し見の earner（呼び先 0x278d858… |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0xc99bca8e.md](ledger/bsc-0xc99bca8e.md) | bsc-0xc99bca8e：0x1e129f94 の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0xd0b60434.md](ledger/bsc-0xd0b60434.md) | bsc-0xd0b60434：BSC の契約 0xe7595821 を呼ぶ売買 … |
+| まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0xd3446e85.md](ledger/bsc-0xd3446e85.md) | bsc-0xd3446e85：0x47f47288 の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0xd4a42cde.md](ledger/bsc-0xd4a42cde.md) | bsc-0xd4a42cde：BSC の契約 0xe7595821 を呼ぶ売買 … |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0xd83bdb1b.md](ledger/bsc-0xd83bdb1b.md) | bsc-0xd83bdb1b：契約 0x8955a9dd の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-19 | [ledger/bsc-0xdc98b2a0.md](ledger/bsc-0xdc98b2a0.md) | bsc-0xdc98b2a0：0x753dffd7 の送り主（流し見） |
@@ -420,6 +438,7 @@
 | まねない | ledger | ethereum | ? | 2026-12-19 | [ledger/ethereum-0xbeef9082.md](ledger/ethereum-0xbeef9082.md) | ethereum-0xbeef9082：0xbee3211a の送り主（流し見） |
 | まねない | ledger | ethereum | ? | 2026-12-19 | [ledger/ethereum-0xcd33fb8d.md](ledger/ethereum-0xcd33fb8d.md) | ethereum-0xcd33fb8d：3 人で使う契約 0xc14d5506 |
 | まねない | ledger | ethereum | ? | 2026-12-19 | [ledger/ethereum-0xd059075b.md](ledger/ethereum-0xd059075b.md) | ethereum-0xd059075b：契約 0xc14d5506 の送り主（流… |
+| まねない | ledger | ethereum | ? | 2026-12-19 | [ledger/ethereum-0xd2700e7b.md](ledger/ethereum-0xd2700e7b.md) | ethereum-0xd2700e7b：0x51c72848 の送り主（流し見） |
 | まねない | ledger | ethereum | ? | 2026-12-19 | [ledger/ethereum-0xd3918a7a.md](ledger/ethereum-0xd3918a7a.md) | ethereum-0xd3918a7a：契約 0x6642c749 の送り主（流… |
 | まねない | ledger | ethereum | ? | 2026-12-19 | [ledger/ethereum-0xd6f4567b.md](ledger/ethereum-0xd6f4567b.md) | ethereum-0xd6f4567b：0x51c72848 の送り主（流し見） |
 | まねない | ledger | ethereum | ? | 2026-12-19 | [ledger/ethereum-0xdca063bd.md](ledger/ethereum-0xdca063bd.md) | ethereum-0xdca063bd：契約 0x51c72848 の送り主（流… |
@@ -442,8 +461,10 @@
 | まねない | ledger | optimism | 裁定 | 2026-12-19 | [ledger/optimism-0x7bc42ae6.md](ledger/optimism-0x7bc42ae6.md) | optimism-0x7bc42ae6：フラッシュの借り手（輪の裁定） |
 | まねない | ledger | optimism | 裁定 | 2026-12-19 | [ledger/optimism-0x7c04e0b3.md](ledger/optimism-0x7c04e0b3.md) | optimism-0x7c04e0b3：Uniswap SwapRouter02 |
 | まねない | ledger | optimism | 裁定 | 2026-12-19 | [ledger/optimism-0xb69645a1.md](ledger/optimism-0xb69645a1.md) | optimism-0xb69645a1：Uniswap SwapRouter02 |
+| まねない見込み | ledger | optimism | 裁定 | 2026-12-19 | [ledger/optimism-0xc1738d90.md](ledger/optimism-0xc1738d90.md) | optimism-0xc1738d90：WETH/USDC の場所から受け取る … |
 | まねない | ledger | optimism | ? | 2026-12-19 | [ledger/optimism-0xf621c9e6.md](ledger/optimism-0xf621c9e6.md) | optimism-0xf621c9e6：契約 0x9ee35bf1 の売買 |
 | まねない | ledger | sonic | ? | 2026-12-19 | [ledger/sonic-0x4cd934be.md](ledger/sonic-0x4cd934be.md) | sonic-0x4cd934be：契約 0x6abc9355 での片側の売買（関… |
+| 取れない | protocols | bsc | 清算 | 2026-12-19 | [protocols/bsc-llama-20261219-1830.md](protocols/bsc-llama-20261219-1830.md) | bsc：DefiLlama 調査の最初の 60 行（2026-12-19 18:… |
 | 取れない見込み | earners | avalanche | 清算 | 2026-12-18 | [earners/2026-12-17-avalanche-0x2c08916e.md](earners/2026-12-17-avalanche-0x2c08916e.md) | avalanche 0x2c08916e42e48644091a3a37b68d… |
 | まねない | earners | base | 裁定 | 2026-12-18 | [earners/2026-12-18-base-0x288c549f.md](earners/2026-12-18-base-0x288c549f.md) | Base の運用者 0x288c549f（借り手 0xaa6ed56d・0x69… |
 | まねない | earners | base | 裁定 | 2026-12-18 | [earners/2026-12-18-base-altbc-flash-cycle.md](earners/2026-12-18-base-altbc-flash-cycle.md) | Base：Morpho フラッシュで「ALTBC 型」プール 2 つの間を回す輪… |
@@ -519,7 +540,6 @@
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0x3502b9ce.md](ledger/bsc-0x3502b9ce.md) | bsc-0x3502b9ce：BSC の契約 0xeed871d3 を呼ぶ売買 … |
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0x423b9c07.md](ledger/bsc-0x423b9c07.md) | bsc-0x423b9c07：流し見の earner（呼び先 0xeed871d… |
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0x4a7a526b.md](ledger/bsc-0x4a7a526b.md) | bsc-0x4a7a526b：契約 0x5994814f の送り主（流し見） |
-| まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0x50506e2a.md](ledger/bsc-0x50506e2a.md) | bsc-0x50506e2a：流し見の earner（呼び先 0xf09bef6… |
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0x52e868e6.md](ledger/bsc-0x52e868e6.md) | bsc-0x52e868e6：契約 0x5994814f の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0x66fd271f.md](ledger/bsc-0x66fd271f.md) | bsc-0x66fd271f：0x14669d5e の送り主（流し見） |
 | まねない | ledger | bsc | 裁定 | 2026-12-18 | [ledger/bsc-0x7aee42d3.md](ledger/bsc-0x7aee42d3.md) | bsc-0x7aee42d3：0x278d858f の送り主（流し見） |
@@ -529,7 +549,6 @@
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0xb8f68941.md](ledger/bsc-0xb8f68941.md) | bsc-0xb8f68941：契約 0x278d858f の送り主（流し見） |
 | まねない | ledger | bsc | 裁定 | 2026-12-18 | [ledger/bsc-0xcbb5ffcf.md](ledger/bsc-0xcbb5ffcf.md) | bsc-0xcbb5ffcf：0x278d858f の送り主（流し見） |
 | まねない | ledger | bsc | 裁定 | 2026-12-18 | [ledger/bsc-0xd09dacad.md](ledger/bsc-0xd09dacad.md) | bsc-0xd09dacad：0x278d858f の送り主（流し見） |
-| まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0xd3446e85.md](ledger/bsc-0xd3446e85.md) | bsc-0xd3446e85：0x47f47288 の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0xde57452c.md](ledger/bsc-0xde57452c.md) | bsc-0xde57452c：0xdc60c88b の送り主（流し見） |
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0xe4eee38b.md](ledger/bsc-0xe4eee38b.md) | bsc-0xe4eee38b：BSC の契約 0x753dffd7 を呼ぶ売買 … |
 | まねない | ledger | bsc | ? | 2026-12-18 | [ledger/bsc-0xea7a3ae9.md](ledger/bsc-0xea7a3ae9.md) | bsc-0xea7a3ae9：BSC の契約 0x753dffd7 を呼ぶ売買 … |
@@ -539,7 +558,6 @@
 | まねない | ledger | ethereum | ? | 2026-12-18 | [ledger/ethereum-0x88937dc6.md](ledger/ethereum-0x88937dc6.md) | ethereum-0x88937dc6：流し見の earner（呼び先 0xef… |
 | まねない | ledger | ethereum | ? | 2026-12-18 | [ledger/ethereum-0x8b65363a.md](ledger/ethereum-0x8b65363a.md) | ethereum-0x8b65363a：契約 0xc14d5506 の送り主（流… |
 | まねない | ledger | ethereum | ? | 2026-12-18 | [ledger/ethereum-0xbf16fdee.md](ledger/ethereum-0xbf16fdee.md) | ethereum-0xbf16fdee：契約 0xc14d5506 の送り主（流… |
-| まねない | ledger | ethereum | ? | 2026-12-18 | [ledger/ethereum-0xd2700e7b.md](ledger/ethereum-0xd2700e7b.md) | ethereum-0xd2700e7b：0x51c72848 の送り主（流し見） |
 | まねない | ledger | ethereum | ? | 2026-12-18 | [ledger/ethereum-0xd4ee8e49.md](ledger/ethereum-0xd4ee8e49.md) | ethereum-0xd4ee8e49：0x278d858f の送り主（流し見） |
 | まねない | ledger | ethereum | ? | 2026-12-18 | [ledger/ethereum-0xf1c270e6.md](ledger/ethereum-0xf1c270e6.md) | ethereum-0xf1c270e6：0x278d858f の送り主（流し見） |
 | まねない | ledger | ethereum | ? | 2026-12-18 | [ledger/ethereum-0xff8d04d1.md](ledger/ethereum-0xff8d04d1.md) | ethereum-0xff8d04d1：契約 0x278d858f の送り主（流… |
@@ -691,9 +709,9 @@
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1105 | 612 |
-| ethereum | 794 | 705 |
-| base | 328 | 168 |
+| bsc | 1107 | 614 |
+| ethereum | 810 | 721 |
+| base | 329 | 169 |
 | polygon | 275 | 145 |
 | arbitrum | 199 | 106 |
 | avalanche | 180 | 76 |
@@ -704,7 +722,7 @@
 | unichain | 56 | 11 |
 | scroll | 45 | 7 |
 | robinhood | 38 | 17 |
-| hyperevm | 36 | 24 |
+| hyperevm | 37 | 25 |
 | linea | 31 | 16 |
 | plasma | 30 | 0 |
 | mantle | 29 | 17 |
