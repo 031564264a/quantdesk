@@ -421,9 +421,13 @@ class Bot:
         """売れ残り（pending_sell）を、元値以上で売れるようになったら売る。元値未満では売らない。"""
         changed = False
         for hd in self.ledger.d.get("held", []):
-            if not hd.get("pending_sell"):
+            if hd.get("sold_weth"):
                 continue
-            amt, cost = int(hd["collateral_amount"]), int(hd["cost_weth"])
+            # 12-19：1 件目（sUSDX、12-17）は pending_sell・cost_weth の無い古い形で、売り直しの対象から漏れていた。元値は返済額で代用する
+            amt, cost = int(hd["collateral_amount"]), int(hd.get("cost_weth") or hd.get("repaid_weth") or 0)
+            if not cost:
+                continue
+            self.s["retry_checked"] = self.s.get("retry_checked", 0) + 1
             q, fee = self.sell_weth(hd["collateral_token"], amt)
             if q >= cost and fee:
                 ok, got = self.sell_now(hd["collateral_token"], amt, fee, cost, eth_usd)
@@ -485,92 +489,16 @@ class Bot:
         if time.time() - self.t_watch > WATCH_SEC:
             self.refresh_watch()
         self.s["blocks"] += 1
+        # 12-19 オーナー指示「閉じ込めなどが起こらないように修正して」：新しい清算を送る部分はコードごと取り除いた（旗を戻しても送れない）。
+        # 清算と売却が別の取引である限り、担保が売れずに残る恐れを 0 にできないため。同じ手口は、1 つの取引の中で全部売り、
+        # 届かなければ取引ごと取り消す liq_morpho_base だけが受け持つ。この bot は手元の売れ残りの売り直し専用。
+        # 売り直しは、清算できる借り手がいない回も毎回試す（前は候補がいる回だけだった）。
+        if MODE == "send" and self.ledger.d.get("held"):
+            self.retry_unsold(self.eth_usd())
         cands = self.positions()
         self.s["liquidatable_now"] = len(cands)
-        if not cands:
-            return
-        eth_usd = self.eth_usd()
-        if MODE == "send":
-            self.retry_unsold(eth_usd)
-        if not NEW_POSITIONS:
+        if cands:
             self.s["skip_reasons"]["no_new_positions"] = self.s["skip_reasons"].get("no_new_positions", 0) + len(cands)
-            return
-        gas_price = int(rpc("eth_gasPrice", []), 16)
-        now = time.time()
-        for p in [c for c in cands if self.skip.get(c["key"], 0) < now][:MAX_CANDIDATES]:
-            self.s["candidates"] += 1
-            mp, user = p["mp"], p["user"]
-            seized = seize_for(int(MAX_REPAY_USD / eth_usd * 1e18), p["collateral"], p["price"], mp[4])
-            if seized <= 0:
-                continue
-            try:
-                s, r, data = self.simulate(mp, user, seized, real=False)
-            except RpcError as e:
-                self.skip[p["key"]] = now + SKIP_SEC
-                self.skip_reason("sim_revert:" + str(e.err.get("message", ""))[:30])
-                continue
-            self.s["sim_ok"] += 1
-            # 12-18 04:00：利益はオラクルの評価ではなく「今 Uniswap v3 で売った額」で数える。清算・承認・売却の 3 回分のガス代を引く。
-            sell, sell_fee = self.sell_weth(mp[1], s)
-            gas_usd = (GAS_MAX // 2 + 80_000 + 200_000) * gas_price / 1e18 * eth_usd + 3 * L1_FEE_USD
-            net = (sell - r) / 1e18 * eth_usd - gas_usd
-            repay_usd = r / 1e18 * eth_usd
-            self.s["sim_best_net_usd"] = round(max(self.s.get("sim_best_net_usd", -1e9), net), 4)
-            if not sell or (mp[1] != WETH and not sell_fee):
-                self.skip[p["key"]] = now + SKIP_SEC
-                self.skip_reason("not_sellable")       # 売り先が無い担保は取らない
-                continue
-            if net < MIN_NET_USD:
-                self.skip[p["key"]] = now + 60
-                self.skip_reason("net_below_min_after_sale")
-                continue
-            self.s["sim_positive"] += 1
-            self.s["last_positive"] = {"user": user, "market": p["key"].split(":")[1][:18], "repay_usd": round(repay_usd, 4),
-                                       "net_usd": round(net, 4), "at": int(now)}
-            if MODE != "send":
-                self.skip[p["key"]] = now + SKIP_SEC
-                continue
-            base, max_fee, _ = self.fees()
-            why = risk_check(self.limits, self.ledger, repay_usd, GAS_MAX * max_fee / 1e18 * eth_usd + L1_FEE_USD, max_fee, base)
-            if why:
-                self.skip_reason(why)
-                self.skip[p["key"]] = now + SKIP_SEC
-                continue
-            why = self.ensure_weth(r, eth_usd)
-            if why:
-                self.skip_reason(why)
-                self.skip[p["key"]] = now + SKIP_SEC
-                continue
-            try:     # 本物の残高で同じ取引を確かめ直す（承認・残高・清算できる状態）
-                s, r, data = self.simulate(mp, user, seized, real=True)
-                gas = min(GAS_MAX, int(int(rpc("eth_estimateGas", [{"from": OWNER, "to": MORPHO, "data": "0x" + data.hex()}]), 16) * 1.3))
-            except RpcError as e:
-                self.skip[p["key"]] = now + SKIP_SEC
-                self.skip_reason("real_sim_revert:" + str(e.err.get("message", ""))[:30])
-                continue
-            h, ok, used = self.send(MORPHO, data, gas)
-            self.s["sent"] += 1
-            gas_paid = used / 1e18 * eth_usd
-            if ok:
-                self.s["landed"] += 1
-                self.ledger.add(loss_usd=gas_paid)
-                cost_weth = r + int(gas_paid / eth_usd * 1e18)          # 元値＝返済＋このガス代
-                min_out = max(cost_weth, int(sell * 0.99))                 # 見積もりから 1% 以上悪ければ売らない
-                okc, got = self.sell_now(mp[1], s, sell_fee, min_out, eth_usd)
-                if okc and got >= cost_weth:
-                    self.ledger.add(profit_usd=(got - r) / 1e18 * eth_usd, sent=0)
-                else:   # すぐ売れなかった：元値以上で売れるまで持ち、毎回試す（元値未満では売らない）
-                    self.ledger.add(sent=0, held={
-                        "tx": h, "at": int(time.time()), "market": p["key"].split(":")[1], "collateral_token": mp[1],
-                        "collateral_amount": str(s), "repaid_weth": str(r), "cost_weth": str(cost_weth),
-                        "cost_usd": round(r / 1e18 * eth_usd, 4), "pending_sell": True,
-                        "mark_usd_at_entry": round(s * p["price"] // 10 ** 36 / 1e18 * eth_usd, 4)})
-            else:
-                self.s["reverted"] += 1
-                self.ledger.add(loss_usd=gas_paid)
-            self.s["last_tx"] = {"tx": h, "ok": ok, "gas_usd": round(gas_paid, 5), "at": int(time.time())}
-            self.skip[p["key"]] = now + SKIP_SEC
-            break       # 1 回に 1 件だけ送る
 
     def write_stats(self):
         self.s.update({"updated": time.time(), "mode": MODE, "held": self.ledger.d.get("held", [])[-10:],

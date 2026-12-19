@@ -103,3 +103,25 @@ def test_no_new_positions_after_trap_rule(monkeypatch):
     monkeypatch.setattr(mb, "rpc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("新しい清算に進まない")))
     b.step()
     assert b.s["skip_reasons"]["no_new_positions"] == 1 and b.s["candidates"] == 0
+
+
+def test_send_path_for_new_liquidations_is_removed():
+    """12-19 オーナー指示「閉じ込めなどが起こらないように修正して」：新しい清算を送るコードが無い（旗を戻しても送れない）。"""
+    import inspect
+    src = inspect.getsource(mb.Bot.step)
+    assert "self.send(" not in src and "liq_data" not in src and "simulate(" not in src and "ensure_weth" not in src
+
+
+def test_old_format_holding_is_retried_at_cost_or_more(tmp_path, monkeypatch):
+    """1 件目（sUSDX）は pending_sell・cost_weth の無い古い形。返済額を元値として売り直しを試し、元値未満では売らない。"""
+    lg = ledger(tmp_path, {"held": [{"collateral_token": "0x" + "eb" * 20, "collateral_amount": "2233", "repaid_weth": "2139", "cost_usd": 3.0}]})
+    b = mb.Bot.__new__(mb.Bot)
+    b.ledger, b.s = lg, {}
+    sold = []
+    monkeypatch.setattr(b, "sell_weth", lambda tok, amt: (0, 0), raising=False)             # 売り先なし
+    monkeypatch.setattr(b, "sell_now", lambda *a: sold.append(a) or (True, 2200), raising=False)
+    b.retry_unsold(3000.0)
+    assert sold == [] and len(lg.d["held"]) == 1 and b.s["retry_checked"] == 1
+    monkeypatch.setattr(b, "sell_weth", lambda tok, amt: (2200, 500), raising=False)        # 元値 2139 以上
+    b.retry_unsold(3000.0)
+    assert len(sold) == 1 and sold[0][3] == 2139 and lg.d["held"] == []

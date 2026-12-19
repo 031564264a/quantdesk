@@ -1,0 +1,29 @@
+{
+ "id": "pc-20261219-1330-ethereum-live-check",
+ "by": "chat-pc",
+ "chain": "ethereum",
+ "why": "オーナー指示「Ethereum を本番に出す」の準備：今のガス価格と基本料金（上限の提案に使う）、KMS のアドレスの ETH 残高",
+ "calls": [
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_feeHistory",
+   "params": [
+    "0x400",
+    "latest",
+    [
+     50
+    ]
+   ]
+  }
+ ]
+}
