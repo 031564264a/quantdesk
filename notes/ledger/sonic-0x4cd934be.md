@@ -5,3 +5,5 @@
 - 流し見：7 日 77 回・推定 +103 ドル。
 - 証拠 0xffed7e8f85881f2982b707bbd840e1bc38344dc1cdbccae493a7b9682dcfef5c：WETH 0.01377 → wS 791.16。時価 +0.49 ドル。
 - 判定：**まねない**（片側）
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/sonic-0x4cd934be.md](../earners/sonic-0x4cd934be.md)（整理役 12-19）

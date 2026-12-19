@@ -5,3 +5,5 @@
 - 流し見：7 日 21 回（取引 68）・推定 +268.642 ドル・2 日・当たり率 0.309・呼び出し先 1 契約。
 - 証拠 0xfc2b6bb778c40b91f6818ae98b1e32b7d2f619464a2eabdda3e3421f1e210cca
 - 判定：**まねない**（7 日 268.642 ドルと小さく、契約を呼ぶ者は 7。当たり率 0.309（未確認））
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/ethereum-0xebedc8e9.md](../earners/ethereum-0xebedc8e9.md)（整理役 12-19）

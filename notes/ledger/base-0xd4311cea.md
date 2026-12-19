@@ -5,3 +5,5 @@
 - 流し見：7 日 30 回・推定 +114 ドル。
 - 証拠 0xf952029ca3a95078f8b647e88c1b55d6366444002a7b187dc6616bc2fde9b221（ブロック 71803181）：USDT 287.19 → WETH 0.2（プール 0x59e6f913、ALTBCCurveState を出す型）。契約は約 −2.2 ドル。
 - 判定：**まねない**（09:30 の 0x2c7f8401 などと同じ片側の売買）
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/base-0xd4311cea.md](../earners/base-0xd4311cea.md)（整理役 12-19）
