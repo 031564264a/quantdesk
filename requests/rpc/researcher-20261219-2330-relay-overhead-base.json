@@ -1,0 +1,248 @@
+{
+ "id": "researcher-20261219-2330-relay-overhead-base",
+ "by": "researcher",
+ "why": "中継の中の費用を分ける。fast_aave_small の proc_ms p50 が全 14 チェーンで 2.5〜3.1 秒（1 回の eth_call）なのに、提供元の avg_ms は約 420。eth_chainId はキャッシュ（IMMUTABLE）に当たる＝中継だけの費用、eth_blockNumber は 2 秒キャッシュ、eth_getBalance（毎回別のアドレス）は提供元まで。各 16 回（サーバーは 16 本並べて読む）",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001000",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001001",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001002",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001003",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001004",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001005",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001006",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001007",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001008",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x0000000000000000000000000000000000001009",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100a",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100b",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100c",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100d",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100e",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_chainId",
+   "params": []
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x000000000000000000000000000000000000100f",
+    "latest"
+   ]
+  }
+ ]
+}
