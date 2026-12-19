@@ -775,9 +775,39 @@ def test_slow_reading_does_not_starve_the_simulation(monkeypatch):
     monkeypatch.setattr(u, "unhealthy", slow_unhealthy)
     r = u.step(st)
     assert r["errors"] == 0, r
-    assert "budget_cut" not in r and r["opportunities"] == 1 and r["positive"] == 1 and len(r["intents"]) == 1
+    assert "budget_cut" not in r and r["opportunities"] == 1 and r["positive"] == 1
     assert r["sec_parts"]["accounts"] >= u.STEP_BUDGET_SEC and u.CAND_BUDGET_SEC >= 10
     assert u.REST_PER_RUN <= 120
+    # 12-19 23:55：遅い回の依頼は送る係に見える前に 90 秒を超える（last_ok は回の始まり・成績表は 60 秒に 1 回）→ その回は候補を置くだけ
+    assert "intents" not in r and r["intent_held"] == {"next_run": 1} and r["candidates"][0]["intent_held"] == "next_run"
+    (p,) = st["pending"]
+    assert p["user"] == ch.user and p["amount"] == 90 * 10 ** 6 and p["gas"] == r["candidates"][0]["gas"]
+    json.dumps(st["pending"])
+    # 次の回の頭：同じ取引を 1 回だけ試算し直して依頼を出し、借り手の読み（scan・unhealthy）に行かずに終える
+    monkeypatch.setattr(u.time, "time", real_time)
+    monkeypatch.setattr(u, "scan", lambda state, head, res: (_ for _ in ()).throw(AssertionError("読みに行った")))
+    n0 = len(ch.sim_calls)
+    r2 = u.step(st)
+    assert r2["errors"] == 0 and r2["fast_path"] == 1 and len(ch.sim_calls) == n0 + 1 and "pending" not in st
+    (it,) = r2["intents"]
+    args = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"], bytes.fromhex(it["data"][10:]))
+    assert it["chain"] == u.CHAIN and it["data"][:10] == "0x" + u.S_LIQUIDATE.hex()
+    assert args[3].lower() == ch.user and args[4] == 90 * 10 ** 6 and args[6] > 0 and r2["candidates"][0]["intent"] == 1
+    assert r2["positive"] == 0 and r2["sim_positive_step"] == 0 and r2["sec"] < u.FRESH_END_SEC     # 数え直さない・数秒で終わる
+    # 確かめ直しが取り消し（先に取られた）なら依頼は出さず、ふつうの回を続ける。古い候補は捨てる
+    st["pending"] = [dict(p, user="0x" + "77" * 20)]
+    monkeypatch.setattr(u, "scan", lambda state, head, res: [])
+    orig_call = u.call
+
+    def call_fail(to, data, frm=None, override=None, gas=None):
+        if to == u.DRY_ADDR and ("77" * 20) in data.hex():
+            raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0x"})
+        return orig_call(to, data, frm=frm, override=override, gas=gas)
+    monkeypatch.setattr(u, "call", call_fail)
+    r3 = u.step(st)
+    assert r3["fast_path"] == 1 and r3["fast_candidates"][0]["intent_held"].startswith("recheck:") and "head" in r3
+    st["pending"] = [dict(p, t=0)]
+    assert "fast_path" not in u.step(st)
 
 
 def test_dust_near_accounts_are_not_read_every_run():

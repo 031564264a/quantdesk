@@ -102,6 +102,13 @@ MAX_BORROWERS = 4000
 MC_CHUNK = 30             # まとめ読み 1 回の件数（写し元は 150 で out of gas。v2 の getUserAccountData は資産の数だけ回る）
 MC_GAS = 10_000_000       # まとめ読みのガス上限
 INTENT_REPEAT_SEC = 600   # 同じ機会の依頼を出し直すまでの時間
+# 12-19 23:55：依頼は「速い回」でだけ出す（notes/fb/2026-12-19-2345-intent-too-old-fast-path.md）。送る係は成績表の last_ok（＝回の始まり）から 90 秒を
+# 超えた依頼を黙って捨て、成績表は 60 秒に 1 回しか書かれない。1 回 58〜75 秒のこの単位の依頼は、見える前に 90 秒を超える。
+# 遅い回で見つけたプラスは pending に置き、次の回の頭で同じ取引を試算し直して依頼を出し、その回はそこで終える。
+FRESH_SEC = 10            # 回の始めからこの秒数までなら、その回のうちに依頼を出してよい
+FRESH_END_SEC = 20        # 依頼を出した回は、始めからこの秒数で試算を打ち切る（20 ＋ 書き出し待ち 60 ＋ 送る係の見回り 5 ＜ 90）
+PENDING_MAX_SEC = 240     # 置いた候補を確かめ直すまでの上限
+PENDING_MAX = 3           # 送る係が 1 回に読む依頼は 3 本まで
 SIM_GAS = 3_000_000       # 試算 1 回のガス上限（フラッシュ＋清算＋換金 2 段で 150 万前後）
 NEAR_HF = 11 * 10 ** 17   # 健全度がこれ以下の借り手は毎回読む
 REST_PER_RUN = 90         # それ以外は 1 回にこの人数ずつ順番に読む。12-19 23:00：240 → 90（1 回 35〜57 秒・間隔 30 秒で、読みだけで持ち時間を使い切っていた。2,245 人で約 25 回で一巡）
@@ -603,6 +610,60 @@ def simulate(state, user, pair, now, deadline, reverts):
     return best
 
 
+def fast_intents(state, res, t0):
+    """前の回（遅い回）が置いた候補を、回の頭で同じ取引の eth_call で確かめ直して依頼を出す。→ 1 本でも出したら True（その回はそこで終える）。
+    ガスの数は置いたときの見積もり、ガスの値段・オラクルの価格は今の値。"""
+    pend = [p for p in state.pop("pending", []) if t0 - p.get("t", 0) <= PENDING_MAX_SEC]
+    if not pend:
+        return False
+    res["fast_path"] = len(pend)
+    prices = read_prices(state)
+    base_usd, native_usd = base_and_native(prices, state["unit"])
+    gas_price = int(rpc("eth_gasPrice", []), 16)
+    held, cands, override = {}, [], dry_override()
+    eps = state.setdefault("episodes", {})
+    for p in pend[:PENDING_MAX]:
+        why = None
+        route = [tuple(h) for h in p["route"]]
+        c = {"user": p["user"], "coll": p["coll"], "debt": p["debt"], "result": "fast_recheck", "found_block": p.get("block")}
+        cands.append(c)
+        if base_usd <= 0 or native_usd <= 0:
+            why = "price"
+        else:
+            try:
+                profit = decode(["uint256"], call(DRY_ADDR, liq_data(p["src"], p["coll"], p["debt"], p["user"], p["amount"], route),
+                                                  frm=DRY_OWNER, override=override, gas=SIM_GAS))[0]
+            except Exception as e:  # noqa: BLE001
+                why = "recheck:" + classify_revert(e)[1]
+            else:
+                p_usd = value_usd(profit, p["debt_dec"], prices.get(p["debt"], 0), state["unit"], base_usd)
+                cost, net = net_usd(p_usd, p["gas"], gas_price, native_usd)
+                c.update({"profit_usd": round(p_usd, 6), "gas_usd": round(cost, 6), "net_usd": round(net, 6)})
+                if net <= 0:
+                    why = "negative"
+                elif time.time() - t0 > FRESH_SEC:
+                    why = "slow_run"          # 確かめ直しが遅れた（中継が重い）。古い依頼は出さない
+                else:
+                    res.setdefault("intents", []).append({
+                        "chain": CHAIN, "why": f"{p['user'][:10]} 純益 {net:.4f} ドル",
+                        "data": "0x" + liq_data(p["src"], p["coll"], p["debt"], p["user"], p["amount"], route,
+                                                min_profit_floor(profit, p_usd, cost)).hex()})
+                    c["intent"] = 1
+                    if p["user"] in eps:
+                        eps[p["user"]]["sent"] = int(t0)
+        if why:
+            c["intent_held"] = why
+            held[why] = held.get(why, 0) + 1
+    if held:
+        res["intent_held"] = held
+    if not res.get("intents"):
+        res["fast_candidates"] = cands[:PENDING_MAX]
+        return False
+    res.update({"candidates": cands[:PENDING_MAX], "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 4),
+                "sec": round(time.time() - t0, 2)})
+    return True
+
+
 def gas_of(data):
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex()}
     try:
@@ -658,6 +719,8 @@ def _step(state, res):
         fail(res, "market_config_bad", "プールの資産・オラクルが読めない")
         res["errors"] += 1
         return
+    if fast_intents(state, res, t0):
+        return              # 依頼を出した回は読みに行かない（回を数秒で終えて、依頼が新しいうちに送る係に見せる）
     known_before = set(state.get("borrowers", {}))
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, known_before, res)
@@ -735,7 +798,21 @@ def _step(state, res):
         # 同じ借り手・同じ機会の依頼は、状況が変わるまで出し直さない（重複はリバートのガス代になる）。
         # 出すのは：新しい機会のとき／前に出してから INTENT_REPEAT_SEC たってもまだプラスのとき
         ep = eps.get(user)
-        if ep is None or t0 - ep.get("sent", 0) >= INTENT_REPEAT_SEC:
+        due = ep is None or t0 - ep.get("sent", 0) >= INTENT_REPEAT_SEC
+        if due and time.time() - t0 > FRESH_SEC:
+            # 遅い回の依頼は送る係に届く前に古くなる → 次の回の頭で確かめ直して出す（fast_intents）
+            pend = state.setdefault("pending", [])
+            if len(pend) < PENDING_MAX:
+                pend.append({"t": int(time.time()), "user": user, "coll": pair["coll"], "debt": pair["debt"], "debt_dec": pair["debt_dec"],
+                             "amount": best["amount"], "src": best["src"], "route": [list(h) for h in best["route"]],
+                             "gas": gas, "block": head})
+            hk = res.setdefault("intent_held", {})
+            hk["next_run"] = hk.get("next_run", 0) + 1
+            c["intent_held"] = "next_run"
+            if ep is not None:
+                ep["sent"] = int(t0)
+        elif due:
+            deadline = min(deadline, t0 + FRESH_END_SEC)     # 依頼を出した回は早く終える
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + liq_data(best["src"], pair["coll"], pair["debt"], user, best["amount"], best["route"],
