@@ -24,3 +24,11 @@
 | ethereum | 0x7bc40746 | 0x66ddce67 | Yearn v2 の harvest（7 日 17 件・送り主 2 人） | 見本 1 回 | 係の仕事（keeper）の見込み・未確認 |
 
 前の回の上位（base 0x99999960・0x682718ef・0x9e683f64、optimism 0x98374401・0x3fdd4959、base 0xc9a56bab・0x1294d0ee）は答え待ちのまま。
+
+## 追記 13:40 JST：13:00 の回の答えが届いた（wiki 13:16 版）
+- 測定：答え 16 件のうち 15 件が全部 **Connection refused**（受領書 16,292 件・生の呼び出し 14 件。answered_at 13:00:49〜58 JST）。受領書が取れたのは scout-20261219-1245-gather-ethereum-2 の **1,546 件**（残り 1,254 は予算切れで次の回、119 は not found）。pending 93 依頼。
+- 仕分け（tools/scout_batch_classify.py、notes/ledger/batch-20261219-1335.md）：1,546 取引・637 組 → 深掘り候補 14、値段待ち（swap）321、未知トークン 15、公開の入口の利用者 263、増えない 24。
+  - 深掘り候補 14 組は全部 Ethereum の「輪で WETH が増える」形（0x930b88a5→0x1103fc56 13 回で WETH +2.135・ガス 0.00145 ETH、0xa323f647→同じ契約 5 回で +0.354 など）。同じブロックの速さ勝負の裁定で、Ethereum の本番は limits.yaml の max_gas_gwei が 0 → **まねない（速さ勝負・資金なし）**。0x00ae3b7e→0x00acd500（3 回で USDT +1,563・WETH +0.0168）は fb_morpho_hold_eth がまねている Morpho の清算者で、受領書でもプラスを確かめた。
+- 答え係の直し：同じ時刻に live-ops が直していた（31590bae、P83：中継につながらない呼び出しがあれば relay_down を付けて済みにせず次の回に読み直す）。偵察役の同じ直しは取り下げ、そちらを使う。確かめる数字：次の回の scout-20261219-1340-retry-* で Connection refused の件数（前 16,292／16,292 → 目標 0）。
+- 出し直し：空振りの 17,607 件（scout-20261219-1340-retry-*、16 依頼）と base 0x1294d0ee の受領書・Base の Morpho FlashLoan ログ（scout-20261219-1340-base-*）。古い id は済みになっているので新しい id にした。
+- 毎時 0 分ごろ中継が数十秒落ちる原因は未確認（12-18 17:00・18:00、12-19 13:00 と同じ形。live-ops の P84・P86 と同じ時刻帯）。
