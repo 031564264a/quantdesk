@@ -33,3 +33,6 @@
 
 - DefiLlama 調査の進み（index.json）：chains_done_this_round 3、tvl_share_done 0.677、protocols_with_candidates 83（前の回から増えていない。Base の途中）。
 - 台帳に足すべき署名：この回は無し。
+
+## 時刻の注記
+このノートと依頼の id の「13:45」は、前の回の「13:40」の続きで付けた番号。実際に書いた時刻は 12-19 13:27 JST（PC の時計）で、読んだ wiki は 13:16 版。前の回の「13:40」も実際は 13:21 ごろ。
