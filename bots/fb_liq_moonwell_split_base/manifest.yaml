@@ -7,8 +7,8 @@ runner_unit: true
 interval_sec: 60
 enabled: true
 exploration_only: false
-balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない。intents も出さない
-guarantor: atomic_revert     # 本番にするなら：split() と清算を 1 取引で行う契約（利益が minProfit 未満・換金不足・清算の失敗はリバート）。契約は未作成
+balance_usd: 0               # 署名鍵を持たない。送信しない。12-19 22:45 から intents を出す（送るのは live/ai_live.py）
+guarantor: atomic_revert     # 本番にするなら：split() と清算を 1 取引で行う契約（利益が minProfit 未満・換金不足・清算の失敗はリバート）。契約は live/Contract.sol（12-19 22:45）
 earner_evidence: >
   Base の送り主 0x1294d0ee4a0a47b8c06e63a3aac0ce9223331376 → 契約 0xf1a0bce2e1b518a65b00371c43b90ed62061e302（関数 0x6e4ffa65）。
   notes/ledger/base-0x1294d0ee.md（偵察役が受領書のログで確かめた。RPC の答え scout-20261219-1340-base-0x1294-receipts）。

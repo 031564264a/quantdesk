@@ -1,0 +1,10 @@
+# 12-19 22:45 作り手 builder-pc。paper の positive_verified 3（成績表 12-19 22:31 版）を受けて、本番用の契約を置く（ai_reviewed.json には載せない）。
+# 契約：fb_liq_moonwell_base/live/Contract.sol（Opus が確かめた CForkLiquidator）の写しに、owner だけの入口 liquidateAfterSplit を足したもの。
+# 分配口.split() → Morpho（手数料なし）か Aave のフラッシュローン → liquidateBorrow → 担保の mToken を redeem → プールを直接呼んで売る → 返す。
+# split() の失敗・利益が minProfit 未満・換金不足・清算の失敗は取り消し。利益（借入の資産）はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidateAfterSplit
+contract: CForkSplitLiquidator
+chains: [base]
+# constructor(owner, morpho, aavePool, wnative) の 2 番目以降（fb_liq_moonwell_base と同じ）
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xA238Dd80C259a72e81d7e4664a9801593F98d1c5, 0x4200000000000000000000000000000000000006]

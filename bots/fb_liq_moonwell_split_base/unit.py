@@ -1,7 +1,9 @@
 """fb_liq_moonwell_split_base：Base の Moonwell で「担保の市場に現金が無くて換金できない」借り手の清算を、
 同じ取引の先頭で手数料の分配口 split() を呼んで現金を入れてから行う形で試算する paper の単位。
 
-作り手：builder（2026-12-19 17:40）。実資金なし・送信なし・鍵なし。本番用の契約は無い（paper のみ）。
+作り手：builder（2026-12-19 17:40）。実資金なし・送信なし・鍵なし。
+12-19 22:45：本番用の契約 live/Contract.sol（CForkSplitLiquidator。fb_liq_moonwell_base の確かめ済みの契約の写しに、
+  owner だけの入口 liquidateAfterSplit(分配口, …) を足したもの）と live/live.yaml を置き、依頼（intents）を出す。この単位は送らない（送るのは live/ai_live.py）。
 まねた相手：Base の送り主 0x1294d0ee4a0a47b8c06e63a3aac0ce9223331376 → 契約 0xf1a0bce2e1b518a65b00371c43b90ed62061e302（関数 0x6e4ffa65）。
   notes/ledger/base-0x1294d0ee.md・notes/earners/base-0x1294d0ee.md。受領書のログ（RPC の答え scout-20261219-1340-base-0x1294-receipts）で確かめた形：
   証拠の取引 1：0x73cc1c47…（ブロック 71,761,496）＝ 分配口 0x5e868c8c の split() が金庫 0xc1256ae5 の手数料の持分を引き出して
@@ -24,8 +26,9 @@
      ＝ 現金を入れる → 借りる → liquidateBorrow → redeem → プール直で換金 → 返す、を 1 回で試算。利益は借入の資産で数える。
   4. ガス代（eth_estimateGas × gasPrice ＋ L1 の分）を引いてプラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ）。
   5. 他人の清算と見比べて won_race / lost_race / unknown を記録する。
-本番にするには：split() と清算を 1 取引で行う入口（例 liquidateAfterSplit(分配口, …)、owner だけ・利益不足は取り消し）を持つ契約が要る。
-  この PC には solc が無く、確かめていない契約は出さないので intents は出さない。1 回に取れる額は分配口にたまった手数料まで（証拠は 1.2 ドルと 1,760 sats）。
+本番（12-19 22:45）：live/Contract.sol の liquidateAfterSplit(分配口, …)（owner だけ・split() の失敗・利益不足・換金不足は取り消し）。
+  この PC には solc が無く、契約のコンパイルはサーバーの関門が初めて行う（試算は今までどおり CForkLiquidator＋Multicall3 の同じ流れ）。
+  送る直前に送る係が本物の契約で eth_call と閉じ込めの確認をする。1 回に取れる額は分配口にたまった手数料まで（証拠は 1.2 ドルと 1,760 sats）。
 割り込み（サンドイッチ・フロントラン）はしない。split() は誰でも呼べる公開の分配の関数で、決められたとおりに手数料を準備金へ足すだけ（値段や他人の取引に触らない）。
 自己完結（他の bot を import しない）。
 """
@@ -102,11 +105,17 @@ SIZES = ((1, 1), (1, 2), (1, 5), (1, 10))
 SIM_GAS = 3_000_000          # 12-18：試算 1 回のガス上限（中継の既定 1,000 万で「重すぎる」と断られていた。清算＋換金は 100 万前後）
 REDEEM_BLOCK_SEC = 1800      # 12-18：担保の引き出し（redeem）が失敗した市場は 30 分外し、別の担保の市場で試す   # 返済額：上限の全部・半分・2 割・1 割（12-17 小口を足す）
 MIN_REPAY_USD = 0.5       # これ未満の返済は塵として試算しない
-STEP_BUDGET_SEC = 150
+STEP_BUDGET_SEC = 50      # 12-19 22:45：150 → 50。成績表で 1 回 152.66 秒（間隔 60 秒・依頼の寿命 90 秒）。古い試算の依頼を出さないよう 1 回を間隔の中に収める
 SKIP_DUST_SEC = 1800      # 塵の借り手を次に見るまで（分配口に手数料がたまれば取れる額が増えるので短め）
 SKIP_FAIL_SEC = 1800      # 試算が全部リバート・ガス後マイナスだった借り手を次に見るまで
 GAS_FALLBACK = 900_000    # eth_estimateGas が使えないときの見積もり
 L1_FEE_USD = 0.02         # L1 に載せる分（liq_morpho_base と同じ見積もり）
+# 12-19 22:45 本番の依頼（intents）。送る係（live/ai_live.py）は「ガス上限 1.2 倍 × 手数料の上限（base の 2 倍＋tip）」のガス代を
+# 受け取りが超えるときだけ送る。試算の利益がガス代のこの倍数に届かない小口は、依頼を出さず intent_held に数えるだけ
+INTENT_MARGIN = 2.5
+INTENT_REPEAT_SEC = 600   # 同じ借り手・同じ形の依頼を出し直すまで（状況が変わればすぐ出す）
+# 利益が残る借入の資産がこの中（換金できるお金：WETH・USDC）のときだけ依頼を出す（12-18 16:55 閉じ込めの守り）
+LIVE_CASH = ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913")
 
 SESSION = requests.Session()
 
@@ -135,6 +144,8 @@ S_ASSETS = sel("getAssetsIn(address)")
 S_SNAP = sel("getAccountSnapshot(address)")
 S_CASH = sel("getCash()")   # 12-18 07:20：担保の市場に残っている現金（引き出せる上限）
 S_SPLIT = sel("split()")   # 0xf7654176。分配口の公開の関数
+# 本番の入口（live/Contract.sol）：split() → 清算 を 1 取引で。引数は先頭に分配口、あとは liquidate と同じ
+S_LAS = sel("liquidateAfterSplit(address,uint8,address,address,address,uint256," + HOP + ",uint256)")
 S_UNDERLYING = sel("underlying()")
 S_COMPTROLLER = sel("comptroller()")
 S_PRICE = sel("getUnderlyingPrice(address)")
@@ -307,6 +318,32 @@ def liq_data(src, m_debt, m_coll, borrower, repay, route, min_profit=0):
     """本番で送るのと同じ calldata。route は [(pool, kind, tokenOut), ...]（担保の資産 → 借入の資産）。"""
     return S_LIQUIDATE + encode(["uint8", "address", "address", "address", "uint256", HOP, "uint256"],
                                 [src, m_debt, m_coll, borrower, repay, [tuple(h) for h in route], min_profit])
+
+
+def las_data(splitter, src, m_debt, m_coll, borrower, repay, route, min_profit):
+    """本番で送る calldata：liquidateAfterSplit(分配口, src, mDebt, mColl, borrower, repay, route, minProfit)。
+    試算（split_data）と同じ順（split() → liquidate）を、自分の契約の 1 つの入口で行う。"""
+    return S_LAS + encode(["address", "uint8", "address", "address", "address", "uint256", HOP, "uint256"],
+                          [splitter, src, m_debt, m_coll, borrower, repay, [tuple(h) for h in route], min_profit])
+
+
+def intent_for(state, borrower, pair, best, p_usd, cost, net, now):
+    """本番の依頼を出すか。→ (依頼 or None, 出さない理由 or None)。同じ借り手・同じ形は INTENT_REPEAT_SEC の間は出し直さない。"""
+    if str(state["markets"][pair["m_debt"]]).lower() not in LIVE_CASH:
+        return None, "debt_not_cash"
+    if p_usd < INTENT_MARGIN * cost:
+        return None, "margin"
+    key = "%s|%s|%s|%d|%d" % (pair["m_debt"], pair["m_coll"], best["repay"], best["src"], len(best["route"]))
+    sent = state.setdefault("intent_sent", {})
+    last = sent.get(borrower)
+    if last and last[0] == key and now - last[1] < INTENT_REPEAT_SEC:
+        return None, "repeat"
+    sent[borrower] = [key, int(now)]
+    for b in [b for b, v in sent.items() if now - v[1] > 6 * 3600]:
+        sent.pop(b)
+    data = las_data(SPLITTERS[pair["m_coll"]], best["src"], pair["m_debt"], pair["m_coll"], borrower, best["repay"], best["route"],
+                    min_profit_floor(best["profit"], p_usd, cost))
+    return {"chain": CHAIN, "why": f"{borrower[:10]} 純益 {net:.4f} ドル", "data": "0x" + data.hex()}, None
 
 
 def usd(amount, price):
@@ -805,9 +842,17 @@ def _step(state, res):
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         positive_now += 1
-        # 本番の依頼（intents）は出さない：split() と清算を 1 取引で行う入口を持つ契約がまだ無い（paper のみ）。
-        # 契約に渡すはずの下限（ガス代の 1.5 倍以上）だけ記録する
+        # 契約に渡す下限（ガス代の 1.5 倍以上。試算の利益は超えない）
         c["min_profit"] = min_profit_floor(best["profit"], p_usd, cost)
+        # 12-19 22:45 本番の依頼。送り先は送る係（live/ai_live.py）がデプロイした契約（live/Contract.sol）に決まる
+        it, held = intent_for(state, borrower, pair, best, p_usd, cost, net, t0)
+        if it:
+            res.setdefault("intents", []).append(it)
+            c["intent"] = 1
+        else:
+            c["intent_held"] = held
+            hk = res.setdefault("intent_held", {})
+            hk[held] = hk.get(held, 0) + 1
         if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[borrower] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1

@@ -55,7 +55,6 @@ def test_gate_and_manifest():
     head = src.split('"""')[1]
     for s in (u.EARNER, u.EARNER_CONTRACT, "0x6e4ffa65", "0x73cc1c47", "0xce5a0a41", "split()"):
         assert s in head
-    assert not (UNITDIR / "live").exists()          # paper のみ。本番用の契約は置かない
     assert list((ROOT / "notes" / "fb").glob("*fb_liq_moonwell_split_base*.md"))
 
 
@@ -166,7 +165,7 @@ def patch_step(monkeypatch, pos, split_ms={MUSDC}, profit=48857000000000, sims=N
     monkeypatch.setattr(u, "gas_of", lambda data: (700_000, "estimate"))
 
 
-def test_step_positive_once_and_no_intents(monkeypatch):
+def test_step_positive_once_and_intent(monkeypatch):
     sims = []
     patch_step(monkeypatch, positions(), sims=sims)
     state = {}
@@ -175,7 +174,16 @@ def test_step_positive_once_and_no_intents(monkeypatch):
     assert r["opportunities"] == 1 and r["sim_positive_step"] == 1 and r["positive"] == 1
     # 利益 0.000048857 WETH × 3000 = 0.1466 ドル、ガス 700k × 0.006 gwei × 3000 = 0.0126 ＋ L1 0.02
     assert abs(r["est_net_usd"] - (0.146571 - 0.0126 - 0.02)) < 1e-4
-    assert "intents" not in r                      # paper のみ
+    # 本番の依頼：live/Contract.sol の liquidateAfterSplit(分配口, src, mDebt, mColl, borrower, repay, route, minProfit)
+    (it,) = r["intents"]
+    assert it["chain"] == "base" and "純益" in it["why"] and "to" not in it
+    raw = bytes.fromhex(it["data"][2:])
+    assert raw[:4] == u.S_LAS
+    sp, src_, md, mc, bw, repay, route, minp = decode(
+        ["address", "uint8", "address", "address", "address", "uint256", u.HOP, "uint256"], raw[4:])
+    assert sp.lower() == u.SPLITTERS[MUSDC] and src_ == 0 and md.lower() == MWETH and mc.lower() == MUSDC and bw.lower() == BORROWER
+    assert repay == sims[0]["repay"] and [h[0].lower() for h in route] == [POOL.lower()] and minp == r["candidates"][0]["min_profit"]
+    assert r["candidates"][0]["intent"] == 1
     c = r["candidates"][0]
     assert c["result"] == "sim_ok" and c["m_coll"] == MUSDC
     # 契約に渡すはずの下限はガス代の 1.5 倍以上（利益は超えない）
@@ -184,6 +192,66 @@ def test_step_positive_once_and_no_intents(monkeypatch):
     # 同じ借り手の同じ機会は数え直さない
     r2 = u.step(state)
     assert r2["sim_positive_step"] == 0 and r2["positive"] == 0 and r2["sim_positive_now"] == 1
+    # 同じ借り手・同じ形の依頼は出し直さない（状況が変わるか、10 分たつまで）
+    assert "intents" not in r2 and r2["intent_held"] == {"repeat": 1}
+    state["intent_sent"][BORROWER][1] -= u.INTENT_REPEAT_SEC + 1
+    assert len(u.step(state)["intents"]) == 1
+
+
+def test_no_intent_when_margin_is_thin_or_debt_is_not_cash(monkeypatch):
+    # 利益 0.00002 WETH × 3000 = 0.06 ドル、ガス代 0.0326 ドル：ガス後はプラスだが、送る係のガス代の勘定（上限 × 1.2）に届かない小口
+    patch_step(monkeypatch, positions(), profit=2 * 10 ** 13)
+    r = u.step({})
+    assert r["positive"] == 1 and "intents" not in r and r["intent_held"] == {"margin": 1}
+    assert r["candidates"][0]["intent_held"] == "margin"
+    # 利益が残る借入の資産が換金できるお金（WETH・USDC）でなければ依頼を出さない
+    state = {"markets": {MWETH: "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"}}
+    pair = {"m_debt": MWETH, "m_coll": MUSDC}
+    best = {"src": 0, "route": [(POOL, 0, u.WETH)], "repay": 10 ** 15, "profit": 10 ** 15}
+    assert u.intent_for(state, BORROWER, pair, best, 3.0, 0.03, 2.97, 1000.0) == (None, "debt_not_cash")
+    state["markets"][MWETH] = u.WETH.lower()
+    it, held = u.intent_for(state, BORROWER, pair, best, 3.0, 0.03, 2.97, 1000.0)
+    assert held is None and it["data"].startswith("0x" + u.S_LAS.hex())
+    # 返済額が変われば（状況が変わった）すぐ出し直す
+    assert u.intent_for(state, BORROWER, pair, best, 3.0, 0.03, 2.97, 1001.0) == (None, "repeat")
+    assert u.intent_for(state, BORROWER, pair, dict(best, repay=2 * 10 ** 15), 3.0, 0.03, 2.97, 1002.0)[0] is not None
+
+
+def test_live_contract_passes_gate_and_differs_from_reviewed_only_at_entry():
+    from live import ai_live
+    d = UNITDIR / "live"
+    src = (d / "Contract.sol").read_text(encoding="utf-8")
+    cfg = ai_live.load_yaml_flat(d / "live.yaml")
+    assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidateAfterSplit" and cfg["chains"] == ["base"]
+    assert cfg["contract"] == "CForkSplitLiquidator" and "contract CForkSplitLiquidator {" in src
+    assert [a.lower() for a in cfg["args_base"]] == [u.MORPHO.lower(), u.AAVE_POOL.lower(), u.WETH.lower()]
+    # 機械の関門（静的検査）を通る。送る係が数える関数番号は、単位の依頼の先頭と同じ
+    assert ai_live.static_check(src, cfg["entry"]) == []
+    assert ai_live.selector_of(src, cfg["entry"]) == "0x" + u.S_LAS.hex()
+    # 外から呼べる（view でない）関数は、入口・コールバック 3 つ・rescue だけ
+    names = sorted(n for n, _m, _b in ai_live.functions(ai_live.strip_comments(src)))
+    assert names == ["executeOperation", "liquidateAfterSplit", "onMorphoFlashLoan", "rescue", "uniswapV3SwapCallback"]
+    # split() の関数番号・失敗は取り消し・owner の確認が split() より先
+    body = src[src.index("function liquidateAfterSplit("):src.index("function _liquidate(")]
+    assert "splitter.call(abi.encodeWithSelector(0x" + u.S_SPLIT.hex() + "))" in body and "if (!ok) revert SplitFailed();" in body
+    assert body.index("if (msg.sender != owner) revert NotOwner();") < body.index("splitter.call(")
+    assert body.index("splitter.call(") < body.index("_liquidate(src, mDebt, mColl, borrower, repay, route, minProfit)")
+    # Opus が確かめた契約（fb_liq_moonwell_base）との違いは入口の所だけ：足した入口を取り除き、名前を戻すと、コメント以外は 1 文字も違わない
+    ref = (ROOT / "bots" / "fb_liq_moonwell_base" / "live" / "Contract.sol").read_text(encoding="utf-8")
+    norm = lambda t: " ".join(ai_live.strip_comments(t[t.index("interface IERC20"):]).split())  # noqa: E731
+    back = norm(src)
+    wrapper = back[back.index("function liquidateAfterSplit("):back.index("function _liquidate(")]
+    assert wrapper.count("{") == wrapper.count("}") == 1 and wrapper.rstrip().endswith("}")
+
+    def once(t, a, b):
+        assert t.count(a) == 1, a
+        return t.replace(a, b)
+    back = once(back, wrapper, "")
+    back = once(back, "function _liquidate(", "function liquidate(")
+    back = once(back, ") private returns (uint256 profit) {", ") external returns (uint256 profit) { if (msg.sender != owner) revert NotOwner();")
+    back = once(back, "error SplitFailed(); ", "")
+    back = once(back, "contract CForkSplitLiquidator {", "contract CForkLiquidator {")
+    assert back == norm(ref)
 
 
 def test_step_negative_after_gas(monkeypatch):
