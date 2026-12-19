@@ -101,7 +101,8 @@ def test_gate_and_manifest():
     assert u.SRCS == (1, 3) and u.MORPHO == u.ZERO and u.L1_FEE_USD == 0.0 and u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 30
     assert len(set(u.EARNERS)) == 3 and len(u.SEED_USERS) == 3 and set(u.EVIDENCE_ASSETS) == {u.USDC_E, u.DAI_E}
     assert set(u.dry_override()[u.DRY_ADDR]["stateDiff"]) == {"0x" + i.to_bytes(32, "big").hex() for i in (0, 1, 2, 3, 7)}
-    assert not (ROOT / "live" / "ai_reviewed.json").read_text().count('"' + UNIT + '"')   # 関門まかせ（載せない）
+    # 12-19 22:50 オーナー指示「未知数の bot も本番にデプロイして」：Opus が契約を確かめて ai_reviewed.json に載せた（前は関門まかせで載せていなかった）
+    assert UNIT in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

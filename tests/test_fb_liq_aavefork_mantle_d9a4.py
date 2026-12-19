@@ -104,7 +104,8 @@ def test_gate_and_manifest():
     assert u.EVIDENCE_V2_POOLS == () and all(x == x.lower() for x in u.ALL_EVIDENCE_POOLS + u.SEED_USERS + u.EARNERS)
     assert u.DRY_ADDR not in (load_other("fb_liq_aave_mantle").DRY_ADDR, load_other("fb_liq_lendle_mantle").DRY_ADDR)
     assert u.POOL.lower() not in (load_other("fb_liq_aave_mantle").POOL.lower(), load_other("fb_liq_lendle_mantle").POOL.lower())
-    assert not (ROOT / "live" / "ai_reviewed.json").read_text().count('"' + UNIT + '"')   # 関門まかせ（載せない）
+    # 12-19 22:50 オーナー指示「未知数の bot も本番にデプロイして」：Opus が契約を確かめて ai_reviewed.json に載せた（前は関門まかせで載せていなかった）
+    assert UNIT in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

@@ -1,0 +1,119 @@
+{
+ "id": "pc-20261219-2255-cash-avalanche",
+ "by": "chat-pc",
+ "chain": "avalanche",
+ "why": "オーナー指示（12-19 22:50）で本番に出す単位のチェーン。換金できるお金の表に足す前に、symbol・decimals・ガス価格・KMS のアドレスの残高を確かめる",
+ "calls": [
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x49D5c2BdFfac6CE2BFdB6640F4F80f226bc10bAB",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x49D5c2BdFfac6CE2BFdB6640F4F80f226bc10bAB",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9702230A8Ea53601f5cD2dc00fDBc13d4dF4A8c7",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd586E7F844cEa2F87f50152665BCbc2C279D8d70",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd586E7F844cEa2F87f50152665BCbc2C279D8d70",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

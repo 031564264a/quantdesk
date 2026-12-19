@@ -1,0 +1,119 @@
+{
+ "id": "pc-20261219-2255-cash-bsc",
+ "by": "chat-pc",
+ "chain": "bsc",
+ "why": "オーナー指示（12-19 22:50）で本番に出す単位のチェーン。換金できるお金の表に足す前に、symbol・decimals・ガス価格・KMS のアドレスの残高を確かめる",
+ "calls": [
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2170Ed0880ac9A755fd29B2688956BD959F933F8",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x55d398326f99059fF775485246999027B3197955",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x55d398326f99059fF775485246999027B3197955",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1AF3F329e8BE154074D8769D1FFa4eE058B1DBc3",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1AF3F329e8BE154074D8769D1FFa4eE058B1DBc3",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

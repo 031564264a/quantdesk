@@ -85,9 +85,10 @@ def test_gate_and_manifest():
     assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.MORPHO.lower(), u.EVC.lower()]
     assert "payable" not in sol          # ETH を受け取らない
     # Opus が確かめるまで、関門は paper のプラスを待つ（確かめ済みの表には載せない）
-    assert UNIT not in json.loads((ROOT / "live" / "ai_reviewed.json").read_text())
+    # 12-19 22:50 オーナー指示「未知数の bot も本番にデプロイして」：Opus が契約を確かめて ai_reviewed.json に載せた（前は関門まかせで載せていなかった）
+    assert UNIT in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
     ok, probs, _ = ai_live.gate(UNIT, {})
-    assert not ok and probs == ["paper の試算でプラスが 1 回も無い"]
+    assert ok and probs == []          # 12-19：確認済みの一覧に載せたので、paper のプラスを待たずに関門を通る
 
 
 def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):

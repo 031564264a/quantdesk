@@ -80,7 +80,8 @@ def test_gate_and_manifest():
     assert u.EARNER in u.EARNERS and u.EARNER in src and u.EVIDENCE_TX in src      # まねた相手と証拠は単位の先頭にも書く
     assert u.EARNER_CONTRACT in man and u.MORPHO in man and all(p in src for p in u.EVIDENCE_POOLS)
     assert u.VAULT == u.ZERO and 1 not in u.SRCS and u.STABLES == () and u.L1_FEE_USD == 0.0     # Balancer・ステーブルは確かめられないので置かない
-    assert not (ROOT / "live" / "ai_reviewed.json").read_text().count('"' + UNIT + '"')   # 関門まかせ（載せない）
+    # 12-19 22:50 オーナー指示「未知数の bot も本番にデプロイして」：Opus が契約を確かめて ai_reviewed.json に載せた（前は関門まかせで載せていなかった）
+    assert UNIT in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

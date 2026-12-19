@@ -91,7 +91,8 @@ def test_gate_and_manifest():
     # 相手と同じ Balancer が最初。Morpho は置かない（Avalanche にあるか確かめられない）。プール自身のフラッシュは最後
     assert u.SRCS == (1, 2) and u.MORPHO == u.ZERO and u.L1_FEE_USD == 0.0 and u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 60
     assert u.SEED_USERS == ("0xbf5d24cd9732e8e95665699875ef592bebdd0281",) and u.EVIDENCE_ASSETS == (u.WNATIVE,)
-    assert not (ROOT / "live" / "ai_reviewed.json").read_text().count('"' + UNIT + '"')   # 関門まかせ（載せない）
+    # 12-19 22:50 オーナー指示「未知数の bot も本番にデプロイして」：Opus が契約を確かめて ai_reviewed.json に載せた（前は関門まかせで載せていなかった）
+    assert UNIT in json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

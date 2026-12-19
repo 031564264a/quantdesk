@@ -40,8 +40,27 @@ OWN_KEYS = ("opportunities", "est_net_usd", "positive")
 EST_NET_MAX_PER_STEP = 10_000.0
 
 
+# 12-19 オーナー指示「paper で止めてる調査用の bot も使って調査役が調査するように。今の作業は止めずに追加する形で」：
+# DISABLED の単位でも、同じフォルダに RESEARCH という印のファイルがあれば「調査専用」として低い頻度で回す。
+#   - 成績には数えない（opportunities・est_net_usd・positive は observed_* に移す。判定役・本番の関門は見ない）。
+#   - 間隔は RESEARCH_INTERVAL_SEC（既定 2 時間）以上、同時に動かすのは RESEARCH_WORKERS（既定 2）まで＝いつもの単位の邪魔をしない。
+#   - 成績表に research: 1 を付ける。偵察役がそこから候補（アドレス・取引）を拾い、受領書で確かめてから notes に書く。
+RESEARCH_INTERVAL_SEC = int(os.environ.get("RESEARCH_INTERVAL_SEC", "7200"))
+RESEARCH_WORKERS = int(os.environ.get("RESEARCH_WORKERS", "2"))
+
+
+def is_research(unit_dir):
+    return (unit_dir / "RESEARCH").exists() and (unit_dir / "DISABLED").exists()
+
+
+def stagger(name, span):
+    """調査専用の単位の最初の回を、間隔の中にばらして置く（再起動のたびに 100 本が一斉に走らないように）。名前で決まる。"""
+    import zlib
+    return zlib.crc32(name.encode()) % max(1, int(span))
+
+
 def is_exploration(name, unit_dir):
-    if "scout" in name:
+    if "scout" in name or is_research(unit_dir):
         return True
     try:
         return "exploration_only: true" in (unit_dir / "manifest.yaml").read_text()
@@ -140,6 +159,10 @@ def main():
             with lock:
                 sb["runs"] += 1
                 sb["fail_streak"] = 0
+                if u.get("research"):
+                    sb["research"] = 1
+                else:
+                    sb.pop("research", None)
                 merge(sb, res)
                 sb["last_ok"] = int(t0)
                 sb["last_sec"] = round(time.time() - t0, 2)
@@ -162,18 +185,20 @@ def main():
                 name, m = f.parent.name, f.stat().st_mtime
                 if (ONLY and not name.startswith(ONLY)) or (not ONLY and SKIP and name.startswith(SKIP)):
                     continue
-                if (f.parent / "DISABLED").exists():
+                if (f.parent / "DISABLED").exists() and not is_research(f.parent):
                     continue
                 if mtimes.get(name) == m:
                     continue
                 try:
-                    units[name] = {"mod": load_unit(f), "dir": f.parent}
+                    units[name] = {"mod": load_unit(f), "dir": f.parent, "research": is_research(f.parent)}
                     mtimes[name] = m
-                    next_run.setdefault(name, now)
+                    next_run.setdefault(name, now + (stagger(name, RESEARCH_INTERVAL_SEC) if units[name]["research"] else 0))
                 except Exception as e:  # noqa: BLE001
                     board.setdefault(name, {"runs": 0, "fail_streak": 0, "paused_until": 0, "totals": {}, "latest": {}})
                     board[name]["load_error"] = f"{type(e).__name__}: {str(e)[:200]}"
-            for name in [n for n in units if not (BOTS / n / "unit.py").exists() or (BOTS / n / "DISABLED").exists()]:
+            for name in [n for n in units if not (BOTS / n / "unit.py").exists()
+                         or ((BOTS / n / "DISABLED").exists() and not is_research(BOTS / n))
+                         or units[n].get("research") != is_research(BOTS / n)]:
                 units.pop(name)
                 mtimes.pop(name, None)
             with lock:
@@ -184,6 +209,13 @@ def main():
             if not getattr(u["mod"], "ENABLED", True) or name in running or now < next_run.get(name, 0):
                 continue
             if board.get(name, {}).get("paused_until", 0) > now:
+                continue
+            if u.get("research"):
+                if sum(1 for n in running if units.get(n, {}).get("research")) >= RESEARCH_WORKERS:
+                    continue
+                next_run[name] = now + max(RESEARCH_INTERVAL_SEC, int(getattr(u["mod"], "INTERVAL_SEC", 300)))
+                running.add(name)
+                pool.submit(run, name)
                 continue
             next_run[name] = now + max(30, int(getattr(u["mod"], "INTERVAL_SEC", 300)))
             running.add(name)

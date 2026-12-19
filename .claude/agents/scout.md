@@ -21,6 +21,7 @@ memory: user
 - status/tx_skim.json：約 90 チェーンの全取引の流し見（取引・呼び出し先・送り主・トークン・稼いだ取引。earners＝何日も・何回も稼いでいる送り主）
 - status/event_ledger.json：清算・オークション・harvest・償還の契約ごとの集計（top）と、フラッシュローンの借り手の名簿（flash_borrowers）
 - status/markets.json、status/runner.scoreboard.json（u_earner_verify の plausible）
+- （12-19 オーナー指示「paper で止めてる調査用の bot も使って調査役が調査するように。今の作業は止めずに追加で」）status/runner_ds.scoreboard.json の board のうち research: 1 の単位（止めた調査用の単位 133 本。サーバーの runner が 2 時間に 1 回・同時 2 本だけ回す。bots/<単位>/RESEARCH が印）。latest と totals の observed_*・候補のアドレス・取引ハッシュが入る。**これは候補であって稼ぎ手ではない**（残高の増減から探す型は、以前の検証で本物が 3% だった）。
 - status/llama_survey/<chain>.json と index.json（12-18 オーナー指示「DefiLlama の EVM のプロトコルを 1 チェーンずつ全部見る。すべて RPC で確かめる」。tools/llama_survey.py がアダプタのアドレスを eth_getCode で確かめ、ログと受領書から送り主ごとの回数・ガス・トークンの出入りと earner_candidates を出す。
   対象は DefiLlama の全チェーン 611 × 各チェーンのページ（defillama.com/chain/<名前>）の一覧の全行（例：Arbitrum 1,079 行）。1 行が protocols の 1 要素で、親プロトコルは parts に子が入る。
   EVM でない・chainId の分からないチェーンは一覧だけで reason 付き）
@@ -32,6 +33,7 @@ memory: user
    - 答え（status/rpc_answers/<id>.json の txs：from・to・selector・status・gas_cost_wei・erc20_net）を、python の小さなスクリプトで一度に仕分ける（片側だけの受け取り＝one_sided、同じトークンが出て戻る輪＝loop と 1 回の差し引き、清算・オークションなどのイベント、送り主・呼び出し先ごとの回数）。スクリプトは tools/scout_batch_*.py に置いて次の回も使う（読むだけ・RPC は呼ばない）。
    - 結果は 1 回でまとめて notes/ledger/batch-<日付-時刻>.md（表：チェーン・送り主・呼び出し先・回数・種類・差し引き・判定）に書く。値段の要る純益の確かめは、notes/earners/<chain>-<addr8>.md（1 行目 `# <chain> 0x<アドレス>`、本文に `証拠の取引：0x…`）を書けば、サーバーの u_earner_verify が受領書と値段で自動で確かめる（結果は runner.scoreboard.json の u_earner_verify）。
    - 手で深掘りするのは、仕分けの上位（回数が多く差し引きがプラス、清算・オークションなどの手口）の数件だけ。この回に仕分けた件数（目標：数千件）を報告に書く。
+0.5. 調査専用の単位（research: 1）の結果も、0. のまとめ処理に入れる：latest から 0x＋40 桁のアドレスと 0x＋64 桁の取引ハッシュを python で全部拾い、まだ notes/ledger に無いものをチェーンごとの依頼（txs）に足して、受領書（erc20_net・gas_cost_wei）で仕分ける。受領書で差し引きがプラスだったものだけを notes/ledger・notes/earners に書く。結果が空・エラーだけの単位は報告に名前を数えるだけでよい（直さない。直すのは判定役・作り手）。この回に見た research の単位の数と、拾った候補の数を報告に書く。
 1. tx_skim の earners と event_ledger の top・flash_borrowers から、まだ notes/ledger/ に無いものは 0. のまとめ処理で数千件を一度に仕分ける。そのうち上位の数件だけを 1 件 3〜6 行で書く（notes/ledger/<chain>-<addr 先頭 10 文字>.md）：何をしているか（清算・裁定・オークション・harvest・償還など）、個人の bot かプロトコルの係か、速さ勝負か放置か、元手、換金できるか。判定は「深掘りする／まねない（理由）／保留」。
 2. 「深掘りする」の上位 2〜4 件を、証拠の取引の受領書（受け取り − 支払い − ガス）で確かめ、経路・速さ・元手を notes/earners/<日付>-<短い名前>.md に書く。測った数字と読んだ数字を分ける。
 3. 換金の確認は必須：受け取るものが DEX で実際に売れるか（プールと中身）、払い戻しが誰でもすぐできるか、評価と売値がずれていないか。だめなものは「まねない」。

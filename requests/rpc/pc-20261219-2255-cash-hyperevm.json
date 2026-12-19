@@ -1,0 +1,79 @@
+{
+ "id": "pc-20261219-2255-cash-hyperevm",
+ "by": "chat-pc",
+ "chain": "hyperevm",
+ "why": "オーナー指示（12-19 22:50）で本番に出す単位のチェーン。換金できるお金の表に足す前に、symbol・decimals・ガス価格・KMS のアドレスの残高を確かめる",
+ "calls": [
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5555555555555555555555555555555555555555",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5555555555555555555555555555555555555555",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb88339CB7199b77E23DB6E890353E22632Ba630f",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb88339CB7199b77E23DB6E890353E22632Ba630f",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xB8CE59FC3717ada4C02eaDF9682A9e934F625ebb",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
