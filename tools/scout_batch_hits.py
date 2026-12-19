@@ -9,7 +9,7 @@
   深掘り候補 : 3 回以上・2 時間以上にわたる・純益（net − gas）の合計 > 1 ドル・マイナスの回が 2 割以下・台帳に無い・
                呼び出し先が公開の入口でない
   台帳にあり : notes/ledger のファイル名か batch-*.md の本文に送り主の先頭 10 文字がある
-  公開の入口 : 呼び出し先が PUBLIC_ENTRY か、5 者以上の送り主がそれぞれ 2 回以下しか呼ばない
+  公開の入口 : 呼び出し先が PUBLIC_ENTRY か、5 者以上の送り主がそれぞれ 2 回以下しか呼ばない、または 8 者以上の送り主が呼ぶ
   小さい     : それ以外（回数が少ない・額が小さい）
   外れ値あり : 1 回の net_usd が 10,000 ドルを超える（値段の付け違いのことが多い。合計からは除く）
 
@@ -49,6 +49,9 @@ def ledger_text():
     return led
 
 
+MANY_CALLERS = 8
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--since-t", type=int, default=0)
@@ -83,7 +86,10 @@ def main():
         to = (h.get("to") or "").lower()
         g[(h["chain"], fr, to)].append(h)
         callers[(h["chain"], to)][fr] += 1
-    auto_pub = {k for k, v in callers.items() if len(v) >= 5 and max(v.values()) <= 2}
+    # 12-19 13:45：同じ呼び出し先を 8 人以上が呼ぶものも公開の入口（Uniswap のルーター・Aave の Pool など。
+    # 1 人が 3 回以上呼ぶ利用者がいると上の条件から漏れ、深掘り候補に混ざっていた。前 659 組 → 後は notes のまとめに記録）
+    auto_pub = {k for k, v in callers.items()
+                if (len(v) >= 5 and max(v.values()) <= 2) or len(v) >= MANY_CALLERS}
 
     out = []
     verdicts = defaultdict(int)
