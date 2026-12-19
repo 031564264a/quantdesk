@@ -778,3 +778,34 @@ def test_slow_reading_does_not_starve_the_simulation(monkeypatch):
     assert "budget_cut" not in r and r["opportunities"] == 1 and r["positive"] == 1 and len(r["intents"]) == 1
     assert r["sec_parts"]["accounts"] >= u.STEP_BUDGET_SEC and u.CAND_BUDGET_SEC >= 10
     assert u.REST_PER_RUN <= 120
+
+
+def test_dust_near_accounts_are_not_read_every_run():
+    """12-19 23:05：健全度 1.1 以下でも借入が塵（MIN_DEBT_USD の半分未満）の借り手は、毎回読む組に入れない（順番読みに回す）。"""
+    big, dust, far = A(0x7001), A(0x7002), A(0x7003)
+    unit = 10 ** 18                                   # 基準は ETH（v2）。1 ETH = 2,000 ドルとする
+    st = {"borrowers": {big: 1, dust: 1, far: 1}, "unit": unit, "base_usd": 2000.0, "rest_cur": 0,
+          "hf": {big: [unit // 100, 105 * 10 ** 16],                  # 借入 20 ドル・健全度 1.05
+                 dust: [unit // 100000, 105 * 10 ** 16],              # 借入 0.02 ドル・健全度 1.05
+                 far: [unit, 2 * 10 ** 18]}}
+    reads = []
+
+    def fake_multicall(calls):
+        reads.append([c[1][-20:].hex() for c in calls])
+        return [(False, b"")] * len(calls)
+    orig = u.multicall
+    u.multicall = fake_multicall
+    try:
+        u.unhealthy(st)
+    finally:
+        u.multicall = orig
+    assert st["read_stats"]["near"] == 1 and st["read_stats"]["near_dust"] == 1
+    assert reads[0][0] == big[2:].lower() and set(reads[0]) == {big[2:].lower(), dust[2:].lower(), far[2:].lower()}
+    # 値段をまだ知らない最初の回（base_usd なし）は、今までどおり健全度だけで決める
+    st2 = {"borrowers": {dust: 1}, "unit": unit, "hf": {dust: [unit // 100000, 105 * 10 ** 16]}}
+    u.multicall = fake_multicall
+    try:
+        u.unhealthy(st2)
+    finally:
+        u.multicall = orig
+    assert st2["read_stats"]["near"] == 1

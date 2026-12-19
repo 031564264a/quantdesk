@@ -20,3 +20,11 @@ fb_liq_aave2_poly_3f4a（Polygon の Aave v2。12-19 22:45 JST に本番の契�
   借り手 4 人が塵（MIN_DEBT_USD 0.5 未満）なら dust_skipped が増えるだけで機会は 0 のまま（それも「試算に届いた」しるし）。
 - fb_liq_hyperlend_hyperevm：budget_cut 1 の回でも candidates が出るか。
 - 未確認：Polygon のガス 275 gwei・POL 0.06 ドルで、清算 1 回（約 120 万ガス）は約 0.02 ドル。小口でもプラスになりうるが、実際の利益は成績表で見る。
+
+## 12-19 23:05 追記：直しの後の最初の成績（wiki 23:02 JST 版）と、次の直し
+- fb_liq_aave2_poly_3f4a（runs 307 → 330）：dust_skipped 3 → 10（+7）＝ 試算の輪に届くようになった（残っていた借り手は塵だった）。機会は 0 のまま。
+  sec_parts：scan 16.09 秒・accounts 39.79 秒（near 190 人＋残り 90 人＝まとめ読み 10 回で 1 回 約 4 秒）。sec 75.32（間隔 30 秒）。
+- 次の直し：毎回読む組（near）を「健全度 1.1 以下で、借入が MIN_DEBT_USD の半分以上」に絞る（塵は順番読みに回す。値段は前の回の base_usd）。
+  成績の read に near_dust（外した人数）を足した。次に見る数字：read.near（前 190）・sec_parts.accounts（前 39.79 秒）・sec（前 75.32）。
+- fb_liq_moonwell_split_base（runs 213 → 229）：positive_verified 3 → 4（est_net 0.0096 → 0.016 ドル）、intent_held は margin 1（小口なので依頼は出していない）。
+  read_sec 35.94 秒・sec 68.56 秒（前 152.66・156.56）。live_dry はまだ出ていない（プラスの回が live_dry を入れる前のコードだった）。status/ai_live_exec.json（23:02 JST）は sent []。

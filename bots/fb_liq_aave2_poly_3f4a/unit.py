@@ -530,7 +530,11 @@ def unhealthy(state):
     hfm = state.setdefault("hf", {})            # 借り手 → [借入の合計, 健全度]（最後に読んだ値）
     now = time.time()
     skip = state.get("skip", {})
-    near = [b for b in bs if b in hfm and hfm[b][0] > 0 and hfm[b][1] <= NEAR_HF and skip.get(b, 0) <= now]
+    # 12-19 23:05：毎回読むのは「健全度 1.1 以下で、借入が塵でない」借り手だけ。前は塵（MIN_DEBT_USD 未満）も毎回読み、
+    # near 190 人＋残り 90 人のまとめ読みに 39.79 秒かかっていた（成績表 sec_parts.accounts）。塵は残りの順番読みに回す
+    bu = state.get("base_usd") or 0.0
+    min_debt = int(state.get("unit", 0) * MIN_DEBT_USD * 0.5 / bu) if bu > 0 else 1
+    near = [b for b in bs if b in hfm and hfm[b][0] >= max(1, min_debt) and hfm[b][1] <= NEAR_HF and skip.get(b, 0) <= now]
     near_set = set(near)
     rest = [b for b in bs if b not in near_set and skip.get(b, 0) <= now]
     cur = state.get("rest_cur", 0)
@@ -547,7 +551,8 @@ def unhealthy(state):
         keep = set(bs)
         for b in [b for b in hfm if b not in keep]:
             hfm.pop(b)
-    state["read_stats"] = {"near": len(near), "rest": len(part), "known": len(hfm), "rest_cur": state["rest_cur"]}
+    state["read_stats"] = {"near": len(near), "rest": len(part), "known": len(hfm), "rest_cur": state["rest_cur"],
+                           "near_dust": sum(1 for b in bs if b in hfm and 0 < hfm[b][0] < min_debt and hfm[b][1] <= NEAR_HF)}
     out = [(b, hfm[b][0], hfm[b][1]) for b in bs if b in hfm and hfm[b][0] > 0 and 0 < hfm[b][1] < 10 ** 18]
     return sorted(out, key=lambda x: -x[1])
 
@@ -667,6 +672,8 @@ def _step(state, res):
     if bad:
         prices = read_prices(state)
         base_usd, native_usd = base_and_native(prices, state["unit"])
+        if base_usd > 0:
+            state["base_usd"] = base_usd       # 次の回の「塵でない借り手」の線引きに使う
         gas_price = int(rpc("eth_gasPrice", []), 16)
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
