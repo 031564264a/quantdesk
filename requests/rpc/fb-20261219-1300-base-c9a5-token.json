@@ -1,0 +1,92 @@
+{
+ "id": "fb-20261219-1300-base-c9a5-token",
+ "by": "builder",
+ "why": "base 0xc9a56bab（Morpho で WETH を借り、UNI-V2 の組 0x335e0ac9 に一時的に流動性を入れ、0x00000000…2aca を 60 回少しずつ売り、流動性を抜いて WETH +0.005045 を残す。tx 0xc9b43a66）の通貨 0x000000000493a27d…2aca の正体（name・symbol・decimals・totalSupply・コード）。組の残高が Transfer なしで増えている（リベース型らしい）。誰でも呼べる仕組みか、欠陥の悪用にあたるかを判断するため",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x000000000493a27d6c7e4a6745b1f800013e2aca",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x000000000493a27d6c7e4a6745b1f800013e2aca",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x000000000493a27d6c7e4a6745b1f800013e2aca",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x000000000493a27d6c7e4a6745b1f800013e2aca",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x000000000493a27d6c7e4a6745b1f800013e2aca",
+     "data": "0x8da5cb5b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x000000000493a27d6c7e4a6745b1f800013e2aca",
+     "data": "0x70a08231000000000000000000000000335e0ac9bd56e2640f0f483a74de84d02d8a3cbb"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x335e0ac9bd56e2640f0f483a74de84d02d8a3cbb",
+     "data": "0x0902f1ac"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x000000000493a27d6c7e4a6745b1f800013e2aca",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xc9a56bab690111621c0ebcb055c7c5dc44c48c52",
+    "latest"
+   ]
+  }
+ ]
+}
