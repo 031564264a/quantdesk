@@ -117,3 +117,7 @@
   - DefiLlama 調査の Arbitrum 349〜408 行（60 行。notes/protocols/arbitrum-llama-20261220-0010.md）：読んだ取引 30・候補 0（no_logs 29・adapter_unreadable 20・no_candidate 5・触らない（法律）3・ほか 3）。index.json：list_rows_seen 4,573 → 4,633/5,126、候補あり 91（変わらず）、tvl_share_done 0.8379。
 - 結論：この回に仕分けたのは受領書 13 件（12 組）＋当たり 371 件（236 組）＋research の単位 12 本＋プロトコル 60 行。**まねる相手 0**。次に作る上位 5 件：無し。台帳に足すべき署名：無し。
 - 出した依頼 4 本（6 件）：scout-20261220-0010-cand6-base 3、-research4-{avalanche 1・arbitrum 1・mantle 1}。23:55 の 10 本（27 件）は index.json（23:46 JST 版）にまだ載っておらず**未確認（答え待ち）**。
+
+## 追記 12-20 00:20 JST（scout-pc、読むだけ）
+- 測定：wiki の最新は 00:05 JST 版のまま（00:14・00:15 に 2 回 fetch して確認）。前の回（00:15 の追記）がこの版を仕分け済み。status/rpc_answers/index.json は 23:46 JST 版（answered_total 558・pending 0）で、23:55 の 10 本（27 件）と 00:10 の 4 本（6 件）は未着。llama_survey の Arbitrum は 408/1,081 行のまま（408 行まで仕分け済み）。
+- 結論：この回に新しく仕分けたもの 0 件、新しい依頼 0。まねる相手 0。答え待ち 14 本は**未確認（答え待ち）**のまま次の回に読む。
