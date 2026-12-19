@@ -63,7 +63,7 @@
 - 台帳に足すべきこと：u_earner_verify・流し見の「稼いだ」は、送り主に出入りが無く呼び出し先の契約が両方向に動く取引（inventory_swap）を除くと、在庫の売買の誤検出が消える（今回 38 人・受領書 800 件あまりがこの形）。
 - この回に仕分けた件数（14:25・14:30 の追記の合計）：送り主 273 人・受領書 約 1,400 件。
 
-## 追記 14:40（実際は 14:20）：新しく届いた答え 12 本と直近 90 分の当たりを仕分け。まねる相手は 0
+## 追記 14:40（実際は 14:08）：新しく届いた答え 12 本と直近 90 分の当たりを仕分け。まねる相手は 0
 - 仮説：14:00 に組み直した依頼（1 本 300 件まで・小さいチェーンから）は答えが届き始めていて、届いた分に輪（1 取引で閉じてプラス）の相手がいれば深掘りできる。
 - 測定（読むだけ。RPC は呼んでいない。wiki 14:01 版・index.json は 13:46 版）：
   - 答えの列：pending 前 64（13:43）→ 後 47（13:46）、answered_this_run 前 3 → 後 17。偵察役の 1400-rq は 49 本のうち 8 本（cro・fraxtal・imx・kaia・katana・kava・megaeth・mode）、1410-plausible は 5 本のうち 4 本（ethereum 以外）が届いた。base・arbitrum・polygon・optimism の 1400-rq はまだ届いていない。14:01 の回は index.json を更新していない（未確認：答え係がその回に動いたか）。
@@ -73,3 +73,4 @@
   - u_earner_verify の plausible で台帳に無い相手：前 244 人 → 後 4 人（Ethereum。2 人は在庫の売買の呼び出し先、1 人は Safe の execTransaction、1 人は ERC4626 の deposit＝まねない見込み）。
   - DefiLlama 調査（index.json）：Base は一覧 1,133 行のうち 前 720 → 後 960 行。候補のあるプロトコルは 17 のまま（送り主 25 行は全部 13:00 のノートに既出。新しい 240 行は no_module 116・adapter_unreadable 62・no_contract_on_chain 32・no_logs 14・legal_no_touch 8・no_address 8）。chains_done_this_round 3、tvl_share_done 0.677、protocols_with_candidates 83（変わらず）。
 - 結論：この回に仕分けた件数は 2,730 取引（当たり 2,699 ＋ 受領書 31）と plausible 4 人。新しくまねる相手は 0。次に作る上位 5 件は 13:45 の表から変わらず全部「保留（未確認）」（polygon 0xb21e8ec8、optimism 0x6c250e34、base 0xcfb98c6d・0xa61aabee・0xa983e332。受領書は 1400-rq の base-01・polygon-01・optimism-01 の答え待ち）。台帳に足すべき署名：無し。
+- （14:40 の続き・実際は 14:13）フラッシュローンの借り手 118 件（batch-20261219-1315-flash-borrowers.md）の見本の受領書は 23 件が届いていた（ethereum 19・gnosis 2・megaeth 1・sonic 1）：輪でプラス 12・出入り無し 9・売買 1・払っただけ 1。輪の 12 件は 1 回の差し引きがガスと同じ桁の速さ勝負の裁定（例：gnosis 0xa1a9cc16 は 1 回 WXDAI +0.002486・ガス 0.00031、1 日 約 3,000 回）で、**まねる相手 0**。Base の Morpho の 3 件はまだ届いていない。Base の FlashLoan ログの依頼は logs_range_too_large（1 回 100 ブロックまで）で 0 件＝notes/problems.md の P92。この回に仕分けた件数の合計：2,753 取引（当たり 2,699 ＋ 受領書 54）と plausible 4 人。
