@@ -68,6 +68,7 @@ LOG_LAG = 2
 FWD_CHUNKS = 5
 STEP_BUDGET_SEC = 40
 SKIP_FAIL_SEC = 900
+SKIP_LONG_SEC = {"dust_skipped": 21600, "no_route": 21600, "sim_revert_swap": 7200}   # 変わりにくい理由は長く飛ばす（売り先の無い担保が数百あり、同じ上位だけを見直し続けないため）
 GAS_FALLBACK = 600_000
 SIM_GAS = 3_000_000      # 試算 1 回のガス上限（無いと中継に断られて revert_no_data に化ける）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
@@ -503,7 +504,7 @@ def _step(state, res):
         potential = pl["full_repay"] * (lif_of(p["lltv"]) - 1) / 10 ** ldec * lpx
         if potential < MIN_POTENTIAL_USD:
             fail(res, "dust_skipped")
-            skip[p["key"]] = t0 + SKIP_FAIL_SEC
+            skip[p["key"]] = t0 + SKIP_LONG_SEC["dust_skipped"]
             continue
         c = {"user": user, "market": p["market"][:18], "loan": mp[0], "coll": mp[1], "block": head,
              "debt_usd": round(p["borrowed"] / 10 ** ldec * lpx, 4), "potential_usd": round(potential, 4)}
@@ -513,7 +514,7 @@ def _step(state, res):
                 fail(res, "no_route")
                 c["result"] = "no_route"
                 cands.append(c)
-                skip[p["key"]] = t0 + SKIP_FAIL_SEC
+                skip[p["key"]] = t0 + SKIP_LONG_SEC["no_route"]
                 continue
             res["opportunities"] += 1
             best, kinds = best_sim(p, routes)
@@ -527,7 +528,7 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[p["key"]] = t0 + SKIP_FAIL_SEC
+            skip[p["key"]] = t0 + SKIP_LONG_SEC.get(top, SKIP_FAIL_SEC)
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd = best["profit"] / 10 ** ldec * lpx          # 借入の資産で数えた利益（オラクルの評価ではない）をドルに直す

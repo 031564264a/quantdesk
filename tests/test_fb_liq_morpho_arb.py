@@ -277,6 +277,28 @@ def test_swap_short_everywhere_is_not_counted(monkeypatch):
     assert len(ch.sims) == 2 * (1 + len(u.SIZE_DIVS))
 
 
+def test_unsellable_positions_are_skipped_for_hours(monkeypatch):
+    """売り先の無い担保・売り切れない担保は長く飛ばす（数百ある売れない担保の上位だけを 15 分おきに見直し続けない）。"""
+    ch = FakeChain()
+    ch.sell_pct = {A(0x7001): 90, A(0x7002): 90}
+    _patch(monkeypatch, ch)
+    st = {}
+    u.step(st)
+    key = ch.user + ":" + ch.market
+    left = st["skip"][key] - __import__("time").time()
+    assert u.SKIP_LONG_SEC["sim_revert_swap"] - 5 < left <= u.SKIP_LONG_SEC["sim_revert_swap"] and left > u.SKIP_FAIL_SEC
+    n = len(ch.sims)
+    ch.head += 100
+    r2 = u.step(st)
+    assert len(ch.sims) == n and r2["skipped_positions"] == 1 and r2["fail_kind"] == {"no_opportunity": 1}
+    ch3 = FakeChain()
+    ch3.pools = {(u.WNATIVE.lower(), ch3.loan, 500): A(0x9001)}
+    _patch(monkeypatch, ch3)
+    st3 = {}
+    u.step(st3)
+    assert st3["skip"][key] - __import__("time").time() > u.SKIP_LONG_SEC["no_route"] - 5
+
+
 def test_no_route_and_protocol_revert_and_lost_race(monkeypatch):
     ch = FakeChain()
     ch.pools = {(u.WNATIVE.lower(), ch.loan, 500): A(0x9001)}      # 担保を売れるプールが無い
