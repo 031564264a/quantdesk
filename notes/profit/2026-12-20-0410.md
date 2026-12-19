@@ -30,3 +30,13 @@
 - liq_flash_l2：polygon 候補 3,026・sim_ok 0・sim_revert 30,650・watching 119／arbitrum 候補 3,741・sim_revert 17,770・watching 200／base 候補 0・watching 187。
 - 中継：bot から見て 2.5〜3.1 秒（fast_aave_small の proc_ms p50）。handler_ms は今回から。
 - 「後」は入れて 1 日後の同じ値と、zombies_skipped・試算プラスの数・handler_ms の avg。
+
+## 入れた後の測定（12-20 04:17 JST、入れて 14 分。qd-sync が 04:03 に本番 bot と中継を再起動）
+| 指標 | 前 | 後 |
+|---|---|---|
+| 提供元の往復 avg_ms（中継が測る） | base_public 428・arb_publicnode 423・alchemy_base 400（12-19 22:30） | base_public 58・arb_publicnode 55・eth_public 45・op_public 39（接続の使い回し） |
+| 中継の中でかかった時間 handler_ms（今回から） | — | live 平均 257 ms・paper 232・research 168。2 秒超は live 219 / 10,537 回 |
+| 見張りから外した取れない借り手（zombies_skipped、試し打ち） | 0（数えていなかった） | polygon 206・arbitrum 68・spark_ethereum 60・bsc 8・base 7 |
+| 見張り（本番 send） | ethereum 17・base 187・polygon 118 | ethereum 110・base 200・polygon 141（大口が入った） |
+| 試算成功・試算プラス | 0・0 | 0・0（累計なので 14 分では動かない。1 日後に比べる） |
+- 気づいたこと：試し打ちの scroll・optimism は鍵付きの提供元が「API key is not allowed to access blockchain」で断っている（Alchemy のアプリのネットワーク）。本番 send は公開ノードで読めている。
