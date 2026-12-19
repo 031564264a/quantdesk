@@ -198,7 +198,9 @@ def rpc_kind(e):
     m = str(e).lower()
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
-    if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m) or "limit" in m:
+    # 12-19 18:50 paper-judge：hyperevm の提供元は重い logs を「execution aborted (timeout = 5s)」で断る。
+    # rpc_denied に数えて幅を狭めず、古い側が進まなかった（fb_liq_morpho_hyperevm と同じ扱いにする）
+    if "range" in m or "execution aborted" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m) or "limit" in m:
         return "rpc_range"
     if "beyond" in m or "above the latest" in m or "not found" in m or "lag" in m:
         return "rpc_lag"

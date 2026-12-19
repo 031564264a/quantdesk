@@ -143,6 +143,7 @@ def test_classify_revert_and_rpc_kind():
     assert u.classify_revert(requests.ConnectionError("Connection aborted")) == ("rpc_denied", "rpc")
     assert u.rpc_kind(u.RpcError({"message": "query exceeds max block range 5000"})) == "rpc_range"
     assert u.rpc_kind(u.RpcError({"message": "rate limit exceeded"})) == "rpc_denied"
+    assert u.rpc_kind(u.RpcError({"code": -32000, "message": "execution aborted (timeout = 5s)"})) == "rpc_range"
 
 
 def _liq_log(blk, user, liquidator, tx="0x77", coll=A(0xC0), debt=A(0xD0)):
