@@ -266,7 +266,10 @@ if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner.service' || [ "$ct" -g
   systemctl is-active -q qd-runner && { systemctl restart qd-runner; echo "restarted qd-runner"; }
 fi
 # 16:35：AI が作った単位の runner（qd-runner-ds）も、runner/ か自分の設定が変わったら再起動する（並列数・メモリ上限の変更を反映）
-if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner-ds.service'; then
+# 12-19 Opus（P79 の続き）：qd-runner と同じく「コードが起動より新しければ再起動」の保険を足す。前は CHANGED に runner/ が入った回だけで、
+# その回を逃すと古い runner が動き続けた（12-18 の runner の直しが 18 時間効かず、古い依頼が送る係に残り続けた）
+st=$(started_at qd-runner-ds); st=${st:-$ct}
+if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner-ds.service' || [ "$ct" -gt "$st" ]; then
   systemctl is-active -q qd-runner-ds && { systemctl restart qd-runner-ds; echo "restarted qd-runner-ds"; }
 fi
 # 止める bot：deploy/stopped.txt に書かれたサービスを停止・無効化する（成績の悪い bot、runner の単位に移した bot）。
