@@ -40,3 +40,9 @@
 - DefiLlama 調査：index.json が 23:04 JST に更新（meta の直し P98 が効いた）。list_rows_seen 4,362 → 4,407/5,126、候補あり 88 → 89、tvl_share_done 0.8383、今も Arbitrum。
 - 結論：この回に仕分けたのは受領書 71 件（候補 18 組・plausible 7 つの呼び出し先）＋research の単位 11 本。**まねる相手 0、保留 1（polygon 0x1458a8d2）**。次に作る上位 5 件：無し。
 - 出した依頼 5 本：scout-20261219-2310-deep-polygon-0xcbf4（txs 19・calls 33）、-cand3-base（10）、-cand3-bsc（5）、-research-ethereum（15）、-research-sonic（1）。答えは次の回に読む。
+
+## 追記 23:20 JST（scout-pc、読むだけ・wiki 23:02 版）
+- 前の回（23:08 push）から wiki は新しくなっておらず、23:10 に出した依頼 5 本の答え・新しい当たり・新しい plausible は無い（**未確認（答え待ち）**のまま：polygon 0x1458a8d2 の深掘り、base 3 組・bsc 1 組、research の候補 16 件）。
+- DefiLlama 調査の Arbitrum 61〜182 行（122 行）を仕分けた（notes/protocols/arbitrum-llama-20261219-2315.md）：候補ありは UFarm Digital の 1 行だけで、中身は Uniswap v3 の NFT 係（0xc36442b4）で自分の LP の手数料を受け取る利用者（USDC +0.001448／2 回）＝取れない。候補なし 2・触らない（法律）3・イベント無しなど 116。まねる相手 0。
+- この回に仕分けた件数：プロトコル 122 行。次に作る上位 5 件：無し（変わらず）。
+- テスト：839 通過・2 失敗。失敗はこの回の変更（ノートだけ）と無関係で、オーナーの limits.yaml の更新（3887ece5）の後から：tests/test_liq_flash_l2.py::test_load_limits_reads_owner_file（テストは ethereum の max_gas_gwei を 0 と決め打ち、今の値は 0.3）と tests/test_relay_live_chains.py::test_real_limits_chains_have_live_provider（limits.yaml に mantle があるが、中継の live レーンに mantle の接続先が無い）。偵察役は limits・deploy・テストに触らないので、直すのは本番運用役・メタ役。mantle の live の接続先が無い間、mantle の本番 bot は中継で読めない見込み（**未確認**）。
