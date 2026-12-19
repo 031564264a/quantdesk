@@ -32,3 +32,14 @@ split_cash（市場ごとの [今の現金, split() のあとの現金]）、spl
 
 ## 対象を広げる（依頼 fb-20261219-1800-moonwell-splitters-more の答え待ち・未確認）
 現金不足で取り消されている市場は mcbBTC のほかに 0x3bf93770・0xb682c840・0xde8df9d9（fb_liq_moonwell_base の revert_totals、各 256〜320 回）。金庫の feeRecipient() が分配口なら、ETH・EURC の金庫の分配口も同じ読み方で見つかる。答えで分配口の mToken() が分かれば SPLITTERS に足す。
+
+## 12-19 18:10 追記：最初の 16 回の成績と、ログの幅の直し（作り手 builder-pc）
+- 測定（成績表 runner_ds.scoreboard、wiki 18:02 JST 版）：runs 16・機会 0・errors 32（rpc_denied 28・rpc_range 4）＝毎回、新しい側と古い側のログが 1 回ずつ断られている
+  （error_detail：logs_fwd「logs_range_too_large」、logs_back「invalid_params」）。借り手は証拠の 1 人のまま、scan.fwd は 16 回で 2,000 ブロックしか進まず、back は 10,000 ブロック。
+  同じ読み方の fb_liq_moonwell_base は先頭に追いついていて 1 回の幅が数百ブロックなので読めている（5,633 回で rpc_denied 500・rpc_range 76）＝断られるのは 2,000 ブロックの幅のとき、と読む（提供元の上限は未確認）。
+- split_cash（単位が毎回測る [今の現金, split() のあとの現金]）：mUSDC [79,681, 777,057]＝split() で +0.697 USDC、mcbBTC [2, 1,006]＝+1,004 sats。
+  14:30 の見積もり（3.26 USDC・719 sats）より USDC が小さい＝誰かが間に split() を呼んでいる。1 回に清算で換金できる担保は約 0.7 ドルと約 1 ドル分まで。**額は小さいまま**。
+- 直し：ログが幅で断られたら（rpc_range か invalid_params）幅を半分に（2,000 → … → 下限 100）。断られた幅は 1 時間試し直さない。続けて 20 回読めたら倍に戻す。新しい側は先頭の 5 ブロック手前まで。
+  前：幅 2,000 固定で毎回 2 回失敗・借り手 1 人。後に見る数字：scan.log_chunk、errors ÷ runs（前 2.0）、borrowers、shortfall_accounts、left_to_base。
+- BACK_MAX 1,300,000 は Base（1 ブロック 0.2 秒）では約 3 日ぶん（コメントの「約 30 日」は 2 秒の勘定だった）。fb_liq_moonwell_base も同じ値で、race_cum は lost 55・unknown 249
+  ＝清算された借り手の 8 割を知らなかった。古い借り手まで読むには、幅 100〜2,000 のログでは足りない（1,300 万ブロックで数千回）。サーバーの台帳（u_event_ledger）から借り手を渡す形が要る（提案。未着手）。

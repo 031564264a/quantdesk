@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-19 18:02 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-19 18:16 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -48,4 +48,6 @@
 | aave_auto_fantom_0x9fad24 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x283e9e8c |
 | aave_avalanche |  | 0.0 | 1 | 0.22 | 0.22 | 1 | 0.0 | 0.0 | 0x9b64f103 |
 | euler_ethereum_0xe1ce9a |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x00000000 |
-| hyperlend_hyperevm |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0xdf02eeee |
+| hyperlend_hyperevm |  | 0.0 | 2 | 0.0 | 0.0 | 2 | 0.0 | 0.0 | 0xdf02eeee 0x86885a82 |
+| aave_auto_linea_0xc6ff96 |  | 0.0 | 3 | 0.0 | 0.0 | 3 | None | 0.0 | 0x8e595231 0x2ac721a6 0x2103b800 |
+| aave_auto_linea_0xbdaa00 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xb2bd3ecd |
