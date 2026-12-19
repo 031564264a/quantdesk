@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-19 20:31 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-19 20:46 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -41,7 +41,7 @@
 | comp2_bsc_0xd83c88 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1d6f76b3 |
 | aave_auto_abstract_0x8f16b5 |  | 0.0 | 1 | 1.32 | 1.32 | 1 | 1.0 | 1.32 | 0x56fc4f33 |
 | comet_scroll_0xb2f97c |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x23c0f31c |
-| aave_auto_celo_0x970b12 |  | 0.0 | 19 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| aave_auto_celo_0x970b12 |  | 0.0 | 20 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | aave_arbitrum |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x139a46da |
 | aave_auto_fantom_0x9fad24 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x283e9e8c |
 | aave_avalanche |  | 0.0 | 1 | 0.22 | 0.22 | 1 | 0.0 | 0.0 | 0x9b64f103 |
@@ -49,3 +49,5 @@
 | hyperlend_hyperevm |  | 0.0 | 2 | 0.0 | 0.0 | 2 | 0.0 | 0.0 | 0xdf02eeee 0x86885a82 |
 | aave_auto_linea_0xc6ff96 |  | 0.0 | 6 | 0.0 | 0.0 | 4 | None | 0.0 | 0x8e595231 0x2ac721a6 0x2103b800 |
 | aave_auto_linea_0xbdaa00 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xb2bd3ecd |
+| comp2_ethereum_0x39aa39 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x00acd500 |
+| comp2_ethereum_0x5d3a53 |  | 0.0 | 14 | 0.0 | 0.0 | 1 | None | 0.0 | 0x00acd500 |
