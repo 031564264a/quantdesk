@@ -1,8 +1,7 @@
 # base 0x0b1fa504a05093060a6214aed75a57aff27ae698
 
-- 何をしているか：Morpho Blue（Base、0xBBBB…FFCb）の清算。Morpho のフラッシュで借り、受け取った担保を Uniswap v4（PoolManager 0x498581ff718922c3f8e6a244956af099b2652b2b）で売る。関数 0x9e5faafc。
-- 数字（wiki status/markets.json 12-19 18:16 JST 版の morpho_base の routes：この相手は 3 件・Morpho のフラッシュ 6 回・v4 のプール。成績表 fb_morpho_hold_base の top_liquidators では 8 件で 1 位）。
-- 遅い清算：fb_morpho_hold_base の won_examples で、借り手 0x176f97be…・0x6e99bdef… を単位はブロック 71,472,933 から清算できると見ていて、この相手が 72,059,365（約 32 時間あと）に 1 取引で 2 人とも取った。競争相手がいない形。
+- 判定：**まねない（稼ぎ手ではない）**。12-19 18:50、RPC の答え fb-20261219-1835-morpho-base-v4-seller で受領書を読んだ。
+- 何をしているか：Morpho Blue（Base）の作り物の市場（15,000 個の担保で USDC 2,000 万を借りている。オラクルだけ高い）で、Morpho のフラッシュ（USDC 1.599 億）で清算 → 受け取った担保を同じ市場に入れ直す → 返済と同じ額を借り直す。借り手 0x176f97be・0x6e99bdef の持ち高を自分の契約に移し替える操作。関数 0x9e5faafc、送り主 0xb06c96d925e40ef1e1c4395629de51c3091a3b2e。
 - 証拠の取引：0x60584cf6a79d463984a9a3f87fd4f5155389e1474ae83495e51b78fb1424003a
-- 受領書での純益・換金の道（v4 のどのプールか）：未確認（u_earner_verify と RPC の依頼 fb-20261219-1835-morpho-base-v4-seller の答え待ち）。
-- quantdesk との差：本番 liq_morpho_base と fb_morpho_hold_base・fb_liq_morpho_arb は Uniswap v3 でしか売らない（fb_morpho_hold_base の not_sellable 5,672 回・sell_short 975 回）。v4 で売る形の単位はまだ無い。
+- 受領書の純益：契約の増減は WETH +1,389,998,609 wei（0.0000000014 ETH）だけ、ガス代 約 0.017 ドル → 約 −0.02 ドル。Uniswap v4 の swap は端数 1 回（通貨 0x78d1ec04 を 1,403,969,023 個 → WETH）。
+- 訂正：18:35 のこのノートは「v4 で売って遅い清算を取った相手」と書いていたが、受領書を読む前の推定で、誤りだった。くわしくは notes/fb/2026-12-19-1850-none-morpho-base-v4.md。
