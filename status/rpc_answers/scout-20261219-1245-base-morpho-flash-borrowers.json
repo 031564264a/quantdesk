@@ -1,0 +1,67 @@
+{
+ "id": "scout-20261219-1245-base-morpho-flash-borrowers",
+ "chain": "base",
+ "by": "scout",
+ "asked": "event_ledger の flash_borrowers で notes に無い Base の Morpho フラッシュローンの借り手 14 件の FlashLoan ログ（block 71,927,000〜71,957,000、caller で絞る）で証拠の取引を増やす。上位 3 件の eth_getCode",
+ "answered_at": "2026-12-19 13:00:49 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
+     "fromBlock": "0x44984d8",
+     "toBlock": "0x449fa08",
+     "topics": [
+      "0xc76f1b4fe4396ac07a9fa55a415d4ca430e72651d37d3401f3bed7cb13fc4f12",
+      [
+       "0x000000000000000000000000e48dab3f2f7bf5db588858166b5583418da47a6b",
+       "0x0000000000000000000000001bb62fce394f68c5deb382b6b996dab5379d999f",
+       "0x000000000000000000000000c9a56bab690111621c0ebcb055c7c5dc44c48c52",
+       "0x000000000000000000000000e66fcb0712efff1d1e86936ddf63611a0bd72fda",
+       "0x00000000000000000000000040253e3cc82e620f22a176f0eb4b217bfc111df2",
+       "0x0000000000000000000000007291119a1e1d139b91302e9486c8ebc0496c8034",
+       "0x000000000000000000000000fdef9b0c99f68f4bf53244ef09c8716d66af4d7c",
+       "0x00000000000000000000000090eec47de5b1e9328f13e5ff4af8f8b4782b744d",
+       "0x0000000000000000000000001651c9bd7d3729c3e94b25b0ad7f2667f73c43e8",
+       "0x0000000000000000000000007e0f2318966484ca534c8fade4efea209cad66d5",
+       "0x000000000000000000000000d9f9e751af717755033a83bc194999d4b302e57d",
+       "0x00000000000000000000000037d95e4c814cdcc331d2789f0d9756914dc281c3",
+       "0x000000000000000000000000c1d0cba6e39e4662e66209794c1ac9e7a3661241",
+       "0x0000000000000000000000006c8612b898e0813feb215090d0db7ae884ecf7f6"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "failed_from_block": "0x44984d8"
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xe48dab3f2f7bf5db588858166b5583418da47a6b",
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x1bb62fce394f68c5deb382b6b996dab5379d999f",
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xc9a56bab690111621c0ebcb055c7c5dc44c48c52",
+    "latest"
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
+  }
+ ]
+}

@@ -1,0 +1,238 @@
+{
+ "id": "fb-20261219-1300-silo1-arb-repo",
+ "chain": "arbitrum",
+ "by": "builder",
+ "asked": "Arbitrum の Silo v1 の SiloRepository 0x8658047e に、PENDLE の silo 0xea996128 のほかの silo があるか（getSilo(資産) を 18 資産で読む。順に ARB・GMX・wstETH・rETH・MAGIC・RDNT・WBTC・GRAIL・weETH・ezETH・DAI・USDC・LINK・UNI・STG・JOE・DPX・USDT）と getBridgeAssets()。次の回に各 silo の借金の額を読み、大きい silo があれば fb_liq_silo1_arb を写す",
+ "answered_at": "2026-12-19 13:00:33 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000912ce59144191c1204e64559fe8253a0e49e6548"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000696e6808ee11a5750733a3d821f9bb847e584fb",
+   "ms": 3633.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000fc5a1a6eb076a2c7ad06ed22c90d7e710e35ad0a"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000de998e5eef06dd09ff467086610b175f179a66a0",
+   "ms": 3824.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b461720000000000000000000000005979d7b546e38e414f7e9822514be443a4800529"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a8897b4552c075e884bdb8e7b704eb10db29bf0d",
+   "ms": 3514.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000ec70dcb4a1efa46b8f2d97c310c9c4790ba5ffa8"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000170a90981843461295a6ce0e0a631ee440222e29",
+   "ms": 3570.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000539bde0d7dbd336b79148aa742883198bbf60342"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000030c4aa967f68705ab5677ebe17b3affd0c59e71c",
+   "ms": 4082.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b461720000000000000000000000003082cc23568ea640225c2467653db90e9250aac0"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "ms": 3698.3
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b461720000000000000000000000002f2a2543b76a4166549f7aab2e75bef0aefc5b0f"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000069ec552be56e6505703f0c861c40039e5702037a",
+   "ms": 4054.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b461720000000000000000000000003d9907f9a368ad0a51be60f7da3b97cf940982d8"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000b9d098e61ec165d3c530dd67ce77b18be426ea91",
+   "ms": 3776.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b4617200000000000000000000000035751007a407ca6feffe80b3cb397736d2cf4dbe"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000007bec832ff8060cd396645ccd51e9e9b0e5d8c6e4",
+   "ms": 4317.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b461720000000000000000000000002416092f143378750bb29b79ed961ab195cceea5"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000004a2bd8dcc2539e19cb97df98ef5afc4d069d9e4c",
+   "ms": 3969.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000da10009cbd5d07dd0cecc66161fc93d7c9000da1"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000e60bb5f4795c829f0a917b2f847e21a748d0e36c",
+   "ms": 3857.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "ms": 3766.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000f97f4df75117a78c1a5a0dbb814af92458539fb4"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000008efe27352025aa1d04a6a5f9c4a624ad60f4702b",
+   "ms": 3855.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000fa7f8980b0f1e64a2062791cc3b0871572f1f7f0"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000033f86120c101b0480b5c70327a8e90c4ae35041",
+   "ms": 3839.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b461720000000000000000000000006694340fc020c5e6b96567843da2df01b2ce1eb6"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000002c597152b203f5271d510fc05319e18198a1c1a2",
+   "ms": 4069.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000371c7ec6d8039ff7933a2aa28eb827ffe1f52f07"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000008922225135acbac6f49aaccc638a8fb79119795c",
+   "ms": 4157.5
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b461720000000000000000000000006c2c06790b3e3e3c38e12ee22f8183b37a13ee55"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000007e38a9d2c99caef533e5d692ed8a2ce4b478e585",
+   "ms": 5865.3
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0x18b46172000000000000000000000000fd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000002ae0c6d43102c1f4413abe3001e0554622211351",
+   "ms": 5763.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8658047e48cc09161f4152c79155dac1d710ff0a",
+     "data": "0xee306a34"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000200000000000000000000000082af49447d8a07e3bd95bd0d56f35241523fbab1000000000000000000000000ff970a61a04b1ca14834a43f5de4533ebddb5cc8",
+   "ms": 5714.4
+  }
+ ]
+}
