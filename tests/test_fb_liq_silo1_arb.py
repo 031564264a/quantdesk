@@ -455,6 +455,11 @@ def test_log_chunk_shrinks_on_range_error_and_grows_back(chain, monkeypatch):
     assert state["chunk"] == u.LOG_CHUNK
 
 
+def test_min_chunk_reaches_the_narrowest_provider():
+    # 中継の Arbitrum には幅 100 までの提供元がある（12-19：500 でも logs_range_too_large）
+    assert u.MIN_CHUNK <= 100
+
+
 def test_not_enough_liquidity_is_counted_as_illiquid_not_positive(chain, monkeypatch):
     user = A(0x71)
     chain.logs = [log([u.T_BORROW, T(USDC), T(user)], encode(["uint256"], [1]), chain.head - 100)]

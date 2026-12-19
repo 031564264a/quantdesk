@@ -74,7 +74,7 @@ SLOTS = tuple(range(0, 12)) + (51,)   # 残高の mapping の slot の候補（U
 
 INFO_TTL = 6 * 3600
 LOG_CHUNK = 10000         # 1 回の eth_getLogs の幅（断られたら半分にする）
-MIN_CHUNK = 500
+MIN_CHUNK = 100           # 12-19 judge：中継の Arbitrum には幅 100 までの提供元がある（500 でも断られ rpc_range 53/54 runs）
 LOG_LAG = 2
 FWD_CHUNKS = 4
 BACK_CHUNKS = 8           # 古い側へ 1 回に 8 区切り（最大 8 万ブロック。Arbitrum は 1 分に約 240 ブロック進むので、さかのぼりが主）

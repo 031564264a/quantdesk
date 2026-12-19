@@ -152,6 +152,12 @@ def test_classify_revert_and_rpc_kind():
     assert u.classify_revert(requests.ConnectionError("Connection aborted")) == ("rpc_denied", "rpc")
     assert u.rpc_kind(u.RpcError({"message": "query exceeds max block range 5000"})) == "rpc_range"
     assert u.rpc_kind(u.RpcError({"message": "rate limit exceeded"})) == "rpc_denied"
+    # 提供元の窓（最新 250 ブロックだけ）は errors に数えない
+    win = u.RpcError({"code": -32602, "message": "only the latest 250 blocks are served: fromBlock must be >= 140192913"})
+    assert u.rpc_kind(win) == "provider_window"
+    res = {"fail_kind": {}, "errors": 0}
+    u.fail(res, u.rpc_kind(win), "logs_back:x")
+    assert res["errors"] == 0 and res["fail_kind"] == {"provider_window": 1}
 
 
 def _liq_log(blk, user, liquidator, tx="0x77", coll=A(0xC0), debt=A(0xD0)):

@@ -202,6 +202,10 @@ def word_int(b, i=0):
 def rpc_kind(e):
     """RPC の失敗 → 理由コード。"""
     m = str(e).lower()
+    if "only the latest" in m and "blocks are served" in m:
+        # 12-19 judge：中継の BSC の提供元の一つは最新 250 ブロックの logs しか出さない（さかのぼりで断られ、rpc_denied 1237/2511 runs）。
+        # 単位の誤りではなく提供元の窓なので errors に数えない（rpc_ で始めない）。中継は提供元を回すので次の回にまた読む。
+        return "provider_window"
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
     if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m) or "limit" in m:
