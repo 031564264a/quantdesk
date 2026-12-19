@@ -1,0 +1,72 @@
+{
+ "id": "pc-20261220-0500-sameblock-ethereum",
+ "by": "researcher",
+ "why": "same_block \u3067\u53d6\u3089\u308c\u305f\u5927\u53e3\u306e\u6e05\u7b97\u304c\u3001\u5024\u6bb5\u306e\u66f4\u65b0\u306e\u4f55\u756a\u76ee\u306b\u5165\u3063\u305f\u304b\uff08\u540c\u3058\u30d6\u30ed\u30c3\u30af\u306e\u53d6\u5f15\u306e\u9806\u756a\u30fb\u512a\u5148\u624b\u6570\u6599\uff09\u3002Flashblocks\uff0f\u9001\u308a\u5148\u306e\u7d4c\u8def\u306e\u63d0\u6848\u306e\u6839\u62e0",
+ "chain": "ethereum",
+ "txs": [
+  "0xbb2e4fd2df1b674b6b6a832922aa10dbf1a28b27e3596978f2df5c08fa9a9ac5"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xbb2e4fd2df1b674b6b6a832922aa10dbf1a28b27e3596978f2df5c08fa9a9ac5"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xbb2e4fd2df1b674b6b6a832922aa10dbf1a28b27e3596978f2df5c08fa9a9ac5"
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x196cffb",
+    false
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x196cffb",
+     "toBlock": "0x196cffb",
+     "topics": [
+      [
+       "0x0559884fd3a460db3073b7fc896cc77986f16e378210ded43186175bf646fc5f",
+       "0xc797025feeeaf2cd924c99e9205acb8ec04d5cad21c41ce637a38fb6dee6016a"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x196cffa",
+     "toBlock": "0x196cffa",
+     "topics": [
+      [
+       "0x0559884fd3a460db3073b7fc896cc77986f16e378210ded43186175bf646fc5f",
+       "0xc797025feeeaf2cd924c99e9205acb8ec04d5cad21c41ce637a38fb6dee6016a"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x196cffb",
+     "toBlock": "0x196cffb",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  }
+ ]
+}
