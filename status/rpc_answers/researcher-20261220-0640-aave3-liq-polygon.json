@@ -1,0 +1,471 @@
+{
+ "id": "researcher-20261220-0640-aave3-liq-polygon",
+ "chain": "polygon",
+ "by": "researcher",
+ "asked": "本番 liq_flash_l2 の Polygon（Aave v3 Pool 0x794a…）で live レーンの断り（no capacity、errors 956）を直す価値があるかを決める。event_ledger の 7 日の上位に Polygon v3 の清算が無い。直近約 1 日（46,000 ブロック、2,000 ずつ）の LiquidationCall の件数・清算者・ブロックを得る",
+ "answered_at": "2026-12-20 06:45:17 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_blockNumber",
+   "params": [],
+   "result": "0x5ebd1fc",
+   "ms": 1651.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb2300",
+     "toBlock": "0x5eb2acf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1641.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb2ad0",
+     "toBlock": "0x5eb329f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1645.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb32a0",
+     "toBlock": "0x5eb3a6f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1714.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb3a70",
+     "toBlock": "0x5eb423f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1604.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb4240",
+     "toBlock": "0x5eb4a0f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1893.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb4a10",
+     "toBlock": "0x5eb51df",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1609.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb51e0",
+     "toBlock": "0x5eb59af",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1619.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb59b0",
+     "toBlock": "0x5eb617f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1907.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb6180",
+     "toBlock": "0x5eb694f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a29044-3952-72da-a60e-9261f775ebb0",
+     "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet"
+     }
+    }
+   },
+   "ms": 2109.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb6950",
+     "toBlock": "0x5eb711f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": 402,
+    "message": "{'code': -32005, 'message': 'Payment Required', 'data': {'see': 'https://infura.io/dashboard'}}"
+   },
+   "ms": 1860.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb7120",
+     "toBlock": "0x5eb78ef",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a29044-395a-76a3-9091-b4aa7af052eb",
+     "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet"
+     }
+    }
+   },
+   "ms": 2008.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb78f0",
+     "toBlock": "0x5eb80bf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1862.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb80c0",
+     "toBlock": "0x5eb888f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1827.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb8890",
+     "toBlock": "0x5eb905f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a29044-3964-707c-95c3-f77ba4e66982",
+     "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet"
+     }
+    }
+   },
+   "ms": 1962.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb9060",
+     "toBlock": "0x5eb982f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1588.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eb9830",
+     "toBlock": "0x5eb9fff",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": 402,
+    "message": "{'code': -32005, 'message': 'Payment Required', 'data': {'see': 'https://infura.io/dashboard'}}"
+   },
+   "ms": 410.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eba000",
+     "toBlock": "0x5eba7cf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 439.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5eba7d0",
+     "toBlock": "0x5ebaf9f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a29044-3953-741f-94d6-d50ab024fdb0",
+     "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet"
+     }
+    }
+   },
+   "ms": 547.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5ebafa0",
+     "toBlock": "0x5ebb76f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": 402,
+    "message": "{'code': -32005, 'message': 'Payment Required', 'data': {'see': 'https://infura.io/dashboard'}}"
+   },
+   "ms": 1466.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5ebb770",
+     "toBlock": "0x5ebbf3f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a29044-3db8-70f3-a571-e5cf97ccdc37",
+     "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet"
+     }
+    }
+   },
+   "ms": 1645.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5ebbf40",
+     "toBlock": "0x5ebc70f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a29044-4160-7570-afad-1b6d19e40244",
+     "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet"
+     }
+    }
+   },
+   "ms": 2546.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5ebc710",
+     "toBlock": "0x5ebcedf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32011,
+    "message": "state_window; see https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+    "data": {
+     "reason": "state_window",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#state_window",
+     "retryable": false,
+     "request_id": "01a29044-3d99-707c-8e53-536f5ff9f103",
+     "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet",
+     "upgrade": {
+      "reason": "state_window",
+      "help_url": "https://blockvectra.com/go/state_window?chain=polygon_mainnet"
+     }
+    }
+   },
+   "ms": 1543.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x5ebcee0",
+     "toBlock": "0x5ebd6af",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "invalid block range params"
+   },
+   "ms": 2178.5
+  }
+ ]
+}
