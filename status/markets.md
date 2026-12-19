@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-19 13:16 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-19 13:32 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -11,13 +11,10 @@
 | aave_auto_bsc_0xcb0620 | ◎ | 0.492 | 2 | 1.64 | 1.64 | 2 | 0.5 | 0.0 | 0xb5371bbe 0x1d6f76b3 |
 | morpho_auto_hyperevm_0x68e37d | ◎ | 0.184 | 7 | 1.23 | 1.23 | 4 | 0.5 | 1.23 | 0xa3f50477 0xd7055c0f 0x0c5b347d |
 | aave2_avalanche |  | 0.072 | 2 | 1.45 | 1.23 | 2 | 0.0 | 0.0 | 0x2512902a 0xf7f10685 |
-| comp2_base_0x628ff6 |  | 0.044 | 2 | 0.04 | 0.04 | 1 | 1.0 | 0.04 | 0x82732709 |
 | morpho_base |  | 0.044 | 21 | 4.44 | 1.09 | 10 | 0.0 | 0.0 | 0x0b1fa504 0x0a10e030 0x2fb8f035 |
 | aave2_ethereum |  | 0.039 | 2 | 0.13 | 0.13 | 2 | 0.5 | 0.01 | 0x4a00d2e6 0x9c8812d8 |
 | comp2_linea_0xad7f33 |  | 0.015 | 3 | 0.3 | 0.3 | 2 | 0.0 | 0.0 | 0x2ac721a6 0x8e595231 |
 | aave_auto_mantle_0xcfa5ae |  | 0.001 | 419 | 0.03 | 0.03 | 5 | 0.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
-| comp2_ethereum_0x3f5fa4 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
-| comp2_ethereum_0xf61159 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x00acd500 |
 | comp2_base_0xedc817 |  | 0.0 | 13 | 0.0 | 0.0 | 3 | None | 0.0 | 0x04f504f3 ? 0xf1a0bce2 |
 | aave_auto_gnosis_0xfb9b49 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xbfb7bbf7 |
 | euler_hyperevm_0xf9bb65 |  | 0.0 | 2 | 0.0 | 0.0 | 2 | None | 0.0 | 0x77090a39 0x936a487f |
@@ -36,6 +33,7 @@
 | euler_base_0xc64fd6 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x5c40e1e6 |
 | comp2_zksync_0x36002f |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1778d967 |
 | comet_ethereum_0xc3d688 |  | 0.0 | 3 | 0.0 | 0.0 | 2 | None | 0.0 | 0x50d3865a 0x4302accc |
+| comp2_base_0x628ff6 |  | 0.0 | 1 | 0.04 | 0.04 | 1 | 1.0 | 0.04 | 0x82732709 |
 | comp2_bsc_0xde8365 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xf665790f |
 | comp2_manta_0x033f5e |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xeaae8acf |
 | morpho_arbitrum |  | 0.0 | 1 | 2.57 | 2.57 | 1 | 0.0 | 0.0 | 0xb1c7571c |
@@ -47,5 +45,5 @@
 | comp2_bsc_0xd83c88 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1d6f76b3 |
 | aave_auto_abstract_0x8f16b5 |  | 0.0 | 1 | 1.32 | 1.32 | 1 | 1.0 | 1.32 | 0x56fc4f33 |
 | comet_scroll_0xb2f97c |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x23c0f31c |
-| aave_auto_celo_0x970b12 |  | 0.0 | 4 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| aave_auto_celo_0x970b12 |  | 0.0 | 5 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | aave_arbitrum |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x139a46da |
