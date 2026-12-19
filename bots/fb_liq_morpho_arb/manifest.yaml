@@ -1,0 +1,43 @@
+name: fb_liq_morpho_arb
+author: builder/fable-5.2
+type: liquidation            # 清算（Morpho Blue・Arbitrum。元手なし：Morpho のコールバックの中で担保をプールで売って返す 1 取引）
+template: none               # 型（フラッシュ＋換金）には Morpho のコールバックの形が無い。契約のコードは本番の liq_morpho_base の写し
+chain: arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。依頼（intents）を出さない
+guarantor: none              # この単位に本番用の契約（live/）は付けない。契約そのものは atomic_revert（利益が minProfit 未満なら取り消し）
+labels: {type: 清算, continuity: 常にある, counterpart: active, competition: いる（2 者）, capital: 元手なし}
+earner_evidence: >
+  数字はサーバーの u_liq_missed（中継 RPC の測定。wiki status/markets.json の morpho_arbitrum）。Morpho Blue（Arbitrum）0x6c247b1F6182318877311737BaC0844bAa518F5e。
+  (1) 清算者 0xb1c7571cd7c3ae3a812b27186a7eb5bc8dfe665d（呼び出し先の契約 0x538d7d33ddf725467a65ad8dd9694d2fa5a1352e、関数 0xc6fe8747、
+  送信者 0xb7198faa765e957486e78786bc40b04b328fa194）：契約を通して清算、フラッシュローン無し。
+  証拠の取引 0x7abd6930b67a21ab4531e5336797588295ea816f33a6b6efebfdc8ff75e6ef6b（block 534574708、+2.57 ドル、同じブロック。12-19 13:00 JST 版）、
+  0x51e25c28ad77e2a93bc6e410835fa3b248fc8ec1715a53b1ad349a654de840a8（+1.60 ドル、300 秒より後。12-17 14:00 JST 版）。notes/earners/2026-12-17-arbitrum-0xb1c7571c.md。
+  (2) 清算者 0xb41b4f02e1d0d9680a820568d00740121c86b4fb：Morpho を直接（0xd8eabcb8）、0 ドル級（例 0xa0e444c2a150406c29839390236f015757f2ae51e82902efd4c75a6b44ab1c30、−0.0052 ドル）。
+  (3) 同じ形で Base で動いている本番の live/bots/liq_morpho_base（契約 MorphoLiquidator。この単位の試算はそのコードの写しを置く）。
+not_duplicate: >
+  fb_morpho_hold_arb は「自己資金 10 ドルまで・Morpho を直接・売値は QuoterV2 の見積もり」。この単位は「元手なし・契約のコールバックでプールを実際に通す・清算できる最大の分」。
+  cx_arbitrum_liquidator_mirror は Aave 型。Arbitrum の Morpho をコールバックの形で試算する単位は無い。
+simulates: >
+  仮の契約アドレスに本番と同じコード（MorphoLiquidator の deployedBytecode）を state override で置き（slot 0 = 仮の owner、slot 1 = Morpho）、
+  liquidate(市場, 借り手, 取る担保, 返す持分, ルート, 最低利益 1) を仮の owner から eth_call する（ガス上限 300 万）。戻り値＝借入の資産で数えた利益。
+  ルートは Uniswap v3 の工場の getPool が返すプールだけ（直、WETH・USDC を挟む 2 段）。純益 ＝ 利益 × API の価格 − ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）。
+unverified: >
+  この作業場からは RPC で確かめていない（依頼 fb-20261219-1320-morpho-arb-shape の答え待ち）：Arbitrum の中継がコードの override を受けるか（owner() が仮の owner を返すか）、
+  工場の getPool(WETH,USDC,500)、証拠の取引の受領書。相手 1 の契約 0x538d7d33 の中身（どこで売っているか）は未確認。
+  ルートは Uniswap v3 だけ。Camelot・Curve・Pendle でしか売れない担保は no_route・sim_revert_swap に出る。
+expectation:
+  expected: "fb_morpho_hold_arb がプラスに数えた清算（2 日で 8 件・6.52 ドル、元手 10 ドルまで）が、元手なしの最大の分で 1 件あたり大きく出る。売り先の無い担保（0x35e5db67…）は sim_revert_swap・no_route。"
+  good_signs:
+    - "sim_positive_step が 1 以上、candidates の result が sim_ok・size が full"
+    - "race_cum.won_race が 1 以上、earner_seen が増える"
+  bad_signs:
+    - "revert_detail が sim_revert_protocol ばかり（コードの override が効いていない・slot の置き方が違う）"
+    - "no_route・sim_revert_swap ばかり（Uniswap v3 に売り先が無い）"
+    - "race_cum が lost_race ばかり"
+  compare:
+    - "positive_verified・est_net_usd：0 → 1 日あたりの額。同じ時間の fb_morpho_hold_arb（前の値 8 件・6.52 ドル）と見比べる"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
