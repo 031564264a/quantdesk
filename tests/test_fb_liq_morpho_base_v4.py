@@ -129,6 +129,7 @@ class FakeChain:
 
     def api(self, query, variables):
         assert variables == {"c": [u.CHAIN_ID]} and "healthFactor_lte:1.02" in query
+        self.api_calls = getattr(self, "api_calls", 0) + 1
         if self.api_down:
             raise RuntimeError("api: down")
         return {"marketPositions": {"items": [{
@@ -264,6 +265,7 @@ def test_full_size_sold_on_v4_is_counted_once_then_won_race(monkeypatch):
     ch.pm = A(0xBAD)
     r2 = u.step(st)
     assert r2["sim_positive_step"] == 0 and r2["est_net_usd"] == 0.0 and r2["sim_positive_now"] == 1 and r2["open_episodes"] == 1
+    assert ch.api_calls == 1                 # API の一覧は 5 分使い回す
     # まねた相手が清算した（こちらが試算でプラスを見た後のブロック）→ won_race
     ch.head += 100
     ch.logs_extra = [_liq_log(ch.head - 10, ch.market, ch.user, u.EARNERS[0])]
@@ -398,3 +400,18 @@ def test_unfundable_dust_and_api_down(monkeypatch):
     _patch(monkeypatch, ch2)
     r = u.step({})
     assert r["fail_kind"] == {"rpc_denied": 1, "no_opportunity": 1} and r["errors"] == 1 and r["watching"] == 0
+
+
+def test_watch_list_is_refreshed_after_ttl(monkeypatch):
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    clock = {"t": 3_000_000.0}
+    monkeypatch.setattr(u.time, "time", lambda: clock["t"])
+    st = {}
+    u.step(st)
+    clock["t"] += u.WATCH_TTL_SEC - 1
+    u.step(st)
+    assert ch.api_calls == 1
+    clock["t"] += 2
+    u.step(st)
+    assert ch.api_calls == 2

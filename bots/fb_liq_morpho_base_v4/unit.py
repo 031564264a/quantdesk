@@ -53,11 +53,12 @@ CAPITAL_USD = 20000.0     # 1 回の返済の上限（相手と同じ Morpho の
 WATCH_HF = 1.02
 WATCH_PAGES = 2
 MIN_POTENTIAL_USD = 0.02  # 清算報酬の見込み（返済できる額 ×（倍率 − 1））がこれ未満は塵として試算しない
-MAX_CANDIDATES = 8
+MAX_CANDIDATES = 5        # runner は単位を順番に回すので 1 回を短く（写し元は 8 件・1 回 110 秒）
+WATCH_TTL_SEC = 300
 MC_CHUNK = 150
 LOG_LAG = 2
 FWD_CHUNKS = 5
-STEP_BUDGET_SEC = 40
+STEP_BUDGET_SEC = 20
 SKIP_FAIL_SEC = 900
 # 12-19 13:55：変わりにくい理由は長く飛ばす（fb_liq_morpho_arb と同じ）。前は全部 15 分で、1 回 8 件 × 15 回 ＝ 借入の大きい順の上位 120 件
 # （売り先の無い担保・にせの巨額の市場）だけを回り続け、それより小さい借り手は 1 度も試算されなかった。
@@ -505,11 +506,15 @@ def _step(state, res):
     t0 = time.time()
     head = int(rpc("eth_blockNumber", []), 16)
     watched_before = set(state.get("watch", {}))
-    try:
-        watch = refresh_watch(state)
-    except Exception as e:  # noqa: BLE001
-        fail(res, "rpc_denied", str(e)[:140])
-        watch = state.get("watch", {})
+    if state.get("watch") and 0 <= t0 - state.get("watch_t", 0) < WATCH_TTL_SEC:
+        watch = state["watch"]          # API の一覧は 5 分使い回す（清算できるかは毎回オンチェーンで読み直す）
+    else:
+        try:
+            watch = refresh_watch(state)
+            state["watch_t"] = t0
+        except Exception as e:  # noqa: BLE001
+            fail(res, "rpc_denied", str(e)[:140])
+            watch = state.get("watch", {})
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, watched_before, res)
     liq = read_positions(state, watch) if watch else []
