@@ -1,0 +1,38 @@
+{
+ "id": "fb-20261219-1900-arb-ajna-llamalend-logs",
+ "by": "builder",
+ "why": "台帳（event_ledger 18:46 版）の Arbitrum の ajna_bucket_take 2 件（プール 0x71050123・0xe437ab61、12-19 の 03:09・03:18 JST ごろ）と llamalend の清算 1 件（0x013be86e、12-18 19:23 JST ごろ）は標本 0 で取引が分からない。プールのログをブロックの見積もり ±6000 で読み、取引ハッシュと送り主を出す（次に受領書で純益を確かめ、プラスなら paper の単位にする）",
+ "chain": "arbitrum",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x710501232bb48e054f3b880fbb8e660f185ed092",
+     "fromBlock": "0x1fdbd714",
+     "toBlock": "0x1fdc05f4"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xe437ab61cf812df06e2702fd5eecdfa1dfbbe0bb",
+     "fromBlock": "0x1fdbdf88",
+     "toBlock": "0x1fdc0e68"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x013be86e1cdb0f384daf24bd974fe75edffe6b68",
+     "fromBlock": "0x1fda21d0",
+     "toBlock": "0x1fda50b0"
+    }
+   ]
+  }
+ ]
+}
