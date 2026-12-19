@@ -262,10 +262,12 @@ def _mc(chain, part):
     try:
         ret = call(chain, MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]))
         return decode(["(bool,bytes)[]"], ret)[0]
-    except RuntimeError as e:
+    except (RuntimeError, requests.exceptions.Timeout) as e:
         # 12-17 08:50：公開ノードのガス上限で 150 件まとめた呼び出しが「out of gas」になり、全体の見直し（full_scan）が毎回止まって
         # Polygon の見張りの一覧が 02:31 から更新されていなかった → 半分に分けて読み直す（10 件まで）
-        if "out of gas" in str(e).lower() and len(part) > 10:
+        # 12-20 live-ops：同じことが読み取りのタイムアウト（15 秒）でも起きていた（試し打ちの polygon の watch が 222 分更新なし、
+        # last_error は Read timed out、1 時間でブロック 61 件しか進まず）→ タイムアウトも半分に分けて読み直す
+        if ("out of gas" in str(e).lower() or isinstance(e, requests.exceptions.Timeout)) and len(part) > 10:
             h = len(part) // 2
             return _mc(chain, part[:h]) + _mc(chain, part[h:])
         raise

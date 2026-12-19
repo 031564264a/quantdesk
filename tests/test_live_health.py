@@ -60,6 +60,18 @@ def test_stalled_and_rpc_errors(tmp_path):
     assert cur["liq_flash_l2@arbitrum"]["blocks"] == 1000
 
 
+def test_stalled_needs_window(tmp_path):
+    # 12-20 P106：前回の基準が 1 分前なら比べず、基準を持ち越す。10 分たてば比べる
+    now = time.time()
+    setup(tmp_path, {"updated": now, "base": {"watching": 150, "seeded_from_dryrun": 1, "blocks": 100, "errors": 0}}, {})
+    base = {"blocks": 100, "errors": 0, "updated": now - 120, "checked": now - 60}
+    probs, cur = lh.check(now, {"liq_flash_l2@base": base}, OKRELAY)
+    assert probs == [] and cur["liq_flash_l2@base"] == base
+    base["checked"] = now - 700
+    probs, cur = lh.check(now, {"liq_flash_l2@base": base}, OKRELAY)
+    assert kinds(probs) == {"stalled"} and cur["liq_flash_l2@base"]["checked"] == now
+
+
 def test_relay_quota_and_denied(tmp_path):
     now = time.time()
     setup(tmp_path, {"updated": now, "base": {"watching": 150, "seeded_from_dryrun": 1}}, {})

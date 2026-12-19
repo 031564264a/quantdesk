@@ -31,6 +31,7 @@ STATE = Path("/var/tmp/qd-health-prev.json")
 RELAY_STATS = "http://127.0.0.1:8545/"
 ERR_RATE = 0.02
 STALE_SEC = 600
+STALL_WINDOW = 600   # 12-20 P106：差を比べる最短の間隔（live_now の 1 分ごとの呼び出しでは遅いチェーンが 0 ブロックに見えた）
 
 
 def load(p, default):
@@ -73,8 +74,15 @@ def check(now=None, prev=None, relay=...):
         for ch, v in sc.items():
             key = f"{bot.name}@{ch}"
             blocks, errors = int(v.get("blocks") or 0), int(v.get("errors") or 0)
-            cur[key] = {"blocks": blocks, "errors": errors, "updated": upd}
             p = prev.get(key)
+            # 12-20 P106：live_now（1 分ごと）と qd-sync（15 分ごと）が同じ STATE を使うので、前回との差が 1 分だと
+            # 1 周が長い本番（11 市場を順に回す）の ethereum・optimism などが「0 ブロック」に見えて 1 回おきに stalled と出ていた。
+            # 基準は STALL_WINDOW 以上たってから入れ替え、それまでは前の基準を持ち越して比べない
+            if p and now - float(p.get("checked") or 0) < STALL_WINDOW:
+                cur[key] = p
+                p = None
+            else:
+                cur[key] = {"blocks": blocks, "errors": errors, "updated": upd, "checked": now}
             if p and upd and upd > float(p.get("updated") or 0):
                 db, de = blocks - int(p.get("blocks") or 0), errors - int(p.get("errors") or 0)
                 if db <= 0 and blocks:
