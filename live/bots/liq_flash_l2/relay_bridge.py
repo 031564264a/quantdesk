@@ -32,7 +32,9 @@ BASE_CHAIN_ID = 8453
 NATIVE = "0x0000000000000000000000000000000000000000"
 DEFAULT_AMOUNT_ETH = 0.0008
 MAX_AMOUNT_ETH = 0.003           # 1 回に送る上限（約 4 ドル）
-KEEP_ON_BASE_ETH = 0.003         # Base の本番（Aave・Morpho・Moonwell）のガス代として残す
+# 12-19 23:40（オーナー指示「今のお金を使ってもいい」「0x721c… から移動させて」）：0.003 → 0.0012。前の値では残高 0.00325 ETH のうち 0.00025 しか動かせず、
+# ethereum のデプロイ（1 回 0.43〜0.68 ドル）に足りなかった。Base のガスは 0.006 gwei で、100 万ガスの取引でも 0.000006 ETH＝0.0012 ETH で約 200 回分ある
+KEEP_ON_BASE_ETH = 0.0012        # Base の本番（Aave・Morpho・Moonwell）のガス代として残す
 MIN_OUT_RATIO = 0.90             # 受け取りがこれ未満の見積もりは使わない
 MAX_GAS_COST_ETH = 0.0002        # Base で送る取引のガス代の上限
 
