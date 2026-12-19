@@ -161,4 +161,4 @@
 | ethereum | 0xfd9ac3f3・0x9ca3983b・0x9b79e773・0x0c6f0d00・0xa7b854ca・0xc5e56340・0x59acb503・0x65bc393d・0xebaafafd（9 件） | 各 1 件 | flat | 送り主・呼び出し先に ERC20 の出入り無し | 0.00009〜0.0032 | 保留（利益が別のアドレスか native で出る形。この要約では見えない＝未確認） |
 
 結論：届いた 23 件にまねる相手は 0。輪でプラスの 12 件は、どれも 1 回の差し引きがガスと同じ桁（Ethereum で 0.00002〜0.002 ETH、gnosis で 0.002 ドル）の速さ勝負の裁定で、資金のあるチェーン（Base・Arbitrum・Polygon）のものは無い。Base の Morpho の 3 件（0x8d942cba・0xaee4e291・0x2cb5f0b5）は受領書の答え待ちのまま。
-Base の借り手 14 件の FlashLoan ログの依頼（scout-20261219-1340-base-morpho-flash-borrowers）は logs_range_too_large（中継の Base の RPC は 1 回 100 ブロックまで）で 0 件（notes/problems.md の P92）。同じ依頼の eth_getCode は読めた：0xe48dab3f（10,602 バイト）と 0x1bb62fce（10,669 バイト）は先頭が同じ＝同じ作りの契約、0xc9a56bab は 2,493 バイト。
+Base の借り手 14 件の FlashLoan ログの依頼（scout-20261219-1340-base-morpho-flash-borrowers）は logs_range_too_large（中継の Base の RPC は 1 回 100 ブロックまで）で 0 件（notes/problems.md の P92）。同じ依頼の eth_getCode は読めた：0xe48dab3f（21,204 バイト）と 0x1bb62fce（21,338 バイト）は先頭が同じ＝同じ作りの契約、0xc9a56bab は 4,987 バイト。
