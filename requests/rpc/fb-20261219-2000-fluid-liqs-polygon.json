@@ -1,0 +1,27 @@
+{
+ "id": "fb-20261219-2000-fluid-liqs-polygon",
+ "by": "builder",
+ "why": "Fluid のボールト（vaultT1）の清算 LogLiquidate(address,uint256,uint256,address) を、アドレスを絞らずに topic だけで読む。清算者（tx の送り主）・ボールト・件数を見て、受領書を次に依頼する。0 件なら Fluid は作らない",
+ "chain": "polygon",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5e6d890",
+     "toBlock": "0x5eb6c70",
+     "topics": [
+      "0x80fd9cc6b1821f4a510e45ffce6852ea3404807b5d3d833ffa85664408afcb66"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d",
+    "latest"
+   ]
+  }
+ ]
+}
