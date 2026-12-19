@@ -35,3 +35,36 @@
   Base 0x61edacb5・Optimism 0x6926b434（Exactly）は許可制（notes/fb/2026-12-18-1530-none-exactly-base.md）。残りは beefy_harvest（keeper_paper_beefy がある）。Polygon は台帳に事象が無い。
 - 偵察の 13:45 の候補（polygon 0xb21e8ec8 の 0x192b4f9e など）は受領書の答え待ちで、まねる根拠がまだ無い。
 - 既知のまま：fb_morpho_hold_robinhood は price_unreliable 4086 件（API に借入の資産のドル価格が無い。native_usd は 1554 で取れている）。資金の無いチェーンなので後回し。
+
+## 5. 追記 13:50：同じ数え方を fb_morpho_hold_arb・fb_morpho_hold_base・fb_liq_morpho_arb にも（直した）
+- 仮説：この 3 つも、読み（API・ログ・multicall）で上限 40 秒の大半を使い、試算が 1 回に 1 件しか進んでいない。
+- 測定（成績表 13:32 JST 版の latest）：fb_morpho_hold_arb は sec 50.49・candidates 1 件（試算の対象は 8 件）、fb_morpho_hold_base は sec 54.82・candidates 1 件（対象 8 件）、
+  fb_liq_morpho_arb は sec 18.45・candidates 0 件（対象 6 件）。読みだけの秒数はこれまで成績に出していなかったので、どこで時間を使っているかは未確認。
+- 直し：試算の時間を読み終わってから数える。read_sec を成績に出す（次の回に、読みが何秒かを数字で見る）。
+- 比べる指標：candidates の件数（1 → 上限の 5 まで）、read_sec、1 回の sec（40 秒＋読みの秒数まで延びる。runner はスレッドで動かすのでほかの単位は待たない）。
+- 注意：成績表の latest は前の回の値が残ることがある（fb_morpho_hold_robinhood は sec 10.8 なのに budget_cut 1）。budget_cut だけでは判断しない。
+
+## 6. 追記 13:55：売り先の無い担保を長く飛ばす（fb_morpho_hold_base・fb_morpho_hold_arb・fb_morpho_hold_eth。直した）
+- 仮説：清算できる借り手を借入の大きい順に 1 回 8 件まで試算し、だめだった借り手を一律 15 分だけ飛ばす形だと、上位（15 分 × 8 件 ＝ 最大 120 件。実際は 1 回 1 件なので 15 件）だけを回り続け、小さい借り手に届かない。
+- 測定（成績表 13:32 JST 版）：fb_morpho_hold_base は liquidatable 234・not_sellable 5,609 回・sell_short 736 回・プラス 9 件（3.88 ドル）。candidates の先頭は API の借金が 7.96 億ドルの市場（担保 0x8976b35b、sell_usd 0 ＝ 売り先なし。にせの巨額の市場の見込み・未確認）。
+  fb_morpho_hold_arb は liquidatable 337・not_sellable 2,703 回・dust_skipped 11,655 回・プラス 8 件（6.52 ドル）。先頭は担保 0x66cfbd79（借金 13,778 ドル、売り先なし）。
+  「上位だけを回っている」は回数からの計算で、借り手ごとの試算回数は測っていない（未確認）。
+- 直し：dust_skipped・model_only・not_sellable は 6 時間、sell_short は 2 時間飛ばす（前の回に fb_liq_morpho_arb に入れたのと同じ）。sim_negative・sim_revert_protocol は 15 分のまま。清算できる状態でなくなれば飛ばしは消える。
+- 比べる指標：not_sellable・dust_skipped の回数の増え方（1 時間あたり）、プラスの件数（fb_morpho_hold_base 9・fb_morpho_hold_arb 8 から増えるか）、skipped_positions（liquidatable に近づく）。
+- RPC の依頼（答え待ち）：fb-20261219-1355-morpho-arb-coll-66cf（Arbitrum の担保 0x66cfbd79 が何か）、fb-20261219-1355-morpho-base-coll-8976（Base の 0x8976b35b がにせの市場か）。
+
+## 7. 追記 13:55：fb_morpho_hold_eth の名簿を 6 ページまで（直した）／5 の書き方の訂正
+- 仮説：Ethereum は名簿が上限（2 ページ ＝ 2000 件）に当たっていて、借入の小さく見える借り手が切られている。
+- 測定（成績表）：watching 2000（ちょうど上限）。API の並びは BorrowShares の大きい順。持分の桁は借入の通貨の桁で決まる（18 桁の通貨は 6 桁の通貨より 12 桁大きい）ので、
+  USDC・USDT を借りた借り手は 18 桁の通貨の塵より後ろに並ぶ。切られた件数そのものは未確認（次の回に watch_truncated と watching で見る）。
+- 直し：6 ページまで読む（1 ドル未満は 1 で落とすのでオンチェーンの読みは増えにくい）。API の名簿は 180 秒ごとに読み直す（清算できるかは毎回オンチェーンで読む）。
+  最後のページまで満杯なら watch_truncated 1（まだ続きがある）。
+- 比べる指標：watching（2000 → 1 ドル以上だけの数）、watch_dropped_small、watch_truncated（0 なら読み切れた）、opportunities。
+- 5 の訂正：「1 回に 1 件しか試算できていない」は candidates の件数から言ったが、塵は candidates に入らない。13:32 版 → 13:46 版（13 回分）の増え方で数え直すと、
+  fb_morpho_hold_arb は 13 回で 試算 12 件＋塵 29 件（1 回 約 3 件、上限 8 件）、fb_morpho_hold_base は 13 回で 試算 12 件（1 回 約 1 件、上限 8 件）。
+  どちらも上限の 8 件には届いていない、が正しい。
+
+## 8. 追記 13:58：fb_liq_morpho_arb が売れなかった担保を成績に残す（足した）
+- なぜ：no_route 15 回・sim_revert_swap 9 回（13:46 版、22 回分）だが、6 時間飛ばすので candidates から消え、どの担保に売り場が要るのかが成績表から読めない。
+- 足したもの：unsold_colls（担保・理由・回数・借金の最大・清算報酬の見込みの最大、見込みの大きい順に 8 件）。次の回にこの担保の symbol・asset() を RPC で依頼し、
+  売り場（Camelot・Curve・払い戻し）が本番の契約の形（集中流動性・v2 型）で通るかを決める。

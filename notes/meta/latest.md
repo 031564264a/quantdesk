@@ -1,49 +1,48 @@
-# メタ日報 2026-12-19 12:30 JST
+# メタ日報 2026-12-19 14:20 JST
 
-前回のメタ：12-18 17:50。対象はその後の main 80 コミット（b61335cf まで。75 本は earn/harvest）。この PC の前の回が途中で止まったので続きから行った。
+前回のメタ：12-19 12:50。対象はその後の main 31 コミット（792a3544 まで）。
 
 ## 1. コミットの点検
 - 戻したもの：なし。live/limits.yaml・.claude/hooks・承認ファイル・停止スイッチに触れたコミットは無い。
-  - f2c4126b（earn/auto）：bsc@aave_auto_bsc_0xcb0620 を本番 liq_flash_l2 の targets.json に（再現 証拠なし）。limits.yaml の max_gas_gwei に bsc が無いので auto_release は出さない（害は無い）。ついでに note_1218 が \u エスケープに書き換わった（見た目だけ）。
-- テスト（Windows、Linux 専用 3 つを除く）：690 passed・125 skipped（前 681・125。+3 は今回の test_relay_live_chains）。
+  - 84e85570（オーナーの会話、指示「だす」）：ai_live の CASH に mantle、ai_reviewed.json に fb_liq_aave_mantle。limits.yaml は書き換えておらず、Mantle が max_gas_gwei に入るまでデプロイも送信も起きない。ルールどおり。
+  - b1de9d88：morpho_hold_base から新しい清算を送るコードを取り除き、売り直しだけにした（オーナー指示）。送る範囲が狭まるだけ。
+- テスト（Windows、Linux 専用の 3 つを除く）：744 passed・126 skipped、終了コード 0（前回 692・125）。
 
-## 2. 毎日の数字（前回 12-18 17:50 → 今回、wiki status/ の 12-19 12:21〜12:30 版）
+## 2. 毎日の数字（前回 12:30 → 今回。wiki status/ の 13:24〜13:31 版）
 | 指標 | 前回 | 今回 | 差 |
 |---|---|---|---|
-| 本番の損益（pnl.json） | 利益 0.13・損失 0.03（sent 1・deploys 1） | 同じ（new_events 0） | 0 |
-| 本番の健康診断 live_health | ok=false（live の断り +3） | ok=false（live の断り +3） | 原因を特定（P85） |
-| 本番 liq_flash_l2（send） | Polygon 候補 2,905・Arbitrum 3,658、sim_ok 0 | Polygon 2,953・Arbitrum 3,707、sim_ok 0・sent 0。optimism・ink・scroll は stats に行すら無い | P36b・P85 |
-| 関門 ai_live | 通過 0／29 | 通過 0／29（paper のプラス 0 回 14・止まっている 13・args_base 2） | 0 |
-| 単位（bots/） | 268（fb_ 31） | 268（fb_ 31） | 0（作り手は P63 で止まったまま） |
-| 流し見 tx_skim（txs_24h・chains・coverage） | 240 万・77・0.058 | **652 万**・80・0.068 | +412 万 |
-| 台帳 event_ledger（events・sources・flash） | 24,330・656・240,789 | 30,402・739・304,936 | +6,072・+83・+64,147 |
-| u_scout_tx_earners | 562 ブロック・当たり 141・hits_24h 4,325 | 388 ブロック・当たり 29・hits_24h 20,000（上限の値に張り付いている見込み） | 増えた |
-| u_earner_verify | checked 6・remaining 150 | checked 0・**remaining 0**、累計 3,784 人（plausible 1,299・no_profit 1,915・one_sided 460・own_funds 15・unverified 95） | 詰まりが解けた（P81 closed） |
-| u_earner_follow | 137 人・rows 4,759・new_rows 6 | 145 人・rows 4,821・new_rows 2 | +8 人・+62 行 |
-| DefiLlama 調査 | rows 660／1,770 | protocol_rows 3,201・list 3,200／3,612・TVL の 67% 済み | 進んだ |
-| 中継 denied（起動からの累計） | research 77・paper 6・live 12 | research 1,992・paper 87・**live 296**（optimism 148・ink 74・scroll 74、すべて pick_miss＝live の提供元なし） | live +284 |
-| 中継の鍵付き keyed_probe | added 6／19 | added 31／87（Alchemy の多くは -32600＝その鍵で有効でないネットワーク） | P76 closed |
+| 本番の損益（pnl.json） | 利益 0.13・損失 0.03 | 同じ（new_events 0） | 0 |
+| live_health | ok=false → 12:45 に ok=true | ok=true（problems 0） | — |
+| 本番 liq_flash_l2（send） | Polygon 2,953・Arbitrum 3,707、sim_ok 0 | Polygon 2,955（sim_revert 30,084）・Arbitrum 3,707（17,770）、sim_ok 0・sent 0 | P36b が続いている |
+| auto_release | optimism・ink・scroll は動けない | optimism・ink・scroll・optimism@aave_auto は **deposit_needed**（残高 $0、費用の見積もり $0.0004〜0.0017）、gnosis は estimate_failed → P91 | 中継は通るようになった |
+| 関門 ai_live | 通過 0／29 | 通過 0 | 0 |
+| 単位（bots/） | 268（fb_ 31） | 271（fb_ 34：fb_liq_morpho_arb・fb_morpho_hold_eth・fb_liq_silo1_arb） | +3 |
+| 流し見 tx_skim | 652 万・80 チェーン・0.068 | 675 万・81・0.068 | +23 万 |
+| 台帳 event_ledger | 30,402・739・flash 304,936 | 30,445・739・307,826 | +43・0・+2,890 |
+| u_scout_tx_earners | 388 ブロック・当たり 29 | 381 ブロック・当たり 23・hits_24h 20,000（上限に張り付いたまま） | 横ばい |
+| u_earner_verify | 累計 3,784（plausible 1,299）・残り 0 | 累計 3,810（plausible 1,323、liquidation 10）・最新回 checked 6・plausible 5 | +26・+24 |
+| u_earner_follow | 145 人・4,821 行 | 148 人・4,918 行・new_rows 0 | +3 人・+97 行 |
+| notes/earners | — | 3,857 本 | — |
+| 中継の断り denied | research 1,992・paper 87・live 296 | **research 77 だけ**（再起動で数え直し。live 0） | live 296→0 |
+| RPC の依頼の答え | — | 13:28 版 pending 142・answered_this_run 3（P90 の組み直しの前の版） | 次回に見る |
 
-## 3. RPC での確認
-- 今回の新しい依頼はなし。数字はすべてサーバーが中継で取った wiki status/（relay_stats・live_liq_flash_l2.stats_send・runner.scoreboard）による。
-- ai_live のデプロイ tx は変わらず wiki に無く**未確認**。
+## 3. RPC での確かめ
+- 今回の新しい依頼は無い。数字はすべてサーバーが中継で取った wiki の status/（relay_stats・auto_release・live_liq_flash_l2.stats_send・runner.scoreboard・pnl・live_health）。
+- ai_live のデプロイの tx は今回も wiki に無く、**未確認**。
 
 ## 4. 問題の台帳・直したこと
-- closed：P81（remaining 150→0）、P76（keyed_probe added 6→31）。
-- 新しく P85 を見つけて直した：中継の live レーンの公開ノードが base・arbitrum・polygon 固定。limits.yaml が本番を許す optimism・scroll・ink・gnosis の live の呼び出しは提供元が無く全部断られていた（live の断り 296 のすべて、live_health ok=false の原因、liq_flash_l2 の optimism 市場（再現 positive）が一度も動けない）。
-  - 直し：rpc_relay.py の LIVE_PUBLIC_CHAINS を limits.yaml の max_gas_gwei > 0 から読む（読むだけ。書き換えない）。config/agentdesk.yaml の op_public・scroll_public・ink_pub0/1・gnosis_public に live を足す（P65 の polygon_public と同じ形）。テスト tests/test_relay_live_chains.py（limits の本番チェーンにはすべて live の提供元があること）。qd-sync が中継を自動で再起動する。
-  - 仮説：再起動後の denied.live 296→0 付近、liq_flash_l2 の stats_send に optimism・ink・scroll の行が出る。測り方：次回の relay_stats の denied_by の live:*、live_health。
-  - 送る守り（limits・停止スイッチ・関門・CASH の確かめ）は bot 側にあり、この変更で緩むものは無い。
+- **P85 を閉じた**：denied.live 296→0、live_health ok=true。auto_release は optimism・ink・scroll で estimate_failed から deposit_needed に進んだ（残りはオーナーの入金だけ）。
+- **P91 を見つけて直した**：auto_release の markets() が bot.py 全体から 4 字下げの `"名前": {` を拾い、CASH_TOKENS の `"gnosis"` を市場と取り違えていた（gnosis は CHAINS にも targets.json にも無いので、deploy_contract.py は毎回「使い方」のエラー＝estimate_failed）。
+  - 直し：`CHAINS = { … }` の中だけを読む。テストは tests/test_auto_release_markets.py（市場＝CHAINS ∪ targets.json）。
+  - 前→後：市場は 15→14（gnosis だけ消える）。デプロイできる範囲は広がらない。測り方：次の auto_release.json の markets に gnosis が無いこと。
+- P90（答えの列の詰まり）・P89 は verify のまま。13:28 の版は直しの前なので、次回に pending 142→10 以下で判定する。
 
 ## 5. あいかわさんとの差
-- 数の差がいちばん大きいのは変わらず流し見（coverage 6.8%、1 日 652 万＝約 3.6%）。ただ前回から 2.7 倍に増え、後ろの確かめも追いついた。今回は「本番が読めない」という漏斗の出口の詰まり（P85）を先に直した。
+- 母数（流し見）は 3.7% のまま横ばい。今いちばん効く差は「本番の市場の数」：本番で動ける市場は 4 つ（polygon・arbitrum・base・base@aave_auto）。optimism・ink・scroll の 4 市場は、契約のデプロイ費用（合計 1 ドル未満）を払う ETH が KMS のアドレスに無いだけで止まっている。これはオーナーにしかできない（入金）。
 
 ## 次の一手
-- builder へ：plausible 1,299 人のうち plausible_evented（清算などのイベント付き）9 人：mantle 4（0x0cc26940・0x16074648・0x71e0ea4c・0xdf4eeb1d）・ethereum 2・base 0xb28ffbd2・arbitrum 0xb1c7571c・gnosis 0x10497611。limits に入っている base・arbitrum・gnosis の 3 人から u_earner_follow の行が 10 件以上たまった相手を 1 単位。mantle・ethereum は paper のみ（P80）。
-- live-ops へ：中継が 12-18 夜〜12-19 に何度か Connection refused・Read timed out（liq_flash_l2 の全市場の last_error）。P85 の再起動後、live の断りと optimism・ink・scroll の市場の stats を見る。ai_live のデプロイ tx を wiki に出す（持ち越し）。
-- 次のメタ：P85 を数字で閉じる。P36b（経路の無い組への試算、sim_ok 0 のまま 3 日目）に 3 回目の手を検討。
-- オーナーへ：Fable の鍵（P63）は変わらず待ち。Alchemy の鍵で optimism などのネットワークを有効にすると、鍵付きの live の提供元を増やせる（keyed_probe の -32600）。
-- 台帳の番号：P83・P84 は同じ時刻に live-ops・判定役が使ったので、この回の問題は P85。
-
-## 12:50 追記（短い回、詳細は notes/meta/2026-12-19-1250.md）
-- 戻したもの なし。テスト 692 passed・125 skipped。live_health は 12:45 版で ok=true。live の断りは 150・75・75 でまだ増加中（P85 の直しは中継に未反映）。次回に閉じるか判定。
+- オーナーへ：(1) KMS のアドレスの optimism・ink・scroll に少額の ETH（各 $0.01 程度で足りる。見積もり $0.0004〜0.0017 の 1.5 倍以上）を入れれば、auto_release が自動でデプロイする。ブリッジの依頼（live/bridge_request.json）を使う場合は、オーナーが中身を決めて置く。(2) Mantle・Ethereum を本番に出すには limits.yaml の max_gas_gwei の行が要る（notes/proposals/2026-12-19-mantle-ethereum-live.md）。(3) Fable の鍵（P63）は待ちのまま。
+- builder へ：plausible のうち liquidation 10 人（前回の evented 9 人）から、limits に入っている base・arbitrum・polygon の相手を優先する。fb_liq_morpho_arb（0xb1c7571c をまねた単位）は paper の 1 日分がたまったら paper-judge が判定する。
+- live-ops へ：P36b（候補 6,662 件すべて試算リバート、3 日目）。経路の無い組を試算の前に落とす（直のプールが無い担保と借金の組を飛ばす）案で RPC の無駄を減らす。ai_live のデプロイの tx を wiki に出す（持ち越し）。
+- scout へ：u_scout_tx_earners の hits_24h が 20,000 の上限に張り付いたまま。上限で切れた当たりの数を別の欄に出す。
+- 次のメタ：P91・P90・P89 を数字で閉じる。
