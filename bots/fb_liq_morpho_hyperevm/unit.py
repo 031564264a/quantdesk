@@ -28,7 +28,9 @@
      大きすぎてプールで売り切れない（SwapShort）ときは、担保の 1/4・1/16 だけ取る形でも試す。
   4. 利益（借入の資産）× API の価格 − ガス代（eth_estimateGas × gasPrice × HYPE の価格。HYPE の価格は DefiLlama の coingecko:hyperliquid）がプラスなら est_net_usd に 1 回だけ数える。
   5. 他人の清算（Liquidate）と見比べて、先に見つけていたか（won_race / lost_race / unknown）を記録する。
-正直な限界（未確認）：Morpho の API が chainId 999 の借り手を返すか（返さなければ watching 0 のまま）。プールのコールバックの名前が uniswapV3SwapCallback か
+確かめた（12-19 14:21 JST、この PC から単位と同じ問い合わせを 1 回）：Morpho の API は chainId 999 の借り手を返す（先頭は healthFactor 1.0101・借入 4,200.7 WHYPE＝約 27.7 万ドル・
+  担保 0xfD739d4e…296D、市場 0x64e7db7f…fddc、LLTV 86%）。
+正直な限界（未確認）：プールのコールバックの名前が uniswapV3SwapCallback か
   （違えば sim_revert_swap ばかりになる）。ガス代はふだんの eth_gasPrice で数える（相手 1 の例のように入札で上がる分は入らない。lost_race で出る）。
   ルートは 1 つの形の取引所だけ。利益は借入の資産で数え、ドルへの換算（ガス代との比較）にだけ API の価格を使う。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。自己完結。

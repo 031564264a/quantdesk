@@ -33,4 +33,10 @@ morpho_auto_hyperevm_0x68e37d、12-19 14:01 JST 版。サーバーの u_liq_miss
 
 ## 未確認（次の回に答えで確かめる）
 - 依頼 fb-20261219-1415-morpho-hyperevm-shape：プールの工場と手数料・コールバックの名前（コードに fa461e33 があるか）・code の override・受領書 2 件・直近 2 万ブロックの清算者。
-- Morpho の API が chainId 999 を返すか（成績表の watching で分かる）。返さなければ、借り手をログ（Borrow・SupplyCollateral）で集める形に直す。
+
+## 追記 14:21 JST：Morpho の API は chainId 999 を返す（確かめた）
+- 測定：単位と同じ問い合わせ（healthFactor ≤ 1.02・chainId 999・借入の大きい順）をこの PC から 1 回。先頭 3 件は同じ市場 0x64e7db7f…fddc
+  （借入 WHYPE・担保 0xfD739d4e423301CE9385c1fb8850539D657C296D・LLTV 86%）：healthFactor 1.0101・借入 4,200.71 WHYPE（277,254 ドル）・担保 326,394 ドル、
+  1.0182・145.35 WHYPE（9,593 ドル）、1.0173・23.93 WHYPE。HYPE は約 66 ドル。
+- 結論：見張りの入口は動く。HYPE があと約 1% 下がると 27.7 万ドルの借り手が清算できる状態になる（清算報酬の率は LLTV 86% で約 4.4%）。
+  担保 0xfD739d4e を相手のプールと同じ取引所で WHYPE に売れるかが次の数字（成績表の candidates の result：sim_ok か no_route・sim_revert_swap）。

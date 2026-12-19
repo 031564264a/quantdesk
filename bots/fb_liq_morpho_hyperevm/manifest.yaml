@@ -30,14 +30,13 @@ simulates: >
 unverified: >
   RPC の依頼 fb-20261219-1415-morpho-hyperevm-shape の答え待ち：相手 1 のプールの factory・fee とコールバックの名前（uniswapV3SwapCallback か）、
   HyperEVM の中継で MorphoLiquidator のコードの override が効くか、証拠の取引 2 件の受領書（相手 1 のガス代・相手 2 が担保を持ったままか）。
-  Morpho の API が chainId 999 の借り手を返すかは未確認（返さなければ watching 0）。ガス代はふだんの eth_gasPrice（入札で上がる分は入らない）。
+  確かめた（12-19 14:21 JST）：Morpho の API は chainId 999 の借り手を返す（先頭は healthFactor 1.0101・借入 約 27.7 万ドルの WHYPE・担保 0xfD739d4e）。ガス代はふだんの eth_gasPrice（入札で上がる分は入らない）。
 expectation:
   expected: "60 秒より後に取られる清算（24 時間で約 3 件）のうち、相手のプールと同じ取引所で売れる担保が sim_ok になる。売れない担保は no_route・sim_revert_swap。"
   good_signs:
     - "factory が 0x… で venue_pools_ok に 0xff0a1d68 が出る、watching が 1 以上"
     - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上、earner_seen が増える"
   bad_signs:
-    - "watching 0 が続く（Morpho の API が chainId 999 を返していない）"
     - "market_config_bad（工場を読めない）、sim_revert_swap ばかり（コールバックの名前が違う・売り先が無い）"
     - "race_cum が lost_race ばかり（ガスの入札に負ける）"
   compare:
