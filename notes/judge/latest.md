@@ -1,32 +1,30 @@
-# 判定 2026-12-19 18:50 JST（paper-judge・Opus、PC の定期実行）
+# 判定 2026-12-19 19:46 JST（paper-judge・Opus、PC の定期実行）
 
-scoreboard は 12-19 18:30 JST 版（runner・runner_ds）。前回（17:50 判定、17:29 版）との差を見た。RPC の新しい依頼はなし（数字は wiki の scoreboard＝サーバーが中継で取った値）。
-**promote 0・demote 0・fix 1・wait 残り全部。** 有効な単位 57（新しい fb_liq_morpho_base_v4 はまだ scoreboard に無い）。
+scoreboard は 12-19 19:32 JST 版（runner・runner_ds、wiki 585fedb1）。前回（18:50 判定、18:31 版 2839e9d2）との差を見た。RPC の新しい依頼はなし（数字は wiki の scoreboard＝サーバーが中継で取った値）。
+**promote 0・demote 0・fix 0・wait 残り全部。** 前回までの fix 3 件がすべて効いたことを確かめた。新しい単位 fb_liq_morpho_base_v4 が scoreboard に載った（5 runs）。
 
-注意：18:30 版の latest でも中継（127.0.0.1:8545）への ConnectionError が複数の単位に出ている（silo1_arb・morpho_arb・aavefork_arb・hyperlend）。サーバー側の断なので単位の fix にはしない（続くなら live-ops／meta）。
+## 前回との差（18:31 → 19:32）
+| 単位 | runs | errors | 判定 | メモ |
+|---|---|---|---|---|
+| fb_liq_hyperlend_hyperevm（18:50 fix：execution aborted を rpc_range に） | 2858→2916 | 1042→1047 | wait | rpc_denied の増え方 +47／58 runs → +4／58 runs。**直った** |
+| fb_liq_silo1_arb（17:50 fix：provider_window） | 334→393 | 324→325 | wait | +23／60 → +1／59。**直った**（中継の ConnectionError も止んだ） |
+| fb_liq_euler_arb_0a1e（作り手 18:15 の幅の修正） | 2028→2088 | 1199→1200 | wait | rpc_denied +35／60 → +0／60。**直った** |
+| fb_liq_aavefork_bsc_cb06 | 2810→2870 | 1296→1298 | wait | 直ったまま |
+| fb_morpho_hold_base | 2944→2986 | 134→135 | wait | 機会 8313→8389（sell_short +54・sim_revert_protocol +21・price_unreliable +35）。verified 9 のまま |
+| fb_morpho_hold_eth | 155→186 | 16→25 | wait | 機会 351→460、すべて sim_revert_protocol / not_sellable / sell_short。rpc_denied +9／31 は様子見 |
+| fb_morpho_hold_arb | 3124 | 941 | wait | verified 8 のまま |
+| fb_liq_moonwell_base | 5743 | 596 | wait | verified 1（0.0468 ドル）のまま |
+| fb_liq_morpho_arb / hyperevm | 362 / 242 | 30 / 3 | wait | 機会 18 / 243 は全部 sim_revert_swap。verified 0 |
+| fb_liq_morpho_base_v4（新） | 5 | 2 | wait | 機会 9（not_sellable 4・sell_short 4）。errors は simulate の RemoteDisconnected（中継側）。latest の候補に debt_usd 9.46M・potential 96,600 ドル・repay 20,000 に対し hold 1,482 ドルの行があり、値段か市場の読み違いの疑い（not_sellable なのでプラスには数えていない）。次の版でも続けば fix |
+| auction_paper_comet | 1661→1673 | 272→280 | wait | errors +8／12 runs。latest にはエラーが無く still_open 0。続けば次回見る |
 
-## 前回との差（17:29 → 18:30）
-- fb_liq_silo1_arb（17:50 fix：state_window → provider_window）：runs 274→334・errors 301→324（増分 23／60 runs＝0.38、前は 1.1）。provider_window 0→13。残りの rpc_denied +21 は latest では中継への ConnectionError。**一部直った**、次も見る。
-- fb_liq_aavefork_bsc_cb06：runs 2750→2810・errors 1295→1296。直ったまま。
-- fb_liq_euler_arb_0a1e：runs 1968→2028・rpc_denied 1164→1199。作り手が 18:15 に幅（MIN_CHUNK 500→100・invalid_params で狭める）を直した。効くかは次の版で見る → wait。
-- fb_liq_hyperlend_hyperevm：runs 2800→2858・rpc_denied 993→1040（下の fix）。
-- fb_liq_morpho_arb：runs 244→302・機会 13→18（sim_revert_swap 18）・errors 27→29。verified 0 → wait。
-- fb_liq_morpho_hyperevm：機会 217→243（全部 sim_revert_swap）・errors 0→2。verified 0 → wait。
-- fb_liq_moonwell_base：verified 1（0.0468 ドル）のまま。fb_morpho_hold_arb / base：verified 8 / 9 のまま（機会 4406→4409 / 8239→8313）。
+ds_*（bridged_lag・thin_backrun・xvenue_split）の est_net の伸びは positive_verified の無い推定なので根拠にしない。
 
 ## demote
-0。300 runs を超えて機会 0 の cx は前回止めた。残りの cx（bsc_thin_pool_map 223・eth_withdraw_forensics 197・gnosis_predecessor_scout 201・optimism_liquidation_receipts 216 runs）はまだ 300 未満。
+0。300 runs 未満の cx（bsc_thin_pool_map 225・eth_withdraw_forensics 199・gnosis_predecessor_scout 203・optimism_liquidation_receipts 220）はまだ対象外。fb_liq_* は清算の機会待ちとして前回までと同じく wait。
 
-## fix（1 単位）
-| 単位 | 原因（1 つ） | 前の値 | 直したこと | 次に見る値 |
-|---|---|---|---|---|
-| fb_liq_hyperlend_hyperevm | hyperevm の提供元が重い logs を `-32000 execution aborted (timeout = 5s)` で断り、rpc_kind が最後の既定 rpc_denied に落ちて幅を狭めなかった（古い側が進まない） | runs 2858・errors 1042（rpc_denied 1040）・chunk 250・back 52,799,928（floor 51,529,928） | `execution aborted` を rpc_range に数える（幅を半分にする）。同じチェーンの fb_liq_morpho_hyperevm と同じ扱い | rpc_denied の増え方（+47／58 runs＝0.8）が下がり、back が floor へ進むか |
-
-テスト：tests/test_fb_liq_hyperlend_hyperevm.py に 1 件足した（835 passed）。
+## fix
+0（今回の 1 時間で errors が runs の 3 割を超えて増えた fb_* は無い）。
 
 ## promote
 0。1A に一番近い候補：fb_morpho_hold_base（positive_verified 9、本番は承認済みの別経路）。足りないもの：新しい verified のプラス。
-ds_*（bridged_lag・thin_backrun など）と keeper_paper_beefy の大きい est_net は positive_verified の無い推定なので根拠にしない（wait）。
-
-## wait
-上以外の全単位。fb_liq_* は清算の機会（healthFactor < 1 の借り手）待ち。fb_liq_aavefork_arb は機会 105 がすべて sim_revert_protocol（担保が売れない collateral_illiquid 102）で、プラス 0 のまま。
