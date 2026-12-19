@@ -1,7 +1,7 @@
-# optimism 0x4bd355458b34ff51a80f3b21e40cf006f162b355（scout: ds_scout_thin_backrun_optimism、2026-12-16 14:30 JST 更新）
+# optimism 0x4bd355458b34ff51a80f3b21e40cf006f162b355（scout: ds_scout_legacy_stable_lag、2026-12-20 04:30 JST 更新）
 
-- 手口：thin-pool backrun: 同一ブロック内で同じプールに反対方向の Swap を含む tx の送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（selector 0x6a1f48f8）（呼び出し先 0x7dfa1898b9639ad4f2fe12d547a7a71c25364867）
-- 直近24時間：2 回、推定利益 0.0001 ドル、平均ガス代 7e-06 ドル
+- 手口：legacy-stable lag: 旧版ステーブル（USDC.e/USDbC）と native USDC の Uniswap V3 プールの Swap で、送信者のステーブル純増減×$1 − 送付ネイティブ − 実測ガス（正の相手のみ）（呼び出し先 0x7dfa1898b9639ad4f2fe12d547a7a71c25364867）
+- 直近24時間：576.0 回、推定利益 0.0118 ドル、平均ガス代 5e-06 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xff612d12f469765ca952223fde8852aedf088a470a881a97b7ad6338c498f094, 0xf8486fc7513c6323a645dc0ea2fa9b0234d69358b995dc8070f9e203d03a0d5c
-- 出典：scout 単位 ds_scout_thin_backrun_optimism の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x6cfecd8493f91b17bb73327ba170f9c6b366aa3cec127a831cf6147f8dae6f59, 0xebd8b2916d162d300b80a18517551e07e3c175e0076d40955e846e3acf3fb76c, 0xdacc60c8e525c31783f9d80301af91c1ec193204387c923172fdd5cf8bfc09a6, 0x711c4d7f46d18a28b5ff5ac40dbcdc15bc4c474721aacb810b0337334869f61c
+- 出典：scout 単位 ds_scout_legacy_stable_lag の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
