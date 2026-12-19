@@ -645,3 +645,23 @@ def test_evm_dust_and_no_collateral(env):
     r = u.step({})
     assert r["unhealthy_accounts"] == 2 and r["opportunities"] == 0 and r["sim_positive_step"] == 0
     assert r["fail_kind"] == {"dust_skipped": 1, "sim_revert_protocol": 1} and r["revert_detail"] == {"not_liquidatable": 1}
+
+
+def test_invalid_params_on_logs_also_halves_the_range(monkeypatch):
+    """12-19 18:15：成績表で logs_fwd が invalid_params（rpc_denied 1,194／1,998 回）、幅 5,000 のまま新しい側が 36,708 ブロック遅れていた。"""
+    seen = []
+
+    def fake_logs(frm, to):
+        seen.append(to - frm + 1)
+        if to - frm + 1 > 300:
+            raise u.RpcError({"code": -32602, "message": "invalid_params", "data": {"reason": "invalid_params"}})
+        return []
+    monkeypatch.setattr(u, "get_logs", fake_logs)
+    state = {}
+    for _ in range(8):
+        u.scan(state, 1_000_000, {"errors": 0, "fail_kind": {}}, 0)
+    assert state["chunk"] < 300 and state["chunk"] >= u.MIN_CHUNK == 100
+    fwd0 = state["fwd"]
+    res = {"errors": 0, "fail_kind": {}}
+    u.scan(state, 1_000_000 + 240, res, 0)          # 60 秒ぶん進んだ先頭に追いつける
+    assert res["fail_kind"] == {} and state["fwd"] > fwd0 and u.FWD_CHUNKS * u.MIN_CHUNK > 240

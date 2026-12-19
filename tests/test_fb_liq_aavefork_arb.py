@@ -524,3 +524,22 @@ def test_step_skips_illiquid_collateral(monkeypatch):
     r = u.step(st)
     assert r["opportunities"] == 0 and r["positive"] == 0 and r["fail_kind"].get("collateral_illiquid") == 1
     assert r["liq_cum"]["illiquid"] == 1 and r["illiquid_last"][0]["user"] == ch.user
+
+
+def test_invalid_params_on_logs_also_halves_the_range(monkeypatch):
+    """12-19 18:15：成績表で rpc_range 998／3,084 回・幅は下限の 500 のまま断られ続けていた → 下限 100、invalid_params でも狭める。"""
+    ch = FakeChain()
+    real = ch.rpc
+
+    def rpc(method, params, timeout=20):
+        if method == "eth_getLogs":
+            f = params[0]
+            if int(f["toBlock"], 16) - int(f["fromBlock"], 16) + 1 > 300:
+                raise u.RpcError({"code": -32602, "message": "invalid_params", "data": {"reason": "invalid_params"}})
+        return real(method, params, timeout)
+    monkeypatch.setattr(u, "rpc", rpc)
+    st = _state_with_route(ch)
+    for _ in range(8):
+        r = u.step(st)
+    assert u.MIN_CHUNK == 100 <= st["chunk"] < 300 and u.FWD_CHUNKS * u.MIN_CHUNK > 240
+    assert "rpc_range" not in r["fail_kind"] and "rpc_denied" not in r["fail_kind"] and ch.log_ranges

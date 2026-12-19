@@ -66,9 +66,9 @@ ZERO = "0x" + "0" * 40
 
 INFO_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
-MIN_CHUNK = 500
+MIN_CHUNK = 100           # 12-19 18:15：500 でも「logs_range_too_large」で断られ続けていた（Arbitrum の提供元）
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで
-FWD_CHUNKS = 4
+FWD_CHUNKS = 8            # 12-19 18:15：幅 100 でも 60 秒ぶん（約 240 ブロック）より多く読めるように（前は 4）
 BACK_CHUNKS = 3
 FWD_START = 20000
 MAX_ACCOUNTS = 3000
@@ -427,7 +427,8 @@ def scan(state, head, res, now):
     def shrink(e, where):
         k = rpc_kind(e)
         fail(res, k, where + ":" + str(e)[:120])
-        if k == "rpc_range":
+        # 12-19 18:15：提供元は幅が大きいと「invalid_params」とも返す（rpc_denied に数えて幅を狭めず、新しい側が進まなくなっていた）
+        if k == "rpc_range" or "invalid_params" in str(e).lower():
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
 
     for _ in range(FWD_CHUNKS):
