@@ -98,6 +98,16 @@ S_V3POOL, S_SLOT0 = sel("getPool(address,address,uint24)"), sel("slot0()")
 QUOTER_V2 = "0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a"   # Uniswap v3 QuoterV2
 S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 SELL_MIN_RATIO = 0.90      # 今売っても返済額の 9 割以上になる担保だけ数える（本番と同じ）
+# 12-19 19:35 作り手（観測だけ。est_net_usd・positive には入れない）：v3 で売れない・足りない担保を Uniswap v4 の標準のプールで売るといくらか。
+# 根拠：Morpho の清算者は v4 で売っている（Ethereum の 0x00acd5005200e7009beb000000e35e1e002b5565：tx 0x6f2b53edd548036990104baae089bb71d7a07142fdc3977756af7954a52bb3a7、
+#   0x9fc77f4251840037858a78fc29cd0a79d062d438：tx 0x1b0a90b8f8434a71e7f754aaa374c88a9d5813e490ad7676c4dbf8a7dc81366d。wiki status/markets.json の morpho_ethereum の routes）。
+# Base の V4Quoter の呼び方は RPC の答え fb-20261219-1845-v4-quoter-shape・fb-20261219-1905-v4-kta-depth で確かめた（KTA 2,000 個 → 0.045486 ETH）。
+V4_QUOTER = "0x0d5e0f971ed27fbff6c2837bf31316121532048d"      # Base の V4Quoter（poolManager() ＝ 0x498581ff…2b2b）
+V4_TIERS = ((100, 1), (500, 10), (3000, 60), (10000, 200))     # (fee, tickSpacing)。hooks 無しの標準のプールだけ
+V4_PARAMS = "((address,address,uint24,int24,address),bool,uint128,bytes)"
+S_V4QUOTE = sel("quoteExactInputSingle(" + V4_PARAMS + ")")   # 0xaa9d21cb
+QUOTE_GAS = 30_000_000     # 見積もりのまとめ読みの eth_call に付けるガス上限（無いと中継に断られる）
+V4_OVERHEAD_GAS = 120_000  # unlock・コールバックの分（Quoter の gasEstimate に足す）
 
 
 class RpcError(RuntimeError):
@@ -217,6 +227,74 @@ def sell_usd(token, amount, loan, lpx, ldec, native_usd):
             except Exception:  # noqa: BLE001
                 continue
     return best
+
+
+def v4_key(a, b, fee, spacing):
+    """v4 の PoolKey（通貨はアドレスの小さい順。ETH は 0x0 なので必ず currency0）。"""
+    c0, c1 = sorted((a.lower(), b.lower()), key=lambda x: int(x, 16))
+    return (c0, c1, fee, spacing, ZERO)
+
+
+def v4_quote_data(tin, tout, amount, fee, spacing):
+    key = v4_key(tin, tout, fee, spacing)
+    return S_V4QUOTE + encode([V4_PARAMS], [(key, tin.lower() == key[0], amount, b"")])
+
+
+def v4_quotes(pairs):
+    """pairs ＝ [(入れる通貨, 受け取る通貨, 量)] → 組ごとに、標準の 4 段でいちばん多く受け取れる (量, ガスの見積もり, fee)。無ければ (0, 0, 0)。"""
+    calls = [(V4_QUOTER, v4_quote_data(tin, tout, amt, fee, sp)) for tin, tout, amt in pairs for fee, sp in V4_TIERS]
+    tx = {"to": MULTICALL3, "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls])).hex(), "gas": hex(QUOTE_GAS)}
+    ret = decode(["(bool,bytes)[]"], bytes.fromhex(rpc("eth_call", [tx, "latest"])[2:]))[0]
+    out = []
+    for i in range(len(pairs)):
+        best = (0, 0, 0)
+        for j, (fee, _sp) in enumerate(V4_TIERS):
+            ok, b = ret[i * len(V4_TIERS) + j]
+            if ok and len(b) >= 64 and word_int(b) > best[0]:
+                best = (word_int(b), word_int(b, 1), fee)
+        out.append(best)
+    return out
+
+
+def sell_v4(token, amount, loan):
+    """担保 amount を今 Uniswap v4 で借入の資産に売ると → (受け取る借入の資産の量, ガスの見積もり, 道)。売り先が無ければ (0, 0, "")。
+    道は「担保→借入の資産」か「担保→ETH・WETH→借入の資産」。受け取りは借入の資産の量そのもの（オラクルの評価ではない）。"""
+    token, loan = token.lower(), loan.lower()
+    if token == loan:
+        return amount, 0, "same"
+    if not 0 < amount < 2 ** 127:
+        return 0, 0, ""
+    mids = [m for m in (ZERO, WNATIVE.lower()) if m not in (token, loan)]
+    first = v4_quotes([(token, loan, amount)] + [(token, m, amount) for m in mids])
+    best = (first[0][0], first[0][1], "v4 %d" % first[0][2]) if first[0][0] else (0, 0, "")
+    swap_legs = []
+    for m, q in zip(mids, first[1:]):
+        if not q[0]:
+            continue
+        if loan == WNATIVE.lower() and m == ZERO:       # ETH で受けて包むだけ（1:1）
+            if q[0] > best[0]:
+                best = (q[0], q[1] + 30_000, "v4 %d > wrap" % q[2])
+        else:
+            swap_legs.append((m, q))
+    if swap_legs:
+        second = v4_quotes([(m, loan, q[0]) for m, q in swap_legs])
+        for (m, q), q2 in zip(swap_legs, second):
+            if q2[0] > best[0]:
+                best = (q2[0], q[1] + q2[1], "v4 %d > %s %d" % (q[2], "eth" if m == ZERO else "weth", q2[2]))
+    return best
+
+
+def v4_observe(c, token, seized, loan, repaid, ldec, lpx, cost, gas_price, native_usd):
+    """v3 で売れなかった候補 c に、v4 で売った場合の額を書き足す（観測）。→ v4 なら同じ取引でプラスになる額（ドル。ならなければ 0）。"""
+    try:
+        got, qgas, route = sell_v4(token, seized, loan)
+    except Exception as e:  # noqa: BLE001
+        c["v4"] = {"error": str(e)[:80]}
+        return 0.0
+    extra = (qgas + V4_OVERHEAD_GAS) * gas_price / 1e18 * native_usd if got else 0.0
+    net = (got - repaid) / 10 ** ldec * lpx - cost - extra
+    c["v4"] = {"sell_usd": round(got / 10 ** ldec * lpx, 6), "route": route, "net_atomic_usd": round(net, 6)}
+    return max(0.0, net) if got else 0.0
 
 
 def net_usd(profit_usd, gas, gas_price_wei, native_usd):
@@ -456,7 +534,7 @@ def _step(state, res):
     state["skip"] = skip
     liq.sort(key=lambda p: -p["borrowed"] / 10 ** p["ldec"] * p["lpx"])
     todo = [p for p in liq if p["key"] not in skip][:MAX_CANDIDATES]
-    cands, reverts, positive_now, big_usd, big_capital = [], {}, 0, 0.0, 0.0
+    cands, reverts, positive_now, big_usd, big_capital, v4_now = [], {}, 0, 0.0, 0.0, 0
     read_sec = time.time() - t0
     # 12-19 13:50：試算の時間は、読み終わったここから数える（前は step の始めから。読みに 40 秒近くかかる回は 1 件しか試算できなかった）
     deadline = time.time() + STEP_BUDGET_SEC
@@ -521,6 +599,17 @@ def _step(state, res):
             fail(res, "not_sellable" if sold <= 0 else "sell_short")
             c["result"] = "not_sellable" if sold <= 0 else "sell_short"
             skip[p["key"]] = t0 + SKIP_LONG_SEC[c["result"]]
+            v4_net = v4_observe(c, mp[1], seized, mp[0], repaid, ldec, lpx, cost, gas_price, native_usd)
+            if v4_net > 0:      # 観測だけ：v4 を売り場に足せば取れた額（同じ借り手は 1 回だけ数える）
+                v4_now += 1
+                seen = state.setdefault("v4_eps", {})
+                if p["key"] not in seen:
+                    seen[p["key"]] = {"block": head, "net_usd": round(v4_net, 6), "coll": mp[1]}
+                    for k in sorted(seen, key=lambda k: seen[k]["block"])[:-200]:
+                        del seen[k]
+                    tot = state.setdefault("v4_cum", {"n": 0, "usd": 0.0})
+                    tot["n"] += 1
+                    tot["usd"] = round(tot["usd"] + v4_net, 6)
             continue
         net = net_atomic
         positive_now += 1
@@ -541,6 +630,7 @@ def _step(state, res):
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
         "earner_seen": sum(by.get(e, 0) for e in EARNERS),
         "sim_positive_now": positive_now, "open_episodes": len(eps),
+        "v4_sellable_now": v4_now, "v4_cum": state.get("v4_cum", {"n": 0, "usd": 0.0}),
         "candidates": cands[:5], "revert_detail": reverts,
         "native_usd": round(native_usd, 2), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2), "read_sec": round(read_sec, 2),
     })

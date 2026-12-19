@@ -442,3 +442,100 @@ def test_unsellable_collateral_is_skipped_for_hours(monkeypatch):
     clock["t"] += u.SKIP_LONG_SEC["not_sellable"]      # 6 時間たったら試算し直す
     r = u.step(st)
     assert r["opportunities"] == 1 and r["fail_kind"].get("not_sellable") == 1
+
+
+# ---------- 12-19 19:35：Uniswap v4 で売った場合の観測（est_net_usd には入れない） ----------
+
+KTA = "0xc0634090f2fe6c6d75e61be2b949464abb498973"
+
+
+def test_v4_quote_calldata_matches_the_answered_request():
+    """RPC の答えが返った依頼（requests/rpc/fb-20261219-1905-v4-kta-depth.json の 1 本目：KTA 500 個 → USDC、1%・tickSpacing 200）と同じ calldata。"""
+    assert u.S_V4QUOTE.hex() == "aa9d21cb"
+    req = json.loads((ROOT / "requests" / "rpc" / "fb-20261219-1905-v4-kta-depth.json").read_text(encoding="utf-8"))
+    want = req["calls"][0]["params"][0]
+    assert want["to"] == u.V4_QUOTER
+    assert "0x" + u.v4_quote_data(KTA, u.USDC, 500 * E18, 10000, 200).hex() == want["data"]
+    # ETH（0x0）は必ず currency0。担保を入れるので zeroForOne は False
+    key = u.v4_key(KTA, u.ZERO, 10000, 200)
+    assert key[0] == u.ZERO and key[1] == KTA
+
+
+def _v4_rpc(book):
+    """book ＝ {(入れる通貨, 受け取る通貨, fee): 受け取る量を返す関数}。V4Quoter のまとめ読みのにせもの。"""
+    def rpc(method, params, timeout=20):
+        assert method == "eth_call" and params[0]["to"] == u.MULTICALL3 and int(params[0]["gas"], 16) == u.QUOTE_GAS
+        _, calls = decode(["bool", "(address,bytes)[]"], bytes.fromhex(params[0]["data"][10:]))
+        out = []
+        for to, data in calls:
+            assert to == u.V4_QUOTER and data[:4] == u.S_V4QUOTE
+            (key, zero_for_one, amount, _hook), = decode([u.V4_PARAMS], data[4:])
+            tin, tout = (key[0], key[1]) if zero_for_one else (key[1], key[0])
+            f = book.get((tin, tout, key[2]))
+            out.append((True, encode(["uint256", "uint256"], [f(amount), 150_000])) if f else (False, b"\x61\x90\xb2\xb0"))
+        return "0x" + encode(["(bool,bytes)[]"], [out]).hex()
+    return rpc
+
+
+def test_sell_v4_goes_through_eth_when_it_pays_more(monkeypatch):
+    usdc = u.USDC.lower()
+    # 答えの数字：2,000 個 → 66.04 USDC（直）／ 0.045486 ETH（ETH 行き）。ETH → USDC は 0.05% で 1 ETH ＝ 1,564 USDC
+    book = {(KTA, usdc, 10000): lambda a: a * 66_040_060 // (2000 * E18),
+            (KTA, u.ZERO, 10000): lambda a: a * 45_485_837_375_062_926 // (2000 * E18),
+            (u.ZERO, usdc, 500): lambda a: a * 1564 // 10 ** 12}
+    monkeypatch.setattr(u, "rpc", _v4_rpc(book))
+    got, gas, route = u.sell_v4(KTA, 2000 * E18, u.USDC)
+    assert route == "v4 10000 > eth 500" and gas == 300_000
+    assert 71_000_000 < got < 71_200_000        # 約 71.14 USDC（直の 66.04 より多い）
+    # 観測：返済 68 USDC・ガス代 0.03 ドルならプラス、返済 72 USDC ならプラスにならない（0）
+    c = {}
+    net = u.v4_observe(c, KTA, 2000 * E18, u.USDC, 68_000_000, 6, 1.0, 0.03, 6_000_000, 1565.0)
+    assert 3.0 < net < 3.2 and c["v4"]["route"] == route and c["v4"]["net_atomic_usd"] == round(net, 6)
+    c = {}
+    assert u.v4_observe(c, KTA, 2000 * E18, u.USDC, 72_000_000, 6, 1.0, 0.03, 6_000_000, 1565.0) == 0.0
+    assert c["v4"]["net_atomic_usd"] < 0
+
+
+def test_v4_no_pool_or_rpc_down_counts_nothing(monkeypatch):
+    monkeypatch.setattr(u, "rpc", _v4_rpc({}))
+    assert u.sell_v4(KTA, 2000 * E18, u.USDC) == (0, 0, "")
+    c = {}
+    assert u.v4_observe(c, KTA, 2000 * E18, u.USDC, 1, 6, 1.0, 0.0, 1, 1565.0) == 0.0 and c["v4"]["sell_usd"] == 0
+
+    def boom(method, params, timeout=20):
+        raise requests.ConnectionError("refused")
+    monkeypatch.setattr(u, "rpc", boom)
+    c = {}
+    assert u.v4_observe(c, KTA, 2000 * E18, u.USDC, 1, 6, 1.0, 0.0, 1, 1565.0) == 0.0 and "error" in c["v4"]
+
+
+def test_step_records_v4_sale_as_observation_only(monkeypatch):
+    """v3 に売り先が無い担保が v4 でなら売れても、est_net_usd・positive には入れず、v4_cum に 1 回だけ数える。"""
+    ch = FakeChain()
+    ch.sellable = False
+    one = ch.one
+
+    def with_v4(to, data):
+        if to.lower() == u.V4_QUOTER and data[:4] == u.S_V4QUOTE:
+            (key, zero_for_one, amount, _hook), = decode([u.V4_PARAMS], data[4:])
+            tin, tout = (key[0], key[1]) if zero_for_one else (key[1], key[0])
+            if (tin, tout, key[2]) == (ch.coll, ch.loan, 10000):       # オラクルと同じ値で借入の資産に売れる 1% のプール
+                return encode(["uint256", "uint256"], [amount * ch.PRICE // 10 ** 36, 150_000])
+            raise u.RpcError({"code": 3, "message": "execution reverted"})
+        return one(to, data)
+    ch.one = with_v4
+    _patch(monkeypatch, ch)
+    st = {}
+    r = u.step(st)
+    assert r["errors"] == 0, r
+    assert r["fail_kind"] == {"not_sellable": 1} and r["positive"] == 0 and r["est_net_usd"] == 0.0 and r["sim_positive_step"] == 0
+    c = r["candidates"][0]
+    assert c["result"] == "not_sellable" and c["v4"]["route"] == "v4 10000" and c["v4"]["net_atomic_usd"] > 0
+    assert c["v4"]["sell_usd"] == pytest.approx(10 * u.lif_of(ch.LLTV), abs=1e-3)
+    assert r["v4_sellable_now"] == 1 and r["v4_cum"]["n"] == 1 and r["v4_cum"]["usd"] == c["v4"]["net_atomic_usd"]
+    # 同じ借り手は数え直さない（見送りの時間が過ぎた後でも）
+    st["skip"] = {}
+    ch.head += 100
+    r2 = u.step(st)
+    assert r2["v4_cum"]["n"] == 1 and r2["positive"] == 0
+    json.dumps(r), json.dumps(st)
