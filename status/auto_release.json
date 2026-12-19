@@ -1,27 +1,47 @@
 {
- "updated": "2026-12-20 00:00 JST",
+ "updated": "2026-12-20 00:17 JST",
  "switch": true,
  "kill": false,
  "markets": {
   "arbitrum": "live",
-  "avalanche": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
+  "avalanche": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0984 の 1.5 倍）",
   "base": "live",
   "base@aave_auto_base_0x8f44fd": "live",
-  "bsc": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
-  "bsc@aave_auto_bsc_0xcb0620": "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）",
-  "ethereum": "deposit_needed（残高 $0.4012 < 費用の見積もり $0.3176 の 1.5 倍）",
-  "ethereum@ethereum_lido": "deposit_needed（残高 $0.4012 < 費用の見積もり $0.3268 の 1.5 倍）",
-  "ethereum@spark_ethereum": "deposit_needed（残高 $0.4018 < 費用の見積もり $0.2945 の 1.5 倍）",
-  "ink": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0018 の 1.5 倍）",
+  "bsc": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0244 の 1.5 倍）",
+  "bsc@aave_auto_bsc_0xcb0620": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0244 の 1.5 倍）",
+  "ethereum": "deployed 0x44b5842349d17a4352f85c123bee822a8e2319c4",
+  "ethereum@ethereum_lido": "deployed 0x1885a8d6383f1200e032e704574558e5dff0d6a9",
+  "ethereum@spark_ethereum": "deployed 0xee1ad43f78765609936598f661d27ae8787d992b",
+  "ink": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0022 の 1.5 倍）",
   "optimism": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0017 の 1.5 倍）",
   "optimism@aave_auto_optimism_0x801e0d": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0017 の 1.5 倍）",
   "polygon": "live",
   "scroll": "deposit_needed（残高 $0.0000 < 費用の見積もり $0.0004 の 1.5 倍）"
  },
- "deployed": [],
+ "deployed": [
+  {
+   "market": "ethereum",
+   "contract": "0x44b5842349d17a4352f85c123bee822a8e2319c4",
+   "cost_est_usd": 0.3382,
+   "t": "2026-12-20 00:17 JST"
+  },
+  {
+   "market": "ethereum@ethereum_lido",
+   "contract": "0x1885a8d6383f1200e032e704574558e5dff0d6a9",
+   "cost_est_usd": 0.3186,
+   "t": "2026-12-20 00:17 JST"
+  },
+  {
+   "market": "ethereum@spark_ethereum",
+   "contract": "0xee1ad43f78765609936598f661d27ae8787d992b",
+   "cost_est_usd": 0.3439,
+   "t": "2026-12-20 00:17 JST"
+  }
+ ],
+ "restarted": "qd-live-liq-flash-l2",
  "morpho": "latest 0xa4c3aedf4b23037a1d86433aeeb38fee29ed3a7d",
  "today": {
-  "deploys": 0,
-  "spent_est_usd": 0.0
+  "deploys": 3,
+  "spent_est_usd": 1.0007
  }
 }

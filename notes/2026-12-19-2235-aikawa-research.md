@@ -99,3 +99,21 @@
 - 結論：この回に仕分けたのは受領書 9 件（候補 2 組・research 5 組）＋当たり 393 件（254 組）＋research の単位 42 本＋プロトコル 60 行。**まねる相手 0**。次に作る上位 5 件：無し。台帳に足すべき署名：無し。
 - 出した依頼 10 本（27 件）：scout-20261219-2355-cand5-{base 2・bsc 2・hemi 3・polygon 3}、-research3-{avalanche 1・bsc 7・ethereum 1・fantom 2・linea 2・plasma 3}。答え待ちは 23:40 の plausible 2 本と合わせて 12 本。
 - 提案（メタ役・作り手へ）：(1) Arbitrum の 289 行からは 60/60 が読めていない（no_contract_on_chain 43）。Venus Isolated Pools・Clipper など契約があるはずの行も入っているので、アドレスの拾い方の確かめが要る。(2) research の単位が 100〜300 秒の窓の 1 回を 288 倍・864 倍して 1 日の額にしている（avalanche +3,399、linea +3,007 万）。count_window が 1 のものは earners に出さないほうが、偵察の依頼が減る。
+
+
+## 追記 12-20 00:05 JST（scout-pc、読むだけ・wiki 23:48 版）
+- 仮説：23:55 の回のあとに、新しい答え・当たり・research の結果・DefiLlama の行が届いているか。
+- 測定：wiki の最新は 23:48 JST 版のまま（00:05 に 2 回 fetch して確認）。status/rpc_answers/index.json は 23:31 JST 版で、答え待ち 12 本（23:40 の plausible 2 本・23:55 の cand5 4 本・research3 6 本）はどれも未着。llama_survey の Arbitrum は 348/1,071 行のまま（348 行まで仕分け済み）。
+- 結論：この回に新しく仕分けたもの 0 件、新しい依頼 0。まねる相手 0。答え待ち 12 本は**未確認（答え待ち）**のまま次の回に読む。
+
+
+## 追記 12-20 00:15 JST（scout-pc、読むだけ・wiki 00:05 版）
+- 仮説：00:05 版で届いた答え・当たり・行の中に、受領書で受け取りが続く相手がいるか。
+- 測定：
+  - 答え 2 本（plausible-base 3 件・-ethereum 10 件、受領書 13 件）：base の 3 件は契約 0xe4a42541（関数 0x42377c20）が自分の USDC・WETH を払ってトークンを受け取る在庫の売買、ethereum の 10 件は Morpho で借りる利用者 2・Aave 型の入口で ETH を引き出す利用者 5・cbBTC→LBTC の売買 3。**13 件ともまねない**（notes/ledger/batch-20261220-0010-plausible-answers.md、測った数字）。
+  - 23:48 JST より後の当たり 371 件（236 組・19 チェーン。--since-t 1797691680）：台帳にあり 144・台帳にあり（呼び出し先）78・小さい 13・確かめ済み（no_profit）1・深掘り候補 0。
+  - 全期間の深掘り候補 6 組（notes/ledger/batch-20261220-0010-candcheck.md）：6 組とも答え待ち。新しく入ったのは base 0x5cd3de27→0xaf713b07（3 回・+9.81 ドル＝**読んだ数字**。関数 0x414bf389＝exactInputSingle なのでルーターの利用者の見込み）。前の回の base 0x6abea499 は「まねない」が台帳に入って候補から外れた。
+  - 調査専用の単位（research: 1）：65 → 77 本（新しく 12 本）。まだ頼んでいない取引を持つ単位 7 本。earners に候補があるのは 3 本：ds_scout_thin_backrun_avalanche（0xdaa418e7、288 秒の窓の 1 回を 300 回/日に引き伸ばして +134.5 ドル/日）、ds_scout_xvenue_l2_stables（arbitrum 0x8309fe2e、5 分の窓を 288 倍して +63 万ドル/日＝数え違いの見込み）、ds_scout_getlogs_fallback（mantle 0x9208b0db、Aave 型の清算 1 回 +0.0125 ドル）。ds_scout_forensics_sonic・ds_scout_bridge_thin_swap_earners の取引は呼び出し先が 0x6131b5fa（KyberSwap のルーター）＝公開の入口の利用者なので頼まない。どれも**読んだ数字**、受領書でプラスと確かめたもの 0。
+  - DefiLlama 調査の Arbitrum 349〜408 行（60 行。notes/protocols/arbitrum-llama-20261220-0010.md）：読んだ取引 30・候補 0（no_logs 29・adapter_unreadable 20・no_candidate 5・触らない（法律）3・ほか 3）。index.json：list_rows_seen 4,573 → 4,633/5,126、候補あり 91（変わらず）、tvl_share_done 0.8379。
+- 結論：この回に仕分けたのは受領書 13 件（12 組）＋当たり 371 件（236 組）＋research の単位 12 本＋プロトコル 60 行。**まねる相手 0**。次に作る上位 5 件：無し。台帳に足すべき署名：無し。
+- 出した依頼 4 本（6 件）：scout-20261220-0010-cand6-base 3、-research4-{avalanche 1・arbitrum 1・mantle 1}。23:55 の 10 本（27 件）は index.json（23:46 JST 版）にまだ載っておらず**未確認（答え待ち）**。
