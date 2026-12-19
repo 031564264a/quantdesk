@@ -52,6 +52,11 @@ FACTORIES = (
     ("aerodrome_v2", "0x420DD381b31aEf6683db6B902084cB0FFECe40Da", 4, "getPool(address,address,bool)", ("bool", (True, False))),
     ("uniswap_v2", "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6", 3, "getPair(address,address)", None),
 )
+# 相手が USDL を買ったプール（RPC の答え fb-20261218-1735-redeem-base-6b29-shape2：コードは 0x942e97a4… への最小プロキシ、
+# token0 = USDL 0x78e8cf65…6414、token1 = USDC、fee() = 500、factory() = 0xade65c38…716a。相手の契約 0x0de33e0b は
+# swap(address,bool,int256,uint160,bytes)（0x128acb08）で呼び、uniswapV3SwapCallback（0xfa461e33）で払っている ＝ 種類 0）。
+# 上の factory の表には無い factory なので、ステーブルが USDL のときだけ最初から候補に入れる。
+KNOWN_POOLS = {"0x78e8cf657742e10eac8f64007615aa741fc76414": {"0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88": [0, USDC]}}
 PRICE_URL = "https://coins.llama.fi/prices/current/coingecko:ethereum"
 L1_FEE_USD = 0.02            # L1 に載せる分の見積もり（Base のほかの単位と同じ数字）
 LOG_CHUNK = 10000            # 1 回の eth_getLogs の幅（断られたら半分にする）
@@ -118,11 +123,15 @@ S_FETCH = sel("fetchPrice()")
 S_LASTGOOD = sel("lastGoodPrice()")
 # TroveManager の形：何を読むか → 試す関数の名前（フォークで名前が違うことがあるので順に試す）
 GETTERS = {
-    "sorted": ("sortedTroves()",),
+    # 12-18 18:00：0x6b2983e7 は NAME() が "VaultManager" の名前違いのフォーク（Trove → Vault、LUSD → USDL）。
+    # RPC の答え fb-20261218-1648-redeem-base-6b29-shape の eth_getCode（23,205 バイト）の関数番号を手元の keccak で当てた：
+    # sortedVaults() 0x7165f24f・usdlToken() 0x8fef276e・USDL_GAS_COMPENSATION() 0x44a4a3af がコードにあり、sortedTroves()・lusdToken() は無い。
+    # redeemCollateral（0xbcd37526）・getCurrentICR・getEntireDebtAndColl・getRedemptionRateWithDecay・MCR・MIN_NET_DEBT・priceFeed は Liquity v1 と同じ番号。
+    "sorted": ("sortedTroves()", "sortedVaults()"),
     "feed": ("priceFeed()",),
-    "stable": ("lusdToken()", "debtToken()", "stableToken()", "usdToken()"),
+    "stable": ("lusdToken()", "usdlToken()", "debtToken()", "stableToken()", "usdToken()"),
     "mcr": ("MCR()",),
-    "gas_comp": ("LUSD_GAS_COMPENSATION()", "DEBT_GAS_COMPENSATION()", "GAS_COMPENSATION()"),
+    "gas_comp": ("LUSD_GAS_COMPENSATION()", "USDL_GAS_COMPENSATION()", "DEBT_GAS_COMPENSATION()", "GAS_COMPENSATION()"),
     "min_net": ("MIN_NET_DEBT()",),
 }
 E_QUOTE = "0x" + sel("Quote(uint256)").hex()
@@ -693,7 +702,9 @@ def _step(state, res):
         return
     res["shape_verdict"] = "Liquity v1 型" + ("" if cfg.get("gas_comp") is not None and cfg.get("min_net") is not None else "（ガス補償・最小の負債が読めず 0 とみなす）")
     stable = cfg["stable"]
-    found = find_pools(state, stable, t0)
+    found = dict(find_pools(state, stable, t0))
+    for kp, kv in (KNOWN_POOLS.get((stable or "").lower()) or {}).items():
+        found.setdefault(kp, list(kv))
     routes = build_routes(stable, state.get("learned_pools"), found)
     res.update({"stable": stable, "pools_found": len(found), "pools_learned": len(state.get("learned_pools") or {}), "routes": len(routes)})
     if not routes:

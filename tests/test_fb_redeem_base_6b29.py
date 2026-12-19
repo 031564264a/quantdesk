@@ -725,3 +725,30 @@ def test_evm_gas_makes_it_negative(env, monkeypatch):
     r = u.step({})
     assert r["opportunities"] == 1 and r["sim_positive_step"] == 0 and r["fail_kind"] == {"sim_negative": 1} and "intents" not in r
     assert [c for c in r["candidates"] if "net_usd" in c][0]["net_usd"] < 0
+
+
+def test_vault_named_fork_is_read(monkeypatch):
+    """12-18 18:00：0x6b2983e7 は名前違いのフォーク（sortedVaults・usdlToken・USDL_GAS_COMPENSATION）。その名前だけが答える契約でも形が読める。
+    関数番号は RPC の答え fb-20261218-1648-redeem-base-6b29-shape の eth_getCode にあったもの。"""
+    assert u.sel("sortedVaults()").hex() == "7165f24f" and u.sel("usdlToken()").hex() == "8fef276e"
+    assert u.sel("USDL_GAS_COMPENSATION()").hex() == "44a4a3af"
+    assert u.sel("redeemCollateral(uint256,address,address,address,uint256,uint256,uint256)").hex() == "bcd37526"
+    word = lambda v: v.to_bytes(32, "big")  # noqa: E731
+    answers = {u.sel("sortedVaults()"): word(0x51), u.sel("priceFeed()"): word(0x52), u.sel("usdlToken()"): word(0x53),
+               u.sel("MCR()"): word(11 * 10 ** 17), u.sel("USDL_GAS_COMPENSATION()"): word(200 * E18), u.sel("MIN_NET_DEBT()"): word(1800 * E18)}
+    monkeypatch.setattr(u, "try_aggregate", lambda calls: [(d in answers, answers.get(d, b"")) for _, d in calls])
+    cfg, missing = u.discover({})
+    assert missing == [] and cfg["sorted_fn"] == "sortedVaults()" and cfg["stable_fn"] == "usdlToken()"
+    assert cfg["gas_comp_fn"] == "USDL_GAS_COMPENSATION()" and cfg["gas_comp"] == str(200 * E18)
+    assert cfg["stable"].endswith("53") and cfg["sorted"].endswith("51") and cfg["min_net"] == str(1800 * E18)
+
+
+def test_known_pool_of_the_earner_is_a_route():
+    """12-19：相手が USDL を買ったプール 0xf0d64b4f（factory 0xade65c38 は表に無い）は、ステーブルが USDL のときだけ候補に入る。"""
+    usdl = "0x78e8cf657742e10eac8f64007615aa741fc76414"
+    pool = "0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88"
+    assert u.KNOWN_POOLS[usdl][pool] == [0, u.USDC]
+    assert u.build_routes(usdl, None, u.KNOWN_POOLS[usdl]) == [[[u.WETH_USDC_POOL, 0, u.USDC], [pool, 0, usdl]]]
+    assert u.KNOWN_POOLS.get(STABLE.lower()) is None
+    assert u.sel("swap(address,bool,int256,uint160,bytes)").hex() == "128acb08"
+    assert u.sel("uniswapV3SwapCallback(int256,int256,bytes)").hex() == "fa461e33"
