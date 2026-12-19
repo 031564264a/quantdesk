@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-20 07:00 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-20 07:15 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -8,17 +8,14 @@
 | aave_ethereum | ◎ | 34.919 | 2 | 349.19 | 326.55 | 1 | 0.0 | 0.0 | 0x68119328 |
 | aave_auto_linea_0xc6ff96 | ◎ | 4.774 | 16 | 17.36 | 12.02 | 4 | 1.0 | 17.36 | 0x2ac721a6 0x8e595231 0x0cc26940 |
 | morpho_arbitrum | ◎ | 1.771 | 5 | 3.22 | 3.22 | 2 | 1.0 | 3.22 | 0x22fbdc9a 0x139a46da |
-| aave_auto_bsc_0xcb0620 | ◎ | 0.492 | 2 | 1.64 | 1.64 | 2 | 0.5 | 0.0 | 0xb5371bbe 0x1d6f76b3 |
-| morpho_ethereum | ◎ | 0.397 | 4 | 4.54 | 4.1 | 4 | 0.25 | 0.0 | 0x9fc77f42 0x553763de 0x4a29b283 |
-| morpho_base |  | 0.301 | 10 | 12.03 | 7.63 | 8 | 0.1 | 7.63 | 0x2fb8f035 0x139a46da 0xe72a63c9 |
+| morpho_base | ◎ | 0.38 | 8 | 10.36 | 7.63 | 6 | 0.12 | 7.63 | 0x2fb8f035 0x84412469 0x80bf3d87 |
+| morpho_ethereum | ◎ | 0.151 | 3 | 4.54 | 4.1 | 3 | 0.0 | 0.0 | 0x553763de 0x4a29b283 0x00acd500 |
 | comp2_sei_0xa26b9b |  | 0.132 | 2 | 0.24 | 0.23 | 2 | 1.0 | 0.24 | 0x11f94f04 0xaf23e0e3 |
-| aave_auto_mantle_0xcfa5ae |  | 0.001 | 720 | 0.04 | 0.03 | 6 | 0.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
-| aave2_avalanche |  | 0.0 | 1 | 0.22 | 0.22 | 1 | 0.0 | 0.0 | 0xf7f10685 |
-| comp2_linea_0xad7f33 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x2ac721a6 |
+| aave_auto_mantle_0xcfa5ae |  | 0.001 | 702 | 0.04 | 0.03 | 6 | 0.0 | 0.0 | 0x9208b0db 0x5d521b4f 0x0cc26940 |
 | aave_auto_optimism_0x8fd4af |  | 0.0 | 5 | 0.0 | 0.0 | 1 | None | 0.0 | 0xcfbef4eb |
-| comp2_bsc_0x27ff56 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x08707932 |
 | aave2_polygon |  | 0.0 | 1 | 79.29 | 79.29 | 1 | 0.0 | 0.0 | 0x3f4a1a5a |
 | aave_optimism |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x551c92e9 |
+| aave_auto_bsc_0xcb0620 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1d6f76b3 |
 | comp2_bsc_0xd83c88 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1d6f76b3 |
 | morpho_auto_hyperevm_0x68e37d |  | 0.0 | 11 | 0.0 | 0.0 | 5 | None | 0.0 | 0x86885a82 0xa3f50477 0x0cc26940 |
 | aave_auto_abstract_0x8f16b5 |  | 0.0 | 1 | 1.32 | 1.32 | 1 | 1.0 | 1.32 | 0x56fc4f33 |
@@ -42,3 +39,4 @@
 | aave2_ethereum |  | 0.0 | 1 | 0.01 | 0.01 | 1 | 0.0 | 0.0 | 0x00acd500 |
 | comp2_optimism_0xed37cd |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xd76168d2 |
 | comp2_sei_0xc3c9e3 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0xaf23e0e3 |
+| aave_auto_ethereum_0x2409af |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
