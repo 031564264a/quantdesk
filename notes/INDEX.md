@@ -2,7 +2,7 @@
 
 作成：2026-12-20 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
 - 手で書いたノート 735 件（まねない 297・保留 132・（未記入） 92・paper 待ち 56・取れない 25・plausible 21・個人の利用者 15・値段待ち 8・深掘りする 6・ほか）。
-- scout の自動記録 4279 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+- scout の自動記録 4361 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
@@ -765,38 +765,38 @@
 | 832157（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xb08c0c66.md](earners/arbitrum-0xb08c0c66.md) |
 | 823050（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xa02828a4.md](earners/arbitrum-0xa02828a4.md) |
 | 781917（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xd37591e8.md](earners/arbitrum-0xd37591e8.md) |
-| 712477（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xf736be2e.md](earners/arbitrum-0xf736be2e.md) |
 | 706067（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x04963005.md](earners/arbitrum-0x04963005.md) |
-| 660663（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-14 | [earners/arbitrum-0x7a668338.md](earners/arbitrum-0x7a668338.md) |
+| 690610（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xf736be2e.md](earners/arbitrum-0xf736be2e.md) |
 | 643113（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xaaeb8818.md](earners/arbitrum-0xaaeb8818.md) |
+| 636635（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x05b7a0d2.md](earners/arbitrum-0x05b7a0d2.md) |
 
 ## scout の自動記録のチェーン別件数
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1175 | 671 |
-| ethereum | 980 | 884 |
-| base | 392 | 214 |
-| polygon | 289 | 159 |
-| arbitrum | 212 | 117 |
-| avalanche | 191 | 84 |
-| optimism | 132 | 101 |
-| gnosis | 75 | 21 |
-| sonic | 66 | 29 |
-| unichain | 58 | 12 |
+| bsc | 1200 | 695 |
+| ethereum | 998 | 901 |
+| base | 396 | 219 |
+| polygon | 296 | 166 |
+| arbitrum | 216 | 121 |
+| avalanche | 195 | 88 |
+| optimism | 135 | 105 |
+| gnosis | 76 | 20 |
+| sonic | 66 | 27 |
+| robinhood | 63 | 43 |
+| unichain | 59 | 13 |
 | anubi | 57 | 47 |
-| robinhood | 53 | 33 |
-| linea | 48 | 30 |
-| hyperevm | 47 | 33 |
+| linea | 49 | 30 |
+| hyperevm | 48 | 34 |
 | scroll | 46 | 6 |
 | plasma | 39 | 0 |
 | ink | 30 | 9 |
 | fantom | 30 | 0 |
 | mantle | 29 | 17 |
-| celo | 28 | 14 |
+| celo | 29 | 14 |
 | okb | 23 | 2 |
 | pls | 23 | 1 |
-| hemi | 19 | 8 |
+| hemi | 19 | 10 |
 | soneium | 14 | 5 |
 | doma | 13 | 5 |
 | monad | 11 | 8 |
@@ -809,14 +809,14 @@
 | abstract | 9 | 1 |
 | rsk | 9 | 0 |
 | fraxtal | 8 | 8 |
+| xdc | 8 | 6 |
 | ronin | 8 | 2 |
 | kub | 8 | 0 |
 | wan | 8 | 0 |
 | morph | 7 | 7 |
-| xdc | 7 | 5 |
+| flr | 7 | 4 |
 | zksync | 7 | 4 |
 | arc | 6 | 5 |
-| flr | 6 | 3 |
 | filecoin | 6 | 2 |
 | arbitrum-nova | 4 | 4 |
 | berachain | 4 | 3 |
