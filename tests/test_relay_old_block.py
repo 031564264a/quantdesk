@@ -59,6 +59,25 @@ def test_infura_402_payment_required_is_plan_error():
     assert rpc_relay.is_plan_error({"code": -32005, "message": "Payment Required"})
 
 
+def test_blockvectra_state_window_goes_to_other_provider():
+    """12-20：blockvectra の -32011 state_window はその要求だけ別の提供元へ回し、提供元は止めない。"""
+    from quantdesk.agentdesk.rpc_relay import Provider, Router
+    a = Provider("a", ["linea"], "u", 1000, 10 ** 6, ["paper"])
+    b = Provider("b", ["linea"], "u", 1000, 10 ** 6, ["paper"])
+    r = Router([a, b], 0.2, 0.3, 2, clock=lambda: 0.0, sleep=lambda s: None, max_waits=3)
+
+    def send(p, payload):
+        if p.name == "a":
+            return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32011, "message": "state_window; see https://blockvectra.com/go/state_window?chain=linea_mainnet",
+                                                         "data": {"reason": "state_window"}}}, 1.0
+        return {"jsonrpc": "2.0", "id": 1, "result": [{"blockNumber": "0x64"}]}, 1.0
+
+    for _ in range(3):
+        res = r.call("paper", "linea", "eth_getLogs", [{"fromBlock": hex(100), "toBlock": hex(100), "address": "0x1"}], send)
+        assert res["result"] == [{"blockNumber": "0x64"}]
+    assert a.cooldown_until <= 0.0 and "eth_getLogs" not in a.bad_methods
+
+
 def _router(provs):
     from quantdesk.agentdesk.rpc_relay import Router
     return Router(provs, 0.2, 0.3, 2, clock=lambda: 0.0, sleep=lambda s: None, max_waits=3)

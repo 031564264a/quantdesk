@@ -42,9 +42,11 @@ PLAN_CODES = {401, 402, 403, 404, -32601}
 # 2026-12-16 05:20 JST（P57）：Scroll の一部提供元は address を入れた filter にも「missing required field 'address'」を返す
 # （cx_scroll_liquidator_mirror は 04:20 に address を入れた後も同じ文言で errors 13→15）。同じく別の提供元へ回す。
 # 12-16 07:00：allnodes の「A maximum of 10 addresses is allowed」（fb_liq_moonwell_base の 21 市場）も別の提供元へ
+# 12-20 paper-judge：blockvectra の「-32011 state_window」（少し前のブロックの getLogs を断る）も同じ扱い（研究 notes/proposals/2026-12-20-relay-state-window.md。
+#  scout_tx_hits の linea 62%・avalanche 55%・polygon 44% がこれで失敗していた。過去のログを出せる別の提供元へその要求だけ回す）。
 REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'address'|maximum of \d+ addresses|archive requests? require|personal token|most recent \d+ blocks|"
                                r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
-                               r"header not found|payload too large", re.I)
+                               r"header not found|payload too large|state_window", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
 METHOD_BLOCK_SEC = 3600
 # 12-16 06:30 Opus：eth_getLogs の範囲の上限のエラー（提供元ごとに 25〜10,000 ブロック）。
