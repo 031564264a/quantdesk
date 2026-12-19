@@ -130,6 +130,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--since", default="", help="answered_at がこれ以降（文字列比較、例 2026-12-18）")
     ap.add_argument("--out", default="")
+    ap.add_argument("--id-prefix", default="", help="答えのファイル名（id）がこれで始まるものだけ（例 scout-20261219-1815-cand）")
     a = ap.parse_args()
 
     groups = defaultdict(lambda: {"n": 0, "ok": 0, "kinds": defaultdict(int), "known": defaultdict(float),
@@ -138,6 +139,8 @@ def main():
     n_files = 0
     seen = set()
     for p in list_answers():
+        if a.id_prefix and not p.rsplit("/", 1)[-1].startswith(a.id_prefix):
+            continue
         try:
             d = json.loads(git_show(p))
         except Exception:
