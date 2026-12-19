@@ -83,7 +83,11 @@ ROUTES_TTL = 6 * 3600
 LOG_CHUNK = 2000
 FWD_CHUNKS = 5            # 新しい側：1 回に最大 1 万ブロック
 BACK_CHUNKS = 8           # 古い側：1 回に 16,000 ブロックずつ（12-19 17:55：最初の回は借り手 0 人から。60 秒おきで約 80 回＝80 分で上限まで）
-BACK_MAX = 1_300_000      # さかのぼる上限（約 30 日）
+BACK_MAX = 1_300_000      # さかのぼる上限（Base は 1 ブロック 0.2 秒なので約 3 日）
+LOG_MIN_CHUNK = 100       # 12-19 18:10：ログの幅を断られたら半分に（ここまで）。成績表 16 回で logs の失敗 32 回・借り手 1 人のままだった
+LOG_GROW_AFTER = 20       # 続けてこの回数読めたら幅を倍に戻す
+LOG_RETRY_SEC = 3600      # 断られた幅をもう一度試すまで
+LOG_LAG = 5               # 新しい側は先頭の 5 ブロック手前まで（提供元の先頭の遅れ）
 FWD_START = 3000          # 初回は 3,000 ブロック前から
 MAX_BORROWERS = 4000
 MC_CHUNK = 150
@@ -479,29 +483,54 @@ def scan(state, head, res):
         for b in SEED_BORROWERS:
             known.setdefault(b, 0)
     fresh = []
+
+    def chunk():
+        return max(LOG_MIN_CHUNK, min(LOG_CHUNK, state.get("log_chunk", LOG_CHUNK)))
+
+    def refused(e, where):
+        """幅が大きすぎる・invalid_params（Base の提供元が幅で断るときの返事）なら幅を半分にして、次の回に読み直す。"""
+        k = rpc_kind(e)
+        if k == "rpc_range" or "invalid_params" in str(e).lower():
+            k = "rpc_range"
+            state["log_refused"] = [chunk(), int(time.time())]      # 断られた幅（1 時間はこの幅に戻さない）
+            state["log_chunk"] = max(LOG_MIN_CHUNK, chunk() // 2)
+        state["log_ok"] = 0
+        fail(res, k, where + ":" + str(e)[:120])
+
+    def read_ok():
+        state["log_ok"] = state.get("log_ok", 0) + 1
+        if state["log_ok"] >= LOG_GROW_AFTER and chunk() < LOG_CHUNK:
+            bad, at = state.get("log_refused") or [LOG_CHUNK + 1, 0]
+            if chunk() * 2 < bad or time.time() - at > LOG_RETRY_SEC:
+                state["log_chunk"] = min(LOG_CHUNK, chunk() * 2)
+            state["log_ok"] = 0
+
+    tip = max(0, head - LOG_LAG)
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
-        to = min(frm + LOG_CHUNK - 1, head)
+        to = min(frm + chunk() - 1, tip)
         if frm > to:
             break
         try:
             b, liqs = parse_logs(get_logs(markets, frm, to))
         except Exception as e:  # noqa: BLE001
-            fail(res, rpc_kind(e), "logs_fwd:" + str(e)[:120])
+            refused(e, "logs_fwd")
             break
+        read_ok()
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
     for _ in range(BACK_CHUNKS):
         to = state["back"] - 1
-        frm = max(state["back_floor"], to - LOG_CHUNK + 1)
+        frm = max(state["back_floor"], to - chunk() + 1)
         if to < frm:
             break
         try:
             b, _liqs = parse_logs(get_logs(markets, frm, to))
         except Exception as e:  # noqa: BLE001
-            fail(res, rpc_kind(e), "logs_back:" + str(e)[:120])
+            refused(e, "logs_back")
             break
+        read_ok()
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
@@ -782,7 +811,8 @@ def _step(state, res):
         "head": head, "markets": len(state["markets"]), "markets_skipped": state.get("markets_skipped", 0),
         "evidence_markets_match": [t for t in EVIDENCE_TARGETS if t in state["markets"]],
         "borrowers": len(state.get("borrowers", {})), "shortfall_accounts": len(short), "skipped_accounts": len(short) - len(todo),
-        "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor")},
+        "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
+                 "log_chunk": state.get("log_chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],

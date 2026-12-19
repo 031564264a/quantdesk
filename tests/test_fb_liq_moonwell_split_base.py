@@ -8,6 +8,7 @@ import json
 import sys
 from pathlib import Path
 
+import requests
 from eth_abi import encode
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -247,3 +248,58 @@ def test_scan_seeds_evidence_borrower_and_reads_back(monkeypatch):
     assert BORROWER in st["borrowers"] and u.SEED_BORROWERS == (BORROWER,)
     back = [a for a in asked if a[1] < 72_000_000 - u.FWD_START]
     assert len(back) == u.BACK_CHUNKS == 8 and st["back"] == 72_000_000 - u.FWD_START - 8 * u.LOG_CHUNK
+
+
+def test_log_range_is_halved_when_refused_and_grows_back(monkeypatch):
+    """12-19 18:10：成績表 16 回でログの失敗 32 回（invalid_params・logs_range_too_large）・借り手 1 人のまま → 幅を半分にして読み進める。"""
+    limit = {"max": 400}
+    asked = []
+
+    def fake_logs(markets, frm, to):
+        asked.append((frm, to))
+        if to - frm + 1 > limit["max"]:
+            raise u.RpcError({"code": -32602, "message": "invalid_params", "data": {"reason": "invalid_params"}})
+        return []
+
+    monkeypatch.setattr(u, "get_logs", fake_logs)
+    st = {"markets": {MUSDC: u.USDC.lower()}}
+    head = 72_000_000
+    seen = []
+    for i in range(3):
+        res = {"fail_kind": {}, "errors": 0}
+        u.scan(st, head, res)
+        seen.append(res["fail_kind"])
+    # 1 回目：新しい側 2000 → 1000、古い側 1000 → 500。2 回目：新しい側 500 → 250、古い側は 250 で読める。3 回目：失敗なし
+    assert seen == [{"rpc_range": 2}, {"rpc_range": 1}, {}]         # invalid_params は幅のせいとして数える
+    assert st["log_chunk"] == 250 and u.LOG_CHUNK == 2000
+    assert res["fail_kind"] == {} and st["fwd"] > head - u.FWD_START and st["back"] < head - u.FWD_START
+    assert all(hi <= head - u.LOG_LAG for _, hi in asked)           # 先頭の手前まで
+    # 断られなくなったら、続けて読めた回数で幅を戻す
+    assert st["log_refused"][0] == 500                              # 断られた幅を覚えていて、すぐには戻さない（行ったり来たりしない）
+    for _ in range(5):
+        res = {"fail_kind": {}, "errors": 0}
+        u.scan(st, head, res)
+        assert res["fail_kind"] == {} and st["log_chunk"] == 250
+    limit["max"] = 10 ** 9
+    st["log_refused"][1] -= u.LOG_RETRY_SEC + 1                     # 1 時間たったら試し直す
+    st["log_ok"] = u.LOG_GROW_AFTER - 1
+    u.scan(st, head, {"fail_kind": {}, "errors": 0})
+    assert st["log_chunk"] == 500
+    # 下限より小さくはしない。「logs_range_too_large」も同じ扱い
+    limit["max"] = 0
+    st["log_chunk"] = u.LOG_MIN_CHUNK
+
+    def too_large(markets, frm, to):
+        raise u.RpcError({"code": -32602, "message": "logs_range_too_large; see https://example.invalid"})
+    monkeypatch.setattr(u, "get_logs", too_large)
+    res = {"fail_kind": {}, "errors": 0}
+    u.scan(st, head, res)
+    assert st["log_chunk"] == u.LOG_MIN_CHUNK and list(res["fail_kind"]) == ["rpc_range"]
+    # 接続切れは幅のせいにしない
+    def down(markets, frm, to):
+        raise requests.ConnectionError("refused")
+    monkeypatch.setattr(u, "get_logs", down)
+    st["log_chunk"] = 1000
+    res = {"fail_kind": {}, "errors": 0}
+    u.scan(st, head, res)
+    assert st["log_chunk"] == 1000 and list(res["fail_kind"]) == ["rpc_denied"]
