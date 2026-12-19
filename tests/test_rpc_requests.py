@@ -109,3 +109,19 @@ def test_thousands_of_txs_in_parallel(tmp_path):
     assert len(ans["txs"]) == 2000 and all(t.get("status") == 1 for t in ans["txs"])
     assert ans["txs"][5]["tx"] == "0x%064x" % 5      # 順番は依頼のまま
     assert _t.time() - t0 < 4000 * 0.005 / 2          # 順に読めば 20 秒
+
+
+def test_relay_down_is_not_marked_done(tmp_path):
+    """12-19 live-ops：中継が再起動中でつながらない回は「済み」にせず、次の回に読み直す。"""
+    import urllib.error
+    write_req(tmp_path, "a.json", {"id": "x-down", "chain": "base", "calls": [{"method": "eth_getCode", "params": [A, "latest"]}]})
+
+    def down(url, body):
+        raise urllib.error.URLError(ConnectionRefusedError(111, "Connection refused"))
+    idx = rr.step(tmp_path, post=down)
+    assert idx["answered_this_run"] == [] and idx["pending"] == ["x-down"]
+    ans = json.loads((tmp_path / "data" / "rpc_answers" / "x-down.json").read_text(encoding="utf-8"))
+    assert ans["relay_down"] == 1
+    log = []
+    idx = rr.step(tmp_path, post=fake_post(log))
+    assert idx["answered_this_run"] == ["x-down"] and idx["pending"] == []

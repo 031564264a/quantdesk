@@ -161,6 +161,14 @@ def get_logs_split(rpc, params):
     return {"result": out, "chunks": n}
 
 
+RELAY_DOWN_MARKS = ("Connection refused", "Connection reset", "RemoteDisconnected", "Errno 111", "Errno 104")
+
+
+def _relay_down(err) -> bool:
+    """中継そのものにつながらなかった（提供元の答えのエラーではない）。"""
+    return isinstance(err, str) and any(m in err for m in RELAY_DOWN_MARKS)
+
+
 def answer(req, rpc):
     """1 つの依頼に答える。calls（生の JSON-RPC の並び）と txs（取引の要約）のどちらか、または両方。"""
     out = {"id": req["id"], "chain": req["chain"], "by": req.get("by", ""), "asked": req.get("why", ""),
@@ -180,6 +188,12 @@ def answer(req, rpc):
     n_left = sum(1 for x in calls + txs if x.get("error") == "budget_exhausted")
     if n_left:
         out["incomplete"] = n_left   # この回の予算が尽きた。答えは書くが「済み」にせず、次の回に全部読み直す
+    # 12-19 live-ops：中継（127.0.0.1:8545）が再起動中などでつながらなかった呼び出し。前は全部つながらなくても「済み」にして、
+    # 同じ id は二度と答えなかった（liveops-20261219-1245-moonwell-liqfailed3：5 呼び出しとも Connection refused）。
+    n_down = sum(1 for x in calls + txs if _relay_down(x.get("error")))
+    if n_down:
+        out["relay_down"] = n_down
+        out["incomplete"] = out.get("incomplete", 0) + n_down   # 済みにせず、次の回に全部読み直す
     s = json.dumps(out, ensure_ascii=False)
     if len(s) > MAX_ANSWER_BYTES:
         out = {k: v for k, v in out.items() if k not in ("calls", "txs")}
