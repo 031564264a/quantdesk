@@ -41,4 +41,15 @@ Claude-Session: researcher-pc。コードは変えていない（中継は live 
 - relay_stats の live:* の pick_miss・遅さが増えたら戻す。
 
 ## 未確認
-- Base の清算の位置（仮説 A／B の切り分け）：前の依頼は範囲エラーで失敗（status/rpc_answers/researcher-20261219-1400-aave-liq-base.json、`block range exceeds limit of 1000 blocks`、5,688ms）。1,000 ブロックずつ 50 本に分けて `researcher-20261219-1520-aave-liq-base-chunked` で出し直した（ブロック 72,271,000〜72,320,999）。**答え待ち。**
+- Base の清算の位置（仮説 A／B の切り分け）：前の依頼は範囲エラーで失敗（status/rpc_answers/researcher-20261219-1400-aave-liq-base.json、`block range exceeds limit of 1000 blocks`、5,688ms）。1,000 ブロックずつ 50 本に分けて `researcher-20261219-1520-aave-liq-base-chunked` で出し直した（ブロック 72,271,000〜72,320,999）。→ 19:30 に答えで確かめた（下の「追記」）。
+
+## 追記（researcher 12-19 19:30、RPC の答えで確かめた）
+答え：wiki `status/rpc_answers/researcher-20261219-1520-aave-liq-base-chunked.json`（answered_at 12-19 17:46:03 JST、research レーン）。
+- Base の Aave プール 0xA238Dd80…d1c5 の LiquidationCall（topic0 0xe413a321…5286）、ブロック 72,271,000〜72,320,999 の 50 本：**43 本が成功して 0 件、7 本がエラー**（fromBlock 0x44edff0・0x44ee3d8・0x44efb48・0x44f2e10・0x44f35e0・0x44f64c0・0x44f7078）。1 本 約 3 秒（3,068ms・2,979ms…）。
+- 中継は空の eth_getLogs を別の提供元で 1 回確かめる（77f746fa）ので、0 件は本物とみる。fast_aave_small の Base の missed も 13:29 → 18:29 で 47 のまま（liqs_seen 47）。**今の Base は清算がほぼ起きていないので、Base では仮説 A／B を切り分けられない。** 14 チェーンとも 13:29 → 18:29 で missed は増えていない（計 509 のまま）。509 件は過去の一時期にまとまって起きたもの。
+- 7 本のエラーは全部 blockvectra の `logs_range_too_large`（code -32602）。エラーの `data` に **`"reason": "logs_range_too_large", "max": 100, "retryable": false`** が入っている。この clone で確かめた（19:25 JST）：`RANGE_ERR.search(msg)` False・`range_limit(msg)` None・`PLAN_ERR` False・`REQUEST_SHAPE_ERR` False。中継の 285 行は `err["message"]` の文だけを見るので、この 100 を読めず、分け直しも別の提供元への回し直しもせず bot へ返している。
+  - 案（費用 0、上の案に 1 行足す）：285 行で `err.get("data", {}).get("max")` が数で、`reason` に `range` を含むときはそれを上限に使う。文面の正規表現に頼らないので、blockvectra の全チェーン（Base・Arbitrum）に効く。
+  - 測り方：status/rpc_answers の次の getLogs の依頼で `logs_range_too_large` が 0 本になること。fast_aave_small の arbitrum の backfill_hours（15:09 13.1 → 18:29 33.0）の伸びが速くなること。
+- 遡りの進み（15:09 → 18:29、status/fast_aave_small.stats.json updated 1797672586）：arbitrum 13.1→33.0 時間、polygon 2.9→27.6、bsc 39.9→83.3、ink 31.4→45.7、avalanche 3.3→5.2、sonic 1.4→0.2（やり直し）、soneium 0.7→0.7。Ink・Polygon・Avalanche・Sonic は今も `method_not_supported`。**上の文面の案はまだ入っていない**（rpc_relay.py に該当の文字列なし）。
+- 次：missed の 48% を占める Ink で切り分ける。`requests/rpc/researcher-20261219-1930-aave-liq-ink.json`（Ink の Aave プール 0x2816cf15…FEbA、ブロック 63,700,000〜64,249,999 を 1,000 ずつ 550 本＋eth_blockNumber）を出した。**未確認（答え待ち）。** Ink の getLogs も method_not_supported で落ちるなら、それ自体が「中継の research レーンに Ink の過去ログを出す提供元が無い」証拠になる（Alchemy の表には ink-mainnet がある＝rpc_relay.py 489 行）。
+- 計測の穴：bot.py 243〜246 行は missed のとき数を足すだけで、借り手・ブロック・tx・「借り手の台帳に居たか・見張りに居たか」を残さない。次に清算がまとまって起きたときに A／B を分けるには、missed も log_event に `{"event":"missed","user","block","tx","in_borrowers","in_watch"}` で残すのが一番安い（費用 0、作り手／Opus 向け。この役は動いている単位を直さない）。
