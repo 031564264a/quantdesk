@@ -303,3 +303,14 @@ def test_log_range_is_halved_when_refused_and_grows_back(monkeypatch):
     res = {"fail_kind": {}, "errors": 0}
     u.scan(st, head, res)
     assert st["log_chunk"] == 1000 and list(res["fail_kind"]) == ["rpc_denied"]
+
+
+def test_back_scan_is_cut_when_log_reading_is_slow(monkeypatch):
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda markets, frm, to: asked.append((frm, to)) or [])
+    monkeypatch.setattr(u, "SCAN_BUDGET_SEC", -1)
+    st = {"markets": {MUSDC: u.USDC.lower()}}
+    res = {"fail_kind": {}, "errors": 0}
+    u.scan(st, 72_000_000, res)
+    assert res["back_cut"] == 1 and st["back"] == 72_000_000 - u.FWD_START          # 古い側は読まない
+    assert asked and all(lo >= 72_000_000 - u.FWD_START for lo, _ in asked)         # 新しい側は読む

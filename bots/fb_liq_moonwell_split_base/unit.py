@@ -86,6 +86,7 @@ BACK_CHUNKS = 8           # 古い側：1 回に 16,000 ブロックずつ（12-
 BACK_MAX = 1_300_000      # さかのぼる上限（Base は 1 ブロック 0.2 秒なので約 3 日）
 LOG_MIN_CHUNK = 100       # 12-19 18:10：ログの幅を断られたら半分に（ここまで）。成績表 16 回で logs の失敗 32 回・借り手 1 人のままだった
 LOG_GROW_AFTER = 20       # 続けてこの回数読めたら幅を倍に戻す
+SCAN_BUDGET_SEC = 15      # ログ読みがこの秒数を超えたら、古い側は次の回へ
 LOG_RETRY_SEC = 3600      # 断られた幅をもう一度試すまで
 LOG_LAG = 5               # 新しい側は先頭の 5 ブロック手前まで（提供元の先頭の遅れ）
 FWD_START = 3000          # 初回は 3,000 ブロック前から
@@ -506,6 +507,7 @@ def scan(state, head, res):
             state["log_ok"] = 0
 
     tip = max(0, head - LOG_LAG)
+    t_scan = time.time()
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
         to = min(frm + chunk() - 1, tip)
@@ -521,6 +523,9 @@ def scan(state, head, res):
         fresh += liqs
         state["fwd"] = to + 1
     for _ in range(BACK_CHUNKS):
+        if time.time() - t_scan > SCAN_BUDGET_SEC:
+            res["back_cut"] = 1      # 12-19 18:30：1 回 110.8 秒の回があった（借り手 2 人）。さかのぼりで回を長引かせない
+            break
         to = state["back"] - 1
         frm = max(state["back_floor"], to - chunk() + 1)
         if to < frm:
