@@ -80,7 +80,7 @@ V2_FACTORIES = ("0x5757371414417b8C6CAad45bAeF941aBc7d3Ab32", "0xc35DADB65012eC5
 NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無いときの値（0 = 価格なしとして数えない）
 NATIVE_MIN_USD = 0.01        # ネイティブ（POL）の価格がこれ以下なら読み違いとして数えない
 L1_FEE_USD = 0.0             # Polygon は L1 に載せる分が無い
-LOG_CHUNK = 10000            # 1 回の eth_getLogs の幅（断られたら半分にする）
+LOG_CHUNK = 2500             # 1 回の eth_getLogs の幅（断られたら半分にする。写し元は 10000 から 2 回断られて 2500 で読めていた）
 BACK_MAX = 10_000_000        # さかのぼる上限（約 230 日。v2 は古い借り手が多い）
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb2a6"    # 仮の置き場所（契約は未デプロイ）
@@ -89,10 +89,10 @@ ZERO = "0x" + "0" * 40
 
 MARKET_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
-MIN_CHUNK = 500
+MIN_CHUNK = 100
 LOG_LAG = 30              # ログは最新から 30 ブロック（約 1 分）手前まで（写し元は 2 で「invalid block range params」が 928 回）
-FWD_CHUNKS = 4
-BACK_CHUNKS = 3
+FWD_CHUNKS = 8            # 新しい側：最初の回で FWD_START（20,000 ブロック）を読み切る
+BACK_CHUNKS = 6           # 古い側：1 回に 15,000 ブロック（1,000 万ブロックを約 5.5 時間で）
 FWD_START = 20000
 MAX_BORROWERS = 4000
 MC_CHUNK = 30             # まとめ読み 1 回の件数（写し元は 150 で out of gas。v2 の getUserAccountData は資産の数だけ回る）
@@ -468,7 +468,7 @@ def scan(state, head, res):
             res["log_lag_hits"] = res.get("log_lag_hits", 0) + 1
             return
         fail(res, k, where + ":" + str(e)[:120])
-        if k == "rpc_range":
+        if k == "rpc_range" or "invalid_params" in str(e).lower():     # 提供元は幅が大きいと invalid_params とも返す
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
 
     for _ in range(FWD_CHUNKS):
