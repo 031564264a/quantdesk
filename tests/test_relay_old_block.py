@@ -51,6 +51,14 @@ def test_public_tier_getlogs_refusal_is_plan_error():
     assert rpc_relay.is_plan_error(err)
 
 
+def test_infura_402_payment_required_is_plan_error():
+    """12-20：Infura の 402 Payment Required は別の提供元へ回す（呼び出し元へ返さない）。"""
+    from quantdesk.agentdesk import rpc_relay
+    err = {"code": 402, "message": "{'code': -32005, 'message': 'Payment Required', 'data': {'see': 'https://infura.io/dashboard'}}"}
+    assert rpc_relay.is_plan_error(err)
+    assert rpc_relay.is_plan_error({"code": -32005, "message": "Payment Required"})
+
+
 def _router(provs):
     from quantdesk.agentdesk.rpc_relay import Router
     return Router(provs, 0.2, 0.3, 2, clock=lambda: 0.0, sleep=lambda s: None, max_waits=3)

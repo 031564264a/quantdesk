@@ -24,11 +24,13 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 # 12-15 23:20 Opus：-32600「Heavy indexing, filter, debug, and trace methods disabled on public tier」（公開ノードの一つ）も同じ扱い。
 # これを呼び出し元へ返していたので、本番の liq_flash_l2（Base）の eth_getLogs が失敗し、見張り 0 人（watching 0、backfill_error）だった。
 # 12-19 meta：「method_not_supported」（下線つき）も同じ扱い（研究 notes/proposals/2026-12-19-relay-method-not-supported.md。Ink の getLogs 550 本中 21 本が返されていた）。
+# 12-20 paper-judge：Infura の「402 Payment Required」（-32005 を中継が 402 に包んだもの）も同じ扱い（研究 notes/proposals/2026-12-20-infura-402-and-live-polygon.md）。
+#  以前は rate_limited にも plan にも当たらず呼び出し元へ返り、fb_liq_aave2_poly_3f4a の errors が runs の 51%（rpc_denied 419）になった。
 # 文面の「Pro key を作る（x402 で USDC を払う）」には従わない（支払いはオーナーだけ）。そのメソッドだけ別の提供元に回す。
 PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|does not exist|"
                       r"not[ _]supported|unsupported|method[ _]not[ _]found|not whitelisted|forbidden|unauthori[sz]ed|"
-                      r"disabled on public tier|methods disabled|requires an api key", re.I)
-PLAN_CODES = {401, 403, 404, -32601}
+                      r"disabled on public tier|methods disabled|requires an api key|payment required", re.I)
+PLAN_CODES = {401, 402, 403, 404, -32601}
 # 要求の形によって一部の提供元だけが断るエラー（allnodes/publicnode の -32701「Please specify an address」）。
 # 提供元を止めず、その要求だけ別の提供元に回す（2026-12-13 16:13Z：arb_paper_ink 51 周回中 26、soneium 27 件がこれで失敗。
 # 同じチェーンの rpc-gel・dRPC は address 無しの eth_getLogs を受け付ける）。どこも受け付けなければ最後のエラーを返す。
