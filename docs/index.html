@@ -51,7 +51,7 @@ code{font-size:13px;overflow-wrap:anywhere}
 <p class="mut">アドレス <code id="owner"></code></p>
 
 <h2>本番 bot</h2>
-<p class="mut">どれも送る直前の試算で利益がガス代を超えるときだけ送り、足りなければ取引ごと取り消されます。見込みは試し打ちと市場の 24 時間の数字からの目安で、保証ではありません。</p>
+<p class="mut">どれも送る直前の試算で利益がガス代を超えるときだけ送り、足りなければ取引ごと取り消されます。見込みは試し打ちと市場の 24 時間の数字からの目安で、保証ではありません。fb_ で始まる AI の単位は、見張り〜試算プラス・エラーが paper の累計、送信〜取り消しが本番です。</p>
 <div class="scroll"><table id="bots"><thead><tr><th>bot</th><th>チェーン</th><th>作った LLM</th><th>見込み</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>送信</th><th>成功</th><th>取り消し</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
 
 <h2>AI の本番 bot（送る係）</h2>
@@ -110,18 +110,18 @@ function render(d) {
   const heldNow = held.reduce((a, h) => a + (h.now_usd ?? h.mark_usd_at_entry ?? 0), 0);
   const heldSell = held.reduce((a, h) => a + ((h.sell && h.sell.usd) || 0), 0);
   const nativeSum = Object.values(d.balances || {}).reduce((a, b) => a + ((b && b.usd) || 0), 0);
-  $("bal").innerHTML = `<div class="k"><span class="mut">合計（各チェーンのガス代の通貨・WETH・担保の売値）</span><b>$${(nativeSum + wethUsd + heldSell).toFixed(2)}</b></div>`
+  $("bal").innerHTML = `<div class="k"><span class="mut">合計（各チェーンのガス代の通貨・WETH）</span><b>$${(nativeSum + wethUsd).toFixed(2)}</b></div>`
     + Object.entries(d.balances || {}).filter(([c, b]) => b === null || typeof b === "object").map(([c, b]) =>
     `<div class="k"><span class="mut">${esc(c)}（ガス代の通貨）</span><b>${b ? "$" + esc(b.usd) : "—"}</b><span class="mut">${b ? esc(b.native) + (b.stale >= 3 ? "（前回の値）" : "") : "読めず"}</span></div>`).join("")
     + `<div class="k"><span class="mut">base の WETH</span><b>$${wethUsd.toFixed(2)}</b><span class="mut">${hd.weth == null ? "読めず" : esc(hd.weth.toFixed(6))}</span></div>`
-    + `<div class="k"><span class="mut">持っている担保（売値）</span><b>$${heldSell.toFixed(2)}</b><span class="mut">${held.length} 件・オラクルの評価 $${heldNow.toFixed(2)}</span></div>`;
+    + "";   // 12-20 オーナー「残高に sUSDX は表示しないで」：売れない担保は残高に出さない（下の「持っている担保」の表にだけ出す）
   $("held").tBodies[0].innerHTML = held.slice().reverse().map((h) => {
     const now = h.now_usd ?? h.mark_usd_at_entry, pl = (now ?? 0) - (h.cost_usd ?? 0);
     const t = h.at ? new Date(h.at * 1000).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" }) : "—";
     return `<tr><td><a href="https://basescan.org/tx/${esc(h.tx)}">${esc(t)}</a></td><td><a href="https://basescan.org/token/${esc(h.token)}">${h.symbol ? esc(h.symbol) : "<code>" + esc((h.token || "").slice(0, 10)) + "…</code>"}</a>${h.name ? '<br><span class="mut">' + esc(h.name) + "</span>" : ""}</td>`
-      + `<td class="n">${usd(h.cost_usd)}</td><td class="n">${usd(h.mark_usd_at_entry)}</td><td class="n">${h.now_usd == null ? "—" : usd(h.now_usd)}</td>`
+      + `<td class="n">${usd(h.cost_usd)}</td><td class="n">${usd(h.mark_usd_at_entry)}</td><td class="n">${h.now_usd == null ? usd(h.mark_usd_at_entry) + '<br><span class="mut">（受け取った時の値）</span>' : usd(h.now_usd)}</td>`
       + `<td class="n ${pl >= 0 ? "pos" : "neg"}">${usd(pl, true)}</td>`
-      + `<td class="n">${h.sell ? usd(h.sell.usd) : "売り先なし（DEX のプールが空・払い戻しの関数なし）"}</td><td class="n ${h.sell && h.sell.usd - h.cost_usd >= 0 ? "pos" : "neg"}">${h.sell ? usd(h.sell.usd - (h.cost_usd ?? 0), true) : "—"}</td></tr>`;
+      + `<td class="n">${h.sell ? usd(h.sell.usd) : "売り先なし（DEX のプールが空・払い戻しの関数なし）"}</td><td class="n ${h.sell && h.sell.usd - h.cost_usd >= 0 ? "pos" : "neg"}">${usd((h.sell ? h.sell.usd : 0) - (h.cost_usd ?? 0), true)}</td></tr>`;
   }).join("") || `<tr><td colspan="8" class="mut">まだありません</td></tr>`;
   const hp = (d.health || {}).problems || [];
   $("health").innerHTML = hp.length
@@ -131,13 +131,15 @@ function render(d) {
   for (const [u, chains] of Object.entries(d.ai_deployed || {})) for (const c of Object.keys(chains)) rows.push({ bot: u, chain: c });
   $("bots").tBodies[0].innerHTML = rows.map((r) => {
     const m = META[r.bot] || (r.bot.startsWith("fb_") ? ["Fable 5.2（契約は Opus が確認）", "未知数（paper の試算プラスなしで出した）"] : ["—", "—"]);
+    if (r.bot.startsWith("fb_") && r.watching === undefined) Object.assign(r, (d.ai_paper || {})[r.bot] || {});   // 見張り・候補・試算・エラーは paper の数字
     if (r.bot.startsWith("fb_") && r.sent === undefined) {   // AI の単位は送る係が送る。送信・成功・取り消しを送信の履歴から数える
       const mine = (d.ai_sent || []).filter((x) => x.unit === r.bot && x.chain === r.chain);
       r.sent = mine.length; r.landed = mine.filter((x) => x.status === "0x1").length; r.reverted = mine.filter((x) => x.status && x.status !== "0x1").length;
     }
     const live = r.updated && (Date.now() / 1000 - r.updated) < 600;
     return `<tr><td><span class="dot" style="background:${live || !r.updated ? "var(--green)" : "var(--red)"}"></span>${esc(r.bot)}</td><td>${esc(r.chain)}</td><td>${esc(m[0])}</td><td>${esc(m[1])}</td>`
-      + ["watching", "candidates", "sim_ok", "sim_positive", "sent", "landed", "reverted", "errors"].map((k) => `<td class="n">${num(r[k])}</td>`).join("") + "</tr>";
+      + ["watching", "candidates", "sim_ok", "sim_positive", "sent", "landed", "reverted", "errors"].map((k) =>
+        `<td class="n">${k === "watching" && r[k] == null && r.bot.startsWith("fb_") ? '<span class="mut">対象外（借り手を見張らない型）</span>' : num(r[k])}</td>`).join("") + "</tr>";
   }).join("");
   const ex = d.ai_exec || {};
   const sk = Object.entries(ex.skipped || {});

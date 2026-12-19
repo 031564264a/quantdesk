@@ -95,6 +95,24 @@ def balances():
         return dict(ex.map(one, NATIVE.items()))
 
 
+def ai_paper(deployed):
+    """本番に出した AI の単位の paper の数字（見張り・候補・試算・エラー）。runner の scoreboard から。"""
+    out = {}
+    for sb in (R / "runner" / "scoreboard_ds.json", R / "runner" / "scoreboard.json"):
+        board = load(sb, {}).get("board") or {}
+        for unit in deployed:
+            v = board.get(unit)
+            if not v or unit in out:
+                continue
+            t, lt = v.get("totals") or {}, v.get("latest") or {}
+            fk = t.get("fail_by_kind") or {}
+            watch = next((lt[k] for k in ("watched_accounts", "watching", "borrowers", "accounts") if isinstance(lt.get(k), int)), None)
+            out[unit] = {"watching": watch, "candidates": t.get("opportunities"),
+                         "sim_ok": (t.get("positive") or 0) + (fk.get("sim_negative") or 0),
+                         "sim_positive": t.get("positive_verified"), "errors": t.get("errors"), "runs": v.get("runs")}
+    return out
+
+
 def diag():
     """12-17 02:08：本番・試し打ちの起動時刻と、試し打ちが書き出す見張りの一覧の時刻（サーバーに打ってもらわずに切り分けるため）。"""
     import subprocess
@@ -367,6 +385,8 @@ def main():
         "ledgers": books,
         "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
+        # 12-20 オーナー「ーになってるところ、記載できるなら全てして」：AI の単位の行に paper の成績（runner の scoreboard）を出す
+        "ai_paper": ai_paper(load(R / "live" / "ai_deployed.json", {})),
         # 12-20：送った取引の履歴（live/ai_live.py が wiki に足していく。利益は送る直前の試算）
         "ai_sent": (load(R / "wiki" / "status" / "ai_live_sent.json", {}).get("sent") or [])[-20:],
         "health": health,
