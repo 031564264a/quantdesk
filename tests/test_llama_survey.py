@@ -245,3 +245,23 @@ def test_timed_out_row_is_not_counted_as_seen(tmp_path, monkeypatch):
     d2 = ls.step(tmp_path, **kw)                          # p1 が回の最初でまた時間切れ → timeout と書いて進む
     assert d2["protocols_seen"] == 3 and d2["finished"]
     assert [(r["slug"], r.get("error")) for r in d2["protocols"]][1] == ("p1", "timeout")
+
+
+def test_step_does_not_wait_for_cut_rows(tmp_path, monkeypatch):
+    """P98（12-19 22:40 meta）：打ち切った行の仕事を with の出口で待つと systemd の 900 秒で殺され、結果も位置も書かれなかった。"""
+    import time as _t
+    chains = [{"name": "Base", "chainId": 8453, "tvl": 1}]
+    protos = [{"slug": f"p{i}", "name": f"p{i}", "chains": ["Base"], "category": "Dexs", "chainTvls": {"Base": 10 - i},
+               "module": f"p{i + 1}/index.js"} for i in range(3)]
+    real = ls.survey_row
+
+    def row_fn(rpc, head, row, *a):
+        if row["slug"] == "p1":
+            _t.sleep(6)
+        return real(rpc, head, row, *a)
+    monkeypatch.setattr(ls, "survey_row", row_fn)
+    t0 = _t.time()
+    d = ls.step(tmp_path, chains_data=chains, protocols_data=protos, fetch=fetch, rpc_factory=lambda n, u: FakeRpc(),
+                rankings=lambda n: None, deadline=1)
+    assert _t.time() - t0 < 4
+    assert d["protocols_seen"] == 1 and (tmp_path / "data" / "llama_survey" / "state.json").exists()

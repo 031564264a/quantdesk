@@ -19,6 +19,8 @@
 法的に NG なもの（予測市場・賭博・宝くじ型・ポンジ・プライバシー＝ミキサー）は分類で外し、契約を読まない（CLAUDE.md の 3）。
 """
 import argparse
+import os
+import sys
 import json
 import re
 import time
@@ -541,9 +543,19 @@ def step(root, rpcs_path=None, only_chain=None, max_protocols=MAX_PROTOCOLS, blo
         batch = protos[off:off + max_protocols]
         parts = [p for r in batch for p in r["parts"] if p.get("module") and p.get("category") not in SKIP_CATEGORIES]
         pre = {}
-        with ThreadPoolExecutor(workers) as ex:     # 先にアダプタを全部読み、共通のアドレスを数える
-            for p, got in zip(parts, ex.map(lambda p: adapter_addresses(p.get("module"), fetch), parts)):
-                pre[p["id"]] = got
+        # 12-19 22:40 meta（P98）：with の出口は走っている仕事の終わりを待つので、遅い行があると systemd の 900 秒で殺され、
+        # 結果も巡回の位置も書かれないまま同じ行で止まり続けた（20:16 JST から Arbitrum 137 行で 9 回続けて timeout）。
+        # 出口で待たない（shutdown(wait=False, cancel_futures=True)）。アダプタの先読みにも締め切りの 1/3 を付ける。
+        ex = ThreadPoolExecutor(workers)     # 先にアダプタを全部読み、共通のアドレスを数える
+        try:
+            futs = {p["id"]: ex.submit(adapter_addresses, p.get("module"), fetch) for p in parts}
+            for pid, f in futs.items():
+                try:
+                    pre[pid] = f.result(timeout=max(1, deadline / 3 - (time.time() - t0)))
+                except Exception:  # noqa: BLE001  時間切れ・読めないアダプタはアドレス無しとして survey_row に任せる
+                    pass
+        finally:
+            ex.shutdown(wait=False, cancel_futures=True)
         seen = state.setdefault("addr_seen", {}).setdefault(c["name"], {})
         for addrs, _w in pre.values():
             for a in set(addrs):
@@ -553,13 +565,16 @@ def step(root, rpcs_path=None, only_chain=None, max_protocols=MAX_PROTOCOLS, blo
         tok = state.setdefault("is_token", {}).setdefault(c["name"], {})
         for a, n in seen.items():
             if n >= 2 and a not in tok:
+                if time.time() - t0 > deadline / 2:
+                    break
                 try:
                     r = rpc.call("eth_call", [{"to": a, "data": "0x313ce567"}, "latest"])
                     tok[a] = bool(r) and len(r) == 66 and int(r, 16) <= 36
                 except RuntimeError:
                     tok[a] = False
         shared = frozenset(a for a, n in seen.items() if n >= 2 and tok.get(a))
-        with ThreadPoolExecutor(workers) as ex:
+        ex = ThreadPoolExecutor(workers)
+        try:
             futs = [ex.submit(survey_row, rpc, head, row, fetch, blocks, shared, pre) for row in batch]
             for i, (row, f) in enumerate(zip(batch, futs)):
                 left = max(1, deadline - (time.time() - t0))
@@ -579,6 +594,8 @@ def step(root, rpcs_path=None, only_chain=None, max_protocols=MAX_PROTOCOLS, blo
                     results.append({**{k: v for k, v in row.items() if k != "parts"}, "reason": "error", "error": str(e)[:160],
                                     "parts": row["parts"]})
                 off += 1
+        finally:
+            ex.shutdown(wait=False, cancel_futures=True)
     finished = off >= len(protos)
     doc = {"chain": c["name"], "relay_chain": relay_name, "chain_id": cid, "id_source": c["id_source"], "tvl": c.get("tvl"),
            "round": state["round"], "list_source": src, "head": head, "blocks": blocks, "protocols_total": len(protos),
@@ -643,3 +660,5 @@ if __name__ == "__main__":
     a = ap.parse_args()
     d = step(a.root, a.rpcs, a.chain, a.max_protocols, a.blocks)
     print(json.dumps({k: d.get(k) for k in ("chain", "list_only", "protocols_seen", "protocols_total", "finished", "rpc")}, ensure_ascii=False))
+    sys.stdout.flush()
+    os._exit(0)   # P98：打ち切った行の仕事（スレッド）の終わりを待たずに抜ける（結果と巡回の位置は書き終えている）
