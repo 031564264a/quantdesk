@@ -96,6 +96,26 @@ def test_log_range_error_reads_data_max():
     assert [int(x["blockNumber"], 16) for x in res["result"]] == [1000, 1100, 1200]
 
 
+def test_method_not_supported_underscore_goes_to_other_provider():
+    """12-19 meta：「method_not_supported」（下線つき）を返す提供元は eth_getLogs だけ外し、別の提供元の結果を返す。"""
+    from quantdesk.agentdesk.rpc_relay import Provider, is_plan_error
+    assert is_plan_error({"message": "method_not_supported"})
+    assert is_plan_error({"message": "method_not_found"})
+    bad = Provider("bad", ["ink"], "u", 1000, 10 ** 6, ["research"])
+    good = Provider("good", ["ink"], "u", 1000, 10 ** 6, ["research"])
+    r = _router([bad, good])
+
+    def send(p, payload):
+        if p.name == "bad":
+            return {"jsonrpc": "2.0", "id": 1, "error": "method_not_supported"}, 1.0
+        return {"jsonrpc": "2.0", "id": 1, "result": [{"blockNumber": "0x1"}]}, 1.0
+
+    for _ in range(2):
+        res = r.call("research", "ink", "eth_getLogs", [{"fromBlock": hex(1000), "toBlock": hex(1009), "address": "0x1"}], send)
+        assert res["result"] == [{"blockNumber": "0x1"}]
+    assert "eth_getLogs" in bad.bad_methods
+
+
 def test_range_error_variants():
     from quantdesk.agentdesk.rpc_relay import range_limit
     for msg, n in [("block range exceeds maximum 500", 500), ("eth_getLogs is limited to 10000 block range", 10000),

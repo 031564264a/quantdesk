@@ -23,9 +23,10 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 #  plasma「chain is not available on free plan」、fantom「404」で liq_paper_aave の 4 市場が全件エラー）。
 # 12-15 23:20 Opus：-32600「Heavy indexing, filter, debug, and trace methods disabled on public tier」（公開ノードの一つ）も同じ扱い。
 # これを呼び出し元へ返していたので、本番の liq_flash_l2（Base）の eth_getLogs が失敗し、見張り 0 人（watching 0、backfill_error）だった。
+# 12-19 meta：「method_not_supported」（下線つき）も同じ扱い（研究 notes/proposals/2026-12-19-relay-method-not-supported.md。Ink の getLogs 550 本中 21 本が返されていた）。
 # 文面の「Pro key を作る（x402 で USDC を払う）」には従わない（支払いはオーナーだけ）。そのメソッドだけ別の提供元に回す。
 PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|does not exist|"
-                      r"not supported|unsupported|method not found|not whitelisted|forbidden|unauthori[sz]ed|"
+                      r"not[ _]supported|unsupported|method[ _]not[ _]found|not whitelisted|forbidden|unauthori[sz]ed|"
                       r"disabled on public tier|methods disabled|requires an api key", re.I)
 PLAN_CODES = {401, 403, 404, -32601}
 # 要求の形によって一部の提供元だけが断るエラー（allnodes/publicnode の -32701「Please specify an address」）。
