@@ -22,7 +22,7 @@
   1. Morpho の API（chainId 999）から healthFactor ≤ 1.02 の借り手 → オンチェーンの position・market・オラクルの price() で清算できるかを確かめる。
   2. 取引所（工場）のアドレスは書かない：相手 1 のプール 0xff0a1d68…・fb_liq_euler_hyperevm_f9bb が RPC の答えで確かめたプール 0xd727866e…・0x6c9a33e3… の
      factory()・token0()・token1()・fee() を読み、工場の getPool(token0, token1, fee) が同じプールを返す工場だけを使う（Uniswap v3 と同じ形の取引所）。
-     担保 → 借入の資産のルートは、その工場の直のプール、WHYPE か USDC を挟む 2 段（受け取る側の残高が多い順）。
+     一致した工場は全部使う（相手 1 と Euler の相手で取引所が違っても両方）。担保 → 借入の資産のルートは、その工場の直のプール、WHYPE か USDC を挟む 2 段（受け取る側の残高が多い順）。
   3. 仮の契約アドレスに本番と同じコードを state override で置き（slot 0 = 仮の owner、slot 1 = Morpho）、
      liquidate(市場, 借り手, 取る担保, 返す持分, ルート, 最低利益 1) を仮の owner から eth_call する（ガス上限 SIM_GAS）。戻り値 ＝ 借入の資産で数えた利益。
      大きすぎてプールで売り切れない（SwapShort）ときは、担保の 1/4・1/16 だけ取る形でも試す。
@@ -63,6 +63,7 @@ EVIDENCE_POOLS = ("0xff0a1d682e614b8f913751ac97fe2086a40c476a", "0xd727866efc12d
 WNATIVE = "0x5555555555555555555555555555555555555555"     # WHYPE（ネイティブを包んだ通貨）
 USDC = "0xb88339cb7199b77e23db6e890353e22632ba630f"        # USDC（HyperEVM。fb_liq_euler_hyperevm_f9bb の借入の資産）
 FACTORY_TTL = 6 * 3600
+MAX_FACTORIES = 3         # 相手のプールから読めた取引所（工場）をいくつまで使うか
 PRICE_KEY = "coingecko:hyperliquid"
 PRICE_URL = "https://coins.llama.fi/prices/current/" + PRICE_KEY
 V3_FEES = (100, 500, 3000, 10000)
@@ -248,7 +249,8 @@ def net_usd(profit_usd, gas, gas_price_wei, native_usd):
 
 def load_factory(state, now):
     """相手が換金に使ったプールから工場（取引所）を読む。工場の getPool(token0, token1, fee) が同じプールを返すときだけ信じる
-    （＝ Uniswap v3 と同じ形の取引所）。いちばん多くのプールが一致した工場を 6 時間覚える。読めなければ "" を 5 分覚える。"""
+    （＝ Uniswap v3 と同じ形の取引所）。一致した工場を全部（多い順、MAX_FACTORIES まで）6 時間覚える。読めなければ "" を 5 分覚える。
+    戻り値は 1 番目の工場（無ければ ""）。全部は state["factory"]["all"]。"""
     c = state.get("factory")
     if c and now - c["t"] < (FACTORY_TTL if c["a"] else 300):
         return c["a"]
@@ -271,8 +273,9 @@ def load_factory(state, now):
                 pools.append(p)
                 if fee not in fees:
                     fees.append(fee)
-    fac = max(votes, key=lambda k: votes[k]) if votes else ""
-    state["factory"] = {"t": now, "a": fac, "pools": pools, "fees": fees[:4]}
+    facs = sorted(votes, key=lambda k: -votes[k])[:MAX_FACTORIES]
+    fac = facs[0] if facs else ""
+    state["factory"] = {"t": now, "a": fac, "all": facs, "pools": pools, "fees": fees[:4]}
     return fac
 
 
@@ -296,9 +299,10 @@ def find_routes(state, coll, loan, now):
     if not fac:
         return []
     fees = fees_of(state)
-    k = len(fees)
+    facs = (state.get("factory") or {}).get("all") or [fac]
+    k = len(fees) * len(facs)
     legs = [(coll, loan)] + [x for m in MIDS if m.lower() not in (coll, loan) for x in ((coll, m.lower()), (m.lower(), loan))]
-    res = multicall([(fac, S_V3POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b in legs for f in fees])
+    res = multicall([(fc, S_V3POOL + encode(["address", "address", "uint24"], [a, b, f])) for a, b in legs for fc in facs for f in fees])
     pools = {}
     for n, (a, b) in enumerate(legs):
         got = [word_addr(r[:32]) for ok, r in res[k * n:k * n + k] if ok and len(r) >= 32]
@@ -632,7 +636,7 @@ def _step(state, res):
     res.update({
         "head": head, "log_chunk": state.get("log_chunk", LOG_CHUNK), "log_skipped": state.get("log_skipped", 0),
         "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
-        "factory": (state.get("factory") or {}).get("a"), "venue_pools_ok": (state.get("factory") or {}).get("pools", []),
+        "factory": (state.get("factory") or {}).get("a"), "factories": (state.get("factory") or {}).get("all", []), "venue_pools_ok": (state.get("factory") or {}).get("pools", []),
         "mark": "callback_atomic（元手なし。本番の liq_morpho_base と同じ契約のコードで、清算 → プールで売る → 返す の 1 取引を eth_call。利益は借入の資産の増分）",
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],

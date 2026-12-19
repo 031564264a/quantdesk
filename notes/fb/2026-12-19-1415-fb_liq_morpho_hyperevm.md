@@ -21,15 +21,16 @@ morpho_auto_hyperevm_0x68e37d、12-19 14:01 JST 版。サーバーの u_liq_miss
   1. チェーン（hyperevm・chainId 999）・Morpho・相手・WHYPE 0x5555…5555・USDC 0xb88339cb…630f（fb_liq_euler_hyperevm_f9bb が RPC の答えで確かめた値）。
   2. 取引所の工場は書かない：相手のプール 3 つ（0xff0a1d68・0xd727866e・0x6c9a33e3）の factory()・token0()・token1()・fee() を読み、
      工場の getPool が同じプールを返す工場だけを使う（load_factory）。読めなければ market_config_bad でルートなし。
+     一致した工場は 3 つまで全部使う（相手 1 のプールと Euler の相手のプールで取引所が違っても、両方からルートを探す。成績表の factories）。
   3. HYPE の価格は DefiLlama（coingecko:hyperliquid）。取れなければ前の値、無ければ price_unreliable で数えない。
   4. L1 の分 0。
   5. eth_getLogs の「execution aborted (timeout)」も幅を狭める理由に数える（fb_liq_hyperlend_hyperevm の成績表に出ていた断られ方）。
 - 契約は付けない（試算は本番の liq_morpho_base の MorphoLiquidator のコードを置く）。依頼（intents）は出さない。live/ai_reviewed.json には載せない。
-- tests/test_fb_liq_morpho_hyperevm.py：ネットワークなし 16 個（写し元の 14 個＋工場の読み方・価格の 2 個）。
+- tests/test_fb_liq_morpho_hyperevm.py：ネットワークなし 17 個（写し元の 14 個＋工場の読み方・価格・2 つの取引所の 3 個）。
 
 ## 測定（前後）
 - 前：HyperEVM の Morpho を試算する単位 0 個。後：1 個。比べる指標：成績表の factory・venue_pools_ok・watching・sim_positive_step・race_cum。
-- テスト：tests/test_fb_liq_morpho_hyperevm.py 16 個が通る。
+- テスト：tests/test_fb_liq_morpho_hyperevm.py 17 個が通る。
 
 ## 未確認（次の回に答えで確かめる）
 - 依頼 fb-20261219-1415-morpho-hyperevm-shape：プールの工場と手数料・コールバックの名前（コードに fa461e33 があるか）・code の override・受領書 2 件・直近 2 万ブロックの清算者。

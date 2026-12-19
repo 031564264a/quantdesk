@@ -36,6 +36,7 @@ def A(n):
 
 
 FAC = A(0xFAC70)                       # にせの工場（相手のプールの factory() が返す）
+FAC2 = A(0xFAC71)                      # 2 つ目の取引所の工場
 EV_T0, EV_T1, EV_FEE = A(0xE001), A(0xE002), 3000
 
 
@@ -118,6 +119,7 @@ class FakeChain:
         self.sims, self.logs_extra, self.methods = [], [], []
         self.venue_pools = {u.EVIDENCE_POOLS[0].lower(): FAC}     # 相手 1 のプールだけが工場を答える
         self.factory_says = u.EVIDENCE_POOLS[0].lower()            # 工場の getPool が返すプール（一致すれば信じる）
+        self.pools2 = {}                                           # 2 つ目の取引所のプール（venue_pools に 2 つ目を足したときだけ使う）
 
     def api(self, query, variables):
         assert variables == {"c": [u.CHAIN_ID]} and "healthFactor_lte:1.02" in query
@@ -145,12 +147,20 @@ class FakeChain:
         if to in self.venue_pools:                 # 相手のプール：工場・通貨・手数料
             if s == u.S_FACTORY:
                 return encode(["address"], [self.venue_pools[to]])
+            if to == u.EVIDENCE_POOLS[1].lower() and s in (u.S_TOKEN0, u.S_TOKEN1, u.S_FEE):     # 2 つ目の取引所のプール
+                return encode(["address" if s != u.S_FEE else "uint256"], [{u.S_TOKEN0: EV_T0, u.S_TOKEN1: EV_T1, u.S_FEE: 500}[s]])
             if s == u.S_TOKEN0:
                 return encode(["address"], [EV_T0])
             if s == u.S_TOKEN1:
                 return encode(["address"], [EV_T1])
             if s == u.S_FEE:
                 return encode(["uint256"], [EV_FEE])
+        if to == FAC2 and s == u.S_V3POOL:           # 2 つ目の取引所（工場）
+            a, b, fee = decode(["address", "address", "uint24"], arg)
+            if {a.lower(), b.lower()} == {EV_T0, EV_T1} and fee == 500:
+                return encode(["address"], [u.EVIDENCE_POOLS[1].lower()])
+            p = self.pools2.get((a.lower(), b.lower(), fee)) or self.pools2.get((b.lower(), a.lower(), fee))
+            return encode(["address"], [p or u.ZERO])
         if to == FAC and s == u.S_V3POOL:
             a, b, fee = decode(["address", "address", "uint24"], arg)
             if {a.lower(), b.lower()} == {EV_T0, EV_T1} and fee == EV_FEE:
@@ -445,3 +455,18 @@ def test_native_price_keeps_last_value_when_the_price_api_is_down(monkeypatch):
     assert u.native_price(st, 1000.0) == 63.2            # 取れなければ前の値
     assert u.native_price({}, 0.0) == 0.0                # 1 度も取れていなければ 0（試算は price_unreliable で数えない）
     assert u.L1_FEE_USD == 0.0 and u.PRICE_KEY == "coingecko:hyperliquid"
+
+
+def test_two_venues_are_both_used_for_routes(monkeypatch):
+    """相手 1 のプールと Euler の相手のプールで取引所が違えば、両方の工場からルートを探す。"""
+    ch = FakeChain()
+    ch.venue_pools[u.EVIDENCE_POOLS[1].lower()] = FAC2
+    ch.pools = {(u.WNATIVE.lower(), ch.loan, 500): A(0x9001)}           # 1 つ目の取引所には担保のプールが無い
+    ch.pools2 = {(ch.coll, ch.loan, 100): A(0x7001)}                     # 2 つ目にだけある
+    _patch(monkeypatch, ch)
+    st = {}
+    assert u.load_factory(st, 0.0) in (FAC, FAC2) and sorted(st["factory"]["all"]) == sorted([FAC, FAC2])
+    assert st["factory"]["fees"] == [3000, 500] or sorted(st["factory"]["fees"]) == [500, 3000]
+    assert u.find_routes(st, ch.coll, ch.loan, 0.0) == [[(A(0x7001), 0, ch.loan)]]
+    r = u.step({})
+    assert r["sim_positive_step"] == 1 and sorted(r["factories"]) == sorted([FAC, FAC2])
