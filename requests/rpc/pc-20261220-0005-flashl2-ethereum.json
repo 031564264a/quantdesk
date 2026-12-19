@@ -1,0 +1,29 @@
+{
+ "id": "pc-20261220-0005-flashl2-ethereum",
+ "by": "researcher",
+ "why": "liq_flash_l2 の試算失敗（full:nodata）の借り手が本当に清算できるか（HF）・スワップのプールがあるか、他人が取った大口の清算前の借入額（DEBT_MAX 5000 の外か）",
+ "chain": "ethereum",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+     "data": "0xbf92857c000000000000000000000000e0022f5f4b36babd3a4030a3c81f73497c6a2bab"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
+     "data": "0xbf92857c000000000000000000000000dd2336db833e29e19c0f9450aaf221135bc4266a"
+    },
+    "0x196cffa"
+   ]
+  }
+ ]
+}
