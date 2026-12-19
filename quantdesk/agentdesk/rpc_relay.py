@@ -417,7 +417,31 @@ def providers_from_chains(existing: list) -> list:
     return out
 
 
-LIVE_PUBLIC_CHAINS = {"base", "arbitrum", "polygon"}
+def live_chains_from_limits(path: Path | None = None) -> set:
+    """12-19 meta（P85）：本番で送ってよいチェーン＝live/limits.yaml の max_gas_gwei が 0 より大きいチェーン（読むだけ）。
+    以前は {base, arbitrum, polygon} 固定で、limits が許す optimism・scroll・ink の live の呼び出しが
+    提供元なしで全部断られていた（12-19 12:30 の relay_stats：live の断り 296＝optimism 148・ink 74・scroll 74）。"""
+    base = {"base", "arbitrum", "polygon"}
+    path = path or Path(__file__).resolve().parents[2] / "live" / "limits.yaml"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return base
+    m = re.search(r"^max_gas_gwei:\s*\{([^}]*)\}", text, re.M)
+    if not m:
+        return base
+    out = set()
+    for part in m.group(1).split(","):
+        k, _, v = part.partition(":")
+        try:
+            if float(v.strip()) > 0:
+                out.add(k.strip())
+        except ValueError:
+            continue
+    return out or base
+
+
+LIVE_PUBLIC_CHAINS = live_chains_from_limits()
 
 
 def providers_from_public(existing: list) -> list:
