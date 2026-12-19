@@ -1,0 +1,158 @@
+"""偵察役：流し見の当たり（wiki status/scout_tx_hits/*.jsonl）をサーバーの値だけで一度に仕分ける（12-19 scout-pc）。
+
+読むだけ。RPC は呼ばない。受領書の答え（status/rpc_answers）を待たずに、サーバーの流し見（中継の RPC で取った
+受領書から tools 側が出した net_usd・gas_usd）を (チェーン, 送り主, 呼び出し先) ごとに集計して、
+受領書で確かめる順番を決めるための表を出す。ここの額は「サーバーの流し見の値」で、受領書での確かめは別
+（tools/scout_batch_classify.py）。
+
+判定（集計の行）:
+  深掘り候補 : 3 回以上・2 時間以上にわたる・純益（net − gas）の合計 > 1 ドル・マイナスの回が 2 割以下・台帳に無い・
+               呼び出し先が公開の入口でない
+  台帳にあり : notes/ledger のファイル名か batch-*.md の本文に送り主の先頭 10 文字がある
+  公開の入口 : 呼び出し先が PUBLIC_ENTRY か、5 者以上の送り主がそれぞれ 2 回以下しか呼ばない
+  小さい     : それ以外（回数が少ない・額が小さい）
+  外れ値あり : 1 回の net_usd が 10,000 ドルを超える（値段の付け違いのことが多い。合計からは除く）
+
+使い方（clone の根で）:
+  git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki
+  PYTHONUTF8=1 python tools/scout_batch_hits.py [--since-t <unix 秒>] [--top 60] [--out notes/ledger/batch-....md]
+"""
+import argparse
+import glob
+import importlib.util
+import json
+import os
+import subprocess
+import time
+from collections import defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUTLIER_USD = 10000.0
+FUNDED = ("base", "arbitrum", "polygon", "optimism")
+
+
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, encoding="utf-8").stdout
+
+
+def load_public_entry():
+    spec = importlib.util.spec_from_file_location("cl", os.path.join(HERE, "scout_batch_classify.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return set(m.PUBLIC_ENTRY)
+
+
+def ledger_text():
+    led = " ".join(os.listdir("notes/ledger")).lower()
+    for f in glob.glob("notes/ledger/batch-*.md"):
+        led += open(f, encoding="utf-8").read().lower()
+    return led
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--since-t", type=int, default=0)
+    ap.add_argument("--top", type=int, default=60)
+    ap.add_argument("--out", default="")
+    a = ap.parse_args()
+
+    names = [n for n in git("ls-tree", "-r", "--name-only", "origin/wiki", "status/scout_tx_hits").split()
+             if "/scan-" not in n and n.endswith(".jsonl")]
+    seen = set()
+    rows = []
+    for n in names:
+        for line in git("show", "origin/wiki:" + n).splitlines():
+            try:
+                h = json.loads(line)
+            except Exception:
+                continue
+            if not h.get("tx") or h.get("t", 0) < a.since_t:
+                continue
+            k = (h.get("chain"), h["tx"])
+            if k in seen:
+                continue
+            seen.add(k)
+            rows.append(h)
+
+    pub = load_public_entry()
+    led = ledger_text()
+    g = defaultdict(list)
+    callers = defaultdict(lambda: defaultdict(int))
+    for h in rows:
+        fr = (h.get("from") or "").lower()
+        to = (h.get("to") or "").lower()
+        g[(h["chain"], fr, to)].append(h)
+        callers[(h["chain"], to)][fr] += 1
+    auto_pub = {k for k, v in callers.items() if len(v) >= 5 and max(v.values()) <= 2}
+
+    out = []
+    verdicts = defaultdict(int)
+    for (chain, fr, to), hs in g.items():
+        ok = [h for h in hs if abs(h.get("net_usd") or 0) <= OUTLIER_USD]
+        nout = len(hs) - len(ok)
+        net = sum((h.get("net_usd") or 0) for h in ok)
+        gas = sum((h.get("gas_usd") or 0) for h in ok)
+        pnl = net - gas
+        neg = sum(1 for h in ok if (h.get("net_usd") or 0) - (h.get("gas_usd") or 0) <= 0)
+        ts = [h.get("t", 0) for h in hs]
+        span_h = (max(ts) - min(ts)) / 3600.0
+        blocks = [h.get("block") for h in hs if h.get("block")]
+        sels = defaultdict(int)
+        for h in hs:
+            sels[h.get("sel") or "-"] += 1
+        sel = max(sels, key=sels.get)
+        if fr[:10] in led:
+            v = "台帳にあり"
+        elif to[:10] in pub or (chain, to) in auto_pub:
+            v = "公開の入口"
+        elif len(ok) >= 3 and span_h >= 2 and pnl > 1.0 and neg <= 0.2 * len(ok):
+            v = "深掘り候補"
+        else:
+            v = "小さい"
+        if nout:
+            v += "（外れ値あり）"
+        verdicts[v] += 1
+        ex = max(ok or hs, key=lambda h: (h.get("net_usd") or 0))
+        out.append(dict(v=v, chain=chain, fr=fr, to=to, n=len(hs), span_h=span_h, net=net, gas=gas, pnl=pnl,
+                        neg=neg, sel=sel, nsel=len(sels), tx=ex["tx"], nout=nout,
+                        nblocks=len(set(blocks)), past=sum(1 for h in hs if h.get("past"))))
+
+    def key(r):
+        return (0 if r["v"].startswith("深掘り候補") else 1, 0 if r["chain"] in FUNDED else 1, -r["pnl"])
+    out.sort(key=key)
+
+    L = []
+    L.append("当たり %d 件（重なり除く）、送り主×呼び出し先 %d 組、チェーン %d。額はサーバーの流し見の値（受領書での確かめは別）。"
+             % (len(rows), len(g), len({r["chain"] for r in out})))
+    L.append("")
+    L.append("判定ごとの組数：" + "、".join("%s %d" % kv for kv in sorted(verdicts.items(), key=lambda kv: -kv[1])))
+    L.append("")
+    by_chain = defaultdict(lambda: [0, 0, 0.0])
+    for r in out:
+        c = by_chain[r["chain"]]
+        c[0] += r["n"]
+        if r["v"].startswith("深掘り候補"):
+            c[1] += 1
+            c[2] += r["pnl"]
+    L.append("| チェーン | 当たり | 深掘り候補の組 | 候補の純益の合計(USD) |")
+    L.append("|---|---|---|---|")
+    for ch, c in sorted(by_chain.items(), key=lambda kv: -kv[1][0]):
+        L.append("| %s | %d | %d | %.2f |" % (ch, c[0], c[1], c[2]))
+    L.append("")
+    L.append("## 上位 %d 組（深掘り候補を先に、資金のあるチェーンを先に、純益の大きい順）" % a.top)
+    L.append("")
+    L.append("| 判定 | チェーン | 送り主 | 呼び出し先 | 回数 | 幅(時間) | net(USD) | ガス(USD) | 純益(USD) | 1 回あたり | マイナスの回 | 主な関数(種類数) | 例の取引 |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in out[:a.top]:
+        L.append("| %s | %s | %s | %s | %d | %.1f | %.2f | %.2f | %.2f | %.3f | %d | %s(%d) | %s |" % (
+            r["v"], r["chain"], r["fr"], r["to"], r["n"], r["span_h"], r["net"], r["gas"], r["pnl"],
+            r["pnl"] / max(1, r["n"] - r["nout"]), r["neg"], r["sel"], r["nsel"], r["tx"]))
+    text = "\n".join(L) + "\n"
+    if a.out:
+        head = "# 流し見の当たりのまとめ仕分け（%s JST、tools/scout_batch_hits.py）\n\n" % time.strftime("%Y-%m-%d %H:%M")
+        open(a.out, "w", encoding="utf-8").write(head + text)
+    print(text[:6000])
+
+
+if __name__ == "__main__":
+    main()
