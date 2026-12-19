@@ -25,7 +25,9 @@
   4. 他人の清算（Liquidate）と見比べて、先に見つけていたか（won_race / lost_race / unknown）を記録する。
 正直な限界：売値は Uniswap v3 の 1 プールの見積もり（相手 2 は v4 も使う）。Ethereum のガス代は 1 件 0.1〜数ドルなので、元手 10 ドルの分は
   ほとんど sim_negative になるはず（それ自体が測りたい数字）。イベントの形・Morpho の関数は fb_morpho_hold_base（Base で 9 件のプラスの試算）と同じもの。
-  この作業場からは RPC で確かめていない（アドレスは市場の表と、チェーンで広く知られた WETH・USDC・Uniswap v3 の値。違えば native_usd 0 → price_unreliable に出る）。
+  RPC の答え fb-20261219-1310-morpho-eth-config（サーバーが中継で 12-19 13:15 JST に読んだ）で確かめた：WETH・USDC の symbol()、工場の getPool(WETH,USDC,500) =
+  0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640、QuoterV2 の WETH9() = WETH、Multicall3 のコード。相手 0x6b66d9a4 は Safe（関数 0x6a761202）から ynETHx 112.60 個を受け取って持ったまま。
+  相手 0x00acd500（tx 0xe2f815ee…5cf1）は同じ取引で売り、残った WETH 0.000835380 に対してガス代 0.000834153 ETH（利益の 99.85% を手数料に入札。手取り 約 0.002 ドル）。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。自己完結。
 """
 import json

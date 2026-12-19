@@ -29,8 +29,8 @@ simulates: >
   担保を今 Uniswap v3 で売った見積もり − 返済 − ガス代（eth_estimateGas × gasPrice）。est_net_usd に入れるのは元手 10 ドルまでの返済の分だけ。
   清算できる最大の分を売り切った額は full_atomic_usd_now、オラクル価格で持つ前提の額は full_hold_usd_now（どちらも観測）。
 unverified: >
-  この作業場からは RPC で確かめていない（依頼 fb-20261219-1310-morpho-eth-config の答え待ち）：WETH・USDC・Uniswap v3 の工場・QuoterV2 のアドレス、
-  証拠の取引の受領書。Morpho の API が chainId 1 の借り手を返すことは liq_paper_morpho と同じ問い合わせ。
+  確かめた（RPC の答え fb-20261219-1310-morpho-eth-config、12-19 13:15 JST）：WETH・USDC・Uniswap v3 の工場・QuoterV2・Multicall3 のアドレス、証拠の取引 2 件の受領書
+  （相手 0x6b66d9a4 は ynETHx を持ったまま、相手 0x00acd500 は同じ取引で売って利益の 99.85% をガス代に払う）。Morpho の API が chainId 1 の借り手を返すことは liq_paper_morpho と同じ問い合わせ。
   売値は Uniswap v3 の 1 プールだけ（v4・Curve は見ていない）なので、売れる分を少なめに数える。
 expectation:
   expected: "元手 10 ドルまでの分はガス代（1 件 0.1〜数ドル）でほとんど sim_negative。full_atomic_usd_now に、遅い清算のうち売り切れる分が 1 日数ドル〜数十ドル出る。"
