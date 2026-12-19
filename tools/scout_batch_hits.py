@@ -48,7 +48,12 @@ def ledger_text(skip=""):
     for f in glob.glob("notes/ledger/batch-*.md"):
         if skip and os.path.basename(f) == os.path.basename(skip):
             continue
-        led += open(f, encoding="utf-8").read().lower()
+        text = open(f, encoding="utf-8").read().lower()
+        if "candcheck" in os.path.basename(f):
+            # 確かめ直しの表の「答え待ち」の行は、まだ受領書で確かめていない。台帳に数えると
+            # 依頼が出なくなる（12-19 22:35：14 組の依頼が出ず、表を外して書き直した）。
+            text = "\n".join(l for l in text.split("\n") if not l.startswith("| 答え待ち"))
+        led += text
     return led
 
 

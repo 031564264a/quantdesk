@@ -17,3 +17,8 @@
 - 流し見の「深掘り候補」は受領書で確かめると今回も 14/14 が両側の売買。これまで受領書で確かめた候補 44 組のうち受け取り（gain・loop_pos）は 0（新しい 16 組は答え待ち）。
 - 出した依頼 11 本（66 件）：scout-20261219-2235-cand-{gnosis 3・polygon 3}、-cand2-{base 6・ethereum 6・gnosis 3・linea 3・mantle 3・robinhood 12・sonic 3}、-plausible-{base 6・ethereum 18}。答えは次の回に読む。
 - 気づき：tools/scout_batch_candcheck.py の表を notes/ledger に置くと、その行が次の scout_batch_hits.py で「台帳にあり」と数えられ、答え待ちの候補の依頼が出なくなる（今回は表をいったん外して依頼を書いた）。次の回に道具の側で「答え待ち」の行を台帳から除く。
+
+## 追記 22:50 JST（道具の直し）
+- 仮説：確かめ直しの表（batch-*-candcheck.md）の「答え待ち」の行が台帳に数えられ、tools/scout_batch_hits.py が候補を「台帳にあり」にして依頼を出さない。
+- 直し：ledger_text が candcheck の表の「答え待ち」の行だけを読み飛ばす（ほかの表の扱いは変えない）。テスト tests/test_scout_batch_hits.py を 1 本足した。
+- 測定（全期間の当たり 75,006 件・同じ wiki）：前＝表を置いたままだと深掘り候補 0 組（14 組が台帳にあり）。後＝表を置いたままで深掘り候補 15 組（表を外したときの 14 組と、この回の 2 組のうち hits の表に載っていない 1 組）。比べた指標：scout_batch_hits.py の「深掘り候補」の組数。
