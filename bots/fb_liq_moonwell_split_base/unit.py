@@ -106,6 +106,7 @@ SIZES = ((1, 1), (1, 2), (1, 5), (1, 10))
 SIM_GAS = 3_000_000          # 12-18：試算 1 回のガス上限（中継の既定 1,000 万で「重すぎる」と断られていた。清算＋換金は 100 万前後）
 REDEEM_BLOCK_SEC = 1800      # 12-18：担保の引き出し（redeem）が失敗した市場は 30 分外し、別の担保の市場で試す   # 返済額：上限の全部・半分・2 割・1 割（12-17 小口を足す）
 MIN_REPAY_USD = 0.5       # これ未満の返済は塵として試算しない
+CAND_BUDGET_SEC = 30      # 読み終わってから試算に必ず残す秒数
 STEP_BUDGET_SEC = 50      # 12-19 22:45：150 → 50。成績表で 1 回 152.66 秒（間隔 60 秒・依頼の寿命 90 秒）。古い試算の依頼を出さないよう 1 回を間隔の中に収める
 SKIP_DUST_SEC = 1800      # 塵の借り手を次に見るまで（分配口に手数料がたまれば取れる額が増えるので短め）
 SKIP_FAIL_SEC = 1800      # 試算が全部リバート・ガス後マイナスだった借り手を次に見るまで
@@ -788,6 +789,9 @@ def _step(state, res):
     split_ms = split_cash(state, res)   # split() で現金が増える市場（借り手がいない回も測る：手数料のたまる速さを成績に残す）
     res["left_to_base"] = 0
     todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES] if split_ms else []
+    # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが長い回に、試算の前で時間切れにしない。持ち時間を 150 → 50 に縮めた分の守り）
+    res["read_sec"] = round(time.time() - t0, 2)
+    deadline = max(deadline, time.time() + CAND_BUDGET_SEC)
     for borrower, sf in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1
