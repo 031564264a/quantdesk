@@ -15,7 +15,7 @@ live_now.py（1 分ごと）と qd-sync（15 分ごと）が実行する。前�
   - rpc_errors  … 前回から見たブロックのうち 2% 以上でエラー（RPC の接続切れ・断り）
   - outdated    … 契約が古い版（contract_outdated）
   - exec_skip   … 送る係が依頼を「entry でない」「契約が無い」で見送っている
-  - relay_down  … 中継（127.0.0.1:8545）が答えない
+  - relay_down  … 中継（127.0.0.1:8545）が 2 回続けて答えない（再起動中の 1 回は知らせない）
   - quota_low   … 本番（live）で使う提供元の月の枠の残りが 15% 未満
   - live_denied … 中継が本番（live）の呼び出しを断った回数が前回から増えた（容量切れ）
 """
@@ -98,7 +98,10 @@ def check(now=None, prev=None, relay=...):
             probs.append({"bot": "ai_live", "chain": k, "kind": "exec_skip", "detail": why})
     rs = relay_stats() if relay is ... else relay
     if rs is None:
-        probs.append({"bot": "relay", "kind": "relay_down", "detail": "中継（127.0.0.1:8545）が答えない"})
+        # 12-19 23:40：設定を入れ替えた直後の再起動（鍵付き 96 本の確認で数十秒）で毎回 1 回だけ鳴っていた。2 回続けて答えないときだけ知らせる
+        cur["_relay_down"] = int(prev.get("_relay_down") or 0) + 1
+        if cur["_relay_down"] >= 2:
+            probs.append({"bot": "relay", "kind": "relay_down", "detail": "中継（127.0.0.1:8545）が 2 回続けて答えない"})
     else:
         live_names = {k.split(":", 1)[1] for k in (rs.get("usage") or {}) if k.startswith("live:")}
         for pv in rs.get("providers") or []:

@@ -13,7 +13,7 @@ quantdesk ではこれまでデプロイ・起動はオーナーだけだった�
   - live/limits.yaml（損失の上限・チェーンごとのガスの上限）。max_gas_gwei が 0 か無いチェーンには出さない
   - 入金（残高が足りないチェーンは「入金待ち」と記録して飛ばす）
   - 鍵（KMS の署名は deploy_contract.py の中で。このプログラムは鍵の値を読まない。キー ID は公開情報）
-上限：デプロイは 1 日 MAX_DEPLOYS_PER_DAY 回まで、デプロイのガス代の見積もりの合計は 1 日 n_daily_loss_usd まで。
+上限：デプロイの回数は無制限（12-19 オーナー指示。前は 1 日 3 回）、デプロイのガス代の見積もりの合計は 1 日 n_daily_loss_usd まで。
 qd-sync（root、15 分ごと）が実行する。記録は wiki/status/auto_release.json。
 """
 import json
@@ -33,7 +33,8 @@ PY = "/home/ubuntu/qd/bin/python"
 SERVICE = "qd-live-liq-flash-l2"
 STATE = ROOT / "live" / "auto_release_state.json"
 OUT = ROOT / "wiki" / "status" / "auto_release.json"
-MAX_DEPLOYS_PER_DAY = 3
+# 12-19 23:35 オーナー指示「1 日 3 回のデプロイ上限は無くしてください」：0＝回数の上限なし。費用の上限（1 回・1 日の n_daily_loss_usd）は残る
+MAX_DEPLOYS_PER_DAY = 0
 # 12-16 23:49 オーナー指示「本番へのデプロイ等はあなたがするように」：Morpho（Base）の契約が古い版なら、新しい版を入れ直して再起動する
 MORPHO_DIR = ROOT / "live" / "bots" / "liq_morpho_base"
 MORPHO_ENV = ETC / "liq_morpho_base.env"
@@ -134,7 +135,7 @@ def morpho_redeploy(report, today, limits, deploy=run_morpho_deploy, code=code_a
     if cur and code("base", cur) == want:
         report["morpho"] = f"latest {cur}"
         return False
-    if today["deploys"] >= MAX_DEPLOYS_PER_DAY:
+    if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
         report["morpho"] = "daily_cap"
         return False
     rc, out = deploy(key_id, False)
@@ -193,7 +194,7 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
         if gwei.get(chain, 0) <= 0:
             report["markets"][m] = "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）"
             continue
-        if today["deploys"] >= MAX_DEPLOYS_PER_DAY:
+        if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
             report["markets"][m] = "daily_cap（今日のデプロイ上限）"
             continue
         rc, out = deploy(m, key_id, False)

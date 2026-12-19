@@ -36,7 +36,8 @@ REG = ROOT / "live" / "ai_deployed.json"     # {単位: {チェーン: 契約}}�
 LEDGER = ROOT / "live" / "ai_ledger.json"
 OUT = ROOT / "wiki" / "status" / "ai_live.json"
 SB = [ROOT / "runner" / "scoreboard_ds.json", ROOT / "runner" / "scoreboard.json"]
-MAX_DEPLOYS_PER_DAY = 3
+# 12-19 23:35 オーナー指示「1 日 3 回のデプロイ上限は無くしてください」：0＝回数の上限なし。費用の上限（1 回・1 日の n_daily_loss_usd）は残る
+MAX_DEPLOYS_PER_DAY = 0
 INTENT_MAX_AGE = 90                           # 依頼が古すぎれば送らない（秒）。12-17 02:17：30 秒ごとの単位に合わせて短く
 SEND_GAP = 60                                 # 同じ単位の送信の間隔（秒）
 SOLC_VERSION = "0.8.24"
@@ -333,7 +334,7 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
             if limits.get("max_gas_gwei", {}).get(chain, 0) <= 0:
                 report["units"].setdefault(unit, {})[chain] = "limits_missing"
                 continue
-            if today["deploys"] >= MAX_DEPLOYS_PER_DAY:
+            if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
                 report["units"].setdefault(unit, {})[chain] = "daily_cap"
                 continue
             try:

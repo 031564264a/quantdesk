@@ -43,7 +43,10 @@ def test_healthy(tmp_path):
 def test_stale_and_relay_down(tmp_path):
     now = time.time()
     setup(tmp_path, {"updated": now - 3600, "base": {"watching": 150, "seeded_from_dryrun": 1}}, {"base": {"watching": 200}})
-    assert kinds(lh.check(now, {}, None)[0]) == {"stale", "relay_down"}
+    # 12-19：中継が答えないのが 1 回目なら知らせない（再起動中）。2 回続いたら知らせる
+    probs, cur = lh.check(now, {}, None)
+    assert kinds(probs) == {"stale"} and cur["_relay_down"] == 1
+    assert kinds(lh.check(now, cur, None)[0]) == {"stale", "relay_down"}
 
 
 def test_stalled_and_rpc_errors(tmp_path):

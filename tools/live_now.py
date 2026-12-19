@@ -20,7 +20,12 @@ OWNER = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"   # KMS のアドレス（�
 RELAY = "http://127.0.0.1:8545/research/"
 HDR = {"X-QD-Caller": "live_now"}   # 12-18：中継の記録（relay_stats の callers）で回数を追えるように名乗る
 SLOW_EVERY_SEC = 1800               # 担保の金庫の調査・DEX のプール探し（1 件約 40 回の RPC）は 30 分に 1 回だけ読み直す
-NATIVE = {"base": "coingecko:ethereum", "arbitrum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token"}
+# 12-19 23:40：本番に出す（出そうとしている）チェーンを全部見る。前は base・arbitrum・polygon だけで、ブリッジで着いたお金が見えなかった
+NATIVE = {"base": "coingecko:ethereum", "arbitrum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token",
+          "ethereum": "coingecko:ethereum", "optimism": "coingecko:ethereum", "scroll": "coingecko:ethereum", "ink": "coingecko:ethereum",
+          "mantle": "coingecko:mantle", "avalanche": "coingecko:avalanche-2", "bsc": "coingecko:binancecoin",
+          "hyperevm": "coingecko:hyperliquid", "gnosis": "coingecko:xdai"}
+LAST_BAL = {}   # 読めなかったチェーンは前に読めた値（前回書いた live_now.json）を出す（stale: true）。1 回の断りで「読めず」にしない
 FIELDS = ("watching", "borrowers", "seeded_from_dryrun", "candidates", "sim_ok", "sim_positive", "sim_best_net_usd",
           "sent", "landed", "reverted", "skipped", "errors", "last_error", "contract_outdated")
 
@@ -66,15 +71,23 @@ def balances():
     except Exception:  # noqa: BLE001
         px = {}
 
+    if not LAST_BAL:
+        LAST_BAL.update({k: {"native": v["native"], "usd": v["usd"]} for k, v in (load(OUT, {}).get("balances") or {}).items()
+                         if isinstance(v, dict) and "native" in v})
+
     def one(item):
         ch, cid = item
-        try:
-            j = requests.post(RELAY + ch, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [OWNER, "latest"]},
-                              timeout=5, headers=HDR).json()
-            bal = int(j["result"], 16) / 1e18
-            return ch, {"native": round(bal, 6), "usd": round(bal * (px.get(cid) or {}).get("price", 0), 2)}
-        except Exception:  # noqa: BLE001
-            return ch, None
+        for lane in ("research", "paper"):   # research が断られたら paper の提供元でもう 1 回
+            try:
+                j = requests.post(RELAY.replace("/research/", f"/{lane}/") + ch,
+                                  json={"jsonrpc": "2.0", "id": 1, "method": "eth_getBalance", "params": [OWNER, "latest"]},
+                                  timeout=3, headers=HDR).json()
+                bal = int(j["result"], 16) / 1e18
+                LAST_BAL[ch] = {"native": round(bal, 6), "usd": round(bal * (px.get(cid) or {}).get("price", 0), 2)}
+                return ch, LAST_BAL[ch]
+            except Exception:  # noqa: BLE001
+                continue
+        return ch, ({**LAST_BAL[ch], "stale": True} if ch in LAST_BAL else None)
     with ThreadPoolExecutor(max_workers=max(1, len(NATIVE))) as ex:
         return dict(ex.map(one, NATIVE.items()))
 
