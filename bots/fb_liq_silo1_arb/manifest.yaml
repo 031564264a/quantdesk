@@ -1,0 +1,49 @@
+name: fb_liq_silo1_arb
+author: builder/fable-5.2
+type: liquidation            # 清算（Silo v1 の flashLiquidate。担保を先に受け取り、同じ取引の中で売って返す。元手なし）
+template: none               # 型の表に Silo v1 は無い
+chain: arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約は無い
+guarantor: none              # paper のみ（本番にするときは atomic_revert：借り手が健全に戻らない・利益が minProfit 未満なら取り消す契約）
+labels: {type: 清算, continuity: まれ, counterpart: active, competition: いる（1 者）, capital: 不要（担保を先に受け取る）}
+earner_evidence: >
+  notes/earners/arbitrum-0x628b1590.md。送り主 0x628b159026103e7915fb54712256d8a2c3262c47 → 契約 0x10d1b4a53ed2702632386adde9232b6b1bf39ae6（関数 0xe88e498b）。
+  silo 0xea9961280b48fe521ece83f6cd8a7e9b2c4ffc2e（Silo v1、siloAsset は PENDLE。コードに flashLiquidate(address[],bytes) 0x93a94ca3）。
+  証拠の取引 0x3fe31fa408500b9b4bed991e19f8a33f941ebec62a79002fb3a3a63f5d736513（ブロック 533872251、成功、ガス 1,165,000・0.0000449 ETH）：
+  借り手 0x7be48b7e69b51c8daafce350d17d02e38ab6cbe2 の担保 PENDLE 286.209305 が silo から出て、0xdbaeb7f0 で WETH 0.174511 に、
+  うち 0.137168 を 0x4d157615 で USDC.e 182.942857 に替えて silo に返し、WETH +0.037343 が 0x7f21763b へ（当時 約 58 ドル）。
+  数字はサーバーが中継で読んだ RPC の答え（wiki status/rpc_answers/fb-20261218-1705-silo1-arb-ea99 のコード・Liquidate のログ 2 本、
+  fb-20261218-1735-silo1-arb-tx の取引の要約と getAssetsWithState）。台帳（event_ledger の silo_or_firm）ではこの silo の清算は 7 日で 1 回。
+not_duplicate: >
+  Silo v1 の単位は fb_liq_silo1_base（Base の silo 0x839aa8b0）だけ。Arbitrum の silo を清算する fb_・cx_・ds_・本番の単位は無い。
+simulates: >
+  fb_liq_silo1_base と同じ。本物の silo の flashLiquidate([借り手], "") を、仮の呼び手（state override で「コールバックで approve と repayFor だけをする
+  手組みのコード」と借金の通貨の残高を置く）から eth_call する（ガス上限 300 万）。戻り値の receivedCollaterals ＝ 受け取る担保。
+  それを Uniswap v3 の QuoterV2（0x61fFE014…B21e）の eth_call で借金の通貨に替えた量（直か WETH 経由の 2 段）− 返す額（持分から計算＋0.05%）＝ 利益
+  （借金の通貨で数える）。ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）を引く。プラスなら、仮の呼び手にコードだけを置く「元手なしの 1 取引の形」
+  （担保を SwapRouter02 0x68b34658…fc45 で売る → repayFor → 残りが下限未満なら取り消す）を 1 回の eth_call で通し、通ったときだけ数える（result: atomic_ok）。
+unverified: >
+  相手が換金に使った 0xdbaeb7f0・0x4d157615 の種類、Arbitrum の QuoterV2・SwapRouter02 のアドレス（リポジトリの fb_morpho_hold_arb と同じ値）、
+  Uniswap v3 に PENDLE/WETH の十分なプールがあるか（RPC の依頼 fb-20261219-1250-silo1-arb-pools の答え待ち）。
+  USDC.e・WETH の残高を override（slot 51）で置けるか、証拠の取引の 1 つ前のブロックでこの試算が通るか、Borrow のログがこの silo で返るか
+  （RPC の依頼 fb-20261219-1255-silo1-arb-dryrun の答え待ち）。違えば fund_override_failed・revert_detail・users が増えないことに出る。
+expectation:
+  expected: "清算できる借り手はまれ（7 日に 1 回）。USDC.e の借金は合計 約 7,374。1 回は数十ドル。"
+  good_signs:
+    - "shape_verdict が ok、users が増える（Borrow のログが読めている）、old_liqs_seen に相手の清算が出る"
+    - "candidates に result: atomic_ok（本物の silo で、元手なしの 1 取引の形が通った）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "shape_verdict が「silo が読めない」"
+    - "candidates が fund_override_failed ばかり（USDC.e の残高の slot が違う）"
+    - "revert_detail が atomic:… ばかり・sim_negative ばかり（Uniswap v3 の PENDLE のプールが薄い。相手の換金場所に合わせる）"
+    - "users が SEED の 1 人のまま（Borrow のイベントの形が違う）"
+    - "race_cum が lost_race ばかり（速さで負け）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_revert_protocol / sim_negative / collateral_illiquid / race_lost / dust_skipped / price_unreliable）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
