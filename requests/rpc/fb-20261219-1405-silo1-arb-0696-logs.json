@@ -1,0 +1,114 @@
+{
+ "id": "fb-20261219-1405-silo1-arb-0696-logs",
+ "by": "builder",
+ "why": "Arbitrum の Silo v1 の ARB の silo 0x0696e680（USDC.e の借金 49,242・ARB の借金 155,073 個。答え fb-20261219-1325-silo1-arb-states）で、直近 約 300 万ブロック（約 9 日）の Borrow(address,address,uint256) と Liquidate(address,address,uint256,uint256) のログを読む。借り手の名簿の種と、この silo を清算している相手（まねる相手・証拠の取引）を見つける。fb_liq_silo1_arb のさかのぼりは幅 100 ブロックの提供元に当たって進まないので、サーバーの分け読み（5,000 ブロックずつ）で読めるかも確かめる",
+ "chain": "arbitrum",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0696e6808ee11a5750733a3d821f9bb847e584fb",
+     "fromBlock": "0x1fb0bb60",
+     "toBlock": "0x1fb85c7f",
+     "topics": [
+      [
+       "0x312a5e5e1079f5dda4e95dbbd0b908b291fd5b992ef22073643ab691572c5b52",
+       "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0696e6808ee11a5750733a3d821f9bb847e584fb",
+     "fromBlock": "0x1fb85c80",
+     "toBlock": "0x1fbffd9f",
+     "topics": [
+      [
+       "0x312a5e5e1079f5dda4e95dbbd0b908b291fd5b992ef22073643ab691572c5b52",
+       "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0696e6808ee11a5750733a3d821f9bb847e584fb",
+     "fromBlock": "0x1fbffda0",
+     "toBlock": "0x1fc79ebf",
+     "topics": [
+      [
+       "0x312a5e5e1079f5dda4e95dbbd0b908b291fd5b992ef22073643ab691572c5b52",
+       "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0696e6808ee11a5750733a3d821f9bb847e584fb",
+     "fromBlock": "0x1fc79ec0",
+     "toBlock": "0x1fcf3fdf",
+     "topics": [
+      [
+       "0x312a5e5e1079f5dda4e95dbbd0b908b291fd5b992ef22073643ab691572c5b52",
+       "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0696e6808ee11a5750733a3d821f9bb847e584fb",
+     "fromBlock": "0x1fcf3fe0",
+     "toBlock": "0x1fd6e0ff",
+     "topics": [
+      [
+       "0x312a5e5e1079f5dda4e95dbbd0b908b291fd5b992ef22073643ab691572c5b52",
+       "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0696e6808ee11a5750733a3d821f9bb847e584fb",
+     "fromBlock": "0x1fd6e100",
+     "toBlock": "0x1fde821f",
+     "topics": [
+      [
+       "0x312a5e5e1079f5dda4e95dbbd0b908b291fd5b992ef22073643ab691572c5b52",
+       "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0696e6808ee11a5750733a3d821f9bb847e584fb",
+     "data": "0x67e4ac2c"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
