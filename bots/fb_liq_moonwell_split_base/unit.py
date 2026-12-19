@@ -55,6 +55,7 @@ SPLITTERS = {
     "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22": "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",   # mUSDC ← 金庫 0xc1256ae5
     "0xf877acafa28c19b96727966690b2f44d35ad5976": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",   # mcbBTC ← 金庫 0x543257ef
 }
+SKIP_OTHER_SEC = 6 * 3600 # 分配口の市場に担保が無い借り手を次に見るまで
 SHORT_TTL = 600           # shortfall の読み直し（借り手全員）は 10 分に 1 回
 
 MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"      # Morpho Blue（Base）。flashLoan は手数料なし（src 0）
@@ -705,7 +706,9 @@ def _step(state, res):
             continue
         if pair is None or pair["repay"] <= 0:
             fail(res, "dust_skipped")        # 分配口のある市場の担保が無い（この単位の対象でない）
-            skip[borrower] = t0 + SKIP_DUST_SEC
+            # 担保の市場の顔ぶれは変わりにくい：分配口の市場に担保が 1 つも無い借り手は 6 時間、あるが今は取れない借り手は 30 分
+            has = any(p["m"] in SPLITTERS and p["bal"] > 0 for p in positions)
+            skip[borrower] = t0 + (SKIP_DUST_SEC if has else SKIP_OTHER_SEC)
             continue
         if usd(pair["cash_now"], pair["coll_price"]) * 0.98 * 1e18 / max(state["inc"], 10 ** 18) >= max(MIN_REPAY_USD, pair["repay_usd"]):
             res["left_to_base"] += 1         # 今の現金だけで足りる → fb_liq_moonwell_base の持ち場

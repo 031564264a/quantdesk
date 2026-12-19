@@ -205,3 +205,28 @@ def test_shortfalls_cached(monkeypatch):
     assert u.shortfalls_cached(state, 1000 + u.SHORT_TTL - 1) == [(BORROWER, 7)] and len(n) == 1
     u.shortfalls_cached(state, 1000 + u.SHORT_TTL)
     assert len(n) == 2
+
+
+def test_positions_use_cash_after_split(monkeypatch):
+    """分配口のある市場は「split() のあとの現金」を取れる上限にし、今の現金は cash_now に残す。ほかの市場はそのまま。"""
+    state = {"markets": {MUSDC: u.USDC.lower(), MWETH: u.WETH.lower()}, "oracle": "0x" + "0a" * 20,
+             "split_cash": {MUSDC: [10309, 1208356]}}
+    monkeypatch.setattr(u, "call", lambda to, data, frm=None, override=None, gas=None: encode(["address[]"], [[MWETH, MUSDC]]))
+    snap = lambda bal, borrow: (True, encode(["uint256"] * 4, [0, bal, borrow, 10 ** 18]))  # noqa: E731
+    monkeypatch.setattr(u, "multicall", lambda calls: [snap(10 ** 6, 15 * 10 ** 14), snap(5_000_000, 0),
+                                                       (True, w(P_WETH)), (True, w(P_USDC)), (True, w(10 ** 20)), (True, w(10309))])
+    pos = {p["m"]: p for p in u.positions_of(state, BORROWER)}
+    assert pos[MUSDC]["cash"] == 1208356 and pos[MUSDC]["cash_now"] == 10309
+    assert pos[MWETH]["cash"] == 10 ** 20 and "cash_now" not in pos[MWETH]
+    pair = u.pick_pair(list(pos.values()), 5 * 10 ** 17, INC, only={MUSDC})
+    assert pair["m_coll"] == MUSDC and pair["cash_now"] == 10309 and 0.5 < pair["repay_usd"] * INC / 1e18 <= 1.208356
+
+
+def test_borrower_without_split_collateral_is_skipped_long(monkeypatch):
+    only_weth = [{"m": MWETH, "bal": 10 ** 6, "borrow": 15 * 10 ** 14, "rate": 10 ** 18, "price": P_WETH, "cash": 10 ** 20}]
+    patch_step(monkeypatch, only_weth)
+    st = {}
+    r = u.step(st)
+    assert r["fail_kind"].get("dust_skipped") == 1 and r["opportunities"] == 0
+    left = st["skip"][BORROWER] - __import__("time").time()
+    assert left > u.SKIP_OTHER_SEC - 5 > u.SKIP_DUST_SEC
