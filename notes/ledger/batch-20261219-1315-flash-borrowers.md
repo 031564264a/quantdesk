@@ -137,3 +137,28 @@
 | sonic | 0xeac0722f31c6cb501cc1ea1cc794dfa0116fdabe | 25 | 25 | 20 | 2 | balancer_v2 | 0xd036407e6fada3c1… | 保留（受領書の答え待ち・今回依頼） |
 | bsc | 0xe227f0038994858187dc7bd5f299ad23dc9cfddb | 24 | 24 | 0 | 2 | morpho | 0xa5bdbd820e585528… | 保留（受領書の答え待ち・依頼済み） |
 | ethereum | 0x39abc23b3fa3de69a2af734e79d6f3f40bba3dca | 24 | 24 | 4 | 3 | morpho | 0xfa517d2e5c51236f… | 保留（受領書の答え待ち・今回依頼） |
+
+## 追記 14:40（実際は 14:12 偵察役・scout-pc）：見本の取引の受領書が届いた 23 件を仕分け
+出典：wiki status/rpc_answers の全部の答え（index.json 13:46 版。サーバーが中継の research レーンで取った受領書の要約）から、上の表の見本の取引（先頭 18 文字）を探した。読むだけ・RPC は呼んでいない。種類は tools/scout_batch_classify.py の classify_tx（loop_pos＝同じトークンが出て戻る輪で差し引きプラス、flat＝送り主と呼び出し先に ERC20 の出入り無し）。値段は付けていない（WETH・WXDAI の枚数とガスの native を並べる）。
+届いた 23 件（ethereum 19・gnosis 2・megaeth 1・sonic 1）：loop_pos 12・flat 9・swap 1・pay 1。**base の 5 件・arbitrum の 3 件・polygon の 1 件はまだ届いていない**（scout-20261219-1400-rq-base-01 などの答え待ち）。
+
+| チェーン | 借り手（回数・24 時間） | 見本の取引（ブロック） | 種類 | 差し引き | ガス（native） | 判定 |
+|---|---|---|---|---|---|---|
+| gnosis | 0xa1a9cc16（15,392・3,052） | 0xd55fd76948f1…（49,863,011） | loop_pos | WXDAI +0.002486 | 0.000310 | まねない（1 回 0.0022 ドル × 1 日 約 3,000 回＝約 6.6 ドル／日。速さ勝負の薄い裁定。gnosis に資金なし） |
+| gnosis | 0xfdb94a9d（585・126） | 0xfef090e4e40c…（49,862,837） | loop_pos | WXDAI +0.002486 | 0.000680 | まねない（同じ額＝同じ機会を取り合う相手。1 回 0.0018 ドル） |
+| ethereum | 0xa74f86ce（385・7） | 0xfe9366bd2635…（26,630,852） | loop_pos | WETH +0.000151 | 0.000110 | まねない（差し引き 0.00004 ETH。Ethereum の速さ勝負・max_gas_gwei 0） |
+| ethereum | 0xd0c09895（287・1） | 0xfe0dc7434667…（26,568,904） | loop_pos | WETH +0.000598 | 0.000058 | まねない（1 回 0.00054 ETH＝約 0.8 ドル。同上） |
+| ethereum | 0x61d2558f（153・5） | 0xff61302cb34c…（26,641,262） | loop_pos | WETH +0.000105 | 0.000068 | まねない（同上） |
+| ethereum | 0x4babacf0（50・1） | 0xfffa33acf54b…（26,620,103） | loop_pos | WETH +0.0000212 | 0.0000196 | まねない（同上） |
+| ethereum | 0xfb31b167（44・5） | 0x76c04bb53b02…（26,661,717） | loop_pos | WETH +0.000675 | 0.000050 | まねない（同上） |
+| ethereum | 0x4ce3d705（27・0） | 0xef5781f2f557…（26,643,607） | loop_pos | WETH +0.002041 | 0.000769 | まねない（同上） |
+| ethereum | 0x39abc23b（24・4） | 0xfa517d2e5c51…（26,659,939） | loop_pos | WETH +0.000192 | 0.000171 | まねない（同上） |
+| ethereum | 0x8225d383（199・0） | 0xfa5ad7ae5d84…（26,645,105） | loop_pos | 0x4d5f47fa +0.512（18 桁）・0x6df1c1e3 +693.07（6 桁） | 0.000417 | 保留（関数 0x6a761202＝Safe の execTransaction。自分の持ち高の組み替えの見込み。未確認） |
+| megaeth | 0x0687498b（58・0） | 0xf3568a080c12…（34,757,163） | loop_pos | 0xfafddbb3 +0.002978（18 桁） | 0.0000008 | 小さい（megaeth に資金なし） |
+| sonic | 0xeac0722f（25・20） | 0xd036407e6fad…（84,312,262） | loop_pos | 0xd3dce716 +2,298（最小単位） | 0.0226 | まねない（受け取りよりガスのほうが大きい見込み。値段は未確認） |
+| ethereum | 0x131cbfe0（1,349・0） | 0xff509077fb21…（26,628,726） | swap | WETH −0.6196・USDT +897.02 | 0.000054 | 保留（片側の売買に見える。フラッシュローンで持ち高を畳む形の見込み。未確認） |
+| ethereum | 0x352423e2（404・7） | 0xfe4419992cad…（26,628,489） | pay | 0x5086bf35 −145（18 桁） | 0.000143 | まねない（払っただけ＝自分の持ち高の操作） |
+| ethereum | 0xfd9ac3f3・0x9ca3983b・0x9b79e773・0x0c6f0d00・0xa7b854ca・0xc5e56340・0x59acb503・0x65bc393d・0xebaafafd（9 件） | 各 1 件 | flat | 送り主・呼び出し先に ERC20 の出入り無し | 0.00009〜0.0032 | 保留（利益が別のアドレスか native で出る形。この要約では見えない＝未確認） |
+
+結論：届いた 23 件にまねる相手は 0。輪でプラスの 12 件は、どれも 1 回の差し引きがガスと同じ桁（Ethereum で 0.00002〜0.002 ETH、gnosis で 0.002 ドル）の速さ勝負の裁定で、資金のあるチェーン（Base・Arbitrum・Polygon）のものは無い。Base の Morpho の 3 件（0x8d942cba・0xaee4e291・0x2cb5f0b5）は受領書の答え待ちのまま。
+Base の借り手 14 件の FlashLoan ログの依頼（scout-20261219-1340-base-morpho-flash-borrowers）は logs_range_too_large（中継の Base の RPC は 1 回 100 ブロックまで）で 0 件（notes/problems.md の P92）。同じ依頼の eth_getCode は読めた：0xe48dab3f（21,204 バイト）と 0x1bb62fce（21,338 バイト）は先頭が同じ＝同じ作りの契約、0xc9a56bab は 4,987 バイト。
