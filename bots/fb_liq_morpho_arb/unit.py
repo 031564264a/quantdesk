@@ -529,6 +529,7 @@ def _step(state, res):
             if not routes:
                 fail(res, "no_route")
                 c["result"] = "no_route"
+                note_unsold(state, mp[1], "no_route", c["debt_usd"], c["potential_usd"])
                 cands.append(c)
                 skip[p["key"]] = t0 + SKIP_LONG_SEC["no_route"]
                 continue
@@ -543,6 +544,8 @@ def _step(state, res):
             top = max(kinds, key=kinds.get) if kinds else "sim_revert_protocol"
             fail(res, top)
             c["result"] = top
+            if top == "sim_revert_swap":
+                note_unsold(state, mp[1], top, c["debt_usd"], c["potential_usd"])
             cands.append(c)
             skip[p["key"]] = t0 + SKIP_LONG_SEC.get(top, SKIP_FAIL_SEC)
             continue
@@ -578,7 +581,21 @@ def _step(state, res):
         "sim_positive_now": positive_now, "open_episodes": len(eps),
         "candidates": cands[:5], "revert_detail": reverts,
         "native_usd": round(native_usd, 2), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2), "read_sec": round(read_sec, 2),
+        "unsold_colls": [[k, v["kind"], v["n"], v["debt_usd"], v["potential_usd"]]
+                         for k, v in sorted(state.get("unsold", {}).items(), key=lambda kv: -kv[1]["potential_usd"])[:8]],
     })
+
+
+def note_unsold(state, coll, kind, debt_usd, potential_usd):
+    """Uniswap v3 で売れなかった担保を覚える（12-19 13:58：長く飛ばすと candidates から消えるので、どの担保に売り場が要るかを成績に残す）。"""
+    m = state.setdefault("unsold", {})
+    e = m.setdefault(coll.lower(), {"n": 0, "kind": kind, "debt_usd": 0.0, "potential_usd": 0.0})
+    e["n"] += 1
+    e["kind"] = kind
+    e["debt_usd"] = max(e["debt_usd"], round(debt_usd, 2))
+    e["potential_usd"] = max(e["potential_usd"], round(potential_usd, 4))
+    if len(m) > 200:
+        state["unsold"] = dict(sorted(m.items(), key=lambda kv: -kv[1]["potential_usd"])[:100])
 
 
 def step(state: dict) -> dict:

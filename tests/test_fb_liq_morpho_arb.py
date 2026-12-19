@@ -305,6 +305,8 @@ def test_no_route_and_protocol_revert_and_lost_race(monkeypatch):
     _patch(monkeypatch, ch)
     r = u.step({})
     assert r["fail_kind"] == {"no_route": 1} and r["opportunities"] == 0 and ch.sims == []
+    # 12-19 13:58：売り場の無かった担保は成績に残る（担保・理由・回数・借金・清算報酬の見込み）
+    assert len(r["unsold_colls"]) == 1 and r["unsold_colls"][0][:3] == [ch.coll, "no_route", 1] and r["unsold_colls"][0][4] > 0
     ch2 = FakeChain()
     ch2.revert_all = True
     _patch(monkeypatch, ch2)
