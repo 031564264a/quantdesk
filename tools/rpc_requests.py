@@ -212,6 +212,9 @@ def load_requests(root):
             continue
         r.setdefault("id", p.stem)
         reqs.append(r)
+    # 12-19 Opus：小さい依頼から先に答える。前は名前順で、偵察役の大きな依頼（1 件 3,000 取引 × 90 件）が並ぶと、
+    # 数回の呼び出しで済む確認が何回もの同期のあいだ待たされた（順番は安定：同じ大きさなら名前順）
+    reqs.sort(key=lambda r: len(r.get("txs") or []) + len(r.get("calls") or []) if isinstance(r, dict) else 0)
     return reqs
 
 

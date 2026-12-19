@@ -125,3 +125,18 @@ def test_relay_down_is_not_marked_done(tmp_path):
     log = []
     idx = rr.step(tmp_path, post=fake_post(log))
     assert idx["answered_this_run"] == ["x-down"] and idx["pending"] == []
+
+
+def test_small_requests_are_answered_first(tmp_path):
+    """12-19：小さい確認が、大きな依頼の後ろで待たされない。"""
+    import json as _j
+    d = tmp_path / "requests" / "rpc"
+    d.mkdir(parents=True)
+    (d / "a-big.json").write_text(_j.dumps({"id": "a-big", "chain": "base", "txs": ["0x" + "11" * 32] * 50}), encoding="utf-8")
+    (d / "z-small.json").write_text(_j.dumps({"id": "z-small", "chain": "base", "calls": [{"method": "eth_blockNumber", "params": []}]}), encoding="utf-8")
+    import importlib.util
+    from pathlib import Path as _P
+    sp = importlib.util.spec_from_file_location("rpcreq_order", _P(__file__).resolve().parents[1] / "tools" / "rpc_requests.py")
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    assert [r["id"] for r in m.load_requests(tmp_path)] == ["z-small", "a-big"]

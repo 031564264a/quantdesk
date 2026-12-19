@@ -419,6 +419,10 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     "scroll": {"0x5300000000000000000000000000000000000004": "price", "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4": "usd"},
     "gnosis": {"0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": "usd", "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": "usd"},
     "ink": {"0x4200000000000000000000000000000000000006": "price"},
+    # 12-19 オーナー指示「Mantle を本番に出す」。symbol() をサーバーの RPC で確かめた（status/rpc_answers/pc-20261219-1330-mantle-live-check.json）：
+    # WMNT・WETH・USDC・USDT。稼ぎ手が中継に使う USDT0（0x779ded0c…）は決まりの一覧（ラップした native・WETH・USDC・USDT・DAI）に無いので入れない
+    "mantle": {"0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8": "price", "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111": "price",
+               "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9": "usd", "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae": "usd"},
 }
 
 

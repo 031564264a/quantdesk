@@ -95,7 +95,8 @@ def test_gate_and_manifest():
     assert len(u.SEED_USERS) == 3 and u.EVIDENCE_ASSETS[:2] == (u.WNATIVE, u.USDC) and u.MIDS[0] == u.MID_EVIDENCE
     assert u.EVIDENCE_POOLS[:2] == ("0x8fb12e957edbefd0105857fef675d621c8629a71", "0x36f66548cda219c6fc037037cee063b9f28b13ef")
     assert u.EVIDENCE_V2_POOLS == () and all(x == x.lower() for x in u.ALL_EVIDENCE_POOLS + u.SEED_USERS + u.EARNERS)
-    assert not (ROOT / "live" / "ai_reviewed.json").read_text().count('"' + UNIT + '"')   # 関門まかせ（載せない）
+    # 12-19 オーナー指示「（Mantle を本番に）だす」：確認済みの契約と同じ中身なので ai_reviewed.json に載せた（前は関門まかせで載せていなかった）
+    assert (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8").count('"' + UNIT + '"') == 1
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

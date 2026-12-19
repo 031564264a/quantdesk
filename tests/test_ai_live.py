@@ -156,3 +156,18 @@ def test_no_trap_check_blocks_uncashable_tokens_and_needs_net_after_gas(tmp_path
     state["sim"] = "fail"
     assert not m.no_trap_check("base", ctr, "0x", 0.05)[0]
     assert not m.no_trap_check("zora", ctr, "0x", 0.05)[0]
+
+
+def test_mantle_is_ready_for_live_but_waits_for_owner_limits():
+    """12-19 オーナー指示「Mantle を本番に出す」：換金できるお金の表に Mantle があり、確認済みの契約の写しだけを先にデプロイできる。"""
+    import json as _j
+    from pathlib import Path as _P
+    root = _P(__file__).resolve().parents[1]
+    src = (root / "live" / "ai_live.py").read_text(encoding="utf-8")
+    assert '"mantle": {"0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8": "price"' in src
+    assert "0x779ded0c9e1022225f8e0630b35a9b54be713736" not in src                       # USDT0 は現金に数えない
+    rv = _j.loads((root / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))
+    assert "fb_liq_aave_mantle" in rv
+    a = (root / "bots" / "fb_liq_aave_mantle" / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n")
+    b = (root / "bots" / "fb_liq_aavefork_arb" / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n")
+    assert a == b                                                                         # 確認済みの契約と同じ中身
