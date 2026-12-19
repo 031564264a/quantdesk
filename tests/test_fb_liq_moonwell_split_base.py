@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import requests
-from eth_abi import encode
+from eth_abi import decode, encode
 
 ROOT = Path(__file__).resolve().parents[1]
 UNITDIR = ROOT / "bots" / "fb_liq_moonwell_split_base"
@@ -72,6 +72,13 @@ def test_same_call_as_verified_dry_run():
     # 分配口は RPC の答えの mToken() と同じ組
     assert u.SPLITTERS[MUSDC] == "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320"
     assert u.SPLITTERS[MCBBTC] == "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec"
+    # 12-19 18:55：mWETH・mEURC の分配口（依頼 fb-20261219-1825-moonwell-splitters-eth-eurc で mToken()・split() を呼んだ先と同じ）
+    req2 = json.loads((ROOT / "requests/rpc/fb-20261219-1825-moonwell-splitters-eth-eurc.json").read_text(encoding="utf-8"))
+    asked = {c["params"][0]["to"].lower() for c in req2["calls"] if c["method"] == "eth_call"}
+    assert u.SPLITTERS[MWETH] == "0x1f0221cf50b97e1b503fb4d616ec1d883e04a7d4" and u.SPLITTERS[MWETH] in asked
+    assert u.SPLITTERS["0xb682c840b5f4fc58b20769e691a6fa1305a501a2"] == "0xc75cd0991778143089b69d0aa89e8d50763259ef"
+    assert u.SPLITTERS["0xb682c840b5f4fc58b20769e691a6fa1305a501a2"] in asked and len(u.SPLITTERS) == 4
+    assert all(k == k.lower() and v == v.lower() for k, v in u.SPLITTERS.items())
     assert u.S_SPLIT.hex() == "f7654176"
 
 
@@ -103,6 +110,7 @@ def test_split_then(monkeypatch):
 
 
 def test_split_cash(monkeypatch):
+    monkeypatch.setattr(u, "SPLITTERS", {m: u.SPLITTERS[m] for m in (MUSDC, MCBBTC)})      # 分配口が 2 つの市場だけのとき
     state = {"markets": {MUSDC: u.USDC.lower(), MCBBTC: "0xcb", MWETH: u.WETH.lower()}}
     # mUSDC は 10,309 → 1,208,356（証拠と同じ大きさ）、mcbBTC は増えない
     ret = agg([(True, w(10309)), (True, b""), (True, w(1208356)), (True, w(54)), (True, b""), (True, w(54))])
@@ -225,6 +233,7 @@ def test_positions_use_cash_after_split(monkeypatch):
 
 def test_borrower_without_split_collateral_is_skipped_long(monkeypatch):
     only_weth = [{"m": MWETH, "bal": 10 ** 6, "borrow": 15 * 10 ** 14, "rate": 10 ** 18, "price": P_WETH, "cash": 10 ** 20}]
+    monkeypatch.setattr(u, "SPLITTERS", {m: u.SPLITTERS[m] for m in (MUSDC, MCBBTC)})      # 担保の市場に分配口が無い場合
     patch_step(monkeypatch, only_weth)
     st = {}
     r = u.step(st)
@@ -314,3 +323,19 @@ def test_back_scan_is_cut_when_log_reading_is_slow(monkeypatch):
     u.scan(st, 72_000_000, res)
     assert res["back_cut"] == 1 and st["back"] == 72_000_000 - u.FWD_START          # 古い側は読まない
     assert asked and all(lo >= 72_000_000 - u.FWD_START for lo, _ in asked)         # 新しい側は読む
+
+
+def test_split_cash_measures_weth_market_too(monkeypatch):
+    """12-19 18:55：mWETH の分配口（RPC の答え：現金 324,075,877,146 wei → split() のあと 13,401,258,926,110,340 wei）も測る。"""
+    state = {"markets": {MUSDC: u.USDC.lower(), MWETH: u.WETH.lower()}}
+    asked = {}
+
+    def fake_call(to, data, frm=None, override=None, gas=None):
+        _, calls = decode(["bool", "(address,bytes)[]"], data[4:])
+        asked["calls"] = [(t.lower(), bytes(d)) for t, d in calls]
+        return agg([(True, w(79681)), (True, b""), (True, w(777057)), (True, w(324075877146)), (True, b""), (True, w(13401258926110340))])
+    monkeypatch.setattr(u, "call", fake_call)
+    res = {"fail_kind": {}, "errors": 0}
+    assert u.split_cash(state, res) == {MUSDC, MWETH}
+    assert state["split_cash"][MWETH] == [324075877146, 13401258926110340]
+    assert asked["calls"][3:] == [(MWETH, u.S_CASH), (u.SPLITTERS[MWETH], u.S_SPLIT), (MWETH, u.S_CASH)]

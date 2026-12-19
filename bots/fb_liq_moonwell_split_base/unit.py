@@ -54,6 +54,10 @@ EVIDENCE_TARGETS = ("0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22", "0xf877acafa28
 SPLITTERS = {
     "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22": "0x5e868c8c6fd597f436fbe60f1ebd5a3a07b3c320",   # mUSDC ← 金庫 0xc1256ae5
     "0xf877acafa28c19b96727966690b2f44d35ad5976": "0x5994f9a49e9a5203a63dab2d4a7893f7fe9510ec",   # mcbBTC ← 金庫 0x543257ef
+    # 12-19 18:55 足した 2 つ（RPC の答え fb-20261219-1825-moonwell-splitters-eth-eurc：金庫の feeRecipient() ＝ 分配口、分配口の mToken() ＝ 市場、
+    # 仮の送り主からの split() が成功。mWETH は現金 0.000000324 ETH → split() のあと 0.013401 ETH）
+    "0x628ff693426583d9a7fb391e54366292f509d457": "0x1f0221cf50b97e1b503fb4d616ec1d883e04a7d4",   # mWETH ← 金庫 0xa0e43087
+    "0xb682c840b5f4fc58b20769e691a6fa1305a501a2": "0xc75cd0991778143089b69d0aa89e8d50763259ef",   # mEURC ← 金庫 0xf24608e0
 }
 SKIP_OTHER_SEC = 6 * 3600 # 分配口の市場に担保が無い借り手を次に見るまで
 SEED_BORROWERS = ("0x21df358f33a331bd6a3db8c6588ee55e6a03acdc",)   # 証拠の取引 1 で相手が清算した借り手（最初から見る）

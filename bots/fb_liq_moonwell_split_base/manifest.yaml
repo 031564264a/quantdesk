@@ -19,7 +19,7 @@ earner_evidence: >
   （RPC の答え fb-20261219-1430-moonwell-split-shape、12-19 14:30:31 JST）。split() は仮の送り主からも通る（誰でも呼べる）。
 not_duplicate: >
   fb_liq_moonwell_base は担保の市場の現金までしか取らず、現金の無い市場は塵・RedeemFailed:14 で飛ばす。
-  この単位は分配口のある市場（mUSDC・mcbBTC）で split() のあとに増える現金の分だけを扱い、今の現金で足りる借り手は扱わない（left_to_base）。
+  この単位は分配口のある市場（mUSDC・mcbBTC、12-19 18:55 から mWETH・mEURC も）で split() のあとに増える現金の分だけを扱い、今の現金で足りる借り手は扱わない（left_to_base）。
 simulates: >
   Multicall3.tryAggregate(false, [分配口.split(), 仮の契約.liquidate(src, mDebt, mColl, borrower, repay, route, 0)]) を eth_call。
   仮の契約は fb_liq_moonwell_base と同じ CForkLiquidator の実行後バイトコード（state override、owner は Multicall3）。
