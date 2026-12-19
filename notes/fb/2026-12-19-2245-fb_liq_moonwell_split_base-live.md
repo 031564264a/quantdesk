@@ -54,3 +54,12 @@ status/ai_live.json の units.fb_liq_moonwell_split_base（gate・deployed・err
   `live_dry`（ok／取り消しの理由の数）と候補ごとの `live_profit_usd`（本番の契約の戻り値）を残す ＝ 探す試算（CForkLiquidator＋Multicall3）との一致が数字で見える。
 - RPC の依頼 `fb-20261219-2255-moonwell-split-live-check`（答え待ち・未確認）：契約のコード、owner()・morpho()・aavePool()・wnative()、owner でない送り主は NotOwner、owner からは split() を越えて清算の中まで届くこと。
 - 次に見る数字：成績表の live_dry（ok が出るか。SplitFailed・NotOwner・empty_return が出たら契約か番地の読み違い）、candidates の live_profit_usd と profit_usd の差、sec（前 152.66・156.56）。
+
+## 12-19 23:10 追記：依頼を止める線引き（margin）を直した
+- 測定（wiki 23:02 JST 版）：positive_verified 3 → 4、intent_held は margin 1 ＝ ガス後プラスの候補を、自分で入れた線引きが止めていた。
+- 原因：送る係の勘定は L2 のガス代だけ（eth_estimateGas × 1.2 ×（base の 2 倍＋tip））。22:45 の線引きは、単位のガス代（L2 の分 ＋ L1 の見積もり 0.02 ドル）を丸ごと 2.5 倍にしていた。
+  候補の数字（ブロック 72,486,314）：利益 0.0392 ドル、ガス 1,439,494 × 0.006 gwei × 1,560 ドル ＝ L2 0.0135 ドル、L1 の見積もり 0.02 ドル。前の線 0.084 ドル（止まる）→ 後の線 0.034 ドル（出る）。
+- 直し：`p_usd < INTENT_MARGIN ×（cost − L1_FEE_USD）` のときだけ止める（INTENT_MARGIN は 2.5 のまま）。ガス後プラス（L1 の見積もり込み）は今までどおり先に見ている。
+- 送られる前に残る守り：単位の live_dry（本番の契約への eth_call）、送る係の直前の eth_call・閉じ込めの確認（受け取り > ガス代・CASH 以外が残らない）・1 回と 1 日の上限。
+  minProfit は試算の利益そのもの（ガス代の 1.5 倍が利益を超えるので上限に張り付く）＝ 1 単位でも利益が減れば契約が取り消す。取り消しの損は L2 のガス代（約 0.014 ドル）。
+- 見込み（未確認）：1 回 +0.02 ドル前後（利益 0.039 − L2 のガス 0.0135 − L1 の分）。次に見る数字：status/ai_live_exec.json の sent（tx・status・gas_usd）と skipped の理由。

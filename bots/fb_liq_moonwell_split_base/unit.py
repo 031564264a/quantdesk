@@ -113,7 +113,7 @@ SKIP_FAIL_SEC = 1800      # 試算が全部リバート・ガス後マイナス�
 GAS_FALLBACK = 900_000    # eth_estimateGas が使えないときの見積もり
 L1_FEE_USD = 0.02         # L1 に載せる分（liq_morpho_base と同じ見積もり）
 # 12-19 22:45 本番の依頼（intents）。送る係（live/ai_live.py）は「ガス上限 1.2 倍 × 手数料の上限（base の 2 倍＋tip）」のガス代を
-# 受け取りが超えるときだけ送る。試算の利益がガス代のこの倍数に届かない小口は、依頼を出さず intent_held に数えるだけ
+# 受け取りが超えるときだけ送る。試算の利益が「L2 のガス代（L1 の見積もりを除く）のこの倍数」に届かない小口は、依頼を出さず intent_held に数えるだけ
 INTENT_MARGIN = 2.5
 INTENT_REPEAT_SEC = 600   # 同じ借り手・同じ形の依頼を出し直すまで（状況が変わればすぐ出す）
 # 利益が残る借入の資産がこの中（換金できるお金：WETH・USDC）のときだけ依頼を出す（12-18 16:55 閉じ込めの守り）
@@ -349,7 +349,9 @@ def intent_for(state, borrower, pair, best, p_usd, cost, net, now):
     """本番の依頼を出すか。→ (依頼 or None, 出さない理由 or None)。同じ借り手・同じ形は INTENT_REPEAT_SEC の間は出し直さない。"""
     if str(state["markets"][pair["m_debt"]]).lower() not in LIVE_CASH:
         return None, "debt_not_cash"
-    if p_usd < INTENT_MARGIN * cost:
+    # 12-19 23:10：送る係の勘定は L2 のガス代だけ（estimateGas × 1.2 ×（base の 2 倍＋tip）≒ この単位の L2 の分の 2.4 倍）。
+    # 前は L1 の見積もり 0.02 ドルごと 2.5 倍にしていて、ガス後プラスの候補（利益 0.039・L2 のガス 0.0135 ドル）を止めていた
+    if p_usd < INTENT_MARGIN * max(0.0, cost - L1_FEE_USD):
         return None, "margin"
     key = "%s|%s|%s|%d|%d" % (pair["m_debt"], pair["m_coll"], best["repay"], best["src"], len(best["route"]))
     sent = state.setdefault("intent_sent", {})

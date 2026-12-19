@@ -203,11 +203,17 @@ def test_step_positive_once_and_intent(monkeypatch):
 
 
 def test_no_intent_when_margin_is_thin_or_debt_is_not_cash(monkeypatch):
-    # 利益 0.00002 WETH × 3000 = 0.06 ドル、ガス代 0.0326 ドル：ガス後はプラスだが、送る係のガス代の勘定（上限 × 1.2）に届かない小口
+    # 利益 0.00002 WETH × 3000 = 0.06 ドル、ガス 200 万 × 0.006 gwei × 3000 = 0.036 ドル（＋L1 0.02）：ガス後は +0.004 ドルだが、
+    # 送る係のガス代の勘定（L2 のガス × 1.2 × 手数料の上限 ≒ 2.4 倍 ＝ 0.086 ドル）に届かない小口
     patch_step(monkeypatch, positions(), profit=2 * 10 ** 13)
+    monkeypatch.setattr(u, "gas_of", lambda data: (2_000_000, "estimate"))
     r = u.step({})
     assert r["positive"] == 1 and "intents" not in r and r["intent_held"] == {"margin": 1}
     assert r["candidates"][0]["intent_held"] == "margin"
+    # 同じ利益でも、ガスが軽ければ（70 万 ＝ L2 0.0126 ドル）送る係の勘定を超えるので依頼を出す（L1 の見積もりは倍にしない）
+    patch_step(monkeypatch, positions(), profit=2 * 10 ** 13)
+    r = u.step({})
+    assert r["positive"] == 1 and len(r["intents"]) == 1
     # 利益が残る借入の資産が換金できるお金（WETH・USDC）でなければ依頼を出さない
     state = {"markets": {MWETH: "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42"}}
     pair = {"m_debt": MWETH, "m_coll": MUSDC}
