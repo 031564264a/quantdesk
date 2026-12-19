@@ -1,0 +1,865 @@
+{
+ "id": "researcher-20261219-1520-aave-liq-base-chunked",
+ "chain": "base",
+ "by": "researcher",
+ "asked": "前の依頼 researcher-20261219-1400-aave-liq-base は toBlock=latest で 'block range exceeds limit of 1000 blocks' になった。数字の範囲で 1000 ブロックずつに分けて出し直す。Base の Aave の LiquidationCall の block・transactionIndex・借り手を得て、fast_aave_small の missed が見張りの外か同じブロックかを分ける",
+ "answered_at": "2026-12-19 17:46:03 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ec498",
+     "toBlock": "0x44ec87f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3068.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ec880",
+     "toBlock": "0x44ecc67",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 2979.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ecc68",
+     "toBlock": "0x44ed04f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3109.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ed050",
+     "toBlock": "0x44ed437",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3032.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ed438",
+     "toBlock": "0x44ed81f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3170.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ed820",
+     "toBlock": "0x44edc07",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3096.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44edc08",
+     "toBlock": "0x44edfef",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3861.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44edff0",
+     "toBlock": "0x44ee3d7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "logs_range_too_large; see https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+    "data": {
+     "reason": "logs_range_too_large",
+     "max": 100,
+     "docs_url": "https://docs.blockvectra.com/en/errors/#logs_range_too_large",
+     "retryable": false,
+     "request_id": "01a28d7a-d3af-74e5-9ad7-786b6bbf4763",
+     "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+     "upgrade": {
+      "reason": "logs_range_too_large",
+      "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet"
+     }
+    }
+   },
+   "ms": 3209.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ee3d8",
+     "toBlock": "0x44ee7bf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "logs_range_too_large; see https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+    "data": {
+     "reason": "logs_range_too_large",
+     "max": 100,
+     "docs_url": "https://docs.blockvectra.com/en/errors/#logs_range_too_large",
+     "retryable": false,
+     "request_id": "01a28d7a-d650-70c2-8640-a90df036e195",
+     "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+     "upgrade": {
+      "reason": "logs_range_too_large",
+      "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet"
+     }
+    }
+   },
+   "ms": 3944.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ee7c0",
+     "toBlock": "0x44eeba7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3126.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44eeba8",
+     "toBlock": "0x44eef8f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3130.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44eef90",
+     "toBlock": "0x44ef377",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3258.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ef378",
+     "toBlock": "0x44ef75f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3678.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44ef760",
+     "toBlock": "0x44efb47",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3128.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44efb48",
+     "toBlock": "0x44eff2f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "logs_range_too_large; see https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+    "data": {
+     "reason": "logs_range_too_large",
+     "max": 100,
+     "docs_url": "https://docs.blockvectra.com/en/errors/#logs_range_too_large",
+     "retryable": false,
+     "request_id": "01a28d7a-d446-7348-8492-f466a15b0e5d",
+     "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+     "upgrade": {
+      "reason": "logs_range_too_large",
+      "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet"
+     }
+    }
+   },
+   "ms": 3352.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44eff30",
+     "toBlock": "0x44f0317",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3366.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f0318",
+     "toBlock": "0x44f06ff",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3263.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f0700",
+     "toBlock": "0x44f0ae7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3420.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f0ae8",
+     "toBlock": "0x44f0ecf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3254.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f0ed0",
+     "toBlock": "0x44f12b7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 4103.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f12b8",
+     "toBlock": "0x44f169f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3309.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f16a0",
+     "toBlock": "0x44f1a87",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3364.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f1a88",
+     "toBlock": "0x44f1e6f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3277.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f1e70",
+     "toBlock": "0x44f2257",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3314.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f2258",
+     "toBlock": "0x44f263f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3336.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f2640",
+     "toBlock": "0x44f2a27",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3285.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f2a28",
+     "toBlock": "0x44f2e0f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3799.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f2e10",
+     "toBlock": "0x44f31f7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "logs_range_too_large; see https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+    "data": {
+     "reason": "logs_range_too_large",
+     "max": 100,
+     "docs_url": "https://docs.blockvectra.com/en/errors/#logs_range_too_large",
+     "retryable": false,
+     "request_id": "01a28d7a-e161-776a-a4d5-fe064c403255",
+     "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+     "upgrade": {
+      "reason": "logs_range_too_large",
+      "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet"
+     }
+    }
+   },
+   "ms": 3342.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f31f8",
+     "toBlock": "0x44f35df",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3909.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f35e0",
+     "toBlock": "0x44f39c7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "logs_range_too_large; see https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+    "data": {
+     "reason": "logs_range_too_large",
+     "max": 100,
+     "docs_url": "https://docs.blockvectra.com/en/errors/#logs_range_too_large",
+     "retryable": false,
+     "request_id": "01a28d7a-e2eb-718a-b1d0-da108d06d6c3",
+     "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+     "upgrade": {
+      "reason": "logs_range_too_large",
+      "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet"
+     }
+    }
+   },
+   "ms": 3442.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f39c8",
+     "toBlock": "0x44f3daf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3521.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f3db0",
+     "toBlock": "0x44f4197",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3546.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f4198",
+     "toBlock": "0x44f457f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3324.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f4580",
+     "toBlock": "0x44f4967",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3729.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f4968",
+     "toBlock": "0x44f4d4f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3333.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f4d50",
+     "toBlock": "0x44f5137",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3510.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f5138",
+     "toBlock": "0x44f551f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3415.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f5520",
+     "toBlock": "0x44f5907",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3296.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f5908",
+     "toBlock": "0x44f5cef",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3241.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f5cf0",
+     "toBlock": "0x44f60d7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3262.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f60d8",
+     "toBlock": "0x44f64bf",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 4222.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f64c0",
+     "toBlock": "0x44f68a7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "logs_range_too_large; see https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+    "data": {
+     "reason": "logs_range_too_large",
+     "max": 100,
+     "docs_url": "https://docs.blockvectra.com/en/errors/#logs_range_too_large",
+     "retryable": false,
+     "request_id": "01a28d7a-ee00-77d2-8919-c91f79d6815d",
+     "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+     "upgrade": {
+      "reason": "logs_range_too_large",
+      "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet"
+     }
+    }
+   },
+   "ms": 3221.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f68a8",
+     "toBlock": "0x44f6c8f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3734.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f6c90",
+     "toBlock": "0x44f7077",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3504.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f7078",
+     "toBlock": "0x44f745f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "logs_range_too_large; see https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+    "data": {
+     "reason": "logs_range_too_large",
+     "max": 100,
+     "docs_url": "https://docs.blockvectra.com/en/errors/#logs_range_too_large",
+     "retryable": false,
+     "request_id": "01a28d7a-f067-7352-8188-ef541ffd6697",
+     "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet",
+     "upgrade": {
+      "reason": "logs_range_too_large",
+      "help_url": "https://blockvectra.com/go/logs_range_too_large?chain=base_mainnet"
+     }
+    }
+   },
+   "ms": 3419.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f7460",
+     "toBlock": "0x44f7847",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3622.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f7848",
+     "toBlock": "0x44f7c2f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3258.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f7c30",
+     "toBlock": "0x44f8017",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3174.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f8018",
+     "toBlock": "0x44f83ff",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 2980.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+     "fromBlock": "0x44f8400",
+     "toBlock": "0x44f87e7",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3063.0
+  }
+ ]
+}
