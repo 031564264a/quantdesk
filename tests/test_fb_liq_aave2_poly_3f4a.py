@@ -350,10 +350,35 @@ def test_log_range_is_halved_when_refused(monkeypatch):
     monkeypatch.setattr(u, "rpc", ch.rpc)
     st = _state_with_route(ch)
     r = u.step(st)
-    assert r["fail_kind"].get("rpc_range") == 2 and st["chunk"] == u.LOG_CHUNK // 2 and ch.log_ranges == []
+    # 新しい側：断られたら失敗に数えて幅を半分に。古い側：失敗に数えず、同じ回の中で試し直す（提供元が回る）
+    assert r["fail_kind"].get("rpc_range") == 1 and st["chunk"] == u.LOG_CHUNK // 2 and ch.log_ranges == []
+    assert r["back_refused"] == u.BACK_CHUNKS and st["back_fails"] == u.BACK_CHUNKS and "back_chunk" not in st
     r2 = u.step(st)
     assert "rpc_range" not in r2["fail_kind"] and ch.log_ranges and r2["scan"]["chunk"] == u.LOG_CHUNK // 2
     assert all(hi - lo < u.LOG_CHUNK // 2 for lo, hi in ch.log_ranges)
+    # 古い側は 2 回ぶん続けて断られたら半分にして、読めるようになる
+    assert st["back_chunk"] == u.BACK_CHUNK // 2 and r2["scan"]["back_chunk"] == u.BACK_CHUNK // 2
+    back0 = st["back"]
+    r3 = u.step(st)
+    assert st["back"] < back0 and "back_refused" not in r3 and r3["errors"] == 0
+
+
+def test_back_scan_retries_within_the_run_when_one_provider_refuses(monkeypatch):
+    ch = FakeChain()
+    real, n = ch.rpc, {"logs": 0}
+
+    def rpc(method, params, timeout=20):
+        if method == "eth_getLogs":
+            n["logs"] += 1
+            if n["logs"] % 2 == 0:        # 2 回に 1 回は幅の狭い提供元に当たる
+                raise u.RpcError({"code": -32602, "message": "logs_range_too_large; see https://example.invalid"})
+        return real(method, params, timeout)
+    monkeypatch.setattr(u, "rpc", rpc)
+    st = _state_with_route(ch)
+    r = u.step(st)
+    start = ch.head - u.LOG_LAG - u.FWD_START
+    assert st["back"] <= start - 2 * u.BACK_CHUNK and st.get("back_chunk", u.BACK_CHUNK) == u.BACK_CHUNK   # 断られても進み、幅は保つ
+    assert r["back_refused"] >= 2 and r["fail_kind"].get("rpc_range", 0) <= 1
 
 
 def test_find_routes(monkeypatch):

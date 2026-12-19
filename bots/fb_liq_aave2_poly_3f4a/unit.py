@@ -92,7 +92,10 @@ ROUTES_TTL = 6 * 3600
 MIN_CHUNK = 100
 LOG_LAG = 30              # ログは最新から 30 ブロック（約 1 分）手前まで（写し元は 2 で「invalid block range params」が 928 回）
 FWD_CHUNKS = 8            # 新しい側：最初の回で FWD_START（20,000 ブロック）を読み切る
-BACK_CHUNKS = 6           # 古い側：1 回に 15,000 ブロック（1,000 万ブロックを約 5.5 時間で）
+BACK_CHUNKS = 6           # 古い側：1 回に 6 回まで試す（全部通れば 15,000 ブロック。1,000 万ブロックを約 5.5 時間で）
+BACK_CHUNK = 2500         # 古い側の幅（写し元が読めていた幅）
+BACK_MIN_CHUNK = 500
+BACK_HALVE_AFTER = 12     # 続けてこの回数（2 回ぶん）幅で断られたら半分に
 FWD_START = 20000
 MAX_BORROWERS = 4000
 MC_CHUNK = 30             # まとめ読み 1 回の件数（写し元は 150 で out of gas。v2 の getUserAccountData は資産の数だけ回る）
@@ -484,16 +487,27 @@ def scan(state, head, res):
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
+    # 古い側は新しい側と別の幅で読む（12-19 18:20：最初の 12 回で新しい側の幅が 500 まで縮み、同じ幅のさかのぼりが 1 回 1,500 ブロックになった）。
+    # 中継は提供元を回すので、幅で断られたら失敗に数えず同じ回の中でもう一度試す。続けて BACK_HALVE_AFTER 回だめなら半分に。
+    bchunk = max(BACK_MIN_CHUNK, min(BACK_CHUNK, state.get("back_chunk", BACK_CHUNK)))
     for _ in range(BACK_CHUNKS):
         to = state["back"] - 1
-        frm = max(state["back_floor"], to - chunk + 1)
+        frm = max(state["back_floor"], to - bchunk + 1)
         if to < frm:
             break
         try:
             b, _liqs = parse_logs(get_logs(frm, to))
         except Exception as e:  # noqa: BLE001
+            if rpc_kind(e) == "rpc_range" or "invalid_params" in str(e).lower():
+                res["back_refused"] = res.get("back_refused", 0) + 1
+                state["back_fails"] = state.get("back_fails", 0) + 1
+                if state["back_fails"] >= BACK_HALVE_AFTER:
+                    bchunk = max(BACK_MIN_CHUNK, bchunk // 2)
+                    state["back_chunk"], state["back_fails"] = bchunk, 0
+                continue
             shrink(e, "logs_back")
             break
+        state["back_fails"] = 0
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
@@ -723,7 +737,7 @@ def _step(state, res):
         "head": head, "reserves": len(state["reserves"]), "base_unit": str(state["unit"]),
         "borrowers": len(state.get("borrowers", {})), "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
-                 "chunk": state.get("chunk", LOG_CHUNK)},
+                 "chunk": state.get("chunk", LOG_CHUNK), "back_chunk": state.get("back_chunk", BACK_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
