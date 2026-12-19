@@ -594,9 +594,14 @@ def _step(state, res):
         res["errors"] += 1
         return
     known_before = set(state.get("borrowers", {}))
+    parts = {"markets": round(time.time() - t0, 2)}     # 12-19 18:20：1 回 58〜93 秒（30 秒おきの倍以上）がどこで掛かっているかを出す
+    t1 = time.time()
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, known_before, res)
+    parts["logs"] = round(time.time() - t1, 2)
+    t1 = time.time()
     short = shortfalls(state)
+    parts["accounts"] = round(time.time() - t1, 2)
     eps = state.setdefault("episodes", {})
     short_set = {b for b, _ in short}
     for b in [b for b in eps if b not in short_set]:
@@ -607,7 +612,10 @@ def _step(state, res):
     # 不良債権や塵の借り手が毎回の枠を埋めないよう、だめだった借り手はしばらく飛ばす
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}
     state["skip"] = skip
+    t1 = time.time()
     release_cash_wait(state, skip, res)
+    parts["cash_wait"] = round(time.time() - t1, 2)
+    t1 = time.time()
     todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES]
     for borrower, sf in todo:
         if time.time() > deadline:
@@ -687,8 +695,10 @@ def _step(state, res):
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
     if not todo:
         fail(res, "no_opportunity")
+    parts["candidates"] = round(time.time() - t1, 2)
     by = state.get("liquidators", {})
     res.update({
+        "sec_parts": parts,
         "head": head, "markets": len(state["markets"]), "markets_skipped": state.get("markets_skipped", 0),
         "evidence_markets_match": [t for t in EVIDENCE_TARGETS if t in state["markets"]],
         "borrowers": len(state.get("borrowers", {})), "shortfall_accounts": len(short), "skipped_accounts": len(short) - len(todo),

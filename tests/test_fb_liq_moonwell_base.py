@@ -244,6 +244,9 @@ def test_step_counts_verified_profit_once(monkeypatch):
     monkeypatch.setattr(u, "rpc", ch.rpc)
     st = _state_with_route(ch)
     r = u.step(st)
+    # 12-19 18:20：1 回の時間の内訳（ログ・借り手の読み・現金待ち・試算）を成績に出す
+    assert set(r["sec_parts"]) == {"markets", "logs", "accounts", "cash_wait", "candidates"}
+    assert sum(r["sec_parts"].values()) <= r["sec"] + 0.1
     assert r["errors"] == 0, r
     assert r["markets"] == 3 and r["borrowers"] == 1 and r["shortfall_accounts"] == 1
     assert r["opportunities"] == 1 and r["sim_positive_step"] == 1 and r["positive"] == 1
