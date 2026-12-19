@@ -1,7 +1,7 @@
-# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_leftover_cfork、2026-12-20 00:05 JST 更新）
+# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_forensics_optimism、2026-12-20 05:45 JST 更新）
 
-- 手口：LiquidateBorrow（Compound v2 フォーク）を繰り返す清算人。利益=清算人宛 ERC20 純増×llama 実価格−実測ガス（receipt の gasUsed×effectiveGasPrice）（呼び出し先 0x8e08617b0d66359d73aa11e11017834c29155525）
-- 直近24時間：324 回、推定利益 0.0012 ドル、平均ガス代 3e-06 ドル
+- 手口：Swap tx の呼び出し先トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x00000000 → 呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（pool 0x36b34113cd2daef6782558ac1647b70407afaeb3）（呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d）
+- 直近24時間：4075 回、推定利益 0.0136 ドル、平均ガス代 7e-06 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x4c22cde042e884e716dac038d0fc49a3d1bc751d18e0d9c91b8ba2c0297cfcaf, 0x42087668eb1068435295a5acf57631f19ce55853937470ade604216c6eae4bcf, 0xcac177b3334be52476094b63015cab72e6c42ea22243bedf0a90227bc23f7a5b
-- 出典：scout 単位 ds_scout_leftover_cfork の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x42c7eab6b121c88d5ffdb8b6b69a4d0e906013ee520b33d179fc770a3b016947, 0xfa62cf458b14df4693915339c6a5a1eaaf95c988df94bb5fb8eada7a4f2ebefc, 0x79b94baa71d5740b1bba13ba4130c5937dfb1b1d836de2a82a202c1b6a32e8be, 0x7698f685c01b77e8c50f0897b05c4315bbb8dc0e4e37439e1e743e144c2a4f9a, 0x7746733669405f42d956753b6296cb611ee4beaab1169ab4e4e0aa261e8993a8
+- 出典：scout 単位 ds_scout_forensics_optimism の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
