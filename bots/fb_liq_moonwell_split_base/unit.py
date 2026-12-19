@@ -27,7 +27,8 @@
   4. ガス代（eth_estimateGas × gasPrice ＋ L1 の分）を引いてプラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ）。
   5. 他人の清算と見比べて won_race / lost_race / unknown を記録する。
 本番（12-19 22:45）：live/Contract.sol の liquidateAfterSplit(分配口, …)（owner だけ・split() の失敗・利益不足・換金不足は取り消し）。
-  この PC には solc が無く、契約のコンパイルはサーバーの関門が初めて行う（試算は今までどおり CForkLiquidator＋Multicall3 の同じ流れ）。
+  12-19 22:45 JST にサーバーの関門がコンパイル・デプロイした（Base 0x1b00e4d88b725ec0ac61e244f4d95a6b87f49366）。探す試算は今までどおり CForkLiquidator＋Multicall3、
+  プラスの候補は本番の契約そのものへの eth_call（live_dry）で確かめてから依頼にする。
   送る直前に送る係が本物の契約で eth_call と閉じ込めの確認をする。1 回に取れる額は分配口にたまった手数料まで（証拠は 1.2 ドルと 1,760 sats）。
 割り込み（サンドイッチ・フロントラン）はしない。split() は誰でも呼べる公開の分配の関数で、決められたとおりに手数料を準備金へ足すだけ（値段や他人の取引に触らない）。
 自己完結（他の bot を import しない）。
@@ -115,6 +116,11 @@ L1_FEE_USD = 0.02         # L1 に載せる分（liq_morpho_base と同じ見積
 INTENT_MARGIN = 2.5
 INTENT_REPEAT_SEC = 600   # 同じ借り手・同じ形の依頼を出し直すまで（状況が変わればすぐ出す）
 # 利益が残る借入の資産がこの中（換金できるお金：WETH・USDC）のときだけ依頼を出す（12-18 16:55 閉じ込めの守り）
+# 12-19 22:55 本番の契約：サーバーの送る係（live/ai_live.py）が 12-19 22:45 JST に Base にデプロイした（wiki status/ai_live.json の
+# units.fb_liq_moonwell_split_base.base ＝ deployed 0x1b00e4d8…）。プラスの候補は、本番で送るのと 1 バイトも違わない取引
+# （from＝契約の owner、to＝この契約、data＝依頼の calldata）を eth_call で確かめてから依頼にする（live_dry）。
+LIVE_CONTRACT = "0x1b00e4d88b725ec0ac61e244f4d95a6b87f49366"
+LIVE_OWNER = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"   # 契約の owner（公開のアドレス。live/ai_live.py の OWNER と同じ。鍵ではない）
 LIVE_CASH = ("0x4200000000000000000000000000000000000006", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913")
 
 SESSION = requests.Session()
@@ -325,6 +331,17 @@ def las_data(splitter, src, m_debt, m_coll, borrower, repay, route, min_profit):
     試算（split_data）と同じ順（split() → liquidate）を、自分の契約の 1 つの入口で行う。"""
     return S_LAS + encode(["address", "uint8", "address", "address", "address", "uint256", HOP, "uint256"],
                           [splitter, src, m_debt, m_coll, borrower, repay, [tuple(h) for h in route], min_profit])
+
+
+def live_dry(data):
+    """本番で送るのと同じ取引（owner → 本番の契約の liquidateAfterSplit）を eth_call。→ (True, 利益) か (False, 理由)。"""
+    try:
+        ret = call(LIVE_CONTRACT, data, frm=LIVE_OWNER, gas=SIM_GAS)
+    except Exception as e:  # noqa: BLE001
+        return False, classify_revert(e)[1]
+    if len(ret) < 32:
+        return False, "empty_return"      # コードが無い番地は空を返す（契約が入れ直された・番地が違う）
+    return True, int.from_bytes(ret[:32], "big")
 
 
 def intent_for(state, borrower, pair, best, p_usd, cost, net, now):
@@ -846,6 +863,19 @@ def _step(state, res):
         c["min_profit"] = min_profit_floor(best["profit"], p_usd, cost)
         # 12-19 22:45 本番の依頼。送り先は送る係（live/ai_live.py）がデプロイした契約（live/Contract.sol）に決まる
         it, held = intent_for(state, borrower, pair, best, p_usd, cost, net, t0)
+        if held != "debt_not_cash":
+            # 12-19 22:55：本番の契約そのもので同じ取引を確かめる（小口で依頼を出さない回も、試算との一致を成績に残す）
+            ok_l, out_l = live_dry(las_data(SPLITTERS[pair["m_coll"]], best["src"], pair["m_debt"], pair["m_coll"], borrower,
+                                            best["repay"], best["route"], c["min_profit"]))
+            name = "ok" if ok_l else str(out_l)
+            ld = res.setdefault("live_dry", {})
+            ld[name] = ld.get(name, 0) + 1
+            c["live_dry"] = name
+            if ok_l:
+                c["live_profit_usd"] = round(usd(out_l, pair["debt_price"]), 6)
+            elif it:
+                it, held = None, "live_dry"     # 本番の契約で通らない依頼は出さない（次の回にもう一度確かめる）
+                state.get("intent_sent", {}).pop(borrower, None)
         if it:
             res.setdefault("intents", []).append(it)
             c["intent"] = 1

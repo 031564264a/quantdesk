@@ -146,7 +146,7 @@ def test_pick_pair_only_split_markets():
     assert u.pick_pair(positions(), 5 * 10 ** 17, INC, only={MCBBTC}) is None
 
 
-def patch_step(monkeypatch, pos, split_ms={MUSDC}, profit=48857000000000, sims=None):
+def patch_step(monkeypatch, pos, split_ms={MUSDC}, profit=48857000000000, sims=None, live_ok=True):
     monkeypatch.setattr(u, "rpc", lambda method, params, timeout=20: {"eth_blockNumber": hex(71761495), "eth_gasPrice": hex(6 * 10 ** 6)}[method])
     monkeypatch.setattr(u, "load_markets", lambda state, now: state.update(
         markets={MUSDC: u.USDC.lower(), MWETH: u.WETH.lower()}, cf=5 * 10 ** 17, inc=INC, oracle="0x" + "0a" * 20))
@@ -163,6 +163,7 @@ def patch_step(monkeypatch, pos, split_ms={MUSDC}, profit=48857000000000, sims=N
 
     monkeypatch.setattr(u, "simulate", fake_sim)
     monkeypatch.setattr(u, "gas_of", lambda data: (700_000, "estimate"))
+    monkeypatch.setattr(u, "live_dry", lambda data: (True, profit) if live_ok else (False, "SplitFailed"))
 
 
 def test_step_positive_once_and_intent(monkeypatch):
@@ -184,6 +185,9 @@ def test_step_positive_once_and_intent(monkeypatch):
     assert sp.lower() == u.SPLITTERS[MUSDC] and src_ == 0 and md.lower() == MWETH and mc.lower() == MUSDC and bw.lower() == BORROWER
     assert repay == sims[0]["repay"] and [h[0].lower() for h in route] == [POOL.lower()] and minp == r["candidates"][0]["min_profit"]
     assert r["candidates"][0]["intent"] == 1
+    # 本番の契約そのものへの eth_call（live_dry）が通り、利益が試算と同じ
+    assert r["live_dry"] == {"ok": 1} and r["candidates"][0]["live_dry"] == "ok"
+    assert abs(r["candidates"][0]["live_profit_usd"] - r["candidates"][0]["profit_usd"]) < 1e-9
     c = r["candidates"][0]
     assert c["result"] == "sim_ok" and c["m_coll"] == MUSDC
     # 契約に渡すはずの下限はガス代の 1.5 倍以上（利益は超えない）
@@ -215,6 +219,42 @@ def test_no_intent_when_margin_is_thin_or_debt_is_not_cash(monkeypatch):
     # 返済額が変われば（状況が変わった）すぐ出し直す
     assert u.intent_for(state, BORROWER, pair, best, 3.0, 0.03, 2.97, 1001.0) == (None, "repeat")
     assert u.intent_for(state, BORROWER, pair, dict(best, repay=2 * 10 ** 15), 3.0, 0.03, 2.97, 1002.0)[0] is not None
+
+
+def test_no_intent_when_live_contract_dry_run_fails(monkeypatch):
+    patch_step(monkeypatch, positions(), live_ok=False)
+    state = {}
+    r = u.step(state)
+    assert r["positive"] == 1 and "intents" not in r                    # 試算はプラスでも、本番の契約で通らなければ依頼にしない
+    assert r["live_dry"] == {"SplitFailed": 1} and r["intent_held"] == {"live_dry": 1}
+    assert BORROWER not in state["intent_sent"]                         # 次の回にもう一度確かめる（出し直しの待ちに入れない）
+
+
+def test_live_dry_is_the_exact_live_transaction(monkeypatch):
+    seen = []
+
+    def fake_rpc(method, params, timeout=20):
+        seen.append((method, params))
+        return "0x" + (48857000000000).to_bytes(32, "big").hex()
+    monkeypatch.setattr(u, "rpc", fake_rpc)
+    data = u.las_data(u.SPLITTERS[MUSDC], 0, MWETH, MUSDC, BORROWER, 734817000000000, [(POOL, 0, u.WETH)], 123)
+    assert u.live_dry(data) == (True, 48857000000000)
+    (method, params), = seen
+    tx = params[0]
+    # 送る係（live/ai_live.py の execute）が送るのと同じ：from＝owner、to＝本番の契約、data＝依頼の calldata。state override は無い
+    assert method == "eth_call" and len(params) == 2 and params[1] == "latest"
+    assert tx["from"] == u.LIVE_OWNER and tx["to"] == u.LIVE_CONTRACT and tx["data"] == "0x" + data.hex() and int(tx["gas"], 16) == u.SIM_GAS
+    from live import ai_live
+    assert u.LIVE_OWNER.lower() == ai_live.OWNER.lower()
+    # コードが無い番地は空が返る → 失敗として扱う
+    monkeypatch.setattr(u, "rpc", lambda method, params, timeout=20: "0x")
+    assert u.live_dry(data) == (False, "empty_return")
+    # 取り消しは理由の名前で返す
+    def boom(method, params, timeout=20):
+        raise u.RpcError({"message": "execution reverted", "data": "0x" + u.kec(b"SplitFailed()")[:4].hex()})
+    monkeypatch.setattr(u, "rpc", boom)
+    ok, why = u.live_dry(data)
+    assert ok is False and isinstance(why, str) and why
 
 
 def test_live_contract_passes_gate_and_differs_from_reviewed_only_at_entry():

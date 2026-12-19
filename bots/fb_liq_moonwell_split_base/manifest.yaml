@@ -24,6 +24,8 @@ simulates: >
   Multicall3.tryAggregate(false, [分配口.split(), 仮の契約.liquidate(src, mDebt, mColl, borrower, repay, route, 0)]) を eth_call。
   仮の契約は fb_liq_moonwell_base と同じ CForkLiquidator の実行後バイトコード（state override、owner は Multicall3）。
   戻り値の利益（借入の資産）を Moonwell のオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.02 ドル）を引く。
+  12-19 22:55 から：プラスの候補は、本番の契約（Base 0x1b00e4d88b725ec0ac61e244f4d95a6b87f49366、12-19 22:45 JST に送る係がデプロイ）へ
+  owner から liquidateAfterSplit(分配口, …, minProfit) を eth_call（override なし＝本番で送るのと同じ取引）で確かめてから依頼にする（live_dry）。
 unverified: >
   1 日に分配口へたまる手数料の大きさ（12-19 14:30 の時点で USDC の金庫の持分は約 6.5 USDC、cbBTC は約 1,400 sats）。
   split() が足す割合（証拠では引き出した持分の 36% が現金になった）。額は小さい見込み。

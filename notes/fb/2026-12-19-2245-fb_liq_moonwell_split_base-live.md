@@ -44,3 +44,13 @@ status/ai_live.json の units.fb_liq_moonwell_split_base（gate・deployed・err
 - fb-20261219-2000-fluid-liqs-base（20:03:51）：0x4451808〜0x449abe7（300,000 ブロック）で 0 件。-polygon（20:07:55）：0x5e6d890〜0x5e82498 で 0 件、その先は「service temporarily unavailable」。
 - fb-20261219-2001-fluid-vaults-*（20:09〜20:10）：VaultFactory 0x324c5dc1 の totalVaults() は Arbitrum 97・Base 50・Polygon 29。
 - 結論：清算のログが 3 チェーンとも 0 件（イベントの形は未確認のまま）で、まねる相手（受領書で純益の出た清算者）がいない。**Fluid は作らない**。清算者が台帳か流し見に出たら見直す。
+
+## 12-19 22:55 追記：コンパイル・デプロイされた。単位は本番の契約そのものへの eth_call で確かめてから依頼にする
+- wiki 22:48 JST 版 status/ai_live.json（updated 12-19 22:45 JST）：`fb_liq_moonwell_split_base: {base: deployed 0x1b00e4d88b725ec0ac61e244f4d95a6b87f49366}`
+  ＝ サーバーの関門（静的検査・solc 0.8.24 のコンパイル・paper のプラス）を通り、送る係がデプロイした。上の「未確認：コンパイルしていない」は解けた。
+  status/ai_live_exec.json（22:48 JST）は sent []・skipped {}（単位がまだ古いコードの回で、依頼なし）。
+- 直し：`live_dry`＝プラスの候補ごとに、owner（0x721c2C3c…、公開のアドレス）→ 本番の契約の `liquidateAfterSplit(分配口, …, minProfit)` を eth_call（override なし・ガス上限 300 万）。
+  送る係が送るのと 1 バイトも違わない取引。通らなければ依頼にしない（intent_held の live_dry）。小口（margin）で依頼を出さない回も確かめて、成績表に
+  `live_dry`（ok／取り消しの理由の数）と候補ごとの `live_profit_usd`（本番の契約の戻り値）を残す ＝ 探す試算（CForkLiquidator＋Multicall3）との一致が数字で見える。
+- RPC の依頼 `fb-20261219-2255-moonwell-split-live-check`（答え待ち・未確認）：契約のコード、owner()・morpho()・aavePool()・wnative()、owner でない送り主は NotOwner、owner からは split() を越えて清算の中まで届くこと。
+- 次に見る数字：成績表の live_dry（ok が出るか。SplitFailed・NotOwner・empty_return が出たら契約か番地の読み違い）、candidates の live_profit_usd と profit_usd の差、sec（前 152.66・156.56）。
