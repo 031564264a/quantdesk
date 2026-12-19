@@ -23,7 +23,10 @@
   4. 利益（借入の資産）× API の価格 − ガス代（eth_estimateGas × gasPrice ＋ L1 の分）がプラスなら est_net_usd に 1 回だけ数える。
   5. 他人の清算（Liquidate）と見比べて、先に見つけていたか（won_race / lost_race / unknown）を記録する。
 正直な限界：ルートは Uniswap v3 だけ（Camelot・Curve・Pendle の担保は no_route か sim_revert_swap に出る）。利益は借入の資産で数え、ドルへの換算（ガス代との比較）にだけ API の価格を使う。
-  この作業場からは RPC で確かめていない（Arbitrum の WETH・USDC・Uniswap v3 の工場は fb_morpho_hold_arb と同じ値）。
+  RPC の答え fb-20261219-1320-morpho-arb-shape（サーバーが中継で 12-19 13:30 JST に読んだ）で確かめたこと：仮のアドレスにコードを置くと owner() は仮の owner、
+  morpho() は 0x6c247b1f…8f5e を返す（Arbitrum の中継は code の override を受ける）。工場の getPool(WETH,USDC,500) = 0xc6962004f452be9203591991d15f6b388e09e8d0。
+  相手 1 の証拠の取引 2 件（block 534574708・533900525）は、清算者 0xb1c7571c が自分の USDC（34.771444・21.733801）を払い、担保（0xdf03eed3 30.75 個・0x528a5bac 22.91 個）を
+  受け取って持ったまま（同じ取引では売っていない）。＝ 相手 1 は「自己資金・担保を持つ」形で、+2.57・+1.60 ドルはオラクルの評価額。この単位が測るのは 3 の形（同じ取引で売り切る）。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。自己完結。
 """
 import json

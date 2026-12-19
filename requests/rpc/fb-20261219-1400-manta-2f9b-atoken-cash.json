@@ -1,0 +1,108 @@
+{
+ "id": "fb-20261219-1400-manta-2f9b-atoken-cash",
+ "by": "builder",
+ "why": "fb_liq_aavefork_manta_2f9b の候補（借り手 0x38a2c38e、担保 WETH・借金 USDC）の試算が「ERC20: transfer amount exceeds balance」で取り消される理由の続き。答え fb-20261219-1325-manta-2f9b-stuck-retry で aToken（WETH 0x0684fc17・USDC 0xb4ffef15）と借入トークン（0xcc7b5fd2・0xcb2da0f5）が分かった。aToken の中に残っている WETH・USDC（＝清算で払い出せる担保）と、aToken・借入トークンの総量、借り手の持ち分を読む。担保の WETH が貸し出されきっていれば、担保を受け取る清算は通らない（aToken で受け取る形は換金できないので作らない）",
+ "chain": "manta",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0dc808adce2099a9f62aa87d9670745aba741746",
+     "data": "0x70a082310000000000000000000000000684fc172a0b8e6a65cf4684edb2082272fe9050"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb73603c5d87fa094b7314c74ace2e64d165016fb",
+     "data": "0x70a08231000000000000000000000000b4ffef15daf4c02787bc5332580b838ce39805f5"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0684fc172a0b8e6a65cf4684edb2082272fe9050",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcc7b5fd2f290a61587352343b7cf77bb35cb6f00",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb4ffef15daf4c02787bc5332580b838ce39805f5",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcb2da0f5aece616e2cbf29576cfc795fb15c6133",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0684fc172a0b8e6a65cf4684edb2082272fe9050",
+     "data": "0x70a0823100000000000000000000000038a2c38e6ebf7df2f744e0501e67673ce566e53c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcb2da0f5aece616e2cbf29576cfc795fb15c6133",
+     "data": "0x70a0823100000000000000000000000038a2c38e6ebf7df2f744e0501e67673ce566e53c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb4ffef15daf4c02787bc5332580b838ce39805f5",
+     "data": "0x70a0823100000000000000000000000038a2c38e6ebf7df2f744e0501e67673ce566e53c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcc7b5fd2f290a61587352343b7cf77bb35cb6f00",
+     "data": "0x70a0823100000000000000000000000038a2c38e6ebf7df2f744e0501e67673ce566e53c"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

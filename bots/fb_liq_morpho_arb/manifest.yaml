@@ -26,8 +26,9 @@ simulates: >
   liquidate(市場, 借り手, 取る担保, 返す持分, ルート, 最低利益 1) を仮の owner から eth_call する（ガス上限 300 万）。戻り値＝借入の資産で数えた利益。
   ルートは Uniswap v3 の工場の getPool が返すプールだけ（直、WETH・USDC を挟む 2 段）。純益 ＝ 利益 × API の価格 − ガス代（eth_estimateGas × gasPrice ＋ L1 の分 0.01 ドル）。
 unverified: >
-  この作業場からは RPC で確かめていない（依頼 fb-20261219-1320-morpho-arb-shape の答え待ち）：Arbitrum の中継がコードの override を受けるか（owner() が仮の owner を返すか）、
-  工場の getPool(WETH,USDC,500)、証拠の取引の受領書。相手 1 の契約 0x538d7d33 の中身（どこで売っているか）は未確認。
+  確かめた（RPC の答え fb-20261219-1320-morpho-arb-shape、12-19 13:30 JST）：コードの override が効く（owner() = 仮の owner、morpho() = Morpho）、
+  工場の getPool(WETH,USDC,500) = 0xc6962004f452be9203591991d15f6b388e09e8d0。相手 1 の証拠の取引 2 件は自分の USDC を払って担保を持ったまま（同じ取引では売っていない）。
+  相手 1 の契約 0x538d7d33 は 0xf2964ce6…83d5 への最小プロキシ。持った担保をあとでどこで売っているかは未確認。
   ルートは Uniswap v3 だけ。Camelot・Curve・Pendle でしか売れない担保は no_route・sim_revert_swap に出る。
 expectation:
   expected: "fb_morpho_hold_arb がプラスに数えた清算（2 日で 8 件・6.52 ドル、元手 10 ドルまで）が、元手なしの最大の分で 1 件あたり大きく出る。売り先の無い担保（0x35e5db67…）は sim_revert_swap・no_route。"
