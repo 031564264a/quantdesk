@@ -22,3 +22,13 @@ Moonwell（Base）には「清算できるが、担保の市場に現金が無�
 
 ## 次に見る数字（成績表 runner_ds.scoreboard の fb_liq_moonwell_split_base）
 split_cash（市場ごとの [今の現金, split() のあとの現金]）、split_failed、left_to_base、sim_positive_step、revert_detail（RedeemFailed:14 が多ければ現金の読み違い）、earner_seen。
+
+## 本番への道（提案。作り手は契約を出していない）
+サーバー（solc・forge がある側）で、bots/fb_liq_moonwell_base/contracts/src/CForkLiquidator.sol に入口を 1 つ足せば、この単位の試算と同じ流れを 1 取引で送れる：
+`liquidateAfterSplit(address splitter, uint8 src, address mDebt, address mColl, address borrower, uint256 repay, Hop[] calldata route, uint256 minProfit)`
+＝ owner だけ → `splitter.split()`（引数なし・値なしの呼び出し）→ いまの liquidate と同じ中身（利益が minProfit 未満なら取り消し、利益は借入の資産で owner へ）。
+守り：契約は取引の間に資産を持たない（split() の呼び先が何であっても持ち出せるものが無い）、失敗は全部取り消し（失うのはガス代だけ）、残るのは借入の資産（WETH・USDC＝CASH のときだけ送る）。
+テスト（Foundry）は「split() のにせ物が市場に現金を足す → 清算が通る」「足さない → RedeemFailed(14) で取り消し」の 2 本が要る。
+
+## 対象を広げる（依頼 fb-20261219-1800-moonwell-splitters-more の答え待ち・未確認）
+現金不足で取り消されている市場は mcbBTC のほかに 0x3bf93770・0xb682c840・0xde8df9d9（fb_liq_moonwell_base の revert_totals、各 256〜320 回）。金庫の feeRecipient() が分配口なら、ETH・EURC の金庫の分配口も同じ読み方で見つかる。答えで分配口の mToken() が分かれば SPLITTERS に足す。
