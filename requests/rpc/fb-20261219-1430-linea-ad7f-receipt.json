@@ -1,0 +1,41 @@
+{
+ "id": "fb-20261219-1430-linea-ad7f-receipt",
+ "by": "builder",
+ "why": "markets.json の comp2_linea_0xad7f33（清算者 0x8e595231、Aave v3 のフラッシュで WETH を借りて WETH 担保を清算、+0.295 ドル、同じブロック）の受領書と、市場の comptroller・symbol",
+ "chain": "linea",
+ "txs": [
+  "0xde860e65ddc6aa7beb4ee9af508e66d53b4d4329c11149cdee5fb5acf08a2d6b"
+ ],
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xad7f33984bed10518012013d4ab0458d37fee6f3",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xad7f33984bed10518012013d4ab0458d37fee6f3",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xad7f33984bed10518012013d4ab0458d37fee6f3",
+     "data": "0x6f307dc3"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

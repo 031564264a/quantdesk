@@ -1,0 +1,60 @@
+{
+ "id": "fb-20261219-1430-abstract-8f16-shape",
+ "by": "builder",
+ "why": "markets.json の aave_auto_abstract_0x8f16b5（清算者 0x56fc4f33、+1.32 ドル、60 秒より後）をまねられるか：(1) 証拠の取引の受領書、(2) プールのコードと getReservesList・ADDRESSES_PROVIDER、(3) Abstract（ZK の鎖）の中継が EVM の code の state override を受けるか（0x2a を返すだけの 8 バイトのコード）。受けなければ契約つきの試算ができないので作らない",
+ "chain": "abstract",
+ "txs": [
+  "0xcc47270caa30aa899aa4fcf42e0d4049d1202adcbf81213b9fa5220f4084a990"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x8f16b5713f412c5de4951aaf678eb8409101f819",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8f16b5713f412c5de4951aaf678eb8409101f819",
+     "data": "0xd1946dbc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8f16b5713f412c5de4951aaf678eb8409101f819",
+     "data": "0x0542975c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x56fc4f33788153b417347b723733c04a4dacc07e",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x00000000000000000000000000000000000fb0e2",
+     "data": "0x"
+    },
+    "latest",
+    {
+     "0x00000000000000000000000000000000000fb0e2": {
+      "code": "0x602a5f5260205ff3"
+     }
+    }
+   ]
+  }
+ ]
+}
