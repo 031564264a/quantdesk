@@ -1,0 +1,69 @@
+{
+ "id": "fb-20261219-2310-arbitrum-new-liq-logs",
+ "chain": "arbitrum",
+ "by": "builder",
+ "asked": "台帳（wiki status/event_ledger.json 12-19 22:40 JST 版）に 24 時間で 1 件ずつ出た清算のイベント（標本なし・単位なし）の取引を探す：Arbitrum の silo_or_firm 0x027e578a・0x61c7c9ea。契約のログを last の時刻から見積もったブロックの幅（1 秒あたり 2.9〜4.3 ブロックで逆算）で読む。取引が分かったら受領書を依頼し、純益がプラスの清算者がいれば写しの単位を作る",
+ "answered_at": "2026-12-19 23:15:29 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x027e578ab1886e1fdb8922be6df9cbf48e0a7ef6",
+     "fromBlock": "0x1fdda6e1",
+     "toBlock": "0x1fde7eb3"
+    }
+   ],
+   "result": [
+    {
+     "address": "0x027e578ab1886e1fdb8922be6df9cbf48e0a7ef6",
+     "topics": [
+      "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972",
+      "0x000000000000000000000000c901d5b8c28725ef8cd283a6f58db0126515e451",
+      "0x0000000000000000000000001fa4431bc113d308bee1d46b0e98cb805fb48c13"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000006a98380000000000000000000000000000000000000000000000000010646896fe6000",
+     "blockNumber": "0x1fde2410",
+     "transactionHash": "0x0ff4773527e0cf0104d02a44ea06c477e9a4370396ca57a868a6caf84e785802",
+     "transactionIndex": "0x6",
+     "blockHash": "0x2bbb2ed8fb62cacfb66c7d00cdf9e88bd23456337de2f0486c7e86c4ac7d542d",
+     "blockTimestamp": "0x0",
+     "logIndex": "0x1d",
+     "removed": false
+    }
+   ],
+   "chunks": 12,
+   "chunk_blocks": 5000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x61c7c9ea51a7a535d807692e14c0b9c84bcf52ff",
+     "fromBlock": "0x1fdd54a5",
+     "toBlock": "0x1fde473d"
+    }
+   ],
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x3f",
+     "transactionIndex": "0x18",
+     "transactionHash": "0xb506b9b33ea461332185dd9ae7b73dfe4eee4ef89ba6e03075ee23812b0aeac7",
+     "blockHash": "0x22078bd432f6af9a6278c41e290275e629e431493012990eb7cabc26a4f6d86d",
+     "blockNumber": "0x1fdde10f",
+     "address": "0x61c7c9ea51a7a535d807692e14c0b9c84bcf52ff",
+     "data": "0x0000000000000000000000000000000000000000000000003faa164d33d6e573000000000000000000000000000000000000000000000000000aa87bee538000",
+     "topics": [
+      "0xf3fa0eaee8f258c23b013654df25d1527f98a5c7ccd5e951dd77caca400ef972",
+      "0x0000000000000000000000004bba6ee787697cb84aa6d264e916a2febdf42f3b",
+      "0x00000000000000000000000080b68a09aa0bf36bcc7aa731f046f866d942fe5a"
+     ]
+    }
+   ],
+   "chunks": 13,
+   "chunk_blocks": 5000
+  }
+ ]
+}
