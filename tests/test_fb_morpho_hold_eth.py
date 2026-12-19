@@ -312,8 +312,17 @@ def test_dust_and_api_down(monkeypatch):
     ch = FakeChain()
     ch.borrowed, ch.collateral = 300_000, 16 * 10 ** 13     # 借入 0.3 ドル・担保 0.32 ドル → 見込み 0.013 ドル：塵
     _patch(monkeypatch, ch)
+    monkeypatch.setattr(u, "WATCH_MIN_USD", 0.0)
     r = u.step({})
     assert r["fail_kind"] == {"dust_skipped": 1} and r["opportunities"] == 0
+    # 12-19 13:40：借入が WATCH_MIN_USD（1 ドル）未満の借り手は見張りに入れない（オンチェーンの読みもしない）
+    monkeypatch.undo()
+    ch1 = FakeChain()
+    ch1.borrowed, ch1.collateral = 300_000, 16 * 10 ** 13
+    _patch(monkeypatch, ch1)
+    r = u.step({})
+    assert r["watching"] == 0 and r["watch_dropped_small"] == 1 and r["fail_kind"] == {"no_opportunity": 1}
+    assert "eth_call" not in ch1.methods
     ch2 = FakeChain()
     ch2.api_down = True
     _patch(monkeypatch, ch2)
@@ -459,3 +468,22 @@ def test_rpc_retries_once_on_connection_reset(monkeypatch):
         return R()
     monkeypatch.setattr(u.SESSION, "post", post)
     assert u.rpc("eth_blockNumber", []) == "0x10" and n["c"] == 2
+
+
+def test_sim_budget_starts_after_reading(monkeypatch):
+    """12-19 13:40：読み（API・ログ・multicall）に STEP_BUDGET_SEC を超える時間がかかっても、1 件目は必ず試算する。
+    （前は step の始めから数えていて、Ethereum では読みだけで 59 秒 → 12 回とも試算 0 件だった）"""
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    clock = {"t": 1_000_000.0}
+    slow = ch.rpc
+
+    def rpc(method, params, timeout=20):
+        clock["t"] += 30.0          # 中継の 1 呼び出しが 30 秒かかる（読みだけで上限 40 秒を超える）
+        return slow(method, params, timeout)
+
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u.time, "time", lambda: clock["t"])
+    r = u.step({})
+    assert r["read_sec"] > u.STEP_BUDGET_SEC
+    assert r["opportunities"] == 1 and len(ch.sim_calls) >= 1 and "budget_cut" not in r

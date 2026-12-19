@@ -352,3 +352,33 @@ def test_rpc_retries_once_on_connection_reset(monkeypatch):
         return R()
     monkeypatch.setattr(u.SESSION, "post", post)
     assert u.rpc("eth_blockNumber", []) == "0x10" and n["c"] == 2
+
+
+def test_log_range_refused_shrinks_chunk_and_catches_up(monkeypatch):
+    """12-19 13:45：eth_getLogs の幅が 100 ブロックまでの提供元（logs_range_too_large）に当たっても、幅を狭めて他人の清算を読める。
+    前は幅 10000 のまま毎回断られていた（成績表の rpc_range）。"""
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    widths = []
+    inner = ch.rpc
+
+    def rpc(method, params, timeout=20):
+        if method == "eth_getLogs":
+            w = int(params[0]["toBlock"], 16) - int(params[0]["fromBlock"], 16) + 1
+            widths.append(w)
+            if w > 100:
+                raise u.RpcError({"code": -32602, "message": "logs_range_too_large; see https://example.invalid"})
+            return []
+        return inner(method, params, timeout)
+
+    monkeypatch.setattr(u, "rpc", rpc)
+    st = {}
+    kinds = []
+    for _ in range(6):
+        r = u.step(st)
+        kinds.append(r["fail_kind"].get("rpc_range", 0))
+    assert kinds[:4] == [1, 1, 1, 1] and kinds[4:] == [0, 0]      # 10000 → 2500 → 625 → 156 → 100
+    assert st["log_chunk"] == u.LOG_CHUNK_MIN == 100 and widths[-1] <= 100
+    tip = ch.head - u.LOG_LAG
+    assert st["fwd"] == tip + 1                                   # 先頭まで追いついた
+    assert r["log_chunk"] == 100 and r["log_skipped"] == st["log_skipped"] > 0

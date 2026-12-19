@@ -64,7 +64,9 @@ MAX_CANDIDATES = 8
 MC_CHUNK = 150
 LOG_LAG = 2
 FWD_CHUNKS = 5
-STEP_BUDGET_SEC = 40
+STEP_BUDGET_SEC = 40      # 試算に使う時間の上限（12-19 13:40 から：読み終わってから数える。前は step の始めから数えていて、
+                          # Ethereum の中継は 1 呼び出し約 5 秒・見張り 2000 件の読みで 59 秒かかり、12 回とも 1 件も試算できなかった）
+WATCH_MIN_USD = 1.0       # 借入がこれ未満（清算報酬は最大でも 15% ＝ 0.15 ドル）の借り手は見張りに入れない（読む量を減らす）
 SKIP_FAIL_SEC = 900
 GAS_FALLBACK = 250_000
 SIM_GAS = 3_000_000      # 試算 1 回のガス上限（無いと中継に断られて revert_no_data に化ける）
@@ -311,7 +313,7 @@ def refresh_watch(state):
         items += got
         if len(got) < 1000:
             break
-    w = {}
+    w, dropped = {}, 0
     for it in items:
         m = it.get("market") or {}
         la, ca = m.get("loanAsset") or {}, m.get("collateralAsset") or {}
@@ -322,9 +324,13 @@ def refresh_watch(state):
         bamt = float(stt.get("borrowAssets") or 0) / 10 ** ldec
         if bamt <= 0:
             continue
+        if float(stt.get("borrowAssetsUsd") or 0) < WATCH_MIN_USD:
+            dropped += 1
+            continue
         user, mid = it["user"]["address"].lower(), m["marketId"].lower()
         w[user + ":" + mid] = {"market": mid, "user": user, "ldec": ldec, "lpx": float(stt.get("borrowAssetsUsd") or 0) / bamt}
     state["watch"] = w
+    state["watch_dropped"] = dropped
     return w
 
 
@@ -446,7 +452,6 @@ def _try(c, mp, user, args, which, reverts):
 
 def _step(state, res):
     t0 = time.time()
-    deadline = t0 + STEP_BUDGET_SEC
     head = int(rpc("eth_blockNumber", []), 16)
     watched_before = set(state.get("watch", {}))
     try:
@@ -468,6 +473,8 @@ def _step(state, res):
     liq.sort(key=lambda p: -p["borrowed"] / 10 ** p["ldec"] * p["lpx"])
     todo = [p for p in liq if p["key"] not in skip][:MAX_CANDIDATES]
     cands, reverts, positive_now, big_usd, big_capital, big_atomic = [], {}, 0, 0.0, 0.0, 0.0
+    read_sec = time.time() - t0
+    deadline = time.time() + STEP_BUDGET_SEC      # 試算の時間は、読み終わったここから数える（必ず 1 件は試算する）
     for p in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1
@@ -548,7 +555,8 @@ def _step(state, res):
         fail(res, "no_opportunity")
     by = state.get("liquidators", {})
     res.update({
-        "head": head, "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
+        "head": head, "watching": len(watch), "watch_dropped_small": state.get("watch_dropped", 0),
+        "read_sec": round(read_sec, 2), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
         "capital_usd": CAPITAL_USD, "mark": "atomic_sell（12-18 17:20 から：同じ取引の中で担保を全部売った額 − 返済 − ガス代。持つ前提の評価益は hold_usd に観測だけ）",
         "full_hold_usd_now": round(big_usd, 4), "full_capital_usd_now": round(big_capital, 2),
         "full_atomic_usd_now": round(big_atomic, 4),

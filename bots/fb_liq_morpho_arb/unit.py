@@ -54,6 +54,7 @@ MIDS = (WNATIVE, USDC)    # 2 段のルートで挟む通貨
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 L1_FEE_USD = 0.01
 LOG_CHUNK = 10000
+LOG_CHUNK_MIN = 100       # 中継の提供元でいちばん狭い幅（logs_range_too_large の上限）
 FWD_START = 20000
 
 WATCH_HF = 1.02
@@ -384,16 +385,26 @@ def scan(state, head, res):
     tip = max(0, head - LOG_LAG)
     if "fwd" not in state:
         state["fwd"] = max(0, tip - FWD_START)
+    # 12-19 13:45：Arbitrum の中継には eth_getLogs の幅が 100 ブロックまでの提供元がある（logs_range_too_large。RPC の答え
+    # fb-20261219-1255-silo1-arb-dryrun で確認）。幅 10000 のままだと毎回断られて他人の清算を読めない（rpc_range）。
+    # 断られたら幅を 1/4 にして覚え（下限 LOG_CHUNK_MIN）、その幅では追いつけない古い分は読み飛ばす（飛ばした数を log_skipped に出す）。
+    chunk = max(LOG_CHUNK_MIN, min(LOG_CHUNK, int(state.get("log_chunk") or LOG_CHUNK)))
+    if tip - state["fwd"] > chunk * FWD_CHUNKS * 4:
+        state["log_skipped"] = state.get("log_skipped", 0) + (tip - chunk * FWD_CHUNKS) - state["fwd"]
+        state["fwd"] = tip - chunk * FWD_CHUNKS
     fresh = []
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
-        to = min(frm + LOG_CHUNK - 1, tip)
+        to = min(frm + chunk - 1, tip)
         if frm > to:
             break
         try:
             logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": MORPHO, "topics": [T_LIQ]}], 30) or []
         except Exception as e:  # noqa: BLE001
-            fail(res, rpc_kind(e), "logs:" + str(e)[:120])
+            kind = rpc_kind(e)
+            fail(res, kind, "logs:" + str(e)[:120])
+            if kind == "rpc_range" and chunk > LOG_CHUNK_MIN:
+                state["log_chunk"] = max(LOG_CHUNK_MIN, chunk // 4)
             break
         fresh += parse_liqs(logs)
         state["fwd"] = to + 1
@@ -552,7 +563,8 @@ def _step(state, res):
         fail(res, "no_opportunity")
     by = state.get("liquidators", {})
     res.update({
-        "head": head, "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
+        "head": head, "log_chunk": state.get("log_chunk", LOG_CHUNK), "log_skipped": state.get("log_skipped", 0),
+        "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
         "mark": "callback_atomic（元手なし。本番の liq_morpho_base と同じ契約のコードで、清算 → プールで売る → 返す の 1 取引を eth_call。利益は借入の資産の増分）",
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
