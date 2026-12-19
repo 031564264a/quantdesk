@@ -1,0 +1,10 @@
+{
+ "id": "pc-20261220-0600-base-trigger",
+ "by": "researcher",
+ "why": "Base の清算 0x0cd1c102…（ブロック 72,250,601、idx 2、優先手数料 15 gwei）のきっかけの値段の更新が何ブロック前か（同じ・1 つ前のブロックには Chainlink の更新が無かった）。前の 50 ブロック（10 秒）の AnswerUpdated・NewTransmission と、同じブロックの他人の清算の取引",
+ "chain": "base",
+ "calls": [
+  {"method": "eth_getLogs", "params": [{"fromBlock": "0x44e74b7", "toBlock": "0x44e74e9", "topics": [["0x0559884fd3a460db3073b7fc896cc77986f16e378210ded43186175bf646fc5f", "0xc797025feeeaf2cd924c99e9205acb8ec04d5cad21c41ce637a38fb6dee6016a"]]}]},
+  {"method": "eth_getLogs", "params": [{"fromBlock": "0x44e74e4", "toBlock": "0x44e74ee", "address": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5", "topics": ["0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"]}]}
+ ]
+}
