@@ -1,7 +1,7 @@
-# scroll 0xaccb588d5eaac2eddc0c36970dce879d2af5c248（scout: ds_scout_dex_swap_newchains、2026-12-20 02:02 JST 更新）
+# scroll 0xaccb588d5eaac2eddc0c36970dce879d2af5c248（scout: ds_scout_bridged_lag_scroll、2026-12-20 06:15 JST 更新）
 
-- 手口：multi-hop DEX swap（Swap ログ 3 件の tx）。利益＝tx.from のネイティブ残高増分＋ERC20 Transfer 純増×価格−実測ガス（呼び出し先 None）
-- 直近24時間：1 回、推定利益 0.01102 ドル、平均ガス代 0.000128 ドル
+- 手口：bridged-asset-lag scout: 0x0 mint（ブリッジ資産）を含む Swap tx の送信者。送信者の全 ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス（L2、L1 データ手数料は未計上）。selector 0x01000000（呼び出し先 0x6c03890d88c9f35e08db454a0131bfb0073ec250）
+- 直近24時間：144.0 回、推定利益 0.6302 ドル、平均ガス代 0.000117 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xc592e523621ffa951659e5c180b3342c1c5892317212911eab1a0d121857d999
-- 出典：scout 単位 ds_scout_dex_swap_newchains の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xedf9ae329004d82a5dd7857d324c9827ef7e851d1c449f1bcd7df8292df85c02
+- 出典：scout 単位 ds_scout_bridged_lag_scroll の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
