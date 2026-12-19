@@ -140,3 +140,25 @@ def test_small_requests_are_answered_first(tmp_path):
     m = importlib.util.module_from_spec(sp)
     sp.loader.exec_module(m)
     assert [r["id"] for r in m.load_requests(tmp_path)] == ["z-small", "a-big"]
+
+
+def test_get_logs_resplits_on_provider_max(tmp_path):
+    """12-19 P92：提供元が logs_range_too_large（max 100）で断れば、100 ブロックずつに分け直して読む"""
+    seen = []
+
+    def post(url, body):
+        f = body["params"][0]
+        lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
+        seen.append((lo, hi))
+        if hi - lo + 1 > 100:
+            return {"error": {"code": -32602, "message": "logs_range_too_large",
+                              "data": {"reason": "logs_range_too_large", "max": 100}}}
+        return {"result": [{"blockNumber": hex(lo)}]}
+    write_req(tmp_path, "s.json", {"id": "small-max", "chain": "base",
+                                   "calls": [{"method": "eth_getLogs", "params": [{"address": B, "fromBlock": hex(1), "toBlock": hex(250)}]},
+                                             {"method": "eth_getLogs", "params": [{"address": B, "fromBlock": hex(1), "toBlock": hex(7000)}]}]})
+    rr.step(tmp_path, post=post)
+    ans = json.loads((tmp_path / "data" / "rpc_answers" / "small-max.json").read_text(encoding="utf-8"))
+    c0, c1 = ans["calls"]
+    assert "error" not in c0 and len(c0["result"]) == 3 and c0["chunk_blocks"] == 100
+    assert "error" not in c1 and len(c1["result"]) == 70 and c1["chunks"] == 71  # 1 回断られて 70 回

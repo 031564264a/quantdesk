@@ -139,26 +139,54 @@ LOG_CHUNK = 5000      # 12-18 15:40：10 万ブロックの eth_getLogs が、�
 MAX_LOG_CHUNKS = 60   # 1 つの呼び出しを分ける上限（30 万ブロック）
 
 
+MAX_LOG_CALLS = 300   # 12-19 meta（P92）：提供元の上限（例 Base の max 100）で細かく分け直すときの呼び出しの上限
+
+
+def _range_max(err):
+    """「範囲が広すぎる」エラーなら提供元の 1 回の上限ブロック数を返す（分からなければ None）。
+    12-19 P92：Base の research レーンは {"reason": "logs_range_too_large", "max": 100} で断る。"""
+    if not isinstance(err, dict):
+        return None
+    d = err.get("data") if isinstance(err.get("data"), dict) else {}
+    if "range" not in str(d.get("reason", "")) + str(err.get("message", "")):
+        return None
+    try:
+        m = int(d.get("max"))
+    except Exception:  # noqa: BLE001
+        return None
+    return m if m > 0 else None
+
+
 def get_logs_split(rpc, params):
-    """eth_getLogs の範囲が LOG_CHUNK より広ければ分けて読み、つなげて返す（chunks に分けた数）。"""
+    """eth_getLogs の範囲が LOG_CHUNK より広ければ分けて読み、つなげて返す（chunks に分けた数）。
+    提供元が「範囲が広すぎる（max N）」で断れば、その区切りから N ブロックずつに分け直す（P92）。"""
     try:
         f = dict(params[0])
         lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
     except Exception:  # noqa: BLE001  （"latest" など。そのまま 1 回で読む）
         return rpc("eth_getLogs", params)
     if hi - lo + 1 <= LOG_CHUNK:
-        return rpc("eth_getLogs", params)
-    out, n = [], 0
-    for a in range(lo, hi + 1, LOG_CHUNK):
-        if n >= MAX_LOG_CHUNKS:
-            return {"result": out, "chunks": n, "partial_to_block": hex(a - 1),
-                    "note": f"範囲が広すぎるので {n} 回（{n * LOG_CHUNK} ブロック）で打ち切った。範囲を分けて別の id で出し直す"}
-        r = rpc("eth_getLogs", [{**f, "fromBlock": hex(a), "toBlock": hex(min(hi, a + LOG_CHUNK - 1))}])
+        r = rpc("eth_getLogs", params)
+        if "error" not in r or not _range_max(r["error"]):
+            return r
+    out, n, step, a = [], 0, LOG_CHUNK, lo
+    while a <= hi:
+        if a - lo >= MAX_LOG_CHUNKS * LOG_CHUNK or n >= MAX_LOG_CALLS:
+            return {"result": out, "chunks": n, "chunk_blocks": step, "partial_to_block": hex(a - 1),
+                    "note": f"範囲が広すぎるので {n} 回（{a - lo} ブロック）で打ち切った。範囲を分けて別の id で出し直す"}
+        b = min(hi, a + step - 1)
+        r = rpc("eth_getLogs", [{**f, "fromBlock": hex(a), "toBlock": hex(b)}])
         n += 1
         if "error" in r:
-            return {"error": r["error"], "result_so_far": out, "chunks": n, "failed_from_block": hex(a)}
+            m = _range_max(r["error"])
+            if m and m < step:
+                step = m  # 同じ区切りを細かく読み直す
+                continue
+            return {"error": r["error"], "result_so_far": out, "chunks": n, "chunk_blocks": step,
+                    "failed_from_block": hex(a)}
         out += r.get("result") or []
-    return {"result": out, "chunks": n}
+        a = b + 1
+    return {"result": out, "chunks": n, "chunk_blocks": step}
 
 
 RELAY_DOWN_MARKS = ("Connection refused", "Connection reset", "RemoteDisconnected", "Errno 111", "Errno 104")

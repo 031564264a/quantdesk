@@ -136,17 +136,17 @@ DeepSeek が初めて promote を出した（Base の Beefy harvest、放置の�
 
 ## 2026-12-14 15:20 あいかわさんの発言を元に改善を繰り返す（オーナー指示）
 改善ループは毎回、下の「あいかわ原則」と今の quantdesk を数字で比べ、いちばん差の大きい1つを直す（notes/problems.md に行を足して回す）。
-| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-19 14:20 meta） |
+| 原則（notes/sources/aikawa-hibiki.md） | quantdesk で測る数字 | 今（12-19 17:50 meta） |
 |---|---|---|
-| 約90チェーン・1日約1.8億取引を機械的に見る | tx_skim の txs_24h・chains・coverage（12-18 から） | （12-19 14:20 meta）81 チェーン・txs_24h 675 万（12:30 は 652 万、あいかわさんの約 3.7%）・coverage 0.068 |
+| 約90チェーン・1日約1.8億取引を機械的に見る | tx_skim の txs_24h・chains・coverage（12-18 から） | （12-19 17:50 meta）81 チェーン・txs_24h 768 万（14:20 は 675 万、あいかわさんの約 4.3%）・coverage 0.07 |
 | 稼いでいるウォレットのうち確認できるのは約3% → 候補の母数を増やす | notes/earners の数、plausible の数 | （17:50）notes/earners 3,294 本（+161）、verify の最新回 checked 6・plausible 3・remaining 150（前 54：入口が増えたのに確かめが直列で追いつかない → 並列にした P81）。（16:50）notes/earners 3,133 本（+186、earn/harvest）、verify の最新回 checked 7・plausible 3・remaining 54（前 0：流し見の再開で流れが戻った）。（15:50）notes/earners 2,947 本、verify 累計は変わらず（最新回 checked 0・remaining 0）。新しい稼ぎ手が入ってこないのは u_scout_tx_earners が止まっているため（P73）。（14:40）verify 累計 plausible 635／2,881（最新回 checked 0）。以前：verify 累計 plausible 635／2,879（最新回 checked 0）。follow 136 人・rows 4,621（05:30、04:20 から +0） |
-| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-19 14:20）verify 累計 3,810 人（plausible 1,323、12:30 は 3,784・1,299）・残り 0・follow 148 人・rows 4,918（+97） |
+| 漏斗：機械的チェック → LLM で全体把握 → 有望なものを深掘り | u_earner_follow の rows_total・稼ぎ手ごとの取引数 | （12-19 17:50）verify 累計 3,892 人（plausible 1,386、14:20 は 3,810・1,323）・残り 0・follow 150 人・rows 5,070（+152）・new_rows 0 |
 | 大口の清算・裁定は勝てない → 小口の一時的なエッジ | 新しい単位のうち清算・裁定以外の割合 | 本番の送信 1 件（morpho_hold_base、15:15、返済 3.0→担保評価 3.13 ドル・未換金）。その後 候補 1,859・プラス 16（05:30）、not_sellable 80・元手不足 15 |
 | 少額を広く→数十ドルを狙える数個へ。RPC を食いリターンの少ない bot は止める | 単位ごとの RPC 回数（relay_stats の callers）と推定純益 | 12-18 05:30：live の断り 971（live:polygon 815、liq_flash_l2 の live 呼び出し 21,155 の約 4%）→ publicnode を live レーンに足した（P65）。21:30：P61 の数え直しのあと live の本当の断りは 3（arbitrum のみ、空振りは別に 383）。paper の断り 94 のうち hyperevm 85（提供元 1 つ・rps 1）→ 提供元を 1 つ足した（P62）。03:20：sei を最も食う fb_hold_comp2_sei（2,736 回・プラス 0）を止めた（P64）。 |
 | 「取れなかった記録」で重複探索を防ぐ | notes の「取れない」記録、DISABLED の理由 | cx_ の DISABLED 5→6（11:20 cx_fantom_thin_recovery：まねる元が価格付き 26 件で −136 ドル）。builder が今の no_edge を根拠に作るのを拒むようにした（P33） |
 | 指標は「100万トークンあたりの収益」 | 作り手ごとの作成数・合格数・promote 数・トークン | 未集計。ラベル付け（P44）のあとラベル別の歩留まりで測る |
 | 法的リスク（予測市場・賭博・ミキサー・制裁）を触らない | 「触らないコントラクト」一覧 | CLAUDE.md の3のみ（一覧は未作成） |
-| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | （12-19 14:20）変わらず（送信 1・利益 0.13・損失 0.03）。liq_flash_l2 は Polygon 2,955・Arbitrum 3,707 すべて試算リバート（P36b）。optimism・ink・scroll は中継が通り（P85）、KMS のアドレスへの入金待ち（deposit_needed） |
+| 1体あたりの原資は多くて約300ドル、最初は少額で本番 | 本番の数 | （12-19 17:50）変わらず（送信 1・利益 0.13・損失 0.03。liq_flash_l2 は Polygon 2,963・Arbitrum 3,711 すべて試算リバート、optimism・ink・scroll は入金待ち）。（14:20）liq_flash_l2 は Polygon 2,955・Arbitrum 3,707 すべて試算リバート（P36b）。optimism・ink・scroll は中継が通り（P85）、KMS のアドレスへの入金待ち（deposit_needed） |
 
 ## 有料 RPC（15:20 時点の判断：まだ契約しない）
 - 契約の条件（どれか1つを数字で満たしたら、改善ループがオーナーに提案する）：
