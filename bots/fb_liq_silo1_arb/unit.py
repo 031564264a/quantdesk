@@ -181,6 +181,10 @@ def word_int(b, i=0):
 
 def rpc_kind(e):
     m = str(e).lower()
+    if "state_window" in m:
+        # 12-19 17:50 judge：中継の Arbitrum の提供元の一つ（code -32011 state_window）は古いブロックの logs を出さない。
+        # さかのぼりで断られ rpc_denied に数えていた（runs 274・errors 301）。単位の誤りではなく提供元の窓なので errors に数えない。
+        return "provider_window"
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
     if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m) or "limit" in m:

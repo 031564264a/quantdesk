@@ -512,3 +512,13 @@ def test_two_hop_sale_pendle_weth_usdce(monkeypatch):
     users, liqs = u.parse_logs(logs)
     assert users == [] and liqs == [{"block": 533872251, "tx": u.EVIDENCE_TX, "asset": pendle, "user": u.SEED_USERS[0],
                                      "shares": 0, "seized": 286209304716520553815}]
+
+
+def test_state_window_is_provider_window_not_error():
+    # 12-19 17:50 judge：中継の Arbitrum の提供元の state_window（-32011）は errors に数えない
+    win = u.RpcError({"code": -32011, "message": "state_window; see provider docs", "data": {}})
+    assert u.rpc_kind(win) == "provider_window"
+    res = {"fail_kind": {}, "errors": 0}
+    u.fail(res, u.rpc_kind(win), "logs_back:x")
+    assert res["errors"] == 0 and res["fail_kind"] == {"provider_window": 1}
+    assert u.rpc_kind(u.RpcError({"message": "query exceeds max block range 100"})) == "rpc_range"
