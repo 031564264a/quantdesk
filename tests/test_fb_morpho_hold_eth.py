@@ -505,3 +505,31 @@ def test_unsellable_collateral_is_skipped_for_hours(monkeypatch):
     clock["t"] += u.SKIP_LONG_SEC["not_sellable"]      # 6 時間たったら試算し直す
     r = u.step(st)
     assert r["opportunities"] == 1 and r["fail_kind"].get("not_sellable") == 1
+
+
+def test_watch_reads_up_to_six_pages_and_caches(monkeypatch):
+    """12-19 13:55：API の名簿は 6 ページまで読む（前は 2 ページで Ethereum は上限 2000 件に当たっていた）。180 秒は読み直さない。"""
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    pages = []
+
+    def api(query, variables):
+        pages.append(query)
+        n = len(pages)
+        item = ch.api(query, variables)["marketPositions"]["items"][0]
+        dust = dict(item, state={"borrowAssets": "100", "borrowAssetsUsd": 0.0001, "collateralUsd": 1.0})
+        return {"marketPositions": {"items": [dust] * 1000 if n < 4 else [item]}}     # 3 ページは塵で満杯、4 ページ目に本物
+
+    monkeypatch.setattr(u, "api", api)
+    clock = {"t": 3_000_000.0}
+    monkeypatch.setattr(u.time, "time", lambda: clock["t"])
+    st = {}
+    r = u.step(st)
+    assert len(pages) == 4 and "skip:3000" in pages[3] and "skip:" not in pages[0]
+    assert r["watching"] == 1 and r["watch_dropped_small"] == 3000 and r["watch_truncated"] == 0 and r["opportunities"] == 1
+    clock["t"] += 60
+    u.step(st)
+    assert len(pages) == 4                      # 180 秒たつまで API は読み直さない
+    clock["t"] += u.WATCH_TTL_SEC
+    u.step(st)
+    assert len(pages) == 5                      # 読み直した（にせの API は 5 回目から 1 件だけ返す）

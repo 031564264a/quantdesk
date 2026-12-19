@@ -58,7 +58,9 @@ FWD_START = 300           # 起動時にさかのぼる幅（12 秒 × 300 ＝ 1
 
 CAPITAL_USD = 10.0        # 元手の上限（live/limits.yaml の全体の上限と同じ額。これを超える返済は est_net_usd に入れない）
 WATCH_HF = 1.02
-WATCH_PAGES = 2
+WATCH_PAGES = 6           # 12-19 13:55：前は 2 ページ（2000 件）で、Ethereum は上限に当たっていた（watching 2000）。API の並びは BorrowShares の大きい順で、
+                          # 持分は 18 桁の通貨のほうが桁が大きいので、6 桁の通貨（USDC・USDT）を借りた借り手が後ろに回って切られる。6 ページまで読む
+WATCH_TTL_SEC = 180       # API の名簿を読み直す間隔（6 ページを毎回は読まない。清算できるかはオンチェーンで毎回読む）
 MIN_POTENTIAL_USD = 0.02  # 清算報酬の見込み（返済できる額 ×（倍率 − 1））がこれ未満は塵として試算しない
 MAX_CANDIDATES = 8
 MC_CHUNK = 150
@@ -309,7 +311,10 @@ def native_price(state, now):
 
 def refresh_watch(state):
     """API から healthFactor ≤ WATCH_HF の借り手。→ {user:market: {...}}"""
-    items = []
+    now = time.time()
+    if state.get("watch") is not None and now - state.get("watch_t", 0) < WATCH_TTL_SEC:
+        return state["watch"]
+    items, got = [], []
     for page in range(WATCH_PAGES):
         q = Q if page == 0 else Q.replace("marketPositions(first:1000,", f"marketPositions(first:1000, skip:{page * 1000},")
         got = (api(q, {"c": [CHAIN_ID]}).get("marketPositions") or {}).get("items", [])
@@ -333,7 +338,9 @@ def refresh_watch(state):
         user, mid = it["user"]["address"].lower(), m["marketId"].lower()
         w[user + ":" + mid] = {"market": mid, "user": user, "ldec": ldec, "lpx": float(stt.get("borrowAssetsUsd") or 0) / bamt}
     state["watch"] = w
+    state["watch_t"] = now
     state["watch_dropped"] = dropped
+    state["watch_truncated"] = 1 if len(got) >= 1000 else 0      # 最後のページまで満杯 ＝ まだ続きがある（読み切れていない）
     return w
 
 
@@ -558,7 +565,7 @@ def _step(state, res):
         fail(res, "no_opportunity")
     by = state.get("liquidators", {})
     res.update({
-        "head": head, "watching": len(watch), "watch_dropped_small": state.get("watch_dropped", 0),
+        "head": head, "watching": len(watch), "watch_dropped_small": state.get("watch_dropped", 0), "watch_truncated": state.get("watch_truncated", 0),
         "read_sec": round(read_sec, 2), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
         "capital_usd": CAPITAL_USD, "mark": "atomic_sell（12-18 17:20 から：同じ取引の中で担保を全部売った額 − 返済 − ガス代。持つ前提の評価益は hold_usd に観測だけ）",
         "full_hold_usd_now": round(big_usd, 4), "full_capital_usd_now": round(big_capital, 2),

@@ -52,3 +52,14 @@
 - 直し：dust_skipped・model_only・not_sellable は 6 時間、sell_short は 2 時間飛ばす（前の回に fb_liq_morpho_arb に入れたのと同じ）。sim_negative・sim_revert_protocol は 15 分のまま。清算できる状態でなくなれば飛ばしは消える。
 - 比べる指標：not_sellable・dust_skipped の回数の増え方（1 時間あたり）、プラスの件数（fb_morpho_hold_base 9・fb_morpho_hold_arb 8 から増えるか）、skipped_positions（liquidatable に近づく）。
 - RPC の依頼（答え待ち）：fb-20261219-1355-morpho-arb-coll-66cf（Arbitrum の担保 0x66cfbd79 が何か）、fb-20261219-1355-morpho-base-coll-8976（Base の 0x8976b35b がにせの市場か）。
+
+## 7. 追記 13:55：fb_morpho_hold_eth の名簿を 6 ページまで（直した）／5 の書き方の訂正
+- 仮説：Ethereum は名簿が上限（2 ページ ＝ 2000 件）に当たっていて、借入の小さく見える借り手が切られている。
+- 測定（成績表）：watching 2000（ちょうど上限）。API の並びは BorrowShares の大きい順。持分の桁は借入の通貨の桁で決まる（18 桁の通貨は 6 桁の通貨より 12 桁大きい）ので、
+  USDC・USDT を借りた借り手は 18 桁の通貨の塵より後ろに並ぶ。切られた件数そのものは未確認（次の回に watch_truncated と watching で見る）。
+- 直し：6 ページまで読む（1 ドル未満は 1 で落とすのでオンチェーンの読みは増えにくい）。API の名簿は 180 秒ごとに読み直す（清算できるかは毎回オンチェーンで読む）。
+  最後のページまで満杯なら watch_truncated 1（まだ続きがある）。
+- 比べる指標：watching（2000 → 1 ドル以上だけの数）、watch_dropped_small、watch_truncated（0 なら読み切れた）、opportunities。
+- 5 の訂正：「1 回に 1 件しか試算できていない」は candidates の件数から言ったが、塵は candidates に入らない。13:32 版 → 13:46 版（13 回分）の増え方で数え直すと、
+  fb_morpho_hold_arb は 13 回で 試算 12 件＋塵 29 件（1 回 約 3 件、上限 8 件）、fb_morpho_hold_base は 13 回で 試算 12 件（1 回 約 1 件、上限 8 件）。
+  どちらも上限の 8 件には届いていない、が正しい。
