@@ -5,3 +5,5 @@
 - 流し見：7 日 19 回・推定 +1,677 ドル。
 - 証拠 0xff6ec5e908520a94f4325997d91205f6dc04b711aff9bdd7d2f343b437d81177：rBIFI の WETH 報酬を BIFI に替えて積み直す。呼び手の手数料 +0.04 ドル − ガス 0.04 ドル ≈ 0。
 - 判定：**まねない**（harvest の呼び手料はガスと同じ。流し見の推定は金庫内の動きを数えた誤り）
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/ethereum-0x00ae3b7e.md](../earners/ethereum-0x00ae3b7e.md)（整理役 12-19）

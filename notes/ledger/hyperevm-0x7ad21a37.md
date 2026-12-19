@@ -4,3 +4,5 @@
 
 - 流し見：7 日 85 回・推定 +81 ドル。
 - 判定：**まねない**（同上・受領書は未読）
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/hyperevm-0x7ad21a37.md](../earners/hyperevm-0x7ad21a37.md)（整理役 12-19）

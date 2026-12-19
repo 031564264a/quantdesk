@@ -4,3 +4,5 @@
 
 - 流し見：0xc013f79b0472ade12d927674d72e9613c1b6b55b → 0x29be31e7ef434a74d69da1cb6b51ad65c83e9a7b。40 取引・推定 32.98 ドル。同じ契約を Base で 6 人・BSC で 7 人が呼ぶ。
 - 判定：**まねない**（公開の契約の利用者とみる・推測）。
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/base-0xc013f79b.md](../earners/base-0xc013f79b.md)（整理役 12-19）

@@ -1,0 +1,73 @@
+{
+ "id": "liveops-20261219-1325-moonwell-liqfailed3-retry",
+ "chain": "base",
+ "by": "live-ops",
+ "asked": "（出し直し：前の id は中継の再起動中で 5 呼び出しとも Connection refused）ai_live が fb_liq_moonwell_base の依頼（借り手 0x9848…、返済 0x10ca36、mDebt 0xedc817・mColl 0x628ff6）を LiquidateFailed(3)=COMPTROLLER_REJECTION で見送り。liquidateBorrowAllowed の戻り値（3=INSUFFICIENT_SHORTFALL か 17=TOO_MUCH_REPAY か）・getAccountLiquidity・borrowBalanceStored・停止フラグ・closeFactor で理由を特定する",
+ "answered_at": "2026-12-19 13:30:27 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xfBb21d0380beE3312B33c4353c8936a0F13EF26C",
+     "data": "0x5fc7e71e000000000000000000000000edc817a28e8b93b03976fbd4a3ddbc9f7d176c22000000000000000000000000628ff693426583d9a7fb391e54366292f509d4570000000000000000000000000000000000000000000000000000000000000001000000000000000000000000984898646e18b522a25fd81bc953e972eaf84fd3000000000000000000000000000000000000000000000000000000000010ca36"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000003",
+   "ms": 3633.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xfBb21d0380beE3312B33c4353c8936a0F13EF26C",
+     "data": "0x5ec88c79000000000000000000000000984898646e18b522a25fd81bc953e972eaf84fd3"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001945447e321878420000000000000000000000000000000000000000000000000000000000000000",
+   "ms": 4569.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
+     "data": "0x95dd9193000000000000000000000000984898646e18b522a25fd81bc953e972eaf84fd3"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000a84427",
+   "ms": 3800.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xfBb21d0380beE3312B33c4353c8936a0F13EF26C",
+     "data": "0x8525eab6000000000000000000000000edc817a28e8b93b03976fbd4a3ddbc9f7d176c22"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted"
+   },
+   "ms": 4002.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xfBb21d0380beE3312B33c4353c8936a0F13EF26C",
+     "data": "0xe8755446"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000006f05b59d3b20000",
+   "ms": 4080.4
+  }
+ ]
+}

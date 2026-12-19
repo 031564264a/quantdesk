@@ -10,3 +10,5 @@
 ## RPC で確かめた（12-18 15:50 JST、Opus 定期の偵察・PC。wiki status/rpc_answers/scout-20261218-1520-ethereum、答え 2026-12-18 15:33:33 JST）
 - 測った：tx 0xfd7d842fee3c27a03a7fd57883c1e6d16ebfda6a4ac95a1bfe2f170e10e876d7（ブロック 26654141、呼び先 0x1a6a47f4080eaa48ee66aaa8893c3ae9edd0553d、0x56242fad、ガス 26655750755168 wei）。トークンの出入り：0x1a6a47f4：0xa0b86991 -581772300、0xc02aaa39 +402968004781113582
 - 判定：**まねない（受領書は片側の売買（払うトークンと受け取るトークンが別で、同じトークンに戻らない）＝在庫を持つ利用者・マーケットメイカーの売買。1 取引で閉じる輪ではなく、流し見の「稼ぎ」は値段の評価差）**
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/ethereum-0xeefc3ae6.md](../earners/ethereum-0xeefc3ae6.md)（整理役 12-19）

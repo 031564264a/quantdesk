@@ -5,3 +5,5 @@
 - 流し見：7 日 25 回・推定 +1,841 ドル。
 - 証拠 0xf6fe69284c97d225a0b86aee66a598e69972f8231aeaf08b05dc47e11f7214cb：QANX→WETH→USDC→USDT（V3 2 本＋Ekubo）。契約 +12.4 ドル（QANX の値付け次第）。
 - 判定：**まねない**（片側の売買・薄いトークン）
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/ethereum-0x4ade8715.md](../earners/ethereum-0x4ade8715.md)（整理役 12-19）

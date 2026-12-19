@@ -5,3 +5,5 @@
 - 流し見：7 日 45 回・推定 +187 ドル。
 - 証拠 0xf6d86115366a594945750598df223bc39185f8bf7c4fefcb56c44d75b15aebab：frxUSD 460.33 → WFRAX 1,383.49（同じプール 0xb4dA8dA1）。時価 +28.4 ドル。
 - 判定：**まねない**（片側・1 取引で閉じない）
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/fraxtal-0x581a9a11.md](../earners/fraxtal-0x581a9a11.md)（整理役 12-19）

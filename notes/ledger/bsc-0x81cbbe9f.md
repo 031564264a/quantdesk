@@ -6,3 +6,5 @@
 - 何をしているか：BSC の 0xf09bef60 を呼ぶ送り主（16:00 の回で 0xd3b9ed67 と同じ入口利用者の型）。
 - 換金：未確認（流し見の推定は片側の売買を利益と数える）。
 - 判定：**まねない（入口利用者の型。BSC は live/limits.yaml の max_gas_gwei に無い（資金の無いチェーン））**
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/bsc-0x81cbbe9f.md](../earners/bsc-0x81cbbe9f.md)（整理役 12-19）

@@ -4,3 +4,5 @@
 
 - 流し見：0xae2fc483… → 0x1f2f10d1…。29 取引・推定 1757 ドル。
 - 判定：**まねない**（Ethereum・推定のみ）。
+
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/ethereum-0xae2fc483.md](../earners/ethereum-0xae2fc483.md)（整理役 12-19）
