@@ -1,0 +1,88 @@
+{
+ "id": "scout-20261219-1740-optimism-c1738-shape",
+ "by": "scout",
+ "why": "optimism の 0xa04317e2（送り主 0x52c7ec77、4 回で USDC +209・WETH +0.030）・0x0eb119ef・0xc63f7583 は、どれも 0xc1738d90 から受け取っている。受領書の差し引きでは 0xc1738d90 に USDC と WETH の両方が増える取引があり（0x819c5f88…）、裁定ではなく自己資金の LP の出し入れ（Mint・Burn・Collect）の見込み。受領書 2 件のログと、0xc1738d90 の正体（コード・token0・token1・fee・liquidity）で確かめる",
+ "chain": "optimism",
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xde89c667eca62ef65da4ffb590a4bb6c8ccd29092ed7c716a0e5a3fa149dacce"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x819c5f887e0535cb4d1a2b85f97a3b9c86ce9d01600466c75c41e376f3106a99"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xc1738d90e2e26c35784a0d3e3d8a9f795074bca4",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xa04317e22faaff101eefe4d39786ace9a11e7535",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x0eb119ef72ba0c0d28812f81b3f258eea1df384a",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xf70da97812cb96acdf810712aa562db8dfa3dbef",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc1738d90e2e26c35784a0d3e3d8a9f795074bca4",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc1738d90e2e26c35784a0d3e3d8a9f795074bca4",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc1738d90e2e26c35784a0d3e3d8a9f795074bca4",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc1738d90e2e26c35784a0d3e3d8a9f795074bca4",
+     "data": "0x1a686502"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

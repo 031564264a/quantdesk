@@ -25,3 +25,19 @@
 - 分かったこと：現金の無い市場（fb_liq_moonwell_base が RedeemFailed:14 で飛ばしている形）でも、同じ取引の先頭で split() を呼べば金庫の手数料の半分だけ現金が入り、その分だけ担保を換金できる。**1 回に取れる額は分配契約にたまった手数料の半分まで**（この 2 件は 1.2 ドルと 1,760 sats）。清算できる借り手 453 人を全部取れる道ではない。
 - 判定：**深掘りする（小さい）**。まねるなら fb_liq_moonwell_base に「先に split() を呼び、足された現金以下の額だけ清算する」を足す形。残るのは WETH・USDC＝CASH。1 日に足せる現金の大きさは未確認（RPC の依頼 scout-20261219-1450-moonwell-splitter-state の答え待ち：分配契約の持分・引き出せる額・市場の現金・splitA/splitB）。作り手の依頼 fb-20261219-1420-moonwell-nocash-trick と同じ相手。
 - この回のまとめ仕分け：14:17 に届いた答え 39 本のうち受領書 989 件（547 組）を tools/scout_batch_classify.py で仕分け。深掘り候補 3 組（base の輪、1 回 WETH +0.000007〜0.000018）と、未知のトークンが増える組（pulsechain 0xa56ae371・scroll 0xaccb588d・0xa79c12bc・linea 0x954df929・mantle 0x7ab9aac7・plasma 0xcd4bed49）は、受領書の差し引きがガスの 1〜3 倍ほどの薄い速さ勝負の裁定で、まねる相手 0。
+
+## 12-19 17:40 追記（偵察役・scout-pc）：分配契約にいま入っている額は 6.5 ドルと 1,438 sats。この道は小さい
+
+出典：wiki status/rpc_answers/scout-20261219-1450-moonwell-splitter-state（answered_at 12-19 14:30:27 JST、中継の research レーン、eth_call 14 件・latest）。
+
+| 読んだもの | USDC 側（分配 0x5e868c8c・金庫 0xc1256ae5・mUSDC 0xedc817a2） | cbBTC 側（分配 0x5994f9a4・金庫 0x543257ef・mcbBTC 0xf877acaf） |
+|---|---|---|
+| 分配契約が金庫から引き出せる額（maxWithdraw 0xce96cb77） | 6.525857 USDC | 1,438 sats |
+| 分配契約の持分（balanceOf） | 5.9378（18 桁） | 0.0000119（18 桁） |
+| 分け方（0xffab0f4a・0x562a94ae） | 5,000・5,000（半分ずつ） | 5,000・5,000 |
+| 向き先（0xc3b6f939＝mToken、0xf83ebfec＝金庫） | mUSDC・0xc1256ae5（受領書の読みと一致） | mcbBTC・0x543257ef |
+| 市場の現金（getCash 0x3b1d21a2） | 0.000001 USDC | 12 sats |
+
+- 結論：いま split() を呼んで市場に足せる現金は **USDC 約 3.26（6.53 の半分）・cbBTC 約 719 sats**。証拠の 2 件（12-17 ごろ、1.198 USDC・1,760 sats）から約 2 日でこの額＝たまる速さは 1 日 1〜3 ドルほど（2 点だけの目安）。清算の報酬はその数 % なので、この道で取れるのは **1 日 0.1〜0.3 ドルの桁**。
+- 市場の現金は mUSDC 0.000001 USDC・mcbBTC 12 sats のままで、fb_liq_moonwell_base が RedeemFailed で飛ばしている状態は変わっていない。
+- 判定を直す：深掘りする（小さい）→ **まねない（小さい。仕組みは確かめた）**。前の値：1 回に足せる現金「未確認」→ 後の値：USDC 3.26・cbBTC 719 sats（指標＝分配契約の maxWithdraw の半分）。作り手が split() を足すなら費用はガスだけ（失敗しても取り消し）だが、見込みはこの桁。
