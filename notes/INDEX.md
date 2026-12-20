@@ -2,7 +2,7 @@
 
 作成：2026-12-20 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
 - 手で書いたノート 740 件（まねない 297・保留 132・（未記入） 93・paper 待ち 56・取れない 25・plausible 21・個人の利用者 15・値段待ち 9・深掘りする 7・ほか）。
-- scout の自動記録 4919 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+- scout の自動記録 4987 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
@@ -779,11 +779,11 @@
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1393 | 873 |
-| ethereum | 1034 | 935 |
-| base | 487 | 284 |
-| polygon | 348 | 217 |
-| arbitrum | 235 | 139 |
+| bsc | 1411 | 887 |
+| ethereum | 1049 | 949 |
+| base | 496 | 292 |
+| polygon | 366 | 235 |
+| arbitrum | 237 | 140 |
 | avalanche | 210 | 102 |
 | optimism | 140 | 110 |
 | gnosis | 93 | 30 |
@@ -791,12 +791,12 @@
 | sonic | 69 | 36 |
 | anubi | 66 | 51 |
 | unichain | 66 | 15 |
-| hyperevm | 63 | 49 |
-| linea | 54 | 36 |
-| scroll | 52 | 11 |
+| hyperevm | 64 | 50 |
+| linea | 57 | 39 |
+| scroll | 52 | 12 |
 | plasma | 41 | 1 |
-| fantom | 36 | 0 |
-| mantle | 34 | 21 |
+| fantom | 37 | 0 |
+| mantle | 35 | 22 |
 | ink | 33 | 10 |
 | celo | 31 | 14 |
 | okb | 23 | 2 |
@@ -812,7 +812,7 @@
 | tko-mainnet | 11 | 1 |
 | fraxtal | 10 | 10 |
 | flr | 10 | 8 |
-| manta | 10 | 3 |
+| manta | 10 | 4 |
 | ronin | 10 | 2 |
 | xdc | 9 | 8 |
 | eni | 9 | 6 |
