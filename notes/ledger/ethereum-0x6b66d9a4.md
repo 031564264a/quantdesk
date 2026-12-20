@@ -5,3 +5,4 @@
 - 個人の bot か：Safe の getOwners（0xa0e67e2b）＝[0xb3983cddba4b127960a4cdd531ab989264509e23] の 1 者、getThreshold（0xe75235b8）＝1（同じ答え）。送り主 1 者の個人運用と確かめた。速さ勝負より放置の清算（markets.json では 300 秒より後）。
 - 換金：受け取る ynETHx も払う msETH も CASH（WETH・USDC・USDT・DAI）ではない。手元に ynETHx が残る形なので、12-18 16:55 の守り（換金できないトークンを手元に残さない）に当たり、本番ではまねられない。
 - 判定：まねない（受け取りが ynETHx で CASH でない。2026-12-20 22:20 scout-pc）。参考：すでに bots/fb_morpho_hold_eth がまねている。Ethereum の本番は limits.yaml の max_gas_gwei が 0 なので、どちらにしても本番はオーナーの変更が要る）。
+- 同じ相手の earners のノート：→ [earners/ethereum-6b66d9a4.md](../earners/ethereum-6b66d9a4.md)（12-20 22:50 整理役。出典 markets.json 12-19 13:00 版・まねた単位 bots/fb_morpho_hold_eth・証拠の取引は同じ 0xe7ab246d…351f）
