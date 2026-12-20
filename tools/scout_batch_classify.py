@@ -79,6 +79,13 @@ PUBLIC_ENTRY = {
     "0x278d858f", "0x51c72848", "0x66a9893c", "0xe7595821", "0x29be31e7", "0xa24cef07",
     "0x753dffd7", "0x47f47288", "0xf09bef60", "0x1e129f94", "0xce55e2e5", "0xdc60c88b",
     "0xb300000b",  # 12-20 16:55 scout-pc：bsc の証拠の取引 3 件の送り主が 3 人別々（0xa9f6f30e・0x68f92957・0x556f88c7）、片方向の売買＝公開のルーター
+    # 12-20 18:30 scout-pc：これまでの rpc_answers の受領書で、送り主がほぼ 1 人 1 回の公開の入口（送り主数/取引数）
+    "0x4ff58f21",  # bsc 50/51（0x9bbd5112、USDT→WBNB の片方向）
+    "0x2fba633d",  # bsc 21/31（0x4b3499cb、USDT→WBNB の片方向）
+    "0xd9c500df",  # bsc 19/30（0x24856bc3＝Universal Router の execute）
+    "0x2f68417a",  # bsc 13/14・ethereum 32/32（0xedad400c）
+    "0xfed7802c",  # bsc 18/23（0x795338bf）
+    "0xedf6066a",  # polygon 82/83（0x5c11d795＝v2 Router の fee-on-transfer の swap）
 }
 AUTO_PUBLIC_MIN_SENDERS = 5
 AUTO_PUBLIC_MAX_EACH = 2
