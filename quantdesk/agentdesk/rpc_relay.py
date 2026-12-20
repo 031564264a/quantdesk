@@ -167,6 +167,10 @@ class Router:
         self.usage = defaultdict(int)       # (lane, provider) -> calls
         self.denied = defaultdict(int)      # lane -> denied
         self.denied_by = defaultdict(int)   # "lane:chain" -> denied（12-17 19:30 P61：どのチェーンで断っているかを見る）
+        # 12-21 live-ops（P125）："lane:chain:method" -> denied。live:base の断りが送る直前の守り（eth_simulateV1・debug_traceCall）か
+        # 見張りの eth_call かを切り分ける。denied_last はチェーンごとの最後の 1 件（method・その時に試した提供元）
+        self.denied_by_method = defaultdict(int)
+        self.denied_last = {}
         # 12-17 20:30 P61：pick が空を返した回数（待つ・遅れを許して選び直す・分ける、の途中も含む）。
         # denied / denied_by は呼び出し元に「no capacity」を返した回数だけにする（前は途中の空振りも数えていた）
         self.pick_miss_by = defaultdict(int)
@@ -323,6 +327,9 @@ class Router:
                         return last_plan_err
                     self.denied[lane] += 1
                     self.denied_by[f"{lane}:{chain}"] += 1
+                    self.denied_by_method[f"{lane}:{chain}:{method}"] += 1
+                    self.denied_last[f"{lane}:{chain}"] = {"method": method, "at": round(self.clock(), 1),
+                                                           "tried": sorted(tried), "waits": waits}
                     return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32005, "message": f"no capacity for lane {lane}"}}
             if isinstance(p, tuple):
                 return self._split_logs(lane, chain, params, p[1], send, _depth)
@@ -434,7 +441,7 @@ class Router:
                            "log_range": dict(p.log_range), "heads": dict(p.heads), "last_err": dict(p.last_err)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
+            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "denied_by_method": dict(self.denied_by_method), "denied_last": dict(self.denied_last), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
             "handler_ms": handler_ms_stats(),
