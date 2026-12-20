@@ -9,3 +9,7 @@
 
 ## 次（仮説）
 - 台帳の署名 21 種に Dolomite（dYdX solo 型の LogLiquidate）と Gearbox v3（LiquidateCreditAccount）が無い。Arbitrum で清算があるかを依頼 fb-20261220-2055-arb-dolomite-gearbox-liqs で確かめる（topic0 は手元の keccak、未確認）。
+
+## 21:16 JST 追記：答え fb-20261220-2055-arb-dolomite-gearbox-liqs（12:15 UTC の wiki）
+- 測定：Arbitrum の 8,000 ブロックの窓 8 本（534,711,364〜535,034,364 に散らした計 64,000 ブロック、約 4.4 時間分）で、topic0 3 つ（dYdX solo 型の LogLiquidate 0x1b9e65b3・Gearbox v3 の LiquidateCreditAccount 0x7dfecd84・0xc97e9e8c）のログは **0 件**（エラーなし）。DolomiteMargin 0x6Bd780E7 の getCode は 46,162 文字（契約はある）。
+- 結論：この形のイベントの清算は Arbitrum で見えない。Dolomite の今のイベントの形が dYdX solo と違う可能性は残る（**未確認**）。作らない。次に見るなら DolomiteMargin の全ログを 200 ブロックだけ取り、topic0 の種類を数えてから形を当てる。
