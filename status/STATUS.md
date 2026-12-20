@@ -1,4 +1,4 @@
-# STATUS（12-20 21:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-20 21:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -11,7 +11,7 @@
 - 健康診断：問題なし
 - liq_flash_l2：候補 6902・試算プラス 0・送信 0・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 27930・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 27964・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 21 → 同じ取引の試算プラス 4 → 本番 試算プラス 45・着地 1
@@ -21,8 +21,8 @@
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - morpho_base：点数 518972.985・24h 14 件・純益 18317067.55 ドル・清算者 10・遅い割合 0.33
 - aave_auto_bsc_0xe29a55：点数 890.908・24h 3 件・純益 18711.04 ドル・清算者 3・遅い割合 1.0
-- aave_auto_gnosis_0xfb9b49：点数 177.744・24h 4 件・純益 592.48 ドル・清算者 2・遅い割合 0.5
-- aave_auto_linea_0xc6ff96：点数 6.365・24h 9 件・純益 17.36 ドル・清算者 3・遅い割合 1.0
+- aave_auto_gnosis_0xfb9b49：点数 169.651・24h 11 件・純益 598.77 ドル・清算者 3・遅い割合 0.75
+- aave_auto_linea_0xc6ff96：点数 6.365・24h 8 件・純益 17.36 ドル・清算者 3・遅い割合 1.0
 - morpho_arbitrum：点数 1.771・24h 5 件・純益 3.22 ドル・清算者 2・遅い割合 1.0
 
 ## 機会カード（cards.json）
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-20 21:07 openrouter:google error liq_aave_fork:aave_metis
-- card 12-20 21:20 openrouter:google claimed liq_aave_fork:aave_auto_gnosis_0xfb9b49
-- card 12-20 21:20 openrouter:google error liq_aave_fork:aave_auto_gnosis_0xfb9b49
-- codex 12-20 20:11  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:13 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
+- card 12-20 21:36 openrouter:google error liq_aave_fork:aave_auto_manta_0x2f9bb7
+- card 12-20 21:38 openrouter:google claimed liq_aave_fork:aave_metis
+- card 12-20 21:38 openrouter:google error liq_aave_fork:aave_metis
 - codex 12-20 20:41  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:13 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-20 21:12  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:13 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
-- free 12-20 21:20 openrouter:google HTTP 401 
-- free 12-20 21:20 openrouter:google cardfill: HTTP 401 
-- free 12-20 21:21 openrouter:google no_card 
+- codex 12-20 21:43  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 1:13 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
+- free 12-20 21:38 openrouter:google HTTP 401 
+- free 12-20 21:38 openrouter:google cardfill: HTTP 401 
+- free 12-20 21:39 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P96 DefiLlama 調査で時間切れの行が「見た」ことになって飛ばされる：サーバー 19:15 JST の回の Arbitrum（wiki 1（open **12-20）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P120 Morpho の本番 bot の試算の失敗 21 万回・試算プラス 0、遅くても取れた額の水増し（BSC 18,711 ドルは実際に残った額（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 46 / notes の全ページ 6884
+- 渡したページ 46 / notes の全ページ 6901
