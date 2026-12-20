@@ -1,0 +1,74 @@
+{
+ "id": "fb-20261220-2205-arb-fluid-vault-topics",
+ "by": "builder",
+ "chain": "arbitrum",
+ "why": "Fluid の LogLiquidate(address,uint256,uint256,address)（0x80fd9cc6、手元の keccak）は Arbitrum 7 日・Base 3 日とも 0 件だった（答え 2145・2146。VaultFactory 0x324c5dc1 の totalVaults は Arbitrum 97・Base 50）。形が違うのか本当に無いのかを決めるため、vault 1〜5（getVaultAddress の答え）の全ログを topic0 を絞らず約 3 日読み、topic0 の種類を数える",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeabbfca72f8a8bf14c4ac59e69ecb2eb69f0811c",
+      "0xbec491fef7b4f666b270f9d5e5c3f443cbf20991",
+      "0xa0f83fc5885cebc0420ce7c7b139adc80c4f4d91",
+      "0x51197586f6a9e2571868b6ffaef308f3bdfed3ae",
+      "0x1c2bb46f36561bc4f05a94bd50916496aa501078"
+     ],
+     "fromBlock": "0x1fd82920",
+     "toBlock": "0x1fe76b60"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xeabbfca72f8a8bf14c4ac59e69ecb2eb69f0811c",
+     "data": "0xb7791bf2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbec491fef7b4f666b270f9d5e5c3f443cbf20991",
+     "data": "0xb7791bf2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa0f83fc5885cebc0420ce7c7b139adc80c4f4d91",
+     "data": "0xb7791bf2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x51197586f6a9e2571868b6ffaef308f3bdfed3ae",
+     "data": "0xb7791bf2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1c2bb46f36561bc4f05a94bd50916496aa501078",
+     "data": "0xb7791bf2"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
