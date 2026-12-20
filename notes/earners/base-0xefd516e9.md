@@ -10,4 +10,4 @@
   → Redeem で 0.377532 ETH → WETH に包む → 0.371037 を返す。
 - 残り：WETH 0.377532 − 0.371037 ＝ **+0.006495 WETH が契約に残る**。ガス 0.001208 ETH を引いて **約 +0.0053 ETH**（担保と借金が同じ ETH なので換金なし・上乗せ 約 1.75%）。
 - 同じ契約 0x139a46da は Polygon（notes/earners/polygon-0x139a46da.md）・Arbitrum の Surge 型プールでも清算している多チェーンの清算者。
-- 写しの単位：まだ無い（市場と comptroller の関数番号・清算の件数を依頼 fb-20261220-0345-base-sumer-shape で確認中）。
+- 写しの単位：bots/fb_liq_sumer_base（paper のみ、2026-12-20 17:21 の回）。依頼 fb-20261220-0345-base-sumer-shape の答え：同じ liquidateBorrow は証拠の 1 つ前のブロック 72274976 で InsufficientShortfall()（0x095bf333）＝相手は健全でなくなったのと同じブロックで清算（同じブロックの勝負）。清算のログは 16 時間に 1 件。
