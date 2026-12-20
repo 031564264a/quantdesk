@@ -417,9 +417,15 @@ def load_rpcs(path):
     return {int(c["chain_id"]): (c["name"], [e["url"] for e in c.get("endpoints", [])][:8]) for c in data if c.get("chain_id")}
 
 
+# 中継（config/agentdesk.yaml）にあるが、サーバーの config/public_rpcs.json に無いチェーンの中継名（chainId で引く）。
+# 12-20 scout：Robinhood Chain（4663、TVL 約 10 億ドル・Morpho 6.7 億ドル）が「robinhoodchain」で引かれ 471 行すべて chain_unreachable だった。
+# 中継の名前は robinhood（bots/arb_paper_robinhood、requests/rpc の gather-robinhood に答えが来ている）。
+RELAY_NAMES = {4663: "robinhood"}
+
+
 def _pick_relay(c, rpcs, names):
     cid = c["chainId"]
-    return rpcs.get(cid) or (names.get(cid, (_norm(c["name"]) or str(cid),))[0], None)
+    return rpcs.get(cid) or (names.get(cid, (RELAY_NAMES.get(cid) or _norm(c["name"]) or str(cid),))[0], None)
 
 
 def step(root, rpcs_path=None, only_chain=None, max_protocols=MAX_PROTOCOLS, blocks=BLOCKS, deadline=DEADLINE_SEC,
@@ -462,9 +468,16 @@ def step(root, rpcs_path=None, only_chain=None, max_protocols=MAX_PROTOCOLS, blo
     if not only_chain and state["current"] is None:
         for x in chains:
             d = state["done"].get(x["name"])
-            if not (d and d.get("round") == state["round"] and d.get("result") == "surveyed" and x["chainId"]):
+            if not (d and d.get("round") == state["round"] and x["chainId"]):
                 continue
             fp = file_for(x)
+            # 中継名が変わって（RELAY_NAMES に足した等）新しい名前のファイルが無い済みのチェーンは、初めから調べ直す
+            if not fp.exists():
+                del state["done"][x["name"]]
+                state["current"], state["offset"] = x["name"], 0
+                break
+            if d.get("result") != "surveyed":
+                continue
             try:
                 doc0 = json.loads(fp.read_text()) if fp.exists() else {}
             except ValueError:

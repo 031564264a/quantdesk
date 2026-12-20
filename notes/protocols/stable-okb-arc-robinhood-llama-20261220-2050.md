@@ -20,3 +20,4 @@ no_logs＝アダプタのアドレスが工場や読み取り用でイベント�
 - 4 チェーンとも**取り手あり 0・判定は保留**。live/limits.yaml にこの 4 チェーンは無い（資金も無い）ので、取り手が見つかっても本番には出せない。
 - 次にやるなら：Pool 本体のアドレス（Morpho Blue・Aave V3/V4）を確かめたうえで requests/rpc に eth_getLogs（Liquidate／LiquidationCall）を出す。アドレスは未確認なので、この回は依頼を出していない（推測のアドレスで依頼しない）。
 - Robinhood Chain は llama_survey では chain_unreachable だが、中継は robinhood という名で答えている（scout-20261220-2035-gather-robinhood）。名前の対応の抜けの見込み（未確認）。
+  - 21:05 追記：原因は tools/llama_survey.py の中継名の引き方（サーバーの config/public_rpcs.json に 4663 が無く、DefiLlama 名を縮めた robinhoodchain になる）。RELAY_NAMES = {4663: "robinhood"} を足し、新しい名前のファイルが無い済みのチェーンは初めから調べ直すようにした（tests/test_llama_survey.py に試験）。次のサーバーの回で status/llama_survey/robinhood.json が出る見込み（未確認。Morpho 669M の清算の取り手を次の回で見る）。

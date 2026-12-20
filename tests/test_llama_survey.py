@@ -265,3 +265,21 @@ def test_step_does_not_wait_for_cut_rows(tmp_path, monkeypatch):
                 rankings=lambda n: None, deadline=1)
     assert _t.time() - t0 < 4
     assert d["protocols_seen"] == 1 and (tmp_path / "data" / "llama_survey" / "state.json").exists()
+
+
+def test_robinhood_uses_relay_name_and_renamed_chain_is_redone(tmp_path):
+    """12-20 scout：Robinhood Chain（4663）は中継名 robinhood。前の名前（robinhoodchain）で済みにしたチェーンは調べ直す。"""
+    assert ls._pick_relay({"chainId": 4663, "name": "Robinhood Chain"}, {}, {})[0] == "robinhood"
+    chains = [{"name": "Robinhood Chain", "chainId": 4663, "tvl": 70}, {"name": "Ink", "chainId": 57073, "tvl": 30}]
+    protos = [{"slug": "p0", "name": "p0", "chains": ["Robinhood Chain"], "category": "Dexs",
+               "chainTvls": {"Robinhood Chain": 10}, "module": "p1/index.js"}]
+    seen = []
+    kw = dict(chains_data=chains, protocols_data=protos, fetch=fetch, max_protocols=5, rankings=lambda n: None,
+              rpc_factory=lambda n, u: (seen.append(n), FakeRpc())[1])
+    out = tmp_path / "data/llama_survey"
+    out.mkdir(parents=True)
+    (out / "robinhoodchain.json").write_text("{}")
+    (out / "state.json").write_text(json.dumps({"round": 1, "current": None, "offset": 0, "done": {
+        "Robinhood Chain": {"round": 1, "at": 1, "rows": 1, "result": "chain_unreachable"}}}))
+    d = ls.step(tmp_path, **kw)
+    assert d["chain"] == "Robinhood Chain" and seen[0] == "robinhood" and (out / "robinhood.json").exists()
