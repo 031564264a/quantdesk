@@ -117,3 +117,17 @@ def test_single_receipt_fallback_and_recovery(tmp_path, monkeypatch):
     assert st["cur"]["old"] == HEAD and m["old"]["jumps"] >= 1                                          # 古いブロックを断る提供元は最新の近くへ
     rep = json.loads((tmp_path / "e.json").read_text())
     assert rep["chains_single_mode"] == 1 and {r["chain"] for r in rep["by_chain"]} == {"nobulk", "flaky", "old"}
+
+
+def test_pick_chains_does_not_drop_bad_priced_chains_forever(monkeypatch):
+    """12-20 meta：価格の分かるチェーンは bad でも外さない。外れた残りのチェーンは bad を 0 に戻して次の選び直しで試す。"""
+    monkeypatch.setattr(s, "TARGET_CHAINS", 3)
+    priced = [c for c in s.CHAINS][:2]
+    known = priced + ["x1", "x2", "x3"]
+    bad = {priced[0]: 7, "x1": 9}
+    got = s.pick_chains(known, bad)
+    assert got[:2] == priced                       # bad 7 の価格の分かるチェーンも入る
+    assert "x1" not in got and len(got) == 3       # 残りは失敗の続くものを後回し
+    assert bad["x1"] == 0 and bad[priced[0]] == 7  # 外れたものは 0 に戻る（選ばれたものは読んだ結果で決まる）
+    got2 = s.pick_chains(known, bad)
+    assert len(got2) == 3

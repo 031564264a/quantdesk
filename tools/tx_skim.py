@@ -333,16 +333,25 @@ def export(con, now, cmeta=None):
     return rep
 
 
+def pick_chains(known, bad):
+    """6 時間ごとのチェーン選び。価格の分かるチェーン（CHAINS）は必ず先に入れ、中継の残りは続けて失敗する（bad>=5）ものを後回しにして
+    TARGET_CHAINS を埋める。12-20 meta（研究役の提案 notes/proposals/2026-12-20-skim-sticky-bad-chains.md）：前は CHAINS も bad で
+    後ろへ回して 90 から外し、外れたチェーンは読まれないので bad が 0 に戻らず、Infura の 402 が直った後も arbitrum・bsc・polygon・
+    optimism など 10 本が外れっぱなし（txs_24h 0）だった。外れたチェーンの bad は 0 に戻し、次の選び直しでもう一度試す。"""
+    rest = sorted((c for c in known if c not in CHAINS), key=lambda c: bad.get(c, 0) >= 5)
+    chosen = ([c for c in CHAINS if c in known] + rest)[:TARGET_CHAINS]
+    for c in known:
+        if c not in chosen:
+            bad[c] = 0
+    return chosen
+
+
 def step(state):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
     if t0 - state.get("chains_at", 0) > 6 * 3600 or not state.get("chains"):
         known = relay_chains() or list(CHAINS)
-        bad = state.get("bad", {})
-        # 価格の分かるチェーンを先に、続いて中継の残り。続けて失敗する（getBlockReceipts が無い等）チェーンは後回しにして、90 を埋める
-        order = [c for c in CHAINS if c in known] + [c for c in known if c not in CHAINS]
-        order.sort(key=lambda c: bad.get(c, 0) >= 5)
-        state["chains"] = order[:TARGET_CHAINS]
+        state["chains"] = pick_chains(known, state.setdefault("bad", {}))
         state["chains_at"] = t0
     chains = state.get("chains") or list(CHAINS)
     cur, pcache = state.setdefault("cur", {}), {}

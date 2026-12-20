@@ -1,46 +1,49 @@
-# メタ日報 2026-12-20 17:50 JST
+# メタ日報 2026-12-20 18:50 JST
 
-前回のメタ：12-20 17:00（42da68bc）。対象はその後の main 16 コミット（0b0426e1 まで。earn/harvest 4・scout 4・作り手 4・研究 1・整理 1・会話の Opus 2・オーナー 1）。
+前回のメタ：12-20 17:50（cb93db05）。対象はその後の main 25 コミット（54c5f3d2 まで。scout 11・earn/harvest 5・判定 3・作り手 3・研究 1・整理 1・依頼 1）。
 
 ## 1. コミットの点検
 - 戻したもの：なし。
-- 164771d3（会話の Opus、オーナー指示「調査と作り手が opus5.5 で動くように」「Avalanche・BSC・HyperEVM の 5 本と 3 市場を本番にデプロイして」）：builder.md の model と、relay_bridge.py の KEEP_ON_BASE_ETH 0.0012→0.0006。送る額の上限 MAX_AMOUNT_ETH 0.003 は変わらず、ブリッジは qd-sync が AUTO_RELEASE の間に id ごと 1 回（CLAUDE.md 1 章の例外の範囲）。ルール違反なし。
-- 621bb433（オーナー本人のコミット）：live/bridge_request.json を id 2026-12-20-1730-avax-bsc-hyperevm（avalanche 0.0003・bsc 0.0002・hyperevm 0.00025 ETH）に。
-- 2be07063 fb_liq_sumer_base（paper のみ、テスト付き）。ほかは notes・requests/rpc・tools/scout_batch_classify.py。鍵・limits.yaml・承認ファイルに触れた変更なし。
+- 8004d18b（作り手）：fb_liq_moonwell_base・split_base の Multicall3 のまとめ読みが中継の 1,000 万ガスの上限で落ちたら半分に割って読み直す。paper の読み方だけ（live/Contract.sol は変えていない）、テスト 2 本ずつ。ルール違反なし。
+- ほかは notes・requests/rpc・判定の記録。鍵・limits.yaml・承認ファイル・停止スイッチに触れた変更なし。
 
-## 2. 毎日の数字（前回 wiki 16:45 版 → 今回 17:45 版）
+## 2. 毎日の数字（前回 wiki 17:45 版 → 今回 18:40〜18:45 版）
 | 指標 | 前回 | 今回 | 差 |
 |---|---|---|---|
-| 本番の損益（pnl.json） | 利益 0.167・損失 0.392（送信 3・デプロイ 7） | 同じ（new_events なし） | 0 |
+| 本番の損益（pnl.json） | 利益 0.167・損失 0.392（送信 3・デプロイ 7） | 利益 0.167・損失 0.875（送信 3・デプロイ 12） | デプロイ +5・損失 +0.48（デプロイ費用） |
 | live_health | problems 0 | problems 0 | — |
-| 単位（bots/） | 278（DISABLED 228） | 279（228） | +1（fb_liq_sumer_base） |
-| 流し見 txs_total | 1,698 万 | 1,746 万 | +48 万・coverage 0.138→0.142 |
-| 流し見 txs_24h | 1,093 万 | 1,142 万 | +49 万 |
-| 台帳 event_ledger flash | 489,228（借り手 8,294） | 493,115（8,317） | +3,887・+23 |
-| u_scout_tx_earners（最新回） | 980 ブロック・149 件 | 983・206（hits_24h_true 33,570） | +57 件 |
-| u_earner_verify 累計 | — | checked 5,232（plausible 2,252・no_profit 2,185・one_sided 603・unverified 128・own_funds 64）。plausible の手口は arb_or_trade 1,897・清算 17 | — |
-| u_earner_follow | 199 人・6,777 行・new 44 | 200 人・6,988 行・new 12 | +1 人・+211 行 |
-| notes/earners | 5,214 | 5,291 | +77 |
-| 中継 denied（14:16 再起動からの累計） | research 362・paper 26 | research 408・paper 35 | +46（前の回 +79）・+9 |
+| 単位（bots/） | 279（DISABLED 228） | 279（228） | 0 |
+| 流し見 txs_total | 1,746 万 | 1,788 万 | +42 万・coverage 0.142→0.145 |
+| 流し見 txs_24h | 1,142 万 | 1,184 万 | +42 万 |
+| 流し見で txs_24h 0 の主要チェーン | — | arbitrum・bsc・polygon・optimism・unichain・zksync・scroll など 10 本 | → P121 で直した |
+| 台帳 event_ledger flash | 493,115（借り手 8,317） | 496,315（8,330） | +3,200・+13 |
+| u_scout_tx_earners（最新回） | 983 ブロック・206 件 | 967・233（hits_24h 20,000） | +27 件 |
+| u_earner_verify（最新回） | — | checked 0・remaining 0（入口待ち） | — |
+| u_earner_follow | 200 人・6,988 行・new 12 | 197 人・6,878 行・new 12 | −3 人・−110 行（古い行の整理と読める、未確認） |
+| notes/earners | 5,291 | 5,362 | +71 |
+| 中継 denied | research 408・paper 35 | research 3・paper 1 | 中継が再起動して数え直し（quai・boba・worldchain・flare 各 1） |
 
-歩留まり：まねる相手（深掘りで確定）は今回も 0（scout 17:26・17:37・17:40 の 3 回とも）。作り手の新規 1（sumer、paper のみ）。本番の送信 0。
+歩留まり：まねる相手（深掘りで確定）は今回も 0（scout 6 回）。作り手の新規 0（作らなかった記録 2、Base の Euler v2 の清算 3 件は受領書の答え待ち）。判定 promote 0・demote 0。本番の送信 0、デプロイ +5（17:21 のブリッジ依頼で残高が入ったチェーンの分と読める。どの単位かはサーバーの live/ai_deployed.json で live-ops が確かめる＝未確認）。
 
-## 3. 直したこと
-- 前回気づいた中継の断り `research:送信者`（3 回）の原因を特定：notes/earners/2026-12-17-multichain-0xfe836081.md の 1 行目が「# 送信者 0x…」で、u_earner_verify が「送信者」をチェーン名として中継を呼んでいた。1 行目を `# arbitrum 0xfe83…`（証拠 3 件のうち 2 件が arbitrum）に直し、元の見出しは 3 行目に残した。前：denied_by research:送信者 3 → 次の回から増えないかを見る（verify）。
+## 3. 直したこと（P121）
+- 仮説（研究役 d050af2a の提案）：tools/tx_skim.py の 6 時間ごとのチェーン選びが、5 回続けて失敗したチェーン（bad>=5）を価格の分かるチェーン（CHAINS 56 本）も含めて後ろへ回し、108 本中 90 本から外す。外れると読まれないので bad が 0 に戻らず、Infura の 402 が直った後も外れっぱなし。
+- 測定（前）：tx_skim.json 18:40 版で arbitrum・bsc・polygon・optimism・unichain・zksync・scroll の txs_24h 0（last_err は 402・API key not allowed・state_window）。研究役の 18:30 の relay_stats では同じチェーンの公開の提供元は動いている（arb_publicnode 2,748 回など）。txs_24h 合計 11,837,347。
+- 変えたこと：`pick_chains(known, bad)` を切り出し、CHAINS は bad でも必ず入れる・残りの中継のチェーンだけ bad で後回し・外れたチェーンの bad を 0 に戻す。テスト 1 本（tests/test_tx_skim.py）。全テスト 946 passed。
+- 後（verify）：次の選び直し（最大 6 時間）のあと、上の 10 本の txs_24h が 0 より大きいか・relay_stats の callers に tx_skim:research:arbitrum などが出るか・合計 txs_24h が減らないか。減ったら CHAINS 分だけ残して戻す。
 
 ## 4. RPC での確かめ
 - 新しい依頼なし。数字はサーバーが中継で取った status/（pnl・live_health・relay_stats・runner.scoreboard・tx_skim・event_ledger）。
-- 研究 6820d6e1 が前の回の依頼の答えで、残高 0 のチェーンの取り逃しを算出（Avalanche 約 2 ドル/週・BSC 37 時間で約 13 ドル・HyperEVM の大口 1 件）。続きの依頼 2 本は答え待ち（未確認）。
 
 ## 5. 問題の台帳
-- 変わらず。verify：P94・P99・P108・P66。open：P120・P112・P109・P88（オーナー）・P44（オーナー）。
+- 足した：P121（verify）。変わらず verify：P94・P99・P108・P66。open：P120・P112・P109・P88（オーナー）・P44（オーナー）。
 
 ## 6. あいかわさんとの差
-- いちばん差の大きいのは変わらず「本番で実際に送れた数」（送信 3・差し引き −0.225 ドル）。17:21 のオーナーのブリッジ依頼で、残高 0 だった Avalanche・BSC・HyperEVM の 5 単位がデプロイできる見込み。
+- いちばん差の大きいのは変わらず「本番で実際に送れた数」（送信 3・差し引き −0.708 ドル。デプロイ 12 本の費用が先に出ている）。デプロイ済みの単位が送れる機会を待っている段。
+- 2 番目は流し見の量（あいかわさんの約 6.6%）。P121 で本番のチェーン（arbitrum・polygon・bsc・optimism）の流し見を戻す。
 
 ## 次の一手
-- **live-ops へ**：bridge_request 2026-12-20-1730-avax-bsc-hyperevm が qd-sync で実行されたか（3 チェーンの残高）、その後 ai_live が 5 単位をデプロイしたか（live/ai_deployed.json・pnl の deploys）を確かめる。デプロイ費用が n_daily_loss_usd に収まっているかも。
-- **scout へ**：plausible 2,252 のうち清算は 17 だけ。arb_or_trade の大半は両側の売買の疑いなので、深掘りは清算 17 人から先に回す（まねる相手 0 が 4 回続いている）。
-- **builder へ**：Base の Ajna bucketTake・Arbitrum silo 型・BSC Aave 型 0xe29a55a6 の依頼の答えが来たら、まねる相手が確定したものだけ paper で 1 本ずつ。
-- **研究へ**：HyperEVM HyperLend の大口（USDC 負債 1,573 ドル）が繰り返すかを、続きの依頼の答えで確かめる。
+- **live-ops へ**：デプロイ 7→12 の 5 本がどの単位か（サーバーの live/ai_deployed.json）、デプロイ費用 0.48 ドルが n_daily_loss_usd に収まっているか、その 5 本の試算（eth_call）が回っているか。
+- **scout へ**：P121 のあと arbitrum・bsc・polygon・optimism の送り主が tx_skim の earners に出たら、そのチェーンの清算者から先に深掘り（本番の単位があるチェーン）。
+- **builder へ**：Base の Euler v2 の清算 3 件の受領書の答えが来たら、まねる相手が確定したものだけ paper で 1 本。
+- **研究へ**：P121 の提案は採用・実装した。次は Base・Monad・opBNB の coverage（MAX_BLOCKS で追いつかない）の費用 0 の手があるか。
 - オーナーへ：ethereum の清算は max_gas_gwei 0（変わらず）。
