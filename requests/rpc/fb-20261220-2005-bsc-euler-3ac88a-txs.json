@@ -1,0 +1,16 @@
+{
+ "id": "fb-20261220-2005-bsc-euler-3ac88a-txs",
+ "by": "builder",
+ "chain": "bsc",
+ "why": "fb-20261220-1940 の答えで BSC の eWBNB-5 0x3ac88afb の Liquidate 4 件（清算者 0x19a0cac8、担保 vault 0xc41f2ba7・0xc4db46b0、返済 0.02〜0.057 WBNB）。受領書の純益・送り主・フラッシュの有無と、担保 vault の asset・symbol、EVC を確かめる。1 取引で閉じてプラスなら fb_liq_euler の写し（BSC）",
+ "txs": ["0x8fe8abe7a4300a6961172fda524e4fea47aa8835c09ed1ca7ab2daa4508de4e8", "0x75ad5440b6b04c53121eecf1f1b49fb507409a37a0d3c4e12d65dad80d522f24", "0x40e6783f5b0a252634f00f0cc5851e7fa384514f942cf6dc806e40616452b97c", "0x61622d57ad860f3b9dc2103bb366794b9309170819e14769a394133571fb2b20"],
+ "calls": [
+  {"method": "eth_call", "params": [{"to": "0xc41f2ba7102e9f9f2d603eb951f955ae205ed272", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0xc41f2ba7102e9f9f2d603eb951f955ae205ed272", "data": "0x95d89b41"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0xc4db46b082b415c16c54c91c5750df8e2f90ef36", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0xc4db46b082b415c16c54c91c5750df8e2f90ef36", "data": "0x95d89b41"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x3ac88afbc38bb41443457eeb027b60e85b815538", "data": "0xa70354a1"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x3ac88afbc38bb41443457eeb027b60e85b815538", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_getCode", "params": ["0x19a0cac832c96caf290a254113961ae40a62d63d", "latest"]}
+ ]
+}
