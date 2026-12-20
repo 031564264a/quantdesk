@@ -1,8 +1,7 @@
-# optimism 0x84792c2a999c0c12a0a0e00fbadb090cb2f84ad6（scout: ds_scout_chain_access、2026-12-15 07:30 JST 更新）
+# optimism 0x84792c2a999c0c12a0a0e00fbadb090cb2f84ad6（scout: u_scout_tx_earners、2026-12-21 03:45 JST 更新）
 
-- 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0xb359dc035832add753993654ceb584a7257c5a14）
-- 直近24時間：3 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
+- 手口：selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0xb359dc035832add753993654ceb584a7257c5a14）
+- 直近24時間：220 回、推定利益 348.06 ドル、平均ガス代 0.0001 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x6a1f02cf5072c9cd94d9b67464b285aa60d800442d0abcb73c3e3752bad55945, 0x8cfbf0eae9d1a3dab0e1a78642f263e8ffc84113ac571c276ff15fd26407fa90, 0x9f576302a8a243d94a2f2d4b6d0d4de82b02f73a4d2affc586c406b43ec4c8cc
-- 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
-- 深掘りのノート：../ledger/optimism-0x84792c2a.md（整理役 12-18）
+- 証拠の取引：0xf3dd34a8754757d6751259215a2e7e020c398d5a85302454057c808ddd9f5e7d, 0x1170e5c05aa203a856ecd606eab056bd62582154dc49fca7d4c5c2829fec2dd5, 0xf52d0e84e70e7d1cc0a551c5eec1102c372fba2fdf407ef74b392c6ddda412d2, 0xcbab8bdd5067356685b4b8f61f33676715685274a73adb560bdd9fae21a9855d, 0xe8ca10f30ff31cd996ca556d3847e2d9da2e17c26b303211788a859b3f2d0048
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
