@@ -1,0 +1,164 @@
+{
+ "id": "fb-20261220-1730-bsc-e29a55-liqs",
+ "by": "builder",
+ "why": "wiki status/markets.json の aave_auto_bsc_0xe29a55（BSC の Aave 型プール 0xe29a55a6…、24 時間に清算 3 件・net_pos 18,711 ドル・3 件とも bucket >300s・単位なし）の写しを作る前の確認。証拠の 3 件（借り手 0xdc6e5d08、担保も借金も WBNB、Morpho 0x8f73b65b のフラッシュ、v4 プール 0x28e2ea09 で 0xb11a912c を売る）の受領書で、清算者が本当に WBNB・USDT で残しているか（unrealized・kept が 1 wei の謎）、プールの正体（実装・reserves・オラクル）、借り手の健全度（清算の前後）、清算のログ（前後と最新まで）を読む。",
+ "chain": "bsc",
+ "txs": [
+  "0x103eb4d77c488431b3fe152fa62c9cebbadebbd61a47284dec7e7d576f6fae04",
+  "0xf53b7de5d5d60852d64dc58e3283d92d0775a9721ec79de09d44772cab2fdc27",
+  "0x605d03f9da2a844e8385fbe55bbebe9542f7d961f6f7795e1e1b9f29d1be3da7"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getStorageAt",
+   "params": [
+    "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+    "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "data": "0xd1946dbc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "data": "0x0542975c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "data": "0x0148170e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "data": "0x35ea6a75000000000000000000000000bb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "data": "0xbf92857c000000000000000000000000dc6e5d08c336ca96946b65771ee1a3526ad84806"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "data": "0xbf92857c000000000000000000000000dc6e5d08c336ca96946b65771ee1a3526ad84806"
+    },
+    "0x85d9d30"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "data": "0xbf92857c000000000000000000000000dc6e5d08c336ca96946b65771ee1a3526ad84806"
+    },
+    "0x85d9a00"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "data": "0x074b2e43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb11a912cd93dcffa8b609b4c021e89723ceb7fe8",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb11a912cd93dcffa8b609b4c021e89723ceb7fe8",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb11a912cd93dcffa8b609b4c021e89723ceb7fe8",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "fromBlock": "0x85d85d6",
+     "toBlock": "0x85da8fe",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xe29a55a6aeff5c8b1beede5bcf2f0cb3af8f91f5",
+     "fromBlock": "0x85da8fe",
+     "toBlock": "latest",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  }
+ ]
+}
