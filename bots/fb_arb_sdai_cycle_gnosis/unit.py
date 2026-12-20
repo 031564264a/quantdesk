@@ -490,6 +490,9 @@ def _step(state, res):
     logs = rpc("eth_getLogs", [{"address": list(POOLS), "fromBlock": hex(start), "toBlock": hex(head),
                                 "topics": [[SYNC_TOPIC, V2_SWAP_TOPIC, V3_SWAP_TOPIC]]}])
     syncs = apply_syncs(logs)
+    # 02:45 active_blocks 0 が 60 回続いた（依頼 fb-20261221-0235-gnosis-cycle-logs で形を確かめ中）。返った件数と幅を残す
+    res["logs_n"] = len(logs)
+    res["log_window"] = [start, head]
     swaps = {}
     for lg in logs:
         t0 = lg["topics"][0].lower()
