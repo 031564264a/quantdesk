@@ -231,6 +231,13 @@ def step(state):
     for h in hits[-found:] if found else []:
         state["chain_hits"][h["chain"]] = state["chain_hits"].get(h["chain"], 0) + 1
     now = int(time.time())
+    # 12-20 meta（P111）：hits は下の [-20000:] で切るので len(hits) は 20,000 で張り付いていた。24 時間の本当の件数は 1 時間ごとの数で数える
+    hh = state.setdefault("hit_hours", {})
+    hr = str(now // 3600)
+    hh[hr] = hh.get(hr, 0) + found
+    for k in [k for k in hh if int(k) < now // 3600 - 24]:
+        del hh[k]
+    hits_24h_true = sum(v for k, v in hh.items() if int(k) > now // 3600 - 24)
     hits[:] = [h for h in hits if now - h["t"] <= WINDOW][-20000:]   # 12-18：過去分も足すので 5,000 → 20,000
     state["prices"] = {k: v for k, v in pcache.items() if now - v[2] <= 3600}
     groups = {}
@@ -250,7 +257,7 @@ def step(state):
                         "gas_usd_avg": round(g["gas"] / g["count"], 4), "senders": len(g["senders"]),
                         "speed_race": "unknown", "evidence_tx": g["txs"][-5:]})
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
-            "profitable_txs_found": found, "hits_24h": len(hits), "earners": earners[:200], "errors_detail": errs,
+            "profitable_txs_found": found, "hits_24h": len(hits), "hits_24h_true": hits_24h_true, "hits_kept_cap": 20000, "earners": earners[:200], "errors_detail": errs,
             "chains": len(CHAINS), "past_from_block": dict(back_blocks), "past_hits_24h": sum(1 for h in hits if h.get("past")), "chain_hits_total": state.get("chain_hits", {}),
             "note": "サンプル：53 チェーンを 16 本並べて、2 分ごとに各チェーン 3 ブロック（予算 50 秒。12-18 15:25 から並列）。12-18 15:35 から、各チェーン 20 ブロックずつ過去へ（15:45 から。当たりはすべて wiki の status/scout_tx_hits/<日付>.jsonl に残す）さかのぼり続ける（past_from_block＝次に読む古いブロック）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
                     "値の分からないトークンを出している取引は捨てる。1 回でもプラスなら earners に出す（12-16 14:10）。"}

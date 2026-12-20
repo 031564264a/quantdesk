@@ -91,6 +91,10 @@ CACHE_MAX_ENTRIES = 2000
 CACHE_MAX_ITEM_BYTES = 64_000
 
 
+LIVE_RPS_SHARE = 0.3   # live を持つ提供元の毎秒の窓のうち live に残す割合（rps_ok）
+LIVE_RPS_MIN = 15      # これより小さい rps の提供元（公開ノード等）には残さない
+
+
 @dataclass
 class Provider:
     name: str
@@ -120,10 +124,18 @@ class Provider:
     def remaining_frac(self) -> float:
         return max(0.0, 1 - self.used_month / self.monthly)
 
-    def rps_ok(self, now: float) -> bool:
+    def rps_ok(self, now: float, lane: str = "live") -> bool:
         while self.window and now - self.window[0] > 1.0:
             self.window.popleft()
-        return len(self.window) < self.rps
+        return len(self.window) < self.rps - self.live_rps_headroom(lane)
+
+    def live_rps_headroom(self, lane: str) -> int:
+        """12-20 meta（研究 notes/proposals/2026-12-20-live-base-rps-share.md の 1）：live を持つ大きな提供元（rps 15 以上、今は
+        chainstack_base だけ）の毎秒の窓の 3 割を live に残す。paper・research はその手前までしか使わない。live は rps まで使える。
+        前：live:base の pick_miss／usage 47%（14,387／30,429）、liq_flash_l2 base の watch_mc_ms p50 1,506 ms・head_gap p50 12。"""
+        if lane == "live" or "live" not in self.lanes or self.rps < LIVE_RPS_MIN:
+            return 0
+        return int(self.rps * LIVE_RPS_SHARE)
 
 
 class Router:
@@ -163,7 +175,7 @@ class Router:
         now = self.clock()
         cands = []
         for p in self.providers:
-            if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until or not p.rps_ok(now):
+            if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until or not p.rps_ok(now, lane):
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
