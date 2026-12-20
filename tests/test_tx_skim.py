@@ -131,3 +131,18 @@ def test_pick_chains_does_not_drop_bad_priced_chains_forever(monkeypatch):
     assert bad["x1"] == 0 and bad[priced[0]] == 7  # 外れたものは 0 に戻る（選ばれたものは読んだ結果で決まる）
     got2 = s.pick_chains(known, bad)
     assert len(got2) == 3
+
+
+def test_need_repick_when_priced_chain_left_out():
+    """12-20 21:00 meta（P121）：前の選びで価格の分かるチェーンが外れていれば、6 時間を待たずに選び直す。"""
+    import time as _t
+    now = _t.time()
+    priced = list(s.CHAINS)[:2]
+    st = {"chains": [priced[0], "x1"], "chains_at": now, "known": priced + ["x1"]}
+    assert s.need_repick(st, now)                              # priced[1] が外れている
+    st["chains"] = priced + ["x1"]
+    assert not s.need_repick(st, now)                          # 全部入っていれば選び直さない
+    st2 = {"chains": priced, "chains_at": now}
+    assert s.need_repick(st2, now)                             # known の無い前の版の状態は 1 回選び直す
+    st3 = {"chains": [priced[0]], "chains_at": now, "known": [priced[0], "x1"]}
+    assert not s.need_repick(st3, now)                         # 中継に無い価格の分かるチェーンは理由にしない

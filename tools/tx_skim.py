@@ -346,12 +346,23 @@ def pick_chains(known, bad):
     return chosen
 
 
+def need_repick(state, t0):
+    """選び直すか。12-20 21:00 meta（P121）：pick_chains を直しても、前の選び（arbitrum・bsc・polygon・optimism など価格の分かる
+    チェーンが外れたもの）が最大 6 時間残り、選ばれた 90 本は失敗しないので bad==5 の選び直しも起きなかった（20:23 版で chains_ok 90・
+    errors 0・その 19 本の txs_24h 0）。価格の分かるチェーンが中継にあるのに選びから外れていれば、すぐ選び直す。"""
+    chains = state.get("chains")
+    if not chains or t0 - state.get("chains_at", 0) > 6 * 3600 or "known" not in state:
+        return True
+    return any(c in state["known"] and c not in chains for c in CHAINS)
+
+
 def step(state):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
-    if t0 - state.get("chains_at", 0) > 6 * 3600 or not state.get("chains"):
+    if need_repick(state, t0):
         known = relay_chains() or list(CHAINS)
         state["chains"] = pick_chains(known, state.setdefault("bad", {}))
+        state["known"] = known
         state["chains_at"] = t0
     chains = state.get("chains") or list(CHAINS)
     cur, pcache = state.setdefault("cur", {}), {}
