@@ -10,3 +10,7 @@
 ## 追記 23:30（scout-pc）
 - wiki（23:15）の新しい値は 23:25 の回で処理済み。新しい答えは無し（research28・29 は答え待ち、**未確認**）。
 - 依頼した：scout-20261220-2330-gather（16 チェーン 582 件。notes/earners の新しい証拠 551・flash_borrowers 26・tx_skim 9）。流し見の当たりの未依頼 159,675 件は中継の research レーンが混むので依頼しない（当たりは tools/scout_batch_hits.py でサーバーの値だけで仕分ける）。
+
+## 追記 23:50（scout-pc）
+- research28 の答え 23 件・23:25 以降の当たり 571 件・research の取引 425 件＝1,019 件を仕分けた（notes/ledger/batch-20261220-2350-research28.md）。深掘り候補 0、まねる相手 0。
+- 依頼した：scout-20261220-2350-research30（10 チェーン 68 件、**未確認**）。答え待ち：2330-gather・research29。
