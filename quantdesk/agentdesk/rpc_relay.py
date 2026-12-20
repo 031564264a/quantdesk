@@ -52,7 +52,9 @@ METHOD_BLOCK_SEC = 3600
 # 12-16 06:30 Opus：eth_getLogs の範囲の上限のエラー（提供元ごとに 25〜10,000 ブロック）。
 # 以前は呼び出し元へそのまま返し、各 bot が自分で分けていた（P55：cx_eth の「25 blocks」、cx_ink の「500」、fast_aave_small の Arbitrum）。
 # 中継が上限を覚え、要求をその幅に分けて読み、結果をつないで返す。
-RANGE_ERR = re.compile(r"(?=.*\b(?:range|blocks?)\b)(?=.*\b(?:exceed\w*|max\w*|limit\w*|up to)\b)", re.I | re.S)
+# 12-20 meta（P116・研究 09:40）：dRPC の「ranges over 100 blocks are not supported on free plan」が当たらず plan_limited で
+# 提供元ごと 1 時間外れていた（dRPC 45 本中 29 本）。「ranges」「over N blocks」も範囲の上限として読む。
+RANGE_ERR = re.compile(r"(?=.*\b(?:ranges?|blocks?)\b)(?=.*\b(?:exceed\w*|max\w*|limit\w*|up to|over \d+ blocks)\b)", re.I | re.S)
 
 
 def range_limit(msg: str):
@@ -323,7 +325,9 @@ class Router:
                 with self.lock:
                     p.errors["plan_limited"] += 1
                     note_last_err(p, "plan_limited", err, method, self.clock())
-                    if err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key", str(err.get("message", "")), re.I):
+                    # 12-20 meta（P115）：chainstack_base の文面は「Archive, Debug and Trace requests are not available on your current plan」
+                    # （method eth_getLogs）。古いブロックの読みだけの断りなので、eth_call など本番 bot の読みまで 1 時間失わないようメソッドだけ外す
+                    if err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key|archive|debug|trace", str(err.get("message", "")), re.I):
                         # 12-16 02:20 Opus（P55）：swiftnodes 等の「eth_getLogs requires an API key」はそのメソッドだけ外す
                         # （cx_scroll/ink_liquidator_mirror が毎回この文言で失敗していた。提供元ごと外すと他のメソッドまで失う）
                         p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC   # そのメソッドだけ外す

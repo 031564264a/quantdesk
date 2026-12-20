@@ -205,3 +205,49 @@ def test_empty_logs_agreed_are_returned():
     r = _router([a, b])
     res = r.call("paper", "base", "eth_getLogs", [{"fromBlock": hex(100), "toBlock": hex(400)}], send)
     assert res["result"] == [] and used == ["a", "b"] and not a.bad_methods
+
+
+def test_drpc_ranges_over_free_plan_is_range_limit_not_cooldown():
+    """12-20 meta（P116）：dRPC の「ranges over 100 blocks are not supported on free plan」は範囲の上限。
+    100 を覚えて分けて読み、提供元ごと 1 時間外さない。ほかの無料枠の文面の振り分けは変えない。"""
+    from quantdesk.agentdesk.rpc_relay import Provider, range_limit_err, is_plan_error
+    msg = "ranges over 100 blocks are not supported on free plan"
+    assert range_limit_err({"code": 35, "message": msg}) == 100
+    assert range_limit_err({"code": -32600, "message": "block range exceeds 10000"}) == 10000
+    assert range_limit_err({"code": 35, "message": "Request timeout on the free plan, please upgrade to paid plan"}) is None
+    assert is_plan_error({"code": 35, "message": "method is not available on free plan"})
+    a = Provider("a", ["eth"], "u", 1000, 10 ** 6, ["paper"])
+    r = _router([a])
+
+    def send(p, payload):
+        q = payload["params"][0]
+        f, t = int(q["fromBlock"], 16), int(q["toBlock"], 16)
+        if t - f + 1 > 100:
+            return {"jsonrpc": "2.0", "id": 1, "error": {"code": 35, "message": msg}}, 1.0
+        return {"jsonrpc": "2.0", "id": 1, "result": [{"blockNumber": hex(f)}]}, 1.0
+
+    res = r.call("paper", "eth", "eth_getLogs", [{"fromBlock": hex(1000), "toBlock": hex(1249), "address": "0x1"}], send)
+    assert a.log_range["eth"] == 100
+    assert [int(x["blockNumber"], 16) for x in res["result"]] == [1000, 1100, 1200]
+    assert a.cooldown_until == 0 or a.cooldown_until < r.clock() + 60
+    assert a.errors["plan_limited"] == 0
+
+
+def test_chainstack_archive_refusal_blocks_method_only():
+    """12-20 meta（P115）：chainstack の「Archive, Debug and Trace requests are not available on your current plan」は
+    eth_getLogs だけ外し、提供元ごと（eth_call まで）1 時間外さない。"""
+    from quantdesk.agentdesk.rpc_relay import Provider
+    a = Provider("a", ["eth"], "u", 1000, 10 ** 6, ["paper"])
+    r = _router([a])
+    msg = ("Archive, Debug and Trace requests are not available on your current plan. "
+           "Visit https://console.chainstack.com/user/settings/billing to upgrade..")
+
+    def send(p, payload):
+        if p is a and payload["method"] == "eth_getLogs":
+            return {"jsonrpc": "2.0", "id": 1, "error": {"code": -32002, "message": msg}}, 1.0
+        return {"jsonrpc": "2.0", "id": 1, "result": []}, 1.0
+
+    r.call("paper", "eth", "eth_getLogs", [{"fromBlock": hex(1), "toBlock": hex(5), "address": "0x1"}], send)
+    assert a.errors["plan_limited"] == 1
+    assert "eth_getLogs" in a.bad_methods
+    assert a.cooldown_until < r.clock() + 60
