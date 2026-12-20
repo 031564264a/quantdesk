@@ -1,0 +1,46 @@
+{
+ "id": "scout-20261221-0115-hyward-0xfb493d4b-r2",
+ "by": "scout",
+ "why": "前の依頼 scout-20261221-0100-hyward-0xfb493d4b は hyperevm のログが 100 ブロック×40 まで（約 4,000）で断られた。llama_survey が読んだ 2,000 ブロック（54413453〜54415453）に絞って、0xa2940d59 のログと 0xfb493d4b への Transfer を読む",
+ "chain": "hyperevm",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xa2940d59eb625aad26f09e032a9ac161f0e8c4e8",
+     "fromBlock": "0x33e488d",
+     "toBlock": "0x33e505d"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x33e488d",
+     "toBlock": "0x33e505d",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x000000000000000000000000fb493d4b693bf7e982153ff7a0d7a955d2f454a5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x33e488d",
+     "toBlock": "0x33e505d",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x000000000000000000000000fb493d4b693bf7e982153ff7a0d7a955d2f454a5"
+     ]
+    }
+   ]
+  }
+ ]
+}
