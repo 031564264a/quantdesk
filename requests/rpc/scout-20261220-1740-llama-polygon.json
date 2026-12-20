@@ -1,0 +1,113 @@
+{
+ "id": "scout-20261220-1740-llama-polygon",
+ "by": "scout",
+ "why": "DefiLlama 調査の候補（polygon）でノートに無い送り主の証拠の取引を探す：調査の窓（head-2000〜head）で送り主が受け取った Transfer のログ、呼び出し先と送り主の getCode・nonce",
+ "chain": "polygon",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x1ec2ebf4f37e7363fdfe3551602425af0b3ceef9",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x56c889d93a2dbf097c522153457f138f5a1e284c",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0x56c889d93a2dbf097c522153457f138f5a1e284c",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5ec04bf",
+     "toBlock": "0x5ec0c8f",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x00000000000000000000000056c889d93a2dbf097c522153457f138f5a1e284c"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xc36442b4a4522e871399cd717abdd847ab11fe88",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x55265d954c2133bab412fc22082683281b348000",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0x55265d954c2133bab412fc22082683281b348000",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5ec04bf",
+     "toBlock": "0x5ec0c8f",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x00000000000000000000000055265d954c2133bab412fc22082683281b348000"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xc36442b4a4522e871399cd717abdd847ab11fe88",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x3e055cfa585a8bb6a27e07503f719173fd3d2f6b",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0x3e055cfa585a8bb6a27e07503f719173fd3d2f6b",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5ec04bf",
+     "toBlock": "0x5ec0c8f",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000003e055cfa585a8bb6a27e07503f719173fd3d2f6b"
+     ]
+    }
+   ]
+  }
+ ]
+}

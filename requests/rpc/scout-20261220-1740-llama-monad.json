@@ -1,0 +1,43 @@
+{
+ "id": "scout-20261220-1740-llama-monad",
+ "by": "scout",
+ "why": "DefiLlama 調査の候補（monad）でノートに無い送り主の証拠の取引を探す：調査の窓（head-2000〜head）で送り主が受け取った Transfer のログ、呼び出し先と送り主の getCode・nonce",
+ "chain": "monad",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x4ec87b66f2a1543f5b3b3de6e21894ee52906666",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xa7ba884561771e707f7f29bd5388b77f1e470daf",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0xa7ba884561771e707f7f29bd5388b77f1e470daf",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x7e2b1b0",
+     "toBlock": "0x7e2b980",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x000000000000000000000000a7ba884561771e707f7f29bd5388b77f1e470daf"
+     ]
+    }
+   ]
+  }
+ ]
+}

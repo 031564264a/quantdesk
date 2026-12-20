@@ -1,0 +1,78 @@
+{
+ "id": "scout-20261220-1740-llama-optimism",
+ "by": "scout",
+ "why": "DefiLlama 調査の候補（optimism）でノートに無い送り主の証拠の取引を探す：調査の窓（head-2000〜head）で送り主が受け取った Transfer のログ、呼び出し先と送り主の getCode・nonce",
+ "chain": "optimism",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x8965df1ff86c581a4003c59e93489a85b13ce543",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0x8965df1ff86c581a4003c59e93489a85b13ce543",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x999d0de",
+     "toBlock": "0x999d8ae",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000008965df1ff86c581a4003c59e93489a85b13ce543"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xc43fd459ab7e9a2a3aacca2311250f59fda04db0",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x1bdf07d87aa19e18dc18a942c3f754827f9f141e",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0x1bdf07d87aa19e18dc18a942c3f754827f9f141e",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x999d0de",
+     "toBlock": "0x999d8ae",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000001bdf07d87aa19e18dc18a942c3f754827f9f141e"
+     ]
+    }
+   ]
+  }
+ ]
+}
