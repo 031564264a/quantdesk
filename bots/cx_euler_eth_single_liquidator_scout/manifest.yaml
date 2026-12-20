@@ -1,0 +1,19 @@
+name: cx_euler_eth_single_liquidator_scout
+template: bot-tx-forensics
+mode: paper
+role: scout
+chain: ethereum
+market: euler_ethereum_0xc72706
+market_address_prefix: '0xc72706'
+liquidator: '0x6ed6878f81d3b10594ce7c7001e98056000b1998'
+function: 'liquidate(address,address,uint256,uint256)'
+evidence_source: u_liq_missed
+interval_sec: 1800
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: フラッシュ
+capital_verified: false
+live_ready: false
