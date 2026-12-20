@@ -1,8 +1,8 @@
 # notes の索引（整理役が作り直す。手で直さない）
 
 作成：2026-12-21 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
-- 手で書いたノート 835 件（まねない 301・保留 140・（未記入） 108・paper 待ち 69・取れない 27・plausible 21・個人の利用者 15・値段待ち 14・深掘りする 8・ほか）。
-- scout の自動記録 5736 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+- 手で書いたノート 839 件（まねない 301・保留 140・（未記入） 108・paper 待ち 68・取れない 27・plausible 21・個人の利用者 15・値段待ち 14・深掘りする 8・ほか）。
+- scout の自動記録 5798 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
@@ -35,7 +35,6 @@
 | まねたい | earners | hyperevm | 清算 | 2026-12-14 | [earners/hyperevm-0x7a0ea1f7.md](earners/hyperevm-0x7a0ea1f7.md) | 稼いでいる主体：HyperEVM 0x7a0ea1f770eef7e6e4d12… |
 | 取れる候補 | earners | robinhood | 清算 | 2026-12-14 | [earners/robinhood-0x3586aa1d.md](earners/robinhood-0x3586aa1d.md) | 稼いでいる主体：Robinhood チェーン 0x3586aa1db9523bb… |
 | paper 待ち | fb | - | 清算 | 2026-12-21 | [fb/2026-12-21-0055-none-ledger-follow-recheck.md](fb/2026-12-21-0055-none-ledger-follow-recheck.md) | 12-21 00:55 JST（builder-pc）：新しい単位は作らない。理… |
-| paper 待ち | fb | - | 償還 | 2026-12-21 | [fb/2026-12-21-0125-arb-sdai-cycle-gnosis.md](fb/2026-12-21-0125-arb-sdai-cycle-gnosis.md) | fb_arb_sdai_cycle_gnosis：Gnosis の一周の裁定（W… |
 | paper 待ち | fb | - | 清算 | 2026-12-20 | [fb/2026-12-20-1730-none-aave3-avax.md](fb/2026-12-20-1730-none-aave3-avax.md) | 作らなかった記録：Aave v3 Avalanche のフラッシュ清算（偵察の「… |
 | paper 待ち | fb | - | ? | 2026-12-20 | [fb/2026-12-20-1805-fix-moonwell-multicall-gas.md](fb/2026-12-20-1805-fix-moonwell-multicall-gas.md) | 直し：Moonwell の 2 単位のまとめ読みがガス上限で落ちる（12-20 … |
 | paper 待ち | fb | - | 清算 | 2026-12-20 | [fb/2026-12-20-1805-none-no-new-earner.md](fb/2026-12-20-1805-none-no-new-earner.md) | 作らなかった記録：まねる相手が増えていない（12-20 18:05 JST、作り… |
@@ -248,11 +247,16 @@
 | 作らない | fb | - | 裁定 | 2026-12-21 | [fb/2026-12-21-0040-none-flash-borrowers-recheck.md](fb/2026-12-21-0040-none-flash-borrowers-recheck.md) | 2026-12-21 00:40 JST builder-pc：作れるもの無し（… |
 | Optimism の Compound v2 型 | fb | - | 清算 | 2026-12-21 | [fb/2026-12-21-0105-none-op-ctoken-181ba7-wait.md](fb/2026-12-21-0105-none-op-ctoken-181ba7-wait.md) | 作れるもの無し（2026-12-21 01:05 JST、builder-pc） |
 | この回の単位 0 | fb | - | 清算 | 2026-12-21 | [fb/2026-12-21-0110-none-op-181ba7-is-moonwell.md](fb/2026-12-21-0110-none-op-181ba7-is-moonwell.md) | 作れるもの無し（2026-12-21 01:10 JST、builder-pc） |
+| 利益は「大きな swap の後の数回」に集中して | fb | - | 償還 | 2026-12-21 | [fb/2026-12-21-0125-arb-sdai-cycle-gnosis.md](fb/2026-12-21-0125-arb-sdai-cycle-gnosis.md) | fb_arb_sdai_cycle_gnosis：Gnosis の一周の裁定（W… |
 | 答えの取引 68 件＋research の取引 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0010-research30.md](ledger/batch-20261221-0010-research30.md) | research30 の答え（2026-12-21 00:10 JST、scou… |
 | この回に仕分けた件数は 0 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0015-gather.md](ledger/batch-20261221-0015-gather.md) | 00:15 の回：未依頼の受領書 747 件を依頼（2026-12-21 00:… |
 | この回に仕分けた件数は 20＋2 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0035-research32.md](ledger/batch-20261221-0035-research32.md) | 00:35 の回：research32 の答え 20 件・当たり 2,021 件… |
 | この回に仕分けた件数は 502＋2 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0050-gather0015.md](ledger/batch-20261221-0050-gather0015.md) | 00:50 の回：0015-gather の答え 502 件・当たり 2,156… |
 | この回に仕分けた件数は 463＋1 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0115-answers0035.md](ledger/batch-20261221-0115-answers0035.md) | 01:15 の回：0035 の答え 463 件・当たり 1,579 件・llam… |
+| この回に仕分けた件数は 3＋381＋465＝** | ledger | batch | ? | 2026-12-21 | [ledger/batch-20261221-0140-requests.md](ledger/batch-20261221-0140-requests.md) | 01:40 の回：当たり・plausible・調査用の単位を仕分けて依頼を出した… |
+| この回に仕分けた件数は 1 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0155-requests.md](ledger/batch-20261221-0155-requests.md) | 01:55 の回：当たり 1,400 件・plausible 6・調査用の単位を… |
+| この回に仕分けた件数は 475＋1 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0205-answers0140.md](ledger/batch-20261221-0205-answers0140.md) | 02:05 の回：0140 の答え 475 件・当たり 1,732 件・plau… |
+| この回に仕分けた件数は 202＋2 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0230-answers0155.md](ledger/batch-20261221-0230-answers0155.md) | 02:30 の回：0155 の答え 202 件・当たり 2,041 件・rese… |
 | 新しくまねる相手は 0 | protocols | llama | 清算 | 2026-12-21 | [protocols/llama-candidates-20261221-0100.md](protocols/llama-candidates-20261221-0100.md) | DefiLlama 調査：名前で notes に無かった候補つきプロトコル 24… |
 | （未記入） | earners | arbitrum | 清算 | 2026-12-20 | [earners/arbitrum-0xdda91289.md](earners/arbitrum-0xdda91289.md) | arbitrum 0xdda9128988bfba5fe415850e7de79… |
 | （未記入） | earners | base | 清算 | 2026-12-20 | [earners/base-0x0a09cb84.md](earners/base-0x0a09cb84.md) | base 0x0a09cb84fd5bad39b8dbd7c982bc29aee… |
@@ -874,26 +878,26 @@
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1571 | 1033 |
-| ethereum | 1311 | 1201 |
-| base | 588 | 350 |
-| polygon | 455 | 314 |
-| arbitrum | 256 | 156 |
+| bsc | 1582 | 1044 |
+| ethereum | 1345 | 1234 |
+| base | 593 | 356 |
+| polygon | 461 | 318 |
+| arbitrum | 256 | 158 |
 | avalanche | 214 | 99 |
-| optimism | 143 | 113 |
+| optimism | 144 | 114 |
 | robinhood | 113 | 91 |
-| gnosis | 111 | 36 |
+| gnosis | 112 | 36 |
 | hyperevm | 78 | 64 |
-| sonic | 74 | 38 |
+| sonic | 74 | 39 |
+| linea | 68 | 47 |
 | unichain | 68 | 16 |
 | anubi | 66 | 51 |
-| linea | 66 | 46 |
 | scroll | 57 | 14 |
-| plasma | 47 | 1 |
+| plasma | 48 | 1 |
 | ink | 41 | 16 |
 | fantom | 37 | 0 |
 | mantle | 36 | 22 |
-| celo | 31 | 14 |
+| celo | 32 | 15 |
 | okb | 27 | 2 |
 | soneium | 25 | 9 |
 | pls | 24 | 1 |

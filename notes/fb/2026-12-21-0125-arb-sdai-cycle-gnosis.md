@@ -63,3 +63,11 @@
 - 前後：前 = 試算 0 回（quoter_missing で止まる）。後 = テスト 14 件（相手の Swap の再現・区切りを越えて空の範囲で止まる・にせチェーンで won/lost_race）が通る。サーバーでの数字は次の回の stats で比べる。
 - 依頼：fb-20261221-0215-gnosis-v3-state（3 プールの slot0・liquidity・fee・tickSpacing・token0 と、49888900 の slot0＝古い状態が読めるか）。**未確認**（答え待ち）。
 - 依頼 fb-20261221-0200-gnosis-quoter-cands は使わなくなった（答えが来たら番地だけ記録する）。
+
+## 02:35 追記：答え fb-20261221-0215-gnosis-v3-state（02:15 JST、中継の research レーン）とサーバーでの最初の 30 回
+- 3 プールの最新の状態：0x38954fab fee 3000・tickSpacing 60・token0 wstETH・tick 33085・liquidity 0xae2db367…（相手の 49888144 の Swap と同じ値＝その後 LP の出入りなし）。
+  0x67209925 fee 3000・60・token0 wstETH・tick 73257。**0x891f88fa fee 500・tickSpacing 10・token0 sDAI・tick 2408**（手元の再現で当てた 500 と一致）。
+  4 つの slot0（最新 3・ブロック 49888900＝0x2f93e84 の 1）の sqrtPriceX96 から手元の tick_at_sqrt で出した tick が、返った tick と **4 件とも一致**。古いブロックの状態は research レーンでは読めた。
+- 答え fb-20261221-0200-gnosis-quoter-cands：0x61ffe014・0xb27308f9・0x3d4e44eb・0x82825d05 はコード無し。0x78d78e42・0xc6d25285 はコードありだが quoteExactInput はリバート（quoter ではない）。→ 手元の計算にしたのは正しかった。
+- サーバー（wiki 17:30 UTC 版の runner_ds.scoreboard）：新しい版で 30 回、errors 1（中継の接続切れ）、v3_calls 7/回、最新ブロック 49889843 の最良は輪なし（net -0.0）、**active_blocks 0 が続く**。
+  → 絞り込みのログが本当に 0 件か、形が違うのかを依頼 fb-20261221-0235-gnosis-cycle-logs で確かめる（**未確認**、答え待ち）。0 件が本当なら、この約 15 分の 30 回（約 180 ブロック）にプールの動きが無かっただけ。
