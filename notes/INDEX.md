@@ -1,14 +1,15 @@
 # notes の索引（整理役が作り直す。手で直さない）
 
 作成：2026-12-20 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
-- 手で書いたノート 735 件（まねない 297・保留 132・（未記入） 92・paper 待ち 56・取れない 25・plausible 21・個人の利用者 15・値段待ち 8・深掘りする 6・ほか）。
-- scout の自動記録 4843 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+- 手で書いたノート 740 件（まねない 297・保留 132・（未記入） 93・paper 待ち 56・取れない 25・plausible 21・個人の利用者 15・値段待ち 9・深掘りする 7・ほか）。
+- scout の自動記録 4919 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
 
 | 判定 | 置き場 | チェーン | 手口・種類 | 最終更新 | ファイル | 中身 |
 |---|---|---|---|---|---|---|
+| 深掘りする | ledger | avalanche | 清算 | 2026-12-20 | [ledger/avalanche-0x351087a7.md](ledger/avalanche-0x351087a7.md) | avalanche 0x351087a7e384a0d127629ebebbca… |
 | 深掘りする | ledger | base | 清算 | 2026-12-19 | [ledger/base-0x1294d0ee.md](ledger/base-0x1294d0ee.md) | base-0x1294d0ee：金庫の持分を受け取って USDC に戻し売る（清… |
 | 深掘りする | ledger | base | 裁定 | 2026-12-19 | [ledger/base-0xc9a56bab.md](ledger/base-0xc9a56bab.md) | base 0xc9a56bab690111621c0ebcb055c7c5dc4… |
 | 深掘り候補 14 | ledger | batch | 裁定 | 2026-12-19 | [ledger/batch-20261219-1335.md](ledger/batch-20261219-1335.md) | 判定ごとの組数：深掘り候補 14、値段待ち（swap） 321、値段待ち（未知ト… |
@@ -233,6 +234,10 @@
 | （未記入） | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0355-plausible.md](ledger/batch-20261220-0355-plausible.md) | ／ 判定 ／ チェーン ／ 送り主 ／ 呼び出し先 ／ 証拠 ／ 答え ／ 種類… |
 | 台帳にあり 241 | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-0425-hits.md](ledger/batch-20261220-0425-hits.md) | 流し見の当たりのまとめ仕分け（2026-12-20 04:25 JST、tool… |
 | （未記入） | ledger | batch | ? | 2026-12-20 | [ledger/batch-20261220-0425-plausible.md](ledger/batch-20261220-0425-plausible.md) | ／ 判定 ／ チェーン ／ 送り主 ／ 呼び出し先 ／ 証拠 ／ 答え ／ 種類… |
+| 値段待ち | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-1415-answers0425.md](ledger/batch-20261220-1415-answers0425.md) | 判定ごとの組数：値段待ち（swap） 14、値段待ち（未知トークンが増える） 5… |
+| 答え待ち 34 | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-1415-candcheck.md](ledger/batch-20261220-1415-candcheck.md) | 判定ごとの組数：答え待ち 34、深掘り候補（受け取り） 2、まねない（両側の売買… |
+| 台帳にあり | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-1415-hits.md](ledger/batch-20261220-1415-hits.md) | 流し見の当たりのまとめ仕分け（2026-12-20 13:51 JST、tool… |
+| （未記入） | ledger | batch | 裁定 | 2026-12-20 | [ledger/batch-20261220-1415-plausible.md](ledger/batch-20261220-1415-plausible.md) | ／ 判定 ／ チェーン ／ 送り主 ／ 呼び出し先 ／ 証拠 ／ 答え ／ 種類… |
 | 349〜408 行 | protocols | arbitrum | 裁定 | 2026-12-20 | [protocols/arbitrum-llama-20261220-0010.md](protocols/arbitrum-llama-20261220-0010.md) | Arbitrum の DefiLlama 調査：349〜408 行（12-20 … |
 | （未記入） | earners | arbitrum | 清算 | 2026-12-19 | [earners/arbitrum-0x628b1590.md](earners/arbitrum-0x628b1590.md) | arbitrum 0x628b159026103e7915fb54712256d… |
 | （未記入） | earners | ethereum | 清算 | 2026-12-19 | [earners/ethereum-6b66d9a4.md](earners/ethereum-6b66d9a4.md) | ethereum 0x6b66d9a424268eaf3219d2873159b… |
@@ -774,34 +779,34 @@
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1368 | 848 |
-| ethereum | 1026 | 927 |
-| base | 470 | 277 |
-| polygon | 342 | 211 |
-| arbitrum | 234 | 139 |
+| bsc | 1393 | 873 |
+| ethereum | 1034 | 935 |
+| base | 487 | 284 |
+| polygon | 348 | 217 |
+| arbitrum | 235 | 139 |
 | avalanche | 210 | 102 |
-| optimism | 139 | 109 |
-| gnosis | 92 | 29 |
-| robinhood | 89 | 69 |
-| sonic | 69 | 37 |
+| optimism | 140 | 110 |
+| gnosis | 93 | 30 |
+| robinhood | 91 | 71 |
+| sonic | 69 | 36 |
 | anubi | 66 | 51 |
-| unichain | 63 | 14 |
-| hyperevm | 59 | 45 |
-| linea | 53 | 35 |
-| scroll | 51 | 10 |
-| plasma | 41 | 2 |
+| unichain | 66 | 15 |
+| hyperevm | 63 | 49 |
+| linea | 54 | 36 |
+| scroll | 52 | 11 |
+| plasma | 41 | 1 |
 | fantom | 36 | 0 |
 | mantle | 34 | 21 |
-| ink | 32 | 10 |
-| celo | 30 | 14 |
+| ink | 33 | 10 |
+| celo | 31 | 14 |
 | okb | 23 | 2 |
 | pls | 23 | 1 |
 | hemi | 21 | 12 |
-| soneium | 18 | 7 |
-| monad | 15 | 12 |
+| soneium | 20 | 7 |
+| monad | 16 | 13 |
 | doma | 13 | 5 |
+| zksync | 12 | 10 |
 | metis | 12 | 5 |
-| zksync | 11 | 9 |
 | abstract | 11 | 3 |
 | hyperliquid | 11 | 2 |
 | tko-mainnet | 11 | 1 |
