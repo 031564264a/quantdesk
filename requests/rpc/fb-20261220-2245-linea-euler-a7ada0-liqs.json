@@ -1,0 +1,124 @@
+{
+ "id": "fb-20261220-2245-linea-euler-a7ada0-liqs",
+ "by": "builder",
+ "chain": "linea",
+ "why": "台帳 event_ledger の euler_v2 linea 0xa7ada0d4 が 7 日 43・24 時間 41 件に増えた（12-18 は 2 件で『まねない』）。清算者・借り手・担保と、vault の name/symbol/asset/totalAssets/totalBorrows/EVC()/oracle を読み、1 取引で閉じる清算者がいるかを見る。topic0 は Euler v2 の Liquidate(address,address,address,uint256,uint256)（手元の keccak）",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x1f65631",
+     "toBlock": "0x1f68510"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x1f68511",
+     "toBlock": "0x1f6b649"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0x01e1d114"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0xa70354a1"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0x7dc0d1d0"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0x3e833364"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa7ada0d422a8b5fa4a7947f2cb0ee2d32435647d",
+     "data": "0x6a16ef84"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
