@@ -506,3 +506,33 @@ def test_fast_recheck_failure_falls_back_to_the_normal_run(monkeypatch):
     state["pending"] = [{"t": 0, "borrower": BORROWER}]
     r = u.step(state)
     assert "fast_path" not in r and r["errors"] == 0
+
+
+def test_multicall_splits_on_out_of_gas(monkeypatch):
+    """12-20：まとめ読みが中継のガス上限で落ちたら半分に割って読み直す（件数と順番は変わらない）。"""
+    seen = []
+
+    def fake_call(to, data, frm=None, override=None, gas=None):
+        part = decode(["bool", "(address,bytes)[]"], bytes(data)[4:])[1]
+        seen.append(len(part))
+        if len(part) > 40:
+            raise u.RpcError({"code": -32003, "message": "out of gas: gas required exceeds: 10000000"})
+        return encode(["(bool,bytes)[]"], [[(True, p[1]) for p in part]])
+
+    monkeypatch.setattr(u, "call", fake_call)
+    calls = [("0x" + "11" * 20, i.to_bytes(4, "big")) for i in range(150)]
+    out = u.multicall(calls)
+    assert [bytes(r[1]) for r in out] == [c[1] for c in calls]
+    assert seen == [150, 75, 37, 38, 75, 37, 38]
+
+
+def test_multicall_other_errors_still_raise(monkeypatch):
+    def fake_call(to, data, frm=None, override=None, gas=None):
+        raise u.RpcError({"code": -32603, "message": "Internal error"})
+
+    monkeypatch.setattr(u, "call", fake_call)
+    try:
+        u.multicall([("0x" + "11" * 20, b"\x00\x00\x00\x01")] * 3)
+        assert False
+    except u.RpcError:
+        pass
