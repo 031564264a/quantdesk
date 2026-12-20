@@ -1,0 +1,38 @@
+name: fb_arb_sdai_cycle_gnosis
+author: builder-pc/opus-5.5
+type: arbitrage              # 一周の裁定（WXDAI -> sDAI -> wstETH -> GNO -> WXDAI と逆回り。1 取引で閉じる）
+template: none
+chain: gnosis
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約は無い
+guarantor: none              # 本番の契約が無いので名指しできない（作るなら atomic_revert：輪が閉じなければ取り消す）
+labels: {type: 裁定, continuity: 大きな swap の後に出る, counterpart: active, competition: いる（ガスの競り 1,000〜2,000 gwei）, capital: 自己資金 210〜260 WXDAI（相手）}
+earner_evidence: >
+  notes/earners/2026-12-21-gnosis-sdai-cycle.md（scout-pc が受領書で確かめた。答え scout-20261221-0035-research34-gnosis）。
+  送り主 0x6668a96e8da2ef7696bea7972329410942cf1336 → 契約 0x46e03db2fe0cd09b71cc209f0e88f6c854b53e98（関数 0x7a2e2a25）。
+  0x22b16f09…d90b（49888144）+6.0845 WXDAI・ガス 0.8858、0xc81839a0…889e（49888152）+3.9099・0.3515、
+  0x752bb8eb…f16b（49888159）+4.1647・0.4791。3 回で差し引き +12.44 xDAI。台帳では 7 日 5,963 回のフラッシュの借り手。
+not_duplicate: >
+  ds_thin_backrun_gnosis は 1 プールの往復（v2 の歪みを DefiLlama の値段と比べる）で、見つけるのが約 39 ブロック遅く、gas_usd 0 の数字。
+  この単位は相手と同じ 4 段の輪（sDAI の預け入れを含む）を、ブロックの終わりごとの準備金で試算し、消えたブロックと比べて速さを測る。
+  cx_gnosis_*・ds_scout_*_gnosis は調べ物で、この輪は見ていない。fb_hold_aavefork_gnosis は清算。
+simulates: >
+  v2 の getAmountOut と同じ整数計算（準備金は Sync のログと getReserves の eth_call）と、sDAI の previewDeposit / previewRedeem の eth_call。
+  本番で送る取引そのものの eth_call ではない（契約が無い）。ガス代は 40 万ガス × min(gasPrice, 5 gwei)。
+unverified: >
+  5 つのプールが v2 型か（依頼 scout-20261221-0110-gnosis-sdai-cycle・fb-20261221-0120-gnosis-cycle-pools の答え待ち。
+  v2 でなければ unsupported_pool に出て輪から外れる）。手数料は 0.3% を既定（Swapr なら swapFee() を読む）。
+expectation:
+  expected: "大きな swap のあと数ブロックだけ機会が出る。30 秒おきでは相手（ガスの競り）より遅く、ほとんど lost_race。"
+  good_signs:
+    - "race_cum.won_race が 1 以上（こちらが見た時点でまだ開いていた）"
+    - "best_in_window.net が 1 WXDAI を超える回がある"
+  bad_signs:
+    - "unsupported_pool に 2 つ以上（輪が組めない）→ 型を直すか止める"
+    - "runs 300 以上で opportunities 0"
+  compare:
+    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "races[].net_wxdai の合計（自分が先に見ていた分だけ est_net_usd に入る）と、相手の受領書の利益（数えない）"
