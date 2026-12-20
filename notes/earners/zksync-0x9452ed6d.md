@@ -1,7 +1,7 @@
-# zksync 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: ds_scout_dex_earners_zksync、2026-12-15 20:10 JST 更新）
+# zksync 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: u_scout_tx_earners、2026-12-20 08:45 JST 更新）
 
-- 手口：Swap V2/V3 ログの tx 送信者。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ + WETH 引出 − 実測ガス（selector 0x38ed1739、300 ブロック 2325 秒窓で実測 2 件、24h 換算は上限 37 倍）（呼び出し先 0x18381c0f738146fb694de18d1106bde2be040fa4）
-- 直近24時間：74 回、推定利益 6.4883 ドル、平均ガス代 0.009124 ドル
+- 手口：selector 0x8aa74f71（全取引の流し見で検出）（呼び出し先 0x1b887a14216bdeb7f8204ee6a269bd9ff73a084c）
+- 直近24時間：7 回、推定利益 155.71 ドル、平均ガス代 0.012 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x3244bcccd0297f05ae853ecfb0018de722e0f54aaadc18032aa1973a35e7a25b, 0xf1e8b4a82a2344725ed329b75f3fa6b6429e1c7c579a041d1ba4bd4478b186bc
-- 出典：scout 単位 ds_scout_dex_earners_zksync の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 証拠の取引：0x032755c64033438066589e929b83b0654275355df7a2f1f825ebf2e37e8c32cc, 0x2bd3e0660c6a98747e992489543edfd5cf0394dd00b4a832f53771d831910a6e, 0xdc00f452feaa3e562c41ccbd8b033960a6db466cd838a561d5ff7d48df242e97, 0xde4d55a7d97e5c9248cbcc1985a001ef593c3b6b2f4cb175295ab04f82142fe3, 0x34542c16599dc20848ccc2497c0ddf4e2d727e74f38a7d44b61100cfafef044f
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
