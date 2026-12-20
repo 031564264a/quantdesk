@@ -195,7 +195,27 @@ def load_board():
     return out
 
 
+# 12-20 21:45 meta（P122）：16:22 に本番の単位を毎ブロック動かし始めてから、本番 liq_flash_l2 の見張りが全市場で 2〜4 倍遅くなった
+# （base watch_mc_ms p50 116→929 ms・head_gap 2→8、提供元の違う Scroll・Optimism も 2.3 倍＝共通の CPU の取り合いと見る。
+# notes/proposals/2026-12-20-fast-units-slow-live.md）。オーナー指示「全ての bot が同じブロックに届くように」は変えず、
+# runner（paper と AI の単位）の CPU の優先度だけ下げて、本番 bot・中継に先を譲る。main の最初に呼ぶので、後で作るスレッドも引き継ぐ。
+RUNNER_NICE = int(os.environ.get("RUNNER_NICE", "10"))
+
+
+def lower_priority(n=None):
+    """このプロセスの nice を n 上げる（下げる方向には使わない）。Windows・権限が無いときは何もしない。上げた量を返す。"""
+    n = RUNNER_NICE if n is None else n
+    if n <= 0 or not hasattr(os, "nice"):
+        return 0
+    try:
+        os.nice(n)
+        return n
+    except Exception:  # noqa: BLE001
+        return 0
+
+
 def main():
+    lower_priority()
     board = load_board()
     units, mtimes, next_run, running = {}, {}, {}, set()
     pool = ThreadPoolExecutor(max_workers=WORKERS)
