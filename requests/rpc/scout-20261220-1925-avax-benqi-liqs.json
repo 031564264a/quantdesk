@@ -1,0 +1,98 @@
+{
+ "id": "scout-20261220-1925-avax-benqi-liqs",
+ "by": "scout",
+ "why": "llama_survey の Avalanche（612 行・候補 0）で Benqi（Compound v2 型、TVL 151M、単位なし・ノートなし）は窓 2,000 ブロックに借り・返しの利用者だけで清算が無かった。約 15 万ブロック（約 3 日）の LiquidateBorrow（Compound の topic、アドレス絞りなし＝Avalanche の Compound 型全部）で清算者と回数を見る。Comptroller 0x486af395（覚えている値・未確認）の getAllMarkets と、調査の値の市場 0x5c0401e8・0x89a415b3・0xb715808a の symbol・comptroller を確かめる",
+ "chain": "avalanche",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x486af39519b4dc9a7fccd318217352830e8ad9b4",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x486af39519b4dc9a7fccd318217352830e8ad9b4",
+     "data": "0xb0772d0b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5c0401e81bc07ca70fad469b451682c0d747ef1c",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5c0401e81bc07ca70fad469b451682c0d747ef1c",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x89a415b3d20098e6a6c8f7a59001c67bd3129821",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x89a415b3d20098e6a6c8f7a59001c67bd3129821",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb715808a78f6041e46d61cb123c9b4a27056ae9c",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb715808a78f6041e46d61cb123c9b4a27056ae9c",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ],
+     "fromBlock": "0x62aafc5",
+     "toBlock": "0x62cf9b5"
+    }
+   ]
+  }
+ ]
+}
