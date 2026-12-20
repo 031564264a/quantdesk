@@ -13,6 +13,7 @@
   ＝7 日で 3 件・清算者 3 人。プラスは WETH 借金・USDC 担保の 1 件だけ。
 """
 import json
+import re
 import time
 
 import requests
@@ -173,10 +174,12 @@ def rpc_kind(e):
     m = str(e).lower()
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
+    # 12-21 paper-judge：「block range extends beyond current head block」は幅の問題でなく、中継の提供元どうしの最新ブロックの差。
+    # 先に rpc_lag と見る（前は "range" で rpc_range になり、幅を半分にし続けて errors が 42→104 と増えていた）
+    if "beyond" in m or "above the latest" in m or "head block" in m or "not found" in m or "lag" in m:
+        return "rpc_lag"
     if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m) or "limit" in m:
         return "rpc_range"
-    if "beyond" in m or "above the latest" in m or "not found" in m or "lag" in m:
-        return "rpc_lag"
     return "rpc_denied"
 
 
@@ -428,7 +431,18 @@ def scan(state, head, res, now):
         if frm > to:
             break
         try:
-            moves, liqs = parse_logs(get_logs(frm, to))
+            try:
+                moves, liqs = parse_logs(get_logs(frm, to))
+            except Exception as e:  # noqa: BLE001
+                # 12-21 paper-judge：答えた提供元の最新（"head N"）が eth_blockNumber より古いときは、その最新までで 1 回だけ読み直す
+                # （その最新まで読み終えていれば失敗に数えず、次の回に進める）
+                mh = re.search(r"head (\d+)", str(e))
+                if rpc_kind(e) != "rpc_lag" or not mh:
+                    raise
+                to = int(mh.group(1)) - LOG_LAG
+                if to < frm:
+                    break
+                moves, liqs = parse_logs(get_logs(frm, to))
             fresh += absorb(state, moves, liqs, now, True)
         except Exception as e:  # noqa: BLE001
             shrink(e, "logs_fwd")

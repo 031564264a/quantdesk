@@ -666,3 +666,22 @@ def test_invalid_params_on_logs_also_halves_the_range(monkeypatch):
     res = {"errors": 0, "fail_kind": {}}
     u.scan(state, 1_000_000 + 240, res, 0)          # 60 秒ぶん進んだ先頭に追いつける
     assert res["fail_kind"] == {} and state["fwd"] > fwd0 and u.FWD_CHUNKS * u.MIN_CHUNK > 240
+
+
+def test_head_lag_is_rpc_lag_and_rereads_to_provider_head(monkeypatch):
+    """12-21 paper-judge：提供元の最新が eth_blockNumber より古い答え（"beyond current head block"）は rpc_lag。幅を狭めず、答えた最新までで読み直す。"""
+    msg = "block range extends beyond current head block: requested 72991301, head 72991248"
+    assert u.rpc_kind(RuntimeError(msg)) == "rpc_lag"
+    calls = []
+
+    def fake_logs(frm, to):
+        calls.append((frm, to))
+        if to > 72991248:
+            raise u.RpcError({"code": -32602, "message": msg})
+        return []
+    monkeypatch.setattr(u, "get_logs", fake_logs)
+    state = {"fwd": 72991200, "back": 72991200, "back_floor": 72991200, "chunk": 100, "accounts": {}, "active": {}}
+    res = {"errors": 0, "fail_kind": {}}
+    u.scan(state, 72991303, res, 0)
+    assert res["errors"] == 0 and res["fail_kind"] == {}, res
+    assert state["fwd"] == 72991248 - u.LOG_LAG + 1 and state["chunk"] == 100
