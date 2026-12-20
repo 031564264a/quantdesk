@@ -1,4 +1,4 @@
-# STATUS（12-20 17:31 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-20 17:46 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service, qd-live-morpho-hold-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 6875・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 6884・試算プラス 0・送信 0・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 27538・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 27631・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 21 → 同じ取引の試算プラス 4 → 本番 試算プラス 45・着地 1
@@ -21,25 +21,24 @@
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - morpho_base：点数 517248.822・24h 11 件・純益 18317067.55 ドル・清算者 7・遅い割合 0.2
 - aave_auto_bsc_0xe29a55：点数 890.908・24h 3 件・純益 18711.04 ドル・清算者 3・遅い割合 1.0
-- aave_auto_gnosis_0xfb9b49：点数 355.212・24h 2 件・純益 592.02 ドル・清算者 1・遅い割合 0.5
+- aave_auto_gnosis_0xfb9b49：点数 177.606・24h 3 件・純益 592.02 ドル・清算者 2・遅い割合 0.5
 - aave_auto_linea_0xc6ff96：点数 6.365・24h 13 件・純益 17.36 ドル・清算者 3・遅い割合 1.0
 - morpho_arbitrum：点数 1.771・24h 5 件・純益 3.22 ドル・清算者 2・遅い割合 1.0
 
 ## 機会カード（cards.json）
-- blocked 6, covered 8, needs_template 19, ready 4
+- blocked 7, covered 8, needs_template 19, ready 3
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-20 17:22 codex skip liq_aave_fork:hyperlend_hyperevm
-- card 12-20 17:28 codex claimed liq_aave_fork:aave_auto_mantle_0xcfa5ae
-- card 12-20 17:28 codex skip liq_aave_fork:aave_auto_mantle_0xcfa5ae
-- codex 12-20 16:41  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 8:10 AM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
+- card 12-20 17:35 codex skip liq_aave_fork:aave_metis
+- card 12-20 17:38 codex claimed liq_aave_fork:aave_auto_linea_0xc6ff96
+- card 12-20 17:38 codex skip liq_aave_fork:aave_auto_linea_0xc6ff96
 - codex 12-20 17:17  skip cx_liquidation_market_review
 - codex 12-20 17:30  JSONDecodeError: Extra data: line 1 column 12473 (char 12472) 
+- codex 12-20 17:41  skip cx_optimism_compound_dust
 - free 12-20 17:16 openrouter:google HTTP 401 
 - free 12-20 17:16 openrouter:google cardfill: HTTP 401 
 - free 12-20 17:17 openrouter:google no_card 
@@ -52,4 +51,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P120 Morpho の本番 bot の試算の失敗 21 万回・試算プラス 0、遅くても取れた額の水増し（BSC 18,711 ドルは実際に残った額（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 45 / notes の全ページ 6535
+- 渡したページ 45 / notes の全ページ 6552

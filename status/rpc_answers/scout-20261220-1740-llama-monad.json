@@ -1,0 +1,56 @@
+{
+ "id": "scout-20261220-1740-llama-monad",
+ "chain": "monad",
+ "by": "scout",
+ "asked": "DefiLlama 調査の候補（monad）でノートに無い送り主の証拠の取引を探す：調査の窓（head-2000〜head）で送り主が受け取った Transfer のログ、呼び出し先と送り主の getCode・nonce",
+ "answered_at": "2026-12-20 17:30:13 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x4ec87b66f2a1543f5b3b3de6e21894ee52906666",
+    "latest"
+   ],
+   "result": "0x",
+   "ms": 760.5
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xa7ba884561771e707f7f29bd5388b77f1e470daf",
+    "latest"
+   ],
+   "result": "0x",
+   "ms": 920.7
+  },
+  {
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0xa7ba884561771e707f7f29bd5388b77f1e470daf",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 919.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x7e2b1b0",
+     "toBlock": "0x7e2b980",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x000000000000000000000000a7ba884561771e707f7f29bd5388b77f1e470daf"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 792.2
+  }
+ ]
+}
