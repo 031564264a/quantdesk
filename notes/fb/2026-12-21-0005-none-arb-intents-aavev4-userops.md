@@ -21,6 +21,20 @@
 - event_ledger top：notes・bots に番地の無い市場（BSC の Compound 型 5 本、Arbitrum 0x102442a3・Optimism 0x801e0dc6・Avalanche 0xb2e7216f・Mantle 0x5757b15f の Aave 型）を依頼。
 - llama_survey（Base・Arbitrum・Polygon、Derivatives・CDP・Yield・Options・Lending、TVL 2M 以上）で番地が notes に無いもの：どれも 2,000 ブロックの窓でイベント 0（Alchemix v3 Base 2.1M、Yield Yak Arbitrum 3.5M など）。
 
+## 4. 00:15 の wiki で来た答え（7 依頼）
+- fb-20261220-2350-arb-poly-flash-borrowers3：Arbitrum 0xbe99cf6b・0xe33dcaab は同じ送り主 0x32b527a1（関数 0x11e9f6ec）の **2 プールの輪の裁定**。
+  0xceb75846…（block 535,083,948）：プール 0xfb5f69e9 と 0x58c3812d の間で USDC 1,400 ↔ WETH 0.9095、送り主に USDC +0.225、ガス 0.00000897 ETH（約 3 セント）＝約 +0.19 ドル。
+  0xb58dc30c…（block 535,083,923）：USDT +0.063、ガス 0.0000151 ETH（約 5 セント）＝ほぼ 0。→ まねない（fb_arb_cycle_* と同じ型、成績 機会 7・プラス 0）。
+- fb-20261220-2350-poly-flash-borrower-3ca5fb：0xaf4addbb…（block 99,379,664、0x0000001c → 0xde9c0a7c）は 0x7912e9cb に USDT 0.019、ガス 0.183 POL＝ちり。まねない。
+- fb-20261221-0000-bsc-ctoken-liqs：5 市場は古いフォークの残り。0x89bb17af＝dmUSD（name「DEMET」、comptroller 0x3632e782、借入 約 9,390 USDT）、0xeb818d27＝oBUSD（Ola、0x4f92913b、借入 約 255 BUSD）、
+  0xd83c88db＝crUSD（Cream、0x589de0f0）、0x5e873f0d＝SETH（0x139152f1）、0x983a727a＝iUSX（dForce、comptroller() は取り消し）。LiquidateBorrow のログは範囲が広すぎて断られた（-32005、**未確認**）。
+  7 日 10 件は 1 つの時刻にまとまる（台帳 first=last）＝1 回の掃除。単位は作らない。
+- fb-20261221-0005-arb-aave-102442-liqs：0x102442a3 は getCode 1,780 バイト・FLASHLOAN_PREMIUM_TOTAL 9（Aave v2 型）・ADDRESSES_PROVIDER は取り消し。前後 30 分の LiquidationCall 0 件（ブロックの見積もりが外れた可能性、**未確認**）。7 日 4 件が同じ時刻＝1 取引。作らない。
+- fb-20261221-0005-op-aave-801e0d-liqs：0x801e0dc6（ADDRESSES_PROVIDER 0x7c8e407d・手数料 5・資産 7 本ほど）の清算 1 件 0x462c4969…（block 160,954,459、担保＝借入＝0x0b2c639c＝USDC、返済 76,271＝0.076 ドル、清算者 0xcfbef4eb）＝ちり。
+- fb-20261221-0010-avax-aave-b2e721-liqs：0xb2e7216f（手数料 9＝v2 型、ADDRESSES_PROVIDER 取り消し）、前後 20 分 2 窓とも 0 件（**未確認**）。7 日 2 件。作らない。
+- fb-20261221-0010-mantle-aave-5757b1-liqs：0x5757b15f（ADDRESSES_PROVIDER 0xd6243456・手数料 5）の清算 2 件 0x728d6f97…（block 104,443,076）・0x0756188d…（104,667,965）、
+  担保 WMNT（0x78c1b0c9）・借入 USDC（0x09bc4e0d）、返済 0.58・0.29 ドル、清算者はどちらも 0x5d521b4f＝ちり。作らない。
+
 ## 結論
 - この回の単位：0（根拠＝1 取引で閉じて自分に現金が残る、まだ写していない相手が確かめられない）。
-- 答え待ち（**未確認**）：fb-20261220-2350-arb-poly-flash-borrowers3・fb-20261220-2350-poly-flash-borrower-3ca5fb・fb-20261221-0000-bsc-ctoken-liqs・fb-20261221-0005-arb-aave-102442-liqs・fb-20261221-0005-op-aave-801e0d-liqs・fb-20261221-0010-avax-aave-b2e721-liqs・fb-20261221-0010-mantle-aave-5757b1-liqs。
+- 7 依頼の答えは 00:15 の wiki で全部来た（上の 4）。どれも輪の裁定・ちり・1 回の掃除で、まねる相手 0。台帳 top・flash_borrowers・tx_skim・markets・llama_survey は資金のあるチェーンで「番地が未出」のものが残っていない。
