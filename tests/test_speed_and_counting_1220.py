@@ -116,7 +116,7 @@ def test_flash_bot_reads_pending_on_base_and_can_fall_back():
 
 def test_ai_executor_picks_up_intents_every_second():
     src = (ROOT / "live/ai_live.py").read_text(encoding="utf-8")
-    assert 'QD_AI_EXEC_POLL_SEC", "1"' in src and "time.sleep(EXEC_POLL_SEC)" in src
+    assert 'QD_AI_EXEC_POLL_SEC", "1"' in src and "time.time() - last_run >= EXEC_POLL_SEC" in src
 
 
 def test_unrealized_profit_is_not_catchable():

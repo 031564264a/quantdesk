@@ -103,11 +103,33 @@ def jsave(p, d):
     Path(p).write_text(json.dumps(d, indent=1, ensure_ascii=False))
 
 
+INTENTS_DIR = ROOT / "runner" / "intents"   # 12-20：本番の単位が回の直後に書く依頼（runner.write_intents）
+
+
 def board():
     b = {}
     for f in SB:
         b.update(jload(f, {}).get("board", {}))
+    # 12-20（同じブロックに届くように）：1 分ごとの成績表より新しい依頼のファイルがあれば、そちらを使う
+    for f in INTENTS_DIR.glob("*.json") if INTENTS_DIR.exists() else []:
+        j = jload(f, None)
+        if not isinstance(j, dict) or "t" not in j:
+            continue
+        v = dict(b.get(f.stem) or {})
+        if float(j["t"]) >= float(v.get("last_ok") or 0):
+            v["latest"] = {**(v.get("latest") or {}), "intents": j.get("intents") or []}
+            v["last_ok"] = float(j["t"])
+            v["intent_heads"] = j.get("heads")
+            b[f.stem] = v
     return b
+
+
+def intents_signature():
+    """依頼のファイルの更新時刻の組。変わったらすぐ execute する。"""
+    try:
+        return tuple(sorted((e.name, e.stat().st_mtime_ns) for e in os.scandir(INTENTS_DIR) if e.name.endswith(".json")))
+    except OSError:
+        return ()
 
 
 def rpc(chain, method, params, timeout=15):
@@ -600,7 +622,9 @@ def execute(signer_cls=KmsSigner, now=None):
                 if ok_tx and pm:
                     today["profit_usd"] = round(today.get("profit_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
                 report["sent"].append({"unit": unit, "chain": chain, "tx": h, "status": rec and rec.get("status"),
-                                       "gas_usd": round(used, 4), "why": str(it.get("why", ""))[:120]})
+                                       "gas_usd": round(used, 4), "why": str(it.get("why", ""))[:120],
+                                       "intent_age_ms": round((time.time() - float(v.get("last_ok") or 0)) * 1000),
+                                       "intent_head": (v.get("intent_heads") or {}).get(chain)})
             except Exception as e:  # noqa: BLE001
                 report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"
     jsave(LEDGER, led)
@@ -632,11 +656,15 @@ if __name__ == "__main__":
     if cmd == "deploy":
         deploy()
     elif cmd == "execute":
-        while True:                          # qd-ai-exec.service が動かす。1 秒ごと
-            try:
-                execute()
-            except Exception as e:  # noqa: BLE001
-                print("execute", e)
-            time.sleep(EXEC_POLL_SEC)
+        last_sig, last_run = None, 0.0      # qd-ai-exec.service が動かす。依頼のファイルが変わったらすぐ、無くても 1 秒ごと
+        while True:
+            sig = intents_signature()
+            if sig != last_sig or time.time() - last_run >= EXEC_POLL_SEC:
+                last_sig, last_run = sig, time.time()
+                try:
+                    execute()
+                except Exception as e:  # noqa: BLE001
+                    print("execute", e)
+            time.sleep(0.05)
     elif cmd == "gate":
         print(json.dumps({u: gate(u)[:2] for u in sys.argv[2:]}, ensure_ascii=False, indent=1))

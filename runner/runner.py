@@ -46,6 +46,63 @@ EST_NET_MAX_PER_STEP = 10_000.0
 #   - 間隔は RESEARCH_INTERVAL_SEC（既定 2 時間）以上、同時に動かすのは RESEARCH_WORKERS（既定 2）まで＝いつもの単位の邪魔をしない。
 #   - 成績表に research: 1 を付ける。偵察役がそこから候補（アドレス・取引）を拾い、受領書で確かめてから notes に書く。
 RESEARCH_INTERVAL_SEC = int(os.environ.get("RESEARCH_INTERVAL_SEC", "7200"))
+
+# 12-20 オーナー指示「全ての bot が同じブロックに届くようにして」：本番に契約がある単位（live/ai_deployed.json）は、
+# 30 秒ごとではなく、その単位のチェーンに新しいブロックが来るたびに動かす（前の回が終わっていれば）。
+# 依頼（intents）は 1 分ごとの成績表を待たずに、回が終わった直後に runner/intents/<単位>.json に書く（送る係が 0.05 秒ごとに見る）。
+# 前：単位は最短 30 秒ごと＋成績表の書き出しが 60 秒ごと＋送る係が 1〜5 秒ごと＝依頼が届くまで最大 約 95 秒。
+DEPLOYED = Path(os.environ.get("RUNNER_DEPLOYED", str(ROOT / "live" / "ai_deployed.json")))
+INTENTS_DIR = Path(os.environ.get("RUNNER_INTENTS", str(OUT.parent / "intents")))
+FAST_WORKERS = int(os.environ.get("RUNNER_FAST_WORKERS", "16"))
+HEAD_POLL_SEC = float(os.environ.get("RUNNER_HEAD_POLL_SEC", "0.25"))
+FAST_IDLE_SEC = 30          # ブロックが読めないときも、この間隔では動かす（前と同じ）
+HEAD_RELAY = os.environ.get("RUNNER_HEAD_RELAY", "http://127.0.0.1:8545/paper/")
+
+
+def fast_units():
+    """本番に契約がある単位 → チェーンの一覧。読めなければ空（その回は前の動き）。"""
+    try:
+        d = json.loads(DEPLOYED.read_text())
+    except Exception:  # noqa: BLE001
+        return {}
+    return {u: sorted(c for c in v if not c.startswith("_")) for u, v in d.items()
+            if isinstance(v, dict) and not u.startswith("_")}
+
+
+class Heads(threading.Thread):
+    """チェーンごとの最新ブロックを読む（中継の paper レーン、標準ライブラリだけ）。"""
+
+    def __init__(self):
+        super().__init__(daemon=True)
+        self.chains, self.h = set(), {}
+
+    def run(self):
+        import urllib.request
+        while True:
+            for c in list(self.chains):
+                try:
+                    req = urllib.request.Request(HEAD_RELAY + c, data=json.dumps(
+                        {"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}).encode(),
+                        headers={"Content-Type": "application/json", "X-QD-Caller": "runner_heads", "X-QD-Fresh": "1"})
+                    self.h[c] = int(json.loads(urllib.request.urlopen(req, timeout=3).read())["result"], 16)
+                except Exception:  # noqa: BLE001
+                    pass
+            time.sleep(HEAD_POLL_SEC)
+
+
+def fast_due(chains, heads, last_heads, last_start, now):
+    """本番の単位を今動かすか：どれかのチェーンに前の回より新しいブロックが来た／FAST_IDLE_SEC たった。"""
+    if now - last_start >= FAST_IDLE_SEC:
+        return True
+    return any(heads.get(c) is not None and heads[c] > last_heads.get(c, -1) for c in chains)
+
+
+def write_intents(name, res, t, heads):
+    """回が終わった直後に、この回の依頼（無ければ空）を書く。送る係はこのファイルを成績表より先に読む。"""
+    INTENTS_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = INTENTS_DIR / f".{name}.tmp"
+    tmp.write_text(json.dumps({"t": t, "heads": heads, "intents": res.get("intents") or []}))
+    os.replace(tmp, INTENTS_DIR / f"{name}.json")
 RESEARCH_WORKERS = int(os.environ.get("RESEARCH_WORKERS", "2"))
 
 
@@ -142,6 +199,10 @@ def main():
     board = load_board()
     units, mtimes, next_run, running = {}, {}, {}, set()
     pool = ThreadPoolExecutor(max_workers=WORKERS)
+    fast_pool = ThreadPoolExecutor(max_workers=FAST_WORKERS)
+    heads = Heads()
+    heads.start()
+    fast, last_heads, last_start = {}, {}, {}
     last_scan = 0
 
     def run(name):
@@ -166,6 +227,11 @@ def main():
                 merge(sb, res)
                 sb["last_ok"] = int(t0)
                 sb["last_sec"] = round(time.time() - t0, 2)
+            if name in fast:
+                write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]})
+                with lock:
+                    sb["fast"] = 1
+                    sb["fast_runs"] = sb.get("fast_runs", 0) + 1
         except Exception as e:  # noqa: BLE001
             with lock:
                 sb["fail_streak"] += 1
@@ -181,6 +247,8 @@ def main():
         now = time.time()
         if now - last_scan > 60:
             last_scan = now
+            fast = {n: c for n, c in fast_units().items()}
+            heads.chains = {c for cs in fast.values() for c in cs}
             for f in sorted(BOTS.glob("*/unit.py")):
                 name, m = f.parent.name, f.stat().st_mtime
                 if (ONLY and not name.startswith(ONLY)) or (not ONLY and SKIP and name.startswith(SKIP)):
@@ -210,6 +278,14 @@ def main():
                 continue
             if board.get(name, {}).get("paused_until", 0) > now:
                 continue
+            if name in fast and not u.get("research"):
+                if not fast_due(fast[name], heads.h, last_heads.get(name, {}), last_start.get(name, 0), now):
+                    continue
+                last_heads[name] = {c: heads.h.get(c, -1) for c in fast[name]}
+                last_start[name] = now
+                running.add(name)
+                fast_pool.submit(run, name)
+                continue
             if u.get("research"):
                 if sum(1 for n in running if units.get(n, {}).get("research")) >= RESEARCH_WORKERS:
                     continue
@@ -220,7 +296,7 @@ def main():
             next_run[name] = now + max(30, int(getattr(u["mod"], "INTERVAL_SEC", 300)))
             running.add(name)
             pool.submit(run, name)
-        time.sleep(1)
+        time.sleep(0.05 if fast else 1)
 
 
 if __name__ == "__main__":
