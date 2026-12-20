@@ -1,7 +1,7 @@
-# gnosis 0x000d114a578d9f0bcf3867a97df6d04bf90a242d（scout: ds_scout_bridged_lag_celo_gnosis、2026-12-20 13:00 JST 更新）
+# gnosis 0x000d114a578d9f0bcf3867a97df6d04bf90a242d（scout: ds_scout_thin_backrun_newchains、2026-12-20 16:00 JST 更新）
 
-- 手口：bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プールの価格遅れ候補）。Swap V2/V3 ログ→receipt の Transfer で送信者の ERC20 正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（window 300 blocks・1565s、×55 で24時間換算）（呼び出し先 0x1afe4be144f8195357ac67dc45382efebe8e7952）
-- 直近24時間：55.21 回、推定利益 6.8539 ドル、平均ガス代 2.3e-05 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0x545d4e2b7c9f96c0a83adc7dc120fb60cd4c3e920c1a84a125982cad07807f44
-- 出典：scout 単位 ds_scout_bridged_lag_celo_gnosis の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：thin-pool backrun: 同一ブロック内の同プール反対方向 Swap（歪み直後の逆張り）。純益＝受取×実価格−支払×実価格−実測ガス（呼び出し先 0xb320609f2bf3ca98754c14db717307c6d6794d8b）
+- 直近24時間：1 回、推定利益 0.0024 ドル、平均ガス代 2.1e-05 ドル
+- 速さ勝負：yes
+- 証拠の取引：0x70fa8ccb589f0c47f5c302a5619e50608a548a854ef17af1c82600b330c8f434
+- 出典：scout 単位 ds_scout_thin_backrun_newchains の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
