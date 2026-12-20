@@ -1,0 +1,90 @@
+{
+ "id": "researcher-20261220-1845-unfunded-liq2-bsc",
+ "chain": "bsc",
+ "by": "researcher",
+ "asked": "前の依頼 researcher-20261220-1700-unfunded-liq-* は 300000 ブロックで打ち切られた。残りの範囲の LiquidationCall と、清算 1 件の取引の要約（ガス代・純益）で、入金に見合うかを確かめる",
+ "answered_at": "2026-12-20 17:45:10 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "fromBlock": "0x859e560",
+     "toBlock": "0x85e522f",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x859e560"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "fromBlock": "0x85e5230",
+     "toBlock": "0x85e7940",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x85e5230"
+  }
+ ],
+ "txs": [
+  {
+   "tx": "0x0fdd82cf6764a565e33f208e99e1049acabcf013946f0103cf24af05538e460f",
+   "block": 139813975,
+   "status": 1,
+   "from": "0x63f24d2f60b57da7bf0b73e9612ff4539b958e38",
+   "to": "0xb5371bbee27bc185c1666c332a0e1c8bdba44620",
+   "selector": "0x52fedb16",
+   "value_wei": "0",
+   "gas_used": 626060,
+   "gas_cost_wei": "62606000000000",
+   "n_logs": 30,
+   "erc20_net": {
+    "0xb5371bbee27bc185c1666c332a0e1c8bdba44620": {
+     "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": "154102406247157452",
+     "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c": "29278848461484058"
+    },
+    "0x0b094f12311c65019acdc03d88f7a478785787f9": {
+     "0x6dadaaf2d4a191db51854a60e4a6e23d3776eb16": "-104851011660546743388",
+     "0x26c8c9d74eae6182316b30de9ac60e2adc9f4a04": "-127446563660622401536"
+    },
+    "0x0000000000000000000000000000000000000000": {
+     "0x6dadaaf2d4a191db51854a60e4a6e23d3776eb16": "104851011660546743388",
+     "0x26c8c9d74eae6182316b30de9ac60e2adc9f4a04": "126019567485270528101"
+    },
+    "0x26c8c9d74eae6182316b30de9ac60e2adc9f4a04": {
+     "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": "-12841867187263120954"
+    },
+    "0x65fdcd48c4807f67429bdc731d6964f5553cdb36": {
+     "0x26c8c9d74eae6182316b30de9ac60e2adc9f4a04": "1426996175351873435"
+    },
+    "0xf2688fb5b81049dfb7703ada5e770543770612c4": {
+     "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c": "-29278848461484058",
+     "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": "12687764781015963502"
+    }
+   }
+  }
+ ]
+}
