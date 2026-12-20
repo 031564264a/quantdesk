@@ -1,7 +1,7 @@
-# optimism 0xc4c62b05ac2fc356eff8f7a692ecb1e83c16d948（scout: ds_scout_xvenue_gap_earners、2026-12-20 09:00 JST 更新）
+# optimism 0xc4c62b05ac2fc356eff8f7a692ecb1e83c16d948（scout: ds_scout_bridge_ce_swaps、2026-12-20 20:30 JST 更新）
 
-- 手口：cross-venue-split 型の候補: Swap tx の送信者トークン正味増減（receipt の Transfer × llama 実価格）−送付ネイティブ−ガス。selector 0xa026383e → 呼び出し先 0x9ee35bf1bd69a03c6f0393582030fce8bb93d418（呼び出し先 0x9ee35bf1bd69a03c6f0393582030fce8bb93d418）
-- 直近24時間：2 回、推定利益 0.0214 ドル、平均ガス代 0.001928 ドル
-- 速さ勝負：no
-- 証拠の取引：0x302c8a713d99a1fb1fcf31e2c6c0162e1ccce71ad2402645b2a8fe7f97c3fa89, 0x9ed9ebeffde4224028151798a9a08935331b2521509335266b4af104b043025f
-- 出典：scout 単位 ds_scout_xvenue_gap_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：bridged-asset thin-pool swap（V2/V3 Swap ログ、送信者のトークン正味増減 × llama 実価格 − 送付ネイティブ − ガス）（呼び出し先 0x9ee35bf1bd69a03c6f0393582030fce8bb93d418）
+- 直近24時間：8 回、推定利益 0.0291 ドル、平均ガス代 0.002882 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0xb788575ed64e8d5c27b10b3c0113d5b28133a9d9007a725c3a4d2d94d6c7043c, 0xe90e8ed5bc81a970e540cbaac16744b2c5d3ea3a1cccb143962d1328ffbcc8f1, 0xe00224913e214121c4080c165abdb766b38dfe590039e5d592ef3554551704e7
+- 出典：scout 単位 ds_scout_bridge_ce_swaps の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
