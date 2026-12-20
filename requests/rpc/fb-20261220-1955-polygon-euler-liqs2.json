@@ -1,0 +1,74 @@
+{
+ "id": "fb-20261220-1955-polygon-euler-liqs2",
+ "by": "builder",
+ "chain": "polygon",
+ "why": "fb-20261220-1918 の窓は外れた（0 件）。relay_stats の頭 99,372,004（19:45 JST）と 99,070,203→1797310823 から Polygon は 1 秒 0.667 ブロック（1.5 秒）。台帳の first/last の時刻から窓を出し直す。1 取引で閉じてプラスの清算者がいれば fb_liq_euler の写し（Polygon）",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x6e1eb436c24c1f1af54f7ec07eff90eb0dce756f",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x5e9c1e9",
+     "toBlock": "0x5e9cda1"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x1f146505faceea677412cf2c7cc86725430c54bf",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x5e9c2f1",
+     "toBlock": "0x5e9cf1f"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xabaa6b61773c6cb4fb9530ddbeb032af545fdd1f",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x5ead326",
+     "toBlock": "0x5eadede"
+    }
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5e9c2f1",
+    false
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x11aa9b26044cb1a88dcc9e1f033c9ac4b738b8b5",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe710a2bdafdbae4cc9d8522387fff33850f65f14",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
