@@ -22,3 +22,7 @@
   Uniswap v3/v2 の工場、SIM_GAS を足す）は用意済みで、ダミーの証拠で生成したテストは 11 passed（py-evm の 10 件は飛ばし）。
 - 次の回：答えで「フラッシュで借りて清算 → 担保を売る → 返す」で純益がプラスの清算者がいれば、その取引を証拠に fb_liq_euler_base_<vault8> を作る。
   担保が売れない（eAERO-6 の asset が換金できない等）か、純益がマイナスなら作らない。
+
+## 追記（19:10 JST）
+答えが来た（fb-20261220-1818・1835）。プラスは 0x184bb6e1…（清算人 0xb3872d4c、WETH 借金・USDC 担保、ガス後 +0.00097 ETH）の 1 件だけ → bots/fb_liq_euler_base_c64f を作った（notes/fb/2026-12-20-1905-fb_liq_euler_base_c64f.md）。
+0x515cf9d4…（AERO の借金）は約 −0.000035 ETH の赤字（notes/earners/base-0x0a09cb84.md）。残りの未確認はプールの工場と借り手の残りの借金：**RPC の依頼 fb-20261220-1910-base-euler-c64f-check の答え待ち**。
