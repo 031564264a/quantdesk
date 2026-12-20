@@ -1,7 +1,7 @@
-# avalanche 0x26384954549d2f55b3d5d2fae9eed4425f48b162（scout: ds_scout_forensics_avalanche、2026-12-20 12:45 JST 更新）
+# avalanche 0x26384954549d2f55b3d5d2fae9eed4425f48b162（scout: u_scout_tx_earners、2026-12-20 14:45 JST 更新）
 
-- 手口：Swap tx の送信者トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−実測ガス。selector 0x74eabc3f → 呼び出し先 0x679ca43b74d3b4b2a417051387571cb6a055fbe4（呼び出し先 0x679ca43b74d3b4b2a417051387571cb6a055fbe4）
-- 直近24時間：5 回、推定利益 0.3602 ドル、平均ガス代 0.00717 ドル
+- 手口：selector 0x74eabc3f（全取引の流し見で検出）（呼び出し先 0x679ca43b74d3b4b2a417051387571cb6a055fbe4）
+- 直近24時間：48 回、推定利益 263.05 ドル、平均ガス代 0.0081 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x9c27d33050b4f755b6ba7876fba89e9c9853c87b932ca6cae42c1af8bbc22154, 0x9874cfc8d5308647f5ffbe4384e2fbab59669b7f25d0be40884cb80275ad979d, 0xf263f11febac0fdc0898f8030e853a40528780f3d27228db3a922615236804ac, 0x8cda9f0744e3f53d7e2189d38a064f4f1d13228df5d6615874917eade6655a81, 0x8a49cf5f65dfbe9831d7ee48f994d794512e8aa5ebd600e93d03255471cea494
-- 出典：scout 単位 ds_scout_forensics_avalanche の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xaee0c101f267c524019bd02d01090a79cae7bb5f21fc3b276e47f10c00335b9b, 0xea5e3458276bb2672029f944aeb00252ac600f63d6a4f6cea6abd3c14dd79ed3, 0xd64a35cafe7f016d6c9fd8b256580c145aee2ed6f10b387306d39e99a1eef902, 0x1ecff135c6ba5280a1aada7c8961bcf9c1fb38533d814bd59a5655ce39c5a7d5, 0xcc9736daab9a759ea28a8b21990f775fc7c04186815565a101cf4e2d7c1e2ed4
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
