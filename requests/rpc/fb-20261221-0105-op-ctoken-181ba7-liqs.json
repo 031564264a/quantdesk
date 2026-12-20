@@ -1,0 +1,88 @@
+{
+ "id": "fb-20261221-0105-op-ctoken-181ba7-liqs",
+ "by": "builder",
+ "chain": "optimism",
+ "why": "台帳 event_ledger の top で notes・bots に番地の無い Optimism の Compound v2 型 0x181ba797（7 日 4 件、送り主未採取）。市場の正体（comptroller・symbol・underlying・getCash・totalBorrows・totalSupply）と、台帳の first〜last（ts 1797272464〜1797396538 → OP ブロック 160,836,843〜160,898,880、Bedrock の 2 秒で換算）の LiquidateBorrow（indexed なし）",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x181ba797ccf779d8ab339721ed6ee827e758668e",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x181ba797ccf779d8ab339721ed6ee827e758668e",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x181ba797ccf779d8ab339721ed6ee827e758668e",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x181ba797ccf779d8ab339721ed6ee827e758668e",
+     "data": "0x6f307dc3"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x181ba797ccf779d8ab339721ed6ee827e758668e",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x181ba797ccf779d8ab339721ed6ee827e758668e",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x181ba797ccf779d8ab339721ed6ee827e758668e",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x181ba797ccf779d8ab339721ed6ee827e758668e",
+     "fromBlock": "0x9962c5c",
+     "toBlock": "0x9971fb8",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ]
+    }
+   ]
+  }
+ ]
+}
