@@ -1,0 +1,170 @@
+{
+ "id": "fb-20261220-1930-op-addrs",
+ "by": "builder",
+ "why": "Optimism の Compound v2 型の写しを作るときの定数（Morpho・Aave v3 Pool・Uniswap v3 工場・Velodrome の工場・Multicall3 のコード、証拠の v3 プール 0xa73c628e の組と工場、USDC/WETH の getPool、WETH・USDC・DAI・USDT の symbol）を確かめる",
+ "chain": "optimism",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xce95afbb8ea029495c66020883f87aae8864af92",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xf1046053aa5682b4f9a81b5481394da16be5ff5a",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xcc0bddb707055e04e497ab22a59c2af4391cd12f",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xca11bde05977b3631167028862be2a173976ca11",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa73c628eaf6e283e26a7b1f8001cf186aa4c0e8e",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa73c628eaf6e283e26a7b1f8001cf186aa4c0e8e",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa73c628eaf6e283e26a7b1f8001cf186aa4c0e8e",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa73c628eaf6e283e26a7b1f8001cf186aa4c0e8e",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa73c628eaf6e283e26a7b1f8001cf186aa4c0e8e",
+     "data": "0xd0c93a7c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "data": "0x1698ee820000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff8500000000000000000000000042000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000064"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "data": "0x1698ee820000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff85000000000000000000000000420000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000001f4"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "data": "0x1698ee820000000000000000000000000b2c639c533813f4aa9d7837caf62653d097ff8500000000000000000000000042000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000bb8"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x4200000000000000000000000000000000000006",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xda10009cbd5d07dd0cecc66161fc93d7c9000da1",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
