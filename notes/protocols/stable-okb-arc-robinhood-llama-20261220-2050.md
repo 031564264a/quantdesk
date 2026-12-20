@@ -19,4 +19,4 @@ no_logs＝アダプタのアドレスが工場や読み取り用でイベント�
 ## 結論
 - 4 チェーンとも**取り手あり 0・判定は保留**。live/limits.yaml にこの 4 チェーンは無い（資金も無い）ので、取り手が見つかっても本番には出せない。
 - 次にやるなら：Pool 本体のアドレス（Morpho Blue・Aave V3/V4）を確かめたうえで requests/rpc に eth_getLogs（Liquidate／LiquidationCall）を出す。アドレスは未確認なので、この回は依頼を出していない（推測のアドレスで依頼しない）。
-- Robinhood Chain は中継のチェーン表に無い（chain_unreachable）。足すかは研究役・オーナーの判断。
+- Robinhood Chain は llama_survey では chain_unreachable だが、中継は robinhood という名で答えている（scout-20261220-2035-gather-robinhood）。名前の対応の抜けの見込み（未確認）。
