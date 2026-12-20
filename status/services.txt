@@ -1,4 +1,4 @@
-更新: 2026-12-20 09:00 JST
+更新: 2026-12-20 09:15 JST
 qd-ai-exec.service active
 qd-bot-arb-cycle-dryrun.service active
 qd-bot-fast-aave-small.service active
@@ -9,8 +9,6 @@ qd-bot-morpho-hold-dryrun.service active
 qd-live-liq-flash-l2.service active
 qd-live-liq-morpho-base.service active
 qd-live-morpho-hold-base.service active
-qd-livestatus.service activating
-qd-llama-survey.service active
 qd-notify.service active
 qd-relay.service active
 qd-runner-ds.service active
@@ -29,41 +27,41 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:            7776        3186         957           2        3955        4589
+Mem:            7776        2962        1122           2        4013        4813
 mem qd-ai-exec.service 34MB
 mem qd-bot-arb-cycle-dryrun.service 32MB
-mem qd-bot-fast-aave-small.service 52MB
+mem qd-bot-fast-aave-small.service 53MB
 mem qd-bot-fast-morpho-base.service 34MB
-mem qd-bot-liq-flash-dryrun.service 168MB
+mem qd-bot-liq-flash-dryrun.service 142MB
 mem qd-bot-liq-morpho-dryrun.service 47MB
 mem qd-bot-morpho-hold-dryrun.service 31MB
 mem qd-live-liq-flash-l2.service 69MB
 mem qd-live-liq-morpho-base.service 64MB
 mem qd-live-morpho-hold-base.service 49MB
-mem qd-llama-survey.service 62MB
 mem qd-notify.service 17MB
-mem qd-relay.service 718MB
-mem qd-runner-ds.service 172MB
-mem qd-runner.service 607MB
-mem qd-tx-skim.service 752MB
+mem qd-relay.service 589MB
+mem qd-runner-ds.service 177MB
+mem qd-runner.service 599MB
+mem qd-tx-skim.service 797MB
 bots_running 6
 -- No entries --
 relay: 0 0 active running 
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:     self.finish_request(request, client_address)
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:     self.RequestHandlerClass(request, client_address, self)
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:     self.handle()
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:     self.handle_one_request()
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:     method()
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 690, in do_POST
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:   File "/usr/lib/python3.12/socketserver.py", line 840, in write
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]:     self._sock.sendall(b)
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]: BrokenPipeError: [Errno 32] Broken pipe
-Dec 20 00:00:15 ip-172-31-22-67 start_relay.sh[2177964]: ----------------------------------------
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:     self.finish_request(request, client_address)
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:     self.RequestHandlerClass(request, client_address, self)
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:     self.handle()
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:     self.handle_one_request()
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:     method()
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 710, in do_POST
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:     self.wfile.write(out)
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:   File "/usr/lib/python3.12/socketserver.py", line 840, in write
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]:     self._sock.sendall(b)
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]: BrokenPipeError: [Errno 32] Broken pipe
+Dec 20 00:15:08 ip-172-31-22-67 start_relay.sh[2842722]: ----------------------------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-arb-cycle-dryrun.service qd-bot-fast-aave-small.service qd-bot-fast-morpho-base.service qd-bot-liq-flash-dryrun.service qd-bot-liq-morpho-dryrun.service qd-bot-morpho-hold-dryrun.service qd-runner-ds.service qd-runner.service 
+Dec 20 00:00:50 ip-172-31-22-67 bash[2834197]: restarted qd-relay

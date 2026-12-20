@@ -1,7 +1,7 @@
-# avalanche 0x26384954549d2f55b3d5d2fae9eed4425f48b162（scout: ds_scout_xvenue_gap_earners、2026-12-20 08:45 JST 更新）
+# avalanche 0x26384954549d2f55b3d5d2fae9eed4425f48b162（scout: u_scout_tx_earners、2026-12-20 09:00 JST 更新）
 
-- 手口：cross-venue-split 型の候補: Swap tx の送信者トークン正味増減（receipt の Transfer × llama 実価格）−送付ネイティブ−ガス。selector 0x74eabc3f → 呼び出し先 0x679ca43b74d3b4b2a417051387571cb6a055fbe4（呼び出し先 0x679ca43b74d3b4b2a417051387571cb6a055fbe4）
-- 直近24時間：1 回、推定利益 0.0212 ドル、平均ガス代 0.007003 ドル
-- 速さ勝負：no
-- 証拠の取引：0x002bb783a91482f081b71a89533e7db81cc8583466da906b38bf4a3b0aafecaf
-- 出典：scout 単位 ds_scout_xvenue_gap_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：selector 0x74eabc3f（全取引の流し見で検出）（呼び出し先 0x679ca43b74d3b4b2a417051387571cb6a055fbe4）
+- 直近24時間：21 回、推定利益 126.71 ドル、平均ガス代 0.0079 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x4f4bd5b74c850ec522613d8a4c97aa7d91947f793d99aec9d3b0302078a0e64b, 0xb3e886cb749a4140503bd26baf702ef14b0dd72832d5b10b47851753f1990399, 0x903c0746e5ee97e0776ae8207307e9e1d0b187526d13613abc3d60287cb6f310, 0x455d139765082db406cf28301dbbafb3148c1d9a564a5fa801055744dfeadae8, 0x5b19fe36be7bd87a92258d2f2a1761bb0955d41c5b3e63234c3c2c46e51f2ce2
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
