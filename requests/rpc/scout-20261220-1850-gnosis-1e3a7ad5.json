@@ -1,0 +1,164 @@
+{
+ "id": "scout-20261220-1850-gnosis-1e3a7ad5",
+ "by": "scout",
+ "why": "gnosis 0x1e3a7ad5（u_earner_verify plausible、受領書で送り主に USDC +52.16・+14.90、ガスほぼ 0、ログ 387・390 件、ガス 1,150 万〜1,270 万）。何をしているか（清算か、どのプールか）を生の受領書のイベントで確かめる。呼び出し先が毎回違うので getCode、送り主の USDC の受け取りの回数をログで数える",
+ "chain": "gnosis",
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x23a649545c9978aeec50dbfe5a046608c1118babc143bee637d22cd4d130200c"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x947ba72e31e882eac1b93d794ba624f0836b4dcb9d90354954f02c3b1cd89bfe"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x23a649545c9978aeec50dbfe5a046608c1118babc143bee637d22cd4d130200c"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x947ba72e31e882eac1b93d794ba624f0836b4dcb9d90354954f02c3b1cd89bfe"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xa838e43a6abf56915caf1b6c91e2fe32cc56de12",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xe32fb4c0812f2acf5d2ef1a47e09b8c146f99966",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x987516c8a5fd24662703247b7e0a3d269a820082",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xed56f76e9cbc6a64b821e9c016eafbd3db5436d1",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x69c731ae5f5356a779f44c355abb685d84e5e9e6",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getTransactionCount",
+   "params": [
+    "0x1e3a7ad5590c50b2d723c9808167bbe2044112fb",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "fromBlock": "0x2f8b14b",
+     "toBlock": "0x2f8d85a",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000001e3a7ad5590c50b2d723c9808167bbe2044112fb"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "fromBlock": "0x2f8d85b",
+     "toBlock": "0x2f8ff6a",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000001e3a7ad5590c50b2d723c9808167bbe2044112fb"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "fromBlock": "0x2f8ff6b",
+     "toBlock": "0x2f9267a",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000001e3a7ad5590c50b2d723c9808167bbe2044112fb"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "fromBlock": "0x2f9267b",
+     "toBlock": "0x2f94d8a",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000001e3a7ad5590c50b2d723c9808167bbe2044112fb"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "fromBlock": "0x2f94d8b",
+     "toBlock": "0x2f9749a",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000001e3a7ad5590c50b2d723c9808167bbe2044112fb"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83",
+     "fromBlock": "0x2f9749b",
+     "toBlock": "0x2f99baa",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x0000000000000000000000001e3a7ad5590c50b2d723c9808167bbe2044112fb"
+     ]
+    }
+   ]
+  }
+ ]
+}
