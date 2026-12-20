@@ -78,6 +78,7 @@ KNOWN = {
 PUBLIC_ENTRY = {
     "0x278d858f", "0x51c72848", "0x66a9893c", "0xe7595821", "0x29be31e7", "0xa24cef07",
     "0x753dffd7", "0x47f47288", "0xf09bef60", "0x1e129f94", "0xce55e2e5", "0xdc60c88b",
+    "0xb300000b",  # 12-20 16:55 scout-pc：bsc の証拠の取引 3 件の送り主が 3 人別々（0xa9f6f30e・0x68f92957・0x556f88c7）、片方向の売買＝公開のルーター
 }
 AUTO_PUBLIC_MIN_SENDERS = 5
 AUTO_PUBLIC_MAX_EACH = 2
