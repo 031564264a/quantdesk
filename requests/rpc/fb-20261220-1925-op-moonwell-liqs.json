@@ -1,0 +1,70 @@
+{
+ "id": "fb-20261220-1925-op-moonwell-liqs",
+ "by": "builder",
+ "why": "台帳の optimism compound_v2 0x3fe782c2（7 日 22 件、単位なし）の正体（comptroller・symbol・市場の一覧）と、7 日の LiquidateBorrow（indexed なし・data から読む）と、証拠の清算 0x97607836（清算者の契約 0x2cc9f528・送り主 0x79d486fb、markets.json の +8.38 ドル・same_block）の受領書。1 取引で閉じてプラスの清算者が複数いれば fb_liq_comp2_base_fd68 の写し（Optimism）を作る",
+ "chain": "optimism",
+ "txs": [
+  "0x976078363f2859c55423dd97e38d1570fcc532208215b51e95518b76aea898ff"
+ ],
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3fe782c2fe7668c2f1eb313acf3022a31fead6b2",
+     "data": "0x5fe3b567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3fe782c2fe7668c2f1eb313acf3022a31fead6b2",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8e08617b0d66359d73aa11e11017834c29155525",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xca889f40aae37fff165bccf69aef1e82b5c511b9",
+     "data": "0xb0772d0b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x2cc9f528edfd236d2e335ae4be1d9768ed2d53bc",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ],
+     "fromBlock": "0x9954982",
+     "toBlock": "0x999e6c2"
+    }
+   ]
+  }
+ ]
+}
