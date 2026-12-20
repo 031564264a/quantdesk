@@ -1,6 +1,6 @@
 # scout の自動記録の索引（整理役が作り直す）
 
-作成：2026-12-20。5062 件、推定利益（直近 24 時間、自動記録＝確かめる前の数字）の多い順。
+作成：2026-12-20。5144 件、推定利益（直近 24 時間、自動記録＝確かめる前の数字）の多い順。
 
 | 推定利益 | 回数 | チェーン | 手口 | 更新 | ファイル |
 |---|---|---|---|---|---|
@@ -32,7 +32,7 @@
 | 630467（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0x8309fe2e.md](earners/arbitrum-0x8309fe2e.md) |
 | 615189（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xfbbf949f.md](earners/arbitrum-0xfbbf949f.md) |
 | 612781（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x9d7ef377.md](earners/arbitrum-0x9d7ef377.md) |
-| 608930（要確認：桁違い） | 4 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x1f2f10d1.md](earners/ethereum-0x1f2f10d1.md) |
+| 608930（要確認：桁違い） | 5 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x1f2f10d1.md](earners/ethereum-0x1f2f10d1.md) |
 | 605808（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-14 | [earners/arbitrum-0x1491e10b.md](earners/arbitrum-0x1491e10b.md) |
 | 599590（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0x004cb093.md](earners/arbitrum-0x004cb093.md) |
 | 591119（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-20 | [earners/arbitrum-0x7981398e.md](earners/arbitrum-0x7981398e.md) |
@@ -127,28 +127,31 @@
 | 28956.1 | 21551 | unichain | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-15 | [earners/unichain-0xc3d6e34a.md](earners/unichain-0xc3d6e34a.md) |
 | 27999.8 | 53878 | unichain | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-15 | [earners/unichain-0x27c52abe.md](earners/unichain-0x27c52abe.md) |
 | 26600.6 | 1914 | ethereum | Uniswap V2/V3 Swap の recipient として反復スワップ… | 2026-12-14 | [earners/ethereum-0x4313c378.md](earners/ethereum-0x4313c378.md) |
+| 23628.9 | 155 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x46187698.md](earners/ethereum-0x46187698.md) |
 | 23502.5 | 43 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-14 | [earners/sonic-0x324963c2.md](earners/sonic-0x324963c2.md) |
 | 22971.7 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0xe212c04f.md](earners/ethereum-0xe212c04f.md) |
 | 20841.5 | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0x7a668338.md](earners/arbitrum-0x7a668338.md) |
 | 20635.8 | 241 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbeb096ee.md](earners/ethereum-0xbeb096ee.md) |
 | 20578.7 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-19 | [earners/polygon-0x486ec675.md](earners/polygon-0x486ec675.md) |
+| 20388.6 | 59 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5618ec2a.md](earners/ethereum-0x5618ec2a.md) |
 | 20134.5 | 221 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x67bdbd57.md](earners/ethereum-0x67bdbd57.md) |
 | 19965.8 | 61 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x29eb8992.md](earners/ethereum-0x29eb8992.md) |
 | 19889.7 | 180 | linea | repeat profitable sender (Swap V2/V3 / L… | 2026-12-14 | [earners/linea-0xb0306054.md](earners/linea-0xb0306054.md) |
 | 19471.8 | 217 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x0e3e5982.md](earners/ethereum-0x0e3e5982.md) |
 | 19408.6 | 864 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-16 | [earners/optimism-0xa1e24d3c.md](earners/optimism-0xa1e24d3c.md) |
+| 19359.9 | 56 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xf0706ae6.md](earners/ethereum-0xf0706ae6.md) |
 | 18650.2 | 220 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd2700e7b.md](earners/ethereum-0xd2700e7b.md) |
-| 18026.2 | 54 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5618ec2a.md](earners/ethereum-0x5618ec2a.md) |
+| 18166.3 | 49 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5b43453f.md](earners/ethereum-0x5b43453f.md) |
+| 17975 | 135 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x867bdc57.md](earners/ethereum-0x867bdc57.md) |
 | 17969.2 | 118 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x3480be33.md](earners/ethereum-0x3480be33.md) |
-| 17888.8 | 134 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x867bdc57.md](earners/ethereum-0x867bdc57.md) |
 | 17848.5 | 108 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-16 | [earners/ethereum-0xc5cb8cbe.md](earners/ethereum-0xc5cb8cbe.md) |
 | 17817.2 | 2 | base | selector 0x70c6cea8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/base-0x3b358ff7.md](earners/base-0x3b358ff7.md) |
 | 17738.5 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-16 | [earners/polygon-0xc24bf616.md](earners/polygon-0xc24bf616.md) |
 | 17256.2 | 201 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5b5871bf.md](earners/ethereum-0x5b5871bf.md) |
 | 16938.4 | 248 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x0d73570f.md](earners/ethereum-0x0d73570f.md) |
+| 16915.6 | 180 | fraxtal | selector 0x38ed1739（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/fraxtal-0xc9220831.md](earners/fraxtal-0xc9220831.md) |
 | 15913.7 | 183 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe857b35c.md](earners/ethereum-0xe857b35c.md) |
 | 15874.9 | 180 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x0ca5dc4c.md](earners/ethereum-0x0ca5dc4c.md) |
-| 15495 | 43 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xf0706ae6.md](earners/ethereum-0xf0706ae6.md) |
 | 15453.7 | 138 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbff92b5b.md](earners/ethereum-0xbff92b5b.md) |
 | 15163.8 | 3 | polygon | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/polygon-0x1e646119.md](earners/polygon-0x1e646119.md) |
 | 15144.4 | 50 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xe39f11a5.md](earners/ethereum-0xe39f11a5.md) |
@@ -160,30 +163,27 @@
 | 14335.1 | 1014 | ethereum | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x49cffdcf.md](earners/ethereum-0x49cffdcf.md) |
 | 13722.6 | 92 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa5d5797d.md](earners/ethereum-0xa5d5797d.md) |
 | 13594.9 | 4 | sonic | swap(selector 0x07ed2379)（呼び出し先 0x111111… | 2026-12-15 | [earners/sonic-0x8485c883.md](earners/sonic-0x8485c883.md) |
-| 13466 | 169 | fraxtal | selector 0x38ed1739（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/fraxtal-0xc9220831.md](earners/fraxtal-0xc9220831.md) |
 | 12744.8 | 111 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x444f2919.md](earners/ethereum-0x444f2919.md) |
 | 12666.1 | 2 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-16 | [earners/polygon-0xf70da978.md](earners/polygon-0xf70da978.md) |
-| 12609.2 | 39 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5b43453f.md](earners/ethereum-0x5b43453f.md) |
-| 12164.4 | 14 | gnosis | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0x5f886cb3.md](earners/gnosis-0x5f886cb3.md) |
 | 12115 | 715 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x58a49701.md](earners/ethereum-0x58a49701.md) |
 | 11506.4 | 151 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1057c855.md](earners/ethereum-0x1057c855.md) |
 | 11169.2 | 3 | bsc | selector 0xac9650d8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/bsc-0x75655602.md](earners/bsc-0x75655602.md) |
 | 11025.6 | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0x77d06c9e.md](earners/avalanche-0x77d06c9e.md) |
 | 10618.3 | 1 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0xe82343a1.md](earners/optimism-0xe82343a1.md) |
 | 10451 | 1934 | bsc | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0a0f9f7b.md](earners/bsc-0x0a0f9f7b.md) |
-| 10346.8 | 2030 | bsc | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdfd73ec4.md](earners/bsc-0xdfd73ec4.md) |
 | 10253.8 | 188 | fraxtal | selector 0x38ed1739（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/fraxtal-0x9008ea4c.md](earners/fraxtal-0x9008ea4c.md) |
 | 10032.7 | 2 | polygon | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/polygon-0xc9a27279.md](earners/polygon-0xc9a27279.md) |
 | 10000.5 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/polygon-0x64528a28.md](earners/polygon-0x64528a28.md) |
 | 9647.83 | 95 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x3352cc92.md](earners/ethereum-0x3352cc92.md) |
 | 9475.35 | 86 | avalanche | LiquidateBorrow（Compound v2 フォーク）を繰り返す清算… | 2026-12-15 | [earners/avalanche-0xbf930def.md](earners/avalanche-0xbf930def.md) |
 | 9342.37 | 25 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/ethereum-0xe947edbd.md](earners/ethereum-0xe947edbd.md) |
+| 9188.75 | 1889 | bsc | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdfd73ec4.md](earners/bsc-0xdfd73ec4.md) |
 | 9164.73 | 159 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x915b0319.md](earners/ethereum-0x915b0319.md) |
 | 9083.85 | 142 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd0d89c76.md](earners/ethereum-0xd0d89c76.md) |
 | 9072.99 | 556 | bsc | selector 0x8f638338（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x2b76d9e1.md](earners/bsc-0x2b76d9e1.md) |
 | 9029.99 | 138 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1f204a76.md](earners/ethereum-0x1f204a76.md) |
-| 8939.66 | 565 | bsc | selector 0x8f638338（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd4a42cde.md](earners/bsc-0xd4a42cde.md) |
 | 8621.8 | 129 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x2d96c21e.md](earners/ethereum-0x2d96c21e.md) |
+| 8420.32 | 550 | bsc | selector 0x8f638338（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd4a42cde.md](earners/bsc-0xd4a42cde.md) |
 | 8226.91 | 3 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x27872ee8.md](earners/bsc-0x27872ee8.md) |
 | 8121.71 | 1 | arbitrum | multi-hop DEX swap (Uniswap v3-style Swa… | 2026-12-13 | [earners/arbitrum-0xa23a2df1.md](earners/arbitrum-0xa23a2df1.md) |
 | 8097.79 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x0542d885.md](earners/avalanche-0x0542d885.md) |
@@ -192,17 +192,18 @@
 | 7693.54 | 43 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x3237ec55.md](earners/ethereum-0x3237ec55.md) |
 | 7673.06 | 18 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x2636a91a.md](earners/ethereum-0x2636a91a.md) |
 | 7592.79 | 31 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x055854da.md](earners/ethereum-0x055854da.md) |
-| 7467.44 | 340 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x95a6cc2d.md](earners/bsc-0x95a6cc2d.md) |
+| 7512.29 | 328 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x95a6cc2d.md](earners/bsc-0x95a6cc2d.md) |
 | 7436.18 | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0x9568a788.md](earners/arbitrum-0x9568a788.md) |
 | 7392.24 | 87 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5151a4f8.md](earners/ethereum-0x5151a4f8.md) |
 | 7332.08 | 45 | ethereum | selector 0xcf15df9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7073928a.md](earners/ethereum-0x7073928a.md) |
+| 7292.85 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xf3f46487.md](earners/polygon-0xf3f46487.md) |
 | 7247.4 | 96 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x689b7093.md](earners/ethereum-0x689b7093.md) |
 | 7187.51 | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x6aeb9196.md](earners/arbitrum-0x6aeb9196.md) |
 | 7069.66 | 9 | ethereum | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe871007c.md](earners/ethereum-0xe871007c.md) |
-| 6693.48 | 218 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x2d560d2d.md](earners/bsc-0x2d560d2d.md) |
 | 6662.66 | 87 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa594a83e.md](earners/ethereum-0xa594a83e.md) |
 | 6577.03 | 84 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xbdd610e6.md](earners/ethereum-0xbdd610e6.md) |
 | 6550.9 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xd4e6a890.md](earners/polygon-0xd4e6a890.md) |
+| 6517.1 | 209 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x2d560d2d.md](earners/bsc-0x2d560d2d.md) |
 | 6452.22 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xa9d607a7.md](earners/polygon-0xa9d607a7.md) |
 | 6386.23 | 65 | ethereum | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5f886cb3.md](earners/ethereum-0x5f886cb3.md) |
 | 6341.45 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xdcd7ddf3.md](earners/optimism-0xdcd7ddf3.md) |
@@ -212,54 +213,62 @@
 | 6173.72 | 339 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa8ae7402.md](earners/bsc-0xa8ae7402.md) |
 | 6137.34 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x18832dd1.md](earners/polygon-0x18832dd1.md) |
 | 6128.67 | 105 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x8f98dfad.md](earners/ethereum-0x8f98dfad.md) |
+| 6121.19 | 111 | fraxtal | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/fraxtal-0x581a9a11.md](earners/fraxtal-0x581a9a11.md) |
 | 6058.44 | 90 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x6285c1c5.md](earners/ethereum-0x6285c1c5.md) |
-| 6042.25 | 275 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x613bf8d8.md](earners/bsc-0x613bf8d8.md) |
+| 6022.56 | 35 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x766a2a38.md](earners/ethereum-0x766a2a38.md) |
 | 5997.4 | 167 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x8efe5a2d.md](earners/ethereum-0x8efe5a2d.md) |
 | 5957.41 | 219 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb357b2e5.md](earners/bsc-0xb357b2e5.md) |
 | 5952.29 | 660 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xb81414e4.md](earners/avalanche-0xb81414e4.md) |
 | 5947.84 | 113 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x286020ea.md](earners/ethereum-0x286020ea.md) |
 | 5798.79 | 77 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x43486b7a.md](earners/ethereum-0x43486b7a.md) |
 | 5787.39 | 78 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc5c14d41.md](earners/ethereum-0xc5c14d41.md) |
-| 5745.84 | 422 | bsc | selector 0x90aa1d30（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x9e345e92.md](earners/bsc-0x9e345e92.md) |
+| 5739.61 | 323 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x8623a9df.md](earners/bsc-0x8623a9df.md) |
 | 5736.77 | 23 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xab2f731f.md](earners/ethereum-0xab2f731f.md) |
 | 5701.57 | 412 | bsc | selector 0x90aa1d30（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xea7a3ae9.md](earners/bsc-0xea7a3ae9.md) |
 | 5699.17 | 25 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x1fb93319.md](earners/ethereum-0x1fb93319.md) |
 | 5699.02 | 24 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xd72561ea.md](earners/ethereum-0xd72561ea.md) |
+| 5691.05 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x774f47a6.md](earners/polygon-0x774f47a6.md) |
+| 5627.2 | 179 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd3b9ed67.md](earners/bsc-0xd3b9ed67.md) |
 | 5626.02 | 30 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x6d37fb53.md](earners/ethereum-0x6d37fb53.md) |
 | 5607.06 | 7 | ethereum | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x059cb2ec.md](earners/ethereum-0x059cb2ec.md) |
 | 5587.83 | 51 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xf0361b42.md](earners/ethereum-0xf0361b42.md) |
-| 5525.2 | 340 | bsc | selector 0x67656e34（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0ceeeb9b.md](earners/bsc-0x0ceeeb9b.md) |
 | 5476.12 | 10 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5c17dcc3.md](earners/ethereum-0x5c17dcc3.md) |
+| 5396.48 | 12 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x02962428.md](earners/bsc-0x02962428.md) |
 | 5396.42 | 12 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x356cd169.md](earners/bsc-0x356cd169.md) |
+| 5372.05 | 302 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf69f2cc3.md](earners/bsc-0xf69f2cc3.md) |
+| 5352.3 | 404 | bsc | selector 0x90aa1d30（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x9e345e92.md](earners/bsc-0x9e345e92.md) |
+| 5326.85 | 323 | bsc | selector 0x67656e34（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0ceeeb9b.md](earners/bsc-0x0ceeeb9b.md) |
 | 5307.56 | 384 | bsc | selector 0x90aa1d30（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdc98b2a0.md](earners/bsc-0xdc98b2a0.md) |
 | 5307.27 | 93 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x3f9a9f41.md](earners/ethereum-0x3f9a9f41.md) |
-| 5178.96 | 109 | fraxtal | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/fraxtal-0x581a9a11.md](earners/fraxtal-0x581a9a11.md) |
 | 5146.64 | 20 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5fb43ce2.md](earners/ethereum-0x5fb43ce2.md) |
 | 5144.45 | 9 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7ed3da61.md](earners/ethereum-0x7ed3da61.md) |
+| 5139.51 | 28 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xf16aaacb.md](earners/ethereum-0xf16aaacb.md) |
 | 5130.78 | 81 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xde421ea8.md](earners/ethereum-0xde421ea8.md) |
 | 5083.96 | 76 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x12dde15d.md](earners/ethereum-0x12dde15d.md) |
 | 5076.9 | 6 | ethereum | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x55666de7.md](earners/ethereum-0x55666de7.md) |
 | 5039.91 | 46 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xfbb9ab32.md](earners/ethereum-0xfbb9ab32.md) |
+| 5035.61 | 31 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xdea3be5a.md](earners/ethereum-0xdea3be5a.md) |
 | 5035.44 | 47 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x11353eea.md](earners/ethereum-0x11353eea.md) |
-| 5026.07 | 270 | bsc | selector 0xf1ae9ccd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xaab63abd.md](earners/bsc-0xaab63abd.md) |
 | 4985.06 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-16 | [earners/base-0xcfc8e82e.md](earners/base-0xcfc8e82e.md) |
-| 4980.1 | 281 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf69f2cc3.md](earners/bsc-0xf69f2cc3.md) |
 | 4946.86 | 11 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf4abc2e8.md](earners/bsc-0xf4abc2e8.md) |
+| 4946.8 | 11 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdd84138f.md](earners/bsc-0xdd84138f.md) |
 | 4946.78 | 11 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x12e5af95.md](earners/bsc-0x12e5af95.md) |
+| 4946.78 | 11 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdc38803e.md](earners/bsc-0xdc38803e.md) |
 | 4946.71 | 11 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc5879db2.md](earners/bsc-0xc5879db2.md) |
 | 4946.69 | 11 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x641f113b.md](earners/bsc-0x641f113b.md) |
 | 4884.58 | 19 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x12d76589.md](earners/base-0x12d76589.md) |
 | 4874.59 | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0x5588d39c.md](earners/arbitrum-0x5588d39c.md) |
 | 4844.59 | 19 | ethereum | selector 0x30a28ffc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe2e71c4b.md](earners/ethereum-0xe2e71c4b.md) |
 | 4820.58 | 18 | ethereum | selector 0x30a28ffc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x188c91da.md](earners/ethereum-0x188c91da.md) |
+| 4791.85 | 269 | bsc | selector 0xf1ae9ccd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xaab63abd.md](earners/bsc-0xaab63abd.md) |
 | 4789.02 | 8 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x998375ac.md](earners/ethereum-0x998375ac.md) |
+| 4776 | 74 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xcf18cde6.md](earners/bsc-0xcf18cde6.md) |
 | 4764.16 | 18 | ethereum | selector 0x30a28ffc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1ba98272.md](earners/ethereum-0x1ba98272.md) |
 | 4763.16 | 34 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2575a7e3.md](earners/ethereum-0x2575a7e3.md) |
 | 4753.09 | 25 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x25c15410.md](earners/ethereum-0x25c15410.md) |
 | 4699.21 | 24 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x13c68429.md](earners/ethereum-0x13c68429.md) |
 | 4694.95 | 17 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x68fd4fcf.md](earners/ethereum-0x68fd4fcf.md) |
 | 4635.92 | 217 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x09cceef4.md](earners/bsc-0x09cceef4.md) |
-| 4625.21 | 6 | base | selector 0x00002082（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x282d0f95.md](earners/base-0x282d0f95.md) |
 | 4605.31 | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0xfd3b62b1.md](earners/avalanche-0xfd3b62b1.md) |
 | 4583.06 | 40 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6077a212.md](earners/ethereum-0x6077a212.md) |
 | 4568.44 | 5 | ethereum | selector 0x617ba037（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x73217af9.md](earners/ethereum-0x73217af9.md) |
@@ -270,21 +279,22 @@
 | 4497.16 | 10 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xecaa84b0.md](earners/bsc-0xecaa84b0.md) |
 | 4497.13 | 6 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xde9161a6.md](earners/ethereum-0xde9161a6.md) |
 | 4497.12 | 10 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x7ab1bc2c.md](earners/bsc-0x7ab1bc2c.md) |
+| 4497 | 10 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x35291a8f.md](earners/bsc-0x35291a8f.md) |
 | 4496.99 | 10 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x85d568c0.md](earners/bsc-0x85d568c0.md) |
 | 4464.46 | 17 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xc51f7bbb.md](earners/base-0xc51f7bbb.md) |
 | 4455.06 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-16 | [earners/ethereum-0xd9322e61.md](earners/ethereum-0xd9322e61.md) |
-| 4400.35 | 22 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x766a2a38.md](earners/ethereum-0x766a2a38.md) |
 | 4398.21 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x3326bd37.md](earners/optimism-0x3326bd37.md) |
 | 4397.41 | 266 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd3446e85.md](earners/bsc-0xd3446e85.md) |
 | 4356.46 | 4 | base | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-16 | [earners/base-0x1dd9855a.md](earners/base-0x1dd9855a.md) |
 | 4339.43 | 15 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x9ed93724.md](earners/base-0x9ed93724.md) |
-| 4337.25 | 24 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xf16aaacb.md](earners/ethereum-0xf16aaacb.md) |
 | 4333.7 | 7 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xebcda264.md](earners/ethereum-0xebcda264.md) |
 | 4327.35 | 23 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xe28ece36.md](earners/base-0xe28ece36.md) |
 | 4322.28 | 22 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x127e1072.md](earners/base-0x127e1072.md) |
 | 4274.54 | 18 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x009eb922.md](earners/base-0x009eb922.md) |
 | 4261.51 | 2 | base | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/base-0xc1419817.md](earners/base-0xc1419817.md) |
+| 4257.04 | 273 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x613bf8d8.md](earners/bsc-0x613bf8d8.md) |
 | 4164.05 | 120 | base | two-sided ERC20 純増 − 実測ガス（片側・システム・大型は除外）… | 2026-12-19 | [earners/base-0xa81b24db.md](earners/base-0xa81b24db.md) |
+| 4100.48 | 17 | base | selector 0xec3c3755（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xedfdf7b3.md](earners/base-0xedfdf7b3.md) |
 | 4098.71 | 4 | ethereum | selector 0x617ba037（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x113b46b0.md](earners/ethereum-0x113b46b0.md) |
 | 4047.45 | 9 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x66a75a45.md](earners/bsc-0x66a75a45.md) |
 | 4047.44 | 9 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x2397294f.md](earners/bsc-0x2397294f.md) |
@@ -292,12 +302,11 @@
 | 4047.44 | 9 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x9b58b94a.md](earners/bsc-0x9b58b94a.md) |
 | 3945.64 | 267 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x792c183e.md](earners/bsc-0x792c183e.md) |
 | 3929.16 | 30 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xc6b9efd9.md](earners/ethereum-0xc6b9efd9.md) |
-| 3916.42 | 223 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xba53cd60.md](earners/bsc-0xba53cd60.md) |
-| 3890.59 | 15 | base | selector 0xec3c3755（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xedfdf7b3.md](earners/base-0xedfdf7b3.md) |
 | 3868.06 | 7 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8d76fe0d.md](earners/ethereum-0x8d76fe0d.md) |
 | 3862.5 | 17 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x2462850a.md](earners/ethereum-0x2462850a.md) |
 | 3860.48 | 60 | ethereum | selector 0xfb034fb2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xf8108bc1.md](earners/ethereum-0xf8108bc1.md) |
 | 3858.75 | 312 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x949df0ad.md](earners/bsc-0x949df0ad.md) |
+| 3833.86 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x2e45943e.md](earners/polygon-0x2e45943e.md) |
 | 3822.71 | 150 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xd92c4e3e.md](earners/ethereum-0xd92c4e3e.md) |
 | 3780.51 | 261 | linea | swap/arb 系 tx の呼び出し先トークン正味増減（receipt の T… | 2026-12-19 | [earners/linea-0x8e595231.md](earners/linea-0x8e595231.md) |
 | 3756.78 | 31 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8f6d8157.md](earners/ethereum-0x8f6d8157.md) |
@@ -312,12 +321,10 @@
 | 3597 | 4 | ethereum | selector 0x617ba037（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe61b869b.md](earners/ethereum-0xe61b869b.md) |
 | 3591.68 | 66 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb8473e18.md](earners/bsc-0xb8473e18.md) |
 | 3549.61 | 18 | ethereum | selector 0x92928cad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1a2d944d.md](earners/ethereum-0x1a2d944d.md) |
-| 3511.43 | 126 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x3145f609.md](earners/bsc-0x3145f609.md) |
 | 3483.32 | 205 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xea2663b6.md](earners/bsc-0xea2663b6.md) |
 | 3482.26 | 2 | base | selector 0xa54a672c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/base-0x8508d1a0.md](earners/base-0x8508d1a0.md) |
 | 3481.57 | 28 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x45338bf3.md](earners/ethereum-0x45338bf3.md) |
 | 3453.06 | 8 | hyperevm | selector 0x0000008f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x763c77ce.md](earners/hyperevm-0x763c77ce.md) |
-| 3448.9 | 411 | bsc | selector 0x8046274b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x7cd9d3fc.md](earners/bsc-0x7cd9d3fc.md) |
 | 3446.82 | 17 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xa4163384.md](earners/base-0xa4163384.md) |
 | 3437.47 | 83 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x0095b524.md](earners/base-0x0095b524.md) |
 | 3435.41 | 16 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x80cbe9d9.md](earners/base-0x80cbe9d9.md) |
@@ -326,53 +333,60 @@
 | 3380.62 | 199 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb3d892f1.md](earners/bsc-0xb3d892f1.md) |
 | 3352.35 | 16 | ethereum | selector 0x92928cad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x521e4189.md](earners/ethereum-0x521e4189.md) |
 | 3339.38 | 965 | bsc | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x6812a692.md](earners/bsc-0x6812a692.md) |
+| 3298.57 | 577 | base | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x5f127216.md](earners/base-0x5f127216.md) |
 | 3295.77 | 85 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x3fe5ff1b.md](earners/base-0x3fe5ff1b.md) |
 | 3280.29 | 10 | ethereum | selector 0x5ead095d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xc91d8f54.md](earners/ethereum-0xc91d8f54.md) |
-| 3279.46 | 11 | base | selector 0xec3c3755（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7b5b2ac1.md](earners/base-0x7b5b2ac1.md) |
 | 3277.27 | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0xd58b4b70.md](earners/avalanche-0xd58b4b70.md) |
+| 3256.84 | 402 | bsc | selector 0x8046274b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x7cd9d3fc.md](earners/bsc-0x7cd9d3fc.md) |
 | 3256.55 | 33 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa6e716db.md](earners/ethereum-0xa6e716db.md) |
+| 3168.76 | 121 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x3145f609.md](earners/bsc-0x3145f609.md) |
 | 3148.03 | 7 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xd4ed5853.md](earners/bsc-0xd4ed5853.md) |
 | 3148.02 | 7 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xef67b40c.md](earners/bsc-0xef67b40c.md) |
 | 3125.62 | 192 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x962a21cd.md](earners/bsc-0x962a21cd.md) |
 | 3116.38 | 6 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x260bfd09.md](earners/ethereum-0x260bfd09.md) |
+| 3101.88 | 2 | base | selector 0x00002082（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x282d0f95.md](earners/base-0x282d0f95.md) |
 | 3100.21 | 65 | ethereum | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9a1ad564.md](earners/ethereum-0x9a1ad564.md) |
 | 3093.82 | 13 | ethereum | selector 0x30a28ffc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x50dcb3f5.md](earners/ethereum-0x50dcb3f5.md) |
 | 3088.84 | 6 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x6c413690.md](earners/ethereum-0x6c413690.md) |
+| 3064.29 | 16 | base | selector 0xec3c3755（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7b5b2ac1.md](earners/base-0x7b5b2ac1.md) |
 | 3063.61 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0x9293f984.md](earners/avalanche-0x9293f984.md) |
-| 3059.27 | 35 | ethereum | selector 0x38ed1739（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xcd33fb8d.md](earners/ethereum-0xcd33fb8d.md) |
-| 3044.8 | 186 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x359a0d96.md](earners/bsc-0x359a0d96.md) |
 | 3033.04 | 46 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/bsc-0xabd63841.md](earners/bsc-0xabd63841.md) |
 | 3024.51 | 59 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x68f92957.md](earners/bsc-0x68f92957.md) |
 | 3019.96 | 97 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x397597e2.md](earners/bsc-0x397597e2.md) |
-| 3014.77 | 262 | hyperevm | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xf327ae8d.md](earners/hyperevm-0xf327ae8d.md) |
 | 3007.91 | 2 | bsc | selector 0xdd46508f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/bsc-0x5594115b.md](earners/bsc-0x5594115b.md) |
 | 2997.87 | 69 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xa4702333.md](earners/base-0xa4702333.md) |
 | 2959.71 | 229 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa40039b5.md](earners/bsc-0xa40039b5.md) |
 | 2947.07 | 10 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x6523312d.md](earners/base-0x6523312d.md) |
+| 2931.53 | 270 | hyperevm | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xf78916cf.md](earners/hyperevm-0xf78916cf.md) |
 | 2909.05 | 58 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x4fe0165a.md](earners/bsc-0x4fe0165a.md) |
+| 2906.61 | 234 | hyperevm | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xf327ae8d.md](earners/hyperevm-0xf327ae8d.md) |
+| 2903.78 | 213 | ethereum | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xf376425b.md](earners/ethereum-0xf376425b.md) |
 | 2895.55 | 51 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xaa8c7738.md](earners/ethereum-0xaa8c7738.md) |
 | 2892.06 | 76 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xc2cce10d.md](earners/ethereum-0xc2cce10d.md) |
 | 2889.44 | 8 | hyperevm | selector 0x0000008f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xaef9f672.md](earners/hyperevm-0xaef9f672.md) |
 | 2868.34 | 12 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xc2107b85.md](earners/base-0xc2107b85.md) |
-| 2842.1 | 134 | unichain | selector 0x0000003f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/unichain-0xe75e6a3c.md](earners/unichain-0xe75e6a3c.md) |
 | 2840.06 | 96 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb456df6c.md](earners/bsc-0xb456df6c.md) |
+| 2838.3 | 185 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe0dbc2d4.md](earners/bsc-0xe0dbc2d4.md) |
 | 2834.31 | 70 | ethereum | selector 0x4cf3fe9c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbeedd60f.md](earners/ethereum-0xbeedd60f.md) |
-| 2821.72 | 98 | ethereum | selector 0xfb034fb2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe6680d00.md](earners/ethereum-0xe6680d00.md) |
-| 2810.34 | 186 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x534f86e5.md](earners/bsc-0x534f86e5.md) |
 | 2806.18 | 6 | hyperevm | selector 0x0000008f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xd60b07fb.md](earners/hyperevm-0xd60b07fb.md) |
 | 2794.54 | 3 | ethereum | selector 0x6e553f65（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x99112c58.md](earners/ethereum-0x99112c58.md) |
+| 2785.75 | 186 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x534f86e5.md](earners/bsc-0x534f86e5.md) |
 | 2774.25 | 13 | ethereum | selector 0x39ecce49（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x4e9639de.md](earners/ethereum-0x4e9639de.md) |
+| 2773.29 | 183 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xedc02ee6.md](earners/bsc-0xedc02ee6.md) |
 | 2752.4 | 61 | ethereum | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5aedfb5e.md](earners/ethereum-0x5aedfb5e.md) |
 | 2746.15 | 99 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd4710238.md](earners/bsc-0xd4710238.md) |
+| 2736.06 | 501 | base | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x3da47e29.md](earners/base-0x3da47e29.md) |
 | 2728.34 | 87 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x041ae261.md](earners/bsc-0x041ae261.md) |
 | 2726.9 | 12 | polygon | selector 0x4c6946b8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/polygon-0x80556d63.md](earners/polygon-0x80556d63.md) |
 | 2724.39 | 2 | ethereum | selector 0x6e553f65（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8e4d65c7.md](earners/ethereum-0x8e4d65c7.md) |
+| 2699.38 | 165 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x359a0d96.md](earners/bsc-0x359a0d96.md) |
+| 2688.51 | 83 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe192bccc.md](earners/bsc-0xe192bccc.md) |
 | 2688.32 | 100 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x4caa78d3.md](earners/bsc-0x4caa78d3.md) |
 | 2669.56 | 10 | ethereum | selector 0x9be111d1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x41194de3.md](earners/ethereum-0x41194de3.md) |
 | 2667.79 | 17 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xcf5a3392.md](earners/ethereum-0xcf5a3392.md) |
-| 2657.41 | 10 | base | selector 0xec3c3755（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x27f67839.md](earners/base-0x27f67839.md) |
 | 2645.1 | 62 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x32eef6c0.md](earners/ethereum-0x32eef6c0.md) |
 | 2633.76 | 68 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x8138e0dd.md](earners/base-0x8138e0dd.md) |
+| 2629.47 | 175 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xec767856.md](earners/bsc-0xec767856.md) |
 | 2626.3 | 11 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/ethereum-0x9db87d30.md](earners/ethereum-0x9db87d30.md) |
 | 2624.84 | 321 | ethereum | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x3e10ab3b.md](earners/ethereum-0x3e10ab3b.md) |
 | 2610.68 | 299 | bsc | selector 0x67656e34（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x21114b60.md](earners/bsc-0x21114b60.md) |
@@ -380,10 +394,12 @@
 | 2603.58 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-19 | [earners/polygon-0x05084236.md](earners/polygon-0x05084236.md) |
 | 2596.06 | 15 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/ethereum-0x4273e465.md](earners/ethereum-0x4273e465.md) |
 | 2574.65 | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0x9e6441c6.md](earners/arbitrum-0x9e6441c6.md) |
+| 2567.56 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x6eaf17df.md](earners/polygon-0x6eaf17df.md) |
 | 2565.37 | 2 | base | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/base-0x27ffbba0.md](earners/base-0x27ffbba0.md) |
 | 2563.35 | 48 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x0d7e3eae.md](earners/base-0x0d7e3eae.md) |
-| 2558.72 | 168 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xec767856.md](earners/bsc-0xec767856.md) |
+| 2530.22 | 82 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5464d3fe.md](earners/bsc-0x5464d3fe.md) |
 | 2529.72 | 6 | ethereum | selector 0x47f1de22（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x0c14856d.md](earners/ethereum-0x0c14856d.md) |
+| 2494.21 | 65 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x8e364de9.md](earners/base-0x8e364de9.md) |
 | 2494.08 | 312 | hyperevm | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x7ad21a37.md](earners/hyperevm-0x7ad21a37.md) |
 | 2459.24 | 61 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x00d656c4.md](earners/base-0x00d656c4.md) |
 | 2447.61 | 44 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x647939b3.md](earners/base-0x647939b3.md) |
@@ -392,7 +408,9 @@
 | 2408.9 | 11 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x9e6441c6.md](earners/base-0x9e6441c6.md) |
 | 2404.18 | 56 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x9eb9e9b2.md](earners/ethereum-0x9eb9e9b2.md) |
 | 2383.34 | 65 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x701c13b0.md](earners/ethereum-0x701c13b0.md) |
+| 2376.35 | 107 | unichain | selector 0x0000003f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/unichain-0xe75e6a3c.md](earners/unichain-0xe75e6a3c.md) |
 | 2364.1 | 93 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x90f52bee.md](earners/bsc-0x90f52bee.md) |
+| 2356.1 | 198 | ethereum | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x11fa8f20.md](earners/ethereum-0x11fa8f20.md) |
 | 2351.84 | 2 | ethereum | selector 0xb1268765（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5614c860.md](earners/ethereum-0x5614c860.md) |
 | 2347.01 | 38 | ethereum | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x1d1c3430.md](earners/ethereum-0x1d1c3430.md) |
 | 2332.72 | 12 | ethereum | selector 0x9be111d1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xcfd1ef20.md](earners/ethereum-0xcfd1ef20.md) |
@@ -401,7 +419,6 @@
 | 2311.17 | 11 | ethereum | selector 0x9be111d1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xff7decfa.md](earners/ethereum-0xff7decfa.md) |
 | 2307.28 | 80 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x9124c784.md](earners/bsc-0x9124c784.md) |
 | 2300.67 | 157 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xfb2a8eb7.md](earners/bsc-0xfb2a8eb7.md) |
-| 2297.45 | 297 | hyperevm | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0xf78916cf.md](earners/hyperevm-0xf78916cf.md) |
 | 2293.13 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x777000aa.md](earners/avalanche-0x777000aa.md) |
 | 2290.53 | 104 | ethereum | selector 0xfb034fb2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x45e6345d.md](earners/ethereum-0x45e6345d.md) |
 | 2280.71 | 175 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x80084c86.md](earners/bsc-0x80084c86.md) |
@@ -414,21 +431,28 @@
 | 2248.53 | 5 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xf998ca35.md](earners/bsc-0xf998ca35.md) |
 | 2246.81 | 3 | ethereum | selector 0x99999999（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1b154876.md](earners/ethereum-0x1b154876.md) |
 | 2223.11 | 85 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe89de98d.md](earners/bsc-0xe89de98d.md) |
+| 2221.3 | 126 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x04e6c860.md](earners/base-0x04e6c860.md) |
+| 2217.46 | 61 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x01c2fceb.md](earners/base-0x01c2fceb.md) |
 | 2198.62 | 39 | ethereum | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x2fe00c0e.md](earners/ethereum-0x2fe00c0e.md) |
 | 2195.99 | 84 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x7b9b264b.md](earners/bsc-0x7b9b264b.md) |
 | 2184.81 | 2 | base | selector 0x618861cc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/base-0x8e8dfee5.md](earners/base-0x8e8dfee5.md) |
 | 2169.9 | 8 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/ethereum-0x3148406e.md](earners/ethereum-0x3148406e.md) |
 | 2169.1 | 7 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/ethereum-0xadde5299.md](earners/ethereum-0xadde5299.md) |
+| 2163.85 | 59 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x01f5be60.md](earners/base-0x01f5be60.md) |
 | 2161.3 | 44 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x27fcda6f.md](earners/ethereum-0x27fcda6f.md) |
 | 2161.15 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x118b9fe4.md](earners/polygon-0x118b9fe4.md) |
+| 2158.35 | 38 | hyperevm | selector 0x8702fad2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x674fcc78.md](earners/hyperevm-0x674fcc78.md) |
+| 2157.14 | 9 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x22ecac06.md](earners/base-0x22ecac06.md) |
 | 2130.81 | 42 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x00a3e434.md](earners/base-0x00a3e434.md) |
 | 2123.26 | 5 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x8c1ba708.md](earners/ethereum-0x8c1ba708.md) |
 | 2111.91 | 10 | ethereum | selector 0x40ee49b1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x633e0bbc.md](earners/ethereum-0x633e0bbc.md) |
 | 2110.37 | 23 | ethereum | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x49e1bf43.md](earners/ethereum-0x49e1bf43.md) |
+| 2108.77 | 8 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x204e91eb.md](earners/base-0x204e91eb.md) |
 | 2104.51 | 4 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0xe75ce336.md](earners/ethereum-0xe75ce336.md) |
 | 2104.22 | 15 | ethereum | selector 0x1fff991f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xf4cfa0bc.md](earners/ethereum-0xf4cfa0bc.md) |
 | 2103.27 | 15 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x4fa75ea1.md](earners/ethereum-0x4fa75ea1.md) |
 | 2096.44 | 78 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x5cf47a25.md](earners/bsc-0x5cf47a25.md) |
+| 2077.59 | 177 | ethereum | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xb93e0c4e.md](earners/ethereum-0xb93e0c4e.md) |
 | 2073.86 | 149 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x4197849f.md](earners/bsc-0x4197849f.md) |
 | 2066.55 | 3 | ethereum | selector 0x8d7ef9bb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-15 | [earners/ethereum-0x454284bf.md](earners/ethereum-0x454284bf.md) |
 | 2051.25 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xc48cf2d6.md](earners/polygon-0xc48cf2d6.md) |
@@ -445,6 +469,7 @@
 | 2006.82 | 2 | ethereum | selector 0x99999999（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd7e1236c.md](earners/ethereum-0xd7e1236c.md) |
 | 2004.42 | 63 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x2325e5c4.md](earners/base-0x2325e5c4.md) |
 | 2000.49 | 73 | arbitrum | selector 0x000000e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xbd119420.md](earners/arbitrum-0xbd119420.md) |
+| 1992.58 | 3 | base | selector 0x5d9c5db5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x99999960.md](earners/base-0x99999960.md) |
 | 1990.84 | 6 | base | selector 0xf7fbf03c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-16 | [earners/base-0x190d2134.md](earners/base-0x190d2134.md) |
 | 1988.82 | 4 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xdd2f2948.md](earners/ethereum-0xdd2f2948.md) |
 | 1978.04 | 1 | base | selector 0x24044b5f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x0f49a98e.md](earners/base-0x0f49a98e.md) |
@@ -457,7 +482,6 @@
 | 1941.06 | 10 | ethereum | selector 0x02c205f0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe1df304d.md](earners/ethereum-0xe1df304d.md) |
 | 1941.01 | 9 | ethereum | selector 0x02c205f0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x84b3b137.md](earners/ethereum-0x84b3b137.md) |
 | 1931.98 | 12 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbf7a18c8.md](earners/ethereum-0xbf7a18c8.md) |
-| 1922.57 | 5 | ethereum | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x57e19037.md](earners/ethereum-0x57e19037.md) |
 | 1921.31 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-16 | [earners/ethereum-0x63550db0.md](earners/ethereum-0x63550db0.md) |
 | 1920.28 | 35 | ethereum | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xee33d083.md](earners/ethereum-0xee33d083.md) |
 | 1918.81 | 131 | bsc | selector 0x17ee14d7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf6722e0f.md](earners/bsc-0xf6722e0f.md) |
@@ -471,6 +495,7 @@
 | 1893.15 | 23 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-16 | [earners/ethereum-0x86334a6c.md](earners/ethereum-0x86334a6c.md) |
 | 1887.57 | 8 | ethereum | selector 0x02c205f0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x32dbb63b.md](earners/ethereum-0x32dbb63b.md) |
 | 1882.83 | 7 | ethereum | selector 0x02c205f0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2ebf5789.md](earners/ethereum-0x2ebf5789.md) |
+| 1881.87 | 8 | base | selector 0x6237c012（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x91796667.md](earners/base-0x91796667.md) |
 | 1877.57 | 5 | ethereum | selector 0x02c205f0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x54f22b38.md](earners/ethereum-0x54f22b38.md) |
 | 1871.49 | 11 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xf7bf3895.md](earners/ethereum-0xf7bf3895.md) |
 | 1866.12 | 40 | ethereum | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x32b63143.md](earners/ethereum-0x32b63143.md) |
@@ -501,13 +526,13 @@
 | 1760.84 | 5 | ethereum | selector 0x95991276（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x55ea3e38.md](earners/ethereum-0x55ea3e38.md) |
 | 1752.28 | 70 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xce8f86f6.md](earners/base-0xce8f86f6.md) |
 | 1744.69 | 7 | ethereum | selector 0x1fff991f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x9ea5cb7a.md](earners/ethereum-0x9ea5cb7a.md) |
-| 1743.39 | 63 | bsc | selector 0xc04b8d59（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x52b13b9f.md](earners/bsc-0x52b13b9f.md) |
+| 1741.99 | 34 | ethereum | selector 0x38ed1739（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xcd33fb8d.md](earners/ethereum-0xcd33fb8d.md) |
+| 1740.13 | 67 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x3f6e99d6.md](earners/base-0x3f6e99d6.md) |
 | 1738.09 | 23 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x59827713.md](earners/ethereum-0x59827713.md) |
 | 1719.42 | 1 | bsc | selector 0x8e19899e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe48e1eee.md](earners/bsc-0xe48e1eee.md) |
 | 1718.33 | 1104 | ethereum | Uniswap V2/V3 Swap の recipient として反復スワップ… | 2026-12-20 | [earners/ethereum-0x51c72848.md](earners/ethereum-0x51c72848.md) |
-| 1717.22 | 395 | base | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x3da47e29.md](earners/base-0x3da47e29.md) |
 | 1715.36 | 4 | base | selector 0xb61d27f6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x36b9e809.md](earners/base-0x36b9e809.md) |
-| 1707.55 | 38 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-16 | [earners/bsc-0xd3b9ed67.md](earners/bsc-0xd3b9ed67.md) |
+| 1705.82 | 3 | base | selector 0x599c4225（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xbd78603e.md](earners/base-0xbd78603e.md) |
 | 1705.49 | 2 | hyperevm | selector 0x0000008f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0xa19dca96.md](earners/hyperevm-0xa19dca96.md) |
 | 1705.12 | 8 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xed252efb.md](earners/base-0xed252efb.md) |
 | 1700.67 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xb29ccf7b.md](earners/polygon-0xb29ccf7b.md) |
@@ -516,8 +541,8 @@
 | 1695.09 | 80 | bsc | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xed7f5fc4.md](earners/bsc-0xed7f5fc4.md) |
 | 1692.17 | 4 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-16 | [earners/ethereum-0x3f6f55e8.md](earners/ethereum-0x3f6f55e8.md) |
 | 1687.71 | 134 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xa9a0edc2.md](earners/bsc-0xa9a0edc2.md) |
+| 1684.8 | 58 | bsc | selector 0xc04b8d59（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x52b13b9f.md](earners/bsc-0x52b13b9f.md) |
 | 1675.77 | 2 | arbitrum | multi-hop DEX swap (Uniswap v3-style Swa… | 2026-12-13 | [earners/arbitrum-0xd7cca20c.md](earners/arbitrum-0xd7cca20c.md) |
-| 1666.19 | 89 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x04e6c860.md](earners/base-0x04e6c860.md) |
 | 1660.31 | 4 | ethereum | selector 0x95991276（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xead566b0.md](earners/ethereum-0xead566b0.md) |
 | 1657.88 | 3 | ethereum | selector 0x95991276（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xc8e8040f.md](earners/ethereum-0xc8e8040f.md) |
 | 1653.11 | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-20 | [earners/arbitrum-0x5f7f3e25.md](earners/arbitrum-0x5f7f3e25.md) |
@@ -526,11 +551,14 @@
 | 1637.79 | 4 | ethereum | selector 0xb94c3609（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x49bd7f11.md](earners/ethereum-0x49bd7f11.md) |
 | 1635.31 | 105 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xda77f6b6.md](earners/ethereum-0xda77f6b6.md) |
 | 1628.11 | 4 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9d7f5b1e.md](earners/ethereum-0x9d7f5b1e.md) |
+| 1626.79 | 30 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xdde06e9c.md](earners/ethereum-0xdde06e9c.md) |
+| 1626.08 | 70 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xa0280c52.md](earners/base-0xa0280c52.md) |
 | 1624 | 47 | ethereum | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd0c24c20.md](earners/ethereum-0xd0c24c20.md) |
 | 1622.24 | 1 | bsc | selector 0x201e2a16（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x1f725a50.md](earners/bsc-0x1f725a50.md) |
 | 1621.6 | 94 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x85420edc.md](earners/bsc-0x85420edc.md) |
 | 1620.23 | 8 | ethereum | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x12d2b8ac.md](earners/ethereum-0x12d2b8ac.md) |
-| 1611.11 | 18 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xdde06e9c.md](earners/ethereum-0xdde06e9c.md) |
+| 1619.36 | 5 | hyperevm | selector 0x0000008f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x26518093.md](earners/hyperevm-0x26518093.md) |
+| 1614.14 | 23 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xa847e1f6.md](earners/ethereum-0xa847e1f6.md) |
 | 1609.7 | 3 | ethereum | selector 0x617ba037（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x480d343e.md](earners/ethereum-0x480d343e.md) |
 | 1609.37 | 35 | ethereum | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5053b829.md](earners/ethereum-0x5053b829.md) |
 | 1604.28 | 48 | ethereum | selector 0x38ed1739（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-16 | [earners/ethereum-0xd059075b.md](earners/ethereum-0xd059075b.md) |
@@ -555,16 +583,17 @@
 | 1541.24 | 38 | ethereum | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6531bdeb.md](earners/ethereum-0x6531bdeb.md) |
 | 1538.9 | 2 | ethereum | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x28ef1ddb.md](earners/ethereum-0x28ef1ddb.md) |
 | 1528.95 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x8c76c380.md](earners/polygon-0x8c76c380.md) |
+| 1525.87 | 15 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xb5deb872.md](earners/ethereum-0xb5deb872.md) |
 | 1521.23 | 2 | ethereum | selector 0x0100c960（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x00cf7439.md](earners/ethereum-0x00cf7439.md) |
 | 1519.97 | 9 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x3dc408c7.md](earners/ethereum-0x3dc408c7.md) |
 | 1519.3 | 1 | ethereum | selector 0x070e95ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x26ce7c19.md](earners/ethereum-0x26ce7c19.md) |
+| 1515.38 | 196 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x6f8632f1.md](earners/bsc-0x6f8632f1.md) |
 | 1506.38 | 13 | ethereum | selector 0xcf15df9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-16 | [earners/ethereum-0xb18ee231.md](earners/ethereum-0xb18ee231.md) |
 | 1506.11 | 4 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xda907a33.md](earners/ethereum-0xda907a33.md) |
 | 1505.59 | 228 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x84ef6ecb.md](earners/polygon-0x84ef6ecb.md) |
 | 1496.98 | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0xd1c9ac6d.md](earners/avalanche-0xd1c9ac6d.md) |
 | 1488.22 | 48 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd4acc4f8.md](earners/ethereum-0xd4acc4f8.md) |
 | 1486.62 | 227 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x4276069a.md](earners/polygon-0x4276069a.md) |
-| 1483.78 | 195 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xba1657ba.md](earners/bsc-0xba1657ba.md) |
 | 1482.12 | 220 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xa7aed108.md](earners/polygon-0xa7aed108.md) |
 | 1481.51 | 2 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2178452d.md](earners/ethereum-0x2178452d.md) |
 | 1480.88 | 1 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x44acbed5.md](earners/ethereum-0x44acbed5.md) |
@@ -584,26 +613,24 @@
 | 1442.11 | 100 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xffdf8eb8.md](earners/bsc-0xffdf8eb8.md) |
 | 1441.11 | 216 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xca9c5beb.md](earners/polygon-0xca9c5beb.md) |
 | 1438.37 | 7 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-16 | [earners/ethereum-0x5283f336.md](earners/ethereum-0x5283f336.md) |
+| 1435.25 | 70 | bsc | selector 0x17ee14d7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa8c7f197.md](earners/bsc-0xa8c7f197.md) |
 | 1431.47 | 9 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xc933333c.md](earners/base-0xc933333c.md) |
 | 1431.41 | 94 | avalanche | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x2e923bf5.md](earners/avalanche-0x2e923bf5.md) |
 | 1430.96 | 3 | ethereum | selector 0x6e553f65（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xfaa36866.md](earners/ethereum-0xfaa36866.md) |
-| 1430.81 | 16 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xb5deb872.md](earners/ethereum-0xb5deb872.md) |
+| 1428.65 | 28 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x85f1927a.md](earners/ethereum-0x85f1927a.md) |
 | 1427.72 | 116 | bsc | selector 0x17ee14d7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x9e71c666.md](earners/bsc-0x9e71c666.md) |
+| 1421.99 | 74 | bsc | selector 0x17ee14d7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xba53cd60.md](earners/bsc-0xba53cd60.md) |
 | 1417.58 | 7 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x9d50006f.md](earners/base-0x9d50006f.md) |
 | 1416.15 | 20 | ethereum | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x75ec4d0e.md](earners/ethereum-0x75ec4d0e.md) |
-| 1415.8 | 66 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x3f6e99d6.md](earners/base-0x3f6e99d6.md) |
 | 1415.21 | 42 | mantle | selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/mantle-0x655cdce9.md](earners/mantle-0x655cdce9.md) |
-| 1411.23 | 1 | ethereum | selector 0x2bad1c0c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xae2fc483.md](earners/ethereum-0xae2fc483.md) |
+| 1414.13 | 43 | base | selector 0x00003ab3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xbc312a3c.md](earners/base-0xbc312a3c.md) |
 | 1404.93 | 20 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5cd2415b.md](earners/ethereum-0x5cd2415b.md) |
 | 1404.15 | 1 | ethereum | selector 0x555029a6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa4378f04.md](earners/ethereum-0xa4378f04.md) |
 | 1400.69 | 42 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x144b98d1.md](earners/base-0x144b98d1.md) |
-| 1399.69 | 288 | base | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x5f127216.md](earners/base-0x5f127216.md) |
 | 1399.24 | 2 | polygon | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/polygon-0x699d811f.md](earners/polygon-0x699d811f.md) |
 | 1394.03 | 74 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x67f3bda5.md](earners/bsc-0x67f3bda5.md) |
 | 1391.68 | 301 | base | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x57ac4e3d.md](earners/base-0x57ac4e3d.md) |
 | 1389.05 | 8 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x96d3874a.md](earners/base-0x96d3874a.md) |
-| 1384.62 | 7 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x22ecac06.md](earners/base-0x22ecac06.md) |
-| 1383.96 | 25 | hyperevm | selector 0x8702fad2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x674fcc78.md](earners/hyperevm-0x674fcc78.md) |
 | 1383.25 | 69 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x06a05494.md](earners/base-0x06a05494.md) |
 | 1383.15 | 1 | ethereum | selector 0x2bad1c0c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xa98e43a4.md](earners/ethereum-0xa98e43a4.md) |
 | 1382.62 | 13 | ethereum | selector 0x92928cad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xddbd9e08.md](earners/ethereum-0xddbd9e08.md) |
@@ -611,10 +638,11 @@
 | 1374.49 | 72 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe31e43f0.md](earners/bsc-0xe31e43f0.md) |
 | 1374.24 | 18 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xf4c56670.md](earners/ethereum-0xf4c56670.md) |
 | 1371.9 | 2 | ethereum | selector 0xfd3ad6d4（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8151aac9.md](earners/ethereum-0x8151aac9.md) |
-| 1370.49 | 2 | base | selector 0x5d9c5db5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x99999960.md](earners/base-0x99999960.md) |
 | 1364.67 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x42ae2a49.md](earners/polygon-0x42ae2a49.md) |
 | 1363.68 | 3 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7d63a725.md](earners/ethereum-0x7d63a725.md) |
 | 1359.38 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x890633a1.md](earners/polygon-0x890633a1.md) |
+| 1359.13 | 203 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe59d46d5.md](earners/bsc-0xe59d46d5.md) |
+| 1358.02 | 11 | ethereum | selector 0xcf15df9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xf6b4cbf5.md](earners/ethereum-0xf6b4cbf5.md) |
 | 1356.72 | 44 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x5feea8f6.md](earners/base-0x5feea8f6.md) |
 | 1356.06 | 142 | ethereum | selector 0xa90bc6eb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2661ebc6.md](earners/ethereum-0x2661ebc6.md) |
 | 1353.79 | 12 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x503b1845.md](earners/ethereum-0x503b1845.md) |
@@ -622,6 +650,7 @@
 | 1351.22 | 12 | ethereum | selector 0x92928cad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x08cb226d.md](earners/ethereum-0x08cb226d.md) |
 | 1348.64 | 3 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0xc6612a7e.md](earners/bsc-0xc6612a7e.md) |
 | 1346.06 | 3 | ethereum | selector 0xcd6e13f7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xf70da978.md](earners/ethereum-0xf70da978.md) |
+| 1343.49 | 182 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xba1657ba.md](earners/bsc-0xba1657ba.md) |
 | 1337.9 | 36 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x8094ab16.md](earners/base-0x8094ab16.md) |
 | 1337.77 | 40 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xba4b0aaa.md](earners/base-0xba4b0aaa.md) |
 | 1336.14 | 12 | ethereum | selector 0x5c9c18e2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x91d64177.md](earners/ethereum-0x91d64177.md) |
@@ -646,32 +675,32 @@
 | 1297.19 | 64 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xd1d28c4d.md](earners/arbitrum-0xd1d28c4d.md) |
 | 1296.01 | 10 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x2f26bcc3.md](earners/base-0x2f26bcc3.md) |
 | 1293.87 | 178 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xd0cb9ef0.md](earners/polygon-0xd0cb9ef0.md) |
-| 1288.73 | 23 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x26518093.md](earners/hyperevm-0x26518093.md) |
 | 1283.46 | 40 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xad96d169.md](earners/arbitrum-0xad96d169.md) |
 | 1282.3 | 59 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xd6795530.md](earners/arbitrum-0xd6795530.md) |
 | 1274.59 | 14 | ethereum | selector 0x5c9c18e2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x8d790477.md](earners/ethereum-0x8d790477.md) |
-| 1266.91 | 2 | ethereum | selector 0x09c5eabe（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x99e06797.md](earners/ethereum-0x99e06797.md) |
 | 1258.59 | 12 | ethereum | selector 0x5c9c18e2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x0cd7e166.md](earners/ethereum-0x0cd7e166.md) |
 | 1257.84 | 227 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x6be9adc3.md](earners/polygon-0x6be9adc3.md) |
 | 1255.23 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-16 | [earners/ethereum-0xe0d8912f.md](earners/ethereum-0xe0d8912f.md) |
-| 1254.57 | 6 | base | selector 0x6237c012（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x91796667.md](earners/base-0x91796667.md) |
 | 1254.05 | 7 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xa9904173.md](earners/base-0xa9904173.md) |
-| 1252.52 | 54 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x38d9835b.md](earners/arbitrum-0x38d9835b.md) |
+| 1253.62 | 1 | base | selector 0xe3a64e34（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x07ae8551.md](earners/base-0x07ae8551.md) |
+| 1252.7 | 258 | arbitrum | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x0189b5f6.md](earners/arbitrum-0x0189b5f6.md) |
 | 1247.03 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-16 | [earners/polygon-0x0d7c28f2.md](earners/polygon-0x0d7c28f2.md) |
 | 1245.75 | 10 | ethereum | selector 0x92928cad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbd976c63.md](earners/ethereum-0xbd976c63.md) |
 | 1245.11 | 183 | bsc | selector 0x90aa1d30（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xb0b26f0e.md](earners/bsc-0xb0b26f0e.md) |
 | 1244.17 | 32 | ethereum | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x81004f46.md](earners/ethereum-0x81004f46.md) |
 | 1242.45 | 5 | gnosis | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0x64eed4ff.md](earners/gnosis-0x64eed4ff.md) |
 | 1238.1 | 5 | bsc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x19c887f0.md](earners/bsc-0x19c887f0.md) |
+| 1237.68 | 3 | gnosis | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0x5f886cb3.md](earners/gnosis-0x5f886cb3.md) |
 | 1234.86 | 38 | ethereum | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x170d4f01.md](earners/ethereum-0x170d4f01.md) |
+| 1232.96 | 2 | ethereum | selector 0x08298b5a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x0d40bfe4.md](earners/ethereum-0x0d40bfe4.md) |
 | 1230.24 | 22 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x814de89e.md](earners/hyperevm-0x814de89e.md) |
 | 1227.84 | 46 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x006f420b.md](earners/base-0x006f420b.md) |
 | 1226.06 | 1 | ethereum | selector 0xb1268765（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xebb870a0.md](earners/ethereum-0xebb870a0.md) |
 | 1225.19 | 53 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x154da24c.md](earners/arbitrum-0x154da24c.md) |
 | 1224.78 | 1 | optimism | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-20 | [earners/optimism-0xfdec89f6.md](earners/optimism-0xfdec89f6.md) |
-| 1219.67 | 10 | ethereum | selector 0xcf15df9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xf6b4cbf5.md](earners/ethereum-0xf6b4cbf5.md) |
-| 1216.92 | 8 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x850cec90.md](earners/ethereum-0x850cec90.md) |
+| 1217.39 | 9 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x850cec90.md](earners/ethereum-0x850cec90.md) |
 | 1214.49 | 6 | polygon | selector 0xd984396a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/polygon-0x541b73dc.md](earners/polygon-0x541b73dc.md) |
+| 1211.08 | 8 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x2b41a085.md](earners/ethereum-0x2b41a085.md) |
 | 1209.79 | 12903 | unichain | Swap tx の送信者トークン正味増減（receipt の Transfer … | 2026-12-16 | [earners/unichain-0xb6b0b55a.md](earners/unichain-0xb6b0b55a.md) |
 | 1206.4 | 48 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xb023fc36.md](earners/bsc-0xb023fc36.md) |
 | 1206.39 | 38 | ethereum | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xed36a9e7.md](earners/ethereum-0xed36a9e7.md) |
@@ -681,28 +710,27 @@
 | 1192.69 | 9 | ethereum | selector 0x1fff991f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa4f4406d.md](earners/ethereum-0xa4f4406d.md) |
 | 1190.74 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-16 | [earners/polygon-0xa8e0c04f.md](earners/polygon-0xa8e0c04f.md) |
 | 1189.73 | 1 | ethereum | selector 0x9304c934（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa25bcdac.md](earners/ethereum-0xa25bcdac.md) |
-| 1189.39 | 65 | bsc | selector 0x17ee14d7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa8c7f197.md](earners/bsc-0xa8c7f197.md) |
 | 1182.62 | 1 | bsc | selector 0x0d7a16c3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x81e357aa.md](earners/bsc-0x81e357aa.md) |
 | 1182.44 | 35 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x01e56940.md](earners/base-0x01e56940.md) |
 | 1181.92 | 99 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb7cb11a1.md](earners/bsc-0xb7cb11a1.md) |
 | 1181.57 | 1 | ethereum | selector 0x278fce88（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x65a8f07b.md](earners/ethereum-0x65a8f07b.md) |
 | 1181.14 | 35 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x515c7849.md](earners/base-0x515c7849.md) |
 | 1173.96 | 42 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x4f2daf03.md](earners/base-0x4f2daf03.md) |
+| 1172.77 | 17 | hyperevm | selector 0xcd1b6f3c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x75fca5d6.md](earners/hyperevm-0x75fca5d6.md) |
 | 1172.66 | 15 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe9fcbad0.md](earners/ethereum-0xe9fcbad0.md) |
 | 1172.17 | 213 | ethereum | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x25aec6bf.md](earners/ethereum-0x25aec6bf.md) |
 | 1169.68 | 22 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x78965cec.md](earners/ethereum-0x78965cec.md) |
 | 1168.48 | 7 | polygon | selector 0xd9f0f7f5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/polygon-0x70323141.md](earners/polygon-0x70323141.md) |
-| 1143.91 | 44 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x01c2fceb.md](earners/base-0x01c2fceb.md) |
+| 1161.16 | 1 | ethereum | selector 0x415b6bd4（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x1715e0b1.md](earners/ethereum-0x1715e0b1.md) |
+| 1156.29 | 14 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xe37ef305.md](earners/ethereum-0xe37ef305.md) |
 | 1133.58 | 36 | arbitrum | selector 0x000000e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xeda04c95.md](earners/arbitrum-0xeda04c95.md) |
 | 1129.1 | 30 | ethereum | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xae636029.md](earners/ethereum-0xae636029.md) |
 | 1129.02 | 27 | ethereum | selector 0x17567b42（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x41912eae.md](earners/ethereum-0x41912eae.md) |
 | 1128.43 | 67 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x00ecb2d9.md](earners/base-0x00ecb2d9.md) |
 | 1127.98 | 450 | polygon | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xf55e41aa.md](earners/polygon-0xf55e41aa.md) |
 | 1125.25 | 32 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x62824739.md](earners/ethereum-0x62824739.md) |
-| 1124.36 | 60 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb32e38df.md](earners/bsc-0xb32e38df.md) |
 | 1121.43 | 174 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x4874edcf.md](earners/bsc-0x4874edcf.md) |
 | 1118.27 | 1 | base | selector 0x4068c5fa（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x57447082.md](earners/base-0x57447082.md) |
-| 1113.73 | 11 | hyperevm | selector 0xd14cf380（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x830470bd.md](earners/hyperevm-0x830470bd.md) |
 | 1111.55 | 150 | bsc | selector 0x4d819a2a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc6d0162a.md](earners/bsc-0xc6d0162a.md) |
 | 1106.69 | 40 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb1d74bd1.md](earners/bsc-0xb1d74bd1.md) |
 | 1106.38 | 78 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf728fb2c.md](earners/bsc-0xf728fb2c.md) |
@@ -712,30 +740,32 @@
 | 1093.3 | 4 | base | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-16 | [earners/base-0x1d548c6d.md](earners/base-0x1d548c6d.md) |
 | 1092.27 | 83 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x76216333.md](earners/ethereum-0x76216333.md) |
 | 1090.85 | 294 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0xdab6e910.md](earners/avalanche-0xdab6e910.md) |
-| 1088.37 | 2 | base | selector 0x599c4225（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xbd78603e.md](earners/base-0xbd78603e.md) |
 | 1084.58 | 80 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x8c411b61.md](earners/base-0x8c411b61.md) |
+| 1083.91 | 15 | base | selector 0x3b038acd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x29b4725d.md](earners/base-0x29b4725d.md) |
 | 1081.19 | 1 | optimism | selector 0xf97c32b0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/optimism-0xee009c80.md](earners/optimism-0xee009c80.md) |
+| 1080.83 | 51 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xfe49c355.md](earners/bsc-0xfe49c355.md) |
 | 1077.9 | 9 | base | selector 0xec3c3755（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x5d9b14c4.md](earners/base-0x5d9b14c4.md) |
-| 1067.55 | 11 | ethereum | selector 0x95305e90（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x6de94789.md](earners/ethereum-0x6de94789.md) |
+| 1069.02 | 54 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe70b1ee8.md](earners/bsc-0xe70b1ee8.md) |
 | 1066 | 2 | ethereum | selector 0x1cff79cd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb725398c.md](earners/ethereum-0xb725398c.md) |
-| 1063.78 | 30 | monad | selector 0x4ccf0801（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/monad-0x96f29272.md](earners/monad-0x96f29272.md) |
+| 1063.75 | 29 | monad | selector 0x4ccf0801（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/monad-0xf0c26f12.md](earners/monad-0xf0c26f12.md) |
 | 1057.46 | 1 | ethereum | selector 0x89b1358f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xf6b1e4e8.md](earners/ethereum-0xf6b1e4e8.md) |
 | 1055.44 | 1 | ethereum | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd16a4405.md](earners/ethereum-0xd16a4405.md) |
 | 1046.24 | 2 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x405732f6.md](earners/ethereum-0x405732f6.md) |
+| 1044.82 | 9 | unichain | selector 0x72a4aeba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/unichain-0x715ff090.md](earners/unichain-0x715ff090.md) |
 | 1044.18 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-16 | [earners/polygon-0x437e227c.md](earners/polygon-0x437e227c.md) |
 | 1043.82 | 11 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x4b3e9543.md](earners/base-0x4b3e9543.md) |
 | 1041.79 | 10 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0xd61295f5.md](earners/base-0xd61295f5.md) |
+| 1040.85 | 9 | polygon | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xd0d08887.md](earners/polygon-0xd0d08887.md) |
 | 1040.58 | 3 | ethereum | selector 0xb743ed48（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc57bf2ca.md](earners/ethereum-0xc57bf2ca.md) |
+| 1039.09 | 27 | monad | selector 0x4ccf0801（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/monad-0x96f29272.md](earners/monad-0x96f29272.md) |
 | 1037.13 | 79 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x189a5f6c.md](earners/bsc-0x189a5f6c.md) |
 | 1035.72 | 1 | ethereum | selector 0x00c02aaa（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xbd5f7a82.md](earners/ethereum-0xbd5f7a82.md) |
 | 1032.91 | 8 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x570056a2.md](earners/base-0x570056a2.md) |
-| 1032.67 | 52 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xfe49c355.md](earners/bsc-0xfe49c355.md) |
 | 1031.74 | 6 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xe7c5a51e.md](earners/base-0xe7c5a51e.md) |
 | 1030.97 | 91 | ethereum | selector 0x2894adf9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x49719d25.md](earners/ethereum-0x49719d25.md) |
 | 1027.03 | 94 | ethereum | selector 0x95305e90（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe1a56ea7.md](earners/ethereum-0xe1a56ea7.md) |
 | 1026.98 | 2 | ethereum | selector 0xb743ed48（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x79477d18.md](earners/ethereum-0x79477d18.md) |
 | 1025.16 | 343 | polygon | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xf40f7859.md](earners/polygon-0xf40f7859.md) |
-| 1024.53 | 38 | base | selector 0x00003ab3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xbc312a3c.md](earners/base-0xbc312a3c.md) |
 | 1021.89 | 1 | ethereum | selector 0x6e553f65（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7c966e57.md](earners/ethereum-0x7c966e57.md) |
 | 1019.78 | 6 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x61963e74.md](earners/ethereum-0x61963e74.md) |
 | 1017.72 | 5 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x306f14b9.md](earners/ethereum-0x306f14b9.md) |
@@ -743,6 +773,7 @@
 | 1017.46 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xd03c8a47.md](earners/polygon-0xd03c8a47.md) |
 | 1017.27 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xa9dfa030.md](earners/polygon-0xa9dfa030.md) |
 | 1017.02 | 106 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe52a8e20.md](earners/bsc-0xe52a8e20.md) |
+| 1016.78 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x503970dc.md](earners/polygon-0x503970dc.md) |
 | 1012.89 | 37 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xa5d5797d.md](earners/base-0xa5d5797d.md) |
 | 1012.71 | 20 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x897a94a2.md](earners/ethereum-0x897a94a2.md) |
 | 1012.47 | 77 | bsc | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x4a7a526b.md](earners/bsc-0x4a7a526b.md) |
@@ -750,24 +781,25 @@
 | 998.65 | 10 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd530068a.md](earners/ethereum-0xd530068a.md) |
 | 997.52 | 36 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x020ab8e0.md](earners/base-0x020ab8e0.md) |
 | 993.06 | 22 | ethereum | selector 0x92928cad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x198531ba.md](earners/ethereum-0x198531ba.md) |
+| 988.21 | 63 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x38d9835b.md](earners/arbitrum-0x38d9835b.md) |
 | 987.92 | 38 | ethereum | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd5acc829.md](earners/ethereum-0xd5acc829.md) |
-| 987.81 | 37 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x8e364de9.md](earners/base-0x8e364de9.md) |
 | 986.32 | 2 | base | selector 0xb61d27f6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7fd0627d.md](earners/base-0x7fd0627d.md) |
 | 984.64 | 13 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc9cfda24.md](earners/ethereum-0xc9cfda24.md) |
 | 983.79 | 7 | zksync | selector 0x23b872dd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/zksync-0xf155b161.md](earners/zksync-0xf155b161.md) |
-| 982.02 | 2 | base | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xd10b9447.md](earners/base-0xd10b9447.md) |
 | 979.99 | 3 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xd969f14a.md](earners/ethereum-0xd969f14a.md) |
-| 979.75 | 51 | optimism | selector 0x310b2c63（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0x1e3073a1.md](earners/optimism-0x1e3073a1.md) |
 | 975.54 | 55 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xc3731ab6.md](earners/arbitrum-0xc3731ab6.md) |
 | 973.89 | 569 | bsc | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xf7df7dbd.md](earners/bsc-0xf7df7dbd.md) |
+| 972.11 | 1 | base | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xd10b9447.md](earners/base-0xd10b9447.md) |
+| 971.26 | 60 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb32e38df.md](earners/bsc-0xb32e38df.md) |
+| 970.86 | 52 | optimism | selector 0x310b2c63（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0x1e3073a1.md](earners/optimism-0x1e3073a1.md) |
 | 970.46 | 5 | base | selector 0xf668e219（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x33a3f331.md](earners/base-0x33a3f331.md) |
 | 968.089 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-16 | [earners/ethereum-0x45e9b049.md](earners/ethereum-0x45e9b049.md) |
 | 967.47 | 9 | ethereum | selector 0xcf15df9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xd37e0222.md](earners/ethereum-0xd37e0222.md) |
 | 965.97 | 364 | polygon | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xee8e22b5.md](earners/polygon-0xee8e22b5.md) |
 | 961.42 | 20 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x424fb4f4.md](earners/ethereum-0x424fb4f4.md) |
 | 960.8 | 4 | base | selector 0xf668e219（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x24d8b97a.md](earners/base-0x24d8b97a.md) |
-| 958.03 | 107 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x6f8632f1.md](earners/bsc-0x6f8632f1.md) |
 | 952.65 | 2 | base | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/base-0x03eac601.md](earners/base-0x03eac601.md) |
+| 949.27 | 11 | ethereum | selector 0x95305e90（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x6de94789.md](earners/ethereum-0x6de94789.md) |
 | 949.24 | 13 | xdc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/xdc-0x72221fff.md](earners/xdc-0x72221fff.md) |
 | 948.36 | 2 | ethereum | selector 0xb94c3609（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x6374a866.md](earners/ethereum-0x6374a866.md) |
 | 945.2 | 58 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/arbitrum-0x4c580945.md](earners/arbitrum-0x4c580945.md) |
@@ -777,14 +809,16 @@
 | 932.175 | 1 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-14 | [earners/sonic-0x0b3abe70.md](earners/sonic-0x0b3abe70.md) |
 | 930.02 | 4 | xdc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/xdc-0x4d43c47a.md](earners/xdc-0x4d43c47a.md) |
 | 927.37 | 1 | ethereum | selector 0x1281311d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xfee297e0.md](earners/ethereum-0xfee297e0.md) |
+| 925.51 | 1 | ethereum | selector 0x0563fe26（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xa323f647.md](earners/ethereum-0xa323f647.md) |
 | 923.45 | 1 | ethereum | selector 0xba087652（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x3c417a74.md](earners/ethereum-0x3c417a74.md) |
 | 922.83 | 2 | ethereum | selector 0x8a7e5520（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb678190b.md](earners/ethereum-0xb678190b.md) |
 | 920.54 | 30 | ethereum | selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xed082282.md](earners/ethereum-0xed082282.md) |
 | 918.94 | 2 | ethereum | selector 0x10e454ac（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x3ee92cd0.md](earners/ethereum-0x3ee92cd0.md) |
 | 917.52 | 1 | ethereum | selector 0x05000022（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb48e59f9.md](earners/ethereum-0xb48e59f9.md) |
 | 914.47 | 1 | ethereum | selector 0x040405a3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xf554adcb.md](earners/ethereum-0xf554adcb.md) |
-| 912.66 | 11 | hyperevm | selector 0xcd1b6f3c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x75fca5d6.md](earners/hyperevm-0x75fca5d6.md) |
-| 908.19 | 19 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc2004337.md](earners/bsc-0xc2004337.md) |
+| 910.49 | 13 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x3e4c9e87.md](earners/ethereum-0x3e4c9e87.md) |
+| 905.65 | 2 | ethereum | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x57e19037.md](earners/ethereum-0x57e19037.md) |
+| 905.45 | 1 | ethereum | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x67084b5f.md](earners/ethereum-0x67084b5f.md) |
 | 904.625 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-16 | [earners/polygon-0x676f82d0.md](earners/polygon-0x676f82d0.md) |
 | 903.04 | 3 | ethereum | selector 0xac9650d8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1215a088.md](earners/ethereum-0x1215a088.md) |
 | 902.72 | 2 | ethereum | selector 0x51097b54（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x210329e8.md](earners/ethereum-0x210329e8.md) |
@@ -795,7 +829,6 @@
 | 895.63 | 13 | ethereum | selector 0x5c9c18e2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb1286fb0.md](earners/ethereum-0xb1286fb0.md) |
 | 889.11 | 17 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x225ebe02.md](earners/hyperevm-0x225ebe02.md) |
 | 887.05 | 4 | ethereum | selector 0x6626b7a7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x23adae0c.md](earners/ethereum-0x23adae0c.md) |
-| 885.94 | 195 | arbitrum | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x0189b5f6.md](earners/arbitrum-0x0189b5f6.md) |
 | 883.53 | 1 | ethereum | selector 0x0000000f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x86938223.md](earners/ethereum-0x86938223.md) |
 | 882.83 | 225 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x8fc0d203.md](earners/polygon-0x8fc0d203.md) |
 | 882.42 | 8 | ethereum | selector 0xcf15df9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x068b623b.md](earners/ethereum-0x068b623b.md) |
@@ -803,7 +836,6 @@
 | 876.19 | 3 | ethereum | selector 0x0c000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd0e19e8e.md](earners/ethereum-0xd0e19e8e.md) |
 | 875.43 | 5 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x0ee828d5.md](earners/base-0x0ee828d5.md) |
 | 873.33 | 70 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xebb0dabb.md](earners/base-0xebb0dabb.md) |
-| 870.87 | 67 | morph | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/morph-0xc5f6fe56.md](earners/morph-0xc5f6fe56.md) |
 | 866.31 | 16 | ethereum | selector 0xa1903eab（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xf1ecb9f9.md](earners/ethereum-0xf1ecb9f9.md) |
 | 864.52 | 16 | ethereum | selector 0xa1903eab（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6493ab02.md](earners/ethereum-0x6493ab02.md) |
 | 864.5 | 14 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x29279c9c.md](earners/bsc-0x29279c9c.md) |
@@ -812,6 +844,7 @@
 | 860.39 | 10 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9deff269.md](earners/ethereum-0x9deff269.md) |
 | 859.04 | 1 | ethereum | selector 0x9304c934（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x81ea7286.md](earners/ethereum-0x81ea7286.md) |
 | 858.06 | 54 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x9c452fe1.md](earners/ethereum-0x9c452fe1.md) |
+| 857.86 | 71 | bsc | selector 0x4d354da1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd0b60434.md](earners/bsc-0xd0b60434.md) |
 | 857.46 | 21 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x99db85e0.md](earners/bsc-0x99db85e0.md) |
 | 856.9 | 24 | base | selector 0x00003ab3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xb92a1b8a.md](earners/base-0xb92a1b8a.md) |
 | 855.71 | 40 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x005e97d3.md](earners/base-0x005e97d3.md) |
@@ -821,7 +854,7 @@
 | 848.64 | 14 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x1ef16c7f.md](earners/bsc-0x1ef16c7f.md) |
 | 848.5 | 14 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xde06ac64.md](earners/bsc-0xde06ac64.md) |
 | 846.75 | 15 | ethereum | selector 0xa1903eab（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x78fec84e.md](earners/ethereum-0x78fec84e.md) |
-| 846.41 | 2 | avalanche | selector 0x2bf07dff（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xf04c572e.md](earners/avalanche-0xf04c572e.md) |
+| 846.33 | 1 | avalanche | selector 0x2bf07dff（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xf04c572e.md](earners/avalanche-0xf04c572e.md) |
 | 841.75 | 3 | hyperevm | selector 0x1679c792（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xbe5bf4da.md](earners/hyperevm-0xbe5bf4da.md) |
 | 841.25 | 2 | hyperevm | selector 0x1679c792（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xb1dadd54.md](earners/hyperevm-0xb1dadd54.md) |
 | 839.76 | 14 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0x2559f2c1.md](earners/hyperevm-0x2559f2c1.md) |
@@ -836,6 +869,8 @@
 | 829.9 | 16 | bsc | selector 0xd808d889（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x71df4e6e.md](earners/bsc-0x71df4e6e.md) |
 | 827.52 | 30 | base | selector 0x00003ab3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xd4311cea.md](earners/base-0xd4311cea.md) |
 | 824.834 | 4 | arb-nova | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/arb-nova-0xbd955e29.md](earners/arb-nova-0xbd955e29.md) |
+| 824.42 | 21 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc2004337.md](earners/bsc-0xc2004337.md) |
+| 823.17 | 70 | bsc | selector 0x4d354da1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x1b588137.md](earners/bsc-0x1b588137.md) |
 | 822.94 | 13 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8f499596.md](earners/ethereum-0x8f499596.md) |
 | 821.76 | 15 | ethereum | selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x6bed325f.md](earners/ethereum-0x6bed325f.md) |
 | 821.5 | 3 | polygon | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/polygon-0x38060431.md](earners/polygon-0x38060431.md) |
@@ -844,8 +879,13 @@
 | 816.41 | 49 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x887f00e4.md](earners/base-0x887f00e4.md) |
 | 816.32 | 19 | ethereum | selector 0xedad400c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x11f53dac.md](earners/ethereum-0x11f53dac.md) |
 | 816.3 | 19 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x6278dc8a.md](earners/bsc-0x6278dc8a.md) |
+| 816.14 | 17 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc9dfaeec.md](earners/bsc-0xc9dfaeec.md) |
+| 816.12 | 17 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xea282aa1.md](earners/bsc-0xea282aa1.md) |
+| 816.12 | 17 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xfeb21947.md](earners/bsc-0xfeb21947.md) |
 | 815.59 | 40 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x1f8fd64b.md](earners/bsc-0x1f8fd64b.md) |
 | 815.2 | 19 | bsc | selector 0xd808d889（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x4ba1486f.md](earners/bsc-0x4ba1486f.md) |
+| 813.67 | 23 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x0bad3bb1.md](earners/ethereum-0x0bad3bb1.md) |
+| 811.69 | 72 | base | selector 0x00000002（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7bf3da2a.md](earners/base-0x7bf3da2a.md) |
 | 811.55 | 58 | bsc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xab2ca32a.md](earners/bsc-0xab2ca32a.md) |
 | 809.62 | 94 | bsc | selector 0x34796124（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x25f3391b.md](earners/bsc-0x25f3391b.md) |
 | 809.2 | 12 | ethereum | selector 0xa1903eab（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x916792f7.md](earners/ethereum-0x916792f7.md) |
@@ -869,6 +909,7 @@
 | 782.13 | 9 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xd4229b73.md](earners/ethereum-0xd4229b73.md) |
 | 781.209 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/eni-0x25eb1a34.md](earners/eni-0x25eb1a34.md) |
 | 780.663 | 2 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/eni-0xa791b1db.md](earners/eni-0xa791b1db.md) |
+| 778.8 | 35 | arbitrum | selector 0x000000e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x459308d4.md](earners/arbitrum-0x459308d4.md) |
 | 778.611 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/arc-0xa94ae34f.md](earners/arc-0xa94ae34f.md) |
 | 778.4 | 11 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x31822500.md](earners/ethereum-0x31822500.md) |
 | 777.43 | 49 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xd693c8bc.md](earners/base-0xd693c8bc.md) |
@@ -881,6 +922,7 @@
 | 770.51 | 6 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe56f6c49.md](earners/ethereum-0xe56f6c49.md) |
 | 770.06 | 5 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2d704241.md](earners/ethereum-0x2d704241.md) |
 | 768.898 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/ethereum-0xd70cb676.md](earners/ethereum-0xd70cb676.md) |
+| 768.64 | 1 | ethereum | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x933ba4e7.md](earners/ethereum-0x933ba4e7.md) |
 | 768.36 | 15 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0x6d1b9e61.md](earners/hyperevm-0x6d1b9e61.md) |
 | 767.45 | 2 | base | selector 0x00002082（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xd4197c1a.md](earners/base-0xd4197c1a.md) |
 | 765.835 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0xb5f4aff3.md](earners/avalanche-0xb5f4aff3.md) |
@@ -890,40 +932,41 @@
 | 763.318 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/anubi-0x2da64d78.md](earners/anubi-0x2da64d78.md) |
 | 761.14 | 1 | ethereum | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xae86583b.md](earners/ethereum-0xae86583b.md) |
 | 758.36 | 14 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xbb9e9720.md](earners/bsc-0xbb9e9720.md) |
+| 758.32 | 55 | morph | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/morph-0xc5f6fe56.md](earners/morph-0xc5f6fe56.md) |
 | 757.78 | 1 | ethereum | selector 0xd4066976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbc972023.md](earners/ethereum-0xbc972023.md) |
 | 757.64 | 14 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x6d55608e.md](earners/ethereum-0x6d55608e.md) |
-| 757.5 | 13 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x6f713c27.md](earners/ethereum-0x6f713c27.md) |
-| 752.8 | 137 | bsc | selector 0x80223fdc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x69d9340e.md](earners/bsc-0x69d9340e.md) |
+| 757.57 | 13 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x6f713c27.md](earners/ethereum-0x6f713c27.md) |
 | 751.12 | 7 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x44a72754.md](earners/ethereum-0x44a72754.md) |
 | 750.09 | 38 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xea3d87e4.md](earners/base-0xea3d87e4.md) |
+| 747.48 | 15 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xa1725770.md](earners/ethereum-0xa1725770.md) |
 | 746.94 | 16 | ethereum | selector 0xa1903eab（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9c737b24.md](earners/ethereum-0x9c737b24.md) |
 | 744.76 | 227 | polygon | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x706018c3.md](earners/polygon-0x706018c3.md) |
 | 743.37 | 22 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x13e6fb3e.md](earners/bsc-0x13e6fb3e.md) |
 | 742.51 | 6 | base | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xd36fb770.md](earners/base-0xd36fb770.md) |
+| 741.11 | 3 | ethereum | selector 0x1fff991f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xd07c52e8.md](earners/ethereum-0xd07c52e8.md) |
 | 740.82 | 6 | base | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x041e9e88.md](earners/base-0x041e9e88.md) |
-| 731.66 | 28 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd6c7efd8.md](earners/ethereum-0xd6c7efd8.md) |
-| 730.28 | 72 | bsc | selector 0x4d354da1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x1b588137.md](earners/bsc-0x1b588137.md) |
+| 733.83 | 59 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0557653d.md](earners/bsc-0x0557653d.md) |
 | 729.68 | 28 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x06bdf169.md](earners/base-0x06bdf169.md) |
+| 728.79 | 14 | ethereum | selector 0x07ed2379（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x1e1674b2.md](earners/ethereum-0x1e1674b2.md) |
 | 728.6 | 53 | bsc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x16e76819.md](earners/bsc-0x16e76819.md) |
 | 725.05 | 1 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xd0c732fa.md](earners/ethereum-0xd0c732fa.md) |
 | 724.29 | 16 | ethereum | selector 0x0d1d0c8e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6511da3c.md](earners/ethereum-0x6511da3c.md) |
 | 721.68 | 9 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x44bc9f3d.md](earners/ethereum-0x44bc9f3d.md) |
 | 721.37 | 8 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x701057bb.md](earners/ethereum-0x701057bb.md) |
 | 721.36 | 56 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xa38515c9.md](earners/base-0xa38515c9.md) |
-| 717.97 | 21 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x0bad3bb1.md](earners/ethereum-0x0bad3bb1.md) |
-| 717.57 | 211 | polygon | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xd422f454.md](earners/polygon-0xd422f454.md) |
 | 717.53 | 1 | base | selector 0x08200b2f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x26e509c0.md](earners/base-0x26e509c0.md) |
 | 716.67 | 4 | base | selector 0xf1000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xf3880523.md](earners/base-0xf3880523.md) |
 | 716.52 | 29 | ethereum | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xe83f7590.md](earners/ethereum-0xe83f7590.md) |
 | 711.631 | 5 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0x5ec72d01.md](earners/ethereum-0x5ec72d01.md) |
-| 709.8 | 64 | bsc | selector 0x4d354da1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd0b60434.md](earners/bsc-0xd0b60434.md) |
 | 703.62 | 7 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x2cdec8a3.md](earners/ethereum-0x2cdec8a3.md) |
 | 703.591 | 1 | arb-nova | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/arb-nova-0x6a01dd8e.md](earners/arb-nova-0x6a01dd8e.md) |
 | 699.527 | 3 | ethereum | multi-hop DEX swap（Swap ログ 平均 7.3 件の tx）… | 2026-12-20 | [earners/ethereum-0xe4169852.md](earners/ethereum-0xe4169852.md) |
 | 696.87 | 33 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xdca063bd.md](earners/ethereum-0xdca063bd.md) |
 | 696.268 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0xba412d8b.md](earners/ethereum-0xba412d8b.md) |
 | 695.51 | 5 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x9c37fb3f.md](earners/base-0x9c37fb3f.md) |
+| 692.93 | 131 | bsc | selector 0x80223fdc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x69d9340e.md](earners/bsc-0x69d9340e.md) |
 | 692.91 | 38 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5625532d.md](earners/bsc-0x5625532d.md) |
+| 691.71 | 5 | ethereum | selector 0xe3b967d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xb8865375.md](earners/ethereum-0xb8865375.md) |
 | 690.63 | 7 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xfcbe4436.md](earners/ethereum-0xfcbe4436.md) |
 | 690.11 | 321 | polygon | selector 0x192b4f9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x96d0e9a1.md](earners/polygon-0x96d0e9a1.md) |
 | 687.1 | 3 | ethereum | selector 0x2e1a7d4d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x5fc3657c.md](earners/ethereum-0x5fc3657c.md) |
@@ -952,11 +995,12 @@
 | 657.67 | 18 | bsc | selector 0x7b6ec27f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0xeb3a5c78.md](earners/bsc-0xeb3a5c78.md) |
 | 653.204 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-19 | [earners/polygon-0xe385e98e.md](earners/polygon-0xe385e98e.md) |
 | 652.222 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-19 | [earners/polygon-0x22f46b14.md](earners/polygon-0x22f46b14.md) |
-| 650.65 | 5 | ethereum | selector 0x9be111d1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x9999e1e0.md](earners/ethereum-0x9999e1e0.md) |
+| 650.82 | 6 | ethereum | selector 0x9be111d1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x9999e1e0.md](earners/ethereum-0x9999e1e0.md) |
+| 650.13 | 1 | bsc | selector 0xda5d4170（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe404b162.md](earners/bsc-0xe404b162.md) |
 | 649.34 | 14 | bsc | selector 0x7b6ec27f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x2ea04d6c.md](earners/bsc-0x2ea04d6c.md) |
 | 648.98 | 42 | bsc | selector 0x4b3499cb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xcb8ba8f1.md](earners/bsc-0xcb8ba8f1.md) |
-| 648.16 | 60 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0557653d.md](earners/bsc-0x0557653d.md) |
 | 647.39 | 3 | base | selector 0xf1000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x62e38d58.md](earners/base-0x62e38d58.md) |
+| 643.32 | 2 | ethereum | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x8e3e85a2.md](earners/ethereum-0x8e3e85a2.md) |
 | 642.64 | 10 | ethereum | selector 0x5c9c18e2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x55a7dcfb.md](earners/ethereum-0x55a7dcfb.md) |
 | 642.15 | 10 | bsc | selector 0x7b6ec27f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x3ddcab8a.md](earners/bsc-0x3ddcab8a.md) |
 | 641.48 | 6 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xfec298d6.md](earners/ethereum-0xfec298d6.md) |
@@ -967,7 +1011,6 @@
 | 638.28 | 6 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8e900d7c.md](earners/ethereum-0x8e900d7c.md) |
 | 637.52 | 10 | ethereum | selector 0x876a02f6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x42dde89e.md](earners/ethereum-0x42dde89e.md) |
 | 637.1 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-19 | [earners/polygon-0x7ca12f26.md](earners/polygon-0x7ca12f26.md) |
-| 637.02 | 238 | morph | selector 0x5023b4df（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/morph-0xacc18e53.md](earners/morph-0xacc18e53.md) |
 | 636.84 | 9 | ethereum | selector 0x876a02f6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa74fc1f2.md](earners/ethereum-0xa74fc1f2.md) |
 | 636.82 | 8 | ethereum | selector 0x876a02f6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa0b9e327.md](earners/ethereum-0xa0b9e327.md) |
 | 635.89 | 7 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x743d7b30.md](earners/ethereum-0x743d7b30.md) |
@@ -986,8 +1029,10 @@
 | 622.78 | 1 | ethereum | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7b654521.md](earners/ethereum-0x7b654521.md) |
 | 619.93 | 8 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x4e0fb944.md](earners/ethereum-0x4e0fb944.md) |
 | 619.62 | 1 | ethereum | selector 0xd5db8c67（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe36ea286.md](earners/ethereum-0xe36ea286.md) |
+| 618.96 | 79 | optimism | selector 0x49c36c07（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0x18a3dcf7.md](earners/optimism-0x18a3dcf7.md) |
 | 618.72 | 1 | ethereum | selector 0x99e1d016（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb585ceb6.md](earners/ethereum-0xb585ceb6.md) |
 | 617.59 | 42 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x3cb8f282.md](earners/base-0x3cb8f282.md) |
+| 617.35 | 44 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x434b897d.md](earners/bsc-0x434b897d.md) |
 | 616.37 | 10 | ethereum | selector 0xfb034fb2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb36ce3f5.md](earners/ethereum-0xb36ce3f5.md) |
 | 614.66 | 26 | ethereum | selector 0x0d1d0c8e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x3496068d.md](earners/ethereum-0x3496068d.md) |
 | 614.34 | 1 | ethereum | selector 0x15750585（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xf687bd76.md](earners/ethereum-0xf687bd76.md) |
@@ -1008,71 +1053,68 @@
 | 602.7 | 10 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x11b2860c.md](earners/ethereum-0x11b2860c.md) |
 | 601.38 | 13 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x75b612d5.md](earners/ethereum-0x75b612d5.md) |
 | 600.157 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0x7fddbfaa.md](earners/avalanche-0x7fddbfaa.md) |
-| 598.33 | 53 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x416e204c.md](earners/bsc-0x416e204c.md) |
 | 595.35 | 5 | ethereum | selector 0x8d7ef9bb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x411ab175.md](earners/ethereum-0x411ab175.md) |
+| 594.85 | 46 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x416e204c.md](earners/bsc-0x416e204c.md) |
 | 592.67 | 190 | bsc | selector 0xe40f2517（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x99035c70.md](earners/bsc-0x99035c70.md) |
+| 590.33 | 77 | bsc | selector 0xe1414aef（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xde57452c.md](earners/bsc-0xde57452c.md) |
 | 588.42 | 1 | optimism | selector 0x8e19899e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/optimism-0x7928a663.md](earners/optimism-0x7928a663.md) |
-| 586.56 | 34 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xa0280c52.md](earners/base-0xa0280c52.md) |
-| 584.83 | 8 | base | selector 0x3b038acd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x29b4725d.md](earners/base-0x29b4725d.md) |
 | 583.51 | 7 | ethereum | selector 0x1fff991f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbe30de53.md](earners/ethereum-0xbe30de53.md) |
 | 581.637 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-16 | [earners/polygon-0x1e96eba8.md](earners/polygon-0x1e96eba8.md) |
-| 581.15 | 19 | bsc | selector 0x2e931c2e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0f0067cd.md](earners/bsc-0x0f0067cd.md) |
 | 580.23 | 10 | ethereum | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9c808425.md](earners/ethereum-0x9c808425.md) |
+| 579.236 | 17 | gnosis | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-20 | [earners/gnosis-0x1e3a7ad5.md](earners/gnosis-0x1e3a7ad5.md) |
 | 578.79 | 28 | robinhood | selector 0x00000089（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0xcb4f3030.md](earners/robinhood-0xcb4f3030.md) |
 | 578.455 | 2 | ethereum | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-19 | [earners/ethereum-0x68119328.md](earners/ethereum-0x68119328.md) |
-| 578.16 | 18 | monad | selector 0x4ccf0801（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/monad-0xf0c26f12.md](earners/monad-0xf0c26f12.md) |
 | 576.21 | 41 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x9a2672fa.md](earners/base-0x9a2672fa.md) |
-| 574.31 | 10 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x67084b5f.md](earners/ethereum-0x67084b5f.md) |
 | 574.303 | 1 | celo | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/celo-0x4eab0434.md](earners/celo-0x4eab0434.md) |
-| 571.6 | 3 | ethereum | selector 0xe3b967d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xda5bdbe4.md](earners/ethereum-0xda5bdbe4.md) |
+| 573.2 | 4 | ethereum | selector 0xe3b967d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xda5bdbe4.md](earners/ethereum-0xda5bdbe4.md) |
+| 572.65 | 8 | hyperevm | selector 0xd14cf380（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x830470bd.md](earners/hyperevm-0x830470bd.md) |
 | 571.339 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/base-0x6935b868.md](earners/base-0x6935b868.md) |
-| 571.23 | 102 | morph | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/morph-0xc683fea8.md](earners/morph-0xc683fea8.md) |
-| 568.49 | 48 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x434b897d.md](earners/bsc-0x434b897d.md) |
 | 568.01 | 1 | ethereum | selector 0x085c8c5e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x87edc525.md](earners/ethereum-0x87edc525.md) |
 | 567.89 | 1 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8ba33665.md](earners/ethereum-0x8ba33665.md) |
 | 567.26 | 19 | robinhood | selector 0x00000089（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0xd0da1325.md](earners/robinhood-0xd0da1325.md) |
 | 567.16 | 22 | robinhood | selector 0x00000089（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x644e70a6.md](earners/robinhood-0x644e70a6.md) |
 | 566.28 | 38 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xf435a17b.md](earners/base-0xf435a17b.md) |
 | 566.21 | 8 | polygon | selector 0x5864c6e0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x17f2f4c4.md](earners/polygon-0x17f2f4c4.md) |
-| 565.27 | 23 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xb4765bee.md](earners/ethereum-0xb4765bee.md) |
+| 565.86 | 101 | morph | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/morph-0xc683fea8.md](earners/morph-0xc683fea8.md) |
+| 565.68 | 12 | gnosis | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0x4cd934be.md](earners/gnosis-0x4cd934be.md) |
+| 565.48 | 25 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xb4765bee.md](earners/ethereum-0xb4765bee.md) |
 | 564.07 | 17 | ethereum | selector 0x0ab35bb0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xddb9112d.md](earners/ethereum-0xddb9112d.md) |
 | 563.551 | 293 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x777000d9.md](earners/avalanche-0x777000d9.md) |
 | 563.54 | 1 | robinhood | selector 0x472a6d4e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x68f42755.md](earners/robinhood-0x68f42755.md) |
 | 562.79 | 3 | ethereum | selector 0x6eefea49（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x67f54243.md](earners/ethereum-0x67f54243.md) |
 | 562.21 | 10 | ethereum | selector 0x8250ff23（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1d1e5174.md](earners/ethereum-0x1d1e5174.md) |
 | 560.72 | 2 | ethereum | selector 0x2e1a7d4d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x123d2e31.md](earners/ethereum-0x123d2e31.md) |
+| 560.58 | 77 | bsc | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdbb95415.md](earners/bsc-0xdbb95415.md) |
 | 560.11 | 2 | ethereum | selector 0x6eefea49（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xdf35994d.md](earners/ethereum-0xdf35994d.md) |
 | 559.83 | 19 | monad | selector 0x4ccf0801（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/monad-0x586f193d.md](earners/monad-0x586f193d.md) |
 | 559.34 | 211 | robinhood | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/robinhood-0xd02743cf.md](earners/robinhood-0xd02743cf.md) |
+| 558.84 | 240 | optimism | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0xb747a8d8.md](earners/optimism-0xb747a8d8.md) |
 | 558.22 | 91 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0xeddd0892.md](earners/bsc-0xeddd0892.md) |
 | 557.739 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0xb37ba468.md](earners/optimism-0xb37ba468.md) |
 | 557.22 | 225 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x7bd69be2.md](earners/polygon-0x7bd69be2.md) |
-| 556.84 | 87 | bsc | selector 0xe1414aef（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xde57452c.md](earners/bsc-0xde57452c.md) |
 | 555.46 | 4 | ethereum | selector 0x0d1d0c8e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x06f7a24c.md](earners/ethereum-0x06f7a24c.md) |
 | 555.39 | 157 | arbitrum | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x6c88fd5b.md](earners/arbitrum-0x6c88fd5b.md) |
 | 554.88 | 3 | abstract | selector 0xac9650d8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/abstract-0xa3fbb441.md](earners/abstract-0xa3fbb441.md) |
 | 553.59 | 4 | base | selector 0xec3c3755（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x267f43b4.md](earners/base-0x267f43b4.md) |
 | 553.421 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/optimism-0x4c1c289d.md](earners/optimism-0x4c1c289d.md) |
 | 552.18 | 7 | ethereum | selector 0x39ecce49（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x0c9f1112.md](earners/ethereum-0x0c9f1112.md) |
-| 550.97 | 1 | ethereum | selector 0x02e711b8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xa323f647.md](earners/ethereum-0xa323f647.md) |
 | 550.82 | 5 | ethereum | selector 0x445df08b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x1e2012e2.md](earners/ethereum-0x1e2012e2.md) |
 | 550.771 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xabfd0efc.md](earners/polygon-0xabfd0efc.md) |
 | 548.81 | 232 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x93a10b07.md](earners/polygon-0x93a10b07.md) |
 | 547.94 | 73 | robinhood | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x7f3ae27b.md](earners/robinhood-0x7f3ae27b.md) |
 | 547.82 | 37 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x9560318e.md](earners/bsc-0x9560318e.md) |
-| 547.2 | 11 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x3e4c9e87.md](earners/ethereum-0x3e4c9e87.md) |
 | 545.94 | 5 | ethereum | selector 0x8d7ef9bb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb2066bfa.md](earners/ethereum-0xb2066bfa.md) |
 | 544.63 | 11 | ethereum | selector 0x60fc8466（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe403c128.md](earners/ethereum-0xe403c128.md) |
+| 544.3 | 208 | morph | selector 0x5023b4df（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/morph-0xacc18e53.md](earners/morph-0xacc18e53.md) |
 | 543.986 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xdd3e01ce.md](earners/polygon-0xdd3e01ce.md) |
-| 541.565 | 5 | linea | DEX swap（Swap ログ複数）を同一 tx で実行。利益＝USDC/US… | 2026-12-16 | [earners/linea-0xffffc97b.md](earners/linea-0xffffc97b.md) |
+| 542.533 | 2 | gnosis | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-20 | [earners/gnosis-0x10497611.md](earners/gnosis-0x10497611.md) |
+| 542.03 | 19 | bsc | selector 0x2e931c2e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0f0067cd.md](earners/bsc-0x0f0067cd.md) |
 | 540.15 | 231 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xa1dc5b18.md](earners/polygon-0xa1dc5b18.md) |
 | 538.9 | 1 | ethereum | selector 0x02ebb191（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x930b88a5.md](earners/ethereum-0x930b88a5.md) |
 | 536.26 | 3 | base | selector 0xf668e219（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xce59c6a4.md](earners/base-0xce59c6a4.md) |
 | 534.91 | 1 | ethereum | selector 0x6e81221c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x71401fd4.md](earners/ethereum-0x71401fd4.md) |
-| 534.82 | 68 | bsc | selector 0x34796124（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x99090c8c.md](earners/bsc-0x99090c8c.md) |
 | 534.56 | 13 | ethereum | selector 0x8dea9fe2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x93dfb33c.md](earners/ethereum-0x93dfb33c.md) |
 | 533.53 | 50 | bsc | selector 0xead6f976（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x08940137.md](earners/bsc-0x08940137.md) |
-| 532.64 | 23 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5402a858.md](earners/bsc-0x5402a858.md) |
 | 530.379 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/ethereum-0xed8f7622.md](earners/ethereum-0xed8f7622.md) |
 | 529.26 | 11 | ethereum | selector 0xedad400c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbc1cb713.md](earners/ethereum-0xbc1cb713.md) |
 | 526.51 | 1 | base | selector 0xf668e219（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x76cb971c.md](earners/base-0x76cb971c.md) |
@@ -1081,7 +1123,6 @@
 | 525.26 | 9 | ethereum | selector 0x9be111d1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x17842f5c.md](earners/ethereum-0x17842f5c.md) |
 | 525.22 | 5 | ethereum | selector 0x6e553f65（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xafa9372d.md](earners/ethereum-0xafa9372d.md) |
 | 524.28 | 24 | ethereum | selector 0x0ab35bb0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x417025fd.md](earners/ethereum-0x417025fd.md) |
-| 522.9 | 37 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xbfdaa6be.md](earners/base-0xbfdaa6be.md) |
 | 521.856 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/eni-0xa2b0d1c7.md](earners/eni-0xa2b0d1c7.md) |
 | 520.8 | 1 | hyperevm | selector 0xf9e4bab4（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x909fd983.md](earners/hyperevm-0x909fd983.md) |
 | 518.798 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/optimism-0x3895a80d.md](earners/optimism-0x3895a80d.md) |
@@ -1090,10 +1131,11 @@
 | 516.73 | 5 | flr | selector 0x15b2c8ef（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/flr-0x0ee841fc.md](earners/flr-0x0ee841fc.md) |
 | 514.84 | 1 | ethereum | selector 0x015ffe26（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x90cf2ae7.md](earners/ethereum-0x90cf2ae7.md) |
 | 514.59 | 1 | polygon | selector 0xdd46508f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/polygon-0x8276acd4.md](earners/polygon-0x8276acd4.md) |
+| 513.85 | 74 | bsc | selector 0x34796124（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x99090c8c.md](earners/bsc-0x99090c8c.md) |
 | 513.7 | 6 | ethereum | selector 0x9eb723c7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbd554f77.md](earners/ethereum-0xbd554f77.md) |
+| 513.37 | 167 | polygon | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xd422f454.md](earners/polygon-0xd422f454.md) |
 | 512.92 | 20 | ethereum | selector 0xedad400c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x765ba92a.md](earners/ethereum-0x765ba92a.md) |
 | 512.7 | 3 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7767fea8.md](earners/ethereum-0x7767fea8.md) |
-| 512.53 | 9 | ethereum | selector 0x6082bbc7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x00003f0b.md](earners/ethereum-0x00003f0b.md) |
 | 512.21 | 8 | ethereum | selector 0x5c9c18e2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2f8f469d.md](earners/ethereum-0x2f8f469d.md) |
 | 511.87 | 7 | ethereum | selector 0x5c9c18e2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x557d9459.md](earners/ethereum-0x557d9459.md) |
 | 510.432 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/ethereum-0x4502810f.md](earners/ethereum-0x4502810f.md) |
@@ -1101,13 +1143,12 @@
 | 509.19 | 219 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x73cd73d5.md](earners/polygon-0x73cd73d5.md) |
 | 509.17 | 8 | ethereum | selector 0x9be111d1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc240e1ad.md](earners/ethereum-0xc240e1ad.md) |
 | 508.47 | 1 | ethereum | selector 0x2038e8f2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb268a442.md](earners/ethereum-0xb268a442.md) |
+| 505.7 | 6 | avalanche | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x70a833af.md](earners/avalanche-0x70a833af.md) |
 | 505.54 | 67 | ethereum | selector 0xfb034fb2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x56fc0708.md](earners/ethereum-0x56fc0708.md) |
 | 502.72 | 56 | bsc | selector 0x17ee14d7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x24fb834c.md](earners/bsc-0x24fb834c.md) |
 | 502.55 | 1 | soneium | multi-hop DEX swap（Swap ログ 1 件の tx）。利益＝t… | 2026-12-19 | [earners/soneium-0x60ec33ad.md](earners/soneium-0x60ec33ad.md) |
-| 502.22 | 58 | optimism | selector 0x49c36c07（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0x18a3dcf7.md](earners/optimism-0x18a3dcf7.md) |
 | 501.608 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/anubi-0xb7510482.md](earners/anubi-0xb7510482.md) |
 | 501.51 | 4 | ethereum | selector 0x6e553f65（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xbf9ddf2a.md](earners/ethereum-0xbf9ddf2a.md) |
-| 500.76 | 8 | ethereum | selector 0x617ba037（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xc3aa3a56.md](earners/ethereum-0xc3aa3a56.md) |
 | 500.07 | 1 | ethereum | selector 0x6e553f65（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x8d7eb835.md](earners/ethereum-0x8d7eb835.md) |
 | 499.71 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0x0000006c.md](earners/ethereum-0x0000006c.md) |
 | 499.63 | 21 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5ea420de.md](earners/bsc-0x5ea420de.md) |
@@ -1120,12 +1161,12 @@
 | 495.83 | 3 | ethereum | selector 0x6807c8dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd7583e3c.md](earners/ethereum-0xd7583e3c.md) |
 | 494.915 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/arc-0xa8965966.md](earners/arc-0xa8965966.md) |
 | 493.25 | 3 | ethereum | selector 0x932084a8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc9bdc046.md](earners/ethereum-0xc9bdc046.md) |
-| 493.24 | 291 | bsc | selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xbea923cc.md](earners/bsc-0xbea923cc.md) |
 | 492.32 | 27 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x02d70c58.md](earners/ethereum-0x02d70c58.md) |
 | 491.71 | 1 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x9cc735f2.md](earners/ethereum-0x9cc735f2.md) |
 | 491.08 | 62 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x0574f724.md](earners/bsc-0x0574f724.md) |
 | 490.76 | 1 | ethereum | selector 0x61080495（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x7244a9c5.md](earners/ethereum-0x7244a9c5.md) |
 | 490.35 | 38 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x1467b94c.md](earners/base-0x1467b94c.md) |
+| 488.99 | 9 | ethereum | selector 0x617ba037（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xc3aa3a56.md](earners/ethereum-0xc3aa3a56.md) |
 | 488.67 | 191 | bsc | selector 0xe40f2517（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x50058d48.md](earners/bsc-0x50058d48.md) |
 | 488.45 | 17 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x1c8133ee.md](earners/ethereum-0x1c8133ee.md) |
 | 488.38 | 11 | ethereum | selector 0x8dea9fe2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x25402e30.md](earners/ethereum-0x25402e30.md) |
@@ -1133,7 +1174,9 @@
 | 486.73 | 88 | base | selector 0x00000002（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x97526793.md](earners/base-0x97526793.md) |
 | 486.28 | 13 | ethereum | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x33f628c3.md](earners/ethereum-0x33f628c3.md) |
 | 484.27 | 5 | ethereum | selector 0xa1903eab（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x4043132d.md](earners/ethereum-0x4043132d.md) |
+| 484 | 14 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5508c055.md](earners/ethereum-0x5508c055.md) |
 | 483.79 | 5 | ethereum | selector 0x39ecce49（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x0328551e.md](earners/ethereum-0x0328551e.md) |
+| 483.68 | 6 | avalanche | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xe4572fab.md](earners/avalanche-0xe4572fab.md) |
 | 483.55 | 13 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xafc3f90f.md](earners/ethereum-0xafc3f90f.md) |
 | 483.43 | 4 | ethereum | selector 0x39ecce49（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9395c27e.md](earners/ethereum-0x9395c27e.md) |
 | 483.12 | 8 | ethereum | selector 0x9e3fb61b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xcf201cd7.md](earners/ethereum-0xcf201cd7.md) |
@@ -1141,7 +1184,6 @@
 | 482.21 | 1 | ethereum | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe5071b95.md](earners/ethereum-0xe5071b95.md) |
 | 481.79 | 3 | ethereum | selector 0x9e5e91f4（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xcd1394d2.md](earners/ethereum-0xcd1394d2.md) |
 | 481.1 | 5 | ethereum | selector 0x8ccccaac（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xec4f2995.md](earners/ethereum-0xec4f2995.md) |
-| 480.98 | 13 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5508c055.md](earners/ethereum-0x5508c055.md) |
 | 480.73 | 214 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xd2743669.md](earners/polygon-0xd2743669.md) |
 | 480.21 | 8 | ethereum | selector 0x9fa02c86（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x30a26c28.md](earners/ethereum-0x30a26c28.md) |
 | 478.34 | 24 | bsc | selector 0x0b3f5cf9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x201f97fe.md](earners/bsc-0x201f97fe.md) |
@@ -1159,7 +1201,6 @@
 | 469.71 | 1 | xdc | selector 0x841486d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/xdc-0xe5350e92.md](earners/xdc-0xe5350e92.md) |
 | 469.46 | 1 | ethereum | selector 0xb460af94（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xa9c96d43.md](earners/ethereum-0xa9c96d43.md) |
 | 468.97 | 44 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x5c240506.md](earners/robinhood-0x5c240506.md) |
-| 467.73 | 106 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa847e1f6.md](earners/ethereum-0xa847e1f6.md) |
 | 467.49 | 5 | ethereum | selector 0x9e3fb61b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x083d352d.md](earners/ethereum-0x083d352d.md) |
 | 465.38 | 9 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x459308d4.md](earners/base-0x459308d4.md) |
 | 465.06 | 7 | ethereum | selector 0x876a02f6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb132ab8f.md](earners/ethereum-0xb132ab8f.md) |
@@ -1167,6 +1208,7 @@
 | 464.5 | 4 | ethereum | selector 0x9eb723c7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x27a89c54.md](earners/ethereum-0x27a89c54.md) |
 | 464.38 | 13 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb12fc89b.md](earners/ethereum-0xb12fc89b.md) |
 | 463.4 | 1 | ethereum | selector 0x05d24118（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x4cd4499d.md](earners/ethereum-0x4cd4499d.md) |
+| 463.05 | 4 | ethereum | selector 0x5e0547e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x33abedb4.md](earners/ethereum-0x33abedb4.md) |
 | 462.69 | 1 | ethereum | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x14dfc8df.md](earners/ethereum-0x14dfc8df.md) |
 | 462.5 | 7 | ethereum | selector 0x0d893d62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6fb3613f.md](earners/ethereum-0x6fb3613f.md) |
 | 462.23 | 9 | ethereum | selector 0x9be111d1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x93240ad8.md](earners/ethereum-0x93240ad8.md) |
@@ -1177,7 +1219,6 @@
 | 459.529 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0x08c730ab.md](earners/avalanche-0x08c730ab.md) |
 | 459.35 | 3 | ethereum | selector 0x17567b42（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x6bc5a80a.md](earners/ethereum-0x6bc5a80a.md) |
 | 459.07 | 45 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x04e988ed.md](earners/bsc-0x04e988ed.md) |
-| 459.02 | 25 | base | selector 0x000000e1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x5a41161d.md](earners/base-0x5a41161d.md) |
 | 458.75 | 13 | base | selector 0x000449a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xe6c2c51d.md](earners/base-0xe6c2c51d.md) |
 | 458.44 | 2 | ethereum | selector 0x17567b42（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9ab3140c.md](earners/ethereum-0x9ab3140c.md) |
 | 458.28 | 1 | bsc | selector 0xe7482ae8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x595db43f.md](earners/bsc-0x595db43f.md) |
@@ -1189,18 +1230,19 @@
 | 455.21 | 7 | ethereum | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc3959d4e.md](earners/ethereum-0xc3959d4e.md) |
 | 455.09 | 1 | ethereum | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1f77b054.md](earners/ethereum-0x1f77b054.md) |
 | 455.06 | 36 | bsc | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x35c42fc4.md](earners/bsc-0x35c42fc4.md) |
+| 455.02 | 1 | optimism | selector 0x6d4deb92（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0x9eaf9b09.md](earners/optimism-0x9eaf9b09.md) |
 | 454.18 | 2 | avalanche | selector 0x32019620（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/avalanche-0x6c7bbfa9.md](earners/avalanche-0x6c7bbfa9.md) |
 | 453.2 | 29 | ethereum | selector 0x9eb723c7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6d1ff977.md](earners/ethereum-0x6d1ff977.md) |
 | 453.03 | 8 | ethereum | selector 0x08298b5a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xed1c4425.md](earners/ethereum-0xed1c4425.md) |
-| 452.91 | 60 | base | selector 0x00000002（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7bf3da2a.md](earners/base-0x7bf3da2a.md) |
 | 452.59 | 5 | bsc | selector 0xb80ca135（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd2c87509.md](earners/bsc-0xd2c87509.md) |
 | 452.16 | 2 | ethereum | selector 0x4de0554a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x11111215.md](earners/ethereum-0x11111215.md) |
+| 450.27 | 11 | gnosis | selector 0x6ffa658e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0xcaee2fa5.md](earners/gnosis-0xcaee2fa5.md) |
 | 449.58 | 166 | bsc | selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x89ca59bb.md](earners/bsc-0x89ca59bb.md) |
 | 449.56 | 1 | bsc | selector 0x45776f31（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x83edd6d4.md](earners/bsc-0x83edd6d4.md) |
-| 449.14 | 8 | avalanche | selector 0x05f81855（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x351087a7.md](earners/avalanche-0x351087a7.md) |
 | 448.42 | 43 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x98b9b6ea.md](earners/robinhood-0x98b9b6ea.md) |
 | 447.86 | 7 | ethereum | selector 0x59e6951d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb677a382.md](earners/ethereum-0xb677a382.md) |
 | 446 | 4 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x29854274.md](earners/ethereum-0x29854274.md) |
+| 445.47 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0a7d5c57.md](earners/bsc-0x0a7d5c57.md) |
 | 445.45 | 43 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x75b431c2.md](earners/robinhood-0x75b431c2.md) |
 | 444.36 | 32 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x512685a4.md](earners/base-0x512685a4.md) |
 | 443.99 | 4 | ethereum | selector 0x9e3fb61b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8144c780.md](earners/ethereum-0x8144c780.md) |
@@ -1216,29 +1258,27 @@
 | 440.85 | 3 | ethereum | selector 0x5e0547e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xe1f2526a.md](earners/ethereum-0xe1f2526a.md) |
 | 440.79 | 48 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x2d2215cf.md](earners/bsc-0x2d2215cf.md) |
 | 440.16 | 1 | base | selector 0x12517293（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0xbc25c1f2.md](earners/base-0xbc25c1f2.md) |
+| 439.63 | 2 | base | selector 0x1b8ab35c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x793d76a0.md](earners/base-0x793d76a0.md) |
 | 439.396 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-19 | [earners/polygon-0xc6c788ca.md](earners/polygon-0xc6c788ca.md) |
 | 438.59 | 2 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x332d978e.md](earners/ethereum-0x332d978e.md) |
-| 438.38 | 83 | bsc | selector 0x10ee3cb7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x8623a9df.md](earners/bsc-0x8623a9df.md) |
 | 438.3 | 1 | ethereum | selector 0x02d88910（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb18ccf69.md](earners/ethereum-0xb18ccf69.md) |
 | 438.25 | 5 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xeebfa18e.md](earners/ethereum-0xeebfa18e.md) |
 | 437.63 | 162 | bsc | selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x3f5b17a6.md](earners/bsc-0x3f5b17a6.md) |
 | 437.44 | 10 | ethereum | selector 0x8dea9fe2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x4720b371.md](earners/ethereum-0x4720b371.md) |
-| 436.81 | 17 | gnosis | selector 0x791fefbd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0x6687a25e.md](earners/gnosis-0x6687a25e.md) |
 | 436.66 | 43 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xc48329f8.md](earners/bsc-0xc48329f8.md) |
 | 436.4 | 2 | ethereum | selector 0x35faa416（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2b644d44.md](earners/ethereum-0x2b644d44.md) |
-| 436.31 | 8 | polygon | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xd0d08887.md](earners/polygon-0xd0d08887.md) |
 | 436.04 | 9 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xbd119420.md](earners/hyperevm-0xbd119420.md) |
 | 435.49 | 49 | bsc | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x842705b4.md](earners/bsc-0x842705b4.md) |
 | 434.73 | 1 | ethereum | selector 0xb8bd1c6b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xaf93d735.md](earners/ethereum-0xaf93d735.md) |
 | 434.596 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-19 | [earners/polygon-0xba381a2a.md](earners/polygon-0xba381a2a.md) |
 | 434.55 | 214 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x5cf7affd.md](earners/polygon-0x5cf7affd.md) |
 | 433.72 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x64b6ec54.md](earners/bsc-0x64b6ec54.md) |
-| 433.22 | 8 | avalanche | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x70a833af.md](earners/avalanche-0x70a833af.md) |
 | 433.06 | 6 | fraxtal | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/fraxtal-0x2575a7e3.md](earners/fraxtal-0x2575a7e3.md) |
 | 432.95 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x87281a61.md](earners/bsc-0x87281a61.md) |
 | 432.02 | 1 | ethereum | selector 0x6e553f65（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x92412187.md](earners/ethereum-0x92412187.md) |
 | 431.5 | 11 | base | selector 0x000449a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xa787d7eb.md](earners/base-0xa787d7eb.md) |
 | 429.85 | 14 | ethereum | selector 0x445df08b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x88538812.md](earners/ethereum-0x88538812.md) |
+| 429.202 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x50061e34.md](earners/polygon-0x50061e34.md) |
 | 428.7 | 13 | ethereum | selector 0xdf469984（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb6e8e9cc.md](earners/ethereum-0xb6e8e9cc.md) |
 | 428.62 | 24 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf6d15ecd.md](earners/bsc-0xf6d15ecd.md) |
 | 426.24 | 43 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x01ace6d6.md](earners/robinhood-0x01ace6d6.md) |
@@ -1247,21 +1287,19 @@
 | 424.48 | 14 | bsc | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xe1544dcf.md](earners/bsc-0xe1544dcf.md) |
 | 424.38 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5c72b80d.md](earners/bsc-0x5c72b80d.md) |
 | 423.99 | 5 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2128268a.md](earners/ethereum-0x2128268a.md) |
-| 423.91 | 209 | optimism | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0xb747a8d8.md](earners/optimism-0xb747a8d8.md) |
 | 423.73 | 40 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x4f2daf03.md](earners/robinhood-0x4f2daf03.md) |
-| 423.44 | 20 | avalanche | selector 0xaae42407（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x99bc4dcc.md](earners/avalanche-0x99bc4dcc.md) |
 | 423.16 | 27 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xcece5b6d.md](earners/base-0xcece5b6d.md) |
-| 423.01 | 11 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xa1725770.md](earners/ethereum-0xa1725770.md) |
 | 422.85 | 4 | ethereum | selector 0x9eb723c7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8e895646.md](earners/ethereum-0x8e895646.md) |
-| 422.64 | 26 | avalanche | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x3ff12473.md](earners/avalanche-0x3ff12473.md) |
-| 422.4 | 9 | ethereum | selector 0x8dea9fe2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb8865375.md](earners/ethereum-0xb8865375.md) |
+| 422.73 | 27 | avalanche | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x3ff12473.md](earners/avalanche-0x3ff12473.md) |
 | 421.63 | 20 | ethereum | selector 0xd984396a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb467f683.md](earners/ethereum-0xb467f683.md) |
 | 421.44 | 6 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb393dd3f.md](earners/ethereum-0xb393dd3f.md) |
 | 421.17 | 6 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xa021d74d.md](earners/ethereum-0xa021d74d.md) |
 | 419.9 | 12 | base | selector 0xc8d50dba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x95f8c7ba.md](earners/base-0x95f8c7ba.md) |
 | 419 | 9 | ethereum | selector 0xd984396a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9901c9ba.md](earners/ethereum-0x9901c9ba.md) |
 | 417.74 | 13 | ethereum | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1406d7be.md](earners/ethereum-0x1406d7be.md) |
+| 417.68 | 75 | robinhood | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0xd7def77c.md](earners/robinhood-0xd7def77c.md) |
 | 415.48 | 3 | ethereum | selector 0xc9630cb0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7cfca9ff.md](earners/ethereum-0x7cfca9ff.md) |
+| 415.21 | 7 | ethereum | selector 0x6082bbc7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x00003f0b.md](earners/ethereum-0x00003f0b.md) |
 | 413.66 | 52 | ethereum | selector 0x18cbafe5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd51bcd16.md](earners/ethereum-0xd51bcd16.md) |
 | 413.63 | 22 | base | selector 0x000000e1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x944fd29a.md](earners/base-0x944fd29a.md) |
 | 413.43 | 221 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xcc0ce13d.md](earners/polygon-0xcc0ce13d.md) |
@@ -1275,8 +1313,6 @@
 | 410.04 | 83 | bsc | selector 0x90aa1d30（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xf906bb98.md](earners/bsc-0xf906bb98.md) |
 | 409.71 | 12 | ethereum | selector 0xd984396a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x86207c2d.md](earners/ethereum-0x86207c2d.md) |
 | 409.3 | 22 | ethereum | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x047101e5.md](earners/ethereum-0x047101e5.md) |
-| 409.14 | 3 | avalanche | selector 0x91e8fa5f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x4c325525.md](earners/avalanche-0x4c325525.md) |
-| 408.82 | 11 | gnosis | selector 0x6ffa658e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0xcaee2fa5.md](earners/gnosis-0xcaee2fa5.md) |
 | 408.13 | 8 | ethereum | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x6e0c1695.md](earners/ethereum-0x6e0c1695.md) |
 | 407.92 | 1 | mantle | selector 0xa4fc442e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/mantle-0x813aaee4.md](earners/mantle-0x813aaee4.md) |
 | 407.566 | 2 | rbn | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/rbn-0x8c32e101.md](earners/rbn-0x8c32e101.md) |
@@ -1286,15 +1322,14 @@
 | 406.92 | 3 | ethereum | selector 0x99e1d016（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x8f674f34.md](earners/ethereum-0x8f674f34.md) |
 | 406.64 | 222 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xef3bcde3.md](earners/polygon-0xef3bcde3.md) |
 | 406.1 | 36 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x06bdf169.md](earners/robinhood-0x06bdf169.md) |
+| 404.45 | 1 | base | selector 0x4a7af46b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x27f67839.md](earners/base-0x27f67839.md) |
 | 404.18 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/base-0xdd49f084.md](earners/base-0xdd49f084.md) |
 | 404.06 | 2 | ethereum | selector 0xb94c3609（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x33b75ce0.md](earners/ethereum-0x33b75ce0.md) |
 | 403.95 | 8 | base | selector 0x3b038acd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x2d50b504.md](earners/base-0x2d50b504.md) |
-| 403.4 | 254 | bsc | selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x627606b2.md](earners/bsc-0x627606b2.md) |
 | 402.78 | 1 | ethereum | selector 0x2e1a7d4d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xef80c44d.md](earners/ethereum-0xef80c44d.md) |
 | 402.01 | 216 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xb0dfcffa.md](earners/polygon-0xb0dfcffa.md) |
 | 401.9 | 36 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x021df4ea.md](earners/robinhood-0x021df4ea.md) |
 | 401.07 | 1 | robinhood | selector 0xac9650d8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x00553c76.md](earners/robinhood-0x00553c76.md) |
-| 400.93 | 13 | linea | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/linea-0xb0f304e6.md](earners/linea-0xb0f304e6.md) |
 | 400.62 | 40 | ethereum | selector 0x18cbafe5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb54cae21.md](earners/ethereum-0xb54cae21.md) |
 | 399.63 | 5 | ethereum | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7e312f9e.md](earners/ethereum-0x7e312f9e.md) |
 | 399.3 | 4 | ethereum | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa2731676.md](earners/ethereum-0xa2731676.md) |
@@ -1303,15 +1338,14 @@
 | 397.82 | 2 | ethereum | selector 0x8d7ef9bb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xfadcc4b3.md](earners/ethereum-0xfadcc4b3.md) |
 | 397.31 | 15 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x16b9dc07.md](earners/ethereum-0x16b9dc07.md) |
 | 396.51 | 1 | monad | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/monad-0x9fb2e866.md](earners/monad-0x9fb2e866.md) |
+| 395.8 | 18 | gnosis | selector 0x791fefbd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0x6687a25e.md](earners/gnosis-0x6687a25e.md) |
 | 394.91 | 11 | ethereum | selector 0x0d893d62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5eb7296d.md](earners/ethereum-0x5eb7296d.md) |
 | 394.15 | 1 | ethereum | selector 0x000b0196（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5dd11a1c.md](earners/ethereum-0x5dd11a1c.md) |
 | 393.83 | 12 | ethereum | selector 0x8dea9fe2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x4764f334.md](earners/ethereum-0x4764f334.md) |
 | 393.8 | 1 | ethereum | selector 0xdabeaecf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xda3f2a3d.md](earners/ethereum-0xda3f2a3d.md) |
 | 393.66 | 3 | base | selector 0xb61d27f6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x6284ad93.md](earners/base-0x6284ad93.md) |
-| 393.33 | 5 | base | selector 0x2151a04d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x50215917.md](earners/base-0x50215917.md) |
-| 393.21 | 6 | unichain | selector 0x72a4aeba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/unichain-0x715ff090.md](earners/unichain-0x715ff090.md) |
 | 393.04 | 71 | ethereum | selector 0xfb034fb2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xd6f4567b.md](earners/ethereum-0xd6f4567b.md) |
-| 392.41 | 75 | bsc | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdbb95415.md](earners/bsc-0xdbb95415.md) |
+| 392.68 | 4 | base | selector 0x2151a04d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x50215917.md](earners/base-0x50215917.md) |
 | 392.32 | 5 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xfa8b73b8.md](earners/ethereum-0xfa8b73b8.md) |
 | 392.04 | 2 | flr | selector 0xd0e30db0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/flr-0x91b63f64.md](earners/flr-0x91b63f64.md) |
 | 391.73 | 57 | arbitrum | selector 0x669dc5b6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x839dec5e.md](earners/arbitrum-0x839dec5e.md) |
@@ -1320,6 +1354,7 @@
 | 389.93 | 21 | ethereum | selector 0x18cbafe5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xf770151f.md](earners/ethereum-0xf770151f.md) |
 | 389.91 | 8 | ethereum | selector 0x0ab35bb0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9dd15b92.md](earners/ethereum-0x9dd15b92.md) |
 | 389.87 | 2 | ethereum | selector 0x448e340e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8854d0a0.md](earners/ethereum-0x8854d0a0.md) |
+| 389.69 | 1 | polygon | selector 0x32fed00c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xb19ac39a.md](earners/polygon-0xb19ac39a.md) |
 | 389.63 | 2 | hyperevm | selector 0x0000008f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0xe7c5a51e.md](earners/hyperevm-0xe7c5a51e.md) |
 | 389.2 | 4 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xf78b2eda.md](earners/ethereum-0xf78b2eda.md) |
 | 388.47 | 20 | ethereum | selector 0x05130000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7bc04fda.md](earners/ethereum-0x7bc04fda.md) |
@@ -1333,6 +1368,7 @@
 | 385.46 | 11 | ethereum | selector 0xd984396a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xef85ea40.md](earners/ethereum-0xef85ea40.md) |
 | 385.28 | 1 | ethereum | selector 0xbaae8abf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6d3be3f8.md](earners/ethereum-0x6d3be3f8.md) |
 | 383.92 | 24 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd4fb99e6.md](earners/bsc-0xd4fb99e6.md) |
+| 380.97 | 1 | ethereum | selector 0x5ee0554a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xae2fc483.md](earners/ethereum-0xae2fc483.md) |
 | 380.02 | 2 | ethereum | selector 0x448e340e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe84ed7c0.md](earners/ethereum-0xe84ed7c0.md) |
 | 379.75 | 2 | base | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x1ba74135.md](earners/base-0x1ba74135.md) |
 | 379.481 | 301 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xbe254bf0.md](earners/avalanche-0xbe254bf0.md) |
@@ -1346,21 +1382,23 @@
 | 374.8 | 19 | ethereum | selector 0x9eb723c7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x5aca530c.md](earners/ethereum-0x5aca530c.md) |
 | 373.68 | 196 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x484900a6.md](earners/polygon-0x484900a6.md) |
 | 373.51 | 2 | bsc | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf78b2eda.md](earners/bsc-0xf78b2eda.md) |
-| 373.47 | 8 | linea | selector 0x07ed2379（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/linea-0xa5f47eb2.md](earners/linea-0xa5f47eb2.md) |
 | 372.69 | 196 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xa2e668a2.md](earners/polygon-0xa2e668a2.md) |
 | 372.22 | 1 | ethereum | selector 0x775f46a5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x9fe3074f.md](earners/ethereum-0x9fe3074f.md) |
-| 371.95 | 5 | ink | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ink-0x19dadee1.md](earners/ink-0x19dadee1.md) |
 | 371.57 | 78 | ethereum | selector 0xfb034fb2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x82fab289.md](earners/ethereum-0x82fab289.md) |
+| 371.22 | 7 | linea | selector 0x07ed2379（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/linea-0xa5f47eb2.md](earners/linea-0xa5f47eb2.md) |
 | 371.17 | 15 | avalanche | selector 0xaae42407（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xfbea9ba2.md](earners/avalanche-0xfbea9ba2.md) |
 | 371.09 | 9 | ethereum | selector 0x9cf89504（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2d352c7b.md](earners/ethereum-0x2d352c7b.md) |
 | 370.64 | 27 | arbitrum | selector 0x000000e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x7de358d2.md](earners/arbitrum-0x7de358d2.md) |
+| 370.64 | 199 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x3bfd54f8.md](earners/polygon-0x3bfd54f8.md) |
 | 370.17 | 2 | ethereum | selector 0x40459ef1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2d7823c6.md](earners/ethereum-0x2d7823c6.md) |
 | 370.05 | 19 | ethereum | selector 0x00000003（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xcc05677b.md](earners/ethereum-0xcc05677b.md) |
+| 369.57 | 191 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xebfc5813.md](earners/polygon-0xebfc5813.md) |
 | 369.41 | 18 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x45f7131a.md](earners/ethereum-0x45f7131a.md) |
 | 367.97 | 79 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xdfc53175.md](earners/bsc-0xdfc53175.md) |
 | 367.71 | 21 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xd0e2f1c6.md](earners/base-0xd0e2f1c6.md) |
 | 367.11 | 11 | base | selector 0xc8d50dba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x56865b4c.md](earners/base-0x56865b4c.md) |
 | 366.81 | 11 | ethereum | selector 0x00000011（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa009fa1a.md](earners/ethereum-0xa009fa1a.md) |
+| 366.66 | 20 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xd6c7efd8.md](earners/ethereum-0xd6c7efd8.md) |
 | 366.66 | 35 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x020c648c.md](earners/robinhood-0x020c648c.md) |
 | 366.06 | 18 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xf8e1f5f8.md](earners/ethereum-0xf8e1f5f8.md) |
 | 365.4 | 1 | ethereum | selector 0x47f1de22（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xdf94c885.md](earners/ethereum-0xdf94c885.md) |
@@ -1368,10 +1406,9 @@
 | 364.69 | 2 | ethereum | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x447a095c.md](earners/ethereum-0x447a095c.md) |
 | 364.38 | 6 | ethereum | selector 0x02c205f0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6f1dadfb.md](earners/ethereum-0x6f1dadfb.md) |
 | 364.25 | 6 | ethereum | selector 0x5c9c18e2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x7280a1b9.md](earners/ethereum-0x7280a1b9.md) |
-| 363.8 | 18 | abstract | selector 0x67bf9bac（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/abstract-0xb143f6ca.md](earners/abstract-0xb143f6ca.md) |
 | 363.28 | 81 | ethereum | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2caeb781.md](earners/ethereum-0x2caeb781.md) |
 | 362.4 | 6 | ethereum | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xfdec89f6.md](earners/ethereum-0xfdec89f6.md) |
-| 362.36 | 11 | gnosis | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0x4cd934be.md](earners/gnosis-0x4cd934be.md) |
+| 362.38 | 22 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xbfdaa6be.md](earners/base-0xbfdaa6be.md) |
 | 361.83 | 8 | fraxtal | selector 0x93674396（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/fraxtal-0x79737fc7.md](earners/fraxtal-0x79737fc7.md) |
 | 361.67 | 10 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbf4b7157.md](earners/ethereum-0xbf4b7157.md) |
 | 360.65 | 1 | hyperevm | selector 0x58eea9dd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0xcbd6b0de.md](earners/hyperevm-0xcbd6b0de.md) |
@@ -1385,10 +1422,13 @@
 | 357.63 | 49 | bsc | selector 0x15cb16e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x8077658d.md](earners/bsc-0x8077658d.md) |
 | 357.55 | 27 | bsc | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x8b8d7f68.md](earners/bsc-0x8b8d7f68.md) |
 | 357.41 | 97 | bsc | selector 0x4d819a2a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x0fa3528a.md](earners/bsc-0x0fa3528a.md) |
+| 357.14 | 10 | linea | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/linea-0xb0f304e6.md](earners/linea-0xb0f304e6.md) |
 | 356.76 | 108 | bsc | selector 0xe40f2517（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x42149b51.md](earners/bsc-0x42149b51.md) |
+| 356.71 | 1 | ethereum | selector 0x09c5eabe（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x99e06797.md](earners/ethereum-0x99e06797.md) |
 | 355.461 | 1 | aurora | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/aurora-0x7003ce26.md](earners/aurora-0x7003ce26.md) |
 | 354.81 | 1 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x638e1b9b.md](earners/ethereum-0x638e1b9b.md) |
 | 354.743 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/ethereum-0xdf62a233.md](earners/ethereum-0xdf62a233.md) |
+| 354.34 | 221 | bsc | selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x627606b2.md](earners/bsc-0x627606b2.md) |
 | 354.24 | 1 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1a8a7cd7.md](earners/ethereum-0x1a8a7cd7.md) |
 | 354.21 | 4 | ethereum | selector 0x8d7ef9bb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1987f733.md](earners/ethereum-0x1987f733.md) |
 | 353.6 | 1 | ethereum | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x14f0e9f2.md](earners/ethereum-0x14f0e9f2.md) |
@@ -1408,9 +1448,10 @@
 | 348.73 | 38 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x64fda118.md](earners/bsc-0x64fda118.md) |
 | 348.39 | 6 | ethereum | selector 0x95305e90（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xd7754cd2.md](earners/ethereum-0xd7754cd2.md) |
 | 348.17 | 33 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x01e56940.md](earners/robinhood-0x01e56940.md) |
+| 348.03 | 186 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x6c812915.md](earners/polygon-0x6c812915.md) |
 | 347.58 | 1 | base | selector 0x474cf53d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x0c049b41.md](earners/base-0x0c049b41.md) |
-| 347.25 | 15 | ethereum | selector 0x07ed2379（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x1e1674b2.md](earners/ethereum-0x1e1674b2.md) |
 | 347.122 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/ethereum-0x23cf3a03.md](earners/ethereum-0x23cf3a03.md) |
+| 345.8 | 177 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x8bb4181b.md](earners/polygon-0x8bb4181b.md) |
 | 345.03 | 15 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xa11bc63c.md](earners/ethereum-0xa11bc63c.md) |
 | 344.49 | 140 | morph | selector 0x5023b4df（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/morph-0x46f5119e.md](earners/morph-0x46f5119e.md) |
 | 343.83 | 184 | polygon | selector 0x192b4f9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xb9a7f2b5.md](earners/polygon-0xb9a7f2b5.md) |
@@ -1419,6 +1460,7 @@
 | 343.293 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0x23617e59.md](earners/ethereum-0x23617e59.md) |
 | 342.65 | 2 | avalanche | selector 0x018b8e8e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/avalanche-0x4844db99.md](earners/avalanche-0x4844db99.md) |
 | 342.54 | 1 | zksync | selector 0x3738fd4c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/zksync-0x3bd80aac.md](earners/zksync-0x3bd80aac.md) |
+| 341.48 | 3 | avalanche | selector 0x91e8fa5f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x4c325525.md](earners/avalanche-0x4c325525.md) |
 | 340.55 | 7 | ethereum | selector 0x415b6bd4（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8160a33e.md](earners/ethereum-0x8160a33e.md) |
 | 340.39 | 1 | hyperevm | selector 0x827d6bd8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0x3bbb683f.md](earners/hyperevm-0x3bbb683f.md) |
 | 340.34 | 44 | bsc | selector 0x34796124（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x61eff364.md](earners/bsc-0x61eff364.md) |
@@ -1426,7 +1468,7 @@
 | 339.69 | 10 | base | selector 0xc8d50dba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x0506eef9.md](earners/base-0x0506eef9.md) |
 | 339.46 | 3 | base | selector 0x000000d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x4555c578.md](earners/base-0x4555c578.md) |
 | 337.84 | 346 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0x3436cd8a.md](earners/avalanche-0x3436cd8a.md) |
-| 337.27 | 66 | bsc | selector 0x00000001（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0xe59d46d5.md](earners/bsc-0xe59d46d5.md) |
+| 337.12 | 155 | polygon | selector 0x192b4f9e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xee8411a0.md](earners/polygon-0xee8411a0.md) |
 | 336.854 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-14 | [earners/ethereum-0x36d2572e.md](earners/ethereum-0x36d2572e.md) |
 | 336.29 | 5 | ethereum | selector 0xd2f1d956（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x846b849f.md](earners/ethereum-0x846b849f.md) |
 | 336.01 | 14 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x020a8cdc.md](earners/ethereum-0x020a8cdc.md) |
@@ -1438,8 +1480,10 @@
 | 332.98 | 3 | ethereum | selector 0x8d7ef9bb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc39af585.md](earners/ethereum-0xc39af585.md) |
 | 332.61 | 10 | ethereum | selector 0xedad400c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x92434310.md](earners/ethereum-0x92434310.md) |
 | 332.42 | 9 | ethereum | selector 0x32bb9270（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbd60ce01.md](earners/ethereum-0xbd60ce01.md) |
+| 332.29 | 4 | ethereum | selector 0xfda3c0f5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x3331d49c.md](earners/ethereum-0x3331d49c.md) |
 | 332.23 | 12 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc8a6f4c8.md](earners/ethereum-0xc8a6f4c8.md) |
 | 332.16 | 17 | bsc | selector 0x9e3fb61b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x8368322d.md](earners/bsc-0x8368322d.md) |
+| 332 | 8 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x570056a2.md](earners/hyperevm-0x570056a2.md) |
 | 331.087 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/ethereum-0xaff2dafc.md](earners/ethereum-0xaff2dafc.md) |
 | 330.57 | 9 | ethereum | selector 0xedad400c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x3d7a0980.md](earners/ethereum-0x3d7a0980.md) |
 | 330.23 | 8 | ethereum | selector 0xedad400c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x186dc542.md](earners/ethereum-0x186dc542.md) |
@@ -1451,12 +1495,14 @@
 | 328.313 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/arbitrum-0xd12810b1.md](earners/arbitrum-0xd12810b1.md) |
 | 327.72 | 22 | robinhood | selector 0x00000089（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0xb2a3fbd5.md](earners/robinhood-0xb2a3fbd5.md) |
 | 326.56 | 3 | ethereum | selector 0x3e0f9c3c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc6de3375.md](earners/ethereum-0xc6de3375.md) |
+| 326.54 | 57 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x9de3d62e.md](earners/ethereum-0x9de3d62e.md) |
 | 326.17 | 1 | ethereum | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x3ba95f50.md](earners/ethereum-0x3ba95f50.md) |
 | 325.86 | 58 | bsc | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x8f683fec.md](earners/bsc-0x8f683fec.md) |
 | 323.92 | 7 | ethereum | selector 0xac9650d8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x56fa9181.md](earners/ethereum-0x56fa9181.md) |
-| 322.86 | 66 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9de3d62e.md](earners/ethereum-0x9de3d62e.md) |
+| 323.83 | 18 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x05908ff0.md](earners/base-0x05908ff0.md) |
 | 322.69 | 5 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0xacdb2d4c.md](earners/hyperevm-0xacdb2d4c.md) |
 | 322.01 | 4 | ethereum | selector 0x0d893d62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xe0b1280e.md](earners/ethereum-0xe0b1280e.md) |
+| 321.47 | 18 | base | selector 0x000000e1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x5a41161d.md](earners/base-0x5a41161d.md) |
 | 321.26 | 1 | ethereum | selector 0x84f99cc8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xcd14819c.md](earners/ethereum-0xcd14819c.md) |
 | 321.24 | 8 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9605a73e.md](earners/ethereum-0x9605a73e.md) |
 | 321.07 | 26 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x8aef05c2.md](earners/bsc-0x8aef05c2.md) |
@@ -1465,7 +1511,6 @@
 | 320.36 | 2 | ethereum | selector 0x8d7ef9bb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb24518f7.md](earners/ethereum-0xb24518f7.md) |
 | 320.04 | 18 | bsc | selector 0x4559b892（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x66958697.md](earners/bsc-0x66958697.md) |
 | 319.59 | 24 | bsc | selector 0x9e3fb61b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x1b9d8fc9.md](earners/bsc-0x1b9d8fc9.md) |
-| 319.54 | 5 | avalanche | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xe4572fab.md](earners/avalanche-0xe4572fab.md) |
 | 319.36 | 8 | ethereum | selector 0xedad400c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x07e370cc.md](earners/ethereum-0x07e370cc.md) |
 | 319.35 | 1 | ethereum | selector 0xcdd0e64c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x6435f5ec.md](earners/ethereum-0x6435f5ec.md) |
 | 319.33 | 51 | bsc | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe88dba91.md](earners/bsc-0xe88dba91.md) |
@@ -1478,22 +1523,26 @@
 | 316.53 | 70 | bsc | selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xd3a1b6fc.md](earners/bsc-0xd3a1b6fc.md) |
 | 316.42 | 218 | robinhood | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/robinhood-0xb4f1d448.md](earners/robinhood-0xb4f1d448.md) |
 | 316.01 | 31 | ethereum | selector 0x708909ad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2c2e035d.md](earners/ethereum-0x2c2e035d.md) |
+| 315.5 | 10 | ink | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ink-0xe82ba06a.md](earners/ink-0xe82ba06a.md) |
+| 315.47 | 8 | ink | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ink-0x19dadee1.md](earners/ink-0x19dadee1.md) |
 | 314.82 | 18 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xd068fc52.md](earners/ethereum-0xd068fc52.md) |
 | 314.67 | 29 | base | selector 0x1b36133f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x0473e291.md](earners/base-0x0473e291.md) |
 | 314.43 | 3 | ethereum | selector 0x2e1a7d4d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x0c6ac3fc.md](earners/ethereum-0x0c6ac3fc.md) |
+| 314.33 | 26 | arbitrum | selector 0x000000e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xc2107b85.md](earners/arbitrum-0xc2107b85.md) |
 | 314.28 | 47 | ethereum | selector 0x18cbafe5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1ceb83b4.md](earners/ethereum-0x1ceb83b4.md) |
-| 313.99 | 48 | bsc | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x58b793d3.md](earners/bsc-0x58b793d3.md) |
 | 313.87 | 44 | arbitrum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/arbitrum-0x8fd25623.md](earners/arbitrum-0x8fd25623.md) |
 | 313.37 | 12 | ink | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ink-0xb0da7679.md](earners/ink-0xb0da7679.md) |
 | 313.25 | 30 | ethereum | selector 0x708909ad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xe8ce8104.md](earners/ethereum-0xe8ce8104.md) |
+| 312.64 | 3 | ethereum | selector 0x003fffc2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xc18a4097.md](earners/ethereum-0xc18a4097.md) |
+| 312.58 | 14 | abstract | selector 0x67bf9bac（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/abstract-0xb143f6ca.md](earners/abstract-0xb143f6ca.md) |
 | 312.16 | 3 | ethereum | selector 0xef2ba631（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x429070bf.md](earners/ethereum-0x429070bf.md) |
+| 312.08 | 193 | bsc | selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xbea923cc.md](earners/bsc-0xbea923cc.md) |
 | 311.49 | 14 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5da8ffd4.md](earners/ethereum-0x5da8ffd4.md) |
 | 311.38 | 48 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x6b6be4ac.md](earners/bsc-0x6b6be4ac.md) |
 | 310.28 | 48 | bsc | selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x150b9592.md](earners/bsc-0x150b9592.md) |
-| 310.07 | 51 | bsc | selector 0x15cb16e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc6490506.md](earners/bsc-0xc6490506.md) |
-| 309.7 | 20 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x6ce67d73.md](earners/ethereum-0x6ce67d73.md) |
 | 309.65 | 1 | ethereum | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x76d913a5.md](earners/ethereum-0x76d913a5.md) |
 | 309.6 | 21 | ethereum | selector 0x9cf89504（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x347f5892.md](earners/ethereum-0x347f5892.md) |
+| 309.08 | 85 | robinhood | selector 0x669dc5b6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x119fdb8a.md](earners/robinhood-0x119fdb8a.md) |
 | 308.39 | 16 | ethereum | selector 0x92928cad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xd15107e5.md](earners/ethereum-0xd15107e5.md) |
 | 307.87 | 16 | base | selector 0x0652372b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xf4ca2260.md](earners/base-0xf4ca2260.md) |
 | 307.87 | 8 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x82224101.md](earners/ethereum-0x82224101.md) |
@@ -1501,12 +1550,15 @@
 | 307.62 | 3 | abstract | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/abstract-0x56a513af.md](earners/abstract-0x56a513af.md) |
 | 307.43 | 4 | ethereum | selector 0xac9650d8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x3ccb4aef.md](earners/ethereum-0x3ccb4aef.md) |
 | 306.462 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x2d2cf6bb.md](earners/polygon-0x2d2cf6bb.md) |
+| 305.67 | 41 | bsc | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x58b793d3.md](earners/bsc-0x58b793d3.md) |
 | 305.03 | 16 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x32aee618.md](earners/ethereum-0x32aee618.md) |
+| 304.45 | 51 | arbitrum | selector 0x669dc5b6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xe2e8f752.md](earners/arbitrum-0xe2e8f752.md) |
 | 304.01 | 3 | bsc | selector 0xcabaa229（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x6460ed0e.md](earners/bsc-0x6460ed0e.md) |
 | 303.92 | 5 | ethereum | selector 0xea77d8de（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x03651fd9.md](earners/ethereum-0x03651fd9.md) |
 | 303.9 | 44 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x0668373a.md](earners/base-0x0668373a.md) |
 | 303.81 | 22 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe248f554.md](earners/bsc-0xe248f554.md) |
 | 303.191 | 4 | linea | Aave v3 互換フォークの清算（LiquidationCall を呼ぶ）。利… | 2026-12-20 | [earners/linea-0xefd516e9.md](earners/linea-0xefd516e9.md) |
+| 302.89 | 17 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x6ce67d73.md](earners/ethereum-0x6ce67d73.md) |
 | 302.4 | 50 | base | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x19eff85d.md](earners/base-0x19eff85d.md) |
 | 301.99 | 115 | bsc | selector 0xcf1e43b3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x1446ac88.md](earners/bsc-0x1446ac88.md) |
 | 301.08 | 23 | ethereum | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xce940904.md](earners/ethereum-0xce940904.md) |
@@ -1519,9 +1571,10 @@
 | 297 | 7 | ethereum | selector 0x30a28ffc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x4b9fcc41.md](earners/ethereum-0x4b9fcc41.md) |
 | 296.986 | 1 | bsc | 同一 tx で複数プールを跨ぐ Uniswap v3 型スワップ。tx 前後の … | 2026-12-20 | [earners/bsc-0x92cb9653.md](earners/bsc-0x92cb9653.md) |
 | 296.92 | 7 | bsc | selector 0x0b3f5cf9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc0395050.md](earners/bsc-0xc0395050.md) |
-| 296.38 | 16 | mantle | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/mantle-0x78126dac.md](earners/mantle-0x78126dac.md) |
 | 295.86 | 7 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x7a250d56.md](earners/ethereum-0x7a250d56.md) |
 | 295.512 | 283 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xd312427b.md](earners/avalanche-0xd312427b.md) |
+| 295.5 | 3 | base | selector 0xe00d469f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x682718ef.md](earners/base-0x682718ef.md) |
+| 295.25 | 34 | ethereum | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xc50ad93e.md](earners/ethereum-0xc50ad93e.md) |
 | 295.1 | 2 | ethereum | selector 0x60fc8466（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x4d15f7f8.md](earners/ethereum-0x4d15f7f8.md) |
 | 293.94 | 17 | ethereum | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x1dead1a0.md](earners/ethereum-0x1dead1a0.md) |
 | 293.57 | 1 | ethereum | selector 0x6a761202（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x0c3ef073.md](earners/ethereum-0x0c3ef073.md) |
@@ -1532,14 +1585,14 @@
 | 292.68 | 18 | bsc | selector 0xd808d889（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x85be4623.md](earners/bsc-0x85be4623.md) |
 | 290.43 | 1 | ethereum | selector 0x0cdd38b5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x44559c02.md](earners/ethereum-0x44559c02.md) |
 | 290.29 | 2 | ethereum | selector 0x0d893d62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xcf4c632d.md](earners/ethereum-0xcf4c632d.md) |
-| 290.05 | 29 | ethereum | selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xc50ad93e.md](earners/ethereum-0xc50ad93e.md) |
-| 288.97 | 15 | ethereum | selector 0x8dea9fe2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x33abedb4.md](earners/ethereum-0x33abedb4.md) |
 | 288.5 | 21 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x9ceda9d1.md](earners/bsc-0x9ceda9d1.md) |
-| 288.03 | 117 | bsc | selector 0xcf1e43b3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x89178e3f.md](earners/bsc-0x89178e3f.md) |
+| 287.92 | 306 | manta | selector 0xee34c92e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/manta-0x56080559.md](earners/manta-0x56080559.md) |
 | 287.63 | 1 | base | selector 0x84f99cc8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xcd14819c.md](earners/base-0xcd14819c.md) |
 | 287.61 | 24 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb28f69d2.md](earners/bsc-0xb28f69d2.md) |
+| 287.17 | 13 | base | selector 0xe47553ce（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x8bd4cf28.md](earners/base-0x8bd4cf28.md) |
 | 287.08 | 3 | linea | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/linea-0x3d23ea1b.md](earners/linea-0x3d23ea1b.md) |
 | 286.76 | 22 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0d8f68c2.md](earners/bsc-0x0d8f68c2.md) |
+| 286.53 | 10 | base | selector 0xc8d50dba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7fbf8f76.md](earners/base-0x7fbf8f76.md) |
 | 285.17 | 20 | base | selector 0x8887dfe4（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xad84b1ba.md](earners/base-0xad84b1ba.md) |
 | 285.11 | 250 | xdc | selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/xdc-0xbb477f15.md](earners/xdc-0xbb477f15.md) |
 | 284.31 | 1 | linea | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/linea-0xfb8e9b06.md](earners/linea-0xfb8e9b06.md) |
@@ -1547,7 +1600,6 @@
 | 283.01 | 15 | base | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xab5fd71f.md](earners/base-0xab5fd71f.md) |
 | 281.969 | 330 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xedba62eb.md](earners/avalanche-0xedba62eb.md) |
 | 281.78 | 28 | ethereum | selector 0xa90bc6eb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbe0562a1.md](earners/ethereum-0xbe0562a1.md) |
-| 281.41 | 13 | base | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x012b02c8.md](earners/base-0x012b02c8.md) |
 | 280.53 | 24 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xcc62c57f.md](earners/bsc-0xcc62c57f.md) |
 | 279.85 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x3b3d0fb8.md](earners/bsc-0x3b3d0fb8.md) |
 | 279.82 | 15 | robinhood | selector 0x00000089（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x9cff2a62.md](earners/robinhood-0x9cff2a62.md) |
@@ -1561,8 +1613,7 @@
 | 276.03 | 20 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xd1e26b44.md](earners/bsc-0xd1e26b44.md) |
 | 275.7 | 84 | bsc | selector 0x4d819a2a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe64dfb59.md](earners/bsc-0xe64dfb59.md) |
 | 275.34 | 24 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xffac37c5.md](earners/bsc-0xffac37c5.md) |
-| 274.39 | 17 | hyperevm | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xfb493d4b.md](earners/hyperevm-0xfb493d4b.md) |
-| 272.12 | 62 | robinhood | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0xd7def77c.md](earners/robinhood-0xd7def77c.md) |
+| 275.205 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xec124469.md](earners/polygon-0xec124469.md) |
 | 271.36 | 20 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x1b5b873b.md](earners/bsc-0x1b5b873b.md) |
 | 271.06 | 19 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa5b5bdc6.md](earners/bsc-0xa5b5bdc6.md) |
 | 270.78 | 18 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0a958e39.md](earners/bsc-0x0a958e39.md) |
@@ -1570,25 +1621,31 @@
 | 269.7 | 1 | ethereum | selector 0x6807c8dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd6c75704.md](earners/ethereum-0xd6c75704.md) |
 | 269.662 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x6caaf1ed.md](earners/polygon-0x6caaf1ed.md) |
 | 269.35 | 19 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x23700ced.md](earners/bsc-0x23700ced.md) |
-| 268.81 | 32 | linea | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/linea-0x9452ed6d.md](earners/linea-0x9452ed6d.md) |
 | 268.52 | 2 | avalanche | selector 0x018b8e8e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x1995b6fe.md](earners/avalanche-0x1995b6fe.md) |
 | 268.203 | 4 | unichain | multi-hop DEX swap（Swap ログ 6 件の tx）。利益＝t… | 2026-12-16 | [earners/unichain-0x962e81ef.md](earners/unichain-0x962e81ef.md) |
+| 268.07 | 1 | avalanche | selector 0x05f81855（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x351087a7.md](earners/avalanche-0x351087a7.md) |
 | 267.56 | 16 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x8967aca6.md](earners/ethereum-0x8967aca6.md) |
+| 266.95 | 63 | bsc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x81eac50d.md](earners/bsc-0x81eac50d.md) |
+| 266.92 | 7 | base | selector 0x1b36133f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xf622c449.md](earners/base-0xf622c449.md) |
 | 266.777 | 2 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/manta-0x8b5f9a99.md](earners/manta-0x8b5f9a99.md) |
 | 266 | 18 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x9c0f14c1.md](earners/bsc-0x9c0f14c1.md) |
 | 265.92 | 55 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x36f54cf6.md](earners/base-0x36f54cf6.md) |
 | 265.72 | 1 | ethereum | selector 0xbb670f0f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x89b1daa2.md](earners/ethereum-0x89b1daa2.md) |
 | 265.5 | 11 | base | selector 0x3b038acd（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x32a9d13c.md](earners/base-0x32a9d13c.md) |
 | 265.43 | 39 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x647939b3.md](earners/robinhood-0x647939b3.md) |
+| 265.42 | 2 | bsc | selector 0x42e3dcf3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x11fdc1f6.md](earners/bsc-0x11fdc1f6.md) |
 | 265.01 | 18 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xcce0d13c.md](earners/bsc-0xcce0d13c.md) |
 | 263.97 | 24 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xfca08766.md](earners/bsc-0xfca08766.md) |
 | 263.88 | 2 | bsc | selector 0x10953bdc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x2996b250.md](earners/bsc-0x2996b250.md) |
 | 263.285 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/anubi-0x8b40824a.md](earners/anubi-0x8b40824a.md) |
 | 263.214 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-16 | [earners/polygon-0xde50f385.md](earners/polygon-0xde50f385.md) |
 | 263.14 | 20 | fraxtal | selector 0xf9dc9ce5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/fraxtal-0xae75b438.md](earners/fraxtal-0xae75b438.md) |
+| 263.006 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xe1cee187.md](earners/polygon-0xe1cee187.md) |
+| 262.93 | 5 | ethereum | selector 0x56242fad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xeefc3ae6.md](earners/ethereum-0xeefc3ae6.md) |
 | 262.877 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x68b85f9d.md](earners/optimism-0x68b85f9d.md) |
 | 262.07 | 6 | ethereum | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x488dd44b.md](earners/ethereum-0x488dd44b.md) |
 | 262.012 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/anubi-0xfbdbea68.md](earners/anubi-0xfbdbea68.md) |
+| 261.65 | 44 | arbitrum | selector 0x669dc5b6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x7c0f9a88.md](earners/arbitrum-0x7c0f9a88.md) |
 | 261.38 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xc3da2534.md](earners/bsc-0xc3da2534.md) |
 | 261.02 | 1 | hyperevm | selector 0x0000008f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x459308d4.md](earners/hyperevm-0x459308d4.md) |
 | 258.8 | 5 | ethereum | selector 0x38ed1739（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x8b65363a.md](earners/ethereum-0x8b65363a.md) |
@@ -1596,7 +1653,7 @@
 | 258.467 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/ethereum-0xa444caf0.md](earners/ethereum-0xa444caf0.md) |
 | 258.32 | 15 | base | selector 0x0652372b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x70d0e06f.md](earners/base-0x70d0e06f.md) |
 | 257.86 | 13 | ethereum | selector 0x3f0bde25（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd516e679.md](earners/ethereum-0xd516e679.md) |
-| 257.69 | 17 | bsc | selector 0x2c82b322（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa3058e86.md](earners/bsc-0xa3058e86.md) |
+| 256.86 | 10 | gnosis | selector 0x3f0bde25（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0xc0aa8d23.md](earners/gnosis-0xc0aa8d23.md) |
 | 256.157 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0xae3950cd.md](earners/ethereum-0xae3950cd.md) |
 | 256.04 | 5 | ethereum | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xcfe6621c.md](earners/ethereum-0xcfe6621c.md) |
 | 255.67 | 23 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf1c1aea2.md](earners/bsc-0xf1c1aea2.md) |
@@ -1606,8 +1663,7 @@
 | 255.54 | 2 | unichain | selector 0x67bf9bac（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/unichain-0xb143f6ca.md](earners/unichain-0xb143f6ca.md) |
 | 255.24 | 32 | bsc | selector 0x90aa1d30（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x1c632aa6.md](earners/bsc-0x1c632aa6.md) |
 | 255.14 | 6 | base | selector 0xc8d50dba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xd3506fc3.md](earners/base-0xd3506fc3.md) |
-| 254.97 | 15 | ethereum | selector 0xa90bc6eb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xc18a4097.md](earners/ethereum-0xc18a4097.md) |
-| 254.39 | 11 | base | selector 0xe47553ce（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x8bd4cf28.md](earners/base-0x8bd4cf28.md) |
+| 254.07 | 9 | bsc | selector 0x020e63b9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x8ea2b0b0.md](earners/bsc-0x8ea2b0b0.md) |
 | 254.04 | 17 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x620cedf4.md](earners/ethereum-0x620cedf4.md) |
 | 253.82 | 2 | ethereum | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xc46ca5ba.md](earners/ethereum-0xc46ca5ba.md) |
 | 253.79 | 17 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x7185884f.md](earners/bsc-0x7185884f.md) |
@@ -1616,10 +1672,15 @@
 | 253.22 | 80 | bsc | selector 0x875fb951（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x379b30d1.md](earners/bsc-0x379b30d1.md) |
 | 252.09 | 41 | bsc | selector 0x15cb16e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x98bd8a14.md](earners/bsc-0x98bd8a14.md) |
 | 251.55 | 3 | ethereum | selector 0x80500d20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x5eee23ff.md](earners/ethereum-0x5eee23ff.md) |
+| 251.27 | 3 | bsc | selector 0xedad400c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x070ca92f.md](earners/bsc-0x070ca92f.md) |
 | 251.05 | 17 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x09e26769.md](earners/bsc-0x09e26769.md) |
-| 250.43 | 8 | bsc | selector 0x020e63b9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x8ea2b0b0.md](earners/bsc-0x8ea2b0b0.md) |
 | 250.18 | 55 | base | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x020ae1b9.md](earners/base-0x020ae1b9.md) |
+| 250.08 | 5 | base | selector 0x1c000024（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x25e5824c.md](earners/base-0x25e5824c.md) |
 | 249.96 | 9 | ethereum | selector 0x3f0bde25（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2b5f277a.md](earners/ethereum-0x2b5f277a.md) |
+| 249.26 | 27 | linea | selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/linea-0x9452ed6d.md](earners/linea-0x9452ed6d.md) |
+| 248.94 | 114 | bsc | selector 0xcf1e43b3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x89178e3f.md](earners/bsc-0x89178e3f.md) |
+| 248.74 | 15 | hyperevm | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xfb493d4b.md](earners/hyperevm-0xfb493d4b.md) |
+| 248.46 | 9 | ethereum | selector 0xfb034fb2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xd5a809d6.md](earners/ethereum-0xd5a809d6.md) |
 | 248.32 | 1 | ethereum | selector 0x0f198b30（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xd511b021.md](earners/ethereum-0xd511b021.md) |
 | 247.931 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/arc-0xb143f6ca.md](earners/arc-0xb143f6ca.md) |
 | 247.9 | 21 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x9ff6c6de.md](earners/polygon-0x9ff6c6de.md) |
@@ -1627,11 +1688,12 @@
 | 247.406 | 1440 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0x9e341b45.md](earners/polygon-0x9e341b45.md) |
 | 246.53 | 77 | bsc | selector 0xe40f2517（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xea249139.md](earners/bsc-0xea249139.md) |
 | 246.35 | 1 | linea | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-20 | [earners/linea-0x0cc26940.md](earners/linea-0x0cc26940.md) |
+| 246.11 | 29 | avalanche | selector 0x6c68385c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xfe04bdf5.md](earners/avalanche-0xfe04bdf5.md) |
 | 245.89 | 5 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/hyperevm-0x73eb6ecc.md](earners/hyperevm-0x73eb6ecc.md) |
 | 245.53 | 1 | hyperevm | selector 0xc04b8d59（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xc239bc6b.md](earners/hyperevm-0xc239bc6b.md) |
 | 245.46 | 23 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x53aaa824.md](earners/bsc-0x53aaa824.md) |
+| 244.79 | 12 | bsc | selector 0x2c82b322（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa3058e86.md](earners/bsc-0xa3058e86.md) |
 | 244.52 | 10 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x404d19a5.md](earners/ethereum-0x404d19a5.md) |
-| 243.69 | 23 | bsc | selector 0x00003d09（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x93ad4a44.md](earners/bsc-0x93ad4a44.md) |
 | 243.56 | 17 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x46a97f98.md](earners/bsc-0x46a97f98.md) |
 | 243.45 | 23 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x7d3caa60.md](earners/bsc-0x7d3caa60.md) |
 | 243.18 | 6 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x0c94145c.md](earners/bsc-0x0c94145c.md) |
@@ -1644,6 +1706,7 @@
 | 240.97 | 16 | ethereum | selector 0x4cf3fe9c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xbeef9082.md](earners/ethereum-0xbeef9082.md) |
 | 240.7 | 2 | gnosis | selector 0xae5f05aa（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0xc250ea1a.md](earners/gnosis-0xc250ea1a.md) |
 | 240.29 | 5 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xb6ff6531.md](earners/ethereum-0xb6ff6531.md) |
+| 239.82 | 44 | bsc | selector 0x15cb16e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc6490506.md](earners/bsc-0xc6490506.md) |
 | 239.74 | 136 | berachain | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/berachain-0x581a9a11.md](earners/berachain-0x581a9a11.md) |
 | 239.48 | 4 | ethereum | selector 0x617ba037（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x3848231d.md](earners/ethereum-0x3848231d.md) |
 | 239.31 | 2 | base | selector 0x1b8ab35c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x054502a7.md](earners/base-0x054502a7.md) |
@@ -1653,36 +1716,31 @@
 | 237.6 | 1 | ethereum | selector 0x99999999（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x834d10ce.md](earners/ethereum-0x834d10ce.md) |
 | 237.19 | 3 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xdb3b105d.md](earners/ethereum-0xdb3b105d.md) |
 | 237.03 | 22 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xeb3c4a4d.md](earners/bsc-0xeb3c4a4d.md) |
-| 236.06 | 2 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x2b41a085.md](earners/ethereum-0x2b41a085.md) |
 | 234.99 | 2 | linea | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/linea-0xb28663c6.md](earners/linea-0xb28663c6.md) |
 | 234.94 | 1 | ethereum | selector 0x0fe046a9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x27c2a173.md](earners/ethereum-0x27c2a173.md) |
-| 234.47 | 71 | robinhood | selector 0x669dc5b6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x119fdb8a.md](earners/robinhood-0x119fdb8a.md) |
 | 234.23 | 10 | ethereum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x7fc2cee0.md](earners/ethereum-0x7fc2cee0.md) |
 | 234.22 | 17 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x3250dd96.md](earners/bsc-0x3250dd96.md) |
 | 234.05 | 5 | ethereum | selector 0x9cf89504（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8494125a.md](earners/ethereum-0x8494125a.md) |
 | 233.98 | 53 | base | selector 0x00000002（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x3a433650.md](earners/base-0x3a433650.md) |
 | 233.86 | 2 | ethereum | selector 0x80f08a5c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb8f937b7.md](earners/ethereum-0xb8f937b7.md) |
+| 233.51 | 5 | hyperevm | selector 0x00560000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x7de358d2.md](earners/hyperevm-0x7de358d2.md) |
 | 232.93 | 13 | robinhood | selector 0x00000089（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x1bc683a8.md](earners/robinhood-0x1bc683a8.md) |
+| 232.86 | 1 | arbitrum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0xc1acf172.md](earners/arbitrum-0xc1acf172.md) |
 | 232.78 | 21 | ethereum | selector 0x18cbafe5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x3db878d0.md](earners/ethereum-0x3db878d0.md) |
 | 232.51 | 21 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x8341bb4b.md](earners/bsc-0x8341bb4b.md) |
-| 232.27 | 1 | base | selector 0x1b8ab35c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x793d76a0.md](earners/base-0x793d76a0.md) |
-| 232.13 | 29 | avalanche | selector 0x6c68385c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xfe04bdf5.md](earners/avalanche-0xfe04bdf5.md) |
 | 231.26 | 22 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x262b78d1.md](earners/bsc-0x262b78d1.md) |
 | 230.77 | 22 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdb7358f9.md](earners/bsc-0xdb7358f9.md) |
 | 230.52 | 22 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb5da2251.md](earners/bsc-0xb5da2251.md) |
 | 230.35 | 21 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x0143b93f.md](earners/robinhood-0x0143b93f.md) |
 | 230.23 | 17 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x690d3608.md](earners/bsc-0x690d3608.md) |
-| 230.11 | 3 | ethereum | selector 0x5e0547e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x3331d49c.md](earners/ethereum-0x3331d49c.md) |
 | 230.093 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-15 | [earners/ethereum-0x97306d63.md](earners/ethereum-0x97306d63.md) |
 | 229.99 | 6 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x74d02d1f.md](earners/ethereum-0x74d02d1f.md) |
-| 229.03 | 11 | bsc | selector 0x0281d3a2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x707cbbe7.md](earners/bsc-0x707cbbe7.md) |
-| 228.98 | 247 | manta | selector 0xee34c92e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/manta-0x56080559.md](earners/manta-0x56080559.md) |
 | 228.64 | 22 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x22bd0beb.md](earners/base-0x22bd0beb.md) |
 | 227.36 | 7 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xe85f5050.md](earners/ethereum-0xe85f5050.md) |
 | 226.788 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/anubi-0xa9f19440.md](earners/anubi-0xa9f19440.md) |
+| 226.41 | 16 | bsc | selector 0x9f46d8a1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5402a858.md](earners/bsc-0x5402a858.md) |
 | 226.03 | 2 | ethereum | selector 0x617ba037（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x13487f05.md](earners/ethereum-0x13487f05.md) |
 | 225.58 | 10 | ethereum | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x2ed96353.md](earners/ethereum-0x2ed96353.md) |
-| 224.99 | 93 | sonic | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/sonic-0x4cd934be.md](earners/sonic-0x4cd934be.md) |
 | 224.91 | 9 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xd4e2f0b9.md](earners/ethereum-0xd4e2f0b9.md) |
 | 224.59 | 36 | bsc | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0xef52f685.md](earners/bsc-0xef52f685.md) |
 | 224.12 | 268 | bsc | selector 0x0dac3134（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x0b842364.md](earners/bsc-0x0b842364.md) |
@@ -1702,46 +1760,51 @@
 | 218.486 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-19 | [earners/base-0x33b7efa5.md](earners/base-0x33b7efa5.md) |
 | 218.22 | 20 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xa2043ade.md](earners/polygon-0xa2043ade.md) |
 | 217.57 | 25 | bsc | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5ba0d207.md](earners/bsc-0x5ba0d207.md) |
-| 217.49 | 9 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x8db51e50.md](earners/polygon-0x8db51e50.md) |
-| 217.06 | 3 | base | selector 0xe00d469f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x682718ef.md](earners/base-0x682718ef.md) |
+| 217.47 | 7 | polygon | selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x8db51e50.md](earners/polygon-0x8db51e50.md) |
 | 216.88 | 22 | ethereum | selector 0x2894adf9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8e92d282.md](earners/ethereum-0x8e92d282.md) |
 | 216.66 | 39 | bsc | selector 0x15cb16e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xfee9c773.md](earners/bsc-0xfee9c773.md) |
 | 215.98 | 2 | ethereum | selector 0x9cf89504（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xba0f0e44.md](earners/ethereum-0xba0f0e44.md) |
 | 215.64 | 4 | ethereum | selector 0xd984396a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x205d528d.md](earners/ethereum-0x205d528d.md) |
 | 215.168 | 120 | base | two-sided ERC20 純増 − 実測ガス（片側・システム・大型は除外）… | 2026-12-14 | [earners/base-0xed7404ac.md](earners/base-0xed7404ac.md) |
+| 215.02 | 7 | optimism | selector 0x0f8bb2dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0xdecade4f.md](earners/optimism-0xdecade4f.md) |
 | 214.57 | 15 | bsc | selector 0x9e3fb61b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x028f0896.md](earners/bsc-0x028f0896.md) |
 | 213.92 | 19 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xeff119e9.md](earners/bsc-0xeff119e9.md) |
 | 213.88 | 15 | bsc | selector 0x9e3fb61b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x82ea586e.md](earners/bsc-0x82ea586e.md) |
 | 213.35 | 1 | avalanche | selector 0xf1910f70（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/avalanche-0x7d61daab.md](earners/avalanche-0x7d61daab.md) |
+| 213.27 | 4 | ethereum | selector 0x122067ed（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xe6680d00.md](earners/ethereum-0xe6680d00.md) |
 | 213.19 | 27 | polygon | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0xb747a8d8.md](earners/polygon-0xb747a8d8.md) |
 | 212.96 | 1 | ethereum | selector 0x01007aa1（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x00ae3b7e.md](earners/ethereum-0x00ae3b7e.md) |
+| 212.72 | 19 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa7a1ad4b.md](earners/bsc-0xa7a1ad4b.md) |
+| 211.6 | 22 | bsc | selector 0x00003d09（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x93ad4a44.md](earners/bsc-0x93ad4a44.md) |
 | 211.4 | 13 | base | selector 0x0652372b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xe85ca773.md](earners/base-0xe85ca773.md) |
 | 210.98 | 7 | hyperevm | selector 0x7b6ec27f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x6b9a28f3.md](earners/hyperevm-0x6b9a28f3.md) |
 | 210.84 | 2 | ethereum | selector 0x5ead095d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x67676767.md](earners/ethereum-0x67676767.md) |
-| 210.32 | 9 | hyperevm | selector 0x6c999576（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x7cbdb1a0.md](earners/hyperevm-0x7cbdb1a0.md) |
 | 210.31 | 46 | base | selector 0xc714e838（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x7c448adc.md](earners/base-0x7c448adc.md) |
 | 210.27 | 19 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x611d19b5.md](earners/bsc-0x611d19b5.md) |
-| 210.13 | 4 | optimism | selector 0x0f8bb2dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0xdecade4f.md](earners/optimism-0xdecade4f.md) |
 | 210.1 | 50 | ethereum | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x48dfdc27.md](earners/ethereum-0x48dfdc27.md) |
 | 209.45 | 10 | bsc | selector 0x0281d3a2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xaacf45ec.md](earners/bsc-0xaacf45ec.md) |
 | 208.16 | 1 | avalanche | selector 0x69328dec（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/avalanche-0xad786627.md](earners/avalanche-0xad786627.md) |
 | 207.32 | 7 | ethereum | selector 0xe47d166c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x7a41aa90.md](earners/ethereum-0x7a41aa90.md) |
 | 206.66 | 9 | bsc | selector 0x4559b892（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5b5f3fcd.md](earners/bsc-0x5b5f3fcd.md) |
+| 206.1 | 52 | polygon | selector 0x74eabc3f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x0f7e22de.md](earners/polygon-0x0f7e22de.md) |
 | 205.86 | 2 | bsc | selector 0xcabaa229（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x985aa1fd.md](earners/bsc-0x985aa1fd.md) |
+| 205.83 | 83 | bsc | selector 0x500bd435（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xf54c1e36.md](earners/bsc-0xf54c1e36.md) |
+| 205.79 | 17 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x12941517.md](earners/bsc-0x12941517.md) |
 | 205.53 | 19 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x2ac06640.md](earners/bsc-0x2ac06640.md) |
 | 205.52 | 6 | base | selector 0xc8d50dba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x47832fcd.md](earners/base-0x47832fcd.md) |
 | 205.44 | 4 | bsc | selector 0xe04ae585（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x2bd74670.md](earners/bsc-0x2bd74670.md) |
-| 205.15 | 4 | ethereum | selector 0x56242fad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xeefc3ae6.md](earners/ethereum-0xeefc3ae6.md) |
 | 204.856 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-19 | [earners/base-0x81997e08.md](earners/base-0x81997e08.md) |
 | 204.73 | 1 | ethereum | selector 0x8328af2f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x57271840.md](earners/ethereum-0x57271840.md) |
 | 204.7 | 1 | eni | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/eni-0xa4507a8a.md](earners/eni-0xa4507a8a.md) |
 | 204.605 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-16 | [earners/polygon-0xccd8a643.md](earners/polygon-0xccd8a643.md) |
+| 204.39 | 7 | ethereum | selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5b3a59d9.md](earners/ethereum-0x5b3a59d9.md) |
 | 204.33 | 19 | ethereum | selector 0x708909ad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1c30d39b.md](earners/ethereum-0x1c30d39b.md) |
 | 203.068 | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/optimism-0x148c1ea8.md](earners/optimism-0x148c1ea8.md) |
 | 203.03 | 5 | gnosis | selector 0x13d79a0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/gnosis-0xfa5d3f85.md](earners/gnosis-0xfa5d3f85.md) |
 | 202.62 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x1aee73ba.md](earners/bsc-0x1aee73ba.md) |
 | 202.53 | 1 | sonic | selector 0xe60d0603（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/sonic-0xbce94fd5.md](earners/sonic-0xbce94fd5.md) |
 | 202.23 | 8 | base | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xe83d1d46.md](earners/base-0xe83d1d46.md) |
+| 202.18 | 17 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x85333747.md](earners/bsc-0x85333747.md) |
 | 202.04 | 11 | flr | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/flr-0x3d761f3c.md](earners/flr-0x3d761f3c.md) |
 | 202.038 | 1 | arb-nova | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/arb-nova-0x60169f50.md](earners/arb-nova-0x60169f50.md) |
 | 201.42 | 38 | avalanche | selector 0x74eabc3f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x26384954.md](earners/avalanche-0x26384954.md) |
@@ -1750,16 +1813,19 @@
 | 200.167 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-16 | [earners/polygon-0x36025e75.md](earners/polygon-0x36025e75.md) |
 | 200.011 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/arc-0x92981792.md](earners/arc-0x92981792.md) |
 | 199.993 | 1 | unichain | multi-hop DEX swap（Swap ログ 4 件の tx）。利益＝t… | 2026-12-20 | [earners/unichain-0xd0d08887.md](earners/unichain-0xd0d08887.md) |
+| 199.98 | 17 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa0071ad8.md](earners/bsc-0xa0071ad8.md) |
 | 199.87 | 1 | bsc | selector 0x（全取引の流し見で検出）（呼び出し先 0xba999e22… | 2026-12-20 | [earners/bsc-0x9c25404e.md](earners/bsc-0x9c25404e.md) |
 | 199.77 | 23 | bsc | selector 0x795338bf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x3e0812a1.md](earners/bsc-0x3e0812a1.md) |
 | 197.28 | 35 | polygon | selector 0xfd66ae06（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x0f0067cd.md](earners/polygon-0x0f0067cd.md) |
+| 197.17 | 6 | avalanche | selector 0xaae42407（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x99bc4dcc.md](earners/avalanche-0x99bc4dcc.md) |
 | 196.97 | 18 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x4a2d8300.md](earners/bsc-0x4a2d8300.md) |
 | 196.29 | 40 | bsc | selector 0xe40f2517（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x6dfea504.md](earners/bsc-0x6dfea504.md) |
 | 196.27 | 5 | ethereum | selector 0xdd9d4fa0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x71bc4db9.md](earners/ethereum-0x71bc4db9.md) |
-| 196.24 | 63 | bsc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x81eac50d.md](earners/bsc-0x81eac50d.md) |
+| 196.16 | 27 | bsc | selector 0x00041e84（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc99bca8e.md](earners/bsc-0xc99bca8e.md) |
 | 195.84 | 1 | avalanche | selector 0x018b8e8e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/avalanche-0x58e1cb4a.md](earners/avalanche-0x58e1cb4a.md) |
+| 195.33 | 9 | bsc | selector 0x0281d3a2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x707cbbe7.md](earners/bsc-0x707cbbe7.md) |
 | 195.18 | 4 | avalanche | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/avalanche-0x12517ec7.md](earners/avalanche-0x12517ec7.md) |
-| 194.33 | 8 | ethereum | selector 0xb635c778（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1715e0b1.md](earners/ethereum-0x1715e0b1.md) |
+| 194.57 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x4cc14d58.md](earners/bsc-0x4cc14d58.md) |
 | 194.2 | 3 | optimism | selector 0x5044d907（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/optimism-0x3fdd4959.md](earners/optimism-0x3fdd4959.md) |
 | 194.13 | 4 | avalanche | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/avalanche-0x603824a4.md](earners/avalanche-0x603824a4.md) |
 | 194.11 | 18 | bsc | selector 0x9bbd5112（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x391e2a4d.md](earners/bsc-0x391e2a4d.md) |
@@ -1776,10 +1842,13 @@
 | 191.13 | 16 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x014007e8.md](earners/robinhood-0x014007e8.md) |
 | 191.09 | 4 | base | selector 0xe9b1562d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0x4c39660a.md](earners/base-0x4c39660a.md) |
 | 190.83 | 1 | base | selector 0x000000b2（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7350b1f2.md](earners/base-0x7350b1f2.md) |
+| 190.79 | 6 | hyperevm | selector 0xec0ab6a7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x9981a30b.md](earners/hyperevm-0x9981a30b.md) |
+| 190.52 | 8 | base | selector 0x18000011（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x6821df52.md](earners/base-0x6821df52.md) |
 | 190.21 | 1 | ethereum | selector 0xfcfbd33a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x2e87f7ed.md](earners/ethereum-0x2e87f7ed.md) |
 | 189.58 | 6 | ethereum | selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x1fbbfdbd.md](earners/ethereum-0x1fbbfdbd.md) |
 | 189.54 | 4 | bsc | selector 0xe04ae585（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x033f7016.md](earners/bsc-0x033f7016.md) |
 | 189.363 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-16 | [earners/polygon-0x19d999c0.md](earners/polygon-0x19d999c0.md) |
+| 189.29 | 5 | hyperevm | selector 0x6c999576（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x7cbdb1a0.md](earners/hyperevm-0x7cbdb1a0.md) |
 | 189.15 | 6 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x03d9c4e0.md](earners/ethereum-0x03d9c4e0.md) |
 | 187.54 | 31 | ethereum | selector 0x771d503f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x5fa60dd1.md](earners/ethereum-0x5fa60dd1.md) |
 | 187.17 | 2 | ethereum | selector 0xd984396a（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x5d0cd265.md](earners/ethereum-0x5d0cd265.md) |
@@ -1796,7 +1865,6 @@
 | 183.07 | 16 | ethereum | selector 0xd808d889（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb4adf283.md](earners/ethereum-0xb4adf283.md) |
 | 182.29 | 1 | arbitrum | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/arbitrum-0x75a0c0df.md](earners/arbitrum-0x75a0c0df.md) |
 | 182.29 | 3 | bsc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xb93bce88.md](earners/bsc-0xb93bce88.md) |
-| 182.19 | 5 | optimism | selector 0x6d4deb92（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/optimism-0x9eaf9b09.md](earners/optimism-0x9eaf9b09.md) |
 | 181.51 | 25 | bsc | selector 0x00053d09（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5f44e2d3.md](earners/bsc-0x5f44e2d3.md) |
 | 181.51 | 5 | polygon | selector 0x2554a14c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x1daf9835.md](earners/polygon-0x1daf9835.md) |
 | 181.34 | 1 | ethereum | selector 0x4641257d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x166689ad.md](earners/ethereum-0x166689ad.md) |
@@ -1804,7 +1872,9 @@
 | 181.07 | 90 | arbitrum | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/arbitrum-0x75561a58.md](earners/arbitrum-0x75561a58.md) |
 | 180.71 | 5 | ethereum | selector 0xa1c20303（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x2c1b3240.md](earners/ethereum-0x2c1b3240.md) |
 | 180.19 | 9 | arbitrum | selector 0x000000e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/arbitrum-0x763c77ce.md](earners/arbitrum-0x763c77ce.md) |
+| 180.13 | 1 | bsc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x2eb39eba.md](earners/bsc-0x2eb39eba.md) |
 | 180.13 | 2 | bsc | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x33c69681.md](earners/bsc-0x33c69681.md) |
+| 179.94 | 11 | ethereum | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x41b45898.md](earners/ethereum-0x41b45898.md) |
 | 179.125 | 1 | filecoin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-16 | [earners/filecoin-0x528e7af3.md](earners/filecoin-0x528e7af3.md) |
 | 179.12 | 3 | base | selector 0x00002082（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x274517e4.md](earners/base-0x274517e4.md) |
 | 179.1 | 22 | ethereum | selector 0xe3b967d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x548088f4.md](earners/ethereum-0x548088f4.md) |
@@ -1816,11 +1886,12 @@
 | 177.93 | 2 | base | selector 0x1800003b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xac9f4635.md](earners/base-0xac9f4635.md) |
 | 177.71 | 2 | base | selector 0x00000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x11b99fcf.md](earners/base-0x11b99fcf.md) |
 | 177.533 | 1 | arc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/arc-0xe5e0e8d8.md](earners/arc-0xe5e0e8d8.md) |
+| 177.36 | 62 | sonic | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/sonic-0x4cd934be.md](earners/sonic-0x4cd934be.md) |
 | 176.83 | 8 | ethereum | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xb5dc8c68.md](earners/ethereum-0xb5dc8c68.md) |
 | 176.17 | 12 | monad | selector 0x4ccf0801（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/monad-0x17838866.md](earners/monad-0x17838866.md) |
-| 175.19 | 44 | hyperevm | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xf15f19fe.md](earners/hyperevm-0xf15f19fe.md) |
 | 174.286 | 1 | rbn | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/rbn-0xf14bceb3.md](earners/rbn-0xf14bceb3.md) |
 | 174.28 | 17 | bsc | selector 0x9e3fb61b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x28aa90ae.md](earners/bsc-0x28aa90ae.md) |
+| 174.2 | 41 | hyperevm | selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0xf15f19fe.md](earners/hyperevm-0xf15f19fe.md) |
 | 173.36 | 8 | ethereum | selector 0x00000008（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x71d6cfd3.md](earners/ethereum-0x71d6cfd3.md) |
 | 172.95 | 3 | base | selector 0x29f165aa（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/base-0xcccb48a0.md](earners/base-0xcccb48a0.md) |
 | 172.79 | 3 | bsc | selector 0x42e3dcf3（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe99e6464.md](earners/bsc-0xe99e6464.md) |
@@ -1841,17 +1912,19 @@
 | 169.31 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-16 | [earners/polygon-0x9a8175fe.md](earners/polygon-0x9a8175fe.md) |
 | 169.02 | 1 | bsc | selector 0x5fd9ae2e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xa275e0fa.md](earners/bsc-0xa275e0fa.md) |
 | 168.782 | 6 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x3e62e6b1.md](earners/bsc-0x3e62e6b1.md) |
+| 168.67 | 23 | hyperevm | selector 0x74eabc3f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x48175759.md](earners/hyperevm-0x48175759.md) |
 | 168.47 | 20 | arbitrum | selector 0x000000e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x1d1fa210.md](earners/arbitrum-0x1d1fa210.md) |
 | 168.46 | 6 | bsc | selector 0x38fdeed7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x15a3a4f3.md](earners/bsc-0x15a3a4f3.md) |
 | 168.19 | 1 | ethereum | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xbbe287bd.md](earners/ethereum-0xbbe287bd.md) |
 | 168.01 | 1 | bsc | selector 0xbc3fc39c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x5602f693.md](earners/bsc-0x5602f693.md) |
-| 168 | 22 | hyperevm | selector 0x74eabc3f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x48175759.md](earners/hyperevm-0x48175759.md) |
 | 167.67 | 20 | ethereum | selector 0xa9f4c050（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x61a71b8e.md](earners/ethereum-0x61a71b8e.md) |
 | 167.292 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/bsc-0xb4960af0.md](earners/bsc-0xb4960af0.md) |
 | 167.22 | 5 | avalanche | selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xefb6f2d7.md](earners/avalanche-0xefb6f2d7.md) |
 | 166.92 | 13 | robinhood | selector 0x00000089（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x7e01c58a.md](earners/robinhood-0x7e01c58a.md) |
 | 166.66 | 1 | ethereum | selector 0x9fa02c86（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x4bb4f3aa.md](earners/ethereum-0x4bb4f3aa.md) |
 | 166.64 | 13 | bsc | selector 0x9bd09ca4（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x9faf3ab3.md](earners/bsc-0x9faf3ab3.md) |
+| 166.42 | 12 | mantle | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/mantle-0x78126dac.md](earners/mantle-0x78126dac.md) |
+| 166.18 | 51 | scroll | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/scroll-0xc5f6fe56.md](earners/scroll-0xc5f6fe56.md) |
 | 165.63 | 23 | flr | selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/flr-0x03d29006.md](earners/flr-0x03d29006.md) |
 | 165.32 | 26 | robinhood | selector 0xa4000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0xeda04c95.md](earners/robinhood-0xeda04c95.md) |
 | 165.28 | 6 | ethereum | selector 0xf06a07a0（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb9ed955f.md](earners/ethereum-0xb9ed955f.md) |
@@ -1861,14 +1934,12 @@
 | 163.764 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-16 | [earners/polygon-0x368f3b5f.md](earners/polygon-0x368f3b5f.md) |
 | 163.39 | 27 | bsc | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x2509724d.md](earners/bsc-0x2509724d.md) |
 | 163.3 | 34 | ethereum | selector 0x708909ad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x1c987671.md](earners/ethereum-0x1c987671.md) |
-| 163.18 | 50 | scroll | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/scroll-0xc5f6fe56.md](earners/scroll-0xc5f6fe56.md) |
 | 162.914 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xcfbfda44.md](earners/bsc-0xcfbfda44.md) |
 | 162.846 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x8d6ca0ed.md](earners/avalanche-0x8d6ca0ed.md) |
 | 162.82 | 9 | arbitrum | selector 0x38fdeed7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/arbitrum-0x9cb6cbce.md](earners/arbitrum-0x9cb6cbce.md) |
 | 162.2 | 4 | ethereum | selector 0xb858183f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0xfd11f640.md](earners/ethereum-0xfd11f640.md) |
 | 162.1 | 18 | bsc | selector 0x17ee14d7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x7c2212f3.md](earners/bsc-0x7c2212f3.md) |
 | 162.05 | 15 | bsc | selector 0x00071e84（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x9e06a485.md](earners/bsc-0x9e06a485.md) |
-| 162.02 | 44 | polygon | selector 0x74eabc3f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/polygon-0x0f7e22de.md](earners/polygon-0x0f7e22de.md) |
 | 161.86 | 9 | robinhood | selector 0x0c000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x5b62c5db.md](earners/robinhood-0x5b62c5db.md) |
 | 161.565 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/base-0x106be0e3.md](earners/base-0x106be0e3.md) |
 | 161.06 | 20 | ethereum | selector 0x48c89491（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x00030021.md](earners/ethereum-0x00030021.md) |
@@ -1878,6 +1949,7 @@
 | 159.61 | 8 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x38e07e0d.md](earners/ethereum-0x38e07e0d.md) |
 | 159.49 | 6 | bsc | selector 0xf4aece9b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x6c536d7f.md](earners/bsc-0x6c536d7f.md) |
 | 159.42 | 7 | ethereum | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x512685a4.md](earners/ethereum-0x512685a4.md) |
+| 159.326 | 2160 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xae797ca9.md](earners/polygon-0xae797ca9.md) |
 | 159.17 | 14 | bsc | selector 0x00011e84（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xe99f69df.md](earners/bsc-0xe99f69df.md) |
 | 158.83 | 2 | bsc | selector 0x2f9dc9ab（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x70c39144.md](earners/bsc-0x70c39144.md) |
 | 158.48 | 3 | ethereum | selector 0xd808d889（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x05ae7ed3.md](earners/ethereum-0x05ae7ed3.md) |
@@ -1890,7 +1962,6 @@
 | 156.18 | 9 | base | selector 0x0652372b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xa5d793eb.md](earners/base-0xa5d793eb.md) |
 | 156.12 | 5 | bsc | selector 0xeb45ea16（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/bsc-0xf6ce8730.md](earners/bsc-0xf6ce8730.md) |
 | 155.94 | 5 | robinhood | selector 0x0c000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x1dbc2625.md](earners/robinhood-0x1dbc2625.md) |
-| 155.82 | 11 | ethereum | selector 0x810c705b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0x41b45898.md](earners/ethereum-0x41b45898.md) |
 | 155.06 | 2 | avalanche | selector 0x8b04f947（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0x3afb440c.md](earners/avalanche-0x3afb440c.md) |
 | 154.75 | 22 | bsc | selector 0x00083d09（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5d0e7503.md](earners/bsc-0x5d0e7503.md) |
 | 154.68 | 44 | linea | selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/linea-0xc5f6fe56.md](earners/linea-0xc5f6fe56.md) |
@@ -1903,7 +1974,6 @@
 | 152.84 | 5 | hyperevm | selector 0x7b6ec27f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/hyperevm-0x195fc1b9.md](earners/hyperevm-0x195fc1b9.md) |
 | 151.79 | 2 | linea | selector 0x5f575529（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/linea-0x7f205ac7.md](earners/linea-0x7f205ac7.md) |
 | 151.62 | 26 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0xaa1c934e.md](earners/robinhood-0xaa1c934e.md) |
-| 151.59 | 4 | base | selector 0xc8d50dba（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7fbf8f76.md](earners/base-0x7fbf8f76.md) |
 | 151.56 | 4 | ethereum | selector 0x2213bc0b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/ethereum-0xdb6714cc.md](earners/ethereum-0xdb6714cc.md) |
 | 151.33 | 5 | robinhood | selector 0x0c000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0xded9b49b.md](earners/robinhood-0xded9b49b.md) |
 | 150.85 | 27 | robinhood | selector 0xa4000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x814de89e.md](earners/robinhood-0x814de89e.md) |
@@ -1927,7 +1997,6 @@
 | 147.36 | 2 | bsc | selector 0x7c435278（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x569d6e1c.md](earners/bsc-0x569d6e1c.md) |
 | 147.28 | 25 | robinhood | selector 0x865f5093（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0xa769ee1e.md](earners/robinhood-0xa769ee1e.md) |
 | 147.11 | 22 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x0095b524.md](earners/robinhood-0x0095b524.md) |
-| 146.91 | 16 | bsc | selector 0x00043d09（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xc99bca8e.md](earners/bsc-0xc99bca8e.md) |
 | 146.79 | 24 | robinhood | selector 0x42377c20（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/robinhood-0x00ecb2d9.md](earners/robinhood-0x00ecb2d9.md) |
 | 146.76 | 4 | ethereum | selector 0xf2c42696（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x8363e6b9.md](earners/ethereum-0x8363e6b9.md) |
 | 146.66 | 5 | bsc | selector 0x38fdeed7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/bsc-0x2a4f9ab0.md](earners/bsc-0x2a4f9ab0.md) |
@@ -1945,7 +2014,6 @@
 | 143.52 | 19 | ethereum | selector 0x3f0bde25（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xbbc2e8d0.md](earners/ethereum-0xbbc2e8d0.md) |
 | 143.43 | 24 | bsc | selector 0x00091e84（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0x5b03db74.md](earners/bsc-0x5b03db74.md) |
 | 143.1 | 19 | robinhood | selector 0xa4000000（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/robinhood-0x3411c206.md](earners/robinhood-0x3411c206.md) |
-| 142.96 | 28 | arbitrum | selector 0x669dc5b6（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/arbitrum-0x7c0f9a88.md](earners/arbitrum-0x7c0f9a88.md) |
 | 142.334 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-19 | [earners/polygon-0xf989572d.md](earners/polygon-0xf989572d.md) |
 | 141.99 | 2 | monad | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/monad-0x4a194ec8.md](earners/monad-0x4a194ec8.md) |
 | 141.98 | 11 | base | selector 0xe47553ce（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x7377965f.md](earners/base-0x7377965f.md) |
@@ -1961,7 +2029,6 @@
 | 140.72 | 107 | xdc | selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/xdc-0xc93bcc9b.md](earners/xdc-0xc93bcc9b.md) |
 | 140.379 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-16 | [earners/polygon-0xa7651006.md](earners/polygon-0xa7651006.md) |
 | 139.95 | 2 | unichain | selector 0x5023b4df（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/unichain-0xbd345f35.md](earners/unichain-0xbd345f35.md) |
-| 139.92 | 2 | base | selector 0x1c00002e（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x25e5824c.md](earners/base-0x25e5824c.md) |
 | 139.74 | 2 | base | selector 0x6d79630b（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0xef5d0c66.md](earners/base-0xef5d0c66.md) |
 | 139.234 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa774e10e.md](earners/bsc-0xa774e10e.md) |
 | 139.14 | 4 | flr | selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/flr-0xe8e8da38.md](earners/flr-0xe8e8da38.md) |
@@ -2009,7 +2076,6 @@
 | 130.37 | 14 | arbitrum | selector 0x000000e7（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/arbitrum-0xca372e59.md](earners/arbitrum-0xca372e59.md) |
 | 130.101 | 261 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-20 | [earners/avalanche-0x3e2c189b.md](earners/avalanche-0x3e2c189b.md) |
 | 129.841 | 1 | linea | multi-hop DEX swap（Swap ログ 4 件の tx）。利益＝t… | 2026-12-20 | [earners/linea-0xd6f2d8fc.md](earners/linea-0xd6f2d8fc.md) |
-| 129.21 | 4 | base | selector 0x18000014（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/base-0x6821df52.md](earners/base-0x6821df52.md) |
 | 129.17 | 6 | avalanche | selector 0x91e8fa5f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/avalanche-0xb1319738.md](earners/avalanche-0xb1319738.md) |
 | 128.92 | 39 | bsc | selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-20 | [earners/bsc-0xdde06e9c.md](earners/bsc-0xdde06e9c.md) |
 | 128.25 | 1 | ethereum | selector 0x23b370bb（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-19 | [earners/ethereum-0x9e2f1b23.md](earners/ethereum-0x9e2f1b23.md) |
@@ -2169,12 +2235,14 @@
 | 65.7674 | 3 | sonic | swap(selector 0xe21fd0e9)（呼び出し先 0x6131b5… | 2026-12-14 | [earners/sonic-0x1da29ca4.md](earners/sonic-0x1da29ca4.md) |
 | 64.8187 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-16 | [earners/ethereum-0x17f50000.md](earners/ethereum-0x17f50000.md) |
 | 64.4246 | 1 | arbitrum | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-16 | [earners/arbitrum-0xa680ba7f.md](earners/arbitrum-0xa680ba7f.md) |
+| 63.2168 | 1 | bsc | 同一 tx で複数プールを跨ぐ Uniswap v3 型スワップ。tx 前後の … | 2026-12-20 | [earners/bsc-0x1406d7be.md](earners/bsc-0x1406d7be.md) |
 | 62.7639 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/ethereum-0x5e3d9311.md](earners/ethereum-0x5e3d9311.md) |
 | 62.4478 | 3 | filecoin | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/filecoin-0xae75b438.md](earners/filecoin-0xae75b438.md) |
 | 62.3312 | 27 | sonic | bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC… | 2026-12-14 | [earners/sonic-0x6abc9355.md](earners/sonic-0x6abc9355.md) |
 | 62.2989 | 2160 | polygon | selector 0xd9f0f7f5（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xd88f97c9.md](earners/polygon-0xd88f97c9.md) |
 | 61.75 | 2 | ethereum | selector 0xc9ce5e4f（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xbe9306dd.md](earners/ethereum-0xbe9306dd.md) |
 | 61.66 | 32 | bsc | selector 0x50e003be（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0x0a7832d7.md](earners/bsc-0x0a7832d7.md) |
+| 61.6234 | 2 | linea | DEX swap（Swap ログ複数）を同一 tx で実行。利益＝USDC/US… | 2026-12-20 | [earners/linea-0xffffc97b.md](earners/linea-0xffffc97b.md) |
 | 61.3425 | 301 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xf1332402.md](earners/avalanche-0xf1332402.md) |
 | 61.2552 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf687af47.md](earners/bsc-0xf687af47.md) |
 | 60.1315 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/polygon-0x28065981.md](earners/polygon-0x28065981.md) |
@@ -2195,6 +2263,7 @@
 | 51.9681 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xff25cbf2.md](earners/bsc-0xff25cbf2.md) |
 | 51.5959 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 2.0 件の tx）… | 2026-12-16 | [earners/ethereum-0x8f58efd6.md](earners/ethereum-0x8f58efd6.md) |
 | 51.4882 | 2965 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-20 | [earners/optimism-0xb359dc03.md](earners/optimism-0xb359dc03.md) |
+| 51.1769 | 1440 | polygon | selector 0xd286f3cf（router 0x25a4b842cb2… | 2026-12-20 | [earners/polygon-0xa4826af9.md](earners/polygon-0xa4826af9.md) |
 | 51.1631 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xaee4b193.md](earners/avalanche-0xaee4b193.md) |
 | 50.0751 | 3 | soneium | multi-hop DEX swap（Swap ログ 2 件の tx）。利益＝t… | 2026-12-14 | [earners/soneium-0xc50e9912.md](earners/soneium-0xc50e9912.md) |
 | 49.7769 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/base-0xb91a9ed4.md](earners/base-0xb91a9ed4.md) |
@@ -2232,13 +2301,14 @@
 | 40.99 | 1 | ethereum | selector 0x99e1d016（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xba618977.md](earners/ethereum-0xba618977.md) |
 | 40.94 | 30 | bsc | selector 0xc46bb5f8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0xe65edc9a.md](earners/bsc-0xe65edc9a.md) |
 | 40.55 | 11 | ethereum | selector 0x993d3591（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb8002c2d.md](earners/ethereum-0xb8002c2d.md) |
+| 40.2975 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-20 | [earners/polygon-0xb6ff6531.md](earners/polygon-0xb6ff6531.md) |
 | 40.0129 | 1 | manta | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-19 | [earners/manta-0x3028b250.md](earners/manta-0x3028b250.md) |
+| 39.6158 | 6 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x05208eb9.md](earners/ethereum-0x05208eb9.md) |
 | 39.1105 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/base-0x7c9dadd6.md](earners/base-0x7c9dadd6.md) |
 | 39.0496 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/anubi-0x04832ec0.md](earners/anubi-0x04832ec0.md) |
 | 38.9397 | 1 | avalanche | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-15 | [earners/avalanche-0x501fc87d.md](earners/avalanche-0x501fc87d.md) |
 | 38.7885 | 290 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0xf5f3ef37.md](earners/avalanche-0xf5f3ef37.md) |
 | 38.61 | 2 | ethereum | selector 0x01420501（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x9af95a50.md](earners/ethereum-0x9af95a50.md) |
-| 38.4604 | 5 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x05208eb9.md](earners/ethereum-0x05208eb9.md) |
 | 38.3144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x596b7e43.md](earners/bsc-0x596b7e43.md) |
 | 38.3114 | 1 | ethereum | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/ethereum-0x3bf118ad.md](earners/ethereum-0x3bf118ad.md) |
 | 37.5451 | 1 | hyperevm | Aave 互換プールの liquidationCall（LiquidationC… | 2026-12-16 | [earners/hyperevm-0xdff9d214.md](earners/hyperevm-0xdff9d214.md) |
@@ -2253,6 +2323,7 @@
 | 34.3865 | 434 | mantle | bridged-asset thin-pool swap（0x0 mint のブ… | 2026-12-15 | [earners/mantle-0x9394b8d3.md](earners/mantle-0x9394b8d3.md) |
 | 34.34 | 21 | bsc | selector 0xc46bb5f8（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0xdf682f80.md](earners/bsc-0xdf682f80.md) |
 | 34.2628 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x440b12f1.md](earners/bsc-0x440b12f1.md) |
+| 34.2551 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x1c37aca7.md](earners/ethereum-0x1c37aca7.md) |
 | 34.0678 | 42 | sonic | executor two-sided net: wS/USDC.e Transf… | 2026-12-15 | [earners/sonic-0x76aaff20.md](earners/sonic-0x76aaff20.md) |
 | 33.6039 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/base-0x661cd6ee.md](earners/base-0x661cd6ee.md) |
 | 33.2936 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0x672061b7.md](earners/ethereum-0x672061b7.md) |
@@ -2335,6 +2406,7 @@
 | 20.67 | 1 | ethereum | selector 0x99999999（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x84e03f3b.md](earners/ethereum-0x84e03f3b.md) |
 | 20.6597 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-18 | [earners/pulsechain-0xa287bdd7.md](earners/pulsechain-0xa287bdd7.md) |
 | 20.6366 | 1 | optimism | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-17 | [earners/optimism-0xa7d9ce2e.md](earners/optimism-0xa7d9ce2e.md) |
+| 20.3606 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0xeff6cb8b.md](earners/ethereum-0xeff6cb8b.md) |
 | 20.2136 | 464 | linea | swap/arb 系 tx の呼び出し先トークン正味増減（receipt の T… | 2026-12-15 | [earners/linea-0xe61d25a0.md](earners/linea-0xe61d25a0.md) |
 | 19.996 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/polygon-0xe105e13f.md](earners/polygon-0xe105e13f.md) |
 | 19.94 | 5 | ethereum | selector 0x92928cad（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0xb3606574.md](earners/ethereum-0xb3606574.md) |
@@ -2359,6 +2431,7 @@
 | 18.2737 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0xa245f2b9.md](earners/ethereum-0xa245f2b9.md) |
 | 18.2554 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xbb9e3400.md](earners/bsc-0xbb9e3400.md) |
 | 18.24 | 16 | ethereum | selector 0x9cf89504（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x0689ab0f.md](earners/ethereum-0x0689ab0f.md) |
+| 18.237 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0xa2e9b98f.md](earners/ethereum-0xa2e9b98f.md) |
 | 18.2193 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 4.0 件の tx）… | 2026-12-16 | [earners/ethereum-0xb39ab101.md](earners/ethereum-0xb39ab101.md) |
 | 18.08 | 5 | polygon | selector 0xd286f3cf（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-14 | [earners/polygon-0xf784186e.md](earners/polygon-0xf784186e.md) |
 | 18.0515 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x50da46d8.md](earners/bsc-0x50da46d8.md) |
@@ -2394,20 +2467,18 @@
 | 14.9379 | 1 | pulsechain | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/pulsechain-0x12f9f1ff.md](earners/pulsechain-0x12f9f1ff.md) |
 | 14.8601 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4e3269bb.md](earners/bsc-0x4e3269bb.md) |
 | 14.38 | 5 | xdc | selector 0x841486d5（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/xdc-0x67be538e.md](earners/xdc-0x67be538e.md) |
-| 14.17 | 6 | base | selector 0xc0dbbb62（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x05908ff0.md](earners/base-0x05908ff0.md) |
 | 14.1674 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xf4efc353.md](earners/bsc-0xf4efc353.md) |
 | 14.0538 | 163 | sonic | swap(selector 0xa026383e) を 0x5543c617… … | 2026-12-20 | [earners/sonic-0xb3c506d6.md](earners/sonic-0xb3c506d6.md) |
 | 14.03 | 1 | base | selector 0xe9ae5c53（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x36ea4ed6.md](earners/base-0x36ea4ed6.md) |
+| 13.9631 | 5 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x45a490cc.md](earners/ethereum-0x45a490cc.md) |
 | 13.8718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xa10a610b.md](earners/bsc-0xa10a610b.md) |
 | 13.8256 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0x6acaf7b4.md](earners/avalanche-0x6acaf7b4.md) |
 | 13.8144 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x0da8687b.md](earners/bsc-0x0da8687b.md) |
 | 13.72 | 2 | ethereum | selector 0xd78fd74d（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/ethereum-0x65bc3402.md](earners/ethereum-0x65bc3402.md) |
 | 13.7009 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0xfbc12aec.md](earners/avalanche-0xfbc12aec.md) |
-| 13.6347 | 85 | sonic | executor two-sided net: wS/USDC.e Transf… | 2026-12-20 | [earners/sonic-0x63b7028a.md](earners/sonic-0x63b7028a.md) |
 | 13.5983 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x6c971c4b.md](earners/bsc-0x6c971c4b.md) |
 | 13.5874 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xe65f354c.md](earners/bsc-0xe65f354c.md) |
 | 13.5152 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x4337c7ab.md](earners/bsc-0x4337c7ab.md) |
-| 13.4592 | 4 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x45a490cc.md](earners/ethereum-0x45a490cc.md) |
 | 13.4583 | 1 | linea | multi-hop DEX swap（Swap ログ 3 件の tx）。利益＝t… | 2026-12-19 | [earners/linea-0x7ee8b1c4.md](earners/linea-0x7ee8b1c4.md) |
 | 13.2721 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/bsc-0x6db23ffa.md](earners/bsc-0x6db23ffa.md) |
 | 13.267 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xcae60766.md](earners/bsc-0xcae60766.md) |
@@ -2545,7 +2616,6 @@
 | 6.118 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x1a2f2deb.md](earners/bsc-0x1a2f2deb.md) |
 | 6.1077 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/anubi-0xce919fdd.md](earners/anubi-0xce919fdd.md) |
 | 6.0954 | 1 | polygon | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/polygon-0x5c9bb7a4.md](earners/polygon-0x5c9bb7a4.md) |
-| 6.092 | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0xeff6cb8b.md](earners/ethereum-0xeff6cb8b.md) |
 | 6.0374 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8baca50e.md](earners/bsc-0x8baca50e.md) |
 | 6.0283 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x28b98458.md](earners/bsc-0x28b98458.md) |
 | 6.0211 | 8 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-19 | [earners/ethereum-0x0b1cd166.md](earners/ethereum-0x0b1cd166.md) |
@@ -2767,6 +2837,7 @@
 | 1.2156 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x43cbba48.md](earners/bsc-0x43cbba48.md) |
 | 1.1965 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/anubi-0x95c36d48.md](earners/anubi-0x95c36d48.md) |
 | 1.1931 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xdff3c85c.md](earners/bsc-0xdff3c85c.md) |
+| 1.1911 | 1 | polygon | Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、t… | 2026-12-20 | [earners/polygon-0xb5a48509.md](earners/polygon-0xb5a48509.md) |
 | 1.1902 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0x677068fc.md](earners/celo-0x677068fc.md) |
 | 1.1857 | 1 | linea | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/linea-0x04bc3d6c.md](earners/linea-0x04bc3d6c.md) |
 | 1.185 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xffa2851c.md](earners/bsc-0xffa2851c.md) |
@@ -2786,7 +2857,6 @@
 | 1.0999 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5460ecf0.md](earners/bsc-0x5460ecf0.md) |
 | 1.0909 | 1 | hyperliquid | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/hyperliquid-0x000babe4.md](earners/hyperliquid-0x000babe4.md) |
 | 1.0816 | 96 | scroll | Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlam… | 2026-12-15 | [earners/scroll-0xf22646d6.md](earners/scroll-0xf22646d6.md) |
-| 1.08 | 2 | bsc | selector 0x500bd435（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/bsc-0xf54c1e36.md](earners/bsc-0xf54c1e36.md) |
 | 1.0568 | 288 | celo | thin-pool-backrun: pool 0xf55791afbb35ad… | 2026-12-15 | [earners/celo-0x92db1604.md](earners/celo-0x92db1604.md) |
 | 1.0541 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/bsc-0x9452e56e.md](earners/bsc-0x9452e56e.md) |
 | 1.0468 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x604937c8.md](earners/bsc-0x604937c8.md) |
@@ -2898,6 +2968,7 @@
 | 0.4201 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/anubi-0xab2e73f7.md](earners/anubi-0xab2e73f7.md) |
 | 0.4155 | 1 | anubi | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/anubi-0x0653af19.md](earners/anubi-0x0653af19.md) |
 | 0.41 | 1 | hemi | selector 0x3f0bde25（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/hemi-0x93b3e950.md](earners/hemi-0x93b3e950.md) |
+| 0.4085 | 86 | sonic | executor two-sided net: wS/USDC.e Transf… | 2026-12-20 | [earners/sonic-0x86de987c.md](earners/sonic-0x86de987c.md) |
 | 0.4076 | 1 | avalanche | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-19 | [earners/avalanche-0x356a0c1a.md](earners/avalanche-0x356a0c1a.md) |
 | 0.4041 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xe290ece8.md](earners/bsc-0xe290ece8.md) |
 | 0.404 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-15 | [earners/polygon-0xc2bc5084.md](earners/polygon-0xc2bc5084.md) |
@@ -2952,6 +3023,7 @@
 | 0.2643 | 1 | base | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-20 | [earners/base-0x582460b0.md](earners/base-0x582460b0.md) |
 | 0.262077 | 1 | ethereum | multi-hop DEX swap（Swap ログ 平均 5.0 件の tx）… | 2026-12-20 | [earners/ethereum-0xb4ef300b.md](earners/ethereum-0xb4ef300b.md) |
 | 0.2604 | 1 | polygon | swap/arb 系 tx の送信者トークン正味増減（receipt の Tra… | 2026-12-14 | [earners/polygon-0xee105788.md](earners/polygon-0xee105788.md) |
+| 0.260082 | 1 | base | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-20 | [earners/base-0x012b02c8.md](earners/base-0x012b02c8.md) |
 | 0.2577 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-19 | [earners/bsc-0xc2b15f7e.md](earners/bsc-0xc2b15f7e.md) |
 | 0.2522 | 3 | bsc | 同一 tx で複数プールを跨ぐ Uniswap v3 型スワップ。tx 前後の … | 2026-12-19 | [earners/bsc-0x9999b0cd.md](earners/bsc-0x9999b0cd.md) |
 | 0.25 | 1 | base | selector 0xecd08bc4（全取引の流し見で検出）（呼び出し先 0x… | 2026-12-18 | [earners/base-0x520c79dd.md](earners/base-0x520c79dd.md) |
@@ -3056,7 +3128,6 @@
 | 0.0766 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0xb21e8ec8.md](earners/polygon-0xb21e8ec8.md) |
 | 0.0759 | 576 | optimism | Swap tx の呼び出し先トークン正味増減（receipt の Transfe… | 2026-12-20 | [earners/optimism-0xabceebcc.md](earners/optimism-0xabceebcc.md) |
 | 0.0756 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0xc6f10103.md](earners/polygon-0xc6f10103.md) |
-| 0.0736 | 23 | mantle | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-20 | [earners/mantle-0x9208b0db.md](earners/mantle-0x9208b0db.md) |
 | 0.0727 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0xfa981d6a.md](earners/polygon-0xfa981d6a.md) |
 | 0.0722 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf93bb2cd.md](earners/bsc-0xf93bb2cd.md) |
 | 0.0692 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd48c5aef.md](earners/bsc-0xd48c5aef.md) |
@@ -3089,7 +3160,6 @@
 | 0.0492 | 2 | optimism | 同一 tx で 5 回以上 WETH/USDC を移し、tx 前後の WETH+… | 2026-12-16 | [earners/optimism-0x0b0a950e.md](earners/optimism-0x0b0a950e.md) |
 | 0.0482 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xd0d6b863.md](earners/bsc-0xd0d6b863.md) |
 | 0.0474 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-20 | [earners/bsc-0x2e557d4b.md](earners/bsc-0x2e557d4b.md) |
-| 0.0471 | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-15 | [earners/ethereum-0x1c37aca7.md](earners/ethereum-0x1c37aca7.md) |
 | 0.0467 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x8cfbe4c8.md](earners/bsc-0x8cfbe4c8.md) |
 | 0.046266 | 1 | arbitrum | DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・… | 2026-12-18 | [earners/arbitrum-0x8808c5e5.md](earners/arbitrum-0x8808c5e5.md) |
 | 0.045 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-14 | [earners/polygon-0xe2235376.md](earners/polygon-0xe2235376.md) |
@@ -3143,6 +3213,7 @@
 | 0.0208 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/bsc-0x1d2c6c2e.md](earners/bsc-0x1d2c6c2e.md) |
 | 0.0199 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-19 | [earners/bsc-0x329ca263.md](earners/bsc-0x329ca263.md) |
 | 0.0199 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/polygon-0x766bb035.md](earners/polygon-0x766bb035.md) |
+| 0.0194 | 1 | mantle | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-20 | [earners/mantle-0x9208b0db.md](earners/mantle-0x9208b0db.md) |
 | 0.0192 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0x587ed164.md](earners/polygon-0x587ed164.md) |
 | 0.018 | 3 | polygon | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-15 | [earners/polygon-0xfef4b0f8.md](earners/polygon-0xfef4b0f8.md) |
 | 0.0179 | 1 | polygon | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-20 | [earners/polygon-0x04d9634d.md](earners/polygon-0x04d9634d.md) |
@@ -3229,7 +3300,6 @@
 | 0.0024 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-20 | [earners/gnosis-0x000d114a.md](earners/gnosis-0x000d114a.md) |
 | 0.0022 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x771ed2fd.md](earners/bsc-0x771ed2fd.md) |
 | 0.0022 | 2 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-15 | [earners/optimism-0xf62b10b2.md](earners/optimism-0xf62b10b2.md) |
-| 0.0022 | 4 | sonic | swap(selector 0xdb3e2198)（呼び出し先 0x9282a6… | 2026-12-20 | [earners/sonic-0x86de987c.md](earners/sonic-0x86de987c.md) |
 | 0.002 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x3a139a92.md](earners/bsc-0x3a139a92.md) |
 | 0.0019 | 1 | ethereum | Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、l… | 2026-12-19 | [earners/ethereum-0x00acd500.md](earners/ethereum-0x00acd500.md) |
 | 0.0018 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xfeed0014.md](earners/bsc-0xfeed0014.md) |
@@ -3255,13 +3325,12 @@
 | 0.0004 | 1 | optimism | cross-venue-split 型の候補: Swap tx の送信者トークン… | 2026-12-15 | [earners/optimism-0xb69645a1.md](earners/optimism-0xb69645a1.md) |
 | 0.0003 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xb904a990.md](earners/bsc-0xb904a990.md) |
 | 0.0003 | 1 | doma | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/doma-0x108c6c64.md](earners/doma-0x108c6c64.md) |
-| 0.0003 | 1 | metis | Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×… | 2026-12-20 | [earners/metis-0x4c997e3f.md](earners/metis-0x4c997e3f.md) |
+| 0.0003 | 1 | metis | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-20 | [earners/metis-0x4c997e3f.md](earners/metis-0x4c997e3f.md) |
 | 0.0003 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0x6424865d.md](earners/polygon-0x6424865d.md) |
 | 0.000211 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x1faec72a.md](earners/optimism-0x1faec72a.md) |
 | 0.0002 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-19 | [earners/gnosis-0xd739c9ad.md](earners/gnosis-0xd739c9ad.md) |
 | 0.000145 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-19 | [earners/optimism-0x0afd3125.md](earners/optimism-0x0afd3125.md) |
 | 0.0001 | 1 | bsc | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-15 | [earners/bsc-0x09f57c52.md](earners/bsc-0x09f57c52.md) |
-| 0.0001 | 1 | gnosis | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-20 | [earners/gnosis-0xb8404f25.md](earners/gnosis-0xb8404f25.md) |
 | 0.0001 | 4 | optimism | bridged-asset thin-pool swap（V2/V3 Swap … | 2026-12-20 | [earners/optimism-0x4bd35545.md](earners/optimism-0x4bd35545.md) |
 | 4.7e-05 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-15 | [earners/optimism-0x46f4aebd.md](earners/optimism-0x46f4aebd.md) |
 | 2.4e-05 | 1 | optimism | thin-pool backrun: 同一ブロック内で同じプールに反対方向の S… | 2026-12-20 | [earners/optimism-0xa79c12bc.md](earners/optimism-0xa79c12bc.md) |
@@ -3392,6 +3461,7 @@
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-19 | [earners/base-0x045229a3.md](earners/base-0x045229a3.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-19 | [earners/base-0x0484a5f0.md](earners/base-0x0484a5f0.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x04bf493b.md](earners/base-0x04bf493b.md) |
+| 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x0873e70a.md](earners/base-0x0873e70a.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x08f9d9ed.md](earners/base-0x08f9d9ed.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x094b9da6.md](earners/base-0x094b9da6.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x09f6c832.md](earners/base-0x09f6c832.md) |
@@ -3457,6 +3527,7 @@
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-14 | [earners/base-0x4f4da830.md](earners/base-0x4f4da830.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x4f6a625c.md](earners/base-0x4f6a625c.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x501ef174.md](earners/base-0x501ef174.md) |
+| 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x50470af2.md](earners/base-0x50470af2.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x50f419d7.md](earners/base-0x50f419d7.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x51a8532e.md](earners/base-0x51a8532e.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x527b39eb.md](earners/base-0x527b39eb.md) |
@@ -3464,6 +3535,7 @@
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x54de6d9f.md](earners/base-0x54de6d9f.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x54e2acab.md](earners/base-0x54e2acab.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x57200040.md](earners/base-0x57200040.md) |
+| 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x58cfb6ee.md](earners/base-0x58cfb6ee.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x59d08820.md](earners/base-0x59d08820.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x59e7c9d3.md](earners/base-0x59e7c9d3.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x5b2d5b25.md](earners/base-0x5b2d5b25.md) |
@@ -3485,6 +3557,7 @@
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x6dfcac55.md](earners/base-0x6dfcac55.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-14 | [earners/base-0x6f36c313.md](earners/base-0x6f36c313.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x72b3f3e5.md](earners/base-0x72b3f3e5.md) |
+| 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x73f4970a.md](earners/base-0x73f4970a.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x7414b359.md](earners/base-0x7414b359.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x744d6e01.md](earners/base-0x744d6e01.md) |
 | 0 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-20 | [earners/base-0x763bf977.md](earners/base-0x763bf977.md) |
@@ -3504,7 +3577,7 @@
 | 0 | 1 | base | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-20 | [earners/base-0x8adbbe4d.md](earners/base-0x8adbbe4d.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x8b29dfec.md](earners/base-0x8b29dfec.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x8cf296ea.md](earners/base-0x8cf296ea.md) |
-| 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-19 | [earners/base-0x8d47ba07.md](earners/base-0x8d47ba07.md) |
+| 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0x8d47ba07.md](earners/base-0x8d47ba07.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x8ee8b20e.md](earners/base-0x8ee8b20e.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0x8f3b1485.md](earners/base-0x8f3b1485.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0x8f47a238.md](earners/base-0x8f47a238.md) |
@@ -3554,6 +3627,7 @@
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xd0ca2e8c.md](earners/base-0xd0ca2e8c.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0xd2235f9d.md](earners/base-0xd2235f9d.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xd384e0fa.md](earners/base-0xd384e0fa.md) |
+| 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0xd3b3121c.md](earners/base-0xd3b3121c.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xd739d18e.md](earners/base-0xd739d18e.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0xd775863c.md](earners/base-0xd775863c.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-20 | [earners/base-0xd8aed773.md](earners/base-0xd8aed773.md) |
@@ -3573,6 +3647,7 @@
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0xec5b2b40.md](earners/base-0xec5b2b40.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xecdb68c5.md](earners/base-0xecdb68c5.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-15 | [earners/base-0xedf0e2ac.md](earners/base-0xedf0e2ac.md) |
+| 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-20 | [earners/base-0xf09875d7.md](earners/base-0xf09875d7.md) |
 | 0 | 0 | base | thin-pool backrun: 同一ブロック・同一プールで最初の Swap… | 2026-12-20 | [earners/base-0xf099f4a2.md](earners/base-0xf099f4a2.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-19 | [earners/base-0xf2000f06.md](earners/base-0xf2000f06.md) |
 | 0 | 0 | base | ERC-4337 handleOps（バンドラー報酬 actualGasCost… | 2026-12-15 | [earners/base-0xf239bbbb.md](earners/base-0xf239bbbb.md) |
@@ -3812,6 +3887,7 @@
 | 0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/gnosis-0x8ee64c6d.md](earners/gnosis-0x8ee64c6d.md) |
 | 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/gnosis-0x9844017c.md](earners/gnosis-0x9844017c.md) |
 | -0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-14 | [earners/gnosis-0xab459b64.md](earners/gnosis-0xab459b64.md) |
+| 0 | 1 | gnosis | Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益… | 2026-12-20 | [earners/gnosis-0xb8404f25.md](earners/gnosis-0xb8404f25.md) |
 | -0 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-14 | [earners/gnosis-0xbce31f3d.md](earners/gnosis-0xbce31f3d.md) |
 | 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/gnosis-0xbd9e8353.md](earners/gnosis-0xbd9e8353.md) |
 | 0 | 1 | gnosis | Swap/LiquidationCall の receipt 観測（トークン純増… | 2026-12-14 | [earners/gnosis-0xcca235c3.md](earners/gnosis-0xcca235c3.md) |
@@ -4321,6 +4397,7 @@
 | -0.0038 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5bb03182.md](earners/bsc-0x5bb03182.md) |
 | -0.0038 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x976de39f.md](earners/bsc-0x976de39f.md) |
 | -0.0039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x88737899.md](earners/bsc-0x88737899.md) |
+| -0.0039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-20 | [earners/bsc-0xaadc8094.md](earners/bsc-0xaadc8094.md) |
 | -0.0039 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbc5277f1.md](earners/bsc-0xbc5277f1.md) |
 | -0.004 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x8e77d4aa.md](earners/bsc-0x8e77d4aa.md) |
 | -0.004 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0x90d7cc9c.md](earners/polygon-0x90d7cc9c.md) |
@@ -4359,7 +4436,9 @@
 | -0.0073 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xef09d6c5.md](earners/bsc-0xef09d6c5.md) |
 | -0.0074 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-20 | [earners/bsc-0x50b5c36e.md](earners/bsc-0x50b5c36e.md) |
 | -0.0076 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-14 | [earners/polygon-0x355494eb.md](earners/polygon-0x355494eb.md) |
+| -0.0076 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-20 | [earners/polygon-0x8289ca6b.md](earners/polygon-0x8289ca6b.md) |
 | -0.0077 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0x356182ae.md](earners/polygon-0x356182ae.md) |
+| -0.0077 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-20 | [earners/polygon-0x544ade00.md](earners/polygon-0x544ade00.md) |
 | -0.0078 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xa283bbec.md](earners/bsc-0xa283bbec.md) |
 | -0.0079 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-14 | [earners/polygon-0x02403a29.md](earners/polygon-0x02403a29.md) |
 | -0.008 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x69d9da5e.md](earners/bsc-0x69d9da5e.md) |
@@ -4491,6 +4570,7 @@
 | -0.0346 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x162db7e5.md](earners/bsc-0x162db7e5.md) |
 | -0.0354 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0xc1aa34c9.md](earners/polygon-0xc1aa34c9.md) |
 | -0.0363 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xa8497e13.md](earners/bsc-0xa8497e13.md) |
+| -0.0367 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-20 | [earners/polygon-0x79a52c1f.md](earners/polygon-0x79a52c1f.md) |
 | -0.0368 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x7b505e04.md](earners/bsc-0x7b505e04.md) |
 | -0.0371 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-19 | [earners/gnosis-0xa0f1adcd.md](earners/gnosis-0xa0f1adcd.md) |
 | -0.0373 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xaad289bc.md](earners/bsc-0xaad289bc.md) |
@@ -4528,6 +4608,7 @@
 | -0.0444 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-14 | [earners/polygon-0x2c2f2edd.md](earners/polygon-0x2c2f2edd.md) |
 | -0.0448 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xc93d7aea.md](earners/bsc-0xc93d7aea.md) |
 | -0.0452 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x33fc17b3.md](earners/bsc-0x33fc17b3.md) |
+| -0.0454 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-20 | [earners/bsc-0xddbccbd0.md](earners/bsc-0xddbccbd0.md) |
 | -0.0458 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x625fed3d.md](earners/bsc-0x625fed3d.md) |
 | -0.0461 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x4e865cc0.md](earners/bsc-0x4e865cc0.md) |
 | -0.0461 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x8c0db7b0.md](earners/bsc-0x8c0db7b0.md) |
@@ -4812,6 +4893,7 @@
 | -0.2165 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-14 | [earners/polygon-0x299216e6.md](earners/polygon-0x299216e6.md) |
 | -0.219 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xd0a7cca6.md](earners/bsc-0xd0a7cca6.md) |
 | -0.2193 | 2 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0xb4b919dd.md](earners/polygon-0xb4b919dd.md) |
+| -0.221 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-20 | [earners/bsc-0x37f963a1.md](earners/bsc-0x37f963a1.md) |
 | -0.2213 | 2 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0xfd42bf44.md](earners/bsc-0xfd42bf44.md) |
 | -0.2227 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-14 | [earners/bsc-0x50345f67.md](earners/bsc-0x50345f67.md) |
 | -0.224 | 2 | ethereum | Aave v3 LiquidationCall の清算者（担保別シェア scou… | 2026-12-14 | [earners/ethereum-0x3f7e751c.md](earners/ethereum-0x3f7e751c.md) |
@@ -4829,7 +4911,6 @@
 | -0.256 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0x4b4459ff.md](earners/polygon-0x4b4459ff.md) |
 | -0.2569 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-19 | [earners/bsc-0xa518c5f1.md](earners/bsc-0xa518c5f1.md) |
 | -0.2603 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xbdf90e12.md](earners/bsc-0xbdf90e12.md) |
-| -0.2642 | 1 | gnosis | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-20 | [earners/gnosis-0xc0aa8d23.md](earners/gnosis-0xc0aa8d23.md) |
 | -0.2718 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x5fa4419e.md](earners/bsc-0x5fa4419e.md) |
 | -0.274 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xf1ce11d8.md](earners/bsc-0xf1ce11d8.md) |
 | -0.277965 | 120 | avalanche | selector 0x28f1d23c（呼び出し先 0x0938b2b3b4ba… | 2026-12-15 | [earners/avalanche-0xf64b5654.md](earners/avalanche-0xf64b5654.md) |
@@ -4934,6 +5015,7 @@
 | -1.1766 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xabdbbe01.md](earners/bsc-0xabdbbe01.md) |
 | -1.1834 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0xc03410e7.md](earners/bsc-0xc03410e7.md) |
 | -1.19664 | 120 | avalanche | selector 0x7ea2f04c（呼び出し先 0x13b99fbb97d0… | 2026-12-15 | [earners/avalanche-0x25825ec1.md](earners/avalanche-0x25825ec1.md) |
+| -1.2066 | 12 | sonic | swap(selector 0xa026383e) を 0x5543c6176f… | 2026-12-20 | [earners/sonic-0x63b7028a.md](earners/sonic-0x63b7028a.md) |
 | -1.2367 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x99b6eaea.md](earners/bsc-0x99b6eaea.md) |
 | -1.2682 | 1 | linea | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/linea-0xce14ea59.md](earners/linea-0xce14ea59.md) |
 | -1.29421 | 120 | avalanche | selector 0x6fadcf72（呼び出し先 0xf4d909e4b917… | 2026-12-14 | [earners/avalanche-0x5b17db96.md](earners/avalanche-0x5b17db96.md) |
@@ -4977,12 +5059,12 @@
 | -2.4297 | 300 | polygon | selector 0x4c6946b8（呼び出し先 0xc735a00d4ece… | 2026-12-14 | [earners/polygon-0xbf42c19b.md](earners/polygon-0xbf42c19b.md) |
 | -2.60936 | 180 | avalanche | selector 0xa00597a0（呼び出し先 0x278d858f05b9… | 2026-12-14 | [earners/avalanche-0xc4e1fbe8.md](earners/avalanche-0xc4e1fbe8.md) |
 | -2.6286 | 3 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0xbffaac51.md](earners/polygon-0xbffaac51.md) |
-| -2.724 | 331 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x0bca4909.md](earners/avalanche-0x0bca4909.md) |
 | -2.93428 | 50 | bsc | Aave v3 互換の清算（LiquidationCall）を実行。利益＝rec… | 2026-12-15 | [earners/bsc-0x5284dd8f.md](earners/bsc-0x5284dd8f.md) |
 | -2.9665 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-14 | [earners/polygon-0x601597f6.md](earners/polygon-0x601597f6.md) |
 | -3.0418 | 288 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x94e4ff19.md](earners/avalanche-0x94e4ff19.md) |
 | -3.2253 | 350 | polygon | selector 0xc68d7b98（呼び出し先 0x7c57a44474dd… | 2026-12-14 | [earners/polygon-0x9ad7bcac.md](earners/polygon-0x9ad7bcac.md) |
 | -3.2871 | 350 | polygon | selector 0xc68d7b98（呼び出し先 0x7c57a44474dd… | 2026-12-14 | [earners/polygon-0x4824d7e0.md](earners/polygon-0x4824d7e0.md) |
+| -3.7059 | 251 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-20 | [earners/avalanche-0x0bca4909.md](earners/avalanche-0x0bca4909.md) |
 | -3.8075 | 400 | polygon | selector 0xc68d7b98（呼び出し先 0x7c57a44474dd… | 2026-12-14 | [earners/polygon-0xb9eac2b0.md](earners/polygon-0xb9eac2b0.md) |
 | -4.0664 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-19 | [earners/bsc-0xa274d926.md](earners/bsc-0xa274d926.md) |
 | -4.12196 | 240 | avalanche | selector 0x00000000（呼び出し先 0xfa0072d7776c… | 2026-12-14 | [earners/avalanche-0x6ac1bbb6.md](earners/avalanche-0x6ac1bbb6.md) |
@@ -5019,7 +5101,6 @@
 | -21.6146 | 287 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xbd7882ab.md](earners/avalanche-0xbd7882ab.md) |
 | -23.5804 | 96 | scroll | Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlam… | 2026-12-19 | [earners/scroll-0x9f034ddd.md](earners/scroll-0x9f034ddd.md) |
 | -23.6584 | 1 | mantle | bridged-asset lag swap（ずれプール 0xefc38c1b0… | 2026-12-15 | [earners/mantle-0xf5f3ef37.md](earners/mantle-0xf5f3ef37.md) |
-| -24.4617 | 967 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-20 | [earners/ethereum-0x2a246c8e.md](earners/ethereum-0x2a246c8e.md) |
 | -25.3165 | 466 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-19 | [earners/ethereum-0xa7842153.md](earners/ethereum-0xa7842153.md) |
 | -25.5758 | 229 | mantle | 清算(LiquidationCall)を繰り返す liquidator。利益＝担… | 2026-12-14 | [earners/mantle-0x71e0ea4c.md](earners/mantle-0x71e0ea4c.md) |
 | -28.0745 | 120 | avalanche | selector 0x23eab2c2（呼び出し先 0x191adfd51905… | 2026-12-14 | [earners/avalanche-0x5f8bf9f5.md](earners/avalanche-0x5f8bf9f5.md) |
@@ -5037,18 +5118,19 @@
 | -56.3526 | 3 | polygon | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/polygon-0xd3cec4a2.md](earners/polygon-0xd3cec4a2.md) |
 | -58.6776 | 1 | bsc | thin-pool backrun: 同一ブロック内で同じ PancakeSwa… | 2026-12-15 | [earners/bsc-0x0177fc7b.md](earners/bsc-0x0177fc7b.md) |
 | -60.4835 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xf1eaaaee.md](earners/avalanche-0xf1eaaaee.md) |
-| -89.661 | 1504 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-20 | [earners/ethereum-0x1b2e668d.md](earners/ethereum-0x1b2e668d.md) |
+| -71.8923 | 860 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-20 | [earners/ethereum-0x2a246c8e.md](earners/ethereum-0x2a246c8e.md) |
+| -84.256 | 1218 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-20 | [earners/ethereum-0x1b2e668d.md](earners/ethereum-0x1b2e668d.md) |
+| -86.6501 | 430 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-20 | [earners/ethereum-0xf3a3ab25.md](earners/ethereum-0xf3a3ab25.md) |
 | -101.805 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0x24fca185.md](earners/avalanche-0x24fca185.md) |
 | -106.815 | 1 | polygon | thin-pool backrun: 同一ブロック内の同プール反対方向 Swap… | 2026-12-15 | [earners/polygon-0xe649a923.md](earners/polygon-0xe649a923.md) |
 | -116.24 | 248 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-19 | [earners/avalanche-0xbce0c746.md](earners/avalanche-0xbce0c746.md) |
 | -130.227 | 285 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x5866152c.md](earners/avalanche-0x5866152c.md) |
-| -151.819 | 716 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-20 | [earners/ethereum-0xf3a3ab25.md](earners/ethereum-0xf3a3ab25.md) |
 | -156.332 | 305 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0xfc22ab8e.md](earners/avalanche-0xfc22ab8e.md) |
 | -163.232 | 351 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0x421e9d98.md](earners/avalanche-0x421e9d98.md) |
 | -164.655 | 298 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-15 | [earners/avalanche-0x34ce2197.md](earners/avalanche-0x34ce2197.md) |
+| -170.08 | 2758 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-20 | [earners/ethereum-0x49406f6d.md](earners/ethereum-0x49406f6d.md) |
 | -177.212 | 768 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-14 | [earners/ethereum-0x5c359348.md](earners/ethereum-0x5c359348.md) |
 | -221.298 | 120 | avalanche | selector 0x39ecce49（呼び出し先 0x53ad80091ce5… | 2026-12-14 | [earners/avalanche-0x8f2f8d85.md](earners/avalanche-0x8f2f8d85.md) |
-| -223.634 | 2687 | ethereum | CoW Settlement を解く（Trade feeAmount×実価格の合… | 2026-12-20 | [earners/ethereum-0x49406f6d.md](earners/ethereum-0x49406f6d.md) |
 | -237.104 | 360 | avalanche | selector 0xd0cee0d9（呼び出し先 0xcfbda1d4112c… | 2026-12-14 | [earners/avalanche-0x30d82cf5.md](earners/avalanche-0x30d82cf5.md) |
 | -418.625 | 311 | avalanche | thin-pool backrun: 同一ブロック内で同プールに反対方向の Sw… | 2026-12-14 | [earners/avalanche-0xe5d2d74a.md](earners/avalanche-0xe5d2d74a.md) |
 | -466.281 | 1 | mantle | block-walk: getLogs を使わずブロック内 tx の recei… | 2026-12-14 | [earners/mantle-0xd8169f09.md](earners/mantle-0xd8169f09.md) |
