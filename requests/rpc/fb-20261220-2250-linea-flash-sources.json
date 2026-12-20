@@ -1,0 +1,36 @@
+{
+ "id": "fb-20261220-2250-linea-flash-sources",
+ "by": "builder",
+ "chain": "linea",
+ "why": "Linea の Euler v2 の清算を試算するときの借り先：Morpho Blue（0xBBBB…FFCb）が Linea にあるか、Multicall3・Uniswap v3 型の工場があるかを eth_getCode で確かめる（長さだけ見る）",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xcA11bde05977b3631167028862bE2a173976CA11",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x31FAfd4889FA1269F7a13A66eE0fB458f27D72A9",
+    "latest"
+   ]
+  }
+ ]
+}
