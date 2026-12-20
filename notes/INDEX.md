@@ -2,7 +2,7 @@
 
 作成：2026-12-20 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
 - 手で書いたノート 735 件（まねない 297・保留 132・（未記入） 92・paper 待ち 56・取れない 25・plausible 21・個人の利用者 15・値段待ち 8・深掘りする 6・ほか）。
-- scout の自動記録 4591 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+- scout の自動記録 4677 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
@@ -764,31 +764,31 @@
 | 920670（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x86bf65cb.md](earners/arbitrum-0x86bf65cb.md) |
 | 832157（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0xb08c0c66.md](earners/arbitrum-0xb08c0c66.md) |
 | 823050（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xa02828a4.md](earners/arbitrum-0xa02828a4.md) |
-| 781917（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xd37591e8.md](earners/arbitrum-0xd37591e8.md) |
+| 716325（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-20 | [earners/arbitrum-0xb4de4a40.md](earners/arbitrum-0xb4de4a40.md) |
 | 706067（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x04963005.md](earners/arbitrum-0x04963005.md) |
 | 690610（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xf736be2e.md](earners/arbitrum-0xf736be2e.md) |
 | 643113（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0xaaeb8818.md](earners/arbitrum-0xaaeb8818.md) |
-| 636635（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x05b7a0d2.md](earners/arbitrum-0x05b7a0d2.md) |
+| 630467（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-19 | [earners/arbitrum-0x8309fe2e.md](earners/arbitrum-0x8309fe2e.md) |
 
 ## scout の自動記録のチェーン別件数
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1279 | 769 |
-| ethereum | 1017 | 919 |
-| base | 425 | 244 |
-| polygon | 318 | 187 |
-| arbitrum | 224 | 131 |
-| avalanche | 202 | 95 |
-| optimism | 137 | 107 |
-| gnosis | 89 | 26 |
-| robinhood | 73 | 53 |
-| sonic | 69 | 32 |
+| bsc | 1311 | 798 |
+| ethereum | 1023 | 924 |
+| base | 440 | 254 |
+| polygon | 331 | 200 |
+| arbitrum | 227 | 132 |
+| avalanche | 204 | 98 |
+| optimism | 138 | 108 |
+| gnosis | 90 | 27 |
+| robinhood | 79 | 59 |
+| sonic | 69 | 33 |
 | unichain | 61 | 12 |
 | anubi | 57 | 47 |
-| linea | 53 | 35 |
-| hyperevm | 51 | 37 |
-| scroll | 47 | 9 |
+| linea | 53 | 34 |
+| hyperevm | 52 | 38 |
+| scroll | 49 | 10 |
 | plasma | 40 | 2 |
 | mantle | 33 | 21 |
 | fantom | 32 | 0 |
@@ -798,7 +798,7 @@
 | pls | 23 | 1 |
 | hemi | 21 | 12 |
 | soneium | 17 | 6 |
-| monad | 13 | 10 |
+| monad | 15 | 12 |
 | doma | 13 | 5 |
 | hyperliquid | 11 | 2 |
 | tko-mainnet | 11 | 1 |
@@ -806,16 +806,16 @@
 | manta | 10 | 3 |
 | abstract | 10 | 2 |
 | ronin | 10 | 2 |
+| fraxtal | 9 | 9 |
 | eni | 9 | 6 |
 | metis | 9 | 3 |
 | pulsechain | 9 | 2 |
 | rsk | 9 | 0 |
 | wan | 9 | 0 |
-| fraxtal | 8 | 8 |
-| xdc | 8 | 6 |
+| morph | 8 | 8 |
+| xdc | 8 | 7 |
 | flr | 8 | 5 |
 | kub | 8 | 0 |
-| morph | 7 | 7 |
 | arc | 6 | 5 |
 | filecoin | 6 | 2 |
 | arbitrum-nova | 4 | 4 |
