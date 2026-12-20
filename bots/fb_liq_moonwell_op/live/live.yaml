@@ -1,0 +1,9 @@
+# fb_liq_moonwell_base の live.yaml の写し（Optimism）。契約は 1 字も違わない（tests/test_fb_liq_moonwell_op.py が確かめる）。
+# Morpho（手数料なし）か Aave のフラッシュローンで借りて liquidateBorrow → 担保の mToken を redeem → プールを直接呼んで売る → 返す。
+# 利益が minProfit（試算の利益の半分とガス代の 1.5 倍の大きい方）未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: CForkLiquidator
+chains: [optimism]
+# constructor(owner, morpho, aavePool, wnative) の 2 番目以降
+args_optimism: [0xce95afbb8ea029495c66020883f87aae8864af92, 0x794a61358D6845594F94dc1DB02A252b5b4814aD, 0x4200000000000000000000000000000000000006]

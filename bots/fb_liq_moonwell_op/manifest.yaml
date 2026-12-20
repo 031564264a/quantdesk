@@ -1,0 +1,34 @@
+name: fb_liq_moonwell_op
+author: builder/claude-opus-5.5
+type: liquidation            # 清算（Compound v2 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none
+chain: optimism
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert
+earner_evidence: >
+  Optimism の清算人 0x79d486fb4a2f0b7f9d8843251711b888cae6aca7（呼び出し先の契約 0x2cc9f528edfd236d2e335ae4be1d9768ed2d53bc、関数 0x7b20eaeb）。証拠の取引 0x976078363f2859c55423dd97e38d1570fcc532208215b51e95518b76aea898ff（ブロック 161,079,075、status 1、gasUsed 929,353、ガス代 0.00262812 ETH）：借り手 0x7b20eaeb8e9e49f19a9a65449fd5873a389cbbc3 の mDAI（0x3fe782c2）の借金 DAI 124.6096 を返し、担保 mUSDC（0x8e08617b）を受け取って USDC 133.0002 に redeem、USDC 124.5716 を Uniswap v3 の USDC/USDT 0.01% プール 0xa73c628e で USDT に替え、Curve 0x1337bedc で DAI に替えて返す（1 取引で閉じる）。契約に USDC +8.428593・DAI +0.0048 が残り、ガス 0.00262812 ETH（ETH 1,548 ドルで約 4.07 ドル）を引いて約 +4.36 ドル。受領書は RPC の依頼 fb-20261220-1925-op-moonwell-liqs の答え（2026-12-20 19:15 JST、research レーン）。台帳（status/event_ledger.json）では Moonwell OP の市場の LiquidateBorrow が 7 日で mUSDC 289・0xb4104c02 249・0xa3a53899 116・0x9fc345a2 83・mDAI 22 件など。ガス代の単価 2.83 gwei は Optimism の普段（約 0.006 gwei）より高い＝同じブロックの速さ勝負（markets.json の bucket same_block）。
+not_duplicate: >
+  Optimism の Moonwell を自分で試算する単位は無い（bots/・live/bots を Comptroller・市場のアドレスで grep して 0 件。
+  cx_optimism_dust_liquidation は Aave v3 の Pool）。fb_liq_moonwell_base（Base）の写し。
+simulates: >
+  CForkLiquidator.liquidate(src, mDebt, mColl, borrower, repay, route, minProfit) を、実行後バイトコードを state override で
+  仮のアドレスに置いて eth_call（SIM_GAS）する。Morpho Blue の flashLoan（だめなら Aave v3 の flashLoanSimple）→ liquidateBorrow →
+  redeem → Uniswap v3・Velodrome のプール直で借入の資産に替える → 返す。
+unverified: >
+  Uniswap v2 の工場 0x0c3c1c53（Optimism）のコードは未確認（無ければその種類のプールが見つからないだけ）。相手は Curve で DAI を作るが、この契約は Curve を通れない（DAI の借金は Uniswap v3・Velodrome の DAI のプールで換金する。道が無ければ sim_revert_route）。Optimism の eth_getLogs は research レーンで 403（API key is not allowed）が返ったことがある。paper レーンで借り手が集まるかはサーバーの最初の回で分かる。30 秒おきで同じブロックの勝負に勝てるかは race_cum で測る。
+expectation:
+  expected: "shortfall のある借り手が見つかり、試算まで進む。多くは塵・不良債権で dust_skipped か sim_negative。急落時に sim_positive_step が立つ。"
+  good_signs:
+    - "markets が 5 以上、evidence_markets_match に 2 つとも出る"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad（アドレス違い）"
+    - "rpc_range・rpc_denied が毎回"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま"
+  compare:
+    - "positive_verified：0 → 1 以上"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
