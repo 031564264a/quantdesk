@@ -20,18 +20,23 @@ not_duplicate: >
   この単位は相手と同じ 4 段の輪（sDAI の預け入れを含む）を、ブロックの終わりごとの準備金で試算し、消えたブロックと比べて速さを測る。
   cx_gnosis_*・ds_scout_*_gnosis は調べ物で、この輪は見ていない。fb_hold_aavefork_gnosis は清算。
 simulates: >
-  v2 の getAmountOut と同じ整数計算（準備金は Sync のログと getReserves の eth_call）と、sDAI の previewDeposit / previewRedeem の eth_call。
+  v3 の段は Uniswap QuoterV2（0x7e9cb349…、工場 0xe32f7dd7 と同じ一式）の quoteExactInput を、そのブロックの状態で eth_call（ガス上限 SIM_GAS）。
+  v2 の段（GNO/WXDAI 0x0f9d54d9）は getAmountOut と同じ整数計算（準備金は Sync のログと getReserves）、sDAI は previewDeposit / previewRedeem の eth_call。
   本番で送る取引そのものの eth_call ではない（契約が無い）。ガス代は 40 万ガス × min(gasPrice, 5 gwei)。
+verified: >
+  プールの型は答え scout-20261221-0110-gnosis-sdai-cycle（01:16 JST）：0x0f9d54d9 は v2（token0 GNO・token1 WXDAI、fee() なし）、
+  0x38954fab（wstETH/GNO・3000）・0x67209925（wstETH/sDAI・3000）・0x891f88fa（sDAI/WXDAI・500）は Uniswap v3。
+  0xb3341ca6 は別の型（token0 なし）なので輪から外した。相手の 0x752bb8eb の受領書に Balancer V2 の FlashLoan のログ（0x0d7d75e0）。
 unverified: >
-  5 つのプールが v2 型か（依頼 scout-20261221-0110-gnosis-sdai-cycle・fb-20261221-0120-gnosis-cycle-pools の答え待ち。
-  v2 でなければ unsupported_pool に出て輪から外れる）。手数料は 0.3% を既定（Swapr なら swapFee() を読む）。
+  QuoterV2 の番地（依頼 fb-20261221-0145-gnosis-quoter の答え待ち。無ければ fail_kind.quoter_missing で止まる）。
+  v2 の手数料 0.3%（工場は依頼 fb-20261221-0120-gnosis-cycle-pools の答え待ち）。中継が数ブロック前の状態を読めるか（読めなければ rpc_old_state）。
 expectation:
   expected: "大きな swap のあと数ブロックだけ機会が出る。30 秒おきでは相手（ガスの競り）より遅く、ほとんど lost_race。"
   good_signs:
     - "race_cum.won_race が 1 以上（こちらが見た時点でまだ開いていた）"
     - "best_in_window.net が 1 WXDAI を超える回がある"
   bad_signs:
-    - "unsupported_pool に 2 つ以上（輪が組めない）→ 型を直すか止める"
+    - "fail_kind.quoter_missing・rpc_old_state ばかり（試算できない）→ 直すか止める"
     - "runs 300 以上で opportunities 0"
   compare:
     - "race_cum の won_race ÷（won_race＋lost_race）"
