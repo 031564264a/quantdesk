@@ -1,0 +1,27 @@
+name: cx_gnosis_dual_liquidator_routes
+owner: earn/codex
+mode: paper
+research: 1
+template: bot-tx-forensics
+chain: gnosis
+market: aave_auto_gnosis_0xfb9b49
+market_prefix: '0xfb9b49'
+interval_sec: 900
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: フラッシュ
+evidence:
+  source: u_liq_missed
+  function: liquidationCall(address,address,address,uint256,bool)
+  liquidators:
+    - '0x10497611ee6524d75fc45e3739f472f83e282ad5'
+    - '0xfc0a99c2db3b91ef37e1298f446c841cc8c228de'
+  market_count_24h: 11
+  market_net_usd_24h: 598.77
+  slow_over_300s: 3
+execution:
+  enabled: false
+  reason: atomic_route_unverified
