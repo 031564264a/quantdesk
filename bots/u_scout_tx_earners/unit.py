@@ -63,6 +63,9 @@ PARALLEL = 24   # 12-18 15:45：16 → 24
 _OLD_PARALLEL = 16   # 12-18 15:25：チェーンを並べて読む数（チェーンごとに提供元が別。中継の残り枠は 98〜99%）
 # 12-18 15:45 オーナー指示「すべて記録してくださいね wiki に」：見つけた当たり（稼いでいる取引）を 1 件残らず日付ごとのファイルに足していく
 # （成績表の hits は 24 時間分の集計用。こちらは消さない）。読んだブロックの範囲も scan-<日付>.jsonl に残す。qd-sync が wiki の status/scout_tx_hits/ に写す。
+FAIL_STREAK = 3     # 12-20 meta（P123）：0 ブロックの失敗がこの回数続いたチェーンを休ませる
+COOL_SEC = 3600     # 休ませる長さ（明けたら 1 回試す）
+COOLED = {}         # 休ませた回数（成績表に出す）
 HITS_DIR = Path(__file__).resolve().parent / "hits"
 
 
@@ -201,6 +204,8 @@ def step(state):
         back = back_blocks.get(chain)
         if time.time() - t0 > STEP_BUDGET_SEC:
             return chain, out, n, "skipped_budget", None, back
+        if cool.get(chain, {}).get("until", 0) > time.time():
+            return chain, out, n, "skipped_budget", None, back
         try:
             head = int(rpc(chain, "eth_blockNumber", []), 16)
             for b in range(head - 2, head - 2 - nblocks, -1):   # 2 ブロック前（確定に近い）から
@@ -223,6 +228,10 @@ def step(state):
         return chain, out, n, err, last, back
 
     back_blocks = state.setdefault("back", {})
+    # 12-20 16:00 meta（P123）：中継に提供元が無い（no capacity）・メソッドを断る等で毎回 0 ブロックのまま失敗するチェーンが 8 本
+    # （aurora・kava・metis・ronin・sei・zetachain・blast・boba は 12-20 05:00〜06:45 UTC の 112 回中 112 回失敗）。
+    # 0 ブロックの失敗が FAIL_STREAK 回続いたら COOL_SEC 休ませ、明けたら 1 回だけ試す（直っていれば戻る）。
+    cool = state.setdefault("cool", {})
     new_hits, scans = [], []
     done_n = 0
     with ThreadPoolExecutor(max_workers=PARALLEL) as ex:
@@ -244,6 +253,14 @@ def step(state):
                 errs[chain] = err
             elif last is not None:
                 seen_blocks[chain] = last
+            c = cool.setdefault(chain, {"streak": 0, "until": 0})
+            if err and n == 0:
+                c["streak"] += 1
+                if c["streak"] >= FAIL_STREAK:
+                    c["until"] = int(time.time()) + COOL_SEC
+                    COOLED[chain] = COOLED.get(chain, 0) + 1
+            else:
+                c["streak"], c["until"] = 0, 0
     record(new_hits, scans)
     state["rr"] = (start + max(1, done_n)) % len(names)
     state.setdefault("chain_hits", {})
@@ -277,6 +294,6 @@ def step(state):
                         "speed_race": "unknown", "evidence_tx": g["txs"][-5:]})
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
             "profitable_txs_found": found, "hits_24h": len(hits), "hits_24h_true": hits_24h_true, "hits_kept_cap": 20000, "earners": earners[:200], "errors_detail": errs,
-            "null_skipped": dict(NULL_SKIPPED), "chains": len(CHAINS), "past_from_block": dict(back_blocks), "past_hits_24h": sum(1 for h in hits if h.get("past")), "chain_hits_total": state.get("chain_hits", {}),
+            "null_skipped": dict(NULL_SKIPPED), "cooling": sorted(k for k, v in state.get("cool", {}).items() if v.get("until", 0) > now), "cooled": dict(COOLED), "chains": len(CHAINS), "past_from_block": dict(back_blocks), "past_hits_24h": sum(1 for h in hits if h.get("past")), "chain_hits_total": state.get("chain_hits", {}),
             "note": "サンプル：53 チェーンを 16 本並べて、2 分ごとに各チェーン 3 ブロック（予算 50 秒。12-18 15:25 から並列）。12-18 15:35 から、各チェーン 20 ブロックずつ過去へ（15:45 から。当たりはすべて wiki の status/scout_tx_hits/<日付>.jsonl に残す）さかのぼり続ける（past_from_block＝次に読む古いブロック）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
                     "値の分からないトークンを出している取引は捨てる。1 回でもプラスなら earners に出す（12-16 14:10）。"}
