@@ -1,0 +1,7 @@
+# zkcro 0xa4145b8c10c2ded6f0dca1f0ea507d481830395b（scout: ds_scout_chain_access、2026-12-20 12:15 JST 更新）
+
+- 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x39ad8c3067281e60045df041846ee01c1dd3a853）
+- 直近24時間：1 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x7a9f2f457d4887c771732c2ea558b1676bd11d675f7e49ca7e221352f8d50d96
+- 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
