@@ -1,5 +1,5 @@
 {
- "updated": 1797802234,
+ "updated": 1797803130,
  "cards": [
   {
    "id": "liq_morpho:morpho_base",
@@ -1036,7 +1036,7 @@
    "market": "aave_auto_mantle_0xcfa5ae",
    "pool": "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3",
    "wnative": null,
-   "count_24h": 111,
+   "count_24h": 90,
    "net_pos_usd": 15.9,
    "n_liquidators": 5,
    "slow_share": 0.46,
@@ -2698,6 +2698,66 @@
         "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7": "22548996523573631025"
        },
        "selector": "0xf276fccd"
+      }
+     ]
+    }
+   },
+   "live_allowed": true
+  },
+  {
+   "id": "liq_aave_fork:aave_base",
+   "template": "liq_aave_fork",
+   "status": "covered",
+   "chain": "base",
+   "market": "aave_base",
+   "pool": "0xA238Dd80C259a72e81d7e4664a9801593F98d1c5",
+   "wnative": "0x4200000000000000000000000000000000000006",
+   "count_24h": 1,
+   "net_pos_usd": 0.0,
+   "n_liquidators": 1,
+   "slow_share": 1.0,
+   "liquidators": [
+    "0x8215ace3fd301513aae37a4da63cba3f883e5db5"
+   ],
+   "evidence": [],
+   "attempts": null,
+   "routes": {
+    "0x8215ace3fd301513aae37a4da63cba3f883e5db5": {
+     "n": 1,
+     "contract": "0x8215ace3fd301513aae37a4da63cba3f883e5db5",
+     "selector": "0xda7d4266",
+     "flash": {
+      "morpho": 1
+     },
+     "pools": {
+      "v2:0xe0f640b3457080e0d95264a391e29627a5d6711d": 1
+     },
+     "examples": [
+      {
+       "tx": "0x9c565adcdb7c2d32891cf94509ca19ec9b0347056c150442c0ac5b0c8d16abb6",
+       "net_usd": -0.0092,
+       "contract": "0x8215ace3fd301513aae37a4da63cba3f883e5db5",
+       "flash": [
+        {
+         "by": "morpho",
+         "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+        }
+       ],
+       "swaps": [
+        {
+         "pool": "0xe0f640b3457080e0d95264a391e29627a5d6711d",
+         "kind": "v2",
+         "in": "0x4200000000000000000000000000000000000006",
+         "in_amt": "10593914185933",
+         "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+         "out_amt": "16372"
+        }
+       ],
+       "kept": {
+        "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "850",
+        "0x4200000000000000000000000000000000000006": "3200656411"
+       },
+       "selector": "0xda7d4266"
       }
      ]
     }
