@@ -1,7 +1,7 @@
-# linea 0xde0a99fb39e78efd3529e31d78434f7645601163（scout: ds_scout_liq_aave_forks、2026-12-21 01:00 JST 更新）
+# linea 0xde0a99fb39e78efd3529e31d78434f7645601163（scout: ds_scout_dex_swap_linea、2026-12-21 06:15 JST 更新）
 
-- 手口：Aave v3 互換フォークの清算（LiquidationCall を呼ぶ）。利益＝没収担保の価値−返済債務−実測ガス（呼び出し先 0x8e595231305efc7ef256679ad95847cb255ef846）
-- 直近24時間：1 回、推定利益 -1.434914 ドル、平均ガス代 0.051148 ドル
+- 手口：DEX swap（Swap ログ複数）を同一 tx で実行。利益＝USDC/USDT の実 Transfer 純増−実測ガス（Linea 専用 scout）（呼び出し先 ）
+- 直近24時間：6 回、推定利益 0.001974 ドル、平均ガス代 0.023802 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x96097549c978cd3d31990af14b9edbd63f5337a265c7a0192774b2dbfd956442
-- 出典：scout 単位 ds_scout_liq_aave_forks の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xcca0c65ebf666b2f95c3df0b6da000b90f23d994012940a43fd91c8947e298aa, 0x173ef2c05d00b4cb8e5a8432f9da91054847e50cdcbe6eaafd0cf2b8ef5581c8
+- 出典：scout 単位 ds_scout_dex_swap_linea の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
