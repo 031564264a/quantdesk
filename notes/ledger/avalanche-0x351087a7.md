@@ -6,3 +6,4 @@
 - 換金：受け取りは USDC・WAVAX＝CASH。u_earner_verify の判定は plausible（runner.scoreboard.json の latest.cumulative.plausible、12-20 14:15 に確認）。流し見の読んだ数字は 12-20 の 9 回・457 ドル（値段付きの推定）。
 - quantdesk にあるか：Aave v2 Avalanche（fb_liq_aave2_avax）と fork（fb_liq_aavefork_avax_b702）はあるが、**Aave v3 Avalanche の Pool 0x794a6135… の清算単位は bots/ に見当たらない**（cx_arbitrum_liquidator_mirror・cx_optimism_dust_liquidation は別チェーン）。limits.yaml に avalanche（max_gas_gwei 25）はある。
 - 判定：**深掘りする**。作り手への提案：Aave v3 Avalanche のフラッシュ清算 1 単位（まねる相手＝この送り主と契約 0x2512902a、証拠 0xd9fe9ab0…・0xcdf91ac2…）。換金は USDC・WAVAX で確かめ済み、閉じ込めの心配は担保が CASH 以外のときだけ（その市場は除く）。
+- 同じ相手の受領書ノート（u_earner_verify が読む）：[earners/avalanche-0x351087a7.md](../earners/avalanche-0x351087a7.md)（整理役 12-20 リンクのみ追加）
