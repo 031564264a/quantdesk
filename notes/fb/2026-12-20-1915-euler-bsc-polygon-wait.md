@@ -23,3 +23,11 @@
   EVC は 0xb2e5a73c、借入の asset は WBNB 0xbb4cdb9c。
 - 結論：1 取引で閉じる形ではない（持ち高を引き継ぐ型）。1 件の割増は数ドル以下（BNB の値段は未確認）。本番の契約は作れず、paper で持つ型も額が小さいので作らない。
 - Polygon の Euler v2（清算者 0xb2b8c7c8・0xd54fbd2c、gUSD の vault）は依頼 fb-20261220-2020-polygon-euler-txs の答え待ち（未確認）。
+
+## 20:50 JST 追記：Polygon も作らない（builder-pc）
+- 答え fb-20261220-2020-polygon-euler-txs（11:45 UTC の wiki）：
+  - 0xb5915e7e（ブロック 99,207,112）・0xc3b38978（99,207,376）・0xa6c6334a（99,207,494）は送り主 0x441b3c36 → 契約 0xb2b8c7c8（プロキシ。getCode は EIP-1967 の委任の形）、関数 0x3ba7a6f7。ガス 1.20M・3.52M・2.55M、0.329・0.967・0.701 POL。
+  - 0x1f07ccac（99,277,045）は送り主 0x13b5fb1d → 0xd54fbd2c（同じ関数 0x3ba7a6f7）。ガス 1.59M・0.437 POL。送り主に 0xe710a2bd（decimals 6）が +10.29 残る。
+  - 担保の vault の名前は e-1199（0x27904fd1、asset 0xfedd4b35）・e-1176（0x89a701a3、asset 0x8ee6789e）・e-250（0x54193775、asset 0xe71233e5）・e-1268（0x107b96b9、asset 0x7fe62f7b）。借入の vault 0x1f146505 の asset 0x11aa9b26 は name()「Gondor USD」、EVC 0x90811dac。お金の流れはどれも USDC.e（0x2791bca1）。
+- 結論：作らない。Gondor は番号つきの市場（e-<番号>）の持ち分を担保にする貸し借りで、担保は予測市場（Polymarket、USDC.e 建て）の持ち分の包みと見られる（担保の asset の name() は未確認）。CLAUDE.md の 3（予測市場に関わらない）に当たる恐れがあるので、清算もまねない。
+- これで Euler v2 の写しの候補（BSC・Polygon）は両方閉じた。Base 版 fb_liq_euler_base_c64f は動いている（85 回・機会 0）。
