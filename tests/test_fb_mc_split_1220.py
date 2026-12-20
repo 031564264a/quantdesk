@@ -60,3 +60,39 @@ def test_gnosis_try_aggregate_splits():
     out = m.try_aggregate(calls)
     assert [bytes(x[1]) for x in out] == [c[1] for c in calls]
     assert seen[0] == 23 and max(s for s in seen[1:]) <= 23
+
+
+RETRY_UNITS = [l.strip() for l in """
+fb_hold_aavefork_gnosis fb_hold_comp2_sei fb_liq_aave2_avax fb_liq_aave2_eth fb_liq_aave2_polygon fb_liq_aave_mantle
+fb_liq_aave_mantle_agni fb_liq_aavefork_arb fb_liq_aavefork_arb_ee40 fb_liq_aavefork_avax_b702 fb_liq_aavefork_bsc_cb06
+fb_liq_aavefork_manta_2f9b fb_liq_aavefork_mantle_d9a4 fb_liq_aavefork_poly_15ec fb_liq_comp2_base_fd68 fb_liq_comp2_eth_de2a
+fb_liq_hyperlend_hyperevm fb_liq_lendle_mantle fb_liq_moonwell_dust_base fb_liq_trove_eth fb_liq_venus_bsc
+fb_moonwell_hold_base fb_morpho_hold_arb fb_morpho_hold_base""".split()]
+
+
+class _Resp:
+    def json(self):
+        return {"jsonrpc": "2.0", "id": 1, "result": "0x2a"}
+
+
+@pytest.mark.parametrize("name", RETRY_UNITS)
+def test_rpc_retries_once_on_connection_error(name, monkeypatch):
+    """12-20 20:05：中継の接続切れ（Connection reset）は 1 回だけやり直す。2 回目も切れたら上げる。"""
+    m = load(name)
+    tries = []
+
+    class S:
+        def post(self, *a, **k):
+            tries.append("session")
+            raise m.requests.exceptions.ConnectionError("Connection reset by peer")
+    monkeypatch.setattr(m, "SESSION", S())
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    monkeypatch.setattr(m.requests, "post", lambda *a, **k: (tries.append("fresh"), _Resp())[1])
+    assert m.rpc("eth_blockNumber", []) == "0x2a"
+    assert tries == ["session", "fresh"]
+
+    def fail(*a, **k):
+        raise m.requests.exceptions.ConnectionError("again")
+    monkeypatch.setattr(m.requests, "post", fail)
+    with pytest.raises(m.requests.exceptions.ConnectionError):
+        m.rpc("eth_blockNumber", [])

@@ -158,8 +158,12 @@ class RpcError(RuntimeError):
 
 
 def rpc(method, params, timeout=20):
-    r = SESSION.post(RELAY, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
-                     headers={"X-QD-Caller": NAME}, timeout=timeout)
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+    except requests.exceptions.ConnectionError:
+        time.sleep(0.2)          # 12-20：中継の接続切れは 1 回だけ新しい接続でやり直す（fb_liq_aave2_poly_3f4a と同じ）
+        r = requests.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
