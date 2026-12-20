@@ -44,3 +44,11 @@ event_ledger の 24 時間（本番 liq_flash_l2 が見ているチェーンの 
 - やめる条件（3 章）に当たったので **Optimism は追わない**。missed_unwatched の欄の提案は取り下げ（数える価値のある取り逃しが無い）。
 - 台帳（event_ledger）の清算の件数は「取引数」でなく「ログ数」で数えているので、塵の一括で膨らむ。scout・作り手が清算者の少ない市場を選ぶとき、件数ではなく額（USD）で並べるべき（費用 0、tools 側の持ち主＝Opus／メタへ）。
 - 残り：arbitrum の残り 5.2 万ブロックを `researcher-20261221-0215-missed-liq-arbitrum-rest` で依頼（答え待ち）。
+
+## 5. 残りの答え（researcher 12-21 03:00、`status/rpc_answers/researcher-20261221-0215-missed-liq-arbitrum-rest.json`、answered 01:45 JST、research レーン eth_getLogs 0x1fe43710〜0x1fe50230・11 区切り）
+| tx | ブロック | 担保 / 借入 | 借入の返済額 | 結論 |
+|---|---|---|---|---|
+| 0xef46270c1d… | 0x1fe4b63d | 0x2f2a2543 / 同じ | 0x5adb（23,259 最小単位） | 塵 |
+| 0x696614b641… | 0x1fe4d1a7 | WETH / USDC | 0x47cc = 0.0184 USDC | 塵 |
+
+Arbitrum の 352,000 ブロック（約 24 時間）の清算 3 件はすべて 1 ドル未満。**この件は閉じる**（本番 liq_flash_l2 の候補 0 は正しい）。
