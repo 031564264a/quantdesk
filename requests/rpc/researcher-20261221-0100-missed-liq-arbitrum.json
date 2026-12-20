@@ -1,0 +1,21 @@
+{
+ "id": "researcher-20261221-0100-missed-liq-arbitrum",
+ "by": "researcher",
+ "why": "本番 liq_flash_l2 の arbitrum は候補 0（または売れない借り手だけ）だったが、台帳では Aave v3 Pool の清算が 24 時間に 3 件。取られた借り手・資産・額・清算者・ブロックを読み、見張りに入っていたか・経路があったかを確かめる",
+ "chain": "arbitrum",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x1fdfa330",
+     "toBlock": "0x1fe50230",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  }
+ ]
+}
