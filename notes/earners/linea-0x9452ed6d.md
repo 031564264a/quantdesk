@@ -1,7 +1,7 @@
-# linea 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: ds_scout_bridged_lag_linea、2026-12-20 07:00 JST 更新）
+# linea 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: u_scout_tx_earners、2026-12-20 09:15 JST 更新）
 
-- 手口：bridged-asset-lag: 0x0 mint のブリッジ資産を含む tx の送信者純益（ERC20 正味×DefiLlama 実価格 − 送付ネイティブ − 実測ガス）。selector 0xa026383e（呼び出し先 0x8be024b5c546b5d45cbb23163e1a4dca8fa5052a）
-- 直近24時間：3024.0 回、推定利益 1322347.8144 ドル、平均ガス代 0.018847 ドル
+- 手口：selector 0xd7570e45（全取引の流し見で検出）（呼び出し先 0xc2a1947d2336b2af74d5813dc9ca6e0c3b3e8a1e）
+- 直近24時間：31 回、推定利益 144.8 ドル、平均ガス代 0.0143 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x159998493beb301c8f4438e73ebff44a145ecc3b741f7a16914f260a3feffe6a, 0x919fa5c83d5e959ba7c723647f95cf34e3d7389383dffab37e9124bd81550f86, 0xb6794bc8f804c15ddc6232824d447fd84b7bde0aa31d298dd6c9f96c4235ac31
-- 出典：scout 単位 ds_scout_bridged_lag_linea の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x128957fb96ac012be4c58a008a8e96184107ee4cf6dd5fcc10a84df85c31b2fc, 0x73b9c16b62dd6114720e9003a68e0b735ca9b0b16c190d1455851270aa0c004a, 0x6b8cc5cdba21adbc4fed041796dbf115fb0a293083d876c509b4e7cb23275db7, 0xd28e03afc629069f6cce8428992cdf72dbe7872a211a796f961acc32bb77db46, 0xe437a1fbc0a4204e0077ce42e509ef9be3a96d8f7dcf801b70a70ff30bcebbfc
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
