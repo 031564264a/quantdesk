@@ -143,12 +143,25 @@ def call(to, data, frm=None, override=None):
     return bytes.fromhex(rpc("eth_call", [tx, "latest"] + ([override] if override else []))[2:])
 
 
+def _mc_part(part):
+    """まとめ読み 1 回。12-20：中継の既定のガス上限（1,000 万）を超えると「out of gas」で回ごと落ちていた
+    （成績表の last_error）。そのときは半分に割って読み直す（1 件まで割っても重いならそのまま失敗を上げる）。"""
+    try:
+        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]))
+        return decode(["(bool,bytes)[]"], ret)[0]
+    except RpcError as e:
+        m = str(e).lower()
+        if len(part) > 1 and ("out of gas" in m or "gas required exceeds" in m):
+            h = len(part) // 2
+            return list(_mc_part(part[:h])) + list(_mc_part(part[h:]))
+        raise
+
+
 def multicall(calls):
     out = []
     for i in range(0, len(calls), MC_CHUNK):
         part = [(c[0], bytes(c[1])) for c in calls[i:i + MC_CHUNK]]
-        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]))
-        out += decode(["(bool,bytes)[]"], ret)[0]
+        out += _mc_part(part)
     return out
 
 

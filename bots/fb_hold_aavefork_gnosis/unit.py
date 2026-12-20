@@ -151,9 +151,18 @@ def call(to, data, frm=None, override=None):
 
 
 def try_aggregate(calls, override=None):
+    """12-20：中継の既定のガス上限を超えると「out of gas」で回ごと落ちていた（成績表の last_error、
+    errors 476/955）。そのときは半分に割って読み直す（1 件まで割っても重いならそのまま失敗を上げる）。"""
     part = [(c[0], bytes(c[1])) for c in calls]
-    ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]), override=override)
-    return decode(["(bool,bytes)[]"], ret)[0]
+    try:
+        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]), override=override)
+        return decode(["(bool,bytes)[]"], ret)[0]
+    except RpcError as e:
+        m = str(e).lower()
+        if len(part) > 1 and ("out of gas" in m or "gas required exceeds" in m):
+            h = len(part) // 2
+            return list(try_aggregate(calls[:h], override)) + list(try_aggregate(calls[h:], override))
+        raise
 
 
 def multicall(calls):
