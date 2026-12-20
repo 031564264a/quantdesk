@@ -1,7 +1,7 @@
-# morph 0xc683fea8f3c25f1c845793312acbf6a857fbd5db（scout: u_scout_tx_earners、2026-12-20 09:15 JST 更新）
+# morph 0xc683fea8f3c25f1c845793312acbf6a857fbd5db（scout: u_scout_tx_earners、2026-12-20 09:30 JST 更新）
 
 - 手口：selector 0x5ae401dc（全取引の流し見で検出）（呼び出し先 0xa7304d322219553d4a85c9ce8eb7462dcaf6453c）
-- 直近24時間：80 回、推定利益 723.3 ドル、平均ガス代 0.0024 ドル
+- 直近24時間：71 回、推定利益 661.79 ドル、平均ガス代 0.0025 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0xd10cc4ce73c5d4be6a32d9501c0b2794a75ddc6e2c7a146a8d5dd59476656969, 0xec17dbb3875bb6d1e1dd443fde1ac460430efc2e4b78a129a7a2b88027d41f54, 0x15b55b7c2f220d602c5a3f2217696d8c65687ca0e05fdb9793f0480d330b0d3e, 0x2421d6911ac00f81de1d20d8c0503240651d865d08af0a9faba790893bdbe4b9, 0x44c9715906ecf2b63f4209d91641ae1501d73a1d27fab4448f08667c7edc7a6b
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

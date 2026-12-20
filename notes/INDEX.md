@@ -2,7 +2,7 @@
 
 作成：2026-12-20 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
 - 手で書いたノート 735 件（まねない 297・保留 132・（未記入） 92・paper 待ち 56・取れない 25・plausible 21・個人の利用者 15・値段待ち 8・深掘りする 6・ほか）。
-- scout の自動記録 4447 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+- scout の自動記録 4518 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
@@ -774,23 +774,23 @@
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1223 | 718 |
-| ethereum | 1005 | 908 |
-| base | 409 | 230 |
-| polygon | 300 | 171 |
-| arbitrum | 220 | 126 |
-| avalanche | 200 | 94 |
-| optimism | 136 | 106 |
+| bsc | 1253 | 743 |
+| ethereum | 1010 | 913 |
+| base | 417 | 236 |
+| polygon | 310 | 182 |
+| arbitrum | 224 | 131 |
+| avalanche | 201 | 95 |
+| optimism | 137 | 107 |
 | gnosis | 85 | 23 |
-| sonic | 69 | 30 |
-| robinhood | 67 | 47 |
+| robinhood | 70 | 50 |
+| sonic | 69 | 32 |
 | unichain | 60 | 13 |
 | anubi | 57 | 47 |
-| linea | 51 | 32 |
-| hyperevm | 48 | 34 |
+| linea | 52 | 34 |
+| hyperevm | 50 | 36 |
 | scroll | 47 | 9 |
-| plasma | 40 | 1 |
-| mantle | 31 | 19 |
+| plasma | 40 | 2 |
+| mantle | 32 | 20 |
 | ink | 31 | 9 |
 | fantom | 30 | 0 |
 | celo | 29 | 14 |
@@ -798,10 +798,11 @@
 | pls | 23 | 1 |
 | hemi | 20 | 11 |
 | soneium | 16 | 5 |
+| monad | 13 | 10 |
 | doma | 13 | 5 |
-| monad | 11 | 8 |
 | hyperliquid | 11 | 2 |
 | tko-mainnet | 11 | 1 |
+| zksync | 10 | 8 |
 | ronin | 10 | 2 |
 | eni | 9 | 6 |
 | metis | 9 | 3 |
@@ -814,7 +815,6 @@
 | kub | 8 | 0 |
 | wan | 8 | 0 |
 | morph | 7 | 7 |
-| zksync | 7 | 5 |
 | flr | 7 | 4 |
 | arc | 6 | 5 |
 | filecoin | 6 | 2 |
