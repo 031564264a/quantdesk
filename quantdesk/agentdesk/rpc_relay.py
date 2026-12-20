@@ -93,6 +93,17 @@ CACHE_MAX_ITEM_BYTES = 64_000
 
 LIVE_RPS_SHARE = 0.3   # live を持つ提供元の毎秒の窓のうち live に残す割合（rps_ok）
 LIVE_RPS_MIN = 15      # これより小さい rps の提供元（公開ノード等）には残さない
+# 12-20 meta（研究 notes/proposals/2026-12-20-live-base-after-share.md の 2）：live の呼び出しでは公開ノード（pub_）の時間切れを短く。
+# 前：pub_base_2 は calls 1,257 のうち timeout 446（35%）で、live の見張りが 8 秒待たされていた（liq_flash_l2 base watch_mc_ms p90 3,268 ms）。
+LIVE_PUB_TIMEOUT = float(os.environ.get("QD_RELAY_LIVE_PUB_TIMEOUT", "2.0"))
+SEND_TIMEOUT = 8.0
+
+
+def send_timeout(lane: str, p) -> float:
+    """キー付きの提供元と paper・research は 8 秒のまま。live が公開ノードへ送るときだけ短くする。"""
+    if lane == "live" and str(getattr(p, "name", "")).startswith("pub_"):
+        return LIVE_PUB_TIMEOUT
+    return SEND_TIMEOUT
 
 
 @dataclass
@@ -158,6 +169,8 @@ class Router:
         # 12-17 20:30 P61：pick が空を返した回数（待つ・遅れを許して選び直す・分ける、の途中も含む）。
         # denied / denied_by は呼び出し元に「no capacity」を返した回数だけにする（前は途中の空振りも数えていた）
         self.pick_miss_by = defaultdict(int)
+        # 12-20 meta（研究 live-base-after-share の 1）：実際に 0.2 秒寝た回数。pick_miss は「候補が空」の回数で、待ちの回数ではなかった
+        self.rps_wait_by = defaultdict(int)
         self.cache_hits = 0
         self.split_calls = 0
         self.empty_logs_caught = 0
@@ -297,6 +310,8 @@ class Router:
                 return self._split_logs(lane, chain, params, p[1], send, _depth)
             if p == "wait":                      # 1秒あたりの上限だけが理由なら、少し待って送る
                 waits += 1
+                with self.lock:
+                    self.rps_wait_by[f"{lane}:{chain}"] += 1
                 self.sleep(0.2)
                 continue
             with self.lock:
@@ -401,7 +416,7 @@ class Router:
                            "log_range": dict(p.log_range), "heads": dict(p.heads), "last_err": dict(p.last_err)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "pick_miss_by": dict(self.pick_miss_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
+            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
             "handler_ms": handler_ms_stats(),
@@ -472,7 +487,7 @@ def _session():
     return _SESSION
 
 
-def http_send(p: Provider, payload: dict, timeout: float = 8.0):
+def http_send(p: Provider, payload: dict, timeout: float = SEND_TIMEOUT):
     import requests
     t0 = time.monotonic()
     try:
@@ -715,7 +730,9 @@ def serve(cfg: dict):
             router.callers[(caller, parts[0], parts[1])] += 1
             fresh = self.headers.get("X-QD-Fresh") == "1"
             t0 = time.monotonic()
-            res = router.call(parts[0], parts[1], body["method"], body.get("params", []), http_send, fresh=fresh)
+            lane = parts[0]
+            res = router.call(lane, parts[1], body["method"], body.get("params", []),
+                              lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p)), fresh=fresh)
             note_handler_ms(parts[0], (time.monotonic() - t0) * 1000)
             res["id"] = body.get("id", 1)
             out = json.dumps(res).encode()
