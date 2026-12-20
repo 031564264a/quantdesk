@@ -1,0 +1,51 @@
+name: fb_liq_sumer_base
+author: builder/fable-5.2
+type: liquidation            # 清算（Compound v2 型の Sumer。借金も担保も ETH の借り手。換金なしで 1 取引で閉じる）
+template: none               # 型の表にネイティブの市場（value 付きの liquidateBorrow）の形は無い
+chain: base
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約は無い
+guarantor: none              # paper のみ（本番にするときは flashloan_revert：WETH の残りが minProfit 未満なら取り消す契約）
+labels: {type: 清算, continuity: まれ（台帳では 7 日で 1 件）, counterpart: active, competition: いる（優先料で入札）, capital: 不要（フラッシュローン）}
+earner_evidence: >
+  notes/fb/2026-12-20-0400-fb_liq_sumer_base.md、notes/earners/base-0xefd516e9.md。数字はサーバーが中継で読んだ RPC の答え
+  （wiki status/rpc_answers/fb-20261220-0025-base-sdr-comp2 の受領書とログ）。
+  送り主 0xefd516e9653bc000aeee3ba1cce06ad388ff7340 → 契約 0x139a46da68e88a43922d67eacffd71bc381be45a（関数 0x817a50bf）。
+  証拠の取引 0xeda2338cbcbd823b41ff318cff9a51cff61178ffbcf3cddfe91540715880f620（Base のブロック 72274977・順番 2、ガス 691,380・0.001208 ETH）：
+  Balancer v3 から WETH 0.371037 を借り、市場 0x2aa93d3142d7327307b770dba2e87c97b86b95bc（sdrETH「Sumerian ETH Deposit」、comptroller 0x3f2b7c60…）で
+  借り手 0x2ad656b6… の借金の半分 0.371037 ETH を返し、sdrETH 0.270389 を受け取り、Redeem で 0.377532 ETH に戻して返す。
+  WETH 0.006495 が契約に残る（ガス後 約 +0.0053 ETH）。担保と借金が同じ ETH なので換金なし。
+not_duplicate: >
+  Sumer（comptroller 0x3f2b7c60…）を見る fb_・cx_・ds_・本番の単位は無い（市場 0x2aa93d31・comptroller のアドレスはどの単位にも出てこない）。
+  fb_liq_moonwell_base・fb_liq_comp2_base_fd68 は別の comptroller で、ERC20 の市場（換金あり）だけを見る。
+simulates: >
+  本物の市場の liquidateBorrow{value: 借金の半分}(借り手, 市場) → balanceOf(自分) → redeem(全部) を、仮の呼び手（state override で手組みのコードと
+  ETH の残高を置く）から Multicall3 経由で順に eth_call（ガス上限 900 万・1 回に 8 人まで）。通った借り手 ＝ いま清算できる。ETH の残高の差 ＝ 利益（ETH）。
+  プラスなら、元手なしの 1 取引の形を 1 回の eth_call で通す：仮の呼び手にコードだけを置き（残高は置かない）、Morpho Blue（0xBBBBBbbB…FFCb）の
+  flashLoan で WETH を借りる → WETH.withdraw → liquidateBorrow → redeem → WETH.deposit（全部）→ 返す分を approve → WETH の残りが下限
+  （試算の利益の 98% と ガス代の 1.5 倍の大きい方）未満なら取り消す。通って、残りがガス後プラスのときだけ数える（result: atomic_ok）。
+unverified: >
+  相手は Balancer v3 で借りている（この単位は Morpho Blue。fb_liq_moonwell_base で使っている手数料なしの flashLoan）。
+  相手の優先料（約 1.74 gwei）はこの単位のガス代に入っていない（eth_gasPrice で数える）。速さ・入札で勝てるかは race_cum で測る。
+  Borrow(address,uint256,uint256,uint256) のログがこの市場で同じ形か（受領書にあったのは RepayBorrow・LiquidateBorrow・Redeem）。
+  違えば users が SEED の 1 人のまま増えない。仮の呼び手のコードは手組みの命令列で、Solidity の契約ではない。
+expectation:
+  expected: "清算はまれ（7 日で 1 件）。1 件 +0.005 ETH 前後（借金 0.74 ETH の半分を返して上乗せ 約 1.75%）。市場の借入は合計 約 8 ETH。"
+  good_signs:
+    - "shape_verdict が ok、users・debtors が増える（Borrow のログが読めている）、debt_eth が 1 以上"
+    - "not_liquidatable の理由が 1 種類（健全な借り手を断る市場のエラー）にそろう"
+    - "old_liqs_seen に相手の清算が出て、top_liquidators に 0x139a46da が出る（earner_seen 1）"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "users が 1 のまま（Borrow のイベントの形が違う）"
+    - "not_liquidatable が revert_no_data ばかり（liquidateBorrow の関数番号・value の形が違う、またはガス切れ）"
+    - "liquidatable は出るが sim_negative ばかり（redeem が ETH を返さない＝引き出しに待ち時間がある・上乗せが無い）"
+    - "candidates が atomic_revert:… ばかり（Morpho の flashLoan の形・WETH の出し入れが通らない）"
+    - "race_cum が lost_race ばかり（速さ・入札で負け）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
+    - "fail_by_kind の内訳（sim_negative / sim_revert_protocol / race_lost / no_opportunity）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
