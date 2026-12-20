@@ -1,7 +1,7 @@
-# fantom 0xecea5bfd431f4d9113b6e2e87ae4501f8ddf7d40（scout: ds_scout_chain_access、2026-12-15 02:50 JST 更新）
+# fantom 0xecea5bfd431f4d9113b6e2e87ae4501f8ddf7d40（scout: ds_scout_fantom_dex_earners、2026-12-20 16:15 JST 更新）
 
-- 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0xc799ce73ede5c2fd58df7432c7028f82ac3f0de7）
-- 直近24時間：2 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
+- 手口：DEX Swap (Swap ログ) selector 0xfdb5a03e（送信者のERC20純増×DefiLlama実価格−ネイティブ送付−実測ガス）（呼び出し先 0x7e635a33b48e3b61bc99fa33466568bc16eebfbf）
+- 直近24時間：251.9 回、推定利益 -0.008408 ドル、平均ガス代 3.338e-05 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x718e27e8b34b4358b58796ec086dd6a58127a356787a31514d7c44c599526021, 0xa65988350e9f5787af1f2bea37a8b4e3c9ee7945add24ec5fcc2575b09adf0a7
-- 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 証拠の取引：0x51b845ea04adef996197505ec7f57a88e7c10486425304d662dd9e43313bbaeb, 0x5bf809395e4d70c8463ce323cc8619aec4e8a1683939be03d3540725b54ba798
+- 出典：scout 単位 ds_scout_fantom_dex_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
