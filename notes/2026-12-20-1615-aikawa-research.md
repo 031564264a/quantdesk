@@ -10,3 +10,4 @@
   - DefiLlama の調査：index.json は list_rows_seen 8,718/8,850（14:15 は 8,102/8,120）、tvl_share_done 93%（90.44% から）、候補あり 106（変わらず）、この巡で終えたチェーン 14。
 - 結論：この回に仕分けたのは 答えの取引 942 件＋当たり 12,272 件＋plausible 89 送り主＋深掘り候補 37 組。**まねる相手 0（確定）。** 次に作る上位 5 件は 14:15 と同じく 1 件だけ：Aave v3 Avalanche のフラッシュ清算（まねる相手 avalanche 0x351087a7、limits.yaml に avalanche あり、1 取引で取り消せる形、換金は USDC・WAVAX）。台帳に足すべき署名：無し。
 - 出した依頼（**未確認・答え待ち**）：scout-20261220-1615-plausible-*（7 本・183 件）、scout-20261220-1615-research9-*（16 本・171 件）。
+- 追記（16:40）：tx_skim・event_ledger で台帳に無い送り主 33（notes/ledger/batch-20261220-1640-skim.md）：まねない 27・保留 6。保留 6 は notes/earners に書いて u_earner_verify に回し、受領書を依頼（scout-20261220-1640-skim-*、4 本・6 件、**答え待ち**）。avalanche の 3 人（0xb3c0a60d・0x7a983658・0xcf4a86b7）は limits.yaml にあるチェーン。
