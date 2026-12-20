@@ -45,3 +45,21 @@
   628 取引、プラス 618。1 WXDAI 超は 6 件（+6.08・+4.17・+4.16・+3.91・+2.78・+2.73）、0.1 超は 13 件、残りは 1 セント前後。
   -34.17 の 1 件は引き出しと見られる（**未確認**）。それを除いたプラスの合計 ≒ +24.6 WXDAI/4.3 時間（ガス代は引いていない。大きい回はガスに粗利の 9〜15%）。
 - 結論：利益は「大きな swap の後の数回」に集中している（6 件で 23.8 WXDAI）。1 セントの回は数えるだけで、MIN_NET 0.05 で切る。
+
+## 02:00 追記：QuoterV2 の番地が違った（答え fb-20261221-0145-gnosis-quoter、01:46 JST）
+- 測定：eth_getCode(0x7e9cb3499a6cee3babe5c8a3d328ec4a7a9c5dbd) = "0x"（コード無し）、quoteExactInput の 5 呼び出しは全部 result 無し。
+- 処置：ENABLED = False（このままでは quoter_missing で何もしない）。候補 6 つのコードと試しの見積もりを依頼（fb-20261221-0200-gnosis-quoter-cands）。
+- 次の回：答えでコードがあり quoteExactInput が値を返す番地に QUOTER を直して ENABLED = True。無ければ v3 の 2 段を slot0・liquidity・tick から手元で出す形に変える。
+
+## 02:15 追記：quoter をやめ、v3 の段を手元の整数計算にした（ENABLED = True に戻す）
+- 仮説：Uniswap v3 の SwapMath・SqrtPriceMath・TickMath を写した整数計算なら、quoter の番地が無くても v3 の段を正しく出せる。0x891f88fa（工場 0xf78031cb）も同じ型なら読める。
+- 測定（手元。RPC は呼んでいない。データは答え scout-20261221-0110-gnosis-sdai-cycle の受領書のログ）：
+  相手の取引 0x22b16f09…（49888144・位置 3）と 0x752bb8eb…（49888159・位置 3）の v3 の Swap 4 件（0x38954fab ×2・0x67209925・0x891f88fa）を、
+  後の sqrtPriceX96・liquidity と額から前の値を戻して同じ投入で計算 → 出る額が **4 件とも 1 wei の違いもなく一致**（手数料 3000・3000・3000・**500**）。
+  ログの tick（32895・73173・32832・2418）も手元の tick_at_sqrt と一致。sqrt_at_tick(0/MIN/MAX) は定数どおり、19 個の tick で相対誤差 2.4e-20 以下。
+  → 0x891f88fa は手数料 0.05% の v3。手数料を 500 以外にすると 0.04〜0.95% ずれる（区別できる）。
+- 変更：QUOTER を消し、V3Pool（slot0・liquidity を最初に、tickBitmap・ticks は越える分だけ eth_call）を足した。区切りは 24 段まで、埋まらない額は 0。
+  0x891f88fa を POOLS に戻し、輪 B・B_rev（預け入れの代わりに 0x891f88fa）と D2・D2_rev（相手の 0x22b16f09 と同じ段）を足した。起動時に 3 プールの token0・fee・tickSpacing を読む。
+- 前後：前 = 試算 0 回（quoter_missing で止まる）。後 = テスト 14 件（相手の Swap の再現・区切りを越えて空の範囲で止まる・にせチェーンで won/lost_race）が通る。サーバーでの数字は次の回の stats で比べる。
+- 依頼：fb-20261221-0215-gnosis-v3-state（3 プールの slot0・liquidity・fee・tickSpacing・token0 と、49888900 の slot0＝古い状態が読めるか）。**未確認**（答え待ち）。
+- 依頼 fb-20261221-0200-gnosis-quoter-cands は使わなくなった（答えが来たら番地だけ記録する）。

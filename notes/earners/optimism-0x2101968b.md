@@ -1,7 +1,7 @@
-# optimism 0x2101968bf2778ec5f16d79588af17ea6e2243583（scout: ds_scout_xvenue_gap_earners、2026-12-20 18:30 JST 更新）
+# optimism 0x2101968bf2778ec5f16d79588af17ea6e2243583（scout: ds_scout_l2_keeper、2026-12-21 02:00 JST 更新）
 
-- 手口：cross-venue-split 型の候補: Swap tx の送信者トークン正味増減（receipt の Transfer × llama 実価格）−送付ネイティブ−ガス。selector 0xa026383e → 呼び出し先 0x9ee35bf1bd69a03c6f0393582030fce8bb93d418（呼び出し先 0x9ee35bf1bd69a03c6f0393582030fce8bb93d418）
-- 直近24時間：1 回、推定利益 0.0061 ドル、平均ガス代 0.000497 ドル
+- 手口：DEX swap でも清算でもない複雑な関数呼び出し（keeper 報酬・請求・リバランス・決済の疑い）。利益＝tx.from の全 ERC20 Transfer 純増×価格＋ネイティブ残高増分（gas 込み）（呼び出し先 None）
+- 直近24時間：1 回、推定利益 140.587153 ドル、平均ガス代 0.000385 ドル
 - 速さ勝負：no
-- 証拠の取引：0x8b735c6f47f5b0de5f4cbbf3f6f330b1fca5f0e585581440b9f10ec34e790a13
-- 出典：scout 単位 ds_scout_xvenue_gap_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xb4b7246d1de1ae8daa16a3b2bffb31a77bd1b4574aac51620b3d7a1b8e57acd1
+- 出典：scout 単位 ds_scout_l2_keeper の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
