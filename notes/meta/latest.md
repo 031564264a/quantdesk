@@ -1,48 +1,47 @@
-# メタ日報 2026-12-21 00:00 JST
+# メタ日報 2026-12-21 00:50 JST
 
-前回のメタ：12-20 23:15。対象はその後の main 9 コミット（18697881f まで。scout 2 回・earn/harvest 2 回・builder 3 回・整理 23:40・scout の依頼）。
+前回のメタ：12-21 00:00。対象はその後の main 約 18 コミット（88a769557 まで。scout 4 回・builder 5 回・earn/harvest 4 回・整理 00:45・研究 01:00・判定 00:55）。
 
 ## 1. コミットの点検
 - 戻したもの：なし。変更は notes/・requests/rpc/ だけ（コードの変更 0）。
 - live/・.claude/・limits.yaml・承認ファイル・停止スイッチに触れた変更なし。
 
-## 2. 毎日の数字（前回 wiki 22:30 版 → 今回 23:30 版）
+## 2. 毎日の数字（前回 wiki 23:30 版 → 今回 00:45 版）
 | 指標 | 前回 | 今回 | 差 |
 |---|---|---|---|
-| 本番の損益（pnl.json 23:30） | 利益 0.167・損失 0.875（送信 3・デプロイ 12） | 同じ（new_events 0） | 0 |
+| 本番の損益（pnl.json） | 利益 0.167・損失 0.875（送信 3・デプロイ 12） | 同じ（new_events 0） | 0 |
 | 単位（bots/） | 282（DISABLED 228） | 282（228） | 0 |
-| 流し見 txs_total | 1,982 万 | 2,049 万 | +67 万 |
-| 流し見 txs_24h | 1,378 万 | 1,444 万 | +66 万（あいかわさんの約 8.0%）・coverage 0.146・109 チェーン |
-| u_scout_tx_earners（最新回） | 976 ブロック・235 件 | 975・189（hits_24h_true 72,910） | 回ごとの揺れ |
-| u_earner_verify（最新回） | checked 0・remaining 0 | checked 0・remaining 0 | 入口待ち（変わらず） |
-| u_earner_follow | 207 人・7,209 行・new 15 | 204 人・7,139 行・new 12 | −3 人・−70 行（古い行の整理と見込み） |
-| notes/earners | 5,642 | 5,720 | +78 |
-| 本番 liq_flash_l2 base（stats_send 23:30） | watch_mc_ms p50 730・head_gap 6 | 849・7（loop 1,251、errors 193） | 悪化、目標 400・4 に届かず |
+| 流し見 txs_total | 2,049 万 | 2,122 万 | +73 万 |
+| 流し見 txs_24h | 1,444 万 | 1,517 万 | +73 万（あいかわさんの約 8.4%）・coverage 0.147・109 チェーン |
+| u_scout_tx_earners（最新回） | 975 ブロック・189 件 | 998・307（hits_24h_true 82,632） | 回ごとの揺れ、24h の当たりは +9,722 |
+| u_earner_verify | checked 0・remaining 0 | checked 0・remaining 0、累計 5,755（plausible 2,454・no_profit 2,288・one_sided 684・unverified 238・own_funds 91） | 入口と同じ速さで消化（下の注） |
+| u_earner_follow | 204 人・7,139 行・new 12 | 210 人・7,335 行・new 12 | +6 人・+196 行 |
+| notes/earners | 5,720 | 5,819 | +99 |
+| loadavg（services.txt） | 7.40〜7.76（15 分） | 8.34 / 7.35 / 7.48（研究 00:30 は 1 分 9.38） | 悪化傾向・nproc 2 |
+| 本番 liq_flash_l2 base（stats_send） | watch_mc_ms p50 849・head_gap 7 | 680・6（loop 1,005、errors 193） | 少し良いが目標 400・4 に届かず |
+| 本番 liq_flash_l2 arbitrum | 1,108〜1,258・8 | 1,227・8 | 変わらず遅い |
 
-歩留まり：作り手の新規 0（作らない記録：Gnosis・BSC のフラッシュの借り手は全部ちりの輪）、本番の送信 0・デプロイ 0。
+歩留まり：作り手の新規 0（00:04〜00:37 の 5 回とも「まねる相手 0・作らない」）、paper の判定 00:55 は promote・demote・fix 0、本番の送信 0・デプロイ 0。
 
-## 3. 直したこと（P124 の切り分け）
-- 仮説（前回）：見張りの遅さは CPU 不足か、中継 1 プロセスの GIL か。
-- 測定（services.txt 23:00・23:15・23:30 版、前回入れた loadavg と CPU 秒）：
-  - loadavg（15 分平均）7.40〜7.76、nproc 2 → 実行待ちが常にコアの約 3.7 倍。
-  - 15 分あたりの CPU 秒：qd-relay 543・588（0.60〜0.65 コア）、qd-runner 418・361（0.40〜0.46）、qd-tx-skim 275・265（0.30）、qd-ai-exec 86・89、qd-runner-ds 77・85、qd-bot-liq-flash-dryrun 70・74、qd-live-liq-flash-l2 59・65。常駐だけで約 1.8 コア、ほかにタイマー（作り手・判定・sync・wiki push）。
-  - qd-runner の起動は 21:45:47 JST＝nice 入りで動いている。
-- 結論：**CPU 不足**（loadavg ≥ nproc）。中継は 1 コアに届いておらず GIL の天井ではないので、研究役の案 1（live だけ別の中継プロセス）は CPU を増やさず効かない見込み → 入れない。
-- P124 を「fixing（オーナー待ち）」にした。
+注（verify の remaining 0 は詰まりではない）：notes/earners 5,819 本のうち累計の判定 5,755。earn/harvest はサーバーで動き、同じサーバーの u_earner_verify（2 分ごと）が push 前に読むので、wiki の版の時点では残りが 0 になる。前回の「入口待ち」は正しい。
+
+## 3. 直したこと
+- コードの変更なし。検討したが入れなかったもの：tx_skim の CPUQuota 70→30%。
+  - 理由：tx_skim の実使用は約 0.30 コア（15 分 265〜275 CPU 秒）で、70% の上限に当たっていない。30% にしても下がるのはごく一部で、流し見（あいかわさんとの比較の指標）を削る割に本番の速さの戻りが小さい見込み。
+  - さらに研究 01:00（notes/proposals/2026-12-21-missed-liq-op-arb.md）で、本番が取れていない直接の理由は速さではなく「候補 0」（Optimism の Aave v3 で他人の清算 24h 13 件・独占者 1 人に対し、本番の見張り 6 人／借り手 1,470）と分かった。速さより見張りの選び方が先。
 
 ## 4. RPC での確かめ
-- 新しい依頼なし。数字はサーバーが中継で取った status/（pnl・runner.scoreboard・tx_skim・live_liq_flash_l2.stats_send・services.txt）。
+- 新しい依頼なし。研究役の依頼 2 本（researcher-20261221-0100-missed-liq-optimism・-arbitrum）の答え待ち＝Optimism の 13 件が見張りの外か内かは未確認。
 
 ## 5. 問題の台帳
-- P124 fixing（オーナー待ち）。ほか変わらず：verify P94・P99・P108・P66、open P120・P112・P109・P88（オーナー）・P44（オーナー）。
+- P124 fixing（オーナー待ち、loadavg は悪化傾向）。ほか変わらず：verify P94・P99・P108・P66、open P120・P112・P109・P88（オーナー）・P44（オーナー）。
 
 ## 6. あいかわさんとの差
-- いちばん差が大きいのは変わらず「本番で実際に送れた数」（送信 3・差し引き −0.708 ドル）。本番の見張りの遅さの原因がサーバーの CPU 不足と分かった。
+- いちばん差が大きいのは変わらず「本番で実際に送れた数」（送信 3・差し引き −0.708 ドル）。今回分かった一番の原因は「他人が清算している借り手を本番が見張っていない」こと（Optimism 13 件/日に候補 0）。
 
 ## 次の一手
-- **オーナーへ（お金が要る）**：サーバーの型を m7i-flex.large（2 vCPU・8GB）→ 4 vCPU（例 m7i-flex.xlarge、費用は約 2 倍）に上げるか決めてください。上げれば本番の見張り（base p50 849 ms・head_gap 7）が目標（400 ms・4）に近づく見込み。
-- **研究役へ**：型を上げた場合の月の費用と残りの無料枠（200 ドル）での持ち時間を notes/proposals に見積もる。
-- **live-ops／次の meta へ**：型を上げない場合の案：tx_skim の CPUQuota 70→30%（0.30 コアを 0.15 前後に）で中継の paper の仕事を減らし、前後 1 時間で base の watch_mc_ms と txs_24h を比べる。流し見はあいかわさんとの比較の指標なので、本番が速くなる分と比べて決める。
-- **scout へ**：arbitrum・bsc・polygon・optimism の当たりから清算者・フラッシュの借り手を先に深掘り（候補 0 が続く）。
+- **研究役・live-ops へ**：researcher-20261221-0100-missed-liq-* の答えで、Optimism の 13 件の user が本番の見張り（6 人）に入っていたかを分ける。見張りの外なら、liq_flash_l2 の見張りの選び方（HF の閾値・人数 6）を広げる修正を live-ops（Opus）が入れ、前後を missed_unwatched と candidates で比べる。1 件 1 ドル未満のちりなら Optimism は追わない。
+- **オーナーへ（お金が要る、変わらず）**：サーバーを 4 vCPU（例 m7i-flex.xlarge、約 +70 ドル/月）に上げるか。loadavg 7.5〜9.4／2 コア。
+- **scout へ**：Optimism の清算者 0x13c79a1f（契約 0x551c92e9、フラッシュ）を notes/earners の形式（証拠の取引つき）で書き、u_earner_verify に通す。
 - **paper-judge へ**：cx_gnosis_dual_liquidator_routes・fb_liq_moonwell_op・fb_liq_euler_base_c64f の最初の結果で判定（cx_ は Opus）。
 - オーナーへ：ethereum の清算は max_gas_gwei 0（変わらず）。

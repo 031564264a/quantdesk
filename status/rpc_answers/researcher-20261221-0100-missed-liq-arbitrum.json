@@ -1,0 +1,46 @@
+{
+ "id": "researcher-20261221-0100-missed-liq-arbitrum",
+ "chain": "arbitrum",
+ "by": "researcher",
+ "asked": "本番 liq_flash_l2 の arbitrum は候補 0（または売れない借り手だけ）だったが、台帳では Aave v3 Pool の清算が 24 時間に 3 件。取られた借り手・資産・額・清算者・ブロックを読み、見張りに入っていたか・経路があったかを確かめる",
+ "answered_at": "2026-12-21 00:45:05 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x1fdfa330",
+     "toBlock": "0x1fe50230",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x0000000000000000000000002f2a2543b76a4166549f7aab2e75bef0aefc5b0f",
+      "0x000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831",
+      "0x0000000000000000000000001808b25419a0a5b2d61a80839ac4893b8d3ad59f"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000000aa1ca000000000000000000000000000000000000000000000000000000000000063e000000000000000000000000ca2e2f2e9ba71af38f41ea468f06134b98a1c9de0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x1fe2afca",
+     "transactionHash": "0x97c03754e1762e64afa9b0587e71db485175345c7c76099d2586ad780eb871dc",
+     "transactionIndex": "0x3",
+     "blockHash": "0x320cd867e790724ff3789056164f8f39b87a0fbbf24ef9e6df06be71e1f2e339",
+     "blockTimestamp": "0x6b2745c4",
+     "logIndex": "0x15",
+     "removed": false
+    }
+   ],
+   "chunks": 60,
+   "chunk_blocks": 5000,
+   "partial_to_block": "0x1fe4370f",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  }
+ ]
+}
