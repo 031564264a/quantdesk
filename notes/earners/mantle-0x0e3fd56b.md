@@ -1,7 +1,7 @@
-# mantle 0x0e3fd56b3158aa7316c5ab2d49cc07f71b5aed13（scout: u_scout_tx_earners、2026-12-20 14:30 JST 更新）
+# mantle 0x0e3fd56b3158aa7316c5ab2d49cc07f71b5aed13（scout: u_scout_tx_earners、2026-12-20 14:45 JST 更新）
 
 - 手口：selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x5628a59df0ecac3f3171f877a94beb26ba6dfaa0）
-- 直近24時間：116 回、推定利益 1336.23 ドル、平均ガス代 0.0062 ドル
+- 直近24時間：124 回、推定利益 1345.34 ドル、平均ガス代 0.0059 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xb3db74cae1b8c3b381a7df058b9e4bfde68dc2f655019d5e978664f6b4face71, 0xe0f4b92a506d168aa09c7d790d135fd4d90d4ef36e265eb3a13d72450e721a2e, 0xa49e968f81698ec4cbd4987394c6404ecbe7331bc645aa0aab58faf7ea801f5a, 0xddf403485ea5fd5de88e69aee9f03195d155d649dc1e37bf37b4cc20f47706f7, 0xa7095f0e263bc64ed59969578d9282ba71104cdb98313708dcfa6d048affb2b6
+- 証拠の取引：0xb5d24b5e048cfd314aedb74517f06c15886a10ec0ccba52412311b393ab84ec0, 0x2a6f297089f301484621a931f7f8982c56e9593532c105f8b4f754e10d66717f, 0x75358c2cb075a28ff042296fa6f9e40e9872eec2603d5bbdab8ddaa5379d9afd, 0x5f7ff0f6ff975dfb0e1c919105c91ef8be3e0ff27aac7d028cbe949a6c824179, 0xa10f6a853530e89ddf53defc8349286bf04f67dda368a0ed91e4773eab1c8cd1
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

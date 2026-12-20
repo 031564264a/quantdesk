@@ -734,7 +734,7 @@
   "kind": "aave_auto",
   "addr": "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3",
   "native": null,
-  "count_24h": 310,
+  "count_24h": 278,
   "net_pos_usd": 9.81,
   "max_net_usd": 9.36,
   "n_liquidators": 6,
@@ -2296,7 +2296,7 @@
   "kind": "aave_auto",
   "addr": "0x970b12522ca9b4054807a2c5b736149a5be6f670",
   "native": null,
-  "count_24h": 12,
+  "count_24h": 11,
   "net_pos_usd": 0.0,
   "max_net_usd": 0.0,
   "n_liquidators": 1,
@@ -2963,7 +2963,7 @@
   "kind": "comp2",
   "addr": "0xc3c9e322f4aae352ace79d0e62ade3563fb86e87",
   "native": null,
-  "count_24h": 1,
+  "count_24h": 2,
   "net_pos_usd": 0.0,
   "max_net_usd": 0.0,
   "n_liquidators": 1,
@@ -2978,15 +2978,15 @@
   "evidence": [],
   "routes": {
    "0xaf23e0e3ba668c3deed7cb59fbbab88f04cf6960": {
-    "n": 1,
+    "n": 2,
     "contract": "0xaf23e0e3ba668c3deed7cb59fbbab88f04cf6960",
     "selector": "0x03a6a817",
     "flash": {
-     "uniswap_v3": 1
+     "uniswap_v3": 2
     },
     "pools": {
-     "v3:0xb243320bcf9c95db7f74108b6773b8f4dc3adaf5": 1,
-     "v2:0xc75c669a62a7ece0c8d37904b747970467432ad3": 1
+     "v3:0xb243320bcf9c95db7f74108b6773b8f4dc3adaf5": 2,
+     "v2:0xc75c669a62a7ece0c8d37904b747970467432ad3": 2
     },
     "examples": [
      {
@@ -3019,6 +3019,39 @@
       ],
       "kept": {
        "0x3894085ef7ff0f0aedf52e2a2704928d1ec074f1": "51778"
+      },
+      "selector": "0x03a6a817"
+     },
+     {
+      "tx": "0x16b81a775d28d73dcd2a34d1241b735947222acf7fa37cf0a2e269480dbd5e0b",
+      "net_usd": -0.0028,
+      "contract": "0xaf23e0e3ba668c3deed7cb59fbbab88f04cf6960",
+      "flash": [
+       {
+        "by": "uniswap_v3",
+        "lender": "0x47595f7f86f72a4a7c2b33858b2d1a448f663234"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0xb243320bcf9c95db7f74108b6773b8f4dc3adaf5",
+        "kind": "v3",
+        "in": "0x9151434b16b9763660705744891fa906f660ecc5",
+        "in_amt": "7313",
+        "out": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+        "out_amt": "234946389594786915"
+       },
+       {
+        "pool": "0xc75c669a62a7ece0c8d37904b747970467432ad3",
+        "kind": "v2",
+        "in": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+        "in_amt": "234946389594786915",
+        "out": "0x3894085ef7ff0f0aedf52e2a2704928d1ec074f1",
+        "out_amt": "81908"
+       }
+      ],
+      "kept": {
+       "0x3894085ef7ff0f0aedf52e2a2704928d1ec074f1": "75056"
       },
       "selector": "0x03a6a817"
      }
