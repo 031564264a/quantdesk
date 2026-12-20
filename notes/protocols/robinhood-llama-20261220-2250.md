@@ -14,3 +14,11 @@
 
 - 判定：**保留（まねない見込み）**。関数がすべて利用者の LP 管理・回収・引き出しで、清算・オークション・償還の手口が無い。回数も 2〜7 回と少ない。0x73991a25 は collect と multicall を受けるので Uniswap V3 の NonfungiblePositionManager と見ているが **未確認**。
 - 依頼した（答え待ち・未確認）：scout-20261220-2250-llama-robinhood-to（5 契約 × name・symbol・factory・WETH9・asset の eth_call、25 件）。答えで正体を確かめ、NPM・WETH なら「取れない（利用者の自己資金）」に直す。
+
+## 確かめ直し（23:10、RPC の依頼 scout-20261220-2250-llama-robinhood-to の答え。中継の research レーン、latest）
+- 0x73991a25c818bf1f1128deaab1492d45638de0d3：symbol() = `UNI-V3-POS`、WETH9() = 0x0bd7d308…ad73 → Uniswap V3 の NonfungiblePositionManager（**確認**）。
+- 0x4857db576ee0e45f10525ec59527bfd10beec60b：name() = `Slipstream V3 Deposit`、factory() = 0xc63d7338…e136 → 預け入れの係（arcadia の withdraw は自分の LP の引き出し）。
+- 0x58daec3116aae6d93017baaea7749052e8a04fa7：name() = `Uniswap v4 Positions NFT`、WETH9() = 0x0bd7d308… → v4 の PositionManager（gage の 0xdd46508f は modifyLiquidities）。
+- 0x9eead18cf127923f87d1caea33f28ea0469f48cf：WETH9() = 0x0bd7d308…、symbol() は revert → 周辺の係（ルーター等）。
+- 0x6ee47d99ba3975ef2c4312c838306e771c1a43c5：答えは revert か「no capacity for lane research」だけ（**未確認**）。
+- 結論：7 送り主はすべて LP の位置の管理・引き出しで、清算・オークション・償還の手口は無い。判定を **まねない（自己資金の LP 管理）** に変える。
