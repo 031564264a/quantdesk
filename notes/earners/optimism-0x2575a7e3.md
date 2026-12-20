@@ -1,7 +1,7 @@
-# optimism 0x2575a7e372c2b6ad8250225d8ffefbb293dd2580（scout: ds_scout_bridge_ce_swaps、2026-12-16 14:30 JST 更新）
+# optimism 0x2575a7e372c2b6ad8250225d8ffefbb293dd2580（scout: u_scout_tx_earners、2026-12-21 05:00 JST 更新）
 
-- 手口：bridged-asset thin-pool swap（V2/V3 Swap ログ、送信者のトークン正味増減 × llama 実価格 − 送付ネイティブ − ガス）（呼び出し先 0x6131b5fae19ea4f9d964eac0408e4408b66337b5）
-- 直近24時間：3 回、推定利益 2.3362 ドル、平均ガス代 0.001347 ドル
+- 手口：selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x6131b5fae19ea4f9d964eac0408e4408b66337b5）
+- 直近24時間：7 回、推定利益 599.68 ドル、平均ガス代 0.0009 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x95ef0324709e67b981da185aa4fb9e34fb9c9f8cdefe757c02ecc72b1db4cdf1, 0x7b97ea3b7bf69e6ef1104b7d610cc5f8f5d4f49a34d6c66c055cf3469361bbc7, 0x5a8b892bf29c01a4dda45afd895e32b97e009ef6a53f6432e650fce8d2b02a40
-- 出典：scout 単位 ds_scout_bridge_ce_swaps の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xdf85cc1e725e2bcd7005f5e0aab67f565428bfe249781a32c9931bad2d2b9919, 0xb8d09183191029e62f6f0cbe8504c407bace4b1ae2201fe26ac1060c959bf05d, 0xd3326f077786c216b2b898849be03e40d18a151f9f37b123f2ee8671580092d4, 0x709cbf9f9f9a2894249123dd806b5deca58ce26e90dc15d0d4db3ceff2e5c9f9, 0x74976b4621e672f6bb868877e2179929315e29996f772cd92f75cfffe1e52d8f
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
