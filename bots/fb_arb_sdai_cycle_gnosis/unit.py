@@ -40,7 +40,7 @@ import time
 import requests
 
 INTERVAL_SEC = 30
-ENABLED = True
+ENABLED = False   # 02:00 QuoterV2 0x7e9cb349 は Gnosis にコード無し（答え fb-20261221-0145-gnosis-quoter）。番地が分かるまで止める
 NAME = "fb_arb_sdai_cycle_gnosis"
 RELAY = "http://127.0.0.1:8545/paper/gnosis"
 

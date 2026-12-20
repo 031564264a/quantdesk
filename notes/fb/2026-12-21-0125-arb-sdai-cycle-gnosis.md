@@ -45,3 +45,8 @@
   628 取引、プラス 618。1 WXDAI 超は 6 件（+6.08・+4.17・+4.16・+3.91・+2.78・+2.73）、0.1 超は 13 件、残りは 1 セント前後。
   -34.17 の 1 件は引き出しと見られる（**未確認**）。それを除いたプラスの合計 ≒ +24.6 WXDAI/4.3 時間（ガス代は引いていない。大きい回はガスに粗利の 9〜15%）。
 - 結論：利益は「大きな swap の後の数回」に集中している（6 件で 23.8 WXDAI）。1 セントの回は数えるだけで、MIN_NET 0.05 で切る。
+
+## 02:00 追記：QuoterV2 の番地が違った（答え fb-20261221-0145-gnosis-quoter、01:46 JST）
+- 測定：eth_getCode(0x7e9cb3499a6cee3babe5c8a3d328ec4a7a9c5dbd) = "0x"（コード無し）、quoteExactInput の 5 呼び出しは全部 result 無し。
+- 処置：ENABLED = False（このままでは quoter_missing で何もしない）。候補 6 つのコードと試しの見積もりを依頼（fb-20261221-0200-gnosis-quoter-cands）。
+- 次の回：答えでコードがあり quoteExactInput が値を返す番地に QUOTER を直して ENABLED = True。無ければ v3 の 2 段を slot0・liquidity・tick から手元で出す形に変える。
