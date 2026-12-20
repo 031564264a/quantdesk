@@ -399,6 +399,8 @@ class Chain(threading.Thread):
         self.last_full = 0
         self.reserves = None  # asset -> (id, aToken, vDebt, decimals)
         self.oracle = None
+        # 12-20 live-ops（提案 2026-12-20-flashl2-loop-cadence の案 1、数えるだけ）：1 周の時間・head の飛び・全体の見直しの秒
+        self.t_loop, self.t_mc, self.t_gap, self.t_scan = [], [], [], []
 
     # --- 借り手の一覧と見張り（fast_aave_small と同じ考え方） ---
     def collect_borrowers(self, head):
@@ -749,6 +751,15 @@ class Chain(threading.Thread):
         except Exception as e:  # noqa: BLE001
             self.s["contract_check_error"] = str(e)[:120]
 
+    def _timing(self, buf, v, key, n=300):
+        """直近 n 回の値の p50・p90 を stats に書く（数えるだけ。損の上限・送る前の守りには関わらない）"""
+        buf.append(v)
+        if len(buf) > n:
+            del buf[0]
+        xs = sorted(buf)
+        self.s[key] = {"p50": round(xs[len(xs) // 2], 1), "p90": round(xs[min(len(xs) - 1, int(len(xs) * 0.9))], 1),
+                       "n": len(xs)}
+
     def run(self):
         self.check_contract()
         last = None
@@ -757,11 +768,16 @@ class Chain(threading.Thread):
             try:
                 head = int(rpc(self.n, "eth_blockNumber", []), 16)
                 if last is None or head > last:
+                    if last is not None:
+                        self._timing(self.t_gap, head - last, "head_gap")
                     last = head
                     self.s["blocks"] += 1
                     if self.watch:
                         calls = [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in self.watch]
-                        for u, (ok, b) in zip(self.watch, multicall(self.n, calls)):
+                        t_mc = time.time()
+                        res = multicall(self.n, calls)
+                        self._timing(self.t_mc, (time.time() - t_mc) * 1000, "watch_mc_ms")
+                        for u, (ok, b) in zip(self.watch, res):
                             if not ok:
                                 continue
                             hf = decode(["uint256"] * 6, b[:192])[5]
@@ -775,6 +791,7 @@ class Chain(threading.Thread):
                                     self.s["last_error_at"] = int(time.time())
                 if now - self.last_full > FULL_SCAN_SEC:
                     self.last_full = now
+                    t_scan = time.time()
                     try:
                         self.collect_borrowers(head)
                     except Exception as e:  # noqa: BLE001
@@ -783,11 +800,13 @@ class Chain(threading.Thread):
                         self.s["backfill_error"] = str(e)[:160]
                     if self.users:
                         self.full_scan()
+                    self._timing(self.t_scan, time.time() - t_scan, "scan_sec", n=50)
             except Exception as e:  # noqa: BLE001
                 self.s["errors"] += 1
                 self.s["last_error"] = str(e)[:200]
                 self.s["last_error_at"] = int(time.time())
                 time.sleep(2)
+            self._timing(self.t_loop, (time.time() - now) * 1000, "loop_ms")
             time.sleep(HEAD_POLL_SEC)
 
 
