@@ -1,0 +1,61 @@
+{
+ "id": "researcher-20261221-0215-missed-liq-arbitrum-rest",
+ "chain": "arbitrum",
+ "by": "researcher",
+ "asked": "前の依頼 researcher-20261221-0100-missed-liq-arbitrum が 0x1fe4370f で打ち切られた残り（約 5.2 万ブロック）。Aave v3 Pool の LiquidationCall の額を読み、本番 liq_flash_l2 が取り逃した清算が塵か確かめる",
+ "answered_at": "2026-12-21 01:45:18 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+     "fromBlock": "0x1fe43710",
+     "toBlock": "0x1fe50230",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x0000000000000000000000002f2a2543b76a4166549f7aab2e75bef0aefc5b0f",
+      "0x0000000000000000000000002f2a2543b76a4166549f7aab2e75bef0aefc5b0f",
+      "0x0000000000000000000000000228b30dd67437abd05be7703acf14efdafec249"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000005adb000000000000000000000000000000000000000000000000000000000000609400000000000000000000000068b570cd9c2e976a85246e41a42adba8fa349c320000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x1fe4b63d",
+     "transactionHash": "0xef46270c1d8676bf4623c8fae6c93621c2e28372c82bbc283ebf034e392b4a7b",
+     "transactionIndex": "0x12",
+     "blockHash": "0x0ffb7c5300dbbeebf67d960018dbea19d5796757ad1d8b99e1789c7240162c0f",
+     "blockTimestamp": "0x6b27df7a",
+     "logIndex": "0x3c",
+     "removed": false
+    },
+    {
+     "address": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x00000000000000000000000082af49447d8a07e3bd95bd0d56f35241523fbab1",
+      "0x000000000000000000000000af88d065e77c8cc2239327c5edb3a432268e5831",
+      "0x000000000000000000000000046f0d907e4c87d598d18c92d3f15cd6c572dfcf"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000000047cc00000000000000000000000000000000000000000000000000000b76ba3a1e4e000000000000000000000000320c53e4a5c9314a32e4407feabbd6a21288d05f0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x1fe4d1a7",
+     "transactionHash": "0x696614b64f33589133a41853b980da0dfdb4432580e5308315373911a8b444f6",
+     "transactionIndex": "0x4",
+     "blockHash": "0xea2b5e3be4c17e114b2d83462b1d9cacdc32dfe5e1ecd7b631830dd928813ee2",
+     "blockTimestamp": "0x6b27e6d1",
+     "logIndex": "0x19",
+     "removed": false
+    }
+   ],
+   "chunks": 11,
+   "chunk_blocks": 5000
+  }
+ ]
+}
