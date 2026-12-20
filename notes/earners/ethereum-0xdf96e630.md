@@ -1,0 +1,7 @@
+# ethereum 0xdf96e630c9b698b65a3185c45155bf61c1dcb895（scout: u_scout_tx_earners、2026-12-20 20:15 JST 更新）
+
+- 手口：selector 0x0c307f76（全取引の流し見で検出）（呼び出し先 0x8feab81d36e7576107d5de0758c1b839be31b4f6）
+- 直近24時間：41 回、推定利益 3545.26 ドル、平均ガス代 0.2585 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0xf3065cab0f73b8a7490c6c61a079f9612e93c53137038dc2d37971ea9e6f2a1b, 0xe9ef1227858bc00ae94fb4391c1e990b4bcc7f6828e036e4543b3390417b3619, 0xeeefd35ad351ec73430b280243b4226114ea42d02fa9e0bb222ee55dbec11234, 0x4e93d37cce357dea157a5b937321579f64722a36394d703a80e4ed185b3986af, 0xb388d0dca04239426d9e2a05d1beafd9f88269f06e132e9661741062cfc08453
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
