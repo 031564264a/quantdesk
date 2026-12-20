@@ -1,6 +1,6 @@
 {
  "base": {
-  "blocks": 291134,
+  "blocks": 291662,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -11,7 +11,7 @@
   "reverted": 0,
   "errors": 193,
   "sim_best_net_usd": null,
-  "borrowers": 1609,
+  "borrowers": 1608,
   "watching": 200,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
@@ -25,35 +25,35 @@
   "scan_sec": {
    "p50": 7.4,
    "p90": 12.3,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 1093.4,
-   "p90": 2648.6,
+   "p50": 1427.1,
+   "p90": 2745.5,
    "n": 300
   },
   "head_gap": {
-   "p50": 6,
-   "p90": 14,
+   "p50": 8,
+   "p90": 15,
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 751.1,
-   "p90": 1770.7,
+   "p50": 1005.1,
+   "p90": 1873.2,
    "n": 300
   },
   "tag": "pending",
-  "pending_checks": 30095
+  "pending_checks": 30623
  },
- "updated": 1797775199,
+ "updated": 1797776099,
  "mode": "send",
  "loss_today_usd": 0.0,
  "polygon": {
-  "blocks": 104390,
-  "candidates": 3027,
+  "blocks": 104862,
+  "candidates": 3028,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 30650,
+  "sim_revert": 30670,
   "skipped": 1108,
   "sent": 0,
   "landed": 0,
@@ -63,15 +63,17 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "backfill_error": "\"method_not_supported\"",
-  "watching": 141,
+  "watching": 142,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conn",
   "seeded_from_dryrun": 141,
-  "borrowers": 1072,
+  "borrowers": 1073,
   "skip_half_dust": 1919,
-  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
+  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x930bb771\"}",
   "revert_by_kind": {
    "full:nodata": 27255,
-   "full:Error(string)": 3395
+   "full:Error(string)": 3395,
+   "full:HealthFactorNotBelowThreshold": 10,
+   "half:HealthFactorNotBelowThreshold": 10
   },
   "revert_samples": {
    "full:nodata": [
@@ -99,22 +101,48 @@
      "n_cols": 1,
      "fee": "direct:10000"
     }
+   ],
+   "full:HealthFactorNotBelowThreshold": [
+    {
+     "user": "0x756dd1333ddc7dafbbce6916f90d66e2bbab887d",
+     "debt": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+     "debt_bal": "5082361670",
+     "debt_usd": 5081.98,
+     "coll": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619",
+     "coll_usd": 6896.89,
+     "n_debts": 1,
+     "n_cols": 3,
+     "fee": "direct:500"
+    }
+   ],
+   "half:HealthFactorNotBelowThreshold": [
+    {
+     "user": "0x756dd1333ddc7dafbbce6916f90d66e2bbab887d",
+     "debt": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+     "debt_bal": "5082361670",
+     "debt_usd": 5081.98,
+     "coll": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619",
+     "coll_usd": 6896.89,
+     "n_debts": 1,
+     "n_cols": 3,
+     "fee": "direct:500"
+    }
    ]
   },
   "skip_no_coll": 1108,
   "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionEr",
-  "backoff_users": 2,
+  "backoff_users": 1,
   "backfill_back": 98009868,
   "last_error_at": 1797758237,
   "zombies_skipped": 2,
   "scan_sec": {
    "p50": 5.2,
    "p90": 7.6,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 815.7,
-   "p90": 1926.0,
+   "p50": 1086.8,
+   "p90": 1928.0,
    "n": 300
   },
   "head_gap": {
@@ -123,18 +151,18 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 503.7,
-   "p90": 998.2,
+   "p50": 622.4,
+   "p90": 1085.3,
    "n": 300
   },
   "tag": "latest"
  },
  "arbitrum": {
-  "blocks": 104250,
-  "candidates": 3742,
+  "blocks": 104559,
+  "candidates": 3743,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 17770,
+  "sim_revert": 17780,
   "skipped": 1965,
   "sent": 0,
   "landed": 0,
@@ -149,11 +177,11 @@
   "borrowers": 5288,
   "seeded_from_dryrun": 200,
   "skip_no_coll": 1965,
-  "skip_half_dust": 1777,
-  "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
+  "skip_half_dust": 1778,
+  "last_revert": "{\"message\": \"execution reverted\", \"data\": \"0x\", \"code\": 3}",
   "revert_by_kind": {
-   "full:nodata": 15993,
-   "full:Error(string)": 1777
+   "full:nodata": 16002,
+   "full:Error(string)": 1778
   },
   "revert_samples": {
    "full:nodata": [
@@ -189,29 +217,29 @@
   "last_error_at": 1797758237,
   "zombies_skipped": 1,
   "scan_sec": {
-   "p50": 25.5,
+   "p50": 26.3,
    "p90": 42.1,
-   "n": 31
+   "n": 32
   },
   "loop_ms": {
-   "p50": 1723.4,
-   "p90": 3205.0,
+   "p50": 2078.5,
+   "p90": 3671.9,
    "n": 300
   },
   "head_gap": {
-   "p50": 8,
-   "p90": 13,
+   "p50": 10,
+   "p90": 16,
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 1184.8,
-   "p90": 2242.7,
+   "p50": 1416.3,
+   "p90": 2593.8,
    "n": 300
   },
   "tag": "latest"
  },
  "base@aave_auto_base_0x8f44fd": {
-  "blocks": 131564,
+  "blocks": 132861,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -235,23 +263,23 @@
   "scan_sec": {
    "p50": 6.7,
    "p90": 9.5,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 579.8,
-   "p90": 1018.1,
+   "p50": 421.9,
+   "p90": 908.5,
    "n": 300
   },
   "head_gap": {
-   "p50": 4,
+   "p50": 3,
    "p90": 6,
    "n": 300
   },
   "tag": "pending",
-  "pending_checks": 63679
+  "pending_checks": 64977
  },
  "ethereum": {
-  "blocks": 5818,
+  "blocks": 5890,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -260,25 +288,25 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 80,
+  "errors": 81,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "seeded_from_dryrun": 109,
-  "borrowers": 11730,
+  "seeded_from_dryrun": 111,
+  "borrowers": 11729,
   "backfill_back": 26449513,
-  "watching": 109,
+  "watching": 111,
   "last_error": "{\"code\": -32603, \"message\": \"upstream unavailable\"}",
-  "last_error_at": 1797772660,
+  "last_error_at": 1797775221,
   "zombies_skipped": 0,
   "scan_sec": {
-   "p50": 58.6,
-   "p90": 78.2,
-   "n": 30
+   "p50": 56.7,
+   "p90": 73.8,
+   "n": 31
   },
   "loop_ms": {
-   "p50": 503.5,
-   "p90": 1501.9,
+   "p50": 648.8,
+   "p90": 1788.7,
    "n": 300
   },
   "head_gap": {
@@ -287,14 +315,14 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 639.9,
-   "p90": 1370.8,
+   "p50": 673.1,
+   "p90": 1353.5,
    "n": 300
   },
   "tag": "latest"
  },
  "ethereum@spark_ethereum": {
-  "blocks": 6491,
+  "blocks": 6565,
   "candidates": 137,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -318,13 +346,13 @@
   "zombies_skipped": 60,
   "backfill_error": "{\"code\": -32602, \"message\": \"block range extends beyond current head block: requested 26666730, head 26666729\"}",
   "scan_sec": {
-   "p50": 12.3,
+   "p50": 11.4,
    "p90": 19.2,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 571.5,
-   "p90": 1321.0,
+   "p50": 629.1,
+   "p90": 1622.4,
    "n": 300
   },
   "head_gap": {
@@ -333,14 +361,14 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 645.1,
-   "p90": 1400.0,
+   "p50": 658.4,
+   "p90": 1509.8,
    "n": 300
   },
   "tag": "latest"
  },
  "ethereum@ethereum_lido": {
-  "blocks": 6608,
+  "blocks": 6683,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -363,11 +391,11 @@
   "scan_sec": {
    "p50": 2.4,
    "p90": 3.7,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 599.4,
-   "p90": 1393.0,
+   "p50": 617.4,
+   "p90": 1669.9,
    "n": 300
   },
   "head_gap": {
@@ -376,14 +404,14 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 638.3,
-   "p90": 1292.2,
+   "p50": 664.5,
+   "p90": 1414.9,
    "n": 300
   },
   "tag": "latest"
  },
  "scroll": {
-  "blocks": 34432,
+  "blocks": 34846,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -406,12 +434,12 @@
   "backfill_error": "\"message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403\"",
   "scan_sec": {
    "p50": 3.4,
-   "p90": 9.7,
-   "n": 32
+   "p90": 11.2,
+   "n": 33
   },
   "loop_ms": {
-   "p50": 557.4,
-   "p90": 1769.0,
+   "p50": 858.1,
+   "p90": 1825.3,
    "n": 300
   },
   "head_gap": {
@@ -420,14 +448,14 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 428.0,
-   "p90": 884.9,
+   "p50": 532.1,
+   "p90": 994.5,
    "n": 300
   },
   "tag": "latest"
  },
  "optimism": {
-  "blocks": 33889,
+  "blocks": 34301,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -451,11 +479,11 @@
   "scan_sec": {
    "p50": 7.2,
    "p90": 11.0,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 573.1,
-   "p90": 1806.6,
+   "p50": 970.1,
+   "p90": 1941.1,
    "n": 300
   },
   "head_gap": {
@@ -464,14 +492,14 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 453.4,
-   "p90": 947.7,
+   "p50": 570.8,
+   "p90": 1039.3,
    "n": 300
   },
   "tag": "latest"
  },
  "ink": {
-  "blocks": 46454,
+  "blocks": 46933,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -484,21 +512,21 @@
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "seeded_from_dryrun": 8,
+  "seeded_from_dryrun": 9,
   "borrowers": 665,
   "backfill_back": 61641361,
-  "watching": 8,
+  "watching": 9,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connecti",
   "last_error_at": 1797758237,
   "zombies_skipped": 0,
   "scan_sec": {
-   "p50": 5.0,
+   "p50": 4.8,
    "p90": 7.9,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 737.8,
-   "p90": 1950.6,
+   "p50": 1047.2,
+   "p90": 1993.1,
    "n": 300
   },
   "head_gap": {
@@ -507,14 +535,14 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 461.1,
-   "p90": 978.9,
+   "p50": 572.1,
+   "p90": 1072.7,
    "n": 300
   },
   "tag": "latest"
  },
  "optimism@aave_auto_optimism_0x801e0d": {
-  "blocks": 35368,
+  "blocks": 35814,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -536,13 +564,13 @@
   "zombies_skipped": 0,
   "backfill_error": "{\"code\": 402, \"message\": \"{'code': -32005, 'message': 'Payment Required', 'data': {'see': 'https://infura.io/dashboard'}}\"}",
   "scan_sec": {
-   "p50": 2.4,
+   "p50": 2.3,
    "p90": 3.1,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 552.0,
-   "p90": 1044.3,
+   "p50": 521.0,
+   "p90": 952.4,
    "n": 300
   },
   "head_gap": {
@@ -553,7 +581,7 @@
   "tag": "latest"
  },
  "bsc": {
-  "blocks": 9781,
+  "blocks": 10234,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -568,18 +596,18 @@
   "contract_outdated": false,
   "graph": "no_key:unset",
   "seeded_from_dryrun": 3,
-  "borrowers": 95,
+  "borrowers": 96,
   "backfill_back": 140205431,
   "zombies_skipped": 0,
-  "watching": 3,
+  "watching": 4,
   "scan_sec": {
    "p50": 38.7,
    "p90": 255.7,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 1123.6,
-   "p90": 1906.6,
+   "p50": 1170.5,
+   "p90": 1974.2,
    "n": 300
   },
   "head_gap": {
@@ -588,8 +616,8 @@
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 591.4,
-   "p90": 1064.9,
+   "p50": 563.1,
+   "p90": 1041.2,
    "n": 300
   },
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
@@ -597,7 +625,7 @@
   "last_error_at": 1797758237
  },
  "avalanche": {
-  "blocks": 10186,
+  "blocks": 10647,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -611,29 +639,29 @@
   "tag": "latest",
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "seeded_from_dryrun": 19,
-  "borrowers": 387,
-  "backfill_back": 102345846,
+  "seeded_from_dryrun": 20,
+  "borrowers": 460,
+  "backfill_back": 102305846,
   "zombies_skipped": 0,
-  "watching": 19,
+  "watching": 20,
   "scan_sec": {
-   "p50": 27.9,
+   "p50": 28.1,
    "p90": 48.3,
-   "n": 31
+   "n": 32
   },
   "loop_ms": {
-   "p50": 610.2,
-   "p90": 1766.7,
+   "p50": 881.1,
+   "p90": 1895.8,
    "n": 300
   },
   "head_gap": {
-   "p50": 1,
+   "p50": 2,
    "p90": 3,
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 396.4,
-   "p90": 886.0,
+   "p50": 495.9,
+   "p90": 984.8,
    "n": 300
   },
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/avalanche (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1',",
@@ -641,7 +669,7 @@
   "last_error_at": 1797758237
  },
  "bsc@aave_auto_bsc_0xcb0620": {
-  "blocks": 9529,
+  "blocks": 10013,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -650,38 +678,38 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 3,
+  "errors": 4,
   "sim_best_net_usd": null,
   "tag": "latest",
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "seeded_from_dryrun": 1,
+  "seeded_from_dryrun": 2,
   "borrowers": 5,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "zombies_skipped": 0,
-  "watching": 1,
+  "watching": 2,
   "scan_sec": {
-   "p50": 47.5,
+   "p50": 41.9,
    "p90": 239.0,
-   "n": 32
+   "n": 33
   },
   "loop_ms": {
-   "p50": 1024.7,
-   "p90": 1727.9,
+   "p50": 1206.0,
+   "p90": 2066.2,
    "n": 300
   },
   "head_gap": {
-   "p50": 3,
-   "p90": 5,
+   "p50": 4,
+   "p90": 6,
    "n": 300
   },
   "watch_mc_ms": {
-   "p50": 508.1,
-   "p90": 1039.8,
+   "p50": 567.0,
+   "p90": 1042.8,
    "n": 300
   },
   "backfill_back": 140123431,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connecti",
-  "last_error_at": 1797758237
+  "last_error": "{\"code\": -32602, \"message\": \"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode\"}",
+  "last_error_at": 1797775748
  }
 }
