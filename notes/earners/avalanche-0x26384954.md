@@ -1,7 +1,7 @@
-# avalanche 0x26384954549d2f55b3d5d2fae9eed4425f48b162（scout: ds_scout_bridged_lag_fantom_avalanche、2026-12-20 09:30 JST 更新）
+# avalanche 0x26384954549d2f55b3d5d2fae9eed4425f48b162（scout: u_scout_tx_earners、2026-12-20 12:00 JST 更新）
 
-- 手口：bridged-asset-lag 型の Swap 送信者（0x0 からの mint を受けたブリッジ資産の薄いプールでの Swap。送信者の ERC20 正味増減 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス。selector 0x74eabc3f（呼び出し先 0x679ca43b74d3b4b2a417051387571cb6a055fbe4）
-- 直近24時間：288.0 回、推定利益 133.213 ドル、平均ガス代 0.007004 ドル
+- 手口：selector 0x74eabc3f（全取引の流し見で検出）（呼び出し先 0x679ca43b74d3b4b2a417051387571cb6a055fbe4）
+- 直近24時間：23 回、推定利益 155.84 ドル、平均ガス代 0.0079 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xcf6944b355c1d8603f50956c29ddf27c67be71f738db24842c76958de713a90e
-- 出典：scout 単位 ds_scout_bridged_lag_fantom_avalanche の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xa856c64f46671a55a4b5d12344edc17e7c4e2258ff5e7775d2b2df39862ff808, 0x5a0764ac8b2ff108a60a8f4bd0075f06e4d37105202bd4fdd282c2501304b582, 0x4df55bbff307076ebf6faf9aeecc8ece46f265575906206cad3b2b4c14930578, 0x7780209343fcc8544e8eea3e499c0f3223a6be07dbc98a12dafc251017866642, 0xe514524832b229fbf09c4bd971d3bd6fcaa7cc720bde4c9cff27eaf9e064efff
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
