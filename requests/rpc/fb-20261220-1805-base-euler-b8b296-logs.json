@@ -1,0 +1,48 @@
+{
+ "id": "fb-20261220-1805-base-euler-b8b296-logs",
+ "by": "builder",
+ "why": "台帳（wiki status/event_ledger.json 12-20 17:37 JST 版）で Base の Euler v2 vault 0xb8b29614 に 24 時間で 1 件の清算（標本なし・単位なし、last 1797715474）。ブロックは 72,267,229↔1797643820・1 秒 5.0008 ブロックで逆算（約 72625556）±4,000。取引が分かったら受領書を依頼し、純益がプラスの清算者がいれば fb_liq_euler_arb_0a1e の写しの単位（Base）を作る。asset()・symbol()・EVC() も読む",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xb8b29614fc7c93a75798453ee838ca3e20b60c6f",
+     "fromBlock": "0x4541df4",
+     "toBlock": "0x4543d34"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb8b29614fc7c93a75798453ee838ca3e20b60c6f",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb8b29614fc7c93a75798453ee838ca3e20b60c6f",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb8b29614fc7c93a75798453ee838ca3e20b60c6f",
+     "data": "0xa70354a1"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
