@@ -1,7 +1,7 @@
-# optimism 0x18a3dcf74ea853b97bd683f275b4088407fcab27（scout: u_scout_tx_earners、2026-12-20 17:15 JST 更新）
+# optimism 0x18a3dcf74ea853b97bd683f275b4088407fcab27（scout: u_scout_tx_earners、2026-12-20 17:31 JST 更新）
 
 - 手口：selector 0x49c36c07（全取引の流し見で検出）（呼び出し先 0x98374401eab7eca7c5b8243a834c0dc6b4dd4c69）
-- 直近24時間：77 回、推定利益 565.44 ドル、平均ガス代 0.0016 ドル
+- 直近24時間：79 回、推定利益 618.96 ドル、平均ガス代 0.0017 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xe2ef41c2aed24a30c2614e8b177765b7f8c6d04737c3d65d1514cba43024d248, 0x4cd60d5b1109d82bd50a0554402d82d1134da7db3e788e19939adbe0f5e249b8, 0xcf651c1cdc07be1d59aa21127beea2f1edc1b20d0cf850967c3d8fc3ce893d43, 0x5dabd40096a2eec4e7ef75b16d39608b8d98f134af98ea3c924e1eb28852cc66, 0xc0e38011a62c2e1d74a8c38b151e92a0251beb6397d1f931b94af572b3fc959b
+- 証拠の取引：0x6d0a13584c3806e66cefc97087f85c7864044598cae3fd325dfe85f57655b648, 0x1ce161cbc2c12006ad74dfd1a9fca73e671100588cbaa24c90f0d75bfae05079, 0x8f5720f73a6c0bcdc1fe691bbf8d84c2ca630f03349935f733ebc7c9f9e55f11, 0x378c1bbf2ffc1db800333b485dd24d0a2c37a9cf46568282ed5a77e878f917b6, 0xba7407f5e35497420591fb7a1101d83028db7c21f65a186ef136acc076bd2df3
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
