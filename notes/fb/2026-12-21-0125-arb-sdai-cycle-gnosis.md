@@ -26,3 +26,12 @@
 - 根拠のある相手・輪・換金（最後は WXDAI だけ）はそろった。速さは不利（相手は 1,000 gwei 超、こちらの上限 5 gwei、30 秒おき）。
 - 測るもの：race_cum の won_race と lost_race、taker_is_earner、best_in_window.net。runs 300 で opportunities 0 か won 0 なら止める。
 - 次の段（won が出たら）：Balancer V2 の vault（手数料 0）で借りて輪を回し、届かなければ取り消す契約（atomic）。solc のある場所で作る。
+
+## 01:40 追記：プールの型の答えで直した（答え scout-20261221-0110-gnosis-sdai-cycle、01:16 JST、中継の research レーン）
+- 測定：0x0f9d54d9 だけが v2（token0 GNO・token1 WXDAI、fee() はリバート）。0x38954fab（wstETH/GNO・fee 3000）・0x67209925（wstETH/sDAI・3000）・
+  0x891f88fa（sDAI/WXDAI・500）は Uniswap v3（コード 22,143 バイト、工場 0xe32f7dd7…89b1 が埋め込み）。0xb3341ca6 は token0 が無く fee() が 12,000,000＝別の型。
+- 受領書のログ：0x22b16f09・0x752bb8eb とも**ブロックの 3 番目**（transactionIndex 0x3）。0x752bb8eb に Balancer V2 の vault の FlashLoan（0x0d7d75e0）＝借りて回す。
+  priority fee 2,078.6 gwei・1,474.7 gwei。
+- 直したこと：前の版（01:25 push）は 5 プールを全部 v2 として数えていた＝v3 の 3 プールで getReserves がリバートして輪が組めない形だった。
+  v3 の段を QuoterV2 の quoteExactInput（そのブロックの状態）に変え、輪を A・A_rev・C（v3 で WXDAI→sDAI）・C_rev の 4 つにした。0xb3341ca6 は外した。
+- QuoterV2 の番地は**未確認（依頼 fb-20261221-0145-gnosis-quoter の答え待ち）**。無ければ quoter_missing で何もしない。
