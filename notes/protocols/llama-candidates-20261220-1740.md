@@ -13,3 +13,10 @@
 | optimism | Sushi v3 | 0x1bdf07d8 | 0xc43fd459・0x2504561c 2 回 | WETH | 保留（関数が未確認。依頼の答え待ち） |
 
 結論（この回）：7 人のうち 3 人は流動性の手数料・払い戻し（自分の資金）でまねない。4 人は未確認（RPC の依頼の答え待ち）。次の回で、ログから証拠の取引を拾い txs で受領書（erc20_net・gas_cost_wei）を読む。
+
+## 18:30 追記（17:40 の依頼の答え、scout-pc）
+- optimism 0x8965df1f：まねない（小さい。送り主宛ての Transfer 0 件、差し引き WETH 1.86e-6）。
+- optimism 0x1bdf07d8：まねない（小さい・速さ勝負。nonce 72,557、差し引き WETH 8.0e-9）。
+- ink 0x1aabe006：0x01fb6a3e を 5 回で計約 7,400 万枚受け取る。受領書の依頼 scout-20261220-1830-llama-ink の答え待ち。
+- monad 0xa7ba8845：未確認（nonce 0・呼び出し先にコード無し・getLogs 範囲超過）。
+詳しくは notes/ledger/batch-20261220-1830-answers1730.md。
