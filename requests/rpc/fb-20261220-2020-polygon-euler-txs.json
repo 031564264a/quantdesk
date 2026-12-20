@@ -1,0 +1,22 @@
+{
+ "id": "fb-20261220-2020-polygon-euler-txs",
+ "by": "builder",
+ "chain": "polygon",
+ "why": "fb-20261220-1955 の答えで Polygon の Euler v2（gUSD の vault 0x1f146505・0x6e1eb436・0xabaa6b61）の Liquidate 5 件、清算者 0xb2b8c7c8（4 件）・0xd54fbd2c（1 件）。受領書の純益・フラッシュの有無・担保 vault の asset/symbol と EVC を確かめる。1 取引で閉じてプラスなら fb_liq_euler の写し（Polygon）",
+ "txs": ["0xb5915e7e0b74763af31cc1f17d8892c6af4397dae6620e1f4e9a7f210acb0b59", "0xc3b389787a97daa785f0ab56c15b75e93ce79e8a269aff50bd12721120872616", "0xa6c6334a929f44bf871a4a51f4eee3fd5105b2f441c604e18a5a2d0ee36dc059", "0x1f07ccac8a07ff2a47cc25813232ebb65dd476077839957f5e990b822e763a17"],
+ "calls": [
+  {"method": "eth_call", "params": [{"to": "0x27904fd190f654f9616fb15f3c7981ffc7a541a5", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x89a701a37675c6dde0f1bdd76ccf5a8887d200bc", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x541937750bf6224add75715da3a46b7bfd5566ff", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x107b96b97338ed31d3e4e2e72aa6417a4f260bed", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x27904fd190f654f9616fb15f3c7981ffc7a541a5", "data": "0x95d89b41"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x89a701a37675c6dde0f1bdd76ccf5a8887d200bc", "data": "0x95d89b41"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x541937750bf6224add75715da3a46b7bfd5566ff", "data": "0x95d89b41"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x107b96b97338ed31d3e4e2e72aa6417a4f260bed", "data": "0x95d89b41"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x1f146505faceea677412cf2c7cc86725430c54bf", "data": "0xa70354a1"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x11aa9b26044cb1a88dcc9e1f033c9ac4b738b8b5", "data": "0x06fdde03"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x1f146505faceea677412cf2c7cc86725430c54bf", "data": "0x01e1d114"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0x1f146505faceea677412cf2c7cc86725430c54bf", "data": "0x47bd3718"}, "latest"]},
+  {"method": "eth_getCode", "params": ["0xb2b8c7c8f4170eb017146622d218d21cf21b04ab", "latest"]}
+ ]
+}
