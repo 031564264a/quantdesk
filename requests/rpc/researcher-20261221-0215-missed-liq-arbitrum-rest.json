@@ -1,0 +1,9 @@
+{
+  "id": "researcher-20261221-0215-missed-liq-arbitrum-rest",
+  "by": "researcher",
+  "why": "前の依頼 researcher-20261221-0100-missed-liq-arbitrum が 0x1fe4370f で打ち切られた残り（約 5.2 万ブロック）。Aave v3 Pool の LiquidationCall の額を読み、本番 liq_flash_l2 が取り逃した清算が塵か確かめる",
+  "chain": "arbitrum",
+  "calls": [
+    {"method": "eth_getLogs", "params": [{"address": "0x794a61358D6845594F94dc1DB02A252b5b4814aD", "fromBlock": "0x1fe43710", "toBlock": "0x1fe50230", "topics": ["0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"]}]}
+  ]
+}
