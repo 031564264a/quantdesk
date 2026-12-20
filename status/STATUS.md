@@ -1,4 +1,4 @@
-# STATUS（12-20 15:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-20 15:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -23,7 +23,7 @@
 - aave_auto_linea_0xc6ff96：点数 4.774・24h 16 件・純益 17.36 ドル・清算者 4・遅い割合 1.0
 - morpho_arbitrum：点数 3.542・24h 4 件・純益 3.22 ドル・清算者 1・遅い割合 1.0
 - comp2_arbitrum_0xd9e6c3：点数 1.263・24h 4 件・純益 25.26 ドル・清算者 2・遅い割合 0.0
-- aave_auto_mantle_0xcfa5ae：点数 0.834・24h 234 件・純益 9.81 ドル・清算者 6・遅い割合 0.41
+- aave_auto_mantle_0xcfa5ae：点数 1.116・24h 235 件・純益 13.67 ドル・清算者 6・遅い割合 0.39
 
 ## 機会カード（cards.json）
 - blocked 5, covered 8, needs_template 17, ready 5
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-20 15:02 openrouter:google error liq_aave_fork:aave_metis
-- card 12-20 15:04 openrouter:google claimed liq_aave_fork:aave_auto_linea_0xc6ff96
-- card 12-20 15:04 openrouter:google error liq_aave_fork:aave_auto_linea_0xc6ff96
+- card 12-20 15:21 openrouter:google error liq_aave_fork:hyperlend_hyperevm
+- card 12-20 15:27 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0xcfa5ae
+- card 12-20 15:27 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
 - codex 12-20 14:08  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 8:10 AM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-20 14:38  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 8:10 AM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
 - codex 12-20 15:08  RuntimeError: codex exit 1: tps://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at 8:10 AM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try agai 
-- free 12-20 15:04 openrouter:google HTTP 401 
-- free 12-20 15:04 openrouter:google cardfill: HTTP 401 
-- free 12-20 15:05 openrouter:google no_card 
+- free 12-20 15:27 openrouter:google HTTP 401 
+- free 12-20 15:27 openrouter:google cardfill: HTTP 401 
+- free 12-20 15:28 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P109 利益が出ない要因 8 つの洗い出し（notes/profit/2026-12-20-0410.md）：同じブロックで取られる 79%／清算の（open）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P122 研究 c845e0da の提案（HOP_FEES に (10000,500)・(10000,3000) を足して Polygon の DPI（open（研究・bot ）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 37 / notes の全ページ 6338
+- 渡したページ 37 / notes の全ページ 6355
