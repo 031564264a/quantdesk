@@ -1,0 +1,37 @@
+name: fb_liq_euler_base_c64f
+author: builder/claude-opus-5.5（builder-pc）
+type: liquidation            # 清算（Euler v2。フラッシュローン＋清算＋引き出し＋換金を 1 取引、利益不足はリバート）
+template: none               # 型の表に Euler（EVC の batch）は無い。fb_liq_euler_arb_0a1e の写し
+chain: base
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: flashloan_revert  # 清算の失敗・引き出せない・換金不足・利益が 0 か minProfit 未満はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: まれ, counterpart: active, competition: いる（7 日で 3 人）, capital: フラッシュ}
+earner_evidence: >
+  清算人の契約 0xb3872d4c0cec5b8aaa87b25241364a6025480ee0（送り主 0x7870fc0c233c3d111203979707f271d202cf1b98、関数 0x41e5ea88）。証拠の取引 0x184bb6e1c473c96808fce4a5754de6b8ad46edad7151c062dc44cde61b808e0d（Base、ブロック 71,602,192）。
+  借入 vault 0xc64fd6138f980a5587412dac75e04363046ae32e（eWETH-38）・担保 vault 0xeef57677c2fc1a930eed234e3545e750c88f6743（eUSDC-102）、借り手 0xa84ed895dad7676ab68c2e97c7fe4da263a93fc8。
+  WETH 4.789 を返して USDC 6,923 を受け取り、Uniswap v3 型のプールで WETH に替えて返す。契約に WETH +0.0026716、ガス 0.0016994 ETH、差し引き +0.00097 ETH。
+  受領書は RPC の依頼 fb-20261220-1835-base-euler-c64fd6-txs の答え（2026-12-20 18:45 JST、research レーン）。
+not_duplicate: >
+  liq_paper_euler（Base を含む）は DISABLED。fb_liq_euler_arb_0a1e は Arbitrum、fb_liq_euler_hyperevm_f9bb は HyperEVM。
+  bots/・live/bots に vault 0xc64fd613 と清算人 0xb3872d4c は無い（grep で確認）。
+simulates: >
+  EulerFlashLiquidator.flashLiquidate（fb_liq_euler_arb_0a1e と同じ Contract.sol、未デプロイ）を、実行後バイトコードを state override で仮のアドレスに置いて
+  eth_call する（ガス上限 SIM_GAS）。貸し手は Base の Morpho Blue 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb。戻り値＝借りた通貨（WETH・USDC など）の増分。
+unverified: >
+  相手が使ったプール 0x72ab388e が Uniswap v3 の工場 0x33128a8f のものか（Aerodrome の CL なら道に入らない）は未確認。Base の Morpho Blue に借りたい通貨が
+  十分あるかはサーバーの最初の回の試算で分かる（足りなければ sim_revert_protocol）。
+expectation:
+  expected: "清算できる借り手はまれ（Base の Euler v2 は 7 日で 3 件）。プラスは WETH 借金・USDC 担保の 1 件 約 +0.001 ETH。"
+  good_signs:
+    - "shape_verdict が ok、watched_accounts に 0xa84ed895 が入る"
+    - "candidates に result: sim_ok、sim_positive_step が 1 以上"
+  bad_signs:
+    - "shape_verdict が「vault が読めない」、revert_detail が毎回同じ断り"
+    - "race_cum が lost_race ばかり"
+  compare:
+    - "positive_verified：0 → 1 以上"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

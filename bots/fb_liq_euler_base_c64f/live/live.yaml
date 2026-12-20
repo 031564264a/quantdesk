@@ -1,0 +1,10 @@
+# 12-20 builder-pc：fb_liq_euler_arb_0a1e の契約をそのまま Base に（中身は変えていない）。live/ai_reviewed.json には載せない（関門が paper のプラスを待つ）。
+# 契約：EulerFlashLiquidator。Morpho（手数料なし）のフラッシュローンで借入の資産を借り、Euler の vault を清算して（EVC の batch：
+# liquidate → repay → disableController）、担保 vault の持分を引き出し、プール直で借りた通貨に替えて返す。
+# 清算の失敗・引き出せない・換金不足・利益が 0 か minProfit 未満はどれも取り消し。利益は借りた通貨のまま、その取引の中で owner へ。
+guarantor: flashloan_revert
+entry: flashLiquidate
+contract: EulerFlashLiquidator
+chains: [base]
+# constructor(owner, morpho, evc) の 2 番目以降
+args_base: [0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb, 0x5301c7dD20bD945D2013b48ed0DEE3A284ca8989]
