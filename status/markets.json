@@ -5,11 +5,11 @@
   "kind": "morpho",
   "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
   "native": "0x4200000000000000000000000000000000000006",
-  "count_24h": 15,
-  "net_pos_usd": 18317058.44,
+  "count_24h": 14,
+  "net_pos_usd": 18317057.86,
   "max_net_usd": 11830523.57,
-  "n_liquidators": 9,
-  "slow_share": 0.46,
+  "n_liquidators": 8,
+  "slow_share": 0.5,
   "slow_catchable_net_usd": 0.0,
   "slow_self_funded_net_usd": null,
   "slow_unrealized_net_usd": 6247920.74,
@@ -126,26 +126,6 @@
    }
   ],
   "routes": {
-   "0x4e40123f2a877b40b626236b3a8fcdf0cf049e79": {
-    "n": 1,
-    "contract": "0x4e40123f2a877b40b626236b3a8fcdf0cf049e79",
-    "selector": "0x00000453",
-    "flash": {},
-    "pools": {},
-    "examples": [
-     {
-      "tx": "0x1f8144515c3fb101b0f27bdb64ba7b87082ad926e4928ed322bb7f2b69e2dade",
-      "net_usd": 0.589,
-      "contract": "0x4e40123f2a877b40b626236b3a8fcdf0cf049e79",
-      "flash": [],
-      "swaps": [],
-      "kept": {
-       "0x2ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22": "24295452261277125"
-      },
-      "selector": "0x00000453"
-     }
-    ]
-   },
    "0x8407699e359ae158bd7ec0668600cc19a79f17c3": {
     "n": 1,
     "contract": "0x8407699e359ae158bd7ec0668600cc19a79f17c3",
@@ -575,7 +555,7 @@
    }
   },
   "price_suspect": 1,
-  "score": 750968.568,
+  "score": 905185.284,
   "target": true
  },
  {
@@ -4442,6 +4422,79 @@
   "target": false
  },
  {
+  "market": "aave_arbitrum",
+  "chain": "arbitrum",
+  "kind": "aave",
+  "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+  "native": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+  "count_24h": 4,
+  "net_pos_usd": 0.05,
+  "max_net_usd": 0.05,
+  "n_liquidators": 2,
+  "slow_share": 0.0,
+  "slow_catchable_net_usd": 0.0,
+  "slow_self_funded_net_usd": null,
+  "slow_unrealized_net_usd": null,
+  "bad_debt": 0,
+  "top_liquidators": [
+   "?",
+   "0x139a46da68e88a43922d67eacffd71bc381be45a"
+  ],
+  "evidence": [
+   {
+    "tx": "0xd4e978f88120abbb0049e5b41c4a57665b56311568be7f81f8cdff2302fd343c",
+    "block": 535155429,
+    "liquidator": "0x139a46da68e88a43922d67eacffd71bc381be45a",
+    "sender": "0xefd516e9653bc000aeee3ba1cce06ad388ff7340",
+    "user": "0x95d9be0cd63bef09bf7f9dade45cef3147683f5c",
+    "coll": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+    "debt": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
+    "debt_amt": "1486715520634317",
+    "net_usd": 0.0524,
+    "bucket": "same_block",
+    "market_id": null,
+    "c_coll": null,
+    "route": {
+     "contract": "0x139a46da68e88a43922d67eacffd71bc381be45a",
+     "flash": [],
+     "swaps": [],
+     "kept": {
+      "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": "66902198428543"
+     },
+     "selector": "0x817a50bf"
+    },
+    "self_funded": true,
+    "kept_usd": 0.1038,
+    "unrealized": false
+   }
+  ],
+  "routes": {
+   "0x139a46da68e88a43922d67eacffd71bc381be45a": {
+    "n": 1,
+    "contract": "0x139a46da68e88a43922d67eacffd71bc381be45a",
+    "selector": "0x817a50bf",
+    "flash": {},
+    "pools": {},
+    "examples": [
+     {
+      "tx": "0xd4e978f88120abbb0049e5b41c4a57665b56311568be7f81f8cdff2302fd343c",
+      "net_usd": 0.0524,
+      "contract": "0x139a46da68e88a43922d67eacffd71bc381be45a",
+      "flash": [],
+      "swaps": [],
+      "kept": {
+       "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": "66902198428543"
+      },
+      "selector": "0x817a50bf"
+     }
+    ]
+   }
+  },
+  "price_suspect": 0,
+  "score": 0.003,
+  "target": false
+ },
+ {
   "market": "aave_scroll",
   "chain": "scroll",
   "kind": "aave",
@@ -5235,30 +5288,6 @@
   "bad_debt": 0,
   "top_liquidators": [
    "0xeaae8acf4dae48f9cfd8b9c1926afe89ed981419"
-  ],
-  "evidence": [],
-  "routes": {},
-  "price_suspect": 0,
-  "score": 0.0,
-  "target": false
- },
- {
-  "market": "aave_arbitrum",
-  "chain": "arbitrum",
-  "kind": "aave",
-  "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-  "native": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
-  "count_24h": 3,
-  "net_pos_usd": 0.0,
-  "max_net_usd": 0.0,
-  "n_liquidators": 1,
-  "slow_share": null,
-  "slow_catchable_net_usd": 0.0,
-  "slow_self_funded_net_usd": null,
-  "slow_unrealized_net_usd": null,
-  "bad_debt": 0,
-  "top_liquidators": [
-   "?"
   ],
   "evidence": [],
   "routes": {},
