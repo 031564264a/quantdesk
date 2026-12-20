@@ -63,3 +63,9 @@
 - 先に費用 0 の見張りの穴（BSC・HyperEVM の rpc_denied 26〜34%）を減らすのが先（作り手・live-ops の仕事。研究役では直さない）。
 - 残りの範囲と大口 2 件の取引の要約を `researcher-20261220-1845-unfunded-liq2-{bsc,hyperevm}` で依頼（答え待ち）。
 - 入金を提案に変える条件：paper で BSC か HyperEVM の単位が 1 件でも won_race、または positive が出たとき。費用はガス代のみ各数ドル（BNB・HYPE、未確認）。
+
+## 追記 研究 12-20 20:00：RPC の答え（researcher-20261220-1845-unfunded-liq2-*、17:45 JST 回答）
+- 残りの範囲の LiquidationCall は **読めなかった**：BSC は「log range 5000 needs more than 40 chunks of 100」（BSC の提供元の上限が 100 ブロック）、HyperEVM は 29 チャンク目（blk 0x33b5a00）で「execution aborted (timeout = 5s)」、最後の 3 チャンク（0x33da3f0〜0x33dddba）は 0 件。→ 件数は未確認のまま。
+- BSC 大口 0x0fdd82cf（blk 139,813,975）：清算者の契約 0xb5371bbe の手元 +0.15410 USDC・**+0.029279 WBNB**、ガス代 0.0000626 BNB（gas 626,060）。純益 ≒ 0.029 WBNB＋0.15 USDC（ドルは BNB の値段次第、未確認）。
+- HyperEVM 大口 0xf1ee11de（blk 54,064,689）：清算者 0xe2d4f0d5 の手元 **+4.4536 WHYPE**（0x5555…）、ガス代 0.00149 HYPE（gas 1,084,816）。前回の「80〜160 ドル」の見込みと桁は合う（HYPE の値段は未確認）。
+- 結論は変えない（入金は提案しない）。BSC は本番 bot が市場の借り手を 3 人しか知らない（backfill が 20 秒切れ）ことが分かったので、費用 0 の直しを [live-bsc-backfill](2026-12-20-live-bsc-backfill.md) に書いた。BSC の残りの範囲の数え直しは、4,000 ブロックずつ 70 本以上の依頼になるので出さない（scout が同じ割り方で Euler を読んでいる、6ecacd219）。
