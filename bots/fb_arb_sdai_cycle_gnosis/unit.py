@@ -13,7 +13,7 @@
     0x0f9d54d9 GNO/WXDAI ＝ Uniswap v2 型（fee() なし、Sync・Swap のログ）
     0x38954fab wstETH/GNO ＝ Uniswap v3（fee 3000、コードに工場 0xe32f7dd7…89b1）
     0x67209925 wstETH/sDAI ＝ Uniswap v3（fee 3000）
-    0x891f88fa sDAI/WXDAI ＝ v3 型だが工場 0xf78031cb（Uniswap の工場ではない）→ Uniswap の QuoterV2 では読めないので外した
+    0x891f88fa sDAI/WXDAI ＝ v3 型（工場 0xf78031cb）。手数料 500（相手の 0x22b16f09 の Swap のログを手元の v3 の計算で再現して確かめた）
     0xb3341ca6 wstETH/sDAI ＝ Curve の crypto 型（coins(0) = wstETH、工場 0x98ee851a、ログ 0x143f1f8e = TokenExchange）→ get_dy で読む
     （工場・coins は答え fb-20261221-0120-gnosis-cycle-pools、01:30 JST。0x0f9d54d9 の工場は 0xc35dadb6 = SushiSwap v2 ＝ 手数料 0.3%）
   輪（相手と同じ段）：
@@ -21,12 +21,16 @@
     A_rev：v2 WXDAI->GNO → v3 GNO->wstETH → v3 wstETH->sDAI → sDAI を引き出す
     D    ：WXDAI を sDAI に預ける → Curve sDAI->wstETH（0xb3341ca6、相手の 0x22b16f09 の 2 段目）→ v3 wstETH->GNO → v2 GNO->WXDAI
     D_rev：その逆
+    B / B_rev ：sDAI の預け入れの代わりに v3 sDAI/WXDAI 0x891f88fa（0.05%）を使う A
+    D2 / D2_rev：同じく 0x891f88fa を使う D（相手の 0x22b16f09 と同じ段：0x891f88fa・Curve・0x38954fab・v2）
   相手はガス代を 1,000〜2,000 gwei 払って順番を争っている（limits.yaml の Gnosis の上限は 5 gwei）。
 やること（30 秒ごと）：
   1. 4 つのプールのログ（v2 の Sync・Swap、v3 の Swap）を前の回の続きから読み、動きのあったブロックを並べる。
      v2 の準備金は Sync から復元する（最初の回だけ getReserves を eth_call）。
   2. 動きのあったブロック（新しい方から MAX_EVAL_BLOCKS）と最新のブロックで、輪ごとに小さな額で試し、プラスの輪だけ額を振って
-     最適な投入額と利益を出す。v3 の段は Uniswap の QuoterV2 の quoteExactInput を、そのブロックの状態で eth_call（ガス上限 SIM_GAS）。
+     最適な投入額と利益を出す。v3 の段は quoter を使わず、そのブロックの状態（slot0・liquidity・tickBitmap・ticks を eth_call、
+     ガス上限 SIM_GAS）から Uniswap v3 の SwapMath・TickMath と同じ整数計算で出す（02:20 に変更。Gnosis に QuoterV2 0x7e9cb349 が無かった）。
+     この計算は相手の受領書の v3 の Swap 4 件（3 プール）の出る額を 1 wei の違いもなく再現した（tests の test_v3_math_reproduces_earner_swaps）。
      Curve の段は get_dy の eth_call。v2 の段は getAmountOut と同じ整数計算、sDAI は previewDeposit / previewRedeem の eth_call。
   3. 利益は WXDAI（Gnosis のラップした native ≒ 1 ドル）で数え、ガス代（相手と同じ 40 万ガス × min(gasPrice, 5 gwei)）を引く。
   4. 速さ：機会が開いたブロック（detect）と消えたブロック（taker）と、こちらが見た時点（その回の最新ブロック）を比べて
@@ -40,7 +44,7 @@ import time
 import requests
 
 INTERVAL_SEC = 30
-ENABLED = False   # 02:00 QuoterV2 0x7e9cb349 は Gnosis にコード無し（答え fb-20261221-0145-gnosis-quoter）。番地が分かるまで止める
+ENABLED = True    # 02:20 quoter をやめて手元の v3 の計算にしたので戻す（02:00 は QuoterV2 0x7e9cb349 がコード無しで止めていた）
 NAME = "fb_arb_sdai_cycle_gnosis"
 RELAY = "http://127.0.0.1:8545/paper/gnosis"
 
@@ -55,16 +59,21 @@ V2_GNO_WX = "0x0f9d54d9ee044220a3925f9b97509811924fd269"
 V3_WST_GNO = "0x38954fab337e695737a305331d81494bed5f87ea"
 V3_WST_SDAI = "0x672099254bbbc741893bee2d556ed75ba8b71a37"
 CURVE_WST_SDAI = "0xb3341ca63b6cecf1e1a0d1a99bf0587f4c305652"
-POOLS = (V2_GNO_WX, V3_WST_GNO, V3_WST_SDAI, CURVE_WST_SDAI)
+V3_SDAI_WX = "0x891f88fa18cc9c1e37aebdcf3a77eedf724d048b"
+V3_POOLS = (V3_WST_GNO, V3_WST_SDAI, V3_SDAI_WX)
+POOLS = (V2_GNO_WX, V3_WST_GNO, V3_WST_SDAI, CURVE_WST_SDAI, V3_SDAI_WX)
 V2_FEE_BPS = 30                      # SushiSwap v2（工場 0xc35dadb6、答え fb-20261221-0120-gnosis-cycle-pools）の 0.3%
-QUOTER = "0x7e9cb3499a6cee3babe5c8a3d328ec4a7a9c5dbd"   # Uniswap QuoterV2（Gnosis。工場 0xe32f7dd7 と同じ一式。起動時に getCode で確かめる）
 
-# 段：("vault_in",) / ("vault_out",) / ("v2", 入れる通貨) / ("v3", [通貨, 手数料, 通貨, 手数料, 通貨 ...]) / ("curve", 入れる通貨, 出る通貨)
+# 段：("vault_in",) / ("vault_out",) / ("v2", 入れる通貨) / ("v3", [(プール, 入れる通貨), ...]) / ("curve", 入れる通貨, 出る通貨)
 CYCLES = {
-    "A": [("vault_in",), ("v3", [SDAI, 3000, WSTETH, 3000, GNO]), ("v2", GNO)],
-    "A_rev": [("v2", WXDAI), ("v3", [GNO, 3000, WSTETH, 3000, SDAI]), ("vault_out",)],
-    "D": [("vault_in",), ("curve", SDAI, WSTETH), ("v3", [WSTETH, 3000, GNO]), ("v2", GNO)],
-    "D_rev": [("v2", WXDAI), ("v3", [GNO, 3000, WSTETH]), ("curve", WSTETH, SDAI), ("vault_out",)],
+    "A": [("vault_in",), ("v3", [(V3_WST_SDAI, SDAI), (V3_WST_GNO, WSTETH)]), ("v2", GNO)],
+    "A_rev": [("v2", WXDAI), ("v3", [(V3_WST_GNO, GNO), (V3_WST_SDAI, WSTETH)]), ("vault_out",)],
+    "B": [("v3", [(V3_SDAI_WX, WXDAI), (V3_WST_SDAI, SDAI), (V3_WST_GNO, WSTETH)]), ("v2", GNO)],
+    "B_rev": [("v2", WXDAI), ("v3", [(V3_WST_GNO, GNO), (V3_WST_SDAI, WSTETH), (V3_SDAI_WX, SDAI)])],
+    "D": [("vault_in",), ("curve", SDAI, WSTETH), ("v3", [(V3_WST_GNO, WSTETH)]), ("v2", GNO)],
+    "D_rev": [("v2", WXDAI), ("v3", [(V3_WST_GNO, GNO)]), ("curve", WSTETH, SDAI), ("vault_out",)],
+    "D2": [("v3", [(V3_SDAI_WX, WXDAI)]), ("curve", SDAI, WSTETH), ("v3", [(V3_WST_GNO, WSTETH)]), ("v2", GNO)],
+    "D2_rev": [("v2", WXDAI), ("v3", [(V3_WST_GNO, GNO)]), ("curve", WSTETH, SDAI), ("v3", [(V3_SDAI_WX, SDAI)])],
 }
 
 SYNC_TOPIC = "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1"
@@ -72,7 +81,13 @@ V2_SWAP_TOPIC = "0xd78ad95fa46c994b6551d0da85fc275fe613ce37657fb8d5e3d130840159d
 V3_SWAP_TOPIC = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcca67"
 SEL_RESERVES = "0x0902f1ac"
 SEL_TOKEN0 = "0x0dfe1681"
-SEL_QUOTE_IN = "0xcdca1753"          # quoteExactInput(bytes,uint256)
+SEL_SLOT0 = "0x3850c7bd"             # slot0()（selector は手元の keccak で確かめた）
+SEL_LIQUIDITY = "0x1a686502"         # liquidity()
+SEL_FEE = "0xddca3f43"               # fee()
+SEL_SPACING = "0xd0c93a7c"           # tickSpacing()
+SEL_BITMAP = "0x5339c296"            # tickBitmap(int16)
+SEL_TICKS = "0xf30dba93"             # ticks(int24)
+MAX_V3_STEPS = 24                    # 1 回の v3 の swap で越える区切りの上限（越えたら 0 ＝ 試さない）
 SEL_COINS = "0xc6610657"             # Curve の coins(uint256)
 SEL_GET_DY = "0x556d6e9f"            # Curve の get_dy(uint256,uint256,uint256)
 SEL_PREVIEW_DEPOSIT = "0xef8b30f7"
@@ -134,20 +149,175 @@ def v2_out(amount_in, r_in, r_out, fee_bps=V2_FEE_BPS):
     return a * r_out // (r_in * 10_000 + a)
 
 
-def encode_path(items):
-    """[通貨, 手数料, 通貨, ...] → Uniswap v3 の path（20 + 3 + 20 ...）。"""
-    out = ""
-    for i, x in enumerate(items):
-        out += x[2:].lower() if i % 2 == 0 else hex(x)[2:].rjust(6, "0")
-    return out
+# ---- Uniswap v3 の SwapMath・SqrtPriceMath・TickMath と同じ整数計算（0x891f88fa も同じ型） ----
+Q96 = 1 << 96
+MIN_TICK = -887272
+MAX_TICK = 887272
+MIN_SQRT = 4295128739
+MAX_SQRT = 1461446703485210103287273052203988822378723970342
+_TM = (
+    (0x2, 0xfff97272373d413259a46990580e213a), (0x4, 0xfff2e50f5f656932ef12357cf3c7fdcc),
+    (0x8, 0xffe5caca7e10e4e61c3624eaa0941cd0), (0x10, 0xffcb9843d60f6159c9db58835c926644),
+    (0x20, 0xff973b41fa98c081472e6896dfb254c0), (0x40, 0xff2ea16466c96a3843ec78b326b52861),
+    (0x80, 0xfe5dee046a99a2a811c461f1969c3053), (0x100, 0xfcbe86c7900a88aedcffc83b479aa3a4),
+    (0x200, 0xf987a7253ac413176f2b074cf7815e54), (0x400, 0xf3392b0822b70005940c7a398e4b70f3),
+    (0x800, 0xe7159475a2c29b7443b29c7fa6e889d9), (0x1000, 0xd097f3bdfd2022b8845ad8f792aa5825),
+    (0x2000, 0xa9f746462d870fdf8a65dc1f90e061e5), (0x4000, 0x70d869a156d2a1b890bb3df62baf32f7),
+    (0x8000, 0x31be135f97d08fd981231505542fcfa6), (0x10000, 0x9aa508b5b7a84e1c677de54f3e99bc9),
+    (0x20000, 0x5d6af8dedb81196699c329225ee604), (0x40000, 0x2216e584f5fa1ea926041bedfe98),
+    (0x80000, 0x48a170391f7dc42444e8fa2),
+)
 
 
-def quote_calldata(items, amount):
-    path = encode_path(items)
-    n = len(path) // 2
-    padded = path + "0" * ((64 - len(path) % 64) % 64)
-    return (SEL_QUOTE_IN + hex(0x40)[2:].rjust(64, "0") + hex(amount)[2:].rjust(64, "0")
-            + hex(n)[2:].rjust(64, "0") + padded)
+def sqrt_at_tick(tick):
+    a = abs(tick)
+    ratio = 0xfffcb933bd6fad37aa2d162d1a594001 if a & 1 else 1 << 128
+    for bit, m in _TM:
+        if a & bit:
+            ratio = (ratio * m) >> 128
+    if tick > 0:
+        ratio = ((1 << 256) - 1) // ratio
+    return (ratio >> 32) + (0 if ratio % (1 << 32) == 0 else 1)
+
+
+def tick_at_sqrt(sp):
+    lo, hi = MIN_TICK, MAX_TICK
+    while lo < hi:
+        mid = (lo + hi + 1) // 2
+        if sqrt_at_tick(mid) <= sp:
+            lo = mid
+        else:
+            hi = mid - 1
+    return lo
+
+
+def _mdu(a, b, d):
+    return -(-(a * b) // d)
+
+
+def amount0_delta(a, b, liq, up):
+    if a > b:
+        a, b = b, a
+    n1, n2 = liq << 96, b - a
+    if up:
+        return -(-_mdu(n1, n2, b) // a)
+    return (n1 * n2 // b) // a
+
+
+def amount1_delta(a, b, liq, up):
+    if a > b:
+        a, b = b, a
+    return _mdu(liq, b - a, Q96) if up else liq * (b - a) // Q96
+
+
+def next_sqrt_from_input(sp, liq, amt, zfo):
+    if amt == 0:
+        return sp
+    if zfo:
+        n1 = liq << 96
+        return _mdu(n1, sp, n1 + amt * sp)
+    return sp + (amt << 96) // liq
+
+
+def swap_step(cur, target, liq, remaining, fee):
+    zfo = cur >= target
+    less_fee = remaining * (1_000_000 - fee) // 1_000_000
+    a_in = amount0_delta(target, cur, liq, True) if zfo else amount1_delta(cur, target, liq, True)
+    nxt = target if less_fee >= a_in else next_sqrt_from_input(cur, liq, less_fee, zfo)
+    hit = nxt == target
+    if zfo:
+        a_in = a_in if hit else amount0_delta(nxt, cur, liq, True)
+        a_out = amount1_delta(nxt, cur, liq, False)
+    else:
+        a_in = a_in if hit else amount1_delta(cur, nxt, liq, True)
+        a_out = amount0_delta(cur, nxt, liq, False)
+    f = remaining - a_in if not hit else _mdu(a_in, fee, 1_000_000 - fee)
+    return nxt, a_in, a_out, f
+
+
+def signed(x, bits=256):
+    return x - (1 << bits) if x >> (bits - 1) else x
+
+
+def int_word(v):
+    return hex(v & ((1 << 256) - 1))[2:].rjust(64, "0")
+
+
+class V3Pool:
+    """1 つのブロックの終わりの v3 プールの状態。slot0・liquidity は最初に、区切りは要る分だけ読む。"""
+
+    def __init__(self, addr, static, block, call):
+        self.addr = addr
+        self.t0, self.fee, self.spacing = static
+        self.block = block
+        self.call = call
+        self.bitmaps = {}
+        self.nets = {}
+        self.n_calls = 0
+        w = words(self._call(SEL_SLOT0))
+        self.sqrt, self.tick = w[0], signed(w[1])
+        self.liq = words(self._call(SEL_LIQUIDITY))[0]
+
+    def _call(self, data):
+        self.n_calls += 1
+        return self.call(self.addr, data, tag(self.block))
+
+    def bitmap(self, pos):
+        if pos not in self.bitmaps:
+            self.bitmaps[pos] = words(self._call(SEL_BITMAP + int_word(pos)))[0]
+        return self.bitmaps[pos]
+
+    def net(self, tick):
+        if tick not in self.nets:
+            self.nets[tick] = signed(words(self._call(SEL_TICKS + int_word(tick)))[1])
+        return self.nets[tick]
+
+    def next_tick(self, tick, lte):
+        """TickBitmap.nextInitializedTickWithinOneWord と同じ。"""
+        sp = self.spacing
+        comp = tick // sp
+        if lte:
+            pos, bit = comp >> 8, comp % 256
+            masked = self.bitmap(pos) & ((1 << bit) - 1 + (1 << bit))
+            if masked:
+                return (comp - (bit - (masked.bit_length() - 1))) * sp, True
+            return (comp - bit) * sp, False
+        comp += 1
+        pos, bit = comp >> 8, comp % 256
+        masked = self.bitmap(pos) & ~((1 << bit) - 1) & ((1 << 256) - 1)
+        if masked:
+            lsb = (masked & -masked).bit_length() - 1
+            return (comp + (lsb - bit)) * sp, True
+        return (comp + (255 - bit)) * sp, False
+
+    def swap_in(self, amount, token_in):
+        """exactInput の出る額。状態は書き換えない（1 つの輪で同じプールは 1 回しか使わない）。"""
+        zfo = token_in == self.t0
+        limit = MIN_SQRT + 1 if zfo else MAX_SQRT - 1
+        sp, tick, liq = self.sqrt, self.tick, self.liq
+        remaining, out = amount, 0
+        for _ in range(MAX_V3_STEPS):
+            if remaining <= 0 or sp == limit:
+                return out
+            nt, init = self.next_tick(tick, zfo)
+            nt = max(MIN_TICK, min(MAX_TICK, nt))
+            s_next = sqrt_at_tick(nt)
+            target = limit if (s_next < limit if zfo else s_next > limit) else s_next
+            if liq == 0:
+                new_sp, a_in, a_out, f = target, 0, 0, 0
+            else:
+                new_sp, a_in, a_out, f = swap_step(sp, target, liq, remaining, self.fee)
+            remaining -= a_in + f
+            out += a_out
+            if new_sp == s_next:
+                if init:
+                    n = self.net(nt)
+                    liq += -n if zfo else n
+                tick = nt - 1 if zfo else nt
+            elif new_sp != sp:
+                tick = tick_at_sqrt(new_sp)
+            sp = new_sp
+        return 0 if remaining > 0 else out
 
 
 def gas_cost_xdai(gas_price_wei):
@@ -181,8 +351,10 @@ def apply_syncs(logs):
 class Market:
     """1 つのブロックの終わりの状態で輪を回す。v3 と sDAI は eth_call、v2 は手元の計算。"""
 
-    def __init__(self, block, v2, gno_is_t0, rate, call=None, curve_idx=None):
+    def __init__(self, block, v2, gno_is_t0, rate, call=None, curve_idx=None, v3_static=None):
         self.block = block
+        self.v3_static = v3_static or {}   # {プール: (token0, fee, tickSpacing)}
+        self.pools = {}
         self.curve_idx = curve_idx or {}   # {通貨: Curve の番号}
         self.v2 = v2              # (r0, r1)
         self.gno_is_t0 = gno_is_t0
@@ -214,15 +386,21 @@ class Market:
                 raise
             return w[0] if w else 0
         if kind == "v3":
-            self.n_calls += 1
-            try:
-                ret = self.call(QUOTER, quote_calldata(leg[1], amount), tag(self.block))
-            except RpcError as e:
-                if "revert" in str(e).lower():
-                    return 0      # 流動性が足りない・値の幅を超えた（quoter のリバート）
-                raise             # 古いブロックの状態が無いなど（rpc_old_state に数える）
-            w = words(ret)
-            return w[0] if w else 0
+            x = amount
+            for pool, token_in in leg[1]:
+                if pool not in self.v3_static:
+                    return 0
+                if pool not in self.pools:
+                    # 古いブロックの状態が無いなどの RpcError はそのまま上げる（rpc_old_state に数える）
+                    p = V3Pool(pool, self.v3_static[pool], self.block, self.call)
+                    self.pools[pool] = p
+                p = self.pools[pool]
+                before = p.n_calls
+                x = p.swap_in(x, token_in)
+                self.n_calls += p.n_calls - before
+                if x <= 0:
+                    return 0
+            return x
         return 0
 
     def run(self, amount, legs):
@@ -267,10 +445,16 @@ def evaluate(market, gas_price_wei, cycles=CYCLES):
 def setup(state, res):
     if state.get("ready"):
         return True
-    code = rpc("eth_getCode", [QUOTER, "latest"])
-    if not code or len(code) < 100:
-        res["fail_kind"]["quoter_missing"] = 1
+    static = {}
+    for pool in V3_POOLS:
+        try:
+            static[pool] = (addr_of(eth_call(pool, SEL_TOKEN0)), words(eth_call(pool, SEL_FEE))[0],
+                            signed(words(eth_call(pool, SEL_SPACING))[0]))
+        except (RpcError, IndexError):
+            res["fail_kind"]["v3_static_missing"] = res["fail_kind"].get("v3_static_missing", 0) + 1
+    if not static:
         return False
+    state["v3_static"] = {k: list(v) for k, v in static.items()}
     t0 = addr_of(eth_call(V2_GNO_WX, SEL_TOKEN0))
     r = words(eth_call(V2_GNO_WX, SEL_RESERVES))
     state["gno_is_t0"] = (t0 == GNO)
@@ -331,7 +515,8 @@ def _step(state, res):
             v2 = list(syncs[b])
         if b not in eval_blocks:
             continue
-        m = Market(b, tuple(v2), state["gno_is_t0"], rate, curve_idx=state.get("curve_idx"))
+        m = Market(b, tuple(v2), state["gno_is_t0"], rate, curve_idx=state.get("curve_idx"),
+                   v3_static={k: tuple(v) for k, v in state.get("v3_static", {}).items()})
         try:
             name, amt, gross, net = evaluate(m, gp)
         except RpcError as e:
@@ -356,7 +541,8 @@ def _step(state, res):
             open_ep = None
     state["v2"] = v2
     # 最新のブロックでもう一度（ログの無いブロックでも機会は残る）
-    m = Market(head, tuple(v2), state["gno_is_t0"], rate, curve_idx=state.get("curve_idx"))
+    m = Market(head, tuple(v2), state["gno_is_t0"], rate, curve_idx=state.get("curve_idx"),
+               v3_static={k: tuple(v) for k, v in state.get("v3_static", {}).items()})
     name, amt, gross, net = evaluate(m, gp)
     n_calls += m.n_calls
     res["latest"] = {"block": head, "cycle": name, "in": round(amt, 2), "gross": round(gross, 5), "net": round(net, 5)}
@@ -369,7 +555,7 @@ def _step(state, res):
         open_ep = None      # 動きのログが無いまま消えた（sDAI の比の変化など）
     state["open_ep"] = open_ep
     state["last_block"] = head
-    res["quote_calls"] = n_calls
+    res["v3_calls"] = n_calls
     res["best_in_window"] = best_seen
     res["races"] = races
     rc = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0, "taker_is_earner": 0})

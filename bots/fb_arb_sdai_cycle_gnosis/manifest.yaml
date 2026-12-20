@@ -5,7 +5,7 @@ template: none
 chain: gnosis
 runner_unit: true
 interval_sec: 30
-enabled: false             # QuoterV2 の番地が分かるまで（答え fb-20261221-0145-gnosis-quoter でコード無し）
+enabled: true              # 02:20 quoter をやめ手元の v3 の計算に（02:00 は QuoterV2 0x7e9cb349 がコード無しで止めていた）
 exploration_only: false
 balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。本番用の契約は無い
 guarantor: none              # 本番の契約が無いので名指しできない（作るなら atomic_revert：輪が閉じなければ取り消す）
@@ -20,9 +20,10 @@ not_duplicate: >
   この単位は相手と同じ 4 段の輪（sDAI の預け入れを含む）を、ブロックの終わりごとの準備金で試算し、消えたブロックと比べて速さを測る。
   cx_gnosis_*・ds_scout_*_gnosis は調べ物で、この輪は見ていない。fb_hold_aavefork_gnosis は清算。
 simulates: >
-  輪 A・A_rev（sDAI の預け入れ → Uniswap v3 sDAI/wstETH → v3 wstETH/GNO → SushiSwap v2 GNO/WXDAI）と D・D_rev（v3 の sDAI/wstETH の代わりに Curve 0xb3341ca6）。
-  v3 の段は Uniswap QuoterV2（0x7e9cb349…）の quoteExactInput、Curve の段は get_dy、sDAI は previewDeposit / previewRedeem を、
-  そのブロックの状態で eth_call（ガス上限 SIM_GAS）。v2 の段は getAmountOut と同じ整数計算（準備金は Sync のログ）。
+  輪 A・A_rev（sDAI の預け入れ → Uniswap v3 sDAI/wstETH → v3 wstETH/GNO → SushiSwap v2 GNO/WXDAI）と D・D_rev（v3 の sDAI/wstETH の代わりに Curve 0xb3341ca6）、
+  B・B_rev・D2・D2_rev（sDAI の預け入れの代わりに v3 sDAI/WXDAI 0x891f88fa・0.05%。D2 は相手の 0x22b16f09 と同じ段）。
+  v3 の段は quoter を使わず、そのブロックの slot0・liquidity・tickBitmap・ticks の eth_call から Uniswap v3 の SwapMath・TickMath と同じ整数計算。
+  Curve の段は get_dy、sDAI は previewDeposit / previewRedeem を、そのブロックの状態で eth_call（ガス上限 SIM_GAS）。v2 の段は getAmountOut と同じ整数計算（準備金は Sync のログ）。
   本番で送る取引そのものの eth_call ではない（契約が無い）。ガス代は 40 万ガス × min(gasPrice, 5 gwei)。
 verified: >
   答え scout-20261221-0110-gnosis-sdai-cycle（01:16 JST）と fb-20261221-0120-gnosis-cycle-pools（01:30 JST、中継の research レーン）：
@@ -32,7 +33,8 @@ verified: >
   相手契約 0x46e03db2 の WXDAI の出入り（ブロック 49886053〜49889151、約 4.3 時間）：628 取引、プラス 618 件、1 WXDAI 超は 6 件
   （+6.08・+4.17・+4.16・+3.91・+2.78・+2.73）、0.1 超は 13 件。直近 1,500 ブロックの Swap は v2 2,329・v3 471/171・Curve 1,733。
 unverified: >
-  QuoterV2 の番地（依頼 fb-20261221-0145-gnosis-quoter の答え待ち。無ければ fail_kind.quoter_missing で止まる）。
+  v3 の計算は相手の Swap 4 件を 1 wei の違いもなく再現した（区切りを越えない swap。越える場合はテストのにせプールだけで確かめた）。
+  QuoterV2 0x7e9cb349 は Gnosis にコード無し（答え fb-20261221-0145-gnosis-quoter）。候補 6 つ（依頼 0200）は使わなくなった。
   中継が数ブロック前の状態を読めるか（読めなければ rpc_old_state）。Curve の coins(1) が sDAI か（起動時に読み、違えば curve_coins_mismatch）。
 expectation:
   expected: "大きな swap のあと数ブロックだけ機会が出る。30 秒おきでは相手（ガスの競り）より遅く、ほとんど lost_race。"
@@ -40,7 +42,7 @@ expectation:
     - "race_cum.won_race が 1 以上（こちらが見た時点でまだ開いていた）"
     - "best_in_window.net が 1 WXDAI を超える回がある"
   bad_signs:
-    - "fail_kind.quoter_missing・rpc_old_state ばかり（試算できない）→ 直すか止める"
+    - "fail_kind.v3_static_missing・rpc_old_state ばかり（試算できない）→ 直すか止める"
     - "runs 300 以上で opportunities 0"
   compare:
     - "race_cum の won_race ÷（won_race＋lost_race）"
