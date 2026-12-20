@@ -42,6 +42,12 @@ DRY_ADDR = "0x00000000000000000000000000000000000f1a54"  # 試し打ちで契約
 ART = json.loads((HERE / "FlashLiquidator.json").read_text())
 RUNTIME = ART["deployedBytecode"]
 
+def pending_unsupported(e):
+    """「pending」を受け付けない提供元のエラーか（取引の失敗＝revert は含めない）。"""
+    s = str(e).lower()
+    return "revert" not in s and "pending" in s and any(w in s for w in ("unsupported", "not supported", "invalid", "unknown block"))
+
+
 def is_zombie(coll, lt_bps):
     """清算しても取れる物が無い借り手か（担保 0、または清算の閾値が 1% 未満）。"""
     return coll == 0 or lt_bps < ZOMBIE_LT_BPS
@@ -53,6 +59,14 @@ def watch_order(pairs):
 
 
 HEAD_POLL_SEC = 0.5
+# 12-20（要因 1：24 時間の利益の 79% は値段が動いた同じブロックで取られている。うちはブロックが閉じてから 0.5 秒おきに見て、
+# 試算・見積もりに約 10 回の呼び出しを順に使うので、早くても 1〜2 ブロック後）：
+# Base は Flashblocks（200ms ごとに確定した取引を流す）の「pending」の状態で借り手の HF と試算を読み、200ms おきに見る。
+# 値段の更新の取引が入った 200ms 後に気づけるので、同じブロックの残りの時間に送れる。割り込み（先回り・挟み込み）ではない：
+# 確定して並んだ後の状態を読むだけ。QD_PENDING_CHAINS で対象を変えられる（空にすると前の動き）
+PENDING_CHAINS = {c for c in os.environ.get("QD_PENDING_CHAINS", "base").split(",") if c}
+PENDING_POLL_SEC = 0.2
+TAG = threading.local()   # チェーンごとのスレッドで「latest」か「pending」か
 FULL_SCAN_SEC = 600
 WATCH_HF = 1.05
 # 12-20 04:05（オーナー指示「利益が出ない要因を全て修正して」、研究役の提案 2026-12-20-flashl2-debt-cap-zombies）：
@@ -266,6 +280,8 @@ def rpc(chain, method, params, timeout=8, bulk=False):
 
 
 def call(chain, to, data, frm=None, override=None, block="latest"):
+    if block == "latest":
+        block = getattr(TAG, "v", "latest")
     tx = {"to": to, "data": "0x" + data.hex()}
     if frm:
         tx["from"] = frm
@@ -394,6 +410,7 @@ class Chain(threading.Thread):
         # P60（12-17 18:40 Opus）：試算が全部落ちた借り手は 30 秒ごとに最大 48 回の eth_call を繰り返していた
         # （Arbitrum 16,720・Polygon 28,215 回、sim_ok 0、live レーンの容量切れ 671 回）。落ちるたびに待ちを倍（30 秒→最大 1 時間）。
         self.wait = {}
+        self._quotes = {}
         self.back = self.fwd = None
         self.graph_state, self.graph_last = "", ""
         self.last_full = 0
@@ -613,6 +630,8 @@ class Chain(threading.Thread):
                                                    for r in routes(c[0], d_asset, self.c, self.n)):
             if best is not None and best["collateral"] != c_asset:
                 break  # 前の担保で通った組み合わせがあれば次の担保は試さない
+            if best is not None and MODE == "send":
+                break  # 12-20（要因 1）：本番は最初に通った組み合わせで送る（一番よい額を探す呼び出しで 1 ブロック遅れていた）
             if ok_route.get((c_asset, kind)) and fee.startswith("hop"):
                 continue  # 直のプールで通っていれば 2 段は試さない
             if True:
@@ -645,6 +664,12 @@ class Chain(threading.Thread):
                             "profit_usd": round(usd, 6), "debt_price": d_px, "debt_dec": d_dec}
         return best
 
+    def quotes(self, head):
+        """12-20（要因 1）：native の値段とガスの見積もりは同じブロックの中では使い回す（見つけてから送るまでの呼び出しを 3 回減らす）。"""
+        if self._quotes.get("head") != head:
+            self._quotes = {"head": head, "native": self.native_usd(), "gas": self.gas_quote()}
+        return self._quotes["native"], self._quotes["gas"]
+
     def gas_quote(self):
         blk = rpc(self.n, "eth_getBlockByNumber", ["latest", False])
         base = int(blk["baseFeePerGas"], 16)
@@ -655,6 +680,7 @@ class Chain(threading.Thread):
         return base, base * 2 + tip, tip
 
     def handle(self, user, head):
+        t_detect = time.time()
         self.s["candidates"] += 1
         best = self.simulate(user)
         if best is None:
@@ -663,13 +689,13 @@ class Chain(threading.Thread):
             return
         self.wait.pop(user, None)
         self.s["sim_ok"] += 1
-        native = self.native_usd()
-        base, max_fee, tip = self.gas_quote()
+        native, (base, max_fee, tip) = self.quotes(head)
         cap_gas = 1_200_000 if self.n != "arbitrum" else 2_500_000  # Arbitrum は L1 分もガスに含まれる
         cost_cap = cap_gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
         net = best["profit_usd"] - cost_cap
         ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": MODE, **best,
-              "gas_cost_cap_usd": round(cost_cap, 6), "net_usd_worst": round(net, 6)}
+              "gas_cost_cap_usd": round(cost_cap, 6), "net_usd_worst": round(net, 6), "cap_gas": cap_gas,
+              "tag": getattr(TAG, "v", "latest"), "t_detect": t_detect}
         if net > 0:
             self.s["sim_positive"] += 1
             if self.s["sim_best_net_usd"] is None or net > self.s["sim_best_net_usd"]:
@@ -692,10 +718,17 @@ class Chain(threading.Thread):
             self.s["skip_not_cash"] = self.s.get("skip_not_cash", 0) + 1
             log_event({"event": "skip_not_cash", **ev})   # 利益が換金できないトークンで残る恐れ
             return
-        data0 = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), 0)
-        est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data0.hex()}]), 16)
-        gas = min(int(est * 1.3), GAS_LIMIT_MAX)
-        cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
+        if ev["net_usd_worst"] >= SAFETY_USD:
+            # 12-20（要因 1）：ガスの上限（cap_gas）で払っても黒字なら、見積もり（eth_estimateGas）を待たずに上限で送る。
+            # 払うのは実際に使ったガスだけ（上限ではない）。損の上限は cap_gas × max_fee で、送る前の判断に入っている
+            gas = min(ev["cap_gas"], GAS_LIMIT_MAX)
+            cost = ev["gas_cost_cap_usd"]
+            self.s["sent_without_estimate"] = self.s.get("sent_without_estimate", 0) + 1
+        else:
+            data0 = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), 0)
+            est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data0.hex()}]), 16)
+            gas = min(int(est * 1.3), GAS_LIMIT_MAX)
+            cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
         if best["profit_usd"] - cost < SAFETY_USD:
             self.s["skipped"] += 1
             log_event({"event": "skip_unprofitable", **ev, "gas": gas, "gas_cost_usd": round(cost, 6)})
@@ -716,7 +749,9 @@ class Chain(threading.Thread):
         raw = sign_tx(tx, self.signer)
         h = rpc(self.n, "eth_sendRawTransaction", [raw])
         self.s["sent"] += 1
-        log_event({"event": "sent", **ev, "tx": h, "gas": gas, "min_profit": min_profit})
+        lat = round((time.time() - ev["t_detect"]) * 1000)
+        self.s["lat_ms_recent"] = (self.s.get("lat_ms_recent") or [])[-19:] + [lat]   # 気づいてから送るまで（ミリ秒）
+        log_event({"event": "sent", **ev, "tx": h, "gas": gas, "min_profit": min_profit, "lat_ms": lat})
         rec = None
         for _ in range(60):
             time.sleep(1)
@@ -761,17 +796,23 @@ class Chain(threading.Thread):
                        "n": len(xs)}
 
     def run(self):
+        TAG.v = "pending" if self.n.split("@")[0] in PENDING_CHAINS else "latest"
+        self.s["tag"] = TAG.v
         self.check_contract()
         last = None
         while True:
             now = time.time()
             try:
                 head = int(rpc(self.n, "eth_blockNumber", []), 16)
-                if last is None or head > last:
+                new_head = last is None or head > last
+                if new_head:
                     if last is not None:
                         self._timing(self.t_gap, head - last, "head_gap")
                     last = head
                     self.s["blocks"] += 1
+                if new_head or TAG.v == "pending":
+                    if TAG.v == "pending":
+                        self.s["pending_checks"] = self.s.get("pending_checks", 0) + 1
                     if self.watch:
                         calls = [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in self.watch]
                         t_mc = time.time()
@@ -805,9 +846,13 @@ class Chain(threading.Thread):
                 self.s["errors"] += 1
                 self.s["last_error"] = str(e)[:200]
                 self.s["last_error_at"] = int(time.time())
+                if TAG.v == "pending" and pending_unsupported(e):
+                    TAG.v = "latest"   # pending を読めない提供元しか無い：前の動きに戻す（理由を残す）
+                    self.s["tag"] = "latest"
+                    self.s["pending_off"] = str(e)[:160]
                 time.sleep(2)
             self._timing(self.t_loop, (time.time() - now) * 1000, "loop_ms")
-            time.sleep(HEAD_POLL_SEC)
+            time.sleep(PENDING_POLL_SEC if TAG.v == "pending" else HEAD_POLL_SEC)
 
 
 def load_targets(path=HERE / "targets.json"):

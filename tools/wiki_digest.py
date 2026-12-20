@@ -93,12 +93,16 @@ def markets(b, srcs):
         # 12-16 14:20：署名で見つけた市場（決め打ちの一覧に無い）は、集計に付いたチェーン・種類・アドレスを使う
         src = srcs.get(mid) or {"chain": v.get("chain"), "kind": v.get("kind"), "addr": v.get("addr"), "native": None}
         ok = v.get("count", 0) >= MIN_COUNT and (v.get("net_pos_usd") or 0) > 0 and in_focus(src.get("chain"))
-        score = round((v.get("net_pos_usd") or 0) * ((slow or 0) + 0.1) / max(1, n_liq), 3) if ok else 0.0
+        # 12-20（要因 2）：手持ちの資金で担保を持ったままの清算と、残った額が見込みの 2 割未満の清算は、狙う点数に入れない
+        real_net = max(0.0, (v.get("net_pos_usd") or 0) - (v.get("slow_self_funded_net_usd") or 0) - (v.get("slow_unrealized_net_usd") or 0))
+        score = round(real_net * ((slow or 0) + 0.1) / max(1, n_liq), 3) if ok else 0.0
         target = False
         rows.append({"market": mid, "chain": src.get("chain"), "kind": src.get("kind"), "addr": src.get("addr"),
                      "native": src.get("native"), "count_24h": v["count"], "net_pos_usd": v.get("net_pos_usd"),
                      "max_net_usd": v.get("max_net_usd"), "n_liquidators": n_liq, "slow_share": slow,
-                     "slow_catchable_net_usd": v.get("slow_catchable_net_usd"), "bad_debt": v.get("bad_debt"),
+                     "slow_catchable_net_usd": v.get("slow_catchable_net_usd"),
+                     "slow_self_funded_net_usd": v.get("slow_self_funded_net_usd"),
+                     "slow_unrealized_net_usd": v.get("slow_unrealized_net_usd"), "bad_debt": v.get("bad_debt"),
                      "top_liquidators": [x["addr"] for x in (v.get("top_liquidators") or [])[:3]],
                      "evidence": v.get("evidence") or [], "routes": v.get("routes") or {}, "price_suspect": v.get("price_suspect", 0),
                      "score": score, "target": bool(target)})

@@ -124,6 +124,7 @@ class Provider:
     # 12-16 06:30 Opus（オーナー指示「稼ぎ手の抽出・RPC の設計を見直す」）：提供元ごとの能力を自動で覚える
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
+    pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
     logs_ok: dict = field(default_factory=dict)       # chain -> eth_getLogs で中身のある答えを返した最後の時刻（ログを出せる提供元の証拠）
     # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-keyed-cooldown.md の 1）：冷ましの原因の文面を残す。
     # chainstack_base が plan_limited 1 回で 1 時間外れていたが文面が残っておらず、メソッドだけ外すべきか分からなかった
@@ -174,6 +175,7 @@ class Router:
         self.cache_hits = 0
         self.split_calls = 0
         self.empty_logs_caught = 0
+        self.pending_fallback = defaultdict(int)   # 12-20：pending を Flashblocks の提供元で読めず、ふつうの提供元に戻した回数
         self.callers = defaultdict(int)   # (呼び出し元, レーン, チェーン) -> 回数。bot は X-QD-Caller ヘッダで名乗る
 
     def _cache_key(self, chain, method, params):
@@ -280,6 +282,17 @@ class Router:
                 self.cache_hits += 1
                 return hit[1]
         tried = set()
+        # 12-20（要因 1「利益の 8 割は同じブロックで取られる」）：「pending」を指す呼び出しは、pending を正しく返す提供元
+        # （Flashblocks）に先に回す。他の提供元は pending を最新のブロックと同じに返すので、ブロックの途中の値段の更新が見えない。
+        # そこが空いていなければ、ふつうの提供元に戻る（pending_fallback で数える）
+        pend_skip = set()
+        if "pending" in params:
+            pend = [q for q in self.providers if q.pending and chain in q.chains and lane in q.lanes]
+            if pend:
+                pend_skip = {q.name for q in self.providers if chain in q.chains and not q.pending}
+                tried |= pend_skip
+        else:   # pending の窓口の枠は pending の呼び出しに残す
+            tried |= {q.name for q in self.providers if q.pending and chain in q.chains}
         waits = 0
         last_plan_err = None
         need, span = self._block_need(method, params)
@@ -287,6 +300,11 @@ class Router:
         while True:
             with self.lock:
                 p = self.pick(lane, chain, method, tried, need, span)
+                if p is None and pend_skip:   # Flashblocks の提供元が空いていない：待たずにふつうの提供元へ（速さが目的なので）
+                    tried -= pend_skip
+                    pend_skip = set()
+                    self.pending_fallback[chain] += 1
+                    p = self.pick(lane, chain, method, tried, need, span)
                 # 12-16 06:40：本番での挙動が確かめきれていないので、QD_RELAY_LOG_SPLIT=0 で分割を止められる（中継の再起動で効く）
                 if p is None and method == "eth_getLogs" and span and _depth < 2 and os.environ.get("QD_RELAY_LOG_SPLIT", "1") != "0":
                     # 幅のせいで誰にも送れない：知っている一番広い上限で分ける
@@ -420,6 +438,7 @@ class Router:
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
             "handler_ms": handler_ms_stats(),
+            "pending_fallback": dict(self.pending_fallback),
         }
 
 
@@ -706,7 +725,8 @@ def probe_keyed(ps: list, send=None, timeout=6.0) -> list:
 
 def build_router(cfg: dict) -> Router:
     rc = cfg["rpc"]
-    ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"]) for d in rc["providers"]]
+    ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")))
+          for d in rc["providers"]]
     ps += providers_from_chains(ps)
     if os.environ.get("QD_RELAY_KEYED", "1") != "0":
         ps += probe_keyed(providers_from_keys(ps))

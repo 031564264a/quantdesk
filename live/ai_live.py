@@ -32,6 +32,9 @@ KMS_ENV = ETC / "liq_flash_l2.env"          # KMS_KEY_ID（キー ID は公開�
 OWNER = os.environ.get("KMS_ADDRESS", "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3")
 RELAY = "http://127.0.0.1:8545/live/"
 HDR = {"X-QD-Caller": "ai_live", "X-QD-Fresh": "1"}
+# 12-20（要因 1「利益の 8 割は同じブロックで取られる」）：単位の依頼を拾う間隔 5 秒 → 1 秒（12-17 に 20 → 5 秒）。
+# 依頼が無い回はファイルを読むだけで RPC を使わない。単位そのものは runner の最短 30 秒ごとなので、同じブロックには届かない
+EXEC_POLL_SEC = float(os.environ.get("QD_AI_EXEC_POLL_SEC", "1"))
 REG = ROOT / "live" / "ai_deployed.json"     # {単位: {チェーン: 契約}}（このプログラムだけが書く）
 LEDGER = ROOT / "live" / "ai_ledger.json"
 OUT = ROOT / "wiki" / "status" / "ai_live.json"
@@ -528,7 +531,7 @@ def execute(signer_cls=KmsSigner, now=None):
     report = {"updated": jst(now), "mode": "execute", "sent": [], "skipped": {}}
     key = ready(report)
     if not key:
-        return finish(report, OUT.with_name("ai_live_exec.json"))
+        return finish(report, OUT.with_name("ai_live_exec.json"), quiet=not report["sent"])
     limits = load_limits()
     reg = jload(REG, {})
     led, today = ledger()
@@ -611,15 +614,16 @@ def execute(signer_cls=KmsSigner, now=None):
             jsave(hp, {"updated": jst(now), "sent": hist[-300:]})
         except Exception:  # noqa: BLE001
             pass
-    return finish(report, OUT.with_name("ai_live_exec.json"))
+    return finish(report, OUT.with_name("ai_live_exec.json"), quiet=not report["sent"])
 
 
-def finish(report, out=OUT):
+def finish(report, out=OUT, quiet=False):
     try:
         jsave(out, report)
     except Exception:  # noqa: BLE001
         pass
-    print(json.dumps(report, ensure_ascii=False)[:600])
+    if not quiet:   # 12-20：execute は 1 秒ごとなので、送った回だけ書く（ログがあふれないように）
+        print(json.dumps(report, ensure_ascii=False)[:600])
     return report
 
 
@@ -628,11 +632,11 @@ if __name__ == "__main__":
     if cmd == "deploy":
         deploy()
     elif cmd == "execute":
-        while True:                          # qd-ai-exec.service が動かす。5 秒ごと
+        while True:                          # qd-ai-exec.service が動かす。1 秒ごと
             try:
                 execute()
             except Exception as e:  # noqa: BLE001
                 print("execute", e)
-            time.sleep(5)    # 12-17 02:17：20 秒 → 5 秒（依頼を早く拾う）
+            time.sleep(EXEC_POLL_SEC)
     elif cmd == "gate":
         print(json.dumps({u: gate(u)[:2] for u in sys.argv[2:]}, ensure_ascii=False, indent=1))

@@ -501,10 +501,46 @@ def cashout(receipt, tx_to):
 
 
 # ---------- まとめ ----------
+def self_funded(e):
+    """12-20（P110・要因 2）：受領書でフラッシュローンもスワップも無い清算＝手持ちの資金で返済して担保を持ったまま。
+    利益はまだ確定しておらず（担保を売っていない）、フラッシュローンの bot ではまねられない。受領書が無ければ None。"""
+    r = e.get("route")
+    if not r:
+        return None
+    return not (r.get("flash") or r.get("swaps"))
+
+
+def kept_usd(chain, route, cache):
+    """12-20（要因 2）：清算した側に実際に残ったトークン（受領書の kept）の USD。値段・桁が読めなければ None。"""
+    tot = 0.0
+    for tok, amt in list((route.get("kept") or {}).items())[:4]:
+        px = llama_usd(chain, tok, cache)
+        if px is None:
+            return None
+        tot += int(amt) / 10 ** decimals(chain, tok, cache) * px
+    return round(tot, 4)
+
+
+def unrealized(e):
+    """12-20（要因 2）：見込みの純益に比べて、清算した側に残った額が 2 割にも満たない（オラクルの値段と実際の値段が違う等）。
+    見本：BSC の aave_auto_bsc_0xe29a55 は見込み 10,854 ドルで、残ったのは WBNB 0.0016（約 1 ドル）。"""
+    k = e.get("kept_usd")
+    return k is not None and (e.get("net_usd") or 0) > 5 and k < 0.2 * e["net_usd"]
+
+
+def catchable(e):
+    return bool(e.get("slow")) and not self_funded(e) and not unrealized(e)
+
+
 def summarize(events, now):
     out = {}
+    seen_g = {}
     for e in events:
         if now - e["t"] > WINDOW:
+            continue
+        # 12-20（P110・要因 2）：同じ清算（チェーン・取引・ログの番号）を 2 つの市場の読み手が読んだら、最初の 1 つだけ数える
+        g = (e.get("chain"), e.get("tx"), e.get("log_index"))
+        if e.get("tx") and seen_g.setdefault(g, e["src"]) != e["src"]:
             continue
         s = out.setdefault(e["src"], {"chain": e.get("chain"), "kind": e.get("kind"), "addr": e.get("addr"), "price_suspect": 0, "count": 0, "bonus_usd": 0.0, "net_usd": 0.0, "net_pos_usd": 0.0, "bad_debt": 0,
                                       "speed": {}, "slow_catchable": 0, "slow_catchable_net_usd": 0.0,
@@ -520,23 +556,34 @@ def summarize(events, now):
             s["net_pos_usd"] += max(0.0, e["net_usd"])
             s["max_net_usd"] = max(s["max_net_usd"], e["net_usd"])
         s["speed"][e.get("bucket", "not_checked")] = s["speed"].get(e.get("bucket", "not_checked"), 0) + 1
-        if e.get("slow"):
+        if e.get("slow") and self_funded(e):
+            s["slow_self_funded"] = s.get("slow_self_funded", 0) + 1
+            s["slow_self_funded_net_usd"] = s.get("slow_self_funded_net_usd", 0.0) + (e.get("net_usd") or 0.0)
+        elif e.get("slow") and unrealized(e):
+            s["slow_unrealized"] = s.get("slow_unrealized", 0) + 1
+            s["slow_unrealized_net_usd"] = s.get("slow_unrealized_net_usd", 0.0) + (e.get("net_usd") or 0.0)
+        elif e.get("slow"):
             s["slow_catchable"] += 1
             s["slow_catchable_net_usd"] += e.get("net_usd") or 0.0
         lq = e.get("liquidator", "?")
         s["liquidators"][lq] = s["liquidators"].get(lq, 0) + 1
     for src, s in out.items():
-        for k in ("bonus_usd", "net_usd", "net_pos_usd", "slow_catchable_net_usd", "max_net_usd"):
-            s[k] = round(s[k], 2)
+        for k in ("bonus_usd", "net_usd", "net_pos_usd", "slow_catchable_net_usd", "max_net_usd", "slow_self_funded_net_usd", "slow_unrealized_net_usd"):
+            if k in s:
+                s[k] = round(s[k], 2)
         # 12-16 06:30 Opus（市場の表）：清算者の数と「遅くても取れた割合」。狙う市場＝清算者が少ない・遅い市場（あいかわさん：競争なしの歩留まり 66%）
         s["n_liquidators"] = len(s["liquidators"])
         checked = sum(v for k, v in s["speed"].items() if k not in ("not_checked", "unknown"))
         slow = sum(v for k, v in s["speed"].items() if k in (">300s", "60s+"))
         s["slow_share"] = round(slow / checked, 2) if checked else None
-        ev = [e for e in events if e["src"] == src and now - e["t"] <= WINDOW and (e.get("net_usd") or 0) > 0]
-        ev.sort(key=lambda e: (not e.get("slow"), -(e.get("net_usd") or 0)))
+        ev, txs = [], set()
+        for e in events:   # 証拠は取引ごとに 1 つ（前は同じ取引の 2 つの清算が 2 件に並んでいた）
+            if e["src"] == src and now - e["t"] <= WINDOW and (e.get("net_usd") or 0) > 0 and e.get("tx") not in txs:
+                ev.append(e)
+                txs.add(e.get("tx"))
+        ev.sort(key=lambda e: (not catchable(e), -(e.get("net_usd") or 0)))
         s["evidence"] = [{k: e.get(k) for k in ("tx", "block", "liquidator", "sender", "user", "coll", "debt", "debt_amt", "net_usd",
-                                                 "bucket", "market_id", "c_coll", "route")}
+                                                 "bucket", "market_id", "c_coll", "route")} | {"self_funded": self_funded(e), "kept_usd": e.get("kept_usd"), "unrealized": unrealized(e)}
                          for e in ev[:3]]
         # 12-16 14:20：上位の清算者ごとの換金ルートの見本（受領書から。借りた元・スワップのプールと種類・残ったトークン）
         rt = [e for e in events if e["src"] == src and now - e["t"] <= WINDOW and e.get("route")]
@@ -590,6 +637,11 @@ def process(src, logs, latest, t0, cache, events, cnt, seen):
                     ev["route"]["selector"] = (tx.get("input") or "0x")[:10]
                 except Exception:  # noqa: BLE001
                     pass
+                if ev.get("route"):
+                    try:
+                        ev["kept_usd"] = kept_usd(src["chain"], ev["route"], cache)
+                    except Exception:  # noqa: BLE001
+                        pass
                 if sane:
                     ev["net_usd"] = round(r["bonus_usd"] - g, 4)
                     if r.get("check"):
@@ -597,7 +649,7 @@ def process(src, logs, latest, t0, cache, events, cnt, seen):
                     else:
                         ev["bucket"], vis = "no_health_check", None
                     ev["slow"] = vis is not None and vis >= 60 and ev["net_usd"] > 0
-                    if ev["slow"]:
+                    if catchable(ev):
                         cnt["opps"] += 1
                         cnt["net"] += ev["net_usd"]
                     if ev["net_usd"] > 0:
@@ -697,6 +749,14 @@ def step(state):
         process(src, logs, latest, t0, cache, events, cnt, seen)
     state["rr"] = (start + max(1, done_n)) % len(SOURCES)
     auto = discover(state, t0, cache, events, cnt, seen)
+    # 12-20（要因 2）：kept_usd を持たない古い当たり（見込み 20 ドル超）にも、残った額を 1 回に 20 件まで付ける
+    for e in [e for e in events if e.get("route") and "kept_usd" not in e and (e.get("net_usd") or 0) > 20][:20]:
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
+        try:
+            e["kept_usd"] = kept_usd(e["chain"], e["route"], cache)
+        except Exception:  # noqa: BLE001
+            e["kept_usd"] = None
     now = int(time.time())
     state["events"] = [e for e in events if now - e["t"] <= WINDOW][-6000:]
     return {"opportunities": cnt["opps"], "est_net_usd": round(cnt["net"], 4), "positive": cnt["pos"], "errors": cnt["errors"],

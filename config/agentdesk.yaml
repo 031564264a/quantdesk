@@ -35,6 +35,9 @@ rpc:
     - {name: eth_public, chains: [ethereum], url: "https://ethereum-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
     - {name: alchemy_base, chains: [base], url: "${ALCHEMY_BASE_URL}", rps: 5, monthly: 300000, lanes: [live, paper]}
     - {name: base_public, chains: [base], url: "https://base-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [paper, research]}
+    # 12-20（要因 1）：Base 公式の Flashblocks の窓口。「pending」で 200ms ごとの途中の状態（確定して並んだ取引）を返す。
+    # pending を指す呼び出しだけ中継がここへ回す（rpc_relay.py の pending_skip）。本番の清算 bot が同じブロックで送るため
+    - {name: base_flashblocks, chains: [base], url: "https://mainnet-preconf.base.org", rps: 10, monthly: 30000000, lanes: [live, paper], pending: true}
     - {name: op_public, chains: [optimism], url: "https://optimism-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
     - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-18 05:30 Opus P65 live:polygon の断り対策
     - {name: avax_public, chains: [avalanche], url: "https://avalanche-c-chain-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元

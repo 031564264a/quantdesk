@@ -37,6 +37,7 @@ LANE = "live" if MODE == "send" else "paper"
 CHAIN = "base"
 CHAIN_ID = 8453
 RELAY = f"http://127.0.0.1:8545/{LANE}/{CHAIN}"
+LOG_SPAN_MAX = 400          # 1 回の eth_getLogs で読む幅の上限（中継が 10 ブロックずつ最大 40 回に分けられる幅）
 LOG_LAG = 60              # 他人の清算ログは最新から 60 ブロック（約 2 分）手前まで読む（P54）。
 # 12-16 05:20 Opus（P54 の 2 回目）：LOG_LAG 5 では liqs_seen 8／9,447 ブロック（u_liq_missed は Morpho Base 24h 122 件＝約 1 件／700 ブロック）。
 # 中継の提供元は最大 90 ブロック遅れ（last_error「beyond the latest block … of this node」）、遅れた提供元は空を返して範囲を飛ばす。
@@ -72,6 +73,10 @@ RUNTIME = ART["deployedBytecode"]
 CONTRACT = os.environ.get("CONTRACT_BASE", "") if MODE == "send" else DRY_ADDR
 
 HEAD_POLL_SEC = 0.3
+# 12-20（要因 1、liq_flash_l2 と同じ）：Base の Flashblocks の「pending」でオラクルの値段を 200ms おきに読み、
+# 値段が変わったらブロックが閉じるのを待たずに試算して送る。QD_PENDING=0 で前の動き
+PENDING = os.environ.get("QD_PENDING", "1") != "0"
+PENDING_POLL_SEC = 0.2
 WATCH_HF = 1.15
 WATCH_SEC = 60
 SNAP_SEC = 20
@@ -102,6 +107,10 @@ CASH_TOKENS = {
 }
 SAFETY_USD = 0.01           # 19:34 オーナー指示：小さくても利益が出るなら拾う
 RETRY_SEC = 20              # 同じ借り手を試し直す間隔
+# 12-20 04:40（P110）：作り物の市場（オラクルの値段だけ高い。notes/earners/base-0x0b1fa504.md）の借り手が
+# 「清算できる・見込み 3,489 万ドル」に見え、見込みの大きい順に毎ブロック 4 秒の枠を使い切っていた（sim_deferred 54.6 万回、
+# 試算の失敗 21 万回、試算プラス 0）。API が付けた担保の USD と、オラクルで計算した担保の USD が FAKE_ORACLE_X 倍以上違えば試さない。
+FAKE_ORACLE_X = 3.0
 RETRY_MAX_SEC = 3600        # 12-15 21:20 Opus：試算が続けて失敗する借り手は間隔を倍々に。12-16 02:20：640→3600 秒（P56）
 BLOCK_BUDGET_SEC = 4.0      # 12-16 02:20 Opus（P56）：1 ブロックで試算に使う時間の上限。超えたら残りは次のブロックへ（sim_deferred）。
                             # 試算 1 件＝ルート最大 12×量 5＝60 回の eth_call で約 10 秒かかり、1 回の on_block が数十分続いて
@@ -278,7 +287,10 @@ def call(to, data, frm=None, override=None):
     tx = {"to": to, "data": "0x" + data.hex()}
     if frm:
         tx["from"] = frm
-    return bytes.fromhex(rpc("eth_call", [tx, "latest"] + ([override] if override else []), 15)[2:])
+    return bytes.fromhex(rpc("eth_call", [tx, BLOCK_TAG[0]] + ([override] if override else []), 15)[2:])
+
+
+BLOCK_TAG = ["pending" if PENDING else "latest"]   # 読めなければ run の中で "latest" に戻す
 
 
 def multicall(calls):
@@ -377,6 +389,39 @@ def potential_usd(borrowed, collateral, price, lltv, w):
     return repay * (lif - 1) / 10 ** w["ldec"] * w["lpx"]
 
 
+SWAP_TOPICS = {"0xc42079f9": "v3", "0xd78ad95f": "v2", "0xb3e27736": "aero_v2", "0x40e9cecb": "v4",
+               "0x2170c741": "balancer", "0x19b47279": "v3_alt"}
+
+
+def revert_kind(e):
+    """eth_call の失敗の理由。Panic は理由の番号まで。data が無い失敗は nodata、提供元のエラーは rpc:<code>。"""
+    s = str(e)
+    dat = ""
+    try:
+        j = json.loads(s)
+        dat = j.get("data") or ""
+        if isinstance(dat, dict):
+            dat = dat.get("data") or ""
+        msg, code = str(j.get("message", "")), j.get("code")
+    except Exception:  # noqa: BLE001
+        dat = s.split('"data": "')[1].split('"')[0] if '"data": "' in s else ""
+        msg, code = s, None
+    if dat and dat != "0x":
+        return dat[:10] + ("/" + hex(int(dat[10:74], 16)) if dat.startswith("0x4e487b71") and len(dat) >= 74 else "")
+    if "revert" in msg.lower():
+        return "nodata"
+    return f"rpc:{code}"
+
+
+def fake_oracle(coll, price, w):
+    """オラクルで計算した担保の USD が、API の担保の USD の FAKE_ORACLE_X 倍以上（作り物の市場）。API が値段を付けられない担保も含む。"""
+    by_oracle = coll * price / 10 ** 36 / 10 ** w["ldec"] * w["lpx"]
+    api = w.get("coll_usd_api")
+    if api is None:
+        return False          # 古い形の見張り（API の値が無い）は今までどおり試す
+    return by_oracle > FAKE_ORACLE_X * api + 5.0
+
+
 def liquidatable(borrowed, collateral, price, lltv):
     """Morpho：借入 > 担保 × 価格 / 1e36 × lltv / 1e18 なら清算できる。"""
     return borrowed > collateral * price // 10 ** 36 * lltv // 10 ** 18
@@ -406,6 +451,8 @@ class Bot:
         self.last_watch = self.last_snap = self.last_logs = 0
         self.log_from = None
         self.last_head = None
+        self._gq = None
+        self.last_px = None
 
     def refresh_watch(self):
         # 12-15 21:20 Opus：1 ページ（1,000 件）で上限に当たり（watching 1000）、他人の清算 2/2 が見張り外だった。
@@ -460,10 +507,11 @@ class Bot:
             if bamt <= 0:
                 continue
             lpx = float(stt.get("borrowAssetsUsd") or 0) / bamt
+            coll_usd_api = float(stt.get("collateralUsd") or 0)
             key = f"{it['user']['address'].lower()}:{m['marketId'].lower()}"
             w[key] = {"market": m["marketId"].lower(), "user": it["user"]["address"].lower(), "lltv": int(m["lltv"]),
                       "loan": la["address"], "coll": ca["address"], "ldec": ldec,
-                      "lpx": lpx, "debt_usd": float(stt.get("borrowAssetsUsd") or 0)}
+                      "lpx": lpx, "debt_usd": float(stt.get("borrowAssetsUsd") or 0), "coll_usd_api": coll_usd_api}
         self.watch = w
         need = sorted({x["market"] for x in w.values()} - set(self.params))
         if need:
@@ -497,13 +545,18 @@ class Bot:
                 snap[k] = (bs, coll)
         self.mkt, self.snap = mkt, snap
 
-    def on_block(self, head):
+    def read_prices(self):
         mids = sorted(m for m in self.mkt if m in self.params)
         oracles = sorted({self.params[m][2] for m in mids})
         if not oracles:
-            return
+            return {}
         res = multicall([(o, S_PRICE) for o in oracles])
-        px = {o: decode(["uint256"], b[:32])[0] for o, (ok, b) in zip(oracles, res) if ok}
+        return {o: decode(["uint256"], b[:32])[0] for o, (ok, b) in zip(oracles, res) if ok}
+
+    def on_block(self, head, px=None):
+        px = self.read_prices() if px is None else px
+        if not px:
+            return
         now = time.time()
         # 12-16 23:50：清算できる借り手を先に全部数え、清算報酬の見込みが大きい順に試す。見込みが MIN_POTENTIAL_USD 未満
         # （ほこり・回収できない借金）は試さない。以前は「長く試していない順」で、時間切れの後回しが約 40 万回（sim_deferred）
@@ -526,12 +579,16 @@ class Bot:
             borrowed = to_assets(bs, *self.mkt[m])
             if not liquidatable(borrowed, coll, px[p[2]], p[4]):
                 continue
+            if fake_oracle(coll, px[p[2]], w):
+                self.s["skip_fake_oracle"] = self.s.get("skip_fake_oracle", 0) + 1
+                continue
             pot = potential_usd(borrowed, coll, px[p[2]], p[4], w)
             if pot < MIN_POTENTIAL_USD:
                 self.s["skip_dust"] = self.s.get("skip_dust", 0) + 1
                 continue
             cands.append((pot, k, w, bs, coll))
-        cands.sort(key=lambda c: -c[0])
+        # 12-20（P110）：失敗の少ない借り手を先に（前は見込みの大きい順だけで、毎回失敗する相手が枠を取り続けた）
+        cands.sort(key=lambda c: (self.fails.get(c[1], 0), -c[0]))
         self.s["liquidatable_now"] = len(cands)
         self.s["best_potential_usd"] = round(cands[0][0], 4) if cands else 0
         for pot, k, w, bs, coll in cands:
@@ -598,9 +655,7 @@ class Bot:
             except RuntimeError as e:
                 self.s["sim_revert"] += 1
                 # 12-15 22:40 Opus（P50）：Panic（0x4e487b71）は理由の番号（0x11 桁あふれ／0x12 ゼロ割り）まで残す
-                dat = str(e).split('"data": "')[1].split('"')[0] if '"data": "' in str(e) else ""
-                code = dat[:10] + ("/" + hex(int(dat[10:74], 16)) if dat.startswith("0x4e487b71") and len(dat) >= 74 else "")
-                kind = ("seize" if seized else "shares") + ":" + (code or str(e)[:60])
+                kind = ("seize" if seized else "shares") + ":" + revert_kind(e)
                 rk = self.s.setdefault("revert_by_kind", {})
                 rk[kind] = rk.get(kind, 0) + 1
                 return False
@@ -636,12 +691,16 @@ class Bot:
         return best
 
     def gas_quote(self):
+        # 12-20（要因 1）：同じブロックの中では使い回す
+        if self._gq and self._gq[0] == self.last_head:
+            return self._gq[1]
         blk = rpc("eth_getBlockByNumber", ["latest", False])
         base = int(blk["baseFeePerGas"], 16)
         try:
             tip = int(rpc("eth_maxPriorityFeePerGas", []), 16)
         except RuntimeError:
             tip = 0
+        self._gq = (self.last_head, (base, base * 2 + tip, tip))
         return base, base * 2 + tip, tip
 
     def handle(self, w, bs, coll, head, deadline=None):
@@ -729,7 +788,9 @@ class Bot:
         # 12-16 01:20 Opus（P54）：試し打ち（paper レーン）は他人の清算を 8,824 ブロックで 2 件しか見ていない（本番 live レーンは
         # 4,700 ブロックで 10 件）。head を返したノードより遅れたノードが「まだ無いブロック」を空で返し、その範囲を飛ばしていた疑い。
         # 最新から LOG_LAG ブロック手前までだけ読む（数秒遅れるだけで、取りこぼしは無くなる）。logs_calls・logs_nonempty で数える。
-        to = head - LOG_LAG
+        # 12-20 04:40（P110）：止まった後に幅が 400 ブロックを超えると、中継が「40 回に分けても読めない」と断り、
+        # log_from が進まないので幅が広がり続け、他人の清算を二度と読めなくなっていた（last_error「log range 573 needs more than 40 chunks」）
+        to = min(head - LOG_LAG, self.log_from + LOG_SPAN_MAX - 1)
         if to < self.log_from:
             return
         logs = rpc("eth_getLogs", [{"address": MORPHO, "topics": [T_LIQ], "fromBlock": hex(self.log_from), "toBlock": hex(to)}], 15)
@@ -767,9 +828,13 @@ class Bot:
         pools = []
         for x in rc.get("logs", []):
             a, t = x.get("address", "").lower(), (x.get("topics") or ["0x"])[0]
-            if a in skip or t[:10] in ("0xddf252ad", "0x8c5be1e5") or a in [p for p, _ in pools]:
+            if a in skip or t[:10] not in SWAP_TOPICS or a in [p for p, _ in pools]:
                 continue
             pools.append((a, t[:10]))
+            sk = self.s.setdefault("copied_swap_kinds", {})
+            sk[SWAP_TOPICS[t[:10]]] = sk.get(SWAP_TOPICS[t[:10]], 0) + 1
+        if not pools:
+            self.s["copied_no_swap"] = self.s.get("copied_no_swap", 0) + 1   # 手持ちの資金で清算して担保を持つ（まねられない）
         ours = {h[0].lower() for r in self.routes.get(mid, []) for h in r}
         hit = [p for p, _ in pools if p in ours]
         self.s["copied"] = self.s.get("copied", 0) + 1
@@ -819,7 +884,16 @@ class Bot:
                     self.last_head = head
                     self.s["blocks"] += 1
                     if self.snap:
-                        self.on_block(head)
+                        self.last_px = self.read_prices()
+                        self.on_block(head, self.last_px)
+                elif BLOCK_TAG[0] == "pending" and self.snap:
+                    # ブロックの途中：オラクルの値段が変わったときだけ試す（変わらなければ呼び出し 1 回で終わる）
+                    px = self.read_prices()
+                    self.s["pending_checks"] = self.s.get("pending_checks", 0) + 1
+                    if px and px != self.last_px:
+                        self.s["pending_price_moves"] = self.s.get("pending_price_moves", 0) + 1
+                        self.last_px = px
+                        self.on_block(head, px)
                 if now - self.last_logs > 30:
                     self.check_logs(head)
                     self.last_logs = now
@@ -827,11 +901,17 @@ class Bot:
                 self.s["errors"] += 1
                 self.s["last_error"] = str(e)[:200]
                 self.s["last_error_at"] = int(time.time())
+                s_err = str(e).lower()
+                if BLOCK_TAG[0] == "pending" and "revert" not in s_err and "pending" in s_err and \
+                        any(x in s_err for x in ("unsupported", "not supported", "invalid", "unknown block")):
+                    BLOCK_TAG[0] = "latest"
+                    self.s["pending_off"] = str(e)[:160]
                 time.sleep(1)
             if now - last_save > 30:
+                self.s["tag"] = BLOCK_TAG[0]
                 self.save()
                 last_save = now
-            time.sleep(HEAD_POLL_SEC)
+            time.sleep(PENDING_POLL_SEC if BLOCK_TAG[0] == "pending" else HEAD_POLL_SEC)
 
 
 def main():
