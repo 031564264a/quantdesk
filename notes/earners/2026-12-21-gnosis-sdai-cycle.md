@@ -29,3 +29,16 @@
 - まねる相手：0x6668a96e（EOA）・0x46e03db2（契約、0x7a2e2a25）。Gnosis は limits.yaml にある（台帳の注記）。
 - 作るなら：WXDAI→sDAI（deposit）→ sDAI/wstETH → wstETH/GNO → GNO/WXDAI の一周を、毎ブロックの見積もり（eth_call）でプラスのときだけ送る。輪が閉じなければリバート。
 - 決める前に確かめること：プールの種類（依頼 scout-20261221-0110-gnosis-sdai-cycle、**答え待ち**）、取引の位置（直前の大きな swap の後ろか）、同じプールを回す競争相手の数（0x08c985f2 の送り主 0x4cd934be も同じ sDAI/wstETH プール 0x67209925 を回している：答え scout-20261221-0035-gather-gnosis の 5 件）。
+
+## 01:30 追記：プールの種類と取引の位置（答え scout-20261221-0110-gnosis-sdai-cycle、01:18 JST、中継の research レーン）
+| プール | token0 / token1（eth_call） | fee()（eth_call） | 受領書のイベント | 種類（読んだもの） |
+|---|---|---|---|---|
+| 0x0f9d54d9ee044220a3925f9b97509811924fd269 | GNO 0x9c58bacc / WXDAI 0xe91d153e | リバート | Sync 0x1c411e9a・Swap 0xd78ad95f | Uniswap V2 型のペア |
+| 0x38954fab337e695737a305331d81494bed5f87ea | wstETH 0x6c76971f / GNO | 3000（0.3%） | Swap 0xc42079f9 | Uniswap V3 型 |
+| 0x672099254bbbc741893bee2d556ed75ba8b71a37 | wstETH / sDAI 0xaf204776 | 3000（0.3%） | Swap 0xc42079f9 | Uniswap V3 型 |
+| 0x891f88fa18cc9c1e37aebdcf3a77eedf724d048b | sDAI / WXDAI | 500（0.05%） | Swap 0xc42079f9 | Uniswap V3 型 |
+| 0xb3341ca63b6cecf1e1a0d1a99bf0587f4c305652 | token0()・token1() はリバート | 12,000,000 | 0x143f1f8e | Curve の crypto プールと推測（fee は 1e10 の単位で 0.12%）。**未確認** |
+- 元手：0x752bb8eb の受領書の最後のログは Balancer V2 の Vault 0xba122222 の FlashLoan（0x0d7d75e0）＝**Balancer のフラッシュローン（手数料 0）で借りて回す**。0x22b16f09 には FlashLoan のログが無い（契約の手持ちで回した）。上の「自己資金の見込み」は 0x752bb8eb については誤り。
+- 取引の位置：2 件とも transactionIndex 3（ブロック 49888144・49888159）。gasPrice は 0x1e3f66e3863（約 2,078 gwei）・0x157583fb95a（約 1,477 gwei）と高い＝ブロックの上の方を高いガス代で取りに行く。同じブロックの 0〜2 番目に大きな swap があるか（後追いか）は**未確認**。
+- 契約 0x46e03db2 の getCode は 35,954 文字（中身は読んでいない）。
+- まねるときの形：Balancer のフラッシュで WXDAI を借りる → V2 ペア・V3 2 本（＋sDAI の deposit か V3 0.05%）を回す → 返して WXDAI が残らなければリバート。1 取引で取り消せる形。ガス代が 1 回 0.35〜0.89 xDAI と高めなので、見積もりの純益がガス代を超えるときだけ送る。
