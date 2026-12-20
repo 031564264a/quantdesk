@@ -23,3 +23,9 @@ Base の Euler v2 の清算（7 日で 3 件）に、1 取引で閉じてガス�
 - fb-20261220-1910-base-euler-c64f-check：相手のプール 0x72ab388e・0xd0b53d92 の工場（Uniswap v3 0x33128a8f か Aerodrome の CL か）、借り手 0xa84ed895 の残りの借金、Base の Morpho Blue の WETH 残高。
 - 同じ写しを広げる先：台帳の euler_v2 で BSC の eWBNB-5 0x3ac88afb（7 日 15 件）・eBTCB-4 0x7a455f66（12 件、どちらも 1797243358 付近に集中）→ fb-20261220-1915-bsc-euler-liqs、
   Polygon の 0x1f146505（3 件）・0x6e1eb436・0xabaa6b61 → fb-20261220-1918-polygon-euler-liqs。清算者の受領書でプラスなら、.tmpw/gen_euler_base.py と同じ置き換えでチェーンごとに作る。
+
+## 追記（12-20 19:40 JST、答え fb-20261220-1910-base-euler-c64f-check、19:16 JST）
+- 相手のプール 0x72ab388e の factory() = 0x0bfbcf9f…（Uniswap v3 の工場 0x33128a8f ではない。WETH/USDC fee 100）。この契約の道には入らない。もう 1 つの 0xd0b53d92 は工場 0x33128a8f の WETH/USDC fee 500（道に入る）。
+- 借り手 0xa84ed895 の eWETH-38 の debtOf = 0、eUSDC-102 の balanceOf = 0＝証拠の位置は閉じている（残りなし）。accountLiquidity は 0x43855d0f で取り消し（借金が無い印と見られる。名前は未確認）。
+- Base の Morpho Blue の WETH 残高 0x1392cd69621eb078b738（約 92,400 WETH）＝借りる額は足りる。
+- 成績表（19:15 の版）：runs 10、errors 0、no_opportunity 10、accounts 9、active_vaults に 0xb8b29614（1）・0xc64fd613（0）、sec 15.32。

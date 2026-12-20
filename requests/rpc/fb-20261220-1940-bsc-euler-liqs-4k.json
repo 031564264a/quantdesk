@@ -1,0 +1,216 @@
+{
+ "id": "fb-20261220-1940-bsc-euler-liqs-4k",
+ "by": "builder",
+ "why": "fb-20261220-1915 の答えは「log range 5000 needs more than 40 chunks of 100」で全部読めなかった。同じ窓を 4,000 ブロックずつに割って読み直す（BSC は答えのブロックの時刻から 1 秒 2.22 ブロック＝0.45 秒）。清算者が 1 取引で閉じてプラスなら fb_liq_euler の写し（BSC）",
+ "chain": "bsc",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84d308b",
+     "toBlock": "0x84d402a"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84d402b",
+     "toBlock": "0x84d47fb"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84d308b",
+     "toBlock": "0x84d402a"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84d402b",
+     "toBlock": "0x84d47fb"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84c0ca7",
+     "toBlock": "0x84c1c46"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84c1c47",
+     "toBlock": "0x84c2417"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84c0ca7",
+     "toBlock": "0x84c1c46"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84c1c47",
+     "toBlock": "0x84c2417"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x8543538",
+     "toBlock": "0x85444d7"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x85444d8",
+     "toBlock": "0x8544ca8"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x8543538",
+     "toBlock": "0x85444d7"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x85444d8",
+     "toBlock": "0x8544ca8"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x8538615",
+     "toBlock": "0x85395b4"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x85395b5",
+     "toBlock": "0x8539d85"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x8538615",
+     "toBlock": "0x85395b4"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x85395b5",
+     "toBlock": "0x8539d85"
+    }
+   ]
+  }
+ ]
+}
