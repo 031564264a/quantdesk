@@ -112,10 +112,29 @@ def prices(keys, cache):
     return cache
 
 
+NULL_SKIPPED = {}   # 12-20 14:00 meta（P121）：null を返して読めなかったブロックの数（チェーンごと、プロセスの起動から）
+
+
+def _rpc_nonnull(chain, method, params, timeout=30, tries=3):
+    """12-20 14:00 meta（P121）：提供元が null（ブロック・受領書が無い）を返したら、間を置いて別の提供元に当たるまで最大 3 回。"""
+    for i in range(tries):
+        r = rpc(chain, method, params, timeout)
+        if r is not None:
+            return r
+        time.sleep(0.3 * (i + 1))
+    return None
+
+
 def tx_profits(chain, block, lname, native_key, pcache):
-    blk = rpc(chain, "eth_getBlockByNumber", [hex(block), True])
+    # 12-20 14:00 meta（P121）：前は null の受領書で 'NoneType' object is not iterable になり、そのチェーンの回が止まって
+    # 過去分も同じブロックで足踏みした（12-20 の scan：ethereum 365 回中 361 回・base 288・optimism 260・ink 247・manta 198 回）。
+    # null が続くブロックは飛ばして数える（NULL_SKIPPED）。
+    blk = _rpc_nonnull(chain, "eth_getBlockByNumber", [hex(block), True])
+    receipts = _rpc_nonnull(chain, "eth_getBlockReceipts", [hex(block)], 60) if blk is not None else None
+    if blk is None or receipts is None:
+        NULL_SKIPPED[chain] = NULL_SKIPPED.get(chain, 0) + 1
+        return []
     txs = {t["hash"]: t for t in blk.get("transactions", []) if isinstance(t, dict)}
-    receipts = rpc(chain, "eth_getBlockReceipts", [hex(block)], 60)
     flows_by_tx, tokens = {}, set()
     for r in receipts:
         t = txs.get(r.get("transactionHash"))
@@ -258,6 +277,6 @@ def step(state):
                         "speed_race": "unknown", "evidence_tx": g["txs"][-5:]})
     return {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": errors, "blocks_scanned": scanned,
             "profitable_txs_found": found, "hits_24h": len(hits), "hits_24h_true": hits_24h_true, "hits_kept_cap": 20000, "earners": earners[:200], "errors_detail": errs,
-            "chains": len(CHAINS), "past_from_block": dict(back_blocks), "past_hits_24h": sum(1 for h in hits if h.get("past")), "chain_hits_total": state.get("chain_hits", {}),
+            "null_skipped": dict(NULL_SKIPPED), "chains": len(CHAINS), "past_from_block": dict(back_blocks), "past_hits_24h": sum(1 for h in hits if h.get("past")), "chain_hits_total": state.get("chain_hits", {}),
             "note": "サンプル：53 チェーンを 16 本並べて、2 分ごとに各チェーン 3 ブロック（予算 50 秒。12-18 15:25 から並列）。12-18 15:35 から、各チェーン 20 ブロックずつ過去へ（15:45 から。当たりはすべて wiki の status/scout_tx_hits/<日付>.jsonl に残す）さかのぼり続ける（past_from_block＝次に読む古いブロック）。利益＝送信者と呼び出し先の ERC20 出入り − ガス（ETH の内部送金は数えない）。"
                     "値の分からないトークンを出している取引は捨てる。1 回でもプラスなら earners に出す（12-16 14:10）。"}
