@@ -18,3 +18,8 @@ Base の Euler v2 の清算（7 日で 3 件）に、1 取引で閉じてガス�
 ## 結論
 - 作った：bots/fb_liq_euler_base_c64f（paper、60 秒ごと）。生成スクリプトで fb_liq_euler_arb_0a1e から写し、置き換えは 1 つずつ数を確かめた。live/ も同じ契約（chains: [base]、Morpho Blue と Base の EVC）。live/ai_reviewed.json には載せない。
 - 型の成績：Arbitrum・HyperEVM の Euler の写しは機会 0（清算できる借り手が出ていない）。Base も 7 日 3 件なので機会はまれ。見るのは positive_verified と race_cum。
+
+## 次（未確認・答え待ち）
+- fb-20261220-1910-base-euler-c64f-check：相手のプール 0x72ab388e・0xd0b53d92 の工場（Uniswap v3 0x33128a8f か Aerodrome の CL か）、借り手 0xa84ed895 の残りの借金、Base の Morpho Blue の WETH 残高。
+- 同じ写しを広げる先：台帳の euler_v2 で BSC の eWBNB-5 0x3ac88afb（7 日 15 件）・eBTCB-4 0x7a455f66（12 件、どちらも 1797243358 付近に集中）→ fb-20261220-1915-bsc-euler-liqs、
+  Polygon の 0x1f146505（3 件）・0x6e1eb436・0xabaa6b61 → fb-20261220-1918-polygon-euler-liqs。清算者の受領書でプラスなら、.tmpw/gen_euler_base.py と同じ置き換えでチェーンごとに作る。
