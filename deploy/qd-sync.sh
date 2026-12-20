@@ -181,6 +181,12 @@ curl -s -m 10 http://127.0.0.1:8545/ > $R/wiki/status/relay_stats.json 2>/dev/nu
     m=$(systemctl show -p MemoryCurrent --value $s 2>/dev/null)
     [[ "$m" =~ ^[0-9]+$ ]] && echo "mem $s $((m/1048576))MB"
   done
+  # 12-20 23:15 meta（P124）：CPU が足りないのか中継の GIL なのかを分けるため、loadavg と service ごとの CPU 秒（累計）・起動時刻
+  echo "loadavg $(cat /proc/loadavg 2>/dev/null) nproc $(nproc 2>/dev/null)"
+  for s in $(systemctl list-units 'qd-*' --state=active --no-legend --plain | awk '{print $1}'); do
+    c=$(systemctl show -p CPUUsageNSec --value $s 2>/dev/null)
+    [[ "$c" =~ ^[0-9]+$ ]] && echo "cpu $s $((c/1000000000))s since $(systemctl show -p ActiveEnterTimestamp --value $s 2>/dev/null)"
+  done
   echo "bots_running $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | wc -l)"
   journalctl -u 'qd-bot-*' --since -15min -p warning --no-pager | tail -n 30
   # 中継と同期自身の様子（中継が activating のままなら再起動を繰り返している）
