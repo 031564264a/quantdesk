@@ -1,0 +1,60 @@
+{
+ "id": "fb-20261220-2220-polygon-e66b1a6c-stablelag",
+ "by": "builder",
+ "chain": "polygon",
+ "why": "u_earner_follow で polygon-0xe66b1a6c（呼び出し先 0xf1d13aa3、0x0c2308ca、USDC.e と USDC の差の裁定と書かれたもの）が 6 取引中 6 件値付き・中央値 +0.92 ドル・正の割合 0.5。1 取引で同じ通貨に戻る輪か、片側の売買かを見る。証拠 2 件の要約、契約のコード、契約に出入りする Transfer（約 1 時間 2 窓）",
+ "txs": [
+  "0x94c233acbe3690864aac4a4608abded55ec7d5592b033fb66ec6fabcdb75478a",
+  "0x28b4fe728255ea51c96b4beb4ef89008810cea627cc716fe0da2b82458cce507"
+ ],
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xf1d13aa3922ee38c5ffd34a2793bdb83bd9e1fa5",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5ec5860",
+     "toBlock": "0x5ec5f68",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x000000000000000000000000f1d13aa3922ee38c5ffd34a2793bdb83bd9e1fa5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5ec5860",
+     "toBlock": "0x5ec5f68",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x000000000000000000000000f1d13aa3922ee38c5ffd34a2793bdb83bd9e1fa5"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5ec5860",
+     "toBlock": "0x5ec5f68",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x000000000000000000000000e66b1a6c0fe5e83e0cdd40172305f8ef305c18c7"
+     ]
+    }
+   ]
+  }
+ ]
+}
