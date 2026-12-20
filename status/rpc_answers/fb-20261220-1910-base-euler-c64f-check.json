@@ -1,0 +1,158 @@
+{
+ "id": "fb-20261220-1910-base-euler-c64f-check",
+ "chain": "base",
+ "by": "builder",
+ "asked": "bots/fb_liq_euler_base_c64f の未確認：相手が使ったプール 0x72ab388e・0xd0b53d92 の factory()・token0/1・fee（Uniswap v3 の工場 0x33128a8f のものか）、借り手 0xa84ed895 の eWETH-38 の残りの借金 debtOf・accountLiquidity・担保 eUSDC-102 の持分、Base の Morpho Blue の WETH の残高（フラッシュで借りられる量）",
+ "answered_at": "2026-12-20 19:16:01 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000bfbcf9fa4f9c56b0f40a671ad40e0805a091865",
+   "ms": 249.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000004200000000000000000000000000000000000006",
+   "ms": 725.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "ms": 264.5
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x72ab388e2e2f6facef59e3c3fa2c4e29011c2d38",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000064",
+   "ms": 1703.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000033128a8fc17869897dce68ed026d694621f6fdfd",
+   "ms": 1044.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000004200000000000000000000000000000000000006",
+   "ms": 1131.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "ms": 509.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd0b53d9277642d899df5c87a3966a349a798f224",
+     "data": "0xddca3f43"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000000000000001f4",
+   "ms": 1269.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc64fd6138f980a5587412dac75e04363046ae32e",
+     "data": "0xd283e75f000000000000000000000000a84ed895dad7676ab68c2e97c7fe4da263a93fc8"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "ms": 1348.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc64fd6138f980a5587412dac75e04363046ae32e",
+     "data": "0xa824bf67000000000000000000000000a84ed895dad7676ab68c2e97c7fe4da263a93fc80000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": 3,
+    "message": "execution reverted",
+    "data": "0x43855d0f"
+   },
+   "ms": 1381.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xeef57677c2fc1a930eed234e3545e750c88f6743",
+     "data": "0x70a08231000000000000000000000000a84ed895dad7676ab68c2e97c7fe4da263a93fc8"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000000",
+   "ms": 346.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x4200000000000000000000000000000000000006",
+     "data": "0x70a08231000000000000000000000000bbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000001392cd69621eb078b738",
+   "ms": 363.6
+  }
+ ]
+}
