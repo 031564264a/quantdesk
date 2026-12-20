@@ -1,0 +1,2364 @@
+{
+ "chain": "X Layer",
+ "relay_chain": "okb",
+ "chain_id": 196,
+ "id_source": "chainlist",
+ "tvl": 340005587.5194472,
+ "round": 1,
+ "list_source": "rankings",
+ "head": 78995387,
+ "blocks": 2000,
+ "protocols_total": 100,
+ "protocols_seen": 60,
+ "finished": false,
+ "updated": 1797764872,
+ "rpc": {
+  "calls": 1214,
+  "errors": 148
+ },
+ "protocols": [
+  {
+   "rank": 1,
+   "row_id": "parent#spark",
+   "slug": "spark",
+   "name": "Spark",
+   "category": null,
+   "tvl_chain": 189173274.85949185,
+   "reason": "no_candidate",
+   "parts": [
+    {
+     "id": "6716",
+     "slug": "spark-savings",
+     "name": "Spark Savings",
+     "category": "Yield",
+     "module": "spark-savings/index.js",
+     "reason": "no_candidate",
+     "contracts_tried": 13,
+     "contracts_live": [
+      "0xf90e63079d97a0a1f479b2b168457f420caff6ba",
+      "0xc358c90d32375721cb3924320fdc2f8b694347ca"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "0xad1e8a53": 2,
+      "0xdcbc1c05": 1,
+      "Transfer": 4,
+      "Approval": 1,
+      "0xfbde797d": 1
+     },
+     "txs_read": 2,
+     "senders": [
+      {
+       "from": "0xef594ba771efd5f6d35aed1b33c2a9118827bf29",
+       "txs": 2,
+       "gas_wei": 15280820764041,
+       "to": {
+        "0x773973b17bf43a3ca37ed7f8d0ce12e074e0304a": 2
+       },
+       "selectors": {
+        "0x2b2dc48c": 1,
+        "0x008d7854": 1
+       },
+       "tokens_net": {}
+      }
+     ],
+     "earner_candidates": []
+    },
+    {
+     "id": "5989",
+     "slug": "spark-liquidity-layer",
+     "name": "Spark Liquidity Layer",
+     "category": "Onchain Capital Allocator",
+     "module": "spark-liquidity-layer/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x83a914c361bb729eb6bebc8c7ba993667a0e6df8",
+      "0x9449ed367c60ea757544fd990b57e1c2d0ec3a94",
+      "0xe6d5d041fc5e7fdd0a53c13e78a1cc7e4ffcb667"
+     ],
+     "shared_skipped": 1,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 2,
+   "row_id": "1599",
+   "slug": "aave-v3",
+   "name": "Aave V3",
+   "category": "Lending",
+   "tvl_chain": 139586752.87227333,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "1599",
+     "slug": "aave-v3",
+     "name": "Aave V3",
+     "category": "Lending",
+     "module": "aave-v3/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 33,
+     "contracts_live": [
+      "0x6c505c31714f14e8af2a03633eb2cdfb4959138f"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 3,
+   "row_id": "4025",
+   "slug": "morpho-blue",
+   "name": "Morpho Blue",
+   "category": "Lending",
+   "tvl_chain": 124285331.81782602,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "4025",
+     "slug": "morpho-blue",
+     "name": "Morpho Blue",
+     "category": "Lending",
+     "module": "morpho-blue/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 40,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 4,
+   "row_id": "parent#pendle",
+   "slug": "pendle",
+   "name": "Pendle",
+   "category": null,
+   "tvl_chain": 53851366.51689704,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "382",
+     "slug": "pendle-v2",
+     "name": "Pendle V2",
+     "category": "Yield",
+     "module": "pendle/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x992ec6a490a4b7f256bd59e63746951d98b29be9",
+      "0x73be47237f12f36203823bac9a4d80dc798b7015"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "9393",
+     "slug": "pendle-loop",
+     "name": "Pendle Loop",
+     "category": "Leveraged Farming",
+     "module": "pendle-loop/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 3,
+     "contracts_live": [
+      "0xf82ef4080a53b71093f9c470676fc80e2adc4263",
+      "0x887b00b5f584f1cc015e8f68c29d6feb6bf95b02",
+      "0xe5125dfe3fc232723e7ae17cfa66034b3bcac696"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 5,
+   "row_id": "parent#uniswap",
+   "slug": "uniswap",
+   "name": "Uniswap",
+   "category": "Dexs",
+   "tvl_chain": 43365007.943279654,
+   "reason": "no_candidate",
+   "parts": [
+    {
+     "id": "2198",
+     "slug": "uniswap-v3",
+     "name": "Uniswap V3",
+     "category": "Dexs",
+     "module": "uniswap/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x0d922fb1bc191f64970ac40376643808b4b74df9",
+      "0xcb2436774c3e191c85056d248ef4260ce5f27a9d",
+      "0x346239972d1fa486fc4a521031bc81bfb7d6e8a4"
+     ],
+     "shared_skipped": 1,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "5690",
+     "slug": "uniswap-v4",
+     "name": "Uniswap V4",
+     "category": "Dexs",
+     "module": "uniswap-v4/index.js",
+     "reason": "no_candidate",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x360e68faccca8ca495c1b759fd9eee466db9fb32"
+     ],
+     "shared_skipped": 1,
+     "events": {
+      "0xf208f491": 10,
+      "0x40e9cecb": 35,
+      "0x1b3d7edb": 2
+     },
+     "txs_read": 20,
+     "senders": [
+      {
+       "from": "0x280799eff695f6143cde76b8dcd35ba0987ecf8a",
+       "txs": 2,
+       "gas_wei": 18667603389879,
+       "to": {
+        "0x3fb21977d79cf4caa1357c61e3e5c1c869d5d1a6": 2
+       },
+       "selectors": {
+        "0xd4f639ea": 2
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0x20a87292d81d1e1919cd111a5d1f957c588cbba4",
+       "txs": 2,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 2
+       },
+       "selectors": {
+        "0x0c307f76": 2
+       },
+       "tokens_net": {
+        "0x74b7f16337b8972027f6196a17a631ac6de26d22": "-615162",
+        "0x1e4a5963abfd975d8c9021ce480b42188849d41d": "-8819971"
+       }
+      },
+      {
+       "from": "0x0e0962ade1c817f4789355072c64dd1a0b2eeb42",
+       "txs": 1,
+       "gas_wei": 7652560382628,
+       "to": {
+        "0x5567954cd026cebfe486062cb75848e0f1c12e58": 1
+       },
+       "selectors": {
+        "0xf9e4bab4": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "-22555200"
+       }
+      },
+      {
+       "from": "0x733106c20d885132c50859810f8e9150627e8ec3",
+       "txs": 1,
+       "gas_wei": 5682860284143,
+       "to": {
+        "0x1cd182c94fcf42277b80dbb9060f88024809e61e": 1
+       },
+       "selectors": {
+        "0x3593564c": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "25790733405",
+        "0x4ae46a509f6b1d9056937ba4500cb143933d2dc8": "-25771932277"
+       }
+      },
+      {
+       "from": "0xc706c889047ca7924169a5af09ac5d4ae7c7632f",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "4807796"
+       }
+      },
+      {
+       "from": "0x9b69a7fa5322c7ff1494ca96ca4c9f9e50cc9f75",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "-100000"
+       }
+      },
+      {
+       "from": "0x19848ee67b841a8d621052cc0fd43197b4eb45b8",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "-6290095",
+        "0xe7b000003a45145decf8a28fc755ad5ec5ea025a": "4051649354448505"
+       }
+      },
+      {
+       "from": "0xc0031daff7f07b4120c583ecfaa8c8747c95ba14",
+       "txs": 1,
+       "gas_wei": 12680682000000,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0x4ebf5fd25b02022afad96e2fa25da54a246fded0": "-304470280724655838"
+       }
+      },
+      {
+       "from": "0xe40ce99db0c2723b7ec94b2161de125c06222ad6",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0xe3f3caefdd7180f884c01e57f65df979af84f116": 1
+       },
+       "selectors": {
+        "0xab9c4b5d": 1
+       },
+       "tokens_net": {
+        "0x4ae46a509f6b1d9056937ba4500cb143933d2dc8": "-2800000",
+        "0x5b4308e22ab59aae80cbf37089c528a125d2a34d": "5948010",
+        "0xc6f45a13d8307a6a35a147a31dda4ce370ee33b4": "5948010",
+        "0x04837866d0cb0cd2d8f60fbca83b4a24b3a7c8ac": "3577190"
+       }
+      },
+      {
+       "from": "0x71e6801ca2657f6009fb01a489b44e63753d132b",
+       "txs": 1,
+       "gas_wei": 3267633930000,
+       "to": {
+        "0xcf1eafc6928dc385a342e7c6491d371d2871458b": 1
+       },
+       "selectors": {
+        "0xdd46508f": 1
+       },
+       "tokens_net": {
+        "0x4ae46a509f6b1d9056937ba4500cb143933d2dc8": "1763092"
+       }
+      }
+     ],
+     "earner_candidates": []
+    },
+    {
+     "id": "2197",
+     "slug": "uniswap-v2",
+     "name": "Uniswap V2",
+     "category": "Dexs",
+     "module": "uniswap-v2/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 15,
+     "contracts_live": [
+      "0x182a927119d56008d921126764bf884221b10f59",
+      "0xdf38f24fe153761634be942f9d859f3dba857e95",
+      "0xbbbcc62853a5fa27b93d6bab3e6f7ce841e25df2"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 6,
+   "row_id": "7646",
+   "slug": "saturn",
+   "name": "Saturn",
+   "category": "Stablecoin Wrapper",
+   "tvl_chain": 25792307.939024158,
+   "reason": "no_candidate",
+   "parts": [
+    {
+     "id": "7646",
+     "slug": "saturn",
+     "name": "Saturn",
+     "category": "Stablecoin Wrapper",
+     "module": "saturn-protocol/index.js",
+     "reason": "no_candidate",
+     "contracts_tried": 9,
+     "contracts_live": [
+      "0x11e6541c8dc39a35d3be13d8a13bb72c654468f7"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "Approval": 1,
+      "0x4dec04e7": 3,
+      "Transfer": 4,
+      "0xd602b36f": 1,
+      "0xfbde797d": 1,
+      "0xdcbc1c05": 1,
+      "0x2bc7948a": 1
+     },
+     "txs_read": 3,
+     "senders": [
+      {
+       "from": "0x2e5171acda33dd7a9f3b5ca603abcb64b68627a4",
+       "txs": 2,
+       "gas_wei": 8732515860000,
+       "to": {
+        "0x11e6541c8dc39a35d3be13d8a13bb72c654468f7": 1,
+        "0xb9c332379d8fba06b55e7ecf446e03a3365be8fe": 1
+       },
+       "selectors": {
+        "0x095ea7b3": 1,
+        "0x932084a8": 1
+       },
+       "tokens_net": {
+        "0x11e6541c8dc39a35d3be13d8a13bb72c654468f7": "-171800458928411106659",
+        "0xb6ceceab302e2e4948951ee7843fc24e92933061": "172000000"
+       }
+      },
+      {
+       "from": "0xff22df0940ba8f15128e3949e88ae07d29bf2fdc",
+       "txs": 1,
+       "gas_wei": 6323278500000,
+       "to": {
+        "0xb9c332379d8fba06b55e7ecf446e03a3365be8fe": 1
+       },
+       "selectors": {
+        "0x6bbba4e0": 1
+       },
+       "tokens_net": {
+        "0xb6ceceab302e2e4948951ee7843fc24e92933061": "-39999950000",
+        "0x11e6541c8dc39a35d3be13d8a13bb72c654468f7": "39953527708334309401500"
+       }
+      }
+     ],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 7,
+   "row_id": "6212",
+   "slug": "steakhouse-financial",
+   "name": "Steakhouse Financial",
+   "category": "Risk Curators",
+   "tvl_chain": 14767994.14261364,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6212",
+     "slug": "steakhouse-financial",
+     "name": "Steakhouse Financial",
+     "category": "Risk Curators",
+     "module": "steakhouse/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 8,
+   "row_id": "6202",
+   "slug": "gauntlet",
+   "name": "Gauntlet",
+   "category": "Risk Curators",
+   "tvl_chain": 7787426.077138981,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "6202",
+     "slug": "gauntlet",
+     "name": "Gauntlet",
+     "category": "Risk Curators",
+     "module": "gauntlet/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 40,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 9,
+   "row_id": "parent#potatoswap",
+   "slug": "potatoswap",
+   "name": "PotatoSwap",
+   "category": "Dexs",
+   "tvl_chain": 4955407.714852299,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "4512",
+     "slug": "potatoswap-v2",
+     "name": "PotatoSwap V2",
+     "category": "Dexs",
+     "module": "potatoswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "6958",
+     "slug": "potatoswap-v3",
+     "name": "PotatoSwap V3",
+     "category": "Dexs",
+     "module": "potatoswap-v3/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 10,
+   "row_id": "3837",
+   "slug": "dyorswap-amm",
+   "name": "DyorSwap AMM",
+   "category": "Dexs",
+   "tvl_chain": 876165.4340524693,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3837",
+     "slug": "dyorswap-amm",
+     "name": "DyorSwap AMM",
+     "category": "Dexs",
+     "module": "dyorswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 11,
+   "row_id": "3",
+   "slug": "curve-dex",
+   "name": "Curve DEX",
+   "category": "Dexs",
+   "tvl_chain": 607166.0948032152,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "3",
+     "slug": "curve-dex",
+     "name": "Curve DEX",
+     "category": "Dexs",
+     "module": "curve/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x6a8cbed756804b16e05e741edabd5cb544ae21bf"
+     ],
+     "shared_skipped": 1,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 12,
+   "row_id": "3989",
+   "slug": "abstradex",
+   "name": "AbstraDEX",
+   "category": "Dexs",
+   "tvl_chain": 276161.4466894752,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3989",
+     "slug": "abstradex",
+     "name": "AbstraDEX",
+     "category": "Dexs",
+     "module": "abstraDex/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 13,
+   "row_id": "9420",
+   "slug": "deltausd",
+   "name": "DeltaUSD",
+   "category": "Basis Trading",
+   "tvl_chain": 118258.9041173841,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "9420",
+     "slug": "deltausd",
+     "name": "DeltaUSD",
+     "category": "Basis Trading",
+     "module": "deltausd/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 21,
+     "contracts_live": [
+      "0x6c505c31714f14e8af2a03633eb2cdfb4959138f",
+      "0xe6ef4f0b2455bab92ce7cc78e35324ab58917de8"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 14,
+   "row_id": "8522",
+   "slug": "ignix",
+   "name": "Ignix",
+   "category": "Launchpad",
+   "tvl_chain": 51371.76023199132,
+   "reason": "no_candidate",
+   "parts": [
+    {
+     "id": "8522",
+     "slug": "ignix",
+     "name": "Ignix",
+     "category": "Launchpad",
+     "module": "ignix/index.js",
+     "reason": "no_candidate",
+     "contracts_tried": 1,
+     "contracts_live": [
+      "0x96b51c57e5346d0c0198899243cf851d1e23c309"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "0x6bb8d2c0": 1,
+      "0xab74e5d9": 4
+     },
+     "txs_read": 4,
+     "senders": [
+      {
+       "from": "0xc0031daff7f07b4120c583ecfaa8c8747c95ba14",
+       "txs": 2,
+       "gas_wei": 8497902000000,
+       "to": {
+        "0x96b51c57e5346d0c0198899243cf851d1e23c309": 2
+       },
+       "selectors": {
+        "0x6a272462": 2
+       },
+       "tokens_net": {
+        "0xf0fd42a777afc4123d1d34727da66062dac6eeee": "-2477048569855552891869829",
+        "0x4ebf5fd25b02022afad96e2fa25da54a246fded0": "304470280724655838",
+        "0x11254e11e71226686dfca4a2b9b34d0263bfeeee": "-96975790940938077639601"
+       }
+      },
+      {
+       "from": "0xfdc642cf32170dcc909d9f7bd920361a4f278b78",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0xaf8f65c6b3193c031ff55df77b00dc281d57eeee": "-877799660761000000"
+       }
+      },
+      {
+       "from": "0xf7ae6949406095a617ec22d496c75decc8f13358",
+       "txs": 1,
+       "gas_wei": 40191410000000,
+       "to": {
+        "0x84bd6c0431f2db78615884416c5f9519d852d196": 1
+       },
+       "selectors": {
+        "0x4d819a2a": 1
+       },
+       "tokens_net": {
+        "0xaf8f65c6b3193c031ff55df77b00dc281d57eeee": "5664261013094329487658919"
+       }
+      }
+     ],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 15,
+   "row_id": "parent#dfs.fun",
+   "slug": "dfs.fun",
+   "name": "DFS.fun",
+   "category": "Dexs",
+   "tvl_chain": 47828.980916152585,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "6911",
+     "slug": "dfs-v2",
+     "name": "DFS V2",
+     "category": "Dexs",
+     "module": "dfs-v2/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "6912",
+     "slug": "dfs-v3",
+     "name": "DFS V3",
+     "category": "Dexs",
+     "module": "dfs-v3/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 2,
+     "contracts_live": [
+      "0x70355463122c113b0931146f6c9488d9b0a09037",
+      "0x6d2e4e1ef48fa1457c4eaa6a603d7ddb3974c1b3"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 16,
+   "row_id": "1594",
+   "slug": "symbiosis",
+   "name": "Symbiosis",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 44738.21987038654,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "1594",
+     "slug": "symbiosis",
+     "name": "Symbiosis",
+     "category": "Cross Chain Bridge",
+     "module": "symbiosis-finance/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0xb8f275fbf7a959f4bce59999a2ef122a099e81a8",
+      "0xe75c7e85fe6add07077467064ad15847e6ba9877",
+      "0x292fc50e4eb66c3f6514b9e402dbc25961824d62"
+     ],
+     "shared_skipped": 4,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 17,
+   "row_id": "4510",
+   "slug": "revoswap",
+   "name": "Revoswap",
+   "category": "Dexs",
+   "tvl_chain": 39453.29824466771,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "4510",
+     "slug": "revoswap",
+     "name": "Revoswap",
+     "category": "Dexs",
+     "module": "revoswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 18,
+   "row_id": "parent#okieswap",
+   "slug": "okieswap",
+   "name": "OkieSwap",
+   "category": null,
+   "tvl_chain": 36388.57423409068,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6602",
+     "slug": "okieswap-v3",
+     "name": "OkieSwap V3",
+     "category": "Dexs",
+     "module": "okieswap-v3/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "6601",
+     "slug": "okieswap-v2",
+     "name": "OkieSwap V2",
+     "category": "Dexs",
+     "module": "okieswap-v2/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "6688",
+     "slug": "okieswap-stableswap",
+     "name": "OkieSwap Stableswap",
+     "category": "Dexs",
+     "module": "okieswap-stableswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "6612",
+     "slug": "okielaunch",
+     "name": "OkieLaunch",
+     "category": "Launchpad",
+     "module": "okie-launch/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 19,
+   "row_id": "1883",
+   "slug": "iziswap",
+   "name": "iZiSwap",
+   "category": "Dexs",
+   "tvl_chain": 21236.105531677113,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "1883",
+     "slug": "iziswap",
+     "name": "iZiSwap",
+     "category": "Dexs",
+     "module": "izumi-iziswap/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 17,
+     "contracts_live": [
+      "0x93c22fbeff4448f2fb6e432579b0638838ff9581",
+      "0xad1f11fbb288cd13819ccb9397e59faab4cdc16f",
+      "0x61a41182cd6e94f2a026ae3c0d1b73b1aa579aea",
+      "0x33531bdbfe34fa6fd5963d0423f7699775aacaaf",
+      "0x1502d025bfa624469892289d45c0352997251728",
+      "0x19b683a2f45012318d9b2ae1280d68d3ec54d663",
+      "0x344add21b136b09051fb061881ec7971c92ce7f7",
+      "0xac9788cfea201950db91d7db6f28c448cf3a4b29"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 20,
+   "row_id": "4411",
+   "slug": "river-omni-cdp",
+   "name": "River Omni-CDP",
+   "category": "CeDeFi",
+   "tvl_chain": 17373.978255858816,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4411",
+     "slug": "river-omni-cdp",
+     "name": "River Omni-CDP",
+     "category": "CeDeFi",
+     "module": "satoshi-protocol/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x95e5b977c8c33de5b3b5d2216f1097c2017bdf71"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 21,
+   "row_id": "parent#quickswap",
+   "slug": "quickswap",
+   "name": "Quickswap",
+   "category": "Dexs",
+   "tvl_chain": 16448.224655199323,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "2239",
+     "slug": "quickswap-v3",
+     "name": "Quickswap V3",
+     "category": "Dexs",
+     "module": "quickswap-v3/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "6576",
+     "slug": "quickswap-v4",
+     "name": "Quickswap V4",
+     "category": "Dexs",
+     "module": "quickswap-v4/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 6,
+     "contracts_live": [
+      "0x0284d1a8336e08ae0d3e30e7b0689fa5b68e6310"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 22,
+   "row_id": "4983",
+   "slug": "flap-sh",
+   "name": "Flap sh",
+   "category": "Launchpad",
+   "tvl_chain": 14601.806108873554,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "4983",
+     "slug": "flap-sh",
+     "name": "Flap sh",
+     "category": "Launchpad",
+     "module": "flapdotsh/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 23,
+   "row_id": "4536",
+   "slug": "meson",
+   "name": "Meson",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 12952.652273405873,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4536",
+     "slug": "meson",
+     "name": "Meson",
+     "category": "Cross Chain Bridge",
+     "module": "meson/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 10,
+     "contracts_live": [
+      "0x25ab3efd52e6470681ce037cd546dc60726948d3"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 24,
+   "row_id": "parent#native",
+   "slug": "native",
+   "name": "Native",
+   "category": null,
+   "tvl_chain": 9254.581569646063,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4663",
+     "slug": "native-credit-pool",
+     "name": "Native Credit Pool",
+     "category": "Lending",
+     "module": "native-lend/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 6,
+     "contracts_live": [
+      "0x4df7557734b382eb542bea6c74786d398df4cc19"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "2803",
+     "slug": "native-swap",
+     "name": "Native Swap",
+     "category": "Dexs",
+     "module": "native/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 4,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 25,
+   "row_id": "4799",
+   "slug": "termmax",
+   "name": "TermMax",
+   "category": "Lending",
+   "tvl_chain": 6594.70244932773,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4799",
+     "slug": "termmax",
+     "name": "TermMax",
+     "category": "Lending",
+     "module": "term-structure/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x14920eb11b71873d01c93b589b40585dacfca096",
+      "0x929cbcb8150ad59db63c92a7daec07b30d38ba79",
+      "0x48bcd27e208dc973c3f56812f762077a90e88cea"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 26,
+   "row_id": "6640",
+   "slug": "jaceswap",
+   "name": "JaceSwap",
+   "category": "Dexs",
+   "tvl_chain": 6391.647613058969,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6640",
+     "slug": "jaceswap",
+     "name": "JaceSwap",
+     "category": "Dexs",
+     "module": "JaceSwap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 27,
+   "row_id": "3243",
+   "slug": "zerolend-lending",
+   "name": "ZeroLend Lending",
+   "category": "Lending",
+   "tvl_chain": 6019.753542155282,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3243",
+     "slug": "zerolend-lending",
+     "name": "ZeroLend Lending",
+     "category": "Lending",
+     "module": "zerolend/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 28,
+   "row_id": "6604",
+   "slug": "lfgswap-xlayer",
+   "name": "LFGSwap XLayer",
+   "category": "Dexs",
+   "tvl_chain": 4429.6479264651725,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6604",
+     "slug": "lfgswap-xlayer",
+     "name": "LFGSwap XLayer",
+     "category": "Dexs",
+     "module": "lfgswap-xlayer/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 29,
+   "row_id": "2187",
+   "slug": "dolomite",
+   "name": "Dolomite",
+   "category": "Lending",
+   "tvl_chain": 547.8046081987055,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "2187",
+     "slug": "dolomite",
+     "name": "Dolomite",
+     "category": "Lending",
+     "module": "dolomite/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 8,
+     "contracts_live": [
+      "0x836b557cf9ef29fcf49c776841191782df34e4e5",
+      "0xe6ef4f0b2455bab92ce7cc78e35324ab58917de8"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 30,
+   "row_id": "parent#dackieswap",
+   "slug": "dackieswap",
+   "name": "DackieSwap",
+   "category": "Dexs",
+   "tvl_chain": 405.72345318691276,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3345",
+     "slug": "dackieswap-v3",
+     "name": "DackieSwap V3",
+     "category": "Dexs",
+     "module": "dackieswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "3515",
+     "slug": "dackieswap-v2",
+     "name": "DackieSwap V2",
+     "category": "Dexs",
+     "module": "dackieswap-v2/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 31,
+   "row_id": "5040",
+   "slug": "xtrade",
+   "name": "XTrade",
+   "category": "Dexs",
+   "tvl_chain": 136.14686821480595,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5040",
+     "slug": "xtrade",
+     "name": "XTrade",
+     "category": "Dexs",
+     "module": "xtrade/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 32,
+   "row_id": "3043",
+   "slug": "steer-protocol",
+   "name": "Steer Protocol",
+   "category": "Liquidity Manager",
+   "tvl_chain": 69.6179630041772,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "3043",
+     "slug": "steer-protocol",
+     "name": "Steer Protocol",
+     "category": "Liquidity Manager",
+     "module": "steer/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0xd5532a58e4abb6485ff4e7bcf5bed278e32a516e",
+      "0xdca3251ebe8f85458e8d95813bcb816460e4bef1",
+      "0xab36d30c1a1c683037bd7aac67f29b2e3ecc6576",
+      "0xd90c8970708ffdfc403bdb56636621e3e9cce921",
+      "0xca19bec25a41443f35eeae03411dce87d8c0edc4"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 33,
+   "row_id": "parent#stationdex",
+   "slug": "stationdex",
+   "name": "StationDEX",
+   "category": "Dexs",
+   "tvl_chain": 49.05570654783749,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "4507",
+     "slug": "stationdex-v2",
+     "name": "StationDEX V2",
+     "category": "Dexs",
+     "module": "stationdex-v2/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "4508",
+     "slug": "stationdex-v3",
+     "name": "StationDEX V3",
+     "category": "Dexs",
+     "module": "stationdex-v3/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 34,
+   "row_id": "3582",
+   "slug": "chaingpt",
+   "name": "ChainGPT",
+   "category": "Launchpad",
+   "tvl_chain": 20.987235545108035,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "3582",
+     "slug": "chaingpt",
+     "name": "ChainGPT",
+     "category": "Launchpad",
+     "module": "chaingpt/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 13,
+     "contracts_live": [
+      "0x9840652dc04fb9db2c43853633f0f62be6f00f98",
+      "0xce87100a1dbaf576ebd063eb0890840346338689"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 35,
+   "row_id": "6972",
+   "slug": "inswap",
+   "name": "InSwap",
+   "category": "Dexs",
+   "tvl_chain": 20.2610253309973,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6972",
+     "slug": "inswap",
+     "name": "InSwap",
+     "category": "Dexs",
+     "module": "inswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 36,
+   "row_id": "8406",
+   "slug": "gluehook",
+   "name": "GlueHook",
+   "category": "Liquidity Automation",
+   "tvl_chain": 10.115720124945756,
+   "reason": "no_candidate",
+   "parts": [
+    {
+     "id": "8406",
+     "slug": "gluehook",
+     "name": "GlueHook",
+     "category": "Liquidity Automation",
+     "module": "gluehook/index.js",
+     "reason": "no_candidate",
+     "contracts_tried": 19,
+     "contracts_live": [
+      "0xb216070c3509047ea597e2e626a29cea427a60c8",
+      "0x0f41715dc432692b66a5adf8dcfef6ac407b20c8",
+      "0x03d482cb3ff339c2d29736818d0f72c66dd6a040",
+      "0x360e68faccca8ca495c1b759fd9eee466db9fb32"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "0xf208f491": 10,
+      "0x40e9cecb": 35,
+      "0x1b3d7edb": 2
+     },
+     "txs_read": 20,
+     "senders": [
+      {
+       "from": "0x280799eff695f6143cde76b8dcd35ba0987ecf8a",
+       "txs": 2,
+       "gas_wei": 18667603389879,
+       "to": {
+        "0x3fb21977d79cf4caa1357c61e3e5c1c869d5d1a6": 2
+       },
+       "selectors": {
+        "0xd4f639ea": 2
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0x20a87292d81d1e1919cd111a5d1f957c588cbba4",
+       "txs": 2,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 2
+       },
+       "selectors": {
+        "0x0c307f76": 2
+       },
+       "tokens_net": {
+        "0x74b7f16337b8972027f6196a17a631ac6de26d22": "-615162",
+        "0x1e4a5963abfd975d8c9021ce480b42188849d41d": "-8819971"
+       }
+      },
+      {
+       "from": "0x0e0962ade1c817f4789355072c64dd1a0b2eeb42",
+       "txs": 1,
+       "gas_wei": 7652560382628,
+       "to": {
+        "0x5567954cd026cebfe486062cb75848e0f1c12e58": 1
+       },
+       "selectors": {
+        "0xf9e4bab4": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "-22555200"
+       }
+      },
+      {
+       "from": "0x733106c20d885132c50859810f8e9150627e8ec3",
+       "txs": 1,
+       "gas_wei": 5682860284143,
+       "to": {
+        "0x1cd182c94fcf42277b80dbb9060f88024809e61e": 1
+       },
+       "selectors": {
+        "0x3593564c": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "25790733405",
+        "0x4ae46a509f6b1d9056937ba4500cb143933d2dc8": "-25771932277"
+       }
+      },
+      {
+       "from": "0xc706c889047ca7924169a5af09ac5d4ae7c7632f",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "4807796"
+       }
+      },
+      {
+       "from": "0x9b69a7fa5322c7ff1494ca96ca4c9f9e50cc9f75",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "-100000"
+       }
+      },
+      {
+       "from": "0x19848ee67b841a8d621052cc0fd43197b4eb45b8",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0x779ded0c9e1022225f8e0630b35a9b54be713736": "-6290095",
+        "0xe7b000003a45145decf8a28fc755ad5ec5ea025a": "4051649354448505"
+       }
+      },
+      {
+       "from": "0xc0031daff7f07b4120c583ecfaa8c8747c95ba14",
+       "txs": 1,
+       "gas_wei": 12680682000000,
+       "to": {
+        "0x7c5bee2a8091c3ef39072f64f18fac913060aeaf": 1
+       },
+       "selectors": {
+        "0x0c307f76": 1
+       },
+       "tokens_net": {
+        "0x4ebf5fd25b02022afad96e2fa25da54a246fded0": "-304470280724655838"
+       }
+      },
+      {
+       "from": "0xe40ce99db0c2723b7ec94b2161de125c06222ad6",
+       "txs": 1,
+       "gas_wei": 0,
+       "to": {
+        "0xe3f3caefdd7180f884c01e57f65df979af84f116": 1
+       },
+       "selectors": {
+        "0xab9c4b5d": 1
+       },
+       "tokens_net": {
+        "0x4ae46a509f6b1d9056937ba4500cb143933d2dc8": "-2800000",
+        "0x5b4308e22ab59aae80cbf37089c528a125d2a34d": "5948010",
+        "0xc6f45a13d8307a6a35a147a31dda4ce370ee33b4": "5948010",
+        "0x04837866d0cb0cd2d8f60fbca83b4a24b3a7c8ac": "3577190"
+       }
+      },
+      {
+       "from": "0x71e6801ca2657f6009fb01a489b44e63753d132b",
+       "txs": 1,
+       "gas_wei": 3267633930000,
+       "to": {
+        "0xcf1eafc6928dc385a342e7c6491d371d2871458b": 1
+       },
+       "selectors": {
+        "0xdd46508f": 1
+       },
+       "tokens_net": {
+        "0x4ae46a509f6b1d9056937ba4500cb143933d2dc8": "1763092"
+       }
+      }
+     ],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 37,
+   "row_id": "parent#satori-finance",
+   "slug": "satori-finance",
+   "name": "Satori Finance",
+   "category": null,
+   "tvl_chain": 6.802761771380796,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "4172",
+     "slug": "satori-spots",
+     "name": "Satori Spots",
+     "category": "Dexs",
+     "module": "satoriSwap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "2982",
+     "slug": "satori-perp",
+     "name": "Satori Perp",
+     "category": "Derivatives",
+     "module": "satori/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 38,
+   "row_id": "355",
+   "slug": "gamma",
+   "name": "Gamma",
+   "category": "Liquidity Manager",
+   "tvl_chain": 2.571681718105706,
+   "reason": "rpc_error",
+   "parts": [
+    {
+     "id": "355",
+     "slug": "gamma",
+     "name": "Gamma",
+     "category": "Liquidity Manager",
+     "module": "visor/index.js",
+     "reason": "rpc_error",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x683292172e2175bd08e3927a5e72fc301b161300"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 39,
+   "row_id": "8429",
+   "slug": "aumo",
+   "name": "Aumo",
+   "category": "Treasury Manager",
+   "tvl_chain": 0.046482720204051996,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "8429",
+     "slug": "aumo",
+     "name": "Aumo",
+     "category": "Treasury Manager",
+     "module": "aumo/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 40,
+   "row_id": "2567",
+   "slug": "timeswap-v2",
+   "name": "Timeswap V2",
+   "category": "Lending",
+   "tvl_chain": 0.030102483773212556,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "2567",
+     "slug": "timeswap-v2",
+     "name": "Timeswap V2",
+     "category": "Lending",
+     "module": "timeswap-v2/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 5,
+     "contracts_live": [
+      "0x17385e95cb74a20150e4fa092aa72d57330896c4"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 41,
+   "row_id": "3924",
+   "slug": "d8x",
+   "name": "D8X",
+   "category": "Derivatives",
+   "tvl_chain": 5.6965356676974124e-05,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "3924",
+     "slug": "d8x",
+     "name": "D8X",
+     "category": "Derivatives",
+     "module": "d8x/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 6,
+     "contracts_live": [
+      "0xb24db543749277e8625a59c061ae7574c8235475"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 42,
+   "row_id": "8303",
+   "slug": "saffron-vaults",
+   "name": "Saffron Vaults",
+   "category": "Yield",
+   "tvl_chain": 8.092605849049205e-17,
+   "reason": "rpc_error",
+   "parts": [
+    {
+     "id": "8303",
+     "slug": "saffron-vaults",
+     "name": "Saffron Vaults",
+     "category": "Yield",
+     "module": "saffron-v2/index.js",
+     "reason": "rpc_error",
+     "contracts_tried": 13,
+     "contracts_live": [
+      "0x8f6df209ea8614ee44abd4d48d007e472dec8ede",
+      "0x7197e214c0b767cfb76fb734ab638e2c192f4e53",
+      "0xb2a0de6648cf9dac0e98d74d40e3e401c46c244b",
+      "0x315e413a11ab0df498ef83873012430ca36638ae"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 43,
+   "row_id": "1864",
+   "slug": "team-finance",
+   "name": "Team Finance",
+   "category": "Token Locker",
+   "tvl_chain": 0,
+   "reason": "rpc_error",
+   "parts": [
+    {
+     "id": "1864",
+     "slug": "team-finance",
+     "name": "Team Finance",
+     "category": "Token Locker",
+     "module": "team-finance/index.js",
+     "reason": "rpc_error",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0xb6061efc3259a886cf3274efdf9b61753e1bc194",
+      "0x5dd3d67af1b31823dd3eee8548bdc070640c14b8",
+      "0xb5c902ee211bae91ddb5c30b502c7ac6dfcd73f7",
+      "0x7c2aa307c3542d8346bea3290385359c78778934",
+      "0xf5cf29567350ebad9854ea22f3281d508ef1b96c"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 44,
+   "row_id": "1885",
+   "slug": "xy-finance",
+   "name": "XY Finance",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "1885",
+     "slug": "xy-finance",
+     "name": "XY Finance",
+     "category": "Cross Chain Bridge",
+     "module": "xy-finance/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 45,
+   "row_id": "2364",
+   "slug": "butter-network",
+   "name": "Butter Network",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "2364",
+     "slug": "butter-network",
+     "name": "Butter Network",
+     "category": "Cross Chain Bridge",
+     "module": "butternetwork/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 46,
+   "row_id": "6999",
+   "slug": "fufuture-contract",
+   "name": "Fufuture Contract",
+   "category": "Derivatives",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "6999",
+     "slug": "fufuture-contract",
+     "name": "Fufuture Contract",
+     "category": "Derivatives",
+     "module": "fufuture-contract/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 5,
+     "contracts_live": [
+      "0x09cd4951c43d609ce01e8a05816537bb17eb1788",
+      "0x625d25bc601d92f77e321848f4e937c19f79f6c9"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 47,
+   "row_id": "1282",
+   "slug": "rubic",
+   "name": "Rubic",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "1282",
+     "slug": "rubic",
+     "name": "Rubic",
+     "category": "DEX Aggregator",
+     "module": "rubic/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 48,
+   "row_id": "1461",
+   "slug": "woofi-swap",
+   "name": "WOOFi Swap",
+   "category": "Dexs",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "1461",
+     "slug": "woofi-swap",
+     "name": "WOOFi Swap",
+     "category": "Dexs",
+     "module": "woofi.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 49,
+   "row_id": "151",
+   "slug": "rhino.fi",
+   "name": "Rhino.fi",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "151",
+     "slug": "rhino.fi",
+     "name": "Rhino.fi",
+     "category": "Bridge",
+     "module": "deversifi/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 50,
+   "row_id": "1541",
+   "slug": "portal",
+   "name": "Portal",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "1541",
+     "slug": "portal",
+     "name": "Portal",
+     "category": "Bridge",
+     "module": "wormhole.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 51,
+   "row_id": "2081",
+   "slug": "wan-bridge",
+   "name": "Wan Bridge",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "rpc_error",
+   "parts": [
+    {
+     "id": "2081",
+     "slug": "wan-bridge",
+     "name": "Wan Bridge",
+     "category": "Bridge",
+     "module": "wanbridge.js",
+     "reason": "rpc_error",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0xc6ae1db6c66d909f7bfeeeb24f9adb8620bf9dbf",
+      "0xc21e5553c8dddf2e4a93e5bedbae436d4291f603",
+      "0xbe5187c2a7eb776c1caeed2c37e7599fb05000d3"
+     ],
+     "shared_skipped": 3,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 52,
+   "row_id": "2264",
+   "slug": "orderly-bridge",
+   "name": "Orderly Bridge",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "rpc_error",
+   "parts": [
+    {
+     "id": "2264",
+     "slug": "orderly-bridge",
+     "name": "Orderly Bridge",
+     "category": "Bridge",
+     "module": "orderly-network/index.js",
+     "reason": "rpc_error",
+     "contracts_tried": 2,
+     "contracts_live": [
+      "0x816f722424b49cf1275cc86da9840fbd5a6167e9"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 53,
+   "row_id": "2334",
+   "slug": "defiedge",
+   "name": "DefiEdge",
+   "category": "Liquidity Manager",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "2334",
+     "slug": "defiedge",
+     "name": "DefiEdge",
+     "category": "Liquidity Manager",
+     "module": "defiedge/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 54,
+   "row_id": "2561",
+   "slug": "nervebridge",
+   "name": "NerveBridge",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "2561",
+     "slug": "nervebridge",
+     "name": "NerveBridge",
+     "category": "Bridge",
+     "module": "nervenetworkbridge/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 15,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 55,
+   "row_id": "2977",
+   "slug": "merkl",
+   "name": "Merkl",
+   "category": "Yield",
+   "tvl_chain": 0,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "2977",
+     "slug": "merkl",
+     "name": "Merkl",
+     "category": "Yield",
+     "module": "merkl/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 56,
+   "row_id": "3207",
+   "slug": "bitget-wallet-x",
+   "name": "Bitget Wallet X",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "3207",
+     "slug": "bitget-wallet-x",
+     "name": "Bitget Wallet X",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 57,
+   "row_id": "4192",
+   "slug": "wowmax-exchange",
+   "name": "WOWMAX Exchange",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "4192",
+     "slug": "wowmax-exchange",
+     "name": "WOWMAX Exchange",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 58,
+   "row_id": "4620",
+   "slug": "solvbtc",
+   "name": "SolvBTC",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "4620",
+     "slug": "solvbtc",
+     "name": "SolvBTC",
+     "category": "Bridge",
+     "module": "solvbtc/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 59,
+   "row_id": "4767",
+   "slug": "brotocol",
+   "name": "Brotocol",
+   "category": "Bridge Aggregator",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "4767",
+     "slug": "brotocol",
+     "name": "Brotocol",
+     "category": "Bridge Aggregator",
+     "module": "xlink/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 60,
+   "row_id": "4867",
+   "slug": "layerzero-v2",
+   "name": "LayerZero V2",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "4867",
+     "slug": "layerzero-v2",
+     "name": "LayerZero V2",
+     "category": "Bridge",
+     "module": "layer-zero/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 12,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  }
+ ]
+}

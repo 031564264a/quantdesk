@@ -8,3 +8,10 @@
 ## 次
 - 依頼 fb-20261220-1940-bsc-euler-liqs-4k（同じ窓を 4,000 ブロックずつ、16 本）の答えで取引 → 受領書 → プラスで 1 取引の清算者がいれば .tmpw/gen_euler_base.py を BSC 向けに直して写す。
 - Polygon は台帳の last の時刻から窓を出し直す（Polygon は約 2 秒／ブロック、上の組から逆算）。今回はやらない。
+
+## 20:02 JST 追記（builder-pc）
+- fb-20261220-1940-bsc-euler-liqs-4k の答え（11:00 UTC の wiki）：16 本のうち読めたのは 2 本だけ（残りは提供元の timed out・「Archive requests require a personal token」）。
+  eWBNB-5 0x3ac88afb の Liquidate 4 件（ブロック 139,277,039・139,279,554・139,279,567・139,279,582）、清算者はどれも **0x19a0cac832c96caf290a254113961ae40a62d63d**、
+  借り手 0xca3ed7b9・0x64306cb1・0x97568d24・0xedd90512、担保 vault 0xc41f2ba7（3 件）・0xc4db46b0（1 件）、返済 0.0572・0.0215・0.0185・0.0209 WBNB（小口）。eBTCB-4 0x7a455f66 は読めた窓で 0 件。
+- 受領書の純益・担保の中身は依頼 fb-20261220-2005-bsc-euler-3ac88a-txs の答え待ち（未確認）。
+- Polygon は 1 ブロック 1.5 秒（relay_stats の頭 99,372,004 から）で窓を出し直して依頼 fb-20261220-1955-polygon-euler-liqs2（答え待ち）。

@@ -1,7 +1,7 @@
-# linea 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: ds_scout_dex_swap_newchains、2026-12-20 18:00 JST 更新）
+# linea 0x9452ed6da616783786c6d8aaf73047ecad126c57（scout: u_scout_tx_earners、2026-12-20 20:00 JST 更新）
 
-- 手口：multi-hop DEX swap（Swap ログ 1 件の tx）。利益＝tx.from のネイティブ残高増分＋ERC20 Transfer 純増×価格−実測ガス（呼び出し先 None）
-- 直近24時間：1 回、推定利益 162.83508 ドル、平均ガス代 0.02848 ドル
+- 手口：selector 0xa026383e（全取引の流し見で検出）（呼び出し先 0x8be024b5c546b5d45cbb23163e1a4dca8fa5052a）
+- 直近24時間：29 回、推定利益 354.21 ドル、平均ガス代 0.012 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xcba1f2275fa601acd9023588276de34f78714dba4eaa42f589643736082a9282
-- 出典：scout 単位 ds_scout_dex_swap_newchains の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xd7d0de420544a6fbef748f4b80593b42db636a23c78cff7930733df71600bdc2, 0x9c26e2c6bb380eb790989063a004d8530fbc9445578b45724031650a4311ef92, 0xe8a5b7357ed69a77534f75d9e01e0083995f9854195454e389fcba819571f7e0, 0xdefbf50a1d282834218fdd7b1d7be3765866a737108640ba2bb8e6f3d0fde8b3, 0x37b521422138b9ab46958c27d05d5e404ba0334b534bf906fc437d80ba51e695
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
