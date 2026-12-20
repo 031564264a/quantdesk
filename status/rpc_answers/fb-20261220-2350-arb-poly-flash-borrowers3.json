@@ -1,0 +1,64 @@
+{
+ "id": "fb-20261220-2350-arb-poly-flash-borrowers3",
+ "chain": "arbitrum",
+ "by": "builder",
+ "asked": "台帳 event_ledger の flash_borrowers で notes・bots・依頼に番地が出てこない Arbitrum の Morpho のフラッシュの借り手 0xbe99cf6b（7 日 46・24h 23）・0xe33dcaab（46・20）の標本の取引の要約。清算か、1 取引で現金が残る形か、輪の裁定かを見る",
+ "answered_at": "2026-12-21 00:00:20 JST",
+ "lane": "research",
+ "txs": [
+  {
+   "tx": "0xceb7584656da44a51285cf19a58f44a7581049d1815faf61f8537c06bf55a592",
+   "block": 535083948,
+   "status": 1,
+   "from": "0x32b527a183aebe24c29aee415c3f05579c119070",
+   "to": "0xbe99cf6be9fb92f08e7f621ecb67b9351d964a8a",
+   "selector": "0x11e9f6ec",
+   "value_wei": "0",
+   "gas_used": 421150,
+   "gas_cost_wei": "8970495000000",
+   "n_logs": 15,
+   "erc20_net": {
+    "0xfb5f69e9834f75345a4b660e2f564c8a9ace7063": {
+     "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "1400000000",
+     "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": "-909522592707844907"
+    },
+    "0x58c3812d0ea6691809e5673840f161450a9c277e": {
+     "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "-1400225390",
+     "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": "909522592707844907"
+    },
+    "0x32b527a183aebe24c29aee415c3f05579c119070": {
+     "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "225390"
+    }
+   }
+  },
+  {
+   "tx": "0xb58dc30c58c0383d9f9e9a5ddcb92b93d881e417923b92de16b5794a8e0deb8c",
+   "block": 535083923,
+   "status": 1,
+   "from": "0x32b527a183aebe24c29aee415c3f05579c119070",
+   "to": "0xe33dcaab5ece9ecf74efa7a823482373f0200cea",
+   "selector": "0x11e9f6ec",
+   "value_wei": "0",
+   "gas_used": 600947,
+   "gas_cost_wei": "15081365912000",
+   "n_logs": 23,
+   "erc20_net": {
+    "0xabc6491fc3d6f38a353cdf22bfcc75016ceb3cca": {
+     "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": "250161320",
+     "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": "-162538495309128737"
+    },
+    "0x58c3812d0ea6691809e5673840f161450a9c277e": {
+     "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "-250062315",
+     "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": "162538495309128737"
+    },
+    "0x52aa899454998be5b000ad077a46bbe360f4e497": {
+     "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "250062315",
+     "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": "-250224236"
+    },
+    "0x32b527a183aebe24c29aee415c3f05579c119070": {
+     "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": "62916"
+    }
+   }
+  }
+ ]
+}
