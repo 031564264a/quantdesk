@@ -8,6 +8,7 @@
   - plausible で台帳に無い送り主（notes/ledger/batch-20261220-1415-plausible.md、319 行）：公開の入口の見込み 200 超、答え待ち 103、深掘り候補 3（ethereum 0x5ba9b149・0x6e0c1695 は同じ証拠で swap 2・loop_pos 1＝両側の売買の見込み、0x2f0a1f9b は 1 件だけ）。Ethereum は limits.yaml の max_gas_gwei 0 なので作っても本番に出せない。証拠 667 件を依頼した。
   - 調査専用の単位（research: 1）：新しい取引 265 件・22 チェーン（sonic 49・optimism 18・scroll 18・fantom 16 ほか）を依頼した。候補であって稼ぎ手ではない。
   - DefiLlama の調査：index.json は list_rows_seen 8,102/8,120（04:25 は 5,603/6,354）、tvl_share_done 90.44%（79.73% から）、候補あり 106（93 から）、この巡で終えたチェーン 11。
-- 結論：この回に仕分けたのは答えの取引 42 件＋当たり 43,289 件（6,168 組）＋plausible 319 行。**まねる相手 0（確定）、深掘り候補 1（avalanche 0x351087a7、u_earner_verify 待ち）、答え待ち 34 組。** 次に作る上位 5 件：無し（受領書が届いてから）。台帳に足すべき署名：無し。
+- 追記：avalanche 0x351087a7 は u_earner_verify で plausible。受領書で Aave v3 Avalanche の元手なし清算（契約に USDC +7.75）と確かめ、notes/ledger/avalanche-0x351087a7.md に「深掘りする」で書いた。Aave v3 Avalanche の清算単位は bots/ に無い＝**次に作る上位 1 件**。
+- 結論：この回に仕分けたのは答えの取引 42 件＋当たり 43,289 件（6,168 組）＋plausible 319 行。**まねる相手 0（確定）、深掘り候補 1（avalanche 0x351087a7、u_earner_verify 待ち）、答え待ち 34 組。** 次に作る上位 5 件：Aave v3 Avalanche のフラッシュ清算（まねる相手 0x351087a7、資金のあるチェーン外だが limits.yaml に avalanche あり・1 取引で取り消せる形・換金は USDC・WAVAX）。ほかは受領書が届いてから。台帳に足すべき署名：無し。
 - 出した依頼（**未確認・答え待ち**）：scout-20261220-1415-cand-*（13 本・146 件）、scout-20261220-1415-plausible-*（8 本・667 件）、scout-20261220-1415-research8-*（22 本・265 件）。
 - 道具：tools/scout_batch_candreq.py を足した（candcheck の「答え待ち」の組の取引を当たりから 1 組 5 件まで拾って依頼にする。読むだけ）。
