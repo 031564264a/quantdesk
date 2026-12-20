@@ -20,16 +20,20 @@ not_duplicate: >
   この単位は相手と同じ 4 段の輪（sDAI の預け入れを含む）を、ブロックの終わりごとの準備金で試算し、消えたブロックと比べて速さを測る。
   cx_gnosis_*・ds_scout_*_gnosis は調べ物で、この輪は見ていない。fb_hold_aavefork_gnosis は清算。
 simulates: >
-  v3 の段は Uniswap QuoterV2（0x7e9cb349…、工場 0xe32f7dd7 と同じ一式）の quoteExactInput を、そのブロックの状態で eth_call（ガス上限 SIM_GAS）。
-  v2 の段（GNO/WXDAI 0x0f9d54d9）は getAmountOut と同じ整数計算（準備金は Sync のログと getReserves）、sDAI は previewDeposit / previewRedeem の eth_call。
+  輪 A・A_rev（sDAI の預け入れ → Uniswap v3 sDAI/wstETH → v3 wstETH/GNO → SushiSwap v2 GNO/WXDAI）と D・D_rev（v3 の sDAI/wstETH の代わりに Curve 0xb3341ca6）。
+  v3 の段は Uniswap QuoterV2（0x7e9cb349…）の quoteExactInput、Curve の段は get_dy、sDAI は previewDeposit / previewRedeem を、
+  そのブロックの状態で eth_call（ガス上限 SIM_GAS）。v2 の段は getAmountOut と同じ整数計算（準備金は Sync のログ）。
   本番で送る取引そのものの eth_call ではない（契約が無い）。ガス代は 40 万ガス × min(gasPrice, 5 gwei)。
 verified: >
-  プールの型は答え scout-20261221-0110-gnosis-sdai-cycle（01:16 JST）：0x0f9d54d9 は v2（token0 GNO・token1 WXDAI、fee() なし）、
-  0x38954fab（wstETH/GNO・3000）・0x67209925（wstETH/sDAI・3000）・0x891f88fa（sDAI/WXDAI・500）は Uniswap v3。
-  0xb3341ca6 は別の型（token0 なし）なので輪から外した。相手の 0x752bb8eb の受領書に Balancer V2 の FlashLoan のログ（0x0d7d75e0）。
+  答え scout-20261221-0110-gnosis-sdai-cycle（01:16 JST）と fb-20261221-0120-gnosis-cycle-pools（01:30 JST、中継の research レーン）：
+  0x0f9d54d9 は SushiSwap v2（工場 0xc35dadb6、token0 GNO 158.44・token1 WXDAI 11,068.2）。0x38954fab・0x67209925 は Uniswap v3（工場 0xe32f7dd7、fee 3000）。
+  0x891f88fa は工場 0xf78031cb の v3 型（Uniswap の quoter では読めないので外した）。0xb3341ca6 は Curve（coins(0) wstETH、工場 0x98ee851a）。
+  sDAI の asset() は WXDAI、previewDeposit(1e18) 0.78577・previewRedeem(1e18) 1.27264。
+  相手契約 0x46e03db2 の WXDAI の出入り（ブロック 49886053〜49889151、約 4.3 時間）：628 取引、プラス 618 件、1 WXDAI 超は 6 件
+  （+6.08・+4.17・+4.16・+3.91・+2.78・+2.73）、0.1 超は 13 件。直近 1,500 ブロックの Swap は v2 2,329・v3 471/171・Curve 1,733。
 unverified: >
   QuoterV2 の番地（依頼 fb-20261221-0145-gnosis-quoter の答え待ち。無ければ fail_kind.quoter_missing で止まる）。
-  v2 の手数料 0.3%（工場は依頼 fb-20261221-0120-gnosis-cycle-pools の答え待ち）。中継が数ブロック前の状態を読めるか（読めなければ rpc_old_state）。
+  中継が数ブロック前の状態を読めるか（読めなければ rpc_old_state）。Curve の coins(1) が sDAI か（起動時に読み、違えば curve_coins_mismatch）。
 expectation:
   expected: "大きな swap のあと数ブロックだけ機会が出る。30 秒おきでは相手（ガスの競り）より遅く、ほとんど lost_race。"
   good_signs:

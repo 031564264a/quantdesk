@@ -13,20 +13,21 @@
     0x0f9d54d9 GNO/WXDAI ＝ Uniswap v2 型（fee() なし、Sync・Swap のログ）
     0x38954fab wstETH/GNO ＝ Uniswap v3（fee 3000、コードに工場 0xe32f7dd7…89b1）
     0x67209925 wstETH/sDAI ＝ Uniswap v3（fee 3000）
-    0x891f88fa sDAI/WXDAI ＝ Uniswap v3（fee 500）
-    0xb3341ca6（相手の 0x22b16f09 の 2 段目）＝ 型が違う（token0 なし、ログ 0x143f1f8e）→ この単位では回らない
+    0x891f88fa sDAI/WXDAI ＝ v3 型だが工場 0xf78031cb（Uniswap の工場ではない）→ Uniswap の QuoterV2 では読めないので外した
+    0xb3341ca6 wstETH/sDAI ＝ Curve の crypto 型（coins(0) = wstETH、工場 0x98ee851a、ログ 0x143f1f8e = TokenExchange）→ get_dy で読む
+    （工場・coins は答え fb-20261221-0120-gnosis-cycle-pools、01:30 JST。0x0f9d54d9 の工場は 0xc35dadb6 = SushiSwap v2 ＝ 手数料 0.3%）
   輪（相手と同じ段）：
     A    ：WXDAI を sDAI 0xaf204776 に預ける（ERC4626）→ v3 sDAI->wstETH → v3 wstETH->GNO → v2 GNO->WXDAI（0x752bb8eb と同じ）
     A_rev：v2 WXDAI->GNO → v3 GNO->wstETH → v3 wstETH->sDAI → sDAI を引き出す
-    C    ：v3 WXDAI->sDAI（0x891f88fa）→ v3 sDAI->wstETH → v3 wstETH->GNO → v2 GNO->WXDAI
-    C_rev：その逆
+    D    ：WXDAI を sDAI に預ける → Curve sDAI->wstETH（0xb3341ca6、相手の 0x22b16f09 の 2 段目）→ v3 wstETH->GNO → v2 GNO->WXDAI
+    D_rev：その逆
   相手はガス代を 1,000〜2,000 gwei 払って順番を争っている（limits.yaml の Gnosis の上限は 5 gwei）。
 やること（30 秒ごと）：
   1. 4 つのプールのログ（v2 の Sync・Swap、v3 の Swap）を前の回の続きから読み、動きのあったブロックを並べる。
      v2 の準備金は Sync から復元する（最初の回だけ getReserves を eth_call）。
   2. 動きのあったブロック（新しい方から MAX_EVAL_BLOCKS）と最新のブロックで、輪ごとに小さな額で試し、プラスの輪だけ額を振って
      最適な投入額と利益を出す。v3 の段は Uniswap の QuoterV2 の quoteExactInput を、そのブロックの状態で eth_call（ガス上限 SIM_GAS）。
-     v2 の段は getAmountOut と同じ整数計算、sDAI は previewDeposit / previewRedeem の eth_call。
+     Curve の段は get_dy の eth_call。v2 の段は getAmountOut と同じ整数計算、sDAI は previewDeposit / previewRedeem の eth_call。
   3. 利益は WXDAI（Gnosis のラップした native ≒ 1 ドル）で数え、ガス代（相手と同じ 40 万ガス × min(gasPrice, 5 gwei)）を引く。
   4. 速さ：機会が開いたブロック（detect）と消えたブロック（taker）と、こちらが見た時点（その回の最新ブロック）を比べて
      won_race / lost_race / unknown。消した取引の受け手が相手の契約かも数える。自分の est_net_usd には won_race の分だけ入れる。
@@ -53,17 +54,17 @@ GNO = "0x9c58bacc331c9aa871afd802db6379a98e80cedb"
 V2_GNO_WX = "0x0f9d54d9ee044220a3925f9b97509811924fd269"
 V3_WST_GNO = "0x38954fab337e695737a305331d81494bed5f87ea"
 V3_WST_SDAI = "0x672099254bbbc741893bee2d556ed75ba8b71a37"
-V3_SDAI_WX = "0x891f88fa18cc9c1e37aebdcf3a77eedf724d048b"
-POOLS = (V2_GNO_WX, V3_WST_GNO, V3_WST_SDAI, V3_SDAI_WX)
-V2_FEE_BPS = 30                      # v2 型の 0.3%（工場は答え fb-20261221-0120-gnosis-cycle-pools で確かめる）
+CURVE_WST_SDAI = "0xb3341ca63b6cecf1e1a0d1a99bf0587f4c305652"
+POOLS = (V2_GNO_WX, V3_WST_GNO, V3_WST_SDAI, CURVE_WST_SDAI)
+V2_FEE_BPS = 30                      # SushiSwap v2（工場 0xc35dadb6、答え fb-20261221-0120-gnosis-cycle-pools）の 0.3%
 QUOTER = "0x7e9cb3499a6cee3babe5c8a3d328ec4a7a9c5dbd"   # Uniswap QuoterV2（Gnosis。工場 0xe32f7dd7 と同じ一式。起動時に getCode で確かめる）
 
-# 段：("vault_in",) / ("vault_out",) / ("v2", 入れる通貨) / ("v3", [通貨, 手数料, 通貨, 手数料, 通貨 ...])
+# 段：("vault_in",) / ("vault_out",) / ("v2", 入れる通貨) / ("v3", [通貨, 手数料, 通貨, 手数料, 通貨 ...]) / ("curve", 入れる通貨, 出る通貨)
 CYCLES = {
     "A": [("vault_in",), ("v3", [SDAI, 3000, WSTETH, 3000, GNO]), ("v2", GNO)],
     "A_rev": [("v2", WXDAI), ("v3", [GNO, 3000, WSTETH, 3000, SDAI]), ("vault_out",)],
-    "C": [("v3", [WXDAI, 500, SDAI, 3000, WSTETH, 3000, GNO]), ("v2", GNO)],
-    "C_rev": [("v2", WXDAI), ("v3", [GNO, 3000, WSTETH, 3000, SDAI, 500, WXDAI])],
+    "D": [("vault_in",), ("curve", SDAI, WSTETH), ("v3", [WSTETH, 3000, GNO]), ("v2", GNO)],
+    "D_rev": [("v2", WXDAI), ("v3", [GNO, 3000, WSTETH]), ("curve", WSTETH, SDAI), ("vault_out",)],
 }
 
 SYNC_TOPIC = "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1"
@@ -72,6 +73,8 @@ V3_SWAP_TOPIC = "0xc42079f94a6350d7e6235f29174924f928cc2ac818eb64fed8004e115fbcc
 SEL_RESERVES = "0x0902f1ac"
 SEL_TOKEN0 = "0x0dfe1681"
 SEL_QUOTE_IN = "0xcdca1753"          # quoteExactInput(bytes,uint256)
+SEL_COINS = "0xc6610657"             # Curve の coins(uint256)
+SEL_GET_DY = "0x556d6e9f"            # Curve の get_dy(uint256,uint256,uint256)
 SEL_PREVIEW_DEPOSIT = "0xef8b30f7"
 SEL_PREVIEW_REDEEM = "0x4cdad506"
 
@@ -178,8 +181,9 @@ def apply_syncs(logs):
 class Market:
     """1 つのブロックの終わりの状態で輪を回す。v3 と sDAI は eth_call、v2 は手元の計算。"""
 
-    def __init__(self, block, v2, gno_is_t0, rate, call=None):
+    def __init__(self, block, v2, gno_is_t0, rate, call=None, curve_idx=None):
         self.block = block
+        self.curve_idx = curve_idx or {}   # {通貨: Curve の番号}
         self.v2 = v2              # (r0, r1)
         self.gno_is_t0 = gno_is_t0
         self.rate = rate          # (previewDeposit(1e18), previewRedeem(1e18))
@@ -196,6 +200,19 @@ class Market:
             r0, r1 = self.v2
             r_gno, r_wx = (r0, r1) if self.gno_is_t0 else (r1, r0)
             return v2_out(amount, r_gno, r_wx) if leg[1] == GNO else v2_out(amount, r_wx, r_gno)
+        if kind == "curve":
+            if leg[1] not in self.curve_idx or leg[2] not in self.curve_idx:
+                return 0
+            self.n_calls += 1
+            data = (SEL_GET_DY + hex(self.curve_idx[leg[1]])[2:].rjust(64, "0")
+                    + hex(self.curve_idx[leg[2]])[2:].rjust(64, "0") + hex(amount)[2:].rjust(64, "0"))
+            try:
+                w = words(self.call(CURVE_WST_SDAI, data, tag(self.block)))
+            except RpcError as e:
+                if "revert" in str(e).lower():
+                    return 0
+                raise
+            return w[0] if w else 0
         if kind == "v3":
             self.n_calls += 1
             try:
@@ -257,6 +274,15 @@ def setup(state, res):
     t0 = addr_of(eth_call(V2_GNO_WX, SEL_TOKEN0))
     r = words(eth_call(V2_GNO_WX, SEL_RESERVES))
     state["gno_is_t0"] = (t0 == GNO)
+    idx = {}
+    for i in (0, 1):
+        try:
+            idx[addr_of(eth_call(CURVE_WST_SDAI, SEL_COINS + hex(i)[2:].rjust(64, "0")))] = i
+        except RpcError:
+            pass
+    if not (WSTETH in idx and SDAI in idx):
+        res["fail_kind"]["curve_coins_mismatch"] = 1   # 輪 D は回らない（0 を返す）
+    state["curve_idx"] = idx
     state["v2"] = [r[0], r[1]]
     state["last_block"] = int(rpc("eth_blockNumber", []), 16)
     state["ready"] = True
@@ -305,7 +331,7 @@ def _step(state, res):
             v2 = list(syncs[b])
         if b not in eval_blocks:
             continue
-        m = Market(b, tuple(v2), state["gno_is_t0"], rate)
+        m = Market(b, tuple(v2), state["gno_is_t0"], rate, curve_idx=state.get("curve_idx"))
         try:
             name, amt, gross, net = evaluate(m, gp)
         except RpcError as e:
@@ -330,7 +356,7 @@ def _step(state, res):
             open_ep = None
     state["v2"] = v2
     # 最新のブロックでもう一度（ログの無いブロックでも機会は残る）
-    m = Market(head, tuple(v2), state["gno_is_t0"], rate)
+    m = Market(head, tuple(v2), state["gno_is_t0"], rate, curve_idx=state.get("curve_idx"))
     name, amt, gross, net = evaluate(m, gp)
     n_calls += m.n_calls
     res["latest"] = {"block": head, "cycle": name, "in": round(amt, 2), "gross": round(gross, 5), "net": round(net, 5)}

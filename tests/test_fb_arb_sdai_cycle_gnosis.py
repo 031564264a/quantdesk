@@ -40,6 +40,7 @@ class FakeChain:
             frozenset((U.SDAI, U.WXDAI)): {U.SDAI: 100_000 * E18, U.WXDAI: 120_000 * E18},
         }
         self.v2 = [10_000 * E18, 1_000_000 * E18]     # token0 = GNO, token1 = WXDAI
+        self.curve = {U.WSTETH: 100 * E18, U.SDAI: 250_000 * E18}   # coins(0) = wstETH, coins(1) = sDAI
         self.old_state_error = False
 
     def quote(self, data):
@@ -80,6 +81,13 @@ class FakeChain:
                 if self.old_state_error and params[1] != hex(self.head):
                     raise U.RpcError("{'code': -32000, 'message': 'missing trie node'}")
                 return self.quote(data)
+            if to == U.CURVE_WST_SDAI:
+                if data.startswith(U.SEL_COINS):
+                    return a32([U.WSTETH, U.SDAI][int(data[10:], 16)])
+                if data.startswith(U.SEL_GET_DY):
+                    i, j, dx = int(data[10:74], 16), int(data[74:138], 16), int(data[138:202], 16)
+                    c = [U.WSTETH, U.SDAI]
+                    return w(cp_out(dx, self.curve[c[i]], self.curve[c[j]], 400))
             if to == U.V2_GNO_WX:
                 if data == U.SEL_TOKEN0:
                     return a32(U.GNO)
@@ -121,7 +129,8 @@ def test_race_verdict():
 
 
 def market(chain, block):
-    return U.Market(block, tuple(chain.v2), True, RATE, call=lambda to, d, b: chain.rpc("eth_call", [{"to": to, "data": d, "gas": U.SIM_GAS}, b]))
+    return U.Market(block, tuple(chain.v2), True, RATE, call=lambda to, d, b: chain.rpc("eth_call", [{"to": to, "data": d, "gas": U.SIM_GAS}, b]),
+                    curve_idx={U.WSTETH: 0, U.SDAI: 1})
 
 
 def test_balanced_has_no_profit():
@@ -134,7 +143,7 @@ def test_gno_dump_makes_reverse_cycle_profitable():
     chain = FakeChain()
     chain.v2 = [11_100 * E18, 900_000 * E18]   # GNO が投げ売られて安い
     name, amt, gross, net = U.evaluate(market(chain, hex(chain.head)), 10 ** 9)
-    assert name in ("A_rev", "C_rev")
+    assert name in ("A_rev", "D_rev")
     assert net > 1 and amt >= 20
 
 
@@ -190,3 +199,19 @@ def test_no_forbidden_words():
     for bad in ("private_key", "privatekey", "mnemonic", "eth_sendrawtransaction", "import quantdesk"):
         assert bad not in src
     assert "127.0.0.1:8545/paper/gnosis" in src
+
+
+def test_curve_only_dislocation_uses_cycle_d():
+    chain = FakeChain()
+    chain.curve = {U.WSTETH: 110 * E18, U.SDAI: 227_000 * E18}   # Curve だけ wstETH が安い
+    name, amt, gross, net = U.evaluate(market(chain, hex(chain.head)), 10 ** 9)
+    assert name == "D" and net > 0      # Curve で安い wstETH を sDAI で買い、GNO を経て WXDAI に戻す
+
+
+def test_curve_coins_checked_at_setup(monkeypatch):
+    chain = FakeChain()
+    monkeypatch.setattr(U, "rpc", chain.rpc)
+    state = {}
+    r = U.step(state)
+    assert state["curve_idx"] == {U.WSTETH: 0, U.SDAI: 1}
+    assert "curve_coins_mismatch" not in r["fail_kind"]

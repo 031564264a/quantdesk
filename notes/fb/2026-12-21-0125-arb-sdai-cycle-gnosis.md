@@ -35,3 +35,13 @@
 - 直したこと：前の版（01:25 push）は 5 プールを全部 v2 として数えていた＝v3 の 3 プールで getReserves がリバートして輪が組めない形だった。
   v3 の段を QuoterV2 の quoteExactInput（そのブロックの状態）に変え、輪を A・A_rev・C（v3 で WXDAI→sDAI）・C_rev の 4 つにした。0xb3341ca6 は外した。
 - QuoterV2 の番地は**未確認（依頼 fb-20261221-0145-gnosis-quoter の答え待ち）**。無ければ quoter_missing で何もしない。
+
+## 01:50 追記：答え fb-20261221-0120-gnosis-cycle-pools（01:30 JST、中継の research レーン）で確かめ直した
+- 工場：0x0f9d54d9 = 0xc35dadb6（SushiSwap v2、手数料 0.3%）。0x38954fab・0x67209925 = 0xe32f7dd7（Uniswap v3）。
+  **0x891f88fa = 0xf78031cb（Uniswap ではない v3 型）** → Uniswap の QuoterV2 の path では別のプールを読んでしまうので輪 C を外した。
+  0xb3341ca6 = Curve（coins(0) wstETH、工場 0x98ee851a、ログ 0x143f1f8e は TokenExchange）→ get_dy で読む輪 D・D_rev を足した（相手の 0x22b16f09 の 2 段目と同じプール）。
+- sDAI：asset() = WXDAI、previewDeposit(1e18) = 0.785770、previewRedeem(1e18) = 1.272638。gasPrice 0.0010 gwei（0xf4259）。ブロック 0x2f93f7f（49889151）。
+- 相手契約 0x46e03db2 の WXDAI の Transfer（入り 1,136・出 1,132、ブロック 49886053〜49889151 ≒ 4.3 時間）を取引ごとに差し引き：
+  628 取引、プラス 618。1 WXDAI 超は 6 件（+6.08・+4.17・+4.16・+3.91・+2.78・+2.73）、0.1 超は 13 件、残りは 1 セント前後。
+  -34.17 の 1 件は引き出しと見られる（**未確認**）。それを除いたプラスの合計 ≒ +24.6 WXDAI/4.3 時間（ガス代は引いていない。大きい回はガスに粗利の 9〜15%）。
+- 結論：利益は「大きな swap の後の数回」に集中している（6 件で 23.8 WXDAI）。1 セントの回は数えるだけで、MIN_NET 0.05 で切る。
