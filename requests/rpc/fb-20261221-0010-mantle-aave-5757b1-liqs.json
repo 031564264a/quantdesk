@@ -1,0 +1,71 @@
+{
+ "id": "fb-20261221-0010-mantle-aave-5757b1-liqs",
+ "by": "builder",
+ "chain": "mantle",
+ "why": "\u53f0\u5e33 event_ledger \u306e top \u3067 notes\u30fbbots \u306b\u756a\u5730\u306e\u7121\u3044 Mantle \u306e Aave \u578b 0x5757b15f\uff087 \u65e5 3 \u4ef6\uff09\u3002\u30d7\u30fc\u30eb\u306e\u6b63\u4f53\u3068\u6e05\u7b97\u306e\u524d\u5f8c 20 \u5206\u306e LiquidationCall \u306e\u6e05\u7b97\u8005",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x5757b15f60331ef3edb11b16ab0ae72ae678ed51",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5757b15f60331ef3edb11b16ab0ae72ae678ed51",
+     "data": "0x0542975c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5757b15f60331ef3edb11b16ab0ae72ae678ed51",
+     "data": "0x074b2e43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5757b15f60331ef3edb11b16ab0ae72ae678ed51",
+     "data": "0xd1946dbc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x5757b15f60331ef3edb11b16ab0ae72ae678ed51",
+     "fromBlock": "0x639a9e4",
+     "toBlock": "0x639ae94",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x5757b15f60331ef3edb11b16ab0ae72ae678ed51",
+     "fromBlock": "0x63d1862",
+     "toBlock": "0x63d1d12",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  }
+ ]
+}
