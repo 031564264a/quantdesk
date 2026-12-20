@@ -1,0 +1,65 @@
+{
+ "id": "fb-20261220-1735-arb-silo-f8f68e-logs",
+ "by": "builder",
+ "why": "台帳の Arbitrum の silo_or_firm（Liquidate）1 件（契約 0xf8f68e37…、1797711398＝12-20 05:36 JST、標本 0・単位なし）の取引と清算者を出す。ブロックは head 535,012,311（1797754498 ごろ）から 1 秒 3.1〜4 ブロックで逆算し 534,830,000〜534,890,000 の全ログ。Silo v1・FiRM・Surge 型のどれかも name()・asset()・siloRepository() で見る。次の回に受領書、プラスなら写しの単位。",
+ "chain": "arbitrum",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xf8f68e376f4b0b290083e3d6541a9362506386c7",
+     "fromBlock": "0x1fe0dbb0",
+     "toBlock": "0x1fe1c610"
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xf8f68e376f4b0b290083e3d6541a9362506386c7",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf8f68e376f4b0b290083e3d6541a9362506386c7",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf8f68e376f4b0b290083e3d6541a9362506386c7",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf8f68e376f4b0b290083e3d6541a9362506386c7",
+     "data": "0xbde12718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf8f68e376f4b0b290083e3d6541a9362506386c7",
+     "data": "0x67e4ac2c"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

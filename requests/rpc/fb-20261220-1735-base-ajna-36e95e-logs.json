@@ -1,0 +1,55 @@
+{
+ "id": "fb-20261220-1735-base-ajna-36e95e-logs",
+ "by": "builder",
+ "why": "台帳（event_ledger 17:15 版）の Base の ajna_bucket_take 2 件（プール 0x36e95edb…、1797753767〜1797754095＝12-20 17:22〜17:28 JST、標本 0）の取引と送り主を出す。ブロックは 72,241,400↔1797638655・1 秒 5.0008 ブロックで見積もり（72,817,052〜72,818,692）、幅を持たせて 72,814,000〜72,821,500 の全ログ。プールの担保・quote の通貨も読む。次の回に受領書を依頼し、1 取引で閉じてプラスなら paper の単位。",
+ "chain": "base",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x36e95edba5403aaca3acc83a81f46e86a60fddb7",
+     "fromBlock": "0x4570db0",
+     "toBlock": "0x4572afc"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x36e95edba5403aaca3acc83a81f46e86a60fddb7",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x36e95edba5403aaca3acc83a81f46e86a60fddb7",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x36e95edba5403aaca3acc83a81f46e86a60fddb7",
+     "data": "0xb1dd61b6"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x36e95edba5403aaca3acc83a81f46e86a60fddb7",
+    "latest"
+   ]
+  }
+ ]
+}
