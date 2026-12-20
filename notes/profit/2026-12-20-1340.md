@@ -58,3 +58,17 @@
 - 1 回にかかる時間（12-20 16:15 の last_sec）：moonwell_base 6.9 秒・moonwell_split_base 3.9・aavefork_arb 5.0・aave2_poly 17.0・euler_arb 1.2・redeem_base 3.6・aave_mantle 1.9・aavefork_mantle 1.0・avax_b702 1.8・hyperlend 14.9・aave2_avax 2.9・bsc_cb06 3.7・euler_hyperevm 2.0。
   ブロックの間隔（Base・Polygon・Mantle・Avalanche 約 2 秒、BSC 約 0.75 秒、HyperEVM 1 秒、Arbitrum 0.25 秒）より長い単位は、1 回の中身を軽くしないと同じブロックには届かない。入れた後の fast_runs と last_sec で測る。
 - 気をつけること：本番の単位の RPC の呼び出しが 10〜30 倍になる。中継の paper レーンの断り（denied）と提供元の残りの枠を見る。
+
+### 入れた後（16:45 の同期、16:30 に再起動して 15 分）と、遅い 3 本の直し
+| 単位（チェーンのブロック間隔） | 前：1 回の秒数・回数 | 後：1 回の秒数・15 分の回数 |
+|---|---|---|
+| fb_liq_aave_mantle（Mantle 2 秒） | 1.87 秒・60 秒ごと | 0.14 秒・352 回 |
+| fb_liq_aavefork_mantle_d9a4（Mantle 2 秒） | 0.95・60 秒ごと | 0.52・351 回 |
+| fb_liq_euler_arb_0a1e（Arbitrum 0.25 秒） | 1.23・60 秒ごと | 0.58・692 回 |
+| fb_liq_aavefork_arb（Arbitrum 0.25 秒） | 5.01・60 秒ごと | 0.82・677 回 |
+| fb_liq_moonwell_split_base（Base 2 秒） | 3.92・30 秒ごと | 1.62・246 回 |
+| fb_liq_moonwell_base（Base 2 秒） | 6.89・30 秒ごと | 4.38・128 回 → さかのぼりを 30 秒に 1 回に |
+| fb_liq_aave2_poly_3f4a（Polygon 2 秒） | 16.97・30 秒ごと | 4.73・142 回 → さかのぼりを 30 秒に 1 回に |
+| fb_redeem_base_6b29（Base 2 秒） | 3.56・60 秒ごと | 4.58・107 回 → 稼ぎ手の受領書の読みを 30 秒に 1 回に |
+- 中継：paper の断り 26・research 362（15 分）。paper の中継の中の平均 141ms。今のところ枠はあふれていない。
+- Arbitrum はブロックが 0.25 秒なので、0.6〜0.8 秒の回は 2〜3 ブロック後になる。同じブロックは中継を通す限り届かない（中継の往復だけで 50〜250ms）。

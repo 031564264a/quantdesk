@@ -1,0 +1,63 @@
+{
+ "id": "researcher-20261220-1700-unfunded-liq-bsc",
+ "chain": "bsc",
+ "by": "researcher",
+ "asked": "残高 0 で止まっている AI の本番の単位（fb_liq_aave2_avax・fb_liq_aavefork_avax_b702・fb_liq_aavefork_bsc_cb06・fb_liq_hyperlend_hyperevm・fb_liq_euler_hyperevm_f9bb）の市場で、直近の LiquidationCall の件数・担保・量・清算者を得て、入金（ガス代）に見合う取り逃しがあるかを見積もる",
+ "answered_at": "2026-12-20 16:45:04 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "fromBlock": "0x8555180",
+     "toBlock": "0x85e7940",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x0000000000000000000000008ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+      "0x0000000000000000000000008ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+      "0x0000000000000000000000000b094f12311c65019acdc03d88f7a478785787f9"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000009ab3b67e271b5a12c00000000000000000000000000000000000000000000000a5d72e20d5f45c766000000000000000000000000b5371bbee27bc185c1666c332a0e1c8bdba446200000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x8556457",
+     "transactionHash": "0x0fdd82cf6764a565e33f208e99e1049acabcf013946f0103cf24af05538e460f",
+     "transactionIndex": "0x2",
+     "blockHash": "0x6553b288ed9839b70a79f85e4b58268874b883bd75bfa1839a3ac12dcf29ca13",
+     "blockTimestamp": "0x6b236d2a",
+     "logIndex": "0x29",
+     "removed": false
+    },
+    {
+     "address": "0xcb0620b181140e57d1c0d8b724cde623ca963c8c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x0000000000000000000000008ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+      "0x000000000000000000000000c5f0f7b66764f6ec8c8dff7ba683102295e16409",
+      "0x00000000000000000000000041e6b53776992677425fb9aa0b536ac903715386"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000001405298b9a444af3000000000000000000000000000000000000000000000000156beab8a6c0c7720000000000000000000000000cc2694008f3a9034138d195a0588fe6b028e8350000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x85650fc",
+     "transactionHash": "0x6107462c448b4bc56af257379a1196c6b9ad0f14322894581fd316424c916425",
+     "transactionIndex": "0x2a",
+     "blockHash": "0xc3897fb7145e731c36bd0a6a1bd52c9698a3b714613db8ce5d56cb07c9ebf14b",
+     "blockTimestamp": "0x6b23d7b4",
+     "logIndex": "0x11f",
+     "removed": false
+    }
+   ],
+   "chunks": 60,
+   "chunk_blocks": 5000,
+   "partial_to_block": "0x859e55f",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  }
+ ]
+}
