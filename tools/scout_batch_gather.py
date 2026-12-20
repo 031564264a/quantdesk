@@ -54,6 +54,8 @@ def main():
     ap.add_argument("--prefix", required=True)
     ap.add_argument("--dry", action="store_true")
     ap.add_argument("--no-notes", action="store_true")
+    ap.add_argument("--no-hits", action="store_true",
+                    help="流し見の当たり（scout_tx_hits）を入れない（当たりは scout_batch_hits.py が受領書なしで仕分けるため。12-20 scout-pc）")
     a = ap.parse_args()
 
     asked = set()
@@ -80,7 +82,7 @@ def main():
             add(r.get("chain"), t.get("tx"), "ledger_top")
     for r in el.get("flash_borrowers", []):
         add(r.get("chain"), r.get("tx"), "flash")
-    for p in wiki_ls("status/scout_tx_hits"):
+    for p in ([] if a.no_hits else wiki_ls("status/scout_tx_hits")):
         if os.path.basename(p).startswith("scan-"):
             continue
         for line in wiki(p).splitlines():
