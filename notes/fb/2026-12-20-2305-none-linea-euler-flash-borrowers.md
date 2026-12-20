@@ -26,3 +26,7 @@ notes・bots を 1 回読んで、台帳 event_ledger の top（n_24h の多い�
 - 結論：作らない。どれも輪の裁定で、同じ型の fb_arb_cycle_base_8a7c・fb_arb_cycle_arb_479b の成績が sim_revert_swap 246・機会 0（runner_ds.scoreboard.json）＝成績の悪い型は繰り返さない。
 
 ## この回の単位：0（まねる相手が確かめられない）
+
+## 答え待ち（次の回に読む）
+- fb-20261220-2305-gnosis-flash-borrowers-txs（0xfb9b3e54・0xe92f4528・0x623d5d62、Aave v3・Balancer のフラッシュ）
+- fb-20261220-2305-bsc-flash-borrowers-txs（Morpho のフラッシュの借り手 8）
