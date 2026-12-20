@@ -1,0 +1,94 @@
+{
+ "id": "fb-20261220-2145-arb-fluid-liqs",
+ "by": "builder",
+ "chain": "arbitrum",
+ "why": "Arbitrum の Fluid（DefiLlama 147M ドル、Liquidity 0x52aa8994）の Vault 清算に単位が無い（notes/earners/arbitrum-fluid-liquidations.md は Dune だけで実行者未特定）。Vault T1 の LogLiquidate(address,uint256,uint256,address)（topic0 は手元の keccak、未確認）を 7 日（532,660,000〜535,060,000、アドレス絞らず）読む。VaultFactory 0x324c5dc1（各チェーン同じと見られる、未確認）の totalVaults・getVaultAddress(1..5)。ログが出たら取引 → 受領書 → 1 取引で閉じてプラスの清算者がいれば写しの単位",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d",
+     "data": "0x8d654023"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x52aa899454998be5b000ad077a46bbe360f4e497",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x1fbfbf20",
+     "toBlock": "0x1fe45e20",
+     "topics": [
+      "0x80fd9cc6b1821f4a510e45ffce6852ea3404807b5d3d833ffa85664408afcb66"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d",
+     "data": "0xe6bd26a20000000000000000000000000000000000000000000000000000000000000001"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d",
+     "data": "0xe6bd26a20000000000000000000000000000000000000000000000000000000000000002"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d",
+     "data": "0xe6bd26a20000000000000000000000000000000000000000000000000000000000000003"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d",
+     "data": "0xe6bd26a20000000000000000000000000000000000000000000000000000000000000004"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d",
+     "data": "0xe6bd26a20000000000000000000000000000000000000000000000000000000000000005"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
