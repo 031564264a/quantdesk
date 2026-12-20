@@ -2,7 +2,7 @@
  "arbitrum": {
   "strategies": 36,
   "callreward_ok": 36,
-  "cycles": 670,
+  "cycles": 671,
   "shots": 0,
   "taken": 0,
   "taken_lag_sec": [],
@@ -57,10 +57,11 @@
    "0x4a1b10b5551dfe41e53cd43e5e29ea41d23aa9c2": 1,
    "0x24cb4938db6d8515083d25f312661c9b7def82f1": 1
   },
-  "errors": 12,
+  "errors": 13,
   "suspect": 22,
   "sim_ok": 1161,
-  "sim_ratio_last": 0.000269
+  "sim_ratio_last": 0.000269,
+  "last_error": "('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))"
  },
  "optimism": {
   "strategies": 22,
@@ -81,9 +82,10 @@
    "0x9eb1a221b8d4c0da01fd79cdeefe4580eb78e93b": 1,
    "0x1fd3a401466c39dc1376ceb9b76397841be2dfa6": 3
   },
-  "errors": 20,
+  "errors": 21,
   "sim_ok": 888,
-  "sim_ratio_last": 0.000267
+  "sim_ratio_last": 0.000267,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co"
  },
  "polygon": {
   "strategies": 0,
@@ -143,7 +145,8 @@
    "0xc362a8c03505790c40d908ae7c0b4293ad9b9d54": 2,
    "0x98d1dd4c6c74f43db2aa3d826138eef98973c37e": 1
   },
-  "errors": 14
+  "errors": 15,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/avalanche (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new c"
  },
  "mantle": {
   "strategies": 0,
@@ -228,9 +231,10 @@
    "0xfa2b78ebd370e4a49102d94371315ac7673362ca": 1,
    "0x69a5ea70c06a79eafe3cf5dc5b8c147268a3a9cb": 1
   },
-  "errors": 11,
+  "errors": 12,
   "sim_ok": 1056,
-  "sim_ratio_last": 0.003167
+  "sim_ratio_last": 0.003167,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect"
  },
  "metis": {
   "strategies": 0,
@@ -246,5 +250,5 @@
   "harvesters": {},
   "errors": 0
  },
- "updated": 1797786050
+ "updated": 1797786950
 }
