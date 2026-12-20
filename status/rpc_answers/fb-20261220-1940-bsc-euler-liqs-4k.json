@@ -1,0 +1,321 @@
+{
+ "id": "fb-20261220-1940-bsc-euler-liqs-4k",
+ "chain": "bsc",
+ "by": "builder",
+ "asked": "fb-20261220-1915 の答えは「log range 5000 needs more than 40 chunks of 100」で全部読めなかった。同じ窓を 4,000 ブロックずつに割って読み直す（BSC は答えのブロックの時刻から 1 秒 2.22 ブロック＝0.45 秒）。清算者が 1 取引で閉じてプラスなら fb_liq_euler の写し（BSC）",
+ "answered_at": "2026-12-20 19:46:11 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84d308b",
+     "toBlock": "0x84d402a"
+    }
+   ],
+   "result": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962",
+      "0x00000000000000000000000019a0cac832c96caf290a254113961ae40a62d63d",
+      "0x000000000000000000000000ca3ed7b972e4cfaac923c3558372b7ffe43d2a67"
+     ],
+     "data": "0x000000000000000000000000c41f2ba7102e9f9f2d603eb951f955ae205ed27200000000000000000000000000000000000000000000000000cb085003f5a1d70000000000000000000000000000000000000000000000018941cc9c855b98ab",
+     "blockNumber": "0x84d32ef",
+     "transactionHash": "0x8fe8abe7a4300a6961172fda524e4fea47aa8835c09ed1ca7ab2daa4508de4e8",
+     "transactionIndex": "0x18",
+     "blockHash": "0x960ea23f2b4dffbc990cddf528fe46468b61965d16ea526940f535d3d18eb09c",
+     "blockTimestamp": "0x6b1fbc61",
+     "logIndex": "0x15e",
+     "removed": false
+    },
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962",
+      "0x00000000000000000000000019a0cac832c96caf290a254113961ae40a62d63d",
+      "0x00000000000000000000000064306cb16754ac49c661a58769f7d51a8a07b078"
+     ],
+     "data": "0x000000000000000000000000c41f2ba7102e9f9f2d603eb951f955ae205ed272000000000000000000000000000000000000000000000000004c8f8428d1db30000000000000000000000000000000000000000000000000949e7f10b1ac11e2",
+     "blockNumber": "0x84d3cc2",
+     "transactionHash": "0x75ad5440b6b04c53121eecf1f1b49fb507409a37a0d3c4e12d65dad80d522f24",
+     "transactionIndex": "0x8c",
+     "blockHash": "0xe0710579003a3985016de987f33d0c06b9894ee0c5876375ec1570d586858738",
+     "blockTimestamp": "0x6b1fc0d5",
+     "logIndex": "0x33e",
+     "removed": false
+    },
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962",
+      "0x00000000000000000000000019a0cac832c96caf290a254113961ae40a62d63d",
+      "0x00000000000000000000000097568d242ab0233c55d992aa46cd41e7311fcc10"
+     ],
+     "data": "0x000000000000000000000000c4db46b082b415c16c54c91c5750df8e2f90ef360000000000000000000000000000000000000000000000000041c5a11286e27c00000000000000000000000000000000000000000000000082c52298417ead1a",
+     "blockNumber": "0x84d3ccf",
+     "transactionHash": "0x40e6783f5b0a252634f00f0cc5851e7fa384514f942cf6dc806e40616452b97c",
+     "transactionIndex": "0xd3",
+     "blockHash": "0xdae97548420059d8bc51b23576de8eed6d419bf7f4ffd37cd1e4352e0c8fa75d",
+     "blockTimestamp": "0x6b1fc0db",
+     "logIndex": "0x558",
+     "removed": false
+    },
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962",
+      "0x00000000000000000000000019a0cac832c96caf290a254113961ae40a62d63d",
+      "0x000000000000000000000000edd90512c701b464e737e9ef93e4b06c561ceea2"
+     ],
+     "data": "0x000000000000000000000000c41f2ba7102e9f9f2d603eb951f955ae205ed272000000000000000000000000000000000000000000000000004a0eaf25a4f2c00000000000000000000000000000000000000000000000008fc2840f0100300c",
+     "blockNumber": "0x84d3cde",
+     "transactionHash": "0x61622d57ad860f3b9dc2103bb366794b9309170819e14769a394133571fb2b20",
+     "transactionIndex": "0x8a",
+     "blockHash": "0x8d623d5593a5ee74f47cc2a6508e588faff021ada6ab5c0bdcecc07f1c361d55",
+     "blockTimestamp": "0x6b1fc0e2",
+     "logIndex": "0x411",
+     "removed": false
+    }
+   ],
+   "ms": 944.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84d402b",
+     "toBlock": "0x84d47fb"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84d308b",
+     "toBlock": "0x84d402a"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 29751.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84d402b",
+     "toBlock": "0x84d47fb"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84c0ca7",
+     "toBlock": "0x84c1c46"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 12003.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84c1c47",
+     "toBlock": "0x84c2417"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 23578.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84c0ca7",
+     "toBlock": "0x84c1c46"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 19461.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x84c1c47",
+     "toBlock": "0x84c2417"
+    }
+   ],
+   "result": [],
+   "ms": 867.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x8543538",
+     "toBlock": "0x85444d7"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x85444d8",
+     "toBlock": "0x8544ca8"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x8543538",
+     "toBlock": "0x85444d7"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 22291.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x85444d8",
+     "toBlock": "0x8544ca8"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x8538615",
+     "toBlock": "0x85395b4"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x3ac88afbc38bb41443457eeb027b60e85b815538",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x85395b5",
+     "toBlock": "0x8539d85"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x8538615",
+     "toBlock": "0x85395b4"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7a455f66fd2d2d5c69ae403a971ed513c852f9d7",
+     "topics": [
+      "0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962"
+     ],
+     "fromBlock": "0x85395b5",
+     "toBlock": "0x8539d85"
+    }
+   ],
+   "error": "TimeoutError: timed out"
+  }
+ ]
+}
