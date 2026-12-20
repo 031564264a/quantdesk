@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-20 09:45 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-20 10:00 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -12,8 +12,7 @@
 | morpho_ethereum | ◎ | 0.119 | 4 | 4.76 | 4.1 | 4 | 0.0 | 0.0 | 0x553763de 0x4a29b283 0x00acd500 |
 | aave_scroll |  | 0.002 | 2 | 0.04 | 0.03 | 2 | 0.0 | 0.0 | 0x9b64f103 0x253d84c2 |
 | aave_auto_bsc_0xcb0620 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1d6f76b3 |
-| aave_auto_optimism_0x8fd4af |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0xcfbef4eb |
-| morpho_auto_hyperevm_0x68e37d |  | 0.0 | 12 | 0.0 | 0.0 | 6 | None | 0.0 | 0x86885a82 0xa3f50477 0x0cc26940 |
+| morpho_auto_hyperevm_0x68e37d |  | 0.0 | 11 | 0.0 | 0.0 | 6 | None | 0.0 | 0x86885a82 0xa3f50477 0x0cc26940 |
 | aave_auto_abstract_0x8f16b5 |  | 0.0 | 1 | 1.32 | 1.32 | 1 | 1.0 | 1.32 | 0x56fc4f33 |
 | comet_scroll_0xb2f97c |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x23c0f31c |
 | aave_auto_celo_0x970b12 |  | 0.0 | 20 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
