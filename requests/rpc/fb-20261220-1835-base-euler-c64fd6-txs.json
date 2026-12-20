@@ -1,0 +1,19 @@
+{
+ "id": "fb-20261220-1835-base-euler-c64fd6-txs",
+ "by": "builder",
+ "why": "答え fb-20261220-1812-base-euler-liqs-narrow で見つかった Base の Euler v2 の清算 2 件（借入 vault 0xc64fd613、担保 vault 0xeef57677、借り手 0xa84ed895、清算者 0xb3872d4c・0x5c40e1e6）の受領書と取引の中身、両 vault の asset()・symbol()・decimals()。1805 の清算 0x515cf9d4 の受領書も（1818 の依頼の控え）。1 取引で閉じてガス後プラスの清算者がいれば fb_liq_euler_arb_0a1e の写し（Base）を作る",
+ "chain": "base",
+ "txs": ["0x184bb6e1c473c96808fce4a5754de6b8ad46edad7151c062dc44cde61b808e0d", "0xf297e945778f37c6e8844d14b92853b904b95f17e6744d4d8b194a5319defee7", "0x515cf9d4245f164288dabd7c704e37fc390fb8f6998e09e7d93441be7ebf2471"],
+ "calls": [
+  {"method": "eth_getTransactionByHash", "params": ["0x184bb6e1c473c96808fce4a5754de6b8ad46edad7151c062dc44cde61b808e0d"]},
+  {"method": "eth_getTransactionReceipt", "params": ["0x184bb6e1c473c96808fce4a5754de6b8ad46edad7151c062dc44cde61b808e0d"]},
+  {"method": "eth_getTransactionByHash", "params": ["0xf297e945778f37c6e8844d14b92853b904b95f17e6744d4d8b194a5319defee7"]},
+  {"method": "eth_getTransactionReceipt", "params": ["0xf297e945778f37c6e8844d14b92853b904b95f17e6744d4d8b194a5319defee7"]},
+  {"method": "eth_call", "params": [{"to": "0xc64fd6138f980a5587412dac75e04363046ae32e", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0xc64fd6138f980a5587412dac75e04363046ae32e", "data": "0x95d89b41"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0xc64fd6138f980a5587412dac75e04363046ae32e", "data": "0x313ce567"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0xeef57677c2fc1a930eed234e3545e750c88f6743", "data": "0x38d52e0f"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0xeef57677c2fc1a930eed234e3545e750c88f6743", "data": "0x95d89b41"}, "latest"]},
+  {"method": "eth_call", "params": [{"to": "0xeef57677c2fc1a930eed234e3545e750c88f6743", "data": "0x313ce567"}, "latest"]}
+ ]
+}
