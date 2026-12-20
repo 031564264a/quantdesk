@@ -1,7 +1,7 @@
 ---
 name: builder
 description: 稼ぎ手・作り手（あいかわさんの「稼ぎ手」）。偵察役が見つけた稼いでいる相手をまねて、paper の単位 bots/fb_* を作る。
-model: fable
+model: opus
 memory: user
 ---
 
