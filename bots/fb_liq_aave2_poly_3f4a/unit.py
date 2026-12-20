@@ -463,6 +463,19 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+# 12-20 オーナー指示「全ての bot が同じブロックに届くように」：本番の単位は新しいブロックごとに動く（runner の fast）。
+# さかのぼり（古い借り手を増やす）は急がないので BACK_EVERY_SEC に 1 回だけにし、毎ブロックの回を短くする（前は毎回 4 秒前後）
+BACK_EVERY_SEC = 30
+
+
+def back_due(state):
+    now = time.time()
+    if now - state.get("back_t", 0) < BACK_EVERY_SEC:
+        return False
+    state["back_t"] = now
+    return True
+
+
 def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     known = state.setdefault("borrowers", {})
@@ -502,7 +515,7 @@ def scan(state, head, res):
     # 古い側は新しい側と別の幅で読む（12-19 18:20：最初の 12 回で新しい側の幅が 500 まで縮み、同じ幅のさかのぼりが 1 回 1,500 ブロックになった）。
     # 中継は提供元を回すので、幅で断られたら失敗に数えず同じ回の中でもう一度試す。続けて BACK_HALVE_AFTER 回だめなら半分に。
     bchunk = max(BACK_MIN_CHUNK, min(BACK_CHUNK, state.get("back_chunk", BACK_CHUNK)))
-    for _ in range(BACK_CHUNKS):
+    for _ in range(BACK_CHUNKS if back_due(state) else 0):
         if time.time() - t_scan > SCAN_BUDGET_SEC:
             res["back_cut"] = 1      # さかのぼりで回を長引かせない（清算できる借り手の読みと試算が先）
             break

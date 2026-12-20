@@ -73,3 +73,22 @@ def test_sender_wakes_up_when_an_intent_file_changes(tmp_path, monkeypatch):
     assert s1 and m.intents_signature() != s1
     src = (ROOT / "live/ai_live.py").read_text(encoding="utf-8")
     assert "sig != last_sig" in src and "time.sleep(0.05)" in src
+
+
+@pytest.mark.parametrize("unit", ["fb_liq_moonwell_base", "fb_liq_aave2_poly_3f4a"])
+def test_slow_backfill_runs_at_most_every_30_seconds(unit):
+    sp = importlib.util.spec_from_file_location(f"{unit}_fast", ROOT / "bots" / unit / "unit.py")
+    m = importlib.util.module_from_spec(sp)
+    try:
+        sp.loader.exec_module(m)
+    except ImportError:
+        pytest.skip("eth_abi が無い")
+    st = {}
+    assert m.back_due(st) and not m.back_due(st)          # 2 回目（同じ 30 秒の中）はさかのぼらない
+    st["back_t"] -= m.BACK_EVERY_SEC
+    assert m.back_due(st)
+
+
+def test_redeem_unit_studies_earners_every_30_seconds():
+    src = (ROOT / "bots/fb_redeem_base_6b29/unit.py").read_text(encoding="utf-8")
+    assert "STUDY_EVERY_SEC = 30" in src and 'state["study_t"] = t0' in src

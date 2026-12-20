@@ -349,6 +349,7 @@ def test_log_range_is_halved_when_refused(monkeypatch):
     ch = FakeChain()
     ch.max_range = u.LOG_CHUNK // 2 + 1
     monkeypatch.setattr(u, "rpc", ch.rpc)
+    monkeypatch.setattr(u, "BACK_EVERY_SEC", 0)   # 12-20：さかのぼりは 30 秒に 1 回（ここでは回ごとの動きを見る）
     st = _state_with_route(ch)
     r = u.step(st)
     # 新しい側：断られたら失敗に数えて幅を半分に。古い側：失敗に数えず、同じ回の中で試し直す（提供元が回る）

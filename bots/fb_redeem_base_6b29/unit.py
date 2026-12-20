@@ -678,13 +678,24 @@ def verdict(stats):
     return "裁定あり"
 
 
+# 12-20 オーナー指示「全ての bot が同じブロックに届くように」：本番の単位は新しいブロックごとに動く（runner の fast）。
+# 稼ぎ手の受領書を読む・見比べる部分（scan・process_queue・judge_races）は急がないので STUDY_EVERY_SEC に 1 回だけ。
+# 毎ブロックは見積もり・試算・依頼だけにして回を短くする（前は毎回 4.6 秒）
+STUDY_EVERY_SEC = 30
+
+
 def _step(state, res):
     t0 = time.time()
     head = int(rpc("eth_blockNumber", []), 16)
     eth_usd = eth_price(state, t0)
-    scan(state, head, res)
-    events = process_queue(state, res, eth_usd)
-    race = judge_races(state, events, res)
+    if t0 - state.get("study_t", 0) >= STUDY_EVERY_SEC:
+        state["study_t"] = t0
+        scan(state, head, res)
+        events = process_queue(state, res, eth_usd)
+        race = judge_races(state, events, res)
+        state["race_last"] = race
+    else:
+        events, race = [], state.get("race_last")
     stats = state.get("stats", {})
     top = lambda key: sorted((state.get(key) or {}).items(), key=lambda kv: -kv[1])[:3]  # noqa: E731
     res.update({

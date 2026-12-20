@@ -397,6 +397,19 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+# 12-20 オーナー指示「全ての bot が同じブロックに届くように」：本番の単位は新しいブロックごとに動く（runner の fast）。
+# さかのぼり（古い借り手を増やす）は急がないので BACK_EVERY_SEC に 1 回だけにし、毎ブロックの回を短くする（前は毎回 4 秒前後）
+BACK_EVERY_SEC = 30
+
+
+def back_due(state):
+    now = time.time()
+    if now - state.get("back_t", 0) < BACK_EVERY_SEC:
+        return False
+    state["back_t"] = now
+    return True
+
+
 def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     markets = list(state["markets"])
@@ -419,7 +432,7 @@ def scan(state, head, res):
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
-    for _ in range(BACK_CHUNKS):
+    for _ in range(BACK_CHUNKS if back_due(state) else 0):
         to = state["back"] - 1
         frm = max(state["back_floor"], to - LOG_CHUNK + 1)
         if to < frm:
