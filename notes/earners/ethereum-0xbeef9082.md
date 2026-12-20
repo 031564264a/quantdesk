@@ -1,7 +1,7 @@
-# ethereum 0xbeef90825a27029c1de86ddf42dc3dcd16338003（scout: u_scout_tx_earners、2026-12-21 01:30 JST 更新）
+# ethereum 0xbeef90825a27029c1de86ddf42dc3dcd16338003（scout: u_scout_tx_earners、2026-12-21 01:45 JST 更新）
 
 - 手口：selector 0x4cf3fe9c（全取引の流し見で検出）（呼び出し先 0xbee3211ab312a8d065c4fef0247448e17a8da000）
-- 直近24時間：29 回、推定利益 1670.94 ドル、平均ガス代 0.2979 ドル
+- 直近24時間：28 回、推定利益 1576.71 ドル、平均ガス代 0.2991 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x97800f5895e71c9a4a52cbdf30fa9a74031e668da2809156da35acfd3eee5194, 0xab1e84e7aa04e6d420211fe22a90fdf458a88f9b8bc283a989cc5ea7a48c242d, 0xc0f6f22f65c3d80174be34069d2d71553b5437c36f6dd45ca7f0e6febc282ba8, 0x51c303ec6faddc8c9a1f52036df06dfc74e3a28e44bc76e84ec551044d10f7ef, 0x1538ff58a9b23dd350823d39f659fadf7efe0e16a917e35350eea767827bef4e
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
