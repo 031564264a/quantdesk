@@ -1,7 +1,7 @@
-# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_forensics_optimism、2026-12-20 19:45 JST 更新）
+# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_forensics_optimism、2026-12-20 21:45 JST 更新）
 
-- 手口：Swap tx の呼び出し先トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x00000000 → 呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（pool 0x0b134da3eb8a6a65652f2dd8cb55034fc4e0e38d）（呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d）
-- 直近24時間：1490 回、推定利益 0.0075 ドル、平均ガス代 7e-06 ドル
+- 手口：Swap tx の呼び出し先トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x00000000 → 呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（pool 0xe8bb3b3088657b3f48fad475732d1ca9daa5a02e）（呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d）
+- 直近24時間：2016 回、推定利益 11.174 ドル、平均ガス代 9e-06 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xf98d772b2c3c28545f480649f16932dfe458dc206be6ba032194bdec806a7870, 0x3da94b1e2fe97c6da66af6216545eabd19edf1458a3f76ab688f51f3d828f805, 0x44a31e2b75572aff44278ccba68793473a0554d9e51146958db15b842168bae7, 0x32646e5976bd6e08d54969616205c3b7c97caf1ce861e94034d8a2d3de5d2669, 0x54a01a2e76971573e0a749dce44bfecdec981d685d6349613c9b69f9110f5035
+- 証拠の取引：0x2b4119300ea4d6f0ae9820e276ba0828e14205eaad67fc837ed311ab4f405e28, 0x712d8cacacbecd54d636f8770a8f2002e28f22b887e89d803fa2572df1108d10, 0x3590cddb10c6231acd7cf1ccff48d6b53726bb0ed3030e189cacc90898ca1735, 0xa7d46d64ba0dcc243b1e16786508a2c06498ef97ccf9b4d95cc12ba43e88d324, 0xe898c32d6e29b7ad2bd89be413d8043c2ff7c92ee002ea87cd74670376331af9
 - 出典：scout 単位 ds_scout_forensics_optimism の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
