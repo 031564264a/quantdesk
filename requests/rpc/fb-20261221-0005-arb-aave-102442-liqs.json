@@ -1,0 +1,58 @@
+{
+ "id": "fb-20261221-0005-arb-aave-102442-liqs",
+ "by": "builder",
+ "chain": "arbitrum",
+ "why": "\u53f0\u5e33 event_ledger \u306e top \u3067 notes\u30fbbots \u306b\u756a\u5730\u306e\u7121\u3044 Arbitrum \u306e Aave \u578b\u306e 0x102442a3\uff087 \u65e5 4 \u4ef6\u3001\u540c\u3058\u6642\u523b\uff09\u3002\u30d7\u30fc\u30eb\u306e\u6b63\u4f53\uff08ADDRESSES_PROVIDER\u30fb\u624b\u6570\u6599\u30fb\u8cc7\u7523\uff09\u3068\u3001\u6e05\u7b97\u306e\u524d\u5f8c 30 \u5206\u306e LiquidationCall \u306e\u6e05\u7b97\u8005\u3068\u53d6\u5f15",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x102442a3ba1e441043154bc0b8a2e2fb5e0f94a7",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x102442a3ba1e441043154bc0b8a2e2fb5e0f94a7",
+     "data": "0x0542975c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x102442a3ba1e441043154bc0b8a2e2fb5e0f94a7",
+     "data": "0x074b2e43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x102442a3ba1e441043154bc0b8a2e2fb5e0f94a7",
+     "data": "0xd1946dbc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x102442a3ba1e441043154bc0b8a2e2fb5e0f94a7",
+     "fromBlock": "0x1fc19b28",
+     "toBlock": "0x1fc1d368",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  }
+ ]
+}

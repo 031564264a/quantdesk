@@ -1,0 +1,58 @@
+{
+ "id": "fb-20261221-0005-op-aave-801e0d-liqs",
+ "by": "builder",
+ "chain": "optimism",
+ "why": "\u53f0\u5e33 event_ledger \u306e top \u3067 notes\u30fbbots \u306b\u756a\u5730\u306e\u7121\u3044 Optimism \u306e Aave \u578b\u306e 0x801e0dc6\uff087 \u65e5 1 \u4ef6\uff09\u3002\u30d7\u30fc\u30eb\u306e\u6b63\u4f53\u3068\u6e05\u7b97\u306e\u524d\u5f8c 30 \u5206\u306e LiquidationCall",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x801e0dc6383f26e8152fecaafba04f1835583fbf",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x801e0dc6383f26e8152fecaafba04f1835583fbf",
+     "data": "0x0542975c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x801e0dc6383f26e8152fecaafba04f1835583fbf",
+     "data": "0x074b2e43"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x801e0dc6383f26e8152fecaafba04f1835583fbf",
+     "data": "0xd1946dbc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x801e0dc6383f26e8152fecaafba04f1835583fbf",
+     "fromBlock": "0x997f494",
+     "toBlock": "0x997fb9c",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  }
+ ]
+}
