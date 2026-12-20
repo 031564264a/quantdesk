@@ -283,3 +283,10 @@ def test_robinhood_uses_relay_name_and_renamed_chain_is_redone(tmp_path):
         "Robinhood Chain": {"round": 1, "at": 1, "rows": 1, "result": "chain_unreachable"}}}))
     d = ls.step(tmp_path, **kw)
     assert d["chain"] == "Robinhood Chain" and seen[0] == "robinhood" and (out / "robinhood.json").exists()
+
+
+def test_hyperliquid_l1_maps_to_hyperevm():
+    """12-20 scout：DefiLlama の「Hyperliquid L1」は chainId が無く evm_no_chain_id だった。HyperEVM（999、中継名 hyperevm）で引く。"""
+    cs = ls.all_chains(["Hyperliquid L1"], {"Hyperliquid L1": {"categories": ["EVM"]}}, [], [])
+    assert cs[0]["chainId"] == 999 and cs[0]["reason"] is None and cs[0]["id_source"] == "alias"
+    assert ls._pick_relay(cs[0], {}, {})[0] == "hyperevm"

@@ -117,7 +117,10 @@ def _norm(s):
 
 # DefiLlama と chainlist で名前の表記が違い、名前では当たらない EVM チェーン（12-18 に確かめた chainId）。
 ALIASES = {"CORE": 1116, "EthereumPoW": 10001, "EOS EVM": 17777, "SKALE Europa": 2046399126, "RSS3": 12553, "Rangers": 2025,
-           "BEVM": 11501, "Kardia": 24, "FunctionX": 530, "ETHF": 513100, "MEER": 813, "JBC": 8899, "Loop": 15551}
+           "BEVM": 11501, "Kardia": 24, "FunctionX": 530, "ETHF": 513100, "MEER": 813, "JBC": 8899, "Loop": 15551,
+           # 12-20 scout：DefiLlama の「Hyperliquid L1」（432 行・TVL 約 22.7 億ドル）は chainId が無く evm_no_chain_id で飛ばされていた。
+           # その EVM の行（HyperLend・Felix・Morpho など）は HyperEVM（999、中継名 hyperevm、limits.yaml の本番チェーン）。
+           "Hyperliquid L1": 999}
 
 
 def all_chains(names, cfg, v2, chainlist):
@@ -420,7 +423,7 @@ def load_rpcs(path):
 # 中継（config/agentdesk.yaml）にあるが、サーバーの config/public_rpcs.json に無いチェーンの中継名（chainId で引く）。
 # 12-20 scout：Robinhood Chain（4663、TVL 約 10 億ドル・Morpho 6.7 億ドル）が「robinhoodchain」で引かれ 471 行すべて chain_unreachable だった。
 # 中継の名前は robinhood（bots/arb_paper_robinhood、requests/rpc の gather-robinhood に答えが来ている）。
-RELAY_NAMES = {4663: "robinhood"}
+RELAY_NAMES = {4663: "robinhood", 999: "hyperevm"}
 
 
 def _pick_relay(c, rpcs, names):
