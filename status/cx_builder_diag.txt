@@ -1,82 +1,67 @@
-2026-12-20 13:45:15
+2026-12-20 14:00:21
 ● qd-cx-builder.timer - run the builder back-to-back (every minute; skips while the previous run holds the lock)
      Loaded: loaded (/etc/systemd/system/qd-cx-builder.timer; enabled; preset: enabled)
-     Active: active (running) since Mon 2026-12-14 07:28:43 UTC; 6 days ago
-    Trigger: n/a
+     Active: active (waiting) since Mon 2026-12-14 07:28:43 UTC; 6 days ago
+    Trigger: Sun 2026-12-20 14:01:00 UTC; 38s left
    Triggers: ● qd-cx-builder.service
 
 Dec 14 07:28:43 ip-172-31-22-67 systemd[1]: Started qd-cx-builder.timer - run the Codex earner twice an hour at :20 and :45.
 
-● qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)
+○ qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)
      Loaded: loaded (/etc/systemd/system/qd-cx-builder.service; static)
-     Active: activating (start) since Sun 2026-12-20 13:43:53 UTC; 1min 22s ago
+     Active: inactive (dead) since Sun 2026-12-20 14:00:08 UTC; 13s ago
 TriggeredBy: ● qd-cx-builder.timer
-   Main PID: 2985350 (flock)
-      Tasks: 32 (limit: 8169)
-     Memory: 93.3M (peak: 104.6M)
-        CPU: 2.324s
-     CGroup: /system.slice/qd-cx-builder.service
-             ├─2985350 flock -n /tmp/qd-cx-builder.lock /home/ubuntu/qd/bin/python agents_cx/builder.py
-             ├─2985357 /home/ubuntu/qd/bin/python agents_cx/builder.py
-             ├─2985659 sudo -n -u qdbot env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-             ├─2985661 node /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-             └─2985708 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+    Process: 3137799 ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_cx/run_builder.sh (code=exited, status=0/SUCCESS)
+   Main PID: 3137799 (code=exited, status=0/SUCCESS)
+        CPU: 34ms
 
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Main process exited, code=exited, status=1/FAILURE
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Failed with result 'exit-code'.
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: Failed to start qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Consumed 2.181s CPU time.
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 20 13:43:53 ip-172-31-22-67 sudo[2985385]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
-Dec 20 13:43:53 ip-172-31-22-67 sudo[2985385]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 20 14:00:07 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 14:00:08 ip-172-31-22-67 bash[3137816]: 直近 4 回すべて skip。10 分休む
+Dec 20 14:00:08 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 14:00:08 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
 --- cooldown
 1797772395.53246
--rw-rw-r-- 1 ubuntu ubuntu 0 Dec 20 13:45 /tmp/qd-cardfill.lock
+-rw-rw-r-- 1 ubuntu ubuntu 0 Dec 20 14:00 /tmp/qd-cardfill.lock
 -rw-rw-r-- 1 ubuntu ubuntu 0 Dec 15 13:00 /tmp/qd-cx-builder.lock
 --- procs
-2985350 flock -n /tmp/qd-cx-builder.lock /home/ubuntu/qd/bin/python agents_cx/builder.py
-2985357 /home/ubuntu/qd/bin/python agents_cx/builder.py
-2985659 sudo -n -u qdbot env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-2985661 node /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-2985708 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
 --- journal
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 409, in <module>
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]:     main()
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 359, in main
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]:     liq_ok = liq_ok or any(a and a.lower() in ev.lower() for a in market_addrs())
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]:                                                                   ^^^^^^^^^^^^^^
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 193, in market_addrs
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]:     out += [t.get("addr") for t in (r.get("top_liquidators") or []) if t.get("addr")]
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]:                                                                        ^^^^^
-Dec 20 13:42:36 ip-172-31-22-67 bash[2961142]: AttributeError: 'str' object has no attribute 'get'
-Dec 20 13:42:36 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Main process exited, code=exited, status=1/FAILURE
-Dec 20 13:42:36 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Failed with result 'exit-code'.
-Dec 20 13:42:36 ip-172-31-22-67 systemd[1]: Failed to start qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 20 13:42:36 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Consumed 2.296s CPU time.
-Dec 20 13:42:36 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 20 13:42:36 ip-172-31-22-67 sudo[2976190]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
-Dec 20 13:42:36 ip-172-31-22-67 sudo[2976190]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 20 13:42:37 ip-172-31-22-67 sudo[2976190]: pam_unix(sudo:session): session closed for user qdbot
-Dec 20 13:42:38 ip-172-31-22-67 sudo[2976467]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-Dec 20 13:42:38 ip-172-31-22-67 sudo[2976467]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 20 13:43:53 ip-172-31-22-67 sudo[2976467]: pam_unix(sudo:session): session closed for user qdbot
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]: Traceback (most recent call last):
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 409, in <module>
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]:     main()
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 359, in main
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]:     liq_ok = liq_ok or any(a and a.lower() in ev.lower() for a in market_addrs())
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]:                                                                   ^^^^^^^^^^^^^^
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 193, in market_addrs
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]:     out += [t.get("addr") for t in (r.get("top_liquidators") or []) if t.get("addr")]
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]:                                                                        ^^^^^
-Dec 20 13:43:53 ip-172-31-22-67 bash[2976158]: AttributeError: 'str' object has no attribute 'get'
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Main process exited, code=exited, status=1/FAILURE
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Failed with result 'exit-code'.
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: Failed to start qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Consumed 2.181s CPU time.
-Dec 20 13:43:53 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 20 13:43:53 ip-172-31-22-67 sudo[2985385]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
-Dec 20 13:43:53 ip-172-31-22-67 sudo[2985385]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 20 13:43:54 ip-172-31-22-67 sudo[2985385]: pam_unix(sudo:session): session closed for user qdbot
-Dec 20 13:43:55 ip-172-31-22-67 sudo[2985659]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-Dec 20 13:43:55 ip-172-31-22-67 sudo[2985659]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 20 13:51:57 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:51:57 ip-172-31-22-67 bash[3075069]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:51:57 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:51:57 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 13:52:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:52:14 ip-172-31-22-67 bash[3078833]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:52:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:52:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 13:53:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:53:14 ip-172-31-22-67 bash[3086440]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:53:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:53:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 13:54:05 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:54:05 ip-172-31-22-67 bash[3092609]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:54:05 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:54:05 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 13:55:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:55:14 ip-172-31-22-67 bash[3099139]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:55:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:55:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 13:56:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:56:14 ip-172-31-22-67 bash[3105942]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:56:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:56:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 13:57:06 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:57:06 ip-172-31-22-67 bash[3112780]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:57:06 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:57:06 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 13:58:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:58:14 ip-172-31-22-67 bash[3122177]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:58:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:58:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 13:59:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 13:59:14 ip-172-31-22-67 bash[3130760]: 直近 4 回すべて skip。10 分休む
+Dec 20 13:59:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 13:59:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 20 14:00:07 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 20 14:00:08 ip-172-31-22-67 bash[3137816]: 直近 4 回すべて skip。10 分休む
+Dec 20 14:00:08 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 20 14:00:08 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
