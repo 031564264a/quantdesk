@@ -1,7 +1,7 @@
-# optimism 0x1e3073a1de4c856c3bf77d5064fe67f59ec79c01（scout: ds_scout_xvenue_l2_stables、2026-12-20 11:00 JST 更新）
+# optimism 0x1e3073a1de4c856c3bf77d5064fe67f59ec79c01（scout: u_scout_tx_earners、2026-12-20 13:00 JST 更新）
 
-- 手口：cross-venue USDC swap: multiple DEX pools; net USDC flow minus measured gas (5min window, 24h scaled cap 288x)（呼び出し先 0x838113a7b9109e04f1c0116f689eabc95b7b9ca9）
-- 直近24時間：288 回、推定利益 31039.4777 ドル、平均ガス代 0.003644 ドル
-- 速さ勝負：no
-- 証拠の取引：0x4a22ccd1184766a4bcc26ef0176eb09f52d0ed8cda80ecc3d86b439040cde50e
-- 出典：scout 単位 ds_scout_xvenue_l2_stables の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：selector 0x310b2c63（全取引の流し見で検出）（呼び出し先 0x838113a7b9109e04f1c0116f689eabc95b7b9ca9）
+- 直近24時間：17 回、推定利益 270.62 ドル、平均ガス代 0.0047 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0xf9eeb6d081896676d8fca16d679b68869e085d017d314c399834530f2311214d, 0x0bc03a973c59336e600936bb5d278a4461ec9cf3aacf5173e33e3969b57840bf, 0x1e42d35bd5f004be585b580d6e5993c97dcd19ed8224353ef7928234f0ed2077, 0x7bc6040ee1663b629b01b8a1a08fe635c0a932f45cbad2a1296969935b15ca74, 0xce9602f442b321b956c93ce949f42c5e079c0c117fdb8980754fe2cf15f16c98
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
