@@ -6,3 +6,7 @@
 - 依頼した（答えは次の回・**未確認**）：scout-20261220-2310-research28（7 チェーン 23 件）。答え待ち：scout-20261220-2305-gather（17 チェーン 428 件）、scout-20261220-2235-research27。
 - 中継の research レーンで「no capacity for lane research」が 25 件中 13 件（eth_call の依頼）。重い依頼は分けた方がよい（meta へ）。
 - 次に作る上位：22:45 と同じ（Aave 系のフラッシュ清算、quantdesk にすでにあり）。台帳に足すべき署名：無し。
+
+## 追記 23:30（scout-pc）
+- wiki（23:15）の新しい値は 23:25 の回で処理済み。新しい答えは無し（research28・29 は答え待ち、**未確認**）。
+- 依頼した：scout-20261220-2330-gather（16 チェーン 582 件。notes/earners の新しい証拠 551・flash_borrowers 26・tx_skim 9）。流し見の当たりの未依頼 159,675 件は中継の research レーンが混むので依頼しない（当たりは tools/scout_batch_hits.py でサーバーの値だけで仕分ける）。
