@@ -1,25 +1,26 @@
-# 判定 2026-12-20 15:00 JST（Opus・paper-judge-pc）
+# 判定 2026-12-20 16:00 JST（Opus・paper-judge-pc）
 
-前回（Opus）は 14:00 JST。成績表は wiki の status/runner.scoreboard.json（updated 1797745493）と runner_ds.scoreboard.json（updated 1797745474、稼働 165 単位）。数字はサーバーが中継の RPC で取った値だけ（新しい RPC 依頼なし）。DISABLED と research: 1 の単位は対象外。
+前回（Opus）は 15:00 JST。成績表は wiki の status/runner.scoreboard.json（updated 1797749109）と runner_ds.scoreboard.json（updated 1797749087、248 単位）。数字はサーバーが中継の RPC で取った値だけ（新しい RPC 依頼なし）。DISABLED と research: 1 の単位は対象外。
 
 **promote 0・demote 0・fix 0・ほかは wait 継続。**
 
-## 前回（14:00）との差
+## 前回（15:00）との差
 | 単位 | 変化 | 判定 |
 |---|---|---|
-| fb_morpho_hold_base | 機会 9919→10048、verified 9→9 | wait（別経路で本番承認済み） |
-| fb_morpho_hold_arb | runs 4161→4220、機会 4482→4498、verified 8→8 | wait |
-| fb_liq_moonwell_split_base | runs 998→1057、機会 90→90、verified 5→5、errors 158→161 | wait（申請済み） |
-| fb_liq_moonwell_base | runs 7348→7466、機会 1187、errors 959→978、verified 1 | wait |
-| fb_liq_aavefork_arb | runs 4245→4304、機会 105→105、positive 0 | wait（ai_reviewed） |
-| 審査済みのほかの fb_liq_*・fb_redeem_base_6b29 | runs 1825〜7317、機会 0 のまま | wait（清算が起きるのを待つ見張り） |
-| fb_liq_morpho_base_v4 | runs 5→5（動いていない） | wait |
-| ds_*（thin_backrun_gnosis 機会 12487→12773、bridged_lag_measure 660→660 ほか） | 推定のプラスのみ、positive_verified 無し。推定合計は成績に数えない | wait（DeepSeek は使わない指示のため判定のみ） |
-| ds_bridged_usdc_gap | runs 254、errors 175（arbitrum の no_pool を毎回数えている。他チェーンの行は動く）、verified 無し、稼ぎ手の根拠なし | wait（止めるほどの壊れ方ではない。ChatGPT の fix 指摘は継続） |
-| cx_linea_fork_dust | runs 15→26、errors 4→5 | wait |
-| cx_arbitrum_compound_dust | runs 12、latest は sim_ok false（Compound v2 の清算候補を試算、通らず） | wait |
-| keeper_paper_beefy | runs 632→636、positive 5（verified 無し） | wait |
-| keeper_paper_aura | runs 1（last_ok 1797167888 から回っていない） | wait |
+| fb_morpho_hold_base | 機会 10048→10135、verified 9→9 | wait（別経路で本番承認済み） |
+| fb_morpho_hold_arb | runs 4220→4280、機会 4498→4498、verified 8→8 | wait |
+| fb_liq_moonwell_split_base | runs 1057→1117、機会 90→90、verified 5→5、errors 161→161 | wait（申請済み） |
+| fb_liq_moonwell_base | runs 7466→7586、機会 1187、errors 978→990、verified 1 | wait |
+| fb_liq_aavefork_arb | runs 4304→4364、機会 105→105、positive 0 | wait（ai_reviewed） |
+| 審査済みのほかの fb_liq_*・fb_redeem_base_6b29 | 機会 0 のまま | wait（清算待ちの見張り） |
+| fb_liq_morpho_base_v4 | runs 5→5（last_ok 1797673839 から動いていない） | wait |
+| ds_*（thin_backrun_gnosis 機会 12773→13043、bridged_lag_measure 660→661 ほか） | 推定のプラスのみ、positive_verified 無し | wait（DeepSeek は使わない指示のため判定のみ） |
+| ds_bridged_usdc_gap | errors 175→175 | wait |
+| cx_linea_fork_dust | runs 26→38、errors 5→5、latest sim_ok false | wait |
+| keeper_paper_beefy | positive 5（verified 無し） | wait |
+
+## 気づいたこと
+- runner_ds の 16 単位（fb_liq_moonwell_base・fb_morpho_hold_base・fb_liq_moonwell_split_base・fb_liq_euler_arb_0a1e ほか）の latest に「127.0.0.1:8545 /paper/base … Max retries exceeded（接続拒否）」。last_ok は成績表の更新時刻と同じなので一時的（中継の入れ直し f537e4b0b の頃）と見る。次の回も続けば notes/problems.md に足す。
 
 ## demote / fix
 なし。runs≥300 でプラス 0 は ai_reviewed の見張り単位と liq_window_gold だけで、止めない。
