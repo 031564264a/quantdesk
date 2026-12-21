@@ -1,5 +1,5 @@
 {
- "updated": 1797862539,
+ "updated": 1797863436,
  "cards": [
   {
    "id": "liq_morpho:morpho_ethereum",
@@ -1096,14 +1096,14 @@
    "market": "comp2_base_0xedc817",
    "pool": "0xedc817a28e8b93b03976fbd4a3ddbc9f7d176c22",
    "wnative": null,
-   "count_24h": 7,
+   "count_24h": 8,
    "net_pos_usd": 1.24,
    "n_liquidators": 4,
    "slow_share": 1.0,
    "liquidators": [
     "0x1b00e4d88b725ec0ac61e244f4d95a6b87f49366",
-    "0xb752d791c6e05d20336cd48483f50ba874de548f",
-    "0xfa943094802ef806b9cbd9a6b854b458c5557a9f"
+    "0x303231241b54df9d8b3cdf41c47c41a93fea13c6",
+    "0xb752d791c6e05d20336cd48483f50ba874de548f"
    ],
    "evidence": [
     {
@@ -1916,6 +1916,66 @@
     }
    },
    "live_allowed": true
+  },
+  {
+   "id": "liq_aave_fork:aave_linea",
+   "template": "liq_aave_fork",
+   "status": "ready",
+   "chain": "linea",
+   "market": "aave_linea",
+   "pool": "0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac",
+   "wnative": "0xe5D7C2a44FfDDf6b295A15c148167daaAf5Cf34f",
+   "count_24h": 1,
+   "net_pos_usd": 0.0,
+   "n_liquidators": 1,
+   "slow_share": 1.0,
+   "liquidators": [
+    "0x1c3a73e9cb5bf7591d2becf1945b961823036bae"
+   ],
+   "evidence": [],
+   "attempts": null,
+   "routes": {
+    "0x1c3a73e9cb5bf7591d2becf1945b961823036bae": {
+     "n": 1,
+     "contract": "0x1c3a73e9cb5bf7591d2becf1945b961823036bae",
+     "selector": "0xda7d4266",
+     "flash": {
+      "aave_v3": 1
+     },
+     "pools": {
+      "v2:0xbfd9c6b27e41d26693003990fc2c81e3c8f39080": 1
+     },
+     "examples": [
+      {
+       "tx": "0xe1abdcd703606db29fa1a72eefd6476f29cc8230623fa582a1036528a69af3bf",
+       "net_usd": -0.1588,
+       "contract": "0x1c3a73e9cb5bf7591d2becf1945b961823036bae",
+       "flash": [
+        {
+         "by": "aave_v3",
+         "lender": "0xc47b8c00b0f69a36fa203ffeac0334874574a8ac"
+        }
+       ],
+       "swaps": [
+        {
+         "pool": "0xbfd9c6b27e41d26693003990fc2c81e3c8f39080",
+         "kind": "v2",
+         "in": "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f",
+         "in_amt": "15292849593650",
+         "out": "0xa219439258ca9da29e9cc4ce5596924745e12b93",
+         "out_amt": "22649"
+        }
+       ],
+       "kept": {
+        "0xa219439258ca9da29e9cc4ce5596924745e12b93": "1116",
+        "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f": "5080424494"
+       },
+       "selector": "0xda7d4266"
+      }
+     ]
+    }
+   },
+   "live_allowed": false
   },
   {
    "id": "earner:2026-12-17-arbitrum-0xb1c7571c.md",
