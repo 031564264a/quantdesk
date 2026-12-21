@@ -1,7 +1,7 @@
-# mantle 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88（scout: ds_scout_leftover_rare_collateral、2026-12-20 23:30 JST 更新）
+# mantle 0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88（scout: ds_scout_getlogs_fallback、2026-12-21 11:00 JST 更新）
 
-- 手口：Aave v3 LiquidationCall の清算者（希少担保の取りこぼし scout: 担保 0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9, 0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8 / 観測 6 回・うち希少担保 2 回）（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
-- 直近24時間：6 回、推定利益 -0.1487 ドル、平均ガス代 0.038566 ドル
+- 手口：Aave 系の清算（LiquidationCall）。狭い窓で観測した実測。利益＝担保受取×llama実価格−債務返済×同実価格−実測ガス（呼び出し先 0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3）
+- 直近24時間：15 回、推定利益 -0.4601 ドル、平均ガス代 0.099158 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x0da02f2a5990ea318e329a44313c18d73ca67ec7b9e7ef29303eb90cf74568be, 0xae6fceb93631047947ded0291f9075a950d49704b6e146ab11cfe4c030faa924
-- 出典：scout 単位 ds_scout_leftover_rare_collateral の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x55595681359c932167cdeae11ed5a8035dd873c57ca45c0c03d73d25f32a272f
+- 出典：scout 単位 ds_scout_getlogs_fallback の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
