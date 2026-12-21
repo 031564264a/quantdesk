@@ -2000,10 +2000,10 @@
   "kind": "aave2",
   "addr": "0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C",
   "native": "0xB31f66AA3C1e785363F0875A1B74E27b85FD66c7",
-  "count_24h": 4,
+  "count_24h": 5,
   "net_pos_usd": 28.18,
   "max_net_usd": 13.38,
-  "n_liquidators": 4,
+  "n_liquidators": 5,
   "slow_share": 0.0,
   "slow_catchable_net_usd": 0.0,
   "slow_self_funded_net_usd": null,
@@ -2213,10 +2213,57 @@
       "selector": "0x4760c7ca"
      }
     ]
+   },
+   "0x02c8a539a30d813c2be9ffcc0eef5ca796fe6f1c": {
+    "n": 1,
+    "contract": "0xa71af9c8c247ebea08b28fdbc5adf83efce85686",
+    "selector": "0xf183befe",
+    "flash": {
+     "aave_v3": 1
+    },
+    "pools": {
+     "v3:0xff0855a9027f5f5c2bbacc4aac477afbeeefbea9": 1,
+     "v3:0xf01449c0ba930b6e2caca3def3ccbd7a3e589534": 1
+    },
+    "examples": [
+     {
+      "tx": "0xd3d3ffc7ea3233f8c789c93fb345e67c200541a7b14256918ddbf034cfdd810d",
+      "net_usd": -0.8796,
+      "contract": "0xa71af9c8c247ebea08b28fdbc5adf83efce85686",
+      "flash": [
+       {
+        "by": "aave_v3",
+        "lender": "0x794a61358d6845594f94dc1db02a252b5b4814ad"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0xff0855a9027f5f5c2bbacc4aac477afbeeefbea9",
+        "kind": "v3",
+        "in": "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
+        "in_amt": "8551967315368721",
+        "out": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "out_amt": "2185801452481577915"
+       },
+       {
+        "pool": "0xf01449c0ba930b6e2caca3def3ccbd7a3e589534",
+        "kind": "v3",
+        "in": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+        "in_amt": "2185801452481577915",
+        "out": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+        "out_amt": "12972716"
+       }
+      ],
+      "kept": {
+       "0xd586e7f844cea2f87f50152665bcbc2c279d8d70": "2557689822965367202"
+      },
+      "selector": "0xf183befe"
+     }
+    ]
    }
   },
   "price_suspect": 0,
-  "score": 0.705,
+  "score": 0.564,
   "target": false
  },
  {
