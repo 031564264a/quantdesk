@@ -1,7 +1,7 @@
-# unichain 0xe75e6a3c6a329107482f820d07d07777040a1b49（scout: ds_scout_bridged_lag_unichain、2026-12-22 01:30 JST 更新）
+# unichain 0xe75e6a3c6a329107482f820d07d07777040a1b49（scout: u_scout_tx_earners、2026-12-22 03:30 JST 更新）
 
-- 手口：bridged-asset-lag: 0x0 mint のブリッジ資産を含む tx の送信者純益（ERC20 正味×DefiLlama 実価格 − ネイティブ送付 − 実測ガス）。selector 0x0000003f（呼び出し先 0x5ba5d50744459386cff9a0b951c6ad78b32e9f29）
-- 直近24時間：1464.41 回、推定利益 -0.1884 ドル、平均ガス代 0.000129 ドル
+- 手口：selector 0x0000003f（全取引の流し見で検出）（呼び出し先 0x5ba5d50744459386cff9a0b951c6ad78b32e9f29）
+- 直近24時間：98 回、推定利益 1012.76 ドル、平均ガス代 0.0002 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x76656ee733a1c63eba12276b1d853bae6a8f31f4d335b3a5cd854531ed2cca7f
-- 出典：scout 単位 ds_scout_bridged_lag_unichain の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x37f49b74764ca46dbb3f7410353b6ad3baed920e8c15b89fd6b8fb152cffa280, 0xabb3fd579b04302cd6c5fc7c43569dc9cf4145d6334f0eb3e4b386c36ed183fa, 0xafd1e43644262771f90cb0cf90255699f343aa6f0a59454507693dea0f13ea8e, 0x3a1b1c68b81c5d611b06ecb4159df29b0504570b994a1d2197d6e25a2ab948aa, 0xd384109eaed25f6c4cc905291e6870936c60b38d1219d872e955bf0a87e33440
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
