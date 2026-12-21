@@ -1,7 +1,7 @@
-# arbitrum 0xe14793912e19c568160decc948a0de25601ba4f2（scout: ds_scout_xvenue_l2_stables、2026-12-22 01:00 JST 更新）
+# arbitrum 0xe14793912e19c568160decc948a0de25601ba4f2（scout: ds_scout_thin_backrun_arbitrum、2026-12-22 03:30 JST 更新）
 
-- 手口：cross-venue USDC swap: multiple DEX pools; net USDC flow minus measured gas (5min window, 24h scaled cap 288x)（呼び出し先 0x93c30e6e09f698cfea99b09b5166ed90cfaedd17）
-- 直近24時間：288 回、推定利益 281969.6753 ドル、平均ガス代 0.004457 ドル
-- 速さ勝負：no
-- 証拠の取引：0x6d08af3a298b0c0ab74cdfc3bc9153b6ca9d88da2cee3d4fd3e878dc586fa3ee
-- 出典：scout 単位 ds_scout_xvenue_l2_stables の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：thin-pool backrun: 同一ブロック内で同じプールに反対方向の Swap を含む tx の送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（selector 0xb2460c48）（呼び出し先 0x93c30e6e09f698cfea99b09b5166ed90cfaedd17）
+- 直近24時間：309.68 回、推定利益 -1.3176 ドル、平均ガス代 0.004255 ドル
+- 速さ勝負：yes
+- 証拠の取引：0x0e83c5a6e7d340c0a63c708d159840154572be7087a1c133a58e94e3c8bc2242
+- 出典：scout 単位 ds_scout_thin_backrun_arbitrum の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
