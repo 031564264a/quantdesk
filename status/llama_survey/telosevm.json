@@ -3,18 +3,18 @@
  "relay_chain": "telosevm",
  "chain_id": 40,
  "id_source": "defillama",
- "tvl": 1066811.8385580725,
+ "tvl": 1066811.0269601585,
  "round": 1,
  "list_source": "rankings",
- "head": 505687608,
+ "head": 505689411,
  "blocks": 2000,
  "protocols_total": 53,
- "protocols_seen": 10,
+ "protocols_seen": 23,
  "finished": false,
- "updated": 1797874090,
+ "updated": 1797874992,
  "rpc": {
-  "calls": 1136,
-  "errors": 119
+  "calls": 1048,
+  "errors": 87
  },
  "protocols": [
   {
@@ -318,6 +318,418 @@
       "0x0117a9094c29e5a3d24ae608264ce63b15b631d9"
      ],
      "shared_skipped": 2,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 11,
+   "row_id": "parent#archly-finance",
+   "slug": "archly-finance",
+   "name": "Archly Finance",
+   "category": "Dexs",
+   "tvl_chain": 620.7105491075655,
+   "reason": "error",
+   "error": "timeout",
+   "parts": [
+    {
+     "id": "3940",
+     "slug": "archly-v2",
+     "name": "Archly V2",
+     "category": "Dexs",
+     "module": "archly-finance-v2/index.js"
+    },
+    {
+     "id": "2317",
+     "slug": "archly-v1",
+     "name": "Archly V1",
+     "category": "Dexs",
+     "module": "archly-finance/index.js"
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "row_id": "parent#alcor-exchange",
+   "slug": "alcor",
+   "name": "Alcor",
+   "category": null,
+   "tvl_chain": 490.92921006206694,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "1500",
+     "slug": "alcor-exchange",
+     "name": "Alcor Exchange",
+     "category": "Dexs",
+     "module": "alcor/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "9071",
+     "slug": "alcor-bridge",
+     "name": "Alcor Bridge",
+     "category": "Bridge",
+     "module": "alcor-bridge/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 4,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 13,
+   "row_id": "420",
+   "slug": "elk",
+   "name": "Elk",
+   "category": "Dexs",
+   "tvl_chain": 479.1167121776604,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "420",
+     "slug": "elk",
+     "name": "Elk",
+     "category": "Dexs",
+     "module": "elkfinance/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 14,
+   "row_id": "398",
+   "slug": "apeswap-amm",
+   "name": "ApeSwap AMM",
+   "category": "Dexs",
+   "tvl_chain": 413.3277298075505,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "398",
+     "slug": "apeswap-amm",
+     "name": "ApeSwap AMM",
+     "category": "Dexs",
+     "module": "apeswap-amm/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 15,
+   "row_id": "parent#omnidex",
+   "slug": "omnidex",
+   "name": "Omnidex",
+   "category": null,
+   "tvl_chain": 367.5403703571244,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "1286",
+     "slug": "omnidex-swap",
+     "name": "OmniDex Swap",
+     "category": "Dexs",
+     "module": "omnidex/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "3003",
+     "slug": "omnidex-perpetuals",
+     "name": "OmniDex Perpetuals",
+     "category": "Derivatives",
+     "module": "omnidex-perpetuals/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "2191",
+     "slug": "omnidex-lend",
+     "name": "Omnidex Lend",
+     "category": "Lending",
+     "module": "omnidex-lend/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 16,
+   "row_id": "2880",
+   "slug": "reactorfusion",
+   "name": "ReactorFusion",
+   "category": "Lending",
+   "tvl_chain": 307.49316128931355,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "2880",
+     "slug": "reactorfusion",
+     "name": "ReactorFusion",
+     "category": "Lending",
+     "module": "reactorfusion/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 17,
+   "row_id": "4003",
+   "slug": "kuma-protocol",
+   "name": "KUMA Protocol",
+   "category": "RWA",
+   "tvl_chain": 171.86546023953304,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "4003",
+     "slug": "kuma-protocol",
+     "name": "KUMA Protocol",
+     "category": "RWA",
+     "module": "kuma/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 5,
+     "contracts_live": [],
+     "shared_skipped": 1,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 18,
+   "row_id": "parent#vapordex",
+   "slug": "vapordex",
+   "name": "VaporDex",
+   "category": "Dexs",
+   "tvl_chain": 153.62829199782044,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3654",
+     "slug": "vapordex-v2",
+     "name": "VaporDex V2",
+     "category": "Dexs",
+     "module": "vapordex-v2/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "2342",
+     "slug": "vapordex-v1",
+     "name": "VaporDex V1",
+     "category": "Dexs",
+     "module": "vapordex/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 19,
+   "row_id": "3717",
+   "slug": "rivera-money",
+   "name": "Rivera Money",
+   "category": "Liquidity Manager",
+   "tvl_chain": 79.02506015561978,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3717",
+     "slug": "rivera-money",
+     "name": "Rivera Money",
+     "category": "Liquidity Manager",
+     "module": "rivera_money/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 20,
+   "row_id": "1990",
+   "slug": "icecreamswap-v2",
+   "name": "IcecreamSwap V2",
+   "category": "Dexs",
+   "tvl_chain": 57.58030324007982,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "1990",
+     "slug": "icecreamswap-v2",
+     "name": "IcecreamSwap V2",
+     "category": "Dexs",
+     "module": "icecreamswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 21,
+   "row_id": "1630",
+   "slug": "yieldhub-finance",
+   "name": "YieldHub Finance",
+   "category": "Yield Aggregator",
+   "tvl_chain": 37.45863453794435,
+   "reason": "only_shared_tokens",
+   "parts": [
+    {
+     "id": "1630",
+     "slug": "yieldhub-finance",
+     "name": "YieldHub Finance",
+     "category": "Yield Aggregator",
+     "module": "yieldhubfinance/index.js",
+     "reason": "only_shared_tokens",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 24,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 22,
+   "row_id": "1440",
+   "slug": "polaris-finance",
+   "name": "Polaris Finance",
+   "category": "Dexs",
+   "tvl_chain": 35.7188889830424,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "1440",
+     "slug": "polaris-finance",
+     "name": "Polaris Finance",
+     "category": "Dexs",
+     "module": "polaris-finance/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 23,
+   "row_id": "2746",
+   "slug": "eralend",
+   "name": "EraLend",
+   "category": "Lending",
+   "tvl_chain": 35.19420972543236,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "2746",
+     "slug": "eralend",
+     "name": "EraLend",
+     "category": "Lending",
+     "module": "nexon/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 7,
+     "contracts_live": [
+      "0x5d2f22856dfeb4b5d6a4422fe0182b70d49cafca"
+     ],
+     "shared_skipped": 1,
      "events": {},
      "txs_read": 0,
      "senders": [],
