@@ -1,7 +1,7 @@
-# hyperevm 0x763c77ce949fc6bd21841c3a6d402c693d68612c（scout: u_scout_tx_earners、2026-12-21 05:45 JST 更新）
+# hyperevm 0x763c77ce949fc6bd21841c3a6d402c693d68612c（scout: u_scout_tx_earners、2026-12-21 12:15 JST 更新）
 
-- 手口：selector 0x0000008f（全取引の流し見で検出）（呼び出し先 0xafbe3a3c9970a38d6ec6eb3da77bf76baaff5d93）
-- 直近24時間：1 回、推定利益 655.54 ドル、平均ガス代 1.1645 ドル
+- 手口：selector 0x00560000（全取引の流し見で検出）（呼び出し先 0xafbe3a3c9970a38d6ec6eb3da77bf76baaff5d93）
+- 直近24時間：33 回、推定利益 2067.16 ドル、平均ガス代 0.064 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xcc9ed39ced74cd5eab603c61e2c08a9146cd4dd320668028234c51f940f0e682
+- 証拠の取引：0xe95ce67eeda4d080d4db63a177cc5a4f4f781ebeff835e5cbbb9d41f2441254f, 0x6b38a06c337cb0edcf6c03910f7e069f8271dda19b48e77ea571844420e65cd0, 0x9be0eb8175c76621ee5660cc148cfe74e3268e3c01ee91d807dc811682e4cde0, 0x3380690920dcf1695167ce3c74e55555188b2c8d038f243da823c28fe82c91c5, 0xe788081da07acc480f451e7c73edf94ff809400b8da35442619d6bfcd38bef3c
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
