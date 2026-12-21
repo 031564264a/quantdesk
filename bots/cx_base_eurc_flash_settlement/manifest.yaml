@@ -1,0 +1,25 @@
+name: cx_base_eurc_flash_settlement
+template: bot-tx-forensics
+mode: paper
+role: scout
+chain: base
+market: comp2_base_0x628ff6
+interval_sec: 1800
+enabled: true
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: フラッシュ
+evidence:
+  source: u_liq_missed
+  market: '0x628ff693426583d9a7fb391e54366292f509d457'
+  liquidator: '0x82732709c04c243fb3d744be009748157cad7a45'
+  executor: '0xb03db89c78a724f131b4e412bf32b21a1826d4e9'
+  selector: '0x51d1ebd6'
+  lender: '0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb'
+  swap_pool: '0xb57bdfdb5fe848f999b45a868131a50b2ebe1755'
+  transactions:
+    - '0x816dfeeffd66b3779a8e3a6d91bd4cb1f003402799c43146b4ad1253dafef896'
+    - '0xd7de60b4db2b1d96207b5290a0063588b8125fee0cd702a2fa3fca49c096d4d1'
