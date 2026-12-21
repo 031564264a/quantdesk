@@ -1,4 +1,4 @@
-2026-12-21 00:15:13
+2026-12-21 00:30:17
 ● qd-cx-builder.timer - run the builder back-to-back (every minute; skips while the previous run holds the lock)
      Loaded: loaded (/etc/systemd/system/qd-cx-builder.timer; enabled; preset: enabled)
      Active: active (running) since Mon 2026-12-14 07:28:43 UTC; 6 days ago
@@ -9,73 +9,73 @@ Dec 14 07:28:43 ip-172-31-22-67 systemd[1]: Started qd-cx-builder.timer - run th
 
 ● qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)
      Loaded: loaded (/etc/systemd/system/qd-cx-builder.service; static)
-     Active: activating (start) since Mon 2026-12-21 00:14:00 UTC; 1min 12s ago
+     Active: activating (start) since Mon 2026-12-21 00:30:06 UTC; 10s ago
 TriggeredBy: ● qd-cx-builder.timer
-   Main PID: 230727 (flock)
-      Tasks: 32 (limit: 8169)
-     Memory: 95.7M (peak: 106.2M)
-        CPU: 2.343s
+   Main PID: 358605 (flock)
+      Tasks: 62 (limit: 8169)
+     Memory: 105.2M (peak: 107.5M)
+        CPU: 1.889s
      CGroup: /system.slice/qd-cx-builder.service
-             ├─230727 flock -n /tmp/qd-cx-builder.lock /home/ubuntu/qd/bin/python agents_cx/builder.py
-             ├─230736 /home/ubuntu/qd/bin/python agents_cx/builder.py
-             ├─231165 sudo -n -u qdbot env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-             ├─231166 node /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-             └─231239 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+             ├─358605 flock -n /tmp/qd-cx-builder.lock /home/ubuntu/qd/bin/python agents_cx/builder.py
+             ├─358657 /home/ubuntu/qd/bin/python agents_cx/builder.py
+             ├─359379 sudo -n -u qdbot env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+             ├─359389 node /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+             └─359583 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
 
-Dec 21 00:14:00 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 21 00:14:01 ip-172-31-22-67 sudo[230757]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
-Dec 21 00:14:01 ip-172-31-22-67 sudo[230757]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 21 00:14:02 ip-172-31-22-67 sudo[230757]: pam_unix(sudo:session): session closed for user qdbot
-Dec 21 00:14:04 ip-172-31-22-67 sudo[231165]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-Dec 21 00:14:04 ip-172-31-22-67 sudo[231165]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 21 00:30:06 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 21 00:30:07 ip-172-31-22-67 sudo[358725]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
+Dec 21 00:30:07 ip-172-31-22-67 sudo[358725]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 21 00:30:07 ip-172-31-22-67 sudo[358725]: pam_unix(sudo:session): session closed for user qdbot
+Dec 21 00:30:09 ip-172-31-22-67 sudo[359379]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+Dec 21 00:30:09 ip-172-31-22-67 sudo[359379]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
 --- cooldown
 1797809956.895166
--rw-rw-r-- 1 ubuntu ubuntu 0 Dec 21 00:15 /tmp/qd-cardfill.lock
+-rw-rw-r-- 1 ubuntu ubuntu 0 Dec 21 00:30 /tmp/qd-cardfill.lock
 -rw-rw-r-- 1 ubuntu ubuntu 0 Dec 15 13:00 /tmp/qd-cx-builder.lock
 --- procs
-230727 flock -n /tmp/qd-cx-builder.lock /home/ubuntu/qd/bin/python agents_cx/builder.py
-230736 /home/ubuntu/qd/bin/python agents_cx/builder.py
-231165 sudo -n -u qdbot env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-231166 node /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-231239 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+358605 flock -n /tmp/qd-cx-builder.lock /home/ubuntu/qd/bin/python agents_cx/builder.py
+358657 /home/ubuntu/qd/bin/python agents_cx/builder.py
+359379 sudo -n -u qdbot env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+359389 node /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+359583 /usr/local/lib/node_modules/@openai/codex/node_modules/@openai/codex-linux-x64/vendor/x86_64-unknown-linux-musl/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
 --- journal
-Dec 21 00:10:16 ip-172-31-22-67 bash[174125]:     main()
-Dec 21 00:10:16 ip-172-31-22-67 bash[174125]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 359, in main
-Dec 21 00:10:16 ip-172-31-22-67 bash[174125]:     liq_ok = liq_ok or any(a and a.lower() in ev.lower() for a in market_addrs())
-Dec 21 00:10:16 ip-172-31-22-67 bash[174125]:                                                                   ^^^^^^^^^^^^^^
-Dec 21 00:10:16 ip-172-31-22-67 bash[174125]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 193, in market_addrs
-Dec 21 00:10:16 ip-172-31-22-67 bash[174125]:     out += [t.get("addr") for t in (r.get("top_liquidators") or []) if t.get("addr")]
-Dec 21 00:10:16 ip-172-31-22-67 bash[174125]:                                                                        ^^^^^
-Dec 21 00:10:16 ip-172-31-22-67 bash[174125]: AttributeError: 'str' object has no attribute 'get'
-Dec 21 00:10:16 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Main process exited, code=exited, status=1/FAILURE
-Dec 21 00:10:16 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Failed with result 'exit-code'.
-Dec 21 00:10:16 ip-172-31-22-67 systemd[1]: Failed to start qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 21 00:10:16 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Consumed 2.168s CPU time.
-Dec 21 00:10:16 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 21 00:10:16 ip-172-31-22-67 sudo[184774]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
-Dec 21 00:10:16 ip-172-31-22-67 sudo[184774]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 21 00:10:17 ip-172-31-22-67 sudo[184774]: pam_unix(sudo:session): session closed for user qdbot
-Dec 21 00:10:18 ip-172-31-22-67 sudo[185021]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-Dec 21 00:10:18 ip-172-31-22-67 sudo[185021]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 21 00:11:55 ip-172-31-22-67 sudo[185021]: pam_unix(sudo:session): session closed for user qdbot
-Dec 21 00:11:55 ip-172-31-22-67 sudo[205403]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/home/ubuntu/qd/bin/python -c 'import importlib.util,json,sys;s=importlib.util.spec_from_file_location(\'u\',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);r=m.step({});assert isinstance(r,dict);print(json.dumps(r)[:500])' /home/ubuntu/quantdesk/bots/cx_base_flash_executor_forensics/unit.py
-Dec 21 00:11:55 ip-172-31-22-67 sudo[205403]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 21 00:12:06 ip-172-31-22-67 sudo[205403]: pam_unix(sudo:session): session closed for user qdbot
-Dec 21 00:12:07 ip-172-31-22-67 sudo[207658]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
-Dec 21 00:12:07 ip-172-31-22-67 sudo[207658]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 21 00:12:07 ip-172-31-22-67 sudo[207658]: pam_unix(sudo:session): session closed for user qdbot
-Dec 21 00:12:08 ip-172-31-22-67 sudo[207962]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-Dec 21 00:12:08 ip-172-31-22-67 sudo[207962]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 21 00:13:57 ip-172-31-22-67 sudo[207962]: pam_unix(sudo:session): session closed for user qdbot
-Dec 21 00:13:57 ip-172-31-22-67 sudo[230022]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/home/ubuntu/qd/bin/python -c 'import importlib.util,json,sys;s=importlib.util.spec_from_file_location(\'u\',sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);r=m.step({});assert isinstance(r,dict);print(json.dumps(r)[:500])' /home/ubuntu/quantdesk/bots/cx_base_morpho_profit_audit/unit.py
-Dec 21 00:13:57 ip-172-31-22-67 sudo[230022]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 21 00:13:59 ip-172-31-22-67 sudo[230022]: pam_unix(sudo:session): session closed for user qdbot
-Dec 21 00:14:00 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 21 00:14:00 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 21 00:14:00 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Consumed 5.162s CPU time.
-Dec 21 00:14:00 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 21 00:14:01 ip-172-31-22-67 sudo[230757]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
-Dec 21 00:14:01 ip-172-31-22-67 sudo[230757]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
-Dec 21 00:14:02 ip-172-31-22-67 sudo[230757]: pam_unix(sudo:session): session closed for user qdbot
-Dec 21 00:14:04 ip-172-31-22-67 sudo[231165]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
-Dec 21 00:14:04 ip-172-31-22-67 sudo[231165]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 409, in <module>
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]:     main()
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 359, in main
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]:     liq_ok = liq_ok or any(a and a.lower() in ev.lower() for a in market_addrs())
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]:                                                                   ^^^^^^^^^^^^^^
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 193, in market_addrs
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]:     out += [t.get("addr") for t in (r.get("top_liquidators") or []) if t.get("addr")]
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]:                                                                        ^^^^^
+Dec 21 00:28:34 ip-172-31-22-67 bash[336190]: AttributeError: 'str' object has no attribute 'get'
+Dec 21 00:28:35 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Main process exited, code=exited, status=1/FAILURE
+Dec 21 00:28:35 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Failed with result 'exit-code'.
+Dec 21 00:28:35 ip-172-31-22-67 systemd[1]: Failed to start qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 21 00:28:35 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Consumed 2.124s CPU time.
+Dec 21 00:28:35 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 21 00:28:35 ip-172-31-22-67 sudo[347224]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
+Dec 21 00:28:35 ip-172-31-22-67 sudo[347224]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 21 00:28:36 ip-172-31-22-67 sudo[347224]: pam_unix(sudo:session): session closed for user qdbot
+Dec 21 00:28:37 ip-172-31-22-67 sudo[347460]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+Dec 21 00:28:37 ip-172-31-22-67 sudo[347460]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 21 00:30:06 ip-172-31-22-67 sudo[347460]: pam_unix(sudo:session): session closed for user qdbot
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]: Traceback (most recent call last):
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 409, in <module>
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]:     main()
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 359, in main
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]:     liq_ok = liq_ok or any(a and a.lower() in ev.lower() for a in market_addrs())
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]:                                                                   ^^^^^^^^^^^^^^
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]:   File "/home/ubuntu/quantdesk/agents_cx/builder.py", line 193, in market_addrs
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]:     out += [t.get("addr") for t in (r.get("top_liquidators") or []) if t.get("addr")]
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]:                                                                        ^^^^^
+Dec 21 00:30:06 ip-172-31-22-67 bash[347194]: AttributeError: 'str' object has no attribute 'get'
+Dec 21 00:30:06 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Main process exited, code=exited, status=1/FAILURE
+Dec 21 00:30:06 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Failed with result 'exit-code'.
+Dec 21 00:30:06 ip-172-31-22-67 systemd[1]: Failed to start qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 21 00:30:06 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Consumed 2.398s CPU time.
+Dec 21 00:30:06 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 21 00:30:07 ip-172-31-22-67 sudo[358725]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
+Dec 21 00:30:07 ip-172-31-22-67 sudo[358725]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 21 00:30:07 ip-172-31-22-67 sudo[358725]: pam_unix(sudo:session): session closed for user qdbot
+Dec 21 00:30:09 ip-172-31-22-67 sudo[359379]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+Dec 21 00:30:09 ip-172-31-22-67 sudo[359379]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
