@@ -1,0 +1,27 @@
+name: cx_base_eurc_pool_liquidators
+template: liquidation-leftovers
+mode: paper
+role: scout
+chain: base
+market: comp2_base_0x628ff6
+target: '0xb57bdfdb5fe848f999b45a868131a50b2ebe1755'
+function: 'Swap(address,address,int256,int256,uint160,uint128,int24)'
+interval_sec: 900
+enabled: true
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: フラッシュ
+evidence:
+  source: u_liq_missed
+  note: notes/sources/nomipoyo.md
+  liquidator: '0x82732709c04c243fb3d744be009748157cad7a45'
+  executor: '0xb03db89c78a724f131b4e412bf32b21a1826d4e9'
+  selector: '0x51d1ebd6'
+  tx: '0xd7de60b4db2b1d96207b5290a0063588b8125fee0cd702a2fa3fca49c096d4d1'
+  market_count_24h: 4
+  market_net_usd_24h: 0.04
+  liquidators_24h: 1
+execution_enabled: false
