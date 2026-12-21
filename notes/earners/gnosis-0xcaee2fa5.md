@@ -1,7 +1,7 @@
-# gnosis 0xcaee2fa5476ac103cef1f1237eb64e704d0d2c5d（scout: u_scout_tx_earners、2026-12-21 11:00 JST 更新）
+# gnosis 0xcaee2fa5476ac103cef1f1237eb64e704d0d2c5d（scout: u_scout_tx_earners、2026-12-22 05:45 JST 更新）
 
 - 手口：selector 0x6ffa658e（全取引の流し見で検出）（呼び出し先 0x0bce10bbfe19aa91665d69e0f421447f5123b4ba）
-- 直近24時間：4 回、推定利益 338.16 ドル、平均ガス代 0.1304 ドル
+- 直近24時間：5 回、推定利益 207.99 ドル、平均ガス代 0.1364 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x743373f54625a084834092a73317d3bb70cd0b5615d065e756cbeaec1dbd24f7, 0x3ca5afb1163023f17ab720232ed687a549a36a811e346e1010cd9f8674dc8006, 0xa5eacb261c36002311ce6d25401d56bccbf97e19c047a831574d2317a5a24f48, 0xfc112d0aa278869cb30eab57bfdcd981ed40fd65c4e19ee9f362ea9dda7f1c0c
+- 証拠の取引：0x16a85c669c02613fb279b194d1d2d2ae9ef60e74e1ffea0e0e137181981965ba, 0x7e3d06b4a8284840b1f7a32eabe2324e4b14bdc00c7c82897368d181fbf8e669, 0xe435e2420be07568e69f6459966d1224f73544df03ec16e68d973e91cb776367, 0x251919cfba3307512e0f027c27d7334679c551e7e1bfe11b6e31db1e02f3f550, 0xb04673cc932adaf0e5ef4cb9dfc2aebf693376ab1ba5c168db9131138b5fa6b8
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
