@@ -1,7 +1,7 @@
-# plasma 0xe47eff3f9c146b12f6df45cf8a8daed3dca3607b（scout: ds_scout_thin_backrun_plasma、2026-12-22 02:30 JST 更新）
+# plasma 0xe47eff3f9c146b12f6df45cf8a8daed3dca3607b（scout: u_scout_tx_earners、2026-12-22 04:30 JST 更新）
 
-- 手口：thin-pool backrun: 同一ブロック内で同じプールに逆方向の Swap（2本目）を送る。Swap ログの in/out × DefiLlama 実価格 − 実測ガス（window 300 blocks・300 秒、×288.0 で 24 時間換算）（呼び出し先 0x2a4a9a6c89f2de942c8e2938c1d8495495720a17）
-- 直近24時間：288.0 回、推定利益 -0.4367 ドル、平均ガス代 0.0 ドル
-- 速さ勝負：yes
-- 証拠の取引：0x9615d910cf0bb50195fe527d3676cc9d88885ebfb2879c7c36eccc467bb7d515
-- 出典：scout 単位 ds_scout_thin_backrun_plasma の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：selector 0x00030100（全取引の流し見で検出）（呼び出し先 0x5312708bb19e4d55ae1c4e8f22b91d8aef366c72）
+- 直近24時間：37 回、推定利益 208.77 ドル、平均ガス代 0.0033 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x1399e65de927faabe0b0a4907c6636e2e7d283c9f2cfbee52b85e45478afc146, 0xa34fc51a6ed9596652e996bb6e726585cfbf10f75e70c4b3a3d930c81a67f259, 0xa690f39aab2b817475d3a8f77a1c16862cfd1e1a9639e5589398009016490d7d, 0xc1762a489c1cb0c090db19ca5b7a7a0a4eeb239e4ae2ea0019721b391979d5a6, 0xda9f71541202cd4d5739d621ee3ec47041cc9d298f673ff27e5c4c8bee41ff79
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
