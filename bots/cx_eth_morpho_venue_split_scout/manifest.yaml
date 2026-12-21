@@ -1,0 +1,18 @@
+name: cx_eth_morpho_venue_split_scout
+mode: paper
+role: scout
+template: cross-venue-split
+chains: [ethereum]
+interval_sec: 900
+market: morpho_ethereum
+source: u_liq_missed
+liquidator: '0xd73690f46181a145973e262c2e28703df900bbe1'
+protocol: '0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb'
+event: Liquidate
+labels:
+  type: 裁定
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: 自己資金
+execution: observation_only
