@@ -1,7 +1,7 @@
-# scroll 0xaccb588d5eaac2eddc0c36970dce879d2af5c248（scout: ds_scout_forensics_scroll、2026-12-22 06:30 JST 更新）
+# scroll 0xaccb588d5eaac2eddc0c36970dce879d2af5c248（scout: ds_scout_bridged_lag_scroll、2026-12-22 07:30 JST 更新）
 
-- 手口：Swap ログ（V2/V3）の tx 送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（selector 0x01000000、呼び出し先 0x6c03890d88c9f35e08db454a0131bfb0073ec250）（呼び出し先 0x6c03890d88c9f35e08db454a0131bfb0073ec250）
-- 直近24時間：144 回、推定利益 0.5364 ドル、平均ガス代 0.000124 ドル
-- 速さ勝負：yes
-- 証拠の取引：0xb36a82a90e3f37b78eb92cb83790bd733380d268e816ed3dfecd12afb0203d93, 0x9979779f2b076c786323d2d1eff9283e6d27561e6b360bcb99ca082e4ee097b9, 0xd95351ad858276ae5c6a65bfcef2c9cda7022246e7f0e258413967227016049a
-- 出典：scout 単位 ds_scout_forensics_scroll の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：bridged-asset-lag scout: 0x0 mint（ブリッジ資産）を含む Swap tx の送信者。送信者の全 ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス（L2、L1 データ手数料は未計上）。selector 0x01000000（呼び出し先 0x6c03890d88c9f35e08db454a0131bfb0073ec250）
+- 直近24時間：144.0 回、推定利益 0.4712 ドル、平均ガス代 9.6e-05 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0xdfc21f199f8f83f186a3cdd814a35d969cb67e6753bdaa83e8a49d36de74f86a
+- 出典：scout 単位 ds_scout_bridged_lag_scroll の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
