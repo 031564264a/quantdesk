@@ -1,0 +1,7 @@
+# ggchain 0x535043e8db522b2b17a6708687f245757f40c401（scout: ds_scout_chain_access、2026-12-21 13:30 JST 更新）
+
+- 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0xc75e6e2d16713622bdfa85cb6e7018e281915dfa）
+- 直近24時間：2 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x06be3a5453f3bd8f27160e49a800542cf86cd0f3c87e544124ffee397fab1502, 0x0ec3d4163320af0e9d517d577fbcc50cc9ddfe74eda280891ae37a3815c9970d
+- 出典：scout 単位 ds_scout_chain_access の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
