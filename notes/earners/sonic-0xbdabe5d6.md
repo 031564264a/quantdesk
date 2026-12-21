@@ -1,7 +1,7 @@
-# sonic 0xbdabe5d6da88b61a301c993fb73c084631173154（scout: ds_scout_bridged_lag_sonic、2026-12-15 08:18 JST 更新）
+# sonic 0xbdabe5d6da88b61a301c993fb73c084631173154（scout: ds_scout_xvenue_gap_earners、2026-12-21 17:45 JST 更新）
 
-- 手口：bridged-asset-lag 型の観測: 同一 tx 内の wS/USDC.e 正味増減（Transfer × DefiLlama 実価格）−ガス概算 0.0003 USD。受益者。窓 900 ブロック（呼び出し先 0xbdabe5d6da88b61a301c993fb73c084631173154）
-- 直近24時間：45 回、推定利益 14.953 ドル、平均ガス代 0.0003 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0xff32865d05715a766aee3d4c31572e83dfc54ca6d5a159714d65dc4e517eb898, 0x1b1bd95f745d1f0935b076838d44eeae10407eaa4e393ef4661cb758d4e707af, 0x759d9f2a32e30e9b32c73afff605cbda84b3b7324e814dfb612ba7c3a1d08239, 0x745f8d913e23249bcb48a5c46626f23f681bf4ad1ce8fbd8842463c99107c630, 0xf060dafec1fea4e6bdd9c0485284c11dc1cd7e868a3056b0761c20f97faa1dc7
-- 出典：scout 単位 ds_scout_bridged_lag_sonic の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 手口：cross-venue-split 型の候補: Swap tx の送信者トークン正味増減（receipt の Transfer × llama 実価格）−送付ネイティブ−ガス。selector 0x09c5eabe → 呼び出し先 0xbdabe5d6da88b61a301c993fb73c084631173154（呼び出し先 0xbdabe5d6da88b61a301c993fb73c084631173154）
+- 直近24時間：2 回、推定利益 0.1955 ドル、平均ガス代 0.000186 ドル
+- 速さ勝負：no
+- 証拠の取引：0x6934e2447cf2f08b6f351e1cd11f753fdf83a5cf0890e82ccabfb16ac89c6dcc, 0x2ee34a7eb25cf6d51361bb553cdbfb050bbf527e68a040db4862dce6eda1d6c8
+- 出典：scout 単位 ds_scout_xvenue_gap_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
