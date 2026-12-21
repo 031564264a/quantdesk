@@ -1,7 +1,7 @@
-# base 0x0f0067cd819cb8f20bda62046daff7a2b5c88280（scout: ds_scout_forensics_base、2026-12-21 06:00 JST 更新）
+# base 0x0f0067cd819cb8f20bda62046daff7a2b5c88280（scout: ds_scout_forensics_base、2026-12-21 18:00 JST 更新）
 
-- 手口：bot-tx-forensics: Transfer/Withdraw ログの両側 ERC20 純増×llama 実価格 − 実測ガス。評価 59 件中プラス 44 件（0.75）。主な呼び出し先 0x0b0b18effe597714da672faf5c5f8736532c0a7e、主なトークン 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913(4940.34$), 0x4200000000000000000000000000000000000006(4299.29$), 0x940181a94a35a4569e4529a3cdfb74e38fd98631(4052.33$)。窓 14000 ブロック（24h 換算 3.1 倍）（呼び出し先 0x0b0b18effe597714da672faf5c5f8736532c0a7e）
-- 直近24時間：182 回、推定利益 80.0307 ドル、平均ガス代 0.010615 ドル
+- 手口：bot-tx-forensics: Transfer/Withdraw ログの両側 ERC20 純増×llama 実価格 − 実測ガス。評価 58 件中プラス 40 件（0.69）。主な呼び出し先 0x0b0b18effe597714da672faf5c5f8736532c0a7e、主なトークン 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913(5529.29$), 0xe0cd4cacddcbf4f36e845407ce53e87717b6601d(2784.60$), 0xc729777d0470f30612b1564fd96e8dd26f5814e3(1750.67$)。窓 8000 ブロック（24h 換算 5.4 倍）（呼び出し先 0x0b0b18effe597714da672faf5c5f8736532c0a7e）
+- 直近24時間：313 回、推定利益 98.4059 ドル、平均ガス代 0.033093 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x34c8d265055b77b9eb9002e210318aea38ccf45060977a161fd063b428eb86f3, 0x039b4777f463c5e1d5a6f3d8a34111cfd4eb224d8a2539b9cd3a8a903097efa0, 0x3fef5fd48c65d66da53c59d1e7ba0dd2cc52877adb992cc377178a7746745163, 0x15614b4076d4c7f7fe8ec0ae9e3e0cc3eb206ee9709375fea61a91e90f66cc96, 0x5454a28652597763b9dbcdd1763b2e4e520b7ec325a0473533afd1204e47532c
+- 証拠の取引：0x033c351910d6b43a39ed56d2eb673741fc866290b5f0e3ce3967144803b5f13d, 0x06fc7809b20e7da8adb91983244a9544afb94fcead0b42cbd6f138687263bc32, 0x7ebb895fff213e00375b4ffcad81cdf922c1514cfcc41abb5b5c2fd54257cd89, 0xe70df02e0d1cb6296ead2b743f3e9294b45e9e754524538091cb37ed9de0957f, 0x4e527f520b25c1ea7c3070611e1c36404c1d20b277a01fe67d8cf00069c755e8
 - 出典：scout 単位 ds_scout_forensics_base の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
