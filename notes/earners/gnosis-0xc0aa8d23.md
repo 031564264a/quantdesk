@@ -1,7 +1,7 @@
-# gnosis 0xc0aa8d234db068fee7454fb5dc8f696611cbe6d9（scout: ds_scout_bridged_lag_celo_gnosis、2026-12-21 16:15 JST 更新）
+# gnosis 0xc0aa8d234db068fee7454fb5dc8f696611cbe6d9（scout: u_scout_tx_earners、2026-12-21 20:30 JST 更新）
 
-- 手口：bridged-asset-lag 型の Swap 送信者（薄いブリッジ資産プールの価格遅れ候補）。Swap V2/V3 ログ→receipt の Transfer で送信者の ERC20 正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（window 300 blocks・1555s、×56 で24時間換算）（呼び出し先 0xc87de04e2ec1f4282dff2933a2d58199f688fc3d）
-- 直近24時間：55.56 回、推定利益 12.3682 ドル、平均ガス代 0.000784 ドル
+- 手口：selector 0xe3ead59e（全取引の流し見で検出）（呼び出し先 0x6a000f20005980200259b80c5102003040001068）
+- 直近24時間：9 回、推定利益 2529.59 ドル、平均ガス代 0.0004 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x4f51cb83eddb746094f417dff6ed66478b013de78269376f1c8b140603082c19
-- 出典：scout 単位 ds_scout_bridged_lag_celo_gnosis の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xbf89a6bd2e8655256cb8ceda4af4d5cb960a5d9f2925e9318e9d946d867022b9, 0x2148969231a74ccf562591f68aa28797c8901cd845374913eec65d52f7dec986, 0x6778057555d026da74de29351b744e7dbfbe0b0611d42366e521f1cf365744c5, 0xa4ac3f026ddb8ddce3be98b85718db5bbd2e6216d8fc96ca731182cc96f19f61, 0xd289b5a5caa2d14d06f62b6e38b0a14d3d5475b7ecf356ccf3e2b7a9ea75c828
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
