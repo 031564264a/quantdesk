@@ -1,7 +1,7 @@
-# fraxtal 0x581a9a1125846a0b302bab91a517dd24e14691fc（scout: u_scout_tx_earners、2026-12-22 01:45 JST 更新）
+# fraxtal 0x581a9a1125846a0b302bab91a517dd24e14691fc（scout: u_scout_tx_earners、2026-12-22 02:00 JST 更新）
 
 - 手口：selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x0ac011eb02a44d3fd7ad2e837a9f5a330913af13）
-- 直近24時間：70 回、推定利益 1889.95 ドル、平均ガス代 0.0018 ドル
+- 直近24時間：79 回、推定利益 2002.04 ドル、平均ガス代 0.0018 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x72ddac44ca57eb57bcf571771bceddd820813ffc5f73b7714ad2a1b360f1d51f, 0x0a15c95c4b023d9eca5e5b24c9875f3f88220d74a3f66323a34e98a8af04abbd, 0x11f5d42ec8881ab2b7e9b761befd192f553269ade77cb8bfebde02f5fe838ed3, 0xcd66c30fbd538ffc9bfc1c8f4918621816c07ff86977533e13979fac7a9bd3b8, 0x0762b9992a33936b5dbdf51c03de4f4b98e305532a1930d33512f91521fc13cb
+- 証拠の取引：0xcee2f6feccfa3d04945590bfc8ffa06b92a6e3f39c736a1bfc773c3ae52ecf7d, 0x3093b991c244f34a423fa57527fccc763adc9853dd55c85ef26df75195f5db94, 0x4f91ef5c2c95aedd4566f761e9ddc92e5508ebea30d0c82bfdc798f581c0733d, 0x3c73b433575567e4474fffd807676eb0a362881b836ec9ca034ead600f04dd0d, 0xd0b07ce54fd85bc04e6ce6ac6baadfadf8fcf9fd5ffba88e995f265da6f01555
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
