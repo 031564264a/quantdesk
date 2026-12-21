@@ -1,0 +1,28 @@
+name: cx_base_morpho_profit_audit
+mode: paper
+template: bot-tx-forensics
+role: scout
+chain: base
+market: morpho_base
+interval_sec: 900
+labels:
+  type: 清算
+  continuity: 常にある
+  counterpart: active
+  competition: いる
+  capital: フラッシュ
+evidence:
+  source: u_liq_missed
+  methodology: notes/sources/nomipoyo.md
+  market: morpho_base
+  protocol: '0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb'
+  event: Liquidate
+  function: liquidate
+  liquidators:
+    - '0xd3461e7e5a4daf31ec3766624751c6f1ca91455e'
+    - '0xede45ed5091c6a41b3623083149bf7eb00038990'
+  counts_24h: [4, 3]
+  market_count_24h: 15
+  market_net_usd_24h_reported: 18317083.83
+capital_status: unverified
+execution_enabled: false
