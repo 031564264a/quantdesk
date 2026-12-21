@@ -1,5 +1,5 @@
 {
- "updated": 1797884132,
+ "updated": 1797885032,
  "cards": [
   {
    "id": "liq_aave_fork:aave_ethereum",
@@ -1381,181 +1381,6 @@
    "live_allowed": true
   },
   {
-   "id": "liq_aave_fork:aave_scroll",
-   "template": "liq_aave_fork",
-   "status": "covered",
-   "chain": "scroll",
-   "market": "aave_scroll",
-   "pool": "0x11fCfe756c05AD438e312a7fd934381537D3cFfe",
-   "wnative": "0x5300000000000000000000000000000000000004",
-   "count_24h": 1,
-   "net_pos_usd": 9.65,
-   "n_liquidators": 1,
-   "slow_share": 0.0,
-   "liquidators": [
-    "0xf83f757961d852bd4fe644729c1a0ac51ad3578a"
-   ],
-   "evidence": [
-    {
-     "tx": "0x4d0a31cb2dd62aaf6fcb3459e1b0a3dee1dee8f42e3046e2a1329f9cf08c3c01",
-     "block": 36985724,
-     "liquidator": "0xf83f757961d852bd4fe644729c1a0ac51ad3578a",
-     "sender": "0xb5f4aff328417b4a04f2094ae1a47ccdffaac7d5",
-     "user": "0x12c71dc50a65f95cfefe427d845c5352b0353b26",
-     "coll": "0x5300000000000000000000000000000000000004",
-     "debt": "0x01f0a31698c4d065659b9bdc21b3610292a1c506",
-     "debt_amt": "625780031955259007",
-     "net_usd": 9.6546,
-     "bucket": "same_block",
-     "market_id": null,
-     "c_coll": null,
-     "route": {
-      "contract": "0xf83f757961d852bd4fe644729c1a0ac51ad3578a",
-      "flash": [
-       {
-        "by": "aave_v3",
-        "lender": "0x11fcfe756c05ad438e312a7fd934381537d3cffe"
-       }
-      ],
-      "swaps": [
-       {
-        "pool": "0x367bbbe66dfc714899759fe53f864932c96ad0cc",
-        "kind": "v2",
-        "in": "0x5300000000000000000000000000000000000004",
-        "in_amt": "700110911936034944",
-        "out": "0x01f0a31698c4d065659b9bdc21b3610292a1c506",
-        "out_amt": "633536071789212950"
-       }
-      ],
-      "kept": {
-       "0x01f0a31698c4d065659b9bdc21b3610292a1c506": "7123252900752743",
-       "0x5300000000000000000000000000000000000004": "1403069681173177"
-      },
-      "selector": "0x1b99b7a6"
-     },
-     "self_funded": false,
-     "kept_usd": 14.479,
-     "unrealized": false
-    }
-   ],
-   "attempts": null,
-   "routes": {
-    "0xf83f757961d852bd4fe644729c1a0ac51ad3578a": {
-     "n": 1,
-     "contract": "0xf83f757961d852bd4fe644729c1a0ac51ad3578a",
-     "selector": "0x1b99b7a6",
-     "flash": {
-      "aave_v3": 1
-     },
-     "pools": {
-      "v2:0x367bbbe66dfc714899759fe53f864932c96ad0cc": 1
-     },
-     "examples": [
-      {
-       "tx": "0x4d0a31cb2dd62aaf6fcb3459e1b0a3dee1dee8f42e3046e2a1329f9cf08c3c01",
-       "net_usd": 9.6546,
-       "contract": "0xf83f757961d852bd4fe644729c1a0ac51ad3578a",
-       "flash": [
-        {
-         "by": "aave_v3",
-         "lender": "0x11fcfe756c05ad438e312a7fd934381537d3cffe"
-        }
-       ],
-       "swaps": [
-        {
-         "pool": "0x367bbbe66dfc714899759fe53f864932c96ad0cc",
-         "kind": "v2",
-         "in": "0x5300000000000000000000000000000000000004",
-         "in_amt": "700110911936034944",
-         "out": "0x01f0a31698c4d065659b9bdc21b3610292a1c506",
-         "out_amt": "633536071789212950"
-        }
-       ],
-       "kept": {
-        "0x01f0a31698c4d065659b9bdc21b3610292a1c506": "7123252900752743",
-        "0x5300000000000000000000000000000000000004": "1403069681173177"
-       },
-       "selector": "0x1b99b7a6"
-      }
-     ]
-    }
-   },
-   "live_allowed": true
-  },
-  {
-   "id": "liq_aave_fork:hyperlend_hyperevm",
-   "template": "liq_aave_fork",
-   "status": "ready",
-   "chain": "hyperevm",
-   "market": "hyperlend_hyperevm",
-   "pool": "0x00A89d7a5A02160f20150EbEA7a2b5E4879A1A8b",
-   "wnative": "0x5555555555555555555555555555555555555555",
-   "count_24h": 1,
-   "net_pos_usd": 0.0,
-   "n_liquidators": 1,
-   "slow_share": 0.0,
-   "liquidators": [
-    "0x86885a82046122aa8a7c43f579c3d64d559ee9a3"
-   ],
-   "evidence": [],
-   "attempts": {
-    "skip": 0,
-    "rejected": 0,
-    "pushed": 0,
-    "last": "HTTP 401"
-   },
-   "routes": {
-    "0x86885a82046122aa8a7c43f579c3d64d559ee9a3": {
-     "n": 1,
-     "contract": "0x86885a82046122aa8a7c43f579c3d64d559ee9a3",
-     "selector": "0x42313c45",
-     "flash": {
-      "morpho": 1
-     },
-     "pools": {
-      "v3:0x09de938d3e788af06fd6d0819db9226150d4a0f3": 1,
-      "v3:0xd0007c50674ec05f55c0f683da47b335d6b6aa4b": 1
-     },
-     "examples": [
-      {
-       "tx": "0x7b3044fc350e0b73805a123f2b2aee9cc79c694bda4bd8f8f37676d221250f0f",
-       "net_usd": -0.0138,
-       "contract": "0x86885a82046122aa8a7c43f579c3d64d559ee9a3",
-       "flash": [
-        {
-         "by": "morpho",
-         "lender": "0x68e37de8d93d3496ae143f2e900490f6280c57cd"
-        }
-       ],
-       "swaps": [
-        {
-         "pool": "0x09de938d3e788af06fd6d0819db9226150d4a0f3",
-         "kind": "v3",
-         "in": "0xfd739d4e423301ce9385c1fb8850539d657c296d",
-         "in_amt": "749460080508593",
-         "out": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
-         "out_amt": "52117"
-        },
-        {
-         "pool": "0xd0007c50674ec05f55c0f683da47b335d6b6aa4b",
-         "kind": "v3",
-         "in": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
-         "in_amt": "52117",
-         "out": "0xb50a96253abdf803d85efcdce07ad8becbc52bd5",
-         "out_amt": "51907"
-        }
-       ],
-       "kept": {
-        "0xb50a96253abdf803d85efcdce07ad8becbc52bd5": "29715"
-       },
-       "selector": "0x42313c45"
-      }
-     ]
-    }
-   },
-   "live_allowed": true
-  },
-  {
    "id": "liq_aave_fork:aave_base",
    "template": "liq_aave_fork",
    "status": "covered",
@@ -2179,10 +2004,22 @@
    "note": "notes/earners/2026-12-17-gnosis-0x10497611.md"
   },
   {
+   "id": "earner:base-0x7882ee89.md",
+   "template": null,
+   "status": "needs_template",
+   "note": "notes/earners/base-0x7882ee89.md"
+  },
+  {
    "id": "earner:base-0xb28ffbd2.md",
    "template": null,
    "status": "needs_template",
    "note": "notes/earners/base-0xb28ffbd2.md"
+  },
+  {
+   "id": "earner:bsc-0x00000000.md",
+   "template": null,
+   "status": "needs_template",
+   "note": "notes/earners/bsc-0x00000000.md"
   },
   {
    "id": "earner:bsc-0x0cc26940.md",
