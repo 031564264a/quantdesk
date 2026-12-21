@@ -1,0 +1,1876 @@
+{
+ "chain": "Hemi",
+ "relay_chain": "hemi",
+ "chain_id": 43111,
+ "id_source": "defillama",
+ "tvl": 702065.1651833861,
+ "round": 1,
+ "list_source": "rankings",
+ "head": 6001300,
+ "blocks": 2000,
+ "protocols_total": 67,
+ "protocols_seen": 60,
+ "finished": false,
+ "updated": 1797882584,
+ "rpc": {
+  "calls": 724,
+  "errors": 5
+ },
+ "protocols": [
+  {
+   "rank": 1,
+   "row_id": "8430",
+   "slug": "brownfi-clamm",
+   "name": "BrownFi CLAMM",
+   "category": "Dexs",
+   "tvl_chain": 280381.4263499464,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "8430",
+     "slug": "brownfi-clamm",
+     "name": "BrownFi CLAMM",
+     "category": "Dexs",
+     "module": "brownfi-clamm/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 2,
+   "row_id": "parent#sushi",
+   "slug": "sushi",
+   "name": "Sushi",
+   "category": null,
+   "tvl_chain": 266319.2673141425,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "2776",
+     "slug": "sushiswap-v3",
+     "name": "SushiSwap V3",
+     "category": "Dexs",
+     "module": "sushiswap-v3/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 29,
+     "contracts_live": [
+      "0x46b3fdf7b5cde91ac049936bf0bdb12c5d22202e",
+      "0xcdbcd51a5e8728e0af4895ce5771b7d17ff71959"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "119",
+     "slug": "sushiswap",
+     "name": "SushiSwap",
+     "category": "Dexs",
+     "module": "sushiswap/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 19,
+     "contracts_live": [
+      "0x9b3336186a38e1b6c21955d112dbb0343ee061ee",
+      "0x33d91116e0370970444b0281ab117e161febfcdd"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "5061",
+     "slug": "sushiswap-agg",
+     "name": "SushiSwap Agg",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 3,
+   "row_id": "4831",
+   "slug": "stargate-v2",
+   "name": "Stargate V2",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 79435.66253710502,
+   "reason": "no_candidate",
+   "parts": [
+    {
+     "id": "4831",
+     "slug": "stargate-v2",
+     "name": "Stargate V2",
+     "category": "Cross Chain Bridge",
+     "module": "stargatefinance-v2/index.js",
+     "reason": "no_candidate",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x45f1a95a4d3f3836523f5c83673c797f4d4d263b",
+      "0xe9aba835f813ca05e50a6c0ce65d0d74390f7de7",
+      "0xb1eead6959cb5bb9b20417d6689922523b2b86c3",
+      "0x8731d54e9d02c286767d56ac03e8037c07e01e98",
+      "0xa272ffe20cffe769cdfc4b63088dcd2c82a2d8f9"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "0x10c5f2b0": 3,
+      "0x85496b76": 3,
+      "0xce105e15": 4,
+      "0xefed6d35": 1
+     },
+     "txs_read": 11,
+     "senders": [
+      {
+       "from": "0xe93685f3bba03016f02bd1828badd6195988d950",
+       "txs": 4,
+       "gas_wei": 418154119008,
+       "to": {
+        "0x4208d6e27538189bb48e603d6123a94b8abe0a0b": 4
+       },
+       "selectors": {
+        "0xcfc32570": 4
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0xe37f7c80ced04c4f243c0fd04a5510d663cb88b5",
+       "txs": 4,
+       "gas_wei": 1591545238108,
+       "to": {
+        "0x45a01e4e04f14f7a4a6702c74187c5f6222033cd": 4
+       },
+       "selectors": {
+        "0x70485155": 4
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0x6394193c6122827ce070f534257d0101dac2e7e1",
+       "txs": 2,
+       "gas_wei": 664761600000000,
+       "to": {
+        "0x026f252016a7c47cdef1f05a3fc9e20c92a49c37": 2
+       },
+       "selectors": {
+        "0xa6010a66": 2
+       },
+       "tokens_net": {
+        "0x99e3de3817f6081b2568208337ef83295b7f591d": "-1000000000000000000000000"
+       }
+      },
+      {
+       "from": "0x537261ca6f5a0dd7a3bec0e5135f93908102a2e9",
+       "txs": 1,
+       "gas_wei": 138262537280,
+       "to": {
+        "0x026f252016a7c47cdef1f05a3fc9e20c92a49c37": 1
+       },
+       "selectors": {
+        "0x14d53077": 1
+       },
+       "tokens_net": {
+        "0xad11a8beb98bbf61dbb1aa0f6d6f2ecd87b35afa": "-10000000"
+       }
+      }
+     ],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 4,
+   "row_id": "2198",
+   "slug": "uniswap-v3",
+   "name": "Uniswap V3",
+   "category": "Dexs",
+   "tvl_chain": 36186.962727896,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "2198",
+     "slug": "uniswap-v3",
+     "name": "Uniswap V3",
+     "category": "Dexs",
+     "module": "uniswap/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x0d922fb1bc191f64970ac40376643808b4b74df9",
+      "0xcb2436774c3e191c85056d248ef4260ce5f27a9d"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 5,
+   "row_id": "5889",
+   "slug": "hemi-staking",
+   "name": "Hemi Staking",
+   "category": "Farm",
+   "tvl_chain": 30744.87568011401,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5889",
+     "slug": "hemi-staking",
+     "name": "Hemi Staking",
+     "category": "Farm",
+     "module": "hemi-staking/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 6,
+   "row_id": "1883",
+   "slug": "iziswap",
+   "name": "iZiSwap",
+   "category": "Dexs",
+   "tvl_chain": 18862.405981863994,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "1883",
+     "slug": "iziswap",
+     "name": "iZiSwap",
+     "category": "Dexs",
+     "module": "izumi-iziswap/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 29,
+     "contracts_live": [
+      "0x33531bdbfe34fa6fd5963d0423f7699775aacaaf",
+      "0x19b683a2f45012318d9b2ae1280d68d3ec54d663",
+      "0x2db0afd0045f3518c77ec6591a542e326befd3d7",
+      "0x469a5066578e22a1222cc78b2ccaca602db6bb4a",
+      "0xfe1c507be86f977b61d12d1da3c95d0deeb1b86a",
+      "0x98a3a18583138474aedd2ceec034cba1fa783613",
+      "0xe9635693b7606f1914c0cd698065ec84267a62a1"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 7,
+   "row_id": "1108",
+   "slug": "gearbox",
+   "name": "Gearbox",
+   "category": "Lending",
+   "tvl_chain": 17809.92227421786,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "1108",
+     "slug": "gearbox",
+     "name": "Gearbox",
+     "category": "Lending",
+     "module": "gearbox/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 13,
+     "contracts_live": [
+      "0x81cb9ea2d59414ab13ec0567efb09767ddbe897a"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 8,
+   "row_id": "6834",
+   "slug": "invariant-group",
+   "name": "Invariant Group",
+   "category": "Risk Curators",
+   "tvl_chain": 17766.33067102812,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6834",
+     "slug": "invariant-group",
+     "name": "Invariant Group",
+     "category": "Risk Curators",
+     "module": "invariant-group/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 9,
+   "row_id": "parent#vfat",
+   "slug": "vfat",
+   "name": "vfat",
+   "category": null,
+   "tvl_chain": 17684.468744409718,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "4602",
+     "slug": "vfat.io",
+     "name": "vfat.io",
+     "category": "Yield Aggregator",
+     "module": "vfat/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "8805",
+     "slug": "vfat-swap",
+     "name": "vfat Swap",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 10,
+   "row_id": "4725",
+   "slug": "spectra-v2",
+   "name": "Spectra V2",
+   "category": "Yield",
+   "tvl_chain": 11787.251884310466,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4725",
+     "slug": "spectra-v2",
+     "name": "Spectra V2",
+     "category": "Yield",
+     "module": "spectra/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 15,
+     "contracts_live": [
+      "0xae4d5d5199265512b2a77ad675107735b891abc8",
+      "0x51100574e1cf11ee9fcc96d70ed146250b0fdb60",
+      "0x9055ebe4e01040c0c4a6d9bb84a13188981c62d4",
+      "0x3945ce79f528906c232c6834d00c8f6a218b8bf5",
+      "0x100f22121d8c86367b14ba67968dca8001c9fa79",
+      "0x2c06c9d02a3455f1b22b9365eb76bf558db1b947",
+      "0x64fcc3a02eeeba05ef701b7eed066c6ebd5d4e51",
+      "0x6a89228055c7c28430692e342f149f37462b478b"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 11,
+   "row_id": "parent#bitfi",
+   "slug": "bitfi",
+   "name": "BitFi",
+   "category": null,
+   "tvl_chain": 7172.399614291916,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "5785",
+     "slug": "bitfi-basis",
+     "name": "BitFi Basis",
+     "category": "Basis Trading",
+     "module": "bitfi-cedefi/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 2,
+     "contracts_live": [],
+     "shared_skipped": 1,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "4917",
+     "slug": "bitfi-btc",
+     "name": "BitFi BTC",
+     "category": "Anchor BTC",
+     "module": "bitfi/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 1,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 12,
+   "row_id": "5547",
+   "slug": "lagoon",
+   "name": "Lagoon",
+   "category": "Onchain Capital Allocator",
+   "tvl_chain": 4349.2629831777285,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "5547",
+     "slug": "lagoon",
+     "name": "Lagoon",
+     "category": "Onchain Capital Allocator",
+     "module": "lagoon/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0xc094c224ce0406bc338e00837b96ad2e265f7287",
+      "0x6fc0f2320483fa03fbfdf626ddbae2cc4b112b51",
+      "0x245d1c095a0ffa6f1af0f7df81818defc9cfc69d",
+      "0x8d6f5479b14348186fae9bc7e636e947c260f9b1",
+      "0xb457e9c025a8af99e32b03668e34f80d20a71d2c",
+      "0xfa032de1214fd89b465c306bf46f778318bde357"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 13,
+   "row_id": "4411",
+   "slug": "river-omni-cdp",
+   "name": "River Omni-CDP",
+   "category": "CeDeFi",
+   "tvl_chain": 3517.837212718819,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4411",
+     "slug": "river-omni-cdp",
+     "name": "River Omni-CDP",
+     "category": "CeDeFi",
+     "module": "satoshi-protocol/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0xccfd19e331ffce8506718ec3dddddf9f23029825"
+     ],
+     "shared_skipped": 1,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 14,
+   "row_id": "3243",
+   "slug": "zerolend-lending",
+   "name": "ZeroLend Lending",
+   "category": "Lending",
+   "tvl_chain": 2399.0915560970693,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3243",
+     "slug": "zerolend-lending",
+     "name": "ZeroLend Lending",
+     "category": "Lending",
+     "module": "zerolend/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 15,
+   "row_id": "146",
+   "slug": "dodo-amm",
+   "name": "DODO AMM",
+   "category": "Dexs",
+   "tvl_chain": 1157.9582990486535,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "146",
+     "slug": "dodo-amm",
+     "name": "DODO AMM",
+     "category": "Dexs",
+     "module": "dodo/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 40,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 16,
+   "row_id": "5733",
+   "slug": "solera",
+   "name": "Solera",
+   "category": "Lending",
+   "tvl_chain": 993.2796784010784,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "5733",
+     "slug": "solera",
+     "name": "Solera",
+     "category": "Lending",
+     "module": "solera/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 6,
+     "contracts_live": [
+      "0x05c2e246156d37b39a825a25dd08d5589e3fd883",
+      "0xa7db73f80a173c31a1241bf97f4452a07e443c6c"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 17,
+   "row_id": "6244",
+   "slug": "bima-cdp",
+   "name": "BIMA CDP",
+   "category": "CDP",
+   "tvl_chain": 777.6297247139107,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "6244",
+     "slug": "bima-cdp",
+     "name": "BIMA CDP",
+     "category": "CDP",
+     "module": "bima-labs-cdp/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 6,
+     "contracts_live": [
+      "0xc5790164d3ccb6533b241eee3fd7f56862759376",
+      "0x76de9b5df6dcaa70f88e4e0949e17367c4129dbf"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 18,
+   "row_id": "9354",
+   "slug": "bnq",
+   "name": "BNQ",
+   "category": "Lending",
+   "tvl_chain": 554.681742877706,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "9354",
+     "slug": "bnq",
+     "name": "BNQ",
+     "category": "Lending",
+     "module": "bnq/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 19,
+   "row_id": "6199",
+   "slug": "clearstar",
+   "name": "Clearstar",
+   "category": "Risk Curators",
+   "tvl_chain": 550.0578545292899,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6199",
+     "slug": "clearstar",
+     "name": "Clearstar",
+     "category": "Risk Curators",
+     "module": "clearstar/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 20,
+   "row_id": "6293",
+   "slug": "perpstreet",
+   "name": "Perpstreet",
+   "category": "Derivatives",
+   "tvl_chain": 519.7350973130532,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6293",
+     "slug": "perpstreet",
+     "name": "Perpstreet",
+     "category": "Derivatives",
+     "module": "perpstreet/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 21,
+   "row_id": "5263",
+   "slug": "zenolend",
+   "name": "ZenoLend",
+   "category": "Lending",
+   "tvl_chain": 300.4777588525094,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5263",
+     "slug": "zenolend",
+     "name": "ZenoLend",
+     "category": "Lending",
+     "module": "zenolend/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 22,
+   "row_id": "3814",
+   "slug": "sumer.money",
+   "name": "Sumer.money",
+   "category": "Lending",
+   "tvl_chain": 75.64951843677215,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3814",
+     "slug": "sumer.money",
+     "name": "Sumer.money",
+     "category": "Lending",
+     "module": "sumer/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 23,
+   "row_id": "4658",
+   "slug": "lendos",
+   "name": "lendOS",
+   "category": "Lending",
+   "tvl_chain": 66.36111194814325,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "4658",
+     "slug": "lendos",
+     "name": "lendOS",
+     "category": "Lending",
+     "module": "lendOS/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 24,
+   "row_id": "4019",
+   "slug": "ajna-v2",
+   "name": "Ajna V2",
+   "category": "Lending",
+   "tvl_chain": 49.1800481118881,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4019",
+     "slug": "ajna-v2",
+     "name": "Ajna V2",
+     "category": "Lending",
+     "module": "ajna-v2/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 27,
+     "contracts_live": [
+      "0xe47b3d287fc485a75146a59d459ec8cd0f8e5021",
+      "0x3e0126d3b10596b7e13e42e34b7cbd0e9735e4c0"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 25,
+   "row_id": "6959",
+   "slug": "lucky-peaches",
+   "name": "Lucky Peaches",
+   "category": "Lending",
+   "tvl_chain": 47.137844914140956,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6959",
+     "slug": "lucky-peaches",
+     "name": "Lucky Peaches",
+     "category": "Lending",
+     "module": "luckypeaches/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 26,
+   "row_id": "5924",
+   "slug": "atlas-exchange",
+   "name": "Atlas Exchange",
+   "category": "Dexs",
+   "tvl_chain": 43.68568048419533,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5924",
+     "slug": "atlas-exchange",
+     "name": "Atlas Exchange",
+     "category": "Dexs",
+     "module": "atlas-exchange/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 27,
+   "row_id": "874",
+   "slug": "ichi",
+   "name": "ICHI",
+   "category": "Liquidity Manager",
+   "tvl_chain": 36.74938851359573,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "874",
+     "slug": "ichi",
+     "name": "ICHI",
+     "category": "Liquidity Manager",
+     "module": "ichifarm/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x8d05f6870106707baecfcf5c0570db7a583eb92a"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 28,
+   "row_id": "5725",
+   "slug": "passdex",
+   "name": "PassDEX",
+   "category": "Dexs",
+   "tvl_chain": 34.27398098204782,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5725",
+     "slug": "passdex",
+     "name": "PassDEX",
+     "category": "Dexs",
+     "module": "passdex/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 29,
+   "row_id": "355",
+   "slug": "gamma",
+   "name": "Gamma",
+   "category": "Liquidity Manager",
+   "tvl_chain": 28.549398462528533,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "355",
+     "slug": "gamma",
+     "name": "Gamma",
+     "category": "Liquidity Manager",
+     "module": "visor/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 40,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 30,
+   "row_id": "4696",
+   "slug": "pell-network",
+   "name": "Pell Network",
+   "category": "Restaking",
+   "tvl_chain": 15.332753826296102,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4696",
+     "slug": "pell-network",
+     "name": "Pell Network",
+     "category": "Restaking",
+     "module": "pell/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 9,
+     "contracts_live": [
+      "0xf05a5afc180dbb10a3e1dd29235a6151e6088cc8",
+      "0x92d374dd17f8416c8129f5efa81f28e0926a60b7",
+      "0x2dfc08f4fad29761adf4cd9f1918296dc6f305c4",
+      "0x6f0afade16bfd2e7f5515634f2d0e3cd03c845ef"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 31,
+   "row_id": "6547",
+   "slug": "mjolnir-exchange",
+   "name": "Mjolnir Exchange",
+   "category": "Derivatives",
+   "tvl_chain": 4.305000555025954,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6547",
+     "slug": "mjolnir-exchange",
+     "name": "Mjolnir Exchange",
+     "category": "Derivatives",
+     "module": "mjolnir-exchange/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 32,
+   "row_id": "7954",
+   "slug": "gami-labs",
+   "name": "Gami Labs",
+   "category": "Risk Curators",
+   "tvl_chain": 2.999084965470759,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "7954",
+     "slug": "gami-labs",
+     "name": "Gami Labs",
+     "category": "Risk Curators",
+     "module": "gami-labs/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 33,
+   "row_id": "1791",
+   "slug": "vaultcraft",
+   "name": "VaultCraft",
+   "category": "Yield",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "1791",
+     "slug": "vaultcraft",
+     "name": "VaultCraft",
+     "category": "Yield",
+     "module": "popcorn/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 14,
+     "contracts_live": [
+      "0x748973d83d499019840880f61b32f1f83b46f1a5",
+      "0x0b8e088a35879f30a4d63f686b10adad9cb3dbe1"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 34,
+   "row_id": "3043",
+   "slug": "steer-protocol",
+   "name": "Steer Protocol",
+   "category": "Liquidity Manager",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "3043",
+     "slug": "steer-protocol",
+     "name": "Steer Protocol",
+     "category": "Liquidity Manager",
+     "module": "steer/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 14,
+     "contracts_live": [
+      "0xd5532a58e4abb6485ff4e7bcf5bed278e32a516e",
+      "0x806c2240793b3738000fcb62c66bf462764b903f",
+      "0x37cff062d52dd6e9e39df619ccd30c037a36bb83",
+      "0x1afd31627170607657224ed4ae701470209c4b2e",
+      "0xdca3251ebe8f85458e8d95813bcb816460e4bef1",
+      "0xe240b9a2936f6fb8860219bc059349e50f03492e",
+      "0xab36d30c1a1c683037bd7aac67f29b2e3ecc6576",
+      "0x7daa68204232a78dbf1dd853a4018330ee934a39"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 35,
+   "row_id": "3250",
+   "slug": "layerbank",
+   "name": "LayerBank",
+   "category": "Lending",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "3250",
+     "slug": "layerbank",
+     "name": "LayerBank",
+     "category": "Lending",
+     "module": "lineabank/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 21,
+     "contracts_live": [
+      "0x16b3a05f1adaca8f028aad7c5b0475cc512a0619",
+      "0x8d45801736f3504befa35abef8bc7a1c4d610651"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 36,
+   "row_id": "4025",
+   "slug": "morpho-blue",
+   "name": "Morpho Blue",
+   "category": "Lending",
+   "tvl_chain": 0,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "4025",
+     "slug": "morpho-blue",
+     "name": "Morpho Blue",
+     "category": "Lending",
+     "module": "morpho-blue/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 40,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 37,
+   "row_id": "4536",
+   "slug": "meson",
+   "name": "Meson",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4536",
+     "slug": "meson",
+     "name": "Meson",
+     "category": "Cross Chain Bridge",
+     "module": "meson/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 10,
+     "contracts_live": [
+      "0x25ab3efd52e6470681ce037cd546dc60726948d3"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 38,
+   "row_id": "5295",
+   "slug": "bedrock-unibtc",
+   "name": "Bedrock uniBTC",
+   "category": "Anchor BTC",
+   "tvl_chain": 0,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "5295",
+     "slug": "bedrock-unibtc",
+     "name": "Bedrock uniBTC",
+     "category": "Anchor BTC",
+     "module": "bedrock/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 39,
+   "row_id": "6453",
+   "slug": "thedeep",
+   "name": "TheDeep",
+   "category": "Liquidity Manager",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "6453",
+     "slug": "thedeep",
+     "name": "TheDeep",
+     "category": "Liquidity Manager",
+     "module": "thedeep/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 22,
+     "contracts_live": [
+      "0x53511764de94cda43cbbadffcca3f29d2efab0f8",
+      "0x8d05f6870106707baecfcf5c0570db7a583eb92a",
+      "0x9176b8eb7fdff309be258f2f2edb32a8b79f19b5",
+      "0x5541bcd3d163326cf12267d1cf6207dbde788348"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 40,
+   "row_id": "parent#desyn-protocol",
+   "slug": "desyn-protocol",
+   "name": "DeSyn Protocol",
+   "category": null,
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "3947",
+     "slug": "desyn-safe",
+     "name": "DeSyn Safe",
+     "category": "Farm",
+     "module": "desyn-farm/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 34,
+     "contracts_live": [
+      "0xfee4ca2c37455c3899ba71a0d6f6bc2b09b4c5f7",
+      "0xdc1929b6a003667fa729e70f980e99464cb044f4",
+      "0xae4edb90324c56d893d13140d1f65e3db156d3bf"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "4832",
+     "slug": "desyn-liquid-strategy",
+     "name": "DeSyn Liquid Strategy",
+     "category": "Yield Aggregator",
+     "module": "desyn-yieldAggregator/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "4889",
+     "slug": "desyn-basis-trading",
+     "name": "DeSyn Basis Trading",
+     "category": "Basis Trading",
+     "module": "desyn-basisTrading/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 41,
+   "row_id": "1282",
+   "slug": "rubic",
+   "name": "Rubic",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "1282",
+     "slug": "rubic",
+     "name": "Rubic",
+     "category": "DEX Aggregator",
+     "module": "rubic/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 42,
+   "row_id": "2839",
+   "slug": "interport-finance",
+   "name": "Interport Finance",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "2839",
+     "slug": "interport-finance",
+     "name": "Interport Finance",
+     "category": "Cross Chain Bridge",
+     "module": "interport-finance/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 43,
+   "row_id": "2977",
+   "slug": "merkl",
+   "name": "Merkl",
+   "category": "Yield",
+   "tvl_chain": 0,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "2977",
+     "slug": "merkl",
+     "name": "Merkl",
+     "category": "Yield",
+     "module": "merkl/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 44,
+   "row_id": "2982",
+   "slug": "satori-perp",
+   "name": "Satori Perp",
+   "category": "Derivatives",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "2982",
+     "slug": "satori-perp",
+     "name": "Satori Perp",
+     "category": "Derivatives",
+     "module": "satori/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 45,
+   "row_id": "3041",
+   "slug": "houdini-swap",
+   "name": "Houdini Swap",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3041",
+     "slug": "houdini-swap",
+     "name": "Houdini Swap",
+     "category": "DEX Aggregator",
+     "module": "houdiniswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 46,
+   "row_id": "4691",
+   "slug": "eisen-finance",
+   "name": "EISEN Finance",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "4691",
+     "slug": "eisen-finance",
+     "name": "EISEN Finance",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 47,
+   "row_id": "4867",
+   "slug": "layerzero-v2",
+   "name": "LayerZero V2",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "4867",
+     "slug": "layerzero-v2",
+     "name": "LayerZero V2",
+     "category": "Bridge",
+     "module": "layer-zero/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 12,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 48,
+   "row_id": "4920",
+   "slug": "zns-connect",
+   "name": "ZNS Connect",
+   "category": "Domains",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "4920",
+     "slug": "zns-connect",
+     "name": "ZNS Connect",
+     "category": "Domains",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 49,
+   "row_id": "5740",
+   "slug": "1delta",
+   "name": "1delta",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "5740",
+     "slug": "1delta",
+     "name": "1delta",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 50,
+   "row_id": "5929",
+   "slug": "getheminames",
+   "name": "getHemiNames",
+   "category": "Domains",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "5929",
+     "slug": "getheminames",
+     "name": "getHemiNames",
+     "category": "Domains",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 51,
+   "row_id": "6254",
+   "slug": "mint-park",
+   "name": "Mint Park",
+   "category": "NFT Marketplace",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6254",
+     "slug": "mint-park",
+     "name": "Mint Park",
+     "category": "NFT Marketplace",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 52,
+   "row_id": "6435",
+   "slug": "dzap",
+   "name": "DZap",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6435",
+     "slug": "dzap",
+     "name": "DZap",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 53,
+   "row_id": "6520",
+   "slug": "orbiter-finance",
+   "name": "Orbiter Finance",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6520",
+     "slug": "orbiter-finance",
+     "name": "Orbiter Finance",
+     "category": "Bridge",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 54,
+   "row_id": "6552",
+   "slug": "nordstern.finance",
+   "name": "Nordstern.Finance",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6552",
+     "slug": "nordstern.finance",
+     "name": "Nordstern.Finance",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 55,
+   "row_id": "6792",
+   "slug": "ploutos-money",
+   "name": "Ploutos Money",
+   "category": "Lending",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6792",
+     "slug": "ploutos-money",
+     "name": "Ploutos Money",
+     "category": "Lending",
+     "module": "ploutos/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 56,
+   "row_id": "7063",
+   "slug": "novaswap-crosschain",
+   "name": "Novaswap Crosschain",
+   "category": "Bridge Aggregators",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "7063",
+     "slug": "novaswap-crosschain",
+     "name": "Novaswap Crosschain",
+     "category": "Bridge Aggregators",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 57,
+   "row_id": "7187",
+   "slug": "omnihub",
+   "name": "OmniHub",
+   "category": "NFT Marketplace",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "7187",
+     "slug": "omnihub",
+     "name": "OmniHub",
+     "category": "NFT Marketplace",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 58,
+   "row_id": "7483",
+   "slug": "pyth-core",
+   "name": "Pyth Core",
+   "category": "Oracle",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "7483",
+     "slug": "pyth-core",
+     "name": "Pyth Core",
+     "category": "Oracle",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 59,
+   "row_id": "7973",
+   "slug": "ccip",
+   "name": "CCIP",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "7973",
+     "slug": "ccip",
+     "name": "CCIP",
+     "category": "Bridge",
+     "module": "ccip/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 20,
+     "contracts_live": [
+      "0xb79791184973589c38e114d43eb8e4588c283a18"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 60,
+   "row_id": "8025",
+   "slug": "gas.zip",
+   "name": "Gas.zip",
+   "category": "Bridge Aggregators",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "8025",
+     "slug": "gas.zip",
+     "name": "Gas.zip",
+     "category": "Bridge Aggregators",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  }
+ ]
+}
