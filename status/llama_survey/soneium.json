@@ -1,0 +1,2155 @@
+{
+ "chain": "Soneium",
+ "relay_chain": "soneium",
+ "chain_id": 1868,
+ "id_source": "defillama",
+ "tvl": 9246185.427904636,
+ "round": 1,
+ "list_source": "rankings",
+ "head": 32344982,
+ "blocks": 2000,
+ "protocols_total": 73,
+ "protocols_seen": 60,
+ "finished": false,
+ "updated": 1797824809,
+ "rpc": {
+  "calls": 514,
+  "errors": 2
+ },
+ "protocols": [
+  {
+   "rank": 1,
+   "row_id": "parent#startale-app",
+   "slug": "startale-app",
+   "name": "Startale App",
+   "category": null,
+   "tvl_chain": 5411028.747978857,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "9190",
+     "slug": "startale-usd",
+     "name": "Startale USD",
+     "category": "Stablecoin Wrapper",
+     "module": "startale-usd/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "8936",
+     "slug": "startale-earn",
+     "name": "Startale Earn",
+     "category": "Yield",
+     "module": "startale-earn/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 2,
+   "row_id": "5690",
+   "slug": "uniswap-v4",
+   "name": "Uniswap V4",
+   "category": "Dexs",
+   "tvl_chain": 2355793.38446865,
+   "reason": "candidates",
+   "parts": [
+    {
+     "id": "5690",
+     "slug": "uniswap-v4",
+     "name": "Uniswap V4",
+     "category": "Dexs",
+     "module": "uniswap-v4/index.js",
+     "reason": "candidates",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x360e68faccca8ca495c1b759fd9eee466db9fb32"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "0x40e9cecb": 65,
+      "0x1b3d7edb": 1
+     },
+     "txs_read": 20,
+     "senders": [
+      {
+       "from": "0xb747a8d880cd93ead455e054e1400347bb6de77c",
+       "txs": 7,
+       "gas_wei": 19353557448967,
+       "to": {
+        "0x7394327f4dbf98b2201578f89568a53a3a6f561e": 7
+       },
+       "selectors": {
+        "0x2f139e4f": 7
+       },
+       "tokens_net": {
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "-335318814"
+       }
+      },
+      {
+       "from": "0xca585e09df67e83106c9bcd839c989ace537bf95",
+       "txs": 5,
+       "gas_wei": 31882379100000,
+       "to": {
+        "0xad2d625aeb40f92d6239e85984aedd3545360a11": 5
+       },
+       "selectors": {
+        "0x26887f26": 5
+       },
+       "tokens_net": {
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "523",
+        "0x4200000000000000000000000000000000000006": "28181273298"
+       }
+      },
+      {
+       "from": "0x9c93024e1dc88d7557075cba3f408c3a8a83e675",
+       "txs": 3,
+       "gas_wei": 17635604800000,
+       "to": {
+        "0x0000000071727de22e5e9d8baf0edac6f37da032": 3
+       },
+       "selectors": {
+        "0x765e827f": 3
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0xc37080c08ecb568938f6c8cd774a3200d07965a0",
+       "txs": 2,
+       "gas_wei": 6626815000000,
+       "to": {
+        "0x661e93cca42afacb172121ef892830ca3b70f08d": 2
+       },
+       "selectors": {
+        "0x3593564c": 2
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0xc23a2bc59b3861114a83ba77377b3a523c27fc52",
+       "txs": 2,
+       "gas_wei": 6729452400000,
+       "to": {
+        "0x661e93cca42afacb172121ef892830ca3b70f08d": 2
+       },
+       "selectors": {
+        "0x3593564c": 2
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0xb6822af5166e6bde748f73324daf352d886f1039",
+       "txs": 1,
+       "gas_wei": 5350341700000,
+       "to": {
+        "0x0000000071727de22e5e9d8baf0edac6f37da032": 1
+       },
+       "selectors": {
+        "0x765e827f": 1
+       },
+       "tokens_net": {}
+      }
+     ],
+     "earner_candidates": [
+      {
+       "from": "0xca585e09df67e83106c9bcd839c989ace537bf95",
+       "txs": 5,
+       "tokens_in": [
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369",
+        "0x4200000000000000000000000000000000000006"
+       ],
+       "to": "0xad2d625aeb40f92d6239e85984aedd3545360a11",
+       "selector": "0x26887f26"
+      }
+     ]
+    }
+   ],
+   "earner_candidates": [
+    {
+     "from": "0xca585e09df67e83106c9bcd839c989ace537bf95",
+     "txs": 5,
+     "tokens_in": [
+      "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369",
+      "0x4200000000000000000000000000000000000006"
+     ],
+     "to": "0xad2d625aeb40f92d6239e85984aedd3545360a11",
+     "selector": "0x26887f26",
+     "part": "uniswap-v4"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "row_id": "9378",
+   "slug": "ipusd",
+   "name": "ipUSD",
+   "category": "Stablecoin Wrapper",
+   "tvl_chain": 905194.4112670657,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "9378",
+     "slug": "ipusd",
+     "name": "ipUSD",
+     "category": "Stablecoin Wrapper",
+     "module": "ipusd/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 4,
+   "row_id": "4831",
+   "slug": "stargate-v2",
+   "name": "Stargate V2",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 477174.3993040137,
+   "reason": "no_candidate",
+   "parts": [
+    {
+     "id": "4831",
+     "slug": "stargate-v2",
+     "name": "Stargate V2",
+     "category": "Cross Chain Bridge",
+     "module": "stargatefinance-v2/index.js",
+     "reason": "no_candidate",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0x45f1a95a4d3f3836523f5c83673c797f4d4d263b",
+      "0x8731d54e9d02c286767d56ac03e8037c07e01e98",
+      "0x9895d81bb462a195b4922ed7de0e3acd007c32cb"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "0x10c5f2b0": 1
+     },
+     "txs_read": 1,
+     "senders": [
+      {
+       "from": "0xe93685f3bba03016f02bd1828badd6195988d950",
+       "txs": 1,
+       "gas_wei": 1239264000000,
+       "to": {
+        "0xae3c661292bb4d0aeee0588b4404778df1799ee6": 1
+       },
+       "selectors": {
+        "0xcfc32570": 1
+       },
+       "tokens_net": {}
+      }
+     ],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 5,
+   "row_id": "5622",
+   "slug": "kyo-finance",
+   "name": "Kyo Finance",
+   "category": "Dexs",
+   "tvl_chain": 305811.8242833043,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "5622",
+     "slug": "kyo-finance",
+     "name": "Kyo Finance",
+     "category": "Dexs",
+     "module": "kyo-fi-v3/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 2,
+     "contracts_live": [
+      "0x137841043180bba8ef52828f9030d1b7fe065f95",
+      "0x81fbb18e1f5a7e9b2640107df8292271470ec7bf"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 6,
+   "row_id": "5627",
+   "slug": "sakefinance",
+   "name": "SakeFinance",
+   "category": "Lending",
+   "tvl_chain": 301187.44895626494,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5627",
+     "slug": "sakefinance",
+     "name": "SakeFinance",
+     "category": "Lending",
+     "module": "sake-finance/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 7,
+   "row_id": "8599",
+   "slug": "privacy-boost",
+   "name": "Privacy Boost",
+   "category": "Privacy",
+   "tvl_chain": 139047.7273628307,
+   "reason": "legal_no_touch",
+   "parts": [
+    {
+     "id": "8599",
+     "slug": "privacy-boost",
+     "name": "Privacy Boost",
+     "category": "Privacy",
+     "module": "privacy-boost/index.js",
+     "reason": "legal_no_touch"
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 8,
+   "row_id": "5628",
+   "slug": "untitledbank",
+   "name": "UntitledBank",
+   "category": "Lending",
+   "tvl_chain": 70434.13493964197,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "5628",
+     "slug": "untitledbank",
+     "name": "UntitledBank",
+     "category": "Lending",
+     "module": "untitledbank/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 1,
+     "contracts_live": [
+      "0x2469362f63e9f593087ebbb5ac395ca607b5842f"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 9,
+   "row_id": "1599",
+   "slug": "aave-v3",
+   "name": "Aave V3",
+   "category": "Lending",
+   "tvl_chain": 53954.486676422996,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "1599",
+     "slug": "aave-v3",
+     "name": "Aave V3",
+     "category": "Lending",
+     "module": "aave-v3/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 33,
+     "contracts_live": [
+      "0x2d97f8fa96886fd923c065f5457f9ddd494e3877",
+      "0x33b7d355613110b4e842f5f7057ccd36fb4cee28",
+      "0xa0208ce8356ad6c5ec6dfb8996c9a6b828212022"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 10,
+   "row_id": "parent#sonefi",
+   "slug": "sonefi",
+   "name": "SoneFi",
+   "category": null,
+   "tvl_chain": 44988.189585339656,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5623",
+     "slug": "sonefi-amm",
+     "name": "SoneFi AMM",
+     "category": "Dexs",
+     "module": "sonefi-xyz/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "5646",
+     "slug": "sonefi-perp",
+     "name": "SoneFi Perp",
+     "category": "Derivatives",
+     "module": "sonefi-perp/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 11,
+   "row_id": "parent#aero-protocol",
+   "slug": "aero",
+   "name": "Aero",
+   "category": "Dexs",
+   "tvl_chain": 44184.07054228797,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4249",
+     "slug": "velodrome-v3",
+     "name": "Velodrome V3",
+     "category": "Dexs",
+     "module": "velodrome-CL/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "3302",
+     "slug": "velodrome-v2",
+     "name": "Velodrome V2",
+     "category": "Dexs",
+     "module": "velodrome-v2/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 2,
+     "contracts_live": [
+      "0x31832f2a97fd20664d76cc421207669b55ce4bc0"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 12,
+   "row_id": "5640",
+   "slug": "sonex",
+   "name": "Sonex",
+   "category": "Dexs",
+   "tvl_chain": 42362.11955171217,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5640",
+     "slug": "sonex",
+     "name": "Sonex",
+     "category": "Dexs",
+     "module": "sonex/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 13,
+   "row_id": "3837",
+   "slug": "dyorswap-amm",
+   "name": "DyorSwap AMM",
+   "category": "Dexs",
+   "tvl_chain": 20407.72520761676,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "3837",
+     "slug": "dyorswap-amm",
+     "name": "DyorSwap AMM",
+     "category": "Dexs",
+     "module": "dyorswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 14,
+   "row_id": "parent#quickswap",
+   "slug": "quickswap",
+   "name": "Quickswap",
+   "category": "Dexs",
+   "tvl_chain": 18580.434682762156,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "6576",
+     "slug": "quickswap-v4",
+     "name": "Quickswap V4",
+     "category": "Dexs",
+     "module": "quickswap-v4/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 6,
+     "contracts_live": [
+      "0x8ff309f68f6caf77a78e9c20d2af7ed4be2d7093"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "2239",
+     "slug": "quickswap-v3",
+     "name": "Quickswap V3",
+     "category": "Dexs",
+     "module": "quickswap-v3/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 15,
+   "row_id": "4025",
+   "slug": "morpho-blue",
+   "name": "Morpho Blue",
+   "category": "Lending",
+   "tvl_chain": 15421.69634943914,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "4025",
+     "slug": "morpho-blue",
+     "name": "Morpho Blue",
+     "category": "Lending",
+     "module": "morpho-blue/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0xe75fc5ea6e74b824954349ca351eb4e671ada53a"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 16,
+   "row_id": "1594",
+   "slug": "symbiosis",
+   "name": "Symbiosis",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 9832.227644649543,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "1594",
+     "slug": "symbiosis",
+     "name": "Symbiosis",
+     "category": "Cross Chain Bridge",
+     "module": "symbiosis-finance/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 40,
+     "contracts_live": [
+      "0xb8f275fbf7a959f4bce59999a2ef122a099e81a8",
+      "0xe75c7e85fe6add07077467064ad15847e6ba9877",
+      "0x292fc50e4eb66c3f6514b9e402dbc25961824d62"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 17,
+   "row_id": "5725",
+   "slug": "passdex",
+   "name": "PassDEX",
+   "category": "Dexs",
+   "tvl_chain": 9528.484298250041,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5725",
+     "slug": "passdex",
+     "name": "PassDEX",
+     "category": "Dexs",
+     "module": "passdex/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 18,
+   "row_id": "5206",
+   "slug": "yay!",
+   "name": "Yay!",
+   "category": "SoFi",
+   "tvl_chain": 5937.214507429511,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5206",
+     "slug": "yay!",
+     "name": "Yay!",
+     "category": "SoFi",
+     "module": "yay-staking/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 19,
+   "row_id": "6574",
+   "slug": "superreturn",
+   "name": "SuperReturn",
+   "category": "Onchain Capital Allocator",
+   "tvl_chain": 5240.149851743253,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "6574",
+     "slug": "superreturn",
+     "name": "SuperReturn",
+     "category": "Onchain Capital Allocator",
+     "module": "superReturn/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 19,
+     "contracts_live": [
+      "0x15f3ee2f609fbae0bc48e3a071d66dd917c682eb",
+      "0x5d7af17b88ad600eab35957cc99eaa30d6330cfd",
+      "0x73a35ca19da0357651296c40805c31585f19f741"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 20,
+   "row_id": "parent#sonus",
+   "slug": "sonus-exchange",
+   "name": "Sonus Exchange",
+   "category": "Dexs",
+   "tvl_chain": 4227.298244421514,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5675",
+     "slug": "sonus-exchange-amm",
+     "name": "Sonus Exchange AMM",
+     "category": "Dexs",
+     "module": "sonusexchange/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "5676",
+     "slug": "sonus-exchange-clmm",
+     "name": "Sonus Exchange CLMM",
+     "category": "Dexs",
+     "module": "sonusexchange-cl/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 21,
+   "row_id": "5242",
+   "slug": "synstation",
+   "name": "SynStation",
+   "category": "Prediction Market",
+   "tvl_chain": 2991.4848959063293,
+   "reason": "legal_no_touch",
+   "parts": [
+    {
+     "id": "5242",
+     "slug": "synstation",
+     "name": "SynStation",
+     "category": "Prediction Market",
+     "module": "synstation/index.js",
+     "reason": "legal_no_touch"
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 22,
+   "row_id": "5737",
+   "slug": "wavex",
+   "name": "waveX",
+   "category": "Derivatives",
+   "tvl_chain": 1460.9735122387917,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "5737",
+     "slug": "wavex",
+     "name": "waveX",
+     "category": "Derivatives",
+     "module": "wavex/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 2,
+     "contracts_live": [
+      "0x580dd7a2cfc523347f15557ad19f736f74d5677c",
+      "0xcac4469f2565f30fa17998a69a32203a44c29d88"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 23,
+   "row_id": "6070",
+   "slug": "copump",
+   "name": "Copump",
+   "category": "Launchpad",
+   "tvl_chain": 1067.9846456592536,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "6070",
+     "slug": "copump",
+     "name": "Copump",
+     "category": "Launchpad",
+     "module": "copump/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 24,
+   "row_id": "parent#vfat",
+   "slug": "vfat",
+   "name": "vfat",
+   "category": null,
+   "tvl_chain": 250.77105177948485,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "4602",
+     "slug": "vfat.io",
+     "name": "vfat.io",
+     "category": "Yield Aggregator",
+     "module": "vfat/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "8805",
+     "slug": "vfat-swap",
+     "name": "vfat Swap",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 25,
+   "row_id": "5263",
+   "slug": "zenolend",
+   "name": "ZenoLend",
+   "category": "Lending",
+   "tvl_chain": 0.7812693460869148,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5263",
+     "slug": "zenolend",
+     "name": "ZenoLend",
+     "category": "Lending",
+     "module": "zenolend/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 26,
+   "row_id": "8406",
+   "slug": "gluehook",
+   "name": "GlueHook",
+   "category": "Liquidity Automation",
+   "tvl_chain": 0.29086204436527996,
+   "reason": "candidates",
+   "parts": [
+    {
+     "id": "8406",
+     "slug": "gluehook",
+     "name": "GlueHook",
+     "category": "Liquidity Automation",
+     "module": "gluehook/index.js",
+     "reason": "candidates",
+     "contracts_tried": 19,
+     "contracts_live": [
+      "0xb216070c3509047ea597e2e626a29cea427a60c8",
+      "0x0f41715dc432692b66a5adf8dcfef6ac407b20c8",
+      "0x03d482cb3ff339c2d29736818d0f72c66dd6a040",
+      "0x360e68faccca8ca495c1b759fd9eee466db9fb32"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "0x40e9cecb": 65,
+      "0x1b3d7edb": 1
+     },
+     "txs_read": 20,
+     "senders": [
+      {
+       "from": "0xb747a8d880cd93ead455e054e1400347bb6de77c",
+       "txs": 7,
+       "gas_wei": 19353557448967,
+       "to": {
+        "0x7394327f4dbf98b2201578f89568a53a3a6f561e": 7
+       },
+       "selectors": {
+        "0x2f139e4f": 7
+       },
+       "tokens_net": {
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "-335318814"
+       }
+      },
+      {
+       "from": "0xca585e09df67e83106c9bcd839c989ace537bf95",
+       "txs": 5,
+       "gas_wei": 31882379100000,
+       "to": {
+        "0xad2d625aeb40f92d6239e85984aedd3545360a11": 5
+       },
+       "selectors": {
+        "0x26887f26": 5
+       },
+       "tokens_net": {
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "523",
+        "0x4200000000000000000000000000000000000006": "28181273298"
+       }
+      },
+      {
+       "from": "0x9c93024e1dc88d7557075cba3f408c3a8a83e675",
+       "txs": 3,
+       "gas_wei": 17635604800000,
+       "to": {
+        "0x0000000071727de22e5e9d8baf0edac6f37da032": 3
+       },
+       "selectors": {
+        "0x765e827f": 3
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0xc37080c08ecb568938f6c8cd774a3200d07965a0",
+       "txs": 2,
+       "gas_wei": 6626815000000,
+       "to": {
+        "0x661e93cca42afacb172121ef892830ca3b70f08d": 2
+       },
+       "selectors": {
+        "0x3593564c": 2
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0xc23a2bc59b3861114a83ba77377b3a523c27fc52",
+       "txs": 2,
+       "gas_wei": 6729452400000,
+       "to": {
+        "0x661e93cca42afacb172121ef892830ca3b70f08d": 2
+       },
+       "selectors": {
+        "0x3593564c": 2
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0xb6822af5166e6bde748f73324daf352d886f1039",
+       "txs": 1,
+       "gas_wei": 5350341700000,
+       "to": {
+        "0x0000000071727de22e5e9d8baf0edac6f37da032": 1
+       },
+       "selectors": {
+        "0x765e827f": 1
+       },
+       "tokens_net": {}
+      }
+     ],
+     "earner_candidates": [
+      {
+       "from": "0xca585e09df67e83106c9bcd839c989ace537bf95",
+       "txs": 5,
+       "tokens_in": [
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369",
+        "0x4200000000000000000000000000000000000006"
+       ],
+       "to": "0xad2d625aeb40f92d6239e85984aedd3545360a11",
+       "selector": "0x26887f26"
+      }
+     ]
+    }
+   ],
+   "earner_candidates": [
+    {
+     "from": "0xca585e09df67e83106c9bcd839c989ace537bf95",
+     "txs": 5,
+     "tokens_in": [
+      "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369",
+      "0x4200000000000000000000000000000000000006"
+     ],
+     "to": "0xad2d625aeb40f92d6239e85984aedd3545360a11",
+     "selector": "0x26887f26",
+     "part": "gluehook"
+    }
+   ]
+  },
+  {
+   "rank": 27,
+   "row_id": "parent#sonevibe",
+   "slug": "sonevibe",
+   "name": "SoneVibe",
+   "category": "Dexs",
+   "tvl_chain": 0.16607121319897855,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "9105",
+     "slug": "sonevibe-v2",
+     "name": "SoneVibe V2",
+     "category": "Dexs",
+     "module": "sonevibe/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 10,
+     "contracts_live": [
+      "0x06c0b58287794a0bdce20ce768b601ca974618dc",
+      "0x77b141dcfda726e239eff005e3de7a47aebff948",
+      "0x1126859ab6911fc3b4f86f2f65e7b6f2eede5185",
+      "0x7ca06966b0c07c5e35aa180643e98bb3057ebb27",
+      "0xdb3e66b87c42c7f3599fbdcbfe08dff0689a6d77",
+      "0x96ae93df119c131469b38e3d558899f23678dcfb"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "9639",
+     "slug": "sonevibe-v3",
+     "name": "SoneVibe V3",
+     "category": "Dexs",
+     "module": "sonevibe-v3/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 28,
+   "row_id": "3043",
+   "slug": "steer-protocol",
+   "name": "Steer Protocol",
+   "category": "Liquidity Manager",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "3043",
+     "slug": "steer-protocol",
+     "name": "Steer Protocol",
+     "category": "Liquidity Manager",
+     "module": "steer/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 9,
+     "contracts_live": [
+      "0xd5532a58e4abb6485ff4e7bcf5bed278e32a516e",
+      "0x806c2240793b3738000fcb62c66bf462764b903f",
+      "0x37cff062d52dd6e9e39df619ccd30c037a36bb83",
+      "0x1afd31627170607657224ed4ae701470209c4b2e",
+      "0x5d8249e3f5f702e1fd720167b40424fc2dadcd1e",
+      "0x16ba7102271dc83fff2f709691c2b601dad7668e",
+      "0x71be4708c86b8afd6aa47929ce073e400b5b7747",
+      "0xdca3251ebe8f85458e8d95813bcb816460e4bef1"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 29,
+   "row_id": "6370",
+   "slug": "moneyfi-v1",
+   "name": "MoneyFi V1",
+   "category": "Yield Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_candidate",
+   "parts": [
+    {
+     "id": "6370",
+     "slug": "moneyfi-v1",
+     "name": "MoneyFi V1",
+     "category": "Yield Aggregator",
+     "module": "moneyfi/index.js",
+     "reason": "no_candidate",
+     "contracts_tried": 24,
+     "contracts_live": [
+      "0x5e672af2d78daabbe8a8bf52d4d921a5c2dd41a4",
+      "0x3448263b315e73bcafc28296a41fe80e4ae49ad6",
+      "0x1a842a4f6c9fada6230581cafbe6619d4b3aba7d",
+      "0x952969bf806f6b8c2fcf4fb375c60e8d4ea7209e",
+      "0x57e04ab2ca2cc69e69766cbe7eac3a2db44c531b",
+      "0x102d758f688a4c1c5a80b116bd945d4455460282"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "Transfer": 23
+     },
+     "txs_read": 15,
+     "senders": [
+      {
+       "from": "0xb747a8d880cd93ead455e054e1400347bb6de77c",
+       "txs": 8,
+       "gas_wei": 23727059934386,
+       "to": {
+        "0x7394327f4dbf98b2201578f89568a53a3a6f561e": 8
+       },
+       "selectors": {
+        "0x2f139e4f": 8
+       },
+       "tokens_net": {
+        "0x102d758f688a4c1c5a80b116bd945d4455460282": "-8224495",
+        "0x4200000000000000000000000000000000000006": "-12988754831752853",
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "27784027"
+       }
+      },
+      {
+       "from": "0x15eaaba4cf14150b86e16d5b4a85ef8d853d3591",
+       "txs": 1,
+       "gas_wei": 2624153523948,
+       "to": {
+        "0x00bcedaabe60d00aed014f58015a20de6e3fd6e2": 1
+       },
+       "selectors": {
+        "0x06012ab8": 1
+       },
+       "tokens_net": {
+        "0x4200000000000000000000000000000000000006": "3465575648220",
+        "0x102d758f688a4c1c5a80b116bd945d4455460282": "1"
+       }
+      },
+      {
+       "from": "0x0a8577eb450bd1e926325986f2b00d127120342a",
+       "txs": 1,
+       "gas_wei": 5856168710742,
+       "to": {
+        "0x00bcedaabe60d00aed014f58015a20de6e3fd6e2": 1
+       },
+       "selectors": {
+        "0x260e0cf0": 1
+       },
+       "tokens_net": {
+        "0x102d758f688a4c1c5a80b116bd945d4455460282": "1",
+        "0x4200000000000000000000000000000000000006": "15168738407829",
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "1"
+       }
+      },
+      {
+       "from": "0x098d1768cccfd822d4d16f545ac46c3c6f913a17",
+       "txs": 1,
+       "gas_wei": 4888472665604,
+       "to": {
+        "0x00bcedaabe60d00aed014f58015a20de6e3fd6e2": 1
+       },
+       "selectors": {
+        "0x0602fc1a": 1
+       },
+       "tokens_net": {
+        "0x4200000000000000000000000000000000000006": "6039508819970",
+        "0x102d758f688a4c1c5a80b116bd945d4455460282": "1"
+       }
+      },
+      {
+       "from": "0xfcdb212e7e7588d2dd2cc44c30f6c79fb507db4b",
+       "txs": 1,
+       "gas_wei": 7642720800000,
+       "to": {
+        "0xaf39813d05cb1667c91a830e634bd7c7274199cf": 1
+       },
+       "selectors": {
+        "0xd7a08473": 1
+       },
+       "tokens_net": {
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "-25640620"
+       }
+      },
+      {
+       "from": "0x0c9efac2ea4064e3a44bbfa4f5e302bf89edd1ee",
+       "txs": 1,
+       "gas_wei": 4419184944675,
+       "to": {
+        "0x00bcedaabe60d00aed014f58015a20de6e3fd6e2": 1
+       },
+       "selectors": {
+        "0x2605c7da": 1
+       },
+       "tokens_net": {
+        "0x102d758f688a4c1c5a80b116bd945d4455460282": "1",
+        "0x4200000000000000000000000000000000000006": "6117087962286",
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "1"
+       }
+      },
+      {
+       "from": "0xecb55e5ccfc128a1eca67e48dbe2f299e4366d0e",
+       "txs": 1,
+       "gas_wei": 13138897425630,
+       "to": {
+        "0xa0976a10c5a93957269daea7db9ecf7d0cadb9c4": 1
+       },
+       "selectors": {
+        "0xb9f2edf4": 1
+       },
+       "tokens_net": {}
+      },
+      {
+       "from": "0x10701840a201f2dc62e34e872f5ee74a1978b2c4",
+       "txs": 1,
+       "gas_wei": 10083796800000,
+       "to": {
+        "0x206d7fbbd740780d7eff488d40744276e8daf077": 1
+       },
+       "selectors": {
+        "0xa5d4096b": 1
+       },
+       "tokens_net": {
+        "0xba9986d2381edf1da03b0b9c1f8b00dc4aacc369": "5265262"
+       }
+      }
+     ],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 30,
+   "row_id": "parent#solv-protocol",
+   "slug": "solv-protocol",
+   "name": "Solv Protocol",
+   "category": null,
+   "tvl_chain": 0,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "3572",
+     "slug": "solv-basis-trading",
+     "name": "Solv Basis Trading",
+     "category": "Basis Trading",
+     "module": "solv-protocol-funds/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 3,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "4620",
+     "slug": "solvbtc",
+     "name": "SolvBTC",
+     "category": "Bridge",
+     "module": "solvbtc/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 31,
+   "row_id": "1207",
+   "slug": "across",
+   "name": "Across",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "1207",
+     "slug": "across",
+     "name": "Across",
+     "category": "Cross Chain Bridge",
+     "module": "across/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 11,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 32,
+   "row_id": "1282",
+   "slug": "rubic",
+   "name": "Rubic",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "1282",
+     "slug": "rubic",
+     "name": "Rubic",
+     "category": "DEX Aggregator",
+     "module": "rubic/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 33,
+   "row_id": "2839",
+   "slug": "interport-finance",
+   "name": "Interport Finance",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "2839",
+     "slug": "interport-finance",
+     "name": "Interport Finance",
+     "category": "Cross Chain Bridge",
+     "module": "interport-finance/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 34,
+   "row_id": "2977",
+   "slug": "merkl",
+   "name": "Merkl",
+   "category": "Yield",
+   "tvl_chain": 0,
+   "reason": "no_address",
+   "parts": [
+    {
+     "id": "2977",
+     "slug": "merkl",
+     "name": "Merkl",
+     "category": "Yield",
+     "module": "merkl/index.js",
+     "reason": "no_address",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 35,
+   "row_id": "3321",
+   "slug": "revoke.cash",
+   "name": "Revoke.cash",
+   "category": "Developer Tools",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "3321",
+     "slug": "revoke.cash",
+     "name": "Revoke.cash",
+     "category": "Developer Tools",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 36,
+   "row_id": "4192",
+   "slug": "wowmax-exchange",
+   "name": "WOWMAX Exchange",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "4192",
+     "slug": "wowmax-exchange",
+     "name": "WOWMAX Exchange",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 37,
+   "row_id": "4691",
+   "slug": "eisen-finance",
+   "name": "EISEN Finance",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "4691",
+     "slug": "eisen-finance",
+     "name": "EISEN Finance",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 38,
+   "row_id": "4867",
+   "slug": "layerzero-v2",
+   "name": "LayerZero V2",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "4867",
+     "slug": "layerzero-v2",
+     "name": "LayerZero V2",
+     "category": "Bridge",
+     "module": "layer-zero/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 12,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 39,
+   "row_id": "4920",
+   "slug": "zns-connect",
+   "name": "ZNS Connect",
+   "category": "Domains",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "4920",
+     "slug": "zns-connect",
+     "name": "ZNS Connect",
+     "category": "Domains",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 40,
+   "row_id": "5111",
+   "slug": "superchain",
+   "name": "Superchain",
+   "category": "Services",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "5111",
+     "slug": "superchain",
+     "name": "Superchain",
+     "category": "Services",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 41,
+   "row_id": "5714",
+   "slug": "rabby-wallet",
+   "name": "Rabby Wallet",
+   "category": "Wallets",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "5714",
+     "slug": "rabby-wallet",
+     "name": "Rabby Wallet",
+     "category": "Wallets",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 42,
+   "row_id": "5740",
+   "slug": "1delta",
+   "name": "1delta",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "5740",
+     "slug": "1delta",
+     "name": "1delta",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 43,
+   "row_id": "5741",
+   "slug": "enso",
+   "name": "Enso",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "5741",
+     "slug": "enso",
+     "name": "Enso",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 44,
+   "row_id": "6382",
+   "slug": "rango",
+   "name": "Rango",
+   "category": "Bridge Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6382",
+     "slug": "rango",
+     "name": "Rango",
+     "category": "Bridge Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 45,
+   "row_id": "6435",
+   "slug": "dzap",
+   "name": "DZap",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6435",
+     "slug": "dzap",
+     "name": "DZap",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 46,
+   "row_id": "6520",
+   "slug": "orbiter-finance",
+   "name": "Orbiter Finance",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6520",
+     "slug": "orbiter-finance",
+     "name": "Orbiter Finance",
+     "category": "Bridge",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 47,
+   "row_id": "6552",
+   "slug": "nordstern.finance",
+   "name": "Nordstern.Finance",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6552",
+     "slug": "nordstern.finance",
+     "name": "Nordstern.Finance",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 48,
+   "row_id": "6868",
+   "slug": "cheapgm",
+   "name": "CheapGM",
+   "category": "Payments",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "6868",
+     "slug": "cheapgm",
+     "name": "CheapGM",
+     "category": "Payments",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 49,
+   "row_id": "7147",
+   "slug": "infinityname",
+   "name": "InfinityName",
+   "category": "Domains",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "7147",
+     "slug": "infinityname",
+     "name": "InfinityName",
+     "category": "Domains",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 50,
+   "row_id": "7187",
+   "slug": "omnihub",
+   "name": "OmniHub",
+   "category": "NFT Marketplace",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "7187",
+     "slug": "omnihub",
+     "name": "OmniHub",
+     "category": "NFT Marketplace",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 51,
+   "row_id": "7468",
+   "slug": "hyperlane",
+   "name": "Hyperlane",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "no_contract_on_chain",
+   "parts": [
+    {
+     "id": "7468",
+     "slug": "hyperlane",
+     "name": "Hyperlane",
+     "category": "Cross Chain Bridge",
+     "module": "hyperlane/index.js",
+     "reason": "no_contract_on_chain",
+     "contracts_tried": 2,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 52,
+   "row_id": "7593",
+   "slug": "kyo-ag",
+   "name": "Kyo Ag",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "7593",
+     "slug": "kyo-ag",
+     "name": "Kyo Ag",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 53,
+   "row_id": "7606",
+   "slug": "arkada",
+   "name": "Arkada",
+   "category": "SoFi",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "7606",
+     "slug": "arkada",
+     "name": "Arkada",
+     "category": "SoFi",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 54,
+   "row_id": "7906",
+   "slug": "zerion-aggregator",
+   "name": "Zerion Aggregator",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "7906",
+     "slug": "zerion-aggregator",
+     "name": "Zerion Aggregator",
+     "category": "DEX Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 55,
+   "row_id": "7973",
+   "slug": "ccip",
+   "name": "CCIP",
+   "category": "Bridge",
+   "tvl_chain": 0,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "7973",
+     "slug": "ccip",
+     "name": "CCIP",
+     "category": "Bridge",
+     "module": "ccip/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 20,
+     "contracts_live": [
+      "0x051665f2455116e929b9972c36d23070f5054ce0",
+      "0xb79791184973589c38e114d43eb8e4588c283a18",
+      "0xe72d25add538e8ef9cef85622ea8912a6cb98be6"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 56,
+   "row_id": "8198",
+   "slug": "dropswap",
+   "name": "DropSwap",
+   "category": "DEX Aggregator",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "8198",
+     "slug": "dropswap",
+     "name": "DropSwap",
+     "category": "DEX Aggregator",
+     "module": "dropswap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 57,
+   "row_id": "8849",
+   "slug": "mev-x-homelander",
+   "name": "MEV-X Homelander",
+   "category": "Liquidity Automation",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "8849",
+     "slug": "mev-x-homelander",
+     "name": "MEV-X Homelander",
+     "category": "Liquidity Automation",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 58,
+   "row_id": "8900",
+   "slug": "squid",
+   "name": "Squid",
+   "category": "Bridge Aggregator",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "8900",
+     "slug": "squid",
+     "name": "Squid",
+     "category": "Bridge Aggregator",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 59,
+   "row_id": "8912",
+   "slug": "layerswap",
+   "name": "Layerswap",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "8912",
+     "slug": "layerswap",
+     "name": "Layerswap",
+     "category": "Cross Chain Bridge",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 60,
+   "row_id": "8916",
+   "slug": "relay",
+   "name": "Relay",
+   "category": "Cross Chain Bridge",
+   "tvl_chain": 0,
+   "reason": "no_module",
+   "parts": [
+    {
+     "id": "8916",
+     "slug": "relay",
+     "name": "Relay",
+     "category": "Cross Chain Bridge",
+     "module": "dummy.js",
+     "reason": "no_module",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  }
+ ]
+}
