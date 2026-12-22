@@ -521,6 +521,43 @@ def kept_usd(chain, route, cache):
     return round(tot, 4)
 
 
+BUILDER_PAY_CHAINS = ("ethereum", "bsc")   # ブロックの作り手に直接払って順番を買う競りがあるチェーン
+
+
+def builder_pay_usd(chain, tx, block, px):
+    """12-22：清算の取引の中で、ブロックの作り手（miner）へ直接送った native の USD。ガス代にもログにも出ない。
+    見本：0xb4decef7…（Ethereum）は見込み 1,479 ドルのうち 1,530 ドルを払い、手元はほぼ 0。読めなければ None。"""
+    miner = (rpc(chain, "eth_getBlockByNumber", [hex(block), False]).get("miner") or "").lower()
+    top = rpc(chain, "debug_traceTransaction", [tx, {"tracer": "callTracer"}])
+    if not miner or not top:
+        return None
+    wei, stack = 0, [top]
+    while stack:
+        c = stack.pop()
+        if c.get("error"):
+            continue   # 取り消された呼び出しの送金は起きていない
+        if c.get("type") not in ("DELEGATECALL", "CALLCODE") and (c.get("to") or "").lower() == miner:
+            wei += int(c.get("value") or "0x0", 16)
+        stack += c.get("calls") or []
+    return round(wei / 1e18 * px, 4)
+
+
+def take_builder_pay(e, cache):
+    """見込みの純益から作り手への支払いを引く（1 件 1 回）。読めないときは引かず、builder_pay_usd を None にして残す。"""
+    if e.get("chain") not in BUILDER_PAY_CHAINS or "builder_pay_usd" in e or (e.get("net_usd") or 0) < 1:
+        return
+    e["builder_pay_usd"] = None
+    try:
+        px = native_usd(e["chain"], cache)
+        pay = builder_pay_usd(e["chain"], e["tx"], e["block"], px) if px else None
+    except Exception:  # noqa: BLE001
+        return
+    if pay is not None:
+        e["builder_pay_usd"] = pay
+        e["net_usd"] = round(e["net_usd"] - pay, 4)
+        e["slow"] = bool(e.get("slow")) and e["net_usd"] > 0
+
+
 def unrealized(e):
     """12-20（要因 2）：見込みの純益に比べて、清算した側に残った額が 2 割にも満たない（オラクルの値段と実際の値段が違う等）。
     見本：BSC の aave_auto_bsc_0xe29a55 は見込み 10,854 ドルで、残ったのは WBNB 0.0016（約 1 ドル）。"""
@@ -583,7 +620,8 @@ def summarize(events, now):
                 txs.add(e.get("tx"))
         ev.sort(key=lambda e: (not catchable(e), -(e.get("net_usd") or 0)))
         s["evidence"] = [{k: e.get(k) for k in ("tx", "block", "liquidator", "sender", "user", "coll", "debt", "debt_amt", "net_usd",
-                                                 "bucket", "market_id", "c_coll", "route")} | {"self_funded": self_funded(e), "kept_usd": e.get("kept_usd"), "unrealized": unrealized(e)}
+                                                 "bucket", "market_id", "c_coll", "route")} | {"self_funded": self_funded(e), "kept_usd": e.get("kept_usd"), "unrealized": unrealized(e),
+                                                                      "builder_pay_usd": e.get("builder_pay_usd")}
                          for e in ev[:3]]
         # 12-16 14:20：上位の清算者ごとの換金ルートの見本（受領書から。借りた元・スワップのプールと種類・残ったトークン）
         rt = [e for e in events if e["src"] == src and now - e["t"] <= WINDOW and e.get("route")]
@@ -644,6 +682,7 @@ def process(src, logs, latest, t0, cache, events, cnt, seen):
                         pass
                 if sane:
                     ev["net_usd"] = round(r["bonus_usd"] - g, 4)
+                    take_builder_pay(ev, cache)
                     if r.get("check"):
                         ev["bucket"], vis = visible_bucket(r["check"], b, src["block_sec"])
                     else:
@@ -757,6 +796,10 @@ def step(state):
             e["kept_usd"] = kept_usd(e["chain"], e["route"], cache)
         except Exception:  # noqa: BLE001
             e["kept_usd"] = None
+    for e in [e for e in events if (e.get("net_usd") or 0) >= 1 and e.get("chain") in BUILDER_PAY_CHAINS and "builder_pay_usd" not in e][:20]:
+        if time.time() - t0 > STEP_BUDGET_SEC:
+            break
+        take_builder_pay(e, cache)
     now = int(time.time())
     state["events"] = [e for e in events if now - e["t"] <= WINDOW][-6000:]
     return {"opportunities": cnt["opps"], "est_net_usd": round(cnt["net"], 4), "positive": cnt["pos"], "errors": cnt["errors"],

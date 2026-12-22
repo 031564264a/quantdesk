@@ -186,6 +186,17 @@ timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/relay_doctor.py $R > $R/wiki/s
   done
   # 12-20 23:15 meta（P124）：CPU が足りないのか中継の GIL なのかを分けるため、loadavg と service ごとの CPU 秒（累計）・起動時刻
   echo "loadavg $(cat /proc/loadavg 2>/dev/null) nproc $(nproc 2>/dev/null)"
+  # 12-22 オーナー指示「抜本的に速度を」：2 vCPU で loadavg 8 超。本番 bot・中継・送る係を CPU の取り合いで先に通す（空いているときは誰も遅くならない）。
+  # set-property は動いたまま効き、再起動しない。起動も停止もしない。研究 notes/proposals/2026-12-20-cpu-priority-live.md の 1
+  for s in $(systemctl list-units --type=service --state=active --plain --no-legend 'qd-*' | awk '{print $1}'); do
+    case "$s" in
+      qd-live-*|qd-relay.service|qd-ai-exec.service) w=1000 ;;
+      qd-runner*|qd-tx-skim.service|qd-llama-survey.service|qd-bot-*|qd-*-builder.service|qd-gpt-judge.service|qd-ledger.service|qd-local-label.service|qd-rpc-requests.service) w=30 ;;
+      *) continue ;;
+    esac
+    [ "$(systemctl show -p CPUWeight --value $s 2>/dev/null)" = "$w" ] || systemctl set-property $s CPUWeight=$w 2>&1 | head -1
+    echo "weight $s $(systemctl show -p CPUWeight --value $s 2>/dev/null)"
+  done
   for s in $(systemctl list-units 'qd-*' --state=active --no-legend --plain | awk '{print $1}'); do
     c=$(systemctl show -p CPUUsageNSec --value $s 2>/dev/null)
     [[ "$c" =~ ^[0-9]+$ ]] && echo "cpu $s $((c/1000000000))s since $(systemctl show -p ActiveEnterTimestamp --value $s 2>/dev/null)"
