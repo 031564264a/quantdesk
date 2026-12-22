@@ -376,6 +376,16 @@ MAX_INFLIGHT = 4          # 1 つの市場で、結果を待ちながら出し�
 NONCE_KEEP_SEC = 10       # 送った直後は、別の提供元の pending にまだ出ていないことがある
 
 
+# 12-23：Polygon の RAIN（live/ai_live.py の BURST）は、00:00 UTC の約 14 秒前に番号（nonce）を読み、8 本を続きの番号で送る。
+# 同じアドレスのこの bot がその間に送ると番号がずれて RAIN の一部が届かない。1 日 32 秒だけ、こちらは送らない
+QUIET = {"polygon": (86400, 20, 12)}      # チェーン: (周期の秒, 何秒前から, 何秒後まで)
+
+
+def quiet(chain, now=None):
+    q = QUIET.get(chain.split("@")[0])
+    return bool(q) and ((time.time() if now is None else now) + q[1]) % q[0] < q[1] + q[2]
+
+
 class Outbox:
     """同じチェーンの市場どうしで、番号（nonce）と、待っている取引が使いうる残高（wei）を共有する。"""
     def __init__(self):
@@ -1093,6 +1103,11 @@ class Chain(threading.Thread):
         self.send(best, ev, max_fee, tip, native)
 
     def send(self, best, ev, max_fee, tip, native):
+        if quiet(self.n):
+            self.s["skipped"] += 1
+            self.s["skip_quiet"] = self.s.get("skip_quiet", 0) + 1
+            log_event({"event": "skip_quiet", **ev})
+            return
         if best["debt"].lower() not in CASH_TOKENS.get(self.n.split("@")[0], set()):
             self.s["skipped"] += 1
             self.s["skip_not_cash"] = self.s.get("skip_not_cash", 0) + 1

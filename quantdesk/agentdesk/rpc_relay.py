@@ -51,6 +51,7 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
                                r"header not found|payload too large|state_window|"
                                # 12-23 paper-judge（P146）：次の 4 つは呼び出し元へそのまま返っていた。その要求だけ別の提供元へ回す（提供元は止めない）
+                               r"can.?t route your request|"      # 12-23：dRPC の code 12（時刻を進めた試算の 13 件中 7 件がこれで失敗していた）
                                r"not allowed to access blockchain|historical queries outside|node_syncing|endpoint will not serve", re.I)
 # 12-23 paper-judge（P143）：提供元の中での時間切れも、その要求だけ別の提供元へ回す。前は呼び出し元へそのまま返していた。
 #  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）

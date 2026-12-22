@@ -344,6 +344,10 @@ class Follow(threading.Thread):
 
     def guarded_send(self, best, gas, cost, price, nonce, ev, more=False):
         """結果が出るまで、最悪の額を 1 日の上限から押さえておく（返すのは _check_safe）。"""
+        if self.api.quiet(self.n):              # 00:00 UTC の前後は RAIN の送信に番号を譲る（bot.py の QUIET）
+            self.s["skip_quiet"] = self.s.get("skip_quiet", 0) + 1
+            ev["skip"] = "quiet"
+            return None
         led = self.ch.ledger
         if not led.hold(cost, self.ch.limits.get("n_daily_loss_usd", 0)):
             self.s["daily_loss_limit"] = self.s.get("daily_loss_limit", 0) + 1
