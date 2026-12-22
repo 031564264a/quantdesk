@@ -33,10 +33,10 @@
 ## 読めなかったもの
 依頼 earner-20261222-2150-moonwell-mweth-borrowers は 30 件とも失敗（Base のログは今 100 ブロックずつで、1 回の範囲は 4,000 ブロックまで）。750 万ブロックを読むには約 7.5 万回の呼び出しが要るので、出し直さない。
 
-## 22:30 追記：0xef787a34 のほかのチェーンの最近の取引（受領書 14 件を読んだ）
+## 22:30 追記：0xef787a34 のほかのチェーンの最近の取引（受領書 13 件を読んだ）
 | 取引 | チェーン | 結果 |
 |---|---|---|
 | 0xdcb20e0a9387cd3e49c5b4ae8cec8392d72fe7fff7a9add59ae47f44533cfa9f | arbitrum | 契約 0x68a154fb3e8ff6e4da10ecd54def25d9149ddbde の建玉 105 を閉じて、固定の報酬 0.40 USDC.e（ガス 0.000019 ETH）。**呼ぶだけで報酬が出る形**。頻度は依頼 earner-20261222-2230-arb-close-bounty の答え待ち |
 | 0x597aa9d292b6a5b9a0c4e1fb30a903418702622a7e263f3458c65d1a475d5630 | sonic | 3 つのプールの輪で +0.1174 S、ガス 0.0327 S |
 | 0xf47e7ccaa3e3753315af76f1699a1c68c56de960a5a390d38571cf82638ab3a9 | celo | プールの輪で +0.2446 USDT、ガス 0.2113 CELO |
-- 取り消しが多い：sonic・gnosis・celo・base・ethereum・polygon（2 件）の計 7 件。残りの 4 件は送金や別の用事（arbitrum 0x9438e9e2・optimism の 2 件）と、読み終えた TCROW。
+- 取り消しが多い：sonic・gnosis・celo・base・ethereum・polygon（2 件）の計 7 件。成功は上の 3 件、残りの 3 件は送金や別の用事（arbitrum 0x9438e9e2・optimism の 2 件）。
