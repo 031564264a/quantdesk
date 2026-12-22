@@ -27,6 +27,7 @@ RELAY = RELAY_ROOT + "research/"
 LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "tx_skim"}
 STEP_BUDGET_SEC = 50
+CYCLE_SEC = 180                    # 12-22：1 周の間隔。集計が速くなった分、休みなく読むと 2 コアのサーバーと中継を使い切るので間を空ける（前は実質 約 610 秒に 1 周）
 WORKERS = 48                       # 12-18 08:50：16 本では 1 本が 6 チェーンを順番に読み、Base（2 秒ごと・1 ブロック数百取引）に追いつかなかった
 TARGET_CHAINS = 90                 # 12-18 08:10 オーナー指示「まずは 90 チェーンの全取引」：中継が知っているチェーンのうち、動いている 90 を選ぶ
 MAX_BLOCKS = 120                   # 1 チェーン 1 回に読むブロックの上限。追いつけない分は最新側を優先して飛ばし、飛ばした数を数える（取りこぼし率）
@@ -108,6 +109,8 @@ def db():
         PRIMARY KEY(chain, day, actor));
     CREATE TABLE IF NOT EXISTS token(chain TEXT, addr TEXT, first INTEGER, n INTEGER, PRIMARY KEY(chain, addr));
     CREATE TABLE IF NOT EXISTS profit(chain TEXT, tx TEXT PRIMARY KEY, ts INTEGER, frm TEXT, dst TEXT, sel TEXT, net_usd REAL, gas_usd REAL);
+    -- 12-22：export の「送り主ごとの一番多い呼び出し先」がこの索引なしで毎回 51 万行を 3.2 万回なめ、1 周が 60 秒でなく約 10 分になっていた
+    CREATE INDEX IF NOT EXISTS profit_actor ON profit(chain, frm, dst);
     """)
     return c
 
@@ -428,7 +431,7 @@ def main():
             print("step", type(e).__name__, str(e)[:200], file=sys.stderr, flush=True)
         STATE.parent.mkdir(parents=True, exist_ok=True)
         STATE.write_text(json.dumps(state))
-        time.sleep(max(1.0, 5 - (time.time() - t0)))
+        time.sleep(max(1.0, CYCLE_SEC - (time.time() - t0)))
 
 
 if __name__ == "__main__":

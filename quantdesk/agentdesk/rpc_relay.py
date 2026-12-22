@@ -484,6 +484,8 @@ class Router:
             return res
 
     def _cache_put(self, key, res, ttl):
+        if "_raw" in res:                         # 大きな結果は共有しない（下の上限と同じ理由）
+            return
         r = res.get("result")
         if isinstance(r, (str, list, dict)) and len(r if isinstance(r, str) else json.dumps(r)) > CACHE_MAX_ITEM_BYTES:
             return                                # 大きな結果は共有しない（メモリを守る）
@@ -558,6 +560,12 @@ def is_plan_error(err: dict) -> bool:
     return err.get("code") in PLAN_CODES or bool(PLAN_ERR.search(msg))
 
 
+# 12-22：ブロック丸ごとの大きな答え（数百 KB〜数 MB）は、中継が中身を使わないのに 読む→大きさを測る→書き直す と 3 回変換していた。
+# 成功の答え（"result" が配列か物で始まる）と分かるものは、バイト列のまま呼び出し元へ渡す。それ以外は前と同じ
+RAW_METHODS = {"eth_getBlockReceipts", "eth_getBlockByNumber"}
+RAW_MIN_BYTES = 20_000
+RAW_OK = re.compile(rb'\s*\{\s*(?:"jsonrpc"\s*:\s*"2\.0"\s*,\s*|"id"\s*:\s*1\s*,\s*)*"result"\s*:\s*[\[{]')
+
 _SESSION = None
 _SESSION_LOCK = threading.Lock()
 
@@ -573,6 +581,7 @@ def _session():
             import requests
             from requests.adapters import HTTPAdapter
             s = requests.Session()
+            s.trust_env = False   # 12-22：1 回ごとに環境変数・.netrc からプロキシと認証を探し直していた（サーバーでは使っていない）
             ad = HTTPAdapter(pool_connections=256, pool_maxsize=32, max_retries=0)
             s.mount("https://", ad)
             s.mount("http://", ad)
@@ -604,7 +613,10 @@ def http_send(p: Provider, payload: dict, timeout: float = SEND_TIMEOUT):
             body = {"error": {"code": r.status_code, "message": str(body)[:200]}}
         return body, (time.monotonic() - t0) * 1000
     r.raise_for_status()
-    return r.json(), (time.monotonic() - t0) * 1000
+    ms = (time.monotonic() - t0) * 1000
+    if payload.get("method") in RAW_METHODS and len(r.content) > RAW_MIN_BYTES and RAW_OK.match(r.content[:200]) and r.content.rstrip().endswith(b"}"):
+        return {"result": True, "_raw": r.content}, ms
+    return r.json(), ms
 
 
 def providers_from_chains(existing: list) -> list:
@@ -828,8 +840,13 @@ def serve(cfg: dict):
             res = router.call(lane, parts[1], body["method"], body.get("params", []),
                               lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p)), fresh=fresh)
             note_handler_ms(parts[0], (time.monotonic() - t0) * 1000)
-            res["id"] = body.get("id", 1)
-            out = json.dumps(res).encode()
+            if "_raw" in res and body.get("id", 1) == 1:
+                out = res["_raw"]
+            else:
+                if "_raw" in res:
+                    res = json.loads(res["_raw"])
+                res["id"] = body.get("id", 1)
+                out = json.dumps(res).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(out)))

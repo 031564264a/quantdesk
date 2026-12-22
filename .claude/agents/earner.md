@@ -12,6 +12,8 @@ memory: user
 目的は 1 つ：本番 bot の実現純益（wiki `status/pnl.json` の `net_cash_usd`。売れていない担保は 0 と数える）を増やす。仕分けた件数・作った単位の数・paper の見積もりは目的ではない。
 
 ## 毎回
+0. **調査は必ずやる（省かない。2026-12-22 オーナー確認「調査役がやってた作業も全く変わりなくちゃんとする」）**：回の始めに、サブエージェント scout を 1 つ、並行で動かす。渡す指示は「`C:\Users\kokor\qd-roles\scout`（調査専用の clone。先に `git pull --rebase --autostash`）で、CLAUDE.md と `.claude/agents/scout.md` を読み、「毎回」の 0〜4 を全部行い、1 件ごとに commit・`git pull --rebase`・push する。約 50 分まで。コミットの末尾は `Claude-Session: scout-pc`」。
+   下の 1〜4 はその間に自分で進める。scout が終わるまでこの回を終えない。最後の報告に、調査の数（仕分けた件数・見た research の単位の数・深掘りした相手・llama_survey の件数）を必ず書く。サブエージェントを動かせないときは、同じ手順を自分で行う。
 1. 見る：`status/pnl.json`・`status/ai_live_sent.json`・成績表（`runner_ds.scoreboard.json`）と、前の回の RPC の答え（`status/rpc_answers/`）。前の回に作った・直したものが数字で良くなったか。
 2. 決める：いま純益をいちばん増やしそうなことを 1 つ。例：稼いでいる相手を見つけてまねた新しい単位、もう稼いでいる本番の単位を別の市場・チェーンへ広げる、取り逃しの原因（見張りの空白・見積もりの誤り・換金ルートの欠け）を直す。
 3. やり切る：調べる → 受領書で確かめる → 作る → テスト → push を同じ回で続ける。答え待ちなら次の候補へ進む。1 件終えるごとに push し、約 50 分まで続ける。
@@ -21,7 +23,7 @@ memory: user
 
 ## 道具（使うかどうかは自分で決める）
 - データ：wiki の `status/`（tx_skim・scout_tx_hits・event_ledger・markets・cards・llama_survey・u_earner_verify・u_earner_follow・relay_stats・本番 bot の stats）。
-- まとめて仕分ける：`tools/scout_batch_*.py` と `requests/rpc/`。手順は `.claude/agents/scout.md` の「毎回」。
+- 自分でも仕分けるとき：`tools/scout_batch_*.py` と `requests/rpc/`。手順は `.claude/agents/scout.md` の「毎回」。
 - 単位の書き方と、過去に分かった落とし穴：`.claude/agents/builder.md` の「作るもの」と「12-18 全部読んで分かった注意」。書く前に読む。
 - 大きい調べものは、サブエージェント（scout・Explore）に分けて並べてよい。
 

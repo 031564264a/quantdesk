@@ -220,9 +220,11 @@ def advance(con, chain, cur, meta, now, res):
 def enrich(con, deadline):
     """送り主をまだ調べていない取引を、標本の少ない契約から調べる。"""
     rows = con.execute(
-        "SELECT e.chain, e.tx FROM ev e LEFT JOIN txs t ON t.chain=e.chain AND t.tx=e.tx WHERE t.tx IS NULL AND "
-        "(SELECT COUNT(*) FROM ev e2 JOIN txs t2 ON t2.chain=e2.chain AND t2.tx=e2.tx "
-        " WHERE e2.chain=e.chain AND e2.addr=e.addr AND e2.sig=e.sig) < ? GROUP BY e.chain, e.tx ORDER BY e.ts DESC LIMIT ?",
+        # 12-22：前は 1 件ごとに同じ契約の全件を数え直し、45 秒の予算が 241 秒になって送り主の確認が 0 件だった。先に 1 回だけ数える
+        "WITH d AS MATERIALIZED (SELECT e2.chain c, e2.addr a, e2.sig s, COUNT(*) n FROM ev e2 JOIN txs t2 ON t2.chain=e2.chain AND t2.tx=e2.tx "
+        " GROUP BY e2.chain, e2.addr, e2.sig) "
+        "SELECT e.chain, e.tx FROM ev e LEFT JOIN txs t ON t.chain=e.chain AND t.tx=e.tx "
+        "LEFT JOIN d ON d.c=e.chain AND d.a=e.addr AND d.s=e.sig WHERE t.tx IS NULL AND COALESCE(d.n, 0) < ? GROUP BY e.chain, e.tx ORDER BY e.ts DESC LIMIT ?",
         (ENRICH_PER_SOURCE, ENRICH_PER_STEP)).fetchall()
     n = 0
     for chain, tx in rows:

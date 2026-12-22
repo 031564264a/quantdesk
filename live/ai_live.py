@@ -106,10 +106,31 @@ def jsave(p, d):
 INTENTS_DIR = ROOT / "runner" / "intents"   # 12-20：本番の単位が回の直後に書く依頼（runner.write_intents）
 
 
+_BOARD_CACHE = {}   # 12-22：毎秒 2〜3 回、約 2MB の成績表（書き換わるのは 1 分ごと）を読み直して CPU の 12% を使っていた
+
+
+def _board_file(f):
+    """成績表の board。ファイルが変わっていなければ前に読んだものを返す（呼び出し側は中を書き換えない）。"""
+    try:
+        st = os.stat(f)
+        key = (st.st_mtime_ns, st.st_size)
+    except OSError:
+        return {}
+    hit = _BOARD_CACHE.get(str(f))
+    if hit and hit[0] == key:
+        return hit[1]
+    d = jload(f, None)
+    if not isinstance(d, dict):      # 書いている途中で読めない：前と同じく空にし、覚えない
+        return {}
+    b = d.get("board", {})
+    _BOARD_CACHE[str(f)] = (key, b)
+    return b
+
+
 def board():
     b = {}
     for f in SB:
-        b.update(jload(f, {}).get("board", {}))
+        b.update(_board_file(f))
     # 12-20（同じブロックに届くように）：1 分ごとの成績表より新しい依頼のファイルがあれば、そちらを使う
     for f in INTENTS_DIR.glob("*.json") if INTENTS_DIR.exists() else []:
         j = jload(f, None)

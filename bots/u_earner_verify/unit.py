@@ -104,19 +104,36 @@ def prices(keys, cache):
     return {k: cache[k] for k in keys}
 
 
+_NOTE_CACHE = {}   # 12-22：約 8,500 件のノートを 2 分ごとに 2 回ずつ読み直していた。変わっていないファイルは前に読んだ結果を使う
+
+
+def _note(f):
+    st = f.stat()
+    key = (st.st_mtime_ns, st.st_size)
+    hit = _NOTE_CACHE.get(f.name)
+    if not hit or hit[0] != key:
+        hit = _NOTE_CACHE[f.name] = (key, _parse_note(f.name, f.read_text(encoding="utf-8", errors="replace")))
+    return dict(hit[1], txs=list(hit[1]["txs"])) if hit[1] else None
+
+
+def _parse_note(name, t):
+    m = re.search(r"推定利益 (-?[0-9.]+(?:e-?[0-9]+)?) ドル", t)   # 14:05：マイナス・指数表記の推定も読む（954 件が読まれていなかった）
+    head = re.match(r"# (\S+) (0x[0-9a-fA-F]{40})", t)
+    if not head:
+        return None
+    cnt = re.search(r"直近24時間：([0-9]+) 回", t)
+    txs = re.findall(r"0x[0-9a-fA-F]{64}", t.split("証拠の取引：", 1)[-1])
+    return {"note": name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
+            "claim_24h": float(m.group(1)) if m else None, "count_24h": int(cnt.group(1)) if cnt else None, "txs": txs[:TX_PER_EARNER]}
+
+
 def read_notes(done=None, n=-1):
     done = done or {}
     out = []
     for f in EARNERS.glob("*.md"):
-        t = f.read_text()
-        m = re.search(r"推定利益 (-?[0-9.]+(?:e-?[0-9]+)?) ドル", t)   # 14:05：マイナス・指数表記の推定も読む（954 件が読まれていなかった）
-        head = re.match(r"# (\S+) (0x[0-9a-fA-F]{40})", t)
-        if not head:
-            continue
-        cnt = re.search(r"直近24時間：([0-9]+) 回", t)
-        txs = re.findall(r"0x[0-9a-fA-F]{64}", t.split("証拠の取引：", 1)[-1])
-        out.append({"note": f.name, "chain": head.group(1).lower(), "addr": head.group(2).lower(),
-                    "claim_24h": float(m.group(1)) if m else None, "count_24h": int(cnt.group(1)) if cnt else None, "txs": txs[:TX_PER_EARNER]})
+        x = _note(f)
+        if x:
+            out.append(x)
     # 12-14 14:30：確かめ済み（同じ推定額）は飛ばし、まだのものを推定の大きい順に。unverified は 24 時間後にやり直す
     now = time.time()
     def fresh(x):
