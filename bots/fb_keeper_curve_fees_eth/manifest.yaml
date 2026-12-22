@@ -1,0 +1,28 @@
+name: fb_keeper_curve_fees_eth
+author: earner/opus-5.6
+type: keeper                 # 毎週月曜（UTC）の 24 時間、手数料の回収を進めた人に出る報酬
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。報酬がコインごとの下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 報酬（手数料の回収）, continuity: 毎週月曜 00:00〜24:00 UTC だけ, counterpart: protocol, competition: 中（溜まった次のブロックで取られることが多い）, capital: なし}
+earner_evidence: >
+  Ethereum の Curve FeeCollector 0xa2bcd1a4efbd04b63cd03f5aff2561106ebcce00 の collect を呼ぶ人たち。
+  0xc5c586fbc8c54860fefb7d7e1be14a3d0e655b59（0x96ed3137a8a47eea598967c6570ae87017738b9f913d746b0d67fc58d45fedfd で +0.803 USDC・ガス 0.200 ドル、
+  0x3950d441620706391a562bb7b54161ed694b248752ccaa7e18cad58370980f81 で +0.681 USDC・ガス 0.134 ドル）と
+  0xa2cba7c4fb7f87c93632b86a47a502fd5218ddfc（0x36bbf8cd925a0dab33051b06e08ddc8689d7a01e31ab8a7ec0694907aec606b8 で +0.0385 USDC）。2026-12-22 に公開 RPC の受領書で読んだ。
+not_duplicate: >
+  この FeeCollector を見る単位は無い。keeper_paper_*（beefy・convex・aura・pegkeeper）は別のプロトコルの報酬。
+simulates: >
+  CurveFeeKeeper.collect(pools, coins, mins)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた DAI・USDC・WETH・USDT。
+unverified: >
+  相手より先に届くか（9 件中 7 件は、溜まった次のブロックで取られていた）。表に無いプールの手数料。1 週分（12-21）しか測っていない。
+expectation:
+  expected: "月曜だけ動く。契約から取れる分は全員の合計で週 約 11 ドル（ガス前）、純益 約 4.5 ドル。取れるのはその一部"
+  good_signs: ["月曜に sim_positive_step が 5 以上", "race_cum の won_race が増える"]
+  bad_signs: ["プラスの前にいつも取られる（lost_race だけが増える）", "月曜以外に opportunities が出る（時間の読み違い）"]
+  compare: ["positive_verified：0 → 1 以上", "est_net_usd と taker_stats の額"]

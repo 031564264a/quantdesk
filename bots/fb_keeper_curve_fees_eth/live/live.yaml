@@ -1,0 +1,9 @@
+# 12-22 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。paper のプラスが出たら機械の関門が判断する）。
+# 契約：CurveFeeKeeper。プールの withdraw_admin_fees()（誰でも呼べる）→ FeeCollector.collect（誰でも呼べる。呼んだ人に報酬）。
+# 元手・借入・承認は無い。報酬は DAI・USDC・WETH・USDT だけを受け取り、owner に直接届く。コインごとの下限に届かなければ取り消し。
+guarantor: atomic_revert
+entry: collect
+contract: CurveFeeKeeper
+chains: [ethereum]
+# constructor(owner, collector) の 2 番目以降
+args_ethereum: [0xa2bcd1a4efbd04b63cd03f5aff2561106ebcce00]
