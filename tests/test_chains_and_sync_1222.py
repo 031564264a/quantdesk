@@ -64,5 +64,8 @@ def test_sync_rests_around_midnight_utc():
     """00:00 UTC ちょうどの機会（RAIN・vlCVX）の直前に、送る係や中継を再起動しない。"""
     import pathlib
     sh = (pathlib.Path(__file__).resolve().parents[1] / "deploy" / "qd-sync.sh").read_text(encoding="utf-8")
-    i = sh.index('case "$(date -u +%H%M)" in 2357|2358|2359|0000) exit 0 ;; esac')
+    i = sh.index('case "$(date -u +%H%M)" in 234?|235?|0000) exit 0 ;; esac')
+    for risky in ("live/ai_live.py deploy >", "OLD=$($U git rev-parse HEAD)", "systemctl restart $s; echo \"restarted $s (code newer)\"", 'systemctl restart qd-relay; echo'):
+        before = sh[:sh.index(risky)].splitlines()
+        assert "hold" in before[-25:], risky      # 前の回が長引いても、再起動とデプロイの前で 00:01 まで待つ
     assert sh.index("QD_SYNC_COPY=1 exec") < i < sh.index("systemctl")

@@ -365,8 +365,17 @@ class KmsSigner:
         raise ValueError("署名が KMS のアドレスと合わない")
 
 
+def burst_quiet(chain, now=None):
+    """時刻に合わせて続けて送る単位（BURST）が番号（nonce）を使っている間か（開く 20 秒前〜12 秒後）。同じアドレスのほかの取引を
+    その間に出すと番号がずれ、続けて送る分が届かない（12-23 の再確認）。"""
+    now = time.time() if now is None else now
+    return any(c["chain"] == chain and (now + 20) % c["period"] < 32 for c in BURST.values())
+
+
 def send_tx(chain, signer, to, data, gas, max_fee, tip):
     import rlp
+    if burst_quiet(chain):
+        raise RuntimeError("時刻に合わせて送る単位に番号を譲る（開く前後の 32 秒）")
     nonce = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16)
     cid = int(rpc(chain, "eth_chainId", []), 16)
     f = [cid, nonce, tip, max_fee, gas, bytes.fromhex(to[2:]) if to else b"", 0, bytes.fromhex(data[2:]), []]
@@ -539,6 +548,9 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                     continue
                 if bal < cost:
                     report["units"].setdefault(unit, {})[chain] = f"deposit_needed（残高 ${bal:.4f}）"
+                    continue
+                if burst_quiet(chain):
+                    report["units"].setdefault(unit, {})[chain] = "次の回に出す（時刻に合わせて送る単位に番号を譲る）"
                     continue
                 signer = signer or signer_cls(key)
                 today["deploy_failed"].append(tried)      # 成功したら外す
@@ -814,7 +826,10 @@ def pre_open(chain, unit, to, data, opens_at, limits):
 BURST = {"fb_keeper_rain_poly": {"chain": "polygon", "period": 86400, "block_sec": 1.5, "keep_native": 2.0,
                                  # 作り始める時刻からの秒。先頭 5 番目までに入れる幅は約 0.2〜0.3 秒（12-23 実測 2,181 件）なので 0.09 秒おき
                                  "offsets": (-0.35, -0.26, -0.17, -0.08, 0.01, 0.1, 0.19, 0.28)}}
-BURST_ARM_SEC = 85                           # 依頼を見たら、開く時刻のこの秒数前から別スレッドで待つ
+# 依頼を見たら、開く時刻のこの秒数前から別スレッドで待つ。12-23 の再確認：前は 85 秒。execute は 1 本ずつなので、ほかの単位の
+# 受領書待ち（最大 約 55 秒）や値段の読み取り（最大 20 秒）が重なると、受ける時間を過ぎてその日を逃しうる
+BURST_ARM_SEC = 300
+BURST_PLAN_SEC = 30                          # 送る前の確認を始める時刻（開く前の秒）。前は 14 秒で、読み取りが詰まると間に合わない恐れ
 _BURSTS = {}
 BURST_POOL = ThreadPoolExecutor(max_workers=12)   # 同じ時刻にほかの単位が POOL を使っていても待たない
 
@@ -855,9 +870,9 @@ def raw_tx(cid, nonce, signer, to, data, gas, max_fee, tip):
 
 
 def drop_gone(logs, cash, left):
-    """換金できるお金でないトークンのうち、取引の後の本当の残高（left(トークン)＝契約と OWNER の合計）が 0 のものの記録を外す。
+    """換金できるお金でないトークンのうち、取引で本当の残高が増えていないもの（left(トークン)＝契約と OWNER の合計の増えた量が 0）の記録を外す。
     送るたびに手数料が引かれるトークン（RAIN は 1%）は、全部送り出しても記録の足し引きでは残って見えるため（12-23）。
-    1 でも残っていれば外さない＝ cash_delta が「閉じ込め」で止める。読めなければ例外（送らない）。"""
+    1 でも増えていれば外さない＝ cash_delta が「閉じ込め」で止める。読めなければ例外（送らない）。"""
     toks = {(lg.get("address") or "").lower() for lg in logs if (lg.get("topics") or [""])[0].lower() == T_TRANSFER}
     gone = {t for t in toks if t != NATIVE_PSEUDO and t not in cash and left(t) == 0}
     return [lg for lg in logs if (lg.get("address") or "").lower() not in gone]
@@ -867,18 +882,21 @@ def _balance_calls(to, tok):
     return [{"to": tok, "data": "0x70a08231" + a[2:].lower().rjust(64, "0")} for a in (OWNER, to)]
 
 
-def _held(chain, to, tok):
-    """今の残高の合計（契約と OWNER）。"""
-    return sum(int(rpc(chain, "eth_call", [c, "latest"]), 16) for c in _balance_calls(to, tok))
+def _held(chain, to, tok, block):
+    """残高の合計（契約と OWNER）が、入ったブロックの前から後でどれだけ増えたか。"""
+    a, b = (sum(int(rpc(chain, "eth_call", [c, hex(n)]), 16) for c in _balance_calls(to, tok)) for n in (block, block - 1))
+    return max(0, a - b)
 
 
 def _left_at(chain, to, data, at, gas, tok):
-    """時刻を at に進めた試算で、取引の直後に残っている量（契約と OWNER）。"""
-    calls = [{"from": OWNER, "to": to, "data": data, "gas": hex(gas)}] + _balance_calls(to, tok)
+    """時刻を at に進めた試算で、取引の前から後で増えた量（契約と OWNER の合計）。
+    12-23 の再確認：前は後の残高そのものを見ていたので、だれかが OWNER に 1 粒でも送りつけると、毎日「閉じ込め」で送れなくなるところだった。"""
+    calls = _balance_calls(to, tok) + [{"from": OWNER, "to": to, "data": data, "gas": hex(gas)}] + _balance_calls(to, tok)
     r = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{"blockOverrides": {"time": hex(at)}, "calls": calls}]}, "latest"], timeout=4)[0]["calls"]
-    if len(r) != 3 or any(c.get("status") != "0x1" for c in r):
+    if len(r) != 5 or any(c.get("status") != "0x1" for c in r):
         raise RuntimeError(f"{tok} の残りを確かめられない")
-    return sum(int(c["returnData"], 16) for c in r[1:])
+    n = [int(c["returnData"], 16) for c in (*r[:2], *r[3:])]
+    return max(0, sum(n[2:]) - sum(n[:2]))
 
 
 def burst_plan(unit, to, data, opens_at, limits):
@@ -918,14 +936,22 @@ def burst(unit, to, data, opens_at, signer, limits):
     chain = c["chain"]
     row = {"unit": unit, "chain": chain, "opens_at": opens_at, "at": jst(), "txs": []}
     try:
-        time.sleep(max(0.0, opens_at - 14 - time.time()))
+        time.sleep(max(0.0, opens_at - BURST_PLAN_SEC - 20 - time.time()))
+        try:                                   # 値段（外のサイト。最大 20 秒かかりうる）を先に覚えておくための空回し。結果は使わない
+            burst_plan(unit, to, data, opens_at, limits)
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(max(0.0, opens_at - BURST_PLAN_SEC - time.time()))
         gas, top, tip, n, usd, npx = _retry(lambda: burst_plan(unit, to, data, opens_at, limits), opens_at - 6)
         worst = gas * n * top / 1e18 * npx
-        _, today = ledger()
-        if others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) + worst > limits.get("n_daily_loss_usd", 0):
+        # 帳簿は、ほかの bot が書いている途中で読めないことがある（1 回の失敗でその日を逃さない）
+        spent = _retry(lambda: others_loss() + (lambda d: d["loss_usd"] - d.get("deploy_usd", 0.0))(ledger()[1]), opens_at - 5.5)
+        if spent + worst > limits.get("n_daily_loss_usd", 0):
             raise RuntimeError("1 日の損失の上限")
+        time.sleep(max(0.0, opens_at - 14 - time.time()))      # 番号は、ほかの送信が止まってから（burst_quiet は 20 秒前から）読む
         nonce, cid = _retry(lambda: (int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16), int(rpc(chain, "eth_chainId", []), 16)), opens_at - 5)
-        raws = list(BURST_POOL.map(lambda i: raw_tx(cid, nonce + i, signer, to, data, gas, top, tip), range(n)))
+        # まだ 1 本も出していないので、署名の失敗（KMS の一時的な断り）はやり直してよい
+        raws = _retry(lambda: list(BURST_POOL.map(lambda i: raw_tx(cid, nonce + i, signer, to, data, gas, top, tip), range(n))), opens_at - 3)
         row.update(expected_usd=round(usd, 4), gwei=round(top / 1e9), gas=gas, worst_usd=round(worst, 4), ready_before_sec=round(opens_at - time.time(), 2))
         time.sleep(max(0.0, opens_at - 4 - time.time()))
         start = _retry(lambda: opening_block(_stamps(chain), opens_at, c["block_sec"])[0], opens_at - 2.2) - c["block_sec"]      # 直前にもう一度、時刻を読み直す
@@ -955,7 +981,7 @@ def burst(unit, to, data, opens_at, signer, limits):
                     t.update(status=rec["status"], block=int(rec["blockNumber"], 16), index=int(rec["transactionIndex"], 16))
                     if rec["status"] == "0x1":
                         cash = CASH.get(chain) or {}
-                        read, _, got = cash_delta(chain, to, drop_gone(rec["logs"], cash, lambda tok: _held(chain, to, tok)), cash)
+                        read, _, got = cash_delta(chain, to, drop_gone(rec["logs"], cash, lambda tok: _held(chain, to, tok, t["block"])), cash)
                         t["received_usd"] = round(got, 4) if read else None
                         today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got or 0.0, 0.0), 6)
             except Exception as e:  # noqa: BLE001

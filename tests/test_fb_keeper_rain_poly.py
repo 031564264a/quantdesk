@@ -103,6 +103,15 @@ def test_study_records_the_winner(monkeypatch):
 
 # ---------- 送る係：手数料つきのトークンの残りの確かめ ----------
 
+def test_held_counts_only_the_increase(monkeypatch):
+    from live import ai_live as L
+    v = {hex(50): 9, hex(49): 4}
+    monkeypatch.setattr(L, "rpc", lambda c, m, p, *a: hex(v[p[1]]))
+    assert L._held("polygon", "0x" + "66" * 20, u.RAIN, 50) == 10
+    v[hex(50)] = 1
+    assert L._held("polygon", "0x" + "66" * 20, u.RAIN, 50) == 0
+
+
 def test_drop_gone_uses_real_balances():
     from live import ai_live as L
     me, other = L.OWNER.lower(), "0x" + "77" * 20
@@ -126,11 +135,12 @@ def test_left_at_reads_owner_and_contract(monkeypatch):
 
     def rpc(chain, m, p, timeout=15):
         got["calls"] = p[0]["blockStateCalls"][0]["calls"]
-        return [{"calls": [{"status": "0x1", "returnData": "0x"}, {"status": "0x1", "returnData": hex(2)}, {"status": got.get("st", "0x1"), "returnData": hex(3)}]}]
+        b = lambda v: {"status": "0x1", "returnData": hex(v)}  # noqa: E731
+        return [{"calls": [b(7), b(0), {"status": got.get("st", "0x1"), "returnData": "0x"}, b(9), b(3)]}]      # 前 7+0 → 後 9+3
     monkeypatch.setattr(L, "rpc", rpc)
     bot = "0x" + "66" * 20
     assert L._left_at("polygon", bot, "0x12", DAY, 9, u.RAIN) == 5
-    assert [c["to"] for c in got["calls"]] == [bot, u.RAIN, u.RAIN] and got["calls"][1]["data"].endswith(L.OWNER[2:].lower()) and got["calls"][2]["data"].endswith(bot[2:])
+    assert [c["to"] for c in got["calls"]] == [u.RAIN, u.RAIN, bot, u.RAIN, u.RAIN] and got["calls"][3]["data"].endswith(L.OWNER[2:].lower()) and got["calls"][4]["data"].endswith(bot[2:])
     got["st"] = "0x0"
     with pytest.raises(RuntimeError):
         L._left_at("polygon", bot, "0x12", DAY, 9, u.RAIN)

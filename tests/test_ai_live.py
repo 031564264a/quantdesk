@@ -385,7 +385,7 @@ def test_opening_block_matches_past_days(tmp_path, monkeypatch):
             pass
 
 
-def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0, held=1):
+def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0, held=1, dust=0, sign_fail=0, slow_px=0.0):
     m = _load(tmp_path, monkeypatch)
     m.SWITCH.write_text("")
     clock, sent = [DAY - 60.0], []
@@ -396,9 +396,20 @@ def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", toke
         if kill_at is not None and clock[0] >= DAY + kill_at:
             m.KILL.write_text("")
     monkeypatch.setattr(m.time, "sleep", sleep)
-    monkeypatch.setattr(m, "native_usd", lambda c: 0.0538)
     monkeypatch.setattr(m, "_token_usd", lambda c, t, k: 0.0538)
-    monkeypatch.setattr(m, "raw_tx", lambda cid, nonce, s, to, data, gas, mf, tip: (nonce, gas, mf, tip))
+    sf, px = [sign_fail], [slow_px]
+
+    def raw(cid, nonce, s, to, data, gas, mf, tip):
+        if sf[0]:
+            sf[0] -= 1
+            raise RuntimeError("KMS throttled")
+        return nonce, gas, mf, tip
+    monkeypatch.setattr(m, "raw_tx", raw)
+
+    def native(c):
+        clock[0] += px.pop() if px else 0.0      # 値段のサイトが遅いのは最初の 1 回（後は覚えている）
+        return 0.0538
+    monkeypatch.setattr(m, "native_usd", native)
     if loss:
         monkeypatch.setattr(m, "ledger", lambda: ({}, {"loss_usd": loss, "sent": 0}))
     logs = [{"address": token, "data": hex(amount), "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + m.OWNER[2:].lower()]}]
@@ -417,8 +428,11 @@ def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", toke
             return {"timestamp": hex(int(DAY + i * 1.5)), "baseFeePerGas": hex(250 * 10 ** 9)}
         if method == "eth_simulateV1":
             assert params[0]["blockStateCalls"][0]["blockOverrides"] == {"time": hex(DAY)}
-            n = len(params[0]["blockStateCalls"][0]["calls"])                # 2 つ目からは、取引の後の残高の読み取り
-            return [{"calls": [{"status": status, "gasUsed": hex(870_000), "logs": logs}] + [{"status": "0x1", "returnData": hex(held)}] * (n - 1)}]
+            tx = {"status": status, "gasUsed": hex(870_000), "logs": logs}
+            bal_ = lambda v: {"status": "0x1", "returnData": hex(v)}  # noqa: E731
+            if len(params[0]["blockStateCalls"][0]["calls"]) == 1:
+                return [{"calls": [tx]}]
+            return [{"calls": [bal_(dust), bal_(0), tx, bal_(dust + held), bal_(0)]}]      # 前の残高 2 つ・取引・後の残高 2 つ
         if method == "eth_sendRawTransaction":
             sent.append((round(clock[0] - DAY, 2), *params[0]))
             return hex(params[0][0])
@@ -455,6 +469,32 @@ def test_burst_refuses(tmp_path, monkeypatch):
     assert sent == [] and "純益がガス代以下" in row["skipped"], row
 
 
+def test_burst_is_not_blocked_by_dust_sent_to_us(tmp_path, monkeypatch):
+    """だれかが OWNER に換金できないトークンを送りつけても、取引で増えていなければ止まらない。増えれば止まる。"""
+    other = "0x" + "77" * 20
+    for i, (held, why) in enumerate(((0, "純益がガス代以下"), (1, "閉じ込め"))):
+        d = tmp_path / str(i)
+        d.mkdir()
+        assert why in _burst(d, monkeypatch, token=other, held=held, dust=5)[1]["skipped"]
+
+
+def test_burst_survives_slow_price_and_signing_errors(tmp_path, monkeypatch):
+    _, row, sent = _burst(tmp_path, monkeypatch, sign_fail=3, slow_px=20.0)
+    assert len(sent) == 8 and "skipped" not in row and row["ready_before_sec"] > 5
+
+
+def test_nobody_else_uses_the_nonce_during_the_burst(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    assert [m.burst_quiet("polygon", DAY + x) for x in (-21, -20, 0, 11, 12)] == [False, True, True, True, False] and not m.burst_quiet("base", DAY)
+    monkeypatch.setattr(m, "burst_quiet", lambda c: True)
+    monkeypatch.setattr(m, "rpc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("番号も読まない")))
+    try:
+        m.send_tx("polygon", None, "0x" + "22" * 20, "0x11", 1, 1, 1)
+        raise AssertionError("送った")
+    except RuntimeError as e:
+        assert "譲る" in str(e)
+
+
 def test_burst_stops_at_kill_switch(tmp_path, monkeypatch):
     _, row, sent = _burst(tmp_path, monkeypatch, kill_at=-1.7)
     assert len(sent) == 2 and len(row["txs"]) == 2
@@ -473,7 +513,7 @@ def test_burst_is_armed_once_and_only_for_rain(tmp_path, monkeypatch):
     it = {"chain": "polygon", "data": "0x11", "opens_at": DAY}
     arm = lambda x, now: m.arm_burst(RAIN, "0x" + "22" * 20, x, lambda k: object(), "k", {}, now)  # noqa: E731
     assert "許していない" in arm({**it, "opens_at": DAY + 60}, DAY - 50) and "許していない" in arm({**it, "chain": "base"}, DAY - 50)
-    assert "前でない" in arm(it, DAY - 200) and "前でない" in arm(it, DAY + 1) and ran == []
+    assert "前でない" in arm(it, DAY - 400) and "前でない" in arm(it, DAY + 1) and ran == []
     arm(it, DAY - 60), arm(it, DAY - 50)
     m._BURSTS[(RAIN, DAY)].join(5)
     assert ran == [RAIN]

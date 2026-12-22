@@ -12,7 +12,10 @@ if [ -z "${QD_SYNC_COPY:-}" ]; then
 fi
 # 12-23：00:00 UTC ちょうどに 1 回だけ取れる機会（RAIN は毎日、vlCVX は木曜）の前後は休む。
 # この回が送る係や中継を再起動すると、その日の機会を逃す。次の回（3 分後）がまとめて行う
-case "$(date -u +%H%M)" in 2357|2358|2359|0000) exit 0 ;; esac
+# 12-23 の再確認：1 回が 10〜15 分かかることがある（03:46 → 03:58）。直前に始まった回が 00:00 にかかって再起動しないよう、
+# 23:40 から始めず、動いている回も再起動・デプロイの前で 00:01 まで待つ（hold）
+case "$(date -u +%H%M)" in 234?|235?|0000) exit 0 ;; esac
+hold() { while case "$(date -u +%H%M)" in 235?|0000) true ;; *) false ;; esac; do sleep 5; done; }
 R=/home/ubuntu/quantdesk
 U="sudo -u ubuntu"
 JST() { TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'; }
@@ -135,6 +138,7 @@ fi
   echo "--- journal"; journalctl -u qd-cx-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/cx_builder_diag.txt
 # 12-16 22:40 オーナー決定 A：AI（Astra など）が作った本番用 bot（bots/*/live/）を関門で調べてデプロイし、依頼を送る係を動かす（live/ai_live.py）。
 # /etc/quantdesk/AUTO_RELEASE（オーナー）がある間だけ。無ければ送る係を止める。
+hold
 if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
   $U /home/ubuntu/qd/bin/python -c "import solcx" 2>/dev/null || timeout 300 $U /home/ubuntu/qd/bin/pip install -q py-solc-x rlp eth-keys >/dev/null 2>&1
   timeout 600 $U env $(grep '^KMS_KEY_ID=' /etc/quantdesk/liq_flash_l2.env) AWS_REGION=us-east-1 /home/ubuntu/qd/bin/python $R/live/ai_live.py deploy > $R/wiki/status/ai_live_deploy.txt 2>&1 || true
@@ -248,6 +252,7 @@ chown -R ubuntu:ubuntu $R/wiki/status $R/wiki/notes
 cd $R/wiki && $U git add status notes >/dev/null && $U git commit -qm "status: $(JST)" >/dev/null 2>&1; $U git push -q origin HEAD:wiki 2>/dev/null
 
 cd $R
+hold
 OLD=$($U git rev-parse HEAD)
 $U git fetch -q origin main || exit 0
 NEW=$($U git rev-parse origin/main)
@@ -300,6 +305,7 @@ started_at() {  # サービスの起動時刻（epoch 秒）。動いていな�
   local t; t=$(systemctl show -p ActiveEnterTimestamp --value "$1")
   [ -n "$t" ] && [ "$t" != "n/a" ] && date -d "$t" +%s 2>/dev/null
 }
+hold
 # 12-17 01:24 オーナー指示「再起動もあなたがやるようにして」：本番 bot（qd-live-*）と送る係（qd-ai-exec）も、
 # AUTO_RELEASE があり停止スイッチが無いときだけ、コードが起動より新しければ入れ直す（本番 bot は起動前に live/gate.py の関門を通る）。
 if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
@@ -384,6 +390,7 @@ fi
 $U /home/ubuntu/qd/bin/python -c "import websockets.sync.client" 2>/dev/null || timeout 120 $U /home/ubuntu/qd/bin/pip install -q "websockets>=12" >/dev/null 2>&1
 ct=$($U git log -1 --format=%ct -- quantdesk/agentdesk/rpc_relay.py quantdesk/agentdesk/pending_feed.py config/agentdesk.yaml start_relay.sh 2>/dev/null); ct=${ct:-0}   # 12-18：起動スクリプトの変更でも再起動
 st=$(started_at qd-relay); st=${st:-$ct}
+hold
 if # DeepSeek 作り手が変わった、または agents_ds/RUN_NOW が更新されたら、毎時の時刻を待たずにすぐ1回動かす（動作確認用）
 echo "$CHANGED" | grep -q '^agents_ds/' && systemctl start --no-block qd-ds-builder.service && echo "started qd-ds-builder"
 echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^quantdesk/agentdesk/pending_feed.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
