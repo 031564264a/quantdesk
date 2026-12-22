@@ -37,7 +37,8 @@ def test_double_base_no_longer_blocks_when_it_fits_the_cap(b):
     assert mf <= 500 * G and tip > 78 * G                              # 勝者のチップは 78 gwei
     assert b.bid("polygon", 560, 480 * G, 30 * G, 1_200_000, 0.1, 0, LIM, 0, 10 ** 20)[0] > 500 * G   # 余裕が残せなければ今までどおり見送り
     assert b.bid("scroll", 560, G, 1, 1_200_000, 1475, 0, LIM, 0, 10 ** 20) == (2 * G + 1, 1)          # 表に無いチェーン
-    assert b.bid("arbitrum", 560, int(.01 * G), 0, 2_500_000, 1475, 0, LIM, 0, 10 ** 20)[1] == 0       # 着いた順のチェーンは上げない
+    m, t = b.bid("arbitrum", 560, int(.01 * G), 0, 2_500_000, 1475, 0, LIM, 0, 10 ** 20)      # 12-23：Arbitrum も今はチップの高い順。上げるが、1 回の上限は超えない
+    assert t > 0 and 2_500_000 * m / 1e18 * 1475 <= LIM["x_per_tx_usd"]
     assert b.bid("base@x", 60, int(.006 * G), 0, 1_200_000, 1475, .02, LIM, 0, 10 ** 20)[1] > .4 * G
 
 

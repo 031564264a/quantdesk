@@ -293,7 +293,7 @@ def preflight(cost_cap_usd, limits, ledger, chain, max_fee_wei, base_fee_wei):
 
 # 12-22 22:10 オーナー許可「チップを利益に応じて上げるように変えて反映して」（notes/2026-12-22-2215-tip-by-profit.md）
 TIP_SHARE = 0.4                  # 利益（base fee を引いた後）のうちチップに回す割合。Base の勝者 3 件は 27〜54% を払っていた
-NO_TIP_RAISE = {"arbitrum"}      # 着いた順に並ぶチェーン。チップを上げても順番は変わらない
+NO_TIP_RAISE = set()            # 12-23：arbitrum を外した。今はチップが実際に取られ、高い順に並ぶ（150 ブロックで次が安い 641 組・高い 127 組。notes/2026-12-23-0515-arbitrum-tip-order.md）
 
 
 def bid(chain, profit_usd, base, tip, gas, native, l1_fee_usd, limits, loss_today, balance=None):
