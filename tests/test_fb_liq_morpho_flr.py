@@ -65,6 +65,13 @@ def test_every_callback_checks_its_caller():
     assert u.sel("enosysdexV3SwapCallback(int256,int256,bytes)").hex() == "8ae6e750"      # Enosys のプールが実際に呼んだ番号（12-22、公開 RPC）
 
 
+def test_paths_are_connected_and_end_in_the_loan():
+    assert set(u.PATHS) == {u.FXRP, u.STXRP, u.WFLR}
+    for coll, ps in u.PATHS.items():
+        for path in ps:
+            assert path[-1][1] == u.USDT0 and coll not in [t for _, t in path] and all(len(p) == 42 and p == p.lower() for p, _ in path)
+
+
 def test_legs_always_sum_to_10000():
     paths = [((A, u.USDT0),) for A in ("0x" + "1" * 40, "0x" + "2" * 40, "0x" + "3" * 40)]
     for w in ([1, 1, 1], [7, 0, 2.5], [0, 0, 5], [1e12, 1, 3]):

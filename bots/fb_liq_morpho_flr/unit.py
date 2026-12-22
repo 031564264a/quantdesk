@@ -28,6 +28,7 @@ MORPHO = "0xf4346f5132e810f80a28487a79c7559d9797e8b0"
 USDT0 = "0xe7cd86e13ac4309349f30b3435a9d337750fc82d"
 WFLR = "0x1d80c49bbbcd1c0911346656b529df9e5c2f783d"
 FXRP = "0xad552a648c74d49e10027ab8a618a3ad4901c5be"
+STXRP = "0x4c18ff3c89632c3dd62e796c0afa5c07c4c1b2b3"
 DECIMALS = {USDT0: 6}                                      # 借入の通貨（利益が残る通貨）
 PRICE_POOL = "0x19228319d394d871e78e428286418c5df3b9d857"  # WFLR/USDT0（token0 = WFLR、Algebra 型なので globalState）。ドル換算にも使う
 # 相手が売ったプール（集中流動性。払いを求める名前は 3 種類：uniswap・algebra・enosysdexV3）。担保ごとの売り道 [(プール, 受け取る通貨), …]
@@ -38,6 +39,12 @@ PATHS = {
         (("0x88d46717b16619b37fa2dfd2f038defb4459f1f7", USDT0),),
         (("0xb4cb11a84cfbd8f6336dc9417ac45c1f8e5b59e7", WFLR), ("0x3c2a7b76795e58829faaa034486d417dd0155162", USDT0)),
         (("0x9f6c46f190351275e47d7ad8d3f2c9487569211e", WFLR), ("0x19228319d394d871e78e428286418c5df3b9d857", USDT0)),
+    ),
+    # stXRP 担保（lltv 0.625、上乗せ約 12.7%）：FXRP に替えてから売る。相手 0xabcacd2d の 0x5aca71afcc3440d8b04b2c028c71b75f6a363a4b5b40c2735d70a50e06f12974（返済 59,837）と同じ道
+    STXRP: (
+        (("0x2a91d9296ee2fe4139b49c7071b2f29f59a9f9ae", FXRP), ("0x927485d88a66253c63af9163dca5f21c25a57393", USDT0)),
+        (("0xa4ce7dafc6fb5aceedd0070620b72ab8f09b0770", FXRP), ("0x686f53f0950ef193c887527ec027e6a574a4dbe1", USDT0)),
+        (("0xffed33d28ca65e52e927849f456d8e820b324508", FXRP), ("0x88d46717b16619b37fa2dfd2f038defb4459f1f7", USDT0)),
     ),
     WFLR: (
         (("0x3c2a7b76795e58829faaa034486d417dd0155162", USDT0),),
@@ -513,7 +520,7 @@ def paths_of(coll, flr):
         v = []
         for _, tok in path:
             b = next(got)
-            v.append((word(b) if b else 0) / (1e6 if tok == USDT0 else 1e18 / max(flr, 1e-9)))
+            v.append((word(b) if b else 0) / (1e18 / max(flr, 1e-9) if tok == WFLR else 1e6))
         if min(v) > 0:
             out.append((min(v), path))
     return sorted(out, key=lambda x: -x[0])
