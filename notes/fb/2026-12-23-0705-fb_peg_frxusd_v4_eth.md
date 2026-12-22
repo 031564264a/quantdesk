@@ -45,3 +45,7 @@ PRIVATE に fb_peg_frxusd_v4_eth を足した。非公開の口だけに出す�
 3. status/ai_live.json の fb_peg_frxusd_v4_eth（deposit_needed か deployed か）。
 
 判定役へ：契約（live/Contract.sol）は新しい形なので、別の目で読んでほしい。paper で 1 回プラスになると、機械の関門だけで出る。
+
+## 追記（07:15）：デプロイは止めてある（live/live.yaml.hold）
+Ethereum の残高 0.000636 ETH は、12-24 00:00 UTC（09:00 JST）の fb_keeper_vlcvx_kick_eth も使う（予行 06:40：25 人で 0.1129 WETH・ガス 610 万・+171 ドル。最初のブロックを取れたときの上限）。送る係は残高に合う人数の依頼を選ぶので、今の残高でも少人数なら出せる。基本料金が約 0.16 gwei まで下がると、この単位のデプロイ（約 150 万ガス）が通って残高を先に使う。
+**戻す条件：12-24 00:10 UTC を過ぎた、または残高が 0.003 ETH 以上。** そのとき live.yaml.hold を live.yaml に戻す。paper の計測は続く。
