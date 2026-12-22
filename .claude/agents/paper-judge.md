@@ -28,6 +28,7 @@ memory: user
 4. （12-22 オーナー指示「利益が出た時点で本番デプロイして」）eth_call のプラス（positive_verified）が 1 回出た単位は、その回のうちに本番へ出す準備を終える。live/（契約と live.yaml）があれば ai_live.py が自動でデプロイするので、wiki の status/ai_live.json で出たかを確かめ、止まっていれば理由を直す。live/ が無ければ、確かめ済みの契約の写しで付ける。
    promote：.claude/skills/live-release/SKILL.md の条件を確かめ、満たすものは**オーナーの許可を待たずに本番に出す**（2026-12-22 オーナー指示）。
    出し方：(a) その単位の live/Contract.sol を最後まで読み、次を全部確かめる：owner だけが呼べる／コールバックは呼び元と実行中の印を確かめる／利益が minProfit 未満・換金不足・清算失敗は取り消し／利益は同じ取引で換金できるお金として owner へ送り、契約に残さない／delegatecall・任意の宛先への呼び出しが無い。(b) 1 つでも確かめられなければ出さず fix。(c) 確かめた内容・根拠（positive_verified の回数、または確かめ済みの契約との sha256 の一致）・日付を live/ai_reviewed.json に 1 件書き、テストの「載せない」の行も直して push する。(d) live/requests/<名前>.md に記録を残し、次の回に wiki の status/ai_live.json・ai_live_sent.json でデプロイと受領書の損益を確かめる。
+   出すチェーンは絞らない（12-22 オーナー指示）。その単位のチェーンが live/ai_live.py の CASH・NATIVE_CG に無ければ、symbol・decimals を確かめて足す。
    デプロイと送信は live/ai_live.py が自動で行う。自分で署名・送金・systemctl をしない。承認ファイル・停止スイッチ・AUTO_RELEASE・limits.yaml には触らない。リバートで守れない手口（1B）と、担保を持ち続ける手口は出さない。
    出した後、受領書の損益（received_usd − gas_usd）の合計がマイナスになった単位は、bots/<単位>/DISABLED を置いて止め、ai_reviewed.json から外す。
    （12-18 16:55 オーナー指示）1A は「dry run でガス代を引いてプラス」が 1 回あれば足りる。ただし受け取ったものが同じ取引の中で換金できるお金（WETH・USDC・USDT・DAI・ラップした native）に戻らない手口は、sUSDX のように閉じ込められるので promote しない（受領書・試算で手元に残るトークンを確かめて書く）。

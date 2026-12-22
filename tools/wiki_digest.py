@@ -133,23 +133,15 @@ def builder_attempts():
     return out
 
 
-def live_chains():
-    """live/limits.yaml の max_gas_gwei が 0 より大きいチェーン（本番で送れるチェーン。変えるのはオーナー）。"""
-    m = re.search(r"max_gas_gwei:\s*\{([^}]*)\}", (ROOT / "live" / "limits.yaml").read_text())
-    out = set()
-    for part in (m.group(1).split(",") if m else []):
-        k, _, v = part.partition(":")
-        try:
-            if float(v) > 0:
-                out.add(k.strip())
-        except ValueError:
-            pass
-    return out
+def off_chains():
+    """live/limits.yaml の max_gas_gwei に 0 と書いたチェーン（本番に出さない）。表に無いチェーンは出してよい（12-22 オーナー指示）。"""
+    m = re.search(r"^max_gas_gwei:\s*\{([^}]*)\}", (ROOT / "live" / "limits.yaml").read_text(encoding="utf-8"), re.M)
+    return {k for k, v in re.findall(r"([\w-]+)\s*:\s*([0-9.]+)", m.group(1) if m else "") if float(v) == 0}
 
 
 def cards(mrows, b, registry):
     covered = covered_liq_aave()
-    allowed = live_chains()
+    off = off_chains()
     att = builder_attempts()
     out = []
     # 12-16 06:50 オーナー指示「チェーンを増やして」：狙う市場（点数の上位）だけでなく、清算が 1 件以上あった Aave 系の市場はすべてカードにする
@@ -175,7 +167,7 @@ def cards(mrows, b, registry):
                     "evidence": r["evidence"][:2], "attempts": a or None,
                     # 12-16 14:20：まねる相手の換金ルート（受領書から。清算回数の多い順に 2 人）
                     "routes": dict(sorted(r.get("routes", {}).items(), key=lambda kv: -kv[1].get("n", 0))[:2]),
-                    "live_allowed": r["chain"] in allowed})   # False なら paper の試し打ちまで。本番に出すにはオーナーが limits.yaml を変える
+                    "live_allowed": r["chain"] not in off})
     # 稼ぎ手（u_earner_follow の copyable、u_earner_verify の plausible）：まだ型が無いので Opus の深掘りに回す
     fol = ((b.get("u_earner_follow") or {}).get("latest") or {})
     ver = (((b.get("u_earner_verify") or {}).get("latest") or {}).get("cumulative") or {})
@@ -188,7 +180,7 @@ def cards(mrows, b, registry):
         out.insert(0, {"id": f"copy_call:{c['note']}", "template": "copy_call",
                        "status": "ready" if registry.get("copy_call", {}).get("status") == "ready" else "needs_template",
                        "chain": c.get("chain"), "note": f"notes/earners/{c['note']}", "target": c.get("to"), "selector": c.get("sel"),
-                       "copy_net_usd": c.get("net_usd"), "evidence": c.get("txs"), "live_allowed": c.get("chain") in allowed})
+                       "copy_net_usd": c.get("net_usd"), "evidence": c.get("txs"), "live_allowed": c.get("chain") not in off})
     # 12-16 14:25：プロトコルのイベントで裏付けのある稼ぎ手だけをカードにする（スワップだけの「受け取り − 支払い」は入金・ブリッジが混ざる）
     notes = list(dict.fromkeys(ver.get("plausible_evented") or []))
     for note in notes[:60]:

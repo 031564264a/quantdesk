@@ -10,7 +10,7 @@ quantdesk ではこれまでデプロイ・起動はオーナーだけだった�
 
 オーナーの手に残すもの（このプログラムは触らない・変えない）：
   - 入口のスイッチ /etc/quantdesk/AUTO_RELEASE（オーナーが作る。無ければ何もしない）と停止スイッチ /etc/quantdesk/KILL（あれば何もしない）
-  - live/limits.yaml（損失の上限・チェーンごとのガスの上限）。max_gas_gwei が 0 か無いチェーンには出さない
+  - live/limits.yaml（損失の上限・チェーンごとのガスの上限）。max_gas_gwei が 0 のチェーンには出さない。表に無いチェーンは金額の上限だけで守る（12-22 オーナー指示「許可されたチェーンの一覧は取り下げ。選択肢を狭めたくない」）
   - 入金（残高が足りないチェーンは「入金待ち」と記録して飛ばす）
   - 鍵（KMS の署名は deploy_contract.py の中で。このプログラムは鍵の値を読まない。キー ID は公開情報）
 上限：デプロイの回数は無制限（12-19 オーナー指示。前は 1 日 3 回）、デプロイのガス代の見積もりの合計は 1 日 n_daily_loss_usd まで。
@@ -191,8 +191,8 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
         if env.get(env_key(m)):
             report["markets"][m] = "live"
             continue
-        if gwei.get(chain, 0) <= 0:
-            report["markets"][m] = "limits_missing（limits.yaml の max_gas_gwei に無いか 0。オーナーが足す）"
+        if gwei.get(chain, 1) <= 0:      # 表に無いチェーンも出す（12-22 オーナー指示）。0 と書いたチェーンだけ出さない
+            report["markets"][m] = "chain_off（limits.yaml の max_gas_gwei が 0）"
             continue
         if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
             report["markets"][m] = "daily_cap（今日のデプロイ上限）"

@@ -360,9 +360,28 @@ def wait_receipt(chain, h, tries=60):
     return None
 
 
+# ガス代の通貨（CoinGecko の名前）。表に無いチェーンは None を返し、費用を計算できないので送らない
+# （前は無いチェーンを全部 ETH とみなしていた。BTC がガス代のチェーンだと費用を 1/30 に見誤る）
+NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
+             "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network",
+             "berachain": "berachain-bera", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain",
+             "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "apechain": "apecoin",
+             **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
+                                        "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
+                                        "arbitrum_nova", "katana", "abstract")}}
+
+
+def chain_cap(limits, chain):
+    """ガス価格の上限（gwei）。表に無いチェーンは None＝価格の上限なし（1 回・1 日の金額の上限だけで守る）。0 は「出さない」。
+    12-22 オーナー指示「許可されたチェーンの一覧は取り下げ。選択肢を狭めたくない」"""
+    v = (limits.get("max_gas_gwei") or {}).get(chain)
+    return None if v is None else float(v)
+
+
 def native_usd(chain):
-    cg = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
-          "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network"}.get(chain, "ethereum")
+    cg = NATIVE_CG.get(chain)
+    if not cg:
+        return None
     try:
         return requests.get(f"https://coins.llama.fi/prices/current/coingecko:{cg}", timeout=20).json()["coins"][f"coingecko:{cg}"]["price"]
     except Exception:  # noqa: BLE001
@@ -376,7 +395,8 @@ def fees(chain, limits):
         tip = int(rpc(chain, "eth_maxPriorityFeePerGas", []), 16)
     except RuntimeError:
         tip = 0
-    cap = int(limits.get("max_gas_gwei", {}).get(chain, 0) * 1e9)
+    g = chain_cap(limits, chain)
+    cap = base * 2 + tip if g is None else int(g * 1e9)
     return min(base * 2 + tip, cap), min(tip, cap), cap
 
 
@@ -428,8 +448,8 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
         for chain in cfg["chains"]:
             if reg.get(unit, {}).get(chain):
                 continue
-            if limits.get("max_gas_gwei", {}).get(chain, 0) <= 0:
-                report["units"].setdefault(unit, {})[chain] = "limits_missing"
+            if chain_cap(limits, chain) == 0:
+                report["units"].setdefault(unit, {})[chain] = "chain_off（limits.yaml で 0）"
                 continue
             if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
                 report["units"].setdefault(unit, {})[chain] = "daily_cap"

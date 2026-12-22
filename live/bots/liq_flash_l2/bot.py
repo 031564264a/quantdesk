@@ -183,6 +183,9 @@ class Ledger:
         self.path.write_text(json.dumps(self.d, indent=1))
 
 
+NO_CAP_GWEI = 1e6   # limits.yaml に無いチェーンのガス価格の上限（実質なし。x_per_tx_usd と n_daily_loss_usd で守る）。12-22 オーナー指示「許可されたチェーンの一覧は取り下げ。選択肢を狭めたくない」
+
+
 def preflight(cost_cap_usd, limits, ledger, chain, max_fee_wei, base_fee_wei):
     """送ってよいかの最終確認。理由（文字列）を返す。None なら送ってよい。"""
     if KILL.exists():
@@ -192,7 +195,7 @@ def preflight(cost_cap_usd, limits, ledger, chain, max_fee_wei, base_fee_wei):
     if ledger.loss_today() + cost_cap_usd > limits.get("n_daily_loss_usd", 0):
         return "daily_loss_limit"
     # 12-18：「base@aave_auto_base_0x8f44fd」のような 2 つ目以降の市場も、ガスの上限は中継のチェーン名（@ の前）で引く
-    cap_gwei = limits.get("max_gas_gwei", {}).get(chain.split("@")[0], 0)
+    cap_gwei = limits.get("max_gas_gwei", {}).get(chain.split("@")[0], NO_CAP_GWEI)
     if cap_gwei <= 0:
         return "chain_not_allowed"
     if max_fee_wei > cap_gwei * 1e9 or base_fee_wei > cap_gwei * 1e9:
@@ -212,7 +215,7 @@ def bid(chain, profit_usd, base, tip, gas, native, l1_fee_usd, limits, loss_toda
     base fee が次のブロックで 12.5% 上がっても入る余裕を残せないとき・標準のチップも払えないときは、標準の値を返す（preflight が見送る）。"""
     name = chain.split("@")[0]
     std = base * 2 + tip
-    cap = int(limits.get("max_gas_gwei", {}).get(name, 0) * 1e9)
+    cap = int(limits.get("max_gas_gwei", {}).get(name, NO_CAP_GWEI) * 1e9)
     floor = base + base // 8
     if cap < floor + tip or gas <= 0 or native <= 0:
         return std, tip
@@ -1046,7 +1049,7 @@ def main():
         # 本番：gate.py（ExecStartPre）を通ったうえで、契約のアドレスと KMS の鍵が揃っているチェーンだけ動かす
         signer = KmsSigner(os.environ["KMS_KEY_ID"], OWNER)
         chains = {n: c for n, c in chains.items() if os.environ.get(f"CONTRACT_{n.upper().replace('@', '_')}")
-                  and limits.get("max_gas_gwei", {}).get(n.split("@")[0], 0) > 0}
+                  and limits.get("max_gas_gwei", {}).get(n.split("@")[0], NO_CAP_GWEI) > 0}
         if not chains:
             raise SystemExit("CONTRACT_<CHAIN> が 1 つも無い（オーナーがデプロイして環境ファイルに書く）")
     try:

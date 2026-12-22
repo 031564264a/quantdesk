@@ -77,7 +77,7 @@ def test_focus_chains_limit_targets_and_cards(monkeypatch):
     """12-16 07:45 オーナー指示：狙う市場とカードは Arbitrum・Ethereum・HyperEVM だけ。表には全チェーンを残す。"""
     monkeypatch.setattr(WD, "FOCUS_CHAINS", {"arbitrum", "ethereum", "hyperevm"})
     monkeypatch.setattr(WD, "covered_liq_aave", lambda: set())
-    monkeypatch.setattr(WD, "live_chains", lambda: {"arbitrum"})
+    monkeypatch.setattr(WD, "off_chains", lambda: {"hyperevm"})
     monkeypatch.setattr(WD, "builder_attempts", lambda: {})
     b = {"u_liq_missed": {"latest": {"summary_24h": {
         "aave_base": {"count": 50, "net_pos_usd": 900, "n_liquidators": 2, "slow_share": 0.5},

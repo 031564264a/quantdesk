@@ -1,8 +1,9 @@
 [Unit]
-Description=quantdesk sync every 15 minutes
+Description=quantdesk sync (checks main every 3 minutes, full run when main moved or every 15 minutes)
 
 [Timer]
-OnCalendar=*:0/15
+OnCalendar=*:0/3
+AccuracySec=5s
 Persistent=true
 
 [Install]

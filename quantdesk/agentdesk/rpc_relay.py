@@ -740,6 +740,19 @@ def live_chains_from_limits(path: Path | None = None) -> set:
 LIVE_PUBLIC_CHAINS = live_chains_from_limits()
 
 
+def live_off_chains(path: Path | None = None) -> set:
+    """limits.yaml で 0 と書いたチェーン。ここに無いチェーンは、公開ノードを本番にも使ってよい（12-22 オーナー指示：チェーンの一覧で絞らない）。"""
+    path = path or Path(__file__).resolve().parents[2] / "live" / "limits.yaml"
+    try:
+        m = re.search(r"^max_gas_gwei:\s*\{([^}]*)\}", path.read_text(encoding="utf-8"), re.M)
+    except OSError:
+        return set()
+    return {k.strip() for k, v in re.findall(r"([\w-]+)\s*:\s*([0-9.]+)", m.group(1) if m else "") if float(v) == 0}
+
+
+LIVE_OFF_CHAINS = live_off_chains()
+
+
 def providers_from_public(existing: list) -> list:
     """config/public_rpcs.json（tools/build_public_rpcs.py が確かめた公開ノード）を提供元に足す。
     1チェーンに複数の接続先を持たせ、空いているところへ振り分ける（note の中継と同じ考え方）。"""
@@ -755,7 +768,7 @@ def providers_from_public(existing: list) -> list:
             # 16:40：1 秒 2→4 回。断られたら（429）中継がその提供元を冷ます（cooldown）ので、上限は少し攻めてよい
             # 20:30 Opus：本番 bot（liq_flash_l2）のチェーンは、公開ノードも live の予備にする（Base の live がキー付き 2 つだけで、
             # 両方 plan_limited で 1 時間冷まされ「no capacity for lane live」でデプロイできなかった）。live ではキー付きを先に使う
-            lanes = ["paper", "research"] + (["live"] if c["name"] in LIVE_PUBLIC_CHAINS else [])
+            lanes = ["paper", "research"] + (["live"] if c["name"] not in LIVE_OFF_CHAINS else [])
             out.append(Provider(f"pub_{c['name']}_{i}", [c["name"]], e["url"], 4, 5_000_000, lanes))
     return out
 
@@ -892,7 +905,7 @@ def build_router(cfg: dict) -> Router:
         ps += probe_keyed(providers_from_keys(ps))
     ps += providers_from_public(ps)
     for p in ps:   # 12-22 オーナー指示：dRPC は本番で送ってよいチェーンでは本番にも使う（前は paper・research だけで、本番は混む公開ノードに頼っていた）
-        if p.name.startswith("drpc_") and "live" not in p.lanes and set(p.chains) <= LIVE_PUBLIC_CHAINS:
+        if p.name.startswith("drpc_") and "live" not in p.lanes and not set(p.chains) & LIVE_OFF_CHAINS:
             p.lanes = ["live", *p.lanes]
     ps = [p for p in ps if p.resolved_url()]   # 19:15：キーが入っていない提供元（Infura・Ankr・Chainstack など）は使わない
     return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])

@@ -23,7 +23,7 @@ def test_live_has_solid_nodes_on_every_live_chain(monkeypatch):
     lanes = {p.name: p.lanes for p in r.providers}
     for c in ("ethereum", "base", "bsc", "arbitrum"):
         assert "live" in lanes[f"drpc_{c}"]
-    assert "live" not in lanes["drpc_zksync"]        # 本番で送れないチェーンは今までどおり
+    assert "live" in lanes["drpc_zksync"]            # 12-22 オーナー指示：表に無いチェーンも本番に使う（0 と書いたチェーンだけ使わない）
 
 
 def _wait(lane):

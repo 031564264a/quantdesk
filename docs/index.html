@@ -54,13 +54,12 @@ button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid va
 <div class="scroll"><table id="bots"><thead><tr><th>bot</th><th>チェーン</th><th>作った LLM</th><th>見込み</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>送信</th><th>成功</th><th>取り消し</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
 
 <h2>本番に出す条件</h2>
-<p class="mut">AI が作った bot（fb_・cx_・ds_）は、次の 1〜6 を全部満たしたときだけ、サーバーのプログラムが本番に出します。1 つでも欠ければ出しません。</p>
+<p class="mut">AI が作った bot（fb_・cx_・ds_）は、次の 1〜5 を全部満たしたときだけ、サーバーのプログラムが本番に出します。1 つでも欠ければ出しません。</p>
 <ol class="cond">
   <li><b>稼げる見込み</b>：paper で、本番と同じ取引の試し実行（eth_call）でプラスを 1 回以上確認した。または、paper 監視役（作った役とは別）が契約の中身を確かめ、記録を残して許可した。</li>
   <li><b>損がガス代だけで済む仕組み</b>：利益が無ければ取引ごと取り消される契約（フラッシュローン型か、1 取引で完結する型）。</li>
   <li><b>契約の安全検査に合格</b>：持ち主以外が動かせない、危険な書き方が無い、サーバーでコンパイルできる。</li>
   <li><b>停止中でない</b>：監視役が止めた bot は出さない。</li>
-  <li><b>許可されたチェーン</b>：<span id="c-chains">—</span></li>
   <li><b>費用と残高</b>：デプロイ費の見積もりが <span id="c-dep">—</span> 以下で、その日の損失との合計が <span class="c-day">—</span> 以下。残高は見積もりの 1.5 倍以上。</li>
 </ol>
 <p class="mut">本番に出した後も、送る直前に毎回次を確かめ、外れたら送りません。</p>
@@ -136,7 +135,6 @@ function render(d) {
     $("kt").textContent = usd(t, true); $("kt").className = t >= 0 ? "pos" : "neg";
   }
   const lim = d.limits || {}, yen = (v) => v == null ? "—" : "$" + v;
-  $("c-chains").textContent = (lim.chains || []).join("・") || "—";
   $("c-dep").textContent = lim.x_per_tx_usd == null ? "—" : yen(lim.x_per_tx_usd * 2); $("c-tx").textContent = yen(lim.x_per_tx_usd);
   document.querySelectorAll(".c-day").forEach((e) => { e.textContent = yen(lim.n_daily_loss_usd); });
   const gs = Object.entries(d.gate || {}), wait = gs.filter(([, g]) => !g.includes("単位が止まっている"));

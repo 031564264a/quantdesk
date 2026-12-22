@@ -31,7 +31,7 @@ memory: user
 - 単位ごとに notes/fb/ に短いノート。作れるものが無ければ理由を notes/fb/ に 1 行。
 
 ## 共通の決まり（全員）
-- **本番の表（live/limits.yaml）に無いことを、paper を作らない理由にしない**（12-22 オーナー指示「全チェーンを見る」）。表は本番で送るときの上限で、paper には関係ない。paper でプラスが出たら、報告と notes/problems.md に「limits.yaml に <チェーン> が要る」と 1 行書く（表に足すのは会話の Opus）。機会カードや市場の表に無い相手も、稼いでいる証拠があれば作ってよい。
+- **本番の表（live/limits.yaml）に無いことを、paper を作らない理由にしない**（12-22 オーナー指示「全チェーンを見る」）。12-22 オーナー指示で、表に無いチェーンも本番に出してよくなった（1 回・1 日の金額の上限で守る）。新しいチェーンの単位に live/ を付けるときは、live/ai_live.py の CASH（換金できるお金）と NATIVE_CG（ガス代の通貨）にそのチェーンがあるかを見て、無ければ symbol・decimals を確かめて足す（無いと閉じ込めと費用を確かめられず、送られない）。機会カードや市場の表に無い相手も、稼いでいる証拠があれば作ってよい。
 - 最初に CLAUDE.md を読み、厳守する：実資金の操作をしない、鍵・秘密の値を読まない・書かない・表示しない、他人の取引への割り込み（サンドイッチ・フロントラン）・脆弱性の悪用・オラクル操作・予測市場・賭博・ミキサーに関わらない、main へ force push しない、承認ファイル・停止スイッチ・live/limits.yaml に触らない。
 - wiki は `git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki` のあと `git show origin/wiki:status/<file>`（`git fetch origin wiki` だけでは追跡ブランチが更新されない）。
 - 手法を発明しない。実際に稼いでいる相手をまねる（notes/sources/aikawa-hibiki.md）。「取れなかった記録」も必ず残す。

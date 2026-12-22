@@ -1,5 +1,5 @@
 #!/bin/bash
-# 15分ごと（root で実行）：
+# 3 分ごとに起動し、main に更新があるか、前の全部の回から 15 分たったときだけ全部を行う（12-22 オーナー指示「短くできるなら短くして」。root で実行）：
 #  1) 各 bot の stats.json と paper.jsonl の末尾を wiki リポジトリの status/ に書き、GitHub の wiki ブランチへ送る
 #     → クラウド側の改善セッションは GitHub だけを見て結果を判断できる
 #  2) GitHub の main が進んでいれば取り込み、コードが変わった bot のサービスだけ再起動する
@@ -15,6 +15,18 @@ U="sudo -u ubuntu"
 JST() { TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'; }
 # サーバーを途中で止めると git の作業中ロックが残り、以後の commit/pull が全部失敗する。10分以上古いロックは消す
 find $R/.git $R/wiki/.git -maxdepth 1 -name '*.lock' -mmin +10 -delete 2>/dev/null
+# 12-22：更新が無い 3 分の回は、main を確かめるだけで終わる（約 1 秒）。更新を取り込んだ次の回は、結果を wiki に出すため全部を行う（again）。
+# SLOT=1 は 15 分の回。DefiLlama の調査と中継の点検は、回数を増やさないようこの回だけ行う。
+S=/var/lib/quantdesk; mkdir -p $S; SLOT=1
+if [ -n "$(find $S/sync_slot -mmin -14 2>/dev/null)" ]; then
+  SLOT=0
+  if [ ! -f $S/sync_again ]; then
+    timeout 60 $U git -C $R fetch -q origin main || exit 0
+    [ "$($U git -C $R rev-parse HEAD)" = "$($U git -C $R rev-parse origin/main)" ] && exit 0
+  fi
+fi
+rm -f $S/sync_again
+[ $SLOT = 1 ] && touch $S/sync_slot
 mkdir -p $R/wiki/status $R/wiki/notes
 # 12-17 00:52：同期そのものに時間の上限（oneshot の既定は無限で、1 回止まると以後の同期が全部飛ぶ）。
 mkdir -p /etc/systemd/system/qd-sync.service.d
@@ -53,7 +65,7 @@ journalctl -u qd-tx-skim -n 3 --no-pager > $R/wiki/status/tx_skim.txt 2>&1 || tr
 # 1 回 25 件・最大約 9 分なので、同期を止めないよう別のユニットで動かす（qd-sync は oneshot で、& の子は終わるときに止められるため systemd-run）。
 # 同じ名前のユニットが動いていれば systemd-run が断る＝二重に動かない。結果は次の同期で wiki status/llama_survey/ に写す。
 mkdir -p $R/data/llama_survey && chown ubuntu:ubuntu $R/data/llama_survey
-systemctl is-active -q qd-llama-survey || systemd-run --quiet --collect --unit=qd-llama-survey --uid=ubuntu \
+[ $SLOT = 0 ] || systemctl is-active -q qd-llama-survey || systemd-run --quiet --collect --unit=qd-llama-survey --uid=ubuntu \
   -p RuntimeMaxSec=900 -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/llama_survey.py $R >/dev/null 2>&1 || true
 if [ -f $R/data/llama_survey/index.json ]; then
   mkdir -p $R/wiki/status/llama_survey
@@ -181,7 +193,7 @@ chmod -R g+rwX $R/bots $R/runner 2>/dev/null; chmod g+rx /home/ubuntu
 curl -s -m 10 http://127.0.0.1:8545/ > $R/wiki/status/relay_stats.json 2>/dev/null || true
 # 12-22 オーナー「RPC が頻繁に詰まってるので定期的に対策するように」：15 分ごとの点検。結果は wiki status/relay_health.json
 chown ubuntu:ubuntu $R/wiki/status/relay_stats.json 2>/dev/null
-timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/relay_doctor.py $R > $R/wiki/status/relay_doctor.txt 2>&1 || true
+[ $SLOT = 0 ] || timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/relay_doctor.py $R > $R/wiki/status/relay_doctor.txt 2>&1 || true
 {
   echo "更新: $(JST)"
   for s in $(systemctl list-units 'qd-*' --no-legend --plain | awk '{print $1}'); do echo "$s $(systemctl is-active $s)"; done
@@ -227,11 +239,13 @@ $U git fetch -q origin main || exit 0
 NEW=$($U git rev-parse origin/main)
 CHANGED=""
 if [ "$OLD" != "$NEW" ]; then
+  touch $S/sync_again
   $U git reset -q --hard origin/main
   CHANGED=$($U git diff --name-only $OLD $NEW)
   # 取り込みで増えた bots/ds_* に qdbot（グループ）が state.json を書けるように、取り込み直後にも権限を付ける
   chmod -R g+rwX $R/bots $R/runner 2>/dev/null
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
+  echo "$CHANGED" | grep -q '^deploy/qd-sync.timer' && systemctl restart qd-sync.timer
   echo "$CHANGED" | grep -q '^live/ai_live.py' && systemctl is-active -q qd-ai-exec && systemctl restart qd-ai-exec   # 12-16 22:40
 fi
 # 12-15 22:00：作り手（Codex・無料 AI）の timer を確実に入れる。21:45 の services.txt に qd-free-builder.timer が無かった（一度も有効化されていない）。
