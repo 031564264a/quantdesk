@@ -64,7 +64,8 @@ SLOW_LOGS_ERR = re.compile(r"execution aborted \(timeout", re.I)
 # 12-23 paper-judge（P148）：eth_getLogs だけの断り。その範囲をまだ・もう持っていない提供元なので、その要求だけ別の提供元へ回す（前は呼び出し元へそのまま）。
 #  「not found」（avalanche の古いログ）、「block range extends beyond current head block」「block N is beyond the latest block」（数ブロック遅れた提供元）、
 #  「Unknown block」（celo）、「block not found for eth_getLogs」（ethereum）、数字の無い「query exceeds block range limit」（berachain）
-LOGS_MISSING_ERR = re.compile(r"^\s*not found\s*$|^\s*unknown block\s*$|beyond (?:the )?(?:current head|latest) block|block not found for eth_getlogs|"
+#  12-23 05:00（P151）：「Unknown state. First available state is 1」（code 27。avalanche・zksync）も同じ
+LOGS_MISSING_ERR = re.compile(r"^\s*unknown state\b|^\s*not found\s*$|^\s*unknown block\s*$|beyond (?:the )?(?:current head|latest) block|block not found for eth_getlogs|"
                               r"^\s*query exceeds block range limit\s*$", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
 # 12-22 meta（P129）：混雑の断りを 429・-32005 以外の番号で返す公開ノード（zan の「cu limit exceeded; Request too fast per second」）。
@@ -75,7 +76,7 @@ RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many reques
 # 12-22 meta（P135）：同じ提供元が必ず断る形の eth_getLogs を覚えて、1 時間は先に別の提供元へ回す（断りは前と同じく別の提供元へ回る。むだな 1 回を送らないだけ）。
 # 前：bsc_public（毎秒 10 回の一番速い BSC の提供元）の 5,577 回中 2,809 回が「Archive requests require a personal token」、
 # pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
-OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$", re.I)
+OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b", re.I)
 NO_ADDR_ERR = re.compile(r"specify an address", re.I)
 OLD_LOGS_MIN_AGE = 128   # これより新しいブロックの断りは一時的なものとみなし、覚えない
 REFUSE_SEC = 3600

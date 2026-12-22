@@ -78,6 +78,7 @@ HOT_CHUNK = 120  # accrueInterest つきの読み取り 1 回の人数。12-23 �
 ACTIVE_SEC = 1800         # 引き出し・借入をしたばかりの借り手を毎回見る時間
 HEAVY_SEC = 30  # 古いログのさかのぼり・借金の読み直し・換金の道の下調べは 30 秒に 1 回、見張りの後で
 LOG_CHUNK = 2000
+BACK_CHUNK_MIN = 200      # さかのぼりの幅の下限。断られたら半分、読めたら 1.25 倍（上限 LOG_CHUNK）。12-23 05:00：幅 2,000 のままで重い回の約 4 割が 4 秒の時間切れだった
 ADDR_PER_CALL = 10        # 公開ノードの上限（アドレスは 1 回 10 個まで）
 FWD_CHUNKS = 5
 BACK_CHUNKS = 2  # 1 回にさかのぼる数
@@ -530,14 +531,17 @@ def scan(state, head, now, res):
         if time.time() - back_t > HEAVY_BUDGET_SEC:
             break
         to = state["back"] - 1
-        frm = max(state["back_floor"], to - LOG_CHUNK + 1)
+        width = state.get("back_chunk", LOG_CHUNK)
+        frm = max(state["back_floor"], to - width + 1)
         if to < frm:
             break
         try:
             b, _rd, liqs = parse_logs(get_logs(markets, frm, to, BACK_TIMEOUT))
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "logs_back:" + str(e)[:120])
+            state["back_chunk"] = max(BACK_CHUNK_MIN, width // 2)
             break
+        state["back_chunk"] = min(LOG_CHUNK, width * 5 // 4)
         for k, v in b.items():
             if k not in known:
                 known[k] = v
@@ -970,7 +974,7 @@ def _step(state, res):
     res.update({
         "head": head, "core": state["core"], "markets": len(state["markets"]), "markets_skipped": state["markets_skipped"],
         "borrowers": len(state["borrowers"]), "shortfall_accounts": len(short), "skipped_accounts": len(short) - len(todo),
-        "scan": {"fwd": state["fwd"], "back": state["back"], "back_floor": state["back_floor"]},
+        "scan": {"fwd": state["fwd"], "back": state["back"], "back_floor": state["back_floor"], "back_chunk": state.get("back_chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state["race_cum"], "race_log": state.get("race_log", [])[-3:],
         "replay_cum": state.get("replay_cum"),
         "hist": {"n": h.get("n", 0), "last_block": h.get("last_block", 0), "n_borrowers": len(h.get("borrowers", {})),

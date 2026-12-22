@@ -62,12 +62,12 @@ def test_gate_and_manifest():
     sol = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "take" and cfg["chains"] == [u.CHAIN]
-    # 静的検査で残るのは、相手が決めた呼び戻しの名前 2 つだけ（判定役が CALLBACKS に足すと 0 件になる）。ほかの問題が増えたら落とす
-    assert set(ai_live.static_check(sol, cfg["entry"])) <= {"bidCallback を owner 以外が呼べる", "unlockCallback を owner 以外が呼べる"}
+    assert ai_live.static_check(sol, cfg["entry"]) == []          # 12-23 05:00 判定役が呼び戻しの名前 2 つを許可表に足した
     assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_TAKE.hex()
     assert [a.lower() for a in cfg["args_base"]] == [u.WNATIVE, u.V4_MANAGER]
     assert u.WNATIVE in ai_live.CASH[u.CHAIN]                      # 利益が残る通貨は換金できるお金の表にある
-    assert '"' + UNIT + '"' not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")   # 自分では載せない
+    # 12-23 05:00 判定役（作った役とは別）が契約を確かめて載せた。契約が変わると sha256 が合わず、デプロイの前に止まる
+    assert UNIT in ai_live.jload(ROOT / "live" / "ai_reviewed.json", {}) and not ai_live.changed_after_review(UNIT, sol)
 
 
 def test_known_ids():

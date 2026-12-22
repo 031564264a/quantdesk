@@ -59,7 +59,10 @@ CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallb
              # 12-23 paper-judge：Mantle の Agni・FusionX・Butter（中身は uniswapV3SwapCallback と同じ形。同上）
              "agniSwapCallback", "fusionXV3SwapCallback", "butterSwapCallback",
              # 12-22 paper-judge：Silo v1 の silo が必ず呼び返す名前（変えられない）
-             "siloLiquidationCallback"}
+             "siloLiquidationCallback",
+             # 12-23 05:00 paper-judge：Reserve の Folio の競売（bidCallback）と Uniswap v4 の PoolManager（unlockCallback）が必ず呼び返す名前（変えられない。
+             # 呼び出し元の確かめは静的検査が今までどおり求める）
+             "bidCallback", "unlockCallback"}
 BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]
 
 

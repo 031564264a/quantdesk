@@ -868,6 +868,9 @@ def _step(state, res):
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+    # 12-23 05:00：失敗した試算は次の回（2 秒後）に消え、理由を後から読めなかった → 直近 8 件を残す
+    state["misses"] = (state.get("misses") or [])[-8:] + [{**c, "reverts": dict(revert_detail)} for c in cands if c.get("result") != "sim_ok" or c.get("net_usd", 0) <= 0]
+    state["misses"] = state["misses"][-8:]
     if not todo:
         fail(res, "no_opportunity")
     by = state.get("liquidators", {})
@@ -884,7 +887,7 @@ def _step(state, res):
         "read": state.get("read_stats"),
         "evidence_pools_found": [p for p in EVIDENCE_POOLS if p in found],
         "sim_positive_now": positive_now, "open_episodes": len(eps),
-        "candidates": cands[:5], "revert_detail": revert_detail,
+        "candidates": cands[:5], "revert_detail": revert_detail, "misses": state["misses"],
         "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 

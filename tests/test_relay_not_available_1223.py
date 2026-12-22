@@ -65,6 +65,7 @@ def test_heavy_eth_call_and_revert_are_returned_as_is():
 
 @pytest.mark.parametrize("err", [
     {"code": -32000, "message": "not found"},
+    {"code": 27, "message": "Unknown state. First available state is 1"},      # P151
     {"code": 26, "message": "Unknown block"},
     {"code": -32602, "message": "block range extends beyond current head block: requested 73863976, head 73863975"},
     {"code": -32000, "message": "block 113479254 is beyond the latest block 113479253 of this node, retry later"},

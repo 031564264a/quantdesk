@@ -537,6 +537,30 @@ def test_seed_borrowers_and_back_budget(monkeypatch):
     assert len(asked) == 2          # 新しい側 1 回と、古い側 1 回だけ
 
 
+def test_back_chunk_shrinks_on_timeout_and_recovers(monkeypatch):
+    """さかのぼりが時間切れなら幅を半分にして同じ所からやり直し、読めたら少しずつ戻す。抜けは作らない。"""
+    asked, bad = [], [True]
+
+    def logs(_m, frm, to, *t):
+        if t:                       # さかのぼりだけ待ち時間が付く
+            asked.append((frm, to))
+            if bad[0]:
+                raise RuntimeError("Read timed out.")
+        return []
+    monkeypatch.setattr(u, "get_logs", logs)
+    monkeypatch.setattr(u, "heavy_due", lambda st: True)
+    st, res = {"markets": {}, "fwd": 50_000, "back": 50_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
+    args = (st, 50_100, 1000.0, res) if u.scan.__code__.co_argcount == 4 else (st, 50_100, res)
+    for _ in range(6):
+        u.scan(*args)
+    assert st["back"] == 50_000 and st["back_chunk"] == u.BACK_CHUNK_MIN and asked[0] == (48_000, 49_999) and asked[1] == (49_000, 49_999)
+    bad[0] = False
+    asked.clear()
+    for _ in range(10):
+        u.scan(*args)
+    assert st["back_chunk"] == u.LOG_CHUNK and all(a[0] == b[1] + 1 for a, b in zip(asked, asked[1:])) and st["back"] == asked[-1][0]
+
+
 def test_hot_check_comes_first_and_opportunity_skips_other_reads(monkeypatch):
     """2 回目からは割れた人の確認が先。割れた人が居る回は、ログ・借金の読み直しをしない。"""
     seq, bad = [], []
