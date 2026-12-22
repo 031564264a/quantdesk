@@ -95,7 +95,13 @@ STATE_READS = {"eth_call": 1, "eth_estimateGas": 1, "eth_getBalance": 1, "eth_ge
 #  - 「API key is not allowed to access blockchain」：ankr の 5 チェーン（optimism・scroll・zksync・linea・mantle）は 2,215 回すべて断り → そのメソッドだけ 1 時間外す
 ARCHIVE_QUOTA_ERR = re.compile(r"archived blocks queried", re.I)
 KEY_CHAIN_ERR = re.compile(r"not allowed to access blockchain", re.I)
-NO_ADDR_ERR = re.compile(r"specify an address", re.I)
+NO_ADDR_ERR = re.compile(r"specify an address|missing required field 'address'", re.I)
+# 12-23 meta（P155）：覚えるのが eth_getLogs だけだったので、同じ文面の断りが別のメソッドで続いていた（relay_stats 12-23 06:43 版、約 11 分）。
+#  - 古いブロックの eth_getBlockReceipts・eth_getBlockByNumber など：hyperevm_pub0 は 481 回中 160 回、pub_polygon_2 は 854 回中 99 回 → メソッドごとに古さを覚える
+#  - 番地の無い eth_getLogs の「missing required field 'address'」：pub_base_2 は 632 回中 68 回 → 上の NO_ADDR_ERR に足す
+#  - 413 Payload Too Large：pub_arbitrum_8 は 458 回中 233 回 → 断られた一番小さい大きさを覚える
+BLOCK_ARG = {"eth_getBlockReceipts": 0, "eth_getBlockByNumber": 0, **STATE_READS}
+QUOTA_MIN_AGE = LATEST_ONLY_AGE + 1      # 1 日の枠切れは一時的な遅れではないので、128 ブロックより新しくても覚える
 OLD_LOGS_MIN_AGE = 128   # これより新しいブロックの断りは一時的なものとみなし、覚えない
 REFUSE_SEC = 3600
 
@@ -224,7 +230,8 @@ class Provider:
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
     pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
-    old_logs: dict = field(default_factory=dict)      # chain -> (断られた一番新しい古さ（最新から何ブロック前か）, 覚えた時刻)
+    too_big: dict = field(default_factory=dict)       # chain -> (413 で断られた一番小さい要求の文字数, 覚えた時刻)
+    old_logs: dict = field(default_factory=dict)      # chain（eth_getLogs 以外は「chain|メソッド」） -> (断られた一番新しい古さ（最新から何ブロック前か）, 覚えた時刻)
     no_addr: dict = field(default_factory=dict)       # chain -> 番地の無い eth_getLogs を断った時刻
     logs_ok: dict = field(default_factory=dict)       # chain -> eth_getLogs で中身のある答えを返した最後の時刻（ログを出せる提供元の証拠）
     # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-keyed-cooldown.md の 1）：冷ましの原因の文面を残す。
@@ -413,7 +420,14 @@ class Router:
         return None, None
 
     def _log_shape(self, chain, method, params):
-        """eth_getLogs の（最新から何ブロック前から読むか, 番地が無いか）。分からなければ None・False。"""
+        """（最新から何ブロック前を読むか, eth_getLogs で番地が無いか）。分からなければ None・False。"""
+        i = BLOCK_ARG.get(method)
+        if i is not None:
+            tag = params[i] if len(params) > i else None
+            heads = [q.heads[chain] for q in self.on_chain(chain) if q.heads.get(chain) is not None]
+            if not heads or not isinstance(tag, str) or not re.fullmatch(r"0x[0-9a-fA-F]{1,16}", tag):   # latest・ブロックのハッシュなど
+                return None, False
+            return max(heads) - int(tag, 16), False
         if method != "eth_getLogs" or not params or not isinstance(params[0], dict):
             return None, False
         heads = [q.heads[chain] for q in self.on_chain(chain) if q.heads.get(chain) is not None]
@@ -445,24 +459,34 @@ class Router:
             return set()
         return {q.name for q in qs}
 
-    def _known_refusers(self, chain, age, no_addr) -> set:
-        """この形の eth_getLogs を 1 時間以内に断った提供元の名前。"""
-        now, out = self.clock(), set()
+    @staticmethod
+    def _age_key(chain, method):
+        return chain if method == "eth_getLogs" else f"{chain}|{method}"
+
+    def _known_refusers(self, chain, age, no_addr, method="eth_getLogs", size=0) -> set:
+        """この形の要求を 1 時間以内に断った提供元の名前。"""
+        now, out, key = self.clock(), set(), self._age_key(chain, method)
         for q in self.on_chain(chain):
-            o = q.old_logs.get(chain)
+            o, big = q.old_logs.get(key), q.too_big.get(chain)
             if o and age is not None and age >= o[0] and now - o[1] <= REFUSE_SEC:
                 out.add(q.name)
             if no_addr and now - q.no_addr.get(chain, -1e18) <= REFUSE_SEC:
                 out.add(q.name)
+            if big and size >= big[0] and now - big[1] <= REFUSE_SEC:
+                out.add(q.name)
         return out
 
-    def _learn_refusal(self, p, chain, age, no_addr, msg):
-        if no_addr and NO_ADDR_ERR.search(msg):
-            p.no_addr[chain] = self.clock()
-        elif age is not None and age >= OLD_LOGS_MIN_AGE and OLD_LOGS_ERR.search(msg):
-            o = p.old_logs.get(chain)
+    def _learn_refusal(self, p, chain, age, no_addr, msg, method="eth_getLogs", size=0, code=None):
+        def keep_min(d, key, v):
+            o = d.get(key)
             fresh = o and self.clock() - o[1] <= REFUSE_SEC
-            p.old_logs[chain] = (min(age, o[0]) if fresh else age, self.clock())
+            d[key] = (min(v, o[0]) if fresh else v, self.clock())
+        if code == 413 and size:
+            keep_min(p.too_big, chain, size)
+        elif no_addr and NO_ADDR_ERR.search(msg):
+            p.no_addr[chain] = self.clock()
+        elif age is not None and OLD_LOGS_ERR.search(msg) and age >= (QUOTA_MIN_AGE if ARCHIVE_QUOTA_ERR.search(msg) else OLD_LOGS_MIN_AGE):
+            keep_min(p.old_logs, self._age_key(chain, method), age)
 
     def _split_logs(self, lane, chain, params, limit, send, depth):
         """eth_getLogs を limit ブロックずつに分けて読み、結果をつなぐ。"""
@@ -516,7 +540,8 @@ class Router:
         need, span = self._block_need(method, params)
         with self.lock:
             age, no_addr = self._log_shape(chain, method, params)
-            refusers = self._known_refusers(chain, age, no_addr) - tried if method == "eth_getLogs" else set()
+            size = len(json.dumps(params))
+            refusers = self._known_refusers(chain, age, no_addr, method, size) - tried
             self.refusal_skips += len(refusers)
         tried |= refusers
         with self.lock:
@@ -616,7 +641,7 @@ class Router:
             if err and (err.get("code") in REQUEST_SHAPE_CODES or REQUEST_SHAPE_ERR.search(str(err.get("message", ""))) or is_slow_error(err, method)):
                 with self.lock:
                     p.errors["request_shape"] += 1
-                    self._learn_refusal(p, chain, age, no_addr, str(err.get("message", "")))
+                    self._learn_refusal(p, chain, age, no_addr, str(err.get("message", "")), method, size, err.get("code"))
                     if KEY_CHAIN_ERR.search(str(err.get("message", ""))):
                         p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC
                     note_last_err(p, "request_shape", err, method, self.clock())   # 12-22：bsc_public の 11% がこれ。文面を残す
