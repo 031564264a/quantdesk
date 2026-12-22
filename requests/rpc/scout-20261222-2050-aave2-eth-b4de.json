@@ -1,0 +1,52 @@
+{
+ "id": "scout-20261222-2050-aave2-eth-b4de",
+ "by": "scout",
+ "why": "Aave v2（Ethereum）の担保・借入とも WETH の清算 0xb4decef7（表の kept 1.0088 WETH）を受領書で確かめる。位置とチップも",
+ "chain": "ethereum",
+ "txs": [
+  "0xb4decef755e8bb47df44bcc3e4cdac924ae279d55841c4deded6ea28a408f96b",
+  "0xa39491ce33ccd871311c100d616b0a2951d863f4e7e9c55fb654a805c38eecff"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xb4decef755e8bb47df44bcc3e4cdac924ae279d55841c4deded6ea28a408f96b"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xa39491ce33ccd871311c100d616b0a2951d863f4e7e9c55fb654a805c38eecff"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xb4decef755e8bb47df44bcc3e4cdac924ae279d55841c4deded6ea28a408f96b"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0xa39491ce33ccd871311c100d616b0a2951d863f4e7e9c55fb654a805c38eecff"
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x1972d4a",
+    true
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xb4decef755e8bb47df44bcc3e4cdac924ae279d55841c4deded6ea28a408f96b",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  }
+ ]
+}

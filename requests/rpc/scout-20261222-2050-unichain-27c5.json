@@ -1,0 +1,45 @@
+{
+ "id": "scout-20261222-2050-unichain-27c5",
+ "by": "scout",
+ "why": "unichain 0x27c52abe（aegis-markets の候補・Morpho のフラッシュの借り手）の WETH の出入り",
+ "chain": "unichain",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4200000000000000000000000000000000000006",
+     "fromBlock": "0x3ff2f68",
+     "toBlock": "0x3ff3738",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      "0x00000000000000000000000027c52abeea146737c72e699d0dacdc1cb9e29cec"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4200000000000000000000000000000000000006",
+     "fromBlock": "0x3ff2f68",
+     "toBlock": "0x3ff3738",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x00000000000000000000000027c52abeea146737c72e699d0dacdc1cb9e29cec"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x27c52abeea146737c72e699d0dacdc1cb9e29cec",
+    "latest"
+   ]
+  }
+ ]
+}
