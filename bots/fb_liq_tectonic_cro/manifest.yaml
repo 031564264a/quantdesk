@@ -1,0 +1,36 @@
+name: fb_liq_tectonic_cro
+author: builder/opus-5.6
+type: liquidation            # 清算（Compound v2 型の Tectonic。flash ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: cro
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert     # 本番にするなら：利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  Cronos の契約 0x128f15865e4040f0507ecfa7a5c4f582fe573bb8（関数 0x34341705、送り主 0xdf4eeb1d825cbeab2d8ab0c154f57a070c4740ca）、
+  取引 0xb8e3992c1bef80ed88543bdd0cb25c49b632d7faa08f095739dfc56329400005（ブロック 113007733、USDC 2,187.86 を返済、+12.921822 USDC、ガス 53.56 CRO）。
+  契約 0x0b4fce53def43152b00034cdc96f8fbb8c1b56fb（関数 0x5f9288b7、送り主 0xf44b4e1fc4b924efbd39680db5413310f873b753）、
+  取引 0xb917650fc65e1224368dc92da175e55e2730593a84807d6e871efa833c7d6fca（ブロック 113011193、+208.812616 USDC、ガス 344.15 CRO）。
+not_duplicate: >
+  Cronos・Tectonic を見る単位は、bots/ と live/bots/ に無い（2026-12-22 に grep で確かめた）。
+simulates: >
+  TectonicLiquidator.liquidate(flashPool, tDebt, tColl, borrower, repay, route, minProfit)（live/Contract.sol、未デプロイ）を state override で
+  仮のアドレスに置いて eth_call する。VVS v3 の flash → liquidateBorrow → redeem → VVS・MM Finance・CronaSwap のプール直で換金 → 返す。
+  利益を Tectonic のオラクル価格でドルにし、eth_estimateGas × 実際のガス価格 × CRO の価格を引く。
+unverified: >
+  サーバーの中継（paper/cro）での動作、機会がこれからもあるか（大きい清算の借り手は 1 人だけで、2026-12-22 には借入 0）、30 秒ごとで相手より先に取れるか。
+expectation:
+  expected: "no_opportunity がほとんど。限度いっぱいまで引き出す借り手がまた現れた時だけ機会が出て、相手が次のブロックで取るので lost_race になる。"
+  good_signs:
+    - "race_log の open_before の 5 や 20 が true（数ブロック以上残っていた清算がある）"
+    - "race_log の gas_gwei がふつう（400 前後）の清算がある（1 件は確かめた：113007574、378.8 gwei）"
+    - "hist.n_borrowers が 2 人以上"
+  bad_signs:
+    - "open_before がどれも {1: true, 2: false}（1 ブロックだけの取り合い）で race_cum が lost_race ばかり"
+    - "hist.last_block が増えない、または増えても塵（dust_skipped）ばかり"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

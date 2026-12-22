@@ -1,0 +1,12 @@
+# 2026-12-22 builder（Opus 5.6）。live/ai_reviewed.json には載せていない。live/limits.yaml に cro が無いので、今は本番に出ない（作り手は表に触らない）。
+# 契約：TectonicLiquidator。清算と安全の作りは bots/fb_liq_moonwell_base/live/Contract.sol の写しで、借りる所（VVS v3 の flash）・
+# tCRO（CRO そのもの）・v2 型の手数料の 3 点だけ変えた。
+# まねた相手：Cronos の契約 0x128f15865e4040f0507ecfa7a5c4f582fe573bb8（証拠 0xb8e3992c1bef80ed88543bdd0cb25c49b632d7faa08f095739dfc56329400005）。
+# 純益の確かめ：相手の 1 つ前のブロック 113007732 の状態での eth_call で 2,188 USDC の返済 → 12.92169 USDC（相手は 12.921822）。
+# ただし取れるのは 1 ブロック（約 0.5 秒）だけで、相手は 1.3 万〜33 万 gwei を払う取り合い。30 秒ごとの依頼で取れる見込みは小さい（notes/fb）。
+guarantor: atomic_revert
+entry: liquidate
+contract: TectonicLiquidator
+chains: [cro]
+# constructor(owner, wnative) の 2 番目以降。WCRO
+args_cro: [0x5c7f8a570d578ed84e63fdfa7b1ee72deae1ae23]
