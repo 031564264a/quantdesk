@@ -458,8 +458,11 @@ HOP_FEES = ((500, 500), (3000, 500), (500, 3000), (3000, 3000), (100, 500), (500
 # この契約で再現すると、全額・半分では 1 件しか黒字にならず、1,000〜10,000 ドルに分けると 11 件が黒字だった（売り場が薄く、一度に売ると値が滑る）。
 # Polygon は WETH を挟む道が無かった（wnative は WPOL）。大きい借金のときだけ足す（follow.py の見積もりの数は変えない）
 PARTIAL_MIN_USD = 5000.0
-PROBE_USD, PARTIAL_USD = 1000.0, (3000.0, 10000.0)
+# 30,000・100,000 は Arbitrum の 10 件の再現で合計 8,172 → 15,351 ドルになったので足した（12-23 03:07）
+PROBE_USD, PARTIAL_USD = 1000.0, (3000.0, 10000.0, 30000.0, 100000.0)
 PROBE_KEEP = 3            # 小さい額で通った道のうち、大きい額も試す数
+# 一部だけ返す借り手を次に試すまで。12-05 は同じ借り手への次の清算が、Polygon で 1,142 回中 968 回・Optimism で 243 回中 165 回、30 秒以内だった
+PARTIAL_WAIT = 2
 PARTIAL_WAIT_MAX = 120    # 大きい借金は、売り場の値段が戻ればまた黒字になる。待ちを 1 時間まで延ばさない
 WETH_MID = {"polygon": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619"}
 
@@ -877,7 +880,27 @@ class Chain(threading.Thread):
         except RuntimeError:
             return 0
 
+    def wait_of(self, user):
+        return self.wait.get(user, PARTIAL_WAIT if user in self.big else 30)
+
+    def back_off(self, user):
+        self.wait[user] = min(self.wait_of(user) * 2, PARTIAL_WAIT_MAX if user in self.big else 3600)
+
     def handle(self, user, head):
+        """1 人を試す。一部だけ返す借り手は、取れたらすぐ次の分へ進み、取れなければ（見送り・取り消し・届いたか不明）待ちを倍にする。"""
+        landed, before = self.s["landed"], self.wait.get(user)
+        try:
+            self._handle(user, head)
+        finally:
+            if user in self.big and user not in self.wait:
+                if self.s["landed"] > landed:
+                    self.tried.pop(user, None)
+                else:
+                    if before is not None:
+                        self.wait[user] = before
+                    self.back_off(user)
+
+    def _handle(self, user, head):
         t_detect = time.time()
         self.s["candidates"] += 1
         if self.reserves is None:
@@ -885,7 +908,7 @@ class Chain(threading.Thread):
         self.ask_quotes(head)
         best = self.simulate(user)
         if best is None:
-            self.wait[user] = min(self.wait.get(user, 30) * 2, PARTIAL_WAIT_MAX if user in self.big else 3600)
+            self.back_off(user)
             self.s["backoff_users"] = sum(1 for v in self.wait.values() if v > 30)
             return
         self.wait.pop(user, None)
@@ -1061,7 +1084,7 @@ class Chain(threading.Thread):
             if not ok:
                 continue
             hf = decode(["uint256"] * 6, b[:192])[5]
-            if hf < 10 ** 18 and now - self.tried.get(u, 0) > self.wait.get(u, 30):
+            if hf < 10 ** 18 and now - self.tried.get(u, 0) > self.wait_of(u):
                 self.tried[u] = now
                 try:
                     self.handle(u, head)

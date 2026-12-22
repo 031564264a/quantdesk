@@ -455,7 +455,7 @@ def test_big_debt_repays_the_size_that_earns_most(monkeypatch):
     best = c.simulate("0x" + "bb" * 20)
     assert best["fee"] == "hop:weth:500/500" and best["size"] == "part" and abs(best["amount"] - 3000 * 10 ** 6) <= 1
     assert abs(best["profit_usd"] - 78.0) < 0.01 and bytes.fromhex(best["path"]) == good and best["debt"] == USDT_P
-    assert len(asked) == len(b.routes(WBTC_P, USDT_P, c.c, "polygon")) + len(b.HOP_FEES) + 4      # 道の全部 ＋ 通った 1 本 × 4 つの額
+    assert len(asked) == len(b.routes(WBTC_P, USDT_P, c.c, "polygon")) + len(b.HOP_FEES) + 6      # 道の全部 ＋ 通った 1 本 × 6 つの額
     assert len({a[3] for a in asked if a[2] > 1001 * 10 ** 6}) == 1
 
 
@@ -510,3 +510,38 @@ def test_backfill_goes_past_30_days_and_reports_what_it_saw(monkeypatch, tmp_pat
     monkeypatch.setattr(b, "multicall", lambda n, calls, par=False: [(True, acct) for _ in calls])
     c.full_scan()
     assert c.s["debt_seen_usd"] == 1500 and c.watch == [user]
+
+
+def test_big_debt_goes_on_after_a_landing_and_backs_off_otherwise(monkeypatch):
+    """12-23：一部を取れたら待たずに次の分へ。見送り・取り消しなら 4 → 8 → … → 120 秒。小口は今までどおり 30 秒から。"""
+    b = load_bot()
+    c = b.Chain("polygon", dict(b.CHAINS["polygon"]), {}, {}, None, None)
+    u, small = "0x" + "bb" * 20, "0x" + "cc" * 20
+    c.big.add(u)
+    assert c.wait_of(u) == b.PARTIAL_WAIT and c.wait_of(small) == 30
+    waits = []
+    monkeypatch.setattr(c, "_handle", lambda x, h: c.wait.pop(x, None))       # 試算は通ったが、送らなかった
+    for _ in range(8):
+        c.tried[u] = 1.0
+        c.handle(u, 1)
+        waits.append(c.wait_of(u))
+    assert waits == [4, 8, 16, 32, 64, 120, 120, 120] and c.tried[u] == 1.0
+
+    def land(x, h):
+        c.wait.pop(x, None)
+        c.s["landed"] += 1
+    monkeypatch.setattr(c, "_handle", land)
+    c.handle(u, 1)
+    assert c.wait_of(u) == b.PARTIAL_WAIT and u not in c.tried
+    c.tried[small] = 5.0
+    c.handle(small, 1)
+    assert c.tried[small] == 5.0 and c.wait_of(small) == 30
+
+    def boom(x, h):
+        raise RuntimeError("rpc")
+    monkeypatch.setattr(c, "_handle", boom)
+    try:
+        c.handle(u, 1)
+    except RuntimeError:
+        pass
+    assert c.wait_of(u) == 4
