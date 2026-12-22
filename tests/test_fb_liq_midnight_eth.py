@@ -419,7 +419,8 @@ def test_watch_window(monkeypatch):
     monkeypatch.setattr(u.time, "time", lambda: clock[0])
     monkeypatch.setattr(u.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
     monkeypatch.setattr(u, "rpc", lambda *a, **k: "0x64")
-    monkeypatch.setattr(u, "scan", lambda st, h, r: [])
+    backs = []
+    monkeypatch.setattr(u, "scan", lambda st, h, r, back=True: backs.append(back) or [])
     monkeypatch.setattr(u, "load_markets", lambda st: None)
     looks = []
     monkeypatch.setattr(u, "look", lambda st, i, m, now, res: looks.append(now) or {"net_usd": -1.0})
@@ -441,3 +442,32 @@ def test_watch_window(monkeypatch):
     u.step(st)
     assert len(looks) == 1
     assert go(u.TAIL_TO + 10)[2] == 0
+    # 12-23：期限の 2 分前から 2 時間後までは、古いログを読まない（見る時間を残す）
+    for after, back in ((-1_000, True), (-u.HOT_BEFORE - 1, True), (-u.HOT_BEFORE, False), (60, False), (u.WATCH_TO, False), (u.WATCH_TO + 1, True)):
+        backs.clear()
+        go(after)
+        assert backs == [back], after
+
+
+def test_scan_without_back_reads_only_new_logs(monkeypatch):
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda lo, hi: asked.append((lo, hi)) or [])
+    st = {"fwd": 90, "back": 90, "back_floor": 50}
+    u.scan(st, 120, new_res(), back=False)
+    assert asked == [(90, 120)] and st["back"] == 90 and st["fwd"] == 121
+
+
+def test_rehearsal_has_its_own_time_and_says_when_it_runs_out(monkeypatch):
+    """12-23：集める時間が長い回でも予行は動く。時間が切れたら 0 行ではなく out_of_time を残す。"""
+    clock = [4_000.0]
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "prices", lambda: (1_500.0, 10 ** 9))
+    monkeypatch.setattr(u, "read_debts", lambda st, mid: {A(7): 5})
+
+    def search(*a, **k):
+        clock[0] += 15
+        return None, {"x": 1}
+    monkeypatch.setattr(u, "search", search)
+    st = {"markets": {MID: {"loan": u.USDC, "maturity": 90_000}, "0x" + "ab" * 32: {"loan": u.USDC, "maturity": 90_001}}}
+    rows = u.rehearse(st, 4_000.0 - 500)                                    # 回の始めから 500 秒たっていても始める
+    assert [r.get("took") for r in rows] == [15, 15, 15, None] and rows[-1]["why"] == {"out_of_time": 1}

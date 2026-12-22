@@ -59,6 +59,7 @@ BACK_MAX = 30_000_000     # さかのぼる上限（約 70 日。Base は 1 秒�
 MC_CHUNK = 100
 WATCH_FROM = 60           # 期限の何秒後から細かく見るか（11 月は 83 秒で黒字になった）
 WATCH_TO = 660
+HOT_BEFORE = 120
 WATCH_SEC = 24            # 細かく見る 1 回の長さ
 WATCH_GAP = 0.8
 BATCHES = (1, 3, 10, 30)  # まとめる人数
@@ -268,8 +269,8 @@ def get_logs(ids, topic, frm, to):
     return rpc("eth_getLogs", [{"address": MIDNIGHT, "fromBlock": hex(frm), "toBlock": hex(to), "topics": [topic, list(ids)]}], 30) or []
 
 
-def scan(state, head, res):
-    """担保を入れた人を集める（新しい側と、古い側）。→ 新しい側で見えた清算"""
+def scan(state, head, res, back=True):
+    """担保を入れた人を集める（新しい側と、古い側（back））。→ 新しい側で見えた清算"""
     ids = list(state["markets"])
     who = state.setdefault("users", {i: {} for i in ids})
     if "fwd" not in state:
@@ -292,7 +293,7 @@ def scan(state, head, res):
             hi = min(state["fwd"] + LOG_CHUNK - 1, head)
             take(state["fwd"], hi, True)
             state["fwd"] = hi + 1
-        for _ in range(BACK_CHUNKS):
+        for _ in range(BACK_CHUNKS if back else 0):
             hi = state["back"] - 1
             lo = max(state["back_floor"], hi - LOG_CHUNK + 1)
             if hi < lo:
@@ -423,7 +424,9 @@ def _step(state, res):
         res["errors"] += 1
         return
     head = int(rpc("eth_blockNumber", []), 16)
-    fresh = scan(state, head, res)
+    # 12-23：期限の 2 分前から 11 分後までは古い側を読まない（さかのぼりの遅れで、黒字になる 83 秒後を見逃さないように）
+    hot = any(-HOT_BEFORE <= t0 - m["maturity"] <= WATCH_TO for m in state["markets"].values())
+    fresh = scan(state, head, res, back=not hot)
     due = [(i, m) for i, m in state["markets"].items() if m["maturity"] + WATCH_FROM - WATCH_SEC <= t0 <= m["maturity"] + WATCH_TO]
     log = state.setdefault("watch_log", [])
     for i, m in due:

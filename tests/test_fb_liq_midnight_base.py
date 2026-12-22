@@ -331,7 +331,8 @@ def test_watch_window(monkeypatch):
     monkeypatch.setattr(u.time, "time", lambda: clock[0])
     monkeypatch.setattr(u.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
     monkeypatch.setattr(u, "rpc", lambda *a, **k: "0x64")
-    monkeypatch.setattr(u, "scan", lambda st, h, r: [])
+    backs = []
+    monkeypatch.setattr(u, "scan", lambda st, h, r, back=True: backs.append(back) or [])
     looks = []
 
     def look(st, i, m, now, res):
@@ -348,3 +349,10 @@ def test_watch_window(monkeypatch):
     st = {**base, "markets": {MID: {"maturity": 20_000, "pools": {}, "colls": []}}}
     r = u.step(st)
     assert looks == [] and r["fail_kind"] == {"no_opportunity": 1} and r["next"][0]["maturity"] == 20_000
+    assert backs == [False, True]                                          # 12-23：期限の前後だけ、古いログを読まない
+    asked = []
+    monkeypatch.undo()
+    monkeypatch.setattr(u, "get_logs", lambda ids, topic, lo, hi: asked.append((lo, hi)) or [])
+    st = {"markets": {MID: {}}, "fwd": 90, "back": 90, "back_floor": 50}
+    u.scan(st, 120, new_res(), back=False)
+    assert asked == [(90, 120)] and st["back"] == 90

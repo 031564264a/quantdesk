@@ -84,7 +84,9 @@ WATCH_FROM = 36           # 期限の何秒後から見るか（12-23 の試し�
 FAST_TO = 660             # ここまでは 1 回の中で 12 秒（1 ブロック）おき
 WATCH_TO = 7_500          # ここまでは毎回
 TAIL_TO, TAIL_GAP = 3 * 86_400, 600
+HOT_BEFORE = 120          # 期限のこの秒数前から、さかのぼりを止める
 WATCH_SEC = 22
+REHEARSE_BUDGET = 40      # 予行に使う時間（予行の始めから数える。前は回の始めから 22 秒で、集める時間だけで過ぎて 0 行になっていた）
 WATCH_GAP = 12
 AMOUNTS = tuple(n * 10 ** 6 for n in (2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000))
 SMALL = 5_000 * 10 ** 6   # これより小さい人だけをまとめた組も試す（大きい人を先に取られたあと）
@@ -325,8 +327,8 @@ def add_user(state, mid, user, coll):
         state.setdefault("dead", {}).pop(mid + user, None)
 
 
-def scan(state, head, res):
-    """担保を入れた人（全部の市場）を集める。新しい側と、古い側。→ 新しい側で見えた清算"""
+def scan(state, head, res, back=True):
+    """担保を入れた人（全部の市場）を集める。新しい側と、古い側（back）。→ 新しい側で見えた清算"""
     state.setdefault("users", {})
     for mid, us in SEED_USERS.items():
         for u, c in us.items():
@@ -361,6 +363,8 @@ def scan(state, head, res):
     except Exception as e:  # noqa: BLE001
         shrink(e)
         fail(res, rpc_kind(e), "logs_fwd:" + str(e)[:120])
+    if not back:
+        return fresh
     try:
         for _ in range(BACK_CHUNKS):
             hi = state["back"] - 1
@@ -532,6 +536,7 @@ def judge_race(state, fresh):
 
 def rehearse(state, t0):
     """期限の前の試し：いまの借金が期限の後も残っていたら、を時刻だけ進めて試す。成績には数えない。"""
+    began = time.time()
     eth, gp = prices()
     out = []
     for mid, m in sorted(state["markets"].items(), key=lambda kv: kv[1]["maturity"]):
@@ -541,11 +546,13 @@ def rehearse(state, t0):
         if not any(debts.values()):
             continue
         for sec in REHEARSE_AT:
-            if time.time() > t0 + WATCH_SEC:
+            s0 = time.time()
+            if s0 > began + REHEARSE_BUDGET:
+                out.append({"mid": mid[:10], "sec": sec, "why": {"out_of_time": 1}})      # 黙って 0 行にしない
                 return out
             best, why = search(state, mid, m, debts, t0, eth, gp, at=m["maturity"] + sec)
             out.append({"mid": mid[:10], "sec": sec, "rank_usd": round(best["rank"], 2) if best else None, "n": len(best["users"]) if best else 0,
-                        "borrow_usd": round(best["borrow"] / 1e6) if best else None, "why": why})
+                        "borrow_usd": round(best["borrow"] / 1e6) if best else None, "why": why, "took": round(time.time() - s0, 2)})
     return out
 
 
@@ -577,7 +584,9 @@ def due_now(state, t0):
 def _step(state, res):
     t0 = time.time()
     head = res["head"] = int(rpc("eth_blockNumber", []), 16)
-    fresh = scan(state, head, res)
+    # 12-23：期限の前後は古い側を読まない（1 回 12.88 秒のうち多くがさかのぼりで、期限の直後に見る時間が無くなる）
+    hot = any(-HOT_BEFORE <= t0 - m["maturity"] <= WATCH_TO for m in state.get("markets", {}).values() if m["loan"] == USDC)
+    fresh = scan(state, head, res, back=not hot)
     try:
         load_markets(state)
     except ValueError:
