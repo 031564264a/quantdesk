@@ -600,3 +600,26 @@ def test_config_comes_from_the_earner_note_and_is_sized_for_ethereum():
     # 埋め込みバイトコードは fb_liq_aavefork_arb（Opus が確かめた契約）のものと同じ（読み比べるだけ。import はしない）
     other = (ROOT / "bots" / "fb_liq_aavefork_arb" / "unit.py").read_text()
     assert u.RUNTIME in other
+
+
+def test_multicall_splits_only_on_out_of_gas(monkeypatch):
+    """12-22 paper-judge：まとめ読みが out of gas のときは半分に割ってやり直す。1 件でも足りなければ失敗として返し、ほかの断りはそのまま上げる。"""
+    sizes = []
+
+    def fake(to, data, frm=None, override=None):
+        part = decode(["bool", "(address,bytes)[]"], data[4:])[1]
+        sizes.append(len(part))
+        if len(part) > 2 or part[0][1] == b"bad":
+            raise u.RpcError({"code": -32000, "message": "out of gas"})
+        return encode(["(bool,bytes)[]"], [[(True, p[1]) for p in part]])
+    monkeypatch.setattr(u, "call", fake)
+    a = "0x" + "11" * 20
+    assert [x[1] for x in u.multicall([(a, bytes([i])) for i in range(5)])] == [bytes([i]) for i in range(5)]
+    assert sizes[0] == 5 and max(sizes[1:]) == 3
+    assert [tuple(x) for x in u.multicall([(a, b"bad")])] == [(False, b"")]
+
+    def denied(*x, **k):
+        raise u.RpcError({"code": -32000, "message": "method not available"})
+    monkeypatch.setattr(u, "call", denied)
+    with pytest.raises(u.RpcError):
+        u.multicall([(a, b"1"), (a, b"2")])

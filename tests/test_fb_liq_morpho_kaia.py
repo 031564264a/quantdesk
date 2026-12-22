@@ -53,7 +53,7 @@ def test_gate_and_manifest():
     assert cfg["guarantor"] == "atomic_revert" and cfg["chains"] == [u.CHAIN] and cfg["args_" + u.CHAIN] == [u.MORPHO]     # - の入ったチェーン名の引数が読める
     assert ai_live.static_check(SOL, cfg["entry"]) == [] and ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_RUN.hex()
     assert set(u.DECIMALS) == set(ai_live.CASH[u.CHAIN]) and ai_live.NATIVE_CG[u.CHAIN] == "kaia"
-    assert '"' + UNIT + '"' not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 自分では載せない
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 12-22 paper-judge が契約を確かめて載せた
     assert all(len(m) == 66 for m in u.SEEDS) and sum(map(len, u.SEEDS.values())) == 42
 
 

@@ -50,7 +50,9 @@ GUARANTORS = {"atomic_revert", "flashloan_revert"}
 CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan", "onMorphoLiquidate",
              "receiveFlashLoan", "uniswapV3FlashCallback", "onFlashLoan", "hook", "uniswapV2Call", "callFunction",
              # 12-22 paper-judge：Cronos の VVS v3（中身は uniswapV3 と同じ形。呼び出し元の確かめは下の静的検査が今までどおり求める）
-             "vvsV3FlashCallback", "vvsV3SwapCallback"}
+             "vvsV3FlashCallback", "vvsV3SwapCallback",
+             # 12-22 paper-judge：Silo v1 の silo が必ず呼び返す名前（変えられない）
+             "siloLiquidationCallback"}
 BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]
 
 
@@ -540,7 +542,7 @@ def selector_of(abi_or_src, entry):
 # - 試しに動かせない・数えられない・知らないチェーンなら送らない（確かめられないときは送らない側に倒す）。
 NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 の traceTransfers が native の移動に使う番地
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia"}
+LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
     "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
                  "0xdac17f958d2ee523a2206206994597c13d831ec7": "usd", "0x6b175474e89094c44da98b954eedeac495271d0f": "usd"},
@@ -577,6 +579,10 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
              "0xceba9300f2b948710d2653dd7b07f33a8b32118c": "usd", "0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e": "usd"},
     # 12-22（稼ぎ手）：kaia-mainnet＝WKAIA（ラップした native。symbol は WKLAY・18 桁）・USDT（symbol は USD₮・6 桁）。symbol()・decimals() を公開 RPC で読んだ
     "kaia-mainnet": {"0x19aac5f612f524b754ca7e7c41cbfa2e981a4432": "price", "0xd077a400968890eacc75cdc901f0356c943e4fdb": "usd"},
+    # 12-22 paper-judge：cro＝WCRO・WETH・USDC・USDT・DAI。symbol・decimals をサーバーの RPC で確かめた（status/rpc_answers/judge-20261222-2300-cro-cash.json）
+    "cro": {"0x5c7f8a570d578ed84e63fdfa7b1ee72deae1ae23": "price", "0xe44fd7fcb2b1581822d0c862b68222998a0c299a": "price",
+            "0xc21223249ca28397b4b6541dffaecc539bff0c59": "usd", "0x66e428c3f67a68878562e79a0234c1f83c208770": "usd",
+            "0xf2001b145b43032aaf5ee2884e456ccd805f677d": "usd"},
 }
 
 

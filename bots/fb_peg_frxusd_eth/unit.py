@@ -90,6 +90,7 @@ FWD_CHUNKS = 5
 STEP_BUDGET_SEC = 25
 REPLAY_BACK = (1, 5, 50)
 REPLAY_TRIES = 3
+SEND_GAS_X = 2.4                 # 送る係（live/ai_live.py）が引くガス代：ガスの量 × 1.2、値段 × 2（優先手数料を除いた下限）
 DEAL_USD = 0.01                  # 見積もりがこの額より下なら試算しない
 
 SESSION = requests.Session()
@@ -442,7 +443,8 @@ def evaluate(kinds, reserves, px, gas_wei, max_dep=None, only=None):
         gas, src = gas_of(kinds, e)
         cost = gas * gas_wei / 1e18 * px
         c = {"loop": e["loop"], "size_usd": e["size"] / 1e6, "est_usd": round((e["out"] - e["size"]) / 1e6, 6), "profit_usd": round(profit, 6), "gas": gas, "gas_src": src,
-             "gas_usd": round(cost, 6), "net_usd": round(profit - cost, 6)}
+             "gas_usd": round(cost, 6), "net_usd": round(profit - cost, 6),
+             "send_net_usd": round(profit - cost * SEND_GAS_X, 6)}
         if best is None or c["net_usd"] > best["net_usd"]:
             best = c
     return best, top, why
@@ -573,6 +575,9 @@ def _step(state, res):
             if top:
                 state["gap"] = {"loop": top["loop"], "size_usd": top["size"] / 1e6, "est_usd": round((top["out"] - top["size"]) / 1e6, 4)}
             state["best"] = best
+            if best:                       # 12-22 paper-judge：送る係の見積もりでも黒字だった回数と、いちばん良い値（live/ を付けるかの目安）
+                state["sendable"] = state.get("sendable", 0) + (best["send_net_usd"] > 0)
+                state["best_send_net_usd"] = max(state.get("best_send_net_usd", best["send_net_usd"]), best["send_net_usd"])
             if why:
                 fail(res, "sim_revert", why.get("last"))
             if best:
@@ -599,6 +604,7 @@ def _step(state, res):
                 "earner_seen": sum(1 for r in state.get("rivals", []) if r["to"] == EARNER),
                 "open_blocks": {n: head - e["block"] for n, e in eps.items()}, "closed": state.get("closed", [])[-5:],
                 "replay_cum": state.get("replay_cum", {}), "replay_last": state.get("replay", [])[-12:], "replay_left": len(state.get("replay_q", [])),
+                "sendable": state.get("sendable", 0), "best_send_net_usd": state.get("best_send_net_usd"),
                 "log_skipped": state.get("log_skipped", 0), "sec": round(time.time() - t0, 2)})
 
 

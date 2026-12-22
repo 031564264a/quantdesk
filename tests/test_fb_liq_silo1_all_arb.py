@@ -60,12 +60,14 @@ def test_gate_and_manifest():
     sol = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidate" and cfg["chains"] == [u.CHAIN]
-    # 関門の許可表に siloLiquidationCallback が無い間は、この 1 件だけで断られる（足すかは判定役が決める。ほかの問題は無いこと）
-    assert set(ai_live.static_check(sol, cfg["entry"])) <= {"siloLiquidationCallback を owner 以外が呼べる"}
-    assert ai_live.selector_of(sol, cfg["entry"]) in (None, "0x" + u.S_LIQ.hex())
+    # 12-22 paper-judge：CALLBACKS に siloLiquidationCallback を足したので指摘は無い。呼び出し元の確かめを外せば止まる
+    assert ai_live.static_check(sol, cfg["entry"]) == []
+    bad = sol.replace("msg.sender != silo || ", "")
+    assert bad != sol and [p.split(" ")[1] for p in ai_live.static_check(bad, cfg["entry"])] == ["siloLiquidationCallback"]
+    assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_LIQ.hex()
     assert set(u.DECIMALS) <= set(ai_live.CASH[u.CHAIN])                       # 利益を残すのは換金できるお金だけ
     assert set(u.SEEDS) <= set(u.SILOS) and all(len(x) == 42 and x == x.lower() for m in u.SEEDS.values() for x in m)
-    assert '"' + UNIT + '"' not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")   # 自分では載せない
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")   # 12-22 paper-judge が契約を確かめて載せた
 
 
 def test_share_and_min_profit():

@@ -78,6 +78,7 @@ def test_gate_and_manifest():
     bad = SOL.replace("msg.sender != curFlash || ", "").replace("msg.sender != curPool || ", "")
     assert {p.split(" ")[1] for p in ai_live.static_check(bad, cfg["entry"])} == {"vvsV3FlashCallback", "vvsV3SwapCallback"}
     assert SOL.count("revert BadCallback()") == 2
+    assert u.WCRO in ai_live.CASH["cro"] and ai_live.LLAMA_CHAIN["cro"] == "cronos" and ai_live.NATIVE_CG["cro"]
     assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")
     assert "import quantdesk" not in SRC and "from bots" not in SRC and "from quantdesk" not in SRC
 

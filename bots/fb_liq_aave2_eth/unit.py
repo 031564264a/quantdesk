@@ -178,10 +178,24 @@ def call(to, data, frm=None, override=None):
 def multicall(calls):
     out = []
     for i in range(0, len(calls), MC_CHUNK):
-        part = [(c[0], bytes(c[1])) for c in calls[i:i + MC_CHUNK]]
-        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]))
-        out += decode(["(bool,bytes)[]"], ret)[0]
+        out += _multicall_part([(c[0], bytes(c[1])) for c in calls[i:i + MC_CHUNK]])
     return out
+
+
+def _multicall_part(part):
+    """まとめ読み 1 回。12-22 paper-judge：提供元のガス上限を超えると「out of gas」で回ごと落ちていた（errors 113 → 159）。
+    そのときだけ半分に割ってやり直す。1 件でも足りなければ失敗として返す（fb_liq_aave2_poly_3f4a と同じ）。"""
+    try:
+        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]))
+    except RpcError as e:
+        m = str(e).lower()
+        if "out of gas" not in m and "gas required exceeds" not in m:
+            raise
+        if len(part) == 1:
+            return [(False, b"")]
+        mid = len(part) // 2
+        return _multicall_part(part[:mid]) + _multicall_part(part[mid:])
+    return list(decode(["(bool,bytes)[]"], ret)[0])
 
 
 def addr_word(a):
