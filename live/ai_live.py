@@ -19,6 +19,7 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -135,7 +136,15 @@ def jsave_atomic(p, d):
     os.replace(tmp, p)
 
 
+_LEDGER_LOCK = threading.Lock()               # execute と burst（別スレッド）が同時に書かない
+
+
 def save_ledger(led, before):
+    with _LEDGER_LOCK:
+        _save_ledger(led, before)
+
+
+def _save_ledger(led, before):
     """読んだ時（before）からの増分だけを、今の帳簿に足して書く。deploy と execute は別のプログラムなので、相手の分を消さない。変わらなければ書かない。"""
     if led == before:
         return
@@ -765,6 +774,146 @@ def pre_open(chain, unit, to, data, opens_at, limits):
     return "", gas, top, tip, cost, at - 1
 
 
+# 12-23 オーナー許可「rainも時刻の直前に送るのを許可します」「いきなり本番でいい」。ここに書いた単位だけ。
+# RAIN（Polygon、毎日 00:00 UTC）は、開く最初のブロックの先頭 0〜4 番目で取られる。値段より着く順で決まる日がある
+# （12-12・12-13 は 484 gwei が 150,251 gwei に勝った）。前のブロックを見てからでは遅いので、ブロックの時刻を計算し、
+# 作り始める時刻の前後に、署名を済ませた同じ取引を数本続けて出す（まねた相手 0x51e86f41・0x0d7accc5 と同じ形）。
+# 早すぎた分・取った後の分は契約の最初で取り消され、損はそのガス代だけ。全部の合計が 1 回の上限（x_per_tx_usd）に入る値段にする。
+BURST = {"fb_keeper_rain_poly": {"chain": "polygon", "period": 86400, "block_sec": 1.5, "keep_native": 2.0,
+                                 "offsets": (-0.35, -0.2, -0.05, 0.1, 0.25)}}    # 作り始める時刻からの秒
+BURST_ARM_SEC = 85                           # 依頼を見たら、開く時刻のこの秒数前から別スレッドで待つ
+_BURSTS = {}
+BURST_POOL = ThreadPoolExecutor(max_workers=8)   # 同じ時刻にほかの単位が POOL を使っていても待たない
+
+
+def opening_block(stamps, opens_at, step=1.5):
+    """古い順のブロックの時刻（整数の秒）から、開く最初のブロックの (本当の時刻, 書かれる時刻)。
+    1.5 秒ごとのブロックは差が 1・2・1・2…。差が 2 の直後のブロックがちょうど整数の秒。崩れていれば例外（送らない）。"""
+    d = [b - a for a, b in zip(stamps, stamps[1:])]
+    if len(d) < 3 or any(x not in (1, 2) for x in d) or any(x == y for x, y in zip(d, d[1:])):
+        raise RuntimeError(f"ブロックの間隔が 1.5 秒でない：{d}")
+    t = stamps[-1] + (0.0 if d[-1] == 2 else 0.5)
+    while int(t) < opens_at:
+        t += step
+    return t, int(t)
+
+
+def _stamps(chain, n=5):
+    h = int(rpc(chain, "eth_blockNumber", []), 16)
+    return [int(b["timestamp"], 16) for b in BURST_POOL.map(lambda i: rpc(chain, "eth_getBlockByNumber", [hex(i), False]), range(h - n + 1, h + 1))]
+
+
+def raw_tx(cid, nonce, signer, to, data, gas, max_fee, tip):
+    import rlp
+    f = [cid, nonce, tip, max_fee, gas, bytes.fromhex(to[2:]), 0, bytes.fromhex(data[2:]), []]
+    v, r, s = signer.sign_digest(kec(b"\x02" + rlp.encode(f)))
+    return "0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()
+
+
+def burst_plan(unit, to, data, opens_at, limits):
+    """送る前の確認。(ガス, 1 本の max_fee, tip, 本数, 受け取り USD, native の値段)。だめなら例外（送らない）。"""
+    c = BURST[unit]
+    chain, n = c["chain"], len(c["offsets"])
+    stamps = _stamps(chain)
+    if stamps[-1] >= opens_at:
+        raise RuntimeError("もう開いた")
+    _, at = opening_block(stamps, opens_at, c["block_sec"])
+    _, used = _sim_at(chain, to, data, at)
+    gas = int(used * 1.3)
+    logs, _ = _sim_at(chain, to, data, at, gas)
+    npx = native_usd(chain) or 0
+    cap = float((limits.get("burst_max_gwei") or {}).get(unit) or 0)
+    if not npx or not cap or chain_cap(limits, chain) == 0:
+        raise RuntimeError("ガスの上限・価格")
+    ok, why, usd = cash_delta(chain, to, logs, CASH.get(chain) or {})
+    if not ok:
+        raise RuntimeError(why)
+    base = int(rpc(chain, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
+    bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16) - int(c["keep_native"] * 1e18)
+    top = min(int(cap * 1e9), int(limits.get("x_per_tx_usd", 0) * 0.98 / npx * 1e18 / gas / n), bal // (gas * n))
+    tip = top - base * 9 // 8
+    if tip < 30 * 10 ** 9:                   # Polygon は 25 gwei 未満のチップを受け付けない
+        raise RuntimeError(f"上限と残高の範囲では入れない（出せる {top / 1e9:.0f} gwei）")
+    cost = gas * n * top / 1e18 * npx
+    if usd - cost <= 0:
+        raise RuntimeError(f"純益がガス代以下（受け取り {usd:.4f} − 最悪のガス {cost:.4f} ドル）")
+    return gas, top, tip, n, usd, npx
+
+
+def burst(unit, to, data, opens_at, signer, limits):
+    """開く時刻に合わせて続けて送る。結果を帳簿と ai_live_burst.json に残す。"""
+    c = BURST[unit]
+    chain = c["chain"]
+    row = {"unit": unit, "chain": chain, "opens_at": opens_at, "at": jst(), "txs": []}
+    try:
+        time.sleep(max(0.0, opens_at - 9 - time.time()))
+        gas, top, tip, n, usd, npx = burst_plan(unit, to, data, opens_at, limits)
+        worst = gas * n * top / 1e18 * npx
+        _, today = ledger()
+        if today["loss_usd"] - today.get("deploy_usd", 0.0) + worst > limits.get("n_daily_loss_usd", 0):
+            raise RuntimeError("1 日の損失の上限")
+        nonce, cid = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16), int(rpc(chain, "eth_chainId", []), 16)
+        raws = list(BURST_POOL.map(lambda i: raw_tx(cid, nonce + i, signer, to, data, gas, top, tip), range(n)))
+        row.update(expected_usd=round(usd, 4), gwei=round(top / 1e9), gas=gas, worst_usd=round(worst, 4), ready_before_sec=round(opens_at - time.time(), 2))
+        time.sleep(max(0.0, opens_at - 4 - time.time()))
+        start = opening_block(_stamps(chain), opens_at, c["block_sec"])[0] - c["block_sec"]      # 直前にもう一度、時刻を読み直す
+        if time.time() > start + min(c["offsets"]):
+            raise RuntimeError("間に合わない")
+        jobs = []
+        for off, raw in zip(c["offsets"], raws):
+            time.sleep(max(0.0, start + off - time.time()))
+            if KILL.exists() or not SWITCH.exists():
+                break
+            jobs.append((off, time.time() - start, BURST_POOL.submit(rpc, chain, "eth_sendRawTransaction", [raw])))
+        led, today = ledger()
+        before = copy.deepcopy(led)
+        for off, sent_at, j in jobs:
+            t = {"offset": off, "sent": round(sent_at, 3)}
+            row["txs"].append(t)
+            used = gas * top / 1e18 * npx            # 受領書が無ければ最悪の額を損に数える
+            try:
+                t["tx"] = j.result(15)
+                rec = wait_receipt(chain, t["tx"], 12)
+                if rec:
+                    used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx
+                    t.update(status=rec["status"], block=int(rec["blockNumber"], 16), index=int(rec["transactionIndex"], 16))
+                    if rec["status"] == "0x1":
+                        read, _, got = cash_delta(chain, to, rec["logs"], CASH.get(chain) or {})
+                        t["received_usd"] = round(got, 4) if read else None
+                        today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got or 0.0, 0.0), 6)
+            except Exception as e:  # noqa: BLE001
+                t["error"] = str(e)[:200]
+            t["gas_usd"] = round(used, 6)
+            today["loss_usd"] = round(today["loss_usd"] + used, 6)
+            today["sent"] += 1
+            k = "landed" if t.get("status") == "0x1" else "reverted"
+            today[k] = today.get(k, 0) + 1
+        save_ledger(led, before)
+    except Exception as e:  # noqa: BLE001
+        row["skipped"] = str(e)[:260]
+    try:
+        p = OUT.with_name("ai_live_burst.json")
+        old = (json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}).get("rows") or []
+        jsave(p, {"updated": jst(), "rows": (old + [row])[-60:]})
+    except Exception:  # noqa: BLE001
+        pass
+    print("burst", json.dumps(row, ensure_ascii=False)[:900], flush=True)
+    return row
+
+
+def arm_burst(unit, to, it, signer_cls, key, limits, now):
+    """依頼を見たら、その回の 1 度だけ、別スレッドで開く時刻を待つ（待つ間も、ほかの単位は送れる）。返り値は状態の文。"""
+    c, at = BURST[unit], it.get("opens_at")
+    if it.get("chain") != c["chain"] or not isinstance(at, int) or at % c["period"]:
+        return "続けて送ることを許していないチェーン・時刻"
+    if not 5 <= at - now <= BURST_ARM_SEC:
+        return "続けて送る：時刻の前でない"
+    if (unit, at) not in _BURSTS:
+        th = _BURSTS[(unit, at)] = threading.Thread(target=lambda: burst(unit, to, it["data"], at, cached_signer(signer_cls, key), limits), daemon=True)
+        th.start()
+    return "続けて送る：時刻を待っている"
+
+
 def _sim_at(chain, to, data, at, gas=None):
     """ブロックの時刻だけを at に進めて同じ取引を試す。(ログ, 使ったガス)。取り消し・試せないときは例外（送らない）。"""
     call = {"from": OWNER, "to": to, "data": data, **({"gas": hex(gas)} if gas else {})}
@@ -815,6 +964,9 @@ def execute(signer_cls=KmsSigner, now=None):
             if why:
                 report["skipped"][f"{unit}@{chain}"] = why
                 continue
+            if unit in BURST:                      # 開いた最初のブロックで終わる機会なので、いつもの道（開いた後の試算）は使わない
+                report["skipped"][f"{unit}@{chain}"] = arm_burst(unit, to, it, signer_cls, key, limits, time.time())
+                break
             try:
                 t_seen = time.time()
                 pre = pre_open(chain, unit, to, data, it["opens_at"], limits) if it.get("opens_at") else None

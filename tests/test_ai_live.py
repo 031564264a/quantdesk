@@ -365,3 +365,100 @@ def test_pre_open_is_only_for_listed_unit(tmp_path, monkeypatch):
     assert list(m.PRE_OPEN) == [KICK]
     for unit, chain, at in (("cx_a", "ethereum", OPEN), (KICK, "base", OPEN), (KICK, "ethereum", OPEN + 5), (KICK, "ethereum", str(OPEN))):
         assert "許していない" in m.pre_open(chain, unit, "0x" + "22" * 20, "0x", at, {})[0]
+
+
+RAIN, DAY = "fb_keeper_rain_poly", 1797984000          # 2026-12-23 00:00 UTC
+WPOL = "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270"
+
+
+def test_opening_block_matches_past_days(tmp_path, monkeypatch):
+    """12-09〜12-22 の実際の並び（開く時刻から見たブロックの時刻）と同じ答えになる。"""
+    m = _load(tmp_path, monkeypatch)
+    for before, want in (([-7, -6, -4, -3, -1], (0.5, 0)), ([-6, -5, -3, -2], (0.0, 0)), ([-7, -5, -4, -2, -1], (1.0, 1))):
+        t, at = m.opening_block([DAY + x for x in before], DAY)
+        assert (t - DAY, at - DAY) == want
+    for bad in ([-8, -6, -4, -2], [-3, -2], [-9, -8, -4, -3]):
+        try:
+            m.opening_block([DAY + x for x in bad], DAY)
+            raise AssertionError(bad)
+        except RuntimeError:
+            pass
+
+
+def _burst(tmp_path, monkeypatch, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0):
+    m = _load(tmp_path, monkeypatch)
+    m.SWITCH.write_text("")
+    clock, sent = [DAY - 60.0], []
+    monkeypatch.setattr(m.time, "time", lambda: clock[0])
+
+    def sleep(s):
+        clock[0] += s
+        if kill_at is not None and clock[0] >= DAY + kill_at:
+            m.KILL.write_text("")
+    monkeypatch.setattr(m.time, "sleep", sleep)
+    monkeypatch.setattr(m, "native_usd", lambda c: 0.0538)
+    monkeypatch.setattr(m, "_token_usd", lambda c, t, k: 0.0538)
+    monkeypatch.setattr(m, "raw_tx", lambda cid, nonce, s, to, data, gas, mf, tip: (nonce, gas, mf, tip))
+    if loss:
+        monkeypatch.setattr(m, "ledger", lambda: ({}, {"loss_usd": loss, "sent": 0}))
+    logs = [{"address": token, "data": hex(amount), "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + m.OWNER[2:].lower()]}]
+    last = lambda: int((clock[0] - 0.3 - DAY) // 1.5)  # noqa: E731
+
+    def rpc(chain, method, params, timeout=15):
+        if method == "eth_blockNumber":
+            return hex(10_000 + last())
+        if method == "eth_getBlockByNumber":
+            i = last() if params[0] == "latest" else int(params[0], 16) - 10_000
+            return {"timestamp": hex(int(DAY + i * 1.5)), "baseFeePerGas": hex(250 * 10 ** 9)}
+        if method == "eth_simulateV1":
+            assert params[0]["blockStateCalls"][0]["blockOverrides"] == {"time": hex(DAY)}
+            return [{"calls": [{"status": status, "gasUsed": hex(870_000), "logs": logs}]}]
+        if method == "eth_sendRawTransaction":
+            sent.append((round(clock[0] - DAY, 2), *params[0]))
+            return hex(params[0][0])
+        if method == "eth_getTransactionReceipt":
+            won = params[0] == hex(9)
+            return {"status": "0x1" if won else "0x0", "gasUsed": hex(870_000 if won else 30_000), "effectiveGasPrice": hex(2000 * 10 ** 9),
+                    "blockNumber": "0x1", "transactionIndex": "0x2", "logs": logs if won else []}
+        return {"eth_getBalance": hex(bal), "eth_getTransactionCount": "0x7", "eth_chainId": "0x89", "eth_call": hex(18)}[method]
+    monkeypatch.setattr(m, "rpc", rpc)
+    lim = {"x_per_tx_usd": 1, "n_daily_loss_usd": 2, "max_gas_gwei": {"polygon": 500}, "burst_max_gwei": {RAIN: 2700}}
+    return m, m.burst(RAIN, "0x" + "22" * 20, "0x11", DAY, None, lim), sent
+
+
+def test_burst_sends_around_the_start_of_the_opening_block(tmp_path, monkeypatch):
+    m, row, sent = _burst(tmp_path, monkeypatch)
+    assert [t["sent"] for t in row["txs"]] == [-0.35, -0.2, -0.05, 0.1, 0.25] and sorted(s[1] for s in sent) == [7, 8, 9, 10, 11], row
+    assert -1.86 <= sent[0][0] <= -1.2                       # 開くブロック（00:00:00.0）を作り始める 1.5 秒前の前後
+    _, _, gas, top, tip = sent[0]
+    assert 5 * gas * top <= 14 * 10 ** 18 and 5 * gas * top / 1e18 * 0.0538 <= 1.0 and top <= 2700 * 10 ** 9 and top - tip >= 250 * 10 ** 9
+    t = m.ledger()[1]
+    assert t["sent"] == 5 and t["landed"] == 1 and t["reverted"] == 4 and 9 < t["profit_usd"] < 10 and 0.09 < t["loss_usd"] < 0.12
+
+
+def test_burst_refuses(tmp_path, monkeypatch):
+    for i, (kw, why) in enumerate([({"status": "0x0"}, "取り消し"), ({"token": "0x" + "77" * 20}, "閉じ込め"), ({"amount": 10 ** 18}, "純益がガス代以下"),
+                                   ({"bal": 2 * 10 ** 18}, "入れない"), ({"loss": 1.9}, "1 日の損失")]):
+        d = tmp_path / str(i)
+        d.mkdir()
+        _, row, sent = _burst(d, monkeypatch, **kw)
+        assert sent == [] and why in row["skipped"], (kw, row)
+
+
+def test_burst_stops_at_kill_switch(tmp_path, monkeypatch):
+    _, row, sent = _burst(tmp_path, monkeypatch, kill_at=-1.6)
+    assert len(sent) == 2 and len(row["txs"]) == 2
+
+
+def test_burst_is_armed_once_and_only_for_rain(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    ran = []
+    monkeypatch.setattr(m, "burst", lambda *a: ran.append(a[0]))
+    assert list(m.BURST) == [RAIN] and RAIN not in m.PRE_OPEN
+    it = {"chain": "polygon", "data": "0x11", "opens_at": DAY}
+    arm = lambda x, now: m.arm_burst(RAIN, "0x" + "22" * 20, x, lambda k: object(), "k", {}, now)  # noqa: E731
+    assert "許していない" in arm({**it, "opens_at": DAY + 60}, DAY - 50) and "許していない" in arm({**it, "chain": "base"}, DAY - 50)
+    assert "前でない" in arm(it, DAY - 200) and "前でない" in arm(it, DAY + 1) and ran == []
+    arm(it, DAY - 60), arm(it, DAY - 50)
+    m._BURSTS[(RAIN, DAY)].join(5)
+    assert ran == [RAIN]
