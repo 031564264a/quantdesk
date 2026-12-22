@@ -1,0 +1,29 @@
+{
+ "id": "scout-20261222-2215-eth-6f88-balance",
+ "by": "scout",
+ "why": "ほどいた WETH 0.0308 が送り主の手元に残ったかを残高の差で見る",
+ "chain": "ethereum",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x6f885904920d56985c8c95228107fe086d1724c2",
+    "0x19703fd"
+   ]
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x6f885904920d56985c8c95228107fe086d1724c2",
+    "0x19703fe"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x56c7e35ab89f56ea5416b574964e74f593842edb6a1aa521542713bbd606f0f3"
+   ]
+  }
+ ]
+}
