@@ -1,0 +1,25 @@
+name: fb_keeper_sovryn_rsk
+author: builder/opus-5.6
+type: keeper                 # Sovryn の期限の来た借りを延ばした人に出る報酬（1 件 0.0003 RBTC）
+template: none
+chain: rsk
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: none              # 本番用は無い。契約から呼ぶと断られる（EOAs call）ので、今の送る係では出せない
+labels: {type: 報酬（期限の延長）, continuity: 止まる前は 7 日で 42 件, counterpart: protocol, competition: 強い（同じブロックに 2〜4 人）, capital: なし（ガス代の RBTC だけ）}
+earner_evidence: >
+  0xe3796b5cbca1b6bccbf5c2fdd3964b8aab5deac5 の 0x455ea696f966b1a11d66adbc5d702418d36a2320e7d659cd4112d0529c0f8620・0xe98d879662b9677b085eb3371b6bc86a5efa7aae5404e843238f5faf46e1380f、
+  0x7e316034d5d0057d8a6924eba790de9fc46caedf の 0x593879c8606895f541bc061b5e40e6a536f377aa5ad64db2bdbfd9094196449b（どれも報酬 0.0003 RBTC。notes/earners/2026-12-23-rootstock-sovryn-rollover.md）
+simulates: >
+  ふつうの口座から rollover(bytes32,bytes) を pending の状態で eth_call と estimateGas する（本番で送るのと同じ calldata）。
+  報酬は返り値に出ないので rolloverBaseReward × 2 で計算し、取られた後の受領書の額と比べる（reward_check）。
+unverified: >
+  止めが解ける時期。解けたときに何件が延ばせるか。担保が WRBTC でない借りの報酬（数えない）。
+expectation:
+  expected: "protocol が止まっている間は paused=1 で、機会は 0 のまま"
+  good_signs: ["paused_checks が毎分増える", "解けたら ready_n が出て、reward_check は same だけが増える"]
+  bad_signs: ["paused が出ず errors が増える（中継の rsk が読めない）", "reward_check の different が増える（報酬の計算が違う）"]
+  compare: ["止まる前の全員の件数：7 日で 42 件（調査役、10-24〜10-31） → 解けた後の race_cum の合計"]
