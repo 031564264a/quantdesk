@@ -1,4 +1,4 @@
-# STATUS（12-23 07:12 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 07:16 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 7275・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 7277・試算プラス 0・送信 0・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 39139・試算プラス 0・送信 0・着地 0
 
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-23 07:09 openrouter:google error liq_aave_fork:aave_auto_sei_0x4a4d9a
-- card 12-23 07:12 codex claimed liq_aave_fork:hyperlend_hyperevm
 - card 12-23 07:12 codex error liq_aave_fork:hyperlend_hyperevm
+- card 12-23 07:13 openrouter:google claimed liq_aave_fork:aave_auto_manta_0x2f9bb7
+- card 12-23 07:13 openrouter:google error liq_aave_fork:aave_auto_manta_0x2f9bb7
 - codex 12-23 06:10  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 06:41  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 07:12  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 07:09 openrouter:google HTTP 401 
-- free 12-23 07:09 openrouter:google cardfill: HTTP 401 
-- free 12-23 07:10 openrouter:google no_card 
+- free 12-23 07:13 openrouter:google HTTP 401 
+- free 12-23 07:13 openrouter:google cardfill: HTTP 401 
+- free 12-23 07:14 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P109 利益が出ない要因 8 つの洗い出し（notes/profit/2026-12-20-0410.md）：同じブロックで取られる 79%／清算の（open）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P157 fb_liq_benqi_avax の機会 25 回が全部取り消し。残った記録 2 件は同じ借り手 0x4f40a768（返せる額 最大 8（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 55 / notes の全ページ 10826
+- 渡したページ 55 / notes の全ページ 10840
