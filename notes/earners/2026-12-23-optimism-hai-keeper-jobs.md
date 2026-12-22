@@ -1,4 +1,4 @@
-# optimism HAI の決まった時刻の仕事（値段の更新 0.05 HAI・借金の取り出し 1 HAI）：7 日で 2,358 回、誰でも呼べる（2026-12-23 04:18 JST、scout-pc）
+# optimism HAI の決まった時刻の仕事（値段の更新 0.05 HAI・借金の取り出し 1 HAI）：7 日で 2,358 回、誰でも呼べる（2026-12-23 04:05 JST、scout-pc）
 
 quantdesk では見ていなかった（notes・bots に HAI・Reflexer・stabilityFeeTreasury の字が 0 件）。DefiLlama では Lets Get HAI（TVL 約 65 万ドル、no_logs）。
 
@@ -22,4 +22,5 @@ quantdesk では見ていなかった（notes・bots に HAI・Reflexer・stabil
 ## 判定：**まねない（値段の更新）・保留（借金の取り出し）**
 - 値段の更新は、残りが 1 回 約 0.000008 ETH。全部取っても 1 日 約 0.003 ETH で、20 者以上が居る。
 - 取り出しは 14 日前から時刻が分かり、相手は 2 者だけだが、全員あわせて 1 日 約 1.2 ドル。清算が増えた日の 14 日後にだけ増える。作るなら予定表つきの小さい keeper（契約が要る：金庫の中の残高を HAI に出して売るまで）。
+- **これから 14 日の取り出しは 0 件**：借金を積む記録（PushDebtToQueue）は直近 14 日に 0 件（会計の契約 0xa4900795 のログ 604,800 ブロック）。
 - 同じ作りの RAI（Ethereum）：金庫 0x83533fdd3285f48204215e9cf38c785371258e76 の残高は RAI も中の残高も 0（eth_call）。報酬が出ないので閉じる。Open Dollar（Arbitrum）は契約の番地が分からず**未確認**。
