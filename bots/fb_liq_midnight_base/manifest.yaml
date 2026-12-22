@@ -1,0 +1,32 @@
+name: fb_liq_midnight_base
+author: earner/opus-5.6
+type: liquidation            # 期限切れの清算（Morpho Midnight。フラッシュローン ＋ 何人分もの清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  0x66a753361034380a00f72974d470cce01d17f35d（取引 0xdea26c32e39095dbd8adede15625b7056bfd7832396a69caf37dd8dd85ffeec5、17,318.83 USDC を返済、
+  残り 12.50 USDC）・0x191a6821d1602984e3089c853c0a06e57610765f（11-27 の期限に 87 人分）。notes/earners/2026-12-23-base-morpho-midnight-maturity.md。
+not_duplicate: >
+  Midnight を見る単位は bots/ と live/bots/ に無い（2026-12-23 に midnight の字で grep して 0 件）。
+simulates: >
+  MidnightLiquidator.liquidate(id, index, users, borrow, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮のアドレスに置いて
+  eth_call する。Morpho Blue の flashLoan → Midnight の liquidate を人数分 → 集中流動性のプールで cbBTC を USDC に → 返す。
+unverified: >
+  12-25 の期限で返されずに残る額（11 月は 6.5%）、依頼を出してから送るまでの時間で間に合うか、中継で 30 人分の試算（ガス上限 2,500 万）が通るか。
+expectation:
+  expected: "12-25 15:00 UTC までは no_opportunity。users が増えていく。期限の 80〜90 秒後に best_usd がプラスになる。"
+  good_signs:
+    - "12-25 までに left.n が 1 以上、scan.back が back_floor まで進む"
+    - "期限の後に first_positive と takes_n が埋まる"
+  bad_signs:
+    - "期限の前の日になっても users が 0（借り手を集められていない）"
+    - "watch_last の why が rpc か out_of_gas ばかり"
+  compare:
+    - "first_positive.after_sec と first_take のブロック（どちらが先か）"
+    - "positive_verified（sim_positive_step の合計）"

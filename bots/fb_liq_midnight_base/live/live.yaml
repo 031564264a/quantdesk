@@ -1,0 +1,10 @@
+# 2026-12-23 earner（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# 期限切れの借り手をまとめて清算する。Morpho Blue の flashLoan（手数料なし）→ Midnight の liquidate（0x9e580092）を人数分 → cbBTC を売る → 返す。
+# 利益は USDC で残り、その取引の中で owner へ渡る。次に使う日：2026-12-25 15:00 UTC（期限の約 83 秒後から黒字の見込み）。
+# 注意：依頼を出してから送るまで 6〜10 秒かかると、大きい借り手は間に合わない（11-27 は約 1 秒で取られた）。小さい人の残りは間に合う見込み。
+guarantor: atomic_revert
+entry: liquidate
+contract: MidnightLiquidator
+chains: [base]
+# constructor(owner, morpho, midnight) の 2 番目以降
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xadedd8ab6de832766fedf0fac4992e5c4d3ea18a]
