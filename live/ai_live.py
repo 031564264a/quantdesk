@@ -452,6 +452,14 @@ def ready(report):
 
 
 # ---------------- デプロイ ----------------
+def changed_after_review(unit, src):
+    """審査の文に「sha256:<64 桁>」があり、今の契約（改行は LF）と違えば True。12-23 paper-judge（P144）：
+    審査の一覧は単位の名前だけなので、審査の後に作り手が契約を変えると、確かめていない版がデプロイされる形だった。
+    デプロイの前だけに見る（もう出ている契約の送信は止めない）。"""
+    m = re.search(r"sha256:([0-9a-f]{64})", str(jload(ROOT / "live" / "ai_reviewed.json", {}).get(unit, "")))
+    return bool(m) and hashlib.sha256(src.encode()).hexdigest() != m.group(1)
+
+
 def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
     report = {"updated": jst(), "mode": "deploy", "units": {}}
     key = ready(report)
@@ -474,6 +482,9 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                 continue
             if chain_cap(limits, chain) == 0:
                 report["units"].setdefault(unit, {})[chain] = "chain_off（limits.yaml で 0）"
+                continue
+            if changed_after_review(unit, cfg["src"]):
+                report["units"].setdefault(unit, {})[chain] = "契約が審査の後に変わった（審査がもう一度要る）"
                 continue
             if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
                 report["units"].setdefault(unit, {})[chain] = "daily_cap"

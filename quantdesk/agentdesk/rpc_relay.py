@@ -28,7 +28,8 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 # 12-20 paper-judge：Infura の「402 Payment Required」（-32005 を中継が 402 に包んだもの）も同じ扱い（研究 notes/proposals/2026-12-20-infura-402-and-live-polygon.md）。
 #  以前は rate_limited にも plan にも当たらず呼び出し元へ返り、fb_liq_aave2_poly_3f4a の errors が runs の 51%（rpc_denied 419）になった。
 # 文面の「Pro key を作る（x402 で USDC を払う）」には従わない（支払いはオーナーだけ）。そのメソッドだけ別の提供元に回す。
-PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|does not exist|"
+# 12-23 paper-judge（P143）：-32000「method not available」（is が無い形）も同じ扱い。呼び出し元へそのまま返り、Ethereum の単位 4 本の eth_getLogs が失敗していた。
+PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|method not available|does not exist|"
                       r"not[ _]supported|unsupported|method[ _]not[ _]found|not whitelisted|forbidden|unauthori[sz]ed|"
                       r"disabled on public tier|methods disabled|requires an api key|payment required", re.I)
 PLAN_CODES = {401, 402, 403, 404, -32601}
@@ -48,6 +49,12 @@ PLAN_CODES = {401, 402, 403, 404, -32601}
 REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'address'|maximum of \d+ addresses|archive requests? require|personal token|most recent \d+ blocks|"
                                r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
                                r"header not found|payload too large|state_window", re.I)
+# 12-23 paper-judge（P143）：提供元の中での時間切れも、その要求だけ別の提供元へ回す。前は呼び出し元へそのまま返していた。
+#  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）
+#  - eth_getLogs の「execution aborted (timeout = 5s)」（HyperEVM。fb_liq_hyperlend_hyperevm のさかのぼりの幅が 125 のまま戻らない）。
+#    eth_call は同じ重い計算を提供元の数だけ繰り返して遅くなるので、回さない
+SLOW_ERR = re.compile(r"failsafe timeout policy exceeded", re.I)
+SLOW_LOGS_ERR = re.compile(r"execution aborted \(timeout", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
 # 12-22 meta（P129）：混雑の断りを 429・-32005 以外の番号で返す公開ノード（zan の「cu limit exceeded; Request too fast per second」）。
 # 呼び出し元へそのまま返り、本番 liq_flash_l2 の Ethereum がブロックの 11〜28% でエラーになっていた。混雑として別の提供元へ回す。
@@ -547,7 +554,7 @@ class Router:
                         p.log_range[chain] = lim
                 last_plan_err = res
                 continue
-            if err and (err.get("code") in REQUEST_SHAPE_CODES or REQUEST_SHAPE_ERR.search(str(err.get("message", "")))):
+            if err and (err.get("code") in REQUEST_SHAPE_CODES or REQUEST_SHAPE_ERR.search(str(err.get("message", ""))) or is_slow_error(err, method)):
                 with self.lock:
                     p.errors["request_shape"] += 1
                     self._learn_refusal(p, chain, age, no_addr, str(err.get("message", "")))
@@ -667,6 +674,12 @@ def note_last_err(p, kind: str, err, method, at: float):
         p.last_err[kind] = {"code": err.get("code"), "message": msg, "method": method, "at": round(at, 1)}
     except Exception:
         pass
+
+
+def is_slow_error(err: dict, method: str) -> bool:
+    """提供元の中での時間切れで、別の提供元なら答えられる見込みのあるものか。"""
+    msg = str(err.get("message", ""))
+    return bool(SLOW_ERR.search(msg)) or (method == "eth_getLogs" and bool(SLOW_LOGS_ERR.search(msg)))
 
 
 def is_rate_error(err: dict) -> bool:

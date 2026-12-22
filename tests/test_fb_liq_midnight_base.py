@@ -71,7 +71,7 @@ def test_gate_and_manifest():
     assert ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
     assert ai_live.static_check(SOL, cfg["entry"]) == []
     assert u.USDC in ai_live.CASH["base"]                                  # 利益の通貨は換金の表にある
-    assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 12-23 paper-judge が契約を確かめて載せた
     assert "import quantdesk" not in SRC and "from bots" not in SRC and "from quantdesk" not in SRC
 
 
