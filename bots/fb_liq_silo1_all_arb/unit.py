@@ -157,7 +157,7 @@ def rpc_kind(e):
     m = str(e).lower()
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
-    if "range" in m or "too many results" in m or "limit" in m:
+    if "range" in m or "too many results" in m or "limit" in m or "too complex" in m or "lesser input" in m:
         return "rpc_range"
     if "beyond" in m or "not found" in m or "lag" in m:
         return "rpc_lag"

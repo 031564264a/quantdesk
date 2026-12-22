@@ -107,6 +107,12 @@ def test_scan_reads_both_ways_and_shrinks_when_refused(monkeypatch):
     assert res["fail_kind"]["rpc_range"] >= 1 and min(asked) >= 1
 
 
+def test_rpc_kind_of_real_refusals():
+    """12-22 23:16 にサーバーの中継が返した断り。範囲の話なので接続エラーに数えない。"""
+    assert u.rpc_kind(u.RpcError({"code": -32602, "message": "request is too complex/large, try lesser input"})) == "rpc_range"
+    assert u.rpc_kind(requests.ConnectionError("Max retries exceeded")) == "rpc_denied"
+
+
 def test_judge(monkeypatch):
     s, a, b, c = u.SILOS[0], "0xa", "0xb", "0xc"
     st = {"first_block": 10, "active": {s: [a, b]}, "episodes": {s + a: {"block": 90, "net_usd": 1.0}}}

@@ -61,3 +61,7 @@ watching（14 → 増えるか）、scan.back（496,083,073 から下がる速�
 
 ## 23:22 追記：Ethereum の Silo v1 は作らない
 SiloRepository 0xd998c35b7900b344bbbe6555cc11576942cf309d に 30 資産を聞くと silo は 27 個。getAssetsWithState で読んだ借金は、いちばん大きいものでも USDC の silo の 3,132（0xd7c9f0e5 のコイン）、次が APE 270 枚と CVX 18 枚で、ほかはほぼ 0。清算が起きても小さい。Optimism は調査役の依頼（scout-20261222-2258-silo1-liqs-*）の答えで決める。
+
+## 23:18 追記：サーバーでの最初の成績
+- 2 回動いて watching 15・insolvent 0・0.59 秒。unread 1 は GRAIL の silo の借り手 0x8c979f04… で、silo が値段を読めず isSolvent も取り消す（0xdc3810cb）。清算もできない人なので見落としではない。
+- さかのぼりは最初の 1 回が「too complex/large」で断られ、幅が 10,000 → 2,500 に縮んだ。この断りを接続エラーに数えていたので rpc_range に直した。さかのぼりの速さは次の回に scan.back で見る。
