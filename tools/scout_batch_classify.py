@@ -101,13 +101,20 @@ def list_answers():
     return [p for p in out if p.endswith(".json") and not p.endswith("index.json")]
 
 
+def flows(t):
+    """口座ごとの出入り（erc20_net に、WETH などのほどき・包み wrap_net を足して読む。12-22：足さないと
+    「WETH が増えただけ」に見える取引の多くが、実はほどいて ETH で払っていた）。古い答えに wrap_net は無い。"""
+    for part in ("erc20_net", "wrap_net"):
+        yield from (t.get(part) or {}).items()
+
+
 def classify_tx(t):
     if t.get("status") != 1:
         return "fail", {}
     actor = {(t.get("from") or "").lower(), (t.get("to") or "").lower()}
     net = defaultdict(int)
     others_neg = set()
-    for addr, toks in (t.get("erc20_net") or {}).items():
+    for addr, toks in flows(t):
         for tok, v in toks.items():
             v = int(v)
             if addr.lower() in actor:
