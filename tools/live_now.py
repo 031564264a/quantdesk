@@ -164,6 +164,9 @@ def ai_paper(deployed):
     return out
 
 
+# 12-22：P59（12-17 17:45）より前に、売れない担保をオラクルの値段で利益に数えた分（回数, ドル）。直した後のプラスは 0 回なので引く。
+# 成績が作り直されて回数がこれより減ったら引かない
+PAPER_OLD_MARK = {"fb_morpho_hold_arb": (8, 6.5245), "fb_morpho_hold_base": (9, 3.8789)}
 PAPER_FRESH_SEC = 2 * 3600   # この時間のうちに動いた単位だけを「動いている」とする
 
 
@@ -198,11 +201,15 @@ def paper_view(prev, deployed, now=None):
             if unit in cur or not isinstance(v, dict):
                 continue
             t, lt = v.get("totals") or {}, v.get("latest") or {}
-            est, runs, ok = t.get("est_net_usd") or 0.0, v.get("runs") or 0, bool(t.get("positive_verified"))
+            est, runs, pos = t.get("est_net_usd") or 0.0, v.get("runs") or 0, t.get("positive_verified") or 0
+            n_old, usd_old = PAPER_OLD_MARK.get(unit, (0, 0.0))
+            if n_old and pos >= n_old:
+                pos, est = pos - n_old, round(est - usd_old, 6)
+            ok = pos > 0
             if ok:
                 cur[unit] = [est, runs]
                 total["profit_usd" if est >= 0 else "loss_usd"] += abs(est)
-                total["count"] += t["positive_verified"]
+                total["count"] += pos
                 old = last.get(unit) or ([0.0, 0] if last else None)        # 初めてプラスを確かめた単位は 0 からの差
                 diff = est - old[0] if old and runs >= old[1] else 0.0      # runs が減った＝成績の作り直し（損益にしない）
                 if abs(diff) > 1e-9:
@@ -216,8 +223,8 @@ def paper_view(prev, deployed, now=None):
             fk, rc = t.get("fail_by_kind") or {}, lt.get("race_cum") or {}
             units.append({"bot": unit, "chain": _man(unit, "chain"), "author": _man(unit, "author"), "live": unit in deployed,
                           "watching": next((lt[k] for k in ("watched_accounts", "watching", "borrowers", "accounts") if isinstance(lt.get(k), int)), None),
-                          "candidates": t.get("opportunities"), "sim_ok": (t.get("positive_verified") or 0) + (fk.get("sim_negative") or 0),
-                          "sim_positive": t.get("positive_verified") or 0, "won": rc.get("won_race"), "lost": rc.get("lost_race"),
+                          "candidates": t.get("opportunities"), "sim_ok": pos + (fk.get("sim_negative") or 0),
+                          "sim_positive": pos, "won": rc.get("won_race"), "lost": rc.get("lost_race"),
                           "errors": t.get("errors"), "net_usd": est if ok else None, "calc_usd": est if not ok and est else None})
     units.sort(key=lambda x: (-(x["net_usd"] or 0), -x["sim_positive"], -(x["candidates"] or 0), x["bot"]))
     return {"day": day, "total": total, "today": today, "units": units, "stopped": stopped, "calc_only": calc_only,

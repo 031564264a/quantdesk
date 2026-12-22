@@ -56,6 +56,12 @@ def test_today_and_events_follow_the_differences(ln):
     assert ln.paper_view(p, {}, T0 + 86400)["today"]["profit_usd"] == 0.0
 
 
+def test_old_unsellable_marks_are_not_profit(ln):
+    board(ln, fb_morpho_hold_arb=(6.5245, 8, 10), fb_morpho_hold_base=(4.0789, 10, 10))
+    p = ln.paper_view(None, {}, T0)
+    assert p["total"]["profit_usd"] == pytest.approx(0.2) and p["total"]["count"] == 1 and p["calc_only"] == 0
+
+
 def test_page_has_paper_part_below_live():
     h = (ROOT / "index.html").read_text(encoding="utf-8")
     assert h == (ROOT / "docs/index.html").read_text(encoding="utf-8")
