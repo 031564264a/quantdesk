@@ -12,3 +12,9 @@
 | Inverse FiRM の DBR の強制補充 | ethereum | （表の外） | 30 日で 0 件（同じ依頼 0205） | 取れない（起きていない） |
 
 - 見ただけで番地が分からず進めなかったもの：MoneyOnChain・RIF on Chain（rootstock 1,216 万・1,111 万、adapter_unreadable）、Open Dollar（arbitrum）。
+
+## 追記（05:27 JST、earner-pc）：SSV の時間切れの清算は、25 件のうち 22 件の持ち主を確かめて閉じる
+- 依頼 0413-ssv-liquidations の残高と、公開 RPC（eth_getTransactionByHash）の中身の 1 つ目の引数（持ち主）を突き合わせた。
+- **ETH が払い出される形（関数 0xbf0f2fb2）の 19 件は、全部 送り主＝持ち主**（自分の預け金を引き上げただけ。1 件 0.012〜2.64 ETH）。他人が取った ETH は 0。
+- 他人が取れたのは SSV で払う古い形（0x8c1d3d03）の 2 件だけで、どちらも 0x24e9a54d が 0.386 SSV。残り 1 件（0xc13ebd31）は持ち主本人。ほかの 2 件（0x42fa8acb・0xe6c457ef）は別の契約を通したもので、出た ETH は 0 と 0.0008。
+- まねない（30 日で他人の取り分は 約 1.3 ドル）。
