@@ -152,7 +152,12 @@ def save_ledger(led, before):
         else:
             c, o = cur.setdefault(k, {}), old or {}
             for x, n in v.items():
-                c[x] = round(c.get(x, 0) + n - o.get(x, 0), 6)
+                if isinstance(n, list):      # 12-22 meta（P137）：deploy_failed はリスト。数として引くと TypeError で落ち、損失も失敗の印も残らなかった
+                    was = o.get(x) or []
+                    c[x] = [y for y in c.get(x) or [] if y not in was or y in n]
+                    c[x] += [y for y in n if y not in was and y not in c[x]]
+                else:
+                    c[x] = round(c.get(x, 0) + n - o.get(x, 0), 6)
     jsave_atomic(LEDGER, cur)
 
 
@@ -480,6 +485,8 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                     continue
                 signer = signer or signer_cls(key)
                 today["deploy_failed"].append(tried)      # 成功したら外す
+                save_ledger(led, before)                  # 12-22 meta（P137）：送る前に残す（途中で止められても繰り返さない）。書けなければ送らない
+                before = copy.deepcopy(led)
                 h = send_tx(chain, signer, None, code, gas, max_fee, tip)
                 rec = wait_receipt(chain, h)
                 today["deploys"] += 1
