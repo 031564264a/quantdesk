@@ -1,0 +1,25 @@
+name: fb_liq_morpho_polygon
+author: builder/opus-5.6
+type: liquidation            # Morpho（Polygon）。コールバックの中で担保をプールで売って返す 1 取引
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・売り残し・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日に固まる, counterpart: 借り手, competition: 大きい分は値段の更新と同じブロックで取られる・売り場が安い日は割れたまま何分も残る, capital: なし}
+earner_evidence: >
+  0xf1be16254ee4ca9466e5a757690e9a49eb6d696e9fb8b1825b8ed1c0c3bf4fc0（返済 1,791 USDC、+35.98 USDC、ガス 0.45 POL）、
+  0x16f954f9108cbd378095ca27ac34e73c376e0a649024351a5d795a41a7d1856a（返済 2,908 USDC、+113.19 USDC 相当の 1,514 POL）、
+  0x06e91d3865137b35ee30e28d9812948fae29669b014995723c0876ae6f99c4db（WETH 担保、返済 400 USDC、+16.93 USDC）。2026-12-23 に公開 RPC の受領書で読んだ。
+simulates: >
+  MorphoLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。大きさと道は contracts/Prober.sol（試算だけ）で並べて試す。利益は借入の通貨（USDC・USDC.e・USDT0・WETH・WPOL）の増分。
+unverified: >
+  勝てるか。中継の paper レーンで Polygon の state override（2 つのアドレスにコードを置く、ガス 2,000 万）が通るか。Morpho の API が Polygon を返すか（返さなくても最初の一覧とログの借り手は見える）。
+expectation:
+  expected: "静かな日は機会 0（異常ではない）"
+  good_signs: ["値下がりの日に candidates が出て sim_ok になる", "watching が 1 以上"]
+  bad_signs: ["lost_race だけが増える", "candidates があるのに sim_revert_protocol だけが続く", "api_error が続く"]
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won / lost"]
