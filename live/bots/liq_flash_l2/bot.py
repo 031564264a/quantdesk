@@ -981,8 +981,9 @@ class Chain(threading.Thread):
         self.s["lat_ms_recent"] = (self.s.get("lat_ms_recent") or [])[-19:] + [lat]   # 気づいてから送るまで（ミリ秒）
         log_event({"event": "sent", **ev, "tx": h, "gas": gas, "min_profit": min_profit, "lat_ms": lat})
         rec = None
-        for _ in range(60):
-            time.sleep(1)
+        # 12-23：始めの 3 秒は 0.2 秒おきに見る（前は必ず 1 秒待った）。待つ間は、同じチェーンのほかの借り手を試せない
+        for gap in [0.2] * 15 + [1] * 57:
+            time.sleep(gap)
             try:
                 rec = rpc(self.n, "eth_getTransactionReceipt", [h])
             except RuntimeError:
