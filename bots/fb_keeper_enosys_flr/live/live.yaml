@@ -1,0 +1,10 @@
+# 12-23 作り手（builder-pc）。中身を別の役が確かめて live/ai_reviewed.json に載せるまでは、paper のプラスが出るまでデプロイされない。
+# 契約：EnosysLiquidator。Enosys Loans（Liquity v2 型）の割れた Trove の清算（誰でも呼べる関数、元手・借入なし）→ 担保で受け取った分を決めたプールで WFLR に売る → owner へ。
+# WFLR が minOut に届かなければ取り消し。清算できる市場は下の 4 つの TroveManager だけ。
+# 出すには、owner のアドレスに Flare のガス代（FLR）が要る（入れるのはオーナー）。
+guarantor: atomic_revert
+entry: liquidate
+contract: EnosysLiquidator
+chains: [flr]
+# constructor(owner, wflr, tmFxrp, tmWflr, tmStxrp, tmSflr, pStxrpFxrp, pWflrFxrp, pFxrpUsdt, pWflrUsdt, pSflrWflr) の 2 番目以降
+args_flr: [0x1d80c49bbbcd1c0911346656b529df9e5c2f783d, 0xc46e7d0538494feb82b460b9723daba0508c8fb1, 0xb6cb0c5301d4e6e227ba490cee7b92eb954ac06d, 0x3866d5ea3c04a1371d8c6f75529064455eb43220, 0xb7997ecdce5db9036c54e128d9efbcdcdc7c9303, 0x2a91d9296ee2fe4139b49c7071b2f29f59a9f9ae, 0x9f6c46f190351275e47d7ad8d3f2c9487569211e, 0x927485d88a66253c63af9163dca5f21c25a57393, 0x19228319d394d871e78e428286418c5df3b9d857, 0x019b44755d79df3f75611c1c98a60ceba3632fc0]

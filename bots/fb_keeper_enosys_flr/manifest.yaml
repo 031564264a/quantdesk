@@ -1,0 +1,24 @@
+name: fb_keeper_enosys_flr
+author: builder/opus-5.6
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬（担保の 0.5% ＋ 0.1 WFLR）
+template: none
+chain: flr
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。WFLR が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日に偏る, counterpart: protocol, competition: 強い（大半は値段の更新と同じブロックで取られる）, capital: なし}
+earner_evidence: >
+  0x6d5c06041043e31487bfa86f05bf5b6ddf652ff4 の 0xf1db4a480c24373b5622dea62b78297286266bd0d1ea7deefc800251ebf65c77（ブロック 74495101、FXRP 1,000）ほか。
+  148 日で 112 件・全員で約 9,170 ドル（notes/earners/2026-12-23-flare-enosys-trove-liquidation.md）。
+simulates: >
+  EnosysLiquidator.liquidate(market, ids, viaUsdt, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた WFLR − ガス代。
+unverified: >
+  本番で先に着けるか（1 ブロックは約 1.2 秒、この単位は 30 秒おき）。サーバーの中継の paper レーンで、過去のブロックの eth_call（open_before）が読めるか。
+expectation:
+  expected: "ふだんは broken_now 0・no_opportunity。値下がりの日だけ動き、大半は race_lost"
+  good_signs: ["troves が 4 市場とも 0 でない", "nearest の lowest_icr_pct が出る", "blocks_open が 1 以上の won_race が出る"]
+  bad_signs: ["sim_revert_protocol が続く", "sim_revert_route（売れ残り）が出る"]
+  compare: ["1 ブロック前から開いていた額の割合：約 11%（調査役、10-07 から 12-23） → この単位が見た値"]
