@@ -94,6 +94,7 @@ SIZES = ((1, 5), (3, 10), (1, 2), (1, 1), (1, 20), (1, 50))
 SIM_GAS = 5_000_000
 GAS_FALLBACK = 1_200_000  # eth_estimateGas が使えないとき
 MIN_REPAY_USD = 1.0
+BACK_TIMEOUT = 8          # さかのぼりの 1 回の待ち。中継の paper レーンが混むと 1 回 30 秒待たされ、見張りが止まっていた（12-23 01:33 に 1 回 33.97 秒）
 HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
 # 前もって集めた借り手（12-23 01:19 に公開ノードで借入のログを読み、20 ドル以上借りていた人だけ。頭の 0x は省く）。
 # ログは一部の範囲しか読めていないので SEED_FROM・SEED_TO は 0 のまま＝さかのぼりは続ける。全部読めた範囲が分かれば入れる
@@ -432,11 +433,11 @@ def load_markets(state, now):
                   "inc": int.from_bytes(tail[1][1][:32], "big"), "oracle": word_addr(tail[2][1][:32]), "markets_t": now})
 
 
-def get_logs(markets, frm, to):
+def get_logs(markets, frm, to, timeout=30):
     ms, out = sorted(markets), []
     for i in range(0, len(ms), ADDR_PER_CALL):
         out += rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": ms[i:i + ADDR_PER_CALL],
-                                    "topics": [[T_BORROW, T_LIQ, T_REDEEM]]}], 30) or []
+                                    "topics": [[T_BORROW, T_LIQ, T_REDEEM]]}], timeout) or []
     out.sort(key=lambda lg: (int(lg["blockNumber"], 16), int(lg.get("logIndex", "0x0"), 16)))
     return out
 
@@ -529,7 +530,7 @@ def scan(state, head, now, res):
         if to < frm:
             break
         try:
-            b, _rd, liqs = parse_logs(get_logs(markets, frm, to))
+            b, _rd, liqs = parse_logs(get_logs(markets, frm, to, BACK_TIMEOUT))
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "logs_back:" + str(e)[:120])
             break

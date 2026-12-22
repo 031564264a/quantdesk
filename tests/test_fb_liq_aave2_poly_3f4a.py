@@ -858,4 +858,8 @@ def test_rest_is_read_every_20_seconds(monkeypatch):
     u.unhealthy(st)
     clock[0] += u.REST_EVERY_SEC
     u.unhealthy(st)
-    assert read[0] == 1 + u.REST_PER_RUN and read[1] == 1 and read[2] >= u.REST_PER_RUN
+    assert read[0] == 1 + u.REST_PER_RUN and read[2] >= u.REST_PER_RUN and len(read) == 3 and read[1] == 0      # 1.05 の人は、間の回では読まない
+    clock[0] += 1
+    st["hf"][bs[0]] = [10 ** 18, 102 * 10 ** 16]
+    u.unhealthy(st)
+    assert read[3] == 1                                                      # 1.02 の人は毎回読む

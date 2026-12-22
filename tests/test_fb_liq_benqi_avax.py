@@ -484,7 +484,7 @@ def test_heavy_reads_are_throttled(monkeypatch):
     """古いログのさかのぼりは HEAVY_SEC に 1 回だけ。間の回は新しいログだけを読む。"""
     clock, asked = [1000.0], []
     monkeypatch.setattr(u.time, "time", lambda: clock[0])
-    monkeypatch.setattr(u, "get_logs", lambda *a: (asked.append(a[-2:]), [])[1])
+    monkeypatch.setattr(u, "get_logs", lambda *a: (asked.append(a[1:3]), [])[1])
     st, res = {"markets": {}, "fwd": 50_000, "back": 50_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
     args = (st, 50_100, 1000.0, res) if u.scan.__code__.co_argcount == 4 else (st, 50_100, res)
     u.scan(*args)
@@ -526,7 +526,7 @@ def test_seed_borrowers_and_back_budget(monkeypatch):
     clock, asked = [1000.0], []
 
     def slow(*a):
-        asked.append(a[-2:])
+        asked.append(a[1:3])
         clock[0] += u.HEAVY_BUDGET_SEC + 1
         return []
     monkeypatch.setattr(u.time, "time", lambda: clock[0])

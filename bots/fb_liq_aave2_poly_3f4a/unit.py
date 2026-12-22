@@ -112,6 +112,7 @@ PENDING_MAX = 3           # 送る係が 1 回に読む依頼は 3 本まで
 SIM_GAS = 3_000_000       # 試算 1 回のガス上限（フラッシュ＋清算＋換金 2 段で 150 万前後）
 NEAR_HF = 11 * 10 ** 17   # 健全度がこれ以下の借り手は毎回読む
 REST_PER_RUN = 90         # それ以外は 1 回にこの人数ずつ順番に読む。12-19 23:00：240 → 90（1 回 35〜57 秒・間隔 30 秒で、読みだけで持ち時間を使い切っていた。2,245 人で約 25 回で一巡）
+VERY_NEAR_HF = 103 * 10 ** 16   # これ以下は毎回、これより上で NEAR_HF 以下は順番読みと同じ回だけ（12-23：498 人を毎回読んで 13.57 秒かかっていた）
 REST_EVERY_SEC = 20       # 12-23：順番読みは 20 秒に 1 回（前は毎回で、口座の読みに 1 回 10.05 秒かかっていた）。ほかの回は割れそうな人だけ
 HF_CAP = 10 ** 20         # 借入なしの健全度（2^256−1）は state に入れない
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
@@ -563,6 +564,9 @@ def unhealthy(state):
         cur = 0
     due = now - state.get("rest_t", 0) >= REST_EVERY_SEC or len(hfm) < len(bs) // 2      # 始めたばかりで読めていない間は毎回
     part = rest[cur:cur + REST_PER_RUN] if due else []
+    n_near = len(near)
+    if not due:
+        near = [b for b in near if hfm[b][1] <= VERY_NEAR_HF]
     if due:
         state["rest_t"] = now
     state["rest_cur"] = cur + len(part)
@@ -575,7 +579,7 @@ def unhealthy(state):
         keep = set(bs)
         for b in [b for b in hfm if b not in keep]:
             hfm.pop(b)
-    state["read_stats"] = {"near": len(near), "rest": len(part), "known": len(hfm), "rest_cur": state["rest_cur"],
+    state["read_stats"] = {"near": n_near, "read_near": len(near), "rest": len(part), "known": len(hfm), "rest_cur": state["rest_cur"],
                            "near_dust": sum(1 for b in bs if b in hfm and 0 < hfm[b][0] < min_debt and hfm[b][1] <= NEAR_HF)}
     out = [(b, hfm[b][0], hfm[b][1]) for b in bs if b in hfm and hfm[b][0] > 0 and 0 < hfm[b][1] < 10 ** 18]
     return sorted(out, key=lambda x: -x[1])
