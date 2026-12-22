@@ -1,0 +1,304 @@
+"""bots/fb_liq_fluid_base のテスト（ネットワークなし）。契約は anvil の中の偽の金庫・プール・通貨で本当に動かす（anvil・solc が無ければ飛ばす）。"""
+import importlib.util
+import json
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+import requests
+from eth_abi import encode
+
+ROOT = Path(__file__).resolve().parents[1]
+UNIT = "fb_liq_fluid_base"
+UNITDIR = ROOT / "bots" / UNIT
+sys.path.insert(0, str(ROOT))
+E18 = 10 ** 18
+
+
+def tool(name):
+    for d in (Path("/opt/tools"), Path.home() / ".foundry" / "bin"):
+        if (d / name).exists():
+            return str(d / name)
+    return shutil.which(name)
+
+
+def load():
+    spec = importlib.util.spec_from_file_location(UNIT + "_unit", UNITDIR / "unit.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+u = load()
+ANVIL, SOLC = tool("anvil"), tool("solc")
+need_evm = pytest.mark.skipif(not (ANVIL and SOLC), reason="anvil/solc が無い")
+
+
+def solc_json(path):
+    out = subprocess.run([SOLC, "--optimize", "--optimize-runs", "200", "--combined-json", "bin,bin-runtime", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return {k.split(":")[-1]: v for k, v in json.loads(out)["contracts"].items()}
+
+
+# ---------- ネットワークなし ----------
+
+def test_gate_and_manifest():
+    from agents_ds.builder import check_code
+    from live import ai_live
+    src = (UNITDIR / "unit.py").read_text(encoding="utf-8")
+    # 同時読み取り（ThreadPoolExecutor）は DeepSeek の作り手の許可リストに無い。ほかの検査は全部通ること
+    assert [x for x in check_code(src) if x != "使えない import: concurrent.futures"] == []
+    assert 30 <= u.INTERVAL_SEC <= 120 and u.ENABLED is True and u.NAME == UNIT
+    assert u.RELAY == "http://127.0.0.1:8545/paper/" + u.CHAIN and "8545/live" not in src
+    man = (UNITDIR / "manifest.yaml").read_text(encoding="utf-8")
+    for key in ("name: " + UNIT, "type:", "template:", "earner_evidence:", "chain: " + u.CHAIN, u.FACTORY, u.EVIDENCE[0]):
+        assert key in man
+    sol = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
+    cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
+    assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "take" and cfg["chains"] == [u.CHAIN]
+    assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.MORPHO, u.WETH]
+    assert ai_live.static_check(sol, "take") == []
+    assert ai_live.selector_of(sol, "take") == "0x" + u.S_TAKE.hex()
+    assert set(u.CASH) <= set(ai_live.CASH[u.CHAIN])            # 利益は送る係が換金できると認める通貨だけ
+
+
+def test_answer_and_paths():
+    assert u.answer(u.RESULT + encode(["uint256", "uint256"], [7, 9])) == (7, 9)
+    assert u.answer(b"") is None and u.answer(u.PANIC + bytes(64)) is None
+    lo, hi = lambda a, b: min(a, b), lambda a, b: max(a, b)  # noqa: E731
+    key = lambda n, f, a, b: f"{n}-{f}-{lo(a, b)}-{hi(a, b)}"  # noqa: E731
+    pools = {key("uni", 500, u.CBBTC, u.USDC): "0x01", key("slip", 100, u.CBBTC, u.USDC): "0x02",
+             key("uni", 500, u.CBBTC, u.WETH): "0x03", key("uni", 3000, u.WETH, u.USDC): "0x04", key("slip", 100, u.WETH, u.USDC): "0x05"}
+    ps = u.paths(u.CBBTC, u.USDC, pools)
+    assert set(ps) == {(("uni", 500, u.USDC),), (("slip", 100, u.USDC),), (("uni", 500, u.WETH), ("uni", 3000, u.USDC))}     # 売り場をまたぐ道は作らない
+    assert u.hops(u.CBBTC, ps[1], pools) == [("0x03", 0, 0, 0, u.WETH), ("0x04", 0, 0, 0, u.USDC)]
+    assert u.packed(u.WETH, (("uni", 500, u.USDC),)).hex() == u.WETH[2:] + "0001f4" + u.USDC[2:]
+
+
+def test_debt_size_filter():
+    row = lambda tok, dec: ["0xv", u.NATIVE, tok, 18, dec]  # noqa: E731
+    assert u.debt_usd(row(u.USDC, 6), 3400, 1500) == pytest.approx(0.0034)     # 12-23：0.0034 USDC を 5 ドルと数えていた
+    assert u.debt_usd(row(u.CBBTC, 8), 10 ** 6, 1500) == pytest.approx(450)
+    assert u.debt_usd(row(u.NATIVE, 18), E18 // 100, 1500) == pytest.approx(15)
+
+
+def test_errors_are_counted_not_raised(monkeypatch):
+    def boom(*a, **k):
+        raise RuntimeError("Max retries exceeded")
+    monkeypatch.setattr(u, "rpc", boom)
+    r = u.step({})
+    assert r["errors"] == 1 and r["fail_kind"] == {"rpc_denied": 1} and "intents" not in r
+
+
+# ---------- anvil ----------
+
+def _rpc(url, m, p):
+    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=10).json()
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j["result"]
+
+
+class Env:
+    def __init__(self, url):
+        self.url, self.arts = url, solc_json(UNITDIR / "contracts" / "test" / "Mocks.sol")
+        self.arts["FluidLiquidator"] = solc_json(UNITDIR / "live" / "Contract.sol")["FluidLiquidator"]
+        self.admin, self.other = _rpc(url, "eth_accounts", [])[:2]
+
+    def receipt(self, h):
+        for _ in range(200):
+            r = _rpc(self.url, "eth_getTransactionReceipt", [h])
+            if r:
+                return r
+            time.sleep(0.03)
+        raise TimeoutError
+
+    def deploy(self, name, types=(), args=(), value=0):
+        code = "0x" + self.arts[name]["bin"] + encode(list(types), list(args)).hex()
+        r = self.receipt(_rpc(self.url, "eth_sendTransaction", [{"from": self.admin, "data": code, "gas": hex(6_000_000), "value": hex(value)}]))
+        assert r["status"] == "0x1"
+        return r["contractAddress"].lower()
+
+    def send(self, to, data, frm=None, value=0):
+        return self.receipt(_rpc(self.url, "eth_sendTransaction", [{"from": frm or self.admin, "to": to, "data": "0x" + data.hex(),
+                                                                     "gas": hex(3_000_000), "value": hex(value)}]))
+
+    def tx(self, to, sig, *args, value=0):
+        types = sig[sig.index("(") + 1:-1].split(",") if not sig.endswith("()") else []
+        assert self.send(to, u.sel(sig) + encode(types, list(args)), value=value)["status"] == "0x1"
+
+    def bal(self, tok, who):
+        return int(_rpc(self.url, "eth_call", [{"to": tok, "data": "0x" + (u.sel("balanceOf(address)") + encode(["address"], [who])).hex()}, "latest"]), 16)
+
+    def why(self, to, data, frm=None):
+        """取り消しの中身（最初の 4 バイト）。"""
+        j = requests.post(self.url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [
+            {"from": frm or self.admin, "to": to, "data": "0x" + data.hex(), "gas": hex(3_000_000)}, "latest"]}, timeout=10).json()
+        return bytes.fromhex(j["error"]["data"][2:10])
+
+
+@pytest.fixture(scope="module")
+def anvil():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    p = subprocess.Popen([ANVIL, "--port", str(port), "--silent"])
+    url = f"http://127.0.0.1:{port}"
+    try:
+        for _ in range(100):
+            try:
+                _rpc(url, "eth_chainId", [])
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(0.1)
+        yield Env(url)
+    finally:
+        p.terminate()
+
+
+@pytest.fixture
+def market(anvil, monkeypatch):
+    """ETH = 2000 USDC、WBTC = 60000 USDC、GHO = 1 USDC。金庫は WBTC/USDC、ETH/USDC、USDC/ETH、WBTC/GHO と、別の型が 1 つ。"""
+    e = anvil
+    usdc, wbtc, weth, gho = (e.deploy("Token") for _ in range(4))
+    morpho = e.deploy("Morpho")
+    pools = {}
+    v3, slip = e.deploy("V3Factory"), e.deploy("SlipFactory")
+    rates = {(weth, usdc): (2000 * 10 ** 6, 10 ** 18 * E18 // (2000 * 10 ** 6)), (wbtc, usdc): (600 * E18, E18 // 600), (gho, usdc): (10 ** 6, 10 ** 12 * E18)}
+    for (a, b), (ra, rb) in rates.items():
+        p = pools[(a, b)] = e.deploy("Pool", ["address", "address", "uint256", "uint256"], [a, b, ra, rb])
+        if (a, b) == (wbtc, usdc):                               # WBTC は Slipstream でしか売れない
+            e.tx(slip, "set(address,address,uint24,address)", a, b, 100, p)
+        else:
+            e.tx(v3, "set(address,address,uint24,address)", a, b, 500, p)
+        e.tx(a, "mint(address,uint256)", p, 10 ** 26)
+        e.tx(b, "mint(address,uint256)", p, 10 ** 26)
+    e.tx(weth, "deposit()", value=100 * E18)                     # ほどくための ETH
+    for t in (usdc, weth):
+        e.tx(t, "mint(address,uint256)", morpho, 10 ** 24)
+    f = e.deploy("Factory")
+    typ = ["address", "address", "uint8", "uint8"]
+    v = {"btc": e.deploy("Vault", typ, [wbtc, usdc, 8, 6]), "eth": e.deploy("Vault", typ, [u.NATIVE, usdc, 18, 6], 20 * E18),
+         "owe_eth": e.deploy("Vault", typ, [usdc, u.NATIVE, 6, 18]), "gho": e.deploy("Vault", typ, [wbtc, gho, 8, 18])}
+    for k in ("btc", "gho"):
+        e.tx(wbtc, "mint(address,uint256)", v[k], 10 ** 10)
+    e.tx(usdc, "mint(address,uint256)", v["owe_eth"], 10 ** 12)
+    for a in (*v.values(), e.deploy("OtherType")):
+        e.tx(f, "add(address)", a)
+    price = e.deploy("Price", ["uint160"], [int((2000 / 1e12) ** 0.5 * 2 ** 96)])
+    for k, x in {"RELAY": e.url, "FACTORY": f, "MORPHO": morpho, "QUOTER": v3, "V3_FACTORY": v3, "SLIP_QUOTER": slip, "SLIP_FACTORY": slip, "PRICE_POOL": price, "MULTICALL3": e.deploy("Multicall"),
+                 "WETH": weth, "USDC": usdc, "CBBTC": wbtc, "CASH": {usdc: 6, weth: 18}, "WATCH_SEC": 0}.items():
+        monkeypatch.setattr(u, k, x)
+    real = u.rpc                     # anvil のガス価格は本物と違うので、0.02 gwei に固定する
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: hex(2 * 10 ** 7) if m == "eth_gasPrice" else real(m, p, timeout))
+    return {"e": e, "v": v, "usdc": usdc, "wbtc": wbtc, "weth": weth, "gho": gho, "morpho": morpho, "pool": pools[(wbtc, usdc)],
+            "bot": e.deploy("FluidLiquidator", ["address"] * 3, [e.admin, morpho, weth])}
+
+
+def opened(m, k, col, debt, short=0, total=None):
+    m["e"].tx(m["v"][k], "set(uint256,uint256,uint256,uint256)", col, debt, short, total if total is not None else debt * 10)
+
+
+@need_evm
+def test_embedded_bytecode_matches_source():
+    now = solc_json(UNITDIR / "live" / "Contract.sol")["FluidLiquidator"]["bin-runtime"]
+    cut = lambda h: h[: -2 * (int(h[-4:], 16) + 2)]  # noqa: E731  末尾のメタデータを除く
+    assert cut(u.RUNTIME[2:]) == cut(now)
+
+
+@need_evm
+@pytest.mark.parametrize("k,col,debt,short,token,want", [
+    ("btc", 10 ** 8, 57_000 * 10 ** 6, 0, "usdc", 3_000 * 10 ** 6),            # 1 BTC を 57,000 で
+    ("eth", 10 * E18, 19_000 * 10 ** 6, 0, "usdc", 1_000 * 10 ** 6),           # ETH そのものが届く
+    ("owe_eth", 4_200 * 10 ** 6, 2 * E18, 0, "weth", E18 // 10),               # ETH で返す
+    ("gho", 10 ** 8, 57_000 * E18, 1, "usdc", None),                           # 返す通貨を買う。金庫が 1 wei 少なく引き取る
+])
+def test_unit_finds_and_real_tx_pays_owner(market, k, col, debt, short, token, want):
+    """単位が出した依頼を、デプロイした契約に本当に送る：利益は owner へ、契約には何も残らない。"""
+    m, e = market, market["e"]
+    opened(m, k, col, debt, short)
+    st = {}
+    r = u.step(st)
+    assert r["errors"] == 0 and r["positive"] == r["sim_positive_step"] == 1, r
+    assert r["vaults"] == 4 and r["vaults_all"] == 5                           # 別の型は外す
+    before = e.bal(m[token], e.admin)
+    data = bytes.fromhex(r["intents"][0]["data"][2:])
+    assert e.send(m["bot"], data)["status"] == "0x1"
+    got = e.bal(m[token], e.admin) - before
+    if want is None:
+        assert 2_900 * 10 ** 6 < got < 3_100 * 10 ** 6
+    else:
+        assert abs(got - want) <= want // 1000
+    assert got == r["candidate"]["profit_raw"]
+    assert all(e.bal(m[t], m["bot"]) == 0 for t in ("usdc", "wbtc", "weth", "gho"))
+    assert int(_rpc(e.url, "eth_getBalance", [m["bot"], "latest"]), 16) == 0
+    assert all(e.bal(m[t], e.admin) == 0 for t in ("wbtc", "gho"))             # 換金できないものは owner にも残らない
+
+
+@need_evm
+def test_same_opportunity_is_not_sent_again_until_it_changes(market):
+    m = market
+    opened(m, "btc", 10 ** 8, 57_000 * 10 ** 6)
+    st = {}
+    a, b = u.step(st), u.step(st)
+    assert len(a["intents"]) == 1 and a["positive"] == 1
+    assert "intents" not in b and b["positive"] == 0 and b["sim_positive_now"] == 1 and b["errors"] == 0
+    st["episodes"][-1]["sent_block"] -= u.RESEND_BLOCKS                        # 時間がたてば 1 回だけ出し直す（数えるのは 1 回のまま）
+    c = u.step(st)
+    assert len(c["intents"]) == 1 and c["positive"] == 0
+    opened(m, "btc", 10 ** 8, 55_000 * 10 ** 6)                                # 利益が増えたら出し直す
+    assert len(u.step(st)["intents"]) == 1
+
+
+@need_evm
+def test_vault_that_would_underflow_is_blocked_not_tried(market):
+    """試算では額が出るのに、金庫の借金の合計が小さくて取れない形（12-23 の tBTC/USDT）。依頼を出さない。"""
+    m, e = market, market["e"]
+    opened(m, "btc", 10 ** 8, 57_000 * 10 ** 6, total=597)
+    r = u.step({})
+    assert r["big_now"] == 1 and r["positive"] == 0 and "intents" not in r and r["blocked"][0]["vault"] == m["v"]["btc"]
+    assert r["fail_kind"] == {"same_state": 1}
+    job = (m["v"]["btc"], m["usdc"], m["wbtc"], m["usdc"], 1000 * 10 ** 6, 0, True, [], [(m["pool"], 0, 0, 0, m["usdc"])])
+    assert e.why(m["bot"], u.S_TAKE + encode([u.JOB, "uint256"], [job, 0])) == u.PANIC      # 本当に送っても桁あふれで断られる
+
+
+@need_evm
+def test_reverts_protect_the_owner(market):
+    m, e = market, market["e"]
+    opened(m, "btc", 10 ** 8, 57_000 * 10 ** 6)
+    route = [(m["pool"], 0, 0, 0, m["usdc"])]
+    data = lambda amt, mp, rout=route: u.S_TAKE + encode([u.JOB, "uint256"], [(m["v"]["btc"], m["usdc"], m["wbtc"], m["usdc"], amt, 0, True, [], rout), mp])  # noqa: E731
+    full = 57_000 * 10 ** 6
+    assert e.why(m["bot"], data(full, 3_000 * 10 ** 6 + 1)) == u.sel("NotEnoughProfit(uint256,uint256)")   # 1 足りなくても取り消し
+    assert e.why(m["bot"], data(full, 0), e.other) == u.sel("NotOwner()")
+    assert e.why(m["bot"], data(full, 0, [])) == u.sel("BadRoute()")
+    assert e.send(m["morpho"], u.sel("poke(address,bytes)") + encode(["address", "bytes"], [m["bot"], b""]))["status"] == "0x0"
+    opened(m, "btc", 10 ** 8, 61_000 * 10 ** 6)                                # 返す額の方が大きい
+    assert e.why(m["bot"], data(61_000 * 10 ** 6, 0)) == u.sel("SwapShort(uint256,uint256)")
+    r = u.step({})
+    assert r["positive"] == 0 and "intents" not in r and set(r["fail_kind"]) == {"sim_revert_swap"}
+
+
+@need_evm
+def test_taken_by_others_is_replayed(market, monkeypatch):
+    """取られた清算：1 つ前のブロックの状態で再現し、見張っていたのに出せなかったら lost_race。"""
+    m = market
+    st = {}
+    assert u.step(st)["fail_kind"].get("no_opportunity") == 1
+    opened(m, "btc", 10 ** 8, 57_000 * 10 ** 6)
+    head = int(_rpc(m["e"].url, "eth_blockNumber", []), 16)
+    m["e"].tx(m["usdc"], "mint(address,uint256)", m["morpho"], 1)              # 1 ブロック進める
+    m["e"].tx(m["usdc"], "mint(address,uint256)", m["morpho"], 1)
+    real = u.rpc
+    log = {"address": m["v"]["btc"], "blockNumber": hex(head + 1), "transactionHash": "0xabc", "data": "0x" + encode(["address", "uint256", "uint256", "address"], [m["morpho"], 1, 2, m["morpho"]]).hex()}
+    monkeypatch.setattr(u, "rpc", lambda a, p, timeout=20: [log, dict(log, address="0x" + "77" * 20)] if a == "eth_getLogs" else real(a, p, timeout))
+    st["fwd"], st["first_block"] = head, head - 1
+    res = {"fail_kind": {}, "errors": 0}
+    u.study(st, res, head + 2, 2000.0)
+    assert st["race_cum"] == {"won_race": 0, "lost_race": 1, "unknown": 0} and st["replay_cum"] == {"positive": 1, "other_type": 1}, st["takes"]
+    assert st["takes"][0]["net_usd"] > 2000

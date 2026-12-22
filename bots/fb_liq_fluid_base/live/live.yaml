@@ -1,0 +1,9 @@
+# 12-23 作り手（builder-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：FluidLiquidator（fb_liq_fluid_arb と同じ中身）。Morpho（手数料なし）で借り、Fluid の金庫（T1 型）の清算を返し、担保をプール直で売って返す。
+# 利益が minProfit 未満・換金不足・返す通貨や担保の余りは、どれも取り消し。利益は USDC・WETH で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: FluidLiquidator
+chains: [base]
+# constructor(owner, morpho, weth) の 2 番目以降
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0x4200000000000000000000000000000000000006]

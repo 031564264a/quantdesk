@@ -1,0 +1,22 @@
+name: fb_liq_fluid_base
+author: builder/opus-5.6
+type: liquidation            # Fluid（Instadapp）の金庫（T1 型）の清算。借りる → 清算 → 売る → 返す を 1 取引
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の FluidLiquidator）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: active, competition: いる（12-05 は 8 者以上）, capital: フラッシュ}
+earner_evidence: >
+  Fluid の VaultFactory 0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d の金庫。Base の 12-05 の 12 時間（ブロック 66081538〜66297959、読めない区間 0）に
+  LogLiquidate が 236 件（全部 T1 型）・返した額の合計 約 47 万（ドルとユーロの単純な合計）。
+  証拠の取引：0x80073f9dca9116bd537f2b00843ed1a73d2d8e72958a0e2dfeda1449bd566f8f（66176420、cbBTC/USDC、182,204 USDC を返し手取り 4,484.38 USDC。24 ブロック前＝約 5 秒前にも取れた）、
+  0x4a8b3f4848cbb3c638a90f48b0124d7aaa9d4fdc4f675c8f27e8d7b5b70d397f（66176997、26,126 USDC を返し手取り 897.48 USDC）。
+expectation:
+  expected: "ふだんは機会 0（12-20 に見た約 90 万ブロックは 0 件）。値下がりの日に 12 時間で 200 件以上。黒字の窓は 1 秒前後が多く、いちばん長いもので約 5 秒（1 ブロック 0.2 秒）。"
+  good_signs: ["replay_cum に positive が出る", "positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回（state override か multicall が中継を通らない）", "replay_cum が same_block ばかり", "race_cum が lost_race だけ"]
+  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]
