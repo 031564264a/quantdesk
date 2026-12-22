@@ -1,4 +1,4 @@
-# ethereum Reserve の RToken の入れ替え（DutchTrade）：41 日で 198 件あるが、1 件の残りは 約 0〜1.5 ドルで、同じブロックで取られる＝まねない（2026-12-23 05:00 JST、scout-pc）
+# ethereum Reserve の RToken の入れ替え（DutchTrade）：41 日で 198 件あるが、1 件の残りは 約 0〜1.5 ドルで、同じブロックで取られる＝まねない（2026-12-23 04:58 JST、scout-pc）
 
 04:15 の回で「答え待ち」だった依頼 scout-20261223-0408-reserve-dutchtrade-1・2 の答え（60 区間、全部読めた）で確かめ直した。Base の Folio の競売（earners/2026-12-23-base-reserve-folio-auction）とは別の型。
 
