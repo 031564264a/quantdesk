@@ -3,7 +3,7 @@ pragma solidity 0.8.24;
 
 /// Base の Morpho Midnight（期限つきの貸し借り）で、期限を過ぎた借り手を何人もまとめて清算する契約（bots/fb_liq_midnight_base、2026-12-23）。
 /// 流れ：Morpho Blue の flashLoan（手数料なし）で借りる → 借り手ごとに liquidate → 受け取った担保をプール直で売る → 返す → 残りが利益。
-/// 借り手の 1 人が先に取られていても、その人だけ飛ばして続ける。
+/// 借り手の 1 人が先に取られていても、その人だけ飛ばして続ける。最後の 1 人は、借りた分だけ一部を返す（売り場より大きい人のため）。
 /// 1 回の最大損失の保証（guarantor: atomic_revert）：換金不足・minProfit 未満は全体を取り消し、失うのはガス代だけ。
 /// 呼べるのは owner だけ。コールバックは、自分が始めた清算の中で、いま呼んでいる相手からだけ受け付ける。まだどこにもデプロイしていない。
 
@@ -80,7 +80,7 @@ contract MidnightLiquidator {
         midnight = midnight_;
     }
 
-    /// users の借金を全部返して清算する。borrow は借りる額（足りない人は飛ばす）。利益（借りた通貨の増分）が minProfit 未満なら取り消し。
+    /// users の借金を順に返して清算する。borrow は借りる額（最後の人は、残った分だけ返す）。利益（借りた通貨の増分）が minProfit 未満なら取り消し。
     function liquidate(bytes32 id, uint256 index, address[] calldata users, uint256 borrow, Hop[] calldata route, uint256 minProfit)
         external
         returns (uint256 profit)
@@ -124,10 +124,12 @@ contract MidnightLiquidator {
         _approve(m.loanToken, morpho, assets);
     }
 
-    /// 1 人分。もう借金が無い・手元が足りない・Midnight が断ったときは false（全体は止めない）。
+    /// 1 人分。手元が借金より少なければ、その分だけ返す。もう借金が無い・手元が無い・Midnight が断ったときは false（全体は止めない）。
     function _one(Market memory m, bytes32 id, uint256 index, address user) private returns (bool ok) {
         uint256 owed = IMidnight(midnight).debt(id, user);
-        if (owed == 0 || owed > IERC20(m.loanToken).balanceOf(address(this))) return false;
+        uint256 have = IERC20(m.loanToken).balanceOf(address(this));
+        if (owed > have) owed = have;
+        if (owed == 0) return false;
         // liquidate(市場, 担保の番号, 受け取る量 = 0（返す量で決める）, 返す量, 借り手, 期限後 = true, 受取人, 呼び返し先 = 無し, "")
         (ok,) = midnight.call(
             abi.encodeWithSelector(LIQUIDATE, m, index, uint256(0), owed, user, true, address(this), address(0), bytes(""))

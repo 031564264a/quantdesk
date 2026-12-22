@@ -227,8 +227,9 @@ def test_evm_exact_profit_for_many_users(env):
     assert sim(env, list(DEBTS), everyone) == gain(*DEBTS.values())
     # もう誰かに取られた人・借金の無い人は飛ばして、残りの人の分だけ取る
     assert sim(env, [BIG, A(0xDEAD), SMALL], everyone) == gain(DEBTS[BIG], DEBTS[SMALL])
-    # 借りた額で足りない人も飛ばす（全体は止めない）
-    assert sim(env, [BIG, MIDDLE], DEBTS[BIG] + 5) == gain(DEBTS[BIG])
+    # 借りた額が足りなければ、最後の人は残りの分だけ返す
+    assert sim(env, [BIG], 4_000 * 10 ** 6) == gain(4_000 * 10 ** 6) > 0
+    assert sim(env, [MIDDLE, BIG], 6_000 * 10 ** 6) == gain(DEBTS[MIDDLE], 1_000 * 10 ** 6)
 
 
 @need_evm
@@ -261,6 +262,28 @@ def test_evm_deployed_contract_pays_owner_and_keeps_nothing(env):
     assert env.send({"to": c, "data": mk(want)})["status"] == "0x1"
     assert env.bal(env.usdc, env.admin) == want and env.bal(env.usdc, env.morpho) == lent
     assert env.bal(env.usdc, c) == 0 and env.bal(env.btc, c) == 0
+
+
+def test_partial_amounts_and_bad_pools_are_skipped_after_one_try(monkeypatch):
+    """売り場ごとに：最初の小さい額が届かなければ 1 回で飛ばす。届けば、利益が減るまで一部の額を大きくする。"""
+    debts, users = {A(1): 60_000 * 10 ** 6, A(2): 1_000 * 10 ** 6}, {A(1): "0xc", A(2): "0xc"}
+    asked = []
+
+    def fake(to, data, **k):
+        _m, _i, us, borrow, route, _p = decode(u.LIQ_TYPES, data[4:])
+        asked.append((route[0][0], us, borrow))
+        x = borrow / 1e6
+        got = x * 0.004 - x * x / 10_000_000                               # いちばん残るのは 20,000
+        if route[0][0] == A(9) or got < 0:
+            raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0x" + u.sel("SwapShort(uint256,uint256)").hex() + "00" * 64})
+        return encode(["uint256"], [int(got * 1e6)])
+    monkeypatch.setattr(u, "call", fake)
+    good, why = u.try_pools(MID, {"pools": {"1": [A(9), A(8)]}}, 1, debts, users, "0xc")
+    assert [a for a in asked if a[0] == A(9)] == [(A(9), (A(1),), u.PROBE)]
+    best = max(good, key=lambda g: g["profit"])
+    assert best["borrow"] == 20_000 * 10 ** 6 and best["users"] == [A(1)] and best["route"] == [[A(8), u.USDC]]
+    assert max(b for p, _u, b in asked if p == A(8) and b % 10 ** 6 == 0) == 50_000 * 10 ** 6      # 減ったので 100,000 は試さない
+    assert u.prefix(debts, [A(1), A(2)], 60_500 * 10 ** 6) == [A(1), A(2)] and u.try_pools(MID, {"pools": {"1": [A(8)]}}, 1, {}, users, "0xc") == ([], [])
 
 
 @need_evm
