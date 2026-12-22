@@ -107,9 +107,13 @@ contract Proxy {
         if (take > have) (take, debt) = (have, have * m.getMarketPrice(held) / p);
         uint256 out;
         if (data.length > 0) {
-            (uint256 amount, bytes memory path) = parse(data);
-            require(amount <= take, "ERC20: transfer amount exceeds balance");
-            out = q.quoteExactInput(path, amount);
+            if (bytes4(data) == SIMPLE) {
+                out = simple(data, take);
+            } else {
+                (uint256 amount, bytes memory path) = parse(data);
+                require(amount <= take, "ERC20: transfer amount exceeds balance");
+                out = q.quoteExactInput(path, amount);
+            }
         }
         require(out >= debt, "ParaswapTraderProxyWithBackup: insufficient output amount");
         m.add(bad, owed, int256(debt));
@@ -125,21 +129,137 @@ contract Proxy {
         return (x.fromAmount, x.path);
     }
 
+    bytes4 constant SIMPLE = bytes4(keccak256("simpleSwap((address,address,uint256,uint256,uint256,address[],bytes,uint256[],uint256[],address,address,uint256,bytes,uint256,bytes16))"));
+
+    struct S {
+        address a; address b; uint256 fromAmount; uint256 toAmount; uint256 expected; address[] callees; bytes ex; uint256[] idx; uint256[] values; address ben; address partner; uint256 fee; bytes permit; uint256 deadline; bytes16 uuid;
+    }
+
+    /// パラスワップの simpleSwap の代わり：渡された呼び出しを順に本当に行い、増えた分を受け取りとする。見込み（expected）を超えた分は、本物と同じく取られる。
+    function simple(bytes memory d, uint256 have) internal returns (uint256 out) {
+        bytes memory body = new bytes(d.length - 4);
+        for (uint256 i; i < body.length; i++) body[i] = d[i + 4];
+        S memory x = abi.decode(body, (S));
+        require(x.fromAmount <= have, "ERC20: transfer amount exceeds balance");
+        Token(x.a).mint(address(this), x.fromAmount);
+        uint256 was = Token(x.b).balanceOf(address(this));
+        for (uint256 i; i < x.callees.length; i++) {
+            bytes memory c = new bytes(x.idx[i + 1] - x.idx[i]);
+            for (uint256 j; j < c.length; j++) c[j] = x.ex[x.idx[i] + j];
+            (bool ok, bytes memory why) = x.callees[i].call{value: x.values[i]}(c);
+            if (!ok) assembly { revert(add(why, 32), mload(why)) }
+        }
+        require(Token(x.a).balanceOf(address(this)) == 0, "left in augustus");
+        out = Token(x.b).balanceOf(address(this)) - was;
+        if (out > x.expected) out = x.expected;
+    }
+
     struct D {
         address a; address b; address e; uint256 fromAmount; uint256 toAmount; uint256 expected; uint256 fee; uint256 deadline; address partner; bool ap; address ben; bytes path; bytes permit; bytes16 uuid;
     }
 }
 
-/// QuoterV2 の代わり。1 段の道だけ、決めた比で計算する（手数料 500 の道だけある）。
+struct Key { address currency; uint24 fee; int24 tick; address hooks; bytes data; }
+struct V4Q { address currency; Key[] path; uint128 amount; }
+struct V4In { address currency; Key[] path; uint128 amount; uint128 min; }
+
+/// v2・v3・v4 の見積もりの代わり。決めた比で計算し、深さがあれば、多く売るほど値段が下がる（v3 は手数料 500 だけ、v4 は native の道だけ置く）。
 contract Quoter {
     mapping(bytes32 => uint256) rate;
+    mapping(bytes32 => uint256) depth;
 
     function set(address a, address b, uint256 r) external { rate[keccak256(abi.encodePacked(a, uint24(500), b))] = r; }
 
-    function quoteExactInput(bytes memory path, uint256 x) external view returns (uint256) {
-        uint256 r = rate[keccak256(path)];
-        require(r > 0, "no pool");
-        return x * r / 1e18;
+    function setPool(bytes32 k, uint256 r, uint256 d) public { (rate[k], depth[k]) = (r, d); }
+
+    function setV3(address a, address b, uint256 r, uint256 d) external { setPool(keccak256(abi.encodePacked(a, uint24(500), b)), r, d); }
+
+    function setV2(address a, address b, uint256 r, uint256 d) external { setPool(keccak256(abi.encode(a, b)), r, d); }
+
+    function setV4(address a, address b, uint256 r, uint256 d) external { setPool(keccak256(abi.encode("v4", a, b)), r, d); }
+
+    function out(bytes32 k, uint256 x) internal view returns (uint256) {
+        require(rate[k] > 0, "no pool");
+        uint256 y = x * rate[k] / 1e18;
+        return depth[k] == 0 ? y : y * depth[k] / (depth[k] + x);
+    }
+
+    function quoteExactInput(bytes memory path, uint256 x) external view returns (uint256) { return out(keccak256(path), x); }
+
+    function getAmountsOut(uint256 x, address[] memory p) external view returns (uint256[] memory r) {
+        r = new uint256[](p.length);
+        r[0] = x;
+        for (uint256 i = 1; i < p.length; i++) r[i] = out(keccak256(abi.encode(p[i - 1], p[i])), r[i - 1]);
+    }
+
+    function quoteExactInput(V4Q memory q) external view returns (uint256 x, uint256) {
+        address c = q.currency;
+        x = q.amount;
+        for (uint256 i; i < q.path.length; i++) {
+            require(q.path[i].hooks == address(0) && q.path[i].fee == 3000 && q.path[i].tick == 60, "no pool");
+            x = out(keccak256(abi.encode("v4", c, q.path[i].currency)), x);
+            c = q.path[i].currency;
+        }
+    }
+}
+
+/// Universal Router の代わり。自分の手元の通貨だけを使う（payerIsUser は false だけ）。足りなければ残高の引き算で取り消す。
+contract URouter {
+    Quoter q;
+    address weth;
+    uint256 native;
+
+    constructor(Quoter q_, address w) { (q, weth) = (q_, w); }
+
+    function burn(address t, uint256 x) internal { Token(t).transfer(address(0xdead), x); }
+
+    function to(address a) internal view returns (address) { return a == address(2) ? address(this) : a; }
+
+    function execute(bytes calldata cmds, bytes[] calldata inputs, uint256 deadline) external payable {
+        require(deadline >= block.timestamp && cmds.length == inputs.length, "args");
+        for (uint256 i; i < cmds.length; i++) {
+            bytes1 c = cmds[i];
+            if (c == 0x00) {
+                (address r, uint256 x,, bytes memory path, bool user) = abi.decode(inputs[i], (address, uint256, uint256, bytes, bool));
+                require(!user);
+                (address a, address b) = ends(path);
+                if (x == 1 << 255) x = Token(a).balanceOf(address(this));
+                burn(a, x);
+                Token(b).mint(to(r), q.quoteExactInput(path, x));
+            } else if (c == 0x08) {
+                (address r, uint256 x,, address[] memory p, bool user) = abi.decode(inputs[i], (address, uint256, uint256, address[], bool));
+                require(!user);
+                burn(p[0], x);
+                Token(p[p.length - 1]).mint(to(r), q.getAmountsOut(x, p)[p.length - 1]);
+            } else if (c == 0x10) {
+                v4(inputs[i]);
+            } else if (c == 0x0b) {
+                (address r, uint256 x) = abi.decode(inputs[i], (address, uint256));
+                require(x == 1 << 255);
+                Token(weth).mint(to(r), native);
+                native = 0;
+            } else revert("cmd");
+        }
+    }
+
+    function v4(bytes calldata input) internal {
+        (bytes memory acts, bytes[] memory p) = abi.decode(input, (bytes, bytes[]));
+        require(keccak256(acts) == keccak256(hex"0b070e"), "acts");
+        (address c, uint256 x, bool user) = abi.decode(p[0], (address, uint256, bool));
+        V4In memory s = abi.decode(p[1], (V4In));
+        (address end, address r, uint256 all) = abi.decode(p[2], (address, address, uint256));
+        require(!user && all == 0 && c == s.currency && x == s.amount && end == s.path[s.path.length - 1].currency, "v4");
+        burn(c, x);
+        (uint256 got,) = q.quoteExactInput(V4Q(s.currency, s.path, s.amount));
+        if (end == address(0)) { require(to(r) == address(this)); native += got; } else Token(end).mint(to(r), got);
+    }
+
+    function ends(bytes memory p) internal pure returns (address a, address b) {
+        uint256 n = p.length;
+        assembly {
+            a := shr(96, mload(add(p, 32)))
+            b := shr(96, mload(add(add(p, 32), sub(n, 20))))
+        }
     }
 }
 

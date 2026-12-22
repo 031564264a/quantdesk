@@ -32,6 +32,11 @@ MARGIN = "0x6bd780e7fdf01d77e4d475c821f1e7ae05409072"      # DolomiteMargin
 PROXY = "0xcc24caa605375c011a4f7e6be7f6c2a3e377f368"       # 誰でも使える清算の代行
 QUOTER = "0x61ffe014ba17989e743c5f6cb21bf9697530b21e"      # Uniswap v3 の QuoterV2
 V3_ROUTER = "0xe592427a0aece92de3edee1f18e0157c05861564"   # パラスワップの v3 直通が使う出口（証拠の取引と同じ）
+# 大口を分けて売るときの部品。相手の取引 0xfb6750c3… も、代行 → パラスワップの simpleSwap → 外の売り場、の順で複数の売り場に分けていた
+AUGUSTUS = "0xdef171fe48cf0115b1d80b88dc8eab59176fee57"    # パラスワップ v5（代行が売りを頼む先。証拠の取引と同じ）
+UROUTER = "0xa51afafe0263b40edaef0df8781ea9aa03e381a3"     # Uniswap の Universal Router（証拠の取引の v4 の売りの呼び手と同じ）
+V2_ROUTER = "0x4752ba5dbc23f44d87826276bf6fd6b1c372ad24"   # Uniswap v2（見積もりだけ）
+V4_QUOTER = "0x3972c00f7ed4885e145823eb7c655375d275a1c5"   # Uniswap v4（見積もりだけ）
 PRICE_POOL = "0xc6962004f452be9203591991d15f6b388e09e8d0"  # Uniswap v3 WETH/USDC 0.05%（ガス代の換算だけ）
 MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"
 WETH = "0x82af49447d8a07e3bd95bd0d56f35241523fbab1"
@@ -49,6 +54,7 @@ E18, E36 = 10 ** 18, 10 ** 36
 MIN_NET_USD = 0.05
 MIN_DEBT_USD = 5.0
 HOT_RATIO, WARM_SEC, HOT_MAX = 1.5, 120, 150               # 担保 ÷ 借金（市場ごとの割引の後）がこれより低い口座をブロックごとに試す。残りは WARM_SEC おき
+SPLIT_USD, SPLIT_N, SPLIT_K = 1000.0, 10, 5                # 担保がこの額以上なら、売る量を 10 等分して、最大 5 つの売り場に配る案も試す
 GAS_FALLBACK, SIM_GAS = 2_500_000, 15_000_000
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
 FWD_CHUNK, BACK_CHUNK, MIN_CHUNK, BACK_PER_RUN = 10_000, 100_000, 500, 8
@@ -57,6 +63,7 @@ FIRST_BLOCK = 28_000_000                                   # ここより前は�
 SESSION = requests.Session()
 POOL = ThreadPoolExecutor(max_workers=8)                    # 互いに待たなくてよい読み取りを同時に聞く
 GAS_POOL = ThreadPoolExecutor(max_workers=3)
+SIM_POOL, POOL_TOP2 = ThreadPoolExecutor(max_workers=8), ThreadPoolExecutor(max_workers=4)   # 中で別の枠を待つものは、枠を分ける（待ち合いで止まらないように）
 
 
 def kec(b):
@@ -79,6 +86,14 @@ S_VALUES, S_BALS = sel(f"getAdjustedAccountValues({ACC})"), sel(f"getAccountBala
 S_PRICE, S_SPREAD = sel("getMarketPrice(uint256)"), sel("getLiquidationSpreadForPair(uint256,uint256)")
 DIRECT = "(address,address,address,uint256,uint256,uint256,uint256,uint256,address,bool,address,bytes,bytes,bytes16)"
 S_DIRECT = sel(f"directUniV3Swap({DIRECT})")
+SIMPLE = "(address,address,uint256,uint256,uint256,address[],bytes,uint256[],uint256[],address,address,uint256,bytes,uint256,bytes16)"
+S_SIMPLE = sel(f"simpleSwap({SIMPLE})")
+S_V2Q = sel("getAmountsOut(uint256,address[])")
+V4_KEY = "(address,uint24,int24,address,bytes)"            # 次の通貨・手数料・刻み・フック・フックへの中身
+V4_QP = f"(address,{V4_KEY}[],uint128)"
+S_V4Q = sel(f"quoteExactInput({V4_QP})")
+S_EXEC = sel("execute(bytes,bytes[],uint256)")
+V4_IN = f"(address,{V4_KEY}[],uint128,uint128)"
 ERR = bytes.fromhex("08c379a0")
 T_WITHDRAW = "0x" + kec(f"LogWithdraw(address,uint256,uint256,{WEI},address)".encode()).hex()
 T_TRANSFER = "0x" + kec(f"LogTransfer(address,uint256,address,uint256,uint256,{WEI},{WEI})".encode()).hex()
@@ -243,6 +258,107 @@ def sell_data(a, b, amount, path):
     return S_DIRECT + encode([DIRECT], [(a, b, V3_ROUTER, amount, 1, 2 ** 256 - 1, 0, 2 ** 40, ZERO, False, ZERO, path, b"", bytes(16))])
 
 
+def routes(a, b):
+    """売り場の候補 → [(種類, 最初のプールの印, 道)]。最初のプールが同じ道は、分けても別の売り場にならない。"""
+    adr = lambda x: bytes.fromhex(x[2:])  # noqa: E731
+    out = [("v3", p[20:43], p) for p in paths(a, b)]
+    for m in (None, WETH, USDC):
+        if m not in (a, b):
+            out.append(("v2", adr(m or b), [a, m, b] if m else [a, b]))
+    if WETH not in (a, b):                                 # v2 で WETH にして、深い v3 で仕上げる（v2 の WETH/USDC は浅い）
+        out.append(("v2w", adr(WETH), [a, WETH]))
+    if a != WETH:                                          # v4 は native の ETH を使う。WETH を売るときは v3 が深いので使わない
+        hop = lambda t, f: (t, f, {100: 1, 500: 10, 3000: 60, 10000: 200}[f], ZERO, b"")  # noqa: E731  フックの無い標準のプールだけ
+        for f in (100, 500, 3000, 10000):
+            if b == WETH:
+                out.append(("v4", f.to_bytes(3, "big") + adr(ZERO), [hop(ZERO, f)]))
+            else:
+                out.append(("v4", f.to_bytes(3, "big") + adr(b), [hop(b, f)]))
+                out += [("v4", f.to_bytes(3, "big") + adr(ZERO), [hop(ZERO, f), hop(b, g)]) for g in (500, 3000)]
+    return out
+
+
+def quote_call(a, r, x):
+    if r[0] == "v3":
+        return QUOTER, S_QUOTE + encode(["bytes", "uint256"], [r[2], x])
+    if r[0] in ("v2", "v2w"):
+        return V2_ROUTER, S_V2Q + encode(["uint256", "address[]"], [x, r[2]])
+    return V4_QUOTER, S_V4Q + encode([V4_QP], [(a, r[2], x)])
+
+
+def quote_out(r, ok, b, rate=0):
+    """見積もりの戻り値 → 受け取る量（読めなければ 0）。rate は 1 WETH で受け取る量（v2w の仕上げの概算。決めるのは試しの実行）。"""
+    if not ok or len(b) < 32:
+        return 0
+    if r[0] == "v2w":
+        return decode(["uint256[]"], b)[0][-1] * rate // E18
+    return decode(["uint256[]"], b)[0][-1] if r[0] == "v2" else int.from_bytes(b[:32], "big")
+
+
+def split_plan(a, b, amount, block="latest"):
+    """売る量を SPLIT_N 等分し、いちばん多く受け取れる配り方を探す → ([(道, 量)], 受け取る見込み)。"""
+    rs, part = routes(a, b), amount // SPLIT_N
+    ends = [bytes.fromhex(WETH[2:]) + f.to_bytes(3, "big") + bytes.fromhex(b[2:]) for f in (100, 500, 3000)] if any(r[0] == "v2w" for r in rs) else []
+    raw = spread_calls([(QUOTER, S_QUOTE + encode(["bytes", "uint256"], [p, E18])) for p in ends] + [quote_call(a, r, part) for r in rs], 12, block)
+    rate, end = max([(int.from_bytes(d[:32], "big"), p) for p, (ok, d) in zip(ends, raw) if ok and len(d) >= 32] or [(0, b"")])
+    first = {}
+    for r, (ok, d) in zip(rs, raw[len(ends):]):
+        out, k = quote_out(r, ok, d, rate), (r[0][:2], r[1])
+        if r[0] == "v2w":
+            r = (r[0], r[1], r[2], end)
+        if out > first.get(k, (0, None))[0]:               # 最初のプールが同じ道は、良い方だけ
+            first[k] = (out, r)
+    best = [r for _, r in sorted(first.values(), key=lambda x: -x[0])[:SPLIT_K]]
+    if not best:
+        return [], 0
+    size = lambda i: amount - part * (SPLIT_N - i)         # 割り切れない端数は最初の道に足す  # noqa: E731
+    asks = [(r, i) for r in best for i in range(1, SPLIT_N + 1)]
+    q = [quote_out(r, ok, d, rate) for (r, _), (ok, d) in zip(asks, spread_calls([quote_call(a, r, part * i) for r, i in asks], 12, block))]
+    dp = {0: (0, [])}                                      # 配った数 → (受け取る量, 配り方)
+    for j, r in enumerate(best):
+        new = dict(dp)
+        for used, (got, plan) in dp.items():
+            for i in range(1, SPLIT_N + 1 - used):
+                x = q[j * SPLIT_N + i - 1]
+                if x and got + x > new.get(used + i, (0, None))[0]:
+                    new[used + i] = (got + x, plan + [(r, i)])
+        dp = new
+    if SPLIT_N not in dp:
+        return [], 0
+    got, plan = dp[SPLIT_N]
+    return [(r, part * i if n else size(i)) for n, (r, i) in enumerate(plan)], got
+
+
+def split_data(a, b, amount, plan):
+    """パラスワップの simpleSwap：担保を Universal Router に渡し、1 回の execute で全部の売り場に売る。受け取りはパラスワップ → 代行。"""
+    cmds, inputs = b"", []
+    for r, x in plan:
+        kind, p = r[0], r[2]
+        if kind == "v3":
+            cmds += b"\x00"
+            inputs.append(encode(["address", "uint256", "uint256", "bytes", "bool"], [AUGUSTUS, x, 0, p, False]))
+        elif kind == "v2":
+            cmds += b"\x08"
+            inputs.append(encode(["address", "uint256", "uint256", "address[]", "bool"], [AUGUSTUS, x, 0, p, False]))
+        elif kind == "v2w":
+            cmds += b"\x08\x00"
+            inputs += [encode(["address", "uint256", "uint256", "address[]", "bool"], ["0x" + "0" * 39 + "2", x, 0, p, False]),
+                       encode(["address", "uint256", "uint256", "bytes", "bool"], [AUGUSTUS, 2 ** 255, 0, r[3], False])]      # 2^255 ＝ 手元の WETH を全部
+        else:
+            end = p[-1][0]                                 # native で受け取るときは、包んでから渡す
+            to = "0x" + "0" * 39 + "2" if end == ZERO else AUGUSTUS
+            cmds += b"\x10"
+            inputs.append(encode(["bytes", "bytes[]"], [bytes([0x0b, 0x07, 0x0e]), [     # 払う・売る・受け取る
+                encode(["address", "uint256", "bool"], [a, x, False]), encode([V4_IN], [(a, p, x, 0)]), encode(["address", "address", "uint256"], [end, to, 0])]]))
+            if end == ZERO:
+                cmds += b"\x0b"
+                inputs.append(encode(["address", "uint256"], [AUGUSTUS, 2 ** 255]))
+    give = sel("transfer(address,uint256)") + encode(["address", "uint256"], [UROUTER, amount])
+    run = S_EXEC + encode(["bytes", "bytes[]", "uint256"], [cmds, inputs, 2 ** 40])
+    return S_SIMPLE + encode([SIMPLE], [(a, b, amount, 1, 2 ** 256 - 1, [a, UROUTER], give + run, [0, len(give), len(give) + len(run)], [0, 0], ZERO, ZERO, 0, b"",
+                                         2 ** 40, bytes(16))])
+
+
 def take_data(a, owed, held, data, min_profit):
     """本番で送るのと同じ calldata。"""
     return S_TAKE + encode([ACC, "uint256", "uint256", "bytes", "uint256"], [(a[0], int(a[1])), owed, held, data, min_profit])
@@ -267,22 +383,48 @@ def attempt(a, owed, held, eth_usd, gas_price, block="latest"):
     (tow, vow), (thd, vhd) = pos[owed], pos[held]
     amount = min(vhd, vow * (px[owed] * (E18 + spread) // E18) // px[held])       # 受け取る担保の量（証拠の取引と 1 単位まで一致）
     ps = paths(thd, tow)
+    row = {"account": a[0], "number": str(a[1]), "owed": owed, "held": held, "held_usd": round(amount * px[held] / E36, 2)}
+    many = POOL_TOP2.submit(split_plan, thd, tow, amount, block) if row["held_usd"] >= SPLIT_USD else None
     q = multi([(QUOTER, S_QUOTE + encode(["bytes", "uint256"], [p, amount])) for p in ps], block)
     got = [(int.from_bytes(b[:32], "big"), p) for (ok, b), p in zip(q, ps) if ok and len(b) >= 32]
-    row = {"account": a[0], "number": str(a[1]), "owed": owed, "held": held, "held_usd": round(amount * px[held] / E36, 2)}
-    if not got:
+    ways = [("single", sell_data(thd, tow, amount, max(got)[1]))] if got else []
+    if many:
+        try:
+            plan, _ = many.result()
+            if plan:
+                ways.append(("split", split_data(thd, tow, amount, plan)))
+                row["legs"] = [[r[0], round(x / amount, 2)] for r, x in plan]
+        except Exception as e:  # noqa: BLE001  分ける案が作れなくても、1 本の道は試す
+            row["split_err"] = str(e)[:120]
+    if not ways:
         return dict(row, why="no_route")
-    data = sell_data(thd, tow, amount, max(got)[1])
+    runs = [(n, d, SIM_POOL.submit(simulate, a, owed, held, d, px[owed], eth_usd, gas_price, block)) for n, d in ways]
+    good, err = [], None
+    for n, d, f in runs:
+        try:
+            good.append((dict(f.result(), way=n), d))
+        except RpcError as e:
+            err = err or e
+            row[n + "_err"] = classify(e)
+    if not good:
+        raise err
+    top, data = max(good, key=lambda x: x[0]["net_usd"])
+    row["net_by_way"] = {r["way"]: r["net_usd"] for r, _ in good}
+    return dict(row, **top, data=data)
+
+
+def simulate(a, owed, held, data, px_owed, eth_usd, gas_price, block):
+    """本番と同じ形で 1 回動かし、ガスの後の純益を出す。"""
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + take_data(a, owed, held, data, 0).hex()}
     est = GAS_POOL.submit(rpc, "eth_estimateGas", [tx, tag(block), dry_override()], 30)
     profit = int(rpc("eth_call", [dict(tx, gas=hex(SIM_GAS)), tag(block), dry_override()], 30), 16)
+    out = {}
     try:
         gas = int(est.result(), 16)
     except Exception:  # noqa: BLE001
-        gas, row["gas_guess"] = GAS_FALLBACK, 1
-    usd, cost = profit * px[owed] / E36, gas * gas_price / E18 * eth_usd
-    row.update({"profit_raw": profit, "profit_usd": round(usd, 4), "gas": gas, "gas_usd": round(cost, 4), "net_usd": round(usd - cost, 4)})
-    return dict(row, data=data)
+        gas, out["gas_guess"] = GAS_FALLBACK, 1
+    usd, cost = profit * px_owed / E36, gas * gas_price / E18 * eth_usd
+    return dict(out, profit_raw=profit, profit_usd=round(usd, 4), gas=gas, gas_usd=round(cost, 4), net_usd=round(usd - cost, 4))
 
 
 # ---------- 口座の一覧 ----------

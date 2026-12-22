@@ -189,12 +189,13 @@ def market(anvil, monkeypatch):
     e.tx(q, "set(address,address,uint256)", arbx, usdc, 2 * 10 ** 6)              # 1 ARBX → 2 USDC
     price = e.deploy("Price", ["uint160"], [int((2000 / 1e12) ** 0.5 * 2 ** 96)])
     who = "0x" + "c1" * 20
-    for k, x in {"RELAY": e.url, "MARGIN": mg, "PROXY": px, "QUOTER": q, "PRICE_POOL": price, "MULTICALL3": e.deploy("Multicall"), "WETH": weth, "USDC": usdc,
+    ur = e.deploy("URouter", ["address", "address"], [q, weth])
+    for k, x in {"AUGUSTUS": px, "UROUTER": ur, "V2_ROUTER": q, "V4_QUOTER": q, "RELAY": e.url, "MARGIN": mg, "PROXY": px, "QUOTER": q, "PRICE_POOL": price, "MULTICALL3": e.deploy("Multicall"), "WETH": weth, "USDC": usdc,
                  "CASH": {usdc, weth}, "WATCH_SEC": 0, "SEED": ((who, str(2 ** 200)), ("0x" + "c2" * 20, "0")), "SEED_HEAD": 10 ** 9, "SEED_FROM": 0}.items():
         monkeypatch.setattr(u, k, x)
     real = u.rpc                     # anvil のガス価格は本物と違うので固定する
     monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: hex(2 * 10 ** 7) if m == "eth_gasPrice" else real(m, p, timeout))
-    m = {"e": e, "usdc": usdc, "arbx": arbx, "weth": weth, "mg": mg, "q": q, "px": px, "who": who, "num": 2 ** 200,
+    m = {"e": e, "usdc": usdc, "arbx": arbx, "weth": weth, "mg": mg, "q": q, "px": px, "ur": ur, "who": who, "num": 2 ** 200,
          "bot": e.deploy("DolomiteLiquidator", ["address"] * 3, [e.admin, mg, px])}
 
     def put(held, debt, who=who, num=2 ** 200):
@@ -241,6 +242,76 @@ def test_unit_finds_and_real_tx_pays_owner(market, held, debt, want):
     assert all(p == [] for p in u.positions([(m["bot"], "0")]))
     assert e.send(m["bot"], data)["status"] == "0x0"                             # もう取れない
     json.dumps(st)                                                               # 状態は保存できる形
+
+
+ETH0 = "0x" + "0" * 40
+
+
+def pools(m):
+    """売り場 3 つ：v3 直通（浅い）、v2 で WETH → v3、v4 で native → USDC。どれも 1 ARBX ≒ 2 USDC から始まり、売るほど下がる。"""
+    e, q, sig = m["e"], m["q"], "(address,address,uint256,uint256)"
+    e.tx(q, "setV3" + sig, m["arbx"], m["usdc"], 2 * 10 ** 6, 20_000 * E18)
+    e.tx(q, "setV3" + sig, m["weth"], m["usdc"], 2000 * 10 ** 6, 0)
+    e.tx(q, "setV2" + sig, m["arbx"], m["weth"], 10 ** 15, 20_000 * E18)
+    e.tx(q, "setV4" + sig, m["arbx"], ETH0, 10 ** 15, 10_000 * E18)
+    e.tx(q, "setV4" + sig, ETH0, m["usdc"], 2000 * 10 ** 6, 0)
+
+
+@need_evm
+def test_big_collateral_is_split_and_real_tx_pays_more(market):
+    """12-23：4 万ドルの PENDLE を 1 本の道で売ると +238 ドル、相手の取引と同じく分けると +1,510 ドルだった。"""
+    m, e = market, market["e"]
+    pools(m)
+    m["put"](2000 * E18, 3600 * 10 ** 6)                                         # 担保 4,000 ドル・借金 3,600 ドル
+    st = {}
+    r = u.step(st)
+    c = r["candidate"]
+    assert r["errors"] == 0 and r["positive"] == 1 and c["way"] == "split" and "split_err" not in c, r
+    assert {k for k, _ in c["legs"]} == {"v3", "v2w", "v4"} and sum(x for _, x in c["legs"]) == pytest.approx(1)
+    assert c["net_by_way"]["split"] > c["net_by_way"].get("single", 0) + 50 if "single" in c["net_by_way"] else c["single_err"] == "sim_revert_swap"
+    before = e.bal(m["usdc"], e.admin)
+    assert e.send(m["bot"], bytes.fromhex(r["intents"][0]["data"][2:]))["status"] == "0x1"
+    assert e.bal(m["usdc"], e.admin) - before == c["profit_raw"] > 0
+    assert all(e.bal(m[t], w) == 0 for t in ("usdc", "arbx", "weth") for w in (m["bot"], m["ur"]))   # どこにも残らない
+    json.dumps(st)
+
+
+@need_evm
+def test_split_plan_is_exact_and_beats_every_single_venue(market):
+    m = market
+    pools(m)
+    amount = 2000 * E18 + 7                                                      # 10 で割り切れない量
+    plan, got = u.split_plan(m["arbx"], m["usdc"], amount)
+    assert sum(x for _, x in plan) == amount and all(x > 0 for _, x in plan)
+    alone = [u.quote_out(r, ok, b, 2000 * 10 ** 6) for r, (ok, b) in
+             zip(u.routes(m["arbx"], m["usdc"]), u.multi([u.quote_call(m["arbx"], r, amount) for r in u.routes(m["arbx"], m["usdc"])]))]
+    assert got > max(alone) > 0
+
+
+@need_evm
+def test_split_to_weth_wraps_the_native_leg(market):
+    """借金が WETH のとき：v4 は native で受け取るので、包んで渡す。"""
+    m, e = market, market["e"]
+    pools(m)
+    e.tx(m["q"], "setV2(address,address,uint256,uint256)", m["arbx"], m["weth"], 10 ** 15, 60_000 * E18)    # 割引 5% より値下がりが小さくなる深さ
+    e.tx(m["q"], "setV4(address,address,uint256,uint256)", m["arbx"], ETH0, 10 ** 15, 30_000 * E18)
+    e.tx(m["mg"], "setBal(address,uint256,uint256,int256)", m["who"], m["num"], 0, 0)
+    e.tx(m["mg"], "setBal(address,uint256,uint256,int256)", m["who"], m["num"], 1, 2000 * E18)
+    e.tx(m["mg"], "setBal(address,uint256,uint256,int256)", m["who"], m["num"], 2, -18 * E18 // 10)
+    r = u.step({})
+    c = r["candidate"]
+    assert r["positive"] == 1 and c["way"] == "split" and "v4" in [k for k, _ in c["legs"]], r
+    before = e.bal(m["weth"], e.admin)
+    assert e.send(m["bot"], bytes.fromhex(r["intents"][0]["data"][2:]))["status"] == "0x1"
+    assert e.bal(m["weth"], e.admin) - before == c["profit_raw"] > 0 and e.bal(m["weth"], m["ur"]) == 0
+
+
+@need_evm
+def test_small_collateral_is_not_split(market):
+    pools(market)
+    market["put"](100 * E18, 180 * 10 ** 6)
+    c = u.step({})["candidate"]
+    assert c["way"] == "single" and "legs" not in c
 
 
 @need_evm
