@@ -1,0 +1,22 @@
+name: fb_liq_dolomite_arb
+author: earner/opus-5.6
+type: liquidation            # Dolomite（dYdX solo 型の貸し借り）の清算。代行が担保を売って借金を返し、残りを引き出す（1 取引）
+template: none
+chain: arbitrum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローンも要らない）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益が下限に届かない・売った額が足りない・担保が残るときは全部取り消し（live/Contract.sol の DolomiteLiquidator）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: active, competition: いる（12-05 は 19 者）, capital: なし}
+earner_evidence: >
+  DolomiteMargin 0x6bd780e7fdf01d77e4d475c821f1e7ae05409072（Arbitrum）。12-05 の約 8 時間に 64 件・19 者、担保と借金の差の合計 約 9,800 ドル（オラクルの値段）。
+  誰でも使える代行 0xcc24caa605375c011a4f7e6be7f6c2a3e377f368 を通った 0xd8f3307ed6c18af8fd8d9312de552afd630729c1 の
+  0xfb6750c39b3b67e3ae7c2d28bf948e9506dd07a608c47c083dad9754cfd22efd（530248680、PENDLE 39,824 ドル分）、
+  0xc12583e7d4874a4d111ec952b5e594531a5d4585 の 0xd67c3405a7628b56967dad2804d40b96405a13c63731db82da6730bce89d1f0b（530249112）。
+expectation:
+  expected: "ふだんは機会 0 に近い。値下がりの日に 1 日で数十件、1 件 36〜1,034 ドル（1 ブロック前の再現）。4 口座は 2 秒前、3 口座は 10 秒前から黒字だった。"
+  good_signs: ["replay_cum に positive_back20 が出る", "positive が 1 以上", "accounts が増え、borrowers が 157 以上"]
+  bad_signs: ["errors が毎回", "last_takes の known が false ばかり（借り手の一覧に穴がある）", "back_err が続き scan.back が進まない"]
+  compare: ["replay_cum の positive_back1 と positive_back20", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]

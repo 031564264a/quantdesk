@@ -1,0 +1,9 @@
+# 12-23 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：DolomiteLiquidator。誰でも使える清算の代行を呼び、残った利益（借金の通貨）を同じ取引で owner へ引き出す。
+# 利益が minProfit 未満・売った額の不足・担保の余りは、どれも取り消し。元手もフラッシュローンも要らない。
+guarantor: atomic_revert
+entry: liquidate
+contract: DolomiteLiquidator
+chains: [arbitrum]
+# constructor(owner, margin, proxy) の 2 番目以降
+args_arbitrum: [0x6bd780e7fdf01d77e4d475c821f1e7ae05409072, 0xcc24caa605375c011a4f7e6be7f6c2a3e377f368]
