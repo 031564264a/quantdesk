@@ -1,0 +1,25 @@
+name: fb_auction_hai_op
+author: earner/opus-5.6
+type: auction                # HAI の清算の担保の競売（割引が時間で大きくなる）
+template: none
+chain: optimism
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。WETH が下限に届かなければ取り消し（失うのはガス代だけ、1 回 約 0.001 ドル）
+labels: {type: 競売, continuity: 値下がりの日だけ, counterpart: protocol, competition: 中（12-05 は 1 日 215 回・黒字の窓は 2〜15 秒）}
+earner_evidence: >
+  0x665f18d5d3f0b92e5c26c01b4230e6584d52c953 の 0xa9702eee9314dd39ab1839cd39468402d3a901020e84c87a988c2eba1911bc78（+0.001696 WETH）と
+  0x4bd355458b34ff51a80f3b21e40cf006f162b355 の 0xec09fdf4e070e0dcc17d783684a6c4bdfe4d7f0a439844ef12d6225fe7e39c41（+0.004244 WETH）。
+  2026-12-23 に受領書で読んだ（notes/earners/2026-12-23-optimism-hai-collateral-auction.md）。
+simulates: >
+  HaiAuctionTaker.take(lot, bid, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた WETH。
+unverified: >
+  窓が 2〜15 秒なので、見つけてから送るまで（今の送る係で 3〜10 秒）に間に合う割合。値下がりの日が年に何回あるか（180 日のログを依頼中）。
+expectation:
+  expected: "ふだんは no_opportunity だけ（今は開いている競売 0）。値下がりの日に open が出て、positive が数十回"
+  good_signs: ["errors がほぼ 0", "auctions が WETH 48・WSTETH 27 から増えた日に open・last_takes が入る", "race_cum の won_race が増える"]
+  bad_signs: ["auctions が増えたのに open が空", "race_cum が lost_race だけ"]
+  compare: ["同じ日の相手の合計（依頼 earner-20261223-0620-hai-auction-buys の答え） → 自分が先に黒字を見た回の額"]

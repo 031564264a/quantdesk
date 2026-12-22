@@ -1,0 +1,10 @@
+# 12-23 稼ぎ手（earner-pc）。live/ai_reviewed.json には載せていない（作った役が自分で載せない）。
+# 契約：HaiAuctionTaker。HAI/WETH のプールから HAI を先に受け取り、HAI の清算の担保の競売を落札し、WETH で後払いして残りを owner へ。
+# 元手・借入の残りは無い。WETH が minOut に届かない・担保や HAI が残るときは取り消し。
+# まねた相手：0x665f18d5d3f0b92e5c26c01b4230e6584d52c953（証拠 0xa9702eee9314dd39ab1839cd39468402d3a901020e84c87a988c2eba1911bc78、+0.001696 WETH）
+guarantor: atomic_revert
+entry: take
+contract: HaiAuctionTaker
+chains: [optimism]
+# constructor(owner, hai, weth, safeEngine, coinJoin, haiPool) の 2 番目以降
+args_optimism: [0x10398abc267496e49106b07dd6be13364d10dc71, 0x4200000000000000000000000000000000000006, 0x9ff826860689483181c5fac9628fd2f70275a700, 0x30ce72230a47a0967b7e52a1bae0178dbd7c6ea3, 0x146b020399769339509c98b7b353d19130c150ec]
