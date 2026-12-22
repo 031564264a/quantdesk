@@ -53,6 +53,14 @@ REQUEST_SHAPE_CODES = {-32701, 413}
 # 契約の取り消し（revert）の文面に似た語があっても回さない。
 RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many requests|rate limit(?:ed| exceeded| reached)", re.I)
 
+# 12-22 meta（P135）：同じ提供元が必ず断る形の eth_getLogs を覚えて、1 時間は先に別の提供元へ回す（断りは前と同じく別の提供元へ回る。むだな 1 回を送らないだけ）。
+# 前：bsc_public（毎秒 10 回の一番速い BSC の提供元）の 5,577 回中 2,809 回が「Archive requests require a personal token」、
+# pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
+OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window", re.I)
+NO_ADDR_ERR = re.compile(r"specify an address", re.I)
+OLD_LOGS_MIN_AGE = 128   # これより新しいブロックの断りは一時的なものとみなし、覚えない
+REFUSE_SEC = 3600
+
 METHOD_BLOCK_SEC = 3600
 # 12-22（オーナー「RPC が頻繁に詰まっているので定期的に対策するように」）：詰まりへの自動の対策。
 # 前：429 のたびに 60 秒外し、戻ると同じ速さで送ってまた 429（bsc の公開ノード 9 本が 57 分で 52〜57 回ずつ＝毎分）。
@@ -177,6 +185,8 @@ class Provider:
     log_range: dict = field(default_factory=dict)     # chain -> eth_getLogs の最大ブロック幅（範囲エラーの文面から）
     heads: dict = field(default_factory=dict)         # chain -> この提供元が返した最新ブロック（遅れている提供元を避ける）
     pending: bool = False   # 12-20：「pending」の状態（Base の Flashblocks＝ブロックの途中の確定済みの取引）を正しく返す提供元
+    old_logs: dict = field(default_factory=dict)      # chain -> (断られた一番新しい古さ（最新から何ブロック前か）, 覚えた時刻)
+    no_addr: dict = field(default_factory=dict)       # chain -> 番地の無い eth_getLogs を断った時刻
     logs_ok: dict = field(default_factory=dict)       # chain -> eth_getLogs で中身のある答えを返した最後の時刻（ログを出せる提供元の証拠）
     # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-keyed-cooldown.md の 1）：冷ましの原因の文面を残す。
     # chainstack_base が plan_limited 1 回で 1 時間外れていたが文面が残っておらず、メソッドだけ外すべきか分からなかった
@@ -262,6 +272,7 @@ class Router:
         self.cache_hits = 0
         self.split_calls = 0
         self.empty_logs_caught = 0
+        self.refusal_skips = 0      # 12-22 meta（P135）：断ると分かっている提供元に送らずに済ませた回数
         self.pending_fallback = defaultdict(int)   # 12-20：pending を Flashblocks の提供元で読めず、ふつうの提供元に戻した回数
         self.callers = defaultdict(int)   # (呼び出し元, レーン, チェーン) -> 回数。bot は X-QD-Caller ヘッダで名乗る
 
@@ -361,6 +372,37 @@ class Router:
             pass
         return None, None
 
+    def _log_shape(self, chain, method, params):
+        """eth_getLogs の（最新から何ブロック前から読むか, 番地が無いか）。分からなければ None・False。"""
+        if method != "eth_getLogs" or not params or not isinstance(params[0], dict):
+            return None, False
+        heads = [q.heads[chain] for q in self.on_chain(chain) if q.heads.get(chain) is not None]
+        f = params[0].get("fromBlock")
+        try:
+            age = max(heads) - int(f, 16) if heads and isinstance(f, str) and f.startswith("0x") else None
+        except ValueError:
+            age = None
+        return age, not params[0].get("address") and "blockHash" not in params[0]
+
+    def _known_refusers(self, chain, age, no_addr) -> set:
+        """この形の eth_getLogs を 1 時間以内に断った提供元の名前。"""
+        now, out = self.clock(), set()
+        for q in self.on_chain(chain):
+            o = q.old_logs.get(chain)
+            if o and age is not None and age >= o[0] and now - o[1] <= REFUSE_SEC:
+                out.add(q.name)
+            if no_addr and now - q.no_addr.get(chain, -1e18) <= REFUSE_SEC:
+                out.add(q.name)
+        return out
+
+    def _learn_refusal(self, p, chain, age, no_addr, msg):
+        if no_addr and NO_ADDR_ERR.search(msg):
+            p.no_addr[chain] = self.clock()
+        elif age is not None and age >= OLD_LOGS_MIN_AGE and OLD_LOGS_ERR.search(msg):
+            o = p.old_logs.get(chain)
+            fresh = o and self.clock() - o[1] <= REFUSE_SEC
+            p.old_logs[chain] = (min(age, o[0]) if fresh else age, self.clock())
+
     def _split_logs(self, lane, chain, params, limit, send, depth):
         """eth_getLogs を limit ブロックずつに分けて読み、結果をつなぐ。"""
         q = dict(params[0])
@@ -407,6 +449,11 @@ class Router:
         waits, split = 0, LIVE_WAIT_SPLIT if lane in ("live", UNIT_LANE) else 1
         last_plan_err = None
         need, span = self._block_need(method, params)
+        with self.lock:
+            age, no_addr = self._log_shape(chain, method, params)
+            refusers = self._known_refusers(chain, age, no_addr) - tried if method == "eth_getLogs" else set()
+            self.refusal_skips += len(refusers)
+        tried |= refusers
         empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
         while True:
             with self.lock:
@@ -427,6 +474,10 @@ class Router:
                     p = self.pick(lane, chain, method, tried, None, span)   # 全員遅れていれば、最新に近い提供元で試す
                 if p is None and waits < self.max_waits * split and self._only_rps_blocked(lane, chain, method, tried):
                     p = "wait"
+                elif p is None and refusers:           # ほかに送れる先が無い：断ると分かっている提供元にも前と同じく送ってみる
+                    tried -= refusers
+                    refusers = set()
+                    continue
                 elif p is None:
                     if empty_res is not None:          # 確かめる先が無い：最初の空の答えを返す
                         return empty_res
@@ -498,6 +549,7 @@ class Router:
             if err and (err.get("code") in REQUEST_SHAPE_CODES or REQUEST_SHAPE_ERR.search(str(err.get("message", "")))):
                 with self.lock:
                     p.errors["request_shape"] += 1
+                    self._learn_refusal(p, chain, age, no_addr, str(err.get("message", "")))
                     note_last_err(p, "request_shape", err, method, self.clock())   # 12-22：bsc_public の 11% がこれ。文面を残す
                 last_plan_err = res
                 continue
@@ -576,7 +628,7 @@ class Router:
                            "fail": round(p.fail_score(self.clock()), 3)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "denied_by_method": dict(self.denied_by_method), "denied_last": dict(self.denied_last), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),
+            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "denied_by_method": dict(self.denied_by_method), "denied_last": dict(self.denied_last), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "refusal_skips": self.refusal_skips, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
             "handler_ms": handler_ms_stats(),
