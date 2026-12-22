@@ -2,18 +2,19 @@ name: fb_keeper_ripcord
 author: earner/opus-5.6
 type: keeper                 # Index Coop のレバレッジ指数の緊急の巻き戻し（ripcord）を呼んだ人に出る固定の報酬
 template: none
-chain: ethereum              # ほかに base・arbitrum（1 つの単位で 8 本の契約を見る）
+chain: ethereum              # ほかに base・arbitrum（1 つの単位で 10 本の契約を見る）
 runner_unit: true
 interval_sec: 30
 enabled: true
 exploration_only: false
 balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
 guarantor: none              # 本番用は無い。契約から呼ぶと断られる（Caller must be EOA Address）ので、今の送る係では出せない
-labels: {type: 報酬（緊急の巻き戻し）, continuity: 値下がりの日だけ（60 日で 5 回）, counterpart: protocol, competition: Ethereum は 1 人・L2 は 1〜10 秒, capital: なし（ガス代の ETH だけ）}
+labels: {type: 報酬（緊急の巻き戻し）, continuity: 値下がりの日だけ（60 日で 6 回）, counterpart: protocol, competition: Ethereum は 1 人・L2 は 1〜10 秒, capital: なし（ガス代の ETH だけ）}
 earner_evidence: >
   0xf6b842b40ef3d476e90e7ed8cb0093d3fc5371da の 0x13855ad551e9e802fd661a95c97b0deb783ba335049180891ca0e9b5b9524834（ethereum ETH3x、+0.0971 ETH）、
   0x655df34d586296e176831d5079aba36d4975b817 の 0x36a0843b3ca8959f1261de887a77ac686b8eb0613e9bc6aefcfc2e18ffb8c58a（base ETH3X、+0.0477 ETH）、
-  0xe862225f3392a50f9c4f9098cc9bfa7fe1a84523 の 0x7751de5f3af88bef951aecc3b7525421ea4081e765f036ad0fc54fad0d03600b（base ETH2X、+0.0493 ETH）。notes/earners/2026-12-23-index-coop-ripcord.md
+  0xe862225f3392a50f9c4f9098cc9bfa7fe1a84523 の 0x7751de5f3af88bef951aecc3b7525421ea4081e765f036ad0fc54fad0d03600b（base ETH2X、+0.0493 ETH）。
+  0xd2306a7187fe8b0c0dee59b50fdc438d2075d24c の 0x70fa029c26b73dbf0fb798100a6010d7092b342a9396e83925450de43a163848（ethereum GOLD3x、+0.2205 ETH）。notes/earners/2026-12-23-index-coop-ripcord.md
 not_duplicate: >
   ripcord を見る単位は無い。
 simulates: >
@@ -21,7 +22,7 @@ simulates: >
 unverified: >
   30 秒に 1 回の見張りで間に合う回が何回あるか。値下がりの日のガス価格で黒字が残るか（読んだ 8 回のうち、60 秒以上残って黒字だったのは 1 回）。
 expectation:
-  expected: "ふだんは機会 0。Ethereum の ETH3x が 5.5% ほど値下がりすると開く"
-  good_signs: ["table に 8 本が毎回出る", "開いた回が last_takes か last_closed に秒数つきで残る", "race_cum の won_race が増える"]
+  expected: "ふだんは機会 0。Ethereum の GOLD3x が 1.6%、ETH3x が 5.5% ほど値下がりすると開く（12-23 の倍率で）"
+  good_signs: ["table に 10 本が毎回出る", "開いた回が last_takes か last_closed に秒数つきで残る", "race_cum の won_race が増える"]
   bad_signs: ["errors が増える（中継で読めない）", "race_cum が lost_race だけになる"]
-  compare: ["過去 60 日の全員の合計：5 回・約 0.22 ETH → この単位が先に出せた回の合計"]
+  compare: ["過去 60 日の全員の合計：6 回・約 0.21 ETH → この単位が先に出せた回の合計"]

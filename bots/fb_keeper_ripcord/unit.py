@@ -5,13 +5,17 @@
   ethereum 0xf6b842b40ef3d476e90e7ed8cb0093d3fc5371da … 0x13855ad551e9e802fd661a95c97b0deb783ba335049180891ca0e9b5b9524834（ETH3x、+0.0971 ETH、9 ブロック＝108 秒 開いていた）
   base     0x655df34d586296e176831d5079aba36d4975b817 … 0x36a0843b3ca8959f1261de887a77ac686b8eb0613e9bc6aefcfc2e18ffb8c58a（ETH3X、+0.0477 ETH、1 秒）
   base     0xe862225f3392a50f9c4f9098cc9bfa7fe1a84523 … 0x7751de5f3af88bef951aecc3b7525421ea4081e765f036ad0fc54fad0d03600b（ETH2X、+0.0493 ETH）
+  ethereum GOLD3x（金の 3 倍。0x9865f79b…）は 2026-01〜02 に 5 回、1 回 0.25 ETH（今の設定は 0.1 ETH）、ガスは 0.09〜5.6 gwei：
+           0xd2306a7187fe8b0c0dee59b50fdc438d2075d24c … 0x70fa029c26b73dbf0fb798100a6010d7092b342a9396e83925450de43a163848（+0.2205 ETH、2 ブロック開いていた）
+           0xfa0253943c3ff0e43898cba5a7a0da9d17c27995 … 0x67c8b84860c174dc1fab66a5e800527f6e727ed8ca2883c0c0016a379d0aabf0 ほか 2 回（1 ブロック）
 確かめたこと（2026-12-23、公開 RPC）：
   - getCurrentEtherIncentive()＝0xb8e0eeb7 は、線の下では 0、線を超えると報酬の額を返す。11-08 の回は 9 ブロック前から 0.1 ETH で、同じ間だけ ripcord の試算も通った。
-  - 呼べるのはふつうの口座だけ。契約から呼ぶと「Caller must be EOA Address」。だから本番用の契約（live/）は作れない。
+  - 呼べるのは口座だけ。契約から呼ぶと「Caller must be EOA Address」。GOLD3x の勝者は口座に契約の動きを持たせて（EIP-7702、コード 0xef0100…）呼んでいた。今の送る係ではどちらもできないので live/ は付けない。
   - 報酬は native の ETH が呼んだ人に直接来る。元手も、売るトークンも無い。
-やること：8 本の契約の倍率・報酬・残高を 30 秒に 1 回、チェーンごとに 1 回の読み取りで見る。報酬が出ていれば、本番で送るのと同じ取引を eth_call と estimateGas し、報酬 − ガス代を出す。
+やること：10 本の契約の倍率・報酬・残高を 30 秒に 1 回、チェーンごとに 1 回の読み取りで見る。報酬が出ていれば、本番で送るのと同じ取引を eth_call と estimateGas し、報酬 − ガス代を出す。
   誰かが取ったら（RipcordCalled）、いつから取れたか・こちらの試算が先に通っていたかを残す（won_race / lost_race / unknown）。
-30 秒に 1 回なので、L2 の 1〜10 秒の回には間に合わない。数えるのは「間に合う回が何回あるか」。自己完結。
+30 秒に 1 回なので、L2 の 1〜10 秒の回と、GOLD3x の 1 ブロックの回には間に合わない。
+取られた後に、何秒前から開いていたかをさかのぼって読むので、毎ブロック見ていれば間に合ったかは open_sec で分かる。数えるのは「間に合う回が何回あるか」。自己完結。
 """
 import json
 import time
@@ -28,7 +32,9 @@ RELAY = "http://127.0.0.1:8545/paper/"
 # チェーン → 契約 → 名前（Index Coop の strategy extension。トークンの manager() → getExtensions() で見つけたもの）
 TARGETS = {
     "ethereum": {"0x1434f1eae027b0f30071e0b858449a522a5c4b25": "ETH3x", "0x500f8a8b67153966dfdf770bc41ccfbe5dd5f0e7": "ETH2X",
-                 "0xd9b86cadbdf1fd260b9d4e70f5f4067729cdcd77": "BTC2X"},
+                 "0xd9b86cadbdf1fd260b9d4e70f5f4067729cdcd77": "BTC2X",
+                 # 12-23 05:35：Rebalanced の印でチェーン全体から見つけた 2 本（調査役の一覧に無かった）
+                 "0xf3055e1e19b7f68420db8f1334bdbf25a0d7bd37": "BTC3x", "0x9865f79bb187e81bccb8d3d10d314b9ae4e1ed3b": "GOLD3x"},
     "base": {"0x3f2212159eea736436f7985bace971fd8051b1e9": "BTC3X", "0x1cf7c6c4c8997fc047effa0d5b119f174f08b08b": "ETH3X",
              "0xafbd1f46aa2db385bb09e40e40c857bd2e755f92": "ETH2X", "0xcd48c0e328dad40d0e55c992670c2a4588a92f51": "BTC2X"},
     "arbitrum": {"0xb5ef3fe96e4cf0bb8529c9a761e2cb6f2f440cb3": "ETH2X"},
@@ -256,7 +262,17 @@ def _step(state, res):
         state["eth_usd"] = got["ethereum"][2]
         state["eth_usd_t"] = now
     usd = state.get("eth_usd", 0.0) if now - state.get("eth_usd_t", 0) < 3600 else 0.0
-    table = []
+    table = {}
+    handle(state, res, got, usd, now, table)
+    if not res["opportunities"] and not state["open"]:
+        fail(res, "no_opportunity")
+    rows = sorted(table.values(), key=lambda t: 1e9 if t["drop_pct"] is None else t["drop_pct"])
+    res.update(eth_usd=round(usd, 2), table=rows, open=state["open"], nearest=state["nearest"], race_cum=state["race_cum"], last_takes=state["takes"][-5:],
+               last_closed=state["closed"][-5:], skipped_blocks=state.get("skipped_blocks", 0), sec=round(time.time() - now, 2))
+
+
+def handle(state, res, got, usd, now, table):
+    """読めたチェーンごとに：払われた報酬を追い、開いている契約を試し、表を書き直す。"""
     for chain, r in got.items():
         if isinstance(r, Exception):
             fail(res, "rpc_denied", f"{chain}:{r}")
@@ -288,15 +304,10 @@ def _step(state, res):
                 w = state["open"].pop(key)
                 state["closed"] = state["closed"][-19:] + [{"chain": chain, "name": TARGETS[chain][a], **w, "sec": round(now - w["t"])}]
             d = drop_to_line(x["lev"], x["line"])
-            table.append({"chain": chain, "name": TARGETS[chain][a], "lev": round(x["lev"], 4), "line": round(x["line"], 4),
-                          "drop_pct": None if d is None else round(d * 100, 2), "reward_eth": x["full"] / 1e18, "bal_eth": round(x["bal"] / 1e18, 4)})
+            table[key] = {"chain": chain, "name": TARGETS[chain][a], "lev": round(x["lev"], 4), "line": round(x["line"], 4),
+                          "drop_pct": None if d is None else round(d * 100, 2), "reward_eth": x["full"] / 1e18, "bal_eth": round(x["bal"] / 1e18, 4)}
             if d is not None and d * 100 < state["nearest"].get("drop_pct", 1e9):
                 state["nearest"] = {"chain": chain, "name": TARGETS[chain][a], "drop_pct": round(d * 100, 2), "at": round(now)}
-    if not res["opportunities"] and not state["open"]:
-        fail(res, "no_opportunity")
-    table.sort(key=lambda t: 1e9 if t["drop_pct"] is None else t["drop_pct"])
-    res.update(eth_usd=round(usd, 2), table=table, open=state["open"], nearest=state["nearest"], race_cum=state["race_cum"], last_takes=state["takes"][-5:],
-               last_closed=state["closed"][-5:], skipped_blocks=state.get("skipped_blocks", 0), sec=round(time.time() - now, 2))
 
 
 def step(state: dict) -> dict:

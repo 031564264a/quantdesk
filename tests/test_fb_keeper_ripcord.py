@@ -100,7 +100,7 @@ def test_calldata_is_the_winners(u):
 def test_quiet(u, c):
     st = {}
     r = u.step(st)
-    assert (r["opportunities"], r["positive"], r["errors"], len(r["table"])) == (0, 0, 0, 8)
+    assert (r["opportunities"], r["positive"], r["errors"], len(r["table"])) == (0, 0, 0, 10)
     assert r["fail_kind"] == {"no_opportunity": 1} and r["eth_usd"] == 1477.79
 
 
@@ -174,7 +174,7 @@ def test_one_chain_down_does_not_stop_others(u, c):
     c.down = {"base"}
     c.reward_from = 0
     r = u.step({})
-    assert r["positive"] == 1 and r["errors"] == 1 and len(r["table"]) == 4
+    assert r["positive"] == 1 and r["errors"] == 1 and len(r["table"]) == 6
 
 
 def test_unread_contract_is_an_error_not_closed(u, c):
