@@ -80,9 +80,10 @@ def test_gate_and_manifest():
     sol = (UNITDIR / "live" / "Contract.sol").read_text()
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidate" and cfg["chains"] == [u.CHAIN]
-    # 機械の関門は、許す呼び戻しの一覧に無い 3 つの名前で止まる（＝確かめた役が一覧に足すまでデプロイされない）。ほかの問題は無い
-    probs = ai_live.static_check(sol, cfg["entry"])
-    assert len(probs) == sum(n not in ai_live.CALLBACKS for n in NEW_CB) and all(any(n in x for n in NEW_CB) for x in probs)
+    # 12-23 04:00 paper-judge：3 つの名前を許す呼び戻しの一覧に足した。呼び元の確かめを外すと、関門は今までどおり止める
+    assert ai_live.static_check(sol, cfg["entry"]) == [] and set(NEW_CB) <= ai_live.CALLBACKS
+    bad = sol.replace("if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();", "")
+    assert all(any(n in x for x in ai_live.static_check(bad, cfg["entry"])) for n in NEW_CB)
     assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
     assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.POOL.lower(), u.MORPHO.lower(), u.VAULT.lower()]
     assert "payable" not in ai_live.strip_comments(sol)
@@ -106,7 +107,7 @@ def test_gate_and_manifest():
     assert len(u.SEED_USERS) == 3 and u.EVIDENCE_ASSETS[:2] == (u.WNATIVE, u.USDC) and u.MIDS[0] == u.MID_EVIDENCE
     assert u.EVIDENCE_POOLS[:2] == ("0x8fb12e957edbefd0105857fef675d621c8629a71", "0x36f66548cda219c6fc037037cee063b9f28b13ef")
     assert u.EVIDENCE_V2_POOLS == () and all(x == x.lower() for x in u.ALL_EVIDENCE_POOLS + u.SEED_USERS + u.EARNERS)
-    # 確認済みの一覧には、作った役は載せない
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 12-23 04:00 paper-judge が契約を確かめて載せた
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

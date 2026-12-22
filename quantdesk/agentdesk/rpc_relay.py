@@ -56,8 +56,15 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
 #  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）
 #  - eth_getLogs の「execution aborted (timeout = 5s)」（HyperEVM。fb_liq_hyperlend_hyperevm のさかのぼりの幅が 125 のまま戻らない）。
 #    eth_call は同じ重い計算を提供元の数だけ繰り返して遅くなるので、回さない
-SLOW_ERR = re.compile(r"failsafe timeout policy exceeded", re.I)
+# 12-23 paper-judge（P148）：dRPC の「Request timeout on the free plan, please upgrade to paid plan」は 1 回の時間切れ。前は「無料枠切れ」と読んで
+#  提供元ごと 1 時間外していた（avalanche の 2 本が 03:30 に同時に外れた）
+SLOW_ERR = re.compile(r"failsafe timeout policy exceeded|request timeout on the free plan", re.I)
 SLOW_LOGS_ERR = re.compile(r"execution aborted \(timeout", re.I)
+# 12-23 paper-judge（P148）：eth_getLogs だけの断り。その範囲をまだ・もう持っていない提供元なので、その要求だけ別の提供元へ回す（前は呼び出し元へそのまま）。
+#  「not found」（avalanche の古いログ）、「block range extends beyond current head block」「block N is beyond the latest block」（数ブロック遅れた提供元）、
+#  「Unknown block」（celo）、「block not found for eth_getLogs」（ethereum）、数字の無い「query exceeds block range limit」（berachain）
+LOGS_MISSING_ERR = re.compile(r"^\s*not found\s*$|^\s*unknown block\s*$|beyond (?:the )?(?:current head|latest) block|block not found for eth_getlogs|"
+                              r"^\s*query exceeds block range limit\s*$", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
 # 12-22 meta（P129）：混雑の断りを 429・-32005 以外の番号で返す公開ノード（zan の「cu limit exceeded; Request too fast per second」）。
 # 呼び出し元へそのまま返り、本番 liq_flash_l2 の Ethereum がブロックの 11〜28% でエラーになっていた。混雑として別の提供元へ回す。
@@ -67,7 +74,7 @@ RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many reques
 # 12-22 meta（P135）：同じ提供元が必ず断る形の eth_getLogs を覚えて、1 時間は先に別の提供元へ回す（断りは前と同じく別の提供元へ回る。むだな 1 回を送らないだけ）。
 # 前：bsc_public（毎秒 10 回の一番速い BSC の提供元）の 5,577 回中 2,809 回が「Archive requests require a personal token」、
 # pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
-OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside", re.I)
+OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$", re.I)
 NO_ADDR_ERR = re.compile(r"specify an address", re.I)
 OLD_LOGS_MIN_AGE = 128   # これより新しいブロックの断りは一時的なものとみなし、覚えない
 REFUSE_SEC = 3600
@@ -731,9 +738,9 @@ def note_last_err(p, kind: str, err, method, at: float):
 
 
 def is_slow_error(err: dict, method: str) -> bool:
-    """提供元の中での時間切れで、別の提供元なら答えられる見込みのあるものか。"""
+    """提供元の中での時間切れか、その範囲のログを持っていない断りで、別の提供元なら答えられる見込みのあるものか。"""
     msg = str(err.get("message", ""))
-    return bool(SLOW_ERR.search(msg)) or (method == "eth_getLogs" and bool(SLOW_LOGS_ERR.search(msg)))
+    return bool(SLOW_ERR.search(msg)) or (method == "eth_getLogs" and bool(SLOW_LOGS_ERR.search(msg) or LOGS_MISSING_ERR.search(msg)))
 
 
 def is_rate_error(err: dict) -> bool:

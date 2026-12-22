@@ -56,7 +56,7 @@ def test_gate_and_manifest():
     # 12-23：利益は WFLR（換金の表にある）で受け取る。USDT0 は表に入れない
     assert u.EXIT[2] == u.WFLR and ai_live.CASH[u.CHAIN][u.WFLR] == "price" and u.USDT0 not in ai_live.CASH[u.CHAIN]
     assert ai_live.NATIVE_CG[u.CHAIN] == "flare-networks" and ai_live.LLAMA_CHAIN[u.CHAIN] == "flare"
-    assert '"' + UNIT + '"' not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 自分では載せない
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 12-23 04:00 paper-judge が契約を確かめて載せた
     assert all(len(m) == 66 for m in u.SEEDS) and sum(map(len, u.SEEDS.values())) == 235
 
 

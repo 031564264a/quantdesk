@@ -61,3 +61,35 @@ def test_heavy_eth_call_and_revert_are_returned_as_is():
     for err in (ABORT, {"code": 3, "message": "execution reverted: method not available"}):
         res, asked, _ = run(err, "eth_call", CALL)
         assert res.get("error") == err and len(asked) == 1
+
+
+@pytest.mark.parametrize("err", [
+    {"code": -32000, "message": "not found"},
+    {"code": 26, "message": "Unknown block"},
+    {"code": -32602, "message": "block range extends beyond current head block: requested 73863976, head 73863975"},
+    {"code": -32000, "message": "block 113479254 is beyond the latest block 113479253 of this node, retry later"},
+    {"code": -32603, "message": "block not found for eth_getLogs, requested toBlock 26375161 is not yet available on the node"},
+    {"code": -32602, "message": "query exceeds block range limit", "data": "reduce the block range; this endpoint"}])
+def test_missing_logs_go_to_another_provider(err):        # P148
+    res, asked, first = run(err, "eth_getLogs", LOGS)
+    assert res.get("result") and len(asked) == 2
+    assert not first.bad_methods and first.cooldown_until <= 0.0 and not first.log_range
+
+
+def test_not_found_outside_logs_is_returned_as_is():      # P148：ログ以外の「not found」は答えそのもの
+    res, asked, _ = run({"code": -32000, "message": "not found"}, "eth_call", CALL)
+    assert res["error"]["message"] == "not found" and len(asked) == 1
+
+
+def test_one_timeout_on_the_free_plan_keeps_the_provider():      # P148：前は提供元ごと 1 時間外していた
+    res, asked, first = run({"code": 30, "message": "Request timeout on the free plan, please upgrade to paid plan"}, "eth_getLogs", LOGS)
+    assert res.get("result") and len(asked) == 2 and first.cooldown_until <= 0.0 and not first.bad_methods
+
+
+def test_old_not_found_is_remembered():                   # P148：古いログの「not found」は 1 時間覚えて先に別へ回す
+    p = rr.Provider("a", ["avalanche"], "http://a", 100, 1000, ["paper"])
+    r = rr.Router([p], 0.2, 0.3, 2, clock=lambda: 0.0, sleep=lambda s: None)
+    r._learn_refusal(p, "avalanche", 100, False, "not found")
+    assert not p.old_logs
+    r._learn_refusal(p, "avalanche", 9_000_000, False, "not found")
+    assert p.old_logs["avalanche"][0] == 9_000_000

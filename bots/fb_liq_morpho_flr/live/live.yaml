@@ -1,4 +1,4 @@
-# 12-22 稼ぎ手（earner-pc）、12-23 に直した。12-23 03:00 に判定役が契約を読み、CALLBACKS に enosysdexV3SwapCallback を足した。ai_reviewed.json にはまだ載せていない（CASH の確かめ待ち）。
+# 12-22 稼ぎ手（earner-pc）、12-23 に直した。12-23 03:00 に判定役が契約を読み、CALLBACKS に enosysdexV3SwapCallback を足した。04:00 に CASH を確かめて ai_reviewed.json に載せた。
 # 12-23：利益の USDT0 は、同じ取引の中で WFLR（ラップした native。換金の表にある）に替えて受け取る。USDT0 を表に入れる判断は要らなくなった。
 # 契約：MorphoSplitLiquidator。owner だけが呼べる・コールバックは Morpho といま呼んでいるプールだけ・利益が minProfit 未満や換金不足は取り消し・利益は同じ取引で owner へ。元手なし。
 # 出すには、owner のアドレスに Flare のガス代（FLR）が要る（入れるのはオーナー）。
