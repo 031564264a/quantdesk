@@ -3,7 +3,7 @@ pragma solidity 0.8.24;
 
 /// 同じトークンの 2 つのプールの値段の差を 1 取引で取る契約（bots/fb_arb_tcrow_polygon、2026-12-22 稼ぎ手）。
 /// まねた相手：Polygon の 0xef787a3483e5db8e00c7d59cc7de8541a727dd45 の取引
-///   0xef22ce795e7ff13697550c3b07cc38021cd73e88dbb839a6c3befc4efaa4a2a8（Morpho から WPOL を借り、TCROW を買い、別のプールで売り、WPOL に戻して返す）。
+///   0xef22ce795e7ff13697550c3b07cc38021cd73e88dbb839a6c3befc4efaa4a2a8（Morpho から WPOL を借り、CROWD を買い、別のプールで売り、WPOL に戻して返す）。
 /// 流れ：Morpho Blue の flashLoan（手数料なし）で包んだ native を借りる → route の順に交換する → 返す → 残りを owner へ。
 /// 1 回の最大損失の保証（guarantor: flashloan_revert）：元手は借りた分だけ。戻りが足りない・利益が minProfit 未満なら全体を取り消し、
 ///   失うのはガス代だけ。途中のトークンは次の段に全部渡すので手元に残らない。利益は包んだ native そのもので数える。
@@ -29,7 +29,7 @@ interface IPair {
     function swap(uint256 amount0Out, uint256 amount1Out, address to, bytes calldata data) external;
 }
 
-/// TCROW のペアは運営の窓口からしか交換できない（caller is not verified）ので、相手と同じく、誰でも呼べる公開の窓口（手数料 1%）を通す。
+/// CROWD のペアは運営の窓口からしか交換できない（caller is not verified）ので、相手と同じく、誰でも呼べる公開の窓口（手数料 1%）を通す。
 /// 引数の形は相手の取引 0xef22ce79… の実行の記録（0xf334ebdb）から写した。
 struct GateSwap {
     address tokenIn;

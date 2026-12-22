@@ -179,7 +179,7 @@ def market(anvil, monkeypatch):
             if above is None or t > above:
                 return t
     w = token()
-    tk = token(w)           # 本物と同じ並び：WPOL < TCROW < USDT
+    tk = token(w)           # 本物と同じ並び：WPOL < CROWD < USDT
     us = token(tk)
     a = e.deploy("MockPair", ["address", "address", "uint256"], [w, tk, 0])
     b = e.deploy("MockPair", ["address", "address", "uint256"], [tk, us, 30])

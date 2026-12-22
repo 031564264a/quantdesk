@@ -1,19 +1,19 @@
-"""fb_arb_tcrow_polygon：Polygon の TCROW の 2 つのプールの値段の差（ゆっくり開いて、1 時間以上残る）を 1 取引で取る。paper。
+"""fb_arb_tcrow_polygon：Polygon の CROWD の 2 つのプールの値段の差（ゆっくり開いて、1 時間以上残る）を 1 取引で取る。paper。
 
 作り手：稼ぎ手（earner-pc、2026-12-22）。実資金なし・送信なし・鍵なし。
 まねた相手（12-22 22:11〜22:22 に公開 RPC の受領書と実行の記録で確かめた）：0xef787a3483e5db8e00c7d59cc7de8541a727dd45（Polygon で 372 取引）
   0xef22ce795e7ff13697550c3b07cc38021cd73e88dbb839a6c3befc4efaa4a2a8（ブロック 99,464,896・位置 12）：Morpho から 142.1 WPOL を借り、
-    公開の窓口 0x5ebd2ccf…524a（関数 0xf334ebdb、手数料 1%）で TCROW を買い、QuickSwap v2 で USDT に、Uniswap v3 で WPOL に戻す。+1.0874 WPOL、ガス 0.5528 POL（取引ごとに契約を置くので 194 万ガス）＝ 手取り +0.535 POL。
+    公開の窓口 0x5ebd2ccf…524a（関数 0xf334ebdb、手数料 1%）で CROWD を買い、QuickSwap v2 で USDT に、Uniswap v3 で WPOL に戻す。+1.0874 WPOL、ガス 0.5528 POL（取引ごとに契約を置くので 194 万ガス）＝ 手取り +0.535 POL。
   0xcff760b22c88e717dd7523e9a738bd5948ba14b2d83fb0859b73c4a7e66d168d（ブロック 99,442,247・位置 70）：同じ形で +1.1657 WPOL、ガス 0.6251 POL ＝ 手取り +0.541 POL。
 速さを競わない根拠：この単位と同じ取引を過去のブロックで試算すると、相手が取る 2,000 ブロック（1 時間以上）前にもう +0.64 WPOL だった。
-  POL の値段が動いても TCROW の 2 つのプールは誰かが売買するまで動かないので、差がゆっくり開く。
-TCROW/WPOL のペアは運営が「確認済みの呼び手」だけに絞っている（直接の swap は caller is not verified）。これは避けず、相手と同じ公開の窓口を通す。
+  POL の値段が動いても CROWD の 2 つのプールは誰かが売買するまで動かないので、差がゆっくり開く。
+CROWD/WPOL のペアは運営が「確認済みの呼び手」だけに絞っている（直接の swap は caller is not verified）。これは避けず、相手と同じ公開の窓口を通す。
 やること（1 回 = 60 秒ごと）：
   1. 2 つのペアの残高と v3 の値段を 1 回の eth_call で読み、利益がいちばん大きい量を式で選ぶ。マイナスならそこで終わる（差だけ記録）。
   2. プラスなら、本番で送るのと同じ取引（PoolGapArb.take、live/Contract.sol、未デプロイ）を state override で eth_call する。
   3. ガス後の純益が MIN_NET_USD 以上なら positive に数え（同じ機会は 1 回だけ）、本番の依頼（intents）を出す。
      相手は約 1.1 WPOL まで待つので、その手前で取る。小さすぎる差は取らない（差が開くほど利益は 2 乗で増える）。
-  4. 相手が WPOL を受け取ったログを読み、同じ TCROW の取引なら、こちらが先に見ていたか（won_race / lost_race / unknown）を記録する。
+  4. 相手が WPOL を受け取ったログを読み、同じ CROWD の取引なら、こちらが先に見ていたか（won_race / lost_race / unknown）を記録する。
 利益は WPOL そのもので数える。割り込み（サンドイッチ・フロントラン）はしない。未確定の取引は見ない。自己完結（ほかの bot を import しない）。
 """
 import json
@@ -30,11 +30,11 @@ CHAIN = "polygon"
 RELAY = "http://127.0.0.1:8545/paper/polygon"
 
 WNATIVE = "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270"
-TOKEN = "0x483dd3425278c1f79f377f1034d9d2cae55648b6"      # TCROW（18 桁）
+TOKEN = "0x483dd3425278c1f79f377f1034d9d2cae55648b6"      # CROWD（18 桁。symbol() で確認。単位の名前の tcrow は最初の読み違いで、成績を続けるため変えない）
 USDT = "0xc2132d05d31c914a87c6611c10748aeb04b58e8f"       # 6 桁
-GATE = "0x5ebd2ccfec1a7133cbe45de4d9e0a0ec3917524a"       # 公開の窓口（手数料 1%。買った TCROW の 0.1% も引く）
-PAIR_A = "0xfe3a75416a889449f89f74ad7181892867a062fb"     # WPOL/TCROW（token0 = WPOL。ペア自身の手数料は 0）。窓口の先
-PAIR_B = "0xc34f686947df1e91e9709777cb70bc8a5584ce92"     # TCROW/USDT（QuickSwap v2、token0 = TCROW、0.3%）
+GATE = "0x5ebd2ccfec1a7133cbe45de4d9e0a0ec3917524a"       # 公開の窓口（手数料 1%。買った CROWD の 0.1% も引く）
+PAIR_A = "0xfe3a75416a889449f89f74ad7181892867a062fb"     # WPOL/CROWD（token0 = WPOL。ペア自身の手数料は 0）。窓口の先
+PAIR_B = "0xc34f686947df1e91e9709777cb70bc8a5584ce92"     # CROWD/USDT（QuickSwap v2、token0 = CROWD、0.3%）
 POOL_V = "0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7"     # Uniswap v3 WPOL/USDT 0.05%（token0 = WPOL）
 MORPHO = "0x1bf0c2541f820e775182832f06c0b7fc27a25f67"     # Morpho Blue（Polygon）。flashLoan は手数料なし
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
@@ -259,7 +259,7 @@ def scan(state, head, res):
 
 
 def study(state, head, res):
-    """相手の取引のうち、TCROW を扱うものだけを見比べる。先に依頼を出せる純益を見ていた → won、見張っていたのに見ていなかった → lost、見張る前 → unknown。"""
+    """相手の取引のうち、CROWD を扱うものだけを見比べる。先に依頼を出せる純益を見ていた → won、見張っていたのに見ていなかった → lost、見張る前 → unknown。"""
     q = state.setdefault("queue", [])
     q += scan(state, head, res)
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
@@ -347,7 +347,7 @@ def attempt(state, res, s, head, t0, amount, est):
         return False
     res["sim_positive_now"] = 1
     # 本番の依頼。送り先は送る係（固定のプログラム）がデプロイした契約に決まる。minProfit に届かなければ契約が取り消す
-    res.setdefault("intents", []).append({"chain": CHAIN, "why": f"TCROW の差 {row['amount']:.1f} WPOL 純益 {net:.4f} ドル",
+    res.setdefault("intents", []).append({"chain": CHAIN, "why": f"CROWD の差 {row['amount']:.1f} WPOL 純益 {net:.4f} ドル",
                                           "data": "0x" + take_data(amount, min_profit_for(profit, cost)).hex()})
     eps = state.setdefault("episodes", [])
     if eps and "gone_block" in eps[-1] and t0 - eps[-1]["t"] <= EPISODE_GAP_SEC:
