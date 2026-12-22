@@ -78,7 +78,10 @@ class FakeChain:
         if method == "eth_getLogs":
             f = params[0]
             lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
-            return [lg for lg in self.logs if lo <= int(lg["blockNumber"], 16) <= hi]
+            addr = f.get("address")
+            addrs = {addr.lower()} if isinstance(addr, str) else ({a.lower() for a in addr} if addr else None)
+            return [lg for lg in self.logs if lo <= int(lg["blockNumber"], 16) <= hi
+                    and (addrs is None or lg["address"].lower() in addrs)]
         if method == "eth_call":
             to, data = params[0]["to"].lower(), params[0]["data"]
             assert params[0]["gas"] == U.SIM_GAS

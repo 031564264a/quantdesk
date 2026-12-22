@@ -487,8 +487,15 @@ def _step(state, res):
     start = max(state["last_block"] + 1, head - MAX_BLOCKS_BACK)
     if start > head:
         return
-    logs = rpc("eth_getLogs", [{"address": list(POOLS), "fromBlock": hex(start), "toBlock": hex(head),
-                                "topics": [[SYNC_TOPIC, V2_SWAP_TOPIC, V3_SWAP_TOPIC]]}])
+    # 12-22：複数の番地＋topics の入れ子の絞り込みは、research レーンでは返る（答え fb-20261221-0235：1,043 ブロックで 1,440 件・
+    # 234 ブロック）のに、paper レーンでは 4,693 回 logs_n 0 だった（5 ブロック幅で 0 が続く確率は 0.78^5 の 60 乗でほぼ 0）。
+    # 番地 1 つずつ・topics なしで読み、topics は手元で絞る
+    want = (SYNC_TOPIC, V2_SWAP_TOPIC, V3_SWAP_TOPIC)
+    logs = []
+    for pool in POOLS:
+        for lg in rpc("eth_getLogs", [{"address": pool, "fromBlock": hex(start), "toBlock": hex(head)}]) or []:
+            if lg.get("topics") and lg["topics"][0].lower() in want:
+                logs.append(lg)
     syncs = apply_syncs(logs)
     # 02:45 active_blocks 0 が 60 回続いた（依頼 fb-20261221-0235-gnosis-cycle-logs で形を確かめ中）。返った件数と幅を残す
     res["logs_n"] = len(logs)
