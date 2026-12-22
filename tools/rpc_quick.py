@@ -22,7 +22,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from rpc_requests import READ_METHODS, Budget, get_logs_split, tx_flows  # noqa: E402
+from rpc_requests import LOG_CHUNK, READ_METHODS, Budget, get_logs_split, tx_flows  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_CALLS, DEADLINE_SEC, GAP_SEC, TIMEOUT = 60, 50, 0.25, 8
@@ -47,9 +47,9 @@ def nodes(chain, text=None):
     return out
 
 
-def _post(url, body):
+def _post(url, body, timeout=TIMEOUT):
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read())
 
 
@@ -93,13 +93,51 @@ def make_rpc(urls, budget, post=_post, sleep=time.sleep):
     return rpc
 
 
-def run(chain, txs, calls, rpc):
+MAX_WIDE_TRIES, WIDE_TIMEOUT = 4, 20
+
+
+def _post_wide(url, body):
+    return _post(url, body, WIDE_TIMEOUT)
+
+
+def get_logs_wide(rpc, params, urls, budget, post=_post_wide, sleep=time.sleep):
+    """契約を指定したログで範囲が広いときは、まず 1 回で全部聞く（12-22：Silo v1 の借り手は数年前から居て、5,000 ブロックずつでは読めない）。
+    ノードごとに 1 回だけ試し、どれも断れば刻んで読む（刻んでも予算の中で読み切れない広さなら、読まずにエラーを返す）。空の答えは信用せず、2 つのノードが空と言ったときだけ空とする。"""
+    f = params[0] if params and isinstance(params[0], dict) else {}
+    try:
+        wide = bool(f.get("address")) and int(f["toBlock"], 16) - int(f["fromBlock"], 16) >= LOG_CHUNK
+    except Exception:  # noqa: BLE001
+        wide = False
+    empty, last = None, None
+    for u in (urls[:MAX_WIDE_TRIES] if wide else []):
+        if not budget.take():
+            break
+        sleep(GAP_SEC)
+        try:
+            j = post(u, {"jsonrpc": "2.0", "id": 1, "method": "eth_getLogs", "params": params})
+        except Exception as e:  # noqa: BLE001
+            last = f"{type(e).__name__}: {str(e)[:120]}"
+            continue
+        host = u.split("/")[2]
+        last = (j.get("error") if isinstance(j, dict) else None) or last
+        if isinstance(j, dict) and isinstance(j.get("result"), list):
+            if j["result"]:
+                return {"result": j["result"], "node": host, "chunks": 1}
+            if empty:
+                return {"result": [], "node": host, "confirmed_by": empty, "chunks": 1}
+            empty = host
+    if wide and int(f["toBlock"], 16) - int(f["fromBlock"], 16) >= MAX_CALLS * LOG_CHUNK:
+        return {"result": [], "node": empty, "unconfirmed_empty": True} if empty else {"error": last or "budget_exhausted"}
+    return get_logs_split(rpc, params)
+
+
+def run(chain, txs, calls, rpc, wide=None):
     out = {"chain": chain, "at": int(time.time())}
     if txs:
         out["txs"] = [tx_flows(rpc, t) for t in txs]
     if calls:
         out["calls"] = [{"method": c["method"], "params": c.get("params", []),
-                         **(get_logs_split if c["method"] == "eth_getLogs" else lambda r, p, m=c["method"]: r(m, p))(rpc, c.get("params", []))}
+                         **((wide or get_logs_split) if c["method"] == "eth_getLogs" else lambda r, p, m=c["method"]: r(m, p))(rpc, c.get("params", []))}
                         for c in calls]
     return out
 
@@ -121,7 +159,11 @@ def main(argv=None):
     urls = nodes(o.chain)
     if not urls:
         raise SystemExit("公開ノードが無いチェーン。requests/rpc に依頼を出す")
-    print(json.dumps(run(o.chain, txs, calls, make_rpc(urls, Budget(MAX_CALLS, DEADLINE_SEC))), ensure_ascii=False, indent=1))
+    budget = Budget(MAX_CALLS, DEADLINE_SEC)
+    wide_ok = ("arbitrum.io", "fastnode.io", "pocket.network", "optimism.io", "base.org")   # 広い範囲を返すノードを先に（12-22 に Arbitrum で 1 回 1,000 万ブロックまで確かめた）
+    order = sorted(urls, key=lambda u: not any(w in u for w in wide_ok))
+    print(json.dumps(run(o.chain, txs, calls, make_rpc(urls, budget), lambda r, p: get_logs_wide(r, p, order, budget)), ensure_ascii=False, indent=1))
+
 
 
 if __name__ == "__main__":

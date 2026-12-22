@@ -1,0 +1,8 @@
+# 12-22 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：SiloFlashLiquidator。silo の flashLiquidate（誰でも呼べる）で担保を受け取り、Uniswap v3 で替えて返し、残りを owner へ。
+# 元手・フラッシュローン・外への承認の残りは無い。返しきれない・利益が minProfit 未満・途中の通貨が残るときは取り消し。
+# 注意：siloLiquidationCallback は live/ai_live.py の CALLBACKS に無いので、今は静的検査で断られる（足すかは判定役が決める。中身は msg.sender == 清算中の silo を確かめている）。
+guarantor: atomic_revert
+entry: liquidate
+contract: SiloFlashLiquidator
+chains: [arbitrum]

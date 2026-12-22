@@ -52,3 +52,25 @@ def test_limits_and_node_list(monkeypatch):
     n = q.nodes("base", t)
     assert n[0] == "https://base-rpc.publicnode.com" and "https://ok" in n and len(n) == len(set(n))
     assert q.nodes("hyperevm", "[]") and all(u.startswith("https://") and "$" not in u for u in n + q.nodes("hyperevm", "[]"))
+
+
+def test_wide_logs_first_then_split():
+    """契約を指定した広い範囲：断ったノードは飛ばし、返したノードの答えを 1 回で使う。空は 2 つのノードで確かめる。広すぎて刻めないときは読まずにエラー。"""
+    import rpc_quick as q
+    urls = ["https://a.x/", "https://b.x/", "https://c.x/"]
+    p = lambda n: [{"address": "0x1", "fromBlock": "0x0", "toBlock": hex(n)}]  # noqa: E731
+
+    def boom(m, params):
+        raise AssertionError("刻んで読んではいけない")
+    ans = {"a.x": {"error": {"code": -32602, "message": "too wide"}}, "b.x": {"result": [{"n": 1}]}, "c.x": {"result": []}}
+    post = lambda u, b: ans[u.split("/")[2]]  # noqa: E731
+    r = q.get_logs_wide(boom, p(9_900_000), urls, q.Budget(60, 50), post, lambda s: None)
+    assert r["result"] == [{"n": 1}] and r["node"] == "b.x"
+    ans["b.x"] = {"result": []}
+    r = q.get_logs_wide(boom, p(9_900_000), urls, q.Budget(60, 50), post, lambda s: None)
+    assert r["result"] == [] and r["confirmed_by"] == "b.x"
+    ans["b.x"] = ans["c.x"] = ans["a.x"]
+    assert "error" in q.get_logs_wide(boom, p(9_900_000), urls, q.Budget(60, 50), post, lambda s: None)
+    got = []
+    r = q.get_logs_wide(lambda m, a: got.append(1) or {"result": []}, p(12_000), urls, q.Budget(60, 50), post, lambda s: None)
+    assert len(got) == 3 and r["chunks"] == 3                                  # 刻んで読み切れる広さなら今までどおり
