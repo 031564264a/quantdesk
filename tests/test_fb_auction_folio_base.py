@@ -106,6 +106,26 @@ def test_study_race(monkeypatch):
     assert st["race_cum"]["unknown"] == 3
 
 
+def test_discover_only_known_implementations(monkeypatch):
+    """名簿に無い Folio は、中身の契約が証拠と同じ版のときだけ足す。にせの印を出した契約は触らない。"""
+    good, fake, asked = "0x" + "11" * 20, "0x" + "22" * 20, []
+
+    def rpc(m, p, timeout=20):
+        if m == "eth_getLogs":
+            assert p[0]["topics"] == [u.T_OPEN] and "address" not in p[0]
+            asked.append((int(p[0]["fromBlock"], 16), int(p[0]["toBlock"], 16)))
+            return [{"address": a} for a in (good, fake, u.FOLIOS["ABX"])]
+        return "0x" + "0" * 24 + (u.TRUSTED_IMPL[0] if p[0] == good else "0x" + "33" * 20)[2:]
+    monkeypatch.setattr(u, "rpc", rpc)
+    st, res = {}, {"fail_kind": {}, "errors": 0}
+    u.discover(st, res, 20_000)
+    assert list(st["found"]) == [good] and list(st["untrusted"]) == [fake] and res["errors"] == 0
+    assert u.folios(st) == {**u.FOLIOS, good[:10]: good}
+    assert asked == [(11000, 11999), (12000, 12999), (13000, 13999)] and st["open_next"] == 14000
+    u.discover(st, res, 20_000)                       # 20 秒たつまで読まない
+    assert len(asked) == 3
+
+
 # ---------- anvil ----------
 
 def _rpc(url, m, p):

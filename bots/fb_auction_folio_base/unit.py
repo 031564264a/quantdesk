@@ -10,6 +10,8 @@
 仕組み：競売は 30 分（LCAP は 15 分）。値段は毎ブロック下がり、開いてから 半分を過ぎたあたりで黒字になる。黒字の線を越えてから 3〜20 秒で取られる。
   bid(…, withCallback=true) は売り物を先に渡してから bidCallback を呼ぶので、元手は要らない。
 やること（1 回）：
+  0. 競売が開いた印（番地を決めずに読む）から、名簿に無い Folio も拾う。中身の契約が TRUSTED_IMPL（証拠の 2 つと同じ版）でないものは触らない
+     （だれでも同じ印を出せるので、にせの Folio にガス代を捨てさせられないため）。
   1. Folio ごとに最後の競売（nextAuctionId() − 1）の時刻を読む。開いていなければ終わる（1 回の eth_call）。
   2. 開いていれば、売れる組を getBid で読み、本番と同じ取引（FolioBidder.take、live/Contract.sol、未デプロイ）を state override でまとめて試す。
      売り場は WETH と組の Uniswap v3・Pancake v3・Slipstream・フックの無い v4 から、その場で探す。量は全部・半分・1/4・1/8・1/16。
@@ -32,6 +34,9 @@ CHAIN = "base"
 RELAY = "http://127.0.0.1:8545/paper/base"
 
 FOLIOS = {"ABX": "0xebcda5b80f62dd4dd2a96357b42bb6facbf30267", "LCAP": "0x4da9a0f397db1397902070f93a4d6ddbc0e0e6e8"}
+TRUSTED_IMPL = ("0xfd2e67d50ef57721f6777a1a6e648fd734f5bf73", "0x6368e66a38bab5a03c4f1be64b9d890305959a10")     # ABX（6.0.0）・LCAP（5.0.0）の中身
+IMPL_SLOT = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"
+T_OPEN = "0x24c9d9f1ca3e1d57b1fe4445280ced7eb621e75b079f2b23ec634a1072c92e24"      # 競売が開いた印（始まりの 約 30 秒前に出る）
 WNATIVE = "0x4200000000000000000000000000000000000006"
 V4_MANAGER = "0x498581ff718922c3f8e6a244956af099b2652b2b"
 V4_VIEW = "0xa3c0c9b65bad0b08107aa264b0f3db444b867a71"     # StateView（getLiquidity を読むだけ）
@@ -56,6 +61,7 @@ PLAN_CHUNK, PLAN_GAS, SIM_GAS = 6, 25_000_000, 6_000_000
 LOOP_SEC, LOOP_GAP = 20, 0.5
 POOL_TTL = 6 * 3600
 LOG_CHUNK, MAX_LOG_CHUNKS = 2000, 8
+OPEN_EVERY, OPEN_CHUNK, OPEN_CHUNKS, OPEN_BACK, MAX_FOUND = 20, 1000, 3, 9000, 20      # 開いた印：20 秒ごと、1 回 1,000 ブロック × 3 まで。始めは 30 分前から
 HUGE = 2 ** 255
 
 SESSION = requests.Session()
@@ -144,13 +150,46 @@ def word(b, i=0):
     return int.from_bytes(b[32 * i:32 * i + 32], "big")
 
 
-def read_auctions(block="latest"):
+def discover(state, res, head):
+    """競売が開いた印から、名簿に無い Folio を足す。"""
+    if time.time() - state.get("open_t", 0) < OPEN_EVERY:
+        return
+    state["open_t"] = time.time()
+    frm = max(state.get("open_next", 0), head - OPEN_BACK)
+    known = {a.lower() for a in FOLIOS.values()}
+    for _ in range(OPEN_CHUNKS):
+        if frm > head:
+            break
+        to = min(frm + OPEN_CHUNK - 1, head)
+        try:
+            logs = rpc("eth_getLogs", [{"topics": [T_OPEN], "fromBlock": hex(frm), "toBlock": hex(to)}], 30) or []
+            for a in dict.fromkeys(lg["address"].lower() for lg in logs):
+                if a in known or a in state.get("found", {}):
+                    continue
+                impl = "0x" + rpc("eth_getStorageAt", [a, IMPL_SLOT, "latest"])[-40:].lower()
+                if impl in TRUSTED_IMPL:
+                    state["found"] = dict(list(state.get("found", {}).items())[-(MAX_FOUND - 1):] + [(a, head)])
+                else:
+                    state["untrusted"] = dict(list(state.get("untrusted", {}).items())[-9:] + [(a, impl)])
+        except Exception as e:  # noqa: BLE001
+            fail(res, "rpc_denied", "open:" + str(e)[:120])
+            break
+        frm = to + 1
+    state["open_next"] = frm
+    res.update({"found": state.get("found", {}), "untrusted": state.get("untrusted", {})})
+
+
+def folios(state):
+    return {**FOLIOS, **{a[:10]: a for a in state.get("found", {})}}
+
+
+def read_auctions(fs, block="latest"):
     """→ (ブロックの時刻, {名前: (番号, 開始, 終わり)})。競売が 1 回も無い・読めない Folio は入れない。"""
-    names = list(FOLIOS)
-    r = aggregate([(MULTICALL3, S_TIME), (USD_POOL, S_SLOT0)] + [(FOLIOS[n], S_NEXT) for n in names], block=block)
+    names = list(fs)
+    r = aggregate([(MULTICALL3, S_TIME), (USD_POOL, S_SLOT0)] + [(fs[n], S_NEXT) for n in names], block=block)
     now, usd = word(r[0][1]), (word(r[1][1]) / 2 ** 96) ** 2 * 1e12
     ids = {n: word(b) - 1 for n, (ok, b) in zip(names, r[2:]) if ok and len(b) == 32 and word(b) > 0}
-    q = aggregate([(FOLIOS[n], S_AUCTION + encode(["uint256"], [i])) for n, i in ids.items()], block=block) if ids else []
+    q = aggregate([(fs[n], S_AUCTION + encode(["uint256"], [i])) for n, i in ids.items()], block=block) if ids else []
     return now, usd, {n: (i, word(b, 1), word(b, 2)) for (n, i), (ok, b) in zip(ids.items(), q) if ok and len(b) >= 96}
 
 
@@ -284,9 +323,8 @@ def legs_for(state, tokens):
     return {t: [tuple(g) for g in c[t]["legs"]] for t in tokens if t in c}
 
 
-def look(state, res, name, auction, usd, head):
+def look(state, res, name, folio, auction, usd, head):
     """開いている競売を 1 回見る。"""
-    folio = FOLIOS[name]
     raw = rpc("eth_call", [{"to": folio, "data": "0x" + S_ASSETS.hex()}, "latest"])
     tokens = [t.lower() for t in decode(["address[]", "uint256[]"], bytes.fromhex(raw[2:]))[0]]
     legs, gaps = legs_for(state, tokens), {}
@@ -317,7 +355,7 @@ def look(state, res, name, auction, usd, head):
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
         seen[tag]["best_usd"] = round(max(net, seen[tag].get("best_usd", 0)), 4)
-    res["gaps_usd"] = gaps
+    res.setdefault("gaps_usd", {}).update(gaps)
     if res.get("intents"):                  # 送る係は 1 分に 1 本なので、大きい順
         res["intents"] = [{k: v for k, v in it.items() if k != "net"} for it in sorted(res["intents"], key=lambda i: -i["net"])[:3]]
 
@@ -328,13 +366,16 @@ def study(state, res, head):
         if not a.get("ended"):
             continue
         name, num = key.split("/")
+        if name not in folios(state):
+            del state["open"][key]
+            continue
         logs, frm = [], a["from"]
         try:
             for _ in range(MAX_LOG_CHUNKS):
                 if frm > min(head, a["ended"]):
                     break
                 to = min(frm + LOG_CHUNK - 1, head, a["ended"])
-                logs += rpc("eth_getLogs", [{"address": FOLIOS[name], "topics": [T_BID, "0x" + int(num).to_bytes(32, "big").hex()], "fromBlock": hex(frm), "toBlock": hex(to)}], 30) or []
+                logs += rpc("eth_getLogs", [{"address": folios(state)[name], "topics": [T_BID, "0x" + int(num).to_bytes(32, "big").hex()], "fromBlock": hex(frm), "toBlock": hex(to)}], 30) or []
                 frm = to + 1
         except Exception as e:  # noqa: BLE001
             a["tries"] = a.get("tries", 0) + 1
@@ -357,7 +398,9 @@ def _step(state, res):
     t0 = time.time()
     while True:
         head = int(rpc("eth_blockNumber", []), 16)
-        now, usd, au = read_auctions()
+        discover(state, res, head)
+        fs = folios(state)
+        now, usd, au = read_auctions(fs)
         res.update({"head": head, "native_usd": round(usd, 2), "auctions": {n: {"id": i, "start": s, "end": e} for n, (i, s, e) in au.items()}})
         op, live = state.setdefault("open", {}), []
         for n, (i, s, e) in au.items():
@@ -375,7 +418,7 @@ def _step(state, res):
                 fail(res, "no_opportunity")
             break
         for n, i in live:
-            look(state, res, n, i, usd, head)
+            look(state, res, n, fs[n], i, usd, head)
         if res.get("intents") or time.time() - t0 > LOOP_SEC:
             break
         time.sleep(LOOP_GAP)
