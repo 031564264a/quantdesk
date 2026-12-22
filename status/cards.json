@@ -1,5 +1,5 @@
 {
- "updated": 1797956323,
+ "updated": 1797957044,
  "cards": [
   {
    "id": "liq_aave_v2:aave2_ethereum",
@@ -2439,6 +2439,110 @@
    "live_allowed": true
   },
   {
+   "id": "liq_aave_fork:aave_auto_ethereum_0xd55b0b",
+   "template": "liq_aave_fork",
+   "status": "ready",
+   "chain": "ethereum",
+   "market": "aave_auto_ethereum_0xd55b0b",
+   "pool": "0xd55b0b380a84b365bba7a9eed4dd6156eb0ccb1a",
+   "wnative": null,
+   "count_24h": 1,
+   "net_pos_usd": 0.87,
+   "n_liquidators": 1,
+   "slow_share": 0.0,
+   "liquidators": [
+    "0xcb794305595cd1e91eaf3c375f3a35d45af0109d"
+   ],
+   "evidence": [
+    {
+     "tx": "0x7bd58b6ebaa3e63e55382efb3cb605efed910b73bd98062d58e28bb9f147b353",
+     "block": 26687103,
+     "liquidator": "0xcb794305595cd1e91eaf3c375f3a35d45af0109d",
+     "sender": "0xb2545592a88a0508e26356a0b4c83ed59b5e5a15",
+     "user": "0xbe04323157ef8bb285e8093aab9d4406e36a3e25",
+     "coll": "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39",
+     "debt": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+     "debt_amt": "10447252",
+     "net_usd": 0.8689,
+     "bucket": "same_block",
+     "market_id": null,
+     "c_coll": null,
+     "route": {
+      "contract": "0xcb794305595cd1e91eaf3c375f3a35d45af0109d",
+      "flash": [],
+      "swaps": [
+       {
+        "pool": "0x55d5c232d921b9eaa6b37b5845e439acd04b4dba",
+        "kind": "v2",
+        "in": "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39",
+        "in_amt": "3188247989719",
+        "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "out_amt": "7668511495655434"
+       },
+       {
+        "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+        "kind": "v3",
+        "in": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+        "in_amt": "7132884086572919"
+       }
+      ],
+      "kept": {
+       "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "2069",
+       "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "535627409082515"
+      },
+      "selector": "0x20582f38"
+     },
+     "self_funded": false,
+     "kept_usd": 0.7884,
+     "unrealized": false,
+     "builder_pay_usd": null
+    }
+   ],
+   "attempts": null,
+   "routes": {
+    "0xcb794305595cd1e91eaf3c375f3a35d45af0109d": {
+     "n": 1,
+     "contract": "0xcb794305595cd1e91eaf3c375f3a35d45af0109d",
+     "selector": "0x20582f38",
+     "flash": {},
+     "pools": {
+      "v2:0x55d5c232d921b9eaa6b37b5845e439acd04b4dba": 1,
+      "v3:0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8": 1
+     },
+     "examples": [
+      {
+       "tx": "0x7bd58b6ebaa3e63e55382efb3cb605efed910b73bd98062d58e28bb9f147b353",
+       "net_usd": 0.8689,
+       "contract": "0xcb794305595cd1e91eaf3c375f3a35d45af0109d",
+       "flash": [],
+       "swaps": [
+        {
+         "pool": "0x55d5c232d921b9eaa6b37b5845e439acd04b4dba",
+         "kind": "v2",
+         "in": "0x2b591e99afe9f32eaa6214f7b7629768c40eeb39",
+         "in_amt": "3188247989719",
+         "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+         "out_amt": "7668511495655434"
+        },
+        {
+         "pool": "0x8ad599c3a0ff1de082011efddc58f1908eb6e6d8",
+         "kind": "v3",
+         "in": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+         "in_amt": "7132884086572919"
+        }
+       ],
+       "kept": {
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "2069",
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "535627409082515"
+       },
+       "selector": "0x20582f38"
+      }
+     ]
+    }
+   },
+   "live_allowed": true
+  },
+  {
    "id": "earner:2026-12-17-arbitrum-0xb1c7571c.md",
    "template": null,
    "status": "needs_template",
@@ -2463,12 +2567,6 @@
    "note": "notes/earners/base-0xb28ffbd2.md"
   },
   {
-   "id": "earner:bsc-0x00000000.md",
-   "template": null,
-   "status": "needs_template",
-   "note": "notes/earners/bsc-0x00000000.md"
-  },
-  {
    "id": "earner:bsc-0x0cc26940.md",
    "template": null,
    "status": "needs_template",
@@ -2491,18 +2589,6 @@
    "template": null,
    "status": "needs_template",
    "note": "notes/earners/ethereum-0x68119328.md"
-  },
-  {
-   "id": "earner:ethereum-0xc0ffeeba.md",
-   "template": null,
-   "status": "needs_template",
-   "note": "notes/earners/ethereum-0xc0ffeeba.md"
-  },
-  {
-   "id": "earner:ethereum-0xe07da57c.md",
-   "template": null,
-   "status": "needs_template",
-   "note": "notes/earners/ethereum-0xe07da57c.md"
   },
   {
    "id": "earner:ethereum-6b66d9a4.md",
@@ -2539,12 +2625,6 @@
    "template": null,
    "status": "needs_template",
    "note": "notes/earners/linea-0x8d0c75c3.md"
-  },
-  {
-   "id": "earner:mantle-0x16074648.md",
-   "template": null,
-   "status": "needs_template",
-   "note": "notes/earners/mantle-0x16074648.md"
   },
   {
    "id": "earner:mantle-0x71e0ea4c.md",
