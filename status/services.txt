@@ -1,4 +1,4 @@
-更新: 2026-12-23 05:31 JST
+更新: 2026-12-23 05:33 JST
 qd-ai-exec.service active
 qd-bot-fast-aave-small.service active
 qd-bot-liq-flash-dryrun.service active
@@ -24,20 +24,20 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:            7776        2563        2364           2        3172        5213
-mem qd-ai-exec.service 48MB
-mem qd-bot-fast-aave-small.service 31MB
+Mem:            7776        2556        2307           2        3236        5220
+mem qd-ai-exec.service 46MB
+mem qd-bot-fast-aave-small.service 32MB
 mem qd-bot-liq-flash-dryrun.service 158MB
 mem qd-live-liq-flash-l2.service 89MB
 mem qd-live-liq-morpho-base.service 89MB
 mem qd-notify.service 17MB
-mem qd-relay.service 658MB
+mem qd-relay.service 662MB
 mem qd-rpc-requests.service 58MB
-mem qd-runner-ds.service 136MB
+mem qd-runner-ds.service 140MB
 mem qd-runner-fast.service 112MB
-mem qd-runner.service 547MB
-mem qd-tx-skim.service 795MB
-loadavg 24.49 19.88 17.44 8/666 272947 nproc 2
+mem qd-runner.service 546MB
+mem qd-tx-skim.service 799MB
+loadavg 9.60 16.02 16.36 12/628 284737 nproc 2
 weight qd-ai-exec.service 1000
 weight qd-bot-fast-aave-small.service 30
 weight qd-bot-liq-flash-dryrun.service 30
@@ -49,20 +49,20 @@ weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner.service 10
 weight qd-tx-skim.service 10
-cpu qd-ai-exec.service 80s since Tue 2026-12-22 20:25:33 UTC
-cpu qd-bot-fast-aave-small.service 45s since Tue 2026-12-22 19:25:48 UTC
-cpu qd-bot-liq-flash-dryrun.service 35s since Tue 2026-12-22 20:25:33 UTC
-cpu qd-live-liq-flash-l2.service 81s since Tue 2026-12-22 20:25:32 UTC
-cpu qd-live-liq-morpho-base.service 81s since Tue 2026-12-22 20:16:49 UTC
+cpu qd-ai-exec.service 112s since Tue 2026-12-22 20:25:33 UTC
+cpu qd-bot-fast-aave-small.service 47s since Tue 2026-12-22 19:25:48 UTC
+cpu qd-bot-liq-flash-dryrun.service 36s since Tue 2026-12-22 20:25:33 UTC
+cpu qd-live-liq-flash-l2.service 112s since Tue 2026-12-22 20:25:32 UTC
+cpu qd-live-liq-morpho-base.service 93s since Tue 2026-12-22 20:16:49 UTC
 cpu qd-notify.service 0s since Tue 2026-12-22 19:57:52 UTC
-cpu qd-relay.service 1242s since Tue 2026-12-22 19:55:46 UTC
+cpu qd-relay.service 1311s since Tue 2026-12-22 19:55:46 UTC
 cpu qd-rpc-requests.service 0s since Tue 2026-12-22 20:30:12 UTC
-cpu qd-runner-ds.service 232s since Tue 2026-12-22 19:25:48 UTC
-cpu qd-runner-fast.service 757s since Tue 2026-12-22 19:25:48 UTC
-cpu qd-runner.service 425s since Tue 2026-12-22 19:25:48 UTC
-cpu qd-tx-skim.service 434s since Tue 2026-12-22 19:25:48 UTC
-cpu_pressure some avg10=92.35 avg60=89.28 avg300=87.02 total=3142673789
-proc_stat cpu  485832 79297 50716 31589 27968 0 8843 102512 0 0
+cpu qd-runner-ds.service 239s since Tue 2026-12-22 19:25:48 UTC
+cpu qd-runner-fast.service 784s since Tue 2026-12-22 19:25:48 UTC
+cpu qd-runner.service 442s since Tue 2026-12-22 19:25:48 UTC
+cpu qd-tx-skim.service 436s since Tue 2026-12-22 19:25:48 UTC
+cpu_pressure some avg10=65.35 avg60=69.59 avg300=80.49 total=3234826211
+proc_stat cpu  502337 81320 52656 32812 29893 0 9130 104870 0 0
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
@@ -84,9 +84,6 @@ Dec 22 20:28:19 ip-172-31-22-67 start_relay.sh[120428]: ------------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-fast-aave-small.service qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner-fast.service qd-runner.service 
-Dec 22 20:16:48 ip-172-31-22-67 bash[195991]: restarted qd-live-liq-flash-l2.service (code newer)
-Dec 22 20:16:49 ip-172-31-22-67 bash[195991]: restarted qd-live-liq-morpho-base.service (code newer)
-Dec 22 20:16:51 ip-172-31-22-67 bash[195991]: restarted qd-bot-liq-flash-dryrun.service
 Dec 22 20:25:32 ip-172-31-22-67 bash[232536]: restarted qd-live-liq-flash-l2.service (code newer)
 Dec 22 20:25:33 ip-172-31-22-67 bash[232536]: restarted qd-ai-exec (code newer)
 Dec 22 20:25:33 ip-172-31-22-67 bash[232536]: restarted qd-bot-liq-flash-dryrun.service

@@ -1,29 +1,29 @@
 {
- "blocks": 122807,
- "candidates": 38821,
- "sim_ok": 34,
+ "blocks": 123278,
+ "candidates": 38822,
+ "sim_ok": 35,
  "sim_positive": 0,
- "sim_revert": 381210,
+ "sim_revert": 381241,
  "skipped": 0,
  "sent": 0,
  "landed": 0,
  "reverted": 0,
- "errors": 1517,
- "liqs_seen": 299,
- "liqs_watched": 129,
+ "errors": 1518,
+ "liqs_seen": 300,
+ "liqs_watched": 130,
  "liqs_unwatched": 170,
  "sim_best_net_usd": null,
- "watching": 4399,
- "updated": 1797971384,
+ "watching": 4054,
+ "updated": 1797971565,
  "mode": "send",
  "loss_today_usd": 0.0,
- "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
+ "last_error": "{\"code\": 3, \"message\": \"execution reverted: position is healthy\", \"data\": \"0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000",
  "revert_by_kind": {
   "shares:0x4e487b71": 32740,
   "seize:{\"code\": 3, \"message\": \"execution reverted\"}": 24479,
   "shares:{\"code\": 3, \"message\": \"execution reverted\"}": 40688,
   "seize:0x4e487b71": 40825,
-  "seize:0x08c379a0": 9146,
+  "seize:0x08c379a0": 9161,
   "shares:{\"message\": \"execution reverted\", \"code\": 3}": 187,
   "seize:{\"message\": \"execution reverted\", \"code\": 3}": 116,
   "seize:{\"code\": -32005, \"message\": \"no capacity for lane live\"}": 140,
@@ -35,7 +35,7 @@
   "shares:0xba0e3cc3": 69683,
   "seize:0x4e487b71/0x11": 737,
   "seize:0xba0e3cc3": 97479,
-  "shares:0x08c379a0": 823,
+  "shares:0x08c379a0": 839,
   "shares:nodata": 5,
   "seize:nodata": 15,
   "shares:0x3f409f9a": 443,
@@ -44,13 +44,13 @@
  "contract_outdated": false,
  "watch_pages": 5,
  "routes_found": {
-  "markets": 15,
+  "markets": 16,
   "no_route": 5
  },
  "sim_cut": 9983,
  "sim_deferred": 587595,
- "logs_calls": 10381,
- "logs_nonempty": 103,
+ "logs_calls": 10387,
+ "logs_nonempty": 104,
  "hot_markets": [
   "0xdd6b9f10bf69445ebba0626ef54042af628cdf65dda98ff68df4d235d4d56c76",
   "0x758ac82c95ef3ac936a812b5f4433f7eb14803dbe8d6d8534fd17215ede99bb1",
@@ -64,11 +64,11 @@
   "0x0ca10126f6c94cbd9cf0a48cc9516ae5e3dec5aa68303e6d988ee37c5149bf0d",
   "0x22f61f5cb76190408905b03f82ac00af69900e90f7b6883613fa1b48debd0d44",
   "0x9a697eb760dd12aaea23699c96ea2ebbfe48b7af64138d92c4d232b9ed380024",
-  "0x8793cf302b8ffd655ab97bd1c695dbd967807e8367a65cb2f4edaf1380ba1bda",
   "0xd4a903dc6d949519060c7707f9604fdc9772c046e05c2e3a8fce0bd7196e4109",
-  "0xe458a501c1103ca3b256f2bcb45d223263fb34b6349d82675494ce3a94ce1327"
+  "0xe458a501c1103ca3b256f2bcb45d223263fb34b6349d82675494ce3a94ce1327",
+  "0x8793cf302b8ffd655ab97bd1c695dbd967807e8367a65cb2f4edaf1380ba1bda"
  ],
- "copied": 281,
+ "copied": 282,
  "copied_pools_ours": 16,
  "copied_pools_missing": 932,
  "copied_routes": {
@@ -221,18 +221,13 @@
    "gas_used": 847029
   },
   "0x8793cf302b8ffd655ab97bd1c695dbd967807e8367a65cb2f4edaf1380ba1bda": {
-   "tx": "0xe48deadb2777f82527f4bb4e96f7ca4015f96937652670736e1004338e8df5b5",
-   "to": "0x844124693a429cb9ed04472a23d6aebfd1395dfe",
-   "pools": [
-    [
-     "0xab067c01c7f5734da168c699ae9d23a4512c9fdb",
-     "0xd78ad95f"
-    ]
-   ],
+   "tx": "0x8cf6bd8ba0c5a17b4986416511e1175b9fbe1f94a50f7620fdb18b9515909b75",
+   "to": "0xf3a9ebcd32566fb865f30c88e61223e12aca640e",
+   "pools": [],
    "in_ours": [],
-   "repaid": 63,
-   "seized": 44178661364,
-   "gas_used": 348071
+   "repaid": 25884556,
+   "seized": 18028705083832365,
+   "gas_used": 174086
   },
   "0xca2e6f878e273f6587276b44470467f94175e92840ad0d7231e9deb64c190591": {
    "tx": "0x41a9d1578f1627c03654019843a59131d950fd8e25894cf23a4860fac008265e",
@@ -304,24 +299,24 @@
    "gas_used": 517983
   }
  },
- "hot_items": 662,
+ "hot_items": 602,
  "sim_ok_by_kind": {
   "1": 1,
-  "0": 33
+  "0": 34
  },
- "skip_dust": 2493866,
+ "skip_dust": 2510386,
  "liquidatable_now": 105,
- "best_potential_usd": 3007.2924,
+ "best_potential_usd": 3007.2925,
  "skip_zero_price": 127127,
  "contract_check_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError",
  "route_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError",
  "route_errors": 22,
- "last_error_at": 1797969351,
+ "last_error_at": 1797971482,
  "copy_errors": 1,
  "copy_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
  "tag": "pending",
- "skip_fake_oracle": 8435075,
- "pending_checks": 255,
+ "skip_fake_oracle": 8477083,
+ "pending_checks": 256,
  "copied_swap_kinds": {
   "v4": 5,
   "v3": 19,
@@ -330,10 +325,10 @@
   "aero_v2": 4,
   "v3_alt": 1
  },
- "copied_no_swap": 23,
- "pending_price_moves": 114,
- "snap_users": 2682,
- "snapshot_ms": 527,
+ "copied_no_swap": 24,
+ "pending_price_moves": 115,
+ "snap_users": 2345,
+ "snapshot_ms": 849,
  "interest_only": 118,
  "interest_only_last": {
   "user": "0xdac144ab70a6985b862c9ef3ec3f632fd84709b5",
