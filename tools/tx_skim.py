@@ -26,7 +26,9 @@ RELAY_ROOT = "http://127.0.0.1:8545/"
 RELAY = RELAY_ROOT + "research/"
 LLAMA = "https://coins.llama.fi/prices/current/"
 HDR = {"X-QD-Caller": "tx_skim"}
-STEP_BUDGET_SEC = 50
+STEP_BUDGET_SEC = 150
+PACE = 2.0                         # 12-23：1 ブロック読んだら、かかった時間の 2 倍休む。読む時間の合計は前（休みなしで 50 秒）と同じで、
+#                                    180 秒ごとに 50 秒間 CPU 1 個分を使い切っていた山を 150 秒にならす（本番の単位がその間 一斉に遅れていた）
 CYCLE_SEC = 180                    # 12-22：1 周の間隔。集計が速くなった分、休みなく読むと 2 コアのサーバーと中継を使い切るので間を空ける（前は実質 約 610 秒に 1 周）
 WORKERS = 48                       # 12-18 08:50：16 本では 1 本が 6 チェーンを順番に読み、Base（2 秒ごと・1 ブロック数百取引）に追いつかなかった
 TARGET_CHAINS = 90                 # 12-18 08:10 オーナー指示「まずは 90 チェーンの全取引」：中継が知っているチェーンのうち、動いている 90 を選ぶ
@@ -241,6 +243,7 @@ def scan_chain(chain, cur, pcache, deadline, meta=None):
         for b in range(frm, head + 1):
             if time.time() > deadline:
                 break
+            t_read = time.time()
             try:
                 ts, txs = read_block(chain, b, meta)
                 meta["fail_n"] = 0
@@ -285,6 +288,8 @@ def scan_chain(chain, cur, pcache, deadline, meta=None):
             res["cur"] = b
             if b == frm:
                 res["skipped"] = skipped      # 12-18 08:50：飛ばした数は、実際に先へ進めた回にだけ数える（失敗の回に同じ隙間を何度も数えていた）
+            if b < head:
+                time.sleep(max(0.0, min(PACE * (time.time() - t_read), deadline - time.time())))
         if cand and lname:
             keys = {f"{lname}:{tk}" for x in cand for tk in {**x[5], **x[9]}} | {native}
             with LOCK:

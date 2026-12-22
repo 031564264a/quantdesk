@@ -59,6 +59,56 @@ FAST_IDLE_SEC = 30          # ブロックが読めないときも、この間�
 HEAD_RELAY = os.environ.get("RUNNER_HEAD_RELAY", "http://127.0.0.1:8545/paper/")
 
 
+# 12-23 オーナー指示「サーバーの混雑の原因を調べて直して」：本番に契約がある単位が、調査用の 160 本以上と同じプロセス・同じ低い CPU の
+# 優先度（重み 30）で動き、調査用の読み込みが重なるたびに全部が一斉に遅くなっていた（1 回の中央値 1.8 秒、混む時 4〜15 秒）。
+#   - RUNNER_FAST_ONLY=1 の runner（qd-runner-fast）は、本番の単位だけを動かす。CPU の優先度は高い（deploy/qd-sync.sh）。
+#   - いつもの runner（qd-runner-ds）は、qd-runner-fast が動いていると言っている単位（FAST_OUT の serving）を動かさない。
+#     FAST_OUT が FAST_ALIVE_SEC より古ければ自分で動かす（qd-runner-fast が止まっても本番の単位は止まらない）。
+#   - 成績表は今までどおり scoreboard_ds.json の 1 枚に入る（qd-runner-ds が写す）。
+FAST_ONLY = os.environ.get("RUNNER_FAST_ONLY") == "1"
+FAST_OUT = Path(os.environ.get("RUNNER_FAST_OUT", str(Path(__file__).resolve().parent / "scoreboard_fast.json")))
+SEED = Path(os.environ.get("RUNNER_SEED", str(Path(__file__).resolve().parent / "scoreboard_ds.json")))
+FAST_ALIVE_SEC = 180
+SCAN_SEC = float(os.environ.get("RUNNER_SCAN_SEC", "60"))
+HANDOVER_SEC = 3             # 引き継ぎの時、前の runner が手を離すのを待つ
+
+
+class Elsewhere:
+    """qd-runner-fast が動かしている単位。ファイルが変わったときだけ読み直す。"""
+
+    def __init__(self, path=None):
+        self.path, self.key, self.serving, self.board, self.mtime = path or FAST_OUT, None, frozenset(), {}, 0
+        self.since = {}          # 単位 → 向こうに移ったと最初に知った時刻
+
+    def refresh(self, now):
+        try:
+            st = os.stat(self.path)
+            if (st.st_mtime_ns, st.st_size) != self.key:
+                d = json.loads(self.path.read_text())
+                self.serving, self.board = frozenset(d.get("serving") or []), d.get("board") or {}
+                self.key, self.mtime = (st.st_mtime_ns, st.st_size), st.st_mtime
+                self.since = {n: self.since.get(n, now) for n in self.serving}
+        except Exception:  # noqa: BLE001 — 無い・書いている途中：前に読んだものを、古くなるまで使う
+            pass
+        return self.serving if now - self.mtime <= FAST_ALIVE_SEC else frozenset()
+
+    def taken(self, name, now):
+        """もう向こうが動かし始めているか。知ってから 1.5 秒まではまだ始めていない（向こうは HANDOVER_SEC 待つ）ので、こちらの回を残す。"""
+        return name in self.refresh(now) and now - self.since.get(name, now) > HANDOVER_SEC / 2
+
+
+def more_runs(a, b):
+    """同じ単位の成績 2 つのうち、回数の多い方（引き継ぎで累計を減らさない）。"""
+    return b if (b or {}).get("runs", 0) > (a or {}).get("runs", 0) else a
+
+
+def write_board(path, d):
+    """読む側が書きかけを読まないように、別名で書いてから置き換える。"""
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(json.dumps(d, indent=1))
+    os.replace(tmp, path)
+
+
 def fast_units():
     """本番に契約がある単位 → チェーンの一覧。読めなければ空（その回は前の動き）。"""
     try:
@@ -170,12 +220,13 @@ def load_unit(path):
     return mod
 
 
-def load_board():
+def load_board(path=None):
     """前回の成績表を読む。以前の版は {"board": {...}} を入れ子で重ねて保存していたので、すべての層から単位の成績を拾う。"""
-    if not OUT.exists():
+    path = path or OUT
+    if not path.exists():
         return {}
     try:
-        d = json.loads(OUT.read_text())
+        d = json.loads(path.read_text())
     except Exception:  # noqa: BLE001
         return {}
     out = {}
@@ -224,6 +275,7 @@ def main():
     heads.start()
     fast, last_heads, last_start = {}, {}, {}
     last_scan = 0
+    other, away, last_away = (None if FAST_ONLY else Elsewhere()), frozenset(), 0
 
     def run(name):
         u = units[name]
@@ -236,6 +288,8 @@ def main():
         t0 = time.time()
         try:
             res = sanitize(name, u["dir"], u["mod"].step(st) or {})
+            if other and other.taken(name, time.time()):
+                return              # 動かしている間に qd-runner-fast へ移った：状態も依頼も上書きしない
             statef.write_text(json.dumps(st))
             with lock:
                 sb["runs"] += 1
@@ -265,38 +319,60 @@ def main():
 
     while True:
         now = time.time()
-        if now - last_scan > 60:
+        if now - last_scan > SCAN_SEC:
             last_scan = now
-            fast = {n: c for n, c in fast_units().items()}
-            heads.chains = {c for cs in fast.values() for c in cs}
+            fast = fast_units() or (fast if FAST_ONLY else {})      # 書きかけで読めない回に、本番の単位を手放さない
+            heads.chains = {c for n, cs in fast.items() if n not in away for c in cs}
+            seed = None
             for f in sorted(BOTS.glob("*/unit.py")):
                 name, m = f.parent.name, f.stat().st_mtime
                 if (ONLY and not name.startswith(ONLY)) or (not ONLY and SKIP and name.startswith(SKIP)):
                     continue
                 if (f.parent / "DISABLED").exists() and not is_research(f.parent):
                     continue
+                if FAST_ONLY and (name not in fast or is_research(f.parent)):
+                    continue
+                if FAST_ONLY and name not in units:                 # 初めて受け持つ：今までの累計を引き継ぐ
+                    seed = load_board(SEED) if seed is None else seed
+                    if more_runs(board.get(name), seed.get(name)):
+                        board[name] = more_runs(board.get(name), seed.get(name))
                 if mtimes.get(name) == m:
                     continue
                 try:
                     units[name] = {"mod": load_unit(f), "dir": f.parent, "research": is_research(f.parent)}
                     mtimes[name] = m
-                    next_run.setdefault(name, now + (stagger(name, RESEARCH_INTERVAL_SEC) if units[name]["research"] else 0))
+                    next_run.setdefault(name, now + (stagger(name, RESEARCH_INTERVAL_SEC) if units[name]["research"]
+                                                     else HANDOVER_SEC if FAST_ONLY else 0))
                 except Exception as e:  # noqa: BLE001
                     board.setdefault(name, {"runs": 0, "fail_streak": 0, "paused_until": 0, "totals": {}, "latest": {}})
                     board[name]["load_error"] = f"{type(e).__name__}: {str(e)[:200]}"
             for name in [n for n in units if not (BOTS / n / "unit.py").exists()
                          or ((BOTS / n / "DISABLED").exists() and not is_research(BOTS / n))
-                         or units[n].get("research") != is_research(BOTS / n)]:
+                         or units[n].get("research") != is_research(BOTS / n)
+                         or (FAST_ONLY and n not in fast)]:
                 units.pop(name)
                 mtimes.pop(name, None)
             with lock:
-                OUT.write_text(json.dumps({"updated": int(now), "units": len(units),
-                                           "active": sum(1 for n in units if getattr(units[n]["mod"], "ENABLED", True)),
-                                           "board": board}, indent=1))
+                for name in away:                                   # 成績表は 1 枚のまま：qd-runner-fast の成績を写す
+                    if other.board.get(name):
+                        board[name] = more_runs(board.get(name), other.board[name])
+                rep = {"updated": int(now), "units": len(units),
+                       "active": sum(1 for n in units if getattr(units[n]["mod"], "ENABLED", True)),
+                       "board": {n: board[n] for n in units if n in board} if FAST_ONLY else board}
+                if FAST_ONLY:
+                    rep["serving"] = sorted(n for n in units if getattr(units[n]["mod"], "ENABLED", True))
+                write_board(OUT, rep)
+        if other and now - last_away >= 1:
+            last_away, was = now, away
+            away = other.refresh(now)
+            if away != was:
+                heads.chains = {c for n, cs in fast.items() if n not in away for c in cs}
         for name, u in list(units.items()):
             if not getattr(u["mod"], "ENABLED", True) or name in running or now < next_run.get(name, 0):
                 continue
             if board.get(name, {}).get("paused_until", 0) > now:
+                continue
+            if name in away and not u.get("research"):
                 continue
             if name in fast and not u.get("research"):
                 if not fast_due(fast[name], heads.h, last_heads.get(name, {}), last_start.get(name, 0), now):

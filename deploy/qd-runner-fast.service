@@ -1,0 +1,25 @@
+[Unit]
+# 12-23 オーナー指示「サーバーの混雑の原因を調べて直して」：本番に契約がある単位（live/ai_deployed.json）だけを動かす runner。
+# qd-runner-ds と同じ権限の無い利用者。鍵にも AWS にも届かず、依頼（runner/intents）を書くだけで、送るのは今までどおり qd-ai-exec
+Description=quantdesk runner for deployed AI-made units only (restricted user qdbot, no AWS credentials, no secrets)
+After=qd-relay.service
+
+[Service]
+User=qdbot
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk/runner
+Environment=RUNNER_ONLY_PREFIX=ds_,cx_,fb_
+Environment=RUNNER_FAST_ONLY=1
+Environment=RUNNER_OUT=/home/ubuntu/quantdesk/runner/scoreboard_fast.json
+Environment=RUNNER_WORKERS=1
+Environment=RUNNER_FAST_WORKERS=32
+Environment=RUNNER_NICE=0
+ExecStart=/home/ubuntu/qd/bin/python /home/ubuntu/quantdesk/runner/runner.py
+Restart=always
+RestartSec=5
+MemoryMax=2G
+NoNewPrivileges=true
+UMask=0002
+
+[Install]
+WantedBy=multi-user.target

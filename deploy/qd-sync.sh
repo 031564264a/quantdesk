@@ -219,7 +219,9 @@ chown ubuntu:ubuntu $R/wiki/status/relay_stats.json 2>/dev/null
   for s in $(systemctl list-units --type=service --state=active --plain --no-legend 'qd-*' | awk '{print $1}'); do
     case "$s" in
       qd-live-*|qd-relay.service|qd-ai-exec.service) w=1000 ;;
-      qd-runner*|qd-tx-skim.service|qd-llama-survey.service|qd-bot-*|qd-*-builder.service|qd-gpt-judge.service|qd-ledger.service|qd-local-label.service|qd-rpc-requests.service) w=30 ;;
+      qd-runner-fast.service) w=500 ;;      # 12-23：本番に契約がある単位だけの runner。本番 bot・中継の次に優先
+      qd-runner.service|qd-tx-skim.service) w=10 ;;   # 12-23：調査用。混む時間と重なっていた 2 つを一番後ろに
+      qd-runner*|qd-llama-survey.service|qd-bot-*|qd-*-builder.service|qd-gpt-judge.service|qd-ledger.service|qd-local-label.service|qd-rpc-requests.service) w=30 ;;
       *) continue ;;
     esac
     [ "$(systemctl show -p CPUWeight --value $s 2>/dev/null)" = "$w" ] || systemctl set-property $s CPUWeight=$w 2>&1 | head -1
@@ -229,6 +231,9 @@ chown ubuntu:ubuntu $R/wiki/status/relay_stats.json 2>/dev/null
     c=$(systemctl show -p CPUUsageNSec --value $s 2>/dev/null)
     [[ "$c" =~ ^[0-9]+$ ]] && echo "cpu $s $((c/1000000000))s since $(systemctl show -p ActiveEnterTimestamp --value $s 2>/dev/null)"
   done
+  # 12-23：CPU の待ち（pressure）と、機械の側に取られた時間（steal。/proc/stat の 8 番目）
+  echo "cpu_pressure $(head -1 /proc/pressure/cpu 2>/dev/null)"
+  echo "proc_stat $(head -1 /proc/stat 2>/dev/null)"
   echo "bots_running $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | wc -l)"
   journalctl -u 'qd-bot-*' --since -15min -p warning --no-pager | tail -n 30
   # 中継と同期自身の様子（中継が activating のままなら再起動を繰り返している）
@@ -329,6 +334,11 @@ st=$(started_at qd-runner-ds); st=${st:-$ct}
 if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner-ds.service' || [ "$ct" -gt "$st" ]; then
   systemctl is-active -q qd-runner-ds && { systemctl restart qd-runner-ds; echo "restarted qd-runner-ds"; }
 fi
+# 12-23：本番の単位だけの runner も同じ
+st=$(started_at qd-runner-fast); st=${st:-$ct}
+if echo "$CHANGED" | grep -q '^runner/\|^deploy/qd-runner-fast.service' || [ "$ct" -gt "$st" ]; then
+  systemctl is-active -q qd-runner-fast && { systemctl restart qd-runner-fast; echo "restarted qd-runner-fast"; }
+fi
 # 止める bot：deploy/stopped.txt に書かれたサービスを停止・無効化する（成績の悪い bot、runner の単位に移した bot）。
 # 有効化より先に行い、空いたメモリで次の有効化ができるようにする。
 if [ -f deploy/stopped.txt ]; then
@@ -341,7 +351,7 @@ if [ -f deploy/stopped.txt ]; then
 fi
 # 新しい paper bot のサービスは自動で有効化する（メモリが足りない時は見送り、status に記録）。
 # runner を先に判定する（1プロセスで多数の単位を動かすので、メモリが少ない時ほど先に通したい）
-for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-ds-builder.timer deploy/qd-free-builder.timer deploy/qd-gpt-judge.timer deploy/qd-cx-builder.timer deploy/qd-bot-*.service; do
+for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-runner-fast.service deploy/qd-ds-builder.timer deploy/qd-free-builder.timer deploy/qd-gpt-judge.timer deploy/qd-cx-builder.timer deploy/qd-bot-*.service; do
   [ -f "$f" ] || continue
   n=$(basename $f)
   # 上の cp で /etc/systemd/system にはもう置かれているので、ファイルの有無ではなく有効化済みかで判定する
