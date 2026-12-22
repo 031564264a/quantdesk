@@ -57,6 +57,7 @@ ZERO = "0x" + "0" * 40
 INFO_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
 MIN_CHUNK = 100           # Arbitrum・Base の提供元は 100〜300 ブロックで断ることがある
+CHUNK_UP_OK = 40          # 12-23 paper-judge（P139）：続けて 40 回読めたら幅を倍に戻す（前は一度縮むと最小のまま戻らなかった。bsc_cb06 の P136 と同じ）
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで
 FWD_CHUNKS = 8            # 幅 100 でも 60 秒ぶん（Base は約 300 ブロック）より多く読めるように
 BACK_CHUNKS = 3
@@ -424,6 +425,12 @@ def scan(state, head, res, now):
         # 12-19 18:15：提供元は幅が大きいと「invalid_params」とも返す（rpc_denied に数えて幅を狭めず、新しい側が進まなくなっていた）
         if k == "rpc_range" or "invalid_params" in str(e).lower():
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
+            state["chunk_ok"] = 0
+
+    def grow():
+        state["chunk_ok"] = state.get("chunk_ok", 0) + 1
+        if state["chunk_ok"] >= CHUNK_UP_OK:      # 次の回から効く
+            state["chunk"], state["chunk_ok"] = min(LOG_CHUNK, chunk * 2), 0
 
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -460,6 +467,7 @@ def scan(state, head, res, now):
             shrink(e, "logs_back")
             break
         state["back"] = frm
+        grow()
     if len(accounts) > MAX_ACCOUNTS:
         state["accounts"] = dict(sorted(accounts.items(), key=lambda kv: -kv[1][1])[:MAX_ACCOUNTS])
     return fresh

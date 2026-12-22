@@ -1,4 +1,4 @@
-# 2026-12-23 earner（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# 2026-12-23 earner（Opus 5.6）。12-23 01:00 に判定役が契約を確かめ、live/ai_reviewed.json に載せた。
 # 契約：AaveForkLiquidator。bots/fb_liq_aave2_avax/live/Contract.sol と 1 字も違わない（tests が確かめる）。違うのは constructor に渡す値だけ：
 # 清算するプールが Aave v3 で、そのプール自身の flashLoanSimple（src 2、手数料 0.05%）で借りる。別の Pool（aave）と Morpho は置かない（0）。
 # 利益は返した通貨で残り、その取引の中で owner へ渡る。担保は全部売る。数字は notes/fb/2026-12-23-0050-fb_liq_aave3_avax.md。

@@ -452,3 +452,19 @@ def test_wrong_market_is_reported(env, monkeypatch):
     monkeypatch.setattr(u, "EVIDENCE_MARKET", env.addr["usdc"])
     r = u.step({})
     assert r["fail_kind"] == {"market_config_bad": 1} and r["errors"] == 1 and r["sim_positive_step"] == 0
+
+
+def test_logs_beyond_head_are_not_an_error_and_are_read_again(monkeypatch):
+    """12-23 paper-judge：遅れた提供元の「まだ無いブロック」は失敗に数えず、次の回に同じ所から読む。ほかの断りは今までどおり失敗。"""
+    msg = ["block range extends beyond current head block"]
+
+    def boom(*a):
+        raise u.RpcError({"code": -32602, "message": msg[0]})
+    monkeypatch.setattr(u, "get_logs", boom)
+    monkeypatch.setattr(u, "BACK_CHUNKS", 0)
+    for m, errors, kind in ((msg[0], 0, "rpc_lag"), ("query returned too many results", 1, "rpc_range")):
+        msg[0] = m
+        st = {"markets": {"0x" + "11" * 20: {}}, "fwd": 100, "back": 100, "back_floor": 100}
+        res = {"errors": 0, "fail_kind": {}}
+        assert u.scan(st, 105, 0, res) == []
+        assert st["fwd"] == 100 and res["errors"] == errors and res["fail_kind"] == {kind: 1}, (m, res)

@@ -88,6 +88,7 @@ MARKET_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
 VENUES_TTL = 24 * 3600
 MIN_CHUNK = 125
+CHUNK_UP_OK = 40          # 12-23 paper-judge（P139）：続けて 40 回読めたら幅を倍に戻す（前は一度縮むと最小のまま戻らなかった。bsc_cb06 の P136 と同じ）
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（提供元の遅れで「範囲が先頭を超える」と断られるのを避ける）
 FWD_CHUNKS = 3            # 60 秒で約 60 ブロック進む（1 ブロック 1 秒）。1 回に最大 6,000 ブロックまで追いつく
 BACK_CHUNKS = 4           # 古い側：1 回に 8,000 ブロックずつ
@@ -537,6 +538,12 @@ def scan(state, head, res):
         fail(res, k, where + ":" + str(e)[:120])
         if k == "rpc_range":
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
+            state["chunk_ok"] = 0
+
+    def grow():
+        state["chunk_ok"] = state.get("chunk_ok", 0) + 1
+        if state["chunk_ok"] >= CHUNK_UP_OK:      # 次の回から効く
+            state["chunk"], state["chunk_ok"] = min(LOG_CHUNK, chunk * 2), 0
 
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -564,6 +571,7 @@ def scan(state, head, res):
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
+        grow()
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
     return fresh

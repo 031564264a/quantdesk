@@ -81,7 +81,7 @@ def test_gate_and_manifest():
     assert all(e in man and e in src.split('"""')[1] for e in (*u.EARNERS, u.EVIDENCE_TX))      # まねた相手と証拠は単位の先頭にも書く
     assert u.SRCS == (2,) and u.MORPHO == u.AAVE == u.ZERO and u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 30
     assert {u.WNATIVE, u.USDC} <= set(ai_live.CASH["avalanche"]) and ai_live.NATIVE_CG["avalanche"]
-    assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")       # 載せるのは判定役
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 12-23 paper-judge が契約を確かめて載せた
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

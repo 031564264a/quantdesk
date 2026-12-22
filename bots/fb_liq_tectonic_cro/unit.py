@@ -459,6 +459,10 @@ def scan(state, head, now, res):
         try:
             b, rd, liqs = parse_logs(get_logs(markets, frm, to))
         except Exception as e:  # noqa: BLE001
+            if "beyond current head" in str(e).lower():
+                # 12-23 paper-judge：head を答えた提供元より遅れた提供元にログを聞いただけ。fwd は進めないので、次の回に同じ所から読む。失敗に数えない
+                res["fail_kind"]["rpc_lag"] = res["fail_kind"].get("rpc_lag", 0) + 1
+                break
             fail(res, rpc_kind(e), "logs_fwd:" + str(e)[:120])
             break
         known.update(b)

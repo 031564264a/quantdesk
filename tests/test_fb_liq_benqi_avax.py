@@ -78,7 +78,7 @@ def test_gate_and_manifest():
     assert {p.split(" ")[1] for p in ai_live.static_check(bad, cfg["entry"])} == {"executeOperation", "uniswapV3SwapCallback"}
     assert SOL.count("revert BadCallback()") == 2
     assert {u.WAVAX, u.USDC, u.USDT} <= set(ai_live.CASH["avalanche"]) and ai_live.NATIVE_CG["avalanche"]
-    assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")
+    assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 12-23 paper-judge が契約を確かめて載せた
     assert "import quantdesk" not in SRC and "from bots" not in SRC and "from quantdesk" not in SRC
 
 
