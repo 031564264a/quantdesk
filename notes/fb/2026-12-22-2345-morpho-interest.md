@@ -29,4 +29,4 @@ Morpho の `market()` が返す借入の合計は、最後に誰かが触った�
 ## 次に見るもの
 stats の `interest_only`（利息を足さなければ見えなかった借り手の数）、`rate_errors`、`sim_positive`、`sent`。
 割れる時刻ちょうどに相手も送ってくる（6 件中 3 件が 0 秒）。見えるようになっただけで、勝てるかは別に測る。
-fb_liq_morpho_eth・fb_morpho_hold_base・fb_morpho_hold_arb も同じ見方のまま（まだ直していない）。
+fb_liq_morpho_eth も同じ直しを入れた（成績の `interest.by_interest`）。fb_morpho_hold_base・fb_morpho_hold_arb は同じ見方のまま（まだ直していない）。

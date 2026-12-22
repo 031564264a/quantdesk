@@ -38,3 +38,7 @@
 
 ## 次の回の最初に見るもの
 fb_liq_morpho_kaia の errors・watching（5 のはず）・scan.fwd。続けて rpc_denied なら、公開ノードの口が paper レーンに無い。
+
+## 23:48 の追記
+- サーバーの paper で動いた（23:45 の成績表：6 回・エラー 0・見張り 5 人）。中継の paper レーンで読めることは確認。state override の試算は、割れた借り手が居ないのでまだ通していない。
+- next_cross_sec は担保の値段が動かない前提。stKAIA は少しずつ値上がりするので、遠い先の予想は実際より早く出る（builder の指摘。数時間以内の予想には影響が小さい）。

@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "scout",
  "asked": "Silo v1 の清算（担保を全部受け取る形。arbitrum 0xb2d7f6c2… で返済 116.66 に対し手元に +51.56 USDC.e）が全部の silo で何件・誰が・いくらかを数える",
- "answered_at": "2026-12-22 23:33:47 JST",
+ "answered_at": "2026-12-22 23:48:52 JST",
  "lane": "research",
  "calls": [
   {
@@ -18,7 +18,7 @@
     }
    ],
    "result": [],
-   "ms": 29.3
+   "ms": 27413.6
   },
   {
    "method": "eth_getLogs",
@@ -32,7 +32,7 @@
     }
    ],
    "result": [],
-   "ms": 87.7
+   "ms": 57.3
   },
   {
    "method": "eth_getLogs",
@@ -45,7 +45,11 @@
      "toBlock": "0x193f36e"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 11101.8
   },
   {
    "method": "eth_getLogs",
@@ -58,8 +62,11 @@
      "toBlock": "0x193f756"
     }
    ],
-   "result": [],
-   "ms": 87.5
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 17262.3
   },
   {
    "method": "eth_getLogs",
@@ -73,10 +80,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26474627 is older than that; use an API key for older blocks"
    },
-   "ms": 16271.1
+   "ms": 19737.3
   },
   {
    "method": "eth_getLogs",
@@ -89,7 +96,8 @@
      "toBlock": "0x193ff26"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "result": [],
+   "ms": 27388.5
   },
   {
    "method": "eth_getLogs",
@@ -102,7 +110,11 @@
      "toBlock": "0x194030e"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26476427 is older than that; use an API key for older blocks"
+   },
+   "ms": 12438.2
   },
   {
    "method": "eth_getLogs",
@@ -116,10 +128,10 @@
     }
    ],
    "error": {
-    "code": -32002,
-    "message": "keyless requests are served for the most recent 10000 blocks only; block 26477727 is older than that; use an API key for older blocks"
+    "code": -32005,
+    "message": "no capacity for lane research"
    },
-   "ms": 25552.2
+   "ms": 29888.2
   },
   {
    "method": "eth_getLogs",
@@ -132,7 +144,11 @@
      "toBlock": "0x1940ade"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26478327 is older than that; use an API key for older blocks"
+   },
+   "ms": 10907.1
   },
   {
    "method": "eth_getLogs",
@@ -145,8 +161,11 @@
      "toBlock": "0x1940ec6"
     }
    ],
-   "result": [],
-   "ms": 29645.9
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 26749.8
   },
   {
    "method": "eth_getLogs",
@@ -159,7 +178,11 @@
      "toBlock": "0x19412ae"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 18507.6
   },
   {
    "method": "eth_getLogs",
@@ -198,11 +221,7 @@
      "toBlock": "0x1941e66"
     }
    ],
-   "error": {
-    "code": -32602,
-    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
-   },
-   "ms": 24569.2
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -215,7 +234,11 @@
      "toBlock": "0x194224e"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 29803.6
   },
   {
    "method": "eth_getLogs",
@@ -228,7 +251,11 @@
      "toBlock": "0x1942636"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 10800.2
   },
   {
    "method": "eth_getLogs",
@@ -241,7 +268,11 @@
      "toBlock": "0x1942a1e"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 20863.8
   },
   {
    "method": "eth_getLogs",
@@ -258,7 +289,7 @@
     "code": -32005,
     "message": "no capacity for lane research"
    },
-   "ms": 10066.8
+   "ms": 19025.2
   },
   {
    "method": "eth_getLogs",
@@ -271,11 +302,8 @@
      "toBlock": "0x19431ee"
     }
    ],
-   "error": {
-    "code": -32602,
-    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
-   },
-   "ms": 10172.1
+   "result": [],
+   "ms": 92.8
   },
   {
    "method": "eth_getLogs",
@@ -288,7 +316,11 @@
      "toBlock": "0x19435d6"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 19919.5
   },
   {
    "method": "eth_getLogs",
@@ -301,11 +333,8 @@
      "toBlock": "0x19439be"
     }
    ],
-   "error": {
-    "code": -32602,
-    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
-   },
-   "ms": 10390.3
+   "result": [],
+   "ms": 28631.5
   },
   {
    "method": "eth_getLogs",
@@ -318,8 +347,11 @@
      "toBlock": "0x1943da6"
     }
    ],
-   "result": [],
-   "ms": 27932.4
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 14519.7
   },
   {
    "method": "eth_getLogs",
@@ -333,10 +365,10 @@
     }
    ],
    "error": {
-    "code": -32602,
-    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+    "code": -32005,
+    "message": "no capacity for lane research"
    },
-   "ms": 10383.1
+   "ms": 22553.9
   },
   {
    "method": "eth_getLogs",
@@ -349,7 +381,7 @@
      "toBlock": "0x1944576"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -362,7 +394,7 @@
      "toBlock": "0x194495e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -375,7 +407,7 @@
      "toBlock": "0x1944d46"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -388,7 +420,11 @@
      "toBlock": "0x194512e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 11948.4
   },
   {
    "method": "eth_getLogs",
@@ -401,7 +437,7 @@
      "toBlock": "0x1945516"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -414,7 +450,11 @@
      "toBlock": "0x19458fe"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 22518.7
   },
   {
    "method": "eth_getLogs",
@@ -427,7 +467,7 @@
      "toBlock": "0x1945ce6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -440,7 +480,7 @@
      "toBlock": "0x19460ce"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -453,7 +493,11 @@
      "toBlock": "0x19464b6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10280.2
   },
   {
    "method": "eth_getLogs",
@@ -466,7 +510,7 @@
      "toBlock": "0x194689e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -479,7 +523,7 @@
      "toBlock": "0x1946c86"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -492,7 +536,11 @@
      "toBlock": "0x194706e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 18086.0
   },
   {
    "method": "eth_getLogs",
@@ -505,7 +553,11 @@
      "toBlock": "0x1947456"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 28229.5
   },
   {
    "method": "eth_getLogs",
@@ -518,7 +570,7 @@
      "toBlock": "0x194783e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -531,7 +583,8 @@
      "toBlock": "0x1947c26"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 23673.7
   },
   {
    "method": "eth_getLogs",
@@ -544,7 +597,7 @@
      "toBlock": "0x194800e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -557,7 +610,11 @@
      "toBlock": "0x19483f6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 17551.3
   },
   {
    "method": "eth_getLogs",
@@ -570,7 +627,7 @@
      "toBlock": "0x19487de"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -583,7 +640,7 @@
      "toBlock": "0x1948bc6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -596,7 +653,11 @@
      "toBlock": "0x1948fae"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 26060.7
   },
   {
    "method": "eth_getLogs",
@@ -609,7 +670,7 @@
      "toBlock": "0x1949396"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -622,7 +683,7 @@
      "toBlock": "0x194977e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -635,7 +696,11 @@
      "toBlock": "0x1949b66"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 19540.1
   },
   {
    "method": "eth_getLogs",
@@ -648,7 +713,7 @@
      "toBlock": "0x1949f4e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -661,7 +726,11 @@
      "toBlock": "0x194a336"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 11729.8
   },
   {
    "method": "eth_getLogs",
@@ -674,7 +743,11 @@
      "toBlock": "0x194a71e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 24095.4
   },
   {
    "method": "eth_getLogs",
@@ -687,7 +760,7 @@
      "toBlock": "0x194ab06"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -700,7 +773,8 @@
      "toBlock": "0x194aeee"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 24023.5
   },
   {
    "method": "eth_getLogs",
@@ -713,7 +787,7 @@
      "toBlock": "0x194b2d6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -726,7 +800,11 @@
      "toBlock": "0x194b6be"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 11450.0
   },
   {
    "method": "eth_getLogs",
@@ -739,7 +817,11 @@
      "toBlock": "0x194baa6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 19525.3
   },
   {
    "method": "eth_getLogs",
@@ -752,7 +834,7 @@
      "toBlock": "0x194be8e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -765,7 +847,11 @@
      "toBlock": "0x194c276"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 11144.7
   },
   {
    "method": "eth_getLogs",
@@ -778,7 +864,11 @@
      "toBlock": "0x194c65e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 12175.8
   },
   {
    "method": "eth_getLogs",
@@ -791,7 +881,11 @@
      "toBlock": "0x194ca46"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 28340.5
   },
   {
    "method": "eth_getLogs",
@@ -804,7 +898,7 @@
      "toBlock": "0x194ce2e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -817,7 +911,7 @@
      "toBlock": "0x194d216"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -830,7 +924,11 @@
      "toBlock": "0x194d5fe"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 13754.3
   },
   {
    "method": "eth_getLogs",
@@ -843,7 +941,11 @@
      "toBlock": "0x194d9e6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 17542.8
   },
   {
    "method": "eth_getLogs",
@@ -856,7 +958,11 @@
      "toBlock": "0x194ddce"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 25471.3
   },
   {
    "method": "eth_getLogs",
@@ -869,7 +975,11 @@
      "toBlock": "0x194e1b6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 23689.9
   },
   {
    "method": "eth_getLogs",
@@ -882,7 +992,11 @@
      "toBlock": "0x194e59e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 13207.8
   },
   {
    "method": "eth_getLogs",
@@ -895,7 +1009,7 @@
      "toBlock": "0x194e986"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -908,7 +1022,11 @@
      "toBlock": "0x194ed6e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 20891.3
   },
   {
    "method": "eth_getLogs",
@@ -921,7 +1039,11 @@
      "toBlock": "0x194f156"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 11080.5
   },
   {
    "method": "eth_getLogs",
@@ -934,7 +1056,7 @@
      "toBlock": "0x194f53e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -947,7 +1069,7 @@
      "toBlock": "0x194f926"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -960,7 +1082,7 @@
      "toBlock": "0x194fd0e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -973,7 +1095,7 @@
      "toBlock": "0x19500f6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -986,7 +1108,8 @@
      "toBlock": "0x19504de"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 111.1
   },
   {
    "method": "eth_getLogs",
@@ -999,7 +1122,11 @@
      "toBlock": "0x19508c6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10711.1
   },
   {
    "method": "eth_getLogs",
@@ -1012,7 +1139,7 @@
      "toBlock": "0x1950cae"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1025,7 +1152,7 @@
      "toBlock": "0x1951096"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1038,7 +1165,11 @@
      "toBlock": "0x195147e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26547127 is older than that; use an API key for older blocks"
+   },
+   "ms": 29356.9
   },
   {
    "method": "eth_getLogs",
@@ -1051,7 +1182,11 @@
      "toBlock": "0x1951866"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10119.9
   },
   {
    "method": "eth_getLogs",
@@ -1064,7 +1199,11 @@
      "toBlock": "0x1951c4e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26548327 is older than that; use an API key for older blocks"
+   },
+   "ms": 10389.5
   },
   {
    "method": "eth_getLogs",
@@ -1077,7 +1216,11 @@
      "toBlock": "0x1952036"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26549527 is older than that; use an API key for older blocks"
+   },
+   "ms": 18422.4
   },
   {
    "method": "eth_getLogs",
@@ -1090,7 +1233,7 @@
      "toBlock": "0x195241e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1103,7 +1246,8 @@
      "toBlock": "0x1952806"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 28966.6
   },
   {
    "method": "eth_getLogs",
@@ -1116,7 +1260,11 @@
      "toBlock": "0x1952bee"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26552727 is older than that; use an API key for older blocks"
+   },
+   "ms": 23233.2
   },
   {
    "method": "eth_getLogs",
@@ -1129,7 +1277,11 @@
      "toBlock": "0x1952fd6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26553327 is older than that; use an API key for older blocks"
+   },
+   "ms": 10591.4
   },
   {
    "method": "eth_getLogs",
@@ -1142,7 +1294,7 @@
      "toBlock": "0x19533be"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1155,7 +1307,11 @@
      "toBlock": "0x19537a6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 20411.2
   },
   {
    "method": "eth_getLogs",
@@ -1168,7 +1324,7 @@
      "toBlock": "0x1953b8e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1181,7 +1337,11 @@
      "toBlock": "0x1953f76"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 19756.8
   },
   {
    "method": "eth_getLogs",
@@ -1194,7 +1354,7 @@
      "toBlock": "0x195435e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1207,7 +1367,11 @@
      "toBlock": "0x1954746"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 12230.2
   },
   {
    "method": "eth_getLogs",
@@ -1220,7 +1384,7 @@
      "toBlock": "0x1954b2e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1233,7 +1397,7 @@
      "toBlock": "0x1954f16"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1246,7 +1410,7 @@
      "toBlock": "0x19552fe"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1259,7 +1423,11 @@
      "toBlock": "0x19556e6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 11180.0
   },
   {
    "method": "eth_getLogs",
@@ -1272,7 +1440,8 @@
      "toBlock": "0x1955ace"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 24478.3
   },
   {
    "method": "eth_getLogs",
@@ -1285,7 +1454,8 @@
      "toBlock": "0x1955eb6"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 19080.9
   },
   {
    "method": "eth_getLogs",
@@ -1298,7 +1468,11 @@
      "toBlock": "0x195629e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10558.2
   },
   {
    "method": "eth_getLogs",
@@ -1311,7 +1485,7 @@
      "toBlock": "0x1956686"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1324,7 +1498,8 @@
      "toBlock": "0x1956a6e"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 97.5
   },
   {
    "method": "eth_getLogs",
@@ -1337,7 +1512,7 @@
      "toBlock": "0x1956e56"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1350,7 +1525,7 @@
      "toBlock": "0x195723e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1363,7 +1538,7 @@
      "toBlock": "0x1957626"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1376,7 +1551,7 @@
      "toBlock": "0x1957a0e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1389,7 +1564,7 @@
      "toBlock": "0x1957df6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1402,7 +1577,8 @@
      "toBlock": "0x19581de"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 23918.9
   },
   {
    "method": "eth_getLogs",
@@ -1415,7 +1591,7 @@
      "toBlock": "0x19585c6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1428,7 +1604,7 @@
      "toBlock": "0x19589ae"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1441,7 +1617,11 @@
      "toBlock": "0x1958d96"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 26698.7
   },
   {
    "method": "eth_getLogs",
@@ -1454,7 +1634,11 @@
      "toBlock": "0x195917e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 17661.6
   },
   {
    "method": "eth_getLogs",
@@ -1467,7 +1651,11 @@
      "toBlock": "0x1959566"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 19882.7
   },
   {
    "method": "eth_getLogs",
@@ -1480,7 +1668,7 @@
      "toBlock": "0x195994e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1493,7 +1681,7 @@
      "toBlock": "0x1959d36"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1506,7 +1694,7 @@
      "toBlock": "0x195a11e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1519,7 +1707,11 @@
      "toBlock": "0x195a506"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10062.0
   },
   {
    "method": "eth_getLogs",
@@ -1532,7 +1724,11 @@
      "toBlock": "0x195a8ee"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10081.9
   },
   {
    "method": "eth_getLogs",
@@ -1545,7 +1741,11 @@
      "toBlock": "0x195acd6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 10184.6
   },
   {
    "method": "eth_getLogs",
@@ -1558,7 +1758,11 @@
      "toBlock": "0x195b0be"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10045.1
   },
   {
    "method": "eth_getLogs",
@@ -1571,7 +1775,7 @@
      "toBlock": "0x195b4a6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1584,7 +1788,11 @@
      "toBlock": "0x195b88e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26588427 is older than that; use an API key for older blocks"
+   },
+   "ms": 13812.7
   },
   {
    "method": "eth_getLogs",
@@ -1597,7 +1805,7 @@
      "toBlock": "0x195bc76"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1610,7 +1818,7 @@
      "toBlock": "0x195c05e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1623,7 +1831,11 @@
      "toBlock": "0x195c446"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 23702.6
   },
   {
    "method": "eth_getLogs",
@@ -1636,7 +1848,7 @@
      "toBlock": "0x195c82e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1649,7 +1861,7 @@
      "toBlock": "0x195cc16"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1662,7 +1874,7 @@
      "toBlock": "0x195cffe"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1675,7 +1887,7 @@
      "toBlock": "0x195d3e6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1688,7 +1900,7 @@
      "toBlock": "0x195d7ce"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1701,7 +1913,7 @@
      "toBlock": "0x195dbb6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1714,7 +1926,7 @@
      "toBlock": "0x195df9e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1727,7 +1939,11 @@
      "toBlock": "0x195e386"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 11658.1
   },
   {
    "method": "eth_getLogs",
@@ -1740,7 +1956,7 @@
      "toBlock": "0x195e76e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1753,7 +1969,11 @@
      "toBlock": "0x195eb56"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10146.9
   },
   {
    "method": "eth_getLogs",
@@ -1766,7 +1986,7 @@
      "toBlock": "0x195ef3e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1779,7 +1999,11 @@
      "toBlock": "0x195f326"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 21654.0
   },
   {
    "method": "eth_getLogs",
@@ -1792,7 +2016,11 @@
      "toBlock": "0x195f70e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 20913.2
   },
   {
    "method": "eth_getLogs",
@@ -1805,7 +2033,11 @@
      "toBlock": "0x195faf6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 14686.0
   },
   {
    "method": "eth_getLogs",
@@ -1818,7 +2050,11 @@
      "toBlock": "0x195fede"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 10213.6
   },
   {
    "method": "eth_getLogs",
@@ -1831,7 +2067,11 @@
      "toBlock": "0x19602c6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 13659.8
   },
   {
    "method": "eth_getLogs",
@@ -1844,7 +2084,11 @@
      "toBlock": "0x19606ae"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 10199.1
   },
   {
    "method": "eth_getLogs",
@@ -1857,7 +2101,7 @@
      "toBlock": "0x1960a96"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1870,7 +2114,11 @@
      "toBlock": "0x1960e7e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10112.6
   },
   {
    "method": "eth_getLogs",
@@ -1883,7 +2131,7 @@
      "toBlock": "0x1961266"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1896,7 +2144,11 @@
      "toBlock": "0x196164e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 27670.1
   },
   {
    "method": "eth_getLogs",
@@ -1909,7 +2161,7 @@
      "toBlock": "0x1961a36"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1922,7 +2174,11 @@
      "toBlock": "0x1961e1e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26614327 is older than that; use an API key for older blocks"
+   },
+   "ms": 10057.7
   },
   {
    "method": "eth_getLogs",
@@ -1935,7 +2191,7 @@
      "toBlock": "0x1962206"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1948,7 +2204,7 @@
      "toBlock": "0x19625ee"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -1961,7 +2217,11 @@
      "toBlock": "0x19629d6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26617327 is older than that; use an API key for older blocks"
+   },
+   "ms": 10127.3
   },
   {
    "method": "eth_getLogs",
@@ -1974,7 +2234,11 @@
      "toBlock": "0x1962dbe"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26618327 is older than that; use an API key for older blocks"
+   },
+   "ms": 10069.2
   },
   {
    "method": "eth_getLogs",
@@ -1987,7 +2251,7 @@
      "toBlock": "0x19631a6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2000,7 +2264,7 @@
      "toBlock": "0x196358e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2013,7 +2277,7 @@
      "toBlock": "0x1963976"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2026,7 +2290,7 @@
      "toBlock": "0x1963d5e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2039,7 +2303,7 @@
      "toBlock": "0x1964146"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2052,7 +2316,7 @@
      "toBlock": "0x196452e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2065,7 +2329,11 @@
      "toBlock": "0x1964916"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 17153.8
   },
   {
    "method": "eth_getLogs",
@@ -2078,7 +2346,7 @@
      "toBlock": "0x1964cfe"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2091,7 +2359,11 @@
      "toBlock": "0x19650e6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 16484.8
   },
   {
    "method": "eth_getLogs",
@@ -2104,7 +2376,11 @@
      "toBlock": "0x19654ce"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 27511.8
   },
   {
    "method": "eth_getLogs",
@@ -2117,7 +2393,11 @@
      "toBlock": "0x19658b6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 10301.3
   },
   {
    "method": "eth_getLogs",
@@ -2130,7 +2410,7 @@
      "toBlock": "0x1965c9e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2143,7 +2423,11 @@
      "toBlock": "0x1966086"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 17173.6
   },
   {
    "method": "eth_getLogs",
@@ -2156,7 +2440,7 @@
      "toBlock": "0x196646e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2169,7 +2453,11 @@
      "toBlock": "0x1966856"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 22510.0
   },
   {
    "method": "eth_getLogs",
@@ -2182,7 +2470,11 @@
      "toBlock": "0x1966c3e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 10685.2
   },
   {
    "method": "eth_getLogs",
@@ -2195,7 +2487,7 @@
      "toBlock": "0x1967026"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2208,7 +2500,7 @@
      "toBlock": "0x196740e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2221,7 +2513,11 @@
      "toBlock": "0x19677f6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 23126.7
   },
   {
    "method": "eth_getLogs",
@@ -2234,7 +2530,7 @@
      "toBlock": "0x1967bde"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2247,7 +2543,8 @@
      "toBlock": "0x1967fc6"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 21317.5
   },
   {
    "method": "eth_getLogs",
@@ -2260,7 +2557,11 @@
      "toBlock": "0x19683ae"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 17053.5
   },
   {
    "method": "eth_getLogs",
@@ -2273,7 +2574,11 @@
      "toBlock": "0x1968796"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 21765.0
   },
   {
    "method": "eth_getLogs",
@@ -2286,7 +2591,7 @@
      "toBlock": "0x1968b7e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2299,7 +2604,7 @@
      "toBlock": "0x1968f66"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2312,7 +2617,11 @@
      "toBlock": "0x196934e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 17741.8
   },
   {
    "method": "eth_getLogs",
@@ -2325,7 +2634,11 @@
      "toBlock": "0x1969736"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 18060.5
   },
   {
    "method": "eth_getLogs",
@@ -2338,7 +2651,7 @@
      "toBlock": "0x1969b1e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2351,7 +2664,8 @@
      "toBlock": "0x1969f06"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 188.4
   },
   {
    "method": "eth_getLogs",
@@ -2364,7 +2678,11 @@
      "toBlock": "0x196a2ee"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26648627 is older than that; use an API key for older blocks"
+   },
+   "ms": 17559.4
   },
   {
    "method": "eth_getLogs",
@@ -2377,7 +2695,8 @@
      "toBlock": "0x196a6d6"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 14118.6
   },
   {
    "method": "eth_getLogs",
@@ -2390,7 +2709,7 @@
      "toBlock": "0x196aabe"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2403,7 +2722,8 @@
      "toBlock": "0x196aea6"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 24724.4
   },
   {
    "method": "eth_getLogs",
@@ -2416,7 +2736,11 @@
      "toBlock": "0x196b28e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 26398.6
   },
   {
    "method": "eth_getLogs",
@@ -2429,7 +2753,11 @@
      "toBlock": "0x196b676"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 16784.8
   },
   {
    "method": "eth_getLogs",
@@ -2442,7 +2770,11 @@
      "toBlock": "0x196ba5e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26654327 is older than that; use an API key for older blocks"
+   },
+   "ms": 10859.5
   },
   {
    "method": "eth_getLogs",
@@ -2455,7 +2787,11 @@
      "toBlock": "0x196be46"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26655427 is older than that; use an API key for older blocks"
+   },
+   "ms": 12388.2
   },
   {
    "method": "eth_getLogs",
@@ -2468,7 +2804,11 @@
      "toBlock": "0x196c22e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 24251.0
   },
   {
    "method": "eth_getLogs",
@@ -2481,7 +2821,7 @@
      "toBlock": "0x196c616"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2494,7 +2834,11 @@
      "toBlock": "0x196c9fe"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 26658627 is older than that; use an API key for older blocks"
+   },
+   "ms": 16094.2
   },
   {
    "method": "eth_getLogs",
@@ -2507,7 +2851,11 @@
      "toBlock": "0x196cde6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 10577.3
   },
   {
    "method": "eth_getLogs",
@@ -2520,7 +2868,11 @@
      "toBlock": "0x196d1ce"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 22466.4
   },
   {
    "method": "eth_getLogs",
@@ -2533,7 +2885,7 @@
      "toBlock": "0x196d5b6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2546,7 +2898,7 @@
      "toBlock": "0x196d99e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2559,7 +2911,7 @@
      "toBlock": "0x196dd86"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2572,7 +2924,11 @@
      "toBlock": "0x196e16e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 10408.6
   },
   {
    "method": "eth_getLogs",
@@ -2585,7 +2941,7 @@
      "toBlock": "0x196e556"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2598,7 +2954,7 @@
      "toBlock": "0x196e93e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2611,7 +2967,7 @@
      "toBlock": "0x196ed26"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2624,7 +2980,11 @@
      "toBlock": "0x196f10e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10457.9
   },
   {
    "method": "eth_getLogs",
@@ -2637,7 +2997,7 @@
      "toBlock": "0x196f4f6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2650,7 +3010,7 @@
      "toBlock": "0x196f8de"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2663,7 +3023,11 @@
      "toBlock": "0x196fcc6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 23682.4
   },
   {
    "method": "eth_getLogs",
@@ -2676,7 +3040,11 @@
      "toBlock": "0x19700ae"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 18703.3
   },
   {
    "method": "eth_getLogs",
@@ -2689,7 +3057,7 @@
      "toBlock": "0x1970496"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2702,7 +3070,7 @@
      "toBlock": "0x197087e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2715,7 +3083,7 @@
      "toBlock": "0x1970c66"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2728,7 +3096,7 @@
      "toBlock": "0x197104e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2741,7 +3109,7 @@
      "toBlock": "0x1971436"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2754,7 +3122,11 @@
      "toBlock": "0x197181e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10088.6
   },
   {
    "method": "eth_getLogs",
@@ -2767,7 +3139,11 @@
      "toBlock": "0x1971c06"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/eth/host"
+   },
+   "ms": 10135.5
   },
   {
    "method": "eth_getLogs",
@@ -2780,7 +3156,7 @@
      "toBlock": "0x1971fee"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2793,7 +3169,7 @@
      "toBlock": "0x19723d6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -2806,7 +3182,8 @@
      "toBlock": "0x19727be"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 24673.3
   },
   {
    "method": "eth_getLogs",
@@ -2819,7 +3196,8 @@
      "toBlock": "0x1972ba6"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 28692.3
   },
   {
    "method": "eth_getLogs",
@@ -2832,7 +3210,8 @@
      "toBlock": "0x1972f8e"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 27171.6
   },
   {
    "method": "eth_getLogs",
@@ -2845,8 +3224,8 @@
      "toBlock": "0x1973376"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 24409.9
   }
- ],
- "incomplete": 193
+ ]
 }

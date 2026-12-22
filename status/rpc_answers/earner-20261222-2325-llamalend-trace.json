@@ -1,0 +1,812 @@
+{
+ "id": "earner-20261222-2325-llamalend-trace",
+ "chain": "ethereum",
+ "by": "earner",
+ "asked": "LlamaLend・crvUSD の清算（0x279ad3c7… など）で、ほどいた ETH の行き先と作り手への支払いを確かめる。30 日の清算の回数・額・取り手も数える",
+ "answered_at": "2026-12-22 23:46:12 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x170a184baf32c3196cdc986885ad8d531a67be4c1a90165716ebdafca557ea60",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "error": {
+    "code": -32053,
+    "message": "API key is not allowed to access method"
+   },
+   "ms": 1037.8
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x279ad3c7b98436e469111e757a447580cca302493762f7571d96bc7fdc74cd6a",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "error": {
+    "code": -32053,
+    "message": "API key is not allowed to access method"
+   },
+   "ms": 9220.2
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xa64d97e20cd108746bff15da1d7b3ef14cdd752fe857173f0d7ccb1f39007987",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "error": {
+    "code": -32053,
+    "message": "API key is not allowed to access method"
+   },
+   "ms": 1037.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1970cb1",
+     "toBlock": "0x19733c0"
+    }
+   ],
+   "result": [
+    {
+     "address": "0xeda215b7666936ded834f76f3fbc6f323295110a",
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0",
+      "0x000000000000000000000000ccabc3a21f63bbfd4a6dc5a2595feb592adfdef5",
+      "0x0000000000000000000000007c1ef124ea6b78fb6e0b82df2f32fdd2208f8636"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000025d04012a89d263e0000000000000000000000000000000000000000000000000bca838e2f6b6c18000000000000000000000000000000000000000000000000111bb267cb7b4968",
+     "blockNumber": "0x1970fd6",
+     "transactionHash": "0x39cb66b98625580586cdf9fe1ad3d15049dd62fa3e952969021987a59fea8337",
+     "transactionIndex": "0x6c",
+     "blockHash": "0xe828644cd37ac3aa702c7d4425deb33ccceb4f6b9a118cdcb58d19c83af467ed",
+     "blockTimestamp": "0x6b28d253",
+     "logIndex": "0x186",
+     "removed": false
+    }
+   ],
+   "chunks": 4,
+   "chunk_blocks": 4000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x196e5a1",
+     "toBlock": "0x1970cb0"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x196f929"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x196be91",
+     "toBlock": "0x196e5a0"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x196be91"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1969781",
+     "toBlock": "0x196be90"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x196ab09"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1967071",
+     "toBlock": "0x1969780"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1967071"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1964961",
+     "toBlock": "0x1967070"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1964961"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1962251",
+     "toBlock": "0x1964960"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1962251"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x195fb41",
+     "toBlock": "0x1962250"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x195fb41"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x195d431",
+     "toBlock": "0x195fb40"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x195d431"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x195ad21",
+     "toBlock": "0x195d430"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x195ad21"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1958611",
+     "toBlock": "0x195ad20"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1958611"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1955f01",
+     "toBlock": "0x1958610"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1955f01"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x19537f1",
+     "toBlock": "0x1955f00"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x19537f1"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x19510e1",
+     "toBlock": "0x19537f0"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x19510e1"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x194e9d1",
+     "toBlock": "0x19510e0"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x194e9d1"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x194c2c1",
+     "toBlock": "0x194e9d0"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x194c2c1"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1949bb1",
+     "toBlock": "0x194c2c0"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1949bb1"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x19474a1",
+     "toBlock": "0x1949bb0"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x19474a1"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1944d91",
+     "toBlock": "0x19474a0"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1944d91"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x1942681",
+     "toBlock": "0x1944d90"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1942681"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x193ff71",
+     "toBlock": "0x1942680"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x193ff71"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xeda215b7666936ded834f76f3fbc6f323295110a",
+      "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+      "0x100daa78fc509db39ef7d04de0c1abd299f4c6ce",
+      "0xa920de414ea4ab66b97da1bfe9e6eca7d4219635",
+      "0xcad85b7fe52b1939dceebee9bcf0b2a5aa0ce617",
+      "0x5756a035f276a8095a922931f224f4ed06149608"
+     ],
+     "topics": [
+      "0x642dd4d37ddd32036b9797cec464c0045dd2118c549066ae6b0f88e32240c2d0"
+     ],
+     "fromBlock": "0x193d861",
+     "toBlock": "0x193ff70"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x193d861"
+  }
+ ],
+ "txs": [
+  {
+   "tx": "0x170a184baf32c3196cdc986885ad8d531a67be4c1a90165716ebdafca557ea60",
+   "block": 26632151,
+   "status": 1,
+   "from": "0xdb6c952322881ecda12e228eb66ea0f15b00635e",
+   "to": "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67",
+   "selector": "0xbcbaf487",
+   "value_wei": "0",
+   "gas_used": 822592,
+   "gas_cost_wei": "103700907749760",
+   "n_logs": 8,
+   "erc20_net": {
+    "0xe0438eb3703bf871e31ce639bd351109c88666ea": {
+     "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": "-70089277369301804"
+    },
+    "0x4e59541306910ad6dc1dac0ac9dfb29bd9f15c67": {
+     "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": "67569057652035162"
+    },
+    "0xdb6c952322881ecda12e228eb66ea0f15b00635e": {
+     "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": "2520219717266642"
+    }
+   },
+   "wrap_net": {}
+  },
+  {
+   "tx": "0x279ad3c7b98436e469111e757a447580cca302493762f7571d96bc7fdc74cd6a",
+   "block": 26659111,
+   "status": 1,
+   "from": "0x5aca530c36b8f4605786c485796e80a66ef42830",
+   "to": "0x54579aec48060bfb66646fa5182b0c69bc83f38d",
+   "selector": "0x9eb723c7",
+   "value_wei": "0",
+   "gas_used": 4161101,
+   "gas_cost_wei": "597646640576545",
+   "n_logs": 137,
+   "erc20_net": {
+    "0x000000000004444c5dc75cb358380d2e3de08a90": {
+     "0x6b175474e89094c44da98b954eedeac495271d0f": "8150161252139865970",
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "-8156756"
+    },
+    "0x54579aec48060bfb66646fa5182b0c69bc83f38d": {
+     "0x6b175474e89094c44da98b954eedeac495271d0f": "164368681443",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "6556474027907176444",
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "19",
+     "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": "13274838996714567"
+    },
+    "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14": {
+     "0xd533a949740bb3306d119cc777fa900ba034cd52": "33539766492363075357879",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "-1865764398042551851",
+     "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": "-1633632510148538010553"
+    },
+    "0x3da1313ae46132a397d90d95b1424a9a7e3e0fce": {
+     "0xd533a949740bb3306d119cc777fa900ba034cd52": "308412113481758343168",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "-27062029010481428"
+    },
+    "0xe0554a476a092703abdb3ef35c80e0d76d32939f": {
+     "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "-1127377395",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "749314093288643151"
+    },
+    "0xf6e72db5454dd049d0788e411b06cfaf16853042": {
+     "0x6b175474e89094c44da98b954eedeac495271d0f": "281025304000000000000"
+    },
+    "0x37305b1cd40574e4c5ce33f8e8306be057fd7341": {
+     "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "-281025304"
+    },
+    "0x11b815efb8f581194ae79006d24e0d814b7697f6": {
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "-8287619150",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "5505317459678051679"
+    },
+    "0xc7bbec68d12a0d1830360f8ec58fa599ba1b0e9b": {
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "-56328872",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "37408935985112522"
+    },
+    "0x60594a405d53811d3bc4766596efd80fd545a270": {
+     "0x6b175474e89094c44da98b954eedeac495271d0f": "-289175465416508547413",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "192203220943827425"
+    },
+    "0xba9abfdfb7c28e232d853d85c619e4248971aa31": {
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "-718039683",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "477028391279454247"
+    },
+    "0x1445f32d1a74872ba41f3d8cf4022e9996120b31": {
+     "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "-101012450",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "67140699140881440"
+    },
+    "0x56534741cd8b152df6d48adf7ac51f75169a83b2": {
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "-208053829",
+     "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": "452788"
+    },
+    "0x941ddc62f8699f448e86c798e62520550616503d": {
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "-534226133",
+     "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": "1162351"
+    },
+    "0x390f3595bca2df7d23783dfd126427cceb997bf4": {
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "18371981996",
+     "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": "-18407598397776824476677"
+    },
+    "0x4650ff4fe74407859219c8eb9ce5cffc91c7988d": {
+     "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": "-1615139",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "493030187792263917"
+    },
+    "0xd661623947ef2ead12d577b47021c167d163b0c5": {
+     "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "-2704875618",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "1798457090848584898"
+    },
+    "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640": {
+     "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "-4338122398",
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "2884502751740026087"
+    },
+    "0x00000000000014aa86c5d3c41765bb24e11bd701": {
+     "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "8552413165",
+     "0xdac17f958d2ee523a2206206994597c13d831ec7": "-8559557592"
+    },
+    "0xafca625321df8d6a068bdd8f1585d489d2acf11b": {
+     "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": "-21669958469530779440410",
+     "0xd533a949740bb3306d119cc777fa900ba034cd52": "-226375235431842370018792"
+    },
+    "0xeda215b7666936ded834f76f3fbc6f323295110a": {
+     "0xf939e0a03fb07f59a73314e73794be0e57ac1b4e": "41711176102617145213073"
+    },
+    "0xbeb0009aca35087ce7ccf11637e24dd1aad3bf2a": {
+     "0xd533a949740bb3306d119cc777fa900ba034cd52": "1"
+    },
+    "0xbee3211ab312a8d065c4fef0247448e17a8da000": {
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "-7260415371542344644",
+     "0xd533a949740bb3306d119cc777fa900ba034cd52": "82765207771184388684599"
+    },
+    "0x51c72848c68a965f66fa7a88855f9f7784502a7f": {
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "-3760690446129041471",
+     "0xd533a949740bb3306d119cc777fa900ba034cd52": "42937434563207505304788"
+    },
+    "0x67336cec42645f55059eff241cb02ea5cc52ff86": {
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "-5846953047913252224",
+     "0xd533a949740bb3306d119cc777fa900ba034cd52": "66824414491605642328357"
+    },
+    "0x76e8d5c2fcb95dcd8e72e86022be76eab02c2160": {
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "8434033649808"
+    }
+   },
+   "wrap_net": {
+    "0x4ebdf703948ddcea3b11f675b4d1fba9d2414a14": {
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "1865764398042551851"
+    },
+    "0x54579aec48060bfb66646fa5182b0c69bc83f38d": {
+     "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "-6556474027907176444"
+    }
+   }
+  },
+  {
+   "tx": "0xa64d97e20cd108746bff15da1d7b3ef14cdd752fe857173f0d7ccb1f39007987",
+   "block": 26665612,
+   "status": 1,
+   "from": "0xe0f3be2fefb39da24042e6cb03b0920f792a5951",
+   "to": "0xdd585922d49313112fc4b022ab9d93a8b3feae7a",
+   "selector": "0x19615bc7",
+   "value_wei": "0",
+   "gas_used": 977361,
+   "gas_cost_wei": "142652085241512",
+   "n_logs": 10,
+   "erc20_net": {
+    "0x0000000000000000000000000000000000000000": {
+     "0xf2c15791187036bb6d3b316a532dcb42382cc2e3": "-7230",
+     "0xcab8360c80f3e79f3b73d6f94c068f04fc3df964": "-58013028801757"
+    },
+    "0x74eb970cb623634168904a92ca4c54d2d25a6e64": {
+     "0xf2c15791187036bb6d3b316a532dcb42382cc2e3": "7230",
+     "0xcab8360c80f3e79f3b73d6f94c068f04fc3df964": "58013028801757",
+     "0xe8ca3647eeea1a4a86332a0a39d6f63cfacbe6d3": "3354287673020"
+    },
+    "0x71912cbe10302b66f14f4d39f6329986798aaa6a": {
+     "0xe8ca3647eeea1a4a86332a0a39d6f63cfacbe6d3": "-3354287673020"
+    }
+   },
+   "wrap_net": {}
+  }
+ ]
+}
