@@ -1,46 +1,33 @@
-2026-12-22 22:25:01
+2026-12-22 22:27:54
 ● qd-fable-builder.timer - run the builder back-to-back (every minute; skips while the previous run holds the lock)
      Loaded: loaded (/etc/systemd/system/qd-fable-builder.timer; enabled; preset: enabled)
-     Active: active (running) since Tue 2026-12-22 19:25:50 UTC; 2h 59min ago
-    Trigger: n/a
+     Active: active (waiting) since Tue 2026-12-22 19:25:50 UTC; 3h 2min ago
+    Trigger: Tue 2026-12-22 22:28:00 UTC; 5s left
    Triggers: ● qd-fable-builder.service
 
 Dec 22 19:25:50 ip-172-31-22-67 systemd[1]: Started qd-fable-builder.timer - run the builder back-to-back (every minute; skips while the previous run holds the lock).
 
 ● qd-free-builder.timer - run the builder back-to-back (every minute; skips while the previous run holds the lock)
      Loaded: loaded (/etc/systemd/system/qd-free-builder.timer; enabled; preset: enabled)
-     Active: active (running) since Tue 2026-12-22 19:25:50 UTC; 2h 59min ago
-    Trigger: n/a
+     Active: active (waiting) since Tue 2026-12-22 19:25:50 UTC; 3h 2min ago
+    Trigger: Tue 2026-12-22 22:28:00 UTC; 5s left
    Triggers: ● qd-free-builder.service
 
 Dec 22 19:25:50 ip-172-31-22-67 systemd[1]: Started qd-free-builder.timer - run the builder back-to-back (every minute; skips while the previous run holds the lock).
 
-● qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)
+○ qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)
      Loaded: loaded (/etc/systemd/system/qd-free-builder.service; static)
-     Active: activating (start) since Tue 2026-12-22 22:25:00 UTC; 1s ago
+     Active: inactive (dead) since Tue 2026-12-22 22:27:15 UTC; 39s ago
 TriggeredBy: ● qd-free-builder.timer
-   Main PID: 692082 (bash)
-      Tasks: 3 (limit: 8169)
-     Memory: 6.3M (peak: 12.7M)
-        CPU: 203ms
-     CGroup: /system.slice/qd-free-builder.service
-             ├─692082 /bin/bash /home/ubuntu/quantdesk/agents_free/run_builder.sh
-             ├─692090 /bin/bash /home/ubuntu/quantdesk/agents_free/run_builder.sh
-             └─692091 /snap/aws-cli/2312/bin/aws secretsmanager get-secret-value --secret-id quantdesk/rpc --region us-east-1 --query SecretString --output text
+    Process: 697685 ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_free/run_builder.sh (code=exited, status=0/SUCCESS)
+   Main PID: 697685 (code=exited, status=0/SUCCESS)
+        CPU: 2.764s
 
-Dec 22 22:25:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 22 22:27:02 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 22 22:27:15 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
+Dec 22 22:27:15 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
+Dec 22 22:27:15 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.764s CPU time.
 --- journal
-Dec 22 22:15:12 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
-Dec 22 22:15:12 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
-Dec 22 22:15:12 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.625s CPU time.
-Dec 22 22:16:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
-Dec 22 22:16:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
-Dec 22 22:16:11 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
-Dec 22 22:16:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.326s CPU time.
-Dec 22 22:17:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
-Dec 22 22:17:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
-Dec 22 22:17:11 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
-Dec 22 22:17:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.363s CPU time.
 Dec 22 22:18:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
 Dec 22 22:18:13 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
 Dec 22 22:18:13 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
@@ -70,3 +57,14 @@ Dec 22 22:24:14 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated
 Dec 22 22:24:14 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
 Dec 22 22:24:14 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.403s CPU time.
 Dec 22 22:25:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 22 22:25:13 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
+Dec 22 22:25:13 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
+Dec 22 22:25:13 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.410s CPU time, 12.7M memory peak, 0B memory swap peak.
+Dec 22 22:26:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 22 22:26:14 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
+Dec 22 22:26:14 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
+Dec 22 22:26:14 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.729s CPU time.
+Dec 22 22:27:02 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 22 22:27:15 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
+Dec 22 22:27:15 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
+Dec 22 22:27:15 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.764s CPU time.
