@@ -14,6 +14,7 @@
              他の誰かが同じトークンで減っていて、相手の側は増えたもの）
   swap     : 増えたトークンと減ったトークンの両方（値段が要る。u_earner_verify に回す）
   pay      : 減ったトークンだけ
+  （取引に付けた native は "native" という名前の減ったトークンとして数える）
   flat     : ERC20 の出入りが相手の側に無い
   fail     : status 0
 判定（集計の行）:
@@ -122,6 +123,11 @@ def classify_tx(t):
             elif v < 0:
                 others_neg.add(tok.lower())
     net = {k: v for k, v in net.items() if v}
+    # 取引に native を付けて払っているもの（12-22：fantom 0xd72f9af1 は 316 FTM を付けて USDC を買う利用者なのに
+    # 「増えただけ」に見えていた）。bot が印に付ける塵（ガスの 3 倍と 0.0001 の大きいほう以下）は数えない
+    paid = int(t.get("value_wei") or 0)
+    if paid > max(3 * int(t.get("gas_cost_wei") or 0), 10 ** 14):
+        net["native"] = -paid
     pos = [k for k, v in net.items() if v > 0]
     neg = [k for k, v in net.items() if v < 0]
     if pos and not neg:
