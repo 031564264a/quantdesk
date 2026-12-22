@@ -90,6 +90,8 @@ def test_gate_and_manifest():
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidate" and cfg["chains"] == [u.CHAIN]
     assert ai_live.static_check(sol, cfg["entry"]) == []
+    # 12-23 06:00 判定役（作った役とは別）が契約を確かめて載せた。契約が変わると sha256 が合わず、デプロイの前に止まる
+    assert UNIT in ai_live.jload(ROOT / "live" / "ai_reviewed.json", {}) and not ai_live.changed_after_review(UNIT, sol)
     assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
     assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.POOL.lower(), u.MORPHO.lower(), u.VAULT.lower()]
     assert "payable" not in ai_live.strip_comments(sol)

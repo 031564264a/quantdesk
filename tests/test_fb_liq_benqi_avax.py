@@ -474,6 +474,21 @@ def test_step_lost_race_dust_and_expensive_gas(env, monkeypatch):
 
 
 @need_evm
+def test_failed_simulation_reason_is_kept(env, monkeypatch):
+    """12-23 paper-judge：取り消しになった試算の理由を直近 8 件残す（次の回に候補が消えても読める）。"""
+    def no(state, borrower, pair, now, deadline, reverts, block="latest"):
+        reverts.append(("sim_revert_protocol", "LiquidateFailed:17"))
+    monkeypatch.setattr(u, "simulate", no)
+    st = {"misses": [{"borrower": str(i)} for i in range(8)]}
+    r = u.step(st)
+    assert r["fail_kind"] == {"sim_revert_protocol": 1} and len(r["misses"]) == 8
+    m = r["misses"][-1]
+    assert m["borrower"] == BRINK and m["reverts"] == ["LiquidateFailed:17"] and m["result"] == "sim_revert_protocol"
+    assert u.step(st)["misses"] == r["misses"]           # 飛ばしている間も消えない
+    json.dumps(st)
+
+
+@need_evm
 def test_wrong_market_is_reported(env, monkeypatch):
     monkeypatch.setattr(u, "EVIDENCE_MARKET", env.addr["usdc"])
     r = u.step({})

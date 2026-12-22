@@ -946,6 +946,8 @@ def _step(state, res):
             kinds = [k for k, _ in reverts] or ["sim_revert_protocol"]
             c["result"] = max(set(kinds), key=kinds.count)
             fail(res, c["result"])
+            # 12-23 paper-judge：機会 20 回が全部取り消しで、次の回に消えて理由が分からなかった。直近 8 件を残す
+            state["misses"] = ((state.get("misses") or []) + [{**c, "reverts": sorted({n for _, n in reverts})[:6]}])[-8:]
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         gas, gas_src = gas_of(best["data"])
@@ -980,7 +982,7 @@ def _step(state, res):
         "hist": {"n": h.get("n", 0), "last_block": h.get("last_block", 0), "n_borrowers": len(h.get("borrowers", {})),
                  "top_borrowers": top("borrowers"), "top_liquidators": top("liquidators"), "by_200k": h.get("by_200k", {})},
         "earner_seen": sum(h.get("liquidators", {}).get(a, 0) for a in EARNERS),
-        "sim_positive_now": positive_now, "open_episodes": len(eps), "candidates": cands[:5], "revert_detail": revert_detail,
+        "sim_positive_now": positive_now, "open_episodes": len(eps), "candidates": cands[:5], "revert_detail": revert_detail, "misses": state.get("misses", []),
         "avax_usd": round(avax_usd, 6), "gas_price_gwei": round(gas_price / 1e9, 1), "sec": round(time.time() - t0, 2),
     })
 
