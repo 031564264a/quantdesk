@@ -1,0 +1,20 @@
+name: fb_probe_flr_pending
+author: earner/opus-5.6
+type: keeper                 # 測るだけ（Flare の値段が、確定より何秒先に読めるか）
+template: none
+chain: flr
+runner_unit: true
+interval_sec: 300
+enabled: true
+exploration_only: true
+balance_usd: 0               # 鍵なし・送信なし・依頼なし
+guarantor: none
+earner_evidence: >
+  Flare の Enosys Loans の清算の勝者 0x5f78b116ecb3160261135b143a7435bd8a7b1eed の
+  0xb7080c5727a6c9cb15627a30f5288f78ba9b7f29deb033db9c24238cb253a193（値段の更新のすぐ後ろ、位置 2）。
+expectation:
+  expected: "利益は常に 0。lead_sec の p50 と ahead / pairs を見る"
+  good_signs: ["lead_sec.p50 が 0.5 秒以上：同じブロックを狙う作りに進む"]
+  bad_signs: ["ahead がほぼ 0、または p50 が 0.3 秒未満：1 ブロック遅れの単位だけにする"]
+  compare: ["この PC から：84 組中 9 回・0.2〜0.4 秒（12-23 06:31） → サーバーからの値"]
+  stop_when: "2026-12-26 までに判断して、この単位は止める（測り終わったら要らない）"
