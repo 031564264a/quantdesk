@@ -1,7 +1,7 @@
-# plasma 0xeeadfa148fc878c4a68dfa9ae03c8be18290784d（scout: u_scout_tx_earners、2026-12-22 23:15 JST 更新）
+# plasma 0xeeadfa148fc878c4a68dfa9ae03c8be18290784d（scout: ds_scout_bridged_lag_plasma、2026-12-22 23:21 JST 更新）
 
-- 手口：selector 0x04e45aaf（全取引の流し見で検出）（呼び出し先 0x807f4e281b7a3b324825c64ca53c69f0b418de40）
-- 直近24時間：62 回、推定利益 685.98 ドル、平均ガス代 0.0328 ドル
+- 手口：bridged-asset-lag: mint されたブリッジ資産を含む Swap 送信者。receipt の Transfer から送信者の ERC20 正味 × DefiLlama/Dexscreener 実価格 − 送付ネイティブ − 実測ガス（window 600 blocks・600.0s、×144.0 で 24 時間換算）（呼び出し先 0x807f4e281b7a3b324825c64ca53c69f0b418de40）
+- 直近24時間：288.0 回、推定利益 93.3824 ドル、平均ガス代 0.000273 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xb53b8aa83731d34deaea0e13c67f9a2422e770f42f7b70d7d39c4e0f45230731, 0x781ebe1210afa13d310b8f76e05a05847563a6405415c3609f40209d89020f54, 0x2a6ce837de6fd9fe8c5af5709be94d9bd7c2810b4860b2e9461155d62c1b531e, 0xf8e9f60d5d50e482603f54a065f7a332c1aa2ec26117428e4b348680f9133e18, 0x2e1e1a99fedc00d8303c8313b1cca3e56d66c730bf30e966bda060eea6f4e7df
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xdd9440f90477cfbec802c8894ae4522eb6a573053247322d76d15150b712872d, 0x912fc410e7a04d2bbb0404b4991512e106cbda2cf5914e011ee7ebb1cd781923
+- 出典：scout 単位 ds_scout_bridged_lag_plasma の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
