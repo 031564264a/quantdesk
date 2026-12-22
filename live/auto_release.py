@@ -17,6 +17,7 @@ quantdesk ではこれまでデプロイ・起動はオーナーだけだった�
 qd-sync（root、15 分ごと）が実行する。記録は wiki/status/auto_release.json。
 """
 import json
+import os
 import re
 import subprocess
 import sys
@@ -119,7 +120,14 @@ def run_morpho_deploy(key_id, send):
     return r.returncode, (r.stdout or "") + (r.stderr or "")
 
 
-def morpho_redeploy(report, today, limits, deploy=run_morpho_deploy, code=code_at):
+def save_state(st):
+    """状態を別のファイルに書いて入れ替える（書きかけを残さない）。失敗したら例外のまま上げる。"""
+    tmp = STATE.with_name(STATE.name + ".tmp")
+    tmp.write_text(json.dumps(st, indent=1, ensure_ascii=False))
+    os.replace(tmp, STATE)
+
+
+def morpho_redeploy(report, today, limits, save=lambda: None, deploy=run_morpho_deploy, code=code_at):
     """Morpho（Base）の契約がリポジトリの版（MorphoLiquidator.json の deployedBytecode）と違えば入れ直す。"""
     env = read_env(MORPHO_ENV)
     key_id = env.get("KMS_KEY_ID")
@@ -149,14 +157,16 @@ def morpho_redeploy(report, today, limits, deploy=run_morpho_deploy, code=code_a
     if "liq_morpho_base" in today.setdefault("deploy_failed", []):
         report["morpho"] = "deploy_failed（今日はもう出さない）"
         return False
+    today["deploy_failed"].append("liq_morpho_base")      # 送る前に印を残す（P138）。成功したら外す
+    save()
     rc, out = deploy(key_id, True)
     today["deploys"] += 1
     today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
     addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
     if rc or not addr:
-        today["deploy_failed"].append("liq_morpho_base")
         report["morpho"] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
         return False
+    today["deploy_failed"].remove("liq_morpho_base")
     old = MORPHO_ENV.read_text() if MORPHO_ENV.exists() else ""
     MORPHO_ENV.write_text(re.sub(r"(?m)^CONTRACT_BASE=.*\n?", "", old).rstrip("\n") +
                           f"\n# {jst()} auto_release（オーナー指示 12-16 23:49）。前の契約 {cur or 'なし'}\nCONTRACT_BASE={addr.group(1)}\n")
@@ -170,9 +180,12 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now + 9 * 3600))
     try:
-        st = json.loads(STATE.read_text())
-    except Exception:  # noqa: BLE001
-        st = {}
+        st = json.loads(STATE.read_text()) if STATE.exists() else {}
+    except Exception as e:  # noqa: BLE001
+        # 空とみなすと「今日はもう出さない」の印が消えるので、読めないときは何もしない（状態も書き換えない）
+        report = {"updated": jst(now), "markets": {}, "deployed": [], "note": f"state_unreadable {str(e)[:120]}。何もしない"}
+        print(json.dumps(report, ensure_ascii=False))
+        return report
     st.setdefault("days", {})
     today = st["days"].setdefault(day, {"deploys": 0, "spent_est_usd": 0.0})
     report = {"updated": jst(now), "switch": SWITCH.exists(), "kill": KILL.exists(), "markets": {}, "deployed": []}
@@ -210,14 +223,25 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
         if m in today.setdefault("deploy_failed", []):          # 失敗を同期のたびに繰り返して残高を使い切らない
             report["markets"][m] = "deploy_failed（今日はもう出さない）"
             continue
-        rc, out = deploy(m, key_id, True)
+        # P138：送る前に印を残す（途中で止められても、3 分ごとに出し直さない）。成功したら外す。残せなければ送らない
+        today["deploy_failed"].append(m)
+        try:
+            save_state(st)
+        except Exception as e:  # noqa: BLE001
+            today["deploy_failed"].remove(m)
+            report["markets"][m] = f"state_unwritable {str(e)[:120]}（送らない）"
+            continue
+        try:
+            rc, out = deploy(m, key_id, True)
+        except Exception as e:  # noqa: BLE001
+            rc, out = 1, f"{type(e).__name__} {str(e)[:120]}"     # 時間切れなど。送れたか分からないので印は残す
         addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
         today["deploys"] += 1
         today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
         if rc or not addr:
-            today["deploy_failed"].append(m)
             report["markets"][m] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
             continue
+        today["deploy_failed"].remove(m)
         with open(ENV, "a") as f:
             f.write(f"\n# {jst(now)} auto_release（オーナー指示 12-16 19:18）\n{env_key(m)}={addr.group(1)}\n")
         report["markets"][m] = f"deployed {addr.group(1)}"
@@ -228,7 +252,7 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
         subprocess.run(["systemctl", "restart", SERVICE], capture_output=True, timeout=60)
         report["restarted"] = SERVICE
     try:
-        morpho(report, today, limits)
+        morpho(report, today, limits, lambda: save_state(st))
     except Exception as e:  # noqa: BLE001
         report["morpho"] = f"error {str(e)[:160]}"
     report["today"] = today
@@ -237,7 +261,7 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
 
 def finish(report, st):
     try:
-        STATE.write_text(json.dumps(st, indent=1, ensure_ascii=False))
+        save_state(st)
         OUT.parent.mkdir(parents=True, exist_ok=True)
         OUT.write_text(json.dumps(report, indent=1, ensure_ascii=False))
     except Exception:  # noqa: BLE001
