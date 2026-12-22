@@ -474,3 +474,29 @@ def test_near_liquidation_borrowers_are_read_apart_from_bad_debt(monkeypatch):
     w = u.refresh_watch(st)
     assert len(seen) == 2 and "healthFactor_gte" in seen[0] and "healthFactor_gte" not in seen[1]
     assert st["near_n"] == 3 and len(w) == 1003
+
+
+def test_interest_makes_a_borrower_visible(monkeypatch):
+    """12-22：値段が動かず利息だけで割れた借り手。更新の時の借入のままでは健全、いまの時刻までの利息を足すと割れ。数字は実際の清算（Base 0x6d87cdedda…）。"""
+    last, at, rate, tba, tbs, bs, coll, price, lltv = (1797896476, 1797896500, 1950968044, 38283832801289, 36079170441177462321, 68290607631045,
+                                                       153934240, 753190130000000000000000000000000000, 625 * 10 ** 15)
+    m = "0x" + "ab" * 32
+    now = [at]
+
+    def fake(calls):
+        out = []
+        for to, d in calls:
+            s = bytes(d[:4])
+            v = {u.S_PARAMS: lambda: encode(["address"] * 4 + ["uint256"], [A(11), A(12), A(13), A(14), lltv]), u.S_MKT: lambda: encode(["uint256"] * 6, [0, 0, tba, tbs, last, 0]),
+                 u.S_PRICE: lambda: encode(["uint256"], [price]), u.S_POS: lambda: encode(["uint256"] * 3, [0, bs, coll]), u.S_MC_TS: lambda: encode(["uint256"], [now[0]]),
+                 u.S_RATE: lambda: encode(["uint256"], [rate])}[s]()
+            assert s != u.S_RATE or (to == A(14) and len(d) == 4 + 32 * 11)
+            out.append((True, v))
+        return out
+    monkeypatch.setattr(u, "multicall", fake)
+    w, st = {"k": {"market": m, "user": A(7), "ldec": 6, "lpx": 1.0}}, {}
+    assert [p["key"] for p in u.read_positions(st, w)] == ["k"] and st["interest"] == {"rates": 1, "markets": 1, "by_interest": 1}
+    now[0] = last
+    assert u.read_positions(st, w) == []
+    now[0] = 0                                     # 時刻が読めないときは前と同じ見方
+    assert u.read_positions(st, w) == []

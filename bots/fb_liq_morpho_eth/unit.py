@@ -93,6 +93,8 @@ S_LIQUIDATE = sel("liquidate(" + MP + ",address,uint256,uint256,bytes)")     # �
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_PARAMS = sel("idToMarketParams(bytes32)")
 S_POS, S_MKT, S_PRICE = sel("position(bytes32,address)"), sel("market(bytes32)"), sel("price()")
+MK = "(uint128,uint128,uint128,uint128,uint128,uint128)"
+S_RATE, S_MC_TS = sel("borrowRateView(" + MP + "," + MK + ")"), sel("getCurrentBlockTimestamp()")
 S_BALANCE, S_ALLOWANCE = sel("balanceOf(address)"), sel("allowance(address,address)")
 S_V2PAIR = sel("getPair(address,address)")
 S_V3POOL, S_SLOT0 = sel("getPool(address,address,uint24)"), sel("slot0()")
@@ -193,6 +195,16 @@ def to_assets_up(shares, total_assets, total_shares):
 def lif_of(lltv):
     """Morpho の清算報酬の倍率：min(1.15, 1 / (0.3 × LLTV + 0.7))。"""
     return min(1.15, 1 / (0.3 * lltv / 1e18 + 0.7))
+
+
+def with_interest(total_assets, rate, dt):
+    """前の更新から dt 秒たった今の借入の合計（Morpho の _accrueInterest と同じ）。12-22：足さないと、利息だけで割れた借り手が見えない
+    （notes/fb/2026-12-22-2345-morpho-interest.md）。"""
+    if rate <= 0 or dt <= 0:
+        return total_assets
+    a = rate * dt
+    b = a * a // (2 * 10 ** 18)
+    return total_assets + total_assets * (a + b + b * a // (3 * 10 ** 18)) // 10 ** 18
 
 
 def liquidatable(borrowed, collateral, price, lltv):
@@ -436,6 +448,11 @@ def read_positions(state, watch):
                     + [(MORPHO, S_POS + bytes.fromhex(watch[k]["market"][2:]) + addr_word(watch[k]["user"])) for k in keys])
     mkt = {m: r for m, (ok, r) in zip(mids, res[:len(mids)]) if ok and len(r) >= 128}
     px = {o: word_int(r) for o, (ok, r) in zip(oracles, res[len(mids):len(mids) + len(oracles)]) if ok and len(r) >= 32}
+    live = [m for m in mids if m in mkt and len(mkt[m]) >= 192 and int(params[m][3], 16)]
+    ext = multicall([(MULTICALL3, S_MC_TS)] + [(params[m][3], S_RATE + encode([MP, MK], [tuple(params[m]), tuple(decode(["uint256"] * 6, mkt[m][:192]))])) for m in live])
+    ts = word_int(ext[0][1]) if ext[0][0] and len(ext[0][1]) >= 32 else 0
+    rate = {m: word_int(r) for m, (ok, r) in zip(live, ext[1:]) if ok and len(r) >= 32}
+    by_interest = 0
     out = []
     for k, (ok, r) in zip(keys, res[len(mids) + len(oracles):]):
         w = watch[k]
@@ -443,10 +460,14 @@ def read_positions(state, watch):
         if not ok or len(r) < 96 or w["market"] not in mkt or not px.get(mp[2]):
             continue
         shares, collateral = word_int(r, 1), word_int(r, 2)
-        borrowed = to_assets_up(shares, word_int(mkt[w["market"]], 2), word_int(mkt[w["market"]], 3))
+        mk = mkt[w["market"]]
+        stored = to_assets_up(shares, word_int(mk, 2), word_int(mk, 3))
+        borrowed = to_assets_up(shares, with_interest(word_int(mk, 2), rate.get(w["market"], 0), ts - word_int(mk, 4)), word_int(mk, 3))
         if shares > 0 and collateral > 0 and liquidatable(borrowed, collateral, px[mp[2]], mp[4]):
+            by_interest += not liquidatable(stored, collateral, px[mp[2]], mp[4])
             out.append({"key": k, "user": w["user"], "market": w["market"], "mp": mp, "borrowed": borrowed, "shares": shares,
                         "collateral": collateral, "price": px[mp[2]], "lltv": mp[4], "ldec": w["ldec"], "lpx": w["lpx"]})
+    state["interest"] = {"rates": len(rate), "markets": len(mids), "by_interest": by_interest}      # by_interest：利息を足さなければ見えなかった借り手の数
     return out
 
 
@@ -538,6 +559,7 @@ def _step(state, res):
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, watched_before, res)
     liq = read_positions(state, watch) if watch else []
+    interest = state.get("interest")
     eps = state.setdefault("episodes", {})
     live_keys = {p["key"] for p in liq}
     for k in [k for k in eps if k not in live_keys]:
@@ -629,7 +651,7 @@ def _step(state, res):
     by = state.get("liquidators", {})
     res.update({
         "head": head, "log_chunk": state.get("log_chunk", LOG_CHUNK), "log_skipped": state.get("log_skipped", 0),
-        "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
+        "interest": interest, "watching": len(watch), "liquidatable": len(liq), "skipped_positions": len(liq) - len(todo),
         "mark": "callback_atomic（元手なし。本番の liq_morpho_base と同じ契約のコードで、清算 → プールで売る → 返す の 1 取引を eth_call。利益は借入の資産の増分）",
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],

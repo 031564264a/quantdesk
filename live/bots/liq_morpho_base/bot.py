@@ -666,6 +666,7 @@ class Bot:
         n = [int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else 0 for ok, b in res]
         self.clock = (n[0], n[1]) if n[0] and n[1] else None
         self.acc = {m: (full[m][4], x) for m, x in zip(ms, n[2:])}
+        self.s["rates_read"] = sum(1 for x in n[2:] if x)
 
     def borrow_total(self, m, head):
         """借入の合計（次に送る取引が入るブロックの時刻までの利息込み）と持分の合計。"""
