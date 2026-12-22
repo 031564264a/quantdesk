@@ -101,13 +101,13 @@ def shown_events(events, avg):
     return out
 
 
-def bots():
+def bots(mode="send"):
     out = []
     for d in sorted(p for p in (R / "live" / "bots").iterdir() if p.is_dir()):
-        st = load(d / "stats_send.json", {})
+        st = load(d / f"stats_{mode}.json", {})
         if not st:
             continue
-        chains = {k: v for k, v in st.items() if isinstance(v, dict) and ("watching" in v or "candidates" in v)} or {"base": st}
+        chains = {k: v for k, v in st.items() if isinstance(v, dict) and ("watching" in v or "candidates" in v)} or {"polygon" if "polygon" in d.name else "base": st}
         for ch, v in chains.items():
             out.append({"bot": d.name, "chain": ch, **{k: v.get(k) for k in FIELDS if k in v},
                         "updated": st.get("updated")})
@@ -162,6 +162,66 @@ def ai_paper(deployed):
                          "sim_ok": (t.get("positive") or 0) + (fk.get("sim_negative") or 0),
                          "sim_positive": t.get("positive_verified"), "errors": t.get("errors"), "runs": v.get("runs")}
     return out
+
+
+PAPER_FRESH_SEC = 2 * 3600   # この時間のうちに動いた単位だけを「動いている」とする
+
+
+def _man(unit, key):
+    try:
+        m = re.search(rf"^{key}:\s*([^#\n]+)", (R / "bots" / unit / "manifest.yaml").read_text(encoding="utf-8"), re.M)
+    except OSError:
+        return None
+    return m.group(1).strip() if m else None
+
+
+def paper_view(prev, deployed, now=None):
+    """12-22 オーナー「本番ダッシュボードの下に paper のダッシュボードも。同じ項目で利益なども」。
+    利益に数えるのは、本番と同じ取引の試し実行（eth_call）でプラスを確かめた単位（totals.positive_verified）だけ。
+    試し実行をしていない単位の est_net_usd は式だけの値（12-22 は 1 単位で 2.6 万ドルなど実態と離れた値がある）なので、
+    calc_usd に分け、合計に入れない。今日の分と出来事は、前の回（1 分前）からの差を足す。"""
+    now = now or time.time()
+    day = time.strftime("%Y-%m-%d", time.gmtime(now))
+    jst = time.gmtime(now + 9 * 3600)
+    prev = prev if isinstance(prev, dict) else {}
+    last, cur = prev.get("last") or {}, {}
+    today = prev.get("today") if prev.get("day") == day else None
+    today = dict(today or {"profit_usd": 0.0, "loss_usd": 0.0, "since": time.strftime("%m-%d %H:%M", jst)})
+    events, units = list(prev.get("events") or []), []
+    total = {"profit_usd": 0.0, "loss_usd": 0.0, "count": 0}
+    calc_only = stopped = 0
+    boards = [load(R / "runner" / f, {}).get("board") for f in ("scoreboard_ds.json", "scoreboard.json")]
+    if not all(boards):
+        return prev or None          # 書き換えの途中などで読めない回は前の値のまま
+    for board in boards:
+        for unit, v in board.items():
+            if unit in cur or not isinstance(v, dict):
+                continue
+            t, lt = v.get("totals") or {}, v.get("latest") or {}
+            est, runs, ok = t.get("est_net_usd") or 0.0, v.get("runs") or 0, bool(t.get("positive_verified"))
+            if ok:
+                cur[unit] = [est, runs]
+                total["profit_usd" if est >= 0 else "loss_usd"] += abs(est)
+                total["count"] += t["positive_verified"]
+                old = last.get(unit) or ([0.0, 0] if last else None)        # 初めてプラスを確かめた単位は 0 からの差
+                diff = est - old[0] if old and runs >= old[1] else 0.0      # runs が減った＝成績の作り直し（損益にしない）
+                if abs(diff) > 1e-9:
+                    today["profit_usd" if diff > 0 else "loss_usd"] += abs(diff)
+                    events.append({"at": time.strftime("%Y-%m-%d %H:%M JST", jst), "bot": unit,
+                                   "profit_usd": max(diff, 0.0), "loss_usd": max(-diff, 0.0)})
+            if now - (v.get("last_ok") or 0) >= PAPER_FRESH_SEC or (R / "bots" / unit / "DISABLED").exists():
+                stopped += 1
+                continue
+            calc_only += not ok and est != 0
+            fk, rc = t.get("fail_by_kind") or {}, lt.get("race_cum") or {}
+            units.append({"bot": unit, "chain": _man(unit, "chain"), "author": _man(unit, "author"), "live": unit in deployed,
+                          "watching": next((lt[k] for k in ("watched_accounts", "watching", "borrowers", "accounts") if isinstance(lt.get(k), int)), None),
+                          "candidates": t.get("opportunities"), "sim_ok": (t.get("positive_verified") or 0) + (fk.get("sim_negative") or 0),
+                          "sim_positive": t.get("positive_verified") or 0, "won": rc.get("won_race"), "lost": rc.get("lost_race"),
+                          "errors": t.get("errors"), "net_usd": est if ok else None, "calc_usd": est if not ok and est else None})
+    units.sort(key=lambda x: (-(x["net_usd"] or 0), -x["sim_positive"], -(x["candidates"] or 0), x["bot"]))
+    return {"day": day, "total": total, "today": today, "units": units, "stopped": stopped, "calc_only": calc_only,
+            "events": events[-20:], "last": cur}
 
 
 def diag():
@@ -458,6 +518,11 @@ def main():
         "holdings": hold,
         "diag": dg,
     }
+    before = load(OUT, {}).get("paper")
+    pv = _bounded("paper", lambda: paper_view(before, rep["ai_deployed"], now), 5, took)
+    rep["paper"] = pv if isinstance(pv, dict) and "units" in pv else before     # 失敗・時間切れの回は前の値（今日の足し算を失わない）
+    dry = _bounded("paper_dryrun", lambda: bots("dryrun"), 3, took)
+    rep["paper_dryrun"] = dry if isinstance(dry, list) else []
     rep["took_sec"] = {**took, "total": round(time.time() - now, 1)}
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(rep, ensure_ascii=False))

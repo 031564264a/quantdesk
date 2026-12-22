@@ -16,7 +16,7 @@ h2{font-size:20px;margin:28px 0 8px;padding-left:12px;border-left:6px solid var(
 .mut{color:var(--mut);font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
 .k{background:var(--panel);border-radius:10px;padding:14px}
-.k b{display:block;font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.k b{display:block;font-size:clamp(22px,6.4vw,30px);font-weight:800;font-variant-numeric:tabular-nums}
 .pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--amber)}
 .scroll{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
@@ -28,6 +28,7 @@ td.n{text-align:right}
 .ok{background:light-dark(#e6f6ee,#0f2219);border-radius:10px;padding:12px;margin-top:12px}
 code{font-size:13px;overflow-wrap:anywhere}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
 .cond{margin:8px 0;padding-left:1.6em}.cond li{margin:4px 0}
 </style>
 </head>
@@ -84,6 +85,25 @@ code{font-size:13px;overflow-wrap:anywhere}
 
 <h2>清算が起きている市場（24 時間、15 分ごとに更新）</h2>
 <div class="scroll"><table id="mk"><thead><tr><th>市場</th><th>チェーン</th><th>回数</th><th>清算者</th><th>遅くても取れた額</th><th>全体の推定純益</th></tr></thead><tbody></tbody></table></div>
+<h1 id="paper" style="margin-top:56px">quantdesk paper ダッシュボード</h1>
+<p class="mut">実際のお金は動いていません。金額は「送っていたら入っていた見込み」（ガス代を引いた後）で、本番と同じ取引の試し実行でプラスを確かめた分だけを数えます。先に取られることがあるので、本番の利益はこれより少なくなります。</p>
+<div class="kpis">
+  <div class="k"><span class="mut">利益（累計・見込み）</span><b class="pos" id="pp">—</b><span class="mut" id="ppn"></span></div>
+  <div class="k"><span class="mut">損失（累計・見込み）</span><b class="neg" id="pl">—</b><span class="mut">プラスのときだけ送る前提なので、ふつうは 0</span></div>
+  <div class="k"><span class="mut">差し引き</span><b id="pn">—</b></div>
+  <div class="k"><span class="mut">今日の差し引き（UTC の日付）</span><b id="pt">—</b><span class="mut" id="ptn"></span></div>
+</div>
+<h2>残高</h2>
+<p class="mut">paper はお金を使わないので、残高はありません。</p>
+<h2>paper の bot</h2>
+<p class="mut" id="pu-sum"></p>
+<div class="scroll"><table id="pu"><thead><tr><th>bot</th><th>チェーン</th><th>作った役</th><th>利益（見込み）</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>相手より先</th><th>相手が先</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
+<p><button id="pu-more" type="button" hidden></button></p>
+<h2>本番 bot の試し打ち（送らない写し）</h2>
+<div class="scroll"><table id="pd"><thead><tr><th>bot</th><th>チェーン</th><th>見張り</th><th>候補</th><th>試算成功</th><th>試算プラス</th><th>エラー</th></tr></thead><tbody></tbody></table></div>
+<h2>paper の損益の出来事（最近 20 件）</h2>
+<div class="scroll"><table id="pe"><thead><tr><th>時刻</th><th>bot</th><th>利益（見込み）</th><th>損失（見込み）</th></tr></thead><tbody></tbody></table></div>
+
 <p class="mut">データは 1 分ごとにサーバーから GitHub の livestatus ブランチへ送られ、このページは 60 秒ごとに読み直します。</p>
 </main>
 <script>
@@ -169,6 +189,28 @@ function render(d) {
     || `<tr><td colspan="5" class="mut">まだありません</td></tr>`;
 }
 
+const WHO = (b, a) => b.startsWith("ds_") ? "DeepSeek" : b.startsWith("cx_") ? "Codex" : (a || "—").replace("builder/", "").split(/[（(]/)[0];
+let paperAll = false, lastPaper = null;
+function renderPaper(p, dry) {
+  lastPaper = [p, dry];
+  $("pd").tBodies[0].innerHTML = (dry || []).filter((r) => r.bot !== "morpho_hold_base").map((r) => `<tr><td>${esc(r.bot)}</td><td>${esc(r.chain)}</td>`
+    + ["watching", "candidates", "sim_ok", "sim_positive", "errors"].map((k) => `<td class="n">${num(r[k])}</td>`).join("") + "</tr>").join("") || `<tr><td colspan="7" class="mut">まだありません</td></tr>`;
+  if (!p) { $("pu-sum").textContent = "最初の集計待ちです（サーバーの更新から数分）"; return; }
+  const net = p.total.profit_usd - p.total.loss_usd, t = p.today.profit_usd - p.today.loss_usd;
+  $("pp").textContent = usd(p.total.profit_usd); $("pl").textContent = usd(p.total.loss_usd); $("ppn").textContent = `試算プラス ${num(p.total.count)} 回`;
+  $("pn").textContent = usd(net, true); $("pn").className = net >= 0 ? "pos" : "neg";
+  $("pt").textContent = usd(t, true); $("pt").className = t >= 0 ? "pos" : "neg"; $("ptn").textContent = `${p.today.since} から`;
+  $("pu-sum").textContent = `動いている ${p.units.length} 本、止まっている ${p.stopped} 本。「計算だけ」の ${p.calc_only} 本は試し実行で確かめていない値で、実態と大きく離れることがあるため合計に入れていません。`;
+  const rows = paperAll ? p.units : p.units.slice(0, 25);
+  $("pu").tBodies[0].innerHTML = rows.map((r) => `<tr><td>${esc(r.bot)}${r.live ? ' <span class="mut">本番にも出ている</span>' : r.bot.startsWith("u_") ? ' <span class="mut">調査用</span>' : ""}</td><td>${esc(r.chain || "—")}</td><td>${esc(WHO(r.bot, r.author))}</td>`
+    + `<td class="n ${r.net_usd > 0 ? "pos" : r.net_usd < 0 ? "neg" : "mut"}">${r.net_usd != null ? usd(r.net_usd, true) : r.calc_usd != null ? `計算だけ ${r.calc_usd < 0 ? "−" : ""}$${Math.abs(r.calc_usd).toLocaleString(undefined, {maximumFractionDigits: 2})}` : "$0"}</td>`
+    + ["watching", "candidates", "sim_ok", "sim_positive", "won", "lost", "errors"].map((k) => `<td class="n">${num(r[k])}</td>`).join("") + "</tr>").join("");
+  $("pu-more").hidden = p.units.length <= 25; $("pu-more").textContent = paperAll ? "上位 25 本だけ表示" : `全部表示（${p.units.length} 本）`;
+  $("pe").tBodies[0].innerHTML = (p.events || []).slice().reverse().map((e) => `<tr><td>${esc(e.at)}</td><td>${esc(e.bot)}</td><td class="n pos">${usd(e.profit_usd)}</td><td class="n neg">${usd(e.loss_usd)}</td></tr>`).join("")
+    || `<tr><td colspan="4" class="mut">記録を始めてからは、まだありません</td></tr>`;
+}
+$("pu-more").addEventListener("click", () => { paperAll = !paperAll; renderPaper(...lastPaper); });
+
 function renderMarkets(m) {
   const rows = (m.markets || m || []).filter((r) => (r.count_24h || 0) > 0)
     .sort((a, b) => (b.slow_catchable_net_usd || 0) - (a.slow_catchable_net_usd || 0) || (b.count_24h || 0) - (a.count_24h || 0)).slice(0, 20);
@@ -177,7 +219,7 @@ function renderMarkets(m) {
 }
 
 async function load() {
-  try { const r = await fetch(RAW("livestatus", "live_now.json"), { cache: "no-store" }); if (r.ok) render(await r.json()); else $("age").textContent = "まだデータがありません（サーバーの最初の送信待ち）"; }
+  try { const r = await fetch(RAW("livestatus", "live_now.json"), { cache: "no-store" }); if (r.ok) { const d = await r.json(); render(d); renderPaper(d.paper, d.paper_dryrun); } else $("age").textContent = "まだデータがありません（サーバーの最初の送信待ち）"; }
   catch (e) { $("age").textContent = "読み込めませんでした。60 秒後にもう一度読みます"; }
   try { const r = await fetch(RAW("wiki", "status/markets.json"), { cache: "no-store" }); if (r.ok) renderMarkets(await r.json()); } catch (e) {}
 }

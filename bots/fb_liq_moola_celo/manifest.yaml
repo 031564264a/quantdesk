@@ -1,0 +1,30 @@
+name: fb_liq_moola_celo
+author: opus
+type: liquidation            # 清算（Aave v2 型の Moola。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none               # v2 のプールに flashLoanSimple は無く、別の貸し手（Aave v3）から借りる。Curve 型の換金も型に無い
+chain: celo
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。live/ は置いていない（本番の対象外）
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれもリバート（失うのはガス代だけ）
+labels: {type: 清算, continuity: 12 日で大口 4 件・小口 48 件, counterpart: active, competition: いる（大口は同じブロック）, capital: フラッシュ}
+earner_evidence: >
+  契約 0xd66b0b8eb56d7cdd7a87adf218bb690e01b2c413（送信者 0xc2c0cd05ae69984740daa4917da64aecb338262a、関数 0x4634fded）：
+  プール 0x970b12522ca9b4054807a2c5b736149a5be6f670 の清算（担保 CELO・借入 USDm、返済 6,850.68）→ CELO を 2 本の道で USDT に替え、
+  Curve 型のプールで USDm に。残った額 172.3 USDm。証拠の取引 0x2ce406fd7207ac903e0eea73441dfa9c65c83a6e067e7d167699af09a3ed37cb。
+  契約 0xa42ad273e41b82cf0a5d7296b994e0ace182ad8c：担保 EURm・借入 USDm、直のプール 1 段（+0.04 ドル）。
+not_duplicate: >
+  このプールを試算する単位は無い。fast_aave_small の celo は隣の Aave v3（0x3e59a313…）、u_liq_missed は取られた清算を数えるだけ。
+simulates: >
+  liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（contracts/Contract.sol、未デプロイ）の実行後バイトコードを
+  state override で仮のアドレスに置いて eth_call する。貸し手は Aave v3（Celo、手数料 0.05%）。
+expectation:
+  expected: "プラスになるのは小口（1 件 0.5 ドル未満）だけ。大口は値段の更新と同じブロックで取られ、lost_race になる。"
+  good_signs:
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上（とくに返済 1,000 ドル以上）"
+  bad_signs:
+    - "大口が lost_race だけ、小口も 7 日で合計 0.5 ドル未満（＝止める）"
+  compare:
+    - "race_cum の won_race ÷（won_race＋lost_race）、est_net_usd の合計"
