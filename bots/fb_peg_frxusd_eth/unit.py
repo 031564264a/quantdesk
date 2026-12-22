@@ -24,6 +24,8 @@
 """
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import requests
 from Crypto.Hash import keccak
@@ -94,7 +96,17 @@ REPLAY_TRIES = 3
 SEND_GAS_X = 2.4                 # 送る係（live/ai_live.py）が引くガス代：ガスの量 × 1.2、値段 × 2（優先手数料を除いた下限）
 DEAL_USD = 0.01                  # 見積もりがこの額より下なら試算しない
 
+# 12-23 オーナー指示「早く動くように」：本番に契約があるときは、その契約そのもので試算する（1 本の eth_call で、手数料・時間で動く準備金も本番と同じ）
+OWNER = "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3"             # 契約を呼べるただ 1 つのアドレス（公開情報）
+DEPLOYED = Path(__file__).resolve().parents[2] / "live" / "ai_deployed.json"
+LIVE_TOP = 10                    # 本番の契約で試す案の数（同時に聞く）
+LIVE_GAS = 4                     # そのうちガスを聞く数
+USED_OF_EST = 0.88               # 実際に使うガス ÷ 見積もり（手元のフォーク 3 件で 0.85〜0.87）
+MIN_KEEP = 0.9                   # 契約の最低利益：試算の利益のこの割合（非公開の口では、届かなければブロックに入らず損 0）
+READS = ThreadPoolExecutor(max_workers=12)
+
 SESSION = requests.Session()
+SESSION.mount("http://", requests.adapters.HTTPAdapter(pool_maxsize=16))
 BLOCK = ["latest"]               # 再現のときだけ前のブロックにする
 
 
@@ -119,6 +131,7 @@ S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 S_EXACT = sel("exactInputSingle((address,address,uint24,address,uint256,uint256,uint160))")
 
 
+S_NOT_ENOUGH = sel("NotEnough(uint256,uint256)")
 S_TAKE = sel("take((uint8,address,address,address,uint256)[],uint256,uint256)")      # live/Contract.sol（FrxPeg）
 KIND = {"v2out": 2, "v2": 3, "v3": 4}
 
@@ -150,10 +163,11 @@ class RpcError(RuntimeError):
 
 def rpc(method, params, timeout=20):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    hdr = {"X-QD-Caller": NAME, "X-QD-Fresh": "1"}      # 12-23：中継の 2 秒の覚えを使わない（前のブロックの値で判断しない）
     try:
-        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+        r = SESSION.post(RELAY, json=body, headers=hdr, timeout=timeout)
     except requests.ConnectionError:      # 中継の接続切れは 1 回だけやり直す
-        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+        r = SESSION.post(RELAY, json=body, headers=hdr, timeout=timeout)
     j = r.json()
     if "error" in j:
         raise RpcError(j["error"])
@@ -192,10 +206,8 @@ def multi(calls, strict=False, override=None, gas=QUOTE_GAS):
 
 
 def multicall(calls):
-    out = []
-    for i in range(0, len(calls), MC_CHUNK):
-        out += multi(calls[i:i + MC_CHUNK])
-    return out
+    parts = [calls[i:i + MC_CHUNK] for i in range(0, len(calls), MC_CHUNK)]
+    return [x for r in (READS.map(multi, parts) if len(parts) > 1 else map(multi, parts)) for x in r]
 
 
 # ---------- プールの型（決め打ちせず、契約の答えで決める） ----------
@@ -298,9 +310,10 @@ def allocate(table, parts):
     return n
 
 
-def estimate(kinds, reserves, loops, sizes=SIZES):
+def estimate(kinds, reserves, loops, sizes=SIZES, lean=(False,)):
     """輪 × 大きさごとの見積もり → [{"loop", "size", "out", "legs"}]（利益の多い順）"""
-    live = [{"loop": n, "size": s * 10 ** 6, "amt": s * 10 ** 6, "tin": USDC, "legs": []} for n in loops for s in sizes]
+    live = [{"loop": n, "size": s * 10 ** 6, "amt": s * 10 ** 6, "tin": USDC, "legs": [], "lean": z}
+            for n in loops for s in sizes for z in lean if not z or max(len(ps) for ps in LOOPS[n]) > 1]
     for d in range(max((len(LOOPS[n]) for n in loops), default=0)):
         cur = [x for x in live if d < len(LOOPS[x["loop"]]) and x["amt"] > 0]
         jobs, where = [], []
@@ -318,7 +331,11 @@ def estimate(kinds, reserves, loops, sizes=SIZES):
                 x["legs"] = x["legs"] + legs
             else:
                 table = [[0] + [got[(id(x), b, k)][0] for k in range(1, SPLITS + 1)] for b in range(len(paths))]
-                n = allocate(table, SPLITS)
+                if x["lean"]:              # 分けずに 1 本の道だけ：受け取りは減るが、ガスが約 3 割少ない
+                    b = max(range(len(table)), key=lambda b: table[b][SPLITS])
+                    n = [SPLITS if i == b else 0 for i in range(len(table))]
+                else:
+                    n = allocate(table, SPLITS)
                 x["amt"] = sum(table[b][k] for b, k in enumerate(n))
                 for b, k in enumerate(n):
                     if k:
@@ -350,6 +367,15 @@ def leg_calls(kinds, leg):
                                                       [(tin, tout, kinds[p]["fee"], MULTICALL3, amt, 0, 0)]))]
     i = kinds[p]["coins"].index(tin)
     return [ap(p), (p, (S_EXI if k == "curvei" else S_EXU) + encode(["uint256"] * 4, [i, 1 - i, amt, 0]))]
+
+
+def merged(e):
+    """refine と同じ順番に並べて、同じプールを 1 回にまとめるだけ（見積もり直さない）。本番の契約には割合で渡すので、量の読み直しは要らない。"""
+    total, where = {}, {}
+    for n, (p, tin, amt, _) in enumerate(e["legs"]):
+        total[(p, tin)] = total.get((p, tin), 0) + amt
+        where[(p, tin)] = where.get((p, tin), n) if tin == USDC else n
+    return dict(e, legs=[(p, tin, total[(p, tin)], 0) for p, tin in sorted(total, key=lambda k: where[k])])
 
 
 def refine(kinds, reserves, e):
@@ -476,6 +502,71 @@ def evaluate(kinds, reserves, px, gas_wei, max_dep=None, only=None):
     return best, top, why
 
 
+def contract():
+    """本番の契約の番地（まだ無ければ None）。"""
+    try:
+        return json.loads(DEPLOYED.read_text(encoding="utf-8"))[NAME][CHAIN]
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def next_base(blk):
+    """次のブロックの基本料金（EIP-1559 の式）。"""
+    base, used, half = int(blk["baseFeePerGas"], 16), int(blk["gasUsed"], 16), int(blk["gasLimit"], 16) // 2
+    return base + max(base * (used - half) // half // 8, 1) if used > half else base - base * (half - used) // half // 8
+
+
+def live_profit(kinds, k, e):
+    """本番の契約に、届くはずのない最低利益で頼む → 「足りない（実際の利益, 最低）」で取り消しになり、実際の利益が分かる。"""
+    try:
+        rpc("eth_call", [{"from": OWNER, "to": k, "data": take_data(kinds, e, 2 ** 255)}, BLOCK[0]])
+    except RpcError as ex:
+        d = str(ex.err.get("data") or "")
+        if d.startswith("0x" + S_NOT_ENOUGH.hex()) and len(d) >= 74:
+            return int(d[10:74], 16) / 1e6, ""
+        if is_revert(ex):
+            return None, e["loop"] + ":" + str(ex)[:120]
+        raise
+    raise RpcError({"message": "契約が最低利益を守っていない"})
+
+
+def live_gas(kinds, k, e):
+    try:
+        return int(rpc("eth_estimateGas", [{"from": OWNER, "to": k, "data": take_data(kinds, e, 1)}]), 16)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def evaluate_live(kinds, k, reserves, px, gas_wei, max_dep=None):
+    """evaluate の本番の契約版。→ (良い順の試算, 見積もりの最良, 失敗の理由)。見積もりの後は 2 往復だけ。"""
+    ests = [e for e in estimate(kinds, reserves, usable_loops(kinds), lean=(False, True))
+            if max_dep is None or not (e["loop"].startswith("mint") and e["size"] > max_dep)]
+    top, plans, seen, why = ests[0] if ests else None, [], set(), {}
+    for e in ests:
+        m = merged(e)
+        key = take_data(kinds, m, 0)
+        if (e["out"] - e["size"]) / 1e6 >= DEAL_USD and key not in seen and len(plans) < LIVE_TOP:
+            seen.add(key)
+            plans.append(m)
+    got = []
+    for e, (profit, bad) in zip(plans, READS.map(lambda e: live_profit(kinds, k, e), plans)):
+        if profit is None:
+            why["sim_revert"], why["last"] = why.get("sim_revert", 0) + 1, bad
+        elif profit > 0:
+            got.append((profit, e))
+    rough = lambda x: x[0] - 1.1e5 * (len(x[1]["legs"]) + 1) * gas_wei / 1e18 * px      # noqa: E731  ガスを聞く前の並べ方だけに使う
+    got = sorted(got, key=rough, reverse=True)[:LIVE_GAS]
+    rows = []
+    for (profit, e), est in zip(got, READS.map(lambda x: live_gas(kinds, k, x[1]), got)):
+        gas = int(est * USED_OF_EST) if est else GAS_FALLBACK
+        cost = gas * gas_wei / 1e18 * px
+        rows.append({"loop": e["loop"], "size_usd": e["size"] / 1e6, "est_usd": round((e["out"] - e["size"]) / 1e6, 6), "profit_usd": round(profit, 6), "gas": gas,
+                     "gas_src": "live" if est else "fallback", "gas_usd": round(cost, 6), "net_usd": round(profit - cost, 6),
+                     "send_net_usd": round(profit * MIN_KEEP - cost, 6), "legs": len(e["legs"]),
+                     "data": take_data(kinds, e, max(int(cost * 1e6) + 1, int(profit * MIN_KEEP * 1e6)))})
+    return sorted(rows, key=lambda c: -c["net_usd"]), top, why
+
+
 # ---------- 相手の取引・再現 ----------
 
 def scan(state, head, res):
@@ -513,7 +604,7 @@ def uses_custodian(rcpt):
     return None
 
 
-def judge(state, txs, res):
+def judge(state, txs, res, before=None):
     """窓口も使った他人の取引を、自分のプラスの試算と見比べる。プラスが先に続いていれば won_race、無ければ lost_race。"""
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for tx, block in list(sorted(txs.items(), key=lambda kv: kv[1]))[-6:]:
@@ -526,9 +617,11 @@ def judge(state, txs, res):
         way = uses_custodian(r)
         if not way:
             continue
-        eps = [e for n, e in state.get("episodes", {}).items() if n.startswith(way)]
+        # 12-23：試算を先にするようになったので、この回で閉じた差（その取引が取ったもの）も「先に見つけていた」に数える
+        eps = [e for n, e in (before or state.get("episodes", {})).items() if n.startswith(way)]
+        eps += [e for e in state.get("closed", []) if e["loop"].startswith(way) and block <= e["block"] + e["blocks"]]
         won = any(e["block"] < block for e in eps)
-        cum["won_race" if won else "lost_race" if state.get("last_eval_block", block) < block else "unknown"] += 1
+        cum["won_race" if won else "lost_race" if state.get("first_eval_block", block) < block else "unknown"] += 1
         state["rivals"] = (state.get("rivals", []) + [{"tx": tx, "block": block, "to": (r.get("to") or "").lower(), "way": way, "won": won}])[-20:]
         state.setdefault("replay_q", []).extend([[tx, block, b, 0] for b in REPLAY_BACK])
     state["replay_q"] = state.get("replay_q", [])[:60]
@@ -571,7 +664,14 @@ def replay_one(state, kinds, res):
 
 def _step(state, res):
     t0 = time.time()
-    head = int(rpc("eth_blockNumber", []), 16)
+    k = contract()
+    if k:                                  # 本番：番号・次の基本料金・プールの状態を同時に読む
+        f_blk = READS.submit(rpc, "eth_getBlockByNumber", ["latest", False])
+        f_state = READS.submit(read_state, state["kinds"]) if state.get("kinds") else None
+        blk = f_blk.result()
+        head, gas_wei = int(blk["number"], 16), next_base(blk)
+    else:
+        head, gas_wei, f_state = int(rpc("eth_blockNumber", []), 16), None, None
     kinds = state.get("kinds")
     if not kinds:
         kinds = detect(list(POOLS))
@@ -579,31 +679,41 @@ def _step(state, res):
     loops = usable_loops(kinds)
     res["pool_kinds"] = {p[:10]: m["k"] for p, m in kinds.items()}
     res["loops"] = loops
-    txs = scan(state, head, res)
-    race = judge(state, txs, res)          # 今回の試算の前に、前の回までの episodes と見比べる
     eps = state.setdefault("episodes", {})
+    before = dict(eps)
     if not loops:
         fail(res, "unsupported_pool")
         state["kinds"] = None              # 中継の失敗でそう見えたかもしれないので、次の回に見直す
     else:
-        fp, reserves, px, cap = read_state(kinds)
+        fp, reserves, px, cap = f_state.result() if f_state else read_state(kinds)
+        last = state.get("best") or {}
+        # 12-23：プールが動かなくても、基本料金が下がれば黒字になる。前の案が今の値段で黒字なら待たずに試算し直す（前は最長 120 秒待った）
+        ripe = bool(k) and last.get("profit_usd", 0) - last.get("gas", 0) * (gas_wei or 0) / 1e18 * px > 0
         res["eth_usd"] = round(px, 2)
         res["max_deposit_usdc"] = cap / 1e6 if cap is not None else None
         if px <= 0:
             fail(res, "price_unreliable")
-        elif fp == state.get("fp") and t0 - state.get("eval_t", 0) < REEVAL_SEC:
+        elif fp == state.get("fp") and not ripe and t0 - state.get("eval_t", 0) < REEVAL_SEC:
             fail(res, "same_state")
         else:
-            gas_wei = int(rpc("eth_gasPrice", []), 16)
-            best, top, why = evaluate(kinds, reserves, px, gas_wei, cap)
+            state.setdefault("first_eval_block", head)
+            if k:
+                rows, top, why = evaluate_live(kinds, k, reserves, px, gas_wei, cap)
+                best = dict(rows[0]) if rows else None
+            else:
+                gas_wei = int(rpc("eth_gasPrice", []), 16)
+                best, top, why = evaluate(kinds, reserves, px, gas_wei, cap)
+                rows = [dict(best)] if best else []
             state["fp"], state["eval_t"], state["last_eval_block"] = fp, t0, head
             res["gas_gwei"] = round(gas_wei / 1e9, 4)
             if top:
                 state["gap"] = {"loop": top["loop"], "size_usd": top["size"] / 1e6, "est_usd": round((top["out"] - top["size"]) / 1e6, 4)}
-            data = best.pop("data") if best else None
+            if best:
+                best.pop("data")
             state["best"] = best
             if best and best["net_usd"] > 0:      # 送るかは live/ai_live.py が直前の試算・ガス代・上限・閉じ込めを確かめて決める
-                res["intents"] = [{"chain": CHAIN, "why": f"{best['loop']} {best['size_usd']:.0f} USDC 純益 {best['net_usd']:.4f} ドル", "data": data}]
+                res["intents"] = [{"chain": CHAIN, "why": f"{b['loop']} {b['size_usd']:.0f} USDC 純益 {b['net_usd']:.4f} ドル", "data": b["data"]}
+                                  for b in rows[:3] if b["net_usd"] > 0]      # 残高が足りないときのため、ガスの少ない次の案も渡す
             if best:                       # 12-22 paper-judge：送る係の見積もりでも黒字だった回数と、いちばん良い値（live/ を付けるかの目安）
                 state["sendable"] = state.get("sendable", 0) + (best["send_net_usd"] > 0)
                 state["best_send_net_usd"] = max(state.get("best_send_net_usd", best["send_net_usd"]), best["send_net_usd"])
@@ -626,7 +736,11 @@ def _step(state, res):
                 fail(res, "sim_negative")
             elif not why:
                 fail(res, "no_opportunity")
-    if loops and time.time() - t0 < STEP_BUDGET_SEC:
+    race = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
+    res["decide_sec"] = round(time.time() - t0, 2)      # 依頼が決まるまで。競争の記録は後（依頼がある回は、すぐ返して次の回に回す）
+    if not res.get("intents") or not k:
+        race = judge(state, scan(state, head, res), res, before)
+    if loops and not k and time.time() - t0 < STEP_BUDGET_SEC:      # 本番に出た後は、過去の再現（1 回 5〜30 秒）で次のブロックを逃さない
         replay_one(state, kinds, res)
     res.update({"head": head, "mark": "発行・交換・償還の実際の契約を順に動かす eth_call（state override で USDC を持たせる）",
                 "gap": state.get("gap"), "best": state.get("best"), "race_cum": race, "rivals": state.get("rivals", [])[-4:],

@@ -837,6 +837,27 @@ def _session():
     return _SESSION
 
 
+# 12-23 オーナー指示（fb_peg_frxusd_eth の改善）：公開の待ち行列に出さない送り先。取り消しになる取引はブロックに入らない＝失敗してもガス代がかからない。
+# hint=hash：中身を探し屋に見せない（取引の番号だけ）。/fast：登録された作り手の全部に渡す
+PRIVATE_URLS = {"ethereum": "https://rpc.flashbots.net/fast?hint=hash"}
+
+
+def send_private(chain, params, post=None):
+    """署名済みの取引を、非公開の送り先だけに出す。公開の提供元には決して出さない（断られたらエラーを返すだけ）。"""
+    url = PRIVATE_URLS.get(chain)
+    if not url:
+        return {"error": {"code": -32601, "message": f"no private route for {chain}"}}
+    import requests
+    try:
+        j = (post or requests.post)(url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_sendRawTransaction", "params": params}, timeout=8).json()
+    except Exception as e:  # noqa: BLE001
+        return {"error": {"code": -32000, "message": f"private send: {type(e).__name__}"}}
+    if isinstance(j, dict) and isinstance(j.get("result"), str):
+        return {"result": j["result"]}
+    err = j.get("error") if isinstance(j, dict) else None
+    return {"error": err if isinstance(err, dict) else {"code": -32000, "message": str(err)[:200]}}
+
+
 def warm(router, chain, n=1):
     """そのチェーンの送信の接続を n 本ずつ開いておく（eth_chainId を聞くだけ）。返り値は答えた数。"""
     ps = [p for p in router.on_chain(chain) if "live" in p.lanes]
@@ -1123,6 +1144,8 @@ def serve(cfg: dict):
             lane = effective_lane(parts[0], caller, str(body.get("method", "")))
             if body["method"] == "qd_warm":
                 res = {"result": warm(router, parts[1], *(body.get("params") or [])[:1])} if parts[0] == "live" else {"error": {"code": -32601, "message": "live only"}}
+            elif body["method"] == "qd_sendPrivate":
+                res = send_private(parts[1], body.get("params") or []) if parts[0] == "live" else {"error": {"code": -32601, "message": "live only"}}
             elif str(body["method"]).startswith("qd_"):      # 中継が自分で答える（待ち時間は handler_ms に数えない）
                 res = feed_answer(feeds, parts[1], body["method"], body.get("params", []))
             else:

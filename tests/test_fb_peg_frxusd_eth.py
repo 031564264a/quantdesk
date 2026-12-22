@@ -176,6 +176,7 @@ def env(monkeypatch):
     u = load()
     c = Chain(u)
     monkeypatch.setattr(u, "rpc", c.rpc)
+    monkeypatch.setattr(u, "contract", lambda: None)
     return u, c
 
 

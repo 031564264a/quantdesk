@@ -43,10 +43,17 @@ EXEC_POLL_SEC = float(os.environ.get("QD_AI_EXEC_POLL_SEC", "1"))
 REG = ROOT / "live" / "ai_deployed.json"     # {単位: {チェーン: 契約}}（このプログラムだけが書く）
 LEDGER = ROOT / "live" / "ai_ledger.json"
 OUT = ROOT / "wiki" / "status" / "ai_live.json"
+PRIV = ROOT / "live" / "ai_private.json"     # 非公開の口に出して、結果を待っている取引（execute だけが書く）
 SB = [ROOT / "runner" / "scoreboard_ds.json", ROOT / "runner" / "scoreboard.json"]
 # 12-19 23:35 オーナー指示「1 日 3 回のデプロイ上限は無くしてください」：0＝回数の上限なし。費用の上限（1 回・1 日の n_daily_loss_usd）は残る
 MAX_DEPLOYS_PER_DAY = 0
 INTENT_MAX_AGE = 90                           # 依頼が古すぎれば送らない（秒）。12-17 02:17：30 秒ごとの単位に合わせて短く
+# 12-23 オーナー指示（fb_peg_frxusd_eth の改善）：非公開の口（中継の qd_sendPrivate）だけに送る単位。失敗してもガス代がかからない
+PRIVATE = {"fb_peg_frxusd_eth": "ethereum"}
+PRIVATE_GAP = 10                              # 同じ番号（nonce）で新しいブロックごとに出し直す。入るのは 1 本だけ
+PRIVATE_KEEP = 330                            # 送り先は 25 ブロック（約 5 分）試して捨てる。この秒数が過ぎて受領書が無ければ「入らなかった・損 0」
+PRIVATE_PAY = 0.95                            # ガス代（チップ込み）に払ってよいのは受け取る額のここまで
+PRIVATE_BID = 0.5                             # 残る利益のうち、作り手へのチップに回す割合
 SEND_GAP = 60                                 # 同じ単位の送信の間隔（秒）
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
@@ -786,7 +793,9 @@ def cash_delta(chain, to, logs, cash):
         dec = 18
         if tok != NATIVE_PSEUDO:
             try:
-                dec = int(rpc(chain, "eth_call", [{"to": tok, "data": "0x313ce567"}, "latest"]), 16)
+                dec = _DEC.get((chain, tok))
+                if dec is None:
+                    dec = _DEC[(chain, tok)] = int(rpc(chain, "eth_call", [{"to": tok, "data": "0x313ce567"}, "latest"]), 16)
             except Exception:  # noqa: BLE001
                 return False, f"{tok} の桁が取れない", None
         usd += n / 10 ** dec * px
@@ -794,6 +803,9 @@ def cash_delta(chain, to, logs, cash):
 
 
 BAL_POOL = ThreadPoolExecutor(max_workers=2)
+PRIV_POOL = ThreadPoolExecutor(max_workers=6)
+_PRIV_SEEN = {}
+_DEC = {}                                     # (チェーン, トークン) → 桁。変わらないので 1 回だけ聞く
 POOL = ThreadPoolExecutor(max_workers=4)      # 送る前の読み取りを同時に聞く
 _SIGNERS = {}
 
@@ -901,6 +913,148 @@ def _retry(fn, until):
 def _stamps(chain, n=5, timeout=4):
     h = int(rpc(chain, "eth_blockNumber", [], timeout=timeout), 16)
     return [int(b["timestamp"], 16) for b in BURST_POOL.map(lambda i: rpc(chain, "eth_getBlockByNumber", [hex(i), False], timeout=timeout), range(h - n + 1, h + 1))]
+
+
+def next_base(blk):
+    """次のブロックの基本料金。EIP-1559 の式で決まるので、余裕を取らずに分かる。"""
+    base, used, half = int(blk["baseFeePerGas"], 16), int(blk["gasUsed"], 16), int(blk["gasLimit"], 16) // 2
+    if used > half:
+        return base + max(base * (used - half) // half // 8, 1)
+    return base - base * (half - used) // half // 8
+
+
+def private_fee(recv_usd, est, base, bal, npx, room_usd, cap):
+    """(見送る理由, ガスの上限, maxFeePerGas, チップ, 見込みのガス代 USD)。取り消しはブロックに入らないので、ガスの余裕は 5% だけ。
+    どの値段で入っても、払う額は受け取る額を超えない。"""
+    gas, used = est * 105 // 100, est * 92 // 100        # 実際に使うのは見積もりの 85〜87%（手元のフォーク 3 件）
+    pay = int(PRIVATE_PAY * recv_usd / npx * 1e18 / used)
+    top = min(pay, int(room_usd / npx * 1e18 / gas))
+    if cap:
+        top = min(top, cap)
+    if top <= base:
+        return f"ガス代が利益か上限を超える（受け取り {recv_usd:.4f}、ガス {used * base / 1e18 * npx:.4f} ドル）", 0, 0, 0, 0.0
+    if bal // gas <= base:
+        return f"残高不足（要る {gas * base / 1e18:.6f}、ある {bal / 1e18:.6f} ETH）", 0, 0, 0, 0.0
+    top = min(top, bal // gas)
+    tip = min(max(int((pay - base) * PRIVATE_BID), 1), top - base)
+    return None, gas, top, tip, used * (base + tip) / 1e18 * npx
+
+
+def private_send(chain, to, data, signer_fn, limits, today, waiting):
+    """(見送る理由, 記録)。読み取りは全部同時に聞く。守りは今までどおり：試算が通る・閉じ込め無し・1 回と 1 日の上限・停止スイッチ。"""
+    t0 = time.time()
+    call = {"from": OWNER, "to": to, "data": data}
+    q = {"gas": PRIV_POOL.submit(rpc, chain, "eth_estimateGas", [call]), "blk": PRIV_POOL.submit(rpc, chain, "eth_getBlockByNumber", ["latest", False]),
+         "bal": PRIV_POOL.submit(rpc, chain, "eth_getBalance", [OWNER, "latest"]), "px": PRIV_POOL.submit(native_usd, chain),
+         "logs": PRIV_POOL.submit(_sim_logs, chain, to, data), "nonce": PRIV_POOL.submit(rpc, chain, "eth_getTransactionCount", [OWNER, "latest"])}
+    r = {k: f.result() for k, f in q.items()}            # どれか 1 つでも読めなければ例外＝送らない
+    if not r["px"] or not CASH.get(chain):
+        return "価格か CASH の表が無い", None
+    ok, why, recv = cash_delta(chain, to, r["logs"], CASH[chain])
+    if not ok:
+        return why, None
+    g = chain_cap(limits, chain)
+    if g is not None and g <= 0:
+        return "ガスの上限が 0", None
+    spent = others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) + max([x["max_usd"] for x in waiting] or [0.0])
+    room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - spent) * 0.999
+    why, gas, max_fee, tip, cost = private_fee(recv, int(r["gas"], 16), next_base(r["blk"]), int(r["bal"], 16), r["px"], room, int(g * 1e9) if g else None)
+    if why:
+        return why, None
+    if KILL.exists() or burst_quiet(chain):
+        return "停止スイッチか、時刻に合わせて送る単位に番号を譲る", None
+    nonce = int(r["nonce"], 16)
+    h = rpc(chain, "qd_sendPrivate", [raw_tx(1, nonce, signer_fn(), to, data, gas, max_fee, tip)])
+    return None, {"tx": h, "nonce": nonce, "at": time.time(), "head": int(r["blk"]["number"], 16), "recv_usd": round(recv, 6), "gas_usd": round(cost, 6),
+                  "max_usd": round(gas * max_fee / 1e18 * r["px"], 6), "tip_gwei": round(tip / 1e9, 4), "base_gwei": round(next_base(r["blk"]) / 1e9, 4),
+                  "check_ms": round((time.time() - t0) * 1000)}
+
+
+_PRIV_LOOK = [0.0]
+
+
+def private_settle(today, report, now):
+    """非公開の口に出した取引の結果を拾う。入っていれば帳簿と履歴に書き、時間切れなら損 0 で捨てる。送る係は待たずに次へ進む。"""
+    st = jload(PRIV, {})
+    waiting = st.get("waiting") or []
+    if not waiting or now - _PRIV_LOOK[0] < 4:
+        return st
+    _PRIV_LOOK[0] = now
+    keep, tot = [], st.setdefault("total", {"sent": 0, "landed": 0, "dropped": 0, "reverted": 0})
+    for x in waiting:
+        try:
+            rec = rpc(x["chain"], "eth_getTransactionReceipt", [x["tx"]])
+        except Exception:  # noqa: BLE001
+            keep.append(x)                               # 読めないうちは捨てない（入った取引の数え落としを防ぐ）
+            continue
+        if not rec:
+            if now - x["at"] < PRIVATE_KEEP:
+                keep.append(x)
+            else:
+                tot["dropped"] += 1
+            continue
+        try:
+            used = int(rec["gasUsed"], 16) * int(rec["effectiveGasPrice"], 16) / 1e18 * (native_usd(x["chain"]) or 0) or x["max_usd"]
+        except Exception:  # noqa: BLE001
+            used = x["max_usd"]
+        ok_tx, got = rec.get("status") == "0x1", None
+        if ok_tx:
+            try:
+                read, _, usd = cash_delta(x["chain"], x["to"], rec.get("logs") or [], CASH.get(x["chain"]) or {})
+                got = round(usd, 6) if read else None
+            except Exception:  # noqa: BLE001
+                got = None
+        k = "landed" if ok_tx else "reverted"
+        tot[k] += 1
+        today[k] = today.get(k, 0) + 1
+        today["sent"] += 1
+        today["loss_usd"] = round(today["loss_usd"] + used + max(-(got or 0.0), 0.0), 6)
+        if ok_tx:
+            today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got if got is not None else x["recv_usd"], 0.0), 6)
+        report["sent"].append({"unit": x["unit"], "chain": x["chain"], "tx": x["tx"], "status": rec.get("status"), "gas_usd": round(used, 4), "received_usd": got,
+                               "profit_is": "estimate_before_send" if got is None else "receipt", "why": x["why"], "private": True,
+                               "age_at_send_ms": x.get("age_ms"), "check_ms": x["check_ms"], "block": int(rec.get("blockNumber") or "0x0", 16), "intent_head": x["head"]})
+    st["waiting"] = keep
+    jsave_atomic(PRIV, st)
+    try:
+        jsave(OUT.with_name("ai_live_private.json"), {"updated": jst(now), **st})
+    except Exception:  # noqa: BLE001
+        pass
+    return st
+
+
+def private_unit(unit, chains, sel, v, limits, today, state, signer_fn, report, now):
+    """PRIVATE の単位の依頼を、良い順に 1 本だけ出す。"""
+    if now - state.get(unit, 0) < PRIVATE_GAP:
+        return
+    for it in ((v.get("latest") or {}).get("intents") or [])[:3]:
+        chain, data = str(it.get("chain", "")), str(it.get("data", ""))
+        to, key = chains.get(chain), f"{unit}@{chain}"
+        if chain != PRIVATE[unit] or not to or not re.fullmatch(r"0x[0-9a-fA-F]+", data) or not sel or data[:10].lower() != sel:
+            report["skipped"][key] = "チェーンか関数が live.yaml と違う"
+            continue
+        st = jload(PRIV, {})
+        waiting = st.setdefault("waiting", [])
+        try:
+            why, row = private_send(chain, to, data, signer_fn, limits, today, waiting)
+        except Exception as e:  # noqa: BLE001
+            why, row = f"試算で取り消し・エラー：{str(e)[:260]}", None
+        if why:
+            report["skipped"][key] = why
+            st["last_skips"] = ((st.get("last_skips") or []) + [{"at": jst(now), "why": why[:200], "intent": str(it.get("why", ""))[:80]}])[-30:]
+        else:
+            row.update(unit=unit, chain=chain, to=to, why=str(it.get("why", ""))[:120], age_ms=round((time.time() - float(v.get("last_ok") or 0)) * 1000))
+            waiting.append(row)
+            tot = st.setdefault("total", {"sent": 0, "landed": 0, "dropped": 0, "reverted": 0})
+            tot["sent"] += 1
+            state[unit] = now
+        jsave_atomic(PRIV, st)
+        try:
+            jsave(OUT.with_name("ai_live_private.json"), {"updated": jst(now), **st})
+        except Exception:  # noqa: BLE001
+            pass
+        if not why:
+            return
 
 
 def raw_tx(cid, nonce, signer, to, data, gas, max_fee, tip):
@@ -1164,6 +1318,7 @@ def execute(signer_cls=KmsSigner, now=None):
     seen = led.setdefault("_sent_hashes", [])           # 同じ依頼を 2 度送らない
     b = board()
     signer = None
+    private_settle(today, report, now)
     for unit, chains in sorted(reg.items(), key=lambda x: x[0] not in PRE_OPEN):      # 開く時刻が決まっている単位を先に
         v = b.get(unit) or {}
         latest = v.get("latest") or {}
@@ -1172,6 +1327,11 @@ def execute(signer_cls=KmsSigner, now=None):
             report["skipped"][unit] = "gate: " + "; ".join(probs[:3])
             continue
         if now - float(v.get("last_ok") or 0) > INTENT_MAX_AGE:
+            continue
+        if unit in PRIVATE:
+            if _PRIV_SEEN.get(unit) != v.get("last_ok"):      # 同じ回の依頼は 1 度だけ調べる
+                _PRIV_SEEN[unit] = v.get("last_ok")
+                private_unit(unit, chains, selector_of(cfg["src"], cfg["entry"]), v, limits, today, state, lambda: cached_signer(signer_cls, key), report, now)
             continue
         if now - state.get(unit, 0) < SEND_GAP:
             continue
