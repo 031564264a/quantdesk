@@ -49,7 +49,8 @@
     },
     "self_funded": false,
     "kept_usd": 1464.6305,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0xa39491ce33ccd871311c100d616b0a2951d863f4e7e9c55fb654a805c38eecff",
@@ -76,7 +77,8 @@
     },
     "self_funded": true,
     "kept_usd": 1.8208,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -287,7 +289,8 @@
     },
     "self_funded": false,
     "kept_usd": 667.9907,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0xcea211277c51d5b7615e6b666b970fbf0cf691bfa2113a7a3130fefa96e20716",
@@ -327,7 +330,8 @@
     },
     "self_funded": false,
     "kept_usd": 42.3716,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x624baeef790d2130857dcd6a6dbc22e8ad7419b752e8e72cb69d4ce21f443cb5",
@@ -353,7 +357,8 @@
     },
     "self_funded": true,
     "kept_usd": 11.1767,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -693,6 +698,337 @@
   "target": true
  },
  {
+  "market": "aave_polygon",
+  "chain": "polygon",
+  "kind": "aave",
+  "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
+  "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
+  "count_24h": 11,
+  "net_pos_usd": 844.38,
+  "max_net_usd": 565.59,
+  "n_liquidators": 5,
+  "slow_share": 0.09,
+  "slow_catchable_net_usd": 0.0,
+  "slow_self_funded_net_usd": null,
+  "slow_unrealized_net_usd": null,
+  "bad_debt": 0,
+  "top_liquidators": [
+   "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
+   "0x83379b15ffc4d048b31f6ad7e53e0d3bcc133a93",
+   "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e"
+  ],
+  "evidence": [
+   {
+    "tx": "0x1da7cb9bcc9589e95b36aa45f6b696e1e4e89dedba968b286e528d6f08931d9b",
+    "block": 99446034,
+    "liquidator": "0x83379b15ffc4d048b31f6ad7e53e0d3bcc133a93",
+    "sender": "0xfa981d6a5489f3003514a05582d4010570fd1188",
+    "user": "0xea25d5dd80c4d22cd516003d9c434684cf6f0512",
+    "coll": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+    "debt": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+    "debt_amt": "243700",
+    "net_usd": 0.0004,
+    "bucket": ">300s",
+    "market_id": null,
+    "c_coll": null,
+    "route": {
+     "contract": "0x34f56588282ce44972049ff1165ccaf885e6fb11",
+     "flash": [
+      {
+       "by": "balancer",
+       "lender": "0xba12222222228d8ba445958a75a0704d566bf2c8"
+      }
+     ],
+     "swaps": [
+      {
+       "pool": "0x08d917a84e4c8f49b07d41cbb62ed541b8e7ca72",
+       "kind": "v2",
+       "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+       "in_amt": "4638938034626934373",
+       "out": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
+       "out_amt": "263806239832074857"
+      },
+      {
+       "pool": "0x5b2c047bd46650c2e407e3417a159e7f12687440",
+       "kind": "v3",
+       "in": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
+       "in_amt": "263806239832074857",
+       "out": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+       "out_amt": "263815"
+      }
+     ],
+     "kept": {},
+     "selector": "0x00000000"
+    },
+    "self_funded": false,
+    "kept_usd": 0.0,
+    "unrealized": false,
+    "builder_pay_usd": null
+   },
+   {
+    "tx": "0xf8f5ed2e05286ab4d48e8a0ebfd231ed9b3e3c66683d3f3467306328a1034759",
+    "block": 99489697,
+    "liquidator": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
+    "sender": "0x94ed3e8f42054bedb9c51c43ef697ddb32440836",
+    "user": "0x3c70cb4e44d97e732692229301581d8a737ab2cf",
+    "coll": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+    "debt": "0x2791bca1f2de4661ed88a30c99a7a9449aa84174",
+    "debt_amt": "8979587906",
+    "net_usd": 565.5908,
+    "bucket": "same_block",
+    "market_id": null,
+    "c_coll": null,
+    "route": {
+     "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
+     "flash": [],
+     "swaps": [],
+     "kept": {},
+     "selector": "0xe192003b"
+    },
+    "self_funded": true,
+    "kept_usd": 0.0,
+    "unrealized": true,
+    "builder_pay_usd": null
+   },
+   {
+    "tx": "0x70d1b7c792a076ddb6fc989d09cfc0d3c6d2d84bfb6b36db78c6d00ab6208a56",
+    "block": 99441492,
+    "liquidator": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
+    "sender": "0x6a17971efbc1a5c23e0a2ea92c595afbd87a2584",
+    "user": "0x162267264247cbf6a982f69220ea801aef5c2117",
+    "coll": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+    "debt": "0x53e0bca35ec356bd5dddfebbd1fc0fd03fabad39",
+    "debt_amt": "228741433096297048024",
+    "net_usd": 111.0001,
+    "bucket": "same_block",
+    "market_id": null,
+    "c_coll": null,
+    "route": {
+     "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
+     "flash": [],
+     "swaps": [
+      {
+       "pool": "0x3dc10d7bfb94eeb009203e84a653e5764f71771d",
+       "kind": "v3",
+       "in": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619",
+       "in_amt": "1193446468924501719"
+      }
+     ],
+     "kept": {},
+     "selector": "0xe193006d"
+    },
+    "self_funded": false,
+    "kept_usd": 0.0,
+    "unrealized": true,
+    "builder_pay_usd": null
+   }
+  ],
+  "routes": {
+   "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa": {
+    "n": 7,
+    "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
+    "selector": "0xe193006d",
+    "flash": {},
+    "pools": {
+     "v3:0x3dc10d7bfb94eeb009203e84a653e5764f71771d": 1,
+     "v2:0xc84f479bf220e38ba3bd0262049bad47aaa673ee": 3,
+     "v3:0x0e3eb2c75bd7dd0e12249d96b1321d9570764d77": 2,
+     "v4:0x67366782805870060151383f4bbff9dab53e5cd6": 2,
+     "v3:0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7": 1
+    },
+    "examples": [
+     {
+      "tx": "0x70d1b7c792a076ddb6fc989d09cfc0d3c6d2d84bfb6b36db78c6d00ab6208a56",
+      "net_usd": 111.0001,
+      "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
+      "flash": [],
+      "swaps": [
+       {
+        "pool": "0x3dc10d7bfb94eeb009203e84a653e5764f71771d",
+        "kind": "v3",
+        "in": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619",
+        "in_amt": "1193446468924501719"
+       }
+      ],
+      "kept": {},
+      "selector": "0xe193006d"
+     },
+     {
+      "tx": "0x9b0249d76b71f60347c909d602c06d6d31af6efacf4bc9584c552f7f25016446",
+      "net_usd": 7.3737,
+      "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
+      "flash": [],
+      "swaps": [
+       {
+        "pool": "0xc84f479bf220e38ba3bd0262049bad47aaa673ee",
+        "kind": "v2",
+        "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+        "in_amt": "2114358704760701025420"
+       },
+       {
+        "pool": "0x0e3eb2c75bd7dd0e12249d96b1321d9570764d77",
+        "kind": "v3",
+        "out": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+        "out_amt": "176"
+       }
+      ],
+      "kept": {},
+      "selector": "0xe1930054"
+     }
+    ]
+   },
+   "0x83379b15ffc4d048b31f6ad7e53e0d3bcc133a93": {
+    "n": 1,
+    "contract": "0x34f56588282ce44972049ff1165ccaf885e6fb11",
+    "selector": "0x00000000",
+    "flash": {
+     "balancer": 1
+    },
+    "pools": {
+     "v2:0x08d917a84e4c8f49b07d41cbb62ed541b8e7ca72": 1,
+     "v3:0x5b2c047bd46650c2e407e3417a159e7f12687440": 1
+    },
+    "examples": [
+     {
+      "tx": "0x1da7cb9bcc9589e95b36aa45f6b696e1e4e89dedba968b286e528d6f08931d9b",
+      "net_usd": 0.0004,
+      "contract": "0x34f56588282ce44972049ff1165ccaf885e6fb11",
+      "flash": [
+       {
+        "by": "balancer",
+        "lender": "0xba12222222228d8ba445958a75a0704d566bf2c8"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0x08d917a84e4c8f49b07d41cbb62ed541b8e7ca72",
+        "kind": "v2",
+        "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+        "in_amt": "4638938034626934373",
+        "out": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
+        "out_amt": "263806239832074857"
+       },
+       {
+        "pool": "0x5b2c047bd46650c2e407e3417a159e7f12687440",
+        "kind": "v3",
+        "in": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
+        "in_amt": "263806239832074857",
+        "out": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+        "out_amt": "263815"
+       }
+      ],
+      "kept": {},
+      "selector": "0x00000000"
+     }
+    ]
+   },
+   "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e": {
+    "n": 1,
+    "contract": "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e",
+    "selector": "0x3c143c6d",
+    "flash": {},
+    "pools": {
+     "v3:0x254aa3a898071d6a2da0db11da73b02b4646078f": 1
+    },
+    "examples": [
+     {
+      "tx": "0x2882df3a002fcb3ddfd46b1d1c742c97d231bd73fcc05b9570c24ac16079e9c2",
+      "net_usd": 0.0028,
+      "contract": "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e",
+      "flash": [],
+      "swaps": [
+       {
+        "pool": "0x254aa3a898071d6a2da0db11da73b02b4646078f",
+        "kind": "v3",
+        "in": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
+        "in_amt": "330060676799076300",
+        "out": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+        "out_amt": "330347"
+       }
+      ],
+      "kept": {},
+      "selector": "0x3c143c6d"
+     }
+    ]
+   },
+   "0x5d294e2558f1c610a563a0ec03c2160e5c0de413": {
+    "n": 1,
+    "contract": "0xf18401443033029c04b9f30979f9f422d973a5c2",
+    "selector": "0x00000000",
+    "flash": {},
+    "pools": {
+     "v3:0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7": 1
+    },
+    "examples": [
+     {
+      "tx": "0x9658369c6966d517eefc73204e7b39db340e38bae05e2943c6bd494339774ad7",
+      "net_usd": 102.153,
+      "contract": "0xf18401443033029c04b9f30979f9f422d973a5c2",
+      "flash": [],
+      "swaps": [
+       {
+        "pool": "0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7",
+        "kind": "v3",
+        "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+        "in_amt": "30217997969938058104012"
+       }
+      ],
+      "kept": {},
+      "selector": "0x00000000"
+     }
+    ]
+   },
+   "0xfef4b0f860cdb96e673effe4bcec615dd4f6d771": {
+    "n": 1,
+    "contract": "0xfef4b0f860cdb96e673effe4bcec615dd4f6d771",
+    "selector": "0x83a04c8d",
+    "flash": {
+     "morpho": 1
+    },
+    "pools": {
+     "v3:0x9a72fc3fb9e99087d2eae500355e7902c763f9b3": 1,
+     "v4:0x67366782805870060151383f4bbff9dab53e5cd6": 1
+    },
+    "examples": [
+     {
+      "tx": "0x4e03b5553dcaf5082fa922bbfee72591c2cf5d7ad05d594d60e9d1276ca6ffc9",
+      "net_usd": 9.2409,
+      "contract": "0xfef4b0f860cdb96e673effe4bcec615dd4f6d771",
+      "flash": [
+       {
+        "by": "morpho",
+        "lender": "0x1bf0c2541f820e775182832f06c0b7fc27a25f67"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0x9a72fc3fb9e99087d2eae500355e7902c763f9b3",
+        "kind": "v3",
+        "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+        "in_amt": "2857441799714947167273",
+        "out": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+        "out_amt": "152999529"
+       },
+       {
+        "pool": "0x67366782805870060151383f4bbff9dab53e5cd6",
+        "kind": "v4",
+        "in": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
+        "in_amt": "152999529",
+        "out": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+        "out_amt": "152854666"
+       }
+      ],
+      "kept": {},
+      "selector": "0x83a04c8d"
+     }
+    ]
+   }
+  },
+  "price_suspect": 0,
+  "score": 32.086,
+  "target": true
+ },
+ {
   "market": "aave_auto_celo_0x970b12",
   "chain": "celo",
   "kind": "aave_auto",
@@ -769,7 +1105,8 @@
     },
     "self_funded": false,
     "kept_usd": 171.8513,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0xaac8af263e70d9222c75ffae58c322fc7b6c4609bdc159e7956d5a5a83165ab2",
@@ -802,7 +1139,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -955,7 +1293,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0xd19796109a10fae79070915af74cd4dca7402408ac149e14bb1eb20ae8e4450e",
@@ -995,7 +1334,8 @@
     },
     "self_funded": false,
     "kept_usd": 7.5113,
-    "unrealized": true
+    "unrealized": true,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x02e0753a9f13a31f86797115e3c9147194630a304fc5277234d2725c987b66c2",
@@ -1046,7 +1386,8 @@
     },
     "self_funded": false,
     "kept_usd": 125.9392,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -1888,7 +2229,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": true
+    "unrealized": true,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -1958,296 +2300,6 @@
   },
   "price_suspect": 0,
   "score": 18.984,
-  "target": true
- },
- {
-  "market": "aave_polygon",
-  "chain": "polygon",
-  "kind": "aave",
-  "addr": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-  "native": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
-  "count_24h": 9,
-  "net_pos_usd": 269.55,
-  "max_net_usd": 111.0,
-  "n_liquidators": 4,
-  "slow_share": 0.11,
-  "slow_catchable_net_usd": 0.0,
-  "slow_self_funded_net_usd": null,
-  "slow_unrealized_net_usd": null,
-  "bad_debt": 0,
-  "top_liquidators": [
-   "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
-   "0x83379b15ffc4d048b31f6ad7e53e0d3bcc133a93",
-   "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e"
-  ],
-  "evidence": [
-   {
-    "tx": "0x1da7cb9bcc9589e95b36aa45f6b696e1e4e89dedba968b286e528d6f08931d9b",
-    "block": 99446034,
-    "liquidator": "0x83379b15ffc4d048b31f6ad7e53e0d3bcc133a93",
-    "sender": "0xfa981d6a5489f3003514a05582d4010570fd1188",
-    "user": "0xea25d5dd80c4d22cd516003d9c434684cf6f0512",
-    "coll": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-    "debt": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-    "debt_amt": "243700",
-    "net_usd": 0.0004,
-    "bucket": ">300s",
-    "market_id": null,
-    "c_coll": null,
-    "route": {
-     "contract": "0x34f56588282ce44972049ff1165ccaf885e6fb11",
-     "flash": [
-      {
-       "by": "balancer",
-       "lender": "0xba12222222228d8ba445958a75a0704d566bf2c8"
-      }
-     ],
-     "swaps": [
-      {
-       "pool": "0x08d917a84e4c8f49b07d41cbb62ed541b8e7ca72",
-       "kind": "v2",
-       "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-       "in_amt": "4638938034626934373",
-       "out": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
-       "out_amt": "263806239832074857"
-      },
-      {
-       "pool": "0x5b2c047bd46650c2e407e3417a159e7f12687440",
-       "kind": "v3",
-       "in": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
-       "in_amt": "263806239832074857",
-       "out": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-       "out_amt": "263815"
-      }
-     ],
-     "kept": {},
-     "selector": "0x00000000"
-    },
-    "self_funded": false,
-    "kept_usd": 0.0,
-    "unrealized": false
-   },
-   {
-    "tx": "0x70d1b7c792a076ddb6fc989d09cfc0d3c6d2d84bfb6b36db78c6d00ab6208a56",
-    "block": 99441492,
-    "liquidator": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
-    "sender": "0x6a17971efbc1a5c23e0a2ea92c595afbd87a2584",
-    "user": "0x162267264247cbf6a982f69220ea801aef5c2117",
-    "coll": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-    "debt": "0x53e0bca35ec356bd5dddfebbd1fc0fd03fabad39",
-    "debt_amt": "228741433096297048024",
-    "net_usd": 111.0001,
-    "bucket": "same_block",
-    "market_id": null,
-    "c_coll": null,
-    "route": {
-     "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
-     "flash": [],
-     "swaps": [
-      {
-       "pool": "0x3dc10d7bfb94eeb009203e84a653e5764f71771d",
-       "kind": "v3",
-       "in": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619",
-       "in_amt": "1193446468924501719"
-      }
-     ],
-     "kept": {},
-     "selector": "0xe193006d"
-    },
-    "self_funded": false,
-    "kept_usd": 0.0,
-    "unrealized": true
-   },
-   {
-    "tx": "0x9658369c6966d517eefc73204e7b39db340e38bae05e2943c6bd494339774ad7",
-    "block": 99464893,
-    "liquidator": "0x5d294e2558f1c610a563a0ec03c2160e5c0de413",
-    "sender": "0x63c6e1811853bd4da1d0f3163a4b01c41bf121d3",
-    "user": "0xa624bd001c1bab28326e28fee8850fba397d7bad",
-    "coll": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-    "debt": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-    "debt_amt": "1623605660",
-    "net_usd": 102.153,
-    "bucket": "same_block",
-    "market_id": null,
-    "c_coll": null,
-    "route": {
-     "contract": "0xf18401443033029c04b9f30979f9f422d973a5c2",
-     "flash": [],
-     "swaps": [
-      {
-       "pool": "0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7",
-       "kind": "v3",
-       "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-       "in_amt": "30217997969938058104012"
-      }
-     ],
-     "kept": {},
-     "selector": "0x00000000"
-    },
-    "self_funded": false,
-    "kept_usd": 0.0,
-    "unrealized": true
-   }
-  ],
-  "routes": {
-   "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa": {
-    "n": 6,
-    "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
-    "selector": "0xe193006d",
-    "flash": {},
-    "pools": {
-     "v3:0x3dc10d7bfb94eeb009203e84a653e5764f71771d": 1,
-     "v2:0xc84f479bf220e38ba3bd0262049bad47aaa673ee": 3,
-     "v3:0x0e3eb2c75bd7dd0e12249d96b1321d9570764d77": 2,
-     "v4:0x67366782805870060151383f4bbff9dab53e5cd6": 2,
-     "v3:0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7": 1
-    },
-    "examples": [
-     {
-      "tx": "0x70d1b7c792a076ddb6fc989d09cfc0d3c6d2d84bfb6b36db78c6d00ab6208a56",
-      "net_usd": 111.0001,
-      "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
-      "flash": [],
-      "swaps": [
-       {
-        "pool": "0x3dc10d7bfb94eeb009203e84a653e5764f71771d",
-        "kind": "v3",
-        "in": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619",
-        "in_amt": "1193446468924501719"
-       }
-      ],
-      "kept": {},
-      "selector": "0xe193006d"
-     },
-     {
-      "tx": "0x9b0249d76b71f60347c909d602c06d6d31af6efacf4bc9584c552f7f25016446",
-      "net_usd": 7.3737,
-      "contract": "0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa",
-      "flash": [],
-      "swaps": [
-       {
-        "pool": "0xc84f479bf220e38ba3bd0262049bad47aaa673ee",
-        "kind": "v2",
-        "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-        "in_amt": "2114358704760701025420"
-       },
-       {
-        "pool": "0x0e3eb2c75bd7dd0e12249d96b1321d9570764d77",
-        "kind": "v3",
-        "out": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-        "out_amt": "176"
-       }
-      ],
-      "kept": {},
-      "selector": "0xe1930054"
-     }
-    ]
-   },
-   "0x83379b15ffc4d048b31f6ad7e53e0d3bcc133a93": {
-    "n": 1,
-    "contract": "0x34f56588282ce44972049ff1165ccaf885e6fb11",
-    "selector": "0x00000000",
-    "flash": {
-     "balancer": 1
-    },
-    "pools": {
-     "v2:0x08d917a84e4c8f49b07d41cbb62ed541b8e7ca72": 1,
-     "v3:0x5b2c047bd46650c2e407e3417a159e7f12687440": 1
-    },
-    "examples": [
-     {
-      "tx": "0x1da7cb9bcc9589e95b36aa45f6b696e1e4e89dedba968b286e528d6f08931d9b",
-      "net_usd": 0.0004,
-      "contract": "0x34f56588282ce44972049ff1165ccaf885e6fb11",
-      "flash": [
-       {
-        "by": "balancer",
-        "lender": "0xba12222222228d8ba445958a75a0704d566bf2c8"
-       }
-      ],
-      "swaps": [
-       {
-        "pool": "0x08d917a84e4c8f49b07d41cbb62ed541b8e7ca72",
-        "kind": "v2",
-        "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-        "in_amt": "4638938034626934373",
-        "out": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
-        "out_amt": "263806239832074857"
-       },
-       {
-        "pool": "0x5b2c047bd46650c2e407e3417a159e7f12687440",
-        "kind": "v3",
-        "in": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
-        "in_amt": "263806239832074857",
-        "out": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
-        "out_amt": "263815"
-       }
-      ],
-      "kept": {},
-      "selector": "0x00000000"
-     }
-    ]
-   },
-   "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e": {
-    "n": 1,
-    "contract": "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e",
-    "selector": "0x3c143c6d",
-    "flash": {},
-    "pools": {
-     "v3:0x254aa3a898071d6a2da0db11da73b02b4646078f": 1
-    },
-    "examples": [
-     {
-      "tx": "0x2882df3a002fcb3ddfd46b1d1c742c97d231bd73fcc05b9570c24ac16079e9c2",
-      "net_usd": 0.0028,
-      "contract": "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e",
-      "flash": [],
-      "swaps": [
-       {
-        "pool": "0x254aa3a898071d6a2da0db11da73b02b4646078f",
-        "kind": "v3",
-        "in": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063",
-        "in_amt": "330060676799076300",
-        "out": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f",
-        "out_amt": "330347"
-       }
-      ],
-      "kept": {},
-      "selector": "0x3c143c6d"
-     }
-    ]
-   },
-   "0x5d294e2558f1c610a563a0ec03c2160e5c0de413": {
-    "n": 1,
-    "contract": "0xf18401443033029c04b9f30979f9f422d973a5c2",
-    "selector": "0x00000000",
-    "flash": {},
-    "pools": {
-     "v3:0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7": 1
-    },
-    "examples": [
-     {
-      "tx": "0x9658369c6966d517eefc73204e7b39db340e38bae05e2943c6bd494339774ad7",
-      "net_usd": 102.153,
-      "contract": "0xf18401443033029c04b9f30979f9f422d973a5c2",
-      "flash": [],
-      "swaps": [
-       {
-        "pool": "0x9b08288c3be4f62bbf8d1c20ac9c5e6f9467d8b7",
-        "kind": "v3",
-        "in": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-        "in_amt": "30217997969938058104012"
-       }
-      ],
-      "kept": {},
-      "selector": "0x00000000"
-     }
-    ]
-   }
-  },
-  "price_suspect": 0,
-  "score": 14.151,
   "target": true
  },
  {
@@ -2324,7 +2376,8 @@
     },
     "self_funded": false,
     "kept_usd": 191.2342,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -2488,7 +2541,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": true
+    "unrealized": true,
+    "builder_pay_usd": null
    },
    {
     "tx": "0xdfdabaa2390bd3d95ffbce3f7c6a2a3910bd9adf0ce859d866010aa37b7237c6",
@@ -2512,7 +2566,8 @@
     },
     "self_funded": true,
     "kept_usd": 0.0,
-    "unrealized": true
+    "unrealized": true,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x6d87cdedda7d7ddcb0bbb1d8c48118e62a3e3774519e7f4da791db9e8e3e6513",
@@ -2538,7 +2593,8 @@
     },
     "self_funded": true,
     "kept_usd": 81.549,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -2886,7 +2942,8 @@
     },
     "self_funded": false,
     "kept_usd": 1.3391,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0xb20d8da337d444c26f86bd4176d700c85b9746357146112e83fc2ca16c94b22f",
@@ -2915,7 +2972,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x3da7fa2c2cb0102696b986bf5d0453a4145dc19ce091143f082c3aa24e83f8dc",
@@ -2953,7 +3011,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -3221,11 +3280,11 @@
   "kind": "aave_auto",
   "addr": "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3",
   "native": null,
-  "count_24h": 48,
-  "net_pos_usd": 2.21,
+  "count_24h": 49,
+  "net_pos_usd": 2.22,
   "max_net_usd": 1.96,
   "n_liquidators": 5,
-  "slow_share": 0.5,
+  "slow_share": 0.47,
   "slow_catchable_net_usd": 0.0,
   "slow_self_funded_net_usd": null,
   "slow_unrealized_net_usd": null,
@@ -3296,7 +3355,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x16dfd975289c32a972ae3f843152614904d666449e14a23abdc8fca144457e97",
@@ -3345,7 +3405,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0965,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x3b0a8ba38164b469756ef931c6e2f87f5d12775564b0120af9d089c2aae2d84e",
@@ -3382,7 +3443,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0801,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -3496,12 +3558,12 @@
     ]
    },
    "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d": {
-    "n": 7,
+    "n": 8,
     "contract": "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
     "selector": "0x3948af85",
     "flash": {
      "aave_v3": 3,
-     "uniswap_v3": 2
+     "uniswap_v3": 3
     },
     "pools": {
      "v3:0x16867d00d45347a2ded25b8cdb7022b3171d4ae0": 2,
@@ -3670,7 +3732,7 @@
    }
   },
   "price_suspect": 0,
-  "score": 0.265,
+  "score": 0.253,
   "target": false
  },
  {
@@ -3739,7 +3801,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -3893,7 +3956,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0681,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -4029,7 +4093,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x95730c8f9bee8bd2767f1a40dafe0cff89a958176f8bfa2ea11e2f54ac4e396c",
@@ -4067,7 +4132,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x36bf84db032bfd31d0e64e593069ec4c9aab9eda66c2dd6c2462219aef884018",
@@ -4096,7 +4162,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -4241,7 +4308,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x8ed1741145389c0bbdcc685cc7e6ebe6ba121326b6f796ce6e206399a05902ec",
@@ -4279,7 +4347,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x172741bb3ae79a78f94d3bf13097c78e88fd6f93925f00538d765fd75e0d3152",
@@ -4317,7 +4386,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -4482,7 +4552,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0x39a03d6c30750d7b875450b8e8ba62502b7e86d58ba3d5dddefe287f8c0d756a",
@@ -4517,7 +4588,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0024,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    },
    {
     "tx": "0xd6b68d7633f474191cbb00a81b62b9b00e1af1bc89567167444824010111b4ce",
@@ -4557,7 +4629,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0008,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -5067,7 +5140,8 @@
     },
     "self_funded": false,
     "kept_usd": 1.3191,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -5177,7 +5251,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": true
+    "unrealized": true,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -5517,7 +5592,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0233,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -6837,7 +6913,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.1008,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -6930,7 +7007,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0116,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -7036,7 +7114,8 @@
     },
     "self_funded": false,
     "kept_usd": null,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -7169,7 +7248,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0298,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -7264,7 +7344,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0171,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -7400,7 +7481,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.3454,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -7516,7 +7598,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": true
+    "unrealized": true,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
@@ -7630,7 +7713,8 @@
     },
     "self_funded": false,
     "kept_usd": 0.0,
-    "unrealized": false
+    "unrealized": false,
+    "builder_pay_usd": null
    }
   ],
   "routes": {
