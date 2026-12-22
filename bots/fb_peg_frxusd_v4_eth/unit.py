@@ -73,11 +73,12 @@ SHARED = (({2, 3}, 150_000), ({1, 4}, 90_000))      # 同じプールを 1 回�
 GAS_BASE = 350_000
 HEAD = [CUSTODIAN, P_FR_WF, V4_WF_FX]
 LOOPS = ("mint", "redeem")
-SIZES = (60, 130, 260, 500, 850, 1900)     # USDC。相手は 117〜850
-PROBE = 20                       # 向きを決めるときの大きさ（USDC）
+SIZES = (40, 60, 90, 130, 190, 260, 370, 500, 700, 1000, 1900)     # USDC。相手は 117〜850
 SPLITS = 6
 MAX_PATHS = 3
-THIN = (P_FR_WF, P_FX_W2, P_FX_LF_A, P_FX_LF_B, P_FX_FE)
+THIN4 = (V4_WF_FX, V4_E_FX)                  # 今の値段と流動性から計算する
+DEEP = (V4_E_U, P_U_W, P_LF_U, P_FE_W)       # 深いので、130 ドル分の値段をそのまま使う
+DEEP_AMT = {USDC: 130 * 10 ** 6, FRAX: 130 * 10 ** 18, WETH: 8 * 10 ** 16, ETH: 8 * 10 ** 16, FRXETH: 8 * 10 ** 16}
 REEVAL_SEC = 120
 MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"
 QUOTER = "0x61ffe014ba17989e743c5f6cb21bf9697530b21e"          # Uniswap QuoterV2
@@ -106,7 +107,6 @@ OWNER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"             # 契約を呼�
 DRY_ADDR = "0x00000000000000000000000000000000000fb1c4"          # 契約がまだ無い間の仮の置き場所
 DEPLOYED = Path(__file__).resolve().parents[2] / "live" / "ai_deployed.json"
 READS = ThreadPoolExecutor(max_workers=12)
-PAIR = ThreadPoolExecutor(max_workers=2)
 
 SESSION = requests.Session()
 SESSION.mount("http://", requests.adapters.HTTPAdapter(pool_maxsize=24))
@@ -125,7 +125,7 @@ S_RES, S_SLOT0, S_FEE = sel("getReserves()"), sel("slot0()"), sel("fee()")
 S_DYI = sel("get_dy(int128,int128,uint256)")
 S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 S_QUOTE4 = sel("quoteExactInputSingle(((address,address,uint24,int24,address),bool,uint128,bytes))")
-S_SLOT04 = sel("getSlot0(bytes32)")
+S_SLOT04, S_LIQ4 = sel("getSlot0(bytes32)"), sel("getLiquidity(bytes32)")
 S_ETHBAL = sel("getEthBalance(address)")
 S_NOT_ENOUGH = sel("NotEnough(uint256,uint256)")
 S_TAKE = sel("take((uint8,uint8,address,address,address,uint256)[],uint256)")      # live/Contract.sol（FrxPegV4）
@@ -233,45 +233,45 @@ def v2_out(x, rin, rout, fee):
     return x * fee * rout // (rin * 10000 + x * fee) if x > 0 and rin > 0 else 0
 
 
-def quote_many(reserves, asks):
-    """asks = [(プール, 渡す通貨, 量)] → 受け取る量の並び（0 = 通らない）。"""
-    calls, slots, out = [], [], [0] * len(asks)
-    for n, (p, tin, amt) in enumerate(asks):
-        if amt <= 0:
-            continue
-        k = KINDS[p]["k"]
-        if k == "custodian":             # 1:1・手数料 0（mintFee・redeemFee。違っていれば、この後の本物の試算で分かる）
-            out[n] = amt * 10 ** 12 if tin == USDC else amt // 10 ** 12
-            continue
-        if k in ("v2", "v2out"):         # 準備金から計算する（読み取りを減らすため。式は Fraxswap の getAmountOut と同じ）
-            r0, r1, fee = reserves[p]
-            out[n] = v2_out(amt, r0, r1, fee) if tin < other(p, tin) else v2_out(amt, r1, r0, fee)
-            continue
-        if k == "v3":
-            c = (QUOTER, S_QUOTE + encode(["(address,address,uint256,uint24,uint160)"], [(tin, other(p, tin), amt, KINDS[p]["fee"], 0)]))
-        elif k == "v4":
-            c = (QUOTER4, S_QUOTE4 + encode(["((address,address,uint24,int24,address),bool,uint128,bytes)"], [(pool_key(p), tin < other(p, tin), amt, b"")]))
-        else:
-            i = KINDS[p]["coins"].index(tin)
-            c = (p, S_DYI + encode(["uint256"] * 3, [i, 1 - i, amt]))
-        calls.append(c)
-        slots.append(n)
-    for n, (ok, b) in zip(slots, multicall(calls) if calls else []):
-        out[n] = word(b) if ok and len(b) >= 32 else 0
+def v4_out(x, up, sqrt_p, liq, fee):
+    """Uniswap v4 の 1 つの範囲の中での受け取り（up：通貨 0 を渡す）。fee は 100 万分のいくつ。範囲をまたぐほど大きい額ではずれるが、選んだ後に本物で試す。"""
+    x = x * (10 ** 6 - fee) // 10 ** 6
+    if x <= 0 or liq <= 0 or sqrt_p <= 0:
+        return 0
+    q = 2 ** 96
+    if up:
+        nxt = liq * q * sqrt_p // (liq * q + x * sqrt_p)
+        return liq * (sqrt_p - nxt) // q
+    nxt = sqrt_p + x * q // liq
+    return liq * q * (nxt - sqrt_p) // nxt // sqrt_p
+
+
+def quote(mk, p, tin, amt):
+    """プール p に tin を amt 渡したときの受け取り。読み取りはしない（mk は read_state がまとめて読んだもの）。"""
+    k = KINDS[p]["k"]
+    if amt <= 0:
+        return 0
+    if k == "custodian":             # 1:1・手数料 0（違っていれば、この後の本物の試算で分かる）
+        return amt * 10 ** 12 if tin == USDC else amt // 10 ** 12
+    if k in ("v2", "v2out"):
+        r0, r1, fee = mk[p]
+        return v2_out(amt, r0, r1, fee) if tin < other(p, tin) else v2_out(amt, r1, r0, fee)
+    if p in DEEP:                    # 深いプール：130 ドル分の値段をそのまま当てはめる
+        a, o = mk[(p, tin)]
+        return amt * o // a
+    return v4_out(amt, tin < other(p, tin), *mk[(p, tin)])
+
+
+def run_paths(mk, jobs):
+    """jobs = [(道, 始めの通貨, 量)] → [(終わりの量, [(プール, 渡す通貨, 量)])]"""
+    out = []
+    for path, tin, amt in jobs:
+        legs = []
+        for p in path:
+            legs.append((p, tin, amt))
+            amt, tin = quote(mk, p, tin, amt), other(p, tin)
+        out.append((amt, legs))
     return out
-
-
-def run_paths(reserves, jobs):
-    """jobs = [(道, 始めの通貨, 量)] → [(終わりの量, [(プール, 渡す通貨, 量)])]。段ごとにまとめて読む。"""
-    cur = [(tin, amt, []) for _, tin, amt in jobs]
-    for d in range(max((len(j[0]) for j in jobs), default=0)):
-        idx = [n for n, j in enumerate(jobs) if d < len(j[0])]
-        outs = quote_many(reserves, [(jobs[n][0][d], cur[n][0], cur[n][1]) for n in idx])
-        for n, o in zip(idx, outs):
-            tin, amt, legs = cur[n]
-            p = jobs[n][0][d]
-            cur[n] = (other(p, tin), o, legs + [(p, tin, amt)])
-    return [(c[1], c[2]) for c in cur]
 
 
 def allocate(table, parts):
@@ -354,23 +354,9 @@ def estimate_redeem(reserves, gas_usd):
             for x, (o, legs) in zip(plans, ends) if o > 0]
 
 
-def probe(reserves):
-    """小さい額を 1 本の道だけで流したときの、いちばん良い増え方（割合）。→ {向き: 割合}。どちらもマイナスなら、大きい額は必ずもっと悪い。"""
-    s = PROBE * 10 ** 6
-    jobs = [(HEAD + p, USDC, s) for p, _ in EXITS] + [(list(reversed(HEAD + p)), USDC, s) for p, _ in EXITS]
-    outs = [o / s - 1 for o, _ in run_paths(reserves, jobs)]
-    n = len(EXITS)
-    return {"mint": max(outs[:n]), "redeem": max(outs[n:])}
-
-
 def estimate(reserves, gas_usd, cap=None):
-    """gas_usd：ガス 1 あたりのドル。→ 見積もり（ガス代のおおよそを引いて良い順）。増える向きだけを細かく読む。"""
-    way, out = probe(reserves), []
-    if way["mint"] > 0:
-        out += estimate_mint(reserves, gas_usd, cap)
-    if way["redeem"] > 0:
-        out += estimate_redeem(reserves, gas_usd)
-    return sorted(out, key=lambda x: -x["rough"])
+    """gas_usd：ガス 1 あたりのドル。→ 見積もり（ガス代のおおよそを引いて良い順）"""
+    return sorted(estimate_mint(reserves, gas_usd, cap) + estimate_redeem(reserves, gas_usd), key=lambda x: -x["rough"])
 
 
 def eth_usd(sqrt_p):
@@ -379,30 +365,59 @@ def eth_usd(sqrt_p):
     return 1e12 / raw if raw > 0 else 0.0
 
 
+def deep_asks():
+    """深いプールに、約 130 ドル分を両方の向きで聞く。→ [(プール, 渡す通貨, 量, (宛先, データ))]"""
+    out = []
+    for p in DEEP:
+        m = KINDS[p]
+        for tin in POOLS[p]:
+            amt = DEEP_AMT[tin]
+            if m["k"] == "v3":
+                c = (QUOTER, S_QUOTE + encode(["(address,address,uint256,uint24,uint160)"], [(tin, other(p, tin), amt, m["fee"], 0)]))
+            elif m["k"] == "v4":
+                c = (QUOTER4, S_QUOTE4 + encode(["((address,address,uint24,int24,address),bool,uint128,bytes)"], [(pool_key(p), tin < other(p, tin), amt, b"")]))
+            else:
+                i = m["coins"].index(tin)
+                c = (p, S_DYI + encode(["uint256"] * 3, [i, 1 - i, amt]))
+            out.append((p, tin, amt, c))
+    return out
+
+
 def read_state():
-    """薄いプールの状態と、v2 の準備金・ETH の値段・窓口の上限。→ (指紋, reserves, eth_usd, max_deposit)"""
+    """見積もりに要るものを 1 回で全部読む。→ (指紋, 値段と準備金, eth_usd, 発行の上限)"""
     v2s = [p for p, m in KINDS.items() if m["k"] in ("v2", "v2out")]
-    calls = [(p, S_RES) for p in v2s] + [(P_U_W, S_SLOT0), (STATE4, S_SLOT04 + pool_hash(V4_E_FX)), (STATE4, S_SLOT04 + pool_hash(V4_WF_FX)),
-                                         (CUSTODIAN, S_MAXDEP + encode(["address"], [MULTICALL3]))]
-    fees = [p for p in v2s if KINDS[p]["k"] == "v2out"]
-    calls += [(p, S_FEE) for p in fees]
+    fees, asks = [p for p in v2s if KINDS[p]["k"] == "v2out"], deep_asks()
+    calls = [(P_U_W, S_SLOT0), (CUSTODIAN, S_MAXDEP + encode(["address"], [MULTICALL3]))]
+    calls += [(p, S_RES) for p in v2s] + [(p, S_FEE) for p in fees]
+    calls += [(STATE4, s + pool_hash(p)) for p in THIN4 for s in (S_SLOT04, S_LIQ4)] + [a[3] for a in asks]
     res = multicall(calls)
-    reserves, fp = {}, []
-    for p, (ok, b) in zip(v2s, res):
-        if not ok or len(b) < 64:
-            raise RpcError({"message": "準備金が読めない " + p[:10]})
-        reserves[p] = (word(b, 0), word(b, 1), 9970)
-        if p in THIN:
-            fp.append(bytes(b)[:64].hex())
-    for p, (ok, b) in zip(fees, res[-len(fees):]):
-        if not ok or not 9000 <= word(b) <= 10000:
-            raise RpcError({"message": "手数料が読めない " + p[:10]})
-        reserves[p] = reserves[p][:2] + (word(b),)
-    n = len(v2s)
-    fp += [bytes(res[i][1])[:32].hex() for i in (n + 1, n + 2)]
-    px = eth_usd(word(res[n][1])) if res[n][0] and len(res[n][1]) >= 32 else 0.0
-    ok, b = res[n + 3]
-    return "|".join(fp), reserves, px, (word(b) if ok and len(b) >= 32 else None)
+    need = lambda n, w, what: word(res[n][1], w) if res[n][0] and len(res[n][1]) >= 32 * (w + 1) else _bad(what)      # noqa: E731
+    mk, fp, n = {}, [], 2
+    for p in v2s:
+        mk[p] = (need(n, 0, p), need(n, 1, p), 9970)
+        fp.append("%x.%x" % mk[p][:2])
+        n += 1
+    for p in fees:
+        f = need(n, 0, p)
+        mk[p] = mk[p][:2] + (f if 9000 <= f <= 10000 else _bad("手数料 " + p),)
+        n += 1
+    for p in THIN4:
+        sq, proto, lp, liq = need(n, 0, p), need(n, 2, p), need(n, 3, p), need(n + 1, 0, p)
+        fp.append("%x" % sq)
+        for tin in POOLS[p]:
+            f = proto & 0xfff if tin < other(p, tin) else proto >> 12      # 取引所の取り分は向きごとに違う
+            mk[(p, tin)] = (sq, liq, f + lp - f * lp // 10 ** 6)
+        n += 2
+    for p, tin, amt, _ in asks:                  # 答えない売り場は 0（その道を使わない）
+        ok, b = res[n]
+        mk[(p, tin)] = (amt, word(b) if ok and len(b) >= 32 else 0)
+        n += 1
+    ok, b = res[1]
+    return "|".join(fp), mk, eth_usd(need(0, 0, "ETH の値段")), (word(b) if ok and len(b) >= 32 else None)
+
+
+def _bad(what):
+    raise RpcError({"message": "読めない：" + what[:20]})
 
 
 def fail(res, kind, detail=None):
@@ -589,7 +604,7 @@ def owner_balance():
 
 def _step(state, res):
     t0 = time.time()
-    f_blk, f_state = READS.submit(rpc, "eth_getBlockByNumber", ["latest", False]), PAIR.submit(read_state)
+    f_blk, f_state = READS.submit(rpc, "eth_getBlockByNumber", ["latest", False]), READS.submit(read_state)
     blk = f_blk.result()
     head, gas_wei = int(blk["number"], 16), next_base(blk)
     fp, reserves, px, cap = f_state.result()

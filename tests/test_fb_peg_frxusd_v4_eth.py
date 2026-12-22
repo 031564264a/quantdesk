@@ -54,7 +54,7 @@ class Chain:
         u = self.u
         d = lambda t: 10 ** (6 if t == u.USDC else 18)      # noqa: E731
         tout = u.other(p, tin)
-        fee = {"custodian": 1, "v2": .997, "v2out": .9985}.get(u.KINDS[p]["k"], .9995)
+        fee = {"custodian": 1, "v2": .997, "v2out": .9985}.get(u.KINDS[p]["k"], .9995 if p in u.DEEP else 1 - (500 if tin < tout else 600) / 1e6)
         return int(amt / d(tin) * self.px[tin] / self.px[tout] * d(tout) * fee * self.cheap.get((p, tin), 1))
 
     def one(self, to, data):
@@ -69,8 +69,10 @@ class Chain:
             return encode(["uint256"], [9985])
         if s == u.S_SLOT0:
             return encode(["uint256"] * 2, [int((1e12 / 2000) ** .5 * 2 ** 96), 0])
-        if s == u.S_SLOT04:
-            return encode(["uint256"] * 4, [2 ** 96, 0, 0, 0])
+        if s in (u.S_SLOT04, u.S_LIQ4):      # 流動性がとても大きい v4 のプール。手数料は合わせて 0.05%（取引所の取り分は向きごとに 100・200）
+            p = next(p for p in u.THIN4 if u.pool_hash(p) == data[4:36])
+            a, b = u.POOLS[p]
+            return encode(["uint256"], [10 ** 32]) if s == u.S_LIQ4 else encode(["uint256"] * 4, [int((self.px[a] / self.px[b]) ** .5 * 2 ** 96), 0, 200 << 12 | 100, 400])
         if s == u.S_MAXDEP:
             return encode(["uint256"], [10 ** 14])
         if s == u.S_DYI:
@@ -191,17 +193,24 @@ def test_keeps_gas_money_for_the_weekly_kick(u, c, monkeypatch):
     assert r["positive"] == 1 and r["intents"] == [] and r["kept_for_kick"] == 1      # paper の成績は数える
 
 
-def test_only_the_growing_way_is_read(u, c):
-    """増えない向きは細かく読まない（12-23：両方読むと決めるまで 10 秒かかった）。"""
-    ways = []
-    m, r = u.estimate_mint, u.estimate_redeem
-    u.estimate_mint = lambda *a: ways.append("mint") or m(*a)
-    u.estimate_redeem = lambda *a: ways.append("redeem") or r(*a)
-    u.step({})
-    assert ways == []
+def test_estimate_needs_one_read(u, c):
+    """見積もりは最初の 1 回の読み取りだけで作る（12-23：段ごとに読むと、決めるまで 7〜10 秒かかった）。"""
     c.cheap = {(u.P_FR_WF, u.FRXUSD): 1.02}
-    u.step({})
-    assert set(ways) == {"mint"}
+    seen, rpc = [], u.rpc
+    u.rpc = lambda m, p, t=20: (seen.append((m, p[0].get("to") if isinstance(p[0], dict) else None)), rpc(m, p, t))[1]
+    _, mk, px, cap = u.read_state()
+    rows, top, _ = u.evaluate(mk, px, 3 * 10 ** 8, cap)
+    assert rows and sum(1 for m, to in seen if to == u.MULTICALL3) == 1
+    assert top["out"] - top["size"] == pytest.approx(rows[0]["profit_usd"] * 1e6, rel=.02) or rows[0]["size_usd"] != top["size"] / 1e6
+
+
+def test_v4_math_matches_a_real_quote(u):
+    """V4Quoter の本物の答え（12-23、WFRAX 300 → FXS 299.584…）と、同じ時の値段・流動性から計算した値を比べる。"""
+    got = u.v4_out(300 * E18, True, 0xffdb660318affa952f360e16, 0x2a64b916fe2804bcc275c8, 125)
+    assert got == pytest.approx(0x103e24a0c5b7da4998, rel=1e-6)
+    back = u.v4_out(got, False, 0xffdb660318affa952f360e16, 0x2a64b916fe2804bcc275c8, 0)
+    assert back == pytest.approx(300 * E18 * (1 - 125e-6), rel=1e-4)
+    assert u.v4_out(10, True, 0, 5, 0) == 0
 
 
 def test_reverting_sim_is_not_positive(u, c):
@@ -212,7 +221,7 @@ def test_reverting_sim_is_not_positive(u, c):
 
 def test_dead_pool_is_skipped(u, c):
     """1 つの売り場が答えなくても、ほかの道で続ける。"""
-    c.cheap = {(u.P_FR_WF, u.FRXUSD): 1.02, (u.V4_E_FX, u.FXS): 0, (u.P_FX_FE, u.FXS): 0}
+    c.cheap = {(u.P_FR_WF, u.FRXUSD): 1.02, (u.V4_E_U, u.ETH): 0, (u.P_FE_W, u.FRXETH): 0}
     r = u.step({})
     assert r["positive"] == 1 and u.V4_E_FX[2:] not in r["intents"][0]["data"]
 

@@ -64,3 +64,7 @@
 - サーバーの中継の paper レーンで、eth_call の時刻の上書きが通るか。通らないノードの答えは、返ってきた時刻が違うので捨てる（time_override_ignored）。次の回に errors と vaults（72 のはず）を見る。
 - 送る前の守り（eth_simulateV1 か debug_traceCall）が pls のノードで動くか。
 - live/Contract.sol の別の役による確かめ。
+
+## 追記（07:25、earner-pc）：サーバーでは 10 回中 10 回エラー → 中継を直した
+- サーバーの成績（07:13）：runs 10・errors 10、`-32602 too many arguments, want at most 3`。中継が選んだ PulseChain の提供元が、時刻の上書き（eth_call の 4 つ目の引数）を知らない。
+- 中継（rpc_relay.py の REQUEST_SHAPE_ERR）に文面を足し、その要求だけ別の提供元へ回す。この PC の公開ノードでは時刻の上書きが通っているので、通る提供元は少なくとも 1 つある。**中継の設定にあるかは未確認**：次の回に errors が 0 に近づいたかを見る。
