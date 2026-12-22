@@ -1,7 +1,7 @@
-# sonic 0x0c56d61464c626d57f5360c865c7bd1edcd09aa3（scout: ds_scout_bridge_thin_swap_earners、2026-12-22 21:00 JST 更新）
+# sonic 0x0c56d61464c626d57f5360c865c7bd1edcd09aa3（scout: ds_scout_sonic_63b7_flow、2026-12-22 22:51 JST 更新）
 
-- 手口：Swap(V2/V3) ログ送信者のトークン純増×DefiLlama価格−送付ネイティブ−実測ガス。観測窓 84456386-84456586 (200ブロック) の観測 2 回（24h換算なし）。呼び出し先 0xe4ba08712c404042b8eefc3fdf3b603c977500df selector 0xf59a7099（呼び出し先 0xe4ba08712c404042b8eefc3fdf3b603c977500df）
-- 直近24時間：2 回、推定利益 0.343519 ドル、平均ガス代 0.000266 ドル
+- 手口：swap(selector 0xc67fe489) を 0xe4ba08712c404042b8eefc3fdf3b603c977500df に送る。支払 0x039e2fb6 -56.3577 USD / 受取 0x29219dd4 56.1501 USD（呼び出し先 0xe4ba08712c404042b8eefc3fdf3b603c977500df）
+- 直近24時間：19 回、推定利益 -0.5836 ドル、平均ガス代 0.000262 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x0af3bd393ff921c91df83897db6ab6f2c48b2de1d237ffc2c749367deea8f90e, 0x343e7e45f383590385b97a8f36b5d39ceb3d6c276dd5d90636aa33802282e755
-- 出典：scout 単位 ds_scout_bridge_thin_swap_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x5b628bce81e804a9eb93daaae80e3158bb5982dd2edfcadbf02380108839227b, 0xe0f2a6353a4906b43fbf85a85f48dd91fe52721568b3da7dead5a9372050e4ac, 0x44371e4ed2d27b52b3d222266ffb3f99a9031836d812e65f178507310b5e6532, 0xf8c1e95708c6a037202b6bd25da5397bd6461c032d62e812347d4f80b4f111bc, 0x78b12c5753fa38b1fd0215cf3c5ebfc1acde87a30dd3ded77a4d66cde70a59c6
+- 出典：scout 単位 ds_scout_sonic_63b7_flow の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
