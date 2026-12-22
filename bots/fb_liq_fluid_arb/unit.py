@@ -15,6 +15,7 @@
 """
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 from Crypto.Hash import keccak
@@ -53,6 +54,8 @@ LIST_EVERY_SEC = 6 * 3600                                  # 金庫の一覧の�
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
 LOG_CHUNK, MIN_CHUNK = 5000, 100                          # 1 ブロック 0.25 秒。30 秒で約 120 ブロック進む
 SESSION = requests.Session()
+GAS_POOL = ThreadPoolExecutor(max_workers=3)
+POOL = ThreadPoolExecutor(max_workers=8)                    # 互いに待たなくてよい読み取りを同時に聞く
 
 
 def kec(b):
@@ -220,12 +223,12 @@ def quote_best(a, b, amounts, block="latest"):
     if a == b:
         return [(x, ()) for x in amounts]
     ps = paths(a, b)
-    best = []
-    for x in amounts:              # 1 回の eth_call が重くなりすぎないよう、額ごとに分ける
+
+    def one(x):                    # 1 回の eth_call が重くなりすぎないよう、額ごとに分けて同時に聞く
         r = multi([(QUOTER, S_QUOTE + encode(["bytes", "uint256"], [packed(a, p), x])) for p in ps], block)
         got = [(int.from_bytes(d[:32], "big"), p) for (ok, d), p in zip(r, ps) if ok and len(d) >= 32]
-        best.append(max(got) if got and max(got)[0] else None)
-    return best
+        return max(got) if got and max(got)[0] else None
+    return list(POOL.map(one, amounts))
 
 
 def hops(a, path, state):
@@ -305,10 +308,11 @@ def simulate(v, p, eth_usd, gas_price, block="latest"):
     """案 1 つを本番と同じ形で動かす → 記録の行。取り消しは例外のまま。"""
     _, fl, amt, rin, rout = p
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + take_data(v, fl, amt, rin, rout, 0).hex()}
+    est = GAS_POOL.submit(rpc, "eth_estimateGas", [tx, tag(block), dry_override()], 30)
     profit = int(rpc("eth_call", [dict(tx, gas=hex(SIM_GAS)), tag(block), dry_override()], 30), 16)
     row = {"vault": v[0], "flash": fl, "amount": amt, "profit_raw": profit, "profit_usd": round(usd(fl, profit, eth_usd), 4)}
     try:
-        gas = int(rpc("eth_estimateGas", [tx, tag(block), dry_override()], 30), 16)
+        gas = int(est.result(), 16)
     except Exception:  # noqa: BLE001
         gas, row["gas_guess"] = GAS_FALLBACK, 1
     cost = gas * gas_price / E18 * eth_usd
@@ -319,9 +323,10 @@ def simulate(v, p, eth_usd, gas_price, block="latest"):
 def best_of(state, res, v, avail, eth_usd, gas_price, block="latest"):
     """案を良い順に 3 つまで動かし、純益がいちばん大きいもの → (行, 案)。全部だめなら (None, 最後の理由)。"""
     why, best = "no_route", None
-    for p in plan(state, v, avail, eth_usd, block)[:3]:
+    runs = [(p, POOL.submit(simulate, v, p, eth_usd, gas_price, block)) for p in plan(state, v, avail, eth_usd, block)[:3]]
+    for p, f in runs:
         try:
-            row = simulate(v, p, eth_usd, gas_price, block)
+            row = f.result()
         except RpcError as e:
             why = classify(e)
             continue
@@ -398,12 +403,13 @@ def once(state, res, head):
     blocked, positive = [], 0
     gas_price = None
     for v, _, d in big:
+        ask_gas = None if gas_price else POOL.submit(rpc, "eth_gasPrice", [])
         tot = total_borrow(v[0])
         room = min(d, tot * 98 // 100)         # 合計を超えて返そうとすると金庫が断る
         if debt_usd(v, room, eth_usd) < MIN_DEBT_USD:
             blocked.append({"vault": v[0], "debt_raw": str(d), "total_borrow_raw": str(tot)})
             continue
-        gas_price = gas_price or int(rpc("eth_gasPrice", []), 16)
+        gas_price = gas_price or int(ask_gas.result(), 16)
         res["opportunities"] += 1
         row, p = best_of(state, res, v, room, eth_usd, gas_price)
         if row is None:
