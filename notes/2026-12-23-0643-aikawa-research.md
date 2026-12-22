@@ -26,4 +26,5 @@
 ## 終えられなかったこと
 - 依頼の答え待ち：0600-gather・0606-cand・0610-nologs（7 チェーン）・0640-crashwin（31 チェーン）、0520-gather の残り、0556-alchemix。
 - 台帳の 296 行のうち受領書の無い 111 行。
+- 値下がりの時間の Aave 型・Compound 型の清算（ledger/batch-20261223-0645-crashwin）：PulseChain の 0xc14b5de7（10 時間に 16 件、最大 約 140 ドル）を次の回に深掘りする。
 - no_logs の数え直し（bsc・hyperevm・base は、番地が静かかどうかを公開ノードで読めなかった）。
