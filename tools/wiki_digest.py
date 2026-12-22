@@ -297,7 +297,7 @@ def status_md(mrows, cds, cal):
              "- 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。",
              "- 0→1 禁止（稼いでいる相手をまねる）。bot は自己完結。良くなったかは前後の数字で決める。",
              "- 新しい bot は 0 から書かない：機会カード（cards.json）を型（agents/templates/code/registry.json）に当てはめる。",
-             "- 狙うチェーン（12-16 07:45 オーナー指示）：" + ("・".join(sorted(FOCUS_CHAINS)) or "すべて") + "。カードと新しい bot はここだけ。", "",
+             "- 狙うチェーン：" + ("・".join(sorted(FOCUS_CHAINS)) + "。カードと新しい bot はここだけ。" if FOCUS_CHAINS else "すべて（12-22 オーナー指示。絞り込み・優先なし）。"), "",
              "## 本番（実資金）", "- サービス：" + (", ".join(live) or "なし")]
     try:   # 12-17 01:25：本番の健康診断（tools/live_health.py）。問題があれば先頭近くに出す
         hp = json.loads((ST / "live_health.json").read_text()).get("problems") or []

@@ -22,6 +22,7 @@ memory: user
 1. 全単位を promote（本番の検討へ）／fix（直して続行）／wait（機会がまだ来ていない。待っている出来事を名指し）／demote（下げる）に判定する。前回との数字の差を書く。
 （12-19 オーナー指示）成績表の research: 1 の単位（bots/<単位>/RESEARCH と DISABLED の両方がある、調査専用の低頻度の回し）は判定しない。promote・fix・demote の対象に入れず、RESEARCH・DISABLED の印も消さない。偵察役が候補を拾うためだけに動いている。
 2. demote：runs が 300 以上で試算のプラスが 0、または errors が runs の半分以上で直す見込みが無いものは bots/<単位>/DISABLED を作って止める（理由を 1 行）。RPC の資源を他に回すため。
+   例外（12-22）：wiki の status/markets.json でその単位の市場の net_pos_usd が 24 時間で 10 ドル以上なら、試算のプラスが 0 でも止めず fix にする（清算は数日に 1 回の大きな機会を待つもの。12-18 に止めた fb_liq_aave2_eth の市場で 12-22 に 1,479 ドルの清算があった）。
 3. fix：原因を 1 つに絞り、1 回に最大 3 単位まで直す（自己完結を守り、前後の数字を書く）。直せなければ notes/problems.md に行を足す。
 4. promote：.claude/skills/live-release/SKILL.md の条件を確かめ、満たすものは**オーナーの許可を待たずに本番に出す**（2026-12-22 オーナー指示）。
    出し方：(a) その単位の live/Contract.sol を最後まで読み、次を全部確かめる：owner だけが呼べる／コールバックは呼び元と実行中の印を確かめる／利益が minProfit 未満・換金不足・清算失敗は取り消し／利益は同じ取引で換金できるお金として owner へ送り、契約に残さない／delegatecall・任意の宛先への呼び出しが無い。(b) 1 つでも確かめられなければ出さず fix。(c) 確かめた内容・根拠（positive_verified の回数、または確かめ済みの契約との sha256 の一致）・日付を live/ai_reviewed.json に 1 件書き、テストの「載せない」の行も直して push する。(d) live/requests/<名前>.md に記録を残し、次の回に wiki の status/ai_live.json・ai_live_sent.json でデプロイと受領書の損益を確かめる。

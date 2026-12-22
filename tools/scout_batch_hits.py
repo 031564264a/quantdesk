@@ -28,7 +28,6 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUTLIER_USD = 10000.0
-FUNDED = ("base", "arbitrum", "polygon", "optimism")
 
 
 def git(*args):
@@ -163,7 +162,7 @@ def main():
                         nblocks=len(set(blocks)), past=sum(1 for h in hs if h.get("past"))))
 
     def key(r):
-        return (0 if r["v"].startswith("深掘り候補") else 1, 0 if r["chain"] in FUNDED else 1, -r["pnl"])
+        return (0 if r["v"].startswith("深掘り候補") else 1, -r["pnl"])
     out.sort(key=key)
 
     L = []
@@ -184,7 +183,7 @@ def main():
     for ch, c in sorted(by_chain.items(), key=lambda kv: -kv[1][0]):
         L.append("| %s | %d | %d | %.2f |" % (ch, c[0], c[1], c[2]))
     L.append("")
-    L.append("## 上位 %d 組（深掘り候補を先に、資金のあるチェーンを先に、純益の大きい順）" % a.top)
+    L.append("## 上位 %d 組（深掘り候補を先に、純益の大きい順。チェーンの優先なし）" % a.top)
     L.append("")
     L.append("| 判定 | チェーン | 送り主 | 呼び出し先 | 回数 | 幅(時間) | net(USD) | ガス(USD) | 純益(USD) | 1 回あたり | マイナスの回 | 主な関数(種類数) | 例の取引 |")
     L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")

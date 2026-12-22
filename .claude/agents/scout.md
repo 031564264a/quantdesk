@@ -41,7 +41,7 @@ memory: user
    「誰が・どの関数で・何を受け取り・何を払っているか（ガス込み）」を notes/protocols/<chain>-<slug>.md に書く（判定：取り手あり／取れない（理由）／触らない（法律））。
    候補の無いプロトコルも、理由（no_logs＝アダプタのアドレスが工場や読み取り用でイベントを出さない、adapter_unreadable、no_contract_on_chain）を 1 行でまとめに残す。
    アダプタのアドレスで足りないもの（DEX のプール、Aave の Pool 本体など）は、自分で RPC で探して足し、どのアドレスを読んだかを書く。
-4. まとめ notes/<日付-時刻>-aikawa-research.md：この回に仕分けた件数と累計、DefiLlama 調査の進み（index.json の chains_done_this_round・tvl_share_done・protocols_with_candidates。あいかわさんは一巡で TVL 98%・件数 43%）、次に作る上位 5 件（種類、資金のある Base・Arbitrum・Polygon で作れるか、1 取引で取り消せる形か、quantdesk にすでにあるか、換金の確かめ結果）、台帳に足すべき署名。
+4. まとめ notes/<日付-時刻>-aikawa-research.md：この回に仕分けた件数と累計、DefiLlama 調査の進み（index.json の chains_done_this_round・tvl_share_done・protocols_with_candidates。あいかわさんは一巡で TVL 98%・件数 43%）、次に作る上位 5 件（種類、どのチェーンか（全チェーン対象、優先なし）、1 取引で取り消せる形か、quantdesk にすでにあるか、換金の確かめ結果）、台帳に足すべき署名。
 ノートだけを足す。bot・live/・deploy/・config・CLAUDE.md・limits には触らない。
 
 ## 共通の決まり（全員）
