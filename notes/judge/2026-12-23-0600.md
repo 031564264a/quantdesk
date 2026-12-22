@@ -2,13 +2,19 @@
 
 前回は 12-23 05:00。数字は wiki 05:33 版（前の値は 04:45 版、48 分前）。research: 1 の 132 単位は判定しない。
 
-**promote 1・demote 0・fix 4（中継・Polygon の塵・Benqi の記録・frxUSD の契約待ち）・ほかは wait。** 本番の点検は ok（problems 0、05:33）。
+**promote 2・demote 0・fix 3（中継・Polygon の塵・Benqi の記録）・ほかは wait。** 本番の点検は ok（problems 0、05:33）。
 
 ## promote：fb_liq_hyperlend_alg_hyperevm（HyperEVM、HyperLend の清算）
 - 契約を最後まで読み、sha256 付きで live/ai_reviewed.json に載せた（記録は live/requests/2026-12-23-hyperlend-alg.md）。確認済みの契約との差は algebraSwapCallback の 1 つだけ。
 - サーバーの paper のプラスは 0 回（35 回動いて、割れた借り手 0 人）。根拠は 12-19 22:50・12-22 19:50 のオーナー指示。
 - 見込みは小さい：作った役の見積もりで手取り +0.3%。動かし直していない。
 - 次の回：デプロイを確かめたら、fb_liq_hyperlend_hyperevm を止め、同じコミットで ONLY_BETTER を False にする。
+
+## promote：fb_peg_frxusd_eth（Ethereum、frxUSD の発行・償還と市場の差）
+- positive_verified 3 → 7。送る係の見積もり（ガス約 2.4 倍）でも黒字の回が初めて出た（sendable 0 → 2、いちばん良い値は −0.23 → +0.21 ドル）。
+- 契約は 05:56 に会話の Claude がオーナー指示で付けた。別の役として最後まで読み、sha256 付きで審査済みに載せた（live/requests/2026-12-23-peg-frxusd-eth.md に追記）。
+- 同じ変更で送る係が「払う上限を利益に収まるまで下げて送る」ようになった。閉じ込めの守りは抜けないことをコードで確かめた。
+- 見込みは小さい：先に出せていたのは won 5・lost 49。受領書の損益の合計がマイナスになったら止める（P154）。
 
 ## fix
 ### 1. 中継：4 つの断り（P153）
@@ -24,11 +30,6 @@
 - さかのぼりの幅の自動調整（前回の直し）は動いた（幅 707〜1,562 で上下）。errors の割合は 39%（46 / 117）→ 26%（25 / 96）。
 - ただし進みは速くなっていない：48 分で 8.6 万ブロック（前は 65 分で 13.2 万）。残り 約 657 万。残る失敗は 4 秒の時間切れ。
 - 機会 17 → 20 は全部取り消し（sim_revert_protocol）で、理由が残っていない。直近 8 件を misses に残すようにした。
-
-### 4. fb_peg_frxusd_eth：本番の契約が無い（P154、作り手へ）
-- positive_verified 3 → 7。送る係の見積もり（ガス約 2.4 倍）でも黒字の回が初めて出た（sendable 2、いちばん良くて +0.21 ドル）。前回は 0 回・−0.23 ドル。
-- 「プラスが出たらその回のうちに本番の準備を終える」は**できていない**：写せる確認済みの契約が無く、判定役が書くと自分で審査することになる。
-- race_cum は won 2 → 5・lost 32 → 49。先に出せたのは 1 割。
 
 ## 前回の直しの確認
 - P151（Unknown state）：効いた。04:56〜05:32 版の 36 分・800 回で fb_liq_aave2_avax の errors 768 のまま、aave3_avax 164 のまま。閉じる。
@@ -60,4 +61,4 @@ fb_liq_aave3_linea・morpho_bera・morpho_flr・morpho_kaia：残高 0 ドル。
 - fb_morpho_hold_arb・base（8・9 のまま）：担保を持ち続ける手口なので出さない。ds_bridged_lag_measure・cx_*（runs 300 未満）：変化なし。
 
 ## 1A に一番近い候補と足りないもの
-fb_peg_frxusd_eth：足りないのは本番の契約（P154）と、先に出せる割合（今は 1 割）。
+fb_keeper_rain_poly：足りないのは、最初のブロックの先頭 5 番目までに入れるかの実測。今日 09:00 JST の後に見る。

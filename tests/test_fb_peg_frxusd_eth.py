@@ -359,6 +359,8 @@ def test_intent_matches_the_contract(env):
     s.loader.exec_module(m)
     src = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
     assert m.static_check(src, "take") == [] and m.selector_of(src, "take") == "0x" + u.S_TAKE.hex()
+    # 12-23 06:20 判定役（作った会話とは別）が契約を確かめて載せた。契約が変わると sha256 が合わず、デプロイの前に止まる
+    assert UNITDIR.name in m.jload(ROOT / "live" / "ai_reviewed.json", {}) and not m.changed_after_review(UNITDIR.name, src)
     tilt(c, u.P_FR_WF, u.FRXUSD, 1.06)
     r = u.step({})
     it = r["intents"][0]
