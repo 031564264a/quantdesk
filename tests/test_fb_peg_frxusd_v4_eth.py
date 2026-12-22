@@ -35,6 +35,7 @@ def load(path, name):
 def u():
     m = load(UNITDIR / "unit.py", "fb_peg_frxusd_v4_eth_unit")
     m.contract = lambda: None
+    m.WATCH_SEC = 0                 # 続けて見る所は専用のテストだけで動かす
     return m
 
 
@@ -112,6 +113,8 @@ class Chain:
         u = self.u
         if method == "eth_getBlockByNumber":
             return {"number": hex(self.head), "baseFeePerGas": hex(self.base), "gasUsed": hex(15_000_000), "gasLimit": hex(30_000_000)}
+        if method == "eth_blockNumber":
+            return hex(self.head)
         if method == "eth_getLogs":
             f = params[0]
             return [lg for lg in self.logs if int(f["fromBlock"], 16) <= int(lg["blockNumber"], 16) <= int(f["toBlock"], 16)]
@@ -191,6 +194,25 @@ def test_keeps_gas_money_for_the_weekly_kick(u, c, monkeypatch):
     monkeypatch.setattr(u.time, "time", lambda: thu - 3600.0)
     r = u.step({})
     assert r["positive"] == 1 and r["intents"] == [] and r["kept_for_kick"] == 1      # paper の成績は数える
+
+
+def test_looks_at_every_block_until_deployed(u, c, monkeypatch):
+    now, u.WATCH_SEC = [1_800_000_000.0], 20
+    monkeypatch.setattr(u.time, "time", lambda: now[0])
+
+    def sleep(s):                    # 2 秒ごとに新しいブロック、3 つ目で差が開く
+        now[0] += 2
+        c.head += 1
+        c.tick += 1
+        if c.head % 3 == 0:
+            c.cheap = {(u.P_FR_WF, u.FRXUSD): 1.02}
+    monkeypatch.setattr(u.time, "sleep", sleep)
+    s = {"evidence_queued": True, "replay_q": []}
+    r = u.step(s)
+    assert r["looks"] > 1 and r["positive"] == 1 and r["intents"] and r["est_net_usd"] == r["best"]["net_usd"]
+    u.contract, c.cheap = (lambda: u.DRY_ADDR), {}
+    monkeypatch.setattr(u, "target", lambda: (u.DRY_ADDR, {u.DRY_ADDR: {"code": u.RUNTIME}}))
+    assert "looks" not in u.step({"evidence_queued": True, "replay_q": []})      # 契約があれば 1 回だけ
 
 
 def test_estimate_needs_one_read(u, c):

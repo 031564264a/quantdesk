@@ -91,6 +91,7 @@ GAS_FALLBACK = 900_000
 LOG_CHUNK = 100
 FWD_CHUNKS = 5
 STEP_BUDGET_SEC = 25
+WATCH_SEC, POLL_SEC = 20, 1.0
 REPLAY_BACK = (1, 5)
 REPLAY_TRIES = 3
 DEAL_USD = 0.01                  # 見積もりがこの額より下なら試算しない
@@ -647,7 +648,7 @@ def _step(state, res):
                 eps[now] = {"block": head, "net_usd": best["net_usd"]}
                 res["positive"] += 1
                 res["sim_positive_step"] += 1
-                res["est_net_usd"] = best["net_usd"]
+                res["est_net_usd"] = round(res["est_net_usd"] + best["net_usd"], 6)
         elif best:
             fail(res, "sim_negative")
         elif not why:
@@ -665,10 +666,24 @@ def _step(state, res):
                 "kept_for_kick": state.get("kept_for_kick", 0), "log_skipped": state.get("log_skipped", 0), "sec": round(time.time() - t0, 2)})
 
 
+def watch_blocks(state, res, t0):
+    """契約がまだ無い間は 30 秒おきにしか呼ばれない（契約があれば新しいブロックごとに呼ばれる）。1 ブロックで消える差を見逃さないよう、この回の中で続けて見る。"""
+    while not contract() and not res.get("intents"):
+        head = res.get("head")
+        while time.time() - t0 < WATCH_SEC and int(rpc("eth_blockNumber", []), 16) == head:
+            time.sleep(POLL_SEC)
+        if time.time() - t0 >= WATCH_SEC:
+            return
+        _step(state, res)
+        res["looks"] = res.get("looks", 1) + 1
+
+
 def step(state: dict) -> dict:
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "sim_positive_now": 0, "fail_kind": {}}
+    t0 = time.time()
     try:
         _step(state, res)
+        watch_blocks(state, res, t0)
     except Exception as e:  # noqa: BLE001
         k = rpc_kind(e)
         res["errors"] += 1
