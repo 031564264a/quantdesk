@@ -641,21 +641,21 @@ def test_beyond_head_does_not_shrink_and_chunk_recovers(monkeypatch):
     monkeypatch.setattr(u.time, "time", lambda: clock[0])
     monkeypatch.setattr(u, "get_logs", lambda a, b: (asked.append((a, b)), [])[1])
     res = {"fail_kind": {}, "errors": 0}
-    st = {"fwd": 50_000_000, "back": 49_000_000, "back_floor": 49_000_000, "chunk": 125}
-    u.scan(st, 50_000_100, res)                    # 前の版の続き：上限を広げた分だけ、さらに古い側へ
-    assert st["back_floor"] == 50_000_100 - u.LOG_LAG - u.BACK_MAX and len(asked) == 1 + u.BACK_CHUNKS
+    st = {"fwd": 90_000_000, "back": 89_000_000, "back_floor": 89_000_000, "chunk": 125}
+    u.scan(st, 90_000_100, res)                    # 前の版の続き：上限を広げた分だけ、さらに古い側へ
+    assert st["back_floor"] == 90_000_100 - u.LOG_LAG - u.BACK_MAX and len(asked) == 1 + u.BACK_CHUNKS
     asked.clear()
     clock[0] += 1
-    u.scan(st, 50_000_110, res)
+    u.scan(st, 90_000_110, res)
     assert len(asked) == 1 and st["heavy"] is False
     st.update(chunk=125, chunk_ok=0)
     for i in range(u.CHUNK_UP_OK):                 # 新しい側の数ブロックだけでは広げない（広い幅が通る証拠にならない）
         clock[0] += 0.01
-        u.scan(st, 50_000_120 + 10 * i, res)
+        u.scan(st, 90_000_120 + 10 * i, res)
     assert st["chunk"] == 125
     for i in range(u.CHUNK_UP_OK // u.BACK_CHUNKS + 1):
         clock[0] += u.HEAVY_SEC
-        u.scan(st, 50_000_600, res)
+        u.scan(st, 90_000_600, res)
     assert st["chunk"] == 250
 
 
