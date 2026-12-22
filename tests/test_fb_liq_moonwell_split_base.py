@@ -544,3 +544,61 @@ def test_multicall_other_errors_still_raise(monkeypatch):
         assert False
     except u.RpcError:
         pass
+
+
+# ---------- 12-22：先に取られた清算の理由の記録（lost_reasons・lost_examples） ----------
+
+def _lost_after(monkeypatch, state, blk=71761600, borrower=BORROWER, now_head=71761700):
+    """次の回で、他人が borrower を清算したログを読んだことにする。"""
+    monkeypatch.setattr(u, "rpc", lambda method, params, timeout=20: {"eth_blockNumber": hex(now_head), "eth_gasPrice": hex(6 * 10 ** 6)}[method])
+    lq = {"block": blk, "tx": "0x78", "liquidator": "0x" + "51" * 20, "borrower": borrower, "m_debt": MWETH, "m_coll": MUSDC, "repay": 9}
+    monkeypatch.setattr(u, "scan", lambda st, head, res: [lq])
+    return u.step(state)
+
+
+def test_lost_reasons_in_split_unit(monkeypatch):
+    def run(pos, **kw):
+        patch_step(monkeypatch, pos, **kw)
+        st = {"borrowers": {BORROWER: 1}}
+        u.step(st)
+        st["episodes"] = {}                       # プラスを見た記録が無いとき（won にならない）
+        r = _lost_after(monkeypatch, st)
+        assert r["race"]["lost_race"] == 1 and r["note_error"] is None and len(r["lost_examples"]) == 1
+        e = r["lost_examples"][0]
+        assert e["look_block"] == 71761495        # 不足の読み直しは SHORT_TTL ごと。読み直していない回のブロックにはしない
+        return r["lost_reasons"], e
+    reasons, e = run(positions(), profit=10 ** 9)
+    assert reasons == {"sim_negative": 1} and e["judged_block"] == 71761495 and e["skipping"] is True and e["repay"] == 9
+    assert run(positions(), live_ok=False)[0] == {"sim_positive:held_live_dry": 1}
+    assert run(positions(), split_ms=set())[0] == {"no_split_cash": 1}
+    assert run([])[0] == {"no_split_coll": 1}
+
+
+def test_lost_reason_no_shortfall_and_unknown(monkeypatch):
+    patch_step(monkeypatch, positions())
+    monkeypatch.setattr(u, "shortfalls", lambda state: [])
+    st = {"borrowers": {BORROWER: 1}}
+    u.step(st)
+    assert _lost_after(monkeypatch, st)["lost_reasons"] == {"no_shortfall": 1}
+    r = _lost_after(monkeypatch, st, borrower="0x" + "77" * 20)
+    assert r["lost_reasons"] == {"no_shortfall": 1, "unknown_borrower": 1} and len(r["lost_examples"]) == 1
+    assert st["race_cum"]["lost_race"] == 1 and st["race_cum"]["unknown"] == 1
+    for i in range(700):
+        u.note_verdict(st, "0x%040x" % i, "dust", i)
+    u.note_look(st, set(st["seen"]), [], 800, True, "waiting")
+    assert len(st["seen"]) == u.SEEN_MAX
+
+
+def test_recording_does_not_change_intents(monkeypatch):
+    """記録の関数を何もしないものに替えても、依頼・試算の数・飛ばす相手は同じ。"""
+    out = []
+    for off in (False, True):
+        patch_step(monkeypatch, positions())
+        if off:
+            for f in ("note_verdict", "note_look", "note_lost"):
+                monkeypatch.setattr(u, f, lambda *a: None)
+        st = {"borrowers": {BORROWER: 1}}
+        r = [u.step(st), u.step(st)]
+        out.append([(x.get("intents"), x["fail_kind"], x["opportunities"], x["est_net_usd"], x.get("intent_held"), x["skipped_accounts"]) for x in r]
+                   + [sorted(st["skip"])])
+    assert out[0] == out[1] and out[0][0][0]

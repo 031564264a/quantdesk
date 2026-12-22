@@ -646,3 +646,89 @@ def test_multicall_other_errors_still_raise(monkeypatch):
         assert False
     except u.RpcError:
         pass
+
+
+# ---------- 12-22：先に取られた清算の理由の記録（lost_reasons・lost_examples） ----------
+
+def _lost(b, blk=100, tx="0x1"):
+    return {"block": blk, "tx": tx, "liquidator": A(1), "borrower": b, "m_debt": A(2), "m_coll": A(3), "repay": 7}
+
+
+def test_lost_reason_kinds_and_bounds():
+    b = A(0xB0B)
+    f = lambda **st: u.lost_reason(st, _lost(b))  # noqa: E731
+    assert f(seen={b: ["dust", 90, 0.2]}, look_block=99) == ("dust", 90, 0.2)
+    assert f(seen={}, look_block=99) == ("no_shortfall", 99, None)
+    assert f(seen={}, skip={b: 9e9}, look_block=99)[0] == "skip_unrecorded"
+    assert f()[0] == "not_recorded_yet"
+    # 清算の後の姿しか残っていないとき（ログを読むのが遅れた）は、その判定を理由にしない
+    assert f(seen={b: ["dust", 100, 0.2]}, look_block=100)[0] == "log_late" and f(look_block=100)[0] == "log_late"
+    st = {"look_block": 99}
+    for i in range(30):
+        u.note_lost(st, _lost(A(i), tx=hex(i)), True)
+    u.note_lost(st, _lost(b), False)              # 知らなかった借り手は数だけ
+    assert st["lost_reasons"] == {"no_shortfall": 30, "unknown_borrower": 1}
+    assert len(st["lost_examples"]) == 10 and st["lost_examples"][-1]["tx"] == hex(29)
+    st = {"look_block": 99, "seen": {A(i): ["sim_fail:%d" % i, 90, None] for i in range(200)}}
+    for i in range(200):
+        u.note_lost(st, _lost(A(i)), True)
+    assert len(st["lost_reasons"]) <= u.LOST_KEYS_MAX + 1 and sum(st["lost_reasons"].values()) == 200
+    # 覚える判定は不足のある借り手だけ・上限つき。順番が回らなかった人は waiting、前の判定があれば残す
+    st = {"seen": {A(1): ["dust", 5, 0.1], A(2): ["dust", 5, 0.1]}, "skip": {A(3): 9e9}}
+    u.note_look(st, {A(1), A(3), A(4), A(5)}, [(A(5), 1)], 50, True, "waiting")
+    assert st["seen"] == {A(1): ["dust", 5, 0.1], A(4): ["waiting", 50, None]} and st["look_block"] == 50
+    u.note_look(st, {A(i) for i in range(5000)}, [], 60, False, "waiting")
+    assert len(st["seen"]) == u.SEEN_MAX and st["look_block"] == 50
+    assert len(json.dumps(st["seen"])) < 60_000
+    # 記録が壊れても例外は外に出ない
+    st = {"seen": 3}
+    u.note_verdict(st, b, "dust", 1)
+    u.note_look(st, {b}, [], 1, True, "waiting")
+    u.note_lost(st, {}, True)
+    assert "note_error" in st
+
+
+@pytest.mark.parametrize("sim,profit,want", [("swapshort", 0, "sim_fail:SwapShort"), ("profit", 10_000, "sim_negative")])
+def test_step_records_why_the_race_was_lost(monkeypatch, sim, profit, want):
+    ch = FakeChain(sim=sim)
+    ch.profit = profit
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    u.step(st)
+    n = len(ch.methods)
+    ch.head += 50
+    r = u.step(st)                       # 飛ばし中の回
+    assert r["lost_reasons"] == {} and r["skipped_accounts"] == 1
+    plain = len(ch.methods) - n
+    ch.head += 50
+    ch.logs_extra = [{"address": ch.m_debt, "blockNumber": hex(ch.head - 5), "transactionHash": "0x78", "topics": [u.T_LIQ],
+                      "data": "0x" + encode(["address", "address", "uint256", "address", "uint256"], [A(0x51), ch.borrower, 9, ch.m_coll, 1]).hex()}]
+    n = len(ch.methods)
+    r = u.step(json.loads(json.dumps(st)))        # 状態は JSON で保存されて戻る
+    assert len(ch.methods) - n == plain           # 記録のために読む回数は増えない
+    assert r["race"]["lost_race"] == 1 and r["lost_reasons"] == {want: 1} and r["note_error"] is None
+    (e,) = r["lost_examples"]
+    assert e["tx"] == "0x78" and e["repay"] == 9 and e["m_debt"] == ch.m_debt and e["borrower"] == ch.borrower
+    assert e["judged_block"] == 1000 and e["look_block"] == 1050 and e["skipping"] is True and e["our_repay_usd"] == pytest.approx(44.955)
+
+
+def test_step_records_healthy_dust_and_cash_short(monkeypatch):
+    def lost(prep):
+        ch = FakeChain()
+        prep(ch)
+        monkeypatch.setattr(u, "rpc", ch.rpc)
+        st = _state_with_route(ch)
+        u.step(st)
+        ch.head += 50
+        ch.logs_extra = [{"address": ch.m_debt, "blockNumber": hex(ch.head - 5), "transactionHash": "0x78", "topics": [u.T_LIQ],
+                          "data": "0x" + encode(["address", "address", "uint256", "address", "uint256"], [A(0x51), ch.borrower, 9, ch.m_coll, 1]).hex()}]
+        r = u.step(st)
+        assert r["note_error"] is None
+        return r["lost_reasons"]
+    assert lost(lambda ch: setattr(ch, "liquidatable", False)) == {"no_shortfall": 1}
+    pos = lambda bal, cash: [{"m": A(0xD1), "bal": 0, "borrow": 90 * 10 ** 6, "rate": 10 ** 18, "price": 10 ** 30, "cash": 10 ** 12},  # noqa: E731
+                             {"m": A(0xC1), "bal": bal, "borrow": 0, "rate": 10 ** 18, "price": 10 ** 18, "cash": cash}]
+    monkeypatch.setattr(u, "positions_of", lambda state, b: pos(10 ** 16, 10 ** 24))
+    assert lost(lambda ch: None) == {"dust": 1}
+    monkeypatch.setattr(u, "positions_of", lambda state, b: pos(10 ** 20, 10 ** 16))
+    assert lost(lambda ch: None) == {"cash_short": 1}

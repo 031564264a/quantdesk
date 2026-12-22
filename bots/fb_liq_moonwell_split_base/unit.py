@@ -823,6 +823,70 @@ def fail(res, kind, detail=None):
         res.setdefault("error_detail", []).append(detail[:160])
         res["error_detail"] = res["error_detail"][-6:]
 
+# ---------- 先に取られた清算の理由の記録（12-22。記録だけ：読む回数・試算・依頼の判断には使わない） ----------
+SEEN_MAX = 600            # 判定を覚えておく借り手の数（不足のある借り手だけ。状態の大きさの上限）
+LOST_KEYS_MAX = 40        # 理由の種類の上限（あふれた分は other）
+
+
+def record_only(fn):
+    """記録の失敗で回（試算・依頼）を止めない。"""
+    def inner(state, *a):
+        try:
+            fn(state, *a)
+        except Exception as e:  # noqa: BLE001
+            state["note_error"] = (type(e).__name__ + ": " + str(e))[:120]
+    return inner
+
+
+@record_only
+def note_verdict(state, borrower, reason, head, pair=None):
+    """この借り手を今の回でどう判定したかを覚える：[理由, ブロック, こちらの返済の額（ドル）]。"""
+    state.setdefault("seen", {})[borrower] = [str(reason)[:60], head, pair.get("repay_usd") if pair else None]
+
+
+@record_only
+def note_look(state, short_set, todo, head, looked, waiting):
+    """不足を読み直した回のブロックを覚え、不足の無くなった借り手の判定を消す。順番が回らなかった借り手は waiting とする。"""
+    if looked:
+        state["look_block"] = head
+    seen = {b: v for b, v in state.get("seen", {}).items() if b in short_set}
+    skip, now = state.get("skip", {}), {b for b, _ in todo}
+    for b in short_set:
+        if b not in seen and b not in skip and b not in now:
+            seen[b] = [waiting, head, None]
+    if len(seen) > SEEN_MAX:
+        seen = dict(sorted(seen.items(), key=lambda kv: -kv[1][1])[:SEEN_MAX])
+    state["seen"] = seen
+
+
+def lost_reason(state, lq):
+    """他人が清算する前に、こちらが最後にどう判定していたか → (理由, 判定したブロック, こちらの返済の額)。"""
+    v, look = state.get("seen", {}).get(lq["borrower"]), state.get("look_block")
+    if v and v[1] < lq["block"]:
+        return tuple(v)
+    if not v and lq["borrower"] in state.get("skip", {}):
+        return "skip_unrecorded", None, None      # 記録を始める前から飛ばしていた
+    if look is None:
+        return "not_recorded_yet", None, None
+    if v or look >= lq["block"]:
+        return "log_late", None, None             # 清算のログを読むのが遅れ、清算の後の姿しか残っていない
+    return "no_shortfall", look, None
+
+
+@record_only
+def note_lost(state, lq, known):
+    """理由ごとの数（lost_reasons）と直近 10 件（lost_examples）。知らなかった借り手（race の unknown）は数だけ。"""
+    reason, judged, ours = lost_reason(state, lq) if known else ("unknown_borrower", None, None)
+    n = state.setdefault("lost_reasons", {})
+    if reason not in n and len(n) >= LOST_KEYS_MAX:
+        reason = "other"
+    n[reason] = n.get(reason, 0) + 1
+    if known:
+        state["lost_examples"] = (state.get("lost_examples", []) + [{
+            "tx": lq["tx"], "block": lq["block"], "borrower": lq["borrower"], "liquidator": lq["liquidator"], "m_debt": lq["m_debt"],
+            "m_coll": lq["m_coll"], "repay": lq["repay"], "reason": reason, "judged_block": judged, "our_repay_usd": ours,
+            "look_block": state.get("look_block"), "skipping": lq["borrower"] in state.get("skip", {})}])[-10:]
+
 
 def judge_races(state, fresh, known_before, res):
     """他人の清算と見比べる：先にガス後プラスの試算ができていた → won_race、借り手は知っていたが試算できていなかった → lost_race。"""
@@ -841,8 +905,10 @@ def judge_races(state, fresh, known_before, res):
         elif lq["borrower"] in known_before:
             race["lost_race"] += 1
             fail(res, "race_lost")
+            note_lost(state, lq, True)
         else:
             race["unknown"] += 1
+            note_lost(state, lq, False)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
@@ -884,9 +950,12 @@ def _step(state, res):
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが長い回に、試算の前で時間切れにしない。持ち時間を 150 → 50 に縮めた分の守り）
     res["read_sec"] = round(time.time() - t0, 2)
     deadline = max(deadline, time.time() + CAND_BUDGET_SEC)
+    note_look(state, short_set, todo, head, state.get("short_t") == t0, "waiting" if split_ms else "no_split_cash")
     for borrower, sf in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1
+            for b, _ in todo[todo.index((borrower, sf)):]:
+                note_verdict(state, b, "waiting", head)
             break
         blocked = {m for m, u in state.setdefault("redeem_block", {}).items() if u > t0}
         try:
@@ -894,19 +963,23 @@ def _step(state, res):
             pair = pick_pair(positions, state["cf"], state["inc"], exclude=blocked, only=split_ms)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
+            note_verdict(state, borrower, "positions:" + rpc_kind(e), head)
             continue
         if pair is None or pair["repay"] <= 0:
             fail(res, "dust_skipped")        # 分配口のある市場の担保が無い（この単位の対象でない）
             # 担保の市場の顔ぶれは変わりにくい：分配口の市場に担保が 1 つも無い借り手は 6 時間、あるが今は取れない借り手は 30 分
             has = any(p["m"] in SPLITTERS and p["bal"] > 0 for p in positions)
+            note_verdict(state, borrower, "split_coll_not_takeable" if has else "no_split_coll", head)
             skip[borrower] = t0 + (SKIP_DUST_SEC if has else SKIP_OTHER_SEC)
             continue
         if usd(pair["cash_now"], pair["coll_price"]) * 0.98 * 1e18 / max(state["inc"], 10 ** 18) >= max(MIN_REPAY_USD, pair["repay_usd"]):
             res["left_to_base"] += 1         # 今の現金だけで足りる → fb_liq_moonwell_base の持ち場
+            note_verdict(state, borrower, "left_to_base", head, pair)
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         if pair["repay_usd"] < MIN_REPAY_USD:
             fail(res, "dust_skipped")
+            note_verdict(state, borrower, "cash_short" if pair.get("cash_capped") else "dust", head, pair)
             skip[borrower] = t0 + SKIP_DUST_SEC
             if pair.get("cash_capped"):
                 # 借り手は小さくない。担保の市場の現金が戻ったら（release_cash_wait）すぐ見直す
@@ -914,6 +987,7 @@ def _step(state, res):
             continue
         if eth_usd <= 0:
             fail(res, "price_unreliable", "ETH の価格が取れない")
+            note_verdict(state, borrower, "eth_price", head, pair)
             continue
         res["opportunities"] += 1
         reverts = []
@@ -928,6 +1002,7 @@ def _step(state, res):
                     best = simulate(state, borrower, pair, t0, deadline, reverts)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
+            note_verdict(state, borrower, "simulate:" + rpc_kind(e), head, pair)
             continue
         for _k, name in reverts:
             revert_detail[name] = revert_detail.get(name, 0) + 1
@@ -942,6 +1017,8 @@ def _step(state, res):
             top = max(set(kinds), key=kinds.count)
             fail(res, top)
             c["result"] = top
+            names = [n for _, n in reverts] or ["no_time"]
+            note_verdict(state, borrower, "sim_fail:" + max(sorted(set(names)), key=names.count), head, pair)
             cands.append(c)
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
@@ -952,6 +1029,7 @@ def _step(state, res):
         cands.append(c)
         if net <= 0:
             fail(res, "sim_negative")
+            note_verdict(state, borrower, "sim_negative", head, pair)
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         positive_now += 1
@@ -989,6 +1067,7 @@ def _step(state, res):
             c["intent_held"] = held
             hk = res.setdefault("intent_held", {})
             hk[held] = hk.get(held, 0) + 1
+        note_verdict(state, borrower, "sim_positive:" + ("intent" if it else "held_" + str(held)), head, pair)
         if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[borrower] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
@@ -1005,6 +1084,7 @@ def _step(state, res):
                  "log_chunk": state.get("log_chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
+        "lost_reasons": state.get("lost_reasons", {}), "lost_examples": state.get("lost_examples", []), "note_error": state.get("note_error"),
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
         "earner_seen": by.get(EARNER, 0) + by.get(EARNER_CONTRACT, 0),
         "sim_positive_now": positive_now, "open_episodes": len(eps), "split_markets": sorted(m[:10] for m in split_ms),
