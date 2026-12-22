@@ -1,7 +1,7 @@
-# zksync 0xfffffffffffff5bc66346f257c5b6b347024c4e5（scout: u_scout_tx_earners、2026-12-22 17:30 JST 更新）
+# zksync 0xffffffffffff33d0427b161a5ff3428a0ed8ca7d（scout: ds_scout_bridged_lag_zksync、2026-12-22 18:00 JST 更新）
 
-- 手口：selector 0x023a36c1（全取引の流し見で検出）（呼び出し先 0x0f9c0dcd7d751113b7d0a52c2360b099a8dcc251）
-- 直近24時間：31 回、推定利益 419.45 ドル、平均ガス代 0.0132 ドル
+- 手口：bridged-asset-lag: 0x0 mint のブリッジ資産を含む tx の送信者純益（ERC20 正味×DefiLlama 実価格 − ネイティブ送付 − 実測ガス）。selector 0x457094cc（呼び出し先 0x8cc4947ac60260f61d3a3742fe8ed724554c22f9）
+- 直近24時間：102.25 回、推定利益 10.0969 ドル、平均ガス代 0.017668 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xd41a9e62c59f11049a09e7d595b81d8eb2d1bbd164a39a31421afdd6055ccbe3, 0xce39eb1d4b2798692fd740874d294473b94b79d046c5938e8cbd78365b3089d8, 0x97d0c46e499b2c8b95987881f8fe53b423edcd6de84ec92170ba5a8508d0413d, 0x08a4312f79da3b51b8a585ca0f74c4a9e7cfa66a1f921043c55590f74d11516f, 0xd60ac639e3b4a5d6b2d32c18b805068aa629c67f0da477f5f67946283feaaa25
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x3d06e6ca92b1e93f39d48373678da2f1afa35645028cc5e07dd30c5119f327c0, 0xdb14f2c2c2ed0cf32c227fb8410689def678733a0e327610ca523d4026d6c9e7
+- 出典：scout 単位 ds_scout_bridged_lag_zksync の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
