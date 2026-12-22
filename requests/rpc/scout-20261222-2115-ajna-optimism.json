@@ -1,0 +1,45 @@
+{
+ "id": "scout-20261222-2115-ajna-optimism",
+ "by": "scout",
+ "why": "Ajna の Kick・Take・BucketTake・AuctionSettle（3 日、全プール）。kick から take までの時間と取り手を測る。台帳の Take・Kick の署名の引数の数が違う疑いの確かめ",
+ "chain": "optimism",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9994ae4",
+     "toBlock": "0x99b4524",
+     "topics": [
+      [
+       "0x9f9a32e7f0271518f9b1895d0b1f2f4f73ed305e48b0a3782932094f9d00d948",
+       "0x4591b2dfbebff121b3ccd19ae2407e59a9cefd959b35e12d82752cb5bc6eb757",
+       "0xcb6905a59200cc485bfe6d2168392e96a0f204daf9e3937dff19180cb0d796a4",
+       "0x91a9dcdd01df8b934f14307641e884e0ea6e414bf05fe8daf8c74a28f69b55ee"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbd63eeaa1f47935ca35aa0c026cf58a50e589006",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbd63eeaa1f47935ca35aa0c026cf58a50e589006",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
