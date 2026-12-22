@@ -1,0 +1,103 @@
+{
+ "id": "scout-20261222-2130-deep-eth-0155-pool",
+ "by": "scout",
+ "why": "0xc80dfce3・0x5283f336・0x9fc77f42 が 0x01553582 から 0xa1313eb9 を受け取って WETH に替える輪。native の足があるか・誰でも取れる値段の差か",
+ "chain": "ethereum",
+ "txs": [
+  "0x8592078eb05f43860719d5abb7989e510e3e23c3a11ff6f1f2ba9e659a46e698",
+  "0xf6c7ff8da936df9119c0bc7ef3717c91bb349c1169c8af96de9d65e49355961e",
+  "0xda06d590d74d36d793759f092860b8335d825afbe404392a1e75092e96771338",
+  "0x0a999afeb234748e151d71d2cc9e5040ddd277f23d60175752e7fa45a1526298"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x8592078eb05f43860719d5abb7989e510e3e23c3a11ff6f1f2ba9e659a46e698"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xf6c7ff8da936df9119c0bc7ef3717c91bb349c1169c8af96de9d65e49355961e"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xda06d590d74d36d793759f092860b8335d825afbe404392a1e75092e96771338"
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x0a999afeb234748e151d71d2cc9e5040ddd277f23d60175752e7fa45a1526298"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x8592078eb05f43860719d5abb7989e510e3e23c3a11ff6f1f2ba9e659a46e698",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xf6c7ff8da936df9119c0bc7ef3717c91bb349c1169c8af96de9d65e49355961e",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa1313eb9f3a445606d9583bcac3ebeb56a858279",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa1313eb9f3a445606d9583bcac3ebeb56a858279",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa1313eb9f3a445606d9583bcac3ebeb56a858279",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x0155358241411db868ba714ae7c83a27087e3d6e",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x0155358241411db868ba714ae7c83a27087e3d6e",
+     "fromBlock": "0x1963060",
+     "toBlock": "0x1973230"
+    }
+   ]
+  }
+ ]
+}
