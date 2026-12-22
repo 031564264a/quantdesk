@@ -58,3 +58,11 @@ def test_sync_checks_every_3_minutes_and_exits_early():
     assert "OnCalendar=*:0/3" in (ROOT / "deploy/qd-sync.timer").read_text(encoding="utf-8")
     assert sh.index("sync_slot -mmin -14") < sh.index("mkdir -p $R/wiki/status") and sh.count("[ $SLOT = 0 ] ||") == 3   # 12-23 meta（P140）：稼ぎ手のノートの書き出しも 15 分の回だけ
     assert re.search(r'if \[ "\$OLD" != "\$NEW" \]; then\n  touch \$S/sync_again', sh)
+
+
+def test_sync_rests_around_midnight_utc():
+    """00:00 UTC ちょうどの機会（RAIN・vlCVX）の直前に、送る係や中継を再起動しない。"""
+    import pathlib
+    sh = (pathlib.Path(__file__).resolve().parents[1] / "deploy" / "qd-sync.sh").read_text(encoding="utf-8")
+    i = sh.index('case "$(date -u +%H%M)" in 2357|2358|2359|0000) exit 0 ;; esac')
+    assert sh.index("QD_SYNC_COPY=1 exec") < i < sh.index("systemctl")

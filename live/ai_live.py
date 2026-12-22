@@ -780,10 +780,11 @@ def pre_open(chain, unit, to, data, opens_at, limits):
 # 作り始める時刻の前後に、署名を済ませた同じ取引を数本続けて出す（まねた相手 0x51e86f41・0x0d7accc5 と同じ形）。
 # 早すぎた分・取った後の分は契約の最初で取り消され、損はそのガス代だけ。全部の合計が 1 回の上限（x_per_tx_usd）に入る値段にする。
 BURST = {"fb_keeper_rain_poly": {"chain": "polygon", "period": 86400, "block_sec": 1.5, "keep_native": 2.0,
-                                 "offsets": (-0.35, -0.2, -0.05, 0.1, 0.25)}}    # 作り始める時刻からの秒
+                                 # 作り始める時刻からの秒。先頭 5 番目までに入れる幅は約 0.2〜0.3 秒（12-23 実測 2,181 件）なので 0.09 秒おき
+                                 "offsets": (-0.35, -0.26, -0.17, -0.08, 0.01, 0.1, 0.19, 0.28)}}
 BURST_ARM_SEC = 85                           # 依頼を見たら、開く時刻のこの秒数前から別スレッドで待つ
 _BURSTS = {}
-BURST_POOL = ThreadPoolExecutor(max_workers=8)   # 同じ時刻にほかの単位が POOL を使っていても待たない
+BURST_POOL = ThreadPoolExecutor(max_workers=12)   # 同じ時刻にほかの単位が POOL を使っていても待たない
 
 
 def opening_block(stamps, opens_at, step=1.5):
@@ -796,6 +797,17 @@ def opening_block(stamps, opens_at, step=1.5):
     while int(t) < opens_at:
         t += step
     return t, int(t)
+
+
+def _retry(fn, until):
+    """1 回の読み取りの失敗でその日を逃さない。until（時刻）まで 0.3 秒おきにやり直し、だめなら最後の例外。"""
+    while True:
+        try:
+            return fn()
+        except Exception:  # noqa: BLE001
+            if time.time() + 0.3 >= until:
+                raise
+            time.sleep(0.3)
 
 
 def _stamps(chain, n=5):
@@ -819,7 +831,7 @@ def burst_plan(unit, to, data, opens_at, limits):
         raise RuntimeError("もう開いた")
     _, at = opening_block(stamps, opens_at, c["block_sec"])
     _, used = _sim_at(chain, to, data, at)
-    gas = int(used * 1.3)
+    gas = int(used * 1.15)                   # 残高は「本数 × ガス × 値段」を預ける形で見られるので、余りは小さく。足りるかは次の試算で確かめる
     logs, _ = _sim_at(chain, to, data, at, gas)
     npx = native_usd(chain) or 0
     cap = float((limits.get("burst_max_gwei") or {}).get(unit) or 0)
@@ -846,18 +858,18 @@ def burst(unit, to, data, opens_at, signer, limits):
     chain = c["chain"]
     row = {"unit": unit, "chain": chain, "opens_at": opens_at, "at": jst(), "txs": []}
     try:
-        time.sleep(max(0.0, opens_at - 9 - time.time()))
-        gas, top, tip, n, usd, npx = burst_plan(unit, to, data, opens_at, limits)
+        time.sleep(max(0.0, opens_at - 14 - time.time()))
+        gas, top, tip, n, usd, npx = _retry(lambda: burst_plan(unit, to, data, opens_at, limits), opens_at - 6)
         worst = gas * n * top / 1e18 * npx
         _, today = ledger()
         if today["loss_usd"] - today.get("deploy_usd", 0.0) + worst > limits.get("n_daily_loss_usd", 0):
             raise RuntimeError("1 日の損失の上限")
-        nonce, cid = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16), int(rpc(chain, "eth_chainId", []), 16)
+        nonce, cid = _retry(lambda: (int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16), int(rpc(chain, "eth_chainId", []), 16)), opens_at - 5)
         raws = list(BURST_POOL.map(lambda i: raw_tx(cid, nonce + i, signer, to, data, gas, top, tip), range(n)))
         row.update(expected_usd=round(usd, 4), gwei=round(top / 1e9), gas=gas, worst_usd=round(worst, 4), ready_before_sec=round(opens_at - time.time(), 2))
         time.sleep(max(0.0, opens_at - 4 - time.time()))
-        start = opening_block(_stamps(chain), opens_at, c["block_sec"])[0] - c["block_sec"]      # 直前にもう一度、時刻を読み直す
-        if time.time() > start + min(c["offsets"]):
+        start = _retry(lambda: opening_block(_stamps(chain), opens_at, c["block_sec"])[0], opens_at - 2.2) - c["block_sec"]      # 直前にもう一度、時刻を読み直す
+        if time.time() > start + c["offsets"][2]:
             raise RuntimeError("間に合わない")
         jobs = []
         for off, raw in zip(c["offsets"], raws):

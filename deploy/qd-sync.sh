@@ -10,6 +10,9 @@ set -u
 if [ -z "${QD_SYNC_COPY:-}" ]; then
   cp "$0" /tmp/qd-sync.run.sh && QD_SYNC_COPY=1 exec /bin/bash /tmp/qd-sync.run.sh
 fi
+# 12-23：00:00 UTC ちょうどに 1 回だけ取れる機会（RAIN は毎日、vlCVX は木曜）の前後は休む。
+# この回が送る係や中継を再起動すると、その日の機会を逃す。次の回（3 分後）がまとめて行う
+case "$(date -u +%H%M)" in 2357|2358|2359|0000) exit 0 ;; esac
 R=/home/ubuntu/quantdesk
 U="sudo -u ubuntu"
 JST() { TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M JST'; }

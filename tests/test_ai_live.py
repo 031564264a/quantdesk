@@ -385,7 +385,7 @@ def test_opening_block_matches_past_days(tmp_path, monkeypatch):
             pass
 
 
-def _burst(tmp_path, monkeypatch, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0):
+def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0):
     m = _load(tmp_path, monkeypatch)
     m.SWITCH.write_text("")
     clock, sent = [DAY - 60.0], []
@@ -404,7 +404,12 @@ def _burst(tmp_path, monkeypatch, bal=16 * 10 ** 18, status="0x1", token=WPOL, a
     logs = [{"address": token, "data": hex(amount), "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + m.OWNER[2:].lower()]}]
     last = lambda: int((clock[0] - 0.3 - DAY) // 1.5)  # noqa: E731
 
+    left = [flaky]
+
     def rpc(chain, method, params, timeout=15):
+        if left[0] and method in ("eth_blockNumber", "eth_getBalance", "eth_getTransactionCount"):
+            left[0] -= 1
+            raise RuntimeError("busy")
         if method == "eth_blockNumber":
             return hex(10_000 + last())
         if method == "eth_getBlockByNumber":
@@ -428,12 +433,12 @@ def _burst(tmp_path, monkeypatch, bal=16 * 10 ** 18, status="0x1", token=WPOL, a
 
 def test_burst_sends_around_the_start_of_the_opening_block(tmp_path, monkeypatch):
     m, row, sent = _burst(tmp_path, monkeypatch)
-    assert [t["sent"] for t in row["txs"]] == [-0.35, -0.2, -0.05, 0.1, 0.25] and sorted(s[1] for s in sent) == [7, 8, 9, 10, 11], row
+    assert [t["sent"] for t in row["txs"]] == list(m.BURST[RAIN]["offsets"]) and sorted(s[1] for s in sent) == list(range(7, 15)), row
     assert -1.86 <= sent[0][0] <= -1.2                       # 開くブロック（00:00:00.0）を作り始める 1.5 秒前の前後
     _, _, gas, top, tip = sent[0]
-    assert 5 * gas * top <= 14 * 10 ** 18 and 5 * gas * top / 1e18 * 0.0538 <= 1.0 and top <= 2700 * 10 ** 9 and top - tip >= 250 * 10 ** 9
+    assert 8 * gas * top <= 14 * 10 ** 18 and top > 1361 * 10 ** 9 and 8 * gas * top / 1e18 * 0.0538 <= 1.0 and top <= 2700 * 10 ** 9 and top - tip >= 250 * 10 ** 9
     t = m.ledger()[1]
-    assert t["sent"] == 5 and t["landed"] == 1 and t["reverted"] == 4 and 9 < t["profit_usd"] < 10 and 0.09 < t["loss_usd"] < 0.12
+    assert t["sent"] == 8 and t["landed"] == 1 and t["reverted"] == 7 and 9 < t["profit_usd"] < 10 and 0.1 < t["loss_usd"] < 0.13
 
 
 def test_burst_refuses(tmp_path, monkeypatch):
@@ -446,8 +451,13 @@ def test_burst_refuses(tmp_path, monkeypatch):
 
 
 def test_burst_stops_at_kill_switch(tmp_path, monkeypatch):
-    _, row, sent = _burst(tmp_path, monkeypatch, kill_at=-1.6)
+    _, row, sent = _burst(tmp_path, monkeypatch, kill_at=-1.7)
     assert len(sent) == 2 and len(row["txs"]) == 2
+
+
+def test_burst_survives_a_few_failed_reads(tmp_path, monkeypatch):
+    _, row, sent = _burst(tmp_path, monkeypatch, flaky=4)
+    assert len(sent) == 8 and "skipped" not in row
 
 
 def test_burst_is_armed_once_and_only_for_rain(tmp_path, monkeypatch):
