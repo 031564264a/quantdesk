@@ -1,0 +1,212 @@
+{
+ "chain": "Xphere",
+ "relay_chain": "xp",
+ "chain_id": 20250217,
+ "id_source": "defillama",
+ "tvl": 367317.5047272056,
+ "round": 1,
+ "list_source": "rankings",
+ "head": 57051667,
+ "blocks": 2000,
+ "protocols_total": 3,
+ "protocols_seen": 3,
+ "finished": true,
+ "updated": 1797898523,
+ "rpc": {
+  "calls": 19,
+  "errors": 2
+ },
+ "protocols": [
+  {
+   "rank": 1,
+   "row_id": "8837",
+   "slug": "faiyah-staking",
+   "name": "Faiyah Staking",
+   "category": "Yield",
+   "tvl_chain": 3595825.657187343,
+   "reason": "no_logs",
+   "parts": [
+    {
+     "id": "8837",
+     "slug": "faiyah-staking",
+     "name": "Faiyah Staking",
+     "category": "Yield",
+     "module": "faiyah-staking/index.js",
+     "reason": "no_logs",
+     "contracts_tried": 1,
+     "contracts_live": [
+      "0x95c8853e6bd1dbce2428aa6953eb7680261f22fe"
+     ],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  },
+  {
+   "rank": 2,
+   "row_id": "parent#phos",
+   "slug": "phos",
+   "name": "Phos",
+   "category": null,
+   "tvl_chain": 367317.5047272056,
+   "reason": "candidates",
+   "parts": [
+    {
+     "id": "8696",
+     "slug": "phos-swap",
+     "name": "Phos Swap",
+     "category": "Dexs",
+     "module": "phos-swap/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    },
+    {
+     "id": "8697",
+     "slug": "phos-launchpad",
+     "name": "Phos Launchpad",
+     "category": "Launchpad",
+     "module": "phos-launchpad/index.js",
+     "reason": "candidates",
+     "contracts_tried": 1,
+     "contracts_live": [
+      "0xc5df918b40beaad05bd84f88fd39550aedeb4c71"
+     ],
+     "shared_skipped": 0,
+     "events": {
+      "0x2f6639d2": 5
+     },
+     "txs_read": 5,
+     "senders": [
+      {
+       "from": "0xc9aae5ecf23c3cc05ac30e763afef69ae3384fd3",
+       "txs": 2,
+       "gas_wei": 4601190000000000,
+       "to": {
+        "0xc5df918b40beaad05bd84f88fd39550aedeb4c71": 2
+       },
+       "selectors": {
+        "0x1e83409a": 2
+       },
+       "tokens_net": {
+        "0xc1722f885947eef54b6fb0990b7487914c8ba59b": "800000000000000000000",
+        "0x3e5932dfcf09e396e46fb69c60d8bc872cdd4b8f": "800000000000000000000"
+       }
+      },
+      {
+       "from": "0xf3168184539e98eaba2cf01617a54e91183955f7",
+       "txs": 2,
+       "gas_wei": 4661195000000000,
+       "to": {
+        "0xc5df918b40beaad05bd84f88fd39550aedeb4c71": 2
+       },
+       "selectors": {
+        "0x1e83409a": 2
+       },
+       "tokens_net": {
+        "0xbe2658489d6cea3e2130213e30bae38d0e16f88c": "4440000000000000000000000",
+        "0xdf8cba84117935b5aff80e5dc6bfbd48bcf50a5f": "440000000000000000000000"
+       }
+      },
+      {
+       "from": "0xd63fe6758495591233897171e63867047ad05f82",
+       "txs": 1,
+       "gas_wei": 2771615000000000,
+       "to": {
+        "0xc5df918b40beaad05bd84f88fd39550aedeb4c71": 1
+       },
+       "selectors": {
+        "0x1e83409a": 1
+       },
+       "tokens_net": {
+        "0x84a8bc660890b466bcca24d134faf4aaa50500e8": "160000000000000000000000"
+       }
+      }
+     ],
+     "earner_candidates": [
+      {
+       "from": "0xc9aae5ecf23c3cc05ac30e763afef69ae3384fd3",
+       "txs": 2,
+       "tokens_in": [
+        "0xc1722f885947eef54b6fb0990b7487914c8ba59b",
+        "0x3e5932dfcf09e396e46fb69c60d8bc872cdd4b8f"
+       ],
+       "to": "0xc5df918b40beaad05bd84f88fd39550aedeb4c71",
+       "selector": "0x1e83409a"
+      },
+      {
+       "from": "0xf3168184539e98eaba2cf01617a54e91183955f7",
+       "txs": 2,
+       "tokens_in": [
+        "0xbe2658489d6cea3e2130213e30bae38d0e16f88c",
+        "0xdf8cba84117935b5aff80e5dc6bfbd48bcf50a5f"
+       ],
+       "to": "0xc5df918b40beaad05bd84f88fd39550aedeb4c71",
+       "selector": "0x1e83409a"
+      }
+     ]
+    }
+   ],
+   "earner_candidates": [
+    {
+     "from": "0xc9aae5ecf23c3cc05ac30e763afef69ae3384fd3",
+     "txs": 2,
+     "tokens_in": [
+      "0xc1722f885947eef54b6fb0990b7487914c8ba59b",
+      "0x3e5932dfcf09e396e46fb69c60d8bc872cdd4b8f"
+     ],
+     "to": "0xc5df918b40beaad05bd84f88fd39550aedeb4c71",
+     "selector": "0x1e83409a",
+     "part": "phos-launchpad"
+    },
+    {
+     "from": "0xf3168184539e98eaba2cf01617a54e91183955f7",
+     "txs": 2,
+     "tokens_in": [
+      "0xbe2658489d6cea3e2130213e30bae38d0e16f88c",
+      "0xdf8cba84117935b5aff80e5dc6bfbd48bcf50a5f"
+     ],
+     "to": "0xc5df918b40beaad05bd84f88fd39550aedeb4c71",
+     "selector": "0x1e83409a",
+     "part": "phos-launchpad"
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "row_id": "5776",
+   "slug": "dopin-protocol",
+   "name": "Dopin Protocol",
+   "category": "Dexs",
+   "tvl_chain": 0,
+   "reason": "adapter_unreadable",
+   "parts": [
+    {
+     "id": "5776",
+     "slug": "dopin-protocol",
+     "name": "Dopin Protocol",
+     "category": "Dexs",
+     "module": "Dopinprotocol/index.js",
+     "reason": "adapter_unreadable",
+     "contracts_tried": 0,
+     "contracts_live": [],
+     "shared_skipped": 0,
+     "events": {},
+     "txs_read": 0,
+     "senders": [],
+     "earner_candidates": []
+    }
+   ],
+   "earner_candidates": []
+  }
+ ]
+}

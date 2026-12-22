@@ -1,7 +1,7 @@
-# avalanche 0x2e923bf5339e083900edc25694b328c23f70bcab（scout: u_scout_tx_earners、2026-12-22 09:00 JST 更新）
+# avalanche 0x2e923bf5339e083900edc25694b328c23f70bcab（scout: u_scout_tx_earners、2026-12-22 09:15 JST 更新）
 
 - 手口：selector 0xa00597a0（全取引の流し見で検出）（呼び出し先 0x278d858f05b94576c1e6f73285886876ff6ef8d2）
-- 直近24時間：105 回、推定利益 2479.5 ドル、平均ガス代 0.0402 ドル
+- 直近24時間：93 回、推定利益 2479.25 ドル、平均ガス代 0.0433 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x3b533baa238fc7ff3a290ffdfc0f547cd07ce7964a8739e90fccbb475b43afbf, 0xab9aa87f25305fbbcadad9e4014055296d86fc242c97e341788762df623d12c7, 0x64e12af7398afcd010d12b216c754dea033cd1218ca0872b86e3b09fb7e348f1, 0x6abb49864f8179d6a28a85ec0c39dfc8f3d2500314c38823619cc7abd7f3c8f5, 0x82f505134147d9d53ae4fbadbb57ceccaa8407c8b97ed197f842ef32425f05ac
+- 証拠の取引：0xab9aa87f25305fbbcadad9e4014055296d86fc242c97e341788762df623d12c7, 0x64e12af7398afcd010d12b216c754dea033cd1218ca0872b86e3b09fb7e348f1, 0x6abb49864f8179d6a28a85ec0c39dfc8f3d2500314c38823619cc7abd7f3c8f5, 0x82f505134147d9d53ae4fbadbb57ceccaa8407c8b97ed197f842ef32425f05ac, 0xaeb1fa9507a81f89b27720f94893b45d7403ed0c25d759ec516898cff3bfc8a8
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
