@@ -32,9 +32,10 @@ CHAINS_PER_STEP = 5
 # 12-18 05:00：最初の 22 回で 152 チェーンを均等に回したら 11 件しか集まらなかった（1 回に進めるのは 2 チェーンほど）。
 # 清算の多い主なチェーンを毎回 3 つ、それ以外を 1〜2 つずつ回す
 PRIORITY = ["base", "ethereum", "arbitrum", "polygon", "optimism", "bsc", "avalanche", "gnosis", "linea", "scroll", "mantle", "sonic",
-            "hyperevm", "unichain", "ink", "berachain", "sei", "celo", "blast", "mode", "fantom", "metis", "zksync", "katana", "worldchain"]
+            "hyperevm", "unichain", "ink", "berachain", "sei", "celo", "blast", "mode", "fantom", "metis", "zksync", "katana", "worldchain",
+            "flr", "kaia-mainnet", "plume-mainnet"]      # 12-23：Flare の Morpho は 100 日で約 382 万ドルあったのに、ここに無く 3 件しか読めていなかった
 PRIORITY_PER_STEP = 3
-BACKFILL_DAYS = 30
+BACKFILL_DAYS = 60          # 12-23：30 → 60。大きい清算は値下がりの日に固まり、静かな 7 日や 30 日では見えない（1 回に使う時間の上限は同じ）
 CHUNK_MIN, CHUNK_START, CHUNK_MAX = 200, 2000, 50000
 ENRICH_PER_STEP = 60
 ENRICH_PER_SOURCE = 12           # 契約ごとに送り主を調べる取引の数（標本）
@@ -117,6 +118,9 @@ def db():
     if "who" not in [r[1] for r in c.execute("PRAGMA table_info(ev)")]:
         c.execute("ALTER TABLE ev ADD COLUMN who TEXT")
     c.execute("CREATE INDEX IF NOT EXISTS ev_who ON ev(chain, who)")
+    if "amt" not in [r[1] for r in c.execute("PRAGMA table_info(ev)")]:      # 12-23：1 回の大きさ（返済の量・生の単位）と、その通貨か市場
+        c.execute("ALTER TABLE ev ADD COLUMN amt REAL")
+        c.execute("ALTER TABLE ev ADD COLUMN tok TEXT")
     # 12-18 07:20：フラッシュローンは 2.5 時間で 19 万行（1 日 160 万行・240MB 相当）になり、ディスクと集計が重くなっていた。
     # 1 件ずつではなく「チェーン・借り手・日・貸し手」ごとの回数と証拠の取引 1 件にまとめる
     c.execute("CREATE TABLE IF NOT EXISTS flash(chain TEXT, who TEXT, day INTEGER, sig TEXT, n INTEGER, tx TEXT, first INTEGER, last INTEGER,"
@@ -165,6 +169,22 @@ def scan(chain, frm, to, c=None, topics=None):
     return out
 
 
+def size_of(sig, lg):
+    """清算 1 件の返済の量（生の単位）と、数える単位（Aave は借入の通貨、Compound は市場、Morpho は市場の番号）。ほかの型は (None, None)。"""
+    try:
+        tps, d = lg["topics"], lg.get("data", "0x")[2:]
+        w = lambda i: int(d[64 * i:64 * i + 64], 16)  # noqa: E731
+        if sig == "aave":
+            return float(w(0)), "0x" + tps[2][-40:].lower()
+        if sig == "morpho_blue":
+            return float(w(0)), tps[1].lower()
+        if sig == "compound_v2":
+            return float(w(2)), lg["address"].lower()
+    except (KeyError, IndexError, ValueError):
+        pass
+    return None, None
+
+
 def store(con, chain, logs, head, bs, now):
     n = 0
     for lg in logs:
@@ -181,8 +201,8 @@ def store(con, chain, logs, head, bs, now):
                             (chain, ("0x" + tps[1][-40:]).lower(), ts // 86400, t[0], lg["transactionHash"], ts, ts))
                 n += 1
             continue
-        cur = con.execute("INSERT OR IGNORE INTO ev(chain, addr, sig, block, ts, tx, li) VALUES(?,?,?,?,?,?,?)",
-                          (chain, lg["address"].lower(), t[0], blk, ts, lg["transactionHash"], int(lg.get("logIndex", "0x0"), 16)))
+        cur = con.execute("INSERT OR IGNORE INTO ev(chain, addr, sig, block, ts, tx, li, amt, tok) VALUES(?,?,?,?,?,?,?,?,?)",
+                          (chain, lg["address"].lower(), t[0], blk, ts, lg["transactionHash"], int(lg.get("logIndex", "0x0"), 16), *size_of(t[0], lg)))
         n += cur.rowcount
     return n
 
@@ -254,6 +274,13 @@ def export(con, now):
                     "first": t0, "last": t1, "active_days": days, "actors": len(acts), "sampled": sampled,
                     "top_share": round(acts[0][2] / sampled, 2) if sampled else None,
                     "top": [{"from": a[0], "to": a[1], "n": a[2], "tx": a[3]} for a in acts[:3]]})
+    # 12-23：件数では見えない「1 回の大きさ」。通貨（市場）ごとに合計・最大・その取引を、合計の大きい順に 3 つ
+    big = {}
+    for chain, addr, sig, tok, n, tot, mx, tx in con.execute("SELECT chain, addr, sig, tok, COUNT(*), SUM(amt), MAX(amt), tx FROM ev WHERE amt IS NOT NULL "
+                                                              "GROUP BY chain, addr, sig, tok ORDER BY 6 DESC").fetchall():
+        big.setdefault((chain, addr, sig), []).append({"tok": tok, "n": n, "sum_raw": tot, "max_raw": mx, "max_tx": tx})
+    for r in out:
+        r["size"] = big.get((r["chain"], r["addr"], r["sig"]), [])[:3]
     out.sort(key=lambda r: -(r["n_7d"] / (1 + r["actors"])))
     by_sig, by_chain = {}, {}
     for r in out:

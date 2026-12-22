@@ -125,3 +125,38 @@ def test_migrates_flash_rows_to_aggregate(tmp_path, monkeypatch):
     con = u.db()
     assert con.execute("SELECT COUNT(*) FROM ev").fetchone()[0] == 1
     assert con.execute("SELECT chain, who, day, n FROM flash").fetchall() == [("gnosis", "0xbot", 100, 5)]
+
+
+def test_size_of_each_liquidation_is_kept(tmp_path, monkeypatch):
+    """12-23：件数では見えない「1 回の大きさ」。Flare の Morpho は 7 日で 3 件だが、100 日の返済は約 382 万ドルだった。"""
+    monkeypatch.setattr(u, "DB", tmp_path / "s.db")
+    monkeypatch.setattr(u, "EXPORT", tmp_path / "s.json")
+    w = lambda *v: "0x" + "".join(f"{x:064x}" for x in v)  # noqa: E731
+    morpho = u.kec("Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)")
+    comp = u.kec("LiquidateBorrow(address,address,uint256,address,uint256)")
+    mid, a32 = "0x" + "2f" * 32, "0x" + "0" * 24 + "ab" * 20
+    lg = lambda i, tps, data, addr="0x" + "F4" * 20: {"address": addr, "topics": tps, "data": data, "blockNumber": hex(HEAD - i), "transactionHash": f"0x{i:064x}", "logIndex": "0x0"}  # noqa: E731
+    con = u.db()
+    logs = [lg(1, [morpho, mid, a32, a32], w(5_000_000, 0, 0, 0, 0)), lg(2, [morpho, mid, a32, a32], w(189_485_554_000, 0, 0, 0, 0)),
+            lg(3, [T_AAVE, a32, "0x" + "0" * 24 + "cd" * 20, a32], w(7, 8, 1, 0), "0x" + "A1" * 20), lg(4, [comp], w(1, 2, 33, 4, 5), "0x" + "C2" * 20),
+            lg(5, [morpho, mid, a32, a32], "0x", "0x" + "BB" * 20)]           # 中身の無いログは、大きさ無しで件数にだけ入る
+    assert u.store(con, "flr", logs, HEAD, 2.0, 1_800_000_000) == 5
+    top = {r["addr"]: r for r in u.export(con, 1_800_000_000)["top"]}
+    m = top["0x" + "f4" * 20]
+    assert m["size"] == [{"tok": mid, "n": 2, "sum_raw": 189_490_554_000.0, "max_raw": 189_485_554_000.0, "max_tx": f"0x{2:064x}"}] and m["n"] == 2
+    assert top["0x" + "a1" * 20]["size"][0]["tok"] == "0x" + "cd" * 20 and top["0x" + "a1" * 20]["size"][0]["sum_raw"] == 7
+    assert top["0x" + "c2" * 20]["size"][0]["sum_raw"] == 33 and top["0x" + "bb" * 20]["size"] == [] and top["0x" + "bb" * 20]["n"] == 1
+
+
+def test_old_database_gets_the_new_columns(tmp_path, monkeypatch):
+    import sqlite3
+    monkeypatch.setattr(u, "DB", tmp_path / "old.db")
+    c = sqlite3.connect(tmp_path / "old.db")
+    c.execute("CREATE TABLE ev(chain TEXT, addr TEXT, sig TEXT, block INTEGER, ts INTEGER, tx TEXT, li INTEGER, who TEXT, PRIMARY KEY(chain, tx, li))")
+    c.execute("INSERT INTO ev VALUES('base','0xp','aave',1,1,'0xliq',0,NULL)")
+    c.commit()
+    c.close()
+    con = u.db()
+    assert con.execute("SELECT chain, tx, amt, tok FROM ev").fetchall() == [("base", "0xliq", None, None)]      # 前にためた行はそのまま残る
+    con.close()
+    u.db().close()                                                                                            # 2 回目に開いても壊れない
