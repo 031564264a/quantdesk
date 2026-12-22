@@ -1,0 +1,230 @@
+{
+ "id": "scout-20261222-2120-deep-eth-b6de-mint",
+ "by": "scout",
+ "why": "0xb6ded2bf が WETH で 0x025a05f1 を発行して売る輪。発行の値段と市場の差・残っていた時間・ほかの取り手",
+ "chain": "ethereum",
+ "txs": [
+  "0xd3f8abf0e774f3290baf91107883541a876b804fa300756f6339776aa63d8e92",
+  "0x88962f6be6448f8d421358c7eeb43775f4fa1249f0c86dd99acc5b94970ea52b",
+  "0x5ed4a77bfc9de69d147ca9c543a11bf94574353012246d1ac22d3cabed28f5ae",
+  "0x25a1003c0160b56d2d9ee78cf4b21eba52b823d395aa574dd4c9077391e31eff",
+  "0x02addca834e5ce71c8503fd2ff6e74255d87d997a900997853f4b09fe997eb5b",
+  "0xe3cdb4fe161ffa2ce684a3cc64e132fbd6ae851489a36b8c4db5b956eb478b2b"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xd3f8abf0e774f3290baf91107883541a876b804fa300756f6339776aa63d8e92"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xd3f8abf0e774f3290baf91107883541a876b804fa300756f6339776aa63d8e92",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x88962f6be6448f8d421358c7eeb43775f4fa1249f0c86dd99acc5b94970ea52b"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x88962f6be6448f8d421358c7eeb43775f4fa1249f0c86dd99acc5b94970ea52b",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x5ed4a77bfc9de69d147ca9c543a11bf94574353012246d1ac22d3cabed28f5ae"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x5ed4a77bfc9de69d147ca9c543a11bf94574353012246d1ac22d3cabed28f5ae",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xe3cdb4fe161ffa2ce684a3cc64e132fbd6ae851489a36b8c4db5b956eb478b2b"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xe3cdb4fe161ffa2ce684a3cc64e132fbd6ae851489a36b8c4db5b956eb478b2b",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x025a05f1967521806bb4c8a10ba4b8c00a794f65",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x025a05f1967521806bb4c8a10ba4b8c00a794f65",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x025a05f1967521806bb4c8a10ba4b8c00a794f65",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x025a05f1967521806bb4c8a10ba4b8c00a794f65",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2d376b65dcd18f67e596c4cf815ecadb960e0dea",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2d376b65dcd18f67e596c4cf815ecadb960e0dea",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2d376b65dcd18f67e596c4cf815ecadb960e0dea",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2d376b65dcd18f67e596c4cf815ecadb960e0dea",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x64351fc9810adad17a690e4e1717df5e7e085160",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x64351fc9810adad17a690e4e1717df5e7e085160",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x64351fc9810adad17a690e4e1717df5e7e085160",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x64351fc9810adad17a690e4e1717df5e7e085160",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x025a05f1967521806bb4c8a10ba4b8c00a794f65",
+     "fromBlock": "0x1963060",
+     "toBlock": "0x1973230",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x95c06269805c29a4d268ac6bd786dc1c9c3df839",
+     "fromBlock": "0x1963060",
+     "toBlock": "0x1973230"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xa4c567c662349bec3d0fb94c4e7f85ba95e208e4",
+     "fromBlock": "0x1963060",
+     "toBlock": "0x1973230"
+    }
+   ]
+  }
+ ]
+}

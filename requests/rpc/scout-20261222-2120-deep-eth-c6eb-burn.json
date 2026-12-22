@@ -1,0 +1,135 @@
+{
+ "id": "scout-20261222-2120-deep-eth-c6eb-burn",
+ "by": "scout",
+ "why": "0xc6eb5f60 が 0x7e13b430 を買って焼却し USDC を受け取る輪。何の償還か・差が何ブロック残っていたか・ほかの取り手",
+ "chain": "ethereum",
+ "txs": [
+  "0xb4473ded629a574a2cb89eebd8f21a01af2d9bbc4ad88030b75fe6aef9064c6d",
+  "0x1b0c3a94cc6766b26796888b06322026d6ca87c98885bbd1627dd3b13971093b",
+  "0xe60500176c0dae48cd6ba482119c7280329bb0f06ab9334c62bd3cc542b93f81"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xb4473ded629a574a2cb89eebd8f21a01af2d9bbc4ad88030b75fe6aef9064c6d"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xb4473ded629a574a2cb89eebd8f21a01af2d9bbc4ad88030b75fe6aef9064c6d",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x1b0c3a94cc6766b26796888b06322026d6ca87c98885bbd1627dd3b13971093b"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x1b0c3a94cc6766b26796888b06322026d6ca87c98885bbd1627dd3b13971093b",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xe60500176c0dae48cd6ba482119c7280329bb0f06ab9334c62bd3cc542b93f81"
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0xe60500176c0dae48cd6ba482119c7280329bb0f06ab9334c62bd3cc542b93f81",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7e13b43065380acdec1c2d138c579cbbbafa0731",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7e13b43065380acdec1c2d138c579cbbbafa0731",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7e13b43065380acdec1c2d138c579cbbbafa0731",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7e13b43065380acdec1c2d138c579cbbbafa0731",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x7e13b43065380acdec1c2d138c579cbbbafa0731",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x164f82f6ea2d8b5703968e588f63ae87ee89bfe2",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7e13b43065380acdec1c2d138c579cbbbafa0731",
+     "fromBlock": "0x1967e80",
+     "toBlock": "0x1973230",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x164f82f6ea2d8b5703968e588f63ae87ee89bfe2",
+     "fromBlock": "0x195e240",
+     "toBlock": "0x1973230"
+    }
+   ]
+  }
+ ]
+}
