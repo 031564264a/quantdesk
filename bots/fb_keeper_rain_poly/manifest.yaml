@@ -1,0 +1,25 @@
+name: fb_keeper_rain_poly
+author: owner-session/opus-5.6
+type: keeper                 # 毎日 00:00 UTC（09:00 JST）、1 日 1 回の処理を呼んだ取引の中で、プールの余りを受け取る
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 単位は鍵を持たず送信しない。送るのは live/ai_live.py（BURST）
+guarantor: atomic_revert     # 元手なし。先を越されていれば取り消し（失うのはガス代だけ）
+labels: {type: 報酬（1 日 1 回の処理とプールの余り）, continuity: 毎日 00:00 UTC に 1 回, counterpart: protocol, competition: 強い（14 日とも開いた最初のブロックで取り切られた。少なくとも 6 者）, capital: なし}
+earner_evidence: >
+  0xad5a4c80b4814b06f66065f0a6346336a7199e86 の 0x5b08261c6f204d331bf5298fdd6a2bd1e0358a7dfe3c60fbbc076e5d9582f7f9（62.37 WPOL・3.97 USDT・2.76 USDC）と
+  0xb9fee9d57888ce0c9ec27edd7bbcf3a8206e3a84ad7b5c75c591bd7ad81be207。0x781a667a38f418ebc8c86b02f374a8a100a283d9 の
+  0x1826152d9f78cb6fb79c64a21cf43a71d0b204cd26303d7615aa08979e39f148（notes/earners/2026-12-23-polygon-rain-daily-epoch.md）。
+simulates: >
+  RainEpochTaker.take(minOut)（live/Contract.sol）を、ブロックの時刻だけを次の 00:00 UTC に進めて eth_call する。
+unverified: >
+  最初のブロックの先頭 5 番目までに入れるか。過去 14 日の測定では、今の値段と時刻で勝てたのは多くて 5 日。
+expectation:
+  expected: "ふだんは 1 時間に 1 回の予行だけ。positive は 0 が普通。見るのは rehearsal の額と、status/ai_live_burst.json の結果"
+  good_signs: ["rehearsal が sim_ok", "00:00 UTC の後に takes が 1 件ずつ増える", "ai_live_burst.json に landed がある"]
+  bad_signs: ["rehearsal が取り消し", "ai_live_burst.json が skipped"]
+  compare: ["勝てた日の数：0 → 測った数", "負けた日のガス：約 0.02 ドル（見込み）→ 測った額"]

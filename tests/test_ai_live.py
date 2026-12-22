@@ -385,7 +385,7 @@ def test_opening_block_matches_past_days(tmp_path, monkeypatch):
             pass
 
 
-def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0):
+def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0, held=1):
     m = _load(tmp_path, monkeypatch)
     m.SWITCH.write_text("")
     clock, sent = [DAY - 60.0], []
@@ -417,7 +417,8 @@ def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", toke
             return {"timestamp": hex(int(DAY + i * 1.5)), "baseFeePerGas": hex(250 * 10 ** 9)}
         if method == "eth_simulateV1":
             assert params[0]["blockStateCalls"][0]["blockOverrides"] == {"time": hex(DAY)}
-            return [{"calls": [{"status": status, "gasUsed": hex(870_000), "logs": logs}]}]
+            n = len(params[0]["blockStateCalls"][0]["calls"])                # 2 つ目からは、取引の後の残高の読み取り
+            return [{"calls": [{"status": status, "gasUsed": hex(870_000), "logs": logs}] + [{"status": "0x1", "returnData": hex(held)}] * (n - 1)}]
         if method == "eth_sendRawTransaction":
             sent.append((round(clock[0] - DAY, 2), *params[0]))
             return hex(params[0][0])
@@ -448,6 +449,10 @@ def test_burst_refuses(tmp_path, monkeypatch):
         d.mkdir()
         _, row, sent = _burst(d, monkeypatch, **kw)
         assert sent == [] and why in row["skipped"], (kw, row)
+    d = tmp_path / "gone"
+    d.mkdir()
+    _, row, sent = _burst(d, monkeypatch, token="0x" + "77" * 20, held=0)        # 残高が 0 なら「残る」とは見ない。受け取りにも数えない
+    assert sent == [] and "純益がガス代以下" in row["skipped"], row
 
 
 def test_burst_stops_at_kill_switch(tmp_path, monkeypatch):

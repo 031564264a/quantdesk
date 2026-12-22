@@ -1,0 +1,10 @@
+# 契約：RainEpochTaker。Polygon の RAIN の 1 日 1 回の処理（誰でも呼べる）→ プール 3 個の余りを WPOL・USDT0・USDC に替えて owner へ。
+# 元手・借入は無い。先を越されていれば取り消し（失うのはガス代だけ）。
+# 12-23 オーナー決定：「ぽりごんのrainは許可する」「rainも時刻の直前に送るのを許可します」「いきなり本番でいい」「RAINのbot本体と契約もあなたが作って」。
+# 時刻に合わせて送るのは live/ai_live.py の BURST。契約の中身の確認（live/ai_reviewed.json）は、作った役とは別の役がする。
+guarantor: atomic_revert
+entry: take
+contract: RainEpochTaker
+chains: [polygon]
+# constructor(owner, epoch, rain, poolA, poolB, poolC) の 2 番目以降
+args_polygon: [0xa487554e59228245edc645f05190060f8a85bbf4, 0x8e677ca17065ed74675bc27bcabadb7eef10a292, 0xb152a8c94e0e22d23fea613bc2132c1cbeb5a51d, 0x53527d5f806002168a44d7890155398a15d53990, 0xc9a64bd7996190057e6a5b38b3808a968a21b717]

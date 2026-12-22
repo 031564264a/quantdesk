@@ -829,6 +829,33 @@ def raw_tx(cid, nonce, signer, to, data, gas, max_fee, tip):
     return "0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()
 
 
+def drop_gone(logs, cash, left):
+    """換金できるお金でないトークンのうち、取引の後の本当の残高（left(トークン)＝契約と OWNER の合計）が 0 のものの記録を外す。
+    送るたびに手数料が引かれるトークン（RAIN は 1%）は、全部送り出しても記録の足し引きでは残って見えるため（12-23）。
+    1 でも残っていれば外さない＝ cash_delta が「閉じ込め」で止める。読めなければ例外（送らない）。"""
+    toks = {(lg.get("address") or "").lower() for lg in logs if (lg.get("topics") or [""])[0].lower() == T_TRANSFER}
+    gone = {t for t in toks if t != NATIVE_PSEUDO and t not in cash and left(t) == 0}
+    return [lg for lg in logs if (lg.get("address") or "").lower() not in gone]
+
+
+def _balance_calls(to, tok):
+    return [{"to": tok, "data": "0x70a08231" + a[2:].lower().rjust(64, "0")} for a in (OWNER, to)]
+
+
+def _held(chain, to, tok):
+    """今の残高の合計（契約と OWNER）。"""
+    return sum(int(rpc(chain, "eth_call", [c, "latest"]), 16) for c in _balance_calls(to, tok))
+
+
+def _left_at(chain, to, data, at, gas, tok):
+    """時刻を at に進めた試算で、取引の直後に残っている量（契約と OWNER）。"""
+    calls = [{"from": OWNER, "to": to, "data": data, "gas": hex(gas)}] + _balance_calls(to, tok)
+    r = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{"blockOverrides": {"time": hex(at)}, "calls": calls}]}, "latest"], timeout=4)[0]["calls"]
+    if len(r) != 3 or any(c.get("status") != "0x1" for c in r):
+        raise RuntimeError(f"{tok} の残りを確かめられない")
+    return sum(int(c["returnData"], 16) for c in r[1:])
+
+
 def burst_plan(unit, to, data, opens_at, limits):
     """送る前の確認。(ガス, 1 本の max_fee, tip, 本数, 受け取り USD, native の値段)。だめなら例外（送らない）。"""
     c = BURST[unit]
@@ -844,7 +871,8 @@ def burst_plan(unit, to, data, opens_at, limits):
     cap = float((limits.get("burst_max_gwei") or {}).get(unit) or 0)
     if not npx or not cap or chain_cap(limits, chain) == 0:
         raise RuntimeError("ガスの上限・価格")
-    ok, why, usd = cash_delta(chain, to, logs, CASH.get(chain) or {})
+    cash = CASH.get(chain) or {}
+    ok, why, usd = cash_delta(chain, to, drop_gone(logs, cash, lambda tok: _left_at(chain, to, data, at, gas, tok)), cash)
     if not ok:
         raise RuntimeError(why)
     base = int(rpc(chain, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
@@ -901,7 +929,8 @@ def burst(unit, to, data, opens_at, signer, limits):
                     used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx
                     t.update(status=rec["status"], block=int(rec["blockNumber"], 16), index=int(rec["transactionIndex"], 16))
                     if rec["status"] == "0x1":
-                        read, _, got = cash_delta(chain, to, rec["logs"], CASH.get(chain) or {})
+                        cash = CASH.get(chain) or {}
+                        read, _, got = cash_delta(chain, to, drop_gone(rec["logs"], cash, lambda tok: _held(chain, to, tok)), cash)
                         t["received_usd"] = round(got, 4) if read else None
                         today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got or 0.0, 0.0), 6)
             except Exception as e:  # noqa: BLE001
