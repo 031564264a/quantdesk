@@ -66,6 +66,8 @@ def watch_order(pairs):
 # 確定して並んだ後の状態を読むだけ。QD_PENDING_CHAINS で対象を変えられる（空にすると前の動き）
 PENDING_CHAINS = {c for c in os.environ.get("QD_PENDING_CHAINS", "base").split(",") if c}
 PENDING_POLL_SEC = 0.2
+# 12-22 オーナー指示（RPC の待ち）：同じチェーンを本番（send）が見ている間、試し打ちは 1 秒ごとで足りる。枠を本番に回す
+LIVE_TWIN_CHAINS = {"arbitrum", "polygon"}
 # 12-22（オーナー指示「速さもできる限り改善して」）：見る間隔。ブロックが 1 秒以下のチェーンは 0.2 秒、それより遅いチェーンは 0.25 秒。
 # 見張る借り手がいない市場は 1 秒（前は 0.2〜0.5 秒おきに番号だけ読み、中継の枠を使っていた）
 FAST_BLOCK_SEC, SLOW_POLL_SEC, IDLE_POLL_SEC = 1.0, 0.25, 1.0
@@ -938,6 +940,8 @@ class Chain(threading.Thread):
 
     def poll_sec(self):
         if not self.watch:
+            return IDLE_POLL_SEC
+        if MODE != "send" and self.n.split("@")[0] in LIVE_TWIN_CHAINS:
             return IDLE_POLL_SEC
         return PENDING_POLL_SEC if TAG.v == "pending" or self.c["block_sec"] <= FAST_BLOCK_SEC else SLOW_POLL_SEC
 

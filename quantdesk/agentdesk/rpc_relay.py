@@ -108,6 +108,7 @@ CACHE_MAX_ITEM_BYTES = 64_000
 
 
 LIVE_RPS_SHARE = 0.3   # live を持つ提供元の毎秒の窓のうち live に残す割合（rps_ok）
+LIVE_WAIT_SPLIT = 4    # 12-22：live の空き待ちは 0.2 秒を 4 つに刻む（空いたらすぐ送る。待てる長さの合計は同じ）
 LIVE_RPS_MIN = 15      # これより小さい rps の提供元（公開ノード等）には残さない
 # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-after-share.md の 2）：live の呼び出しでは公開ノード（pub_）の時間切れを短く。
 # 前：pub_base_2 は calls 1,257 のうち timeout 446（35%）で、live の見張りが 8 秒待たされていた（liq_flash_l2 base watch_mc_ms p90 3,268 ms）。
@@ -158,6 +159,7 @@ class Provider:
     streak: int = 0              # 続けて失敗した回数（成功で 0）
     fail: float = 0.0            # 失敗の割合（指数平均）
     fail_at: float = 0.0
+    live_share: float = 0.0      # 12-22：毎秒の窓のうち live に残す割合（agentdesk.yaml で提供元ごとに決める。0＝rps 15 以上だけ 3 割）
 
     def eff_rps(self) -> float:
         return self.rate_now or self.rps
@@ -195,9 +197,9 @@ class Provider:
         """12-20 meta（研究 notes/proposals/2026-12-20-live-base-rps-share.md の 1）：live を持つ大きな提供元（rps 15 以上、今は
         chainstack_base だけ）の毎秒の窓の 3 割を live に残す。paper・research はその手前までしか使わない。live は rps まで使える。
         前：live:base の pick_miss／usage 47%（14,387／30,429）、liq_flash_l2 base の watch_mc_ms p50 1,506 ms・head_gap p50 12。"""
-        if lane == "live" or "live" not in self.lanes or self.rps < LIVE_RPS_MIN:
+        if lane == "live" or "live" not in self.lanes or (self.rps < LIVE_RPS_MIN and not self.live_share):
             return 0
-        return int(self.eff_rps() * LIVE_RPS_SHARE)
+        return int(self.eff_rps() * (self.live_share or LIVE_RPS_SHARE))
 
 
 class Router:
@@ -363,7 +365,7 @@ class Router:
                 tried |= pend_skip
         else:   # pending の窓口の枠は pending の呼び出しに残す
             tried |= {q.name for q in self.on_chain(chain) if q.pending}
-        waits = 0
+        waits, split = 0, LIVE_WAIT_SPLIT if lane == "live" else 1
         last_plan_err = None
         need, span = self._block_need(method, params)
         empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
@@ -384,7 +386,7 @@ class Router:
                 if p is None and need is not None and _depth < 2 and any(q.heads.get(chain) is not None
                                                                           and q.heads[chain] < need for q in self.on_chain(chain)):
                     p = self.pick(lane, chain, method, tried, None, span)   # 全員遅れていれば、最新に近い提供元で試す
-                if p is None and waits < self.max_waits and self._only_rps_blocked(lane, chain, method, tried):
+                if p is None and waits < self.max_waits * split and self._only_rps_blocked(lane, chain, method, tried):
                     p = "wait"
                 elif p is None:
                     if empty_res is not None:          # 確かめる先が無い：最初の空の答えを返す
@@ -401,9 +403,10 @@ class Router:
                 return self._split_logs(lane, chain, params, p[1], send, _depth)
             if p == "wait":                      # 1秒あたりの上限だけが理由なら、少し待って送る
                 waits += 1
-                with self.lock:
-                    self.rps_wait_by[f"{lane}:{chain}"] += 1
-                self.sleep(0.2)
+                if waits % split == 1 or split == 1:      # 数え方は前と同じ「0.2 秒を 1 回」（前後を比べるため）
+                    with self.lock:
+                        self.rps_wait_by[f"{lane}:{chain}"] += 1
+                self.sleep(0.2 / split)
                 continue
             with self.lock:
                 tried.add(p.name)
@@ -833,7 +836,7 @@ def probe_keyed(ps: list, send=None, timeout=6.0) -> list:
 
 def build_router(cfg: dict) -> Router:
     rc = cfg["rpc"]
-    ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")))
+    ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")), live_share=float(d.get("live_share") or 0))
           for d in rc["providers"]]
     ps += providers_from_chains(ps)
     if os.environ.get("QD_RELAY_KEYED", "1") != "0":
