@@ -235,6 +235,17 @@ def bid(chain, profit_usd, base, tip, gas, native, l1_fee_usd, limits, loss_toda
     return min(base * 2 + new, top), new
 
 
+def fit_fee(max_fee, floor, gas, native, room_usd, balance=None):
+    """maxFeePerGas を、払ってよい額（room_usd）と残高（wei）に収まるまで下げる。floor（次のブロックに入れる下限）を割るなら元のまま返す（後の判断が見送る）。
+    12-23：標準の値は基本料金の 2 倍。実際に払うのは基本料金とチップだけなのに、2 倍で数えて 1 回の上限に当たっていた（12-05 の Arbitrum）。"""
+    if gas <= 0 or native <= 0:
+        return max_fee
+    top = int(room_usd / native * 1e18 / gas)
+    if balance is not None:
+        top = min(top, balance // gas)
+    return min(max_fee, top) if top >= floor else max_fee
+
+
 # ---------- 署名（EIP-1559、KMS） ----------
 SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 
@@ -914,14 +925,15 @@ class Chain(threading.Thread):
         self.wait.pop(user, None)
         self.s["sim_ok"] += 1
         native, (base, _, tip_std) = self.quotes(head)
+        bal_wei = self._quotes["bal"].result() if "bal" in self._quotes else None
         cap_gas = 1_200_000 if self.n != "arbitrum" else 2_500_000  # Arbitrum は L1 分もガスに含まれる
         max_fee, tip = bid(self.n, best["profit_usd"], base, tip_std, cap_gas, native, self.c["l1_fee_usd"], self.limits,
                            self.ledger.loss_today() if self.ledger else 0.0,
-                           self._quotes["bal"].result() if "bal" in self._quotes else None)
+                           bal_wei)
         cost_cap = cap_gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
         net = best["profit_usd"] - cost_cap
         ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": MODE, **best,
-              "gas_cost_cap_usd": round(cost_cap, 6), "net_usd_worst": round(net, 6), "cap_gas": cap_gas,
+              "gas_cost_cap_usd": round(cost_cap, 6), "net_usd_worst": round(net, 6), "cap_gas": cap_gas, "balance_wei": bal_wei,
               "base_gwei": base / 1e9, "tip_gwei": tip / 1e9, "tip_std_gwei": tip_std / 1e9, "max_fee_gwei": max_fee / 1e9,
               "tag": getattr(TAG, "v", "latest"), "t_detect": t_detect}
         if net > 0:
@@ -958,6 +970,9 @@ class Chain(threading.Thread):
             data0 = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), 0)
             est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data0.hex()}]), 16)
             gas = min(int(est * 1.3), GAS_LIMIT_MAX)
+            room = min(self.limits.get("x_per_tx_usd", 0), self.limits.get("n_daily_loss_usd", 0) - self.ledger.loss_today()) * 0.999 - self.c["l1_fee_usd"]
+            if ev.get("base_gwei"):
+                max_fee = fit_fee(max_fee, int(ev["base_gwei"] * 1.125e9) + tip, gas, native, room, ev.get("balance_wei"))
             cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
         if best["profit_usd"] - cost < SAFETY_USD:
             self.s["skipped"] += 1

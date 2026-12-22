@@ -435,6 +435,17 @@ def fees(chain, limits):
     return min(base * 2 + tip, cap), min(tip, cap), cap
 
 
+def fit_fee(max_fee, floor, gas, native, room_usd, balance=None):
+    """maxFeePerGas を、払ってよい額（room_usd）と残高（wei）に収まるまで下げる。floor（次のブロックに入れる下限）を割るなら元のまま返す（後の判断が見送る）。
+    12-23：標準の値は基本料金の 2 倍。実際に払うのは基本料金とチップだけなのに、2 倍で数えて 1 回の上限に当たっていた（12-05 の Arbitrum）。"""
+    if gas <= 0 or native <= 0:
+        return max_fee
+    top = int(room_usd / native * 1e18 / gas)
+    if balance is not None:
+        top = min(top, balance // gas)
+    return min(max_fee, top) if top >= floor else max_fee
+
+
 def ledger():
     d = jload_strict(LEDGER)
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -724,6 +735,7 @@ def cash_delta(chain, to, logs, cash):
     return True, "", usd
 
 
+BAL_POOL = ThreadPoolExecutor(max_workers=2)
 POOL = ThreadPoolExecutor(max_workers=4)      # 送る前の読み取りを同時に聞く
 _SIGNERS = {}
 
@@ -741,6 +753,11 @@ def cached_signer(cls, key):
 PRE_OPEN = {"fb_keeper_vlcvx_kick_eth": 7 * 86400}
 SLOT = {"ethereum": 12}                      # ブロックの時刻の刻み（秒）。固定のチェーンだけ
 PRE_MIN_TIP = 10 ** 7                        # 0.01 gwei も積めないなら送らない
+
+
+def timed_cap(limits):
+    """時刻に合わせて送る単位（PRE_OPEN・BURST）の 1 回の上限（USD）。出せるだけチップに積むので、1 日の上限の半分までにして、1 回でその日の枠を使い切らない。"""
+    return min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) / 2)
 
 
 def pre_open(chain, unit, to, data, opens_at, limits):
@@ -768,7 +785,7 @@ def pre_open(chain, unit, to, data, opens_at, limits):
         return no("ガスの上限・価格")
     bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16)
     # 取れるのは 1 ブロックだけ。1 回の上限・ガス価格の上限・残高の範囲でチップを積む（取れたときだけ高く付き、先に取られた取り消しは使うガスが少ない）
-    top = min(int(limits.get("x_per_tx_usd", 0) * 0.98 / npx * 1e18 / gas), bal // gas, *([int(g * 1e9)] if g is not None else []))
+    top = min(int(timed_cap(limits) * 0.98 / npx * 1e18 / gas), bal // gas, *([int(g * 1e9)] if g is not None else []))
     tip = top - base * 9 // 8                # base fee が 12.5% 上がっても入る分を残す
     if tip < PRE_MIN_TIP:
         return no(f"上限と残高の範囲では次のブロックに入れない（出せる {top / 1e9:.3f} gwei・base {base / 1e9:.3f}）")
@@ -877,7 +894,7 @@ def burst_plan(unit, to, data, opens_at, limits):
         raise RuntimeError(why)
     base = int(rpc(chain, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
     bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16) - int(c["keep_native"] * 1e18)
-    top = min(int(cap * 1e9), int(limits.get("x_per_tx_usd", 0) * 0.98 / npx * 1e18 / gas / n), bal // (gas * n))
+    top = min(int(cap * 1e9), int(timed_cap(limits) * 0.98 / npx * 1e18 / gas / n), bal // (gas * n))
     tip = top - base * 9 // 8
     if tip < 30 * 10 ** 9:                   # Polygon は 25 gwei 未満のチップを受け付けない
         raise RuntimeError(f"上限と残高の範囲では入れない（出せる {top / 1e9:.0f} gwei）")
@@ -1033,9 +1050,17 @@ def execute(signer_cls=KmsSigner, now=None):
                     # 12-23（稼ぎ手）：ガス・手数料・値段は互いに関係ないので同時に聞く（前は順番に聞いていた）。どれか読めなければ今までどおり送らない
                     f_gas = POOL.submit(rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
                     f_fee, f_px = POOL.submit(fees, chain, limits), POOL.submit(native_usd, chain)
+                    f_bal = BAL_POOL.submit(rpc, chain, "eth_getBalance", [OWNER, "latest"])
                     gas = int(int(f_gas.result(), 16) * 1.2)
                     max_fee, tip, cap = f_fee.result()
                     npx = f_px.result() or 0
+                    try:
+                        bal = int(f_bal.result(), 16)
+                    except Exception:  # noqa: BLE001
+                        bal = None
+                    if max_fee < cap:                  # 上限で切られていないときだけ、max_fee = 基本料金 × 2 + チップ と分かる
+                        room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
+                        max_fee = fit_fee(max_fee, (max_fee - tip) * 9 // 16 + tip, gas, npx, room, bal)
                 cost = gas * max_fee / 1e18 * npx
                 if KILL.exists() or not cap or not npx:
                     why = "kill・ガスの上限・価格"
