@@ -81,7 +81,11 @@ NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無い�
 NATIVE_MIN_USD = 0.01        # ネイティブ（POL）の価格がこれ以下なら読み違いとして数えない
 L1_FEE_USD = 0.0             # Polygon は L1 に載せる分が無い
 LOG_CHUNK = 2500             # 1 回の eth_getLogs の幅（断られたら半分にする。写し元は 10000 から 2 回断られて 2500 で読めていた）
-BACK_MAX = 10_000_000        # さかのぼる上限（約 230 日。v2 は古い借り手が多い）
+# さかのぼる上限。12-23：10,000,000 → 60,000,000。市場の借金 約 158 万ドルに対し、前の範囲のログに出た人しか知らず、昔に借りたままの人が見えなかった
+BACK_MAX = 60_000_000
+PRUNE_OVER = 6000            # 一覧がこれを超えたら、借入の無い人を外す
+SEEDS = {u.lower() for u in SEED_USERS}
+UNREAD_MAX = 600             # まだ口座を読んでいない人がこれより多い間は、さかのぼりを待つ（上限で古い人を落とさない）
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb2a6"    # 仮の置き場所（契約は未デプロイ）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
@@ -98,7 +102,7 @@ SCAN_BUDGET_SEC = 10      # ログ読みがこの秒数を超えたら、古い�
 BACK_MIN_CHUNK = 500
 BACK_HALVE_AFTER = 12     # 続けてこの回数（2 回ぶん）幅で断られたら半分に
 FWD_START = 20000
-MAX_BORROWERS = 4000
+MAX_BORROWERS = 12000
 MC_CHUNK = 30             # まとめ読み 1 回の件数（写し元は 150 で out of gas。v2 の getUserAccountData は資産の数だけ回る）
 MC_GAS = 10_000_000       # まとめ読みのガス上限
 INTENT_REPEAT_SEC = 600   # 同じ機会の依頼を出し直すまでの時間
@@ -488,6 +492,10 @@ def scan(state, head, res):
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
+        state["back_max"] = BACK_MAX
+    if state.get("back_max") != BACK_MAX:      # 上限を広げたら、動いている単位の記憶の下限も下げて続きから読む
+        state["back_floor"] = min(state["back_floor"], max(0, tip - BACK_MAX))
+        state["back_max"] = BACK_MAX
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
     t_scan = time.time()
@@ -521,6 +529,9 @@ def scan(state, head, res):
         if time.time() - t_scan > SCAN_BUDGET_SEC:
             res["back_cut"] = 1      # さかのぼりで回を長引かせない（清算できる借り手の読みと試算が先）
             break
+        if len(known) - len(state.get("hf", {})) > UNREAD_MAX:
+            res["back_wait"] = 1
+            break
         to = state["back"] - 1
         frm = max(state["back_floor"], to - bchunk + 1)
         if to < frm:
@@ -540,6 +551,8 @@ def scan(state, head, res):
         state["back_fails"] = 0
         for k, v in b.items():
             known.setdefault(k, v)
+        if b:               # 古い範囲で「空」しか返らなくなったら気づけるように、最後に借り手が見えたブロックを残す
+            state["back_seen"] = frm
         state["back"] = frm
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
@@ -563,24 +576,34 @@ def unhealthy(state):
     if cur >= len(rest):
         cur = 0
     due = now - state.get("rest_t", 0) >= REST_EVERY_SEC or len(hfm) < len(bs) // 2      # 始めたばかりで読めていない間は毎回
-    part = rest[cur:cur + REST_PER_RUN] if due else []
+    fresh = [b for b in rest if b not in hfm][:REST_PER_RUN] if due else []      # まだ読んでいない人が先
+    room = REST_PER_RUN - len(fresh)
+    part = rest[cur:cur + room] if due else []
     n_near = len(near)
     if not due:
         near = [b for b in near if hfm[b][1] <= VERY_NEAR_HF]
     if due:
         state["rest_t"] = now
     state["rest_cur"] = cur + len(part)
-    read = near + part
+    read = list(dict.fromkeys(near + fresh + part))
     res = multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in read])
     for b, (ok, ret) in zip(read, res):
         if ok and len(ret) >= 192:
             hfm[b] = [word_int(ret, 1), min(word_int(ret, 5), HF_CAP)]
+    if len(bs) > PRUNE_OVER:      # 人が増えたら、返し終わった人を外す（また借りれば新しい側のログで戻る）
+        for b in [b for b, v in hfm.items() if v[0] == 0 and b not in SEEDS]:
+            hfm.pop(b)
+            state["borrowers"].pop(b, None)
+        bs = [b for b in bs if b in state["borrowers"]]
     if len(hfm) > len(bs):
         keep = set(bs)
         for b in [b for b in hfm if b not in keep]:
             hfm.pop(b)
     state["read_stats"] = {"near": n_near, "read_near": len(near), "rest": len(part), "known": len(hfm), "rest_cur": state["rest_cur"],
                            "near_dust": sum(1 for b in bs if b in hfm and 0 < hfm[b][0] < min_debt and hfm[b][1] <= NEAR_HF)}
+    unit = state.get("unit") or 1
+    state["read_stats"]["debt_total_base"] = round(sum(hfm[b][0] for b in bs if b in hfm) / unit, 4)      # 基準通貨（v2 の Polygon は ETH）
+    state["read_stats"]["debt_total_usd"] = round(state["read_stats"]["debt_total_base"] * bu, 2)
     out = [(b, hfm[b][0], hfm[b][1]) for b in bs if b in hfm and hfm[b][0] > 0 and 0 < hfm[b][1] < 10 ** 18]
     return sorted(out, key=lambda x: -x[1])
 
@@ -852,7 +875,7 @@ def _step(state, res):
     res.update({
         "head": head, "reserves": len(state["reserves"]), "base_unit": str(state["unit"]),
         "borrowers": len(state.get("borrowers", {})), "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
-        "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
+        "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"), "back_seen": state.get("back_seen"),
                  "chunk": state.get("chunk", LOG_CHUNK), "back_chunk": state.get("back_chunk", BACK_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],

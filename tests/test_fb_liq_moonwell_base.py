@@ -732,3 +732,30 @@ def test_step_records_healthy_dust_and_cash_short(monkeypatch):
     assert lost(lambda ch: None) == {"dust": 1}
     monkeypatch.setattr(u, "positions_of", lambda state, b: pos(10 ** 20, 10 ** 16))
     assert lost(lambda ch: None) == {"cash_short": 1}
+
+
+def test_seen_debt_is_counted_a_little_at_a_time(monkeypatch):
+    """見えている借金：まとめ読み 1 回ぶんずつ。読んでいない人が先、一巡したら最初から。失敗しても回は止まらない。"""
+    ms = ["0x" + f"{i:040x}" for i in range(1, 15)]
+    bs = ["0x" + f"{i:040x}" for i in range(1000, 1025)]
+    n, asked = u.MC_CHUNK // len(ms) - 1, []
+
+    def mc(calls):
+        asked.append(calls)
+        return [(True, (10 ** 18).to_bytes(32, "big"))] * len(ms) + [(True, (5 * 10 ** 18).to_bytes(32, "big"))] * (len(calls) - len(ms))
+    monkeypatch.setattr(u, "multicall", mc)
+    st = {"markets": {m: m for m in ms}, "oracle": ms[0], "borrowers": {b: 0 for b in bs}, "debt": {"0xgone": 9.0}}
+    now, res = 1000.0, {}
+    while len(st["debt"]) < len(bs) or "0xgone" in st["debt"]:
+        u.note_debts(st, res, now)
+        now += u.DEBT_EVERY_SEC
+    assert len(asked) == -(-len(bs) // n) and all(len(c) <= u.MC_CHUNK for c in asked)
+    assert res["debts_known"] == 25 and res["debt_total_usd"] == 25 * 14 * 5
+    assert asked[0][len(ms)][1][:4] == u.sel("borrowBalanceStored(address)")
+    u.note_debts(st, res, now - u.DEBT_EVERY_SEC + 1)          # 間隔が来るまでは読まない
+    assert len(asked) == -(-len(bs) // n)
+    u.note_debts(st, res, now)                                  # 一巡した後は最初から
+    assert len(asked) == -(-len(bs) // n) + 1 and st["debt_at"] == n
+    monkeypatch.setattr(u, "multicall", lambda c: 1 / 0)
+    u.note_debts(st, res, now + u.DEBT_EVERY_SEC)
+    assert res["debt_error"] and res["debt_total_usd"] == 25 * 14 * 5

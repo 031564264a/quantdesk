@@ -63,7 +63,7 @@ ROUTES_TTL = 6 * 3600
 LOG_CHUNK = 2000
 FWD_CHUNKS = 5            # 新しい側：1 回に最大 1 万ブロック
 BACK_CHUNKS = 4           # 古い側：1 回に 8,000 ブロックずつさかのぼる
-BACK_MAX = 1_300_000      # さかのぼる上限（約 30 日）
+BACK_MAX = 1_300_000      # さかのぼる上限（Base は 1 ブロック 0.2 秒なので約 3 日。全期間の読みは 12-22 に試してやめた）
 FWD_START = 3000          # 初回は 3,000 ブロック前から
 MAX_BORROWERS = 4000
 # 12-22：BACK_MAX より前から借りている大きな債務超過の借り手（RPC の答え earner-20261222-2030-moonwell-old-borrowers）。担保の市場に少し戻った現金を、
@@ -109,6 +109,7 @@ S_INC = sel("liquidationIncentiveMantissa()")
 S_ORACLE = sel("oracle()")
 S_LIQUIDITY = sel("getAccountLiquidity(address)")
 S_ASSETS = sel("getAssetsIn(address)")
+S_DEBT = sel("borrowBalanceStored(address)")
 S_SNAP = sel("getAccountSnapshot(address)")
 S_CASH = sel("getCash()")   # 12-18 07:20：担保の市場に残っている現金（引き出せる上限）
 S_UNDERLYING = sel("underlying()")
@@ -419,6 +420,7 @@ def parse_logs(logs):
 # 12-20 オーナー指示「全ての bot が同じブロックに届くように」：本番の単位は新しいブロックごとに動く（runner の fast）。
 # さかのぼり（古い借り手を増やす）は急がないので BACK_EVERY_SEC に 1 回だけにし、毎ブロックの回を短くする（前は毎回 4 秒前後）
 BACK_EVERY_SEC = 30
+DEBT_EVERY_SEC = 30       # 見えている借金を数える間隔（まとめ読み 1 回ずつ）
 
 
 def back_due(state):
@@ -485,6 +487,32 @@ def shortfalls(state):
             if err == 0 and sf > 0:
                 out.append((b, sf))
     return sorted(out, key=lambda x: -x[1])
+
+
+def note_debts(state, res, now):
+    """見えている借金の合計（ドル。最後に利息を足した時の値）を少しずつ数える。市場全体の借金と比べて、知らない借り手がどれだけ居るかを見るため。
+    DEBT_EVERY_SEC に 1 回、まとめ読み 1 回ぶんの人数だけ。まだ読んでいない人が先、そのあとは 1 周ずつ。試算の後に呼び、失敗しても回を止めない。"""
+    debt, known, ms = state.setdefault("debt", {}), state.get("borrowers", {}), list(state["markets"])
+    if now - state.get("debt_t", 0) >= DEBT_EVERY_SEC and ms:
+        state["debt_t"] = now
+        for b in [b for b in debt if b not in known]:
+            debt.pop(b)
+        n = max(1, MC_CHUNK // len(ms) - 1)
+        todo = [b for b in known if b not in debt][:n]
+        if not todo and debt:
+            ks, at = list(debt), state.get("debt_at", 0) % len(debt)
+            todo = ks[at:at + n]
+            state["debt_at"] = at + len(todo)
+        try:
+            got = multicall([(state["oracle"], S_PRICE + addr_word(m)) for m in ms] + [(m, S_DEBT + addr_word(b)) for b in todo for m in ms])
+            px = [int.from_bytes(r[:32], "big") if ok and len(r) >= 32 else 0 for ok, r in got[:len(ms)]]
+            for i, b in enumerate(todo):
+                rows = got[(i + 1) * len(ms):(i + 2) * len(ms)]
+                if rows and all(ok and len(r) >= 32 for ok, r in rows):
+                    debt[b] = round(sum(usd(int.from_bytes(r[:32], "big"), p) for (_ok, r), p in zip(rows, px)), 2)
+        except Exception as e:  # noqa: BLE001
+            res["debt_error"] = str(e)[:120]
+    res["debts_known"], res["debt_total_usd"] = len(debt), round(sum(debt.values()), 2)
 
 
 def positions_of(state, borrower):
@@ -818,6 +846,7 @@ def _step(state, res):
     if not todo:
         fail(res, "no_opportunity")
     parts["candidates"] = round(time.time() - t1, 2)
+    note_debts(state, res, t0)
     by = state.get("liquidators", {})
     res.update({
         "sec_parts": parts,

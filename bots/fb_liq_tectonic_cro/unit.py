@@ -81,9 +81,14 @@ LOG_CHUNK = 2000
 ADDR_PER_CALL = 10        # 公開ノードの上限（アドレスは 1 回 10 個まで）
 FWD_CHUNKS = 5
 BACK_CHUNKS = 4
-BACK_MAX = 5_700_000      # さかのぼる上限（約 30 日。1 ブロック 約 0.45 秒）
+# さかのぼる上限。12-23：5,700,000 → 40,000,000（1 ブロック 約 0.45 秒で約 208 日）。前は約 30 日で、昔に借りたままの人が見えなかった
+# （市場の借金 約 168 万ドル。前に見えていた額は出していなかったので不明）
+BACK_MAX = 40_000_000
+BACK_BUDGET_SEC = 6       # さかのぼりに使う時間の上限（1 回）
+DEBT_EVERY_SEC = 20       # 見えている借金を数える間隔（まとめ読み 1 回ずつ）
+MIN_SWEEP_DEBT_USD = 0.5  # 借金がこれより小さいと分かった人は、全員の読み直しに入れない
 FWD_START = 3000
-MAX_BORROWERS = 4000
+MAX_BORROWERS = 8000
 MC_CHUNK = 100
 MAX_CANDIDATES = 5
 MAX_ROUTES = 8
@@ -127,6 +132,7 @@ S_ORACLE = sel("oracle()")
 S_ACCRUE = sel("accrueInterest()")
 S_LIQUIDITY = sel("getAccountLiquidity(address)")
 S_ASSETS = sel("getAssetsIn(address)")
+S_DEBT = sel("borrowBalanceStored(address)")
 S_SNAP = sel("getAccountSnapshot(address)")
 S_CASH = sel("getCash()")
 S_UNDERLYING = sel("underlying()")
@@ -450,6 +456,10 @@ def scan(state, head, now, res):
     if "fwd" not in state:
         state["fwd"] = state["back"] = max(0, head - FWD_START)
         state["back_floor"] = max(0, head - BACK_MAX)
+        state["back_max"] = BACK_MAX
+    if state.get("back_max") != BACK_MAX:      # 上限を広げたら、動いている単位の記憶の下限も下げて続きから読む
+        state["back_floor"] = min(state["back_floor"], max(0, head - BACK_MAX))
+        state["back_max"] = BACK_MAX
     fresh = []
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -471,7 +481,10 @@ def scan(state, head, now, res):
         fresh += liqs
         note_history(state, liqs)
         state["fwd"] = to + 1
+    back_t = time.time()
     for _ in range(BACK_CHUNKS):
+        if time.time() - back_t > BACK_BUDGET_SEC:
+            break
         to = state["back"] - 1
         frm = max(state["back_floor"], to - LOG_CHUNK + 1)
         if to < frm:
@@ -486,6 +499,8 @@ def scan(state, head, now, res):
                 known[k] = v
                 active[k] = now          # 新しく見つけた借り手は、次の全員の回を待たずに見る
         note_history(state, liqs)
+        if b:               # 古い範囲で「空」しか返らなくなったら気づけるように、最後に借り手が見えたブロックを残す
+            state["back_seen"] = frm
         state["back"] = frm
     state["active"] = {a: t for a, t in active.items() if now - t < ACTIVE_SEC}
     if len(known) > MAX_BORROWERS:
@@ -536,7 +551,8 @@ def shortfalls(state, now, res):
     """shortfall > 0 の借り手 [(addr, 不足)]（大きい順）。余裕の小さい人だけを毎回、全員は SWEEP_SEC ごと。"""
     known = state["borrowers"]
     if now - state.get("sweep_t", 0) >= SWEEP_SEC:
-        liq = stored_liquidity(state, list(known))
+        debt = state.get("debt", {})
+        liq = stored_liquidity(state, [b for b in known if debt.get(b, MIN_SWEEP_DEBT_USD) >= MIN_SWEEP_DEBT_USD])
         rank = sorted((b for b, (a, s) in liq.items() if a > 0 or s > 0), key=lambda b: (-liq[b][1], liq[b][0]))
         state["hot"] = rank[:HOT_N]
         state["sweep_t"] = now
@@ -547,6 +563,32 @@ def shortfalls(state, now, res):
     res["hot"] = len(hot)
     res["evidence_borrower_margin_usd"] = round((ev[0] - ev[1]) / 1e18, 6) if ev else None
     return sorted(((b, s) for b, (_a, s) in liq.items() if s > 0), key=lambda x: -x[1])
+
+
+def note_debts(state, res, now):
+    """見えている借金の合計（ドル。最後に利息を足した時の値）を少しずつ数える。市場全体の借金と比べて、知らない借り手がどれだけ居るかを見るため。
+    DEBT_EVERY_SEC に 1 回、まとめ読み 1 回ぶんの人数だけ。まだ読んでいない人が先、そのあとは 1 周ずつ。試算の後に呼び、失敗しても回を止めない。"""
+    debt, known, ms = state.setdefault("debt", {}), state.get("borrowers", {}), list(state["markets"])
+    if now - state.get("debt_t", 0) >= DEBT_EVERY_SEC and ms:
+        state["debt_t"] = now
+        for b in [b for b in debt if b not in known]:
+            debt.pop(b)
+        n = max(1, MC_CHUNK // len(ms) - 1)
+        todo = [b for b in known if b not in debt][:n]
+        if not todo and debt:
+            ks, at = list(debt), state.get("debt_at", 0) % len(debt)
+            todo = ks[at:at + n]
+            state["debt_at"] = at + len(todo)
+        try:
+            got = multicall([(state["oracle"], S_PRICE + addr_word(m)) for m in ms] + [(m, S_DEBT + addr_word(b)) for b in todo for m in ms])
+            px = [int.from_bytes(r[:32], "big") if ok and len(r) >= 32 else 0 for ok, r in got[:len(ms)]]
+            for i, b in enumerate(todo):
+                rows = got[(i + 1) * len(ms):(i + 2) * len(ms)]
+                if rows and all(ok and len(r) >= 32 for ok, r in rows):
+                    debt[b] = round(sum(usd(int.from_bytes(r[:32], "big"), p) for (_ok, r), p in zip(rows, px)), 2)
+        except Exception as e:  # noqa: BLE001
+            res["debt_error"] = str(e)[:120]
+    res["debts_known"], res["debt_total_usd"] = len(debt), round(sum(debt.values()), 2)
 
 
 def positions_of(state, borrower):
@@ -765,12 +807,13 @@ def _step(state, res):
                                         min_profit_floor(best["profit"], p_usd, cost)).hex()})
     if not todo:
         fail(res, "no_opportunity")
+    note_debts(state, res, t0)
     h = state.get("hist", {})
     top = lambda k: sorted(h.get(k, {}).items(), key=lambda kv: -kv[1])[:5]  # noqa: E731
     res.update({
         "head": head, "core": state["core"], "markets": len(state["markets"]), "markets_skipped": state["markets_skipped"],
         "borrowers": len(state["borrowers"]), "shortfall_accounts": len(short), "skipped_accounts": len(short) - len(todo),
-        "scan": {"fwd": state["fwd"], "back": state["back"], "back_floor": state["back_floor"]},
+        "scan": {"fwd": state["fwd"], "back": state["back"], "back_floor": state["back_floor"], "back_seen": state.get("back_seen")},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state["race_cum"], "race_log": state.get("race_log", [])[-3:],
         "hist": {"n": h.get("n", 0), "last_block": h.get("last_block", 0), "n_borrowers": len(h.get("borrowers", {})),
                  "top_borrowers": top("borrowers"), "top_liquidators": top("liquidators"), "by_200k": h.get("by_200k", {})},

@@ -863,3 +863,36 @@ def test_rest_is_read_every_20_seconds(monkeypatch):
     st["hf"][bs[0]] = [10 ** 18, 102 * 10 ** 16]
     u.unhealthy(st)
     assert read[3] == 1                                                      # 1.02 の人は毎回読む
+
+
+def test_wider_floor_waits_for_unread_and_drops_the_repaid(monkeypatch):
+    """上限を広げたら続きから読む。未読がたまればさかのぼりを待つ。まだ読んでいない人が先。返し終わった人は、人が増えたら外す。"""
+    clock, asked = [1000.0], []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "get_logs", lambda a, b: (asked.append((a, b)), [])[1])
+    res = {"fail_kind": {}, "errors": 0}
+    st = {"fwd": 99_500_000, "back": 89_310_480, "back_floor": 89_310_480}
+    u.scan(st, 99_500_100, res)
+    assert st["back_floor"] == 99_500_100 - u.LOG_LAG - u.BACK_MAX and len(asked) == 1 + u.BACK_CHUNKS
+    st["borrowers"].update({"0x" + f"{i:040x}": 0 for i in range(u.UNREAD_MAX + 1)})
+    clock[0] += u.BACK_EVERY_SEC
+    asked.clear()
+    u.scan(st, 99_500_140, res)
+    assert len(asked) == 1 and res["back_wait"] == 1
+
+    bs, seed = ["0x" + f"{i:040x}" for i in range(1, 301)], u.SEED_USERS[0].lower()
+    row = lambda debt: (True, encode(["uint256"] * 6, [10 ** 18, debt, 0, 0, 0, 2 * 10 ** 18]))  # noqa: E731
+    read = []
+
+    def mc(calls, *a):
+        read.append(["0x" + c[1][-20:].hex() for c in calls])
+        return [row(0 if b in (bs[250], seed) else 10 ** 18) for b in read[-1]]
+    monkeypatch.setattr(u, "multicall", mc)
+    st = {"borrowers": {b: 0 for b in bs + [seed]}, "unit": 10 ** 18, "base_usd": 1500.0, "hf": {b: [10 ** 18, 2 * 10 ** 18] for b in bs[:200]}}
+    monkeypatch.setattr(u, "PRUNE_OVER", 5)
+    u.unhealthy(st)
+    assert read[0] == bs[200:200 + u.REST_PER_RUN]                 # まだ読んでいない人が先
+    assert bs[250] not in st["borrowers"]
+    clock[0] += u.REST_EVERY_SEC
+    u.unhealthy(st)
+    assert seed in st["borrowers"] and st["read_stats"]["debt_total_usd"] == 299 * 1500

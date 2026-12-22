@@ -468,3 +468,51 @@ def test_logs_beyond_head_are_not_an_error_and_are_read_again(monkeypatch):
         res = {"errors": 0, "fail_kind": {}}
         assert u.scan(st, 105, 0, res) == []
         assert st["fwd"] == 100 and res["errors"] == errors and res["fail_kind"] == {kind: 1}, (m, res)
+
+
+def test_seen_debt_is_counted_a_little_at_a_time(monkeypatch):
+    """見えている借金：まとめ読み 1 回ぶんずつ。読んでいない人が先、一巡したら最初から。失敗しても回は止まらない。"""
+    ms = ["0x" + f"{i:040x}" for i in range(1, 15)]
+    bs = ["0x" + f"{i:040x}" for i in range(1000, 1025)]
+    n, asked = u.MC_CHUNK // len(ms) - 1, []
+
+    def mc(calls):
+        asked.append(calls)
+        return [(True, (10 ** 18).to_bytes(32, "big"))] * len(ms) + [(True, (5 * 10 ** 18).to_bytes(32, "big"))] * (len(calls) - len(ms))
+    monkeypatch.setattr(u, "multicall", mc)
+    st = {"markets": {m: m for m in ms}, "oracle": ms[0], "borrowers": {b: 0 for b in bs}, "debt": {"0xgone": 9.0}}
+    now, res = 1000.0, {}
+    while len(st["debt"]) < len(bs) or "0xgone" in st["debt"]:
+        u.note_debts(st, res, now)
+        now += u.DEBT_EVERY_SEC
+    assert len(asked) == -(-len(bs) // n) and all(len(c) <= u.MC_CHUNK for c in asked)
+    assert res["debts_known"] == 25 and res["debt_total_usd"] == 25 * 14 * 5
+    assert asked[0][len(ms)][1][:4] == u.sel("borrowBalanceStored(address)")
+    u.note_debts(st, res, now - u.DEBT_EVERY_SEC + 1)          # 間隔が来るまでは読まない
+    assert len(asked) == -(-len(bs) // n)
+    u.note_debts(st, res, now)                                  # 一巡した後は最初から
+    assert len(asked) == -(-len(bs) // n) + 1 and st["debt_at"] == n
+    monkeypatch.setattr(u, "multicall", lambda c: 1 / 0)
+    u.note_debts(st, res, now + u.DEBT_EVERY_SEC)
+    assert res["debt_error"] and res["debt_total_usd"] == 25 * 14 * 5
+
+
+def test_back_floor_is_lowered_on_a_running_unit(monkeypatch):
+    """上限を広げたら、動いている単位の続きから古い側へ読む。最後に借り手が見えたブロックを残す。"""
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda ms, a, b: (asked.append((a, b)), [])[1])
+    monkeypatch.setattr(u, "parse_logs", lambda logs: ({"0x" + "ab" * 20: 5}, [], []))
+    st = {"markets": {}, "fwd": 113_000_001, "back": 107_000_000, "back_floor": 107_000_000, "borrowers": {}}
+    u.scan(st, 113_000_000, 1000.0, {"fail_kind": {}, "errors": 0})
+    assert st["back_floor"] == 113_000_000 - u.BACK_MAX and len(asked) == u.BACK_CHUNKS
+    assert st["back"] == st["back_seen"] == 107_000_000 - u.BACK_CHUNKS * u.LOG_CHUNK
+
+
+def test_known_dust_is_left_out_of_the_sweep(monkeypatch):
+    big, dust, new = ("0x" + f"{i:040x}" for i in (1, 2, 3))
+    got = []
+    monkeypatch.setattr(u, "stored_liquidity", lambda s, bs: (got.extend(bs), {b: (10 ** 18, 0) for b in bs})[1])
+    monkeypatch.setattr(u, "accrued_liquidity", lambda s, bs: {})
+    st = {"borrowers": {big: 0, dust: 0, new: 0}, "debt": {big: 100.0, dust: 0.01}, "active": {}}
+    u.shortfalls(st, 1e9, {})
+    assert got == [big, new]

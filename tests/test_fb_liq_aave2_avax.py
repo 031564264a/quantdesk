@@ -722,3 +722,36 @@ def test_fix_unit_only_touches_the_default():
     assert st["unit"] == E18
     u.fix_unit(st, {u.STABLES[1].lower(): 99_990_000})   # 2 つ目のステーブルでも見分ける
     assert st == {"unit": 10 ** 8, "unit_src": "guess_usd8"}
+
+
+def test_scan_lowers_the_floor_and_waits_for_unread_accounts(monkeypatch):
+    """上限を広げたら動いている単位も続きから読む。口座を読めていない人がたまっている間は、さかのぼらない。"""
+    clock, asked = [1000.0], []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "get_logs", lambda a, b: (asked.append((a, b)), [])[1])
+    res = {"fail_kind": {}, "errors": 0}
+    st = {"fwd": 103_000_000, "back": 95_000_000, "back_floor": 95_000_000, "chunk": 2000}
+    u.scan(st, 103_000_100, res)
+    assert st["back_floor"] == 103_000_100 - u.LOG_LAG - u.BACK_MAX and len(asked) == 1 + u.BACK_CHUNKS and "back_seen" not in st
+    st["borrowers"].update({"0x" + f"{i:040x}": 0 for i in range(u.UNREAD_MAX + 1)})
+    clock[0] += u.HEAVY_SEC
+    asked.clear()
+    u.scan(st, 103_000_110, res)
+    assert len(asked) == 1
+
+
+def test_unhealthy_reads_hot_and_drops_the_repaid(monkeypatch):
+    """割れそうな人は毎回読む。人が増えたら返し終わった人を外す（種の人は残す）。見えている借金の額を出す。"""
+    bs = ["0x" + f"{i:040x}" for i in range(1, 11)]
+    seed = u.SEED_USERS[0].lower()
+    acct = {b: (100 * 10 ** 8, 2 * 10 ** 18) for b in bs}
+    acct.update({bs[0]: (50 * 10 ** 8, 105 * 10 ** 16), bs[1]: None, seed: None})
+    read = []
+    monkeypatch.setattr(u, "read_accounts", lambda x: (read.append(list(x)), {b: acct[b] for b in x})[1])
+    st, res = {"borrowers": {b: 0 for b in bs + [seed]}, "unit": 10 ** 8, "heavy": True}, {}
+    assert u.unhealthy(st, res) == [] and res["debt_total_usd"] == 850 and bs[1] in st["borrowers"]
+    st["heavy"] = False
+    acct[bs[0]] = (50 * 10 ** 8, 99 * 10 ** 16)
+    monkeypatch.setattr(u, "PRUNE_OVER", 5)
+    assert u.unhealthy(st, res) == [(bs[0], 50 * 10 ** 8, 99 * 10 ** 16)] and read[1] == [bs[0]]
+    assert bs[1] not in st["borrowers"] and seed in st["borrowers"]

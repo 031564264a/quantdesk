@@ -87,7 +87,9 @@ NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無い�
 NATIVE_MIN_USD = 0.2         # ネイティブ（AVAX）の価格がこれ以下なら読み違いとして数えない
 L1_FEE_USD = 0.0             # Avalanche（C チェーン）は L1 に載せる分が無い
 LOG_CHUNK = 2000             # 1 回の eth_getLogs の幅（断られたら半分にする）
-BACK_MAX = 8_000_000         # さかのぼる上限（1 ブロック 0.8 秒として約 74 日。v2 は古い借り手が多い）
+# さかのぼる上限。12-23：8,000,000 → 99,000,000（Aave v2 の Avalanche の始まり、2021-10 ごろまで）。市場の借金 約 124.8 万ドルに対し、
+# 前は約 3 か月分のログに出た 579 人しか知らず、昔に借りたままの人が見えなかった
+BACK_MAX = 99_000_000
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb2ad"    # 仮の置き場所（契約は未デプロイ）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
@@ -98,9 +100,18 @@ VENUES_TTL = 24 * 3600
 MIN_CHUNK = 125
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（提供元の遅れで「範囲が先頭を超える」と断られるのを避ける）
 FWD_CHUNKS = 3            # 60 秒で約 75 ブロック進む（1 ブロック 0.8 秒）。1 回に最大 6,000 ブロックまで追いつく
-BACK_CHUNKS = 4           # 古い側：1 回に 8,000 ブロックずつ
+BACK_CHUNKS = 10          # 古い側：重い回（20 秒に 1 回）に最大 20,000 ブロック。HEAVY_BUDGET_SEC で切る
 FWD_START = 2000
-MAX_BORROWERS = 3000      # getUserAccountData を毎回全員に読む（Multicall 150 人ずつ）
+MAX_BORROWERS = 12000     # 12-23：毎回読むのは割れそうな人だけにしたので広げた（fb_liq_aavefork_bsc_cb06 と同じ形）
+PRUNE_OVER = 6000         # 一覧がこれを超えたら、借入の無い人を外す
+SEEDS = {u.lower() for u in SEED_USERS}
+HEAVY_SEC = 20            # さかのぼりと、順ぐりの読み直しは 20 秒に 1 回
+HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）
+SWEEP_CHUNKS = 4          # 重い回に順に読む人数 ÷ MC_CHUNK
+UNREAD_MAX = 1200         # まだ口座を読んでいない人がこれより多い間は、さかのぼりを待つ
+HOT_HF = 1.10             # これより低い人を毎回読む
+HOT_N = 450
+CHUNK_UP_OK = 40          # 続けて 40 回読めたら、縮んだ幅を倍に戻す
 MC_CHUNK = 150
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
 MAX_ROUTES = 6
@@ -216,6 +227,8 @@ def rpc_kind(e):
     m = str(e).lower()
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
+    if "beyond current head" in m:        # 範囲が広いのではなく、提供元が遅れているだけ
+        return "rpc_lag"
     if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m) or "limit" in m:
         return "rpc_range"
     if "beyond" in m or "above the latest" in m or "not found" in m or "lag" in m:
@@ -488,6 +501,15 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+def heavy_due(state):
+    """重い読み取り（さかのぼり・順ぐりの読み直し）をしてよい回か。1 回の step に 1 度だけ呼ぶ。"""
+    now = time.time()
+    state["heavy"] = now - state.get("heavy_t", 0) >= HEAVY_SEC
+    if state["heavy"]:
+        state["heavy_t"] = now
+    return state["heavy"]
+
+
 def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     known = state.setdefault("borrowers", {})
@@ -498,6 +520,10 @@ def scan(state, head, res):
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
+        state["back_max"] = BACK_MAX
+    if state.get("back_max") != BACK_MAX:      # 上限を広げたら、動いている単位の記憶の下限も下げて続きから読む
+        state["back_floor"] = min(state["back_floor"], max(0, tip - BACK_MAX))
+        state["back_max"] = BACK_MAX
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
 
@@ -506,6 +532,14 @@ def scan(state, head, res):
         fail(res, k, where + ":" + str(e)[:120])
         if k == "rpc_range":
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
+            state["chunk_ok"] = 0
+
+    def grow(n):
+        if n < chunk:           # 新しい側の数ブロックだけの読みは、広い幅が通る証拠にならない
+            return
+        state["chunk_ok"] = state.get("chunk_ok", 0) + 1
+        if state["chunk_ok"] >= CHUNK_UP_OK:      # 次の回から効く
+            state["chunk"], state["chunk_ok"] = min(LOG_CHUNK, chunk * 2), 0
 
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -520,7 +554,11 @@ def scan(state, head, res):
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
-    for _ in range(BACK_CHUNKS):
+        grow(to - frm + 1)
+    back_t = time.time()
+    for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
+        if time.time() - back_t > HEAVY_BUDGET_SEC or len(known) - len(state.get("acct", {})) > UNREAD_MAX:
+            break           # まだ口座を読めていない人がたまっている間は、さかのぼりを待つ（上限で古い人を落とさない）
         to = state["back"] - 1
         frm = max(state["back_floor"], to - chunk + 1)
         if to < frm:
@@ -532,23 +570,55 @@ def scan(state, head, res):
             break
         for k, v in b.items():
             known.setdefault(k, v)
+        if b:               # 古い範囲で「空」しか返らなくなったら気づけるように、最後に借り手が見えたブロックを残す
+            state["back_seen"] = frm
         state["back"] = frm
+        grow(to - frm + 1)
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
     return fresh
 
 
-def unhealthy(state):
-    """getUserAccountData で healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。"""
-    bs = list(state.get("borrowers", {}))
-    out = []
-    res = multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in bs])
-    for b, (ok, ret) in zip(bs, res):
+def read_accounts(bs):
+    """getUserAccountData → {addr: (借入の合計（基準通貨）, hf（1e18 倍）) か、借入が無ければ None}。読めなかった人は入れない。"""
+    out = {}
+    for b, (ok, ret) in zip(bs, multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in bs])):
         if ok and len(ret) >= 192:
             debt, hf = word_int(ret, 1), word_int(ret, 5)
-            if debt > 0 and 0 < hf < 10 ** 18:
-                out.append((b, debt, hf))
-    return sorted(out, key=lambda x: -x[1])
+            out[b] = (debt, hf) if debt > 0 else None
+    return out
+
+
+def unhealthy(state, res):
+    """healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。
+    まだ読んでいない人と割れそうな人（HOT_HF 未満）は毎回、ほかの人は重い回に順ぐりで読む。"""
+    known, seen = state.get("borrowers", {}), state.setdefault("acct", {})
+    for b in [b for b in seen if b not in known]:
+        seen.pop(b)
+    n = SWEEP_CHUNKS * MC_CHUNK
+    todo = [b for b in known if b not in seen][:n]
+    if state.get("heavy", True) and len(todo) < n and seen:
+        ks, at = list(seen), state.get("sweep_at", 0) % len(seen)
+        more = ks[at:at + n - len(todo)]
+        state["sweep_at"] = at + len(more)
+        todo += more
+    hot = sorted((b for b, v in seen.items() if v and v[1] < HOT_HF * 1e18), key=lambda b: (v_debt_small(state, seen[b]), seen[b][1]))[:HOT_N]
+    bs = list(dict.fromkeys(hot + todo))
+    seen.update(read_accounts(bs))
+    if len(known) > PRUNE_OVER:      # 人が増えたら、返し終わった人を外す（また借りれば新しい側のログで戻る）
+        for b in [b for b, v in seen.items() if v is None and b not in SEEDS]:
+            known.pop(b, None)
+            seen.pop(b)
+    live = [v for v in seen.values() if v]
+    unit = state.get("unit") or 1
+    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live) / unit),
+                "heavy": state.get("heavy", True)})
+    return sorted(((b, seen[b][0], seen[b][1]) for b in bs if seen.get(b) and 0 < seen[b][1] < 10 ** 18), key=lambda x: -x[1])
+
+
+def v_debt_small(state, v):
+    """塵の借入（MIN_DEBT_USD 未満）は後ろに並べる。枠を塵で埋めないため。"""
+    return v[0] < MIN_DEBT_USD * (state.get("unit") or 1)
 
 
 def positions_of(state, user):
@@ -655,7 +725,7 @@ def _step(state, res):
     known_before = set(state.get("borrowers", {}))
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, known_before, res)
-    bad = unhealthy(state)
+    bad = unhealthy(state, res)
     eps = state.setdefault("episodes", {})
     bad_set = {b for b, _, _ in bad}
     for b in [b for b in eps if b not in bad_set]:
@@ -741,7 +811,7 @@ def _step(state, res):
     res.update({
         "head": head, "reserves": len(state["reserves"]), "base_unit": str(state["unit"]), "unit_src": state.get("unit_src"),
         "borrowers": len(state.get("borrowers", {})), "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
-        "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
+        "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"), "back_seen": state.get("back_seen"),
                  "chunk": state.get("chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
