@@ -64,4 +64,5 @@
   この式は計算だけで、成功した試算はまだ無い（**未確認**）。
 - 試算（本番の契約への eth_call、送信なし）：0xa68eef15（借入 902.67 USDC）は、担保の USDC が 0.0041 しか残っておらず、1〜100 USDC の 9 通りとも LIQUIDATE_SEIZE_TOO_MUCH。
 - 足りないもの：mWETH か mUSDC の担保が 1 ドル以上残っていて清算できる借り手。知っている 255 人にはいない（split の成績の opportunities が 107 のまま動かない）。
-- 次の回：台帳か requests/rpc で、同じ市場を担保と借入にした借り手（とくに WETH）を集める。見つかったら fb_liq_moonwell_split_base の pick_pair に「同じ市場なら現金の上限を ÷（ボーナス − 1）で数える」を足す。
+- 依頼済み：earner-20261222-2150-moonwell-mweth-borrowers（mWETH の Borrow のログ 750 万ブロック分）。
+- 次の回：この答えで、同じ市場を担保と借入にした借り手（とくに WETH）を集める。見つかったら fb_liq_moonwell_split_base の pick_pair に「同じ市場なら現金の上限を ÷（ボーナス − 1）で数える」を足す。
