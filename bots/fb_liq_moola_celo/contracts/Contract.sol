@@ -50,6 +50,21 @@ interface ICurvePool {
     function exchange(int128 i, int128 j, uint256 dx, uint256 minDy) external;
 }
 
+/// Mento の中継（relay() は誰でも呼べる）と、その元の Chainlink の口（latestRoundData の 4 番目が更新の時刻）。
+struct Refresh {
+    address feed;
+    uint256 minUpdatedAt;
+    address relayer;
+}
+
+interface IFeed {
+    function latestRoundData() external view returns (uint80, int256, uint256, uint256, uint80);
+}
+
+interface IRelayer {
+    function relay() external;
+}
+
 contract AaveForkLiquidator {
     address public owner; // slot 0
     address public pool; // slot 1：貸し出しプール（Aave 型）
@@ -73,6 +88,7 @@ contract AaveForkLiquidator {
     error SwapShort(uint256 got, uint256 need);
     error BadRoute();
     error TokenCallFailed();
+    error NotUpdatedYet();
 
     constructor(address owner_, address pool_, address morpho_, address vault_, address aave_) {
         owner = owner_;
@@ -94,6 +110,38 @@ contract AaveForkLiquidator {
     ) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
         if (active != 0) revert Busy();
+        profit = _liquidate(src, collateral, debt, user, debtToCover, route, minProfit);
+    }
+
+    /// 値段の更新のすぐ後ろに並ぶ入口（12-22。大口の勝者 4 人と同じ並び：relay() → 清算 → 換金）。
+    /// Chainlink の更新がまだなら先頭で取り消す（ガスを少なく）。relay() の失敗（もう新しい値段になっている）は無視して清算に進む。
+    function liquidateAfterRelay(
+        Refresh calldata r,
+        uint8 src,
+        address collateral,
+        address debt,
+        address user,
+        uint256 debtToCover,
+        Hop[] calldata route,
+        uint256 minProfit
+    ) external returns (uint256 profit) {
+        if (msg.sender != owner) revert NotOwner();
+        if (active != 0) revert Busy();
+        (,,, uint256 updatedAt,) = IFeed(r.feed).latestRoundData();
+        if (updatedAt < r.minUpdatedAt) revert NotUpdatedYet();
+        try IRelayer(r.relayer).relay() {} catch {}
+        profit = _liquidate(src, collateral, debt, user, debtToCover, route, minProfit);
+    }
+
+    function _liquidate(
+        uint8 src,
+        address collateral,
+        address debt,
+        address user,
+        uint256 debtToCover,
+        Hop[] calldata route,
+        uint256 minProfit
+    ) private returns (uint256 profit) {
         if (route.length > 3) revert BadRoute();
         if (route.length == 0 ? collateral != debt : route[route.length - 1].tokenOut != debt) revert BadRoute();
         active = 1;

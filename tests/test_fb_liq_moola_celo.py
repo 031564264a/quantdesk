@@ -42,13 +42,40 @@ def test_gate_and_paper_only():
     assert u.EARNER in man and u.EVIDENCE_TX in man and u.POOL in man
     assert not (D / "live").exists()                       # paper だけ：自動で本番に出る対象にしない
     sol = (D / "contracts/Contract.sol").read_text(encoding="utf-8")
-    assert ai_live.static_check(sol, "liquidate") == [] and ai_live.selector_of(sol, "liquidate") == "0x" + u.S_LIQUIDATE.hex()
+    assert ai_live.static_check(sol, "liquidateAfterRelay") == []
 
 
 def test_celo_priced_oracle():
     base, native = u.base_and_native({u.USDM: int(22.4547 * E18), u.WNATIVE: E18}, E18)     # 12-22 の実際の値
     assert abs(base - 0.044534) < 1e-5 and native == pytest.approx(base)
     assert u.value_usd(100 * E18, 18, int(22.4547 * E18), E18, base) == pytest.approx(100)
+
+
+def run_update(monkeypatch, gap, armed, net, taken):
+    B = 1_000_000
+    st = {"fwd": B + 5, "feed_last": B - gap}
+    monkeypatch.setattr(u, "feed_updates", lambda s, r: [(B, 4469000, 1)])
+    monkeypatch.setattr(u, "unhealthy", lambda s, limit=1.0: [("0xaa", 1, 1)] if armed else [])
+    monkeypatch.setattr(u, "at_update", lambda *a: [{"user": "0xaa", "net_usd": net}])
+    r = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+    u.timing(st, [{"block": B, "user": "0xaa"}] if taken else [], B + 5, 0.0, r)
+    return r
+
+
+def test_update_timing_counts_profit_only_when_nobody_took_it(monkeypatch):
+    r = run_update(monkeypatch, 270, True, 126.5, taken=False)
+    assert r["est_net_usd"] == 126.5 and r["sim_positive_step"] == 1 and r["timing"]["free"] == 1 and r["timing"]["spray_usd"] > 0
+    r = run_update(monkeypatch, 270, True, 126.5, taken=True)              # 同じブロックで他人が取った → 利益に数えない
+    assert r["est_net_usd"] == 0 and r["sim_positive_step"] == 0 and r["timing"]["contested_usd"] == 126.5
+    for gap, armed in ((150, True), (270, False)):                         # 時刻が外れた・準備できていなかった
+        r = run_update(monkeypatch, gap, armed, 126.5, taken=False)
+        assert r["est_net_usd"] == 0 and r["timing"]["ready"] == 0 and r["timing"]["liquidatable"] == 1
+
+
+def test_reads_go_to_the_block_before_and_come_back():
+    with u.at(16, {"0x1": {}}):
+        assert u.AT == {"block": "0x10", "ov": {"0x1": {}}}
+    assert u.AT == {"block": "latest", "ov": {}}
 
 
 def test_curve_pool_is_used_as_second_hop(monkeypatch):
@@ -117,12 +144,17 @@ def test_bytecode_swaps_through_curve_and_reverts_when_short(monkeypatch):
         monkeypatch.setattr(u, "rpc", rpc)
         monkeypatch.setattr(u, "POOL", pool)
         monkeypatch.setattr(u, "AAVE", pool)
+        rpc("anvil_setCode", [u.FEED, u.feed_stub(4469000, 1000)[u.FEED_AGG]["code"]])
+        rpc("anvil_setCode", [u.RELAYER, "0x60006000fd"])          # relay() が失敗しても清算に進む
         go = lambda amt, mp=0: decode(["uint256"], u.call(u.DRY_ADDR, u.liq_data(3, coll, debt, me, amt, [[curve, 5, debt]], mp), frm=u.DRY_OWNER, override=u.dry_override()))[0]  # noqa: E731
         got = go(100 * E18)
         assert got == 110 * E18 * 9990 // 10000 - 100 * E18 - 100 * E18 * 5 // 10000          # 担保 1.1 倍 − Curve 0.1% − 貸し手 0.05%
         with pytest.raises(u.RpcError) as e:
             go(100 * E18, got + 1)
         assert u.classify_revert(e.value) == ("sim_negative", "NotEnoughProfit")
+        with pytest.raises(u.RpcError) as e:                       # 更新がまだなら先頭で取り消す
+            u.call(u.DRY_ADDR, u.liq_data(3, coll, debt, me, 100 * E18, [[curve, 5, debt]], 0, 1001), frm=u.DRY_OWNER, override=u.dry_override())
+        assert u.classify_revert(e.value)[1] == "NotUpdatedYet"
     finally:
         p.terminate()
         p.wait()

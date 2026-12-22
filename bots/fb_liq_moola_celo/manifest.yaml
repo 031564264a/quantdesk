@@ -18,11 +18,12 @@ earner_evidence: >
 not_duplicate: >
   このプールを試算する単位は無い。fast_aave_small の celo は隣の Aave v3（0x3e59a313…）、u_liq_missed は取られた清算を数えるだけ。
 simulates: >
-  liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（contracts/Contract.sol、未デプロイ）の実行後バイトコードを
+  liquidateAfterRelay(更新の確認, src, collateral, debt, user, debtToCover, route, minProfit)（値段の更新 relay() → 清算 → 換金。contracts/Contract.sol、未デプロイ）の実行後バイトコードを
   state override で仮のアドレスに置いて eth_call する。貸し手は Aave v3（Celo、手数料 0.05%）。
 expectation:
-  expected: "プラスになるのは小口（1 件 0.5 ドル未満）だけ。大口は値段の更新と同じブロックで取られ、lost_race になる。"
+  expected: "大口は timing.ready（時刻を当て、準備もできていた）になるが、同じブロックで他人も取るので timing.contested に入る。12 日で 3〜4 件・約 400〜500 ドル。"
   good_signs:
+    - "timing.timing_hit ÷ updates が 0.9 以上、大口で timing.ready が 1 以上（＝本番の作り直しを検討する材料）"
     - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上（とくに返済 1,000 ドル以上）"
   bad_signs:
     - "大口が lost_race だけ、小口も 7 日で合計 0.5 ドル未満（＝止める）"
