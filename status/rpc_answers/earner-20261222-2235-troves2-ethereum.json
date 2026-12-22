@@ -1,0 +1,56 @@
+{
+ "id": "earner-20261222-2235-troves2-ethereum",
+ "chain": "ethereum",
+ "by": "earner",
+ "asked": "Liquity v1 型の TroveManager 探しの出し直し（範囲を縮められずに失敗した分。日数を減らした）",
+ "answered_at": "2026-12-22 22:49:27 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x196de33",
+     "toBlock": "0x1973293"
+    }
+   ],
+   "result": [
+    {
+     "address": "0x24179cd81c9e782a4096035f7ec97fb8b783e007",
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b",
+      "0x000000000000000000000000e3935519abc87c090dd95ad593aa2aef10a9c409"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000185ea9d0ff521e0278b4200000000000000000000000000000000000000000000009560e60e7aaf2f86a300000000000000000000000000000000000000000000009560e60e7aaf2f86a30000000000000000000000000000000000000000000000000000000000000002",
+     "blockNumber": "0x1970788",
+     "transactionHash": "0xe4ec24b54caf18f13dccc0266deb5041e753d626b42adb2034ef60c0d041ea5d",
+     "transactionIndex": "0x2c",
+     "blockHash": "0xf8ed9d170cfc9a0b73d79a6b652c5858b64aec85fd394d08a43a8a253c9eef19",
+     "blockTimestamp": "0x6b286e0f",
+     "logIndex": "0xd5",
+     "removed": false
+    },
+    {
+     "address": "0x24179cd81c9e782a4096035f7ec97fb8b783e007",
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b",
+      "0x000000000000000000000000e3935519abc87c090dd95ad593aa2aef10a9c409"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000185ea9d0ff521e0278b420000000000000000000000000000000000000000000000810cba6d507bb386a30000000000000000000000000000000000000000000000810cba6d507bb386a30000000000000000000000000000000000000000000000000000000000000002",
+     "blockNumber": "0x1970788",
+     "transactionHash": "0xe4ec24b54caf18f13dccc0266deb5041e753d626b42adb2034ef60c0d041ea5d",
+     "transactionIndex": "0x2c",
+     "blockHash": "0xf8ed9d170cfc9a0b73d79a6b652c5858b64aec85fd394d08a43a8a253c9eef19",
+     "blockTimestamp": "0x6b286e0f",
+     "logIndex": "0xe0",
+     "removed": false
+    }
+   ],
+   "chunks": 5,
+   "chunk_blocks": 5000
+  }
+ ]
+}
