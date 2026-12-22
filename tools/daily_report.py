@@ -79,7 +79,8 @@ def report(root, st, board, now=None):
     try:
         s = json.loads((st / "pnl.json").read_text()).get("sum") or {}
         p, lo = float(s.get("profit_usd") or 0), float(s.get("loss_usd") or 0)
-        pnl_line = f"- 累計：{p - lo:+.2f} ドル（利益 {p:.2f}・損失 {lo:.2f}、pnl.json。利益は持ち高の含み益を含む）"
+        cash = f"。**現金の損益 {float(s['net_cash_usd']):+.2f} ドル**（売れていない担保 {float(s.get('unsold_cost_usd') or 0):.2f} ドルを 0 と数える）" if "net_cash_usd" in s else ""
+        pnl_line = f"- 累計：{p - lo:+.2f} ドル（利益 {p:.2f}・損失 {lo:.2f}、pnl.json。利益は持ち高の含み益を含む）{cash}"
     except Exception:  # noqa: BLE001
         pass
     lines = [f"# 日誌 {day}（{time.strftime('%H:%M', time.gmtime(now + 9 * 3600))} JST 更新、毎日同じ項目）", "",

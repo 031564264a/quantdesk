@@ -94,7 +94,7 @@ def test_profit_math():
     assert u.usd(10 ** 15, 3000 * 10 ** 18) == pytest.approx(3.0)
     # ガス 500,000 × 0.01 gwei × 3000 ドル ＝ 0.015 ドル、L1 の分 0.02 ドル
     p, cost, net = u.net_usd(2_500_000, 10 ** 30, 500_000, 10 ** 7, 3000.0)
-    assert p == pytest.approx(2.5) and cost == pytest.approx(0.015 + u.L1_FEE_USD) and net == pytest.approx(2.5 - 0.035)
+    assert p == pytest.approx(2.5) and cost == pytest.approx(0.015 + u.L1_FEE_USD) and net == pytest.approx(2.5 - 0.015 - u.L1_FEE_USD)
     # ガスの方が大きければマイナス
     assert u.net_usd(10_000, 10 ** 30, 500_000, 10 ** 9, 3000.0)[2] < 0
 
@@ -251,7 +251,7 @@ def test_step_counts_verified_profit_once(monkeypatch):
     assert r["markets"] == 3 and r["borrowers"] == 1 and r["shortfall_accounts"] == 1
     assert r["opportunities"] == 1 and r["sim_positive_step"] == 1 and r["positive"] == 1
     # 利益 2.5 ドル − ガス（500,000 × 0.01 gwei × 3000 ドル ＝ 0.015）− L1 0.02
-    assert r["est_net_usd"] == pytest.approx(2.5 - 0.015 - 0.02, abs=1e-6)
+    assert r["est_net_usd"] == pytest.approx(2.5 - 0.015 - u.L1_FEE_USD, abs=1e-6)
     c = r["candidates"][0]
     assert c["result"] == "sim_ok" and c["gas_src"] == "estimate" and c["repay_usd"] == pytest.approx(44.955)
     # 試算した取引の中身：src 0（Morpho）、借入の市場・担保の市場・借り手・返済額（closeFactor 50% の 99.9%）・ルート
@@ -300,7 +300,7 @@ def test_step_reports_revert_reason_and_lost_race(monkeypatch):
 
 def test_gas_makes_it_negative(monkeypatch):
     ch = FakeChain()
-    ch.profit = 20_000      # 0.02 ドル：ガス後マイナス
+    ch.profit = 10_000      # 0.01 ドル：ガス後マイナス
     monkeypatch.setattr(u, "rpc", ch.rpc)
     r = u.step(_state_with_route(ch))
     assert r["sim_positive_step"] == 0 and r["est_net_usd"] == 0.0 and r["fail_kind"] == {"sim_negative": 1}

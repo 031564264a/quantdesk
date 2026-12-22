@@ -58,7 +58,7 @@ FACTORIES = (
 # 上の factory の表には無い factory なので、ステーブルが USDL のときだけ最初から候補に入れる。
 KNOWN_POOLS = {"0x78e8cf657742e10eac8f64007615aa741fc76414": {"0xf0d64b4fe5d2619a3adbe2734ad0584fc54bed88": [0, USDC]}}
 PRICE_URL = "https://coins.llama.fi/prices/current/coingecko:ethereum"
-L1_FEE_USD = 0.02            # L1 に載せる分の見積もり（Base のほかの単位と同じ数字）
+L1_FEE_USD = 0.001        # L1 に載せる分。12-22：Base の自分の受領書 6 件の l1Fee は最大 1.04e-8 ETH（約 0.000015 ドル）。前の 0.02 は多すぎた
 LOG_CHUNK = 10000            # 1 回の eth_getLogs の幅（断られたら半分にする）
 FWD_START = 60_000           # 最初にさかのぼる幅（Base は 1 ブロック 2 秒 ＝ 約 33 時間。台帳の 13 件は作成時点で約 7 時間前）
 

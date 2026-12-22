@@ -22,6 +22,7 @@ import json
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -81,9 +82,14 @@ WATCH_HF = 1.15
 WATCH_SEC = 60
 SNAP_SEC = 20
 CHUNK = 120
+# 12-22（見張りの空白）：測ると 60 秒のうち約 47 秒、見張り一覧の取り直し（15 秒）と建玉の読み直し（10.9 秒 × 3）で
+# 新しいブロックを見ていなかった。一覧は裏で取り、建玉は 400 件ずつ・4 本並べて読み、報酬が塵にしかならない借り手は読まない
+# （実際の run() を 30 秒動かして見たブロック：前 8 個 → 後 36 個。notes/2026-12-22-2000-live-loss-fix.md）
+SNAP_CHUNK = 400
+SNAP_WORKERS = 4
 GAS_DRYRUN = 800_000
 GAS_LIMIT_MAX = 2_000_000
-L1_FEE_USD = 0.02
+L1_FEE_USD = 0.001         # 12-22：Base の自分の受領書 6 件の l1Fee は最大 1.04e-8 ETH（約 0.000015 ドル）。前の 0.02 は L2 のガス代より大きく、小口を捨てていた
 # 12-18 16:55 オーナー指示「dry run でガス代を引いてプラスになればいい。でも sUSDX のように閉じ込められてしまうことは絶対ないようにして」
 # 契約は担保を同じ取引の中で全部売り、利益を借入の資産で残す。借入の資産が換金できるお金（ラップした native・WETH・USDC・USDT・DAI）
 # でなければ、利益が売れないトークンで残る恐れがあるので送らない。（bot は自己完結なので表をここに持つ。live/ai_live.py の CASH と同じ）
@@ -293,12 +299,19 @@ def call(to, data, frm=None, override=None):
 BLOCK_TAG = ["pending" if PENDING else "latest"]   # 読めなければ run の中で "latest" に戻す
 
 
-def multicall(calls):
-    out = []
-    for i in range(0, len(calls), CHUNK):
-        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls[i:i + CHUNK]]))
-        out += decode(["(bool,bytes)[]"], ret)[0]
-    return out
+def multicall(calls, chunk=None, workers=1):
+    chunk = chunk or CHUNK
+
+    def one(i):
+        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls[i:i + chunk]]))
+        return decode(["(bool,bytes)[]"], ret)[0]
+    starts = range(0, len(calls), chunk)
+    if workers > 1 and len(starts) > 1:
+        with ThreadPoolExecutor(workers) as ex:
+            parts = list(ex.map(one, starts))
+    else:
+        parts = [one(i) for i in starts]
+    return [x for part in parts for x in part]
 
 
 def dry_override():
@@ -455,6 +468,11 @@ class Bot:
         self.last_px = None
 
     def refresh_watch(self):
+        self.apply_watch(self.fetch_watch(list(self.s.get("hot_markets") or [])))
+
+    def fetch_watch(self, hot_markets):
+        """見張りの一覧と ETH の価格を取るだけ（裏のスレッドで動く。self は書き換えない）。→ (items, stats に足す値, 消す鍵, ETH の価格)"""
+        st, drop, eth = {}, [], None
         # 12-15 21:20 Opus：1 ページ（1,000 件）で上限に当たり（watching 1000）、他人の清算 2/2 が見張り外だった。
         # 2 ページ目から skip で続きを読む（最大 WATCH_PAGES ページ）。1 ページ目は従来の問い合わせのまま（skip 非対応でも壊れない）。
         items = []
@@ -462,19 +480,19 @@ class Bot:
             q = Q if page == 0 else Q.replace("marketPositions(first:1000,", f"marketPositions(first:1000, skip:{page * 1000},")
             r = requests.post(API, json={"query": q, "variables": {"c": [CHAIN_ID]}}, timeout=30).json()
             if r.get("errors"):
-                self.s["api_error"] = json.dumps(r["errors"])[:200]
+                st["api_error"] = json.dumps(r["errors"])[:200]
                 break
             got = ((r.get("data") or {}).get("marketPositions") or {}).get("items", [])
             items += got
             if page == 0:
-                self.s.pop("api_error", None)   # 12-15 23:20 Opus：古い api_error（priceUsd）が残り続けていた
+                drop.append("api_error")   # 12-15 23:20 Opus：古い api_error（priceUsd）が残り続けていた
             if len(got) < 1000:
                 break
-        self.s["watch_pages"] = page + 1
+        st["watch_pages"] = page + 1
         # 12-16 00:20 Opus（P47 の 2 回目）：BorrowShares は市場ごとに単位が違う（借入トークンの桁 + 1e6）。
         # 全市場をまとめて上位 5,000 件にすると、6 桁の USDC 市場の大口が 18 桁の市場のほこりに押し出される
         # （liqs_watched 0／他人の清算 9 件すべて見張り外）。他人が清算した市場は市場ごとに別に問い合わせる。
-        hot = list(self.s.get("hot_markets") or [])[-HOT_MAX:]
+        hot = hot_markets[-HOT_MAX:]
         if hot:
             qh = Q.replace("chainId_in:$c}", "chainId_in:$c, marketUniqueKey_in:$m}").replace("query($c:[Int!])", "query($c:[Int!], $m:[String!])")
             got_hot = 0
@@ -482,17 +500,31 @@ class Bot:
                 try:
                     r = requests.post(API, json={"query": qh, "variables": {"c": [CHAIN_ID], "m": [m]}}, timeout=30).json()
                 except Exception as e:  # noqa: BLE001
-                    self.s["hot_error"] = str(e)[:200]
+                    st["hot_error"] = str(e)[:200]
                     break
                 if r.get("errors"):
-                    self.s["hot_error"] = json.dumps(r["errors"])[:200]
+                    st["hot_error"] = json.dumps(r["errors"])[:200]
                     break
                 g = ((r.get("data") or {}).get("marketPositions") or {}).get("items", [])
                 got_hot += len(g)
                 items += g
             else:
-                self.s.pop("hot_error", None)
-            self.s["hot_items"] = got_hot
+                drop.append("hot_error")
+            st["hot_items"] = got_hot
+        try:
+            j = requests.get("https://coins.llama.fi/prices/current/coingecko:ethereum", timeout=10).json()
+            eth = float(j["coins"]["coingecko:ethereum"]["price"])
+        except Exception:  # noqa: BLE001
+            pass
+        return items, st, drop, eth
+
+    def apply_watch(self, got):
+        items, st, drop, eth = got
+        for k in drop:
+            self.s.pop(k, None)
+        self.s.update(st)
+        if eth:
+            self.eth_usd = eth
         w = {}
         for it in items:
             m = it["market"]
@@ -519,20 +551,17 @@ class Bot:
             for m, (ok, b) in zip(need, res):
                 if ok:
                     self.params[m] = decode(["address", "address", "address", "address", "uint256"], b[:160])
-        try:
-            j = requests.get("https://coins.llama.fi/prices/current/coingecko:ethereum", timeout=10).json()
-            self.eth_usd = float(j["coins"]["coingecko:ethereum"]["price"])
-        except Exception:  # noqa: BLE001
-            pass
         self.s["watching"] = len(w)
 
     def snapshot(self):
         mids = sorted({x["market"] for x in self.watch.values()})
-        keys = list(self.watch)
+        # 報酬の見込みの上限（借入の全額 ×（LIF − 1））の 2 倍でも塵（MIN_POTENTIAL_USD 未満）の借り手は、読んでも on_block で必ず飛ばされる
+        keys = [k for k, x in self.watch.items() if 2 * x["debt_usd"] * (lif_of(x["lltv"]) - 1) >= MIN_POTENTIAL_USD]
+        self.s["snap_users"] = len(keys)
         calls = [(MORPHO, S_MKT + bytes.fromhex(m[2:])) for m in mids]
         calls += [(MORPHO, S_POS + bytes.fromhex(self.watch[k]["market"][2:]) + encode(["address"], [self.watch[k]["user"]]))
                   for k in keys]
-        res = multicall(calls)
+        res = multicall(calls, SNAP_CHUNK, SNAP_WORKERS)
         mkt = {}
         for m, (ok, b) in zip(mids, res[:len(mids)]):
             if ok:
@@ -869,15 +898,25 @@ class Bot:
     def run(self):
         self.check_contract()
         last_save = 0
+        pool, watch_job = ThreadPoolExecutor(1), None
         while True:
             now = time.time()
             try:
-                if now - self.last_watch > WATCH_SEC:
-                    self.refresh_watch()
+                if watch_job is None and now - self.last_watch > WATCH_SEC:
+                    watch_job = pool.submit(self.fetch_watch, list(self.s.get("hot_markets") or []))
                     self.last_watch = now
+                if watch_job is not None and (watch_job.done() or not self.watch):
+                    job, watch_job = watch_job, None
+                    try:
+                        self.apply_watch(job.result())     # 最初の 1 回だけ待つ。あとは裏で終わってから入れ替える
+                    except Exception:
+                        self.last_watch = now - WATCH_SEC + 5   # 取れなければ 5 秒後にやり直す（前の一覧のまま見張りは続ける）
+                        raise
                     self.last_snap = 0
                 if now - self.last_snap > SNAP_SEC and self.watch:
+                    t0 = time.time()
                     self.snapshot()
+                    self.s["snapshot_ms"] = round((time.time() - t0) * 1000)
                     self.last_snap = now
                 head = int(rpc("eth_blockNumber", []), 16)
                 if self.last_head is None or head > self.last_head:

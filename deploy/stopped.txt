@@ -7,3 +7,5 @@ qd-bot-arb-soneium.service    # 同上（bots/arb_paper_soneium/unit.py）
 qd-bot-keeper-aura.service    # 同上（bots/keeper_paper_aura/unit.py）
 qd-bot-liq-paper.service     # 2026-12-14 16:25: 見回り型の Aave 清算（94MB）。fast_aave_small（14 チェーン、0.5〜1 秒）と u_liq_missed（29 市場）に置き換え。成績：shot 4・lost 0・放置候補 2 件はどちらも取れない（凍結市場）。空きメモリ 183MB で作り手が新規を作れないため
 qd-bot-liq-morpho.service    # 同上：見回り型の Morpho 清算（29MB）。fast_morpho_base に置き換え。成績：Ethereum の shot の大半が不良債権
+qd-live-morpho-hold-base.service   # 2026-12-22 オーナー指示「本番で損してるやつがあれば修正して」：sUSDX 3.00 ドルが売れず現金では −3.00 ドル（評価では +0.13 と出ていた）。新しい清算は 12-19 から送らず、売り直しも売り先が無い（手元は約 0.002 ドル）。毎ブロックの読みで Base の live の枠だけ使っていた。担保は KMS のアドレスに残る
+qd-bot-morpho-hold-dryrun.service    # 同上の試し打ち

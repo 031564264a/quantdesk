@@ -77,7 +77,7 @@ STEP_BUDGET_SEC = 150
 SKIP_DUST_SEC = 6 * 3600  # 塵・価格なしの借り手を次に見るまで
 SKIP_FAIL_SEC = 1800      # 試算が全部リバート・ガス後マイナスだった借り手を次に見るまで
 GAS_FALLBACK = 900_000    # eth_estimateGas が使えないときの見積もり
-L1_FEE_USD = 0.02         # L1 に載せる分（liq_morpho_base と同じ見積もり）
+L1_FEE_USD = 0.001        # L1 に載せる分。12-22：Base の自分の受領書 6 件の l1Fee は最大 1.04e-8 ETH（約 0.000015 ドル）。前の 0.02 は多すぎた
 
 SESSION = requests.Session()
 

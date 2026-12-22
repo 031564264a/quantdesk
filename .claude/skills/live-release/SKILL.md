@@ -5,6 +5,8 @@ description: paper で見込みのある bot を本番（実資金）に出す�
 
 # paper → 本番の手順
 
+（2026-12-22 オーナー指示）ai_live の経路（bots/<単位>/live/、失敗しても損がガス代だけ）は、paper 判定役がオーナーの許可を待たずに `live/ai_reviewed.json` に載せて本番に出してよい（手順は .claude/agents/paper-judge.md の 4）。下の手順は、それ以外の専用 bot（live/bots/）を出すとき。
+
 AI（Claude・DeepSeek）が行うのは 1〜5 まで。6 以降はオーナーだけが行う。CLAUDE.md の「お金と鍵」が最優先。
 
 ## 0. 機会の型ごとの検証の速さ（12-16 06:30 Opus、オーナー指示「一過性の機会に長い検証をかけない」）

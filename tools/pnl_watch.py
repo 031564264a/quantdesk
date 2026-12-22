@@ -38,6 +38,12 @@ def totals(book):
             continue
         for k in t:
             t[k] += v.get(k) or 0
+    # 12-22：売れていない担保（held）。買った額は出ていったお金、利益に入っている評価益はまだお金でない。
+    # sUSDX（morpho_hold_base、3.00 ドル、売り先なし）が「利益 0.13 ドル」と出ていたので、現金の損益 net_cash_usd を分けて出す
+    held = [h for h in (book.get("held") or []) if isinstance(h, dict) and not h.get("sold_weth")]
+    t["unsold_cost_usd"] = float(sum(h.get("cost_usd") or 0 for h in held))
+    marks = sum(max(0.0, (h.get("mark_usd_at_entry") or 0) - (h.get("cost_usd") or 0)) for h in held)
+    t["net_cash_usd"] = float(t["profit_usd"] - min(marks, t["profit_usd"]) - t["loss_usd"] - t["unsold_cost_usd"])
     return {k: round(v, 6) if isinstance(v, float) else v for k, v in t.items()}
 
 
@@ -60,7 +66,7 @@ def main(now=None):
         "updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)),
         "t": now,
         "totals": cur,
-        "sum": {k: round(sum(v.get(k) or 0 for v in cur.values()), 6) for k in ("profit_usd", "loss_usd", "sent", "deploys")},
+        "sum": {k: round(sum(v.get(k) or 0 for v in cur.values()), 6) for k in ("profit_usd", "loss_usd", "sent", "deploys", "unsold_cost_usd", "net_cash_usd")},
         "events": ((old.get("events") or []) + ev)[-KEEP:],
         "new_events": ev,
     }

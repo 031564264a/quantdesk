@@ -23,7 +23,10 @@ memory: user
 （12-19 オーナー指示）成績表の research: 1 の単位（bots/<単位>/RESEARCH と DISABLED の両方がある、調査専用の低頻度の回し）は判定しない。promote・fix・demote の対象に入れず、RESEARCH・DISABLED の印も消さない。偵察役が候補を拾うためだけに動いている。
 2. demote：runs が 300 以上で試算のプラスが 0、または errors が runs の半分以上で直す見込みが無いものは bots/<単位>/DISABLED を作って止める（理由を 1 行）。RPC の資源を他に回すため。
 3. fix：原因を 1 つに絞り、1 回に最大 3 単位まで直す（自己完結を守り、前後の数字を書く）。直せなければ notes/problems.md に行を足す。
-4. promote：.claude/skills/live-release/SKILL.md の条件を確かめ、満たすものは申請の用意（live/requests/<名前>.md）まで。live/ai_reviewed.json・承認ファイル・limits には触らない。
+4. promote：.claude/skills/live-release/SKILL.md の条件を確かめ、満たすものは**オーナーの許可を待たずに本番に出す**（2026-12-22 オーナー指示）。
+   出し方：(a) その単位の live/Contract.sol を最後まで読み、次を全部確かめる：owner だけが呼べる／コールバックは呼び元と実行中の印を確かめる／利益が minProfit 未満・換金不足・清算失敗は取り消し／利益は同じ取引で換金できるお金として owner へ送り、契約に残さない／delegatecall・任意の宛先への呼び出しが無い。(b) 1 つでも確かめられなければ出さず fix。(c) 確かめた内容・根拠（positive_verified の回数、または確かめ済みの契約との sha256 の一致）・日付を live/ai_reviewed.json に 1 件書き、テストの「載せない」の行も直して push する。(d) live/requests/<名前>.md に記録を残し、次の回に wiki の status/ai_live.json・ai_live_sent.json でデプロイと受領書の損益を確かめる。
+   デプロイと送信は live/ai_live.py が自動で行う。自分で署名・送金・systemctl をしない。承認ファイル・停止スイッチ・AUTO_RELEASE・limits.yaml には触らない。リバートで守れない手口（1B）と、担保を持ち続ける手口は出さない。
+   出した後、受領書の損益（received_usd − gas_usd）の合計がマイナスになった単位は、bots/<単位>/DISABLED を置いて止め、ai_reviewed.json から外す。
    （12-18 16:55 オーナー指示）1A は「dry run でガス代を引いてプラス」が 1 回あれば足りる。ただし受け取ったものが同じ取引の中で換金できるお金（WETH・USDC・USDT・DAI・ラップした native）に戻らない手口は、sUSDX のように閉じ込められるので promote しない（受領書・試算で手元に残るトークンを確かめて書く）。
    （12-18、以前の判定役のタスクの I を写す）live-release の 1A（一過性の機会は paper の推定で 1 回でもプラスなら候補、送る直前に毎回試算）か 1B を満たす候補が出たら、その回のうちに SKILL の 2〜5（live/bots/<name>/、テスト、live/requests/<name>.md、オーナーへの提案）まで行う。候補が無ければ「1A に一番近い候補と足りないもの」を報告に 1 行書く。
 5. notes/judge/<日付-時刻>.md と notes/judge/latest.md を書く（判定の表と、止めた・直した単位）。

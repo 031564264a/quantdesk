@@ -88,13 +88,18 @@ def test_execute_only_sends_entry_to_own_contract(tmp_path, monkeypatch):
             return [{"calls": [{"status": "0x1", "logs": [{"address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
                      "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + ctr[2:]], "data": hex(10 ** 6)}]}]}]
         return {"eth_estimateGas": "0x5208", "eth_getBlockByNumber": {"baseFeePerGas": "0x1"}, "eth_maxPriorityFeePerGas": "0x0",
-                "eth_getTransactionReceipt": {"status": "0x1", "gasUsed": "0x5208", "effectiveGasPrice": "0x1"}}[method]
+                "eth_getTransactionReceipt": {"status": "0x1", "gasUsed": "0x5208", "effectiveGasPrice": "0x1", "logs": [
+                    {"address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "data": hex(3 * 10 ** 6),
+                     "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + m.OWNER[2:].lower()]}]}}[method]
     monkeypatch.setattr(m, "rpc", rpc)
     monkeypatch.setattr(m, "native_usd", lambda c: 3000.0)
     monkeypatch.setattr(m, "send_tx", lambda chain, signer, to, data, gas, mf, tip: sent.append((chain, to, data[:10])) or "0xh")
     monkeypatch.setattr(m.time, "sleep", lambda s: None)
     r = m.execute(signer_cls=lambda k: object(), now=now)
     assert sent == [("base", ctr, sel)]
+    # 12-22：利益は試算（1 ドル）でなく受領書（3 ドル）で数える
+    assert r["sent"][0]["received_usd"] == 3.0 and r["sent"][0]["profit_is"] == "receipt"
+    assert m.ledger()[1]["profit_usd"] == 3.0
     assert any("entry" in v for v in r["skipped"].values()) and any("契約が無い" in v for v in r["skipped"].values())
 
 

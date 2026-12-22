@@ -41,11 +41,10 @@
 
 | 役 | 定義 | モデル | 頻度（日本時間） |
 |---|---|---|---|
-| 偵察・深掘り（研究役の調査） | scout.md | Opus | 毎時 17 分 |
-| 稼ぎ手・作り手 | builder.md | Fable（＋サーバーの Astra） | 毎時 15 分 |
-| paper 判定 | paper-judge.md | Opus | 3 時間ごと 43 分 |
-| 本番運用 | live-ops.md | Sonnet（異常時だけ作業） | 毎時 51 分 |
-| メタ | meta.md | Opus | 9:37・21:37 |
+| 稼ぎ手（メイン）＝調査＋作り手（12-22 に統合） | earner.md（道具の手順書：scout.md・builder.md） | Opus 5.6 | 10 分ごと（二重には動かない） |
+| paper 判定 | paper-judge.md | Opus 5.5（12-22 から、許可を待たずに本番に出す） | 毎日 9:43 |
+| 本番運用 | live-ops.md | Sonnet（異常時だけ作業） | 毎日 9:51 |
+| メタ | meta.md | Opus | 毎時 37 分 |
 | 研究（道具の提案） | researcher.md | Opus | 13:23 |
 | wiki の整理 | wiki-organizer.md | Sonnet | 3:29 |
 機械の部分（LLM なし・サーバー常駐）：全取引の流し見 tools/tx_skim.py、台帳 bots/u_event_ledger、

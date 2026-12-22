@@ -59,7 +59,13 @@ def check(now=None, prev=None, relay=...):
     prev = prev or {}
     cur = {}
     probs = []
+    try:      # 12-22：deploy/stopped.txt でわざと止めた本番 bot は「止まっている」と知らせない
+        stopped = {ln.split()[0] for ln in (R / "deploy" / "stopped.txt").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
+    except OSError:
+        stopped = set()
     for bot in sorted(p for p in LIVE.iterdir() if p.is_dir()):
+        if f"qd-live-{bot.name.replace('_', '-')}.service" in stopped:
+            continue
         send, dry = load(bot / "stats_send.json", {}), load(bot / "stats_dryrun.json", {})
         if not send:
             continue

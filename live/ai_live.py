@@ -509,6 +509,16 @@ def no_trap_check(chain, to, data, gas_usd):
         logs = _sim_logs(chain, to, data)
     except Exception as e:  # noqa: BLE001
         return False, f"試しに動かせない：{str(e)[:160]}", None
+    ok, why, usd = cash_delta(chain, to, logs, cash)
+    if not ok:
+        return False, why, None
+    if usd - gas_usd <= 0:
+        return False, f"dry run の純益がガス代以下（受け取り {usd:.4f} − ガス {gas_usd:.4f} ドル）", usd - gas_usd
+    return True, "", usd - gas_usd
+
+
+def cash_delta(chain, to, logs, cash):
+    """(読めたか, 理由, 自分（KMS のアドレスと契約）に残ったお金の USD)。試しの実行のログにも、本物の受領書のログにも使う。"""
     me = {OWNER.lower(), to.lower()}
     net = {}
     for lg in logs:
@@ -543,9 +553,7 @@ def no_trap_check(chain, to, data, gas_usd):
             except Exception:  # noqa: BLE001
                 return False, f"{tok} の桁が取れない", None
         usd += n / 10 ** dec * px
-    if usd - gas_usd <= 0:
-        return False, f"dry run の純益がガス代以下（受け取り {usd:.4f} − ガス {gas_usd:.4f} ドル）", usd - gas_usd
-    return True, "", usd - gas_usd
+    return True, "", usd
 
 
 def execute(signer_cls=KmsSigner, now=None):
@@ -619,10 +627,22 @@ def execute(signer_cls=KmsSigner, now=None):
                 ok_tx = bool(rec) and rec.get("status") == "0x1"
                 today["landed" if ok_tx else "reverted"] = today.get("landed" if ok_tx else "reverted", 0) + 1
                 pm = re.search(r"純益\s*([0-9.]+)\s*ドル", str(it.get("why", "")))
-                if ok_tx and pm:
+                # 12-22：利益は受領書のログから数える（前は送る前の試算。Moonwell の 5 件は実際の受け取り 0.033 ドルを 0.012 と書いていた）
+                got = None
+                if ok_tx and "logs" in rec:
+                    try:
+                        read, _, usd = cash_delta(chain, to, rec["logs"], CASH.get(chain) or {})
+                        got = round(usd, 6) if read else None
+                    except Exception:  # noqa: BLE001
+                        got = None
+                if got is not None:
+                    today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got, 0.0), 6)
+                    today["loss_usd"] = round(today["loss_usd"] + max(-got, 0.0), 6)
+                elif ok_tx and pm:
                     today["profit_usd"] = round(today.get("profit_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
                 report["sent"].append({"unit": unit, "chain": chain, "tx": h, "status": rec and rec.get("status"),
-                                       "gas_usd": round(used, 4), "why": str(it.get("why", ""))[:120],
+                                       "gas_usd": round(used, 4), "received_usd": got,
+                                       "profit_is": "estimate_before_send" if got is None else "receipt", "why": str(it.get("why", ""))[:120],
                                        "intent_age_ms": round((time.time() - float(v.get("last_ok") or 0)) * 1000),
                                        "intent_head": (v.get("intent_heads") or {}).get(chain)})
             except Exception as e:  # noqa: BLE001
@@ -634,7 +654,7 @@ def execute(signer_cls=KmsSigner, now=None):
         try:
             hp = OUT.with_name("ai_live_sent.json")
             hist = (json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}).get("sent") or []
-            hist += [{**x, "at": jst(now), "profit_is": "estimate_before_send"} for x in report["sent"]]
+            hist += [{**x, "at": jst(now)} for x in report["sent"]]
             jsave(hp, {"updated": jst(now), "sent": hist[-300:]})
         except Exception:  # noqa: BLE001
             pass

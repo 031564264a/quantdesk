@@ -11,7 +11,8 @@ description: 「上限いってたから止まってた作業を全て動かし�
 ## 手順
 1. 時刻と手元を確かめる：`date`、`git status --short`、`git pull --rebase origin main`、`git log -6`。
 2. 定期の作業を一覧する：`mcp__scheduled-tasks__list_scheduled_tasks`（ToolSearch で読み込む）。
-   いまの作業：qd-builder・qd-scout（10 分ごと）、qd-researcher・qd-wiki-organizer・qd-meta・qd-paper-judge・qd-live-ops（毎時）。
+   いまの作業：qd-builder（稼ぎ手（メイン）、10 分ごと）、qd-meta（毎時）、qd-wiki-organizer・qd-paper-judge・qd-live-ops（毎日 1 回、12-22 にオーナーが変更）。
+   **qd-scout は 12-22 に稼ぎ手へ統合した。止まったままが正しいので、有効に戻さない。**
 3. それぞれの最後の回を見る：`mcp__scheduled-tasks__list_task_runs`（limit 3）。
    次のどれかなら「止まっていた」とみなす：最後の回が上限・エラーで終わった／予定の間隔の 2 倍より長く回っていない／止まった（disabled）まま。
 4. 止まっていた作業は `mcp__scheduled-tasks__run_scheduled_task` で今すぐ 1 回動かす。disabled なら `update_scheduled_task` で enabled に戻す（中身の指示は変えない）。
