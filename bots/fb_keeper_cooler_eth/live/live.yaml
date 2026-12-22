@@ -1,0 +1,10 @@
+# 12-23 作り手（builder-pc）。live/ai_reviewed.json には載せていない（契約の確認は作った本人以外がする）。
+# 契約：CoolerKeeper。期限切れの貸付の没収（誰でも呼べる関数）→ 報酬の gOHM を Uniswap v3 で WETH に替える → owner へ。
+# 元手・借入は無い。WETH が minOut に届かない、または gOHM が残るなら取り消し（失うのはガス代だけ）。
+# まねた相手：0x665ef515・0xba0c027c・0xd345ee37 ほか（notes/earners/2026-12-23-ethereum-cooler-claimdefaulted.md）。
+guarantor: atomic_revert
+entry: claim
+contract: CoolerKeeper
+chains: [ethereum]
+# constructor(owner, gohm, weth, router, lender1, lender2, lender3) の 2 番目以降
+args_ethereum: [0x0ab87046fbb341d058f17cbc4c1133f25a20a52f, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0xe592427a0aece92de3edee1f18e0157c05861564, 0xd6a6e8d9e82534bd65821142fccd91ec9cf31880, 0xe6343ad0675c9b8d3f32679ae6adba0766a2ab4c, 0x1e094fe00e13fd06d64eea4fb3cd912893606fe0]

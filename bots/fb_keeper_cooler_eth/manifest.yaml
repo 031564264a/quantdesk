@@ -1,0 +1,24 @@
+name: fb_keeper_cooler_eth
+author: builder/opus-5.6
+type: keeper                 # 期限切れの貸付の没収で、呼んだ人に出る報酬（7 日かけて増え、最大 0.1 gOHM）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。WETH が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 報酬（期限切れの貸付の没収）, continuity: 期限が来た時だけ（最初は 2027-01-14 04:47 JST）, counterpart: protocol, competition: 弱い（19 件中 11 件が 15 時間以上残った）, capital: なし}
+earner_evidence: >
+  0x665ef515 の 0x0e5c22f991da59f81af552815c0a4aa49522b444129d77bbe3b287852f2c797a（期限から 112.0 時間、0.0666 gOHM）、
+  0xba0c027c の 0x8faf55976c70051f79b8247f2cc56334b16b5f34c156b6f5a2f07c546dd629c8（2 件まとめて 0.0291 gOHM）、
+  0xd345ee37 の 0xf3efd65d387f236383b8728d276d73bd61aa0f255ae44e72004226fac237ec0b（0.0089 gOHM）。
+  調査役が 2026-12-23 に読んだ（notes/earners/2026-12-23-ethereum-cooler-claimdefaulted.md）。
+simulates: >
+  CoolerKeeper.claim(lender, coolers, loans, fee, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた WETH。
+expectation:
+  expected: "初回の 8 回ほどで表を作る（Cooler 1,132 個）。2027-01-14 までは positive 0・errors 0 が普通。next_expiries と rehearsal が更新される"
+  good_signs: ["table が 100 件前後", "rehearsal が sim_ok", "期限切れの後に intents が出る"]
+  bad_signs: ["scan が何時間も終わらない", "rehearsal が revert_no_data（時刻の上書きが中継で通らない）", "last_takes が lost_race ばかり（待つ時間を短くする合図）"]
+  compare: ["過去 300 日の表に当てはめた額：すぐ取る 約 8 ドル → 今の決め方 約 203 ドル（11 件）"]
