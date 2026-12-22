@@ -3,8 +3,8 @@
 作り手：稼ぎ手（earner-pc、2026-12-22）。実資金なし・送信なし・鍵なし。
 まねた相手（12-22 22:11〜22:22 に公開 RPC の受領書と実行の記録で確かめた）：0xef787a3483e5db8e00c7d59cc7de8541a727dd45（Polygon で 372 取引）
   0xef22ce795e7ff13697550c3b07cc38021cd73e88dbb839a6c3befc4efaa4a2a8（ブロック 99,464,896・位置 12）：Morpho から 142.1 WPOL を借り、
-    公開の窓口 0x5ebd2ccf…524a（関数 0xf334ebdb、手数料 1%）で TCROW を買い、QuickSwap v2 で USDT に、Uniswap v3 で WPOL に戻す。+1.0874 WPOL、ガス 0.0679 POL。
-  0xcff760b22c88e717dd7523e9a738bd5948ba14b2d83fb0859b73c4a7e66d168d（ブロック 99,442,247・位置 70）：同じ形で +1.1657 WPOL。
+    公開の窓口 0x5ebd2ccf…524a（関数 0xf334ebdb、手数料 1%）で TCROW を買い、QuickSwap v2 で USDT に、Uniswap v3 で WPOL に戻す。+1.0874 WPOL、ガス 0.5528 POL（取引ごとに契約を置くので 194 万ガス）＝ 手取り +0.535 POL。
+  0xcff760b22c88e717dd7523e9a738bd5948ba14b2d83fb0859b73c4a7e66d168d（ブロック 99,442,247・位置 70）：同じ形で +1.1657 WPOL、ガス 0.6251 POL ＝ 手取り +0.541 POL。
 速さを競わない根拠：この単位と同じ取引を過去のブロックで試算すると、相手が取る 2,000 ブロック（1 時間以上）前にもう +0.64 WPOL だった。
   POL の値段が動いても TCROW の 2 つのプールは誰かが売買するまで動かないので、差がゆっくり開く。
 TCROW/WPOL のペアは運営が「確認済みの呼び手」だけに絞っている（直接の swap は caller is not verified）。これは避けず、相手と同じ公開の窓口を通す。
@@ -46,7 +46,7 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"  # 仮の owner（eth_c
 
 E18 = 10 ** 18
 MIN_IN, MAX_IN = E18, 2000 * E18
-MIN_NET_USD = 0.02        # 依頼を出す純益の下限（相手の 1 回は約 0.056〜0.061 ドル）
+MIN_NET_USD = 0.02        # 依頼を出す純益の下限（相手の 1 回はガス後 約 0.03 ドル）
 LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 2000, 100, 3, 3
 FWD_START = 20_000
 MAX_RECEIPTS = 6

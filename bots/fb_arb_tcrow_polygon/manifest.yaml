@@ -22,7 +22,7 @@ unverified: >
   相手がこの形で毎日取っているか（読めた約 5 万ブロックで 2 件）。窓口の引数 39 の意味（相手の値をそのまま使う）。
   窓口・ペアの運営が条件（手数料・確認済みの呼び手）を変えると通らなくなる。
 expectation:
-  expected: "差がゆっくり開き、1 日に 1〜2 回、1 回 0.02〜0.06 ドル"
+  expected: "差がゆっくり開き、1 日に 1〜2 回、1 回 ガス後 0.02〜0.05 ドル"
   good_signs: ["edge_bps が 100 を超えた回に sim_positive_step が 1 以上", "race_cum の won_race が増える"]
   bad_signs: ["試算が GateFailed で落ち続ける（窓口が閉じた）", "プラスの前に相手が取る（lost_race が続く）"]
   compare: ["positive_verified：0 → 1 以上", "est_net_usd と earner_stats.net_native"]
