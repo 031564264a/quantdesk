@@ -112,3 +112,36 @@
 | まねない（増えない） | avalanche | 0xfbad6fdd | 0x5567954c | 1 | pay1 | - | 0.00589 | 0xf9e4bab4 | 0xd5f4d9cec1cca3cd… |
 | まねない（増えない） | cro | 0x59c76ef8 |  | 1 | flat1 | - | 0.526 | 0x60806040 | 0xf78c5182d37bba26… |
 | まねない（公開の入口の利用者） | polygon | 0x7274608f | 0x278d858f | 1 | swap1 | USDT+28.64 WETH-0.01881 | 0.0657 | 0xa00597a0 | 0x55bd08998c7c057e… |
+
+## 08:30 までに届いた答え全部（id が scout-20261223-0*、受領書 4,698 件・2,149 組）の仕分けの上位
+
+深掘り候補 27、値段待ち 1,207、まねない 915。候補の中身はこの回では見ていない（未確認）。
+
+| 判定 | チェーン | 送り主 | 呼び出し先 | 回数 | 種類 | 差し引き（安定・WETH） | ガス(native) | 主な関数 | 例の取引 |
+| 深掘り候補 | arbitrum | 0xe15aa18e | 0xa8fcef0f | 6 | loop_pos6 | USDC+1.469 USDC.e+0.05636 WETH+0.0002987 | 0.00173 | 0x817a50bf | 0xa73d26064bfdd9a6… |
+| 深掘り候補 | arbitrum | 0x4bd35545 | 0xbf1d50bf | 3 | loop_pos3 | USDC.e+0.7642 WETH+5.639e-05 | 0.000197 | 0xdaa6a3a7 | 0xe91fa6c23db5717c… |
+| 深掘り候補 | arbitrum | 0x5609b2b5 | 0xc35838a3 | 2 | loop_pos2 | USDC.e+8.06 | 1.35e-05 | 0xd6f5409c | 0xced53c4378eadb60… |
+| 深掘り候補 | arbitrum | 0x6851e0e4 | 0x3a9813d8 | 2 | loop_pos2 | WETH+2.891e-05 | 2.41e-05 | 0xfe040636 | 0xa67c5355e5645201… |
+| 深掘り候補 | base | 0x89bd5bd8 |  | 5 | loop_pos5 | USDC+14.42 | 0.000188 | 0x60808060 | 0xfd074b93a04b8cfa… |
+| 深掘り候補 | base | 0xe468c666 | 0x030f16c4 | 5 | loop_pos5 | USDC+3e-06 USDT+2e-06 WETH+1.705e-05 | 1.65e-05 | 0x0f59f83a | 0x9bf10a108da1b951… |
+| 深掘り候補 | base | 0x2cb9eaea | 0x450816ad | 5 | loop_pos5 | USDC+0.8014 WETH+1e-18 | 5.45e-05 | 0xdfbdee64 | 0x7b6bdd2b9eab5d15… |
+| 深掘り候補 | base | 0x3d5db6fb | 0x930550a0 | 4 | loop_pos4 | USDC+0.7275 WETH+2e-18 | 8.22e-05 | 0x0272b468 | 0xd7a9a4f773cb0e11… |
+| 深掘り候補 | base | 0x2a96be4d | 0xda1a507e | 3 | loop_pos3 | USDC+0.01184 WETH+7.39e-05 | 5.14e-05 | 0xfe463611 | 0x38d7eed609844b58… |
+| 深掘り候補 | base | 0xdf4eeb1d | 0x66a75336 | 2 | loop_pos2 | USDC+21.22 | 0.000358 | 0xf0079146 | 0xdea26c32e39095db… |
+| 深掘り候補 | base | 0x481919b3 | 0x10988132 | 2 | loop_pos2 | WETH+9.324e-05 | 3.35e-05 | 0xb6a4052b | 0xdccb34db403ec8e6… |
+| 深掘り候補 | bsc | 0x985aa1fd | 0xadd20dec | 3 | loop_pos3 | USDT+1862 WBNB+1.269 | 1.92e-05 | 0xcabaa229 | 0xaf184ca655650152… |
+| 深掘り候補 | ethereum | 0x7e79a817 | 0x1fd3a401 | 7 | loop_pos7 | WETH+0.002676 | 0.00263 | 0x08ec3e8a | 0xc4ec787d16bd0904… |
+| 深掘り候補 | ethereum | 0x3de7e4a0 | 0xf7c70a04 | 6 | loop_pos5 swap1 | USDC+2.656 WETH+0.001173 | 0.0014 | 0x23687f94 | 0xc994249d20a0384a… |
+| 深掘り候補 | ethereum | 0x6ad3fb58 | 0x056ee71a | 6 | loop_pos6 | USDC+1.409 WETH+0.00025 | 0.00095 | 0x23687f94 | 0xee5819833013d7b7… |
+| 深掘り候補 | ethereum | 0xeab09e19 | 0x03a6793b | 5 | loop_pos5 | WETH+0.001525 | 0.000564 | 0x09c5eabe | 0xd32a443735c3164c… |
+| 深掘り候補 | ethereum | 0xa7842153 | 0x9008d19f | 4 | loop_pos4 | USDT+10.72 WETH+0.003392 | 0.000821 | 0x13d79a0b | 0x8d2f8739ad2f6329… |
+| 深掘り候補 | ethereum | 0xa88e98bb | 0xa88e98bb | 3 | loop_pos3 | WETH+0.00089 | 0.000885 | 0x84e57713 | 0xcc712151d1a6dffb… |
+| 深掘り候補 | ethereum | 0x091179e3 | 0x6141718f | 2 | loop_pos2 | WETH+0.0004074 | 0.0004 | 0x09c5eabe | 0xe52ebf02586761f7… |
+| 深掘り候補 | ethereum | 0xa2cba7c4 | 0xa2cba7c4 | 2 | loop_pos2 | DAI+0.01677 USDC+1.579 USDT+0.03529 | 0.000823 | 0x037e2f7f | 0x36bbf8cd925a0dab… |
+| 深掘り候補 | ethereum | 0x99e06797 | 0xbde459e2 | 2 | loop_pos2 | WETH+1.553 | 7.48e-05 | 0x09c5eabe | 0x631b530c2fdff719… |
+| 深掘り候補 | ethereum | 0x39b509db | 0x3b82a3c8 | 2 | loop_pos2 | USDC+2.299 | 0.000325 | 0xffc2b133 | 0xfffbd402f9b94aec… |
+| 深掘り候補 | ethereum | 0x5d1c00b0 | 0x5ec72d01 | 2 | loop_pos2 | DAI+258.9 | 0.0149 | 0x4f6b7df0 | 0xeb62adde6a589127… |
+| 深掘り候補 | optimism | 0x48191078 | 0x166f22ec | 2 | loop_pos2 | WETH+4.988e-07 | 3.82e-08 | 0x5c45f39e | 0xec4794135b02f454… |
+| 深掘り候補 | optimism | 0x29e0af9f | 0x4776b1aa | 2 | gain1 loop_pos1 | WETH+1.846e-05 | 1.02e-06 | 0x17451752 | 0x8496ad2f25be46b4… |
+| 深掘り候補 | polygon | 0xad5a4c80 | 0x51e86f41 | 4 | loop_pos4 | USDC+10.8 USDT+15.9 | 57.6 | 0x4674dce3 | 0xb9fee9d57888ce0c… |
+| 深掘り候補 | polygon | 0x781a667a | 0xea03afcd | 2 | loop_pos2 | USDC+5.014 USDT+7.938 | 160 | 0xe090164c | 0x724461345420886a… |
