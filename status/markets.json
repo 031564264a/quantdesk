@@ -2345,11 +2345,11 @@
   "kind": "morpho",
   "addr": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb",
   "native": "0x4200000000000000000000000000000000000006",
-  "count_24h": 12,
+  "count_24h": 13,
   "net_pos_usd": 30.01,
   "max_net_usd": 19.94,
-  "n_liquidators": 7,
-  "slow_share": 0.09,
+  "n_liquidators": 8,
+  "slow_share": 0.08,
   "slow_catchable_net_usd": 0.0,
   "slow_self_funded_net_usd": null,
   "slow_unrealized_net_usd": null,
@@ -2662,10 +2662,48 @@
       "selector": "0x4317ca01"
      }
     ]
+   },
+   "0x02ef39763ac0a60e13a370638584d2ee8f881749": {
+    "n": 1,
+    "contract": "0x02ef39763ac0a60e13a370638584d2ee8f881749",
+    "selector": "0x5200ba2b",
+    "flash": {
+     "morpho": 1
+    },
+    "pools": {
+     "v3:0xb4cb800910b228ed3d0834cf79d697127bbb00e5": 1
+    },
+    "examples": [
+     {
+      "tx": "0x3e43d7d0f084227ce336e676f2f54d617137cb45cff4ef085db864e62c3c7874",
+      "net_usd": -3.2126,
+      "contract": "0x02ef39763ac0a60e13a370638584d2ee8f881749",
+      "flash": [
+       {
+        "by": "morpho",
+        "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0xb4cb800910b228ed3d0834cf79d697127bbb00e5",
+        "kind": "v3",
+        "in": "0x4200000000000000000000000000000000000006",
+        "in_amt": "17869634273317817",
+        "out": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "out_amt": "27191863"
+       }
+      ],
+      "kept": {
+       "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "1173120"
+      },
+      "selector": "0x5200ba2b"
+     }
+    ]
    }
   },
   "price_suspect": 0,
-  "score": 0.815,
+  "score": 0.675,
   "target": false
  },
  {
