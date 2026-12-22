@@ -82,6 +82,12 @@ RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many reques
 # pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
 OLD_LOGS_ERR = re.compile(r"only the latest \d+ blocks are served|archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b|"
                           r"pruned|archived blocks queried", re.I)
+# 12-23 稼ぎ手：過去のブロックを指定しても、断らずに黙って「今」の状態で答える提供元。HyperEVM の公式ノードは、0x3294c49 を指定した
+# getBlockNumber() に今の 0x3414d7b を返した。過去の再現・「何ブロック前から清算できたか」が、エラーにならずに間違う（割れていない、に化ける）。
+# 最新から LATEST_ONLY_AGE ブロックより前の状態の読みは回さない。ほかに読める提供元が無ければ、間違った答えではなく断りを返す
+LATEST_ONLY = ("rpc.hyperliquid.xyz",)
+LATEST_ONLY_AGE = 3
+STATE_READS = {"eth_call": 1, "eth_estimateGas": 1, "eth_getBalance": 1, "eth_getCode": 1, "eth_getTransactionCount": 1, "eth_getStorageAt": 2}
 # 12-23 meta（P152）：同じ提供元が必ず断るのに、覚えずに送り続けていた 3 つ（relay_stats 12-23 05:45 版、約 80 分）。
 #  - 「pruned history unavailable: requested N, earliest available M」：pub_base_8（Base の公開ノードで一番使う）の 9,016 回中 1,019 回 → 上の「古いログ」として覚える
 #  - 「More than 3000 archived blocks queried in one day」（-32005）：hyperevm_pub0。古いログの 1 日の枠切れを混雑と読み、本番も使う提供元ごと
@@ -418,6 +424,27 @@ class Router:
             age = None
         return age, not params[0].get("address") and "blockHash" not in params[0]
 
+    def _latest_only(self, chain, method, params) -> set:
+        """過去の状態の読みのとき、今の状態で答えてしまう提供元の名前（LATEST_ONLY）。最新の読みでは空。"""
+        i = STATE_READS.get(method)
+        if i is None or len(params) <= i:
+            return set()
+        tag = params[i]
+        if isinstance(tag, dict):
+            tag = tag.get("blockNumber") or "0x0"          # blockHash の指定は、番号が分からないので過去とみなす
+        if not (isinstance(tag, str) and tag.startswith("0x")):
+            return set()                                   # latest・pending など
+        qs = [q for q in self.on_chain(chain) if any(h in q.url for h in LATEST_ONLY)]
+        if not qs:
+            return set()
+        heads = [q.heads[chain] for q in self.on_chain(chain) if q.heads.get(chain) is not None]
+        try:
+            if heads and max(heads) - int(tag, 16) <= LATEST_ONLY_AGE:
+                return set()
+        except ValueError:
+            return set()
+        return {q.name for q in qs}
+
     def _known_refusers(self, chain, age, no_addr) -> set:
         """この形の eth_getLogs を 1 時間以内に断った提供元の名前。"""
         now, out = self.clock(), set()
@@ -492,6 +519,8 @@ class Router:
             refusers = self._known_refusers(chain, age, no_addr) - tried if method == "eth_getLogs" else set()
             self.refusal_skips += len(refusers)
         tried |= refusers
+        with self.lock:
+            tried |= self._latest_only(chain, method, params)
         empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
         while True:
             with self.lock:

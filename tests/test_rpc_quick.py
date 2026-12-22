@@ -74,3 +74,16 @@ def test_wide_logs_first_then_split():
     got = []
     r = q.get_logs_wide(lambda m, a: got.append(1) or {"result": []}, p(12_000), urls, q.Budget(60, 50), post, lambda s: None)
     assert len(got) == 3 and r["chunks"] == 3                                  # 刻んで読み切れる広さなら今までどおり
+
+
+def test_past_state_is_not_asked_to_a_node_that_answers_with_now():
+    """12-23：rpc.hyperliquid.xyz は、過去のブロックを指定しても黙って今の状態で答えた（清算の再現 40 回が全部「割れていない」に化けた）。"""
+    now, old = "https://rpc.hyperliquid.xyz/evm", "https://b/"
+    a = {now: {"result": "0xaa"}, old: {"result": "0xbb"}}
+    c = {"to": "0x" + "11" * 20, "data": "0x"}
+    for past in ("0x3294c49", {"blockHash": "0x" + "22" * 32}):
+        assert _rpc(a)("eth_call", [c, past])["node"] == "b"
+    assert _rpc(a)("eth_getStorageAt", ["0x" + "11" * 20, "0x0", "0x1"])["node"] == "b"
+    for params in ([c, "latest"], [c]):                       # 今の状態なら今までどおり
+        assert _rpc(a)("eth_call", params)["node"] == "rpc.hyperliquid.xyz"
+    assert _rpc({now: {"result": "0xaa"}})("eth_call", [c, "0x1"]) == {"error": "no_node"}   # 読めるノードが無ければ、間違った答えではなくエラー

@@ -26,6 +26,9 @@ from rpc_requests import LOG_CHUNK, READ_METHODS, Budget, get_logs_split, tx_flo
 
 ROOT = Path(__file__).resolve().parents[1]
 MAX_CALLS, DEADLINE_SEC, GAP_SEC, TIMEOUT = 60, 50, 0.25, 8
+# 過去のブロックを指定しても、黙って今の状態で答えるノード（12-23：0x3294c49 を指定した getBlockNumber() に今の 0x3414d7b を返した）。過去の再現には使わない
+LATEST_ONLY = ("rpc.hyperliquid.xyz",)
+STATE_AT = {"eth_call": 1, "eth_estimateGas": 1, "eth_getBalance": 1, "eth_getCode": 1, "eth_getTransactionCount": 1, "eth_getStorageAt": 2}
 PUBLICNODE = {"ethereum": "ethereum-rpc", "base": "base-rpc", "arbitrum": "arbitrum-one-rpc", "optimism": "optimism-rpc", "polygon": "polygon-bor-rpc",
               "bsc": "bsc-rpc", "avalanche": "avalanche-c-chain-rpc", "gnosis": "gnosis-rpc", "scroll": "scroll-rpc", "sonic": "sonic-rpc"}
 
@@ -65,7 +68,9 @@ def make_rpc(urls, budget, post=_post, sleep=time.sleep):
         if method not in READ_METHODS:
             return {"error": f"method_not_allowed:{method}"}
         last, empty = {"error": "no_node"}, None
-        for u in sorted(urls, key=lambda x: bad.get(x, 0)):
+        at = STATE_AT.get(method)
+        past = at is not None and len(params) > at and not (isinstance(params[at], str) and not params[at].startswith("0x"))
+        for u in sorted((x for x in urls if not (past and x.split("/")[2] in LATEST_ONLY)), key=lambda x: bad.get(x, 0)):
             if not budget.take():
                 return empty or {"error": "budget_exhausted"}
             sleep(GAP_SEC)
