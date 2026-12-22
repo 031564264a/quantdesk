@@ -12,6 +12,7 @@
   - 入口のスイッチ /etc/quantdesk/AUTO_RELEASE（オーナー）が無ければ何もしない。limits.yaml・入金・KILL はオーナーのまま。
 失っても上限は limits.yaml の範囲（合計 10 ドル）。契約は資金を持たない形（フラッシュローン、利益はその取引の中で owner へ）を関門で求める。
 """
+import copy
 import json
 import os
 import re
@@ -101,6 +102,55 @@ def jload(p, default):
 def jsave(p, d):
     Path(p).parent.mkdir(parents=True, exist_ok=True)
     Path(p).write_text(json.dumps(d, indent=1, ensure_ascii=False))
+
+
+def jload_strict(p):
+    """お金に関わる控え（帳簿・契約の一覧）の読み取り。無ければ {}。あるのに読めなければ例外（空とみなすと 1 日の損失の数えが 0 に戻る）。12-22 meta P132"""
+    p = Path(p)
+    for i in range(5):
+        if not p.exists():
+            return {}
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(d, dict):
+                return d
+        except (OSError, ValueError):
+            pass
+        time.sleep(0.05 * (i + 1))
+    raise RuntimeError(f"{p.name} が読めない。何も送らない")
+
+
+def jsave_atomic(p, d):
+    """別のファイルに書いてから入れ替える（読む側に書きかけを見せない）。"""
+    p = Path(p)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    tmp = p.with_name(f".{p.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(d, indent=1, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, p)
+
+
+def save_ledger(led, before):
+    """読んだ時（before）からの増分だけを、今の帳簿に足して書く。deploy と execute は別のプログラムなので、相手の分を消さない。変わらなければ書かない。"""
+    if led == before:
+        return
+    cur = jload_strict(LEDGER)
+    for k, v in led.items():
+        old = before.get(k)
+        if v == old:
+            continue
+        if k == "_sent_hashes":
+            have = cur.setdefault(k, [])
+            have += [h for h in v if h not in have]
+            del have[:-500]
+        elif k == "_last_send":
+            c = cur.setdefault(k, {})
+            for u, t in v.items():
+                c[u] = max(t, c.get(u, 0))
+        else:
+            c, o = cur.setdefault(k, {}), old or {}
+            for x, n in v.items():
+                c[x] = round(c.get(x, 0) + n - o.get(x, 0), 6)
+    jsave_atomic(LEDGER, cur)
 
 
 INTENTS_DIR = ROOT / "runner" / "intents"   # 12-20：本番の単位が回の直後に書く依頼（runner.write_intents）
@@ -331,7 +381,7 @@ def fees(chain, limits):
 
 
 def ledger():
-    d = jload(LEDGER, {})
+    d = jload_strict(LEDGER)
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return d, d.setdefault(day, {"loss_usd": 0.0, "sent": 0, "deploys": 0})
 
@@ -364,8 +414,9 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
     if not key:
         return finish(report)
     limits = load_limits()
-    reg = jload(REG, {})
+    reg = jload_strict(REG)
     led, today = ledger()
+    before, reg0 = copy.deepcopy(led), copy.deepcopy(reg)
     b = board()
     signer = None
     for d in sorted((ROOT / "bots").glob("*/live/live.yaml")):
@@ -410,8 +461,9 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                 report["units"].setdefault(unit, {})[chain] = f"deployed {rec['contractAddress']}"
             except Exception as e:  # noqa: BLE001
                 report["units"].setdefault(unit, {})[chain] = f"error {str(e)[:160]}"
-    jsave(REG, reg)
-    jsave(LEDGER, led)
+    if reg != reg0:
+        jsave_atomic(REG, reg)
+    save_ledger(led, before)
     return finish(report)
 
 
@@ -588,8 +640,9 @@ def execute(signer_cls=KmsSigner, now=None):
     if not key:
         return finish(report, OUT.with_name("ai_live_exec.json"), quiet=not report["sent"])
     limits = load_limits()
-    reg = jload(REG, {})
+    reg = jload_strict(REG)
     led, today = ledger()
+    before = copy.deepcopy(led)
     state = led.setdefault("_last_send", {})
     seen = led.setdefault("_sent_hashes", [])           # 同じ依頼を 2 度送らない
     b = board()
@@ -672,7 +725,7 @@ def execute(signer_cls=KmsSigner, now=None):
                                        "intent_head": (v.get("intent_heads") or {}).get(chain)})
             except Exception as e:  # noqa: BLE001
                 report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"
-    jsave(LEDGER, led)
+    save_ledger(led, before)
     if report["sent"]:
         # 12-20 00:20：送った取引の記録が次の回（1 分後）に上書きされて消え、「どの単位がどの取引で稼いだか」を後から追えなかった。
         # 送信の履歴を別のファイルに足していく（新しい 300 件）。利益は送る直前の試算（estimate）で、受領書からの実測ではないと明記する

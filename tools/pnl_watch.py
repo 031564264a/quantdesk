@@ -23,12 +23,38 @@ def load(p, default):
         return default
 
 
+def read_book(p):
+    """帳簿。無ければ {}、あるのに読めなければ None（書きかけを読むと空に見え、損益が 0 に戻っていた。12-22 21:45、P132）。"""
+    p = Path(p)
+    for i in range(5):
+        if not p.exists():
+            return {}
+        d = load(p, None)
+        if isinstance(d, dict):
+            return d
+        time.sleep(0.05 * (i + 1))
+    return None
+
+
 def books():
     out = {}
     for p in sorted((R / "live" / "bots").glob("*/ledger.json")):
-        out[p.parent.name] = load(p, {})
-    out["ai_live"] = load(R / "live" / "ai_ledger.json", {})
+        out[p.parent.name] = read_book(p)
+    out["ai_live"] = read_book(R / "live" / "ai_ledger.json")
     return out
+
+
+def cancel_blips(events, ev):
+    """同じ bot の直前の出来事をちょうど打ち消す増減（読みそこねで 0 に戻り、次の回に元へ戻った）は、両方とも消す。"""
+    events, keep = list(events), []
+    keys = ("profit_usd", "loss_usd", "sent", "deploys")
+    for e in ev:
+        i = next((i for i in range(len(events) - 1, -1, -1) if events[i].get("bot") == e["bot"]), None)
+        if i is not None and (events[i].get("sent") or 0) < 0 and all(abs((events[i].get(k) or 0) + e[k]) < 1e-6 for k in keys):
+            events.pop(i)
+        else:
+            keep.append(e)
+    return events, keep
 
 
 def totals(book):
@@ -60,15 +86,20 @@ def diff(prev, cur, now):
 def main(now=None):
     now = now or time.time()
     old = load(OUT, {})
-    cur = {b: totals(v) for b, v in books().items()}
+    prev = old.get("totals") or {}
+    raw = books()
+    unreadable = [b for b, v in raw.items() if v is None]     # 読めない帳簿は前回の値のまま（0 にしない）
+    cur = {b: totals(v) if v is not None else prev.get(b) or totals({}) for b, v in raw.items()}
     ev = diff(old.get("totals") or {}, cur, now) if old.get("totals") is not None else []
+    past, ev = cancel_blips(old.get("events") or [], ev)
     rep = {
         "updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)),
         "t": now,
         "totals": cur,
         "sum": {k: round(sum(v.get(k) or 0 for v in cur.values()), 6) for k in ("profit_usd", "loss_usd", "sent", "deploys", "unsold_cost_usd", "net_cash_usd")},
-        "events": ((old.get("events") or []) + ev)[-KEEP:],
+        "events": (past + ev)[-KEEP:],
         "new_events": ev,
+        "unreadable": unreadable,
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(rep, ensure_ascii=False, indent=1))

@@ -44,7 +44,8 @@ def snapshot(st):
 
 def diff(cur, prev):
     """前回からの増分。中継が再起動して数字が戻っていれば、今の値をそのまま使う。"""
-    if not prev or sum(cur["n"].values()) < sum((prev.get("n") or {}).values()):
+    # 12-22 meta P133：合計だけで見ると、再起動の後すぐに前より多く呼ばれた回を見逃し、待ちが −18,610 と出た。どれか 1 つでも減っていれば再起動
+    if not prev or any(cur[k].get(x, 0) < v for k in ("n", "calls", "waits", "denied") for x, v in (prev.get(k) or {}).items()):
         prev = {}
     out = {k: {x: v - (prev.get(k) or {}).get(x, 0) for x, v in cur[k].items()} for k in ("calls", "waits", "denied", "slow", "n")}
     out["nodes"] = {x: [v[i] - (prev.get("nodes") or {}).get(x, [0, 0])[i] for i in (0, 1)] for x, v in cur["nodes"].items()}
