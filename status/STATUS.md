@@ -1,4 +1,4 @@
-# STATUS（12-23 08:37 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 08:40 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,7 +9,7 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 7291・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 7291・試算プラス 0・送信 1・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 39251・試算プラス 0・送信 0・着地 0
 
@@ -23,7 +23,7 @@
 - aave_polygon：点数 37.007・24h 28 件・純益 1523.82 ドル・清算者 7・遅い割合 0.07
 - aave_auto_celo_0x970b12：点数 28.492・24h 4 件・純益 854.76 ドル・清算者 3・遅い割合 0.0
 - morpho_ethereum：点数 2.962・24h 16 件・純益 423.37 ドル・清算者 12・遅い割合 0.75
-- aave_ethereum：点数 1.454・24h 5 件・純益 8.31 ドル・清算者 4・遅い割合 0.6
+- aave_ethereum：点数 1.934・24h 6 件・純益 16.12 ドル・清算者 5・遅い割合 0.5
 
 ## 機会カード（cards.json）
 - blocked 4, covered 7, needs_template 23, ready 6
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P161 サーバーの CPU が足りない。07:31→07:46 の 15 分で、CPU 2 つの時間のうち空きは 4.1%、AWS に取り上げられた（open（次の回に P1）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 55 / notes の全ページ 10931
+- 渡したページ 55 / notes の全ページ 10932
