@@ -1,0 +1,24 @@
+name: fb_liq_morpho_major_arb
+author: builder/opus-5.6
+type: liquidation            # Morpho（Arbitrum）。コールバックの中で担保をプールで売って返す 1 取引
+template: none
+chain: arbitrum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日に固まる, counterpart: 借り手, competition: 割れてから 0〜4 ブロック（約 0〜1.2 秒）で取られる・少なくとも 9 者, capital: なし}
+earner_evidence: >
+  0x164c9cc29e03dd14bcbf4c50bcf454a53eaba64594010a99fbd294c86a17d272（返済 67,921 USDT0）、0x8fc353f554bcb7dff28dc55cbc352972a43622413c003c95409447391807970b（返済 42,977 USDC）、
+  0xb398107972189a6b71013941532dde6620903956efe1ce5f18e91abebb92620b（返済 40,790 USDC）。2026-12-22 に公開 RPC の受領書で読んだ。
+simulates: >
+  MorphoLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は借入の通貨（USDC・USDT0・WETH）の増分。
+unverified: >
+  勝てるか（同じブロックに相手が送ってくる）。中継の paper レーンで Arbitrum の state override と API が通るか。
+expectation:
+  expected: "静かな日は機会 0（異常ではない）。60 日の清算は値下がりの数日に固まる"
+  good_signs: ["値下がりの日に candidates が出て sim_ok になる", "watching が 1 以上（API が読めている）"]
+  bad_signs: ["lost_race だけが増える", "sim_revert_swap が続く（換金の道の誤り）", "api_error が続く"]
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won / lost"]
