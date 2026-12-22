@@ -67,4 +67,6 @@
 
 ## 追記（07:25、earner-pc）：サーバーでは 10 回中 10 回エラー → 中継を直した
 - サーバーの成績（07:13）：runs 10・errors 10、`-32602 too many arguments, want at most 3`。中継が選んだ PulseChain の提供元が、時刻の上書き（eth_call の 4 つ目の引数）を知らない。
-- 中継（rpc_relay.py の REQUEST_SHAPE_ERR）に文面を足し、その要求だけ別の提供元へ回す。この PC の公開ノードでは時刻の上書きが通っているので、通る提供元は少なくとも 1 つある。**中継の設定にあるかは未確認**：次の回に errors が 0 に近づいたかを見る。
+- 中継（rpc_relay.py の REQUEST_SHAPE_ERR）に文面を足し、その要求だけ別の提供元へ回す。続けて別の提供元の `-32700 parse error`（サーバー、07:16）と `state overrides are not served`（公開ノード）も見つかり、同じ扱いにした。
+- 公開ノード 10 個に、時刻を 2000000000 に進めて Multicall3 の時刻を聞いた：**5 個は進めた時刻を返した**（publicnode・valve.city・swiftnodes・pulsechainrpc・yeponpulse）。3 個は断り、2 個は時間切れと 429。
+- **未確認**：中継の PulseChain の 9 個のうち、どれがこの 5 個に当たるか。次の回に errors が 0 に近づいたかを見る。
