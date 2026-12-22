@@ -18,6 +18,11 @@ find $R/.git $R/wiki/.git -maxdepth 1 -name '*.lock' -mmin +10 -delete 2>/dev/nu
 # 12-22：更新が無い 3 分の回は、main を確かめるだけで終わる（約 1 秒）。更新を取り込んだ次の回は、結果を wiki に出すため全部を行う（again）。
 # SLOT=1 は 15 分の回。DefiLlama の調査と中継の点検は、回数を増やさないようこの回だけ行う。
 S=/var/lib/quantdesk; mkdir -p $S; SLOT=1
+# タイマーの中身が変わったら置き直して入れ直す（daemon-reload だけでは、動いているタイマーの次の時刻が変わらないことがある）
+TM=$(md5sum < $R/deploy/qd-sync.timer)
+if [ "$TM" != "$(cat $S/sync_timer_md5 2>/dev/null)" ]; then
+  cp $R/deploy/qd-sync.timer /etc/systemd/system/ && systemctl daemon-reload && systemctl restart qd-sync.timer && echo "$TM" > $S/sync_timer_md5 && echo "restarted qd-sync.timer"
+fi
 if [ -n "$(find $S/sync_slot -mmin -14 2>/dev/null)" ]; then
   SLOT=0
   if [ ! -f $S/sync_again ]; then
