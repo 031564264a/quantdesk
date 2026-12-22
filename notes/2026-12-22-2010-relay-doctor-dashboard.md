@@ -24,3 +24,9 @@
 - 「本番に出す条件」を追加。数字は live/limits.yaml、足りない条件は status/ai_live.json から毎分読む。
 - 損益は取引の利益とガス代だけ（live_now.json の trading）。デプロイ費と morpho_hold_base（sUSDX）は表示しない。帳簿・1 日の上限の計算・pnl.json は変えていない。
 - デプロイと送信が同じ日の分は、記録の無い 1 件のガス代を平均（0.0118 ドル）で補った推定。
+
+## 追記（20:40）：bsc の待ちは、ログだけを断るノードをノードごと休ませていたため
+- 測定（wiki 20:30 版、中継の再起動から約 15 分）：待ち 26,097／呼び出し 140,334＝19%（20:10 の直しの前は約 57 分で 15,655／395,813＝4%）。live:bsc 85%、paper:bsc 94%。
+- 原因：bsc の公開ノード 10 本は eth_getLogs だけを、1 ブロックでも -32005「limit exceeded」で断る（bsc-dataseed 系 6 本で確認。直後の eth_call は 5/5 通る）。中継は混雑とみなしてノードごと休ませ、20:10 の直しで休む時間が倍々になり速さも 4 → 1 回／秒に落ちて、悪化した。
+- 直し：この答えのときは、そのノードの eth_getLogs だけを 1 時間外す（eth_call などは使い続ける）。
+- 次に比べる数字：relay_health の live:bsc・paper:bsc の wait_rate、全体の waits／calls。bsc 以外（base・hyperevm・polygon）の待ちが残るかも見る。

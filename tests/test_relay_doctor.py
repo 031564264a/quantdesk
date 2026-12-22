@@ -71,3 +71,23 @@ def test_failing_provider_is_used_last_then_forgiven():
     assert r.pick("paper", "bsc") is b
     now[0] += 3600
     assert r.pick("paper", "bsc") is a
+
+
+def test_node_that_refuses_only_logs_keeps_serving_other_calls():
+    """12-22：BSC の公開ノードは eth_getLogs だけを「limit exceeded」で断る。ノードごと休ませない。"""
+    from quantdesk.agentdesk.rpc_relay import Provider, Router
+    a = Provider("pub_bsc_0", ["bsc"], "http://a", 4, 10**9, ["live", "paper"])
+    b = Provider("ok", ["bsc"], "http://b", 4, 10**9, ["paper"])
+    r, used = Router([a, b], 0, 0), []
+
+    def send(p, pl):
+        used.append((p.name, pl["method"]))
+        if p is a and pl["method"] == "eth_getLogs":
+            return {"error": {"code": -32005, "message": "limit exceeded"}}, 1.0
+        return {"result": [] if pl["method"] == "eth_getLogs" else "0x1"}, 1.0
+    q = [{"address": "0x1", "fromBlock": "0x1", "toBlock": "0x1"}]
+    for _ in range(2):
+        assert r.call("paper", "bsc", "eth_getLogs", q, send, fresh=True)["result"] == []
+    assert used.count(("pub_bsc_0", "eth_getLogs")) <= 1
+    assert a.cooldown_until == 0 and a.eff_rps() == 4 and a.streak == 0
+    assert r.call("live", "bsc", "eth_call", [{}, "latest"], send, fresh=True)["result"] == "0x1"

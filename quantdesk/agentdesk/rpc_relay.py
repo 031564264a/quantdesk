@@ -418,6 +418,15 @@ class Router:
             err = res.get("error") if isinstance(res, dict) else None
             if err is not None and not isinstance(err, dict):   # 文字列のエラーを返す提供元への備え（07:23 JST の AttributeError: str has no get の候補）
                 err = {"code": None, "message": str(err)}
+            # 12-22：BSC の公開ノード（bsc-dataseed 系）は eth_getLogs だけを、1 ブロックでも -32005「limit exceeded」で断る（eth_call は通る）。
+            # 混雑と取り違えてノードごと休ませ、速さも半分にしていて、bsc は 10 本が同時に止まり待ちが 85〜94% になっていた。そのメソッドだけ外す
+            if err and method == "eth_getLogs" and err.get("code") == -32005 and str(err.get("message", "")).strip().lower() == "limit exceeded":
+                with self.lock:
+                    p.errors["logs_refused"] += 1
+                    note_last_err(p, "logs_refused", err, method, self.clock())
+                    p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC
+                last_plan_err = res
+                continue
             if err and err.get("code") in (429, -32005):
                 self.report_error(p, "rate_limited", err, method)
                 continue
