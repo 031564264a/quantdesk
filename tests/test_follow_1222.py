@@ -290,3 +290,28 @@ def test_quote_falls_back_to_single_when_a_thin_pool_burns_all_gas(fx, monkeypat
     monkeypatch.setattr(bot, "multicall", mc)
     o = (WPOL, 1, 1, "direct:500", b"\x01" * 43)
     assert fx.quote([o, o, o]) == [5, 5, 5]
+
+
+def test_plan_uses_the_weth_route_when_the_direct_pool_is_thin(fx, monkeypatch):
+    """12-23：99489697（借金 17,955 ドル、担保 WPOL・借入 USDC.e）の形。直のプールは大きい額で滑り、WETH を挟む道がいちばん残る。"""
+    usdce, asked = "0x2791bca1f2de4661ed88a30c99a7a9449aa84174", []
+    fx.bonus = {WPOL: 1.1}
+    fx.ch.positions = lambda u: ([(usdce, 17_955 * 10 ** 6, 6, 10 ** 8, 17_955.0)], [(WPOL, 455_000 * 10 ** 18, 18, 5_400_000, 24_596.0)])
+
+    def quote(part):
+        out = []
+        for c, amt, got, name, path in part:
+            asked.append(name)
+            v = amt / 1e6
+            gain = {"direct:500": v * .05 - v * v * 6e-5, "hop:weth:500/500": v * .06 - v * v * 6e-6}.get(name)
+            out.append(int((v + gain) * 1e6) if gain is not None else None)
+        return out
+    monkeypatch.setattr(fx, "quote", quote)
+    best = fx.make_plan(USER)[0]
+    assert best["fee"] == "hop:weth:500/500" and 4_900 < best["amount"] / 1e6 < 5_100 and best["est_usd"] > 140
+    assert {n for n in asked if "weth" in n} == {"hop:weth:500/500", "hop:weth:500/3000"}      # 読む回数を増やしすぎない
+    # 担保か借入が WETH のときは足さない
+    asked.clear()
+    fx.ch.positions = lambda u: ([(bot.WETH_MID["polygon"], 10 ** 18, 18, 1460 * 10 ** 8, 1460.0)], [(WPOL, 40_000 * 10 ** 18, 18, 5_400_000, 2_160.0)])
+    fx.make_plan(USER)
+    assert asked and not [n for n in asked if "weth" in n]

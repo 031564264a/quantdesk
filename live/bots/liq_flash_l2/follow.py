@@ -29,6 +29,9 @@ PREP_SEC, PLAN_SEC, FEED_SEC = 20, 180, 3600
 GAS_SIM = 3_000_000
 TOP_JOBS = 3
 QUOTE_CHUNK = 4
+# 12-23（notes/fb/2026-12-23-0350-follow-weth-route.md）：WETH を挟む道も見積もる。勝者の 24 件のうち大口 3 件で、いちばん良い道の見積もりが
+# 合計 187 → 396 ドルになった。読む回数を増やしすぎないよう、良かった手数料の組だけ
+WETH_FEES = ("500/500", "500/3000")
 
 
 def inner_target(tx):
@@ -111,7 +114,8 @@ class Follow(threading.Thread):
                 continue
             for amt in amounts(d_bal, d_usd, total):
                 got = min(int(amt * d_px * self.bonus.get(c, 1.05) / c_px * 10 ** c_dec / 10 ** d_dec), c_bal)
-                for name, path in a.routes(c, d, ch.c, self.n):
+                weth = [r for r in a.weth_routes(c, d, self.n) if r[0].rsplit(":", 1)[-1] in WETH_FEES]
+                for name, path in a.routes(c, d, ch.c, self.n) + weth:
                     opts.append((c, amt, got, name, path))
         if not opts:
             return []
