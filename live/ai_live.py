@@ -375,7 +375,7 @@ def wait_receipt(chain, h, tries=60):
 # （前は無いチェーンを全部 ETH とみなしていた。BTC がガス代のチェーンだと費用を 1/30 に見誤る）
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
-             "berachain": "berachain-bera", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
+             "berachain": "berachain-bera", "flr": "flare-networks", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
              "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
@@ -567,7 +567,7 @@ def selector_of(abi_or_src, entry):
 # - 試しに動かせない・数えられない・知らないチェーンなら送らない（確かめられないときは送らない側に倒す）。
 NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 の traceTransfers が native の移動に使う番地
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos"}
+LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
     "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
                  "0xdac17f958d2ee523a2206206994597c13d831ec7": "usd", "0x6b175474e89094c44da98b954eedeac495271d0f": "usd"},
@@ -612,6 +612,9 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # HONEY（0xfcbd14dc…、symbol は "BUSD"）と USD₮0（0x779ded0c…）は決まりの一覧に無いので入れない
     "berachain": {"0x6969696969696969696969696969696969696969": "price", "0x2f6f07cdcf3588944bf4c42ac74ff24bf56e7590": "price",
                   "0x549943e04f40284185054145c6e4e9568c1d3241": "usd"},
+    # 12-23（稼ぎ手）：flr（Flare）＝WFLR（ラップした native、18 桁）・USDC.e（橋の USDC、6 桁）。symbol()・decimals() を公開 RPC で読んだ。
+    # USDT0（0xe7cd86e1…）は決まりの一覧に無いので入れない（fb_liq_morpho_flr は利益を同じ取引で WFLR に替える）
+    "flr": {"0x1d80c49bbbcd1c0911346656b529df9e5c2f783d": "price", "0xfbda5f676cb37624f28265a144a48b0d6e87d3b6": "usd"},
 }
 
 

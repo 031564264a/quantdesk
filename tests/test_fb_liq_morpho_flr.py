@@ -53,7 +53,9 @@ def test_gate_and_manifest():
     assert cfg["guarantor"] == "atomic_revert" and cfg["chains"] == [u.CHAIN] and cfg["args_" + u.CHAIN] == [u.MORPHO]     # - の入ったチェーン名の引数が読める
     # 関門の許可表に enosysdexV3SwapCallback が無い間は、この 1 件だけで断られる（足すかは判定役が決める）
     assert set(ai_live.static_check(SOL, cfg["entry"])) <= {"enosysdexV3SwapCallback を owner 以外が呼べる"} and ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_RUN.hex()
-    assert u.CHAIN not in ai_live.CASH                       # USDT0 を「換金できるお金」に入れるかはオーナー・判定役が決める。それまでは送られない
+    # 12-23：利益は WFLR（換金の表にある）で受け取る。USDT0 は表に入れない
+    assert u.EXIT[2] == u.WFLR and ai_live.CASH[u.CHAIN][u.WFLR] == "price" and u.USDT0 not in ai_live.CASH[u.CHAIN]
+    assert ai_live.NATIVE_CG[u.CHAIN] == "flare-networks" and ai_live.LLAMA_CHAIN[u.CHAIN] == "flare"
     assert '"' + UNIT + '"' not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 自分では載せない
     assert all(len(m) == 66 for m in u.SEEDS) and sum(map(len, u.SEEDS.values())) == 235
 
@@ -194,14 +196,14 @@ def world(anvil, monkeypatch):
     p4 = e.deploy("MockPool", T6, [wf, us, 4, 10 ** 15, 10 ** 26, 2])                      # 1 WFLR = 0.004 USDT0
     e.tx(p4, "setSqrt(uint160)", ["uint160"], [int((0.004 / 1e12) ** 0.5 * 2 ** 96)])
     e.tx(ora, "set(uint256)", ["uint256"], [75 * 10 ** 34])
-    for tok, who, amt in ((us, p1, 1_000_000 * 10 ** 6), (us, p2, 500_000 * 10 ** 6), (us, p4, 200_000 * 10 ** 6), (wf, p3, 10 ** 26), (fx, morpho, 10 ** 15)):
+    for tok, who, amt in ((us, p1, 1_000_000 * 10 ** 6), (us, p2, 500_000 * 10 ** 6), (us, p4, 200_000 * 10 ** 6), (wf, p3, 10 ** 26), (wf, p4, 10 ** 26), (fx, morpho, 10 ** 15)):
         e.tx(tok, "mint(address,uint256)", ["address", "uint256"], [who, amt])
     mp = (us, fx, ora, irm, 77 * 10 ** 16)
     e.tx(morpho, "create((address,address,address,address,uint256))", [u.MP], [mp])
     from Crypto.Hash import keccak
     mid = "0x" + keccak.new(digest_bits=256, data=encode([u.MP], [mp])).hexdigest()
     paths = {fx: (((p1, us),), ((p2, us),), ((p3, wf), (p4, us)))}
-    for k, x in {"RELAY": e.url, "MORPHO": morpho, "USDT0": us, "WFLR": wf, "FXRP": fx, "DECIMALS": {us: 6}, "PATHS": paths, "PRICE_POOL": p4, "MULTICALL3": e.deploy("Multicall"),
+    for k, x in {"RELAY": e.url, "MORPHO": morpho, "USDT0": us, "WFLR": wf, "FXRP": fx, "DECIMALS": {us: 6}, "PATHS": paths, "PRICE_POOL": p4, "EXIT": (p4, 0, wf), "MULTICALL3": e.deploy("Multicall"),
                  "SEEDS": {mid: (USER,)}, "SEEDED_TO": 0, "NEAR_SEC": 0}.items():
         monkeypatch.setattr(u, k, x)
     real = u.rpc
@@ -215,10 +217,12 @@ def world(anvil, monkeypatch):
 
 def real_send(m, r):
     e, c = m["e"], r["candidates"][0]
-    data, before = bytes.fromhex(r["intents"][0]["data"][2:]), e.bal(m["us"], e.admin)
+    data, before, usdt0 = bytes.fromhex(r["intents"][0]["data"][2:]), e.bal(m["wf"], e.admin), e.bal(m["us"], e.admin)
     assert e.send(m["bot"], data, frm=e.other)["status"] == "0x0"                       # owner 以外は呼べない
     assert e.send(m["bot"], data)["status"] == "0x1"
-    assert e.bal(m["us"], e.admin) - before == c["profit"] > 0                          # 試算と同じ額が owner に届く
+    assert e.bal(m["wf"], e.admin) - before == c["profit"] > 0                          # 試算と同じ額の WFLR が owner に届く
+    assert e.bal(m["us"], e.admin) == usdt0                                             # USDT0 は 1 つも残らない（閉じ込めの確認を通る）
+    assert c["net_usd"] == pytest.approx(c["profit"] / 1e18 * 0.004 - c["gas_usd"], rel=1e-3)
     assert all(e.bal(m[t], m["bot"]) == 0 for t in ("us", "fx", "wf"))                  # 契約に何も残らない
 
 
@@ -241,7 +245,7 @@ def test_small_debt_full_repay_split_and_real_send(world):
     lif = 1 / (1 - 0.3 * 0.23)
     assert c["result"] == "sim_ok" and c["part"] == "full" and sum(c["bps"]) == 10000 and len(c["bps"]) == 3, r       # 4 種類のうち 3 種類の払いの名前を通る
     ideal = 10_000 * lif * 0.75 / 0.73 - 10_000
-    assert ideal * 0.85 < c["profit"] / 1e6 < ideal and r["positive"] == 1 and u.step(st)["positive"] == 0
+    assert ideal * 0.85 < c["profit_usdt0"] < ideal and ideal * 0.84 < c["profit"] / 1e18 * 0.004 < ideal and r["positive"] == 1 and u.step(st)["positive"] == 0
     real_send(m, r)
     _rpc(m["e"].url, "anvil_mine", [hex(5)])
     st["scan_t"] = 0
@@ -262,7 +266,7 @@ def test_large_debt_repays_only_what_the_pools_can_take(world):
     pos = {"mp": m["mp"], "user": USER}
     assert u.simulate_many(pos, rows) == [u.simulate(pos, *x) for x in rows]            # まとめて試した値は、1 本ずつ試した値と同じ（互いに影響しない）
     one = u.simulate({"mp": m["mp"], "user": USER}, 0, 2_000_000 * 10 ** 12 // int(c["part"][2:]), u.legs_of([1], [u.PATHS[m["fx"]][0]]))
-    assert isinstance(one, str) or one < c["profit"]                                 # 1 本で売るより残る
+    assert isinstance(one, str) or one < c["profit_usdt0"] * 1e6                                 # 1 本で売るより残る
     real_send(m, r)
 
 
@@ -291,6 +295,10 @@ def test_bad_routes_and_low_profit_revert(world):
            "最後が借入の通貨でない": ([(10000, [(m["pools"][2], 0, m["wf"])])], 1), "担保と違う種類の番号": ([(10000, [(m["pools"][0], 9, m["us"])])], 1)}
     for why, (legs, low) in bad.items():
         assert e.send(m["bot"], u.liq_data(p, 0, sh, legs, low))["status"] == "0x0", why
+    for why, hop in {"利益の出口が知らないプール": (m["pools"][0], 0, m["wf"]), "出口が同じ通貨": (m["pools"][3], 0, m["us"])}.items():
+        assert e.send(m["bot"], u.liq_data(p, 0, sh, ok, 1, hop))["status"] == "0x0", why
+    got = u.simulate(p, 0, sh, ok, u.EXIT)
+    assert e.send(m["bot"], u.liq_data(p, 0, sh, ok, got + 1, u.EXIT))["status"] == "0x0"      # 最低利益は、替えたあとの WFLR で数える
     assert e.bal(m["us"], e.admin) == before
     assert e.send(m["bot"], u.liq_data(p, 0, sh, ok, 1))["status"] == "0x1"
 
@@ -302,3 +310,9 @@ def test_callbacks_cannot_be_called_by_others(world):
     a = e.deploy("Attacker")
     assert decode(["bool"] * 5, e.view(a, "hit(address)", ["address"], [m["bot"]])) == (False,) * 5
     assert e.send(a, u.sel("hit(address)") + encode(["address"], [m["bot"]]))["status"] == "0x1" and e.bal(m["us"], m["bot"]) == 10 ** 9
+
+
+def test_gas_limits_cover_the_measured_liquidation():
+    """12-23：本物の再現（ブロック 75020275 の 1 つ前）で 959 万ガス要った。600 万の上限では、最後の確かめが必ず落ちていた。"""
+    assert u.SIM_GAS > 9_621_093 and u.SEND_GAS >= 2 * 9_621_093 and u.GAS_FALLBACK > 9_621_093
+    assert u.SIM_BATCH * u.SIM_GAS + 1_000_000 <= 50_000_000            # 多くのノードの eth_call の上限

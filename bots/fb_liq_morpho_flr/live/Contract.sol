@@ -98,13 +98,15 @@ contract MorphoSplitLiquidator {
 
     /// 清算を 1 回。seizedAssets か repaidShares のどちらか一方だけを 0 でなくする（Morpho の決まり）。
     /// legs はどれも担保 → 借入の資産（最後の段の tokenOut は借入の資産）。割合の合計は 10000。最後の 1 本は残りの担保を全部売る。
-    /// 利益（借入の資産の増分）が minProfit 未満ならリバート。利益は owner に送る。
+    /// 利益は借入の資産の増分。exit.pool が 0 でなければ、その利益を同じ取引の中で exit.tokenOut に替える（借入の USDT0 は換金の表に無いので WFLR にする）。
+    /// 利益（替えたあとの通貨で数える）が minProfit 未満ならリバート。利益は owner に送る。
     function liquidate(
         MarketParams calldata mp,
         address borrower,
         uint256 seizedAssets,
         uint256 repaidShares,
         Leg[] calldata legs,
+        Hop calldata exit,
         uint256 minProfit
     ) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
@@ -112,13 +114,29 @@ contract MorphoSplitLiquidator {
         _check(legs, mp.loanToken);
         active = 1;
         uint256 before = IERC20(mp.loanToken).balanceOf(address(this));
-        IMorpho(morpho).liquidate(mp, borrower, seizedAssets, repaidShares, abi.encode(mp.collateralToken, mp.loanToken, legs));
-        uint256 afterBal = IERC20(mp.loanToken).balanceOf(address(this));
-        profit = afterBal > before ? afterBal - before : 0;
-        if (profit < minProfit) revert NotEnoughProfit(profit, minProfit);
+        _run(mp, borrower, seizedAssets, repaidShares, legs);
+        profit = _settle(mp.loanToken, before, exit, minProfit);
         active = 0;
-        if (afterBal > 0) _transfer(mp.loanToken, owner, afterBal);
         emit Liquidated(borrower, mp.loanToken, mp.collateralToken, profit);
+    }
+
+    function _run(MarketParams calldata mp, address borrower, uint256 seizedAssets, uint256 repaidShares, Leg[] calldata legs) private {
+        IMorpho(morpho).liquidate(mp, borrower, seizedAssets, repaidShares, abi.encode(mp.collateralToken, mp.loanToken, legs));
+    }
+
+    /// 利益を数えて owner に送る。exit があれば利益の全部を替える（売り残しがあれば取り消す）。minProfit に届かなければ全体を取り消す。
+    function _settle(address loan, uint256 before, Hop calldata exit, uint256 minProfit) private returns (uint256 profit) {
+        uint256 bal = IERC20(loan).balanceOf(address(this));
+        profit = bal > before ? bal - before : 0;
+        address paid = loan;
+        if (exit.pool != address(0) && profit > 0) {
+            profit = _swap(exit, loan, profit);
+            paid = exit.tokenOut;
+            uint256 left = IERC20(loan).balanceOf(address(this));
+            if (left > before) revert SwapShort(left, before);
+        }
+        if (profit < minProfit) revert NotEnoughProfit(profit, minProfit);
+        if (profit > 0) _transfer(paid, owner, profit);
     }
 
     function _check(Leg[] calldata legs, address loan) private pure {
