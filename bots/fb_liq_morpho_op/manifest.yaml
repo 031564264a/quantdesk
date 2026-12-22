@@ -1,0 +1,25 @@
+name: fb_liq_morpho_op
+author: builder/opus-5.6
+type: liquidation            # Morpho（Optimism）。コールバックの中で担保をプールで売って返す 1 取引
+template: none
+chain: optimism
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日に固まる, counterpart: 借り手, competition: 大きい借り手は 10〜50 秒続けて割れたまま・5 者が分けて取る, capital: なし}
+earner_evidence: >
+  0x500be2fd1023b21ccbb9f1efa8a7425929c3dd1bd712badfe4cc5bc9e878540c（返済 12,802 USDC、+185.60 USDC、ガス 0.0687 ETH）、
+  0xe729e1508c04b4270fbaa6d14b9df0f15a6e48162cbc5eb1b5856c41bb18aa44（返済 8,702 USDC、+0.0373 WETH）、
+  0x63fa9625b08f28f6c35c408c65ee09ff21761162975d9ac8c0e1f1681ffa0c8f（返済 4,900 USDC、+0.0421 WETH）。2026-12-23 に公開 RPC の受領書で読んだ。
+simulates: >
+  MorphoLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。大きさと道は contracts/Prober.sol（試算だけ）で並べて試す。利益は借入の通貨（USDC・USDC.e・USDT・WETH）の増分。
+unverified: >
+  勝てるか。中継の paper レーンで Optimism の state override（2 つのアドレスにコードを置く、ガス 2,000 万）と API が通るか。12-05 以外の日の件数（公開ノードがログを断った。依頼 fb-20261223-0045-op-morpho-liqs の答え待ち）。
+expectation:
+  expected: "静かな日は機会 0（異常ではない）"
+  good_signs: ["値下がりの日に candidates が出て sim_ok になる", "watching が 1 以上（API が読めている）"]
+  bad_signs: ["lost_race だけが増える", "candidates があるのに sim_revert_protocol だけが続く", "api_error が続く"]
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won / lost"]
