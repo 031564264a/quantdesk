@@ -6,7 +6,7 @@
      roundtrip＝同じ取引で同じ通貨が出て、増えて戻る（元手の要らない形の候補）／one_sided＝受け取りだけ（報酬か、ただの受け取りか要確認）／
      inventory＝渡した通貨と受け取った通貨が違う（在庫の売買。利益は評価額の差。まねしない）／spend・none。
      native_paid＝取引に native を付けて払っている（受領書には出ない。12-22：roundtrip・one_sided の上位 9 件のうち、読めた 7 件が全部これ＝普通の買い物）。
-  3. 盲点の契約：この 7 日に清算・harvest・償還が 20 回以上あるのに、どの単位にもアドレスが無いもの。
+  3. 盲点の契約：この 7 日に清算・harvest・償還が 20 回以上あるのに、どの単位にもアドレスが無いもの。notes/ledger・notes/protocols に出てくれば「調べた」とみなし、一覧と 3 枠から外す（数は blind_total に残す）。
   4. 観測そのものの薄い所：流し見の割合が低いチェーン、1 件も拾えていない署名、notes/coverage_axes.md の「最後に確かめた日」が古い軸。
   5. 今回の 3 枠：2・3・4 から 1 つずつ。時刻で順番に回す（同じ上位だけを見続けない）。
 守り：読むだけ。RPC は中継の research の列だけ・1 回 CLASSIFY_PER_RUN 件まで。1 度分けた組は覚えて読み直さない。鍵に触れない。
@@ -25,6 +25,7 @@ from rpc_requests import TRANSFER, Budget, make_rpc  # noqa: E402
 CLASSIFY_PER_RUN = int(os.environ.get("COVERAGE_CLASSIFY", "200"))
 DEADLINE_SEC = 240
 MIN_N, MAX_SENDERS = 5, 8
+PENDING = re.compile(r"保留|答え待ち|値段待ち")
 GAIN_KINDS = ("roundtrip", "one_sided")     # まねできる形の候補
 METHODS = (("清算", r"liq|hold|absorb|dust"), ("償還・価格差", r"redeem|peg|bridged"), ("循環裁定", r"arb|cycle|backrun|xvenue|venue_split"),
            ("報酬（harvest・keeper）", r"keeper|harvest|beefy|aura|convex"), ("競売", r"auction|ajna|clip|comet"))
@@ -160,6 +161,25 @@ def read_axes(path):
     return sorted(rows)
 
 
+def checked_marks(root):
+    """notes/ledger・notes/protocols に出てくるアドレスの先頭 8 桁 → その行とファイル名（小文字）。前に調べた契約を見分けるため（12-23 meta、P149）。
+    「保留」「答え待ち」「値段待ち」の行は、名前が載っただけなので数えない。"""
+    marks = collections.defaultdict(list)
+    for d in ("ledger", "protocols"):
+        for p in sorted((root / "notes" / d).glob("*.md")):
+            for line in [p.stem, *p.read_text(encoding="utf-8", errors="replace").splitlines()]:
+                if not PENDING.search(line):
+                    for a in set(re.findall(r"0x[0-9a-f]{8}", line.lower())):
+                        marks[a].append(p.stem.lower() + " " + line.lower())
+    return marks
+
+
+def is_checked(x, marks):
+    """チェーンの名前が同じ行かファイル名にあるノートに、その契約が出てくるか。「調べた」印で、見ている（単位がある）こととは別。"""
+    name = re.compile(rf"(?<![a-z0-9]){re.escape(x['chain'].lower())}(?![a-z0-9])")
+    return any(name.search(t) for t in marks.get(x["addr"].lower()[:10], []))
+
+
 def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
     units, addrs = active_units(root)
     mix = collections.Counter(method_of(u) for u in units)
@@ -191,22 +211,26 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
         b["seen_n_7d"] += x["n_7d"] if hit else 0
     blind = sorted(({k: x.get(k) for k in ("chain", "sig", "kind", "addr", "n_7d", "actors", "top_share")} for x in top
                     if x["n_7d"] >= 20 and x["addr"].lower() not in addrs), key=lambda x: (x["actors"] or 99, -x["n_7d"]))
+    # 12-23 meta（P149）：前に調べて閉じた契約が何度も「今回の 3 枠」に出て、21 番目より後ろは一度も出なかった。まだ調べていないものだけを全部順に回す
+    marks = checked_marks(root)
+    unchecked = [b for b in blind if not is_checked(b, marks)]
+    known = sum(x["n_7d"] for x in top if x["addr"].lower() in addrs or is_checked(x, marks))
     skim = jload(status / "tx_skim.json", {})
     thin = sorted(({"chain": c["chain"], "coverage": c["coverage"], "txs_24h": c["txs_24h"]} for c in skim.get("by_chain", [])
                    if (c.get("coverage") or 0) < 0.25), key=lambda c: -c["txs_24h"])
     axes = read_axes(root / "notes" / "coverage_axes.md")
     turn = int(now // 3600)
     pick = {"まねできる形の相手": cand[turn % min(len(cand), 10)] if cand else None,
-            "盲点の契約": blind[turn % min(len(blind), 20)] if blind else None,
+            "盲点の契約": unchecked[turn % len(unchecked)] if unchecked else None,
             "見ていない軸": axes[0][1] if axes else None}
     n7, s7 = sum(b["n_7d"] for b in by_sig.values()), sum(b["seen_n_7d"] for b in by_sig.values())
     out = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "active_units": len(units), "unit_methods": dict(mix.most_common()),
            "liq_share": round(mix["清算"] / max(1, len(units)), 3), "groups": len(groups), "groups_by_kind": dict(kinds.most_common()), "classified_now": new,
-           "events_7d": n7, "events_seen_share": round(s7 / max(1, n7), 3), "by_sig": by_sig, "candidates": cand[:60], "blind_contracts": blind[:60],
-           "blind_total": len(blind), "skim_coverage": skim.get("coverage"), "thin_chains": thin[:20],
+           "events_7d": n7, "events_seen_share": round(s7 / max(1, n7), 3), "events_checked_share": round(known / max(1, n7), 3), "by_sig": by_sig, "candidates": cand[:60], "blind_contracts": unchecked[:60],
+           "blind_total": len(blind), "blind_unchecked": len(unchecked), "skim_coverage": skim.get("coverage"), "thin_chains": thin[:20],
            "axes_oldest": [{"last": d, "axis": a} for d, a in axes[:10]], "pick": pick}
     hist = [h for h in jload(data / "coverage_history.json", []) if h["day"] != out["updated"][:10]]
-    hist.append({"day": out["updated"][:10], **{k: out[k] for k in ("active_units", "liq_share", "events_seen_share", "blind_total", "skim_coverage")},
+    hist.append({"day": out["updated"][:10], **{k: out[k] for k in ("active_units", "liq_share", "events_seen_share", "events_checked_share", "blind_total", "blind_unchecked", "skim_coverage")},
                  "methods": len(mix), "roundtrip": kinds["roundtrip"], "unclassified": kinds["まだ"]})
     out["history"] = hist[-30:]
     return out, cache
@@ -214,12 +238,12 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
 
 def to_md(o):
     L = [f"# 見ている範囲（{o['updated']}）", "", f"- 動いている単位 {o['active_units']} 本の手法：" + "、".join(f"{k} {v}" for k, v in o["unit_methods"].items()),
-         f"- 台帳の上位の契約で 7 日に起きた {o['events_7d']} 件のうち、見ている契約の分は {o['events_seen_share']:.0%}。20 回以上あるのに見ていない契約 {o['blind_total']}",
+         f"- 台帳の上位の契約で 7 日に起きた {o['events_7d']} 件のうち、見ている契約の分は {o['events_seen_share']:.0%}。調べて閉じた契約も足すと {o['events_checked_share']:.0%}。20 回以上あるのに見ていない契約 {o['blind_total']}（うち、まだ調べていない {o['blind_unchecked']}）",
          "- 繰り返しの相手の形：" + "、".join(f"{k} {v}" for k, v in o["groups_by_kind"].items()), "", "## 今回の 3 枠",
          *(f"- {k}：{json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else v}" for k, v in o["pick"].items()), "", "## 取引の中で増えている相手",
          "| チェーン | 呼び先 | 関数 | 形 | 回数 | 送り手 | 1 件の中央値（評価額） | 同じ関数のチェーン | 証拠 |", "|---|---|---|---|---|---|---|---|---|"]
     L += [f"| {c['chain']} | {c['to']} | {c['sel']} | {c['kind']} | {c['n']} | {c['senders']} | {c['med_usd']} | {c['same_sel_chains']} | {c['tx']} |" for c in o["candidates"][:25]]
-    L += ["", "## 見ていない契約（取り手の少ない順）", "| チェーン | 種類 | 契約 | 7 日 | 取り手 |", "|---|---|---|---|---|"]
+    L += ["", "## 見ていない契約のうち、まだ調べていないもの（取り手の少ない順。notes/ledger か notes/protocols に、チェーン名と契約のアドレスを書くと外れる）", "| チェーン | 種類 | 契約 | 7 日 | 取り手 |", "|---|---|---|---|---|"]
     L += [f"| {b['chain']} | {b['sig']} | {b['addr']} | {b['n_7d']} | {b['actors']} |" for b in o["blind_contracts"][:25]]
     return "\n".join(L) + "\n"
 

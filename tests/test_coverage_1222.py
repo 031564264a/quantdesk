@@ -85,3 +85,23 @@ def test_native_payment_is_not_a_candidate():
     cache = dict(old)
     c.classify_new(g, cache, rpc_for, 1000, 10)
     assert next(iter(cache.values()))["kind"] == "unread"
+
+
+def test_checked_contracts_leave_the_list_but_stay_in_the_count(tmp_path):
+    """前に調べて閉じた契約は一覧と 3 枠から外し、数（blind_total）には残す。残りは 21 番目より後ろも必ず回ってくる（P149）。"""
+    root, st, data = _setup(tmp_path)
+    addr = lambda i: f"0x{i:08x}" + "c" * 32  # noqa: E731
+    top = [{"chain": "frax", "addr": addr(i), "sig": "harvest", "kind": "harvest", "n_7d": 50, "actors": 1} for i in range(30)]
+    (st / "event_ledger.json").write_text(json.dumps({"top": top}))
+    for d in ("ledger", "protocols", "earners"):
+        (root / "notes" / d).mkdir()
+    (root / "notes/ledger/frax-0x00000000.md").write_text("判定：まねない（同じ人が 0x00000001 も）", encoding="utf-8")
+    (root / "notes/protocols/x.md").write_text(f"base の {addr(2)}", encoding="utf-8")          # 別のチェーンの話
+    (root / "notes/ledger/batch.md").write_text(f"| 保留（受領書の答え待ち） | frax | {addr(4)} |", encoding="utf-8")   # 名前が載っただけ
+    (root / "notes/earners/y.md").write_text(f"frax の {addr(3)}", encoding="utf-8")            # 自動の記録もある所は数えない
+    seen = set()
+    for h in range(28):
+        o, _ = c.build(root, st, data, 1_797_900_000 + h * 3600, lambda ch: lambda m, p: {"error": "x"})
+        seen.add(o["pick"]["盲点の契約"]["addr"])
+    assert o["blind_total"] == 30 and o["blind_unchecked"] == 28 and o["events_seen_share"] == 0 and o["events_checked_share"] == round(2 / 30, 3)
+    assert seen == {addr(i) for i in range(2, 30)}
