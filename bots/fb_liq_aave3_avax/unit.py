@@ -76,6 +76,7 @@ MAX_FACTORIES = 4
 NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無いときの値（0 = 価格なしとして数えない）
 NATIVE_MIN_USD = 0.2         # ネイティブ（AVAX）の価格がこれ以下なら読み違いとして数えない
 L1_FEE_USD = 0.0             # Avalanche（C チェーン）は L1 に載せる分が無い
+HEAVY_SEC = 20            # 古いログのさかのぼりと全員の読み直しは 20 秒に 1 回。ほかの回は割れそうな人だけを見て速く回す（12-23：サーバーで 1 回 16〜26 秒かかっていた）
 LOG_CHUNK = 2000             # 1 回の eth_getLogs の幅（断られたら半分にする）
 BACK_MAX = 8_000_000         # さかのぼる上限（1 ブロック 0.8 秒として約 74 日。v2 は古い借り手が多い）
 
@@ -501,6 +502,15 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+def heavy_due(state):
+    """重い読み取り（さかのぼり・全員の読み直し）をしてよい回か。1 回の step に 1 度だけ呼ぶ。"""
+    now = time.time()
+    state["heavy"] = now - state.get("heavy_t", 0) >= HEAVY_SEC
+    if state["heavy"]:
+        state["heavy_t"] = now
+    return state["heavy"]
+
+
 def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     known = state.setdefault("borrowers", {})
@@ -533,7 +543,7 @@ def scan(state, head, res):
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
-    for _ in range(BACK_CHUNKS):
+    for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
         to = state["back"] - 1
         frm = max(state["back_floor"], to - chunk + 1)
         if to < frm:
@@ -567,7 +577,7 @@ def unhealthy(state, res):
     known, seen = state.setdefault("borrowers", {}), state.setdefault("acct", {})
     for b in [b for b in seen if b not in known]:
         seen.pop(b)
-    n = SWEEP_CHUNKS * MC_CHUNK
+    n = SWEEP_CHUNKS * MC_CHUNK if state.get("heavy", True) else 0
     todo = [b for b in known if b not in seen][:n]              # まだ読んでいない人が先
     if len(todo) < n and seen:
         ks, at = list(seen), state.get("sweep_at", 0) % len(seen)
@@ -583,7 +593,7 @@ def unhealthy(state, res):
     live = {b: v for b, v in seen.items() if v}
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
     res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
-                "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
+                "heavy": state.get("heavy", True), "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
     fresh = set(hot) | set(todo)
     return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
 

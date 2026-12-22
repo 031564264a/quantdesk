@@ -722,3 +722,21 @@ def test_fix_unit_only_touches_the_default():
     assert st["unit"] == E18
     u.fix_unit(st, {u.STABLES[1].lower(): 99_990_000})   # 2 つ目のステーブルでも見分ける
     assert st == {"unit": 10 ** 8, "unit_src": "guess_usd8"}
+
+
+def test_heavy_reads_are_throttled(monkeypatch):
+    """古いログのさかのぼりは HEAVY_SEC に 1 回だけ。間の回は新しいログだけを読む。"""
+    clock, asked = [1000.0], []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "get_logs", lambda *a: (asked.append(a[-2:]), [])[1])
+    st, res = {"markets": {}, "fwd": 50_000, "back": 50_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
+    args = (st, 50_100, 1000.0, res) if u.scan.__code__.co_argcount == 4 else (st, 50_100, res)
+    u.scan(*args)
+    assert len(asked) == 1 + u.BACK_CHUNKS and st["heavy"] is True
+    clock[0] += 1
+    asked.clear()
+    u.scan(st, 50_150, *args[2:])
+    assert len(asked) == 1 and asked[0][0] > 50_000 and st["heavy"] is False
+    clock[0] += u.HEAVY_SEC
+    u.scan(st, 50_200, *args[2:])
+    assert st["heavy"] is True

@@ -76,6 +76,7 @@ DEBT_CHUNKS = 4           # 1 回に進める数（全員を 1 周したら最�
 MIN_DEBT_USD = 20.0       # これより小さい借金は毎回の見張りに入れない
 HOT_CHUNK = 20            # accrueInterest つきの読み取り 1 回の人数
 ACTIVE_SEC = 1800         # 引き出し・借入をしたばかりの借り手を毎回見る時間
+HEAVY_SEC = 20            # 古いログのさかのぼりと全員の読み直しは 20 秒に 1 回。ほかの回は割れそうな人だけを見て速く回す（12-23：サーバーで 1 回 16〜26 秒かかっていた）
 LOG_CHUNK = 2000
 ADDR_PER_CALL = 10        # 公開ノードの上限（アドレスは 1 回 10 個まで）
 FWD_CHUNKS = 5
@@ -432,6 +433,15 @@ def note_history(state, liqs):
                 h[k] = dict(sorted(h[k].items(), key=lambda kv: -kv[1])[:200])
 
 
+def heavy_due(state):
+    """重い読み取り（さかのぼり・全員の読み直し）をしてよい回か。1 回の step に 1 度だけ呼ぶ。"""
+    now = time.time()
+    state["heavy"] = now - state.get("heavy_t", 0) >= HEAVY_SEC
+    if state["heavy"]:
+        state["heavy_t"] = now
+    return state["heavy"]
+
+
 def scan(state, head, now, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     markets = list(state["markets"])
@@ -457,7 +467,7 @@ def scan(state, head, now, res):
         fresh += liqs
         note_history(state, liqs)
         state["fwd"] = to + 1
-    for _ in range(BACK_CHUNKS):
+    for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
         to = state["back"] - 1
         frm = max(state["back_floor"], to - LOG_CHUNK + 1)
         if to < frm:
@@ -560,7 +570,8 @@ def shortfalls(state, now, res):
     """shortfall > 0 の借り手 [(addr, 不足)]（借金の大きい順）。毎回見るのは割れそうな人だけ、全員は SWEEP_SEC ごと。"""
     known = state["borrowers"]
     try:
-        refresh_debts(state)
+        if state.get("heavy", True):
+            refresh_debts(state)
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "debts:" + str(e)[:120])
     debt = state.setdefault("debt", {})
