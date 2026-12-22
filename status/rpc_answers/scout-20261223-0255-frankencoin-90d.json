@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "scout",
  "asked": "Frankencoin・dEURO の期限切れの担保の売り出し（ForcedSale）と、清算の競売（Challenge）、建玉の一覧。値段の読み取りが無く時間だけで値下がりする競売（直近 90 日）",
- "answered_at": "2026-12-23 03:15:17 JST",
+ "answered_at": "2026-12-23 03:22:00 JST",
  "lane": "research",
  "calls": [
   {
@@ -28,7 +28,10 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32603,
+    "message": "block not found for eth_getLogs, requested toBlock 26627500 is not yet available on the node (latestBlock: 26687702, finalizedBlock: 26687619)"
+   },
    "result_so_far": [
     {
      "address": "0xde12b620a8a714476a97efd14e6f7180ca653557",
@@ -63,7 +66,7 @@
      "removed": false
     }
    ],
-   "chunks": 11,
+   "chunks": 12,
    "chunk_blocks": 4000,
    "failed_from_block": "0x1963e0d",
    "max_calls": 30
@@ -90,7 +93,10 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32603,
+    "message": "block not found for eth_getLogs, requested toBlock 26543800 is not yet available on the node (latestBlock: 26687703, finalizedBlock: 26687619)"
+   },
    "result_so_far": [
     {
      "address": "0xde12b620a8a714476a97efd14e6f7180ca653557",
@@ -347,7 +353,7 @@
      "removed": false
     }
    ],
-   "chunks": 18,
+   "chunks": 19,
    "chunk_blocks": 2000,
    "failed_from_block": "0x195058d",
    "max_calls": 30
@@ -374,7 +380,10 @@
      ]
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32603,
+    "message": "block not found for eth_getLogs, requested toBlock 26450700 is not yet available on the node (latestBlock: 26687702, finalizedBlock: 26687619)"
+   },
    "result_so_far": [
     {
      "address": "0xde12b620a8a714476a97efd14e6f7180ca653557",
@@ -518,7 +527,7 @@
      "removed": false
     }
    ],
-   "chunks": 21,
+   "chunks": 22,
    "chunk_blocks": 2000,
    "failed_from_block": "0x1939a45",
    "max_calls": 30
@@ -545,12 +554,15 @@
      ]
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": {
+    "message": "block not found for eth_getLogs, requested toBlock 26288100 is not yet available on the node (latestBlock: 26687703, finalizedBlock: 26687619)",
+    "code": -32603
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x1911d8d",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -574,12 +586,15 @@
      ]
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": {
+    "message": "block not found for eth_getLogs, requested toBlock 26187600 is not yet available on the node (latestBlock: 26687703, finalizedBlock: 26687619)",
+    "code": -32603
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x18f96ed",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -603,14 +618,15 @@
      ]
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+   "error": {
+    "code": -32603,
+    "message": "block not found for eth_getLogs, requested toBlock 26087600 is not yet available on the node (latestBlock: 26687702, finalizedBlock: 26687619)"
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x18e104d",
-   "max_calls": 300
+   "max_calls": 30
   }
- ],
- "relay_down": 6,
- "incomplete": 6
+ ]
 }
