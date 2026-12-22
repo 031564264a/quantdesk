@@ -1,0 +1,25 @@
+name: fb_auction_folio_base
+author: earner/opus-5.6
+type: auction                # 時間で値段が下がる競売（1 取引、利益不足は取り消し）
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 売り物を先に受け取って売り、代金を払う。WETH が最低利益だけ増えなければ取り消し
+labels: {type: 時間で値段が下がる競売, continuity: ABX は 90 日で 6 回・LCAP は 5 回, counterpart: passive, competition: 黒字から 3〜20 秒で取られる, capital: 不要}
+earner_evidence: >
+  Base の 0x99b3724fdb3d1af2490bd72d389126a9b629bb27（0xb25b7f4fee287b5e977496006e7f45db5b100b9c4f27943a4296d493c2126d6a、WETH 0.0496 と ALTT 4,735）、
+  0x35943e19457bf9a4b4d3b6ef9e3d69888de67372（WETH だけを残す形）、0x09beccb2de6517aa10c196e054c8c109a543108f（0xb1d6911f2c97904baecbf6d5afa5fd3ffc55736400723ec9fdce95d3b3bfe097）。
+not_duplicate: Reserve の競売を見る単位は無い（bots・live に getBid・AuctionBid の字が 0 件だった）。
+simulates: >
+  FolioBidder.take（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は WETH の増分。
+unverified: >
+  送信までの時間で勝てるか（まだ 1 回も送っていない）。ODAI は WETH と組の売り場が無く落札しない。TIBBIR は勝者だけが使えた売り場があり、同じ額は取れない。
+expectation:
+  expected: "ふだんは no_opportunity だけ。競売の日に gaps_usd がマイナスからプラスへ動き、sim_positive_step が数回"
+  good_signs: ["seen の block が、勝者の落札の block より小さい（won_race）"]
+  bad_signs: ["競売の間ずっと gaps_usd が空（売り場を見つけられない）", "lost_race ばかり"]
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won_race / lost_race"]

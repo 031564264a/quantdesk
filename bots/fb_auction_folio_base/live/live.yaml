@@ -1,0 +1,10 @@
+# 契約：FolioBidder。Reserve の指数トークン（Folio）の競売を、呼び戻しつきの bid で元手なしに落札する。
+# 売り物が先に届く → WETH に替える → 代金のトークンを必要な量だけ買う → 払う → WETH の増分が最低利益に届かなければ取り消し（失うのはガス代だけ）。利益は WETH で owner へ。
+# 本番に出す前に要ること：live/ai_live.py の静的検査の CALLBACKS に、Folio の bidCallback と Uniswap v4 の unlockCallback が無い
+#   （どちらも相手の決めた名前で変えられない。契約はどちらも呼び出し元を確かめる）。自分の契約のために検査を自分でゆるめないので、判定役が中身を見て足すまでデプロイされない。
+guarantor: atomic_revert
+entry: take
+contract: FolioBidder
+chains: [base]
+# constructor(owner, weth, v4 の PoolManager) の 2 番目以降
+args_base: [0x4200000000000000000000000000000000000006, 0x498581ff718922c3f8e6a244956af099b2652b2b]
