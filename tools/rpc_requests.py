@@ -219,26 +219,31 @@ def _range_max(err):
     return m if m > 0 else None
 
 
-def get_logs_split(rpc, params):
+def get_logs_split(rpc, params, prev=None):
     """eth_getLogs の範囲が LOG_CHUNK より広ければ分けて読み、つなげて返す（chunks に分けた数）。
-    提供元が「範囲が広すぎる（max N）」で断れば、その区切りから N ブロックずつに分け直す（P92）。"""
+    提供元が「範囲が広すぎる（max N）」で断れば、その区切りから N ブロックずつに分け直す（P92）。
+    prev：前の回の途中までの答え（failed_from_block と result_so_far）。あれば、その続きから読む（P145）。"""
     try:
         f = dict(params[0])
         lo, hi = int(f["fromBlock"], 16), int(f["toBlock"], 16)
     except Exception:  # noqa: BLE001  （"latest" など。そのまま 1 回で読む）
         return rpc("eth_getLogs", params)
-    if hi - lo + 1 <= LOG_CHUNK:
+    at = _resume_at(prev, lo, hi)
+    if at is None and hi - lo + 1 <= LOG_CHUNK:
         r = rpc("eth_getLogs", params)
         if "error" not in r or not _range_max(r["error"]):
             return r
     out, n, step, a, max_calls = [], 0, LOG_CHUNK, lo, MAX_LOG_CALLS
+    if at is not None:       # 回数の上限（max_calls）も前の回からの通算で数える
+        out, n, step, a = list(prev["result_so_far"]), int(prev["chunks"]), int(prev["chunk_blocks"]), at
+        max_calls = int(prev.get("max_calls") or MAX_LOG_CALLS)
     while a <= hi:
         if a - lo >= MAX_LOG_CHUNKS * LOG_CHUNK or n >= max_calls:
             return {"result": out, "chunks": n, "chunk_blocks": step, "partial_to_block": hex(a - 1),
                     "note": f"範囲が広すぎるので {n} 回（{a - lo} ブロック）で打ち切った。範囲を分けて別の id で出し直す"}
         b = min(hi, a + step - 1)
         r = rpc("eth_getLogs", [{**f, "fromBlock": hex(a), "toBlock": hex(b)}])
-        n += 1
+        n += r.get("error") != "budget_exhausted"      # 呼ばなかった分は数えない
         if "error" in r:
             m = _range_max(r["error"])
             if m and m < step:
@@ -247,10 +252,29 @@ def get_logs_split(rpc, params):
                     max_calls = MAX_RELAY_SPLIT_CALLS
                 continue
             return {"error": r["error"], "result_so_far": out, "chunks": n, "chunk_blocks": step,
-                    "failed_from_block": hex(a)}
+                    "failed_from_block": hex(a), "max_calls": max_calls}
         out += r.get("result") or []
         a = b + 1
     return {"result": out, "chunks": n, "chunk_blocks": step}
+
+
+def _resume_at(prev, lo, hi):
+    """前の回が途中で切れたログの読み取りなら、続きのブロック。そうでなければ None（最初から読む）。"""
+    try:
+        at = int(prev["failed_from_block"], 16)
+        ok = lo < at <= hi and int(prev["chunk_blocks"]) > 0 and int(prev["chunks"]) > 0 and isinstance(prev["result_so_far"], list)
+    except (KeyError, TypeError, ValueError):
+        return None
+    return at if ok else None
+
+
+def _blocks_read(res):
+    """途中で切れたログの読み取りが、合わせて何ブロック進んだか（件数が減らなくても進んでいることを見分ける）。"""
+    n = 0
+    for c in (res or {}).get("calls") or []:
+        if "failed_from_block" in c:
+            n += int(c["failed_from_block"], 16) - int(c["params"][0]["fromBlock"], 16)
+    return n
 
 
 RELAY_DOWN_MARKS = ("Connection refused", "Connection reset", "RemoteDisconnected", "Errno 111", "Errno 104")
@@ -285,9 +309,11 @@ def answer(req, rpc, prev=None):
         i, c = ic
         m, p = c.get("method", ""), c.get("params", [])
         old = old_calls[i] if i < len(old_calls) else None
-        if old and old.get("method") == m and old.get("params") == p and not _again(old.get("error")):
+        if old and (old.get("method") != m or old.get("params") != p):
+            old = None
+        if old and not _again(old.get("error")):
             return old
-        return {"method": m, "params": p, **(get_logs_split(rpc, p) if m == "eth_getLogs" else rpc(m, p))}
+        return {"method": m, "params": p, **(get_logs_split(rpc, p, old) if m == "eth_getLogs" else rpc(m, p))}
 
     def one_tx(h):
         old = old_txs.get(h)
@@ -337,6 +363,19 @@ def load_requests(root):
     return reqs
 
 
+def in_turn(reqs, done, tried):
+    """答える順番：新しい依頼（小さい順）と、続きのある依頼（最後に読んだのが古い順）を 1 件ずつ交互に。
+    12-23 meta（P145）：続きから読むと大きな依頼は何回もかかる。小さい順だけだと、毎回同じ依頼が時間を使い切り、後ろが始まらない。"""
+    reqs = [r for r in reqs if str(r.get("id", "")) not in done]
+    fresh = [r for r in reqs if str(r.get("id", "")) not in tried]
+    more = sorted((r for r in reqs if str(r.get("id", "")) in tried), key=lambda r: tried[str(r.get("id", ""))])
+    out = []
+    while fresh or more:
+        out += fresh[:1] + more[:1]
+        fresh, more = fresh[1:], more[1:]
+    return out
+
+
 def step(root, post=None, budget=None):
     root = Path(root)
     outdir = root / "data" / "rpc_answers"
@@ -351,7 +390,8 @@ def step(root, post=None, budget=None):
         tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, state_p)
     did = []
-    for req in load_requests(root):
+    tried = state.setdefault("tried", {})      # まだ済んでいない依頼 -> 最後に読んだ時刻
+    for req in in_turn(load_requests(root), state["done"], tried):
         rid = str(req.get("id", ""))
         if rid in state["done"]:
             continue
@@ -366,6 +406,7 @@ def step(root, post=None, budget=None):
                     prev = json.loads((outdir / f"{rid}.json").read_text(encoding="utf-8"))
                 except Exception:  # noqa: BLE001  （無い・壊れている：最初から読む）
                     prev = None
+            tried[rid] = time.time()
             whole = budget.until
             budget.until = min(whole, time.time() + PER_REQUEST_SEC)
             try:
@@ -381,11 +422,13 @@ def step(root, post=None, budget=None):
         unread = res.get("incomplete", 0) + res.get("busy", 0)
         if unread:       # 時間切れ・混雑：済みにせず、次の回に続きから。ほかの依頼へ進む
             before = (prev.get("incomplete", 0) + prev.get("busy", 0)) if prev else None
-            rounds[rid] = rounds.get(rid, 0) + (1 if before is not None and unread >= before else 0)
+            stuck = before is not None and unread >= before and _blocks_read(res) <= _blocks_read(prev)
+            rounds[rid] = rounds.get(rid, 0) + (1 if stuck else 0)
             if rounds[rid] < MAX_ROUNDS:
                 save()
                 continue
         rounds.pop(rid, None)
+        tried.pop(rid, None)
         state["done"][rid] = res.get("answered_at") or jst("%Y-%m-%d %H:%M:%S JST")
         did.append(rid)
         save()         # 1 件ごとに残す（途中で止められても、済んだ分を読み直さない）
