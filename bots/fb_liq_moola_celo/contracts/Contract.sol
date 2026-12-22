@@ -6,10 +6,12 @@ pragma solidity 0.8.24;
 /// まねた相手：Celo の清算人の契約 0xd66b0b8eb56d7cdd7a87adf218bb690e01b2c413（証拠 0x2ce406fd…37cb、残った額 172 USDm）。
 /// 流れ：Aave v3 の Pool から借りる（src 3）→ pool.liquidationCall → 担保をプール直で換金（最大 3 段）→ 返す → 残りを owner へ。
 /// 12-23：担保を 2 本の道に分けて売れるようにした（相手と同じ。相手は CELO の 2 割ほどを WETH 経由で売る）。route2 が空なら今までどおり 1 本。
+/// 12-23：残った USDm は、同じ取引の中で Curve で USDT に替えてから owner へ送る（USDm は送る係の「換金できるお金」の一覧に無い）。98% を割れば全部取り消す。
 /// 1 回の最大損失の保証（guarantor: atomic_revert）：利益不足・換金不足・清算の失敗はどれもリバートし、失うのはガス代だけ。
 
 interface IERC20 {
     function balanceOf(address) external view returns (uint256);
+    function decimals() external view returns (uint8);
 }
 
 interface ILendingPool {
@@ -82,6 +84,9 @@ contract AaveForkLiquidator {
     address private curPool; // slot 5：いま swap を呼んでいる集中流動性プール
     address private curTokenIn; // slot 6：そのプールに払うトークン
     address public aave; // slot 7：別の Aave v3 の Pool（フラッシュローンを借りるだけ。無いチェーンは 0）
+    address public cashPool; // slot 8：利益を換金する Curve 型のプール（0 なら替えない）
+    address public cashFrom; // slot 9：この通貨で残った利益だけを替える（USDm）
+    address public cashTo; // slot 10：替えた先（USDT。どちらも 1 ドルの通貨）
 
     uint160 private constant MIN_SQRT = 4295128740; // TickMath.MIN_SQRT_RATIO + 1
     uint160 private constant MAX_SQRT = 1461446703485210103287273052203988822378723970341; // MAX_SQRT_RATIO - 1
@@ -98,12 +103,24 @@ contract AaveForkLiquidator {
     error TokenCallFailed();
     error NotUpdatedYet();
 
-    constructor(address owner_, address pool_, address morpho_, address vault_, address aave_) {
+    constructor(
+        address owner_,
+        address pool_,
+        address morpho_,
+        address vault_,
+        address aave_,
+        address cashPool_,
+        address cashFrom_,
+        address cashTo_
+    ) {
         owner = owner_;
         pool = pool_;
         morpho = morpho_;
         vault = vault_;
         aave = aave_;
+        cashPool = cashPool_;
+        cashFrom = cashFrom_;
+        cashTo = cashTo_;
     }
 
     /// 清算を 1 回。paths の道は担保の資産 → 借入の資産（同じ資産なら空）。利益（借入の資産の増分）が minProfit 未満ならリバート。
@@ -174,9 +191,18 @@ contract AaveForkLiquidator {
         }
         uint256 afterBal = IERC20(debt).balanceOf(address(this));
         profit = afterBal > before ? afterBal - before : 0;
+        address paid = debt;
+        if (debt == cashFrom && cashPool != address(0) && afterBal > 0) {
+            paid = cashTo;
+            uint256 got = _swap(Hop(cashPool, 5, cashTo), debt, afterBal);
+            uint256 same = got * 10 ** IERC20(debt).decimals() / 10 ** IERC20(cashTo).decimals(); // 桁を借入の資産にそろえる
+            if (same * 100 < afterBal * 98) revert SwapShort(same, afterBal * 98 / 100);
+            profit = profit * same / afterBal; // 替えた後に残る分で数える
+        }
         if (profit < minProfit) revert NotEnoughProfit(profit, minProfit);
         active = 0;
-        if (afterBal > 0) _transfer(debt, owner, afterBal);
+        uint256 left = IERC20(paid).balanceOf(address(this));
+        if (left > 0) _transfer(paid, owner, left);
         emit Liquidated(user, collateral, debt, profit);
     }
 

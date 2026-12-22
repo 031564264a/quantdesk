@@ -45,6 +45,13 @@ def test_gate_and_paper_only():
     assert ai_live.static_check(sol, "liquidateAfterRelay") == []
 
 
+def test_profit_ends_in_money_the_sender_accepts():
+    """残るお金（USDT）が、送る係の換金できるお金の一覧にある。USDm は無い。"""
+    from live import ai_live
+    assert u.CASH_TO in ai_live.CASH["celo"] and u.CASH_FROM == u.USDM and u.USDM not in ai_live.CASH["celo"]
+    assert {u.CASH_FROM, u.CASH_TO} <= set(u.CURVE_POOLS[u.CASH_POOL])
+
+
 def test_celo_priced_oracle():
     base, native = u.base_and_native({u.USDM: int(22.4547 * E18), u.WNATIVE: E18}, E18)     # 12-22 の実際の値
     assert abs(base - 0.044534) < 1e-5 and native == pytest.approx(base)
@@ -237,13 +244,38 @@ def test_bytecode_swaps_through_curve_and_reverts_when_short(monkeypatch):
             assert u.classify_revert(e.value)[1] == "BadRoute"
 
         # 本物の取引として送る：利益は全部 owner へ、貸し手には手数料つきで返り、契約には何も残らない
-        c = tx("0x" + art["bin"] + encode(["address"] * 5, [me, pool, u.ZERO, u.ZERO, pool]).hex())
+        c = tx("0x" + art["bin"] + encode(["address"] * 8, [me, pool, u.ZERO, u.ZERO, pool] + [u.ZERO] * 3).hex())
         bal = lambda t, who: decode(["uint256"], u.call(t, u.S_BALANCE + u.addr_word(who)))[0]  # noqa: E731
         b_me, b_pool = bal(debt, me), bal(debt, pool)
         tx("0x" + u.liq_data(3, coll, debt, me, 100 * E18, one, split, split=(two, 6000)).hex(), c)
         assert bal(debt, me) - b_me == split
         assert bal(debt, pool) - b_pool == 100 * E18 + 100 * E18 * 5 // 10000          # 清算の返済 100 ＋ 借りた分の手数料
         assert [bal(t, c) for t in (coll, debt, mid, mid2)] == [0, 0, 0, 0]
+
+        # ---- 残った利益を USDT（6 桁）に替えて受け取る（12-23）。利益は替えた後の額で数える
+        usdt = new("Token", ("uint8",), (6,))
+        cash, bad_cash = (new("MockCurvePool", ("address", "address", "uint256"), (debt, usdt, fee)) for fee in (10, 300))
+        for t in (cash, bad_cash):
+            do(usdt, "mint(address,uint256)", ["address", "uint256"], [t, 1000 * 10 ** 6])
+        plain = sim((two, 6000))                                    # 替えないときの利益（上の取引でペアの残高が動いた後の値）
+        monkeypatch.setattr(u, "CASH_FROM", debt)
+        monkeypatch.setattr(u, "CASH_TO", usdt)
+        monkeypatch.setattr(u, "CASH_POOL", cash)
+        got6 = plain * 10 ** 6 // E18 * 9990 // 10000               # Curve 0.1%、6 桁に切り捨て
+        after = got6 * 10 ** 12
+        assert sim((two, 6000)) == after and 0 < after < plain
+        with pytest.raises(u.RpcError) as e:                       # 替えた後の額で最低利益に届かなければ取り消し
+            sim((two, 6000), after + 1)
+        assert u.classify_revert(e.value) == ("sim_negative", "NotEnoughProfit")
+        c = tx("0x" + art["bin"] + encode(["address"] * 8, [me, pool, u.ZERO, u.ZERO, pool, cash, debt, usdt]).hex())
+        b_me = bal(debt, me)
+        tx("0x" + u.liq_data(3, coll, debt, me, 100 * E18, one, after, split=(two, 6000)).hex(), c)
+        assert bal(usdt, me) == got6 and bal(debt, me) == b_me      # USDT だけが増え、USDm は増えない
+        assert [bal(t, c) for t in (coll, debt, mid, mid2, usdt)] == [0] * 5
+        monkeypatch.setattr(u, "CASH_POOL", bad_cash)               # 替えると 3% 減るプール：98% を割るので取り消し
+        with pytest.raises(u.RpcError) as e:
+            sim((two, 6000))
+        assert u.classify_revert(e.value) == ("sim_revert_swap", "SwapShort")
     finally:
         p.terminate()
         p.wait()
