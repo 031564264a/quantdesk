@@ -54,7 +54,7 @@ class Chain:
         u = self.u
         d = lambda t: 10 ** (6 if t == u.USDC else 18)      # noqa: E731
         tout = u.other(p, tin)
-        fee = 1 if u.KINDS[p]["k"] == "custodian" else .9995
+        fee = {"custodian": 1, "v2": .997, "v2out": .9985}.get(u.KINDS[p]["k"], .9995)
         return int(amt / d(tin) * self.px[tin] / self.px[tout] * d(tout) * fee * self.cheap.get((p, tin), 1))
 
     def one(self, to, data):
@@ -63,17 +63,14 @@ class Chain:
             a, b = sorted(u.POOLS[to])
             big = 10 ** 12
             return encode(["uint256"] * 3, [int(big / self.px[a] * E18 * self.cheap.get((to, b), 1)), int(big / self.px[b] * E18 * self.cheap.get((to, a), 1)), self.tick])
+        if s == u.S_FEE:
+            return encode(["uint256"], [9985])
         if s == u.S_SLOT0:
             return encode(["uint256"] * 2, [int((1e12 / 2000) ** .5 * 2 ** 96), 0])
         if s == u.S_SLOT04:
             return encode(["uint256"] * 4, [2 ** 96, 0, 0, 0])
         if s == u.S_MAXDEP:
             return encode(["uint256"], [10 ** 14])
-        if s in (u.S_PDEP, u.S_PRED):
-            return encode(["uint256"], [self.out(to, u.USDC if s == u.S_PDEP else u.FRXUSD, decode(["uint256"], data[4:])[0])])
-        if s == u.S_OUT:
-            amt, t = decode(["uint256", "address"], data[4:])
-            return encode(["uint256"], [self.out(to, t.lower(), amt)])
         if s == u.S_DYI:
             i, _, amt = decode(["int128", "int128", "uint256"], data[4:])
             return encode(["uint256"], [self.out(to, u.KINDS[to]["coins"][i], amt)])
@@ -177,6 +174,19 @@ def test_no_gap_and_gas(u, c):
     c.cheap, c.base = {(u.P_FR_WF, u.FRXUSD): 1.02}, 10 ** 13      # ガスが高い → 赤字
     r = u.step({})
     assert r["positive"] == 0 and not r.get("intents")
+
+
+def test_only_the_growing_way_is_read(u, c):
+    """増えない向きは細かく読まない（12-23：両方読むと決めるまで 10 秒かかった）。"""
+    ways = []
+    m, r = u.estimate_mint, u.estimate_redeem
+    u.estimate_mint = lambda *a: ways.append("mint") or m(*a)
+    u.estimate_redeem = lambda *a: ways.append("redeem") or r(*a)
+    u.step({})
+    assert ways == []
+    c.cheap = {(u.P_FR_WF, u.FRXUSD): 1.02}
+    u.step({})
+    assert set(ways) == {"mint"}
 
 
 def test_reverting_sim_is_not_positive(u, c):
