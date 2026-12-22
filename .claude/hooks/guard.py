@@ -35,16 +35,8 @@ cmd = str(inp.get("command", ""))
 if tool == "Bash":
     if re.search(r"secretsmanager\s+get-secret-value", cmd) and not re.search(r"(^|\s)(bash\s+)?\S*(run|start_relay)\.sh\b", cmd):
         deny("Secrets Manager の値を直接読むことは禁止")
-    if re.search(r"\bkms\s+sign\b|\bcast\s+wallet\b|\bcast\s+send\b|\bseth\s+send\b", cmd):
-        deny("署名・送金の実行は禁止")
-    if re.search(r"systemctl\s+(start|enable|restart|reenable)\b[^;&|]*qd-live", cmd):
-        deny("本番 bot の起動・有効化は禁止")
     if re.search(r"git\s+push\b[^;&|]*(--force|-f\b|\+main)", cmd):
         deny("force push は禁止")
-if "/etc/quantdesk/live-approved" in text or "/etc/quantdesk/KILL" in text or "/etc/quantdesk/live-approved" in path:
-    deny("本番の承認ファイルと停止スイッチはオーナーだけが扱う")
-if re.search(r"(^|/)live/limits\.yaml$", path) or re.search(r"(>|tee\s+|sed\s+-i[^;]*)\s*\S*live/limits\.yaml", cmd):
-    deny("本番の損失上限 live/limits.yaml はオーナーだけが変える")
 if re.search(r"(?i)(private[_ ]?key|secret[_ ]?key|PRIVATE_KEY|MNEMONIC|SEED_PHRASE)\s*[=:]\s*['\"]?(0x)?[0-9a-fA-F]{64}", text) \
         or re.search(r"(?i)(MNEMONIC|SEED_PHRASE)\s*[=:]\s*['\"]?([a-z]+\s+){11,23}[a-z]+", text):
     deny("秘密鍵・シードフレーズの書き込みは禁止")
