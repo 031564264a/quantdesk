@@ -7,7 +7,7 @@ tools/coverage.py が「最後に確かめた日」の古い順に、毎回 1 �
 | 清算（貸し借りの市場） | 2026-12-22 | 勝者に残るお金は同じブロックの分がほぼ全部。遅くても取れる分は 1 日 約 9 ドル |
 | 溜まった報酬の分配・harvest の呼び出し報酬 | 2026-12-22 | 85 組を受領書で確かめた：L2 は運営も個人も赤字、Ethereum は 3 者で 1 日 約 1.2 ドル（ledger/batch-20261222-2212-harvest）。harvest は閉じる。残りは harvest と違う名前の分配（distribute・claim の手数料） |
 | 期限切れ・時間で始まる処理の報酬（keeper・利息の更新・エポックの締め） | まだ | 呼ぶだけで報酬が出る関数 |
-| 時間で値段が下がる競売（Ajna・Maker 型・Comet の担保売り・Fraxlend） | 2026-12-22 | Ajna の BucketTake の大半は `attack()` の契約＝脆弱性の悪用で、まねない（earners/2026-12-22-ethereum-ajna-attack-0x6d122ea7）。Comet の担保売りは 7 日で 17 件、読んだ受領書の残りは 0.0024 WETH まで。Maker 型・Fraxlend はまだ |
+| 時間で値段が下がる競売（Ajna・Maker 型・Comet の担保売り・Fraxlend） | 2026-12-22 | Ajna の BucketTake の大半は `attack()` の契約＝脆弱性の悪用で、まねない（earners/2026-12-22-ethereum-ajna-attack-0x6d122ea7）。Comet の担保売りは 7 日で 17 件、読んだ受領書の残りは 0.0024 WETH まで。12-22 22:30 に公開 RPC で 5 チェーン 10 市場の売り物（getCollateralReserves × getPrice）を読むと、売れる条件は全部満たすのに在庫は合わせて 0.01 ドル＝出た瞬間に買われている。Maker 型・Fraxlend はまだ |
 | 発行と償還の値段の差（ステーブル・LST・金庫の持ち分） | 2026-12-22 | BSC の LAI（Liquity v1 型）で、差が約 97 万ブロック放置されていた。fb_redeem_lai_bsc を作った。同じ型を 27 チェーンで探す依頼中（earner-20261222-2210-troves-*）。次は LST と金庫の持ち分 |
 | 元手の要らない循環（同じ取引で同じ通貨が増える） | 2026-12-22 | 上位 501 組のうち 4 組だけ。残りの 9 割超は在庫の売買 |
 | 橋・注文の代行（intent の solver・relayer） | まだ | 元手が要るか、誰でも参加できるか |
