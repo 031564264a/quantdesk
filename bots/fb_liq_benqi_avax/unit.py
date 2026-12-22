@@ -85,6 +85,7 @@ BACK_MAX = 8_000_000      # さかのぼる上限（約 90 日。1 ブロック 
 FWD_START = 3000
 MAX_BORROWERS = 8000
 MC_CHUNK = 100
+DEBT_MC_CHUNK = 450       # 借金の額だけは軽いので、1 回に多く聞く（240 人 × 市場 15 個で 36 回 → 8 回）
 MAX_CANDIDATES = 5
 MAX_ROUTES = 9
 TOP_ROUTES = 2            # 大きさを変えて試すルートの数
@@ -93,6 +94,45 @@ SIZES = ((1, 5), (3, 10), (1, 2), (1, 1), (1, 20), (1, 50))
 SIM_GAS = 5_000_000
 GAS_FALLBACK = 1_200_000  # eth_estimateGas が使えないとき
 MIN_REPAY_USD = 1.0
+HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
+# 前もって集めた借り手（12-23 01:19 に公開ノードで借入のログを読み、20 ドル以上借りていた人だけ。頭の 0x は省く）。
+# ログは一部の範囲しか読めていないので SEED_FROM・SEED_TO は 0 のまま＝さかのぼりは続ける。全部読めた範囲が分かれば入れる
+SEED_FROM, SEED_TO = 0, 0
+SEED_HEX = """
+d29b7333659e5d4efc5750fc56e7fb39b15599dc af63ae8b29b4a48e28b9892f019187d88f69923c a5b94d5c7b0c267b86ffc7b7af16b7cbf879721f f47a93ba9d9cdc028a45840dd70eb189b0170e17
+9697aa2064a2b134c5a8d2a9f7ef5c5a2caa2e88 d8c81d904db874c5f1af72099c237012ae6800ec 48224a03ee4a16f07ce249abeef2b71a887346a6 b4323937573cce7cbb7b9cd980378777480106bc
+e4f7be457f03d7519b268cf8a9097979f0e81b0d 184418e09ec272f0e1704574ad0f43fa3652e475 1780cc8a9a96abb90a3a54d6179e65dd5bc1e25b 764f084fe7633949c3b0c26a5df94014793a81d5
+40d048aa56e39f80aafc15b7be9e55b779469fbb 647212cef697cb4bdb7f94c438dc4fb6ad7c015f cdddeda48d3eac71068a4380485758188a540374 2e6ff37e730c004dd12b592156d9d26065a72cc4
+86133c621ae2561e3c5b7c9ddbd6ecc12086b271 041a09a6220c9c08a0cc9bfcc31deaf9799412b2 09894f64d4ed9d6da80c4a25a73e8ed45d3ea5ce f3343500834b6c2e5dd9f644e6d860c2d82c6590
+05ea34e37b28962b9f17fce9cff68637ebb80e58 8fb4169e0afeda691de9525d942fbbe5b5c69f58 043210a0e1f00a2ca3efda1d02bb5cb3b7104469 7876d5a75517413503145e4d99bda577568d8a0f
+47c9c3a7e53b620e5c05dec5bea9c439fffe9257 0e62e2bf89296f7b323eaefd3ded031cd1bec7ca 1347c33aede7824115c822d245bde892467d86db 3e8c91472fc50a8528e448ff501af9bf8c00cceb
+82fd396ef19ce7bc7937a71eca1e653b3b70a8dd a5cec73f8beb234af416e11c69b54be52f2004e3 4e731f3d47f669c784cb04465ae03d08eed29dc8 8f8dd27aea53e0b3db5174ac168f1725b061fa6c
+13d3aa17503db881d2f704410938f8cd41a49e4f 8c5ab4c7366c623e26d57daa795c8160030a34f2 f5d930595ba2f34e069f7161a34a92900f2febbc 834777d3df49450f94a179f6bcad9d1811bf34ac
+b74805310550023a0a88cd7f56425cfb3d068917 c3ddeb9983dd6a2db58d64e435cbc0695ca29a40 26bb18fff34fd7572b6d185497edf37912ff23f4 f7dae7d8564eefa9ab256a39948d11ceddb46bde
+c738abd29af874e20f3d033dec8bd79d67e488b2 e4572fab25b3f00bb1fef9582805aabe18121c2a 0a7fcb938b2c9ab0449b567bb689ad054fe269f3 38a8927e3389fb431859bbb3096e3115ab204f7e
+5244757d1fd3cd2ac63e588024c3119fedfa89cf 73613e9a18293be3908dbc0a9d8a759a43654566 7f8d7b8e20d0a3c9e6f0eec4a54df1c443d10f32 bf981e251d1cc4365ecaf8bd5e2f63379f52af84
+8d528dd27e473a6bac1a83e70eb35a3e81236240 7b17d3090cbd790fae06c722a12a5f97930c520d 400c625d0ac5822b76da8a6c71bab7a289708b8f 21c795b221821c335a63c96d171dedd294c6efd8
+7997ca78e4a0e4c7c24e1418ac2fb28eae3ebb2f 175fb20b9b5bcf80a0167d403405e6f3a074cfa0 039e4a6d9633fa330918b1e6dc8183085c9e9b1e 1a7b405ad779d05e0ff66c2d8bba1de91bd36c58
+39c3bab5f0de44070b50689e62b47fccf4bcc5ce 70a833af49cab63a35060db30eb9441f097ac51f a311390f1ef3600da44275588ff50a2c47152abf 57e9ffac12705e7a9b3a3c7be29da20c109b382f
+72c42ae484e70cc2e2e7bfc08bc9107e3e06059d f30b49bd1c2d6af152fed4ea937928de2eeba6a4 9f8868b01e9f09ad00ee34c1554630cfa99695ce 23fdd13de80bea3752ffb09e883d7fa237ec82e6
+44b90502401d39859f2539de423340ba66c8b14b 43a6c290826b48057a26255d87e4ab352759cbeb 2e74d04c533822cbc92e868781aa613512e2bfd8 f6b043f1f84362478461b860f1e695aeac7ff610
+c3d742ed074d4c4aee999f4b648c8873cee18bf9 a074e8b787eb69daa365786805bd401f5b21edc0 338f5c56748d39290d05dcef0b5330be1070bd86 2953381d9312f37bd89e6f3d9824f09e5a52dd3e
+5ba4773b36e0e7e8b551a29a6fdd152ff2a9b916 12881512179b563da943d58505734f45e55cacbd cb51adad2177910e77c37678c48380286682bbea 96811371d9d34c20798712388eb63cc36525afc9
+2cf3a01207cb808693c246d711ee0f7e009e0a62 97a1b122a5e9aef9665742b0b0aa99dfaf9887e4 78d040f78ba949082aab2c231b8c82ee1b94568e f3346aa922c2f1865451c58d85936bd8f2e09bf6
+428fe9dbacb9ac854c0931bc6917b2025a96509a a67e311b9c5915998c86866652092c5de332d7a8 2602a0d15771cf6ae5170d3fea434ddd2ad19a63 ff1ee8ed304254a81627d1e80df71b2c23fc84c2
+076961d228d16baf790411d90a4f1f04702e3972 e234275d6bf2d3ab29902a53b5bc7c1cd819d33c 2d1a532b2b6ff76b10c514e7fcab310220533219 3f443a498e369ca059b3ebf0fea6fa6357818881
+808f97829506b7c611dec7046a37b7cb46626d75 e9841d2ba9be30ed536ff57865f9c3997ff5631d ccefa13f448d11061f7dfecc9de6e56cbb811779 210add1e28d9cd6c7ee5d8c397332df732023332
+3dcff756276454cf150e5f7bc9679085742f61bf ea6ca0663641049b9e09a8129310dfeb18c9ae30 e5c824400112e9ebcffd7df42a973de93ccea1f3 33dd106c238107a59003b2dcbf0065fa4c062d54
+ceb2279f77b4eea5b5069374a3be303aabb8aff3 03f937760438324e943c8a05e5bbc8f805ab4e4f 5e622c96effd33ea7a77e2ffc16d86f69e7f370e 0fc0ebe63b74c3c90731a3cdae03c9a51b084f36
+c51a89fbebc7bca7255892c8dadf740d3c82bb1e bd759eb155214c5e218d74c29a6f0a77f788a6c4 b028522b0914e29da2dd4e58521103de8cc5de41 a1f50ed6656f884df996b7a9a371dd7ef2892ff3
+98abc8417a93ba8f96661ace2169749bb6545e41 59f79b2d76d25b4c50511b835aaa4c410c126106 723fa5c0fb7691eb681e1c4c2d865dfc5be89ff8 b223d469008de579a8d91ff55ffcee8ff7f14016
+3c0da05460784fe684c2ef5bfa3ad9f97ef35cf9 b1472dee0fd33adef9f8c9fc745f29521317cccb 46f81feb0b437264021efe3ebc21bc7eb3c0168d cf462c1b0a635173c8ba568cd011bd38d5d0ad4a
+42d48b1abd560a21b33ea6a2051900a915428bcf 64298c7c5adc1af8a5bf0e794d58616d81f1cca7 7136d23a332fd2c3b9a31a628f686182d3d70fc8 13744e52648d4ac37cebc0bce4f4daf5c86ddf54
+a8b9c302e4bb87b7f00f6db40ef4f94449cf0b16 3be6d373995bdd94851cb23584653e43e7733ee3 d2c23356f41da853cb95e70ae80fcbf18e56425f 5ceca24c07a9192046b72a9904e800c1f59a35ab
+d94052f5d4f8881442ba6d34b4e6559919e79620 d9aa7cd373e4b7d09003d0cbb54d53b1225d3749 c4f2aaf5595f1bd04c3f2eebd0c3b9323eec8283 5d0736f5b0f251e566ddda7e0d4e49a6b9f1cf34
+3e79a520741237b274ef87d59eedaa4923249d2a a2351b384384e0d632781adf423d7a14458d8375 0344c4f9985c85877d284bea8ea3df13498af96c 85d3eee93e95b4791c2d22ee1a5cb346b1756a11
+b9629fe4a3fbbc019547985b166522ed6fca1836 d670a99b9ad6b9fe256294f51cfe5f38e51d54aa 86a69e4fa797262e9cb539155adf1ae6681a9766 03c4a8bd51144befa3c57b4e15256ea9e1ed77b8
+"""
 STEP_BUDGET_SEC = 100
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 900
@@ -203,10 +243,10 @@ def _mc_part(part, block="latest"):
         raise
 
 
-def multicall(calls, block="latest"):
+def multicall(calls, block="latest", chunk=MC_CHUNK):
     out = []
-    for i in range(0, len(calls), MC_CHUNK):
-        out += _mc_part([(c[0], bytes(c[1])) for c in calls[i:i + MC_CHUNK]], block)
+    for i in range(0, len(calls), chunk):
+        out += _mc_part([(c[0], bytes(c[1])) for c in calls[i:i + chunk]], block)
     return out
 
 
@@ -442,6 +482,18 @@ def heavy_due(state):
     return state["heavy"]
 
 
+def apply_seed(state, known):
+    """一覧を 1 回だけ入れ、読み終わっている範囲（seed の to まで）はさかのぼらない。"""
+    n = len(SEED_HEX)
+    if state.get("seed_n") == n:
+        return
+    for u in SEED_HEX.split():
+        known.setdefault("0x" + u, 0)
+    if 0 < SEED_FROM <= state["back_floor"] <= SEED_TO:
+        state["back_floor"] = SEED_TO
+    state["seed_n"] = n
+
+
 def scan(state, head, now, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     markets = list(state["markets"])
@@ -450,6 +502,7 @@ def scan(state, head, now, res):
     if "fwd" not in state:
         state["fwd"] = state["back"] = max(0, head - FWD_START)
         state["back_floor"] = max(0, head - BACK_MAX)
+    apply_seed(state, known)
     fresh = []
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -467,7 +520,10 @@ def scan(state, head, now, res):
         fresh += liqs
         note_history(state, liqs)
         state["fwd"] = to + 1
+    back_t = time.time()
     for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
+        if time.time() - back_t > HEAVY_BUDGET_SEC:
+            break
         to = state["back"] - 1
         frm = max(state["back_floor"], to - LOG_CHUNK + 1)
         if to < frm:
@@ -535,7 +591,7 @@ def read_debts(state, bs):
     out = {}
     for i in range(0, len(bs), DEBT_CHUNK):
         part = bs[i:i + DEBT_CHUNK]
-        res = multicall([(m, S_DEBT + addr_word(b)) for b in part for m in ms])
+        res = multicall([(m, S_DEBT + addr_word(b)) for b in part for m in ms], chunk=DEBT_MC_CHUNK)
         for j, b in enumerate(part):
             rows = res[j * len(ms):(j + 1) * len(ms)]
             if all(ok and len(r) >= 32 for ok, r in rows):

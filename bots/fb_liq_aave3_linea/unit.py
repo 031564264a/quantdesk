@@ -93,6 +93,27 @@ PROBE = (1, 20)            # 道を比べるときの大きさ
 PROBE2 = (1, 160)
 TOP_ROUTES = 2
 MIN_DEBT_USD = 0.5        # これ未満の借入は塵として試算しない（相手の例は返済 2〜9.4 ドルで +0.02〜0.40 ドル）
+HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
+# 前もって集めた借り手（12-23 01:19 に公開ノードで借入のログを読み、20 ドル以上借りていた人だけ。頭の 0x は省く）。
+# ログは一部の範囲しか読めていないので SEED_FROM・SEED_TO は 0 のまま＝さかのぼりは続ける。全部読めた範囲が分かれば入れる
+SEED_FROM, SEED_TO = 0, 0
+SEED_HEX = """
+738264d3a846d52d401dda048228d9bee0ffdbef c8caec7ae8b36676c5c60d11423c6dac8343eb19 5c4408f21d05877c240e9673d04eaa9eeb8fa5f1 207f9952bb1cc519b2709132d6d79017a06bb18a
+64d9d8cbc9d0dfb202d2a4ac7a301b60a6e84e41 eac5aab4f26ecb19a293ba16c29d1aeafd38d5a7 63750e29d8ed02716ef588e7aeb242ebaa2f82ab edd816f3ea4015567ee5f627d268646e5e550a2a
+ed1c3a1c023c2904ad5baba5a3fa9f24ef747df2 be3c90d34b757587c62852dcd57f7c8e1bc5547c ac595f72c8fac1e2ea96bd72d1d216b98b32cba0 06e84ad48a328e2b7c4dfb172c4edfb9fba6bd9b
+01087080dca984b607e1ebf263330431f979e528 6e6ba07664f146b26101e0141106b143bd38d7df a5828aa399f166e7723081de17853c9700f63812 0fee699ddc689ac6d6ba3645f37bfe95c215aad7
+41b57f7e595d9619a0add110d82416b2d608d307 6cfd462f305d446c223cdd5c74604862e288f410 31678c42b8f1731dae8b07fd39644ca9c54facb8 2878eac0d16bdd19a1bc76b90d5a7778df36e2b9
+741b5647d826d65759c7dde40ef0c7371041e807 2c977d18ddb92acc9d305bec0585ea8a50b60f88 fc01b649eb99c24929ccd3bd63dde7af9f4bc17a 445132916d2de8ff77c05224b4c21936d1cda2f1
+f32937cd840184d775b68db263445814967874ec 6b17481a163df8b44bb6b89d9219c8d052b676b8 0d46dc4f79a5b5df4175200f80125e7311d2ef99 0008472e570a775b01620625d4104668ee582174
+fc166dd5e7599063642b25f5c91c7366d4c90c46 9452ed6da616783786c6d8aaf73047ecad126c57 91732345ddaa779f0d37fad1a9b59e0663acf8d4 a13a747859491c4b61effe72f31122b1259ee0e2
+a09ee279487ff6820884165f941afe6f51d9e8c7 63c347d7e42b940e79afec3d172bfc2921b6c897 dfc772212ed7acb353842936cb2ab7a48aad8a8a 9bb525719082ad4ff9e8416f565c8285ffe84b05
+b85cfc1cdd03430e3018e07861ba3509cd55015a 2d2170d22d67d3eb3096feb73b8100ba01d76e6a b3570301d06387d475b4fe17a3785d289bfc5019 1aba64c3535dd573ddac5b922ee61e158b99f1b8
+53a385d47d3a011539ec377f53acb410f53ff97d 559f340333ed8b1fbd06d67f15c4a23fe7f91c29 4dfe5df3dec65b10d4af3bee2d470f08dbf5a80b 636c8615e5b767004d8f22aeeef68848f2fcff5d
+b2ca27b4d036a8f155cdfeac3207f648763e68cd 8e1dfd53c9e2c3ac433986eff08f9c2416804190 0edb39ada48bdf162c09983e0005825c4ce3e5b4 fe64794f24715f495395be16eab36ab0cf48d663
+809505a32511e8d1a04cf40b15ca1ef86929cf4c 2d806988c9d9e0544b254130d3f177ee2400dd49 fce72d041f46dc9063db8c0a9fe39c7b60634c53 536d29da137d545c6f1caac4d91195a964ea6177
+3b1745629db898579390651ab9f53bef6a0ee421 156006c44ea4eaa3b91c4376632e1f135893047d 08074e79526f8b8dd1d5e6b8e38d0a1de8f10d03 f1f5edfd50d35cafad8852a100869ae2903dd127
+19c523550e727eef7e41469afb10dde69ef1e9dd
+"""
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 25         # 売り場の値段が戻った瞬間に利益が出るので、次の回にはもう一度試す
@@ -494,6 +515,18 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+def apply_seed(state, known):
+    """一覧を 1 回だけ入れ、読み終わっている範囲（seed の to まで）はさかのぼらない。"""
+    n = len(SEED_HEX)
+    if state.get("seed_n") == n:
+        return
+    for u in SEED_HEX.split():
+        known.setdefault("0x" + u, 0)
+    if 0 < SEED_FROM <= state["back_floor"] <= SEED_TO:
+        state["back_floor"] = SEED_TO
+    state["seed_n"] = n
+
+
 def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     known = state.setdefault("borrowers", {})
@@ -504,6 +537,7 @@ def scan(state, head, res):
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
+    apply_seed(state, known)
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
 
@@ -526,7 +560,10 @@ def scan(state, head, res):
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
+    back_t = time.time()
     for _ in range(BACK_CHUNKS):
+        if time.time() - back_t > HEAVY_BUDGET_SEC:
+            break
         to = state["back"] - 1
         frm = max(state["back_floor"], to - chunk + 1)
         if to < frm:

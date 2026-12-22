@@ -789,3 +789,41 @@ def test_heavy_reads_are_throttled(monkeypatch):
     clock[0] += u.HEAVY_SEC
     u.scan(st, 50_200, *args[2:])
     assert st["heavy"] is True
+
+
+SEED_REAL = u.SEED_HEX
+
+
+@pytest.fixture(autouse=True)
+def _no_seed(monkeypatch):
+    """本物の借り手の一覧は、手元のチェーンのテストには入れない（居ない人ばかりになる）。"""
+    monkeypatch.setattr(u, "SEED_HEX", "")
+
+
+def test_seed_borrowers_and_back_budget(monkeypatch):
+    """前もって集めた借り手は 1 回だけ入る。全部読めた範囲はさかのぼらない。さかのぼりは HEAVY_BUDGET_SEC で切り上げる。"""
+    for a in SEED_REAL.split():
+        assert len(a) == 40 and int(a, 16) > 0
+    monkeypatch.setattr(u, "SEED_HEX", "ab" * 20)
+    known, st = {}, {"back_floor": 100}
+    u.apply_seed(st, known)
+    assert list(known) == ["0x" + "ab" * 20] and st["back_floor"] == 100      # 範囲が分からなければ、さかのぼりは続ける
+    known.clear()
+    u.apply_seed(st, known)
+    assert known == {}
+    monkeypatch.setattr(u, "SEED_FROM", 50)
+    monkeypatch.setattr(u, "SEED_TO", 900)
+    st = {"back_floor": 100}
+    u.apply_seed(st, known)
+    assert st["back_floor"] == 900
+    clock, asked = [1000.0], []
+
+    def slow(*a):
+        asked.append(a[-2:])
+        clock[0] += u.HEAVY_BUDGET_SEC + 1
+        return []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "get_logs", slow)
+    st, res = {"markets": {}, "fwd": 50_000, "back": 50_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
+    u.scan(*((st, 50_100, 1000.0, res) if u.scan.__code__.co_argcount == 4 else (st, 50_100, res)))
+    assert len(asked) == 2          # 新しい側 1 回と、古い側 1 回だけ

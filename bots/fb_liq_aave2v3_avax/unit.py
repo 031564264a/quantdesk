@@ -98,6 +98,10 @@ PROBE = (1, 5)            # 道を比べるときの大きさ
 PROBE2 = (1, 20)
 TOP_ROUTES = 2
 MIN_DEBT_USD = 0.5        # これ未満の借入は塵として試算しない（相手の例は返済 2〜9.4 ドルで +0.02〜0.40 ドル）
+HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
+# 前もって集めた借り手（SEED_FROM〜SEED_TO の借入のログを全部読み、今も 20 ドル以上借りている人だけ。頭の 0x は省く）。空なら使わない
+SEED_FROM, SEED_TO = 0, 0
+SEED_HEX = ""
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 300        # 値下がりの間は状況がすぐ変わるので短い
@@ -526,6 +530,18 @@ def heavy_due(state):
     return state["heavy"]
 
 
+def apply_seed(state, known):
+    """一覧を 1 回だけ入れ、読み終わっている範囲（seed の to まで）はさかのぼらない。"""
+    n = len(SEED_HEX)
+    if state.get("seed_n") == n:
+        return
+    for u in SEED_HEX.split():
+        known.setdefault("0x" + u, 0)
+    if 0 < SEED_FROM <= state["back_floor"] <= SEED_TO:
+        state["back_floor"] = SEED_TO
+    state["seed_n"] = n
+
+
 def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     known = state.setdefault("borrowers", {})
@@ -536,6 +552,7 @@ def scan(state, head, res):
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
+    apply_seed(state, known)
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
 
@@ -558,7 +575,10 @@ def scan(state, head, res):
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
+    back_t = time.time()
     for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
+        if time.time() - back_t > HEAVY_BUDGET_SEC:
+            break
         to = state["back"] - 1
         frm = max(state["back_floor"], to - chunk + 1)
         if to < frm:
