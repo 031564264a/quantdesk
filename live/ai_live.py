@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -362,8 +363,8 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
 
 
 def wait_receipt(chain, h, tries=60):
-    for _ in range(tries):
-        time.sleep(2)
+    for i in range(tries):
+        time.sleep(0.5 if i < 6 else 2)      # 12-23：前は必ず 2 秒待った。待つ間は次の単位の依頼を送れない
         rec = rpc(chain, "eth_getTransactionReceipt", [h])
         if rec:
             return rec
@@ -388,14 +389,27 @@ def chain_cap(limits, chain):
     return None if v is None else float(v)
 
 
-def native_usd(chain):
-    cg = NATIVE_CG.get(chain)
-    if not cg:
-        return None
+# 12-23（稼ぎ手）：値段は送るたびに外の API（DefiLlama）へ聞いていた。60 秒だけ覚える。読めなかったとき（None）は覚えない＝次も聞き直し、読めなければ送らない
+PRICE_TTL = 60
+_PRICES = {}
+
+
+def _llama_usd(key):
+    hit = _PRICES.get(key)
+    if hit and 0 <= time.time() - hit[0] < PRICE_TTL:
+        return hit[1]
     try:
-        return requests.get(f"https://coins.llama.fi/prices/current/coingecko:{cg}", timeout=20).json()["coins"][f"coingecko:{cg}"]["price"]
+        px = requests.get(f"https://coins.llama.fi/prices/current/{key}", timeout=20).json()["coins"][key]["price"]
     except Exception:  # noqa: BLE001
         return None
+    if px:
+        _PRICES[key] = (time.time(), px)
+    return px
+
+
+def native_usd(chain):
+    cg = NATIVE_CG.get(chain)
+    return _llama_usd(f"coingecko:{cg}") if cg else None
 
 
 def fees(chain, limits):
@@ -621,11 +635,7 @@ def _token_usd(chain, token, kind):
         return native_usd(chain)
     if kind == "usd":
         return 1.0
-    key = f"{LLAMA_CHAIN.get(chain, chain)}:{token}"
-    try:
-        return requests.get(f"https://coins.llama.fi/prices/current/{key}", timeout=20).json()["coins"][key]["price"]
-    except Exception:  # noqa: BLE001
-        return None
+    return _llama_usd(f"{LLAMA_CHAIN.get(chain, chain)}:{token}")
 
 
 def no_trap_check(chain, to, data, gas_usd):
@@ -684,6 +694,18 @@ def cash_delta(chain, to, logs, cash):
     return True, "", usd
 
 
+POOL = ThreadPoolExecutor(max_workers=4)      # 送る前の読み取りを同時に聞く
+_SIGNERS = {}
+
+
+def cached_signer(cls, key):
+    """KMS につなぐ口（鍵の値は持たない）を、送るたびに作り直さず使い回す。"""
+    k = (cls, key)
+    if k not in _SIGNERS:
+        _SIGNERS[k] = cls(key)
+    return _SIGNERS[k]
+
+
 def execute(signer_cls=KmsSigner, now=None):
     now = now or time.time()
     report = {"updated": jst(now), "mode": "execute", "sent": [], "skipped": {}}
@@ -725,10 +747,14 @@ def execute(signer_cls=KmsSigner, now=None):
                 report["skipped"][f"{unit}@{chain}"] = why
                 continue
             try:
+                t_seen = time.time()
                 rpc(chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
-                gas = int(int(rpc(chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}]), 16) * 1.2)
-                max_fee, tip, cap = fees(chain, limits)
-                npx = native_usd(chain) or 0
+                # 12-23（稼ぎ手）：ガス・手数料・値段は互いに関係ないので同時に聞く（前は順番に聞いていた）。どれか読めなければ今までどおり送らない
+                f_gas = POOL.submit(rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
+                f_fee, f_px = POOL.submit(fees, chain, limits), POOL.submit(native_usd, chain)
+                gas = int(int(f_gas.result(), 16) * 1.2)
+                max_fee, tip, cap = f_fee.result()
+                npx = f_px.result() or 0
                 cost = gas * max_fee / 1e18 * npx
                 if KILL.exists() or not cap or not npx:
                     why = "kill・ガスの上限・価格"
@@ -743,8 +769,9 @@ def execute(signer_cls=KmsSigner, now=None):
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
                     continue
-                signer = signer or signer_cls(key)
+                signer = signer or cached_signer(signer_cls, key)
                 h = send_tx(chain, signer, to, data, gas, max_fee, tip)
+                t_sent = time.time()
                 state[unit] = now
                 seen.append(hk)
                 del seen[:-500]
@@ -772,7 +799,10 @@ def execute(signer_cls=KmsSigner, now=None):
                 report["sent"].append({"unit": unit, "chain": chain, "tx": h, "status": rec and rec.get("status"),
                                        "gas_usd": round(used, 4), "received_usd": got,
                                        "profit_is": "estimate_before_send" if got is None else "receipt", "why": str(it.get("why", ""))[:120],
+                                       # 12-23：intent_age_ms は受領書を待った後の時刻なので「送るまで」ではない。送るまでは age_at_send_ms、そのうち調べる時間は check_ms
                                        "intent_age_ms": round((time.time() - float(v.get("last_ok") or 0)) * 1000),
+                                       "age_at_send_ms": round((t_sent - float(v.get("last_ok") or 0)) * 1000),
+                                       "check_ms": round((t_sent - t_seen) * 1000), "block": rec and int(rec.get("blockNumber") or "0x0", 16),
                                        "intent_head": (v.get("intent_heads") or {}).get(chain)})
             except Exception as e:  # noqa: BLE001
                 report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"

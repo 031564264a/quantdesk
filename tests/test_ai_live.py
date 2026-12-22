@@ -188,3 +188,106 @@ def test_cash_table_covers_every_reviewed_units_chain():
         cfg = al.load_yaml_flat(root / "bots" / unit / "live" / "live.yaml")
         for ch in cfg["chains"]:
             assert ch in al.CASH and all(t == t.lower() and len(t) == 42 for t in al.CASH[ch]), (unit, ch)
+
+
+class _Resp:
+    def __init__(self, j):
+        self.j = j
+
+    def json(self):
+        return self.j
+
+
+def test_price_is_remembered_for_a_minute_but_failures_are_not(tmp_path, monkeypatch):
+    """12-23：値段は 60 秒だけ覚える。読めなかったときは覚えず None を返す（費用を計算できないので送らない）。"""
+    m = _load(tmp_path, monkeypatch)
+    calls, st = [], {"t": 1000.0, "fail": True}
+
+    def get(url, timeout=20):
+        calls.append(url)
+        if st["fail"]:
+            raise OSError("down")
+        return _Resp({"coins": {url.rsplit("/", 1)[1]: {"price": 2000.0 + len(calls)}}})
+    monkeypatch.setattr(m.requests, "get", get)
+    monkeypatch.setattr(m.time, "time", lambda: st["t"])
+    assert m.native_usd("base") is None and m.native_usd("base") is None and len(calls) == 2
+    st["fail"] = False
+    a = m.native_usd("base")
+    assert m.native_usd("arbitrum") == a and len(calls) == 3        # 同じ通貨（ETH）は 1 回だけ聞く
+    st["t"] += m.PRICE_TTL + 1
+    assert m.native_usd("base") != a and len(calls) == 4
+    st["t"] += m.PRICE_TTL + 1
+    st["fail"] = True
+    assert m.native_usd("base") is None                             # 古い値段で代用しない
+    assert m.native_usd("no_such_chain") is None
+
+
+def _exec_env(m, monkeypatch, ctr, over=None, log=None):
+    """execute を動かすための偽の中継。over で method ごとの答え（例外も可）を差し替える。"""
+    usdc = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+    lg = {"address": usdc, "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + ctr[2:]], "data": hex(10 ** 6)}
+    ans = {"eth_estimateGas": "0x5208", "eth_getBlockByNumber": {"baseFeePerGas": "0x1"}, "eth_maxPriorityFeePerGas": "0x0",
+           "eth_simulateV1": [{"calls": [{"status": "0x1", "logs": [lg]}]}],
+           "eth_getTransactionReceipt": {"status": "0x1", "blockNumber": "0x10", "gasUsed": "0x5208", "effectiveGasPrice": "0x1", "logs": [lg]}, **(over or {})}
+
+    def rpc(chain, method, params, timeout=15):
+        if log is not None:
+            log.append(method)
+        if method == "eth_call":
+            v = ans.get("eth_call", hex(6) if params[0].get("data") == "0x313ce567" else "0x")
+        else:
+            v = ans[method]
+        if isinstance(v, Exception):
+            raise v
+        return v
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "native_usd", lambda c: 3000.0)
+
+
+def _one_intent(m, monkeypatch, tmp_path):
+    ctr = "0x" + "22" * 20
+    m.SWITCH.write_text("")
+    m.REG.write_text(json.dumps({"cx_a": {"base": ctr}}))
+    sel = m.selector_of(GOOD, "liquidate")
+    now = m.time.time()
+    monkeypatch.setattr(m, "board", lambda: {"cx_a": {"last_ok": now - 1, "totals": {"positive_verified": 1},
+                                                      "latest": {"intents": [{"chain": "base", "data": sel + "00" * 96, "why": "x"}]}}})
+    return ctr, now
+
+
+def test_parallel_reads_never_send_when_any_check_fails(tmp_path, monkeypatch):
+    """12-23：ガス・手数料・値段を同時に聞くようにしても、どれか 1 つでも読めない・取り消しなら送らない。"""
+    m = _load(tmp_path, monkeypatch)
+    ctr, now = _one_intent(m, monkeypatch, tmp_path)
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    sent = []
+    monkeypatch.setattr(m, "send_tx", lambda *a: sent.append(a) or "0xh")
+    boom = RuntimeError("execution reverted")
+    for over in ({"eth_call": boom}, {"eth_estimateGas": boom}, {"eth_getBlockByNumber": boom}, {"eth_simulateV1": boom, "debug_traceCall": boom}):
+        _exec_env(m, monkeypatch, ctr, over)
+        r = m.execute(signer_cls=lambda k: object(), now=now)
+        assert not sent and not r["sent"] and r["skipped"], over
+    _exec_env(m, monkeypatch, ctr)
+    monkeypatch.setattr(m, "native_usd", lambda c: None)            # 値段が読めない
+    m.execute(signer_cls=lambda k: object(), now=now)
+    assert not sent
+    log = []
+    _exec_env(m, monkeypatch, ctr, {"eth_call": boom}, log)         # 取り消される依頼は、ほかの読み取りを出さない（中継を使わない）
+    m.execute(signer_cls=lambda k: object(), now=now)
+    assert log == ["eth_call"] and not sent
+    _exec_env(m, monkeypatch, ctr)
+    r = m.execute(signer_cls=lambda k: object(), now=now)
+    assert len(sent) == 1 and r["sent"][0]["block"] == 16
+    assert 0 <= r["sent"][0]["check_ms"] <= r["sent"][0]["age_at_send_ms"] <= r["sent"][0]["intent_age_ms"]
+
+
+def test_signer_is_reused():
+    s = importlib.util.spec_from_file_location("ail4", ROOT / "live" / "ai_live.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    made = []
+
+    class S:
+        def __init__(self, k):
+            made.append(k)
+    assert m.cached_signer(S, "k") is m.cached_signer(S, "k") and m.cached_signer(S, "k2") is not m.cached_signer(S, "k") and made == ["k", "k2"]
