@@ -1,8 +1,8 @@
 # notes の索引（整理役が作り直す。手で直さない）
 
-作成：2026-12-21 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
-- 手で書いたノート 839 件（まねない 301・保留 140・（未記入） 108・paper 待ち 68・取れない 27・plausible 21・個人の利用者 15・値段待ち 14・深掘りする 8・ほか）。
-- scout の自動記録 5798 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
+作成：2026-12-22 整理役（wiki-organizer）。対象：notes/earners・ledger・fb・protocols。並び＝判定（深掘りする・取り手あり → まねる/作る → paper 待ち → 保留 → その他 → まねない）→ 最終更新の新しい順。
+- 手で書いたノート 846 件（まねない 301・保留 140・（未記入） 111・paper 待ち 70・取れない 27・plausible 21・個人の利用者 15・値段待ち 14・深掘りする 8・ほか）。
+- scout の自動記録 8330 件は [INDEX-scout.md](INDEX-scout.md)（推定利益の順）。下に上位 20 件。
 - まとめて「→」の 1 行にしたノート 12 件（表から外す）。「古い」＝7 日以上更新の無い保留（今回 0 件）。
 
 ## 手で書いたノート
@@ -34,6 +34,8 @@
 | まねる候補だが | earners | bsc | 清算 | 2026-12-14 | [earners/bnb-0xdddfb3d6.md](earners/bnb-0xdddfb3d6.md) | 稼いでいる主体：BNB 0xdddfb3d6fa42e66cf78efa2116… |
 | まねたい | earners | hyperevm | 清算 | 2026-12-14 | [earners/hyperevm-0x7a0ea1f7.md](earners/hyperevm-0x7a0ea1f7.md) | 稼いでいる主体：HyperEVM 0x7a0ea1f770eef7e6e4d12… |
 | 取れる候補 | earners | robinhood | 清算 | 2026-12-14 | [earners/robinhood-0x3586aa1d.md](earners/robinhood-0x3586aa1d.md) | 稼いでいる主体：Robinhood チェーン 0x3586aa1db9523bb… |
+| paper 待ち | fb | - | 裁定 | 2026-12-22 | [fb/2026-12-22-1935-sdai-cycle-gnosis-logs-fix.md](fb/2026-12-22-1935-sdai-cycle-gnosis-logs-fix.md) | fb_arb_sdai_cycle_gnosis：paper レーンでログが 0… |
+| paper 待ち | fb | - | 清算 | 2026-12-22 | [fb/2026-12-22-1940-none-base-flashborrowers-wait.md](fb/2026-12-22-1940-none-base-flashborrowers-wait.md) | 12-22 19:40 の作り手：新しい単位なし（答え待ち） |
 | paper 待ち | fb | - | 清算 | 2026-12-21 | [fb/2026-12-21-0055-none-ledger-follow-recheck.md](fb/2026-12-21-0055-none-ledger-follow-recheck.md) | 12-21 00:55 JST（builder-pc）：新しい単位は作らない。理… |
 | paper 待ち | fb | - | 清算 | 2026-12-20 | [fb/2026-12-20-1730-none-aave3-avax.md](fb/2026-12-20-1730-none-aave3-avax.md) | 作らなかった記録：Aave v3 Avalanche のフラッシュ清算（偵察の「… |
 | paper 待ち | fb | - | ? | 2026-12-20 | [fb/2026-12-20-1805-fix-moonwell-multicall-gas.md](fb/2026-12-20-1805-fix-moonwell-multicall-gas.md) | 直し：Moonwell の 2 単位のまとめ読みがガス上限で落ちる（12-20 … |
@@ -243,6 +245,10 @@
 | 保留 | ledger | hyperevm | 清算 | 2026-12-17 | [ledger/hyperevm-0xf9bb65e1.md](ledger/hyperevm-0xf9bb65e1.md) | hyperevm 0xf9bb65e113418292d1a3555515fbd… |
 | 保留 | ledger | optimism | 清算 | 2026-12-17 | [ledger/optimism-0x794a6135.md](ledger/optimism-0x794a6135.md) | optimism 0x794a6135（Aave v3 Pool・Optimis… |
 | 保留 | ledger | optimism | 裁定 | 2026-12-17 | [ledger/optimism-0xbed703ac.md](ledger/optimism-0xbed703ac.md) | optimism-0xbed703ac：フラッシュローンの借り手（flash_b… |
+| （未記入） | earners | base | ? | 2026-12-22 | [earners/base-0x68fb9ba9.md](earners/base-0x68fb9ba9.md) | base 0x68fb9ba9bfb9087b2bfe7772d2537a6a1… |
+| （未記入） | earners | base | ? | 2026-12-22 | [earners/base-0x6c4d04e6.md](earners/base-0x6c4d04e6.md) | base 0x6c4d04e6249bfcb2e190f17abf9bba794… |
+| （未記入） | earners | base | ? | 2026-12-22 | [earners/base-0xcc549f4b.md](earners/base-0xcc549f4b.md) | base 0xcc549f4bc0d7ad63dbe6d52fd1a0e6e63… |
+| この回に仕分けた件数は 526＋17 | ledger | batch | 裁定 | 2026-12-22 | [ledger/batch-20261222-1930-answers0230-0240.md](ledger/batch-20261222-1930-answers0230-0240.md) | 19:30 の回：0230・0240 の答え 526 件・当たり 17,948 … |
 | 新しい単位は作らない | fb | - | 清算 | 2026-12-21 | [fb/2026-12-21-0025-none.md](fb/2026-12-21-0025-none.md) | 2026-12-21 00:25 JST builder-pc：作れるもの無し（… |
 | 作らない | fb | - | 裁定 | 2026-12-21 | [fb/2026-12-21-0040-none-flash-borrowers-recheck.md](fb/2026-12-21-0040-none-flash-borrowers-recheck.md) | 2026-12-21 00:40 JST builder-pc：作れるもの無し（… |
 | Optimism の Compound v2 型 | fb | - | 清算 | 2026-12-21 | [fb/2026-12-21-0105-none-op-ctoken-181ba7-wait.md](fb/2026-12-21-0105-none-op-ctoken-181ba7-wait.md) | 作れるもの無し（2026-12-21 01:05 JST、builder-pc） |
@@ -257,6 +263,7 @@
 | この回に仕分けた件数は 1 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0155-requests.md](ledger/batch-20261221-0155-requests.md) | 01:55 の回：当たり 1,400 件・plausible 6・調査用の単位を… |
 | この回に仕分けた件数は 475＋1 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0205-answers0140.md](ledger/batch-20261221-0205-answers0140.md) | 02:05 の回：0140 の答え 475 件・当たり 1,732 件・plau… |
 | この回に仕分けた件数は 202＋2 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0230-answers0155.md](ledger/batch-20261221-0230-answers0155.md) | 02:30 の回：0155 の答え 202 件・当たり 2,041 件・rese… |
+| この回に仕分けた件数は 99＋453＋369＋3 | ledger | batch | 裁定 | 2026-12-21 | [ledger/batch-20261221-0245-answers0205.md](ledger/batch-20261221-0245-answers0205.md) | 02:45 の回：0205 の答え 99 件・当たり 453 件・researc… |
 | 新しくまねる相手は 0 | protocols | llama | 清算 | 2026-12-21 | [protocols/llama-candidates-20261221-0100.md](protocols/llama-candidates-20261221-0100.md) | DefiLlama 調査：名前で notes に無かった候補つきプロトコル 24… |
 | （未記入） | earners | arbitrum | 清算 | 2026-12-20 | [earners/arbitrum-0xdda91289.md](earners/arbitrum-0xdda91289.md) | arbitrum 0xdda9128988bfba5fe415850e7de79… |
 | （未記入） | earners | base | 清算 | 2026-12-20 | [earners/base-0x0a09cb84.md](earners/base-0x0a09cb84.md) | base 0x0a09cb84fd5bad39b8dbd7c982bc29aee… |
@@ -855,77 +862,79 @@
 |---|---|---|---|---|---|
 | 9.93424e+155（要確認：桁違い） | 1 | bsc | Compound v2 系の清算 LiquidateBorrow(borrowe… | 2026-12-19 | [earners/bsc-0x0cc26940.md](earners/bsc-0x0cc26940.md) |
 | 1.03312e+151（要確認：桁違い） | 1 | bsc | Compound v2 系の清算 LiquidateBorrow(borrowe… | 2026-12-20 | [earners/bsc-0x08707932.md](earners/bsc-0x08707932.md) |
+| 1.87293e+19（要確認：桁違い） | 65 | zksync | thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の… | 2026-12-21 | [earners/zksync-0x47a83721.md](earners/zksync-0x47a83721.md) |
 | 3.56996e+18（要確認：桁違い） | 88 | zksync | thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の… | 2026-12-15 | [earners/zksync-0x22ae6e6f.md](earners/zksync-0x22ae6e6f.md) |
-| 1.40079e+18（要確認：桁違い） | 79 | zksync | thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の… | 2026-12-20 | [earners/zksync-0xffffffff.md](earners/zksync-0xffffffff.md) |
+| 2.05115e+18（要確認：桁違い） | 60 | zksync | thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の… | 2026-12-21 | [earners/zksync-0xda2900ef.md](earners/zksync-0xda2900ef.md) |
 | 7.97889e+17（要確認：桁違い） | 24 | zksync | thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の… | 2026-12-20 | [earners/zksync-0x79a524c2.md](earners/zksync-0x79a524c2.md) |
+| 1.00547e+09（要確認：桁違い） | 2 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-21 | [earners/ethereum-0x8ebd2397.md](earners/ethereum-0x8ebd2397.md) |
 | 6.74198e+07（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x89fa8c16.md](earners/ethereum-0x89fa8c16.md) |
 | 2.93377e+07（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x7b5ea79f.md](earners/ethereum-0x7b5ea79f.md) |
 | 1.40526e+07（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x7b9df83a.md](earners/ethereum-0x7b9df83a.md) |
 | 1.36495e+07（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0x57902be1.md](earners/ethereum-0x57902be1.md) |
 | 5.04002e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x944dcc08.md](earners/arbitrum-0x944dcc08.md) |
 | 3.78388e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-14 | [earners/arbitrum-0x0fdcc496.md](earners/arbitrum-0x0fdcc496.md) |
+| 3.1059e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-20 | [earners/arbitrum-0xb42f812a.md](earners/arbitrum-0xb42f812a.md) |
+| 2.69323e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-21 | [earners/arbitrum-0xe38dd5c0.md](earners/arbitrum-0xe38dd5c0.md) |
 | 2.44702e+06（要確認：桁違い） | 864 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x1e326b2d.md](earners/arbitrum-0x1e326b2d.md) |
 | 2.35968e+06（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0xf694ee28.md](earners/ethereum-0xf694ee28.md) |
-| 1.98557e+06（要確認：桁違い） | 288 | optimism | cross-venue USDC swap: multiple DEX pool… | 2026-12-14 | [earners/optimism-0xdc7602e4.md](earners/optimism-0xdc7602e4.md) |
-| 1.92965e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-14 | [earners/arbitrum-0xaaefb6d0.md](earners/arbitrum-0xaaefb6d0.md) |
-| 1.80362e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-20 | [earners/arbitrum-0xbc87ebf7.md](earners/arbitrum-0xbc87ebf7.md) |
-| 1.77606e+06（要確認：桁違い） | 39 | zksync | thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の… | 2026-12-20 | [earners/zksync-0x8cc4947a.md](earners/zksync-0x8cc4947a.md) |
+| 2.33913e+06（要確認：桁違い） | 60 | zksync | thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の… | 2026-12-21 | [earners/zksync-0x8cc4947a.md](earners/zksync-0x8cc4947a.md) |
+| 1.59648e+06（要確認：桁違い） | 288 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-22 | [earners/arbitrum-0xcc50f79e.md](earners/arbitrum-0xcc50f79e.md) |
 | 1.56527e+06（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0xfe658a2d.md](earners/ethereum-0xfe658a2d.md) |
-| 1.48645e+06（要確認：桁違い） | 1 | ethereum | Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）によ… | 2026-12-20 | [earners/ethereum-0xbb571f9d.md](earners/ethereum-0xbb571f9d.md) |
-| 1.33696e+06（要確認：桁違い） | 576 | arbitrum | cross-venue USDC swap: multiple DEX pool… | 2026-12-15 | [earners/arbitrum-0x9a0d3b33.md](earners/arbitrum-0x9a0d3b33.md) |
 
 ## scout の自動記録のチェーン別件数
 
 | チェーン | 件数 | 推定利益 > 0 |
 |---|---|---|
-| bsc | 1582 | 1044 |
-| ethereum | 1345 | 1234 |
-| base | 593 | 356 |
-| polygon | 461 | 318 |
-| arbitrum | 256 | 158 |
-| avalanche | 214 | 99 |
-| optimism | 144 | 114 |
-| robinhood | 113 | 91 |
-| gnosis | 112 | 36 |
-| hyperevm | 78 | 64 |
-| sonic | 74 | 39 |
-| linea | 68 | 47 |
-| unichain | 68 | 16 |
-| anubi | 66 | 51 |
-| scroll | 57 | 14 |
-| plasma | 48 | 1 |
-| ink | 41 | 16 |
-| fantom | 37 | 0 |
-| mantle | 36 | 22 |
-| celo | 32 | 15 |
-| okb | 27 | 2 |
-| soneium | 25 | 9 |
-| pls | 24 | 1 |
-| hemi | 21 | 12 |
-| monad | 18 | 14 |
-| doma | 14 | 5 |
-| zksync | 13 | 11 |
-| abstract | 13 | 5 |
-| metis | 12 | 5 |
-| hyperliquid | 11 | 2 |
+| ethereum | 2344 | 2221 |
+| bsc | 2087 | 1500 |
+| base | 928 | 633 |
+| polygon | 642 | 489 |
+| arbitrum | 301 | 187 |
+| avalanche | 246 | 134 |
+| optimism | 168 | 143 |
+| robinhood | 146 | 123 |
+| gnosis | 127 | 47 |
+| hyperevm | 116 | 102 |
+| linea | 108 | 75 |
+| sonic | 94 | 50 |
+| ink | 91 | 44 |
+| unichain | 89 | 11 |
+| anubi | 87 | 64 |
+| scroll | 83 | 26 |
+| plasma | 59 | 7 |
+| soneium | 54 | 23 |
+| celo | 45 | 18 |
+| mantle | 39 | 23 |
+| fantom | 39 | 0 |
+| okb | 34 | 2 |
+| pls | 26 | 2 |
+| hemi | 22 | 13 |
+| monad | 20 | 16 |
+| abstract | 19 | 11 |
+| xdc | 19 | 10 |
+| flr | 17 | 16 |
+| zksync | 17 | 14 |
+| doma | 16 | 5 |
+| fraxtal | 14 | 13 |
+| metis | 14 | 6 |
+| pulsechain | 14 | 2 |
+| hyperliquid | 13 | 2 |
+| ronin | 13 | 2 |
+| manta | 12 | 4 |
 | tko-mainnet | 11 | 1 |
-| fraxtal | 10 | 10 |
-| flr | 10 | 8 |
-| manta | 10 | 3 |
-| pulsechain | 10 | 2 |
-| ronin | 10 | 2 |
-| xdc | 9 | 8 |
-| eni | 9 | 6 |
-| rsk | 9 | 0 |
+| eni | 10 | 7 |
+| ggchain | 10 | 0 |
+| kub | 10 | 0 |
+| rsk | 10 | 0 |
+| arc | 9 | 4 |
 | wan | 9 | 0 |
 | morph | 8 | 8 |
 | filecoin | 8 | 2 |
-| kub | 8 | 0 |
-| arc | 6 | 5 |
-| frax | 6 | 0 |
-| kaia-mainnet | 5 | 0 |
-| arbitrum-nova | 4 | 4 |
-| berachain | 4 | 3 |
+| frax | 7 | 0 |
+| arbitrum-nova | 6 | 6 |
+| berachain | 6 | 5 |
+| kaia-mainnet | 6 | 1 |
+| kcs | 6 | 1 |
 | obnb | 4 | 0 |
 | worldchain | 4 | 0 |
 | arb-nova | 3 | 3 |
@@ -933,19 +942,20 @@
 | core | 3 | 0 |
 | opbnb | 3 | 0 |
 | rbn | 2 | 2 |
+| cro | 2 | 1 |
+| nrg | 2 | 1 |
 | beam | 2 | 0 |
-| ggchain | 2 | 0 |
 | hela | 2 | 0 |
-| nrg | 2 | 0 |
+| xlayer | 2 | 0 |
+| zkcro | 2 | 0 |
+| apechain | 1 | 1 |
 | astr | 1 | 1 |
 | aurora | 1 | 1 |
 | bob | 1 | 1 |
 | etlk | 1 | 1 |
-| kcs | 1 | 1 |
 | pepu | 1 | 1 |
 | bittensor-evm-mainnet | 1 | 0 |
 | chiliz | 1 | 0 |
-| cro | 1 | 0 |
 | esc | 1 | 0 |
 | flow-mainnet | 1 | 0 |
 | hdx | 1 | 0 |
@@ -955,4 +965,3 @@
 | pharos | 1 | 0 |
 | sei | 1 | 0 |
 | theta-mainnet | 1 | 0 |
-| zkcro | 1 | 0 |
