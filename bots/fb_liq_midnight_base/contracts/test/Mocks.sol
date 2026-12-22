@@ -108,17 +108,18 @@ contract MockMidnight {
     }
 }
 
-/// 集中流動性のプールのまね：手数料 0.05%、1 cbBTC の単位 = 400 USDC の単位。
+/// 集中流動性のプールのまね（cap より多くは売れず、本物の v3 と同じく売れた分だけ求める＝売り残しが出る）：手数料 0.05%、1 cbBTC の単位 = 400 USDC の単位。
 contract MockPool {
     address public loan;
     address public coll;
+    uint256 public cap;
 
-    constructor(address l, address c) {
-        (loan, coll) = (l, c);
+    constructor(address l, address c, uint256 k) {
+        (loan, coll, cap) = (l, c, k);
     }
 
     function swap(address to, bool zeroForOne, int256 amt, uint160, bytes calldata data) external returns (int256 a0, int256 a1) {
-        uint256 x = uint256(amt);
+        uint256 x = uint256(amt) > cap ? cap : uint256(amt);
         uint256 out = (x - x * 5 / 10000) * 400;
         Token(loan).transfer(to, out);
         uint256 b = Token(coll).balanceOf(address(this));

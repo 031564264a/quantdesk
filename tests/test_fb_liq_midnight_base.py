@@ -162,6 +162,8 @@ BONUS = 40                     # 0.4%
 BIG, MIDDLE, SMALL = A(0xB16), A(0xB17), A(0xB18)
 DEBTS = {BIG: 17_000 * 10 ** 6, MIDDLE: 5_000 * 10 ** 6, SMALL: 300 * 10 ** 6}
 
+LEFT_CAP = DEBTS[BIG] * (10_000 + BONUS) // 10_000 // 400 - 1
+
 
 @pytest.fixture(scope="module")
 def anvil():
@@ -183,8 +185,9 @@ def anvil():
         ty = ["address", "address", "uint256", "uint256"]
         e.mid = e.d("MockMidnight", ty, [e.usdc, e.btc, now - 100, BONUS])
         e.early = e.d("MockMidnight", ty, [e.usdc, e.btc, now + 10 ** 6, BONUS])
-        e.pool = e.d("MockPool", ["address", "address"], [e.usdc, e.btc])
-        for tok, to, n in ((e.usdc, e.morpho, 10 ** 12), (e.usdc, e.pool, 10 ** 12), (e.btc, e.mid, 10 ** 10), (e.btc, e.early, 10 ** 10)):
+        e.pool = e.d("MockPool", ["address", "address", "uint256"], [e.usdc, e.btc, 10 ** 18])
+        e.short_pool = e.d("MockPool", ["address", "address", "uint256"], [e.usdc, e.btc, LEFT_CAP])      # 担保を 1 単位だけ売り残す
+        for tok, to, n in ((e.usdc, e.morpho, 10 ** 12), (e.usdc, e.pool, 10 ** 12), (e.usdc, e.short_pool, 10 ** 12), (e.btc, e.mid, 10 ** 10), (e.btc, e.early, 10 ** 10)):
             e.t(tok, "mint(address,uint256)", to, n)
         for who, n in DEBTS.items():
             e.t(e.mid, "set(address,uint256)", who, n)
@@ -250,6 +253,20 @@ def test_evm_reverts(env, monkeypatch):
             assert got[1] == "0x" + u.sel("BadCallback()").hex()
     monkeypatch.setattr(u, "MIDNIGHT", env.early)                          # 期限の前は誰も清算できない
     assert kind(lambda: sim(env, [BIG], DEBTS[BIG]))[0] == "NothingLiquidated"
+
+
+@need_evm
+def test_evm_unsold_collateral_reverts_even_when_it_would_pay(env):
+    """売れた分だけで返済も利益も足りていても、担保が残るなら全体を取り消す。"""
+    x = LEFT_CAP
+    assert (x - x * 5 // 10_000) * 400 - DEBTS[BIG] > 0                    # 残した分を除いても黒字の場面
+    data = u.liq_data(MID, 1, [BIG], DEBTS[BIG], [[env.short_pool, env.usdc]])
+    with pytest.raises(u.RpcError) as e:
+        u.call(u.DRY_ADDR, data, frm=u.DRY_OWNER, override=u.dry_override(), gas=u.SIM_GAS)
+    assert u.classify_revert(e.value)[1] == "SwapShort"
+    assert decode(["uint256", "uint256"], bytes.fromhex(e.value.data[10:])) == (x, x + 1)
+    c = env.d("MidnightLiquidator", ["address"] * 3, [env.admin, env.morpho, env.mid])
+    assert env.send({"to": c, "data": "0x" + data.hex()})["status"] == "0x0" and env.bal(env.btc, c) == 0 and env.bal(env.usdc, env.admin) == 0
 
 
 @need_evm

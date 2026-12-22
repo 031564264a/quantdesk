@@ -4,7 +4,7 @@ pragma solidity 0.8.24;
 /// Base の Morpho Midnight（期限つきの貸し借り）で、期限を過ぎた借り手を何人もまとめて清算する契約（bots/fb_liq_midnight_base、2026-12-23）。
 /// 流れ：Morpho Blue の flashLoan（手数料なし）で借りる → 借り手ごとに liquidate → 受け取った担保をプール直で売る → 返す → 残りが利益。
 /// 借り手の 1 人が先に取られていても、その人だけ飛ばして続ける。最後の 1 人は、借りた分だけ一部を返す（売り場より大きい人のため）。
-/// 1 回の最大損失の保証（guarantor: atomic_revert）：換金不足・minProfit 未満は全体を取り消し、失うのはガス代だけ。
+/// 1 回の最大損失の保証（guarantor: atomic_revert）：換金不足・売り残し・minProfit 未満は全体を取り消し、失うのはガス代だけ。
 /// 呼べるのは owner だけ。コールバックは、自分が始めた清算の中で、いま呼んでいる相手からだけ受け付ける。まだどこにもデプロイしていない。
 
 interface IERC20 {
@@ -139,12 +139,16 @@ contract MidnightLiquidator {
     function _swap(Hop memory h, address tokenIn, uint256 amountIn) private returns (uint256) {
         if (amountIn == 0 || h.tokenOut == tokenIn) revert BadRoute();
         uint256 b0 = IERC20(h.tokenOut).balanceOf(address(this));
+        uint256 in0 = IERC20(tokenIn).balanceOf(address(this));
         bool zeroForOne = tokenIn < h.tokenOut;
         curPool = h.pool;
         curTokenIn = tokenIn;
         ICLPool(h.pool).swap(address(this), zeroForOne, int256(amountIn), zeroForOne ? MIN_SQRT : MAX_SQRT, "");
         curPool = address(0);
         curTokenIn = address(0);
+        // 売り残しがあれば取り消し（換金できないものを手元に残さない）
+        uint256 spent = in0 - IERC20(tokenIn).balanceOf(address(this));
+        if (spent != amountIn) revert SwapShort(spent, amountIn);
         return IERC20(h.tokenOut).balanceOf(address(this)) - b0;
     }
 
