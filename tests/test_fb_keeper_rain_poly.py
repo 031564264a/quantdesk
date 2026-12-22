@@ -103,6 +103,11 @@ def test_study_records_the_winner(monkeypatch):
 
 # ---------- 送る係：手数料つきのトークンの残りの確かめ ----------
 
+def test_check_data_is_take_1():
+    from live import ai_live as L
+    assert L.BURST[u.NAME]["check_data"] == u.take_data(1)
+
+
 def test_held_counts_only_the_increase(monkeypatch):
     from live import ai_live as L
     v = {hex(50): 9, hex(49): 4}

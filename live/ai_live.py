@@ -349,7 +349,10 @@ def der_to_rs(der):
 class KmsSigner:
     def __init__(self, key_id):
         import boto3
-        self.kms = boto3.client("kms", region_name=os.environ.get("AWS_REGION", "us-east-1"))
+        from botocore.config import Config
+        # 12-23：既定の待ちは 60 秒。1 本が固まると、時刻に合わせて送る単位がその日を逃す
+        self.kms = boto3.client("kms", region_name=os.environ.get("AWS_REGION", "us-east-1"),
+                                config=Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 2}))
         self.key_id = key_id
 
     def sign_digest(self, digest):
@@ -824,6 +827,7 @@ def pre_open(chain, unit, to, data, opens_at, limits):
 # 作り始める時刻の前後に、署名を済ませた同じ取引を数本続けて出す（まねた相手 0x51e86f41・0x0d7accc5 と同じ形）。
 # 早すぎた分・取った後の分は契約の最初で取り消され、損はそのガス代だけ。全部の合計が 1 回の上限（x_per_tx_usd）に入る値段にする。
 BURST = {"fb_keeper_rain_poly": {"chain": "polygon", "period": 86400, "block_sec": 1.5, "keep_native": 2.0,
+                                 "check_data": "0x4fd9efc4" + "1".rjust(64, "0"),      # 見えるように試すとき（burst_check）の中身：take(1)
                                  # 作り始める時刻からの秒。先頭 5 番目までに入れる幅は約 0.2〜0.3 秒（12-23 実測 2,181 件）なので 0.09 秒おき
                                  "offsets": (-0.35, -0.26, -0.17, -0.08, 0.01, 0.1, 0.19, 0.28)}}
 # 依頼を見たら、開く時刻のこの秒数前から別スレッドで待つ。12-23 の再確認：前は 85 秒。execute は 1 本ずつなので、ほかの単位の
@@ -857,9 +861,9 @@ def _retry(fn, until):
             time.sleep(0.3)
 
 
-def _stamps(chain, n=5):
-    h = int(rpc(chain, "eth_blockNumber", []), 16)
-    return [int(b["timestamp"], 16) for b in BURST_POOL.map(lambda i: rpc(chain, "eth_getBlockByNumber", [hex(i), False]), range(h - n + 1, h + 1))]
+def _stamps(chain, n=5, timeout=4):
+    h = int(rpc(chain, "eth_blockNumber", [], timeout=timeout), 16)
+    return [int(b["timestamp"], 16) for b in BURST_POOL.map(lambda i: rpc(chain, "eth_getBlockByNumber", [hex(i), False], timeout=timeout), range(h - n + 1, h + 1))]
 
 
 def raw_tx(cid, nonce, signer, to, data, gas, max_fee, tip):
@@ -918,8 +922,8 @@ def burst_plan(unit, to, data, opens_at, limits):
     ok, why, usd = cash_delta(chain, to, drop_gone(logs, cash, lambda tok: _left_at(chain, to, data, at, gas, tok)), cash)
     if not ok:
         raise RuntimeError(why)
-    base = int(rpc(chain, "eth_getBlockByNumber", ["latest", False])["baseFeePerGas"], 16)
-    bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16) - int(c["keep_native"] * 1e18)
+    base = int(rpc(chain, "eth_getBlockByNumber", ["latest", False], timeout=4)["baseFeePerGas"], 16)
+    bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"], timeout=4), 16) - int(c["keep_native"] * 1e18)
     top = min(int(cap * 1e9), int(timed_cap(limits) * 0.98 / npx * 1e18 / gas / n), bal // (gas * n))
     tip = top - base * 9 // 8
     if tip < 30 * 10 ** 9:                   # Polygon は 25 gwei 未満のチップを受け付けない
@@ -949,17 +953,21 @@ def burst(unit, to, data, opens_at, signer, limits):
         if spent + worst > limits.get("n_daily_loss_usd", 0):
             raise RuntimeError("1 日の損失の上限")
         time.sleep(max(0.0, opens_at - 14 - time.time()))      # 番号は、ほかの送信が止まってから（burst_quiet は 20 秒前から）読む
-        nonce, cid = _retry(lambda: (int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16), int(rpc(chain, "eth_chainId", []), 16)), opens_at - 5)
+        nonce, cid = _retry(lambda: (int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"], timeout=3), 16), int(rpc(chain, "eth_chainId", [], timeout=3), 16)), opens_at - 5)
         # まだ 1 本も出していないので、署名の失敗（KMS の一時的な断り）はやり直してよい
         raws = _retry(lambda: list(BURST_POOL.map(lambda i: raw_tx(cid, nonce + i, signer, to, data, gas, top, tip), range(n))), opens_at - 3)
         row.update(expected_usd=round(usd, 4), gwei=round(top / 1e9), gas=gas, worst_usd=round(worst, 4), ready_before_sec=round(opens_at - time.time(), 2))
+        # 開くブロックの時刻は、ここで 1 度計算しておく（過去 14 日は 30 秒前の計算でも全部合った）。直前の読み直しが固まったらこれを使う
+        first = _retry(lambda: opening_block(_stamps(chain, timeout=1), opens_at, c["block_sec"])[0], opens_at - 2.5)
+        time.sleep(max(0.0, opens_at - 4.5 - time.time()))
+        BURST_POOL.submit(rpc, chain, "qd_warm", [4], timeout=2)      # 送信の接続を先に開いておく。待たない（前は最大 1 秒待ち、送り始めに食い込みえた）
         time.sleep(max(0.0, opens_at - 4 - time.time()))
-        start = _retry(lambda: opening_block(_stamps(chain), opens_at, c["block_sec"])[0], opens_at - 2.2) - c["block_sec"]      # 直前にもう一度、時刻を読み直す
         try:
-            rpc(chain, "qd_warm", [4], timeout=1)          # 送信の接続を先に開いておく（つなぎ直しは 1 回 50 ミリ秒以上かかる）
-        except Exception:  # noqa: BLE001
-            pass
-        if time.time() > start + c["offsets"][2]:
+            first = _retry(lambda: opening_block(_stamps(chain, timeout=0.6), opens_at, c["block_sec"])[0], opens_at - 3)
+        except Exception as e:  # noqa: BLE001
+            row["start_from_early_read"] = str(e)[:120]
+        start = first - c["block_sec"]
+        if time.time() > start + c["offsets"][5]:      # 遅れても、開く頃に着く分が 3 本残っていれば出す（前は 3 本目を過ぎたら 1 本も出さなかった）
             raise RuntimeError("間に合わない")
         jobs = []
         for off, raw in zip(c["offsets"], raws):
@@ -1002,6 +1010,36 @@ def burst(unit, to, data, opens_at, signer, limits):
         pass
     print("burst", json.dumps(row, ensure_ascii=False)[:900], flush=True)
     return row
+
+
+def burst_check(now=None):
+    """30 分ごとに、次の回の送る前の確認（burst_plan）を本番と同じ道で試すだけ（署名も送信もしない）。
+    結果を ai_live_burst_check.json に残す。9 時になって初めて「確認が通らない」と分かるのを防ぐ（12-23 の再確認）。"""
+    now = time.time() if now is None else now
+    p = OUT.with_name("ai_live_burst_check.json")
+    rows = ((jload(p, None) or {}).get("rows") or [])[-47:]
+    for unit, c in BURST.items():
+        to, at = (jload_strict(REG).get(unit) or {}).get(c["chain"]), int(now // c["period"] + 1) * c["period"]
+        if not to or at - now < 600:
+            continue
+        t0, row = time.time(), {"unit": unit, "at": jst(now)}
+        try:
+            gas, top, _, n, usd, _ = burst_plan(unit, to, c["check_data"], at, load_limits())
+            row.update(ok=True, usd=round(usd, 3), gwei=round(top / 1e9), gas=gas, n=n)
+        except Exception as e:  # noqa: BLE001
+            row.update(ok=False, error=str(e)[:200])
+        row["sec"] = round(time.time() - t0, 2)
+        rows.append(row)
+    jsave(p, {"updated": jst(now), "ok": sum(1 for r in rows if r["ok"]), "of": len(rows), "rows": rows})
+
+
+def _burst_check_loop():
+    while True:
+        try:
+            burst_check()
+        except Exception as e:  # noqa: BLE001
+            print("burst_check", str(e)[:200], flush=True)
+        time.sleep(1800)
 
 
 def arm_burst(unit, to, it, signer_cls, key, limits, now):
@@ -1179,6 +1217,7 @@ if __name__ == "__main__":
     if cmd == "deploy":
         deploy()
     elif cmd == "execute":
+        threading.Thread(target=_burst_check_loop, daemon=True).start()
         last_sig, last_run = None, 0.0      # qd-ai-exec.service が動かす。依頼のファイルが変わったらすぐ、無くても 1 秒ごと
         while True:
             sig = intents_signature()

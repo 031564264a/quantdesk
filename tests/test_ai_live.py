@@ -385,7 +385,7 @@ def test_opening_block_matches_past_days(tmp_path, monkeypatch):
             pass
 
 
-def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0, held=1, dust=0, sign_fail=0, slow_px=0.0):
+def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", token=WPOL, amount=180 * 10 ** 18, kill_at=None, loss=0.0, held=1, dust=0, sign_fail=0, slow_px=0.0, hang_after=None):
     m = _load(tmp_path, monkeypatch)
     m.SWITCH.write_text("")
     clock, sent = [DAY - 60.0], []
@@ -418,6 +418,11 @@ def _burst(tmp_path, monkeypatch, flaky=0, bal=16 * 10 ** 18, status="0x1", toke
     left = [flaky]
 
     def rpc(chain, method, params, timeout=15):
+        if hang_after is not None and method == "eth_blockNumber" and clock[0] >= DAY + hang_after:
+            clock[0] += timeout                 # 読み取りが固まる：待ち時間いっぱい待って失敗
+            raise RuntimeError("timeout")
+        if method == "qd_warm":
+            return 4
         if left[0] and method in ("eth_blockNumber", "eth_getBalance", "eth_getTransactionCount"):
             left[0] -= 1
             raise RuntimeError("busy")
@@ -481,6 +486,26 @@ def test_burst_is_not_blocked_by_dust_sent_to_us(tmp_path, monkeypatch):
 def test_burst_survives_slow_price_and_signing_errors(tmp_path, monkeypatch):
     _, row, sent = _burst(tmp_path, monkeypatch, sign_fail=3, slow_px=20.0)
     assert len(sent) == 8 and "skipped" not in row and row["ready_before_sec"] > 5
+
+
+def test_burst_uses_the_early_time_when_the_last_read_hangs(tmp_path, monkeypatch):
+    m, row, sent = _burst(tmp_path, monkeypatch, hang_after=-4.2)
+    assert len(sent) == 8 and "timeout" in row["start_from_early_read"] and [t["sent"] for t in row["txs"]] == list(m.BURST[RAIN]["offsets"])
+
+
+def test_burst_check_only_simulates_and_reports(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    m.jsave(m.REG, {RAIN: {"polygon": "0x" + "22" * 20}})
+    monkeypatch.setattr(m, "load_limits", lambda: {})
+    asked = []
+    monkeypatch.setattr(m, "burst_plan", lambda u, to, d, at, lim: asked.append((d, at)) or (1, 1600 * 10 ** 9, 1, 8, 9.8, 0.05))
+    monkeypatch.setattr(m, "send_tx", lambda *a: (_ for _ in ()).throw(AssertionError("送らない")))
+    m.burst_check(DAY - 5000.0)
+    monkeypatch.setattr(m, "burst_plan", lambda *a: (_ for _ in ()).throw(RuntimeError("Can't route")))
+    m.burst_check(DAY - 3000.0)
+    m.burst_check(DAY - 300.0)                  # 本番の直前はじゃまをしない
+    d = json.loads(m.OUT.with_name("ai_live_burst_check.json").read_text(encoding="utf-8"))
+    assert asked == [(m.BURST[RAIN]["check_data"], DAY)] and (d["ok"], d["of"]) == (1, 2) and "route" in d["rows"][1]["error"]
 
 
 def test_nobody_else_uses_the_nonce_during_the_burst(tmp_path, monkeypatch):

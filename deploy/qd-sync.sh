@@ -149,6 +149,7 @@ else
 fi
 # 12-16 19:22 オーナー指示：本番への自動展開（liq_flash_l2 の市場に契約をデプロイして再起動）。
 # オーナーが /etc/quantdesk/AUTO_RELEASE を作るまで何もしない。limits.yaml・入金・停止スイッチはオーナーのまま（live/auto_release.py）
+hold
 timeout 900 /home/ubuntu/qd/bin/python $R/live/auto_release.py $R > $R/wiki/status/auto_release.txt 2>&1 || true
 # 12-17 15:06 オーナー指示：承認ファイル /etc/quantdesk/live-approved/morpho_hold_base.json を置いて qd-live-morpho-hold-base を 1 回だけ起動する
 # （live/start_request.json。値は live/requests/morpho_hold_base.md と同じ。起動前に live/gate.py の関門を通る）。
