@@ -88,6 +88,7 @@ DEBT_MIN, DEBT_MAX = 20.0, 50_000_000.0
 # 取れない借り手（ゾンビ）：担保が 0、または清算の閾値が 1% 未満（Aave が担保から外した資産。HF は永遠に 1 未満で、試算の 9 割を食っていた）
 ZOMBIE_LT_BPS = 100
 WATCH_MAX = 200
+SMALL_USD, SMALL_HF = 200.0, 1.01      # 見張りが WATCH_MAX を超えるとき、先に外す人：借金がこれ未満で、HF がこれより上（12-23）
 CHUNK = 150
 # 12-23（notes/fb/2026-12-23-0305-flashl2-backfill.md）：30 日 → 400 日。サブグラフの鍵が無いので、30 日より前に借りたままの人は一覧に居なかった
 BACKFILL_SEC = 400 * 86400
@@ -732,7 +733,7 @@ class Chain(threading.Thread):
         zombies, seen = 0, 0.0
         users = list(self.users)
         res = multicall(self.n, [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users])
-        w, warm = [], []
+        w, warm, small = [], [], set()
         for u, (ok, b) in zip(users, res):
             if not ok:
                 continue
@@ -746,11 +747,17 @@ class Chain(threading.Thread):
             seen += debt / 1e8
             if hf / 1e18 <= WATCH_HF and DEBT_MIN <= debt / 1e8 <= DEBT_MAX:
                 w.append((u, hf / 1e18))
+                if debt / 1e8 < SMALL_USD and hf / 1e18 > SMALL_HF:
+                    small.add(u)
             elif WATCH_HF < hf / 1e18 <= WARM_HF and debt / 1e8 >= WARM_MIN_USD:
                 warm.append((u, hf / 1e18))
         self.s["zombies_skipped"] = zombies
         self.s["debt_seen_usd"] = round(seen)     # プールの借金の合計と比べて、知らない借り手がどれだけ居るかを見る
-        self.watch = [u for u, _ in watch_order(w)[:WATCH_MAX]]
+        order = [u for u, _ in watch_order(w)]
+        self.s["watch_over"], self.s["watch_small"] = max(0, len(order) - WATCH_MAX), len(small)
+        if len(order) > WATCH_MAX:      # 枠が足りない（Arbitrum・Base は 200 人で頭打ち）：小さくて遠い人を後ろへ回す
+            order = [u for u in order if u not in small] + [u for u in order if u in small]
+        self.watch = order[:WATCH_MAX]
         self.warm = [u for u, _ in sorted(warm, key=lambda x: x[1])[:WARM_MAX]]
         self.s["warm"] = len(self.warm)
         if MODE == "dryrun":   # 12-17 01:25：本番（send）は live レーンで借り手を集められないので、試し打ちの見張りを渡す

@@ -813,3 +813,20 @@ def test_same_asset_borrowers_get_a_due_time_from_interest(monkeypatch):
         hf[u] = (1.0007, 1.0007)
     c.due_by_interest()
     assert c.s["interest_due"] == [] and not c.inflight and c.s["sent"] == 0
+
+
+def test_small_far_borrowers_leave_the_full_watch_list_first(monkeypatch):
+    """12-23：見張りが 200 人で頭打ちのとき、借金 200 ドル未満で HF 1.01 超の人から外す。枠が足りるときは順番も中身も前と同じ。"""
+    b = load_bot()
+    monkeypatch.setattr(b, "MODE", "send")
+    c = b.Chain("arbitrum", dict(b.CHAINS["arbitrum"]), {}, {}, None, None)
+    us = ["0x%040x" % (i + 1) for i in range(5)]
+    acct = dict(zip(us, ((50, 1.002), (50, 1.02), (9000, 1.03), (90, 1.04), (300, 1.045))))
+    row = lambda u: (True, b.encode(["uint256"] * 6, [int(acct[u][0] * 2e8), int(acct[u][0] * 1e8), 0, 8000, 0, int(acct[u][1] * 1e18)]))  # noqa: E731
+    monkeypatch.setattr(b, "multicall", lambda n, calls, par=False: [row(b.decode(["address"], d[4:])[0]) for _, d in calls])
+    c.users = set(us)
+    c.full_scan()
+    assert c.watch == us and c.s["watch_over"] == 0 and c.s["watch_small"] == 2
+    monkeypatch.setattr(b, "WATCH_MAX", 3)
+    c.full_scan()
+    assert c.watch == [us[0], us[2], us[4]] and c.s["watch_over"] == 2       # 1 にごく近い小さい人は残す
