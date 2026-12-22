@@ -1,0 +1,9 @@
+# 12-23 作り手（builder-pc）。中身を別の役が確かめて live/ai_reviewed.json に載せるまでは、paper のプラスが出るまでデプロイされない。
+# 契約：TroveLiquidator。Liquity v2 の割れた Trove の清算（誰でも呼べる関数、元手・借入なし）→ 担保で受け取った分を Uniswap v3 で WETH に売る → owner へ。
+# WETH が minOut に届かなければ取り消し。清算できる市場は下の 3 つの TroveManager だけ。
+guarantor: atomic_revert
+entry: liquidate
+contract: TroveLiquidator
+chains: [ethereum]
+# constructor(owner, weth, tmWeth, tmWsteth, tmReth, wsteth, reth, poolWsteth, poolReth) の 2 番目以降
+args_ethereum: [0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0x7bcb64b2c9206a5b699ed43363f6f98d4776cf5a, 0xa2895d6a3bf110561dfe4b71ca539d84e1928b22, 0xb2b2abeb5c357a234363ff5d180912d319e3e19e, 0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0, 0xae78736cd615f374d3085123a210448e74fc6393, 0x109830a1aaad605bbf02a9dfa7b0b92ec2fb7daa, 0xa4e0faa58465a2d369aa21b3e42d43374c6f9613]

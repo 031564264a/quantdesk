@@ -1,0 +1,24 @@
+name: fb_keeper_liquity2_eth
+author: builder/opus-5.6
+type: keeper                 # 割れた Trove の清算を呼んだ人に出る報酬（1 個 0.0375 WETH ＋ 担保の一部）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。WETH が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い（大半は割れたのと同じブロックで取られる）, capital: なし}
+earner_evidence: >
+  0x48d7fd4cfaf3a05c2ba9beba63eef700227c3dd7 の 0x020913b28107f415cb80b2acdac5ffce851c72fb90710fa73f8cc01c9259ce9b（ブロック 26559885、0.2625 ＋ 2.2953 WETH）と
+  0xb9ddc4284a132d0349caf9b505a429130f3d5f04107473459e09b34bc3812cee（ブロック 26559845、0.0375 ＋ 0.0115 WETH）。
+simulates: >
+  TroveLiquidator.liquidate(market, ids, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた WETH − ガス代。
+unverified: >
+  本番で先に着けるか。サーバーの中継の paper レーンで、過去のブロックの eth_call（open_before）が読めるか。値下がりの日のガス価格は live/limits.yaml の上限（0.7 gwei）を超える。
+expectation:
+  expected: "ふだんは broken_now 0・no_opportunity。値下がりの日だけ動く。大半は race_lost"
+  good_signs: ["troves が 3 市場とも 0 でない", "nearest の lowest_icr_pct が毎回出る", "値下がりの日に blocks_open が 1 以上の won_race が出る"]
+  bad_signs: ["sim_revert_protocol が続く", "last_takes が入ったのに open_before が unreadable ばかり"]
+  compare: ["1 つ前のブロックで清算できた割合：12-05 の 8 個中 1 個 → 次の値下がりの日の値"]
