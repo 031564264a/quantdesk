@@ -1,0 +1,723 @@
+{
+ "id": "scout-20261223-0029-timeauction-optimism",
+ "chain": "optimism",
+ "by": "scout",
+ "asked": "時間で値段が下がる競売（Yearn の Auction・Reserve の Folio と DutchTrade・HAI）と期限切れの貸し借り（Teller・Olympus Cooler）が何件・どの契約で起きているかを、印だけで数える",
+ "answered_at": "2026-12-23 00:32:15 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9990f08",
+     "toBlock": "0x999228f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 695.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9992290",
+     "toBlock": "0x9993617",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 4608.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9993618",
+     "toBlock": "0x999499f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 377.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99949a0",
+     "toBlock": "0x9995d27",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 399.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9995d28",
+     "toBlock": "0x99970af",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 403.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99970b0",
+     "toBlock": "0x9998437",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 381.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9998438",
+     "toBlock": "0x99997bf",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 622.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99997c0",
+     "toBlock": "0x999ab47",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 2485.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x999ab48",
+     "toBlock": "0x999becf",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 784.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x999bed0",
+     "toBlock": "0x999d257",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 3494.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x999d258",
+     "toBlock": "0x999e5df",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1391.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x999e5e0",
+     "toBlock": "0x999f967",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 9096.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x999f968",
+     "toBlock": "0x99a0cef",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 4467.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99a0cf0",
+     "toBlock": "0x99a2077",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 3490.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99a2078",
+     "toBlock": "0x99a33ff",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 5760.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99a3400",
+     "toBlock": "0x99a4787",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1330.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99a4788",
+     "toBlock": "0x99a5b0f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1192.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99a5b10",
+     "toBlock": "0x99a6e97",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 2420.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99a6e98",
+     "toBlock": "0x99a821f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 6699.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99a8220",
+     "toBlock": "0x99a95a7",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 6441.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99a95a8",
+     "toBlock": "0x99aa92f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1866.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99aa930",
+     "toBlock": "0x99abcb7",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 715.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99abcb8",
+     "toBlock": "0x99ad03f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 3798.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99ad040",
+     "toBlock": "0x99ae3c7",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 2075.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99ae3c8",
+     "toBlock": "0x99af74f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1099.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99af750",
+     "toBlock": "0x99b0ad7",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 4382.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99b0ad8",
+     "toBlock": "0x99b1e5f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 4205.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99b1e60",
+     "toBlock": "0x99b31e7",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 1993.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99b31e8",
+     "toBlock": "0x99b456f",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 2920.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99b4570",
+     "toBlock": "0x99b58f7",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "ms": 3311.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x99b58f8",
+     "toBlock": "0x99b5da8",
+     "topics": [
+      [
+       "0xb3831db58b36bd77258a9cc9589b88fab5d52f7a1814e6f17faec14b149fe084",
+       "0x73de9acc561f27528ab0a3b5dd63fefb4e59f95575891299a6f862a787798176",
+       "0x274d762f568e6bddf149314ec29fac2cc57609d38374d13f92dad87efa588387",
+       "0x8eda72ced8404ff0ffda416826fcbaed9d7326fbbc62f3bfbfb3b048f8bfe481",
+       "0xddcdda1a22aa6d694545b1972f79326c13601102add5fa7ee4397c8d2301f62f",
+       "0x7d1f08aa089a9fe410e7b81d541fc53d04f4e32c8b7c09ee4b413fb845fe7007",
+       "0xf18b757d93c36d059284838a0328b06d8eb30d7214ffadde3266465a0006f6b3",
+       "0x3863cd386fc3724e4a2a503e086d66a44f7bf877e30ff90e183129671281aa39"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 698.6
+  }
+ ]
+}
