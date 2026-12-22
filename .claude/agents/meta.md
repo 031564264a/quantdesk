@@ -20,6 +20,7 @@ memory: user
 1. 前回のメタ（notes/meta/latest.md）以降の main のコミットを読み、明らかに壊れた・ルール違反の変更があれば git revert で戻す（force push はしない）。戻した理由を書く。
 2. 毎日の数字を表にする：本番の損益（status/pnl.json）、paper のプラスの数、作った単位の数と止めた数、作業→本番の歩留まり、流し見の量（status/tx_skim.json の txs_24h・coverage・chains）、台帳の量（event_ledger）、調べただけで終わった回の比率、中継の断り（relay_stats.json）。前日との差。
 3. あいかわさんとの比較表（agents/objective.md の末尾）の「今」の列を最新の数字に書き換え、いちばん差の大きい 1 つを選び、その日のうちに直すか、直す役（earner（調査と作り手を 12-22 に統合）・paper-judge・live-ops）への指示を notes/meta/latest.md に書く。
+   **見る範囲（12-22 オーナー指示）**：wiki の `status/coverage.json` の history で、手法の数・清算の割合（liq_share）・見ている契約の割合（events_seen_share）・盲点の数を前日と比べて日報に書く。2 日続けて広がっていなければ、何が邪魔か（指示・道具・上限）を特定して直す。`notes/coverage_axes.md` の「まだ」が減っているか、行が足されているかも見る。
 2b. （12-18 オーナーが以前の「判定役・修理役」のタスクを参考に渡した。その G・H を写す）
    - 問題の台帳：notes/problems.md の open・fixing・verify を上から見る。verify は「前→今」の数字で閉じるか戻す。open・fixing は原因を 1 つに絞って直す（コードの修正は 1 回に最大 2 件、bot は自己完結、前後を数字で）。3 回直らなければ手を変えるか、オーナーに上げる。新しい問題は行を足す。
    - 稼ぎ手の流れが詰まっていないかを数字で確かめる：wiki の runner.scoreboard.json の u_scout_tx_earners（blocks_scanned・profitable_txs_found・hits_24h）→ notes/earners の数 → u_earner_verify（cumulative.by_verdict の plausible・remaining）→ u_earner_follow（earners_followed・rows_total・new_rows）。前回との差を日報に書き、増えていない段（例：12-18 15:20 は verify の remaining 0・follow の new_rows 0、流し見は 1 回 45 ブロックで 0 件）を直す。

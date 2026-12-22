@@ -1,0 +1,66 @@
+"""12-22 オーナー指示：見ている範囲が狭くないかを毎時測る道具。"""
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import coverage as c  # noqa: E402
+
+ME, CT, P1, P2 = ("0x" + x * 40 for x in "1234")
+USDC, WETH = "0x" + "a" * 40, "0x" + "b" * 40
+T = lambda a: "0x" + "0" * 24 + a[2:]  # noqa: E731
+
+
+def rc(*moves):
+    return {"from": ME, "to": CT, "logs": [{"address": t, "topics": [c.TRANSFER, T(a), T(b)], "data": hex(x)} for t, a, b, x in moves]}
+
+
+def test_classify_separates_inventory_from_same_currency_gain():
+    assert c.classify(rc((USDC, CT, P1, 100), (WETH, P1, CT, 5)))[0] == "inventory"
+    assert c.classify(rc((USDC, P2, CT, 100), (USDC, CT, P1, 100), (WETH, P1, CT, 5), (WETH, CT, P2, 5), (USDC, P2, CT, 3))) == ("roundtrip", {USDC: "3"})
+    assert c.classify(rc((USDC, P1, ME, 3)))[0] == "one_sided" and c.classify(rc((USDC, ME, P1, 3)))[0] == "spend"
+    assert c.classify(rc((USDC, ME, CT, 3)))[0] == "none"        # 自分の中の移動は数えない
+
+
+def _setup(tmp_path):
+    root, st, data = tmp_path, tmp_path / "wiki/status", tmp_path / "data"
+    for n, off in (("fb_liq_x", 0), ("fb_redeem_y", 0), ("fb_liq_off", 1), ("u_tool", 0)):
+        (root / "bots" / n).mkdir(parents=True)
+        (root / "bots" / n / "unit.py").write_text(f'A = "{P1}"' if n == "fb_liq_x" else "")
+        if off:
+            (root / "bots" / n / "DISABLED").write_text("")
+    (root / "live").mkdir()
+    (root / "notes").mkdir()
+    (root / "notes/coverage_axes.md").write_text("| 軸 | 最後に確かめた日 | x |\n|---|---|---|\n| 古い | 2026-12-01 | |\n| 未 | まだ | |\n", encoding="utf-8")
+    (st / "scout_tx_hits").mkdir(parents=True)
+    data.mkdir()
+    hit = lambda to, i, net, frm=ME: json.dumps({"chain": "base", "tx": f"0x{to[2:6]}{i}", "from": frm, "to": to, "sel": "0xaa", "net_usd": net})  # noqa: E731
+    lines = [hit(CT, i, 1.0) for i in range(9)] + [hit(P2, i, 1.0) for i in range(4)] + [hit(WETH, i, 1.0, f"0x{i}") for i in range(30)] + ["broken"]
+    (st / "scout_tx_hits/2026-12-22.jsonl").write_text("\n".join(lines))
+    (st / "event_ledger.json").write_text(json.dumps({"top": [{"chain": "base", "addr": P1, "sig": "aave", "kind": "liquidation", "n_7d": 30, "actors": 2},
+                                                             {"chain": "base", "addr": P2, "sig": "harvest", "kind": "harvest", "n_7d": 70, "actors": 1}]}))
+    return root, st, data
+
+
+def test_build_finds_blind_spots_and_remembers(tmp_path):
+    root, st, data = _setup(tmp_path)
+    asked = []
+
+    def rpc_for(ch):
+        return lambda m, p: asked.append((m, p[0])) or {"result": rc((USDC, CT, P1, 100), (USDC, P1, CT, 103))}
+    o, cache = c.build(root, st, data, 1_797_900_000, rpc_for)
+    assert o["active_units"] == 2 and o["unit_methods"] == {"清算": 1, "償還・価格差": 1} and o["liq_share"] == 0.5
+    assert o["groups"] == 1 and len(asked) == 1 and asked[0][0] == "eth_getTransactionReceipt"     # 少ない回数・送り手の多い呼び先は入れない
+    assert o["candidates"][0]["to"] == CT and o["candidates"][0]["kind"] == "roundtrip"
+    assert o["events_seen_share"] == 0.3 and [b["addr"] for b in o["blind_contracts"]] == [P2]
+    assert o["pick"]["見ていない軸"] == "未" and o["pick"]["盲点の契約"]["addr"] == P2 and "今回の 3 枠" in c.to_md(o)
+    (data / "coverage_cache.json").write_text(json.dumps(cache))
+    c.build(root, st, data, 1_797_900_000, rpc_for)
+    assert len(asked) == 1                                                                          # 1 度分けた組は読み直さない
+
+
+def test_empty_inputs_do_not_crash(tmp_path):
+    (tmp_path / "bots").mkdir()
+    (tmp_path / "live").mkdir()
+    o, _ = c.build(tmp_path, tmp_path / "s", tmp_path / "d", 1_797_900_000, None)
+    assert o["pick"] == {"まねできる形の相手": None, "盲点の契約": None, "見ていない軸": None} and c.to_md(o)

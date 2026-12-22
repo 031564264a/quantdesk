@@ -68,6 +68,13 @@ mkdir -p $R/data/rpc_answers && chown ubuntu:ubuntu $R/data/rpc_answers
 # 同期を止めないよう llama_survey と同じく別のユニットで動かす（動いていれば二重に起動しない）。答えは次の同期で写す。
 systemctl is-active -q qd-rpc-requests || systemd-run --quiet --collect --unit=qd-rpc-requests --uid=ubuntu \
   -p RuntimeMaxSec=840 -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/rpc_requests.py $R >/dev/null 2>&1 || true
+# 12-22 オーナー指示「常に自分の確認している範囲が狭い可能性を探すように」：1 時間に 1 回、見ている範囲を測る（読むだけ・別のユニット・低い優先度）
+if [ -z "$(find $R/data/coverage.json -mmin -50 2>/dev/null)" ]; then
+  systemctl is-active -q qd-coverage || systemd-run --quiet --collect --unit=qd-coverage --uid=ubuntu -p RuntimeMaxSec=420 -p MemoryMax=400M -p CPUWeight=30 \
+    -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/coverage.py $R >/dev/null 2>&1 || true
+fi
+for f in coverage.json coverage.md; do [ -f $R/data/$f ] && cp -u $R/data/$f $R/wiki/status/$f && chown ubuntu:ubuntu $R/wiki/status/$f; done
+journalctl -u qd-coverage -n 5 --no-pager > $R/wiki/status/coverage_run.txt 2>&1 || true
 journalctl -u qd-rpc-requests -n 3 --no-pager > $R/data/rpc_answers/last_run.txt 2>&1 || true
 mkdir -p $R/wiki/status/rpc_answers
 for f in $R/data/rpc_answers/*.json $R/data/rpc_answers/last_run.txt; do
