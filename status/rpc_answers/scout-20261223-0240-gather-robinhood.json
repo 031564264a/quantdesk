@@ -3,7 +3,7 @@
  "chain": "robinhood",
  "by": "scout",
  "asked": "まとめ仕分け：まだ依頼していない証拠の取引の受領書の要約（tools/scout_batch_gather.py）",
- "answered_at": "2026-12-23 02:59:38 JST",
+ "answered_at": "2026-12-23 03:21:12 JST",
  "lane": "research",
  "txs": [
   {
@@ -31,10 +31,26 @@
   },
   {
    "tx": "0x0f670b6148c9828747d96364f7cefb73d572aab75b797dc4e18f2c7de758ea8b",
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   }
+   "block": 140899590,
+   "status": 1,
+   "from": "0x00553c7635f7002d3a5e2492d43f91d00be42c8f",
+   "to": "0x22d3c5ff1688b4ef7a21cdf811f154fd07395c23",
+   "selector": "0xac9650d8",
+   "value_wei": "0",
+   "gas_used": 256745,
+   "gas_cost_wei": "5440940040000",
+   "n_logs": 5,
+   "erc20_net": {
+    "0x22d3c5ff1688b4ef7a21cdf811f154fd07395c23": {
+     "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec": "-1869034766846924309",
+     "0x117cc2133c37b721f49de2a7a74833232b3b4c0c": "348709258144334689"
+    },
+    "0x8366a39cc670b4001a1121b8f6a443a643e40951": {
+     "0xd0601ce157db5bdc3162bbac2a2c8af5320d9eec": "1869034766846924309",
+     "0x117cc2133c37b721f49de2a7a74833232b3b4c0c": "-348709258144334689"
+    }
+   },
+   "wrap_net": {}
   },
   {
    "tx": "0x6f4c1614f855afb54b918ebaa4784732cdbfb0a84f395f49244237827a5adac0",
@@ -293,6 +309,5 @@
    },
    "wrap_net": {}
   }
- ],
- "busy": 1
+ ]
 }

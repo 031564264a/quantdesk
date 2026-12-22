@@ -3,7 +3,7 @@
  "chain": "hyperevm",
  "by": "scout",
  "asked": "まとめ仕分け：まだ依頼していない証拠の取引の受領書の要約（tools/scout_batch_gather.py）",
- "answered_at": "2026-12-23 02:59:55 JST",
+ "answered_at": "2026-12-23 03:21:18 JST",
  "lane": "research",
  "txs": [
   {
@@ -77,10 +77,26 @@
   },
   {
    "tx": "0x8d33b81b6005fd91f195e6f54df7592a4da74a75187296981d2cf97bebbb4ee7",
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   }
+   "block": 54159658,
+   "status": 1,
+   "from": "0x129c7f15f9e3a5cb40fd403cad331680b65f6b5e",
+   "to": "0xafbe3a3c9970a38d6ec6eb3da77bf76baaff5d93",
+   "selector": "0x00560000",
+   "value_wei": "54159658",
+   "gas_used": 172847,
+   "gas_cost_wei": "210103279823715",
+   "n_logs": 4,
+   "erc20_net": {
+    "0x65818645f86f5019680ad79ba7606943d672a5e9": {
+     "0xb88339cb7199b77e23db6e890353e22632ba630f": "-820647823",
+     "0x5555555555555555555555555555555555555555": "12340611150606699662"
+    },
+    "0xafbe3a3c9970a38d6ec6eb3da77bf76baaff5d93": {
+     "0xb88339cb7199b77e23db6e890353e22632ba630f": "820647823",
+     "0x5555555555555555555555555555555555555555": "-12340611150606699662"
+    }
+   },
+   "wrap_net": {}
   },
   {
    "tx": "0x627959c809fcf7ef5758ae46c8841ea48fd6a5fe49167fe7bc80d5a9366c3efe",
@@ -335,6 +351,5 @@
    },
    "wrap_net": {}
   }
- ],
- "busy": 1
+ ]
 }

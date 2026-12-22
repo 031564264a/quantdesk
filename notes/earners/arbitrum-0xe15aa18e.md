@@ -1,0 +1,5 @@
+# arbitrum 0xe15aa18ec20a2bd677e3dae67256f5cbe2c6f16a
+
+6 チェーンの小さい清算をする相手（earners/2026-12-23-multichain-small-liquidator-0xe15aa18e）。
+
+証拠の取引：0xd5a0a0cbab97f8829152bc0f619c0c13bd3e5e6303c93c09ad3e2aa5fcc792c1、0xb541b597b94b611c8e2f4b75290aced9a58f7e3907a264506eb9623398188340
