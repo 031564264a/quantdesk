@@ -57,7 +57,7 @@ MIN_NET_USD, MIN_NET_SHARE = 0.02, 0.001                  # 依頼を出す純�
 # 早すぎると値段が下がりきる前の薄い分しか取れず、送った後 1 分は次を送れない。勝者の 3 秒前の試算は、大口 5 件で値打ちの 0.08〜0.25% だった（notes/fb のこの単位のノート）
 MIN_POOL_WETH = E18 // 50                                  # これより WETH の少ない v3 のプールは見ない
 POOLS_PER_TOKEN, FRACTIONS = 3, (1, 2, 4, 8, 16)
-PLAN_CHUNK, PLAN_GAS, SIM_GAS = 6, 25_000_000, 6_000_000
+PLAN_CHUNK, PLAN_GAS, SIM_GAS = 12, 25_000_000, 6_000_000      # 1 回の eth_call に 12 通りずつ（売り場を分けると 1 通り 約 150 万ガス）。往復を減らすため
 LOOP_SEC, LOOP_GAP = 20, 0.5
 POOL_TTL = 6 * 3600
 LOG_CHUNK, MAX_LOG_CHUNKS = 2000, 8
@@ -65,6 +65,7 @@ OPEN_EVERY, OPEN_CHUNK, OPEN_CHUNKS, OPEN_BACK, MAX_FOUND = 20, 1000, 3, 9000, 2
 HUGE = 2 ** 255
 
 SESSION = requests.Session()
+SCREEN_OVER, SCREEN_KEEP = 4, 4                            # 組が 4 つを超えたら、粗い試算で上の 4 つに絞ってから細かく試す
 
 
 def kec(b):
@@ -254,25 +255,58 @@ def try_plans(plans, block="latest"):
     return out
 
 
+def best_plans(folio, auction, todo, legs, block="latest"):
+    """組ごとに、WETH がいちばん増える売り場と量。→ [(増分, 材料) か None]。
+    3 回に分けて、全部の組をまとめて試す：① 売り場 1 つずつの組み合わせ（量は 1/4）→ ② いちばん良い売り場で量を変える → ③ その量で、売り場を分ける。"""
+    def cut(bid, n):
+        return bid[2] // n, bid[3] // n + 1
+
+    def ask(rows):                                        # [(組の番号, 印, 材料)] → {組の番号: [(増分, 印, 材料)] 良い順}
+        out = {}
+        for (i, mark, plan), g in zip(rows, try_plans([x[2] for x in rows], block)):
+            if g is not None:
+                out.setdefault(i, []).append((g, mark, plan))
+        return {i: sorted(v, key=lambda t: -t[0]) for i, v in out.items()}
+
+    def options(t):
+        return [[]] if t == WNATIVE else [[g] for g in legs.get(t, [])]
+    one = ask([(i, None, (folio, auction, b[0], b[1], *cut(b, 4), split(x), split(y))) for i, b in enumerate(todo) if b[2] >= 4 for x in options(b[0]) for y in options(b[1])])
+    two = ask([(i, n, (folio, auction, todo[i][0], todo[i][1], *cut(todo[i], n), *got[0][2][6:])) for i, got in one.items() for n in FRACTIONS if todo[i][2] >= n])
+    rows = []
+    for i, got in two.items():
+        n, (x, y) = got[0][1], got[0][2][6:]
+        rx = list(dict.fromkeys(tuple(g[:4] for g in t[2][6]) for t in one[i] if t[2][7] == y))      # 良い順の売り場
+        ry = list(dict.fromkeys(tuple(g[:4] for g in t[2][7]) for t in one[i] if t[2][6] == x))
+        combos = [(a, y) for a in spreads(rx)] + [(x, a) for a in spreads(ry)]
+        if len(rx) > 1 and len(ry) > 1:
+            combos.append((spreads(rx)[-1], spreads(ry)[1]))
+        rows += [(i, m, (folio, auction, todo[i][0], todo[i][1], *cut(todo[i], m), *c)) for m in dict.fromkeys((n, max(1, n // 2))) for c in combos]
+    three = ask(rows)
+    best = [max(two.get(i, []) + three.get(i, []), key=lambda t: t[0], default=None) for i in range(len(todo))]
+    return [t and (t[0], t[2]) for t in best]
+
+
 def best_plan(folio, auction, bid, legs, block="latest"):
-    """1 つの組で、WETH がいちばん増える売り場と量。→ (増分, 材料) か None"""
-    sell, buy, amount, pay = bid
-    ss = [[g] for g in legs.get(sell, [])] if sell != WNATIVE else [[]]
-    bb = [[g] for g in legs.get(buy, [])] if buy != WNATIVE else [[]]
-    cut = lambda n: (amount // n, pay // n + 1)  # noqa: E731
-    p = [(folio, auction, sell, buy, *cut(4), split(s), split(b)) for s in ss for b in bb]
-    got = sorted(((g, i) for i, g in enumerate(try_plans(p, block)) if g is not None), reverse=True)
-    if not got:
-        return None
-    s, b = p[got[0][1]][6], p[got[0][1]][7]
-    rank_s = list(dict.fromkeys(tuple(x[:4] for x in p[i][6]) for _, i in got if p[i][7] == b))      # 良い順の売り場
-    rank_b = list(dict.fromkeys(tuple(x[:4] for x in p[i][7]) for _, i in got if p[i][6] == s))
-    combos = [(s, b)] + [(x, b) for x in spreads(rank_s)] + [(s, x) for x in spreads(rank_b)]
-    if len(rank_s) > 1 and len(rank_b) > 1:
-        combos.append((spreads(rank_s)[-1], spreads(rank_b)[1]))
-    p2 = [(folio, auction, sell, buy, *cut(n), a, c) for n in FRACTIONS if amount // n for a, c in combos]
-    done = [(g, x) for g, x in zip(try_plans(p2, block), p2) if g is not None]
-    return max(done, key=lambda t: t[0]) if done else None
+    return best_plans(folio, auction, [bid], legs, block)[0]
+
+
+def screen(folio, auction, todo, legs, block="latest"):
+    """組が多いとき：1 組につき粗い 1〜4 通り（いちばん深い v3 と、最後の売り場。量は 1/4）だけ試し、良い順に SCREEN_KEEP 組を残す。→ (残す組, {外した組: 増分})"""
+    if len(todo) <= SCREEN_OVER:
+        return todo, {}
+    ends = lambda t: [[]] if t == WNATIVE else [[g] for g in dict.fromkeys((legs[t][0], legs[t][-1]))] if legs.get(t) else []  # noqa: E731
+    plans, at = [], []
+    for i, (sell, buy, amount, pay) in enumerate(todo):
+        for s in ends(sell):
+            for b in ends(buy):
+                plans.append((folio, auction, sell, buy, amount // 4, pay // 4 + 1, split(s), split(b)))
+                at.append(i)
+    best = {}
+    for i, g in zip(at, try_plans(plans, block)):
+        if g is not None:
+            best[i] = max(g, best.get(i, g))
+    keep = sorted(best, key=best.get, reverse=True)[:SCREEN_KEEP]
+    return [todo[i] for i in keep], {todo[i][:2]: g for i, g in best.items() if i not in keep}
 
 
 def spreads(rank):
@@ -328,9 +362,10 @@ def look(state, res, name, folio, auction, usd, head):
     raw = rpc("eth_call", [{"to": folio, "data": "0x" + S_ASSETS.hex()}, "latest"])
     tokens = [t.lower() for t in decode(["address[]", "uint256[]"], bytes.fromhex(raw[2:]))[0]]
     legs, gaps = legs_for(state, tokens), {}
-    for bid in bids(folio, auction, tokens):
+    todo, rest = screen(folio, auction, bids(folio, auction, tokens), legs)
+    gaps.update({f"{name}/{auction}/{a[:8]}/{b[:8]}": round(g / E18 * usd, 4) for (a, b), g in rest.items()})
+    for bid, best in zip(todo, best_plans(folio, auction, todo, legs)):
         tag = f"{name}/{auction}/{bid[0][:8]}/{bid[1][:8]}"
-        best = best_plan(folio, auction, bid, legs)
         if best is None:
             fail(res, "sim_revert_swap", tag + " 売り場が無いか、どれも通らない")
             continue

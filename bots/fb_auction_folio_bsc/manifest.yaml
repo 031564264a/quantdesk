@@ -1,0 +1,26 @@
+name: fb_auction_folio_bsc
+author: earner/opus-5.6
+type: auction                # 時間で値段が下がる競売（1 取引、利益不足は取り消し）
+template: none
+chain: bsc
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 契約は bots/fb_auction_folio_base/live/Contract.sol と同じ（この単位には live/ をまだ付けない）
+labels: {type: 時間で値段が下がる競売, continuity: 毎月 1〜3 回, counterpart: passive, competition: BSC では未確認, capital: 不要}
+earner_evidence: >
+  BSC の落札の取引はまだ読めていない（RPC の依頼 earner-20261223-0445-cmc20-bids）。同じ仕組みの Base の競売で落札している
+  0x35943e19457bf9a4b4d3b6ef9e3d69888de67372 と 0x99b3724fdb3d1af2490bd72d389126a9b629bb27
+  （0xb25b7f4fee287b5e977496006e7f45db5b100b9c4f27943a4296d493c2126d6a）をまねる。
+not_duplicate: fb_auction_folio_base は Base だけ。BSC の競売を見る単位は無い。
+simulates: >
+  FolioBidder.take を state override で eth_call する。利益は WBNB の増分。
+unverified: >
+  純益（落札 0 件しか読めていない）。相手の数と速さ。XLM は WBNB と組の売り場が浅く落札しない。
+expectation:
+  expected: "1 月の初めの競売まで no_opportunity だけ。競売の間は gaps_usd が 0 へ近づき、プラスなら sim_positive_step"
+  good_signs: ["競売の間に gaps_usd がプラスになる組がある"]
+  bad_signs: ["依頼の答えで、勝者に残った額がガス代以下だった（DISABLED にする）"]
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won_race / lost_race"]

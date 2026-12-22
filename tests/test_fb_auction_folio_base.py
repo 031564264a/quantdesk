@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 UNITDIR = ROOT / "bots" / UNIT
 sys.path.insert(0, str(ROOT))
 E18 = 10 ** 18
+HTTP = requests.Session()          # 接続を使い回す（1 回ごとに開くと、全テストを同時に流したときに PC の空きポートが尽きる）
 
 
 def tool(name):
@@ -106,6 +107,16 @@ def test_study_race(monkeypatch):
     assert st["race_cum"]["unknown"] == 3
 
 
+def test_screen_keeps_the_best_pairs(monkeypatch):
+    """組が多いときは、粗い試算の良い順に 4 組だけ残す。外した組の額は成績に残す。売り場の無い組は落ちる。"""
+    monkeypatch.setattr(u, "try_plans", lambda plans, block="latest": [None if p[4] == 9 else p[4] - 100 for p in plans])
+    legs = {"a": [(0, "x", 0, 0), (1, "y", 0, 0)], "b": [(0, "z", 0, 0)]}
+    todo = [("a", "b", 4 * n, 8) for n in (50, 9, 300, 200, 120, 90)] + [("c", "b", 4000, 8)]
+    keep, rest = u.screen("f", 1, todo, legs)
+    assert [b[2] // 4 for b in keep] == [300, 200, 120, 90] and rest == {("a", "b"): -50}
+    assert u.screen("f", 1, todo[:4], legs) == (todo[:4], {})
+
+
 def test_discover_only_known_implementations(monkeypatch):
     """名簿に無い Folio は、中身の契約が証拠と同じ版のときだけ足す。にせの印を出した契約は触らない。"""
     good, fake, asked = "0x" + "11" * 20, "0x" + "22" * 20, []
@@ -129,7 +140,7 @@ def test_discover_only_known_implementations(monkeypatch):
 # ---------- anvil ----------
 
 def _rpc(url, m, p):
-    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=20).json()
+    j = HTTP.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=20).json()
     if "error" in j:
         raise RuntimeError(j["error"])
     return j["result"]
