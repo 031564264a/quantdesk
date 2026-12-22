@@ -75,6 +75,11 @@ HEAD_SHARE_SEC = 0.15     # 同じチェーンの市場どうしでブロック�
 TAG = threading.local()   # チェーンごとのスレッドで「latest」か「pending」か
 FULL_SCAN_SEC = 600
 WATCH_HF = 1.05
+# 12-23（notes/fb/2026-12-23-0347-flashl2-warm-list.md）：12-05 に割れた借金 1,000 ドル以上の 19 人のうち 5 人は、10 分前の HF が 1.05〜1.09 で、
+# 10 分おきの見直しでは割れるまでに見張りに入らなかった。1.15 までの人を別の一覧（warm）で短い間隔で読み直し、近づいたら見張りに入れる
+WARM_HF, WARM_MIN_USD, WARM_MAX = 1.15, 500.0, 1500
+WARM_SEC, WARM_FAST_SEC = 60, 10      # ふだん／値段が動いているとき（前の読みから HF の真ん中の値が WARM_MOVE より大きく動いた）
+WARM_MOVE = 0.004
 # 12-20 04:05（オーナー指示「利益が出ない要因を全て修正して」、研究役の提案 2026-12-20-flashl2-debt-cap-zombies）：
 # DEBT_MAX 5,000 → 50,000,000 ドル。24 時間の利益の 98%（1,052 ドル）を出した 2 件は借入 35,247・16,596 ドルで、見張りにすら入っていなかった。
 # 損の上限は変わらない（フラッシュローンは足りなければ取引ごと取り消し＝損はガス代だけ。送る前の試算と閉じ込めの確認もそのまま）。
@@ -604,6 +609,7 @@ class Chain(threading.Thread):
         self.graph_state, self.graph_last = "", ""
         self.last_full = 0
         self._scan = None     # 全体の見直しのスレッド
+        self.warm, self.warm_mid, self.warm_gap, self.warm_at, self._warm = [], None, WARM_SEC, 0.0, None
         self.reserves = None  # asset -> (id, aToken, vDebt, decimals)
         self.oracle = None
         # 12-20 live-ops（提案 2026-12-20-flashl2-loop-cadence の案 1、数えるだけ）：1 周の時間・head の飛び・全体の見直しの秒
@@ -617,7 +623,7 @@ class Chain(threading.Thread):
             try:
                 j = json.loads((HERE / f"watch_{self.n}.json").read_text())
                 if time.time() - float(j.get("t", 0)) < 3600:
-                    self.users.update(str(u).lower() for u in j.get("users", [])[:WATCH_MAX])
+                    self.users.update(str(u).lower() for u in j.get("users", [])[:WATCH_MAX] + j.get("warm", [])[:WARM_MAX])
                     self.s["seeded_from_dryrun"] = len(j.get("users", []))
                     self.s["borrowers"] = len(self.users)
             except (OSError, ValueError):
@@ -725,7 +731,7 @@ class Chain(threading.Thread):
         zombies, seen = 0, 0.0
         users = list(self.users)
         res = multicall(self.n, [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users])
-        w = []
+        w, warm = [], []
         for u, (ok, b) in zip(users, res):
             if not ok:
                 continue
@@ -739,15 +745,49 @@ class Chain(threading.Thread):
             seen += debt / 1e8
             if hf / 1e18 <= WATCH_HF and DEBT_MIN <= debt / 1e8 <= DEBT_MAX:
                 w.append((u, hf / 1e18))
+            elif WATCH_HF < hf / 1e18 <= WARM_HF and debt / 1e8 >= WARM_MIN_USD:
+                warm.append((u, hf / 1e18))
         self.s["zombies_skipped"] = zombies
         self.s["debt_seen_usd"] = round(seen)     # プールの借金の合計と比べて、知らない借り手がどれだけ居るかを見る
         self.watch = [u for u, _ in watch_order(w)[:WATCH_MAX]]
+        self.warm = [u for u, _ in sorted(warm, key=lambda x: x[1])[:WARM_MAX]]
+        self.s["warm"] = len(self.warm)
         if MODE == "dryrun":   # 12-17 01:25：本番（send）は live レーンで借り手を集められないので、試し打ちの見張りを渡す
             try:
-                (HERE / f"watch_{self.n}.json").write_text(json.dumps({"t": time.time(), "users": self.watch}))
+                (HERE / f"watch_{self.n}.json").write_text(json.dumps({"t": time.time(), "users": self.watch, "warm": self.warm}))
             except OSError:
                 pass
         self.s["watching"] = len(self.watch)
+
+    def read_warm(self):
+        """全体の見直しの間に、HF が WATCH_HF まで下がった人を見張りに足す。裏のスレッドで動く（見張りを止めない）。"""
+        TAG.v = "latest"
+        try:
+            t0, warm = time.time(), list(self.warm)
+            hfs, near = [], []
+            for u, (ok, b) in zip(warm, multicall(self.n, [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in warm])):
+                if not ok:
+                    continue
+                _, debt, _, _, _, hf = decode(["uint256"] * 6, b[:192])
+                if debt:
+                    hfs.append(hf / 1e18)
+                    if hf <= WATCH_HF * 1e18:
+                        near.append((u, hf / 1e18))
+            mid = sorted(hfs)[len(hfs) // 2] if hfs else None
+            moved = mid is not None and self.warm_mid is not None and abs(mid / self.warm_mid - 1) > WARM_MOVE
+            self.warm_mid, self.warm_gap = mid, WARM_FAST_SEC if moved or near else WARM_SEC
+            if near:
+                have = set(self.watch)
+                add = [u for u, _ in sorted(near, key=lambda x: x[1]) if u not in have]
+                self.watch = add + self.watch[:max(0, WATCH_MAX - len(add))]      # 見張りは 1 に近い順なので、遠い側を外す
+                self.watch = self.watch[:WATCH_MAX]
+                gone = {u for u, _ in near}
+                self.warm = [u for u in self.warm if u not in gone]
+                self.s["warm_promoted"] = self.s.get("warm_promoted", 0) + len(add)
+                self.s["watching"] = len(self.watch)
+            self.s["warm_sec"] = round(time.time() - t0, 2)
+        except Exception as e:  # noqa: BLE001
+            self._error(e)
 
     def load_reserves(self):
         assets = decode(["address[]"], call(self.n, self.c["pool"], S_RESERVES))[0]
@@ -1217,6 +1257,11 @@ class Chain(threading.Thread):
                     self.handle(u, head)
                 except Exception as e:  # noqa: BLE001
                     self._error(e)
+        scanning = self._scan and self._scan.is_alive()
+        if self.warm and not twin and not scanning and now - self.warm_at > self.warm_gap and not (self._warm and self._warm.is_alive()):
+            self.warm_at = now
+            self._warm = threading.Thread(target=self.read_warm, daemon=True)
+            self._warm.start()
         if now - self.last_full > FULL_SCAN_SEC and not (self._scan and self._scan.is_alive()):
             self.last_full = now
             self._scan = threading.Thread(target=self.scan, args=(head,), daemon=True)

@@ -107,6 +107,7 @@ def test_twin_keeps_the_handoff_but_reads_no_watchers(monkeypatch, tmp_path):
     scans = []
     c.n, c.c, c.s = "arbitrum", {"block_sec": 0.25}, {"blocks": 0, "errors": 0}
     c.watch, c.tried, c.wait, c.last_full, c._scan, c.t_gap = ["0x1"], {}, {}, 0, None, []
+    c.warm, c.warm_at, c.warm_gap, c._warm, c.inflight = [], 0.0, 60, None, {}
     c.scan = lambda head: scans.append(head)
     c.read_watch = lambda w: (_ for _ in ()).throw(AssertionError("本番と同じ市場では見張りを読まない"))
     (tmp_path / "stats_send.json").write_text(json.dumps({"updated": time.time(), "arbitrum": {}}))

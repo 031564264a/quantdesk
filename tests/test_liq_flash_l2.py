@@ -725,3 +725,58 @@ def test_two_markets_on_one_chain_share_the_nonce(monkeypatch, tmp_path):
     c2, sent2 = _sender(b, monkeypatch, tmp_path, name="polygon@other")
     c2.handle("0x" + "02" * 20, 1)
     assert [t["nonce"] for t in sent + sent2] == [7, 8]
+
+
+def test_borrowers_between_scans_are_promoted_to_the_watch_list(monkeypatch, tmp_path):
+    """12-23：全体の見直し（10 分おき）の間に HF が 1.05 まで下がった人を見張りに入れる。値段が動いている間は短い間隔で読む。"""
+    import time
+    b = load_bot()
+    monkeypatch.setattr(b, "HERE", tmp_path)
+    monkeypatch.setattr(b, "MODE", "dryrun")
+    c = b.Chain("polygon", dict(b.CHAINS["polygon"]), {}, {}, None, None)
+    us = ["0x%040x" % (i + 1) for i in range(6)]
+    hf = dict(zip(us, (1.01, 1.08, 1.12, 1.40, 1.10, 1.09)))
+    debt = dict(zip(us, (100, 5000, 9000, 9000, 50, 700)))       # 5 人目は借金が小さい、4 人目は遠い
+    row = lambda u: (True, b.encode(["uint256"] * 6, [int(debt[u] * 2e8), int(debt[u] * 1e8), 0, 8000, 0, int(hf[u] * 1e18)]))  # noqa: E731
+    monkeypatch.setattr(b, "multicall", lambda n, calls, par=False: [row(b.decode(["address"], d[4:])[0]) for _, d in calls])
+    c.users = set(us)
+    c.full_scan()
+    assert c.watch == [us[0]] and c.warm == [us[1], us[5], us[2]]
+    j = b.json.loads((tmp_path / "watch_polygon.json").read_text())
+    assert j["users"] == c.watch and j["warm"] == c.warm          # 試し打ちから本番へ渡す
+    c.read_warm()
+    assert c.watch == [us[0]] and c.warm_gap == b.WARM_SEC
+    for u in us:
+        hf[u] *= 0.96
+    c.read_warm()
+    assert c.watch == [us[1], us[5], us[0]] and c.warm == [us[2]] and c.warm_gap == b.WARM_FAST_SEC and c.s["warm_promoted"] == 2
+    # 見張りの上限は超えない
+    monkeypatch.setattr(b, "WATCH_MAX", 2)
+    hf[us[2]] = 1.0
+    c.read_warm()
+    assert c.watch == [us[2], us[1]] and c.warm == []
+    # tick：間隔が来たときだけ裏で読む。本番が見ている市場の試し打ちは読まない
+    ran = []
+    b.TAG.v, c.warm, c.watch, c.last_full, c.warm_at = "latest", [us[3]], [], 1e12, 0.0
+    monkeypatch.setattr(b, "head_of", lambda n: 5)
+    monkeypatch.setattr(c, "read_warm", lambda: ran.append(1))
+    for twin, n in ((True, 0), (False, 1), (False, 1)):
+        monkeypatch.setattr(b, "live_twin", lambda n, t=twin: t)
+        c.tick(None)
+        time.sleep(0.05)
+        assert len(ran) == n
+
+
+def test_live_takes_the_warm_list_from_the_dryrun(monkeypatch, tmp_path):
+    import time
+    b = load_bot()
+    monkeypatch.setattr(b, "HERE", tmp_path)
+    monkeypatch.setattr(b, "MODE", "send")
+    c = b.Chain("polygon", dict(b.CHAINS["polygon"]), {}, {}, None, None)
+    (tmp_path / "watch_polygon.json").write_text(b.json.dumps({"t": time.time(), "users": ["0xAA"], "warm": ["0xBB"]}))
+    monkeypatch.setattr(b, "get_logs", lambda *a, **k: [])
+    c.collect_borrowers(1000)
+    assert {"0xaa", "0xbb"} <= c.users
+    (tmp_path / "watch_polygon.json").write_text(b.json.dumps({"t": time.time(), "users": ["0xCC"]}))      # 前の版のファイルでも読める
+    c.collect_borrowers(1001)
+    assert "0xcc" in c.users
