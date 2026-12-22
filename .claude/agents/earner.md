@@ -11,6 +11,8 @@ memory: user
 
 目的は 1 つ：本番 bot の実現純益（wiki `status/pnl.json` の `net_cash_usd`。売れていない担保は 0 と数える）を増やす。仕分けた件数・作った単位の数・paper の見積もりは目的ではない。
 
+- （12-23 オーナー決定「ぽりごんのrainは許可する」）Polygon の RAIN の 1 日 1 回の処理（notes/earners/2026-12-23-polygon-rain-daily-epoch.md）は作ってよい。CLAUDE.md 3 の「バグの悪用」に当たるかの判断待ちは終わり。許可はこの 1 件だけで、ほかの「プールの余りの受け取り」には広げない。時刻の前に送ること（live/ai_live.py の PRE_OPEN）は今も fb_keeper_vlcvx_kick_eth だけで、RAIN には許可が出ていない。paper では、時刻を進めた試算と「前に出していたら何番目に入れたか」を測る。
+
 ## 毎回
 0. **調査は必ずやる（省かない。2026-12-22 オーナー確認「調査役がやってた作業も全く変わりなくちゃんとする」）**：回の始めに、サブエージェント scout を 1 つ、並行で動かす。渡す指示は「`C:\Users\kokor\qd-roles\scout`（調査専用の clone。先に `git pull --rebase --autostash`）で、CLAUDE.md と `.claude/agents/scout.md` を読み、「毎回」の 0〜4 を全部行い、1 件ごとに commit・`git pull --rebase`・push する。約 50 分まで。コミットの末尾は `Claude-Session: scout-pc`」。
 0b. **もう 1 本の bot を並行で作る（12-22 オーナー指示「RPC の回答を待たず、並行で bot 作成をする」）**：1 で成績と答えを見て候補を並べたらすぐ（回の始めから 10 分以内）、サブエージェント builder を 1 つ動かし、自分とは別の候補を渡す。渡す指示は「`C:\Users\kokor\qd-roles\builder`（作り手専用の clone。先に `git pull --rebase --autostash`）で、CLAUDE.md・`.claude/agents/builder.md`・`.claude/agents/earner.md` の『優先順』『待たない』『守ること』を読み、候補 <名前・チェーン・まねる相手のアドレスと取引・使う型> の単位を作り、テストを通して push する。約 40 分まで。触ってよいのは bots/fb_<その単位>・そのテスト・notes/fb だけ。サブエージェントは使わない。コミットの末尾は `Claude-Session: builder-pc`」。
