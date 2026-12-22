@@ -419,3 +419,72 @@ def test_send_refuses_when_profit_would_stay_in_uncashable_debt_token(monkeypatc
     c.send(best, {"user": "0x" + "bb" * 20}, 1, 0, 3000.0)
     assert c.s.get("skip_not_cash") == 1
     assert "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913" in b.CASH_TOKENS["base"]
+
+
+def _big_chain(b, monkeypatch, positions, profit, name="polygon"):
+    """借り手の持ち物と「担保・額・経路 → 利益（借入の通貨。None は取り消し）」を決めた偽の市場。"""
+    c = b.Chain(name, {"pool": "0x" + "79" * 20, "block_sec": 2, "log_chunk": 1000, "chain_id": 137, "router": "0x" + "68" * 20,
+                       "wnative": "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270", "l1_fee_usd": 0}, {}, {}, None, None)
+    c.reserves = {}
+    asked = []
+    monkeypatch.setattr(c, "positions", lambda u: positions)
+
+    def fake(data, override):
+        coll, debt, user, amount, path, _ = b.decode(["address", "address", "address", "uint256", "bytes", "uint256"], data[4:])
+        asked.append((coll, debt, amount, path))
+        p = profit(coll, amount, path)
+        return (b.encode(["uint256"], [p]), None) if p is not None else (None, RuntimeError("execution reverted"))
+    monkeypatch.setattr(c, "_try", fake)
+    return c, asked
+
+
+USDT_P, WBTC_P, WETH_P = "0xc2132d05d31c914a87c6611c10748aeb04b58e8f", "0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6", "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619"
+
+
+def test_big_debt_repays_the_size_that_earns_most(monkeypatch):
+    """12-23：借金が大きい借り手は、全額・半分では値が滑って赤字でも、一部だけ返せば黒字になる（12-05 の Polygon・Optimism の 12 件中 11 件）。"""
+    b = load_bot()
+    debts, cols = [(USDT_P, 988_650 * 10 ** 6, 6, 10 ** 8, 988_650.0)], [(WBTC_P, 30 * 10 ** 8, 8, 43_000 * 10 ** 8, 1_297_143.0)]
+    good = b.v3_path([WBTC_P, WETH_P, USDT_P], [500, 500])
+
+    def profit(coll, amount, path):      # 5% の上乗せ − 額の 2 乗の滑り。3,000 ドル付近がいちばん良い。通るのは WETH を挟む道だけ
+        usd = amount / 1e6
+        got = usd * 0.05 - usd * usd * 8e-6
+        return int(got * 1e6) if path == good and got > 0 else None
+    c, asked = _big_chain(b, monkeypatch, (debts, cols), profit)
+    best = c.simulate("0x" + "bb" * 20)
+    assert best["fee"] == "hop:weth:500/500" and best["size"] == "part" and abs(best["amount"] - 3000 * 10 ** 6) <= 1
+    assert abs(best["profit_usd"] - 78.0) < 0.01 and bytes.fromhex(best["path"]) == good and best["debt"] == USDT_P
+    assert len(asked) == len(b.routes(WBTC_P, USDT_P, c.c, "polygon")) + len(b.HOP_FEES) + 4      # 道の全部 ＋ 通った 1 本 × 4 つの額
+    assert len({a[3] for a in asked if a[2] > 1001 * 10 ** 6}) == 1
+
+
+def test_big_debt_gives_up_after_the_small_probe_and_retries_soon(monkeypatch):
+    """小さい額で 1 本も通らなければ、大きい額は試さない。待ちは最大 2 分（小口は今までどおり 1 時間まで）。"""
+    b = load_bot()
+    debts, cols = [(USDT_P, 50_000 * 10 ** 6, 6, 10 ** 8, 50_000.0)], [(WBTC_P, 2 * 10 ** 8, 8, 43_000 * 10 ** 8, 60_000.0)]
+    c, asked = _big_chain(b, monkeypatch, (debts, cols), lambda *a: None)
+    monkeypatch.setattr(c, "ask_quotes", lambda h: None)
+    u = "0x" + "bb" * 20
+    for _ in range(9):
+        c.handle(u, 1)
+    assert all(a[2] <= 1000 * 10 ** 6 for a in asked) and c.wait[u] == b.PARTIAL_WAIT_MAX and c.s["sim_ok"] == 0
+    small = ([(USDT_P, 600 * 10 ** 6, 6, 10 ** 8, 600.0)], [(WBTC_P, 2 * 10 ** 6, 8, 43_000 * 10 ** 8, 860.0)])
+    monkeypatch.setattr(c, "positions", lambda x: small)
+    asked.clear()
+    for _ in range(9):
+        c.handle(u, 1)
+    assert {a[2] for a in asked} == {600 * 10 ** 6 + 600 * 10 ** 3 + 1} and c.wait[u] == 3600      # 小口は全額だけ
+
+
+def test_big_debt_prefers_cashable_debt_and_skips_tiny_collateral(monkeypatch):
+    """いちばん大きい借金が換金できない通貨なら、換金できる借金（5,000 ドル以上）の方を返す。担保が 1,200 ドル未満なら試さない。"""
+    b = load_bot()
+    odd = "0x" + "ee" * 20
+    debts = [(odd, 90_000 * 10 ** 18, 18, 10 ** 8, 90_000.0), (USDT_P, 20_000 * 10 ** 6, 6, 10 ** 8, 20_000.0)]
+    cols = [(WBTC_P, 3 * 10 ** 8, 8, 43_000 * 10 ** 8, 129_000.0), (odd, 10 ** 18, 18, 10 ** 8, 1.0)]
+    c, asked = _big_chain(b, monkeypatch, (debts, cols), lambda coll, amount, path: amount // 100)
+    best = c.simulate("0x" + "bb" * 20)
+    assert best["debt"] == USDT_P and {a[1] for a in asked} == {USDT_P} and {a[0] for a in asked} == {WBTC_P} and best["size"] == "full"
+    c, asked = _big_chain(b, monkeypatch, (debts, [(WBTC_P, 10 ** 5, 8, 43_000 * 10 ** 8, 43.0)]), lambda *a: 1)
+    assert c.simulate("0x" + "bb" * 20) is None and asked == [] and c.s["skip_no_coll"] == 1

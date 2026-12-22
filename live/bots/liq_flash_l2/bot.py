@@ -453,6 +453,23 @@ CASH_TOKENS = {
 HOP_FEES = ((500, 500), (3000, 500), (500, 3000), (3000, 3000), (100, 500), (500, 100))
 
 
+# 12-23（notes/fb/2026-12-23-0300-flashl2-partial.md）：大きい借金は、一部だけ返す。12-05 に他人が取った大口のうち 1 つ前のブロックで割れていた 12 件を
+# この契約で再現すると、全額・半分では 1 件しか黒字にならず、1,000〜10,000 ドルに分けると 11 件が黒字だった（売り場が薄く、一度に売ると値が滑る）。
+# Polygon は WETH を挟む道が無かった（wnative は WPOL）。大きい借金のときだけ足す（follow.py の見積もりの数は変えない）
+PARTIAL_MIN_USD = 5000.0
+PROBE_USD, PARTIAL_USD = 1000.0, (3000.0, 10000.0)
+PROBE_KEEP = 3            # 小さい額で通った道のうち、大きい額も試す数
+PARTIAL_WAIT_MAX = 120    # 大きい借金は、売り場の値段が戻ればまた黒字になる。待ちを 1 時間まで延ばさない
+WETH_MID = {"polygon": "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619"}
+
+
+def weth_routes(coll, debt, chain):
+    mid = WETH_MID.get(chain.split("@")[0])
+    if not mid or mid in (coll.lower(), debt.lower()) or coll.lower() == debt.lower():
+        return []
+    return [(f"hop:weth:{f1}/{f2}", v3_path([coll, mid, debt], [f1, f2])) for f1, f2 in HOP_FEES]
+
+
 def routes(coll, debt, chain_cfg, chain):
     """直のプール（手数料 4 段）を先に、だめなら 2 段（WETH／USDC 経由）。"""
     if coll.lower() == debt.lower():
@@ -508,6 +525,7 @@ class Chain(threading.Thread):
         # P60（12-17 18:40 Opus）：試算が全部落ちた借り手は 30 秒ごとに最大 48 回の eth_call を繰り返していた
         # （Arbitrum 16,720・Polygon 28,215 回、sim_ok 0、live レーンの容量切れ 671 回）。落ちるたびに待ちを倍（30 秒→最大 1 時間）。
         self.wait = {}
+        self.big = set()      # 一部だけ返す形で試した借り手（待ちの上限が短い）
         self._quotes = {}
         self.back = self.fwd = None
         self.graph_state, self.graph_last = "", ""
@@ -702,6 +720,10 @@ class Chain(threading.Thread):
         debts, cols = self.positions(user)
         if not debts or not cols:
             return None
+        if debts[0][4] >= PARTIAL_MIN_USD:
+            self.big.add(user)
+            return self.simulate_partial(user, debts, cols)
+        self.big.discard(user)
         d_asset, d_bal, d_dec, d_px, _ = debts[0]
         # P36（12-15 10:20 Opus）：Arbitrum の InvalidBurnAmount 2,263 件は担保 0 ドルの借り手（見本 0x04511e23… 借入 21 ドル・WETH 担保 0）
         # への試し＝不良債権で、担保を受け取れずに必ず落ちる。半分の返済分の担保も無い借り手は試さない（送信にも使わない）。
@@ -752,6 +774,50 @@ class Chain(threading.Thread):
             if best is not None:
                 break              # 前の担保で通った組み合わせがあれば次の担保は試さない
         return best
+
+    def simulate_partial(self, user, debts, cols):
+        """借金が大きい借り手：小さい額（PROBE_USD）で全部の道を試し、通った道の良い順に、額を増やして試す。いちばん利益の大きい組を返す。
+        小さい額で 1 本も通らない担保は、額を増やしても値が滑るだけなので試さない（前は全額と半分で最大 32 回試していた）。
+        一部だけ返すので、残る借入は必ず 1,000 ドルを超える（MustNotLeaveDust にならない）。損の上限は前と同じ（取り消し＝ガス代だけ）。"""
+        cash = CASH_TOKENS.get(self.n.split("@")[0], set())
+        d_asset, d_bal, d_dec, d_px, d_usd = next((d for d in debts if d[0].lower() in cash and d[4] >= PARTIAL_MIN_USD), debts[0])
+        override = dry_override(self.c) if MODE != "send" else None
+        self.s["partial_users"] = self.s.get("partial_users", 0) + 1
+
+        def run(c_asset, jobs):
+            """[(種類, 額, 手数料の名前, 経路)] を並べて試す → 通ったもの"""
+            sent, ok = [(j, submit(self._try, liq_data(c_asset, d_asset, user, j[1], j[3], 0), override)) for j in jobs], []
+            for (kind, amount, fee, path), job in sent:
+                ret, err = job.result()
+                if err is not None:
+                    self._note_revert(err, kind, user, debts, cols, d_asset, d_bal, c_asset, fee)
+                    continue
+                profit = decode(["uint256"], ret)[0]
+                ok.append({"collateral": c_asset, "debt": d_asset, "amount": amount, "fee": fee, "path": path.hex(), "profit": profit,
+                           "profit_usd": round(profit * d_px / 10 ** d_dec / 1e8, 6), "debt_price": d_px, "debt_dec": d_dec, "size": kind})
+            return sorted(ok, key=lambda x: -x["profit"])
+
+        def part(usd):
+            return int(d_bal * usd / d_usd)
+        opts = [c for c in cols[:3] if c[4] >= PROBE_USD * 1.2]
+        if not opts:
+            self.s["skipped"] += 1
+            self.s["skip_no_coll"] = self.s.get("skip_no_coll", 0) + 1
+            return None
+        for c_asset, _, _, _, c_usd in opts:
+            rs = routes(c_asset, d_asset, self.c, self.n) + weth_routes(c_asset, d_asset, self.n)
+            ok = run(c_asset, [("part", part(PROBE_USD), fee, path) for fee, path in rs])
+            if not ok:
+                continue
+            sizes = [("part", part(u)) for u in PARTIAL_USD if u <= d_usd / 2 and c_usd >= u * 1.2]
+            if c_usd >= d_usd * 0.5 * 1.05:
+                sizes.append(("half", d_bal // 2))
+            if c_usd >= d_usd * 1.05:
+                sizes.append(("full", d_bal + d_bal // 1000 + 1))
+            more = run(c_asset, [(k, a, x["fee"], bytes.fromhex(x["path"])) for x in ok[:PROBE_KEEP] for k, a in sizes])
+            self.s["partial_ok"] = self.s.get("partial_ok", 0) + 1
+            return max(ok + more, key=lambda x: x["profit"])
+        return None
 
     def _try(self, data, override):
         """試算 1 回。(戻り値, 失敗の理由) を返す。取引の失敗ではない例外（時間切れなど）はそのまま上げる。"""
@@ -813,7 +879,7 @@ class Chain(threading.Thread):
         self.ask_quotes(head)
         best = self.simulate(user)
         if best is None:
-            self.wait[user] = min(self.wait.get(user, 30) * 2, 3600)
+            self.wait[user] = min(self.wait.get(user, 30) * 2, PARTIAL_WAIT_MAX if user in self.big else 3600)
             self.s["backoff_users"] = sum(1 for v in self.wait.values() if v > 30)
             return
         self.wait.pop(user, None)
