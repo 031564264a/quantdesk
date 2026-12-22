@@ -180,6 +180,8 @@ class Follow(threading.Thread):
             try:
                 if not self.api.live_twin(self.n):
                     self.prep()
+                    if self.api.MODE == "send":
+                        self.api.rpc(self.n, "qd_warm", [2], 4)      # 送信の接続を開いたままにする
             except Exception as e:  # noqa: BLE001
                 self._err(e)
             time.sleep(PREP_SEC)

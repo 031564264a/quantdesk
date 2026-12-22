@@ -21,6 +21,14 @@ UNITDIR = ROOT / "bots" / "fb_liq_moonwell_base"
 sys.path.insert(0, str(ROOT))
 
 
+@pytest.fixture(autouse=True)
+def _read_logs_every_step(monkeypatch):
+    """ログ読みの間引き（12-23）は test_accounts_first で見る。ほかのテストは毎回読む。"""
+    monkeypatch.setattr(u, "SCAN_SEC", 0)
+    monkeypatch.setattr(u, "RACE_SEC", 0)
+
+
+
 def tool(name):
     for d in (Path("/opt/tools"), Path.home() / ".foundry" / "bin"):
         if (d / name).exists():
@@ -544,9 +552,12 @@ def test_evm_full_step_and_race(env, monkeypatch):
     assert r2["race"]["won_race"] == 1 and r2["third_party_liqs"] == 1
     assert r2["top_liquidators"][0][0] == env["admin"].lower()
     # BOB は同じ機会のまま（数え直さない）。ALICE は半分清算されてもまだ shortfall（担保 50.5×0.8 < 借入 45）→ 残りは新しい機会として 1 回
-    assert r2["sim_positive_step"] == 1 and r2["shortfall_accounts"] == 2 and r2["sim_positive_now"] == 2
+    # （12-23：試算を先にしたので、見比べの後の回 r3 で数える。依頼は r2 でも出ている）
+    assert r2["sim_positive_step"] == 0 and r2["shortfall_accounts"] == 2 and r2["sim_positive_now"] == 2 and len(r2["intents"]) == 2
     r3 = u.step(st)
-    assert r3["sim_positive_step"] == 0 and r3["est_net_usd"] == 0.0 and r3["open_episodes"] == 2
+    assert r3["sim_positive_step"] == 1 and r3["open_episodes"] == 2
+    r4 = u.step(st)
+    assert r4["sim_positive_step"] == 0 and r4["est_net_usd"] == 0.0 and r4["open_episodes"] == 2
 
 
 @need_evm
@@ -759,3 +770,60 @@ def test_seen_debt_is_counted_a_little_at_a_time(monkeypatch):
     monkeypatch.setattr(u, "multicall", lambda c: 1 / 0)
     u.note_debts(st, res, now + u.DEBT_EVERY_SEC)
     assert res["debt_error"] and res["debt_total_usd"] == 25 * 14 * 5
+
+
+def test_accounts_first(monkeypatch):
+    """12-23（速さ）：2 回目からは口座を先に見る。ログは SCAN_SEC に 1 回、試すべき人が居る間は RACE_SEC に 1 回。"""
+    monkeypatch.setattr(u, "SCAN_SEC", 5)
+    monkeypatch.setattr(u, "RACE_SEC", 60)
+    for name, short in (("calm", []), ("busy", ["x"])):
+        order, st = [], {"fwd": 1, "scan_t": 0}
+        clock = [10_000.0]
+        monkeypatch.setattr(u.time, "time", lambda: clock[0])
+        monkeypatch.setattr(u, "rpc", lambda m, p, *a: hex(100))
+        monkeypatch.setattr(u, "scan", lambda *a: order.append("logs") or [])
+        if hasattr(u, "shortfalls"):
+            st.update({"markets": {}, "cf": 1, "inc": 1})
+            monkeypatch.setattr(u, "load_markets", lambda *a: None)
+            monkeypatch.setattr(u, "shortfalls", lambda *a: order.append("accounts") or [(b, 1) for b in short])
+            monkeypatch.setattr(u, "eth_price", lambda s: 0.0)
+        else:
+            st.update({"reserves": [], "unit": 1})
+            monkeypatch.setattr(u, "load_market", lambda *a: None)
+            monkeypatch.setattr(u, "unhealthy", lambda *a: order.append("accounts") or [(b, 1, 1) for b in short])
+            monkeypatch.setattr(u, "read_prices", lambda s: {})
+            monkeypatch.setattr(u, "fix_unit", lambda *a: None)
+            monkeypatch.setattr(u, "base_and_native", lambda *a: (0.0, 0.0))
+        monkeypatch.setattr(u, "positions_of", lambda *a: [])
+        monkeypatch.setattr(u, "pick_pair", lambda *a, **k: None)
+        n = []
+        for dt in (0, 1, 5, 60):
+            clock[0] += dt
+            st["skip"] = {}
+            order.clear()
+            r = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+            u._step(st, r)
+            assert order[0] == "accounts"
+            n.append(order.count("logs"))
+        assert n == ([1, 0, 1, 1] if name == "calm" else [1, 0, 0, 1]), (name, n)
+
+
+def test_only_risky_borrowers_are_read_every_time(monkeypatch):
+    """毎回読むのは、余裕が借金の 1 割より小さい人と、まだ分からない人だけ。試さない人（skip）は「不足あり」のまま残す。"""
+    asked = []
+    room = {"0xa": 5, "0xb": 500, "0xc": -40, "0xd": 7}
+
+    def mc(calls):
+        bs = [k for c in calls for k in room if u.addr_word(k.replace("0x", "0x" + "0" * 39)) in c[1]]
+        asked.append(sorted(k[-1] for k in bs))
+        return [(True, encode(["uint256"] * 3, [0, max(room[k], 0) * 10 ** 18, max(-room[k], 0) * 10 ** 18])) for k in bs]
+    monkeypatch.setattr(u, "multicall", mc)
+    monkeypatch.setattr(u, "MC_CHUNK", 1)
+    ad = {k: k.replace("0x", "0x" + "0" * 39) for k in room}
+    st = {"borrowers": {v: 0 for v in ad.values()}, "debt": {ad["0xa"]: 100, ad["0xb"]: 100, ad["0xc"]: 9}, "skip": {ad["0xc"]: u.time.time() + 999}}
+    assert u.shortfalls(st) == [(ad["0xc"], 40 * 10 ** 18)] and asked[-1] == ["a", "b", "c", "d"]      # 初めては全員
+    got = [u.shortfalls(st) for _ in range(2)]
+    assert [x[:2] for x in asked[-2:]] == [["a", "b"], ["a", "c"]] or sorted(asked[-2:]) == [["a", "b", "d"], ["a", "c", "d"]]
+    assert all([b for b, _ in g] == [ad["0xc"]] for g in got)
+    room["0xc"] = 3                                 # 不足が無くなった人は、順ぐりに読んだ回で外れる
+    assert [u.shortfalls(st) for _ in range(2)][-1] == []

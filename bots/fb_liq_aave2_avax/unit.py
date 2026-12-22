@@ -501,6 +501,9 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+SCAN_SEC, RACE_SEC = 5, 15
+
+
 def heavy_due(state):
     """重い読み取り（さかのぼり・順ぐりの読み直し）をしてよい回か。1 回の step に 1 度だけ呼ぶ。"""
     now = time.time()
@@ -722,13 +725,16 @@ def _step(state, res):
         fail(res, "market_config_bad", "プールの資産・オラクルが読めない")
         res["errors"] += 1
         return
-    known_before = set(state.get("borrowers", {}))
-    fresh = scan(state, head, res)
+    # 12-23（速さ）：割れた人の確認と試算を先に。ログ読みは、試すべき人が居ない回に SCAN_SEC に 1 回（ずっと居るときも RACE_SEC に 1 回）
+    first, known_before = "fwd" not in state, set(state.get("borrowers", {}))
+    fresh = scan(state, head, res) if first else []
     race = judge_races(state, fresh, known_before, res)
+    if not first:
+        state["heavy"] = False          # 全員の読み直しは、下のログ読みの後だけ
     bad = unhealthy(state, res)
     eps = state.setdefault("episodes", {})
     bad_set = {b for b, _, _ in bad}
-    for b in [b for b in eps if b not in bad_set]:
+    for b in [b for b in eps if first and b not in bad_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
     if bad:
@@ -806,6 +812,15 @@ def _step(state, res):
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
     if not todo:
         fail(res, "no_opportunity")
+    waited = t0 - state.get("scan_t", 0)
+    if not first and waited >= (RACE_SEC if todo else SCAN_SEC):
+        state["scan_t"], known_before = t0, set(state.get("borrowers", {}))
+        fresh = scan(state, head, res)
+        race = judge_races(state, fresh, known_before, res)
+        if state.get("heavy"):
+            unhealthy(state, res)          # 順ぐりの読み直し。ここで割れていた人は、次の回（次のブロック）に試す
+        for b in [b for b in eps if b not in bad_set]:
+            eps.pop(b)          # 見比べ（judge_races）が使うので、消すのはその後
     by = state.get("liquidators", {})
     found = {h[0].lower() for c in state.get("routes", {}).values() for r in c["r"] for h in r}
     res.update({

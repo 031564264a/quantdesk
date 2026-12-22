@@ -423,6 +423,11 @@ BACK_EVERY_SEC = 30
 DEBT_EVERY_SEC = 30       # 見えている借金を数える間隔（まとめ読み 1 回ずつ）
 
 
+SCAN_SEC, RACE_SEC = 5, 15
+HOT_SHARE = 0.10          # 余裕（ドル）が借金のこの割合より小さい人は毎回読む。借金がまだ分からない人も毎回
+SWEEP_CHUNKS = 1          # ほかの人は 1 回にこの数のまとめ読みずつ、順ぐりに読む
+
+
 def back_due(state):
     now = time.time()
     if now - state.get("back_t", 0) < BACK_EVERY_SEC:
@@ -476,14 +481,31 @@ def scan(state, head, res):
     return fresh
 
 
-def shortfalls(state):
-    """getAccountLiquidity で shortfall > 0 の借り手 [(addr, shortfall)]（大きい順）。"""
-    bs = list(state.get("borrowers", {}))
-    out = []
+def shortfalls(state, info=None):
+    """getAccountLiquidity で shortfall > 0 の借り手 [(addr, shortfall)]（大きい順）。
+    12-23（速さ）：前は全員を毎回読んでいた（1.1 秒）。割れそうな人・読んだことが無い人は毎回、ほかの人は順ぐりに読む。"""
+    known, room, debt = state.get("borrowers", {}), state.setdefault("room", {}), state.get("debt", {})
+    for b in [b for b in room if b not in known]:
+        room.pop(b)
+    now = time.time()
+    skip = {b for b, u in state.get("skip", {}).items() if u > now and room.get(b, 0) < 0}      # 今は試さない人（取り尽くした不良債権など。825 人中 487 人）は順ぐりで足りる
+    hot = [b for b in known if b not in skip and (b not in room or b not in debt or room[b] < HOT_SHARE * debt[b])]
+    hs = set(hot)
+    cold = [b for b in known if b not in hs]
+    at = state.get("room_at", 0) % len(cold) if cold else 0
+    more = cold[at:at + SWEEP_CHUNKS * MC_CHUNK]
+    state["room_at"] = at + len(more)
+    bs = hot + more
+    held = [(b, -room[b]) for b in skip if b in known and b not in set(more)]        # 読まない回も「不足あり」のまま扱う
+    if info is not None:
+        info.update({"hot": len(hot), "read_now": len(bs)})
+    out = held
     res = multicall([(COMPTROLLER, S_LIQUIDITY + addr_word(b)) for b in bs])
     for b, (ok, ret) in zip(bs, res):
         if ok and len(ret) >= 96:
-            err, _liq, sf = decode(["uint256", "uint256", "uint256"], ret[:96])
+            err, liq, sf = decode(["uint256", "uint256", "uint256"], ret[:96])
+            if err == 0:
+                room[b] = round((liq - sf) / 1e18, 2)
             if err == 0 and sf > 0:
                 out.append((b, sf))
     return sorted(out, key=lambda x: -x[1])
@@ -629,6 +651,7 @@ def fail(res, kind, detail=None):
 
 # ---------- 先に取られた清算の理由の記録（12-22。記録だけ：読む回数・試算・依頼の判断には使わない） ----------
 SEEN_MAX = 600            # 判定を覚えておく借り手の数（不足のある借り手だけ。状態の大きさの上限）
+GONE_BLOCKS, LOOKS_MAX = 300, 200     # Base で 10 分ぶん
 LOST_KEYS_MAX = 40        # 理由の種類の上限（あふれた分は other）
 
 
@@ -653,6 +676,13 @@ def note_look(state, short_set, todo, head, looked, waiting):
     """不足を読み直した回のブロックを覚え、不足の無くなった借り手の判定を消す。順番が回らなかった借り手は waiting とする。"""
     if looked:
         state["look_block"] = head
+        state["looks"] = (state.get("looks") or [])[-(LOOKS_MAX - 1):] + [head]
+    # 12-23：人を先に見るようにしたので、清算のログを読む時には不足が消えている。消えた判定を GONE_BLOCKS の間だけ残して見比べに使う
+    gone = {b: x for b, x in state.get("gone", {}).items() if x[3] > head - GONE_BLOCKS and b not in short_set}
+    for b, v in state.get("seen", {}).items():
+        if b not in short_set:
+            gone[b] = [*v, head]
+    state["gone"] = gone
     seen = {b: v for b, v in state.get("seen", {}).items() if b in short_set}
     skip, now = state.get("skip", {}), {b for b, _ in todo}
     for b in short_set:
@@ -663,9 +693,14 @@ def note_look(state, short_set, todo, head, looked, waiting):
     state["seen"] = seen
 
 
+def look_before(state, block):
+    """清算の前に、最後に見たブロック。残っていなければいちばん新しいもの。"""
+    return max((x for x in state.get("looks") or [] if x < block), default=state.get("look_block"))
+
+
 def lost_reason(state, lq):
     """他人が清算する前に、こちらが最後にどう判定していたか → (理由, 判定したブロック, こちらの返済の額)。"""
-    v, look = state.get("seen", {}).get(lq["borrower"]), state.get("look_block")
+    v, look = state.get("seen", {}).get(lq["borrower"]) or (state.get("gone", {}).get(lq["borrower"]) or [])[:3], look_before(state, lq["block"])
     if v and v[1] < lq["block"]:
         return tuple(v)
     if not v and lq["borrower"] in state.get("skip", {}):
@@ -689,7 +724,7 @@ def note_lost(state, lq, known):
         state["lost_examples"] = (state.get("lost_examples", []) + [{
             "tx": lq["tx"], "block": lq["block"], "borrower": lq["borrower"], "liquidator": lq["liquidator"], "m_debt": lq["m_debt"],
             "m_coll": lq["m_coll"], "repay": lq["repay"], "reason": reason, "judged_block": judged, "our_repay_usd": ours,
-            "look_block": state.get("look_block"), "skipping": lq["borrower"] in state.get("skip", {})}])[-10:]
+            "look_block": look_before(state, lq["block"]), "skipping": lq["borrower"] in state.get("skip", {})}])[-10:]
 
 
 def judge_races(state, fresh, known_before, res):
@@ -732,20 +767,20 @@ def _step(state, res):
         res["errors"] += 1
         return
     known_before = set(state.get("borrowers", {}))
+    first = "fwd" not in state
     parts = {"markets": round(time.time() - t0, 2)}     # 12-19 18:20：1 回 58〜93 秒（30 秒おきの倍以上）がどこで掛かっているかを出す
     t1 = time.time()
-    fresh = scan(state, head, res)
+    # 12-23（速さ）：割れた人の確認と試算を先に。ログ読みは、試すべき人が居ない回に SCAN_SEC に 1 回（ずっと居るときも RACE_SEC に 1 回）
+    fresh = scan(state, head, res) if first else []
     race = judge_races(state, fresh, known_before, res)
     parts["logs"] = round(time.time() - t1, 2)
     t1 = time.time()
-    short = shortfalls(state)
+    short = shortfalls(state, res)
     parts["accounts"] = round(time.time() - t1, 2)
     eps = state.setdefault("episodes", {})
     short_set = {b for b, _ in short}
-    for b in [b for b in eps if b not in short_set]:
+    for b in [b for b in eps if first and b not in short_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
-    eth_usd = eth_price(state) if short else 0.0
-    gas_price = int(rpc("eth_gasPrice", []), 16) if short else 0
     cands, revert_detail, positive_now = [], {}, 0
     # 不良債権や塵の借り手が毎回の枠を埋めないよう、だめだった借り手はしばらく飛ばす
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}
@@ -755,6 +790,9 @@ def _step(state, res):
     parts["cash_wait"] = round(time.time() - t1, 2)
     t1 = time.time()
     todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES]
+    # 12-23：試す人が居る回だけ聞く（前は、取り尽くした不良債権の人が居るだけで毎回 2 回聞いていた）
+    eth_usd = eth_price(state) if todo else 0.0
+    gas_price = int(rpc("eth_gasPrice", []), 16) if todo else 0
     note_look(state, short_set, todo, head, True, "waiting")
     for borrower, sf in todo:
         if time.time() > deadline:
@@ -846,7 +884,17 @@ def _step(state, res):
     if not todo:
         fail(res, "no_opportunity")
     parts["candidates"] = round(time.time() - t1, 2)
-    note_debts(state, res, t0)
+    t1 = time.time()
+    waited = t0 - state.get("scan_t", 0)
+    if not first and waited >= (RACE_SEC if todo else SCAN_SEC):
+        state["scan_t"], known_before = t0, set(state.get("borrowers", {}))
+        fresh = scan(state, head, res)
+        race = judge_races(state, fresh, known_before, res)
+        for b in [b for b in eps if b not in short_set]:
+            eps.pop(b)          # 見比べ（judge_races）が使うので、消すのはその後
+    parts["logs"] = round(parts["logs"] + time.time() - t1, 2)
+    if not res.get("intents"):
+        note_debts(state, res, t0)
     by = state.get("liquidators", {})
     res.update({
         "sec_parts": parts,

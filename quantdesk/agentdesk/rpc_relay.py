@@ -13,6 +13,7 @@ import re
 import threading
 import time
 from collections import OrderedDict, defaultdict, deque
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from quantdesk.agentdesk.pending_feed import answer as feed_answer, start as start_feeds
@@ -120,6 +121,7 @@ IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_get
 LANE_RANK = {"live": 0, "paper": 1, "research": 2}
 # キャッシュの上限。以前は期限切れの項目も消さずに溜め続け、eth_getLogs の大きな結果で中継が 400MB 近くまで膨らみ
 # OOM で落ちていた（2026-12-13 12:37Z・12:48Z）。ログはキャッシュせず、件数と大きさに上限を設けて古い順に捨てる。
+SEND_POOL = ThreadPoolExecutor(max_workers=24)      # 送信を複数の提供元に同時に出す
 NO_CACHE = {"eth_getLogs", "eth_estimateGas", "eth_sendRawTransaction"}
 CACHE_MAX_ENTRIES = 2000
 CACHE_MAX_ITEM_BYTES = 64_000
@@ -279,6 +281,7 @@ class Router:
         self.pick_miss_by = defaultdict(int)
         # 12-20 meta（研究 live-base-after-share の 1）：実際に 0.2 秒寝た回数。pick_miss は「候補が空」の回数で、待ちの回数ではなかった
         self.rps_wait_by = defaultdict(int)
+        self.sent_first = defaultdict(int)         # 12-23：同時に出した送信に、どの提供元が最初に答えたか
         self.cache_hits = 0
         self.split_calls = 0
         self.empty_logs_caught = 0
@@ -436,6 +439,10 @@ class Router:
     def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0) -> dict:
         """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。
         fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。"""
+        if method == "eth_sendRawTransaction" and lane == "live":
+            out = self._broadcast(chain, params, send)
+            if out is not None:
+                return out
         key, ttl = self._cache_key(chain, method, params)
         with self.lock:
             if lane in ("live", UNIT_LANE):
@@ -611,6 +618,50 @@ class Router:
                 self._cache_put(key, res, ttl)
             return res
 
+    def _broadcast(self, chain, params, send):
+        """12-23（速さ）：署名済みの取引を、本番用の提供元の全部に同時に出し、最初の成功を返す。
+        前は読み取りと同じ「毎秒の上限」の空きを待ち（0.05 秒刻み）、1 つの提供元にだけ出していた。
+        同じ取引なので何か所に出しても 1 件にしかならない。提供元が 1 つも無ければ None（ふつうの道へ）。全部が断れば最初のエラー。"""
+        with self.lock:
+            now = self.clock()
+            self.live_seen[chain] = now
+            ps = [p for p in self.on_chain(chain) if "live" in p.lanes and p.bad_methods.get("eth_sendRawTransaction", 0) <= now]
+            ps = [p for p in ps if now >= p.cooldown_until] or ps
+            for p in ps:
+                p.window.append(now)
+                p.used_month += 1
+                p.calls += 1
+                self.usage[("live", p.name)] += 1
+        if not ps:
+            return None
+        body = {"jsonrpc": "2.0", "id": 1, "method": "eth_sendRawTransaction", "params": params}
+
+        def one(p):
+            try:
+                res, ms = send(p, dict(body))
+                p.latency_ms_sum += ms
+                return p, res
+            except Exception as e:  # noqa: BLE001
+                return p, {"error": {"code": -32000, "message": f"{type(e).__name__}"}}
+        errs, known = [], False
+        for f in as_completed([SEND_POOL.submit(one, p) for p in ps]):
+            p, res = f.result()
+            if isinstance(res, dict) and isinstance(res.get("result"), str):
+                with self.lock:
+                    self.sent_first[p.name] += 1
+                return res
+            err = (res or {}).get("error") if isinstance(res, dict) else None
+            msg = str(err.get("message") if isinstance(err, dict) else err)
+            with self.lock:
+                p.errors["send_refused"] += 1
+                note_last_err(p, "send_refused", err if isinstance(err, dict) else {"message": msg}, "eth_sendRawTransaction", self.clock())
+            known |= bool(re.search(r"already known|known transaction|already imported|already in mempool", msg, re.I))
+            errs.append(err if isinstance(err, dict) else {"code": -32000, "message": msg})
+        if known:                                   # 別の口から先に届いていた＝送れている
+            from Crypto.Hash import keccak
+            return {"jsonrpc": "2.0", "id": 1, "result": "0x" + keccak.new(digest_bits=256, data=bytes.fromhex(params[0][2:])).hexdigest()}
+        return {"jsonrpc": "2.0", "id": 1, "error": errs[0]}
+
     def _cache_put(self, key, res, ttl):
         if "_raw" in res:                         # 大きな結果は共有しない（下の上限と同じ理由）
             return
@@ -637,6 +688,7 @@ class Router:
                            "cooldown_sec": round(max(0.0, p.cooldown_until - self.clock()), 1),
                            "fail": round(p.fail_score(self.clock()), 3)}
                           for p in self.providers],
+            "sent_first": dict(self.sent_first),
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
             "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "denied_by_method": dict(self.denied_by_method), "denied_last": dict(self.denied_last), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "refusal_skips": self.refusal_skips, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
@@ -729,6 +781,18 @@ def _session():
             s.mount("http://", ad)
             _SESSION = s
     return _SESSION
+
+
+def warm(router, chain, n=1):
+    """そのチェーンの送信の接続を n 本ずつ開いておく（eth_chainId を聞くだけ）。返り値は答えた数。"""
+    ps = [p for p in router.on_chain(chain) if "live" in p.lanes]
+
+    def one(p):
+        try:
+            return "result" in http_send(p, {"jsonrpc": "2.0", "id": "warm", "method": "eth_chainId", "params": []}, timeout=3)[0]
+        except Exception:  # noqa: BLE001
+            return False
+    return sum(SEND_POOL.map(one, [p for p in ps for _ in range(max(1, min(int(n), 6)))]))
 
 
 def http_send(p: Provider, payload: dict, timeout: float = SEND_TIMEOUT):
@@ -1003,7 +1067,9 @@ def serve(cfg: dict):
             fresh = self.headers.get("X-QD-Fresh") == "1"
             t0 = time.monotonic()
             lane = effective_lane(parts[0], caller, str(body.get("method", "")))
-            if str(body["method"]).startswith("qd_"):      # 中継が自分で答える（待ち時間は handler_ms に数えない）
+            if body["method"] == "qd_warm":
+                res = {"result": warm(router, parts[1], *(body.get("params") or [])[:1])} if parts[0] == "live" else {"error": {"code": -32601, "message": "live only"}}
+            elif str(body["method"]).startswith("qd_"):      # 中継が自分で答える（待ち時間は handler_ms に数えない）
                 res = feed_answer(feeds, parts[1], body["method"], body.get("params", []))
             else:
                 res = router.call(lane, parts[1], body["method"], body.get("params", []),

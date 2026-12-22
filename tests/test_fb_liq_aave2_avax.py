@@ -23,6 +23,14 @@ UNITDIR = ROOT / "bots" / UNIT
 sys.path.insert(0, str(ROOT))
 
 
+@pytest.fixture(autouse=True)
+def _read_logs_every_step(monkeypatch):
+    """ログ読みの間引き（12-23）は test_accounts_first で見る。ほかのテストは毎回読む。"""
+    monkeypatch.setattr(u, "SCAN_SEC", 0)
+    monkeypatch.setattr(u, "RACE_SEC", 0)
+
+
+
 def tool(name):
     for d in (Path("/opt/tools"), Path.home() / ".foundry" / "bin"):
         if (d / name).exists():
@@ -755,3 +763,39 @@ def test_unhealthy_reads_hot_and_drops_the_repaid(monkeypatch):
     monkeypatch.setattr(u, "PRUNE_OVER", 5)
     assert u.unhealthy(st, res) == [(bs[0], 50 * 10 ** 8, 99 * 10 ** 16)] and read[1] == [bs[0]]
     assert bs[1] not in st["borrowers"] and seed in st["borrowers"]
+
+
+def test_accounts_first(monkeypatch):
+    """12-23（速さ）：2 回目からは口座を先に見る。ログは SCAN_SEC に 1 回、試すべき人が居る間は RACE_SEC に 1 回。"""
+    monkeypatch.setattr(u, "SCAN_SEC", 5)
+    monkeypatch.setattr(u, "RACE_SEC", 60)
+    for name, short in (("calm", []), ("busy", ["x"])):
+        order, st = [], {"fwd": 1, "scan_t": 0}
+        clock = [10_000.0]
+        monkeypatch.setattr(u.time, "time", lambda: clock[0])
+        monkeypatch.setattr(u, "rpc", lambda m, p, *a: hex(100))
+        monkeypatch.setattr(u, "scan", lambda *a: order.append("logs") or [])
+        if hasattr(u, "shortfalls"):
+            st.update({"markets": {}, "cf": 1, "inc": 1})
+            monkeypatch.setattr(u, "load_markets", lambda *a: None)
+            monkeypatch.setattr(u, "shortfalls", lambda *a: order.append("accounts") or [(b, 1) for b in short])
+            monkeypatch.setattr(u, "eth_price", lambda s: 0.0)
+        else:
+            st.update({"reserves": [], "unit": 1})
+            monkeypatch.setattr(u, "load_market", lambda *a: None)
+            monkeypatch.setattr(u, "unhealthy", lambda *a: order.append("accounts") or [(b, 1, 1) for b in short])
+            monkeypatch.setattr(u, "read_prices", lambda s: {})
+            monkeypatch.setattr(u, "fix_unit", lambda *a: None)
+            monkeypatch.setattr(u, "base_and_native", lambda *a: (0.0, 0.0))
+        monkeypatch.setattr(u, "positions_of", lambda *a: [])
+        monkeypatch.setattr(u, "pick_pair", lambda *a, **k: None)
+        n = []
+        for dt in (0, 1, 5, 60):
+            clock[0] += dt
+            st["skip"] = {}
+            order.clear()
+            r = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+            u._step(st, r)
+            assert order[0] == "accounts"
+            n.append(order.count("logs"))
+        assert n == ([1, 0, 1, 1] if name == "calm" else [1, 0, 0, 1]), (name, n)

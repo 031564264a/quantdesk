@@ -876,6 +876,10 @@ def burst(unit, to, data, opens_at, signer, limits):
         row.update(expected_usd=round(usd, 4), gwei=round(top / 1e9), gas=gas, worst_usd=round(worst, 4), ready_before_sec=round(opens_at - time.time(), 2))
         time.sleep(max(0.0, opens_at - 4 - time.time()))
         start = _retry(lambda: opening_block(_stamps(chain), opens_at, c["block_sec"])[0], opens_at - 2.2) - c["block_sec"]      # 直前にもう一度、時刻を読み直す
+        try:
+            rpc(chain, "qd_warm", [4], timeout=1)          # 送信の接続を先に開いておく（つなぎ直しは 1 回 50 ミリ秒以上かかる）
+        except Exception:  # noqa: BLE001
+            pass
         if time.time() > start + c["offsets"][2]:
             raise RuntimeError("間に合わない")
         jobs = []
