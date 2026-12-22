@@ -51,8 +51,8 @@ def test_gate_and_manifest():
         assert key in man
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["chains"] == [u.CHAIN] and cfg["args_" + u.CHAIN] == [u.MORPHO]     # - の入ったチェーン名の引数が読める
-    # 関門の許可表に enosysdexV3SwapCallback が無い間は、この 1 件だけで断られる（足すかは判定役が決める）
-    assert set(ai_live.static_check(SOL, cfg["entry"])) <= {"enosysdexV3SwapCallback を owner 以外が呼べる"} and ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_RUN.hex()
+    # 12-23 判定役が enosysdexV3SwapCallback を関門の許可表に足した
+    assert ai_live.static_check(SOL, cfg["entry"]) == [] and ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_RUN.hex()
     # 12-23：利益は WFLR（換金の表にある）で受け取る。USDT0 は表に入れない
     assert u.EXIT[2] == u.WFLR and ai_live.CASH[u.CHAIN][u.WFLR] == "price" and u.USDT0 not in ai_live.CASH[u.CHAIN]
     assert ai_live.NATIVE_CG[u.CHAIN] == "flare-networks" and ai_live.LLAMA_CHAIN[u.CHAIN] == "flare"

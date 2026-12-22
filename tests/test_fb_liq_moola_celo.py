@@ -62,9 +62,9 @@ def run_update(monkeypatch, gap, armed, net, taken):
     return r
 
 
-def test_update_timing_counts_profit_only_when_nobody_took_it(monkeypatch):
+def test_update_timing_is_kept_out_of_the_verified_profit(monkeypatch):
     r = run_update(monkeypatch, 270, True, 126.5, taken=False)
-    assert r["est_net_usd"] == 126.5 and r["sim_positive_step"] == 1 and r["timing"]["free"] == 1 and r["timing"]["spray_usd"] > 0
+    assert r["est_net_usd"] == 0 and r["sim_positive_step"] == 0 and r["positive"] == 0 and r["timing"]["free_usd"] == 126.5 and r["timing"]["spray_usd"] > 0
     r = run_update(monkeypatch, 270, True, 126.5, taken=True)              # 同じブロックで他人が取った → 利益に数えない
     assert r["est_net_usd"] == 0 and r["sim_positive_step"] == 0 and r["timing"]["contested_usd"] == 126.5
     for gap, armed in ((150, True), (270, False)):                         # 時刻が外れた・準備できていなかった

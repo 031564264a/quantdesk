@@ -80,7 +80,7 @@ def test_gate_and_manifest():
     assert all(e in man and e in src.split('"""')[1] for e in (*u.EARNERS, *u.EVIDENCE_TXS))      # まねた相手と証拠は単位の先頭にも書く
     assert u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 30 and "msg.sender != lender" in sol
     assert {u.WNATIVE, u.USDC} <= set(ai_live.CASH["avalanche"]) and ai_live.NATIVE_CG["avalanche"]
-    assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")       # 載せるのは判定役
+    assert {"0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664", "0xc7198437980c041c805a1edcba50c1ce5db95118"} <= set(ai_live.CASH["avalanche"])   # 12-23 判定役が足した
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

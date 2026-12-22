@@ -53,6 +53,8 @@ CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallb
              "receiveFlashLoan", "uniswapV3FlashCallback", "onFlashLoan", "hook", "uniswapV2Call", "callFunction",
              # 12-22 paper-judge：Cronos の VVS v3（中身は uniswapV3 と同じ形。呼び出し元の確かめは下の静的検査が今までどおり求める）
              "vvsV3FlashCallback", "vvsV3SwapCallback",
+             # 12-23 paper-judge：Flare の Enosys（中身は uniswapV3SwapCallback と同じ形。呼び出し元の確かめは下の静的検査が求める）
+             "enosysdexV3SwapCallback",
              # 12-22 paper-judge：Silo v1 の silo が必ず呼び返す名前（変えられない）
              "siloLiquidationCallback"}
 BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]
@@ -603,7 +605,9 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # hyperevm＝WHYPE・USDC（USDT0 は決まりの一覧に無いので入れない）
     "avalanche": {"0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7": "price", "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab": "price",
                   "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e": "usd", "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7": "usd",
-                  "0xd586e7f844cea2f87f50152665bcbc2c279d8d70": "usd"},
+                  "0xd586e7f844cea2f87f50152665bcbc2c279d8d70": "usd",
+                  # 12-23 paper-judge：橋の USDC.e・USDT.e（6 桁）。symbol・decimals をサーバーの RPC で確かめた（status/rpc_answers/judge-20261223-0200-cash-avax.json）
+                  "0xa7d7079b0fead91f3e65f86e8915cb59c1a4c664": "usd", "0xc7198437980c041c805a1edcba50c1ce5db95118": "usd"},
     "bsc": {"0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c": "price", "0x2170ed0880ac9a755fd29b2688956bd959f933f8": "price",
             "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": "usd", "0x55d398326f99059ff775485246999027b3197955": "usd",
             "0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3": "usd"},
@@ -621,6 +625,9 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # HONEY（0xfcbd14dc…、symbol は "BUSD"）と USD₮0（0x779ded0c…）は決まりの一覧に無いので入れない
     "berachain": {"0x6969696969696969696969696969696969696969": "price", "0x2f6f07cdcf3588944bf4c42ac74ff24bf56e7590": "price",
                   "0x549943e04f40284185054145c6e4e9568c1d3241": "usd"},
+    # 12-23 paper-judge：linea＝WETH・USDC・USDT。symbol・decimals をサーバーの RPC で確かめた（status/rpc_answers/judge-20261223-0200-cash-linea.json）
+    "linea": {"0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f": "price", "0x176211869ca2b568f2a7d4ee941e073a821ee1ff": "usd",
+              "0xa219439258ca9da29e9cc4ce5596924745e12b93": "usd"},
     # 12-23（稼ぎ手）：flr（Flare）＝WFLR（ラップした native、18 桁）・USDC.e（橋の USDC、6 桁）。symbol()・decimals() を公開 RPC で読んだ。
     # USDT0（0xe7cd86e1…）は決まりの一覧に無いので入れない（fb_liq_morpho_flr は利益を同じ取引で WFLR に替える）
     "flr": {"0x1d80c49bbbcd1c0911346656b529df9e5c2f783d": "price", "0xfbda5f676cb37624f28265a144a48b0d6e87d3b6": "usd"},

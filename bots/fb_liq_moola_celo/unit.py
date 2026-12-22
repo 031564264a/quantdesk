@@ -14,7 +14,8 @@
   - Moola の CELO の値段は、誰でも呼べる relay() を呼んだときだけ動く。試算はどれも「relay() → 清算 → 換金」の 1 取引で行う。
   - Chainlink の更新 1 回ごとに：前の更新から 270 秒±2 秒で来たか（timing_hit）、10 ブロック前に危ない口座として準備できていたか（armed）、
     更新の 1 ブロック前の状態に新しい値段を置いた試算でいくら残るか、同じブロックで他人が取ったか（contested）を数える（timing）。
-  - 他人が同じブロックで取った分は、勝てたか分からないので利益（est_net_usd）に入れない。timing.contested_usd に分けて出す。
+  - 他人が同じブロックで取った分は timing.contested_usd、取らなかった分は timing.free_usd に分けて出す。どちらも仮の試算なので、
+    利益（positive・est_net_usd）には入れない（12-23 paper-judge。前は free を入れていて、positive_verified 1 はこの仮の 0.039 ドルだった）。
 自己完結（他の bot を import しない）。
 """
 import json
@@ -777,13 +778,8 @@ def timing(state, fresh, head, t0, res):
                 k = "contested" if other else "free"
                 cum[k] += 1
                 cum[k + "_usd"] = round(cum[k + "_usd"] + c["net_usd"], 6)
-                eps = state.setdefault("episodes", {})
-                if not other and c["user"] not in eps:       # 誰も取らなかった分だけを利益に数える
-                    eps[c["user"]] = {"block": block, "t": int(t0), "net_usd": c["net_usd"]}
-                    res["opportunities"] += 1
-                    res["sim_positive_step"] += 1
-                    res["positive"] += 1
-                    res["est_net_usd"] = round(res["est_net_usd"] + c["net_usd"], 6)
+                # 12-23 paper-judge（P147）：これは更新の前のブロックに新しい値段を置いた仮の試算で、外れた分のガス代（spray_usd）も引いていない。
+                # 本物のブロックの eth_call のプラス（positive・est_net_usd）には入れない。並ぶ形の損得は free_usd − spray_usd で見る
             seen.append(c)
     state["feed_seen"] = seen[-10:]
     res.update({"timing": dict(cum), "timing_examples": state["feed_seen"][-4:], "feed_last": state.get("feed_last")})

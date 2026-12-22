@@ -1,0 +1,59 @@
+{
+ "id": "judge-20261223-0300-cash-flr",
+ "by": "paper-judge",
+ "why": "fb_liq_morpho_flr：作り手が CASH に足した WFLR・USDC.e を判定役の側で確かめ直す。残高も",
+ "chain": "flr",
+ "calls": [
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1d80c49bbbcd1c0911346656b529df9e5c2f783d",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1d80c49bbbcd1c0911346656b529df9e5c2f783d",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xfbda5f676cb37624f28265a144a48b0d6e87d3b6",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xfbda5f676cb37624f28265a144a48b0d6e87d3b6",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

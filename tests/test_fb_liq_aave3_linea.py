@@ -84,8 +84,8 @@ def test_gate_and_manifest():
     assert all(ln[0] == "+" for ln in d) and len(d) == 12, d
     assert all(e in man and e in src.split('"""')[1] for e in (*u.EARNERS, u.EVIDENCE_TX))      # まねた相手と証拠は単位の先頭にも書く
     assert u.SRCS == (2,) and u.MORPHO == u.AAVE == u.ZERO and u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 30
-    assert ai_live.NATIVE_CG["linea"] == "ethereum"       # CASH に Linea はまだ無い（判定役・オーナーへの依頼。notes/fb のノート）
-    assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")       # 載せるのは判定役
+    assert ai_live.NATIVE_CG["linea"] == "ethereum"
+    assert {u.WNATIVE, u.USDC} <= set(ai_live.CASH["linea"])     # 12-23 判定役が足した
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 

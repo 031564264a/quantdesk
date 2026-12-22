@@ -39,6 +39,24 @@ def test_provider_timeouts_go_to_another_provider(err, method, params):
     assert not first.bad_methods and first.cooldown_until <= 0.0      # 提供元もメソッドも外さない
 
 
+@pytest.mark.parametrize("err", [
+    {"message": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403"},
+    {"code": -32001, "message": "Historical queries outside the latest 128 blocks require an API key from https://example"},
+    {"code": -32000, "message": "node_syncing"},
+    {"code": -32602, "message": "request declined: this endpoint will not serve this request"}])
+def test_more_refusals_go_to_another_provider(err):       # P146
+    for method, params in (("eth_getLogs", LOGS), ("eth_call", CALL)):
+        res, asked, first = run(err, method, params)
+        assert res.get("result") and len(asked) == 2
+        assert not first.bad_methods and first.cooldown_until <= 0.0
+
+
+def test_exceeded_the_rate_limit_is_congestion():         # P146
+    msg = "Due to the high consumption or frequency of RPC requests, you have exceeded the rate limit. To increase it, please consider"
+    res, asked, first = run({"code": -32000, "message": msg}, "eth_call", CALL)
+    assert res.get("result") and len(asked) == 2 and first.cooldown_until > 0
+
+
 def test_heavy_eth_call_and_revert_are_returned_as_is():
     for err in (ABORT, {"code": 3, "message": "execution reverted: method not available"}):
         res, asked, _ = run(err, "eth_call", CALL)

@@ -48,7 +48,9 @@ PLAN_CODES = {401, 402, 403, 404, -32601}
 #  scout_tx_hits の linea 62%・avalanche 55%・polygon 44% がこれで失敗していた。過去のログを出せる別の提供元へその要求だけ回す）。
 REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'address'|maximum of \d+ addresses|archive requests? require|personal token|most recent \d+ blocks|"
                                r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
-                               r"header not found|payload too large|state_window", re.I)
+                               r"header not found|payload too large|state_window|"
+                               # 12-23 paper-judge（P146）：次の 4 つは呼び出し元へそのまま返っていた。その要求だけ別の提供元へ回す（提供元は止めない）
+                               r"not allowed to access blockchain|historical queries outside|node_syncing|endpoint will not serve", re.I)
 # 12-23 paper-judge（P143）：提供元の中での時間切れも、その要求だけ別の提供元へ回す。前は呼び出し元へそのまま返していた。
 #  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）
 #  - eth_getLogs の「execution aborted (timeout = 5s)」（HyperEVM。fb_liq_hyperlend_hyperevm のさかのぼりの幅が 125 のまま戻らない）。
@@ -59,12 +61,12 @@ REQUEST_SHAPE_CODES = {-32701, 413}
 # 12-22 meta（P129）：混雑の断りを 429・-32005 以外の番号で返す公開ノード（zan の「cu limit exceeded; Request too fast per second」）。
 # 呼び出し元へそのまま返り、本番 liq_flash_l2 の Ethereum がブロックの 11〜28% でエラーになっていた。混雑として別の提供元へ回す。
 # 契約の取り消し（revert）の文面に似た語があっても回さない。
-RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many requests|rate limit(?:ed| exceeded| reached)", re.I)
+RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many requests|rate limit(?:ed| exceeded| reached)|exceeded the rate limit", re.I)
 
 # 12-22 meta（P135）：同じ提供元が必ず断る形の eth_getLogs を覚えて、1 時間は先に別の提供元へ回す（断りは前と同じく別の提供元へ回る。むだな 1 回を送らないだけ）。
 # 前：bsc_public（毎秒 10 回の一番速い BSC の提供元）の 5,577 回中 2,809 回が「Archive requests require a personal token」、
 # pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
-OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window", re.I)
+OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside", re.I)
 NO_ADDR_ERR = re.compile(r"specify an address", re.I)
 OLD_LOGS_MIN_AGE = 128   # これより新しいブロックの断りは一時的なものとみなし、覚えない
 REFUSE_SEC = 3600

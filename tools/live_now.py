@@ -166,7 +166,7 @@ def ai_paper(deployed):
 
 # 12-22：P59（12-17 17:45）より前に、売れない担保をオラクルの値段で利益に数えた分（回数, ドル）。直した後のプラスは 0 回なので引く。
 # 成績が作り直されて回数がこれより減ったら引かない
-PAPER_OLD_MARK = {"fb_morpho_hold_arb": (8, 6.5245), "fb_morpho_hold_base": (9, 3.8789)}
+PAPER_OLD_MARK = {"fb_morpho_hold_arb": (8, 6.5245), "fb_morpho_hold_base": (9, 3.8789), "fb_liq_moola_celo": (1, 0.0391)}
 PAPER_FRESH_SEC = 2 * 3600   # この時間のうちに動いた単位だけを「動いている」とする
 
 
