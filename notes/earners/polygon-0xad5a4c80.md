@@ -1,0 +1,4 @@
+# polygon 0xad5a4c80b4814b06f66065f0a6346336a7199e86
+
+- RAIN の 1 日 1 回の増やし直しを最初に呼び、プールの余りを同じ取引で買い取る相手（earners/2026-12-23-polygon-rain-daily-epoch）。
+- 証拠の取引：0x5b08261c6f204d331bf5298fdd6a2bd1e0358a7dfe3c60fbbc076e5d9582f7f9、0xb9fee9d57888ce0c9ec27edd7bbcf3a8206e3a84ad7b5c75c591bd7ad81be207、0x13eac671036ee00bff34fc56199214a54c1d525421347d352c39722bd2601951
