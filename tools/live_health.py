@@ -53,6 +53,13 @@ def relay_stats():
         return None
 
 
+def relay_restart_blip(de, last_error):
+    """12-22：中継の入れ替え（数秒）で各チェーンが 3 回ずつつながらず、ブロックの遅い Ethereum だけ率が 2% を超えて「要対応」と出ていた。
+    中継につながらない失敗が 5 回以下なら知らせない。中継が止まったままなら relay_down と stalled が知らせる。"""
+    s = str(last_error)
+    return de <= 5 and "127.0.0.1" in s and "8545" in s and ("Max retries exceeded" in s or "Failed to establish" in s)
+
+
 def check(now=None, prev=None, relay=...):
     """(問題の一覧, 次回に比べる数字) を返す。prev は前回の数字（無ければ差分の項目は調べない）。"""
     now = now or time.time()
@@ -95,7 +102,7 @@ def check(now=None, prev=None, relay=...):
                 db, de = blocks - int(p.get("blocks") or 0), errors - int(p.get("errors") or 0)
                 if db <= 0 and blocks:
                     probs.append({"bot": bot.name, "chain": ch, "kind": "stalled", "detail": "前回から新しいブロックを見ていない（RPC の詰まり）"})
-                elif db > 0 and de / db > ERR_RATE and de >= 3:
+                elif db > 0 and de / db > ERR_RATE and de >= 3 and not relay_restart_blip(de, v.get("last_error")):
                     probs.append({"bot": bot.name, "chain": ch, "kind": "rpc_errors",
                                   "detail": f"ブロック {db} 件中エラー {de} 件（{de / db:.0%}）：{str(v.get('last_error'))[:80]}"})
             w, dw = v.get("watching") or 0, (dc.get(ch) or {}).get("watching") or 0
