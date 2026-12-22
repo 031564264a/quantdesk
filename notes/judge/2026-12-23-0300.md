@@ -61,3 +61,6 @@ fb_liq_moonwell_split_base（positive_verified 10 → 10、lost 29）・fb_liq_m
 
 ## 1A に一番近い候補と足りないもの
 fb_peg_frxusd_eth：送る係の見積もりであと 0.42 ドル以上の差と、先を越されない速さ。
+
+## 追記 03:50：fb_keeper_rain_poly を promote（依頼による審査）
+契約・引数・送る係の変更を確かめ、時刻を進めた試算も自分でやり直して、審査済みに載せた。勝てるかは未確認。記録は live/requests/2026-12-23-rain-poly.md。
