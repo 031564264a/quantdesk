@@ -28,7 +28,7 @@ earner_evidence: >
   0xdfa09962ebd2d9abea94b947ed9f55b3f9475d1562100a33b16615bc19b776e7。
 not_duplicate: >
   fb_liq_hyperlend_hyperevm と同じ市場だが、契約が違う（algebraSwapCallback を足した）。元の契約は Algebra 型の売り場では必ず取り消しになる。
-  重なりの防ぎ：ONLY_BETTER = True の間は、Algebra の道が元の契約で使える道より 0.05 ドル以上多く残るときだけ機会に数え、依頼を出す。
+  重なりの防ぎ（12-23 07:00 に元の単位を止めたので、今は ONLY_BETTER = False で全部受け持つ）：ONLY_BETTER = True の間は、Algebra の道が元の契約で使える道より 0.05 ドル以上多く残るときだけ機会に数え、依頼を出す。
   元の単位を止めるときに False にする。
 simulates: >
   AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ）を、

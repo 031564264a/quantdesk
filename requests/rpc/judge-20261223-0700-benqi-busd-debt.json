@@ -1,0 +1,318 @@
+{
+ "id": "judge-20261223-0700-benqi-busd-debt",
+ "by": "paper-judge",
+ "why": "fb_liq_benqi_avax の取り消しは Aave が借入の資産を貸さない（ReserveInactive）。0x4f40a768 の借入（最大 8,500 ドル返せる）の資産が何か、その通貨を買えるプールがあるか",
+ "chain": "avalanche",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x872670ccae8c19557cc9443eff587d7086b8043a",
+     "data": "0x6f307dc3"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x872670ccae8c19557cc9443eff587d7086b8043a",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x872670ccae8c19557cc9443eff587d7086b8043a",
+     "data": "0x47bd3718"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x872670ccae8c19557cc9443eff587d7086b8043a",
+     "data": "0x3b1d21a2"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x872670ccae8c19557cc9443eff587d7086b8043a",
+     "data": "0x95dd91930000000000000000000000004f40a768f86b2c9cef9778d5d7d62b879ae6a1ae"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb715808a78f6041e46d61cb123c9b4a27056ae9c",
+     "data": "0x70a082310000000000000000000000004f40a768f86b2c9cef9778d5d7d62b879ae6a1ae"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9c9e5fd8bbc25984b178fdce6117defa39d2db39",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9c9e5fd8bbc25984b178fdce6117defa39d2db39",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9c9e5fd8bbc25984b178fdce6117defa39d2db39",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb43120c4745967fa9b93e79c149e66b0f2d6fe0c",
+     "data": "0x6622e0d70000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b97ef9ef8734c71904d8002f8b6bc66dd9c48a6e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8e42f2f4101563bf679975178e880fd87d3efd4e",
+     "data": "0x6622e0d70000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b97ef9ef8734c71904d8002f8b6bc66dd9c48a6e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9ad6c38be94206ca50bb0d90783181662f0cfa10",
+     "data": "0xe6a439050000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b97ef9ef8734c71904d8002f8b6bc66dd9c48a6e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xefa94de7a4656d787667c749f7e1223d71e9fd88",
+     "data": "0xe6a439050000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b97ef9ef8734c71904d8002f8b6bc66dd9c48a6e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b97ef9ef8734c71904d8002f8b6bc66dd9c48a6e0000000000000000000000000000000000000000000000000000000000000064"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b97ef9ef8734c71904d8002f8b6bc66dd9c48a6e00000000000000000000000000000000000000000000000000000000000001f4"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b97ef9ef8734c71904d8002f8b6bc66dd9c48a6e0000000000000000000000000000000000000000000000000000000000000bb8"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb43120c4745967fa9b93e79c149e66b0f2d6fe0c",
+     "data": "0x6622e0d70000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db390000000000000000000000009702230a8ea53601f5cd2dc00fdbc13d4df4a8c7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8e42f2f4101563bf679975178e880fd87d3efd4e",
+     "data": "0x6622e0d70000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db390000000000000000000000009702230a8ea53601f5cd2dc00fdbc13d4df4a8c7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9ad6c38be94206ca50bb0d90783181662f0cfa10",
+     "data": "0xe6a439050000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db390000000000000000000000009702230a8ea53601f5cd2dc00fdbc13d4df4a8c7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xefa94de7a4656d787667c749f7e1223d71e9fd88",
+     "data": "0xe6a439050000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db390000000000000000000000009702230a8ea53601f5cd2dc00fdbc13d4df4a8c7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db390000000000000000000000009702230a8ea53601f5cd2dc00fdbc13d4df4a8c70000000000000000000000000000000000000000000000000000000000000064"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db390000000000000000000000009702230a8ea53601f5cd2dc00fdbc13d4df4a8c700000000000000000000000000000000000000000000000000000000000001f4"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db390000000000000000000000009702230a8ea53601f5cd2dc00fdbc13d4df4a8c70000000000000000000000000000000000000000000000000000000000000bb8"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb43120c4745967fa9b93e79c149e66b0f2d6fe0c",
+     "data": "0x6622e0d70000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8e42f2f4101563bf679975178e880fd87d3efd4e",
+     "data": "0x6622e0d70000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9ad6c38be94206ca50bb0d90783181662f0cfa10",
+     "data": "0xe6a439050000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xefa94de7a4656d787667c749f7e1223d71e9fd88",
+     "data": "0xe6a439050000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b31f66aa3c1e785363f0875a1b74e27b85fd66c7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b31f66aa3c1e785363f0875a1b74e27b85fd66c70000000000000000000000000000000000000000000000000000000000000064"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b31f66aa3c1e785363f0875a1b74e27b85fd66c700000000000000000000000000000000000000000000000000000000000001f4"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x740b1c1de25031c31ff4fc9a62f554a55cdc1bad",
+     "data": "0x1698ee820000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39000000000000000000000000b31f66aa3c1e785363f0875a1b74e27b85fd66c70000000000000000000000000000000000000000000000000000000000000bb8"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x794a61358d6845594f94dc1db02a252b5b4814ad",
+     "data": "0xc44b11f70000000000000000000000009c9e5fd8bbc25984b178fdce6117defa39d2db39"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

@@ -3,7 +3,7 @@
 # まねた相手：HyperEVM の清算人 0xe2d4f0d56a7c87f5a5d4e22195a680032d9ee07b（契約 0x7a0ea1f7…72b5。Morpho のフラッシュ → HyperLend の liquidationCall →
 # Algebra 型の 0x10e8c38b…81f5 と Uniswap v3 型のプールで換金、証拠 0xf1ee11de…ebd3）。
 # 利益が minProfit 未満なら取り消し。利益はその取引の中で owner へ。Balancer の Vault は置かない（0 = 使えば BadSource で取り消し）。
-# 元の単位 fb_liq_hyperlend_hyperevm と同じ借り手を見る。重なりの防ぎは unit.py の ONLY_BETTER（元の単位を止めたら False にする）。
+# 元の単位 fb_liq_hyperlend_hyperevm と同じ借り手を見る。重なりの防ぎは unit.py の ONLY_BETTER（12-23 07:00 に元の単位を止めて False にした）。
 guarantor: atomic_revert
 entry: liquidate
 contract: AaveForkLiquidator

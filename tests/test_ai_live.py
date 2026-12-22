@@ -618,3 +618,29 @@ def test_fee_ceiling_is_lowered_to_fit_the_profit(tmp_path, monkeypatch):
         r = m.execute(signer_cls=lambda k: object(), now=now)
         assert len(sent) == n, r
         assert all(g * f / 1e18 * 1500 <= 0.95 and f >= base * 1.125 * gwei for g, f in sent)
+
+
+def test_reason_for_not_sending_is_kept(tmp_path, monkeypatch):
+    """12-23 07:00（P156）：送らなかった理由が次の秒の書き換えで消えない。再起動の後も続き、40 件を超えない。"""
+    m = _load(tmp_path, monkeypatch)
+    out = tmp_path / "ai_live_exec.json"
+    it = {"chain": "base", "why": "償還 純益 0.0827 ドル", "data": "0x"}
+    b = {"u": {"last_ok": 100.0, "intent_heads": {"base": 7}, "latest": {"intents": [it]}}, "idle": {"last_ok": 100.0, "latest": {}}}
+
+    def note(why, key="u@base"):
+        r = {"updated": "t", "sent": [], "skipped": {key: why}}
+        m.note_skips(r, b, out)
+        return r["last_skips"]
+    assert note("1 つ目")[-1]["why"] == "1 つ目"
+    rows = note("2 つ目")                                   # 同じ回は 1 行：最初と最後の理由
+    assert len(rows) == 1 and (rows[0]["first"], rows[0]["why"], rows[0]["head"]) == ("1 つ目", "2 つ目", 7)
+    assert len(note("送り済みの依頼")) == 1 and rows[0]["why"] == "2 つ目"
+    assert len(note("gate: x", "idle")) == 1 and len(note("x", "idle@base")) == 1      # 依頼が無い単位は残さない
+    out.write_text(json.dumps({"last_skips": rows}))
+    m._SKIP_LOG["rows"] = None                             # 再起動
+    b["u"]["last_ok"] = 101.0
+    assert len(note("3 つ目")) == 2
+    for i in range(60):
+        b["u"]["last_ok"] = 200.0 + i
+        rows = note("x")
+    assert len(rows) == 40 and rows[-1]["run"] == 259.0

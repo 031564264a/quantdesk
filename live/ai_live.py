@@ -808,6 +808,35 @@ _PRIV_SEEN = {}
 _DEC = {}                                     # (チェーン, トークン) → 桁。変わらないので 1 回だけ聞く
 POOL = ThreadPoolExecutor(max_workers=4)      # 送る前の読み取りを同時に聞く
 _SIGNERS = {}
+_SKIP_LOG = {"rows": None}                    # 送らなかった依頼の履歴（note_skips）
+
+
+def note_skips(report, b, out):
+    """12-23 07:00 paper-judge（P156）：ai_live_exec.json は 1 秒ごとに書き換わるので、依頼を送らなかった理由が次の秒に消えていた
+    （fb_redeem_base_6b29 の初めてのプラス 2 回が、なぜ送られなかったか追えない）。依頼が出ている単位の理由を新しい 40 件だけ残す。
+    同じ回（last_ok）の同じ単位は 1 行にまとめ、最初の理由（first）と最後の理由（why）を持つ。表示だけで、送るかどうかには使わない。"""
+    try:
+        if _SKIP_LOG["rows"] is None:             # 再起動の後は、書いてあるファイルから続ける
+            _SKIP_LOG["rows"] = list(jload(out, {}).get("last_skips") or [])
+        rows = _SKIP_LOG["rows"]
+        for key, why in report["skipped"].items():
+            unit, _, chain = key.partition("@")
+            v = b.get(unit) or {}
+            its = [i for i in ((v.get("latest") or {}).get("intents") or []) if str(i.get("chain", "")) == chain]
+            if not chain or not its or why == "送り済みの依頼":
+                continue
+            run = round(float(v.get("last_ok") or 0), 3)
+            old = next((r for r in rows if r["unit"] == key and r["run"] == run), None)
+            if old:
+                old["why"] = str(why)[:200]
+            else:
+                rows.append({"unit": key, "run": run, "at": report["updated"], "age_ms": round((time.time() - run) * 1000),
+                             "intent": str(its[0].get("why", ""))[:100], "head": (v.get("intent_heads") or {}).get(chain),
+                             "first": str(why)[:200], "why": str(why)[:200]})
+        del rows[:-40]
+        report["last_skips"] = rows
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def cached_signer(cls, key):
@@ -1440,6 +1469,7 @@ def execute(signer_cls=KmsSigner, now=None):
             except Exception as e:  # noqa: BLE001
                 report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"
     save_ledger(led, before)
+    note_skips(report, b, OUT.with_name("ai_live_exec.json"))
     if report["sent"]:
         # 12-20 00:20：送った取引の記録が次の回（1 分後）に上書きされて消え、「どの単位がどの取引で稼いだか」を後から追えなかった。
         # 送信の履歴を別のファイルに足していく（新しい 300 件）。利益は送る直前の試算（estimate）で、受領書からの実測ではないと明記する

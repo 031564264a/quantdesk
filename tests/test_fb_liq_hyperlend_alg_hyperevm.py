@@ -50,8 +50,9 @@ u = load()
 
 @pytest.fixture(autouse=True)
 def _alone(monkeypatch):
-    """元の単位から写したテストは、全部の機会を受け持つ設定（ONLY_BETTER = False）で動かす。重なりの防ぎは下で別に確かめる。"""
-    assert u.ONLY_BETTER is True
+    """元の単位から写したテストは、全部の機会を受け持つ設定（ONLY_BETTER = False）で動かす。重なりの防ぎは下で別に確かめる。
+    12-23 07:00：この設定は、元の単位が止まっている間だけ（両方が動くと同じ借り手に 2 本送る）。"""
+    assert u.ONLY_BETTER is not (ROOT / "bots" / OLD / "DISABLED").exists()
     monkeypatch.setattr(u, "ONLY_BETTER", False)
 
 
