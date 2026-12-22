@@ -1,0 +1,25 @@
+name: fb_keeper_vlcvx_kick_eth
+author: earner/opus-5.6
+type: keeper                 # 毎週木曜 00:00 UTC、引き出し忘れのロックを追い出した人に出る報酬（0.25%）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。WETH が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 報酬（期限切れのロックの追い出し）, continuity: 毎週木曜 00:00 UTC に 1 回, counterpart: protocol, competition: 強い（毎回 最初のブロックで取り切られる）, capital: なし}
+earner_evidence: >
+  0x44ea321930b056ac91df6e4d9ee0787025d37ed4 の 0x81061bbbef3f0bfc1a80f04671c9fcc97e8860be3c5553cbd9f386da01f44e0c（296.00 CVX、残り 約 250 ドル）と
+  0xcb4c7d77ee70d58a84dde5ca2571e7481b07e1d67b82566a041800481f8c045c（4.18 CVX）。調査役が 2026-12-23 に受領書で読んだ
+  （notes/earners/2026-12-23-ethereum-vlcvx-kick-0x44ea3219.md）。
+simulates: >
+  VlCvxKicker.kick(who, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた WETH。
+unverified: >
+  最初のブロックに入れるか。業者が作るブロックでは、得た額の 95% 以上が作り手への支払いに消えていたとみられる。中継の paper レーンで時刻の上書きが通るか。
+expectation:
+  expected: "木曜 00:00 UTC の直後だけ動く。最初のブロックで取り切られるので、positive は 0 が普通。大事なのは rehearsal の額と last_takes の作り手"
+  good_signs: ["rehearsal が sim_ok で、毎時 更新される", "木曜の後に last_takes が入る", "最初のブロックの後にも取り残しがある（live_log の net_usd がプラス）"]
+  bad_signs: ["rehearsal が revert_no_data（時刻の上書きが中継で通らない）", "木曜の後も last_takes が空"]
+  compare: ["業者でないブロックに当たった週の割合：6 週のうち 2 週 → 測った週の値"]
