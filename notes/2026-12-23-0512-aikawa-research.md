@@ -1,4 +1,4 @@
-# 偵察のまとめ 2026-12-23 05:12 JST（scout-pc）
+# 偵察のまとめ 2026-12-23 05:08 JST（scout-pc）
 
 - 仕分けた件数：流し見の当たり **548,256 件**（42,470 組。前の回から +6,987 件。サーバーの値だけ）、受領書は依頼 0430 の答え 255 件と Sky の 14 件、手で読んだ受領書 約 80 件（公開 RPC）。
 - research の単位：132 本（取引の無いもの 83）。取引 378 件、新しい 8 件を依頼し全部答えが来た。新しい稼ぎ手 0（mantle の 1 件は前からノートのある 0xdf4eeb1d で、受け取りとガスがほぼ同じ）。
@@ -24,7 +24,7 @@
 - 「誰でも取れたか」は、相手の中身を無関係の番地から前のブロックで流す。契約から呼べるかは Multicall3 の tryAggregate で流す（"Caller must be EOA Address" が出た）。
 
 ## 台帳に足す署名
-- RipcordCalled 0x3ef50471…（data＝前の倍率・後の倍率・量・報酬の ETH）
+- RipcordCalled 0x3ef50471c967ac74a1fec015a5fb439eefe1994f80029752c082a26c3133c932（data＝前の倍率・後の倍率・量・報酬の ETH）
 - Sky の Clipper：Kick(uint256,uint256,uint256,uint256,address,address,uint256)・Take(uint256,uint256,uint256,uint256,uint256,uint256,address)
 
 ## 終えられなかったこと
