@@ -348,4 +348,23 @@ def test_manifest_and_words():
     assert "earner_evidence" in man and "enabled: true" in man
     for w in ("private" + "_key", "sendRaw" + "Transaction", "/live/", "import quantdesk"):
         assert w not in src
-    assert not (UNITDIR / "live").exists()
+    assert "entry: take" in (UNITDIR / "live" / "live.yaml").read_text(encoding="utf-8")      # 12-23 オーナー指示「もうデプロイしたい」
+
+
+def test_intent_matches_the_contract(env):
+    """契約に渡すデータ：関数が契約の take と同じ、通貨ごとに最後に使う所は全部（端数を残さない）、最低利益はガス代以上。"""
+    u, c = env
+    s = importlib.util.spec_from_file_location("ai_live_frx", ROOT / "live" / "ai_live.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    src = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
+    assert m.static_check(src, "take") == [] and m.selector_of(src, "take") == "0x" + u.S_TAKE.hex()
+    tilt(c, u.P_FR_WF, u.FRXUSD, 1.06)
+    r = u.step({})
+    it = r["intents"][0]
+    legs, size, low = decode(["(uint8,address,address,address,uint256)[]", "uint256", "uint256"], bytes.fromhex(it["data"][10:]))
+    assert it["data"].startswith("0x" + u.S_TAKE.hex()) and size == r["best"]["size_usd"] * 10 ** 6 and "data" not in r["best"]
+    assert low >= r["best"]["gas_usd"] * 10 ** 6 and low >= r["best"]["profit_usd"] * 10 ** 6 // 2 - 1
+    last = {t: share for _, _, t, _, share in legs}
+    assert set(last.values()) == {10 ** 18} and all(0 < x[4] <= 10 ** 18 for x in legs)
+    assert legs[-1][0] == 1 and legs[-1][1].lower() == u.CUSTODIAN

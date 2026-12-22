@@ -599,3 +599,22 @@ def test_trace_counts_native_out_and_ignores_reverted_and_delegate(tmp_path, mon
     monkeypatch.setattr(m, "rpc", rpc)
     monkeypatch.setattr(m, "native_usd", lambda c: 1e18)
     assert m.cash_delta("base", ctr, m._sim_logs("base", ctr, "0x"), m.CASH["base"])[2] == 3.0
+
+
+def test_fee_ceiling_is_lowered_to_fit_the_profit(tmp_path, monkeypatch):
+    """12-23：基本料金の 2 倍で数えると赤字でも、払う上限を受け取る額に収めれば黒字なら送る。収まらなければ送らない。"""
+    gwei = 10 ** 9
+    for i, (base, n) in enumerate(((0.3, 1), (0.5, 0))):      # ガス 120 万・受け取り 1 ドル・ETH 1500 ドル：2 倍だと 1.08・1.8 ドル、1.125 倍だと 0.61・1.01 ドル
+        d = tmp_path / str(i)
+        d.mkdir()
+        m = _load(d, monkeypatch)
+        ctr, now = _one_intent(m, monkeypatch, d)
+        monkeypatch.setattr(m.time, "sleep", lambda s: None)
+        _exec_env(m, monkeypatch, ctr, {"eth_estimateGas": hex(1_000_000), "eth_getBlockByNumber": {"baseFeePerGas": hex(int(base * gwei))}, "eth_getBalance": hex(10 ** 18)})
+        monkeypatch.setattr(m, "native_usd", lambda c: 1500.0)
+        monkeypatch.setattr(m, "load_limits", lambda: {"x_per_tx_usd": 2, "n_daily_loss_usd": 20, "max_gas_gwei": {"base": 5}})
+        sent = []
+        monkeypatch.setattr(m, "send_tx", lambda chain, s, to, data, gas, mf, tip: sent.append((gas, mf)) or "0xh")
+        r = m.execute(signer_cls=lambda k: object(), now=now)
+        assert len(sent) == n, r
+        assert all(g * f / 1e18 * 1500 <= 0.95 and f >= base * 1.125 * gwei for g, f in sent)

@@ -1,6 +1,7 @@
 """fb_peg_frxusd_eth：Ethereum の frxUSD の発行・償還（USDC と 1:1・手数料 0）と、市場の値段の差を 1 取引で取る形を試算する paper の単位。
 
-作り手：builder（2026-12-22、RPC の依頼 builder-20261222-2140-eth-frxusd-peg）。鍵を持たず送信もしない。live/ は付けていない。
+作り手：builder（2026-12-22、RPC の依頼 builder-20261222-2140-eth-frxusd-peg）。鍵を持たず送信もしない。
+12-23 オーナー指示「もうデプロイしたい」で live/（契約 FrxPeg）を付け、純益がプラスのとき依頼（intents）を出す。送るのは live/ai_live.py だけ。
 まねた相手：送り主 0x0969976c1af16c44b6546b0ff00af1352849d9bc → 契約 0x67dc11dd5d0d9065ab9c1f921581d64a4040ca52（関数 0x3c42a386）。
   Morpho の手数料なしのフラッシュローンで USDC を借り、発行の窓口（custodian）0x4f95c5ba0c7c69fb2f9340e190ccee890b3bd87c で同じ数の frxUSD にし、
   WFRAX → FXS の後 3 つの道に分けて USDC に戻して返し、余りを WETH にする：
@@ -116,6 +117,29 @@ S_CBAL = sel("balances(uint256)")
 S_V2SWAP = sel("swap(uint256,uint256,address,bytes)")
 S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 S_EXACT = sel("exactInputSingle((address,address,uint24,address,uint256,uint256,uint160))")
+
+
+S_TAKE = sel("take((uint8,address,address,address,uint256)[],uint256,uint256)")      # live/Contract.sol（FrxPeg）
+KIND = {"v2out": 2, "v2": 3, "v3": 4}
+
+
+def take_data(kinds, plan, min_usdc):
+    """本番の契約（FrxPeg.take）に渡すデータ。量ではなく「いま持っている分の割合」で渡し、最後に使う所は全部（1e18）にする＝端数を残さない。"""
+    left, legs = {}, []
+    for p, tin, amt, _ in plan["legs"]:
+        left[tin] = left.get(tin, 0) + amt
+    for p, tin, amt, _ in plan["legs"]:
+        share = 10 ** 18 if amt >= left[tin] else amt * 10 ** 18 // left[tin]
+        left[tin] -= amt
+        k = kinds[p]["k"]
+        if k == "custodian":
+            n = 0 if tin == USDC else 1
+        elif k in ("curvei", "curveu"):
+            n = (5 if k == "curvei" else 7) + kinds[p]["coins"].index(tin)
+        else:
+            n = KIND[k]
+        legs.append((n, p, tin, other(p, tin), share))
+    return "0x" + (S_TAKE + encode(["(uint8,address,address,address,uint256)[]", "uint256", "uint256"], [legs, plan["size"], min_usdc])).hex()
 
 
 class RpcError(RuntimeError):
@@ -444,7 +468,9 @@ def evaluate(kinds, reserves, px, gas_wei, max_dep=None, only=None):
         cost = gas * gas_wei / 1e18 * px
         c = {"loop": e["loop"], "size_usd": e["size"] / 1e6, "est_usd": round((e["out"] - e["size"]) / 1e6, 6), "profit_usd": round(profit, 6), "gas": gas, "gas_src": src,
              "gas_usd": round(cost, 6), "net_usd": round(profit - cost, 6),
-             "send_net_usd": round(profit - cost * SEND_GAS_X, 6)}
+             "send_net_usd": round(profit - cost * SEND_GAS_X, 6),
+             # 契約の最低利益：実際のガス代と、試算の利益の半分の大きい方（届かなければ取引ごと取り消し）
+             "data": take_data(kinds, e, max(int(cost * 1e6) + 1, int(profit * 1e6) // 2))}
         if best is None or c["net_usd"] > best["net_usd"]:
             best = c
     return best, top, why
@@ -524,7 +550,7 @@ def replay_one(state, kinds, res):
         gas_wei = int(rpc("eth_getBlockByNumber", [BLOCK[0], False])["baseFeePerGas"], 16)
         best, top, why = evaluate(kinds, reserves, px, gas_wei, cap)
         if best:
-            e.update(best)
+            e.update({k: v for k, v in best.items() if k != "data"})
             e["result"] = "positive" if best["net_usd"] > 0 else "negative"
         else:
             e["result"] = "sim_revert" if why else "no_gap"
@@ -574,7 +600,10 @@ def _step(state, res):
             res["gas_gwei"] = round(gas_wei / 1e9, 4)
             if top:
                 state["gap"] = {"loop": top["loop"], "size_usd": top["size"] / 1e6, "est_usd": round((top["out"] - top["size"]) / 1e6, 4)}
+            data = best.pop("data") if best else None
             state["best"] = best
+            if best and best["net_usd"] > 0:      # 送るかは live/ai_live.py が直前の試算・ガス代・上限・閉じ込めを確かめて決める
+                res["intents"] = [{"chain": CHAIN, "why": f"{best['loop']} {best['size_usd']:.0f} USDC 純益 {best['net_usd']:.4f} ドル", "data": data}]
             if best:                       # 12-22 paper-judge：送る係の見積もりでも黒字だった回数と、いちばん良い値（live/ を付けるかの目安）
                 state["sendable"] = state.get("sendable", 0) + (best["send_net_usd"] > 0)
                 state["best_send_net_usd"] = max(state.get("best_send_net_usd", best["send_net_usd"]), best["send_net_usd"])
@@ -599,7 +628,7 @@ def _step(state, res):
                 fail(res, "no_opportunity")
     if loops and time.time() - t0 < STEP_BUDGET_SEC:
         replay_one(state, kinds, res)
-    res.update({"head": head, "mark": "発行・交換・償還の実際の契約を順に動かす eth_call（state override で USDC を持たせる。契約は未作成）",
+    res.update({"head": head, "mark": "発行・交換・償還の実際の契約を順に動かす eth_call（state override で USDC を持たせる）",
                 "gap": state.get("gap"), "best": state.get("best"), "race_cum": race, "rivals": state.get("rivals", [])[-4:],
                 "earner_seen": sum(1 for r in state.get("rivals", []) if r["to"] == EARNER),
                 "open_blocks": {n: head - e["block"] for n, e in eps.items()}, "closed": state.get("closed", [])[-5:],

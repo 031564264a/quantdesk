@@ -1229,6 +1229,12 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = "開く前：間に合わない" if time.time() > deadline else None
                 elif not why:
                     safe, why_t, net_usd = no_trap_check(chain, to, data, cost)   # 12-18 16:55：閉じ込めの守りと dry run の純益
+                    if not safe and net_usd is not None and max_fee < cap:
+                        # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
+                        # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）を割るなら今までどおり送らない。どう転んでもガス代は受け取る額を超えない
+                        low = int((net_usd + cost) * 0.95 / npx * 1e18 / gas)
+                        if (max_fee - tip) * 9 // 16 + tip <= low < max_fee:
+                            max_fee, cost, safe = low, gas * low / 1e18 * npx, True
                     if not safe:
                         why = why_t
                 if why:

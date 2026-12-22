@@ -7,8 +7,8 @@ runner_unit: true
 interval_sec: 30
 enabled: true
 exploration_only: false
-balance_usd: 0               # paper のみ。鍵なし・送信なし・依頼（intents）なし。live/ は付けない（差が 5 ブロック残っていなかった）
-guarantor: flashloan_revert  # 本番にするなら、借りた USDC を返せない・利益が足りないときは全部取り消し（契約は未作成）
+balance_usd: 0               # 元手なし（フラッシュ）。12-23 オーナー指示で live/ を付けた。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: flashloan_revert  # 本番にするなら、借りた USDC を返せない・利益が足りないときは全部取り消し（live/Contract.sol の FrxPeg）
 labels: {type: 発行と償還の差, continuity: 値段がずれたとき, counterpart: active, competition: いる（速さと作り手への支払いの競り）, capital: フラッシュ}
 earner_evidence: >
   契約 0x67dc11dd5d0d9065ab9c1f921581d64a4040ca52（関数 0x3c42a386）の発行の輪 3 件：余り 0.0041288・0.0002234・0.0003763 WETH は

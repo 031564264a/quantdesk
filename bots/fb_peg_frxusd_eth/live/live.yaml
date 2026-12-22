@@ -1,0 +1,7 @@
+# 契約：FrxPeg。Morpho から手数料なしで USDC を借り、frxUSD の発行・償還と市場の交換を 1 取引で回す。
+# USDC の残りが最低利益（実際のガス代と、試算の利益の半分の大きい方）に届かない・途中の通貨が残るときは取り消し（失うのはガス代だけ）。
+# 12-23 オーナー指示「もうデプロイしたい」。前の判定（出さない）の理由と見込みは live/requests/2026-12-23-peg-frxusd-eth.md
+guarantor: flashloan_revert
+entry: take
+contract: FrxPeg
+chains: [ethereum]
