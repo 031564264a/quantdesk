@@ -815,9 +815,14 @@ def _step(state, res):
         res["errors"] += 1
         return
     known_before = set(state.get("borrowers", {}))
+    t1 = time.time()
     fresh = scan(state, head, t0, res)
+    t2 = time.time()
     race = judge_races(state, fresh, known_before, res)
+    t3 = time.time()
     short = shortfalls(state, t0, res)
+    res["sec_parts"] = {"start": round(t1 - t0, 2), "logs": round(t2 - t1, 2), "race": round(t3 - t2, 2), "accounts": round(time.time() - t3, 2),
+                        "heavy": state.get("heavy")}      # どこで時間がかかっているか（12-23 01:42 に 1 回 13.47 秒）
     eps = state["episodes"]
     short_set = {b for b, _ in short}
     for b in [b for b in eps if b not in short_set]:
