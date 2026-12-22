@@ -142,6 +142,9 @@ def sel(sig):
 
 T_LIQ = "0x" + kec("Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)").hex()
 S_POS, S_MKT, S_PRICE = sel("position(bytes32,address)"), sel("market(bytes32)"), sel("price()")
+S_RATE = sel("borrowRateView((address,address,address,address,uint256),(uint128,uint128,uint128,uint128,uint128,uint128))")
+S_MC_TS, S_MC_BN = sel("getCurrentBlockTimestamp()"), sel("getBlockNumber()")
+BLOCK_SEC = 2             # Base のブロックの間隔
 S_PARAMS = sel("idToMarketParams(bytes32)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_LIQ = sel("liquidate((address,address,address,address,uint256),address,uint256,uint256,(address,uint8,address)[],uint256)")
@@ -434,6 +437,17 @@ def to_assets(shares, total_assets, total_shares):
     return (shares * (total_assets + 1) + (total_shares + 10 ** 6) - 1) // (total_shares + 10 ** 6)
 
 
+def with_interest(total_assets, rate, dt):
+    """前の更新から dt 秒たった今の借入の合計。Morpho の _accrueInterest（wTaylorCompounded）と同じ計算。
+    12-22（稼ぎ手）：前は更新の時の合計のままで健全度を見ていて、値段が動かず利息だけで割れた借り手が見えなかった
+    （例：0x6d87cdedda…、ブロック 73530622。notes/fb/2026-12-22-2345-morpho-interest.md）。"""
+    if rate <= 0 or dt <= 0:
+        return total_assets
+    a = rate * dt
+    b = a * a // (2 * 10 ** 18)
+    return total_assets + total_assets * (a + b + b * a // (3 * 10 ** 18)) // 10 ** 18
+
+
 def lif_of(lltv):
     """Morpho の清算報酬の倍率：min(1.15, 1 / (0.3 × LLTV + 0.7))。"""
     return min(1.15, 1 / (0.3 * lltv / 1e18 + 0.7))
@@ -515,6 +529,7 @@ class Bot:
         self.watch = {}       # key user:market -> dict(market, user, lltv, loan, coll, ldec, lpx)
         self.params = {}      # market -> (loan, coll, oracle, irm, lltv)
         self.snap, self.mkt = {}, {}
+        self.acc, self.clock = {}, None     # market -> (前の更新の時刻, 1 秒の利率)、(ブロック番号, その時刻)
         self.tried = {}
         self.fails = {}       # 借り手ごとの続けての試算失敗の回数（間隔を倍々に）
         self.routes = {}      # market -> [route, ...]（担保 → 借入。見つけたら覚えておく。1 時間で作り直す）
@@ -623,17 +638,43 @@ class Bot:
         calls += [(MORPHO, S_POS + bytes.fromhex(self.watch[k]["market"][2:]) + encode(["address"], [self.watch[k]["user"]]))
                   for k in keys]
         res = multicall(calls, SNAP_CHUNK, SNAP_WORKERS)
-        mkt = {}
+        mkt, full = {}, {}
         for m, (ok, b) in zip(mids, res[:len(mids)]):
             if ok:
                 v = decode(["uint128"] * 6, b[:192])
-                mkt[m] = (v[2], v[3])
+                mkt[m], full[m] = (v[2], v[3]), v
         snap = {}
         for k, (ok, b) in zip(keys, res[len(mids):]):
             if ok:
                 _, bs, coll = decode(["uint256", "uint128", "uint128"], b[:96])
                 snap[k] = (bs, coll)
         self.mkt, self.snap = mkt, snap
+        try:
+            self.read_rates(full)
+        except Exception as e:  # noqa: BLE001
+            self.acc = {}         # 読めないときは利息なし（前と同じ見方）で続ける
+            self.s["rate_errors"] = self.s.get("rate_errors", 0) + 1
+            self.s["rate_error"] = str(e)[:120]
+
+    def read_rates(self, full):
+        """市場ごとの利率と前の更新の時刻、いまのブロックの番号と時刻。"""
+        ms = [m for m in full if m in self.params and int(self.params[m][3], 16)]
+        mp_t, mk_t = "(address,address,address,address,uint256)", "(uint128,uint128,uint128,uint128,uint128,uint128)"
+        res = multicall([(MULTICALL3, S_MC_BN), (MULTICALL3, S_MC_TS)]
+                        + [(self.params[m][3], S_RATE + encode([mp_t, mk_t], [tuple(self.params[m]), tuple(full[m])])) for m in ms],
+                        SNAP_CHUNK, SNAP_WORKERS)
+        n = [int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else 0 for ok, b in res]
+        self.clock = (n[0], n[1]) if n[0] and n[1] else None
+        self.acc = {m: (full[m][4], x) for m, x in zip(ms, n[2:])}
+
+    def borrow_total(self, m, head):
+        """借入の合計（次に送る取引が入るブロックの時刻までの利息込み）と持分の合計。"""
+        ta, ts = self.mkt[m]
+        if not self.clock or m not in self.acc:
+            return ta, ts
+        last, rate = self.acc[m]
+        at = self.clock[1] + BLOCK_SEC * (head + (BLOCK_TAG[0] == "pending") - self.clock[0])
+        return with_interest(ta, rate, at - last), ts
 
     def read_prices(self):
         mids = sorted(m for m in self.mkt if m in self.params)
@@ -666,9 +707,10 @@ class Bot:
             if px[p[2]] == 0:
                 self.s["skip_zero_price"] = self.s.get("skip_zero_price", 0) + 1
                 continue
-            borrowed = to_assets(bs, *self.mkt[m])
+            borrowed = to_assets(bs, *self.borrow_total(m, head))
             if not liquidatable(borrowed, coll, px[p[2]], p[4]):
                 continue
+            by_interest = not liquidatable(to_assets(bs, *self.mkt[m]), coll, px[p[2]], p[4])
             if fake_oracle(coll, px[p[2]], w):
                 self.s["skip_fake_oracle"] = self.s.get("skip_fake_oracle", 0) + 1
                 continue
@@ -676,6 +718,9 @@ class Bot:
             if pot < MIN_POTENTIAL_USD:
                 self.s["skip_dust"] = self.s.get("skip_dust", 0) + 1
                 continue
+            if by_interest and k not in self.tried:      # 利息を足さなければ見えなかった借り手（前後の比べ）
+                self.s["interest_only"] = self.s.get("interest_only", 0) + 1
+                self.s["interest_only_last"] = {"user": w["user"], "market": m, "head": head, "potential_usd": round(pot, 4)}
             cands.append((pot, k, w, bs, coll))
         # 12-20（P110）：失敗の少ない借り手を先に（前は見込みの大きい順だけで、毎回失敗する相手が枠を取り続けた）
         cands.sort(key=lambda c: (self.fails.get(c[1], 0), -c[0]))
