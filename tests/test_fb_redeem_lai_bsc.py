@@ -119,6 +119,9 @@ def test_races_and_log_chunk(monkeypatch):
     assert st["race_cum"] == {"won_race": 1, "lost_race": 2, "unknown": 1} and st["won"][0]["their_tx"] == "0xc"
     monkeypatch.setattr(u, "rpc", lambda *a, **k: (_ for _ in ()).throw(u.RpcError({"message": "block range too large"})))
     assert u.scan(st, 10 ** 6, res) == [] and st["chunk"] == u.LOG_CHUNK // 2
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: (_ for _ in ()).throw(requests.exceptions.ReadTimeout("Read timed out.")))
+    assert u.scan(st, 10 ** 6, res) == [] and st["chunk"] == u.LOG_CHUNK // 4 and res["fail_kind"]["rpc_denied"] == 1   # 時間切れでも縮める
+    assert u.LOG_CHUNK * u.FWD_CHUNKS > u.STUDY_EVERY_SEC / 0.45                                                        # ブロックの進みに追いつける
 
 
 # ---------- anvil ----------

@@ -54,8 +54,8 @@ WALK = 4                  # 償還の順に読む Trove の数
 MAX_ITER = 10
 MAX_FEE = E18             # maxFeePercentage。損は契約の「WBNB が増えなければ取り消し」で止める
 MIN_LOT = E18 // 10       # 0.1 LAI 未満は見ない
-LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 2000, 100, 3, 3
-FWD_START = 20_000
+LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 500, 100, 3, 5      # 12-22：2,000 では中継が 30 秒で時間切れ（BSC は 10 分で約 1,340 ブロック）
+FWD_START = 2_000
 STUDY_EVERY_SEC = 600     # 相手の償還のログを読む間隔
 EPISODE_GAP_SEC = 600
 GAS_FALLBACK = 600_000
@@ -320,11 +320,11 @@ def scan(state, head, res):
         if frm > to:
             break
         try:
-            logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": TROVE_MANAGER, "topics": [T_REDEMPTION]}], 30) or []
+            logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": TROVE_MANAGER, "topics": [T_REDEMPTION]}], 10) or []
         except Exception as e:  # noqa: BLE001
             k = rpc_kind(e)
             fail(res, k, "logs:" + str(e)[:120])
-            if k == "rpc_range":
+            if k == "rpc_range" or "timed out" in str(e).lower():
                 state["chunk"] = max(MIN_CHUNK, chunk // 2)
             break
         for lg in logs:

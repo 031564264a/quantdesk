@@ -169,11 +169,20 @@ MAX_LOG_CHUNKS = 60   # 1 つの呼び出しを分ける上限（30 万ブロッ
 MAX_LOG_CALLS = 300   # 12-19 meta（P92）：提供元の上限（例 Base の max 100）で細かく分け直すときの呼び出しの上限
 
 
+RELAY_SPLIT = re.compile(r"needs more than (\d+) chunks of (\d+)")
+MAX_RELAY_SPLIT_CALLS = 30   # 中継が 1 回を最大 40 に分けて読むので、こちらの回数は少なくする（30 × 40 ＝ 提供元へ 1,200 回まで）
+
+
 def _range_max(err):
     """「範囲が広すぎる」エラーなら提供元の 1 回の上限ブロック数を返す（分からなければ None）。
-    12-19 P92：Base の research レーンは {"reason": "logs_range_too_large", "max": 100} で断る。"""
+    12-19 P92：Base の research レーンは {"reason": "logs_range_too_large", "max": 100} で断る。
+    12-22：中継は「log range 5000 needs more than 40 chunks of 100; ask for a smaller range」と断る（data に max が無い）。
+    読み取れずにあきらめ、この日の答え 30 件・110 呼び出しが失敗していた。40 × 100 ＝ 4,000 ブロックずつなら中継が読める。"""
     if not isinstance(err, dict):
         return None
+    m = RELAY_SPLIT.search(str(err.get("message", "")))
+    if m:
+        return int(m.group(1)) * int(m.group(2)) or None
     d = err.get("data") if isinstance(err.get("data"), dict) else {}
     if "range" not in str(d.get("reason", "")) + str(err.get("message", "")):
         return None
@@ -196,9 +205,9 @@ def get_logs_split(rpc, params):
         r = rpc("eth_getLogs", params)
         if "error" not in r or not _range_max(r["error"]):
             return r
-    out, n, step, a = [], 0, LOG_CHUNK, lo
+    out, n, step, a, max_calls = [], 0, LOG_CHUNK, lo, MAX_LOG_CALLS
     while a <= hi:
-        if a - lo >= MAX_LOG_CHUNKS * LOG_CHUNK or n >= MAX_LOG_CALLS:
+        if a - lo >= MAX_LOG_CHUNKS * LOG_CHUNK or n >= max_calls:
             return {"result": out, "chunks": n, "chunk_blocks": step, "partial_to_block": hex(a - 1),
                     "note": f"範囲が広すぎるので {n} 回（{a - lo} ブロック）で打ち切った。範囲を分けて別の id で出し直す"}
         b = min(hi, a + step - 1)
@@ -208,6 +217,8 @@ def get_logs_split(rpc, params):
             m = _range_max(r["error"])
             if m and m < step:
                 step = m  # 同じ区切りを細かく読み直す
+                if RELAY_SPLIT.search(str(r["error"].get("message", ""))):
+                    max_calls = MAX_RELAY_SPLIT_CALLS
                 continue
             return {"error": r["error"], "result_so_far": out, "chunks": n, "chunk_blocks": step,
                     "failed_from_block": hex(a)}
