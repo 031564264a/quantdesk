@@ -56,5 +56,5 @@ def test_page_has_no_chain_list():
 def test_sync_checks_every_3_minutes_and_exits_early():
     sh = (ROOT / "deploy/qd-sync.sh").read_text(encoding="utf-8")
     assert "OnCalendar=*:0/3" in (ROOT / "deploy/qd-sync.timer").read_text(encoding="utf-8")
-    assert sh.index("sync_slot -mmin -14") < sh.index("mkdir -p $R/wiki/status") and sh.count("[ $SLOT = 0 ] ||") == 2
+    assert sh.index("sync_slot -mmin -14") < sh.index("mkdir -p $R/wiki/status") and sh.count("[ $SLOT = 0 ] ||") == 3   # 12-23 meta（P140）：稼ぎ手のノートの書き出しも 15 分の回だけ
     assert re.search(r'if \[ "\$OLD" != "\$NEW" \]; then\n  touch \$S/sync_again', sh)

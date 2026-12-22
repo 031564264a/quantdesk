@@ -185,7 +185,8 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R
   fi
 fi
 # 12-16 14:10 Opus：稼ぎ手のノート書きを作り手（LLM）から切り離す（作り手が止まると 13 時間止まっていた）
-timeout 300 $U /home/ubuntu/qd/bin/python $R/tools/harvest_earners.py $R > $R/wiki/status/harvest_earners.txt 2>&1 || true
+# 12-23 meta（P140）：同期が 3 分になり、同じ約 500 人の移動合計を書き直すコミットが 1 時間 4 → 8 回に増えた。15 分の回だけにする
+[ $SLOT = 0 ] || timeout 300 $U /home/ubuntu/qd/bin/python $R/tools/harvest_earners.py $R > $R/wiki/status/harvest_earners.txt 2>&1 || true
 timeout 300 $U /home/ubuntu/qd/bin/python $R/tools/wiki_digest.py $R > $R/wiki/status/wiki_digest.txt 2>&1 || true
 # DeepSeek の単位を動かす権限の無い利用者 qdbot（AWS の認証情報＝インスタンスメタデータに届かない）
 id qdbot >/dev/null 2>&1 || { useradd -r -M -s /usr/sbin/nologin qdbot && usermod -aG ubuntu qdbot; }

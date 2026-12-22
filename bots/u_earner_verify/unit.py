@@ -26,6 +26,10 @@ HDR = {"X-QD-Caller": "u_earner_verify"}
 EARNERS = Path(__file__).resolve().parents[2] / "notes" / "earners"
 TOP_N = 400   # 12-16 14:05：全部確かめる。1 回の上限は時間（STEP_BUDGET_SEC）で切る
 STEP_BUDGET_SEC = 50
+# 12-23 meta（P140）：推定額は 24 時間の移動合計で、流し見のたびに変わる。変わるたびに読み直していたので、同じ上位の約 500 人を何度も確かめ、残りが減らなかった
+#   （1 時間に入る分 約 840 件 ＞ 新しい相手 約 60 件）。確かめてからこの時間がたつまでは、推定額が変わっただけでは読み直さない
+RECHECK_PLAUSIBLE_SEC = 86400
+RECHECK_OTHER_SEC = 6 * 3600   # プラスでなかった相手は、新しい証拠の取引で変わりうるので短め
 WORKERS = 6   # 12-18 18:00 meta：稼ぎ手を 6 人ずつ並べて読む（前：直列で 1 回 6〜7 人、残り 54→150）
 _OLD_TOP_N = 30   # 15:45：検証が詰まり（1時間10件）。流し見の候補が増えたので 1 時間 30 件に
 METHOD = 6   # 12-22：ほどいた WETH（Withdrawal）を数えておらず、ETH で払った購入が丸ごと利益に見えていた（0xa1313eb9 の 6 件は +0.07〜0.85 WETH に見えて
@@ -142,7 +146,9 @@ def read_notes(done=None, n=-1):
     now = time.time()
     def fresh(x):
         d = done.get(x["note"])
-        if not d or d.get("claim") != x["claim_24h"]:
+        if not d:
+            return True
+        if d.get("claim") != x["claim_24h"] and now - d.get("t", 0) > (RECHECK_PLAUSIBLE_SEC if d.get("verdict") == "plausible" else RECHECK_OTHER_SEC):
             return True
         if d.get("m") == _M5 and d.get("verdict") != "plausible":
             return d.get("verdict") in ("unverified", "thin") and now - d.get("t", 0) > (3600 if d.get("conn_err") else 86400)
@@ -151,7 +157,8 @@ def read_notes(done=None, n=-1):
         # 17:20 Opus：中継が落ちていて取れなかった unverified（conn_err）は 1 時間後にやり直す（16:28 の回は 30 件すべて接続失敗）
         wait = 3600 if d.get("conn_err") else 86400
         return d.get("verdict") in ("unverified", "thin") and now - d.get("t", 0) > wait
-    return sorted([x for x in out if fresh(x)], key=lambda x: -(x["claim_24h"] if x["claim_24h"] is not None else -1e18))[:(TOP_N if n == -1 else n)]
+    # 一度も確かめていない相手を先に。その中と残りは推定の大きい順
+    return sorted([x for x in out if fresh(x)], key=lambda x: (x["note"] in done, -(x["claim_24h"] if x["claim_24h"] is not None else -1e18)))[:(TOP_N if n == -1 else n)]
 
 
 def wrap_net(logs, wallet):
