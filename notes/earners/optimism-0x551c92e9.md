@@ -1,7 +1,7 @@
-# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_leftover_liq、2026-12-22 13:00 JST 更新）
+# optimism 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（scout: ds_scout_forensics_optimism、2026-12-22 17:00 JST 更新）
 
-- 手口：Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×llama 実価格−債務返済量×同実価格−実測ガス（呼び出し先 0x794a61358d6845594f94dc1db02a252b5b4814ad）
-- 直近24時間：2 回、推定利益 0.0031 ドル、平均ガス代 4.7e-05 ドル
+- 手口：Swap tx の呼び出し先トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x00000000 → 呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d（pool 0x0b134da3eb8a6a65652f2dd8cb55034fc4e0e38d）（呼び出し先 0x551c92e9ffc4f3120f139533a8dcadd05fa8cb7d）
+- 直近24時間：4800 回、推定利益 16.7894 ドル、平均ガス代 3.5e-05 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x39a03d6c30750d7b875450b8e8ba62502b7e86d58ba3d5dddefe287f8c0d756a, 0x6d05cf678ecc61981974a3a04a5cda93b53f69179750da57ca71990b1a0127ba
-- 出典：scout 単位 ds_scout_leftover_liq の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0xc4d0ef66fa3450f23223c65e7e06fe138e172ad0130ab5e7e3b5b91d9fb14258, 0x167e41eaa4c835514e34c4f391b2e999192dc278808ebad051ee89ec5bb14e66, 0x6a2f220c7c021eee0dbbddec0f4b6294f6ca30db72226def45af8478aceb42e0, 0xb27b3d1a5e1ca15479fd0be9e7b478e89a04abdfb11cd9ff25389acbfb70f316, 0x853db97a2d529ae4d1d922eab8c1a58e09a931a98f0e8345d5eb01917f337809
+- 出典：scout 単位 ds_scout_forensics_optimism の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
