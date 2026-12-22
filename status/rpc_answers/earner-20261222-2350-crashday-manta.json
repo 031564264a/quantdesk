@@ -1,0 +1,60 @@
+{
+ "id": "earner-20261222-2350-crashday-manta",
+ "chain": "manta",
+ "by": "earner",
+ "asked": "値下がりの日（12-05、Kaia と Scroll の大口が出た約 10 時間）の清算を、住所を絞らず全部読む。ふだん機会 0 でもその日に 1 回 100 ドル以上残る市場を見つける（notes/ledger/batch-20261222-2350-size-not-count.md）",
+ "answered_at": "2026-12-23 00:00:19 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x9be690",
+     "toBlock": "0x9bf43c",
+     "topics": [
+      [
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+      ]
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0xe103f874b2d144c5b327fa3d57069bb19c0779e2",
+     "topics": [
+      "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52"
+     ],
+     "data": "0x0000000000000000000000003aafda3ca7a2912f11aac4275860c68daa4b310500000000000000000000000084d62d66bae8fe718426807e613982934878cbb9000000000000000000000000000000000000000000000000000044db7bba5d8b000000000000000000000000033f5e084a627cc420980ed9b1476c84a92fc5d4000000000000000000000000000000000000000000000000000000000004412c",
+     "blockHash": "0xaec4f123e36b5dedf4eb020713a7b32a6cd7290672de12640a4f9339b322c6a0",
+     "blockNumber": "0x9bebd0",
+     "blockTimestamp": "0x6b130477",
+     "transactionHash": "0x727750a0bc6f372d68bea0e8fffde7d80dd2fa2dddc2f0d5431fc38f8dbb39fe",
+     "transactionIndex": "0x1",
+     "logIndex": "0xd",
+     "removed": false
+    },
+    {
+     "address": "0x2f9bb73a8e98793e26cb2f6c4ad037bdf1c6b269",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      "0x000000000000000000000000b73603c5d87fa094b7314c74ace2e64d165016fb",
+      "0x000000000000000000000000b73603c5d87fa094b7314c74ace2e64d165016fb",
+      "0x0000000000000000000000002285159289c59c6bad850eb6c00152bc22ab35d2"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000001fcc5e00000000000000000000000000000000000000000000000000000000002111fb000000000000000000000000a5d049d10c4dbc2d5eb6bdf88985e64c25b1dd6a0000000000000000000000000000000000000000000000000000000000000001",
+     "blockHash": "0x56c56feca3f91f8b5c0b258a2b6f59de556db5ea8b4dec2b6b55880d9be6de97",
+     "blockNumber": "0x9bf126",
+     "blockTimestamp": "0x6b1339d3",
+     "transactionHash": "0xab6bd58a3b3616c3773ed54c62ea98592c72bac6efa27968add411b9b48772d0",
+     "transactionIndex": "0x1",
+     "logIndex": "0xd",
+     "removed": false
+    }
+   ],
+   "ms": 687.7
+  }
+ ]
+}
