@@ -2,40 +2,40 @@
  "providers": [
   {
    "name": "alchemy",
-   "calls": 3,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 5
    },
-   "avg_ms": 75.1,
+   "avg_ms": 53.9,
    "log_range": {},
    "heads": {},
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 50.4
+     "method": "eth_getLogs",
+     "at": 292.3
     }
    },
    "chains": [
     "arbitrum"
    ],
    "rps": 10,
-   "rps_now": 1.25,
-   "streak": 3,
-   "cooldown_sec": 0.0,
-   "fail": 0.122
+   "rps_now": 1.0,
+   "streak": 5,
+   "cooldown_sec": 120.3,
+   "fail": 0.179
   },
   {
    "name": "arb_public",
-   "calls": 52,
-   "remaining": 1.0,
+   "calls": 181,
+   "remaining": 0.999,
    "errors": {},
-   "avg_ms": 106.0,
+   "avg_ms": 82.8,
    "log_range": {},
    "heads": {
-    "arbitrum": 535757181
+    "arbitrum": 535757882
    },
    "last_err": {},
    "chains": [
@@ -49,16 +49,16 @@
   },
   {
    "name": "arb_publicnode",
-   "calls": 1021,
+   "calls": 1904,
    "remaining": 1.0,
    "errors": {
     "request_shape": 15,
     "rate_limited": 2
    },
-   "avg_ms": 88.4,
+   "avg_ms": 76.5,
    "log_range": {},
    "heads": {
-    "arbitrum": 535757235
+    "arbitrum": 535757893
    },
    "last_err": {
     "request_shape": {
@@ -78,19 +78,19 @@
     "arbitrum"
    ],
    "rps": 10,
-   "rps_now": 5.0,
+   "rps_now": 8.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.012
+   "fail": 0.0
   },
   {
    "name": "alchemy_eth",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 4
+    "rate_limited": 5
    },
-   "avg_ms": 34.2,
+   "avg_ms": 32.6,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -98,7 +98,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getLogs",
-     "at": 90.3
+     "at": 173.2
     }
    },
    "chains": [
@@ -106,28 +106,28 @@
    ],
    "rps": 5,
    "rps_now": 1.0,
-   "streak": 4,
-   "cooldown_sec": 2.4,
-   "fail": 0.162
+   "streak": 5,
+   "cooldown_sec": 1.1,
+   "fail": 0.169
   },
   {
    "name": "eth_public",
-   "calls": 814,
+   "calls": 1549,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 6
+    "request_shape": 8
    },
-   "avg_ms": 67.5,
+   "avg_ms": 59.9,
    "log_range": {},
    "heads": {
-    "ethereum": 26688035
+    "ethereum": 26688049
    },
    "last_err": {
     "request_shape": {
      "code": -32602,
-     "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode",
+     "message": "block range extends beyond current head block",
      "method": "eth_getLogs",
-     "at": 46.5
+     "at": 185.4
     }
    },
    "chains": [
@@ -141,12 +141,12 @@
   },
   {
    "name": "alchemy_base",
-   "calls": 5,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 5
+    "rate_limited": 7
    },
-   "avg_ms": 68.3,
+   "avg_ms": 64.7,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -154,7 +154,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getLogs",
-     "at": 89.7
+     "at": 330.0
     }
    },
    "chains": [
@@ -162,28 +162,28 @@
    ],
    "rps": 5,
    "rps_now": 1.0,
-   "streak": 4,
-   "cooldown_sec": 1.8,
-   "fail": 0.197
+   "streak": 6,
+   "cooldown_sec": 318.0,
+   "fail": 0.237
   },
   {
    "name": "base_public",
-   "calls": 1400,
+   "calls": 2885,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 3
+    "request_shape": 5
    },
-   "avg_ms": 66.8,
+   "avg_ms": 59.2,
    "log_range": {},
    "heads": {
-    "base": 73886682
+    "base": 73887503
    },
    "last_err": {
     "request_shape": {
-     "code": -32602,
-     "message": "block range extends beyond current head block: requested 73886217, head 73886211",
+     "code": -32701,
+     "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/base/host",
      "method": "eth_getLogs",
-     "at": 74.9
+     "at": 294.5
     }
    },
    "chains": [
@@ -197,12 +197,12 @@
   },
   {
    "name": "base_flashblocks",
-   "calls": 2246,
+   "calls": 4239,
    "remaining": 1.0,
    "errors": {
     "send_refused": 1
    },
-   "avg_ms": 65.3,
+   "avg_ms": 59.9,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -224,15 +224,15 @@
   },
   {
    "name": "op_public",
-   "calls": 715,
+   "calls": 1338,
    "remaining": 1.0,
    "errors": {
     "request_shape": 3
    },
-   "avg_ms": 59.9,
+   "avg_ms": 51.1,
    "log_range": {},
    "heads": {
-    "optimism": 161184467
+    "optimism": 161184549
    },
    "last_err": {
     "request_shape": {
@@ -253,15 +253,15 @@
   },
   {
    "name": "polygon_public",
-   "calls": 1264,
+   "calls": 2714,
    "remaining": 1.0,
    "errors": {
     "request_shape": 5
    },
-   "avg_ms": 65.9,
+   "avg_ms": 59.0,
    "log_range": {},
    "heads": {
-    "polygon": 99508124
+    "polygon": 99508233
    },
    "last_err": {
     "request_shape": {
@@ -282,13 +282,13 @@
   },
   {
    "name": "avax_public",
-   "calls": 871,
+   "calls": 1999,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 61.7,
+   "avg_ms": 54.5,
    "log_range": {},
    "heads": {
-    "avalanche": 103825418
+    "avalanche": 103825599
    },
    "last_err": {},
    "chains": [
@@ -302,15 +302,15 @@
   },
   {
    "name": "bsc_public",
-   "calls": 1233,
+   "calls": 2644,
    "remaining": 1.0,
    "errors": {
     "request_shape": 1
    },
-   "avg_ms": 61.5,
+   "avg_ms": 54.7,
    "log_range": {},
    "heads": {
-    "bsc": 140888825
+    "bsc": 140889190
    },
    "last_err": {
     "request_shape": {
@@ -331,13 +331,13 @@
   },
   {
    "name": "gnosis_public",
-   "calls": 118,
+   "calls": 265,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 60.3,
+   "avg_ms": 56.6,
    "log_range": {},
    "heads": {
-    "gnosis": 49924684
+    "gnosis": 49924716
    },
    "last_err": {},
    "chains": [
@@ -351,13 +351,13 @@
   },
   {
    "name": "scroll_public",
-   "calls": 768,
+   "calls": 1318,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 52.1,
+   "avg_ms": 47.8,
    "log_range": {},
    "heads": {
-    "scroll": 37070706
+    "scroll": 37070788
    },
    "last_err": {},
    "chains": [
@@ -371,13 +371,13 @@
   },
   {
    "name": "drpc_ethereum",
-   "calls": 45,
+   "calls": 46,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 4
+    "rate_limited": 5
    },
-   "avg_ms": 46.9,
+   "avg_ms": 45.9,
    "log_range": {
     "ethereum": 100
    },
@@ -388,8 +388,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 112.0
+     "method": "eth_call",
+     "at": 250.8
     }
    },
    "chains": [
@@ -397,23 +397,23 @@
    ],
    "rps": 5,
    "rps_now": 1.0,
-   "streak": 2,
+   "streak": 3,
    "cooldown_sec": 0.0,
-   "fail": 0.151
+   "fail": 0.164
   },
   {
    "name": "drpc_arbitrum",
-   "calls": 230,
+   "calls": 802,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 61.6,
+   "avg_ms": 54.4,
    "log_range": {
     "arbitrum": 100
    },
    "heads": {
-    "arbitrum": 535757234
+    "arbitrum": 535757894
    },
    "last_err": {},
    "chains": [
@@ -427,13 +427,13 @@
   },
   {
    "name": "drpc_base",
-   "calls": 15,
+   "calls": 16,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 5
+    "rate_limited": 6
    },
-   "avg_ms": 100.2,
+   "avg_ms": 94.8,
    "log_range": {
     "base": 100
    },
@@ -442,8 +442,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 93.5
+     "method": "eth_getLogs",
+     "at": 173.5
     }
    },
    "chains": [
@@ -451,19 +451,19 @@
    ],
    "rps": 5,
    "rps_now": 1.0,
-   "streak": 4,
-   "cooldown_sec": 5.6,
-   "fail": 0.198
+   "streak": 5,
+   "cooldown_sec": 1.5,
+   "fail": 0.197
   },
   {
    "name": "drpc_optimism",
-   "calls": 7,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 73.0,
+   "avg_ms": 64.5,
    "log_range": {
     "optimism": 100
    },
@@ -474,8 +474,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 60.7
+     "method": "eth_call",
+     "at": 194.1
     }
    },
    "chains": [
@@ -483,23 +483,23 @@
    ],
    "rps": 5,
    "rps_now": 1.0,
-   "streak": 3,
+   "streak": 4,
    "cooldown_sec": 0.0,
-   "fail": 0.124
+   "fail": 0.14
   },
   {
    "name": "drpc_polygon",
-   "calls": 317,
+   "calls": 723,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 104.5,
+   "avg_ms": 100.8,
    "log_range": {
     "polygon": 100
    },
    "heads": {
-    "polygon": 99508122
+    "polygon": 99508233
    },
    "last_err": {},
    "chains": [
@@ -513,17 +513,17 @@
   },
   {
    "name": "drpc_avalanche",
-   "calls": 88,
+   "calls": 200,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 81.0,
+   "avg_ms": 74.3,
    "log_range": {
     "avalanche": 100
    },
    "heads": {
-    "avalanche": 103825415
+    "avalanche": 103825597
    },
    "last_err": {},
    "chains": [
@@ -537,18 +537,19 @@
   },
   {
    "name": "avax_official",
-   "calls": 353,
+   "calls": 540,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "plan_limited": 1
+    "plan_limited": 1,
+    "rate_limited": 3
    },
-   "avg_ms": 77.3,
+   "avg_ms": 73.6,
    "log_range": {
     "avalanche": 100
    },
    "heads": {
-    "avalanche": 103825416
+    "avalanche": 103825598
    },
    "last_err": {
     "plan_limited": {
@@ -556,26 +557,32 @@
      "message": "the method <redacted> does not exist",
      "method": "eth_getBlockReceipts",
      "at": 43.1
+    },
+    "rate_limited": {
+     "code": 429,
+     "message": "rate limited",
+     "method": "eth_getLogs",
+     "at": 251.9
     }
    },
    "chains": [
     "avalanche"
    ],
    "rps": 8,
-   "rps_now": 8,
+   "rps_now": 1.8,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.0
+   "fail": 0.035
   },
   {
    "name": "drpc_bsc",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 30.1,
+   "avg_ms": 24.9,
    "log_range": {
     "bsc": 100
    },
@@ -585,7 +592,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_call",
-     "at": 52.8
+     "at": 186.4
     }
    },
    "chains": [
@@ -593,23 +600,23 @@
    ],
    "rps": 5,
    "rps_now": 1.0,
-   "streak": 3,
+   "streak": 4,
    "cooldown_sec": 0.0,
-   "fail": 0.123
+   "fail": 0.139
   },
   {
    "name": "drpc_gnosis",
-   "calls": 12,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 192.6,
+   "avg_ms": 177.3,
    "log_range": {
     "gnosis": 100
    },
    "heads": {
-    "gnosis": 49924682
+    "gnosis": 49924715
    },
    "last_err": {},
    "chains": [
@@ -623,17 +630,17 @@
   },
   {
    "name": "drpc_scroll",
-   "calls": 97,
+   "calls": 132,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 517.9,
+   "avg_ms": 392.7,
    "log_range": {
     "scroll": 100
    },
    "heads": {
-    "scroll": 37070639
+    "scroll": 37070787
    },
    "last_err": {},
    "chains": [
@@ -647,13 +654,13 @@
   },
   {
    "name": "zksync_pub0",
-   "calls": 21,
+   "calls": 41,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 91.1,
+   "avg_ms": 78.4,
    "log_range": {},
    "heads": {
-    "zksync": 73486596
+    "zksync": 73486605
    },
    "last_err": {},
    "chains": [
@@ -667,10 +674,10 @@
   },
   {
    "name": "drpc_zksync",
-   "calls": 3,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 82.0,
+   "avg_ms": 52.7,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -685,13 +692,13 @@
   },
   {
    "name": "sonic_pub0",
-   "calls": 90,
+   "calls": 162,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 48.8,
+   "avg_ms": 45.0,
    "log_range": {},
    "heads": {
-    "sonic": 84470639
+    "sonic": 84470755
    },
    "last_err": {},
    "chains": [
@@ -705,13 +712,13 @@
   },
   {
    "name": "sonic_pub1",
-   "calls": 89,
+   "calls": 162,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 167.3,
+   "avg_ms": 155.0,
    "log_range": {},
    "heads": {
-    "sonic": 84470638
+    "sonic": 84470752
    },
    "last_err": {},
    "chains": [
@@ -725,17 +732,17 @@
   },
   {
    "name": "drpc_sonic",
-   "calls": 9,
+   "calls": 17,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 104.7,
+   "avg_ms": 140.8,
    "log_range": {
     "sonic": 100
    },
    "heads": {
-    "sonic": 84470619
+    "sonic": 84470756
    },
    "last_err": {},
    "chains": [
@@ -749,14 +756,16 @@
   },
   {
    "name": "celo_pub0",
-   "calls": 84,
+   "calls": 187,
    "remaining": 1.0,
    "errors": {
     "server_error": 1
    },
-   "avg_ms": 220.5,
+   "avg_ms": 173.1,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "celo": 86067108
+   },
    "last_err": {},
    "chains": [
     "celo"
@@ -765,19 +774,19 @@
    "rps_now": 6,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.003
+   "fail": 0.0
   },
   {
    "name": "celo_pub1",
-   "calls": 83,
+   "calls": 187,
    "remaining": 1.0,
    "errors": {
     "request_shape": 2
    },
-   "avg_ms": 58.4,
+   "avg_ms": 51.7,
    "log_range": {},
    "heads": {
-    "celo": 86066953
+    "celo": 86067115
    },
    "last_err": {
     "request_shape": {
@@ -798,40 +807,48 @@
   },
   {
    "name": "drpc_celo",
-   "calls": 9,
+   "calls": 19,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "server_error": 1
+    "server_error": 2,
+    "plan_limited": 1
    },
-   "avg_ms": 125.8,
+   "avg_ms": 112.6,
    "log_range": {
     "celo": 100
    },
    "heads": {
-    "celo": 86066951
+    "celo": 86067097
    },
-   "last_err": {},
+   "last_err": {
+    "plan_limited": {
+     "code": -32601,
+     "message": "the method eth_call does not exist/is not available",
+     "method": "eth_call",
+     "at": 197.8
+    }
+   },
    "chains": [
     "celo"
    ],
    "rps": 5,
    "rps_now": 5,
-   "streak": 0,
-   "cooldown_sec": 0.0,
-   "fail": 0.033
+   "streak": 1,
+   "cooldown_sec": 25.0,
+   "fail": 0.067
   },
   {
    "name": "linea_pub0",
-   "calls": 121,
+   "calls": 232,
    "remaining": 1.0,
    "errors": {
     "request_shape": 4
    },
-   "avg_ms": 63.7,
+   "avg_ms": 54.9,
    "log_range": {},
    "heads": {
-    "linea": 32963680
+    "linea": 32963701
    },
    "last_err": {
     "request_shape": {
@@ -852,13 +869,13 @@
   },
   {
    "name": "linea_pub1",
-   "calls": 121,
+   "calls": 231,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 97.3,
+   "avg_ms": 86.4,
    "log_range": {},
    "heads": {
-    "linea": 32963680
+    "linea": 32963701
    },
    "last_err": {},
    "chains": [
@@ -872,17 +889,19 @@
   },
   {
    "name": "drpc_linea",
-   "calls": 16,
+   "calls": 26,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "server_error": 1
    },
-   "avg_ms": 354.1,
+   "avg_ms": 293.7,
    "log_range": {
     "linea": 100
    },
-   "heads": {},
+   "heads": {
+    "linea": 32963696
+   },
    "last_err": {},
    "chains": [
     "linea"
@@ -891,19 +910,20 @@
    "rps_now": 5,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.034
+   "fail": 0.017
   },
   {
    "name": "mantle_pub0",
-   "calls": 386,
+   "calls": 699,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 1
+    "request_shape": 1,
+    "rate_limited": 4
    },
-   "avg_ms": 62.9,
+   "avg_ms": 75.8,
    "log_range": {},
    "heads": {
-    "mantle": 104918698
+    "mantle": 104918779
    },
    "last_err": {
     "request_shape": {
@@ -911,26 +931,32 @@
      "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/mnt/host",
      "method": "eth_getLogs",
      "at": 88.6
+    },
+    "rate_limited": {
+     "code": 429,
+     "message": "rate limited",
+     "method": "eth_getLogs",
+     "at": 269.1
     }
    },
    "chains": [
     "mantle"
    ],
    "rps": 6,
-   "rps_now": 6,
+   "rps_now": 2.4,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.0
+   "fail": 0.001
   },
   {
    "name": "mantle_pub1",
-   "calls": 385,
+   "calls": 912,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 267.1,
+   "avg_ms": 263.9,
    "log_range": {},
    "heads": {
-    "mantle": 104918698
+    "mantle": 104918781
    },
    "last_err": {},
    "chains": [
@@ -944,25 +970,25 @@
   },
   {
    "name": "drpc_mantle",
-   "calls": 39,
+   "calls": 92,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "request_shape": 18
+    "request_shape": 43
    },
-   "avg_ms": 1058.3,
+   "avg_ms": 1051.8,
    "log_range": {
     "mantle": 100
    },
    "heads": {
-    "mantle": 104918693
+    "mantle": 104918777
    },
    "last_err": {
     "request_shape": {
      "code": 30,
      "message": "Request timeout on the free plan, please upgrade to paid plan",
-     "method": "eth_call",
-     "at": 167.8
+     "method": "eth_getBlockReceipts",
+     "at": 330.9
     }
    },
    "chains": [
@@ -1030,13 +1056,13 @@
   },
   {
    "name": "soneium_pub0",
-   "calls": 68,
+   "calls": 163,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 48.8,
+   "avg_ms": 43.4,
    "log_range": {},
    "heads": {
-    "soneium": 32416479
+    "soneium": 32416560
    },
    "last_err": {},
    "chains": [
@@ -1050,13 +1076,13 @@
   },
   {
    "name": "soneium_pub1",
-   "calls": 68,
+   "calls": 163,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 59.6,
+   "avg_ms": 54.6,
    "log_range": {},
    "heads": {
-    "soneium": 32416480
+    "soneium": 32416561
    },
    "last_err": {},
    "chains": [
@@ -1070,17 +1096,17 @@
   },
   {
    "name": "drpc_soneium",
-   "calls": 7,
+   "calls": 17,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 68.2,
+   "avg_ms": 106.1,
    "log_range": {
     "soneium": 100
    },
    "heads": {
-    "soneium": 32416467
+    "soneium": 32416558
    },
    "last_err": {},
    "chains": [
@@ -1094,13 +1120,13 @@
   },
   {
    "name": "plasma_pub0",
-   "calls": 49,
+   "calls": 145,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 57.1,
+   "avg_ms": 51.9,
    "log_range": {},
    "heads": {
-    "plasma": 40991101
+    "plasma": 40991302
    },
    "last_err": {},
    "chains": [
@@ -1114,17 +1140,17 @@
   },
   {
    "name": "ink_pub0",
-   "calls": 408,
+   "calls": 849,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 129.4,
+   "avg_ms": 123.2,
    "log_range": {
     "ink": 1000
    },
    "heads": {
-    "ink": 64469299
+    "ink": 64469464
    },
    "last_err": {},
    "chains": [
@@ -1138,15 +1164,15 @@
   },
   {
    "name": "ink_pub1",
-   "calls": 408,
+   "calls": 848,
    "remaining": 1.0,
    "errors": {
     "request_shape": 2
    },
-   "avg_ms": 61.3,
+   "avg_ms": 54.8,
    "log_range": {},
    "heads": {
-    "ink": 64469300
+    "ink": 64469464
    },
    "last_err": {
     "request_shape": {
@@ -1167,17 +1193,17 @@
   },
   {
    "name": "drpc_ink",
-   "calls": 41,
+   "calls": 85,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 109.9,
+   "avg_ms": 128.3,
    "log_range": {
     "ink": 100
    },
    "heads": {
-    "ink": 64469292
+    "ink": 64469461
    },
    "last_err": {},
    "chains": [
@@ -1213,7 +1239,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3451.8,
+   "cooldown_sec": 3287.7,
    "fail": 0.0
   },
   {
@@ -1240,7 +1266,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3452.7,
+   "cooldown_sec": 3288.5,
    "fail": 0.0
   },
   {
@@ -1267,7 +1293,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3451.8,
+   "cooldown_sec": 3287.6,
    "fail": 0.0
   },
   {
@@ -1294,7 +1320,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3453.2,
+   "cooldown_sec": 3289.0,
    "fail": 0.0
   },
   {
@@ -1321,7 +1347,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3452.0,
+   "cooldown_sec": 3287.8,
    "fail": 0.0
   },
   {
@@ -1348,7 +1374,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3453.7,
+   "cooldown_sec": 3289.5,
    "fail": 0.0
   },
   {
@@ -1375,7 +1401,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3452.2,
+   "cooldown_sec": 3288.0,
    "fail": 0.0
   },
   {
@@ -1402,7 +1428,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3460.8,
+   "cooldown_sec": 3296.6,
    "fail": 0.0
   },
   {
@@ -1429,7 +1455,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3455.4,
+   "cooldown_sec": 3291.2,
    "fail": 0.0
   },
   {
@@ -1456,7 +1482,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3458.1,
+   "cooldown_sec": 3294.0,
    "fail": 0.0
   },
   {
@@ -1483,7 +1509,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3451.9,
+   "cooldown_sec": 3287.7,
    "fail": 0.0
   },
   {
@@ -1510,7 +1536,7 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3453.2,
+   "cooldown_sec": 3289.0,
    "fail": 0.0
   },
   {
@@ -1537,15 +1563,15 @@
    "rps": 2,
    "rps_now": 2,
    "streak": 0,
-   "cooldown_sec": 3460.9,
+   "cooldown_sec": 3296.7,
    "fail": 0.0
   },
   {
    "name": "ankr_ethereum",
-   "calls": 338,
+   "calls": 346,
    "remaining": 0.995,
    "errors": {},
-   "avg_ms": 83.1,
+   "avg_ms": 82.1,
    "log_range": {},
    "heads": {
     "ethereum": 26688023
@@ -1562,10 +1588,10 @@
   },
   {
    "name": "ankr_arbitrum",
-   "calls": 12,
-   "remaining": 1.0,
+   "calls": 126,
+   "remaining": 0.998,
    "errors": {},
-   "avg_ms": 115.3,
+   "avg_ms": 64.8,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -1580,13 +1606,13 @@
   },
   {
    "name": "ankr_base",
-   "calls": 365,
-   "remaining": 0.995,
+   "calls": 726,
+   "remaining": 0.99,
    "errors": {},
-   "avg_ms": 115.3,
+   "avg_ms": 112.1,
    "log_range": {},
    "heads": {
-    "base": 73886671
+    "base": 73886873
    },
    "last_err": {},
    "chains": [
@@ -1600,12 +1626,12 @@
   },
   {
    "name": "ankr_optimism",
-   "calls": 38,
+   "calls": 39,
    "remaining": 0.999,
    "errors": {
-    "request_shape": 38
+    "request_shape": 39
    },
-   "avg_ms": 36.7,
+   "avg_ms": 36.0,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -1613,7 +1639,7 @@
      "code": null,
      "message": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
      "method": "eth_getLogs",
-     "at": 72.7
+     "at": 249.3
     }
    },
    "chains": [
@@ -1627,13 +1653,13 @@
   },
   {
    "name": "ankr_polygon",
-   "calls": 194,
-   "remaining": 0.997,
+   "calls": 379,
+   "remaining": 0.995,
    "errors": {},
-   "avg_ms": 72.8,
+   "avg_ms": 67.1,
    "log_range": {},
    "heads": {
-    "polygon": 99508118
+    "polygon": 99508207
    },
    "last_err": {},
    "chains": [
@@ -1647,10 +1673,10 @@
   },
   {
    "name": "ankr_avalanche",
-   "calls": 23,
-   "remaining": 1.0,
+   "calls": 75,
+   "remaining": 0.999,
    "errors": {},
-   "avg_ms": 71.5,
+   "avg_ms": 52.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -1665,10 +1691,10 @@
   },
   {
    "name": "ankr_bsc",
-   "calls": 46,
+   "calls": 49,
    "remaining": 0.999,
    "errors": {},
-   "avg_ms": 74.4,
+   "avg_ms": 70.7,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -1782,12 +1808,12 @@
   },
   {
    "name": "ankr_mantle",
-   "calls": 5,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 5
+    "request_shape": 12
    },
-   "avg_ms": 57.7,
+   "avg_ms": 34.1,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -1795,7 +1821,7 @@
      "code": null,
      "message": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
      "method": "eth_getLogs",
-     "at": 88.6
+     "at": 306.8
     }
    },
    "chains": [
@@ -1854,15 +1880,15 @@
   },
   {
    "name": "chainstack_base",
-   "calls": 2264,
+   "calls": 4344,
    "remaining": 0.999,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 38.3,
+   "avg_ms": 34.2,
    "log_range": {},
    "heads": {
-    "base": 73886679
+    "base": 73887498
    },
    "last_err": {
     "plan_limited": {
@@ -1905,15 +1931,15 @@
    "rps": 6,
    "rps_now": 6,
    "streak": 0,
-   "cooldown_sec": 3459.1,
+   "cooldown_sec": 3294.9,
    "fail": 0.0
   },
   {
    "name": "fantom_pub1",
-   "calls": 37,
+   "calls": 70,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 171.4,
+   "avg_ms": 162.7,
    "log_range": {},
    "heads": {
     "fantom": 124488218
@@ -1930,10 +1956,10 @@
   },
   {
    "name": "drpc_fantom",
-   "calls": 4,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 30.5,
+   "avg_ms": 33.2,
    "log_range": {},
    "heads": {
     "fantom": 124488212
@@ -1950,13 +1976,13 @@
   },
   {
    "name": "robinhood_pub0",
-   "calls": 70,
+   "calls": 129,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 74.9,
+   "avg_ms": 71.0,
    "log_range": {},
    "heads": {
-    "robinhood": 144334539
+    "robinhood": 144335869
    },
    "last_err": {},
    "chains": [
@@ -1970,13 +1996,13 @@
   },
   {
    "name": "hyperevm_pub0",
-   "calls": 20,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 7,
+    "rate_limited": 8,
     "log_range": 1
    },
-   "avg_ms": 290.9,
+   "avg_ms": 284.2,
    "log_range": {
     "hyperevm": 1000
    },
@@ -1988,7 +2014,7 @@
      "code": -32005,
      "message": "More than 3000 archived blocks queried in one day",
      "method": "eth_getLogs",
-     "at": 149.1
+     "at": 229.3
     }
    },
    "chains": [
@@ -1996,19 +2022,19 @@
    ],
    "rps": 1,
    "rps_now": 1.0,
-   "streak": 4,
-   "cooldown_sec": 61.2,
-   "fail": 0.248
+   "streak": 5,
+   "cooldown_sec": 57.2,
+   "fail": 0.239
   },
   {
    "name": "hyperevm_pn1",
-   "calls": 314,
+   "calls": 714,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 63.3,
+   "avg_ms": 56.9,
    "log_range": {},
    "heads": {
-    "hyperevm": 54605655
+    "hyperevm": 54605823
    },
    "last_err": {},
    "chains": [
@@ -2022,12 +2048,14 @@
   },
   {
    "name": "pn_arbitrum-nova",
-   "calls": 41,
+   "calls": 66,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 62.3,
+   "avg_ms": 62.7,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "arbitrum-nova": 85298648
+   },
    "last_err": {},
    "chains": [
     "arbitrum-nova"
@@ -2040,13 +2068,13 @@
   },
   {
    "name": "pn_opbnb",
-   "calls": 57,
+   "calls": 130,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 77.6,
+   "avg_ms": 63.6,
    "log_range": {},
    "heads": {
-    "opbnb": 219403035
+    "opbnb": 219403530
    },
    "last_err": {},
    "chains": [
@@ -2060,10 +2088,10 @@
   },
   {
    "name": "pn_fraxtal",
-   "calls": 42,
+   "calls": 71,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 59.0,
+   "avg_ms": 64.4,
    "log_range": {},
    "heads": {
     "fraxtal": 45578487
@@ -2080,10 +2108,10 @@
   },
   {
    "name": "pn_taiko",
-   "calls": 38,
+   "calls": 70,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 74.7,
+   "avg_ms": 71.7,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -2098,13 +2126,13 @@
   },
   {
    "name": "pn_berachain",
-   "calls": 11,
+   "calls": 25,
    "remaining": 1.0,
    "errors": {
     "request_shape": 1,
     "empty_logs": 1
    },
-   "avg_ms": 80.4,
+   "avg_ms": 72.9,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -2126,12 +2154,12 @@
   },
   {
    "name": "pn_sei",
-   "calls": 3,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {
     "request_shape": 1
    },
-   "avg_ms": 143.8,
+   "avg_ms": 127.9,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -2189,15 +2217,24 @@
   },
   {
    "name": "pn_story",
-   "calls": 73,
+   "calls": 144,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 72.5,
+   "errors": {
+    "request_shape": 1
+   },
+   "avg_ms": 65.6,
    "log_range": {},
    "heads": {
-    "story": 26026414
+    "story": 26026481
    },
-   "last_err": {},
+   "last_err": {
+    "request_shape": {
+     "code": -32701,
+     "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/ip/host",
+     "method": "eth_getLogs",
+     "at": 171.8
+    }
+   },
    "chains": [
     "story"
    ],
@@ -2227,10 +2264,10 @@
   },
   {
    "name": "ankr_arbitrum-nova",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 32.4,
+   "avg_ms": 34.0,
    "log_range": {},
    "heads": {
     "arbitrum-nova": 85298647
@@ -2267,10 +2304,10 @@
   },
   {
    "name": "ankr_taiko",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 93.1,
+   "avg_ms": 56.8,
    "log_range": {},
    "heads": {
     "taiko": 15661420
@@ -2343,12 +2380,12 @@
   },
   {
    "name": "drpc_unichain",
-   "calls": 5,
+   "calls": 13,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 82.8,
+   "avg_ms": 110.6,
    "log_range": {
     "unichain": 100
    },
@@ -2401,17 +2438,17 @@
   },
   {
    "name": "drpc_berachain",
-   "calls": 14,
+   "calls": 29,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 59.5,
+   "avg_ms": 49.7,
    "log_range": {
     "berachain": 100
    },
    "heads": {
-    "berachain": 30476447
+    "berachain": 30476522
    },
    "last_err": {},
    "chains": [
@@ -2425,10 +2462,10 @@
   },
   {
    "name": "drpc_arbitrum-nova",
-   "calls": 40,
+   "calls": 66,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 148.9,
+   "avg_ms": 200.0,
    "log_range": {},
    "heads": {
     "arbitrum-nova": 85298647
@@ -2445,12 +2482,12 @@
   },
   {
    "name": "drpc_abstract",
-   "calls": 21,
+   "calls": 36,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 267.2,
+   "avg_ms": 260.2,
    "log_range": {
     "abstract": 100
    },
@@ -2469,10 +2506,10 @@
   },
   {
    "name": "drpc_apechain",
-   "calls": 17,
+   "calls": 33,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 324.1,
+   "avg_ms": 274.6,
    "log_range": {},
    "heads": {
     "apechain": 58139711
@@ -2507,13 +2544,13 @@
   },
   {
    "name": "drpc_fraxtal",
-   "calls": 42,
+   "calls": 71,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 138.6,
+   "avg_ms": 131.0,
    "log_range": {},
    "heads": {
-    "fraxtal": 45578450
+    "fraxtal": 45578548
    },
    "last_err": {},
    "chains": [
@@ -2527,17 +2564,18 @@
   },
   {
    "name": "drpc_sei",
-   "calls": 2,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {
-    "log_range": 1
+    "log_range": 1,
+    "server_error": 1
    },
-   "avg_ms": 54.8,
+   "avg_ms": 38.5,
    "log_range": {
     "sei": 100
    },
    "heads": {
-    "sei": 250262986
+    "sei": 250263493
    },
    "last_err": {},
    "chains": [
@@ -2545,23 +2583,23 @@
    ],
    "rps": 5,
    "rps_now": 5,
-   "streak": 0,
+   "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.0
+   "fail": 0.047
   },
   {
    "name": "drpc_hyperevm",
-   "calls": 392,
+   "calls": 809,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 140.0,
+   "avg_ms": 126.4,
    "log_range": {
     "hyperevm": 100
    },
    "heads": {
-    "hyperevm": 54605642
+    "hyperevm": 54605812
    },
    "last_err": {},
    "chains": [
@@ -2575,12 +2613,12 @@
   },
   {
    "name": "drpc_monad",
-   "calls": 3,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 116.3,
+   "avg_ms": 136.5,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -2602,10 +2640,10 @@
   },
   {
    "name": "drpc_katana",
-   "calls": 6,
+   "calls": 18,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 95.5,
+   "avg_ms": 90.9,
    "log_range": {},
    "heads": {
     "katana": 51224795
@@ -2622,13 +2660,13 @@
   },
   {
    "name": "drpc_taiko",
-   "calls": 38,
+   "calls": 70,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 62.9,
+   "avg_ms": 69.7,
    "log_range": {},
    "heads": {
-    "taiko": 15661478
+    "taiko": 15661546
    },
    "last_err": {},
    "chains": [
@@ -2642,13 +2680,13 @@
   },
   {
    "name": "drpc_mode",
-   "calls": 7,
+   "calls": 10,
    "remaining": 1.0,
    "errors": {
-    "server_error": 2,
+    "server_error": 4,
     "log_range": 1
    },
-   "avg_ms": 203.4,
+   "avg_ms": 175.1,
    "log_range": {
     "mode": 100
    },
@@ -2662,15 +2700,15 @@
    "rps": 5,
    "rps_now": 5,
    "streak": 1,
-   "cooldown_sec": 0.0,
-   "fail": 0.083
+   "cooldown_sec": 10.5,
+   "fail": 0.146
   },
   {
    "name": "drpc_manta",
-   "calls": 7,
+   "calls": 13,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 506.9,
+   "avg_ms": 467.9,
    "log_range": {},
    "heads": {
     "manta": 10374361
@@ -2741,12 +2779,12 @@
   },
   {
    "name": "drpc_cro",
-   "calls": 32,
+   "calls": 66,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 56.9,
+   "avg_ms": 95.4,
    "log_range": {
     "cro": 100
    },
@@ -2792,10 +2830,10 @@
   },
   {
    "name": "drpc_flr",
-   "calls": 15,
+   "calls": 30,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 66.6,
+   "avg_ms": 66.7,
    "log_range": {},
    "heads": {
     "flr": 77439336
@@ -2812,10 +2850,10 @@
   },
   {
    "name": "drpc_megaeth",
-   "calls": 9,
+   "calls": 19,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 63.7,
+   "avg_ms": 66.5,
    "log_range": {},
    "heads": {
     "megaeth": 35170564
@@ -2886,14 +2924,14 @@
   },
   {
    "name": "pub_ethereum_0",
-   "calls": 91,
+   "calls": 92,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
     "request_shape": 39,
-    "rate_limited": 6
+    "rate_limited": 7
    },
-   "avg_ms": 80.5,
+   "avg_ms": 80.4,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -2913,7 +2951,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getLogs",
-     "at": 140.7
+     "at": 250.1
     }
    },
    "chains": [
@@ -2921,9 +2959,9 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 4,
-   "cooldown_sec": 52.9,
-   "fail": 0.24
+   "streak": 5,
+   "cooldown_sec": 78.1,
+   "fail": 0.234
   },
   {
    "name": "pub_ethereum_1",
@@ -2959,21 +2997,21 @@
    "rps_now": 1.0,
    "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.158
+   "fail": 0.131
   },
   {
    "name": "pub_ethereum_2",
-   "calls": 139,
+   "calls": 249,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 114.7,
+   "avg_ms": 115.7,
    "log_range": {
     "ethereum": 25
    },
    "heads": {
-    "ethereum": 26688034
+    "ethereum": 26688048
    },
    "last_err": {},
    "chains": [
@@ -2987,24 +3025,26 @@
   },
   {
    "name": "pub_ethereum_3",
-   "calls": 182,
+   "calls": 249,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "request_shape": 1,
+    "request_shape": 5,
     "server_error": 3
    },
-   "avg_ms": 198.2,
+   "avg_ms": 226.8,
    "log_range": {
     "ethereum": 1000
    },
-   "heads": {},
+   "heads": {
+    "ethereum": 26688047
+   },
    "last_err": {
     "request_shape": {
      "code": -32602,
      "message": "block range extends beyond current head block",
      "method": "eth_getLogs",
-     "at": 78.8
+     "at": 282.1
     }
    },
    "chains": [
@@ -3014,29 +3054,36 @@
    "rps_now": 4,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.092
+   "fail": 0.003
   },
   {
    "name": "pub_ethereum_4",
-   "calls": 77,
+   "calls": 153,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 3
+    "rate_limited": 6,
+    "plan_limited": 2
    },
-   "avg_ms": 100.1,
+   "avg_ms": 84.9,
    "log_range": {
     "ethereum": 50
    },
    "heads": {
-    "ethereum": 26688034
+    "ethereum": 26688049
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
      "method": "eth_call",
-     "at": 75.8
+     "at": 201.6
+    },
+    "plan_limited": {
+     "code": -32601,
+     "message": "Method not available on this plan: <redacted>. Upgrade your subscription at https://nodies.app/pricing for full method access.",
+     "method": "eth_getBlockReceipts",
+     "at": 297.2
     }
    },
    "chains": [
@@ -3046,33 +3093,33 @@
    "rps_now": 1.5,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.008
+   "fail": 0.004
   },
   {
    "name": "pub_ethereum_5",
-   "calls": 29,
+   "calls": 46,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 2,
-    "rate_limited": 5
+    "request_shape": 6,
+    "rate_limited": 7
    },
-   "avg_ms": 80.9,
+   "avg_ms": 71.4,
    "log_range": {},
    "heads": {
-    "ethereum": 26688035
+    "ethereum": 26688039
    },
    "last_err": {
     "request_shape": {
      "code": -32002,
-     "message": "keyless requests are served for the most recent 10000 blocks only; block 26360501 is older than that; use an API key for older blocks",
-     "method": "eth_getLogs",
-     "at": 27.1
+     "message": "keyless requests are served for the most recent 10000 blocks only; block 26614268 is older than that; use an API key for older blocks",
+     "method": "eth_getBlockByNumber",
+     "at": 218.2
     },
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 167.8
+     "method": "eth_blockNumber",
+     "at": 235.5
     }
    },
    "chains": [
@@ -3080,19 +3127,19 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 1,
-   "cooldown_sec": 9.9,
-   "fail": 0.125
+   "streak": 2,
+   "cooldown_sec": 0.0,
+   "fail": 0.14
   },
   {
    "name": "pub_ethereum_6",
-   "calls": 11,
+   "calls": 13,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 5
+    "rate_limited": 6
    },
-   "avg_ms": 100.7,
+   "avg_ms": 87.8,
    "log_range": {
     "ethereum": 100
    },
@@ -3103,8 +3150,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 113.4
+     "method": "eth_call",
+     "at": 250.8
     }
    },
    "chains": [
@@ -3112,23 +3159,23 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 4,
-   "cooldown_sec": 25.6,
-   "fail": 0.201
+   "streak": 1,
+   "cooldown_sec": 0.0,
+   "fail": 0.196
   },
   {
    "name": "pub_ethereum_7",
-   "calls": 139,
+   "calls": 249,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 83.0,
+   "avg_ms": 72.1,
    "log_range": {
     "ethereum": 25
    },
    "heads": {
-    "ethereum": 26688034
+    "ethereum": 26688048
    },
    "last_err": {},
    "chains": [
@@ -3142,12 +3189,12 @@
   },
   {
    "name": "pub_ethereum_8",
-   "calls": 98,
+   "calls": 100,
    "remaining": 1.0,
    "errors": {
-    "timeout": 11
+    "timeout": 12
    },
-   "avg_ms": 359.0,
+   "avg_ms": 355.4,
    "log_range": {},
    "heads": {
     "ethereum": 26688027
@@ -3159,22 +3206,22 @@
    "rps": 4,
    "rps_now": 4,
    "streak": 1,
-   "cooldown_sec": 2.2,
-   "fail": 0.224
+   "cooldown_sec": 0.0,
+   "fail": 0.214
   },
   {
    "name": "pub_ethereum_9",
-   "calls": 138,
+   "calls": 248,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 66.4,
+   "avg_ms": 66.7,
    "log_range": {
     "ethereum": 25
    },
    "heads": {
-    "ethereum": 26688034
+    "ethereum": 26688048
    },
    "last_err": {},
    "chains": [
@@ -3188,16 +3235,16 @@
   },
   {
    "name": "pub_base_0",
-   "calls": 118,
+   "calls": 204,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 5
+    "rate_limited": 11
    },
-   "avg_ms": 140.1,
+   "avg_ms": 135.6,
    "log_range": {},
    "heads": {
-    "base": 73886658
+    "base": 73887400
    },
    "last_err": {
     "plan_limited": {
@@ -3210,7 +3257,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_call",
-     "at": 148.4
+     "at": 317.4
     }
    },
    "chains": [
@@ -3220,16 +3267,16 @@
    "rps_now": 1.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.047
+   "fail": 0.063
   },
   {
    "name": "pub_base_1",
-   "calls": 14,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 7
+    "rate_limited": 8
    },
-   "avg_ms": 56.9,
+   "avg_ms": 55.7,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -3237,7 +3284,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getLogs",
-     "at": 135.6
+     "at": 215.7
     }
    },
    "chains": [
@@ -3245,32 +3292,32 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 4,
-   "cooldown_sec": 47.7,
-   "fail": 0.251
+   "streak": 5,
+   "cooldown_sec": 43.7,
+   "fail": 0.241
   },
   {
    "name": "pub_base_2",
-   "calls": 185,
+   "calls": 302,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 4,
+    "rate_limited": 9,
     "request_shape": 1
    },
-   "avg_ms": 245.2,
+   "avg_ms": 264.2,
    "log_range": {
     "base": 10001
    },
    "heads": {
-    "base": 73886588
+    "base": 73887114
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_gasPrice",
-     "at": 167.9
+     "method": "eth_getLogs",
+     "at": 311.9
     },
     "request_shape": {
      "code": -32602,
@@ -3284,19 +3331,19 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 1,
-   "cooldown_sec": 10.0,
-   "fail": 0.05
+   "streak": 2,
+   "cooldown_sec": 0.0,
+   "fail": 0.136
   },
   {
    "name": "pub_base_3",
-   "calls": 14,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 4
+    "rate_limited": 5
    },
-   "avg_ms": 127.4,
+   "avg_ms": 121.0,
    "log_range": {
     "base": 100
    },
@@ -3305,8 +3352,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getLogs",
-     "at": 95.4
+     "method": "eth_call",
+     "at": 175.4
     }
    },
    "chains": [
@@ -3314,9 +3361,9 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 4,
-   "cooldown_sec": 7.5,
-   "fail": 0.163
+   "streak": 5,
+   "cooldown_sec": 3.4,
+   "fail": 0.17
   },
   {
    "name": "pub_base_4",
@@ -3347,24 +3394,25 @@
    "rps": 4,
    "rps_now": 4,
    "streak": 0,
-   "cooldown_sec": 3465.6,
+   "cooldown_sec": 3301.4,
    "fail": 0.0
   },
   {
    "name": "pub_base_5",
-   "calls": 159,
+   "calls": 317,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "plan_limited": 3,
-    "rate_limited": 4
+    "rate_limited": 7,
+    "request_shape": 1
    },
-   "avg_ms": 72.2,
+   "avg_ms": 77.7,
    "log_range": {
     "base": 50
    },
    "heads": {
-    "base": 73886673
+    "base": 73887489
    },
    "last_err": {
     "plan_limited": {
@@ -3377,31 +3425,37 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_call",
-     "at": 74.0
+     "at": 201.2
+    },
+    "request_shape": {
+     "code": -32603,
+     "message": "block not found for eth_getLogs, requested toBlock 73887490 is not yet available on the node (latestBlock: 73887486, finalizedBlock: 73882651)",
+     "method": "eth_getLogs",
+     "at": 330.1
     }
    },
    "chains": [
     "base"
    ],
    "rps": 4,
-   "rps_now": 1.5,
+   "rps_now": 2.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.003
+   "fail": 0.0
   },
   {
    "name": "pub_base_6",
-   "calls": 41,
+   "calls": 138,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 6,
+    "rate_limited": 11,
     "timeout": 1
    },
-   "avg_ms": 505.4,
+   "avg_ms": 386.8,
    "log_range": {},
    "heads": {
-    "base": 73886667
+    "base": 73887502
    },
    "last_err": {
     "plan_limited": {
@@ -3412,9 +3466,9 @@
     },
     "rate_limited": {
      "code": 429,
-     "message": "Too Many Requests",
-     "method": "eth_getTransactionByHash",
-     "at": 123.3
+     "message": "rate limited",
+     "method": "eth_blockNumber",
+     "at": 321.5
     }
    },
    "chains": [
@@ -3424,36 +3478,36 @@
    "rps_now": 1.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.123
+   "fail": 0.092
   },
   {
    "name": "pub_base_7",
-   "calls": 148,
+   "calls": 245,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "request_shape": 3,
-    "rate_limited": 4
+    "request_shape": 4,
+    "rate_limited": 9
    },
-   "avg_ms": 65.2,
+   "avg_ms": 61.2,
    "log_range": {
     "base": 9999
    },
    "heads": {
-    "base": 73886682
+    "base": 73887497
    },
    "last_err": {
     "request_shape": {
      "code": -32002,
-     "message": "keyless requests are served for the most recent 10000 blocks only; block 71896847 is older than that; use an API key for older blocks",
-     "method": "eth_getBlockReceipts",
-     "at": 166.4
+     "message": "keyless requests are served for the most recent 10000 blocks only; block 71896825 is older than that; use an API key for older blocks",
+     "method": "eth_getBlockByNumber",
+     "at": 313.2
     },
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 67.5
+     "method": "eth_call",
+     "at": 245.0
     }
    },
    "chains": [
@@ -3463,21 +3517,21 @@
    "rps_now": 1.5,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.001
+   "fail": 0.005
   },
   {
    "name": "pub_base_8",
-   "calls": 520,
+   "calls": 1059,
    "remaining": 1.0,
    "errors": {
     "log_range": 2
    },
-   "avg_ms": 235.8,
+   "avg_ms": 228.6,
    "log_range": {
     "base": 1024
    },
    "heads": {
-    "base": 73886626
+    "base": 73887486
    },
    "last_err": {},
    "chains": [
@@ -3491,15 +3545,15 @@
   },
   {
    "name": "pub_bsc_0",
-   "calls": 97,
+   "calls": 217,
    "remaining": 1.0,
    "errors": {
     "logs_refused": 1
    },
-   "avg_ms": 64.9,
+   "avg_ms": 52.8,
    "log_range": {},
    "heads": {
-    "bsc": 140888820
+    "bsc": 140889189
    },
    "last_err": {
     "logs_refused": {
@@ -3520,15 +3574,15 @@
   },
   {
    "name": "pub_bsc_1",
-   "calls": 96,
+   "calls": 217,
    "remaining": 1.0,
    "errors": {
     "logs_refused": 1
    },
-   "avg_ms": 59.1,
+   "avg_ms": 49.9,
    "log_range": {},
    "heads": {
-    "bsc": 140888814
+    "bsc": 140889184
    },
    "last_err": {
     "logs_refused": {
@@ -3549,15 +3603,15 @@
   },
   {
    "name": "pub_bsc_2",
-   "calls": 96,
+   "calls": 217,
    "remaining": 1.0,
    "errors": {
     "logs_refused": 1
    },
-   "avg_ms": 71.0,
+   "avg_ms": 58.8,
    "log_range": {},
    "heads": {
-    "bsc": 140888803
+    "bsc": 140889185
    },
    "last_err": {
     "logs_refused": {
@@ -3578,15 +3632,15 @@
   },
   {
    "name": "pub_bsc_3",
-   "calls": 96,
+   "calls": 216,
    "remaining": 1.0,
    "errors": {
     "logs_refused": 1
    },
-   "avg_ms": 67.4,
+   "avg_ms": 59.9,
    "log_range": {},
    "heads": {
-    "bsc": 140888818
+    "bsc": 140889187
    },
    "last_err": {
     "logs_refused": {
@@ -3607,10 +3661,10 @@
   },
   {
    "name": "pub_bsc_4",
-   "calls": 144,
+   "calls": 260,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 48.8,
+   "avg_ms": 39.6,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -3625,15 +3679,15 @@
   },
   {
    "name": "pub_bsc_5",
-   "calls": 96,
+   "calls": 216,
    "remaining": 1.0,
    "errors": {
     "logs_refused": 1
    },
-   "avg_ms": 63.4,
+   "avg_ms": 56.7,
    "log_range": {},
    "heads": {
-    "bsc": 140888796
+    "bsc": 140889180
    },
    "last_err": {
     "logs_refused": {
@@ -3654,15 +3708,15 @@
   },
   {
    "name": "pub_bsc_6",
-   "calls": 96,
+   "calls": 216,
    "remaining": 1.0,
    "errors": {
     "logs_refused": 1
    },
-   "avg_ms": 62.6,
+   "avg_ms": 53.9,
    "log_range": {},
    "heads": {
-    "bsc": 140888816
+    "bsc": 140889164
    },
    "last_err": {
     "logs_refused": {
@@ -3683,15 +3737,15 @@
   },
   {
    "name": "pub_bsc_8",
-   "calls": 96,
+   "calls": 216,
    "remaining": 1.0,
    "errors": {
     "logs_refused": 1
    },
-   "avg_ms": 74.9,
+   "avg_ms": 61.1,
    "log_range": {},
    "heads": {
-    "bsc": 140888812
+    "bsc": 140889167
    },
    "last_err": {
     "logs_refused": {
@@ -3712,18 +3766,18 @@
   },
   {
    "name": "pub_bsc_9",
-   "calls": 96,
+   "calls": 216,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "logs_refused": 1
    },
-   "avg_ms": 197.9,
+   "avg_ms": 181.5,
    "log_range": {
     "bsc": 25
    },
    "heads": {
-    "bsc": 140888729
+    "bsc": 140889177
    },
    "last_err": {
     "logs_refused": {
@@ -3744,17 +3798,17 @@
   },
   {
    "name": "pub_arbitrum_1",
-   "calls": 213,
+   "calls": 445,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 224.5,
+   "avg_ms": 210.3,
    "log_range": {
     "arbitrum": 2000
    },
    "heads": {
-    "arbitrum": 535757194
+    "arbitrum": 535757631
    },
    "last_err": {},
    "chains": [
@@ -3768,16 +3822,16 @@
   },
   {
    "name": "pub_arbitrum_2",
-   "calls": 80,
+   "calls": 171,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 3
+    "rate_limited": 6
    },
-   "avg_ms": 243.1,
+   "avg_ms": 240.3,
    "log_range": {},
    "heads": {
-    "arbitrum": 535757230
+    "arbitrum": 535757874
    },
    "last_err": {
     "plan_limited": {
@@ -3789,8 +3843,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 112.8
+     "method": "eth_getBlockReceipts",
+     "at": 301.9
     }
    },
    "chains": [
@@ -3800,36 +3854,36 @@
    "rps_now": 1.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.013
+   "fail": 0.029
   },
   {
    "name": "pub_arbitrum_3",
-   "calls": 24,
+   "calls": 220,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 6
    },
-   "avg_ms": 158.5,
+   "avg_ms": 149.2,
    "log_range": {},
    "heads": {
-    "arbitrum": 535757224
+    "arbitrum": 535757863
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
      "method": "eth_getLogs",
-     "at": 53.4
+     "at": 325.0
     }
    },
    "chains": [
     "arbitrum"
    ],
    "rps": 4,
-   "rps_now": 1.5,
-   "streak": 0,
-   "cooldown_sec": 0.0,
-   "fail": 0.045
+   "rps_now": 1.0,
+   "streak": 1,
+   "cooldown_sec": 2.9,
+   "fail": 0.077
   },
   {
    "name": "pub_arbitrum_4",
@@ -3860,19 +3914,19 @@
    "rps": 4,
    "rps_now": 4,
    "streak": 0,
-   "cooldown_sec": 3464.9,
+   "cooldown_sec": 3300.7,
    "fail": 0.0
   },
   {
    "name": "pub_arbitrum_6",
-   "calls": 31,
+   "calls": 32,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "plan_limited": 2,
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 75.6,
+   "avg_ms": 74.4,
    "log_range": {
     "arbitrum": 50
    },
@@ -3890,7 +3944,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_call",
-     "at": 76.7
+     "at": 210.0
     }
    },
    "chains": [
@@ -3898,23 +3952,23 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 3,
+   "streak": 4,
    "cooldown_sec": 0.0,
-   "fail": 0.126
+   "fail": 0.142
   },
   {
    "name": "pub_arbitrum_7",
-   "calls": 213,
+   "calls": 445,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 82.3,
+   "avg_ms": 74.2,
    "log_range": {
     "arbitrum": 100
    },
    "heads": {
-    "arbitrum": 535757219
+    "arbitrum": 535757881
    },
    "last_err": {},
    "chains": [
@@ -3928,20 +3982,22 @@
   },
   {
    "name": "pub_arbitrum_8",
-   "calls": 213,
+   "calls": 444,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 56
+    "request_shape": 217
    },
-   "avg_ms": 257.4,
+   "avg_ms": 310.5,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "arbitrum": 535757886
+   },
    "last_err": {
     "request_shape": {
      "code": 413,
      "message": "Payload Too Large",
      "method": "eth_call",
-     "at": 165.0
+     "at": 330.1
     }
    },
    "chains": [
@@ -3955,16 +4011,16 @@
   },
   {
    "name": "pub_arbitrum_9",
-   "calls": 21,
+   "calls": 34,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 4
+    "rate_limited": 6
    },
-   "avg_ms": 258.8,
+   "avg_ms": 254.4,
    "log_range": {},
    "heads": {
-    "arbitrum": 535756861
+    "arbitrum": 535757537
    },
    "last_err": {
     "plan_limited": {
@@ -3977,7 +4033,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_call",
-     "at": 76.3
+     "at": 245.4
     }
    },
    "chains": [
@@ -3987,19 +4043,21 @@
    "rps_now": 1.0,
    "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.125
+   "fail": 0.129
   },
   {
    "name": "pub_ink_1",
-   "calls": 22,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
     "rate_limited": 4
    },
-   "avg_ms": 320.7,
+   "avg_ms": 323.3,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "ink": 64469444
+   },
    "last_err": {
     "plan_limited": {
      "code": null,
@@ -4018,24 +4076,24 @@
     "ink"
    ],
    "rps": 4,
-   "rps_now": 1.0,
-   "streak": 2,
+   "rps_now": 1.5,
+   "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.141
+   "fail": 0.111
   },
   {
    "name": "pub_ink_2",
-   "calls": 46,
+   "calls": 78,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 81.1,
+   "avg_ms": 75.8,
    "log_range": {
     "ink": 10000
    },
    "heads": {
-    "ink": 64469292
+    "ink": 64469368
    },
    "last_err": {},
    "chains": [
@@ -4049,17 +4107,17 @@
   },
   {
    "name": "pub_ink_3",
-   "calls": 45,
+   "calls": 78,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 198.9,
+   "avg_ms": 256.7,
    "log_range": {
     "ink": 10001
    },
    "heads": {
-    "ink": 64469262
+    "ink": 64469429
    },
    "last_err": {},
    "chains": [
@@ -4073,17 +4131,17 @@
   },
   {
    "name": "pub_ink_5",
-   "calls": 45,
+   "calls": 78,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 296.9,
+   "avg_ms": 289.3,
    "log_range": {
     "ink": 100
    },
    "heads": {
-    "ink": 64469276
+    "ink": 64469412
    },
    "last_err": {},
    "chains": [
@@ -4097,29 +4155,29 @@
   },
   {
    "name": "pub_ink_6",
-   "calls": 8,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1,
-    "rate_limited": 3
+    "plan_limited": 2,
+    "rate_limited": 4
    },
-   "avg_ms": 716.6,
+   "avg_ms": 593.2,
    "log_range": {},
    "heads": {
-    "ink": 64469185
+    "ink": 64469460
    },
    "last_err": {
     "plan_limited": {
      "code": -32001,
-     "message": "eth_getLogs requires an API key. Get a free key at https://swiftnodes.io and retry.",
-     "method": "eth_getLogs",
-     "at": 25.3
+     "message": "<redacted> requires an API key. Get a free key at https://swiftnodes.io and retry.",
+     "method": "eth_getBlockReceipts",
+     "at": 182.8
     },
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockReceipts",
-     "at": 67.7
+     "method": "eth_getBlockByNumber",
+     "at": 188.0
     }
    },
    "chains": [
@@ -4129,14 +4187,14 @@
    "rps_now": 1.5,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.114
+   "fail": 0.113
   },
   {
    "name": "pub_monad_0",
-   "calls": 5,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 322.4,
+   "avg_ms": 127.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -4151,10 +4209,10 @@
   },
   {
    "name": "pub_monad_1",
-   "calls": 5,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 185.2,
+   "avg_ms": 135.1,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -4169,12 +4227,12 @@
   },
   {
    "name": "pub_monad_2",
-   "calls": 5,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 198.6,
+   "avg_ms": 196.1,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -4196,10 +4254,10 @@
   },
   {
    "name": "pub_monad_3",
-   "calls": 5,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 188.6,
+   "avg_ms": 206.7,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -4214,12 +4272,14 @@
   },
   {
    "name": "pub_monad_4",
-   "calls": 5,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 161.1,
+   "avg_ms": 108.5,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "monad": 133098029
+   },
    "last_err": {},
    "chains": [
     "monad"
@@ -4232,28 +4292,37 @@
   },
   {
    "name": "pub_monad_5",
-   "calls": 5,
+   "calls": 14,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 501.0,
+   "errors": {
+    "rate_limited": 2
+   },
+   "avg_ms": 342.3,
    "log_range": {},
    "heads": {},
-   "last_err": {},
+   "last_err": {
+    "rate_limited": {
+     "code": -32005,
+     "message": "rate-limit exceeded",
+     "method": "eth_getBlockReceipts",
+     "at": 293.5
+    }
+   },
    "chains": [
     "monad"
    ],
    "rps": 4,
-   "rps_now": 4,
+   "rps_now": 1.25,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.0
+   "fail": 0.074
   },
   {
    "name": "pub_monad_6",
-   "calls": 5,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 102.6,
+   "avg_ms": 74.0,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -4268,12 +4337,14 @@
   },
   {
    "name": "pub_monad_7",
-   "calls": 4,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 232.0,
+   "avg_ms": 183.8,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "monad": 133097768
+   },
    "last_err": {},
    "chains": [
     "monad"
@@ -4286,10 +4357,10 @@
   },
   {
    "name": "pub_monad_8",
-   "calls": 4,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 81.1,
+   "avg_ms": 53.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -4304,10 +4375,10 @@
   },
   {
    "name": "pub_monad_9",
-   "calls": 4,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 116.0,
+   "avg_ms": 81.5,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -4322,19 +4393,19 @@
   },
   {
    "name": "pub_optimism_0",
-   "calls": 119,
+   "calls": 221,
    "remaining": 1.0,
    "errors": {
     "request_shape": 3,
     "rate_limited": 2,
     "log_range": 1
    },
-   "avg_ms": 303.1,
+   "avg_ms": 297.9,
    "log_range": {
     "optimism": 2000
    },
    "heads": {
-    "optimism": 161184463
+    "optimism": 161184547
    },
    "last_err": {
     "request_shape": {
@@ -4354,19 +4425,19 @@
     "optimism"
    ],
    "rps": 4,
-   "rps_now": 1.5,
+   "rps_now": 3.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.005
+   "fail": 0.0
   },
   {
    "name": "pub_optimism_1",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 4
    },
-   "avg_ms": 179.8,
+   "avg_ms": 154.7,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -4381,24 +4452,24 @@
     "optimism"
    ],
    "rps": 4,
-   "rps_now": 1.0,
-   "streak": 3,
+   "rps_now": 1.5,
+   "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.159
+   "fail": 0.125
   },
   {
    "name": "pub_optimism_3",
-   "calls": 120,
+   "calls": 221,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 494.1,
+   "avg_ms": 389.5,
    "log_range": {
     "optimism": 5000
    },
    "heads": {
-    "optimism": 161184417
+    "optimism": 161184549
    },
    "last_err": {},
    "chains": [
@@ -4440,27 +4511,27 @@
    "rps_now": 1.0,
    "streak": 3,
    "cooldown_sec": 0.0,
-   "fail": 0.162
+   "fail": 0.134
   },
   {
    "name": "pub_optimism_5",
-   "calls": 13,
+   "calls": 15,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 4,
+    "rate_limited": 5,
     "plan_limited": 2
    },
-   "avg_ms": 609.4,
+   "avg_ms": 557.1,
    "log_range": {},
    "heads": {
-    "optimism": 161184425
+    "optimism": 161184530
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
      "method": "eth_call",
-     "at": 85.5
+     "at": 294.5
     },
     "plan_limited": {
      "code": -32001,
@@ -4476,33 +4547,33 @@
    "rps_now": 1.0,
    "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.139
+   "fail": 0.151
   },
   {
    "name": "pub_optimism_6",
-   "calls": 19,
+   "calls": 47,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 1,
-    "rate_limited": 3
+    "request_shape": 12,
+    "rate_limited": 5
    },
-   "avg_ms": 91.3,
+   "avg_ms": 63.1,
    "log_range": {},
    "heads": {
-    "optimism": 161184398
+    "optimism": 161184493
    },
    "last_err": {
     "request_shape": {
      "code": -32002,
-     "message": "keyless requests are served for the most recent 10000 blocks only; block 160527544 is older than that; use an API key for older blocks",
-     "method": "eth_getLogs",
-     "at": 24.3
+     "message": "keyless requests are served for the most recent 10000 blocks only; block 160947871 is older than that; use an API key for older blocks",
+     "method": "eth_getBlockByNumber",
+     "at": 221.4
     },
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockReceipts",
-     "at": 69.1
+     "method": "eth_blockNumber",
+     "at": 233.0
     }
    },
    "chains": [
@@ -4510,9 +4581,9 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 3,
+   "streak": 2,
    "cooldown_sec": 0.0,
-   "fail": 0.125
+   "fail": 0.13
   },
   {
    "name": "pub_optimism_7",
@@ -4541,18 +4612,20 @@
    "rps_now": 1.0,
    "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.149
+   "fail": 0.123
   },
   {
    "name": "pub_optimism_8",
-   "calls": 121,
+   "calls": 221,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 243.9,
+   "avg_ms": 219.4,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "optimism": 161184548
+   },
    "last_err": {
     "plan_limited": {
      "code": -32601,
@@ -4588,16 +4661,16 @@
    "rps_now": 4,
    "streak": 2,
    "cooldown_sec": 0.0,
-   "fail": 0.161
+   "fail": 0.134
   },
   {
    "name": "pub_avalanche_0",
-   "calls": 42,
+   "calls": 45,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 6
+    "rate_limited": 9
    },
-   "avg_ms": 186.2,
+   "avg_ms": 180.2,
    "log_range": {},
    "heads": {
     "avalanche": 103825409
@@ -4607,7 +4680,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getLogs",
-     "at": 163.0
+     "at": 293.2
     }
    },
    "chains": [
@@ -4615,22 +4688,24 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 1,
-   "cooldown_sec": 5.1,
-   "fail": 0.128
+   "streak": 4,
+   "cooldown_sec": 41.2,
+   "fail": 0.221
   },
   {
    "name": "pub_avalanche_2",
-   "calls": 60,
+   "calls": 193,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 315.9,
+   "avg_ms": 190.3,
    "log_range": {
     "avalanche": 100
    },
-   "heads": {},
+   "heads": {
+    "avalanche": 103825581
+   },
    "last_err": {},
    "chains": [
     "avalanche"
@@ -4643,38 +4718,46 @@
   },
   {
    "name": "pub_avalanche_3",
-   "calls": 59,
+   "calls": 176,
    "remaining": 1.0,
    "errors": {
-    "server_error": 2,
-    "log_range": 1
+    "server_error": 3,
+    "log_range": 1,
+    "rate_limited": 2
    },
-   "avg_ms": 518.9,
+   "avg_ms": 489.9,
    "log_range": {
     "avalanche": 100
    },
    "heads": {
-    "avalanche": 103825412
+    "avalanche": 103825593
    },
-   "last_err": {},
+   "last_err": {
+    "rate_limited": {
+     "code": 429,
+     "message": "rate limited",
+     "method": "eth_getBlockByNumber",
+     "at": 206.3
+    }
+   },
    "chains": [
     "avalanche"
    ],
    "rps": 4,
-   "rps_now": 4,
+   "rps_now": 1.5,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.014
+   "fail": 0.001
   },
   {
    "name": "pub_avalanche_4",
-   "calls": 50,
+   "calls": 51,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
-    "rate_limited": 4
+    "rate_limited": 5
    },
-   "avg_ms": 234.4,
+   "avg_ms": 232.5,
    "log_range": {},
    "heads": {
     "avalanche": 103825392
@@ -4689,8 +4772,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 157.9
+     "method": "eth_getBlockReceipts",
+     "at": 178.3
     }
    },
    "chains": [
@@ -4698,26 +4781,33 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 2,
-   "cooldown_sec": 10.0,
-   "fail": 0.114
+   "streak": 3,
+   "cooldown_sec": 0.0,
+   "fail": 0.131
   },
   {
    "name": "pub_avalanche_6",
-   "calls": 3,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 4,
+    "plan_limited": 1
    },
-   "avg_ms": 368.5,
+   "avg_ms": 268.1,
    "log_range": {},
    "heads": {},
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 35.0
+     "method": "eth_getLogs",
+     "at": 174.0
+    },
+    "plan_limited": {
+     "code": -32601,
+     "message": "public endpoint only serves recent blocks (last 1024). Register at blockreq.com for historical / archive access.",
+     "method": "eth_getLogs",
+     "at": 221.2
     }
    },
    "chains": [
@@ -4725,21 +4815,21 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 2,
+   "streak": 3,
    "cooldown_sec": 0.0,
-   "fail": 0.122
+   "fail": 0.137
   },
   {
    "name": "pub_avalanche_7",
-   "calls": 59,
+   "calls": 192,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 253.9,
+   "avg_ms": 247.1,
    "log_range": {},
    "heads": {
-    "avalanche": 103825332
+    "avalanche": 103825583
    },
    "last_err": {
     "plan_limited": {
@@ -4760,16 +4850,16 @@
   },
   {
    "name": "pub_avalanche_8",
-   "calls": 27,
+   "calls": 43,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 4,
-    "rate_limited": 4
+    "rate_limited": 6
    },
-   "avg_ms": 447.1,
+   "avg_ms": 410.6,
    "log_range": {},
    "heads": {
-    "avalanche": 103825356
+    "avalanche": 103825509
    },
    "last_err": {
     "plan_limited": {
@@ -4782,7 +4872,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_blockNumber",
-     "at": 110.0
+     "at": 263.6
     }
    },
    "chains": [
@@ -4790,36 +4880,45 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 1,
+   "streak": 2,
    "cooldown_sec": 0.0,
-   "fail": 0.13
+   "fail": 0.137
   },
   {
    "name": "pub_avalanche_9",
-   "calls": 69,
+   "calls": 191,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 1
+    "request_shape": 3,
+    "rate_limited": 1
    },
-   "avg_ms": 188.2,
+   "avg_ms": 209.7,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "avalanche": 103825594
+   },
    "last_err": {
     "request_shape": {
      "code": -32000,
      "message": "not found",
      "method": "eth_getLogs",
-     "at": 24.8
+     "at": 190.9
+    },
+    "rate_limited": {
+     "code": 429,
+     "message": "rate limited",
+     "method": "eth_getBlockByNumber",
+     "at": 315.5
     }
    },
    "chains": [
     "avalanche"
    ],
    "rps": 4,
-   "rps_now": 4,
+   "rps_now": 2.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.0
+   "fail": 0.038
   },
   {
    "name": "pub_arc_0",
@@ -5021,22 +5120,22 @@
   },
   {
    "name": "pub_polygon_0",
-   "calls": 28,
+   "calls": 51,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 6
+    "rate_limited": 12
    },
-   "avg_ms": 171.4,
+   "avg_ms": 147.4,
    "log_range": {},
    "heads": {
-    "polygon": 99508046
+    "polygon": 99508170
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
      "method": "eth_getLogs",
-     "at": 148.2
+     "at": 305.9
     }
    },
    "chains": [
@@ -5044,26 +5143,35 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 1,
-   "cooldown_sec": 0.0,
-   "fail": 0.185
+   "streak": 3,
+   "cooldown_sec": 13.9,
+   "fail": 0.244
   },
   {
    "name": "pub_polygon_1",
-   "calls": 5,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 5
+    "rate_limited": 9,
+    "plan_limited": 1
    },
-   "avg_ms": 225.3,
+   "avg_ms": 180.6,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "polygon": 99508130
+   },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 94.6
+     "method": "eth_getLogs",
+     "at": 275.0
+    },
+    "plan_limited": {
+     "code": -32601,
+     "message": "public endpoint only serves recent blocks (last 1024). Register at blockreq.com for historical / archive access.",
+     "method": "eth_getBlockByNumber",
+     "at": 206.3
     }
    },
    "chains": [
@@ -5072,58 +5180,65 @@
    "rps": 4,
    "rps_now": 1.0,
    "streak": 4,
-   "cooldown_sec": 6.7,
-   "fail": 0.197
+   "cooldown_sec": 23.0,
+   "fail": 0.272
   },
   {
    "name": "pub_polygon_2",
-   "calls": 216,
+   "calls": 466,
    "remaining": 1.0,
    "errors": {
-    "request_shape": 6,
-    "rate_limited": 2
+    "request_shape": 17,
+    "rate_limited": 3,
+    "plan_limited": 1
    },
-   "avg_ms": 175.2,
+   "avg_ms": 173.0,
    "log_range": {},
    "heads": {
-    "polygon": 99508123
+    "polygon": 99508233
    },
    "last_err": {
     "request_shape": {
      "code": -32001,
      "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
      "method": "eth_getBlockByNumber",
-     "at": 96.1
+     "at": 329.7
     },
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 96.7
+     "method": "eth_blockNumber",
+     "at": 228.6
+    },
+    "plan_limited": {
+     "code": -32601,
+     "message": "Method eth_simulateV1 is not available on the public endpoint. Use an API key from https://gate.thymelabs.io",
+     "method": "eth_simulateV1",
+     "at": 288.3
     }
    },
    "chains": [
     "polygon"
    ],
    "rps": 4,
-   "rps_now": 1.75,
+   "rps_now": 1.62,
    "streak": 0,
    "cooldown_sec": 0.0,
    "fail": 0.0
   },
   {
    "name": "pub_polygon_3",
-   "calls": 295,
+   "calls": 664,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 117.9,
+   "avg_ms": 121.3,
    "log_range": {
     "polygon": 100
    },
    "heads": {
-    "polygon": 99508124
+    "polygon": 99508233
    },
    "last_err": {},
    "chains": [
@@ -5137,25 +5252,25 @@
   },
   {
    "name": "pub_polygon_5",
-   "calls": 149,
+   "calls": 292,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "rate_limited": 4
+    "rate_limited": 8
    },
-   "avg_ms": 289.5,
+   "avg_ms": 276.6,
    "log_range": {
     "polygon": 500
    },
    "heads": {
-    "polygon": 99508123
+    "polygon": 99508210
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 127.5
+     "method": "eth_getLogs",
+     "at": 309.2
     }
    },
    "chains": [
@@ -5163,22 +5278,22 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 0,
+   "streak": 2,
    "cooldown_sec": 0.0,
-   "fail": 0.023
+   "fail": 0.135
   },
   {
    "name": "pub_polygon_6",
-   "calls": 26,
+   "calls": 85,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
-    "rate_limited": 6
+    "rate_limited": 10
    },
-   "avg_ms": 225.1,
+   "avg_ms": 224.5,
    "log_range": {},
    "heads": {
-    "polygon": 99508062
+    "polygon": 99508232
    },
    "last_err": {
     "plan_limited": {
@@ -5190,8 +5305,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 138.8
+     "method": "eth_blockNumber",
+     "at": 330.2
     }
    },
    "chains": [
@@ -5200,21 +5315,21 @@
    "rps": 4,
    "rps_now": 1.0,
    "streak": 1,
-   "cooldown_sec": 0.0,
-   "fail": 0.173
+   "cooldown_sec": 8.2,
+   "fail": 0.082
   },
   {
    "name": "pub_polygon_7",
-   "calls": 20,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
-    "rate_limited": 5
+    "rate_limited": 8
    },
-   "avg_ms": 382.2,
+   "avg_ms": 569.1,
    "log_range": {},
    "heads": {
-    "polygon": 99508108
+    "polygon": 99508206
    },
    "last_err": {
     "plan_limited": {
@@ -5226,8 +5341,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 131.0
+     "method": "eth_call",
+     "at": 250.1
     }
    },
    "chains": [
@@ -5237,7 +5352,7 @@
    "rps_now": 1.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.137
+   "fail": 0.121
   },
   {
    "name": "pub_okb_0",
@@ -5435,29 +5550,29 @@
    "rps_now": 1.0,
    "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.168
+   "fail": 0.139
   },
   {
    "name": "pub_mantle_2",
-   "calls": 65,
+   "calls": 156,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "request_shape": 23
+    "request_shape": 63
    },
-   "avg_ms": 907.1,
+   "avg_ms": 998.8,
    "log_range": {
     "mantle": 100
    },
    "heads": {
-    "mantle": 104918697
+    "mantle": 104918781
    },
    "last_err": {
     "request_shape": {
      "code": 30,
      "message": "Request timeout on the free plan, please upgrade to paid plan",
-     "method": "eth_call",
-     "at": 156.2
+     "method": "eth_getLogs",
+     "at": 330.4
     }
    },
    "chains": [
@@ -5471,13 +5586,13 @@
   },
   {
    "name": "pub_mantle_3",
-   "calls": 65,
+   "calls": 155,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 198.3,
+   "avg_ms": 183.2,
    "log_range": {},
    "heads": {
-    "mantle": 104918687
+    "mantle": 104918776
    },
    "last_err": {},
    "chains": [
@@ -5491,13 +5606,13 @@
   },
   {
    "name": "pub_flr_0",
-   "calls": 24,
+   "calls": 44,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 89.8,
+   "avg_ms": 97.4,
    "log_range": {},
    "heads": {
-    "flr": 77439365
+    "flr": 77439439
    },
    "last_err": {},
    "chains": [
@@ -5511,16 +5626,18 @@
   },
   {
    "name": "pub_flr_1",
-   "calls": 23,
+   "calls": 44,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 127.6,
+   "avg_ms": 139.3,
    "log_range": {
     "flr": 100
    },
-   "heads": {},
+   "heads": {
+    "flr": 77439414
+   },
    "last_err": {},
    "chains": [
     "flr"
@@ -5533,13 +5650,13 @@
   },
   {
    "name": "pub_flr_2",
-   "calls": 23,
+   "calls": 43,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 180.9,
+   "avg_ms": 187.9,
    "log_range": {},
    "heads": {
-    "flr": 77439315
+    "flr": 77439452
    },
    "last_err": {},
    "chains": [
@@ -5553,15 +5670,24 @@
   },
   {
    "name": "pub_flr_3",
-   "calls": 23,
+   "calls": 43,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 323.8,
+   "errors": {
+    "plan_limited": 1
+   },
+   "avg_ms": 362.0,
    "log_range": {},
    "heads": {
-    "flr": 77439349
+    "flr": 77439491
    },
-   "last_err": {},
+   "last_err": {
+    "plan_limited": {
+     "code": -32601,
+     "message": "the method eth_getLogs does not exist/is not available",
+     "method": "eth_getLogs",
+     "at": 310.2
+    }
+   },
    "chains": [
     "flr"
    ],
@@ -5609,15 +5735,15 @@
   },
   {
    "name": "pub_gnosis_0",
-   "calls": 20,
+   "calls": 44,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 62.9,
+   "avg_ms": 48.6,
    "log_range": {},
    "heads": {
-    "gnosis": 49924681
+    "gnosis": 49924714
    },
    "last_err": {
     "plan_limited": {
@@ -5638,20 +5764,29 @@
   },
   {
    "name": "pub_gnosis_1",
-   "calls": 3,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 4,
+    "plan_limited": 2
    },
-   "avg_ms": 209.7,
+   "avg_ms": 172.0,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "gnosis": 49924688
+   },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
      "method": "eth_blockNumber",
-     "at": 54.0
+     "at": 191.2
+    },
+    "plan_limited": {
+     "code": -32601,
+     "message": "public endpoint only serves recent blocks (last 1024). Register at blockreq.com for historical / archive access.",
+     "method": "eth_getBlockReceipts",
+     "at": 189.8
     }
    },
    "chains": [
@@ -5659,19 +5794,19 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 3,
+   "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.123
+   "fail": 0.129
   },
   {
    "name": "pub_gnosis_3",
-   "calls": 20,
+   "calls": 45,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 275.8,
+   "avg_ms": 266.5,
    "log_range": {},
    "heads": {
-    "gnosis": 49924683
+    "gnosis": 49924709
    },
    "last_err": {},
    "chains": [
@@ -5685,17 +5820,18 @@
   },
   {
    "name": "pub_gnosis_4",
-   "calls": 20,
+   "calls": 44,
    "remaining": 1.0,
    "errors": {
-    "log_range": 1
+    "log_range": 1,
+    "server_error": 1
    },
-   "avg_ms": 107.1,
+   "avg_ms": 101.5,
    "log_range": {
     "gnosis": 100
    },
    "heads": {
-    "gnosis": 49924683
+    "gnosis": 49924715
    },
    "last_err": {},
    "chains": [
@@ -5705,17 +5841,17 @@
    "rps_now": 4,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.0
+   "fail": 0.015
   },
   {
    "name": "pub_gnosis_5",
-   "calls": 20,
+   "calls": 44,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 237.1,
+   "avg_ms": 263.4,
    "log_range": {},
    "heads": {
-    "gnosis": 49924683
+    "gnosis": 49924715
    },
    "last_err": {},
    "chains": [
@@ -5729,17 +5865,17 @@
   },
   {
    "name": "pub_cro_0",
-   "calls": 52,
+   "calls": 110,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 99.5,
+   "avg_ms": 118.3,
    "log_range": {
     "cro": 100
    },
    "heads": {
-    "cro": 113490529
+    "cro": 113490997
    },
    "last_err": {},
    "chains": [
@@ -5775,18 +5911,29 @@
    "rps": 4,
    "rps_now": 4,
    "streak": 0,
-   "cooldown_sec": 3483.7,
+   "cooldown_sec": 3319.5,
    "fail": 0.0
   },
   {
    "name": "pub_cro_2",
-   "calls": 53,
+   "calls": 110,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 354.8,
+   "errors": {
+    "request_shape": 1
+   },
+   "avg_ms": 347.1,
    "log_range": {},
-   "heads": {},
-   "last_err": {},
+   "heads": {
+    "cro": 113490910
+   },
+   "last_err": {
+    "request_shape": {
+     "code": -32602,
+     "message": "block range extends beyond current head block",
+     "method": "eth_getLogs",
+     "at": 310.7
+    }
+   },
    "chains": [
     "cro"
    ],
@@ -5798,20 +5945,20 @@
   },
   {
    "name": "pub_cro_3",
-   "calls": 4,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 5
    },
-   "avg_ms": 108.9,
+   "avg_ms": 89.7,
    "log_range": {},
    "heads": {},
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockReceipts",
-     "at": 54.5
+     "method": "eth_getLogs",
+     "at": 249.5
     }
    },
    "chains": [
@@ -5819,89 +5966,33 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 2,
+   "streak": 4,
    "cooldown_sec": 0.0,
-   "fail": 0.122
+   "fail": 0.177
   },
   {
    "name": "pub_cro_4",
-   "calls": 3,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 4,
+    "plan_limited": 1
    },
-   "avg_ms": 250.1,
+   "avg_ms": 223.6,
    "log_range": {},
    "heads": {},
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockByNumber",
-     "at": 64.6
-    }
-   },
-   "chains": [
-    "cro"
-   ],
-   "rps": 4,
-   "rps_now": 1.0,
-   "streak": 3,
-   "cooldown_sec": 0.0,
-   "fail": 0.124
-  },
-  {
-   "name": "pub_cro_5",
-   "calls": 8,
-   "remaining": 1.0,
-   "errors": {
-    "plan_limited": 2,
-    "rate_limited": 3
-   },
-   "avg_ms": 595.0,
-   "log_range": {},
-   "heads": {},
-   "last_err": {
-    "plan_limited": {
-     "code": -32001,
-     "message": "eth_getLogs requires an API key. Get a free key at https://swiftnodes.io and retry.",
-     "method": "eth_getLogs",
-     "at": 40.6
+     "method": "eth_call",
+     "at": 201.3
     },
-    "rate_limited": {
-     "code": 429,
-     "message": "rate limited",
-     "method": "eth_getBlockByNumber",
-     "at": 61.3
-    }
-   },
-   "chains": [
-    "cro"
-   ],
-   "rps": 4,
-   "rps_now": 1.0,
-   "streak": 2,
-   "cooldown_sec": 0.0,
-   "fail": 0.125
-  },
-  {
-   "name": "pub_cro_6",
-   "calls": 25,
-   "remaining": 1.0,
-   "errors": {
-    "rate_limited": 4
-   },
-   "avg_ms": 151.6,
-   "log_range": {},
-   "heads": {
-    "cro": 113490642
-   },
-   "last_err": {
-    "rate_limited": {
-     "code": 429,
-     "message": "rate limited",
+    "plan_limited": {
+     "code": -32601,
+     "message": "public endpoint only serves recent blocks (last 1024). Register at blockreq.com for historical / archive access.",
      "method": "eth_getLogs",
-     "at": 132.0
+     "at": 198.4
     }
    },
    "chains": [
@@ -5914,14 +6005,77 @@
    "fail": 0.131
   },
   {
-   "name": "pub_cro_7",
-   "calls": 52,
+   "name": "pub_cro_5",
+   "calls": 14,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 428.3,
+   "errors": {
+    "plan_limited": 2,
+    "rate_limited": 4
+   },
+   "avg_ms": 703.2,
+   "log_range": {},
+   "heads": {},
+   "last_err": {
+    "plan_limited": {
+     "code": -32001,
+     "message": "eth_getLogs requires an API key. Get a free key at https://swiftnodes.io and retry.",
+     "method": "eth_getLogs",
+     "at": 40.6
+    },
+    "rate_limited": {
+     "code": 429,
+     "message": "rate limited",
+     "method": "eth_call",
+     "at": 210.0
+    }
+   },
+   "chains": [
+    "cro"
+   ],
+   "rps": 4,
+   "rps_now": 1.0,
+   "streak": 1,
+   "cooldown_sec": 0.0,
+   "fail": 0.119
+  },
+  {
+   "name": "pub_cro_6",
+   "calls": 28,
+   "remaining": 1.0,
+   "errors": {
+    "rate_limited": 5
+   },
+   "avg_ms": 145.3,
    "log_range": {},
    "heads": {
-    "cro": 113490668
+    "cro": 113490882
+   },
+   "last_err": {
+    "rate_limited": {
+     "code": 429,
+     "message": "rate limited",
+     "method": "eth_getLogs",
+     "at": 250.6
+    }
+   },
+   "chains": [
+    "cro"
+   ],
+   "rps": 4,
+   "rps_now": 1.0,
+   "streak": 1,
+   "cooldown_sec": 0.0,
+   "fail": 0.139
+  },
+  {
+   "name": "pub_cro_7",
+   "calls": 110,
+   "remaining": 1.0,
+   "errors": {},
+   "avg_ms": 421.6,
+   "log_range": {},
+   "heads": {
+    "cro": 113490942
    },
    "last_err": {},
    "chains": [
@@ -5935,10 +6089,10 @@
   },
   {
    "name": "pub_morph_0",
-   "calls": 13,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 55.4,
+   "avg_ms": 44.7,
    "log_range": {},
    "heads": {
     "morph": 31815286
@@ -5955,10 +6109,10 @@
   },
   {
    "name": "pub_morph_1",
-   "calls": 12,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 237.1,
+   "avg_ms": 219.3,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -5973,10 +6127,10 @@
   },
   {
    "name": "pub_morph_2",
-   "calls": 12,
+   "calls": 24,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 54.9,
+   "avg_ms": 39.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -5991,10 +6145,10 @@
   },
   {
    "name": "pub_morph_3",
-   "calls": 12,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 244.2,
+   "avg_ms": 229.0,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -6009,12 +6163,14 @@
   },
   {
    "name": "pub_morph_4",
-   "calls": 12,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 72.0,
+   "avg_ms": 81.8,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "morph": 31815424
+   },
    "last_err": {},
    "chains": [
     "morph"
@@ -6027,10 +6183,10 @@
   },
   {
    "name": "pub_morph_5",
-   "calls": 12,
+   "calls": 23,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 271.7,
+   "avg_ms": 259.2,
    "log_range": {},
    "heads": {
     "morph": 31815354
@@ -6209,16 +6365,18 @@
   },
   {
    "name": "pub_berachain_0",
-   "calls": 18,
+   "calls": 42,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 99.7,
+   "avg_ms": 62.2,
    "log_range": {
     "berachain": 10000
    },
-   "heads": {},
+   "heads": {
+    "berachain": 30476567
+   },
    "last_err": {},
    "chains": [
     "berachain"
@@ -6231,16 +6389,18 @@
   },
   {
    "name": "pub_berachain_2",
-   "calls": 17,
+   "calls": 41,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 110.4,
+   "avg_ms": 97.8,
    "log_range": {
     "berachain": 100
    },
-   "heads": {},
+   "heads": {
+    "berachain": 30476545
+   },
    "last_err": {},
    "chains": [
     "berachain"
@@ -6253,15 +6413,15 @@
   },
   {
    "name": "pub_berachain_3",
-   "calls": 17,
+   "calls": 41,
    "remaining": 1.0,
    "errors": {
     "request_shape": 1
    },
-   "avg_ms": 302.7,
+   "avg_ms": 238.4,
    "log_range": {},
    "heads": {
-    "berachain": 30476462
+    "berachain": 30476537
    },
    "last_err": {
     "request_shape": {
@@ -6282,13 +6442,13 @@
   },
   {
    "name": "pub_berachain_4",
-   "calls": 14,
+   "calls": 17,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 2
+    "rate_limited": 4
    },
-   "avg_ms": 387.4,
+   "avg_ms": 397.5,
    "log_range": {},
    "heads": {
     "berachain": 30476493
@@ -6303,37 +6463,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 130.6
-    }
-   },
-   "chains": [
-    "berachain"
-   ],
-   "rps": 4,
-   "rps_now": 1.0,
-   "streak": 0,
-   "cooldown_sec": 0.0,
-   "fail": 0.079
-  },
-  {
-   "name": "pub_berachain_5",
-   "calls": 15,
-   "remaining": 1.0,
-   "errors": {
-    "rate_limited": 3
-   },
-   "avg_ms": 128.1,
-   "log_range": {},
-   "heads": {
-    "berachain": 30476444
-   },
-   "last_err": {
-    "rate_limited": {
-     "code": 429,
-     "message": "rate limited",
-     "method": "eth_getLogs",
-     "at": 160.6
+     "method": "eth_getBlockByNumber",
+     "at": 210.0
     }
    },
    "chains": [
@@ -6342,15 +6473,44 @@
    "rps": 4,
    "rps_now": 1.0,
    "streak": 1,
-   "cooldown_sec": 2.7,
-   "fail": 0.112
+   "cooldown_sec": 0.0,
+   "fail": 0.137
+  },
+  {
+   "name": "pub_berachain_5",
+   "calls": 40,
+   "remaining": 1.0,
+   "errors": {
+    "rate_limited": 5
+   },
+   "avg_ms": 127.7,
+   "log_range": {},
+   "heads": {
+    "berachain": 30476504
+   },
+   "last_err": {
+    "rate_limited": {
+     "code": 429,
+     "message": "rate limited",
+     "method": "eth_getLogs",
+     "at": 310.7
+    }
+   },
+   "chains": [
+    "berachain"
+   ],
+   "rps": 4,
+   "rps_now": 1.0,
+   "streak": 1,
+   "cooldown_sec": 0.0,
+   "fail": 0.1
   },
   {
    "name": "pub_rsk_0",
-   "calls": 1,
+   "calls": 2,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 523.9,
+   "avg_ms": 409.9,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -6383,10 +6543,10 @@
   },
   {
    "name": "pub_rsk_2",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null,
+   "avg_ms": 343.5,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -6401,10 +6561,10 @@
   },
   {
    "name": "pub_katana_0",
-   "calls": 10,
+   "calls": 30,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 130.2,
+   "avg_ms": 99.9,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -6419,12 +6579,14 @@
   },
   {
    "name": "pub_katana_1",
-   "calls": 9,
+   "calls": 30,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 160.9,
+   "avg_ms": 126.3,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "katana": 51224915
+   },
    "last_err": {},
    "chains": [
     "katana"
@@ -6437,12 +6599,14 @@
   },
   {
    "name": "pub_katana_2",
-   "calls": 9,
+   "calls": 30,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 126.3,
+   "avg_ms": 113.5,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "katana": 51224997
+   },
    "last_err": {},
    "chains": [
     "katana"
@@ -6455,10 +6619,10 @@
   },
   {
    "name": "pub_katana_3",
-   "calls": 9,
+   "calls": 29,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 129.8,
+   "avg_ms": 129.0,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -6473,13 +6637,13 @@
   },
   {
    "name": "pub_katana_4",
-   "calls": 6,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
-    "rate_limited": 1
+    "rate_limited": 3
    },
-   "avg_ms": 473.0,
+   "avg_ms": 479.8,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -6493,17 +6657,17 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getBlockByNumber",
-     "at": 94.9
+     "at": 204.5
     }
    },
    "chains": [
     "katana"
    ],
    "rps": 4,
-   "rps_now": 2.0,
-   "streak": 1,
+   "rps_now": 1.0,
+   "streak": 3,
    "cooldown_sec": 0.0,
-   "fail": 0.046
+   "fail": 0.117
   },
   {
    "name": "pub_mezo_0",
@@ -6741,18 +6905,18 @@
   },
   {
    "name": "pub_linea_0",
-   "calls": 21,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "server_error": 1
    },
-   "avg_ms": 96.5,
+   "avg_ms": 113.7,
    "log_range": {
     "linea": 100
    },
    "heads": {
-    "linea": 32963680
+    "linea": 32963701
    },
    "last_err": {},
    "chains": [
@@ -6762,19 +6926,19 @@
    "rps_now": 4,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.019
+   "fail": 0.006
   },
   {
    "name": "pub_linea_1",
-   "calls": 20,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 178.9,
+   "avg_ms": 215.7,
    "log_range": {},
    "heads": {
-    "linea": 32963680
+    "linea": 32963700
    },
    "last_err": {
     "plan_limited": {
@@ -6795,16 +6959,16 @@
   },
   {
    "name": "pub_linea_2",
-   "calls": 20,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 2
+    "rate_limited": 3
    },
-   "avg_ms": 411.2,
+   "avg_ms": 534.5,
    "log_range": {},
    "heads": {
-    "linea": 32963680
+    "linea": 32963701
    },
    "last_err": {
     "plan_limited": {
@@ -6817,36 +6981,36 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_blockNumber",
-     "at": 67.4
+     "at": 300.4
     }
    },
    "chains": [
     "linea"
    ],
    "rps": 4,
-   "rps_now": 1.5,
+   "rps_now": 1.25,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.044
+   "fail": 0.053
   },
   {
    "name": "pub_linea_4",
-   "calls": 20,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 4
+    "rate_limited": 6
    },
-   "avg_ms": 166.7,
+   "avg_ms": 144.1,
    "log_range": {},
    "heads": {
-    "linea": 32963680
+    "linea": 32963699
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
      "method": "eth_getLogs",
-     "at": 159.5
+     "at": 280.7
     }
    },
    "chains": [
@@ -6854,19 +7018,19 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 1,
-   "cooldown_sec": 1.7,
-   "fail": 0.103
+   "streak": 0,
+   "cooldown_sec": 0.0,
+   "fail": 0.087
   },
   {
    "name": "pub_linea_5",
-   "calls": 20,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 78.3,
+   "avg_ms": 75.3,
    "log_range": {},
    "heads": {
     "linea": 32963678
@@ -6881,8 +7045,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_call",
-     "at": 165.1
+     "method": "eth_getBlockReceipts",
+     "at": 175.5
     }
    },
    "chains": [
@@ -6890,18 +7054,20 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 1,
-   "cooldown_sec": 7.2,
-   "fail": 0.112
+   "streak": 2,
+   "cooldown_sec": 0.0,
+   "fail": 0.13
   },
   {
    "name": "pub_linea_6",
-   "calls": 20,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 199.8,
+   "avg_ms": 221.1,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "linea": 32963701
+   },
    "last_err": {},
    "chains": [
     "linea"
@@ -7004,10 +7170,10 @@
   },
   {
    "name": "pub_unichain_0",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 148.3,
+   "avg_ms": 159.5,
    "log_range": {},
    "heads": {
     "unichain": 67219246
@@ -7024,10 +7190,10 @@
   },
   {
    "name": "pub_unichain_1",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 65.8,
+   "avg_ms": 59.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -7042,12 +7208,12 @@
   },
   {
    "name": "pub_unichain_2",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 61.6,
+   "avg_ms": 113.0,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -7055,7 +7221,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getBlockReceipts",
-     "at": 86.2
+     "at": 211.8
     }
    },
    "chains": [
@@ -7063,16 +7229,16 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 2,
+   "streak": 3,
    "cooldown_sec": 0.0,
-   "fail": 0.126
+   "fail": 0.143
   },
   {
    "name": "pub_unichain_3",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 62.0,
+   "avg_ms": 59.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -7087,13 +7253,13 @@
   },
   {
    "name": "pub_unichain_4",
-   "calls": 6,
+   "calls": 19,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2,
+    "rate_limited": 5,
     "plan_limited": 1
    },
-   "avg_ms": 366.0,
+   "avg_ms": 411.8,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -7101,7 +7267,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getBlockByNumber",
-     "at": 92.4
+     "at": 327.9
     },
     "plan_limited": {
      "code": -32001,
@@ -7116,21 +7282,21 @@
    "rps": 4,
    "rps_now": 1.0,
    "streak": 1,
-   "cooldown_sec": 0.0,
-   "fail": 0.086
+   "cooldown_sec": 5.8,
+   "fail": 0.156
   },
   {
    "name": "pub_unichain_5",
-   "calls": 4,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1,
     "plan_limited": 2
    },
-   "avg_ms": 170.1,
+   "avg_ms": 141.3,
    "log_range": {},
    "heads": {
-    "unichain": 67219264
+    "unichain": 67219491
    },
    "last_err": {
     "rate_limited": {
@@ -7150,17 +7316,17 @@
     "unichain"
    ],
    "rps": 4,
-   "rps_now": 2.0,
+   "rps_now": 3.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.042
+   "fail": 0.031
   },
   {
    "name": "pub_unichain_6",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 153.0,
+   "avg_ms": 132.0,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -7175,13 +7341,13 @@
   },
   {
    "name": "pub_unichain_7",
-   "calls": 7,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
     "rate_limited": 1
    },
-   "avg_ms": 200.3,
+   "avg_ms": 195.0,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -7202,17 +7368,17 @@
     "unichain"
    ],
    "rps": 4,
-   "rps_now": 2.0,
-   "streak": 1,
+   "rps_now": 3.0,
+   "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.046
+   "fail": 0.02
   },
   {
    "name": "pub_sei_0",
-   "calls": 4,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 388.2,
+   "avg_ms": 306.6,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -7227,20 +7393,20 @@
   },
   {
    "name": "pub_sei_1",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2
+    "rate_limited": 3
    },
-   "avg_ms": 120.9,
+   "avg_ms": 106.2,
    "log_range": {},
    "heads": {},
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getTransactionReceipt",
-     "at": 118.5
+     "method": "eth_getBlockReceipts",
+     "at": 271.6
     }
    },
    "chains": [
@@ -7248,18 +7414,18 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 0,
+   "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.084
+   "fail": 0.112
   },
   {
    "name": "pub_sei_2",
-   "calls": 4,
+   "calls": 6,
    "remaining": 1.0,
    "errors": {
     "request_shape": 1
    },
-   "avg_ms": 550.5,
+   "avg_ms": 518.6,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -7281,10 +7447,10 @@
   },
   {
    "name": "pub_sei_3",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 548.2,
+   "avg_ms": 542.4,
    "log_range": {},
    "heads": {
     "sei": 250263010
@@ -7301,12 +7467,12 @@
   },
   {
    "name": "pub_sei_4",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1
    },
-   "avg_ms": 344.6,
+   "avg_ms": 474.5,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -7328,12 +7494,12 @@
   },
   {
    "name": "pub_sei_5",
-   "calls": 4,
+   "calls": 5,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 176.5,
+   "avg_ms": 283.4,
    "log_range": {
     "sei": 100
    },
@@ -7352,15 +7518,15 @@
   },
   {
    "name": "pub_sonic_0",
-   "calls": 15,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 500.6,
+   "avg_ms": 491.4,
    "log_range": {},
    "heads": {
-    "sonic": 84470630
+    "sonic": 84470754
    },
    "last_err": {
     "plan_limited": {
@@ -7381,13 +7547,13 @@
   },
   {
    "name": "pub_sonic_1",
-   "calls": 15,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 169.9,
+   "avg_ms": 154.4,
    "log_range": {},
    "heads": {
-    "sonic": 84470609
+    "sonic": 84470736
    },
    "last_err": {},
    "chains": [
@@ -7401,13 +7567,13 @@
   },
   {
    "name": "pub_sonic_2",
-   "calls": 15,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 336.6,
+   "avg_ms": 291.8,
    "log_range": {},
    "heads": {
-    "sonic": 84470605
+    "sonic": 84470741
    },
    "last_err": {},
    "chains": [
@@ -7421,15 +7587,16 @@
   },
   {
    "name": "pub_sonic_3",
-   "calls": 15,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 1,
+    "rate_limited": 2
    },
-   "avg_ms": 218.2,
+   "avg_ms": 197.6,
    "log_range": {},
    "heads": {
-    "sonic": 84470633
+    "sonic": 84470737
    },
    "last_err": {
     "plan_limited": {
@@ -7437,30 +7604,36 @@
      "message": "<redacted>",
      "method": "eth_getLogs",
      "at": 23.2
+    },
+    "rate_limited": {
+     "code": 429,
+     "message": "rate limited",
+     "method": "eth_getBlockReceipts",
+     "at": 318.1
     }
    },
    "chains": [
     "sonic"
    ],
    "rps": 4,
-   "rps_now": 4,
+   "rps_now": 1.25,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.0
+   "fail": 0.074
   },
   {
    "name": "pub_sonic_4",
-   "calls": 15,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 256.6,
+   "avg_ms": 265.0,
    "log_range": {
     "sonic": 100
    },
    "heads": {
-    "sonic": 84470610
+    "sonic": 84470754
    },
    "last_err": {},
    "chains": [
@@ -7474,15 +7647,15 @@
   },
   {
    "name": "pub_sonic_7",
-   "calls": 15,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 2
    },
-   "avg_ms": 133.9,
+   "avg_ms": 116.9,
    "log_range": {},
    "heads": {
-    "sonic": 84470611
+    "sonic": 84470749
    },
    "last_err": {
     "rate_limited": {
@@ -7496,10 +7669,10 @@
     "sonic"
    ],
    "rps": 4,
-   "rps_now": 1.5,
+   "rps_now": 3.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.043
+   "fail": 0.019
   },
   {
    "name": "pub_sonic_8",
@@ -7535,7 +7708,7 @@
    "rps_now": 1.0,
    "streak": 2,
    "cooldown_sec": 0.0,
-   "fail": 0.148
+   "fail": 0.122
   },
   {
    "name": "pub_etlk_0",
@@ -7575,13 +7748,13 @@
   },
   {
    "name": "pub_kaia-mainnet_0",
-   "calls": 44,
+   "calls": 88,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 250.9,
+   "avg_ms": 237.1,
    "log_range": {},
    "heads": {
-    "kaia-mainnet": 235761642
+    "kaia-mainnet": 235761883
    },
    "last_err": {},
    "chains": [
@@ -7595,13 +7768,13 @@
   },
   {
    "name": "pub_kaia-mainnet_1",
-   "calls": 44,
+   "calls": 88,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 174.2,
+   "avg_ms": 178.8,
    "log_range": {},
    "heads": {
-    "kaia-mainnet": 235761733
+    "kaia-mainnet": 235761822
    },
    "last_err": {},
    "chains": [
@@ -7615,19 +7788,19 @@
   },
   {
    "name": "pub_kaia-mainnet_2",
-   "calls": 16,
+   "calls": 25,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
     "plan_limited": 1,
-    "rate_limited": 3
+    "rate_limited": 5
    },
-   "avg_ms": 135.2,
+   "avg_ms": 108.4,
    "log_range": {
     "kaia-mainnet": 100
    },
    "heads": {
-    "kaia-mainnet": 235761718
+    "kaia-mainnet": 235761842
    },
    "last_err": {
     "plan_limited": {
@@ -7639,8 +7812,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockByNumber",
-     "at": 151.7
+     "method": "eth_getBlockReceipts",
+     "at": 273.1
     }
    },
    "chains": [
@@ -7648,9 +7821,9 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 0,
+   "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.096
+   "fail": 0.127
   },
   {
    "name": "pub_filecoin_0",
@@ -7744,10 +7917,10 @@
   },
   {
    "name": "pub_celo_0",
-   "calls": 77,
+   "calls": 78,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 374.0,
+   "avg_ms": 372.3,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -7762,46 +7935,46 @@
   },
   {
    "name": "pub_celo_2",
-   "calls": 14,
+   "calls": 32,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1,
-    "rate_limited": 1
+    "plan_limited": 2,
+    "rate_limited": 2
    },
-   "avg_ms": 442.8,
+   "avg_ms": 508.9,
    "log_range": {},
    "heads": {
-    "celo": 86066949
+    "celo": 86067117
    },
    "last_err": {
     "plan_limited": {
      "code": -32001,
-     "message": "eth_getLogs requires an API key. Get a free key at https://swiftnodes.io and retry.",
-     "method": "eth_getLogs",
-     "at": 22.5
+     "message": "<redacted> requires an API key. Get a free key at https://swiftnodes.io and retry.",
+     "method": "eth_getBlockReceipts",
+     "at": 327.6
     },
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 139.2
+     "method": "eth_getBlockByNumber",
+     "at": 212.0
     }
    },
    "chains": [
     "celo"
    ],
    "rps": 4,
-   "rps_now": 2.0,
+   "rps_now": 1.75,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.041
+   "fail": 0.04
   },
   {
    "name": "pub_celo_3",
-   "calls": 76,
+   "calls": 77,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 47.0,
+   "avg_ms": 47.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -7816,18 +7989,18 @@
   },
   {
    "name": "pub_celo_4",
-   "calls": 14,
+   "calls": 28,
    "remaining": 1.0,
    "errors": {
     "log_range": 1,
-    "server_error": 1
+    "server_error": 3
    },
-   "avg_ms": 105.9,
+   "avg_ms": 98.0,
    "log_range": {
     "celo": 100
    },
    "heads": {
-    "celo": 86066947
+    "celo": 86067081
    },
    "last_err": {},
    "chains": [
@@ -7835,9 +8008,9 @@
    ],
    "rps": 4,
    "rps_now": 4,
-   "streak": 0,
-   "cooldown_sec": 0.0,
-   "fail": 0.035
+   "streak": 1,
+   "cooldown_sec": 6.1,
+   "fail": 0.085
   },
   {
    "name": "pub_fluent_0",
@@ -7877,10 +8050,10 @@
   },
   {
    "name": "pub_imx_0",
-   "calls": 49,
+   "calls": 105,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 69.5,
+   "avg_ms": 66.2,
    "log_range": {},
    "heads": {
     "imx": 47842102
@@ -7897,15 +8070,15 @@
   },
   {
    "name": "pub_imx_1",
-   "calls": 22,
+   "calls": 39,
    "remaining": 1.0,
    "errors": {
-    "server_error": 2
+    "server_error": 3
    },
-   "avg_ms": 356.3,
+   "avg_ms": 386.1,
    "log_range": {},
    "heads": {
-    "imx": 47842159
+    "imx": 47842220
    },
    "last_err": {},
    "chains": [
@@ -7914,8 +8087,8 @@
    "rps": 4,
    "rps_now": 4,
    "streak": 1,
-   "cooldown_sec": 25.3,
-   "fail": 0.07
+   "cooldown_sec": 0.0,
+   "fail": 0.071
   },
   {
    "name": "pub_flow-mainnet_0",
@@ -7937,17 +8110,17 @@
   },
   {
    "name": "pub_soneium_1",
-   "calls": 12,
+   "calls": 28,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 113.9,
+   "avg_ms": 100.1,
    "log_range": {
     "soneium": 100
    },
    "heads": {
-    "soneium": 32416468
+    "soneium": 32416561
    },
    "last_err": {},
    "chains": [
@@ -7961,44 +8134,44 @@
   },
   {
    "name": "pub_soneium_2",
-   "calls": 12,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2
+    "rate_limited": 4
    },
-   "avg_ms": 322.4,
+   "avg_ms": 310.6,
    "log_range": {},
    "heads": {
-    "soneium": 32416478
+    "soneium": 32416554
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
      "method": "eth_blockNumber",
-     "at": 32.3
+     "at": 287.9
     }
    },
    "chains": [
     "soneium"
    ],
    "rps": 4,
-   "rps_now": 2.0,
+   "rps_now": 1.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.05
+   "fail": 0.098
   },
   {
    "name": "pub_soneium_3",
-   "calls": 12,
+   "calls": 27,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1
    },
-   "avg_ms": 186.5,
+   "avg_ms": 143.7,
    "log_range": {},
    "heads": {
-    "soneium": 32416479
+    "soneium": 32416555
    },
    "last_err": {
     "rate_limited": {
@@ -8012,10 +8185,10 @@
     "soneium"
    ],
    "rps": 4,
-   "rps_now": 3.0,
+   "rps_now": 4,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.024
+   "fail": 0.009
   },
   {
    "name": "pub_soneium_4",
@@ -8044,7 +8217,7 @@
    "rps_now": 1.0,
    "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.148
+   "fail": 0.122
   },
   {
    "name": "pub_reya_0",
@@ -8066,10 +8239,10 @@
   },
   {
    "name": "pub_megaeth_0",
-   "calls": 15,
+   "calls": 30,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 153.5,
+   "avg_ms": 153.1,
    "log_range": {},
    "heads": {
     "megaeth": 35170681
@@ -8086,12 +8259,14 @@
   },
   {
    "name": "pub_megaeth_1",
-   "calls": 15,
+   "calls": 30,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 88.8,
+   "avg_ms": 90.9,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "megaeth": 35170826
+   },
    "last_err": {},
    "chains": [
     "megaeth"
@@ -8104,10 +8279,10 @@
   },
   {
    "name": "pub_megaeth_2",
-   "calls": 15,
+   "calls": 30,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 141.4,
+   "avg_ms": 138.3,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8122,10 +8297,10 @@
   },
   {
    "name": "pub_megaeth_3",
-   "calls": 14,
+   "calls": 30,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 329.3,
+   "avg_ms": 291.4,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8284,10 +8459,10 @@
   },
   {
    "name": "pub_zksync_0",
-   "calls": 4,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 324.4,
+   "avg_ms": 206.6,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8302,15 +8477,24 @@
   },
   {
    "name": "pub_zksync_1",
-   "calls": 4,
+   "calls": 7,
    "remaining": 1.0,
-   "errors": {},
-   "avg_ms": 371.3,
+   "errors": {
+    "request_shape": 1
+   },
+   "avg_ms": 315.4,
    "log_range": {},
    "heads": {
     "zksync": 73486582
    },
-   "last_err": {},
+   "last_err": {
+    "request_shape": {
+     "code": -32602,
+     "message": "Block with such an ID is pruned; the first retained block is 73471024",
+     "method": "eth_getBlockByNumber",
+     "at": 294.6
+    }
+   },
    "chains": [
     "zksync"
    ],
@@ -8322,10 +8506,10 @@
   },
   {
    "name": "pub_zksync_2",
-   "calls": 4,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 244.3,
+   "avg_ms": 198.1,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8340,20 +8524,20 @@
   },
   {
    "name": "pub_zksync_4",
-   "calls": 3,
+   "calls": 4,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 409.2,
+   "avg_ms": 466.8,
    "log_range": {},
    "heads": {},
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockByNumber",
-     "at": 152.0
+     "method": "eth_blockNumber",
+     "at": 264.5
     }
    },
    "chains": [
@@ -8361,21 +8545,23 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 3,
-   "cooldown_sec": 24.1,
-   "fail": 0.133
+   "streak": 4,
+   "cooldown_sec": 12.5,
+   "fail": 0.15
   },
   {
    "name": "pub_zksync_5",
-   "calls": 4,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
     "rate_limited": 1
    },
-   "avg_ms": 548.7,
+   "avg_ms": 425.0,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "zksync": 73486605
+   },
    "last_err": {
     "plan_limited": {
      "code": -32012,
@@ -8394,27 +8580,27 @@
     "zksync"
    ],
    "rps": 4,
-   "rps_now": 2.5,
+   "rps_now": 3.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.041
+   "fail": 0.029
   },
   {
    "name": "pub_zksync_6",
-   "calls": 4,
+   "calls": 7,
    "remaining": 1.0,
    "errors": {
-    "plan_limited": 1
+    "plan_limited": 2
    },
-   "avg_ms": 109.0,
+   "avg_ms": 141.8,
    "log_range": {},
    "heads": {},
    "last_err": {
     "plan_limited": {
-     "code": -32601,
-     "message": "Method not permitted on public tier. Auto-mint a Pro key via HTTP 402 USDC at POST https://rpc.driftguard.live/v1/x402/mint or claim tx_hash at https://rpc.drif",
-     "method": "eth_getBlockReceipts",
-     "at": 72.3
+     "code": -32600,
+     "message": "Heavy indexing, filter, debug, and trace methods disabled on public tier. Auto-mint a Pro key via HTTP 402 USDC at POST https://rpc.driftguard.live/v1/x402/mint",
+     "method": "eth_getLogs",
+     "at": 272.9
     }
    },
    "chains": [
@@ -8482,10 +8668,10 @@
   },
   {
    "name": "pub_xdc_0",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 235.7,
+   "avg_ms": 234.1,
    "log_range": {},
    "heads": {
     "xdc": 110641762
@@ -8502,15 +8688,15 @@
   },
   {
    "name": "pub_xdc_1",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {
     "timeout": 2
    },
-   "avg_ms": 187.6,
+   "avg_ms": 389.3,
    "log_range": {},
    "heads": {
-    "xdc": 110641821
+    "xdc": 110641856
    },
    "last_err": {},
    "chains": [
@@ -8518,16 +8704,16 @@
    ],
    "rps": 4,
    "rps_now": 4,
-   "streak": 1,
-   "cooldown_sec": 16.3,
-   "fail": 0.088
+   "streak": 0,
+   "cooldown_sec": 0.0,
+   "fail": 0.041
   },
   {
    "name": "pub_xdc_2",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 123.0,
+   "avg_ms": 90.6,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8542,10 +8728,10 @@
   },
   {
    "name": "pub_xdc_3",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 69.4,
+   "avg_ms": 69.3,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8560,10 +8746,10 @@
   },
   {
    "name": "pub_xdc_4",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 78.0,
+   "avg_ms": 98.9,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8578,10 +8764,10 @@
   },
   {
    "name": "pub_xdc_5",
-   "calls": 9,
+   "calls": 20,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 250.3,
+   "avg_ms": 243.7,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8596,10 +8782,10 @@
   },
   {
    "name": "pub_xdc_6",
-   "calls": 8,
+   "calls": 19,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 335.8,
+   "avg_ms": 353.0,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8614,10 +8800,10 @@
   },
   {
    "name": "pub_zircuit-mainnet_0",
-   "calls": 28,
+   "calls": 57,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 141.1,
+   "avg_ms": 119.9,
    "log_range": {},
    "heads": {
     "zircuit-mainnet": 39015680
@@ -8634,10 +8820,10 @@
   },
   {
    "name": "pub_zircuit-mainnet_1",
-   "calls": 28,
+   "calls": 57,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 124.9,
+   "avg_ms": 112.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8652,22 +8838,22 @@
   },
   {
    "name": "pub_zircuit-mainnet_2",
-   "calls": 24,
+   "calls": 31,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 2
+    "rate_limited": 4
    },
-   "avg_ms": 188.4,
+   "avg_ms": 204.4,
    "log_range": {},
    "heads": {
-    "zircuit-mainnet": 39015737
+    "zircuit-mainnet": 39015809
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockByNumber",
-     "at": 165.4
+     "method": "eth_getBlockReceipts",
+     "at": 307.0
     }
    },
    "chains": [
@@ -8676,8 +8862,8 @@
    "rps": 4,
    "rps_now": 1.0,
    "streak": 1,
-   "cooldown_sec": 7.6,
-   "fail": 0.086
+   "cooldown_sec": 0.0,
+   "fail": 0.135
   },
   {
    "name": "pub_aurora_0",
@@ -8775,17 +8961,17 @@
    "rps": 4,
    "rps_now": 1.0,
    "streak": 4,
-   "cooldown_sec": 27.6,
-   "fail": 0.19
+   "cooldown_sec": 0.0,
+   "fail": 0.157
   },
   {
    "name": "pub_scroll_2",
-   "calls": 161,
+   "calls": 164,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 598.5,
+   "avg_ms": 594.1,
    "log_range": {
     "scroll": 100
    },
@@ -8802,10 +8988,10 @@
   },
   {
    "name": "pub_scroll_3",
-   "calls": 163,
+   "calls": 164,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 78.6,
+   "avg_ms": 79.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -8820,15 +9006,15 @@
   },
   {
    "name": "pub_scroll_4",
-   "calls": 28,
+   "calls": 50,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2
    },
-   "avg_ms": 283.4,
+   "avg_ms": 290.4,
    "log_range": {},
    "heads": {
-    "scroll": 37070672
+    "scroll": 37070785
    },
    "last_err": {
     "plan_limited": {
@@ -8849,12 +9035,12 @@
   },
   {
    "name": "pub_scroll_5",
-   "calls": 129,
+   "calls": 164,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 3
    },
-   "avg_ms": 162.9,
+   "avg_ms": 163.4,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -8869,10 +9055,10 @@
     "scroll"
    ],
    "rps": 4,
-   "rps_now": 1.0,
+   "rps_now": 2.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.069
+   "fail": 0.01
   },
   {
    "name": "pub_scroll_6",
@@ -8898,21 +9084,21 @@
    "rps": 4,
    "rps_now": 1.0,
    "streak": 4,
-   "cooldown_sec": 9.7,
-   "fail": 0.163
+   "cooldown_sec": 0.0,
+   "fail": 0.135
   },
   {
    "name": "pub_scroll_7",
-   "calls": 21,
+   "calls": 49,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 2,
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 589.2,
+   "avg_ms": 678.5,
    "log_range": {},
    "heads": {
-    "scroll": 37070705
+    "scroll": 37070777
    },
    "last_err": {
     "plan_limited": {
@@ -8924,8 +9110,8 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_blockNumber",
-     "at": 82.9
+     "method": "eth_getBlockByNumber",
+     "at": 206.2
     }
    },
    "chains": [
@@ -8935,7 +9121,7 @@
    "rps_now": 1.5,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.075
+   "fail": 0.03
   },
   {
    "name": "pub_xp_0",
@@ -8993,10 +9179,10 @@
   },
   {
    "name": "pub_manta_0",
-   "calls": 11,
+   "calls": 22,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 160.3,
+   "avg_ms": 167.5,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9011,10 +9197,10 @@
   },
   {
    "name": "pub_manta_1",
-   "calls": 11,
+   "calls": 22,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 248.3,
+   "avg_ms": 193.3,
    "log_range": {},
    "heads": {
     "manta": 10374373
@@ -9031,10 +9217,10 @@
   },
   {
    "name": "pub_manta_2",
-   "calls": 11,
+   "calls": 22,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 179.0,
+   "avg_ms": 169.6,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9049,12 +9235,14 @@
   },
   {
    "name": "pub_manta_3",
-   "calls": 11,
+   "calls": 22,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 356.1,
+   "avg_ms": 324.6,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "manta": 10374367
+   },
    "last_err": {},
    "chains": [
     "manta"
@@ -9067,10 +9255,10 @@
   },
   {
    "name": "pub_manta_4",
-   "calls": 11,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 231.7,
+   "avg_ms": 258.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9085,10 +9273,10 @@
   },
   {
    "name": "pub_manta_5",
-   "calls": 11,
+   "calls": 21,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 133.6,
+   "avg_ms": 147.8,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9103,12 +9291,12 @@
   },
   {
    "name": "pub_bob_0",
-   "calls": 29,
+   "calls": 53,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1
    },
-   "avg_ms": 136.6,
+   "avg_ms": 128.7,
    "log_range": {},
    "heads": {
     "bob": 42552811
@@ -9125,27 +9313,27 @@
     "bob"
    ],
    "rps": 4,
-   "rps_now": 2.5,
+   "rps_now": 3.0,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.012
+   "fail": 0.003
   },
   {
    "name": "pub_bob_1",
-   "calls": 7,
+   "calls": 8,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 113.8,
+   "avg_ms": 104.9,
    "log_range": {},
    "heads": {},
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockByNumber",
-     "at": 106.5
+     "method": "eth_blockNumber",
+     "at": 264.5
     }
    },
    "chains": [
@@ -9153,19 +9341,19 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 2,
+   "streak": 3,
    "cooldown_sec": 0.0,
-   "fail": 0.127
+   "fail": 0.146
   },
   {
    "name": "pub_bob_2",
-   "calls": 28,
+   "calls": 47,
    "remaining": 1.0,
    "errors": {
     "plan_limited": 1,
-    "rate_limited": 1
+    "rate_limited": 2
    },
-   "avg_ms": 279.7,
+   "avg_ms": 273.5,
    "log_range": {},
    "heads": {
     "bob": 42552849
@@ -9180,27 +9368,29 @@
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockReceipts",
-     "at": 115.3
+     "method": "eth_getBlockByNumber",
+     "at": 279.2
     }
    },
    "chains": [
     "bob"
    ],
    "rps": 4,
-   "rps_now": 2.0,
+   "rps_now": 1.5,
    "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.024
+   "fail": 0.046
   },
   {
    "name": "pub_bob_3",
-   "calls": 28,
+   "calls": 52,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 103.3,
+   "avg_ms": 105.8,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "bob": 42552910
+   },
    "last_err": {},
    "chains": [
     "bob"
@@ -9393,12 +9583,14 @@
   },
   {
    "name": "pub_metis_0",
-   "calls": 0,
+   "calls": 1,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null,
+   "avg_ms": 358.7,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "metis": 23552354
+   },
    "last_err": {},
    "chains": [
     "metis"
@@ -9465,13 +9657,13 @@
   },
   {
    "name": "pub_apechain_0",
-   "calls": 28,
+   "calls": 54,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 283.2,
+   "avg_ms": 283.5,
    "log_range": {},
    "heads": {
-    "apechain": 58139813
+    "apechain": 58139971
    },
    "last_err": {},
    "chains": [
@@ -9485,10 +9677,10 @@
   },
   {
    "name": "pub_apechain_1",
-   "calls": 27,
+   "calls": 54,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 146.4,
+   "avg_ms": 151.9,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9503,22 +9695,22 @@
   },
   {
    "name": "pub_fantom_0",
-   "calls": 7,
+   "calls": 11,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3
+    "rate_limited": 4
    },
-   "avg_ms": 127.0,
+   "avg_ms": 122.8,
    "log_range": {},
    "heads": {
-    "fantom": 124488217
+    "fantom": 124488222
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
      "method": "eth_getBlockReceipts",
-     "at": 166.7
+     "at": 285.7
     }
    },
    "chains": [
@@ -9526,16 +9718,16 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 2,
-   "cooldown_sec": 18.8,
-   "fail": 0.132
+   "streak": 1,
+   "cooldown_sec": 0.0,
+   "fail": 0.137
   },
   {
    "name": "pub_fantom_1",
-   "calls": 7,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 99.1,
+   "avg_ms": 72.2,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9550,10 +9742,10 @@
   },
   {
    "name": "pub_fantom_2",
-   "calls": 7,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 310.5,
+   "avg_ms": 288.1,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9568,10 +9760,10 @@
   },
   {
    "name": "pub_fantom_3",
-   "calls": 7,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 191.4,
+   "avg_ms": 180.0,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9586,10 +9778,10 @@
   },
   {
    "name": "pub_fantom_4",
-   "calls": 6,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 193.9,
+   "avg_ms": 176.5,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9604,10 +9796,10 @@
   },
   {
    "name": "pub_fantom_5",
-   "calls": 6,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 194.8,
+   "avg_ms": 160.9,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -9766,23 +9958,23 @@
   },
   {
    "name": "pub_abstract_0",
-   "calls": 19,
+   "calls": 22,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3,
+    "rate_limited": 4,
     "request_shape": 13
    },
-   "avg_ms": 71.1,
+   "avg_ms": 72.7,
    "log_range": {},
    "heads": {
-    "abstract": 90363955
+    "abstract": 90363962
    },
    "last_err": {
     "rate_limited": {
      "code": 429,
      "message": "rate limited",
-     "method": "eth_getBlockByNumber",
-     "at": 104.5
+     "method": "eth_getBlockReceipts",
+     "at": 268.8
     },
     "request_shape": {
      "code": -32602,
@@ -9796,16 +9988,16 @@
    ],
    "rps": 4,
    "rps_now": 1.0,
-   "streak": 2,
+   "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.126
+   "fail": 0.136
   },
   {
    "name": "pub_abstract_1",
-   "calls": 35,
+   "calls": 60,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 208.5,
+   "avg_ms": 180.0,
    "log_range": {},
    "heads": {
     "abstract": 90363958
@@ -9822,12 +10014,12 @@
   },
   {
    "name": "pub_abstract_2",
-   "calls": 34,
+   "calls": 59,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 252.3,
+   "avg_ms": 279.5,
    "log_range": {
     "abstract": 100
    },
@@ -10168,10 +10360,10 @@
   },
   {
    "name": "pub_fuse_0",
-   "calls": 24,
+   "calls": 47,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 71.3,
+   "avg_ms": 61.0,
    "log_range": {},
    "heads": {
     "fuse": 45775804
@@ -10188,12 +10380,14 @@
   },
   {
    "name": "pub_fuse_1",
-   "calls": 24,
+   "calls": 47,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 363.0,
+   "avg_ms": 342.0,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "fuse": 45775851
+   },
    "last_err": {},
    "chains": [
     "fuse"
@@ -10206,10 +10400,10 @@
   },
   {
    "name": "pub_fuse_2",
-   "calls": 24,
+   "calls": 47,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 174.0,
+   "avg_ms": 167.3,
    "log_range": {},
    "heads": {
     "fuse": 45775827
@@ -10334,10 +10528,10 @@
   },
   {
    "name": "pub_hemi_0",
-   "calls": 50,
+   "calls": 84,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 158.3,
+   "avg_ms": 151.3,
    "log_range": {},
    "heads": {
     "hemi": 6008414
@@ -10354,17 +10548,17 @@
   },
   {
    "name": "pub_hemi_1",
-   "calls": 50,
+   "calls": 84,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 213.7,
+   "avg_ms": 187.9,
    "log_range": {
     "hemi": 100
    },
    "heads": {
-    "hemi": 6008407
+    "hemi": 6008424
    },
    "last_err": {},
    "chains": [
@@ -10396,30 +10590,32 @@
   },
   {
    "name": "pub_mode_0",
-   "calls": 3,
+   "calls": 14,
    "remaining": 1.0,
    "errors": {
-    "server_error": 2
+    "server_error": 4
    },
-   "avg_ms": 250.6,
+   "avg_ms": 260.6,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "mode": 48900131
+   },
    "last_err": {},
    "chains": [
     "mode"
    ],
    "rps": 4,
    "rps_now": 4,
-   "streak": 2,
-   "cooldown_sec": 0.0,
-   "fail": 0.088
+   "streak": 1,
+   "cooldown_sec": 9.5,
+   "fail": 0.117
   },
   {
    "name": "pub_mode_1",
-   "calls": 29,
+   "calls": 60,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 124.9,
+   "avg_ms": 121.4,
    "log_range": {},
    "heads": {},
    "last_err": {},
@@ -10434,12 +10630,12 @@
   },
   {
    "name": "pub_mode_2",
-   "calls": 21,
+   "calls": 60,
    "remaining": 1.0,
    "errors": {
     "rate_limited": 1
    },
-   "avg_ms": 114.2,
+   "avg_ms": 121.2,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -10454,20 +10650,20 @@
     "mode"
    ],
    "rps": 4,
-   "rps_now": 2.0,
-   "streak": 1,
+   "rps_now": 3.0,
+   "streak": 0,
    "cooldown_sec": 0.0,
-   "fail": 0.047
+   "fail": 0.005
   },
   {
    "name": "pub_mode_3",
-   "calls": 9,
+   "calls": 12,
    "remaining": 1.0,
    "errors": {
-    "rate_limited": 3,
+    "rate_limited": 4,
     "plan_limited": 1
    },
-   "avg_ms": 261.0,
+   "avg_ms": 262.9,
    "log_range": {},
    "heads": {},
    "last_err": {
@@ -10475,7 +10671,7 @@
      "code": 429,
      "message": "rate limited",
      "method": "eth_getBlockByNumber",
-     "at": 95.6
+     "at": 181.3
     },
     "plan_limited": {
      "code": null,
@@ -10491,7 +10687,7 @@
    "rps_now": 1.0,
    "streak": 1,
    "cooldown_sec": 0.0,
-   "fail": 0.119
+   "fail": 0.127
   },
   {
    "name": "pub_wan_0",
@@ -11125,17 +11321,17 @@
   },
   {
    "name": "pub_shape_0",
-   "calls": 181,
+   "calls": 720,
    "remaining": 1.0,
    "errors": {
     "log_range": 1
    },
-   "avg_ms": 33.6,
+   "avg_ms": 31.1,
    "log_range": {
     "shape": 78
    },
    "heads": {
-    "shape": 38111610
+    "shape": 38111676
    },
    "last_err": {},
    "chains": [
@@ -11149,10 +11345,10 @@
   },
   {
    "name": "pub_shape_1",
-   "calls": 185,
+   "calls": 737,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": 47.8,
+   "avg_ms": 41.4,
    "log_range": {},
    "heads": {
     "shape": 38111593
@@ -12399,12 +12595,14 @@
   },
   {
    "name": "pub_edu-chain_0",
-   "calls": 0,
+   "calls": 69,
    "remaining": 1.0,
    "errors": {},
-   "avg_ms": null,
+   "avg_ms": 108.8,
    "log_range": {},
-   "heads": {},
+   "heads": {
+    "edu-chain": 76399245
+   },
    "last_err": {},
    "chains": [
     "edu-chain"
@@ -12672,654 +12870,676 @@
   "base_public": 1
  },
  "usage": {
-  "paper:alchemy_eth": 4,
-  "paper:sonic_pub0": 84,
-  "unit:alchemy_base": 1,
-  "unit:polygon_public": 686,
-  "paper:eth_public": 97,
-  "unit:base_public": 672,
-  "unit:drpc_polygon": 45,
-  "paper:celo_pub0": 83,
-  "unit:mantle_pub0": 309,
-  "unit:drpc_base": 6,
+  "paper:alchemy_eth": 5,
+  "paper:sonic_pub0": 126,
+  "unit:alchemy_base": 2,
+  "unit:polygon_public": 1571,
+  "paper:eth_public": 188,
+  "unit:base_public": 1441,
+  "unit:drpc_polygon": 133,
+  "paper:celo_pub0": 160,
+  "unit:mantle_pub0": 552,
+  "unit:drpc_base": 7,
   "unit:infura_base": 1,
-  "unit:ankr_base": 127,
-  "unit:chainstack_base": 578,
-  "paper:drpc_ethereum": 4,
+  "unit:ankr_base": 256,
+  "unit:chainstack_base": 1364,
+  "paper:drpc_ethereum": 5,
   "paper:infura_ethereum": 1,
   "unit:ankr_ethereum": 1,
-  "unit:mantle_pub1": 302,
-  "unit:drpc_mantle": 26,
+  "unit:mantle_pub1": 758,
+  "unit:drpc_mantle": 45,
   "unit:infura_mantle": 1,
-  "unit:ankr_mantle": 2,
-  "unit:pub_base_0": 81,
+  "unit:ankr_mantle": 6,
+  "unit:pub_base_0": 134,
   "unit:pub_base_1": 6,
   "unit:infura_polygon": 1,
-  "paper:pub_ethereum_0": 90,
-  "unit:pub_base_2": 98,
+  "paper:pub_ethereum_0": 91,
+  "unit:pub_base_2": 168,
   "paper:pub_base_3": 1,
-  "paper:alchemy": 1,
+  "paper:alchemy": 3,
   "unit:pub_mantle_1": 14,
   "unit:bsc_public": 17,
-  "unit:pub_mantle_2": 35,
+  "unit:pub_mantle_2": 75,
   "unit:pub_ethereum_1": 9,
-  "unit:ankr_polygon": 92,
+  "unit:ankr_polygon": 213,
   "unit:pub_base_4": 24,
-  "unit:pub_polygon_0": 19,
-  "unit:pub_base_5": 97,
-  "unit:arb_public": 8,
-  "paper:arb_publicnode": 10,
-  "paper:linea_pub0": 86,
-  "unit:pub_mantle_3": 48,
+  "unit:pub_polygon_0": 27,
+  "unit:pub_base_5": 198,
+  "unit:arb_public": 10,
+  "paper:arb_publicnode": 27,
+  "paper:linea_pub0": 164,
+  "unit:pub_mantle_3": 102,
   "unit:drpc_bsc": 2,
   "unit:infura_bsc": 1,
-  "paper:linea_pub1": 121,
-  "unit:pub_base_6": 14,
-  "paper:gnosis_public": 93,
-  "unit:pub_base_7": 86,
-  "paper:sonic_pub1": 79,
+  "paper:linea_pub1": 196,
+  "unit:pub_base_6": 60,
+  "paper:gnosis_public": 187,
+  "unit:pub_base_7": 129,
+  "paper:sonic_pub1": 122,
   "unit:ankr_bsc": 2,
-  "unit:pub_ethereum_2": 22,
+  "unit:pub_ethereum_2": 43,
   "unit:hyperevm_pub0": 15,
-  "unit:drpc_arbitrum": 10,
+  "unit:drpc_arbitrum": 38,
   "unit:infura_arbitrum": 1,
-  "unit:ankr_arbitrum": 3,
-  "unit:pub_arbitrum_1": 111,
-  "paper:soneium_pub0": 51,
-  "unit:pub_bsc_0": 50,
-  "paper:mantle_pub0": 58,
-  "unit:pub_base_8": 325,
-  "unit:pub_arbitrum_2": 58,
-  "unit:pub_arbitrum_3": 11,
-  "paper:celo_pub1": 83,
-  "paper:pub_base_0": 12,
-  "paper:mantle_pub1": 66,
-  "paper:drpc_gnosis": 8,
-  "paper:drpc_linea": 11,
+  "unit:ankr_arbitrum": 95,
+  "unit:pub_arbitrum_1": 214,
+  "paper:soneium_pub0": 108,
+  "unit:pub_bsc_0": 113,
+  "paper:mantle_pub0": 116,
+  "unit:pub_base_8": 664,
+  "unit:pub_arbitrum_2": 131,
+  "unit:pub_arbitrum_3": 88,
+  "paper:celo_pub1": 157,
+  "paper:pub_base_0": 28,
+  "paper:mantle_pub1": 110,
+  "paper:drpc_gnosis": 20,
+  "paper:drpc_linea": 16,
   "paper:pub_mantle_1": 8,
-  "unit:pub_ethereum_3": 2,
-  "unit:pub_polygon_1": 3,
-  "unit:pub_polygon_2": 165,
+  "unit:pub_ethereum_3": 11,
+  "unit:pub_polygon_1": 7,
+  "unit:pub_polygon_2": 330,
   "paper:ankr_gnosis": 1,
   "paper:infura_linea": 1,
   "paper:pub_arbitrum_4": 2,
   "unit:pub_base_3": 11,
-  "unit:pub_bsc_1": 49,
-  "paper:pub_ethereum_4": 54,
-  "unit:pub_arbitrum_6": 24,
-  "unit:op_public": 125,
-  "unit:hyperevm_pn1": 248,
-  "paper:drpc_celo": 7,
-  "unit:drpc_hyperevm": 300,
-  "paper:soneium_pub1": 47,
-  "unit:pub_arbitrum_7": 113,
-  "unit:pub_arbitrum_8": 116,
+  "unit:pub_bsc_1": 108,
+  "paper:pub_ethereum_4": 103,
+  "unit:pub_arbitrum_6": 25,
+  "unit:op_public": 132,
+  "unit:hyperevm_pn1": 490,
+  "paper:drpc_celo": 14,
+  "unit:drpc_hyperevm": 638,
+  "paper:soneium_pub1": 106,
+  "unit:pub_arbitrum_7": 216,
+  "unit:pub_arbitrum_8": 228,
   "paper:infura_celo": 1,
-  "paper:pub_gnosis_0": 16,
-  "unit:pub_bsc_2": 62,
-  "unit:pub_polygon_3": 212,
-  "unit:pub_arbitrum_9": 15,
+  "paper:pub_gnosis_0": 36,
+  "unit:pub_bsc_2": 142,
+  "unit:pub_polygon_3": 460,
+  "unit:pub_arbitrum_9": 20,
   "unit:drpc_optimism": 3,
   "unit:infura_optimism": 1,
-  "unit:arb_publicnode": 201,
-  "unit:pub_polygon_5": 94,
-  "paper:ankr_mantle": 2,
-  "paper:pub_mantle_3": 11,
-  "paper:drpc_soneium": 4,
-  "paper:pub_soneium_1": 11,
-  "unit:pub_bsc_3": 61,
-  "unit:avax_public": 46,
+  "unit:arb_publicnode": 382,
+  "unit:pub_polygon_5": 212,
+  "paper:ankr_mantle": 5,
+  "paper:pub_mantle_3": 33,
+  "paper:drpc_soneium": 11,
+  "paper:pub_soneium_1": 22,
+  "unit:pub_bsc_3": 138,
+  "unit:avax_public": 150,
   "paper:ankr_celo": 4,
   "unit:ankr_optimism": 1,
-  "unit:pub_optimism_0": 36,
-  "unit:pub_polygon_6": 19,
-  "unit:pub_polygon_7": 14,
-  "unit:pub_bsc_4": 91,
-  "paper:pub_celo_0": 77,
-  "paper:drpc_sonic": 5,
+  "unit:pub_optimism_0": 97,
+  "unit:pub_polygon_6": 59,
+  "unit:pub_polygon_7": 18,
+  "unit:pub_bsc_4": 202,
+  "paper:pub_celo_0": 78,
+  "paper:drpc_sonic": 12,
   "unit:pub_arbitrum_4": 10,
-  "paper:pub_soneium_2": 9,
-  "paper:pub_sonic_0": 9,
-  "unit:drpc_avalanche": 2,
-  "unit:pub_ethereum_5": 4,
-  "paper:pub_gnosis_1": 3,
-  "paper:pub_sonic_1": 13,
-  "unit:avax_official": 257,
+  "paper:pub_soneium_2": 19,
+  "paper:pub_sonic_0": 20,
+  "unit:drpc_avalanche": 3,
+  "unit:pub_ethereum_5": 10,
+  "paper:pub_gnosis_1": 6,
+  "paper:pub_sonic_1": 21,
+  "unit:avax_official": 393,
   "unit:infura_avalanche": 1,
-  "unit:pub_bsc_5": 59,
-  "unit:ankr_avalanche": 12,
-  "unit:pub_bsc_6": 53,
-  "unit:pub_avalanche_0": 34,
-  "paper:pub_base_5": 29,
-  "research:ink_pub0": 2,
+  "unit:pub_bsc_5": 130,
+  "unit:ankr_avalanche": 37,
+  "unit:pub_bsc_6": 114,
+  "unit:pub_avalanche_0": 36,
+  "paper:pub_base_5": 70,
+  "research:ink_pub0": 4,
   "paper:metis_pub0": 1,
-  "live:arb_publicnode": 804,
-  "live:polygon_public": 569,
-  "unit:pub_avalanche_2": 45,
-  "paper:pub_mantle_2": 22,
-  "live:chainstack_base": 1554,
-  "live:scroll_public": 490,
-  "live:eth_public": 644,
-  "live:op_public": 514,
-  "live:bsc_public": 1209,
-  "live:avax_public": 815,
-  "unit:pub_avalanche_3": 46,
-  "live:ink_pub1": 343,
+  "live:arb_publicnode": 1484,
+  "live:polygon_public": 1131,
+  "unit:pub_avalanche_2": 128,
+  "paper:pub_mantle_2": 59,
+  "live:chainstack_base": 2537,
+  "live:scroll_public": 1037,
+  "live:eth_public": 1222,
+  "live:op_public": 1114,
+  "live:bsc_public": 2620,
+  "live:avax_public": 1834,
+  "unit:pub_avalanche_3": 109,
+  "live:ink_pub1": 782,
   "live:drpc_base": 9,
-  "paper:pub_gnosis_3": 12,
+  "paper:pub_gnosis_3": 27,
   "unit:pub_optimism_1": 1,
-  "paper:pub_soneium_3": 10,
-  "paper:pub_arbitrum_2": 6,
-  "unit:pub_bsc_8": 62,
-  "paper:pub_sonic_2": 13,
+  "paper:pub_soneium_3": 19,
+  "paper:pub_arbitrum_2": 11,
+  "unit:pub_bsc_8": 132,
+  "paper:pub_sonic_2": 20,
   "unit:pub_avalanche_4": 32,
-  "live:base_public": 725,
-  "paper:pub_ethereum_6": 6,
-  "unit:pub_avalanche_6": 3,
-  "unit:pub_optimism_3": 1,
-  "live:drpc_scroll": 5,
-  "unit:pub_ethereum_7": 13,
-  "unit:pub_avalanche_7": 40,
-  "unit:pub_avalanche_8": 17,
-  "paper:pub_celo_2": 14,
-  "unit:pub_bsc_9": 59,
-  "live:drpc_ink": 40,
-  "paper:pub_gnosis_4": 15,
+  "live:base_public": 1432,
+  "paper:pub_ethereum_6": 8,
+  "unit:pub_avalanche_6": 4,
+  "unit:pub_optimism_3": 63,
+  "live:drpc_scroll": 40,
+  "unit:pub_ethereum_7": 31,
+  "unit:pub_avalanche_7": 149,
+  "unit:pub_avalanche_8": 31,
+  "paper:pub_celo_2": 28,
+  "unit:pub_bsc_9": 121,
+  "live:drpc_ink": 84,
+  "paper:pub_gnosis_4": 35,
   "paper:pub_soneium_4": 8,
-  "paper:pub_celo_3": 76,
-  "unit:pub_avalanche_9": 32,
-  "paper:pub_celo_4": 13,
-  "live:ink_pub0": 403,
+  "paper:pub_celo_3": 77,
+  "unit:pub_avalanche_9": 118,
+  "paper:pub_celo_4": 24,
+  "live:ink_pub0": 842,
   "research:pub_ink_1": 16,
   "paper:pub_base_4": 6,
-  "paper:pub_gnosis_5": 19,
+  "paper:pub_gnosis_5": 36,
   "live:drpc_ethereum": 36,
-  "paper:drpc_mantle": 8,
+  "paper:drpc_mantle": 34,
   "paper:pub_optimism_4": 4,
-  "live:drpc_bsc": 2,
-  "live:pub_bsc_1": 33,
-  "paper:pub_base_6": 1,
+  "live:drpc_bsc": 3,
+  "live:pub_bsc_1": 87,
+  "paper:pub_base_6": 7,
   "live:drpc_optimism": 4,
-  "research:pub_ink_2": 7,
-  "unit:pub_optimism_5": 4,
+  "research:pub_ink_2": 37,
+  "unit:pub_optimism_5": 6,
   "paper:infura_scroll": 1,
-  "paper:pub_bsc_4": 53,
-  "paper:pub_sonic_3": 11,
-  "paper:pub_optimism_6": 11,
-  "research:pub_ink_3": 8,
+  "paper:pub_bsc_4": 57,
+  "paper:pub_sonic_3": 18,
+  "paper:pub_optimism_6": 13,
+  "research:pub_ink_3": 39,
   "unit:pub_optimism_7": 2,
-  "paper:pub_ethereum_8": 93,
-  "live:drpc_avalanche": 86,
-  "paper:ankr_bsc": 44,
-  "paper:pub_sonic_4": 8,
+  "paper:pub_ethereum_8": 95,
+  "live:drpc_avalanche": 177,
+  "paper:ankr_bsc": 47,
+  "paper:pub_sonic_4": 13,
   "paper:ankr_scroll": 22,
   "paper:pub_scroll_0": 12,
-  "live:pub_ethereum_9": 9,
-  "paper:pub_optimism_8": 110,
+  "live:pub_ethereum_9": 12,
+  "paper:pub_optimism_8": 125,
   "live:pub_ethereum_0": 1,
   "unit:pub_optimism_9": 1,
-  "paper:pub_sonic_7": 10,
+  "paper:pub_sonic_7": 21,
   "paper:pub_scroll_2": 154,
-  "paper:pub_optimism_0": 77,
-  "live:base_flashblocks": 2246,
+  "paper:pub_optimism_0": 90,
+  "live:base_flashblocks": 4239,
   "paper:pub_scroll_3": 154,
   "paper:pub_sonic_8": 9,
   "paper:bsc_public": 7,
-  "paper:pub_optimism_3": 112,
-  "unit:pub_optimism_6": 4,
-  "unit:pub_optimism_8": 5,
-  "live:pub_bsc_3": 23,
-  "paper:pub_base_7": 32,
-  "live:pub_bsc_6": 26,
-  "paper:pub_base_8": 52,
-  "paper:pub_scroll_4": 10,
+  "paper:pub_optimism_3": 131,
+  "unit:pub_optimism_6": 18,
+  "unit:pub_optimism_8": 77,
+  "live:pub_bsc_3": 54,
+  "paper:pub_base_7": 60,
+  "live:pub_bsc_6": 65,
+  "paper:pub_base_8": 123,
+  "paper:pub_scroll_4": 12,
   "paper:pub_scroll_5": 127,
-  "live:pub_bsc_9": 25,
-  "paper:ankr_base": 197,
-  "paper:pub_polygon_2": 39,
+  "live:pub_bsc_9": 67,
+  "paper:ankr_base": 292,
+  "paper:pub_polygon_2": 101,
   "unit:pub_optimism_4": 7,
-  "paper:pub_base_2": 53,
-  "paper:pub_ink_5": 13,
-  "paper:plasma_pub0": 1,
-  "research:pub_ink_6": 2,
+  "paper:pub_base_2": 84,
+  "paper:pub_ink_5": 19,
+  "paper:plasma_pub0": 3,
+  "research:pub_ink_6": 6,
   "paper:pub_scroll_6": 5,
   "paper:ink_pub0": 3,
   "research:ink_pub1": 4,
-  "paper:pub_ink_3": 37,
-  "paper:op_public": 48,
-  "paper:zksync_pub0": 3,
-  "paper:pub_polygon_5": 38,
-  "paper:ink_pub1": 61,
+  "paper:pub_ink_3": 39,
+  "paper:op_public": 56,
+  "paper:zksync_pub0": 4,
+  "paper:pub_polygon_5": 48,
+  "paper:ink_pub1": 62,
   "research:drpc_ink": 1,
-  "paper:pub_ink_1": 6,
-  "paper:pub_avalanche_9": 36,
-  "paper:pub_scroll_7": 15,
-  "paper:pub_ethereum_2": 89,
-  "paper:pub_ink_2": 39,
+  "paper:pub_ink_1": 7,
+  "paper:pub_avalanche_9": 59,
+  "paper:pub_scroll_7": 25,
+  "paper:pub_ethereum_2": 165,
+  "paper:pub_ink_2": 41,
   "paper:drpc_zksync": 1,
-  "paper:pub_ethereum_3": 179,
-  "paper:pub_avalanche_3": 7,
+  "paper:pub_ethereum_3": 231,
+  "paper:pub_avalanche_3": 33,
   "paper:infura_zksync": 1,
   "paper:ankr_zksync": 1,
-  "paper:pub_ethereum_5": 22,
+  "paper:pub_ethereum_5": 29,
   "paper:pub_zksync_0": 2,
   "unit:pub_ethereum_6": 2,
-  "paper:pub_ethereum_7": 93,
+  "paper:pub_ethereum_7": 171,
   "live:pub_ethereum_8": 1,
-  "paper:pub_ethereum_9": 90,
+  "paper:pub_ethereum_9": 164,
   "paper:pub_ethereum_1": 5,
-  "live:pub_bsc_8": 23,
-  "paper:ankr_polygon": 91,
-  "live:pub_bsc_0": 37,
+  "live:pub_bsc_8": 59,
+  "paper:ankr_polygon": 142,
+  "live:pub_bsc_0": 83,
   "paper:ankr_fantom": 1,
   "paper:fantom_pub0": 1,
   "paper:ankr_linea": 5,
-  "paper:ankr_ethereum": 335,
-  "paper:pub_linea_0": 20,
+  "paper:ankr_ethereum": 342,
+  "paper:pub_linea_0": 34,
   "paper:scroll_public": 273,
-  "paper:ankr_optimism": 32,
+  "paper:ankr_optimism": 33,
   "paper:fantom_pub1": 1,
-  "paper:polygon_public": 9,
-  "paper:avax_public": 10,
-  "paper:pub_linea_1": 15,
-  "paper:pub_linea_2": 15,
+  "paper:polygon_public": 11,
+  "paper:avax_public": 15,
+  "paper:pub_linea_1": 29,
+  "paper:pub_linea_2": 31,
   "paper:drpc_scroll": 90,
-  "paper:pub_linea_4": 18,
+  "paper:pub_linea_4": 32,
   "paper:pub_linea_5": 15,
-  "live:pub_base_8": 132,
+  "live:pub_base_8": 218,
   "paper:pn_arbitrum-nova": 1,
   "live:pub_base_4": 6,
-  "paper:pub_linea_6": 20,
-  "live:drpc_polygon": 248,
+  "paper:pub_linea_6": 34,
+  "live:drpc_polygon": 532,
   "paper:pn_opbnb": 1,
   "paper:pn_fraxtal": 1,
   "paper:pn_taiko": 1,
-  "live:pub_base_5": 28,
-  "live:pub_base_7": 21,
-  "live:pub_ethereum_7": 13,
-  "live:pub_ethereum_2": 11,
+  "live:pub_base_5": 32,
+  "live:pub_base_7": 34,
+  "live:pub_ethereum_7": 15,
+  "live:pub_ethereum_2": 12,
   "live:pub_ethereum_5": 1,
-  "paper:pn_berachain": 5,
+  "paper:pn_berachain": 7,
   "live:pub_ethereum_6": 2,
   "paper:infura_unichain": 1,
-  "live:pub_base_2": 28,
+  "live:pub_base_2": 33,
   "paper:drpc_unichain": 1,
-  "live:pub_bsc_5": 24,
+  "live:pub_bsc_5": 60,
   "paper:pn_sei": 1,
-  "paper:ankr_avalanche": 11,
-  "paper:avax_official": 79,
-  "unit:pub_ethereum_4": 8,
-  "paper:pub_avalanche_2": 7,
-  "live:drpc_arbitrum": 213,
-  "live:pub_polygon_2": 8,
+  "paper:ankr_avalanche": 38,
+  "paper:avax_official": 108,
+  "unit:pub_ethereum_4": 33,
+  "paper:pub_avalanche_2": 45,
+  "live:drpc_arbitrum": 756,
+  "live:pub_polygon_2": 20,
   "paper:alchemy_base": 3,
   "paper:pn_hyperliquid": 1,
   "paper:pub_base_1": 6,
   "unit:alchemy": 1,
-  "research:drpc_cro": 10,
+  "research:drpc_cro": 24,
   "research:ankr_flr": 1,
-  "research:drpc_fantom": 4,
-  "research:pub_fuse_0": 24,
-  "research:drpc_flr": 9,
-  "research:pub_cro_0": 17,
-  "research:pub_hemi_0": 40,
-  "research:pub_fantom_0": 7,
-  "live:pub_polygon_3": 22,
-  "research:pub_kaia-mainnet_0": 32,
+  "research:drpc_fantom": 7,
+  "research:pub_fuse_0": 47,
+  "research:drpc_flr": 17,
+  "research:pub_cro_0": 42,
+  "research:pub_hemi_0": 74,
+  "research:pub_fantom_0": 11,
+  "live:pub_polygon_3": 63,
+  "research:pub_kaia-mainnet_0": 63,
   "paper:pn_chiliz": 1,
-  "research:pub_imx_0": 49,
-  "research:drpc_manta": 7,
-  "research:pub_morph_0": 13,
+  "research:pub_imx_0": 105,
+  "research:drpc_manta": 13,
+  "research:pub_morph_0": 24,
   "research:drpc_opbnb": 3,
-  "research:drpc_sei": 2,
-  "research:pn_opbnb": 56,
-  "paper:pub_polygon_1": 1,
-  "research:pub_fuse_1": 24,
-  "research:ankr_taiko": 1,
-  "research:pub_shape_0": 181,
-  "research:pn_story": 72,
-  "research:pub_zircuit-mainnet_0": 28,
-  "research:drpc_megaeth": 9,
-  "research:pub_xdc_0": 9,
-  "research:pub_flr_0": 16,
-  "research:robinhood_pub0": 70,
-  "paper:pub_arbitrum_3": 11,
-  "paper:chainstack_base": 132,
-  "paper:pub_arbitrum_8": 91,
-  "research:linea_pub0": 35,
+  "research:drpc_sei": 4,
+  "research:pn_opbnb": 129,
+  "paper:pub_polygon_1": 3,
+  "research:pub_fuse_1": 47,
+  "research:ankr_taiko": 2,
+  "research:pub_shape_0": 720,
+  "research:pn_story": 141,
+  "research:pub_zircuit-mainnet_0": 57,
+  "research:drpc_megaeth": 19,
+  "research:pub_xdc_0": 20,
+  "research:pub_flr_0": 29,
+  "research:robinhood_pub0": 129,
+  "paper:pub_arbitrum_3": 121,
+  "paper:chainstack_base": 444,
+  "paper:pub_arbitrum_8": 190,
+  "research:linea_pub0": 68,
   "research:pub_cro_1": 3,
-  "research:pub_sei_0": 4,
-  "research:pub_imx_1": 22,
-  "research:pub_manta_0": 11,
-  "paper:pn_story": 1,
-  "research:pub_hemi_1": 33,
-  "research:pub_kaia-mainnet_1": 30,
-  "research:pub_fantom_1": 7,
-  "research:pub_base_7": 9,
-  "research:pub_megaeth_0": 15,
-  "research:pub_polygon_3": 20,
-  "live:pub_bsc_2": 19,
-  "paper:pub_optimism_1": 3,
-  "research:pub_morph_1": 12,
-  "research:pub_shape_1": 185,
-  "research:pub_bsc_8": 3,
-  "research:pub_optimism_6": 4,
-  "research:drpc_taiko": 38,
-  "research:pub_fuse_2": 24,
-  "research:pub_xdc_1": 9,
-  "research:pub_flr_1": 15,
-  "research:arb_publicnode": 6,
-  "research:pub_zircuit-mainnet_1": 28,
-  "research:pub_cro_2": 13,
+  "research:pub_sei_0": 6,
+  "research:pub_imx_1": 39,
+  "research:pub_manta_0": 22,
+  "paper:pn_story": 3,
+  "research:pub_hemi_1": 67,
+  "research:pub_kaia-mainnet_1": 62,
+  "research:pub_fantom_1": 12,
+  "research:pub_base_7": 22,
+  "research:pub_megaeth_0": 30,
+  "research:pub_polygon_3": 49,
+  "live:pub_bsc_2": 52,
+  "paper:pub_optimism_1": 4,
+  "research:pub_morph_1": 24,
+  "research:pub_shape_1": 737,
+  "research:pub_bsc_8": 11,
+  "research:pub_optimism_6": 16,
+  "research:drpc_taiko": 70,
+  "research:pub_fuse_2": 47,
+  "research:pub_xdc_1": 20,
+  "research:pub_flr_1": 30,
+  "research:arb_publicnode": 11,
+  "research:pub_zircuit-mainnet_1": 57,
+  "research:pub_cro_2": 26,
   "paper:pn_pulsechain": 1,
-  "research:pub_fantom_2": 7,
-  "research:pub_manta_1": 11,
+  "research:pub_fantom_2": 12,
+  "research:pub_manta_1": 22,
   "research:pub_optimism_4": 2,
-  "research:pub_sei_1": 4,
-  "research:pn_taiko": 37,
-  "research:pub_linea_1": 5,
-  "research:pub_megaeth_1": 15,
+  "research:pub_sei_1": 5,
+  "research:pn_taiko": 69,
+  "research:pub_linea_1": 10,
+  "research:pub_megaeth_1": 30,
   "research:pub_arbitrum_4": 1,
   "research:pub_arbitrum_6": 2,
-  "research:pub_morph_2": 12,
-  "research:pub_linea_2": 5,
-  "research:pub_kaia-mainnet_2": 12,
-  "research:pub_bsc_9": 5,
-  "research:pub_arbitrum_1": 12,
+  "research:pub_morph_2": 24,
+  "research:pub_linea_2": 8,
+  "research:pub_kaia-mainnet_2": 21,
+  "research:pub_bsc_9": 17,
+  "research:pub_arbitrum_1": 29,
   "research:pub_polygon_0": 3,
-  "live:arb_public": 39,
+  "live:arb_public": 148,
   "live:pub_arbitrum_6": 1,
-  "live:pub_arbitrum_7": 8,
-  "research:pub_linea_5": 5,
-  "research:pub_flr_2": 16,
-  "research:pub_base_5": 5,
-  "research:pub_xdc_2": 9,
+  "live:pub_arbitrum_7": 16,
+  "research:pub_linea_5": 6,
+  "research:pub_flr_2": 32,
+  "research:pub_base_5": 17,
+  "research:pub_xdc_2": 20,
   "research:pub_base_4": 1,
-  "research:pub_zircuit-mainnet_2": 24,
+  "research:pub_zircuit-mainnet_2": 31,
   "research:pub_cro_3": 3,
-  "research:pub_sei_2": 4,
+  "research:pub_sei_2": 6,
   "research:pub_cro_4": 2,
   "paper:pub_optimism_7": 3,
-  "paper:pub_bsc_9": 7,
-  "research:pub_fantom_3": 7,
+  "paper:pub_bsc_9": 11,
+  "research:pub_fantom_3": 12,
   "research:pub_cro_5": 5,
-  "research:pub_sei_3": 4,
+  "research:pub_sei_3": 5,
   "research:pub_cro_6": 9,
   "paper:pub_optimism_5": 4,
-  "research:pub_ethereum_9": 20,
-  "research:pub_flr_3": 19,
-  "research:pub_megaeth_2": 15,
-  "research:pub_fantom_4": 6,
-  "research:pub_manta_2": 11,
-  "research:pub_cro_7": 18,
-  "research:pub_bsc_6": 8,
-  "research:pub_morph_3": 12,
-  "research:pub_arbitrum_7": 17,
-  "research:pub_ethereum_2": 17,
+  "research:pub_ethereum_9": 39,
+  "research:pub_flr_3": 32,
+  "research:pub_megaeth_2": 30,
+  "research:pub_fantom_4": 12,
+  "research:pub_manta_2": 22,
+  "research:pub_cro_7": 35,
+  "research:pub_bsc_6": 17,
+  "research:pub_morph_3": 23,
+  "research:pub_arbitrum_7": 27,
+  "research:pub_ethereum_2": 29,
   "paper:pub_arbitrum_6": 4,
-  "paper:pub_avalanche_0": 8,
-  "paper:pub_bsc_8": 8,
-  "research:pub_sei_4": 4,
+  "paper:pub_avalanche_0": 9,
+  "paper:pub_bsc_8": 14,
+  "research:pub_sei_4": 5,
   "research:pub_polygon_5": 5,
-  "research:pub_megaeth_3": 14,
-  "research:pub_xdc_3": 9,
-  "research:op_public": 28,
-  "paper:hyperevm_pn1": 2,
-  "research:pub_bsc_0": 6,
-  "research:pub_fantom_5": 6,
-  "paper:pub_bsc_1": 4,
-  "research:pub_manta_3": 11,
-  "paper:pub_bsc_2": 8,
-  "paper:pub_ink_6": 6,
-  "paper:pub_bsc_3": 7,
-  "paper:pub_bsc_6": 9,
-  "research:pub_xdc_4": 9,
-  "live:pub_polygon_0": 2,
-  "live:pub_polygon_5": 12,
-  "research:pub_sei_5": 4,
-  "paper:pub_avalanche_7": 18,
-  "paper:pub_bsc_5": 6,
-  "research:pub_base_8": 11,
-  "paper:pub_arbitrum_7": 75,
-  "research:pub_morph_4": 12,
-  "paper:pub_polygon_6": 4,
+  "research:pub_megaeth_3": 30,
+  "research:pub_xdc_3": 20,
+  "research:op_public": 36,
+  "paper:hyperevm_pn1": 4,
+  "research:pub_bsc_0": 14,
+  "research:pub_fantom_5": 12,
+  "paper:pub_bsc_1": 6,
+  "research:pub_manta_3": 22,
+  "paper:pub_bsc_2": 13,
+  "paper:pub_ink_6": 8,
+  "paper:pub_bsc_3": 11,
+  "paper:pub_bsc_6": 20,
+  "research:pub_xdc_4": 20,
+  "live:pub_polygon_0": 14,
+  "live:pub_polygon_5": 27,
+  "research:pub_sei_5": 5,
+  "paper:pub_avalanche_7": 37,
+  "paper:pub_bsc_5": 10,
+  "research:pub_base_8": 54,
+  "paper:pub_arbitrum_7": 186,
+  "research:pub_morph_4": 23,
+  "paper:pub_polygon_6": 9,
   "paper:drpc_arbitrum": 7,
-  "paper:pub_avalanche_8": 5,
-  "research:fantom_pub1": 36,
-  "research:pub_xdc_5": 9,
-  "paper:pub_polygon_0": 4,
-  "research:pub_optimism_0": 6,
-  "research:pub_morph_5": 12,
-  "paper:pub_arbitrum_1": 89,
-  "research:ankr_polygon": 11,
-  "paper:ankr_arbitrum": 8,
+  "paper:pub_avalanche_8": 7,
+  "research:fantom_pub1": 69,
+  "research:pub_xdc_5": 20,
+  "paper:pub_polygon_0": 7,
+  "research:pub_optimism_0": 34,
+  "research:pub_morph_5": 23,
+  "paper:pub_arbitrum_1": 197,
+  "research:ankr_polygon": 24,
+  "paper:ankr_arbitrum": 26,
   "research:pub_arbitrum_9": 4,
-  "paper:base_public": 3,
-  "research:drpc_linea": 1,
-  "research:ankr_base": 41,
-  "research:drpc_berachain": 8,
-  "research:pub_xdc_6": 8,
-  "research:pub_bsc_2": 7,
-  "research:drpc_polygon": 7,
-  "research:pub_ethereum_7": 20,
-  "research:pub_berachain_0": 11,
-  "research:pub_arbitrum_2": 15,
+  "paper:base_public": 9,
+  "research:drpc_linea": 2,
+  "research:ankr_base": 178,
+  "research:drpc_berachain": 16,
+  "research:pub_xdc_6": 19,
+  "research:pub_bsc_2": 10,
+  "research:drpc_polygon": 19,
+  "research:pub_ethereum_7": 32,
+  "research:pub_berachain_0": 27,
+  "research:pub_arbitrum_2": 28,
   "research:ankr_optimism": 5,
   "paper:drpc_rsk": 1,
-  "research:pub_bsc_5": 7,
-  "paper:pub_flr_0": 8,
-  "paper:pub_kaia-mainnet_0": 12,
-  "research:pub_manta_4": 11,
-  "paper:pub_berachain_2": 7,
-  "paper:pub_flr_1": 8,
-  "research:pub_linea_0": 1,
-  "paper:pub_flr_2": 7,
-  "paper:pub_berachain_3": 8,
-  "live:pub_base_0": 22,
-  "paper:pub_cro_6": 16,
+  "research:pub_bsc_5": 16,
+  "paper:pub_flr_0": 15,
+  "paper:pub_kaia-mainnet_0": 23,
+  "research:pub_manta_4": 21,
+  "paper:pub_berachain_2": 11,
+  "paper:pub_flr_1": 14,
+  "research:pub_linea_0": 5,
+  "paper:pub_flr_2": 11,
+  "paper:pub_berachain_3": 15,
+  "live:pub_base_0": 33,
+  "paper:pub_cro_6": 19,
   "paper:pub_kaia-mainnet_2": 4,
-  "paper:pub_kaia-mainnet_1": 10,
-  "paper:pub_cro_0": 35,
+  "paper:pub_kaia-mainnet_1": 20,
+  "paper:pub_cro_0": 68,
   "paper:pub_berachain_4": 7,
   "paper:pub_cro_1": 5,
-  "paper:pub_berachain_5": 5,
-  "paper:pub_cro_2": 40,
-  "research:pub_berachain_3": 9,
-  "paper:pub_cro_5": 3,
-  "research:pn_berachain": 6,
-  "paper:pub_cro_7": 34,
-  "paper:pub_berachain_0": 7,
+  "paper:pub_berachain_5": 10,
+  "paper:pub_cro_2": 84,
+  "research:pub_berachain_3": 26,
+  "paper:pub_cro_5": 9,
+  "research:pn_berachain": 18,
+  "paper:pub_cro_7": 75,
+  "paper:pub_berachain_0": 15,
   "paper:pub_avalanche_4": 6,
-  "paper:pub_flr_3": 4,
-  "research:avax_official": 17,
-  "research:pub_manta_5": 11,
-  "research:pn_sei": 2,
-  "paper:drpc_cro": 22,
-  "research:pub_avalanche_7": 1,
-  "research:pub_avalanche_2": 8,
-  "paper:pub_bsc_0": 4,
-  "paper:pub_cro_4": 1,
-  "paper:pub_cro_3": 1,
-  "research:eth_public": 32,
-  "unit:pub_ethereum_9": 19,
-  "research:pub_base_6": 17,
-  "live:alchemy_base": 1,
+  "paper:pub_flr_3": 11,
+  "research:avax_official": 39,
+  "research:pub_manta_5": 21,
+  "research:pn_sei": 3,
+  "paper:drpc_cro": 42,
+  "research:pub_avalanche_7": 6,
+  "research:pub_avalanche_2": 20,
+  "paper:pub_bsc_0": 7,
+  "paper:pub_cro_4": 5,
+  "paper:pub_cro_3": 3,
+  "research:eth_public": 42,
+  "unit:pub_ethereum_9": 33,
+  "research:pub_base_6": 51,
+  "live:alchemy_base": 2,
   "paper:drpc_abstract": 4,
   "paper:pub_abstract_0": 3,
   "live:alchemy": 1,
   "paper:pub_abstract_1": 7,
   "research:pub_avalanche_8": 5,
   "paper:pub_abstract_2": 6,
-  "paper:drpc_hyperevm": 2,
-  "research:pub_arbitrum_3": 2,
+  "paper:drpc_hyperevm": 4,
+  "research:pub_arbitrum_3": 9,
   "research:pub_ethereum_1": 7,
-  "live:pub_polygon_1": 1,
-  "research:pub_optimism_3": 6,
-  "research:pub_bsc_1": 10,
-  "research:pub_optimism_8": 5,
+  "live:pub_polygon_1": 2,
+  "research:pub_optimism_3": 26,
+  "research:pub_bsc_1": 16,
+  "research:pub_optimism_8": 18,
   "live:pub_optimism_8": 1,
   "live:pub_optimism_3": 1,
-  "research:pub_avalanche_9": 1,
+  "research:pub_avalanche_9": 14,
   "research:pub_optimism_7": 2,
-  "unit:eth_public": 41,
-  "research:pub_avalanche_4": 12,
+  "unit:eth_public": 97,
+  "research:pub_avalanche_4": 13,
   "paper:pub_optimism_9": 2,
   "research:pub_optimism_9": 1,
-  "research:pub_arbitrum_8": 3,
-  "research:pub_ethereum_4": 6,
-  "live:pub_base_3": 1,
-  "live:pub_polygon_7": 3,
+  "research:pub_arbitrum_8": 14,
+  "research:pub_ethereum_4": 8,
+  "live:pub_base_3": 2,
+  "live:pub_polygon_7": 13,
   "research:pub_optimism_5": 5,
-  "research:pub_gnosis_0": 4,
-  "research:pub_gnosis_3": 8,
+  "research:pub_gnosis_0": 8,
+  "research:pub_gnosis_3": 18,
   "paper:pub_hemi_1": 17,
   "paper:pub_hemi_0": 10,
-  "research:pub_avalanche_3": 6,
-  "research:pub_gnosis_4": 5,
-  "research:gnosis_public": 25,
-  "research:pub_base_0": 3,
-  "research:pub_scroll_2": 7,
-  "research:pub_scroll_7": 6,
-  "research:pub_scroll_4": 18,
-  "research:drpc_gnosis": 4,
-  "research:pub_sonic_3": 4,
-  "research:pub_scroll_3": 9,
-  "research:pub_celo_4": 1,
-  "paper:arb_public": 5,
-  "research:pub_scroll_5": 2,
-  "research:drpc_mode": 7,
+  "research:pub_avalanche_3": 34,
+  "research:pub_gnosis_4": 9,
+  "research:gnosis_public": 78,
+  "research:pub_base_0": 9,
+  "research:pub_scroll_2": 10,
+  "research:pub_scroll_7": 24,
+  "research:pub_scroll_4": 38,
+  "research:drpc_gnosis": 7,
+  "research:pub_sonic_3": 9,
+  "research:pub_scroll_3": 10,
+  "research:pub_celo_4": 4,
+  "paper:arb_public": 20,
+  "research:pub_scroll_5": 37,
+  "research:drpc_mode": 10,
   "research:pub_sonic_8": 4,
-  "research:drpc_celo": 2,
-  "research:scroll_public": 5,
-  "research:pub_sonic_0": 6,
-  "research:pub_sonic_4": 7,
-  "research:pub_mode_0": 3,
+  "research:drpc_celo": 5,
+  "research:scroll_public": 8,
+  "research:pub_sonic_0": 7,
+  "research:pub_sonic_4": 14,
+  "research:pub_mode_0": 14,
   "research:pub_mantle_1": 3,
-  "research:pub_unichain_0": 9,
-  "research:mantle_pub0": 19,
-  "research:soneium_pub1": 21,
-  "research:soneium_pub0": 17,
-  "research:drpc_mantle": 5,
-  "research:pub_unichain_1": 9,
-  "research:pub_mode_1": 29,
-  "research:drpc_sonic": 4,
-  "research:pub_unichain_2": 4,
-  "research:pub_berachain_5": 10,
-  "research:pub_unichain_3": 9,
-  "research:pub_berachain_4": 7,
-  "research:drpc_hyperevm": 90,
-  "research:pub_ink_5": 32,
+  "research:pub_unichain_0": 20,
+  "research:mantle_pub0": 31,
+  "research:soneium_pub1": 57,
+  "research:soneium_pub0": 55,
+  "research:drpc_mantle": 13,
+  "research:pub_unichain_1": 20,
+  "research:pub_mode_1": 60,
+  "research:drpc_sonic": 5,
+  "research:pub_unichain_2": 5,
+  "research:pub_berachain_5": 30,
+  "research:pub_unichain_3": 20,
+  "research:pub_berachain_4": 10,
+  "research:drpc_hyperevm": 167,
+  "research:pub_ink_5": 59,
   "live:pub_base_1": 1,
-  "research:pub_mode_2": 21,
-  "research:pub_bsc_3": 5,
-  "research:pub_unichain_4": 6,
-  "research:plasma_pub0": 48,
-  "research:drpc_katana": 6,
-  "research:pub_soneium_2": 3,
-  "research:pub_mode_3": 9,
-  "research:hyperevm_pub0": 5,
-  "research:pub_katana_0": 10,
-  "research:mantle_pub1": 17,
-  "research:hyperevm_pn1": 64,
-  "research:pub_unichain_5": 4,
-  "research:pub_unichain_6": 9,
-  "research:pub_katana_1": 9,
-  "research:pub_unichain_7": 7,
-  "research:pub_berachain_2": 10,
-  "research:pub_katana_2": 9,
-  "research:pub_mantle_2": 8,
-  "research:pub_katana_3": 9,
+  "research:pub_mode_2": 60,
+  "research:pub_bsc_3": 13,
+  "research:pub_unichain_4": 19,
+  "research:plasma_pub0": 142,
+  "research:drpc_katana": 18,
+  "research:pub_soneium_2": 8,
+  "research:pub_mode_3": 12,
+  "research:hyperevm_pub0": 6,
+  "research:pub_katana_0": 30,
+  "research:mantle_pub1": 44,
+  "research:hyperevm_pn1": 220,
+  "research:pub_unichain_5": 6,
+  "research:pub_unichain_6": 20,
+  "research:pub_katana_1": 30,
+  "research:pub_unichain_7": 20,
+  "research:pub_berachain_2": 30,
+  "research:pub_katana_2": 30,
+  "research:pub_mantle_2": 22,
+  "research:pub_katana_3": 29,
   "research:ankr_monad": 1,
   "unit:pub_ethereum_8": 4,
-  "research:pub_katana_4": 6,
+  "research:pub_katana_4": 8,
   "paper:pub_bob_0": 2,
-  "research:drpc_fraxtal": 42,
-  "research:drpc_monad": 3,
-  "research:pub_monad_0": 5,
-  "research:drpc_soneium": 3,
+  "research:drpc_fraxtal": 71,
+  "research:drpc_monad": 8,
+  "research:pub_monad_0": 15,
+  "research:drpc_soneium": 6,
   "paper:pub_bob_1": 3,
-  "research:pn_fraxtal": 41,
+  "research:pn_fraxtal": 70,
   "paper:pub_bob_2": 1,
   "paper:pub_bob_3": 8,
-  "research:pub_sonic_7": 5,
-  "paper:drpc_berachain": 2,
-  "research:pub_zksync_1": 4,
-  "paper:drpc_flr": 2,
-  "research:pub_zksync_2": 4,
-  "research:drpc_unichain": 4,
-  "research:pub_abstract_0": 16,
-  "live:pub_base_6": 9,
-  "research:pub_abstract_2": 28,
-  "research:pub_zksync_4": 3,
-  "research:drpc_abstract": 17,
-  "research:pub_zksync_5": 4,
-  "research:pub_abstract_1": 28,
-  "research:pub_monad_1": 5,
-  "research:ankr_arbitrum-nova": 1,
-  "research:drpc_apechain": 17,
-  "research:pub_zksync_6": 4,
-  "research:drpc_arbitrum-nova": 40,
-  "research:zksync_pub0": 18,
-  "research:pub_apechain_0": 28,
-  "research:pub_monad_2": 5,
-  "research:pn_arbitrum-nova": 40,
+  "research:pub_sonic_7": 6,
+  "paper:drpc_berachain": 5,
+  "research:pub_zksync_1": 7,
+  "paper:drpc_flr": 5,
+  "research:pub_zksync_2": 7,
+  "research:drpc_unichain": 12,
+  "research:pub_abstract_0": 19,
+  "live:pub_base_6": 20,
+  "research:pub_abstract_2": 53,
+  "research:pub_zksync_4": 4,
+  "research:drpc_abstract": 32,
+  "research:pub_zksync_5": 6,
+  "research:pub_abstract_1": 53,
+  "research:pub_monad_1": 15,
+  "research:ankr_arbitrum-nova": 2,
+  "research:drpc_apechain": 33,
+  "research:pub_zksync_6": 6,
+  "research:drpc_arbitrum-nova": 66,
+  "research:zksync_pub0": 37,
+  "research:pub_apechain_0": 54,
+  "research:pub_monad_2": 14,
+  "research:pn_arbitrum-nova": 65,
   "research:pub_ethereum_6": 1,
-  "research:pub_ethereum_5": 2,
-  "research:pub_apechain_1": 27,
-  "research:pub_monad_3": 5,
-  "research:pub_monad_4": 5,
-  "research:pub_zksync_0": 2,
-  "paper:pub_arbitrum_9": 2,
-  "research:pub_polygon_2": 4,
-  "research:pub_sonic_2": 2,
-  "research:pub_monad_5": 5,
-  "research:ankr_ethereum": 2,
-  "research:pub_polygon_6": 2,
-  "research:sonic_pub1": 10,
+  "research:pub_ethereum_5": 6,
+  "research:pub_apechain_1": 54,
+  "research:pub_monad_3": 14,
+  "research:pub_monad_4": 14,
+  "research:pub_zksync_0": 5,
+  "paper:pub_arbitrum_9": 10,
+  "research:pub_polygon_2": 15,
+  "research:pub_sonic_2": 7,
+  "research:pub_monad_5": 14,
+  "research:ankr_ethereum": 3,
+  "research:pub_polygon_6": 6,
+  "research:sonic_pub1": 40,
   "research:drpc_ethereum": 5,
-  "research:pub_soneium_3": 2,
-  "research:pub_mantle_3": 6,
-  "paper:pub_polygon_3": 41,
-  "research:pub_monad_6": 5,
-  "research:sonic_pub0": 6,
+  "research:pub_soneium_3": 8,
+  "research:pub_mantle_3": 20,
+  "paper:pub_polygon_3": 92,
+  "research:pub_monad_6": 14,
+  "research:sonic_pub0": 36,
   "research:ankr_mantle": 1,
-  "research:pub_monad_7": 4,
-  "research:pub_monad_8": 4,
-  "research:drpc_zksync": 2,
-  "research:pub_monad_9": 4,
-  "research:pub_bob_2": 27,
-  "research:pub_sonic_1": 2,
-  "research:pub_bob_0": 27,
-  "live:pub_arbitrum_8": 3,
-  "research:pub_bob_1": 4,
+  "research:pub_monad_7": 14,
+  "research:pub_monad_8": 14,
+  "research:drpc_zksync": 4,
+  "research:pub_monad_9": 14,
+  "research:pub_bob_2": 46,
+  "research:pub_sonic_1": 6,
+  "research:pub_bob_0": 51,
+  "live:pub_arbitrum_8": 12,
+  "research:pub_bob_1": 5,
   "research:drpc_scroll": 2,
-  "research:pub_gnosis_5": 1,
+  "research:pub_gnosis_5": 8,
   "research:pub_base_3": 1,
-  "research:pub_base_1": 1,
-  "research:pub_soneium_1": 1,
-  "research:pub_polygon_7": 1,
-  "paper:drpc_polygon": 17,
-  "paper:pub_rsk_0": 1,
-  "research:pub_base_2": 6,
-  "research:pub_bob_3": 20,
-  "research:celo_pub0": 1,
+  "research:pub_base_1": 2,
+  "research:pub_soneium_1": 6,
+  "research:pub_polygon_7": 2,
+  "paper:drpc_polygon": 39,
+  "paper:pub_rsk_0": 2,
+  "research:pub_base_2": 17,
+  "research:pub_bob_3": 44,
+  "research:celo_pub0": 27,
   "research:metis_pub1": 1,
   "research:drpc_metis": 1,
   "research:pub_sgb_0": 2,
   "research:pub_sgb_1": 1,
   "live:pub_ethereum_3": 1,
-  "paper:pub_polygon_7": 2,
-  "live:pub_polygon_6": 1,
+  "paper:pub_polygon_7": 6,
+  "live:pub_polygon_6": 11,
   "live:pub_ethereum_4": 9,
-  "live:drpc_linea": 4,
-  "live:pub_arbitrum_1": 1,
-  "research:pub_linea_4": 2,
-  "live:drpc_berachain": 4,
-  "research:ankr_arbitrum": 1,
+  "live:drpc_linea": 8,
+  "live:pub_arbitrum_1": 5,
+  "research:pub_linea_4": 7,
+  "live:drpc_berachain": 8,
+  "research:ankr_arbitrum": 5,
   "live:pub_arbitrum_2": 1,
-  "live:drpc_flr": 4,
+  "live:drpc_flr": 8,
   "paper:pub_rsk_1": 1,
-  "live:pub_kaia-mainnet_1": 4
+  "live:pub_kaia-mainnet_1": 6,
+  "paper:pub_metis_0": 1,
+  "live:pub_arbitrum_3": 2,
+  "research:linea_pub1": 35,
+  "research:pub_polygon_1": 2,
+  "research:celo_pub1": 30,
+  "research:arb_public": 3,
+  "research:pub_linea_6": 5,
+  "research:pub_gnosis_1": 2,
+  "research:pub_celo_2": 4,
+  "paper:drpc_optimism": 1,
+  "research:polygon_public": 1,
+  "paper:pub_rsk_2": 1,
+  "paper:pub_avalanche_6": 1,
+  "paper:drpc_avalanche": 20,
+  "research:pub_ethereum_3": 6,
+  "paper:pub_zksync_5": 1,
+  "paper:pub_zksync_6": 1,
+  "research:pub_edu-chain_0": 69,
+  "research:base_public": 3,
+  "research:drpc_arbitrum": 1,
+  "research:pub_bsc_4": 1,
+  "live:pub_kaia-mainnet_0": 2
  },
  "keyed_probe": {
   "added": 32,
@@ -13392,15 +13612,24 @@
   }
  },
  "denied": {
-  "paper": 2
+  "paper": 5,
+  "research": 3
  },
  "denied_by": {
   "paper:corn": 1,
-  "paper:base": 1
+  "paper:base": 1,
+  "paper:lisk": 1,
+  "paper:swellchain": 1,
+  "research:hyperevm": 3,
+  "paper:hyperevm": 1
  },
  "denied_by_method": {
   "paper:corn:eth_blockNumber": 1,
-  "paper:base:eth_getLogs": 1
+  "paper:base:eth_getLogs": 1,
+  "paper:lisk:eth_blockNumber": 1,
+  "paper:swellchain:eth_blockNumber": 1,
+  "research:hyperevm:eth_getLogs": 3,
+  "paper:hyperevm:eth_getLogs": 1
  },
  "denied_last": {
   "paper:corn": {
@@ -13417,279 +13646,319 @@
     "pub_base_1"
    ],
    "waits": 50
+  },
+  "paper:lisk": {
+   "method": "eth_blockNumber",
+   "at": 170.7,
+   "tried": [],
+   "waits": 0
+  },
+  "paper:swellchain": {
+   "method": "eth_blockNumber",
+   "at": 171.1,
+   "tried": [],
+   "waits": 0
+  },
+  "research:hyperevm": {
+   "method": "eth_getLogs",
+   "at": 279.2,
+   "tried": [],
+   "waits": 50
+  },
+  "paper:hyperevm": {
+   "method": "eth_getLogs",
+   "at": 304.9,
+   "tried": [],
+   "waits": 50
   }
  },
  "pick_miss_by": {
-  "unit:hyperevm": 445,
-  "unit:mantle": 2,
-  "paper:mantle": 1,
-  "unit:polygon": 327,
-  "paper:bsc": 114,
-  "paper:polygon": 136,
-  "paper:base": 1551,
+  "unit:hyperevm": 1025,
+  "unit:mantle": 6,
+  "paper:mantle": 5,
+  "unit:polygon": 732,
+  "paper:bsc": 116,
+  "paper:polygon": 228,
+  "paper:base": 2082,
   "research:ink": 53,
-  "live:base": 4100,
-  "paper:ethereum": 2117,
+  "live:base": 6406,
+  "paper:ethereum": 2118,
   "paper:optimism": 54,
   "paper:ink": 4,
-  "unit:base": 2294,
+  "unit:base": 4300,
   "paper:scroll": 19,
-  "paper:avalanche": 2,
-  "research:base": 567,
-  "research:polygon": 37,
-  "research:story": 15,
+  "paper:avalanche": 18,
+  "research:base": 965,
+  "research:polygon": 55,
+  "research:story": 26,
   "research:optimism": 10,
-  "live:polygon": 19,
+  "live:polygon": 109,
   "research:berachain": 1,
   "unit:bsc": 6,
   "paper:linea": 4,
-  "research:robinhood": 30,
-  "paper:hyperevm": 10,
+  "research:robinhood": 51,
+  "paper:hyperevm": 76,
   "paper:abstract": 3,
-  "research:opbnb": 8,
-  "research:imx": 4,
+  "research:opbnb": 27,
+  "research:imx": 7,
   "paper:corn": 1,
   "paper:hemi": 6,
-  "research:hyperevm": 889,
+  "research:hyperevm": 3367,
   "paper:bob": 8,
   "paper:celo": 1,
   "research:ethereum": 7,
   "research:mantle": 1,
-  "paper:kaia-mainnet": 6,
+  "paper:kaia-mainnet": 8,
   "research:mode": 10,
   "research:sgb": 1,
-  "research:shape": 173,
+  "research:shape": 734,
   "paper:sonic": 1,
-  "research:kaia-mainnet": 1
+  "research:kaia-mainnet": 2,
+  "paper:lisk": 1,
+  "paper:swellchain": 1,
+  "paper:story": 1,
+  "unit:ethereum": 1,
+  "unit:arbitrum": 4,
+  "research:plasma": 1,
+  "unit:avalanche": 6,
+  "paper:arbitrum": 13,
+  "paper:flr": 3,
+  "paper:cro": 5,
+  "paper:plasma": 1,
+  "research:edu-chain": 155
  },
  "rps_wait_by": {
-  "unit:hyperevm": 128,
+  "unit:hyperevm": 274,
   "paper:bsc": 85,
-  "paper:polygon": 115,
-  "paper:base": 1445,
+  "paper:polygon": 202,
+  "paper:base": 1890,
   "research:ink": 50,
   "paper:ethereum": 1858,
   "paper:optimism": 49,
   "paper:ink": 4,
-  "live:base": 966,
-  "unit:polygon": 111,
-  "unit:base": 640,
-  "research:base": 508,
-  "research:polygon": 36,
-  "research:story": 15,
+  "live:base": 1516,
+  "unit:polygon": 259,
+  "unit:base": 1111,
+  "research:base": 892,
+  "research:polygon": 54,
+  "research:story": 26,
   "research:optimism": 10,
-  "live:polygon": 14,
+  "live:polygon": 64,
   "unit:bsc": 2,
-  "research:robinhood": 30,
-  "paper:hyperevm": 10,
-  "research:opbnb": 8,
-  "research:imx": 4,
+  "research:robinhood": 51,
+  "paper:hyperevm": 68,
+  "research:opbnb": 27,
+  "research:imx": 7,
   "paper:linea": 2,
   "paper:hemi": 1,
-  "research:hyperevm": 870,
+  "research:hyperevm": 3310,
   "paper:bob": 1,
   "research:ethereum": 5,
   "research:mode": 3,
-  "research:shape": 163,
+  "research:shape": 699,
   "research:kaia-mainnet": 1,
-  "paper:kaia-mainnet": 2
+  "paper:kaia-mainnet": 2,
+  "research:plasma": 1,
+  "paper:arbitrum": 8,
+  "paper:avalanche": 10,
+  "research:edu-chain": 145
  },
- "cache_hits": 2869,
- "log_splits": 356,
+ "cache_hits": 6989,
+ "log_splits": 429,
  "empty_logs_caught": 1,
- "refusal_skips": 3218,
- "cache_entries": 1271,
+ "refusal_skips": 3866,
+ "cache_entries": 1960,
  "callers": {
-  "u_liq_missed:paper:ethereum": 14,
+  "u_liq_missed:paper:ethereum": 36,
   "unknown:paper:sonic": 1,
-  "runner_heads:paper:base": 84,
-  "runner_heads:paper:polygon": 569,
+  "runner_heads:paper:base": 188,
+  "runner_heads:paper:polygon": 1315,
   "unknown:paper:celo": 1,
-  "runner_heads:paper:mantle": 84,
-  "fb_liq_midnight_base:paper:base": 164,
-  "fb_redeem_base_6b29:paper:base": 1028,
-  "fb_liq_moonwell_base:paper:base": 735,
-  "fb_liq_moonwell_split_base:paper:base": 699,
-  "runner_heads:paper:ethereum": 83,
-  "fb_liq_aave_mantle_agni:paper:mantle": 301,
-  "fb_liq_aavefork_mantle_d9a4:paper:mantle": 194,
-  "fb_liq_aave_mantle:paper:mantle": 331,
+  "runner_heads:paper:mantle": 188,
+  "fb_liq_midnight_base:paper:base": 370,
+  "fb_redeem_base_6b29:paper:base": 2425,
+  "fb_liq_moonwell_base:paper:base": 1702,
+  "fb_liq_moonwell_split_base:paper:base": 1525,
+  "runner_heads:paper:ethereum": 188,
+  "fb_liq_aave_mantle_agni:paper:mantle": 650,
+  "fb_liq_aavefork_mantle_d9a4:paper:mantle": 412,
+  "fb_liq_aave_mantle:paper:mantle": 762,
   "unknown:paper:base": 73,
   "unknown:paper:arbitrum": 5,
-  "runner_heads:paper:bsc": 83,
-  "fb_keeper_vlcvx_kick_eth:paper:ethereum": 52,
-  "runner_heads:paper:arbitrum": 83,
-  "fb_liq_aavefork_bsc_cb06:paper:bsc": 613,
+  "runner_heads:paper:bsc": 187,
+  "fb_keeper_vlcvx_kick_eth:paper:ethereum": 108,
+  "runner_heads:paper:arbitrum": 187,
+  "fb_liq_aavefork_bsc_cb06:paper:bsc": 1367,
   "unknown:paper:linea": 1,
-  "fast_aave_small:paper:linea": 165,
-  "fast_aave_small:paper:gnosis": 153,
-  "fast_aave_small:paper:sonic": 161,
-  "runner_heads:paper:hyperevm": 83,
-  "fb_liq_euler_arb_0a1e:paper:arbitrum": 256,
-  "fb_liq_silo1_all_arb:paper:arbitrum": 187,
-  "fb_liq_morpho_major_arb:paper:arbitrum": 255,
-  "fb_liq_aavefork_arb:paper:arbitrum": 414,
-  "fast_aave_small:paper:soneium": 127,
-  "fast_aave_small:paper:mantle": 150,
-  "fast_aave_small:paper:celo": 193,
+  "fast_aave_small:paper:linea": 323,
+  "fast_aave_small:paper:gnosis": 330,
+  "fast_aave_small:paper:sonic": 301,
+  "runner_heads:paper:hyperevm": 187,
+  "fb_liq_euler_arb_0a1e:paper:arbitrum": 568,
+  "fb_liq_silo1_all_arb:paper:arbitrum": 416,
+  "fb_liq_morpho_major_arb:paper:arbitrum": 573,
+  "fb_liq_aavefork_arb:paper:arbitrum": 929,
+  "fast_aave_small:paper:soneium": 277,
+  "fast_aave_small:paper:mantle": 315,
+  "fast_aave_small:paper:celo": 338,
   "unknown:paper:mantle": 1,
-  "runner_heads:paper:optimism": 83,
-  "fb_liq_euler_hyperevm_f9bb:paper:hyperevm": 245,
-  "fb_liq_hyperlend_hyperevm:paper:hyperevm": 403,
-  "fb_liq_morpho_op:paper:optimism": 201,
-  "runner_heads:paper:avalanche": 83,
-  "fb_liq_morpho_polygon:paper:polygon": 243,
-  "fb_liq_aave2_poly_3f4a:paper:polygon": 790,
-  "fb_liq_aave2_avax:paper:avalanche": 221,
-  "fb_liq_aave3_avax:paper:avalanche": 188,
-  "fb_liq_aavefork_avax_b702:paper:avalanche": 297,
+  "runner_heads:paper:optimism": 187,
+  "fb_liq_euler_hyperevm_f9bb:paper:hyperevm": 542,
+  "fb_liq_hyperlend_hyperevm:paper:hyperevm": 940,
+  "fb_liq_morpho_op:paper:optimism": 453,
+  "runner_heads:paper:avalanche": 187,
+  "fb_liq_morpho_polygon:paper:polygon": 531,
+  "fb_liq_aave2_poly_3f4a:paper:polygon": 1882,
+  "fb_liq_aave2_avax:paper:avalanche": 477,
+  "fb_liq_aave3_avax:paper:avalanche": 411,
+  "fb_liq_aavefork_avax_b702:paper:avalanche": 654,
   "u_event_ledger:research:ink": 3,
   "unknown:paper:metis": 1,
-  "liq_flash_l2:live:arbitrum": 1068,
-  "liq_flash_l2:live:polygon": 1020,
-  "liq_flash_l2:live:base": 1026,
-  "liq_flash_l2:live:scroll": 495,
-  "liq_flash_l2:live:ethereum": 723,
-  "liq_flash_l2:live:optimism": 518,
-  "liq_flash_l2:live:bsc": 1419,
-  "liq_flash_l2:live:avalanche": 893,
-  "liq_flash_l2:live:ink": 786,
+  "liq_flash_l2:live:arbitrum": 2416,
+  "liq_flash_l2:live:polygon": 2144,
+  "liq_flash_l2:live:base": 2371,
+  "liq_flash_l2:live:scroll": 1077,
+  "liq_flash_l2:live:ethereum": 1307,
+  "liq_flash_l2:live:optimism": 1118,
+  "liq_flash_l2:live:bsc": 3147,
+  "liq_flash_l2:live:avalanche": 1995,
+  "liq_flash_l2:live:ink": 1708,
   "unknown:paper:soneium": 1,
-  "u_liq_missed:paper:gnosis": 4,
-  "liq_flash_l2:paper:optimism": 287,
-  "liq_flash_l2:paper:scroll": 145,
-  "liq_flash_l2:paper:bsc": 118,
-  "liq_flash_l2:paper:ethereum": 473,
-  "liq_morpho_base:live:base": 3723,
-  "liq_flash_l2:paper:base": 267,
-  "liq_flash_l2:paper:polygon": 191,
-  "liq_flash_l2:paper:ink": 147,
+  "u_liq_missed:paper:gnosis": 6,
+  "liq_flash_l2:paper:optimism": 298,
+  "liq_flash_l2:paper:scroll": 155,
+  "liq_flash_l2:paper:bsc": 129,
+  "liq_flash_l2:paper:ethereum": 544,
+  "liq_morpho_base:live:base": 6179,
+  "liq_flash_l2:paper:base": 653,
+  "liq_flash_l2:paper:polygon": 393,
+  "liq_flash_l2:paper:ink": 158,
   "unknown:paper:plasma": 1,
-  "u_liq_missed:paper:zksync": 4,
+  "u_liq_missed:paper:zksync": 6,
   "unknown:paper:ink": 1,
-  "liq_flash_l2:paper:avalanche": 45,
+  "liq_flash_l2:paper:avalanche": 56,
   "unknown:paper:fantom": 1,
-  "u_liq_missed:paper:linea": 4,
+  "u_liq_missed:paper:linea": 6,
   "unknown:paper:arbitrum-nova": 1,
   "unknown:paper:opbnb": 1,
   "unknown:paper:fraxtal": 1,
-  "u_liq_missed:paper:base": 6,
+  "u_liq_missed:paper:base": 21,
   "unknown:paper:taiko": 1,
   "unknown:paper:berachain": 1,
   "unknown:paper:unichain": 1,
   "unknown:paper:sei": 1,
   "unknown:paper:hyperliquid": 1,
-  "u_scout_tx_earners:research:cro": 72,
-  "u_scout_tx_earners:research:flr": 76,
-  "u_scout_tx_earners:research:fantom": 75,
+  "u_scout_tx_earners:research:cro": 141,
+  "u_scout_tx_earners:research:flr": 141,
+  "u_scout_tx_earners:research:fantom": 141,
   "unknown:paper:optimism": 9,
-  "u_scout_tx_earners:research:fuse": 72,
-  "u_scout_tx_earners:research:hemi": 73,
-  "u_scout_tx_earners:research:kaia-mainnet": 71,
+  "u_scout_tx_earners:research:fuse": 141,
+  "u_scout_tx_earners:research:hemi": 141,
+  "u_scout_tx_earners:research:kaia-mainnet": 141,
   "unknown:paper:chiliz": 1,
-  "u_scout_tx_earners:research:imx": 69,
-  "u_scout_tx_earners:research:manta": 74,
-  "u_scout_tx_earners:research:morph": 73,
-  "u_scout_tx_earners:research:opbnb": 56,
-  "u_scout_tx_earners:research:sei": 18,
-  "u_scout_tx_earners:research:taiko": 76,
-  "u_scout_tx_earners:research:shape": 6,
-  "u_scout_tx_earners:research:story": 72,
-  "u_scout_tx_earners:research:zircuit-mainnet": 78,
-  "u_scout_tx_earners:research:megaeth": 68,
-  "u_scout_tx_earners:research:xdc": 60,
-  "u_scout_tx_earners:research:base": 49,
-  "u_scout_tx_earners:research:polygon": 47,
-  "u_scout_tx_earners:research:robinhood": 70,
-  "liq_flash_l2:paper:arbitrum": 220,
-  "u_scout_tx_earners:research:optimism": 52,
-  "u_scout_tx_earners:research:arbitrum": 61,
-  "u_scout_tx_earners:research:bsc": 47,
-  "u_scout_tx_earners:research:linea": 47,
+  "u_scout_tx_earners:research:imx": 141,
+  "u_scout_tx_earners:research:manta": 144,
+  "u_scout_tx_earners:research:morph": 141,
+  "u_scout_tx_earners:research:opbnb": 129,
+  "u_scout_tx_earners:research:sei": 28,
+  "u_scout_tx_earners:research:taiko": 141,
+  "u_scout_tx_earners:research:shape": 9,
+  "u_scout_tx_earners:research:story": 141,
+  "u_scout_tx_earners:research:zircuit-mainnet": 141,
+  "u_scout_tx_earners:research:megaeth": 139,
+  "u_scout_tx_earners:research:xdc": 137,
+  "u_scout_tx_earners:research:base": 105,
+  "u_scout_tx_earners:research:polygon": 111,
+  "u_scout_tx_earners:research:robinhood": 129,
+  "liq_flash_l2:paper:arbitrum": 574,
+  "u_scout_tx_earners:research:optimism": 122,
+  "u_scout_tx_earners:research:arbitrum": 129,
+  "u_scout_tx_earners:research:bsc": 113,
+  "u_scout_tx_earners:research:linea": 140,
   "unknown:paper:story": 1,
   "unknown:paper:pulsechain": 1,
-  "u_scout_tx_earners:research:ethereum": 55,
-  "u_liq_missed:paper:polygon": 4,
-  "u_liq_missed:paper:hyperevm": 2,
-  "u_liq_missed:paper:arbitrum": 4,
+  "u_scout_tx_earners:research:ethereum": 119,
+  "u_liq_missed:paper:polygon": 8,
+  "u_liq_missed:paper:hyperevm": 6,
+  "u_liq_missed:paper:arbitrum": 14,
   "unknown:paper:avalanche": 3,
   "u_event_ledger:research:berachain": 3,
-  "u_liq_missed:paper:avalanche": 4,
-  "fb_liq_aave3_linea:paper:linea": 68,
-  "fb_keeper_curve_fees_eth:paper:ethereum": 11,
-  "fb_liq_aave2v3_avax:paper:avalanche": 55,
-  "fb_liq_aave2_eth:paper:ethereum": 140,
-  "fb_keeper_sovryn_rsk:paper:rsk": 3,
-  "fb_liq_benqi_avax:paper:avalanche": 82,
-  "fb_liq_midnight_eth:paper:ethereum": 10,
-  "fb_liq_moonwell_op:paper:optimism": 48,
-  "fb_liq_morpho_bera:paper:berachain": 33,
-  "fb_liq_morpho_flr:paper:flr": 26,
-  "fb_liq_morpho_eth:paper:ethereum": 88,
-  "fb_liq_morpho_kaia:paper:kaia-mainnet": 21,
-  "fb_liq_tectonic_cro:paper:cro": 138,
+  "u_liq_missed:paper:avalanche": 8,
+  "fb_liq_aave3_linea:paper:linea": 136,
+  "fb_keeper_curve_fees_eth:paper:ethereum": 21,
+  "fb_liq_aave2v3_avax:paper:avalanche": 110,
+  "fb_liq_aave2_eth:paper:ethereum": 310,
+  "fb_keeper_sovryn_rsk:paper:rsk": 5,
+  "fb_liq_benqi_avax:paper:avalanche": 131,
+  "fb_liq_midnight_eth:paper:ethereum": 20,
+  "fb_liq_moonwell_op:paper:optimism": 97,
+  "fb_liq_morpho_bera:paper:berachain": 60,
+  "fb_liq_morpho_flr:paper:flr": 50,
+  "fb_liq_morpho_eth:paper:ethereum": 182,
+  "fb_liq_morpho_kaia:paper:kaia-mainnet": 40,
+  "fb_liq_tectonic_cro:paper:cro": 281,
   "unknown:paper:bsc": 9,
-  "fb_peg_frxusd_eth:paper:ethereum": 105,
-  "u_scout_tx_earners:research:avalanche": 47,
-  "fb_redeem_zkusd_linea:paper:linea": 11,
+  "fb_peg_frxusd_eth:paper:ethereum": 193,
+  "u_scout_tx_earners:research:avalanche": 127,
+  "fb_redeem_zkusd_linea:paper:linea": 21,
   "u_event_ledger:research:sei": 2,
-  "live_now:paper:arbitrum": 3,
-  "live_now:paper:base": 3,
-  "live_now:paper:polygon": 3,
-  "live_now:paper:ethereum": 3,
-  "live_now:paper:scroll": 3,
-  "live_now:paper:optimism": 3,
-  "live_now:paper:bsc": 3,
-  "live_now:paper:ink": 3,
-  "live_now:paper:mantle": 3,
-  "live_now:paper:avalanche": 3,
-  "live_now:paper:celo": 3,
-  "live_now:paper:hyperevm": 3,
-  "live_now:paper:gnosis": 3,
+  "live_now:paper:arbitrum": 5,
+  "live_now:paper:base": 5,
+  "live_now:paper:polygon": 5,
+  "live_now:paper:ethereum": 5,
+  "live_now:paper:scroll": 5,
+  "live_now:paper:optimism": 5,
+  "live_now:paper:bsc": 5,
+  "live_now:paper:ink": 5,
+  "live_now:paper:mantle": 5,
+  "live_now:paper:avalanche": 5,
+  "live_now:paper:celo": 5,
+  "live_now:paper:hyperevm": 5,
+  "live_now:paper:gnosis": 5,
   "u_liq_missed:paper:abstract": 6,
-  "live_now:research:base": 17,
-  "u_scout_tx_earners:research:gnosis": 47,
+  "live_now:research:base": 79,
+  "u_scout_tx_earners:research:gnosis": 129,
   "u_liq_missed:paper:corn": 1,
   "u_liq_missed:paper:hemi": 6,
-  "u_scout_tx_earners:research:scroll": 47,
-  "u_scout_tx_earners:research:sonic": 47,
-  "u_scout_tx_earners:research:celo": 2,
-  "u_scout_tx_earners:research:mode": 47,
-  "u_scout_tx_earners:research:mantle": 47,
-  "u_scout_tx_earners:research:unichain": 47,
-  "u_scout_tx_earners:research:soneium": 51,
-  "u_scout_tx_earners:research:ink": 55,
-  "u_scout_tx_earners:research:hyperevm": 47,
-  "u_scout_tx_earners:research:berachain": 47,
-  "u_scout_tx_earners:research:plasma": 47,
-  "u_scout_tx_earners:research:katana": 47,
-  "u_scout_tx_earners:research:monad": 56,
+  "u_scout_tx_earners:research:scroll": 128,
+  "u_scout_tx_earners:research:sonic": 132,
+  "u_scout_tx_earners:research:celo": 66,
+  "u_scout_tx_earners:research:mode": 129,
+  "u_scout_tx_earners:research:mantle": 118,
+  "u_scout_tx_earners:research:unichain": 124,
+  "u_scout_tx_earners:research:soneium": 149,
+  "u_scout_tx_earners:research:ink": 149,
+  "u_scout_tx_earners:research:hyperevm": 141,
+  "u_scout_tx_earners:research:berachain": 141,
+  "u_scout_tx_earners:research:plasma": 141,
+  "u_scout_tx_earners:research:katana": 141,
+  "u_scout_tx_earners:research:monad": 170,
   "u_liq_missed:paper:bob": 10,
-  "u_scout_tx_earners:research:fraxtal": 83,
-  "fb_liq_euler_base_c64f:paper:base": 6,
-  "fb_liq_moola_celo:paper:celo": 24,
-  "u_scout_tx_earners:research:zksync": 36,
-  "fb_liq_sumer_base:paper:base": 8,
+  "u_scout_tx_earners:research:fraxtal": 141,
+  "fb_liq_euler_base_c64f:paper:base": 15,
+  "fb_liq_moola_celo:paper:celo": 63,
+  "u_scout_tx_earners:research:zksync": 76,
+  "fb_liq_sumer_base:paper:base": 20,
   "ai_live:live:base": 14,
-  "fb_morpho_hold_arb:paper:arbitrum": 22,
-  "u_scout_tx_earners:research:abstract": 74,
-  "fb_morpho_hold_base:paper:base": 164,
-  "fb_redeem_lai_bsc:paper:bsc": 5,
-  "u_scout_tx_earners:research:arbitrum-nova": 82,
-  "u_scout_tx_earners:research:apechain": 72,
+  "fb_morpho_hold_arb:paper:arbitrum": 52,
+  "u_scout_tx_earners:research:abstract": 141,
+  "fb_morpho_hold_base:paper:base": 362,
+  "fb_redeem_lai_bsc:paper:bsc": 11,
+  "u_scout_tx_earners:research:arbitrum-nova": 135,
+  "u_scout_tx_earners:research:apechain": 141,
   "ds_scout_bundler_profit:research:ethereum": 44,
   "ds_scout_bridge_mint_lag:research:unichain": 2,
   "ds_scout_bridge_mint_lag:research:sonic": 2,
   "ds_scout_bundler_profit:research:base": 20,
   "ds_scout_bridge_mint_lag:research:mantle": 2,
-  "u_scout_tx_earners:research:bob": 75,
+  "u_scout_tx_earners:research:bob": 141,
   "u_event_ledger:research:celo": 2,
   "u_event_ledger:research:mode": 3,
   "rpc_requests:research:metis": 2,
-  "rpc_requests:research:hyperevm": 13,
+  "rpc_requests:research:hyperevm": 44,
   "u_event_ledger:research:fantom": 2,
   "u_event_ledger:research:sgb": 2,
-  "u_event_ledger:research:shape": 8,
+  "u_event_ledger:research:shape": 29,
   "rpc_requests:research:base": 2,
   "rpc_requests:research:berachain": 1,
   "rpc_requests:research:bsc": 5,
@@ -13701,20 +13970,37 @@
   "rpc_requests:research:plasma": 1,
   "rpc_requests:research:polygon": 1,
   "rpc_requests:research:sei": 1,
-  "u_liq_missed:paper:optimism": 2,
-  "ai_live:live:avalanche": 8,
+  "u_liq_missed:paper:optimism": 4,
+  "ai_live:live:avalanche": 16,
   "u_liq_missed:paper:bsc": 9,
-  "ai_live:live:linea": 4,
+  "ai_live:live:linea": 8,
   "u_earner_verify:research:linea": 4,
   "u_earner_verify:research:ethereum": 12,
-  "ai_live:live:berachain": 4,
+  "ai_live:live:berachain": 8,
   "u_liq_missed:paper:scroll": 2,
-  "ai_live:live:flr": 4,
+  "ai_live:live:flr": 8,
   "u_liq_missed:paper:sonic": 2,
-  "ai_live:live:kaia-mainnet": 4,
+  "ai_live:live:kaia-mainnet": 8,
   "u_liq_missed:paper:celo": 6,
-  "auto_release:live:base": 1,
-  "u_liq_missed:paper:mantle": 2
+  "auto_release:live:base": 2,
+  "u_liq_missed:paper:mantle": 2,
+  "u_liq_missed:paper:metis": 1,
+  "u_liq_missed:paper:soneium": 2,
+  "u_liq_missed:paper:lisk": 1,
+  "u_liq_missed:paper:swellchain": 1,
+  "u_liq_missed:paper:story": 2,
+  "ds_xvenue_dex_dex_bsc:paper:bsc": 34,
+  "ds_scout_forensics_base:research:base": 77,
+  "u_liq_missed:paper:plasma": 2,
+  "u_liq_missed:paper:ink": 2,
+  "llama_survey:research:edu-chain": 69,
+  "ds_scout_l2_liq_comet:research:base": 45,
+  "unknown:research:ethereum": 3,
+  "unknown:research:arbitrum": 4,
+  "unknown:research:base": 17,
+  "ds_scout_l2_liq_comet:research:optimism": 1,
+  "ds_scout_l2_liq_comet:research:arbitrum": 1,
+  "ds_scout_l2_liq_comet:research:polygon": 1
  },
  "chains": [
   "0g",
@@ -13877,39 +14163,39 @@
  ],
  "handler_ms": {
   "paper": {
-   "n": 4157,
-   "avg_ms": 450.9,
+   "n": 7408,
+   "avg_ms": 347.4,
    "max_ms": 13777.4,
-   "over_2s": 181
+   "over_2s": 214
   },
   "unit": {
-   "n": 9044,
-   "avg_ms": 116.2,
+   "n": 20501,
+   "avg_ms": 104.0,
    "max_ms": 18558.5,
-   "over_2s": 40
+   "over_2s": 88
   },
   "live": {
-   "n": 11553,
-   "avg_ms": 79.1,
+   "n": 23181,
+   "avg_ms": 70.7,
    "max_ms": 3208.9,
    "over_2s": 2
   },
   "research": {
-   "n": 2778,
-   "avg_ms": 317.7,
+   "n": 6361,
+   "avg_ms": 352.0,
    "max_ms": 41826.4,
-   "over_2s": 56
+   "over_2s": 129
   }
  },
  "pending_fallback": {
-  "base": 2407
+  "base": 3663
  },
  "pending_feeds": {
   "polygon": {
    "sources": {
     "polygon-bor-rpc.publicnode.com": {
-     "msgs": 7092,
-     "first_matched": 132,
+     "msgs": 14629,
+     "first_matched": 279,
      "connects": 1,
      "last_error": "",
      "late_ms_p50": null
@@ -13922,10 +14208,10 @@
      "late_ms_p50": null
     }
    },
-   "msgs": 7092,
-   "matched": 132,
+   "msgs": 14629,
+   "matched": 279,
    "connects": 1,
-   "age_sec": 0.1,
+   "age_sec": 0.0,
    "last_error": "RuntimeError: {'code': -32003, 'message': 'request limit reached'}"
   }
  }
