@@ -120,7 +120,7 @@ def test_anthropic_backend_shapes_reply(monkeypatch):
         return r
     monkeypatch.setattr(ds.requests, "post", post)
     monkeypatch.setattr(ds, "ROOT", Path("/tmp/_fable_test"))
-    Path("/tmp/_fable_test").mkdir(exist_ok=True)
+    Path("/tmp/_fable_test").mkdir(parents=True, exist_ok=True)
     assert ds.ask_llm("sys", "user") == {"kind": "skip", "why": "x"}
     assert seen["body"]["model"] == "claude-fable-5-2" and seen["body"]["system"] == "sys"
     assert seen["headers"]["x-api-key"] == "k" and seen["headers"]["anthropic-version"] == "2023-06-01"
