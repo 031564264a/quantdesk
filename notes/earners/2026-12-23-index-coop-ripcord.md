@@ -1,4 +1,4 @@
-# Index Coop のレバレッジ指数の緊急の巻き戻し（ripcord）：呼ぶだけで 0.05〜0.1 ETH。Ethereum の ETH3x は 108 秒 誰でも取れた回があった（2026-12-23 05:10 JST、scout-pc）
+# Index Coop のレバレッジ指数の緊急の巻き戻し（ripcord）：呼ぶだけで 0.05〜0.1 ETH。Ethereum の ETH3x は 108 秒 誰でも取れた回があった（2026-12-23 05:08 JST、scout-pc）
 
 quantdesk に無い型（notes・bots に ripcord の字が 0 件。前の 2 枚のノートは Index Coop の値差の bot だけを見ていた）。
 
