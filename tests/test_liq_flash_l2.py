@@ -780,3 +780,36 @@ def test_live_takes_the_warm_list_from_the_dryrun(monkeypatch, tmp_path):
     (tmp_path / "watch_polygon.json").write_text(b.json.dumps({"t": time.time(), "users": ["0xCC"]}))      # 前の版のファイルでも読める
     c.collect_borrowers(1001)
     assert "0xcc" in c.users
+
+
+def test_same_asset_borrowers_get_a_due_time_from_interest(monkeypatch):
+    """12-23：担保と借入が同じ通貨の人は利息だけで割れる。時刻を進めた読み取りから割れる時刻を出す（数えるだけ）。"""
+    import time
+    b = load_bot()
+    monkeypatch.setattr(b, "MODE", "dryrun")
+    c = b.Chain("polygon", dict(b.CHAINS["polygon"]), {}, {}, None, None)
+    us = ["0x%040x" % (i + 1) for i in range(5)]
+    c.reserves = {"0xusdt": (3, "0xa", "0xv", 6), "0xusdc": (5, "0xa", "0xv", 6)}
+    conf = dict(zip(us, (0b11 << 6, 0b01 << 6 | 0b10 << 10, 0b11 << 6 | 0b10 << 10, 0b11 << 10, 0b11 << 6)))    # 同じ／別／担保 2 つ／同じ／同じ
+    hf = {us[0]: (1.0007, 1.0000), us[3]: (1.04, 1.0399), us[4]: (1.0014, 1.0000)}       # 7 日後に 1.0 ちょうど／90 日では割れない／7 日後
+    monkeypatch.setattr(b, "multicall", lambda n, calls, par=False: [(True, conf[b.decode(["address"], d[4:])[0]].to_bytes(32, "big")) for _, d in calls])
+    seen = []
+
+    def rpc(chain, method, params, *a, **k):
+        assert method == "eth_call"
+        later = len(params) > 2
+        seen.append(params[3]["time"] if later else None)
+        _, sub = b.decode(["bool", "(address,bytes)[]"], bytes.fromhex(params[0]["data"][10:]))
+        rows = [(True, b.encode(["uint256"] * 6, [2000 * 10 ** 8, 1163 * 10 ** 8, 0, 0, 0, int((hf[b.decode(["address"], d[4:])[0]][later]) * 1e18)])) for _, d in sub]
+        return "0x" + b.encode(["(bool,bytes)[]"], [rows]).hex()
+    monkeypatch.setattr(b, "rpc", rpc)
+    c.watch = us
+    c.due_by_interest()
+    d = c.s["interest_due"]
+    assert c.s["interest_same"] == 3 and [x["user"] for x in d] == [us[0], us[4]] and d[0]["asset"] == "0xusdt" and d[0]["debt_usd"] == 1163
+    assert all(abs(x["due_at"] - time.time() - 7 * 86400) < 100 for x in d) and seen[0] is None and int(seen[1], 16) > time.time() + 6.9 * 86400
+    # 時刻を進められない提供元（同じ HF が返る）なら、何も出さない
+    for u in hf:
+        hf[u] = (1.0007, 1.0007)
+    c.due_by_interest()
+    assert c.s["interest_due"] == [] and not c.inflight and c.s["sent"] == 0

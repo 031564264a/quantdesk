@@ -80,6 +80,7 @@ WATCH_HF = 1.05
 WARM_HF, WARM_MIN_USD, WARM_MAX = 1.15, 500.0, 1500
 WARM_SEC, WARM_FAST_SEC = 60, 10      # ふだん／値段が動いているとき（前の読みから HF の真ん中の値が WARM_MOVE より大きく動いた）
 WARM_MOVE = 0.004
+DUE_DAYS = 7          # 利息だけで割れる人を探すとき、時刻をどれだけ進めて HF を読むか（12-23、due_by_interest。数えるだけで送らない）
 # 12-20 04:05（オーナー指示「利益が出ない要因を全て修正して」、研究役の提案 2026-12-20-flashl2-debt-cap-zombies）：
 # DEBT_MAX 5,000 → 50,000,000 ドル。24 時間の利益の 98%（1,052 ドル）を出した 2 件は借入 35,247・16,596 ドルで、見張りにすら入っていなかった。
 # 損の上限は変わらない（フラッシュローンは足りなければ取引ごと取り消し＝損はガス代だけ。送る前の試算と閉じ込めの確認もそのまま）。
@@ -759,6 +760,33 @@ class Chain(threading.Thread):
                 pass
         self.s["watching"] = len(self.watch)
 
+    def due_by_interest(self):
+        """担保と借入が同じ 1 つの通貨の人（値段では割れず、利息だけで割れる）と、今の金利で割れる時刻を stats に出す。
+        数えるだけ：送信・見張りの判断には使わない（notes/fb/2026-12-23-0357-interest-due.md）。試し打ち（paper レーン）だけで動かす。"""
+        us = list(self.watch)
+        if not us or self.reserves is None:
+            return
+        pool, by_id = self.c["pool"], {v[0]: a for a, v in self.reserves.items()}
+        same = []
+        for u, (ok, b) in zip(us, multicall(self.n, [(pool, S_UCONF + encode(["address"], [u])) for u in us])):
+            cfg = int.from_bytes(b[:32], "big") if ok else 0
+            debt, coll = ({i for i in by_id if cfg >> (2 * i + k) & 1} for k in (0, 1))
+            if len(debt) == 1 and debt == coll:
+                same.append((u, by_id[debt.pop()]))
+        rows, now = [], int(time.time())
+        if same:
+            data = "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(pool, S_UAD + encode(["address"], [u])) for u, _ in same]])).hex()
+            got = [decode(["(bool,bytes)[]"], bytes.fromhex(rpc(self.n, "eth_call", [{"to": MULTICALL3, "data": data}, "latest", *more])[2:]))[0]
+                   for more in ((), ({}, {"time": hex(now + DUE_DAYS * 86400)}))]
+            for (u, asset), (ok0, b0), (ok1, b1) in zip(same, *got):
+                if not (ok0 and ok1):
+                    continue
+                debt, h0, h1 = int.from_bytes(b0[32:64], "big") / 1e8, *(int.from_bytes(b[160:192], "big") / 1e18 for b in (b0, b1))
+                if h0 >= 1 > h0 - (h0 - h1) * 90 / DUE_DAYS and h1 < h0:      # 90 日以内に割れる人だけ（h1 が同じ＝時刻を進められない提供元）
+                    rows.append({"user": u, "asset": asset, "debt_usd": round(debt, 2), "hf": round(h0, 8), "due_at": int(now + (h0 - 1) / (h0 - h1) * DUE_DAYS * 86400)})
+        self.s["interest_same"] = len(same)
+        self.s["interest_due"] = sorted(rows, key=lambda x: x["due_at"])[:20]
+
     def read_warm(self):
         """全体の見直しの間に、HF が WATCH_HF まで下がった人を見張りに足す。裏のスレッドで動く（見張りを止めない）。"""
         TAG.v = "latest"
@@ -1203,6 +1231,11 @@ class Chain(threading.Thread):
                 self.s["backfill_error"] = str(e)[:160]
             if self.users:
                 self.full_scan()
+                if MODE == "dryrun":
+                    try:
+                        self.due_by_interest()
+                    except Exception as e:  # noqa: BLE001  数えられなくても本体は止めない
+                        self.s["interest_error"] = str(e)[:160]
         except Exception as e:  # noqa: BLE001
             self._error(e)
         self._timing(self.t_scan, time.time() - t0, "scan_sec", n=50)
