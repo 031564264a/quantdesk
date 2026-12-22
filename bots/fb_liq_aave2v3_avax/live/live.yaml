@@ -1,0 +1,10 @@
+# 2026-12-23 earner（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# 契約：AaveV2PoolFlashLiquidator。bots/fb_liq_aave2_avax/live/Contract.sol の写しで、借りる所を Uniswap v3 のプールの flash に替えた。
+# 注意：借りた資産が USDC.e・USDT.e のとき、利益もその通貨で残る。live/ai_live.py の CASH（avalanche）に USDC.e・USDT.e は無いので、
+# 今のままでは送る直前の確かめで止まる。CASH に足すかは判定役が決める（作り手は触っていない）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveV2PoolFlashLiquidator
+chains: [avalanche]
+# constructor(owner, pool) の 2 番目
+args_avalanche: [0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C]

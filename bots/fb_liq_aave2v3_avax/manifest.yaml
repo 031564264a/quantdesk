@@ -1,0 +1,33 @@
+name: fb_liq_aave2v3_avax
+author: earner/opus-5.6
+type: liquidation            # 清算（Aave v2。Uniswap v3 のプールの flash ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  Pool 0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C の清算者 0x6ebfb34731d9714afe453ff447bc9441b25e88c8（取引 0xb9358d59f82703550302782f226bbe832682751964bc89dafb65aafe87352065、残り 84.55 USDC.e）・
+  0x9db94915aae31eabb97bff926384a0af8886363d（取引 0xe2722db0160fca1dac141ed5dee7c0cfdd72957d2c11fbc72e9a0f440b03f674、残り 69.82 USDC.e）。
+not_duplicate: >
+  同じ Pool の fb_liq_aave2_avax は Balancer と Aave v3 からしか借りられず、USDC.e の借金では必ず取り消される（0x08c379a0・0x90cd6f24）。
+  この単位は USDC.e・USDT.e を Uniswap v3 のプールから借りる。
+simulates: >
+  AaveV2PoolFlashLiquidator.liquidate(flashPool, coll, debt, user, amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で
+  仮のアドレスに置いて eth_call する。プールの flash → liquidationCall → プール直で換金（最大 3 段）→ 借りたプールに返す。
+unverified: >
+  サーバーの中継での動作、30 秒ごとの見張りで相手より先に出せるか、USDC.e・USDT.e を CASH に入れてよいか。
+expectation:
+  expected: "ふだんは no_opportunity。値下がりの日に、1 件 10〜135 ドルほどの機会。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "accounts_known が増え、nearest が出る"
+    - "清算が出た日に sim_positive_step が 1 以上"
+  bad_signs:
+    - "revert_detail が no_lender ばかり"
+    - "fail_kind に market_config_bad、または rpc_denied が毎回"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
