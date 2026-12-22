@@ -1,6 +1,7 @@
 """fb_liq_morpho_eth：Ethereum の Morpho Blue の清算を、元手なし・同じ取引の中で担保を売って返す形で試算する paper の単位。
 
-作り手：会話の Opus（2026-12-22 21:10 JST、オーナー指示「morpho の eth の bot を paper で作って試して」）。実資金なし・送信なし・鍵なし。
+作り手：会話の Opus（2026-12-22 21:10 JST、オーナー指示「morpho の eth の bot を paper で作って試して」）。この単位は鍵を持たず送信もしない。
+  試算がプラスなら依頼（intents）を出す。本番へのデプロイと送信は live/ai_live.py（live/live.yaml）。
 まねた相手：契約 0x41e8e31ee3f52c3b9f5a971c0c7be27950b9732e の取引 0x02e0753a9f13a31f86797115e3c9147194630a304fc5277234d2725c987b66c2。
   Morpho の ONDO/USDC を清算し、同じ取引の中で ONDO → WETH → USDC を Uniswap v3 の 2 つのプールで売って返し、約 126 ドルの WETH を残した
   （ブロックの作り手への支払いは 0.63 ドル。wiki status/markets.json の morpho_ethereum と debug_traceTransaction で確認）。
@@ -55,6 +56,8 @@ MC_CHUNK = 150
 LOG_LAG = 0
 FWD_CHUNKS = 5
 STEP_BUDGET_SEC = 40
+# 利益がこのお金で残るときだけプラスと数える（live/ai_live.py の CASH と同じ。値段の怪しいトークンで本番に出さない）
+CASH = {WNATIVE.lower(), USDC.lower(), USDT.lower(), "0x6b175474e89094c44da98b954eedeac495271d0f"}
 REPLAY_MAX = 3            # 1 回に再現する他人の清算の数
 SKIP_FAIL_SEC = 900
 SKIP_LONG_SEC = {"sim_revert_protocol": 21600, "dust_skipped": 21600, "no_route": 21600, "sim_revert_swap": 7200}   # 変わりにくい理由は長く飛ばす（売り先の無い担保が数百あり、同じ上位だけを見直し続けないため）
@@ -528,7 +531,6 @@ def _step(state, res):
         watch = state.get("watch", {})
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, watched_before, res)
-    replay(state, fresh, res)
     liq = read_positions(state, watch) if watch else []
     eps = state.setdefault("episodes", {})
     live_keys = {p["key"] for p in liq}
@@ -601,12 +603,20 @@ def _step(state, res):
             fail(res, "sim_negative")
             skip[p["key"]] = t0 + SKIP_FAIL_SEC
             continue
+        if mp[0].lower() not in CASH:
+            fail(res, "loan_not_cash")
+            skip[p["key"]] = t0 + SKIP_FAIL_SEC
+            continue
         positive_now += 1
+        res.setdefault("intents", []).append({"chain": CHAIN, "data": "0x" + final.hex(), "why": "%s 純益 %.4f ドル" % (user[:10], net)})
         if p["key"] not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[p["key"]] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+        break                        # 依頼が新しいうちに送る係へ渡す（残りは次の回）
+    if not res.get("intents"):
+        replay(state, fresh, res)    # 数えるだけの再現は、試算の後に（依頼を遅らせない）
     if not todo:
         fail(res, "no_opportunity")
     by = state.get("liquidators", {})

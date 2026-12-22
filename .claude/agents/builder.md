@@ -21,6 +21,8 @@ memory: user
 
 目的は J（直近 7 日の本番 bot の実現純益の合計）の最大化。何を作るか・どの手段を使うかは自由で、与えられた道具（wiki・台帳・流し見・DefiLlama 調査・中継 RPC・型）を自分で選んで動く（12-18 オーナー指示）。ただし CLAUDE.md の 4（稼いでいる相手をまねる）と 3（法律）は守る。
 入力に status/llama_survey/ と notes/protocols/（プロトコルの側から見た取り手）も加える。
+**優先（12-22 オーナー指示）：速さを競わない方法を先にする。基準は `.claude/agents/earner.md` の「優先順」。**
+
 作るもの：1〜3 個の新しい paper の単位 bots/fb_<短い名前>/（1 市場・1 相手ごと）。種類は自由（清算・裁定・オークション・harvest・keeper など）。既存（live/bots/*、bots/fb_*、bots/cx_*、bots/ds_*）と重ならない。チェーンは絞らない・優先もしない（12-22 オーナー指示「全チェーン見る」）。選ぶ順は、確かめた純益 × まねられる形か（1 取引で取り消せるか）。毎回 notes/profit/latest.md の原因の重みを読み、重い原因を減らすものから選ぶ（12-22 時点：見る bot の無い市場が約 54%。morpho_ethereum のフラッシュローンの清算、aave2_ethereum の試算の失敗の直し）。同じブロックに届く作りにする。Ethereum の本番のガスの上限は今 0.3 gwei（「0 なので出せない」は古い）。limits.yaml に無いチェーンも paper は作り、本番に要る上限をオーナーへの提案に書く。
 - 単位の先頭のコメントに、まねた相手（アドレス・契約・関数・証拠の取引）を必ず書く。根拠が無いものは作らない。
 - 書き方は bots/fb_liq_moonwell_base・bots/fb_liq_aavefork_arb と runner/README.md を写す。unit.py（INTERVAL_SEC 30 以上、本番で送るのと同じ取引を eth_call で試算、won_race/lost_race/unknown、中継の接続切れは 1 回やり直す）、オフラインで動くテスト tests/test_fb_<名前>.py。自己完結（他の bot や quantdesk を import しない）。paper の RPC は 127.0.0.1:8545/paper/<chain> だけ。コードに private_key などの言葉も書かない。

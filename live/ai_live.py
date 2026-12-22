@@ -45,7 +45,7 @@ INTENT_MAX_AGE = 90                           # 依頼が古すぎれば送ら�
 SEND_GAP = 60                                 # 同じ単位の送信の間隔（秒）
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
-CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan",
+CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan", "onMorphoLiquidate",
              "receiveFlashLoan", "uniswapV3FlashCallback", "onFlashLoan", "hook", "uniswapV2Call", "callFunction"}
 BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]
 
@@ -433,7 +433,8 @@ def selector_of(abi_or_src, entry):
         if t in structs:
             t = "(" + ",".join(canon(x) for x in structs[t]) + ")"
         return t + arr
-    m = re.search(rf"function\s+{entry}\s*\(([^)]*)\)", src)
+    # 12-22：中身（{）のある関数を先に見る。interface に同じ名前の宣言（; で終わる）があると、そちらの番号を返して依頼を全部断っていた（Morpho の liquidate）
+    m = re.search(rf"function\s+{entry}\s*\(([^)]*)\)[^{{;]*\{{", src) or re.search(rf"function\s+{entry}\s*\(([^)]*)\)", src)
     if not m:
         return None
     types = [canon(re.split(r"\s+", a.strip())[0]) for a in m.group(1).split(",") if a.strip()]

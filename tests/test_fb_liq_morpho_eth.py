@@ -46,8 +46,14 @@ def test_gate_and_manifest():
     for key in ("name: " + UNIT, "type:", "template:", "earner_evidence:", "chain: " + u.CHAIN):
         assert key in man
     assert all(e in man for e in u.EARNERS) and u.EVIDENCE_TX in man and u.MORPHO in man and u.EARNER_CONTRACT in man
-    # この単位は本番用の契約を付けない・依頼（intents）も出さない
-    assert not (UNITDIR / "live").exists() and "intents" not in src.split('"""', 2)[2]
+    # 本番用の契約は Base の本番と同じもの。関門の静的検査を通り、入口の番号は依頼と同じ
+    from live import ai_live
+    sol = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
+    assert sol == (ROOT / "live/bots/liq_morpho_base/contracts/src/MorphoLiquidator.sol").read_text(encoding="utf-8")
+    assert ai_live.static_check(sol, "liquidate") == [] and ai_live.selector_of(sol, "liquidate") == "0x" + u.S_RUN.hex()
+    assert u.CASH == set(ai_live.CASH["ethereum"])
+    bad = sol.replace("if (msg.sender != morpho || active != 1) revert BadCallback();", "")
+    assert any("onMorphoLiquidate" in p for p in ai_live.static_check(bad, "liquidate"))     # 呼び元を確かめない形は通さない
     assert u.S_LIQUIDATE.hex() == "d8eabcb8"
 
 
@@ -228,7 +234,10 @@ def test_step_counts_callback_liquidation_once(monkeypatch):
     r = u.step(st)
     assert r["errors"] == 0, r
     assert r["watching"] == 1 and r["liquidatable"] == 1 and r["opportunities"] == 1
-    assert r["sim_positive_step"] == 1 and r["positive"] == 1 and "intents" not in r
+    assert r["sim_positive_step"] == 1 and r["positive"] == 1 and len(r["intents"]) == 1
+    it = r["intents"][0]
+    assert it["chain"] == "ethereum" and it["data"].startswith("0x" + u.S_RUN.hex()) and "純益" in it["why"]
+    assert decode(RUN_T, bytes.fromhex(it["data"][10:]))[5] >= int(r["candidates"][0]["profit_loan"]) // 2     # 最低利益の守り
     lif = u.lif_of(ch.LLTV)
     # 借入 90 を全部返す：担保 90 × 倍率 を直のプール（オラクルと同じ値）で売る → 利益 90 ×（倍率 − 1）。ガス 400,000 × 0.01 gwei × 3000 ＋ L1 の分
     want = 90 * (lif - 1) - 0.012 - u.L1_FEE_USD
@@ -439,3 +448,11 @@ def test_newly_unhealthy_borrower_goes_before_old_bad_debt(monkeypatch):
     monkeypatch.setattr(u, "plan", lambda *a: order.append(a[0]) or {"full_repay": 0, "full": (0, 1), "cap": None})
     r = u.step(st)
     assert order == [90 * 10 ** 6, 10 ** 15] and r["new_unhealthy"] == 1
+
+
+def test_profit_in_unknown_token_is_not_positive(monkeypatch):
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    monkeypatch.setattr(u, "CASH", set())
+    r = u.step({})
+    assert r["fail_kind"].get("loan_not_cash") == 1 and r["sim_positive_step"] == 0 and "intents" not in r

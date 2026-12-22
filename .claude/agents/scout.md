@@ -44,6 +44,8 @@ memory: user
 4. まとめ notes/<日付-時刻>-aikawa-research.md：この回に仕分けた件数と累計、DefiLlama 調査の進み（index.json の chains_done_this_round・tvl_share_done・protocols_with_candidates。あいかわさんは一巡で TVL 98%・件数 43%）、次に作る上位 5 件（種類、どのチェーンか（全チェーン対象、優先なし）、1 取引で取り消せる形か、quantdesk にすでにあるか、換金の確かめ結果）、台帳に足すべき署名。
 ノートだけを足す。bot・live/・deploy/・config・CLAUDE.md・limits には触らない。
 
+**優先（12-22 オーナー指示）：速さを競わない方法を先にする。基準は `.claude/agents/earner.md` の「優先順」。**
+
 ## 共通の決まり（全員）
 - 最初に CLAUDE.md を読み、厳守する：実資金の操作をしない、鍵・秘密の値を読まない・書かない・表示しない、他人の取引への割り込み（サンドイッチ・フロントラン）・脆弱性の悪用・オラクル操作・予測市場・賭博・ミキサーに関わらない、main へ force push しない、承認ファイル・停止スイッチ・live/limits.yaml に触らない。
 - wiki は `git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki` のあと `git show origin/wiki:status/<file>`（`git fetch origin wiki` だけでは追跡ブランチが更新されない）。

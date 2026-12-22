@@ -7,8 +7,8 @@ runner_unit: true
 interval_sec: 30
 enabled: true
 exploration_only: false
-balance_usd: 0               # paper のみ。鍵なし・送信なし・依頼（intents）なし
-guarantor: none              # 本番用の契約（live/）は付けない
+balance_usd: 0               # 元手なし。鍵なし・送信なし。試算がプラスなら依頼（intents）を出す
+guarantor: atomic_revert     # live/（Base の本番と同じ契約）。eth_call で 1 回プラスになれば ai_live がデプロイする（12-22 オーナー指示）
 labels: {type: 清算, continuity: 値段が動いたとき, counterpart: active, competition: いる, capital: 元手なし}
 earner_evidence: >
   Morpho Blue 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb。契約 0x41e8e31ee3f52c3b9f5a971c0c7be27950b9732e の取引
@@ -18,4 +18,4 @@ expectation:
   expected: "7 日の 54 件の再現では、35 件が 1 つ前のブロックで清算できず、取れた分の最大はガス代の前で 1.95 ドル。大きな利益は出ない見込み。"
   good_signs: ["replay_cum の positive が増え、net_usd が 1 ドル以上", "race_cum.won_race が 1 以上"]
   bad_signs: ["replay_cum が healthy_before ばかり（同じブロックで取られていて届かない）"]
-  compare: ["7 日後の replay_cum の positive の net_usd の合計"]
+  compare: ["positive_verified（1 以上で自動で本番へ）", "本番に出た後は受領書の損益"]

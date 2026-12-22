@@ -1,0 +1,9 @@
+# 12-22 オーナー指示「利益が出た時点で本番デプロイして」。paper の eth_call で 1 回プラス（positive_verified）になったら live/ai_live.py がデプロイする。
+# 契約は Base の本番 live/bots/liq_morpho_base の MorphoLiquidator と 1 バイトも違わない写し。
+# owner だけが呼べる・コールバックは Morpho と今呼んでいるプールだけ・利益が minProfit（ガス代の 1.5 倍以上）未満や換金不足は取り消し・利益は同じ取引で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoLiquidator
+chains: [ethereum]
+# constructor(owner, morpho)
+args_ethereum: [0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb]

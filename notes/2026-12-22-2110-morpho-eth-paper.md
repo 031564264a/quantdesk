@@ -23,4 +23,6 @@ Morpho（Ethereum）は作り手への支払いがほとんど無い清算があ
 - 役のモデルを全部 claude-opus-5-6 に。
 
 ## 次に比べる数字
-runner_ds の成績表の fb_liq_morpho_eth：replay_cum の positive と net_usd、race_cum、sec。7 日で合計 5 ドルに届かなければ止める。
+runner_ds の成績表の fb_liq_morpho_eth：replay_cum の positive と net_usd、race_cum、sec。
+
+（12-22 21:20 オーナー指示）期限で止める決まりは無し。試算（eth_call）で 1 回でもプラスになれば自動で本番に出す。live/ の契約は Base の本番 MorphoLiquidator の写し。
