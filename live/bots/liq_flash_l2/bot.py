@@ -43,6 +43,16 @@ OWNER = os.environ.get("KMS_ADDRESS", "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D
 DRY_ADDR = "0x00000000000000000000000000000000000f1a54"  # 試し打ちで契約を置く仮のアドレス
 ART = json.loads((HERE / "FlashLiquidator.json").read_text())
 RUNTIME = ART["deployedBytecode"]
+ART_SPLIT = json.loads((HERE / "FlashLiquidatorSplit.json").read_text())      # 担保を 4 本までの道に分けて売る版（12-23 オーナー許可、Polygon だけ）
+
+
+def art_of(c):
+    """その市場に置く契約。CHAINS の split が True なら分けて売る版。"""
+    return ART_SPLIT if c.get("split") else ART
+
+
+def same_code(code, art):
+    return code.lower().removeprefix("0x") == art["deployedBytecode"].lower().removeprefix("0x")
 
 def pending_unsupported(e):
     """「pending」を受け付けない提供元のエラーか（取引の失敗＝revert は含めない）。"""
@@ -109,7 +119,7 @@ SAFETY_USD = 0.01  # 12-15 19:34 オーナー指示「小さくても利益が�
 # プール：bots/liq_paper_aave/markets.json で確かめ済み。ルーター：Uniswap の公式の配置一覧（SwapRouter02）。
 CHAINS = {
     "polygon": {"chain_id": 137, "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-                "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
+                "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45", "split": True,
                 "wnative": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", "block_sec": 2.0, "log_chunk": 2000, "l1_fee_usd": 0.0, "graph_id": "Co2URyXjnxaw8WqxKyVHdirq9Ahhm5vcTs4dMedAq211"},
     "arbitrum": {"chain_id": 42161, "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
                  "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
@@ -580,7 +590,7 @@ def dry_override(c):
     """FlashLiquidator を仮のアドレスに置き、owner・pool・router をストレージに入れる（デプロイ前の試算）。"""
     slot = lambda i: "0x" + i.to_bytes(32, "big").hex()  # noqa: E731
     word = lambda a: "0x" + bytes.fromhex(a[2:].rjust(64, "0")).hex()  # noqa: E731
-    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(OWNER), slot(1): word(c["pool"]), slot(2): word(c["router"])}}}
+    return {DRY_ADDR: {"code": art_of(c)["deployedBytecode"], "stateDiff": {slot(0): word(OWNER), slot(1): word(c["pool"]), slot(2): word(c["router"])}}}
 
 
 _TWIN = [0.0, {}]
@@ -605,6 +615,7 @@ class Chain(threading.Thread):
         self.n, self.c = name, cfg
         self.limits, self.ledger, self.signer = limits, ledger, signer
         self.contract = os.environ.get(f"CONTRACT_{name.upper().replace('@', '_')}", "") if MODE == "send" else DRY_ADDR
+        self.split = bool(cfg.get("split")) if MODE != "send" else False      # 本番は、置いてある契約を check_contract で見てから True にする
         self.s = stats.setdefault(name, {})
         for k in ("blocks", "candidates", "sim_ok", "sim_positive", "sim_revert", "skipped", "sent", "landed", "reverted", "errors"):
             self.s.setdefault(k, 0)
@@ -1106,7 +1117,7 @@ class Chain(threading.Thread):
             return
         self.send(best, ev, max_fee, tip, native)
 
-    def send(self, best, ev, max_fee, tip, native):
+    def send(self, best, ev, max_fee, tip, native, cur=None):
         if quiet(self.n):
             self.s["skipped"] += 1
             self.s["skip_quiet"] = self.s.get("skip_quiet", 0) + 1
@@ -1147,6 +1158,7 @@ class Chain(threading.Thread):
             self.s["skipped"] += 1
             log_event({"event": "skip_" + why, **ev, "gas": gas})
             return
+        cur = self._cur if cur is None else cur      # interest.py は別のスレッドから呼ぶので、見張りの記録と混ぜない
         box, wei = outbox(self.n), gas * max_fee
         with box.lock:       # 番号を読んでから送り終わるまで、同じチェーンのほかの市場を待たせる（同じ番号を使わない）
             nonce = box.next_nonce(int(rpc(self.n, "eth_getTransactionCount", [OWNER, "pending"]), 16))
@@ -1171,8 +1183,8 @@ class Chain(threading.Thread):
         self.s["sent"] += 1
         lat = round((time.time() - ev["t_detect"]) * 1000)
         self.s["lat_ms_recent"] = (self.s.get("lat_ms_recent") or [])[-19:] + [lat]   # 気づいてから送るまで（ミリ秒）
-        self.inflight[ev["user"]] = self._cur["before"]
-        self._cur["sent"] = True
+        self.inflight[ev["user"]] = cur["before"]
+        cur["sent"] = True
         self.s["inflight_max"] = max(self.s.get("inflight_max", 0), len(self.inflight))
         t = threading.Thread(target=self._finish, args=(h, ev, cost, wei, max_fee, native, getattr(TAG, "v", "latest")), daemon=True)
         try:
@@ -1229,7 +1241,9 @@ class Chain(threading.Thread):
             return
         try:
             code = rpc(self.n, "eth_getCode", [self.contract, "latest"]).lower()
-            self.s["contract_outdated"] = code != ("0x" + RUNTIME.lower().removeprefix("0x"))
+            self.split = same_code(code, ART_SPLIT)
+            self.s["contract_split"], self.s["contract_outdated"] = self.split, not same_code(code, art_of(self.c))
+            self.s.pop("contract_check_error", None)
         except Exception as e:  # noqa: BLE001
             self.s["contract_check_error"] = str(e)[:120]
 
@@ -1401,6 +1415,14 @@ def main():
                 follow.Follow(t, sys.modules[__name__]).start()
     except Exception as e:  # noqa: BLE001
         stats["follow_error"] = f"{type(e).__name__}: {e}"[:200]
+    # 12-23 オーナー許可：利息だけで割れる清算を、割れる最初のブロックに合わせて送る（interest.py）
+    if MODE == "send":
+        try:
+            import interest
+            for t in threads:
+                interest.Interest(t, sys.modules[__name__]).start()
+        except Exception as e:  # noqa: BLE001
+            stats["interest_error"] = f"{type(e).__name__}: {e}"[:200]
     while True:
         time.sleep(30)
         stats["updated"] = int(time.time())

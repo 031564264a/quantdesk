@@ -117,6 +117,16 @@ def test_guards_stay_the_same(m):
                 ["address", "uint256", "uint256", "address", "bytes"], [m["debt"], 1, 0, m["split"], b""])).hex()}, "latest"])
 
 
-def test_the_live_bot_does_not_use_the_draft():
-    for f in ("live/bots/liq_flash_l2/bot.py", "live/bots/liq_flash_l2/follow.py", "live/bots/liq_flash_l2/deploy_contract.py", "live/auto_release.py"):
-        assert "FlashLiquidatorSplit" not in (BOTDIR.parents[2] / f).read_text(encoding="utf-8")
+def test_only_polygon_uses_the_split_contract():
+    """12-23 オーナー許可：入れ替えてよいのは Polygon だけ。ほかの市場は今の契約のまま。"""
+    import hashlib
+    assert [n for n, c in bot.CHAINS.items() if bot.art_of(c) is bot.ART_SPLIT] == ["polygon"]
+    assert not any(c.get("split") for c in bot.load_targets().values())
+    src = (BOTDIR / "contracts" / "src" / "FlashLiquidatorSplit.sol").read_text(encoding="utf-8")
+    assert hashlib.sha256(src.encode()).hexdigest() == bot.ART_SPLIT["source_sha256"]
+
+
+@need_evm
+def test_artifact_is_the_tested_contract(m):
+    code = _rpc(m["url"], "eth_getCode", [m["split"], "latest"])
+    assert code[2:-106] == bot.ART_SPLIT["deployedBytecode"][2:-106]      # 最後の 53 バイトは、コンパイルしたファイルの場所の印

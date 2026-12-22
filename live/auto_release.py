@@ -41,6 +41,9 @@ MORPHO_DIR = ROOT / "live" / "bots" / "liq_morpho_base"
 MORPHO_ENV = ETC / "liq_morpho_base.env"
 MORPHO_SERVICE = "qd-live-liq-morpho-base"
 RELAY = "http://127.0.0.1:8545/live/"
+# 12-23 04:26 オーナー許可「担保を分けて売る契約に、Polygon の本番を入れ替えてよいか → おねがいします」：入れ替えてよいのはこの市場だけ
+SPLIT_MARKETS = ("polygon",)
+SPLIT_NOT_BEFORE = 1797984600      # 2026-12-23 09:10 JST。同じ POL を使う RAIN（09:00）の値段を下げないように、その後で入れ替える
 
 
 def jst(t=None):
@@ -176,7 +179,69 @@ def morpho_redeploy(report, today, limits, save=lambda: None, deploy=run_morpho_
     return True
 
 
-def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
+def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, code=code_at, now=None):
+    """Polygon の契約を、担保を分けて売る版（FlashLiquidatorSplit）に 1 度だけ入れ替える。新しい契約の中身を確かめてから切り替える。前の契約は残る。"""
+    changed = False
+    for m in SPLIT_MARKETS:
+        env, chain, tag = read_env(ENV), m.split("@")[0], m + ":split"
+        cur, key_id = env.get(env_key(m), ""), env.get("KMS_KEY_ID")
+        if not cur or not key_id or limits.get("max_gas_gwei", {}).get(chain, 1) <= 0:
+            continue
+        if (now or time.time()) < SPLIT_NOT_BEFORE:
+            report["split_" + m] = "09:10 JST まで待つ（RAIN の後）"
+            continue
+        norm = lambda c: c.lower().removeprefix("0x")  # noqa: E731
+        want = norm(json.loads((BOT_DIR / "FlashLiquidatorSplit.json").read_text())["deployedBytecode"])
+        if norm(code(chain, cur)) == want:
+            report["split_" + m] = f"latest {cur}"
+            continue
+        if tag in today.setdefault("deploy_failed", []):
+            report["split_" + m] = "deploy_failed（今日はもう出さない）"
+            continue
+        rc, out = deploy(m, key_id, False)
+        bal, cost = parse_estimate(out)
+        if rc or bal is None or bal < cost:
+            report["split_" + m] = f"deposit_needed（残高 ${bal:.4f} < 費用の見積もり ${cost:.4f}）" if bal is not None and not rc else "estimate_failed：" + (out.strip().splitlines() or [""])[-1][:160]
+            continue
+        today["deploy_failed"].append(tag)      # 送る前に印を残す（P138）。成功したら外す
+        save()
+        try:
+            rc, out = deploy(m, key_id, True)
+        except Exception as e:  # noqa: BLE001
+            rc, out = 1, f"{type(e).__name__} {str(e)[:120]}"
+        today["deploys"] += 1
+        today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
+        addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
+        if rc or not addr:
+            report["split_" + m] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
+            continue
+        for _ in range(5):                      # 送った直後は、まだ中身を返さない提供元がある
+            try:
+                same = norm(code(chain, addr.group(1))) == want
+            except Exception:  # noqa: BLE001
+                same = False
+            if same:
+                break
+            time.sleep(3)
+        if not same:
+            report["split_" + m] = f"code_mismatch {addr.group(1)}（切り替えない。今日はもう出さない）"
+            continue
+        today["deploy_failed"].remove(tag)
+        body = re.sub(rf"(?m)^{env_key(m)}=.*\n?", "", ENV.read_text()).rstrip("\n")
+        tmp = ENV.with_name(ENV.name + ".tmp")      # 途中で止まっても設定を失わないように、別のファイルに書いて入れ替える
+        tmp.write_text(body + f"\n# {jst(now)} auto_release（オーナー許可 12-23 04:26）。前の契約 {cur}\n{env_key(m)}={addr.group(1)}\n")
+        st = ENV.stat()
+        os.chmod(tmp, st.st_mode & 0o777)
+        if hasattr(os, "chown"):
+            os.chown(tmp, st.st_uid, st.st_gid)
+        os.replace(tmp, ENV)
+        report["split_" + m] = f"deployed {addr.group(1)}（前 {cur}）"
+        report["deployed"].append({"market": tag, "contract": addr.group(1), "cost_est_usd": cost, "t": jst(now)})
+        changed = True
+    return changed
+
+
+def main(deploy=run_deploy, now=None, morpho=morpho_redeploy, split=split_redeploy):
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now + 9 * 3600))
     try:
@@ -248,6 +313,10 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
         report["deployed"].append({"market": m, "contract": addr.group(1), "cost_est_usd": cost, "t": jst(now)})
         st.setdefault("history", []).append(report["deployed"][-1])
         changed = True
+    try:
+        changed = split(report, today, limits, lambda: save_state(st), deploy=deploy, now=now) or changed
+    except Exception as e:  # noqa: BLE001
+        report["split_error"] = f"{type(e).__name__} {str(e)[:160]}"
     if changed:
         subprocess.run(["systemctl", "restart", SERVICE], capture_output=True, timeout=60)
         report["restarted"] = SERVICE

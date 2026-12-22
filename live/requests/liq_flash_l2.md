@@ -40,7 +40,7 @@ Aave v3 の小口（借入 20〜5,000 ドル）の清算を、Polygon・Arbitrum
 - 呼べるのは owner（KMS のアドレス）だけ。フラッシュローンのコールバックは自分が始めたときだけ受け付ける（`test_only_owner`、`test_callback_rejects_outsiders`）。
 
 ## 1 日の損失上限
-リバートや受領書の無い送信のガス代を日ごと（UTC）に `ledger.json` へ足し、`n_daily_loss_usd`（2 ドル）に届く送信はしない。
+リバートや受領書の無い送信のガス代を日ごと（UTC）に `ledger.json` へ足し、`n_daily_loss_usd`（20 ドル、全部の本番 bot の合計。12-23 オーナー指示）に届く送信はしない。
 
 ## 必要な残高（合計 10 ドル以内：X_total_at_risk_usd）
 | チェーン | 通貨 | 額の目安 | 用途 |
@@ -53,7 +53,7 @@ Aave v3 の小口（借入 20〜5,000 ドル）の清算を、Polygon・Arbitrum
 
 ## 止める条件
 - `/etc/quantdesk/KILL` を作る（全本番 bot が次の送信の前に止まる）／`sudo systemctl stop qd-live-liq-flash-l2`
-- 自動：1 日の損失が 2 ドル、ガス価格が上限超え → その日はその分を送らない
+- 自動：1 日の損失が 20 ドル（全部の本番 bot の合計）、ガス価格が上限超え → その日はその分を送らない
 - Opus の判断で止めるとき：1 週間でリバートの合計がプラスの合計を上回ったら、停止を提案する
 
 ## 証拠
@@ -65,7 +65,7 @@ Aave v3 の小口（借入 20〜5,000 ドル）の清算を、Polygon・Arbitrum
 - 条件 1A：**まだ無い**（試し打ちの sim_positive が 1 以上になったらここに tx の元のブロック・借り手・試算の純益を書く）。
 
 ## オーナーがやること（1A の証拠が出てから）
-1. `live/limits.yaml` の上限を確認する（今の値：合計 10・1 回 0.5・1 日 2 ドル、max_gas_gwei は上のとおり）。
+1. `live/limits.yaml` の上限を確認する（今の値：合計 150・1 回 2・1 日 20 ドル、12-23、max_gas_gwei は上のとおり）。
 2. KMS のアドレス `0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3` に、上の表の額だけ入金する（中間ウォレット）。
 3. 送信に使うライブラリを入れる（初回だけ）：`/home/ubuntu/qd/bin/pip install rlp eth-keys boto3`
    続けて、サーバーで契約をデプロイする（チェーンごと）：

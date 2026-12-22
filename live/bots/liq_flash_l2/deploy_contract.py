@@ -27,7 +27,7 @@ def main():
     c = chains[chain]
     if bot.KILL.exists():
         raise SystemExit("停止スイッチ /etc/quantdesk/KILL がある")
-    code = bot.ART["bytecode"] + encode(["address", "address", "address"], [bot.OWNER, c["pool"], c["router"]]).hex()
+    code = bot.art_of(c)["bytecode"] + encode(["address", "address", "address"], [bot.OWNER, c["pool"], c["router"]]).hex()
     if not code.startswith("0x"):
         code = "0x" + code
     gas = int(int(bot.rpc(chain, "eth_estimateGas", [{"from": bot.OWNER, "data": code}]), 16) * 1.2)

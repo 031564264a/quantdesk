@@ -1,0 +1,228 @@
+"""利息だけで割れる清算を、割れる最初のブロックに合わせて送る（12-23 オーナー許可「1も2もおねがいします」）。liq_flash_l2 の一部。
+
+まねた相手：0x36f611e6…（Polygon 99494292、担保と借入が同じ DAI の清算。notes/fb/2026-12-23-0357-interest-due.md）。
+担保と借入が同じ 1 つの通貨の人は値段では割れず、利息の差だけで割れるので、割れる時刻を前もって計算できる。
+
+流れ：
+  1. 試し打ち（paper）が 10 分ごとに出す interest_due（誰が・いつ割れるか）を読む
+  2. その時刻が近い人だけ、「次のブロックの時刻」に進めた本番と同じ清算の試算をくり返す（通らなければ何もしない）
+  3. 通って、ガス代の上限を引いて黒字なら、すぐ 1 本だけ送る。1 人に 1 本（外れたら、いつもの見張りに任せる）
+割り込みではない：ほかの人の取引を見て前に入ることはしない。時刻で開く清算に、開く時刻に合わせて出すだけ。
+損の上限：早すぎたら取り消しになり、失うのはガス代だけ。その額が EARLY_USD を超えないようにチップを抑え、SKIP_USD を超えるときは送らない。
+送る前の守り（換金できる通貨だけ・1 回と 1 日の上限・停止スイッチ・RAIN の時間・最低利益）は bot.py の send をそのまま通る。
+"""
+import json
+import threading
+import time
+
+ARM_SEC, KEEP_SEC = 600, 900      # 割れる見込みの何秒前から、何秒後まで見るか
+FIRE_GAP_SEC = 3600               # 同じ人にもう 1 本出すまで（実際には 1 人 1 本）
+PROBE_SEC, PROBE_MAX = 1800, 3    # 30 分ごとに、近い 3 人の「割れた後の時刻」の試算が本番の道で通るかを stats に残す（送らない）
+LEAD_SEC = 0.2                    # 1 秒より短いブロックのチェーン：署名と送信にかかる分だけ早く始める
+SIGN_SEC = 0.15                   # ブロックを作り始める時刻に着くように、番号の読み取りと署名の分だけ早く始める
+FAIL_GAS = 400_000                # 早すぎて取り消しになったときのガス（12-23 の試算：Polygon 38.3 万・Base 27.8 万・Arbitrum 28.4 万）
+EARLY_USD, SKIP_USD = 0.05, 0.10  # オーナーに伝えた「早すぎた時の損 0.02〜0.05 ドル」に収める／標準のチップでもこれを超えるなら送らない
+
+
+def next_times(stamps):
+    """ブロックの時刻（秒、古い順）→ (次の時刻, その次の時刻, その次のブロックを作り始める時刻)。
+    Polygon は 1 秒と 2 秒が交互（1.5 秒おき）なので、直前の間隔から次を決める。同じ間隔で並ぶチェーンはその間隔。"""
+    gaps = [b - a for a, b in zip(stamps, stamps[1:])]
+    if gaps and set(gaps[-6:]) == {1, 2} and all(a != b for a, b in zip(gaps[-6:], gaps[-5:])):
+        g = 3 - gaps[-1]
+        t1 = stamps[-1] + g
+        t2 = t1 + 3 - g
+        return t1, t2, t2 + (0.5 if 3 - g == 1 else 0.0) - 1.5      # 秒未満は切り捨てられている：1 秒の間隔の後は .5
+    g = max(1, round(sum(gaps[-6:]) / len(gaps[-6:]))) if gaps else 2
+    return stamps[-1] + g, stamps[-1] + 2 * g, float(stamps[-1] + g)
+
+
+def limit_fee(max_fee, tip, base, tip_std, native):
+    """早すぎたときの損が EARLY_USD に収まるまでチップを下げる（標準のチップより下げない）。(maxFeePerGas, チップ, 早すぎたときの損 USD)"""
+    floor = base + base // 8
+    top = int(EARLY_USD / native * 1e18 / FAIL_GAS)
+    max_fee = min(max_fee, max(top, floor + tip_std))
+    tip = max(min(tip, max_fee - floor), min(tip_std, max_fee))
+    return max_fee, tip, FAIL_GAS * min(max_fee, base + tip) / 1e18 * native
+
+
+class Interest(threading.Thread):
+    def __init__(self, ch, api):
+        super().__init__(daemon=True)
+        self.ch, self.api, self.n = ch, api, ch.n
+        self.s = ch.s["interest_live"] = {"armed": 0, "sims": 0, "sim_ok": 0, "sent": 0, "errors": 0, "skipped": {}, "probe": []}
+        self.fast = ch.c["block_sec"] <= 1 or self.n.split("@")[0] == "base"      # Base は 0.2 秒おき（12-23 実測）
+        self.fired, self.pos, self.q = {}, {}, (0.0, None)
+        self.stamps, self.last, self._rows, self.probe_at = [], None, (0.0, []), 0.0
+
+    # ---- 読み取り ----
+    def rows(self):
+        if time.time() - self._rows[0] > 30:
+            try:
+                j = json.loads((self.api.HERE / "stats_dryrun.json").read_text())
+                got = (j.get(self.n) or {}).get("interest_due") or [] if time.time() - float(j.get("updated") or 0) < 3600 else []
+            except (OSError, ValueError):
+                got = self._rows[1]           # 書いている途中：前の一覧を使う
+            self._rows = (time.time(), got)
+        return self._rows[1]
+
+    def position(self, user):
+        """担保と借入が同じ 1 つの通貨のままか。(資産, 借入の量, 小数, 値段, 借入 USD) か None。1 分使い回す。"""
+        t, p = self.pos.get(user, (0.0, None))
+        if time.time() - t > 60:
+            if self.ch.reserves is None:
+                self.ch.load_reserves()
+            debts, cols = self.ch.positions(user)
+            debts, cols = [d for d in debts if d[1]], [c for c in cols if c[1]]
+            p = debts[0] if len(debts) == len(cols) == 1 and debts[0][0] == cols[0][0] else None
+            self.pos[user] = (time.time(), p)
+        return p
+
+    def quote(self):
+        """native の値段・基本料金・標準のチップ・残高。5 秒使い回す（割れる前に読んでおく）。"""
+        if time.time() - self.q[0] > 5:
+            ch, sub = self.ch, self.api.submit
+            jobs = [sub(ch.native_usd), sub(self.api.rpc, self.n, "eth_getBlockByNumber", ["latest", False]), sub(ch.tip_quote), sub(ch.balance_quote)]
+            native, blk, tip, bal = [j.result() for j in jobs]
+            self.q = (time.time(), (native, int(blk["baseFeePerGas"], 16), tip, bal))
+        return self.q[1]
+
+    # ---- 試算 ----
+    def sim(self, user, p, at, extra=1000):
+        """時刻を at に進めた、本番と同じ清算の試算。いちばん利益の大きい額の dict か None。extra：返す額の余り（1/extra）。"""
+        a = self.api
+        asset, bal, dec, px, usd = p
+        full, path = bal + bal // extra + 1, a.v3_path([asset, asset], [500])
+        best = None
+        for amount in ([full] if usd < 2000 else [bal // 2, full]):
+            self.s["sims"] += 1
+            tx = {"from": a.OWNER, "to": self.ch.contract, "data": "0x" + a.liq_data(asset, asset, user, amount, path, 0).hex()}
+            try:
+                profit = int(a.rpc(self.n, "eth_call", [tx, "latest", {}, {"time": hex(int(at))}], 2), 16)
+            except RuntimeError as e:         # 取り消し（まだ割れていない・一部しか返せない）は当たり前。それ以外は数える
+                if "revert" not in str(e).lower():
+                    self._err(e)
+                continue
+            if best is None or profit > best["profit"]:
+                best = {"collateral": asset, "debt": asset, "amount": amount, "fee": "same", "path": path.hex(), "profit": profit,
+                        "profit_usd": round(profit * px / 10 ** dec / 1e8, 6), "debt_price": px, "debt_dec": dec}
+        return best
+
+    # ---- 送信 ----
+    def skip(self, why):
+        self.s["skipped"][why] = self.s["skipped"].get(why, 0) + 1
+
+    def fire(self, user, best, at, head=None):
+        a, ch = self.api, self.ch
+        if user in ch.inflight or time.time() - self.fired.get(user, -1e9) < FIRE_GAP_SEC:
+            return None
+        native, base, tip_std, bal = self.quote()
+        if bal is not None:
+            bal = max(0, bal - a.outbox(self.n).wei)
+        gas, l1 = 2_500_000 if self.n == "arbitrum" else 1_200_000, ch.c["l1_fee_usd"]
+        max_fee, tip = a.bid(self.n, best["profit_usd"], base, tip_std, gas, native, l1, ch.limits, ch.ledger.loss_today(), bal)
+        max_fee, tip, early = limit_fee(max_fee, tip, base, tip_std, native)
+        cost = gas * max_fee / 1e18 * native + l1
+        ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": a.MODE, **best, "interest": True, "at": int(at),
+              "gas_cost_cap_usd": round(cost, 6), "net_usd_worst": round(best["profit_usd"] - cost, 6), "cap_gas": gas, "balance_wei": bal,
+              "early_loss_usd": round(early + l1, 6), "base_gwei": base / 1e9, "tip_gwei": tip / 1e9, "max_fee_gwei": max_fee / 1e9, "t_detect": time.time()}
+        why = None
+        if early + l1 > SKIP_USD:
+            why = "early_loss"
+        elif ev["net_usd_worst"] < a.SAFETY_USD or cost > ch.limits.get("x_per_tx_usd", 0):
+            why = "cost"                      # send は見積もり（eth_estimateGas）に進むが、割れる前は必ず失敗する
+        else:
+            why = a.preflight(cost, ch.limits, ch.ledger, self.n, max_fee, base)
+        if why:
+            self.skip(why)
+            return None
+        ch.inflight[user] = None              # いつもの見張りが同じ人に同時に出さないように、先に印を付ける
+        t = None
+        try:
+            t = ch.send(best, ev, max_fee, tip, native, cur={"before": None, "sent": False})
+        finally:
+            if t is None:
+                ch.inflight.pop(user, None)
+                self.fired[user] = time.time() - FIRE_GAP_SEC + 10      # 断られた・見送った：10 秒は試さない
+        if t is not None:
+            self.fired[user] = time.time()
+            self.s["sent"] += 1
+        return t
+
+    # ---- 見張り ----
+    def try_all(self, due, at, head=None):
+        """at の時刻で通る人に出す。通った人の一覧を返す。"""
+        hit = self.find(due, at)
+        for u, b in hit:
+            self.fire(u, b, at, head)
+        return hit
+
+    def find(self, due, at):
+        jobs = [(r["user"], self.api.submit(self.sim, r["user"], p, at)) for r in due if (p := self.position(r["user"]))]
+        hit = [(u, b) for u, j in jobs if (b := j.result())]
+        self.s["sim_ok"] += len(hit)
+        return hit
+
+    def step(self, due):
+        self.quote()
+        if self.fast:
+            at = int(time.time() + LEAD_SEC)
+            if at == self.last:
+                return time.sleep(0.03)
+            self.last = at
+            self.try_all(due, at)
+            return None
+        blk = self.api.rpc(self.n, "eth_getBlockByNumber", ["latest", False], 3)
+        h, ts = int(blk["number"], 16), int(blk["timestamp"], 16)
+        if self.last is not None and h <= self.last:
+            return time.sleep(0.15)
+        if self.last is None or h != self.last + 1:         # 飛んだ：間の時刻を読み直す
+            self.stamps = [int(self.api.rpc(self.n, "eth_getBlockByNumber", [hex(i), False], 3)["timestamp"], 16) for i in range(h - 7, h)]
+        self.last = h
+        self.stamps = self.stamps[-9:] + [ts]
+        t1, t2, start = next_times(self.stamps)
+        if self.try_all(due, t1, h):
+            return None
+        later = self.find(due, t2)
+        if later:                             # 次の次のブロックで割れる：作り始める時刻に着くように待って出す
+            wait = start - SIGN_SEC - time.time()
+            if wait > 3:
+                return None
+            time.sleep(max(0.0, wait))
+            for u, b in later:
+                self.fire(u, b, t2, h)
+        return None
+
+    def probe(self):
+        """近い人の「割れる見込みの 1 日後」の試算。本番の道で時刻を進めた試算が通ることを、割れる前に確かめておく（送らない）。"""
+        out = []
+        for r in self.rows()[:PROBE_MAX]:
+            p = self.position(r["user"])
+            b = self.sim(r["user"], p, r["due_at"] + 86400, extra=20) if p else None      # 先の利息の分だけ多めに返す
+            out.append({"user": r["user"], "due_at": r["due_at"], "debt_usd": r.get("debt_usd"), "ok": bool(b), "profit_usd": b and b["profit_usd"]})
+        self.s["probe"], self.s["probe_at"] = out, int(time.time())
+
+    def once(self):
+        now = time.time()
+        due = [r for r in self.rows() if -KEEP_SEC < r["due_at"] - now < ARM_SEC and now - self.fired.get(r["user"], -1e9) > FIRE_GAP_SEC
+               and r["user"] not in self.ch.inflight]
+        self.s["armed"] = len(due)
+        if due:
+            return self.step(due)
+        self.last = None
+        if now - self.probe_at > PROBE_SEC and self.rows():
+            self.probe_at = now
+            self.probe()
+        return time.sleep(5)
+
+    def _err(self, e):
+        self.s["errors"] += 1
+        self.s["last_error"] = f"{type(e).__name__}: {e}"[:200]
+
+    def run(self):
+        while True:
+            try:
+                self.once()
+            except Exception as e:  # noqa: BLE001
+                self._err(e)
+                time.sleep(1)

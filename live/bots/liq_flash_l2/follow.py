@@ -13,6 +13,7 @@
   3. 試算が成功し、ガス代の上限を引いて黒字で、利益が換金できる通貨のときだけ送る（守りは bot.py の send と同じ）
 SEND が False の間は送らず、間に合っていたか（競争相手の取引が見えた時刻との差）だけを記録する。
 """
+import itertools
 import threading
 import time
 
@@ -27,12 +28,52 @@ GAS_HF = 25_000_000              # 40 人の HF をまとめて読むガス
 SEND_GAP_SEC = 0.01              # 1 本目を出してから 2 本目を出すまで。返事は待たない
 PREP_SEC, PLAN_SEC, FEED_SEC = 20, 180, 3600
 GAS_SIM = 3_000_000
+GAS_SPLIT = 6_000_000            # 分けて売る組（12-23 の再現：99490305 で 386 万・99489697 で 292 万。300 万では必ず取り消しになる）
+GAS_SPEC = 24_000_000            # 1 回の試算に並べる清算のガスの合計（前と同じ 8 人 × 300 万。提供元の上限を超えないように）
+
+
+def gas_cap(plan):
+    return GAS_SPLIT if plan["fee"].startswith("split:") else GAS_SIM
+
+
+def within_gas(spec):
+    """並べる清算を、ガスの合計が GAS_SPEC に収まるまでにする（見積もりの良い順）。外れた人は後の 1 件ずつの試算に回る。"""
+    out, n = [], 0
+    for u, p in spec:
+        if n + gas_cap(p) <= GAS_SPEC:
+            out.append((u, p))
+            n += gas_cap(p)
+    return out
 TOP_JOBS = 3
 QUOTE_CHUNK = 4
 MULTI_MAX = 3               # 1 回の更新で割れた人に続けて送る数（12-23、notes/fb/2026-12-23-0355-follow-multi.md。前は 1 人だけ）
 # 12-23（notes/fb/2026-12-23-0345-follow-weth-route.md）：WETH を挟む道も見積もる。勝者の 24 件のうち大口 3 件で、いちばん良い道の見積もりが
 # 合計 187 → 396 ドルになった。読む回数を増やしすぎないよう、良かった手数料の組だけ
 WETH_FEES = ("500/500", "500/3000")
+# 12-23 オーナー許可（notes/fb/2026-12-23-0350-split-sale.md）：5,000 ドル以上の借金は、担保を別々のプールの道に分けて売る組も見積もる。
+# 契約が分けて売る版（bot.py の ch.split）のときだけ。返す額は 500 ドルきざみ
+SPLIT_MIN_USD, SPLIT_UNIT, SPLIT_GAIN = 5000, 500, 0.5
+SPLIT_STEPS = (1, 2, 3, 4, 6, 8, 10, 14, 20)
+
+
+def best_split(quotes, cap, unit_cost):
+    """quotes：道ごとの {きざみの数: 受取額}。合計が cap 以下で、受取 − 返す額（手数料 0.05% 込み）がいちばん大きい組。(利益, [きざみの数…]) か None"""
+    best = None
+    for ks in itertools.product(*[[0, *q] for q in quotes]):
+        n = sum(ks)
+        if 0 < n <= cap:
+            p = sum(q[k] for q, k in zip(quotes, ks) if k) - n * unit_cost * 10005 // 10000
+            if best is None or p > best[0]:
+                best = (p, list(ks))
+    return best
+
+
+def split_path(paths, ks):
+    """FlashLiquidatorSplit に渡す形。1 本だけならふつうの経路。"""
+    legs = [(k, p) for k, p in zip(ks, paths) if k]
+    if len(legs) == 1:
+        return legs[0][1]
+    return encode(["uint16[]", "bytes[]"], [[k * 10000 // sum(ks) for k, _ in legs], [p for _, p in legs]])
 
 
 def inner_target(tx):
@@ -128,9 +169,49 @@ class Follow(threading.Thread):
             for o, got in zip(part, self.quote(part)):
                 if got:
                     out.append((got - o[1] - o[1] // 2000, o))
+        if getattr(ch, "split", False) is True and d_usd >= SPLIT_MIN_USD:
+            try:
+                out += self.split_opts(out, d_bal, d_dec, d_px, d_usd, cols)
+            except Exception as e:  # noqa: BLE001  分け方が決められなくても、1 本の道は使う
+                self._err(e)
         out.sort(key=lambda x: -x[0])
         return [{"est_usd": round(p * d_px / 10 ** d_dec / 1e8, 4), "collateral": o[0], "debt": d, "amount": o[1], "fee": o[3], "path": o[4],
                  "debt_price": d_px, "debt_dec": d_dec} for p, o in out[:6] if p > 0]
+
+    def split_opts(self, out, d_bal, d_dec, d_px, d_usd, cols):
+        """別々のプールを通る道（直・USDC 経由・WETH 経由から 1 本ずつ）に分ける、いちばん良い組。[(利益, 組)] か []。"""
+        one = [x for x in out if x[1][3] != "same"]
+        if not one:
+            return []
+        top = max(one, key=lambda x: x[0])
+        c = top[1][0]
+        _, _, c_dec, c_px, c_usd = next(x for x in cols if x[0] == c)
+        small, legs = min(o[1] for _, o in one if o[0] == c), {}
+        for p, o in one:
+            if o[0] == c and o[1] == small:
+                mid = o[4][23:43] if len(o[4]) > 43 else b""       # 途中の通貨が違えば、使うプールは全部別（受取額を足してよい）
+                if mid not in legs or p > legs[mid][0]:
+                    legs[mid] = (p, o[4])
+        paths = [p for _, p in sorted(legs.values(), key=lambda x: -x[0])[:3]]
+        if len(paths) < 2:
+            return []
+        bonus = self.bonus.get(c, 1.05)
+        cap = int(min(d_usd / 2, (c_usd - 1000) / bonus) // SPLIT_UNIT)      # 半分まで。残る担保も 1,000 ドルを切らせない（MustNotLeaveDust）
+        amt = int(d_bal * SPLIT_UNIT / d_usd)
+        got = int(amt * d_px * bonus / c_px * 10 ** c_dec / 10 ** d_dec)
+        ask = [(i, k, (c, amt * k, got * k, "", p)) for i, p in enumerate(paths) for k in SPLIT_STEPS if k <= cap]
+        quotes = [{} for _ in paths]
+        for i in range(0, len(ask), QUOTE_CHUNK):
+            part = ask[i:i + QUOTE_CHUNK]
+            for (j, k, _), v in zip(part, self.quote([x[2] for x in part])):
+                if v:
+                    quotes[j][k] = v
+        best = best_split(quotes, cap, amt)
+        if best is None or (best[0] - top[0]) * d_px / 10 ** d_dec / 1e8 < SPLIT_GAIN:
+            return []
+        self.s["split_planned"] = self.s.get("split_planned", 0) + 1
+        n = sum(best[1])
+        return [(best[0], (c, amt * n, got * n, "split:" + "/".join(str(k * SPLIT_UNIT) for k in best[1]), split_path(paths, best[1])))]
 
     def quote(self, part):
         """経路ごとの受取額。薄いプールの見積もりはガスを使い切り、まとめた全部が「out of gas」になるので、そのときは 1 本ずつ聞き直す。"""
@@ -150,6 +231,8 @@ class Follow(threading.Thread):
         a, ch = self.api, self.ch
         if ch.reserves is None:
             ch.load_reserves()
+        if ch.s.get("contract_check_error"):      # 起動のときに契約を読めなかった：読み直す（読めるまでは分けずに売る）
+            ch.check_contract()
         if time.time() - self.feeds_at > FEED_SEC:
             self.load_feeds()
         watch = list(ch.watch)
@@ -210,7 +293,7 @@ class Follow(threading.Thread):
         calls = [{"from": tx["from"], "to": tx["to"], "data": tx["input"], "gas": tx["gas"]}, {"to": a.MULTICALL3, "data": "0x" + data.hex(), "gas": hex(GAS_HF)}]
         for u, p in spec:
             d = a.liq_data(p["collateral"], p["debt"], u, p["amount"], p["path"], 0)
-            calls.append({"from": a.OWNER, "to": self.ch.contract, "data": "0x" + d.hex(), "gas": hex(GAS_SIM)})
+            calls.append({"from": a.OWNER, "to": self.ch.contract, "data": "0x" + d.hex(), "gas": hex(gas_cap(p))})
         st = {"calls": calls}
         if a.MODE != "send":
             st["stateOverrides"] = a.dry_override(self.ch.c)
@@ -243,7 +326,7 @@ class Follow(threading.Thread):
     def sim_liq(self, tx, user, plan):
         a = self.api
         data = a.liq_data(plan["collateral"], plan["debt"], user, plan["amount"], plan["path"], 0)
-        ok, r = self._sim(tx, {"from": a.OWNER, "to": self.ch.contract, "data": "0x" + data.hex(), "gas": hex(GAS_SIM)})
+        ok, r = self._sim(tx, {"from": a.OWNER, "to": self.ch.contract, "data": "0x" + data.hex(), "gas": hex(gas_cap(plan))})
         if not ok or r["status"] != "0x1":
             return None
         return self._liq_row(user, plan, r)
@@ -259,7 +342,7 @@ class Follow(threading.Thread):
         if price is None or not near:
             return None
         est = lambda u: self.plans[u][1][0]["est_usd"]  # noqa: E731
-        spec = [(u, self.plans[u][1][0]) for u in sorted([u for h, u in near if h < SPEC_HF], key=est, reverse=True)[:SPEC_MAX]]
+        spec = within_gas([(u, self.plans[u][1][0]) for u in sorted([u for h, u in near if h < SPEC_HF], key=est, reverse=True)[:SPEC_MAX]])
         # 番号（nonce）は試算と同時に読み始める（前は送る直前に読んでいた）。新しさは同じ
         nonce = self.api.submit(self.api.rpc, self.n, "eth_getTransactionCount", [self.api.OWNER, "pending"]) if SEND and self.api.MODE == "send" else None
         tried = {u for u, _ in spec}
@@ -307,7 +390,7 @@ class Follow(threading.Thread):
     def decide(self, tx, price, best, ev, nonce=None, more=False):
         a, ch = self.api, self.ch
         native = self.native_usd()
-        gas = min(int(best["gas_used"] * 1.3), a.GAS_LIMIT_MAX)
+        gas = min(int(best["gas_used"] * 1.3), max(a.GAS_LIMIT_MAX, gas_cap(best)))
         cost = (gas + 21000) * (price + 1) / 1e18 * native
         ev.update({"user": best["user"], "collateral": best["collateral"], "debt": best["debt"], "amount": best["amount"], "fee": best["fee"],
                    "profit_usd": round(best["profit_usd"], 6), "gas": gas, "gas_cost_usd": round(cost, 6)})
