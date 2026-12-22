@@ -73,7 +73,7 @@ NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無い�
 NATIVE_MIN_USD = 0.2
 L1_FEE_USD = 0.0             # HyperEVM は L1 に載せる分が無い
 LOG_CHUNK = 1000             # 1 回の eth_getLogs の幅（断られたら半分にする）
-BACK_MAX = 2_600_000         # さかのぼる上限（1 秒 1 ブロックとして約 30 日）
+BACK_MAX = 20_000_000        # さかのぼる上限（1 秒 1 ブロックとして約 230 日。12-23：前は 260 万＝30 日で、他人が清算した 3 件は 3 件とも知らない借り手だった）
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb2a9"    # 仮の置き場所（契約は未デプロイ）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
@@ -84,9 +84,15 @@ VENUES_TTL = 24 * 3600
 MIN_CHUNK = 125
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（提供元の遅れで「範囲が先頭を超える」と断られるのを避ける）
 FWD_CHUNKS = 3            # 中継の hyperevm は公開ノード 1 本（1 秒に 1 回）。読む回数を抑える
-BACK_CHUNKS = 2
+BACK_CHUNKS = 6            # HEAVY_BUDGET_SEC で切り上げる
+CHUNK_UP_OK = 40          # 続けて 40 回読めたら幅を倍に戻す（前は一度縮むと 125 のまま戻らなかった。bsc_cb06 の P136 と同じ）
 FWD_START = 2000
-MAX_BORROWERS = 1500      # getUserAccountData を毎回全員に読むので、読む回数を抑える
+MAX_BORROWERS = 12000     # 12-23：1,500 → 12,000。毎回読むのは割れそうな人だけにした（前は全員を読んで 1 回 約 8 秒、最近の 1,500 人しか残らなかった）
+HEAVY_SEC = 20            # さかのぼりと、順ぐりの読み直しは 20 秒に 1 回
+HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）
+SWEEP_CHUNKS = 4          # 重い回に順に読む人数 ÷ MC_CHUNK
+HOT_HF = 1.10             # これより低い人を毎回読む
+HOT_N = 450
 MC_CHUNK = 150
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
 MAX_ROUTES = 6
@@ -204,6 +210,8 @@ def rpc_kind(e):
         return "rpc_denied"
     # 12-19 18:50 paper-judge：hyperevm の提供元は重い logs を「execution aborted (timeout = 5s)」で断る。
     # rpc_denied に数えて幅を狭めず、古い側が進まなかった（fb_liq_morpho_hyperevm と同じ扱いにする）
+    if "beyond current head" in m:        # 「block range extends beyond current head」。範囲が広いのではなく、提供元が遅れているだけ（12-23：幅が 125 に縮んだ原因）
+        return "rpc_lag"
     if "range" in m or "execution aborted" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m) or "limit" in m:
         return "rpc_range"
     if "beyond" in m or "above the latest" in m or "not found" in m or "lag" in m:
@@ -458,6 +466,15 @@ def parse_logs(logs):
     return borrowers, liqs
 
 
+def heavy_due(state):
+    """重い読み取り（さかのぼり・順ぐりの読み直し）をしてよい回か。1 回の step に 1 度だけ呼ぶ。"""
+    now = time.time()
+    state["heavy"] = now - state.get("heavy_t", 0) >= HEAVY_SEC
+    if state["heavy"]:
+        state["heavy_t"] = now
+    return state["heavy"]
+
+
 def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     known = state.setdefault("borrowers", {})
@@ -468,6 +485,9 @@ def scan(state, head, res):
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
+    if state.get("back_max") != BACK_MAX:         # 上限を広げたら、続きからさらに古い側へ
+        state["back_floor"] = max(0, min(state["back_floor"], tip - BACK_MAX))
+        state["back_max"] = BACK_MAX
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
 
@@ -476,6 +496,14 @@ def scan(state, head, res):
         fail(res, k, where + ":" + str(e)[:120])
         if k == "rpc_range":
             state["chunk"] = max(MIN_CHUNK, chunk // 2)
+            state["chunk_ok"] = 0
+
+    def grow(n):
+        if n < chunk:           # 新しい側の数ブロックだけの読みは、広い幅が通る証拠にならない
+            return
+        state["chunk_ok"] = state.get("chunk_ok", 0) + 1
+        if state["chunk_ok"] >= CHUNK_UP_OK:      # 次の回から効く
+            state["chunk"], state["chunk_ok"] = min(LOG_CHUNK, chunk * 2), 0
 
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -490,7 +518,11 @@ def scan(state, head, res):
         known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
         fresh += liqs
         state["fwd"] = to + 1
-    for _ in range(BACK_CHUNKS):
+        grow(to - frm + 1)
+    back_t = time.time()
+    for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
+        if time.time() - back_t > HEAVY_BUDGET_SEC:
+            break
         to = state["back"] - 1
         frm = max(state["back_floor"], to - chunk + 1)
         if to < frm:
@@ -503,22 +535,48 @@ def scan(state, head, res):
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
+        grow(to - frm + 1)
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
     return fresh
 
 
-def unhealthy(state):
-    """getUserAccountData で healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。"""
-    bs = list(state.get("borrowers", {}))
-    out = []
-    res = multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in bs])
-    for b, (ok, ret) in zip(bs, res):
+def read_accounts(bs):
+    """getUserAccountData → {addr: (借入の合計（基準通貨）, hf（1e18 倍）) か、借入が無ければ None}。読めなかった人は入れない。"""
+    out = {}
+    for b, (ok, ret) in zip(bs, multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in bs])):
         if ok and len(ret) >= 192:
             debt, hf = word_int(ret, 1), word_int(ret, 5)
-            if debt > 0 and 0 < hf < 10 ** 18:
-                out.append((b, debt, hf))
-    return sorted(out, key=lambda x: -x[1])
+            out[b] = (debt, hf) if debt > 0 else None
+    return out
+
+
+def unhealthy(state, res):
+    """healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。
+    まだ読んでいない人と割れそうな人（HOT_HF 未満）は毎回、ほかの人は重い回に順ぐりで読む。"""
+    known, seen = state.get("borrowers", {}), state.setdefault("acct", {})
+    for b in [b for b in seen if b not in known]:
+        seen.pop(b)
+    n = SWEEP_CHUNKS * MC_CHUNK
+    todo = [b for b in known if b not in seen][:n]
+    if state.get("heavy", True) and len(todo) < n and seen:
+        ks, at = list(seen), state.get("sweep_at", 0) % len(seen)
+        more = ks[at:at + n - len(todo)]
+        state["sweep_at"] = at + len(more)
+        todo += more
+    hot = sorted((b for b, v in seen.items() if v and v[1] < HOT_HF * 1e18), key=lambda b: (v_debt_small(state, seen[b]), seen[b][1]))[:HOT_N]
+    bs = list(dict.fromkeys(hot + todo))
+    seen.update(read_accounts(bs))
+    live = [v for v in seen.values() if v]
+    unit = state.get("unit") or 1
+    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live) / unit),
+                "heavy": state.get("heavy", True)})
+    return sorted(((b, seen[b][0], seen[b][1]) for b in bs if seen.get(b) and 0 < seen[b][1] < 10 ** 18), key=lambda x: -x[1])
+
+
+def v_debt_small(state, v):
+    """塵の借入（MIN_DEBT_USD 未満）は後ろに並べる。枠を塵で埋めないため。"""
+    return v[0] < MIN_DEBT_USD * (state.get("unit") or 1)
 
 
 def positions_of(state, user):
@@ -625,7 +683,7 @@ def _step(state, res):
     known_before = set(state.get("borrowers", {}))
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, known_before, res)
-    bad = unhealthy(state)
+    bad = unhealthy(state, res)
     eps = state.setdefault("episodes", {})
     bad_set = {b for b, _, _ in bad}
     for b in [b for b in eps if b not in bad_set]:

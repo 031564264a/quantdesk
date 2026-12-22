@@ -601,3 +601,47 @@ def test_venues_unreadable_means_no_route(monkeypatch):
     r = u.step(st)
     assert "venues" not in st and r["fail_kind"] == {"sim_revert_route": 1} and r["revert_detail"] == {"no_pool": 1}
     assert r["sim_positive_step"] == 0 and "intents" not in r and r["evidence_pools_found"] == []
+
+
+def test_beyond_head_does_not_shrink_and_chunk_recovers(monkeypatch):
+    """先頭を超えた断りでは幅を狭めない。狭まっても、続けて読めれば戻る。さかのぼりは HEAVY_SEC に 1 回・時間の上限つき。"""
+    assert u.rpc_kind(Exception("block range extends beyond current head block: requested 5, head 4")) == "rpc_lag"
+    assert u.rpc_kind(Exception("exceed maximum block range: 50000")) == "rpc_range"
+    clock, asked = [1000.0], []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "get_logs", lambda a, b: (asked.append((a, b)), [])[1])
+    res = {"fail_kind": {}, "errors": 0}
+    st = {"fwd": 50_000_000, "back": 49_000_000, "back_floor": 49_000_000, "chunk": 125}
+    u.scan(st, 50_000_100, res)                    # 前の版の続き：上限を広げた分だけ、さらに古い側へ
+    assert st["back_floor"] == 50_000_100 - u.LOG_LAG - u.BACK_MAX and len(asked) == 1 + u.BACK_CHUNKS
+    asked.clear()
+    clock[0] += 1
+    u.scan(st, 50_000_110, res)
+    assert len(asked) == 1 and st["heavy"] is False
+    st.update(chunk=125, chunk_ok=0)
+    for i in range(u.CHUNK_UP_OK):                 # 新しい側の数ブロックだけでは広げない（広い幅が通る証拠にならない）
+        clock[0] += 0.01
+        u.scan(st, 50_000_120 + 10 * i, res)
+    assert st["chunk"] == 125
+    for i in range(u.CHUNK_UP_OK // u.BACK_CHUNKS + 1):
+        clock[0] += u.HEAVY_SEC
+        u.scan(st, 50_000_600, res)
+    assert st["chunk"] == 250
+
+
+def test_unhealthy_reads_only_hot_between_sweeps(monkeypatch):
+    """全員を毎回は読まない。割れそうな人と、まだ読んでいない人は毎回読む。"""
+    bs = ["0x" + f"{i:040x}" for i in range(1, 2001)]
+    acct = {b: (100 * 10 ** 8, 2 * 10 ** 18) for b in bs}
+    acct[bs[7]] = (500 * 10 ** 8, 105 * 10 ** 16)
+    read = []
+    monkeypatch.setattr(u, "read_accounts", lambda x: (read.append(list(x)), {b: acct[b] for b in x})[1])
+    st, res = {"borrowers": {b: 0 for b in bs}, "unit": 10 ** 8, "heavy": True}, {}
+    while len(st.get("acct", {})) < len(bs):
+        assert u.unhealthy(st, res) == []
+    assert res["with_debt"] == 2000 and res["debt_total_usd"] == 200_400 and res["hot"] <= 1
+    st["heavy"] = False
+    read.clear()
+    acct[bs[7]] = (500 * 10 ** 8, 99 * 10 ** 16)
+    assert u.unhealthy(st, res) == [(bs[7], 500 * 10 ** 8, 99 * 10 ** 16)]
+    assert read == [[bs[7]]]

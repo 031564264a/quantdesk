@@ -653,6 +653,7 @@ def test_multicall_is_split_when_out_of_gas(monkeypatch):
 
 
 def test_reads_near_accounts_every_run_and_the_rest_in_turn(monkeypatch):
+    monkeypatch.setattr(u, "REST_EVERY_SEC", 0)       # 順番読みの間隔は test_rest_is_read_every_20_seconds で確かめる
     ch = CountingChain()
     monkeypatch.setattr(u, "rpc", ch.rpc)
     st = _state_with_route(ch)
@@ -840,3 +841,21 @@ def test_dust_near_accounts_are_not_read_every_run():
     finally:
         u.multicall = orig
     assert st2["read_stats"]["near"] == 1
+
+
+def test_rest_is_read_every_20_seconds(monkeypatch):
+    """順番読みは REST_EVERY_SEC に 1 回。間の回は、割れそうな人だけを読む。"""
+    clock, read = [1000.0], []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    bs = ["0x" + f"{i:040x}" for i in range(1, 201)]
+    ok = encode(["uint256"] * 6, [10 ** 18, 10 ** 18, 0, 0, 0, 2 * 10 ** 18])
+    monkeypatch.setattr(u, "multicall", lambda calls, *a: (read.append(len(calls)), [(True, ok)] * len(calls))[1])
+    st = {"borrowers": {b: 0 for b in bs}, "unit": 10 ** 18, "hf": {b: [10 ** 18, 2 * 10 ** 18] for b in bs}}
+    st["hf"][bs[0]] = [10 ** 18, 105 * 10 ** 16]
+    u.unhealthy(st)
+    clock[0] += 1
+    st["hf"][bs[0]] = [10 ** 18, 105 * 10 ** 16]
+    u.unhealthy(st)
+    clock[0] += u.REST_EVERY_SEC
+    u.unhealthy(st)
+    assert read[0] == 1 + u.REST_PER_RUN and read[1] == 1 and read[2] >= u.REST_PER_RUN

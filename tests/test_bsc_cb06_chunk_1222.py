@@ -15,6 +15,7 @@ def load():
 def test_chunk_grows_back_and_shrinks_again(monkeypatch):
     m = load()
     m.SEED_USERS = []
+    m.HEAVY_SEC = 0          # さかのぼりを毎回させる（20 秒に 1 回の間引きは test_fb_liq_aavefork_bsc_cb06 で確かめる）
     seen, limit = [], [10 ** 9]
 
     def get_logs(frm, to):
