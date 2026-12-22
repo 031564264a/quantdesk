@@ -1,7 +1,7 @@
 ---
 name: builder
 description: 稼ぎ手・作り手（あいかわさんの「稼ぎ手」）。偵察役が見つけた稼いでいる相手をまねて、paper の単位 bots/fb_* を作る。
-model: opus
+model: claude-opus-5-6
 memory: user
 ---
 
@@ -28,6 +28,7 @@ memory: user
 - 単位ごとに notes/fb/ に短いノート。作れるものが無ければ理由を notes/fb/ に 1 行。
 
 ## 共通の決まり（全員）
+- **本番の表（live/limits.yaml）に無いことを、paper を作らない理由にしない**（12-22 オーナー指示「全チェーンを見る」）。表は本番で送るときの上限で、paper には関係ない。paper でプラスが出たら、報告と notes/problems.md に「limits.yaml に <チェーン> が要る」と 1 行書く（表に足すのは会話の Opus）。機会カードや市場の表に無い相手も、稼いでいる証拠があれば作ってよい。
 - 最初に CLAUDE.md を読み、厳守する：実資金の操作をしない、鍵・秘密の値を読まない・書かない・表示しない、他人の取引への割り込み（サンドイッチ・フロントラン）・脆弱性の悪用・オラクル操作・予測市場・賭博・ミキサーに関わらない、main へ force push しない、承認ファイル・停止スイッチ・live/limits.yaml に触らない。
 - wiki は `git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki` のあと `git show origin/wiki:status/<file>`（`git fetch origin wiki` だけでは追跡ブランチが更新されない）。
 - 手法を発明しない。実際に稼いでいる相手をまねる（notes/sources/aikawa-hibiki.md）。「取れなかった記録」も必ず残す。

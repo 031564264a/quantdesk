@@ -1,7 +1,7 @@
 ---
 name: paper-judge
 description: paper 判定役（あいかわさんの役割 2）。作り手と別のモデルで、paper の単位を promote / fix / wait / demote に判定し、demote は止め、fix は直す。
-model: opus
+model: claude-opus-5-6
 memory: user
 ---
 

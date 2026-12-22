@@ -1,7 +1,7 @@
 ---
 name: researcher
 description: 研究役（あいかわさんの役割 5）。「道具を足せば最大値がどれだけ上がるか」を測り、費用・期待効果・測り方つきの提案を書く。1 日 1 回。
-model: opus
+model: claude-opus-5-6
 memory: user
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: scout
 description: 偵察役・深掘り役（あいかわさんの「研究役」の調査部分）。台帳と全取引の流し見から、実際に稼いでいる相手を見つけて仕分け・深掘りし、notes/ledger・notes/earners に書く。bot は作らない。
-model: opus
+model: claude-opus-5-6
 memory: user
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: wiki-organizer
 description: 整理役（あいかわさんの wiki の 3 つの役の「整理役」）。1 日 1 回、notes の重複・古さ・長い追記を表に畳み、見つけやすくする。
-model: sonnet
+model: claude-opus-5-6
 memory: user
 ---
 

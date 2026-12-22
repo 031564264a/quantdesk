@@ -1,0 +1,21 @@
+name: fb_liq_morpho_eth
+author: opus-chat            # 会話の Opus（2026-12-22 オーナー指示「morpho の eth の bot を paper で作って試して」）
+type: liquidation            # 清算（Morpho Blue・Ethereum。元手なし：コールバックの中で担保をプールで売って返す 1 取引）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。鍵なし・送信なし・依頼（intents）なし
+guarantor: none              # 本番用の契約（live/）は付けない
+labels: {type: 清算, continuity: 値段が動いたとき, counterpart: active, competition: いる, capital: 元手なし}
+earner_evidence: >
+  Morpho Blue 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb。契約 0x41e8e31ee3f52c3b9f5a971c0c7be27950b9732e の取引
+  0x02e0753a9f13a31f86797115e3c9147194630a304fc5277234d2725c987b66c2：ONDO/USDC を清算し、同じ取引で ONDO → WETH → USDC（Uniswap v3）と売って返し、
+  0.085 WETH（約 126 ドル）を残した。作り手への支払いは 0.63 ドル。値段の更新と同じブロック。
+expectation:
+  expected: "7 日の 54 件の再現では、35 件が 1 つ前のブロックで清算できず、取れた分の最大はガス代の前で 1.95 ドル。大きな利益は出ない見込み。"
+  good_signs: ["replay_cum の positive が増え、net_usd が 1 ドル以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["replay_cum が healthy_before ばかり（同じブロックで取られていて届かない）"]
+  compare: ["7 日後の replay_cum の positive の net_usd の合計"]
