@@ -97,6 +97,11 @@ SIM_TOP, GAS_TOP = 8, 3
 USED_OF_EST = 0.9                # 実際に使うガス ÷ 見積もり（前の契約の実測 0.85〜0.87 より厳しめ。この契約ではまだ測っていない）
 MIN_KEEP = 0.9                   # 契約の最低利益：試算の利益のこの割合（ガス代より下にはしない）
 
+# 毎週木曜 00:00 UTC の fb_keeper_vlcvx_kick_eth も同じ残高を使う（12-23 の予行で 1 回 100 ドル超。5 人分で 約 0.00034 ETH）。
+# その 2 日前からは、送った後の残高がこれを割る依頼を出さない（こちらは 1 回 1 ドル未満）
+WEEK = 7 * 86400
+KEEP_BEFORE, KEEP_WEI = 2 * 86400, 4 * 10 ** 14
+
 OWNER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"             # 契約を呼べるただ 1 つのアドレス（公開情報）
 DRY_ADDR = "0x00000000000000000000000000000000000fb1c4"          # 契約がまだ無い間の仮の置き場所
 DEPLOYED = Path(__file__).resolve().parents[2] / "live" / "ai_deployed.json"
@@ -121,6 +126,7 @@ S_DYI = sel("get_dy(int128,int128,uint256)")
 S_QUOTE = sel("quoteExactInputSingle((address,address,uint256,uint24,uint160))")
 S_QUOTE4 = sel("quoteExactInputSingle(((address,address,uint24,int24,address),bool,uint128,bytes))")
 S_SLOT04 = sel("getSlot0(bytes32)")
+S_ETHBAL = sel("getEthBalance(address)")
 S_NOT_ENOUGH = sel("NotEnough(uint256,uint256)")
 S_TAKE = sel("take((uint8,uint8,address,address,address,uint256)[],uint256)")      # live/Contract.sol（FrxPegV4）
 KIND = {"v2out": 2, "v2": 3, "v3": 4, "v4": 9}
@@ -569,6 +575,18 @@ def replay_one(state, res):
     state["replay"] = (state.get("replay", []) + [e])[-24:]
 
 
+def affordable(rows, bal, px, now):
+    """残高を残す期間なら、払う額（いちばん多くて受け取る額）を引いても KEEP_WEI が残る依頼だけ。残高が読めなければ出さない。"""
+    if WEEK - now % WEEK > KEEP_BEFORE:          # 1970-01-01 は木曜なので、WEEK で割った余り 0 が木曜 00:00 UTC
+        return rows
+    return [r for r in rows if bal is not None and bal - r["profit_usd"] / px * 1e18 >= KEEP_WEI]
+
+
+def owner_balance():
+    ok, b = multi([(MULTICALL3, S_ETHBAL + encode(["address"], [OWNER]))])[0]
+    return word(b) if ok and len(b) >= 32 else None
+
+
 def _step(state, res):
     t0 = time.time()
     f_blk, f_state = READS.submit(rpc, "eth_getBlockByNumber", ["latest", False]), PAIR.submit(read_state)
@@ -595,7 +613,11 @@ def _step(state, res):
             state["gap"] = {"loop": top["loop"], "size_usd": top["size"] / 1e6, "est_usd": round((top["out"] - top["size"]) / 1e6, 4)}
         state["best"] = best
         if best and best["net_usd"] > 0:      # 送るかは live/ai_live.py が直前の試算・ガス代・上限・閉じ込めを確かめて決める
-            res["intents"] = [{"chain": CHAIN, "why": f"{b['loop']} {b['size_usd']:.0f} USDC 純益 {b['net_usd']:.4f} ドル（v4）", "data": b["data"]} for b in rows if b["net_usd"] > 0]
+            plus = [b for b in rows if b["net_usd"] > 0]
+            send = affordable(plus, owner_balance(), px, t0)
+            res["intents"] = [{"chain": CHAIN, "why": f"{b['loop']} {b['size_usd']:.0f} USDC 純益 {b['net_usd']:.4f} ドル（v4）", "data": b["data"]} for b in send]
+            if len(send) < len(plus):
+                state["kept_for_kick"] = state.get("kept_for_kick", 0) + 1
         if why:
             fail(res, "sim_revert", why.get("last"))
         if best:
@@ -625,7 +647,7 @@ def _step(state, res):
                 "gap": state.get("gap"), "best": state.get("best"), "race_cum": race, "rivals": state.get("rivals", [])[-4:],
                 "open_blocks": {n: head - e["block"] for n, e in eps.items()}, "closed": state.get("closed", [])[-5:],
                 "replay_cum": state.get("replay_cum", {}), "replay_last": state.get("replay", [])[-8:], "replay_left": len(state.get("replay_q", [])),
-                "log_skipped": state.get("log_skipped", 0), "sec": round(time.time() - t0, 2)})
+                "kept_for_kick": state.get("kept_for_kick", 0), "log_skipped": state.get("log_skipped", 0), "sec": round(time.time() - t0, 2)})
 
 
 def step(state: dict) -> dict:

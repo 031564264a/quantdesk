@@ -48,7 +48,7 @@ class Chain:
     def __init__(self, u):
         self.u, self.head, self.base, self.cheap, self.seen, self.logs, self.rcpt = u, 26_690_000, 3 * 10 ** 8, {}, [], [], {}
         self.px = {getattr(u, k): v for k, v in PRICE.items()}
-        self.gas, self.bad_sim, self.tick = 600_000, False, 0
+        self.gas, self.bad_sim, self.tick, self.bal = 600_000, False, 0, E18
 
     def out(self, p, tin, amt):
         u = self.u
@@ -63,6 +63,8 @@ class Chain:
             a, b = sorted(u.POOLS[to])
             big = 10 ** 12
             return encode(["uint256"] * 3, [int(big / self.px[a] * E18 * self.cheap.get((to, b), 1)), int(big / self.px[b] * E18 * self.cheap.get((to, a), 1)), self.tick])
+        if s == u.S_ETHBAL:
+            return encode(["uint256"], [self.bal])
         if s == u.S_FEE:
             return encode(["uint256"], [9985])
         if s == u.S_SLOT0:
@@ -174,6 +176,19 @@ def test_no_gap_and_gas(u, c):
     c.cheap, c.base = {(u.P_FR_WF, u.FRXUSD): 1.02}, 10 ** 13      # ガスが高い → 赤字
     r = u.step({})
     assert r["positive"] == 0 and not r.get("intents")
+
+
+def test_keeps_gas_money_for_the_weekly_kick(u, c, monkeypatch):
+    thu = 2973 * u.WEEK                         # 木曜 00:00 UTC
+    assert u.time.strftime("%a %H:%M", u.time.gmtime(thu)) == "Thu 00:00"
+    row = [{"profit_usd": 1.0}]
+    low, ok = u.KEEP_WEI + 10 ** 14, u.KEEP_WEI + 10 ** 15
+    assert u.affordable(row, low, 2000, thu - 3600) == [] and u.affordable(row, None, 2000, thu - 3600) == []
+    assert u.affordable(row, ok, 2000, thu - 3600) == row and u.affordable(row, low, 2000, thu + 60) == row and u.affordable(row, low, 2000, thu - 3 * 86400) == row
+    c.cheap, c.bal = {(u.P_FR_WF, u.FRXUSD): 1.02}, low
+    monkeypatch.setattr(u.time, "time", lambda: thu - 3600.0)
+    r = u.step({})
+    assert r["positive"] == 1 and r["intents"] == [] and r["kept_for_kick"] == 1      # paper の成績は数える
 
 
 def test_only_the_growing_way_is_read(u, c):
