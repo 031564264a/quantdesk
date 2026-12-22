@@ -1,5 +1,5 @@
 {
- "updated": 1797947863,
+ "updated": 1797948036,
  "cards": [
   {
    "id": "liq_aave_v2:aave2_ethereum",
@@ -2646,6 +2646,65 @@
         "0xe8a41c62bb4d5863c6eadc96792cfe90a1f37c47": "2300144930875188"
        },
        "selector": "0x00a718a9"
+      }
+     ]
+    }
+   },
+   "live_allowed": true
+  },
+  {
+   "id": "liq_aave_fork:aave_auto_sei_0x4a4d9a",
+   "template": "liq_aave_fork",
+   "status": "ready",
+   "chain": "sei",
+   "market": "aave_auto_sei_0x4a4d9a",
+   "pool": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+   "wnative": null,
+   "count_24h": 1,
+   "net_pos_usd": 0.0,
+   "n_liquidators": 1,
+   "slow_share": 1.0,
+   "liquidators": [
+    "0x5273ccd6020ec4466c525c91b3b0ba4728173ee3"
+   ],
+   "evidence": [],
+   "attempts": null,
+   "routes": {
+    "0x5273ccd6020ec4466c525c91b3b0ba4728173ee3": {
+     "n": 1,
+     "contract": "0x5273ccd6020ec4466c525c91b3b0ba4728173ee3",
+     "selector": "0x2995933b",
+     "flash": {},
+     "pools": {
+      "v3:0x1e7ade0350e9435cedf0a9a87a8983bbbacabf2a": 1,
+      "v3:0xcca2352200a63eb0aaba2d40ba69b1d32174f285": 1
+     },
+     "examples": [
+      {
+       "tx": "0x5760c34bf5ce5eecbd805f695c8bd707084d5254850e93ffa5204276a5107381",
+       "net_usd": -0.0014,
+       "contract": "0x5273ccd6020ec4466c525c91b3b0ba4728173ee3",
+       "flash": [],
+       "swaps": [
+        {
+         "pool": "0x1e7ade0350e9435cedf0a9a87a8983bbbacabf2a",
+         "kind": "v3",
+         "in": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+         "in_amt": "28651"
+        },
+        {
+         "pool": "0xcca2352200a63eb0aaba2d40ba69b1d32174f285",
+         "kind": "v3",
+         "in": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+         "in_amt": "1862",
+         "out": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+         "out_amt": "63021127189437006"
+        }
+       ],
+       "kept": {
+        "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "63021127189437006"
+       },
+       "selector": "0x2995933b"
       }
      ]
     }
