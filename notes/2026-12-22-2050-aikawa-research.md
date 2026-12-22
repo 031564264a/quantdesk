@@ -9,7 +9,7 @@
 | 相手 | 受領書で確かめた純益 | 1 取引で閉じるか | まねる価値 |
 |---|---|---|---|
 | ethereum Morpho の担保 0xfaba6f8e の清算（0x41e8e31e・0xcb794305 ほか 5 者） | WETH で残った 6 件で **+0.2478 ETH（約 366 ドル）**。ビルダーへのチップは見えないので上限 | 閉じる（コールバックで担保を売る・元手なし・残るのは WETH） | **深掘りする**（notes/earners/2026-12-22-eth-morpho-faba-liq.md） |
-| polygon 0xb2659eac（送り主 0xa588b2f8 ほか） | WETH で残った 3 件で **+0.03853 WETH − 0.35 POL（約 56 ドル）**。うち 1 件が 97% | 閉じる | 深掘りを続ける。0x54762e67 が誰でも使えるプールか未確認（…-polygon-triangle-b265.md） |
+| polygon 0xb2659eac（送り主 0xa588b2f8 ほか） | WETH で残った 3 件で **+0.03853 WETH − 0.35 POL（約 56 ドル）**。うち 1 件が 97% | 閉じる | 保留。0x54762e67 はこの主体しか使っておらず、自分の在庫かもしれない（arbitrum 0x32a4e638 と同じ形）（…-polygon-triangle-b265.md） |
 | avalanche 0x3dbddadf（送り主 15 人） | 直近 6 件で **+16.14 AVAX − 0.056（約 95 ドル）**。ふだんの 22 件は 1 回 約 0.11 ドル | 閉じる（残るのは WAVAX/USDC/USDT） | 保留。もうけはまれな値動き 1 回（…-avalanche-backrun-3dbd.md） |
 | celo 0xd66b0b8e（送り主 0xc2c0cd05） | 1 件で **+172.30 ドル** | 閉じる（残るのは cUSD。換金の表に無い） | 保留。24 時間で 2 件・同じブロックの速さ勝負（…-celo-aave-0xd66b0b8e.md） |
 | arbitrum 0x32a4e638（送り主 9 人） | 10 件すべてプラス、1 回 0.2〜4 ドル | 閉じる | 保留。相手の 0xb869b703 が自分の在庫かもしれない（ledger/arbitrum-0x32a4e638.md） |
