@@ -455,7 +455,7 @@ def test_big_debt_repays_the_size_that_earns_most(monkeypatch):
     best = c.simulate("0x" + "bb" * 20)
     assert best["fee"] == "hop:weth:500/500" and best["size"] == "part" and abs(best["amount"] - 3000 * 10 ** 6) <= 1
     assert abs(best["profit_usd"] - 78.0) < 0.01 and bytes.fromhex(best["path"]) == good and best["debt"] == USDT_P
-    assert len(asked) == len(b.routes(WBTC_P, USDT_P, c.c, "polygon")) + len(b.HOP_FEES) + 6      # 道の全部 ＋ 通った 1 本 × 6 つの額
+    assert len(asked) == len(b.routes(WBTC_P, USDT_P, c.c, "polygon")) + len(b.HOP_FEES) + 7      # 道の全部 ＋ 通った 1 本 × 7 つの額
     assert len({a[3] for a in asked if a[2] > 1001 * 10 ** 6}) == 1
 
 
@@ -545,3 +545,45 @@ def test_big_debt_goes_on_after_a_landing_and_backs_off_otherwise(monkeypatch):
     except RuntimeError:
         pass
     assert c.wait_of(u) == 4
+
+
+def test_send_counts_the_real_gas_when_the_cap_would_break_the_per_tx_limit(monkeypatch):
+    """12-23：上限のガスで数えた費用が 1 回の上限を超えるときだけ、見積もり（eth_estimateGas）で数え直す。それでも超えるなら送らない。"""
+    b = load_bot()
+    asked, events = [], []
+    est = {"v": 900_000}
+
+    def rpc(chain, method, params, *a, **k):
+        asked.append(method)
+        if method == "eth_estimateGas":
+            return hex(est["v"])
+        if method == "eth_getTransactionCount":
+            raise RuntimeError("ここまで来たら送る直前")
+        raise AssertionError(method)
+    monkeypatch.setattr(b, "rpc", rpc)
+    monkeypatch.setattr(b, "log_event", events.append)
+
+    class L:
+        def loss_today(self):
+            return 0.0
+    c = b.Chain("arbitrum", dict(b.CHAINS["arbitrum"]), {}, {"x_per_tx_usd": 1, "n_daily_loss_usd": 2, "max_gas_gwei": {"arbitrum": 0.5}}, L(), None)
+    best = {"collateral": "0x" + "aa" * 20, "debt": "0xaf88d065e77c8cc2239327c5edb3a432268e5831", "amount": 10 ** 9, "path": "00", "profit_usd": 460.0,
+            "profit": 460 * 10 ** 6, "debt_price": 10 ** 8, "debt_dec": 6}
+    fee = 400_000_000      # 0.4 gwei
+    ev = {"user": "0x" + "bb" * 20, "net_usd_worst": 458.0, "gas_cost_cap_usd": 1.5, "cap_gas": 2_500_000, "t_detect": 0}
+    try:
+        c.send(best, ev, fee, 0, 1457.0)          # 900,000 × 1.3 × 0.4 gwei × 1,457 ＝ 約 0.68 ドル
+        raise AssertionError("送る直前まで進まない")
+    except RuntimeError:
+        pass
+    assert asked == ["eth_estimateGas", "eth_getTransactionCount"]
+    asked.clear()
+    est["v"] = 2_000_000                          # 約 1.5 ドル：1 回の上限を超えるので送らない
+    c.send(best, ev, fee, 0, 1457.0)
+    assert asked == ["eth_estimateGas"] and events[-1]["event"] == "skip_gas_cost_over_per_tx_limit"
+    asked.clear()
+    try:
+        c.send(best, {**ev, "gas_cost_cap_usd": 0.9}, fee, 0, 1457.0)      # 上限のガスでも収まるなら、前と同じく見積もりを待たない
+    except RuntimeError:
+        pass
+    assert asked == ["eth_getTransactionCount"]

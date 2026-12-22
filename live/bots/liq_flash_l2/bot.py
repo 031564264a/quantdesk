@@ -458,8 +458,8 @@ HOP_FEES = ((500, 500), (3000, 500), (500, 3000), (3000, 3000), (100, 500), (500
 # この契約で再現すると、全額・半分では 1 件しか黒字にならず、1,000〜10,000 ドルに分けると 11 件が黒字だった（売り場が薄く、一度に売ると値が滑る）。
 # Polygon は WETH を挟む道が無かった（wnative は WPOL）。大きい借金のときだけ足す（follow.py の見積もりの数は変えない）
 PARTIAL_MIN_USD = 5000.0
-# 30,000・100,000 は Arbitrum の 10 件の再現で合計 8,172 → 15,351 ドルになったので足した（12-23 03:07）
-PROBE_USD, PARTIAL_USD = 1000.0, (3000.0, 10000.0, 30000.0, 100000.0)
+# 30,000・100,000 は Arbitrum の 10 件の再現で合計 8,172 → 15,351 ドル、300,000・1,000,000 は Ethereum の 10 件で 4,536 → 10,358 ドルになったので足した（12-23）
+PROBE_USD, PARTIAL_USD = 1000.0, (3000.0, 10000.0, 30000.0, 100000.0, 300000.0, 1000000.0)
 PROBE_KEEP = 3            # 小さい額で通った道のうち、大きい額も試す数
 # 一部だけ返す借り手を次に試すまで。12-05 は同じ借り手への次の清算が、Polygon で 1,142 回中 968 回・Optimism で 243 回中 165 回、30 秒以内だった
 PARTIAL_WAIT = 2
@@ -946,7 +946,9 @@ class Chain(threading.Thread):
             self.s["skip_not_cash"] = self.s.get("skip_not_cash", 0) + 1
             log_event({"event": "skip_not_cash", **ev})   # 利益が換金できないトークンで残る恐れ
             return
-        if ev["net_usd_worst"] >= SAFETY_USD:
+        # 12-23：上限のガス（cap_gas）で数えた費用が 1 回の上限を超えるときは、必ず見送りになるので、実際の見積もりで数え直す
+        # （Arbitrum の cap_gas は 250 万。12-05 の基本料金 0.37 gwei でも 約 1.4 ドルになり、利益が何百ドルでも 1 ドルの上限で止まっていた）
+        if ev["net_usd_worst"] >= SAFETY_USD and ev["gas_cost_cap_usd"] <= self.limits.get("x_per_tx_usd", 0):
             # 12-20（要因 1）：ガスの上限（cap_gas）で払っても黒字なら、見積もり（eth_estimateGas）を待たずに上限で送る。
             # 払うのは実際に使ったガスだけ（上限ではない）。損の上限は cap_gas × max_fee で、送る前の判断に入っている
             gas = min(ev["cap_gas"], GAS_LIMIT_MAX)
