@@ -1,66 +1,66 @@
-2026-12-22 10:15:32
+2026-12-22 10:30:27
 ● qd-cx-builder.timer - run the builder back-to-back (every minute; skips while the previous run holds the lock)
      Loaded: loaded (/etc/systemd/system/qd-cx-builder.timer; enabled; preset: enabled)
      Active: active (waiting) since Mon 2026-12-14 07:28:43 UTC; 1 week 1 day ago
-    Trigger: Tue 2026-12-22 10:16:00 UTC; 27s left
+    Trigger: Tue 2026-12-22 10:31:00 UTC; 32s left
    Triggers: ● qd-cx-builder.service
 
 Dec 14 07:28:43 ip-172-31-22-67 systemd[1]: Started qd-cx-builder.timer - run the Codex earner twice an hour at :20 and :45.
 
 ○ qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)
      Loaded: loaded (/etc/systemd/system/qd-cx-builder.service; static)
-     Active: inactive (dead) since Tue 2026-12-22 10:15:14 UTC; 18s ago
+     Active: inactive (dead) since Tue 2026-12-22 10:30:07 UTC; 20s ago
 TriggeredBy: ● qd-cx-builder.timer
-    Process: 3071950 ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_cx/run_builder.sh (code=exited, status=0/SUCCESS)
-   Main PID: 3071950 (code=exited, status=0/SUCCESS)
-        CPU: 204ms
+    Process: 3179226 ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_cx/run_builder.sh (code=exited, status=0/SUCCESS)
+   Main PID: 3179226 (code=exited, status=0/SUCCESS)
+        CPU: 212ms
 
-Dec 22 10:15:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:15:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:15:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:30:06 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:30:07 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:30:07 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
 --- cooldown
-1797934879.9759722
--rw-rw-r-- 1 ubuntu ubuntu 0 Dec 22 10:15 /tmp/qd-cardfill.lock
+1797936740.9418886
+-rw-rw-r-- 1 ubuntu ubuntu 0 Dec 22 10:30 /tmp/qd-cardfill.lock
 -rw-rw-r-- 1 ubuntu ubuntu 0 Dec 15 13:00 /tmp/qd-cx-builder.lock
 --- procs
 --- journal
-Dec 22 10:02:01 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:03:02 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:03:02 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:03:02 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:04:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:04:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:04:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:05:02 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:05:03 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:05:03 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:06:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:06:15 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:06:15 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:07:00 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:07:01 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:07:01 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:08:03 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:08:04 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:08:04 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:09:01 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:09:02 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:09:02 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:10:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:10:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:10:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:11:09 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:11:10 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:11:10 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:12:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:12:15 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:12:15 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:13:02 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:13:02 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:13:02 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:14:02 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:14:03 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:14:03 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
-Dec 22 10:15:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
-Dec 22 10:15:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
-Dec 22 10:15:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:20:00 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:20:01 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:20:01 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:21:06 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:21:07 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:21:07 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:22:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:22:15 ip-172-31-22-67 sudo[3125147]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex login status
+Dec 22 10:22:15 ip-172-31-22-67 sudo[3125147]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 22 10:22:16 ip-172-31-22-67 sudo[3125147]: pam_unix(sudo:session): session closed for user qdbot
+Dec 22 10:22:17 ip-172-31-22-67 sudo[3125313]:   ubuntu : PWD=/home/ubuntu/quantdesk ; USER=qdbot ; COMMAND=/usr/bin/env CODEX_HOME=/var/lib/qd-codex HOME=/var/lib/qd-codex /usr/local/bin/codex exec --sandbox read-only --ephemeral --skip-git-repo-check -m gpt-6.3-astra -C /var/lib/qd-codex/work -
+Dec 22 10:22:17 ip-172-31-22-67 sudo[3125313]: pam_unix(sudo:session): session opened for user qdbot(uid=999) by (uid=1000)
+Dec 22 10:22:20 ip-172-31-22-67 sudo[3125313]: pam_unix(sudo:session): session closed for user qdbot
+Dec 22 10:22:21 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:22:21 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:22:21 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Consumed 1.521s CPU time.
+Dec 22 10:23:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:23:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:23:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:24:07 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:24:08 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:24:08 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:25:14 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:25:14 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:25:14 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:26:08 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:26:09 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:26:09 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:27:00 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:27:01 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:27:01 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:28:03 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:28:04 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:28:04 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:29:05 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:29:06 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:29:06 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
+Dec 22 10:30:06 ip-172-31-22-67 systemd[1]: Starting qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only)...
+Dec 22 10:30:07 ip-172-31-22-67 systemd[1]: qd-cx-builder.service: Deactivated successfully.
+Dec 22 10:30:07 ip-172-31-22-67 systemd[1]: Finished qd-cx-builder.service - quantdesk Codex earner (builds one paper unit cx_* per run, Codex runs as qdbot read-only).
