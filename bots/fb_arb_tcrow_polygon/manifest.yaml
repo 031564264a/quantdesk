@@ -1,0 +1,28 @@
+name: fb_arb_tcrow_polygon
+author: earner/opus-5.6
+type: arbitrage              # 同じトークンの 2 つのプールの値段の差（1 取引、利益不足は取り消し）
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: flashloan_revert  # 元手は借りた分だけ。戻りが足りない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: プール間の裁定, continuity: 1 日に 1〜2 回（POL の値段が動いたとき）, counterpart: passive, competition: 低い（1 時間以上残る）, capital: フラッシュ}
+earner_evidence: >
+  Polygon の 0xef787a3483e5db8e00c7d59cc7de8541a727dd45。
+  0xef22ce795e7ff13697550c3b07cc38021cd73e88dbb839a6c3befc4efaa4a2a8（+1.0874 WPOL）と
+  0xcff760b22c88e717dd7523e9a738bd5948ba14b2d83fb0859b73c4a7e66d168d（+1.1657 WPOL）。2026-12-22 に受領書と実行の記録を公開 RPC で読んだ。
+not_duplicate: >
+  Polygon でこのトークン・この窓口を見る単位は無い。live_arb_cycle_polygon（止めた）は大きいプールの循環で、TCROW を含まない。
+simulates: >
+  PoolGapArb.take(amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は WPOL の増分。
+unverified: >
+  相手がこの形で毎日取っているか（読めた約 5 万ブロックで 2 件）。窓口の引数 39 の意味（相手の値をそのまま使う）。
+  窓口・ペアの運営が条件（手数料・確認済みの呼び手）を変えると通らなくなる。
+expectation:
+  expected: "差がゆっくり開き、1 日に 1〜2 回、1 回 0.02〜0.06 ドル"
+  good_signs: ["edge_bps が 100 を超えた回に sim_positive_step が 1 以上", "race_cum の won_race が増える"]
+  bad_signs: ["試算が GateFailed で落ち続ける（窓口が閉じた）", "プラスの前に相手が取る（lost_race が続く）"]
+  compare: ["positive_verified：0 → 1 以上", "est_net_usd と earner_stats.net_native"]
