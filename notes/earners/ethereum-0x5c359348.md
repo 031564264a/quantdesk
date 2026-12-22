@@ -1,7 +1,7 @@
-# ethereum 0x5c3593481cba011737e36ded62f1797c9f6afce1（scout: ds_scout_cow_settlement、2026-12-14 11:55 JST 更新）
+# ethereum 0x5c3593481cba011737e36ded62f1797c9f6afce1（scout: u_scout_tx_earners、2026-12-22 19:30 JST 更新）
 
-- 手口：CoW Settlement を解く（Trade feeAmount×実価格の合計−実測ガス、下限）（呼び出し先 0x9008d19f58aabd9ed0d60971565aa8510560ab41）
-- 直近24時間：768 回、推定利益 -177.212 ドル、平均ガス代 0.230745 ドル
+- 手口：selector 0x13d79a0b（全取引の流し見で検出）（呼び出し先 0x9008d19f58aabd9ed0d60971565aa8510560ab41）
+- 直近24時間：44 回、推定利益 437.44 ドル、平均ガス代 0.1252 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xfbb9efd945a00cd260512b087bbf50613d4191066d1c51c25f646b6ed53d5de8, 0x9c1ec86428e76dc53a79614506963bf7329535d756005fedc346b4ed548133b3
-- 出典：DeepSeek の scout 単位の自動記録（判定役 Opus が確かめる前の数字）
+- 証拠の取引：0xe7b8175d7ef64c2a296ac30cee9792dd22dc02a194a9c15bd8bebb298d117fbb, 0x82ea60222b49f896324ce850076d47d5066e2606a68a80e569a4fa9a9ad1154c, 0x5ae5a1a17faef89bd93e89656bbf2e6307cc964c6c928089b8a688c053efb780, 0x79f80ce7c8fa56946da6e6537175d6d5ca53d37ddb3b1fc8809192145ea7d736, 0x2f11bbb5d8b75ec423952bb0a32c04705d2063e848c093e13ff1116e1473baec
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
