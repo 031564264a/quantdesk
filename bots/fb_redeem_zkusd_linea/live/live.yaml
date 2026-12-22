@@ -1,0 +1,10 @@
+# 12-22 作り手（builder-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：IziRedeemArb。Uniswap v3 から WETH を借り、iZiSwap で ZKUSD を買い、TroveManager.redeemCollateral で ETH に替え、包んで返す。
+# ZKUSD が 1 wei でも残る・返せない・利益が 0 か minProfit 未満なら取り消し。利益は WETH のまま、その取引の中で owner へ。
+# 注意：live/ai_live.py の CASH に linea が無いので、足すまで本番には出ない（この単位では触らない）。
+guarantor: atomic_revert
+entry: redeem
+contract: IziRedeemArb
+chains: [linea]
+# constructor(owner, weth) の 2 番目以降
+args_linea: [0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f]

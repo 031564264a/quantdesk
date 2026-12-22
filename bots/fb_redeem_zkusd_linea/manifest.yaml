@@ -1,0 +1,28 @@
+name: fb_redeem_zkusd_linea
+author: builder/opus-5.6
+type: arbitrage              # 償還の裁定（ZKUSD を iZiSwap で買い、額面で ETH に償還する。1 取引、利益不足は取り消し）
+template: none               # 型の表に Liquity v1 型の償還は無い
+chain: linea
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手は使わない。買えない・償還が満額通らない・返せない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 償還の裁定, continuity: ときどき（売り物の ZKUSD があり ETH が下がったとき）, counterpart: passive, competition: 値下がりの差は低い・売りの直後の差は高い（1〜2 ブロック）, capital: フラッシュ}
+earner_evidence: >
+  Linea の TroveManager 0xe06f4754e94e2b6a462e616ca3ec78c6f4674a61 の償還。
+  0x4caddfcd11ad90db5c30f675043c4ad43ce76d16 の 0xf779d9c52d8775cbd7b9c8359110d4c27e10c27ee77536835aa727b419980990 は 100 ZKUSD で 0.0015070 WETH、
+  0xef787a3483e5db8e00c7d59cc7de8541a727dd45 の 0xcccb32b6610d740a72b88f2d0c24e3426d6d69a811249d5db0b6146f03912e96 は 9.12 ZKUSD で 0.0012086 WETH が残った。
+  受領書は 2026-12-22 に公開 RPC で読んだ。
+not_duplicate: >
+  fb_redeem_lai_bsc は BSC の LAI、fb_redeem_base_6b29 は Base の USDL。Linea の償還を見る単位は無い。
+simulates: >
+  IziRedeemArb.redeem(plan, minProfit)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は WETH の増分。
+unverified: >
+  いま（2026-12-22 22:54）プールに売りに出ている ZKUSD は 0。次に誰かが売るまで機会は無い。ETH が下がったときに残る差が、次も長く残るかは分からない。
+expectation:
+  expected: "ふだんは for_sale が 0 で機会なし。誰かが ZKUSD を売ると開く。1 回 0.1〜5 ドル"
+  good_signs: ["for_sale が 1 以上で edge_bps がプラスのまま数回続く", "race_cum の won_race が lost_race より多い"]
+  bad_signs: ["lost_race ばかり（売りの直後に取られている）", "7 日たっても for_sale が 0 のまま"]
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won_race と lost_race"]
