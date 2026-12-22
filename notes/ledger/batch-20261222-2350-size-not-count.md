@@ -14,3 +14,12 @@
 - plume の借り手 0xd6a9438156a97dac217812e5db6e0df79fc2714d は、いま借金 8,131 pUSD・HF 1.037。PLUME が約 4% 下がると割れる。売り場が薄いので、その場で売る形では 1 回 数十ドルまで。
 - 大口は 12-05 の値下がりの日に集まっている（kaia と scroll が同じ日）。**ふだん機会 0 の単位が、その日だけ稼ぐ形**。「機会 0 だから止める」と、その日を逃す。
 - 読めなかったもの：mantle・unichain・optimism・cro・bsc・manta・gnosis・avalanche・hyperevm・sei・frax・ink・celo など約 90 契約（公開ノードが広い範囲のログを断る）。**この表は全チェーンの結果ではない。** サーバーの中継で刻んで読む必要がある。
+
+## 23:52 の追記：残りの Morpho 系（過去 100 日）
+| チェーン | 件数・返済の合計 | 判定 |
+|---|---|---|
+| **flr 0xf4346f51** | 386 件・約 382 万ドル | **作った**（fb_liq_morpho_flr。notes/fb/2026-12-23-0005-fb_liq_morpho_flr.md） |
+| **arbitrum 0x6c247b1f** | WBTC→USDC だけで 45 件・353,229 ドル | builder が作成中（fb_liq_morpho_major_arb） |
+| katana 0xd50f2dff | 342 件・約 36 万ドル。0xecace9cf が約 31 万を取る。残りは 1 回 296〜1,135 ドル | 保留。10 件中 9 件が同じブロック。avKAT の 1 件（8,489 ドル・+1,060）だけ 1 つ前で割れていた |
+| polygon 0x1bf0c254 | JPYC・USDC の市場が約 2.4 万ドル分。ほかは予測市場の持ち分が担保 | 予測市場の担保には関わらない。WBTC→USDC（11 件・12,605 ドル）だけ次に見る |
+| hyperevm・bsc・robinhood | 公開ノードが断って読めない | 未確認 |

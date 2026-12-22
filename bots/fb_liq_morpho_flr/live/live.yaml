@@ -1,0 +1,11 @@
+# 12-22 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。今は次の 2 つで、自動では出ない：
+#   1. enosysdexV3SwapCallback が live/ai_live.py の CALLBACKS に無い（中身は uniswapV3SwapCallback と同じ確かめ。足すかは判定役が決める）
+#   2. flr が CASH（換金できるお金）に無い。利益は USDT0 で残る。決まりの一覧（ラップした native・WETH・USDC・USDT・DAI）に USDT0 を含めるかはオーナー・判定役が決める
+# 契約：MorphoSplitLiquidator。owner だけが呼べる・コールバックは Morpho といま呼んでいるプールだけ・利益が minProfit 未満や換金不足は取り消し・利益は同じ取引で owner へ。元手なし。
+# 出すには、owner のアドレスに Flare のガス代（FLR）が要る（入れるのはオーナー）。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoSplitLiquidator
+chains: [flr]
+# constructor(owner, morpho)
+args_flr: [0xf4346f5132e810f80a28487a79c7559d9797e8b0]

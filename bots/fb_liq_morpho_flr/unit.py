@@ -1,0 +1,799 @@
+"""fb_liq_morpho_flr：Flare の Morpho（0xf4346f51…e8b0）の清算を、元手なし・同じ取引の中で担保を分けて売って返す形で試算する paper の単位。
+
+作り手：稼ぎ手（2026-12-22、earner-pc）。この単位は鍵を持たず送信もしない。土台は bots/fb_liq_morpho_flr（写し。import はしない）。
+市場：FXRP 担保・USDT0 借入（0x2f31ab3f…、lltv 0.77）で、過去 100 日に 297 件・返済 3,647,366 ドルの清算。台帳の 7 日の件数では 3 件にしか見えなかった。
+まねた相手（公開 RPC の受領書で確認。担保を 5〜7 個のプールに分けて売り、残りを USDT0 で受け取る）：
+  契約 0xf3565f00cf74efdaa89d516146749df7179e4f27：0x4a83706e2545b91ae31d81ee6a36a9765aa450418d28f658d44c85245c183da7（返済 189,486・残り 8,926 USDT0・ガス 69 FLR）
+  契約 0xabcacd2d…：0x308d22602c6841f75efc70cf0d9be20ccf855ec3b17e480645e53799d9c9f886（返済 121,673・残り 5,760 USDT0・ガス 43 FLR）
+  契約 0x15400515…：0xe10152eea60489d1d37f3aafe4a622d7cdac5eb74fc2d24db929a87614f81643（返済 108,320・残り 3,036 USDT0。1 つ前のブロックで割れていた）
+割れ方：値段（FTSO）が 1〜2 秒ごとに少しずつ動く。297 件のうち 1 つ前のブロックで割れていたのは 144 件・返済 360,857 ドル（額で約 1 割）。残りは割れたのと同じブロックで取られた。
+この単位で測ること：1 つ前のブロックの状態で、自分の契約ならいくら残ったか（replay）。見えてから動く形で届く分がどれだけあるか。
+健全度は、市場の前の更新からの利息を足して見る（notes/fb/2026-12-22-2345-morpho-interest.md）。
+割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
+"""
+import json
+import time
+
+import requests
+from Crypto.Hash import keccak
+from eth_abi import decode, encode
+
+INTERVAL_SEC = 30
+ENABLED = True
+NAME = "fb_liq_morpho_flr"
+CHAIN = "flr"
+RELAY = "http://127.0.0.1:8545/paper/flr"
+
+MORPHO = "0xf4346f5132e810f80a28487a79c7559d9797e8b0"
+USDT0 = "0xe7cd86e13ac4309349f30b3435a9d337750fc82d"
+WFLR = "0x1d80c49bbbcd1c0911346656b529df9e5c2f783d"
+FXRP = "0xad552a648c74d49e10027ab8a618a3ad4901c5be"
+DECIMALS = {USDT0: 6}                                      # 借入の通貨（利益が残る通貨）
+PRICE_POOL = "0x19228319d394d871e78e428286418c5df3b9d857"  # WFLR/USDT0（token0 = WFLR、Algebra 型なので globalState）。ドル換算にも使う
+# 相手が売ったプール（集中流動性。払いを求める名前は 3 種類：uniswap・algebra・enosysdexV3）。担保ごとの売り道 [(プール, 受け取る通貨), …]
+PATHS = {
+    FXRP: (
+        (("0x927485d88a66253c63af9163dca5f21c25a57393", USDT0),),
+        (("0x686f53f0950ef193c887527ec027e6a574a4dbe1", USDT0),),
+        (("0x88d46717b16619b37fa2dfd2f038defb4459f1f7", USDT0),),
+        (("0xb4cb11a84cfbd8f6336dc9417ac45c1f8e5b59e7", WFLR), ("0x3c2a7b76795e58829faaa034486d417dd0155162", USDT0)),
+        (("0x9f6c46f190351275e47d7ad8d3f2c9487569211e", WFLR), ("0x19228319d394d871e78e428286418c5df3b9d857", USDT0)),
+    ),
+    WFLR: (
+        (("0x3c2a7b76795e58829faaa034486d417dd0155162", USDT0),),
+        (("0x19228319d394d871e78e428286418c5df3b9d857", USDT0),),
+    ),
+}
+MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
+SEEDS = {
+    "0xe2e99372706821cd408529c1cca9f33b8d2df52eaf35bc4796952f1be4b87402": (
+        "0x0377e72127e5b37d116b742db3ba9c1c0411b631",
+        "0x095b9cc1d4c17f23d0320e89b2670b21bdd97de1",
+        "0x15f53efcd406ec4a57b1fda89136fc3b1abff33e",
+        "0x1bf7342e548a9764126cd496fa12b619d3c3425f",
+        "0x29566e4affd4403b09f43b1b38348e52612bf867",
+        "0x29da9430e11def60e71bf9fbe3f7b83773472b03",
+        "0x2c0679037f93ba963bda3b174cab79020dc16b17",
+        "0x363b93f08ac91e18ebd72895e3f66c2927eb4869",
+        "0x42c09d7b142f6a715c15b3e02264456510862da6",
+        "0x4e5618d6a35f6b3abd0115823c6c39e2031a0d75",
+        "0x5006ffaec38fbfa960eb82ff4ba4a95f98fba6aa",
+        "0x558bcb8914e327917abb2f829fa9edfc86e48b0d",
+        "0x560c7c92eb9e365f66d837bffce29d006d099c4b",
+        "0x576c32aa28ece6d69550a1f57fdc6a0b2c5df773",
+        "0x5ff244ac70830273d14a2a665b798214376f044f",
+        "0x691f887455b2600bb759a8d1fa6a349ac2320786",
+        "0x7d47473fed8d859891640e3646ade13b4e23d184",
+        "0x7dc041e6168c4723646cd282ce01077476474d40",
+        "0x86f8d65b6d00b089be64a67a1786b18dbf8d1f1f",
+        "0x8c6092ac322bdee7ebf9197dc4589396588ead82",
+        "0x8f1b7c0eec53c85368c86b5e188d58b6c33353c5",
+        "0xa6ab6ee9921d7ccc1b5c507e209fd1280645d1c9",
+        "0xb2884091f716ee89cd3b318baebd372c278cf02f",
+        "0xb2fc8eee285ae888cab4f1a634872e542a88d8b8",
+        "0xb3ba88ee0d7e3a368ea9614e3032201d4c30abbb",
+        "0xb794ff71dd5eebb60595ade7611aaa9963e36105",
+        "0xbdb3f9d1c46b565dc46e2eff5b94c50941b9d959",
+        "0xc12056368831ab89083dd52b5ec4e87025efd5a1",
+        "0xd265052fa6f41fed85e924a07e20a0c8c1b6731e",
+        "0xd3b877c0afe99e760e5596b1520fd00cf568b4e7",
+        "0xdc2da37e7b01fe04efd3560307e634e736a0d251",
+        "0xe38ec53088366294962dd2d19d0a33eabc47980d",
+        "0xe48972b58d8cfda731d27d948222d12edc1637f3",
+        "0xf51b9eb6ea71f3d631c34e62df7fc665ec3a58e5",
+        "0xf5ff8412ecda367000e51d606989aaa5531f9b2a",
+        "0xfd25636391e484f758c139a528be1ec1c0a6347d",
+    ),
+    "0x2f31ab3fc12d6d10d1de9e5c74053126f03ac1f80a2e6d69d36a411fef7d942f": (
+        "0x016760e916a6ad1f6dab22a2ebd2b8d3ad5e39cc",
+        "0x019ca004688441b7b7c0c7522c3ecf1245bb9a08",
+        "0x0377e72127e5b37d116b742db3ba9c1c0411b631",
+        "0x03a87b0f9b8042b4408652742306570b0ce8917e",
+        "0x05b698eff828aab7453ead72ef464751979599cb",
+        "0x078175ec8ca82e772b2564775210f63af3432cb1",
+        "0x078501e96fd2ba0df2c9427425178cff236ea427",
+        "0x0a320a44647e2e92b1e03e9c1fd17f8ed01474c4",
+        "0x0aaab5f4ff4ea7ce68e3c16488e71b42a5ab0311",
+        "0x0ab5c768c852479eac93acd1f64601c122ffd12d",
+        "0x0b40123b7ee8cf984afb3bf911a1acf6210140e4",
+        "0x0d5074d361994c6ebb117f4f1ebb096eb48a0484",
+        "0x11654f25a2d66081b337559ba9242c7141629801",
+        "0x15dfe8049eb44c87102bf1202c9ba6ffdc65e433",
+        "0x16d1ca4964adc3e272ddff5d4b915f0768bcf690",
+        "0x18a84055f3f68c0fbc33cab65a4dbb42b715ba08",
+        "0x190be392ead324d1c0cde171e4f270a7b0869e38",
+        "0x1a4c1815bb3ad470ad5fed5885f4df4ce32224a1",
+        "0x1b7db67663f6e897a0b4fc28d9de9627466099ad",
+        "0x1e3f7735dd1a33e4a5ca11ab55c2ea98d3a64f76",
+        "0x1ede7f1c91aa01349374b94ce253bcab7f563481",
+        "0x1eeb33f734caf7b8c823760825bae2fb3acd0994",
+        "0x20f0aa8087c21fe745beadef8e111dc3d57af0a4",
+        "0x220d79bf51111b46554ca162ee73e576d2906075",
+        "0x2566c78b10659d1de91df7855fcf59b2f1453c72",
+        "0x25b960b7699327c57686f925a8dc7ce0d55ea764",
+        "0x29055665e976439e5c45c27231979c78e0cb4cb4",
+        "0x2ac985b50722ad4a0f9130731615badf2525c686",
+        "0x2b65b0ab6c28678f3204df051334048cb12ed272",
+        "0x2c9297896f609718fd2feecfaca019cfd8d2d1b7",
+        "0x2cb8e1ac3a17f6950cb001b350c787bbf594d27a",
+        "0x3111e379661169f66dbc73c8e7567be3e6b93e76",
+        "0x31a6af679c4d1056a4a4b7e399738a647c10d223",
+        "0x3211963a3cf1e69bc71a7eea426cc76d3b1985f2",
+        "0x356422fe21a853951f2d57d8a824ef0fca5909f6",
+        "0x3e840e853032b0ebff56f447ebfa535ad2632d5c",
+        "0x3ed198551cf32f2f57fa9bc4fa317dba05571e84",
+        "0x415e27543e598504537ac117a5ce809f4e6c7c51",
+        "0x41a2b711d161e0aaa6f9d690187e9b2ac27bb790",
+        "0x41b7294d272df06566531c715db985c2c5b5568a",
+        "0x42c09d7b142f6a715c15b3e02264456510862da6",
+        "0x4448829f084f23f2ec91ddfb0d6d00d9f7fded09",
+        "0x4484747cebd81a2a41a3efb52694d284a138487f",
+        "0x4485b10ad3ff29066938922059c5cb1e5e8ee8b6",
+        "0x45cfab79553d347ee2a329b073a9d637e927a908",
+        "0x46126c7a5302bc2f9d7f3b335b30fe7eda1b65dd",
+        "0x462872f9f2ff8e57a76f64eb06274827fcd89bd3",
+        "0x517864ca89a6de02502b45e70294dce2016a49e0",
+        "0x51b07b8757de436eadf1ff0421abe41ac84be93a",
+        "0x5329b63f798b84d6614f56d6855bd1e884aa3918",
+        "0x550a5a036a3168376f055e4d111b19ab499d563d",
+        "0x572d58364c147626c3fc4c3badac4fa61d8d5388",
+        "0x58dec86a662c1eb7e1a68f77a351468d1df81c55",
+        "0x5939b69cb54ca84355630f442abb248cd4901f8a",
+        "0x5c762bf62db19fa498c6739d2bc2cbd4e7c59779",
+        "0x5cd3940e203caeb69f14eb6b00597572b65c4d6f",
+        "0x5d0ca3b33d0d915a0cef127442d7a0ebcc3e9151",
+        "0x5f9127dea880adb885f0cf01632ebe6364c3984e",
+        "0x6261f2547b9e077d8b1d58fd35575b8a2fbbe71c",
+        "0x631e0e85ff006d89eb3fad9d9285de07a57f2712",
+        "0x6422cba7ed9553dfe4b8fc20917e637173723ead",
+        "0x6616fb8f87a8f46051ec0a49a67996930c0c8068",
+        "0x68e2251852e5afd37573524c69f9ae9f38e70cf0",
+        "0x6ca8771e7da54f961fcbe6b1df80fd063783ef8e",
+        "0x6e3e3271a75a3cbcc2eccbb3424848bc4319d229",
+        "0x6fa3f866c185b29901ac1eca99957866e5c67caa",
+        "0x6fb7eaf821cc7653b3807e7c6b06bdfb121bb776",
+        "0x71878954bcbfb2f627f55c54f9b265ab949a07aa",
+        "0x7396ebd717493304f0200392b778b095bd1de3a6",
+        "0x7408a2adf320ebf5a5c40b5fb2daff8955821942",
+        "0x76177cc884be844e2f27ae93f51977ae36cccf9b",
+        "0x77f1330a02324ebd7c63e721806fc582e505bdf4",
+        "0x7864490e419dd4b81887e045faa3e785aace7ac2",
+        "0x7b76339eab89a39bb78dfe0db2abbf6a80e960e6",
+        "0x7b7a7e296855111208f6249cf1245f9bc06d4e6c",
+        "0x7bb03f16defcbaf880e943fcc2f4b6327cf70d96",
+        "0x7c4fc71fbd441a0f953c3b1fc2f14b2355d5b329",
+        "0x7d999e1f695afc6f4acc54022f80d838c8c5076a",
+        "0x7d9c51abf9ee88672358c654c6942d3e201b7b09",
+        "0x8005380999f6024cbbae0c82d616f6a801f437fb",
+        "0x822c3175b8331a4c6130307677408bb2b7f12b6d",
+        "0x84718786007dc774a7ba91f402d30391a2776577",
+        "0x8614c23cc4cdda62224904b7868c06629d4e8df6",
+        "0x873a00afc1d83be47f3c753cb0dacdaf557abf11",
+        "0x89091127c00bb42afdd70c980576072c9dc9974b",
+        "0x89283108b0de7906af987474cdbe48a2d5d29fd1",
+        "0x8b1c8fc76f6bd4f74204cbe6f0974303c8e3057b",
+        "0x8cbb06bca53189c04c0ab830a35b4688d1fc065f",
+        "0x8d015c7998c681f19d29fe68c50f56e6ce7915ce",
+        "0x8ddd16541a7738f9e4cf267bb21db53d4101eeaa",
+        "0x8ece973978f547f95f99d8693de7201f29434aba",
+        "0x8ed6e46e0d4f9270838c32df5a4c30996aeba444",
+        "0x915ac93bdd1f608178a71a868b60c11865f82de8",
+        "0x920e1f925dfd798a23bec451bea9d85011b8ee9b",
+        "0x92613ec8058fbf6991f176a48cba2e2e7d8ba60c",
+        "0x93fe3f876ce4157bd2faa27b1b264b73dd96793c",
+        "0x94743510608b2d49cf9e7509fcd4018801bb5506",
+        "0x94e41152905b821f0af3ad6a68dc2e0e33f78c94",
+        "0x95349a7c21b031f2cb5b902cf504ca076824ce6b",
+        "0x98e47f67ca2ba21d510ca9548f2280b8e77875fb",
+        "0x99273210667a93b904f74a90241c3cd9c84633db",
+        "0x9f5b44e4710784c76a0f56a5d11904493ee6828f",
+        "0xa0ecc7911f5344c5f7eb36830c0ece332976f358",
+        "0xa0f3ddc69bd8b87585243e2cc63c3bbe761bcd5e",
+        "0xa1a54fcbf316f6b6e87c571b4d1330d08b49292e",
+        "0xa28569372dffd0dc44999981c9136cd3e8a8a084",
+        "0xa360a4f42417b646d57e2d536d76016e75dfe5d9",
+        "0xa6321946320fbb74d6d3d7faa85d7c4058123d30",
+        "0xa659887d389e5242c84bf77d5673402267b55347",
+        "0xa7a6e2224b9ebff6a45b4e7eb996e13645e83a01",
+        "0xa7ece0230b9cdad343b4812b09d1c1a29dd68b81",
+        "0xa81bd6c5d9a701b6ae781a38843819a771c7f2e9",
+        "0xaa68bc4bab9a63958466f49f5a58c54a412d4906",
+        "0xaa8dd5a2cb2f7352cc17e9894bc9ef998236d691",
+        "0xaacd87a6cda9ffe7a4acbfda3b7141189c6e6fe5",
+        "0xaad566772812a743e7693a563827856536678c7e",
+        "0xacbfb27051d401ed3ad2e8bfaf1932e419157f1c",
+        "0xb34051a4f58a158f735e466ed2ec0d31f363b1bc",
+        "0xb4733d2081ba481875a9991d47b1cf763e7835bb",
+        "0xb532db96edc5d44a59059c0db1ea1d70adb33ec8",
+        "0xb794ff71dd5eebb60595ade7611aaa9963e36105",
+        "0xb94deec7b91b6dcff45c731b56bcd6ffe6b40a21",
+        "0xb98869b072073cd855956ecaee0cd57098bd5c18",
+        "0xba15d3f14356160e072c04e5e4adf4f27b5ca00b",
+        "0xbab7b06bbe719b17622606fe1ff8ca9727a41696",
+        "0xbb2d188a02025c9ed5d33e338befd05729f8b2c5",
+        "0xbd482552af79fe7ce532d1ed857954903942079e",
+        "0xc1c52243d8f13b0cce71052f46982cf1007fe3c6",
+        "0xc53e81ab20f25ae67b054245f963cef1b7f0db97",
+        "0xc5bc8d0f0764aa0eb0be9279e09cf9fc716faf31",
+        "0xc9f816a1d72041784f4a073aea91a928c8f34c62",
+        "0xca27b3cb98dbef164eda97e23ac4b4fcb6d4ccd4",
+        "0xcc61eba43aba8a530db1bfa71536aab57881f300",
+        "0xcf5156c378661988bae2704aeeaf3b99e46707c8",
+        "0xcf7b94c9099d46d56b1270f795109010acf8d343",
+        "0xd140d7c2dc434f24046bd238518fd72612ee8165",
+        "0xd1a1573fd3a22d9b37e12cd437c9c44de247f8ff",
+        "0xd1a21d0487a4e24fab1faeb30c3fdb68df03a1b2",
+        "0xd4014a924add7f0a77258d288bec9bc7bc80955a",
+        "0xd543395fa60d344629b261d9db729c243e39721f",
+        "0xd864e6c18b98d97fd4623c95d04982cc1a4dc81c",
+        "0xd982b2da3dfa83ddf623d0b0944280c621f097a5",
+        "0xdab54e5deb3b7fcaf58139913afe29e4c4fd89d0",
+        "0xdbe036e63cbc957301bfaae164e6e0685cccea49",
+        "0xdda2b787abc18b66bebba9090a47f38d4694c452",
+        "0xde60129b845f4c486ff3ce65523b25b1313b1a17",
+        "0xdef688a3cc66e91ccc2eb31b161d2063bd6c89ce",
+        "0xdf745abbf99aa5fe00c0464088342e788e50c0f9",
+        "0xe2268b9234ed1d9ce77717a5e550120cf54b8d4b",
+        "0xe32f4923c05d829aed9d82e0c53426461686e54c",
+        "0xe860ec09420357cd79ed0278dfbcddc72a513a67",
+        "0xe9ff077980784d92327c4071392a28e826e54921",
+        "0xea781172bb35598760060fc51e0f70c3652f7b83",
+        "0xedb7b1e92b8d3621b46843ad024949f10438374b",
+        "0xedb94a7642b6c6843f30e183bcfe336efe0e0491",
+        "0xef108281ee13503cdc57d087e77a7331ed5e3974",
+        "0xefaec0c720234c508222997583ee31c1c488a50f",
+        "0xf13d10a8e03ce4d801672a172814428b66217c12",
+        "0xf1bee8834c4745726172dfbe9edc9ff08ef2245c",
+        "0xf2a0c7f8ff61efaf3dad4609f81e105de2f84cc7",
+        "0xf3415822094720775313ec49f53afad97193793e",
+        "0xf5be6f39178bffcb6257ee8cdf2e1203ff5f38e4",
+        "0xf5ff8412ecda367000e51d606989aaa5531f9b2a",
+        "0xf93cfb992b99ee6b295da272feb2fe3bdeafae27",
+        "0xfa1607b139b3811b4e4d3614f5b44942da1cb791",
+        "0xfaa53353e39be90ab608376bb66415a5a9ccc2b9",
+        "0xfb4a654d6151340ed5a0a3260602240aa8c05c7f",
+        "0xfcb74de73c87855feef6a982a7ecd0977b398534",
+        "0xfcf22a072feecd6c929136fc4002cb2caeafa152",
+        "0xfd25636391e484f758c139a528be1ec1c0a6347d",
+        "0xff276a0198bd9d8460b2855607de35545e4aa3e4",
+    ),
+    "0x1f02ffda2cd240629b81d4d2547ef53f5e28231a997d643ec3db96d06b0172ef": (
+        "0x02aab2480a95c0ce0f1b90cba5d8347b73a3d00f",
+        "0x0377e72127e5b37d116b742db3ba9c1c0411b631",
+        "0x1d70e830a2fd5f6411030dcf2e83c4790e12567c",
+        "0x1eeb33f734caf7b8c823760825bae2fb3acd0994",
+        "0x2c7270e2bc0f9d339948e9704c000148a5f7e50d",
+        "0x35b275c4f8ac2240bf9c63dcd352ed0190b81f3a",
+        "0x35d3258281762088dedf655e96444cb201237f6e",
+        "0x42c09d7b142f6a715c15b3e02264456510862da6",
+        "0x4d98fd06c37326fc15aad5590302856f02fef010",
+        "0x5ff244ac70830273d14a2a665b798214376f044f",
+        "0x76aa48e560bb0cdb21940b33974d3c3f6caaa58b",
+        "0x7adbca1ab249d322ff435d8872f61dda4b645419",
+        "0x822c3175b8331a4c6130307677408bb2b7f12b6d",
+        "0x840854977b55b14a0674bd76a316d56fca05e4a2",
+        "0x8c6092ac322bdee7ebf9197dc4589396588ead82",
+        "0x8ddd16541a7738f9e4cf267bb21db53d4101eeaa",
+        "0x9c2b4e7d2cb45dd155c45f5bdb48d519c7bcc902",
+        "0x9e0072fe2ffc0c03569e01ef819495bfae0d32f7",
+        "0xa5c3dace9af11ac1c3cf0c6528edda25bbd5f392",
+        "0xaf960a5d06dba58d8675a6241884b262b5fa7b8b",
+        "0xb1cca52a24a89bd9f36f8f4b75de94bef70609d6",
+        "0xbdcffed9fffde1687cbe74aac4d6ff7d635bed0f",
+        "0xdbe036e63cbc957301bfaae164e6e0685cccea49",
+        "0xef108281ee13503cdc57d087e77a7331ed5e3974",
+        "0xef623407d4ddc88f5310095c1a1b443409869252",
+        "0xf5ff8412ecda367000e51d606989aaa5531f9b2a",
+        "0xf7104168cc3469897153ba3720c340aaed2cf99f",
+        "0xfbcde23ad1fd7428863ef0fc1bb8195bc55f41ab",
+    ),
+}
+SEEDED_TO = 77425474        # ここまでの Borrow は全部読み、借金の残る人だけを入れてある（公開 RPC）。単位はここから先を読む
+
+DRY_ADDR = "0x00000000000000000000000000000000000fb0e2"    # 仮の置き場所（契約は未デプロイ）
+DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
+ZERO = "0x" + "0" * 40
+E18, E36 = 10 ** 18, 10 ** 36
+MIN_NET_USD = 0.05
+MIN_DEBT_USD = 20.0            # これより小さい借金は見張らない（塵）
+NEAR_HF = 1.0005               # これ未満の借り手が居る間は、1 回の中で 1 秒ごとに読み直す
+NEAR_SEC, NEAR_GAP = 24, 1.0
+SIM_GAS, GAS_FALLBACK = 6_000_000, 1_500_000
+PX_MIN, PX_MAX = 0.0005, 1.0  # FLR の値段（12-22 は約 0.004 ドル）がこの外なら読み違いとして数えない
+REPLAY_MAX = 3                 # 1 回に再現する他人の清算の数
+SIM_BATCH = 4                  # 1 回の eth_call でまとめて試す数
+BLOCK = ["latest"]             # 読むブロック。replay の間だけ過去にする
+LOG_CHUNK, MIN_CHUNK, LOG_LAG, FWD_CHUNKS = 10_000, 100, 3, 8
+SCAN_EVERY_SEC = 60
+MC_CHUNK = 200
+MAX_MOVES = 12
+SIZE_DIVS = (2, 4, 10, 20, 40, 100, 250)         # 全部では売り切れないとき、借金のこの分の 1 だけ返す形も試す
+MAX_CANDIDATES = 4
+
+SESSION = requests.Session()
+
+
+def kec(b):
+    h = keccak.new(digest_bits=256)
+    h.update(b)
+    return h.digest()
+
+
+def sel(sig):
+    return kec(sig.encode())[:4]
+
+
+MP = "(address,address,address,address,uint256)"
+MK = "(uint128,uint128,uint128,uint128,uint128,uint128)"
+HOP = "(address,uint8,address)"
+LEG = "(uint256," + HOP + "[])"
+S_RUN = sel("liquidate(" + MP + ",address,uint256,uint256," + LEG + "[],uint256)")
+S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
+S_PARAMS, S_MKT, S_POS = sel("idToMarketParams(bytes32)"), sel("market(bytes32)"), sel("position(bytes32,address)")
+S_PRICE, S_RATE, S_TS = sel("price()"), sel("borrowRateView(" + MP + "," + MK + ")"), sel("getCurrentBlockTimestamp()")
+S_STATE, S_BAL = sel("globalState()"), sel("balanceOf(address)")
+T_BORROW = "0x" + kec(b"Borrow(bytes32,address,address,address,uint256,uint256)").hex()
+T_LIQ = "0x" + kec(b"Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)").hex()
+NOT_ENOUGH = sel("NotEnoughProfit(uint256,uint256)")
+REVERTS = {"0x" + sel(s).hex(): k for s, k in (("SwapShort(uint256,uint256)", "sim_revert_swap"), ("NotEnoughProfit(uint256,uint256)", "sim_negative"),
+                                               ("BadRoute()", "sim_revert_swap"), ("TokenCallFailed()", "sim_revert_swap"))}
+
+
+class RpcError(RuntimeError):
+    def __init__(self, err):
+        self.err = err if isinstance(err, dict) else {"message": str(err)}
+        super().__init__(json.dumps(self.err)[:300])
+
+    @property
+    def data(self):
+        d = self.err.get("data")
+        if isinstance(d, dict):
+            d = d.get("data")
+        return d if isinstance(d, str) and d.startswith("0x") else ""
+
+
+def rpc(method, params, timeout=20):
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+    except requests.exceptions.ConnectionError:
+        time.sleep(0.2)          # 中継の接続切れは 1 回だけやり直す
+        r = requests.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+    j = r.json()
+    if "error" in j:
+        raise RpcError(j["error"])
+    return j["result"]
+
+
+def rpc_kind(e):
+    m = str(e).lower()
+    if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
+        return "rpc_denied"
+    if "range" in m or "too many results" in m or "limit" in m or "too complex" in m:
+        return "rpc_range"
+    if "beyond" in m or "not found" in m or "does not exist" in m or "lag" in m:
+        return "rpc_lag"
+    return "rpc_denied"
+
+
+def fail(res, kind, detail=None):
+    res["fail_kind"][kind] = res["fail_kind"].get(kind, 0) + 1
+    if kind.startswith("rpc_"):
+        res["errors"] += 1
+    if detail:
+        res["error_detail"] = (res.get("error_detail") or [])[-5:] + [str(detail)[:160]]
+
+
+def multicall(calls):
+    out = []
+    for i in range(0, len(calls), MC_CHUNK):
+        data = S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(a, bytes(d)) for a, d in calls[i:i + MC_CHUNK]]])
+        raw = rpc("eth_call", [{"to": MULTICALL3, "data": "0x" + data.hex()}, BLOCK[0]])
+        out += [bytes(b) if ok and len(b) >= 32 else None for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
+    return out
+
+
+def word(b, i=0):
+    return int.from_bytes(b[32 * i:32 * i + 32], "big")
+
+
+def pad(a):
+    return bytes.fromhex(a[2:].rjust(64, "0"))
+
+
+# ---------- Morpho の計算 ----------
+
+def with_interest(total, rate, dt):
+    """前の更新から dt 秒たった今の借入の合計（Morpho の _accrueInterest・wTaylorCompounded と同じ）。"""
+    if rate <= 0 or dt <= 0:
+        return total
+    a = rate * dt
+    b = a * a // (2 * E18)
+    return total + total * (a + b + b * a // (3 * E18)) // E18
+
+
+def debt_of(shares, total, total_shares):
+    """Morpho の toAssetsUp。"""
+    return (shares * (total + 1) + total_shares + 10 ** 6 - 1) // (total_shares + 10 ** 6)
+
+
+def limit_of(coll, price, lltv):
+    """借りてよい上限（借入の通貨）。借金がこれを超えると清算できる。"""
+    return coll * price // E36 * lltv // E18
+
+
+def cross_in(p, ts, horizon=90 * 86400):
+    """値段が動かないとき、あと何秒で利息だけで割れるか。割れていれば 0、horizon までに割れなければ None。"""
+    def over(t):
+        return debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts + t - p["last"]), p["tbs"]) > p["limit"]
+    if over(0):
+        return 0
+    if not over(horizon):
+        return None
+    lo, hi = 0, horizon
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        lo, hi = (lo, mid) if over(mid) else (mid, hi)
+    return hi
+
+
+def min_profit_for(profit, cost_units):
+    """本番の minProfit：試算の利益の半分と、ガス代の 1.5 倍の大きい方。試算の利益は超えない。"""
+    return max(1, min(profit, max(profit // 2, cost_units * 3 // 2)))
+
+
+# ---------- 読む ----------
+
+def known(state):
+    if "users" not in state:
+        state["users"] = {m: sorted(us) for m, us in SEEDS.items()}
+    return state["users"]
+
+
+def load_markets(state, now):
+    """市場の中身（変わらない）を、知らない市場の分だけ読む。"""
+    ps = state.setdefault("params", {})
+    need = [m for m in known(state) if m not in ps]
+    for m, b in zip(need, multicall([(MORPHO, S_PARAMS + bytes.fromhex(m[2:])) for m in need]) if need else []):
+        if b and len(b) >= 160:
+            v = decode(["address", "address", "address", "address", "uint256"], b[:160])
+            ps[m] = [v[0].lower(), v[1].lower(), v[2].lower(), v[3].lower(), v[4]]
+    return ps
+
+
+def flr_usd(state, now):
+    c = state.get("px")
+    if c and now - c["t"] < 60:
+        return c["p"]
+    b = multicall([(PRICE_POOL, S_STATE)])[0]
+    p = (word(b) / 2 ** 96) ** 2 * 1e12 if b else 0.0
+    p = p if PX_MIN < p < PX_MAX else 0.0
+    if p:
+        state["px"] = {"t": now, "p": p}
+    return p
+
+
+def usd(token, amount, flr):
+    return amount / 10 ** DECIMALS[token]                   # USDT0 = 1 ドル
+
+
+def read(state, ps, only=None):
+    """見張りの借り手を全部読む。→ (ブロックの時刻, [{key, market, user, debt, limit, hf, …}])"""
+    pairs = only or [(m, x) for m in known(state) if m in ps and ps[m][0] in DECIMALS and ps[m][1] in PATHS for x in known(state)[m]]
+    ms = list(dict.fromkeys(m for m, _ in pairs))
+    r = multicall([(MULTICALL3, S_TS)] + [(MORPHO, S_MKT + bytes.fromhex(m[2:])) for m in ms] + [(ps[m][2], S_PRICE) for m in ms]
+                  + [(MORPHO, S_POS + bytes.fromhex(m[2:]) + pad(x)) for m, x in pairs])
+    ts, n = word(r[0]) if r[0] else int(time.time()), len(ms)
+    mk = {m: decode(["uint256"] * 6, b[:192]) for m, b in zip(ms, r[1:1 + n]) if b and len(b) >= 192}
+    px = {m: word(b) for m, b in zip(ms, r[1 + n:1 + 2 * n]) if b}
+    live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
+    rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
+    out = []
+    for (m, x), b in zip(pairs, r[1 + 2 * n:]):
+        if not b or len(b) < 96 or m not in mk or not px.get(m):
+            continue
+        shares, coll = word(b, 1), word(b, 2)
+        if not shares or not coll:
+            continue
+        p = {"key": x + m, "market": m, "user": x, "mp": ps[m], "shares": shares, "coll": coll, "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4],
+             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4])}
+        p["debt"] = debt_of(shares, with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
+        p["raw_debt"] = debt_of(shares, p["tba"], p["tbs"])
+        p["hf"] = p["limit"] / max(p["debt"], 1)
+        out.append(p)
+    return ts, out
+
+
+def paths_of(coll, flr):
+    """担保の売り道を、売り場の深さ（最後のプールの USDT0 と、途中のプールの WFLR の小さい方。ドル）の順に。→ [(深さ, 道)]"""
+    ps = PATHS.get(coll, ())
+    q = [(tok, S_BAL + pad(pool)) for path in ps for pool, tok in path]
+    got, out = iter(multicall(q)) if q else iter(()), []
+    for path in ps:
+        v = []
+        for _, tok in path:
+            b = next(got)
+            v.append((word(b) if b else 0) / (1e6 if tok == USDT0 else 1e18 / max(flr, 1e-9)))
+        if min(v) > 0:
+            out.append((min(v), path))
+    return sorted(out, key=lambda x: -x[0])
+
+
+def legs_of(weights, paths):
+    """重み → 契約に渡す売り道。割合の合計を 10000 にそろえる。"""
+    tot = sum(weights)
+    bps = [int(w * 10000 / tot) for w in weights]
+    bps[bps.index(max(bps))] += 10000 - sum(bps)
+    return [(x, [(pool, 0, tok) for pool, tok in p]) for x, p in zip(bps, paths) if x > 0]
+
+
+# ---------- 試算 ----------
+
+def liq_data(p, seized, shares, legs, min_profit):
+    """本番で送るのと同じ calldata（live/Contract.sol の liquidate）。"""
+    return S_RUN + encode([MP, "address", "uint256", "uint256", LEG + "[]", "uint256"],
+                          [tuple(p["mp"]), p["user"], seized, shares, legs, min_profit])
+
+
+def dry_override(owner=DRY_OWNER):
+    """仮のアドレスに本番用の契約のコードを置く。slot 0 = owner、slot 1 = Morpho。"""
+    slot = lambda i: "0x" + i.to_bytes(32, "big").hex()  # noqa: E731
+    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): "0x" + pad(owner).hex(), slot(1): "0x" + pad(MORPHO).hex()}}}
+
+
+def simulate(p, seized, shares, legs):
+    """本番と同じ形の 1 本の eth_call。→ 利益（借入の通貨）。取り消しは理由の文字列。"""
+    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + liq_data(p, seized, shares, legs, 1).hex(), "gas": hex(SIM_GAS)}
+    try:
+        return int(rpc("eth_call", [tx, BLOCK[0], dry_override()]), 16)
+    except RpcError as e:
+        if not (e.data or "revert" in str(e).lower()):
+            raise
+        return REVERTS.get(e.data[:10], "sim_revert_protocol")
+
+
+def simulate_many(p, jobs):
+    """[(seized, shares, legs)] をまとめて試す。最低利益をわざと届かない値にすると、契約は NotEnoughProfit(利益, 最低) で取り消し、状態は元に戻る。
+    だから 1 回の eth_call（Multicall3 が仮の owner）で何通りも、互いに影響なく試せる。→ [利益 か 理由の文字列]"""
+    out, size, i = [], SIM_BATCH, 0
+    while i < len(jobs):
+        calls = [(DRY_ADDR, liq_data(p, a, b, legs, 2 ** 255)) for a, b, legs in jobs[i:i + size]]
+        tx = {"to": MULTICALL3, "data": "0x" + (S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls])).hex(), "gas": hex(SIM_GAS * len(calls) + 1_000_000)}
+        try:
+            raw = rpc("eth_call", [tx, BLOCK[0], dry_override(MULTICALL3)], 40)
+        except Exception:  # noqa: BLE001
+            if size == 1:
+                raise
+            size = 1                                         # 重すぎて断られたら、1 つずつに落として続ける
+            continue
+        i += len(calls)
+        for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]:
+            b = bytes(b)
+            v = word(b[4:]) if not ok and b[:4] == NOT_ENOUGH and len(b) >= 68 else 0
+            out.append(v or REVERTS.get("0x" + b[:4].hex(), "sim_revert_protocol"))
+    return out
+
+
+def best_plan(p, flr):
+    """借金を全部返す形を、売り道の分け方を変えて試す。売り切れなければ小さく分ける。→ ((利益, seized, shares, legs, 割合) か None, 取り消しの理由の数)"""
+    ps, kinds = paths_of(p["mp"][1], flr), {}
+    if not ps:
+        return None, {"no_route": 1}
+    depth, paths = [d for d, _ in ps], [x for _, x in ps]
+
+    def run(jobs):
+        """[(割合の名前, seized, shares, 重み)] をまとめて試し、いちばん良いもの。"""
+        best = None
+        for (part, seized, shares, w), v in zip(jobs, simulate_many(p, [(j[1], j[2], legs_of(j[3], paths)) for j in jobs])):
+            if isinstance(v, str):
+                kinds[v] = kinds.get(v, 0) + 1
+            elif best is None or v > best[0]:
+                best = (v, seized, shares, w, part)
+        return best
+    n = len(ps)
+    sizes = [("full", 0, p["shares"]), ("coll", p["coll"], 0)] + [("1/%d" % d, 0, p["shares"] // d) for d in SIZE_DIVS if p["shares"] // d]
+    # 1 段目：深さの割合で全部の道に分け、返す額だけを変えて並べて試す（大きすぎると売り切れず、小さすぎると残りが少ない）
+    best = run([(*s, depth) for s in sizes])
+    if not best:
+        best = run([(*s, [1] + [0] * (n - 1)) for s in sizes])                       # 浅い道が壊れているときは、いちばん深い 1 本だけで
+        if not best:
+            return None, kinds
+    # 2 段目：その額で、使う道の数を変える。3 段目：割合を 1 割ずつ動かす（2 回まで）
+    same = (best[4], best[1], best[2])
+    b2 = run([(*same, [d if i < m else 0 for i, d in enumerate(depth)]) for m in range(1, n)]) if n > 1 else None
+    best = b2 if b2 and b2[0] > best[0] else best
+    for _ in range(2 if n > 1 else 0):
+        w, tot = best[3], sum(best[3])
+        moves = []
+        for a in range(n):
+            for b in range(n):
+                if a != b and w[a] > 0:
+                    m = list(w)
+                    step = min(w[a], tot * 0.1)
+                    m[a] -= step
+                    m[b] += step
+                    moves.append(m)
+        b2 = run([(*same, m) for m in moves[:MAX_MOVES]])
+        if not b2 or b2[0] <= best[0]:
+            break
+        best = b2
+    return ((best[0], best[1], best[2], legs_of(best[3], paths), best[4]) if best else None), kinds
+
+
+def evaluate(state, res, p, head, now, flr):
+    row = {"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 6), "debt_usd": round(usd(p["mp"][0], p["debt"], flr), 2), "by_interest": int(p["raw_debt"] <= p["limit"])}
+    res["candidates"].append(row)
+    res["opportunities"] += 1
+    best, kinds = best_plan(p, flr)
+    if not best:
+        k = max(kinds, key=kinds.get)
+        row["result"] = k
+        return fail(res, k)
+    _, seized, shares, legs, part = best
+    profit = simulate(p, seized, shares, legs)               # 選んだ形を、本番と同じ送り方でもう 1 回確かめる
+    if isinstance(profit, str):
+        row["result"] = profit
+        return fail(res, profit)
+    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + liq_data(p, seized, shares, legs, 1).hex()}
+    try:
+        gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
+    except Exception:  # noqa: BLE001
+        gas, row["gas_guess"] = GAS_FALLBACK, 1
+    cost = gas * int(rpc("eth_gasPrice", []), 16) / E18 * flr
+    net = profit / 1e6 - cost
+    row.update({"result": "sim_ok", "profit": profit, "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5), "part": part, "bps": [x for x, _ in legs]})
+    if net < MIN_NET_USD:
+        return fail(res, "sim_negative" if net <= 0 else "dust_skipped")
+    res["sim_positive_now"] += 1
+    res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Flare の Morpho の清算 {p['user'][:10]} 純益 {net:.3f} ドル",
+                                          "data": "0x" + liq_data(p, seized, shares, legs, min_profit_for(profit, int(cost * 1e6))).hex()})
+    eps = state.setdefault("episodes", {})
+    if p["key"] not in eps:                                 # 同じ機会は 1 回だけ数える
+        eps[p["key"]] = {"block": head, "net_usd": round(net, 5)}
+        res["sim_positive_step"] += 1
+        res["positive"] += 1
+        res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+
+
+def replay(state, liqs, ps, flr, res):
+    """他人の清算を、その 1 つ前のブロックの状態で自分の契約でも試算する。自分の利益（est_net_usd）には入れない。
+    healthy_before ＝ 1 つ前ではまだ割れていない（見えてから動く形では届かない）。positive ＝ 1 つ前で割れていて、残りがプラス。"""
+    cum, last = state.setdefault("replay_cum", {}), state.setdefault("replay", [])
+    for b, tx, by, key in liqs[-REPLAY_MAX:]:
+        who, m = key[:42], key[42:]
+        e = {"block": b, "tx": tx, "by": by}
+        if m not in ps or ps[m][0] not in DECIMALS:
+            continue
+        BLOCK[0] = hex(b - 1)
+        try:
+            rows = read(state, ps, [(m, who)])[1]
+            p = rows[0] if rows else None
+            e["hf"] = round(p["hf"], 6) if p else None
+            if not p or p["debt"] <= p["limit"]:
+                e["result"] = "healthy_before" if p else "unread"
+            else:
+                best, kinds = best_plan(p, flr)
+                e.update({"debt_usd": round(p["debt"] / 1e6, 1), "profit_usd": round(best[0] / 1e6, 2) if best else None, "result": "positive" if best else max(kinds, key=kinds.get)})
+        except Exception as ex:  # noqa: BLE001
+            e["result"], e["error"] = rpc_kind(ex), str(ex)[:120]
+        finally:
+            BLOCK[0] = "latest"
+        c = cum.setdefault(e["result"], [0, 0.0])
+        c[0] += 1
+        c[1] = round(c[1] + (e.get("profit_usd") or 0), 2)
+        last.append(e)
+    state["replay"] = last[-10:]
+    res["replay_cum"], res["replay_last"] = cum, state["replay"][-5:]
+
+
+# ---------- 他人の清算と新しい借り手 ----------
+
+def scan(state, head, res):
+    """新しい側の Borrow・Liquidate を読む。→ 他人の清算 [(ブロック, 取引, 清算者, 借り手 + 市場)]"""
+    users, tip, liqs = known(state), head - LOG_LAG, []
+    state.setdefault("fwd", SEEDED_TO)
+    for _ in range(FWD_CHUNKS):
+        chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
+        frm, to = state["fwd"], min(state["fwd"] + chunk - 1, tip)
+        if frm > to:
+            break
+        try:
+            logs = rpc("eth_getLogs", [{"address": MORPHO, "fromBlock": hex(frm), "toBlock": hex(to), "topics": [[T_BORROW, T_LIQ]]}]) or []
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "logs:" + str(e)[:110])
+            state["chunk"] = max(MIN_CHUNK, chunk // 4)
+            break
+        state["chunk"] = min(LOG_CHUNK, chunk * 2)
+        for lg in logs:
+            t, m = lg["topics"], lg["topics"][1].lower()
+            who = "0x" + (t[2] if t[0] == T_BORROW else t[3])[-40:].lower()
+            if who not in users.setdefault(m, []):
+                users[m].append(who)
+            if t[0] == T_LIQ:
+                liqs.append((int(lg["blockNumber"], 16), lg["transactionHash"], "0x" + t[2][-40:].lower(), who + m))
+        state["fwd"] = to + 1
+    return liqs
+
+
+def judge(state, liqs, res):
+    """先に依頼を出せる試算をしていた → won、見張っていたのに出せていなかった → lost、見張りの外 → unknown。"""
+    cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
+    eps = state.setdefault("episodes", {})
+    for b, tx, by, key in liqs:
+        e = eps.get(key)
+        if e and e["block"] < b:
+            r = "won_race"
+        elif key in state.get("watched", []) and b > state.get("first_block", b):
+            r = "lost_race"
+            fail(res, "race_lost")
+        else:
+            r = "unknown"
+        cum[r] += 1
+        eps.pop(key, None)
+        state["takes"] = (state.get("takes") or [])[-14:] + [{"block": b, "tx": tx, "by": by, "user": key[:42], "race": r, "ours": e}]
+
+
+def _step(state, res):
+    now = time.time()
+    head = int(rpc("eth_blockNumber", []), 16)
+    res.update({"head": head, "sim_positive_now": 0, "candidates": []})
+    state.setdefault("first_block", head)
+    liqs = []
+    if now - state.get("scan_t", 0) >= SCAN_EVERY_SEC:
+        state["scan_t"] = now
+        liqs = scan(state, head, res)
+        judge(state, liqs, res)
+    ps = load_markets(state, now)
+    flr = flr_usd(state, now)
+    if not flr:
+        return fail(res, "price_unreliable")
+    looks = 0
+    while True:
+        ts, rows = read(state, ps)
+        looks += 1
+        rows = [p for p in rows if usd(p["mp"][0], p["debt"], flr) >= MIN_DEBT_USD]
+        bad = sorted((p for p in rows if p["debt"] > p["limit"]), key=lambda p: -usd(p["mp"][0], p["debt"], flr))
+        near = min((p["hf"] for p in rows), default=9.0)
+        # 割れる寸前の人が居る間は、次の回を待たずに 1 秒ごとに読み直す
+        if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
+            break
+        time.sleep(NEAR_GAP)
+    if looks > 1:
+        head = res["head"] = int(rpc("eth_blockNumber", []), 16)
+    state["watched"] = [p["key"] for p in rows]
+    for p in bad[:MAX_CANDIDATES]:
+        try:
+            evaluate(state, res, p, head, now, flr)
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "simulate:" + str(e)[:110])
+    if not bad:
+        fail(res, "no_opportunity")
+    eps, keys = state.setdefault("episodes", {}), {p["key"] for p in bad}
+    for k in list(eps):
+        if k in keys:
+            eps[k].pop("gone_block", None)
+        elif "gone_block" not in eps[k]:
+            eps[k]["gone_block"] = head                     # 健全に戻った・取られた（取られた分は次のログ読みで数える）
+        elif head - eps[k]["gone_block"] > 5000:
+            del eps[k]
+    replay(state, liqs, ps, flr, res)
+    close = sorted(rows, key=lambda p: p["hf"])[:5]
+    res.update({"watching": len(rows), "liquidatable": len(bad), "looks": looks, "flr_usd": round(flr, 6), "race_cum": state.get("race_cum"),
+                "last_takes": (state.get("takes") or [])[-5:], "episodes": dict(list(eps.items())[-5:]), "n_known": sum(len(x) for x in known(state).values()),
+                "nearest": [{"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": round(usd(p["mp"][0], p["debt"], flr), 2),
+                             "next_cross_sec": cross_in(p, ts)} for p in close],
+                "scan": {"fwd": state.get("fwd"), "chunk": state.get("chunk")}, "sec": round(time.time() - now, 2)})
+
+
+def step(state: dict) -> dict:
+    res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+    try:
+        _step(state, res)
+    except Exception as e:  # noqa: BLE001
+        fail(res, rpc_kind(e))
+        res["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
+    return res
+
+
+# live/Contract.sol の実行後のコード（solc 0.8.24・optimizer 200。テストがソースと一致することを確かめる）
+RUNTIME = "0x608060405234801561000f575f80fd5b5060043610610085575f3560e01c8063989c5a9811610058578063989c5a98146100e0578063cf7ea19614610101578063d8fbc83314610114578063fa461e3314610089575f80fd5b80632c8958f6146100895780637a4e4ecf1461009e5780638ae6e750146100895780638da5cb5b146100b1575b5f80fd5b61009c610097366004611122565b610127565b005b61009c6100ac366004611187565b6101a7565b5f546100c3906001600160a01b031681565b6040516001600160a01b0390911681526020015b60405180910390f35b6100f36100ee3660046111b1565b6101ec565b6040519081526020016100d7565b61009c61010f366004611267565b6104f5565b6001546100c3906001600160a01b031681565b6003546001600160a01b03163314158061014a57506003546001600160a01b0316155b806101585750600254600114155b1561017657604051630d84beff60e31b815260040160405180910390fd5b5f8085136101845783610186565b845b6004549091506101a0906001600160a01b031633836107e9565b5050505050565b5f546001600160a01b031633146101d1576040516330cd747160e01b815260040160405180910390fd5b5f546101e89083906001600160a01b0316836107e9565b5050565b5f80546001600160a01b03163314610217576040516330cd747160e01b815260040160405180910390fd5b6002541561023857604051633ef3337560e01b815260040160405180910390fd5b61024f848461024a60208c018c6112ae565b6108ce565b60016002555f61026260208a018a6112ae565b6040516370a0823160e01b81523060048201526001600160a01b0391909116906370a0823190602401602060405180830381865afa1580156102a6573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906102ca91906112d0565b6001549091506001600160a01b031663d8eabcb88a8a8a8a6102f260408501602086016112ae565b8f5f01602081019061030491906112ae565b8c8c60405160200161031994939291906112fc565b6040516020818303038152906040526040518663ffffffff1660e01b8152600401610348959493929190611479565b60408051808303815f875af1158015610363573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610387919061151c565b505f905061039860208b018b6112ae565b6040516370a0823160e01b81523060048201526001600160a01b0391909116906370a0823190602401602060405180830381865afa1580156103dc573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061040091906112d0565b905081811161040f575f610419565b6104198282611552565b92508383101561044b5760405163c7cdcdad60e01b815260048101849052602481018590526044015b60405180910390fd5b5f60025580156104765761047661046560208c018c6112ae565b5f546001600160a01b0316836107e9565b6001600160a01b0389167fa98cdf85495941fc3fee7f350b000897f77368ee1a39e7ab44323e1ceb4fd2b36104ae60208d018d6112ae565b6104be60408e0160208f016112ae565b604080516001600160a01b039384168152929091166020830152810186905260600160405180910390a25050979650505050505050565b6001546001600160a01b0316331415806105125750600254600114155b1561053057604051630d84beff60e31b815260040160405180910390fd5b5f808061053f8486018661161b565b6040516370a0823160e01b815230600482015292955090935091505f906001600160a01b038516906370a0823190602401602060405180830381865afa15801561058b573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906105af91906112d0565b90505f5b82518110156107315782515f906105cb8360016117fc565b1461060a576127108483815181106105e5576105e561180f565b60200260200101515f0151846105fb9190611823565b610605919061183a565b610670565b6040516370a0823160e01b81523060048201526001600160a01b038716906370a0823190602401602060405180830381865afa15801561064c573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061067091906112d0565b9050855f5b8584815181106106875761068761180f565b60200260200101516020015151811015610726576106dc8685815181106106b0576106b061180f565b60200260200101516020015182815181106106cd576106cd61180f565b60200260200101518385610a48565b92508584815181106106f0576106f061180f565b602002602001015160200151818151811061070d5761070d61180f565b6020908102919091010151604001519150600101610675565b5050506001016105b3565b506040516370a0823160e01b81523060048201525f906001600160a01b038516906370a0823190602401602060405180830381865afa158015610776573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061079a91906112d0565b9050878110156107c75760405163ba0e3cc360e01b81526004810182905260248101899052604401610442565b6001546107df9085906001600160a01b03168a610f2b565b5050505050505050565b604080516001600160a01b038481166024830152604480830185905283518084039091018152606490920183526020820180516001600160e01b031663a9059cbb60e01b17905291515f928392908716916108449190611859565b5f604051808303815f865af19150503d805f811461087d576040519150601f19603f3d011682016040523d82523d5f602084013e610882565b606091505b50915091508115806108b057508051158015906108b05750808060200190518101906108ae9190611874565b155b156101a057604051631fa04fcd60e11b815260040160405180910390fd5b5f8215806108dc5750600883115b156108fa5760405163c4c321d160e01b815260040160405180910390fd5b5f5b83811015610a1f575f8585838181106109175761091761180f565b90506020028101906109299190611893565b6109379060208101906118a7565b9150508015806109475750600381115b806109c75750836001600160a01b03168686848181106109695761096961180f565b905060200281019061097b9190611893565b6109899060208101906118a7565b610994600185611552565b8181106109a3576109a361180f565b90506060020160400160208101906109bb91906112ae565b6001600160a01b031614155b156109e55760405163c4c321d160e01b815260040160405180910390fd5b8585838181106109f7576109f761180f565b9050602002810190610a099190611893565b610a149035846117fc565b9250506001016108fc565b508061271014610a425760405163c4c321d160e01b815260040160405180910390fd5b50505050565b5f811580610a6b5750826001600160a01b031684604001516001600160a01b0316145b15610a895760405163c4c321d160e01b815260040160405180910390fd5b60408085015190516370a0823160e01b81523060048201525f916001600160a01b0316906370a0823190602401602060405180830381865afa158015610ad1573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610af591906112d0565b90505f85604001516001600160a01b0316856001600160a01b0316109050856020015160ff165f03610c31578551600380546001600160a01b039283166001600160a01b0319918216811790925560048054938916939091169290921790915563128acb0830838781610b7c5773fffd8963efd1fc6a506488495d951d5263988d25610b83565b6401000276a45b60405160e086901b6001600160e01b03191681526001600160a01b03948516600482015292151560248401526044830191909152909116606482015260a060848201525f60a482015260c40160408051808303815f875af1158015610bea573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610c0e919061151c565b5050600380546001600160a01b0319908116909155600480549091169055610eab565b856020015160ff16600103610cba5785516040516378a051ad60e11b8152600481018690526001600160a01b0387811660248301529091169063f140a35a906044015b602060405180830381865afa158015610c8f573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610cb391906112d0565b9250610e13565b856020015160ff16600203610d01578551604051630ea099c160e01b8152600481018690526001600160a01b03878116602483015290911690630ea099c190604401610c74565b856020015160ff16600303610dfa575f80875f01516001600160a01b0316630902f1ac6040518163ffffffff1660e01b8152600401606060405180830381865afa158015610d51573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610d759190611901565b50915091505f8084610d9a57826001600160701b0316846001600160701b0316610daf565b836001600160701b0316836001600160701b03165b90925090505f610dc1896103e5611823565b905080610dd0846103e8611823565b610dda91906117fc565b610de48383611823565b610dee919061183a565b97505050505050610e13565b60405163c4c321d160e01b815260040160405180910390fd5b610e2185875f0151866107e9565b5f8082610e2f57845f610e32565b5f855b895160405163022c0d9f60e01b81526004810184905260248101839052306044820152608060648201525f60848201529294509092506001600160a01b03169063022c0d9f9060a4015f604051808303815f87803b158015610e92575f80fd5b505af1158015610ea4573d5f803e3d5ffd5b5050505050505b60408087015190516370a0823160e01b815230600482015283916001600160a01b0316906370a0823190602401602060405180830381865afa158015610ef3573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610f1791906112d0565b610f219190611552565b9695505050505050565b604080516001600160a01b0384811660248301525f604480840182905284518085039091018152606490930184526020830180516001600160e01b031663095ea7b360e01b1790529251839291871691610f8491611859565b5f604051808303815f865af19150503d805f8114610fbd576040519150601f19603f3d011682016040523d82523d5f602084013e610fc2565b606091505b5091509150811580610ff05750805115801590610ff0575080806020019051810190610fee9190611874565b155b1561100e57604051631fa04fcd60e11b815260040160405180910390fd5b825f0361101c575050505050565b604080516001600160a01b038681166024830152604480830187905283518084039091018152606490920183526020820180516001600160e01b031663095ea7b360e01b1790529151918716916110739190611859565b5f604051808303815f865af19150503d805f81146110ac576040519150601f19603f3d011682016040523d82523d5f602084013e6110b1565b606091505b5090925090508115806108b057508051158015906108b05750808060200190518101906108ae9190611874565b5f8083601f8401126110ee575f80fd5b5081356001600160401b03811115611104575f80fd5b60208301915083602082850101111561111b575f80fd5b9250929050565b5f805f8060608587031215611135575f80fd5b843593506020850135925060408501356001600160401b03811115611158575f80fd5b611164878288016110de565b95989497509550505050565b6001600160a01b0381168114611184575f80fd5b50565b5f8060408385031215611198575f80fd5b82356111a381611170565b946020939093013593505050565b5f805f805f805f8789036101408112156111c9575f80fd5b60a08112156111d6575f80fd5b5087965060a08801356111e881611170565b955060c0880135945060e088013593506101008801356001600160401b0380821115611212575f80fd5b818a0191508a601f830112611225575f80fd5b813581811115611233575f80fd5b8b60208260051b8501011115611247575f80fd5b602083019550809450505050610120880135905092959891949750929550565b5f805f60408486031215611279575f80fd5b8335925060208401356001600160401b03811115611295575f80fd5b6112a1868287016110de565b9497909650939450505050565b5f602082840312156112be575f80fd5b81356112c981611170565b9392505050565b5f602082840312156112e0575f80fd5b5051919050565b803560ff811681146112f7575f80fd5b919050565b5f606080830160018060a01b03808916855260208189168187015260408460408801528388855260808801905060808960051b8901019450895f5b8a81101561141a57898703607f190183528135368d9003603e1901811261135c575f80fd5b8c01803588528785018682013536839003601e1901811261137b575f80fd5b9091018681019190356001600160401b03811115611397575f80fd5b8a810236038313156113a7575f80fd5b898801879052908190525f908a8a015b818310156114055783356113ca81611170565b8a16815260ff6113db858b016112e7565b1689820152878401356113ed81611170565b8a1681890152928b0192600192909201918b016113b7565b99505050928501925090840190600101611337565b50949c9b505050505050505050505050565b5f5b8381101561144657818101518382015260200161142e565b50505f910152565b5f815180845261146581602086016020860161142c565b601f01601f19169290920160200192915050565b5f610120873561148881611170565b6001600160a01b0390811684526020890135906114a482611170565b90811660208501526040890135906114bb82611170565b90811660408501526060890135906114d282611170565b166060840152608088810135908401526001600160a01b03871660a08401528560c08401528460e0840152806101008401526115108184018561144e565b98975050505050505050565b5f806040838503121561152d575f80fd5b505080516020909101519092909150565b634e487b7160e01b5f52601160045260245ffd5b818103818111156115655761156561153e565b92915050565b634e487b7160e01b5f52604160045260245ffd5b604080519081016001600160401b03811182821017156115a1576115a161156b565b60405290565b604051606081016001600160401b03811182821017156115a1576115a161156b565b604051601f8201601f191681016001600160401b03811182821017156115f1576115f161156b565b604052919050565b5f6001600160401b038211156116115761161161156b565b5060051b60200190565b5f805f6060848603121561162d575f80fd5b6116378435611170565b833592506116486020850135611170565b602084013591506001600160401b0360408501351115611666575f80fd5b6040840135840185601f82011261167b575f80fd5b61168d61168882356115f9565b6115c9565b81358082526020808301929160051b8401018810156116aa575f80fd5b602083015b6020843560051b8501018110156117ee576001600160401b03813511156116d4575f80fd5b803584016040818b03601f190112156116eb575f80fd5b6116f361157f565b602082013581526001600160401b0360408301351115611711575f80fd5b6040820135820191508a603f830112611728575f80fd5b61173861168860208401356115f9565b602083810135808352908201919060600284016040018d1015611759575f80fd5b604084015b604060606020870135028601018110156117cf576060818f031215611781575f80fd5b6117896115a7565b6117938235611170565b813581526117a3602083016112e7565b60208201526117b56040830135611170565b60408281013590820152835260209092019160600161175e565b50806020840152505080855250506020830192506020810190506116af565b508093505050509250925092565b808201808211156115655761156561153e565b634e487b7160e01b5f52603260045260245ffd5b80820281158282048414176115655761156561153e565b5f8261185457634e487b7160e01b5f52601260045260245ffd5b500490565b5f825161186a81846020870161142c565b9190910192915050565b5f60208284031215611884575f80fd5b815180151581146112c9575f80fd5b5f8235603e1983360301811261186a575f80fd5b5f808335601e198436030181126118bc575f80fd5b8301803591506001600160401b038211156118d5575f80fd5b602001915060608102360382131561111b575f80fd5b80516001600160701b03811681146112f7575f80fd5b5f805f60608486031215611913575f80fd5b61191c846118eb565b925061192a602085016118eb565b9150604084015163ffffffff81168114611942575f80fd5b80915050925092509256fea2646970667358221220466b984d7c268f1093cc7e0c1a0cb07c583b3c7a30e9a9d99be334b39a6e40f164736f6c63430008180033"

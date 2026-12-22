@@ -1,0 +1,24 @@
+name: fb_liq_morpho_flr
+author: earner/opus-5.6
+type: liquidation            # Morpho（Flare）。コールバックの中で担保を最大 5 本の道に分けて売って返す 1 取引
+template: none
+chain: flr
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日にまとまる（100 日で 20 日ほど）, counterpart: 借り手, competition: 強い（額の約 9 割は割れたのと同じブロック。取り手は 8 者以上）, capital: なし}
+earner_evidence: >
+  0x4a83706e2545b91ae31d81ee6a36a9765aa450418d28f658d44c85245c183da7（返済 189,486・残り 8,926 USDT0）、0x308d22602c6841f75efc70cf0d9be20ccf855ec3b17e480645e53799d9c9f886（121,673・5,760）、
+  0xe10152eea60489d1d37f3aafe4a622d7cdac5eb74fc2d24db929a87614f81643（108,320・3,036）。ガスは 1 回 20〜135,000 FLR（1 FLR = 約 0.004 ドル）。2026-12-22 に公開 RPC の受領書で読んだ。
+simulates: >
+  MorphoSplitLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は USDT0 の増分。
+unverified: >
+  勝てるか。1 つ前のブロックで割れていた分にも相手が居る。サーバーから Flare の受付までの時間。stXRP 担保（返済 78,958 ドル）は売り場を確かめておらず、見張らない。
+expectation:
+  expected: "XRP が約 5% 下がるまで機会 0（異常ではない）。その日は数件〜数十件が一度に出る"
+  good_signs: ["replay_cum の positive が増える（見えてから動いて届く分がある）", "race_cum.won_race が 1 以上"]
+  bad_signs: ["replay_cum が healthy_before ばかり（同じブロックでしか取れない）", "sim_revert_protocol が続く（売り道の誤り）"]
+  compare: ["replay_cum.positive の件数と額", "positive_verified：0 → 1 以上"]
