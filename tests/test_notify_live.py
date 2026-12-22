@@ -59,3 +59,14 @@ def test_health_alert_debounce(tmp_path, monkeypatch):
     hp.write_text(json.dumps({"updated": "4", "problems": []}))
     nl.health_step(tmp_path)
     assert len(sent) == 1                    # 解決は知らせない（問題があった時のみ）
+
+
+def test_per_trade_net_without_running_total():
+    """12-23 オーナー指示：累計は出さず、1 回あたりの純利益を書く。"""
+    z = dict.fromkeys(nl.KEYS, 0)
+    _, one = nl.message("ai_live", {**z, "profit_usd": 0.0339, "loss_usd": 0.0119, "landed": 1, "sent": 1}, {})
+    _, many = nl.message("ai_live", {**z, "profit_usd": 9.8, "loss_usd": 0.6, "deploy_usd": 0.4, "landed": 1, "reverted": 7, "sent": 8, "deploys": 1}, {})
+    _, deploy = nl.message("auto_release", {**z, "loss_usd": 0.03, "deploys": 1}, {})
+    assert "累計" not in one + many + deploy
+    assert one.endswith("1 回あたりの純利益：+$0.0220") and many.endswith("1 回あたりの純利益：+$1.2000（8 件の平均。合計 +$9.6000）") and "純利益" not in deploy
+    assert nl.changes({"x": {"sent": 1}}, {"x": {"sent": 1, "deploy_usd": 1.8}}) == []      # 項目を足した最初の回に、誤って知らせない

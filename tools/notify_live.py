@@ -18,7 +18,7 @@ import requests
 R = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
 STATE = Path(os.environ.get("NOTIFY_STATE", "/var/tmp/qd-notify-state.json"))
 POLL_SEC = 15
-KEYS = ("profit_usd", "loss_usd", "sent", "deploys", "landed", "reverted")
+KEYS = ("profit_usd", "loss_usd", "deploy_usd", "sent", "deploys", "landed", "reverted")
 
 
 def load(p, default):
@@ -29,7 +29,7 @@ def load(p, default):
 
 
 def ledger_totals(book):
-    t = {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0, "deploys": 0}
+    t = {"profit_usd": 0.0, "loss_usd": 0.0, "deploy_usd": 0.0, "sent": 0, "deploys": 0}
     for day, v in (book or {}).items():
         if isinstance(v, dict) and len(day) == 10 and day[4] == "-":
             for k in t:
@@ -63,7 +63,7 @@ def changes(prev, cur):
         p = prev.get(bot)
         if p is None:
             continue
-        d = {k: round((t.get(k) or 0) - (p.get(k) or 0), 6) for k in KEYS}
+        d = {k: round((t.get(k) or 0) - (p.get(k) or 0), 6) if k in p else 0 for k in KEYS}      # 前の記録に無い項目は、足した時の分を増えたと数えない
         if any(d.values()):
             out.append((bot, d))
     return out
@@ -83,10 +83,14 @@ def message(bot, d, cur):
         parts.append(f"送信 {d['sent']} 件")
     if d["deploys"]:
         parts.append(f"デプロイ {d['deploys']} 回")
-    tp = sum(v.get("profit_usd") or 0 for v in cur.values())
-    tl = sum(v.get("loss_usd") or 0 for v in cur.values())
     title = ("利益" if d["profit_usd"] > 0 else "損失" if d["loss_usd"] > 0 else "動き") + f"：{bot}"
-    body = "、".join(parts) + f"\n累計：利益 ${tp:.4f}・損失 ${tl:.4f}・差し引き ${tp - tl:+.4f}"
+    body = "、".join(parts)
+    # 12-23 オーナー指示「累計を出さない。1 回あたりの純利益を書いて」。純利益＝利益 − ガス代などの損失（デプロイ費は取引の損益ではないので除く）
+    n = max(d["sent"], d["landed"] + d["reverted"])
+    if n > 0:
+        net = d["profit_usd"] - (d["loss_usd"] - d.get("deploy_usd", 0))
+        usd = lambda v: f"{'-' if v < 0 else '+'}${abs(v):.4f}"  # noqa: E731
+        body += f"\n1 回あたりの純利益：{usd(net / n)}" + (f"（{n:.0f} 件の平均。合計 {usd(net)}）" if n > 1 else "")
     return title, body
 
 
