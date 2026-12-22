@@ -616,6 +616,8 @@ def selector_of(abi_or_src, entry):
 # - 試しに動かせない・数えられない・知らないチェーンなら送らない（確かめられないときは送らない側に倒す）。
 NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 の traceTransfers が native の移動に使う番地
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+T_DEPOSIT = "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"      # WETH9 の Deposit(address indexed dst, uint wad)
+T_WITHDRAWAL = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"   # WETH9 の Withdrawal(address indexed src, uint wad)
 LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
     "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
@@ -690,10 +692,15 @@ def _sim_logs(chain, to, data):
     out, stack = [], [tr]
     while stack:
         f = stack.pop()
+        if f.get("error"):                   # 途中で取り消された呼び出し：中身ごと無かったことになる
+            continue
         out += f.get("logs") or []
         stack += f.get("calls") or []
-        if f is not tr and int(f.get("value") or "0x0", 16) and (f.get("to") or "").lower() in (OWNER.lower(), to.lower()):
-            out.append({"address": NATIVE_PSEUDO, "topics": [T_TRANSFER, "0x" + "0" * 64, "0x" + "0" * 24 + f["to"][2:]],
+        frm, dst = (f.get("from") or "0x").lower(), (f.get("to") or "0x").lower()
+        # native の出入り。delegatecall・callcode の value は動かないお金なので数えない
+        if f is not tr and f.get("type") not in ("DELEGATECALL", "CALLCODE", "STATICCALL") and int(f.get("value") or "0x0", 16) \
+                and {frm, dst} & {OWNER.lower(), to.lower()}:
+            out.append({"address": NATIVE_PSEUDO, "topics": [T_TRANSFER, "0x" + frm[2:].rjust(64, "0"), "0x" + dst[2:].rjust(64, "0")],
                         "data": f["value"]})
     return out
 
@@ -723,11 +730,35 @@ def no_trap_check(chain, to, data, gas_usd):
     return True, "", usd - gas_usd
 
 
+def wraps(logs, cash):
+    """包む・ほどく（Deposit・Withdrawal）を、0 番地との Transfer の形に直して足す。WETH9 は包む・ほどくときに Transfer を出さないので、
+    ほどいて払った分が引かれず、利益が大きく出すぎていた（12-23 オーナー許可。notes/2026-12-23-0500-cash-delta-weth-wrap.md）。
+    CASH にあるトークンだけ。同じ相手・同じ額の 0 番地との Transfer も出すトークンは、2 回数えない。"""
+    zero, minted, out = "0x" + "0" * 64, {}, []
+    key = lambda lg, a, b: ((lg.get("address") or "").lower(), a.lower(), b.lower(), int(lg.get("data") or "0x0", 16))  # noqa: E731
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if len(tp) == 3 and tp[0].lower() == T_TRANSFER and (lg.get("address") or "").lower() in cash and zero in (tp[1], tp[2]):
+            k = key(lg, tp[1], tp[2])
+            minted[k] = minted.get(k, 0) + 1
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if len(tp) != 2 or tp[0].lower() not in (T_DEPOSIT, T_WITHDRAWAL) or (lg.get("address") or "").lower() not in cash:
+            continue
+        a, b = (zero, tp[1]) if tp[0].lower() == T_DEPOSIT else (tp[1], zero)
+        k = key(lg, a, b)
+        if minted.get(k):
+            minted[k] -= 1
+            continue
+        out.append({"address": lg["address"], "topics": [T_TRANSFER, a, b], "data": lg["data"]})
+    return list(logs) + out
+
+
 def cash_delta(chain, to, logs, cash):
     """(読めたか, 理由, 自分（KMS のアドレスと契約）に残ったお金の USD)。試しの実行のログにも、本物の受領書のログにも使う。"""
     me = {OWNER.lower(), to.lower()}
     net = {}
-    for lg in logs:
+    for lg in wraps(logs, cash):
         tp = lg.get("topics") or []
         if len(tp) < 3 or tp[0].lower() != T_TRANSFER:
             continue
@@ -833,7 +864,9 @@ def pre_open(chain, unit, to, data, opens_at, limits):
 BURST = {"fb_keeper_rain_poly": {"chain": "polygon", "period": 86400, "block_sec": 1.5, "keep_native": 2.0,
                                  "check_data": "0x4fd9efc4" + "1".rjust(64, "0"),      # 見えるように試すとき（burst_check）の中身：take(1)
                                  # 作り始める時刻からの秒。先頭 5 番目までに入れる幅は約 0.2〜0.3 秒（12-23 実測 2,181 件）なので 0.09 秒おき
-                                 "offsets": (-0.35, -0.26, -0.17, -0.08, 0.01, 0.1, 0.19, 0.28)}}
+                                 # 12-23 05:30：サーバーの時計で 240 ブロックを数え、先頭 5 番目までに入るのは作り始めの +0.25〜+0.45 秒に見えた取引、
+                                 # +0.2 秒より前は約 7 割が 1 つ前のブロックに入ると分かったので後ろへ寄せた（前は -0.35〜+0.28）。送ってから見えるまで約 0.05 秒とみる
+                                 "offsets": (0.16, 0.21, 0.26, 0.30, 0.34, 0.38, 0.43, 0.48)}}
 # 依頼を見たら、開く時刻のこの秒数前から別スレッドで待つ。12-23 の再確認：前は 85 秒。execute は 1 本ずつなので、ほかの単位の
 # 受領書待ち（最大 約 55 秒）や値段の読み取り（最大 20 秒）が重なると、受ける時間を過ぎてその日を逃しうる
 BURST_ARM_SEC = 300

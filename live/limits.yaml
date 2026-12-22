@@ -12,3 +12,6 @@ max_gas_gwei: {ethereum: 0.7, arbitrum: 3, base: 0.5, polygon: 500, optimism: 0.
 # 12-23 オーナー許可「rainも時刻の直前に送る」：時刻に合わせて 8 本続けて送る単位だけの、1 本のガス価格の上限（gwei）。前は無し → 2700。
 # 8 本の合計が最悪でも x_per_tx_usd（1 ドル）に入る値段に、送る係がさらに下げる。過去 14 日の勝者のうち 5 日は 1,361 gwei 以下だった。
 burst_max_gwei: {fb_keeper_rain_poly: 2700}
+# 12-23 オーナー許可「2ドルに上げてください」：利息だけで割れる清算だけの、ガス価格の上限（gwei）。表に無いチェーンは max_gas_gwei のまま。
+# 前は polygon 500・base 0.5。Polygon の同じ形の大口の勝者は 5.1 万〜22.1 万 gwei。金額は x_per_tx_usd（2 ドル）で止まる。
+interest_max_gwei: {polygon: 60000, base: 3}

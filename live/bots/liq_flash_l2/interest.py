@@ -8,7 +8,7 @@
   2. その時刻が近い人だけ、「次のブロックの時刻」に進めた本番と同じ清算の試算をくり返す（通らなければ何もしない）
   3. 通って、ガス代の上限を引いて黒字なら、すぐ 1 本だけ送る。1 人に 1 本（外れたら、いつもの見張りに任せる）
 割り込みではない：ほかの人の取引を見て前に入ることはしない。時刻で開く清算に、開く時刻に合わせて出すだけ。
-損の上限：早すぎたら取り消しになり、失うのはガス代だけ。その額が EARLY_USD を超えないようにチップを抑え、SKIP_USD を超えるときは送らない。
+損の上限：早すぎた・先を越されたら取り消しになり、失うのはガス代だけ。その額が EARLY_USD（2 ドル。12-23 オーナー許可「2ドルに上げてください」）を超えないようにチップを抑え、超えるときは送らない。
 送る前の守り（換金できる通貨だけ・1 回と 1 日の上限・停止スイッチ・RAIN の時間・最低利益）は bot.py の send をそのまま通る。
 """
 import json
@@ -19,9 +19,11 @@ ARM_SEC, KEEP_SEC = 600, 900      # 割れる見込みの何秒前から、何�
 FIRE_GAP_SEC = 3600               # 同じ人にもう 1 本出すまで（実際には 1 人 1 本）
 PROBE_SEC, PROBE_MAX = 1800, 3    # 30 分ごとに、近い 3 人の「割れた後の時刻」の試算が本番の道で通るかを stats に残す（送らない）
 LEAD_SEC = 0.2                    # 1 秒より短いブロックのチェーン：署名と送信にかかる分だけ早く始める
-SIGN_SEC = 0.15                   # ブロックを作り始める時刻に着くように、番号の読み取りと署名の分だけ早く始める
+SIGN_SEC = 0.15                   # 番号の読み取りと署名の分だけ早く始める
+LAND_SEC = {"polygon": 0.3}       # 作り始めから何秒後に出すと先頭に入るか（12-23 サーバーの測定：+0.25〜+0.45 秒に見えた取引。早いと 1 つ前のブロックに入る）
+GAS = 700_000                     # ガスの上限。成功に使うのは約 41 万（12-23 の試し実行：Arbitrum 40.1 万・Polygon 41.1 万・Base 41.3 万）
 FAIL_GAS = 400_000                # 早すぎて取り消しになったときのガス（12-23 の試算：Polygon 38.3 万・Base 27.8 万・Arbitrum 28.4 万）
-EARLY_USD, SKIP_USD = 0.05, 0.10  # オーナーに伝えた「早すぎた時の損 0.02〜0.05 ドル」に収める／標準のチップでもこれを超えるなら送らない
+EARLY_USD = SKIP_USD = 2.0        # 12-23 オーナー許可「2ドルに上げてください」（前は 0.05・0.10）。標準のチップでも超えるなら送らない
 
 
 def next_times(stamps):
@@ -52,7 +54,7 @@ class Interest(threading.Thread):
         self.ch, self.api, self.n = ch, api, ch.n
         self.s = ch.s["interest_live"] = {"armed": 0, "sims": 0, "sim_ok": 0, "sent": 0, "errors": 0, "skipped": {}, "probe": []}
         self.fast = ch.c["block_sec"] <= 1 or self.n.split("@")[0] == "base"      # Base は 0.2 秒おき（12-23 実測）
-        self.fired, self.pos, self.q = {}, {}, (0.0, None)
+        self.fired, self.pos, self.q, self.l1 = {}, {}, (0.0, None), (0.0, 2_500_000)
         self.stamps, self.last, self._rows, self.probe_at = [], None, (0.0, []), 0.0
 
     # ---- 読み取り ----
@@ -109,6 +111,28 @@ class Interest(threading.Thread):
         return best
 
     # ---- 送信 ----
+    def gas_limit(self):
+        """ガスの上限。小さいほど、同じ金額と残高で高い値段を出せる。Arbitrum は Ethereum に書く分（L1）を聞いて足し、聞けなければ前と同じ 250 万。"""
+        if self.n != "arbitrum":
+            return GAS
+        if time.time() - self.l1[0] > 60:
+            a, gas = self.api, 2_500_000
+            try:
+                d = a.kec(b"gasEstimateL1Component(address,bool,bytes)")[:4] + a.encode(["address", "bool", "bytes"], [self.ch.contract, False, bytes(range(1, 256)) * 3])
+                r = a.rpc(self.n, "eth_call", [{"to": "0x00000000000000000000000000000000000000C8", "data": "0x" + d.hex()}, "latest"], 2)
+                gas = min(gas, GAS + 2 * int(r[2:66], 16))
+            except Exception:  # noqa: BLE001
+                pass
+            self.l1 = (time.time(), gas)
+        return self.l1[1]
+
+    def limits(self):
+        lim, up = self.ch.limits, (self.ch.limits.get("interest_max_gwei") or {}).get(self.n.split("@")[0])
+        cap = lim.get("max_gas_gwei") or {}
+        if up is None or cap.get(self.n.split("@")[0]) == 0:      # 0 と書いたチェーンは出さない
+            return lim
+        return {**lim, "max_gas_gwei": {**cap, self.n.split("@")[0]: up}}
+
     def skip(self, why):
         self.s["skipped"][why] = self.s["skipped"].get(why, 0) + 1
 
@@ -119,8 +143,8 @@ class Interest(threading.Thread):
         native, base, tip_std, bal = self.quote()
         if bal is not None:
             bal = max(0, bal - a.outbox(self.n).wei)
-        gas, l1 = 2_500_000 if self.n == "arbitrum" else 1_200_000, ch.c["l1_fee_usd"]
-        max_fee, tip = a.bid(self.n, best["profit_usd"], base, tip_std, gas, native, l1, ch.limits, ch.ledger.loss_today(), bal)
+        gas, l1, lim = self.gas_limit(), ch.c["l1_fee_usd"], self.limits()
+        max_fee, tip = a.bid(self.n, best["profit_usd"], base, tip_std, gas, native, l1, lim, ch.ledger.loss_today(), bal)
         max_fee, tip, early = limit_fee(max_fee, tip, base, tip_std, native)
         cost = gas * max_fee / 1e18 * native + l1
         ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": a.MODE, **best, "interest": True, "at": int(at),
@@ -132,14 +156,14 @@ class Interest(threading.Thread):
         elif ev["net_usd_worst"] < a.SAFETY_USD or cost > ch.limits.get("x_per_tx_usd", 0):
             why = "cost"                      # send は見積もり（eth_estimateGas）に進むが、割れる前は必ず失敗する
         else:
-            why = a.preflight(cost, ch.limits, ch.ledger, self.n, max_fee, base)
+            why = a.preflight(cost, lim, ch.ledger, self.n, max_fee, base)
         if why:
             self.skip(why)
             return None
         ch.inflight[user] = None              # いつもの見張りが同じ人に同時に出さないように、先に印を付ける
         t = None
         try:
-            t = ch.send(best, ev, max_fee, tip, native, cur={"before": None, "sent": False})
+            t = ch.send(best, ev, max_fee, tip, native, cur={"before": None, "sent": False}, limits=lim)
         finally:
             if t is None:
                 ch.inflight.pop(user, None)
@@ -165,6 +189,7 @@ class Interest(threading.Thread):
 
     def step(self, due):
         self.quote()
+        self.gas_limit()                      # 割れる前に聞いておく（送るときに待たない）
         if self.fast:
             at = int(time.time() + LEAD_SEC)
             if at == self.last:
@@ -185,7 +210,7 @@ class Interest(threading.Thread):
             return None
         later = self.find(due, t2)
         if later:                             # 次の次のブロックで割れる：作り始める時刻に着くように待って出す
-            wait = start - SIGN_SEC - time.time()
+            wait = start + LAND_SEC.get(self.n, 0.0) - SIGN_SEC - time.time()
             if wait > 3:
                 return None
             time.sleep(max(0.0, wait))

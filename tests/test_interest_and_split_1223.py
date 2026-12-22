@@ -59,7 +59,7 @@ def _it(b, chain="polygon", profit=50_000_000, opens=1000, native=0.054, base=25
         raise AssertionError(m)
     b.rpc = rpc
     out = []
-    ch.send = lambda best, ev, mf, tip_, n, cur=None: out.append((best, ev, mf, tip_, cur)) or NS()
+    ch.send = lambda best, ev, mf, tip_, n, cur=None, limits=None: out.append((best, ev, mf, tip_, cur)) or NS()
     return it, out, asked
 
 
@@ -81,11 +81,30 @@ def test_waits_until_it_opens_then_sends_exactly_one(b):
     assert ev["early_loss_usd"] <= I.EARLY_USD + 1e-6 and mf >= 250e9 * 1.125 + 30e9 and tip >= 30e9
 
 
-@pytest.mark.parametrize("kw,why", [({"base": 1e13}, "early_loss"), ({"profit": 20_000}, "cost"), ({"limits": {"n_daily_loss_usd": 0}}, "cost|daily")])
+@pytest.mark.parametrize("kw,why", [({"base": 1e14}, "early_loss|cost"), ({"profit": 20_000}, "cost"), ({"limits": {"n_daily_loss_usd": 0}}, "cost|daily")])
 def test_does_not_send_when_it_could_lose_too_much(b, kw, why):
     it, out, _ = _it(b, **kw)
     it.try_all([{"user": U, "due_at": 1000}], 1000)
     assert not out and U not in it.ch.inflight and any(k.startswith(tuple(why.split("|"))) for k in it.s["skipped"])
+
+
+def test_bids_up_to_two_dollars_but_never_more(b):
+    """12-23 オーナー許可「2ドルに上げてください」：早すぎた・負けた時の損は 1 回 2 ドルまで。Polygon はガス価格の上限も別。"""
+    lim = {"max_gas_gwei": {"polygon": 500, "arbitrum": 3}, "interest_max_gwei": {"polygon": 60000}}
+    it, out, _ = _it(b, limits=lim)
+    it.try_all([{"user": U, "due_at": 1000}], 1000)
+    best, ev, mf, tip, _ = out[0]
+    assert ev["cap_gas"] == 700_000 and tip > 20_000e9 and 0.5 < ev["early_loss_usd"] <= 2 and ev["gas_cost_cap_usd"] <= 2
+    assert it.ch.limits["max_gas_gwei"]["polygon"] == 500            # ふつうの清算の上限は変えない
+    it.ch.limits["max_gas_gwei"]["polygon"] = 0
+    assert it.limits()["max_gas_gwei"]["polygon"] == 0               # 出さないと決めたチェーンには出さない
+    ar, sent, _ = _it(b, chain="arbitrum", profit=8_300_000, native=1476, base=0.02e9, tip=0, limits=lim)
+    ar.try_all([{"user": U, "due_at": 1000}], 1000)
+    assert sent[0][1]["cap_gas"] == 2_500_000                        # L1 の分が聞けないときは前と同じ上限
+    fake = b.rpc
+    b.rpc = lambda c, m, p, *a, **k: "0x" + f"{1302:064x}" * 3 if m == "eth_call" and p[0]["to"].endswith("C8") else fake(c, m, p, *a, **k)
+    ar.l1 = (0.0, 0)
+    assert ar.gas_limit() == 702_604
 
 
 def test_kill_switch_and_scanner_are_respected(b):
@@ -122,7 +141,7 @@ def test_block_after_next_waits_for_the_build_start(b, monkeypatch):
     it.last, it.stamps = 99, [987, 989, 990, 992, 993, 995, 996]
     it.step([{"user": U, "due_at": 1001}])        # 998 の次は 999（まだ）、その次は 1001（割れる）
     assert len(out) == 1 and out[0][1]["at"] == 1001
-    assert now[0] == pytest.approx(1001.0 - 1.5 - I.SIGN_SEC + 0.0, abs=0.6)
+    assert now[0] == pytest.approx(1001.0 - 1.5 + 0.0 + 0.3 - I.SIGN_SEC, abs=0.6)
 
 
 def test_probe_reports_without_sending(b):

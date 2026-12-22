@@ -1151,7 +1151,7 @@ class Chain(threading.Thread):
             return
         self.send(best, ev, max_fee, tip, native)
 
-    def send(self, best, ev, max_fee, tip, native, cur=None):
+    def send(self, best, ev, max_fee, tip, native, cur=None, limits=None):
         if quiet(self.n):
             self.s["skipped"] += 1
             self.s["skip_quiet"] = self.s.get("skip_quiet", 0) + 1
@@ -1187,7 +1187,7 @@ class Chain(threading.Thread):
         need = int((cost + SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
         min_profit = max(best["profit"] * 8 // 10, need)
         data = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), min_profit)
-        why = preflight(cost, self.limits, self.ledger, self.n, max_fee, 0)
+        why = preflight(cost, limits or self.limits, self.ledger, self.n, max_fee, 0)      # limits：利息の清算だけのガス価格の上限
         if why:
             self.s["skipped"] += 1
             log_event({"event": "skip_" + why, **ev, "gas": gas})

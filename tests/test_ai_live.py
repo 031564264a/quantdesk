@@ -543,7 +543,7 @@ def test_nobody_else_uses_the_nonce_during_the_burst(tmp_path, monkeypatch):
 
 
 def test_burst_stops_at_kill_switch(tmp_path, monkeypatch):
-    _, row, sent = _burst(tmp_path, monkeypatch, kill_at=-1.7)
+    _, row, sent = _burst(tmp_path, monkeypatch, kill_at=-1.27)
     assert len(sent) == 2 and len(row["txs"]) == 2
 
 
@@ -564,3 +564,38 @@ def test_burst_is_armed_once_and_only_for_rain(tmp_path, monkeypatch):
     arm(it, DAY - 60), arm(it, DAY - 50)
     m._BURSTS[(RAIN, DAY)].join(5)
     assert ran == [RAIN]
+
+
+def test_wrap_and_unwrap_are_counted_once(tmp_path, monkeypatch):
+    """12-23 オーナー許可：WETH をほどいて払った分を引く（前は Transfer だけを数え、利益が大きく出すぎた）。"""
+    m = _load(tmp_path, monkeypatch)
+    weth, ctr, pad = "0x4200000000000000000000000000000000000006", "0x" + "22" * 20, lambda a: "0x" + "0" * 24 + a[2:]
+    zero, other, E = "0x" + "0" * 64, pad("0x" + "99" * 20), 10 ** 18
+    monkeypatch.setattr(m, "rpc", lambda *a, **k: hex(18))
+    monkeypatch.setattr(m, "_token_usd", lambda c, t, k: 100.0)
+    lg = lambda tok, tp, n: {"address": tok, "topics": tp, "data": hex(n)}  # noqa: E731
+    got = lambda logs: round(m.cash_delta("base", ctr, logs, m.CASH["base"])[2], 6)  # noqa: E731
+    came, out = lg(weth, [m.T_TRANSFER, other, pad(ctr)], 3 * E), lg(weth, [m.T_WITHDRAWAL, pad(ctr)], 2 * E)
+    assert got([came, out]) == 100.0                                               # 受領書：3 受け取り、2 はほどいて払った（前は 300）
+    n = m.NATIVE_PSEUDO
+    moved = [lg(n, [m.T_TRANSFER, pad(weth), pad(ctr)], 2 * E), lg(n, [m.T_TRANSFER, pad(ctr), other], 2 * E)]
+    assert got([came, out] + moved) == 100.0                                       # 試しの実行：native の出入りも見える
+    assert got([lg(weth, [m.T_DEPOSIT, pad(ctr)], E)]) == 100.0
+    assert got([lg(weth, [m.T_DEPOSIT, pad(ctr)], E), lg(weth, [m.T_TRANSFER, zero, pad(ctr)], E)]) == 100.0      # 両方出すトークンは 1 回
+    assert got([lg(weth, [m.T_WITHDRAWAL, other], E), lg("0x" + "77" * 20, [m.T_DEPOSIT, pad(ctr)], E)]) == 0.0   # 他人の分・知らないトークンは数えない
+
+
+def test_trace_counts_native_out_and_ignores_reverted_and_delegate(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    ctr, x = "0x" + "22" * 20, "0x" + "99" * 20
+    call = lambda f, t, v, **k: {"type": "CALL", "from": f, "to": t, "value": hex(v), **k}  # noqa: E731
+    tree = call(m.OWNER, ctr, 0, calls=[call(x, ctr, 5), call(ctr, x, 2), call(ctr, x, 9, type="DELEGATECALL"),
+                                        call(ctr, x, 7, error="execution reverted", calls=[call(x, ctr, 8)])])
+
+    def rpc(chain, method, params, timeout=15):
+        if method == "eth_simulateV1":
+            raise RuntimeError("method not found")
+        return tree
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "native_usd", lambda c: 1e18)
+    assert m.cash_delta("base", ctr, m._sim_logs("base", ctr, "0x"), m.CASH["base"])[2] == 3.0
