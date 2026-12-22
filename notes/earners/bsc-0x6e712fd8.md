@@ -1,7 +1,7 @@
-# bsc 0x6e712fd86a1b61803ad5538a89f6ef26f81a595f（scout: u_scout_tx_earners、2026-12-22 04:00 JST 更新）
+# bsc 0x6e712fd86a1b61803ad5538a89f6ef26f81a595f（scout: ds_scout_thin_backrun_bsc、2026-12-22 10:45 JST 更新）
 
-- 手口：selector 0x15cb16e9（全取引の流し見で検出）（呼び出し先 0xbc35a4148795c2b735a39669ec352698f69d17f1）
-- 直近24時間：62 回、推定利益 247.78 ドル、平均ガス代 0.0065 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0xd2c71857ef09ba53d2a4cc73492cdfaf232ef485499a6c48508e2019d83d05a6, 0xdad0e3ed9cf32d9082955cf4110da9c8f5e246ac584560d7fd01a093544a6b06, 0x10a6ba8934dd7badda0fa004d40d80bc525ca877d75a021998cfc25a949f4d60, 0x64d8e59c8cf02c130cacbc9b30f95dd2d0537c76f6eef912bce3253cf908441b, 0xc8e8656a2ddaec2ce4d7b2003c3093a2d17fde149d8f2147cb021b85d17d8e1d
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：thin-pool backrun: 同一ブロック内で同じ PancakeSwap V2 系プールに反対方向の Swap（歪み直後の逆張り）（呼び出し先 0xbc35a4148795c2b735a39669ec352698f69d17f1）
+- 直近24時間：1 回、推定利益 -0.0434 ドル、平均ガス代 0.003303 ドル
+- 速さ勝負：yes
+- 証拠の取引：0xb40a16fad8b7aaae20201e119a8003e5b1d851b38a9ff6fea9903509886ed8aa
+- 出典：scout 単位 ds_scout_thin_backrun_bsc の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
