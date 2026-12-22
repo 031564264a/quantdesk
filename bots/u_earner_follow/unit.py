@@ -31,6 +31,8 @@ T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
 STEP_BUDGET_SEC = 50
 TX_PER_EARNER_STEP = 12
 MAX_TARGETS = 12
+REST_EMPTY_SEC = 6 * 3600   # 12-23 meta（P142）：見ても新しい取引が無かった相手は、この時間は後ろへ回す
+MAX_WITH_ROWS = 800         # データを持つ人数の上限（状態のファイルと成績表が大きくなりすぎないように。今は約 270 人）
 THIN_PROBES = 3   # 12-15 05:20 Opus（P34）：verify が thin（確かめられた取引 1 件）にした相手を、1 回 3 人ずつ交代で追って取引を集める
 LOOKBACK_BLOCKS = 20000
 CHUNK = 2000
@@ -78,7 +80,7 @@ def targets(data=None):
     """plausible を先に、次に未確認。ノートの見出しから (chain, address, contract) を読む。
     12-15 01:20 Opus（P28）：no_edge が確定した相手（価格付き 50 件以上・純益 0 以下・プラス 6 割未満）は枠の後ろへ回す。
     MAX_TARGETS 12 を no_edge 4 人が埋め、新しい plausible 4 人（avalanche・bsc×2・celo）と overstated 3 人が追われていなかった。"""
-    verdicts = {}
+    verdicts, evented = {}, set()
     try:
         b = json.loads((ROOT / "runner" / "scoreboard.json").read_text())["board"].get("u_earner_verify", {}).get("latest", {})
         for e in b.get("earners", []):
@@ -86,6 +88,7 @@ def targets(data=None):
         verdicts.update((b.get("cumulative") or {}).get("verdicts", {}))   # 17:20 Opus：過去の回の one_sided 等も除く
         for k in (b.get("cumulative") or {}).get("plausible", []):   # これまでに本物と確かめた全ノート
             verdicts[k] = "plausible"
+        evented = set((b.get("cumulative") or {}).get("plausible_evented", []))   # プロトコルのイベントで手口が裏付けられた相手
     except Exception:  # noqa: BLE001
         pass
     out = []
@@ -113,7 +116,13 @@ def targets(data=None):
     # 12-15 02:20 Opus（P28 2回目）：同じ優先度の中では取引の少ない相手を先に。unichain の blockwalk（予算の 6 割）と
     # anubi・fantom が 50 秒を使い切り、新しい plausible（bsc×2・celo・avalanche）は rows 0 のままだった。
     nrows = lambda n: len(((data or {}).get(n) or {}).get("rows") or [])  # noqa: E731
-    out.sort(key=lambda x: (settled(x["note"]), {"plausible": 0, "understated": 0, "overstated": 1}.get(x["verdict"], 2),
+    # 12-23 meta（P142）：推定額の大きい順だけだと、取引の増えない同じ 12 人が毎回先頭に残り、plausible 3,204 人のうち 2,932 人は
+    # 一度も見られず、new_rows が 0 のままだった。空振りした相手は REST_EMPTY_SEC 後ろへ回し、イベントで裏付けのある相手を先にする。
+    now = time.time()
+    resting = lambda n: 1 if now - (((data or {}).get(n) or {}).get("empty_at") or 0) < REST_EMPTY_SEC else 0  # noqa: E731
+    full = sum(1 for v in (data or {}).values() if v.get("rows")) >= MAX_WITH_ROWS
+    out.sort(key=lambda x: (settled(x["note"]), resting(x["note"]), 1 if full and not nrows(x["note"]) else 0, {"plausible": 0, "understated": 0, "overstated": 1}.get(x["verdict"], 2),
+                            0 if x["note"] in evented else 1,
                             0 if nrows(x["note"]) < 30 else 1, -x["claim"]))
     return out   # 呼び出し側が先頭 MAX_TARGETS だけを追う（集計は全員分）
 
@@ -212,6 +221,8 @@ def step(state):
             break
         d = data.setdefault(e["note"], {"seen": [], "rows": [], "back": None})
         chain = e["chain"]
+        rows_before = new_rows
+        d["empty_at"] = int(time.time())   # 新しい取引が取れたら下で消す（失敗・空振りは後ろへ）
         # 16:20 Opus：まず稼ぎ手本人を追う（呼び出し先は Aave Pool のような共有契約のことがあり、他人の取引が混ざる）。
         # 本人の Transfer が窓に無いときだけ呼び出し先も見る。
         wallet = {e["addr"]}
@@ -279,16 +290,20 @@ def step(state):
                 new_rows += 1
                 with open(HERE / "paper.jsonl", "a") as f:
                     f.write(json.dumps(row) + "\n")
+            if new_rows > rows_before:
+                d.pop("empty_at", None)
             if d.get("head_only"):
                 d["last_head"] = hi
         except Exception as ex:  # noqa: BLE001
             mm = re.search(r"only the latest (\d+) blocks", str(ex))
             if "method_not_supported" in str(ex) and not d.get("blockwalk"):
+                d.pop("empty_at", None)
                 d["blockwalk"] = True   # 次の回からブロックを直接読む（エラーには数えない）
                 continue
             if mm and not d.get("head_only"):
                 d["head_only"] = min(int(mm.group(1)), 240)   # 次の回から先頭だけを見る（エラーには数えない）
                 d["back"] = None
+                d.pop("empty_at", None)
                 continue
             errors += 1
             errs[e["note"]] = str(ex)[:160]

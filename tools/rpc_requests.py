@@ -38,6 +38,14 @@ MAX_ANSWER_BYTES = 10_000_000   # 200KB → 10MB（取引 3,000 件の要約が�
 MAX_TXS_PER_REQUEST = 3000      # 50 → 3,000
 MAX_CALLS_PER_REQUEST = 3000    # 100 → 3,000
 PARALLEL = int(os.environ.get("RPC_REQ_PARALLEL", "16"))   # 1 つの依頼の中の取引・呼び出しを並べて読む数（中継の 1 回は約 400ms）
+# 12-23 meta（P141）：12-23 の依頼の eth_getLogs は 2,193 件中 1,845 件（84%）が失敗していた。16 本で同時に古いログを取り合い、
+#   中継の 1 秒の枠待ち（最大 10 秒）で「no capacity」、または 30 秒で切れる（中継は分けて読み続けるので、切った後も枠を使う）。
+#   ログだけは同時に LOG_PARALLEL 本まで・長く待ち、混雑の失敗は間をあけて出し直す
+LOG_PARALLEL = 3
+LOG_TIMEOUT_SEC = 200
+RETRY_WAITS = (5, 15)      # 混雑の失敗のあと待つ秒（この回数だけ出し直す）
+MAX_ROUNDS = 3             # 読めなかった分だけを次の回に読み直す。読めた数が増えない回がこれだけ続いたら、読めた分で「済み」にする
+PER_REQUEST_SEC = 300      # 1 つの依頼が 1 回に使える時間（大きな依頼 1 つが後ろの全部を止めないように）
 ID_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,100}$")
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 # ラップした native（WETH・WPOL など）の包み・ほどき。残高は変わるのに Transfer が出ない
@@ -56,6 +64,9 @@ class Budget:
         self.until = time.time() + deadline
         self.lock = threading.Lock()
 
+    def left(self):
+        return self.until - time.time()
+
     def ok(self):
         return self.calls > 0 and time.time() < self.until
 
@@ -72,9 +83,14 @@ def make_rpc(chain, budget, post=None):
     """中継の research レーンへ 1 回の JSON-RPC。post は (url, body) -> dict（テストで差し替える）。"""
     url = f"{RELAY}/{LANE}/{chain}"
 
+    import threading
+    log_slots = threading.Semaphore(LOG_PARALLEL)
+
     def _post(u, body):
+        # 締め切りを 30 秒より長く過ぎない（qd-sync は 840 秒で止める）
+        timeout = max(5, min(LOG_TIMEOUT_SEC, budget.left() + 30)) if body["method"] == "eth_getLogs" else 30
         req = urllib.request.Request(u, data=json.dumps(body).encode(), headers=HDR)
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read())
 
     send = post or _post
@@ -82,6 +98,16 @@ def make_rpc(chain, budget, post=None):
     def rpc(method, params):
         if method not in READ_METHODS:
             return {"error": f"method_not_allowed:{method}"}
+        if method != "eth_getLogs":
+            return once(method, params)
+        for wait in (*RETRY_WAITS, None):
+            with log_slots:
+                r = once(method, params)
+            if wait is None or not _busy(r.get("error")) or budget.left() < wait:
+                return r
+            time.sleep(wait)
+
+    def once(method, params):
         if not budget.take():
             return {"error": "budget_exhausted"}
         t0 = time.monotonic()
@@ -235,35 +261,62 @@ def _relay_down(err) -> bool:
     return isinstance(err, str) and any(m in err for m in RELAY_DOWN_MARKS)
 
 
-def answer(req, rpc):
-    """1 つの依頼に答える。calls（生の JSON-RPC の並び）と txs（取引の要約）のどちらか、または両方。"""
+def _busy(err) -> bool:
+    """混雑で読めなかった（中継の空き無し・時間切れ）。後で出し直せば読めうる。"""
+    s = str(err or "")
+    return "no capacity for lane" in s or "timed out" in s
+
+
+def _again(err) -> bool:
+    return err == "budget_exhausted" or _busy(err) or _relay_down(err)
+
+
+def answer(req, rpc, prev=None):
+    """1 つの依頼に答える。calls（生の JSON-RPC の並び）と txs（取引の要約）のどちらか、または両方。
+    prev：前の回の途中までの答え。読めた分はそのまま使い、読めなかった分だけ読む。"""
     out = {"id": req["id"], "chain": req["chain"], "by": req.get("by", ""), "asked": req.get("why", ""),
            "answered_at": jst("%Y-%m-%d %H:%M:%S JST"), "lane": LANE}
     from concurrent.futures import ThreadPoolExecutor
 
-    def one_call(c):
+    prev = prev or {}
+    old_calls, old_txs = prev.get("calls") or [], {t.get("tx"): t for t in prev.get("txs") or []}
+
+    def one_call(ic):
+        i, c = ic
         m, p = c.get("method", ""), c.get("params", [])
+        old = old_calls[i] if i < len(old_calls) else None
+        if old and old.get("method") == m and old.get("params") == p and not _again(old.get("error")):
+            return old
         return {"method": m, "params": p, **(get_logs_split(rpc, p) if m == "eth_getLogs" else rpc(m, p))}
+
+    def one_tx(h):
+        old = old_txs.get(h)
+        return old if old and not _again(old.get("error")) else tx_flows(rpc, h)
     with ThreadPoolExecutor(max_workers=PARALLEL) as ex:   # 12-18 16:10：並べて読む（順番は依頼のまま）
-        calls = list(ex.map(one_call, (req.get("calls") or [])[:MAX_CALLS_PER_REQUEST]))
-        txs = list(ex.map(lambda h: tx_flows(rpc, h), (req.get("txs") or [])[:MAX_TXS_PER_REQUEST]))
+        calls = list(ex.map(one_call, enumerate((req.get("calls") or [])[:MAX_CALLS_PER_REQUEST])))
+        txs = list(ex.map(one_tx, (req.get("txs") or [])[:MAX_TXS_PER_REQUEST]))
     if calls:
         out["calls"] = calls
     if txs:
         out["txs"] = txs
     n_left = sum(1 for x in calls + txs if x.get("error") == "budget_exhausted")
     if n_left:
-        out["incomplete"] = n_left   # この回の予算が尽きた。答えは書くが「済み」にせず、次の回に全部読み直す
+        out["incomplete"] = n_left   # この回の予算が尽きた。答えは書くが「済み」にせず、次の回に残りを読む
+    n_busy = sum(1 for x in calls + txs if _busy(x.get("error")))
+    if n_busy:
+        out["busy"] = n_busy         # 混雑で読めなかった数。次の回に読み直す
     # 12-19 live-ops：中継（127.0.0.1:8545）が再起動中などでつながらなかった呼び出し。前は全部つながらなくても「済み」にして、
     # 同じ id は二度と答えなかった（liveops-20261219-1245-moonwell-liqfailed3：5 呼び出しとも Connection refused）。
     n_down = sum(1 for x in calls + txs if _relay_down(x.get("error")))
     if n_down:
         out["relay_down"] = n_down
-        out["incomplete"] = out.get("incomplete", 0) + n_down   # 済みにせず、次の回に全部読み直す
+        out["incomplete"] = out.get("incomplete", 0) + n_down   # 済みにせず、次の回に残りを読む
     s = json.dumps(out, ensure_ascii=False)
     if len(s) > MAX_ANSWER_BYTES:
         out = {k: v for k, v in out.items() if k not in ("calls", "txs")}
         out["truncated"] = f"答えが {len(s)} バイトで上限 {MAX_ANSWER_BYTES} を超えた。呼び出しを減らして別の id で出し直す"
+        out.pop("incomplete", None)   # 大きすぎる答えは続きから読めない（残すと毎回最初からになる）。済みにする
+        out.pop("busy", None)
         out["calls_head"] = json.loads(s)["calls"][:3] if calls else []
     return out
 
@@ -291,6 +344,12 @@ def step(root, post=None, budget=None):
     state_p = outdir / "state.json"
     state = json.loads(state_p.read_text()) if state_p.exists() else {"done": {}}
     budget = budget or Budget(MAX_CALLS_PER_RUN, DEADLINE_SEC)
+    rounds = state.setdefault("rounds", {})    # まだ済んでいない依頼 -> 読めた数が増えなかった回数
+
+    def save():
+        tmp = state_p.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, state_p)
     did = []
     for req in load_requests(root):
         rid = str(req.get("id", ""))
@@ -301,14 +360,36 @@ def step(root, post=None, budget=None):
         if "_bad" in req or not ID_RE.match(rid) or not re.match(r"^[a-z0-9_\-]{2,40}$", str(req.get("chain", ""))):
             res = {"id": rid, "error": req.get("_bad") or "bad_id_or_chain（id は英数字と ._-、chain は中継のチェーン名：base・arbitrum など）"}
         else:
-            res = answer(req, make_rpc(req["chain"], budget, post))
+            prev = None
+            if rid in rounds:
+                try:
+                    prev = json.loads((outdir / f"{rid}.json").read_text(encoding="utf-8"))
+                except Exception:  # noqa: BLE001  （無い・壊れている：最初から読む）
+                    prev = None
+            whole = budget.until
+            budget.until = min(whole, time.time() + PER_REQUEST_SEC)
+            try:
+                res = answer(req, make_rpc(req["chain"], budget, post), prev)
+            finally:
+                budget.until = whole
         safe = rid if ID_RE.match(rid) else re.sub(r"[^A-Za-z0-9_.\-]", "_", rid)[:100] or "bad"
         (outdir / f"{safe}.json").write_text(json.dumps(res, ensure_ascii=False, indent=None if len(res.get("txs") or []) > 50 else 1), encoding="utf-8")
-        if res.get("incomplete"):
-            break      # 予算切れ：済みにしない（次の回にやり直す）
+        if res.get("relay_down"):
+            rounds.setdefault(rid, 0)
+            save()
+            break      # 中継につながらない：この回はやめる
+        unread = res.get("incomplete", 0) + res.get("busy", 0)
+        if unread:       # 時間切れ・混雑：済みにせず、次の回に続きから。ほかの依頼へ進む
+            before = (prev.get("incomplete", 0) + prev.get("busy", 0)) if prev else None
+            rounds[rid] = rounds.get(rid, 0) + (1 if before is not None and unread >= before else 0)
+            if rounds[rid] < MAX_ROUNDS:
+                save()
+                continue
+        rounds.pop(rid, None)
         state["done"][rid] = res.get("answered_at") or jst("%Y-%m-%d %H:%M:%S JST")
         did.append(rid)
-    state_p.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        save()         # 1 件ごとに残す（途中で止められても、済んだ分を読み直さない）
+    save()
     pending = [r.get("id") for r in load_requests(root) if str(r.get("id")) not in state["done"]]
     index = {"updated": jst("%Y-%m-%d %H:%M JST"), "answered_this_run": did,
              "pending": pending, "answered_total": len(state["done"]), "calls_left": budget.calls}
