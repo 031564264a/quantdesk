@@ -19,3 +19,6 @@
 1. status/rpc_answers/earner-20261223-0445-cmc20-bids.json：落札の数と取引 → 受領書で勝者に残った額。
 2. status/rpc_answers/earner-20261223-0450-folio-opens-60d.json：名簿に無い Folio の数。
 3. 成績表の fb_auction_folio_base・fb_auction_folio_bsc の errors と fail_kind。
+
+## 追記（05:05）：Base の Folio の名簿
+依頼 0450 の答え（1 件 30 万ブロックで打ち切られ、全体の 約 1 割）だけで、名簿に無い Folio が 3 つ出た。どれも中身の契約は LCAP と同じ版なので、動けば Base の単位が自動で拾う。いまは小さい：0xa4ebb13f（LCAP-REB1、8.36 USDC、最後の競売 06-30）、0xe8b46b11（MVTT10F、USDC 41,357 だけ、09-28）、0x815e64ff（TEST、10-27）。残りは earner-20261223-0505-folio-opens-60d-b。
