@@ -1,5 +1,5 @@
 name: fb_liq_aave_mantle_agni
-author: builder/fable-5.2
+author: builder/fable-5.2（12-23 03:40 に earner が作り直し）
 type: liquidation            # 清算（Aave v3 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
 template: none               # 型 liq_aave_fork はルーターのアドレスが要る（Mantle は登録が無く、機会カード liq_aave_fork:aave_mantle は blocked）。この単位は相手のプールを直に呼ぶ
 chain: mantle
@@ -23,14 +23,11 @@ earner_evidence: >
   数字はサーバーの測定。この作業場からはチェーンを読めていない。u_earner_verify の plausible_evented には入っていない。
   稼ぎ手のノート：notes/earners/2026-12-17-mantle-aave-0xb17ac940-0x9efe2255.md（Opus 調査、同じ 4 件の証拠）。
 not_duplicate: >
-  fb_liq_aave_mantle と同じプールだが、契約が違う（agniSwapCallback を足した）。元の単位の契約は相手のプール（Agni、工場 0x25780dc8fc3cfbd75f33bfdab65e969b603b2035。
-  RPC の答え pc-20261219-1330-mantle-live-check）の呼び戻しを受けられない見込みで、確認済みの写しなので触れない。数字が出たら元の単位を止めるかは判定役が決める。
-  プール 0x458F2934…1422 を試算する fb_・cx_・ds_ の単位も本番も無い。本番 liq_flash_l2 の対象に mantle は無い。
-  古い liq_paper_aave・fast_aave_small は Aave 型をまとめて見る片側の見積もり（本番と同じ取引の試算ではない）、u_liq_missed は取られた清算を数えるだけ。
-  cx_mantle_pool_dust・ds_scout_leftover_rare_collateral は隣の別のプール（0xcfa5ae…）。fb_liq_aavefork_* はほかのチェーンの別のプール。
+  fb_liq_aave_mantle と同じプールだが、契約が違う（agni・fusionX・butter の呼び戻しを足した）。元の単位の契約は、証拠の売り場 10 本のどれでも担保を売れない
+  （12-23 に eth_getCode で確かめた。元の契約は確認済みの写しなので触らない）。この単位が確認されてデプロイされたら、元の単位は止めてよい。
 simulates: >
   AaveForkLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live の Contract.sol、未デプロイ。
-  fb_liq_aavefork_arb の写しに agniSwapCallback を 1 つ足したもの）を、実行後バイトコードを state override で仮のアドレスに置いて eth_call する。
+  fb_liq_aavefork_arb の写しに agni・fusionX・butter の呼び戻しを足したもの）を、実行後バイトコードを state override で仮のアドレスに置いて eth_call する。
   貸し手は相手と同じプール自身（src 2）だけ。換金のプールは、Mantle の清算者たちの証拠のプール（集中流動性 10）の
   factory()・token0()・token1()・fee() をオンチェーンで読んで決める（相手の 2 段のルートがそのまま候補に入る）。
   戻り値の利益をプールのオラクル価格でドルにし、ガス代（eth_estimateGas × gasPrice、MNT 建て）を引く。ガスが見積もれない回は数えない。

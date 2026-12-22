@@ -2,7 +2,8 @@
 pragma solidity 0.8.24;
 
 /// Aave 型（v2・v3 のフォーク）の清算を 1 つのトランザクションで行う契約（bots/fb_liq_aavefork_*、2026-12-17 Fable）。
-/// bots/fb_liq_aave_mantle_agni（12-19 作り手）：fb_liq_aavefork_arb の AaveForkLiquidator（12-17 14:55 に Opus が確認）に agniSwapCallback を 1 つ足しただけ。
+/// bots/fb_liq_aave_mantle_agni（12-19 作り手、12-23 に 2 つ追加）：fb_liq_aavefork_arb の AaveForkLiquidator（12-17 14:55 に Opus が確認）に
+/// agniSwapCallback・fusionXV3SwapCallback・butterSwapCallback を足しただけ（証拠の売り場 10 本はこの 3 つの名前のどれかで支払いを取りに来る）。
 /// 足した関数は uniswapV3SwapCallback と 1 文字も違わない中身。Mantle の Agni のプール（工場 0x25780dc8…2035）はこの名前で支払いを取りに来る。Opus は未確認。
 /// まねた相手：Arbitrum の清算人 0xe279904ba0ad273c02eb096b33befcc96e31e2a6（Balancer のフラッシュローン → liquidationCall →
 ///   Uniswap v3 のプール 1 つで換金。証拠の取引 0x70fae74b…9bcf）と 0xf68bf16aa0d86b3cd2f2da17f027e32d5d320de3（Morpho のフラッシュローン →
@@ -210,6 +211,20 @@ contract AaveForkLiquidator {
 
     /// 同じコールバックの別名（Mantle の Agni のプールはこの名前で呼び戻す）。確かめることも払い方も上と同じ。
     function agniSwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
+        uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
+        _transfer(curTokenIn, msg.sender, pay);
+    }
+
+    /// FusionX のプール用。上と同じ。
+    function fusionXV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
+        uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
+        _transfer(curTokenIn, msg.sender, pay);
+    }
+
+    /// Butter のプール用。上と同じ。
+    function butterSwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
         if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
         uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
         _transfer(curTokenIn, msg.sender, pay);

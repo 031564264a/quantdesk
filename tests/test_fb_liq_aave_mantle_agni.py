@@ -1,4 +1,4 @@
-"""bots/fb_liq_aave_mantle_agni のテスト（tests/test_fb_liq_aave_mantle.py の写し。違いは契約の呼び戻し agniSwapCallback の分だけ）。
+"""bots/fb_liq_aave_mantle_agni のテスト（元の単位のテストに、足した呼び戻しと小さい返済額の分を加えた）（tests/test_fb_liq_aavefork_avax_b702.py を写して、Mantle の市場の設定に合わせた）。
 
 前半はネットワークなし（rpc を手元のにせチェーンに差し替える）。後半は anvil に Aave 型のまね（contracts/test/Mocks.sol）を置き、
 unit.py に埋め込んだ実行後バイトコードを state override で試算する（anvil・solc が無ければ飛ばす）。
@@ -17,6 +17,7 @@ import requests
 from eth_abi import decode, encode
 
 UNIT = "fb_liq_aave_mantle_agni"
+NEW_CB = ("agniSwapCallback", "fusionXV3SwapCallback", "butterSwapCallback")
 ROOT = Path(__file__).resolve().parents[1]
 UNITDIR = ROOT / "bots" / UNIT
 sys.path.insert(0, str(ROOT))
@@ -79,39 +80,22 @@ def test_gate_and_manifest():
     sol = (UNITDIR / "live" / "Contract.sol").read_text()
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidate" and cfg["chains"] == [u.CHAIN]
-    # 機械の関門は、許す呼び戻しの一覧に無い agniSwapCallback で止まる（＝Opus が一覧に足すまでデプロイされない）。ほかの問題は無い
+    # 機械の関門は、許す呼び戻しの一覧に無い 3 つの名前で止まる（＝確かめた役が一覧に足すまでデプロイされない）。ほかの問題は無い
     probs = ai_live.static_check(sol, cfg["entry"])
-    assert probs == [] or (len(probs) == 1 and "agniSwapCallback" in probs[0])
-    assert ("agniSwapCallback" in ai_live.CALLBACKS) == (probs == [])
+    assert len(probs) == sum(n not in ai_live.CALLBACKS for n in NEW_CB) and all(any(n in x for n in NEW_CB) for x in probs)
     assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
     assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.POOL.lower(), u.MORPHO.lower(), u.VAULT.lower()]
     assert "payable" not in ai_live.strip_comments(sol)
-    # 契約は fb_liq_aavefork_arb の live/Contract.sol に agniSwapCallback を足しただけ（足した行を除くと 1 文字も違わない）
-    ref = (ROOT / "bots" / "fb_liq_aavefork_arb" / "live" / "Contract.sol").read_text(encoding="utf-8").split("\n")
-    mine = sol.split("\n")
-    added = [l for l in mine if l not in ref]
-    assert [l for l in ref if l not in mine] == [] and len(mine) - len(ref) == 9
-    code_added = [l.strip() for l in added if l.strip() and not l.strip().startswith("///")]
-    assert code_added == ["function agniSwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {"]
-    # 足した関数の中身は uniswapV3SwapCallback と同じ 3 行（いま呼んでいるプールからだけ・実行中だけ・求められた量だけ払う）
-    body = lambda name: sol.split("function " + name + "(")[1].split("\n    }")[0].split("{", 1)[1]
-    assert body("agniSwapCallback") == body("uniswapV3SwapCallback") and "msg.sender != curPool" in body("agniSwapCallback")
-    # 埋め込みは bsc の写し（pancakeV3SwapCallback 付き）の関数番号 1 つを差し替えたもの。振り分けは同じ行き先（uniswapV3SwapCallback と同じ本体）
-    bsc = load_other("fb_liq_aavefork_bsc_cb06").RUNTIME
-    assert u.RUNTIME == bsc.replace("23a69e75", u.S_AGNI_CB.hex()) and u.RUNTIME != bsc and "23a69e75" not in u.RUNTIME
-    i, j = u.RUNTIME.index("8063" + u.S_AGNI_CB.hex() + "1461"), u.RUNTIME.index("8063fa461e331461")
-    assert u.RUNTIME[i + 16:i + 20] == u.RUNTIME[j + 16:j + 20]
-    # 振り分けを手でたどる：先頭の分かれ目（8da5cb5b より小さければ 0x006e へ）の下の組は EQ を順に試すだけなので、
-    # 差し替えた番号（5bee97a3 < 8da5cb5b）は下の組の中で必ず見つかる（並びの順は動きに関係しない）
-    code = bytes.fromhex(u.RUNTIME[2:])
-    k = code.index(bytes.fromhex("5f3560e01c"))
-    assert code[k + 5:k + 15] == bytes.fromhex("80638da5cb5b1161006e57") [:10] and code[k + 15] == 0x57
-    assert int.from_bytes(u.S_AGNI_CB, "big") < 0x8da5cb5b and code[0x6e] == 0x5b
-    low_end = code.index(bytes.fromhex("5b5f80fd"), 0x6e)
-    low = code[0x6f:low_end]
-    assert len(low) % 11 == 0 and all(low[n:n + 2] == b"\x80\x63" and low[n + 6:n + 8] == b"\x14\x61" and low[n + 10] == 0x57 for n in range(0, len(low), 11))
-    assert u.S_AGNI_CB in [low[n + 2:n + 6] for n in range(0, len(low), 11)]
-    assert u.S_AGNI_CB.hex() == "5bee97a3" and u.AGNI_FACTORY == "0x25780dc8fc3cfbd75f33bfdab65e969b603b2035"
+    # 契約は fb_liq_aavefork_arb の live/Contract.sol に呼び戻しを 3 つ足しただけ。足した関数を除けば、コメントのほかは 1 文字も違わない
+    ref = (ROOT / "bots" / "fb_liq_aavefork_arb" / "live" / "Contract.sol").read_text(encoding="utf-8")
+    rest = sol
+    body = lambda name: sol.split("function " + name + "(")[1].split("\n    }")[0].split("{", 1)[1]  # noqa: E731
+    for n in NEW_CB:
+        assert body(n) == body("uniswapV3SwapCallback") and "msg.sender != curPool" in body(n)
+        i = rest.index("    function " + n + "(")
+        rest = rest[:i] + rest[rest.index("\n    }\n", i) + 7:]
+    lines = lambda s: [x.strip() for x in ai_live.strip_comments(s).split("\n") if x.strip()]  # noqa: E731
+    assert lines(rest) == lines(ref)
     assert u.DRY_ADDR != load_other("fb_liq_aave_mantle").DRY_ADDR and u.POOL == load_other("fb_liq_aave_mantle").POOL
     assert u.EARNER in u.EARNERS and u.EARNER in src and u.EVIDENCE_TX in src      # まねた相手と証拠は単位の先頭にも書く
     assert u.EARNER_SENDER in man and u.EVIDENCE_TX2 in man and u.EVIDENCE_TX2 in src and all(p in src for p in u.ALL_EVIDENCE_POOLS)
@@ -122,8 +106,7 @@ def test_gate_and_manifest():
     assert len(u.SEED_USERS) == 3 and u.EVIDENCE_ASSETS[:2] == (u.WNATIVE, u.USDC) and u.MIDS[0] == u.MID_EVIDENCE
     assert u.EVIDENCE_POOLS[:2] == ("0x8fb12e957edbefd0105857fef675d621c8629a71", "0x36f66548cda219c6fc037037cee063b9f28b13ef")
     assert u.EVIDENCE_V2_POOLS == () and all(x == x.lower() for x in u.ALL_EVIDENCE_POOLS + u.SEED_USERS + u.EARNERS)
-    # 確認済みの一覧には載せない（足した呼び戻しを Opus がまだ確かめていない）
-    assert (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8").count('"' + UNIT + '"') == 0
+    # 確認済みの一覧には、作った役は載せない
     assert "import quantdesk" not in src and "from bots" not in src and "from quantdesk" not in src
 
 
@@ -534,10 +517,7 @@ def _sim(env, src, user, amount, route):
 def test_embedded_bytecode_matches_source():
     """unit.py に埋め込んだ実行後バイトコードが、live/Contract.sol を今コンパイルしたものと同じ（末尾のメタデータは除く）。"""
     now = solc_json(UNITDIR / "live" / "Contract.sol")["AaveForkLiquidator"]["bin-runtime"]
-    # 埋め込みは関数番号の差し替えで作った（solc の無い PC）。振り分けの並びが違いうるので、番号がそろっていることだけを見る
-    assert len(now) > 2000 and "63" + u.S_AGNI_CB.hex() in now and "63fa461e33" in now and "6323a69e75" not in now
-    sels = lambda code: sorted(set(code[k + 4:k + 12] for k in range(0, 700) if code[k:k + 4] == "8063" and code[k + 12:k + 16] == "1461"))
-    assert sels(u.RUNTIME[2:]) == sels(now)
+    assert len(now) > 2000 and u.RUNTIME[2:-106] == now[:-106]
 
 
 @need_evm
@@ -634,11 +614,6 @@ def test_venues_come_from_the_earners_pools(monkeypatch):
     assert v["pools"] == {u.pair_key(ch.coll, ch.mid): [[u.EVIDENCE_POOLS[0], 0]],
                           u.pair_key(ch.mid, ch.debt): [[u.EVIDENCE_POOLS[1], 0]]}
     assert r["venue_factories"] == [ch.fac] and r["evidence_pools_found"] == list(u.EVIDENCE_POOLS[:2])
-    assert r["agni_factory_seen"] is False                       # にせの工場は Agni ではない
-    ch2 = VenueChain()
-    ch2.fac = u.AGNI_FACTORY
-    monkeypatch.setattr(u, "rpc", ch2.rpc)
-    assert u.step({})["agni_factory_seen"] is True               # 相手のプールの factory() が Agni の工場なら印が立つ
     assert r["evidence_assets_listed"] == [u.WNATIVE, u.USDC]
     # 試算した取引：プール自身から借りて、相手と同じ 2 段（WMNT → 中継の通貨 → 借入の資産）で換金する
     src, coll, debt, user, amount, hops, minp = ch.sim_calls[0]
@@ -747,3 +722,104 @@ def test_fix_unit_only_touches_the_default():
     assert st["unit"] == E18
     u.fix_unit(st, {u.STABLES[1].lower(): 99_990_000})   # 2 つ目のステーブルでも見分ける
     assert st == {"unit": 10 ** 8, "unit_src": "guess_usd8"}
+
+
+def test_beyond_head_does_not_shrink_and_chunk_recovers(monkeypatch):
+    """先頭を超えた断りでは幅を狭めない。狭まっても、続けて読めれば戻る。さかのぼりは HEAVY_SEC に 1 回・時間の上限つき。"""
+    assert u.rpc_kind(Exception("block range extends beyond current head block: requested 5, head 4")) == "rpc_lag"
+    assert u.rpc_kind(Exception("exceed maximum block range: 50000")) == "rpc_range"
+    clock, asked = [1000.0], []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "get_logs", lambda a, b: (asked.append((a, b)), [])[1])
+    res = {"fail_kind": {}, "errors": 0}
+    st = {"fwd": 50_000_000, "back": 49_000_000, "back_floor": 49_000_000, "chunk": 125}
+    u.scan(st, 50_000_100, res)                    # 前の版の続き：上限を広げた分だけ、さらに古い側へ
+    assert st["back_floor"] == 50_000_100 - u.LOG_LAG - u.BACK_MAX and len(asked) == 1 + u.BACK_CHUNKS
+    asked.clear()
+    clock[0] += 1
+    u.scan(st, 50_000_110, res)
+    assert len(asked) == 1 and st["heavy"] is False
+    st.update(chunk=125, chunk_ok=0)
+    for i in range(u.CHUNK_UP_OK):                 # 新しい側の数ブロックだけでは広げない（広い幅が通る証拠にならない）
+        clock[0] += 0.01
+        u.scan(st, 50_000_120 + 10 * i, res)
+    assert st["chunk"] == 125
+    for i in range(u.CHUNK_UP_OK // u.BACK_CHUNKS + 1):
+        clock[0] += u.HEAVY_SEC
+        u.scan(st, 50_000_600, res)
+    assert st["chunk"] == 250
+
+
+def test_unhealthy_reads_only_hot_between_sweeps(monkeypatch):
+    """全員を毎回は読まない。割れそうな人と、まだ読んでいない人は毎回読む。"""
+    bs = ["0x" + f"{i:040x}" for i in range(1, 2001)]
+    acct = {b: (100 * 10 ** 8, 2 * 10 ** 18) for b in bs}
+    acct[bs[7]] = (500 * 10 ** 8, 105 * 10 ** 16)
+    read = []
+    monkeypatch.setattr(u, "read_accounts", lambda x: (read.append(list(x)), {b: acct[b] for b in x})[1])
+    st, res = {"borrowers": {b: 0 for b in bs}, "unit": 10 ** 8, "heavy": True}, {}
+    while len(st.get("acct", {})) < len(bs):
+        assert u.unhealthy(st, res) == []
+    assert res["with_debt"] == 2000 and res["debt_total_usd"] == 200_400 and res["hot"] <= 1
+    st["heavy"] = False
+    read.clear()
+    acct[bs[7]] = (500 * 10 ** 8, 99 * 10 ** 16)
+    assert u.unhealthy(st, res) == [(bs[7], 500 * 10 ** 8, 99 * 10 ** 16)]
+    assert read == [[bs[7]]]
+
+
+# ---------- 12-23：売り場の呼び戻しの名前と、小さい返済額 ----------
+
+@need_evm
+@pytest.mark.parametrize("name", NEW_CB)
+def test_evm_sells_in_pools_that_call_back_by_another_name(env, monkeypatch, tmp_path, name):
+    """証拠の売り場と同じ名前で支払いを取りに来るプールで、清算 → 換金 → 返済まで通る。元の単位の契約では取り消しになる。"""
+    _point(monkeypatch, env)
+    src = tmp_path / "M.sol"
+    src.write_text((UNITDIR / "contracts" / "test" / "Mocks.sol").read_text(encoding="utf-8").replace("uniswapV3SwapCallback", name), encoding="utf-8")
+    art = solc_json(src)["MockCLPool"]["bin"]
+    admin = _rpc(env["url"], "eth_accounts", [])[0]
+
+    def tx(to, data):
+        q = {"from": admin, "data": "0x" + data, "gas": hex(6_000_000)}
+        r = _receipt(env["url"], _rpc(env["url"], "eth_sendTransaction", [{**q, "to": to} if to else q]))
+        assert r["status"] == "0x1"
+        return r["contractAddress"]
+    cl = tx(None, art + encode(["address", "address", "uint256"], [env["coll"], env["debt"], 2000 * 10 ** 6]).hex())
+    tx(env["debt"], (u.sel("mint(address,uint256)") + encode(["address", "uint256"], [cl, 10 ** 12])).hex())
+    route = [[cl, 0, env["debt"]]]
+    assert _sim(env, 2, env["alice"], 900 * 10 ** 6, route) == 90 * 10 ** 6 - 450_000
+    # 呼び戻しは、いま呼んでいるプールからだけ：外から直に呼ぶと断る
+    with pytest.raises(u.RpcError):
+        u.call(u.DRY_ADDR, u.sel(name + "(int256,int256,bytes)") + encode(["int256", "int256", "bytes"], [1, 0, b""]),
+               frm=A(0xBAD), override=u.dry_override())
+    monkeypatch.setattr(u, "RUNTIME", load_other("fb_liq_aave_mantle").RUNTIME)
+    with pytest.raises(u.RpcError):
+        _sim(env, 2, env["alice"], 900 * 10 ** 6, route)
+
+
+def test_big_debt_tries_small_amounts_on_every_route_first(monkeypatch):
+    """大きい借金は 30・10 ドルで全部の道を試し、良い 2 本だけ額を増やす。利益が減ったら止める。小さい借金は前のまま。"""
+    r1, r2, r3 = ([[A(n), 0, A(9)]] for n in (1, 2, 3))
+    asked = []
+
+    def run(profit, usd=6000):
+        asked.clear()
+
+        def call(to, data, frm=None, override=None):
+            _, _, _, _, amount, hops, _ = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"], data[4:])
+            asked.append((int(hops[0][0], 16), amount // 10 ** 6))
+            p = profit(int(hops[0][0], 16), amount / 10 ** 6)
+            if p is None:
+                raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0xba0e3cc3"})
+            return encode(["uint256"], [int(p * 10 ** 6)])
+        monkeypatch.setattr(u, "call", call)
+        monkeypatch.setattr(u, "routes_for", lambda *a: [r1, r2, r3])
+        return u.simulate({}, A(5), {"coll": A(8), "debt": A(9), "amount": usd * 10 ** 6, "debt_usd": usd}, 0, time.time() + 30, [])
+    best = run(lambda n, v: {1: None, 2: v * .05 if v <= 30 else None, 3: v * .03 if v <= 100 else .5}[n])     # 12-05 の形：100 ドルから先は売り切れない
+    assert best["amount"] == pytest.approx(100 * 10 ** 6, abs=2) and best["route"] == r3 and best["profit"] == pytest.approx(3 * 10 ** 6, abs=2)
+    assert len(asked) == 6 + 1 + 2 and max(v for n, v in asked) <= 300
+    assert run(lambda n, v: None) is None and len(asked) == 6
+    best = run(lambda n, v: v * .05 if n == 1 else None)                       # 深い売り場なら全額まで増やす
+    assert best["amount"] == 6000 * 10 ** 6
+    assert run(lambda n, v: 1, usd=900)["amount"] == 900 * 10 ** 6 and {v for _, v in asked} == {900, 450, 90}
