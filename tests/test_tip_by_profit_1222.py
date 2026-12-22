@@ -1,4 +1,5 @@
 """12-22 オーナー許可：清算の本番 bot のチップを、今の上限の中で利益に応じて上げる。"""
+import threading
 import importlib.util
 import random
 from pathlib import Path
@@ -85,6 +86,10 @@ def test_flash_bot_sends_with_the_raised_tip(tmp_path, monkeypatch):
     monkeypatch.setattr(c, "simulate", lambda u: {"collateral": "0x" + "aa" * 20, "debt": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "amount": 1,
                                                   "path": "00", "profit": 60_000_000, "profit_usd": 60.0, "debt_price": 10 ** 8, "debt_dec": 6})
     c.handle("0x" + "bb" * 20, 1)
+    for _ in range(500):                 # 受領書は裏で待つ（12-23）
+        if not c.inflight:
+            break
+        threading.Event().wait(0.01)
     tx = next(e for e in sent if "maxPriorityFeePerGas" in e)
     assert tx["maxPriorityFeePerGas"] > 0.4 * G and tx["maxFeePerGas"] <= 0.5 * G and c.s["landed"] == 1
     assert any(e.get("tip_gwei", 0) > 0.4 and e["event"] == "sent" for e in sent)

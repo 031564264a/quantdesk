@@ -527,9 +527,10 @@ def test_big_debt_goes_on_after_a_landing_and_backs_off_otherwise(monkeypatch):
         waits.append(c.wait_of(u))
     assert waits == [4, 8, 16, 32, 64, 120, 120, 120] and c.tried[u] == 1.0
 
-    def land(x, h):
+    def land(x, h):                         # 送った後の続きは、結果を待つ側（_finish）がする
         c.wait.pop(x, None)
-        c.s["landed"] += 1
+        c._cur["sent"] = True
+        c._after(x, True, c._cur["before"])
     monkeypatch.setattr(c, "_handle", land)
     c.handle(u, 1)
     assert c.wait_of(u) == b.PARTIAL_WAIT and u not in c.tried
@@ -587,3 +588,140 @@ def test_send_counts_the_real_gas_when_the_cap_would_break_the_per_tx_limit(monk
     except RuntimeError:
         pass
     assert asked == ["eth_getTransactionCount"]
+
+
+# ---- 12-23：受領書を裏で待つ ----
+def _sender(b, monkeypatch, tmp_path, name="polygon", cap=2.0, receipt=None, send=None):
+    """送れる借り手だけの市場。receipt(h) が受領書（None は待ち）、send(tx) が送信の返事。"""
+    limits = {"x_per_tx_usd": 1, "n_daily_loss_usd": cap, "max_gas_gwei": {"polygon": 500}}
+    c = b.Chain(name, dict(b.CHAINS["polygon"]), {}, limits, b.Ledger(tmp_path / "l.json"), None)
+    c.contract, c.reserves = "0x" + "cc" * 20, {}
+    sent = []
+
+    def rpc(chain, method, params, *a, **k):
+        if method == "eth_getTransactionCount":
+            return "0x7"                      # 提供元の pending には、まだ出ていない
+        if method == "eth_sendRawTransaction":
+            sent.append(params[0])
+            return send(params[0]) if send else "0xh%d" % params[0]["nonce"]
+        if method == "eth_getTransactionReceipt":
+            return receipt(params[0]) if receipt else None
+        raise AssertionError(method)
+    monkeypatch.setattr(b, "MODE", "send")
+    monkeypatch.setattr(b, "KILL", tmp_path / "KILL")
+    monkeypatch.setattr(b, "log_event", lambda e: None)
+    monkeypatch.setattr(b, "sign_tx", lambda tx, s: tx)
+    monkeypatch.setattr(b, "rpc", rpc)
+    monkeypatch.setattr(c, "ask_quotes", lambda h: None)
+    monkeypatch.setattr(c, "quotes", lambda h: (0.05, (100 * 10 ** 9, 230 * 10 ** 9, 30 * 10 ** 9)))
+    monkeypatch.setattr(c, "simulate", lambda u: {"collateral": "0x" + "aa" * 20, "debt": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359", "amount": 1,
+                                                  "path": "00", "profit": 20_000_000, "profit_usd": 20.0, "debt_price": 10 ** 8, "debt_dec": 6})
+    return c, sent
+
+
+def _settled(c):
+    import time
+    for _ in range(300):
+        if not c.inflight:
+            return
+        time.sleep(0.01)
+    raise AssertionError("結果の待ちが終わらない")
+
+
+OKAY = {"status": "0x1", "gasUsed": hex(900_000), "effectiveGasPrice": hex(130 * 10 ** 9)}
+
+
+def test_next_borrower_is_sent_while_the_first_receipt_is_pending(monkeypatch, tmp_path):
+    import threading
+    b, go = load_bot(), threading.Event()
+    c, sent = _sender(b, monkeypatch, tmp_path, receipt=lambda h: OKAY if go.is_set() else None)
+    for i in range(3):
+        c.handle("0x%040x" % (i + 1), 1)
+    assert [t["nonce"] for t in sent] == [7, 8, 9] and len(c.inflight) == 3 and c.s["landed"] == 0
+    held = c.ledger.held
+    assert held > 0 and c.ledger.loss_today() == held and b.outbox("polygon").wei == sum(t["gas"] * t["maxFeePerGas"] for t in sent)
+    go.set()
+    _settled(c)
+    assert c.s["landed"] == 3 and c.ledger.loss_today() == 0 and c.ledger.held == 0 and b.outbox("polygon").wei == 0
+
+
+def test_waiting_txs_count_toward_the_daily_cap(monkeypatch, tmp_path):
+    """並べて送っても、全部が最悪に終わったときの合計が 1 日の上限を超えない。結果が出れば実際の損だけが残る。"""
+    import threading
+    b, go = load_bot(), threading.Event()
+    c, sent = _sender(b, monkeypatch, tmp_path, cap=0.1, receipt=lambda h: {**OKAY, "status": "0x0"} if go.is_set() else None)
+    for i in range(20):
+        c.handle("0x%040x" % (i + 1), 1)
+        assert c.ledger.loss_today() <= 0.1
+    n = len(sent)
+    assert 0 < n < 20
+    go.set()
+    _settled(c)
+    want = n * 900_000 * 130e9 / 1e18 * 0.05
+    assert c.s["reverted"] == n and abs(c.ledger.loss_today() - want) < 1e-4 and c.ledger.held == 0
+
+
+def test_rejected_send_frees_the_hold_and_lost_answer_is_followed_by_hash(monkeypatch, tmp_path):
+    b = load_bot()
+
+    def refused(tx):
+        raise RuntimeError("insufficient funds")
+    c, _ = _sender(b, monkeypatch, tmp_path, send=refused)
+    try:
+        c.handle("0x" + "01" * 20, 1)
+        raise AssertionError("断られたことが見えない")
+    except RuntimeError:
+        pass
+    assert c.ledger.held == 0 and not c.inflight and b.outbox("polygon").wei == 0 and c.s["sent"] == 0
+
+    def lost(tx):
+        raise TimeoutError("no answer")
+    seen = []
+    c, _ = _sender(b, monkeypatch, tmp_path, send=lost, receipt=lambda h: seen.append(h) or OKAY)
+    monkeypatch.setattr(b, "sign_tx", lambda tx, s: "0x02aa")
+    c.handle("0x" + "01" * 20, 1)
+    _settled(c)
+    assert seen == ["0x" + b.kec(bytes.fromhex("02aa")).hex()] and c.s["landed"] == 1 and c.ledger.held == 0
+
+
+def test_no_receipt_is_a_full_loss_and_frees_the_borrower(monkeypatch, tmp_path):
+    import time
+    b = load_bot()
+    c, _ = _sender(b, monkeypatch, tmp_path)
+    real = time.sleep
+    monkeypatch.setattr(b.time, "sleep", lambda s: real(0))
+    u = "0x" + "01" * 20
+    c.big.add(u)
+    c.handle(u, 1)
+    held = c.ledger.held
+    for _ in range(1000):
+        if not c.inflight:
+            break
+        real(0.005)
+    assert not c.inflight and c.ledger.held == 0 and c.wait_of(u) > b.PARTIAL_WAIT
+    assert held == 0 or abs(c.ledger.loss_today() - held) < 1e-5
+
+
+def test_tick_skips_waiting_borrowers_and_keeps_the_number_in_flight_small(monkeypatch, tmp_path):
+    b = load_bot()
+    c, _ = _sender(b, monkeypatch, tmp_path)
+    c.watch = ["0x%040x" % (i + 1) for i in range(8)]
+    c.last_full, b.TAG.v = 1e12, "latest"
+    row = b.encode(["uint256"] * 6, [2000 * 10 ** 8, 1500 * 10 ** 8, 0, 8000, 0, 99 * 10 ** 16])
+    monkeypatch.setattr(b, "live_twin", lambda n: False)
+    monkeypatch.setattr(b, "head_of", lambda n: 5)
+    monkeypatch.setattr(c, "read_watch", lambda w: [(True, row)] * len(w))
+    got = []
+    monkeypatch.setattr(c, "handle", lambda u, h: got.append(u) or c.inflight.update({u: None}))
+    c.inflight[c.watch[0]] = None
+    c.tick(None)
+    assert got == c.watch[1:4] and len(c.inflight) == b.MAX_INFLIGHT and c.watch[5] not in c.tried
+
+
+def test_two_markets_on_one_chain_share_the_nonce(monkeypatch, tmp_path):
+    b = load_bot()
+    c, sent = _sender(b, monkeypatch, tmp_path)
+    c.handle("0x" + "01" * 20, 1)
+    c2, sent2 = _sender(b, monkeypatch, tmp_path, name="polygon@other")
+    c2.handle("0x" + "02" * 20, 1)
+    assert [t["nonce"] for t in sent + sent2] == [7, 8]

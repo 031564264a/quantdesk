@@ -82,11 +82,19 @@ class Led:
     def add(self, **k):
         self.rows.append(k)
 
+    def hold(self, usd, day_cap):
+        self.held = usd if self.loss_today() + usd <= day_cap else 0
+        return bool(self.held)
+
+    def release(self, usd):
+        self.held = 0
+
 
 @pytest.fixture
 def fx(monkeypatch, tmp_path):
     monkeypatch.setattr(bot, "KILL", tmp_path / "KILL")
     monkeypatch.setattr(bot, "log_event", lambda e: None)
+    bot._OUT.clear()
     ch = SimpleNamespace(n="polygon", c=bot.CHAINS["polygon"], s={"sent": 0, "landed": 0, "reverted": 0}, reserves={}, oracle="0x" + "44" * 20,
                          contract="0x" + "55" * 20, ledger=Led(), signer=None, watch=[USER],
                          limits={"x_per_tx_usd": 1, "n_daily_loss_usd": 2, "max_gas_gwei": {"polygon": 500}})

@@ -170,19 +170,36 @@ class Ledger:
             self.d = json.loads(self.path.read_text())
         except Exception:  # noqa: BLE001
             self.d = {}
+        self.held, self.lock = 0.0, threading.RLock()
 
     def today(self):
         return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
     def loss_today(self):
-        return self.d.get(self.today(), {}).get("loss_usd", 0.0)
+        """今日の損＋結果を待っている取引の最悪の額（12-23：結果を待たずに次を送るので、待っている分も上限に数える）。"""
+        return self.d.get(self.today(), {}).get("loss_usd", 0.0) + self.held
+
+    def hold(self, usd, day_cap):
+        """送る直前に最悪の額を押さえる。1 日の上限を超えるなら押さえず False（確かめと押さえを同時にして、並んだ送信が一緒に超えないように）。"""
+        with self.lock:
+            if self.loss_today() + usd > day_cap:
+                return False
+            self.held += usd
+            return True
+
+    def release(self, usd):
+        with self.lock:
+            self.held = max(0.0, self.held - usd)
+            if self.held < 1e-9:
+                self.held = 0.0
 
     def add(self, loss_usd=0.0, profit_usd=0.0):
-        day = self.d.setdefault(self.today(), {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
-        day["loss_usd"] = round(day["loss_usd"] + loss_usd, 6)
-        day["profit_usd"] = round(day["profit_usd"] + profit_usd, 6)
-        day["sent"] += 1
-        self.path.write_text(json.dumps(self.d, indent=1))
+        with self.lock:
+            day = self.d.setdefault(self.today(), {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
+            day["loss_usd"] = round(day["loss_usd"] + loss_usd, 6)
+            day["profit_usd"] = round(day["profit_usd"] + profit_usd, 6)
+            day["sent"] += 1
+            self.path.write_text(json.dumps(self.d, indent=1))
 
 
 NO_CAP_GWEI = 1e6   # limits.yaml に無いチェーンのガス価格の上限（実質なし。x_per_tx_usd と n_daily_loss_usd で守る）。12-22 オーナー指示「許可されたチェーンの一覧は取り下げ。選択肢を狭めたくない」
@@ -328,6 +345,27 @@ def _session():
 
 
 POOL = ThreadPoolExecutor(32)
+
+# 12-23（notes/fb/2026-12-23-0334-flashl2-async-receipt.md）：送った後の受領書を裏で待つ。前は最大 60 秒、同じチェーンのほかの借り手を試せなかった
+MAX_INFLIGHT = 4          # 1 つの市場で、結果を待ちながら出しておく取引の数
+NONCE_KEEP_SEC = 10       # 送った直後は、別の提供元の pending にまだ出ていないことがある
+
+
+class Outbox:
+    """同じチェーンの市場どうしで、番号（nonce）と、待っている取引が使いうる残高（wei）を共有する。"""
+    def __init__(self):
+        self.lock, self.last, self.at, self.wei = threading.Lock(), -1, 0.0, 0
+
+    def next_nonce(self, pending):
+        return max(pending, self.last + 1) if time.time() - self.at < NONCE_KEEP_SEC else pending
+
+
+_OUT, _OUT_LOCK = {}, threading.Lock()
+
+
+def outbox(chain):
+    with _OUT_LOCK:
+        return _OUT.setdefault(chain.split("@")[0], Outbox())
 
 
 def submit(fn, *a):
@@ -541,6 +579,8 @@ class Chain(threading.Thread):
         # （Arbitrum 16,720・Polygon 28,215 回、sim_ok 0、live レーンの容量切れ 671 回）。落ちるたびに待ちを倍（30 秒→最大 1 時間）。
         self.wait = {}
         self.big = set()      # 一部だけ返す形で試した借り手（待ちの上限が短い）
+        self.inflight = {}    # 結果を待っている借り手 → 送る前の待ち
+        self._cur = {"before": None, "sent": False}      # いま試している借り手（handle はこのチェーンのスレッドだけが呼ぶ）
         self._quotes = {}
         self.back = self.fwd = None
         self.graph_state, self.graph_last = "", ""
@@ -899,17 +939,22 @@ class Chain(threading.Thread):
 
     def handle(self, user, head):
         """1 人を試す。一部だけ返す借り手は、取れたらすぐ次の分へ進み、取れなければ（見送り・取り消し・届いたか不明）待ちを倍にする。"""
-        landed, before = self.s["landed"], self.wait.get(user)
+        before = self.wait.get(user)
+        self._cur = cur = {"before": before, "sent": False}
         try:
             self._handle(user, head)
         finally:
-            if user in self.big and user not in self.wait:
-                if self.s["landed"] > landed:
-                    self.tried.pop(user, None)
-                else:
-                    if before is not None:
-                        self.wait[user] = before
-                    self.back_off(user)
+            if not cur["sent"]:      # 送ったときの続きは、裏で結果を待つ _finish がする
+                self._after(user, False, before)
+
+    def _after(self, user, landed, before):
+        if user in self.big and user not in self.wait:
+            if landed:
+                self.tried.pop(user, None)
+            else:
+                if before is not None:
+                    self.wait[user] = before
+                self.back_off(user)
 
     def _handle(self, user, head):
         t_detect = time.time()
@@ -926,6 +971,8 @@ class Chain(threading.Thread):
         self.s["sim_ok"] += 1
         native, (base, _, tip_std) = self.quotes(head)
         bal_wei = self._quotes["bal"].result() if "bal" in self._quotes else None
+        if bal_wei is not None:
+            bal_wei = max(0, bal_wei - outbox(self.n).wei)      # 結果を待っている取引が使いうる分は残す
         cap_gas = 1_200_000 if self.n != "arbitrum" else 2_500_000  # Arbitrum は L1 分もガスに含まれる
         max_fee, tip = bid(self.n, best["profit_usd"], base, tip_std, cap_gas, native, self.c["l1_fee_usd"], self.limits,
                            self.ledger.loss_today() if self.ledger else 0.0,
@@ -988,39 +1035,81 @@ class Chain(threading.Thread):
             self.s["skipped"] += 1
             log_event({"event": "skip_" + why, **ev, "gas": gas})
             return
-        nonce = int(rpc(self.n, "eth_getTransactionCount", [OWNER, "pending"]), 16)
-        tx = {"chainId": self.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee,
-              "gas": gas, "to": self.contract, "value": 0, "data": "0x" + data.hex()}
-        raw = sign_tx(tx, self.signer)
-        h = rpc(self.n, "eth_sendRawTransaction", [raw])
+        box, wei = outbox(self.n), gas * max_fee
+        with box.lock:       # 番号を読んでから送り終わるまで、同じチェーンのほかの市場を待たせる（同じ番号を使わない）
+            nonce = box.next_nonce(int(rpc(self.n, "eth_getTransactionCount", [OWNER, "pending"]), 16))
+            tx = {"chainId": self.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee,
+                  "gas": gas, "to": self.contract, "value": 0, "data": "0x" + data.hex()}
+            raw = sign_tx(tx, self.signer)
+            if not self.ledger.hold(cost, self.limits.get("n_daily_loss_usd", 0)):
+                self.s["skipped"] += 1
+                log_event({"event": "skip_daily_loss_limit", **ev, "gas": gas})
+                return
+            try:
+                h = rpc(self.n, "eth_sendRawTransaction", [raw])
+            except RuntimeError:             # 断られた：出ていない
+                self.ledger.release(cost)
+                raise
+            except Exception as e:  # noqa: BLE001
+                # 返事が来ない：届いたかもしれないので、番号と損の枠を押さえたまま、ハッシュで結果を見る
+                self._error(e)
+                h = "0x" + kec(bytes.fromhex(raw.removeprefix("0x"))).hex()
+            box.last, box.at = nonce, time.time()
+            box.wei += wei
         self.s["sent"] += 1
         lat = round((time.time() - ev["t_detect"]) * 1000)
         self.s["lat_ms_recent"] = (self.s.get("lat_ms_recent") or [])[-19:] + [lat]   # 気づいてから送るまで（ミリ秒）
-        log_event({"event": "sent", **ev, "tx": h, "gas": gas, "min_profit": min_profit, "lat_ms": lat})
-        rec = None
-        # 12-23：始めの 3 秒は 0.2 秒おきに見る（前は必ず 1 秒待った）。待つ間は、同じチェーンのほかの借り手を試せない
-        for gap in [0.2] * 15 + [1] * 57:
-            time.sleep(gap)
-            try:
-                rec = rpc(self.n, "eth_getTransactionReceipt", [h])
-            except RuntimeError:
-                rec = None
-            if rec:
-                break
-        if not rec:
-            # 届いたか分からない：最悪の場合（ガス上限すべて）を損失として数える
-            self.ledger.add(loss_usd=cost)
-            log_event({"event": "no_receipt", "tx": h, "loss_assumed_usd": cost})
-            return
-        fee_usd = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", hex(max_fee)), 16) / 1e18 * native
-        if rec["status"] == "0x1":
-            self.s["landed"] += 1
-            self.ledger.add(loss_usd=0.0, profit_usd=ev["profit_usd"] - fee_usd)
-            log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": ev["profit_usd"]})
-        else:
-            self.s["reverted"] += 1
-            self.ledger.add(loss_usd=fee_usd + self.c["l1_fee_usd"])
-            log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
+        self.inflight[ev["user"]] = self._cur["before"]
+        self._cur["sent"] = True
+        self.s["inflight_max"] = max(self.s.get("inflight_max", 0), len(self.inflight))
+        t = threading.Thread(target=self._finish, args=(h, ev, cost, wei, max_fee, native, getattr(TAG, "v", "latest")), daemon=True)
+        try:
+            log_event({"event": "sent", **ev, "tx": h, "gas": gas, "min_profit": min_profit, "lat_ms": lat})
+        finally:
+            t.start()
+        return t
+
+    def _finish(self, h, ev, cost, wei, max_fee, native, tag):
+        """裏で受領書を待ち、損益を帳簿に書き、押さえた枠を返す。何が起きても、枠と借り手は必ず戻す。"""
+        TAG.v = tag
+        user, landed, booked = ev["user"], False, False
+        try:
+            rec = None
+            for gap in [0.2] * 15 + [1] * 57:
+                time.sleep(gap)
+                try:
+                    rec = rpc(self.n, "eth_getTransactionReceipt", [h])
+                except Exception:  # noqa: BLE001
+                    rec = None
+                if rec:
+                    break
+            if not rec:
+                # 届いたか分からない：最悪の場合（ガス上限すべて）を損失として数える
+                booked = True
+                self.ledger.add(loss_usd=cost)
+                log_event({"event": "no_receipt", "tx": h, "loss_assumed_usd": cost})
+                return
+            fee_usd = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", hex(max_fee)), 16) / 1e18 * native
+            landed, booked = rec["status"] == "0x1", True
+            if landed:
+                self.s["landed"] += 1
+                self.ledger.add(loss_usd=0.0, profit_usd=ev["profit_usd"] - fee_usd)
+                log_event({"event": "landed", "tx": h, "fee_usd": fee_usd, "profit_usd_est": ev["profit_usd"]})
+            else:
+                self.s["reverted"] += 1
+                self.ledger.add(loss_usd=fee_usd + self.c["l1_fee_usd"])
+                log_event({"event": "reverted", "tx": h, "fee_usd": fee_usd})
+        except Exception as e:  # noqa: BLE001
+            self._error(e)
+            if not booked:
+                self.ledger.add(loss_usd=cost)
+        finally:
+            self.ledger.release(cost)
+            box = outbox(self.n)
+            with box.lock:
+                box.wei = max(0, box.wei - wei)
+            self._after(user, landed, self.inflight.get(user))
+            self.inflight.pop(user, None)
 
     def check_contract(self):
         """本番：デプロイ済みの契約がこの bot の版（FlashLiquidator.json）と同じか。違えば試算が全部落ちるので stats に出す。"""
@@ -1102,6 +1191,8 @@ class Chain(threading.Thread):
             if not ok:
                 continue
             hf = decode(["uint256"] * 6, b[:192])[5]
+            if u in self.inflight or len(self.inflight) >= MAX_INFLIGHT:
+                continue
             if hf < 10 ** 18 and now - self.tried.get(u, 0) > self.wait_of(u):
                 self.tried[u] = now
                 try:

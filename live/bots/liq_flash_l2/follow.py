@@ -70,7 +70,7 @@ class Follow(threading.Thread):
         self.near, self.plans, self.lock = [], {}, threading.Lock()
         self.balance = self.native = None
         self.done = {}
-        self.send_lock, self.last_nonce = threading.Lock(), (-1, 0.0)
+        self.box = api.outbox(self.n)      # 番号は、同じチェーンを見張る bot.py の送信と共有する
         self.ms = []
 
     # ---- 準備 ----
@@ -317,15 +317,30 @@ class Follow(threading.Thread):
         if time.time() - last < 10:          # 同じ借り手に続けて出さない
             return None
         self.done[best["user"]] = time.time()
-        self._later(ev, self.send(best, gas, cost, price, nonce) if SEND and a.MODE == "send" else None)
+        self._later(ev, self.guarded_send(best, gas, cost, price, nonce, ev) if SEND and a.MODE == "send" else None)
         return ev
+
+    def guarded_send(self, best, gas, cost, price, nonce, ev):
+        """結果が出るまで、最悪の額を 1 日の上限から押さえておく（返すのは _check_safe）。"""
+        led = self.ch.ledger
+        if not led.hold(cost, self.ch.limits.get("n_daily_loss_usd", 0)):
+            self.s["daily_loss_limit"] = self.s.get("daily_loss_limit", 0) + 1
+            ev["skip"] = "daily_loss_limit"
+            return None
+        try:
+            return self.send(best, gas, cost, price, nonce)
+        except Exception as e:  # noqa: BLE001
+            if not isinstance(e, RuntimeError):      # 返事が来ない：届いたかもしれないので最悪の額を損として数える
+                led.add(loss_usd=cost)
+            led.release(cost)
+            raise
 
     def send(self, best, gas, cost, price, nonce=None):
         """2 本：自分あての 0 円（21,000 ガス・更新と同じ価格）→ 清算（1 wei だけ高い）。番号が続くので清算は必ず 1 本目の後ろ。"""
         a, ch = self.api, self.ch
         need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
         data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
-        with self.send_lock:       # 更新が続けて来ると別のスレッドが同時に送る。同じ番号を使わない
+        with self.box.lock:       # 更新が続けて来ると別のスレッドが同時に送る。同じ番号を使わない
             return self._send2(data, gas, cost, price, nonce)
 
     def _send2(self, data, gas, cost, price, early=None):
@@ -334,9 +349,7 @@ class Follow(threading.Thread):
             nonce = int(early.result(1) if early else a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
         except Exception:  # noqa: BLE001
             nonce = int(a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
-        last, at = self.last_nonce
-        if time.time() - at < 10:       # 送った直後は、別の提供元の pending にまだ出ていないことがある
-            nonce = max(nonce, last + 1)
+        nonce = self.box.next_nonce(nonce)       # 送った直後は、別の提供元の pending にまだ出ていないことがある
         mk = lambda i, p, g, to, d: {"chainId": ch.c["chain_id"], "nonce": nonce + i, "maxPriorityFeePerGas": p, "maxFeePerGas": p,  # noqa: E731
                                      "gas": g, "to": to, "value": 0, "data": d}
         raws = [j.result() for j in [a.submit(a.sign_tx, t, ch.signer) for t in
@@ -353,7 +366,7 @@ class Follow(threading.Thread):
                     a.rpc(self.n, "eth_sendRawTransaction", [raws[0]])
                 except Exception as e2:  # noqa: BLE001
                     self._err(e2)
-        self.last_nonce = (nonce + 1, time.time())
+        self.box.last, self.box.at = nonce + 1, time.time()
         self.s["sent"] += 1
         ch.s["sent"] = ch.s.get("sent", 0) + 1
         return h, time.time(), cost
@@ -373,6 +386,9 @@ class Follow(threading.Thread):
             self._err(e)
             if sent:          # 結果が読めない：最悪の額を損として数える
                 self.ch.ledger.add(loss_usd=sent[2])
+        finally:
+            if sent:
+                self.ch.ledger.release(sent[2])
         self.api.log_event(ev)
 
     def check(self, ev, sent):
