@@ -151,6 +151,9 @@ def range_limit_err(err: dict):
 
 
 MAX_SPLIT_CHUNKS = 40
+# 12-23 meta（P160）：前は、幅を制限しない提供元が一瞬混んでいるだけでも、すぐに分けていた。分ける幅は、eth_getLogs を断って外されている提供元の上限からも
+# 取っていた。bsc では pub_bsc_9 の 25 で、fb_liq_aavefork_bsc_cb06 の 1,000 ブロックが 40 本になり、2,000 ブロックは「40 chunks of 25」のエラーになっていた。
+SPLIT_AFTER_WAITS = 10   # 0.2 秒 × この回数（2 秒）待っても空かなければ分ける
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
              "eth_getBlockByHash"}
@@ -395,6 +398,22 @@ class Router:
             return True
         return False
 
+    def _split_plan(self, lane, chain, method, tried, refusers, span, need=None):
+        """（分ける幅, 分けずに読める提供元が毎秒の上限で混んでいるだけか）。分けても読める先が無ければ幅は None。"""
+        now, lims, wide = self.clock(), [], False
+        for q in self.on_chain(chain):
+            if not lane_ok(lane, q) or now < q.cooldown_until or q.bad_methods.get(method, 0) > now or q.name in refusers:
+                continue
+            rem = q.remaining_frac()
+            if (lane not in ("live", UNIT_LANE) and rem <= self.reserve) or (lane == "research" and rem < self.research_block):
+                continue
+            lim = q.log_range.get(chain)
+            if lim and lim < span:
+                lims.append(lim)                  # いま断られて上限を覚えた提供元（tried の中）も、狭い幅でなら読める
+            elif q.name not in tried and not (need is not None and q.heads.get(chain) is not None and q.heads[chain] < need):   # 遅れている提供元は待っても使えない
+                wide = True
+        return (max(lims) if lims else None), wide
+
     def report_error(self, p: Provider, kind: str, err=None, method=None):
         p.errors[kind] += 1
         with self.lock:
@@ -560,10 +579,12 @@ class Router:
                     p = self.pick(lane, chain, method, tried, need, span)
                 # 12-16 06:40：本番での挙動が確かめきれていないので、QD_RELAY_LOG_SPLIT=0 で分割を止められる（中継の再起動で効く）
                 if p is None and method == "eth_getLogs" and span and _depth < 2 and os.environ.get("QD_RELAY_LOG_SPLIT", "1") != "0":
-                    # 幅のせいで誰にも送れない：知っている一番広い上限で分ける
-                    lims = [q.log_range.get(chain) for q in self.on_chain(chain) if q.log_range.get(chain)]
-                    if lims and max(lims) < span:
-                        p = ("split", max(lims))
+                    # 幅のせいで誰にも送れない：いまログを読める提供元の、一番広い上限で分ける。
+                    # 幅を制限しない提供元が毎秒の上限で混んでいるだけなら、先に少し待つ（P160）
+                    lim, wide = self._split_plan(lane, chain, method, tried, refusers, span, need)
+                    fits = lim and (span + lim - 1) // lim <= MAX_SPLIT_CHUNKS
+                    if lim and (not wide or (fits and waits >= SPLIT_AFTER_WAITS * split)):
+                        p = ("split", lim)
                 if p is None and need is not None and _depth < 2 and any(q.heads.get(chain) is not None
                                                                           and q.heads[chain] < need for q in self.on_chain(chain)):
                     p = self.pick(lane, chain, method, tried, None, span)   # 全員遅れていれば、最新に近い提供元で試す
