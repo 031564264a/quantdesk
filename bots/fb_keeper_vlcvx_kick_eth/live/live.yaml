@@ -1,7 +1,7 @@
-# 12-23 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せていない）。
+# 12-23 稼ぎ手（earner-pc）。中身は 12-23 に別の役が確かめた（live/ai_reviewed.json）。
 # 契約：VlCvxKicker。期限から 4 週間たったロックの追い出し（誰でも呼べる関数）→ 報酬の CVX を Curve で WETH に替える → owner へ。
 # 元手・借入は無い。WETH が minOut に届かなければ取り消し。
-# いまの送る係は「直前の eth_call の成功」を待つので、いちばん大きい最初のブロックには入れない（notes/fb/2026-12-23-0155-fb_keeper_vlcvx_kick_eth.md）。
+# 12-23 オーナー許可：この単位だけ、時刻を進めた試算が通れば、開くブロックの直前に送る（live/ai_live.py の PRE_OPEN。notes/fb/2026-12-23-0155-fb_keeper_vlcvx_kick_eth.md）。
 guarantor: atomic_revert
 entry: kick
 contract: VlCvxKicker

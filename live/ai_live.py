@@ -717,6 +717,61 @@ def cached_signer(cls, key):
     return _SIGNERS[k]
 
 
+# 12-23 オーナー許可「この単位だけ、時刻を進めた試算が通れば開く数秒前に送ることを許しますか → 許可します」。
+# ここに書いた単位だけ。単位の依頼（opens_at）だけでは使えない。値は「開く時刻の周期（秒）」で、合わない opens_at は断る。
+PRE_OPEN = {"fb_keeper_vlcvx_kick_eth": 7 * 86400}
+SLOT = {"ethereum": 12}                      # ブロックの時刻の刻み（秒）。固定のチェーンだけ
+PRE_MIN_TIP = 10 ** 7                        # 0.01 gwei も積めないなら送らない
+
+
+def pre_open(chain, unit, to, data, opens_at, limits):
+    """開く前の送信。次のブロックの時刻が必ず開いた後になるとき（最新のブロックの時刻 + 刻み >= opens_at）だけ、その時刻に進めた試算で確かめる。
+    早く送ると 1 つ前のブロックに入って取り消されるので、時計ではなくブロックの時刻で決める。
+    返り値：(理由, gas, max_fee, tip, 費用 USD, 送る期限)。もう開いた後（いつもの道へ）なら None。"""
+    no = lambda why: (why, 0, 0, 0, 0.0, 0.0)  # noqa: E731
+    period, slot = PRE_OPEN.get(unit), SLOT.get(chain)
+    if not period or not slot or not isinstance(opens_at, int) or opens_at % period:
+        return no("開く前の送信を許していない単位・チェーン・時刻")
+    if time.time() < opens_at - 3 * slot:
+        return no("まだ開かない")
+    head = rpc(chain, "eth_getBlockByNumber", ["latest", False])
+    ts, base = int(head["timestamp"], 16), int(head["baseFeePerGas"], 16)
+    if ts >= opens_at:
+        return None
+    if ts + slot < opens_at:
+        return no("次のブロックではまだ開かない")
+    at, cash = ts + slot, CASH.get(chain) or {}
+    _, used = _sim_at(chain, to, data, at)
+    gas = int(used * 1.3)                    # 使った量は払い戻しの後の値。足りるかは下の試算（gas つき）で確かめる
+    logs, _ = _sim_at(chain, to, data, at, gas)
+    npx, g = native_usd(chain) or 0, chain_cap(limits, chain)
+    if not npx or g == 0:
+        return no("ガスの上限・価格")
+    bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16)
+    # 取れるのは 1 ブロックだけ。1 回の上限・ガス価格の上限・残高の範囲でチップを積む（取れたときだけ高く付き、先に取られた取り消しは使うガスが少ない）
+    top = min(int(limits.get("x_per_tx_usd", 0) * 0.98 / npx * 1e18 / gas), bal // gas, *([int(g * 1e9)] if g is not None else []))
+    tip = top - base * 9 // 8                # base fee が 12.5% 上がっても入る分を残す
+    if tip < PRE_MIN_TIP:
+        return no(f"上限と残高の範囲では次のブロックに入れない（出せる {top / 1e9:.3f} gwei・base {base / 1e9:.3f}）")
+    cost = gas * top / 1e18 * npx
+    ok, why, usd = cash_delta(chain, to, logs, cash)
+    if not ok:
+        return no(why)
+    if usd - cost <= 0:
+        return no(f"試算の純益がガス代以下（受け取り {usd:.4f} − ガス {cost:.4f} ドル）")
+    return "", gas, top, tip, cost, at - 1
+
+
+def _sim_at(chain, to, data, at, gas=None):
+    """ブロックの時刻だけを at に進めて同じ取引を試す。(ログ, 使ったガス)。取り消し・試せないときは例外（送らない）。"""
+    call = {"from": OWNER, "to": to, "data": data, **({"gas": hex(gas)} if gas else {})}
+    r = rpc(chain, "eth_simulateV1", [{"blockStateCalls": [{"blockOverrides": {"time": hex(at)}, "calls": [call]}], "traceTransfers": True}, "latest"], timeout=4)
+    c = r[0]["calls"][0]
+    if c.get("status") != "0x1":
+        raise RuntimeError(f"時刻を進めた試算で取り消し：{str(c.get('error'))[:160]}")
+    return c.get("logs") or [], int(c["gasUsed"], 16)
+
+
 def execute(signer_cls=KmsSigner, now=None):
     now = now or time.time()
     report = {"updated": jst(now), "mode": "execute", "sent": [], "skipped": {}}
@@ -731,7 +786,7 @@ def execute(signer_cls=KmsSigner, now=None):
     seen = led.setdefault("_sent_hashes", [])           # 同じ依頼を 2 度送らない
     b = board()
     signer = None
-    for unit, chains in reg.items():
+    for unit, chains in sorted(reg.items(), key=lambda x: x[0] not in PRE_OPEN):      # 開く時刻が決まっている単位を先に
         v = b.get(unit) or {}
         latest = v.get("latest") or {}
         ok, probs, cfg = gate(unit, b)
@@ -759,13 +814,21 @@ def execute(signer_cls=KmsSigner, now=None):
                 continue
             try:
                 t_seen = time.time()
-                rpc(chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
-                # 12-23（稼ぎ手）：ガス・手数料・値段は互いに関係ないので同時に聞く（前は順番に聞いていた）。どれか読めなければ今までどおり送らない
-                f_gas = POOL.submit(rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
-                f_fee, f_px = POOL.submit(fees, chain, limits), POOL.submit(native_usd, chain)
-                gas = int(int(f_gas.result(), 16) * 1.2)
-                max_fee, tip, cap = f_fee.result()
-                npx = f_px.result() or 0
+                pre = pre_open(chain, unit, to, data, it["opens_at"], limits) if it.get("opens_at") else None
+                if pre and pre[0]:
+                    report["skipped"][f"{unit}@{chain}"] = "開く前：" + pre[0]
+                    continue
+                if pre:
+                    _, gas, max_fee, tip, cost, deadline = pre
+                    cap, npx = max_fee, native_usd(chain) or 0
+                else:
+                    rpc(chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
+                    # 12-23（稼ぎ手）：ガス・手数料・値段は互いに関係ないので同時に聞く（前は順番に聞いていた）。どれか読めなければ今までどおり送らない
+                    f_gas = POOL.submit(rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
+                    f_fee, f_px = POOL.submit(fees, chain, limits), POOL.submit(native_usd, chain)
+                    gas = int(int(f_gas.result(), 16) * 1.2)
+                    max_fee, tip, cap = f_fee.result()
+                    npx = f_px.result() or 0
                 cost = gas * max_fee / 1e18 * npx
                 if KILL.exists() or not cap or not npx:
                     why = "kill・ガスの上限・価格"
@@ -773,7 +836,9 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = f"ガス代の上限 ${cost:.4f}"
                 elif today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > limits.get("n_daily_loss_usd", 0):
                     why = "1 日の損失の上限"
-                if not why:
+                if not why and pre:                    # 閉じ込めと純益は pre_open が時刻を進めた試算で確かめた
+                    why = "開く前：間に合わない" if time.time() > deadline else None
+                elif not why:
                     safe, why_t, net_usd = no_trap_check(chain, to, data, cost)   # 12-18 16:55：閉じ込めの守りと dry run の純益
                     if not safe:
                         why = why_t
@@ -814,7 +879,9 @@ def execute(signer_cls=KmsSigner, now=None):
                                        "intent_age_ms": round((time.time() - float(v.get("last_ok") or 0)) * 1000),
                                        "age_at_send_ms": round((t_sent - float(v.get("last_ok") or 0)) * 1000),
                                        "check_ms": round((t_sent - t_seen) * 1000), "block": rec and int(rec.get("blockNumber") or "0x0", 16),
-                                       "intent_head": (v.get("intent_heads") or {}).get(chain)})
+                                       "intent_head": (v.get("intent_heads") or {}).get(chain), "pre_open": bool(pre)})
+                if it.get("opens_at"):
+                    break                              # 残りは同じ機会の小さい版。2 本目は出さない
             except Exception as e:  # noqa: BLE001
                 report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"
     save_ledger(led, before)

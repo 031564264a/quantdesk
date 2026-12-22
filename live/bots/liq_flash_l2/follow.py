@@ -19,7 +19,7 @@ import time
 from eth_abi import decode, encode
 
 CHAINS = {"polygon": {"quoter": "0x61fFE014bA17989E743c5F6cB21bF9697530B21e"}}   # Uniswap 公式の QuoterV2
-SEND = False                # 12-22：まず計測だけ。オーナーが決めたら True
+SEND = True                 # 12-23 オーナー許可「はい本番でお願いします」（計測では 3 回とも準備でき、比べられた 2 回は相手より先）
 FORWARD = "0x6fadcf72"
 NEAR_HF, NEAR_MAX = 1.02, 40      # 更新 1 回で動くのはふつう 0.1〜0.5%、大きいときは 1.1%（99379806）
 SPEC_HF, SPEC_MAX = 1.003, 4      # 更新後の HF を待たずに試算を出す借り手
@@ -68,6 +68,7 @@ class Follow(threading.Thread):
         self.near, self.plans, self.lock = [], {}, threading.Lock()
         self.balance = self.native = None
         self.done = {}
+        self.send_lock, self.last_nonce = threading.Lock(), (-1, 0.0)
         self.ms = []
 
     # ---- 準備 ----
@@ -289,13 +290,22 @@ class Follow(threading.Thread):
         a, ch = self.api, self.ch
         need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
         data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
+        with self.send_lock:       # 更新が続けて来ると別のスレッドが同時に送る。同じ番号を使わない
+            return self._send2(data, gas, cost, price)
+
+    def _send2(self, data, gas, cost, price):
+        a, ch = self.api, self.ch
         nonce = int(a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
+        last, at = self.last_nonce
+        if time.time() - at < 10:       # 送った直後は、別の提供元の pending にまだ出ていないことがある
+            nonce = max(nonce, last + 1)
         mk = lambda i, p, g, to, d: {"chainId": ch.c["chain_id"], "nonce": nonce + i, "maxPriorityFeePerGas": p, "maxFeePerGas": p,  # noqa: E731
                                      "gas": g, "to": to, "value": 0, "data": d}
         raws = [j.result() for j in [a.submit(a.sign_tx, t, ch.signer) for t in
                                      (mk(0, price, 21000, a.OWNER, "0x"), mk(1, price + 1, gas, ch.contract, "0x" + data.hex()))]]
         a.rpc(self.n, "eth_sendRawTransaction", [raws[0]])
         h = a.rpc(self.n, "eth_sendRawTransaction", [raws[1]])
+        self.last_nonce = (nonce + 1, time.time())
         self.s["sent"] += 1
         ch.s["sent"] = ch.s.get("sent", 0) + 1
         return h, time.time(), cost

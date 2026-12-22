@@ -53,7 +53,7 @@ def test_gate_and_manifest():
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["chains"] == ["ethereum"] and cfg["args_ethereum"] == [u.LOCKER, u.CVX, u.WETH, u.CURVE]
     assert ai_live.static_check(SOL, cfg["entry"]) == [] and ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_KICK.hex()
-    assert u.WETH in ai_live.CASH["ethereum"] and '"' + UNIT + '"' not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")
+    assert u.WETH in ai_live.CASH["ethereum"] and ai_live.PRE_OPEN[UNIT] == u.WEEK
 
 
 def test_weeks_and_lists():
@@ -66,6 +66,29 @@ def test_weeks_and_lists():
 
 def test_min_out():
     assert u.min_out_for(1000, 100) == 500 and u.min_out_for(1000, 600) == 900 and u.min_out_for(1000, 5000) == 1000
+
+
+def test_pre_intents_before_open(monkeypatch):
+    """開く前：時刻を進めた試算が通った依頼を opens_at つきで出し、成績の positive には数えない。30 秒前を切ったら待つ側に回る。"""
+    t = 1798070400
+    clock = [t - 70.0]
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "eth_usd", lambda: 1500.0)
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: hex(25 * 10 ** 7))
+    monkeypatch.setattr(u, "alive", lambda rows, at: rows if at == t + 11 else [])
+    seen = []
+    monkeypatch.setattr(u, "eth_call", lambda tx, at=None, ov=None: seen.append(at) or (137 * 10 ** 15).to_bytes(32, "big"))
+    st = {}
+    r = u.step(st)
+    assert seen == [t + 11] * 2 and [x["opens_at"] for x in r["intents"]] == [t, t] and r["positive"] == 0 and r["errors"] == 0, r
+    top = [a for _, a in u.locks_for(t)[:5]]
+    assert r["intents"][0]["data"] == "0x" + u.kick_data(top, 137 * 10 ** 15 // 2).hex()
+    clock[0] = t - 40.0
+    assert len(u.step(st)["intents"]) == 2
+    monkeypatch.setattr(u, "pre_intents", lambda *a: pytest.fail("もう出してある"))
+    monkeypatch.setattr(u.time, "sleep", lambda s: (_ for _ in ()).throw(RuntimeError("待つ")))
+    clock[0] = t - 10.0
+    assert "待つ" in u.step(st)["last_error"]
 
 
 def test_rpc_down(monkeypatch):
@@ -214,6 +237,7 @@ def test_step_before_and_after_open(world, monkeypatch):
     if opens - m["now"] > u.NEAR_SEC:
         assert r["rehearsal"]["result"] == "sim_ok" and r["rehearsal"]["n"] == 2 and "intents" not in r and r["positive"] == 0 and r["errors"] == 0, r
     clock[0] = opens - 5.0
+    st["pre"] = {"for": opens, "n": 1}                                     # 開く前の依頼はもう出してある
     _rpc(e.url, "evm_setNextBlockTimestamp", [opens + 3])
     _rpc(e.url, "evm_mine", [])
     r = u.step(st)

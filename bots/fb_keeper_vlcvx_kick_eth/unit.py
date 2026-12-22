@@ -112,6 +112,8 @@ MIN_NET_USD = 0.5
 GAS_KICK, GAS_FIXED, GAS_FALLBACK = 230_000, 350_000, 6_000_000     # 人を選ぶときの目安（純益は eth_estimateGas で数える）
 SIM_GAS = 16_000_000
 REHEARSE_SEC = 3600                                        # 予行の間隔
+PRE_SEC = 80                                               # 開く時刻のこの秒数前から、送る係への依頼（opens_at つき）を先に出す
+PRE_N = (5, 3)                                             # 依頼する人数。5 人で 0.137 WETH、12 人でも 0.157（12-23 の試算）。1 回 1 ドルの上限に入れるため絞る
 NEAR_SEC = 45                                              # 開く時刻のこの秒数前から、1 回の中で待つ
 LIVE_SEC = 90                                              # 開いたあと、細かく見る長さ
 POLL_SEC = 3
@@ -331,10 +333,34 @@ def study(state, head, res):
 
 # ---------- 1 回 ----------
 
+def pre_intents(state, res, nxt):
+    """開く前に、時刻を進めた試算が通った依頼を出す（12-23 オーナー許可。送る時刻と最後の確認は送る係 live/ai_live.py の pre_open）。成績の positive には数えない。"""
+    usd, gas_price = eth_usd(), int(rpc("eth_gasPrice", []), 16)
+    live = alive(locks_for(nxt), nxt + 11)
+    for n in PRE_N:
+        who = [a for _, a in live[:n]]
+        if not usd or not who:
+            break
+        tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + kick_data(who, 1).hex(), "gas": hex(SIM_GAS)}
+        got = int.from_bytes(eth_call(tx, nxt + 11, dry_override())[:32], "big")
+        cost = (GAS_FIXED + GAS_KICK * len(who)) * gas_price
+        net = (got - cost) / 1e18 * usd
+        if net < MIN_NET_USD:
+            continue
+        res.setdefault("intents", []).append({"chain": CHAIN, "opens_at": nxt, "why": f"vlCVX の期限切れの追い出し（開く前）{len(who)} 人 純益 {net:.2f} ドル",
+                                              "data": "0x" + kick_data(who, min_out_for(got, cost)).hex()})
+    state["pre"] = {"for": nxt, "t": round(time.time()), "n": len(res.get("intents") or [])}
+
+
 def _step(state, res):
     t0 = time.time()
     res["sim_positive_now"] = 0
     opened, nxt = int(t0) // WEEK * WEEK, next_open(t0)
+    # 依頼は回の終わりに送る係へ渡る。開く 30 秒前までは毎回出し直し、まだ出せていなければその後でも出す
+    if nxt - t0 <= PRE_SEC and (nxt - t0 > 30 or not ((state.get("pre") or {}).get("for") == nxt and state["pre"]["n"])) and nxt - t0 > 3:
+        pre_intents(state, res, nxt)
+        res["pre"] = state["pre"]
+        return
     if nxt - t0 <= NEAR_SEC:                                # もうすぐ開く：この回の中で待つ
         time.sleep(max(0.0, nxt - time.time()))
         opened, nxt = nxt, nxt + WEEK
@@ -370,7 +396,7 @@ def _step(state, res):
             state["rehearsal"] = {"for": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(nxt)), "at_block": head, "result": name}
     study(state, head, res)
     res.update({"head": head, "eth_usd": round(usd, 2), "gwei": round(gas_price / 1e9, 4), "opens_at": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime(nxt)),
-                "opens_in_sec": int(nxt - time.time()), "rehearsal": state.get("rehearsal"), "live_log": (state.get("live_log") or [])[-5:],
+                "opens_in_sec": int(nxt - time.time()), "rehearsal": state.get("rehearsal"), "pre": state.get("pre"), "live_log": (state.get("live_log") or [])[-5:],
                 "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:], "sec": round(time.time() - t0, 2)})
 
 

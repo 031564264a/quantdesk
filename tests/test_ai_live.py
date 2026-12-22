@@ -291,3 +291,77 @@ def test_signer_is_reused():
         def __init__(self, k):
             made.append(k)
     assert m.cached_signer(S, "k") is m.cached_signer(S, "k") and m.cached_signer(S, "k2") is not m.cached_signer(S, "k") and made == ["k", "k2"]
+
+
+OPEN = 7 * 86400 * 2973        # 木曜 00:00 UTC（2026-12-24）
+WETH = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+KICK = "fb_keeper_vlcvx_kick_eth"
+
+
+def _pre(tmp_path, monkeypatch, head_ts=OPEN - 1, clock=OPEN + 2.0, weth=137 * 10 ** 15, status="0x1", bal=10 ** 15, base=24 * 10 ** 7, token=WETH):
+    m = _load(tmp_path, monkeypatch)
+    m.SWITCH.write_text("")
+    (tmp_path / "live" / "limits.yaml").write_text("x_per_tx_usd: 1\nn_daily_loss_usd: 2\nmax_gas_gwei: {ethereum: 0.7}\n")
+    ctr = "0x" + "22" * 20
+    m.REG.write_text(json.dumps({"cx_z": {}, KICK: {"ethereum": ctr}}))
+    sel = m.selector_of(GOOD, "liquidate")
+    it = [{"chain": "ethereum", "data": sel + x * 96, "opens_at": OPEN} for x in ("00", "01")]
+    monkeypatch.setattr(m, "board", lambda: {KICK: {"last_ok": clock - 40, "latest": {"intents": it}}})
+    monkeypatch.setattr(m, "gate", lambda u, b=None: (True, [], {"src": GOOD, "entry": "liquidate"}))
+    monkeypatch.setattr(m, "native_usd", lambda c: 1468.0)
+    monkeypatch.setattr(m, "_token_usd", lambda c, t, k: 1468.0)
+    monkeypatch.setattr(m.time, "time", lambda: clock)
+    monkeypatch.setattr(m, "wait_receipt", lambda *a: None)
+    calls, sent = [], []
+
+    def rpc(chain, method, params, timeout=15):
+        calls.append(method)
+        if method == "eth_simulateV1":
+            assert params[0]["blockStateCalls"][0]["blockOverrides"] == {"time": hex(head_ts + 12)}
+            return [{"calls": [{"status": status, "gasUsed": hex(750_000), "logs": [{"address": token, "data": hex(weth),
+                    "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + m.OWNER[2:].lower()]}]}]}]
+        if method == "eth_call" and params[0]["data"] != "0x313ce567":
+            raise RuntimeError("今の状態では NothingKicked")
+        return {"eth_getBlockByNumber": {"timestamp": hex(head_ts), "baseFeePerGas": hex(base)}, "eth_getBalance": hex(bal), "eth_call": hex(18)}[method]
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "send_tx", lambda chain, s, to, data, gas, mf, tip: sent.append((to, gas, mf, tip)) or "0xh")
+    return m, m.execute(signer_cls=lambda k: object(), now=clock), sent, calls, ctr
+
+
+def test_pre_open_sends_once_when_next_block_must_be_open(tmp_path, monkeypatch):
+    """12-23 オーナー許可：vlCVX だけ、時刻を進めた試算が通れば、開くブロックの直前に送る。"""
+    assert OPEN == 1798070400
+    m, r, sent, _, ctr = _pre(tmp_path, monkeypatch)
+    assert len(sent) == 1, r                                 # 2 つ目の依頼は同じ機会の小さい版なので出さない
+    to, gas, mf, tip = sent[0]
+    assert to == ctr and gas == 975_000 and gas * mf / 1e18 * 1468 <= 1.0 and mf <= 0.7e9 and mf - tip >= 24 * 10 ** 7 * 9 // 8
+    assert r["sent"][0]["pre_open"] is True and 0 < m.ledger()[1]["loss_usd"] <= 1.0     # 受領書が無ければ最悪の額を損に数える
+
+
+def test_pre_open_refuses(tmp_path, monkeypatch):
+    bad = [({"head_ts": OPEN - 13}, "まだ開かない"),                     # 次のブロックは開く前：入れば取り消される
+           ({"clock": OPEN - 60.0, "head_ts": OPEN - 61}, "まだ開かない"),
+           ({"clock": OPEN + 10.5}, "間に合わない"),
+           ({"status": "0x0"}, "取り消し"),
+           ({"token": "0x" + "77" * 20}, "閉じ込め"),
+           ({"weth": 10 ** 14}, "純益がガス代以下"),
+           ({"base": 65 * 10 ** 7}, "入れない"),
+           ({"bal": 10 ** 14}, "入れない")]
+    for i, (kw, why) in enumerate(bad):
+        d = tmp_path / str(i)
+        d.mkdir()
+        _, r, sent, _, _ = _pre(d, monkeypatch, **kw)
+        assert sent == [] and why in r["skipped"][KICK + "@ethereum"], (kw, r)
+
+
+def test_pre_open_after_open_uses_the_usual_check(tmp_path, monkeypatch):
+    _, r, sent, calls, _ = _pre(tmp_path, monkeypatch, head_ts=OPEN + 11, clock=OPEN + 13.0)
+    assert sent == [] and "試算で取り消し" in r["skipped"][KICK + "@ethereum"] and "eth_simulateV1" not in calls
+
+
+def test_pre_open_is_only_for_listed_unit(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "rpc", lambda *a, **k: 1 / 0)
+    assert list(m.PRE_OPEN) == [KICK]
+    for unit, chain, at in (("cx_a", "ethereum", OPEN), (KICK, "base", OPEN), (KICK, "ethereum", OPEN + 5), (KICK, "ethereum", str(OPEN))):
+        assert "許していない" in m.pre_open(chain, unit, "0x" + "22" * 20, "0x", at, {})[0]

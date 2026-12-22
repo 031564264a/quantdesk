@@ -120,15 +120,35 @@ def go(f, tx=None):
 
 
 def test_ready_when_simulation_after_update_is_profitable(fx, monkeypatch):
+    monkeypatch.setattr(bot, "MODE", "dryrun")
     monkeypatch.setattr(bot, "rpc", sim_rpc())
     ev = go(fx)
     assert ev["profit_usd"] == 18 and "skip" not in ev and fx.s["ready"] == 1
-    assert ev["sent"] is None and fx.s["sent"] == 0          # SEND=False の間は送らない
+    assert ev["sent"] is None and fx.s["sent"] == 0          # 試し打ち（dryrun）の側は送らない
     assert ev["gas"] == 1_170_000 and ev["gas_cost_usd"] == pytest.approx((1_170_000 + 21000) * (P + 1) / 1e18 * 0.054, rel=1e-4)
 
 
-def test_send_is_off_until_the_owner_decides():
-    assert follow.SEND is False
+def test_send_only_in_live_mode_after_guards(fx, monkeypatch):
+    """12-23 オーナー許可で送信を始めた。本番（MODE=send）だけが送り、守りに掛かれば送らない。"""
+    assert follow.SEND is True
+    sent = []
+    monkeypatch.setattr(bot, "rpc", sim_rpc())
+    monkeypatch.setattr(bot, "MODE", "send")
+    monkeypatch.setattr(fx, "send", lambda best, gas, cost, price: sent.append((best["user"], price)) or ("0xh", 0, cost))
+    bot.KILL.write_text("")
+    assert go(fx)["skip"] == "kill_switch" and sent == []
+    bot.KILL.unlink()
+    assert go(fx)["sent"][0] == "0xh" and sent == [(USER, P)]
+
+
+def test_two_sends_in_a_row_do_not_share_a_nonce(fx, monkeypatch):
+    out = []
+    monkeypatch.setattr(bot, "rpc", lambda chain, m, p, timeout=8, bulk=False: "0x7" if m == "eth_getTransactionCount" else out.append(p[0]["nonce"]) or "0xh")
+    monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: tx)
+    best = {**fx.plans[USER][1][0], "user": USER, "profit": 18 * 10 ** 6, "profit_usd": 18.0, "gas_used": 900_000}
+    ts = [threading.Thread(target=fx.send, args=(best, 1_170_000, 0.02, P)) for _ in range(2)]
+    [t.start() for t in ts], [t.join() for t in ts]
+    assert out == [7, 8, 9, 10]
 
 
 @pytest.mark.parametrize("kw,key", [({"hf": 1.0001}, None), ({"oracle_ok": False}, "update_failed"), ({"profit": 20_000}, "not_positive"),
