@@ -40,6 +40,9 @@ MAX_CALLS_PER_REQUEST = 3000    # 100 → 3,000
 PARALLEL = int(os.environ.get("RPC_REQ_PARALLEL", "16"))   # 1 つの依頼の中の取引・呼び出しを並べて読む数（中継の 1 回は約 400ms）
 ID_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,100}$")
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+# ラップした native（WETH・WPOL など）の包み・ほどき。残高は変わるのに Transfer が出ない
+WRAPS = {"0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65": -1,      # Withdrawal(address,uint256)
+         "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c": 1}       # Deposit(address,uint256)
 
 
 def jst(fmt):
@@ -97,6 +100,29 @@ def _addr(topic):
     return "0x" + topic[-40:].lower()
 
 
+def wrap_flows(logs):
+    """包み（＋）・ほどき（−）による、ラップした native の残高の動き {アドレス: {トークン: 量}}。
+    12-22：erc20_net は Transfer しか数えず、ほどいて ETH で払った分が見えなかった（0xa1313eb9 の 6 件は WETH +0.07〜0.85 に見えて、
+    本当の残りはほぼ 0）。同じ量の発行・焼却の Transfer も出すトークン（二重になる）は数えない。"""
+    minted = set()
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if len(tp) == 3 and tp[0].lower() == TRANSFER and (int(tp[1], 16) == 0 or int(tp[2], 16) == 0):
+            sign, who = (1, tp[2]) if int(tp[1], 16) == 0 else (-1, tp[1])
+            minted.add((lg["address"].lower(), _addr(who), sign, int(lg.get("data") or "0x0", 16) if (lg.get("data") or "0x") != "0x" else 0))
+    out = {}
+    for lg in logs:
+        tp = lg.get("topics") or []
+        sign = WRAPS.get(tp[0].lower()) if len(tp) == 2 else None
+        if not sign or len(lg.get("data") or "") != 66:
+            continue
+        tok, who, amt = lg["address"].lower(), _addr(tp[1]), int(lg["data"], 16)
+        if (tok, who, sign, amt) not in minted:
+            d = out.setdefault(who, {})
+            d[tok] = d.get(tok, 0) + sign * amt
+    return {a: {k: str(v) for k, v in d.items() if v} for a, d in out.items() if any(d.values())}
+
+
 def tx_flows(rpc, txh):
     """1 つの取引の要約：送り主・宛先・関数番号・成否・ガス代（ネイティブ）・ERC20 の出入り（アドレスごと・トークンごと）。
     「誰がいくら得たか」を受領書から確かめるためのもの（値段は付けない。トークンの量は最小単位の整数）。"""
@@ -132,6 +158,7 @@ def tx_flows(rpc, txh):
         "gas_cost_wei": str(gas_used * price + l1_fee),
         "n_logs": len(r.get("logs", [])),
         "erc20_net": flows,
+        "wrap_net": wrap_flows(r.get("logs", [])),      # 本当に残った WETH などは erc20_net ＋ wrap_net（ほどいた ETH の行き先は受領書では見えない）
     }
 
 

@@ -1,0 +1,63 @@
+"""12-22：ほどいた WETH（Withdrawal）を出金に数える。受領書の形は 0x0a999afe…（TAC の発行、ブロック 26,655,089）から。"""
+import importlib.util
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import rpc_requests as rr  # noqa: E402
+
+spec = importlib.util.spec_from_file_location("verify_wrap_t", ROOT / "bots" / "u_earner_verify" / "unit.py")
+v = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(v)
+WETH, BOT, POOL, EOA = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0x" + "9f" * 20, "0x" + "52" * 20, "0x" + "77" * 20
+WD, DEP = list(rr.WRAPS)
+
+
+def t(a):
+    return "0x" + a[2:].rjust(64, "0")
+
+
+def log(topics, amt, tok=WETH):
+    return {"address": tok, "topics": topics, "data": "0x" + hex(amt)[2:].rjust(64, "0")}
+
+
+OUT, IN = 70291000000000000, 70541305618899033
+LOGS = [log([WD, t(BOT)], OUT), log([rr.TRANSFER, t(POOL), t(BOT)], IN), log([WD, t(BOT)], 217600000000000)]
+
+
+def test_wrap_flows_and_no_double_count():
+    assert rr.wrap_flows(LOGS) == {BOT: {WETH: str(-OUT - 217600000000000)}}
+    assert rr.wrap_flows([log([DEP, t(BOT)], 5)]) == {BOT: {WETH: "5"}}
+    # 発行の Transfer も出すトークンは erc20_net に入っているので数えない
+    both = [log([DEP, t(BOT)], 5), log([rr.TRANSFER, t("0x" + "0" * 40), t(BOT)], 5)]
+    assert rr.wrap_flows(both) == {} and v.wrap_net(both, {BOT}) == {}
+
+
+def run(monkeypatch, logs):
+    def rpc(chain, method, params):
+        if method == "eth_getTransactionByHash":
+            return {"to": BOT, "value": "0x0"}
+        return {"from": EOA, "logs": logs, "gasUsed": hex(300000), "effectiveGasPrice": hex(50000000), "status": "0x1"}
+    monkeypatch.setattr(v, "rpc", rpc)
+    monkeypatch.setattr(v, "prices", lambda keys, c: {k: (1470.0, 18) for k in keys})
+    return v.tx_net("ethereum", "0x1", EOA, {})
+
+
+def test_unwrapped_payment_is_not_profit(monkeypatch):
+    r = run(monkeypatch, LOGS)
+    assert r["net_usd"] > 100                      # 前の数え方（参考に残す）
+    assert r["native_unseen"] is False             # 0.0000323 WETH − ガス 0.000015：ほんの少しだけ本当にプラス
+    r = run(monkeypatch, [log([WD, t(BOT)], IN), LOGS[1]])
+    assert r["native_unseen"] is True and r["net_usd"] > 100
+    r = run(monkeypatch, [LOGS[1]])
+    assert r["native_unseen"] is False and r["unwrapped_usd"] == 0
+
+
+def test_only_old_plausible_is_read_again(monkeypatch):
+    notes = {n: {"note": n, "claim_24h": 1.0} for n in ("a", "b", "c", "d")}
+    monkeypatch.setattr(v, "EARNERS", type("E", (), {"glob": staticmethod(lambda _p: list(notes))}))
+    monkeypatch.setattr(v, "_note", lambda f: notes[f])
+    done = {"a": {"claim": 1.0, "m": 5, "verdict": "plausible"}, "b": {"claim": 1.0, "m": 5, "verdict": "no_profit"},
+            "c": {"claim": 1.0, "m": 6, "verdict": "plausible"}}
+    assert sorted(x["note"] for x in v.read_notes(done)) == ["a", "d"]

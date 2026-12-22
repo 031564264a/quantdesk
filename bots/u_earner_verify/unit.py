@@ -28,7 +28,9 @@ TOP_N = 400   # 12-16 14:05：全部確かめる。1 回の上限は時間（STE
 STEP_BUDGET_SEC = 50
 WORKERS = 6   # 12-18 18:00 meta：稼ぎ手を 6 人ずつ並べて読む（前：直列で 1 回 6〜7 人、残り 54→150）
 _OLD_TOP_N = 30   # 15:45：検証が詰まり（1時間10件）。流し見の候補が増えたので 1 時間 30 件に
-METHOD = 5   # 12-16 14:20：証拠の取引のイベントの種類（method）も記録するため、もう一度全部読み直す
+METHOD = 6   # 12-22：ほどいた WETH（Withdrawal）を数えておらず、ETH で払った購入が丸ごと利益に見えていた（0xa1313eb9 の 6 件は +0.07〜0.85 WETH に見えて
+#   本当の残りはほぼ 0）。ほどいた分を出金に数えるとプラスでなくなるものは native_unseen に分ける。やり直すのは plausible だけ（ほかの判定はプラスが増えない）
+_M5 = 5   # 12-16 14:20：証拠の取引のイベントの種類（method）も記録するため、もう一度全部読み直す
 _M4 = 4   # 12-16 14:05 オーナー指示：「証拠の取引がプラスなら稼いでいる。件数が少ない・たまたまでもよい。ノートの額と比べる決まり（10 分の 1〜10 倍）はノートに無い」。
 #   → 読めた取引のうち 1 件でもガス代を引いてプラス（片側の入金でない）なら plausible。thin（1 件だけ）・dust（0.05 ドル未満）・
 #     overstated/understated（ノートの額との比較）で落とさない（比較は参考の値として残す）。推定がマイナスで今まで読まなかったノートも読む。
@@ -36,6 +38,8 @@ _OLD_METHOD = 3   # 12-14 18:20 Opus：小口の片側入金（0.12 ドル受取
 # 旧: METHOD = 2   # 12-14 15:20 Opus：tx.value を出金に数え、片側だけの入金（引き出し・借入・ブリッジ受取・ETH 払いの購入）を one_sided に。古い判定はやり直す
 TX_PER_EARNER = 3
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+WRAPS = {"0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65": -1,      # Withdrawal(address,uint256)：ほどく
+         "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c": 1}       # Deposit(address,uint256)：包む
 
 
 def _k(sig):
@@ -140,12 +144,33 @@ def read_notes(done=None, n=-1):
         d = done.get(x["note"])
         if not d or d.get("claim") != x["claim_24h"]:
             return True
+        if d.get("m") == _M5 and d.get("verdict") != "plausible":
+            return d.get("verdict") in ("unverified", "thin") and now - d.get("t", 0) > (3600 if d.get("conn_err") else 86400)
         if d.get("m") != METHOD:   # 14:05：METHOD 4 で全部やり直す（取引の読み直しはキャッシュが無いので読み直す）
             return True
         # 17:20 Opus：中継が落ちていて取れなかった unverified（conn_err）は 1 時間後にやり直す（16:28 の回は 30 件すべて接続失敗）
         wait = 3600 if d.get("conn_err") else 86400
         return d.get("verdict") in ("unverified", "thin") and now - d.get("t", 0) > wait
     return sorted([x for x in out if fresh(x)], key=lambda x: -(x["claim_24h"] if x["claim_24h"] is not None else -1e18))[:(TOP_N if n == -1 else n)]
+
+
+def wrap_net(logs, wallet):
+    """財布がほどいた（−）・包んだ（＋）ラップ native の量 {トークン: 量}。発行・焼却の Transfer も出すトークンは二重になるので数えない。"""
+    dup, out = set(), {}
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if len(tp) == 3 and tp[0] == T_TRANSFER and len(lg.get("data", "")) >= 66 and 0 in (int(tp[1], 16), int(tp[2], 16)):
+            s = 1 if int(tp[1], 16) == 0 else -1
+            dup.add((lg["address"].lower(), (tp[2] if s == 1 else tp[1])[-40:].lower(), s, int(lg["data"][:66], 16)))
+    for lg in logs:
+        tp = lg.get("topics") or []
+        s = WRAPS.get(tp[0]) if len(tp) == 2 else None
+        if not s or len(lg.get("data", "")) != 66 or "0x" + tp[1][-40:].lower() not in wallet:
+            continue
+        tok, amt = lg["address"].lower(), int(lg["data"], 16)
+        if (tok, tp[1][-40:].lower(), s, amt) not in dup:
+            out[tok] = out.get(tok, 0) + s * amt
+    return out
 
 
 def tx_net(chain, tx, addr, pcache):
@@ -166,7 +191,8 @@ def tx_net(chain, tx, addr, pcache):
         elif frm in wallet and to not in wallet:
             flows[tok] = flows.get(tok, 0) - amt
     lc = LLAMA_CHAIN.get(chain, chain)
-    keys = [f"{lc}:{tok}" for tok in flows]
+    wraps = wrap_net(r.get("logs", []), wallet)
+    keys = [f"{lc}:{tok}" for tok in {**flows, **wraps}]
     nat_key = NATIVE.get(chain, "coingecko:ethereum")
     px = prices(keys + [nat_key], pcache)
     usd, unpriced, in_usd, out_usd = 0.0, 0, 0.0, 0.0
@@ -184,11 +210,18 @@ def tx_net(chain, tx, addr, pcache):
     out_usd += sent
     wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
     gas = wei / 1e18 * (px[nat_key][0] or 0)
+    # ほどいた分から包んだ分を引いた額。0 より大きければ、その ETH の行き先（支払いか、利益の引き出しか）は受領書では見えない
+    unwrapped = 0.0
+    for tok, amt in wraps.items():
+        p, dec = px.get(f"{lc}:{tok}", (None, None))
+        if p is not None and dec is not None:
+            unwrapped -= amt / 10 ** dec * p
     # 裁定・清算なら入りと出が近い額になる。出が入りの半分未満で入りが 100 ドル超＝自分の資金の引き出し等（利益ではない）
     # 18:20 Opus：100 ドル未満の片側入金（ほこり・エアドロップ・受取だけ）も one_sided。値段の付かないトークンがあれば片側か分からないので付けない
     one_sided = in_usd > 0 and out_usd < 0.5 * in_usd and unpriced == 0
     return {"tx": tx, "net_usd": round(usd - gas, 4), "gas_usd": round(gas, 4), "tokens": len(flows), "unpriced": unpriced,
             "in_usd": round(in_usd, 2), "out_usd": round(out_usd, 2), "value_usd": round(sent, 2), "one_sided": one_sided,
+            "unwrapped_usd": round(unwrapped, 4), "native_unseen": usd - gas > 0 and usd - gas - max(unwrapped, 0) <= 0,
             "status": int(r.get("status", "0x1"), 16), "to": (t.get("to") or "").lower(), "events": event_kinds(r)}
 
 
@@ -236,7 +269,7 @@ def step(state):
         ok = [c for c in checked if "net_usd" in c]
         per_tx = sum(c["net_usd"] for c in ok) / len(ok) if ok else None
         est = per_tx * e["count_24h"] if per_tx is not None and e["count_24h"] else None
-        pos = [c for c in ok if c["net_usd"] > 0 and not c.get("one_sided")]
+        pos = [c for c in ok if c["net_usd"] > 0 and not c.get("one_sided") and not c.get("native_unseen")]
         kinds = sorted({k for c in ok for k in c.get("events", [])})
         method = method_of(kinds)
         if own_funds(e["note"]):
@@ -245,6 +278,8 @@ def step(state):
             verdict = "unverified"         # 取引が読めなかった（中継の失敗など）。後でやり直す
         elif pos:
             verdict = "plausible"          # 14:05：1 件でもプラスなら稼いでいる（オーナー指示）
+        elif any(c["net_usd"] > 0 and c.get("native_unseen") for c in ok):
+            verdict = "native_unseen"      # ほどいた ETH で払ったか、ETH で利益を抜いたかが受領書では分からない。まねる前に取引の中身を見る
         elif any(c["net_usd"] > 0 and c.get("one_sided") for c in ok):
             verdict = "one_sided"          # お金が入っただけ（引き出し・借入・ブリッジの受け取り）。取引の利益ではない
         else:
