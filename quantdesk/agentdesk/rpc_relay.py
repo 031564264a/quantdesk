@@ -55,6 +55,8 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"not allowed to access blockchain|historical queries outside|node_syncing|endpoint will not serve|"
                                # 12-23 稼ぎ手：時刻の上書き（eth_call の 4 つ目の引数）を知らない提供元（pls）。fb_keeper_liquidloans_pls の 10 回中 10 回がこれで失敗していた
                                r"too many arguments, want at most \d+|state overrides are not served|^\s*parse error\s*$|"
+                               # 12-23 09:00 paper-judge（P162）：最新のブロックをまだ持っていない提供元（番号を指定した eth_call。ethereum・celo）
+                               r"^\s*block not found: (?:0x)?[0-9a-f]+\s*$|^\s*unknown block\s*$|"
                                r"archived blocks queried", re.I)      # 12-23 meta（P152）
 # 12-23 paper-judge（P143）：提供元の中での時間切れも、その要求だけ別の提供元へ回す。前は呼び出し元へそのまま返していた。
 #  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）

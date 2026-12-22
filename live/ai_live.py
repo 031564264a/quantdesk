@@ -416,7 +416,7 @@ def wait_receipt(chain, h, tries=60):
 # （前は無いチェーンを全部 ETH とみなしていた。BTC がガス代のチェーンだと費用を 1/30 に見誤る）
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
-             "berachain": "berachain-bera", "flr": "flare-networks", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
+             "berachain": "berachain-bera", "flr": "flare-networks", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
              "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
@@ -630,7 +630,7 @@ NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 T_DEPOSIT = "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"      # WETH9 の Deposit(address indexed dst, uint wad)
 T_WITHDRAWAL = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"   # WETH9 の Withdrawal(address indexed src, uint wad)
-LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare"}
+LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare", "pls": "pulse"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
     "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
                  "0xdac17f958d2ee523a2206206994597c13d831ec7": "usd", "0x6b175474e89094c44da98b954eedeac495271d0f": "usd"},
@@ -683,6 +683,8 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # 12-23（稼ぎ手）：flr（Flare）＝WFLR（ラップした native、18 桁）・USDC.e（橋の USDC、6 桁）。symbol()・decimals() を公開 RPC で読んだ。
     # USDT0（0xe7cd86e1…）は決まりの一覧に無いので入れない（fb_liq_morpho_flr は利益を同じ取引で WFLR に替える）
     "flr": {"0x1d80c49bbbcd1c0911346656b529df9e5c2f783d": "price", "0xfbda5f676cb37624f28265a144a48b0d6e87d3b6": "usd"},
+    # 12-23 paper-judge：pls（PulseChain）＝WPLS（ラップした native、18 桁）。symbol・decimals をサーバーの RPC で確かめた（status/rpc_answers/judge-20261223-0800-cash-pls.json）
+    "pls": {"0xa1077a294dde1b09bb078844df40758a5d0f9a27": "price"},
 }
 
 

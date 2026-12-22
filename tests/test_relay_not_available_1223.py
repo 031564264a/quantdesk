@@ -98,3 +98,9 @@ def test_old_not_found_is_remembered():                   # P148：古いログ�
     assert not p.old_logs
     r._learn_refusal(p, "avalanche", 9_000_000, False, "not found")
     assert p.old_logs["avalanche"][0] == 9_000_000
+
+
+@pytest.mark.parametrize("err", [{"code": -32000, "message": "block not found: 26689207"}, {"code": 26, "message": "Unknown block"}])
+def test_call_at_a_block_this_node_lacks_goes_to_another_provider(err):      # P162
+    res, asked, first = run(err, "eth_call", CALL)
+    assert res.get("result") and len(asked) == 2 and first.cooldown_until <= 0.0
