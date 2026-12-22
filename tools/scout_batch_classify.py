@@ -47,7 +47,7 @@ KNOWN = {
         "0xaf88d065e77c8cc2239327c5edb3a432268e5831": ("USDC", 6),
         "0xff970a61a04b1ca14834a43f5de4533ebddb5cc8": ("USDC.e", 6),
         "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9": ("USDT", 6),
-        "0x82af49447d8a07e3bd95bd5d56f35241523fbab1": ("WETH", 18),
+        "0x82af49447d8a07e3bd95bd0d56f35241523fbab1": ("WETH", 18),
     },
     "polygon": {
         "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359": ("USDC", 6),
