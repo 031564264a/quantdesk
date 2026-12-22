@@ -1,0 +1,25 @@
+name: fb_liq_morpho_bera
+author: earner/opus-5.6
+type: liquidation            # Morpho（Berachain）。コールバックの中で担保をプールで売って返し、利益を USDC.e に替える 1 取引
+template: none
+chain: berachain
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日に固まる, counterpart: 借り手, competition: 12-05 は約 4 分続けて割れたまま・4 者が分けて取った, capital: なし}
+earner_evidence: >
+  0x110219e1b4ff5b42aae19aa32f1740720ca333837848ccfb5c69e0081be4a064（返済 2,607.57 HONEY、+70.05 HONEY、ガス 0.364 BERA）、
+  0x44803e438ec838429d79a47f44588f02b85f1eb79c1376ce3e8b4de0cb0a4389（返済 1,616.16、+9.59 HONEY）、
+  0x7d6832132c31f607a1554c6f0755490de50949eb62d072b1a318c9ad05c25fca（返済 1,687.82、+1.99 HONEY）。2026-12-23 に公開 RPC の受領書で読んだ。
+simulates: >
+  MorphoLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。大きさと道は contracts/Prober.sol（試算だけ）で並べて試す。利益は USDC.e に替えたあとの額。
+unverified: >
+  勝てるか。中継の paper レーンで Berachain の state override（2 つのアドレスにコードを置く、ガス 2,000 万）と Borrow のログが通るか。証拠の市場の借金 79,008 HONEY のうち、借り手が分かっているのは 2 人・約 32,400。
+expectation:
+  expected: "静かな日は機会 0（異常ではない）。12-23 にいちばん近い人は健全度 1.133（5,708 HONEY）で、BTC が約 12% 下がるまで割れない"
+  good_signs: ["watching が 2 より増える（ログが読めている）", "値下がりの日に candidates が出て sim_ok になる"]
+  bad_signs: ["lost_race だけが増える", "candidates があるのに sim_revert_protocol だけが続く"]
+  compare: ["positive_verified：0 → 1 以上", "race_cum の won / lost"]

@@ -1,0 +1,11 @@
+# 12-23 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せていない）。
+# 契約：bots/fb_liq_morpho_op/live（12-23 に判定役が確かめたもの）に、利益を最後に別の通貨へ替える段（引数 exit と _settle）を足した。
+#   HONEY は換金の表（ai_live.CASH）に無いので、同じ取引の中で USDC.e に替えて owner へ送る。売り残しがあれば取り消す。
+# owner だけが呼べる・利益が minProfit 未満や換金不足は取り消し。元手なし。
+# 出すには、owner のアドレスに Berachain のガス代（BERA）が要る（入れるのはオーナー）。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoLiquidator
+chains: [berachain]
+# constructor(owner, morpho)
+args_berachain: [0x24147243f9c08d835c218cda1e135f8dfd0517d0]

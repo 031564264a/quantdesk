@@ -583,6 +583,10 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     "cro": {"0x5c7f8a570d578ed84e63fdfa7b1ee72deae1ae23": "price", "0xe44fd7fcb2b1581822d0c862b68222998a0c299a": "price",
             "0xc21223249ca28397b4b6541dffaecc539bff0c59": "usd", "0x66e428c3f67a68878562e79a0234c1f83c208770": "usd",
             "0xf2001b145b43032aaf5ee2884e456ccd805f677d": "usd"},
+    # 12-23（稼ぎ手）：berachain＝WBERA（ラップした native）・WETH・USDC.e（橋の USDC、6 桁）。symbol()・decimals() を公開 RPC で読んだ。
+    # HONEY（0xfcbd14dc…、symbol は "BUSD"）と USD₮0（0x779ded0c…）は決まりの一覧に無いので入れない
+    "berachain": {"0x6969696969696969696969696969696969696969": "price", "0x2f6f07cdcf3588944bf4c42ac74ff24bf56e7590": "price",
+                  "0x549943e04f40284185054145c6e4e9568c1d3241": "usd"},
 }
 
 
