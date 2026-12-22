@@ -15,6 +15,7 @@
 import copy
 import hashlib
 import json
+import math
 import os
 import re
 import subprocess
@@ -1033,6 +1034,54 @@ def burst_check(now=None):
     jsave(p, {"updated": jst(now), "ok": sum(1 for r in rows if r["ok"]), "of": len(rows), "rows": rows})
 
 
+def timing_rows(hashes, seen, stamps, step=1.5):
+    """[(作り始めから何秒で見えたか, ブロックの中の番目)]。hashes・stamps は古い順に並んだブロックの取引と時刻、seen は {取引: 見えた時刻}。"""
+    out = []
+    for i in range(1, len(stamps)):
+        gap = stamps[i] - stamps[i - 1]
+        if gap not in (1, 2):
+            continue
+        start = stamps[i] + (0.0 if gap == 2 else 0.5) - step
+        out += [(seen[h] - start, k) for k, h in enumerate(hashes[i]) if h in seen]
+    return out
+
+
+def burst_timing(n=60):
+    """サーバーの時計で「いつ見えた取引が、開くブロックの先頭に入るか」を数え、送る時刻（offsets）を決める材料にする（12-23 の再確認。読むだけ）。
+    PC から測ると、時計のずれと通信の遠さで 0.3 秒ほど動いてしまう。0.05 秒ごとに [見えた数, 5 番目まで, 10 番目まで] を足していく。"""
+    p = OUT.with_name("ai_live_burst_timing.json")
+    old = jload(p, None) or {}
+    for chain in {c["chain"] for c in BURST.values()}:
+        head = int(rpc(chain, "eth_blockNumber", [], timeout=4), 16) - 2
+        lo = max(head - n, int((old.get(chain) or {}).get("to") or 0))       # 数えた所の続きから（境目の 1 つは時刻だけ使う）
+        blocks = list(BURST_POOL.map(lambda i: rpc(chain, "eth_getBlockByNumber", [hex(i), False], timeout=6), range(lo, head + 1)))
+        hashes = [b["transactions"] for b in blocks]
+        flat, seen = [h for hs in hashes[1:] for h in hs], {}
+        for i in range(0, len(flat), 200):
+            seen.update(rpc(chain, "qd_seenAt", [flat[i:i + 200]], timeout=4))
+        d = old.setdefault(chain, {"bins": {}, "blocks": 0})
+        for x, k in timing_rows(hashes, seen, [int(b["timestamp"], 16) for b in blocks], 1.5):
+            if -1.5 <= x < 2.0:
+                r = d["bins"].setdefault(f"{math.floor(x * 20 + 1e-9) / 20:+.2f}", [0, 0, 0])
+                r[0] += 1
+                r[1] += k < 5
+                r[2] += k < 10
+        d.update(to=head, blocks=d["blocks"] + len(blocks) - 1, seen_last=[len(seen), len(flat)])
+        d["bins"] = dict(sorted(d["bins"].items(), key=lambda kv: float(kv[0])))
+    old["updated"] = jst()
+    jsave(p, old)
+
+
+def _burst_timing_loop():
+    while True:
+        time.sleep(300)
+        if 60 < time.time() % 86400 < 86400 - 600:      # 00:00 UTC の前後は、本番の送信のじゃまをしない
+            try:
+                burst_timing()
+            except Exception as e:  # noqa: BLE001
+                print("burst_timing", str(e)[:200], flush=True)
+
+
 def _burst_check_loop():
     while True:
         try:
@@ -1218,6 +1267,7 @@ if __name__ == "__main__":
         deploy()
     elif cmd == "execute":
         threading.Thread(target=_burst_check_loop, daemon=True).start()
+        threading.Thread(target=_burst_timing_loop, daemon=True).start()
         last_sig, last_run = None, 0.0      # qd-ai-exec.service が動かす。依頼のファイルが変わったらすぐ、無くても 1 秒ごと
         while True:
             sig = intents_signature()

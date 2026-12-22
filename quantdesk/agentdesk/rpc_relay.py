@@ -129,7 +129,7 @@ IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_get
 LANE_RANK = {"live": 0, "paper": 1, "research": 2}
 # キャッシュの上限。以前は期限切れの項目も消さずに溜め続け、eth_getLogs の大きな結果で中継が 400MB 近くまで膨らみ
 # OOM で落ちていた（2026-12-13 12:37Z・12:48Z）。ログはキャッシュせず、件数と大きさに上限を設けて古い順に捨てる。
-SEND_POOL = ThreadPoolExecutor(max_workers=24)      # 送信を複数の提供元に同時に出す
+SEND_POOL = ThreadPoolExecutor(max_workers=96)      # 送信を複数の提供元に同時に出す。12-23：24 → 96（RAIN は 0.6 秒に 8 本 × 9 か所。遅い提供元が 3 つあると、最後の 1 本が 0.2 秒待たされた）
 NO_CACHE = {"eth_getLogs", "eth_estimateGas", "eth_sendRawTransaction"}
 CACHE_MAX_ENTRIES = 2000
 CACHE_MAX_ITEM_BYTES = 64_000

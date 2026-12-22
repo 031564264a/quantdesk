@@ -508,6 +508,28 @@ def test_burst_check_only_simulates_and_reports(tmp_path, monkeypatch):
     assert asked == [(m.BURST[RAIN]["check_data"], DAY)] and (d["ok"], d["of"]) == (1, 2) and "route" in d["rows"][1]["error"]
 
 
+def test_burst_timing_counts_arrivals_against_the_build_start(tmp_path, monkeypatch):
+    m = _load(tmp_path, monkeypatch)
+    stamps = {i: 1000 + i // 2 * 3 + i % 2 for i in range(0, 200)}      # 0・1・3・4・6 …（1.5 秒ごと）
+    true = lambda i: 1000 + 1.5 * i  # noqa: E731
+    seen = {f"{i}-{k}": true(i) - 1.5 + (-0.12 if k == 0 else 0.5) for i in range(200) for k in range(7)}
+    head = [100]
+
+    def rpc(chain, method, params, timeout=15):
+        if method == "eth_blockNumber":
+            return hex(head[0])
+        if method == "qd_seenAt":
+            return {h: seen[h] for h in params[0] if h in seen}
+        i = int(params[0], 16)
+        return {"timestamp": hex(stamps[i]), "transactions": [f"{i}-{k}" for k in range(7)]}
+    monkeypatch.setattr(m, "rpc", rpc)
+    m.burst_timing(20)
+    head[0] = 110
+    m.burst_timing(20)
+    d = json.loads(m.OUT.with_name("ai_live_burst_timing.json").read_text(encoding="utf-8"))["polygon"]
+    assert d["blocks"] == 30 and d["bins"] == {"-0.15": [30, 30, 30], "+0.50": [180, 120, 180]}      # 続きから数え、二重に数えない
+
+
 def test_nobody_else_uses_the_nonce_during_the_burst(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
     assert [m.burst_quiet("polygon", DAY + x) for x in (-21, -20, 0, 11, 12)] == [False, True, True, True, False] and not m.burst_quiet("base", DAY)
