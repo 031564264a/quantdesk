@@ -1,4 +1,4 @@
-# base Reserve の指数トークン（Folio）の入れ替えの競売：開いてから 約 15 分後に黒字になり、12 月の 8 回で落札した人の手取りは 約 277 ドル（2026-12-23 04:15 JST、scout-pc）
+# base Reserve の指数トークン（Folio）の入れ替えの競売：開いてから 約 15 分後に黒字になり、12 月の 8 回で落札した人の手取りは 約 277 ドル（2026-12-23 04:05 JST、scout-pc）
 
 quantdesk では見ていなかった型（notes・bots に AuctionBid・ebcda5b8・44551ca4・4da9a0f3 の字が 0 件）。
 
@@ -44,13 +44,16 @@ quantdesk では見ていなかった型（notes・bots に AuctionBid・ebcda5b
 - 前もって出した取引が途中で通らなければ取り消し（失敗のガスは 0.01 ドル前後と見込む。未測定）。
 
 ## 弱い所（先に読む）
-- **開くのは月 1〜2 回。** 競売の番号と時刻：ABX 10-18・12-18・12-20、LCAP 11-10・12-02、VTF 11-04・12-08（落札は読んでいない）。
-- **畳まれた指数がある。** BGCI・CLX・MVTT10F（Base）と DFX・DGI（Ethereum）は、いま中身が USDC だけ（totalAssets）。CLX の 70 ドルはもう繰り返さない。動いているのは ABX・LCAP・VTF（Base）、CMC20 0x2f8a339b5889ffac4c5a956787cda593b3c36867（BSC、16 種類・BTCB 23 枚ほか、12-14 に競売）、OPEN・mvDEFI・SMEL・BED（Ethereum）。
-- 動いている 2 つ（ABX・LCAP）だけなら、12 月の 23 日間で全員あわせて 約 207 ドル＝1 日 約 9 ドル。うち 109 ドルは 1 件。取れる分は多くて 3 分の 1 とみて 1 日 1〜3 ドル（推定）。
+- **開くのは少ない。** 直近 90 日の競売の回数（auctions(番号) の開始時刻）：BGCI 9、CMC20（BSC）7、ABX 6、LCAP 5、DFX 2、CLX・MVTT10F・DGI 各 1、VTF・OPEN・BED・SMEL 0。ABX は 10-18 の次が 12-18 と 12-20 で、間があく。
+- **畳まれた指数がある。** BGCI・CLX・MVTT10F（Base）と DFX・DGI（Ethereum）は、いま中身が USDC だけ（totalAssets）。CLX の 70 ドルはもう繰り返さない見込み。動いているのは ABX 0xebcda5b8・LCAP 0x4da9a0f3（Base）と CMC20 0x2f8a339b5889ffac4c5a956787cda593b3c36867（BSC、16 種類・BTCB 23 枚ほか、毎月 1 回、次は 1 月の初めの見込み）。
+- 動いている ABX と LCAP だけなら、12 月の 23 日間で全員あわせて 約 207 ドル＝1 日 約 9 ドル。うち 109 ドルは 1 件。取れる分は 90 日の平均の 3 分の 1 とみて 1 日 約 1 ドル（推定。BSC の CMC20 は別で、答え待ち）。
+- **90 日で見ると 1 日 約 3 ドル。** ABX の前の回：10-07 の 2 回は落札 0（ログの空は 1 回の読み取り）、10-15 は 6 件で 7.51 ドル、10-18 は 2 件で 78.15 ドル（どちらも 0xe9ae255753d563ff9090fa3ad4a71be09f807b57、契約 0x7452b6d152d768e9850fb2799fcf388d23b6ee42。取引 0xc33ea0ec59d435d3463df23eeb79560731fb62a0e5ff1b6961aa6caf3fbe7e75・0x4416fbdb1699feab9311ebde28b38faf3dbadab8e2c43f1297c306f91b90bcfb。手取りは全部 ALTT で 9,854 枚、今の値段で計算）。ABX の 6 回を足すと 約 253 ドル。LCAP の 10-15 は番号 11 が落札 10 件（送り主と契約に残った分は 0。別の口座へ送った分は見ていない）、番号 12 が 0 件。
 - 一部は CoW の係（AuctionTrustedFillCreated 0x7e8e2491）が埋める。
 - 受け取りが ALTT・TIBBIR のような小さいトークンになる。閉じ込めの守りを通すには、同じ取引で WETH・USDC まで売り切る形にする（0x35943e19 は 22 件とも WETH だけが残っている＝できる）。
 
 ## 判定：**深掘りする → 作る候補**
 - 見張り：Folio ごとに nextAuctionId() を 1 分に 1 回。増えたら auctions(番号) で開始・終わりを読み、組ごとに getBid を売り値と比べて黒字の秒を出し、その前後だけ細かく見る。
 - 1 取引で取り消せる：はい。quantdesk にあるか：無い。換金：上の 0x35943e19 の受領書で WETH まで確かめた。
-- 未確認：BSC・Ethereum の落札（依頼 scout-20261223-0405-reserve-folio-bsc・-reserve-folio-ethereum・-reserve-ethereum-bids の答え待ち）、ほかの Folio の全部の名簿、RToken（eUSD・ETH+）の競売（依頼 scout-20261223-0408-reserve-dutchtrade-1・2）。
+- Ethereum（DFX・DGI の 12 月の落札 10 件、依頼 0405-reserve-ethereum-bids。5 件は受領書が読めず）：0x39b509db が 1.29 ドル（0xfffbd402f9b94aec33785fc7e6bc691a43652eda5205a8d23cde1f6e929c6e3e、ガス 0.00015 ETH）と 1.01 ドル（0xbac2598b731dd057dde3b5c9b4a58462867ff1d00360ddf4a2608a9d22e554a8、ガス 0.00018 ETH）。2 件はガス 0.001 ETH を払い、送り主と契約に残った分は 0。Ethereum はまねない。
+- **BSC の CMC20 は未確認**：依頼 0405-reserve-folio-bsc は「直近 250 ブロックまで」と断られ、12-14 の落札を読めていない。次の競売の直後に読むか、古いログを読めるノードで聞き直す。
+- ほかの未確認：Folio の全部の名簿、RToken（eUSD・ETH+）の競売（依頼 scout-20261223-0408-reserve-dutchtrade-1・2 の答え待ち）。
