@@ -1,0 +1,10 @@
+# 2026-12-23 builder（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# 契約：AaveForkLiquidator（bots/fb_liq_aave2_avax/live/Contract.sol）に、SyncSwap の Classic のプールで売る種類 4 を足した（足した行のほかは同じ。tests が確かめる）。
+# 清算するプール自身の flashLoanSimple（src 2、手数料 0.05%）で借りる。Morpho・Vault・別の Pool（aave）は置かない（0）。
+# 注意：live/ai_live.py の CASH に linea が無いので、今は送られない（足すのは判定役・オーナー。notes/fb/2026-12-23-0110-fb_liq_aave3_linea.md）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [linea]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_linea: [0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000]
