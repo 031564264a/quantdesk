@@ -1,0 +1,136 @@
+{
+ "id": "meta-20261223-0855-interest-eth-revert",
+ "by": "meta",
+ "why": "本番 liq_flash_l2 の利息の清算の 1 本目（Ethereum、見込み 10.98 ドル）が取り消しになった理由：早すぎたか、先を越されたか",
+ "chain": "ethereum",
+ "txs": [
+  "0x32e88b544f6988d9b8190c5283200b3651bdc69403b0f2c98c4c2937eba4d0df"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x32e88b544f6988d9b8190c5283200b3651bdc69403b0f2c98c4c2937eba4d0df"
+   ]
+  },
+  {
+   "method": "eth_getTransactionByHash",
+   "params": [
+    "0x32e88b544f6988d9b8190c5283200b3651bdc69403b0f2c98c4c2937eba4d0df"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+     "fromBlock": "0x1973ee2",
+     "toBlock": "0x1973f32",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      null,
+      null,
+      "0x000000000000000000000000ea80638d865ac0a1737a3fc546ce780ad266a912"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+     "data": "0xbf92857c000000000000000000000000ea80638d865ac0a1737a3fc546ce780ad266a912"
+    },
+    "0x1973ef0"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+     "data": "0xbf92857c000000000000000000000000ea80638d865ac0a1737a3fc546ce780ad266a912"
+    },
+    "0x1973ef1"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+     "data": "0xbf92857c000000000000000000000000ea80638d865ac0a1737a3fc546ce780ad266a912"
+    },
+    "0x1973ef2"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+     "data": "0xbf92857c000000000000000000000000ea80638d865ac0a1737a3fc546ce780ad266a912"
+    },
+    "0x1973ef3"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+     "data": "0xbf92857c000000000000000000000000ea80638d865ac0a1737a3fc546ce780ad266a912"
+    },
+    "0x1973ef4"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2",
+     "data": "0xbf92857c000000000000000000000000ea80638d865ac0a1737a3fc546ce780ad266a912"
+    },
+    "0x1973ef5"
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x1973ef1",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x1973ef2",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x1973ef3",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x1973ef4",
+    false
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x32e88b544f6988d9b8190c5283200b3651bdc69403b0f2c98c4c2937eba4d0df",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  }
+ ]
+}
