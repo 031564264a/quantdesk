@@ -628,8 +628,8 @@ class Chain(threading.Thread):
         self.t_loop, self.t_mc, self.t_gap, self.t_scan = [], [], [], []
 
     # --- 借り手の一覧と見張り（fast_aave_small と同じ考え方） ---
-    def collect_borrowers(self, head):
-        self.graph_backfill()   # ログの遡りが method_not_supported で例外になっても、サブグラフは先に取る
+    def seed(self):
+        """手元にある借り手（試し打ちが渡した一覧と、前に保存した一覧）を足す。RPC は使わない。"""
         # 12-17 02:15：本番が 01:21 に古い版で起動したまま、この読み込みが動いていなかった（qd-sync の再起動の判定を直した）
         if MODE == "send":     # 試し打ち（paper レーン・サブグラフで数万人）が選んだ見張りの借り手を足す（読むだけ。1 時間以内のものだけ）
             try:
@@ -641,6 +641,10 @@ class Chain(threading.Thread):
             except (OSError, ValueError):
                 pass
         self.load_saved()
+
+    def collect_borrowers(self, head):
+        self.graph_backfill()   # ログの遡りが method_not_supported で例外になっても、サブグラフは先に取る
+        self.seed()
         # サブグラフの無い市場は返済・清算の相手も集める（Borrow だけだと借入の少ない古い市場で 0 人になる）
         kinds = [(T_BORROW, 2)] if self.c.get("graph_id") else [(T_BORROW, 2), (T_REPAY, 2), (T_LIQCALL, 3)]
 
@@ -1245,6 +1249,12 @@ class Chain(threading.Thread):
         try:
             if self.reserves is None:
                 self.load_reserves()      # 見つけたときに読むと送るまでが遅れる
+            if MODE == "send" and not self.watch:
+                # 12-23：再起動の直後は、ログの取り込み（Polygon で 4 分以上）が終わるまで見張りが 0 人だった。手元の一覧で先に始める
+                self.seed()
+                if self.users:
+                    self.full_scan()
+                    self.s["first_watch_sec"] = round(time.time() - t0, 1)
             try:
                 self.collect_borrowers(head)
             except Exception as e:  # noqa: BLE001

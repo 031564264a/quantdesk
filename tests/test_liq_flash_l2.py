@@ -830,3 +830,31 @@ def test_small_far_borrowers_leave_the_full_watch_list_first(monkeypatch):
     monkeypatch.setattr(b, "WATCH_MAX", 3)
     c.full_scan()
     assert c.watch == [us[0], us[2], us[4]] and c.s["watch_over"] == 2       # 1 にごく近い小さい人は残す
+
+
+def test_watching_starts_before_the_slow_log_collection(monkeypatch, tmp_path):
+    """12-23：再起動の直後、ログの取り込みが終わらなくても（失敗しても）、手元の一覧で見張りを始める。"""
+    import time
+    b = load_bot()
+    monkeypatch.setattr(b, "HERE", tmp_path)
+    monkeypatch.setattr(b, "MODE", "send")
+    c = b.Chain("polygon", dict(b.CHAINS["polygon"]), {}, {}, None, None)
+    c.reserves = {}
+    near, saved = "0x" + "aa" * 20, "0x" + "bb" * 20
+    (tmp_path / "watch_polygon.json").write_text(b.json.dumps({"t": time.time(), "users": [near]}))
+    c._saved_path().write_text(b.json.dumps({"back": 5, "fwd": 9, "users": [saved]}))
+    row = b.encode(["uint256"] * 6, [2000 * 10 ** 8, 1500 * 10 ** 8, 0, 8000, 0, 102 * 10 ** 16])
+    monkeypatch.setattr(b, "multicall", lambda n, calls, par=False: [(True, row) for _ in calls])
+    seen = []
+
+    def logs(*a, **k):
+        seen.append(set(c.watch))           # ログを読み始めた時には、もう見張っている
+        raise RuntimeError("slow provider")
+    monkeypatch.setattr(b, "get_logs", logs)
+    c.scan(100)
+    assert seen == [{near, saved}] and set(c.watch) == {near, saved} and "first_watch_sec" in c.s and c.s["backfill_error"] == "slow provider"
+    # 2 回目からは余分に読まない
+    n = []
+    monkeypatch.setattr(c, "full_scan", lambda: n.append(1))
+    c.scan(101)
+    assert n == [1]
