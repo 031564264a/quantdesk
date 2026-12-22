@@ -10,7 +10,7 @@
 
 - 「block range extends beyond current head」（提供元が遅れているだけ）を「範囲が広い」と数えて幅を半分にしていた。hyperlend と bsc で、幅を狭めないようにした。
 - 代わりに悪くなる点：Polygon の順番読みの一周は長くなる（3,695 人で約 14 分の計算）。その間に健全度 1.1 以上から一気に割れた人は見落とす。
-- **後の値は未確認**（サーバーに反映された後）。
+- **後の値（サーバー、01:33、1 回ずつの値）**：hyperlend 8.28 → 1.28 秒（見える借金 8,221 万ドル）、bsc_cb06 13.64 → 4.57 秒。aave2_poly は 10.85 → 14.42 秒で良くならず、01:38 に毎回読む人を健全度 1.03 以下にもう一段絞った（後の値は未確認）。hyperlend のさかのぼりは「execution aborted (timeout = 5s)」で進みが遅い（1 回 125 ブロック）。
 
 ## 次の回の最初に見るもの
 sec（3 本とも 3 秒以下が目安）、hyperlend の with_debt・debt_total_usd・scan.chunk、race_cum の unknown が増えないか。
