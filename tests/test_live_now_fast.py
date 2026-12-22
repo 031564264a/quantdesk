@@ -83,3 +83,21 @@ def test_slow_health_does_not_block_write(tmp_path):
     assert rep["balances"] == {}
     assert rep["health"]["problems"][0]["kind"] == "timeout"
     assert str(rep["took_sec"]["balances"]).startswith("timeout")
+
+
+def test_trading_view_leaves_out_deploys_and_susdx_bot(tmp_path):
+    m = _load(tmp_path)
+    books = {"morpho_hold_base": {"2026-12-17": {"profit_usd": 0.13, "loss_usd": 0.002, "sent": 1}},
+             "ai_live": {"2026-12-19": {"profit_usd": 0.02, "loss_usd": 0.5, "sent": 1, "deploys": 4},
+                         "2026-12-20": {"profit_usd": 0.03, "loss_usd": 0.011, "sent": 1, "deploys": 0}}}
+    t = m.trading_view(books, [{"gas_usd": 0.01}, {"gas_usd": 0.014}])
+    assert round(t["total"]["profit_usd"], 4) == 0.05 and round(t["total"]["loss_usd"], 4) == 0.023 and t["total"]["sent"] == 2
+    ev = m.shown_events([{"bot": "morpho_hold_base", "sent": 1}, {"bot": "ai_live", "sent": 0, "deploys": 3, "loss_usd": 1},
+                         {"bot": "ai_live", "sent": 1, "deploys": 1, "loss_usd": 0.04}], 0.012)
+    assert ev == [{"bot": "ai_live", "sent": 1, "loss_usd": 0.012}]
+
+
+def test_limits_view_reads_the_real_file(tmp_path):
+    m = _load(tmp_path)
+    v = m.limits_view((ROOT / "live/limits.yaml").read_text(encoding="utf-8"))
+    assert v["x_per_tx_usd"] > 0 and "base" in v["chains"]

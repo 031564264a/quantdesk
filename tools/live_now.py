@@ -7,6 +7,7 @@ deploy/qd-livestatus.sh が 1 分ごとに実行し、出力の live_now.json �
 鍵・秘密・環境ファイルの中身は入れない（契約アドレスは stats に出ている公開の値だけ）。
 """
 import json
+import re
 import os
 import sys
 import time
@@ -48,6 +49,56 @@ def ledger_totals(book):
                 if day == today:
                     td[k] += v.get(k) or 0
     return {"total": t, "today": td}
+
+
+HIDDEN = {"morpho_hold_base"}   # 12-22 オーナー「sUSDX の分とデプロイ分のマイナスは書かないで」（帳簿と 1 日の上限の計算は変えない）
+
+
+def limits_view(text):
+    """limits.yaml のうち、画面の「本番に出す条件」に出す数字（読むだけ）。"""
+    out = {}
+    for k in ("x_per_tx_usd", "n_daily_loss_usd", "X_total_at_risk_usd"):
+        m = re.search(rf"^{k}:\s*([0-9.]+)", text, re.M)
+        out[k] = float(m.group(1)) if m else None
+    m = re.search(r"^max_gas_gwei:\s*\{([^}]*)\}", text, re.M)
+    pairs = [p.split(":") for p in (m.group(1) if m else "").split(",") if ":" in p]
+    out["chains"] = [k.strip() for k, v in pairs if float(v) > 0]
+    return out
+
+
+def trading_view(books, sent):
+    """画面の損益：取引の利益とガス代だけ。デプロイ費と HIDDEN の bot は入れない。
+    ai_live の帳簿はデプロイ費とガス代が 1 つの数字なので、デプロイのあった日は送信の記録のガス代を使う
+    （記録を残す前の送信は、記録のある送信の平均で補う）。"""
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    t = {"total": {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0}, "today": {"profit_usd": 0.0, "loss_usd": 0.0, "sent": 0}}
+    gas = [x["gas_usd"] for x in sent if x.get("gas_usd") is not None]
+    avg = sum(gas) / len(gas) if gas else 0.0
+    for bot, book in books.items():
+        if bot in HIDDEN:
+            continue
+        for day, v in (book or {}).items():
+            if not (isinstance(v, dict) and len(day) == 10 and day[4] == "-"):
+                continue
+            n = v.get("sent") or 0
+            loss = (v.get("loss_usd") or 0) if not v.get("deploys") else min(v.get("loss_usd") or 0, n * avg)
+            for part in ["total"] + (["today"] if day == today else []):
+                t[part]["profit_usd"] += v.get("profit_usd") or 0
+                t[part]["loss_usd"] += loss
+                t[part]["sent"] += n
+    t["avg_gas_usd"] = avg
+    return t
+
+
+def shown_events(events, avg):
+    out = []
+    for e in events:
+        if e.get("bot") in HIDDEN or (e.get("deploys") and not e.get("sent")):
+            continue
+        if e.get("deploys"):
+            e = {**e, "loss_usd": round(min(e.get("loss_usd") or 0, e["sent"] * avg), 6)}
+        out.append({k: v for k, v in e.items() if k != "deploys"})
+    return out
 
 
 def bots():
@@ -351,8 +402,16 @@ def main():
     hbox = {}
     hth = threading.Thread(target=lambda: hbox.setdefault("v", health_now()), daemon=True)
     hth.start()
-    books = {p.parent.name: ledger_totals(load(p, {})) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
-    books["ai_live"] = ledger_totals(load(R / "live" / "ai_ledger.json", {}))
+    raw = {p.parent.name: load(p, {}) for p in sorted((R / "live" / "bots").glob("*/ledger.json"))}
+    raw["ai_live"] = load(R / "live" / "ai_ledger.json", {})
+    books = {k: ledger_totals(v) for k, v in raw.items()}
+    sent_all = load(R / "wiki" / "status" / "ai_live_sent.json", {}).get("sent") or []
+    trading = trading_view(raw, sent_all)
+    try:
+        lim = limits_view((R / "live" / "limits.yaml").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        lim = {}
+    rh = load(R / "wiki" / "status" / "relay_health.json", {})
     # 12-20 03:50：liq_flash_l2 の市場の契約のデプロイ費用（auto_release の見積もり。12-19〜20 の 7 回で約 1 ドル）が損失に入っていなかった
     ar = {d: {"loss_usd": v.get("spent_est_usd") or 0, "deploys": v.get("deploys") or 0}
           for d, v in (load(R / "live" / "auto_release_state.json", {}).get("days") or {}).items() if isinstance(v, dict)}
@@ -383,14 +442,18 @@ def main():
         "owner": OWNER,
         "bots": bots_rows if isinstance(bots_rows, list) else [],
         "ledgers": books,
+        "trading": trading,   # 12-22：画面の損益はこれを使う（デプロイ費と sUSDX の bot を除く）
+        "limits": lim,
+        "gate": {u: v["gate"] for u, v in (load(R / "wiki" / "status" / "ai_live.json", {}).get("units") or {}).items() if isinstance(v, dict) and v.get("gate")},
+        "relay": {k: rh.get(k) for k in ("updated", "ok", "calls", "waits", "denied", "over_2s", "clogged", "actions", "excluded_nodes")} if rh else None,
         "ai_exec": {"sent": (ex.get("sent") or [])[-10:], "skipped": ex.get("skipped") or {}, "updated": ex.get("updated")},
         "ai_deployed": load(R / "live" / "ai_deployed.json", {}),
         # 12-20 オーナー「ーになってるところ、記載できるなら全てして」：AI の単位の行に paper の成績（runner の scoreboard）を出す
         "ai_paper": ai_paper(load(R / "live" / "ai_deployed.json", {})),
         # 12-20：送った取引の履歴（live/ai_live.py が wiki に足していく。利益は送る直前の試算）
-        "ai_sent": (load(R / "wiki" / "status" / "ai_live_sent.json", {}).get("sent") or [])[-20:],
+        "ai_sent": sent_all[-20:],
         "health": health,
-        "pnl_events": (load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [])[-20:],
+        "pnl_events": shown_events(load(R / "wiki" / "status" / "pnl.json", {}).get("events") or [], trading["avg_gas_usd"])[-20:],
         "balances": bal,
         "holdings": hold,
         "diag": dg,

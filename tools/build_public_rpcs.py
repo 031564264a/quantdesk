@@ -43,12 +43,16 @@ def main():
               and c.get("chainId") and c.get("rpc")]
     chains.sort(key=lambda c: -(c.get("tvl") or 0))
     chains = chains[:MAX_CHAINS]
+    try:   # 12-22：点検（tools/relay_doctor.py）が外した公開ノードは、期限まで入れない（代わりに次に速いノードが入る）
+        bad = {u for u, t in json.loads((ROOT / "config/rpc_bad.json").read_text()).items() if t > time.time()}
+    except (OSError, ValueError):
+        bad = set()
     jobs = []
     for c in chains:
         for r in c["rpc"]:
             url = r["url"] if isinstance(r, dict) else r
             track = r.get("tracking") if isinstance(r, dict) else None
-            if url.startswith("https://") and "${" not in url and "{" not in url and track in (None, "none", "limited"):
+            if url not in bad and url.startswith("https://") and "${" not in url and "{" not in url and track in (None, "none", "limited"):
                 jobs.append((c["chainId"], url))
     with ThreadPoolExecutor(32) as ex:
         ms = list(ex.map(lambda j: probe(j[1], j[0]), jobs))

@@ -27,6 +27,9 @@ memory: user
 3b. 設計を書き換える（仕組みの改善）：例として wiki の検索（作り手に渡すページの選び方。tools/wiki_digest.py・agents/context.md）を、評価の問いの組（wiki/_eval.yaml、無ければ作る：問い→見つかるべきページ）での前後比較（0 件ヒット率・過多ヒット率・正解の順位）でだけ変える。
    新しい情報源（DefiLlama の別 API、explorer、X の投稿、ガバナンスのフォーラムなど）を、「何が増えるか・費用・測り方」をつけて提案する（お金が要るものは研究役の notes/proposals へ回す）。
    DefiLlama 調査（status/llama_survey/index.json）の進みと、候補→notes/protocols→単位→本番の歩留まりも毎日の数字に入れる。
+3c. （12-22 オーナー「RPC が頻繁に詰まってるので定期的に対策するようにして」）wiki の status/relay_health.json を毎回読む。サーバーが 15 分ごとに点検し、失敗する公開ノードの除外と作り直しまでは自動でする（tools/relay_doctor.py）。
+   clogged の in_a_row が 4 以上（1 時間続く）の所があれば、その回のうちに原因を 1 つに絞って直す：呼び出しの多い bot（relay_stats の callers）の無駄を減らす、提供元を足す（config/agentdesk.yaml。鍵・支払いが要るものはオーナーへの提案）。
+   lane が live の所を最優先にする。直したら history の前後の waits/calls・over_2s を notes に書く。
 4. 日報 notes/meta/<日付-時刻>.md と notes/meta/latest.md（毎回同じ項目：損益・量・歩留まり・直したこと・次の一手）。
 
 ## 共通の決まり（全員）

@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""RPC 中継の定期の点検と対策（qd-sync が 15 分ごとに実行）。12-22 オーナー「RPC が頻繁に詰まってるので定期的に対策するようにして」。
+
+秒単位の対策（断られたら速さを半分・外す時間を倍々・失敗の多い提供元は後回し）は中継（quantdesk/agentdesk/rpc_relay.py）が自分でする。
+ここでは前回からの増分で、(1) どのレーン・チェーンが詰まったかを記録し、(2) 失敗し続ける公開ノードを 24 時間外す一覧
+（config/rpc_bad.json）に載せ、(3) 要るときだけ公開ノードの作り直しを頼む（config/rpc_rebuild。qd-sync が読んで作り直し、中継を再起動）。
+作り直しは 6 時間に 1 回まで。鍵付きの提供元・本番の設定（limits.yaml）には触らない。
+
+使い方: relay_doctor.py [リポジトリ]　出力: wiki/status/relay_health.json（今回・問題・対策・直近 2 日の履歴）
+"""
+import json
+import sys
+import time
+from pathlib import Path
+
+MIN_CALLS = 100          # これより少ない呼び出しでは詰まりと言わない
+WAIT_RATE = 0.20         # 呼び出しに対する「待ち」の割合
+DENIED = 10              # 断り（どこにも送れなかった）の回数
+NODE_MIN, NODE_FAIL, NODE_STRIKES = 20, 0.30, 3   # 公開ノード：20 回以上で失敗 3 割以上が 3 回続けば外す
+CLOG_STREAK = 3
+BAD_SEC, REBUILD_SEC = 86400, 6 * 3600
+HISTORY = 192
+FAIL_KINDS = ("timeout", "server_error", "rate_limited", "bad_response")
+
+
+def load(p, default):
+    try:
+        return json.loads(Path(p).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return default
+
+
+def snapshot(st):
+    calls = {}
+    for k, v in (st.get("callers") or {}).items():
+        lc = ":".join(k.rsplit(":", 2)[1:])
+        calls[lc] = calls.get(lc, 0) + v
+    return {"calls": calls, "waits": st.get("rps_wait_by") or {}, "denied": st.get("denied_by") or {},
+            "slow": {k: v.get("over_2s", 0) for k, v in (st.get("handler_ms") or {}).items()},
+            "n": {k: v.get("n", 0) for k, v in (st.get("handler_ms") or {}).items()},
+            "nodes": {p["name"]: [p.get("calls") or 0, sum((p.get("errors") or {}).get(k, 0) for k in FAIL_KINDS)]
+                      for p in st.get("providers") or []}}
+
+
+def diff(cur, prev):
+    """前回からの増分。中継が再起動して数字が戻っていれば、今の値をそのまま使う。"""
+    if not prev or sum(cur["n"].values()) < sum((prev.get("n") or {}).values()):
+        prev = {}
+    out = {k: {x: v - (prev.get(k) or {}).get(x, 0) for x, v in cur[k].items()} for k in ("calls", "waits", "denied", "slow", "n")}
+    out["nodes"] = {x: [v[i] - (prev.get("nodes") or {}).get(x, [0, 0])[i] for i in (0, 1)] for x, v in cur["nodes"].items()}
+    return out
+
+
+def examine(st, public, state, now):
+    """(報告, 次回の状態, 外す一覧, 作り直すか)"""
+    cur = snapshot(st)
+    d = diff(cur, state.get("snap"))
+    clogged, streaks = [], {}
+    for lc, n in d["calls"].items():
+        w, x = d["waits"].get(lc, 0), d["denied"].get(lc, 0)
+        if (n >= MIN_CALLS and w / n > WAIT_RATE) or x >= DENIED:
+            streaks[lc] = (state.get("clog") or {}).get(lc, 0) + 1
+            clogged.append({"lane": lc.split(":")[0], "chain": lc.split(":")[1], "calls": n, "waits": w, "denied": x,
+                            "wait_rate": round(w / n, 3) if n else None, "in_a_row": streaks[lc]})
+    clogged.sort(key=lambda c: (c["lane"] != "live", -c["waits"]))
+    url = {f"pub_{c['name']}_{i}": e["url"] for c in public for i, e in enumerate(c.get("endpoints") or [])}
+    bad = {u: t for u, t in (state.get("bad") or {}).items() if t > now}
+    strikes, new_bad = {}, []
+    for name, (n, f) in d["nodes"].items():
+        if name not in url or n < 1:
+            if name in url and (state.get("strikes") or {}).get(name):
+                strikes[name] = state["strikes"][name]     # 使われなかった回は数えも忘れもしない
+            continue
+        if n >= NODE_MIN and f / n >= NODE_FAIL or n < NODE_MIN and f == n and f >= 3:
+            strikes[name] = (state.get("strikes") or {}).get(name, 0) + 1
+            if strikes[name] >= NODE_STRIKES and url[name] not in bad:
+                bad[url[name]] = now + BAD_SEC
+                new_bad.append(name)
+    long_clog = [c for c in clogged if c["in_a_row"] >= CLOG_STREAK]
+    pending = bool(new_bad or long_clog or state.get("want"))
+    rebuild = pending and now - state.get("rebuilt", 0) >= REBUILD_SEC
+    n_all = sum(d["n"].values())
+    row = {"t": round(now), "calls": n_all, "waits": sum(d["waits"].values()), "denied": sum(d["denied"].values()),
+           "over_2s": sum(d["slow"].values()), "clogged": [f"{c['lane']}:{c['chain']}" for c in clogged]}
+    actions = [f"公開ノード {n} を 24 時間外す（失敗が続いた）" for n in new_bad]
+    if rebuild:
+        actions.append("公開ノードの一覧を作り直して中継を再起動")
+    hist = ((state.get("history") or []) + [row])[-HISTORY:]
+    rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "ok": not clogged, **row,
+           "clogged": clogged[:12], "actions": actions, "excluded_nodes": len(bad),
+           "slowed": sorted((p["name"] for p in st.get("providers") or [] if p.get("rps_now", 0) < p.get("rps", 0)))[:40],
+           "history": hist}
+    new = {"snap": cur, "clog": streaks, "strikes": {} if rebuild else strikes, "bad": bad, "history": hist,
+           "want": pending and not rebuild, "rebuilt": now if rebuild else state.get("rebuilt", 0)}
+    return rep, new, bad, rebuild
+
+
+def main():
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else "/home/ubuntu/quantdesk")
+    st = load(root / "wiki/status/relay_stats.json", {})
+    if not st.get("providers"):
+        print("relay_stats.json が読めない（中継の再起動中など）。今回は何もしない")
+        return
+    sp = root / "config/rpc_doctor_state.json"
+    rep, state, bad, rebuild = examine(st, load(root / "config/public_rpcs.json", []), load(sp, {}), time.time())
+    (root / "config/rpc_bad.json").write_text(json.dumps(bad, indent=1), encoding="utf-8")
+    sp.write_text(json.dumps(state), encoding="utf-8")
+    (root / "wiki/status/relay_health.json").write_text(json.dumps(rep, ensure_ascii=False, indent=1), encoding="utf-8")
+    if rebuild:
+        (root / "config/rpc_rebuild").touch()
+    print(rep["updated"], "clogged", len(rep["clogged"]), "actions", rep["actions"])
+
+
+if __name__ == "__main__":
+    main()

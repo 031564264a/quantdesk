@@ -49,6 +49,17 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"header not found|payload too large|state_window", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
 METHOD_BLOCK_SEC = 3600
+# 12-22（オーナー「RPC が頻繁に詰まっているので定期的に対策するように」）：詰まりへの自動の対策。
+# 前：429 のたびに 60 秒外し、戻ると同じ速さで送ってまた 429（bsc の公開ノード 9 本が 57 分で 52〜57 回ずつ＝毎分）。
+# 枠の切れた alchemy は 77 回中 77 回断られても毎分送り続けていた。時間切れの多い提供元（pub_ethereum_7 227 回・1 回最大 8 秒）も優先順位が同じだった。
+# 今：429 なら速さを半分にして短く外し、続けば外す時間を倍々に伸ばす。1 分無事なら速さを少しずつ戻す。失敗の多い提供元は後回しにする。
+BACKOFF_FIRST = {"rate_limited": 10, "timeout": 20, "server_error": 30}
+BACKOFF_MAX = {"rate_limited": 3600, "timeout": 900, "server_error": 900}
+RATE_MIN = 1.0
+RATE_UP_SEC = 60.0
+FAIL_ALPHA = 0.05        # 失敗の割合（指数平均）の重み
+FAIL_HALF_SEC = 600.0    # 使われない間は 10 分で半分に忘れる（後回しのまま戻れなくなるのを防ぐ）
+FAIL_DEMOTE = 0.12       # これを超えたら、ほかの提供元より後に使う
 # 12-16 06:30 Opus：eth_getLogs の範囲の上限のエラー（提供元ごとに 25〜10,000 ブロック）。
 # 以前は呼び出し元へそのまま返し、各 bot が自分で分けていた（P55：cx_eth の「25 blocks」、cx_ink の「500」、fast_aave_small の Arbitrum）。
 # 中継が上限を覚え、要求をその幅に分けて読み、結果をつないで返す。
@@ -136,10 +147,44 @@ class Provider:
     def remaining_frac(self) -> float:
         return max(0.0, 1 - self.used_month / self.monthly)
 
+    # 12-22：自動の対策の状態
+    rate_now: float = 0.0        # 今の毎秒の上限（0＝rps のまま）
+    rate_at: float = 0.0         # 速さを最後に変えた時刻
+    streak: int = 0              # 続けて失敗した回数（成功で 0）
+    fail: float = 0.0            # 失敗の割合（指数平均）
+    fail_at: float = 0.0
+
+    def eff_rps(self) -> float:
+        return self.rate_now or self.rps
+
+    def fail_score(self, now: float) -> float:
+        return self.fail * 0.5 ** (max(0.0, now - self.fail_at) / FAIL_HALF_SEC)
+
+    def note_result(self, now: float, failed: bool):
+        self.fail = self.fail_score(now) * (1 - FAIL_ALPHA) + (FAIL_ALPHA if failed else 0.0)
+        self.fail_at = now
+        if failed:
+            return
+        self.streak = 0
+        if self.rate_now and now - self.rate_at >= RATE_UP_SEC:
+            self.rate_now = min(self.rps, self.rate_now + max(0.5, self.rps * 0.1))
+            self.rate_at = now
+            if self.rate_now >= self.rps:
+                self.rate_now = 0.0
+
+    def back_off(self, now: float, kind: str) -> float:
+        """外す秒数を返す。同時に飛んでいた要求がまとめて断られても 1 回と数える。"""
+        if now >= self.cooldown_until:
+            self.streak += 1
+            if kind == "rate_limited":
+                self.rate_now = max(min(RATE_MIN, self.rps), self.eff_rps() / 2)
+                self.rate_at = now
+        return min(BACKOFF_MAX[kind], BACKOFF_FIRST[kind] * 2 ** min(20, max(0, self.streak - 1)))
+
     def rps_ok(self, now: float, lane: str = "live") -> bool:
         while self.window and now - self.window[0] > 1.0:
             self.window.popleft()
-        return len(self.window) < self.rps - self.live_rps_headroom(lane)
+        return len(self.window) < self.eff_rps() - self.live_rps_headroom(lane)
 
     def live_rps_headroom(self, lane: str) -> int:
         """12-20 meta（研究 notes/proposals/2026-12-20-live-base-rps-share.md の 1）：live を持つ大きな提供元（rps 15 以上、今は
@@ -147,7 +192,7 @@ class Provider:
         前：live:base の pick_miss／usage 47%（14,387／30,429）、liq_flash_l2 base の watch_mc_ms p50 1,506 ms・head_gap p50 12。"""
         if lane == "live" or "live" not in self.lanes or self.rps < LIVE_RPS_MIN:
             return 0
-        return int(self.rps * LIVE_RPS_SHARE)
+        return int(self.eff_rps() * LIVE_RPS_SHARE)
 
 
 class Router:
@@ -155,6 +200,7 @@ class Router:
                  research_reserve_block: float = 0.5, cache_ttl: float = 2.0, clock=time.monotonic,
                  sleep=time.sleep, max_waits: int = 50):
         self.providers = providers
+        self._by_chain, self._by_chain_n = {}, -1
         self.reserve = reserve_for_live
         self.research_block = research_reserve_block
         self.cache_ttl = cache_ttl
@@ -182,6 +228,16 @@ class Router:
         self.pending_fallback = defaultdict(int)   # 12-20：pending を Flashblocks の提供元で読めず、ふつうの提供元に戻した回数
         self.callers = defaultdict(int)   # (呼び出し元, レーン, チェーン) -> 回数。bot は X-QD-Caller ヘッダで名乗る
 
+    def on_chain(self, chain) -> list:
+        """そのチェーンを持つ提供元だけ。12-22：前は 1 回の選択で全 581 個を何度も見ていた（1 回 0.049 → 0.018 ms）。"""
+        if self._by_chain_n != len(self.providers):
+            idx = defaultdict(list)
+            for p in self.providers:
+                for c in p.chains:
+                    idx[c].append(p)
+            self._by_chain, self._by_chain_n = dict(idx), len(self.providers)
+        return self._by_chain.get(chain, [])
+
     def _cache_key(self, chain, method, params):
         if method in IMMUTABLE:
             return (chain, method, json.dumps(params, sort_keys=True)), None
@@ -193,8 +249,8 @@ class Router:
              span: int | None = None) -> Provider | None:
         now = self.clock()
         cands = []
-        for p in self.providers:
-            if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until or not p.rps_ok(now, lane):
+        for p in self.on_chain(chain):
+            if lane not in p.lanes or now < p.cooldown_until or not p.rps_ok(now, lane):
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
@@ -210,18 +266,19 @@ class Router:
             if lane == "research" and rem < self.research_block:
                 continue                      # 枠が減ったら research から断る
             keyed = 0 if (lane == "live" and p.name.startswith("pub_")) else 1   # live はキー付きの提供元を先に
-            cands.append((keyed, rem, -LANE_RANK[lane], p))
+            sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
+            cands.append((sound, keyed, rem, p))
         if not cands:
             self.pick_miss_by[f"{lane}:{chain}"] += 1
             return None
-        cands.sort(key=lambda c: (c[0], c[1], c[2]), reverse=True)
+        cands.sort(key=lambda c: c[:3], reverse=True)
         return cands[0][-1]
 
     def _only_rps_blocked(self, lane, chain, method=None, skip=()) -> bool:
         """枠・クールダウンは問題なく、1秒あたりの上限だけで断られているか。"""
         now = self.clock()
-        for p in self.providers:
-            if chain not in p.chains or lane not in p.lanes or now < p.cooldown_until:
+        for p in self.on_chain(chain):
+            if lane not in p.lanes or now < p.cooldown_until:
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
@@ -235,7 +292,11 @@ class Router:
 
     def report_error(self, p: Provider, kind: str, err=None, method=None):
         p.errors[kind] += 1
-        p.cooldown_until = self.clock() + COOLDOWN.get(kind, 30)
+        with self.lock:
+            now = self.clock()
+            p.note_result(now, True)
+            sec = p.back_off(now, kind) if kind in BACKOFF_FIRST else COOLDOWN.get(kind, 30)
+            p.cooldown_until = max(p.cooldown_until, now + sec)
         if err is not None:
             note_last_err(p, kind, err, method, self.clock())
 
@@ -291,12 +352,12 @@ class Router:
         # そこが空いていなければ、ふつうの提供元に戻る（pending_fallback で数える）
         pend_skip = set()
         if "pending" in params:
-            pend = [q for q in self.providers if q.pending and chain in q.chains and lane in q.lanes]
+            pend = [q for q in self.on_chain(chain) if q.pending and lane in q.lanes]
             if pend:
-                pend_skip = {q.name for q in self.providers if chain in q.chains and not q.pending}
+                pend_skip = {q.name for q in self.on_chain(chain) if not q.pending}
                 tried |= pend_skip
         else:   # pending の窓口の枠は pending の呼び出しに残す
-            tried |= {q.name for q in self.providers if q.pending and chain in q.chains}
+            tried |= {q.name for q in self.on_chain(chain) if q.pending}
         waits = 0
         last_plan_err = None
         need, span = self._block_need(method, params)
@@ -312,11 +373,11 @@ class Router:
                 # 12-16 06:40：本番での挙動が確かめきれていないので、QD_RELAY_LOG_SPLIT=0 で分割を止められる（中継の再起動で効く）
                 if p is None and method == "eth_getLogs" and span and _depth < 2 and os.environ.get("QD_RELAY_LOG_SPLIT", "1") != "0":
                     # 幅のせいで誰にも送れない：知っている一番広い上限で分ける
-                    lims = [q.log_range.get(chain) for q in self.providers if chain in q.chains and q.log_range.get(chain)]
+                    lims = [q.log_range.get(chain) for q in self.on_chain(chain) if q.log_range.get(chain)]
                     if lims and max(lims) < span:
                         p = ("split", max(lims))
-                if p is None and need is not None and _depth < 2 and any(chain in q.chains and q.heads.get(chain) is not None
-                                                                          and q.heads[chain] < need for q in self.providers):
+                if p is None and need is not None and _depth < 2 and any(q.heads.get(chain) is not None
+                                                                          and q.heads[chain] < need for q in self.on_chain(chain)):
                     p = self.pick(lane, chain, method, tried, None, span)   # 全員遅れていれば、最新に近い提供元で試す
                 if p is None and waits < self.max_waits and self._only_rps_blocked(lane, chain, method, tried):
                     p = "wait"
@@ -371,6 +432,7 @@ class Router:
             if err and (err.get("code") in REQUEST_SHAPE_CODES or REQUEST_SHAPE_ERR.search(str(err.get("message", "")))):
                 with self.lock:
                     p.errors["request_shape"] += 1
+                    note_last_err(p, "request_shape", err, method, self.clock())   # 12-22：bsc_public の 11% がこれ。文面を残す
                 last_plan_err = res
                 continue
             if err and is_plan_error(err):
@@ -390,6 +452,8 @@ class Router:
             if not isinstance(res, dict) or ("result" not in res and not err):
                 self.report_error(p, "bad_response")
                 continue
+            with self.lock:
+                p.note_result(self.clock(), False)
             if method == "eth_getLogs" and isinstance(res.get("result"), list):
                 # 12-16 07:20 Opus（fb_liq_moonwell_base・P54）：オーナーの確認で、Moonwell Base の 2 市場の 1,500 ブロックが
                 # 「全イベント」でも 0 件だった。ログを出さない・遅れた公開ノードが、エラーではなく空の [] を返している。
@@ -438,7 +502,10 @@ class Router:
         return {
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
-                           "log_range": dict(p.log_range), "heads": dict(p.heads), "last_err": dict(p.last_err)}
+                           "log_range": dict(p.log_range), "heads": dict(p.heads), "last_err": dict(p.last_err),
+                           "chains": list(p.chains), "rps": p.rps, "rps_now": round(p.eff_rps(), 2), "streak": p.streak,
+                           "cooldown_sec": round(max(0.0, p.cooldown_until - self.clock()), 1),
+                           "fail": round(p.fail_score(self.clock()), 3)}
                           for p in self.providers],
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
             "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "denied_by_method": dict(self.denied_by_method), "denied_last": dict(self.denied_last), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "cache_entries": len(self.cache),

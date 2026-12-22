@@ -172,6 +172,9 @@ mkdir -p /var/lib/qd-codex/work && chown -R qdbot:qdbot /var/lib/qd-codex && chm
 chmod -R g+rwX $R/bots $R/runner 2>/dev/null; chmod g+rx /home/ubuntu
 # 中継の統計（提供元ごとの回数・失敗・平均の遅さ、呼び出し元ごとの回数）
 curl -s -m 10 http://127.0.0.1:8545/ > $R/wiki/status/relay_stats.json 2>/dev/null || true
+# 12-22 オーナー「RPC が頻繁に詰まってるので定期的に対策するように」：15 分ごとの点検。結果は wiki status/relay_health.json
+chown ubuntu:ubuntu $R/wiki/status/relay_stats.json 2>/dev/null
+timeout 60 $U /home/ubuntu/qd/bin/python $R/tools/relay_doctor.py $R > $R/wiki/status/relay_doctor.txt 2>&1 || true
 {
   echo "更新: $(JST)"
   for s in $(systemctl list-units 'qd-*' --no-legend --plain | awk '{print $1}'); do echo "$s $(systemctl is-active $s)"; done
@@ -312,8 +315,9 @@ for f in deploy/qd-runner.service deploy/qd-runner-ds.service deploy/qd-ds-build
 done
 # 公開ノードの一覧（chainlist）を1日1回、またはツールが変わったときに作り直す
 PUB=$R/config/public_rpcs.json
-if [ ! -f $PUB ] || [ $R/tools/build_public_rpcs.py -nt $PUB ] || [ -n "$(find $PUB -mmin +1440 2>/dev/null)" ]; then
+if [ ! -f $PUB ] || [ -f $R/config/rpc_rebuild ] || [ $R/tools/build_public_rpcs.py -nt $PUB ] || [ -n "$(find $PUB -mmin +1440 2>/dev/null)" ]; then
   $U /home/ubuntu/qd/bin/python $R/tools/build_public_rpcs.py 150 > $R/wiki/status/public_rpcs_build.txt 2>&1 && cp $PUB $R/wiki/status/public_rpcs.json
+  rm -f $R/config/rpc_rebuild
   chown ubuntu:ubuntu $R/wiki/status/public_rpcs_build.txt $R/wiki/status/public_rpcs.json 2>/dev/null
   CHANGED="$CHANGED
 config/agentdesk.yaml"
