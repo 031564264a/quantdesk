@@ -29,6 +29,7 @@ PREP_SEC, PLAN_SEC, FEED_SEC = 20, 180, 3600
 GAS_SIM = 3_000_000
 TOP_JOBS = 3
 QUOTE_CHUNK = 4
+MULTI_MAX = 3               # 1 回の更新で割れた人に続けて送る数（12-23、notes/fb/2026-12-23-0355-follow-multi.md。前は 1 人だけ）
 # 12-23（notes/fb/2026-12-23-0345-follow-weth-route.md）：WETH を挟む道も見積もる。勝者の 24 件のうち大口 3 件で、いちばん良い道の見積もりが
 # 合計 187 → 396 ドルになった。読む回数を増やしすぎないよう、良かった手数料の組だけ
 WETH_FEES = ("500/500", "500/3000")
@@ -283,11 +284,19 @@ class Follow(threading.Thread):
             got += [r for j in more if (r := j.result())]
         ev = {"event": "follow", "chain": self.n, "t": t_seen, "oracle_tx": tx["hash"], "gas_gwei": price / 1e9, "hit": hit[:5],
               "hf_ms": round((t_hf - t_seen) * 1000), "ready_ms": round((time.time() - t_seen) * 1000), "ok": len(got)}
-        best = max(got, key=lambda r: r["profit_usd"], default=None)
-        if best is None:
+        top = {}
+        for x in sorted(got, key=lambda r: -r["profit_usd"]):
+            top.setdefault(x["user"], x)
+        if not top:
             self._later(ev, None)
             return ev
-        return self.decide(tx, price, best, ev, nonce)
+        best, *others = list(top.values())[:MULTI_MAX]
+        base = dict(ev)
+        out = self.decide(tx, price, best, ev, nonce)
+        if out is not None and not out.get("skip"):      # 1 人目を出せたときだけ、残りの人もそのすぐ後ろの番号で出す
+            for x in others:
+                self.decide(tx, price, x, {**base, "follows": best["user"]}, more=True)
+        return out
 
     def native_usd(self):
         """POL の値段。prep が 20 秒ごとに読んだものを使う（更新が見えてから読むと遅れる）。"""
@@ -295,7 +304,7 @@ class Follow(threading.Thread):
             self.native = self.ch.native_usd()
         return self.native
 
-    def decide(self, tx, price, best, ev, nonce=None):
+    def decide(self, tx, price, best, ev, nonce=None, more=False):
         a, ch = self.api, self.ch
         native = self.native_usd()
         gas = min(int(best["gas_used"] * 1.3), a.GAS_LIMIT_MAX)
@@ -321,10 +330,19 @@ class Follow(threading.Thread):
         if time.time() - last < 10:          # 同じ借り手に続けて出さない
             return None
         self.done[best["user"]] = time.time()
-        self._later(ev, self.guarded_send(best, gas, cost, price, nonce, ev) if SEND and a.MODE == "send" else None)
+        sent = None
+        if SEND and a.MODE == "send":
+            try:
+                sent = self.guarded_send(best, gas, cost, price, nonce, ev, more)
+            except Exception as e:  # noqa: BLE001
+                if not more:
+                    raise
+                self._err(e)      # 2 人目からの失敗は、もう出した 1 人目の後始末を止めない
+                return None
+        self._later(ev, sent)
         return ev
 
-    def guarded_send(self, best, gas, cost, price, nonce, ev):
+    def guarded_send(self, best, gas, cost, price, nonce, ev, more=False):
         """結果が出るまで、最悪の額を 1 日の上限から押さえておく（返すのは _check_safe）。"""
         led = self.ch.ledger
         if not led.hold(cost, self.ch.limits.get("n_daily_loss_usd", 0)):
@@ -332,7 +350,7 @@ class Follow(threading.Thread):
             ev["skip"] = "daily_loss_limit"
             return None
         try:
-            return self.send(best, gas, cost, price, nonce)
+            return self.send_more(best, gas, cost, price) if more else self.send(best, gas, cost, price, nonce)
         except Exception as e:  # noqa: BLE001
             if not isinstance(e, RuntimeError):      # 返事が来ない：届いたかもしれないので最悪の額を損として数える
                 led.add(loss_usd=cost)
@@ -346,6 +364,24 @@ class Follow(threading.Thread):
         data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
         with self.box.lock:       # 更新が続けて来ると別のスレッドが同時に送る。同じ番号を使わない
             return self._send2(data, gas, cost, price, nonce)
+
+    def send_more(self, best, gas, cost, price):
+        """2 人目から：先に出した清算のすぐ次の番号で 1 本だけ。値段は同じ（1 wei だけ高い）なので、1 人目のすぐ後ろに入る。"""
+        a, ch = self.api, self.ch
+        need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
+        data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
+        with self.box.lock:
+            if time.time() - self.box.at > 5:      # 1 人目から離れすぎた（番号が分からない）
+                raise RuntimeError("first tx is too old")
+            nonce = self.box.last + 1
+            raw = a.sign_tx({"chainId": ch.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": price + 1, "maxFeePerGas": price + 1,
+                             "gas": gas, "to": ch.contract, "value": 0, "data": "0x" + data.hex()}, ch.signer)
+            h = a.rpc(self.n, "eth_sendRawTransaction", [raw])
+            self.box.last, self.box.at = nonce, time.time()
+        self.s["sent"] += 1
+        self.s["sent_more"] = self.s.get("sent_more", 0) + 1
+        ch.s["sent"] = ch.s.get("sent", 0) + 1
+        return h, time.time(), cost
 
     def _send2(self, data, gas, cost, price, early=None):
         a, ch = self.api, self.ch
@@ -433,7 +469,7 @@ class Follow(threading.Thread):
             self.ch.ledger.add(loss_usd=cost)
             ev["result"] = "no_receipt"
             return
-        fee = (int(r["gasUsed"], 16) + 21000) * int(r["effectiveGasPrice"], 16) / 1e18 * self.native
+        fee = (int(r["gasUsed"], 16) + (0 if ev.get("follows") else 21000)) * int(r["effectiveGasPrice"], 16) / 1e18 * self.native
         ok = r["status"] == "0x1"
         ev.update({"result": "landed" if ok else "reverted", "fee_usd": fee, "index": int(r["transactionIndex"], 16)})
         self.s["landed" if ok else "reverted"] += 1

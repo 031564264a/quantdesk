@@ -315,3 +315,81 @@ def test_plan_uses_the_weth_route_when_the_direct_pool_is_thin(fx, monkeypatch):
     fx.ch.positions = lambda u: ([(bot.WETH_MID["polygon"], 10 ** 18, 18, 1460 * 10 ** 8, 1460.0)], [(WPOL, 40_000 * 10 ** 18, 18, 5_400_000, 2_160.0)])
     fx.make_plan(USER)
     assert asked and not [n for n in asked if "weth" in n]
+
+
+def _three(fx, monkeypatch, profits, send=None):
+    """1 回の更新で 3 人（以上）が割れる。profits：借り手の順の利益（USDC）。None は清算の試算が取り消し。"""
+    users = ["0x%040x" % (0xA0 + i) for i in range(len(profits))]
+    plan = fx.plans[USER][1][0]
+    fx.near = [(1.0005, u) for u in users]
+    fx.plans = {u: (time.time(), [{**plan, "est_usd": float(p or 1)}]) for u, p in zip(users, profits)}
+    by, out, laters = dict(zip(users, profits)), [], []
+
+    def rpc(chain, method, params, timeout=8, bulk=False):
+        if method == "eth_getTransactionCount":
+            return "0x7"
+        if method == "eth_sendRawTransaction":
+            out.append(params[0])
+            return send(params[0]) if send else "0xh%d" % params[0]["nonce"]
+        calls = params[0]["blockStateCalls"][0]["calls"]
+        ok = {"status": "0x1", "gasUsed": hex(900_000), "returnData": "0x"}
+        rows = [(True, encode(["uint256"] * 6, [0, 0, 0, 0, 0, int(.999e18)]))] * len(users)
+        res = [ok]
+        for c in calls[1:]:
+            if c["to"] == bot.MULTICALL3:
+                res.append({**ok, "returnData": "0x" + encode(["(bool,bytes)[]"], [rows]).hex()})
+            else:
+                u = next(u for u in users if u[2:] in c["data"])
+                res.append({**ok, "returnData": hex(int(by[u] * 10 ** 6))} if by[u] is not None else {**ok, "status": "0x0"})
+        return [{"calls": res}]
+    monkeypatch.setattr(bot, "rpc", rpc)
+    monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: tx)
+    monkeypatch.setattr(bot, "MODE", "send")
+    fx._later = lambda ev, sent: laters.append((ev, sent))
+    return users, out, laters
+
+
+def test_one_update_sends_up_to_three_borrowers_behind_one_self_tx(fx, monkeypatch):
+    """12-23：前は 1 回の更新で 1 人だけ。後は利益の大きい順に 3 人まで、番号を続けて出す。"""
+    users, out, laters = _three(fx, monkeypatch, [27, 58, None, 31, 5])
+    go(fx)
+    assert [t["nonce"] for t in out] == [7, 8, 9, 10] and out[0]["to"] == bot.OWNER and {t["to"] for t in out[1:]} == {fx.ch.contract}
+    assert [t["maxFeePerGas"] for t in out] == [P, P + 1, P + 1, P + 1] and all(t["maxFeePerGas"] == t["maxPriorityFeePerGas"] and t["value"] == 0 for t in out)
+    assert [ev["user"] for ev, _ in laters] == [users[1], users[3], users[0]]
+    assert "follows" not in laters[0][0] and laters[1][0]["follows"] == users[1] and fx.s["sent"] == 3 and fx.s["sent_more"] == 2
+    for t, p in zip(out[1:], (58, 31, 27)):                      # 最低利益（試算の 8 割）は 1 本ずつに入る
+        assert int(t["data"][2 + 8 + 64 * 5:2 + 8 + 64 * 6], 16) == p * 10 ** 6 * 8 // 10
+
+
+def test_followers_pass_the_same_guards(fx, monkeypatch):
+    users, out, laters = _three(fx, monkeypatch, [58, 0.001, 31])        # 2 人目は赤字、3 人目は黒字
+    go(fx)
+    assert [ev["user"] for ev, s in laters if s] == [users[0], users[2]] and len(out) == 3
+    fx.done, out[:], laters[:] = {}, [], []
+    bot.KILL.write_text("")
+    assert go(fx)["skip"] == "kill_switch" and not out and len(laters) == 1       # 1 人目を出せなければ、残りも出さない
+
+
+def test_waiting_followers_never_pass_the_daily_cap(fx, monkeypatch, tmp_path):
+    fx.ch.ledger = bot.Ledger(tmp_path / "l.json")
+    users, out, laters = _three(fx, monkeypatch, [58, 31, 27])
+    go(fx)
+    one = fx.ch.ledger.held / 3
+    assert len(out) == 4 and one > 0
+    fx.done, out[:], laters[:] = {}, [], []
+    fx.ch.ledger.held, fx.ch.limits["n_daily_loss_usd"] = 0.0, one * 2.5
+    go(fx)
+    assert len(out) == 3 and fx.ch.ledger.held <= one * 2.5 and laters[-1][0]["skip"] == "daily_loss_limit"
+
+
+def test_a_refused_follower_keeps_the_first_and_frees_its_hold(fx, monkeypatch, tmp_path):
+    fx.ch.ledger = bot.Ledger(tmp_path / "l.json")
+
+    def send(t):
+        if t["nonce"] == 9:
+            raise RuntimeError("insufficient funds")
+        return "0xh%d" % t["nonce"]
+    users, out, laters = _three(fx, monkeypatch, [58, 31], send)
+    go(fx)
+    assert [ev["user"] for ev, s in laters] == [users[0]] and laters[0][1][0] == "0xh8"
+    assert fx.ch.ledger.held == pytest.approx(laters[0][1][2]) and fx.s["errors"] == 1 and fx.box.last == 8
