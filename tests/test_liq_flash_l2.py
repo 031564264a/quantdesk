@@ -488,3 +488,25 @@ def test_big_debt_prefers_cashable_debt_and_skips_tiny_collateral(monkeypatch):
     assert best["debt"] == USDT_P and {a[1] for a in asked} == {USDT_P} and {a[0] for a in asked} == {WBTC_P} and best["size"] == "full"
     c, asked = _big_chain(b, monkeypatch, (debts, [(WBTC_P, 10 ** 5, 8, 43_000 * 10 ** 8, 43.0)]), lambda *a: 1)
     assert c.simulate("0x" + "bb" * 20) is None and asked == [] and c.s["skip_no_coll"] == 1
+
+
+def test_backfill_goes_past_30_days_and_reports_what_it_saw(monkeypatch, tmp_path):
+    """12-23：30 日で止まっていた一覧の続きから、さらに古い側へ進む。ログが返った所と、見えている借金の額を成績に出す。"""
+    b = load_bot()
+    monkeypatch.setattr(b, "HERE", tmp_path)
+    c = b.Chain("optimism", {"pool": "0x" + "79" * 20, "block_sec": 2, "log_chunk": 2000, "chain_id": 10, "router": "0x" + "68" * 20,
+                             "wnative": "0x" + "42" * 20, "l1_fee_usd": 0}, {}, {}, None, None)
+    head = 160_000_000
+    old = head - 30 * 86400 // 2                 # 前の版が止まっていた所
+    c.fwd, c.back, c._loaded = head, old, True
+    user = "0x" + "ab" * 20
+
+    def logs(chain, addr, topic, lo, hi, depth=0):
+        return [{"topics": [topic, "0x0", "0x" + user[2:].rjust(64, "0"), "0x" + user[2:].rjust(64, "0")]}] if lo == old - 4000 else []
+    monkeypatch.setattr(b, "get_logs", logs)
+    c.collect_borrowers(head)
+    assert c.back == old - 20 * 2000 and c.s["backfill_seen"] == old - 4000 and user in c.users
+    acct = b.encode(["uint256"] * 6, [2000 * 10 ** 8, 1500 * 10 ** 8, 0, 8000, 7500, 103 * 10 ** 16])
+    monkeypatch.setattr(b, "multicall", lambda n, calls, par=False: [(True, acct) for _ in calls])
+    c.full_scan()
+    assert c.s["debt_seen_usd"] == 1500 and c.watch == [user]

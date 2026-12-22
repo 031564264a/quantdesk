@@ -83,7 +83,8 @@ DEBT_MIN, DEBT_MAX = 20.0, 50_000_000.0
 ZOMBIE_LT_BPS = 100
 WATCH_MAX = 200
 CHUNK = 150
-BACKFILL_SEC = 30 * 86400
+# 12-23（notes/fb/2026-12-23-0305-flashl2-backfill.md）：30 日 → 400 日。サブグラフの鍵が無いので、30 日より前に借りたままの人は一覧に居なかった
+BACKFILL_SEC = 400 * 86400
 # 12-14 22:30 Opus（P24）：直近 30 日の Borrow ログだけでは借り手が 132〜320 人（Aave Base の借り手は約 6 万）。
 # bots/liq_paper_aave の graph_backfill と同じやり方（Aave 公式サブグラフ、借入のある利用者）を写す（自己完結）。
 # GRAPH_API_KEY は起動スクリプトが Secrets Manager から環境変数に入れる（無ければ今までどおりログだけ）。
@@ -555,7 +556,10 @@ class Chain(threading.Thread):
 
         def add(lo, hi):
             for topic, idx in kinds:
-                for lg in get_logs(self.n, self.c["pool"], topic, lo, hi):
+                logs = get_logs(self.n, self.c["pool"], topic, lo, hi)
+                if logs and lo < (self.s.get("backfill_seen") or 1 << 60):
+                    self.s["backfill_seen"] = lo      # ログが実際に返った、いちばん古い所。backfill_back だけが進むなら、古いログが空で返っている
+                for lg in logs:
                     tp = lg.get("topics") or []
                     if len(tp) > idx:
                         self.users.add("0x" + tp[idx][-40:].lower())
@@ -646,7 +650,7 @@ class Chain(threading.Thread):
         self.s["graph"] = self.graph_state
 
     def full_scan(self):
-        zombies = 0
+        zombies, seen = 0, 0.0
         users = list(self.users)
         res = multicall(self.n, [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users])
         w = []
@@ -660,9 +664,11 @@ class Chain(threading.Thread):
             if is_zombie(coll, lt):
                 zombies += 1
                 continue
+            seen += debt / 1e8
             if hf / 1e18 <= WATCH_HF and DEBT_MIN <= debt / 1e8 <= DEBT_MAX:
                 w.append((u, hf / 1e18))
         self.s["zombies_skipped"] = zombies
+        self.s["debt_seen_usd"] = round(seen)     # プールの借金の合計と比べて、知らない借り手がどれだけ居るかを見る
         self.watch = [u for u, _ in watch_order(w)[:WATCH_MAX]]
         if MODE == "dryrun":   # 12-17 01:25：本番（send）は live レーンで借り手を集められないので、試し打ちの見張りを渡す
             try:
