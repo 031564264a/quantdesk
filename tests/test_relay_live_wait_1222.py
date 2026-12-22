@@ -79,7 +79,7 @@ def test_paper_twin_polls_slower_only_while_live_runs(monkeypatch, tmp_path):
     assert sec("dryrun", "arbitrum") == 0.2                                # 本番の記録が無い
     f = tmp_path / "stats_send.json"
     f.write_text(json.dumps({"updated": time.time(), "arbitrum": {}, "bsc@x": {}}))
-    assert (sec("dryrun", "arbitrum"), sec("dryrun", "bsc@x"), sec("dryrun", "optimism"), sec("send", "arbitrum")) == (1.0, 1.0, 0.2, 0.2)
+    assert (sec("dryrun", "arbitrum"), sec("dryrun", "bsc@x"), sec("dryrun", "optimism"), sec("send", "arbitrum")) == (15.0, 15.0, 0.2, 0.2)
     f.write_text(json.dumps({"updated": time.time() - 3600, "arbitrum": {}}))
     assert sec("dryrun", "arbitrum") == 0.2                                # 本番が止まれば元の速さ
 
@@ -95,3 +95,43 @@ def test_morpho_twin(monkeypatch, tmp_path):
     assert on("dryrun") is False
     (tmp_path / "stats_send.json").write_text(json.dumps({"updated": time.time()}))
     assert on("dryrun") is True and on("send") is False
+
+
+def test_twin_keeps_the_handoff_but_reads_no_watchers(monkeypatch, tmp_path):
+    b = _load("lfl2_twin", "live/bots/liq_flash_l2/bot.py")
+    monkeypatch.setattr(b, "HERE", tmp_path)
+    monkeypatch.setattr(b, "MODE", "dryrun")
+    monkeypatch.setattr(b, "head_of", lambda n: 7)
+    b.TAG.v = "latest"
+    c = b.Chain.__new__(b.Chain)
+    scans = []
+    c.n, c.c, c.s = "arbitrum", {"block_sec": 0.25}, {"blocks": 0, "errors": 0}
+    c.watch, c.tried, c.wait, c.last_full, c._scan, c.t_gap = ["0x1"], {}, {}, 0, None, []
+    c.scan = lambda head: scans.append(head)
+    c.read_watch = lambda w: (_ for _ in ()).throw(AssertionError("本番と同じ市場では見張りを読まない"))
+    (tmp_path / "stats_send.json").write_text(json.dumps({"updated": time.time(), "arbitrum": {}}))
+    b._TWIN[:] = [0.0, {}]
+    assert c.tick(None) == 7
+    c._scan.join()
+    assert scans == [7] and c.s["twin"] is True and c.watch == ["0x1"]      # 一覧作りは続ける
+    # 本番が止まれば、また見張る
+    (tmp_path / "stats_send.json").write_text(json.dumps({"updated": time.time() - 3600, "arbitrum": {}}))
+    b._TWIN[:] = [0.0, {}]
+    read = []
+    c.read_watch = lambda w: read.append(w) or [(False, b"")]
+    c.tick(7)
+    assert read == [["0x1"]] and c.s["twin"] is False
+
+
+def test_fast_aave_small_leaves_live_markets_to_live():
+    a, b = _load("fas_wait", "bots/fast_aave_small/bot.py"), _load("lfl2_cov", "live/bots/liq_flash_l2/bot.py")
+    live = {**b.CHAINS, **b.load_targets()}
+    for n in a.LIVE_COVERED:                    # 本番が見ているのと同じプールだけを外している
+        assert a.CHAINS[n]["pool"].lower() == live[n]["pool"].lower(), n
+    assert set(a.CHAINS) - a.LIVE_COVERED == {"gnosis", "linea", "sonic", "celo", "mantle", "soneium"}
+
+
+def test_stopped_twins_are_listed():
+    names = [ln.split()[0] for ln in (ROOT / "deploy/stopped.txt").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
+    assert {"qd-bot-liq-morpho-dryrun.service", "qd-bot-fast-morpho-base.service"} <= set(names)
+    assert "qd-bot-liq-flash-dryrun.service" not in names       # 本番に借り手の一覧を渡しているので止めない

@@ -69,6 +69,8 @@ def check(now=None, prev=None, relay=...):
         send, dry = load(bot / "stats_send.json", {}), load(bot / "stats_dryrun.json", {})
         if not send:
             continue
+        if dry.get("updated") and now - float(dry["updated"]) > 3600:
+            dry = {}      # 12-22：止めた試し打ちの古い数字とは比べない
         upd = float(send.get("updated") or 0)
         if upd and now - upd > STALE_SEC:
             probs.append({"bot": bot.name, "kind": "stale", "detail": f"{int((now - upd) / 60)} 分更新なし"})

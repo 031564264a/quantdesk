@@ -301,12 +301,18 @@ class Chain(threading.Thread):
             time.sleep(self.c.get("poll", HEAD_POLL_SEC))
 
 
+# 12-22 オーナー指示「本番と重複している paper を減らす」：本番の liq_flash_l2 が同じプールを見ているので、ここでは動かさない
+LIVE_COVERED = {"base", "arbitrum", "optimism", "polygon", "avalanche", "bsc", "scroll", "ink"}
+
+
 def main():
     try:
         stats = json.loads((HERE / "stats.json").read_text())
     except Exception:  # noqa: BLE001
         stats = {}
-    threads = [Chain(n, c, stats) for n, c in CHAINS.items()]
+    for n in LIVE_COVERED:
+        stats.pop(n, None)          # 止めた市場の古い数字を成績に残さない
+    threads = [Chain(n, c, stats) for n, c in CHAINS.items() if n not in LIVE_COVERED]
     for t in threads:
         t.start()
     while True:
