@@ -205,9 +205,10 @@ def risk_check(limits, ledger, repay_usd, gas_cap_usd, max_fee_wei, base_fee_wei
         return "repay_over_cap"
     if repay_usd * DRAWDOWN + gas_cap_usd > limits.get("x_per_tx_usd", 0):
         return "per_tx_limit"
-    if ledger.day()["loss_usd"] + gas_cap_usd > limits.get("n_daily_loss_usd", 0):
+    # 12-23：全体の上限が 150 ドル・1 日が 20 ドルに上がっても、担保を持ち続けるこの bot は始めの約束（合計 10 ドル・1 日 2 ドル）のまま
+    if ledger.day()["loss_usd"] + gas_cap_usd > min(limits.get("n_daily_loss_usd", 0), 2):
         return "daily_loss_limit"
-    if ledger.held_cost() + ledger.loss_total() + repay_usd + gas_cap_usd > limits.get("X_total_at_risk_usd", 0):
+    if ledger.held_cost() + ledger.loss_total() + repay_usd + gas_cap_usd > min(limits.get("X_total_at_risk_usd", 0), 10):
         return "total_at_risk_limit"
     cap = limits.get("max_gas_gwei", {}).get(CHAIN, 0)
     if cap <= 0:

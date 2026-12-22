@@ -175,10 +175,6 @@ class Ledger:
     def today(self):
         return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    def loss_today(self):
-        """今日の損＋結果を待っている取引の最悪の額（12-23：結果を待たずに次を送るので、待っている分も上限に数える）。"""
-        return self.d.get(self.today(), {}).get("loss_usd", 0.0) + self.held
-
     def hold(self, usd, day_cap):
         """送る直前に最悪の額を押さえる。1 日の上限を超えるなら押さえず False（確かめと押さえを同時にして、並んだ送信が一緒に超えないように）。"""
         with self.lock:
@@ -192,6 +188,28 @@ class Ledger:
             self.held = max(0.0, self.held - usd)
             if self.held < 1e-9:
                 self.held = 0.0
+
+    others = ()          # ほかの本番 bot の帳簿。1 日の上限は全部の bot の合計で数える（12-23 オーナー指示「1 日の上限 20 ドル」。前は bot ごとに別々だった）
+
+    def own_today(self):
+        return self.d.get(self.today(), {}).get("loss_usd", 0.0)
+
+    def loss_today(self):
+        """今日の損＋結果を待っている取引の最悪の額（12-23：結果を待たずに次を送るので、待っている分も上限に数える）＋ほかの bot の損。"""
+        n = self.own_today() + self.held
+        for p in self.others:
+            for _ in range(3):
+                try:
+                    d = json.loads(Path(p).read_text(encoding="utf-8")).get(self.today()) or {}
+                    n += max(0.0, d.get("loss_usd", 0.0) - d.get("deploy_usd", 0.0))      # デプロイ費は 1 日の上限に数えない（今までどおり）
+                    break
+                except FileNotFoundError:
+                    break
+                except Exception:  # noqa: BLE001
+                    time.sleep(0.02)          # 書いている途中。読み直す
+            else:
+                return float("inf")           # あるのに読めない：数えられないので送らない
+        return n
 
     def add(self, loss_usd=0.0, profit_usd=0.0):
         with self.lock:
@@ -1248,6 +1266,7 @@ def load_targets(path=HERE / "targets.json"):
 def main():
     limits = load_limits()
     ledger = Ledger(HERE / "ledger.json")
+    ledger.others = [HERE.parents[1] / "ai_ledger.json", HERE.parent / "liq_morpho_base" / "ledger.json", HERE.parent / "arb_cycle_polygon" / "ledger.json", HERE.parent / "morpho_hold_base" / "ledger.json"]
     signer = None
     chains = {**CHAINS, **load_targets()}
     if MODE == "send":
@@ -1276,7 +1295,7 @@ def main():
         time.sleep(30)
         stats["updated"] = int(time.time())
         stats["mode"] = MODE
-        stats["loss_today_usd"] = ledger.loss_today()
+        stats["loss_today_usd"] = ledger.own_today()
         try:
             (HERE / f"stats_{MODE}.json").write_text(json.dumps(stats, indent=1))
         except RuntimeError:     # 書いている途中で別のスレッドが項目を足した：次の 30 秒で書く（bot は止めない）

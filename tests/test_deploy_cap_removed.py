@@ -15,7 +15,7 @@ def test_no_count_cap_and_no_deploy_cost_cap():
         # 12-22 オーナー指示で、デプロイ費の上限と残高 1.5 倍を外した。代わりに、失敗した同じ契約はその日は出さない
         assert "cost * 1.5" not in src and "deploy_failed" in src, rel
     ai = (ROOT / "live/ai_live.py").read_text(encoding="utf-8")
-    assert 'today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > limits.get("n_daily_loss_usd", 0)' in ai   # 送る取引の 1 日の上限は残る
+    assert 'others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > limits.get("n_daily_loss_usd", 0)' in ai   # 送る取引の 1 日の上限は残る
     assert 'cost > limits.get("x_per_tx_usd", 0)' in ai
 
 

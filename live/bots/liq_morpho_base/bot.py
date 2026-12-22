@@ -202,8 +202,26 @@ class Ledger:
     def today(self):
         return datetime.now(timezone.utc).strftime("%Y-%m-%d")
 
-    def loss_today(self):
+    others = ()          # ほかの本番 bot の帳簿。1 日の上限は全部の bot の合計で数える（12-23 オーナー指示「1 日の上限 20 ドル」。前は bot ごとに別々だった）
+
+    def own_today(self):
         return self.d.get(self.today(), {}).get("loss_usd", 0.0)
+
+    def loss_today(self):
+        n = self.own_today()
+        for p in self.others:
+            for _ in range(3):
+                try:
+                    d = json.loads(Path(p).read_text(encoding="utf-8")).get(self.today()) or {}
+                    n += max(0.0, d.get("loss_usd", 0.0) - d.get("deploy_usd", 0.0))      # デプロイ費は 1 日の上限に数えない（今までどおり）
+                    break
+                except FileNotFoundError:
+                    break
+                except Exception:  # noqa: BLE001
+                    time.sleep(0.02)          # 書いている途中。読み直す
+            else:
+                return float("inf")           # あるのに読めない：数えられないので送らない
+        return n
 
     def add(self, loss_usd=0.0, profit_usd=0.0):
         day = self.d.setdefault(self.today(), {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
@@ -1000,7 +1018,7 @@ class Bot:
     def save(self):
         self.s["updated"] = int(time.time())
         self.s["mode"] = MODE
-        self.s["loss_today_usd"] = self.ledger.loss_today()
+        self.s["loss_today_usd"] = self.ledger.own_today()
         (HERE / f"stats_{MODE}.json").write_text(json.dumps(self.s, indent=1))
 
     def check_contract(self):
@@ -1075,6 +1093,7 @@ class Bot:
 def main():
     limits = load_limits()
     ledger = Ledger(HERE / "ledger.json")
+    ledger.others = [HERE.parents[1] / "ai_ledger.json", HERE.parent / "liq_flash_l2" / "ledger.json", HERE.parent / "arb_cycle_polygon" / "ledger.json", HERE.parent / "morpho_hold_base" / "ledger.json"]
     signer = None
     if MODE == "send":
         if not CONTRACT:

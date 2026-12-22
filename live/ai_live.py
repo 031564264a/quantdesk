@@ -452,6 +452,12 @@ def ledger():
     return d, d.setdefault(day, {"loss_usd": 0.0, "sent": 0, "deploys": 0})
 
 
+def others_loss():
+    """ほかの本番 bot が今日失った額（USD）。1 日の上限は全部の bot の合計で数える（12-23 オーナー指示）。あるのに読めなければ例外（送らない）。"""
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return sum(max(0.0, (jload_strict(p).get(day) or {}).get("loss_usd", 0.0)) for p in sorted((ROOT / "live" / "bots").glob("*/ledger.json")))
+
+
 def ready(report):
     if not SWITCH.exists() or KILL.exists():
         report["note"] = "入口のスイッチ /etc/quantdesk/AUTO_RELEASE が無いか、停止スイッチがある。何もしない"
@@ -756,8 +762,8 @@ PRE_MIN_TIP = 10 ** 7                        # 0.01 gwei も積めないなら�
 
 
 def timed_cap(limits):
-    """時刻に合わせて送る単位（PRE_OPEN・BURST）の 1 回の上限（USD）。出せるだけチップに積むので、1 日の上限の半分までにして、1 回でその日の枠を使い切らない。"""
-    return min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) / 2)
+    """時刻に合わせて送る単位（PRE_OPEN・BURST）の 1 回の上限（USD）。出せるだけチップに積むので、ほかの上限を上げても 1 ドルまで（12-23）。"""
+    return min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0), 1)
 
 
 def pre_open(chain, unit, to, data, opens_at, limits):
@@ -914,7 +920,7 @@ def burst(unit, to, data, opens_at, signer, limits):
         gas, top, tip, n, usd, npx = _retry(lambda: burst_plan(unit, to, data, opens_at, limits), opens_at - 6)
         worst = gas * n * top / 1e18 * npx
         _, today = ledger()
-        if today["loss_usd"] - today.get("deploy_usd", 0.0) + worst > limits.get("n_daily_loss_usd", 0):
+        if others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) + worst > limits.get("n_daily_loss_usd", 0):
             raise RuntimeError("1 日の損失の上限")
         nonce, cid = _retry(lambda: (int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16), int(rpc(chain, "eth_chainId", []), 16)), opens_at - 5)
         raws = list(BURST_POOL.map(lambda i: raw_tx(cid, nonce + i, signer, to, data, gas, top, tip), range(n)))
@@ -1059,14 +1065,14 @@ def execute(signer_cls=KmsSigner, now=None):
                     except Exception:  # noqa: BLE001
                         bal = None
                     if max_fee < cap:                  # 上限で切られていないときだけ、max_fee = 基本料金 × 2 + チップ と分かる
-                        room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
+                        room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
                         max_fee = fit_fee(max_fee, (max_fee - tip) * 9 // 16 + tip, gas, npx, room, bal)
                 cost = gas * max_fee / 1e18 * npx
                 if KILL.exists() or not cap or not npx:
                     why = "kill・ガスの上限・価格"
                 elif cost > limits.get("x_per_tx_usd", 0):
                     why = f"ガス代の上限 ${cost:.4f}"
-                elif today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > limits.get("n_daily_loss_usd", 0):
+                elif others_loss() + today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > limits.get("n_daily_loss_usd", 0):
                     why = "1 日の損失の上限"
                 if not why and pre:                    # 閉じ込めと純益は pre_open が時刻を進めた試算で確かめた
                     why = "開く前：間に合わない" if time.time() > deadline else None

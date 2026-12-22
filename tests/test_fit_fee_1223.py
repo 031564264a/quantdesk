@@ -32,13 +32,13 @@ def test_fit_fee(m):
 
 def test_limits_file_and_timed_cap():
     lim = ai_live.load_limits()
-    assert lim["max_gas_gwei"]["arbitrum"] == 3 and lim["x_per_tx_usd"] <= lim["n_daily_loss_usd"] == 2 and lim["X_total_at_risk_usd"] == 10
+    assert lim["max_gas_gwei"]["arbitrum"] == 3 and lim["x_per_tx_usd"] <= lim["n_daily_loss_usd"] == 20 and lim["X_total_at_risk_usd"] == 150
     assert ai_live.timed_cap(lim) == 1 and ai_live.timed_cap({"x_per_tx_usd": 0.5, "n_daily_loss_usd": 2}) == 0.5 and ai_live.timed_cap({}) == 0
 
 
 def test_daily_cap_still_stops():
     class L:
         def loss_today(self):
-            return 0.5
+            return 18.5
     assert bot.preflight(1.6, ai_live.load_limits(), L(), "arbitrum", 2 * G, G) == "daily_loss_limit"
     assert bot.preflight(1.4, ai_live.load_limits(), L(), "arbitrum", 2 * G, G) is None
