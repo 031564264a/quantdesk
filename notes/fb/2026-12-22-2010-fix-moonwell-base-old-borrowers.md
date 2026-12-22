@@ -43,3 +43,10 @@
 - Base の Morpho フラッシュの借り手（fb-20261222-1935-base-flashborrowers-b67a）：0x030f16c4 は粗利 6.75e12 wei（約 0.010 ドル）にガス 5.68e12、0xea24465f は 5.15e12 に 3.07e12、0xda1a507e は 1.11e13 に 1.28e13（赤字）。同じプールを 4 者以上が取り合う → 作らない。
 - scout の深掘り候補 0xa9bfd6cd・0x57fddb99（base）、0x5fad2039（fantom）：見えた取引はどれも片側だけの売買で、同じ取引の中で閉じない → 本番用の形にならない。
 - fb_morpho_hold_arb・fb_morpho_hold_base のプラス 8・9 件は、12-18 に同時売却の計算へ直す前の評価益。今は not_sellable で 0 → 本番の候補にしない。
+
+## 21:00 の時点（引き継ぎ）
+- 訂正版（8d26ae92f、20:33 に push）は、wiki 20:45 JST 版の成績表にはまだ出ていない（split の借り手 255 人＝種の 8 人が入っていない。base に古い latest.deep が残る）。**後の値は未測定**。
+- 20:45 版の split_cash：mWETH 0.032136 WETH（20:00 は 0.031913）。まだ誰も取っていない。本番の送信は 6 件のまま（20:10 以降の送信 0）。
+- 次の回の最初に見る：split の borrowers が 258 人以上か、candidates・revert_totals に 0x628ff693 が出たか、その理由コード。base の latest.deep の back が動いていなければ深い読みは止まっている。
+- 次の候補（調査役 20:50、notes/2026-12-22-2050-aikawa-research.md）：Ethereum の Morpho、担保 0xfaba6f8e の清算（5 者、受領書で WETH が残った 6 件で +0.2478 ETH。ビルダーへのチップが見えないので上限の値）。
+  依頼 scout-20261222-2030-deep-* の答え（順番・チップ・プール）を読んで、チップ後もプラスで後追いの速さ勝負でなければ作る。
