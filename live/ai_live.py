@@ -49,7 +49,7 @@ SB = [ROOT / "runner" / "scoreboard_ds.json", ROOT / "runner" / "scoreboard.json
 MAX_DEPLOYS_PER_DAY = 0
 INTENT_MAX_AGE = 90                           # 依頼が古すぎれば送らない（秒）。12-17 02:17：30 秒ごとの単位に合わせて短く
 # 12-23 オーナー指示（fb_peg_frxusd_eth の改善）：非公開の口（中継の qd_sendPrivate）だけに送る単位。失敗してもガス代がかからない
-PRIVATE = {"fb_peg_frxusd_eth": "ethereum"}
+PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum"}
 PRIVATE_GAP = 10                              # 同じ番号（nonce）で新しいブロックごとに出し直す。入るのは 1 本だけ
 PRIVATE_KEEP = 330                            # 送り先は 25 ブロック（約 5 分）試して捨てる。この秒数が過ぎて受領書が無ければ「入らなかった・損 0」
 PRIVATE_PAY = 0.95                            # ガス代（チップ込み）に払ってよいのは受け取る額のここまで

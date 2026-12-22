@@ -1,0 +1,20 @@
+name: fb_peg_frxusd_v4_eth
+author: earner/opus-5.6
+type: arbitrage              # 発行・償還（USDC と 1:1）と市場の値段の差。1 取引で USDC に戻る
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Uniswap v4 の unlock の中で相殺する）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # USDC の残りが最低利益に届かない・途中の通貨が残るときは全部取り消し（live/Contract.sol の FrxPegV4）
+labels: {type: 発行と償還の差, continuity: 値段がずれたとき, counterpart: active, competition: いる（作り手への支払いの競り）, capital: なし}
+earner_evidence: >
+  契約 0xb4483716448d1e0cdec57e5dee1bd4ac231e87bf の 0x8ade4bebe5972293071c7920f13933c23f26e197288ef728c4587e35723876d2（発行、ガス 573,884）と、
+  契約 0x9fc77f4251840037858a78fc29cd0a79d062d438 の 0x19b7753efe5324972bcf531025c9727fe0885c0e9a50075bcdd567ee32f60d02（償還、ガス 746,352）。
+expectation:
+  expected: "fb_peg_frxusd_eth と同じ差を、軽い道で取る。過去 6 点の比較で 1 回 0.16〜0.52 ドル良い。差は 1〜数ブロックで消える。"
+  good_signs: ["replay_cum に positive_back1 が続けて出る", "positive が fb_peg_frxusd_eth より多い", "本番で landed が 1 以上"]
+  bad_signs: ["positive が fb_peg_frxusd_eth より少ない", "race_cum が lost_race ばかり", "300 回で positive 0 → 止める"]
+  compare: ["positive と est_net_usd を fb_peg_frxusd_eth と並べる", "best.gas", "closed の長さ", "race_cum"]
