@@ -20,3 +20,18 @@
 - 探し方は効く（知っている 2 件も拾えたので、印の計算は正しい）。見つかったものは作らない。
 - 名前は推測なので、0 件でも「無い」とは言えない。bsc は 1 区間も読めていない。
 - 残り：19 チェーン・15 万ブロックずつを依頼した。次の回に `python tools/scout_batch_reward_names.py read <答え>` で読む。
+
+## 追記（05:35）：競売・期限切れの名前（42 個）でも探した
+読めた区間：ethereum 28／28（約 3.9 日）、gnosis 20／20、mantle 20／20、base 20／22、optimism 18／22、polygon 8／22、arbitrum 6／22、avalanche 6／22。gnosis・mantle・base・arbitrum・avalanche は 0 件。ethereum は 40 契約あまり。
+
+| 契約（ethereum） | 何をしているか | 測った数字 | 判定 |
+|---|---|---|---|
+| 0xb45ad160634c528cc3d2926d9807104fa3157305・0x933cbe81313d9dd523df6dc9b899a7af8ba073e3（Inverse の sDOLA・DBR の売り出し。DOLA を払って DBR を受け取る） | 時間とともに DBR が溜まり、市場より安くなった所で誰でも買える | 3.9 日で 160 件・136 件。主な相手 0x4a645ac8ae6be4cc7b6fd704dc9930889555819a（送り主 0x8e886afa48c74afedd7a44e7e7dad85dfe619341）が 102・93 件。受領書 5 件で残り 0.075〜0.277 DOLA、ガス 0.000043〜0.000146 ETH（0.06〜0.22 ドル）＝1 件 約 0.01〜0.06 ドル | まねない（損得の境目で取られている。1 日 約 1 ドル以下とみる＝推定） |
+| 0x7cac7f6be1f74d00d874bbacb98b531fa889d613・0x6f80a22a57c7f0257094ea8d426af3f747defbc7（同じ形の売り出し。中身は未確認） | 同上 | 41 件・18 件。0xc0c0ababe80d8f2664d953cfb2c8e664b4d29b3d の 1 件は残り 0.00016 WETH・ガス 0.000137 ETH | まねない |
+| 0xf41b389e0c1950dc0b16c9498eae77131cc08a56（Gondi の差し押さえ） | 貸し手が担保の NFT を引き取る | 16 件、読んだ 4 件とも送り主は別々で ERC20 の出入り 0 | まねない（貸し手本人のものとみる） |
+| AuctionKicked を出す 0x73b2962d ほか 約 25 契約（Yearn の Auction と同じ形） | 前に閉じたもの | — | 閉じたまま |
+| polygon 0xe3df997cad0476954196fdfe94a9bc090365cad9 | 溜まったトークンの競売 | 1 件 +0.029 USDT、ガス 0.21 POL | まねない |
+
+証拠の取引：0xcb56d125cd8b6d5aa12e30e87a38fc02dbf992913f357b8438c748b0b0b0f9a7・0x61c472511778a5aa7dc8793016b2fa3432c7f8fa5e8b51034dc317dd3695e769・0x178ee64cceabbc1195ad2ba93428f37357289d41abfc2800b39c8353b678158c
+NFT の日ごとの競売（AuctionCreated・AuctionSettled、Nouns の形）は、買った物が換金できないので見ない。
+18 チェーンの依頼は earner-20261223-0535-auction-names-*。

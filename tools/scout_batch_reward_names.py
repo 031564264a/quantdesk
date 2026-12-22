@@ -1,6 +1,6 @@
-"""「呼んだ人への報酬」によくあるイベントの名前から、契約の番地を知らなくてもチェーン全体のログを一度に探す（読むだけ。RPC は呼ばない）。
+"""「呼んだ人への報酬」「競売・期限切れ」によくあるイベントの名前から、契約の番地を知らなくてもチェーン全体のログを一度に探す（読むだけ。RPC は呼ばない）。
 
-  PYTHONUTF8=1 python tools/scout_batch_reward_names.py query <チェーン> <終わりのブロック> <1 本の幅> <本数>   → rpc_quick.py / requests/rpc の依頼の形
+  PYTHONUTF8=1 python tools/scout_batch_reward_names.py query <チェーン> <終わりのブロック> <1 本の幅> <本数> [reward|auction]   → rpc_quick.py / requests/rpc の依頼の形
   PYTHONUTF8=1 python tools/scout_batch_reward_names.py read <答え.json>…                                      → 契約ごとの回数・証拠の取引
 名前は推測なので、0 件でも「仕組みが無い」とは言えない（12-23 earner）。
 """
@@ -9,7 +9,7 @@ import sys
 
 from Crypto.Hash import keccak
 
-SIGS = """GasRefunded(address,uint256,address)
+REWARD = """GasRefunded(address,uint256,address)
 Incentivization(address,uint256)
 Incentive(address,uint256)
 IncentivePaid(address,uint256)
@@ -49,6 +49,50 @@ RewardIssued(address,uint256)
 CompounderReward(address,uint256)
 AutoCompoundReward(address,uint256)
 ProcessorRewarded(address,uint256)""".split("\n")
+AUCTION = """AuctionStarted(uint256)
+AuctionStarted(uint256,uint256)
+AuctionStarted(address,uint256)
+AuctionStarted(address,uint256,uint256)
+AuctionStarted(uint256,uint256,uint256)
+AuctionStarted(uint256,address,uint256)
+AuctionKicked(address,uint256)
+AuctionKicked(bytes32,uint256)
+AuctionCreated(uint256,uint256,uint256)
+AuctionCreated(uint256,address,uint256)
+AuctionCreated(address,uint256)
+AuctionOpened(uint256)
+AuctionOpened(uint256,uint256)
+AuctionSettled(uint256,address,uint256)
+AuctionSettled(uint256,uint256)
+AuctionSettled(address,uint256)
+AuctionBought(address,uint256,uint256)
+AuctionPurchase(address,uint256,uint256)
+AuctionTaken(address,uint256,uint256)
+AuctionTake(address,uint256,uint256)
+AuctionEnded(uint256,address,uint256)
+AuctionEnded(uint256)
+AuctionFinalized(uint256)
+DutchAuctionStarted(address,uint256)
+DutchAuctionCreated(uint256,address,uint256)
+Buy(address,address,uint256,uint256)
+Kick(address,uint256)
+Kicked(address,uint256)
+Take(address,uint256,uint256)
+Taken(address,uint256,uint256)
+AuctionExecuted(address,uint256,uint256)
+AuctionBuy(address,uint256,uint256)
+CollateralAuctionStarted(uint256,address,uint256)
+SurplusAuctionStarted(uint256,uint256)
+LoanDefaulted(uint256)
+LoanLiquidated(uint256)
+LoanForeclosed(uint256)
+LoanExpired(uint256)
+Defaulted(uint256)
+CollateralSeized(uint256,address)
+Foreclosed(uint256)
+Expired(uint256)""".split("\n")
+SETS = {"reward": REWARD, "auction": AUCTION}
+SIGS = REWARD + AUCTION
 
 
 def topic(s):
@@ -57,12 +101,14 @@ def topic(s):
     return "0x" + h.hexdigest()
 
 
+def query(chain, end, width, n, kind="reward"):
+    t = [topic(s) for s in SETS[kind]]
+    return {"chain": chain, "calls": [{"method": "eth_getLogs", "params": [{"topics": [t], "fromBlock": hex(end - (i + 1) * width + 1), "toBlock": hex(end - i * width)}]} for i in range(n)]}
+
+
 def main(a):
     if a[0] == "query":
-        chain, end, width, n = a[1], int(a[2]), int(a[3]), int(a[4])
-        t = [topic(s) for s in SIGS]
-        calls = [{"method": "eth_getLogs", "params": [{"topics": [t], "fromBlock": hex(end - (i + 1) * width + 1), "toBlock": hex(end - i * width)}]} for i in range(n)]
-        return print(json.dumps({"chain": chain, "calls": calls}))
+        return print(json.dumps(query(a[1], int(a[2]), int(a[3]), int(a[4]), *a[5:6])))
     names, out = {topic(s): s for s in SIGS}, {}
     for p in a[1:]:
         d = json.load(open(p, encoding="utf-8"))
