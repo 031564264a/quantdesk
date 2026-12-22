@@ -7,17 +7,18 @@ runner_unit: true
 interval_sec: 30
 enabled: true
 exploration_only: false
-balance_usd: 0               # paper のみ。鍵なし・送信なし・依頼（intents）なし。live/ は純益とプールの型を確かめてから付ける
+balance_usd: 0               # paper のみ。鍵なし・送信なし・依頼（intents）なし。live/ は付けない（差が 5 ブロック残っていなかった）
 guarantor: flashloan_revert  # 本番にするなら、借りた USDC を返せない・利益が足りないときは全部取り消し（契約は未作成）
-labels: {type: 発行と償還の差, continuity: 値段がずれたとき, counterpart: active, competition: いる（速さ勝負かは未確認）, capital: フラッシュ}
+labels: {type: 発行と償還の差, continuity: 値段がずれたとき, counterpart: active, competition: いる（速さと作り手への支払いの競り）, capital: フラッシュ}
 earner_evidence: >
-  契約 0x67dc11dd5d0d9065ab9c1f921581d64a4040ca52（関数 0x3c42a386、送り主 0x0969976c1af16c44b6546b0ff00af1352849d9bc）：
-  0xcbc12c2847a67b015f4d9f9e1433a0e65a19095b7e59c41b70f6aa48c6b90263（発行 850、WETH +0.0041288、ガス 0.0000728 ETH）、
-  0xe3f31d054fdf86bc0ce330b3d4378b1be9a0947d5a4d297c5302dcba36949170（発行 260、+0.0002234）、
-  0xf0d8c4f3969156ce0933378e1666f1d3d0d3ec11b78d4a327fd439fc1a6dfb9c（発行 260、+0.0003763）。
-  逆向き 0xe41a16f4d59237147e368022bbac2e4488783200301088fff27f400806a4c37c（償還 4,808.137232、WETH +0.0242）。
+  契約 0x67dc11dd5d0d9065ab9c1f921581d64a4040ca52（関数 0x3c42a386）の発行の輪 3 件：余り 0.0041288・0.0002234・0.0003763 WETH は
+  同じ取引で全部ほどかれ、手元の残りは 0（送り主はガス代の分だけ減り、行き先は受領書では不明）＝利益の証拠にならない。
+  0xcbc12c2847a67b015f4d9f9e1433a0e65a19095b7e59c41b70f6aa48c6b90263、0xe3f31d054fdf86bc0ce330b3d4378b1be9a0947d5a4d297c5302dcba36949170、
+  0xf0d8c4f3969156ce0933378e1666f1d3d0d3ec11b78d4a327fd439fc1a6dfb9c。
+  償還の輪 0xe41a16f4d59237147e368022bbac2e4488783200301088fff27f400806a4c37c：余り 0.0242254 WETH のうち 0.0238838 をほどき、
+  残り 0.0003416 WETH − ガス 0.0000878 ETH ＝ +0.00025 ETH（約 0.37 ドル）。
 expectation:
-  expected: "差は小さく（相手の純益は 0.0001〜0.004 ETH）、数日に 1 回。msUSD の道の逆向きが 1 回の額は大きい。"
-  good_signs: ["replay_cum に positive_back5・positive_back50 がある（差が 5 ブロック以上残っていた）", "closed の blocks が 5 以上", "race_cum.won_race が 1 以上"]
-  bad_signs: ["replay_cum が no_gap_back1 ばかり（同じブロックで生まれて消える）", "pool_kinds に unsupported がある", "race_cum が lost_race ばかり"]
+  expected: "差は 1〜数ブロックで消える。30 秒おきの試算でプラスはまれで、1 回 1 ドル未満。"
+  good_signs: ["replay_cum に positive_back5・positive_back50 が出る", "closed の blocks が 5 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["replay_cum が no_gap_back1・negative_back5 ばかり", "race_cum が lost_race ばかり", "300 回で positive 0 → 止める"]
   compare: ["positive（差ごとに 1 回）と est_net_usd", "open_blocks・closed の長さ", "race_cum"]

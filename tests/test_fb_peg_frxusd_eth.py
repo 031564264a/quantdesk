@@ -34,7 +34,7 @@ class Chain:
         self.logs, self.receipts, self.calls, self.deny_mint, self.archive = {}, {}, [], False, True
         self.kind = {p: "v2" for p in u.POOLS}
         self.kind.update({u.CUSTODIAN: "cu", u.P_LF_U: "curvei", u.P_FE_W: "curveu", u.P_U_W: "v3", u.P_FR_WF: "v2out"})
-        price = {u.USDC: 1, u.FRXUSD: 1, u.WFRAX: .3, u.FXS: .3, u.FRAX: 1, u.FRXETH: 2000, u.WETH: 2000, u.MSUSD: 1}
+        price = {u.USDC: 1, u.FRXUSD: 1, u.WFRAX: .3, u.FXS: .3, u.FRAX: 1, u.FRXETH: 2000, u.WETH: 2000, u.SUSDAT: 1}
         self.res = {}
         for p, (a, b) in u.POOLS.items():
             usd = {u.P_LF_U: 10 ** 7, u.P_U_W: 10 ** 7}.get(p, 60000)
@@ -193,7 +193,7 @@ def test_selectors(env):
 
 def test_addresses_and_loops_close():
     u = load()
-    for a in list(u.POOLS) + [u.FRXUSD, u.WFRAX, u.FXS, u.FRAX, u.FRXETH, u.MSUSD, u.USDC, u.WETH, u.EARNER, u.QUOTER, u.ROUTER, u.MULTICALL3]:
+    for a in list(u.POOLS) + [u.FRXUSD, u.WFRAX, u.FXS, u.FRAX, u.FRXETH, u.SUSDAT, u.USDC, u.WETH, u.EARNER, u.QUOTER, u.ROUTER, u.MULTICALL3]:
         assert len(a) == 42 and a == a.lower()
     for stages in u.LOOPS.values():
         t = u.USDC
@@ -217,7 +217,7 @@ def test_detect(env):
     c.kind[u.P_FR_WF] = "unknown"
     kinds = u.detect(list(u.POOLS))
     assert kinds[u.P_FR_WF]["k"] == "unsupported"
-    assert u.usable_loops(kinds) == ["redeem_msusd", "mint_msusd"]
+    assert u.usable_loops(kinds) == ["redeem_susdat", "mint_susdat"]
 
 
 def test_no_gap(env):
@@ -231,7 +231,7 @@ def test_no_gap(env):
 
 @pytest.mark.parametrize("pool,token,x,loop", [
     ("P_FR_WF", "FRXUSD", 0.95, "mint_frax"), ("P_FR_WF", "FRXUSD", 1.06, "redeem_frax"),
-    ("P_MS_FR", "MSUSD", 0.96, "redeem_msusd"), ("P_MS_FR", "MSUSD", 1.05, "mint_msusd")])
+    ("P_MS_FR", "SUSDAT", 0.96, "redeem_susdat"), ("P_MS_FR", "SUSDAT", 1.05, "mint_susdat")])
 def test_gap_is_executed(env, pool, token, x, loop):
     u, c = env
     tilt(c, getattr(u, pool), getattr(u, token), x)

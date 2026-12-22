@@ -2,17 +2,22 @@
 
 作り手：builder（2026-12-22、RPC の依頼 builder-20261222-2140-eth-frxusd-peg）。鍵を持たず送信もしない。live/ は付けていない。
 まねた相手：送り主 0x0969976c1af16c44b6546b0ff00af1352849d9bc → 契約 0x67dc11dd5d0d9065ab9c1f921581d64a4040ca52（関数 0x3c42a386）。
-  USDC を発行の窓口（custodian）0x4f95c5ba0c7c69fb2f9340e190ccee890b3bd87c に入れて同じ数の frxUSD を受け取り、
-  frxUSD → 0x04acaf8d → 0x3432b6a6 の後 3 つの道に分けて USDC・WETH に戻し、WETH だけを残す。サーバーの受領書で確かめた 3 件：
-  0xcbc12c2847a67b015f4d9f9e1433a0e65a19095b7e59c41b70f6aa48c6b90263（ブロック 26667081、発行 850、WETH +0.0041288、ガス 0.0000728 ETH）
-  0xe3f31d054fdf86bc0ce330b3d4378b1be9a0947d5a4d297c5302dcba36949170（26672654、発行 260、+0.0002234、ガス 0.0000889）
-  0xf0d8c4f3969156ce0933378e1666f1d3d0d3ec11b78d4a327fd439fc1a6dfb9c（26685058、発行 260、+0.0003763、ガス 0.0001896）
-逆向き（市場で買って償還）：送り主 0xda907a33… → 0x00000000ecee601a32d8af4653fd75f73906770c の
-  0xe41a16f4d59237147e368022bbac2e4488783200301088fff27f400806a4c37c（26650288、USDC 4,773.25 → 0xd1663374 → frxUSD 4,808.137232 → 償還 USDC 4,808.137232、WETH +0.0242）。
-確かめたこと：発行 USDC 850.000000 → 850 frxUSD、償還 4,808.137232 frxUSD → 4,808.137232 USDC（手数料 0。受領書）。窓口は別々の契約 20 以上から使われている（許可制ではない見込み）。
-純益は未確認（RPC の依頼 builder-20261222-2140-eth-frxusd-peg）。同じ依頼の答え待ち：窓口の関数名・上限、プールの型（下の detect が実行時に当てる）、作り手への支払い、差が残っていた長さ。
+  Morpho の手数料なしのフラッシュローンで USDC を借り、発行の窓口（custodian）0x4f95c5ba0c7c69fb2f9340e190ccee890b3bd87c で同じ数の frxUSD にし、
+  WFRAX → FXS の後 3 つの道に分けて USDC に戻して返し、余りを WETH にする：
+  0xcbc12c2847a67b015f4d9f9e1433a0e65a19095b7e59c41b70f6aa48c6b90263（ブロック 26667081、発行 850、余り 0.0041288 WETH）
+  0xe3f31d054fdf86bc0ce330b3d4378b1be9a0947d5a4d297c5302dcba36949170（26672654、発行 260、余り 0.0002234）
+  0xf0d8c4f3969156ce0933378e1666f1d3d0d3ec11b78d4a327fd439fc1a6dfb9c（26685058、発行 260、余り 0.0003763）
+逆向き（買って償還）：0xda907a338accbbf46088dfda8040460e92bea9d8 → 契約 0x00000000ecee601a32d8af4653fd75f73906770c の
+  0xe41a16f4d59237147e368022bbac2e4488783200301088fff27f400806a4c37c（26650288、USDC 4,773.249027 → sUSDat → frxUSD → 償還 4,808.137232、余り 0.0242254 WETH）。
+★相手の利益の証拠は弱い：上の 3 件は余りの WETH を同じ取引で全部ほどき（Withdrawal 1 回）、手元の残りは 0。送り主の残高の増減はガス代ちょうどのマイナス、
+  契約の ETH も 0 で、ETH の行き先は受領書では分からない（ブロックは 4 件とも Titan。作り手への支払いの可能性）。残りが見えるのは 0xe41a16f4 だけで、
+  0.0238838 をほどいて 0.0003416 WETH（余りの 1.4%）、ガス 0.0000878 ETH を引くと +0.00025 ETH。
+確かめたこと（12-22、公開 RPC）：発行・償還は許可も手数料も無し（mintFee・redeemFee 0、関係ない番地からの発行 850 → 償還 850 の eth_call が通る）、発行の上限は約 1.18 億 USDC。
+この単位の試算を相手の直前の状態で動かすと、26685058 は 1 ブロック前で大きさ 260・粗利 0.62 ドル・ガス後 +0.27 ドル（相手の余り 0.56 ドルとほぼ同じ）、
+  5 ブロック前は −0.18、50 ブロック前は差なし。26667081 と 26650288 は 1 ブロック前に差なし（同じブロックで生まれた差）、26672654 は 1 ブロック前で −0.10。
+  → 差は 5 ブロック残っていない。速さと作り手への支払いの競りで、live/ は付けない。試算が続けてプラスになるかを測るだけの paper。
 試算：Multicall3 に USDC を持たせた state override で、発行・交換・償還の実際の契約を順に呼ぶ 1 本の eth_call（フラッシュローンの代わり。
-  借りる手数料は 0 の貸し手（Morpho）を想定）。利益は戻ってきた USDC の実際の増分で、ガス代を引く。オラクルの評価は使わない。
+  相手と同じ手数料 0 の Morpho を想定）。利益は戻ってきた USDC の実際の増分で、ガス代を引く。オラクルの評価は使わない。
 差が残る長さ：プラスが続いたブロック数（episodes）と、相手の取引の 1・5・50 ブロック前の状態での再現（replay）で測る。
 割り込み（サンドイッチ・フロントラン）はしない。自己完結。
 """
@@ -41,7 +46,7 @@ WFRAX = "0x04acaf8d2865c0714f79da09645c13fd2888977f"
 FXS = "0x3432b6a60d23ca0dfca7761b7ab56459d9c964d0"
 FRAX = "0x853d955acef822db058eb8505911ed77f175b99e"
 FRXETH = "0x5e8422345238f34275888049021821e8e08caa1f"
-MSUSD = "0xd166337499e176bbc38a1fbd113ab144e5bd2df7"
+SUSDAT = "0xd166337499e176bbc38a1fbd113ab144e5bd2df7"
 USDC = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
 WETH = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
 P_FR_WF = "0x0fe046a9027d8ce9a909f0c93ea2ddcfd8090f87"
@@ -55,15 +60,15 @@ P_U_W = "0xe0554a476a092703abdb3ef35c80e0d76d32939f"
 P_MS_FR = "0xcaf1969e9ba98c05113b75d8633a17196e2d02a5"
 P_U_MS = "0x04710a7b238386da58efad8b65e150e5e17aa522"
 POOLS = {P_FR_WF: (FRXUSD, WFRAX), P_WF_FX: (WFRAX, FXS), P_FX_LF_A: (FXS, FRAX), P_FX_LF_B: (FXS, FRAX), P_LF_U: (FRAX, USDC),
-         P_FX_FE: (FXS, FRXETH), P_FE_W: (FRXETH, WETH), P_U_W: (USDC, WETH), P_MS_FR: (MSUSD, FRXUSD), P_U_MS: (USDC, MSUSD),
+         P_FX_FE: (FXS, FRXETH), P_FE_W: (FRXETH, WETH), P_U_W: (USDC, WETH), P_MS_FR: (SUSDAT, FRXUSD), P_U_MS: (USDC, SUSDAT),
          CUSTODIAN: (USDC, FRXUSD)}
 DEC = {USDC: 6}
 # 輪：段の並び。段の中の道は並列（受け取る通貨は同じ）で、手元の額を分けて流す。始めと終わりは USDC
 LOOPS = {
     "mint_frax": [[[CUSTODIAN, P_FR_WF, P_WF_FX]], [[P_FX_LF_A, P_LF_U], [P_FX_LF_B, P_LF_U], [P_FX_FE, P_FE_W, P_U_W]]],
     "redeem_frax": [[[P_LF_U, P_FX_LF_A], [P_LF_U, P_FX_LF_B], [P_U_W, P_FE_W, P_FX_FE]], [[P_WF_FX, P_FR_WF, CUSTODIAN]]],
-    "redeem_msusd": [[[P_U_MS, P_MS_FR, CUSTODIAN]]],
-    "mint_msusd": [[[CUSTODIAN, P_MS_FR, P_U_MS]]],
+    "redeem_susdat": [[[P_U_MS, P_MS_FR, CUSTODIAN]]],
+    "mint_susdat": [[[CUSTODIAN, P_MS_FR, P_U_MS]]],
 }
 SIZES = (60, 130, 260, 850, 1900, 4800, 12000)     # USDC。相手は 260・850（逆向きは 4,773）
 SPLITS = 6
