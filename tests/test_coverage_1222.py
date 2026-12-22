@@ -105,3 +105,18 @@ def test_checked_contracts_leave_the_list_but_stay_in_the_count(tmp_path):
         seen.add(o["pick"]["盲点の契約"]["addr"])
     assert o["blind_total"] == 30 and o["blind_unchecked"] == 28 and o["events_seen_share"] == 0 and o["events_checked_share"] == round(2 / 30, 3)
     assert seen == {addr(i) for i in range(2, 30)}
+
+
+def test_checked_note_may_use_the_common_chain_name(tmp_path):
+    """P149：中継の名前は cro・plume-mainnet、ノートは Cronos・Plume と書く。"""
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("cov_alias", Path(__file__).resolve().parents[1] / "tools" / "coverage.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    (tmp_path / "notes" / "ledger").mkdir(parents=True)
+    (tmp_path / "notes" / "ledger" / "a.md").write_text("Cronos 0xafb3258b\nPlume 0x2a8d6a5f\nbase 0x11111111\nCronos 0x22222222 答え待ち\n", encoding="utf-8")
+    marks = m.checked_marks(tmp_path)
+    ok = lambda ch, a: m.is_checked({"chain": ch, "addr": a + "0" * 32}, marks)  # noqa: E731
+    assert ok("cro", "0xafb3258b") and ok("plume-mainnet", "0x2a8d6a5f") and ok("base", "0x11111111")
+    assert not ok("cro", "0x11111111") and not ok("base", "0xafb3258b") and not ok("cro", "0x22222222")

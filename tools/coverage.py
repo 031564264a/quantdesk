@@ -26,6 +26,8 @@ CLASSIFY_PER_RUN = int(os.environ.get("COVERAGE_CLASSIFY", "200"))
 DEADLINE_SEC = 240
 MIN_N, MAX_SENDERS = 5, 8
 PENDING = re.compile(r"保留|答え待ち|値段待ち")
+# 中継のチェーン名と、ノートで使う名前が違うもの（12-23 05:00 meta、P149：Cronos の 4 件を閉じたのに 2 件が一覧に残った）
+CHAIN_ALIAS = {"cro": ["cronos"], "frax": ["fraxtal"], "fraxtal": ["frax"], "flr": ["flare"], "hyperliquid": ["hyperevm"], "etlk": ["etherlink"], "cfx": ["conflux"]}
 GAIN_KINDS = ("roundtrip", "one_sided")     # まねできる形の候補
 METHODS = (("清算", r"liq|hold|absorb|dust"), ("償還・価格差", r"redeem|peg|bridged"), ("循環裁定", r"arb|cycle|backrun|xvenue|venue_split"),
            ("報酬（harvest・keeper）", r"keeper|harvest|beefy|aura|convex"), ("競売", r"auction|ajna|clip|comet"))
@@ -176,7 +178,9 @@ def checked_marks(root):
 
 def is_checked(x, marks):
     """チェーンの名前が同じ行かファイル名にあるノートに、その契約が出てくるか。「調べた」印で、見ている（単位がある）こととは別。"""
-    name = re.compile(rf"(?<![a-z0-9]){re.escape(x['chain'].lower())}(?![a-z0-9])")
+    ch = x["chain"].lower()
+    names = {ch, ch.removesuffix("-mainnet"), *CHAIN_ALIAS.get(ch, [])}
+    name = re.compile(rf"(?<![a-z0-9])(?:{'|'.join(map(re.escape, sorted(names)))})(?![a-z0-9])")
     return any(name.search(t) for t in marks.get(x["addr"].lower()[:10], []))
 
 

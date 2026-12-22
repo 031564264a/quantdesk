@@ -185,9 +185,36 @@ class Ledger:
         self.path = Path(path)
         try:
             self.d = json.loads(self.path.read_text())
-        except Exception:  # noqa: BLE001
-            self.d = {}
+        except FileNotFoundError:
+            self.d = {}          # あるのに読めないときは例外（12-23 meta、P150：前は空とみなし、今日の損を 0 に戻していた）
         self.held, self.lock = 0.0, threading.RLock()
+        self.held_path = None    # recover() を呼んだ本番だけ、押さえた額をファイルにも残す
+
+    @staticmethod
+    def _write(path, d):
+        """別のファイルに書いて入れ替える（途中で止まっても、前の中身か新しい中身のどちらかが残る）。"""
+        tmp = path.with_name(path.name + ".tmp")
+        tmp.write_text(json.dumps(d, indent=1))
+        os.replace(tmp, path)
+
+    def recover(self):
+        """本番の起動時に 1 度：前の回が結果を待つ間に止まっていたら、押さえていた最悪の額をその日の損に数える（P150）。
+        以後は、押さえた額を送る前にファイルへ残す。戻り値は数えた額。"""
+        with self.lock:
+            p = self.path.with_name("ledger_held.json")
+            try:
+                h = json.loads(p.read_text())
+            except FileNotFoundError:
+                h = {}
+            usd = float(h.get("usd") or 0.0)
+            if usd > 0:
+                day = self.d.setdefault(h["day"], {"loss_usd": 0.0, "profit_usd": 0.0, "sent": 0})
+                day["loss_usd"] = round(day["loss_usd"] + usd, 6)
+                day["held_lost_usd"] = round(day.get("held_lost_usd", 0.0) + usd, 6)
+                self._write(self.path, self.d)
+                self._write(p, {"day": h["day"], "usd": 0.0})      # 損に数えた後で消す（間で止まれば 2 重に数える＝安全な側）
+            self.held_path = p
+            return usd
 
     def today(self):
         return datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -197,6 +224,8 @@ class Ledger:
         with self.lock:
             if self.loss_today() + usd > day_cap:
                 return False
+            if self.held_path:        # 送る前に残す。書けなければ例外（送らない）
+                self._write(self.held_path, {"day": self.today(), "usd": self.held + usd})
             self.held += usd
             return True
 
@@ -205,6 +234,11 @@ class Ledger:
             self.held = max(0.0, self.held - usd)
             if self.held < 1e-9:
                 self.held = 0.0
+            if self.held_path:
+                try:
+                    self._write(self.held_path, {"day": self.today(), "usd": self.held})
+                except OSError as e:      # 消せなければ、次の起動で損に数える（多めに数える側）。後始末は続ける
+                    print("ledger_held", str(e)[:120], flush=True)
 
     others = ()          # ほかの本番 bot の帳簿。1 日の上限は全部の bot の合計で数える（12-23 オーナー指示「1 日の上限 20 ドル」。前は bot ごとに別々だった）
 
@@ -234,7 +268,7 @@ class Ledger:
             day["loss_usd"] = round(day["loss_usd"] + loss_usd, 6)
             day["profit_usd"] = round(day["profit_usd"] + profit_usd, 6)
             day["sent"] += 1
-            self.path.write_text(json.dumps(self.d, indent=1))
+            self._write(self.path, self.d)
 
 
 NO_CAP_GWEI = 1e6   # limits.yaml に無いチェーンのガス価格の上限（実質なし。x_per_tx_usd と n_daily_loss_usd で守る）。12-22 オーナー指示「許可されたチェーンの一覧は取り下げ。選択肢を狭めたくない」
@@ -1395,6 +1429,9 @@ def main():
     chains = {**CHAINS, **load_targets()}
     if MODE == "send":
         # 本番：gate.py（ExecStartPre）を通ったうえで、契約のアドレスと KMS の鍵が揃っているチェーンだけ動かす
+        lost = ledger.recover()
+        if lost:
+            log_event({"event": "recovered_held", "loss_assumed_usd": lost})
         signer = KmsSigner(os.environ["KMS_KEY_ID"], OWNER)
         chains = {n: c for n, c in chains.items() if os.environ.get(f"CONTRACT_{n.upper().replace('@', '_')}")
                   and limits.get("max_gas_gwei", {}).get(n.split("@")[0], NO_CAP_GWEI) > 0}
