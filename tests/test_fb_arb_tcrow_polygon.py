@@ -95,18 +95,27 @@ def test_step_keys_when_rpc_is_down(monkeypatch):
     json.dumps(r)
 
 
-def test_study_counts_only_tcrow_trades(monkeypatch):
-    logs = [{"blockNumber": hex(b), "transactionHash": h, "data": hex(E18)} for b, h in ((50, "0xa"), (250, "0xb"), (260, "0xc"), (400, "0xd"))]
+def test_study_counts_every_taker(monkeypatch):
+    """だれが取っても数える。片方のペアだけの普通の売買と、WPOL が増えていない取引は数えない。"""
+    me, bot = "0x" + "aa" * 20, "0x" + "bb" * 20
+    topic = lambda a: "0x" + a[2:].rjust(64, "0")  # noqa: E731
+    logs = [{"blockNumber": hex(b), "transactionHash": h, "data": "0x"} for b, h in ((50, "0xa"), (250, "0xb"), (260, "0xc"), (270, "0xe"), (400, "0xd"))]
 
     def rpc(m, p, timeout=20):
         if m == "eth_getLogs":
+            assert p[0]["address"] == u.PAIR_B and p[0]["topics"] == [u.T_SWAP]
             return logs if int(p[0]["fromBlock"], 16) == 0 else []
-        return {"gasUsed": "0x1", "effectiveGasPrice": "0x0", "logs": [{"address": u.USDT if p[0] == "0xc" else u.TOKEN.upper().replace("0X", "0x")}]}
+        pay = [{"address": u.WNATIVE, "topics": [u.T_TRANSFER, topic(u.POOL_V), topic(bot)], "data": hex(3 * E18)},
+               {"address": u.WNATIVE, "topics": [u.T_TRANSFER, topic(bot), topic(u.PAIR_A)], "data": hex((3 if p[0] == "0xe" else 2) * E18)}]
+        pairs = [u.PAIR_B] if p[0] == "0xc" else [u.PAIR_A, u.PAIR_B]
+        return {"from": u.EARNER if p[0] == "0xa" else me, "to": bot, "gasUsed": "0x1", "effectiveGasPrice": "0x0",
+                "logs": pay + [{"address": a, "topics": [u.T_SWAP], "data": "0x"} for a in pairs]}
     monkeypatch.setattr(u, "rpc", rpc)
     st, res = {"first_block": 100, "episodes": [{"block": 200, "gone_block": 300, "net_usd": 0.05}]}, {"fail_kind": {}, "errors": 0}
     u.study(st, 1000, res)
     assert st["race_cum"] == {"won_race": 1, "lost_race": 1, "unknown": 1} and st["won"][0]["their_tx"] == "0xb"
-    assert st["earner_n"] == 3 and st["earner_net_native"] == 3.0 and st["earner_other"] == 1 and st["queue"] == []
+    assert st["earner_n"] == 3 and st["earner_net_native"] == 3.0 and st["earner_other"] == 2 and st["queue"] == []
+    assert st["takers"] == {u.EARNER: 1, me: 2}
 
 
 # ---------- anvil ----------

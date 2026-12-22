@@ -13,7 +13,7 @@ CROWD/WPOL のペアは運営が「確認済みの呼び手」だけに絞って
   2. プラスなら、本番で送るのと同じ取引（PoolGapArb.take、live/Contract.sol、未デプロイ）を state override で eth_call する。
   3. ガス後の純益が MIN_NET_USD 以上なら positive に数え（同じ機会は 1 回だけ）、本番の依頼（intents）を出す。
      相手は約 1.1 WPOL まで待つので、その手前で取る。小さすぎる差は取らない（差が開くほど利益は 2 乗で増える）。
-  4. 相手が WPOL を受け取ったログを読み、同じ CROWD の取引なら、こちらが先に見ていたか（won_race / lost_race / unknown）を記録する。
+  4. ペア B の交換を読み、2 つのペアを同じ取引で通ったもの（だれでも）について、こちらが先に見ていたか（won_race / lost_race / unknown）を記録する。
 利益は WPOL そのもので数える。割り込み（サンドイッチ・フロントラン）はしない。未確定の取引は見ない。自己完結（ほかの bot を import しない）。
 """
 import json
@@ -69,6 +69,7 @@ def sel(sig):
 
 
 T_TRANSFER = "0x" + kec(b"Transfer(address,address,uint256)").hex()
+T_SWAP = "0x" + kec(b"Swap(address,uint256,uint256,uint256,uint256,address)").hex()
 HOP = "(address,uint8,uint16,address)"
 S_TAKE = sel("take(uint256," + HOP + "[],uint256)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
@@ -235,7 +236,7 @@ def min_profit_for(profit, cost_native):
 # ---------- 相手と見比べる ----------
 
 def scan(state, head, res):
-    """相手が WPOL を受け取ったログを新しい側へ読む。→ [(ブロック, 取引, 受け取った量)]"""
+    """ペア B の交換を新しい側へ読む。だれの取引でも拾う（12-22：知っている 1 人だけを見て、別の相手 0xde0a99fb に負けたのを数えていなかった）。→ [(ブロック, 取引)]"""
     tip = max(0, head - LOG_LAG)
     state.setdefault("fwd", max(0, tip - FWD_START))
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
@@ -245,38 +246,47 @@ def scan(state, head, res):
         if frm > to:
             break
         try:
-            logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": WNATIVE,
-                                        "topics": [T_TRANSFER, None, "0x" + EARNER[2:].rjust(64, "0")]}], 30) or []
+            logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": PAIR_B, "topics": [T_SWAP]}], 30) or []
         except Exception as e:  # noqa: BLE001
             k = rpc_kind(e)
             fail(res, k, "logs:" + str(e)[:120])
             if k == "rpc_range":
                 state["chunk"] = max(MIN_CHUNK, chunk // 2)
             break
-        got += [[int(lg["blockNumber"], 16), lg["transactionHash"], int(lg["data"], 16)] for lg in logs]
+        got += [[int(lg["blockNumber"], 16), lg["transactionHash"]] for lg in logs]
         state["fwd"] = to + 1
     return got
 
 
 def study(state, head, res):
-    """相手の取引のうち、CROWD を扱うものだけを見比べる。先に依頼を出せる純益を見ていた → won、見張っていたのに見ていなかった → lost、見張る前 → unknown。"""
+    """2 つのペアを同じ取引で通った（＝差を取った）取引だけを見比べる。取り手ごとの回数も残す。先に依頼を出せる純益を見ていた → won、見張っていたのに見ていなかった → lost、見張る前 → unknown。"""
     q = state.setdefault("queue", [])
     q += scan(state, head, res)
     cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     todo, state["queue"] = q[:MAX_RECEIPTS], q[MAX_RECEIPTS:][-100:]
-    for blk, tx, got in todo:
+    for blk, tx, *_ in todo:
         try:
             rc = rpc("eth_getTransactionReceipt", [tx])
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "receipt:" + str(e)[:120])
-            state["queue"].append([blk, tx, got])
+            state["queue"].append([blk, tx])
             continue
-        if not rc or not any(lg["address"].lower() == TOKEN for lg in rc.get("logs") or []):
+        logs = (rc or {}).get("logs") or []
+        who = ((rc or {}).get("from") or "").lower()
+        got = 0
+        for lg in logs:                                     # 送り主と、送り主が呼んだ契約に残った WPOL
+            if lg["address"].lower() == WNATIVE and lg["topics"][0] == T_TRANSFER:
+                me = {who, (rc.get("to") or "").lower()}
+                a, b = ("0x" + x[-40:].lower() for x in lg["topics"][1:3])
+                got += (int(lg["data"], 16) if b in me else 0) - (int(lg["data"], 16) if a in me else 0)
+        if not {PAIR_A, PAIR_B} <= {lg["address"].lower() for lg in logs} or got <= 0:
             state["earner_other"] = state.get("earner_other", 0) + 1
             continue
         gas = int(rc["gasUsed"], 16) * int(rc.get("effectiveGasPrice") or "0x0", 16)
         state["earner_net_native"] = round(state.get("earner_net_native", 0.0) + (got - gas) / E18, 6)
         state["earner_n"] = state.get("earner_n", 0) + 1
+        t = state.setdefault("takers", {})
+        t[who] = t.get(who, 0) + 1
         eps = [e for e in state.get("episodes", []) if e["block"] < blk <= e.get("gone_block", blk)]
         if eps:
             k = "won_race"
@@ -300,7 +310,8 @@ def _step(state, res):
         state["study_t"] = t0
         study(state, head, res)
     res.update({"race_cum": state.get("race_cum"), "won_examples": (state.get("won") or [])[-3:],
-                "earner_stats": {"n": state.get("earner_n", 0), "net_native": state.get("earner_net_native", 0.0), "other_txs": state.get("earner_other", 0)}})
+                "earner_stats": {"n": state.get("earner_n", 0), "net_native": state.get("earner_net_native", 0.0), "other_txs": state.get("earner_other", 0)},
+                "takers": state.get("takers", {})})
     s = parse_state(read_many(STATE_CALLS))
     if s is None:
         fail(res, "no_opportunity", "プールが読めない")
