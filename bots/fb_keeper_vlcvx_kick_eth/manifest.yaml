@@ -22,4 +22,4 @@ expectation:
   expected: "木曜 00:00 UTC の直後だけ動く。最初のブロックで取り切られるので、positive は 0 が普通。大事なのは rehearsal の額と last_takes の作り手"
   good_signs: ["rehearsal が sim_ok で、毎時 更新される", "木曜の後に last_takes が入る", "最初のブロックの後にも取り残しがある（live_log の net_usd がプラス）"]
   bad_signs: ["rehearsal が revert_no_data（時刻の上書きが中継で通らない）", "木曜の後も last_takes が空"]
-  compare: ["業者でないブロックに当たった週の割合：6 週のうち 2 週 → 測った週の値"]
+  compare: ["業者でないブロックに当たった週の割合：27 週のうち 4 週（調査役、12-23） → 測った週の値"]
