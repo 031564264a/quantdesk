@@ -1,7 +1,7 @@
-# sonic 0x65fd1142d2c9da3c2ccc54c82a61b4ae32e469df（scout: ds_scout_sonic_63b7_competitors、2026-12-22 01:15 JST 更新）
+# sonic 0x65fd1142d2c9da3c2ccc54c82a61b4ae32e469df（scout: ds_scout_sonic_63b7_competitors、2026-12-22 17:15 JST 更新）
 
 - 手口：swap(selector 0xa026383e) を 0x5543c617… に送る競合。送信者の ERC20 正味増減×DefiLlama 実価格 − 送付ネイティブ − 実測ガス（Swap ログ topic1=router）（呼び出し先 0x5543c6176feb9b4b179078205d7c29eea2e2d695）
-- 直近24時間：6 回、推定利益 0.9387 ドル、平均ガス代 0.000199 ドル
+- 直近24時間：6 回、推定利益 33.1442 ドル、平均ガス代 0.000195 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x0197760cd1a8d4d75a4dbd45d6f9c8e15ab7446a211791f82bf4e46153f87ff2
+- 証拠の取引：0x34be1255c634223a535813d898a59d43d8b564847d54022523e095868bb73bca
 - 出典：scout 単位 ds_scout_sonic_63b7_competitors の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
