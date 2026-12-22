@@ -1,15 +1,12 @@
-更新: 2026-12-22 20:00 JST
+更新: 2026-12-22 20:15 JST
 qd-ai-exec.service active
 qd-bot-arb-cycle-dryrun.service active
 qd-bot-fast-aave-small.service active
 qd-bot-fast-morpho-base.service active
 qd-bot-liq-flash-dryrun.service active
 qd-bot-liq-morpho-dryrun.service active
-qd-bot-morpho-hold-dryrun.service active
 qd-live-liq-flash-l2.service active
 qd-live-liq-morpho-base.service active
-qd-live-morpho-hold-base.service active
-qd-livestatus.service activating
 qd-llama-survey.service active
 qd-notify.service active
 qd-relay.service active
@@ -30,60 +27,61 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:            7776        3351         482           2        4264        4424
-mem qd-ai-exec.service 55MB
+Mem:            7776        3170         786           2        4141        4605
+mem qd-ai-exec.service 34MB
 mem qd-bot-arb-cycle-dryrun.service 32MB
 mem qd-bot-fast-aave-small.service 53MB
 mem qd-bot-fast-morpho-base.service 34MB
-mem qd-bot-liq-flash-dryrun.service 164MB
-mem qd-bot-liq-morpho-dryrun.service 54MB
-mem qd-bot-morpho-hold-dryrun.service 32MB
-mem qd-live-liq-flash-l2.service 78MB
-mem qd-live-liq-morpho-base.service 71MB
-mem qd-live-morpho-hold-base.service 49MB
-mem qd-llama-survey.service 69MB
+mem qd-bot-liq-flash-dryrun.service 165MB
+mem qd-bot-liq-morpho-dryrun.service 64MB
+mem qd-live-liq-flash-l2.service 79MB
+mem qd-live-liq-morpho-base.service 84MB
+mem qd-llama-survey.service 77MB
 mem qd-notify.service 17MB
-mem qd-relay.service 736MB
-mem qd-rpc-requests.service 39MB
-mem qd-runner-ds.service 377MB
-mem qd-runner.service 660MB
-mem qd-tx-skim.service 793MB
-loadavg 10.18 8.90 9.02 8/400 3404722 nproc 2
-cpu qd-ai-exec.service 20372s since Sun 2026-12-20 07:30:55 UTC
-cpu qd-bot-arb-cycle-dryrun.service 2354s since Sat 2026-12-19 09:02:22 UTC
-cpu qd-bot-fast-aave-small.service 8734s since Sat 2026-12-19 06:40:43 UTC
-cpu qd-bot-fast-morpho-base.service 1033s since Sat 2026-12-19 06:40:43 UTC
-cpu qd-bot-liq-flash-dryrun.service 15797s since Sun 2026-12-20 08:32:02 UTC
-cpu qd-bot-liq-morpho-dryrun.service 4937s since Sun 2026-12-20 04:45:51 UTC
-cpu qd-bot-morpho-hold-dryrun.service 464s since Sat 2026-12-19 09:02:24 UTC
-cpu qd-live-liq-flash-l2.service 13162s since Sun 2026-12-20 08:46:25 UTC
-cpu qd-live-liq-morpho-base.service 6456s since Sun 2026-12-20 04:45:49 UTC
-cpu qd-live-morpho-hold-base.service 515s since Sat 2026-12-19 09:02:22 UTC
-cpu qd-llama-survey.service 1s since Tue 2026-12-22 11:00:18 UTC
+mem qd-relay.service 733MB
+mem qd-rpc-requests.service 40MB
+mem qd-runner-ds.service 371MB
+mem qd-runner.service 667MB
+mem qd-tx-skim.service 62MB
+loadavg 7.89 8.41 8.77 5/437 3513851 nproc 2
+cpu qd-ai-exec.service 97s since Tue 2026-12-22 11:01:14 UTC
+cpu qd-bot-arb-cycle-dryrun.service 2362s since Sat 2026-12-19 09:02:22 UTC
+cpu qd-bot-fast-aave-small.service 8766s since Sat 2026-12-19 06:40:43 UTC
+cpu qd-bot-fast-morpho-base.service 1037s since Sat 2026-12-19 06:40:43 UTC
+cpu qd-bot-liq-flash-dryrun.service 15873s since Sun 2026-12-20 08:32:02 UTC
+cpu qd-bot-liq-morpho-dryrun.service 28s since Tue 2026-12-22 11:01:16 UTC
+cpu qd-live-liq-flash-l2.service 13224s since Sun 2026-12-20 08:46:25 UTC
+cpu qd-live-liq-morpho-base.service 32s since Tue 2026-12-22 11:01:13 UTC
+cpu qd-llama-survey.service 1s since Tue 2026-12-22 11:15:09 UTC
 cpu qd-notify.service 56s since Thu 2026-12-17 06:01:27 UTC
-cpu qd-relay.service 1907s since Tue 2026-12-22 09:48:34 UTC
-cpu qd-rpc-requests.service 0s since Tue 2026-12-22 11:00:20 UTC
-cpu qd-runner-ds.service 18141s since Sun 2026-12-20 12:45:47 UTC
-cpu qd-runner.service 66211s since Sun 2026-12-20 12:45:47 UTC
-cpu qd-tx-skim.service 67261s since Sun 2026-12-20 11:45:09 UTC
-bots_running 6
+cpu qd-relay.service 2316s since Tue 2026-12-22 09:48:34 UTC
+cpu qd-rpc-requests.service 0s since Tue 2026-12-22 11:15:11 UTC
+cpu qd-runner-ds.service 18235s since Sun 2026-12-20 12:45:47 UTC
+cpu qd-runner.service 66557s since Sun 2026-12-20 12:45:47 UTC
+cpu qd-tx-skim.service 2s since Tue 2026-12-22 11:15:09 UTC
+bots_running 5
 -- No entries --
 relay: 0 0 active running 
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:     self.finish_request(request, client_address)
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:     self.RequestHandlerClass(request, client_address, self)
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:     self.handle()
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:     self.handle_one_request()
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:     method()
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 770, in do_POST
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:     self.wfile.write(out)
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/socketserver.py", line 840, in write
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]:     self._sock.sendall(b)
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]: BrokenPipeError: [Errno 32] Broken pipe
-Dec 22 11:00:39 ip-172-31-22-67 start_relay.sh[2865353]: ----------------------------------------
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:     self.finish_request(request, client_address)
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:     self.RequestHandlerClass(request, client_address, self)
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:     self.handle()
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:     self.handle_one_request()
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:     method()
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 770, in do_POST
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:     continue
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:   File "/usr/lib/python3.12/socketserver.py", line 840, in write
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]:     self._sock.sendall(b)
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]: BrokenPipeError: [Errno 32] Broken pipe
+Dec 22 11:15:18 ip-172-31-22-67 start_relay.sh[2865353]: ----------------------------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
-enabled_bots: qd-bot-arb-cycle-dryrun.service qd-bot-fast-aave-small.service qd-bot-fast-morpho-base.service qd-bot-liq-flash-dryrun.service qd-bot-liq-morpho-dryrun.service qd-bot-morpho-hold-dryrun.service qd-runner-ds.service qd-runner.service 
+enabled_bots: qd-bot-arb-cycle-dryrun.service qd-bot-fast-aave-small.service qd-bot-fast-morpho-base.service qd-bot-liq-flash-dryrun.service qd-bot-liq-morpho-dryrun.service qd-runner-ds.service qd-runner.service 
+Dec 22 11:01:13 ip-172-31-22-67 bash[3397996]: restarted qd-live-liq-morpho-base.service (code newer)
+Dec 22 11:01:14 ip-172-31-22-67 bash[3397996]: restarted qd-ai-exec (code newer)
+Dec 22 11:01:16 ip-172-31-22-67 bash[3397996]: restarted qd-bot-liq-morpho-dryrun.service
+Dec 22 11:01:18 ip-172-31-22-67 bash[3397996]: stopped qd-live-morpho-hold-base.service
+Dec 22 11:01:19 ip-172-31-22-67 bash[3397996]: stopped qd-bot-morpho-hold-dryrun.service
