@@ -1,0 +1,79 @@
+{
+ "id": "judge-20261223-0200-cash-linea",
+ "by": "paper-judge",
+ "why": "fb_liq_aave3_linea のために CASH に linea（WETH・USDC・USDT）を足す前の symbol・decimals と、KMS のアドレスの残高",
+ "chain": "linea",
+ "calls": [
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x176211869ca2b568f2a7d4ee941e073a821ee1ff",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x176211869ca2b568f2a7d4ee941e073a821ee1ff",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa219439258ca9da29e9cc4ce5596924745e12b93",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa219439258ca9da29e9cc4ce5596924745e12b93",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

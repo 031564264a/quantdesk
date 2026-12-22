@@ -1,0 +1,79 @@
+{
+ "id": "judge-20261223-0200-cash-bera",
+ "by": "paper-judge",
+ "why": "fb_liq_morpho_bera：作り手が CASH に足した 3 つを判定役の側で確かめ直す。残高も",
+ "chain": "berachain",
+ "calls": [
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6969696969696969696969696969696969696969",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6969696969696969696969696969696969696969",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2f6f07cdcf3588944bf4c42ac74ff24bf56e7590",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2f6f07cdcf3588944bf4c42ac74ff24bf56e7590",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x549943e04f40284185054145c6e4e9568c1d3241",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x549943e04f40284185054145c6e4e9568c1d3241",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
