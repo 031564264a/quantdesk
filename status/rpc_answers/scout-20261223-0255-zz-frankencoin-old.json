@@ -1,0 +1,1309 @@
+{
+ "id": "scout-20261223-0255-zz-frankencoin-old",
+ "chain": "ethereum",
+ "by": "scout",
+ "asked": "Frankencoin・dEURO の期限切れの担保の売り出し（ForcedSale）と、清算の競売（Challenge）、建玉の一覧。値段の読み取りが無く時間だけで値下がりする競売（それより前、2025-01 まで）",
+ "answered_at": "2026-12-23 03:00:33 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x18bc65c",
+     "toBlock": "0x18d4cfb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "result_so_far": [
+    {
+     "address": "0xde12b620a8a714476a97efd14e6f7180ca653557",
+     "topics": [
+      "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+      "0x00000000000000000000000055cd2820735db56ca0965be224d71994265f8bee",
+      "0x000000000000000000000000b61caade4ccef40f4e1f5755151e4c2874ca34b6"
+     ],
+     "data": "0x0000000000000000000000006880881ae5a79f0c2657162a0f64072c075a60ce000000000000000000000000fedc5f4a6c38211c1338aa411018dfaf26612c08",
+     "blockNumber": "0x18bcb35",
+     "transactionHash": "0x31cf28c85465f3d4c6756c6760825b6bddf3598f9ab7ec87eb53bcdf25819b39",
+     "transactionIndex": "0x34",
+     "blockHash": "0xdcbc6393113f45628edae85045109fbd25f1b518233beb68278afed3165be110",
+     "blockTimestamp": "0x6aa11e53",
+     "logIndex": "0x39",
+     "removed": false
+    }
+   ],
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x18bd5fc",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x18a3fbc",
+     "toBlock": "0x18bc65b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "result_so_far": [
+    {
+     "address": "0xde12b620a8a714476a97efd14e6f7180ca653557",
+     "topics": [
+      "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+      "0x00000000000000000000000055cd2820735db56ca0965be224d71994265f8bee",
+      "0x00000000000000000000000076c642645ecc406d5f5178f661cf52d59a0de5c4"
+     ],
+     "data": "0x0000000000000000000000009cf4e932285474e72b82b288c4064054223ba502000000000000000000000000553c7f9c780316fc1d34b8e14ac2465ab22a090b",
+     "blockNumber": "0x18a4310",
+     "transactionHash": "0xcbbd1fd0cc32552fb2ec2deaf3c500075873289104aa2e5506daf0ef63a93bb3",
+     "transactionIndex": "0x1d",
+     "blockHash": "0x2d0e7dc197202bbe2ff6d51c643834c0641a2f0d95cb875497a9c333a7eb9fa3",
+     "blockTimestamp": "0x6a8eab3f",
+     "logIndex": "0x6c",
+     "removed": false
+    },
+    {
+     "address": "0xde12b620a8a714476a97efd14e6f7180ca653557",
+     "topics": [
+      "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+      "0x000000000000000000000000de60ea90ce482a964044391e149a1e6c2f6ca592",
+      "0x00000000000000000000000073030cb6cf6da2725765afa947d30bdf96f7e182"
+     ],
+     "data": "0x000000000000000000000000b668994b7e07172830f34e06a0a354b2e7503a97000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "blockNumber": "0x18a5d94",
+     "transactionHash": "0xcbda5018ced42826057237fa5c739fcc30d95e38236dbb25bba7906f4eb65611",
+     "transactionIndex": "0x32",
+     "blockHash": "0x01a2d46af4ecfb8309bd5f6bc83af180d58cf45ea5dd6db8f595f61e3b5e6319",
+     "blockTimestamp": "0x6a8feaa7",
+     "logIndex": "0x29",
+     "removed": false
+    }
+   ],
+   "chunks": 5,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x18a6e9c",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x188b91c",
+     "toBlock": "0x18a3fbb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x188d85c",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x187327c",
+     "toBlock": "0x188b91b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x187327c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x185abdc",
+     "toBlock": "0x187327b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x185abdc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x184253c",
+     "toBlock": "0x185abdb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x184253c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x1829e9c",
+     "toBlock": "0x184253b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1829e9c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x18117fc",
+     "toBlock": "0x1829e9b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x18117fc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x17f915c",
+     "toBlock": "0x18117fb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17f915c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x17e0abc",
+     "toBlock": "0x17f915b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17e0abc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x17c841c",
+     "toBlock": "0x17e0abb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17c841c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x17afd7c",
+     "toBlock": "0x17c841b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17afd7c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x17976dc",
+     "toBlock": "0x17afd7b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x17976dc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x177f03c",
+     "toBlock": "0x17976db",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x177f03c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x176699c",
+     "toBlock": "0x177f03b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x176699c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x174e2fc",
+     "toBlock": "0x176699b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x174e2fc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x1735c5c",
+     "toBlock": "0x174e2fb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1735c5c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x171d5bc",
+     "toBlock": "0x1735c5b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x171d5bc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x1704f1c",
+     "toBlock": "0x171d5bb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1704f1c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x16ec87c",
+     "toBlock": "0x1704f1b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x16ec87c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x16d41dc",
+     "toBlock": "0x16ec87b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x16d41dc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x16bbb3c",
+     "toBlock": "0x16d41db",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x16bbb3c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x16a349c",
+     "toBlock": "0x16bbb3b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x16a349c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x168adfc",
+     "toBlock": "0x16a349b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x168adfc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x167275c",
+     "toBlock": "0x168adfb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x167275c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x165a0bc",
+     "toBlock": "0x167275b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x165a0bc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x1641a1c",
+     "toBlock": "0x165a0bb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1641a1c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x162937c",
+     "toBlock": "0x1641a1b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x162937c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x1610cdc",
+     "toBlock": "0x162937b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1610cdc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x15f863c",
+     "toBlock": "0x1610cdb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x15f863c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x15dff9c",
+     "toBlock": "0x15f863b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x15dff9c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x15c78fc",
+     "toBlock": "0x15dff9b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x15c78fc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x15af25c",
+     "toBlock": "0x15c78fb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x15af25c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x1596bbc",
+     "toBlock": "0x15af25b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1596bbc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x157e51c",
+     "toBlock": "0x1596bbb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x157e51c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x1565e7c",
+     "toBlock": "0x157e51b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1565e7c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x154d7dc",
+     "toBlock": "0x1565e7b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x154d7dc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x153513c",
+     "toBlock": "0x154d7db",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x153513c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x151ca9c",
+     "toBlock": "0x153513b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x151ca9c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x15043fc",
+     "toBlock": "0x151ca9b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x15043fc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x14ebd5c",
+     "toBlock": "0x15043fb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x14ebd5c",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x14d36bc",
+     "toBlock": "0x14ebd5b",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x14d36bc",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": [
+      "0xde12b620a8a714476a97efd14e6f7180ca653557",
+      "0x7546762fdb1a6d9146b33960545c3f6394265219",
+      "0x8b3c41c649b9c7085c171cbb82337889b3604618"
+     ],
+     "fromBlock": "0x14bb01c",
+     "toBlock": "0x14d36bb",
+     "topics": [
+      [
+       "0xc9b570ab9d98bdf3e38a40fd71b20edafca42449f23ca51f0bdcbf40e8ffe175",
+       "0x67a660133c1fb4c0bb0480a5e4a9919216684052f13f0713e88fa2fbbc81d082",
+       "0xc4b384b2c5ca32c8e77081f4083be594a1ea9ba34f208a9f9a458f70608585f5",
+       "0x1eee30d91b773ac47d7485a3acb6bcd8c7c9cd8d95301b1af361baf5f0991d2e",
+       "0x7d3a26e8d43c5b70f86266bfa26c212e3c097716ff7240ccb6a9034e48754e23"
+      ]
+     ]
+    }
+   ],
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x14bb01c",
+   "max_calls": 300
+  }
+ ],
+ "relay_down": 43,
+ "incomplete": 43
+}
