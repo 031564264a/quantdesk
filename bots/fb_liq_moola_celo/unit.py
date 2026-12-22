@@ -88,6 +88,9 @@ SPRAY_GAS = 4 * 43_000 + 3 * 274_000   # 1 回の更新で外れる取引のガ�
 FEED_MAX_LAG = 100        # これより古い更新は、過去の状態を読めないことがあるので試算しない
 FEED_STALE = 1500         # 更新がこのブロック数見えなければ、読み先が変わった疑い
 MAX_UPDATES = 3           # 1 回に試算する更新の数
+TIMED_MIN_DEBT = 1000     # 更新の時刻に合わせて送る依頼を出す、いちばん小さい借金（ドル）。塵のために外れのガス代を払わない
+TIMED_MIN_USD = 20        # その試算の利益の下限（ドル）
+TIMED_TTL = 600           # 道と量の選び直し（秒）。間は同じ中身で、待つ更新の時刻だけを進める
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb2ce"    # 仮の置き場所（契約は未デプロイ）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
@@ -138,6 +141,7 @@ HOP = "(address,uint8,address)[]"
 PATHS = "(" + HOP + "," + HOP + ",uint16)"                 # (道, 2 本目の道（1 本なら空）, 2 本目の割合)
 S_AFTER_RELAY = sel("liquidateAfterRelay((address,uint256,address),uint8,address,address,address,uint256," + PATHS + ",uint256)")
 S_RELAY = sel("relay()")
+S_ROUND = sel("latestRoundData()")
 T_ANSWER = "0x" + kec(b"AnswerUpdated(int256,uint256,uint256)").hex()
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_RESERVES = sel("getReservesList()")
@@ -849,6 +853,62 @@ def timing(state, fresh, head, t0, res):
     res.update({"timing": dict(cum), "timing_examples": state["feed_seen"][-4:], "feed_last": state.get("feed_last")})
 
 
+def latest_round():
+    """Chainlink の口の (今の値段, 最後の更新の時刻)。"""
+    w = call(FEED, S_ROUND)
+    return word_int(w, 1), word_int(w, 3)
+
+
+def timed(state, head, t0, res):
+    """次の更新で割れそうな大口がいれば、その更新の時刻に合わせた依頼を 1 件出す（12-23 オーナー許可「きょかします」。Moola だけ）。
+    割れるかは更新の値段しだいなので、利益には数えない。送る係（live/feed_burst.py）が、確かめ直してから予定の時刻の前後に送る。"""
+    with at(head):
+        near = [(u, d, h) for u, d, h in unhealthy(state, ARM_HF) if h >= 10 ** 18]      # もう割れているのに残っている口座（売れない担保など）は、いつもの道が見る
+    answer, updated = latest_round()
+    out = {"near": len(near), "due_in": updated + HEARTBEAT - int(time.time())}
+    prices = read_prices(state) if near else {}
+    base_usd, native_usd = base_and_native(prices, state["unit"]) if near else (0.0, 0.0)
+    big = []
+    for user, _d, hf in near if base_usd > 0 and native_usd > 0 else ():
+        pair = pick_pair(positions_of(state, user), prices, state["unit"], base_usd)
+        if pair and pair["debt_usd"] >= TIMED_MIN_DEBT:
+            big.append((hf, user, pair))
+    out["big"] = [{"user": u, "hf": round(h / 1e18, 5), "debt_usd": round(p["debt_usd"])} for h, u, p in sorted(big, key=lambda x: x[0])[:3]]
+    res["timed"] = out
+    if not big or not 10 <= out["due_in"] <= HEARTBEAT + 5:
+        return
+    bad = {k: v for k, v in (state.get("timed_bad") or {}).items() if t0 - v < TIMED_TTL}      # 値段が下がっても割れない・売れない口座は、しばらく飛ばす
+    state["timed_bad"] = bad
+    big = [x for x in big if x[1] not in bad]
+    if not big:
+        out["why"] = "no_plan"
+        return
+    hf, user, pair = min(big, key=lambda x: x[0])
+    c = state.get("timed_plan") or {}
+    if c.get("user") != user or t0 - c.get("t", 0) > TIMED_TTL:
+        low = int(answer * min(1.0, 0.9995 * 1e18 / hf))        # ちょうど割れる値段で、道と量を選ぶ
+        with at(head, feed_stub(low, updated)):
+            best = simulate(state, user, pair, t0, time.time() + 10, [])
+            if not best:
+                out["why"] = "no_plan"
+                bad[user], state["timed_plan"] = t0, {}
+                return
+            gas, _src = gas_of(best["data"])
+        p_usd = value_usd(best["profit"], pair["debt_dec"], prices.get(pair["debt"], 0), state["unit"], base_usd)
+        cost, net = net_usd(p_usd, gas, 230 * 10 ** 9, native_usd)
+        c = state["timed_plan"] = {"user": user, "t": t0, "net_usd": round(net, 4), "gas": gas, "src": best["src"], "coll": pair["coll"], "debt": pair["debt"],
+                                   "amount": str(best["amount"]), "route": best["route"], "split": best["split"],
+                                   "min": str(min_profit_floor(best["profit"], p_usd, cost)), **split_info(best, pair)}
+    out.update({k: c[k] for k in ("user", "net_usd", "gas", "split_bps", "repay")})
+    if c["net_usd"] < TIMED_MIN_USD:
+        out["why"] = "small"
+        return
+    route, split = [tuple(h) for h in c["route"]], c["split"] and (tuple(tuple(h) for h in c["split"][0]), c["split"][1])
+    res.setdefault("intents", []).insert(0, {
+        "chain": CHAIN, "opens_at": updated + HEARTBEAT, "why": f"次の値段の更新に合わせる：{user[:10]} HF {hf / 1e18:.4f}、割れれば 約 {c['net_usd']:.0f} ドル",
+        "data": "0x" + liq_data(c["src"], c["coll"], c["debt"], user, int(c["amount"]), route, int(c["min"]), updated + 1, split).hex()})
+
+
 def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
@@ -866,6 +926,10 @@ def _step(state, res):
         timing(state, fresh, head, t0, res)
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "timing:" + str(e)[:120])
+    try:
+        timed(state, head, t0, res)
+    except Exception as e:  # noqa: BLE001
+        fail(res, rpc_kind(e), "timed:" + str(e)[:120])
     bad = unhealthy(state)
     eps = state.setdefault("episodes", {})
     bad_set = {b for b, _, _ in bad}

@@ -1,0 +1,12 @@
+# 12-23 稼ぎ手（earner-pc）。live/ai_reviewed.json には載せていない（作った役が自分で載せない）。
+# オーナー許可（12-23、会話）：値段の更新の時刻に合わせて、清算できると確かめる前に送ってよい（この単位だけ）。送り方と守りは live/feed_burst.py。
+#   審査済みの一覧に載るまで、時刻に合わせた送信はしない（feed_burst.arm が確かめる）。
+# 契約：AaveForkLiquidator（bots/fb_liq_aave2_avax の写しに、relay()・2 本に分ける売り・残った USDm を USDT に替える 1 段を足したもの）。
+# まねた相手：0xd66b0b8eb56d7cdd7a87adf218bb690e01b2c413（証拠 0x2ce406fd7207ac903e0eea73441dfa9c65c83a6e067e7d167699af09a3ed37cb、残り 172.3 USDm）
+# 出すには、owner のアドレスに CELO（ガス代）が要る。12-23 07:14 の残高は 0。入れるのはオーナー。
+guarantor: atomic_revert
+entry: liquidateAfterRelay
+contract: AaveForkLiquidator
+chains: [celo]
+# constructor(owner, pool, morpho, vault, aave, cashPool, cashFrom, cashTo) の 2 番目以降
+args_celo: [0x970b12522ca9b4054807a2c5b736149a5be6f670, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x3e59a31363e2ad014dcbc521c4a0d5757d9f3402, 0x28f209844029755fc563c1bd4fd21f42dc7ce0e4, 0x765de816845861e75a25fca122bb6898b8b1282a, 0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e]

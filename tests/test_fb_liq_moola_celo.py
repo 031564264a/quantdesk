@@ -40,8 +40,10 @@ def test_gate_and_paper_only():
     man = (D / "manifest.yaml").read_text(encoding="utf-8")
     assert check_code(src) == [] and u.NAME == D.name and u.RELAY.endswith("/paper/celo")
     assert u.EARNER in man and u.EVIDENCE_TX in man and u.POOL in man
-    assert not (D / "live").exists()                       # paper だけ：自動で本番に出る対象にしない
     sol = (D / "contracts/Contract.sol").read_text(encoding="utf-8")
+    assert sol == (D / "live/Contract.sol").read_text(encoding="utf-8")
+    y = (D / "live/live.yaml").read_text(encoding="utf-8")
+    assert f"[{u.POOL}, {u.MORPHO}, {u.VAULT}, {u.AAVE}, {u.CASH_POOL}, {u.CASH_FROM}, {u.CASH_TO}]" in y
     assert ai_live.static_check(sol, "liquidateAfterRelay") == []
 
 
@@ -272,6 +274,21 @@ def test_bytecode_swaps_through_curve_and_reverts_when_short(monkeypatch):
         tx("0x" + u.liq_data(3, coll, debt, me, 100 * E18, one, after, split=(two, 6000)).hex(), c)
         assert bal(usdt, me) == got6 and bal(debt, me) == b_me      # USDT だけが増え、USDm は増えない
         assert [bal(t, c) for t in (coll, debt, mid, mid2, usdt)] == [0] * 5
+        # 送る係の試し方（値段の口の中身と時刻だけを仮に替える）が、本物の契約で動く。更新がまだなら取り消し
+        from live import feed_burst as fb
+        api = type("A", (), {"OWNER": me, "rpc": staticmethod(lambda ch, m, p, timeout=0: rpc(m, p))})
+        cfg = dict(fb.FEED_BURST[u.NAME], agg=u.FEED)
+        now = int(rpc("eth_getBlockByNumber", ["latest", False])["timestamp"], 16)
+        rpc("anvil_setCode", [u.FEED, fb.feed_stub(4469000, now)])
+        ask = "0x" + u.liq_data(3, coll, debt, me, 10 * E18, one, 1, now + 1, (two, 6000)).hex()
+        with pytest.raises(u.RpcError) as e:
+            u.call(c, bytes.fromhex(ask[2:]), frm=me)
+        assert u.classify_revert(e.value)[1] == "NotUpdatedYet"
+        logs, gas = fb.simulate(api, cfg, c, ask, 4400000, now + 270)
+        assert 100_000 < gas < fb.MAX_GAS and any(lg["address"] == c for lg in logs)          # 契約の Liquidated の印（偽のトークンは移動の印を出さない）
+        fb.check_data(type("K", (), {"kec": staticmethod(u.kec)}), cfg, ask, now)
+        with pytest.raises(RuntimeError, match="次の更新"):
+            fb.check_data(type("K", (), {"kec": staticmethod(u.kec)}), cfg, ask, now + 180)
         monkeypatch.setattr(u, "CASH_POOL", bad_cash)               # 替えると 3% 減るプール：98% を割るので取り消し
         with pytest.raises(u.RpcError) as e:
             sim((two, 6000))
@@ -279,3 +296,49 @@ def test_bytecode_swaps_through_curve_and_reverts_when_short(monkeypatch):
     finally:
         p.terminate()
         p.wait()
+
+
+def timed_world(monkeypatch, hf, debt=41000, plan=True, age=40):
+    now = int(time.time())
+    monkeypatch.setattr(u, "unhealthy", lambda st, lim=1.0: [(a, 1, int(h * E18)) for a, h in hf.items() if h < lim])
+    monkeypatch.setattr(u, "call", lambda to, data, **k: b"".join(x.to_bytes(32, "big") for x in (8, 4469000, now - age, now - age, 8)))
+    monkeypatch.setattr(u, "read_prices", lambda st: {u.USDM: 22 * E18, u.WNATIVE: E18})
+    monkeypatch.setattr(u, "positions_of", lambda st, a: a)
+    monkeypatch.setattr(u, "pick_pair", lambda pos, *a: {"coll": u.WNATIVE, "debt": u.USDM, "amount": debt * E18, "debt_usd": debt, "debt_dec": 18, "coll_usd": debt * 1.2})
+    stubs, sims = [], []
+
+    def sim(st, user, pair, *a):
+        stubs.append(u.AT["ov"])
+        sims.append(user)
+        r = [["0x" + "11" * 20, 0, u.USDM]]
+        return {"src": 3, "route": r, "amount": 6850 * E18, "profit": 170 * E18, "data": b"", "split": (r, 2000)} if plan else None
+    monkeypatch.setattr(u, "simulate", sim)
+    monkeypatch.setattr(u, "gas_of", lambda d: (1_900_000, "estimate"))
+    return now - age, stubs, sims
+
+
+def test_timed_request_waits_for_the_next_update(monkeypatch):
+    A, B = "0x" + "aa" * 20, "0x" + "bb" * 20
+    up, stubs, sims = timed_world(monkeypatch, {A: 1.0033, B: 0.8})             # B はもう割れているのに残っている口座：いつもの道が見る
+    st, res = {"unit": E18}, {"fail_kind": {}, "errors": 0}
+    u.timed(st, 100, time.time(), res)
+    it = res["intents"][0]
+    assert sims == [A] and it["opens_at"] == up + 270 and it["chain"] == "celo" and res["timed"]["near"] == 1
+    from live import ai_live
+    from live import feed_burst as fb
+    assert it["data"][:10] == ai_live.selector_of((D / "live/Contract.sol").read_text(encoding="utf-8"), "liquidateAfterRelay")
+    fb.check_data(ai_live, fb.FEED_BURST[u.NAME], it["data"], up)                # 送る係の確かめを通る中身
+    price = int(4469000 * 0.9995 / 1.0033)
+    assert abs(int(stubs[0][u.FEED_AGG]["code"][2:].split("7f")[2][:64], 16) - price) <= 1       # ちょうど割れる値段で選ぶ
+    res2 = {"fail_kind": {}, "errors": 0}
+    u.timed(st, 160, time.time() + 60, res2)
+    assert len(sims) == 1 and res2["intents"][0]["opens_at"] == up + 270         # 10 分は選び直さない
+
+
+def test_timed_request_is_not_made_for_dust_or_hopeless(monkeypatch):
+    A = "0x" + "aa" * 20
+    for kw, why in (({"hf": {A: 1.02}}, None), ({"hf": {A: 1.001}, "debt": 900}, None), ({"hf": {A: 1.001}, "plan": False}, "no_plan"), ({"hf": {A: 1.001}, "age": 265}, None)):
+        timed_world(monkeypatch, **kw)
+        res = {"fail_kind": {}, "errors": 0}
+        u.timed({"unit": E18}, 100, time.time(), res)
+        assert "intents" not in res and res["timed"].get("why") == why, kw

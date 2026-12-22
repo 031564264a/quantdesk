@@ -266,7 +266,7 @@ if [ "$OLD" != "$NEW" ]; then
   chmod -R g+rwX $R/bots $R/runner 2>/dev/null
   echo "$CHANGED" | grep -q '^deploy/' && { cp deploy/*.service deploy/*.timer /etc/systemd/system/ 2>/dev/null; systemctl daemon-reload; }
   echo "$CHANGED" | grep -q '^deploy/qd-sync.timer' && systemctl restart qd-sync.timer
-  echo "$CHANGED" | grep -q '^live/ai_live.py' && systemctl is-active -q qd-ai-exec && systemctl restart qd-ai-exec   # 12-16 22:40
+  echo "$CHANGED" | grep -qE '^live/(ai_live|feed_burst)\.py' && systemctl is-active -q qd-ai-exec && systemctl restart qd-ai-exec   # 12-16 22:40
 fi
 # 12-15 22:00：作り手（Codex・無料 AI）の timer を確実に入れる。21:45 の services.txt に qd-free-builder.timer が無かった（一度も有効化されていない）。
 # 中身が /etc と違うか、有効でなければ、service と timer を置き直して有効化・再起動する。結果は wiki status/builder_install.txt に残す。
@@ -318,7 +318,7 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
     st=$(started_at $s); st=${st:-$ct}
     [ "$ct" -gt "$st" ] && { systemctl restart $s; echo "restarted $s (code newer)"; }
   done
-  ct=$(stat -c %Y $R/live/ai_live.py 2>/dev/null || echo 0)
+  ct=$(stat -c %Y $R/live/ai_live.py $R/live/feed_burst.py 2>/dev/null | sort -n | tail -1); ct=${ct:-0}      # 12-23：時刻合わせの部品も見る
   st=$(started_at qd-ai-exec); st=${st:-$ct}
   systemctl is-active -q qd-ai-exec && [ "$ct" -gt "$st" ] && { systemctl restart qd-ai-exec; echo "restarted qd-ai-exec (code newer)"; }
 fi

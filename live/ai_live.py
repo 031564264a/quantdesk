@@ -30,6 +30,11 @@ import requests
 from Crypto.Hash import keccak
 from eth_abi import encode
 
+try:
+    from live import feed_burst
+except ImportError:                          # python live/ai_live.py として動くとき
+    import feed_burst
+
 ROOT = Path(__file__).resolve().parents[1]
 ETC = Path("/etc/quantdesk")
 SWITCH, KILL = ETC / "AUTO_RELEASE", ETC / "KILL"
@@ -1382,6 +1387,10 @@ def execute(signer_cls=KmsSigner, now=None):
             if unit in BURST:                      # 開いた最初のブロックで終わる機会なので、いつもの道（開いた後の試算）は使わない
                 report["skipped"][f"{unit}@{chain}"] = arm_burst(unit, to, it, signer_cls, key, limits, time.time())
                 break
+            if unit in feed_burst.FEED_BURST and it.get("opens_at"):      # 値段の更新の時刻に合わせる単位（12-23 オーナー許可、Celo の Moola だけ）
+                report["skipped"][f"{unit}@{chain}"] = feed_burst.arm(sys.modules[__name__], unit, to, it, lambda: cached_signer(signer_cls, key), limits,
+                                                                      time.time(), jload(ROOT / "live" / "ai_reviewed.json", {}))
+                continue                           # いま取れる依頼（いつもの道）は止めない
             try:
                 t_seen = time.time()
                 pre = pre_open(chain, unit, to, data, it["opens_at"], limits) if it.get("opens_at") else None
