@@ -61,3 +61,73 @@ def test_small_amount_passes_when_fee_is_small_in_absolute_terms():
     big = 2 * 10 ** 15                                                              # 大きい額は今までどおり割合で見る
     d = q(data={"value": str(big)}, currencyOut={"amount": str(big * 85 // 100)})
     assert "少なすぎる" in rb.check_quote(d, OWN, big)[1]
+
+
+# ---------- 12-23 オーナー許可：Arbitrum の ETH からも配る ----------
+
+class Resp:
+    def __init__(self, code, j):
+        self.status_code, self.j, self.text = code, j, "limit"
+
+    def json(self):
+        return self.j
+
+
+def run(monkeypatch, tmp_path, args, bal=6_150_000 * 10 ** 9, codes=(200,), origin=42161, **kw):
+    amt = int(float(args[args.index("--amount-eth") + 1]) * 10 ** 18)
+    asked, sent, codes = [], [], list(codes)
+    monkeypatch.setattr(rb.bot, "KILL", tmp_path / "KILL")
+    monkeypatch.setattr(rb.time, "sleep", lambda s: None)
+    monkeypatch.setenv("KMS_KEY_ID", "test")
+    quote = q(data={"chainId": origin, "value": str(amt), **kw}, currencyIn={"amountUsd": "4.67"}, currencyOut={"amount": str(amt * 98 // 100), "amountUsd": "4.58"})
+
+    def post(url, json, timeout):
+        asked.append(json)
+        return Resp(codes.pop(0), quote)
+
+    def rpc(chain, method, params, **k):
+        sent.append((chain, method))
+        return {"eth_getBalance": hex(bal), "eth_call": "0x", "eth_estimateGas": hex(100_000), "eth_getBlockByNumber": {"baseFeePerGas": hex(2 * 10 ** 7)},
+                "eth_getTransactionCount": "0x1", "eth_sendRawTransaction": "0xh", "eth_getTransactionReceipt": {"status": "0x1"}}[method]
+    signed = []
+    monkeypatch.setattr(rb.requests, "post", post)
+    monkeypatch.setattr(rb.bot, "rpc", rpc)
+    monkeypatch.setattr(rb.bot, "KmsSigner", lambda *a: None)
+    monkeypatch.setattr(rb.bot, "sign_tx", lambda full, s: signed.append(full) or "0x")
+    monkeypatch.setattr(sys, "argv", ["relay_bridge.py", *args])
+    rb.main()
+    return asked, sent, signed
+
+
+@pytest.mark.parametrize("dest,cid", [("ethereum", 1), ("linea", 59144), ("berachain", 80094)])
+def test_from_arbitrum(monkeypatch, tmp_path, dest, cid):
+    asked, sent, signed = run(monkeypatch, tmp_path, [dest, "--from", "arbitrum", "--amount-eth", "0.003", "--send"], codes=(429, 200))
+    assert len(asked) == 2 and (asked[0]["originChainId"], asked[0]["destinationChainId"]) == (42161, cid)
+    assert asked[0]["user"] == asked[0]["recipient"] == rb.bot.OWNER
+    assert {c for c, _ in sent} == {"arbitrum"} and len(signed) == 1 and signed[0]["chainId"] == 42161 and signed[0]["value"] == 3 * 10 ** 15
+
+
+def test_default_origin_is_still_base(monkeypatch, tmp_path):
+    asked, sent, signed = run(monkeypatch, tmp_path, ["arbitrum", "--amount-eth", "0.001", "--send"], origin=8453)
+    assert asked[0]["originChainId"] == 8453 and {c for c, _ in sent} == {"base"} and signed[0]["chainId"] == 8453
+
+
+@pytest.mark.parametrize("args,kw", [
+    (["ethereum", "--from", "arbitrum", "--amount-eth", "0.003", "--send"], {"bal": 4_400_000 * 10 ** 9}),      # 残りが 0.0015 を割る
+    (["ethereum", "--from", "arbitrum", "--amount-eth", "0.0031", "--send"], {}),                              # 1 回の上限
+    (["arbitrum", "--from", "arbitrum", "--amount-eth", "0.001", "--send"], {}),
+    (["ethereum", "--from", "polygon", "--amount-eth", "0.001", "--send"], {}),                                # 送り元は 2 つだけ
+    (["ethereum", "--from", "arbitrum", "--amount-eth", "0.001", "--send"], {"origin": 8453}),                 # 見積もりのチェーンが違う
+    (["ethereum", "--from", "arbitrum", "--amount-eth", "0.001", "--send"], {"codes": (429, 429, 429)}),
+])
+def test_from_arbitrum_refuses(monkeypatch, tmp_path, args, kw):
+    signed = []
+    with pytest.raises(SystemExit):
+        signed = run(monkeypatch, tmp_path, args, **kw)[2]
+    assert signed == []
+
+
+def test_kill_switch_stops_it(monkeypatch, tmp_path):
+    (tmp_path / "KILL").write_text("")
+    with pytest.raises(SystemExit, match="停止スイッチ"):
+        run(monkeypatch, tmp_path, ["ethereum", "--from", "arbitrum", "--amount-eth", "0.001", "--send"])

@@ -169,6 +169,7 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R
 fi
 # 12-17 00:26 オーナー指示：live/bridge_request.json の依頼を 1 回だけ実行する
 # （KMS のアドレスの Base の ETH → 同じアドレスの Arbitrum・Polygon。relay_bridge.py の守り付き）。AUTO_RELEASE があり停止スイッチが無いときだけ。
+# 12-23 オーナー許可「はい、分配機能を直してください」：moves の "from" に arbitrum と書けば、Arbitrum の ETH から送る（書かなければ今までどおり Base）。
 # 同じ id は二度と実行しない（/var/lib/quantdesk/bridge_done_<id>）。結果は wiki status/relay_bridge.txt。
 if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R/live/bridge_request.json ]; then
   BR_ID=$(/home/ubuntu/qd/bin/python -c "import json;print(json.load(open('$R/live/bridge_request.json'))['id'])" 2>/dev/null)
@@ -183,11 +184,11 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ] && [ -f $R
   if [ -n "$BR_ID" ] && [ ! -f /var/lib/quantdesk/bridge_done_$BR_ID ]; then
     touch /var/lib/quantdesk/bridge_done_$BR_ID
     { echo "id=$BR_ID at=$(date -u +%FT%TZ)"
-      /home/ubuntu/qd/bin/python -c "import json;[print(m['chain'],m['amount_eth']) for m in json.load(open('$R/live/bridge_request.json'))['moves']]" |
-      while read CH AM; do
-        echo "--- $CH $AM"
+      /home/ubuntu/qd/bin/python -c "import json;[print(m['chain'],m['amount_eth'],m.get('from') or 'base') for m in json.load(open('$R/live/bridge_request.json'))['moves']]" |
+      while read CH AM FR; do
+        echo "--- $FR -> $CH $AM"
         ( cd $R/live/bots/liq_flash_l2 && $U env $(grep '^KMS_KEY_ID=' /etc/quantdesk/liq_flash_l2.env) AWS_REGION=us-east-1 \
-            timeout 300 /home/ubuntu/qd/bin/python relay_bridge.py "$CH" --amount-eth "$AM" --send ) 2>&1 || true
+            timeout 300 /home/ubuntu/qd/bin/python relay_bridge.py "$CH" --from "$FR" --amount-eth "$AM" --send </dev/null ) 2>&1 || true
         sleep 10
       done; } > $R/wiki/status/relay_bridge.txt 2>&1
   fi
