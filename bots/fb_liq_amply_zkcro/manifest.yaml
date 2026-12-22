@@ -1,0 +1,23 @@
+name: fb_liq_amply_zkcro
+author: builder/opus-5.6
+type: liquidation            # 清算（Aave v3 型）。見るだけ
+template: none
+chain: zkcro
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: true       # live/ なし・intents なし
+balance_usd: 0
+guarantor: none              # 送信しない
+earner_evidence: >
+  契約 0x3fda0ad815cbab489ee74d81c1723c6a20b1b52a（送り主 0x1dca3952…）。11-25〜12-20 に 47 件。
+  証拠の取引 0x0c808b3381cfef7697d9328c0fd1bc16f19d877fa7ae0128cac59a19f298fb67（元手なし、残り 441.87 wzkCRO）。
+not_duplicate: Cronos zkEVM を見る単位は無い。
+simulates: >
+  担保と借金の組・大きさをオラクルと V2 のプールの残高から計算し、本体の liquidationCall だけを state override で残高と許可を置いて eth_call する。
+unverified: >
+  サーバーの中継（paper/zkcro）での動作。売る所は計算だけ。EraVM 用のコンパイラ（zksolc）が無いので契約は作れていない。
+expectation:
+  expected: "ふだんは機会 0。view が ok なら本当に無い。値下がりの日に 1 件 1〜20 ドル。"
+  good_signs: ["view が ok", "replay.status が ok", "unread が約 20 回で 0"]
+  bad_signs: ["view が incomplete のまま", "replay.status が mismatch"]
