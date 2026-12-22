@@ -1,0 +1,66 @@
+{
+ "id": "scout-20261222-2115-ajna-polygon",
+ "chain": "polygon",
+ "by": "scout",
+ "asked": "Ajna の Kick・Take・BucketTake・AuctionSettle（4 日、全プール）。kick から take までの時間と取り手を測る。台帳の Take・Kick の署名の引数の数が違う疑いの確かめ",
+ "answered_at": "2026-12-22 21:15:28 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x5eb764c",
+     "toBlock": "0x5ee194c",
+     "topics": [
+      [
+       "0x9f9a32e7f0271518f9b1895d0b1f2f4f73ed305e48b0a3782932094f9d00d948",
+       "0x4591b2dfbebff121b3ccd19ae2407e59a9cefd959b35e12d82752cb5bc6eb757",
+       "0xcb6905a59200cc485bfe6d2168392e96a0f204daf9e3937dff19180cb0d796a4",
+       "0x91a9dcdd01df8b934f14307641e884e0ea6e414bf05fe8daf8c74a28f69b55ee"
+      ]
+     ]
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [
+    {
+     "address": "0x3c48f447c67579265828160de2646890e231f9ae",
+     "topics": [
+      "0x4591b2dfbebff121b3ccd19ae2407e59a9cefd959b35e12d82752cb5bc6eb757",
+      "0x0000000000000000000000002d5effff6bda191c7c6bd15d82d1deae51954f17"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000272cc3319738400000000000000000000000000000000000000000000000000029df1c5a92dddf000000000000000000000000000000000000000000000000000020e6e39fc3b10000000000000000000000000000000000000000000000000000000000000001",
+     "blockNumber": "0x5eba470",
+     "transactionHash": "0xc2f99b5627446c5141a634a44ce84c1810c50ff897d2400afcfa8d943d81633d",
+     "transactionIndex": "0x3",
+     "blockHash": "0x20a71f2e0b5d4f5e89179c6e45f6bca4a4593c2043e84731bdf8a9bc9b17786c",
+     "blockTimestamp": "0x6b26b69b",
+     "logIndex": "0xc",
+     "removed": false
+    },
+    {
+     "address": "0x3c48f447c67579265828160de2646890e231f9ae",
+     "topics": [
+      "0x91a9dcdd01df8b934f14307641e884e0ea6e414bf05fe8daf8c74a28f69b55ee",
+      "0x0000000000000000000000002d5effff6bda191c7c6bd15d82d1deae51954f17"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000022e9fa0a42221",
+     "blockNumber": "0x5eba470",
+     "transactionHash": "0xc2f99b5627446c5141a634a44ce84c1810c50ff897d2400afcfa8d943d81633d",
+     "transactionIndex": "0x3",
+     "blockHash": "0x20a71f2e0b5d4f5e89179c6e45f6bca4a4593c2043e84731bdf8a9bc9b17786c",
+     "blockTimestamp": "0x6b26b69b",
+     "logIndex": "0xd",
+     "removed": false
+    }
+   ],
+   "chunks": 5,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x5ebc46c"
+  }
+ ]
+}
