@@ -366,11 +366,13 @@ if [ ! -f $R/config/chains.json ] || [ $R/tools/verify_chains.py -nt $R/config/c
   CHANGED="$CHANGED
 config/agentdesk.yaml"
 fi
-ct=$($U git log -1 --format=%ct -- quantdesk/agentdesk/rpc_relay.py config/agentdesk.yaml start_relay.sh 2>/dev/null); ct=${ct:-0}   # 12-18：起動スクリプトの変更でも再起動
+# 12-22：中継の「まだ入っていない取引」の受け取り（pending_feed.py）に使う。無ければ入れる（無くても中継は動く）
+$U /home/ubuntu/qd/bin/python -c "import websockets.sync.client" 2>/dev/null || timeout 120 $U /home/ubuntu/qd/bin/pip install -q "websockets>=12" >/dev/null 2>&1
+ct=$($U git log -1 --format=%ct -- quantdesk/agentdesk/rpc_relay.py quantdesk/agentdesk/pending_feed.py config/agentdesk.yaml start_relay.sh 2>/dev/null); ct=${ct:-0}   # 12-18：起動スクリプトの変更でも再起動
 st=$(started_at qd-relay); st=${st:-$ct}
 if # DeepSeek 作り手が変わった、または agents_ds/RUN_NOW が更新されたら、毎時の時刻を待たずにすぐ1回動かす（動作確認用）
 echo "$CHANGED" | grep -q '^agents_ds/' && systemctl start --no-block qd-ds-builder.service && echo "started qd-ds-builder"
-echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
+echo "$CHANGED" | grep -q '^quantdesk/agentdesk/rpc_relay.py\|^quantdesk/agentdesk/pending_feed.py\|^config/agentdesk.yaml' || [ "$ct" -gt "$st" ]; then
   systemctl restart qd-relay; echo "restarted qd-relay"
 fi
 chmod -R g+rwX $R/bots $R/runner 2>/dev/null   # 取り込んだ新しい単位のフォルダも qdbot が書けるように

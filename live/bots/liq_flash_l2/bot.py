@@ -19,6 +19,7 @@
 import json
 import os
 import re
+import sys
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -1059,6 +1060,14 @@ def main():
     threads = [Chain(n, c, stats, limits, ledger, signer) for n, c in chains.items()]
     for t in threads:
         t.start()
+    # 12-22（1 日 5〜30 ドルの目標）：値段の更新のすぐ後ろに並ぶ清算（follow.py）。読めなくても、今までの動きは止めない
+    try:
+        import follow
+        for t in threads:
+            if t.n in follow.CHAINS:
+                follow.Follow(t, sys.modules[__name__]).start()
+    except Exception as e:  # noqa: BLE001
+        stats["follow_error"] = f"{type(e).__name__}: {e}"[:200]
     while True:
         time.sleep(30)
         stats["updated"] = int(time.time())

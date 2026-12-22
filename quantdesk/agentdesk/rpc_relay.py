@@ -15,6 +15,7 @@ import time
 from collections import OrderedDict, defaultdict, deque
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from quantdesk.agentdesk.pending_feed import answer as feed_answer, start as start_feeds
 
 COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response": 120, "plan_limited": 3600}
 # 提供元の側の都合で断られたエラー（無料枠でそのチェーン・メソッドが使えない、URL が違う等）。
@@ -965,6 +966,7 @@ def build_router(cfg: dict) -> Router:
 
 def serve(cfg: dict):
     router = build_router(cfg)
+    feeds = start_feeds(cfg["rpc"].get("pending_feeds"))   # 12-22：まだ入っていない取引の受け取り（pending_feed.py。読むだけ）
     host, port = cfg["rpc"]["listen"].split(":")
 
     class H(BaseHTTPRequestHandler):
@@ -986,9 +988,12 @@ def serve(cfg: dict):
             fresh = self.headers.get("X-QD-Fresh") == "1"
             t0 = time.monotonic()
             lane = effective_lane(parts[0], caller, str(body.get("method", "")))
-            res = router.call(lane, parts[1], body["method"], body.get("params", []),
-                              lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p)), fresh=fresh)
-            note_handler_ms(lane, (time.monotonic() - t0) * 1000)
+            if str(body["method"]).startswith("qd_"):      # 中継が自分で答える（待ち時間は handler_ms に数えない）
+                res = feed_answer(feeds, parts[1], body["method"], body.get("params", []))
+            else:
+                res = router.call(lane, parts[1], body["method"], body.get("params", []),
+                                  lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p)), fresh=fresh)
+                note_handler_ms(lane, (time.monotonic() - t0) * 1000)
             if "_raw" in res and body.get("id", 1) == 1:
                 out = res["_raw"]
             else:
@@ -1003,7 +1008,7 @@ def serve(cfg: dict):
             self.wfile.write(out)
 
         def do_GET(self):
-            out = json.dumps(router.stats(), indent=1).encode()
+            out = json.dumps({**router.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}}, indent=1).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(out)))
