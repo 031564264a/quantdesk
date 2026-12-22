@@ -1,8 +1,7 @@
-更新: 2026-12-23 00:45 JST
+更新: 2026-12-23 00:54 JST
 qd-ai-exec.service active
 qd-bot-fast-aave-small.service active
 qd-bot-liq-flash-dryrun.service active
-qd-coverage.service active
 qd-live-liq-flash-l2.service active
 qd-live-liq-morpho-base.service active
 qd-notify.service active
@@ -24,20 +23,19 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:            7776        3242         387           2        4467        4533
+Mem:            7776        3196         422           2        4479        4580
 mem qd-ai-exec.service 39MB
-mem qd-bot-fast-aave-small.service 33MB
-mem qd-bot-liq-flash-dryrun.service 187MB
-mem qd-coverage.service 51MB
-mem qd-live-liq-flash-l2.service 88MB
-mem qd-live-liq-morpho-base.service 90MB
+mem qd-bot-fast-aave-small.service 32MB
+mem qd-bot-liq-flash-dryrun.service 193MB
+mem qd-live-liq-flash-l2.service 89MB
+mem qd-live-liq-morpho-base.service 91MB
 mem qd-notify.service 17MB
-mem qd-relay.service 788MB
-mem qd-rpc-requests.service 49MB
-mem qd-runner-ds.service 381MB
-mem qd-runner.service 686MB
+mem qd-relay.service 796MB
+mem qd-rpc-requests.service 52MB
+mem qd-runner-ds.service 385MB
+mem qd-runner.service 688MB
 mem qd-tx-skim.service 281MB
-loadavg 16.61 13.68 12.80 10/491 724611 nproc 2
+loadavg 9.41 11.71 12.37 5/600 761771 nproc 2
 weight qd-ai-exec.service 1000
 weight qd-bot-fast-aave-small.service 30
 weight qd-bot-liq-flash-dryrun.service 30
@@ -48,36 +46,35 @@ weight qd-rpc-requests.service 30
 weight qd-runner-ds.service 30
 weight qd-runner.service 30
 weight qd-tx-skim.service 30
-cpu qd-ai-exec.service 357s since Tue 2026-12-22 14:54:58 UTC
-cpu qd-bot-fast-aave-small.service 138s since Tue 2026-12-22 12:31:33 UTC
-cpu qd-bot-liq-flash-dryrun.service 251s since Tue 2026-12-22 14:19:05 UTC
-cpu qd-coverage.service 1s since Tue 2026-12-22 15:45:14 UTC
-cpu qd-live-liq-flash-l2.service 1242s since Tue 2026-12-22 14:19:03 UTC
-cpu qd-live-liq-morpho-base.service 325s since Tue 2026-12-22 14:54:58 UTC
+cpu qd-ai-exec.service 424s since Tue 2026-12-22 14:54:58 UTC
+cpu qd-bot-fast-aave-small.service 145s since Tue 2026-12-22 12:31:33 UTC
+cpu qd-bot-liq-flash-dryrun.service 279s since Tue 2026-12-22 14:19:05 UTC
+cpu qd-live-liq-flash-l2.service 1374s since Tue 2026-12-22 14:19:03 UTC
+cpu qd-live-liq-morpho-base.service 386s since Tue 2026-12-22 14:54:58 UTC
 cpu qd-notify.service 58s since Thu 2026-12-17 06:01:27 UTC
-cpu qd-relay.service 3002s since Tue 2026-12-22 14:19:14 UTC
-cpu qd-rpc-requests.service 0s since Tue 2026-12-22 15:45:13 UTC
-cpu qd-runner-ds.service 21707s since Sun 2026-12-20 12:45:47 UTC
-cpu qd-runner.service 68420s since Sun 2026-12-20 12:45:47 UTC
-cpu qd-tx-skim.service 2316s since Tue 2026-12-22 12:45:18 UTC
+cpu qd-relay.service 3313s since Tue 2026-12-22 14:19:14 UTC
+cpu qd-rpc-requests.service 1s since Tue 2026-12-22 15:45:13 UTC
+cpu qd-runner-ds.service 21836s since Sun 2026-12-20 12:45:47 UTC
+cpu qd-runner.service 68489s since Sun 2026-12-20 12:45:47 UTC
+cpu qd-tx-skim.service 2454s since Tue 2026-12-22 12:45:18 UTC
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]: During handling of the above exception, another exception occurred:
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]: Traceback (most recent call last):
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:     self.finish_request(request, client_address)
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:     self.RequestHandlerClass(request, client_address, self)
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socketserver.py", line 763, in __init__
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:     self.finish()
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socketserver.py", line 825, in finish
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:     self.wfile.close()
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socket.py", line 725, in write
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:     return self._sock.send(b)
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]:            ^^^^^^^^^^^^^^^^^^
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]: BrokenPipeError: [Errno 32] Broken pipe
-Dec 22 15:44:42 ip-172-31-22-67 start_relay.sh[300118]: ----------------------------------------
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]: During handling of the above exception, another exception occurred:
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]: Traceback (most recent call last):
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:     self.finish_request(request, client_address)
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:     self.RequestHandlerClass(request, client_address, self)
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socketserver.py", line 763, in __init__
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:     self.finish()
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socketserver.py", line 825, in finish
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:     self.wfile.close()
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:   File "/usr/lib/python3.12/socket.py", line 725, in write
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:     return self._sock.send(b)
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]:            ^^^^^^^^^^^^^^^^^^
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]: BrokenPipeError: [Errno 32] Broken pipe
+Dec 22 15:49:36 ip-172-31-22-67 start_relay.sh[300118]: ----------------------------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-fast-aave-small.service qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner.service 
