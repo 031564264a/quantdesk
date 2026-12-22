@@ -47,16 +47,16 @@ def test_build_finds_blind_spots_and_remembers(tmp_path):
     asked = []
 
     def rpc_for(ch):
-        return lambda m, p: asked.append((m, p[0])) or {"result": rc((USDC, CT, P1, 100), (USDC, P1, CT, 103))}
+        return lambda m, p: asked.append((m, p[0])) or {"result": {"value": "0x0"} if m == "eth_getTransactionByHash" else rc((USDC, CT, P1, 100), (USDC, P1, CT, 103))}
     o, cache = c.build(root, st, data, 1_797_900_000, rpc_for)
     assert o["active_units"] == 2 and o["unit_methods"] == {"清算": 1, "償還・価格差": 1} and o["liq_share"] == 0.5
-    assert o["groups"] == 1 and len(asked) == 1 and asked[0][0] == "eth_getTransactionReceipt"     # 少ない回数・送り手の多い呼び先は入れない
+    assert o["groups"] == 1 and len(asked) == 2 and asked[0][0] == "eth_getTransactionReceipt"     # 少ない回数・送り手の多い呼び先は入れない
     assert o["candidates"][0]["to"] == CT and o["candidates"][0]["kind"] == "roundtrip"
     assert o["events_seen_share"] == 0.3 and [b["addr"] for b in o["blind_contracts"]] == [P2]
     assert o["pick"]["見ていない軸"] == "未" and o["pick"]["盲点の契約"]["addr"] == P2 and "今回の 3 枠" in c.to_md(o)
     (data / "coverage_cache.json").write_text(json.dumps(cache))
     c.build(root, st, data, 1_797_900_000, rpc_for)
-    assert len(asked) == 1                                                                          # 1 度分けた組は読み直さない
+    assert len(asked) == 2                                                                          # 1 度分けた組は読み直さない
 
 
 def test_empty_inputs_do_not_crash(tmp_path):
@@ -64,3 +64,24 @@ def test_empty_inputs_do_not_crash(tmp_path):
     (tmp_path / "live").mkdir()
     o, _ = c.build(tmp_path, tmp_path / "s", tmp_path / "d", 1_797_900_000, None)
     assert o["pick"] == {"まねできる形の相手": None, "盲点の契約": None, "見ていない軸": None} and c.to_md(o)
+
+
+def test_native_payment_is_not_a_candidate():
+    """native を付けて買っただけの取引（受領書では one_sided に見える）は候補に入れない。前の分け方のままの記録は読み直す。"""
+    g = {"base|" + CT + "|0xaa": {"n": 9, "senders": 1, "med_usd": 1.0, "tx": "0x1"}}
+    old = {k: {"kind": "one_sided", "gain": {USDC: "3"}, "at": 1000} for k in g}
+    ans = {"eth_getTransactionReceipt": rc((USDC, P1, ME, 3)), "eth_getTransactionByHash": {"value": hex(5 * 10 ** 18)}}
+    calls = []
+    rpc_for = lambda ch: lambda m, p: calls.append(m) or {"result": ans[m]}  # noqa: E731
+    cache = dict(old)
+    assert c.classify_new(g, cache, rpc_for, 1000, 10) == 1 and next(iter(cache.values()))["kind"] == "native_paid"
+    ans["eth_getTransactionByHash"] = {"value": "0x0"}
+    cache = dict(old)
+    c.classify_new(g, cache, rpc_for, 1000, 10)
+    assert next(iter(cache.values())) == {"kind": "one_sided", "gain": {USDC: "3"}, "at": 1000, "native": "0"}
+    n = len(calls)
+    assert c.classify_new(g, cache, rpc_for, 1000, 10) == 0 and len(calls) == n           # 確かめたものは読み直さない
+    ans["eth_getTransactionByHash"] = None                                                 # 読めなければ候補にしない
+    cache = dict(old)
+    c.classify_new(g, cache, rpc_for, 1000, 10)
+    assert next(iter(cache.values()))["kind"] == "unread"

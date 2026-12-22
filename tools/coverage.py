@@ -5,6 +5,7 @@
   2. まねできる形の相手：流し見の当たりを（チェーン・呼び先・関数）でまとめ、受領書 1 件で形を分ける。
      roundtrip＝同じ取引で同じ通貨が出て、増えて戻る（元手の要らない形の候補）／one_sided＝受け取りだけ（報酬か、ただの受け取りか要確認）／
      inventory＝渡した通貨と受け取った通貨が違う（在庫の売買。利益は評価額の差。まねしない）／spend・none。
+     native_paid＝取引に native を付けて払っている（受領書には出ない。12-22：roundtrip・one_sided の上位 9 件のうち、読めた 7 件が全部これ＝普通の買い物）。
   3. 盲点の契約：この 7 日に清算・harvest・償還が 20 回以上あるのに、どの単位にもアドレスが無いもの。
   4. 観測そのものの薄い所：流し見の割合が低いチェーン、1 件も拾えていない署名、notes/coverage_axes.md の「最後に確かめた日」が古い軸。
   5. 今回の 3 枠：2・3・4 から 1 つずつ。時刻で順番に回す（同じ上位だけを見続けない）。
@@ -24,6 +25,7 @@ from rpc_requests import TRANSFER, Budget, make_rpc  # noqa: E402
 CLASSIFY_PER_RUN = int(os.environ.get("COVERAGE_CLASSIFY", "200"))
 DEADLINE_SEC = 240
 MIN_N, MAX_SENDERS = 5, 8
+GAIN_KINDS = ("roundtrip", "one_sided")     # まねできる形の候補
 METHODS = (("清算", r"liq|hold|absorb|dust"), ("償還・価格差", r"redeem|peg|bridged"), ("循環裁定", r"arb|cycle|backrun|xvenue|venue_split"),
            ("報酬（harvest・keeper）", r"keeper|harvest|beefy|aura|convex"), ("競売", r"auction|ajna|clip|comet"))
 
@@ -117,7 +119,8 @@ def classify_new(groups, cache, rpc_for, now, limit):
     q = collections.defaultdict(list)
     for k, v in sorted(groups.items(), key=lambda kv: -kv[1]["n"] * min(kv[1]["med_usd"], 100)):
         c = cache.get(k)
-        if c is None or (c["kind"] == "unread" and now - c["at"] > 6 * 3600):
+        # 12-22：native の払いを見る前に roundtrip・one_sided と分けたもの（native の印が無い）は読み直す
+        if c is None or (c["kind"] == "unread" and now - c["at"] > 6 * 3600) or (c["kind"] in GAIN_KINDS and "native" not in c):
             q[k.split("|")[0]].append(k)
     done = 0
     while q and done < limit:
@@ -131,7 +134,18 @@ def classify_new(groups, cache, rpc_for, now, limit):
             if r.get("error") == "budget_exhausted":
                 return done
             kind, tok = classify(r["result"]) if isinstance(r.get("result"), dict) else ("unread", {})
-            cache[k] = {"kind": kind, "gain": tok, "at": int(now)}
+            row = {"kind": kind, "gain": tok, "at": int(now)}
+            if kind in GAIN_KINDS:           # 受領書だけでは払った native が見えない：取引の value を確かめる
+                t = rpc_for(ch)("eth_getTransactionByHash", [groups[k]["tx"]])
+                if t.get("error") == "budget_exhausted":
+                    return done
+                paid = int((t.get("result") or {}).get("value") or "0x0", 16) if isinstance(t.get("result"), dict) else None
+                row["native"] = None if paid is None else str(paid)
+                if paid is None:
+                    row = {"kind": "unread", "gain": {}, "at": int(now)}
+                elif paid > 0:
+                    row["kind"] = "native_paid"
+            cache[k] = row
             done += 1
     return done
 
@@ -162,7 +176,7 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
     for k, v in groups.items():
         ch, to, s = k.split("|")
         kd = cache.get(k, {}).get("kind")
-        if kd in ("roundtrip", "one_sided") and to not in addrs:
+        if kd in GAIN_KINDS and to not in addrs:
             cand.append({"chain": ch, "to": to, "sel": s, "kind": kd, **v, "gain": cache[k]["gain"], "same_sel_chains": len(sel_chains[s])})
     cand.sort(key=lambda c: (c["kind"] != "roundtrip", -c["n"] * min(c["med_usd"], 100)))
     led = jload(status / "event_ledger.json", {})
@@ -213,7 +227,7 @@ def to_md(o):
 def main():
     root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
     status, data = root / "wiki" / "status", root / "data"
-    budget, made = Budget(CLASSIFY_PER_RUN + 20, DEADLINE_SEC), {}
+    budget, made = Budget(CLASSIFY_PER_RUN * 2 + 20, DEADLINE_SEC), {}
     out, cache = build(root, status, data, time.time(), lambda ch: made.setdefault(ch, make_rpc(ch, budget)))
     data.mkdir(exist_ok=True)
     for p, v in ((data / "coverage_cache.json", cache), (data / "coverage_history.json", out["history"]), (data / "coverage.json", out)):

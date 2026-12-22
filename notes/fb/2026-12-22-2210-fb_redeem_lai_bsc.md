@@ -50,3 +50,7 @@ Liquity v1 型のステーブルは額面 − 手数料（0.5%〜）で BNB に�
 
 依頼中：earner-20261222-2210-troves-*（27 チェーン・3 日分の TroveUpdated）。同じ型のステーブルを見つけて、差が放置されている所を探す。
 12-22 22:08 に近い 2〜4 万ブロックだけを先に見た 10 チェーン（arbitrum・optimism・polygon・avalanche・gnosis・linea・scroll・sonic・mantle・celo）では Linea の 1 つだけ。ethereum・base は公開 RPC で読めなかった。
+
+## 22:18 追記
+- まねた相手の 1 人 0x0000000000ca71… は、ほかの取引でプールの値段を操作している（notes/earners/2026-12-22-dormant-gap-collectors.md）。この単位がまねるのは公開の償還だけ。プールの値段を動かして差を作ることはしない。
+- 契約は、買う量がプールの値段を動かすが、同じ取引で売り戻さない（償還で焼かれる）ので、操作の形ではない。
