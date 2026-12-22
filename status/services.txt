@@ -1,4 +1,4 @@
-更新: 2026-12-23 06:16 JST
+更新: 2026-12-23 06:19 JST
 qd-ai-exec.service active
 qd-bot-fast-aave-small.service active
 qd-bot-liq-flash-dryrun.service active
@@ -24,20 +24,20 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:            7776        2774        1833           2        3491        5001
+Mem:            7776        2588        1984           2        3527        5187
 mem qd-ai-exec.service 50MB
 mem qd-bot-fast-aave-small.service 32MB
-mem qd-bot-liq-flash-dryrun.service 192MB
+mem qd-bot-liq-flash-dryrun.service 196MB
 mem qd-live-liq-flash-l2.service 97MB
 mem qd-live-liq-morpho-base.service 92MB
 mem qd-notify.service 17MB
-mem qd-relay.service 604MB
-mem qd-rpc-requests.service 89MB
-mem qd-runner-ds.service 289MB
-mem qd-runner-fast.service 114MB
-mem qd-runner.service 558MB
+mem qd-relay.service 384MB
+mem qd-rpc-requests.service 90MB
+mem qd-runner-ds.service 331MB
+mem qd-runner-fast.service 117MB
+mem qd-runner.service 561MB
 mem qd-tx-skim.service 799MB
-loadavg 15.04 14.81 15.65 20/675 435538 nproc 2
+loadavg 24.04 19.88 17.58 49/608 447931 nproc 2
 weight qd-ai-exec.service 1000
 weight qd-bot-fast-aave-small.service 30
 weight qd-bot-liq-flash-dryrun.service 30
@@ -49,38 +49,39 @@ weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner.service 10
 weight qd-tx-skim.service 10
-cpu qd-ai-exec.service 257s since Tue 2026-12-22 20:59:28 UTC
-cpu qd-bot-fast-aave-small.service 78s since Tue 2026-12-22 19:25:48 UTC
-cpu qd-bot-liq-flash-dryrun.service 166s since Tue 2026-12-22 20:25:33 UTC
-cpu qd-live-liq-flash-l2.service 729s since Tue 2026-12-22 20:25:32 UTC
-cpu qd-live-liq-morpho-base.service 314s since Tue 2026-12-22 20:16:49 UTC
+cpu qd-ai-exec.service 312s since Tue 2026-12-22 20:59:28 UTC
+cpu qd-bot-fast-aave-small.service 81s since Tue 2026-12-22 19:25:48 UTC
+cpu qd-bot-liq-flash-dryrun.service 186s since Tue 2026-12-22 20:25:33 UTC
+cpu qd-live-liq-flash-l2.service 781s since Tue 2026-12-22 20:25:32 UTC
+cpu qd-live-liq-morpho-base.service 332s since Tue 2026-12-22 20:16:49 UTC
 cpu qd-notify.service 0s since Tue 2026-12-22 19:57:52 UTC
-cpu qd-relay.service 611s since Tue 2026-12-22 20:59:39 UTC
-cpu qd-rpc-requests.service 0s since Tue 2026-12-22 21:15:14 UTC
-cpu qd-runner-ds.service 406s since Tue 2026-12-22 19:25:48 UTC
-cpu qd-runner-fast.service 1279s since Tue 2026-12-22 19:25:48 UTC
-cpu qd-runner.service 733s since Tue 2026-12-22 19:25:48 UTC
-cpu qd-tx-skim.service 740s since Tue 2026-12-22 19:25:48 UTC
-cpu_pressure some avg10=90.96 avg60=82.88 avg300=81.23 total=5342659218
-proc_stat cpu  816818 135504 85875 49077 44061 0 14980 180916 0 0
+cpu qd-relay.service 101s since Tue 2026-12-22 21:17:04 UTC
+cpu qd-rpc-requests.service 0s since Tue 2026-12-22 21:18:17 UTC
+cpu qd-runner-ds.service 422s since Tue 2026-12-22 19:25:48 UTC
+cpu qd-runner-fast.service 1321s since Tue 2026-12-22 19:25:48 UTC
+cpu qd-runner.service 752s since Tue 2026-12-22 19:25:48 UTC
+cpu qd-tx-skim.service 743s since Tue 2026-12-22 19:25:48 UTC
+cpu_pressure some avg10=95.11 avg60=94.11 avg300=87.53 total=5539493648
+proc_stat cpu  844023 138069 89144 49310 44314 0 15424 188956 0 0
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:   File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:     self.finish_request(request, client_address)
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:   File "/usr/lib/python3.12/socketserver.py", line 362, in finish_request
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:     self.RequestHandlerClass(request, client_address, self)
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:   File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:     self.handle()
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:   File "/usr/lib/python3.12/http/server.py", line 436, in handle
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:     self.handle_one_request()
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:   File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:     method()
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 1094, in do_POST
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:     if p.name.startswith("drpc_") and "live" not in p.lanes and not set(p.chains) & LIVE_OFF_CHAINS:
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]:                                                     ^^^^^^^^
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]: AttributeError: 'list' object has no attribute 'get'
-Dec 22 21:16:03 ip-172-31-22-67 start_relay.sh[377675]: ----------------------------------------
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]:     method()
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]:   File "/home/ubuntu/quantdesk/quantdesk/agentdesk/rpc_relay.py", line 1114, in do_POST
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]:     parts = self.path.strip("/").split("/")
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]:     ^^^^^^^^^^^^^^^^^^^^^
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]:   File "/usr/lib/python3.12/socket.py", line 725, in write
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]:     return self._sock.send(b)
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]:            ^^^^^^^^^^^^^^^^^^
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]: BrokenPipeError: [Errno 32] Broken pipe
+Dec 22 21:16:32 ip-172-31-22-67 start_relay.sh[377675]: ----------------------------------------
+Dec 22 21:17:04 ip-172-31-22-67 systemd[1]: Stopping qd-relay.service - quantdesk RPC relay...
+Dec 22 21:17:04 ip-172-31-22-67 systemd[1]: qd-relay.service: Deactivated successfully.
+Dec 22 21:17:04 ip-172-31-22-67 systemd[1]: Stopped qd-relay.service - quantdesk RPC relay.
+Dec 22 21:17:04 ip-172-31-22-67 systemd[1]: qd-relay.service: Consumed 10min 39.394s CPU time, 612.8M memory peak, 0B memory swap peak.
+Dec 22 21:17:04 ip-172-31-22-67 systemd[1]: Started qd-relay.service - quantdesk RPC relay.
+Dec 22 21:17:10 ip-172-31-22-67 start_relay.sh[437479]: [relay] keyed providers: added 32/96
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-fast-aave-small.service qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner-fast.service qd-runner.service 
+Dec 22 21:17:04 ip-172-31-22-67 bash[428156]: restarted qd-relay

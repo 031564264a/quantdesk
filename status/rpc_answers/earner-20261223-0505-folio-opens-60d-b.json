@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "0450-folio-opens-60d の残り（1 件 30 万ブロックで打ち切られたので 25 万ずつ）。Base で競売を開いた Folio の名簿を埋める",
- "answered_at": "2026-12-23 05:57:19 JST",
+ "answered_at": "2026-12-23 06:15:16 JST",
  "lane": "research",
  "calls": [
   {
@@ -211,12 +211,11 @@
      "toBlock": "0x2f6ad9d"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
-   "result_so_far": [],
-   "chunks": 4,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2f2ecae",
-   "max_calls": 30
+   "partial_to_block": "0x2f3b7cd",
+   "note": "範囲が広すぎるので 30 回（56000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -229,12 +228,11 @@
      "toBlock": "0x2fa7e2d"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
-   "result_so_far": [],
-   "chunks": 5,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2f6c50e",
-   "max_calls": 30
+   "partial_to_block": "0x2f7885d",
+   "note": "範囲が広すぎるので 30 回（56000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -247,11 +245,11 @@
      "toBlock": "0x2fe4ebd"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 23,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x2fa8dce",
+   "failed_from_block": "0x2fb1a6e",
    "max_calls": 30
   },
   {
@@ -302,7 +300,7 @@
      "removed": false
     }
    ],
-   "chunks": 18,
+   "chunks": 19,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3036b56",
    "max_calls": 300
@@ -509,7 +507,7 @@
      "removed": false
     }
    ],
-   "chunks": 19,
+   "chunks": 20,
    "chunk_blocks": 5000,
    "failed_from_block": "0x31e32ce",
    "max_calls": 300
@@ -527,7 +525,7 @@
    ],
    "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 18,
+   "chunks": 19,
    "chunk_blocks": 5000,
    "failed_from_block": "0x321efd6",
    "max_calls": 300
@@ -562,7 +560,7 @@
      "removed": false
     }
    ],
-   "chunks": 25,
+   "chunks": 26,
    "chunk_blocks": 5000,
    "failed_from_block": "0x326491e",
    "max_calls": 300
@@ -578,11 +576,11 @@
      "toBlock": "0x32c157d"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 19,
+   "chunks": 23,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x329a47e",
+   "failed_from_block": "0x329df16",
    "max_calls": 300
   },
   {
@@ -614,11 +612,11 @@
      "toBlock": "0x333b69d"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x32fe60e",
+   "failed_from_block": "0x33020a6",
    "max_calls": 300
   },
   {
@@ -632,11 +630,11 @@
      "toBlock": "0x337872d"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x333b69e",
+   "failed_from_block": "0x333ddae",
    "max_calls": 300
   },
   {
@@ -650,7 +648,7 @@
      "toBlock": "0x33b57bd"
     }
    ],
-   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
+   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
    "result_so_far": [],
    "chunks": 1,
    "chunk_blocks": 5000,
@@ -2062,6 +2060,6 @@
    "max_calls": 300
   }
  ],
- "relay_down": 97,
- "incomplete": 97
+ "relay_down": 95,
+ "incomplete": 95
 }
