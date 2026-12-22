@@ -10,3 +10,10 @@ except ImportError:
     m.LOCK_SH, m.LOCK_EX, m.LOCK_NB, m.LOCK_UN = 1, 2, 4, 8
     m.flock = lambda fd, op: None
     sys.modules["fcntl"] = m
+
+# foundry.toml はサーバーの solc（/opt/tools/solc）を指す。無い PC では PATH の solc（0.8.24）を forge に渡す。
+import os  # noqa: E402
+import shutil  # noqa: E402
+
+if not os.path.exists("/opt/tools/solc") and shutil.which("solc"):
+    os.environ.setdefault("FOUNDRY_SOLC", shutil.which("solc"))

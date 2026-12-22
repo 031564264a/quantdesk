@@ -589,6 +589,9 @@ def test_evm_falls_back_to_aave_and_wraps_native(env, monkeypatch):
 @need_evm
 def test_evm_full_step_and_race(env, monkeypatch):
     _point(monkeypatch, env)
+    # 12-22：anvil の版でガス価格が変わり、残りの清算（利益 2.25 ドル）がガス代負けになったので、1 gwei に固定する
+    real = u.rpc
+    monkeypatch.setattr(u, "rpc", lambda m, *a, **k: hex(10 ** 9) if m == "eth_gasPrice" else real(m, *a, **k))
     st = _state(env)
     r = u.step(st)
     for k in REQUIRED:

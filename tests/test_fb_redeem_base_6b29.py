@@ -627,7 +627,8 @@ def earner_redeems(e, weth_in, buy=True, rate=3100):
                    [e["pool"] if buy else u.ZERO, e["weth"], e["stable"], weth_in, e["tm"], amount, h["first"], h["upper"], h["nicr"]], frm=SENDER)
 
 
-def test_evm_step_learns_from_redeemer_and_simulates(env):
+def test_evm_step_learns_from_redeemer_and_simulates(env, monkeypatch):
+    monkeypatch.setattr(u, "STUDY_EVERY_SEC", 0)      # 12-20 から相手の記録は 30 秒に 1 回。ここでは毎回読ませて中身を確かめる
     e = env
     ev = e["ev"]
     tx = earner_redeems(e, 10 ** 16)              # 0.01 WETH → 31 ステーブル → 償還（受領書に Swap・Transfer → 0x0・Redemption が残る）

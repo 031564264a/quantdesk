@@ -602,7 +602,8 @@ def test_evm_reverts_are_classified(env):
     assert revert_of(cb, frm=e["v3"])[1] == "0x" + u.sel("BadCallback()").hex()
 
 
-def test_evm_step_finds_simulates_and_counts_once(env):
+def test_evm_step_finds_simulates_and_counts_once(env, monkeypatch):
+    monkeypatch.setattr(u, "EVIDENCE_POOLS", (env["curve"],))   # 準備で空にしているので、道に入ったかを見るプールを渡す
     e, ev = env, env["ev"]
     e["account"](V1, e["cv"], 1000 * E6, 960 * E6)
     e["account"](V2, e["cv"], 1000 * E6, 900 * E6)            # 健全
@@ -623,7 +624,7 @@ def test_evm_step_finds_simulates_and_counts_once(env):
     assert r["evidence_pools_found"] == [e["curve"]]
     # 本番の依頼：本番と同じ calldata。minProfit は試算の利益の半分。そのまま通る
     (intent,) = r["intents"]
-    assert intent["chain"] == "arbitrum" and set(intent) == {"chain", "why", "data"}
+    assert intent["chain"] == "hyperevm" and set(intent) == {"chain", "why", "data"}
     data = bytes.fromhex(intent["data"][2:])
     assert data == u.liq_data(e["dv"], e["cv"], V1, repay, [[e["curve"], 5, e["usdc"]]], profit // 2)
     assert sim(data) == profit
