@@ -282,7 +282,16 @@ def step(state):
         results.append(res)
 
     ok = [r for r in results if r.get('status') == 'ok']
-    opps = [r for r in ok if (r.get('net_usd') or 0.0) > 0.0]
+    gaps = [r for r in ok if (r.get('net_usd') or 0.0) > 0.0]
+    # 12-22 paper-judge：開いたままの同じ割れを 10 分ごとに毎回足していた（1,091 回で 923 件・7,721 ドル）。
+    # 1 つの割れは、閉じる（純益が 0 以下と読めた）まで 1 回だけ数える。読めなかった回は閉じたとみなさない。
+    open_gaps = state.setdefault('open_gaps', {})
+    opps = [r for r in gaps if r['pool'] not in open_gaps]
+    for r in ok:
+        if (r.get('net_usd') or 0.0) > 0.0:
+            open_gaps.setdefault(r['pool'], int(t_start))
+        else:
+            open_gaps.pop(r['pool'], None)
     est = sum(r['net_usd'] for r in opps)
     return {
         'errors': errors,
@@ -290,6 +299,9 @@ def step(state):
         'est_net_usd': round(est, 4),
         'positive': len(opps),
         'verified_checks': len(ok),
+        'gaps_now': len(gaps),
+        'gaps_now_net_usd': round(sum(r['net_usd'] for r in gaps), 4),
+        'open_gaps': dict(open_gaps),
         'suspect': sum(1 for r in results if r.get('status') == 'suspect'),
         'model_only': sum(1 for r in results if r.get('status') == 'model_only'),
         'pools': len(POOLS),

@@ -214,6 +214,12 @@ def classify_revert(e):
     if d[:10] in REVERT_KIND:
         return REVERT_KIND[d[:10]]
     m = str(e).lower()
+    if d[:10] == "0x08c379a0":      # Error(string)：プールの理由の番号・文を名前に残す（12-22 paper-judge。fb_liq_aavefork_arb と同じ）
+        try:
+            msg = decode(["string"], bytes.fromhex(d[10:]))[0]
+        except Exception:  # noqa: BLE001
+            msg = "?"
+        return "sim_revert_protocol", "Error:" + str(msg)[:40]
     if "revert" in m or d:
         return "sim_revert_protocol", (d[:10] or "revert_no_data")
     return rpc_kind(e), "rpc"
@@ -632,6 +638,14 @@ def _step(state, res):
         c = {"user": user, "hf": round(hf / 1e18, 5), "coll": pair["coll"], "debt": pair["debt"],
              "debt_usd": pair["debt_usd"], "coll_usd": pair["coll_usd"], "block": head}
         if best is None:
+            # 12-22 paper-judge：96 回の試算が全部 sim_revert_protocol なのに理由が残っていなかった。理由の累計と直近の 5 件を残す
+            names = sorted({n for _, n in reverts}) or ["no_try"]
+            rt = state.setdefault("revert_totals", {})
+            for n in names:              # 借り手 1 人の 1 回につき、同じ理由は 1 と数える
+                rt[n] = rt.get(n, 0) + 1
+            state["revert_last"] = (state.get("revert_last", []) + [{
+                "user": user, "hf": c["hf"], "coll": pair["coll"], "debt": pair["debt"], "debt_usd": pair["debt_usd"],
+                "coll_usd": pair["coll_usd"], "block": head, "names": names[:4]}])[-5:]
             kinds = [k for k, _ in reverts] or ["sim_revert_protocol"]
             top = max(set(kinds), key=kinds.count)
             fail(res, top)
@@ -677,6 +691,8 @@ def _step(state, res):
         "evidence_pools_found": [p for p in EVIDENCE_POOLS if p in found],
         "sim_positive_now": positive_now, "open_episodes": len(eps),
         "candidates": cands[:5], "revert_detail": revert_detail,
+        "revert_totals": dict(sorted(state.get("revert_totals", {}).items(), key=lambda x: -x[1])[:15]),
+        "revert_last": state.get("revert_last", []),
         "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 

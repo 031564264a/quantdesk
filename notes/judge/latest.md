@@ -1,51 +1,57 @@
-# 判定 2026-12-22 19:30 JST（Opus・paper 判定役、PC）
+# 判定 2026-12-22 21:20 JST（Opus・paper 判定役、PC）
 
-前回は 2026-12-21 09:05 JST（ChatGPT）。成績表は wiki status/runner.scoreboard.json（updated 1797934510）・runner_ds.scoreboard.json（1797934503）。research: 1（RESEARCH と DISABLED）の単位は判定しない。今回 RPC の依頼は出していない（成績表の値のみ。受領書での確かめは未確認）。
+前回は 12-22 19:30（追記 19:55）。数字は wiki 20:45 版（runner_ds updated 1797939906・runner 1797939912・markets.json 20:45）。research: 1 の単位は判定しない。
 
-**promote 0・demote 9・fix 4（コードは直さず指示のみ）・ほかは wait。**
+**promote 0・demote 4・fix 3・ほかは wait。**
+
+## fix（直した 3 単位）
+
+### 1. fb_liq_aavefork_bsc_cb06（本番の単位）：清算された借り手を知らなかった
+- 仮説：さかのぼる幅が足りず、古い借り手が一覧に無い。
+- 測定：この市場の 24 時間の清算は 1 件・見込み 118.55 ドル（0xee739cc5…、ブロック 140690247、同じブロックで取られた。勝者に残った額は未確認）。wiki の過去の版で、この単位の race_cum.unknown（知らない借り手の清算）は 12-21 01:15 JST に 5、04:30 に 6。借り手は 1,181 → 1,182 人。12-20 23:15 JST からの他人の清算 2 件は**どちらも知らない借り手**で、lost_race は 0。
+- 1 ブロックは約 0.45 秒（26,006 ブロック／3 時間 15 分）。コードは 0.75 秒と見て 350 万ブロック＝30 日のつもりだったが、実際は約 18 日分だった。
+- 直し：BACK_MAX 3,500,000 → 16,000,000（約 83 日）。動いている単位の記憶の下限も 1 回だけ下げる。今の幅 125 ブロック × 1 回 4 つなら読み終えるまで約 2〜3 日。
+- 未確認：この借り手の最後の借入が本当に前の下限（136357198）より古いか（依頼 judge-20261222-2120-bsc-cb06-unknown-borrower の答え待ち）。知っていても同じブロックの競争に勝てるとは限らない。
+- 次に比べる数字：borrowers 1,182 → 増えるか、race_cum.unknown 6 のまま止まるか、last_sec 1.8 秒が悪くならないか。
+
+### 2. fb_liq_aave2_eth：試算 96 回が全部取り消しなのに、理由が残っていない
+- 測定：opportunities 96・sim_revert_protocol 96・positive 0。Error(string) の中身（プールの理由の番号）を捨て、latest の 1 回分しか出していなかった。
+- 直し：理由の番号を名前に残し、累計 revert_totals と直近 5 件 revert_last（借り手・組・借入と担保の額）を出す。取り消しの原因そのものはまだ直していない（未確認。同じ型の fb_liq_aavefork_arb では Error:45＝担保の流動性不足だった）。
+- 市場の net_pos_usd は 1,478.97 ドルだが、作り手への支払いが約 1,530 ドル（notes/2026-12-22-2055-eth-backrun-and-real-profit.md）で、勝者に利益は残っていない。DISABLED にしないのは 12-22 の例外の決まりのため。markets.json が支払いを引いた値になったら見直す。
+
+### 3. ds_bridged_lag_measure：開いたままの同じ割れを 10 分ごとに足していた
+- 測定：1,091 回で 923 件・7,721.48 ドル（12-15 に直す前の異常値も含む）。毎回ほぼ同じ 2 プールを数えていた。
+- 直し：1 つの割れは閉じるまで 1 回だけ数える。今の割れは gaps_now・gaps_now_net_usd に出す。累計は消していないので、7,721.48 ドルからの増え方で見る。
 
 ## demote（DISABLED を作った）
 
 | 単位 | 数字 | 理由 |
 |---|---|---|
-| fb_arb_sdai_cycle_gnosis | runs 827→4,693、機会 0、positive 0、errors 3→8 | runs≥300 で試算プラス 0 |
-| liq_window_gold | runs 2,539、機会 0、positive 0、gold_positions 0 | runs≥300 でプラス 0、見る対象が無い |
-| cx_base_eurc_liquidation_reversal | runs 137・errors 137 | 毎回 evidence_mismatch |
-| cx_base_eurc_shortfall_onset | runs 136・errors 136 | 毎回 route_not_confirmed |
-| cx_base_eurc_venue_scout | runs 139・errors 139 | 毎回 reference_event_mismatch |
-| cx_base_moonwell_repeat_window | runs 176・errors 176 | 毎回 example_logs_mismatch |
-| cx_arbitrum_compound_dust | runs 328、機会 0 | runs≥300 でプラス 0 |
-| cx_linea_fork_dust | runs 656、機会 0、errors 31 | 同上 |
-| cx_optimism_liquidation_receipts | runs 507、機会 0、errors 166 | 同上 |
+| cx_bsc_thin_pool_map | runs 373、機会 0 | 固定の 2 取引が外れたまま、同じ結果を返し続ける |
+| cx_eth_withdraw_forensics | runs 347、機会 0、errors 67 | runs≥300 でプラス 0 |
+| cx_gnosis_predecessor_scout | runs 351、機会 0、errors 59 | 同上 |
+| ds_thin_backrun_gnosis | positive 20,754・25,920.02 ドル、確かめた positive 0 | ずれたままのプールの同じずれを Swap のたびに足し、他人が取った分も数えていた。1 回 24.8 秒 |
 
-## promote の候補（positive_verified のあるもの）
+## promote の候補
 
-| 単位 | 数字 | 判定 |
+| 単位 | positive_verified（前 → 今） | 判定 |
 |---|---|---|
-| fb_morpho_hold_arb | positive_verified 8・est 6.52 ドル、race_cum won 0 / lost 8 | wait：1A に一番近いが、8 回すべて先を越された（本番でも取れていない見込み）。換金（atomic_sell の受領書）は未確認。本番の型 live/bots/morpho_hold_base は CHAIN が base 固定で Arbitrum 版は無い |
-| fb_morpho_hold_base | positive_verified 9・3.88 ドル、won 5 / lost 57 / unknown 11 | wait（本番 qd-live-morpho-hold-base が既にある） |
-| fb_liq_moonwell_split_base | positive_verified 8・0.0187 ドル、won 7 / lost 28 | wait（申請 live/requests/fb_liq_moonwell_split_base.md 済み）。logs_fwd が head の先を要求する -32602 が残る |
-| fb_liq_moonwell_base | positive_verified 1・0.0468 ドル | wait（審査済み・本番） |
-| keeper_paper_beefy | positive 5・175.66 ドル（前 166.76）、verified の欄なし | wait：eth_call で確かめた positive でないので数えない |
+| fb_liq_moonwell_split_base | 8 → 10（0.0229 ドル）、won 7→8・lost 28 | 本番で継続。受領書の損益は 5 件で計 +0.11 ドル（notes/2026-12-22-2000-live-loss-fix.md）。6 件目 0x92c18bb6…（19:53）は成功、受け取りは依頼 judge-20261222-2120-split-base-receipts の答え待ち |
+| fb_liq_moonwell_base | 1 → 1 | 本番で継続（wait） |
+| fb_morpho_hold_arb | 8 → 8、won 0 / lost 8 | wait：8 回とも先を越された。本番の同じ手口は sUSDX の閉じ込めで 19:51 に停止 |
+| fb_morpho_hold_base | 9 → 9、won 5 / lost 57 | wait：同上 |
 
-## fix（ありえない利益・確かめていない利益。DeepSeek は使わないので作り手（Opus）へ）
-
-| 単位 | 数字 | 直すこと |
-|---|---|---|
-| ds_thin_backrun_gnosis | positive 20,525・25,264.99 ドル（latest の 1 件は net 0.000382 ドル） | 累計が 1 件の値と桁違い。累計の数え方（他人の取引の利益・重複）を直すまで信じない（P126） |
-| ds_bridged_lag_dexscan / ds_bridged_lag_measure | 14,336.52 / 7,694.45 ドル | model_only の推定を est に足している見込み。verified と分ける（P126） |
-| ds_thin_backrun_avalanche・ds_thin_backrun_bsc_memepools | 15,859.74 / 14,520.09 ドル | 同上（P126） |
-
-## wait（主なもの。待っている出来事）
-- 審査済み・本番の fb_liq_*（moonwell_base・aavefork_arb・aave_mantle・aave2_poly_3f4a・aavefork_avax_b702・hyperlend_hyperevm・aave2_avax・aavefork_mantle_d9a4・aavefork_bsc_cb06・euler_arb_0a1e・euler_hyperevm_f9bb）と fb_redeem_base_6b29：借り手の HF<1／償還の機会が来るのを待つ。runs は 1.6万〜5.4万で positive 0 だが、清算は出来事待ちなので従来どおり止めない。
-- fb_liq_moonwell_op（runs 5,709・errors 253）・fb_liq_euler_base_c64f（2,888）・fb_liq_sumer_base（2,987）：清算の出来事待ち。次回も機会 0 なら demote を検討。
-- fb_liq_morpho_base_v4：runs 5 のまま 72.6 時間止まっている（last_ok）。runner の対象から外れていないか次回確かめる。
-- ds_cross_venue_split_eth_v2_v3（positive 1・3.02 ドル）・ds_xvenue_split_multichain（368・1,123.50 ドル）・ds_bridged_usdc_gap・ds_bridged_lag_thin_l2・ds_thin_backrun_bsc_measure：前回の fix 指示が未解消。verified が無いので wait 扱い。
-- cx_* の scout・forensics・map（cx_bsc_thin_pool_map・cx_eth_withdraw_forensics・cx_gnosis_predecessor_scout など）：調査枠。
+## wait（待っている出来事）
+- 審査済み・本番の fb_liq_*・fb_redeem_base_6b29：HF<1 の借り手／償還の機会。redeem は sim_revert_swap 24,538（返済に足りない）で、値段の割れを待っている。
+- fb_liq_sumer_base（3,077 回）：借り手 1 人・借入 0.371 ETH が清算できる状態になるのを待つ。
+- fb_liq_euler_base_c64f（2,978 回）：見ている 109 口座の HF<1。
+- fb_liq_moonwell_op（5,889 回）：不足のある 129 人は全部小口。小口でない借り手の清算を待つ。3 つとも runs≥300・プラス 0 だが、清算の出来事待ちとして前回どおり残した。
+- ds_bridged_lag_dexscan・ds_thin_backrun_avalanche・ds_thin_backrun_bsc_memepools・ds_thin_backrun_bsc_measure・ds_xvenue_split_multichain：確かめた positive が 0。累計は信じない（P127）。
+- ds_scout_l2_keeper（errors 132／211）・ds_bridged_usdc_gap（errors 186／363）：errors が半分を超える。runs は 300 前後。次回直すか止めるかを決める。
+- 残りの cx_*：runs 300 未満。
 
 ## 1A に一番近い候補と足りないもの
-fb_morpho_hold_arb：positive_verified 8 はあるが won_race 0/8、受領書で CASH に戻ることを未確認、Arbitrum 用の本番コードが無い。
+fb_morpho_hold_arb：先を越されない速さ（0/8）、受領書で現金に戻る確かめ、Arbitrum 用の本番コード。
 
-## 追記 19:55（同じ回の push 前の確かめ直し）
-- 19:30 の回は push 前に止まっていたので、19:55 に成績表（runner_ds updated 1797936304）で数字を確かめ直してから push した。demote の 9 単位は機会 0・positive 0 のまま（cx_base_eurc_* の errors は 137→139 など毎回の失敗が続く）。
-- 19:51 のオーナーのコミット（e3507935b）で本番 morpho_hold_base が止められた：売れない sUSDX が残り現金 −3.00 ドル。fb_morpho_hold_arb も同じ手口（担保を持つ・換金が受領書で未確認）なので、positive_verified 8 があっても promote しない（閉じ込めの恐れ。12-18 16:55 の指示）。
+## 訂正
+前回の判定が「P126」と書いた ds_* の累計の件は、problems.md に行が無く、P126 は別の件（Morpho の試算の失敗）に使われていた。P127 として足した。

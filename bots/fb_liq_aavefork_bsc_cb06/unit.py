@@ -79,7 +79,9 @@ NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無い�
 NATIVE_MIN_USD = 0.2
 L1_FEE_USD = 0.0             # bsc は L1 に載せる分が無い
 LOG_CHUNK = 2000             # 1 回の eth_getLogs の幅（断られたら半分にする）
-BACK_MAX = 3_500_000         # さかのぼる上限（1 ブロック 0.75 秒として約 30 日）
+# さかのぼる上限。12-22 paper-judge：3,500,000 → 16,000,000。BNB チェーンは今 1 ブロック約 0.45 秒（実測 26,006 ブロック／3 時間 15 分）で、
+# 前の値は約 18 日分しか無かった。12-20〜12-22 に他人が清算した 2 人（最後は 118 ドル）はどちらも「知らない借り手」だった
+BACK_MAX = 16_000_000        # 約 83 日
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb2ab"    # 仮の置き場所（契約は未デプロイ）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
@@ -476,6 +478,10 @@ def scan(state, head, res):
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
+        state["back_max"] = BACK_MAX
+    if state.get("back_max") != BACK_MAX:      # 上限を広げたら、動いている単位の記憶の下限も下げて続きから読む
+        state["back_floor"] = min(state["back_floor"], max(0, tip - BACK_MAX))
+        state["back_max"] = BACK_MAX
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
 
