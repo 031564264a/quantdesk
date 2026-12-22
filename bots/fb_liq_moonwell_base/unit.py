@@ -66,15 +66,12 @@ BACK_CHUNKS = 4           # 古い側：1 回に 8,000 ブロックずつさか�
 BACK_MAX = 1_300_000      # さかのぼる上限（約 30 日）
 FWD_START = 3000          # 初回は 3,000 ブロック前から
 MAX_BORROWERS = 4000
-# 12-22 稼ぎ手：BACK_MAX の下限（69,607,927）より前に借りたままの借り手を、市場の始まりまでさかのぼって集める（下の「古い借り手」）。
-# 前：清算 350 件のうち 255 件が知らない借り手。60 秒以上前から取れた清算が 24 時間に 6 件・計 1.44 ドルあった（例 0x54ac876c… ＋1.06 ドル）
-DEEP_FLOOR = 1_500_000    # Moonwell（Base）の始まりより前のつもりの値（始まりのブロックは未確認。ログが無い所を読んでも害は無い）
-DEEP_JOB_SEC = 6          # BACK_EVERY_SEC（30 秒）に 1 回、この秒数まで読む（毎ブロックの回を遅くしない）
-DEEP_CHUNK = 5000         # 1 回のログの幅。幅で断られたら半分にし、それより広くは戻さない
-DEEP_MIN_CHUNK = 250
-DEEP_SLICE = 150          # 1 回に読む古い借り手の数（まとめ読み 1 回分）。残りは順番に回す
-DEEP_HOT_SHARE = 0.10     # 余力が借入の 10% を切った古い借り手は毎回読む
-MAX_DEEP = 30_000
+# 12-22：BACK_MAX より前から借りている大きな債務超過の借り手（RPC の答え earner-20261222-2030-moonwell-old-borrowers）。担保の市場に少し戻った現金を、
+# 他の清算者がこの人たちの小口の清算で取っている（証拠 0x54ac876c… ＋1.06 ドル・0xb20d8da3… ＋0.18 ドル・0x3da7fa2c… ＋0.07 ドル・0xa628002a… ＋0.02 ドル）
+SEED_BORROWERS = ("0x3772a13e719f7baf3a5793ea288627ca6aaa94e0",    # 担保 cbETH・借入 USDC（不足 13,416 ドル）
+                  "0xa68eef15515249e82e25abb5e09e78f4435fc1ef",    # 担保 USDC・借入 USDC（不足 902 ドル）
+                  "0x5c70b3f22595caf8314f77dabc628363aaee18ad",    # 担保 cbBTC・借入 USDC（不足 28,070 ドル）
+                  "0xbf65b64721cada18d23dfc68050dcdfe91fea897")    # 担保 EURC・借入 WETH（不足 346 ドル）
 MC_CHUNK = 150
 MAX_CANDIDATES = 8        # 1 回に試算する借り手の数
 MAX_ROUTES = 8
@@ -113,7 +110,6 @@ S_ORACLE = sel("oracle()")
 S_LIQUIDITY = sel("getAccountLiquidity(address)")
 S_ASSETS = sel("getAssetsIn(address)")
 S_SNAP = sel("getAccountSnapshot(address)")
-S_DEBT = sel("borrowBalanceStored(address)")
 S_CASH = sel("getCash()")   # 12-18 07:20：担保の市場に残っている現金（引き出せる上限）
 S_UNDERLYING = sel("underlying()")
 S_COMPTROLLER = sel("comptroller()")
@@ -437,6 +433,10 @@ def scan(state, head, res):
     """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
     markets = list(state["markets"])
     known = state.setdefault("borrowers", {})
+    for b in SEED_BORROWERS:
+        known.setdefault(b, 0)
+    state.pop("deep", None)          # 12-22 20:10〜20:35 に試した全期間の読みの残り（やめた。notes/fb/2026-12-22-2010-…）
+    state.pop("deep_fails", None)
     if "fwd" not in state:
         state["fwd"] = max(0, head - FWD_START)
         state["back"] = state["fwd"]
@@ -474,95 +474,9 @@ def scan(state, head, res):
     return fresh
 
 
-# ---------- 古い借り手（12-22） ----------
-# BACK_MAX の分を読み終えたあと、同じ 30 秒に 1 回の枠で、市場の始まりまで続けて読む。
-# 閉じた人まで毎回読まないよう、いまも借りている人だけを残し、清算に近い人は毎回・残りは順番に読む。
-
-def deep_scan(back, chunk, markets, prices):
-    """back より前のログを新しい順に読み、いまも MIN_REPAY_USD 以上借りている人だけ返す。
-    → {"back", "chunk", "found": {借り手: 借入のドル}, "logs", "closed", "error"}"""
-    out = {"back": back, "chunk": chunk, "found": {}, "logs": 0, "closed": 0, "error": None}
-    until, ms, seen = time.time() + DEEP_JOB_SEC, sorted(markets), set()
-    while out["back"] > DEEP_FLOOR and time.time() < until:
-        to = out["back"] - 1
-        frm = max(DEEP_FLOOR, to - out["chunk"] + 1)
-        try:
-            pairs = set()
-            for i in range(0, len(ms), ADDR_PER_CALL):
-                for lg in rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": ms[i:i + ADDR_PER_CALL],
-                                               "topics": [[T_BORROW]]}], 30) or []:
-                    d = bytes.fromhex((lg.get("data") or "0x")[2:])
-                    if len(d) >= 32:
-                        pairs.add(((lg.get("address") or "").lower(), word_addr(d[:32])))
-                        out["logs"] += 1
-            # 借入が残っている市場には必ずその人の Borrow のログがある → （市場, 人）の組ごとに今の借入を 1 回見れば足りる
-            new = sorted(pairs - seen)
-            res = multicall([(m, S_DEBT + addr_word(b)) for m, b in new]) if new else []
-            if any(not ok or len(r) < 32 for ok, r in res):
-                raise RuntimeError("borrowBalanceStored が読めない")
-        except Exception as e:  # noqa: BLE001
-            out["error"] = rpc_kind(e) + ":" + str(e)[:120]
-            if "range" in str(e).lower() or "invalid_params" in str(e).lower():
-                out["chunk"] = max(DEEP_MIN_CHUNK, out["chunk"] // 2)      # 幅で断られた → 次は半分
-            break           # この範囲は進めない（読み飛ばさない）。次の仕事でやり直す
-        for (m, b), (_ok, r) in zip(new, res):
-            v = usd(int.from_bytes(r[:32], "big"), prices.get(m, 0))
-            if v >= MIN_REPAY_USD:
-                out["found"][b] = max(out["found"].get(b, 0.0), round(v, 2))
-            else:
-                out["closed"] += 1
-        seen |= pairs
-        out["back"] = frm
-    return out
-
-
-def deep_step(state):
-    """古い側の続きを読み、いまも借りている人を state["deep"]["users"] に足す。"""
-    if state.get("back", 1) > state.get("back_floor", 0):
-        return              # まず BACK_MAX の分（scan）を読み終える
-    d = state.setdefault("deep", {"back": state["back"], "chunk": DEEP_CHUNK, "users": {}, "logs": 0, "closed": 0, "errors": 0})
-    if d["back"] <= DEEP_FLOOR or time.time() - d.get("t", 0) < BACK_EVERY_SEC:
-        return              # scan の back_due は scan 自身が毎回使うので、時計は別に持つ
-    d["t"] = time.time()
-    ms = list(state["markets"])
-    pr = multicall([(state["oracle"], S_PRICE + addr_word(m)) for m in ms])
-    prices = {m: int.from_bytes(r[:32], "big") for m, (ok, r) in zip(ms, pr) if ok and len(r) >= 32}
-    if len(prices) < len(ms) or not all(prices.values()):
-        d["last_error"] = "値段の欠けた市場がある"       # 借入を塵と誤って捨てないよう、そろったときだけ読む
-        d["errors"] += 1
-        return
-    o = deep_scan(d["back"], d["chunk"], ms, prices)
-    if o["error"]:
-        d["errors"] += 1
-        d["last_error"] = o["error"]
-    d["back"], d["chunk"] = o["back"], o["chunk"]
-    d["logs"] += o["logs"]
-    d["closed"] += o["closed"]
-    for b, v in o["found"].items():
-        if b not in state["borrowers"] and (b in d["users"] or len(d["users"]) < MAX_DEEP):
-            d["users"].setdefault(b, [v, 1])      # [借入のドル, 毎回読むか]。初めは 1 ＝すぐ読む
-
-
-def deep_pick(state):
-    """この回に読む古い借り手：清算に近い人は毎回、残りは DEEP_SLICE 人ずつ順番に。"""
-    d = state.get("deep")
-    if not d:
-        return []
-    for b in [b for b in d["users"] if b in state["borrowers"]]:
-        d["users"].pop(b)            # 新しいログに出てきた人は、いつもの一覧で毎回読む
-    hot = [b for b, v in d["users"].items() if v[1]]
-    cold = [b for b, v in d["users"].items() if not v[1]]
-    i = d.get("cur", 0) if d.get("cur", 0) < len(cold) else 0
-    d["cur"] = i + DEEP_SLICE
-    return hot[:DEEP_SLICE * 2] + cold[i:i + DEEP_SLICE]
-
-
 def shortfalls(state):
     """getAccountLiquidity で shortfall > 0 の借り手 [(addr, shortfall)]（大きい順）。"""
-    old = deep_pick(state)
-    bs = list(state.get("borrowers", {})) + old
-    users = (state.get("deep") or {}).get("users", {})
-    skip, now = state.get("skip", {}), time.time()
+    bs = list(state.get("borrowers", {}))
     out = []
     res = multicall([(COMPTROLLER, S_LIQUIDITY + addr_word(b)) for b in bs])
     for b, (ok, ret) in zip(bs, res):
@@ -570,9 +484,6 @@ def shortfalls(state):
             err, _liq, sf = decode(["uint256", "uint256", "uint256"], ret[:96])
             if err == 0 and sf > 0:
                 out.append((b, sf))
-            if err == 0 and b in users:
-                # 清算できるが塵・不良債権で飛ばしている人は、飛ばす間は毎回読まない
-                users[b][1] = int(skip.get(b, 0) <= now if sf > 0 else _liq / 1e18 < DEEP_HOT_SHARE * users[b][0])
     return sorted(out, key=lambda x: -x[1])
 
 
@@ -669,7 +580,7 @@ def release_cash_wait(state, skip, res):
             n += 1
     res["cash_released"] = n
     res["cash_waiting"] = len(cw)
-    # 12-22：どの担保の市場の現金を待っているか（人数と例）。分配口のある市場（mWETH など）に居れば fb_liq_moonwell_split_base で取れる
+    # 12-22：どの担保の市場の現金を待っているか（人数と例）。分配口のある市場（mWETH など）の人は fb_liq_moonwell_split_base で取れる
     by = {}
     for b, (m, _cash0, _price) in cw.items():
         x = by.setdefault(m[:10], [0, []])
@@ -726,47 +637,30 @@ def _step(state, res):
         fail(res, "market_config_bad", "Comptroller の市場が読めない・一致しない")
         res["errors"] += 1
         return
-    known_before = set(state.get("borrowers", {})) | set((state.get("deep") or {}).get("users", {}))
+    known_before = set(state.get("borrowers", {}))
     parts = {"markets": round(time.time() - t0, 2)}     # 12-19 18:20：1 回 58〜93 秒（30 秒おきの倍以上）がどこで掛かっているかを出す
     t1 = time.time()
     fresh = scan(state, head, res)
     race = judge_races(state, fresh, known_before, res)
     parts["logs"] = round(time.time() - t1, 2)
     t1 = time.time()
-    try:
-        deep_step(state)
-    except Exception as e:  # noqa: BLE001
-        fail(res, rpc_kind(e), "deep:" + str(e)[:120])
     short = shortfalls(state)
     parts["accounts"] = round(time.time() - t1, 2)
     eps = state.setdefault("episodes", {})
     short_set = {b for b, _ in short}
-    # 順番待ちでこの回に読まなかった古い借り手は「清算できなくなった」と決めない
-    unread = {b for b, v in (state.get("deep") or {}).get("users", {}).items() if b not in short_set and not v[1]}
-    for b in [b for b in eps if b not in short_set and b not in unread]:
+    for b in [b for b in eps if b not in short_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     eth_usd = eth_price(state) if short else 0.0
     gas_price = int(rpc("eth_gasPrice", []), 16) if short else 0
     cands, revert_detail, positive_now = [], {}, 0
     # 不良債権や塵の借り手が毎回の枠を埋めないよう、だめだった借り手はしばらく飛ばす
-    skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and (b in short_set or b in unread)}
+    skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}
     state["skip"] = skip
     t1 = time.time()
     release_cash_wait(state, skip, res)
     parts["cash_wait"] = round(time.time() - t1, 2)
     t1 = time.time()
-    # 古い借り手（deep）は不良債権が多い見込み：いつもの借り手を先に、失敗の少ない順に試す
-    deep_users = (state.get("deep") or {}).get("users", {})
-    fails = {b: n for b, n in state.get("deep_fails", {}).items() if b in deep_users}
-    state["deep_fails"] = fails
-    todo = sorted([x for x in short if x[0] not in skip], key=lambda x: (x[0] in deep_users, fails.get(x[0], 0)))[:MAX_CANDIDATES]
-
-    def fail_wait(b):
-        """試算がだめだった借り手を次に見るまでの秒数。古い借り手は続けて失敗するたびに倍（SKIP_DUST_SEC まで）。"""
-        if b not in deep_users:
-            return SKIP_FAIL_SEC
-        fails[b] = fails.get(b, 0) + 1
-        return min(SKIP_DUST_SEC, SKIP_FAIL_SEC * 2 ** (fails[b] - 1))
+    todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES]
     for borrower, sf in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1
@@ -820,7 +714,7 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[borrower] = t0 + fail_wait(borrower)
+            skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd, cost, net = net_usd(best["profit"], pair["debt_price"], gas, gas_price, eth_usd)
@@ -829,10 +723,9 @@ def _step(state, res):
         cands.append(c)
         if net <= 0:
             fail(res, "sim_negative")
-            skip[borrower] = t0 + fail_wait(borrower)
+            skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         positive_now += 1
-        fails.pop(borrower, None)
         # 12-17 00:00 オーナー指示：本番の依頼。送り先は送る係（live/ai_live.py）がデプロイした契約に決まる。
         # minProfit は試算の利益の半分とガス代の 1.5 倍の大きい方（それ未満なら契約が取り消す。12-18 P69）
         res.setdefault("intents", []).append({
@@ -848,12 +741,6 @@ def _step(state, res):
         fail(res, "no_opportunity")
     parts["candidates"] = round(time.time() - t1, 2)
     by = state.get("liquidators", {})
-    dp = state.get("deep") or {}
-    res["deep"] = {"back": dp.get("back"), "floor": DEEP_FLOOR, "chunk": dp.get("chunk"), "users": len(dp.get("users", {})),
-                   "hot": sum(1 for v in dp.get("users", {}).values() if v[1]), "logs": dp.get("logs", 0), "closed": dp.get("closed", 0),
-                   "errors": dp.get("errors", 0), "last_error": dp.get("last_error"),
-                   "short": sum(1 for b, _ in short if b in dp.get("users", {})),
-                   "candidates": sum(1 for c in cands if c["borrower"] in dp.get("users", {}))}
     res.update({
         "sec_parts": parts,
         "head": head, "markets": len(state["markets"]), "markets_skipped": state.get("markets_skipped", 0),

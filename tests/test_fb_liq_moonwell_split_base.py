@@ -368,7 +368,15 @@ def test_scan_seeds_evidence_borrower_and_reads_back(monkeypatch):
     st = {"markets": {MUSDC: u.USDC.lower()}}
     res = {"fail_kind": {}, "errors": 0}
     assert u.scan(st, 72_000_000, res) == []
-    assert BORROWER in st["borrowers"] and u.SEED_BORROWERS == (BORROWER,)
+    assert BORROWER in st["borrowers"] and u.SEED_BORROWERS[0] == BORROWER
+    assert set(u.SEED_BORROWERS) <= set(st["borrowers"]) and all(len(b) == 42 and b == b.lower() for b in u.SEED_BORROWERS)
+    # 12-22：もう動いている単位（fwd がある）の一覧にも足し、その回に清算できるかを読み直す。足し終えたら読み直しを早めない
+    st2 = {"markets": st["markets"], "fwd": 72_000_000, "back": 0, "back_floor": 0, "borrowers": {BORROWER: 9}, "short_t": 123}
+    u.scan(st2, 72_000_000, res)
+    assert set(u.SEED_BORROWERS) <= set(st2["borrowers"]) and st2["borrowers"][BORROWER] == 9 and st2["short_t"] == 0
+    st2["short_t"] = 456
+    u.scan(st2, 72_000_000, res)
+    assert st2["short_t"] == 456
     back = [a for a in asked if a[1] < 72_000_000 - u.FWD_START]
     assert len(back) == u.BACK_CHUNKS == 8 and st["back"] == 72_000_000 - u.FWD_START - 8 * u.LOG_CHUNK
 

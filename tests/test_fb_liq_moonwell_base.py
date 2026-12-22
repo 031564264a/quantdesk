@@ -38,6 +38,8 @@ def load():
 u = load()
 ANVIL, FORGE = tool("anvil"), tool("forge")
 need_evm = pytest.mark.skipif(not (ANVIL and FORGE), reason="anvil/forge が無い")
+SEEDS = u.SEED_BORROWERS
+u.SEED_BORROWERS = ()        # にせチェーンは誰でも清算できると答えるので、下の専用のテスト以外では空にする
 REQUIRED = ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "fail_kind")
 
 
@@ -307,130 +309,24 @@ def test_gas_makes_it_negative(monkeypatch):
     assert r["candidates"][0]["net_usd"] < 0
 
 
-# ---------- 古い借り手（12-22：BACK_MAX より前の借り手を市場の始まりまで集める） ----------
-
-def _deep_chain(monkeypatch, debts, blocks):
-    """debts：{借り手: USDC の借入}、blocks：{借り手: Borrow のブロック}。最新の側にはログが無い。"""
+def test_seed_borrowers_are_added_to_existing_state(monkeypatch):
     ch = FakeChain()
-    ch.head, ch.liquidatable = 60_000, False
-    ch.under = {ch.m_debt: u.USDC.lower(), ch.m_coll: A(0xC0), ch.m_weth: u.WETH.lower()}
-    ch.widths, ch.max_width, ch.liquidity = [], 10 ** 9, {}
-
-    def one(to, data, _orig=ch.one):
-        if data[:4] == u.S_DEBT:
-            return encode(["uint256"], [debts.get(decode(["address"], data[4:])[0].lower(), 0) if to.lower() == ch.m_debt else 0])
-        if data[:4] == u.S_LIQUIDITY:
-            liq, sf = ch.liquidity.get(decode(["address"], data[4:])[0].lower(), (50 * ch.E18, 0))
-            return encode(["uint256"] * 3, [0, liq, sf])
-        return _orig(to, data)
-    ch.one = one
-
-    def rpc(method, params, timeout=20, _orig=ch.rpc):
-        if method != "eth_getLogs":
-            return _orig(method, params, timeout)
-        lo, hi = int(params[0]["fromBlock"], 16), int(params[0]["toBlock"], 16)
-        ch.widths.append(hi - lo + 1)
-        if hi - lo + 1 > ch.max_width:
-            raise u.RpcError({"code": -32602, "message": "logs_range_too_large"})
-        return [{"address": ch.m_debt, "blockNumber": hex(b), "topics": [u.T_BORROW],
-                 "data": "0x" + (encode(["address"], [a]) + b"\x00" * 96).hex()} for a, b in blocks.items() if lo <= b <= hi]
-    monkeypatch.setattr(u, "rpc", rpc)
-    monkeypatch.setattr(u, "DEEP_FLOOR", 1000)
-    st = {**_state_with_route(ch), "fwd": 60_001, "back": 50_000, "back_floor": 50_000}
-    return ch, st
-
-
-def test_deep_finds_old_open_borrowers_and_liquidates(monkeypatch):
-    old, closed, dust = A(0xB0B), A(0xC105ED), A(0xD057)
-    ch, st = _deep_chain(monkeypatch, {old: 90 * 10 ** 6, dust: 10 ** 5}, {old: 20_000, closed: 20_001, dust: 1_000})
-    ch.liquidity[old] = (0, 10 * ch.E18)
-    r = u.step(st)
-    assert r["errors"] == 0, r
-    # 市場の始まりまで読み、いまも 0.5 ドル以上借りている人だけを残す（端のブロックも読む）
-    assert st["deep"]["back"] == 1000 and set(st["deep"]["users"]) == {old}
-    assert r["deep"]["logs"] == 3 and r["deep"]["closed"] == 2
-    # 同じ回で清算の試算まで進み、依頼が出る
-    assert r["sim_positive_step"] == 1 and len(r["intents"]) == 1 and r["deep"]["candidates"] == 1
-    json.dumps(st), json.dumps(r)
+    ch.liquidatable = False
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    monkeypatch.setattr(u, "SEED_BORROWERS", SEEDS)
+    st = {**_state_with_route(ch), "fwd": 1001, "back": 0, "back_floor": 0, "borrowers": {SEEDS[0]: 77}, "deep": {"x": 1}}
+    u.step(st)
+    assert len(SEEDS) == 4 and set(st["borrowers"]) == set(SEEDS) and st["borrowers"][SEEDS[0]] == 77
+    assert all(len(b) == 42 and b == b.lower() for b in SEEDS) and "deep" not in st
 
 
 def test_cash_wait_is_broken_down_by_collateral_market(monkeypatch):
+    c1, c2 = "0xc1" + "0" * 38, "0xc2" + "0" * 38
     monkeypatch.setattr(u, "multicall", lambda calls: [(True, encode(["uint256"], [0])) for _ in calls])
-    st = {"cash_wait": {A(1): [A(0xC1), 0, 10 ** 18], A(2): [A(0xC1), 0, 10 ** 18], A(3): [A(0xC2), 0, 10 ** 18], A(4): [A(0xC2), 0, 1]}}
+    st = {"cash_wait": {A(1): [c1, 0, 10 ** 18], A(2): [c1, 0, 10 ** 18], A(3): [c2, 0, 10 ** 18], A(4): [c2, 0, 1]}}
     res = {"fail_kind": {}, "errors": 0}
     u.release_cash_wait(st, {A(1): 1, A(2): 1, A(3): 1}, res)       # 飛ばしていない A(4) は数えない
-    assert res["cash_waiting"] == 3
-    assert sum(v[0] for v in res["cash_wait_by"].values()) == 3 and set(res["cash_wait_by"]) == {A(0xC1)[:10]}
-
-
-def test_deep_failures_back_off_and_come_after_recent_borrowers(monkeypatch):
-    old, recent = A(0x01D), A(0x4EC)
-    ch, st = _deep_chain(monkeypatch, {}, {})
-    ch.sim = "swapshort"
-    ch.liquidity = {old: (0, 99 * ch.E18), recent: (0, ch.E18)}
-    st["borrowers"] = {recent: 5}
-    st["deep"] = {"back": 1000, "chunk": 5000, "users": {old: [90.0, 1]}, "logs": 0, "closed": 0, "errors": 0}
-    r = u.step(st)
-    assert [c["borrower"] for c in r["candidates"]] == [recent, old]      # 不足額が大きくても、いつもの借り手が先
-    waits = []
-    for _ in range(6):
-        waits.append(round((st["skip"][old] - time.time()) / u.SKIP_FAIL_SEC))
-        assert round((st["skip"][recent] - time.time()) / u.SKIP_FAIL_SEC) == 1
-        st["skip"] = {}
-        st["deep"]["users"][old][1] = 1
-        u.step(st)
-    assert waits == [1, 2, 4, 8, 12, 12]                                   # 30 分 → 6 時間で止まる
-    ch.sim, st["skip"], st["deep"]["users"][old][1] = "profit", {}, 1
-    assert u.step(st)["positive"] == 2 and st["deep_fails"] == {}
-
-
-def test_deep_waits_for_recent_scan_and_keeps_place_on_error(monkeypatch):
-    ch, st = _deep_chain(monkeypatch, {A(5): 10 ** 9}, {A(5): 45_100})
-    ch.max_width = 1250
-    st["back"] = 50_001                      # 30 日分がまだ残っている → 始めない
-    monkeypatch.setattr(u, "BACK_CHUNKS", 0)
-    u.step(st)
-    assert "deep" not in st
-    st["back"] = 50_000
-    for want in (2500, 1250):                # 幅で断られたら場所は進めず、幅だけ半分にする
-        st.get("deep", {})["t"] = 0
-        u.step(st)
-        assert st["deep"]["back"] == 50_000 and st["deep"]["chunk"] == want
-    n = len(ch.widths)
-    u.step(st)
-    assert len(ch.widths) == n               # 30 秒たつまでは読まない
-    st["deep"]["t"] = 0
-    u.step(st)
-    assert st["deep"]["back"] == 1000 and st["deep"]["chunk"] == 1250 and A(5) in st["deep"]["users"]
-    n = len(ch.widths)
-    st["deep"]["t"] = 0
-    u.step(st)
-    assert len(ch.widths) == n               # 読み終えたら、もう読まない
-
-
-def test_deep_reads_near_liquidation_every_time_and_rest_in_turn(monkeypatch):
-    ch, st = _deep_chain(monkeypatch, {}, {})
-    users = {A(0x1000 + i): [100.0, 0] for i in range(400)}
-    near = A(0x1000 + 399)
-    users[near][1] = 1
-    st["borrowers"], st["deep"] = {A(0x1001): 5}, {"back": 1000, "chunk": 5000, "users": users, "logs": 0, "closed": 0, "errors": 0}
-    picks = [u.deep_pick(st) for _ in range(3)]
-    assert all(near in p for p in picks) and A(0x1001) not in st["deep"]["users"]      # いつもの一覧に居る人は外す
-    assert set().union(*picks) == set(st["deep"]["users"]) and max(map(len, picks)) <= u.DEEP_SLICE + 1
-    ch.liquidity[near] = (50 * ch.E18, 0)        # 余力 50 ドル ÷ 借入 100 ドル → 順番待ちへ
-    cold = A(0x1000)
-    ch.liquidity[cold] = (5 * ch.E18, 0)         # 余力 5% → 毎回読む
-    for _ in range(3):
-        u.shortfalls(st)
-    assert st["deep"]["users"][near][1] == 0 and st["deep"]["users"][cold][1] == 1
-    # 塵で飛ばしている人は飛ばす間は毎回読まず、飛ばす期限も消さない
-    ch.liquidity[cold] = (0, ch.E18)
-    st["skip"] = {cold: time.time() + 999}
-    u.shortfalls(st)
-    assert st["deep"]["users"][cold][1] == 0
-    st["deep"]["cur"] = u.DEEP_SLICE
-    u.step(st)
-    assert cold in st["skip"]
+    assert res["cash_waiting"] == 3 and res["cash_wait_by"] == {c1[:10]: [2, [A(1), A(2)]], c2[:10]: [1, [A(3)]]}
 
 
 def test_wrong_comptroller_is_reported(monkeypatch):

@@ -64,7 +64,15 @@ SPLITTERS = {
     "0xb682c840b5f4fc58b20769e691a6fa1305a501a2": "0xc75cd0991778143089b69d0aa89e8d50763259ef",   # mEURC ← 金庫 0xf24608e0
 }
 SKIP_OTHER_SEC = 6 * 3600 # 分配口の市場に担保が無い借り手を次に見るまで
-SEED_BORROWERS = ("0x21df358f33a331bd6a3db8c6588ee55e6a03acdc",)   # 証拠の取引 1 で相手が清算した借り手（最初から見る）
+SEED_BORROWERS = ("0x21df358f33a331bd6a3db8c6588ee55e6a03acdc",   # 証拠の取引 1 で相手が清算した借り手（最初から見る）
+                  # 12-22：mWETH の現金を待っている清算できる借り手（fb_liq_moonwell_base の成績 cash_wait_by、wiki 12-22 20:30。18 人のうち 5 人）。
+                  # split() で mWETH に入る現金は 0.0319 WETH（約 47 ドル）あるのに、この単位の試算に mWETH の担保が 1 度も出ていなかった
+                  "0x11111114505b8f81d7ac9061c4e7511e4609ae0b", "0xac40a89ecc4dbf20160b84d0807f0998521b269f",
+                  "0xd388ae3be624b6d90cb9571f73e13458c975baa8", "0x896466a0b69cc66c43ac96f506a040053ad81a64",
+                  "0x317756732004e5a6f9d476552cb8c9e556668a10",
+                  # 大きな債務超過（担保 USDC・cbBTC・EURC。RPC の答え earner-20261222-2030-moonwell-old-borrowers）
+                  "0xa68eef15515249e82e25abb5e09e78f4435fc1ef", "0x5c70b3f22595caf8314f77dabc628363aaee18ad",
+                  "0xbf65b64721cada18d23dfc68050dcdfe91fea897")
 SHORT_TTL = 600           # shortfall の読み直し（借り手全員）は 10 分に 1 回
 
 MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"      # Morpho Blue（Base）。flashLoan は手数料なし（src 0）
@@ -620,8 +628,10 @@ def scan(state, head, res):
         state["fwd"] = max(0, head - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, head - BACK_MAX)
+    if any(b not in known for b in SEED_BORROWERS):      # 12-22：動いている単位の一覧にも足す（前は最初の 1 回だけ）
         for b in SEED_BORROWERS:
             known.setdefault(b, 0)
+        state["short_t"] = 0          # 足した回にすぐ清算できるかを読む
     fresh = []
 
     def chunk():
