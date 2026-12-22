@@ -4,13 +4,13 @@
 - 測り方：公開ノードを tools/rpc_quick.py で読んだ（読むだけ）。
 
 ## A. 毎日・毎時の直後にガスの値段が跳ねる取引（tools/scout_batch_clock.py を足した）
-毎日 00:00 UTC：18 チェーン・8 日分（pulsechain は読めず）。毎時 00 分：polygon・bsc・avalanche・optimism・arbitrum・base・sonic・berachain の 3 日分。
+毎日 00:00 UTC：18 チェーン・8 日分（pulsechain は読めず）。毎時 00 分：polygon・bsc・avalanche・optimism・arbitrum・base・sonic・berachain・gnosis・hyperevm・linea・scroll の 3 日分（robinhood・unichain ほかは読めず）。gnosis はふだんのガスがほぼ 0 なので倍率が当てにならない。
 
 | チェーン | 相手 | 何をしているか | 判定 |
 |---|---|---|---|
 | **polygon** | 0x51e86f41・0xea03afcd・0x0d7accc5・0x7247f6ce | RAIN の 1 日 1 回の処理と余りの買い取り。勝者に 1 日 約 7 ドル | **条件つきの候補**（earners/2026-12-23-polygon-rain-daily-epoch） |
 | polygon | 0x28025b4c・0x94f7ef03・0x90519494（毎時、ガスは中央値の 1,100 倍） | 予測市場の答えの提案（USDC.e 500〜1,000 の保証金） | 触らない（法律） |
-| polygon | 0x0e2b1ad5 の burn（7 者、毎日 00:00） | 0xeb51d9a3 のトークンを燃やして何かの割り当てを受ける。元手が要り、受け取るものは未確認 | 保留 |
+| polygon | 0x0e2b1ad5 の burn（7 者、毎日 00:00） | 0xeb51d9a3 のトークンを燃やして何かの割り当てを受ける。トークンは LGNS（Longinus）で、燃やすのは持ち主の利用者。元手が消える形 | まねない |
 | base | 0x29be31e7・0x278d858f・0xe4a42541 | 在庫の売買（1 回 6,000〜19,700 USDC） | まねない |
 | bsc | 0xef2fb7a2・0xc6aa0e04・0xdff5dbdf・0xb6c6b8bf・0xab1a9c74・0x145fb39c | 1 者だけが毎日呼ぶ配布・記録。呼んだ人に報酬なし | まねない（係） |
 | arbitrum | 0x990eb28e・0xc0952c8b | 係の記録（トークンの動きなし） | まねない |
@@ -21,8 +21,8 @@
 | 対象 | 測った数字 | 判定 |
 |---|---|---|
 | Aerodrome・Velodrome の Relay（前の回の宿題） | base 59 個・optimism 27 個の全部を読んだ。締めの前の 24 時間は誰でも呼べて 1 回の上限は 10 AERO（factory 0xd36dab3bef6dd077bc4d59098d03ff1053e17397 の rewardAmount）。ただし係は 10-22〜11-23 にほぼ全部止まり、投票が残る 22 個で受け取れる額は USDC 0.22・sUSD 1.02 だけ | **取れない（終わった仕組み）** |
-| SSV の時間切れの清算（ethereum 0xDD9BC35aE942eF0cFa76930954a156B3fF30a4E1） | 0x53300164b570db7008353ffd4015f8053b03bc019d490ff45aef6c9f4eda684e：送り主 0x24e9a54d8d5a7ce4435f952663ee925fefa9dc18 が 0.386 SSV（約 0.65 ドル）を受け取り、ガス 0.000085 ETH（約 0.12 ドル）。同じ中身を 1〜1,000 ブロック前に試すと全部取り消し＝**時間切れになった最初のブロックで取られている** | まねない（小さい・最初のブロック）。30 日分の件数は未確認（依頼 0205-ssv-dbr の答え待ち） |
-| Inverse FiRM の DBR の強制補充 | 読めた 14,000 ブロック（約 2 日）で 0 件。30 日分は未確認（同じ依頼） | 保留 |
+| SSV の時間切れの清算（ethereum 0xDD9BC35aE942eF0cFa76930954a156B3fF30a4E1） | 0x53300164b570db7008353ffd4015f8053b03bc019d490ff45aef6c9f4eda684e：送り主 0x24e9a54d8d5a7ce4435f952663ee925fefa9dc18 が 0.386 SSV（約 0.65 ドル）を受け取り、ガス 0.000085 ETH（約 0.12 ドル）。同じ中身を 1〜1,000 ブロック前に試すと全部取り消し＝**時間切れになった最初のブロックで取られている** | まねない（小さい・最初のブロック）。30 日のうち読めたのは 53,000 ブロック（公開ノード）と 29,000 ブロック（依頼 0205 の答え。216 区間中 187 が予算切れ。範囲は一部重なる）で、清算 6 件・他人が取ったのはこの 1 件だけ |
+| Inverse FiRM の DBR の強制補充 | 上の SSV と同じ範囲で 0 件（残りの範囲は未確認） | 保留 |
 | Superfluid の残高切れの清算 | base は 24,000 ブロック（1.3 時間）で 15 件、全部 0x6b008bac0e5846cb5d9ca02ca0e801fcbf88b6f9。1 件 0.03〜1.3 SUP で、SUP は 1 WETH ＝ 約 97.7 万枚（約 0.0015 ドル）。00:15 の回の「清算 0 件」は見た範囲が狭かった | まねない（1 件 0.002 ドル以下）。ほかの 8 チェーンは依頼 0218 の答え待ち |
 | Venus の TokenConverter（bsc、前の回の宿題） | 6 個（USDT・USDC・BTCB・ETH の Prime、XVS、WBNB の焼却）で、主な 6 トークンの残高が 0 か端数 | 取れない（溜まっていない） |
 

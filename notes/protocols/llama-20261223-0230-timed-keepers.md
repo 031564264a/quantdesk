@@ -8,5 +8,5 @@
 | Superfluid | base・optimism・gnosis | no_logs | 0x6b008bac ほか 1 者ずつ。1 件 0.002 ドル以下（gnosis で 13.58 sDAI が 1 件あったが、受け取りは決まった口座） | 取り手あり・まねない |
 | SSV Network | ethereum | 一覧に無い（名前で探して 0 件） | 0x24e9a54d が時間切れの最初のブロックで 0.65 ドル | 取り手あり・まねない |
 | Venus（TokenConverter） | bsc | no_candidate | 中身 0 | 取れない |
-| Inverse Finance（FiRM の強制補充。候補 1 件は別の相手でノート済み） | ethereum | candidates | 2 日で 0 件 | 保留（30 日分の答え待ち） |
+| Inverse Finance（FiRM の強制補充。候補 1 件は別の相手でノート済み） | ethereum | candidates | 読めた範囲で 0 件 | 保留（30 日の約 3 分の 2 は未確認） |
 | UMA を使う予測市場 | polygon | legal_no_touch | — | 触らない（法律） |
