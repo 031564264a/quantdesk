@@ -16,7 +16,6 @@ from eth_abi import encode
 
 import bot
 
-GAS_CAP_USD = 1.0  # デプロイ 1 回のガス代の上限（L2 なら通常 0.01〜0.1 ドル）
 
 
 def main():
@@ -48,8 +47,7 @@ def main():
     cost = gas * max_fee / 1e18 * native + c["l1_fee_usd"]
     bal = int(bot.rpc(chain, "eth_getBalance", [bot.OWNER, "latest"]), 16) / 1e18 * native
     print(f"{chain}: owner {bot.OWNER} 残高 ${bal:.4f} / ガス {gas} / maxFee {max_fee / 1e9:.4f} gwei / 上限の費用 ${cost:.4f}")
-    if cost > GAS_CAP_USD:
-        raise SystemExit(f"費用の上限 ${GAS_CAP_USD} を超えるので送らない")
+    # 12-22 オーナー指示：デプロイ費の上限は無し（残高の確認は auto_release.py、停止スイッチは上）
     if not send:
         print("見積もりだけ（送るには --send）")
         return

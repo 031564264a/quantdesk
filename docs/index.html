@@ -60,7 +60,6 @@ button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid va
   <li><b>損がガス代だけで済む仕組み</b>：利益が無ければ取引ごと取り消される契約（フラッシュローン型か、1 取引で完結する型）。</li>
   <li><b>契約の安全検査に合格</b>：持ち主以外が動かせない、危険な書き方が無い、サーバーでコンパイルできる。</li>
   <li><b>停止中でない</b>：監視役が止めた bot は出さない。</li>
-  <li><b>費用と残高</b>：デプロイ費の見積もりが <span id="c-dep">—</span> 以下で、その日の損失との合計が <span class="c-day">—</span> 以下。残高は見積もりの 1.5 倍以上。</li>
 </ol>
 <p class="mut">本番に出した後も、送る直前に毎回次を確かめ、外れたら送りません。</p>
 <ul class="cond">
@@ -135,7 +134,7 @@ function render(d) {
     $("kt").textContent = usd(t, true); $("kt").className = t >= 0 ? "pos" : "neg";
   }
   const lim = d.limits || {}, yen = (v) => v == null ? "—" : "$" + v;
-  $("c-dep").textContent = lim.x_per_tx_usd == null ? "—" : yen(lim.x_per_tx_usd * 2); $("c-tx").textContent = yen(lim.x_per_tx_usd);
+  $("c-tx").textContent = yen(lim.x_per_tx_usd);
   document.querySelectorAll(".c-day").forEach((e) => { e.textContent = yen(lim.n_daily_loss_usd); });
   const gs = Object.entries(d.gate || {}), wait = gs.filter(([, g]) => !g.includes("単位が止まっている"));
   $("gate-sum").textContent = `今：本番に出ている AI の bot ${Object.keys(d.ai_deployed || {}).length} 本、条件待ち ${wait.length} 本、停止中 ${gs.length - wait.length} 本。`;

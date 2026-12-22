@@ -7,12 +7,16 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 
-def test_no_count_cap_but_usd_caps_stay():
+def test_no_count_cap_and_no_deploy_cost_cap():
     for rel in ("live/ai_live.py", "live/auto_release.py"):
         src = (ROOT / rel).read_text(encoding="utf-8")
         assert "MAX_DEPLOYS_PER_DAY = 0" in src and "if MAX_DEPLOYS_PER_DAY and today" in src, rel
         assert 'today["deploys"] >= MAX_DEPLOYS_PER_DAY' not in src.replace("if MAX_DEPLOYS_PER_DAY and today", "X"), rel
-        assert "n_daily_loss_usd" in src, rel   # 1 日の費用の上限は残っている
+        # 12-22 オーナー指示で、デプロイ費の上限と残高 1.5 倍を外した。代わりに、失敗した同じ契約はその日は出さない
+        assert "cost * 1.5" not in src and "deploy_failed" in src, rel
+    ai = (ROOT / "live/ai_live.py").read_text(encoding="utf-8")
+    assert 'today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > limits.get("n_daily_loss_usd", 0)' in ai   # 送る取引の 1 日の上限は残る
+    assert 'cost > limits.get("x_per_tx_usd", 0)' in ai
 
 
 def test_balances_cover_limits_chains_and_keep_last_value(monkeypatch, tmp_path):

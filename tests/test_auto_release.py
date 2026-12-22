@@ -40,6 +40,23 @@ def test_respects_limits_balance_and_writes_env(tmp_path, monkeypatch):
     assert "CONTRACT_ARBITRUM=0x" + "2" * 40 in m.ENV.read_text()
 
 
+def test_no_deploy_cost_cap_but_failed_deploy_is_not_repeated(tmp_path, monkeypatch):
+    """12-22 オーナー指示でデプロイ費の上限なし。失敗した市場は、同期のたびに出し直さない（残高を使い切るため）。"""
+    m = _load(tmp_path, monkeypatch)
+    m.SWITCH.write_text("")
+    sent = []
+
+    def deploy(market, key, send):
+        if not send:
+            return 0, f"{market}: owner 0x 残高 $3.1000 / ガス 1 / maxFee 0.1 gwei / 上限の費用 $3.0000\n"
+        sent.append(market)
+        return (1, "status 0x0\n") if market == "ink" else (0, "status 0x1 契約のアドレス: 0x" + "2" * 40 + "\n")
+    for _ in range(3):
+        r = m.main(deploy=deploy, morpho=lambda *a: None)
+    assert sent.count("arbitrum") == 1 and sent.count("ink") == 1 and "polygon" in sent
+    assert r["markets"]["ink"].startswith("deploy_failed")
+
+
 def test_kill_switch_stops(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
     m.SWITCH.write_text("")

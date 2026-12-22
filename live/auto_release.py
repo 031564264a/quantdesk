@@ -13,7 +13,7 @@ quantdesk ではこれまでデプロイ・起動はオーナーだけだった�
   - live/limits.yaml（損失の上限・チェーンごとのガスの上限）。max_gas_gwei が 0 のチェーンには出さない。表に無いチェーンは金額の上限だけで守る（12-22 オーナー指示「許可されたチェーンの一覧は取り下げ。選択肢を狭めたくない」）
   - 入金（残高が足りないチェーンは「入金待ち」と記録して飛ばす）
   - 鍵（KMS の署名は deploy_contract.py の中で。このプログラムは鍵の値を読まない。キー ID は公開情報）
-上限：デプロイの回数は無制限（12-19 オーナー指示。前は 1 日 3 回）、デプロイのガス代の見積もりの合計は 1 日 n_daily_loss_usd まで。
+上限：デプロイの回数は無制限（12-19 オーナー指示。前は 1 日 3 回）、デプロイのガス代の 1 日の上限も無し（12-22 オーナー指示。残高が足りないときと、その日に失敗した市場は出さない）。
 qd-sync（root、15 分ごと）が実行する。記録は wiki/status/auto_release.json。
 """
 import json
@@ -143,17 +143,18 @@ def morpho_redeploy(report, today, limits, deploy=run_morpho_deploy, code=code_a
     if rc or bal is None:
         report["morpho"] = "estimate_failed：" + (out.strip().splitlines() or [""])[-1][:160]
         return False
-    if bal < cost * 1.5:
-        report["morpho"] = f"deposit_needed（残高 ${bal:.4f} < 費用の見積もり ${cost:.4f} の 1.5 倍）"
+    if bal < cost:
+        report["morpho"] = f"deposit_needed（残高 ${bal:.4f} < 費用の見積もり ${cost:.4f}）"
         return False
-    if today["spent_est_usd"] + cost > limits.get("n_daily_loss_usd", 0):
-        report["morpho"] = "daily_loss_cap"
+    if "liq_morpho_base" in today.setdefault("deploy_failed", []):
+        report["morpho"] = "deploy_failed（今日はもう出さない）"
         return False
     rc, out = deploy(key_id, True)
     today["deploys"] += 1
     today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
     addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
     if rc or not addr:
+        today["deploy_failed"].append("liq_morpho_base")
         report["morpho"] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
         return False
     old = MORPHO_ENV.read_text() if MORPHO_ENV.exists() else ""
@@ -202,17 +203,19 @@ def main(deploy=run_deploy, now=None, morpho=morpho_redeploy):
         if rc or bal is None:
             report["markets"][m] = "estimate_failed：" + out.strip().splitlines()[-1][:160] if out.strip() else "estimate_failed"
             continue
-        if bal < cost * 1.5:
-            report["markets"][m] = f"deposit_needed（残高 ${bal:.4f} < 費用の見積もり ${cost:.4f} の 1.5 倍）"
+        # 12-22 オーナー指示「費用と残高…これは消して」：デプロイ費の 1 日の上限と残高 1.5 倍は無し。残高が足りないと出せないのでそれだけ見る
+        if bal < cost:
+            report["markets"][m] = f"deposit_needed（残高 ${bal:.4f} < 費用の見積もり ${cost:.4f}）"
             continue
-        if today["spent_est_usd"] + cost > limits.get("n_daily_loss_usd", 0):
-            report["markets"][m] = "daily_loss_cap（今日のデプロイ費用が n_daily_loss_usd を超える）"
+        if m in today.setdefault("deploy_failed", []):          # 失敗を同期のたびに繰り返して残高を使い切らない
+            report["markets"][m] = "deploy_failed（今日はもう出さない）"
             continue
         rc, out = deploy(m, key_id, True)
         addr = re.search(r"status 0x1 契約のアドレス: (0x[0-9a-fA-F]{40})", out)
         today["deploys"] += 1
         today["spent_est_usd"] = round(today["spent_est_usd"] + cost, 4)
         if rc or not addr:
+            today["deploy_failed"].append(m)
             report["markets"][m] = "deploy_failed：" + (out.strip().splitlines() or [""])[-1][:160]
             continue
         with open(ENV, "a") as f:

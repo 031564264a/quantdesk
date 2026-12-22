@@ -13,6 +13,7 @@
 失っても上限は limits.yaml の範囲（合計 10 ドル）。契約は資金を持たない形（フラッシュローン、利益はその取引の中で owner へ）を関門で求める。
 """
 import copy
+import hashlib
 import json
 import os
 import re
@@ -465,20 +466,29 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                 npx = native_usd(chain) or 0
                 cost = gas * max_fee / 1e18 * npx
                 bal = int(rpc(chain, "eth_getBalance", [OWNER, "latest"]), 16) * npx / 1e18
-                if not npx or cost > limits.get("x_per_tx_usd", 0) * 2 or today["loss_usd"] + cost > limits.get("n_daily_loss_usd", 0):
-                    report["units"].setdefault(unit, {})[chain] = f"cost_over_limit（見積もり ${cost:.4f}）"
+                # 12-22 オーナー指示「費用と残高（デプロイ費の上限・その日の損失との合計・残高 1.5 倍）これは消して」：デプロイ費の上限は無し。
+                # 残高が見積もりに足りないと取引自体が出せないので、それだけは見る。送る取引の上限（1 回・1 日）は変えない
+                if not npx:
+                    report["units"].setdefault(unit, {})[chain] = "price_unknown（ガス代の通貨の値段が分からない）"
                     continue
-                if bal < cost * 1.5:
+                tried = f"{unit}@{chain}:{hashlib.sha256(code.encode()).hexdigest()[:12]}"
+                if tried in today.setdefault("deploy_failed", []):      # 失敗した同じ契約を同期のたびに出し直して残高を使い切らない
+                    report["units"].setdefault(unit, {})[chain] = "deploy_failed（同じ契約は今日はもう出さない）"
+                    continue
+                if bal < cost:
                     report["units"].setdefault(unit, {})[chain] = f"deposit_needed（残高 ${bal:.4f}）"
                     continue
                 signer = signer or signer_cls(key)
+                today["deploy_failed"].append(tried)      # 成功したら外す
                 h = send_tx(chain, signer, None, code, gas, max_fee, tip)
                 rec = wait_receipt(chain, h)
                 today["deploys"] += 1
                 today["loss_usd"] = round(today["loss_usd"] + cost, 6)
+                today["deploy_usd"] = round(today.get("deploy_usd", 0.0) + cost, 6)      # 送る取引の 1 日の上限には数えない
                 if not rec or rec.get("status") != "0x1" or not rec.get("contractAddress"):
                     report["units"].setdefault(unit, {})[chain] = f"deploy_failed {h}"
                     continue
+                today["deploy_failed"].remove(tried)
                 reg.setdefault(unit, {})[chain] = rec["contractAddress"]
                 report["units"].setdefault(unit, {})[chain] = f"deployed {rec['contractAddress']}"
             except Exception as e:  # noqa: BLE001
@@ -705,7 +715,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = "kill・ガスの上限・価格"
                 elif cost > limits.get("x_per_tx_usd", 0):
                     why = f"ガス代の上限 ${cost:.4f}"
-                elif today["loss_usd"] + cost > limits.get("n_daily_loss_usd", 0):
+                elif today["loss_usd"] - today.get("deploy_usd", 0.0) + cost > limits.get("n_daily_loss_usd", 0):
                     why = "1 日の損失の上限"
                 if not why:
                     safe, why_t, net_usd = no_trap_check(chain, to, data, cost)   # 12-18 16:55：閉じ込めの守りと dry run の純益
