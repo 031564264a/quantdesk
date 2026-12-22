@@ -1,0 +1,310 @@
+"""bots/fb_liq_midnight_base のテスト。前半はネットワークなし、後半は anvil に Midnight・Morpho・プールのまねを置いて契約を動かす。"""
+import importlib.util
+import json
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+import requests
+from eth_abi import decode, encode
+
+UNIT = "fb_liq_midnight_base"
+ROOT = Path(__file__).resolve().parents[1]
+UNITDIR = ROOT / "bots" / UNIT
+sys.path.insert(0, str(ROOT))
+
+
+def tool(name):
+    for d in (Path("/opt/tools"), Path.home() / ".foundry" / "bin", Path.home() / ".local" / "bin"):
+        for n in (name, name + ".exe"):
+            if (d / n).exists():
+                return str(d / n)
+    return shutil.which(name)
+
+
+def load():
+    spec = importlib.util.spec_from_file_location(UNIT + "_unit", UNITDIR / "unit.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+u = load()
+ANVIL, SOLC = tool("anvil"), tool("solc")
+need_evm = pytest.mark.skipif(not (ANVIL and SOLC), reason="anvil/solc が無い")
+SRC = (UNITDIR / "unit.py").read_text(encoding="utf-8")
+SOL = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
+MID = u.MARKET_IDS[0]
+
+
+def A(n):
+    return "0x%040x" % n
+
+
+def solc_json(path):
+    out = subprocess.run([SOLC, "--optimize", "--optimize-runs", "200", "--combined-json", "bin,bin-runtime", str(path)],
+                         capture_output=True, text=True, check=True, encoding="utf-8").stdout
+    return {k.split(":")[-1]: v for k, v in json.loads(out)["contracts"].items()}
+
+
+def new_res():
+    return {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+
+
+def test_gate_and_manifest():
+    from agents_ds.builder import check_code
+    from live import ai_live
+    assert check_code(SRC) == []
+    assert u.INTERVAL_SEC == 30 and u.WATCH_SEC < u.INTERVAL_SEC and u.ENABLED is True and u.NAME == UNIT
+    assert u.RELAY == "http://127.0.0.1:8545/paper/base"
+    man = (UNITDIR / "manifest.yaml").read_text(encoding="utf-8")
+    for key in ("name: " + UNIT, "type:", "template:", "earner_evidence:", "chain: base", "exploration_only: false", *u.EARNERS, u.EVIDENCE_TX):
+        assert key in man
+    assert all(x in SRC.split('"""')[1] for x in (*u.EARNERS, u.EVIDENCE_TX))
+    cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
+    assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidate" and cfg["chains"] == ["base"]
+    assert [a.lower() for a in cfg["args_base"]] == [u.MORPHO, u.MIDNIGHT]
+    assert ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
+    assert ai_live.static_check(SOL, cfg["entry"]) == []
+    assert u.USDC in ai_live.CASH["base"]                                  # 利益の通貨は換金の表にある
+    assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")
+    assert "import quantdesk" not in SRC and "from bots" not in SRC and "from quantdesk" not in SRC
+
+
+def test_step_when_rpc_is_down(monkeypatch):
+    def boom(method, params, timeout=20):
+        raise requests.ConnectionError("Connection refused")
+    monkeypatch.setattr(u, "rpc", boom)
+    r = u.step({})
+    assert r["errors"] == 1 and r["fail_kind"] == {"rpc_denied": 1} and r["sim_positive_step"] == 0
+    json.dumps(r)
+
+
+def test_market_is_parsed_like_the_real_answer():
+    # 12-23 に toMarket(0x9593c3a6…) が返した中身（値はそのまま）
+    raw = encode([u.MARKET_ABI], [(8453, u.MIDNIGHT, u.USDC, [(u.USDC, 1, 2, A(1)), ("0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf",
+                 0xbef55718ad60000, 0x429d069189e0000, "0x663becd10dae6c4a3dcd89f1d76c1174199639b9")], 0x6b2e84f0, 0xb2d05e00, u.ZERO, u.ZERO)])
+    m = u.parse_market(raw)
+    assert m["maturity"] == 1798210800 and time.gmtime(m["maturity"])[:5] == (2026, 12, 25, 15, 0)
+    assert m["loan"] == u.USDC and m["colls"][1].startswith("0xcbb7c000")
+
+
+def test_groups_are_by_debt_and_collateral():
+    users = {A(i): "0xc" for i in range(1, 15)}
+    users[A(99)] = "0xother"
+    debts = {A(i): i for i in range(1, 15)}
+    debts.update({A(99): 10 ** 9, A(3): 0})
+    g = u.groups(debts, users, "0xc")
+    assert g[0] == [A(14)] and g[1] == [A(14), A(13), A(12)] and len(g[2]) == 10 and len(g[3]) == 13
+    assert g[4][0] == A(11) and all(A(99) not in x and A(3) not in x for x in g)
+    assert u.groups({}, users, "0xc") == []
+
+
+def test_scan_collects_borrowers_and_takes(monkeypatch):
+    t = lambda a: "0x" + a[2:].rjust(64, "0")  # noqa: E731
+    sup = {"topics": [u.T_SUPPLY, MID, t(A(0xCB)), t(A(7))], "data": "0x", "blockNumber": "0x64", "transactionHash": "0x1"}
+    liq = {"topics": [u.T_LIQ, MID, t(A(0xCB)), t(A(7))], "blockNumber": "0x65", "transactionHash": "0x2",
+           "data": "0x" + encode(["address"] + ["uint256"] * 3, [u.EARNERS[0], 5, 17_318_827_613, 1]).hex()}
+    asked = []
+
+    def logs(ids, topic, lo, hi):
+        asked.append((lo, hi))
+        return [sup, liq] if lo <= 100 <= hi else []
+    monkeypatch.setattr(u, "get_logs", logs)
+    st, res = {"markets": {MID: {}}, "fwd": 90, "back": 90, "back_floor": 50}, new_res()
+    fresh = u.scan(st, 120, res)
+    assert st["users"][MID] == {A(7): A(0xCB)} and st["fwd"] == 121 and st["back"] == 50 and asked == [(90, 120), (50, 89)]
+    assert fresh == [{"block": 101, "tx": "0x2", "by": u.EARNERS[0], "user": A(7), "repaid": 17318.827613}]
+
+
+# ---------- anvil ----------
+
+def _rpc(url, m, p):
+    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=20).json()
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j["result"]
+
+
+class Env:
+    def __init__(self, url):
+        self.url, self.arts = url, solc_json(UNITDIR / "contracts" / "test" / "Mocks.sol")
+        self.arts.update({"MidnightLiquidator": solc_json(UNITDIR / "live" / "Contract.sol")["MidnightLiquidator"]})
+        self.admin, self.other = _rpc(url, "eth_accounts", [])[:2]
+
+    def send(self, tx):
+        h = _rpc(self.url, "eth_sendTransaction", [{"from": self.admin, "gas": hex(12_000_000), **tx}])
+        for _ in range(200):
+            r = _rpc(self.url, "eth_getTransactionReceipt", [h])
+            if r:
+                return r
+            time.sleep(0.02)
+        raise TimeoutError
+
+    def d(self, name, types=(), args=()):
+        r = self.send({"data": "0x" + self.arts[name]["bin"] + encode(list(types), list(args)).hex()})
+        assert r["status"] == "0x1"
+        return r["contractAddress"].lower()
+
+    def t(self, to, sig, *args):
+        types = [x for x in sig[sig.index("(") + 1:-1].split(",") if x]
+        assert self.send({"to": to, "data": "0x" + (u.sel(sig) + encode(types, list(args))).hex()})["status"] == "0x1"
+
+    def bal(self, tok, who):
+        return int(_rpc(self.url, "eth_call", [{"to": tok, "data": "0x" + (u.S_BALANCE + encode(["address"], [who])).hex()}, "latest"]), 16)
+
+
+BONUS = 40                     # 0.4%
+BIG, MIDDLE, SMALL = A(0xB16), A(0xB17), A(0xB18)
+DEBTS = {BIG: 17_000 * 10 ** 6, MIDDLE: 5_000 * 10 ** 6, SMALL: 300 * 10 ** 6}
+
+
+@pytest.fixture(scope="module")
+def anvil():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    p = subprocess.Popen([ANVIL, "--port", str(port), "--silent", "--chain-id", "8453"])
+    try:
+        for _ in range(100):
+            try:
+                _rpc(f"http://127.0.0.1:{port}", "eth_chainId", [])
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(0.1)
+        e = Env(f"http://127.0.0.1:{port}")
+        e.usdc, e.btc, e.morpho = e.d("Token"), e.d("Token"), e.d("MockMorpho")
+        now = int(_rpc(e.url, "eth_getBlockByNumber", ["latest", False])["timestamp"], 16)
+        ty = ["address", "address", "uint256", "uint256"]
+        e.mid = e.d("MockMidnight", ty, [e.usdc, e.btc, now - 100, BONUS])
+        e.early = e.d("MockMidnight", ty, [e.usdc, e.btc, now + 10 ** 6, BONUS])
+        e.pool = e.d("MockPool", ["address", "address"], [e.usdc, e.btc])
+        for tok, to, n in ((e.usdc, e.morpho, 10 ** 12), (e.usdc, e.pool, 10 ** 12), (e.btc, e.mid, 10 ** 10), (e.btc, e.early, 10 ** 10)):
+            e.t(tok, "mint(address,uint256)", to, n)
+        for who, n in DEBTS.items():
+            e.t(e.mid, "set(address,uint256)", who, n)
+            e.t(e.early, "set(address,uint256)", who, n)
+        yield e
+    finally:
+        p.terminate()
+        p.wait(10)
+
+
+@pytest.fixture
+def env(anvil, monkeypatch):
+    snap = _rpc(anvil.url, "evm_snapshot", [])
+    for k, v in {"RELAY": anvil.url, "MIDNIGHT": anvil.mid, "MORPHO": anvil.morpho, "USDC": anvil.usdc}.items():
+        monkeypatch.setattr(u, k, v)
+    yield anvil
+    _rpc(anvil.url, "evm_revert", [snap])
+
+
+def sim(env, users, borrow, min_profit=0, frm=None):
+    data = u.liq_data(MID, 1, users, borrow, [[env.pool, env.usdc]], min_profit)
+    return decode(["uint256"], u.call(u.DRY_ADDR, data, frm=frm or u.DRY_OWNER, override=u.dry_override(), gas=u.SIM_GAS))[0]
+
+
+def gain(*debts):
+    x = sum(d * (10_000 + BONUS) // 10_000 // 400 for d in debts)
+    return (x - x * 5 // 10_000) * 400 - sum(debts)
+
+
+@need_evm
+def test_embedded_bytecode_matches_source():
+    now = solc_json(UNITDIR / "live" / "Contract.sol")["MidnightLiquidator"]["bin-runtime"]
+    assert len(now) > 2000 and u.RUNTIME[2:-106] == now[:-106]
+
+
+@need_evm
+def test_evm_exact_profit_for_many_users(env):
+    everyone = sum(DEBTS.values())
+    assert sim(env, [BIG], DEBTS[BIG]) == gain(DEBTS[BIG]) > 0
+    assert sim(env, list(DEBTS), everyone) == gain(*DEBTS.values())
+    # もう誰かに取られた人・借金の無い人は飛ばして、残りの人の分だけ取る
+    assert sim(env, [BIG, A(0xDEAD), SMALL], everyone) == gain(DEBTS[BIG], DEBTS[SMALL])
+    # 借りた額で足りない人も飛ばす（全体は止めない）
+    assert sim(env, [BIG, MIDDLE], DEBTS[BIG] + 5) == gain(DEBTS[BIG])
+
+
+@need_evm
+def test_evm_reverts(env, monkeypatch):
+    def kind(fn):
+        with pytest.raises(u.RpcError) as e:
+            fn()
+        return u.classify_revert(e.value)[1], e.value.data[:10]
+    ok = gain(DEBTS[BIG])
+    assert sim(env, [BIG], DEBTS[BIG], ok) == ok
+    assert kind(lambda: sim(env, [BIG], DEBTS[BIG], ok + 1))[0] == "NotEnoughProfit"
+    assert kind(lambda: sim(env, [A(0xDEAD)], 10 ** 6))[0] == "NothingLiquidated"
+    assert kind(lambda: sim(env, [BIG], DEBTS[BIG], frm=A(0xBAD)))[1] == "0x" + u.sel("NotOwner()").hex()
+    for sig, types, args in (("onMorphoFlashLoan(uint256,bytes)", ["uint256", "bytes"], [1, b""]),
+                             ("uniswapV3SwapCallback(int256,int256,bytes)", ["int256", "int256", "bytes"], [1, 1, b""])):
+        for frm in (env.morpho, env.pool, u.DRY_OWNER):
+            got = kind(lambda: u.call(u.DRY_ADDR, u.sel(sig) + encode(types, args), frm=frm, override=u.dry_override()))
+            assert got[1] == "0x" + u.sel("BadCallback()").hex()
+    monkeypatch.setattr(u, "MIDNIGHT", env.early)                          # 期限の前は誰も清算できない
+    assert kind(lambda: sim(env, [BIG], DEBTS[BIG]))[0] == "NothingLiquidated"
+
+
+@need_evm
+def test_evm_deployed_contract_pays_owner_and_keeps_nothing(env):
+    c = env.d("MidnightLiquidator", ["address"] * 3, [env.admin, env.morpho, env.mid])
+    lent, total, want = env.bal(env.usdc, env.morpho), sum(DEBTS.values()), gain(*DEBTS.values())
+    mk = lambda m: "0x" + u.liq_data(MID, 1, list(DEBTS), total, [[env.pool, env.usdc]], m).hex()  # noqa: E731
+    assert env.send({"to": c, "data": mk(want + 1)})["status"] == "0x0" and env.bal(env.usdc, env.admin) == 0
+    assert env.send({"from": env.other, "to": c, "data": mk(1)})["status"] == "0x0"
+    assert env.send({"to": c, "data": mk(want)})["status"] == "0x1"
+    assert env.bal(env.usdc, env.admin) == want and env.bal(env.usdc, env.morpho) == lent
+    assert env.bal(env.usdc, c) == 0 and env.bal(env.btc, c) == 0
+
+
+@need_evm
+def test_look_finds_the_best_group_and_asks_once(env, monkeypatch):
+    real = u.call
+    monkeypatch.setattr(u, "call", lambda to, data, **k: encode(["int256"], [1500 * 10 ** 8]) if to == u.ETH_FEED else real(to, data, **k))
+    monkeypatch.setattr(u, "read_debts", lambda mid, us: {x: DEBTS.get(x, 0) for x in us})
+    m = {"loan": env.usdc, "colls": [env.usdc, env.btc], "maturity": 1000, "pools": {"1": [env.pool]}}
+    st, res = {"users": {MID: {x: env.btc for x in (*DEBTS, A(0xDEAD))}}}, new_res()
+    row = u.look(st, MID, m, 1084, res)
+    assert row["after_sec"] == 84 and row["left_users"] == 3 and row["n"] == 3 and row["gas_src"] == "estimate"
+    assert row["best_usd"] == pytest.approx(gain(*DEBTS.values()) / 1e6, abs=1e-3)
+    assert res["sim_positive_step"] == 1 and res["est_net_usd"] == pytest.approx(row["net_usd"], abs=1e-3) and len(res["intents"]) == 1
+    args = decode(u.LIQ_TYPES, bytes.fromhex(res["intents"][0]["data"][10:]))
+    assert args[2] == (BIG, MIDDLE, SMALL) and args[5] >= gain(*DEBTS.values()) // 2
+    assert st["alive"][A(0xDEAD)] == 0
+    res2 = new_res()
+    u.look(st, MID, m, 1086, res2)                                         # すぐ後は同じ依頼を出し直さず、数え直しもしない
+    assert "intents" not in res2 and res2["sim_positive_step"] == 0
+    res3 = new_res()
+    u.look(st, MID, m, 1084 + u.RESEND_SEC, res3)
+    assert len(res3["intents"]) == 1 and res3["sim_positive_step"] == 0 and res3["est_net_usd"] == 0.0
+
+
+def test_watch_window(monkeypatch):
+    """期限の前は待つだけ。期限の後は 1 回の中でくり返し見て、依頼が出たらすぐ終える。"""
+    clock = [10_000.0]
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: "0x64")
+    monkeypatch.setattr(u, "scan", lambda st, h, r: [])
+    looks = []
+
+    def look(st, i, m, now, res):
+        looks.append(now)
+        if len(looks) == 4:
+            res["intents"] = [1]
+        return {"net_usd": -1.0}
+    monkeypatch.setattr(u, "look", look)
+    base = {"markets_t": 10_000.0, "users": {}, "fwd": 1, "back": 1, "back_floor": 1, "debts_t": 10_000.0}
+    st = {**base, "markets": {MID: {"maturity": 10_000 - u.WATCH_FROM + 5, "pools": {}, "colls": []}}}
+    r = u.step(st)
+    assert r["errors"] == 0 and looks[0] >= 10_005 and len(looks) == 4 and r["watch_n"] == 4 and "no_opportunity" not in r["fail_kind"]
+    looks.clear()
+    st = {**base, "markets": {MID: {"maturity": 20_000, "pools": {}, "colls": []}}}
+    r = u.step(st)
+    assert looks == [] and r["fail_kind"] == {"no_opportunity": 1} and r["next"][0]["maturity"] == 20_000
