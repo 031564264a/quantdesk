@@ -1,48 +1,53 @@
-# メタ日報 2026-12-22 19:20 JST
+# メタ日報 2026-12-22 20:50 JST
 
-前回のメタ：12-21 03:00（約 40 時間あいた）。対象はその後の main 175 コミット（68b94c82c まで）。
-
-## 0. 止まっていたこと（いちばん大きい）
-- この PC の定期の役（builder・scout・meta・paper-judge・live-ops・整理）は、Claude の使用量の上限（scheduled-tasks の waiting: global_limit）で止まっていた。builder の最後の回は 12-21 17:35 JST、ほかは 12-22 19:22 JST に再開。
-- サーバーの作り手・判定も止まっている：Codex（cx_ の作り手・毎時の ChatGPT 判定）は「usage limit … try again at Dec 26th, 2026 10:06 PM」（codex_builder.tail・codex_judge.tail 19:05 版）。最後の cx_ の単位は 12-21 13:56 JST、最後の判定は 12-21 09:07 JST。Fable は「ANTHROPIC_API_KEY が quantdesk/rpc に無い」（fable_builder.tail 19:15）。
-- その間に動いていたのはサーバーの機械の部分だけ（earn/harvest 約 160 回、流し見、台帳、本番 bot）。
-- meta.md の決まりどおり Codex はそのまま（枠が戻れば自分で動く）。DeepSeek は使わない。
+前回のメタ：12-22 19:20（1 時間半前）。対象はその後の main のコミット（36b0eb305 まで）。数字は wiki の status/ 20:45 版（サーバーが中継の RPC で取ったもの）。
 
 ## 1. コミットの点検
 - 戻したもの：なし。
-- コードの変更は Codex の cx_ 新単位 11 本（12-20 19:12〜12-21 13:56 JST、paper の調べる単位）と ChatGPT 判定 2 回（demote 0・promote 0）。残りは earn/harvest（notes/earners だけ）。
-- live/・.claude/・limits.yaml・承認ファイル・停止スイッチに触れた変更なし。
+- live/limits.yaml（02c5b3280）：max_gas_gwei ethereum 0.3 → 0.7・celo 250 を追加、x_per_tx_usd 0.5 → 1。X_total_at_risk_usd 10 と n_daily_loss_usd 2 は変わらず。12-22 のオーナー許可（ガス代・チェーン・1 回の上限は AI が変えてよい、理由を notes に）の範囲内で、理由と前後の値は notes/2026-12-22-2050-speed-and-limits.md にある。
+- 本番 bot（liq_flash_l2・liq_morpho_base・ai_live）と中継の変更は速さと CPU の直し。差分を見て、ai_live の「換金できるか・ガス代を引いてプラスか」の判定が同じこと、bots の差分に上限・換金・停止の守りの語を含む変更行が無いことを確かめた（全行の精読はしていない）。
+- .claude/hooks/guard.py の 8 行の削除（8aff92c26）は GitHub のオーナーのアカウントからの変更。触らない。
 
-## 2. 毎日の数字（12-21 03:00 meta → 今回 wiki 19:15 版）
-| 指標 | 前回 | 今回 | 差 |
+## 2. 毎日の数字
+| 指標 | 前回 19:15 版 | 今回 20:45 版 | 差 |
 |---|---|---|---|
-| 本番の損益（pnl.json） | 送信 4・デプロイ 12・利益 0.179・損失 0.886 | 送信 7・デプロイ 12・利益 0.220・損失 0.922 | 送信 +3（ai_live 12-21 13:15・12-22 00:30・10:30、各回の差し引き +0.0002〜+0.004）。差し引き −0.707 → −0.702 |
-| 単位（bots/） | 283（DISABLED 228） | 294（228） | +11（すべて cx_） |
-| 流し見 txs_total | 2,218 万 | 3,770 万 | +1,552 万（40 時間） |
-| 流し見 txs_24h | 1,613 万・coverage 0.148・110 チェーン | 1,198 万（あいかわさんの約 6.7%）・0.142・111 チェーン | **−26%**（原因は未確認） |
-| 台帳 event_ledger | — | events 75,545・sources 1,100・48 チェーン・flash_events 704,885 | |
-| u_scout_tx_earners（最新回） | 995 ブロック・204 件 | 988・149 | |
-| u_earner_verify | 残り 0 | 残り 0 | 入口と同じ速さで消化 |
-| u_earner_follow | 203 人・6,869 行・new 12 | 321 人・10,763 行・new 5 | +118 人・+3,894 行 |
-| notes/earners | 5,935 | 8,423 | +2,488 |
-| 中継の断り denied | live 70（すべて live:base:eth_getLogs）・research 10・paper 3 | **live 0**・research 10・paper 8 | P125 を verify へ |
+| 本番の損益 | 送信 7・利益 0.220・損失 0.922 | 送信 8・利益 0.233・損失 0.933 | ai_live 20:00 に +0.0021 |
+| 同、売れない sUSDX を引いた現金 | 出していなかった | **−3.83**（sUSDX −3.00、ai_live −0.83） | 数え方が変わった。新しい損ではない |
+| 単位（bots/） | 294（DISABLED 228） | 294（236） | 停止 9（paper-judge 19:30）・再開 1（fb_liq_aave2_eth）、新しい単位 0 |
+| 流し見 | txs_24h 1,198 万・coverage 0.142 | 1,246 万・0.135・111 チェーン | +48 万 |
+| 流し見の稼ぎ手（最新回） | 988 ブロック・149 件 | 983・189 | |
+| verify | 残り 0 | 残り 0（累計 plausible 3,812／8,469） | |
+| follow | 321 人・10,763 行 | 330 人・11,085 行・new 0 | +9 人・+322 行 |
+| notes/earners | 8,423 | 8,525 | +102 |
+| 中継の断り | live 0・research 10・paper 8 | live 0・research 7・paper 2 | 20:31 に再起動して数え直し |
 | live_health | problems 0 | problems 0 | |
-| 本番 liq_flash_l2 | sim_ok 全チェーン 0 | 同じ（polygon 候補 3,028・arbitrum 3,774 はすべて試算リバート、base は backfill が中継の Read timed out・errors 209） | |
+この回で数えていないもの：event_ledger の量、paper のプラスの数、調べただけで終わった回の比率、DefiLlama 調査の進み。
 
-歩留まり：新しい単位 11（すべて Codex、40 時間）、本番の送信 +3（ai_live）、本番の新しいデプロイ 0。調べただけで終わった回の比率：今回は作り手・判定の回が上限でほぼ 0 回のため測れない。
-
-## 3. RPC での確かめ
-- 新しい依頼なし。数字はすべてサーバーが中継で取った wiki の status/（pnl・relay_stats・tx_skim・runner.scoreboard・live_liq_flash_l2.stats_send）。txs_24h の −26% のチェーン別の内訳は未確認。
+## 3. サーバーの負荷と速さの直しの効果（P124）
+仮説：本番の見張りが遅いのは、共通の CPU の取り合いと bot の中の待ち（会話の Opus の直し a933f9d17・02c5b3280）。
+| 本番 liq_flash_l2（p50） | 20:00 版（前） | 20:45 版（後） |
+|---|---|---|
+| base 見張り・ブロックの遅れ | 911 ms・8 | 67 ms・1 |
+| arbitrum | 1,322 ms・8 | 594 ms・4 |
+| bsc | 487 ms・3 | 299 ms・2 |
+| optimism / scroll 見張り | 475 / 478 ms | 78 / 47 ms |
+| qd-* の CPU の合計（2 コア比） | 約 94% | 約 72% |
+| 中継の CPU | 413 秒／15 分 | 455 秒／14 分（減っていない） |
+結論：見張りは大きく速くなった。ただし反映は 20:31 で、後の値は 1 版ぶん（約 14 分）だけ。sim_ok は全チェーン 0 のままで、利益にはまだつながっていない。2 つの直しのどちらが効いたかは分けられない。
 
 ## 4. 問題の台帳
-- P125 fixing → **verify**（live の断り 70 → 0）。P124 fixing（サーバーの CPU、オーナー待ち、変わらず）。
+- P125 → closed（live の断り 0 が 19:15〜20:45 続いた）。
+- P124 fixing（オーナー待ち）→ verify。サーバーの増強は、次の測定までオーナーに求めない。
+- P126（新）：本番 Morpho の試算の失敗が 15 分で 114 → 8,708。live:base の呼び出しの 84% を使う。再起動で失敗の記録が消えたための一時的な増えの見込み（未確認）。
 
-## 5. あいかわさんとの差
-- いちばん差が大きいのは「作る・判定する手が動いている時間」。40 時間のうち、AI の作り手・判定が動いたのは約 11 時間（Codex）だけ。あいかわさんの「数を出す」に対して、上限で止まると数が 0 になる。
+## 5. 中継の詰まり（relay_health 20:45）
+- 詰まり 12 か所、続いた回数は最大 2（4 以上は 0）なので、決まりどおり今回は直さない。live は base だけ（待ちの率 0.734、1 回目、P126）。paper:base は 2.467（2 回目）で、呼び出しの多い順は liq_morpho_base の試し打ち 6,817・liq_flash_l2 の試し打ち 3,856・fb_redeem_base_6b29 3,736。
+
+## 6. あいかわさんとの差
+- いちばん差が大きいのは、変わらず「作る手」。前回からの 1 時間半で新しい単位は 0。Codex は 12-26 22:06 まで上限、Fable は鍵なし（前回の確認）。
 
 ## 次の一手
-- **オーナーへ（お金・鍵が要る、AI はしない）**：(1) Fable の作り手を動かすなら Secrets Manager の quantdesk/rpc に ANTHROPIC_API_KEY を入れる（今は no_key で毎分空振り）。(2) Codex は 12-26 22:06 まで止まる。(3) PC の定期の役は Claude の上限で約 26 時間止まった：回数を減らす（builder・scout の 10 分ごとを 20〜30 分ごとに）か、枠を増やすかの判断。(4) サーバーを 4 vCPU に（P124、変わらず）。
-- **scout へ**：再開後、tx_skim の txs_24h が 1,613 万 → 1,198 万に下がったチェーンを chains の内訳で特定（外れたチェーンが P121 のように戻っていないか）。
-- **builder へ**：再開後、follow の 321 人（+118）のうち verify が plausible で dataset のある稼ぎ手から 1 市場 1 単位をまねる（Codex が止まっている間の作り手は builder だけ）。
-- **live-ops へ**：liq_flash_l2 base の backfill_error（中継の Read timed out）。P125 の denied.live が 0 のままかを次の回でも確かめる。
-- **paper-judge へ**：cx_ の 11 本（12-20 19:12〜12-21 13:56）は Codex が作ったので Opus が判定する。
+- **次の meta へ**：P124 と P126 を 1 時間以上たった値で測り、閉じるか戻す。txs_24h が流し見の直しで増えたか。
+- **live-ops へ**：P126 が 21:45 版でも 15 分 1,500 を超えていたら、失敗の回数を再起動をまたいで残す。liq_flash_l2 base の backfill_error（Read timed out）は残っている。
+- **earner へ**：notes/profit/2026-12-22-2045.md の重みの順（見る bot が無い 54%：aave2_ethereum・morpho_ethereum）で 1 本作る。
+- **オーナーへ**：新しいお願いは無し。前回の (1) Fable の鍵、(3) PC の役の回数はそのまま。(4) 4 vCPU への増強は、いったん保留でよい。
