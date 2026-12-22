@@ -72,8 +72,11 @@ def test_gate_and_manifest():
     assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidate" and cfg["chains"] == ["cro"]
     assert [a.lower() for a in cfg["args_cro"]] == [u.WCRO]
     assert ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
-    # 機械の関門に残る指摘は、ai_live.py の CALLBACKS がまだ知らない VVS のコールバックの名前だけ（呼び出し元は確かめている）
-    assert {p.split(" ")[0] for p in ai_live.static_check(SOL, cfg["entry"])} <= {"vvsV3FlashCallback", "vvsV3SwapCallback"}
+    # 12-22 paper-judge：CALLBACKS に VVS v3 の 2 つを足したので、静的検査の指摘は無い
+    assert ai_live.static_check(SOL, cfg["entry"]) == []
+    # 呼び出し元の確かめを外せば、2 つとも今までどおり止まる
+    bad = SOL.replace("msg.sender != curFlash || ", "").replace("msg.sender != curPool || ", "")
+    assert {p.split(" ")[1] for p in ai_live.static_check(bad, cfg["entry"])} == {"vvsV3FlashCallback", "vvsV3SwapCallback"}
     assert SOL.count("revert BadCallback()") == 2
     assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")
     assert "import quantdesk" not in SRC and "from bots" not in SRC and "from quantdesk" not in SRC

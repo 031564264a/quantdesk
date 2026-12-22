@@ -1,0 +1,108 @@
+{
+ "id": "judge-20261222-2300-cro-cash",
+ "by": "paper-judge",
+ "why": "fb_liq_tectonic_cro のために live/ai_live.py の CASH に cro を足す前に、USDC・WCRO・USDT・WETH・DAI の symbol と decimals を確かめる",
+ "chain": "cro",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc21223249ca28397b4b6541dffaecc539bff0c59",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc21223249ca28397b4b6541dffaecc539bff0c59",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5c7f8a570d578ed84e63fdfa7b1ee72deae1ae23",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5c7f8a570d578ed84e63fdfa7b1ee72deae1ae23",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x66e428c3f67a68878562e79a0234c1f83c208770",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x66e428c3f67a68878562e79a0234c1f83c208770",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe44fd7fcb2b1581822d0c862b68222998a0c299a",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe44fd7fcb2b1581822d0c862b68222998a0c299a",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf2001b145b43032aaf5ee2884e456ccd805f677d",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf2001b145b43032aaf5ee2884e456ccd805f677d",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  }
+ ]
+}

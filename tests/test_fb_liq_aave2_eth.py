@@ -325,6 +325,24 @@ def test_step_reports_revert_reason_and_lost_race(monkeypatch):
     assert r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 1} and r3["fail_kind"].get("race_lost") == 1
 
 
+def test_bad_debt_without_collateral_is_not_simulated(monkeypatch):
+    """12-22 paper-judge：借入は大きいが担保がほぼ 0 の不良債権は、試算も機会の数えもしない（6 時間飛ばす）。"""
+    ch = FakeChain()
+    one = ch.one
+
+    def tiny(to, data):
+        if data[:4] == u.S_BALANCE and to.lower() == ch.tok[ch.coll][0]:
+            return encode(["uint256"], [10 ** 12])       # 担保 0.003 ドル
+        return one(to, data)
+    ch.one = tiny
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    t0 = time.time()
+    r = u.step(st)
+    assert r["opportunities"] == 0 and r["fail_kind"] == {"dust_skipped": 1} and ch.sim_calls == []
+    assert "intents" not in r and st["skip"][ch.user] >= t0 + u.SKIP_DUST_SEC
+
+
 def test_gas_makes_it_negative(monkeypatch):
     ch = FakeChain()
     ch.profit = 10_000      # 0.01 ドル：ガス（0.015 ドル）後マイナス

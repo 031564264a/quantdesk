@@ -47,7 +47,9 @@ SEND_GAP = 60                                 # 同じ単位の送信の間隔�
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
 CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan", "onMorphoLiquidate",
-             "receiveFlashLoan", "uniswapV3FlashCallback", "onFlashLoan", "hook", "uniswapV2Call", "callFunction"}
+             "receiveFlashLoan", "uniswapV3FlashCallback", "onFlashLoan", "hook", "uniswapV2Call", "callFunction",
+             # 12-22 paper-judge：Cronos の VVS v3（中身は uniswapV3 と同じ形。呼び出し元の確かめは下の静的検査が今までどおり求める）
+             "vvsV3FlashCallback", "vvsV3SwapCallback"}
 BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]
 
 
@@ -364,7 +366,7 @@ def wait_receipt(chain, h, tries=60):
 # （前は無いチェーンを全部 ETH とみなしていた。BTC がガス代のチェーンだと費用を 1/30 に見誤る）
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network",
-             "berachain": "berachain-bera", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain",
+             "berachain": "berachain-bera", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
              "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",

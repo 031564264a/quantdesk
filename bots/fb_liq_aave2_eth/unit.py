@@ -622,7 +622,9 @@ def _step(state, res):
             fail(res, "price_unreliable")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
-        if pair["debt_usd"] < MIN_DEBT_USD:
+        # 12-22 paper-judge：清算で受け取れるのは担保まで。担保がほぼ 0 の不良債権（借入 15 万ドル・担保 0 ドルなど）を
+        # 借入の大きさだけで選び、必ず失敗する試算を 30 分ごとに繰り返していた。担保の大きい資産が塵なら試算しない
+        if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
             fail(res, "dust_skipped")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
