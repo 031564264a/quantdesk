@@ -1,0 +1,5 @@
+# flr 0xfa23bddf4290561661d82946a46a988e81afbf38
+
+（2026-12-23 scout-pc）Flare の Enosys Loans の割れた Trove の清算の報酬。元手なし。詳しくは earners/2026-12-23-flare-enosys-trove-liquidation。
+
+証拠の取引：0x5c8073faa9e7ba708428d245d2d2fb018aeea9e0e24a10ef4a97b58e70d78cf5、0x231cdf50c98473223b0f6fe496d9b858714e7143512a9710b26bb4a35dd76173、0x50bc14b485509ec3a76b19e5b7b914f9134d1460e701ea61db173604f558acc9
