@@ -226,6 +226,36 @@ def preflight(cost_cap_usd, limits, ledger, chain, max_fee_wei, base_fee_wei):
     return None
 
 
+# 12-22 22:10 オーナー許可「チップを利益に応じて上げるように変えて反映して」（notes/2026-12-22-2215-tip-by-profit.md）
+TIP_SHARE = 0.4                  # 利益（base fee を引いた後）のうちチップに回す割合。Base の勝者 3 件は 27〜54% を払っていた
+NO_TIP_RAISE = {"arbitrum"}      # 着いた順に並ぶチェーン。チップを上げても順番は変わらない
+
+
+def bid(chain, profit_usd, base, tip, gas, native, l1_fee_usd, limits, loss_today, balance=None):
+    """(maxFeePerGas, チップ)。利益に応じてチップを上げる。どの上限も超えない：
+    max_gas_gwei（ガス価格）、x_per_tx_usd（1 回）、n_daily_loss_usd の残り、利益の 8 割（契約に渡す最低利益と同じ線）、
+    財布の残高（wei。ガスの上限 × maxFeePerGas が残高を超えると送信そのものが断られる）。残高が読めないときは上げない。
+    base fee が次のブロックで 12.5% 上がっても入る余裕を残せないとき・標準のチップも払えないときは、標準の値を返す（preflight が見送る）。"""
+    name = chain.split("@")[0]
+    std = base * 2 + tip
+    cap = int(limits.get("max_gas_gwei", {}).get(name, 0) * 1e9)
+    floor = base + base // 8
+    if cap < floor + tip or gas <= 0 or native <= 0:
+        return std, tip
+    room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - loss_today, profit_usd * 0.8 - SAFETY_USD) - l1_fee_usd
+    top = min(cap, int(room / native * 1e18 / gas))
+    if balance is None:
+        return min(std, cap), tip
+    top = min(top, int(balance * 0.95 - l1_fee_usd / native * 1e18) // gas)
+    if top < floor + tip:
+        return min(std, cap), tip
+    want = 0
+    if name not in NO_TIP_RAISE:
+        want = int(TIP_SHARE * (profit_usd - l1_fee_usd - gas * base / 1e18 * native) / native * 1e18 / gas)
+    new = max(tip, min(want, top - floor))
+    return min(base * 2 + new, top), new
+
+
 # ---------- 署名（EIP-1559、KMS） ----------
 SECP_N = 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141
 
@@ -797,11 +827,19 @@ class Bot:
             log_event({"event": "skip_not_cash", **ev})   # 利益（借入の資産）が換金できないトークンで残る恐れ
             return
         data0 = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["route"], 0)
+        bal_job = SIM_POOL.submit(rpc, "eth_getBalance", [OWNER, "latest"])      # ガスの見積もりと同時に読む（送るのを遅らせない）
         est = int(rpc("eth_estimateGas", [{"from": OWNER, "to": CONTRACT, "data": "0x" + data0.hex()}]), 16)
         gas = min(int(est * 1.3), GAS_LIMIT_MAX)
+        tip_std = tip
+        try:
+            bal = int(bal_job.result(), 16)
+        except Exception:  # noqa: BLE001
+            bal = None           # 読めなければチップを上げない（標準で送る）
+        max_fee, tip = bid(CHAIN, best["profit_usd"], base, tip, gas, eth, L1_FEE_USD, self.limits, self.ledger.loss_today(), bal)
         cost = gas * max_fee / 1e18 * eth + L1_FEE_USD           # 上限（実際は base fee 分だけ、もっと安い）
         net = best["profit_usd"] - cost
-        ev = {**ev, "profit_usd": best["profit_usd"], "gas": gas, "gas_cost_cap_usd": round(cost, 6), "net_usd": round(net, 6)}
+        ev = {**ev, "profit_usd": best["profit_usd"], "gas": gas, "gas_cost_cap_usd": round(cost, 6), "net_usd": round(net, 6),
+              "base_gwei": base / 1e9, "tip_gwei": tip / 1e9, "tip_std_gwei": tip_std / 1e9, "max_fee_gwei": max_fee / 1e9}
         if net < SAFETY_USD:
             self.s["skipped"] += 1
             log_event({"event": "skip_unprofitable", **ev})
