@@ -1,0 +1,29 @@
+name: fb_keeper_usdn_eth
+author: earner/opus-5.6
+type: keeper                 # USDN（SmarDex）の割れた建玉を清算した人に出る wstETH の報酬
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。WETH が下限に届かなければ取り消し（失うのはガス代だけ）。ただし live/ はまだ無い
+labels: {type: 報酬（清算）, continuity: 値下がりの日（45 日で 25 件）, counterpart: protocol, competition: 常連 1 者（22 件中 15 件は 0〜2 ブロック・7 件は 2 分以上）, capital: なし}
+earner_evidence: >
+  0x7cb812e80a1c9ece5abb40fbf963a26003e8fbfa の 0x70314d54d6c05215c41ead81d147c76c0efc8ae73c40e2a384247b5e4c086cf7、
+  0x1687aadba64e9158b271597c840848acbee05542 の 0x8d355fb0376059c05673df7f1f5ca3f293169ef1468a69a7b5ed46e7c13e4ff6（+0.0182 ETH、約 2 分 残っていた）。
+  notes/earners/2026-12-23-ethereum-usdn-liquidate.md
+not_duplicate: >
+  USDN（0x656cb8c6d154aad29d8771384089be5b5141f01a）を見る単位は無い。
+simulates: >
+  UsdnLiquidator.run(priceData, minOut)（contracts/Contract.sol、未デプロイ）を state override で eth_call する。本体・報酬の計算・Uniswap の売り・ガスは本物。
+  Pyth の契約だけは身代わり（contracts/FakePyth.sol）で、Uniswap の値段を返す。
+unverified: >
+  Pyth の本物の値段での割れ方（Uniswap の値段とずれる）。署名つきの更新データをサーバーが取れるか（公開 API は接続先の許可リストに無い）。
+  深く割れたときの報酬は多めに出るので、ちょうど割れた所の値段での額と比べて少ない方だけを数える。
+expectation:
+  expected: "ふだんは機会 0。wstETH が割れる値段（line_usd）まで下がると opportunities が出る"
+  good_signs: ["drop_pct が毎回出る", "race_cum の won_race が増える", "our_net_usd と実際の報酬が近い"]
+  bad_signs: ["race_cum が lost_race だけになる（常連が先）", "sim_revert_protocol が増える（身代わりの Pyth が合わない）"]
+  compare: ["45 日の全員の純益：約 0.076 ETH（調査役）→ この単位が先に出せた回の our_net_usd の合計"]
