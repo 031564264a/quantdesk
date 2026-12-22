@@ -1,0 +1,9 @@
+# 12-23 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：FluidLiquidator。Morpho（手数料なし）で借り、Fluid の金庫（T1 型）の清算を返し、担保をプール直で売って返す。
+# 利益が minProfit 未満・換金不足・返す通貨や担保の余りは、どれも取り消し。利益は USDC・USDT・WETH で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: FluidLiquidator
+chains: [arbitrum]
+# constructor(owner, morpho, weth) の 2 番目以降
+args_arbitrum: [0x6c247b1f6182318877311737bac0844baa518f5e, 0x82af49447d8a07e3bd95bd0d56f35241523fbab1]

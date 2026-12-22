@@ -1,0 +1,22 @@
+name: fb_liq_fluid_arb
+author: earner/opus-5.6
+type: liquidation            # Fluid（Instadapp）の金庫（T1 型）の清算。借りる → 清算 → 売る → 返す を 1 取引
+template: none
+chain: arbitrum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の FluidLiquidator）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: active, competition: いる（12-05 は 6 者以上）, capital: フラッシュ}
+earner_evidence: >
+  Fluid の VaultFactory 0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d の金庫。Arbitrum の 12-05 の 12 時間（ブロック 530178075〜530350307、一部は読めず）に
+  LogLiquidate が 441 件以上、うち T1 型 349 件・返した額の合計 約 96.5 万ドル。
+  証拠の取引：0x14e6dee1a379be6ee5a51c647f9a7b061a1f37bb69cf12caf76bfba40a84a62c（530248392、ETH/USDC、35,332 USDC を返す。20 ブロック前から取れた）、
+  0xdcdc8bbed77348642ff8ab2343e2115e10daf61d1eda81a26995cb6891664b23（530248706、26,693 USDC）。相手の手取りは受領書で確かめていない。
+expectation:
+  expected: "ふだんは機会 0（12-23 の残りは 1 ドル未満）。値下がりの日に 1 日で数百件。窓は 1〜数ブロック（1 ブロック 0.25 秒）が多い。"
+  good_signs: ["replay_cum に positive が出る", "positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回（state override か multicall が中継を通らない）", "replay_cum が same_block ばかり", "race_cum が lost_race だけ"]
+  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]
