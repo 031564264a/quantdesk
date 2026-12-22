@@ -826,6 +826,13 @@ def serve(cfg: dict):
     host, port = cfg["rpc"]["listen"].split(":")
 
     class H(BaseHTTPRequestHandler):
+        # 12-22（速さ）：接続を使い回す（前は 1 回ごとに接続とスレッドを作り直していた）。見出しと本文は 1 回で書き、
+        # 小さな書き込みを待たせない（待たせると使い回しで約 40 ms 遅れることがある）。5 分使われない接続は閉じる
+        protocol_version = "HTTP/1.1"
+        wbufsize = -1
+        disable_nagle_algorithm = True
+        timeout = 300
+
         def do_POST(self):
             parts = self.path.strip("/").split("/")
             if len(parts) != 2 or parts[0] not in LANE_RANK:
@@ -857,6 +864,7 @@ def serve(cfg: dict):
             out = json.dumps(router.stats(), indent=1).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
             self.end_headers()
             self.wfile.write(out)
 

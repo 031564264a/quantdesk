@@ -480,6 +480,9 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
             "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d": "usd", "0x55d398326f99059ff775485246999027b3197955": "usd",
             "0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3": "usd"},
     "hyperevm": {"0x5555555555555555555555555555555555555555": "price", "0xb88339cb7199b77e23db6e890353e22632ba630f": "usd"},
+    # 12-22：celo＝CELO（native そのもの）・WETH・USDC・USDT。symbol・decimals を forno.celo.org と publicnode の 2 つで確かめた
+    "celo": {"0x471ece3750da237f93b8e339c536989b8978a438": "price", "0xd221812de1bd094f35587ee8e174b07b6167d9af": "price",
+             "0xceba9300f2b948710d2653dd7b07f33a8b32118c": "usd", "0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e": "usd"},
 }
 
 

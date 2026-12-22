@@ -151,7 +151,22 @@ S_AEROPOOL = sel("getPool(address,address,bool)")
 S_NEWPOOL = sel("getPool(address,address)")
 S_PAIR = sel("getPair(address,address)")
 ZERO = "0x" + "0" * 40
-SESSION = requests.Session()
+SIM_WORKERS = 6
+_TL = threading.local()
+
+
+class _Sessions:
+    """スレッドごとの接続（試算を並べて投げるので、1 本の接続を取り合わない）。"""
+    def post(self, *a, **k):
+        s = getattr(_TL, "s", None)
+        if s is None:
+            s = _TL.s = requests.Session()
+            s.trust_env = False
+        return s.post(*a, **k)
+
+
+SESSION = _Sessions()
+SIM_POOL = ThreadPoolExecutor(SIM_WORKERS)
 
 
 def load_limits(path=LIVE / "limits.yaml"):
@@ -673,6 +688,7 @@ class Bot:
         # 計算がはみ出す（Panic 0x11 約 3.7 万回）。小さく分けた清算も試す（Base はガス代が安く、小口でも報酬が残る）。
         sizes = ((0, bs), (coll, 0), (0, bs // 2), (0, bs // 4), (0, bs // 10), (0, bs // 20), (coll * 9 // 10, 0), (coll // 2, 0), (coll // 10, 0))
         cut = False
+        lock = threading.Lock()
 
         def trial(route, seized, shares):
             nonlocal best
@@ -682,34 +698,37 @@ class Bot:
             try:
                 ret = call(target, data, frm=OWNER, override=override)
             except RuntimeError as e:
-                self.s["sim_revert"] += 1
                 # 12-15 22:40 Opus（P50）：Panic（0x4e487b71）は理由の番号（0x11 桁あふれ／0x12 ゼロ割り）まで残す
                 kind = ("seize" if seized else "shares") + ":" + revert_kind(e)
-                rk = self.s.setdefault("revert_by_kind", {})
-                rk[kind] = rk.get(kind, 0) + 1
+                with lock:
+                    self.s["sim_revert"] += 1
+                    rk = self.s.setdefault("revert_by_kind", {})
+                    rk[kind] = rk.get(kind, 0) + 1
                 return False
             profit = decode(["uint256"], ret)[0]
             usd = profit / 10 ** w["ldec"] * w["lpx"]
-            if best is None or usd > best["profit_usd"]:
-                best = {"mp": mp, "seized": seized, "shares": shares, "route": route, "profit": profit,
-                        "profit_usd": round(usd, 6)}
+            with lock:
+                if best is None or usd > best["profit_usd"]:
+                    best = {"mp": mp, "seized": seized, "shares": shares, "route": route, "profit": profit,
+                            "profit_usd": round(usd, 6)}
             return True
 
         # 1 段目：小さめの量（借金の 1/10、だめなら担保の 1/10）で全ルートを当て、通ったルートを残す
         ok_routes = []
-        for route in routes:
+        # 12-22（速さ）：6 本ずつ並べて試す（前は 1 本ずつで、1 人に最大 24 回の往復。新しいブロックを見るのが約 8 秒に 1 回だった）
+        for i in range(0, len(routes), SIM_WORKERS):
             if deadline is not None and time.time() > deadline and best is None:
                 cut = True
                 break
-            if trial(route, 0, bs // 10) or trial(route, coll // 10, 0):
-                ok_routes.append(route)
+            part = routes[i:i + SIM_WORKERS]
+            hits = list(SIM_POOL.map(lambda r: trial(r, 0, bs // 10) or trial(r, coll // 10, 0), part))
+            ok_routes += [r for r, hit in zip(part, hits) if hit]
         # 2 段目：通ったルート（最大 2 本）で量を変えて、いちばん利益の大きい量を探す
         for route in ok_routes[:2]:
-            for seized, shares in sizes:
-                if deadline is not None and time.time() > deadline + 4:
-                    cut = True
-                    break
-                trial(route, seized, shares)
+            if deadline is not None and time.time() > deadline + 4:
+                cut = True
+                break
+            list(SIM_POOL.map(lambda x, r=route: trial(r, *x), sizes))
         if cut:
             self.s["sim_cut"] = self.s.get("sim_cut", 0) + 1
         if best is not None:

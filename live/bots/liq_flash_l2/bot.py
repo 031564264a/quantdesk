@@ -21,6 +21,7 @@ import os
 import re
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -58,7 +59,6 @@ def watch_order(pairs):
     return sorted(pairs, key=lambda x: abs(x[1] - 1.0))
 
 
-HEAD_POLL_SEC = 0.5
 # 12-20（要因 1：24 時間の利益の 79% は値段が動いた同じブロックで取られている。うちはブロックが閉じてから 0.5 秒おきに見て、
 # 試算・見積もりに約 10 回の呼び出しを順に使うので、早くても 1〜2 ブロック後）：
 # Base は Flashblocks（200ms ごとに確定した取引を流す）の「pending」の状態で借り手の HF と試算を読み、200ms おきに見る。
@@ -66,6 +66,10 @@ HEAD_POLL_SEC = 0.5
 # 確定して並んだ後の状態を読むだけ。QD_PENDING_CHAINS で対象を変えられる（空にすると前の動き）
 PENDING_CHAINS = {c for c in os.environ.get("QD_PENDING_CHAINS", "base").split(",") if c}
 PENDING_POLL_SEC = 0.2
+# 12-22（オーナー指示「速さもできる限り改善して」）：見る間隔。ブロックが 1 秒以下のチェーンは 0.2 秒、それより遅いチェーンは 0.25 秒。
+# 見張る借り手がいない市場は 1 秒（前は 0.2〜0.5 秒おきに番号だけ読み、中継の枠を使っていた）
+FAST_BLOCK_SEC, SLOW_POLL_SEC, IDLE_POLL_SEC = 1.0, 0.25, 1.0
+HEAD_SHARE_SEC = 0.15     # 同じチェーンの市場どうしでブロック番号を使い回す時間
 TAG = threading.local()   # チェーンごとのスレッドで「latest」か「pending」か
 FULL_SCAN_SEC = 600
 WATCH_HF = 1.05
@@ -265,12 +269,53 @@ def sign_tx(tx, signer):
 BULK_RELAY = "http://127.0.0.1:8545/paper/"
 
 
+_TL = threading.local()   # スレッドごとの接続（1 回ごとに作り直さない）
+
+
+def _session():
+    s = getattr(_TL, "s", None)
+    if s is None:
+        s = _TL.s = requests.Session()
+        s.trust_env = False
+    return s
+
+
+POOL = ThreadPoolExecutor(32)
+
+
+def submit(fn, *a):
+    """裏のスレッドで動かす。「pending」「latest」の別は呼び出し元と同じにする。POOL の中から submit しないこと（詰まる）。"""
+    tag = getattr(TAG, "v", "latest")
+
+    def job():
+        TAG.v = tag
+        return fn(*a)
+    return POOL.submit(job)
+
+
+_HEADS, _HEAD_LOCKS = {}, {}
+_HEADS_LOCK = threading.Lock()
+
+
+def head_of(chain):
+    """最新のブロック番号。同じチェーンの市場どうしで HEAD_SHARE_SEC の間は使い回す。"""
+    c = chain.split("@")[0]
+    with _HEADS_LOCK:
+        lk = _HEAD_LOCKS.setdefault(c, threading.Lock())
+    with lk:
+        t, h = _HEADS.get(c, (0.0, None))
+        if h is None or time.monotonic() - t > HEAD_SHARE_SEC:
+            h = int(rpc(c, "eth_blockNumber", []), 16)
+            _HEADS[c] = (time.monotonic(), h)
+        return h
+
+
 def rpc(chain, method, params, timeout=8, bulk=False):
     # 12-16 06:30：targets.json の「base@zerolend」のような名前は、中継のチェーン名（@ の前）で呼ぶ
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     url = (BULK_RELAY if bulk else RELAY) + chain.split("@")[0]
     try:
-        j = requests.post(url, json=body, headers=HDR, timeout=timeout).json()
+        j = _session().post(url, json=body, headers=HDR, timeout=timeout).json()
     except requests.exceptions.ConnectionError:   # 12-17 02:30：中継の接続切れは 1 回だけやり直す（送信も同じ署名済みの取引なので二重にならない）
         time.sleep(0.2)
         j = requests.post(url, json=body, headers=HDR, timeout=timeout).json()
@@ -304,11 +349,13 @@ def _mc(chain, part):
         raise
 
 
-def multicall(chain, calls):
-    out = []
-    for i in range(0, len(calls), CHUNK):
-        out += _mc(chain, calls[i:i + CHUNK])
-    return out
+def multicall(chain, calls, par=False):
+    """par=True は CHUNK 件ずつを並べて読む（見張りだけ。全体の見直しは枠を取り合わないよう順に読む）"""
+    parts = [calls[i:i + CHUNK] for i in range(0, len(calls), CHUNK)]
+    if par and len(parts) > 1:
+        jobs = [submit(_mc, chain, p) for p in parts]
+        return [x for j in jobs for x in j.result()]
+    return [x for p in parts for x in _mc(chain, p)]
 
 
 def get_logs(chain, addr, topic, frm, to, depth=0):
@@ -414,6 +461,7 @@ class Chain(threading.Thread):
         self.back = self.fwd = None
         self.graph_state, self.graph_last = "", ""
         self.last_full = 0
+        self._scan = None     # 全体の見直しのスレッド
         self.reserves = None  # asset -> (id, aToken, vDebt, decimals)
         self.oracle = None
         # 12-20 live-ops（提案 2026-12-20-flashl2-loop-cadence の案 1、数えるだけ）：1 周の時間・head の飛び・全体の見直しの秒
@@ -567,9 +615,9 @@ class Chain(threading.Thread):
             w = decode(["uint256"] * 15, b[:480])
             info[a.lower()] = (w[7], "0x" + w[8].to_bytes(32, "big")[-20:].hex(), "0x" + w[10].to_bytes(32, "big")[-20:].hex(),
                                decode(["uint8"], bd)[0])
-        self.reserves = info
         prov = decode(["address"], call(self.n, self.c["pool"], S_PROVIDER))[0]
         self.oracle = decode(["address"], call(self.n, prov, S_ORACLE))[0]
+        self.reserves = info      # 最後に入れる（別のスレッドは reserves があれば oracle もあるとみなす）
 
     def positions(self, user):
         """借り手の借入と担保を資産ごとに（USD）。最大の借入資産と最大の担保資産を選ぶ。"""
@@ -625,63 +673,87 @@ class Chain(threading.Thread):
         # Aave v3.3：小口は全額の清算が必要なことがある（残りが小さすぎると MustNotLeaveDust）→ 全額と半分の両方を試す
         # P36 10:20：full の MustNotLeaveDust（Polygon 413）は読んだ借入額が eth_call 時点より少ない（中継のキャッシュ・利息）疑い。
         # 0.1% 多く渡す（Aave は実際の借入額で止め、余りはフラッシュローンの返済に回る）。
-        ok_route = {}   # (担保, 種類) → 通った経路があれば、同じ担保・種類で残りの経路は試さない（RPC の節約）
-        for c_asset, kind, amount, (fee, path) in ((c[0], k, a, r) for c in coll_opts for k, a in kinds
-                                                   for r in routes(c[0], d_asset, self.c, self.n)):
-            if best is not None and best["collateral"] != c_asset:
-                break  # 前の担保で通った組み合わせがあれば次の担保は試さない
-            if best is not None and MODE == "send":
-                break  # 12-20（要因 1）：本番は最初に通った組み合わせで送る（一番よい額を探す呼び出しで 1 ブロック遅れていた）
-            if ok_route.get((c_asset, kind)) and fee.startswith("hop"):
-                continue  # 直のプールで通っていれば 2 段は試さない
-            if True:
-                data = liq_data(c_asset, d_asset, user, amount, path, 0)
-                try:
-                    ret = call(self.n, self.contract, data, frm=OWNER, override=override)
-                except RuntimeError as e:
-                    self.s["sim_revert"] += 1
-                    self.s["last_revert"] = str(e)[:200]
-                    # P36（12-15 07:20 Opus）：どの試し方で何のエラーかを数える（送信には影響しない）
-                    m = re.search(r"0x[0-9a-fA-F]{8}", str(e).split("data", 1)[-1])
-                    sel = m.group(0).lower() if m else "nodata"
-                    key = f"{kind}:{REVERT_NAMES.get(sel, sel)}"
-                    rs = self.s.setdefault("revert_by_kind", {})
-                    rs[key] = rs.get(key, 0) + 1
-                    # P36（12-15 09:20 Opus）：InvalidBurnAmount が full・half で同数＝額によらない。どの借り手・資産かの見本を残す（送信には影響しない）
-                    sm = self.s.setdefault("revert_samples", {}).setdefault(key, [])
-                    if len(sm) < 3 and all(x["user"] != user for x in sm):
-                        sm.append({"user": user, "debt": d_asset, "debt_bal": str(d_bal), "debt_usd": round(debts[0][4], 2),
-                                   "coll": c_asset, "coll_usd": round(cols[0][4], 2), "n_debts": len(debts), "n_cols": len(cols),
-                                   "fee": fee})
-                    continue
-                profit = decode(["uint256"], ret)[0]
-                usd = profit * d_px / 10 ** d_dec / 1e8
-                ok_route[(c_asset, kind)] = True
-                if fee.startswith("hop"):
-                    self.s["sim_ok_hop"] = self.s.get("sim_ok_hop", 0) + 1
-                if best is None or usd > best["profit_usd"]:
-                    best = {"collateral": c_asset, "debt": d_asset, "amount": amount, "fee": fee, "path": path.hex(), "profit": profit,
-                            "profit_usd": round(usd, 6), "debt_price": d_px, "debt_dec": d_dec}
+        # 12-22（速さ）：同じ担保・同じ量の経路を並べて試す（前は 1 本ずつ。経路は最大 16 本）。直のプールで 1 本も通らなければ 2 段の経路。
+        # 担保と量の順番は前と同じ。本番は最初に通った組の中でいちばん利益の大きい経路で送る
+        for c_asset, _, _, _, _ in coll_opts:
+            for kind, amount in kinds:
+                rs = routes(c_asset, d_asset, self.c, self.n)
+                for group in ([r for r in rs if not r[0].startswith("hop")], [r for r in rs if r[0].startswith("hop")]):
+                    jobs = [(fee, path, submit(self._try, liq_data(c_asset, d_asset, user, amount, path, 0), override)) for fee, path in group]
+                    hit = False
+                    for fee, path, job in jobs:
+                        ret, err = job.result()
+                        if err is not None:
+                            self._note_revert(err, kind, user, debts, cols, d_asset, d_bal, c_asset, fee)
+                            continue
+                        hit = True
+                        profit = decode(["uint256"], ret)[0]
+                        usd = profit * d_px / 10 ** d_dec / 1e8
+                        if fee.startswith("hop"):
+                            self.s["sim_ok_hop"] = self.s.get("sim_ok_hop", 0) + 1
+                        if best is None or usd > best["profit_usd"]:
+                            best = {"collateral": c_asset, "debt": d_asset, "amount": amount, "fee": fee, "path": path.hex(), "profit": profit,
+                                    "profit_usd": round(usd, 6), "debt_price": d_px, "debt_dec": d_dec}
+                    if hit:
+                        break      # 直のプールで通っていれば 2 段は試さない
+                if best is not None and MODE == "send":
+                    return best
+            if best is not None:
+                break              # 前の担保で通った組み合わせがあれば次の担保は試さない
         return best
 
-    def quotes(self, head):
-        """12-20（要因 1）：native の値段とガスの見積もりは同じブロックの中では使い回す（見つけてから送るまでの呼び出しを 3 回減らす）。"""
-        if self._quotes.get("head") != head:
-            self._quotes = {"head": head, "native": self.native_usd(), "gas": self.gas_quote()}
-        return self._quotes["native"], self._quotes["gas"]
-
-    def gas_quote(self):
-        blk = rpc(self.n, "eth_getBlockByNumber", ["latest", False])
-        base = int(blk["baseFeePerGas"], 16)
+    def _try(self, data, override):
+        """試算 1 回。(戻り値, 失敗の理由) を返す。取引の失敗ではない例外（時間切れなど）はそのまま上げる。"""
         try:
-            tip = int(rpc(self.n, "eth_maxPriorityFeePerGas", []), 16)
+            return call(self.n, self.contract, data, frm=OWNER, override=override), None
+        except RuntimeError as e:
+            return None, e
+
+    def _note_revert(self, e, kind, user, debts, cols, d_asset, d_bal, c_asset, fee):
+        self.s["sim_revert"] += 1
+        self.s["last_revert"] = str(e)[:200]
+        # P36（12-15 07:20 Opus）：どの試し方で何のエラーかを数える（送信には影響しない）
+        m = re.search(r"0x[0-9a-fA-F]{8}", str(e).split("data", 1)[-1])
+        sel = m.group(0).lower() if m else "nodata"
+        key = f"{kind}:{REVERT_NAMES.get(sel, sel)}"
+        rs = self.s.setdefault("revert_by_kind", {})
+        rs[key] = rs.get(key, 0) + 1
+        # P36（12-15 09:20 Opus）：InvalidBurnAmount が full・half で同数＝額によらない。どの借り手・資産かの見本を残す（送信には影響しない）
+        sm = self.s.setdefault("revert_samples", {}).setdefault(key, [])
+        if len(sm) < 3 and all(x["user"] != user for x in sm):
+            sm.append({"user": user, "debt": d_asset, "debt_bal": str(d_bal), "debt_usd": round(debts[0][4], 2),
+                       "coll": c_asset, "coll_usd": round(cols[0][4], 2), "n_debts": len(debts), "n_cols": len(cols),
+                       "fee": fee})
+
+    def ask_quotes(self, head):
+        """native の値段・ガス・優先手数料を裏で読み始める（12-22：試算と同時に始め、試算が通ったときには揃っているように）。
+        12-20（要因 1）：同じブロックの中では使い回す。"""
+        if self._quotes.get("head") != head:
+            self._quotes = {"head": head, "native": submit(self.native_usd), "tip": submit(self.tip_quote),
+                            "blk": submit(rpc, self.n, "eth_getBlockByNumber", ["latest", False])}
+
+    def quotes(self, head):
+        self.ask_quotes(head)
+        q = self._quotes
+        try:
+            base, tip = int(q["blk"].result()["baseFeePerGas"], 16), q["tip"].result()
+            return q["native"].result(), (base, base * 2 + tip, tip)
+        except Exception:
+            self._quotes = {}      # 読めなかった値は使い回さない
+            raise
+
+    def tip_quote(self):
+        try:
+            return int(rpc(self.n, "eth_maxPriorityFeePerGas", []), 16)
         except RuntimeError:
-            tip = 0
-        return base, base * 2 + tip, tip
+            return 0
 
     def handle(self, user, head):
         t_detect = time.time()
         self.s["candidates"] += 1
+        if self.reserves is None:
+            self.load_reserves()
+        self.ask_quotes(head)
         best = self.simulate(user)
         if best is None:
             self.wait[user] = min(self.wait.get(user, 30) * 2, 3600)
@@ -795,6 +867,80 @@ class Chain(threading.Thread):
         self.s[key] = {"p50": round(xs[len(xs) // 2], 1), "p90": round(xs[min(len(xs) - 1, int(len(xs) * 0.9))], 1),
                        "n": len(xs)}
 
+    def scan(self, head):
+        """借り手の集め直しと全体の見直し。12-22：7〜53 秒かかり、その間 見張りが止まっていたので別のスレッドで動かす。"""
+        TAG.v = "latest"      # 「pending」の窓口は見張りと試算に残す
+        t0 = time.time()
+        try:
+            if self.reserves is None:
+                self.load_reserves()      # 見つけたときに読むと送るまでが遅れる
+            try:
+                self.collect_borrowers(head)
+            except Exception as e:  # noqa: BLE001
+                # 12-18 16:00：前はここでさかのぼりを捨てていた（self.back = self.fwd）。容量切れなど一時の失敗が多いので、
+                # 位置はそのまま残し、次の回（10 分後）に同じ所から続ける
+                self.s["backfill_error"] = str(e)[:160]
+            if self.users:
+                self.full_scan()
+        except Exception as e:  # noqa: BLE001
+            self._error(e)
+        self._timing(self.t_scan, time.time() - t0, "scan_sec", n=50)
+
+    def _error(self, e):
+        self.s["errors"] += 1
+        self.s["last_error"] = str(e)[:200]
+        self.s["last_error_at"] = int(time.time())
+
+    def read_watch(self, watch):
+        t = time.time()
+        res = multicall(self.n, [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in watch], par=True)
+        self._timing(self.t_mc, (time.time() - t) * 1000, "watch_mc_ms")
+        return res
+
+    def tick(self, last):
+        """1 周：ブロック番号と見張りの借り手の HF を読み、清算できる借り手を試す。見たブロック番号を返す。"""
+        now = time.time()
+        watch = self.watch
+        fast = self.c["block_sec"] <= FAST_BLOCK_SEC or TAG.v == "pending"
+        # 12-22：速いチェーンは番号を待たずに借り手も同時に読む（往復 1 回ぶん早い）。遅いチェーンは新しいブロックのときだけ読む
+        hj = submit(head_of, self.n) if fast and watch else None
+        res = None
+        try:
+            if hj is not None:
+                res = self.read_watch(watch)
+        finally:
+            head = hj.result() if hj is not None else head_of(self.n)
+        new_head = last is None or head > last
+        if new_head:
+            if last is not None:
+                self._timing(self.t_gap, head - last, "head_gap")
+            self.s["blocks"] += 1
+            last = head
+        if TAG.v == "pending":
+            self.s["pending_checks"] = self.s.get("pending_checks", 0) + 1
+        if res is None and new_head and watch:
+            res = self.read_watch(watch)
+        for u, (ok, b) in zip(watch, res or []):
+            if not ok:
+                continue
+            hf = decode(["uint256"] * 6, b[:192])[5]
+            if hf < 10 ** 18 and now - self.tried.get(u, 0) > self.wait.get(u, 30):
+                self.tried[u] = now
+                try:
+                    self.handle(u, head)
+                except Exception as e:  # noqa: BLE001
+                    self._error(e)
+        if now - self.last_full > FULL_SCAN_SEC and not (self._scan and self._scan.is_alive()):
+            self.last_full = now
+            self._scan = threading.Thread(target=self.scan, args=(head,), daemon=True)
+            self._scan.start()
+        return last
+
+    def poll_sec(self):
+        if not self.watch:
+            return IDLE_POLL_SEC
+        return PENDING_POLL_SEC if TAG.v == "pending" or self.c["block_sec"] <= FAST_BLOCK_SEC else SLOW_POLL_SEC
+
     def run(self):
         TAG.v = "pending" if self.n.split("@")[0] in PENDING_CHAINS else "latest"
         self.s["tag"] = TAG.v
@@ -803,56 +949,16 @@ class Chain(threading.Thread):
         while True:
             now = time.time()
             try:
-                head = int(rpc(self.n, "eth_blockNumber", []), 16)
-                new_head = last is None or head > last
-                if new_head:
-                    if last is not None:
-                        self._timing(self.t_gap, head - last, "head_gap")
-                    last = head
-                    self.s["blocks"] += 1
-                if new_head or TAG.v == "pending":
-                    if TAG.v == "pending":
-                        self.s["pending_checks"] = self.s.get("pending_checks", 0) + 1
-                    if self.watch:
-                        calls = [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in self.watch]
-                        t_mc = time.time()
-                        res = multicall(self.n, calls)
-                        self._timing(self.t_mc, (time.time() - t_mc) * 1000, "watch_mc_ms")
-                        for u, (ok, b) in zip(self.watch, res):
-                            if not ok:
-                                continue
-                            hf = decode(["uint256"] * 6, b[:192])[5]
-                            if hf < 10 ** 18 and now - self.tried.get(u, 0) > self.wait.get(u, 30):
-                                self.tried[u] = now
-                                try:
-                                    self.handle(u, head)
-                                except Exception as e:  # noqa: BLE001
-                                    self.s["errors"] += 1
-                                    self.s["last_error"] = str(e)[:200]
-                                    self.s["last_error_at"] = int(time.time())
-                if now - self.last_full > FULL_SCAN_SEC:
-                    self.last_full = now
-                    t_scan = time.time()
-                    try:
-                        self.collect_borrowers(head)
-                    except Exception as e:  # noqa: BLE001
-                        # 12-18 16:00：前はここでさかのぼりを捨てていた（self.back = self.fwd）。容量切れなど一時の失敗が多いので、
-                        # 位置はそのまま残し、次の回（10 分後）に同じ所から続ける
-                        self.s["backfill_error"] = str(e)[:160]
-                    if self.users:
-                        self.full_scan()
-                    self._timing(self.t_scan, time.time() - t_scan, "scan_sec", n=50)
+                last = self.tick(last)
             except Exception as e:  # noqa: BLE001
-                self.s["errors"] += 1
-                self.s["last_error"] = str(e)[:200]
-                self.s["last_error_at"] = int(time.time())
+                self._error(e)
                 if TAG.v == "pending" and pending_unsupported(e):
                     TAG.v = "latest"   # pending を読めない提供元しか無い：前の動きに戻す（理由を残す）
                     self.s["tag"] = "latest"
                     self.s["pending_off"] = str(e)[:160]
                 time.sleep(2)
             self._timing(self.t_loop, (time.time() - now) * 1000, "loop_ms")
-            time.sleep(PENDING_POLL_SEC if TAG.v == "pending" else HEAD_POLL_SEC)
+            time.sleep(self.poll_sec())
 
 
 def load_targets(path=HERE / "targets.json"):
@@ -892,7 +998,10 @@ def main():
         stats["updated"] = int(time.time())
         stats["mode"] = MODE
         stats["loss_today_usd"] = ledger.loss_today()
-        (HERE / f"stats_{MODE}.json").write_text(json.dumps(stats, indent=1))
+        try:
+            (HERE / f"stats_{MODE}.json").write_text(json.dumps(stats, indent=1))
+        except RuntimeError:     # 書いている途中で別のスレッドが項目を足した：次の 30 秒で書く（bot は止めない）
+            pass
 
 
 if __name__ == "__main__":

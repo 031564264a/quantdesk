@@ -25,7 +25,7 @@ SLOW_EVERY_SEC = 1800               # 担保の金庫の調査・DEX のプー�
 NATIVE = {"base": "coingecko:ethereum", "arbitrum": "coingecko:ethereum", "polygon": "coingecko:polygon-ecosystem-token",
           "ethereum": "coingecko:ethereum", "optimism": "coingecko:ethereum", "scroll": "coingecko:ethereum", "ink": "coingecko:ethereum",
           "mantle": "coingecko:mantle", "avalanche": "coingecko:avalanche-2", "bsc": "coingecko:binancecoin",
-          "hyperevm": "coingecko:hyperliquid", "gnosis": "coingecko:xdai"}
+          "hyperevm": "coingecko:hyperliquid", "gnosis": "coingecko:xdai", "celo": "coingecko:celo"}
 LAST_BAL = {}   # 読めなかったチェーンは前に読めた値（前回書いた live_now.json）を出す（stale: true）。1 回の断りで「読めず」にしない
 FIELDS = ("watching", "borrowers", "seeded_from_dryrun", "candidates", "sim_ok", "sim_positive", "sim_best_net_usd",
           "sent", "landed", "reverted", "skipped", "errors", "last_error", "contract_outdated")

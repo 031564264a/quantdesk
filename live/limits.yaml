@@ -1,6 +1,8 @@
-# 本番の損失上限（オーナーだけが変更する。AI は書き換えない：.claude/hooks/guard.py）
+# 本番の損失上限。12-22 オーナー許可「上限の表もガス代の上限もあなたが自由に決められるようにして私が許可します」：ガス代の上限・チェーン・1 回の上限は AI が変えてよい（理由を notes に書く）。
+# X_total_at_risk_usd と n_daily_loss_usd を上げるときは、先に金額をオーナーに確認する。
 # 2026-12-13 オーナーの指示で設定（note の記事を参考に、資金10ドル）。値は USD。0 のままなら本番 bot は live/gate.py で起動できない。
 X_total_at_risk_usd: 10     # 中間ウォレット＋全本番 bot の残高の合計の上限（全部失っても受け入れる額）
-x_per_tx_usd: 0.5           # 1回の取引の最大損失（主にガス代）
+x_per_tx_usd: 1             # 1回の取引の最大損失（主にガス代）。12-22 0.5 → 1（Ethereum の清算は 0.7 gwei で約 0.83 ドル）
 n_daily_loss_usd: 2        # 1日の損失の上限。超えたらその日は全本番 bot を止める
-max_gas_gwei: {ethereum: 0.3, arbitrum: 0.5, base: 0.5, polygon: 500, optimism: 0.5, scroll: 0.5, ink: 0.5, gnosis: 5, mantle: 100, avalanche: 25, bsc: 1, hyperevm: 1}
+# 12-22：ethereum 0.3 → 0.7（675 ドルの清算の勝者は 0.60 gwei）、celo 250 を追加（487 ドルの清算の勝者は 202.5 gwei）。notes/2026-12-22-2050-speed-and-limits.md
+max_gas_gwei: {ethereum: 0.7, arbitrum: 0.5, base: 0.5, polygon: 500, optimism: 0.5, scroll: 0.5, ink: 0.5, gnosis: 5, mantle: 100, avalanche: 25, bsc: 1, hyperevm: 1, celo: 250}
