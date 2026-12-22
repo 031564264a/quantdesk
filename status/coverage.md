@@ -1,13 +1,13 @@
-# 見ている範囲（2026-12-23 01:39 JST）
+# 見ている範囲（2026-12-23 02:45 JST）
 
-- 動いている単位 51 本の手法：清算 35、償還・価格差 6、循環裁定 4、その他 3、報酬（harvest・keeper） 3
-- 台帳の上位の契約で 7 日に起きた 13583 件のうち、見ている契約の分は 16%。20 回以上あるのに見ていない契約 45
-- 繰り返しの相手の形：inventory 725、まだ 188、unread 88、native_paid 37
+- 動いている単位 49 本の手法：清算 36、償還・価格差 5、報酬（harvest・keeper） 4、その他 3、循環裁定 1
+- 台帳の上位の契約で 7 日に起きた 13516 件のうち、見ている契約の分は 16%。20 回以上あるのに見ていない契約 45
+- 繰り返しの相手の形：inventory 847、unread 144、native_paid 55、まだ 25
 
 ## 今回の 3 枠
 - まねできる形の相手：None
-- 盲点の契約：{"chain": "base", "sig": "compound_v2", "kind": "liquidation", "addr": "0x225886c9beb5eee254f79d58bbd80cf9f200d4d0", "n_7d": 24, "actors": 1, "top_share": 1.0}
-- 見ていない軸：報酬のもらい忘れ・配布の締め切り（他人の分を代わりに受け取らせて手数料が出るもの）
+- 盲点の契約：{"chain": "optimism", "sig": "beefy_harvest", "kind": "harvest", "addr": "0xf1c95dda945c7855f501bb1e9f2658e575bff1ef", "n_7d": 24, "actors": 1, "top_share": 1.0}
+- 見ていない軸：ブロックを自前で作る検証者（業者に任せない）のブロックでだけ残る利益（Ethereum）
 
 ## 取引の中で増えている相手
 | チェーン | 呼び先 | 関数 | 形 | 回数 | 送り手 | 1 件の中央値（評価額） | 同じ関数のチェーン | 証拠 |
@@ -29,15 +29,15 @@
 | cro | compound_v2 | 0xff024211741059a2540b01f5be2e75fc0c1b3d82 | 36 | 1 |
 | cro | compound_v2 | 0xa683fdfd9286eedfea81cf6da14703da683c44e5 | 26 | 1 |
 | base | compound_v2 | 0x225886c9beb5eee254f79d58bbd80cf9f200d4d0 | 24 | 1 |
-| ethereum | compound_v2 | 0x5d3a536e4d6dbd6114cc1ead35777bab948e3643 | 23 | 1 |
-| optimism | beefy_harvest | 0xf1c95dda945c7855f501bb1e9f2658e575bff1ef | 23 | 1 |
+| optimism | beefy_harvest | 0xf1c95dda945c7855f501bb1e9f2658e575bff1ef | 24 | 1 |
 | cro | compound_v2 | 0xe1c4c56f772686909c28c319079d41adfd6ec89b | 20 | 1 |
-| plasma | beefy_harvest | 0x266080e589c80a2583b66f2bba7595673e6d621a | 253 | 2 |
+| plasma | beefy_harvest | 0x266080e589c80a2583b66f2bba7595673e6d621a | 251 | 2 |
 | frax | beefy_harvest | 0x4dfaee200f03c10cfb94c178e01f67a6d9f51f2c | 65 | 2 |
-| optimism | beefy_harvest | 0x49df641813afb9bd199f95170a42de06e29c79ad | 41 | 2 |
+| optimism | beefy_harvest | 0x49df641813afb9bd199f95170a42de06e29c79ad | 43 | 2 |
 | cro | compound_v2 | 0xafb3258b036f2715de4da6019e3bceddd8b9d55e | 40 | 2 |
 | cro | compound_v2 | 0x67fd498e94d95972a4a2a44acce00a000af7fe00 | 31 | 2 |
+| ethereum | compound_v2 | 0x5d3a536e4d6dbd6114cc1ead35777bab948e3643 | 23 | 2 |
 | bsc | beefy_harvest | 0xdc4c4bd3dbdb8e49e41d0f427137040860e5feae | 21 | 2 |
 | base | compound_v2 | 0xb864ba2aab1f53bc3af7ae49a318202dd3fd54c2 | 20 | 2 |
-| astr | aave | 0x4df48b292c026f0340b60c582f58aa41e09ff0de | 57 | 3 |
-| base | beefy_harvest | 0xb5c2dfcdb21f8fadf8b933b8483d0a8ce32dae22 | 23 | 3 |
+| astr | aave | 0x4df48b292c026f0340b60c582f58aa41e09ff0de | 60 | 3 |
+| base | beefy_harvest | 0xb5c2dfcdb21f8fadf8b933b8483d0a8ce32dae22 | 22 | 3 |
