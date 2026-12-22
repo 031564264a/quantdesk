@@ -382,3 +382,24 @@ def test_batched_try_equals_one_by_one(env, monkeypatch):
     assert max(g["profit"] for g in fast) >= max(one.values())
     parts = u.batches([("p", ["u"] * n, 1) for n in (30, 30, 30, 30, 30, 30, 30, 1)])
     assert sum(map(len, parts)) == 8 and all(sum(1.4 * (500_000 + 120_000 * len(j[1])) for j in p) <= u.BATCH_GAS + 10 for p in parts)
+
+
+def test_batch_out_of_gas_is_split_in_halves_not_one_by_one(monkeypatch):
+    """12-23：提供元がまとめた試算を out of gas で断ったら、半分に分ける。順番は変えない。ガスと関係ない失敗は、そのまま上げる。"""
+    jobs, asked = [(k, ["a"], k, []) if False else (k, ["a"], k) for k in range(20)], []
+
+    def fake(js):
+        asked.append(len(js))
+        if len(js) > 6:
+            raise RuntimeError("out of gas: gas required exceeds allowance")
+        return [j[0] for j in js]
+    monkeypatch.setattr(u, "sim_batch", lambda m, i, js: fake(js))
+    assert u.sim_split("m", 0, jobs) == list(range(20)) and len(asked) == 7
+    assert u.job_gas(jobs[0]) * len(jobs) <= u.BATCH_GAS
+    asked.clear()
+    monkeypatch.setattr(u, "sim_batch", lambda m, i, js: 1 / 0)
+    try:
+        u.sim_split("m", 0, jobs)
+        raise AssertionError("上がらない")
+    except ZeroDivisionError:
+        pass

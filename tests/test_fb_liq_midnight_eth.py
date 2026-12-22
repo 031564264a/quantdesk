@@ -514,3 +514,24 @@ def test_batches_stay_under_the_gas_cap_and_failures_fall_back(monkeypatch):
     monkeypatch.setattr(u, "routes_of", lambda *a: [[]])
     best, why = u.search({"users": {MID: {A(7): [A(1)]}}}, MID, {"colls": [A(1)]}, {A(7): 5 * 10 ** 9}, 0, 1.0, 1)
     assert best == {"rank": 1} and any(k.startswith("batch_failed") for k in why)
+
+
+def test_batch_out_of_gas_is_split_in_halves_not_one_by_one(monkeypatch):
+    """12-23：提供元がまとめた試算を out of gas で断ったら、半分に分ける。順番は変えない。ガスと関係ない失敗は、そのまま上げる。"""
+    jobs, asked = [(k, ["a"], k, []) if True else (k, ["a"], k) for k in range(20)], []
+
+    def fake(js):
+        asked.append(len(js))
+        if len(js) > 6:
+            raise RuntimeError("out of gas: gas required exceeds allowance")
+        return [j[0] for j in js]
+    monkeypatch.setattr(u, "sim_batch", lambda m, js, at=None: fake(js))
+    assert u.sim_split("m", jobs) == list(range(20)) and len(asked) == 7
+    assert u.job_gas(jobs[0]) * len(jobs) <= u.BATCH_GAS
+    asked.clear()
+    monkeypatch.setattr(u, "sim_batch", lambda m, js, at=None: 1 / 0)
+    try:
+        u.sim_split("m", jobs)
+        raise AssertionError("上がらない")
+    except ZeroDivisionError:
+        pass

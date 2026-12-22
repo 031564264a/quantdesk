@@ -432,7 +432,7 @@ def sim_batch(mid, jobs, at=None):
     """[(index, 借り手, 額, 道)] を 1 回の eth_call でまとめて試す。最低利益をわざと届かない値にすると、契約は NotEnoughProfit(利益, 最低) で取り消して
     状態が元に戻るので、互いに影響しない（Multicall3 を仮の owner にする）。→ [利益 か 理由の名前]"""
     calls = [(DRY_ADDR, liq_data(mid, i, us, borrow, route, 2 ** 255)) for i, us, borrow, route in jobs]
-    raw = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls]), override=dry_override(MULTICALL3), gas=BATCH_GAS + 2_000_000, at=at)
+    raw = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls]), override=dry_override(MULTICALL3), gas=min(BATCH_GAS, sum(job_gas(j) for j in jobs)) + 2_000_000, at=at)
     out = []
     for ok, b in decode(["(bool,bytes)[]"], raw)[0]:
         key = "0x" + bytes(b[:4]).hex()
@@ -443,10 +443,26 @@ def sim_batch(mid, jobs, at=None):
     return out
 
 
+def job_gas(j):
+    """試算 1 つに見込むガス（1.4 倍の余裕つき）。"""
+    return int(1.4 * (GAS_FIRST + GAS_NEXT * (len(j[1]) - 1)))
+
+
+def sim_split(mid, jobs, at=None):
+    """sim_batch。まとめた試算のガスが多すぎると断られたら（提供元で上限が違う。12-23 02:20 に WBTC で out of gas）、半分ずつに分けて試す。"""
+    try:
+        return sim_batch(mid, jobs, at)
+    except Exception as e:  # noqa: BLE001
+        if len(jobs) < 2 or "gas" not in str(e).lower():
+            raise
+        h = len(jobs) // 2
+        return sim_split(mid, jobs[:h], at) + sim_split(mid, jobs[h:], at)
+
+
 def batches(jobs):
     out, used = [], BATCH_GAS + 1
     for j in jobs:
-        g = int(1.4 * (GAS_FIRST + GAS_NEXT * (len(j[1]) - 1)))
+        g = job_gas(j)
         if used + g > BATCH_GAS:
             out.append([])
             used = 0
@@ -468,7 +484,7 @@ def search(state, mid, m, debts, now, eth_usd, gas_price, at=None):
     if not jobs:
         return None, whys
     try:
-        got = [x for part in batches(jobs) for x in sim_batch(mid, part, at)]
+        got = [x for part in batches(jobs) for x in sim_split(mid, part, at)]
     except Exception as e:  # noqa: BLE001
         best, whys = search_slow(state, mid, m, debts, now, eth_usd, gas_price, at)
         whys["batch_failed:" + str(e)[:60]] = 1

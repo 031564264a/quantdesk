@@ -331,7 +331,7 @@ def sim_batch(mid, index, jobs):
     """[(売り場, 借り手, 額)] を 1 回の eth_call でまとめて試す。最低利益をわざと届かない値にすると、契約は NotEnoughProfit(利益, 最低) で取り消して
     状態が元に戻るので、互いに影響しない（Multicall3 を仮の owner にする）。→ [利益 か (理由コード, 名前)]"""
     calls = [(DRY_ADDR, liq_data(mid, index, g, borrow, [[pool, USDC]], 2 ** 255)) for pool, g, borrow in jobs]
-    raw = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls]), override=dry_override(MULTICALL3), gas=BATCH_GAS + 2_000_000)
+    raw = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls]), override=dry_override(MULTICALL3), gas=min(BATCH_GAS, sum(job_gas(j) for j in jobs)) + 2_000_000)
     got = decode(["(bool,bytes)[]"], raw)[0]
     if len(got) != len(jobs):
         raise ValueError("batch_size")
@@ -342,10 +342,26 @@ def sim_batch(mid, index, jobs):
     return out
 
 
+def job_gas(j):
+    """試算 1 つに見込むガス（1.4 倍の余裕つき）。"""
+    return int(1.4 * (500_000 + 120_000 * len(j[1])))
+
+
+def sim_split(mid, index, jobs):
+    """sim_batch。まとめた試算のガスが多すぎると断られたら（提供元で上限が違う。12-23 02:20 に WBTC で out of gas）、半分ずつに分けて試す。"""
+    try:
+        return sim_batch(mid, index, jobs)
+    except Exception as e:  # noqa: BLE001
+        if len(jobs) < 2 or "gas" not in str(e).lower():
+            raise
+        h = len(jobs) // 2
+        return sim_split(mid, index, jobs[:h]) + sim_split(mid, index, jobs[h:])
+
+
 def batches(jobs):
     out, used = [], BATCH_GAS + 1
     for j in jobs:
-        g = int(1.4 * (500_000 + 120_000 * len(j[1])))
+        g = job_gas(j)
         if used + g > BATCH_GAS:
             out.append([])
             used = 0
@@ -365,7 +381,7 @@ def try_pools(mid, m, index, debts, users, coll):
     sizes += [(g, sum(debts[u] for u in g) + 1) for g in groups(debts, users, coll)]
     jobs = [(pool, g, a) for pool in m["pools"].get(str(index), []) for g, a in sizes]
     try:
-        got = [x for part in batches(jobs) for x in sim_batch(mid, index, part)]
+        got = [x for part in batches(jobs) for x in sim_split(mid, index, part)]
     except Exception as e:  # noqa: BLE001
         good, why = try_pools_slow(mid, m, index, debts, users, coll)
         return good, [*why, ("batch_failed", "batch_failed:" + str(e)[:60])]
