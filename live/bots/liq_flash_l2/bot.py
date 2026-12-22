@@ -66,8 +66,6 @@ def watch_order(pairs):
 # 確定して並んだ後の状態を読むだけ。QD_PENDING_CHAINS で対象を変えられる（空にすると前の動き）
 PENDING_CHAINS = {c for c in os.environ.get("QD_PENDING_CHAINS", "base").split(",") if c}
 PENDING_POLL_SEC = 0.2
-# 12-22 オーナー指示（RPC の待ち）：同じチェーンを本番（send）が見ている間、試し打ちは 1 秒ごとで足りる。枠を本番に回す
-LIVE_TWIN_CHAINS = {"arbitrum", "polygon"}
 # 12-22（オーナー指示「速さもできる限り改善して」）：見る間隔。ブロックが 1 秒以下のチェーンは 0.2 秒、それより遅いチェーンは 0.25 秒。
 # 見張る借り手がいない市場は 1 秒（前は 0.2〜0.5 秒おきに番号だけ読み、中継の枠を使っていた）
 FAST_BLOCK_SEC, SLOW_POLL_SEC, IDLE_POLL_SEC = 1.0, 0.25, 1.0
@@ -443,6 +441,22 @@ def dry_override(c):
     slot = lambda i: "0x" + i.to_bytes(32, "big").hex()  # noqa: E731
     word = lambda a: "0x" + bytes.fromhex(a[2:].rjust(64, "0")).hex()  # noqa: E731
     return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(OWNER), slot(1): word(c["pool"]), slot(2): word(c["router"])}}}
+
+
+_TWIN = [0.0, {}]
+
+
+def live_twin(n: str) -> bool:
+    """12-22 オーナー指示（本番を優先）：同じ市場を本番（send）が今見ているか。見ていれば試し打ちは 1 秒ごとで足りる（本番が止まれば元の速さに戻る）。"""
+    if MODE == "send":
+        return False
+    if time.time() - _TWIN[0] > 60:
+        try:
+            j = json.loads((HERE / "stats_send.json").read_text())
+        except Exception:  # noqa: BLE001
+            j = {}
+        _TWIN[:] = [time.time(), j if isinstance(j, dict) and time.time() - float(j.get("updated") or 0) < 600 else {}]
+    return n in _TWIN[1]
 
 
 class Chain(threading.Thread):
@@ -941,7 +955,7 @@ class Chain(threading.Thread):
     def poll_sec(self):
         if not self.watch:
             return IDLE_POLL_SEC
-        if MODE != "send" and self.n.split("@")[0] in LIVE_TWIN_CHAINS:
+        if live_twin(self.n):
             return IDLE_POLL_SEC
         return PENDING_POLL_SEC if TAG.v == "pending" or self.c["block_sec"] <= FAST_BLOCK_SEC else SLOW_POLL_SEC
 

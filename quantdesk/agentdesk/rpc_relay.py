@@ -107,9 +107,12 @@ CACHE_MAX_ENTRIES = 2000
 CACHE_MAX_ITEM_BYTES = 64_000
 
 
-LIVE_RPS_SHARE = 0.3   # live を持つ提供元の毎秒の窓のうち live に残す割合（rps_ok）
+# 12-22 オーナー指示「paper を優先していたら本番を優先するように」。全チェーン・全提供元で同じ決まりにする（前は rps 15 以上の 1 本だけ 3 割）：
+# 1) 本番が直前 LIVE_ACTIVE_SEC 秒に使ったチェーンでは、本番も使う提供元の毎秒の窓の 4 割を paper・research に使わせない
+# 2) 本番が空きを待っている間は、本番も使う提供元を paper・research に渡さない（paper 専用の提供元は使える）
+LIVE_RPS_SHARE = 0.4
+LIVE_ACTIVE_SEC = 10.0
 LIVE_WAIT_SPLIT = 4    # 12-22：live の空き待ちは 0.2 秒を 4 つに刻む（空いたらすぐ送る。待てる長さの合計は同じ）
-LIVE_RPS_MIN = 15      # これより小さい rps の提供元（公開ノード等）には残さない
 # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-after-share.md の 2）：live の呼び出しでは公開ノード（pub_）の時間切れを短く。
 # 前：pub_base_2 は calls 1,257 のうち timeout 446（35%）で、live の見張りが 8 秒待たされていた（liq_flash_l2 base watch_mc_ms p90 3,268 ms）。
 LIVE_PUB_TIMEOUT = float(os.environ.get("QD_RELAY_LIVE_PUB_TIMEOUT", "2.0"))
@@ -159,7 +162,6 @@ class Provider:
     streak: int = 0              # 続けて失敗した回数（成功で 0）
     fail: float = 0.0            # 失敗の割合（指数平均）
     fail_at: float = 0.0
-    live_share: float = 0.0      # 12-22：毎秒の窓のうち live に残す割合（agentdesk.yaml で提供元ごとに決める。0＝rps 15 以上だけ 3 割）
 
     def eff_rps(self) -> float:
         return self.rate_now or self.rps
@@ -188,18 +190,11 @@ class Provider:
                 self.rate_at = now
         return min(BACKOFF_MAX[kind], BACKOFF_FIRST[kind] * 2 ** min(20, max(0, self.streak - 1)))
 
-    def rps_ok(self, now: float, lane: str = "live") -> bool:
+    def rps_ok(self, now: float, room: int = 0) -> bool:
+        """毎秒の窓に空きがあるか。room は本番（live）に残しておく数。"""
         while self.window and now - self.window[0] > 1.0:
             self.window.popleft()
-        return len(self.window) < self.eff_rps() - self.live_rps_headroom(lane)
-
-    def live_rps_headroom(self, lane: str) -> int:
-        """12-20 meta（研究 notes/proposals/2026-12-20-live-base-rps-share.md の 1）：live を持つ大きな提供元（rps 15 以上、今は
-        chainstack_base だけ）の毎秒の窓の 3 割を live に残す。paper・research はその手前までしか使わない。live は rps まで使える。
-        前：live:base の pick_miss／usage 47%（14,387／30,429）、liq_flash_l2 base の watch_mc_ms p50 1,506 ms・head_gap p50 12。"""
-        if lane == "live" or "live" not in self.lanes or (self.rps < LIVE_RPS_MIN and not self.live_share):
-            return 0
-        return int(self.eff_rps() * (self.live_share or LIVE_RPS_SHARE))
+        return len(self.window) < self.eff_rps() - room
 
 
 class Router:
@@ -216,6 +211,8 @@ class Router:
         self.clock = clock
         self.sleep = sleep
         self.max_waits = max_waits
+        self.live_seen = {}                  # チェーン -> 本番が最後に呼んだ時刻
+        self.live_waiting = defaultdict(int)  # チェーン -> いま空きを待っている本番の呼び出しの数
         self.lock = threading.Lock()
         self.usage = defaultdict(int)       # (lane, provider) -> calls
         self.denied = defaultdict(int)      # lane -> denied
@@ -256,8 +253,12 @@ class Router:
              span: int | None = None) -> Provider | None:
         now = self.clock()
         cands = []
+        live_on = lane != "live" and now - self.live_seen.get(chain, -1e18) <= LIVE_ACTIVE_SEC
         for p in self.on_chain(chain):
-            if lane not in p.lanes or now < p.cooldown_until or not p.rps_ok(now, lane):
+            if lane not in p.lanes or now < p.cooldown_until:
+                continue
+            shared = live_on and "live" in p.lanes
+            if (shared and self.live_waiting[chain]) or not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else 0):
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
@@ -349,6 +350,8 @@ class Router:
         fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。"""
         key, ttl = self._cache_key(chain, method, params)
         with self.lock:
+            if lane == "live":
+                self.live_seen[chain] = self.clock()
             hit = self.cache.get(key) if method not in NO_CACHE and not fresh else None
             if hit and (ttl is None or self.clock() - hit[0] <= ttl):
                 self.cache_hits += 1
@@ -406,7 +409,16 @@ class Router:
                 if waits % split == 1 or split == 1:      # 数え方は前と同じ「0.2 秒を 1 回」（前後を比べるため）
                     with self.lock:
                         self.rps_wait_by[f"{lane}:{chain}"] += 1
-                self.sleep(0.2 / split)
+                if lane == "live":
+                    with self.lock:
+                        self.live_seen[chain] = self.clock()
+                        self.live_waiting[chain] += 1
+                try:
+                    self.sleep(0.2 / split)
+                finally:
+                    if lane == "live":
+                        with self.lock:
+                            self.live_waiting[chain] -= 1
                 continue
             with self.lock:
                 tried.add(p.name)
@@ -836,12 +848,15 @@ def probe_keyed(ps: list, send=None, timeout=6.0) -> list:
 
 def build_router(cfg: dict) -> Router:
     rc = cfg["rpc"]
-    ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")), live_share=float(d.get("live_share") or 0))
+    ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")))
           for d in rc["providers"]]
     ps += providers_from_chains(ps)
     if os.environ.get("QD_RELAY_KEYED", "1") != "0":
         ps += probe_keyed(providers_from_keys(ps))
     ps += providers_from_public(ps)
+    for p in ps:   # 12-22 オーナー指示：dRPC は本番で送ってよいチェーンでは本番にも使う（前は paper・research だけで、本番は混む公開ノードに頼っていた）
+        if p.name.startswith("drpc_") and "live" not in p.lanes and set(p.chains) <= LIVE_PUBLIC_CHAINS:
+            p.lanes = ["live", *p.lanes]
     ps = [p for p in ps if p.resolved_url()]   # 19:15：キーが入っていない提供元（Infura・Ankr・Chainstack など）は使わない
     return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
 

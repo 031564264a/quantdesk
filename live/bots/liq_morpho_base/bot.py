@@ -455,6 +455,22 @@ def liquidatable(borrowed, collateral, price, lltv):
     return borrowed > collateral * price // 10 ** 36 * lltv // 10 ** 18
 
 
+_TWIN = [0.0, False]
+
+
+def live_twin() -> bool:
+    """12-22 オーナー指示（本番を優先）：本番（send）が動いている間、試し打ちは 1 秒ごとで足りる（本番が止まれば元の速さに戻る）。"""
+    if MODE == "send":
+        return False
+    if time.time() - _TWIN[0] > 60:
+        try:
+            on = time.time() - float(json.loads((HERE / "stats_send.json").read_text()).get("updated") or 0) < 600
+        except Exception:  # noqa: BLE001
+            on = False
+        _TWIN[:] = [time.time(), on]
+    return _TWIN[1]
+
+
 class Bot:
     def __init__(self, limits, ledger, signer):
         self.limits, self.ledger, self.signer = limits, ledger, signer
@@ -969,7 +985,7 @@ class Bot:
                 self.s["tag"] = BLOCK_TAG[0]
                 self.save()
                 last_save = now
-            time.sleep(PENDING_POLL_SEC if BLOCK_TAG[0] == "pending" else HEAD_POLL_SEC)
+            time.sleep(1.0 if live_twin() else PENDING_POLL_SEC if BLOCK_TAG[0] == "pending" else HEAD_POLL_SEC)
 
 
 def main():

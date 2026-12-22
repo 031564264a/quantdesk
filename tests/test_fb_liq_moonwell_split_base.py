@@ -173,8 +173,8 @@ def test_step_positive_once_and_intent(monkeypatch):
     r = u.step(state)
     assert r["errors"] == 0, r
     assert r["opportunities"] == 1 and r["sim_positive_step"] == 1 and r["positive"] == 1
-    # 利益 0.000048857 WETH × 3000 = 0.1466 ドル、ガス 700k × 0.006 gwei × 3000 = 0.0126 ＋ L1 0.02
-    assert abs(r["est_net_usd"] - (0.146571 - 0.0126 - 0.02)) < 1e-4
+    # 利益 0.000048857 WETH × 3000 = 0.1466 ドル、ガス 700k × 0.006 gwei × 3000 = 0.0126 ＋ L1 0.001
+    assert abs(r["est_net_usd"] - (0.146571 - 0.0126 - 0.001)) < 1e-4
     # 本番の依頼：live/Contract.sol の liquidateAfterSplit(分配口, src, mDebt, mColl, borrower, repay, route, minProfit)
     (it,) = r["intents"]
     assert it["chain"] == "base" and "純益" in it["why"] and "to" not in it
@@ -191,7 +191,7 @@ def test_step_positive_once_and_intent(monkeypatch):
     c = r["candidates"][0]
     assert c["result"] == "sim_ok" and c["m_coll"] == MUSDC
     # 契約に渡すはずの下限はガス代の 1.5 倍以上（利益は超えない）
-    assert 48857000000000 >= c["min_profit"] >= int(1.5 * (0.0126 + 0.02) / 3000 * 1e18)
+    assert 48857000000000 >= c["min_profit"] >= int(1.5 * (0.0126 + 0.001) / 3000 * 1e18)
     assert sims[0]["m_coll"] == MUSDC
     # 同じ借り手の同じ機会は数え直さない
     r2 = u.step(state)
@@ -203,7 +203,7 @@ def test_step_positive_once_and_intent(monkeypatch):
 
 
 def test_no_intent_when_margin_is_thin_or_debt_is_not_cash(monkeypatch):
-    # 利益 0.00002 WETH × 3000 = 0.06 ドル、ガス 200 万 × 0.006 gwei × 3000 = 0.036 ドル（＋L1 0.02）：ガス後は +0.004 ドルだが、
+    # 利益 0.00002 WETH × 3000 = 0.06 ドル、ガス 200 万 × 0.006 gwei × 3000 = 0.036 ドル（＋L1 0.001）：ガス後は +0.023 ドルだが、
     # 送る係のガス代の勘定（L2 のガス × 1.2 × 手数料の上限 ≒ 2.4 倍 ＝ 0.086 ドル）に届かない小口
     patch_step(monkeypatch, positions(), profit=2 * 10 ** 13)
     monkeypatch.setattr(u, "gas_of", lambda data: (2_000_000, "estimate"))
@@ -301,7 +301,7 @@ def test_live_contract_passes_gate_and_differs_from_reviewed_only_at_entry():
 
 
 def test_step_negative_after_gas(monkeypatch):
-    patch_step(monkeypatch, positions(), profit=5 * 10 ** 12)      # 0.015 ドル < ガス代
+    patch_step(monkeypatch, positions(), profit=4 * 10 ** 12)      # 0.012 ドル < ガス代 0.0136
     r = u.step({})
     assert r["positive"] == 0 and r["est_net_usd"] == 0 and r["fail_kind"].get("sim_negative") == 1
 
@@ -488,7 +488,7 @@ def test_slow_run_defers_intent_to_the_head_of_the_next_run(monkeypatch):
     assert repay == sims[0]["repay"] and [h[0].lower() for h in route] == [POOL.lower()]
     c = r2["candidates"][0]
     assert c["result"] == "fast_recheck" and c["intent"] == 1 and minp == c["min_profit"]
-    assert 48857000000000 >= minp >= int(1.5 * (0.0126 + 0.02) / 3000 * 1e18) and "intent_held" not in r2
+    assert 48857000000000 >= minp >= int(1.5 * (0.0126 + 0.001) / 3000 * 1e18) and "intent_held" not in r2
     assert "pending" not in state and state["intent_sent"][BORROWER][0].endswith("|0|1") and r2["sec"] < u.FRESH_END_SEC
     # その次の（遅い）回：同じ形は出し直さない・置き直さない
     monkeypatch.setattr(u, "FRESH_SEC", -1)

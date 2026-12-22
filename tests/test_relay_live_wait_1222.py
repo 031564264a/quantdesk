@@ -1,5 +1,7 @@
 """12-22 オーナー指示「Polygon と Arbitrum の RPC の待ちも直して」：本番の提供元を足し、毎秒の窓を本番に残し、待ちを細かく刻む。"""
 import importlib.util
+import json
+import time
 from pathlib import Path
 
 import yaml
@@ -9,22 +11,19 @@ from quantdesk.agentdesk.rpc_relay import Provider, Router
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_config_gives_live_solid_nodes_with_reserved_share():
+def test_live_has_solid_nodes_on_every_live_chain(monkeypatch):
+    from quantdesk.agentdesk import rpc_relay as rr
     ps = {p["name"]: p for p in yaml.safe_load((ROOT / "config/agentdesk.yaml").read_text(encoding="utf-8"))["rpc"]["providers"]}
-    for n in ("arb_publicnode", "drpc_arbitrum", "drpc_polygon", "polygon_public"):
-        assert "live" in ps[n]["lanes"] and ps[n]["live_share"] == 0.4
-    assert "live" in ps["arb_public"]["lanes"]
-
-
-def test_live_share_keeps_room_for_live_even_when_slowed():
-    p = Provider("polygon_public", ["polygon"], "http://x", 10, 10**9, ["live", "paper"], live_share=0.4)
-    r = Router([p], clock=lambda: 100.0)
-    p.window.extend([100.0] * 6)
-    assert r.pick("paper", "polygon") is None and r.pick("live", "polygon") is p
-    p.window.clear()
-    p.rate_now = 3.0                       # 断られて遅くなっているときも 1 つは残す
-    p.window.extend([100.0] * 2)
-    assert r.pick("paper", "polygon") is None and r.pick("live", "polygon") is p
+    for n in ("arb_publicnode", "arb_public", "polygon_public", "eth_public", "base_public"):
+        assert "live" in ps[n]["lanes"], n
+    monkeypatch.setenv("QD_RELAY_KEYED", "0")
+    for c in ("ETHEREUM", "BASE", "BSC", "ARBITRUM", "ZKSYNC"):
+        monkeypatch.setenv(f"DRPC_{c}_URL", f"http://drpc/{c}")
+    r = rr.build_router(yaml.safe_load((ROOT / "config/agentdesk.yaml").read_text(encoding="utf-8")))
+    lanes = {p.name: p.lanes for p in r.providers}
+    for c in ("ethereum", "base", "bsc", "arbitrum"):
+        assert "live" in lanes[f"drpc_{c}"]
+    assert "live" not in lanes["drpc_zksync"]        # 本番で送れないチェーンは今までどおり
 
 
 def _wait(lane):
@@ -57,15 +56,42 @@ def test_live_total_wait_limit_unchanged():
     assert abs(sum(slept) - 0.6) < 1e-9
 
 
-def test_paper_twin_polls_slower_only_where_live_runs(monkeypatch):
-    spec = importlib.util.spec_from_file_location("lfl2_wait", ROOT / "live/bots/liq_flash_l2/bot.py")
+def _load(name, path):
+    spec = importlib.util.spec_from_file_location(name, ROOT / path)
     b = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(b)
+    return b
+
+
+def test_paper_twin_polls_slower_only_while_live_runs(monkeypatch, tmp_path):
+    b = _load("lfl2_wait", "live/bots/liq_flash_l2/bot.py")
 
     class X:
         watch, c = {"0x1": 1}, {"block_sec": 0.25}
     b.TAG.v = "latest"
-    for mode, n, want in (("dryrun", "arbitrum", 1.0), ("dryrun", "polygon@x", 1.0), ("dryrun", "optimism", 0.2), ("send", "arbitrum", 0.2)):
+    monkeypatch.setattr(b, "HERE", tmp_path)
+
+    def sec(mode, n):
         monkeypatch.setattr(b, "MODE", mode)
+        b._TWIN[:] = [0.0, {}]
         X.n = n
-        assert b.Chain.poll_sec(X) == want, (mode, n)
+        return b.Chain.poll_sec(X)
+    assert sec("dryrun", "arbitrum") == 0.2                                # 本番の記録が無い
+    f = tmp_path / "stats_send.json"
+    f.write_text(json.dumps({"updated": time.time(), "arbitrum": {}, "bsc@x": {}}))
+    assert (sec("dryrun", "arbitrum"), sec("dryrun", "bsc@x"), sec("dryrun", "optimism"), sec("send", "arbitrum")) == (1.0, 1.0, 0.2, 0.2)
+    f.write_text(json.dumps({"updated": time.time() - 3600, "arbitrum": {}}))
+    assert sec("dryrun", "arbitrum") == 0.2                                # 本番が止まれば元の速さ
+
+
+def test_morpho_twin(monkeypatch, tmp_path):
+    b = _load("lmb_wait", "live/bots/liq_morpho_base/bot.py")
+    monkeypatch.setattr(b, "HERE", tmp_path)
+
+    def on(mode):
+        monkeypatch.setattr(b, "MODE", mode)
+        b._TWIN[:] = [0.0, False]
+        return b.live_twin()
+    assert on("dryrun") is False
+    (tmp_path / "stats_send.json").write_text(json.dumps({"updated": time.time()}))
+    assert on("dryrun") is True and on("send") is False
