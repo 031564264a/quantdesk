@@ -32,3 +32,5 @@
 - 今の limits.yaml（12-22 20:27 JST に変わった版）は ethereum 0.7 gwei・1 回 1 ドル。上の 9 件のうち 8 件は 0.7 gwei 以下。
 - quantdesk：fb_morpho_hold_eth（paper、試算 1,353・プラス 0。元手 10 ドルまでの「持つ」形）はあるが、この相手の形（コールバックの中で担保を売って返す）は Ethereum には無い。Base の liq_morpho_base の本番契約が同じ形なので、市場と売り先（0x7b1e5d98）を足すのが近い。
 - 決める前に確かめること（**未確認**、RPC の依頼 scout-20261222-2030-deep-eth-cb79 の答え待ち）：担保の symbol と decimals、7 日の Liquidate の件数と清算者、ブロックの中の位置、ビルダーへのチップ。
+
+- 同じ相手の別のノート（scout の自動記録など）：[ethereum-0x41e8e31e.md](ethereum-0x41e8e31e.md)・[ethereum-0xcb794305.md](ethereum-0xcb794305.md)・[ethereum-0x36d2572e.md](ethereum-0x36d2572e.md)・[ethereum-0xe7f38ecd.md](ethereum-0xe7f38ecd.md)（12-22 整理役が追記）
