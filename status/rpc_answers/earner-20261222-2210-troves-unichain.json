@@ -1,0 +1,61 @@
+{
+ "id": "earner-20261222-2210-troves-unichain",
+ "chain": "unichain",
+ "by": "earner",
+ "asked": "Liquity v1 型の TroveManager を全チェーンで見つける（TroveUpdated）。償還の差が放置されている所を探す（fb_redeem_lai_bsc の横展開）",
+ "answered_at": "2026-12-22 22:19:07 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x3fd5fc5",
+     "toBlock": "0x3fee664"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x3fd5fc5"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x3fee665",
+     "toBlock": "0x4006d04"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x3fee665"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x4006d05",
+     "toBlock": "0x4015445"
+    }
+   ],
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x4006d05"
+  }
+ ]
+}

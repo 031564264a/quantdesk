@@ -1,0 +1,87 @@
+{
+ "id": "earner-20261222-2210-troves-linea",
+ "chain": "linea",
+ "by": "earner",
+ "asked": "Liquity v1 型の TroveManager を全チェーンで見つける（TroveUpdated）。償還の差が放置されている所を探す（fb_redeem_lai_bsc の横展開）",
+ "answered_at": "2026-12-22 22:15:51 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x1f4f90e",
+     "toBlock": "0x1f67fad"
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "result_so_far": [],
+   "chunks": 6,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1f55ab6"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x1f67fae",
+     "toBlock": "0x1f6f34e"
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "result_so_far": [
+    {
+     "removed": false,
+     "logIndex": "0xa",
+     "transactionIndex": "0x0",
+     "transactionHash": "0xcccb32b6610d740a72b88f2d0c24e3426d6d69a811249d5db0b6146f03912e96",
+     "blockHash": "0xb8726da0d39e6a5297daf7b7a330e7772de76ccf343a5e86c7a292a0cc06191e",
+     "blockNumber": "0x1f6a549",
+     "address": "0xe06f4754e94e2b6a462e616ca3ec78c6f4674a61",
+     "data": "0x0000000000000000000000000000000000000000000000003d786ef6e9f60d0200000000000000000000000000000000000000000000000000106d3500896bd3000000000000000000000000000000000000000000000000000e35fa931a00000000000000000000000000000000000000000000000000000000000000000000",
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b",
+      "0x000000000000000000000000ee05ab110eead83ab9ad78b81c80a1befce71916"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x13",
+     "transactionIndex": "0x0",
+     "transactionHash": "0xcccb32b6610d740a72b88f2d0c24e3426d6d69a811249d5db0b6146f03912e96",
+     "blockHash": "0xb8726da0d39e6a5297daf7b7a330e7772de76ccf343a5e86c7a292a0cc06191e",
+     "blockNumber": "0x1f6a549",
+     "address": "0xe06f4754e94e2b6a462e616ca3ec78c6f4674a61",
+     "data": "0x0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003",
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b",
+      "0x000000000000000000000000ee05ab110eead83ab9ad78b81c80a1befce71916"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x19",
+     "transactionIndex": "0x0",
+     "transactionHash": "0xcccb32b6610d740a72b88f2d0c24e3426d6d69a811249d5db0b6146f03912e96",
+     "blockHash": "0xb8726da0d39e6a5297daf7b7a330e7772de76ccf343a5e86c7a292a0cc06191e",
+     "blockNumber": "0x1f6a549",
+     "address": "0xe06f4754e94e2b6a462e616ca3ec78c6f4674a61",
+     "data": "0x0000000000000000000000000000000000000000000000004e6743e7e29d345f000000000000000000000000000000000000000000000000001bc3dc4e263a410000000000000000000000000000000000000000000000000018051a0e83ae4b0000000000000000000000000000000000000000000000000000000000000003",
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b",
+      "0x0000000000000000000000007cce92f711e9b0e20abb3a790405b629a4a3cd60"
+     ]
+    }
+   ],
+   "chunks": 6,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x1f6e156"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "id": "earner-20261222-2210-troves-optimism",
+ "chain": "optimism",
+ "by": "earner",
+ "asked": "Liquity v1 型の TroveManager を全チェーンで見つける（TroveUpdated）。償還の差が放置されている所を探す（fb_redeem_lai_bsc の横展開）",
+ "answered_at": "2026-12-22 22:15:53 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x999531a",
+     "toBlock": "0x99ad9b9"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "request is too complex/large, try lesser input"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x9998db2"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x99ad9ba",
+     "toBlock": "0x99b4d5a"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 5000
+  }
+ ]
+}

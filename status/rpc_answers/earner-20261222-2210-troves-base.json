@@ -1,0 +1,51 @@
+{
+ "id": "earner-20261222-2210-troves-base",
+ "chain": "base",
+ "by": "earner",
+ "asked": "Liquity v1 型の TroveManager を全チェーンで見つける（TroveUpdated）。償還の差が放置されている所を探す（fb_redeem_lai_bsc の横展開）",
+ "answered_at": "2026-12-22 22:15:40 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x463aadf",
+     "toBlock": "0x465317e"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a29de4-b3dc-719f-90d7-08a2f6e7b948"
+    }
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x463be67"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x465317f",
+     "toBlock": "0x465a51f"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 5000
+  }
+ ]
+}

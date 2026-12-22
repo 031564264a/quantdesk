@@ -1,0 +1,37 @@
+{
+ "id": "earner-20261222-2225-collectors-ethereum",
+ "chain": "ethereum",
+ "by": "earner",
+ "asked": "放置された差を集めて回る 2 者（0xef787a34・0x0000000000ca71）がラップした native を受け取った取引を集め、手口と 1 日の額を数える",
+ "answered_at": "2026-12-22 22:15:27 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      null,
+      [
+       "0x000000000000000000000000ef787a3483e5db8e00c7d59cc7de8541a727dd45",
+       "0x000000000000000000000000000000000093c087816cc8565178a60f39c2c3d2",
+       "0x0000000000000000000000000000000000ca71457bf50a9abea888ee650a89ce"
+      ]
+     ],
+     "fromBlock": "0x1961953",
+     "toBlock": "0x1973293"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x19653eb"
+  }
+ ]
+}

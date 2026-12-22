@@ -1,0 +1,70 @@
+{
+ "id": "earner-20261222-2210-troves-avalanche",
+ "chain": "avalanche",
+ "by": "earner",
+ "asked": "Liquity v1 型の TroveManager を全チェーンで見つける（TroveUpdated）。償還の差が放置されている所を探す（fb_redeem_lai_bsc の横展開）",
+ "answered_at": "2026-12-22 22:16:01 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x62c2f60",
+     "toBlock": "0x62db5ff"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x62c42e8"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x62db600",
+     "toBlock": "0x62f3c9f"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x62ddd10"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x62f3ca0",
+     "toBlock": "0x62fd8e0"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x62f5028"
+  }
+ ]
+}

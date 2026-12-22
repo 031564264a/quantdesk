@@ -1,0 +1,27 @@
+{
+ "id": "earner-20261222-2210-troves-scroll",
+ "chain": "scroll",
+ "by": "earner",
+ "asked": "Liquity v1 型の TroveManager を全チェーンで見つける（TroveUpdated）。償還の差が放置されている所を探す（fb_redeem_lai_bsc の横展開）",
+ "answered_at": "2026-12-22 22:15:27 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x2341a69",
+     "toBlock": "0x23579f9"
+    }
+   ],
+   "error": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x2342df1"
+  }
+ ]
+}

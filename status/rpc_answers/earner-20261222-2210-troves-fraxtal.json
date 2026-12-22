@@ -1,0 +1,50 @@
+{
+ "id": "earner-20261222-2210-troves-fraxtal",
+ "chain": "fraxtal",
+ "by": "earner",
+ "asked": "Liquity v1 型の TroveManager を全チェーンで見つける（TroveUpdated）。償還の差が放置されている所を探す（fb_redeem_lai_bsc の横展開）",
+ "answered_at": "2026-12-22 22:15:51 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x2b5511c",
+     "toBlock": "0x2b6d7bb"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x2b5511c"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x2b6d7bc",
+     "toBlock": "0x2b74b5c"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x2b6d7bc"
+  }
+ ]
+}
