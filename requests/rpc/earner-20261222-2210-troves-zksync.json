@@ -1,0 +1,44 @@
+{
+ "id": "earner-20261222-2210-troves-zksync",
+ "by": "earner",
+ "why": "Liquity v1 型の TroveManager を全チェーンで見つける（TroveUpdated）。償還の差が放置されている所を探す（fb_redeem_lai_bsc の横展開）",
+ "chain": "zksync",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x45d5185",
+     "toBlock": "0x45ed824"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x45ed825",
+     "toBlock": "0x4605ec4"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      "0xc3770d654ed33aeea6bf11ac8ef05d02a6a04ed4686dd2f624d853bbec43cc8b"
+     ],
+     "fromBlock": "0x4605ec5",
+     "toBlock": "0x4614605"
+    }
+   ]
+  }
+ ]
+}

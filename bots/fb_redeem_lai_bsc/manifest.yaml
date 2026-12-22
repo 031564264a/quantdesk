@@ -1,0 +1,28 @@
+name: fb_redeem_lai_bsc
+author: earner/opus-5.6
+type: arbitrage              # 償還の裁定（LAI を PancakeSwap v2 で買い、額面で BNB に償還する。1 取引、利益不足は取り消し）
+template: none               # 型の表に Liquity v1 型の償還は無い
+chain: bsc
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手は使わない。買えない・償還が満額通らない・返せない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 償還の裁定, continuity: ときどき（BNB が下がったときだけ）, counterpart: passive, competition: 低い（5 日以上放置された例）, capital: フラッシュ}
+earner_evidence: >
+  BSC の TroveManager 0x6fae359ed9e6a4eba8943010f001cd4b0c6547ec の Redemption（台帳で 7 日に 6 件）。
+  0x0000000000ca71457bf50a9abea888ee650a89ce の 0x24764f150fa8e25cb9021895b591fdf38a790891c5d7f104cbde8a82ff70f6f0 は 20 LAI を償還し 0.003087 BNB が残った。
+  0xd980f56851398ff33014ebf85ae5fdaaca1e53ef は同じ形で 5 件（見本 0xcda989edb816b04ca24f30f6e12ab34f9dcfc5a344a99bd187acb7ed26f83b82、0.0000262 BNB）。
+  受領書は 2026-12-22 に公開 RPC で読んだ。
+not_duplicate: >
+  fb_redeem_base_6b29 は Base の別のプロトコル（USDL）。BSC の償還を見る単位は無い。
+simulates: >
+  PairRedeemArb.redeem(plan, minProfit)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は WBNB の増分。
+unverified: >
+  いま（2026-12-22 22:05）は差が無い（edge −179 bps）。Trove は 1 つだけなので、その持ち主が閉じると償還できなくなる。
+expectation:
+  expected: "ふだんは edge_bps がマイナス。BNB が opens_below_usd を下回るとプラスになり、1 回 0.01〜2 ドル"
+  good_signs: ["BNB が下がった回に sim_positive_step が 1 以上", "race_cum の won_race が lost_race より多い"]
+  bad_signs: ["edge_bps がプラスなのに試算が req:… で落ち続ける", "プラスになった同じ分に相手が取る（lost_race が続く）"]
+  compare: ["positive_verified：0 → 1 以上", "opens_below_usd と実際の BNB の値段"]

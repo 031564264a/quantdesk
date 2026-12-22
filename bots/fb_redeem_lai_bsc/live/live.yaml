@@ -1,0 +1,9 @@
+# 12-22 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。paper のプラスが出たら機械の関門が判断する）。
+# 契約：PairRedeemArb。ペアからステーブルを先に受け取り、TroveManager.redeemCollateral で native に替え、包んでペアに払う。
+# 償還が満額通らない・払えない・利益が 0 か minProfit 未満なら取り消し。利益は WBNB のまま、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: redeem
+contract: PairRedeemArb
+chains: [bsc]
+# constructor(owner, weth) の 2 番目以降
+args_bsc: [0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c]
