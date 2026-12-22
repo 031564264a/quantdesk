@@ -35,3 +35,13 @@
 証拠の取引：0xcb56d125cd8b6d5aa12e30e87a38fc02dbf992913f357b8438c748b0b0b0f9a7・0x61c472511778a5aa7dc8793016b2fa3432c7f8fa5e8b51034dc317dd3695e769・0x178ee64cceabbc1195ad2ba93428f37357289d41abfc2800b39c8353b678158c
 NFT の日ごとの競売（AuctionCreated・AuctionSettled、Nouns の形）は、買った物が換金できないので見ない。
 18 チェーンの依頼は earner-20261223-0535-auction-names-*。
+
+## 追記（05:56）：3 組目の名前（30 個。LiquidatorRewarded・PositionLiquidated・Compounded・Poked など）
+読めた区間：ethereum 22／24（2,000 ブロックずつ）、base 22／22（1,000 ずつ）、optimism 22／22、arbitrum 6／22。
+
+| チェーン | 契約 | 測った数字 | 判定 |
+|---|---|---|---|
+| base | 0x3db771b933ac5d824a2411866f1a395dbb026528（Harvest） | イベント 30 件だが取引は 2 本（1 時間に 1 本）。0xcb567e26837d027f59ca0babec5e76e1517d116f が +0.0216・+0.0207 USDC、ガス 約 0.006 ドル。Harvest の受け取り主は相手の契約 0x6cf972c4abcf28036448049abac1c7c9bc59a8f9 | まねない（自分の預け入れの利息の回収とみる。1 日 約 0.4 ドル） |
+| base | 0x0e0b9d9c467eb1ff1286cad675fc887ad2712b78（Poked） | 読んだ 1 件は呼んだ人の受け取り 0、ガス 0.0000028 ETH | まねない |
+| ethereum | 0x6af2052495963cd8100a418bf0387f8d8248aacc（Poked、12 件） | 相手は 0x559cedf0・0x7a80de9e など。読んだ 1 件は ERC20 の受け取り 0・ガス 0.0000627 ETH。native の受け取りは未確認 | 保留 |
+| ethereum | Compounded を出す 0x11f7d74d62b7cdfa94408a183b0aab9d25de76e1・0xbfd58449d3b5ead47a02514f222361f6968f07b2 ほか 8 契約 | 約 4.4 万ブロックで計 100 件超。イベントの 1 つ目の番地は 0x96e5912b と 0xe952eab9 の 2 つだけ | 未確認（公開ノードに受領書が無い。依頼 earner-20261223-0556-compounded-ethereum） |
