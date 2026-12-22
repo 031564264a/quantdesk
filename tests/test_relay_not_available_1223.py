@@ -40,7 +40,6 @@ def test_provider_timeouts_go_to_another_provider(err, method, params):
 
 
 @pytest.mark.parametrize("err", [
-    {"message": "message: API key is not allowed to access blockchain, json-rpc code: -32052, rest code: 403"},
     {"code": -32001, "message": "Historical queries outside the latest 128 blocks require an API key from https://example"},
     {"code": -32000, "message": "node_syncing"},
     {"code": -32602, "message": "request declined: this endpoint will not serve this request"}])

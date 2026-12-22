@@ -52,7 +52,8 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"header not found|payload too large|state_window|"
                                # 12-23 paper-judge（P146）：次の 4 つは呼び出し元へそのまま返っていた。その要求だけ別の提供元へ回す（提供元は止めない）
                                r"can.?t route your request|"      # 12-23：dRPC の code 12（時刻を進めた試算の 13 件中 7 件がこれで失敗していた）
-                               r"not allowed to access blockchain|historical queries outside|node_syncing|endpoint will not serve", re.I)
+                               r"not allowed to access blockchain|historical queries outside|node_syncing|endpoint will not serve|"
+                               r"archived blocks queried", re.I)      # 12-23 meta（P152）
 # 12-23 paper-judge（P143）：提供元の中での時間切れも、その要求だけ別の提供元へ回す。前は呼び出し元へそのまま返していた。
 #  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）
 #  - eth_getLogs の「execution aborted (timeout = 5s)」（HyperEVM。fb_liq_hyperlend_hyperevm のさかのぼりの幅が 125 のまま戻らない）。
@@ -76,7 +77,15 @@ RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many reques
 # 12-22 meta（P135）：同じ提供元が必ず断る形の eth_getLogs を覚えて、1 時間は先に別の提供元へ回す（断りは前と同じく別の提供元へ回る。むだな 1 回を送らないだけ）。
 # 前：bsc_public（毎秒 10 回の一番速い BSC の提供元）の 5,577 回中 2,809 回が「Archive requests require a personal token」、
 # pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
-OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b", re.I)
+OLD_LOGS_ERR = re.compile(r"archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b|"
+                          r"pruned|archived blocks queried", re.I)
+# 12-23 meta（P152）：同じ提供元が必ず断るのに、覚えずに送り続けていた 3 つ（relay_stats 12-23 05:45 版、約 80 分）。
+#  - 「pruned history unavailable: requested N, earliest available M」：pub_base_8（Base の公開ノードで一番使う）の 9,016 回中 1,019 回 → 上の「古いログ」として覚える
+#  - 「More than 3000 archived blocks queried in one day」（-32005）：hyperevm_pub0。古いログの 1 日の枠切れを混雑と読み、本番も使う提供元ごと
+#    最長 1 時間休ませていた（80 分で 38 回しか使えていない）→ 混雑とみなさず、古いログだけ別へ回す
+#  - 「API key is not allowed to access blockchain」：ankr の 5 チェーン（optimism・scroll・zksync・linea・mantle）は 2,215 回すべて断り → そのメソッドだけ 1 時間外す
+ARCHIVE_QUOTA_ERR = re.compile(r"archived blocks queried", re.I)
+KEY_CHAIN_ERR = re.compile(r"not allowed to access blockchain", re.I)
 NO_ADDR_ERR = re.compile(r"specify an address", re.I)
 OLD_LOGS_MIN_AGE = 128   # これより新しいブロックの断りは一時的なものとみなし、覚えない
 REFUSE_SEC = 3600
@@ -576,6 +585,8 @@ class Router:
                 with self.lock:
                     p.errors["request_shape"] += 1
                     self._learn_refusal(p, chain, age, no_addr, str(err.get("message", "")))
+                    if KEY_CHAIN_ERR.search(str(err.get("message", ""))):
+                        p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC
                     note_last_err(p, "request_shape", err, method, self.clock())   # 12-22：bsc_public の 11% がこれ。文面を残す
                 last_plan_err = res
                 continue
@@ -747,9 +758,11 @@ def is_slow_error(err: dict, method: str) -> bool:
 
 def is_rate_error(err: dict) -> bool:
     """混雑（毎秒の上限など）の断りか。番号が 429・-32005 でなくても文面で見分ける。契約の取り消しは False。"""
+    msg = str(err.get("message", ""))
+    if ARCHIVE_QUOTA_ERR.search(msg):      # P152：古いログの 1 日の枠切れ。最新の読みはできるので、提供元は休ませない
+        return False
     if err.get("code") in (429, -32005):
         return True
-    msg = str(err.get("message", ""))
     return err.get("code") != 3 and "revert" not in msg.lower() and bool(RATE_ERR.search(msg))
 
 
