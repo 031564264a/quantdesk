@@ -103,6 +103,11 @@ SIZES = ((1, 1), (1, 2), (1, 5), (1, 20))   # 返済額：借入の全部（上�
 PROBE = (1, 5)            # 道を比べるときの大きさ
 PROBE2 = (1, 20)
 TOP_ROUTES = 2
+# 12-23（notes/fb/2026-12-23-0320-partial-aave-units.md）：借金が大きい人の 5 分は、まだ売り場より大きい（77 万ドルの 5 分は 3.9 万ドル）。
+# PARTIAL_MIN_USD 以上は、先に PARTIAL_PROBE_USD で道を比べ、良い TOP_ROUTES 本だけ額を増やす
+PARTIAL_MIN_USD = 5000.0
+PARTIAL_PROBE_USD, PARTIAL_USD = 1000.0, (3000.0, 10000.0)
+DUST_LEFT_USD = 1000.0    # 一部だけ返して残る借入がこれ未満になる額は、プールが断る（MustNotLeaveDust）
 MIN_DEBT_USD = 0.5        # これ未満の借入は塵として試算しない（相手の例は返済 2〜9.4 ドルで +0.02〜0.40 ドル）
 HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
 # 前もって集めた借り手（12-23 01:19 に公開ノードで借入のログを読み、20 ドル以上借りていた人だけ。頭の 0x は省く）。
@@ -825,6 +830,19 @@ def positions_of(state, user, block="latest"):
     return [p for p in pos.values() if p["coll"] or p["debt"]]
 
 
+def usd_amount(pair, usd):
+    """ドルの額 → 借入の資産の量。"""
+    return int(pair["amount"] * usd / pair["debt_usd"])
+
+
+def partial_amounts(pair):
+    """大きい借金で、道を選んだ後に試す量（小さい順）：決めた額と、前から試していた割合（SIZES）。残る借入が DUST_LEFT_USD 未満になるものと、
+    道選びの額（PARTIAL_PROBE_USD）以下のものは外す。"""
+    lo, hi, full = usd_amount(pair, PARTIAL_PROBE_USD), usd_amount(pair, pair["debt_usd"] - DUST_LEFT_USD), pair["amount"]
+    xs = {usd_amount(pair, x) for x in PARTIAL_USD} | {full * n // d for n, d in SIZES}
+    return sorted(x for x in xs if lo < x <= hi) + [full]
+
+
 def simulate(state, user, pair, now, deadline, reverts, block="latest"):
     """本番と同じ取引を eth_call。→ 最良の {src, route, amount, profit, data}（全部リバートなら None）"""
     routes = routes_for(state, pair["coll"], pair["debt"], now)
@@ -834,7 +852,9 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
     override = dry_override()
 
     def attempt(route, num, den):
-        amount = pair["amount"] * num // den
+        return attempt_amount(route, pair["amount"] * num // den)
+
+    def attempt_amount(route, amount):
         if amount <= 0 or time.time() > deadline:
             return None
         data = liq_data(SRCS[0], pair["coll"], pair["debt"], user, amount, route)
@@ -845,6 +865,17 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
             return None
         return {"src": SRCS[0], "route": route, "amount": amount, "profit": profit, "data": data}
 
+    if pair.get("debt_usd", 0) >= PARTIAL_MIN_USD:
+        got = [g for g in (attempt_amount(rt, usd_amount(pair, PARTIAL_PROBE_USD)) for rt in routes) if g]
+        for rt in [g["route"] for g in sorted(got, key=lambda g: -g["profit"])[:TOP_ROUTES]]:
+            top = max(g["profit"] for g in got if g["route"] == rt)
+            for a in partial_amounts(pair):         # 小さい順。通らないか利益が減ったら、途中を飛ばして全部だけ試す
+                if top is None and a != pair["amount"]:
+                    continue
+                g = attempt_amount(rt, a)
+                got += [g] if g else []
+                top = g["profit"] if g and top is not None and g["profit"] > top else None
+        return max(got, key=lambda g: g["profit"]) if got else None
     # 先に同じ大きさで道を比べ、良い 2 本だけ大きさを変える（道 7 本 × 大きさ 4 通りを全部試すと時間が足りない）
     got = [g for g in (attempt(rt, *PROBE) for rt in routes) if g]
     if not got:                # 値下がりの底ではプールが浅い → 小さい額でもう一度だけ比べる

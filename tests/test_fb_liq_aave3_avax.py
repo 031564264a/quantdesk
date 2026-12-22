@@ -451,6 +451,48 @@ def test_second_collateral_is_tried(monkeypatch):
     assert seen == [A(2), A(3)] and pair["coll"] == A(3) and best == {"profit": 5}
 
 
+def _partial_market(monkeypatch, depth_usd):
+    """売り場が depth_usd までしか吸えない偽の試算。道 1 は半分しか残らない。→ 試した (道, 量) の一覧"""
+    asked = []
+    routes = [[["r0", 0, A(1)]], [["r1", 0, A(1)]], [["r2", 0, A(1)]]]
+    monkeypatch.setattr(u, "routes_for", lambda *a: routes)
+    monkeypatch.setattr(u, "liq_data", lambda src, c, d, user, amount, route: (route[0][0], amount))
+
+    def call(to, data, **kw):
+        asked.append(data)
+        usd = data[1] / 10 ** 6
+        if usd > depth_usd or data[0] == "r2":
+            raise u.RpcError({"code": 3, "message": "execution reverted"})
+        return encode(["uint256"], [int(usd * 10 ** 6 * (0.04 if data[0] == "r0" else 0.02))])
+    monkeypatch.setattr(u, "call", call)
+    return asked
+
+
+def _pair(usd):
+    return {"coll": A(2), "debt": A(1), "amount": int(usd * 10 ** 6), "debt_dec": 6, "debt_usd": float(usd), "coll_usd": usd * 1.2}
+
+
+def test_big_debt_is_repaid_in_part(monkeypatch):
+    """77 万ドルの借金：5 分（3.9 万ドル）でも売り場より大きい。1,000 ドルで道を選び、10,000 ドルまで増やす。"""
+    asked = _partial_market(monkeypatch, 12_000)
+    best = u.simulate({}, A(9), _pair(770_000), 0, time.time() + 30, [])
+    assert best["amount"] == 10_000 * 10 ** 6 and best["route"][0][0] == "r0"
+    assert [a for _, a in asked[:3]] == [1000 * 10 ** 6] * 3 and len(asked) == 3 + 2 * 4       # 1 本につき 3,000・10,000・5 分（通らない）・全部。r2 は額を増やさない
+    asked = _partial_market(monkeypatch, 500)                                                   # 1,000 ドルで 1 本も通らなければ、そこで止める
+    assert u.simulate({}, A(9), _pair(770_000), 0, time.time() + 30, []) is None and len(asked) == 3
+
+
+def test_partial_never_leaves_dust_and_small_debts_are_unchanged(monkeypatch):
+    assert u.partial_amounts(_pair(10_500)) == [2100 * 10 ** 6, 3000 * 10 ** 6, 5250 * 10 ** 6, 10_500 * 10 ** 6]      # 10,000 だと 500 ドル残る
+    assert 10_000 * 10 ** 6 in u.partial_amounts(_pair(11_000))
+    big = 770_000 * 10 ** 6
+    assert {big * n // d for n, d in u.SIZES} < set(u.partial_amounts(_pair(770_000)))      # 前に試していた額は全部入っている
+    asked = _partial_market(monkeypatch, 10 ** 9)
+    u.simulate({}, A(9), _pair(4999), 0, time.time() + 30, [])
+    full = 4999 * 10 ** 6
+    assert {a for _, a in asked} == {full * n // d for n, d in u.SIZES if (n, d) != u.PROBE2}      # 前と同じ額（5 分は 2 割が全部だめな時だけ）
+
+
 # ---------- anvil：埋め込んだバイトコードそのものを試算する ----------
 
 def _rpc(url, m, p):
