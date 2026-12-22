@@ -121,7 +121,7 @@ class FakeChain:
         self.sims, self.logs_extra, self.methods = [], [], []
 
     def api(self, query, variables):
-        assert variables == {"c": [u.CHAIN_ID]} and "healthFactor_lte:1.02" in query
+        assert variables == {"c": [u.CHAIN_ID]} and ("healthFactor_lte:1.02" in query or "healthFactor_gte:0.95, healthFactor_lte:1.03" in query)
         if self.api_down:
             raise RuntimeError("api: down")
         return {"marketPositions": {"items": [{
@@ -456,3 +456,21 @@ def test_profit_in_unknown_token_is_not_positive(monkeypatch):
     monkeypatch.setattr(u, "CASH", set())
     r = u.step({})
     assert r["fail_kind"].get("loan_not_cash") == 1 and r["sim_positive_step"] == 0 and "intents" not in r
+
+
+def test_near_liquidation_borrowers_are_read_apart_from_bad_debt(monkeypatch):
+    """12-22：2,000 人の枠を不良債権が使い切り、健全度が 1 に近い借り手が見張りからあふれていた。"""
+    seen = []
+
+    def api(q, v):
+        seen.append(q)
+        near = "healthFactor_gte:0.95, healthFactor_lte:1.03," in q
+        n = 1000 if "healthFactor_gte" not in q else 3
+        return {"marketPositions": {"items": [{"user": {"address": "0x" + ("a" if near else "b") + format(i, "039x")}, "market": {
+            "marketId": "0x" + "1" * 64, "lltv": "1", "loanAsset": {"address": u.USDC, "decimals": 6}, "collateralAsset": {"address": u.WNATIVE, "decimals": 18}},
+            "state": {"borrowAssets": 1e6, "borrowAssetsUsd": 1.0}} for i in range(n)]}}
+    monkeypatch.setattr(u, "api", api)
+    st = {}
+    w = u.refresh_watch(st)
+    assert len(seen) == 2 and "healthFactor_gte" in seen[0] and "healthFactor_gte" not in seen[1]
+    assert st["near_n"] == 3 and len(w) == 1003

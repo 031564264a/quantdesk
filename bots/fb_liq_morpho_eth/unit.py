@@ -46,7 +46,9 @@ LOG_CHUNK_MIN = 100       # 中継の提供元でいちばん狭い幅（logs_ra
 FWD_START = 60
 
 WATCH_HF = 1.02
-WATCH_PAGES = 2
+WATCH_PAGES = 1           # 全体（借入の大きい順）。12-22：2 → 1。2,000 人のうち 1,608 人が誰も取れない不良債権で、枠を使い切っていた
+NEAR_HF = (0.95, 1.03)    # 12-22：いま清算できるようになる所の借り手は、不良債権に枠を取られないよう別に読む
+NEAR_PAGES = 2
 MIN_POTENTIAL_USD = 0.5  # 清算報酬の見込み（返済できる額 ×（倍率 − 1））がこれ未満は塵として試算しない
 MAX_CANDIDATES = 6
 MAX_ROUTES = 5            # 1 つの借り手で試すルートの数
@@ -347,12 +349,16 @@ def native_price(state, now):
 def refresh_watch(state):
     """API から healthFactor ≤ WATCH_HF の借り手。→ {user:market: {...}}"""
     items = []
-    for page in range(WATCH_PAGES):
-        q = Q if page == 0 else Q.replace("marketPositions(first:1000,", f"marketPositions(first:1000, skip:{page * 1000},")
-        got = (api(q, {"c": [CHAIN_ID]}).get("marketPositions") or {}).get("items", [])
-        items += got
-        if len(got) < 1000:
-            break
+    near = Q.replace(f"healthFactor_lte:{WATCH_HF},", f"healthFactor_gte:{NEAR_HF[0]}, healthFactor_lte:{NEAR_HF[1]},")
+    for base, pages in ((near, NEAR_PAGES), (Q, WATCH_PAGES)):
+        for page in range(pages):
+            q = base if page == 0 else base.replace("marketPositions(first:1000,", f"marketPositions(first:1000, skip:{page * 1000},")
+            got = (api(q, {"c": [CHAIN_ID]}).get("marketPositions") or {}).get("items", [])
+            items += got
+            if len(got) < 1000:
+                break
+        if base is near:
+            state["near_n"] = len(items)
     w = {}
     for it in items:
         m = it.get("market") or {}
@@ -545,6 +551,7 @@ def _step(state, res):
     liq.sort(key=lambda p: (p["key"] in old, -p["borrowed"] / 10 ** p["ldec"] * p["lpx"]))
     state["unhealthy"] = sorted(live_keys)
     res["new_unhealthy"] = len(live_keys - old)
+    res["near_watch"] = state.get("near_n", 0)      # 健全度 0.95〜1.03 の借り手（ここが 2,000 に張り付いたら枠が足りない）
     todo = [p for p in liq if p["key"] not in skip][:MAX_CANDIDATES]
     cands, reverts, positive_now = [], {}, 0
     read_sec = time.time() - t0

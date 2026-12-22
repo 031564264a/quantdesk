@@ -68,7 +68,7 @@ MIDS = (WNATIVE, STABLES[1], STABLES[0], STABLES[2])
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 V3_FACTORIES = ("0x1F98431c8aD98523631AE4a59f267346ea31F984",)        # Uniswap v3（種類 0。bots/cx_eth_liquidator_unwind と同じ）
 V3_FEES = (100, 500, 3000, 10000)
-V2_FACTORIES = ("0x5C69bEe701ef814a2B6a3EDF4B1652C8cc6d9C6f",)        # Uniswap v2（種類 3、0.3%。bots/ds_arb_paper_ethereum と同じ）
+V2_FACTORIES = ("0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f",)        # Uniswap v2（種類 3、0.3%）。12-22：前の …3EDF4B1652C8cc6d9C6f は写し間違いで、コードが無かった（eth_getCode が 0x）
 NATIVE_USD_FALLBACK = 0.0    # オラクルにネイティブの価格が無いときの値（0 = 価格なしとして数えない）
 NATIVE_MIN_USD = 50.0        # ネイティブ（ETH）の価格がこれ以下なら読み違いとして数えない
 L1_FEE_USD = 0.0             # Ethereum は L1 そのもの（別に載せる分は無い）
