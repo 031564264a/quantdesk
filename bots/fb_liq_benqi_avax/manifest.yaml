@@ -1,0 +1,34 @@
+name: fb_liq_benqi_avax
+author: earner/opus-5.6
+type: liquidation            # 清算（Compound v2 型の Benqi。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  清算者 0x2d9a3ba2c1b6a7f29c1d533a14f714110d114b07・0x777e0fc6d730cc42b853dc66e9fa1d8700000000・
+  0x2c08916e42e48644091a3a37b68df3de2e2a74c6・0x23f17a30becd3f8a21bec70708f1d3b614876881。12-05 の約 10 時間で 212 件・返済 751,444 ドル。
+  証拠の取引 0x7cdc5f71b33b46f2f956dd527820994f02977556c9722963eae341ca6a786636、0x977e43b4aeec4718b98999afbce1f91a66a6a31d9086fee43eb8012dd72476e0、0x865cd4bd8dbdbe04d156e268a20b6f097413d8cee815cd6056ae7b4e7574c3a3（残り 724.56 USDt・565.32 USDC・667.81 USDC、ガス代 16.73・4.58・0.60 AVAX）。
+not_duplicate: >
+  Benqi を見る単位は bots/ と live/bots/ に無い（2026-12-23 に Comptroller 0x486af395 で grep して 0 件）。
+simulates: >
+  BenqiLiquidator.liquidate(qDebt, qColl, borrower, repay, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮のアドレスに
+  置いて eth_call する。Aave v3 の flashLoanSimple → liquidateBorrow → redeem → プール直（Uniswap v3 型・LFJ・v2 型）で換金 → 返す。
+unverified: >
+  サーバーの中継（paper/avalanche）での動作、30 秒ごとの見張りで相手より先に出せるか（12-05 の大口は約 1 秒で取られたものが多い見込み）、
+  実際に払うガス代（相手は 0.6〜16.7 AVAX）、次の値下がりでも同じ深さで売れるか。
+expectation:
+  expected: "ふだんは no_opportunity。値下がりの日にだけ機会が出る。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "markets が 15、debts_known と watching が増えていく、nearest が出る"
+    - "清算が出た日に replay_cum.usd が増え、race_log の open_before の 2 や 5 が true"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_range・rpc_denied が毎回"
+    - "清算が出た日の race_cum が lost_race ばかりで sim_positive_step が 0"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

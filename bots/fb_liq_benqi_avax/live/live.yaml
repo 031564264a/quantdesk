@@ -1,0 +1,11 @@
+# 2026-12-23 earner（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# 契約：BenqiLiquidator。清算と安全の作りは bots/fb_liq_tectonic_cro/live/Contract.sol の写しで、借りる所（Aave v3 の flashLoanSimple）・
+# LFJ の Liquidity Book（kind 4）・qiAVAX（AVAX そのもの）の 3 点だけ変えた。
+# 利益は返した通貨（USDC・USDt など）で残り、その取引の中で owner へ渡る。担保は全部売る。
+# 1 つ前のブロックの再現：10 件中 9 件で利益（42〜908 ドル、ガス代の前）。数字は notes/fb/2026-12-23-0035-fb_liq_benqi_avax.md。
+guarantor: atomic_revert
+entry: liquidate
+contract: BenqiLiquidator
+chains: [avalanche]
+# constructor(owner, aavePool, wnative, qiNative) の 2 番目以降。Aave v3 の Pool・WAVAX・qiAVAX
+args_avalanche: [0x794a61358d6845594f94dc1db02a252b5b4814ad, 0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7, 0x5c0401e81bc07ca70fad469b451682c0d747ef1c]
