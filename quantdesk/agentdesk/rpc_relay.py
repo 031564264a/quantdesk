@@ -112,11 +112,43 @@ CACHE_MAX_ITEM_BYTES = 64_000
 # 2) 本番が空きを待っている間は、本番も使う提供元を paper・research に渡さない（paper 専用の提供元は使える）
 LIVE_RPS_SHARE = 0.4
 LIVE_ACTIVE_SEC = 10.0
+# 12-22：本番に出た作り手の単位（live/ai_deployed.json）は runner で動き、中継の paper の列を使う。本番優先のせいで後回しになっていたので、
+# 中継の中だけの列「unit」に移す：本番の次に優先（4 割の取り分けを受けない・空きを待つ間は paper・research に渡さない・待ちは 0.05 秒刻み）
+UNIT_LANE = "unit"
 LIVE_WAIT_SPLIT = 4    # 12-22：live の空き待ちは 0.2 秒を 4 つに刻む（空いたらすぐ送る。待てる長さの合計は同じ）
 # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-after-share.md の 2）：live の呼び出しでは公開ノード（pub_）の時間切れを短く。
 # 前：pub_base_2 は calls 1,257 のうち timeout 446（35%）で、live の見張りが 8 秒待たされていた（liq_flash_l2 base watch_mc_ms p90 3,268 ms）。
 LIVE_PUB_TIMEOUT = float(os.environ.get("QD_RELAY_LIVE_PUB_TIMEOUT", "2.0"))
 SEND_TIMEOUT = 8.0
+
+
+def lane_ok(lane: str, p) -> bool:
+    """その列が使える提供元か。本番に出た作り手の単位（unit）は、本番用と paper 用の両方を使える。"""
+    return ("live" in p.lanes or "paper" in p.lanes) if lane == UNIT_LANE else lane in p.lanes
+
+
+DEPLOYED_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "live", "ai_deployed.json")
+_DEPLOYED = {"at": -1e18, "units": frozenset()}
+
+
+def deployed_units(now=None) -> frozenset:
+    """本番に出ている作り手の単位の名前（live/ai_live.py が書く台帳。60 秒に 1 回だけ読む。読めなければ前のまま）。"""
+    now = time.monotonic() if now is None else now
+    if now - _DEPLOYED["at"] >= 60:
+        _DEPLOYED["at"] = now
+        try:
+            with open(DEPLOYED_FILE, encoding="utf-8") as f:
+                _DEPLOYED["units"] = frozenset(k for k, v in json.load(f).items() if v)
+        except (OSError, ValueError, AttributeError):
+            pass
+    return _DEPLOYED["units"]
+
+
+def effective_lane(lane: str, caller: str, method: str) -> str:
+    """paper の列に来た、本番に出ている単位の読み取りだけを unit に移す（送信の命令は移さない）。"""
+    if lane == "paper" and not method.startswith("eth_send") and (caller == "runner_heads" or caller in deployed_units()):
+        return UNIT_LANE
+    return lane
 
 
 def send_timeout(lane: str, p) -> float:
@@ -212,6 +244,7 @@ class Router:
         self.sleep = sleep
         self.max_waits = max_waits
         self.live_seen = {}                  # チェーン -> 本番が最後に呼んだ時刻
+        self.unit_waiting = defaultdict(int)  # 同じく、本番に出た作り手の単位の待ち
         self.live_waiting = defaultdict(int)  # チェーン -> いま空きを待っている本番の呼び出しの数
         self.lock = threading.Lock()
         self.usage = defaultdict(int)       # (lane, provider) -> calls
@@ -253,12 +286,15 @@ class Router:
              span: int | None = None) -> Provider | None:
         now = self.clock()
         cands = []
-        live_on = lane != "live" and now - self.live_seen.get(chain, -1e18) <= LIVE_ACTIVE_SEC
+        top = lane in ("live", UNIT_LANE)
+        live_on = not top and now - self.live_seen.get(chain, -1e18) <= LIVE_ACTIVE_SEC
         for p in self.on_chain(chain):
-            if lane not in p.lanes or now < p.cooldown_until:
+            if not lane_ok(lane, p) or now < p.cooldown_until:
                 continue
             shared = live_on and "live" in p.lanes
-            if (shared and self.live_waiting[chain]) or not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else 0):
+            if lane == UNIT_LANE and self.live_waiting[chain] and "live" in p.lanes:
+                continue                      # 清算の本番 bot が待っていれば先に譲る
+            if (shared and (self.live_waiting[chain] or self.unit_waiting[chain])) or not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else 0):
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
@@ -269,7 +305,7 @@ class Router:
             if span is not None and p.log_range.get(chain) is not None and span > p.log_range[chain]:
                 continue
             rem = p.remaining_frac()
-            if lane != "live" and rem <= self.reserve:
+            if lane not in ("live", UNIT_LANE) and rem <= self.reserve:
                 continue                      # 残り枠の一部は live 専用
             if lane == "research" and rem < self.research_block:
                 continue                      # 枠が減ったら research から断る
@@ -286,12 +322,12 @@ class Router:
         """枠・クールダウンは問題なく、1秒あたりの上限だけで断られているか。"""
         now = self.clock()
         for p in self.on_chain(chain):
-            if lane not in p.lanes or now < p.cooldown_until:
+            if not lane_ok(lane, p) or now < p.cooldown_until:
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
             rem = p.remaining_frac()
-            if lane != "live" and rem <= self.reserve:
+            if lane not in ("live", UNIT_LANE) and rem <= self.reserve:
                 continue
             if lane == "research" and rem < self.research_block:
                 continue
@@ -350,7 +386,7 @@ class Router:
         fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。"""
         key, ttl = self._cache_key(chain, method, params)
         with self.lock:
-            if lane == "live":
+            if lane in ("live", UNIT_LANE):
                 self.live_seen[chain] = self.clock()
             hit = self.cache.get(key) if method not in NO_CACHE and not fresh else None
             if hit and (ttl is None or self.clock() - hit[0] <= ttl):
@@ -362,13 +398,13 @@ class Router:
         # そこが空いていなければ、ふつうの提供元に戻る（pending_fallback で数える）
         pend_skip = set()
         if "pending" in params:
-            pend = [q for q in self.on_chain(chain) if q.pending and lane in q.lanes]
+            pend = [q for q in self.on_chain(chain) if q.pending and lane_ok(lane, q)]
             if pend:
                 pend_skip = {q.name for q in self.on_chain(chain) if not q.pending}
                 tried |= pend_skip
         else:   # pending の窓口の枠は pending の呼び出しに残す
             tried |= {q.name for q in self.on_chain(chain) if q.pending}
-        waits, split = 0, LIVE_WAIT_SPLIT if lane == "live" else 1
+        waits, split = 0, LIVE_WAIT_SPLIT if lane in ("live", UNIT_LANE) else 1
         last_plan_err = None
         need, span = self._block_need(method, params)
         empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
@@ -409,16 +445,17 @@ class Router:
                 if waits % split == 1 or split == 1:      # 数え方は前と同じ「0.2 秒を 1 回」（前後を比べるため）
                     with self.lock:
                         self.rps_wait_by[f"{lane}:{chain}"] += 1
-                if lane == "live":
+                waiting = {"live": self.live_waiting, UNIT_LANE: self.unit_waiting}.get(lane)
+                if waiting is not None:
                     with self.lock:
                         self.live_seen[chain] = self.clock()
-                        self.live_waiting[chain] += 1
+                        waiting[chain] += 1
                 try:
                     self.sleep(0.2 / split)
                 finally:
-                    if lane == "live":
+                    if waiting is not None:
                         with self.lock:
-                            self.live_waiting[chain] -= 1
+                            waiting[chain] -= 1
                 continue
             with self.lock:
                 tried.add(p.name)
@@ -883,10 +920,10 @@ def serve(cfg: dict):
             router.callers[(caller, parts[0], parts[1])] += 1
             fresh = self.headers.get("X-QD-Fresh") == "1"
             t0 = time.monotonic()
-            lane = parts[0]
+            lane = effective_lane(parts[0], caller, str(body.get("method", "")))
             res = router.call(lane, parts[1], body["method"], body.get("params", []),
                               lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p)), fresh=fresh)
-            note_handler_ms(parts[0], (time.monotonic() - t0) * 1000)
+            note_handler_ms(lane, (time.monotonic() - t0) * 1000)
             if "_raw" in res and body.get("id", 1) == 1:
                 out = res["_raw"]
             else:
