@@ -86,7 +86,7 @@ def load_yaml_flat(p):
     out = {}
     for line in Path(p).read_text().splitlines():
         line = line.split("#", 1)[0].rstrip()
-        m = re.match(r"^(\w+):\s*(.*)$", line)
+        m = re.match(r"^([\w-]+):\s*(.*)$", line)      # 12-22：チェーン名に - が入る（args_kaia-mainnet）
         if m:
             v = m.group(2).strip()
             if v.startswith("["):
@@ -371,7 +371,7 @@ def wait_receipt(chain, h, tries=60):
 # ガス代の通貨（CoinGecko の名前）。表に無いチェーンは None を返し、費用を計算できないので送らない
 # （前は無いチェーンを全部 ETH とみなしていた。BTC がガス代のチェーンだと費用を 1/30 に見誤る）
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
-             "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network",
+             "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
              "berachain": "berachain-bera", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
              "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
@@ -540,7 +540,7 @@ def selector_of(abi_or_src, entry):
 # - 試しに動かせない・数えられない・知らないチェーンなら送らない（確かめられないときは送らない側に倒す）。
 NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 の traceTransfers が native の移動に使う番地
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
-LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid"}
+LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
     "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
                  "0xdac17f958d2ee523a2206206994597c13d831ec7": "usd", "0x6b175474e89094c44da98b954eedeac495271d0f": "usd"},
@@ -575,6 +575,8 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # 12-22：celo＝CELO（native そのもの）・WETH・USDC・USDT。symbol・decimals を forno.celo.org と publicnode の 2 つで確かめた
     "celo": {"0x471ece3750da237f93b8e339c536989b8978a438": "price", "0xd221812de1bd094f35587ee8e174b07b6167d9af": "price",
              "0xceba9300f2b948710d2653dd7b07f33a8b32118c": "usd", "0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e": "usd"},
+    # 12-22（稼ぎ手）：kaia-mainnet＝WKAIA（ラップした native。symbol は WKLAY・18 桁）・USDT（symbol は USD₮・6 桁）。symbol()・decimals() を公開 RPC で読んだ
+    "kaia-mainnet": {"0x19aac5f612f524b754ca7e7c41cbfa2e981a4432": "price", "0xd077a400968890eacc75cdc901f0356c943e4fdb": "usd"},
 }
 
 
