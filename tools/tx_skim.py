@@ -39,6 +39,40 @@ DB = ROOT / "data" / "tx_skim.db"
 STATE = ROOT / "data" / "tx_skim_state.json"
 EXPORT = ROOT / "data" / "tx_skim_export.json"
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+
+WRAPS = {"0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65": -1,      # Withdrawal(address,uint256)：ほどく
+         "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c": 1}       # Deposit(address,uint256)：包む
+
+
+def wrap_net(logs, wallet):
+    """財布がほどいた（−）・包んだ（＋）ラップ native の量 {トークン: 量}（12-22、P130）。Transfer が出ないので別に数える。
+    発行・焼却の Transfer も出すトークンは二重になるので数えない。"""
+    dup, out = set(), {}
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if len(tp) == 3 and tp[0] == T_TRANSFER and len(lg.get("data", "")) >= 66 and 0 in (int(tp[1], 16), int(tp[2], 16)):
+            s = 1 if int(tp[1], 16) == 0 else -1
+            dup.add((lg["address"].lower(), (tp[2] if s == 1 else tp[1])[-40:].lower(), s, int(lg["data"][:66], 16)))
+    for lg in logs:
+        tp = lg.get("topics") or []
+        s = WRAPS.get(tp[0]) if len(tp) == 2 else None
+        if not s or len(lg.get("data", "")) != 66 or "0x" + tp[1][-40:].lower() not in wallet:
+            continue
+        tok, amt = lg["address"].lower(), int(lg["data"], 16)
+        if (tok, tp[1][-40:].lower(), s, amt) not in dup:
+            out[tok] = out.get(tok, 0) + s * amt
+    return out
+
+
+def unwrapped_usd(wraps, pcache, lname, nat):
+    """ほどいた額（ドル、包んだ分を引く。0 未満にしない）。同じ名前のイベントはステーキングなども出すので、値段が native とほぼ同じトークンだけ数える。"""
+    usd = 0.0
+    for tok, amt in wraps.items():
+        p, dec, _ = pcache.get(f"{lname}:{tok}", (None, None, 0))
+        if p and dec is not None and nat and abs(p / nat - 1) < 0.03:
+            usd -= amt / 10 ** dec * p
+    return max(0.0, usd)
+
 ETH = "coingecko:ethereum"
 # 中継のチェーン名: (DeFiLlama の名前, ネイティブ通貨の価格キー)。無いチェーンは中継の一覧から足し、ETH 建てとみなさない（価格なし＝利益は数えない）
 CHAINS = {
@@ -247,16 +281,16 @@ def scan_chain(chain, cur, pcache, deadline, meta=None):
                     res["tokens"][tk] = res["tokens"].get(tk, 0) + 1
                 if flows and lname:
                     gas = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
-                    cand.append((h, f, to, sel, val, flows, gas, ts, day))
+                    cand.append((h, f, to, sel, val, flows, gas, ts, day, wrap_net(r.get("logs", []), {f, to})))
             res["cur"] = b
             if b == frm:
                 res["skipped"] = skipped      # 12-18 08:50：飛ばした数は、実際に先へ進めた回にだけ数える（失敗の回に同じ隙間を何度も数えていた）
         if cand and lname:
-            keys = {f"{lname}:{tk}" for x in cand for tk in x[5]} | {native}
+            keys = {f"{lname}:{tk}" for x in cand for tk in {**x[5], **x[9]}} | {native}
             with LOCK:
                 prices(list(keys), pcache)
             nat = (pcache.get(native) or (None,))[0] or 0
-            for h, f, to, sel, val, flows, gas, ts, day in cand:
+            for h, f, to, sel, val, flows, gas, ts, day, wraps in cand:
                 usd, priced = -val / 1e18 * nat, True
                 for tk, amt in flows.items():
                     p, dec, _ = pcache.get(f"{lname}:{tk}", (None, None, 0))
@@ -266,6 +300,12 @@ def scan_chain(chain, cur, pcache, deadline, meta=None):
                         continue
                     usd += amt / 10 ** dec * p
                 net = usd - gas / 1e18 * nat
+                # 12-22（P130）：ほどいた WETH は出金に数える（ETH で払った購入が丸ごと利益に見えていた）。包んだ分は、送った ETH と打ち消すときだけ効く
+                unwrap = unwrapped_usd(wraps, pcache, lname, nat)
+                if unwrap > 0:
+                    if net >= MIN_PROFIT_USD > net - unwrap:
+                        meta["native_unseen"] = meta.get("native_unseen", 0) + 1     # ETH で利益を抜いた可能性も残る。数だけ残す
+                    net -= unwrap
                 if nat and priced and MIN_PROFIT_USD <= net <= MAX_PROFIT_USD:
                     res["profits"].append((chain, h, ts, f, to, sel, round(net, 6), round(gas / 1e18 * nat, 6)))
                     a = res["actors"][(day, f)]

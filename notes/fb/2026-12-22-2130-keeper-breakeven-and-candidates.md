@@ -40,10 +40,14 @@
 - 直し：
   - tools/rpc_requests.py（requests/rpc と rpc_quick の答え）に `wrap_net` を足した。本当の残りは erc20_net ＋ wrap_net。
   - bots/u_earner_verify：ほどいた分を引くとプラスでなくなるものを `native_unseen` に分ける（ETH で払ったか、ETH で利益を抜いたかは受領書では分からない）。前の plausible だけ読み直す。
-- 直していない：流し見（tools/tx_skim.py）と u_scout_tx_earners も同じ数え方で、当たりの額が大きめに出る（notes/problems.md の P130）。
+  - 流し見（tools/tx_skim.py・bots/u_scout_tx_earners）：ほどいた額を引いた下限で数える。値段が native とほぼ同じトークンだけ（同じ名前のイベントを出すステーキング契約を数えない）。
+- 注意：利益を ETH で抜く本物の稼ぎ手も下限ではマイナスになる。u_scout_tx_earners の当たりは消さずに net_usd と net_low_usd の両方を残す。tx_skim は外した数（native_unseen）だけ残す。
+- 直した後の数え方で「輪で WETH が残った」候補 15 件（Ethereum）を見直すと、受領書が読めた 14 件のうち 8 件は残りが 0（0xa5ad1e60・0xcbc12c28・0x0caf8b61・0x3a9c8607・0xc63bf24b・0xa0ee4e19・0xe3cdb4fe・0xe6050017）、0xc5fc016a は WETH の分が 0（ほかのトークンは残る）。Base の 0xe6cd042e も 0。
+  残った 0x312badc7（+0.2699 WETH）は CCIP で届いた自分の PROS を売っただけ（OffRamp 2.0.0・BurnMintTokenPool 1.6.1）＝まねない。
 - 次の回に見る：
 
 | 指標 | 前（21:15 版） | 後 |
 |---|---|---|
 | u_earner_verify の plausible | 3,816 | 未測定 |
 | native_unseen | 無し | 未測定 |
+| tx_skim の earner_actors（7 日） | 32,678 | 未測定（減るはず） |

@@ -12,6 +12,7 @@ v = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(v)
 WETH, BOT, POOL, EOA = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", "0x" + "9f" * 20, "0x" + "52" * 20, "0x" + "77" * 20
 WD, DEP = list(rr.WRAPS)
+STAKE = "0x" + "5a" * 20
 
 
 def t(a):
@@ -61,3 +62,41 @@ def test_only_old_plausible_is_read_again(monkeypatch):
     done = {"a": {"claim": 1.0, "m": 5, "verdict": "plausible"}, "b": {"claim": 1.0, "m": 5, "verdict": "no_profit"},
             "c": {"claim": 1.0, "m": 6, "verdict": "plausible"}}
     assert sorted(x["note"] for x in v.read_notes(done)) == ["a", "d"]
+
+
+def _mod(path, name):
+    sp = importlib.util.spec_from_file_location(name, ROOT / path)
+    m = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(m)
+    return m
+
+
+def _tx():
+    return {"hash": "0x1", "from": EOA, "to": BOT, "input": "0x88c1e895", "value": "0x1"}
+
+
+def _receipt(logs):
+    return {"transactionHash": "0x1", "logs": logs, "gasUsed": hex(300000), "effectiveGasPrice": hex(50000000), "status": "0x1"}
+
+
+def test_scout_hit_keeps_both_numbers(monkeypatch):
+    m = _mod("bots/u_scout_tx_earners/unit.py", "scout_wrap_t")
+    monkeypatch.setattr(m, "prices", lambda keys, c: c.update({k: (1470.0, 18, 0) for k in keys if STAKE not in k}))
+    stake = [log([WD, t(BOT)], 9 * 10 ** 18, STAKE), LOGS[1]]          # 同じ名前のイベントを出すステーキング契約は数えない
+    for logs, low in ((LOGS, 0.03), ([LOGS[1]], None), (stake, None)):
+        ans = {"eth_getBlockByNumber": {"transactions": [_tx()]}, "eth_getBlockReceipts": [_receipt(logs)]}
+        monkeypatch.setattr(m, "_rpc_nonnull", lambda chain, method, params, *a: ans[method])
+        h = m.tx_profits("ethereum", 1, "ethereum", "coingecko:ethereum", {})[0]
+        assert h["net_usd"] > 100 and (h["net_low_usd"] < 0.1 if low else "net_low_usd" not in h)
+
+
+def test_skim_counts_the_lower_number(monkeypatch):
+    m = _mod("tools/tx_skim.py", "skim_wrap_t")
+    monkeypatch.setattr(m, "CHAINS", {"ethereum": ("ethereum", "coingecko:ethereum")})
+    monkeypatch.setattr(m, "rpc", lambda *a: hex(12))
+    monkeypatch.setattr(m, "prices", lambda keys, c: c.update({k: (1470.0, 18, 0) for k in keys}))
+    for logs, n, unseen in (([log([WD, t(BOT)], IN), LOGS[1]], 0, 1), ([LOGS[1]], 1, 0)):
+        monkeypatch.setattr(m, "read_block", lambda chain, b, meta: (86400, [("0x1", EOA, BOT, "0x88c1e895", 1, _receipt(logs))]))
+        meta = {}
+        r = m.scan_chain("ethereum", {"ethereum": 9}, {}, 1e12, meta)
+        assert r["err"] is None and len(r["profits"]) == n and meta.get("native_unseen", 0) == unseen

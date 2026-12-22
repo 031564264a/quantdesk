@@ -91,6 +91,40 @@ def record(new_hits, scans):
 
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 
+WRAPS = {"0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65": -1,      # Withdrawal(address,uint256)：ほどく
+         "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c": 1}       # Deposit(address,uint256)：包む
+
+
+def wrap_net(logs, wallet):
+    """財布がほどいた（−）・包んだ（＋）ラップ native の量 {トークン: 量}（12-22、P130）。Transfer が出ないので別に数える。
+    発行・焼却の Transfer も出すトークンは二重になるので数えない。"""
+    dup, out = set(), {}
+    for lg in logs:
+        tp = lg.get("topics") or []
+        if len(tp) == 3 and tp[0] == T_TRANSFER and len(lg.get("data", "")) >= 66 and 0 in (int(tp[1], 16), int(tp[2], 16)):
+            s = 1 if int(tp[1], 16) == 0 else -1
+            dup.add((lg["address"].lower(), (tp[2] if s == 1 else tp[1])[-40:].lower(), s, int(lg["data"][:66], 16)))
+    for lg in logs:
+        tp = lg.get("topics") or []
+        s = WRAPS.get(tp[0]) if len(tp) == 2 else None
+        if not s or len(lg.get("data", "")) != 66 or "0x" + tp[1][-40:].lower() not in wallet:
+            continue
+        tok, amt = lg["address"].lower(), int(lg["data"], 16)
+        if (tok, tp[1][-40:].lower(), s, amt) not in dup:
+            out[tok] = out.get(tok, 0) + s * amt
+    return out
+
+
+def unwrapped_usd(wraps, pcache, lname, nat):
+    """ほどいた額（ドル、包んだ分を引く。0 未満にしない）。同じ名前のイベントはステーキングなども出すので、値段が native とほぼ同じトークンだけ数える。"""
+    usd = 0.0
+    for tok, amt in wraps.items():
+        p, dec, _ = pcache.get(f"{lname}:{tok}", (None, None, 0))
+        if p and dec is not None and nat and abs(p / nat - 1) < 0.03:
+            usd -= amt / 10 ** dec * p
+    return max(0.0, usd)
+
+
 
 def rpc(chain, method, params, timeout=30):
     j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
@@ -162,6 +196,8 @@ def tx_profits(chain, block, lname, native_key, pcache):
         if not flows or not any(v > 0 for v in flows.values()) or not (any(v < 0 for v in flows.values()) or val > 0):
             continue
         flows["__eth_out__"] = -val
+        flows["__wraps__"] = wrap_net(r.get("logs", []), wallet)
+        tokens |= {f"{lname}:{tok}" for tok in flows["__wraps__"]}
         gas_wei = int(r.get("gasUsed", "0x0"), 16) * int(r.get("effectiveGasPrice", "0x0"), 16) + int(r.get("l1Fee") or "0x0", 16)
         flows_by_tx[r["transactionHash"]] = (t, flows, gas_wei)
     prices(list(tokens) + [native_key], pcache)
@@ -170,6 +206,7 @@ def tx_profits(chain, block, lname, native_key, pcache):
     for h, (t, flows, gas_wei) in flows_by_tx.items():
         usd, priced = 0.0, True
         eth_out = flows.pop("__eth_out__", 0)
+        unwrap = unwrapped_usd(flows.pop("__wraps__", {}), pcache, lname, nat)
         usd += eth_out / 1e18 * nat
         for tok, amt in flows.items():
             p, dec, _ = pcache.get(f"{lname}:{tok}", (None, None, 0))
@@ -181,7 +218,9 @@ def tx_profits(chain, block, lname, native_key, pcache):
         net = usd - gas_wei / 1e18 * nat
         if priced and MIN_PROFIT_USD <= net <= MAX_PROFIT_USD:
             out.append({"tx": h, "from": t["from"].lower(), "to": t["to"].lower(), "sel": (t.get("input") or "0x")[:10],
-                        "net_usd": round(net, 4), "gas_usd": round(gas_wei / 1e18 * nat, 4)})
+                        "net_usd": round(net, 4), "gas_usd": round(gas_wei / 1e18 * nat, 4),
+                        # 12-22（P130）：ほどいた WETH を出金に数えた下限。ETH で払ったか利益を抜いたかは受領書では分からないので、当たりは消さずに両方残す
+                        **({"net_low_usd": round(net - unwrap, 4)} if unwrap > 0 else {})})
     return out
 
 
@@ -280,7 +319,7 @@ def step(state):
     for h in hits:
         g = groups.setdefault((h["chain"], h["to"], h["sel"]), {"count": 0, "sum": 0.0, "senders": {}, "gas": 0.0, "txs": []})
         g["count"] += 1
-        g["sum"] += h["net_usd"]
+        g["sum"] += h.get("net_low_usd", h["net_usd"])      # 並べ替えと推定利益は下限で（P130）
         g["gas"] += h["gas_usd"]
         g["senders"][h["from"]] = g["senders"].get(h["from"], 0) + 1
         g["txs"].append(h["tx"])
