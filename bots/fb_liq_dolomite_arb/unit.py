@@ -51,8 +51,8 @@ MIN_DEBT_USD = 5.0
 HOT_RATIO, WARM_SEC, HOT_MAX = 1.5, 120, 150               # 担保 ÷ 借金（市場ごとの割引の後）がこれより低い口座をブロックごとに試す。残りは WARM_SEC おき
 GAS_FALLBACK, SIM_GAS = 2_500_000, 15_000_000
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
-FWD_CHUNK, BACK_CHUNK, MIN_CHUNK, BACK_PER_RUN = 10_000, 100_000, 500, 4
-BACK_MAX = 1_000_000
+FWD_CHUNK, BACK_CHUNK, MIN_CHUNK, BACK_PER_RUN = 10_000, 100_000, 500, 8
+BACK_MAX = 100_000                                         # 中継は 1 回 100,000 ブロックまで（12-23 サーバーの断り）
 FIRST_BLOCK = 28_000_000                                   # ここより前は読まない（Arbitrum の DolomiteMargin のデプロイより前）
 SESSION = requests.Session()
 POOL = ThreadPoolExecutor(max_workers=8)                    # 互いに待たなくてよい読み取りを同時に聞く
@@ -185,7 +185,7 @@ def acc(a):
 def values(accts, block="latest"):
     """口座ごとの (割引の後の担保ドル, 借金ドル)。読めなければ None。"""
     out = []
-    for ok, b in spread_calls([(MARGIN, S_VALUES + acc(a)) for a in accts], 60, block):
+    for ok, b in spread_calls([(MARGIN, S_VALUES + acc(a)) for a in accts], 25, block):        # 60 では中継の先で out of gas（12-23）
         w = words(b, 2) if ok else None
         out.append((w[0] / E36, w[1] / E36) if w else None)
     return out
@@ -194,7 +194,7 @@ def values(accts, block="latest"):
 def positions(accts, block="latest"):
     """口座ごとの [(市場, 通貨, 正か, 量)]。"""
     out = []
-    for ok, b in spread_calls([(MARGIN, S_BALS + acc(a)) for a in accts], 40, block):
+    for ok, b in spread_calls([(MARGIN, S_BALS + acc(a)) for a in accts], 20, block):
         if not ok or not b:
             out.append([])
             continue
@@ -219,7 +219,7 @@ def probe(items, block="latest"):
     """[(口座, 借金の市場, 担保の市場)] のうち、いま清算できるもの。代行に空の売り方を渡し、断り文句で決める。"""
     me = (MULTICALL3, 0)                                   # この読み取りの中の呼び手
     calls = [(PROXY, S_PROXY + encode([ACC, ACC, "uint256", "uint256", "uint256", "bytes"], [me, (a[0], int(a[1])), o, h, 0, b""])) for a, o, h in items]
-    return [it for it, (ok, b) in zip(items, spread_calls(calls, 25, block)) if ok or "insufficient output" in reason(b)]
+    return [it for it, (ok, b) in zip(items, spread_calls(calls, 12, block)) if ok or "insufficient output" in reason(b)]
 
 
 def eth_price(block="latest"):

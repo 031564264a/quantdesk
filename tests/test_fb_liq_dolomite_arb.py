@@ -89,7 +89,8 @@ def test_scan_halves_on_refusal_and_goes_back(monkeypatch):
     monkeypatch.setattr(u, "get_logs", lambda f, t, tp: [log])
     u.scan(st, res, 200)
     assert st["accts"] == {"0x" + "aa" * 20 + ":7": 0, "0x" + "bb" * 20 + ":" + str(2 ** 255): 0} and st["fwd"] == 201
-    assert st["back"] < u.FIRST_BLOCK + 10 ** 7 - 4 * u.BACK_CHUNK + 1 and res["errors"] == 0
+    assert st["back"] == u.FIRST_BLOCK + 10 ** 7 - u.BACK_PER_RUN * u.BACK_CHUNK and res["errors"] == 0
+    assert st["bchunk"] == 100_000                                              # 中継が許す幅を超えて広げない
     was = st["bchunk"]
 
     def refuse(*a):
