@@ -471,3 +471,46 @@ def test_rehearsal_has_its_own_time_and_says_when_it_runs_out(monkeypatch):
     st = {"markets": {MID: {"loan": u.USDC, "maturity": 90_000}, "0x" + "ab" * 32: {"loan": u.USDC, "maturity": 90_001}}}
     rows = u.rehearse(st, 4_000.0 - 500)                                    # 回の始めから 500 秒たっていても始める
     assert [r.get("took") for r in rows] == [15, 15, 15, None] and rows[-1]["why"] == {"out_of_time": 1}
+
+
+@need_evm
+def test_batched_search_equals_one_by_one(env, looker, monkeypatch):
+    """12-23：まとめて試した値は、1 つずつの値と同じ。探した答えも前からの探し方と同じか、より多く残る。"""
+    m, st = looker
+    arts = solc_json(ROOT / "bots" / "fb_liq_morpho_flr" / "contracts" / "test" / "Mocks.sol")["Multicall"]
+    h = _rpc(env.url, "eth_sendTransaction", [{"from": _rpc(env.url, "eth_accounts", [])[0], "data": "0x" + arts["bin"], "gas": hex(3_000_000)}])
+    rec = None
+    while not rec:
+        rec = _rpc(env.url, "eth_getTransactionReceipt", [h])
+    monkeypatch.setattr(u, "MULTICALL3", rec["contractAddress"])
+    debts = u.read_debts(st, MID)
+    route = [[env.pool, env.usdc]]
+    jobs = [(0, us, a, route) for rows in u.plans(debts, st["users"][MID], env.btc) for us, a in rows] + [(0, [BIG], 10 ** 9, [[env.short_pool, env.usdc]])]
+    got = u.sim_batch(MID, jobs)
+    assert len(got) >= 5 and any(isinstance(x, int) for x in got)
+    for (i, us, a, r), x in zip(jobs, got):
+        try:
+            one = sim(env, us, a, route=r)
+        except u.RpcError as e:
+            one = u.classify_revert(e)[1]
+        assert x == one, (us, a)
+    calls = []
+    real = u.call
+    monkeypatch.setattr(u, "call", lambda *a, **k: calls.append(1) or real(*a, **k))
+    fast, why = u.search(st, MID, m, debts, 1120, 1467.0, 10 ** 8)
+    n_fast = len(calls)
+    slow, _ = u.search_slow(st, MID, m, debts, 1120, 1467.0, 10 ** 8)
+    assert not any(k.startswith("batch_failed") for k in why)
+    assert fast["rank"] >= slow["rank"] and fast["borrow"] == slow["borrow"] and n_fast < len(calls) - n_fast
+
+
+def test_batches_stay_under_the_gas_cap_and_failures_fall_back(monkeypatch):
+    jobs = [(0, ["u"] * n, 1, []) for n in (1, 25, 25, 25, 25, 25, 1, 3)]
+    parts = u.batches(jobs)
+    assert [j for p in parts for j in p] == jobs and len(parts) > 1
+    assert all(sum(1.4 * (u.GAS_FIRST + u.GAS_NEXT * (len(j[1]) - 1)) for j in p) <= u.BATCH_GAS + 10 for p in parts)
+    monkeypatch.setattr(u, "sim_batch", lambda *a: 1 / 0)
+    monkeypatch.setattr(u, "search_slow", lambda *a: ({"rank": 1}, {}))
+    monkeypatch.setattr(u, "routes_of", lambda *a: [[]])
+    best, why = u.search({"users": {MID: {A(7): [A(1)]}}}, MID, {"colls": [A(1)]}, {A(7): 5 * 10 ** 9}, 0, 1.0, 1)
+    assert best == {"rank": 1} and any(k.startswith("batch_failed") for k in why)

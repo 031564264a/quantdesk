@@ -92,6 +92,7 @@ AMOUNTS = tuple(n * 10 ** 6 for n in (2_000, 5_000, 10_000, 20_000, 50_000, 100_
 SMALL = 5_000 * 10 ** 6   # これより小さい人だけをまとめた組も試す（大きい人を先に取られたあと）
 MAX_USERS = 25
 SIM_GAS = 25_000_000
+BATCH_GAS = 40_000_000    # 1 回の eth_call にまとめる試算のガスの合計（多くのノードの上限 5,000 万より下）
 GAS_FIRST, GAS_NEXT = 700_000, 300_000      # 順位づけだけに使う見積もり（1 人の実測は 53〜75 万）。選んだものは eth_estimateGas で測る
 FLOOR_X = 1.5             # 利益がガス代の何倍なら依頼を出すか（minProfit の下限も同じ）
 RESEND_SEC = 60           # 同じ組の依頼を出し直すまで。さらに、借金が減ったか純益が 1.2 倍になったときだけ
@@ -237,11 +238,11 @@ def fail(res, kind, detail=None):
         res["error_detail"] = (res.get("error_detail", []) + [detail[:160]])[-6:]
 
 
-def dry_override():
+def dry_override(owner=None):
     """未デプロイの契約を仮のアドレスに置く state override（owner・morpho・midnight は slot 0〜2）。"""
     word = lambda a: "0x" + a[2:].lower().rjust(64, "0")  # noqa: E731
     slot = lambda i: "0x" + i.to_bytes(32, "big").hex()  # noqa: E731
-    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(DRY_OWNER), slot(1): word(MORPHO), slot(2): word(MIDNIGHT)}}}
+    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(owner or DRY_OWNER), slot(1): word(MORPHO), slot(2): word(MIDNIGHT)}}}
 
 
 def min_profit_floor(profit, p_usd, cost_usd):
@@ -427,7 +428,63 @@ def plans(debts, users, coll):
     return out
 
 
+def sim_batch(mid, jobs, at=None):
+    """[(index, 借り手, 額, 道)] を 1 回の eth_call でまとめて試す。最低利益をわざと届かない値にすると、契約は NotEnoughProfit(利益, 最低) で取り消して
+    状態が元に戻るので、互いに影響しない（Multicall3 を仮の owner にする）。→ [利益 か 理由の名前]"""
+    calls = [(DRY_ADDR, liq_data(mid, i, us, borrow, route, 2 ** 255)) for i, us, borrow, route in jobs]
+    raw = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls]), override=dry_override(MULTICALL3), gas=BATCH_GAS + 2_000_000, at=at)
+    out = []
+    for ok, b in decode(["(bool,bytes)[]"], raw)[0]:
+        key = "0x" + bytes(b[:4]).hex()
+        name = REVERT_KIND.get(key, ("", key if b else "revert_no_data"))[1]
+        out.append(word_int(b[4:]) if not ok and name == "NotEnoughProfit" and len(b) >= 68 else "ok?" if ok else name)
+    if len(out) != len(jobs):
+        raise ValueError("batch_size")
+    return out
+
+
+def batches(jobs):
+    out, used = [], BATCH_GAS + 1
+    for j in jobs:
+        g = int(1.4 * (GAS_FIRST + GAS_NEXT * (len(j[1]) - 1)))
+        if used + g > BATCH_GAS:
+            out.append([])
+            used = 0
+        out[-1].append(j)
+        used += g
+    return out
+
+
 def search(state, mid, m, debts, now, eth_usd, gas_price, at=None):
+    """全部の道と額を、まとめて試す（12-23：1 つずつだと 1 市場に 10 秒以上かかり、期限の直後に間に合わない）。
+    まとめて試せないときは search_slow（前からの 1 つずつ）に落とす。→ (いちばん残る案 or None, 失敗の名前の数)"""
+    users, jobs, whys = state["users"].get(mid, {}), [], {}
+    for index, coll in enumerate(m["colls"]):
+        rowsets = plans(debts, users, coll)
+        routes = routes_of(state, coll, now) if rowsets else []
+        if rowsets and not routes:
+            whys["no_route"] = whys.get("no_route", 0) + 1
+        jobs += [(index, us, borrow, route) for rows in rowsets for route in routes for us, borrow in rows]
+    if not jobs:
+        return None, whys
+    try:
+        got = [x for part in batches(jobs) for x in sim_batch(mid, part, at)]
+    except Exception as e:  # noqa: BLE001
+        best, whys = search_slow(state, mid, m, debts, now, eth_usd, gas_price, at)
+        whys["batch_failed:" + str(e)[:60]] = 1
+        return best, whys
+    best = None
+    for (index, us, borrow, route), p in zip(jobs, got):
+        if isinstance(p, str):
+            whys[p] = whys.get(p, 0) + 1
+            continue
+        net = p / 1e6 - (GAS_FIRST + GAS_NEXT * (len(us) - 1)) * gas_price / 1e18 * eth_usd
+        if best is None or net > best["rank"]:
+            best = {"rank": net, "profit": p, "route": route, "users": us, "borrow": borrow, "index": index, "mid": mid}
+    return best, whys
+
+
+def search_slow(state, mid, m, debts, now, eth_usd, gas_price, at=None):
     """道ごとに、返す額を小さい方から増やし、利益が減り始めたら止める。→ (いちばん残る案 or None, 失敗の名前の数)"""
     users, best, whys = state["users"].get(mid, {}), None, {}
 
