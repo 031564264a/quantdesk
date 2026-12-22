@@ -1,4 +1,4 @@
-# STATUS（12-23 07:01 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 07:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -26,16 +26,16 @@
 - aave_ethereum：点数 1.454・24h 5 件・純益 8.31 ドル・清算者 4・遅い割合 0.6
 
 ## 機会カード（cards.json）
-- blocked 3, covered 7, needs_template 22, ready 7
+- blocked 4, covered 7, needs_template 22, ready 6
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-23 06:59 openrouter:google error liq_aave_fork:aave_auto_sonic_0xedc3cf
 - card 12-23 07:00 openrouter:google claimed liq_aave_fork:aave_auto_fantom_0x9fad24
 - card 12-23 07:00 openrouter:google error liq_aave_fork:aave_auto_fantom_0x9fad24
+- card 12-23 07:03 auto rejected liq_aave_fork:aave_auto_optimism_0x8fd4a
 - codex 12-23 05:39  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 06:10  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P157 fb_liq_benqi_avax の機会 25 回が全部取り消し。残った記録 2 件は同じ借り手 0x4f40a768（返せる額 最大 8（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 54 / notes の全ページ 10823
+- 渡したページ 54 / notes の全ページ 10825
