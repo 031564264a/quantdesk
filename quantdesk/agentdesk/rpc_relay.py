@@ -48,6 +48,11 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
                                r"header not found|payload too large|state_window", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
+# 12-22 meta（P129）：混雑の断りを 429・-32005 以外の番号で返す公開ノード（zan の「cu limit exceeded; Request too fast per second」）。
+# 呼び出し元へそのまま返り、本番 liq_flash_l2 の Ethereum がブロックの 11〜28% でエラーになっていた。混雑として別の提供元へ回す。
+# 契約の取り消し（revert）の文面に似た語があっても回さない。
+RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many requests|rate limit(?:ed| exceeded| reached)", re.I)
+
 METHOD_BLOCK_SEC = 3600
 # 12-22（オーナー「RPC が頻繁に詰まっているので定期的に対策するように」）：詰まりへの自動の対策。
 # 前：429 のたびに 60 秒外し、戻ると同じ速さで送ってまた 429（bsc の公開ノード 9 本が 57 分で 52〜57 回ずつ＝毎分）。
@@ -427,7 +432,7 @@ class Router:
                     p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC
                 last_plan_err = res
                 continue
-            if err and err.get("code") in (429, -32005):
+            if err and is_rate_error(err):
                 self.report_error(p, "rate_limited", err, method)
                 continue
             lim = range_limit_err(err) if err and method == "eth_getLogs" and span else None
@@ -557,6 +562,14 @@ def note_last_err(p, kind: str, err, method, at: float):
         p.last_err[kind] = {"code": err.get("code"), "message": msg, "method": method, "at": round(at, 1)}
     except Exception:
         pass
+
+
+def is_rate_error(err: dict) -> bool:
+    """混雑（毎秒の上限など）の断りか。番号が 429・-32005 でなくても文面で見分ける。契約の取り消しは False。"""
+    if err.get("code") in (429, -32005):
+        return True
+    msg = str(err.get("message", ""))
+    return err.get("code") != 3 and "revert" not in msg.lower() and bool(RATE_ERR.search(msg))
 
 
 def is_plan_error(err: dict) -> bool:
