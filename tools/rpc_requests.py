@@ -363,13 +363,26 @@ def load_requests(root):
     return reqs
 
 
+LIGHT_CALLS = 200     # ログを読まない、これ以下の呼び出しの依頼は「軽い」（16 本並べて 数秒）
+
+
+def _light(r):
+    """数秒で終わる依頼か（eth_getLogs を含まず、呼び出しが少ない）。"""
+    calls = r.get("calls") or []
+    return isinstance(calls, list) and all(isinstance(c, dict) and c.get("method") != "eth_getLogs" for c in calls) \
+        and len(calls) + 2 * len(r.get("txs") or []) <= LIGHT_CALLS
+
+
 def in_turn(reqs, done, tried):
     """答える順番：新しい依頼（小さい順）と、続きのある依頼（最後に読んだのが古い順）を 1 件ずつ交互に。
-    12-23 meta（P145）：続きから読むと大きな依頼は何回もかかる。小さい順だけだと、毎回同じ依頼が時間を使い切り、後ろが始まらない。"""
+    12-23 meta（P145）：続きから読むと大きな依頼は何回もかかる。小さい順だけだと、毎回同じ依頼が時間を使い切り、後ろが始まらない。
+    12-23 paper-judge（P158）：まだ読んでいない軽い依頼は、その前に全部答える。交互だけだと、1 件で最大 300 秒かかるログの依頼 2〜3 件で 1 回が終わり、
+    数秒で済む依頼まで待たされた（待ち 224 件のうち軽いもの 78 件・合わせて 2,495 呼び出し。1 回に答えたのは 1〜3 件）。"""
     reqs = [r for r in reqs if str(r.get("id", "")) not in done]
     fresh = [r for r in reqs if str(r.get("id", "")) not in tried]
     more = sorted((r for r in reqs if str(r.get("id", "")) in tried), key=lambda r: tried[str(r.get("id", ""))])
-    out = []
+    out = [r for r in fresh if _light(r)]
+    fresh = [r for r in fresh if not _light(r)]
     while fresh or more:
         out += fresh[:1] + more[:1]
         fresh, more = fresh[1:], more[1:]

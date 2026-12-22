@@ -69,6 +69,7 @@ def test_heavy_eth_call_and_revert_are_returned_as_is():
     {"code": -32062, "message": "Block range is too large"},                   # P153（celo）
     {"code": -32602, "message": "only the latest 250 blocks are served: fromBlock must be >= 140896624"},      # P153（bsc）
     {"code": -32602, "message": "block range too large; try a block range of at most 1 blocks"},               # P153（cro）
+    {"code": -32602, "message": "eth_getLogs spans at most 10 blocks a call"},                                   # P159（pls）
     {"code": 26, "message": "Unknown block"},
     {"code": -32602, "message": "block range extends beyond current head block: requested 73863976, head 73863975"},
     {"code": -32000, "message": "block 113479254 is beyond the latest block 113479253 of this node, retry later"},

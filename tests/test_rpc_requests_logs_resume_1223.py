@@ -85,6 +85,15 @@ def test_no_progress_still_finishes(tmp_path, rr, monkeypatch):
 
 
 def test_new_and_unfinished_requests_take_turns(rr):
-    reqs = [{"id": x} for x in ("n1", "n2", "n3", "old", "older", "fin")]
+    logs = [{"method": "eth_getLogs", "params": [{}]}]
+    reqs = [{"id": x, "calls": logs} for x in ("n1", "n2", "n3", "old", "older", "fin")]
     got = [r["id"] for r in rr.in_turn(reqs, {"fin": "t"}, {"old": 20, "older": 10})]
     assert got == ["n1", "older", "n2", "old", "n3"]
+
+
+def test_light_requests_go_before_log_reads(rr):         # P158
+    logs, call = [{"method": "eth_getLogs", "params": [{}]}], [{"method": "eth_call", "params": []}]
+    reqs = [{"id": "log", "calls": logs}, {"id": "a", "calls": call * 30}, {"id": "b", "txs": ["0x1"] * 100}, {"id": "big", "txs": ["0x1"] * 101},
+            {"id": "mixed", "calls": call + logs}, {"id": "old", "calls": logs}, {"id": "retry", "calls": call}]
+    got = [r["id"] for r in rr.in_turn(reqs, {}, {"old": 10, "retry": 20})]
+    assert got == ["a", "b", "log", "old", "big", "retry", "mixed"]      # 一度読んで残った軽い依頼は、続きの列で順番を待つ

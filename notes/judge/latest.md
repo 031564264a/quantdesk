@@ -1,65 +1,58 @@
-# 判定 2026-12-23 07:00 JST（Opus・paper 判定役、PC）
+# 判定 2026-12-23 08:00 JST（Opus・paper 判定役、PC）
 
-前回は 12-23 06:00。数字は wiki 06:41〜06:51 版（前の値は 05:33 版）。research: 1 の単位は判定しない。
+前回は 12-23 07:00。数字は wiki 07:44 版（前の値は 06:51 版。2 つだけ 07:29 版と書いた）。research: 1 の単位は判定しない。
 
-**promote 2・交代 1・demote 0・fix 2（送らなかった理由の記録・Benqi）・ほかは wait。** 本番の点検は ok（problems 0、06:52）。
+**promote 0・demote 0・fix 3（LiquidLoans のログの断り・frxUSD v4 の契約の印・Benqi）・ほかは wait。** 本番の点検は ok（problems 0、07:30）。受領書のある送信は前回から 0 件。
 
-## promote（どちらも契約を最後まで読み、sha256 付きで審査済みに載せた。サーバーの paper のプラスは 0 回。根拠は 12-19 22:50・12-22 19:50 のオーナー指示）
-### fb_auction_hai_op（Optimism、HAI の清算の担保の競売。元手なしの 1 取引）
-- 26 回・errors 0・開いている競売 0。値下がりの日だけ開く。
-- 見込みは分からない：作った役の測定で、黒字の窓は 2〜15 秒。送る係は 3〜10 秒かかる。失敗の損はガス代 約 0.001 ドル。
-- 契約の弱いところは live/requests/2026-12-23-hai-auction-op.md。
+## 新しい契約を 3 つ、最後まで読んだ（どれも審査済みには載せていない）
+| 単位 | 契約（sha256 の頭） | 読んだ結果 | 載せない理由 |
+|---|---|---|---|
+| fb_liq_moola_celo（Celo） | 5ff839e3 | 条件 (a) を全部満たす。owner だけ・呼び戻しは決めた貸し手といま呼んでいるプールだけ・実行中の印あり・不足は取り消し・残りは owner へ・delegatecall なし。relay() の番地は依頼の中身で決まるが、送る前に表と比べる | 下に書いた許可の確認待ち |
+| fb_keeper_liquidloans_pls（PulseChain） | 22b7fedc | 条件 (a) を満たす。owner だけ・呼び戻しなし・清算先と売り場は constructor で固定・minOut 未満は取り消し・全部 WPLS で owner へ | constructor の番地と WPLS の symbol・decimals が未確認（RPC の依頼 judge-20261223-0800-cash-pls の答え待ち）。CASH・NATIVE_CG に pls が無い |
+| fb_peg_frxusd_v4_eth（Ethereum） | dca15f6d | unlockCallback と uniswapV3SwapCallback は呼び元を確かめるが、実行中の印が無い。どちらも呼んだ相手だけを呼び返す相手なので、穴は見つけていない | 条件 (a) を満たさない（07:00 の fb_keeper_liquity2_eth と同じ扱い） |
 
-### fb_keeper_enosys_flr（Flare、割れた Trove の清算の報酬）
-- 6 回・errors 0・割れた Trove 0。いちばん近いのは FXRP の 121.7%（110% で割れる）。
-- **Flare の残高が 0 なので、オーナーが FLR を入れるまでデプロイされない。** 記録は live/requests/2026-12-23-enosys-flr.md。
-
-## 交代：fb_liq_hyperlend_hyperevm → fb_liq_hyperlend_alg_hyperevm
-- 後の単位は本番の速い回で動いている（fast 1、933 回、errors 8）。この印は契約がある単位だけに付くので、デプロイ済みとみる（番地は未確認）。
-- 前の単位を止め、同じコミットで ONLY_BETTER を False にした。片方だけ戻すとテストが落ちるようにした。
+### fb_liq_moola_celo：オーナーに確かめてほしいこと
+- 載せると live/feed_burst.py が、**清算できると確かめる前に** 1 回の更新で 3 本送る。CLAUDE.md の「直前の eth_call が成功」の守りから外れる形で、CLAUDE.md にこの例外は書かれていない。
+- 許可（12-23「きょかします」）はコミット 0c3197697 とノートの記録でだけ読めた。この役は自分では確かめられないので、載せるのを止めた。
+- 損の上限はコードにある：1 日 3 ドル・1 回 2 ドル・停止スイッチ。owner の CELO は 0（07:14、作った役の値）なので、待つ間に逃す機会は無い。
+- Celo のこの市場は 24 時間で 4 件・純益 855 ドルだが、遅い割合は 0（全部すぐ取られた）。勝てるかは分からない。
 
 ## fix
-### 1. 送る係：送らなかった理由が消える（P156）
-- 測定：fb_redeem_base_6b29 の positive_verified が初めて 0 → 2（0.083・0.043 ドル）。相手より 8・12 ブロック先に見ていた（won 2）。それでも送信は 0 件で、理由は残っていない。
-- 推定（未確認）：Base のブロックは今 約 0.2 秒なので、先行は 約 1.6・2.4 秒しかない。直近の本番の送信は調べるだけで 3.35 秒かかっている。
-- 直し：依頼が出た回の理由を新しい 40 件だけ ai_live_exec.json の last_skips に残す。送る条件は変えていない。
+1. **fb_keeper_liquidloans_pls（P159）**：errors 43 / 76。うち 39 は 46 回目（07:29 版）までの、状態の上書きの断り（07:20 に作った役が中継を直した）。その後の 30 回で 4 件増え、残っている記録は「eth_getLogs spans at most 10 blocks a call」。中継でこの断りを別の提供元へ回す。後の値は次の回。
+2. **fb_peg_frxusd_v4_eth**：作り手へ。呼び戻し 2 つに実行中の印（take の間だけ立つ）を足す。機会 34・プラス 0（83 回）。いちばん近いのは 07:29 版の −0.49 ドル（ガス代 1.31 ドル）。paper のプラスが 1 回出れば、審査なしでも関門を通る（残高が足りればデプロイされる）。
+3. **fb_liq_benqi_avax（P157）**：機会 25 → 29、増えた 4 回も同じ借り手で同じ取り消し。errors は 238 / 715 → 258 / 819（増えた 104 回の 19%、前は 22%）。通貨の確認は前の回の依頼がまだ答え待ち。
 
-### 2. fb_liq_benqi_avax：取り消しの理由が分かった（P157）
-- 前回足した記録（misses）で 2 件とも同じ借り手。返せる額は最大 8,500 ドル、不足は 約 7 ドル。
-- 取り消しは Aave v3 の ReserveInactive。借入の通貨を Aave が貸していない。単位・契約の計算間違いではない。
-- 通貨の名前と買えるプールは未確認（RPC の依頼 judge-20261223-0700-benqi-busd-debt の答え待ち）。
-- errors は 203 / 559 → 238 / 715。増えた 156 回の 22%（前は 26%）。さかのぼりは 約 14 万ブロック進み、残り 約 643 万。
-
-## 契約を読んで、載せなかった：fb_keeper_liquity2_eth（Ethereum）
-- 呼び戻しが、呼び元は確かめるが実行中の印を持たない（判定の条件 (a) を満たさない）。プールは swap を呼んだ相手だけを呼び返すので、穴は見つけていない。
-- Ethereum の残高は 0.000636 ETH（06:33）しか無く、いま送っている frxUSD の単位にも足りないことがある。印を足した版が出たら読み直す。
+## 答え待ちの列が詰まっていた（P158）
+- 測定：調査の依頼の待ちが 78 件（05:43）→ 224 件（07:40）。1 回に 1〜3 件しか答えていない。224 件のうち 78 件は合わせて 2,495 呼び出しの軽い依頼だった。
+- 直し：ログを読まない軽い依頼を先に全部答える。後の値は次の回の index.json で見る。ログの依頼 131 件の遅さは変わらない。
 
 ## 前回の直しの確認
-- P153（中継の 4 つの断り）：効いた。moola_celo の errors は 58 回で 43 のまま。閉じる。
-- aave2_poly_3f4a：機会 17 → 21。06:41 → 06:51 版は 21 のまま（185 回）。
+- P156（last_skips）：効いた。送らなかった理由が 2 件残った。どちらも fb_peg_frxusd_eth：06:56 はガス代が受け取りを超えた（0.6715 対 0.6603 ドル）、07:11 は残高不足（要る 0.000851、ある 0.000636 ETH）。fb_redeem_base_6b29 は新しいプラスが無く、理由はまだ分からない。
+- fb_auction_hai_op：46 → 774 回（07:29 版）。速い回に移ったので、デプロイ済みとみる（番地は未確認）。開いた競売 0、errors 0。
 
-| 次に比べる値 | 05:33 版 | 06:51 版 |
+| 次に比べる値 | 06:51 版 | 07:44 版 |
 |---|---|---|
-| fb_peg_frxusd_eth の positive_verified / sendable | 7 / 2 | 13 / 4 |
-| fb_redeem_base_6b29 の positive_verified | 0 | 2 |
-| fb_redeem_lai_bsc の errors | 31 | 36 |
-| fb_liq_benqi_avax の errors / 回 | 203 / 559 | 238 / 715 |
-| fb_liq_aave2_poly_3f4a の opportunities | 17 | 21 |
+| fb_peg_frxusd_eth の positive_verified | 13 | 16 |
+| fb_peg_frxusd_v4_eth の機会 / プラス / 回 | なし | 34 / 0 / 83 |
+| fb_keeper_liquidloans_pls の errors / 回 | なし | 43 / 76 |
+| fb_redeem_base_6b29 の positive_verified | 2 | 2 |
+| fb_liq_benqi_avax の errors / 回 | 238 / 715 | 258 / 819 |
+| fb_liq_morpho_eth の opportunities（プラスは 0 のまま） | 690 | 809 |
+| 調査の依頼の待ち（件） | 227 | 224 |
 
 ## 本番の送信
-- 受領書のある送信は前回から 0 件（最後は 04:26 JST の fb_liq_moonwell_split_base）。
-- fb_peg_frxusd_eth：非公開の口に 2 本出した。1 本はブロックに入らず消えた（損 0）、1 本は 06:52 時点で待ち。06:33 に残高不足で 1 回見送り（要る 0.000790、ある 0.000636 ETH）。
+- fb_peg_frxusd_eth の非公開の口：通算 3 本出して、入った数 0・消えた数 3・取り消し 0（07:11）。損は 0。
+- 07:20 ごろ、多くの単位に中継へつながらない errors が 1〜6 件ずつ出た（中継のコードが 07:16・07:20 に変わったので、再起動とみる。未確認）。
 
 ## deposit_needed（入金はオーナーだけ）
-fb_liq_aave3_linea・morpho_bera・morpho_flr・morpho_kaia：残高 0 ドル（enosys_flr も Flare）。fb_liq_aave2v3_avax・benqi_avax：0.13 ドル。Ethereum：約 1 ドル。
+残高 0 ドル：fb_liq_aave3_linea・morpho_bera・morpho_flr・morpho_kaia・moola_celo、fb_keeper_enosys_flr。0.14 ドル：fb_liq_aave2v3_avax・benqi_avax。Ethereum は 0.000636 ETH（約 1 ドル）で、frxUSD の黒字の依頼を 06:33 と 07:11 に見送った。
 
 ## wait（待っている出来事）
-- 清算の単位（fb_liq_*）：HF<1 で小口でない借り手。fb_liq_morpho_eth（回数を理由に止めない）・aave2_eth・euler_base_c64f・moonwell_op・tectonic_cro・sumer_base を含む。
+- 清算の単位（fb_liq_*）：HF<1 で小口でない借り手。fb_liq_morpho_eth は回数を理由に止めない。増えた機会は、担保を売れないものがほとんど（sim_revert_swap が 726）。
 - fb_liq_midnight_eth：12-24 の回で決める（期限 12-26 00:00 JST）。
-- fb_keeper_rain_poly：今日 09:00 JST。予行は sim_ok（10.00 ドル相当、06:32）。fb_keeper_vlcvx_kick_eth：12-24 09:00 JST。fb_keeper_curve_fees_eth：月曜の回収。
-- fb_keeper_ripcord・fb_keeper_usdn_eth（live/ は無い）・fb_keeper_liquity2_eth：値下がり。fb_redeem_lai_bsc・zkusd_linea：安い売り物。fb_keeper_sovryn_rsk：protocol の再開。
-- fb_liq_moola_celo：positive_verified 1 は仮の試算（P147）のまま。
-- fb_morpho_hold_arb・base（8・9 のまま）：担保を持ち続ける手口なので出さない。ds_bridged_lag_measure・cx_*（runs 300 未満）：変化なし。fb_probe_flr_pending：測るだけ。
+- fb_keeper_rain_poly：今日 09:00 JST。fb_keeper_vlcvx_kick_eth：12-24 09:00 JST。fb_keeper_curve_fees_eth：月曜の回収。
+- fb_keeper_ripcord（いちばん近いのは GOLD3x、あと 1.6% の値下がり）・usdn_eth・liquity2_eth・enosys_flr・fb_auction_hai_op：値下がり。fb_auction_folio_base：次の競売。fb_redeem_lai_bsc・zkusd_linea：安い売り物。fb_keeper_sovryn_rsk：protocol の再開。
+- fb_morpho_hold_arb・base（8・9 のまま）：担保を持ち続ける手口なので出さない。ds_bridged_lag_measure・cx_*・fb_probe_flr_pending：変化なし。
 
 ## 1A に一番近い候補と足りないもの
-fb_redeem_base_6b29：契約もデプロイ済みで、先に見えてもいる。足りないのは送るまでの速さ（推定。次に依頼が出れば last_skips で分かる）。
+fb_peg_frxusd_eth（デプロイ済み、プラス 16 回）：足りないのは Ethereum の残高と、ブロックに入ること（3 本出して 0）。

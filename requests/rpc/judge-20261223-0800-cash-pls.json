@@ -1,0 +1,79 @@
+{
+ "id": "judge-20261223-0800-cash-pls",
+ "by": "paper-judge",
+ "why": "fb_keeper_liquidloans_pls の審査：WPLS の symbol・decimals（CASH に足すため）、売り場の token0・token1、VaultManager と売り場のコード、owner の PLS",
+ "chain": "pls",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa1077a294dde1b09bb078844df40758a5d0f9a27",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xa1077a294dde1b09bb078844df40758a5d0f9a27",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x27557d148293d1c8e8f8c5deeab93545b1eb8410",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x27557d148293d1c8e8f8c5deeab93545b1eb8410",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0deed1486bc52aa0d3e6f8849cec5add6598a162",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xd79bfb86fa06e8782b401bc0197d92563602d2ab",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x27557d148293d1c8e8f8c5deeab93545b1eb8410",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+    "latest"
+   ]
+  }
+ ]
+}

@@ -70,8 +70,9 @@ SLOW_LOGS_ERR = re.compile(r"execution aborted \(timeout", re.I)
 #  12-23 05:00（P151）：「Unknown state. First available state is 1」（code 27。avalanche・zksync）も同じ
 #  12-23 06:00（P153）：「block is out of range」「Block range is too large」（celo）、「only the latest 250 blocks are served」（bsc）、
 #   「block range too large; try a block range of at most 1 blocks」（cro。10 未満の上限は分けて読まない）も同じ
+#  12-23 08:00（P159）：「eth_getLogs spans at most 10 blocks a call」（pls）も同じ（10 ブロックずつでは 900 ブロックを 40 回に収められない）
 LOGS_MISSING_ERR = re.compile(r"^\s*block is out of range\s*$|^\s*block range is too large\s*$|only the latest \d+ blocks are served|"
-                              r"block range too large; try a block range of at most \d blocks|^\s*unknown state\b|^\s*not found\s*$|^\s*unknown block\s*$|beyond (?:the )?(?:current head|latest) block|block not found for eth_getlogs|"
+                              r"block range too large; try a block range of at most \d blocks|eth_getlogs spans at most \d{1,2} blocks a call|^\s*unknown state\b|^\s*not found\s*$|^\s*unknown block\s*$|beyond (?:the )?(?:current head|latest) block|block not found for eth_getlogs|"
                               r"^\s*query exceeds block range limit\s*$", re.I)
 REQUEST_SHAPE_CODES = {-32701, 413}
 # 12-22 meta（P129）：混雑の断りを 429・-32005 以外の番号で返す公開ノード（zan の「cu limit exceeded; Request too fast per second」）。
