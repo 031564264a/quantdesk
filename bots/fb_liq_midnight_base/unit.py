@@ -69,6 +69,7 @@ PARTS = tuple(n * 10 ** 6 for n in (5_000, 10_000, 20_000, 50_000, 100_000, 200_
 MAX_USERS = 30
 MAX_POOLS = 3
 SIM_GAS = 25_000_000
+BATCH_GAS = 40_000_000    # 1 回の eth_call にまとめる試算のガスの合計（11-27 の再現は 2 人 58 万・18 人 209 万）
 GAS_FALLBACK = 600_000
 RESEND_SEC = 20           # 同じ組の依頼を出し直すまで
 L1_FEE_USD = 0.001
@@ -209,11 +210,11 @@ def fail(res, kind, detail=None):
         res["error_detail"] = (res.get("error_detail", []) + [detail[:160]])[-6:]
 
 
-def dry_override():
+def dry_override(owner=None):
     """未デプロイの契約を仮のアドレスに置く state override（owner・morpho・midnight は slot 0〜2）。"""
     word = lambda a: "0x" + a[2:].lower().rjust(64, "0")  # noqa: E731
     slot = lambda i: "0x" + i.to_bytes(32, "big").hex()  # noqa: E731
-    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(DRY_OWNER), slot(1): word(MORPHO), slot(2): word(MIDNIGHT)}}}
+    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(owner or DRY_OWNER), slot(1): word(MORPHO), slot(2): word(MIDNIGHT)}}}
 
 
 def min_profit_floor(profit, p_usd, cost_usd):
@@ -326,7 +327,53 @@ def prefix(debts, order, amount):
     return order[:n]
 
 
+def sim_batch(mid, index, jobs):
+    """[(売り場, 借り手, 額)] を 1 回の eth_call でまとめて試す。最低利益をわざと届かない値にすると、契約は NotEnoughProfit(利益, 最低) で取り消して
+    状態が元に戻るので、互いに影響しない（Multicall3 を仮の owner にする）。→ [利益 か (理由コード, 名前)]"""
+    calls = [(DRY_ADDR, liq_data(mid, index, g, borrow, [[pool, USDC]], 2 ** 255)) for pool, g, borrow in jobs]
+    raw = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls]), override=dry_override(MULTICALL3), gas=BATCH_GAS + 2_000_000)
+    got = decode(["(bool,bytes)[]"], raw)[0]
+    if len(got) != len(jobs):
+        raise ValueError("batch_size")
+    out = []
+    for ok, b in got:
+        k = REVERT_KIND.get("0x" + bytes(b[:4]).hex(), ("sim_revert_protocol", "0x" + bytes(b[:4]).hex() if b else "revert_no_data"))
+        out.append(int.from_bytes(b[4:36], "big") if not ok and k[1] == "NotEnoughProfit" and len(b) >= 68 else k)
+    return out
+
+
+def batches(jobs):
+    out, used = [], BATCH_GAS + 1
+    for j in jobs:
+        g = int(1.4 * (500_000 + 120_000 * len(j[1])))
+        if used + g > BATCH_GAS:
+            out.append([])
+            used = 0
+        out[-1].append(j)
+        used += g
+    return out
+
+
 def try_pools(mid, m, index, debts, users, coll):
+    """全部の売り場・組・額をまとめて試す（12-23：1 つずつだと 1 回に 12〜27 回の読み取りで、1 秒の取り合いに遅れる）。
+    まとめて試せないときは try_pools_slow（前からの 1 つずつ）に落とす。→ (試算が通ったもの, 失敗の一覧)"""
+    order = sorted((u for u, d in debts.items() if d > 0 and users.get(u) == coll), key=lambda u: -debts[u])
+    total = sum(debts[u] for u in order[:MAX_USERS])
+    if not order:
+        return [], []
+    sizes = [(prefix(debts, order, a), a) for a in (min(PROBE, total + 1), *[x for x in PARTS if x < total])]
+    sizes += [(g, sum(debts[u] for u in g) + 1) for g in groups(debts, users, coll)]
+    jobs = [(pool, g, a) for pool in m["pools"].get(str(index), []) for g, a in sizes]
+    try:
+        got = [x for part in batches(jobs) for x in sim_batch(mid, index, part)]
+    except Exception as e:  # noqa: BLE001
+        good, why = try_pools_slow(mid, m, index, debts, users, coll)
+        return good, [*why, ("batch_failed", "batch_failed:" + str(e)[:60])]
+    good = [{"profit": p, "route": [[pool, USDC]], "users": g, "borrow": a, "index": index, "mid": mid} for (pool, g, a), p in zip(jobs, got) if isinstance(p, int)]
+    return good, [p for p in got if not isinstance(p, int)]
+
+
+def try_pools_slow(mid, m, index, debts, users, coll):
     """売り場ごとに、まず小さい額、通れば組の全部と、一部だけ返す額を試す。→ (試算が通ったもの, 失敗の一覧)"""
     order = sorted((u for u, d in debts.items() if d > 0 and users.get(u) == coll), key=lambda u: -debts[u])
     total = sum(debts[u] for u in order[:MAX_USERS])

@@ -295,12 +295,12 @@ def test_partial_amounts_and_bad_pools_are_skipped_after_one_try(monkeypatch):
             raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0x" + u.sel("SwapShort(uint256,uint256)").hex() + "00" * 64})
         return encode(["uint256"], [int(got * 1e6)])
     monkeypatch.setattr(u, "call", fake)
-    good, why = u.try_pools(MID, {"pools": {"1": [A(9), A(8)]}}, 1, debts, users, "0xc")
+    good, why = u.try_pools_slow(MID, {"pools": {"1": [A(9), A(8)]}}, 1, debts, users, "0xc")
     assert [a for a in asked if a[0] == A(9)] == [(A(9), (A(1),), u.PROBE)]
     best = max(good, key=lambda g: g["profit"])
     assert best["borrow"] == 20_000 * 10 ** 6 and best["users"] == [A(1)] and best["route"] == [[A(8), u.USDC]]
     assert max(b for p, _u, b in asked if p == A(8) and b % 10 ** 6 == 0) == 50_000 * 10 ** 6      # 減ったので 100,000 は試さない
-    assert u.prefix(debts, [A(1), A(2)], 60_500 * 10 ** 6) == [A(1), A(2)] and u.try_pools(MID, {"pools": {"1": [A(8)]}}, 1, {}, users, "0xc") == ([], [])
+    assert u.prefix(debts, [A(1), A(2)], 60_500 * 10 ** 6) == [A(1), A(2)] and u.try_pools_slow(MID, {"pools": {"1": [A(8)]}}, 1, {}, users, "0xc") == ([], [])
 
 
 @need_evm
@@ -356,3 +356,29 @@ def test_watch_window(monkeypatch):
     st = {"markets": {MID: {}}, "fwd": 90, "back": 90, "back_floor": 50}
     u.scan(st, 120, new_res(), back=False)
     assert asked == [(90, 120)] and st["back"] == 90
+
+
+@need_evm
+def test_batched_try_equals_one_by_one(env, monkeypatch):
+    """12-23：まとめて試した値は 1 つずつの値と同じで、いちばん良い案は前からの探し方に負けない。まとめて試せなければ 1 つずつに落ちる。"""
+    arts = solc_json(ROOT / "bots" / "fb_liq_morpho_flr" / "contracts" / "test" / "Mocks.sol")["Multicall"]
+    h = _rpc(env.url, "eth_sendTransaction", [{"from": _rpc(env.url, "eth_accounts", [])[0], "data": "0x" + arts["bin"], "gas": hex(3_000_000)}])
+    rec = None
+    while not rec:
+        rec = _rpc(env.url, "eth_getTransactionReceipt", [h])
+    addr, users = rec["contractAddress"], {x: env.btc for x in DEBTS}
+    m = {"pools": {"1": [env.pool]}}
+    slow, _ = u.try_pools_slow(MID, m, 1, DEBTS, users, env.btc)
+    fell, why = u.try_pools(MID, m, 1, DEBTS, users, env.btc)              # ここには Multicall3 が無い
+    assert fell == slow and why[-1][0] == "batch_failed"
+    monkeypatch.setattr(u, "MULTICALL3", addr)
+    calls, real = [], u.call
+    monkeypatch.setattr(u, "call", lambda *a, **k: calls.append(1) or real(*a, **k))
+    fast, why = u.try_pools(MID, m, 1, DEBTS, users, env.btc)
+    assert len(calls) == 1 and not any(k == "batch_failed" for k, _ in why)
+    key = lambda g: (tuple(g["users"]), g["borrow"])  # noqa: E731
+    one = {key(g): g["profit"] for g in slow}
+    assert one and all({key(g): g["profit"] for g in fast}.get(k) == v for k, v in one.items())
+    assert max(g["profit"] for g in fast) >= max(one.values())
+    parts = u.batches([("p", ["u"] * n, 1) for n in (30, 30, 30, 30, 30, 30, 30, 1)])
+    assert sum(map(len, parts)) == 8 and all(sum(1.4 * (500_000 + 120_000 * len(j[1])) for j in p) <= u.BATCH_GAS + 10 for p in parts)
