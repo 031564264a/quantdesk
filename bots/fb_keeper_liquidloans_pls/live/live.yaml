@@ -1,0 +1,10 @@
+# 12-23 作り手（builder-pc）。中身を別の役が確かめて live/ai_reviewed.json に載せるまでは、paper のプラスが出るまでデプロイされない。
+# 契約：LiquidLoansLiquidator。LiquidLoans（Liquity v1 型）の割れた Vault の清算（誰でも呼べる関数、元手・借入なし）→ USDL を PulseX v2 で WPLS に売る・PLS を WPLS に包む → owner へ。
+# WPLS が minOut に届かなければ取り消し。
+# 出す前に要るもの：live/ai_live.py の NATIVE_CG・LLAMA_CHAIN・CASH に pls（今は無いので、送る係は何も送らない）、owner のアドレスに PLS（入れるのはオーナー）。
+guarantor: atomic_revert
+entry: liquidate
+contract: LiquidLoansLiquidator
+chains: [pls]
+# constructor(owner, wpls, manager, pair) の 2 番目以降
+args_pls: [0xa1077a294dde1b09bb078844df40758a5d0f9a27, 0xd79bfb86fa06e8782b401bc0197d92563602d2ab, 0x27557d148293d1c8e8f8c5deeab93545b1eb8410]

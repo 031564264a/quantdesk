@@ -1,0 +1,24 @@
+name: fb_keeper_liquidloans_pls
+author: builder/opus-5.6
+type: keeper                 # 割れた Vault の清算を呼んだ人に出る報酬（1 個 200 USDL ＋ 担保の 0.5% の PLS）
+template: none
+chain: pls
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。WPLS が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日に偏る, counterpart: protocol, competition: 強い（10 件中 9 件は開いた最初のブロックで取られた。同じブロックに 4〜6 者）, capital: なし}
+earner_evidence: >
+  0xb1c9b8d6b1cb132d38ef6a1cbfa228c02c49be78 の 0xf5798956439ab79c91ba38afb5070dca0a65db94cb3a458851b99861bc2427a6（6 個、483.65 百万 PLS）、
+  0x547a396e22f06735aad0e54820ae10137e5ae792 の 0x2b9405c27cd62af393f7d33d550b2f6056c2a4bdfadb9af380ba4127a02809d9（1 個、538.9 百万 PLS）ほか 180 日で 10 件（notes/earners/2026-12-23-pulsechain-liquidloans-liquidation.md）。
+simulates: >
+  LiquidLoansLiquidator.liquidate(vaults, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた WPLS − 払うガス代（報酬の 5%、下限はガス価格の 1.2 倍）。
+unverified: >
+  本番で先に着けるか（1 ブロックは約 10 秒）。サーバーの中継の paper レーンで、ブロックの時刻の上書き（eth_call の 4 番目の引数）が通るか（通らないノードの答えは time_override_ignored で捨てる）。
+expectation:
+  expected: "ふだんは broken_now 0・no_opportunity。PLS が 12-23 の値段から約 34% 下がるまで開かない"
+  good_signs: ["vaults が 0 でない（12-23 は 72）", "tcr_pct と pls_drop_to_open_pct が出る", "値下がりの日に forecast が開く 60〜70 秒前に出る"]
+  bad_signs: ["time_override_ignored が続く", "market_config_bad が出る"]
+  compare: ["開いた最初のブロックで取られた割合：10 件中 9 件（調査役、180 日） → この単位の lost_race の割合"]
