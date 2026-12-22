@@ -1,0 +1,269 @@
+{
+ "id": "scout-20261222-2115-ajna-base",
+ "chain": "base",
+ "by": "scout",
+ "asked": "Ajna の Kick・Take・BucketTake・AuctionSettle（7 日、全プール）。kick から take までの時間と取り手を測る。台帳の Take・Kick の署名の引数の数が違う疑いの確かめ",
+ "answered_at": "2026-12-22 21:30:43 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x460bf4b",
+     "toBlock": "0x4655c8b",
+     "topics": [
+      [
+       "0x9f9a32e7f0271518f9b1895d0b1f2f4f73ed305e48b0a3782932094f9d00d948",
+       "0x4591b2dfbebff121b3ccd19ae2407e59a9cefd959b35e12d82752cb5bc6eb757",
+       "0xcb6905a59200cc485bfe6d2168392e96a0f204daf9e3937dff19180cb0d796a4",
+       "0x91a9dcdd01df8b934f14307641e884e0ea6e414bf05fe8daf8c74a28f69b55ee"
+      ]
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0xebd79bdded542c3cfa6912e53581e5bc4fea4616",
+     "topics": [
+      "0xcb6905a59200cc485bfe6d2168392e96a0f204daf9e3937dff19180cb0d796a4",
+      "0x000000000000000000000000266d4ffed180e2f84a1c976381a43978c1107651"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000000010c700000000000000000000000000000000000000000000000000001b77173e47180000000000000000000000000000000000000000000000000000389bbd9b072200000000000000000000000000000000000000000000000000000041a5426e560000000000000000000000000000000000000000000000000000000000000001",
+     "blockNumber": "0x4617869",
+     "transactionHash": "0x6f028e8afd020fc0af89b9dfaec5da8a0bd84e3c11f9cc7527294fcfc500ed13",
+     "transactionIndex": "0xa",
+     "blockHash": "0x34ca26dce4559b000635cf8635124ea6a2e0cd6f1afb2ab49c69a30f004c3dab",
+     "blockTimestamp": "0x6b299eaf",
+     "logIndex": "0x45",
+     "removed": false
+    },
+    {
+     "address": "0xebd79bdded542c3cfa6912e53581e5bc4fea4616",
+     "topics": [
+      "0x91a9dcdd01df8b934f14307641e884e0ea6e414bf05fe8daf8c74a28f69b55ee",
+      "0x000000000000000000000000266d4ffed180e2f84a1c976381a43978c1107651"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x4617edc",
+     "transactionHash": "0x2b80752f76aaccd4cce6f8ebc6947b1fa83623c59ac5244a83cd897a6df58008",
+     "transactionIndex": "0x16",
+     "blockHash": "0xc2b41aed172740ec5cb3462d016f9a08284471bbef08c97afc0186349e9a508f",
+     "blockTimestamp": "0x6b299ffa",
+     "logIndex": "0x22",
+     "removed": false
+    },
+    {
+     "address": "0x6b2040a7271b1bf8cec3978df31579eb59eb8b7f",
+     "topics": [
+      "0xcb6905a59200cc485bfe6d2168392e96a0f204daf9e3937dff19180cb0d796a4",
+      "0x00000000000000000000000017a899f3ba27df6a28ff6d43ae309ee09d377279"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000000015e1000000000000000000000000000000000000000000000000000000034722a6140000000000000000000000000000000000000000000000000000123059bd69de000000000000000000000000000000000000000000000000000000000611914e0000000000000000000000000000000000000000000000000000000000000001",
+     "blockHash": "0xf51b67fd3b5f8d34eb0d4b4524a383649b1ed61fe8ac8fec0733774e879f909f",
+     "blockNumber": "0x4645614",
+     "blockTimestamp": "0x6b2a316b",
+     "transactionHash": "0x75708caa2b89a2c2c96d2765015b00f7fa841f4889542eb062c31fe6c4c0259e",
+     "transactionIndex": "0x13",
+     "logIndex": "0x2e",
+     "removed": false,
+     "blockTimestampMs": "0x1a29cd10c50"
+    },
+    {
+     "address": "0x6b2040a7271b1bf8cec3978df31579eb59eb8b7f",
+     "topics": [
+      "0x91a9dcdd01df8b934f14307641e884e0ea6e414bf05fe8daf8c74a28f69b55ee",
+      "0x00000000000000000000000017a899f3ba27df6a28ff6d43ae309ee09d377279"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "blockHash": "0xdc3d7ce851211d78b4948b8a3ff3ee8015fadd9375a4dfff67139b86cc6188f1",
+     "blockNumber": "0x4645c76",
+     "blockTimestamp": "0x6b2a32b2",
+     "transactionHash": "0x94169ce008d1ecc12208499bae02030b08db627a557389bee88a68131df00ef6",
+     "transactionIndex": "0xe",
+     "logIndex": "0x1c",
+     "removed": false,
+     "blockTimestampMs": "0x1a29cd608e0"
+    },
+    {
+     "address": "0xb156f09e8ab6756cd23cf283d495ab75f8334104",
+     "topics": [
+      "0xcb6905a59200cc485bfe6d2168392e96a0f204daf9e3937dff19180cb0d796a4",
+      "0x000000000000000000000000f1e818d6911cbf1c6eee6707b9a0fa08e8bcc14f"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000001773000000000000000000000000000000000000000000000000000000006f80adc50000000000000000000000000000000000000000000000000000122ffd96d0de0000000000000000000000000000000000000000000000000000000000ecebf40000000000000000000000000000000000000000000000000000000000000001",
+     "blockNumber": "0x4651522",
+     "transactionHash": "0xef4334d4a862aa4826842b21052aa4f145a645e037dbe4d64f12890edb976011",
+     "transactionIndex": "0x20",
+     "blockHash": "0x08bc9906695fcedca7781f47bd15d45b629ff63e6212dc6ac1cdce700d627bc9",
+     "blockTimestamp": "0x6b2a57a1",
+     "logIndex": "0x8a",
+     "removed": false
+    },
+    {
+     "address": "0xb156f09e8ab6756cd23cf283d495ab75f8334104",
+     "topics": [
+      "0x91a9dcdd01df8b934f14307641e884e0ea6e414bf05fe8daf8c74a28f69b55ee",
+      "0x000000000000000000000000f1e818d6911cbf1c6eee6707b9a0fa08e8bcc14f"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "blockNumber": "0x4651bb4",
+     "transactionHash": "0x940dd0b2e408193ac5bf63e9f859edc78db157c574f638c5534dfedbc0528d3b",
+     "transactionIndex": "0x13",
+     "blockHash": "0xa91d8c01afdcf933b439ec6ece4533a1ef917dfc86498b62aca13590090a24fa",
+     "blockTimestamp": "0x6b2a58f2",
+     "logIndex": "0x4b",
+     "removed": false
+    }
+   ],
+   "chunks": 60,
+   "chunk_blocks": 5000,
+   "partial_to_block": "0x465532a",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x36e95edba5403aaca3acc83a81f46e86a60fddb7",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000004200000000000000000000000000000000000006",
+   "ms": 211.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x36e95edba5403aaca3acc83a81f46e86a60fddb7",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000004d5ddf5f3a8939889f11e97f8c4bb48317f1938",
+   "ms": 421.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2040a7271b1bf8cec3978df31579eb59eb8b7f",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000c1f4c75e8925a67be4f35d6b1c044b5ea8849a58",
+   "ms": 689.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6b2040a7271b1bf8cec3978df31579eb59eb8b7f",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "ms": 421.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x896482e8f398f9e4c6f5ec6f144350e692a473ef",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000236aa50979d5f3de3bd1eeb40e81137f22ab794b",
+   "ms": 681.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x896482e8f398f9e4c6f5ec6f144350e692a473ef",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000004200000000000000000000000000000000000006",
+   "ms": 1377.5
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb156f09e8ab6756cd23cf283d495ab75f8334104",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000f0f326af3b1ed943ab95c29470730cc8cf66ae47",
+   "ms": 1454.3
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xb156f09e8ab6756cd23cf283d495ab75f8334104",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "ms": 210.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcb1953ee28f89731c0ec088da0720fc282fcfa9c",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000002ae3f1ec7f1f5012cfeab0185bfc7aa3cf0dec22",
+   "ms": 504.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xcb1953ee28f89731c0ec088da0720fc282fcfa9c",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000004200000000000000000000000000000000000006",
+   "ms": 547.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xebd79bdded542c3cfa6912e53581e5bc4fea4616",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000c1e02884af4a283ca25ab63c45360d220d69da52",
+   "ms": 545.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xebd79bdded542c3cfa6912e53581e5bc4fea4616",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+   "ms": 1902.3
+  }
+ ]
+}

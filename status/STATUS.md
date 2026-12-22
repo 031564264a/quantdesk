@@ -1,4 +1,4 @@
-# STATUS（12-22 21:30 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-22 21:45 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 7050・試算プラス 0・送信 0・着地 0
+- liq_flash_l2：候補 7058・試算プラス 0・送信 0・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 34115・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 34219・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 21 → 同じ取引の試算プラス 4 → 本番 試算プラス 45・着地 1
@@ -26,25 +26,25 @@
 - aave_base：点数 18.984・24h 2 件・純益 63.28 ドル・清算者 2・遅い割合 0.5
 
 ## 機会カード（cards.json）
-- blocked 3, covered 10, needs_template 25, ready 4
+- blocked 3, covered 10, needs_template 25, ready 5
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-22 21:17 openrouter:google error liq_aave_fork:aave_auto_fantom_0x9fad24
-- card 12-22 21:25 codex claimed liq_aave_fork:aave_linea
-- card 12-22 21:25 codex error liq_aave_fork:aave_linea
+- card 12-22 21:36 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
+- card 12-22 21:39 openrouter:google claimed liq_aave_fork:aave_auto_hyperevm_0xcecce
+- card 12-22 21:39 openrouter:google error liq_aave_fork:aave_auto_hyperevm_0xcecce
 - codex 12-22 20:23  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-22 20:54  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-22 21:25  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-22 21:17 openrouter:google HTTP 401 
-- free 12-22 21:17 openrouter:google cardfill: HTTP 401 
-- free 12-22 21:18 openrouter:google no_card 
+- free 12-22 21:39 openrouter:google HTTP 401 
+- free 12-22 21:39 openrouter:google cardfill: HTTP 401 
+- free 12-22 21:40 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P109 利益が出ない要因 8 つの洗い出し（notes/profit/2026-12-20-0410.md）：同じブロックで取られる 79%／清算の（open）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P127 ds_* の利益の累計が信じられない：ds_thin_backrun_gnosis 25,920 ドル・avalanche 15,873・b（open（gnosis ）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 37 / notes の全ページ 9998
+- 渡したページ 28 / notes の全ページ 10025

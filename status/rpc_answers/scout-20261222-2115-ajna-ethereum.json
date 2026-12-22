@@ -1,0 +1,443 @@
+{
+ "id": "scout-20261222-2115-ajna-ethereum",
+ "chain": "ethereum",
+ "by": "scout",
+ "asked": "Ajna の Kick・Take・BucketTake・AuctionSettle（14 日、全プール）。kick から take までの時間と取り手を測る。台帳の Take・Kick の署名の引数の数が違う疑いの確かめ",
+ "answered_at": "2026-12-22 21:33:48 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x195a79b",
+     "toBlock": "0x197315b",
+     "topics": [
+      [
+       "0x9f9a32e7f0271518f9b1895d0b1f2f4f73ed305e48b0a3782932094f9d00d948",
+       "0x4591b2dfbebff121b3ccd19ae2407e59a9cefd959b35e12d82752cb5bc6eb757",
+       "0xcb6905a59200cc485bfe6d2168392e96a0f204daf9e3937dff19180cb0d796a4",
+       "0x91a9dcdd01df8b934f14307641e884e0ea6e414bf05fe8daf8c74a28f69b55ee"
+      ]
+     ]
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "log range 5000 needs more than 40 chunks of 100; ask for a smaller range"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x195bb23"
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbcda8ee352778071fc7f09b8bfbcd832aa09cee9",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000080ac24aa929eaf5013f6436cda2a7ba190f5cc0b",
+   "ms": 47.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xbcda8ee352778071fc7f09b8bfbcd832aa09cee9",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 38.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf4ab415e00ff0ed4f25d31d7e9140f3c75b69e7d",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000083f20f44975d03b1b09e64809b757c47f942beea",
+   "ms": 39.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xf4ab415e00ff0ed4f25d31d7e9140f3c75b69e7d",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 72.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xdb30a08ebc49af1baf87f57824f85056ced33d5f",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599",
+   "ms": 64.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xdb30a08ebc49af1baf87f57824f85056ced33d5f",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f",
+   "ms": 56.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1c50ce3550d1846134f3b7c09785e7005f6a1566",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "ms": 77.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1c50ce3550d1846134f3b7c09785e7005f6a1566",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 78.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2feef99a711d684e00a017c4ac587bea31f12875",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000009a96ec9b57fb64fbc60b423d1f4da7691bd35079",
+   "ms": 40.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2feef99a711d684e00a017c4ac587bea31f12875",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f",
+   "ms": 95.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3bb7c1e268a51b2d933c0490e282e20b906f8652",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599",
+   "ms": 104.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x3bb7c1e268a51b2d933c0490e282e20b906f8652",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 103.8
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5503364c38505c68612a4d85e952f33cd17e24af",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000002a8c22e3b10036f3aef5875d04f8441d4188b656",
+   "ms": 218.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x5503364c38505c68612a4d85e952f33cd17e24af",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 192.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x65374cd7db203e0c9ea8b7da28a25dc770becb9e",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000002260fac5e5542a773aa44fbcfedf7c193bc2c599",
+   "ms": 705.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x65374cd7db203e0c9ea8b7da28a25dc770becb9e",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 589.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c383de992196d1ac349ccdf58ecb6026e45144e",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "ms": 267.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x6c383de992196d1ac349ccdf58ecb6026e45144e",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f",
+   "ms": 597.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7491d5e4cff624eaa047eab115ad2ca7541d3ed5",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000083f20f44975d03b1b09e64809b757c47f942beea",
+   "ms": 659.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7491d5e4cff624eaa047eab115ad2ca7541d3ed5",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f",
+   "ms": 734.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8519be08b8d83baeb11eba52a7889967dced9ae0",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+   "ms": 1184.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x8519be08b8d83baeb11eba52a7889967dced9ae0",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f",
+   "ms": 9220.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc71ad394818474f87f27a5525243de52c278dcb8",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000009fdd7f845baca6d71d93f1619250c6f0b7a58842",
+   "ms": 1080.1
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc71ad394818474f87f27a5525243de52c278dcb8",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000006b175474e89094c44da98b954eedeac495271d0f",
+   "ms": 1289.3
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe300b3a6b24cb3c5c87034155f7fff7f77c862a0",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000ae78736cd615f374d3085123a210448e74fc6393",
+   "ms": 896.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe300b3a6b24cb3c5c87034155f7fff7f77c862a0",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "ms": 1195.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe0ffabea66627a588efb6c870677baa23a53b948",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000007f39c581f595b53c5cb19bd0b3f8da6c935e2ca0",
+   "ms": 903.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe0ffabea66627a588efb6c870677baa23a53b948",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 923.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0bc54b36d4fa082ede775dd45f69fbbe360ddeb6",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 821.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0bc54b36d4fa082ede775dd45f69fbbe360ddeb6",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "ms": 824.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2ceb74bb7a92d652c850c16f48547aa49f8bca31",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "ms": 930.0
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x2ceb74bb7a92d652c850c16f48547aa49f8bca31",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "ms": 436.6
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x419e3364b434774f33dfbc2f6b758770785f2723",
+     "data": "0x48d399e7"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000beef01735c132ada46aa9aa4c54623caa92a64cb",
+   "ms": 421.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x419e3364b434774f33dfbc2f6b758770785f2723",
+     "data": "0xbad34620"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000098c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c",
+   "ms": 87.9
+  }
+ ]
+}
