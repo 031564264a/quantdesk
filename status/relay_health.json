@@ -1,63 +1,138 @@
 {
- "updated": "2026-12-23 08:02 JST",
+ "updated": "2026-12-23 08:16 JST",
  "ok": false,
- "t": 1797980546,
- "calls": 13324,
- "waits": 3392,
- "denied": 6,
- "over_2s": 142,
+ "t": 1797981419,
+ "calls": 129484,
+ "waits": 10312,
+ "denied": 9,
+ "over_2s": 540,
  "clogged": [
   {
-   "lane": "paper",
-   "chain": "optimism",
-   "calls": 397,
-   "waits": 540,
-   "denied": 0,
-   "wait_rate": 1.36,
+   "lane": "research",
+   "chain": "hyperevm",
+   "calls": 376,
+   "waits": 1994,
+   "denied": 3,
+   "wait_rate": 5.303,
    "in_a_row": 1
   },
   {
    "lane": "paper",
-   "chain": "bsc",
-   "calls": 245,
-   "waits": 527,
-   "denied": 1,
-   "wait_rate": 2.151,
-   "in_a_row": 8
-  },
-  {
-   "lane": "paper",
    "chain": "ethereum",
-   "calls": 847,
-   "waits": 209,
+   "calls": 4747,
+   "waits": 1018,
    "denied": 0,
-   "wait_rate": 0.247,
-   "in_a_row": 5
+   "wait_rate": 0.214,
+   "in_a_row": 6
   },
   {
-   "lane": "paper",
-   "chain": "avalanche",
-   "calls": 582,
-   "waits": 133,
+   "lane": "research",
+   "chain": "plasma",
+   "calls": 361,
+   "waits": 572,
    "denied": 0,
-   "wait_rate": 0.229,
-   "in_a_row": 3
+   "wait_rate": 1.584,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "hemi",
+   "calls": 340,
+   "waits": 452,
+   "denied": 0,
+   "wait_rate": 1.329,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "base",
+   "calls": 447,
+   "waits": 285,
+   "denied": 0,
+   "wait_rate": 0.638,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "robinhood",
+   "calls": 287,
+   "waits": 254,
+   "denied": 0,
+   "wait_rate": 0.885,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "arbitrum",
+   "calls": 383,
+   "waits": 170,
+   "denied": 0,
+   "wait_rate": 0.444,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "fraxtal",
+   "calls": 318,
+   "waits": 138,
+   "denied": 0,
+   "wait_rate": 0.434,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "story",
+   "calls": 272,
+   "waits": 132,
+   "denied": 0,
+   "wait_rate": 0.485,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "avalanche",
+   "calls": 390,
+   "waits": 121,
+   "denied": 0,
+   "wait_rate": 0.31,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "opbnb",
+   "calls": 220,
+   "waits": 114,
+   "denied": 0,
+   "wait_rate": 0.518,
+   "in_a_row": 1
+  },
+  {
+   "lane": "research",
+   "chain": "polygon",
+   "calls": 330,
+   "waits": 107,
+   "denied": 0,
+   "wait_rate": 0.324,
+   "in_a_row": 1
   }
  ],
- "actions": [],
- "excluded_nodes": 14,
+ "actions": [
+  "公開ノード pub_sei_1 を 24 時間外す（失敗が続いた）",
+  "公開ノード pub_scroll_6 を 24 時間外す（失敗が続いた）"
+ ],
+ "excluded_nodes": 16,
  "slowed": [
   "alchemy",
   "alchemy_base",
   "alchemy_eth",
-  "avax_official",
+  "arb_publicnode",
   "drpc_base",
   "drpc_bsc",
   "drpc_ethereum",
   "drpc_optimism",
+  "pub_abstract_0",
   "pub_arbitrum_2",
   "pub_arbitrum_3",
-  "pub_arbitrum_4",
   "pub_arbitrum_6",
   "pub_arbitrum_9",
   "pub_avalanche_0",
@@ -65,7 +140,6 @@
   "pub_avalanche_4",
   "pub_avalanche_6",
   "pub_avalanche_8",
-  "pub_avalanche_9",
   "pub_base_0",
   "pub_base_1",
   "pub_base_2",
@@ -76,17 +150,18 @@
   "pub_base_7",
   "pub_berachain_4",
   "pub_berachain_5",
+  "pub_bob_0",
+  "pub_bob_1",
+  "pub_bob_2",
   "pub_celo_2",
   "pub_cro_3",
   "pub_cro_4",
   "pub_cro_5",
   "pub_cro_6",
+  "pub_ethereum_0",
   "pub_ethereum_1",
   "pub_ethereum_4",
-  "pub_ethereum_5",
-  "pub_ethereum_6",
-  "pub_ethereum_7",
-  "pub_frax_3"
+  "pub_ethereum_5"
  ],
  "history": [
   {
@@ -1092,6 +1167,27 @@
     "paper:bsc",
     "paper:ethereum",
     "paper:avalanche"
+   ]
+  },
+  {
+   "t": 1797981419,
+   "calls": 129484,
+   "waits": 10312,
+   "denied": 9,
+   "over_2s": 540,
+   "clogged": [
+    "research:hyperevm",
+    "paper:ethereum",
+    "research:plasma",
+    "research:hemi",
+    "research:base",
+    "research:robinhood",
+    "research:arbitrum",
+    "research:fraxtal",
+    "research:story",
+    "research:avalanche",
+    "research:opbnb",
+    "research:polygon"
    ]
   }
  ]
