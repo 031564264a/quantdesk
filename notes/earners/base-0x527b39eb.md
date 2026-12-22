@@ -1,7 +1,7 @@
-# base 0x527b39eb32595b32e956ac4fbde6dd9c1102bb3f（scout: u_scout_tx_earners、2026-12-22 06:30 JST 更新）
+# base 0x527b39eb32595b32e956ac4fbde6dd9c1102bb3f（scout: ds_scout_xvenue_gap_earners、2026-12-22 15:45 JST 更新）
 
-- 手口：selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x6ff5693b99212da76ad316178a184ab56d299b43）
-- 直近24時間：32 回、推定利益 625.11 ドル、平均ガス代 0.0015 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0xf0693a4ea79fda293f34379a4274d051e3c87c1ec356142b5506497e2d3d51aa, 0x3cdf25d2acd66b1a9a9b612f0e5dd6611f0c4207dce6657e2057df479ee86fbd, 0x7334cc289b47a8d6e7a0c249ee72b070155773692e3fb32b15fb97383fca059f, 0x1f0b78e203be6cad5e42c15c440c3ee0f98fb50212e8982a8210e1c712d1a09e, 0x5e8476fac90a3fe4b5128c176457cb4facaff970aeaa5c77b1f1e7ef61568c1f
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：cross-venue-split 型の候補: Swap tx の送信者トークン正味増減（receipt の Transfer × llama 実価格）−送付ネイティブ−ガス。selector 0x24856bc3 → 呼び出し先 0x6ff5693b99212da76ad316178a184ab56d299b43（呼び出し先 0x6ff5693b99212da76ad316178a184ab56d299b43）
+- 直近24時間：1 回、推定利益 0.004 ドル、平均ガス代 0.001473 ドル
+- 速さ勝負：no
+- 証拠の取引：0x603cc0a3e5fe9fe00ad6f5a40919a9bfbde804a0c5a49de94bda613d21b452b0
+- 出典：scout 単位 ds_scout_xvenue_gap_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
