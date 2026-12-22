@@ -354,6 +354,36 @@ def test_deep_finds_old_open_borrowers_and_liquidates(monkeypatch):
     json.dumps(st), json.dumps(r)
 
 
+def test_cash_wait_is_broken_down_by_collateral_market(monkeypatch):
+    monkeypatch.setattr(u, "multicall", lambda calls: [(True, encode(["uint256"], [0])) for _ in calls])
+    st = {"cash_wait": {A(1): [A(0xC1), 0, 10 ** 18], A(2): [A(0xC1), 0, 10 ** 18], A(3): [A(0xC2), 0, 10 ** 18], A(4): [A(0xC2), 0, 1]}}
+    res = {"fail_kind": {}, "errors": 0}
+    u.release_cash_wait(st, {A(1): 1, A(2): 1, A(3): 1}, res)       # 飛ばしていない A(4) は数えない
+    assert res["cash_waiting"] == 3
+    assert sum(v[0] for v in res["cash_wait_by"].values()) == 3 and set(res["cash_wait_by"]) == {A(0xC1)[:10]}
+
+
+def test_deep_failures_back_off_and_come_after_recent_borrowers(monkeypatch):
+    old, recent = A(0x01D), A(0x4EC)
+    ch, st = _deep_chain(monkeypatch, {}, {})
+    ch.sim = "swapshort"
+    ch.liquidity = {old: (0, 99 * ch.E18), recent: (0, ch.E18)}
+    st["borrowers"] = {recent: 5}
+    st["deep"] = {"back": 1000, "chunk": 5000, "users": {old: [90.0, 1]}, "logs": 0, "closed": 0, "errors": 0}
+    r = u.step(st)
+    assert [c["borrower"] for c in r["candidates"]] == [recent, old]      # 不足額が大きくても、いつもの借り手が先
+    waits = []
+    for _ in range(6):
+        waits.append(round((st["skip"][old] - time.time()) / u.SKIP_FAIL_SEC))
+        assert round((st["skip"][recent] - time.time()) / u.SKIP_FAIL_SEC) == 1
+        st["skip"] = {}
+        st["deep"]["users"][old][1] = 1
+        u.step(st)
+    assert waits == [1, 2, 4, 8, 12, 12]                                   # 30 分 → 6 時間で止まる
+    ch.sim, st["skip"], st["deep"]["users"][old][1] = "profit", {}, 1
+    assert u.step(st)["positive"] == 2 and st["deep_fails"] == {}
+
+
 def test_deep_waits_for_recent_scan_and_keeps_place_on_error(monkeypatch):
     ch, st = _deep_chain(monkeypatch, {A(5): 10 ** 9}, {A(5): 45_100})
     ch.max_width = 1250

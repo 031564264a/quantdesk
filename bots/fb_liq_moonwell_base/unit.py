@@ -669,6 +669,14 @@ def release_cash_wait(state, skip, res):
             n += 1
     res["cash_released"] = n
     res["cash_waiting"] = len(cw)
+    # 12-22：どの担保の市場の現金を待っているか（人数と例）。分配口のある市場（mWETH など）に居れば fb_liq_moonwell_split_base で取れる
+    by = {}
+    for b, (m, _cash0, _price) in cw.items():
+        x = by.setdefault(m[:10], [0, []])
+        x[0] += 1
+        if len(x[1]) < 5:
+            x[1].append(b)
+    res["cash_wait_by"] = by
 
 
 def fail(res, kind, detail=None):
@@ -747,7 +755,18 @@ def _step(state, res):
     release_cash_wait(state, skip, res)
     parts["cash_wait"] = round(time.time() - t1, 2)
     t1 = time.time()
-    todo = [(b, sf) for b, sf in short if b not in skip][:MAX_CANDIDATES]
+    # 古い借り手（deep）は不良債権が多い見込み：いつもの借り手を先に、失敗の少ない順に試す
+    deep_users = (state.get("deep") or {}).get("users", {})
+    fails = {b: n for b, n in state.get("deep_fails", {}).items() if b in deep_users}
+    state["deep_fails"] = fails
+    todo = sorted([x for x in short if x[0] not in skip], key=lambda x: (x[0] in deep_users, fails.get(x[0], 0)))[:MAX_CANDIDATES]
+
+    def fail_wait(b):
+        """試算がだめだった借り手を次に見るまでの秒数。古い借り手は続けて失敗するたびに倍（SKIP_DUST_SEC まで）。"""
+        if b not in deep_users:
+            return SKIP_FAIL_SEC
+        fails[b] = fails.get(b, 0) + 1
+        return min(SKIP_DUST_SEC, SKIP_FAIL_SEC * 2 ** (fails[b] - 1))
     for borrower, sf in todo:
         if time.time() > deadline:
             res["budget_cut"] = 1
@@ -801,7 +820,7 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[borrower] = t0 + SKIP_FAIL_SEC
+            skip[borrower] = t0 + fail_wait(borrower)
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd, cost, net = net_usd(best["profit"], pair["debt_price"], gas, gas_price, eth_usd)
@@ -810,9 +829,10 @@ def _step(state, res):
         cands.append(c)
         if net <= 0:
             fail(res, "sim_negative")
-            skip[borrower] = t0 + SKIP_FAIL_SEC
+            skip[borrower] = t0 + fail_wait(borrower)
             continue
         positive_now += 1
+        fails.pop(borrower, None)
         # 12-17 00:00 オーナー指示：本番の依頼。送り先は送る係（live/ai_live.py）がデプロイした契約に決まる。
         # minProfit は試算の利益の半分とガス代の 1.5 倍の大きい方（それ未満なら契約が取り消す。12-18 P69）
         res.setdefault("intents", []).append({
