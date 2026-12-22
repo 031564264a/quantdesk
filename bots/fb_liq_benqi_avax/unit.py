@@ -74,13 +74,13 @@ HOT_N = 120               # 毎回見る人数（余裕 ÷ 借金の小さい順
 DEBT_CHUNK = 60           # 借金の額を読む 1 回の人数（市場 15 個ぶんずつ）
 DEBT_CHUNKS = 4           # 1 回に進める数（全員を 1 周したら最初から）
 MIN_DEBT_USD = 20.0       # これより小さい借金は毎回の見張りに入れない
-HOT_CHUNK = 20            # accrueInterest つきの読み取り 1 回の人数
+HOT_CHUNK = 120  # accrueInterest つきの読み取り 1 回の人数。12-23 に 120 人を 1 回で読めた（0.18 秒）。前は 20 人ずつ 6 回。重いと断られたら半分に割る
 ACTIVE_SEC = 1800         # 引き出し・借入をしたばかりの借り手を毎回見る時間
-HEAVY_SEC = 20            # 古いログのさかのぼりと全員の読み直しは 20 秒に 1 回。ほかの回は割れそうな人だけを見て速く回す（12-23：サーバーで 1 回 16〜26 秒かかっていた）
+HEAVY_SEC = 30  # 古いログのさかのぼり・借金の読み直し・換金の道の下調べは 30 秒に 1 回、見張りの後で
 LOG_CHUNK = 2000
 ADDR_PER_CALL = 10        # 公開ノードの上限（アドレスは 1 回 10 個まで）
 FWD_CHUNKS = 5
-BACK_CHUNKS = 4
+BACK_CHUNKS = 2  # 1 回にさかのぼる数
 BACK_MAX = 8_000_000      # さかのぼる上限（約 90 日。1 ブロック 約 1 秒）
 FWD_START = 3000
 MAX_BORROWERS = 8000
@@ -94,8 +94,8 @@ SIZES = ((1, 5), (3, 10), (1, 2), (1, 1), (1, 20), (1, 50))
 SIM_GAS = 5_000_000
 GAS_FALLBACK = 1_200_000  # eth_estimateGas が使えないとき
 MIN_REPAY_USD = 1.0
-BACK_TIMEOUT = 8          # さかのぼりの 1 回の待ち。中継の paper レーンが混むと 1 回 30 秒待たされ、見張りが止まっていた（12-23 01:33 に 1 回 33.97 秒）
-HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
+BACK_TIMEOUT = 4  # さかのぼりの 1 回の待ち。長く待つと、その間は割れた人を見られない
+HEAVY_BUDGET_SEC = 3  # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
 # 前もって集めた借り手（12-23 01:19 に公開ノードで借入のログを読み、20 ドル以上借りていた人だけ。頭の 0x は省く）。
 # ログは一部の範囲しか読めていないので SEED_FROM・SEED_TO は 0 のまま＝さかのぼりは続ける。全部読めた範囲が分かれば入れる
 SEED_FROM, SEED_TO = 0, 0
@@ -137,6 +137,10 @@ b9629fe4a3fbbc019547985b166522ed6fca1836 d670a99b9ad6b9fe256294f51cfe5f38e51d54a
 STEP_BUDGET_SEC = 100
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 900
+DEBT_ROUND_SEC = 600      # 借金の額を 1 周読み直したら、次はこの時間がたってから（前は 20 秒ごとに全員）
+SCAN_SEC = 5              # 新しいログを読む間隔。見張りは毎回
+RACE_SEC = 60             # 他人の清算を詳しく調べる間隔（1 件で最大 約 30 回読むので、値下がりの日に見張りを止めない）
+WARM_N = 20               # 換金の道を先に調べておく人数（割れそうな順）
 RACE_DETAIL = 2           # 1 回に詳しく見る他人の清算の数
 RACE_BACK = (1, 2, 5, 20)  # 相手の何ブロック前から取れたかを見る深さ
 
@@ -608,12 +612,16 @@ def refresh_debts(state):
         debt.pop(b)
     n = DEBT_CHUNK * DEBT_CHUNKS
     todo = [b for b in known if b not in debt][:n]
-    if len(todo) < n:
+    if len(todo) < n and time.time() - state.get("debt_round_t", 0) >= DEBT_ROUND_SEC:
         ks = list(debt)
-        at = state.get("debt_at", 0) % max(1, len(ks))
+        at = state.get("debt_at", 0)
         more = ks[at:at + n - len(todo)]
         state["debt_at"] = at + len(more)
         todo += more
+        if state["debt_at"] >= len(ks):      # 1 周した
+            state["debt_at"], state["debt_round_t"] = 0, time.time()
+    if not todo:
+        return
     debt.update(read_debts(state, todo))
 
 
@@ -623,8 +631,8 @@ def rank_hot(liq, debt):
     return sorted(big, key=lambda b: (liq[b][0] - liq[b][1]) / 1e18 / debt[b])[:HOT_N]
 
 
-def shortfalls(state, now, res):
-    """shortfall > 0 の借り手 [(addr, 不足)]（借金の大きい順）。毎回見るのは割れそうな人だけ、全員は SWEEP_SEC ごと。"""
+def refresh(state, now, res):
+    """見張る人の一覧を作り直す（借金の額・全員の余裕）。毎回の見張り（shortfalls）の後にだけ呼ぶ。"""
     known = state["borrowers"]
     try:
         if state.get("heavy", True):
@@ -637,6 +645,24 @@ def shortfalls(state, now, res):
         state["hot"] = rank_hot(liq, debt)
         state["sweep_t"], state["ranked"] = now, len(debt)
         res["swept"] = len(liq)
+
+
+def warm_routes(state, now):
+    """割れそうな人の換金の道を 1 人ずつ先に調べておく。割れてから調べると 14 回ほど余計に読む。"""
+    hot = state.get("hot", [])[:WARM_N]
+    if not hot:
+        return
+    i = state.get("warm_i", 0) % len(hot)
+    state["warm_i"] = i + 1
+    pair = pick_pair(positions_of(state, hot[i]), state["cf"], state["inc"])
+    if pair:
+        coll_u, debt_u = state["markets"][pair["t_coll"]], state["markets"][pair["t_debt"]]
+        cached(state, "routes", coll_u + "|" + debt_u, now, lambda: find_routes(coll_u, debt_u))
+
+
+def shortfalls(state, now, res):
+    """shortfall > 0 の借り手 [(addr, 不足)]（借金の大きい順）。見るのは割れそうな人と、動いたばかりの人だけ。"""
+    debt = state.setdefault("debt", {})
     recent = [b for b in list(state["active"])[-HOT_N:] if debt.get(b, MIN_DEBT_USD) >= MIN_DEBT_USD]
     hot = list(dict.fromkeys(state.get("hot", []) + recent))
     liq = accrued_liquidity(state, hot)
@@ -679,6 +705,11 @@ def simulate(state, borrower, pair, now, deadline, reverts, block="latest"):
         reverts.append(("sim_revert_route", "no_pool"))
         return None
     override = dry_override()
+    # 同じ組で前に良かった道が分かっていれば、その上位 3 つだけ比べる（値下がりの日は同じ組が続く）
+    ranks, key = state.setdefault("ranked_routes", {}), coll_u + "|" + debt_u
+    r0 = ranks.get(key)
+    if r0 and now - r0["t"] < ROUTES_TTL and all(x in routes for x in r0["r"]):
+        routes = r0["r"][:3]
 
     def attempt(route, num, den):
         repay = pair["repay"] * num // den
@@ -701,15 +732,36 @@ def simulate(state, borrower, pair, now, deadline, reverts, block="latest"):
             got.append(g)
         elif reverts and reverts[-1][1] == "LiquidateFailed:3":
             return None                       # もう健全（ルートの問題ではない）
-    top = [g["route"] for g in sorted(got, key=lambda g: -g["profit"])[:TOP_ROUTES]] or routes[:1]
-    for route in top:
+    if not got:                               # 試しの大きさでは全部だめ：道 1 つで大きさを全部試す
+        ranks.pop(key, None)                  # 覚えた道が使えなくなったのかもしれない。次は全部の道から
         for num, den in SIZES:
             if time.time() > deadline:
                 break
-            g = attempt(route, num, den)
+            g = attempt(routes[0], num, den)
             if g:
                 got.append(g)
-    return max(got, key=lambda g: g["profit"]) if got else None
+        return max(got, key=lambda g: g["profit"]) if got else None
+    order = sorted(got, key=lambda g: -g["profit"])
+    ranks[key] = {"t": now, "r": [g["route"] for g in order][:3]}
+    best = order[0]
+    # 上位の道ごとに、試しの大きさから大きい側へ、だめなら小さい側へ。続けて 2 回伸びなければ止める（途中の 1 つだけ取り消しになることがある）
+    for g0 in order[:TOP_ROUTES]:
+        top = g0
+        for side in (((1, 5), (3, 10), (1, 2), (1, 1)), ((1, 20), (1, 50))):
+            miss = 0
+            for num, den in side:
+                if miss >= 2 or time.time() > deadline:
+                    break
+                g = attempt(g0["route"], num, den)
+                if g and g["profit"] > top["profit"]:
+                    top, miss = g, 0
+                else:
+                    miss += 1
+            if top is not g0:
+                break
+        if top["profit"] > best["profit"]:
+            best = top
+    return best
 
 
 def best_of(state, borrower, positions, now, deadline, reverts, block="latest"):
@@ -792,7 +844,8 @@ def judge_races(state, fresh, known_before, res):
         else:
             out = "unknown"
         race[out] += 1
-        if i >= len(fresh) - RACE_DETAIL:
+        if i >= len(fresh) - RACE_DETAIL and time.time() - state.get("race_t", 0) >= RACE_SEC:
+            state["race_t"] = time.time() if i == len(fresh) - 1 else state.get("race_t", 0)
             d = race_detail(state, lq)
             d["race"] = out
             if ep:
@@ -815,18 +868,41 @@ def _step(state, res):
         res["errors"] += 1
         return
     known_before = set(state.get("borrowers", {}))
-    t1 = time.time()
-    fresh = scan(state, head, t0, res)
-    t2 = time.time()
-    race = judge_races(state, fresh, known_before, res)
-    t3 = time.time()
-    short = shortfalls(state, t0, res)
-    res["sec_parts"] = {"start": round(t1 - t0, 2), "logs": round(t2 - t1, 2), "race": round(t3 - t2, 2), "accounts": round(time.time() - t3, 2),
-                        "heavy": state.get("heavy")}      # どこで時間がかかっているか（12-23 01:42 に 1 回 13.47 秒）
-    eps = state["episodes"]
+    # 12-23：割れた人の確認をいちばん先に。前は古いログ・借金の読み直しの後で、1 回 38 秒かかっていた
+    parts = {}
+
+    def timed(name, f, *a):
+        t = time.time()
+        try:
+            return f(*a)
+        finally:
+            parts[name] = round(time.time() - t, 2)
+    first = not state.get("hot")
+    short = [] if first else timed("accounts", shortfalls, state, t0, res)
+    eps = state.setdefault("episodes", {})
+    skip_now = state.get("skip", {})
+    act = [b for b, _ in short if skip_now.get(b, 0) <= t0 and b not in eps]     # いま試すべき人。居れば、ほかの読み取りは次の回
+    fresh, race = [], {"won_race": 0, "lost_race": 0, "unknown": 0}
+    state.setdefault("race_cum", dict(race))
+    scanned = first or (not act and t0 - state.get("scan_t", 0) >= SCAN_SEC)
+    if scanned:
+        state["scan_t"] = t0
+        fresh = timed("logs", scan, state, head, t0, res)
+        race = timed("race", judge_races, state, fresh, known_before, res)
+        if first or state.get("heavy"):
+            timed("refresh", refresh, state, t0, res)
+        if first:
+            short = timed("accounts", shortfalls, state, t0, res)
+        elif state.get("heavy"):
+            try:
+                timed("warm", warm_routes, state, t0)
+            except Exception as e:  # noqa: BLE001
+                fail(res, rpc_kind(e), "warm:" + str(e)[:120])
+    res["sec_parts"] = {**parts, "heavy": bool(scanned and state.get("heavy"))}      # どこで時間がかかっているか
     short_set = {b for b, _ in short}
-    for b in [b for b in eps if b not in short_set]:
-        eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
+    if scanned:             # ログを読まない回で消すと、他人が取ったときに won_race を数え損なう
+        for b in [b for b in eps if b not in short_set]:
+            eps.pop(b)      # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     avax_usd = avax_price(state) if short else 0.0
     gas_price = int(rpc("eth_gasPrice", []), 16) if short else 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in short_set}

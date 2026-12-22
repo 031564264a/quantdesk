@@ -100,17 +100,22 @@ def fx(monkeypatch, tmp_path):
     return f
 
 
-def sim_rpc(hf=0.999, profit=18 * 10 ** 6, oracle_ok=True, liq_ok=True, log=None):
+def sim_rpc(hf=0.999, profit=18 * 10 ** 6, oracle_ok=True, liq_ok=True, log=None, batch=True):
     def rpc(chain, method, params, timeout=8, bulk=False):
+        if method == "eth_getTransactionCount":
+            return "0x7"
         assert method == "eth_simulateV1", method
         calls = params[0]["blockStateCalls"][0]["calls"]
         assert calls[0]["data"].startswith(follow.FORWARD)      # 必ず更新を先に置いて試す
         if log is not None:
-            log.append(calls[1])
+            log.append(calls[1:])
+        if not batch and len(calls) > 2:
+            raise RuntimeError("too many calls")
         first = {"status": "0x1" if oracle_ok else "0x0", "returnData": "0x", "gasUsed": "0x1"}
         if calls[1]["to"] == bot.MULTICALL3:
             row = encode(["uint256"] * 6, [0, 0, 0, 0, 0, int(hf * 1e18)])
-            return [{"calls": [first, {"status": "0x1", "gasUsed": "0x1", "returnData": "0x" + encode(["(bool,bytes)[]"], [[(True, row)]]).hex()}]}]
+            liq = {"status": "0x1" if liq_ok and hf < 1 else "0x0", "gasUsed": hex(900_000), "returnData": hex(profit)}
+            return [{"calls": [first, {"status": "0x1", "gasUsed": "0x1", "returnData": "0x" + encode(["(bool,bytes)[]"], [[(True, row)]]).hex()}] + [liq] * (len(calls) - 2)}]
         return [{"calls": [first, {"status": "0x1" if liq_ok else "0x0", "gasUsed": hex(900_000), "returnData": hex(profit)}]}]
     return rpc
 
@@ -134,7 +139,7 @@ def test_send_only_in_live_mode_after_guards(fx, monkeypatch):
     sent = []
     monkeypatch.setattr(bot, "rpc", sim_rpc())
     monkeypatch.setattr(bot, "MODE", "send")
-    monkeypatch.setattr(fx, "send", lambda best, gas, cost, price: sent.append((best["user"], price)) or ("0xh", 0, cost))
+    monkeypatch.setattr(fx, "send", lambda best, gas, cost, price, nonce=None: sent.append((best["user"], price)) or ("0xh", 0, cost))
     bot.KILL.write_text("")
     assert go(fx)["skip"] == "kill_switch" and sent == []
     bot.KILL.unlink()
@@ -149,6 +154,43 @@ def test_two_sends_in_a_row_do_not_share_a_nonce(fx, monkeypatch):
     ts = [threading.Thread(target=fx.send, args=(best, 1_170_000, 0.02, P)) for _ in range(2)]
     [t.start() for t in ts], [t.join() for t in ts]
     assert out == [7, 8, 9, 10]
+
+
+def test_one_round_trip_is_enough_and_falls_back(fx, monkeypatch):
+    """12-23：HF と清算を 1 回の往復で試す。通らない提供元なら、前と同じく分けて聞く。"""
+    log = []
+    monkeypatch.setattr(bot, "rpc", sim_rpc(log=log))
+    assert go(fx)["profit_usd"] == 18 and len(log) == 1 and [c["to"] for c in log[0]] == [bot.MULTICALL3, fx.ch.contract]
+    fx.done, log[:] = {}, []
+    monkeypatch.setattr(bot, "rpc", sim_rpc(log=log, batch=False))
+    assert go(fx)["profit_usd"] == 18 and len(log) == 3 and fx.s["batch_failed"] == 1
+
+
+def test_early_nonce_and_resend_of_the_first_tx(fx, monkeypatch):
+    """番号は先に読んだものを使う。1 本目が断られたら 1 回だけ出し直す（無いと 2 本目が入れない）。"""
+    out = []
+
+    def rpc(chain, m, p, timeout=8, bulk=False):
+        assert m == "eth_sendRawTransaction"
+        out.append(p[0]["nonce"])
+        if out.count(7) == 1 and p[0]["nonce"] == 7:
+            raise RuntimeError("busy")
+        return "0xh%d" % p[0]["nonce"]
+    monkeypatch.setattr(bot, "rpc", rpc)
+    monkeypatch.setattr(bot, "sign_tx", lambda tx, signer: tx)
+    best = {**fx.plans[USER][1][0], "user": USER, "profit": 18 * 10 ** 6, "profit_usd": 18.0, "gas_used": 900_000}
+    assert fx.send(best, 1_170_000, 0.02, P, bot.submit(lambda: "0x7"))[0] == "0xh8" and out == [7, 8, 7]
+
+
+def test_two_sources_use_the_first_and_measure_the_late_one():
+    clock = [100.0]
+    f = pf.Feed("polygon", ["wss://a.example", "wss://b.example"], [follow.FORWARD], clock=lambda: clock[0])
+    f.on_message(msg(oracle_tx()), "wss://b.example")
+    clock[0] += 0.3
+    f.on_message(msg(oracle_tx()), "wss://a.example")
+    s = f.stats()["sources"]
+    assert f.seq == 1 and f.pending(0, 0)["txs"][0]["t"] == 100.0
+    assert s["b.example"]["first_matched"] == 1 and s["a.example"]["late_ms_p50"] == 300 and s["a.example"]["first_matched"] == 0
 
 
 @pytest.mark.parametrize("kw,key", [({"hf": 1.0001}, None), ({"oracle_ok": False}, "update_failed"), ({"profit": 20_000}, "not_positive"),

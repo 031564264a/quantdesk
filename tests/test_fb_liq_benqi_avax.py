@@ -505,6 +505,7 @@ SEED_REAL = u.SEED_HEX
 def _no_seed(monkeypatch):
     """本物の借り手の一覧は、手元のチェーンのテストには入れない（居ない人ばかりになる）。"""
     monkeypatch.setattr(u, "SEED_HEX", "")
+    monkeypatch.setattr(u, "SCAN_SEC", 0)
 
 
 def test_seed_borrowers_and_back_budget(monkeypatch):
@@ -534,3 +535,68 @@ def test_seed_borrowers_and_back_budget(monkeypatch):
     st, res = {"markets": {}, "fwd": 50_000, "back": 50_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
     u.scan(*((st, 50_100, 1000.0, res) if u.scan.__code__.co_argcount == 4 else (st, 50_100, res)))
     assert len(asked) == 2          # 新しい側 1 回と、古い側 1 回だけ
+
+
+def test_hot_check_comes_first_and_opportunity_skips_other_reads(monkeypatch):
+    """2 回目からは割れた人の確認が先。割れた人が居る回は、ログ・借金の読み直しをしない。"""
+    seq, bad = [], []
+    A = "0x" + "a1" * 20
+    monkeypatch.setattr(u, "load_markets", lambda st, now: st.update(markets={}, core=A, oracle=A, cf=1, inc=1, markets_skipped=0))
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: "0x64")
+    monkeypatch.setattr(u, "avax_price", lambda st: 5.5)
+    monkeypatch.setattr(u, "scan", lambda st, *a: (seq.append("logs"), st.update(heavy=True, borrowers={A: 1}, active={}), [])[2])
+    monkeypatch.setattr(u, "judge_races", lambda *a: {"won_race": 0, "lost_race": 0, "unknown": 0})
+    monkeypatch.setattr(u, "refresh", lambda st, *a: (seq.append("refresh"), st.update(hot=[A]))[0])
+    monkeypatch.setattr(u, "warm_routes", lambda *a: seq.append("warm"))
+    monkeypatch.setattr(u, "shortfalls", lambda *a: (seq.append("hot"), list(bad))[1])
+    monkeypatch.setattr(u, "positions_of", lambda *a: (seq.append("try"), [])[1])
+    st = {"scan": {}, "fwd": 0, "back": 0, "back_floor": 0}
+    assert u.step(st)["errors"] == 0 and seq == ["logs", "refresh", "hot"]
+    seq.clear()
+    assert u.step(st)["errors"] == 0 and seq == ["hot", "logs", "refresh", "warm"]
+    seq.clear()
+    bad.append((A, 5))
+    u.step(st)
+    assert seq == ["hot", "try"]
+
+
+def test_debts_are_reread_once_per_round(monkeypatch):
+    clock, asked = [10_000.0], []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "read_debts", lambda st, bs: (asked.append(len(bs)), {b: 1.0 for b in bs})[1])
+    st = {"borrowers": {str(i): 1 for i in range(150)}}
+    for _ in range(3):
+        u.refresh_debts(st)
+        clock[0] += 30
+    assert asked == [150]
+    n = len(asked)
+    clock[0] += u.DEBT_ROUND_SEC
+    u.refresh_debts(st)
+    assert len(asked) == n + 1 and asked[-1] == 150
+    st["borrowers"]["new"] = 1
+    clock[0] += 1
+    u.refresh_debts(st)
+    assert asked[-1] == 1                                   # 新しい人だけはすぐ読む
+
+
+@pytest.mark.parametrize("peak,most", [((1, 1), 11), ((3, 10), 11), ((1, 10), 11), ((1, 20), 11)])
+def test_simulate_climbs_to_the_same_best_with_fewer_calls(monkeypatch, peak, most):
+    """大きさの山登りは、全部試した場合と同じ答えになる。2 回目は覚えた道だけを比べる。"""
+    C, D, calls = "0x" + "c1" * 20, "0x" + "d1" * 20, []
+    routes = [[["0x" + f"{i:02x}" * 20, 0, 500, D]] for i in range(1, 6)]
+    pair = {"t_coll": C, "t_debt": D, "repay": 10 ** 9}
+    monkeypatch.setattr(u, "find_routes", lambda *a: routes)
+    want = 10 ** 9 * peak[0] // peak[1]
+
+    def call(to, data, frm=None, override=None, gas=None, block="latest"):
+        a = decode(u.LIQ_TYPES, data[4:])
+        calls.append(a[3])
+        k = int(a[4][0][0][2:4], 16)
+        return encode(["uint256"], [max(0, 10 ** 12 - abs(a[3] - want) * 100) + k])
+    monkeypatch.setattr(u, "call", call)
+    st = {"markets": {C: C, D: D}}
+    b = u.simulate(st, "0x" + "ee" * 20, pair, 1000.0, 9e12, [])
+    assert b["repay"] == want and b["route"] == routes[4] and len(calls) <= 5 + 8
+    calls.clear()
+    b = u.simulate(st, "0x" + "ee" * 20, pair, 1001.0, 9e12, [])
+    assert b["repay"] == want and b["route"] == routes[4] and len(calls) <= most

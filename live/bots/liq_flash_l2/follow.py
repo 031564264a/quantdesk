@@ -22,7 +22,9 @@ CHAINS = {"polygon": {"quoter": "0x61fFE014bA17989E743c5F6cB21bF9697530B21e"}}  
 SEND = True                 # 12-23 オーナー許可「はい本番でお願いします」（計測では 3 回とも準備でき、比べられた 2 回は相手より先）
 FORWARD = "0x6fadcf72"
 NEAR_HF, NEAR_MAX = 1.02, 40      # 更新 1 回で動くのはふつう 0.1〜0.5%、大きいときは 1.1%（99379806）
-SPEC_HF, SPEC_MAX = 1.003, 4      # 更新後の HF を待たずに試算を出す借り手
+SPEC_HF, SPEC_MAX = 1.011, 8      # HF と同じ 1 回の試算に清算も並べる借り手（12-23：1.003・4 人 → 1.011・8 人。往復が増えないため）
+GAS_HF = 25_000_000              # 40 人の HF をまとめて読むガス
+SEND_GAP_SEC = 0.01              # 1 本目を出してから 2 本目を出すまで。返事は待たない
 PREP_SEC, PLAN_SEC, FEED_SEC = 20, 180, 3600
 GAS_SIM = 3_000_000
 TOP_JOBS = 3
@@ -193,6 +195,33 @@ class Follow(threading.Thread):
         c = r[0]["calls"]
         return c[0]["status"] == "0x1", c[1]
 
+    def sim_all(self, tx, users, spec):
+        """1 回の往復で「更新 → 全員の HF → 清算（見積もりの良い順）」を試す。({借り手: HF} か None, [成功した清算])。
+        清算は続けて動くので、2 つ目以降は前の清算で値が動いた後の利益（少なめに出る）。割れていない人の清算は取り消しになり、後ろに影響しない。"""
+        a = self.api
+        data = a.S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(self.ch.c["pool"], a.S_UAD + encode(["address"], [u])) for u in users]])
+        calls = [{"from": tx["from"], "to": tx["to"], "data": tx["input"], "gas": tx["gas"]}, {"to": a.MULTICALL3, "data": "0x" + data.hex(), "gas": hex(GAS_HF)}]
+        for u, p in spec:
+            d = a.liq_data(p["collateral"], p["debt"], u, p["amount"], p["path"], 0)
+            calls.append({"from": a.OWNER, "to": self.ch.contract, "data": "0x" + d.hex(), "gas": hex(GAS_SIM)})
+        st = {"calls": calls}
+        if a.MODE != "send":
+            st["stateOverrides"] = a.dry_override(self.ch.c)
+        c = a.rpc(self.n, "eth_simulateV1", [{"blockStateCalls": [st], "validation": False}, "latest"], 4)[0]["calls"]
+        if c[0]["status"] != "0x1":
+            return None, []
+        if c[1]["status"] != "0x1":
+            raise RuntimeError("hf simulation failed")
+        rows = decode(["(bool,bytes)[]"], bytes.fromhex(c[1]["returnData"][2:]))[0]
+        hf = {u: int.from_bytes(b[160:192], "big") / 1e18 for u, (k, b) in zip(users, rows) if k}
+        return hf, [self._liq_row(u, p, r) for (u, p), r in zip(spec, c[2:]) if r["status"] == "0x1"]
+
+    @staticmethod
+    def _liq_row(user, plan, r):
+        profit = int(r["returnData"], 16)
+        return {**plan, "user": user, "profit": profit, "gas_used": int(r["gasUsed"], 16),
+                "profit_usd": profit * plan["debt_price"] / 10 ** plan["debt_dec"] / 1e8}
+
     def sim_hf(self, tx, users):
         a = self.api
         data = a.S_TRY + encode(["bool", "(address,bytes)[]"], [False, [(self.ch.c["pool"], a.S_UAD + encode(["address"], [u])) for u in users]])
@@ -210,9 +239,7 @@ class Follow(threading.Thread):
         ok, r = self._sim(tx, {"from": a.OWNER, "to": self.ch.contract, "data": "0x" + data.hex(), "gas": hex(GAS_SIM)})
         if not ok or r["status"] != "0x1":
             return None
-        profit = int(r["returnData"], 16)
-        return {**plan, "user": user, "profit": profit, "gas_used": int(r["gasUsed"], 16),
-                "profit_usd": profit * plan["debt_price"] / 10 ** plan["debt_dec"] / 1e8}
+        return self._liq_row(user, plan, r)
 
     def on_update(self, item, now=None):
         """pending の更新 1 件。送れる清算があれば計測（SEND なら送信）する。"""
@@ -226,8 +253,15 @@ class Follow(threading.Thread):
             return None
         est = lambda u: self.plans[u][1][0]["est_usd"]  # noqa: E731
         spec = [(u, self.plans[u][1][0]) for u in sorted([u for h, u in near if h < SPEC_HF], key=est, reverse=True)[:SPEC_MAX]]
-        jobs = {u: self.api.submit(self.sim_liq, tx, u, p) for u, p in spec}
-        hf = self.sim_hf(tx, [u for _, u in near])
+        # 番号（nonce）は試算と同時に読み始める（前は送る直前に読んでいた）。新しさは同じ
+        nonce = self.api.submit(self.api.rpc, self.n, "eth_getTransactionCount", [self.api.OWNER, "pending"]) if SEND and self.api.MODE == "send" else None
+        tried = {u for u, _ in spec}
+        try:
+            hf, got = self.sim_all(tx, [u for _, u in near], spec)
+        except Exception as e:  # noqa: BLE001
+            self.s["batch_failed"] = self.s.get("batch_failed", 0) + 1      # まとめた試算が通らない提供元：前と同じく分けて聞く
+            self.s["batch_error"] = str(e)[:160]
+            hf, got, tried = self.sim_hf(tx, [u for _, u in near]), [], set()
         if hf is None:
             self.s["update_failed"] += 1      # もう入った後の更新など
             return None
@@ -236,10 +270,9 @@ class Follow(threading.Thread):
         self.s["min_hf_recent"] = (self.s.get("min_hf_recent") or [])[-9:] + [round(min(hf.values()), 5)] if hf else []
         if not hit:
             return None
-        got = [r for u in hit if u in jobs and (r := jobs[u].result())]
-        rest = [(u, p) for u in sorted(hit, key=est, reverse=True) for i, p in enumerate(self.plans[u][1][:TOP_JOBS]) if not (i == 0 and u in jobs)]
+        rest = [(u, p) for u in sorted(hit, key=est, reverse=True) for i, p in enumerate(self.plans[u][1][:TOP_JOBS]) if not (i == 0 and u in tried)]
         # 見積もりで一番良い組がもう通っていれば、残りを待たない（待つほど並びが後ろになる）
-        if not got or any(est(u) > 1.5 * max(r["profit_usd"] for r in got) for u in hit if u not in jobs):
+        if not got or any(est(u) > 1.5 * max(r["profit_usd"] for r in got) for u in hit if u not in {r["user"] for r in got}):
             more = [self.api.submit(self.sim_liq, tx, u, p) for u, p in rest[:12]]
             got += [r for j in more if (r := j.result())]
         ev = {"event": "follow", "chain": self.n, "t": t_seen, "oracle_tx": tx["hash"], "gas_gwei": price / 1e9, "hit": hit[:5],
@@ -248,7 +281,7 @@ class Follow(threading.Thread):
         if best is None:
             self._later(ev, None)
             return ev
-        return self.decide(tx, price, best, ev)
+        return self.decide(tx, price, best, ev, nonce)
 
     def native_usd(self):
         """POL の値段。prep が 20 秒ごとに読んだものを使う（更新が見えてから読むと遅れる）。"""
@@ -256,7 +289,7 @@ class Follow(threading.Thread):
             self.native = self.ch.native_usd()
         return self.native
 
-    def decide(self, tx, price, best, ev):
+    def decide(self, tx, price, best, ev, nonce=None):
         a, ch = self.api, self.ch
         native = self.native_usd()
         gas = min(int(best["gas_used"] * 1.3), a.GAS_LIMIT_MAX)
@@ -282,20 +315,23 @@ class Follow(threading.Thread):
         if time.time() - last < 10:          # 同じ借り手に続けて出さない
             return None
         self.done[best["user"]] = time.time()
-        self._later(ev, self.send(best, gas, cost, price) if SEND and a.MODE == "send" else None)
+        self._later(ev, self.send(best, gas, cost, price, nonce) if SEND and a.MODE == "send" else None)
         return ev
 
-    def send(self, best, gas, cost, price):
+    def send(self, best, gas, cost, price, nonce=None):
         """2 本：自分あての 0 円（21,000 ガス・更新と同じ価格）→ 清算（1 wei だけ高い）。番号が続くので清算は必ず 1 本目の後ろ。"""
         a, ch = self.api, self.ch
         need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
         data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
         with self.send_lock:       # 更新が続けて来ると別のスレッドが同時に送る。同じ番号を使わない
-            return self._send2(data, gas, cost, price)
+            return self._send2(data, gas, cost, price, nonce)
 
-    def _send2(self, data, gas, cost, price):
+    def _send2(self, data, gas, cost, price, early=None):
         a, ch = self.api, self.ch
-        nonce = int(a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
+        try:
+            nonce = int(early.result(1) if early else a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
+        except Exception:  # noqa: BLE001
+            nonce = int(a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
         last, at = self.last_nonce
         if time.time() - at < 10:       # 送った直後は、別の提供元の pending にまだ出ていないことがある
             nonce = max(nonce, last + 1)
@@ -303,8 +339,18 @@ class Follow(threading.Thread):
                                      "gas": g, "to": to, "value": 0, "data": d}
         raws = [j.result() for j in [a.submit(a.sign_tx, t, ch.signer) for t in
                                      (mk(0, price, 21000, a.OWNER, "0x"), mk(1, price + 1, gas, ch.contract, "0x" + data.hex()))]]
-        a.rpc(self.n, "eth_sendRawTransaction", [raws[0]])
+        first = a.submit(a.rpc, self.n, "eth_sendRawTransaction", [raws[0]])
+        time.sleep(SEND_GAP_SEC)
         h = a.rpc(self.n, "eth_sendRawTransaction", [raws[1]])
+        try:
+            first.result(8)
+        except Exception as e:  # noqa: BLE001
+            if "known" not in str(e).lower():         # 1 本目が無いと 2 本目は入れない：1 回だけ出し直す
+                self._err(e)
+                try:
+                    a.rpc(self.n, "eth_sendRawTransaction", [raws[0]])
+                except Exception as e2:  # noqa: BLE001
+                    self._err(e2)
         self.last_nonce = (nonce + 1, time.time())
         self.s["sent"] += 1
         ch.s["sent"] = ch.s.get("sent", 0) + 1

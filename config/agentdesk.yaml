@@ -27,7 +27,8 @@ rpc:
   research_reserve_block: 0.3  # 残り枠がこれを下回ったら research を断る（16:40：0.5→0.3。公開ノードの月の枠は自分で決めた目安なので）
   cache_ttl_sec: 2
   pending_feeds:            # 12-22：まだ入っていない取引（pending）の受け取り。0x6fadcf72 は Chainlink の値段の更新（forward）
-    - {chain: polygon, url: "wss://polygon-bor-rpc.publicnode.com", selectors: ["0x6fadcf72"]}
+    # 12-23：2 本を同時に聞き、先に届いた方を使う（PC で測ると quiknode の方が更新 20 件中 20 件で先、中央値 約 0.3 秒）。どちらが先だったかは relay_stats の sources
+    - {chain: polygon, urls: ["wss://polygon-bor-rpc.publicnode.com", "wss://rpc-mainnet.matic.quiknode.pro"], selectors: ["0x6fadcf72"]}
   providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
     - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper]}
     - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [live, paper, research]}  # 12-22 同じ
@@ -54,6 +55,8 @@ rpc:
     - {name: drpc_optimism, chains: [optimism], url: "${DRPC_OPTIMISM_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}
     - {name: drpc_polygon, chains: [polygon], url: "${DRPC_POLYGON_URL}", rps: 5, monthly: 3000000, lanes: [live, paper, research]}  # 12-22 オーナー指示：本番の Polygon の待ちを減らす
     - {name: drpc_avalanche, chains: [avalanche], url: "${DRPC_AVALANCHE_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}
+    # 12-23：Avalanche 公式の公開の窓口。paper の待ちが 1 回 約 1 秒あった。state override・120 人まとめ読みが通る。ログは 1 回 100 ブロックまで。本番は avax_public のまま
+    - {name: avax_official, chains: [avalanche], url: "https://api.avax.network/ext/bc/C/rpc", rps: 8, monthly: 30000000, lanes: [paper, research]}
     - {name: drpc_bsc, chains: [bsc], url: "${DRPC_BSC_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}
     - {name: drpc_gnosis, chains: [gnosis], url: "${DRPC_GNOSIS_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}
     - {name: drpc_scroll, chains: [scroll], url: "${DRPC_SCROLL_URL}", rps: 5, monthly: 3000000, lanes: [paper, research]}
