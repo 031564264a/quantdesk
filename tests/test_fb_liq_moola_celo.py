@@ -94,6 +94,52 @@ def test_curve_pool_is_used_as_second_hop(monkeypatch):
     assert [[u.EVIDENCE_POOLS[0], 0, u.USDT], [next(iter(u.CURVE_POOLS)), 5, u.USDM]] in r
 
 
+def fake_market(monkeypatch, split_gain):
+    """返済 r・割合 b で利益が決まる偽の市場。試した (返済, 割合) を記録する。"""
+    tried = []
+
+    def call(to, data, frm=None, override=None):
+        a = decode(["(address,uint256,address)", "uint8", "address", "address", "address", "uint256", u.PATHS, "uint256"], data[4:])
+        r, bps = a[5] / E18, a[6][2]
+        assert bool(a[6][1]) == bool(bps)
+        best = 6850 if bps else 5500
+        p = 0.05 * r * (1 - r / best / 2) + ((split_gain - abs(bps - 2000) / 100) if bps else 0)
+        tried.append((round(r), bps))
+        if p <= 0:
+            raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0x" + u.sel("SwapShort(uint256,uint256)").hex() + "00" * 64})
+        return encode(["uint256"], [int(p * E18)])
+    monkeypatch.setattr(u, "call", call)
+    return tried
+
+
+MAIN = [[u.EVIDENCE_POOLS[0], 0, u.USDT], [next(iter(u.CURVE_POOLS)), 5, u.USDM]]
+
+
+def sim_big(debt=41168, route=None, coll=u.WNATIVE):
+    st = {"routes": {f"{coll}|{u.USDM}": {"t": 0, "r": [route or MAIN]}}}
+    return u.simulate(st, "0x" + "aa" * 20, {"coll": coll, "debt": u.USDM, "amount": debt * E18, "debt_dec": 18, "debt_usd": float(debt)}, 0, time.time() + 60, [])
+
+
+def test_simulate_picks_the_better_of_one_and_two_paths(monkeypatch):
+    fake_market(monkeypatch, 30)
+    b = sim_big()
+    assert b["split"][1] == 2000 and round(b["amount"] / E18) == 6850 and b["profit"] > b["one_path_profit"]
+    info = u.split_info(b, {"debt_dec": 18})
+    assert info["split_bps"] == 2000 and info["repay"] == 6850 and info["one_path_profit"] == pytest.approx(137.5)
+    fake_market(monkeypatch, -200)                              # 分けると損なら 1 本のまま
+    b = sim_big()
+    assert b["split"] is None and round(b["amount"] / E18) == 5500 and u.split_info(b, {"debt_dec": 18})["split_bps"] == 0
+
+
+def test_two_paths_only_for_large_celo_and_disjoint_pools(monkeypatch):
+    tried = fake_market(monkeypatch, 30)
+    assert sim_big(debt=900)["split"] is None and all(bps == 0 for _r, bps in tried)       # 小口
+    assert sim_big(coll=u.EURM)["split"] is None                                             # 測っていない担保
+    shared = [[u.EVIDENCE_POOLS[1], 0, u.WETH], [u.EVIDENCE_POOLS[2], 0, u.USDT], [next(iter(u.CURVE_POOLS)), 5, u.USDM]]
+    assert sim_big(route=shared)["split"] is None                                            # 1 本目と同じプール
+    assert max(u.sizes_for({"amount": 9000 * E18, "debt_usd": 9000.0})) == 4500 * E18        # 借入の半分を超えて借りない
+
+
 def test_rpc_down_keeps_required_keys(monkeypatch):
     monkeypatch.setattr(u, "rpc", lambda *a, **k: (_ for _ in ()).throw(requests.ConnectionError("refused")))
     r = u.step({})
@@ -155,6 +201,49 @@ def test_bytecode_swaps_through_curve_and_reverts_when_short(monkeypatch):
         with pytest.raises(u.RpcError) as e:                       # 更新がまだなら先頭で取り消す
             u.call(u.DRY_ADDR, u.liq_data(3, coll, debt, me, 100 * E18, [[curve, 5, debt]], 0, 1001), frm=u.DRY_OWNER, override=u.dry_override())
         assert u.classify_revert(e.value)[1] == "NotUpdatedYet"
+
+        # ---- 担保を 2 本に分けて売る（12-23）。1 本目は v2 型の浅いペア、2 本目は 中継の通貨 → 集中流動性 → Curve の 3 段
+        mid, mid2 = (new("Token", ("uint8",), (18,)) for _ in range(2))
+        pair = new("MockPair", ("address", "address"), (coll, debt))
+        cl1 = new("MockCLPool", ("address", "address", "uint256"), (coll, mid, E18 * 97 // 100))
+        cl2 = new("MockCLPool", ("address", "address", "uint256"), (mid, mid2, E18))
+        curve2 = new("MockCurvePool", ("address", "address", "uint256"), (mid2, debt, 10))
+        for t, to in ((coll, pair), (debt, pair), (mid, cl1), (mid2, cl2), (debt, curve2)):
+            do(t, "mint(address,uint256)", ["address", "uint256"], [to, 1000 * E18])
+        do(pair, "sync()", [], [])
+        one, two = [[pair, 3, debt]], ([cl1, 0, mid], [cl2, 0, mid2], [curve2, 5, debt])
+        sim = lambda split, mp=0, route=one: decode(["uint256"], u.call(u.DRY_ADDR, u.liq_data(3, coll, debt, me, 100 * E18, route, mp, split=split), frm=u.DRY_OWNER, override=u.dry_override()))[0]  # noqa: E731
+
+        def by_hand(bps):                                          # 契約と別に計算した利益
+            allc = 110 * E18
+            b = allc * bps // 10000
+            x = (allc - b) * 997
+            rate = lambda a, r: a * r // E18  # noqa: E731
+            t0_is_coll = int(coll, 16) < int(mid, 16)
+            m1 = rate(b, E18 * 97 // 100) if t0_is_coll else b * E18 // (10 ** 36 // (E18 * 97 // 100))
+            return x * 1000 * E18 // (1000 * E18 * 1000 + x) + m1 * 9990 // 10000 - 100 * E18 - 100 * E18 * 5 // 10000
+        single, split = by_hand(0), by_hand(6000)
+        assert split > 0 and split > single
+        with pytest.raises(u.RpcError) as e:                       # 1 本だと浅いペアで足りず、返済できずに取り消し
+            sim(None)
+        assert single < 0 and u.classify_revert(e.value) == ("sim_revert_swap", "SwapShort")
+        assert sim((two, 6000)) == split
+        with pytest.raises(u.RpcError) as e:                       # 最低利益に 1 足りないと取り消し
+            sim((two, 6000), split + 1)
+        assert u.classify_revert(e.value) == ("sim_negative", "NotEnoughProfit")
+        for bad in ((two, 0), (two, 10000), ((), 6000), (two[:2], 6000), (two + ([curve2, 5, mid2],), 6000)):       # 割合・道の形の誤り
+            with pytest.raises(u.RpcError) as e:
+                sim(bad)
+            assert u.classify_revert(e.value)[1] == "BadRoute"
+
+        # 本物の取引として送る：利益は全部 owner へ、貸し手には手数料つきで返り、契約には何も残らない
+        c = tx("0x" + art["bin"] + encode(["address"] * 5, [me, pool, u.ZERO, u.ZERO, pool]).hex())
+        bal = lambda t, who: decode(["uint256"], u.call(t, u.S_BALANCE + u.addr_word(who)))[0]  # noqa: E731
+        b_me, b_pool = bal(debt, me), bal(debt, pool)
+        tx("0x" + u.liq_data(3, coll, debt, me, 100 * E18, one, split, split=(two, 6000)).hex(), c)
+        assert bal(debt, me) - b_me == split
+        assert bal(debt, pool) - b_pool == 100 * E18 + 100 * E18 * 5 // 10000          # 清算の返済 100 ＋ 借りた分の手数料
+        assert [bal(t, c) for t in (coll, debt, mid, mid2)] == [0, 0, 0, 0]
     finally:
         p.terminate()
         p.wait()

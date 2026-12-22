@@ -5,6 +5,7 @@ pragma solidity 0.8.24;
 /// 中身は bots/fb_liq_aave2_avax/live/Contract.sol に、bots/fb_liq_euler_arb_0a1e/live/Contract.sol の Curve の換金（kind 5）を足したもの。
 /// まねた相手：Celo の清算人の契約 0xd66b0b8eb56d7cdd7a87adf218bb690e01b2c413（証拠 0x2ce406fd…37cb、残った額 172 USDm）。
 /// 流れ：Aave v3 の Pool から借りる（src 3）→ pool.liquidationCall → 担保をプール直で換金（最大 3 段）→ 返す → 残りを owner へ。
+/// 12-23：担保を 2 本の道に分けて売れるようにした（相手と同じ。相手は CELO の 2 割ほどを WETH 経由で売る）。route2 が空なら今までどおり 1 本。
 /// 1 回の最大損失の保証（guarantor: atomic_revert）：利益不足・換金不足・清算の失敗はどれもリバートし、失うのはガス代だけ。
 
 interface IERC20 {
@@ -32,6 +33,13 @@ struct Hop {
     address pool;
     uint8 kind;
     address tokenOut;
+}
+
+/// 担保の売り方：route で全部。route2 があれば担保の bps2 / 10000 を route2、残りを route で売る（どちらも最後は借入の資産）。
+struct Paths {
+    Hop[] route;
+    Hop[] route2;
+    uint16 bps2;
 }
 
 interface ICLPool {
@@ -98,19 +106,19 @@ contract AaveForkLiquidator {
         aave = aave_;
     }
 
-    /// 清算を 1 回。route は担保の資産 → 借入の資産（同じ資産なら空）。利益（借入の資産の増分）が minProfit 未満ならリバート。
+    /// 清算を 1 回。paths の道は担保の資産 → 借入の資産（同じ資産なら空）。利益（借入の資産の増分）が minProfit 未満ならリバート。
     function liquidate(
         uint8 src,
         address collateral,
         address debt,
         address user,
         uint256 debtToCover,
-        Hop[] calldata route,
+        Paths calldata paths,
         uint256 minProfit
     ) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
         if (active != 0) revert Busy();
-        profit = _liquidate(src, collateral, debt, user, debtToCover, route, minProfit);
+        profit = _liquidate(src, collateral, debt, user, debtToCover, paths, minProfit);
     }
 
     /// 値段の更新のすぐ後ろに並ぶ入口（12-22。大口の勝者 4 人と同じ並び：relay() → 清算 → 換金）。
@@ -122,7 +130,7 @@ contract AaveForkLiquidator {
         address debt,
         address user,
         uint256 debtToCover,
-        Hop[] calldata route,
+        Paths calldata paths,
         uint256 minProfit
     ) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
@@ -130,7 +138,7 @@ contract AaveForkLiquidator {
         (,,, uint256 updatedAt,) = IFeed(r.feed).latestRoundData();
         if (updatedAt < r.minUpdatedAt) revert NotUpdatedYet();
         try IRelayer(r.relayer).relay() {} catch {}
-        profit = _liquidate(src, collateral, debt, user, debtToCover, route, minProfit);
+        profit = _liquidate(src, collateral, debt, user, debtToCover, paths, minProfit);
     }
 
     function _liquidate(
@@ -139,14 +147,13 @@ contract AaveForkLiquidator {
         address debt,
         address user,
         uint256 debtToCover,
-        Hop[] calldata route,
+        Paths calldata paths,
         uint256 minProfit
     ) private returns (uint256 profit) {
-        if (route.length > 3) revert BadRoute();
-        if (route.length == 0 ? collateral != debt : route[route.length - 1].tokenOut != debt) revert BadRoute();
+        _checkPaths(paths, collateral, debt);
         active = 1;
         uint256 before = IERC20(debt).balanceOf(address(this));
-        bytes memory data = abi.encode(collateral, debt, user, route);
+        bytes memory data = abi.encode(collateral, debt, user, paths);
         if (src == 0) {
             if (morpho == address(0)) revert BadSource();
             IMorphoFlash(morpho).flashLoan(debt, debtToCover, data);
@@ -171,6 +178,19 @@ contract AaveForkLiquidator {
         active = 0;
         if (afterBal > 0) _transfer(debt, owner, afterBal);
         emit Liquidated(user, collateral, debt, profit);
+    }
+
+    /// 道の形を借りる前に確かめる：各 3 段まで、最後は借入の資産。2 本のときは分ける割合が 0 と全部の間。
+    function _checkPaths(Paths calldata p, address collateral, address debt) private pure {
+        uint256 n = p.route.length;
+        uint256 m = p.route2.length;
+        if (n > 3 || m > 3) revert BadRoute();
+        if (n == 0 ? collateral != debt : p.route[n - 1].tokenOut != debt) revert BadRoute();
+        if (m == 0) {
+            if (p.bps2 != 0) revert BadRoute();
+        } else if (n == 0 || p.bps2 == 0 || p.bps2 >= 10000 || p.route2[m - 1].tokenOut != debt) {
+            revert BadRoute();
+        }
     }
 
     /// Morpho Blue のフラッシュローンのコールバック。返済は Morpho が引き取る（承認する）。
@@ -207,21 +227,27 @@ contract AaveForkLiquidator {
     function _run(uint256 amount, uint256 owe, bytes memory data) private returns (address debt) {
         address collateral;
         address user;
-        Hop[] memory route;
-        (collateral, debt, user, route) = abi.decode(data, (address, address, address, Hop[]));
+        Paths memory p;
+        (collateral, debt, user, p) = abi.decode(data, (address, address, address, Paths));
         _approve(debt, pool, amount);
         ILendingPool(pool).liquidationCall(collateral, debt, user, amount, false);
         _approve(debt, pool, 0);
-        if (route.length > 0) {
-            address tokenIn = collateral;
-            uint256 amt = IERC20(collateral).balanceOf(address(this));
-            for (uint256 i = 0; i < route.length; i++) {
-                amt = _swap(route[i], tokenIn, amt);
-                tokenIn = route[i].tokenOut;
-            }
+        if (p.route.length > 0) {
+            uint256 all = IERC20(collateral).balanceOf(address(this));
+            uint256 part2 = all * p.bps2 / 10000; // 1 本のときは 0
+            if (part2 > 0) _sell(p.route2, collateral, part2);
+            _sell(p.route, collateral, all - part2); // 端数はこちら。担保は残らない
         }
         uint256 have = IERC20(debt).balanceOf(address(this));
         if (have < owe) revert SwapShort(have, owe);
+    }
+
+    /// amt の tokenIn を道の順に売る。
+    function _sell(Hop[] memory route, address tokenIn, uint256 amt) private {
+        for (uint256 i = 0; i < route.length; i++) {
+            amt = _swap(route[i], tokenIn, amt);
+            tokenIn = route[i].tokenOut;
+        }
     }
 
     function _swap(Hop memory h, address tokenIn, uint256 amountIn) private returns (uint256 out) {
