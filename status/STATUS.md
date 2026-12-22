@@ -1,4 +1,4 @@
-# STATUS（12-23 01:39 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 01:42 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-23 01:31 auto rejected liq_aave_fork:aave_auto_ethereum_0xd55b0
-- card 12-23 01:35 openrouter:google claimed liq_aave_fork:aave_auto_sei_0x4a4d9a
 - card 12-23 01:35 openrouter:google error liq_aave_fork:aave_auto_sei_0x4a4d9a
+- card 12-23 01:40 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0xcfa5ae
+- card 12-23 01:40 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
 - codex 12-23 00:30  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 01:01  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 01:32  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 01:35 openrouter:google HTTP 401 
-- free 12-23 01:35 openrouter:google cardfill: HTTP 401 
-- free 12-23 01:36 openrouter:google no_card 
+- free 12-23 01:40 openrouter:google HTTP 401 
+- free 12-23 01:40 openrouter:google cardfill: HTTP 401 
+- free 12-23 01:41 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P96 DefiLlama 調査で時間切れの行が「見た」ことになって飛ばされる：サーバー 19:15 JST の回の Arbitrum（wiki 1（open **12-20）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P120 Morpho の本番 bot の試算の失敗 21 万回・試算プラス 0、遅くても取れた額の水増し（BSC 18,711 ドルは実際に残った額（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 53 / notes の全ページ 10345
+- 渡したページ 53 / notes の全ページ 10350
