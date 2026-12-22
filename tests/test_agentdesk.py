@@ -202,7 +202,7 @@ def test_router_fails_over_on_plan_errors():
     # 無料枠のエラーは提供元ごと外す
     m = Provider("drpc_m", ["mantle"], "http://m", 1000, 10**9, ["paper"])
     r2 = Router([m], clock=lambda: t[0], sleep=lambda s: None)
-    out = r2.call("paper", "mantle", "eth_call", [{}], lambda p, x: ({"error": {"code": 35, "message": "this method is not on the free plan, please upgrade"}}, 1.0))
+    out = r2.call("paper", "mantle", "eth_call", [{}], lambda p, x: ({"error": {"code": 35, "message": "your free plan has ended, please upgrade"}}, 1.0))
     assert "free plan" in out["error"]["message"] and m.cooldown_until > 0
     # 引数の誤りや revert は提供元の問題ではない
     assert not is_plan_error({"code": -32000, "message": "block range too large"})
