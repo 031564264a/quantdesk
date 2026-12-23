@@ -1,7 +1,7 @@
-# linea 0xe25aab46ef35aaca019520bc2b70d7a082dbfbf6（scout: ds_scout_crash_liq_leftovers、2026-12-24 06:49 JST 更新）
+# linea 0xe25aab46ef35aaca019520bc2b70d7a082dbfbf6（scout: ds_scout_crash_liq_leftovers、2026-12-24 07:49 JST 更新）
 
 - 手口：Aave系の清算（LiquidationCall）・マイナーL2の急落取りこぼし窓（呼び出し先 0xc47b8c00b0f69a36fa203ffeac0334874574a8ac）
-- 直近24時間：5 回、推定利益 578.0272 ドル、平均ガス代 0.211736 ドル
+- 直近24時間：8 回、推定利益 2401.6772 ドル、平均ガス代 0.200444 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xb7d37625d840acad78cab9ab05eba2af50d9ac68d542d908ddbbb8adf7b46358, 0xa910fd3a1d06651f8edaf7df14291106c665478a384d67e50373f13031567db3, 0xc2ef406e51ff88ad7669143503ddb10fe8aef702bcb212cf295ace34950e7561, 0xe1c81cb6976cb1cd95133b4b3e6ef62feb5c85af27f78b184574f91cd86d8f8d, 0xd9c2d9cd6cfe01f1e5ddf193ad34dfa5bd333a115aa4c53bad00302262846c65
+- 証拠の取引：0x310ca50a8ddfec55c0466588a4e99d9d83f4edb58cd9fb6fc6f4ffafe7904356, 0x9c7510fc292004415b9f90907d5c03a7c5891a44713469cf6ab36428992a4043, 0x7ad8543b1c942822dceeaa06f3fe3de52bf73e0f92c9cf6dbd3119888993823f, 0x1e16f1ea299283473b2087bf099f2b0f25cfbba08ae00194e1be296d76595b4b, 0x7577f2d4f3cab82c51c775e1b57df06af68612aaf725a3b32634ce006d5cb0d2
 - 出典：scout 単位 ds_scout_crash_liq_leftovers の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
