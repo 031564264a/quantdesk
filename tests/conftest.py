@@ -17,3 +17,14 @@ import shutil  # noqa: E402
 
 if not os.path.exists("/opt/tools/solc") and shutil.which("solc"):
     os.environ.setdefault("FOUNDRY_SOLC", shutil.which("solc"))
+
+# 12-23：Windows では、requests.post が毎回つなぎ直して残すポートが約 4 分ふさがり、全部のテストを同時に動かすと約 1.6 万個を使い切る
+# （WinError 10048 で 45 件失敗、TIME_WAIT 14,927 個）。手元の anvil への接続だけ使い回す。サーバー（Linux）では何もしない。
+if sys.platform == "win32":
+    import requests  # noqa: E402
+
+    _new, _keep = requests.post, requests.Session()
+
+    def _post(url, *a, **k):
+        return (_keep.post if str(url).startswith("http://127.0.0.1:") else _new)(url, *a, **k)
+    requests.post = _post
