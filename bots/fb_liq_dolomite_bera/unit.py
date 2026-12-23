@@ -57,6 +57,7 @@ GAS_FALLBACK, SIM_GAS = 3_000_000, 15_000_000
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数（1 ブロック 2 秒）
 FWD_CHUNK, BACK_CHUNK, MIN_CHUNK, BACK_PER_RUN = 10_000, 50_000, 500, 8
 BACK_MAX = 100_000
+STUDY_CHUNK = 3_000                                         # 中継は Berachain のこのログを 1 回 4,000 ブロックまでしか読まない（12-23 サーバーの断り）
 FIRST_BLOCK = 1
 SESSION = requests.Session()
 POOL = ThreadPoolExecutor(max_workers=8)                    # 互いに待たなくてよい読み取りを同時に聞く。中で別の枠を待つものは、枠を分ける
@@ -143,7 +144,7 @@ def classify(e):
     if d[:4] == E_PROFIT:
         return "sim_revert_swap"                           # 売っても借金に足りない
     if "Invalid partial" in m:
-        return "permissioned"                              # まだ浅い：許された人だけの部分清算
+        return "permissioned"                              # 健全か、まだ浅い（浅いうちは許された人だけ）
     return "sim_revert_protocol" if d or "revert" in str(e).lower() else rpc_kind(e)
 
 
@@ -234,7 +235,8 @@ def prices(markets, block="latest"):
 
 def probe(items, block="latest"):
     """[(口座, 借金の市場, 担保の市場, 借金の量)] のうち、いま誰でも清算できるもの。
-    売り方が空の清算を自分の契約（仮置き）で試し、売りの段まで進んだ（NotEnoughProfit）ものだけ残す。→ (清算できる組, 許された人だけの数)"""
+    売り方が空の清算を自分の契約（仮置き）で試し、売りの段まで進んだ（NotEnoughProfit）ものだけ残す。→ (清算できる組, 断られた数)。
+    断り文句 Invalid partial liquidator は、健全な口座でも、割れたがまだ浅い口座でも同じ（12-23 サーバー：健全な 38 口座がこれ）"""
     calls = [(DRY_ADDR, take_data((a[0], a[1]), o, h, max(1, int(debt) // 8), [], ZERO, 0)) for a, o, h, debt in items]
     parts = list(POOL.map(lambda i: multi(calls[i:i + 6], block, dry_override(MULTICALL3)), range(0, len(calls), 6)))
     out, barred = [], 0
@@ -477,7 +479,7 @@ def warm(state, res):
 def study(state, res, head, eth_usd):
     """取られた清算を読む。1・20 ブロック前の状態で再現し、先に見えていたかを残す。"""
     state.setdefault("sfwd", max(0, head - 5000))
-    frm, to = state["sfwd"], min(head - 1, state["sfwd"] + 4999)
+    frm, to = state["sfwd"], min(head - 1, state["sfwd"] + STUDY_CHUNK - 1)
     if frm > to:
         return
     try:
@@ -527,7 +529,7 @@ def once(state, res, head):
     for e in eps:
         if "gone_block" not in e and e["key"] not in now:
             e["gone_block"] = head
-    res.update({"head": head, "hot": len(hot), "open_now": len(now), "permissioned_now": barred, "sim_positive_now": 0})
+    res.update({"head": head, "hot": len(hot), "open_now": len(now), "barred_now": barred, "sim_positive_now": 0})
     gas_price, best = int(ask_gas.result(), 16), {}
     runs = [(it, POOL_TOP.submit(attempt, it[0], it[1], it[2], res["eth_usd"], gas_price)) for it in opens[:8]]
     for (a, *_), f in runs:

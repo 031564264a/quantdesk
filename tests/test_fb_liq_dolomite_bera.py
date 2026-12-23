@@ -232,13 +232,13 @@ def test_embedded_bytecode_matches_source():
 @need_evm
 @pytest.mark.parametrize("debt,want", [
     (1500 * E18, {"no_opportunity": 1}),                                          # 1.33 倍：健全
-    (1780 * E18, {"no_opportunity": 1}),                                          # 1.12 倍：浅い。部分清算は許された人だけ
+    (1780 * E18, {"no_opportunity": 1}),                                          # 1.12 倍：割れたが浅い。許された人だけ
 ])
 def test_healthy_or_shallow_is_not_tried(market, debt, want):
     market["put"](1000 * E18, debt)
     r = u.step({})
     assert r["errors"] == 0 and r["open_now"] == 0 and r["fail_kind"] == want and "intents" not in r, r
-    assert r["permissioned_now"] == (1 if debt > 1700 * E18 else 0) and r["borrowers"] == 1
+    assert r["barred_now"] == 1 and r["borrowers"] == 1
 
 
 @need_evm
@@ -298,6 +298,16 @@ def test_nobody_else_can_pull_tokens(market):
     ex = u.sel("exchange(address,address,address,address,uint256,bytes)") + encode(["address"] * 4 + ["uint256", "bytes"], [e.other, e.other, m["honey"], m["arbx"], E18, order])
     assert e.why(m["bot"], ex, e.other) == e.why(m["bot"], ex, m["mg"]) == u.sel("NotAllowed()")     # margin でも、清算の途中でなければ断る
     assert e.why(m["bot"], u.sel("rescue(address,uint256)") + encode(["address", "uint256"], [m["arbx"], 1]), e.other) == u.sel("NotOwner()")
+
+
+def test_study_stays_within_the_relay_limit(monkeypatch):
+    """12-23 サーバー：5,000 ブロックを頼んで毎回断られていた（上限 4,000）。"""
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda f, t, tp: asked.append(t - f + 1) or [])
+    st, res = {}, {"fail_kind": {}, "errors": 0}
+    for _ in range(3):
+        u.study(st, res, 100_000, 0.4)
+    assert asked and max(asked) <= 4_000 and sum(asked) == 5_000 and st["sfwd"] == 100_000
 
 
 @need_evm

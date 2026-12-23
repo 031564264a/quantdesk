@@ -115,10 +115,10 @@ contract AToken is Token {
     }
 }
 
-/// 代行 0x8564f36e… の代わり。浅く割れた口座の部分清算は許された人だけ、深く割れたら誰でも（本物の断り文句に合わせる）。割引の 1 割は手数料として取る。
+/// 代行 0x8564f36e… の代わり。許された人でない番地は、深く割れた口座だけ清算できる（本物の断り文句に合わせる）。割引の 1 割は手数料として取る。
 contract Proxy {
     SellMargin m;
-    uint256 public deep = 1.10e18; // 担保 ÷ 借金がこれより低ければ、誰でも
+    uint256 public deep = 1.0925e18; // 担保 ÷ 借金がこれより低ければ、誰でも（証拠の 12 件の境目。健全でも浅くても、断り文句は同じ）
     int256 public tip; // 担保の余りを自分の口座に残す、壊れた動き
 
     constructor(SellMargin m_) { m = m_; }
@@ -130,12 +130,9 @@ contract Proxy {
         Params memory p = abi.decode(msg.data[4:], (Params));
         require(p.solid.owner == msg.sender && p.path.length == 2 && p.traders.length == 1 && p.traders[0].traderType == 0 && p.makers.length == 0 && p.expiry == 0, "args");
         (uint256 s, uint256 b) = m.getAdjustedAccountValues(p.liquid);
-        require(b > 0 && s * 1e18 < b * m.ratio(), "LiquidateOrVaporizeImpl: Unliquidatable account");
+        require(b > 0 && s * 1e18 < b * deep, "BaseLiquidatorProxy: Invalid partial liquidator");
         uint256 repay = m.getAccountWei(p.liquid, p.path[1]).value;
-        if (p.minOutput < repay) {
-            repay = p.minOutput;
-            require(s * 1e18 < b * deep, "BaseLiquidatorProxy: Invalid partial liquidator");
-        }
+        if (p.minOutput < repay) repay = p.minOutput;
         uint256 par = repay * m.getMarketPrice(p.path[1]) / m.getMarketPrice(p.path[0]);
         uint256 bonus = par * m.spread() / 1e18;
         require(par + bonus <= m.getAccountWei(p.liquid, p.path[0]).value && p.input >= par + bonus, "held");
