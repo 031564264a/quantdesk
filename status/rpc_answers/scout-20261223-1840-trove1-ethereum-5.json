@@ -1,0 +1,566 @@
+{
+ "id": "scout-20261223-1840-trove1-ethereum-5",
+ "chain": "ethereum",
+ "by": "scout",
+ "asked": "Liquity v1 型の清算を Ethereum で約 125 日分。thUSD・LCNY のほかの分家と頻度",
+ "answered_at": "2026-12-24 07:55:21 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x194ffb0",
+     "toBlock": "0x1951337"
+    }
+   ],
+   "result": [],
+   "ms": 8357.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1951338",
+     "toBlock": "0x19526bf"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x19526c0",
+     "toBlock": "0x1953a47"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1953a48",
+     "toBlock": "0x1954dcf"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x19549e8",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1954dd0",
+     "toBlock": "0x1956157"
+    }
+   ],
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x1d",
+     "transactionIndex": "0x2",
+     "transactionHash": "0x3e754002c341574ec0cebf59ada8ac4002b636f3e80d3878c1e957cc65af740d",
+     "blockHash": "0x0d6b36a68da33c9c1f625e62142dbe08f6e481d0196be5d268bfe76e7189c46e",
+     "blockNumber": "0x1955a02",
+     "blockTimestamp": "0x6b14395b",
+     "address": "0x51c014510a5ada43408b40d49ef52094014ef3a7",
+     "data": "0x00000000000000000000000000000000000000000000028d3b57d45d21080000000000000000000000000000000000000000000000000000150b70486a4113d7000000000000000000000000000000000000000000000000001b12930464ab3100000000000000000000000000000000000000000000006c6b935b8bbd400000",
+     "topics": [
+      "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+     ]
+    }
+   ],
+   "ms": 9280.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1956158",
+     "toBlock": "0x19574df"
+    }
+   ],
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x5ab",
+     "transactionIndex": "0xe3",
+     "transactionHash": "0x769ec5cf007e6f96517f0437cd98e85d3cfc710b5d7ec6efff70ca21456a8a5a",
+     "blockHash": "0x4709cf3c5e4955589386cd2772583501409bbbcdce04bcb108310c8ce191e91c",
+     "blockNumber": "0x195678d",
+     "blockTimestamp": "0x6b14dc33",
+     "address": "0xfc7d41a684b7db7c817a9ddd028f9a31c2f6f893",
+     "data": "0x000000000000000000000000000000000000000000000079571bf9b5f807132f00000000000000000000000000000000000000000000000000c52829ece056950000000000000000000000000000000000000000000000000000fda103c360ea00000000000000000000000000000000000000000000000ad78ebc5ac6200000",
+     "topics": [
+      "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x18",
+     "transactionIndex": "0x1",
+     "transactionHash": "0xd0db1c4df95bd13677da400508fdf2513b3f9a6d6e372740ce41970bcf151d63",
+     "blockHash": "0xba7d546a6bb313e89430432562fdc0ce305b97fa0e6424f5795d404e8c291301",
+     "blockNumber": "0x195687e",
+     "blockTimestamp": "0x6b14e77f",
+     "address": "0xfc7d41a684b7db7c817a9ddd028f9a31c2f6f893",
+     "data": "0x0000000000000000000000000000000000000000000015cfdac79861950afd43000000000000000000000000000000000000000000000000237b04755f205061000000000000000000000000000000000000000000000000002da4af8b69a65a00000000000000000000000000000000000000000000000ad78ebc5ac6200000",
+     "topics": [
+      "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x5da",
+     "transactionIndex": "0xdf",
+     "transactionHash": "0x370d54c941c9ddcbd903cf9529f144122ea5574a4fb81f17b1ebaa1787e4a0ec",
+     "blockHash": "0xf68170fdc35f102cc3a65f61b606d62f527d76e74ebddcdf5b65d05b62171dc3",
+     "blockNumber": "0x1956be6",
+     "blockTimestamp": "0x6b151077",
+     "address": "0x2d3b9e988470d14a81b9965e4e5229aae06b73ba",
+     "data": "0x000000000000000000000000000000000000000000000018f4a7e5a15d107da50000000000000000000000000000000000000000000000000032f1cd0fea712600000000000000000000000000000000000000000000000000004189646bf3b400000000000000000000000000000000000000000000000ad78ebc5ac6200000",
+     "topics": [
+      "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+     ]
+    }
+   ],
+   "ms": 543.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x19574e0",
+     "toBlock": "0x1958867"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1958868",
+     "toBlock": "0x1959bef"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1959bf0",
+     "toBlock": "0x195af77"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x195af78",
+     "toBlock": "0x195c2ff"
+    }
+   ],
+   "result": [],
+   "ms": 1266.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x195c300",
+     "toBlock": "0x195d687"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x195d688",
+     "toBlock": "0x195ea0f"
+    }
+   ],
+   "result": [],
+   "ms": 712.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x195ea10",
+     "toBlock": "0x195fd97"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "block not found for eth_getLogs, requested toBlock 26606999 is not yet available on the node (latestBlock: 26696212, finalizedBlock: 26696120)"
+   },
+   "ms": 18164.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x195fd98",
+     "toBlock": "0x196111f"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1961120",
+     "toBlock": "0x19624a7"
+    }
+   ],
+   "result": [],
+   "ms": 938.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x19624a8",
+     "toBlock": "0x196382f"
+    }
+   ],
+   "result": [],
+   "ms": 692.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1963830",
+     "toBlock": "0x1964bb7"
+    }
+   ],
+   "result": [],
+   "ms": 907.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1964bb8",
+     "toBlock": "0x1965f3f"
+    }
+   ],
+   "result": [],
+   "ms": 1143.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1965f40",
+     "toBlock": "0x19672c7"
+    }
+   ],
+   "result": [],
+   "ms": 645.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x19672c8",
+     "toBlock": "0x196864f"
+    }
+   ],
+   "result": [],
+   "ms": 953.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1968650",
+     "toBlock": "0x19699d7"
+    }
+   ],
+   "result": [],
+   "ms": 435.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x19699d8",
+     "toBlock": "0x196ad5f"
+    }
+   ],
+   "result": [],
+   "ms": 423.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x196ad60",
+     "toBlock": "0x196c0e7"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x196c0e8",
+     "toBlock": "0x196d46f"
+    }
+   ],
+   "result": [],
+   "ms": 1162.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x196d470",
+     "toBlock": "0x196e7f7"
+    }
+   ],
+   "result": [],
+   "ms": 150.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x196e7f8",
+     "toBlock": "0x196fb7f"
+    }
+   ],
+   "result": [],
+   "ms": 165.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x196fb80",
+     "toBlock": "0x1970f07"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1970f08",
+     "toBlock": "0x197228f"
+    }
+   ],
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1972290",
+     "toBlock": "0x1973617"
+    }
+   ],
+   "result": [],
+   "ms": 889.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+      ]
+     ],
+     "fromBlock": "0x1973618",
+     "toBlock": "0x197499f"
+    }
+   ],
+   "result": [],
+   "ms": 1076.5
+  }
+ ],
+ "incomplete": 1
+}

@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "scout",
  "asked": "Yamato の償還を、前の値下がり（2026 年 1〜6 月）まで数える",
- "answered_at": "2026-12-24 07:07:17 JST",
+ "answered_at": "2026-12-24 08:00:49 JST",
  "lane": "research",
  "calls": [
   {
@@ -235,7 +235,12 @@
      "toBlock": "0x181e50f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x181d570",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -272,12 +277,9 @@
      "toBlock": "0x1820c1f"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 1000,
-   "failed_from_block": "0x1820838",
-   "max_calls": 30
+   "result": [],
+   "chunks": 7,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -295,11 +297,11 @@
      "toBlock": "0x1821fa7"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 6,
    "chunk_blocks": 1000,
-   "failed_from_block": "0x1821008",
+   "failed_from_block": "0x1821bc0",
    "max_calls": 30
   },
   {
@@ -678,6 +680,5 @@
    "ms": 1118.2
   }
  ],
- "incomplete": 3,
- "busy": 2
+ "incomplete": 4
 }
