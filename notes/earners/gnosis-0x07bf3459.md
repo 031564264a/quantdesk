@@ -1,4 +1,4 @@
-# gnosis 0x07bf34596502dc39e62ef6fe6720407e5605b2c4（scout: ds_scout_liq_aave_forks、2026-12-24 06:32 JST 更新）
+# gnosis 0x07bf34596502dc39e62ef6fe6720407e5605b2c4（scout: ds_scout_liq_aave_forks、2026-12-24 06:33 JST 更新）
 
 - 手口：Aave v3 互換フォークの清算（LiquidationCall を呼ぶ）。利益＝没収担保の価値−返済債務−実測ガス（呼び出し先 0x6c69c1e80643714ddb95a67e2cfb78e9e6814d22）
 - 直近24時間：6 回、推定利益 35.205276 ドル、平均ガス代 0.001152 ドル
