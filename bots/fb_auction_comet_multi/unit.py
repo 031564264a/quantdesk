@@ -89,7 +89,7 @@ PROBE_BATCH, PROBE_GAS, SIM_GAS = 8, 30_000_000, 8_000_000
 GAS_FALLBACK = 1_200_000
 MAX_LOTS = 3                                    # 1 回に 1 チェーンで試算する在庫の数（大きい順）
 STEP_BUDGET_SEC = 24
-SLOW_SEC = 3                                    # 在庫が無いのにこれより長くかかったチェーンは、REST_SEC 休ませる（12-23 14:20：Polygon の「枠が無い」の返事が約 20 秒かかり、1 回が 20.3 秒だった）
+SLOW_SEC = 3                                    # これより長くかかって、しかも読めなかったチェーンは、REST_SEC 休ませる。読めたなら遅くても休ませない（在庫を見落とす）（12-23 14:20：Polygon の「枠が無い」の返事が約 20 秒かかり、1 回が 20.3 秒だった）
 REST_SEC = 30                                   # 返事をしないチェーンは、この秒数だけ休ませる（1 つの遅いチェーンが、ほかの依頼を待たせない）
 INTENT_REPEAT_SEC = 45                          # 同じ在庫がまだ黒字なら、この秒数ごとに依頼を出し直す
 MAX_INTENTS = 3
@@ -563,8 +563,10 @@ def step(state: dict) -> dict:
         if t0 < rest.get(chain, 0):
             res["chains"][chain] = {"rest": True}
             return
+        ok = False
         try:
             one_chain(state, chain, t0, res)
+            ok = True
         except ValueError as e:
             fail(res, "market_config_bad" if "market_config_bad" in str(e) else "rpc_denied", f"{chain}:{e}")
             res["errors"] += "market_config_bad" in str(e)
@@ -572,7 +574,7 @@ def step(state: dict) -> dict:
             fail(res, rpc_kind(e), f"{chain}:{type(e).__name__}:{e}")
         sec, row = time.time() - t0, res["chains"].setdefault(chain, {})
         row["sec"] = round(sec, 2)
-        if sec > SLOW_SEC and not row.get("lots"):
+        if sec > SLOW_SEC and not ok:
             rest[chain] = time.time() + REST_SEC
 
     with ThreadPoolExecutor(max_workers=len(CHAINS)) as ex:      # 遅い 1 つのチェーンが、ほかを待たせない

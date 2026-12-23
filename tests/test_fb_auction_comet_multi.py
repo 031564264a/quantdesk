@@ -109,9 +109,9 @@ def test_a_slow_chain_rests_and_does_not_slow_the_others(monkeypatch):
         if chain == "polygon":                # 枠が無いという返事が遅い（本物は約 20 秒）
             u.time.sleep(0.15)
             raise u.RpcError({"message": "no capacity for lane paper"})
-        if chain == "optimism":               # 在庫があって試算に時間がかかった
+        if chain == "optimism":               # 遅いが読めた
             u.time.sleep(0.15)
-            res["chains"][chain] = {"lots": 2}
+            res["chains"][chain] = {"lots": 0}
         if chain == "base":                   # すぐ返った断り
             raise u.RpcError({"message": "no capacity for lane paper"})
     monkeypatch.setattr(u, "one_chain", one)
@@ -120,7 +120,7 @@ def test_a_slow_chain_rests_and_does_not_slow_the_others(monkeypatch):
     assert u.step(st)["errors"] == 2 and sorted(seen) == sorted(u.CHAINS)
     seen.clear()
     r = u.step(st)
-    assert sorted(seen) == sorted(set(u.CHAINS) - {"polygon"}) and r["chains"]["polygon"] == {"rest": True}       # 在庫のある所と、すぐ返った所は休ませない
+    assert sorted(seen) == sorted(set(u.CHAINS) - {"polygon"}) and r["chains"]["polygon"] == {"rest": True}       # 遅くても読めた所と、すぐ返った所は休ませない
     st["rest"]["polygon"] = 0
     seen.clear()
     u.step(st)
