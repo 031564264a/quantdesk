@@ -1,12 +1,12 @@
-# 見ている範囲（2026-12-23 12:42 JST）
+# 見ている範囲（2026-12-23 13:33 JST）
 
-- 動いている単位 69 本の手法：清算 48、報酬（harvest・keeper） 10、その他 4、償還・価格差 4、競売 2、循環裁定 1
-- 台帳の上位の契約で 7 日に起きた 16462 件のうち、見ている契約の分は 12%。調べて閉じた契約も足すと 94%。20 回以上あるのに見ていない契約 54（うち、まだ調べていない 1）
-- 繰り返しの相手の形：inventory 1159、native_paid 89、unread 65
+- 動いている単位 72 本の手法：清算 50、報酬（harvest・keeper） 11、その他 4、償還・価格差 4、競売 2、循環裁定 1
+- 台帳の上位の契約で 7 日に起きた 16678 件のうち、見ている契約の分は 12%。調べて閉じた契約も足すと 93%。20 回以上あるのに見ていない契約 55（うち、まだ調べていない 2）
+- 繰り返しの相手の形：inventory 1180、native_paid 92、unread 65
 
 ## 今回の 3 枠
 - まねできる形の相手：None
-- 盲点の契約：{"chain": "bsc", "sig": "compound_v2", "kind": "liquidation", "addr": "0xef6d459fe81c3ed53d292c936b2df5a8084975de", "n_7d": 32, "actors": 4, "top_share": 0.43}
+- 盲点の契約：{"chain": "polygon", "sig": "compound_v2", "kind": "liquidation", "addr": "0x73cf8c5d14aa0ebc89f18272a568319f5bab6cbd", "n_7d": 128, "actors": 3, "top_share": 0.97}
 - 見ていない軸：口座抽象化の代行（bundler・paymaster）の手数料
 
 ## 取引の中で増えている相手
@@ -16,4 +16,5 @@
 ## 見ていない契約のうち、まだ調べていないもの（取り手の少ない順。notes/ledger か notes/protocols に、チェーン名と契約のアドレスを書くと外れる）
 | チェーン | 種類 | 契約 | 7 日 | 取り手 |
 |---|---|---|---|---|
-| bsc | compound_v2 | 0xef6d459fe81c3ed53d292c936b2df5a8084975de | 32 | 4 |
+| polygon | compound_v2 | 0x73cf8c5d14aa0ebc89f18272a568319f5bab6cbd | 128 | 3 |
+| bsc | compound_v2 | 0xef6d459fe81c3ed53d292c936b2df5a8084975de | 32 | 5 |

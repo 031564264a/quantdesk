@@ -1,7 +1,7 @@
-# zksync 0xffffffffffff33d0427b161a5ff3428a0ed8ca7d（scout: ds_scout_thin_backrun_zksync、2026-12-23 11:34 JST 更新）
+# zksync 0xffffffffffff33d0427b161a5ff3428a0ed8ca7d（scout: ds_scout_bridged_lag_zksync、2026-12-23 13:33 JST 更新）
 
-- 手口：thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の Swap。送信者/呼び出し先の ERC20 正味×DefiLlama 実価格 − 送付ネイティブ − 実測ガス）（呼び出し先 0x8cc4947ac60260f61d3a3742fe8ed724554c22f9）
-- 直近24時間：110 回、推定利益 9.39819037720715e+18 ドル、平均ガス代 0.015595 ドル
-- 速さ勝負：yes
-- 証拠の取引：0xd7d8b26f0a4621372638d4d3169ba058c991935eaf628a4572d2a771095fc222, 0x49558977839607564f9519572ca7643692052c1671db6e4a94ad8742abf6b9fa
-- 出典：scout 単位 ds_scout_thin_backrun_zksync の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：bridged-asset-lag: 0x0 mint のブリッジ資産を含む tx の送信者純益（ERC20 正味×DefiLlama 実価格 − ネイティブ送付 − 実測ガス）。selector 0x457094cc（呼び出し先 0x8cc4947ac60260f61d3a3742fe8ed724554c22f9）
+- 直近24時間：67.87 回、推定利益 5.6026 ドル、平均ガス代 0.016734 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x138a13943a0a62a51afd30eec92cc0cf8d991b9a58f369da4eff48e19964541e
+- 出典：scout 単位 ds_scout_bridged_lag_zksync の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

@@ -1,7 +1,7 @@
-# berachain 0x581a9a1125846a0b302bab91a517dd24e14691fc（scout: u_scout_tx_earners、2026-12-23 13:19 JST 更新）
+# berachain 0x581a9a1125846a0b302bab91a517dd24e14691fc（scout: u_scout_tx_earners、2026-12-23 13:33 JST 更新）
 
 - 手口：selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x0ac011eb02a44d3fd7ad2e837a9f5a330913af13）
-- 直近24時間：94 回、推定利益 291.85 ドル、平均ガス代 0.0008 ドル
+- 直近24時間：78 回、推定利益 227.46 ドル、平均ガス代 0.0008 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x29ec504255f6d05b667eaadba659f4a097dcd3b54f179ff8e15efeffec338cb0, 0x538a653b1f037fda17924f43fe5712f1cb3cce28d1645f8863e230ab71bc5458, 0xc8484861349b2c45eb9f93b1777212844509aba64f2ae5b4445f5360f0038de1, 0x61f00dc41f02934c8f57d12a0bdacd274d064a03f633e64f25ddb4cb992fd21e, 0xb06763ea10a82933b45432ea081f4a0b968eea2be0edc501997844274e83ded1
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
