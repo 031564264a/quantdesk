@@ -1,0 +1,11 @@
+# 2026-12-23 earner-pc（Opus 5.6）。審査前（live/ai_reviewed.json には載っていない。載せるのは判定役）。
+# 契約：AaveForkLiquidator。bots/fb_liq_aave3_xlayer/live/Contract.sol に、Sei の売り場の呼び返し 3 つ（15 行。中身と守りは uniswapV3SwapCallback と同じ）を足した。
+# 借り先は Morpho（Sei、手数料なし、src 0）と、清算するプール自身の flashLoanSimple（src 2、0.05%。許されている通貨だけ）。Vault・別の Pool（aave）は置かない（0）。
+# 判定役に頼むこと：live/ai_live.py の CALLBACKS に dragonswapV2SwapCallback と xeiV3SwapCallback を足すか（プールが必ず呼び返す名前。
+# 契約は「いま自分が呼んでいるプールか」を確かめている）。足すまでは静的検査が止めるので、デプロイされない。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [sei]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_sei: [0x4a4d9abd36f923cba0af62a39c01dec2944fb638, 0xc9cDAc20FCeAAF616f7EB0bb6Cd2c69dcfa9094c, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000]

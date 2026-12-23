@@ -700,6 +700,9 @@ T_DEPOSIT = "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"
 T_WITHDRAWAL = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"   # WETH9 の Withdrawal(address indexed src, uint wad)
 LLAMA_CHAIN = {"gnosis": "xdai", "zksync": "era", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare", "pls": "pulse"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
+    # 12-23（稼ぎ手）：WSEI（18 桁）・USDC（6 桁）・USD₮0（6 桁）。symbol()・decimals() を公開 RPC で確かめた
+    "sei": {"0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "price", "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392": "usd",
+            "0x9151434b16b9763660705744891fa906f660ecc5": "usd"},
     "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
                  "0xdac17f958d2ee523a2206206994597c13d831ec7": "usd", "0x6b175474e89094c44da98b954eedeac495271d0f": "usd"},
     "base": {"0x4200000000000000000000000000000000000006": "price", "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": "usd",
