@@ -1,0 +1,73 @@
+{
+ "id": "earner-20261224-0140-dlend-frax-liqs",
+ "by": "earner",
+ "chain": "frax",
+ "why": "Fraxtal の dTRINITY dLEND（Aave v3 型 0xd76c827e、借入 dUSD 8 万枚・担保 sUSDe／sfrxUSD）の清算の全件（約 150 日）。Sonic の同じ運営の市場は dUSD が市場で 0.03 ドル・オラクル 1.00 で、割れた借り手が残っていた（notes/ledger/sonic-0xedc3cfb1）。Fraxtal は担保が売れる通貨なので、清算が出ているか・誰がいくら取ったかを見る",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd76c827ee2ce1e37c37fc2ce91376812d3c9bce2",
+     "fromBlock": "0x2a4375c",
+     "toBlock": "0x2b80d7b",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd76c827ee2ce1e37c37fc2ce91376812d3c9bce2",
+     "fromBlock": "0x290613c",
+     "toBlock": "0x2a4375b",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd76c827ee2ce1e37c37fc2ce91376812d3c9bce2",
+     "fromBlock": "0x27c8b1c",
+     "toBlock": "0x290613b",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd76c827ee2ce1e37c37fc2ce91376812d3c9bce2",
+     "fromBlock": "0x268b4fc",
+     "toBlock": "0x27c8b1b",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xd76c827ee2ce1e37c37fc2ce91376812d3c9bce2",
+     "fromBlock": "0x254dedc",
+     "toBlock": "0x268b4fb",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+     ]
+    }
+   ]
+  }
+ ]
+}
