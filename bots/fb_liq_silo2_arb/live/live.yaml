@@ -1,0 +1,9 @@
+# 2026-12-24 earner-pc（Opus 5.6）。審査前（live/ai_reviewed.json には載っていない。載せるのは判定役）。
+# 契約：SiloArbLiquidator（新しい形）。Morpho のフラッシュローン → Silo v2 の清算 → 担保を USDC に戻す（v3・Curve・満期の過ぎた PT の引き換え）→ 返す → 利益を owner へ。
+# 審査で見てほしい所：①呼び返し 2 つ（Morpho・v3 のプール）が、自分が始めた時の相手からだけか ②清算の窓口は作る時の 3 つだけ ③承認は毎回 0 に戻す ④売り残しは取り消し ⑤利益は残高の差。
+guarantor: flashloan_revert
+entry: liquidate
+contract: SiloArbLiquidator
+chains: [arbitrum]
+# constructor(owner, morpho, hook0, hook1, hook2) の 2 番目以降（115・145・152 番の清算の窓口）
+args_arbitrum: [0x6c247b1f6182318877311737bac0844baa518f5e, 0x20deb7395f88a18af2eb51a0c3053f15c1781933, 0x92ff1497bae8914057c2ffa3eb6c495d9d9812e9, 0xae453ac5d7d213ee38cb5f9804c21f9118277266]

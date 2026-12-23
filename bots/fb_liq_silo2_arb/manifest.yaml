@@ -1,0 +1,26 @@
+name: fb_liq_silo2_arb
+author: earner/opus-5.6
+type: liquidation            # 清算（Silo v2。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: arbitrum
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: flashloan_revert  # 返済不足・利益が minProfit 未満・売り残しはどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  Arbitrum の Silo v2 115 番（PENDLE／USDC）の清算者 0xa8fcef0f8959befccd10060df57e51fad3fb44cc（送り主 0xe15aa18ec20a2bd677e3dae67256f5cbe2c6f16a）の
+  0xcd3283294d13cd93715e0f69b56f6a1c39ecee570613bb74db70e4fb815a2ab1（12-05、376.297778 USDC を返して +34.664077 USDC、ガス 0.002055 ETH）。
+not_duplicate: >
+  fb_liq_silo1_* は Silo の v1（別の契約・別の清算の入口）。Silo v2 を見る単位は無い。
+simulates: >
+  SiloArbLiquidator.liquidate(hook, 担保, 借り手, 返す額, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮のアドレスに置いて eth_call する。
+  試算の中だけで線を割った借り手を作り、本物の Silo・Morpho・Pendle・Curve・Uniswap を通って 3 市場とも最後まで動くことを確かめた（12-24 02:56）。
+unverified: >
+  借り手の一覧と 1 人ごとの健全度（古いログのさかのぼりで集める）、145・152 番に取り手がいるか、サーバーの中継での古いログの幅、相手より先に出せるか。
+expectation:
+  expected: "145・152 番は値段が動かず利息だけで近づくので、due の日数が毎日 1 ずつ減る。115 番は PENDLE の値下がりの日に出る。"
+  good_signs: ["markets の debt_usd_seen が debt_usd に近づく（借り手がそろう）", "割れた人が出た時に sim_positive_step が増える"]
+  bad_signs: ["scan.back が動かない・back_refused が増え続ける", "candidates の why が 0x05357ce0（報酬の係が清算を止めている）", "race_cum.lost_race ばかり"]
+  compare: ["Silo v2 を見る単位 0 → 1", "positive_verified と race_cum"]
