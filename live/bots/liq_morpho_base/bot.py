@@ -157,7 +157,8 @@ T_LIQ = "0x" + kec("Liquidate(bytes32,address,address,uint256,uint256,uint256,ui
 S_POS, S_MKT, S_PRICE = sel("position(bytes32,address)"), sel("market(bytes32)"), sel("price()")
 S_RATE = sel("borrowRateView((address,address,address,address,uint256),(uint128,uint128,uint128,uint128,uint128,uint128))")
 S_MC_TS, S_MC_BN = sel("getCurrentBlockTimestamp()"), sel("getBlockNumber()")
-BLOCK_SEC = 2             # Base のブロックの間隔
+BLOCK_SEC = 0.2           # Base のブロックの間隔（12-23 に時刻で確かめた：100 ブロックで 20 秒）。前は 2 で、利息を最大 約 180 秒先まで
+                          # 足しすぎ、まだ割れていない人を試しては待ちに入っていた。動いている間は実際の時刻から測り直す（read_rates）
 S_PARAMS = sel("idToMarketParams(bytes32)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
 S_LIQ = sel("liquidate((address,address,address,address,uint256),address,uint256,uint256,(address,uint8,address)[],uint256)")
@@ -572,6 +573,8 @@ class Bot:
         self.watch = {}       # key user:market -> dict(market, user, lltv, loan, coll, ldec, lpx)
         self.params = {}      # market -> (loan, coll, oracle, irm, lltv)
         self.snap, self.mkt = {}, {}
+        self.block_sec = BLOCK_SEC
+        self.seen = {}        # 借り手 -> [見張りに最初に入った時刻, 最後に居た時刻]
         self.acc, self.clock = {}, None     # market -> (前の更新の時刻, 1 秒の利率)、(ブロック番号, その時刻)
         self.tried = {}
         self.fails = {}       # 借り手ごとの続けての試算失敗の回数（間隔を倍々に）
@@ -667,6 +670,10 @@ class Bot:
                       "loan": la["address"], "coll": ca["address"], "ldec": ldec,
                       "lpx": lpx, "debt_usd": float(stt.get("borrowAssetsUsd") or 0), "coll_usd_api": coll_usd_api}
         self.watch = w
+        now = time.time()
+        self.seen = {k: v for k, v in self.seen.items() if now - v[1] < 600}
+        for k in w:
+            self.seen.setdefault(k, [now, now])[1] = now
         need = sorted({x["market"] for x in w.values()} - set(self.params))
         if need:
             res = multicall([(MORPHO, S_PARAMS + bytes.fromhex(m[2:])) for m in need])
@@ -710,7 +717,10 @@ class Bot:
                         + [(self.params[m][3], S_RATE + encode([mp_t, mk_t], [tuple(self.params[m]), tuple(full[m])])) for m in ms],
                         SNAP_CHUNK, SNAP_WORKERS)
         n = [int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else 0 for ok, b in res]
-        self.clock = (n[0], n[1]) if n[0] and n[1] else None
+        old, self.clock = self.clock, (n[0], n[1]) if n[0] and n[1] else None
+        if old and self.clock and self.clock[0] - old[0] >= 50 and 0.05 <= (self.clock[1] - old[1]) / (self.clock[0] - old[0]) <= 15:
+            self.block_sec = (self.clock[1] - old[1]) / (self.clock[0] - old[0])
+            self.s["block_sec"] = round(self.block_sec, 3)
         self.acc = {m: (full[m][4], x) for m, x in zip(ms, n[2:])}
         self.s["rates_read"] = sum(1 for x in n[2:] if x)
 
@@ -720,7 +730,7 @@ class Bot:
         if not self.clock or m not in self.acc:
             return ta, ts
         last, rate = self.acc[m]
-        at = self.clock[1] + BLOCK_SEC * (head + (BLOCK_TAG[0] == "pending") - self.clock[0])
+        at = self.clock[1] + int(self.block_sec * (head + (BLOCK_TAG[0] == "pending") - self.clock[0]))
         return with_interest(ta, rate, at - last), ts
 
     def read_prices(self):
@@ -1094,6 +1104,13 @@ class Bot:
             self.s["liqs_seen"] += 1
             key = "0x" + lg["topics"][3][-40:].lower() + ":" + lg["topics"][1].lower()
             hit = key in self.watch
+            # 12-23：ログは清算の 12〜40 秒後に読むので、その間に一覧が入れ替わると、清算されて消えた人まで「見張り外」と数えていた。
+            # 清算の時刻より前から一覧に居たかで数え直す
+            at = time.time() - (head - int(lg["blockNumber"], 16)) * self.block_sec
+            was = self.seen.get(key)
+            before = bool(was) and was[0] <= at and was[1] >= at - 2 * WATCH_SEC
+            kb = "liqs_listed_before" if before else "liqs_not_listed_before"
+            self.s[kb] = self.s.get(kb, 0) + 1
             mid = lg["topics"][1].lower()
             hot = self.s.setdefault("hot_markets", [])
             if mid in hot:
@@ -1101,7 +1118,7 @@ class Bot:
             hot.append(mid)
             del hot[:-HOT_MAX]
             self.s["liqs_watched" if hit else "liqs_unwatched"] += 1
-            log_event({"event": "liq_by_other", "block": int(lg["blockNumber"], 16), "key": key, "watched": hit,
+            log_event({"event": "liq_by_other", "block": int(lg["blockNumber"], 16), "key": key, "watched": hit, "listed_before": before,
                        "we_tried": key in self.tried, "liquidator": "0x" + lg["topics"][2][-40:], "tx": lg["transactionHash"]})
             self.copy_route(lg, mid)
 

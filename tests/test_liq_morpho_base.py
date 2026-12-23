@@ -266,6 +266,7 @@ def test_hot_markets_queried_per_market(monkeypatch):
     b = bot.Bot.__new__(bot.Bot)
     b.s = {"liqs_seen": 0, "liqs_watched": 0, "liqs_unwatched": 0}
     b.watch, b.tried, b.params, b.log_from = {}, {}, {"0x" + "ab" * 32: None}, 1
+    b.seen, b.block_sec = {}, bot.BLOCK_SEC
     mid, user = "0x" + "ab" * 32, "0x" + "cd" * 20
     lg = {"topics": ["0x0", mid, "0x" + "0" * 24 + "ee" * 20, "0x" + "0" * 24 + user[2:]], "blockNumber": "0x5", "transactionHash": "0x1"}
     monkeypatch.setattr(bot, "rpc", lambda *a, **k: [lg])
@@ -358,3 +359,43 @@ def test_potential_and_cbbtc_mid():
     # 回収できない借金（担保 100）→ 返済できるのは担保で賄える分だけ
     assert bot.potential_usd(1000 * 10 ** 6, 100 * 10 ** 6, 10 ** 36, lltv, w) < 4.3
     assert bot.CBBTC in bot.MIDS
+
+
+def test_interest_uses_the_real_block_interval(monkeypatch):
+    """12-23：Base は 1 ブロック 0.2 秒。100 ブロック後の利息は 20 秒分（前は 2 秒と置いて 200 秒分を足し、早く割れたと見ていた）。"""
+    b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger_bs.json"), None)
+    m, ta, rate = "0x" + "11" * 32, 10 ** 24, 10 ** 10
+    b.mkt[m], b.acc[m], b.clock = (ta, ta), (1000, rate), (500, 1000)
+    monkeypatch.setattr(bot, "BLOCK_TAG", ["latest"])
+    assert b.borrow_total(m, 600)[0] == bot.with_interest(ta, rate, 20)
+    # 間隔が変わっても、読み直しの時刻から測り直す
+    pack = lambda *v: [(True, x.to_bytes(32, "big")) for x in v]  # noqa: E731
+    monkeypatch.setattr(bot, "multicall", lambda *a, **k: pack(600, 1100))
+    b.read_rates({})
+    assert b.block_sec == 1.0 and b.s["block_sec"] == 1.0
+    monkeypatch.setattr(bot, "multicall", lambda *a, **k: pack(610, 1100))
+    b.read_rates({})
+    assert b.block_sec == 1.0                      # 近すぎる 2 点では測らない
+
+
+def test_liquidated_borrower_counts_as_listed_before(monkeypatch):
+    """清算されて一覧から消えた人を「見張り外」と数えない。後から一覧に入った人は「前から居た」と数えない。"""
+    b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger_sn.json"), None)
+    b.s = {**b.s, "liqs_listed_before": 0, "liqs_not_listed_before": 0}
+    clock = [10_000.0]
+    monkeypatch.setattr(bot.time, "time", lambda: clock[0])
+    monkeypatch.setattr(b, "copy_route", lambda *a: None)
+    m = "0x" + "11" * 32
+    b.params[m] = ("0x" + "44" * 20, "0x" + "55" * 20, "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
+    item = lambda u: {"user": {"address": u}, "market": {"marketId": m, "lltv": str(86 * 10 ** 16), "loanAsset": {"address": "0x" + "44" * 20, "decimals": 18},  # noqa: E731
+                      "collateralAsset": {"address": "0x" + "55" * 20}}, "state": {"borrowAssets": "1000000000000000000", "borrowAssetsUsd": 1}}
+    gone, late = "0x" + "a1" * 20, "0x" + "b2" * 20
+    b.apply_watch(([item(gone)], {}, [], None))
+    clock[0] += 60
+    b.apply_watch(([item(late)], {}, [], None))         # gone は清算されて消え、late が入った
+    head = 5000
+    b.log_from = head - 200
+    lg = lambda u: {"topics": ["0x", m, "0x" + "00" * 32, "0x" + "00" * 12 + u[2:]], "blockNumber": hex(head - 100), "transactionHash": "0x"}  # noqa: E731
+    monkeypatch.setattr(bot, "rpc", lambda *a, **k: [lg(gone), lg(late)])       # どちらも 20 秒前の清算
+    b.check_logs(head)
+    assert b.s["liqs_listed_before"] == 1 and b.s["liqs_not_listed_before"] == 1

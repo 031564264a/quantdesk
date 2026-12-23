@@ -73,18 +73,18 @@ def make(monkeypatch, tag="pending", rate_ok=True):
 
 def test_on_block_finds_borrower_at_the_right_block(monkeypatch):
     b, px, seen = make(monkeypatch)
-    # pending の 1000 番が at-10 秒。次に入るブロック＝head+1 の時刻が at になるのは head = 1004
-    for head in range(999, 1006):
+    # pending の 1000 番が at-10 秒。1 ブロック 0.2 秒なので、head+1 の時刻が at になるのは head = 1049（12-23 に直した。前は 2 秒と置いて 1004 で試していた）
+    for head in range(999, 1056):
         b.on_block(head, px)
-    assert seen and seen[0] in (1003, 1004)
+    assert seen and 1044 <= seen[0] <= 1049
     assert b.s["interest_only"] == 1 and b.s["interest_only_last"]["head"] == seen[0]
 
 
 def test_latest_tag_does_not_look_one_block_ahead(monkeypatch):
     b, px, seen = make(monkeypatch, tag="latest")
-    for head in range(1000, 1007):
+    for head in range(1000, 1057):
         b.on_block(head, px)
-    assert seen and seen[0] in (1004, 1005)
+    assert seen and 1045 <= seen[0] <= 1050      # 1 ブロック 0.2 秒（12-23 に直した）
 
 
 def test_without_rate_it_works_like_before(monkeypatch):
