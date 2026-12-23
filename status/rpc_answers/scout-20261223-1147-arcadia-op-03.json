@@ -3,7 +3,7 @@
  "chain": "optimism",
  "by": "scout",
  "asked": "Arcadia の清算の競売（始まり・終わり）を貸し手のプールのイベントで数える",
- "answered_at": "2026-12-23 14:48:24 JST",
+ "answered_at": "2026-12-23 15:05:13 JST",
  "lane": "research",
  "calls": [
   {
@@ -94,12 +94,9 @@
      "toBlock": "0x989b61f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x9898f10",
-   "max_calls": 300
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -120,11 +117,11 @@
      "toBlock": "0x98a2b4f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x989b620",
+   "failed_from_block": "0x98a17c8",
    "max_calls": 300
   },
   {
@@ -238,11 +235,11 @@
      "toBlock": "0x98c753f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x98c0010",
+   "failed_from_block": "0x98c4e30",
    "max_calls": 300
   },
   {
@@ -264,9 +261,9 @@
      "toBlock": "0x98cea6f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
    "failed_from_block": "0x98cafd8",
    "max_calls": 300
@@ -336,9 +333,9 @@
      "toBlock": "0x98e49ff"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x98dd4d0",
    "max_calls": 300
@@ -362,9 +359,9 @@
      "toBlock": "0x98ebf2f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x98e4a00",
    "max_calls": 300
@@ -388,11 +385,11 @@
      "toBlock": "0x98f345f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x98ed2b8",
+   "failed_from_block": "0x98ef9c8",
    "max_calls": 300
   },
   {
@@ -783,5 +780,6 @@
    "chunk_blocks": 5000
   }
  ],
- "incomplete": 7
+ "relay_down": 6,
+ "incomplete": 6
 }
