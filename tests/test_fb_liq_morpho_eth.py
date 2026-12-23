@@ -500,3 +500,80 @@ def test_interest_makes_a_borrower_visible(monkeypatch):
     assert u.read_positions(st, w) == []
     now[0] = 0                                     # 時刻が読めないときは前と同じ見方
     assert u.read_positions(st, w) == []
+
+
+def _base_test():
+    """本番の Morpho の契約のテスト（偽の Morpho・プール・Multicall3 を anvil に置く道具）を借りる。"""
+    import importlib.util
+    from pathlib import Path
+    s = importlib.util.spec_from_file_location("morpho_base_test_tools", Path(__file__).with_name("test_liq_morpho_base.py"))
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    return m
+
+
+base_t = _base_test()
+env = base_t.env          # anvil と偽の契約
+
+
+@base_t.need_evm
+def test_probe_on_real_contract_finds_the_sixth_route(env, monkeypatch):
+    """12-23：良い道が 6 本目より後でも見つける。利益は本物の契約の 1 件ずつの試算と同じで、チェーンの上は何も変わらない。"""
+    admin = base_t._rpc(env["url"], "eth_accounts", [])[0]
+    mc = base_t._deploy(env["url"], admin, "MockMulticall")
+
+    def rpc(method, params, timeout=20):
+        j = __import__("requests").post(env["url"], json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).json()
+        if "error" in j:
+            raise u.RpcError(j["error"])
+        return j["result"]
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u, "MORPHO", env["morpho"])
+    monkeypatch.setattr(u, "MULTICALL3", mc)
+    good, dead = [(env["pool"], 0, env["loan"])], [("0x" + "66" * 20, 0, env["loan"])]
+    p = {"mp": [env["loan"], env["coll"], "0x" + "22" * 20, "0x" + "33" * 20, 86 * E18 // 100], "user": A(0xBEEF), "borrowed": 190 * E18, "shares": 190 * E18,
+         "collateral": 200 * E18, "price": 10 ** 36, "lltv": 86 * E18 // 100}
+    routes = [dead] * 9 + [good]
+    head = rpc("eth_blockNumber", [])
+    assert u.best_one(p, routes[:u.MAX_ROUTES])[0] is None                 # 前の形：5 本で打ち切って見つからない
+    best, kinds = u.best_sim(p, routes)
+    assert best["route"] == good and best["size"] == "full" and kinds
+    assert best["profit"] == u.simulate(p["mp"], p["user"], best["seized"], best["shares"], good)[0] > 0
+    assert rpc("eth_blockNumber", []) == head
+
+
+def test_probe_splits_when_gas_is_refused_and_falls_back(monkeypatch):
+    p = {"mp": [A(1), A(2), A(3), A(4), 86 * E18 // 100], "user": A(5), "borrowed": 100, "shares": 1000, "collateral": 1000, "price": 10 ** 36, "lltv": 86 * E18 // 100}
+    sizes = []
+
+    def call(to, data, frm=None, override=None, gas=None):
+        n = len(decode(["bool", "(address,bytes)[]"], data[4:])[1])
+        sizes.append(n)
+        if n > 2:
+            raise u.RpcError({"code": -32000, "message": "out of gas: gas required exceeds: 10000000"})
+        return encode(["(bool,bytes)[]"], [[(False, u.S_NEP + encode(["uint256", "uint256"], [7, u.NO_PROFIT]))] * n])
+    monkeypatch.setattr(u, "call", call)
+    got, _, answered = u.probe(p, [([(A(9), 0, A(1))], 0, 5)] * 6)
+    assert answered == 6 and set(got.values()) == {7} and max(sizes) == 6
+    monkeypatch.setattr(u, "call", lambda *a, **k: (_ for _ in ()).throw(u.RpcError({"code": -32602, "message": "state override not supported"})))
+    monkeypatch.setattr(u, "best_one", lambda p, rs: ("old", len(rs)))
+    assert u.best_sim(p, [[(A(9), 0, A(1))]] * 12) == ("old", u.MAX_ROUTES)
+
+
+def test_fresh_borrower_is_retried_but_old_one_is_skipped(monkeypatch):
+    """割れたばかりの大きい人は、売り切れなくても次の回にまた試す。起動の時点で割れていた人は前のまま長く飛ばす。"""
+    ch = FakeChain()
+    ch.sell_pct = {A(0x7001): 90, A(0x7002): 90}
+    ch.borrowed, ch.collateral = 9000 * 10 ** 6, 5 * E18
+    _patch(monkeypatch, ch)
+    key = ch.user + ":" + ch.market
+    st = {"unhealthy": []}
+    u.step(st)
+    assert key not in st["skip"]
+    n = len(ch.sims)
+    ch.head += 1
+    r = u.step(st)
+    assert len(ch.sims) > n and r["skipped_positions"] == 0
+    st2 = {}
+    u.step(st2)
+    assert key in st2["skip"]

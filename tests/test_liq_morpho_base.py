@@ -385,6 +385,7 @@ def test_liquidated_borrower_counts_as_listed_before(monkeypatch):
     clock = [10_000.0]
     monkeypatch.setattr(bot.time, "time", lambda: clock[0])
     monkeypatch.setattr(b, "copy_route", lambda *a: None)
+    monkeypatch.setattr(bot, "log_event", lambda ev: None)
     m = "0x" + "11" * 32
     b.params[m] = ("0x" + "44" * 20, "0x" + "55" * 20, "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
     item = lambda u: {"user": {"address": u}, "market": {"marketId": m, "lltv": str(86 * 10 ** 16), "loanAsset": {"address": "0x" + "44" * 20, "decimals": 18},  # noqa: E731

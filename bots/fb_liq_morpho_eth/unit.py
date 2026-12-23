@@ -51,10 +51,20 @@ NEAR_HF = (0.95, 1.03)    # 12-22：いま清算できるようになる所の�
 NEAR_PAGES = 2
 MIN_POTENTIAL_USD = 0.5  # 清算報酬の見込み（返済できる額 ×（倍率 − 1））がこれ未満は塵として試算しない
 MAX_CANDIDATES = 6
-MAX_ROUTES = 5            # 1 つの借り手で試すルートの数
+MAX_ROUTES = 5            # 1 件ずつ試すとき（まとめ読みが使えないとき）のルートの数
+# 12-23（稼ぎ手）：道は 5 本・額は 3 つだけで、深い WBTC・cbBTC 経由や 2 番目に深いプールが落ちていた。届かない最低利益を渡すと、取り消しの中身
+# NotEnoughProfit(実際の利益, …) に利益が入って返るので、Multicall3 で何通りもまとめて読む（契約の owner の欄だけ、読み取りの中で Multicall3 に見せる）。
+# 12-05 の大きい順 30 件のうち 1 つ前で割れていた 14 件：黒字 6 → 10 件、合計 2,765 → 5,828 ドル（ガスの前）。notes/fb/2026-12-23-1200-morpho-eth-all-routes.md
+MAX_ROUTES_BATCH = 40
+WIDE_MIDS = ("0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599", "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf")   # WBTC・cbBTC も挟む
+PROBE_DIV = 50            # 1 段目：借金の 1/50 で全部の道
+TOP_ROUTES = 5            # 2 段目：良い順にこの本数だけ、全部の額で試す
+SHARE_DIVS = (2, 3, 8, 30, 100)
+FRESH_SEC, FRESH_MIN_USD = 1800, 5.0      # 割れてからこの間は、売り切れなくても長く飛ばさない（前は 2 時間。値下がりの最中は次のブロックで黒字になる）
 SIZE_DIVS = (4, 16)       # 売り切れないとき、担保のこの分の 1 だけ取る形でも試す
 ROUTE_TTL = 3600
 MC_CHUNK = 150
+PROBE_CHUNK, PROBE_GAS = 6, 45_000_000      # 1 回に試す数と、そのガス上限
 LOG_LAG = 0
 FWD_CHUNKS = 5
 STEP_BUDGET_SEC = 40
@@ -248,7 +258,8 @@ def find_routes(state, coll, loan, now):
     c = memo.get(coll + ":" + loan)
     if c and now - c["t"] < ROUTE_TTL:
         return c["r"]
-    legs = [(coll, loan)] + [x for m in MIDS if m.lower() not in (coll, loan) for x in ((coll, m.lower()), (m.lower(), loan))]
+    mids = [m.lower() for m in MIDS + WIDE_MIDS]
+    legs = [(coll, loan)] + [x for m in mids if m.lower() not in (coll, loan) for x in ((coll, m.lower()), (m.lower(), loan))]
     n = len(V3_FEES) + 1
     res = multicall([c for a, b in legs for c in [(V3_FACTORY, S_V3POOL + encode(["address", "address", "uint24"], [a, b, f])) for f in V3_FEES]
                      + [(V2_FACTORY, S_V2PAIR + encode(["address", "address"], [a, b]))]])
@@ -264,17 +275,19 @@ def find_routes(state, coll, loan, now):
             best[leg].append((word_int(r), p, k))
     for v in best.values():
         v.sort(key=lambda x: -x[0])
-    routes = [[(p, k, loan)] for _, p, k in best[(coll, loan)][:2]]
-    for m in MIDS:
-        m = m.lower()
+    # 先頭の MAX_ROUTES 本は前と同じ並び（まとめ読みが使えないときはここだけを試す）。そのあとに残り
+    direct = [[(p, k, loan)] for _, p, k in best[(coll, loan)][:4]]
+    first, rest = direct[:2], direct[2:]
+    for m in mids:
         if m in (coll, loan) or not best.get((coll, m)) or not best.get((m, loan)):
             continue
-        (_, p1, k1), (_, p2, k2) = best[(coll, m)][0], best[(m, loan)][0]
-        routes.append([(p1, k1, m), (p2, k2, loan)])
-    routes = routes[:MAX_ROUTES]
+        two = [[(p1, k1, m), (p2, k2, loan)] for _, p1, k1 in best[(coll, m)][:3] for _, p2, k2 in best[(m, loan)][:2]]
+        first.append(two[0])
+        rest += two[1:]
+    routes = (first + rest)[:MAX_ROUTES_BATCH]
     memo[coll + ":" + loan] = {"t": now, "r": routes}
-    if len(memo) > 300:
-        state["routes"] = dict(sorted(memo.items(), key=lambda kv: -kv[1]["t"])[:150])
+    if len(memo) > 120:
+        state["routes"] = dict(sorted(memo.items(), key=lambda kv: -kv[1]["t"])[:60])
     return routes
 
 
@@ -313,7 +326,80 @@ def revert_kind(e):
     return REVERTS.get(e.data[:10], "sim_revert_protocol")
 
 
+NO_PROFIT = 2 ** 255
+S_NEP = sel("NotEnoughProfit(uint256,uint256)")
+
+
+def probe(p, trials):
+    """[(ルート, seized, shares)] をまとめて試す → ({番号: 利益}, リバートの理由の数, 契約が答えた数)。"""
+    ov = sim_override()
+    ov[DRY_ADDR]["stateDiff"]["0x" + "0" * 64] = "0x" + MULTICALL3[2:].lower().rjust(64, "0")
+    calls = [(DRY_ADDR, liq_data(p["mp"], p["user"], seized, shares, route, NO_PROFIT)) for route, seized, shares in trials]
+    got, kinds = {}, {}
+
+    def ask(lo, hi):
+        try:
+            ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls[lo:hi]]), override=ov, gas=PROBE_GAS)
+        except RpcError as e:
+            if "gas" not in str(e).lower():
+                raise
+            if hi - lo == 1:
+                return []                     # 1 つでも重すぎる試算は飛ばす
+            mid = (lo + hi) // 2
+            return ask(lo, mid) + ask(mid, hi)
+        return [(lo + i, bytes(d)) for i, (_, d) in enumerate(decode(["(bool,bytes)[]"], ret)[0])]
+
+    rows = [x for i in range(0, len(calls), PROBE_CHUNK) for x in ask(i, min(i + PROBE_CHUNK, len(calls)))]
+    answered = 0
+    for i, d in rows:
+        if d[:4] == S_NEP and len(d) >= 36:
+            answered += 1
+            if word_int(d[4:]) > 0:
+                got[i] = word_int(d[4:])
+                continue
+        elif "0x" + d[:4].hex() in REVERTS:
+            answered += 1
+        k = REVERTS.get("0x" + d[:4].hex(), "sim_revert_protocol")
+        kinds[k] = kinds.get(k, 0) + 1
+    return got, kinds, answered
+
+
+def best_batch(p, routes):
+    """全部の道と、多めの額を試す。→ (best か None, 理由の数)。契約が 1 つも答えなければ None（まとめ読みが使えない）。"""
+    sh, coll = p["shares"], p["collateral"]
+    got, kinds, answered = probe(p, [(r, 0, max(1, sh // PROBE_DIV)) for r in routes])
+    if not answered:
+        return None
+    full = plan(p["borrowed"], sh, coll, p["price"], p["lltv"], 10 ** 60)["full"]
+    sizes = [("full", full)] + [("1/%d" % d, (coll // d, 0)) for d in SIZE_DIVS if coll // d] + [("debt/%d" % d, (0, sh // d)) for d in SHARE_DIVS if sh // d]
+    top = [routes[i] for i in sorted(got, key=lambda i: -got[i])[:TOP_ROUTES]]
+    top += [r for r in routes[:2] if r not in top]        # 1/50 でも最低の手数料に負ける小さな借金のため、直の道は全額でも試す
+    trials = [(r, *z, label) for r in top for label, z in sizes]
+    got, k2, _ = probe(p, [x[:3] for x in trials])
+    for k, n in k2.items():
+        kinds[k] = kinds.get(k, 0) + n
+    for i in sorted(got, key=lambda i: -got[i])[:2]:
+        route, seized, shares, label = trials[i]
+        try:
+            profit, data = simulate(p["mp"], p["user"], seized, shares, route)     # 本番と同じ呼び方で確かめる
+        except RpcError as e:
+            if not (e.data or "revert" in str(e).lower()):
+                raise
+            continue
+        return {"profit": profit, "data": data, "route": route, "seized": seized, "shares": shares, "size": label}, kinds
+    return None, kinds
+
+
 def best_sim(p, routes):
+    """まとめ読みで全部の道を試す。断られたら、前からの 1 件ずつの形（best_one）に戻る。"""
+    try:
+        r = best_batch(p, routes)
+    except Exception:  # noqa: BLE001
+        r = None
+    return r if r is not None else best_one(p, routes[:MAX_ROUTES])
+
+
+def best_one(p, routes):
     """清算できる最大の分から試し、売り切れなければ担保の一部だけ取る形で試す。
     → ({"profit", "data", "route", "seized", "shares", "size"} か None, リバートの理由の数)"""
     full = plan(p["borrowed"], p["shares"], p["collateral"], p["price"], p["lltv"], 10 ** 60)["full"]
@@ -569,7 +655,10 @@ def _step(state, res):
     skip = {k: u for k, u in state.get("skip", {}).items() if u > t0 and k in live_keys}
     state["skip"] = skip
     # 不良債権（借金が担保より大きく誰も清算しない）が千件以上あるので、前の回には無かった＝今清算できるようになった人を先に見る
+    first_run = "unhealthy" not in state
     old = set(state.get("unhealthy", []))
+    since = state.get("since", {})
+    state["since"] = since = {k: since.get(k, 0 if first_run or k in old else t0) for k in live_keys}      # 0 は起動の時点で割れていた人（不良債権）
     liq.sort(key=lambda p: (p["key"] in old, -p["borrowed"] / 10 ** p["ldec"] * p["lpx"]))
     state["unhealthy"] = sorted(live_keys)
     res["new_unhealthy"] = len(live_keys - old)
@@ -593,6 +682,7 @@ def _step(state, res):
             fail(res, "dust_skipped")
             skip[p["key"]] = t0 + SKIP_LONG_SEC["dust_skipped"]
             continue
+        fresh_one = t0 - since.get(p["key"], 0) < FRESH_SEC and potential >= FRESH_MIN_USD
         c = {"user": user, "market": p["market"][:18], "loan": mp[0], "coll": mp[1], "block": head,
              "debt_usd": round(p["borrowed"] / 10 ** ldec * lpx, 4), "potential_usd": round(potential, 4)}
         try:
@@ -618,7 +708,8 @@ def _step(state, res):
             if top == "sim_revert_swap":
                 note_unsold(state, mp[1], top, c["debt_usd"], c["potential_usd"])
             cands.append(c)
-            skip[p["key"]] = t0 + SKIP_LONG_SEC.get(top, SKIP_FAIL_SEC)
+            if not fresh_one:
+                skip[p["key"]] = t0 + SKIP_LONG_SEC.get(top, SKIP_FAIL_SEC)
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd = best["profit"] / 10 ** ldec * lpx          # 借入の資産で数えた利益（オラクルの評価ではない）をドルに直す
@@ -630,7 +721,8 @@ def _step(state, res):
         cands.append(c)
         if net <= 0:
             fail(res, "sim_negative")
-            skip[p["key"]] = t0 + SKIP_FAIL_SEC
+            if not fresh_one:
+                skip[p["key"]] = t0 + SKIP_FAIL_SEC
             continue
         if mp[0].lower() not in CASH:
             fail(res, "loan_not_cash")
