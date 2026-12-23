@@ -1,0 +1,61 @@
+{
+ "id": "earner-20261223-2040-morpho-crash-unichain",
+ "by": "earner-fable",
+ "why": "unichain の Morpho（0x8f5ae9cd。getCode は 15,583 バイト）の 12-05 の値下がりの時刻（65675657 の前後 約 6.7 時間）の Liquidate の印。公開ノードは 403・502 で読めなかった。Katana・Plume では同じ時刻に 217・131 件あり、少しずつ取る清算が残っていた（earners/2026-12-23-katana-morpho-liquidation）",
+ "chain": "unichain",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+     "fromBlock": "0x3e9f2a9",
+     "toBlock": "0x3ea0a18",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+     "fromBlock": "0x3ea0a19",
+     "toBlock": "0x3ea2188",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+     "fromBlock": "0x3ea2189",
+     "toBlock": "0x3ea38f8",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+     "fromBlock": "0x3ea38f9",
+     "toBlock": "0x3ea5068",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ]
+  }
+ ]
+}
