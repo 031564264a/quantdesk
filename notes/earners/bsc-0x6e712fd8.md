@@ -1,7 +1,7 @@
-# bsc 0x6e712fd86a1b61803ad5538a89f6ef26f81a595f（scout: ds_scout_thin_backrun_bsc、2026-12-22 10:45 JST 更新）
+# bsc 0x6e712fd86a1b61803ad5538a89f6ef26f81a595f（scout: u_scout_tx_earners、2026-12-23 10:19 JST 更新）
 
-- 手口：thin-pool backrun: 同一ブロック内で同じ PancakeSwap V2 系プールに反対方向の Swap（歪み直後の逆張り）（呼び出し先 0xbc35a4148795c2b735a39669ec352698f69d17f1）
-- 直近24時間：1 回、推定利益 -0.0434 ドル、平均ガス代 0.003303 ドル
-- 速さ勝負：yes
-- 証拠の取引：0xb40a16fad8b7aaae20201e119a8003e5b1d851b38a9ff6fea9903509886ed8aa
-- 出典：scout 単位 ds_scout_thin_backrun_bsc の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：selector 0x15cb16e9（全取引の流し見で検出）（呼び出し先 0xbc35a4148795c2b735a39669ec352698f69d17f1）
+- 直近24時間：47 回、推定利益 210.77 ドル、平均ガス代 0.0035 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x7767a41477b5b0104ae9688725653880dce01535e09c92ee89a1103021de0849, 0x069b51252114ae54d341ff498051f8ec100f0d35fecf310636c89bcbd297283b, 0x2230b3d645757111597567b10de2fdbf929dfa9fc9f4860ace296197f3a1099e, 0x9508348ecea2ea3dd5c6bb4c1145f3f489762d0adf6ad0a2171d1c76de73b042, 0xe4050e465fa00b9fe976f3d7626129a8c83f81cb6c45f25898be12857f6dc918
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
