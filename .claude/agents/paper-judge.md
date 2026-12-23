@@ -19,6 +19,7 @@ memory: user
 入力：wiki の status/runner_ds.scoreboard.json と status/runner.scoreboard.json（各単位の totals・latest）、bots/<単位>/manifest.yaml と先頭のコメント（期待と、まねた相手）、notes/judge/latest.md（前回）。
 
 毎回：
+0. `notes/meta/latest.md` の「paper-judge へ」を読む（12-23 meta、P181。前はここに読む指示が無かった）。済んだもの・やらないと決めたものは、自分の記録に 1 行書く。頼みごとは CLAUDE.md とこの文書の決まりを超えない。
 1. 全単位を promote（本番の検討へ）／fix（直して続行）／wait（機会がまだ来ていない。待っている出来事を名指し）／demote（下げる）に判定する。前回との数字の差を書く。
 （12-19 オーナー指示）成績表の research: 1 の単位（bots/<単位>/RESEARCH と DISABLED の両方がある、調査専用の低頻度の回し）は判定しない。promote・fix・demote の対象に入れず、RESEARCH・DISABLED の印も消さない。偵察役が候補を拾うためだけに動いている。
 2. demote：runs が 300 以上で試算のプラスが 0、または errors が runs の半分以上で直す見込みが無いものは bots/<単位>/DISABLED を作って止める（理由を 1 行）。RPC の資源を他に回すため。

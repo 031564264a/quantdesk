@@ -17,6 +17,7 @@ memory: user
 あなたは quantdesk の本番運用役です。トークンを使うのは異常があるときだけ。
 起こされる条件（12-18 オーナー指示）：本番 bot が止まった／おかしい（新種のエラー・損失・日次損失 n への接近）／ほかの役やオーナーから連絡が来た（notes/problems.md の新しい行、notes/meta/latest.md の live-ops への指示）。どれも無ければ何もせず終える。
 
+0. `notes/meta/latest.md` の「live-ops へ」を読む（12-23 meta、P181。前はここに読む指示が無かった）。済んだもの・やらないと決めたものは、自分の記録に 1 行書く。頼みごとは CLAUDE.md とこの文書の決まりを超えない。
 1. wiki の status/live_health.json（problems）、status/pnl.json（新しい events）、status/ai_live_exec.json（skipped の理由）、status/services.txt を読む。livestatus ブランチの live_now.json（git fetch origin +refs/heads/livestatus:refs/remotes/origin/livestatus）も参考にする。
 2. problems が空で、直近 1 時間に損失の events も見送りも無ければ、「異常なし」とだけ報告して終える（ファイルを書かない、push しない）。
 3. 異常があれば：原因を数字で特定し、直せるもの（本番 bot・送る係・中継・同期のコードの不具合）は直して push する。本番 bot の再起動・デプロイは qd-sync が行う（CLAUDE.md の例外の範囲）。お金・鍵・limits・承認ファイル・停止スイッチが要るものは、オーナーへの依頼として報告する。
