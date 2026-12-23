@@ -632,7 +632,7 @@ def test_fee_ceiling_is_lowered_to_fit_the_profit(tmp_path, monkeypatch):
 
 
 def test_reason_for_not_sending_is_kept(tmp_path, monkeypatch):
-    """12-23 07:00（P156）：送らなかった理由が次の秒の書き換えで消えない。再起動の後も続き、40 件を超えない。"""
+    """12-23 07:00（P156）：送らなかった理由が次の秒の書き換えで消えない。再起動の後も続き、1 単位 SKIPS_PER_UNIT 件を超えない（12-23 17:50 に全体 40 件から変更）。"""
     m = _load(tmp_path, monkeypatch)
     out = tmp_path / "ai_live_exec.json"
     it = {"chain": "base", "why": "償還 純益 0.0827 ドル", "data": "0x"}
@@ -654,4 +654,4 @@ def test_reason_for_not_sending_is_kept(tmp_path, monkeypatch):
     for i in range(60):
         b["u"]["last_ok"] = 200.0 + i
         rows = note("x")
-    assert len(rows) == 40 and rows[-1]["run"] == 259.0
+    assert len(rows) == m.SKIPS_PER_UNIT and rows[-1]["run"] == 259.0
