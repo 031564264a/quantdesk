@@ -55,7 +55,9 @@ SB = [ROOT / "runner" / "scoreboard_ds.json", ROOT / "runner" / "scoreboard.json
 MAX_DEPLOYS_PER_DAY = 0
 INTENT_MAX_AGE = 90                           # 依頼が古すぎれば送らない（秒）。12-17 02:17：30 秒ごとの単位に合わせて短く
 # 12-23 オーナー指示（fb_peg_frxusd_eth の改善）：非公開の口（中継の qd_sendPrivate）だけに送る単位。失敗してもガス代がかからない
-PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum"}
+PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum",
+           "fb_liq_midnight_eth": "ethereum"}         # 12-23 17:40：期限（12-26 00:00 JST）の直後は先着。先に取られても損 0 にする
+SKIPS_PER_UNIT, SKIPS_MAX = 8, 160            # 送らなかった理由の記録の数（note_skips）
 PRIVATE_GAP = 10                              # 同じ番号（nonce）で新しいブロックごとに出し直す。入るのは 1 本だけ
 PRIVATE_KEEP = 330                            # 送り先は 25 ブロック（約 5 分）試して捨てる。この秒数が過ぎて受領書が無ければ「入らなかった・損 0」
 PRIVATE_PAY = 0.95                            # ガス代（チップ込み）に払ってよいのは受け取る額のここまで
@@ -878,7 +880,7 @@ _SKIP_LOG = {"rows": None}                    # 送らなかった依頼の履�
 
 def note_skips(report, b, out):
     """12-23 07:00 paper-judge（P156）：ai_live_exec.json は 1 秒ごとに書き換わるので、依頼を送らなかった理由が次の秒に消えていた
-    （fb_redeem_base_6b29 の初めてのプラス 2 回が、なぜ送られなかったか追えない）。依頼が出ている単位の理由を新しい 40 件だけ残す。
+    （fb_redeem_base_6b29 の初めてのプラス 2 回が、なぜ送られなかったか追えない）。依頼が出ている単位の理由を、1 単位 SKIPS_PER_UNIT 件・全体 SKIPS_MAX 件まで残す。
     同じ回（last_ok）の同じ単位は 1 行にまとめ、最初の理由（first）と最後の理由（why）を持つ。表示だけで、送るかどうかには使わない。"""
     try:
         if _SKIP_LOG["rows"] is None:             # 再起動の後は、書いてあるファイルから続ける
@@ -898,7 +900,13 @@ def note_skips(report, b, out):
                 rows.append({"unit": key, "run": run, "at": report["updated"], "age_ms": round((time.time() - run) * 1000),
                              "intent": str(its[0].get("why", ""))[:100], "head": (v.get("intent_heads") or {}).get(chain),
                              "first": str(why)[:200], "why": str(why)[:200]})
-        del rows[:-40]
+        # 12-23 17:50：全体で 40 件だと、時刻待ちを続ける 1 単位（RAIN）が 23 件を占めて、ほかの単位の理由を押し出していた
+        kept, count = [], {}
+        for r in reversed(rows):
+            count[r["unit"]] = count.get(r["unit"], 0) + 1
+            if count[r["unit"]] <= SKIPS_PER_UNIT:
+                kept.append(r)
+        rows[:] = kept[:SKIPS_MAX][::-1]
         report["last_skips"] = rows
     except Exception:  # noqa: BLE001
         pass

@@ -71,7 +71,12 @@ def test_gate_and_manifest():
     assert ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
     assert ai_live.static_check(SOL, cfg["entry"]) == []
     assert u.USDC in ai_live.CASH["ethereum"]                              # 利益の通貨は換金の表にある
-    assert UNIT not in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")
+    # 12-23 17:40 会話の Opus（作った役とは別）が確かめて載せた。契約を変えたら、もう一度確かめるまでこのテストが落ちる
+    import hashlib
+    import json
+    note = json.loads((ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8"))[UNIT]
+    assert hashlib.sha256(SOL.replace("\r\n", "\n").encode()).hexdigest() in note
+    assert ai_live.PRIVATE[UNIT] == "ethereum"                             # 先に取られても損 0 の口だけに送る
     assert "import quantdesk" not in SRC and "from bots" not in SRC and "from quantdesk" not in SRC
 
 
