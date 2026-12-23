@@ -25,6 +25,9 @@ GAS = 700_000                     # ガスの上限。成功に使うのは約 4
 GAS_OF = {"ethereum": 500_000}    # 12-23 16:50：Ethereum の契約は 48 万で通る（40 万は失敗。過去の 2 件で確認）。枠が小さいほど、同じ残高で高い値段を出せる
 # 12-23 16:50：この清算を非公開の口（中継の qd_sendPrivate）だけに出すチェーン。取り消しになる取引はブロックに入らないので、負けても損は 0。公開の口には出さない
 PRIVATE = {"ethereum"}
+# チップに回す割合。12-23 の 7 回の勝者が作り手に渡した額（ガスのチップ＋直接払い）は利益の 26・29・40・51・94・98・103%。51% までに勝つ値段にする
+# （枠 50 万のうち実際に使うのは約 41 万なので、0.66 で利益の約 54%）。取り消しが損にならない口だけ
+PRIVATE_SHARE = 0.66
 # 12-23 16:50：できたばかりの借り手をログから拾うチェーン。本番になってからの Aave v3 の清算（6 チェーン、上乗せ 83 ドル）のほぼ全部が、
 # 割れる直前の形を作って約 25 ブロック（5 分）で割れる 1 人（0xea80638d…）の 7 回分で、10 分おきの一覧では 1 回しか間に合わなかった
 FRESH = {"ethereum"}
@@ -194,7 +197,8 @@ class Interest(threading.Thread):
         if bal is not None:
             bal = max(0, bal - a.outbox(self.n).wei)
         gas, l1, lim = self.gas_limit() + (PAIR_GAS if best["collateral"] != best["debt"] else 0), ch.c["l1_fee_usd"], self.limits()
-        max_fee, tip = a.bid(self.n, best["profit_usd"], base, tip_std, gas, native, l1, lim, ch.ledger.loss_today(), bal)
+        max_fee, tip = a.bid(self.n, best["profit_usd"], base, tip_std, gas, native, l1, lim, ch.ledger.loss_today(), bal,
+                             **({"share": PRIVATE_SHARE} if self.n in PRIVATE else {}))
         max_fee, tip, early = limit_fee(max_fee, tip, base, tip_std, native, lim.get("x_per_tx_usd", 0))
         cost = gas * max_fee / 1e18 * native + l1
         ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": a.MODE, **best, "interest": True, "at": int(at),

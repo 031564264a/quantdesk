@@ -300,7 +300,7 @@ TIP_SHARE = 0.4                  # 利益（base fee を引いた後）のうち
 NO_TIP_RAISE = set()            # 12-23：arbitrum を外した。今はチップが実際に取られ、高い順に並ぶ（150 ブロックで次が安い 641 組・高い 127 組。notes/2026-12-23-0515-arbitrum-tip-order.md）
 
 
-def bid(chain, profit_usd, base, tip, gas, native, l1_fee_usd, limits, loss_today, balance=None):
+def bid(chain, profit_usd, base, tip, gas, native, l1_fee_usd, limits, loss_today, balance=None, share=None):
     """(maxFeePerGas, チップ)。利益に応じてチップを上げる。どの上限も超えない：
     max_gas_gwei（ガス価格）、x_per_tx_usd（1 回）、n_daily_loss_usd の残り、利益の 8 割（契約に渡す最低利益と同じ線）、
     財布の残高（wei。ガスの上限 × maxFeePerGas が残高を超えると送信そのものが断られる）。残高が読めないときは上げない。
@@ -320,7 +320,7 @@ def bid(chain, profit_usd, base, tip, gas, native, l1_fee_usd, limits, loss_toda
         return min(std, cap), tip
     want = 0
     if name not in NO_TIP_RAISE:
-        want = int(TIP_SHARE * (profit_usd - l1_fee_usd - gas * base / 1e18 * native) / native * 1e18 / gas)
+        want = int((share or TIP_SHARE) * (profit_usd - l1_fee_usd - gas * base / 1e18 * native) / native * 1e18 / gas)
     new = max(tip, min(want, top - floor))
     return min(base * 2 + new, top), new
 

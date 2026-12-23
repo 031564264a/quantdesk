@@ -102,6 +102,21 @@ def test_private_send_never_touches_the_public_route_and_costs_nothing_when_drop
     assert U not in ch.inflight
 
 
+def test_private_bid_beats_the_half_price_winners_when_the_balance_allows(b, monkeypatch):
+    """勝者 4 回分（換算 4.5・5.1・7.1・9.1 gwei）を上回る。残高が足りないときは払える所まで。どちらも利益の 8 割を超えない。"""
+    tips = {}
+    for bal in (0.0029, 0.0065):
+        it, out, _ = _eth(b, monkeypatch)
+        real = it.ch.send
+        it.ch.send = lambda *a, private=False, real=real, **k: real(*a, **k)
+        it.ch.balance_quote = lambda bal=bal: int(bal * S)
+        it.scan_fresh()
+        it.try_all(it.rows(), 1000)
+        _, ev, mf, tips[bal], _ = out[0]
+        assert ev["gas_cost_cap_usd"] <= 0.8 * 11 and mf * 500_000 <= bal * S
+    assert 5.1e9 < tips[0.0029] < 5.6e9 and 9.1e9 < tips[0.0065] < 10e9
+
+
 def test_other_chains_keep_the_public_route_and_single_asset_rule(b):
     assert I.PRIVATE == I.FRESH == {"ethereum"}
     it, out, _ = _it(b)
