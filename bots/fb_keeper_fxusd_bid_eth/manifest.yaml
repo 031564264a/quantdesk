@@ -1,0 +1,26 @@
+name: fb_keeper_fxusd_bid_eth
+author: earner/opus-5.6
+type: keeper                 # f(x) Protocol（fxUSD）の組み替え。担保を 2.5% 引きで受け取って売る
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # フラッシュローン。利益が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 組み替え（割引の担保）, continuity: 値下がりの日だけ, counterpart: protocol, competition: 強い（多くは開いたのと同じブロックで取られる）, capital: なし}
+earner_evidence: >
+  0xb7c854ed55a7bf36de3217aff276a54d6812dd20 の 0x2a9287faf6291073793b6b15019e6333a88179328cb5ac59423f18a9dfec7be3（ブロック 26560825、残り +0.4873 ETH）。
+  12-05 に 41 件・7 契約以上（notes/earners/2026-12-23-ethereum-fxusd-rebalance.md）。
+not_duplicate: >
+  fb_keeper_fxusd_eth と同じ機会を見る。違いは、契約の中で利益の一部をブロックの作り手に直接払うこと。どちらかを残すかは判定役が決める。
+simulates: >
+  FxRebalancer.rebalance(pool, coll, amount, route, minProfit, bidBps)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は、作り手への払いの後に残る USDC − ガス代。
+unverified: >
+  本番で先に着けるか。サーバーの中継の paper レーンで動くか。ふだんの日に開くか。
+expectation:
+  expected: "ふだんは open_now が空・no_opportunity が 1 回に 2。値下がりの日だけ動く"
+  good_signs: ["errors がほぼ 0", "値下がりの日に open_now と sim_positive_step が出る", "last_takes に won_race が出る"]
+  bad_signs: ["sim_revert_protocol が続く（断りの番号が変わった）", "override is not applied が続く"]
+  compare: ["次のブロックまで黒字が残った割合：12-05 は 39 回中 6 回 → 次の値下がりの日の値"]

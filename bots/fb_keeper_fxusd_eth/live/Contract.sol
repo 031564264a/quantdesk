@@ -4,8 +4,6 @@ pragma solidity 0.8.24;
 /// f(x) Protocol（fxUSD、Ethereum）の組み替え（rebalance）を、元手なしで取る契約（bots/fb_keeper_fxusd_eth、2026-12-23）。
 /// 流れ：Morpho Blue の flashLoan（手数料なし）で USDC を借りる → FxUSDBasePool.rebalance で払い、担保（wstETH・WBTC）を 2.5% 引きで受け取る
 ///   → プール直で USDC に売る → 返す → 残りが利益。rebalance は誰でも呼べる公開の関数で、値段はプロトコルが決める。
-/// 利益の一部（bidBps）は、まねた相手と同じく、ブロックの作り手（block.coinbase）に ETH で直接払う。利益からだけ払い、元手は使わない。
-///   minProfit は払った「後」に owner に残る額の下限。届かなければ全体を取り消すので、作り手にも 1 wei も渡らない。
 /// 1 回の最大損失の保証（guarantor: atomic_revert）：組み替えがまだ開いていない・換金不足・minProfit 未満は全体を取り消し、失うのはガス代だけ。
 /// 担保は全部売る（売り残しがあれば取り消す）ので、USDC 以外は残らない。
 /// 呼べるのは owner だけ。コールバックは、自分が始めた取引の中で、いま呼んでいる相手からだけ受け付ける。まだどこにもデプロイしていない。
@@ -16,10 +14,6 @@ interface IERC20 {
 
 interface IMorphoFlash {
     function flashLoan(address token, uint256 assets, bytes calldata data) external;
-}
-
-interface IWETH {
-    function withdraw(uint256) external;
 }
 
 interface IFxBase {
@@ -43,18 +37,14 @@ contract FxRebalancer {
     address public morpho; // slot 1
     address public base; // slot 2
     address public usdc; // slot 3
-    address public weth; // slot 4
-    address public bidPool; // slot 5：USDC → WETH（作り手への払いの分だけを替える、Uniswap v3 型のプール）
-    uint256 private active; // slot 6
-    address private curPool; // slot 7
-    address private curTokenIn; // slot 8
+    uint256 private active; // slot 4
+    address private curPool; // slot 5
+    address private curTokenIn; // slot 6
 
     uint160 private constant MIN_SQRT = 4295128740;
     uint160 private constant MAX_SQRT = 1461446703485210103287273052203988822378723970341;
 
-    uint256 private constant MAX_BID = 9900;
-
-    event Rebalanced(address indexed pool, uint256 profit, uint256 bidWei);
+    event Rebalanced(address indexed pool, uint256 profit);
 
     error NotOwner();
     error BadCallback();
@@ -65,49 +55,28 @@ contract FxRebalancer {
     error SwapShort(uint256 got, uint256 need);
     error NotEnoughProfit(uint256 got, uint256 need);
     error TokenCallFailed();
-    error BadBid();
 
-    constructor(address owner_, address morpho_, address base_, address usdc_, address weth_, address bidPool_) {
+    constructor(address owner_, address morpho_, address base_, address usdc_) {
         owner = owner_;
         morpho = morpho_;
         base = base_;
         usdc = usdc_;
-        weth = weth_;
-        bidPool = bidPool_;
     }
 
-    /// WETH をほどいた ETH を受けるためだけ。受けた分は同じ取引の中で全部 作り手へ出る。
-    receive() external payable {}
-
-    /// pool の組み替えに最大 amount の USDC を払う。coll は受け取る担保、route はそれを USDC に売る道。
-    /// 利益のうち minProfit を越えた分の bidBps（1 万分率）を作り手に払う。owner に残る利益（戻り値、USDC）が minProfit 未満なら取り消し。
-    function rebalance(address pool, address coll, uint256 amount, Hop[] calldata route, uint256 minProfit, uint256 bidBps)
-        external
-        returns (uint256 profit)
-    {
+    /// pool の組み替えに最大 amount の USDC を払う。coll は受け取る担保、route はそれを USDC に売る道。利益（USDC）が minProfit 未満なら取り消し。
+    function rebalance(address pool, address coll, uint256 amount, Hop[] calldata route, uint256 minProfit) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
         if (active != 0) revert Busy();
         if (route.length == 0 || route.length > 3 || route[route.length - 1].tokenOut != usdc || coll == usdc) revert BadRoute();
-        if (bidBps > MAX_BID) revert BadBid();
         active = 1;
         uint256 before = IERC20(usdc).balanceOf(address(this));
         IMorphoFlash(morpho).flashLoan(usdc, amount, abi.encode(pool, coll, route));
         uint256 afterBal = IERC20(usdc).balanceOf(address(this));
         profit = afterBal > before ? afterBal - before : 0;
         if (profit < minProfit) revert NotEnoughProfit(profit, minProfit);
-        uint256 bid = (profit - minProfit) * bidBps / 10000;
-        uint256 bidWei;
-        if (bid != 0) {
-            bidWei = _swap(Hop(bidPool, weth), usdc, bid);
-            IWETH(weth).withdraw(bidWei);
-            (bool ok,) = block.coinbase.call{value: bidWei}("");
-            if (!ok) revert BadBid();
-            profit -= bid;
-            afterBal -= bid;
-        }
         active = 0;
         if (afterBal > 0) _call(usdc, abi.encodeWithSelector(0xa9059cbb, owner, afterBal));
-        emit Rebalanced(pool, profit, bidWei);
+        emit Rebalanced(pool, profit);
     }
 
     /// Morpho Blue の flashLoan のコールバック（返済は Morpho が transferFrom で引き取る）。

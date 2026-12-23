@@ -59,6 +59,7 @@ PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum",
            "fb_redeem_yamato_eth": "ethereum",       # 同じ理由（12-05 は 2 者が同じ償還を取り合った）
            "fb_keeper_fxusd_eth": "ethereum",        # 12-23 18:35 稼ぎ手：開いたブロックの中で取られることが多い。先に取られても損 0 にする（公開の口には出さない）
            "fb_liq_midnight_eth": "ethereum",         # 12-23 17:40：期限（12-26 00:00 JST）の直後は先着。先に取られても損 0 にする
+           "fb_keeper_fxusd_bid_eth": "ethereum",    # 12-23 19:10 稼ぎ手：fb_keeper_fxusd_eth の、利益から作り手に払う版（審査前）
            "fb_liq_midnight_bid_eth": "ethereum"}     # 12-23 19:08 稼ぎ手：上と同じ。契約の中で利益から作り手に払う版（審査前）
 SKIPS_PER_UNIT, SKIPS_MAX = 20, 200           # 送らなかった理由の記録の数（note_skips）
 PRIVATE_GAP = 10                              # 同じ番号（nonce）で新しいブロックごとに出し直す。入るのは 1 本だけ
