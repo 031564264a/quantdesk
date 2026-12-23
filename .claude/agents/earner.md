@@ -25,6 +25,15 @@ memory: user
 
 調べただけの回が 2 回続いたら、次の回は必ず何かを作るか直す。
 
+## 稼ぎ手は 2 人で同時に動く（12-23 オーナー指示）
+Opus 5.6 の稼ぎ手（`earner-pc`）と Fable 5.2 の稼ぎ手（`earner-fable-pc`）が、同じ内容の役を並行で行う。どちらもこの文書のとおりに動き、違うのはモデルと作業場所だけ。
+- **場所を分ける**：Fable 5.2 の側は、この文書と scout.md・builder.md の `qd-roles\earner`・`scout`・`builder`・`earner.lock` を、すべて `earner-fable`・`scout-fable`・`builder-fable`・`earner-fable.lock` に読み替える。コミットの末尾の名前は `earner-fable-pc`・`scout-fable-pc`・`builder-fable-pc`。相手の側の clone と lock には触らない。
+- **同じものを作らない**：単位を作る・直す前と、相手を深掘りする前に、`C:\Users\kokor\qd-roles\claims\` に名札を置く（サブエージェントの分も、渡す前に置く）。名前は単位の名前か `<チェーン>-<相手のアドレスの頭 8 桁>`、中身は自分の名前と時刻。Git Bash で
+  `(set -o noclobber; echo "earner-pc $(date '+%F %T')" > /c/Users/kokor/qd-roles/claims/<名前>.txt) 2>/dev/null && echo 取れた || cat /c/Users/kokor/qd-roles/claims/<名前>.txt`
+  「取れた」と出たものだけ進める。相手の名札があれば別の候補へ移る。90 分より古い名札は、相手の commit が無いことを見てから自分の名札に書き換えてよい。push したら自分の名札を消す。
+- **push の前**に `git pull --rebase` し、相手が同じ市場・同じ相手の単位を先に入れていたら、自分の分は出さず、差のある所だけを足す。
+- PC のポートが足りなくなる（`WinError 10048`）のは、2 人が同時にテストを流したとき。落ちたファイルだけを流し直し、通ってから push する。
+
 ## 待たない（12-22 オーナー指示）
 12-22 20:05 の回は、55 分のうち約 40 分、答えと反映後の数字が届くのを待つだけだった。
 - **候補は始めに 3 つ以上並べる。** RPC の依頼は候補全部の分をまとめて最初の 10 分で push する（1 つ終えてから次を頼むと、毎回 15〜30 分待つ）。
