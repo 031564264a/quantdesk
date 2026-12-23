@@ -12,7 +12,8 @@
   1. 届けの印（topic0 0xb7e47434…）ごとに、送り主が受け取った手数料（受領書の Transfer。WETH・USDC・USDT だけをお金に数える）− ガス代。
   2. 相手の取引の中身を無関係の番地から前のブロックで流し、何ブロック前まで通ったか（＝届けられる状態で残っていた長さの下限）。
   3. その間のいちばん安い base fee で届けた場合の残り（上限。優先手数料 0 の仮定）。
-  4. 契約の入れ替え（Upgraded）と、最後の届けからの時間（12-24 07:40 JST：26657539 の後 約 5 日 届けの印が無く、26691394 に入れ替えがあった）。
+  4. 状態の更新（0x96abcaba の印 0x3a1be277…）の回数と最後の更新からの時間（届けの前ぶれ。12-24 07:55 JST：直近 40 時間 0 件）、
+     契約の入れ替え（Upgraded）と、最後の届けからの時間（12-24 07:40 JST：26657539 の後 約 5 日 届けの印が無く、26691394 に入れ替えがあった）。
 他人の利益は est_net_usd・positive・opportunities に数えない（observed_* にだけ書く）。自己完結。
 """
 import json
@@ -28,6 +29,8 @@ RELAY = "http://127.0.0.1:8545/paper/ethereum"
 
 BRIDGE = "0x4ef3de5d92c9d5d49205c3ee16f84a1f538e70f5"
 T_DELIVERED = "0xb7e47434a13b6639ce9073a445abb716b5b129d01039593c99a4b7091dc835d7"
+LIGHT = "0x96abcaba0236ecc166c8adf2b5797ad3d32f5367"          # Supra 側の状態を受ける口。ここの更新（送り主 0x9846485d…、報酬なし）の後に届けが通る
+T_UPDATED = "0x3a1be277be1c2decc2514d64ff3edd11ce82905c890fb94a8b9a336080fa9623"   # 更新の印（topics[1] が送り主）。26642066 の更新 → 26642261 の届け
 T_UPGRADED = "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b"
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 ETH_USD = "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419"         # Chainlink ETH/USD（ドル換算だけ）
@@ -170,16 +173,30 @@ def scan(state, res, head):
         a = max(sc["floor"], lo - sc["chunk"])
         spans.append(("back", a, lo - 1))
         lo = a
+    ok_spans = 0
     for side, a, b in spans:
         try:
-            logs = rpc("eth_getLogs", [{"address": BRIDGE, "fromBlock": hex(a), "toBlock": hex(b)}]) or []
+            logs = rpc("eth_getLogs", [{"address": [BRIDGE, LIGHT], "fromBlock": hex(a), "toBlock": hex(b)}]) or []
         except Exception as e:  # noqa: BLE001
-            fail(res, "rpc_range", "%s %d-%d %s" % (side, a, b, str(e)[:60]))
-            sc["chunk"] = max(CHUNK_MIN, sc["chunk"] // 2)      # 断られたら幅を半分にして次の回に同じ所から
+            m = str(e).lower()
+            if "range" in m or "chunks" in m or "too many" in m or "size" in m or "limit" in m:
+                fail(res, "rpc_range", "%s %d-%d %s" % (side, a, b, str(e)[:60]))
+                sc["chunk"] = max(CHUNK_MIN, sc["chunk"] // 2)      # 幅で断られたら半分にして次の回に同じ所から
+            else:
+                fail(res, "rpc_denied", "%s %d-%d %s" % (side, a, b, str(e)[:60]))   # 古い所を持たないノードなど。幅は変えず次の回に同じ所から
             break
+        ok_spans += 1
         for lg in logs:
-            t0 = lg["topics"][0]
-            if t0 == T_DELIVERED:
+            t0, src = lg["topics"][0], lg.get("address", "").lower()
+            if t0 == T_UPDATED and src == LIGHT:
+                up = state.setdefault("updates", {"n": 0, "last": 0, "by": {}})
+                by = "0x" + lg["topics"][1][-40:] if len(lg["topics"]) > 1 else ""
+                up["n"] += 1
+                up["last"] = max(up["last"], int(lg["blockNumber"], 16))
+                up["by"][by] = up["by"].get(by, 0) + 1
+            elif src != BRIDGE:
+                continue
+            elif t0 == T_DELIVERED:
                 state.setdefault("pending", []).append({"blockNumber": lg["blockNumber"], "transactionHash": lg["transactionHash"]})
             elif t0 == T_UPGRADED:
                 up = {"block": int(lg["blockNumber"], 16), "impl": "0x" + lg["topics"][1][-40:], "tx": lg["transactionHash"]}
@@ -189,6 +206,8 @@ def scan(state, res, head):
             sc["fwd"] = b
         else:
             sc["back"] = a
+    if spans and ok_spans == len(spans) and sc["chunk"] < CHUNK:
+        sc["chunk"] = min(CHUNK, sc["chunk"] * 2)               # 全部読めた回は幅を戻す
     return sc
 
 
@@ -198,6 +217,7 @@ def summarize(state, res, head):
     known = [r for r in rows if r.get("open_blocks") is not None]
     opens = sorted(r["open_sec"] for r in known)
     last = max((r["block"] for r in rows), default=state.get("last_block", 0))
+    upd = state.get("updates") or {"n": 0, "last": 0, "by": {}}
     res.update({
         "head": head, "scan": state.get("scan"), "pending": len(state.get("pending") or []),
         "observed_deliveries": cum["n"], "observed_cash_deliveries": cum["cash_n"], "observed_net_usd": round(cum["net_usd"], 4),
@@ -205,6 +225,8 @@ def summarize(state, res, head):
         "open_sec_median": opens[len(opens) // 2] if opens else None, "open_sec_min": opens[0] if opens else None,
         "senders": sorted(cum["by"].items(), key=lambda kv: -kv[1])[:6],
         "last_delivery_block": last or None, "idle_hours": round((head - last) * BLOCK_SEC / 3600, 1) if last else None,
+        "updates_seen": upd["n"], "last_update_block": upd["last"] or None, "update_idle_hours": round((head - upd["last"]) * BLOCK_SEC / 3600, 1) if upd["last"] else None,
+        "updaters": sorted(upd["by"].items(), key=lambda kv: -kv[1])[:3],
         "upgrades": (state.get("upgrades") or [])[-3:], "last_takes": rows[-8:],
         "sim_kind": "replay_of_others_tx（数えるだけ。自分の取引の試算ではない）",
     })
