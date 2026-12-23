@@ -205,3 +205,15 @@ def test_state_updates_are_counted_as_the_leading_signal():
     assert len(res["upgrades"]) == 1 and res["observed_deliveries"] == 1        # 口（LIGHT）の入れ替えの印は橋の入れ替えに数えない
     state, res = run(Chain({}), {})
     assert res["updates_seen"] == 0 and res["last_update_block"] is None and res["update_idle_hours"] is None
+
+
+def test_log_timeout_narrows_chunk():
+    def slow(method, params, timeout=20):
+        if method == "eth_getLogs":
+            assert timeout == 12
+            raise RuntimeError("HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=12)")
+        return Chain({})(method, params, timeout)
+    state = {}
+    u.rpc = slow
+    res = u.step(state)
+    assert state["scan"]["chunk"] == u.CHUNK // 2 and state["scan"]["back"] == HEAD and res["fail_kind"].get("rpc_range") == 1

@@ -195,10 +195,10 @@ def scan(state, res, head):
     ok_spans = 0
     for side, a, b in spans:
         try:
-            logs = rpc("eth_getLogs", [{"address": [BRIDGE, LIGHT], "fromBlock": hex(a), "toBlock": hex(b)}]) or []
+            logs = rpc("eth_getLogs", [{"address": [BRIDGE, LIGHT], "fromBlock": hex(a), "toBlock": hex(b)}], 12) or []
         except Exception as e:  # noqa: BLE001
             m = str(e).lower()
-            if "range" in m or "chunks" in m or "too many" in m or "size" in m or "limit" in m:
+            if "range" in m or "chunks" in m or "too many" in m or "size" in m or "limit" in m or "timed out" in m:   # 時間切れも幅を狭める（サーバーの 2 回目：2,000 ブロックの読みが 20 秒で切れた）
                 fail(res, "rpc_range", "%s %d-%d %s" % (side, a, b, str(e)[:60]))
                 sc["chunk"] = max(CHUNK_MIN, sc["chunk"] // 2)      # 幅で断られたら半分にして次の回に同じ所から
             else:
