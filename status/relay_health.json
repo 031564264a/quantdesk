@@ -1,123 +1,126 @@
 {
- "updated": "2026-12-23 08:31 JST",
+ "updated": "2026-12-23 09:04 JST",
  "ok": false,
- "t": 1797982292,
- "calls": 137337,
- "waits": 25158,
- "denied": 31,
- "over_2s": 962,
+ "t": 1797984281,
+ "calls": 313029,
+ "waits": 28740,
+ "denied": 26,
+ "over_2s": 1430,
  "clogged": [
   {
    "lane": "research",
    "chain": "base",
-   "calls": 2017,
-   "waits": 6399,
-   "denied": 0,
-   "wait_rate": 3.173,
-   "in_a_row": 2
+   "calls": 1957,
+   "waits": 3611,
+   "denied": 1,
+   "wait_rate": 1.845,
+   "in_a_row": 3
   },
   {
    "lane": "research",
    "chain": "hyperevm",
-   "calls": 507,
-   "waits": 4519,
-   "denied": 9,
-   "wait_rate": 8.913,
+   "calls": 1009,
+   "waits": 3526,
+   "denied": 1,
+   "wait_rate": 3.495,
+   "in_a_row": 3
+  },
+  {
+   "lane": "paper",
+   "chain": "bsc",
+   "calls": 6949,
+   "waits": 1758,
+   "denied": 0,
+   "wait_rate": 0.253,
+   "in_a_row": 2
+  },
+  {
+   "lane": "paper",
+   "chain": "optimism",
+   "calls": 6866,
+   "waits": 1706,
+   "denied": 0,
+   "wait_rate": 0.248,
    "in_a_row": 2
   },
   {
    "lane": "research",
    "chain": "robinhood",
-   "calls": 519,
-   "waits": 2931,
-   "denied": 17,
-   "wait_rate": 5.647,
-   "in_a_row": 2
+   "calls": 887,
+   "waits": 1469,
+   "denied": 0,
+   "wait_rate": 1.656,
+   "in_a_row": 3
   },
   {
    "lane": "research",
    "chain": "polygon",
-   "calls": 942,
-   "waits": 2027,
+   "calls": 1167,
+   "waits": 575,
    "denied": 0,
-   "wait_rate": 2.152,
-   "in_a_row": 2
+   "wait_rate": 0.493,
+   "in_a_row": 3
   },
   {
-   "lane": "paper",
+   "lane": "research",
    "chain": "ethereum",
-   "calls": 4757,
-   "waits": 1139,
+   "calls": 1420,
+   "waits": 500,
    "denied": 0,
-   "wait_rate": 0.239,
-   "in_a_row": 7
+   "wait_rate": 0.352,
+   "in_a_row": 1
   },
   {
-   "lane": "paper",
-   "chain": "bsc",
-   "calls": 3194,
-   "waits": 848,
+   "lane": "research",
+   "chain": "arbitrum",
+   "calls": 1006,
+   "waits": 358,
    "denied": 0,
-   "wait_rate": 0.265,
+   "wait_rate": 0.356,
+   "in_a_row": 3
+  },
+  {
+   "lane": "research",
+   "chain": "boba",
+   "calls": 130,
+   "waits": 343,
+   "denied": 0,
+   "wait_rate": 2.638,
    "in_a_row": 1
   },
   {
    "lane": "paper",
-   "chain": "optimism",
-   "calls": 3029,
-   "waits": 839,
+   "chain": "zkcro",
+   "calls": 1233,
+   "waits": 291,
    "denied": 0,
-   "wait_rate": 0.277,
-   "in_a_row": 1
-  },
-  {
-   "lane": "research",
-   "chain": "fraxtal",
-   "calls": 489,
-   "waits": 751,
-   "denied": 0,
-   "wait_rate": 1.536,
+   "wait_rate": 0.236,
    "in_a_row": 2
   },
   {
    "lane": "research",
-   "chain": "hemi",
-   "calls": 504,
-   "waits": 556,
+   "chain": "opbnb",
+   "calls": 778,
+   "waits": 236,
    "denied": 0,
-   "wait_rate": 1.103,
-   "in_a_row": 2
+   "wait_rate": 0.303,
+   "in_a_row": 3
   },
   {
    "lane": "research",
-   "chain": "plasma",
-   "calls": 431,
-   "waits": 359,
+   "chain": "story",
+   "calls": 825,
+   "waits": 171,
    "denied": 0,
-   "wait_rate": 0.833,
-   "in_a_row": 2
-  },
-  {
-   "lane": "research",
-   "chain": "mantle",
-   "calls": 732,
-   "waits": 243,
-   "denied": 0,
-   "wait_rate": 0.332,
-   "in_a_row": 1
-  },
-  {
-   "lane": "research",
-   "chain": "optimism",
-   "calls": 616,
-   "waits": 218,
-   "denied": 0,
-   "wait_rate": 0.354,
-   "in_a_row": 1
+   "wait_rate": 0.207,
+   "in_a_row": 3
   }
  ],
- "actions": [],
- "excluded_nodes": 16,
+ "actions": [
+  "公開ノード pub_ethereum_6 を 24 時間外す（失敗が続いた）",
+  "公開ノード pub_base_1 を 24 時間外す（失敗が続いた）"
+ ],
+ "excluded_nodes": 18,
  "slowed": [
   "alchemy",
   "alchemy_base",
@@ -128,6 +131,15 @@
   "drpc_bsc",
   "drpc_ethereum",
   "drpc_optimism",
+  "infura_arbitrum",
+  "infura_avalanche",
+  "infura_base",
+  "infura_bsc",
+  "infura_celo",
+  "infura_linea",
+  "infura_mantle",
+  "infura_optimism",
+  "infura_polygon",
   "pub_abstract_0",
   "pub_arbitrum_2",
   "pub_arbitrum_3",
@@ -138,6 +150,7 @@
   "pub_avalanche_4",
   "pub_avalanche_6",
   "pub_avalanche_8",
+  "pub_avalanche_9",
   "pub_base_0",
   "pub_base_1",
   "pub_base_2",
@@ -148,17 +161,7 @@
   "pub_base_7",
   "pub_berachain_4",
   "pub_berachain_5",
-  "pub_bob_1",
-  "pub_bob_2",
-  "pub_celo_2",
-  "pub_core_2",
-  "pub_cro_3",
-  "pub_cro_4",
-  "pub_cro_5",
-  "pub_cro_6",
-  "pub_ethereum_1",
-  "pub_ethereum_4",
-  "pub_ethereum_5"
+  "pub_bob_0"
  ],
  "history": [
   {
@@ -1209,6 +1212,27 @@
     "research:arbitrum",
     "paper:zkcro",
     "research:sei",
+    "research:opbnb",
+    "research:story"
+   ]
+  },
+  {
+   "t": 1797984281,
+   "calls": 313029,
+   "waits": 28740,
+   "denied": 26,
+   "over_2s": 1430,
+   "clogged": [
+    "research:base",
+    "research:hyperevm",
+    "paper:bsc",
+    "paper:optimism",
+    "research:robinhood",
+    "research:polygon",
+    "research:ethereum",
+    "research:arbitrum",
+    "research:boba",
+    "paper:zkcro",
     "research:opbnb",
     "research:story"
    ]
