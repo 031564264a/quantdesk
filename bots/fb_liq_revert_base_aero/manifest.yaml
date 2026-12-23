@@ -1,0 +1,29 @@
+name: fb_liq_revert_base_aero
+author: builder-fable-api/fable-5.2
+type: liquidation            # 清算（Revert Lend の Aerodrome Slipstream の LP 用の金庫）。paper のみ・契約なし・依頼なし
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: none              # 本番用の契約は未作成（この場所に Foundry が無い）。作る時は flashloan_revert
+earner_evidence: >
+  送り主 0x900f4da9b32eb83b56a8d89d25ef419c1a3c99f5 → 契約 0x355725b01ec3f499c26a8c3f39d796e1b3cc6e66：
+  0x9e78419650cfd452e9e78e1bc44d2c34b84b08e45f8b3ddab233bdff2b7be45b（ブロック 66181963、56.72 USDC を借りて返済、残り 約 0.29 ドル、ガス 約 1.04 ドル＝赤字）。
+  送り主 0x46286a0110856c3c07f4f1cbe8636e289017a942（金庫を直接）：
+  0xe49104c923f588406a6b4ebc89eef04fa0e4c0cc92c02069869f9c27e610ff04（ブロック 66190137、9.95 USDC を払い 約 10.14 ドル分を受け取る、ガス 約 0.05 ドル）。
+not_duplicate: >
+  fb_liq_revert_base・fb_liq_revert_arb は Uniswap v3 の LP 用の金庫。この金庫（0x4a315e98…、Aerodrome の LP、liquidate の形が違う、gauge に預けた LP がある）を見る単位は無い。
+simulates: >
+  金庫 0x4a315e98d87c049b92e31a677a4dec63f4ef8f7f の liquidate((tokenId,0,0,recipient,deadline)) 0x55baeeb9 を、USDC と承認を state override で持たせた仮の番地から eth_call し、
+  受け取る token0・token1 をプールの slot0 の値段（手数料と深さの割引つき）で USDC に直して、払う額とガス代を引く。本番と同じ取引ではない（見積もり）。
+unverified: >
+  本番用の契約（未作成・Foundry なし）。株のトークン（NVDAc・GOOGLc・TSLAc・SPCXc）を 1 取引の中で売り切れるか。12-05 以外の日の清算の件数。
+  知らないプールの gauge にだけ預けてある LP（debt_usd_seen と debt_usd_market の差で分かる。12-24 は差 0）。
+expectation:
+  expected: "ふだんは機会 0。開いても 1 件 1 ドル未満（借金の合計 5.6 万 USDC・46 人。大きい人は 22,489 USDC で割合 2.01）。"
+  good_signs: ["debt_usd_seen が debt_usd_market に一致する", "sim_positive_step が出る", "race_cum.won_race"]
+  bad_signs: ["debt_usd_seen が debt_usd_market より少ないまま（一覧に穴）", "race_cum.unknown が増える", "sec が 30 を超える"]
+  compare: ["この金庫を見る単位 0 → 1", "positive_verified と race_cum"]
