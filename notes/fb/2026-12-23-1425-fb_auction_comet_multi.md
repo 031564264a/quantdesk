@@ -23,6 +23,12 @@
 ## 本番に要ること（提案。limits.yaml は触っていない）
 - 相手が払ったガス価格は Optimism・Arbitrum とも 約 3.6 gwei（Optimism の別の買い手は 0.1）。いまの上限は Optimism 0.5・Arbitrum 3・Ethereum 0.7。値下がりの日は上限で負ける（problems P169 と同じ）。
 
+- **Ethereum は、いまの上限と残高ではほぼ送れない。** 大口は 1 取引で 0.16〜0.70 ETH をガスに払っていた（受領書 5 件）。残りは +46.2 WETH（ガス 0.64、0x97f3b7fd7b951a99288e4aa669f9f25faefa2868c3a936ce522516feac724f12）、+1.84 WETH（ガス 0.51、0x9c6ac0c7dd7a2771a582596621bcfb08cdecba53dac28b5e06fa759f9229426e）、+0.19 WETH（ガス 0.16、0x6fefb80e46415e6806efe7a4b2594db9de1ca9e36f0d7c13b64cb5c61affd28d）。ブロックの作り手への native の支払いは数えていない。
+- 本命は Arbitrum・Optimism。
+
+## 途中で直したこと
+- Arbitrum のまとめ読みの番号は Ethereum のブロック番号だった。買い取りのログの範囲がずれ、勝ち負けが 1 件も数えられないところだった → eth_blockNumber で読む。
+
 ## 分かっていないこと
 - サーバーの中継での 1 回の時間と、相手より先に出せるか。
 - Arbitrum の売り場 0xdeb89de4 を通る道は、試すと中身の無い取り消しになった（原因は未確認。ほかの道で黒字は出ている）。
@@ -36,4 +42,5 @@
 1. この単位の errors・sec・chains（5 チェーンとも stock_usd が出るか）。
 2. 依頼 earner-20261223-1430-comet-*（Optimism・Polygon の窓の長さ）と earner-20261223-1415-comet-1205-base。
 3. fb_liq_aave4_avax：3 段の道を 4 件ずつに分ける。契約に「売れ残りの取り消し（Unsold）」を足すか（足すと審査がやり直しになるので、判定役と決める）。
-4. 広げる候補：Unichain・Linea・Scroll・Ronin の Comet（番地を確かめてから）。
+4. Ethereum の USDS の市場 0x5d409e56d886231adaf00c8775665ad0f9897b56：cbBTC 約 46.5 万ドル分が 60〜72 ブロック（12 分以上）残っていた。USDS は Uniswap v4 と DAI の両替でしか大きく戻せず、今の契約では出せない。
+5. 広げる候補：Unichain・Linea・Scroll・Ronin の Comet（番地を確かめてから）。

@@ -174,6 +174,11 @@ contract MockMulticall {
         return block.number;
     }
 
+    /// Arbitrum のまね：契約の中から見える番号が本当の番号と違う
+    function tenTimesBlockNumber() external view returns (uint256) {
+        return block.number * 10;
+    }
+
     function tryAggregate(bool, Call[] calldata c) external payable returns (Result[] memory r) {
         r = new Result[](c.length);
         for (uint256 i; i < c.length; i++) (r[i].success, r[i].returnData) = c[i].target.call(c[i].callData);

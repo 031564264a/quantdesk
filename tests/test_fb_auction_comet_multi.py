@@ -231,9 +231,13 @@ def test_contract_as_real_transactions(env):
 
 
 @need_evm
-def test_step_on_chain(env):
+@pytest.mark.parametrize("l1_number", [False, True])
+def test_step_on_chain(env, monkeypatch, l1_number):
     """単位を通しで：在庫なし → 在庫が出る → 良い道と額を選んで依頼 → 他人が買う → won_race。"""
     usd, weth = env["usd"], env["weth"]
+    if l1_number:                 # Arbitrum の形：まとめ読みのブロック番号は別のチェーンの番号。勝ち負けのログの範囲に使ってはいけない
+        monkeypatch.setitem(u.CHAINS["x"], "l1_number", True)
+        monkeypatch.setattr(u, "S_BLOCK", u.sel("tenTimesBlockNumber()"))
     key = f"x|{weth}|{usd}"
     st = {"routes": {key: {"t": time.time(), "r": [[[env[k], 0, usd]] for k in ("bad", "shallow", "deep")]}}}
     r = u.step(st)

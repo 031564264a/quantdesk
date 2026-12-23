@@ -49,7 +49,8 @@ CHAINS = {
         "lender": "0x794a61358d6845594f94dc1db02a252b5b4814ad", "weth": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
         "usdc": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
         "native_src": ("0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf", "0x82af49447d8a07e3bd95bd0d56f35241523fbab1"),
-        "v3": (UNI, PANCAKE), "cl": (), "alg": ("0x1a3c9b1d2f0529d97f2afc5136cc23e58f1fd35b",), "pools": (), "l1_usd": 0.0, "min_usd": 5.0},
+        "v3": (UNI, PANCAKE), "cl": (), "alg": ("0x1a3c9b1d2f0529d97f2afc5136cc23e58f1fd35b",), "pools": (), "l1_usd": 0.0, "min_usd": 5.0,
+        "l1_number": True},
     "base": {
         "comets": ("0xb125e6687d4313864e53df431d5425969c15eb2f", "0x9c4ec768c28520b50860ea7a15bd7213a9ff58bf", "0x46e6b214b524310239732d51387075e0e70970bf"),
         "lender": "0xa238dd80c259a72e81d7e4664a9801593f98d1c5", "weth": "0x4200000000000000000000000000000000000006",
@@ -249,7 +250,10 @@ def read_stock(chain, m, block="latest"):
     r = multicall(chain, calls + [(c, S_STOCK + words(a)) for c, a in keys], block)
     if not all(good(x) for x in r[:3]):
         raise RpcError({"message": "stock unreadable"})
-    return (word_int(r[0][1]), word_int(r[1][1]) / 1e8, word_int(r[2][1]) / 1e8,
+    head = word_int(r[0][1])
+    if CHAINS[chain].get("l1_number"):       # Arbitrum は契約の中の block.number が Ethereum の番号になる（12-23 に 26,690,938 と返った）
+        head = int(rpc(chain, "eth_blockNumber", []), 16)
+    return (head, word_int(r[1][1]) / 1e8, word_int(r[2][1]) / 1e8,
             {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3:]) if good(x) and word_int(x[1]) > 0})
 
 
