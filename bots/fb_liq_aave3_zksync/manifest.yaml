@@ -1,0 +1,32 @@
+name: fb_liq_aave3_zksync
+author: builder/opus-5.6
+type: liquidation            # 清算（Aave v3。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: zksync
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  Pool 0x78e30497a3c7527d953c6b1e3541b021a98ac43c の清算者 0xec06c27b382807acfbfe58652eadb74008c15169。12-05 の半日で 13 件中 10 件。
+  証拠の取引 0xd1e36100c7730d22b4d810a6754e9bc33b4058d46d728542dd751a3b52c92e63（1,629.10 USDC を返済、残り +196.94 USDC.e）。
+not_duplicate: >
+  zkSync の清算を見る単位は無い（ds_scout_*_zksync は数えるだけ）。
+simulates: >
+  AaveForkLiquidator.liquidate(2, coll, debt, user, amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮のアドレスに
+  置いて eth_call する。Pool の flashLoanSimple → liquidationCall → SyncSwap・PancakeSwap v3・Uniswap v3 で換金（最大 3 段）→ 返す。
+unverified: >
+  サーバーの中継（paper/zksync）での動作と 1 回の時間、1〜3 ブロックで取られる中で先に出せるか、本番の実際のガスの量。
+expectation:
+  expected: "ふだんは機会 0。残りの借金は 約 57,356 ドルで増えない。値下がりの日に 1 件 1〜200 ドルほどが出る。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "with_debt が 60 以上、debt_total_usd が 約 57,000、nearest が出る"
+    - "清算が出た日に sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_range・rpc_denied が毎回"
+    - "debt_total_usd が 1 万ドルを切る（市場が終わる）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

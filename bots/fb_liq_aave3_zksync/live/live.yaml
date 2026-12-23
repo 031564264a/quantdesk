@@ -1,0 +1,10 @@
+# 2026-12-23 builder（Opus 5.6）。契約の確認は作った本人以外がする（live/ai_reviewed.json には載せていない）。
+# 契約：AaveForkLiquidator（bots/fb_liq_aave3_linea/live/Contract.sol）に pancakeV3SwapCallback だけを足した（tests が確かめる）。
+# 清算するプール自身の flashLoanSimple（src 2、手数料 0.05%）で借りる。Morpho・Vault・別の Pool（aave）は置かない（0）。
+# 本番に要るもの：live/ai_live.py の CASH に zksync（WETH・USDC・USDC.e・USDT）。無い間は閉じ込めを確かめられず送られない。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [zksync]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_zksync: [0x78e30497a3c7527d953c6b1e3541b021a98ac43c, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000]
