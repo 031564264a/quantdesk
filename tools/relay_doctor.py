@@ -30,12 +30,39 @@ def load(p, default):
         return default
 
 
+def by_method(st):
+    """「レーン:チェーン:メソッド」ごとの、待った呼び出しの理由の数（提供元の名前は落とす）。中継の wait_why から。research は中継が数えていない。"""
+    out = {}
+    for k, v in (st.get("wait_why") or {}).items():
+        for r, n in v.items():
+            kk = f"{k}|{r.rsplit('=', 1)[-1]}"
+            out[kk] = out.get(kk, 0) + n
+    return out
+
+
+def why_of(d_why, lc):
+    """詰まった所で、どのメソッドが・提供元のどの理由で待っていたか（多い順に 1 つのメソッドと 3 つの理由、割合）。
+    12-23 meta（P167）：待ちの数だけでは、急ぎの読みの詰まりか、古いログの読み（old が多い eth_getLogs）が 1 つの提供元に並んでいるだけかが分からなかった。"""
+    ms, rs = {}, {}
+    for k, n in d_why.items():
+        head, r = k.rsplit("|", 1)
+        if n > 0 and head.rsplit(":", 1)[0] == lc:
+            m = head.rsplit(":", 1)[1]
+            ms[m] = ms.get(m, 0) + n
+            rs.setdefault(m, {})[r] = n
+    if not ms:
+        return None
+    m = max(ms, key=ms.get)
+    return {"method": m, "share": round(ms[m] / sum(ms.values()), 2),
+            "reasons": {r: round(n / ms[m], 2) for r, n in sorted(rs[m].items(), key=lambda x: -x[1])[:3]}}
+
+
 def snapshot(st):
     calls = {}
     for k, v in (st.get("callers") or {}).items():
         lc = ":".join(k.rsplit(":", 2)[1:])
         calls[lc] = calls.get(lc, 0) + v
-    return {"calls": calls, "waits": st.get("rps_wait_by") or {}, "denied": st.get("denied_by") or {},
+    return {"calls": calls, "waits": st.get("rps_wait_by") or {}, "denied": st.get("denied_by") or {}, "why": by_method(st),
             "slow": {k: v.get("over_2s", 0) for k, v in (st.get("handler_ms") or {}).items()},
             "n": {k: v.get("n", 0) for k, v in (st.get("handler_ms") or {}).items()},
             "nodes": {p["name"]: [p.get("calls") or 0, sum((p.get("errors") or {}).get(k, 0) for k in FAIL_KINDS)]
@@ -47,7 +74,7 @@ def diff(cur, prev):
     # 12-22 meta P133：合計だけで見ると、再起動の後すぐに前より多く呼ばれた回を見逃し、待ちが −18,610 と出た。どれか 1 つでも減っていれば再起動
     if not prev or any(cur[k].get(x, 0) < v for k in ("n", "calls", "waits", "denied") for x, v in (prev.get(k) or {}).items()):
         prev = {}
-    out = {k: {x: v - (prev.get(k) or {}).get(x, 0) for x, v in cur[k].items()} for k in ("calls", "waits", "denied", "slow", "n")}
+    out = {k: {x: v - (prev.get(k) or {}).get(x, 0) for x, v in cur.get(k, {}).items()} for k in ("calls", "waits", "denied", "slow", "n", "why")}
     out["nodes"] = {x: [v[i] - (prev.get("nodes") or {}).get(x, [0, 0])[i] for i in (0, 1)] for x, v in cur["nodes"].items()}
     return out
 
@@ -62,7 +89,7 @@ def examine(st, public, state, now):
         if (n >= MIN_CALLS and w / n > WAIT_RATE) or x >= DENIED:
             streaks[lc] = (state.get("clog") or {}).get(lc, 0) + 1
             clogged.append({"lane": lc.split(":")[0], "chain": lc.split(":")[1], "calls": n, "waits": w, "denied": x,
-                            "wait_rate": round(w / n, 3) if n else None, "in_a_row": streaks[lc]})
+                            "wait_rate": round(w / n, 3) if n else None, "in_a_row": streaks[lc], "why": why_of(d["why"], lc)})
     clogged.sort(key=lambda c: (c["lane"] != "live", -c["waits"]))
     url = {f"pub_{c['name']}_{i}": e["url"] for c in public for i, e in enumerate(c.get("endpoints") or [])}
     bad = {u: t for u, t in (state.get("bad") or {}).items() if t > now}
