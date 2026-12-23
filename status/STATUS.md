@@ -1,4 +1,4 @@
-# STATUS（12-24 08:34 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 08:39 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -26,7 +26,7 @@
 - aave_auto_mantle_0xcfa5ae：点数 2.19・24h 277 件・純益 11.9 ドル・清算者 5・遅い割合 0.82
 
 ## 機会カード（cards.json）
-- blocked 1, covered 8, needs_template 27, ready 13
+- blocked 1, covered 8, needs_template 26, ready 13
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
