@@ -56,7 +56,8 @@ ZERO = "0x" + "0" * 40
 
 HF_MAX = 1.40             # ふつうの清算の線での健全度。早期清算の線は 1.033 なので、約 26% の値下がりまでの人を先に集めておく
 # 12-23 17:00：1.12 → 1.40。サーバーの最初の 4 回は、Base で 133 人を聞いて許しのある人が 0 人（12-05 に清算された人たちは、いま 1.18 より上にいる）
-API_TTL = 120
+API_TTL = 600             # 12-23 17:05：120 → 600。Base で 1 回 33 秒かかり（4,439 人の許しを 2 分ごとに聞く）、中継の枠も使っていた
+NOAUTH_TTL = 3600         # 許していない人を聞き直すまで。許している人は毎回聞く（取り消していることがある）
 PAGES = 3                 # 市場ごとに読むページ（1,000 人ずつ、借金の大きい順）
 NEAR_MIN_USD = 100.0      # これより小さい借金の人だけなら、くり返さない
 NEAR = 0.985              # 借入の割合 ÷ 早期清算の線。これ以上の人がいるあいだは、1 回の中で読み直し続ける
@@ -244,8 +245,12 @@ def refresh_users(state, now, res):
                     if len(got) < 1000:
                         break
                 seen[key] = list(dict.fromkeys(xs))
-            r = multicall([(MORPHO, S_AUTH + addr_word(x) + addr_word(pre)) for x in seen[key]])
-            users[pre] = [x for x, (ok, b) in zip(seen[key], r) if ok and len(b) >= 32 and word_int(b)]
+            no = {x: t for x, t in state.setdefault("noauth", {}).get(pre, {}).items() if now - t < NOAUTH_TTL}
+            ask = [x for x in seen[key] if x not in no]
+            r = multicall([(MORPHO, S_AUTH + addr_word(x) + addr_word(pre)) for x in ask])
+            users[pre] = [x for x, (ok, b) in zip(ask, r) if ok and len(b) >= 32 and word_int(b)]
+            no.update({x: now for x, (ok, b) in zip(ask, r) if ok and len(b) >= 32 and not word_int(b)})
+            state["noauth"][pre] = no
         except Exception as e:  # noqa: BLE001
             fail(res, "rpc_denied", "users:" + str(e)[:120])
             users[pre] = state.get("users", {}).get(pre, [])

@@ -322,4 +322,19 @@ def test_users_are_read_in_pages(monkeypatch):
     u.refresh_users(st, 1000.0, res)
     assert asked == ["0", "1000"] and st["asked"] == 1003 and len(st["users"][u.PRES[0]]) == 1003 and res["errors"] == 0
     u.refresh_users(st, 1000.0 + u.API_TTL - 1, res)
-    assert len(asked) == 2                              # 2 分は聞き直さない
+    assert len(asked) == 2                              # 10 分は聞き直さない
+
+
+def test_unauthorized_people_are_not_asked_every_time(monkeypatch):
+    u, n = load(UNITS[0]), []
+    monkeypatch.setattr(u, "api", lambda q, v: {"marketPositions": {"items": [{"user": {"address": A(i)}} for i in range(1, 6)]}})
+
+    def mc(calls):
+        n.append(len(calls))
+        return [(True, encode(["bool"], [decode(["address"], c[1][4:36])[0] == A(3)])) for c in calls]      # 許しているのは 3 番だけ
+    monkeypatch.setattr(u, "multicall", mc)
+    st, res, p = {"markets": {u.PRES[0]: {"id": "ab"}}}, {"fail_kind": {}, "errors": 0}, u.PRES[0]
+    for t in (0, 601, 1202, 3700):
+        u.refresh_users(st, 10_000.0 + t, res)
+        assert st["users"][p] == [A(3)]
+    assert n == [5, 1, 1, 5] and res["errors"] == 0      # 許していない 4 人は 1 時間に 1 回だけ
