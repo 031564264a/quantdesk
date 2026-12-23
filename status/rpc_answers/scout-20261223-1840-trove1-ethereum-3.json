@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "scout",
  "asked": "Liquity v1 型の清算を Ethereum で約 125 日分。thUSD・LCNY のほかの分家と頻度",
- "answered_at": "2026-12-24 07:45:19 JST",
+ "answered_at": "2026-12-24 08:09:29 JST",
  "lane": "research",
  "calls": [
   {
@@ -36,12 +36,9 @@
      "toBlock": "0x19092df"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 1000,
-   "failed_from_block": "0x1908728",
-   "max_calls": 30
+   "result": [],
+   "chunks": 7,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -56,12 +53,9 @@
      "toBlock": "0x190a667"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 1000,
-   "failed_from_block": "0x19096c8",
-   "max_calls": 30
+   "result": [],
+   "chunks": 7,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -76,7 +70,9 @@
      "toBlock": "0x190b9ef"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -106,7 +102,12 @@
      "toBlock": "0x190e0ff"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x190d930",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -151,7 +152,9 @@
      "toBlock": "0x1911b97"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -166,7 +169,8 @@
      "toBlock": "0x1912f1f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 618.1
   },
   {
    "method": "eth_getLogs",
@@ -181,7 +185,12 @@
      "toBlock": "0x19142a7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x19136f0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -196,7 +205,37 @@
      "toBlock": "0x191562f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0x199",
+     "transactionIndex": "0x63",
+     "transactionHash": "0xfac5a6a9d784cfcba149b4573c71398c98a7c4c6d81fc1d33dc8c3ed83dc5ad4",
+     "blockHash": "0x317d223ba59a7ee164ac643935f09df4ee58d2cb4e831748cb3265ebde628f66",
+     "blockNumber": "0x1915358",
+     "blockTimestamp": "0x6ae3c317",
+     "address": "0xa39739ef8b0231dbfa0dcda07d7e29faabcf4bb2",
+     "data": "0x000000000000000000000000000000000000000000000d1a7dd04d8e55e2ba2e0000000000000000000000000000000000000000000000019e4080d9116900000000000000000000000000000000000000000000000000000214e8348c4f000000000000000000000000000000000000000000000000000ad78ebc5ac6200000",
+     "topics": [
+      "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x3a",
+     "transactionIndex": "0x4",
+     "transactionHash": "0x27fd9b51dd0832419d4ac479077534c76fe00622dd74c8eb6905b603b223866a",
+     "blockHash": "0x8676fa2a34a593376a3827142ddb9eded26fa334c57740911c2665e2fcf1969f",
+     "blockNumber": "0x19155cb",
+     "blockTimestamp": "0x6ae3e09f",
+     "address": "0xa39739ef8b0231dbfa0dcda07d7e29faabcf4bb2",
+     "data": "0x000000000000000000000000000000000000000000000cf03cd5c6536f3000000000000000000000000000000000000000000000000000019e4080d9116900000000000000000000000000000000000000000000000000000214e8348c4f000000000000000000000000000000000000000000000000000ad78ebc5ac6200000",
+     "topics": [
+      "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403"
+     ]
+    }
+   ],
+   "ms": 2970.3
   },
   {
    "method": "eth_getLogs",
@@ -211,7 +250,8 @@
      "toBlock": "0x19169b7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 587.3
   },
   {
    "method": "eth_getLogs",
@@ -226,7 +266,9 @@
      "toBlock": "0x1917d3f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -241,7 +283,8 @@
      "toBlock": "0x19190c7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1135.0
   },
   {
    "method": "eth_getLogs",
@@ -256,7 +299,8 @@
      "toBlock": "0x191a44f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 8694.2
   },
   {
    "method": "eth_getLogs",
@@ -287,12 +331,9 @@
      "toBlock": "0x191cb5f"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 1000,
-   "failed_from_block": "0x191b7d8",
-   "max_calls": 30
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -307,7 +348,8 @@
      "toBlock": "0x191dee7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 9180.0
   },
   {
    "method": "eth_getLogs",
@@ -322,7 +364,8 @@
      "toBlock": "0x191f26f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 10621.8
   },
   {
    "method": "eth_getLogs",
@@ -337,7 +380,8 @@
      "toBlock": "0x19205f7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 173.0
   },
   {
    "method": "eth_getLogs",
@@ -352,7 +396,8 @@
      "toBlock": "0x192197f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 125.4
   },
   {
    "method": "eth_getLogs",
@@ -367,7 +412,8 @@
      "toBlock": "0x1922d07"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 2851.0
   },
   {
    "method": "eth_getLogs",
@@ -382,7 +428,9 @@
      "toBlock": "0x192408f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -397,7 +445,9 @@
      "toBlock": "0x1925417"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -412,7 +462,9 @@
      "toBlock": "0x192679f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -427,7 +479,9 @@
      "toBlock": "0x1927b27"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -442,7 +496,8 @@
      "toBlock": "0x1928eaf"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3345.9
   },
   {
    "method": "eth_getLogs",
@@ -457,7 +512,8 @@
      "toBlock": "0x192a237"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 2420.8
   },
   {
    "method": "eth_getLogs",
@@ -472,9 +528,9 @@
      "toBlock": "0x192b5bf"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 917.8
   }
  ],
- "incomplete": 25,
- "busy": 3
+ "incomplete": 5
 }
