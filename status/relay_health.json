@@ -1,26 +1,44 @@
 {
- "updated": "2026-12-23 20:19 JST",
+ "updated": "2026-12-23 20:34 JST",
  "ok": false,
- "t": 1798024775,
- "calls": 224144,
- "waits": 82464,
- "denied": 152,
- "over_2s": 1698,
+ "t": 1798025684,
+ "calls": 236995,
+ "waits": 98805,
+ "denied": 230,
+ "over_2s": 1894,
  "clogged": [
   {
    "lane": "live",
    "chain": "polygon",
-   "calls": 4842,
-   "waits": 2789,
+   "calls": 5661,
+   "waits": 3178,
    "denied": 0,
-   "wait_rate": 0.576,
-   "in_a_row": 14,
+   "wait_rate": 0.561,
+   "in_a_row": 15,
+   "why": {
+    "method": "eth_call",
+    "share": 0.51,
+    "reasons": {
+     "rps": 0.48,
+     "cooldown": 0.48,
+     "method": 0.04
+    }
+   }
+  },
+  {
+   "lane": "live",
+   "chain": "avalanche",
+   "calls": 4858,
+   "waits": 1114,
+   "denied": 0,
+   "wait_rate": 0.229,
+   "in_a_row": 1,
    "why": {
     "method": "eth_call",
     "share": 0.54,
     "reasons": {
      "rps": 0.49,
-     "cooldown": 0.47,
+     "cooldown": 0.48,
      "method": 0.04
     }
    }
@@ -28,139 +46,130 @@
   {
    "lane": "paper",
    "chain": "polygon",
-   "calls": 10472,
-   "waits": 8037,
-   "denied": 51,
-   "wait_rate": 0.767,
-   "in_a_row": 14,
+   "calls": 10378,
+   "waits": 8596,
+   "denied": 70,
+   "wait_rate": 0.828,
+   "in_a_row": 15,
    "why": {
     "method": "eth_call",
     "share": 0.88,
     "reasons": {
-     "cooldown": 0.53,
-     "rps": 0.31,
-     "yield": 0.12
-    }
-   }
-  },
-  {
-   "lane": "paper",
-   "chain": "base",
-   "calls": 21884,
-   "waits": 5003,
-   "denied": 4,
-   "wait_rate": 0.229,
-   "in_a_row": 1,
-   "why": {
-    "method": "eth_getLogs",
-    "share": 0.7,
-    "reasons": {
-     "cooldown": 0.48,
-     "rps": 0.2,
-     "method": 0.15
+     "cooldown": 0.55,
+     "rps": 0.28,
+     "yield": 0.13
     }
    }
   },
   {
    "lane": "research",
    "chain": "polygon",
-   "calls": 262,
-   "waits": 4990,
-   "denied": 39,
-   "wait_rate": 19.046,
-   "in_a_row": 33,
+   "calls": 310,
+   "waits": 7903,
+   "denied": 74,
+   "wait_rate": 25.494,
+   "in_a_row": 34,
    "why": null
   },
   {
    "lane": "research",
    "chain": "bsc",
-   "calls": 1040,
-   "waits": 4512,
+   "calls": 1231,
+   "waits": 3199,
    "denied": 0,
-   "wait_rate": 4.338,
-   "in_a_row": 14,
-   "why": null
-  },
-  {
-   "lane": "research",
-   "chain": "shape",
-   "calls": 131,
-   "waits": 3858,
-   "denied": 0,
-   "wait_rate": 29.45,
-   "in_a_row": 1,
-   "why": null
-  },
-  {
-   "lane": "research",
-   "chain": "base",
-   "calls": 951,
-   "waits": 3188,
-   "denied": 2,
-   "wait_rate": 3.352,
-   "in_a_row": 33,
-   "why": null
-  },
-  {
-   "lane": "research",
-   "chain": "hyperevm",
-   "calls": 26,
-   "waits": 1015,
-   "denied": 20,
-   "wait_rate": 39.038,
-   "in_a_row": 10,
-   "why": null
-  },
-  {
-   "lane": "research",
-   "chain": "robinhood",
-   "calls": 802,
-   "waits": 989,
-   "denied": 0,
-   "wait_rate": 1.233,
-   "in_a_row": 33,
+   "wait_rate": 2.599,
+   "in_a_row": 15,
    "why": null
   },
   {
    "lane": "paper",
    "chain": "bsc",
-   "calls": 3969,
-   "waits": 930,
+   "calls": 4561,
+   "waits": 3154,
    "denied": 0,
-   "wait_rate": 0.234,
-   "in_a_row": 14,
+   "wait_rate": 0.692,
+   "in_a_row": 15,
+   "why": {
+    "method": "eth_getLogs",
+    "share": 1.0,
+    "reasons": {
+     "method": 0.54,
+     "cooldown": 0.23,
+     "old": 0.15
+    }
+   }
+  },
+  {
+   "lane": "research",
+   "chain": "base",
+   "calls": 810,
+   "waits": 2917,
+   "denied": 0,
+   "wait_rate": 3.601,
+   "in_a_row": 34,
+   "why": null
+  },
+  {
+   "lane": "paper",
+   "chain": "optimism",
+   "calls": 8684,
+   "waits": 2658,
+   "denied": 0,
+   "wait_rate": 0.306,
+   "in_a_row": 1,
    "why": {
     "method": "eth_getLogs",
     "share": 0.99,
     "reasons": {
-     "method": 0.54,
-     "cooldown": 0.23,
-     "old": 0.13
+     "cooldown": 0.5,
+     "old": 0.27,
+     "span": 0.11
     }
    }
   },
   {
    "lane": "research",
    "chain": "avalanche",
-   "calls": 467,
-   "waits": 903,
-   "denied": 1,
-   "wait_rate": 1.934,
-   "in_a_row": 14,
+   "calls": 396,
+   "waits": 2067,
+   "denied": 6,
+   "wait_rate": 5.22,
+   "in_a_row": 15,
    "why": null
   },
   {
    "lane": "research",
-   "chain": "berachain",
-   "calls": 668,
-   "waits": 795,
-   "denied": 0,
-   "wait_rate": 1.19,
-   "in_a_row": 37,
+   "chain": "robinhood",
+   "calls": 906,
+   "waits": 1960,
+   "denied": 1,
+   "wait_rate": 2.163,
+   "in_a_row": 34,
+   "why": null
+  },
+  {
+   "lane": "research",
+   "chain": "arbitrum",
+   "calls": 765,
+   "waits": 1210,
+   "denied": 1,
+   "wait_rate": 1.582,
+   "in_a_row": 11,
+   "why": null
+  },
+  {
+   "lane": "research",
+   "chain": "hyperevm",
+   "calls": 26,
+   "waits": 1017,
+   "denied": 18,
+   "wait_rate": 39.115,
+   "in_a_row": 11,
    "why": null
   }
  ],
  "actions": [
+  "公開ノード pub_xdc_1 を 24 時間外す（失敗が続いた）",
   "鍵が止められている提供元 14（オーナーの確認が要る）",
   "無料枠の使い切り・支払い待ちの提供元 31（drpc・infura）"
  ],
@@ -213,7 +222,7 @@
   "infura_unichain",
   "infura_zksync"
  ],
- "excluded_nodes": 19,
+ "excluded_nodes": 20,
  "slowed": [
   "alchemy",
   "alchemy_base",
@@ -227,7 +236,6 @@
   "pub_abstract_0",
   "pub_apechain_0",
   "pub_arb-nova_1",
-  "pub_arbitrum_0",
   "pub_arbitrum_1",
   "pub_arbitrum_3",
   "pub_arbitrum_4",
@@ -250,11 +258,12 @@
   "pub_base_9",
   "pub_berachain_0",
   "pub_berachain_1",
+  "pub_berachain_3",
   "pub_berachain_5",
   "pub_bob_1",
-  "pub_bsc_6",
   "pub_btt_1",
-  "pub_celo_0"
+  "pub_celo_0",
+  "pub_celo_2"
  ],
  "history": [
   {
@@ -2594,6 +2603,40 @@
     "research:arbitrum-nova",
     "research:kaia-mainnet",
     "paper:ink"
+   ]
+  },
+  {
+   "t": 1798025684,
+   "calls": 236995,
+   "waits": 98805,
+   "denied": 230,
+   "over_2s": 1894,
+   "clogged": [
+    "live:polygon",
+    "live:avalanche",
+    "paper:polygon",
+    "research:polygon",
+    "research:bsc",
+    "paper:bsc",
+    "research:base",
+    "paper:optimism",
+    "research:avalanche",
+    "research:robinhood",
+    "research:arbitrum",
+    "research:hyperevm",
+    "paper:hyperevm",
+    "research:berachain",
+    "research:opbnb",
+    "research:etn-mainnet",
+    "research:taiko",
+    "research:story",
+    "research:fraxtal",
+    "research:aurora",
+    "research:arbitrum-nova",
+    "research:kaia-mainnet",
+    "paper:ink",
+    "research:citrea",
+    "paper:scroll"
    ]
   }
  ]
