@@ -36,6 +36,9 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 #  本番の liq_flash_l2・送る係・単位の読みが失敗し（成績表の言及 123）、Polygon の見張りの一覧が 69 分更新されなかった。
 PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|method not available|does not exist|"
                       r"not[ _]supported|unsupported|method[ _]not[ _]found|not whitelisted|forbidden|unauthori[sz]ed|"
+                      # 12-23 稼ぎ手（P178）：そのメソッドだけを止めている提供元（optimism「debug_traceCall method is disabled」、gnosis「the namespace 'Debug' is disabled」、
+                      #  avalanche「Method not permitted on public tier」「Trace and debug methods … need a paid plan」）
+                      r"method is disabled|namespace '\w+' is disabled|method not permitted|need a paid plan|"
                       r"disabled on public tier|methods disabled|requires an api key|payment required|"
                       r"api key (?:is |has been |was )?(?:disabled|deactivated|suspended|revoked|expired)|"
                       r"monthly (?:free )?(?:request |usage |credit )?(?:limit|quota) (?:has been |is |was )?(?:reached|exceeded|exhausted)", re.I)
@@ -58,7 +61,7 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"header not found|payload[ _]too[ _]large|state_window|"
                                # 12-23 paper-judge（P146）：次の 4 つは呼び出し元へそのまま返っていた。その要求だけ別の提供元へ回す（提供元は止めない）
                                r"can.?t route your request|"      # 12-23：dRPC の code 12（時刻を進めた試算の 13 件中 7 件がこれで失敗していた）
-                               r"not allowed to access blockchain|historical queries outside|node_syncing|endpoint will not serve|"
+                               r"not allowed to access (?:blockchain|method)|historical queries outside|node_syncing|endpoint will not serve|"
                                # 12-23 稼ぎ手：時刻の上書き（eth_call の 4 つ目の引数）を知らない提供元（pls）。fb_keeper_liquidloans_pls の 10 回中 10 回がこれで失敗していた
                                r"too many arguments, want at most \d+|state overrides are not served|^\s*parse error\s*$|"
                                # 12-23 09:00 paper-judge（P162）：最新のブロックをまだ持っていない提供元（番号を指定した eth_call。ethereum・celo）
@@ -109,7 +112,9 @@ STATE_READS = {"eth_call": 1, "eth_estimateGas": 1, "eth_getBalance": 1, "eth_ge
 #    最長 1 時間休ませていた（80 分で 38 回しか使えていない）→ 混雑とみなさず、古いログだけ別へ回す
 #  - 「API key is not allowed to access blockchain」：ankr の 5 チェーン（optimism・scroll・zksync・linea・mantle）は 2,215 回すべて断り → そのメソッドだけ 1 時間外す
 ARCHIVE_QUOTA_ERR = re.compile(r"archived blocks queried", re.I)
-KEY_CHAIN_ERR = re.compile(r"not allowed to access blockchain", re.I)
+#  - 12-23 稼ぎ手（P178）：「API key is not allowed to access method」（-32053）：flr・celo の debug_traceCall。呼び出し元へそのまま返り、送る直前の確認が
+#    flr で 3 回中 3 回失敗していた（別の公開ノードは答える）→ 同じく、そのメソッドだけ 1 時間外して別へ回す
+KEY_CHAIN_ERR = re.compile(r"not allowed to access (?:blockchain|method)", re.I)
 NO_ADDR_ERR = re.compile(r"specify an address|missing required field 'address'", re.I)
 # 12-23 meta（P155）：覚えるのが eth_getLogs だけだったので、同じ文面の断りが別のメソッドで続いていた（relay_stats 12-23 06:43 版、約 11 分）。
 #  - 古いブロックの eth_getBlockReceipts・eth_getBlockByNumber など：hyperevm_pub0 は 481 回中 160 回、pub_polygon_2 は 854 回中 99 回 → メソッドごとに古さを覚える

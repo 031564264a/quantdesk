@@ -788,7 +788,7 @@ def _sim_logs(chain, to, data):
 #   (2) eth_call の state override で OWNER の番地に計りもの（live/probe/BalanceProbe.sol。デプロイしない）を置き、
 #   同じ取引の前と後で、触った契約すべての balanceOf（OWNER と自分の契約）と native の残高を読む。
 # 守りの中身は同じ：CASH 以外が 1 つでも増えるなら送らない・増えた USD がガス代以下なら送らない・読めなければ送らない。
-PROBE_FIRST = {"avalanche", "flr", "kaia-mainnet", "scroll"}      # ログを出す方法が無い（ほぼ無い）と測ったチェーン：待たずに残高で見る
+PROBE_FIRST = {"avalanche", "flr", "kaia-mainnet", "scroll", "zksync"}      # ログを出す方法が無い（ほぼ無い）と測ったチェーン：待たずに残高で見る
 PROBE_MAX = 150                                                   # 触る契約がこれより多い取引は確かめない（＝送らない）
 PROBE_CODE = "0x" + (
     "6080604052600436106100225760003560e01c80630fb5c7e01461002e57600080fd5b3661002957005b600080fd5b34801561003a57600080fd5b50"
@@ -819,13 +819,29 @@ PROBE_CODE = "0x" + (
     "565b6000602082840312156105ef57600080fd5b505191905056fea164736f6c6343000818000a")
 
 
+def _touched_zksync(tx):
+    """zkSync 用（12-23 稼ぎ手、P178）：eth_createAccessList も eth_simulateV1 も無く、debug_traceCall は onlyTopCall を書かないと断られる。
+    trace にログの欄は無い（「何も残らない」に見える）ので、増減には使わず、呼び出しの木に出てくる番地を全部並べるのにだけ使う。"""
+    tr = rpc("zksync", "debug_traceCall", [tx, "latest", {"tracer": "callTracer", "tracerConfig": {"withLog": True, "onlyTopCall": False}}], timeout=15)
+    if tr.get("error") or tr.get("revertReason"):
+        raise RuntimeError(f"試しに動かすと取り消し：{str(tr.get('revertReason') or tr.get('error'))[:160]}")
+    if not tr.get("calls"):
+        raise RuntimeError("呼び出しの木が空：触る契約を並べられない")
+    out, stack = set(), [tr]
+    while stack:
+        f = stack.pop()
+        out |= {(f.get(k) or "").lower() for k in ("from", "to")}
+        stack += f.get("calls") or []
+    return [{"address": a} for a in out if a and int(a, 16) > 0xffff]      # 0xffff まではチェーンの組み込みの契約
+
+
 def _probe_net(chain, to, data, fee=None):
     """同じ取引を試しに動かし、{トークン: 自分（OWNER と契約）の残高の増減} を返す。確かめられなければ例外。"""
     tx = {"from": OWNER, "to": to, "data": data}
     # この方法だけは提供元が「送り手がガス代を払えるか」も見る（手数料 0 は断られる）。省くと提供元の大きな既定値で残高不足になるので、
     # 本番で送るときのガスの量（一覧を付けると増えるので 1.5 倍）と、次のブロックに入れる下限の手数料を渡す
     pay = {"gas": hex(int(fee[0] * 1.5)), "maxFeePerGas": hex(fee[1]), "maxPriorityFeePerGas": "0x0"} if fee else {}
-    r = rpc(chain, "eth_createAccessList", [{**tx, **pay}, "latest"], timeout=15)
+    r = {"accessList": _touched_zksync(tx)} if chain == "zksync" else rpc(chain, "eth_createAccessList", [{**tx, **pay}, "latest"], timeout=15)
     if r.get("error"):
         raise RuntimeError(f"試しに動かすと取り消し：{str(r['error'])[:160]}")
     if not isinstance(r.get("accessList"), list):
@@ -860,7 +876,7 @@ def _net_after(chain, to, data, cash, fee=None):
     """(読めたか, 理由, 残るお金の USD)。ログで見る方法と残高で見る方法のうち、使えるほうで確かめる。"""
     ways = [lambda: cash_delta(chain, to, _sim_logs(chain, to, data), cash), lambda: _net_usd(chain, _probe_net(chain, to, data, fee), cash)]
     errs = []
-    for way in reversed(ways) if chain in PROBE_FIRST else ways:
+    for way in ways[1:] if chain == "zksync" else reversed(ways) if chain in PROBE_FIRST else ways:
         try:
             return way()
         except Exception as e:  # noqa: BLE001
