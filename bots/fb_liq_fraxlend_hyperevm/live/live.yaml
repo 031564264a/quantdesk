@@ -1,0 +1,9 @@
+# 12-23 作り手（builder-pc）。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 契約：FraxlendLiquidator。Morpho（手数料なし）で USD₮0 を借り、Fraxlend 型の貸し借りを清算し、担保の WHLP を USD₮0 に売って返し、残りを USDC に替えて owner に渡す。
+# 利益が minProfit 未満・換金不足・売れ残りは、どれも取り消し。
+guarantor: atomic_revert
+entry: take
+contract: FraxlendLiquidator
+chains: [hyperevm]
+# constructor(owner, lender, payoutToken) の 2 番目以降（Morpho Blue・USDC）
+args_hyperevm: [0x68e37de8d93d3496ae143f2e900490f6280c57cd, 0xb88339cb7199b77e23db6e890353e22632ba630f]

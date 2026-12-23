@@ -1,0 +1,21 @@
+name: fb_liq_fraxlend_hyperevm
+author: builder-pc/opus-5.6
+type: liquidation            # Fraxlend 型の貸し借りの清算。借りる → 清算 → 担保を DEX で売る → 返す → 残りを USDC に替える、を 1 取引
+template: none
+chain: hyperevm
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・売れ残りは全部取り消し（live/Contract.sol の FraxlendLiquidator）
+labels: {type: 清算, continuity: 利息で割れる（時刻は計算できる）, counterpart: active, competition: 強い（2 件とも割れた最初か次のブロックで取られた）, capital: フラッシュ}
+earner_evidence: >
+  貸し借り 0x06fd9d03b3d0f18e4919919b72d30c582f0a97e5（WHLP / USD₮0）。13 日で 2 件・合計 +46.89 USD₮0（ガスの前）。
+  0xf1fb0dd74661d78d01bc0cd4644ee46ba4c7c2eb57979a42570d0bad2a14522e（54608830、+45.63）、
+  0xe0fcb628d0fc0154584ac2c2fa4f05fb5dc7f737b6fb516ba2526c00765fcde7（53444513、+1.26）。
+expectation:
+  expected: "ふだんは機会 0。割れる時刻は near の 4 番目（秒）で前もって分かる。取り合いには負ける見込みが高い。"
+  good_signs: ["cover が 0.995 以上（借り手がほぼ全員見えている）", "replay_cum に positive が出る", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回", "cover が 1 日たっても 0.9 未満", "race_cum が lost_race だけ"]
+  compare: ["near の割れるまでの秒と、実際に取られた時刻", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]
