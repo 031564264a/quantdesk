@@ -65,7 +65,7 @@ def publish(repo, patches):
     if a.returncode != 0:
         git(repo, "am", "--abort")
         git(repo, "reset", "-q", "--hard", "origin/main")
-        return {"result": "apply_failed", "detail": scrub(a.stderr or a.stdout)[-300:]}
+        return {"result": "apply_failed", "detail": scrub((a.stdout or "") + " | " + (a.stderr or ""))[-500:], "files": sorted({x for f in new for x in re.findall(r"^diff --git a/(\S+)", f.read_text(encoding="utf-8", errors="replace"), re.M)})[:12]}
     bad = problems(repo)
     if bad:
         git(repo, "reset", "-q", "--hard", "origin/main")
