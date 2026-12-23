@@ -22,8 +22,9 @@
 ## 次に作る上位（証拠のある順）
 1. **Yamato の償還**（Ethereum、償還。1 取引で取り消せる・換金は ETH で確かめ済み・quantdesk に無い）。見張りは eth_call 1 回で安いが、すぐの利益は見込めない。
 2. **zkSync の清算**（前の回の続き）。最初の疑問「うちの契約が置けるか」を確かめた：EVM の作成コードを eth_call で流すと動き、WETH（0x5aea5775959fbc2557cc8789bc1bf90a239d9a91）の totalSupply も読めた。ガスの見積もりは 439,896。**実際に置いたことはなく、フラッシュローンの呼び戻しは未確認。** 0〜2 秒の速さが要る点は変わらない。
-3. **fb_liq_morphopre_eth の足りない契約**：0xd2c334ead25f006e98d927fba7452dad481f9ee6 は 12-05 の 10 時間に早期清算の印 0xd5b01f14 を 13 件出したが、単位の名簿に無い（依頼 1720-crash-unseen-ethereum の答え）。例 0x757f14012061a01b5b99409adfe516526ed5f3f4e9758cf6204fca223dd4a73e。手取りは未確認。
-4・5 は無し（証拠のそろった候補がほかに無い）。
+3〜5 は無し（証拠のそろった候補がほかに無い）。
+
+（早期清算の契約 0xd2c334ead25f006e98d927fba7452dad481f9ee6 は、12-05 に 13 件出していたが、fb_liq_morphopre_eth は「利益が換金できるお金でない eUSD で残る」ためわざと外していると分かった。）
 
 ## 答え待ち
 1720-footprint2-*（42 チェーン。清算の多い相手が受け取ったトークン）、1720-yamato-ethereum-0〜5、1732-yamato-old-ethereum-0〜7、1750-uniswapx-crash-fills、1715-gather-{bsc,ethereum}、1628-gather-{bsc,ethereum}、1642・1652。1631-footprint-base は 12 区間全部が「no capacity」で空。
