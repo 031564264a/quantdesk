@@ -1,0 +1,316 @@
+{
+ "id": "earner-20261223-2055-sendcheck-sei",
+ "chain": "sei",
+ "by": "earner",
+ "asked": "送る直前の「閉じ込めの確認」（eth_simulateV1・debug_traceCall・eth_createAccessList・state override）が Sei の中継で動くか。fb_liq_aave3_sei を出す前に。3 回ずつ",
+ "answered_at": "2026-12-23 21:03:20 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x1111111111111111111111111111111111111111",
+         "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+         "data": "0x18160ddd"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32601,
+    "message": "Method not supported"
+   },
+   "ms": 760.9
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "result": {
+    "from": "0x1111111111111111111111111111111111111111",
+    "gas": "0x23c34600",
+    "gasUsed": "0x77ae",
+    "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+    "input": "0x18160ddd",
+    "output": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+    "calls": [
+     {
+      "from": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "gas": "0x2333cc88",
+      "gasUsed": "0x96c",
+      "to": "0xcafdc392214661c8c6c7165e491890ad84bed171",
+      "input": "0x18160ddd",
+      "output": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+      "value": "0x0",
+      "type": "DELEGATECALL"
+     }
+    ],
+    "value": "0x0",
+    "type": "CALL"
+   },
+   "ms": 212.7
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd",
+     "gas": "0x493e0",
+     "maxFeePerGas": "0x0",
+     "maxPriorityFeePerGas": "0x0"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32000,
+    "message": "maxFeePerGas must be non-zero"
+   },
+   "ms": 425.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "code": "0x600160005260206000f3"
+     }
+    }
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+   "ms": 84.6
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x1111111111111111111111111111111111111111",
+         "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+         "data": "0x18160ddd"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32601,
+    "message": "the method eth_simulateV1 does not exist/is not available"
+   },
+   "ms": 879.9
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "result": {
+    "from": "0x1111111111111111111111111111111111111111",
+    "gas": "0x23c34600",
+    "gasUsed": "0x77ae",
+    "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+    "input": "0x18160ddd",
+    "output": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+    "calls": [
+     {
+      "from": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "gas": "0x2333cc88",
+      "gasUsed": "0x96c",
+      "to": "0xcafdc392214661c8c6c7165e491890ad84bed171",
+      "input": "0x18160ddd",
+      "output": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+      "value": "0x0",
+      "type": "DELEGATECALL"
+     }
+    ],
+    "value": "0x0",
+    "type": "CALL"
+   },
+   "ms": 1144.5
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd",
+     "gas": "0x493e0",
+     "maxFeePerGas": "0x0",
+     "maxPriorityFeePerGas": "0x0"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32000,
+    "message": "maxFeePerGas must be non-zero"
+   },
+   "ms": 507.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "code": "0x600160005260206000f3"
+     }
+    }
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+   "ms": 565.9
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x1111111111111111111111111111111111111111",
+         "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+         "data": "0x18160ddd"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32601,
+    "message": "the method eth_simulateV1 does not exist/is not available"
+   },
+   "ms": 770.2
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "result": {
+    "from": "0x1111111111111111111111111111111111111111",
+    "gas": "0x989680",
+    "gasUsed": "0x77ae",
+    "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+    "input": "0x18160ddd",
+    "output": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+    "calls": [
+     {
+      "from": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+      "gas": "0x95c7c6",
+      "gasUsed": "0x96c",
+      "to": "0xcafdc392214661c8c6c7165e491890ad84bed171",
+      "input": "0x18160ddd",
+      "output": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+      "value": "0x0",
+      "type": "DELEGATECALL"
+     }
+    ],
+    "value": "0x0",
+    "type": "CALL"
+   },
+   "ms": 1684.6
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd",
+     "gas": "0x493e0",
+     "maxFeePerGas": "0x0",
+     "maxPriorityFeePerGas": "0x0"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32000,
+    "message": "maxFeePerGas must be non-zero"
+   },
+   "ms": 546.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "code": "0x600160005260206000f3"
+     }
+    }
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000001e55eaa8101b",
+   "ms": 66.1
+  }
+ ]
+}
