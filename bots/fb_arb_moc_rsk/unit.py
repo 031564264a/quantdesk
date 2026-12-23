@@ -13,6 +13,7 @@
   3. 速さ：こちらが最新のブロック b で見た機会が、b+1 の終わりにもまだ残っていれば won_race（b を見て出せば b+1 で取れた）、
      b+1 までにプールか DOC の発行量が動いて消えていれば lost_race、値段だけ動いて消えた・見ていない間に終わったものは unknown。
      est_net_usd・positive は won_race だけ（b と b+1 の小さいほう）。
+  4. 時間が余った時だけ、過去 60 日を 3 ブロックおきにさかのぼり、ガスに勝つ窓が何回あったかを数える（back。自分の成績には入れない）。
 本番用（live/）は付けていない：送る直前の閉じ込めの確認に使う eth_simulateV1・debug_traceCall・eth_createAccessList が、どれも Rootstock の
   公開ノードに無い（12-24 08:06 に確かめた）。割り込みはしない（読むのは確定したブロックだけ）。自己完結。
 """
@@ -50,6 +51,11 @@ STEP_SEC = 22              # これを過ぎたら次のブロックは次の回
 GAS_PAD = 60_000           # 取引の基本 21,000 と calldata など（測ったガスに足す）
 GAS_BID = 1.2              # eth_gasPrice に掛ける
 KEEP = 20
+# 過去の数え直し（自分の成績には入れない。observed_*）。大きい窓が月に何回あるかを、依頼の列を待たずに自分で数える
+BACK_BLOCKS = 172_800      # 約 60 日
+BACK_STRIDE = 3            # 12-05 の窓は 4 ブロック続いた。1〜2 ブロックで消えた窓は一部しか見えない
+BACK_N, BACK_SEC = 20, 8   # 1 回に読む数と、かける秒の上限
+BACK_EDGE = 0.004          # これより小さい差はガスに負ける（12-19 の 0.68% で −0.59 ドル）ので、試算しない
 
 SESSION = requests.Session()
 # contract/MocArb.sol の Probe（solc 0.8.24 --optimize --optimize-runs 200 --evm-version london）。テストがソースと同じことを確かめる
@@ -190,6 +196,43 @@ def track(state, res, b, s, best, is_head):
         state["ep"] = None
 
 
+def look_back(state, res, head):
+    """最新から過去へ BACK_STRIDE ブロックおきに読み、ガスに勝った窓を数える。続きは state に残す。"""
+    bk = state.setdefault("back", {"next": head - 1, "floor": head - BACK_BLOCKS, "read": 0, "wins": [], "win_blocks": 0})
+    t0, gas_price = time.time(), None
+    for _ in range(BACK_N):
+        b = bk["next"]
+        if b < bk["floor"] or time.time() - t0 > BACK_SEC:
+            break
+        s = read_block(b)
+        if max(edges(s).values(), default=-1.0) > BACK_EDGE:
+            gas_price = gas_price or int(rpc("eth_gasPrice", []), 16)
+            seen = {"probes": 0, "fail_kind": {}}               # 過去の試算の失敗は、いまの成績に混ぜない
+            best = evaluate(b, s, gas_price, seen)
+            res["back_probes"] = res.get("back_probes", 0) + seen["probes"]
+            if best and best["net"] > 0:
+                v = round(usd(best["net"], s), 4)
+                bk["win_blocks"] += 1
+                w = bk["wins"][-1] if bk["wins"] else None
+                if w and w["first"] - b <= 2 * BACK_STRIDE:      # 過去へ進むので、同じ窓なら始まりが前へ延びる
+                    w["first"], w["n"], w["usd"] = b, w["n"] + 1, max(w["usd"], v)
+                else:
+                    bk["wins"].append({"first": b, "last": b, "n": 1, "usd": v, "way": ("redeem-" if best["way"][0] else "mint-") + best["way"][1]})
+                    if len(bk["wins"]) > 400:                       # 小さい窓から落とす。数と合計は下の observed_dropped に残る
+                        small = min(bk["wins"][:-1], key=lambda x: x["usd"])
+                        bk["wins"].remove(small)
+                        bk["dropped"] = bk.get("dropped", 0) + 1
+        bk["next"], bk["read"] = b - BACK_STRIDE, bk["read"] + 1
+
+
+def back_report(bk):
+    """さかのぼりの途中経過：何日分を読んだか・窓の数・5 ドル以上の窓・大きい順の 5 つ。"""
+    w = bk["wins"]
+    return {"days_read": round(bk["read"] * BACK_STRIDE / 2880, 2), "left_blocks": max(0, bk["next"] - bk["floor"]), "observed_windows": len(w) + bk.get("dropped", 0),
+            "observed_windows_5usd": sum(x["usd"] >= 5 for x in w), "observed_windows_2plus": sum(x["n"] >= 2 for x in w), "observed_dropped": bk.get("dropped", 0), "fails": bk.get("fails", 0), "unread": bk.get("unread", 0),
+            "observed_sum_usd": round(sum(x["usd"] for x in w), 2), "top": sorted(w, key=lambda x: -x["usd"])[:5]}
+
+
 def step(state: dict) -> dict:
     t0 = time.time()
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "probes": 0, "fail_kind": {}}
@@ -222,6 +265,14 @@ def step(state: dict) -> dict:
                                          gross_usd=round(usd(best["gross"], s), 4), net_usd=round(usd(best["net"], s), 4), gas=best["gas"])
                     if best["net"] > 0:
                         res["sim_positive_step"] += 1
+        if time.time() - t0 < BACK_SEC:                      # 今のブロックを読み終えて、時間が余った時だけ
+            try:
+                look_back(state, res, head)
+            except (RpcError, requests.RequestException) as e:      # 古い状態を持たない提供元。今の見張りの失敗には数えず、3 回続けば 1 つ飛ばす
+                bk = state["back"]
+                bk["fails"], res["back_error"] = bk.get("fails", 0) + 1, str(e)[:160]
+                if bk["fails"] % 3 == 0:
+                    bk["next"], bk["unread"] = bk["next"] - BACK_STRIDE, bk.get("unread", 0) + 1
     except Exception as e:  # noqa: BLE001
         res["errors"] += 1
         kind = "rpc_error" if isinstance(e, (RpcError, requests.RequestException)) else "bug"
@@ -231,5 +282,7 @@ def step(state: dict) -> dict:
     res["race_cum"] = dict(state.get("race_cum") or {})
     res["episodes"] = (state.get("episodes") or [])[-5:]
     res.update({k: state.get(k, 0) for k in ("blocks_read", "gap_blocks", "skipped_blocks")})
+    if state.get("back"):
+        res["back"] = back_report(state["back"])
     res["sec"] = round(time.time() - t0, 2)
     return res

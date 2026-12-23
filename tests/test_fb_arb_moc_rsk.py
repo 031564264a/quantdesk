@@ -96,6 +96,45 @@ def test_step_when_rpc_is_down(monkeypatch):
     json.dumps(r)
 
 
+def test_look_back_counts_windows(monkeypatch):
+    """過去へさかのぼり、近いブロックの黒字は 1 つの窓にまとめる。自分の成績には入れない。床で止まる。"""
+    flat = {"price": 48000 * E18, "doc": 0, "sq": [sq(48000e-12), sq(1e12), sq(1000), sq(48)]}
+    gap = dict(flat, sq=[flat["sq"][0], sq(0.95e12), *flat["sq"][2:]])
+    good = {988, 991, 994, 970}
+    monkeypatch.setattr(u, "read_block", lambda b: gap if b in good else flat)
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=0: hex(10 ** 7))
+    monkeypatch.setattr(u, "evaluate", lambda b, s, g, r: {"way": (False, "usdt0"), "net": (b - 900) * 10 ** 12})
+    monkeypatch.setattr(u, "BACK_BLOCKS", 60)
+    st, res = {}, {"fail_kind": {}}
+    monkeypatch.setattr(u, "BACK_N", 6)
+    for _ in range(6):                                      # 6 回に分けても同じ数になる
+        u.look_back(st, res, 1001)
+    r = u.back_report(st["back"])
+    assert r["observed_windows"] == 2 and r["observed_windows_2plus"] == 1 and r["left_blocks"] == 0 and st["back"]["win_blocks"] == 4
+    assert st["back"]["read"] == 20 and st["back"]["wins"][0]["first"] == 988 and st["back"]["wins"][0]["last"] == 994
+    assert r["top"][0]["usd"] == pytest.approx(94e-6 * 48000, abs=1e-3) and "positive" not in res
+    json.dumps(st)
+
+
+def test_look_back_failure_does_not_stop_the_watch(monkeypatch):
+    """古いブロックが読めなくても、今のブロックの見張りは errors 0 で続き、3 回続けば 1 つ先へ進む。"""
+    flat = {"price": 48000 * E18, "doc": 0, "sq": [sq(48000e-12), sq(1e12), sq(1000), sq(48)]}
+    head = [5000]
+
+    def read(b):
+        if b < 5000:
+            raise u.RpcError("missing trie node")
+        return flat
+    monkeypatch.setattr(u, "read_block", read)
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=0: hex(head[0]))
+    st = {}
+    for _ in range(3):
+        r = u.step(st)
+        head[0] += 1
+        assert r["errors"] == 0 and "back_error" in r
+    assert st["last"] == 5002 and st["back"]["next"] == 4999 - u.BACK_STRIDE and r["back"]["unread"] == 1 and r["back"]["fails"] == 3
+
+
 # ---------- anvil ----------
 
 def _rpc(url, m, p):
@@ -190,6 +229,7 @@ def test_probe_equals_real_tx(env, monkeypatch, doc_usd, redeem):
     """試算の利益と、本当に送った取引で owner に入る額が 1 wei も違わない。契約には何も残らない。"""
     env.market(doc_usd)
     monkeypatch.setattr(u, "RELAY", env.url)
+    monkeypatch.setattr(u, "BACK_N", 0)
     st = {}
     r = u.step(st)
     assert r["errors"] == 0 and r["opportunities"] == 1 and r["sim_positive_step"] == 1, r
@@ -210,6 +250,7 @@ def test_probe_equals_real_tx(env, monkeypatch, doc_usd, redeem):
 @need_evm
 def test_no_gap_and_empty_pool(env, monkeypatch):
     monkeypatch.setattr(u, "RELAY", env.url)
+    monkeypatch.setattr(u, "BACK_N", 0)
     env.market(1.0)
     r = u.step({})
     assert r["probes"] == 0 and r["opportunities"] == 0 and r["errors"] == 0
