@@ -645,8 +645,9 @@ def test_evm_step_finds_simulates_and_counts_once(env, monkeypatch):
     assert "intents" not in r3 and r3["active_vaults"] == [(e["dv"], 1)]
 
 
-def test_evm_gas_makes_it_negative_and_lost_race(env):
+def test_evm_gas_makes_it_negative_and_lost_race(env, monkeypatch):
     e, ev = env, env["ev"]
+    monkeypatch.setattr(u, "RETRY_DEBT_USD", 10 ** 6)          # 小さい借り手としての動き（休む）。大きい借り手は下の test_evm_big_borrower_is_retried
     e["account"](V1, e["cv"], 1000 * E6, 960 * E6)
     ev.gas_price = 10 ** 13                                   # ガスが高い：利益 9 ドルより高くつく
     state = {}
@@ -708,3 +709,128 @@ def test_evm_dust_and_no_collateral(env):
     r = u.step({})
     assert r["unhealthy_accounts"] == 2 and r["opportunities"] == 0 and r["sim_positive_step"] == 0
     assert r["fail_kind"] == {"dust_skipped": 1, "sim_revert_protocol": 1} and r["revert_detail"] == {"not_liquidatable": 1}
+
+
+# ---------- 12-24：借金のある vault を工場の一覧から見つける ----------
+
+def test_evm_big_borrower_is_retried_every_run_but_bad_debt_rests(env):
+    """割引は少しずつ増えるので、大きい借り手は赤字でも次の回にまた試す。焦げ付き（健全度 0.9 未満）は休む。"""
+    e, ev = env, env["ev"]
+    e["account"](V1, e["cv"], 1000 * E6, 960 * E6)
+    ev.gas_price = 10 ** 13
+    state = {}
+    assert u.step(state)["fail_kind"] == {"sim_negative": 1}
+    ev.gas_price = 10 ** 7                                    # ガスが下がった：次の回ですぐ黒字になる
+    r = u.step(state)
+    assert r["skipped_accounts"] == 0 and r["sim_positive_step"] == 1 and len(r["intents"]) == 1
+    ev.gas_price = 10 ** 13
+    e["account"](V2, e["cv"], 1000 * E6, 1200 * E6)           # 950 / 1200 = 0.79：焦げ付き
+    u.step(state)
+    assert state["skip"][V2] - state["skip"][V1] == pytest.approx(u.SKIP_FAIL_SEC)      # V1 は休まない（次の回にはもう切れている）
+
+
+def test_evm_usdt0_profit_is_not_counted_or_sent(env, monkeypatch):
+    """利益が USDT0 で残る清算は、試算が通っても黒字に数えず、依頼も出さない（送る係の「換金できるお金」に無い）。"""
+    e = env
+    monkeypatch.setattr(u, "USDT0", e["usdc"])                # にせの借りる通貨を USDT0 とみなす
+    e["account"](V1, e["cv"], 1000 * E6, 960 * E6)
+    r = u.step({})
+    assert r["candidates"][0]["net_usd"] > 0 and r["fail_kind"] == {"not_cash": 1}
+    assert r["positive"] == 0 and r["est_net_usd"] == 0.0 and "intents" not in r
+
+
+VU, VT, VA = A(0xE1), A(0xE2), A(0xE3)
+
+
+def factory_mc(rows, seen=None):
+    """rows = {vault: (借金, 1 秒の利率 ×1e27, 資産, 桁)} を答える工場のまね。"""
+    def mc(calls):
+        out = []
+        for to, data in calls:
+            data = bytes(data)
+            if seen is not None:
+                seen.append(data[:4])
+            if to == u.FACTORY and data == u.S_LISTLEN:
+                out.append((True, encode(["uint256"], [len(rows)])))
+            elif to == u.FACTORY and data[:4] == u.S_LIST:
+                a, b = decode(["uint256", "uint256"], data[4:])
+                out.append((True, encode(["address[]"], [list(rows)[a:b]])))
+            elif to in rows:
+                bor, rate, asset, dec = rows[to]
+                out.append((True, {u.S_BORROWS: encode(["uint256"], [bor]), u.S_RATE: encode(["uint256"], [rate]),
+                                   u.S_ASSET: encode(["address"], [asset]), u.S_DECIMALS: encode(["uint8"], [dec])}[data]))
+            else:
+                out.append((False, b""))
+        return out
+    return mc
+
+
+def test_debt_vaults_finds_what_the_liquidation_log_misses(monkeypatch):
+    rate = 75991640394858961                                   # 12-24 に読んだ形の値（1 秒あたり × 1e27）
+    rows = {VU: (120_740_390_317, rate, u.STABLES[0], 6), VT: (46_333_000_000, rate, u.USDT0, 6),
+            VA: (50 * E6, 1, u.STABLES[0], 6), A(0xE4): (10 ** 24, 1, A(0x99), 18)}      # 50 ドル・値段を知らない通貨は見ない
+    seen = []
+    monkeypatch.setattr(u, "multicall", factory_mc(rows, seen))
+    monkeypatch.setattr(u, "eth_price", lambda state, now: 67.0)
+    state, res = {}, {"errors": 0, "fail_kind": {}}
+    v = u.debt_vaults(state, res, 10_000)
+    assert set(v) == {VU, VT} and v[VU]["debt_usd"] == 120740.39 and v[VU]["rate"] == pytest.approx(rate / 1e27)
+    assert state["active"] == {VU: 0, VT: 0} and res["errors"] == 0
+    n = len(seen)
+    assert u.debt_vaults(state, res, 10_000 + u.VAULTS_TTL - 1) == v and len(seen) == n       # 30 分は読み直さない
+    # 読めない時は前の一覧のまま見張り、5 分後にもう一度
+    monkeypatch.setattr(u, "multicall", lambda calls: [(False, b"") for _ in calls])
+    assert u.debt_vaults(state, res, 20_000) == v and state["debt_vaults"]["t"] == 20_000 - u.VAULTS_TTL + 300
+
+    def boom(calls):
+        raise requests.exceptions.ConnectionError("Connection refused")
+    monkeypatch.setattr(u, "multicall", boom)
+    assert u.debt_vaults(state, res, 30_000) == v and res["errors"] == 1
+
+
+def test_deep_scan_walks_back_to_the_floor_and_rests_when_refused(monkeypatch):
+    asked = []
+    old = log(VU, [u.T_BORROW, T(A(0x71))], encode(["uint256"], [5]), 1500)
+
+    def fake_rpc(method, params, timeout=20):
+        q = params[0]
+        assert method == "eth_getLogs" and q["topics"] == [u.T_BORROW] and q["address"] == [VU]
+        a, b = int(q["fromBlock"], 16), int(q["toBlock"], 16)
+        asked.append((a, b))
+        return [old] if a <= 1500 <= b else []
+    monkeypatch.setattr(u, "rpc", fake_rpc)
+    monkeypatch.setattr(u, "DEEP_FLOOR", 1000)
+    monkeypatch.setattr(u, "DEEP_CHUNK", 400)
+    monkeypatch.setattr(u, "SEED_BORROWERS", {A(0x72): VU})
+    monkeypatch.setattr(u, "DEEP_CHUNKS", 2)
+    state, res = {}, {"errors": 0, "fail_kind": {}}
+    u.deep_scan(state, 2000 + u.LOG_LAG, {VU: {}}, res, 0)
+    assert asked == [(1601, 2000), (1201, 1600)] and state["accounts"] == {A(0x72): [VU, 0], A(0x71): [VU, 1500]}
+    u.deep_scan(state, 9000, {VU: {}}, res, 60)
+    assert asked[2:] == [(1000, 1200)] and state["deep"]["jobs"] == []        # 底まで読んだら終わり。先頭からは読み直さない
+    u.deep_scan(state, 9000, {VU: {}}, res, 120)
+    assert len(asked) == 3
+    # 断られたら：広すぎれば幅を半分に、それ以外は 10 分休む。どちらもエラーに数えない
+    s2, errs = {}, [u.RpcError({"message": "query exceeds max block range"}), u.RpcError({"message": "upstream unavailable"})]
+
+    def refuse(*a, **k):
+        asked.append("x")
+        raise errs.pop(0)
+    monkeypatch.setattr(u, "DEEP_CHUNK", 5000)
+    monkeypatch.setattr(u, "rpc", refuse)
+    u.deep_scan(s2, 9000, {VU: {}}, res, 0)
+    assert s2["deep"]["chunk"] == 2500 and s2["deep"]["rest"] == 0
+    u.deep_scan(s2, 9000, {VU: {}}, res, 60)
+    assert s2["deep"]["rest"] == 60 + u.DEEP_REST_SEC and res["errors"] == 0 and res["fail_kind"] == {"deep_refused": 2}
+    n = len(asked)
+    u.deep_scan(s2, 9000, {VU: {}}, res, 120)
+    assert len(asked) == n
+
+
+def test_nearest_days_come_from_interest_only():
+    rate = 2.398 / 31557600                                    # 年 239.8%（1 日 0.6565%）
+    state = {"near": [(A(1), VU, 1000 * E18, 1.10), (A(2), VT, 50 * E18, 1.01), (A(3), VA, 5 * E18, 1.005)]}
+    rows = u.nearest(state, {VU: {"rate": rate}, VT: {"rate": rate}})
+    assert [r["user"] for r in rows] == [A(2), A(1), A(3)] and rows[2]["days"] is None
+    assert rows[0]["days"] == pytest.approx(1.52, abs=0.01) and rows[1]["days"] == pytest.approx(14.52, abs=0.01)
+    assert rows[1]["debt_usd"] == 1000.0

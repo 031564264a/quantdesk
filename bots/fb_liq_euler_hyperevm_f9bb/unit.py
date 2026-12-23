@@ -28,9 +28,15 @@
   6. ガス後プラスなら sim_positive_step に数え（同じ借り手の同じ機会は 1 回だけ）、本番の依頼（intents）を出す。
   7. 他人の清算（Liquidate）と見比べて、先に見つけていたか（won_race / lost_race / unknown）を記録する。
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。
+12-24 追加：上の 1 は「清算が起きた vault」だけを見るので、いま借金が残っている vault を見落としていた。この EVC の工場の一覧（60 個）で 1 を超える
+  借金があるのは 4 つだけ（eUSDC-3 0xc200aab6…・eUSD₮0-2 0x28fca261…・eWHYPE-2・ekHYPE-3、計 約 17.2 万ドル）で、どれも見ていなかった。
+  利用率が 100% になって借入の年率が 240%（1 日 約 0.66%）なので、値動きが無くても利息で健全度が下がり続ける。
+  工場の一覧から借金のある vault を見つけ、その Borrow のログをさかのぼって借り手を集め、割れるまでの日数（nearest）を出す。
+  この 4 つの vault の清算は、直近 約 9 日（53916031〜54686030）で 0 件＝取り手はまだ確かめられていない（notes/fb/2026-12-24-0245-euler-hyperevm-unseen-vaults.md）。
 読むのは確定したログといまの状態だけ。自己完結（他の bot を import しない）。試算の作りは fb_liq_euler_arb_0a1e の写し。
 """
 import json
+import math
 import time
 
 import requests
@@ -57,6 +63,7 @@ CURVE_POOLS = ()                                          # Curve 型のプー�
 EVIDENCE_POOLS = ("0xd727866efc12da4b80ab3c3f9aef90eb80026364", "0x6c9a33e3b592c0d65b3ba59355d5be0d38259285")
 WETH = "0x5555555555555555555555555555555555555555"       # WHYPE（ネイティブを包んだ通貨。変数の名前は写し元のまま）
 STABLES = ("0xb88339cb7199b77e23db6e890353e22632ba630f",)  # USDC（vault eUSDC-4 の asset()。1 ドルとして数える）
+USDT0 = "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb"      # eUSD₮0-2 の asset()。1 ドルとして数えるが、送る係の「換金できるお金」に無いので依頼は出さない
 MIDS = (WETH, STABLES[0])
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 V3_FACTORIES = ()                                         # 起動時に相手のプールの factory() から引く（VENUE）
@@ -97,6 +104,18 @@ MIN_DEBT_USD = 0.5        # これ未満は塵として試算しない
 STEP_BUDGET_SEC = 40
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 1800
+# 12-24：割引は利息と値動きで分ごとに増えるので、大きい借り手は 30 分も休まずに毎回試す（借金の値打ちは vault の窓口の値で、ほぼドル）
+RETRY_DEBT_USD = 100
+RETRY_RATIO = 0.9            # 健全度がこれより低い人は焦げ付き（割引の上限 15% でも取れない）とみて、今までどおり 30 分休む
+# ---------- 借金のある vault を工場の一覧から見つける（12-24） ----------
+FACTORY = "0xcf5552580fd364cdbbfcb5ae345f75674c59273a"    # この EVC の vault の工場（eUSDC-4 の beacon。getProxyListLength() = 60）
+VAULTS_TTL = 1800            # 一覧・借金・利率を読み直す間隔
+MIN_VAULT_DEBT_USD = 100
+MAX_FACTORY_VAULTS = 1000
+DEEP_FLOOR = 22_000_000      # さかのぼる底（eUSDC-3・eUSD₮0-2 は 20,507,261 で未作成、22,785,845 で作成済み・借金ほぼ 0）
+DEEP_CHUNK, DEEP_MIN, DEEP_CHUNKS = 5000, 500, 6
+DEEP_REST_SEC = 600          # 断られたら休む（古いログの断りをエラーに数えない）
+SEED_BORROWERS = {}          # 依頼 earner-20261224-0300-hl-euler-borrow1・2 の答えで見つかった借り手（借り手 → vault）
 GAS_FALLBACK = 1_500_000
 
 SESSION = requests.Session()
@@ -114,6 +133,7 @@ def sel(sig):
 
 T_CONTROLLER = "0x" + kec(b"ControllerStatus(address,address,bool)").hex()
 T_LIQUIDATE = "0x" + kec(b"Liquidate(address,address,address,uint256,uint256)").hex()
+T_BORROW = "0x" + kec(b"Borrow(address,uint256)").hex()
 HOP = "(address,uint8,address)[]"
 S_LIQUIDATE = sel("flashLiquidate(address,address,address,uint256," + HOP + ",uint256)")
 S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
@@ -124,6 +144,8 @@ S_BALANCE = sel("balanceOf(address)")
 S_LIQUIDITY = sel("accountLiquidity(address,bool)")
 S_CHECK = sel("checkLiquidation(address,address,address)")
 S_COLLS = sel("getCollaterals(address)")
+S_LISTLEN, S_LIST = sel("getProxyListLength()"), sel("getProxyListSlice(uint256,uint256)")
+S_BORROWS, S_RATE = sel("totalBorrows()"), sel("interestRate()")
 S_COINS = sel("coins(uint256)")
 S_V3POOL = sel("getPool(address,address,uint24)")
 S_PAIR = sel("getPair(address,address)")
@@ -249,7 +271,7 @@ def liq_data(debt_vault, coll_vault, violator, repay, route, min_profit=0):
 def token_usd(token, eth_usd):
     """借りる通貨 1 個のドル（ガス代と比べるためだけ）。USDC は 1、WHYPE は HYPE の価格。それ以外は数えない（0）。"""
     t = token.lower()
-    if t in STABLES:
+    if t in STABLES or t == USDT0:
         return 1.0
     if t == WETH:
         return float(eth_usd)
@@ -519,17 +541,107 @@ def scan(state, head, res, now):
     return fresh
 
 
+def debt_vaults(state, res, now):
+    """工場の一覧から、いま借金のある vault を見つけて見張りに足す（30 分おき）。→ {vault: {debt_usd, rate（1 秒あたり）}}"""
+    c = state.get("debt_vaults") or {"t": 0, "v": {}}
+    if now - c["t"] >= VAULTS_TTL:
+        try:
+            (ok, r), = multicall([(FACTORY, S_LISTLEN)])
+            n = min(word_int(r), MAX_FACTORY_VAULTS) if ok and len(r) >= 32 else 0
+            vs = []
+            for i in range(0, n, 200):
+                (ok, r), = multicall([(FACTORY, S_LIST + encode(["uint256", "uint256"], [i, min(n, i + 200)]))])
+                vs += [v.lower() for v in decode(["address[]"], r)[0]] if ok else []
+            quad = multicall([(v, s) for v in vs for s in (S_BORROWS, S_RATE, S_ASSET, S_DECIMALS)]) if vs else []
+            px = eth_price(state, now)
+            found = {}
+            for i, v in enumerate(vs):
+                q = quad[4 * i:4 * i + 4]
+                if not all(ok and len(r) >= 32 for ok, r in q):
+                    continue
+                usd = word_int(q[0][1]) / 10 ** word_int(q[3][1]) * token_usd(word_addr(q[2][1][:32]), px)
+                if usd >= MIN_VAULT_DEBT_USD:
+                    found[v] = {"debt_usd": round(usd, 2), "rate": word_int(q[1][1]) / 1e27}
+            if vs:
+                c = {"t": now, "v": found}
+            else:
+                c = {"t": now - VAULTS_TTL + 300, "v": c["v"]}      # 読めなかった：前の一覧のまま 5 分後にもう一度
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "debt_vaults:" + str(e)[:120])
+            c = {"t": now - VAULTS_TTL + 300, "v": c["v"]}
+        state["debt_vaults"] = c
+    active = state.setdefault("active", {})
+    for v in c["v"]:
+        active.setdefault(v, 0)
+    return c["v"]
+
+
+def deep_scan(state, head, vaults, res, now):
+    """借金のある vault の Borrow を、いまから作られた頃まで少しずつさかのぼり、借り手を集める。新しい vault が増えたら、その分だけ最初から読む。"""
+    accounts = state.setdefault("accounts", {})
+    for a, v in SEED_BORROWERS.items():         # 後から足した種も、動いている単位に毎回届く
+        accounts.setdefault(a.lower(), [v.lower(), 0])
+    d = state.setdefault("deep", {"seen": [], "jobs": [], "chunk": DEEP_CHUNK, "rest": 0, "refused": 0, "borrows": 0})
+    new = sorted(v for v in vaults if v not in d["seen"])
+    if new:
+        d["seen"] += new
+        d["jobs"].append({"v": new, "to": max(0, head - LOG_LAG)})
+    if now < d["rest"]:
+        return
+    for _ in range(DEEP_CHUNKS):
+        if not d["jobs"]:
+            return
+        job = d["jobs"][0]
+        frm = max(DEEP_FLOOR, job["to"] - d["chunk"] + 1)
+        try:
+            logs = rpc("eth_getLogs", [{"address": job["v"], "fromBlock": hex(frm), "toBlock": hex(job["to"]), "topics": [T_BORROW]}], 30) or []
+        except Exception as e:  # noqa: BLE001
+            d["refused"] += 1
+            k = rpc_kind(e)
+            res["fail_kind"]["deep_refused"] = res["fail_kind"].get("deep_refused", 0) + 1
+            res.setdefault("error_detail", []).append("deep:" + str(e)[:120])
+            if k == "rpc_range" and d["chunk"] > DEEP_MIN:
+                d["chunk"] = max(DEEP_MIN, d["chunk"] // 2)
+            else:
+                d["rest"] = now + DEEP_REST_SEC
+            return
+        for lg in logs:
+            t = lg.get("topics") or []
+            if len(t) >= 2 and (lg.get("address") or "").lower() in job["v"]:
+                d["borrows"] += 1
+                a, blk = "0x" + t[1][-40:].lower(), int(lg["blockNumber"], 16)
+                if a not in accounts or accounts[a][1] < blk:
+                    accounts[a] = [lg["address"].lower(), blk]
+        job["to"] = frm - 1
+        if job["to"] < DEEP_FLOOR:
+            d["jobs"].pop(0)
+
+
+def nearest(state, vaults):
+    """割れていない借り手を、利息だけで割れるまでの日数が近い順に（担保に付く利息は数えない＝早めに出る側）。"""
+    out = []
+    for a, v, liab, ratio in state.get("near", []):
+        rate = (vaults.get(v) or {}).get("rate") or 0
+        out.append({"user": a, "vault": v[:10], "ratio": round(ratio, 4), "debt_usd": round(liab / 1e18, 2),
+                    "days": round(math.log(ratio) / rate / 86400, 2) if rate > 0 else None})
+    return sorted(out, key=lambda x: x["days"] if x["days"] is not None else 1e9)
+
+
 def unhealthy(state):
     """清算の起きた vault の借り手のうち、担保の値打ち < 借金の値打ち のもの [(account, vault, 借金の値打ち, 担保 ÷ 借金)]（借金が大きい順）。"""
     active = state.get("active", {})
     rows = [(a, v[0]) for a, v in state.get("accounts", {}).items() if v[0] in active]
-    out = []
+    out, near = [], []
     res = multicall([(v, S_LIQUIDITY + encode(["address", "bool"], [a, True])) for a, v in rows]) if rows else []
     for (a, v), (ok, ret) in zip(rows, res):
         if ok and len(ret) >= 64:
             coll, liab = word_int(ret, 0), word_int(ret, 1)
             if liab > 0 and coll < liab:
                 out.append((a, v, liab, coll / liab))
+            elif liab > 10 ** 18:
+                near.append((a, v, liab, coll / liab))
+    state["near"] = sorted(near, key=lambda x: x[3])[:12]
+    state["debt_seen_usd"] = round(sum(x[2] for x in near + out) / 1e18, 2)
     return sorted(out, key=lambda x: -x[2]), len(rows)
 
 
@@ -648,6 +760,8 @@ def _step(state, res):
     known_before = {a for a, v in state.get("accounts", {}).items() if v[0] in state.get("active", {})}
     fresh = scan(state, head, res, t0)
     race = judge_races(state, fresh, known_before, res)
+    vaults = debt_vaults(state, res, t0)
+    deep_scan(state, head, vaults, res, t0)
     bad, watched = unhealthy(state)
     eps = state.setdefault("episodes", {})
     bad_set = {b[0] for b in bad}
@@ -661,7 +775,8 @@ def _step(state, res):
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
     todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
-    for account, vault, _liab, ratio in todo:
+    for account, vault, liab, ratio in todo:
+        rest = 0 if liab >= RETRY_DEBT_USD * 10 ** 18 and ratio >= RETRY_RATIO else SKIP_FAIL_SEC
         if time.time() > deadline:
             res["budget_cut"] = 1
             break
@@ -704,7 +819,7 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
-            skip[account] = t0 + SKIP_FAIL_SEC
+            skip[account] = t0 + rest
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd, cost, net = net_usd(best["profit"], pick["dec"], px, gas, gas_price, eth_usd)
@@ -714,7 +829,10 @@ def _step(state, res):
         cands.append(c)
         if net <= 0:
             fail(res, "sim_negative")
-            skip[account] = t0 + SKIP_FAIL_SEC
+            skip[account] = t0 + rest
+            continue
+        if pick["debt"].lower() == USDT0:      # 黒字でも、利益が換金できるお金の一覧に無い通貨で残る（USDT0）→ 数えない・依頼しない
+            fail(res, "not_cash", pick["debt"])
             continue
         positive_now += 1
         # 本番の依頼。送り先は送る係（固定のプログラム）がデプロイした契約に決まる。minProfit に届かなければ契約が取り消す
@@ -741,6 +859,10 @@ def _step(state, res):
         "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
                  "chunk": state.get("chunk", LOG_CHUNK)},
+        "debt_vaults": {v[:10]: [x["debt_usd"], round(x["rate"] * 86400 * 100, 3)] for v, x in vaults.items()},      # 借金（ドル）と 1 日の利息（%）
+        "debt_seen_usd": state.get("debt_seen_usd"), "nearest": nearest(state, vaults)[:8],
+        "deep": {"to": [jb["to"] for jb in state["deep"]["jobs"]], "chunk": state["deep"]["chunk"], "refused": state["deep"]["refused"],
+                 "borrows": state["deep"]["borrows"]},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5], "earner_seen": by.get(EARNER, 0),
