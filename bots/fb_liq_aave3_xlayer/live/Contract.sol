@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
+/// Aave 型（v2・v3 のフォーク）の清算を 1 つのトランザクションで行う契約（bots/fb_liq_aave3_xlayer、2026-12-23 builder-fable-pc）。
+/// bots/fb_liq_aave3_linea の AaveForkLiquidator に「利益の道（exit）」だけを足した：借りた分を返したあとに残った借入の資産（利益）を、
+/// 同じ取引の中で exit（最大 2 段。X Layer では Uniswap v3 型のプール）で別の通貨（USDC）に替えて owner に送る。minProfit は替えたあとの通貨の量で確かめる。
+/// X Layer の借入はほぼ USDG・USD₮0 で、どちらも「換金できるお金」の一覧に無いため（手本：bots/fb_liq_morpho_flr の exit）。
+/// 足したのは、liquidate の引数 exit・担保の売り残しの確かめ・exit の分岐・_exit・error Leftover（どれも「足した」と書いた行）。ほかは 1 行も変えていない（tests が確かめる）。
+/// exit が空なら元と同じ動き（利益は借入の資産のまま owner へ）。
+/// ---- ここから下は fb_liq_aave3_linea の説明 ----
 /// Aave 型（v2・v3 のフォーク）の清算を 1 つのトランザクションで行う契約（bots/fb_liq_aave3_linea、2026-12-23 builder）。
 /// bots/fb_liq_aave2_avax の AaveForkLiquidator に、換金の種類 4（SyncSwap の Classic のプール）だけを足した。足したのは interface 2 つ・_swap の分岐 1 つ・
 /// 種類の説明 1 行で、ほかは同じ（tests が確かめる）。Linea の相手は全員 SyncSwap で WETH → USDC に売っているため（証拠の取引 0x0025328e…89d2）。
@@ -94,6 +101,7 @@ contract AaveForkLiquidator {
     error SwapShort(uint256 got, uint256 need);
     error BadRoute();
     error TokenCallFailed();
+    error Leftover(address token, uint256 amount); // 足した：担保か利益の売り残し
 
     constructor(address owner_, address pool_, address morpho_, address vault_, address aave_) {
         owner = owner_;
@@ -111,6 +119,7 @@ contract AaveForkLiquidator {
         address user,
         uint256 debtToCover,
         Hop[] calldata route,
+        Hop[] calldata exit, // 足した：利益の道（借入の資産 → 受け取る通貨。空なら替えない）
         uint256 minProfit
     ) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
@@ -140,6 +149,13 @@ contract AaveForkLiquidator {
         }
         uint256 afterBal = IERC20(debt).balanceOf(address(this));
         profit = afterBal > before ? afterBal - before : 0;
+        // ---- 足した：担保の売り残しがあれば取り消す。exit があれば利益の全部を替えて owner へ（profit は替えたあとの通貨の量になる）
+        if (route.length > 0) _clean(collateral);
+        if (exit.length > 0 && profit > 0) {
+            afterBal -= profit;
+            profit = _exit(debt, profit, afterBal, exit);
+        }
+        // ---- 足した分ここまで
         if (profit < minProfit) revert NotEnoughProfit(profit, minProfit);
         active = 0;
         if (afterBal > 0) _transfer(debt, owner, afterBal);
@@ -225,6 +241,30 @@ contract AaveForkLiquidator {
             revert BadRoute();
         }
         out = IERC20(h.tokenOut).balanceOf(address(this)) - b0;
+    }
+
+    /// 足した：担保が契約に残っていれば取り消す（プールが浅くて売り切れなかったとき）。
+    function _clean(address token) private view {
+        uint256 left = IERC20(token).balanceOf(address(this));
+        if (left != 0) revert Leftover(token, left);
+    }
+
+    /// 足した：利益（借入の資産 amount）を exit の道で替え、受け取った通貨を owner に送る。借入の資産が keep より多く残れば（売り残し）取り消す。
+    /// active が 1 の間（liquidate の中）にだけ呼ばれる。プールの呼び返しは _swap と同じ確かめ（curPool）を通る。
+    function _exit(address debt, uint256 amount, uint256 keep, Hop[] calldata exit) private returns (uint256 out) {
+        if (exit.length > 2 || exit[exit.length - 1].tokenOut == debt) revert BadRoute();
+        address tokenIn = debt;
+        out = amount;
+        uint256 mid; // 2 段のとき、途中の通貨のはじめの残高
+        for (uint256 i = 0; i < exit.length; i++) {
+            if (i + 1 < exit.length) mid = IERC20(exit[i].tokenOut).balanceOf(address(this));
+            out = _swap(exit[i], tokenIn, out);
+            if (i > 0 && IERC20(tokenIn).balanceOf(address(this)) > mid) revert Leftover(tokenIn, mid); // 途中の通貨の売り残し
+            tokenIn = exit[i].tokenOut;
+        }
+        uint256 left = IERC20(debt).balanceOf(address(this));
+        if (left != keep) revert Leftover(debt, left);
+        _transfer(tokenIn, owner, IERC20(tokenIn).balanceOf(address(this)));
     }
 
     /// 集中流動性プールのコールバック：いま呼んでいるプールにだけ、渡すと決めたトークンを、求められた量だけ払う。

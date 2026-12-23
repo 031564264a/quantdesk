@@ -49,6 +49,9 @@ u.SYNC_FACTORY, u.CL_FACTORY, u.CL_TICKS = "0x" + "5f" * 20, "0x" + "c1" * 20, (
 ANVIL, SOLC = tool("anvil"), tool("solc")
 need_evm = pytest.mark.skipif(not (ANVIL and SOLC), reason="anvil/solc が無い")
 POOL0 = "0x" + "90" * 20       # にせの換金プール
+POOLX = "0x" + "91" * 20       # にせの「利益の道」のプール（借入 → USDC）
+NEW_LINES = 26                 # fb_liq_aave3_linea の契約に足したコードの行数（コメントだけの行と空行は数えない）
+ARGS = ["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "(address,uint8,address)[]", "uint256"]
 REQUIRED = ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "fail_kind")
 E18 = 10 ** 18
 
@@ -88,9 +91,16 @@ def test_gate_and_manifest():
     old = (ROOT / "bots" / "fb_liq_aave2_avax" / "live" / "Contract.sol").read_text(encoding="utf-8")
     code = lambda t: [ln for ln in t.splitlines() if ln.strip() and not ln.strip().startswith("//")]  # noqa: E731
     d = [ln for ln in difflib.ndiff(code(old), code(sol)) if ln[0] in "+-"]
-    assert all(ln[0] == "+" for ln in d) and len(d) == 12, d
+    assert all(ln[0] == "+" for ln in d) and len(d) == 12 + NEW_LINES, d
     assert all(e in man and e in src.split('"""')[1] for e in (*u.EARNERS, u.EVIDENCE_TX))      # まねた相手と証拠は単位の先頭にも書く
-    assert sol == (ROOT / "bots" / "fb_liq_aave3_linea" / "live" / "Contract.sol").read_text(encoding="utf-8")      # 審査済みの契約と同じ中身
+    # 審査済みの fb_liq_aave3_linea の契約に「利益の道（exit）」を足しただけ：元の行は 1 行も消えず・変わらず、足したのは NEW_LINES 行
+    linea = (ROOT / "bots" / "fb_liq_aave3_linea" / "live" / "Contract.sol").read_text(encoding="utf-8")
+    d2 = [ln for ln in difflib.ndiff(code(linea), code(sol)) if ln[0] in "+-"]
+    assert all(ln[0] == "+" for ln in d2) and len(d2) == NEW_LINES, d2
+    assert sum("exit" in ln or "_clean" in ln or "Leftover" in ln or "mid" in ln for ln in d2) >= 12
+    # 利益は USDC（6 桁）で受け取る。借入が USDC・WOKB のときだけ替えない
+    assert u0.CASH_OUT == u0.USDC_REAL == "0xb6ceceab302e2e4948951ee7843fc24e92933061" and u0.NO_EXIT == (u0.USDC_REAL, u0.WNATIVE)
+    assert u0.exits_for({}, u0.USDC_REAL, 0) == [[]] == u0.exits_for({}, u0.WNATIVE, 0)
     assert u.SRCS == (2,) and u.MORPHO == u.AAVE == u.ZERO and u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 30
     # X Layer（okb）は CASH・NATIVE_CG にまだ無い（足すのは判定役。notes/fb/2026-12-23-2005-fb_liq_aave3_xlayer.md）。無い間は送られない
     assert u0.CHAIN == "okb" and u0.LOG_CHUNK == 100 and u0.SEED_HEX == "" and u0.CL_TICKS == () and u0.SYNC_FACTORY == u0.CL_FACTORY == u0.ZERO
@@ -274,7 +284,7 @@ class FakeChain:
                 ov = params[2][u.DRY_ADDR]
                 assert tx["from"] == u.DRY_OWNER and ov["code"] == u.RUNTIME and len(ov["stateDiff"]) == 5
                 assert data[:4] == u.S_LIQUIDATE
-                args = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"], data[4:])
+                args = decode(ARGS, data[4:])
                 self.sim_calls.append(args)
                 if self.sim == "swapshort":
                     raise u.RpcError({"code": 3, "message": "execution reverted",
@@ -285,7 +295,8 @@ class FakeChain:
 
 
 def _state_with_route(ch):
-    return {"routes": {ch.coll + "|" + ch.debt: {"t": time.time(), "r": [[[POOL0, 0, ch.debt]]]}}}
+    return {"routes": {ch.coll + "|" + ch.debt: {"t": time.time(), "r": [[[POOL0, 0, ch.debt]]]},
+                       ch.debt + "|" + u.CASH_OUT: {"t": time.time(), "r": [[[POOLX, 0, u.CASH_OUT]]]}}}
 
 
 def test_step_counts_verified_profit_once_and_emits_intent(monkeypatch):
@@ -303,16 +314,16 @@ def test_step_counts_verified_profit_once_and_emits_intent(monkeypatch):
     assert r["evidence_assets_listed"] == [a for a in u.EVIDENCE_ASSETS if a in ch.tok] and r["unit_src"] == "oracle"
     assert r["evidence_pools_found"] == [] and r["venue_factories"] == []
     # 試算した取引の中身：最初の貸し手・担保・借入・借り手・返済額（借入の全部）・ルート
-    src, coll, debt, user, amount, hops, minp = ch.sim_calls[0]
+    src, coll, debt, user, amount, hops, ex, minp = ch.sim_calls[0]
     assert (src, coll, debt, user, amount, minp) == (u.SRCS[0], ch.coll, ch.debt, ch.user, 4_500_000, 0)      # 最初は 5 分で道を比べる
-    assert hops == ((POOL0, 0, ch.debt),)
+    assert hops == ((POOL0, 0, ch.debt),) and ex == ((POOLX, 0, u.CASH_OUT),)      # 利益は同じ取引で USDC に替える
     assert len(ch.sim_calls) == len(u.SIZES)   # 5 分で道を比べ、ほかの大きさを試して最大の利益（全額）を選び、その 3/4 も試した
     # 本番の依頼：同じ関数・同じ中身で、minProfit は試算の利益の半分
     it = r["intents"]
     assert len(it) == 1 and it[0]["chain"] == u.CHAIN and it[0]["data"][:10] == "0x" + u.S_LIQUIDATE.hex()
-    args = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"],
-                  bytes.fromhex(it[0]["data"][10:]))
-    assert args[:5] == (u.SRCS[0], ch.coll, ch.debt, ch.user, 90 * 10 ** 6) and args[6] == 1_250_000
+    args = decode(ARGS, bytes.fromhex(it[0]["data"][10:]))
+    assert args[:5] == (u.SRCS[0], ch.coll, ch.debt, ch.user, 90 * 10 ** 6) and args[7] == 1_250_000      # minProfit は USDC の量
+    assert args[6] == ((POOLX, 0, u.CASH_OUT),) and c["paid"] == u.CASH_OUT and c["exit_hops"] == 1
     assert "to" not in it[0]
     assert not any("send" in m.lower() or "sign" in m.lower() for m in ch.methods)
     json.dumps(r), json.dumps(st)
@@ -535,13 +546,23 @@ def env():
         mint(coll, pair, 1000 * E18)
         mint(debt, pair, 2_000_000 * 10 ** 6)
         t(pair, "sync()")
+        # 利益の道（借入 → USDC）のにせもの：x_half は 1 借入 = 0.5 USDC、x_a・x_b は 借入 → 途中の通貨 → USDC を 1:1、
+        # short・short_c は売り切れないプール（半分しか引き取らない）
+        usdc, mid = d("Token", ["uint8"], [6]), d("Token", ["uint8"], [6])
+        x_half = d("MockCLPool", ["address", "address", "uint256"], [debt, usdc, 5 * 10 ** 17])
+        x_a = d("MockCLPool", ["address", "address", "uint256"], [debt, mid, E18])
+        x_b = d("MockCLPool", ["address", "address", "uint256"], [mid, usdc, E18])
+        short, short_c, short_m = d("MockHalfPool", ["address"] * 2, [debt, usdc]), d("MockHalfPool", ["address"] * 2, [coll, debt]), d("MockHalfPool", ["address"] * 2, [mid, usdc])
+        for tok, to in ((usdc, x_half), (mid, x_a), (usdc, x_b), (usdc, short), (debt, short_c), (usdc, short_m)):
+            mint(tok, to, 10 ** 20)
         alice, carol = A(0xA11CE), A(0xCA401)
         for who in (alice, carol):                 # 借入 900（6 桁）
             mint(v_debt, who, 900 * 10 ** 6)
             mint(a_coll, who, E18 // 2)
         t(pool, "setUnhealthy(address,bool)", ["address", "bool"], [alice, True])
         yield {"url": url, "arts": arts, "debt": debt.lower(), "coll": coll.lower(), "pool": pool, "morpho": morpho, "vault": vault,
-               "cl": cl, "pair": pair, "sync": sync, "sv": sv, "aave": aave, "alice": alice, "carol": carol}
+               "cl": cl, "pair": pair, "sync": sync, "sv": sv, "aave": aave, "alice": alice, "carol": carol,
+               "usdc": usdc.lower(), "mid": mid.lower(), "x_half": x_half, "x_a": x_a, "x_b": x_b, "short": short, "short_c": short_c, "short_m": short_m}
     finally:
         p.terminate()
 
@@ -554,8 +575,10 @@ def _point(monkeypatch, env):
     monkeypatch.setattr(u, "AAVE", env["aave"])
 
 
-def _sim(env, src, user, amount, route):
-    data = u.liq_data(src, env["coll"], env["debt"], user, amount, route)
+def _sim(env, src, user, amount, route, exit=(), need=0, frm=None):
+    data = u.liq_data(src, env["coll"], env["debt"], user, amount, route, need, exit)
+    if frm or need:
+        return decode(["uint256"], u.call(u.DRY_ADDR, data, frm=frm or u.DRY_OWNER, override=u.dry_override()))[0]
     return decode(["uint256"], u.call(u.DRY_ADDR, data, frm=u.DRY_OWNER, override=u.dry_override()))[0]
 
 
@@ -630,16 +653,100 @@ def test_real_deploy_and_send_through_sync(env):
         _rpc(url, "evm_revert", [snap])
 
 
+def _err(e):
+    return e.value.data[:10]
+
+
+@need_evm
+def test_evm_exit_profit_is_counted_in_usdc(env, monkeypatch):
+    """埋め込んだバイトコードの試算：利益の道があれば、返り値（利益）と minProfit は USDC の量。売り残し・悪い道・他人の呼び返しは取り消し。"""
+    _point(monkeypatch, env)
+    route, P = [[env["cl"], 0, env["debt"]]], 90 * 10 ** 6 - 450_000      # 借入の通貨での利益（src 2）
+    half, two = [[env["x_half"], 0, env["usdc"]]], [[env["x_a"], 0, env["mid"]], [env["x_b"], 0, env["usdc"]]]
+    assert _sim(env, 2, env["alice"], 900 * 10 ** 6, route) == P                      # 道が空なら元と同じ（借入の通貨のまま）
+    assert _sim(env, 2, env["alice"], 900 * 10 ** 6, route, half) == P // 2           # 1 借入 = 0.5 USDC のプール → USDC は半分
+    assert _sim(env, 2, env["alice"], 900 * 10 ** 6, route, two) == P                 # 2 段（借入 → 途中 → USDC、1:1）
+    assert _sim(env, 2, env["alice"], 900 * 10 ** 6, route, half, need=P // 2) == P // 2
+    sel = lambda sig: "0x" + u.sel(sig).hex()  # noqa: E731
+    with pytest.raises(u.RpcError) as e:          # USDC の量が minProfit に 1 足りない → 取り消し（借入の通貨では足りていても）
+        _sim(env, 2, env["alice"], 900 * 10 ** 6, route, half, need=P // 2 + 1)
+    assert _err(e) == sel("NotEnoughProfit(uint256,uint256)") and u.classify_revert(e.value) == ("sim_negative", "NotEnoughProfit")
+    assert decode(["uint256", "uint256"], bytes.fromhex(e.value.data[10:])) == (P // 2, P // 2 + 1)
+    for bad in ([[env["short"], 0, env["usdc"]]],                                     # 利益の半分しか売れない → 借入の通貨が残る
+                [[env["x_a"], 0, env["mid"]], [env["short_m"], 0, env["usdc"]]]):     # 2 段目が半分しか売れない → 途中の通貨が残る
+        with pytest.raises(u.RpcError) as e:
+            _sim(env, 2, env["alice"], 900 * 10 ** 6, route, bad)
+        assert _err(e) == sel("Leftover(address,uint256)")
+    with pytest.raises(u.RpcError) as e:          # 担保が半分しか売れない（借りた分は返せる）→ 担保が残るので取り消し
+        _sim(env, 2, env["alice"], 900 * 10 ** 6, [[env["short_c"], 0, env["debt"]]], half)
+    assert _err(e) == sel("Leftover(address,uint256)")
+    assert decode(["address", "uint256"], bytes.fromhex(e.value.data[10:]))[0] == env["coll"]
+    for bad in ([[env["x_a"], 0, env["mid"]], [env["x_a"], 0, env["debt"]]],         # 最後が借入の通貨に戻る道
+                [[env["x_a"], 0, env["mid"]], [env["x_b"], 0, env["usdc"]], [env["x_b"], 0, env["mid"]]]):      # 3 段
+        with pytest.raises(u.RpcError) as e:
+            _sim(env, 2, env["alice"], 900 * 10 ** 6, route, bad)
+        assert _err(e) == sel("BadRoute()")
+    with pytest.raises(u.RpcError) as e:          # owner 以外は呼べない
+        _sim(env, 2, env["alice"], 900 * 10 ** 6, route, half, frm=A(0xBAD))
+    assert _err(e) == sel("NotOwner()")
+    cb = u.sel("uniswapV3SwapCallback(int256,int256,bytes)") + encode(["int256", "int256", "bytes"], [1, -1, b""])
+    for who in (A(0xBAD), env["x_half"], env["cl"], u.DRY_OWNER):      # 呼び返しは、いま自分が始めた swap のプールからだけ（清算の外では誰からも受けない）
+        with pytest.raises(u.RpcError) as e:
+            u.call(u.DRY_ADDR, cb, frm=who, override=u.dry_override())
+        assert _err(e) == sel("BadCallback()")
+
+
+@need_evm
+def test_real_deploy_pays_owner_in_usdc_and_leaves_nothing(env):
+    """契約を本当に置いて送る：利益は USDC で owner に届き、借入の通貨・担保・途中の通貨は契約に残らず、owner の借入の通貨も増えない。"""
+    url, me = env["url"], _rpc(env["url"], "eth_accounts", [])[2]
+    ref = solc_json(UNITDIR / "live" / "Contract.sol")["AaveForkLiquidator"]["bin"]
+    data = "0x" + ref + encode(["address"] * 5, [me, env["pool"], u.ZERO, u.ZERO, u.ZERO]).hex()
+    bot = _receipt(url, _rpc(url, "eth_sendTransaction", [{"from": me, "data": data, "gas": hex(5_000_000)}]))["contractAddress"]
+    bal = lambda tok, who: int(_rpc(url, "eth_call", [{"to": tok, "data": "0x" + (u.S_BALANCE + u.addr_word(who)).hex()}, "latest"]), 16)  # noqa: E731
+    route, P = [[env["cl"], 0, env["debt"]]], 90 * 10 ** 6 - 450_000
+    half, two = [[env["x_half"], 0, env["usdc"]]], [[env["x_a"], 0, env["mid"]], [env["x_b"], 0, env["usdc"]]]
+
+    def send(need, ex, frm=me, rt=route):
+        d = "0x" + u.liq_data(2, env["coll"], env["debt"], env["alice"], 900 * 10 ** 6, rt, need, ex).hex()
+        return _receipt(url, _rpc(url, "eth_sendTransaction", [{"from": frm, "to": bot, "data": d, "gas": hex(3_000_000)}]))["status"]
+    empty = lambda: all(bal(env[t], bot) == 0 for t in ("debt", "coll", "usdc", "mid"))  # noqa: E731
+    for ex, want in ((half, P // 2), (two, P)):
+        snap = _rpc(url, "evm_snapshot", [])
+        try:
+            assert send(want + 1, ex) == "0x0"                                        # USDC の最低利益に 1 足りない → 取り消し
+            assert send(0, [[env["short"], 0, env["usdc"]]]) == "0x0"                 # 売り残し → 取り消し
+            assert send(0, ex, rt=[[env["short_c"], 0, env["debt"]]]) == "0x0"        # 担保の売り残し → 取り消し
+            assert send(0, ex, frm=_rpc(url, "eth_accounts", [])[3]) == "0x0"         # owner 以外 → 取り消し
+            assert bal(env["usdc"], me) == 0 and bal(env["debt"], me) == 0 and empty()
+            assert send(want, ex) == "0x1"
+            assert bal(env["usdc"], me) == want and bal(env["debt"], me) == 0 and empty()
+        finally:
+            _rpc(url, "evm_revert", [snap])
+
+
 @need_evm
 def test_evm_simulate_and_gas(env, monkeypatch):
     _point(monkeypatch, env)
-    st = {"routes": {env["coll"] + "|" + env["debt"]: {"t": time.time(), "r": [[[env["cl"], 0, env["debt"]]]]}}}
+    monkeypatch.setattr(u, "CASH_OUT", env["usdc"])
+    monkeypatch.setattr(u, "NO_EXIT", (env["usdc"],))
+    half, two = [[env["x_half"], 0, env["usdc"]]], [[env["x_a"], 0, env["mid"]], [env["x_b"], 0, env["usdc"]]]
+    st = {"routes": {env["coll"] + "|" + env["debt"]: {"t": time.time(), "r": [[[env["cl"], 0, env["debt"]]]]},
+                     env["debt"] + "|" + env["usdc"]: {"t": time.time(), "r": [half, two]}}}
     pair = {"coll": env["coll"], "debt": env["debt"], "amount": 900 * 10 ** 6, "debt_dec": 6}
     reverts = []
     best = u.simulate(st, env["alice"], pair, time.time(), time.time() + 30, reverts)
+    # 1 本目の道（半値）で大きさを決め、最後に 2 本目（1:1）と比べて良い方を選ぶ。利益は USDC の量
     assert best["src"] == u.SRCS[0] == 2 and best["profit"] == 90 * 10 ** 6 - 450_000 and best["amount"] == 900 * 10 ** 6 and reverts == []
+    assert best["exit"] == two and best["paid"] == env["usdc"] and best["sendable"] is True
+    assert u.paid_usd(best["profit"], best, pair, {}, 10 ** 8, 1.0) == pytest.approx(89.55)
+    assert u.paid_usd(best["profit"], best, pair, {env["usdc"]: 99 * 10 ** 6}, 10 ** 8, 1.0) == pytest.approx(89.55 * 0.99)
     gas, src = u.gas_of(best["data"])
-    assert src == "estimate" and 100_000 < gas < 800_000
+    assert src == "estimate" and 100_000 < gas < 900_000
+    # 道が無い借入：替えずに試算する（paid は借入の通貨、sendable は False）
+    st["routes"][env["debt"] + "|" + env["usdc"]]["r"] = []
+    b2 = u.simulate(st, env["alice"], pair, time.time(), time.time() + 30, [])
+    assert b2["exit"] == [] and b2["paid"] == env["debt"] and b2["sendable"] is False and b2["profit"] == 90 * 10 ** 6 - 450_000
 
 
 # ---------- この市場だけのテスト：相手が換金に使ったプールから工場と通貨を読み、同じプールで試算する ----------
@@ -682,7 +789,7 @@ class VenueChain(FakeChain):
 def test_venues_come_from_the_earners_pools(monkeypatch):
     ch = VenueChain()
     monkeypatch.setattr(u, "rpc", ch.rpc)
-    st = {}
+    st = {"routes": {ch.debt + "|" + u.CASH_OUT: {"t": time.time(), "r": [[[POOLX, 0, u.CASH_OUT]]]}}}      # 利益の道（借入 → USDC）は分かっているものとする
     r = u.step(st)
     assert r["errors"] == 0, r
     v = st["venues"]
@@ -691,14 +798,14 @@ def test_venues_come_from_the_earners_pools(monkeypatch):
                           u.pair_key(ch.coll, u.WNATIVE): [[u.EVIDENCE_V2_POOLS[0], 4]]}
     assert r["venue_factories"] == [ch.fac, ch.fac2] and r["evidence_pools_found"] == [u.EVIDENCE_POOLS[0]]
     # 試算した取引：最初の貸し手で借りて、相手と同じプールで担保を借入の資産に替える 1 段
-    src, coll, debt, user, amount, hops, minp = ch.sim_calls[0]
+    src, coll, debt, user, amount, hops, ex, minp = ch.sim_calls[0]
     assert (src, coll, debt, user, amount) == (u.SRCS[0], ch.coll, ch.debt, ch.user, 4_500_000)
     assert hops == ((u.EVIDENCE_POOLS[0], 0, ch.debt),)
     # 利益 2.5 ドル − ガス（500,000 × 0.01 gwei × 30 ドル ＝ 0.00015）。L1 の分は無い
     assert r["sim_positive_step"] == 1 and r["est_net_usd"] == pytest.approx(2.5 - 0.00015, abs=1e-6) and r["native_usd"] == 30.0
-    args = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"],
-                  bytes.fromhex(r["intents"][0]["data"][10:]))
-    assert args[5] == ((u.EVIDENCE_POOLS[0], 0, ch.debt),) and args[6] == 1_250_000 and r["intents"][0]["chain"] == "okb"
+    args = decode(ARGS, bytes.fromhex(r["intents"][0]["data"][10:]))
+    assert args[5] == ((u.EVIDENCE_POOLS[0], 0, ch.debt),) and args[7] == 1_250_000 and r["intents"][0]["chain"] == "okb"
+    assert args[6] == ((POOLX, 0, u.CASH_OUT),)
     json.dumps(r), json.dumps(st)
     # 工場とプールは覚えていて、次の回は読み直さない
     n = ch.venue_reads
@@ -731,14 +838,41 @@ def test_same_asset_needs_no_route(monkeypatch):
         return base(to, data)
     ch.one = one
     monkeypatch.setattr(u, "rpc", ch.rpc)
-    st = {}
+    st = {"routes": {ch.debt + "|" + u.CASH_OUT: {"t": time.time(), "r": [[[POOLX, 0, u.CASH_OUT]]]}}}
     r = u.step(st)
     assert r["errors"] == 0 and r["sim_positive_step"] == 1 and "venues" not in st, r
-    src, coll, debt, user, amount, hops, minp = ch.sim_calls[0]
+    src, coll, debt, user, amount, hops, ex, minp = ch.sim_calls[0]
     assert (src, coll, debt, hops) == (u.SRCS[0], ch.debt, ch.debt, ()) and r["candidates"][0]["hops"] == 0
-    args = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"],
-                  bytes.fromhex(r["intents"][0]["data"][10:]))
-    assert args[1] == args[2] == ch.debt and args[5] == ()
+    args = decode(ARGS, bytes.fromhex(r["intents"][0]["data"][10:]))
+    assert args[1] == args[2] == ch.debt and args[5] == () and args[6] == ((POOLX, 0, u.CASH_OUT),)
+
+
+def test_no_cash_exit_means_no_intent(monkeypatch):
+    """利益を USDC に替える道が無い借入（USDG）は、試算はするが数えず、依頼も出さない（借入の通貨が手元に残る取引を送らせない）。"""
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    del st["routes"][ch.debt + "|" + u.CASH_OUT]
+    r = u.step(st)
+    assert r["errors"] == 0 and r["opportunities"] == 1, r
+    assert r["sim_positive_step"] == r["positive"] == r["sim_positive_now"] == 0 and r["est_net_usd"] == 0.0 and "intents" not in r
+    assert r["fail_kind"] == {"sim_revert_route": 1} and r["revert_detail"] == {"no_cash_exit": 1}
+    c = r["candidates"][0]
+    assert c["result"] == "no_cash_exit" and c["paid"] == ch.debt and c["exit_hops"] == 0 and ch.sim_calls[0][6] == ()
+
+
+def test_usdc_debt_is_paid_as_is(monkeypatch):
+    """借入が USDC なら替えない（利益の道は空）。プールも読まない。"""
+    ch = FakeChain()
+    old = ch.debt
+    ch.debt = u.CASH_OUT
+    ch.tok = {ch.debt: ch.tok[old], ch.coll: ch.tok[ch.coll]}
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = {"routes": {ch.coll + "|" + ch.debt: {"t": time.time(), "r": [[[POOL0, 0, ch.debt]]]}}}
+    r = u.step(st)
+    assert r["errors"] == 0 and r["sim_positive_step"] == 1 and len(st["routes"]) == 1, r
+    args = decode(ARGS, bytes.fromhex(r["intents"][0]["data"][10:]))
+    assert args[2] == u.CASH_OUT and args[6] == () and args[7] == 1_250_000 and r["candidates"][0]["paid"] == u.CASH_OUT
 
 
 # ---------- オラクルの目盛り：BASE_CURRENCY_UNIT() が無いときは、ステーブルの価格の桁で見分ける ----------

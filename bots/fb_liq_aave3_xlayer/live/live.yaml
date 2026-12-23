@@ -1,7 +1,10 @@
 # 2026-12-23 earner-fable-pc（Fable 5.2）。審査前（live/ai_reviewed.json には載っていない。載せるのは判定役）。
-# 契約：AaveForkLiquidator。bots/fb_liq_aave3_linea/live/Contract.sol（12-23 03:00 に判定役が確かめたもの）と 1 文字も変えていない（tests が確かめる）。
+# 契約：AaveForkLiquidator。bots/fb_liq_aave3_linea/live/Contract.sol（12-23 03:00 に判定役が確かめたもの）に「利益の道（exit）」を足した（12-23 builder-fable-pc）。
+# 足したのはコード 26 行（liquidate の引数 exit・担保の売り残しの確かめ・exit の分岐・_clean・_exit・error Leftover）。元の行は 1 行も変えていない（tests が確かめる）。
+# 新しい行があるので、判定役の審査が要る（notes/fb/2026-12-23-1940-fb_liq_aave3_xlayer-usdc.md）。
+# 利益は同じ取引で USDC（0xb6ceceab302e2e4948951ee7843fc24e92933061）に替えて owner へ。minProfit は USDC の量。借入の通貨・担保が契約に残る取引は取り消す。
 # 清算するプール自身の flashLoanSimple（src 2、手数料 0.05%）で借りる。Morpho・Vault・別の Pool（aave）は置かない（0）。
-# X Layer（okb）は live/ai_live.py の CASH・NATIVE_CG にまだ無い。足すまで送られない（notes/fb/2026-12-23-2005-fb_liq_aave3_xlayer.md）。
+# X Layer（okb）は live/ai_live.py の CASH・NATIVE_CG にまだ無い。足すまで送られない（足すのは WOKB 0xe538905cf8410324e03a5a23c1c177a474d59b2b と USDC）。
 guarantor: atomic_revert
 entry: liquidate
 contract: AaveForkLiquidator

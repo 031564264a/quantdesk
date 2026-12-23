@@ -286,3 +286,23 @@ contract MockSyncPool {
         sync();
     }
 }
+
+/// 売り切れないプールのまね（fb_liq_aave3_xlayer の「売り残しは取り消す」のテスト用）：受け取る側は全量ぶん渡すが、払う側は半分しか引き取らない。
+contract MockHalfPool {
+    address public token0;
+    address public token1;
+
+    constructor(address a, address b) {
+        (token0, token1) = a < b ? (a, b) : (b, a);
+    }
+
+    function swap(address recipient, bool zeroForOne, int256 amountSpecified, uint160, bytes calldata data)
+        external
+        returns (int256 amount0, int256 amount1)
+    {
+        uint256 amtIn = uint256(amountSpecified);
+        Token(zeroForOne ? token1 : token0).transfer(recipient, amtIn);
+        (amount0, amount1) = zeroForOne ? (int256(amtIn / 2), -int256(amtIn)) : (-int256(amtIn), int256(amtIn / 2));
+        ICLCb(msg.sender).uniswapV3SwapCallback(amount0, amount1, data);
+    }
+}

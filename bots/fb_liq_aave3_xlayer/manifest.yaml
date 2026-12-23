@@ -19,12 +19,15 @@ earner_evidence: >
 not_duplicate: >
   X Layer（okb）を見る単位は無い。Aave v3 のほかの単位（linea・zksync・avax）は別のチェーン。
 simulates: >
-  AaveForkLiquidator.liquidate(2, coll, debt, user, amount, route, minProfit)（live/Contract.sol、未デプロイ。fb_liq_aave3_linea と同じ中身）を
-  state override で仮のアドレスに置いて eth_call する。Pool の flashLoanSimple → liquidationCall → Uniswap v3 型のプールで換金（最大 3 段）→ 返す。
+  AaveForkLiquidator.liquidate(2, coll, debt, user, amount, route, exit, minProfit)（live/Contract.sol、未デプロイ。fb_liq_aave3_linea の契約に「利益の道」を足したもの）を
+  state override で仮のアドレスに置いて eth_call する。Pool の flashLoanSimple → liquidationCall → Uniswap v3 型のプールで換金（最大 3 段）→ 返す
+  → 残った借入の通貨（利益）を exit（USDG/USDC・USDC/USD₮0 のプール、最大 2 段）で USDC に替えて owner へ。利益・minProfit・est_net_usd は USDC の量。
+  同じブロック 77655415 の再現（12-23 builder-fable-pc）：前 +372.69 USD₮0（借入の通貨のまま）→ 後 +372.18 USDC（USD₮0 → USDG → USDC）・+372.07 USDC（USD₮0 → USDC 直）。
 unverified: >
   サーバーの中継（paper/okb）での動作と 1 回の時間、30 秒ごとの見張りで相手より先に出せるか（1 ブロック 約 1 秒。12-05 の 44 件中 31 件は
   割れたのと同じブロックで取られた）、ふだんの日の件数、借り手の一覧（単位が自分でさかのぼる）。
-  本番：利益は借金の通貨（USDG・USD₮0 が多い）で残る。どちらも「換金できるお金」の一覧に無いので、今の契約のままでは USDC の借金の清算しか送れない。
+  本番：利益は同じ取引で USDC に替える（12-23 に契約へ足した。審査前）。CASH・NATIVE_CG に okb（WOKB・USDC）が無い間は送られない。
+  担保の道（route）の途中の通貨の売り残しは契約では確かめていない（送る係の「閉じ込めの確認」が見る）。
 expectation:
   expected: "ふだんは機会 0 か小さい機会だけ。値下がりの日に 1 件 数ドル〜数百ドルが出るが、大口は同じブロックで取られる見込み。静かな日の 0 件を理由に止めない。"
   good_signs:
