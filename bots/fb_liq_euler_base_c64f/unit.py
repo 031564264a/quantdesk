@@ -42,6 +42,9 @@ MIDS = (WETH, STABLES[0], STABLES[1])
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 V3_FACTORIES = ("0x33128a8fC17869897dcE68Ed026d694621f6FDfD",)        # Uniswap v3（Base、種類 0）
 V3_FEES = (100, 500, 3000, 10000)
+# Aerodrome の集中流動性（種類 0。呼び戻しは Uniswap v3 と同じ名前）。12-23 15:25：前は見ていなかった。いちばん深い WETH/USDC・cbBTC/USDC は 2 つ目の工場にある
+CL_FACTORIES = ("0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a", "0x9cb220581b91b0c83223012fe69688b92ad07a76")
+CL_TICKS = (1, 10, 50, 100, 200)
 V2_FACTORIES = ("0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6",)   # Uniswap v2（Base、種類 3）
 PRICE_URL = "https://coins.llama.fi/prices/current/coingecko:ethereum"
 PRICE_TTL = 300
@@ -101,6 +104,7 @@ S_CHECK = sel("checkLiquidation(address,address,address)")
 S_COLLS = sel("getCollaterals(address)")
 S_COINS = sel("coins(uint256)")
 S_V3POOL = sel("getPool(address,address,uint24)")
+S_CLPOOL = sel("getPool(address,address,int24)")
 S_PAIR = sel("getPair(address,address)")
 E_STRING = "0x08c379a0"       # Error(string)：プロトコルの require の文
 # 契約のエラー → 理由コード（agents/failure_codes.md）
@@ -268,6 +272,9 @@ def pool_queries(a, b):
     for fac in V3_FACTORIES:
         for f in V3_FEES:
             out.append((fac, S_V3POOL + ab + encode(["uint24"], [f]), 0))
+    for fac in CL_FACTORIES:
+        for t in CL_TICKS:
+            out.append((fac, S_CLPOOL + ab + encode(["int24"], [t]), 0))
     for fac in V2_FACTORIES:
         out.append((fac, S_PAIR + ab, 3))
     return out

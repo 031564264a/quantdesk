@@ -40,7 +40,8 @@
 **取れる額が増えたことは、まだ確かめていない。** 結果が出るのは 12-26 00:00 JST。
 
 ## 同じ抜けが残っているもの
-fb_liq_fluid_base・fb_liq_qidao_base は、0x9cb22058 のプールを見ていない。この 2 本は売り場ごとの見積もりの契約（quoter）を使い、この工場用の番地が分からない（0x3d4C2225… は 0xade65c38 用だった）。fb_liq_euler_base_c64f は Uniswap だけ。
+fb_liq_fluid_base・fb_liq_qidao_base は、0x9cb22058 のプールを見ていない。この 2 本は売り場ごとの見積もりの契約（quoter）を使い、この工場用の番地が分からない（0x3d4C2225… は 0xade65c38 用だった）。
+**15:25 追記：** fb_liq_euler_base_c64f も Uniswap だけだった → Aerodrome の 2 つの工場を足した（契約は種類 0 のまま売れるので変えていない）。この単位の機会は 4,081 回で 0 なので、純益への効果はまだ測れない。
 
 ## 次の回の最初に見るもの
 1. fb_liq_midnight_base の next.pools に 0x42609aa1 が入ったか（市場の一覧は 6 時間覚えているので、最大 6 時間後）。

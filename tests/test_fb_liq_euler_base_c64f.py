@@ -213,7 +213,7 @@ def test_find_routes(monkeypatch):
     curve = {A(0xC0E): [usdc, usdt]}
     pools = {(usdt, usdc, 100): A(0x301), (arb, u.WETH, 500): A(0x302), (u.WETH, usdc, 500): A(0x303), (arb, usdc, 3000): A(0x304),
              (arb, usdc, 500): A(0x305)}
-    depth = {A(0x304): 5, A(0x305): 9}
+    depth, cl = {A(0x304): 5, A(0x305): 9}, {}
 
     def fake_mc(calls):
         out = []
@@ -221,6 +221,9 @@ def test_find_routes(monkeypatch):
             if data[:4] == u.S_V3POOL:
                 a, b, fee = decode(["address", "address", "uint24"], data[4:])
                 out.append((True, encode(["address"], [pools.get((a, b, fee)) or pools.get((b, a, fee)) or u.ZERO])))
+            elif data[:4] == u.S_CLPOOL:
+                a, b, tick = decode(["address", "address", "int24"], data[4:])
+                out.append((True, encode(["address"], [cl.get((to, a, b, tick)) or u.ZERO])))
             elif data[:4] == u.S_PAIR:
                 out.append((True, encode(["address"], [u.ZERO])))
             else:
@@ -236,6 +239,10 @@ def test_find_routes(monkeypatch):
     assert r[0] == [[A(0x305), 0, usdc]] and r[1] == [[A(0x304), 0, usdc]]
     assert [[A(0x302), 0, u.WETH], [A(0x303), 0, usdc]] in r
     assert u.find_routes(A(0x999), usdc, curve) == []
+    # 12-23：Aerodrome の新しい工場のプールが深ければ、それが先
+    cl[("0x9cb220581b91b0c83223012fe69688b92ad07a76", arb, usdc, 50)] = A(0x306)
+    depth[A(0x306)] = 20
+    assert u.find_routes(arb, usdc, curve)[0] == [[A(0x306), 0, usdc]]
 
 
 def test_log_range_is_halved_when_refused(monkeypatch):
@@ -403,7 +410,7 @@ def env(monkeypatch):
     monkeypatch.setattr(u, "rpc", ev.rpc)
     for k, v in (("MORPHO", morpho), ("MULTICALL3", mc), ("EVC", evc), ("VAULT", dv), ("WETH", weth), ("STABLES", (usdc, usdt)),
                  ("MIDS", (weth, usdc, usdt)), ("CURVE_POOLS", (curve,)), ("SEED_USERS", ()), ("EARNER", A(0xEA4)),
-                 ("V3_FACTORIES", ()), ("V2_FACTORIES", ())):
+                 ("V3_FACTORIES", ()), ("CL_FACTORIES", ()), ("V2_FACTORIES", ())):
         monkeypatch.setattr(u, k, v)
     monkeypatch.setattr(u, "eth_price", lambda state, now: 3000.0)
     return {"ev": ev, "usdc": usdc, "usdt": usdt, "weth": weth, "morpho": morpho, "evc": evc, "dv": dv, "cv": cv, "cw": cw,
