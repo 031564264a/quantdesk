@@ -1,69 +1,7 @@
 {
- "updated": "2026-12-23 11:04 JST",
- "waiting": [
-  {
-   "tx": "0x9ef2bfdea3ed026837642d9858b8bb11848646f59f3b22ef026741d3a6394f89",
-   "nonce": 9,
-   "at": 1797991420.3456135,
-   "head": 26689998,
-   "recv_usd": 0.413273,
-   "gas_usd": 0.361318,
-   "max_usd": 0.448087,
-   "tip_gwei": 0.2296,
-   "base_gwei": 0.065,
-   "check_ms": 447,
-   "unit": "fb_peg_frxusd_v4_eth",
-   "chain": "ethereum",
-   "to": "0x5eb98d48adc659f9a987dc7dfd8666ca42ed249f",
-   "why": "mint 260 USDC 純益 0.3353 ドル（v4）",
-   "age_ms": 521
-  },
-  {
-   "tx": "0xb5ac78787c9c3b8a8d7fca282f90b0d2532d62410a533933c62682fadf6db9ab",
-   "nonce": 9,
-   "at": 1797991422.1593287,
-   "head": 26689998,
-   "recv_usd": 0.421072,
-   "gas_usd": 0.369972,
-   "max_usd": 0.456543,
-   "tip_gwei": 0.1765,
-   "base_gwei": 0.065,
-   "check_ms": 294,
-   "unit": "fb_peg_frxusd_eth",
-   "chain": "ethereum",
-   "to": "0x701dba453702237c521c891dc47f4b54cd693294",
-   "why": "mint_frax 260 USDC 純益 0.3259 ドル",
-   "age_ms": 452
-  },
-  {
-   "tx": "0x8ac1c3cda9c8cc4b67b1b17d02d84a546622259739eb03ce2e6b7b461b4048ad",
-   "nonce": 9,
-   "at": 1797991434.4171028,
-   "head": 26689999,
-   "recv_usd": 0.113029,
-   "gas_usd": 0.104438,
-   "max_usd": 0.12255,
-   "tip_gwei": 0.0236,
-   "base_gwei": 0.0695,
-   "check_ms": 323,
-   "unit": "fb_peg_frxusd_v4_eth",
-   "chain": "ethereum",
-   "to": "0x5eb98d48adc659f9a987dc7dfd8666ca42ed249f",
-   "why": "mint 60 USDC 純益 0.0418 ドル（v4）",
-   "age_ms": 557
-  }
- ],
+ "updated": "2026-12-23 11:19 JST",
+ "waiting": [],
  "last_skips": [
-  {
-   "at": "2026-12-23 06:33 JST",
-   "why": "残高不足（要る 0.000790、ある 0.000636 ETH）",
-   "intent": "mint_frax 260 USDC 純益 0.1280 ドル"
-  },
-  {
-   "at": "2026-12-23 06:56 JST",
-   "why": "ガス代が利益か上限を超える（受け取り 0.6603、ガス 0.6715 ドル）",
-   "intent": "redeem_frax 260 USDC 純益 0.0187 ドル"
-  },
   {
    "at": "2026-12-23 06:56 JST",
    "why": "ガス代が利益か上限を超える（受け取り 0.6603、ガス 0.6715 ドル）",
@@ -198,12 +136,27 @@
    "at": "2026-12-23 11:03 JST",
    "why": "ガス代が利益か上限を超える（受け取り 0.1058、ガス 0.1108 ドル）",
    "intent": "mint_frax 60 USDC 純益 0.0001 ドル"
+  },
+  {
+   "at": "2026-12-23 11:10 JST",
+   "why": "試算で取り消し・エラー：{\"code\": 3, \"message\": \"execution reverted: transferFrom reverted\", \"data\": \"0x08c379a000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000",
+   "intent": "redeem_frax 260 USDC 純益 0.2086 ドル"
+  },
+  {
+   "at": "2026-12-23 11:13 JST",
+   "why": "ガス代が利益か上限を超える（受け取り 0.1604、ガス 0.1651 ドル）",
+   "intent": "redeem_frax 130 USDC 純益 0.0035 ドル"
+  },
+  {
+   "at": "2026-12-23 11:13 JST",
+   "why": "ガス代が利益か上限を超える（受け取り 0.1604、ガス 0.1651 ドル）",
+   "intent": "redeem_frax 130 USDC 純益 0.0022 ドル"
   }
  ],
  "total": {
-  "sent": 52,
+  "sent": 62,
   "landed": 0,
-  "dropped": 49,
+  "dropped": 62,
   "reverted": 0
  }
 }
