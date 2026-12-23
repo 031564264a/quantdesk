@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 227784,
+  "blocks": 227801,
   "candidates": 2760,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,9 +9,9 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 2090,
+  "errors": 2107,
   "sim_best_net_usd": null,
-  "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 140,
   "borrowers": 45246,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
@@ -82,7 +82,7 @@
   "skip_no_coll": 706,
   "backoff_users": 2,
   "backfill_back": 94844837,
-  "last_error_at": 1798045263,
+  "last_error_at": 1798045718,
   "zombies_skipped": 210,
   "lost_liq": {
    "watched": 15,
@@ -90,14 +90,14 @@
    "unknown": 5
   },
   "loop_ms": {
-   "p50": 4583.8,
-   "p90": 10076.3,
-   "n": 40
+   "p50": 2763.3,
+   "p90": 10059.9,
+   "n": 60
   },
   "head_gap": {
-   "p50": 13,
-   "p90": 31,
-   "n": 28
+   "p50": 11,
+   "p90": 30,
+   "n": 45
   },
   "scan_sec": {
    "p50": 766.6,
@@ -239,7 +239,7 @@
   "interest_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}"
  },
  "arbitrum": {
-  "blocks": 236353,
+  "blocks": 236375,
   "candidates": 8421,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -248,11 +248,11 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 409,
+  "errors": 419,
   "sim_best_net_usd": null,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 200,
-  "last_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
   "borrowers": 72787,
   "graph": "running",
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
@@ -398,7 +398,7 @@
   "skip_half_dust": 3373,
   "backoff_users": 1,
   "backfill_back": 499212217,
-  "last_error_at": 1798044308,
+  "last_error_at": 1798045523,
   "zombies_skipped": 68,
   "lost_liq": {
    "watched": 4,
@@ -408,17 +408,17 @@
   "scan_sec": {
    "p50": 514.8,
    "p90": 514.8,
-   "n": 1
+   "n": 2
   },
   "loop_ms": {
-   "p50": 617.1,
-   "p90": 3228.6,
-   "n": 49
+   "p50": 498.3,
+   "p90": 3011.2,
+   "n": 72
   },
   "head_gap": {
    "p50": 58,
    "p90": 67,
-   "n": 48
+   "n": 70
   },
   "watch_mc_ms": {
    "p50": 331.6,
@@ -433,74 +433,74 @@
   },
   "twin": true,
   "backfill_seen": 499212217,
-  "debt_seen_usd": 252244483,
+  "debt_seen_usd": 252080380,
   "watch_over": 65,
   "watch_small": 97,
-  "warm": 409,
+  "warm": 415,
   "interest_same": 54,
   "interest_due": [
    {
     "user": "0x863aa7e847b65403d21c44c702bef2ecba4a7ac1",
     "asset": "0x82af49447d8a07e3bd95bd0d56f35241523fbab1",
-    "debt_usd": 189.81,
-    "hf": 1.00009144,
-    "due_at": 1798334736
+    "debt_usd": 190.02,
+    "hf": 1.00009126,
+    "due_at": 1798334733
    },
    {
     "user": "0xbbf278a0351981b9ae3d7465bb1c76f3ba5e988f",
     "asset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
     "debt_usd": 2041.34,
-    "hf": 1.00057886,
-    "due_at": 1799900254
+    "hf": 1.00057868,
+    "due_at": 1799900381
    },
    {
     "user": "0x93f7d5c4dc3d5ece07bc17ac17d1eaaad38bbb80",
     "asset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
     "debt_usd": 203.28,
-    "hf": 1.00137752,
-    "due_at": 1802456235
+    "hf": 1.00137734,
+    "due_at": 1802456642
    },
    {
     "user": "0x1f14bc4b42b6e4347d10cefd9e162ad1d8ee497a",
     "asset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
     "debt_usd": 203.28,
-    "hf": 1.00137764,
-    "due_at": 1802456613
+    "hf": 1.00137746,
+    "due_at": 1802457020
    },
    {
     "user": "0xcce8bc31ced319a3f031dffe3dd1d3ee9faa8b70",
     "asset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
     "debt_usd": 203.28,
-    "hf": 1.00137774,
-    "due_at": 1802457043
+    "hf": 1.00137756,
+    "due_at": 1802457352
    },
    {
     "user": "0x88de81d7cb2410182aa5497d21ba7ff53c033c31",
     "asset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
     "debt_usd": 203.28,
-    "hf": 1.00137783,
-    "due_at": 1802457211
+    "hf": 1.00137765,
+    "due_at": 1802457618
    },
    {
     "user": "0x4f47e0f1318f6aa11c56a87f5a205d2f61c72a76",
     "asset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
     "debt_usd": 203.28,
-    "hf": 1.00137802,
-    "due_at": 1802457842
+    "hf": 1.00137785,
+    "due_at": 1802458249
    },
    {
     "user": "0x151e993037339717e3c91633d61e56c8303adab8",
     "asset": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
     "debt_usd": 103.12,
-    "hf": 1.00213436,
-    "due_at": 1804874711
+    "hf": 1.0021342,
+    "due_at": 1804874802
    }
   ],
   "scan_missed": 0,
   "interest_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}"
  },
  "base": {
-  "blocks": 255607,
+  "blocks": 255629,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -509,15 +509,15 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 680,
+  "errors": 689,
   "sim_best_net_usd": null,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 200,
-  "last_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
-  "borrowers": 60859,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connec",
+  "borrowers": 64541,
   "graph": "running",
-  "backfill_back": 67445539,
-  "last_error_at": 1798045259,
+  "backfill_back": 67369539,
+  "last_error_at": 1798045523,
   "zombies_skipped": 7,
   "lost_liq": {
    "watched": 0,
@@ -527,17 +527,17 @@
   "scan_sec": {
    "p50": 735.8,
    "p90": 735.8,
-   "n": 1
+   "n": 2
   },
   "loop_ms": {
-   "p50": 163.8,
-   "p90": 635.5,
-   "n": 51
+   "p50": 162.9,
+   "p90": 627.7,
+   "n": 75
   },
   "head_gap": {
    "p50": 76,
    "p90": 79,
-   "n": 50
+   "n": 72
   },
   "watch_mc_ms": {
    "p50": 595.4,
@@ -545,30 +545,30 @@
    "n": 300
   },
   "tag": "pending",
-  "pending_checks": 60044,
+  "pending_checks": 60067,
   "twin": true,
-  "backfill_seen": 67403539,
-  "debt_seen_usd": 270326664,
-  "watch_over": 51,
+  "backfill_seen": 67369539,
+  "debt_seen_usd": 271834794,
+  "watch_over": 54,
   "watch_small": 100,
-  "warm": 312,
-  "interest_same": 69,
+  "warm": 309,
+  "interest_same": 67,
   "interest_due": [
    {
     "user": "0x218370c9ba53ed4fe9dfcf86d6d99b5ca6ee7393",
     "asset": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
     "debt_usd": 105.09,
-    "hf": 1.00016679,
-    "due_at": 1798528402
+    "hf": 1.0001667,
+    "due_at": 1798528948
    }
   ],
   "scan_missed": 0
  },
- "updated": 1798045386,
+ "updated": 1798045747,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
-  "blocks": 226084,
+  "blocks": 226106,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -577,7 +577,7 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 439,
+  "errors": 440,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/scroll (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', po",
@@ -585,7 +585,7 @@
   "borrowers": 136,
   "backfill_back": 29805716,
   "watching": 2,
-  "last_error_at": 1798017638,
+  "last_error_at": 1798045521,
   "zombies_skipped": 0,
   "lost_liq": {
    "watched": 0,
@@ -598,14 +598,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 168.9,
-   "p90": 347.3,
-   "n": 52
+   "p50": 163.4,
+   "p90": 468.3,
+   "n": 75
   },
   "head_gap": {
    "p50": 8,
    "p90": 8,
-   "n": 51
+   "n": 73
   },
   "watch_mc_ms": {
    "p50": 157.2,
@@ -625,7 +625,7 @@
   "scan_missed": 0
  },
  "optimism": {
-  "blocks": 225741,
+  "blocks": 225765,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -655,14 +655,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 163.3,
-   "p90": 278.8,
-   "n": 52
+   "p50": 168.0,
+   "p90": 306.5,
+   "n": 76
   },
   "head_gap": {
    "p50": 8,
    "p90": 8,
-   "n": 51
+   "n": 75
   },
   "watch_mc_ms": {
    "p50": 182.0,
@@ -681,7 +681,7 @@
   "scan_missed": 0
  },
  "ethereum": {
-  "blocks": 46869,
+  "blocks": 46892,
   "candidates": 1,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -745,14 +745,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 91.5,
-   "p90": 330.9,
-   "n": 52
+   "p50": 94.0,
+   "p90": 301.7,
+   "n": 76
   },
   "head_gap": {
    "p50": 1,
    "p90": 2,
-   "n": 50
+   "n": 73
   },
   "watch_mc_ms": {
    "p50": 159.3,
@@ -806,7 +806,7 @@
   "interest_error": "{\"code\": -32602, \"message\": \"Invalid parameters\"}"
  },
  "ethereum@spark_ethereum": {
-  "blocks": 52311,
+  "blocks": 52334,
   "candidates": 420,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -838,14 +838,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 101.1,
-   "p90": 317.0,
-   "n": 52
+   "p50": 99.4,
+   "p90": 314.7,
+   "n": 76
   },
   "head_gap": {
    "p50": 1,
    "p90": 2,
-   "n": 50
+   "n": 73
   },
   "watch_mc_ms": {
    "p50": 123.0,
@@ -869,7 +869,7 @@
   "scan_missed": 0
  },
  "bsc": {
-  "blocks": 341199,
+  "blocks": 341223,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -899,14 +899,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 58.4,
-   "p90": 209.0,
-   "n": 52
+   "p50": 47.1,
+   "p90": 241.0,
+   "n": 76
   },
   "head_gap": {
    "p50": 33,
    "p90": 35,
-   "n": 51
+   "n": 75
   },
   "watch_mc_ms": {
    "p50": 63.2,
@@ -925,7 +925,7 @@
   "scan_missed": 0
  },
  "avalanche": {
-  "blocks": 249239,
+  "blocks": 249262,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -955,14 +955,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 436.9,
+   "p50": 430.2,
    "p90": 3573.4,
-   "n": 48
+   "n": 71
   },
   "head_gap": {
    "p50": 15,
    "p90": 19,
-   "n": 45
+   "n": 68
   },
   "watch_mc_ms": {
    "p50": 256.2,
@@ -982,7 +982,7 @@
   "interest_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
  },
  "ethereum@ethereum_lido": {
-  "blocks": 53063,
+  "blocks": 53086,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1013,13 +1013,13 @@
   },
   "loop_ms": {
    "p50": 97.0,
-   "p90": 291.4,
-   "n": 52
+   "p90": 284.5,
+   "n": 76
   },
   "head_gap": {
    "p50": 1,
    "p90": 2,
-   "n": 50
+   "n": 73
   },
   "watch_mc_ms": {
    "p50": 97.0,
@@ -1038,7 +1038,7 @@
   "scan_missed": 0
  },
  "ink": {
-  "blocks": 269713,
+  "blocks": 269737,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1068,14 +1068,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 136.8,
-   "p90": 341.6,
-   "n": 52
+   "p50": 142.7,
+   "p90": 380.4,
+   "n": 76
   },
   "head_gap": {
    "p50": 15,
    "p90": 16,
-   "n": 51
+   "n": 75
   },
   "watch_mc_ms": {
    "p50": 166.7,
@@ -1099,7 +1099,7 @@
   "scan_missed": 0
  },
  "base@aave_auto_base_0x8f44fd": {
-  "blocks": 392277,
+  "blocks": 392298,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1108,15 +1108,15 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 663,
+  "errors": 664,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 1346,
-  "last_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connec",
   "backfill_back": 47211668,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 2,
-  "last_error_at": 1798044666,
+  "last_error_at": 1798045525,
   "zombies_skipped": 201,
   "lost_liq": {
    "watched": 0,
@@ -1129,17 +1129,17 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 183.0,
-   "p90": 1013.5,
-   "n": 51
+   "p50": 176.5,
+   "p90": 881.4,
+   "n": 75
   },
   "head_gap": {
    "p50": 76,
-   "p90": 80,
-   "n": 50
+   "p90": 81,
+   "n": 71
   },
   "tag": "pending",
-  "pending_checks": 289647,
+  "pending_checks": 289670,
   "twin": true,
   "debt_seen_usd": 11730,
   "backfill_seen": 46241668,
@@ -1151,7 +1151,7 @@
   "scan_missed": 0
  },
  "optimism@aave_auto_optimism_0x801e0d": {
-  "blocks": 182194,
+  "blocks": 182218,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1181,14 +1181,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 155.3,
-   "p90": 254.5,
-   "n": 52
+   "p50": 164.7,
+   "p90": 311.0,
+   "n": 76
   },
   "head_gap": {
    "p50": 8,
    "p90": 8,
-   "n": 51
+   "n": 75
   },
   "tag": "latest",
   "twin": true,
@@ -1199,7 +1199,7 @@
   "scan_missed": 0
  },
  "bsc@aave_auto_bsc_0xcb0620": {
-  "blocks": 179068,
+  "blocks": 179092,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1229,14 +1229,14 @@
    "n": 2
   },
   "loop_ms": {
-   "p50": 46.3,
-   "p90": 208.4,
-   "n": 52
+   "p50": 45.5,
+   "p90": 216.5,
+   "n": 76
   },
   "head_gap": {
    "p50": 33,
    "p90": 35,
-   "n": 51
+   "n": 75
   },
   "watch_mc_ms": {
    "p50": 57.0,
@@ -1255,7 +1255,7 @@
   "scan_missed": 0
  },
  "optimism@aave_auto_optimism_0x345d28": {
-  "blocks": 4730,
+  "blocks": 4754,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1269,14 +1269,14 @@
   "tag": "latest",
   "twin": true,
   "loop_ms": {
-   "p50": 173.7,
-   "p90": 295.6,
-   "n": 52
+   "p50": 170.6,
+   "p90": 302.6,
+   "n": 76
   },
   "head_gap": {
    "p50": 8,
    "p90": 8,
-   "n": 51
+   "n": 75
   },
   "graph": "no_key:ok",
   "backfill_seen": 156712193,

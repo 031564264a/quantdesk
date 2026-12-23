@@ -18,3 +18,5 @@
 ## 判定役に頼むこと
 契約は、送る係の静的検査で 1 つだけ止まる：`onMoolahFlashLoan を owner 以外が呼べる`。中で `msg.sender != morpho` を確かめているが、この名前が live/ai_live.py の CALLBACKS に無い。守りの表なので、作った側では足していない。
 貸し手 0x8f73b65b が本当にこの名前で呼び返すかを確かめ、足してよければ、contracts/Contract.sol と contracts/live.yaml.draft を live/（Contract.sol・live.yaml）へ移す。
+
+**続き（12-24 02:05）**：上の「確かめていないこと」の ①〜④ は 2026-12-24-0205-fluid-bsc-replay.md で確かめた（再現は 3 件とも黒字、開いていたのは 1〜2 ブロック、静かな約 16.7 日は 0 件、呼び返しは onMoolahFlashLoan）。清算の件数「17 件」は一部だけの数だった。
