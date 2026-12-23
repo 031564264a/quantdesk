@@ -567,7 +567,7 @@ def v3_path(tokens, fees):
 USDC = {"polygon": "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359", "arbitrum": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
         "base": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
         # 12-23：下の 3 つが無く、WAVAX → USDt 1 万ドル分が 263 ドルにしか売れない道だけを試していた（USDC を挟むと 9,969 ドル。
-        # notes/fb/ の flashl2-usdc-route）。bsc は USDC を挟んでも良くならなかったので足さない。scroll・ink は測っていない
+        # notes/fb/ の flashl2-usdc-route）。bsc・ink・scroll は USDC を挟んでも良くならなかったので足さない
         "avalanche": "0xB97EF9Ef8734C71904D8002F8b6Bc66Dd9c48a6E", "ethereum": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
         "optimism": "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85"}
 # 12-18 16:55 オーナー指示「dry run でガス代を引いてプラスになればいい。でも sUSDX のように閉じ込められてしまうことは絶対ないようにして」
