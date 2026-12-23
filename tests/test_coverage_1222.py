@@ -87,6 +87,16 @@ def test_native_payment_is_not_a_candidate():
     assert next(iter(cache.values()))["kind"] == "unread"
 
 
+def test_groups_use_the_lower_bound_when_weth_was_unwrapped(tmp_path):
+    """12-23：ほどいた WETH を引いた下限（net_low_usd）がある当たりは、その値で数える。下限が 1 セント以下の組は並べない。"""
+    rows = [{"chain": "ethereum", "to": CT, "sel": "0x00000000", "from": ME, "tx": f"0x{i}", "net_usd": 50.0, "net_low_usd": 0.002} for i in range(6)]
+    rows += [{"chain": "base", "to": CT, "sel": "0xaa", "from": ME, "tx": f"0xb{i}", "net_usd": 2.0} for i in range(6)]
+    f = tmp_path / "2026-12-23.jsonl"
+    f.write_text("\n".join(json.dumps(r) for r in rows), encoding="utf-8")
+    g = c.group_hits([f])
+    assert list(g) == ["base|" + CT + "|0xaa"] and g["base|" + CT + "|0xaa"]["med_usd"] == 2.0
+
+
 def test_block_proposer_is_not_a_candidate():
     """12-23：送り主がそのブロックの作り手（miner）なら候補にしない。作り手でなければ形はそのまま。ブロックが読めなければ印を付けない。"""
     g = {"pls|" + CT + "|0xaa": {"n": 9, "senders": 1, "med_usd": 1.0, "tx": "0x1"}}

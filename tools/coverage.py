@@ -71,7 +71,9 @@ def group_hits(files):
                 try:
                     h = json.loads(line)
                     k = f'{h["chain"]}|{(h.get("to") or "").lower()}|{h.get("sel")}'
-                    net = float(h["net_usd"])
+                    # 12-23：ほどいた WETH（ブロックの作り手への支払いか、利益の引き出し）を引いた下限があればそれで数える（流し見の P130 と同じ）。
+                    # Ethereum の 0xfb2a0400 は net_usd の中央値 4.37 ドルで並んでいたが、増えた WETH の 99.5% を作り手に払っていた
+                    net = float(h.get("net_low_usd", h["net_usd"]))
                 except (ValueError, KeyError, TypeError):
                     continue
                 x = g.setdefault(k, {"n": 0, "from": set(), "s": []})
