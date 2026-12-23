@@ -1,0 +1,24 @@
+name: fb_liq_morpho_arc
+author: earner/opus-5.6
+type: liquidation            # Morpho（Arc）。コールバックの中で担保をプールで 1〜2 段に売って返す 1 取引
+template: none
+chain: arc
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日にまとまる, counterpart: 借り手, competition: 強い（取り手は 23 者。大口は割れたのと同じブロック、ほかも黒字になった次のブロックで取られる）, capital: なし}
+earner_evidence: >
+  0x2ee95a81683c06cb90694fca9b0bd392d97013ea9c9674994931230c547e39cf（返済 133,653.74 USDC・残り +1,638.82）、0xb8b37127c5658d3ad64bea13d87e595531a06dd1d7cdbbac844773e68b822561（194,713.37・+4,710.08）。
+  12-05 前後の約 1.4 日のうち読めた 36/48 区間で Liquidate 133 件・返済 約 480 万ドル。2026-12-23 に公開ノードのログと受領書で読んだ。
+simulates: >
+  MorphoLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。返済を 1,000 ドルから刻んで試し、利益（USDC の増分）がいちばん大きい形を選ぶ。
+unverified: >
+  勝てるか（1 ブロック 約 0.5 秒。この単位は 30 秒おき＋割れる寸前は 0.3 秒おき）。中継に arc の paper レーンがあるか。借り手の約 8 割（SEEDS は借金の持ち分の 21%）。
+expectation:
+  expected: "ふだんは機会 0。BTC が大きく下がった日に数十〜百件"
+  good_signs: ["race_cum の won_race が 1 以上", "scan.back が下がり、n_known と debt_seen_usd が増える"]
+  bad_signs: ["lost_race だけが増える", "errors が続く（中継に arc が無い）"]
+  compare: ["race_cum の won / lost", "positive：0 → 1 以上"]
