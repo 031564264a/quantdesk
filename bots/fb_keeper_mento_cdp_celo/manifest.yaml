@@ -1,0 +1,29 @@
+name: fb_keeper_mento_cdp_celo
+author: earner/opus-5.6
+type: keeper                 # Mento v3 の為替プールの補充（誰でも呼べる rebalance）と、補充された外貨の割安な買い取り
+template: none
+chain: celo
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: none              # 本番用の契約はまだ無い（預け入れなしの形で黒字の回を見てから作る。下限を越える形はオーナーの判断待ち）
+labels: {type: 報酬（補充と裁定）, continuity: 外貨が市場で高い間だけ, counterpart: protocol, competition: 12-23 は 1 者だけ。300 秒の休みの約 5 秒後に取っている, capital: なし}
+earner_evidence: >
+  0x34e767c162faa26f92dc75e1a6efb54dacfb9fc5（送り主 0x734c6d8ad360dee39a72f63641da9574e1421396）の
+  0x092acafd58ec63f7c0406d7862b4330430558ff4ea50f5f60c591924237c03a5（celo 86,107,599、+38.28 ドル、ガス 0.19 CELO）、
+  0xb7dde69154c69464c609ae29372cad81ac72e0c7732e4ea06ed4b54785ef70d4（+29.23）、0x5ede880ad07066e861b8510d85bb99afee6cb05403a4ec1a4eff3a459ee10a8d（+22.01）。
+  notes/earners/2026-12-23-celo-mento-cdp-rebalance.md
+not_duplicate: >
+  Mento v3 の為替プールを見る単位は無い。
+simulates: >
+  1 つの eth_call の中で rebalance(pool) → 残高の読み取りを続けて動かし、補充された量を出す。買いはオラクルの値段（getAmountOut）、USDm の用意と外貨の売りは Uniswap v3 QuoterV2。
+  全体を 1 取引で流す試算ではない（契約が無いので）。
+unverified: >
+  預け入れなしの形で黒字の回があるか（12-23 の相手の 3 回の時点では、動かせる分が 0.85・0・0 GBPm で 0 回）。JPYm・EURm の安定プールの下限。
+expectation:
+  expected: "ふだんは機会 0。GBPm の安定プールの預かりが 5,000 を超えて増えるか、FPMM に GBPm が戻ると開く"
+  good_signs: ["earner_seen が 3 以上（ログの読み方が正しい）", "table に 3 つが毎回出る", "bypass が false の回が last_takes に出る"]
+  bad_signs: ["errors が増える（中継で読めない）", "last_takes が bypass: true だけ"]
+  compare: ["相手の 3 回の合計 89.5 ドル（下限を越える形） → この単位の open の net_usd（越えない形）"]
