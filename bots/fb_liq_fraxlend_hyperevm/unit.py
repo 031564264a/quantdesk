@@ -55,7 +55,8 @@ HOT_SEC = 75                                                 # 割れる見込�
 WATCH_SEC = 22
 RESEND_BLOCKS = 30                                           # 約 30 秒（1 ブロック 約 1 秒）
 LOG_CHUNK, MIN_CHUNK = 5000, 500
-BACK_SEC, BACK_CALLS, COVER_OK = 8, 10, 0.995                # さかのぼりは 1 回にこれだけ。借金の持ち分の 99.5% の持ち主が分かったら止める
+BACK_SEC, BACK_CALLS, COVER_OK = 8, 20, 0.995                # さかのぼりは 1 回にこれだけ。借金の持ち分の 99.5% の持ち主が分かったら止める
+SEEK_LOGS = 1000                                             # 変わり目をこの幅まで絞ったら記録を読む
 SLICES, MAX_SELL = 60, 4_000 * 10 ** 6                       # 分け方を決める刻み。売り場の残りは合わせて約 2,700 ドルなので、4,000 WHLP より先は見ない
 SESSION = requests.Session()
 
@@ -160,6 +161,8 @@ def multi(calls, block="latest"):
     """[(番地, bytes)] → [(成否, 戻り値)]。"""
     data = S_AGG + encode(["(address,bool,bytes)[]"], [[(a, True, bytes(d)) for a, d in calls]])
     raw = rpc("eth_call", [{"to": MULTICALL3, "data": "0x" + data.hex(), "gas": hex(SIM_GAS)}, tag(block)], 30)
+    if raw == "0x":                                     # まとめ読みの契約ができる前のブロック
+        return [(False, b"")] * len(calls)
     return [(ok, bytes(b)) for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
 
 
@@ -425,17 +428,43 @@ def read_logs(state, res, frm, to):
     return liqs
 
 
+def book(block):
+    """そのブロックの（借金の持ち分の合計, 担保の合計）。だれかが借りる・返す・担保を動かすと変わる。契約ができる前は (0, 0)。"""
+    r = multi([(PAIR, sel("totalBorrow()")), (PAIR, sel("totalCollateral()"))], block)
+    return [num(r[0][1], 1), num(r[1][1])] if len(r[0][1]) >= 64 and len(r[1][1]) >= 32 else [0, 0]
+
+
 def look_back(state, res, tip):
-    """新しい方からさかのぼって借り手を集める。持ち分の合計が、契約の合計の 99.5% に届いたら止める。"""
+    """新しい方からさかのぼって借り手を集める。持ち分の合計が、契約の合計の 99.5% に届いたら止める。
+    記録を端から全部読むと約 4,400 万ブロックあって終わらない（12-23 のサーバーで 14 回に 3.2 万ブロック）。
+    合計が変わった所だけを二分して探し、その狭い範囲の記録だけを読む。state["seek"] = {hi, sig, lo, step}：hi より上は調べ終わり。lo があれば (lo, hi] の中で変わっている。"""
     t0 = time.time()
-    state.setdefault("back", tip)
+    sk = state.setdefault("seek", {"hi": tip, "sig": None, "lo": None, "step": 50_000})
     for _ in range(BACK_CALLS):
-        if state["back"] <= 0 or state.get("cover", 0) >= COVER_OK or time.time() - t0 > BACK_SEC:
+        if state.get("cover", 0) >= COVER_OK or time.time() - t0 > BACK_SEC or sk["hi"] <= 0 or sk["sig"] == [0, 0]:
             return
-        frm = max(0, state["back"] - state.get("chunk", LOG_CHUNK) + 1)
-        if read_logs(state, res, frm, state["back"]) is None:
+        try:
+            if sk["sig"] is None:
+                sk["sig"] = book(sk["hi"])
+            elif sk["lo"] is None:                          # 変わっていない間は、幅を倍にして下る
+                b = max(0, sk["hi"] - sk["step"])
+                s = book(b)
+                if s == sk["sig"]:
+                    sk.update({"hi": b, "step": min(sk["step"] * 2, 4_000_000)})
+                else:
+                    sk["lo"] = b
+            elif sk["hi"] - sk["lo"] > SEEK_LOGS:           # 新しい方の変わり目へ寄せる
+                b = (sk["hi"] + sk["lo"]) // 2
+                s = book(b)
+                sk["hi" if s == sk["sig"] else "lo"] = b
+            else:
+                if read_logs(state, res, sk["lo"] + 1, sk["hi"]) is None:
+                    return
+                state["found"] = state.get("found", 0) + 1
+                sk.update({"hi": sk["lo"], "sig": None, "lo": None, "step": 4 * SEEK_LOGS})
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "seek:" + str(e)[:120])
             return
-        state["back"] = frm - 1
 
 
 def study(state, res, head):
@@ -555,7 +584,7 @@ def _step(state, res):
         study(state, res, head)
         if eta > HOT_SEC:
             look_back(state, res, state["first_block"])
-    res.update({"known": len(state["who"]), "back": state.get("back"), "race_cum": state.get("race_cum"), "replay_cum": state.get("replay_cum"),
+    res.update({"known": len(state["who"]), "seek": state.get("seek"), "found": state.get("found", 0), "race_cum": state.get("race_cum"), "replay_cum": state.get("replay_cum"),
                 "last_takes": (state.get("takes") or [])[-5:], "last_episodes": state.get("episodes", [])[-3:], "sec": round(time.time() - t0, 2)})
 
 

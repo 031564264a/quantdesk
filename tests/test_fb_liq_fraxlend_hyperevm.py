@@ -113,24 +113,35 @@ def test_errors_are_counted_not_raised(monkeypatch):
     assert r["errors"] == 1 and r["fail_kind"] == {"rpc_denied": 1} and "intents" not in r
 
 
-def test_look_back_stops_at_cover_and_halves_on_refusal(monkeypatch):
-    seen = []
+def test_look_back_finds_every_change_without_reading_all_logs(monkeypatch):
+    """借り手を、合計の変わり目を二分して探す。新しい方から順に全部見つけ、契約ができる前まで来たら止まる。"""
+    who = ["0x" + f"{k:02x}" * 20 for k in (1, 2, 3)]
+    events = {4_000_100: who[0], 4_000_900: who[1], 30_123_456: who[2]}              # ブロック → 借りた人
+    logs = []
+
+    def book(b):
+        n = sum(1 for e in events if e <= b)
+        return [n * 100, n * 7]
 
     def rpc(m, p, timeout=20):
+        assert m == "eth_getLogs"
         lo, hi = int(p[0]["fromBlock"], 16), int(p[0]["toBlock"], 16)
-        seen.append((lo, hi))
-        if hi - lo >= 2500:
+        logs.append((lo, hi))
+        if len(logs) == 1:
             raise RuntimeError("block range too large")
-        return [{"topics": [u.T_BORROW, "0x" + "0" * 24 + WHO[2:]], "data": "0x", "blockNumber": hex(lo)}]
+        return [{"topics": [u.T_BORROW, "0x" + "0" * 24 + w[2:]], "data": "0x", "blockNumber": hex(b)} for b, w in events.items() if lo <= b <= hi]
+    monkeypatch.setattr(u, "book", book)
     monkeypatch.setattr(u, "rpc", rpc)
-    st, res = {"who": []}, {"fail_kind": {}, "errors": 0}
-    u.look_back(st, res, 100_000)
-    assert st["chunk"] == 2500 and st["back"] == 100_000 and st["who"] == []      # 断られた範囲は飛ばさない
-    u.look_back(st, res, 100_000)
-    assert st["who"] == [WHO] and st["back"] == 100_000 - 2500 * u.BACK_CALLS and seen[1][1] == 100_000
-    n, st["cover"] = len(seen), 0.999
-    u.look_back(st, res, 100_000)
-    assert len(seen) == n
+    st, n = {"who": []}, 0
+    while st.get("seek", {}).get("sig") != [0, 0] and n < 50:
+        u.look_back(st, {"fail_kind": {}, "errors": 0}, 54_650_000)
+        json.dumps(st)                                                 # 状態は保存できる形
+        n += 1
+    assert st["who"][0] == who[2] and set(st["who"]) == set(who) and n < 10
+    assert logs[0] == logs[1] and all(hi - lo < u.SEEK_LOGS for lo, hi in logs) and len(logs) <= 5      # 断られた範囲は飛ばさず読み直す
+    st = {"who": [], "cover": 0.999}
+    u.look_back(st, {"fail_kind": {}, "errors": 0}, 54_650_000)
+    assert st["seek"]["sig"] is None                                   # ほぼ全員が分かっていれば探さない
 
 
 # ---------- anvil ----------
@@ -253,7 +264,9 @@ def test_unit_finds_and_real_tx_pays_owner(market, debt):
     opened(m, WHO, debt)
     opened(m, "0x" + "22" * 20, 50 * M6, 0.5)                             # 健全な借り手
     st = {}
-    assert u.step(st)["fail_kind"] == {"no_opportunity": 1} and set(st["who"]) == {WHO, "0x" + "22" * 20} and "cover" in st   # 最初の回は一覧を集めるだけ
+    first = u.step(st)
+    assert first["fail_kind"] == {"no_opportunity": 1}, first
+    assert set(st["who"]) == {WHO, "0x" + "22" * 20} and "cover" in st   # 最初の回は一覧を集めるだけ
     r = u.step(st)
     assert r["errors"] == 0 and r["positive"] == r["sim_positive_step"] == 1 and r["debtors"] == 2 and r["cover"] > 0.999, r
     before = e.bal(m["toks"][0], e.admin)

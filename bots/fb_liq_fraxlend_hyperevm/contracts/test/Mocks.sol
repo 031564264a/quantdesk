@@ -49,6 +49,7 @@ contract Pair {
     uint256 public tb;
     uint256 public ts;
     uint256 public last;
+    uint256 public totalCollateral;
     mapping(address => uint256) public userBorrowShares;
     mapping(address => uint256) public userCollateralBalance;
 
@@ -67,6 +68,7 @@ contract Pair {
         (tb, ts) = (tb + debt, ts + s);
         userBorrowShares[who] += s;
         userCollateralBalance[who] += coll;
+        totalCollateral += coll;
         emit AddCollateral(msg.sender, who, coll);
         emit BorrowAsset(who, who, debt, s);
     }
@@ -76,6 +78,8 @@ contract Pair {
     function _now() private view returns (uint256) { return tb + tb * rate * (block.timestamp - last) / 1e18; }
 
     function _accrue() private { (tb, last) = (_now(), block.timestamp); }
+
+    function totalBorrow() external view returns (uint256, uint256) { return (tb, ts); }
 
     function updateExchangeRate() external view returns (bool, uint256, uint256) { return (true, ex, ex); }
 
@@ -92,6 +96,7 @@ contract Pair {
         got = base * 110000 / 1e5;
         got = got < coll ? base * 109000 / 1e5 : coll;
         userCollateralBalance[who] = coll - got;
+        totalCollateral -= got;
         uint256 fee = got * protocolLiquidationFee / 1e5;
         got -= fee;
         userBorrowShares[who] -= shares;
