@@ -1,7 +1,7 @@
 # まだ使っていなかった清算・競売の印 37 個で 12-05 を見直す：Linea の Davos（DUSD）が出た。いまは空（2026-12-23 20:55 JST、scout-pc）
 
 仮説：Maker 型の競売（Kick・Take）など、依頼で一度も使っていない印で値下がりの日を読むと、ノートに無い市場が出る。
-測定：37 個の印を 12-05 の約 10 時間で公開ノードに聞いた（tools/rpc_quick.py、番地は絞らない）。最後まで読めたのは 33 チェーン（berachain・celo・ethereum（2,911 ブロック）・frax・gnosis・hyperevm・ink・linea・manta・mantle・metis・optimism・sonic・abstract・anubi・aurora・bob・boba・core・doma・hdx・hemi・imx・kub・mode・plasma・scroll・shape・tempo-presto・zkcro ほか）。avalanche・eni・monad・plume は一部だけ。
+測定：37 個の印を 12-05 の約 10 時間で公開ノードに聞いた（tools/rpc_quick.py、番地は絞らない）。最後まで読めたのは 30 チェーン（berachain・celo・ethereum（2,911 ブロック）・frax・gnosis・hyperevm・ink・linea・manta・mantle・metis・optimism・sonic・abstract・anubi・aurora・bob・boba・core・doma・hdx・hemi・imx・kub・mode・plasma・scroll・shape・tempo-presto・zkcro）。avalanche・eni・monad・plume は一部だけ。
 arbitrum・base・bsc は公開ノードで聞かず、polygon・unichain・ronin・soneium・okb・pharos・cro・sei・arc・etlk・rsk・somnia は断られた＝**未確認**。前の 11 チェーンと avalanche・monad は依頼 scout-20261223-2055-newsig-* の答え待ち。
 
 | 出たもの | 測った数字 | 判定 |
@@ -17,6 +17,10 @@ arbitrum・base・bsc は公開ノードで聞かず、polygon・unichain・roni
 
 結論：**作る候補は 0**。DUSD の回は「借金のステーブルが 1 ドルでない」軸の 2 例目（1 例目は optimism の MAI）で、数時間あいていても 1 件 約 36 ドルで終わり、いまは中身が無い。
 前の値・後の値：依頼で使った清算の印に Maker 型の Kick・Take は 0 個 → この回で 37 個足した。
+
+## 残っていた長さを「黒字かどうか」で見直す（21:00）
+- Davos（Linea）：4 回の買いは、どれも受領書で黒字（払った DUSD は約 3.4 セント／枚、受け取りは 1 回 4.76〜14.40 USDC、ガスは 1 回 0.00005〜0.00008 ETH）。2〜4 回目は始まりから 1,600・3,222・5,379 ブロック後で、その時点でも黒字の残りがあった。間のブロックを 1 つずつ売値と並べてはいない（未測定）。
+- Stader の SD の貸し出し（ethereum 0xed6ee5049f643289ad52411e9adec698d04a9602、名前も番地もノートに無かった）：貸し出し中 約 640 万 SD、清算の線 70・上乗せ 10（設定の値）。直近 3 万ブロックのうち読めた 1.6 万ブロックにイベント 0 件＝保留（動きなし。残りは未確認）。
 
 ## 使った印（次の回は使わなくてよい）
 - `0x05e309fd6ce72f2ab888a20056bb4210df08daed86f21f95053deb19964d86b1` Take(uint256,uint256,uint256,uint256,uint256,uint256,address)
