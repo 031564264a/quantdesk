@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "scout-fable-pc",
  "asked": "12-05 00:00〜10:00 JST。notes・requests で一度も使っていないイベントの印（清算・償還 21 個／呼んだ人への報酬 12 個）を番地を絞らず探す。公開ノードがログを断ったチェーン",
- "answered_at": "2026-12-23 23:18:21 JST",
+ "answered_at": "2026-12-24 01:08:17 JST",
  "lane": "research",
  "calls": [
   {
@@ -31,8 +31,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
    },
    "result_so_far": [],
    "chunks": 2,
@@ -98,12 +98,9 @@
      "toBlock": "0x6179fbe"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
-   "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x6179bd7",
-   "max_calls": 30
+   "result": [],
+   "chunks": 4,
+   "chunk_blocks": 4000
   },
   {
    "method": "eth_getLogs",
@@ -129,11 +126,14 @@
      "toBlock": "0x617b346"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x6179fbf",
+   "chunks": 5,
+   "chunk_blocks": 800,
+   "failed_from_block": "0x617a5ff",
    "max_calls": 30
   },
   {
@@ -160,15 +160,8 @@
      "toBlock": "0x617c6ce"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x617b347",
-   "max_calls": 30
+   "result": [],
+   "ms": 9270.9
   },
   {
    "method": "eth_getLogs",
@@ -228,12 +221,9 @@
      "toBlock": "0x617edde"
     }
    ],
-   "error": "RemoteDisconnected: Remote end closed connection without response",
-   "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x617e9f7",
-   "max_calls": 30
+   "result": [],
+   "chunks": 4,
+   "chunk_blocks": 4000
   },
   {
    "method": "eth_getLogs",
@@ -259,12 +249,8 @@
      "toBlock": "0x6180166"
     }
    ],
-   "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x617eddf",
-   "max_calls": 30
+   "result": [],
+   "ms": 7299.6
   },
   {
    "method": "eth_getLogs",
@@ -293,8 +279,5 @@
    "result": [],
    "ms": 2579.4
   }
- ],
- "busy": 2,
- "relay_down": 4,
- "incomplete": 4
+ ]
 }
