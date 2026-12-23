@@ -5,6 +5,7 @@ pragma solidity 0.8.24;
 /// 中身は bots/fb_liq_aave3_avax/live/Contract.sol（判定役が確かめた AaveForkLiquidator）から、次だけを変えたもの：
 ///   1. 清算の入口が Spoke の liquidationCall(担保の番号, 借入の番号, 借り手, 返す額, false)。番号は ids（上位 128 ビット＝担保、下位＝借入）で受け取る
 ///   2. 貸し手は Aave v3 の Pool の flashLoanSimple だけ（Morpho・Balancer・清算するプール自身から借りる口は消した）
+///   3. Algebra 型のプールの呼び戻し（algebraSwapCallback）にも、同じ確かめをして答える
 /// まねた相手：0xa8fcef0f8959befccd10060df57e51fad3fb44cc（取引 0xff7d976ee6c30398f50a94d85b66e87eb58b6dbeb44de9d30f5ded0feb367db6、+237.32 USDC）・
 ///   0x6ebfb34731d9714afe453ff447bc9441b25e88c8（取引 0x62b03f701f2425d7f4dcd3fc824431f338f0f02d2ebc223c8afbb13304c850ac、+25.69 USDC）。
 /// 流れ：借入の資産を借りる → 清算して担保を受け取る → ルート（最大 3 段、プール直）で借入の資産に替える → 借りた分と手数料を返す →
@@ -155,6 +156,16 @@ contract AaveV4Liquidator {
     /// 集中流動性プールのコールバック：いま呼んでいるプールにだけ、渡すと決めたトークンを、求められた量だけ払う。
     function uniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
         if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
+        _pay(amount0Delta, amount1Delta);
+    }
+
+    /// Algebra 型のプール（0x859592a4 の USDC/USDt。相手 0x22e8fc5c が使った）は、同じ swap で呼び戻しの名前だけ違う。
+    function algebraSwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
+        _pay(amount0Delta, amount1Delta);
+    }
+
+    function _pay(int256 amount0Delta, int256 amount1Delta) private {
         uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
         _transfer(curTokenIn, msg.sender, pay);
     }

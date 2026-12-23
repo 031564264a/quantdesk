@@ -122,6 +122,7 @@ contract MockLender {
 
 interface ICLCb {
     function uniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata data) external;
+    function algebraSwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata data) external;
 }
 
 /// 集中流動性プールのまね：coll 1e18 個 = rate 個の debt で替える（coll → debt だけ）。
@@ -129,9 +130,10 @@ contract MockCLPool {
     address public coll;
     address public debt;
     uint256 public rate;
+    bool public algebra; // 呼び戻しの名前が algebraSwapCallback のプール
 
-    constructor(address c, address d, uint256 r) {
-        (coll, debt, rate) = (c, d, r);
+    constructor(address c, address d, uint256 r, bool alg) {
+        (coll, debt, rate, algebra) = (c, d, r, alg);
     }
 
     function swap(address to, bool zeroForOne, int256 amt, uint160, bytes calldata data) external returns (int256 a0, int256 a1) {
@@ -140,7 +142,8 @@ contract MockCLPool {
         Token(debt).transfer(to, out);
         (a0, a1) = zeroForOne ? (amt, -int256(out)) : (-int256(out), amt);
         uint256 b = Token(coll).balanceOf(address(this));
-        ICLCb(msg.sender).uniswapV3SwapCallback(a0, a1, data);
+        if (algebra) ICLCb(msg.sender).algebraSwapCallback(a0, a1, data);
+        else ICLCb(msg.sender).uniswapV3SwapCallback(a0, a1, data);
         require(Token(coll).balanceOf(address(this)) >= b + uint256(amt), "IIA");
     }
 }

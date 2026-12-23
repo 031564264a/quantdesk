@@ -188,15 +188,15 @@ def env(monkeypatch):
         spoke, lender = d("MockSpoke"), d("MockLender")
         t(spoke, "add(address,uint256,uint256)", [coll, 18, 2000 * 10 ** 8])
         t(spoke, "add(address,uint256,uint256)", [debt, 6, 10 ** 8])
-        cl, bad = (d("MockCLPool", ["address", "address", "uint256"], [coll, debt, r * 10 ** 6]) for r in (2000, 1000))
-        for tok, to, amt in ((debt, lender, 10 ** 13), (debt, cl, 10 ** 13), (debt, bad, 10 ** 13), (coll, spoke, 10 ** 24)):
+        cl, bad, alg = (d("MockCLPool", ["address", "address", "uint256", "bool"], [coll, debt, r * 10 ** 6, a]) for r, a in ((2000, False), (1000, False), (2010, True)))
+        for tok, to, amt in ((debt, lender, 10 ** 13), (debt, cl, 10 ** 13), (debt, bad, 10 ** 13), (debt, alg, 10 ** 13), (coll, spoke, 10 ** 24)):
             t(tok, "mint(address,uint256)", [to, amt])
         for who, usd, sick in ((ALICE, 900, True), (CAROL, 900, False), (BIG, 100_000, True)):
             t(spoke, "set(address,uint256,uint256,uint256,uint256,bool)", [who, 0, usd * E18 // 1500, 1, usd * 10 ** 6, sick])
         mc = d("MockMulticall")
         for k, v in {"RELAY": url, "SPOKE": spoke, "LENDER": lender, "MULTICALL3": mc, "WNATIVE": coll}.items():
             monkeypatch.setattr(u, k, v)
-        yield {"url": url, "debt": debt, "coll": coll, "spoke": spoke, "lender": lender, "cl": cl, "bad": bad, "admin": admin, "other": other,
+        yield {"url": url, "debt": debt, "coll": coll, "spoke": spoke, "lender": lender, "cl": cl, "bad": bad, "alg": alg, "admin": admin, "other": other,
                "send": send, "t": t, "d": d}
     finally:
         p.terminate()
@@ -231,7 +231,8 @@ def test_contract_as_real_transactions(env):
     assert _bal(env["debt"], env["admin"]) == want and _bal(env["debt"], env["lender"]) == lender0 + 500_000
     assert _bal(env["debt"], c) == 0 and _bal(env["coll"], c) == 0                    # 契約に何も残らない
     # 外からの呼び戻しと、他人が始めたフラッシュローンは断る
-    assert env["t"](c, "uniswapV3SwapCallback(int256,int256,bytes)", [1, 0, b""])["status"] == "0x0"
+    for cb in ("uniswapV3SwapCallback", "algebraSwapCallback"):
+        assert env["t"](c, cb + "(int256,int256,bytes)", [1, 0, b""])["status"] == "0x0"
     assert env["t"](c, "executeOperation(address,uint256,uint256,address,bytes)", [env["debt"], 1, 0, c, b""])["status"] == "0x0"
     assert env["t"](env["lender"], "poke(address,address)", [c, env["debt"]])["status"] == "0x0"
     # 取り残しを戻せるのは owner だけ
@@ -290,4 +291,6 @@ def test_probe_reads_profit_without_changing_state(env):
     got = u.probe(ALICE, pair, [(good, 900 * 10 ** 6), (bad, 900 * 10 ** 6), (good, 900 * 10 ** 6)], reverts)
     assert [g["profit"] for g in got] == [90 * 10 ** 6 - 450_000] * 2          # 1 件目が取り消されているので、3 件目も同じ額
     assert reverts == [("sim_revert_swap", "SwapShort")]
+    # Algebra 型のプール（呼び戻しの名前が違う）でも売れる：0.495 個 × 2,010 ＝ 994.95
+    assert u.probe(ALICE, pair, [([[env["alg"], 0, env["debt"]]], 900 * 10 ** 6)], reverts)[0]["profit"] == 94_950_000 - 450_000
     assert u.probe(CAROL, pair, [(good, 900 * 10 ** 6)], reverts) == [] and reverts[-1] == ("sim_revert_protocol", "HealthFactorNotBelowThreshold")
