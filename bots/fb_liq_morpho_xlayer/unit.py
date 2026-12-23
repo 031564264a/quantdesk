@@ -478,7 +478,10 @@ def scan_back(state, res):
             state["back_pause_until"] = time.time() + BACK_PAUSE_SEC
             res["back_paused"] = msg[:80]
             return
-        fail(res, rpc_kind(e), "back:" + msg[:110])
+        kind = rpc_kind(e)
+        fail(res, kind, "back:" + msg[:110])
+        if kind == "rpc_range" and chunk > BACK_MIN:         # 数字の無い「広すぎる」：断られた幅の半分を上限として覚える（12-23：Arc は倍に広げては断られ、成功 2 回に 1 回が無駄だった）
+            state["back_cap"] = res["back_cap"] = max(BACK_MIN, chunk // 2)
         state["back_chunk"] = max(BACK_MIN, chunk // 4)
         return
     users = known(state)

@@ -449,3 +449,22 @@ def test_okb_price_reads_the_pool_and_falls_back(monkeypatch):
     monkeypatch.setattr(u, "rpc", lambda *a, **k: "0x")
     assert u.okb_usd(st, 1100.0) == pytest.approx(want, rel=1e-6)    # 10 分は覚えた値
     assert u.okb_usd(st, 5000.0) == u.GAS_USD_FALLBACK and u.okb_usd({}, 1.0) == u.GAS_USD_FALLBACK
+
+
+def test_scan_back_settles_below_an_unnamed_limit(monkeypatch):
+    """12-23：Arc の提供元は幅の数字を言わずに「requested range too large」と断る。断られた幅へ広げ直さず、すぐ落ち着くこと。"""
+    limit, asked = max(u.BACK_MIN, u.BACK_CHUNK // 11), []
+
+    def rpc(method, p, timeout=20):
+        n = int(p[0]["toBlock"], 16) - int(p[0]["fromBlock"], 16) + 1
+        asked.append(n)
+        if n > limit:
+            raise u.RpcError({"code": -32012, "message": "requested range too large"})
+        return []
+    monkeypatch.setattr(u, "rpc", rpc)
+    st, res = {}, {"fail_kind": {}, "errors": 0}
+    for _ in range(60):
+        u.scan_back(st, res)
+    refused = sum(n > limit for n in asked)
+    assert res["errors"] == refused <= 5 and all(n <= limit for n in asked[-40:]) and st["back_cap"] <= limit
+    assert st["back"] <= u.SEEDED_TO - 1 - 50 * (limit // 4)                    # 遅くても上限の 4 分の 1 の速さで進む
