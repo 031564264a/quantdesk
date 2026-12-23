@@ -133,6 +133,18 @@ def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):
     assert r["errors"] >= 1 and r["positive"] == 0
 
 
+def test_scan_stops_at_the_first_block(monkeypatch):
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda a, b: asked.append((a, b)) or [])
+    head, st, res = u.FIRST_BLOCK + 3 * u.LOG_CHUNK, {}, {"fail_kind": {}, "errors": 0}
+    u.scan(st, head, res)
+    assert st["back"] == st["back_floor"] == u.FIRST_BLOCK and min(a for a, _ in asked) == u.FIRST_BLOCK
+    assert all(b - a < u.LOG_CHUNK for a, b in asked) and set(st["borrowers"]) == {"0x" + x for x in u.SEED_HEX.split()}
+    st = {}
+    u.scan(st, 5000, res)          # 手元のチェーンのように短くても壊れない
+    assert st["back_floor"] <= st["back"]
+
+
 # ---------- anvil ----------
 
 def _rpc(url, m, p):

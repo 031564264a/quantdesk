@@ -68,8 +68,8 @@ MAX_FACTORIES = 4
 NATIVE_MIN_USD = 0.2         # ネイティブ（AVAX）の価格がこれ以下なら読み違いとして数えない
 L1_FEE_USD = 0.0             # Avalanche（C チェーン）は L1 に載せる分が無い
 HEAVY_SEC = 20            # 古いログのさかのぼりと全員の読み直しは 20 秒に 1 回。ほかの回は割れそうな人だけを見て速く回す（12-23：サーバーで 1 回 16〜26 秒かかっていた）
-LOG_CHUNK = 2000             # 1 回の eth_getLogs の幅（断られたら半分にする）
-BACK_MAX = 20_000_000        # さかのぼる上限（Spoke ができる前まで届く数。できたブロックは確かめていない）
+LOG_CHUNK = 5000             # 1 回の eth_getLogs の幅（断られたら半分にする）。Spoke のイベントは少ない（100 万ブロックで Borrow 200〜300 件）
+FIRST_BLOCK = 89_000_000    # Spoke はこの後にできた（getReserveCount() が 89,000,000 では空、90,000,000 では 6。12-23 に公開ノードで読んだ）
 
 DRY_ADDR = "0x00000000000000000000000000000000000fb4ad"    # 仮の置き場所（契約は未デプロイ）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
@@ -80,7 +80,7 @@ VENUES_TTL = 24 * 3600
 MIN_CHUNK = 125
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（提供元の遅れで「範囲が先頭を超える」と断られるのを避ける）
 FWD_CHUNKS = 3            # 60 秒で約 75 ブロック進む（1 ブロック 0.8 秒）。1 回に最大 6,000 ブロックまで追いつく
-BACK_CHUNKS = 4           # 古い側：1 回に 8,000 ブロックずつ
+BACK_CHUNKS = 20          # 古い側：1 回に最大 20 区間（HEAVY_BUDGET_SEC で切る）。12-23 13:35：4 区間だとサーバーで 10 回に 7.6 万ブロックしか進まず、そろうまで約 15 時間かかる見込みだった
 FWD_START = 2000
 MAX_BORROWERS = 12000     # 毎回読むのは割れそうな人（hot）だけ。全員は少しずつ順に読む
 MC_CHUNK = 100
@@ -542,7 +542,8 @@ def scan(state, head, res):
     if "fwd" not in state:
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
-        state["back_floor"] = max(0, tip - BACK_MAX)
+        state["back_floor"] = min(state["fwd"], FIRST_BLOCK)
+    state["back_floor"] = max(state["back_floor"], min(state["fwd"], FIRST_BLOCK))      # 前の版が覚えた古い下限を引き上げる
     apply_seed(state, known)
     chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
     fresh = []
