@@ -31,7 +31,7 @@
 | fantom | 0x603189052a60c4b1f3fdfa6ac9b6b97bf6f12290 | 0xab4b3177 | 12 | 送り主に +42.25 WFTM、ガス 0.0007 FTM | まねない（無関係の番地からの eth_call は 1〜3,000 ブロック前と latest の 5 回とも `owner` で取り消し） |
 | ethereum | 0x0a9077aa8a6e3b6016e9936ae3541a6bf5740eba | 0xa40aafb6 | 29 | value 0.001 ETH を払って 0x06450dee を発行 | まねない（お金を払うミント） |
 | berachain | 0x118d2ceee9785eaf70c15cd74cd84c9f8c3eec9a | 0xf0194945 | 7 | value 0.518 BERA を入れて持ち分 0.3466 | まねない（預け入れ） |
-| ethereum | 0x4c4b… ほか 20 組（0x8f8d4954・0xdfe27841・0xdf7d9d54・0xd0a61f29・0x5ac4c3f3・0x996114e5・0x3a0be729・0x03f77241・0xecd2bfe7・0xbeef8e09×2・0xd1ac9305・0xcf5ea1b3・0x3de1b80f・0xde8fa858・0x50461744、bsc 0xd4b17cd4・0x3dccf9d9・0x4fe9fbbc、avalanche 0xc40da05d、base 0x3fbb1e3c） | — | 5〜12 | 増えたトークンと減ったトークンの両方（両側の売買・預け入れ・引き出し） | まねない（自己資金） |
+| ethereum ほか | 20 組（ethereum 0x8f8d4954・0xdfe27841・0xdf7d9d54・0xd0a61f29・0x5ac4c3f3・0x996114e5・0x3a0be729・0x03f77241・0xecd2bfe7・0xbeef8e09×2・0xd1ac9305・0xcf5ea1b3・0x3de1b80f・0xde8fa858・0x50461744、bsc 0xd4b17cd4・0x3dccf9d9・0x4fe9fbbc、avalanche 0xc40da05d、base 0x3fbb1e3c） | — | 5〜12 | 増えたトークンと減ったトークンの両方（両側の売買・預け入れ・引き出し） | まねない（自己資金） |
 | base | 0xd90f97ab69da720252f170941e7bf4ab451b34ef・0x990e71c8ddc0cdc7216f0b504ce05ea360bd2fce・0x9a3554a2002f98a690f33e66968e6da1c7326c1b、polygon 0x17889ca89a38800c7c388d4291c82d9d99db8cc6 | — | 5〜8 | 中継が受領書を返さなかった | 未確認（1 回 0.3〜0.6 ドル） |
 
 ## Morpho の CreateMarket との突き合わせ（Kaia。Morpho 0xa8beebdca34d83c697c302a0594f3c41f3994cd2）
