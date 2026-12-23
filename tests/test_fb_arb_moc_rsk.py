@@ -1,0 +1,225 @@
+"""bots/fb_arb_moc_rsk のテスト。前半はネットワークなし。後半は anvil の本物の番地に偽のトークン・プール・Money on Chain（contract/Mocks.sol）を置き、
+unit.py に埋め込んだ試算と、デプロイした契約の本当の取引を比べる（利益・返済・取り消し）。"""
+import importlib.util
+import json
+import math
+import shutil
+import socket
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import pytest
+import requests
+from eth_abi import encode
+
+UNIT = "fb_arb_moc_rsk"
+ROOT = Path(__file__).resolve().parents[1]
+UNITDIR = ROOT / "bots" / UNIT
+sys.path.insert(0, str(ROOT))
+E18 = 10 ** 18
+W, DOC = "0x542fda317318ebf1d3deaf76e0b632741a7e677d", "0xe700691da7b9851f2f35f8b8182c69c53ccad9db"
+
+
+def tool(name):
+    for d in (Path("/opt/tools"), Path.home() / ".foundry" / "bin"):
+        if (d / name).exists():
+            return str(d / name)
+    return shutil.which(name)
+
+
+spec = importlib.util.spec_from_file_location(UNIT + "_unit", UNITDIR / "unit.py")
+u = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(u)
+ANVIL, SOLC = tool("anvil"), tool("solc")
+need_evm = pytest.mark.skipif(not (ANVIL and SOLC), reason="anvil/solc が無い")
+
+
+def solc_json(path):
+    out = subprocess.run([SOLC, "--optimize", "--optimize-runs", "200", "--evm-version", "london", "--combined-json", "bin,bin-runtime", str(path)],
+                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    return {k.split(":")[-1]: v for k, v in json.loads(out)["contracts"].items()}
+
+
+def sq(price):
+    return int(math.sqrt(price) * 2 ** 96)
+
+
+# ---------- ネットワークなし ----------
+
+def test_gate_and_manifest():
+    from agents_ds.builder import check_code
+    src = (UNITDIR / "unit.py").read_text(encoding="utf-8")
+    assert check_code(src) == []
+    assert u.INTERVAL_SEC >= 30 and u.NAME == UNIT and u.RELAY == "http://127.0.0.1:8545/paper/rsk" and "8545/live" not in src
+    man = (UNITDIR / "manifest.yaml").read_text(encoding="utf-8")
+    assert all(x in man for x in ("name: " + UNIT, "chain: rsk", *u.EARNERS))
+    assert not (UNITDIR / "live").exists()                 # 閉じ込めの確認の方法が無いチェーンなので、まだ付けない
+
+
+def test_edges():
+    s = {"price": 48000 * E18, "doc": 0, "sq": [sq(48000e-12), sq(1e12), sq(1000), sq(48)]}
+    e = u.edges(s)
+    assert all(v == pytest.approx(0.997 ** 2 * 0.9985 - 1, abs=1e-6) for v in e.values()) and len(e) == 4
+    s["sq"][1] = sq(0.95e12)                                 # DOC が 1.05 ドル：作って売る側だけがプラス
+    e = u.edges(s)
+    assert e[(False, "usdt0")] == pytest.approx(1 / 0.95 * 0.997 ** 2 * 0.9985 - 1, abs=1e-6) and e[(True, "usdt0")] < 0
+
+
+def run_track(rows):
+    st, out = {}, {"opportunities": 0, "positive": 0, "est_net_usd": 0.0}
+    for b, net, pool, price, head in rows:
+        s = {"price": price * E18, "doc": 1, "sq": [pool]}
+        u.track(st, out, b, s, {"way": (True, "usdt0"), "net": net * E18 // 1000} if net else None, head)
+    return st, out
+
+
+def test_race():
+    st, r = run_track([(10, 2, 7, 1000, True), (11, 1, 7, 1000, True), (12, 5, 7, 1000, True), (13, 0, 8, 1000, True)])
+    assert st["race_cum"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r["positive"] == 1 and r["est_net_usd"] == 1.0
+    assert st["episodes"][0]["blocks"] == 3 and st["ep"] is None and r["opportunities"] == 1
+    assert run_track([(10, 2, 7, 1000, True), (11, 0, 8, 1000, True)])[0]["race_cum"]["lost_race"] == 1     # 次のブロックでだれかが取った
+    assert run_track([(10, 2, 7, 1000, True), (11, 0, 7, 900, True)])[0]["race_cum"]["unknown"] == 1        # 値段だけが動いた
+    st, r = run_track([(10, 2, 7, 1000, False), (11, 0, 8, 1000, True)])                                       # 見る前に終わっていた
+    assert st["race_cum"]["unknown"] == 1 and r["positive"] == 0
+    st, r = run_track([(10, 2, 7, 1000, True), (14, 2, 7, 1000, True)])                                        # 間のブロックを見ていない
+    assert st["race_cum"]["unknown"] == 1 and r["positive"] == 0
+
+
+def test_step_when_rpc_is_down(monkeypatch):
+    def boom(*a, **k):
+        raise requests.ConnectionError("refused")
+    monkeypatch.setattr(u, "rpc", boom)
+    r = u.step({})
+    assert r["errors"] == 1 and r["fail_kind"] == {"rpc_error": 1} and r["est_net_usd"] == 0
+    json.dumps(r)
+
+
+# ---------- anvil ----------
+
+def _rpc(url, m, p):
+    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=10).json()
+    if "error" in j:
+        raise RuntimeError(json.dumps(j["error"]))
+    return j["result"]
+
+
+class Env:
+    def __init__(self, url):
+        self.url = url
+        self.arb = solc_json(UNITDIR / "contract" / "MocArb.sol")
+        self.admin, self.other = _rpc(url, "eth_accounts", [])[:2]
+        m = solc_json(UNITDIR / "contract" / "Mocks.sol")
+        pools = [p for r in u.ROUTES.values() for p in r[:2]]
+        for name, at in (("MToken", [W, DOC, u.USDT0, u.MOCT]), ("MPool", pools), ("MMoc", [u.MOC, u.STATE]), ("MMulti", [u.MULTICALL])):
+            for a in at:
+                _rpc(url, "anvil_setCode", [a, "0x" + m[name]["bin-runtime"]])
+        for a in (W, u.MOC):
+            _rpc(url, "anvil_setBalance", [a, hex(10 ** 24)])
+        self.bot = self.send(None, bytes.fromhex(self.arb["MocArb"]["bin"]) + encode(["address"], [self.admin]))["contractAddress"].lower()
+
+    def send(self, to, data, frm=None):
+        tx = {"from": frm or self.admin, "data": "0x" + data.hex(), "gas": hex(5_000_000)}
+        h = _rpc(self.url, "eth_sendTransaction", [{**tx, **({"to": to} if to else {})}])
+        for _ in range(200):
+            r = _rpc(self.url, "eth_getTransactionReceipt", [h])
+            if r:
+                return r
+            time.sleep(0.03)
+        raise TimeoutError
+
+    def tx(self, to, sig, types, args):
+        assert self.send(to, u.sel(sig) + encode(types, args))["status"] == "0x1"
+
+    def bal(self, tok, who):
+        return int(_rpc(self.url, "eth_call", [{"to": tok, "data": "0x" + (u.sel("balanceOf(address)") + encode(["address"], [who])).hex()}, "latest"]), 16)
+
+    def market(self, doc_usd, usdt0=20_000):
+        """BTC 48,000 ドル、DOC が doc_usd ドルの市場。DOC を売る側のプールの USDT0 は usdt0 枚。"""
+        for a in (u.MOC, u.STATE):
+            self.tx(a, "init(address,uint256)", ["address", "uint256"], [DOC, 48000 * E18])
+        prices = {"usdt0": (48000e-12, 1e12 / doc_usd), "moc": (1000, 48)}
+        deep = {W: 5 * E18, DOC: 90_000 * E18, u.USDT0: 36_000 * 10 ** 6, u.MOCT: 5_000 * E18}
+        for n, (pw, pd, mid, _) in u.ROUTES.items():
+            for p, a, b, x in ((pw, W, mid, prices[n][0]), (pd, mid, DOC, prices[n][1])):
+                self.tx(p, "init(address,address,uint160)", ["address", "address", "uint160"], [a, b, sq(x)])
+                for t in (a, b):
+                    want = usdt0 * 10 ** 6 if (p, t) == (u.ROUTES["usdt0"][1], u.USDT0) else deep[t]
+                    self.tx(t, "burn(address,uint256)", ["address", "uint256"], [p, self.bal(t, p)])
+                    self.tx(t, "mint(address,uint256)", ["address", "uint256"], [p, want])
+
+    def take(self, redeem, amount, min_profit, frm=None, name="usdt0"):
+        pw, pd, mid, _ = u.ROUTES[name]
+        d = u.sel("take(bool,address,address,address,uint256,uint256)") + encode(
+            ["bool", "address", "address", "address", "uint256", "uint256"], [redeem, pw, pd, mid, amount, min_profit])
+        return self.send(self.bot, d, frm)
+
+
+@pytest.fixture(scope="module")
+def env():
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    p = subprocess.Popen([ANVIL, "--port", str(port), "--silent"])
+    try:
+        for _ in range(100):
+            try:
+                _rpc(f"http://127.0.0.1:{port}", "eth_chainId", [])
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(0.1)
+        yield Env(f"http://127.0.0.1:{port}")
+    finally:
+        p.terminate()
+
+
+@need_evm
+def test_embedded_probe_matches_source():
+    now = solc_json(UNITDIR / "contract" / "MocArb.sol")["Probe"]["bin"]
+    # 末尾のメタデータ（ソースの場所で変わる）と、中に入れ子になった契約のメタデータを除いて比べる
+    marker = "a2646970667358221220"
+    strip = lambda h: [x[64:] if i else x for i, x in enumerate(h.split(marker))]  # noqa: E731
+    assert strip(u.PROBE[2:]) == strip(now)
+
+
+@need_evm
+@pytest.mark.parametrize("doc_usd,redeem", [(1.05, False), (0.95, True)])
+def test_probe_equals_real_tx(env, monkeypatch, doc_usd, redeem):
+    """試算の利益と、本当に送った取引で owner に入る額が 1 wei も違わない。契約には何も残らない。"""
+    env.market(doc_usd)
+    monkeypatch.setattr(u, "RELAY", env.url)
+    st = {}
+    r = u.step(st)
+    assert r["errors"] == 0 and r["opportunities"] == 1 and r["sim_positive_step"] == 1, r
+    assert r["latest"]["way"] == ("redeem-usdt0" if redeem else "mint-usdt0")
+    b = st["last"]
+    amt = int(r["latest"]["amount"] * 1e18)
+    (got, gas, why), = u.probe([(redeem, "usdt0", amt)], b)
+    assert why == "ok" and 0.03 < got / amt < 0.05
+    before = env.bal(W, env.admin)
+    assert env.take(redeem, amt, got + 1)["status"] == "0x0"                       # 下限に 1 wei でも届かなければ取り消し
+    assert env.take(redeem, amt, got, env.other)["status"] == "0x0"                # owner 以外は呼べない
+    assert env.bal(W, env.admin) == before
+    assert env.take(redeem, amt, got)["status"] == "0x1"
+    assert env.bal(W, env.admin) - before == got
+    assert [env.bal(t, env.bot) for t in (W, DOC, u.USDT0, u.MOCT)] == [0] * 4 and int(_rpc(env.url, "eth_getBalance", [env.bot, "latest"]), 16) == 0
+
+
+@need_evm
+def test_no_gap_and_empty_pool(env, monkeypatch):
+    monkeypatch.setattr(u, "RELAY", env.url)
+    env.market(1.0)
+    r = u.step({})
+    assert r["probes"] == 0 and r["opportunities"] == 0 and r["errors"] == 0
+    env.market(1.05, usdt0=0)                               # 式では黒字、プールの USDT0 が空（12-05 05:49 JST から後と同じ）
+    r = u.step({})
+    assert r["latest"]["edge_pct"] > 4 and r["opportunities"] == 0 and r["fail_kind"].get("pool_empty", 0) > 0 and r["errors"] == 0, r
+
+
+@need_evm
+def test_callback_is_closed(env):
+    d = u.sel("uniswapV3SwapCallback(int256,int256,bytes)") + encode(
+        ["int256", "int256", "bytes"], [1, -1, encode(["uint8", "address", "address", "uint256"], [2, u.MOC, W, 1])])
+    assert env.send(env.bot, d)["status"] == "0x0"

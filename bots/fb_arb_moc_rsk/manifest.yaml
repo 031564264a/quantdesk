@@ -1,0 +1,25 @@
+name: fb_arb_moc_rsk
+author: earner-pc/opus-5.6
+type: arbitrage              # 定価で作れる・戻せる DOC と DEX の値段の差（1 取引で閉じる。清算以外）
+template: none
+chain: rsk
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # contract/MocArb.sol：返せない・利益が下限未満・途中のトークンが残るなら全体を取り消す（まだ live/ には置いていない）
+labels: {type: 償還と発行の差, continuity: 値動きの大きい日に固まる, counterpart: protocol, competition: ふだんは同じブロックで取り合う, capital: なし（ガス代の rBTC だけ）}
+earner_evidence: >
+  0x4412c7c8656db6e820bc8090f80721c09a733c37 の 0xe210c3e6051cdcd719c54fca1f92a798ebc126550065fb978e6de8cc3951ff71 ほか 2 件（12-05、約 178 ドル）、
+  0xf4497fb8a85ba70d4dec567d889ab44c2a2ec99e の 0x6370f1bbe46dbad29baa14a00fed79f89f78b1ac0839dbb81301f75540e2ccc5（12-19、2 件で約 1.7 ドル）。
+  notes/earners/2026-12-24-rootstock-moc-doc-arb.md
+simulates: >
+  contract/MocArb.sol の take() を、契約の作成の eth_call で各ブロックの終わりの状態に通す。利益は全部 rBTC で数え、ガス代（測ったガス + 6 万）を引く。
+unverified: >
+  12-05 のような大きい窓が月に何回あるか（依頼 scout-20261224-0803-moc-gap-normal・-crash の答え待ち）。本番で送れるか（閉じ込めの確認の方法が Rootstock に無い）。
+expectation:
+  expected: "ふだんは差が 0 以下か、ガスに負ける。値動きの大きい日に 1 件 1〜200 ドルの窓"
+  good_signs: ["race_cum の won_race が増える", "episodes に 2 ブロック以上続く窓が出る"]
+  bad_signs: ["skipped_blocks が増える（中継が遅い）", "fail_kind の pool_empty ばかり（プールが空で取れない）"]
+  compare: ["過去の再現：9468410 で 0.16 rBTC → +0.005077 rBTC、9468413 から後は 0"]
