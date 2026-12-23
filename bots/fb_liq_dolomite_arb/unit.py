@@ -53,6 +53,7 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"
 E18, E36 = 10 ** 18, 10 ** 36
 MIN_NET_USD = 0.05
 MIN_DEBT_USD = 5.0
+MIN_HELD_USD = 1.0                                          # 受け取る担保がこれより小さければ試さない（割引 5〜9% では MIN_NET_USD に届くかどうか）
 HOT_RATIO, WARM_SEC, HOT_MAX = 1.5, 120, 150               # 担保 ÷ 借金（市場ごとの割引の後）がこれより低い口座をブロックごとに試す。残りは WARM_SEC おき
 SPLIT_USD, SPLIT_N, SPLIT_K = 1000.0, 10, 5                # 担保がこの額以上なら、売る量を 10 等分して、最大 5 つの売り場に配る案も試す
 GAS_FALLBACK, SIM_GAS = 2_500_000, 15_000_000
@@ -397,6 +398,8 @@ def attempt(a, owed, held, eth_usd, gas_price, block="latest"):
     amount = min(vhd, vow * (px[owed] * (E18 + spread) // E18) // px[held])       # 受け取る担保の量（証拠の取引と 1 単位まで一致）
     ps = paths(thd, tow)
     row = {"account": a[0], "number": str(a[1]), "owed": owed, "held": held, "held_usd": round(amount * px[held] / E36, 2)}
+    if row["held_usd"] < MIN_HELD_USD:
+        return dict(row, why="dust_skipped")               # 12-23：塵の担保 2 つを毎ブロック試し、62 回で 215 回失敗していた
     many = POOL_TOP2.submit(split_plan, thd, tow, amount, block) if row["held_usd"] >= SPLIT_USD else None
     q = multi([(QUOTER, S_QUOTE + encode(["bytes", "uint256"], [p, amount])) for p in ps], block)
     got = [(int.from_bytes(b[:32], "big"), p) for (ok, b), p in zip(q, ps) if ok and len(b) >= 32]

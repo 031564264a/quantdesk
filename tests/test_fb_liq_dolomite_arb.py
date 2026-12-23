@@ -332,6 +332,14 @@ def test_small_collateral_is_not_split(market):
 
 
 @need_evm
+def test_dust_collateral_is_not_tried(market, monkeypatch):
+    market["put"](E18 // 10, 45 * 10 ** 6)                                       # 担保 0.2 ドル・借金 45 ドル（焦げ付き）
+    monkeypatch.setattr(u, "simulate", lambda *a: pytest.fail("塵で試しの実行をした"))
+    r = u.step({})
+    assert r["open_now"] == 1 and r["fail_kind"] == {"dust_skipped": 1} and "intents" not in r, r
+
+
+@need_evm
 def test_reverts_protect_the_owner(market):
     m, e = market, market["e"]
     m["put"](1000 * E18, 1800 * 10 ** 6)
