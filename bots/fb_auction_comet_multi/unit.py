@@ -245,8 +245,13 @@ def load_market(state, chain, now):
     return m
 
 
+def quote_unit(chain, v):
+    """値段を聞くときの base の量と、そのドル（WETH 建ては None＝WETH の値段）。"""
+    return (v["scale"], None) if v["base"] == CHAINS[chain]["weth"] else (v["scale"] * 1000, 1000.0)
+
+
 def read_stock(chain, m, block="latest"):
-    """→ (ブロック, native のドル, WETH のドル, {"comet|資産": 在庫})。1 回のまとめ読み。"""
+    """→ (ブロック, native のドル, WETH のドル, {"comet|資産": 在庫}, {"comet|資産": 値段の答え})。1 回のまとめ読み。"""
     src, tok = CHAINS[chain]["native_src"]
     keys = [(c, a) for c, v in m["comets"].items() for a in v["assets"]]
     # WETH の値段：その資産を持つ Comet のうち、ドル建て（base が WETH でない）ものから読む
@@ -254,33 +259,29 @@ def read_stock(chain, m, block="latest"):
     wsrc = next((c for c, v in m["comets"].items() if v["base"] != weth and weth in v["assets"]), None)
     calls = [(MULTICALL3, S_BLOCK), (src, S_PRICE + words(m["comets"][src]["assets"][tok]["feed"]))]
     calls.append((wsrc, S_PRICE + words(m["comets"][wsrc]["assets"][weth]["feed"])) if wsrc else calls[1])
-    r = multicall(chain, calls + [(c, S_STOCK + words(a)) for c, a in keys], block)
+    r = multicall(chain, calls + [(c, S_STOCK + words(a)) for c, a in keys]
+                  + [(c, S_QUOTE + words(a, quote_unit(chain, m["comets"][c])[0])) for c, a in keys], block)
     if not all(good(x) for x in r[:3]):
         raise RpcError({"message": "stock unreadable"})
     head = word_int(r[0][1])
     if CHAINS[chain].get("l1_number"):       # Arbitrum は契約の中の block.number が Ethereum の番号になる（12-23 に 26,690,938 と返った）
         head = int(rpc(chain, "eth_blockNumber", []), 16)
     return (head, word_int(r[1][1]) / 1e8, word_int(r[2][1]) / 1e8,
-            {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3:]) if good(x) and word_int(x[1]) > 0})
+            {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3:]) if good(x) and word_int(x[1]) > 0},
+            {f"{c}|{a}": word_int(x[1]) for (c, a), x in zip(keys, r[3 + len(keys):]) if good(x)})
 
 
-def lots_of(chain, m, stock, weth_usd, block="latest"):
+def lots_of(chain, m, stock, weth_usd, quotes):
     """在庫を base の額とドルにする（Comet が今つける割引の値段で割る）。大きい順。"""
-    ks = list(stock)
-    unit = {}
-    for k in ks:
-        c = k.split("|")[0]
-        stable = m["comets"][c]["base"] != CHAINS[chain]["weth"]
-        unit[k] = (m["comets"][c]["scale"] * (1000 if stable else 1), 1000.0 if stable else weth_usd)
-    r = multicall(chain, [(k.split("|")[0], S_QUOTE + words(k.split("|")[1], unit[k][0])) for k in ks], block) if ks else []
     out = []
-    for k, x in zip(ks, r):
-        q = word_int(x[1]) if good(x) else 0
+    for k, have in stock.items():
+        c, a = k.split("|")
+        v, q = m["comets"][c], quotes.get(k, 0)
         if q:
-            n = stock[k] / q
-            c, a = k.split("|")
-            out.append({"key": k, "comet": c, "asset": a, "base": m["comets"][c]["base"], "scale": m["comets"][c]["scale"], "stock": stock[k],
-                        "need": int(unit[k][0] * n * 0.9999), "usd": unit[k][1] * n, "base_usd": 1.0 if unit[k][1] == 1000.0 else weth_usd})
+            unit, usd = quote_unit(chain, v)
+            n = have / q
+            out.append({"key": k, "comet": c, "asset": a, "base": v["base"], "scale": v["scale"], "stock": have,
+                        "need": int(unit * n * 0.9999), "usd": (usd or weth_usd) * n, "base_usd": 1.0 if usd else weth_usd})
     return sorted(out, key=lambda x: -x["usd"])
 
 
@@ -406,8 +407,8 @@ def probe(chain, lot, jobs, reverts, block="latest", deadline=None):
             else:
                 reverts.append(classify_revert(RpcError({"message": "execution reverted", "data": "0x" + bytes(r).hex()})))
 
-    for i in range(0, len(jobs), PROBE_BATCH):
-        part(jobs[i:i + PROBE_BATCH])
+    with ThreadPoolExecutor(3) as ex:                   # まとまりどうしは関係ないので同時に聞く
+        list(ex.map(part, [jobs[i:i + PROBE_BATCH] for i in range(0, len(jobs), PROBE_BATCH)]))
     return out
 
 
@@ -433,12 +434,14 @@ def simulate(state, chain, lot, now, deadline, reverts, block="latest"):
     if best["profit"] <= 0:
         return None
     data = buy_data(lot, best["amount"], best["route"])
-    try:
-        profit = decode(["uint256"], call(chain, DRY_ADDR, data, frm=DRY_OWNER, override=dry_override(chain), block=block, gas=SIM_GAS))[0]
-    except RpcError as e:
-        reverts.append(classify_revert(e))
-        return None
-    return {**best, "profit": profit, "data": data}
+    with ThreadPoolExecutor(1) as ex:                   # 本番と同じ取引の確認と、ガスの見積もりは同時に聞く（窓は数秒しか開かない）
+        gas = ex.submit(gas_of, chain, data, block)
+        try:
+            profit = decode(["uint256"], call(chain, DRY_ADDR, data, frm=DRY_OWNER, override=dry_override(chain), block=block, gas=SIM_GAS))[0]
+        except RpcError as e:
+            reverts.append(classify_revert(e))
+            return None
+        return {**best, "profit": profit, "data": data, "gas": gas.result()}
 
 
 def gas_of(chain, data, block="latest"):
@@ -480,14 +483,14 @@ def judge_races(state, chain, gone, lo, hi, res):
 
 def one_chain(state, chain, t0, res):
     m = load_market(state, chain, t0)
-    head, native_usd, weth_usd, stock = read_stock(chain, m)
+    head, native_usd, weth_usd, stock, quotes = read_stock(chain, m)
     last = state.setdefault("stock", {}).get(chain) or {}
     gone = {k for k, v in (last.get("s") or {}).items() if int(v) > stock.get(k, 0)}
     if gone:
         judge_races(state, chain, gone, last["b"] + 1, head, res)
     eps, asked, row = state.setdefault("episodes", {}), state.setdefault("asked", {}), {"head": head, "lots": 0, "stock_usd": 0.0}
     state["stock"][chain] = {"b": head, "s": {k: str(v) for k, v in stock.items()}}
-    lots = lots_of(chain, m, stock, weth_usd) if stock else []
+    lots = lots_of(chain, m, stock, weth_usd, quotes)
     row["stock_usd"] = round(sum(x["usd"] for x in lots), 2)
     res["chains"][chain] = row
     todo = [x for x in lots if x["usd"] >= CHAINS[chain]["min_usd"]]
@@ -500,7 +503,9 @@ def one_chain(state, chain, t0, res):
     if not (0.01 < native_usd < 100000 and 0.01 < weth_usd < 100000):
         fail(res, "price_unreliable", chain)
         return
-    gas_price = int(rpc(chain, "eth_gasPrice", []), 16)
+    pool = ThreadPoolExecutor(1)
+    price = pool.submit(rpc, chain, "eth_gasPrice", [])      # 試算と同時に聞く
+    pool.shutdown(wait=False)
     deadline = t0 + STEP_BUDGET_SEC
     for lot in todo[:MAX_LOTS]:
         if time.time() > deadline:
@@ -520,7 +525,8 @@ def one_chain(state, chain, t0, res):
             fail(res, c["result"])
             eps.pop(ek, None)
             continue
-        gas, src = gas_of(chain, best["data"])
+        gas, src = best["gas"]
+        gas_price = int(price.result(), 16)
         p_usd = best["profit"] / lot["scale"] * lot["base_usd"]
         cost = gas * gas_price / 1e18 * native_usd + CHAINS[chain]["l1_usd"]
         net = p_usd - cost
