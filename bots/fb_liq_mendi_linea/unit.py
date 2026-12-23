@@ -401,14 +401,15 @@ def load_markets(state, now):
     state["markets_t"] = now
 
 
+BACK_ADDR_SEC = 3600  # 古い側で「市場の数 × 幅が大きすぎる」と断られた後、少ない数で聞き続ける長さ
 ADDR_PER_CALL = 10   # 12-16 06:59 サーバーの初回：公開ノード（allnodes）が「A maximum of 10 addresses is allowed」で断った（市場は 21）
 
 
-def get_logs(markets, frm, to):
-    """市場のアドレスを 10 個ずつに分けて読み、つなぐ（ブロック順）。"""
+def get_logs(markets, frm, to, per=ADDR_PER_CALL):
+    """市場のアドレスを per 個（ふだん 10 個）ずつに分けて読み、つなぐ（ブロック順）。"""
     ms, out = sorted(markets), []
-    for i in range(0, len(ms), ADDR_PER_CALL):
-        out += rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": ms[i:i + ADDR_PER_CALL],
+    for i in range(0, len(ms), per):
+        out += rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": ms[i:i + per],
                                     "topics": [[T_BORROW, T_LIQ]]}], 30) or []
     out.sort(key=lambda lg: (int(lg["blockNumber"], 16), int(lg.get("logIndex", "0x0"), 16)))
     return out
@@ -476,13 +477,18 @@ def scan(state, head, res):
         frm = max(state["back_floor"], to - LOG_CHUNK + 1)
         if to < frm:
             break
+        per = state.get("back_addr", ADDR_PER_CALL) if time.time() - state.get("back_addr_t", 0) < BACK_ADDR_SEC else ADDR_PER_CALL
         try:
-            b, _liqs = parse_logs(get_logs(markets, frm, to))
+            b, _liqs = parse_logs(get_logs(markets, frm, to, per) if per != ADDR_PER_CALL else get_logs(markets, frm, to))
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "logs_back:" + str(e)[:120])
             if rpc_kind(e) == "provider_archive":
                 state["back_rest_until"] = time.time() + BACK_REST_SEC
                 state["back_rest_n"] = state.get("back_rest_n", 0) + 1
+            elif rpc_kind(e) == "rpc_range":
+                # 12-24 07:20：「getLogs scan work too large: addresses x blocks exceeds this endpoint」で同じ区間を聞き直し続けていた（466 回で rpc_range 28）。
+                # 断られたら 1 回に渡す市場の数を半分にする（幅は変えない）。BACK_ADDR_SEC たったら元の数に戻して試す
+                state["back_addr"], state["back_addr_t"] = max(1, per // 2), time.time()
             break
         state.pop("back_rest_until", None)
         for k, v in b.items():

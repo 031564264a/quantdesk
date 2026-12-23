@@ -766,3 +766,32 @@ def test_small_debts_leave_the_watch_list(monkeypatch):
     res = {}
     u.note_debts(st, res, time.time())
     assert set(st["borrowers"]) == {bs[1], bs[2]} and res["small_dropped"] == 1 and res["debt_total_usd"] == 50.0
+
+
+def test_back_scan_asks_fewer_markets_after_scan_work_too_large(monkeypatch):
+    """12-24：提供元が「addresses x blocks exceeds」と断ったら、古い側は 1 回に渡す市場の数を半分にし、通れば 1 つずつ戻す。"""
+    asked = []
+
+    def rpc(method, params, timeout=20):
+        assert method == "eth_getLogs"
+        n = len(params[0]["address"])
+        asked.append(n)
+        if n > 5:
+            raise RuntimeError('{"code": -32602, "message": "Invalid params", "data": "getLogs scan work too large: addresses x blocks exceeds this endpoint limit"}')
+        return []
+
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u, "back_due", lambda state: True)
+    state = {"markets": {A(i): {} for i in range(1, 22)}, "fwd": 1_000_001, "back": 900_000, "borrowers": {}}
+    res = {"errors": 0, "fail_kind": {}}
+    assert u.rpc_kind(RuntimeError("getLogs scan work too large: addresses x blocks exceeds this endpoint limit")) == "rpc_range"
+    u.scan(state, 1_000_000, res)
+    assert asked == [10] and state["back_addr"] == 5 and state["back"] == 900_000      # 断られた回は進まない
+    asked.clear()
+    u.scan(state, 1_000_000, res)
+    assert asked[:5] == [5, 5, 5, 5, 1] and state["back"] < 900_000 and 10 not in asked    # 次の回は 5 個ずつで通って進む
+    assert state["back_addr"] == 5 and res["fail_kind"].get("rpc_range") == 1            # 断りは最初の 1 回だけ
+    state["back_addr_t"] -= u.BACK_ADDR_SEC + 1                                           # 1 時間たったら元の 10 個で試す
+    asked.clear()
+    u.scan(state, 1_000_000, res)
+    assert asked == [10]
