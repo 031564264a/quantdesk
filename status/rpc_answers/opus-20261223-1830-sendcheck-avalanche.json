@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "opus",
  "asked": "送る直前の閉じ込めの確認（試しに動かす読み取り）がこのチェーンで動くか。0 枚の transfer を試すだけ",
- "answered_at": "2026-12-23 17:48:26 JST",
+ "answered_at": "2026-12-23 18:03:18 JST",
  "lane": "research",
  "calls": [
   {
@@ -82,10 +82,10 @@
     "latest"
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32601,
+    "message": "the method eth_simulateV1 does not exist"
    },
-   "ms": 5043.7
+   "ms": 1044.9
   },
   {
    "method": "debug_traceCall",
@@ -103,11 +103,29 @@
      }
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+   "result": {
+    "from": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+    "gas": "0x2faf080",
+    "gasUsed": "0x17d7840",
+    "to": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+    "input": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000",
+    "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "logs": [
+     {
+      "address": "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+      "topics": [
+       "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+       "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+       "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3"
+      ],
+      "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position": "0x0"
+     }
+    ],
+    "value": "0x0",
+    "type": "CALL"
    },
-   "ms": 10222.7
+   "ms": 1179.0
   },
   {
    "method": "eth_getBalance",
@@ -192,6 +210,5 @@
    "result": "0x1339f0049cbeadd",
    "ms": 1695.7
   }
- ],
- "busy": 2
+ ]
 }
