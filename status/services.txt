@@ -1,4 +1,4 @@
-更新: 2026-12-23 18:34 JST
+更新: 2026-12-23 18:37 JST
 qd-ai-exec.service active
 qd-bot-fast-aave-small.service active
 qd-bot-liq-flash-dryrun.service active
@@ -24,20 +24,20 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:            7776        3353         482           2        4262        4422
-mem qd-ai-exec.service 52MB
+Mem:            7776        3407         385           2        4304        4368
+mem qd-ai-exec.service 49MB
 mem qd-bot-fast-aave-small.service 33MB
-mem qd-bot-liq-flash-dryrun.service 175MB
+mem qd-bot-liq-flash-dryrun.service 176MB
 mem qd-live-liq-flash-l2.service 118MB
 mem qd-live-liq-morpho-base.service 88MB
 mem qd-notify.service 17MB
-mem qd-relay.service 624MB
-mem qd-rpc-requests.service 138MB
-mem qd-runner-ds.service 130MB
-mem qd-runner-fast.service 737MB
-mem qd-runner.service 509MB
-mem qd-tx-skim.service 687MB
-loadavg 23.25 21.57 20.60 21/814 3970348 nproc 2
+mem qd-relay.service 652MB
+mem qd-rpc-requests.service 83MB
+mem qd-runner-ds.service 131MB
+mem qd-runner-fast.service 786MB
+mem qd-runner.service 511MB
+mem qd-tx-skim.service 694MB
+loadavg 30.73 26.31 22.71 38/843 3995100 nproc 2
 weight qd-ai-exec.service 1000
 weight qd-bot-fast-aave-small.service 30
 weight qd-bot-liq-flash-dryrun.service 30
@@ -49,20 +49,20 @@ weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner.service 10
 weight qd-tx-skim.service 10
-cpu qd-ai-exec.service 20s since Wed 2026-12-23 09:20:21 UTC
-cpu qd-bot-fast-aave-small.service 154s since Wed 2026-12-23 06:05:53 UTC
-cpu qd-bot-liq-flash-dryrun.service 54s since Wed 2026-12-23 09:20:24 UTC
-cpu qd-live-liq-flash-l2.service 217s since Wed 2026-12-23 09:20:20 UTC
-cpu qd-live-liq-morpho-base.service 418s since Wed 2026-12-23 08:22:54 UTC
+cpu qd-ai-exec.service 4s since Wed 2026-12-23 09:34:53 UTC
+cpu qd-bot-fast-aave-small.service 157s since Wed 2026-12-23 06:05:53 UTC
+cpu qd-bot-liq-flash-dryrun.service 63s since Wed 2026-12-23 09:20:24 UTC
+cpu qd-live-liq-flash-l2.service 265s since Wed 2026-12-23 09:20:20 UTC
+cpu qd-live-liq-morpho-base.service 437s since Wed 2026-12-23 08:22:54 UTC
 cpu qd-notify.service 8s since Tue 2026-12-22 19:57:52 UTC
-cpu qd-relay.service 371s since Wed 2026-12-23 09:20:34 UTC
-cpu qd-rpc-requests.service 2s since Wed 2026-12-23 09:21:17 UTC
-cpu qd-runner-ds.service 702s since Wed 2026-12-23 06:05:53 UTC
-cpu qd-runner-fast.service 6619s since Wed 2026-12-23 06:05:53 UTC
-cpu qd-runner.service 1331s since Wed 2026-12-23 06:05:53 UTC
-cpu qd-tx-skim.service 2769s since Wed 2026-12-23 03:03:10 UTC
-cpu_pressure some avg10=86.46 avg60=89.43 avg300=88.55 total=44677329112
-proc_stat cpu  6308107 985895 684895 301985 91349 0 127011 1696473 0 0
+cpu qd-relay.service 461s since Wed 2026-12-23 09:20:34 UTC
+cpu qd-rpc-requests.service 0s since Wed 2026-12-23 09:36:15 UTC
+cpu qd-runner-ds.service 717s since Wed 2026-12-23 06:05:53 UTC
+cpu qd-runner-fast.service 6721s since Wed 2026-12-23 06:05:53 UTC
+cpu qd-runner.service 1356s since Wed 2026-12-23 06:05:53 UTC
+cpu qd-tx-skim.service 2784s since Wed 2026-12-23 03:03:10 UTC
+cpu_pressure some avg10=95.26 avg60=94.88 avg300=91.73 total=44861433300
+proc_stat cpu  6331454 989684 688013 302352 91355 0 127516 1703956 0 0
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
@@ -84,7 +84,3 @@ Dec 23 09:33:08 ip-172-31-22-67 start_relay.sh[3881494]: -----------------------
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-fast-aave-small.service qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner-fast.service qd-runner.service 
-Dec 23 09:20:20 ip-172-31-22-67 bash[3862411]: restarted qd-live-liq-flash-l2.service (code newer)
-Dec 23 09:20:21 ip-172-31-22-67 bash[3862411]: restarted qd-ai-exec (code newer)
-Dec 23 09:20:24 ip-172-31-22-67 bash[3862411]: restarted qd-bot-liq-flash-dryrun.service
-Dec 23 09:20:34 ip-172-31-22-67 bash[3862411]: restarted qd-relay

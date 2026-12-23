@@ -1,0 +1,7 @@
+# katana 0x84792c2a999c0c12a0a0e00fbadb090cb2f84ad6（scout: u_scout_tx_earners、2026-12-23 18:34 JST 更新）
+
+- 手口：selector 0x2f139e4f（全取引の流し見で検出）（呼び出し先 0x22ea738c91c848b7476f13d316305773b942ad0d）
+- 直近24時間：64 回、推定利益 310.18 ドル、平均ガス代 0.0164 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x2f55cd3a89c830974aa75c121467b4099b25e65755b00cf760452ce53e5fe142, 0x71ee35108f700c4ed1ec105e578cbe166b147d0378822cf2981756a413041744, 0x7099f57cbf26f717626b7fc0ce9de951385aba6b82cf4a03103c34244f86d57e, 0x2f9995b135658e2451ec67dbd57adecc2d05f5fa9dd26a4dfc466980d4b7b019, 0xa8ebbe5fe6b07dbd7cfb85738ab2eef9e7828fa713fdbf570b4ecd2a4622f8a7
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

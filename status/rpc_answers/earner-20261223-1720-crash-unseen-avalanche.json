@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner",
  "asked": "12-05 の値下がりで、まだ数えていない清算・報酬の印 38 個（番地を絞らない）",
- "answered_at": "2026-12-23 18:15:23 JST",
+ "answered_at": "2026-12-23 18:32:16 JST",
  "lane": "research",
  "calls": [
   {
@@ -56,7 +56,10 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 4000,
@@ -114,14 +117,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
    },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
+   "chunks": 1,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x617b347",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -173,8 +176,11 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 31327.8
   }
- ],
- "busy": 3
+ ]
 }
