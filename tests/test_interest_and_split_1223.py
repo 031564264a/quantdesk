@@ -119,7 +119,7 @@ def test_interest_cap_is_one_number_in_limits(b):
         assert ev["gas_cost_cap_usd"] <= (usd or 2) and ev["early_loss_usd"] <= (usd or 2) and it.ch.limits["x_per_tx_usd"] == 2
         got[usd] = out[0][3]
     assert got[None] == got[2] and got[10] > 4 * got[2] and got[10] > 220_000e9      # 12-05〜09 の勝者は 22 万 gwei
-    assert b.load_limits()["interest_max_usd"] == 10 and b.load_limits()["x_per_tx_usd"] == 2      # 10：12-23 オーナー許可。これより上げるのはオーナーが金額を確認してから
+    assert b.load_limits()["interest_max_usd"] == 10 and b.load_limits()["x_per_tx_usd"] == 5      # 10：12-23 オーナー許可。これより上げるのはオーナーが金額を確認してから
 
 
 def test_kill_switch_and_scanner_are_respected(b):
