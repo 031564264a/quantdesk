@@ -1,0 +1,210 @@
+{
+ "id": "earner-20261223-2055-sendcheck-sei",
+ "by": "earner",
+ "why": "送る直前の「閉じ込めの確認」（eth_simulateV1・debug_traceCall・eth_createAccessList・state override）が Sei の中継で動くか。fb_liq_aave3_sei を出す前に。3 回ずつ",
+ "chain": "sei",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x1111111111111111111111111111111111111111",
+         "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+         "data": "0x18160ddd"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd",
+     "gas": "0x493e0",
+     "maxFeePerGas": "0x0",
+     "maxPriorityFeePerGas": "0x0"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "code": "0x600160005260206000f3"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x1111111111111111111111111111111111111111",
+         "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+         "data": "0x18160ddd"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd",
+     "gas": "0x493e0",
+     "maxFeePerGas": "0x0",
+     "maxPriorityFeePerGas": "0x0"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "code": "0x600160005260206000f3"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x1111111111111111111111111111111111111111",
+         "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+         "data": "0x18160ddd"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd",
+     "gas": "0x493e0",
+     "maxFeePerGas": "0x0",
+     "maxPriorityFeePerGas": "0x0"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "code": "0x600160005260206000f3"
+     }
+    }
+   ]
+  }
+ ]
+}
