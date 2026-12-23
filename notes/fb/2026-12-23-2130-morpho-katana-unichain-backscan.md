@@ -26,3 +26,9 @@
 - 同じ依頼の答えで、**送る直前の確かめ 3 つ（eth_createAccessList・eth_simulateV1・debug_traceCall）は中継の Unichain で全部通った**。閉じ込めの確認は動く見込み（zkSync のようにはならない）。
 - 直近 7 日の Liquidate の印は中継では読めなかった（古いログなし）。過去 24 時間の上乗せ 111 ドルの 1 件（清算者 0x04402f01）の取引は**未確認**のまま。Unichain の借り手は、単位が新しい側の Borrow から覚える分と SEEDS の 6 人だけ＝**古い借り手は見えていない**。
   次の手：Morpho の position を、12-05 の答えに出た市場 5 つについて、Supply/Borrow の印ではなく別の出どころ（金庫の中身・別の提供元）で埋める。
+
+## 追記（21:35）：Unichain の古い借り手を Morpho の公開 API からも覚える
+- 仮説：古いログが読めないので、単位は SEEDS の 6 人と新しい Borrow しか見ていない（成績表 21:22：watching 0）。Morpho の公開 API は Optimism・Polygon の単位（fb_liq_morpho_op ほか）が同じ問い合わせで使っている。
+- 直し：`refresh_api`（chainId 130、健全度 1.25 以下、10 分おき、足すだけ）。API が Unichain を返さない・落ちているときはエラーに数えず 30 分後に聞き直す。
+- **未確認**：この PC からは Web を使わないので、API が chainId 130 を返すかは確かめていない。次の回に成績表の `api_added`（足した人数）・`api_ok_t`・`api_note` を見る。前の値：n_known は SEEDS の 6 人。後の値：次の回。
+- テスト：`test_refresh_api_adds_old_borrowers_and_is_soft_on_failure`（足す・間隔・落ちたとき）。

@@ -368,3 +368,39 @@ def test_scan_back_learns_relay_limit_and_pauses_without_archive(monkeypatch):
     n = len(asked)
     u.scan_back(st, res)                                         # 休みの間は聞かない
     assert len(asked) == n
+
+
+def test_refresh_api_adds_old_borrowers_and_is_soft_on_failure(monkeypatch):
+    """古い借り手は Morpho の API からも覚える（足すだけ）。API が落ちてもエラーに数えず、30 分後にもう一度聞く。"""
+    m, a, b = "0x" + "ab" * 32, "0x" + "11" * 20, "0x" + "22" * 20
+    calls = []
+
+    class R:
+        def __init__(self, j):
+            self._j = j
+
+        def json(self):
+            return self._j
+
+    class S:
+        mode = "ok"
+
+        def post(self, url, json=None, headers=None, timeout=None):
+            calls.append((url, json["variables"]))
+            if S.mode == "down":
+                raise OSError("down")
+            if S.mode == "err":
+                return R({"errors": [{"message": "unknown chain"}]})
+            return R({"data": {"marketPositions": {"items": [{"user": {"address": a.upper().replace("0X", "0x")}, "market": {"marketId": m}},
+                                                               {"user": {"address": b}, "market": {"marketId": m}}]}}})
+    monkeypatch.setattr(u, "SESSION", S())
+    st, res = {"users": {m: [a]}}, {"fail_kind": {}, "errors": 0}
+    u.refresh_api(st, 1000.0, res)
+    assert calls == [(u.API, {"c": [130], "s": 0})] and st["users"][m] == [a, b] and st["api_added"] == 1 and st["api_next"] == 1000.0 + u.API_EVERY_SEC
+    u.refresh_api(st, 1001.0, res)                               # 間隔の中では聞かない
+    assert len(calls) == 1
+    for mode in ("err", "down"):
+        S.mode = mode
+        t = st["api_next"] + 1
+        u.refresh_api(st, t, res)                                # 落ちてもエラーに数えず、借り手は消さない
+        assert st["users"][m] == [a, b] and res["errors"] == 0 and res["fail_kind"] == {} and st["api_next"] == t + u.API_RETRY_SEC and res["api_note"].startswith("api:")

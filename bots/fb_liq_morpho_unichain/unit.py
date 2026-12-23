@@ -219,6 +219,38 @@ def known(state):
     return state["users"]
 
 
+API, API_CHAIN_ID, API_EVERY_SEC, API_RETRY_SEC, API_PAGES, API_HF = "https://api.morpho.org/graphql", 130, 600, 1800, 3, 1.25
+API_Q = """query($c:[Int!],$s:Int){ marketPositions(first:1000, skip:$s, orderBy: BorrowShares, orderDirection: Desc,
+  where:{healthFactor_lte:%s, chainId_in:$c}) { items { user{address} market{marketId} } } }""" % API_HF
+
+
+def refresh_api(state, now, res):
+    """古い借り手を Morpho の公開 API からも覚える（bots/fb_liq_morpho_op と同じ問い合わせ。足すだけで、消さない）。
+    なぜ：中継の Unichain の提供元は古いログを持たず（12-23 の答え：Archive requests require a personal token）、Borrow のさかのぼりでは古い借り手が見えない。
+    API が Unichain を返さない・落ちているときは、エラーに数えず 30 分後にもう一度聞く（見張りは SEEDS と新しい Borrow の分で続ける）。"""
+    if now < state.get("api_next", 0):
+        return
+    try:
+        users, n = known(state), 0
+        for page in range(API_PAGES):
+            j = SESSION.post(API, json={"query": API_Q, "variables": {"c": [API_CHAIN_ID], "s": page * 1000}}, timeout=20).json()
+            if j.get("errors") or not j.get("data"):
+                raise ValueError(json.dumps(j.get("errors"))[:100])
+            items = j["data"]["marketPositions"]["items"]
+            for it in items:
+                m, who = it["market"]["marketId"].lower(), it["user"]["address"].lower()
+                if who not in users.setdefault(m, []):
+                    users[m].append(who)
+                    n += 1
+            if len(items) < 1000:
+                break
+        state["api_next"], state["api_ok_t"] = now + API_EVERY_SEC, now
+        state["api_added"] = state.get("api_added", 0) + n
+    except Exception as e:  # noqa: BLE001
+        state["api_next"] = now + API_RETRY_SEC
+        res["api_note"] = "api:" + str(e)[:100]
+
+
 def load_markets(state, now):
     """市場の中身（変わらない）を、知らない市場の分だけ読む。"""
     ps = state.setdefault("params", {})
@@ -497,6 +529,7 @@ def _step(state, res):
         state["scan_t"] = now
         judge(state, scan(state, head, res), res)
         scan_back(state, res)
+    refresh_api(state, now, res)
     ps = load_markets(state, now)
     eth = eth_usd(state, now)
     if not eth:
@@ -539,7 +572,7 @@ def _step(state, res):
     close = sorted(rows, key=lambda p: p["hf"])[:5]
     res.update({"watching": len(state.get("watched", [])), "read": n_read, "full": int(full), "liquidatable": len(bad), "looks": looks, "eth_usd": round(eth, 2),
                 "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:], "episodes": dict(list(eps.items())[-5:]),
-                "n_known": sum(len(x) for x in known(state).values()), "n_markets": len([m for m in known(state) if m in ps and ps[m][0] in DECIMALS]),
+                "n_known": sum(len(x) for x in known(state).values()), "api_added": state.get("api_added", 0), "api_ok_t": state.get("api_ok_t"), "n_markets": len([m for m in known(state) if m in ps and ps[m][0] in DECIMALS]),
                 "nearest": [{"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": round(usd(p["mp"][0], p["debt"]), 2),
                              "next_cross_sec": cross_in(p, ts)} for p in close],
                 "scan": {"fwd": state.get("fwd"), "chunk": state.get("chunk"), "back": state.get("back"), "back_chunk": state.get("back_chunk")}, "sec": round(time.time() - now, 2)})
