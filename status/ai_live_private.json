@@ -1,41 +1,6 @@
 {
- "updated": "2026-12-23 10:20 JST",
- "waiting": [
-  {
-   "tx": "0x14578acc7a2417060deef887c818c77b09b3aafcfb0ab6232bf3829950de815f",
-   "nonce": 9,
-   "at": 1797988528.104023,
-   "head": 26689759,
-   "recv_usd": 0.195192,
-   "gas_usd": 0.185018,
-   "max_usd": 0.211635,
-   "tip_gwei": 0.0026,
-   "base_gwei": 0.1248,
-   "check_ms": 747,
-   "unit": "fb_peg_frxusd_v4_eth",
-   "chain": "ethereum",
-   "to": "0x5eb98d48adc659f9a987dc7dfd8666ca42ed249f",
-   "why": "mint 90 USDC 純益 0.0178 ドル（v4）",
-   "age_ms": 857
-  },
-  {
-   "tx": "0x26a0c4ee7308d5c16718b4fb53030af2f87e0190036597be9c3d1a697dbeff42",
-   "nonce": 9,
-   "at": 1797988540.2080786,
-   "head": 26689760,
-   "recv_usd": 0.264684,
-   "gas_usd": 0.24463,
-   "max_usd": 0.286981,
-   "tip_gwei": 0.0423,
-   "base_gwei": 0.1262,
-   "check_ms": 498,
-   "unit": "fb_peg_frxusd_v4_eth",
-   "chain": "ethereum",
-   "to": "0x5eb98d48adc659f9a987dc7dfd8666ca42ed249f",
-   "why": "mint 90 USDC 純益 0.0855 ドル（v4）",
-   "age_ms": 684
-  }
- ],
+ "updated": "2026-12-23 10:29 JST",
+ "waiting": [],
  "last_skips": [
   {
    "at": "2026-12-23 06:33 JST",
@@ -166,12 +131,22 @@
    "at": "2026-12-23 10:05 JST",
    "why": "ガス代が利益か上限を超える（受け取り 0.1358、ガス 0.1351 ドル）",
    "intent": "mint 60 USDC 純益 0.0034 ドル（v4）"
+  },
+  {
+   "at": "2026-12-23 10:29 JST",
+   "why": "試算で取り消し・エラー：{\"code\": -32000, \"message\": \"nonce too high\"}",
+   "intent": "redeem 60 USDC 純益 0.0368 ドル（v4）"
+  },
+  {
+   "at": "2026-12-23 10:29 JST",
+   "why": "試算で取り消し・エラー：{\"code\": -32000, \"message\": \"nonce too high\"}",
+   "intent": "redeem 40 USDC 純益 0.0185 ドル（v4）"
   }
  ],
  "total": {
-  "sent": 42,
+  "sent": 45,
   "landed": 0,
-  "dropped": 40,
+  "dropped": 45,
   "reverted": 0
  }
 }
