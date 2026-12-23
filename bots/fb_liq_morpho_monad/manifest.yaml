@@ -1,0 +1,33 @@
+name: fb_liq_morpho_monad
+author: builder/fable-5.2
+type: liquidation            # 清算（Morpho Blue）。この単位は借り手の健全度と借金を数えるだけ（純益は未確認）
+template: none
+chain: monad
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: true       # 数えるだけ。positive・est_net_usd・依頼は出さない。本番用の契約は付けない
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+labels: {type: 清算, continuity: 値下がりの日だけ（12-05 の約 2.5 時間に 117 件）, counterpart: active, competition: いる（大きい 5 件は 5 者・同じブロック）, capital: 売って返す}
+earner_evidence: >
+  notes/earners/2026-12-23-monad-morpho-liquidation.md。Morpho 0xd5d960e8c380b724a48ac59e2dff1b2cb4a1eaee、貸す通貨 USDC 0x754704bc059f8c67012fed69bc8a327a5aafb603。
+  証拠の取引 0x1096d07374eecd705c464ad7f0bf97598e5a4aafcbe411837a1dbe0fd1e7d8ea（Monad・ブロック 127,986,596・12-05、返済 6,316.60 USDC、
+  取り手 0xce6b76eb09571147bfc033ae97f895874f53f510）。大きい 5 件は 4 件が割れたのと同じブロック、1 件が 1 ブロック後。
+not_duplicate: >
+  Monad を見る Morpho の単位は 0 本だった（bots の monad は fb_liq_euler_monad だけ）。
+simulates: >
+  送る取引の試算はしない。Morpho の market・position とオラクルの price を読んで hf を数えるだけ。
+unverified: >
+  純益（換金のルート・ガス代）、Monad の換金できるお金の表、Morpho が置かれたブロック（さかのぼりの底）、前回の更新からの利息（hf をわずかに高く見る）、
+  中継の先の遅れたノードが新しい側のログに空を返すかどうか、小口の取り手 0x320e6fe2 の利益。
+expectation:
+  expected: "ふだんの日は清算 0 件。市場と借り手はさかのぼりで少しずつ増える。値下がりの日に nearest の hf が 1 に近づき、race_cum が増える（60 秒おきなので lost_race・unknown が多い見込み）。"
+  good_signs:
+    - "markets・borrowers・debt_usd_seen が日ごとに増える（12-24 の最初は 市場 4・借り手 2・85 ドル）"
+    - "nearest に hf 1.1 以下の借り手が出る、opportunities（開いているのを見た数）が 1 以上"
+  bad_signs:
+    - "rpc_lag が半分を超える（中継の先の遅れたノード）"
+    - "race_cum が lost_race・unknown ばかり"
+  compare:
+    - "debt_usd_seen ÷ market_debt_usd（12-24：85 ÷ 21,719）"
+    - "race_cum の won_race ÷（won_race＋lost_race＋unknown）"
