@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "12-05 の値下がりの約 10 時間を、まだ使っていない清算・競売の印 37 個（Maker 型の Kick・Take など）で読む。公開ノードが断ったチェーンの分",
- "answered_at": "2026-12-23 21:10:00 JST",
+ "answered_at": "2026-12-23 21:25:01 JST",
  "lane": "research",
  "calls": [
   {
@@ -37,10 +37,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 66173275 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
    "chunks": 2,
-   "chunk_blocks": 400,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f1b8c5",
    "max_calls": 30
   },
@@ -74,13 +77,10 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 400,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f1b8c5",
    "max_calls": 30
   },
@@ -115,10 +115,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/base/host"
+   },
    "result_so_far": [],
    "chunks": 2,
-   "chunk_blocks": 400,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f1cc4d",
    "max_calls": 30
   },
@@ -152,12 +155,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 400,
-   "failed_from_block": "0x3f1cc4d",
-   "max_calls": 30
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
+   "ms": 20837.2
   },
   {
    "method": "eth_getLogs",
@@ -190,7 +192,10 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 400,
@@ -304,10 +309,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 400,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f1f35d",
    "max_calls": 30
   },
@@ -344,9 +349,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3f20b95",
+   "failed_from_block": "0x3f20d25",
    "max_calls": 30
   },
   {
@@ -379,17 +384,14 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 8,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3f20a05",
+   "failed_from_block": "0x3f20eb5",
    "max_calls": 30
   }
  ],
- "incomplete": 5,
+ "incomplete": 1,
  "busy": 3
 }
