@@ -440,13 +440,56 @@ def quiet(chain, now=None):
     return bool(q) and ((time.time() if now is None else now) + q[1]) % q[0] < q[1] + q[2]
 
 
+# 12-24 オーナー決定（案 C）：同じアドレスから送るプログラム（この bot・liq_morpho_base・送る係 live/ai_live.py）は、送った後に
+# 「最後に出した番号と時刻」をチェーンごとのファイルに書き、番号を決める側は max(pending, 最後 + 1) を使う。ロックは持たない。
+# 10 秒より古い記録は使わない。書けない・読めないときは今までどおり（pending と、このプロセスの中の記録だけ）。送る条件・上限・守りは変えない。
+# 場所：live/nonce/<チェーン名>.json（環境変数 QD_NONCE_DIR で変えられる。チェーン名は中継の名前＝「@」の前）。
+# 中身：{"nonce": 最後に出した番号, "t": 書いた時刻（UNIX 秒）, "owner": 送り元のアドレス（小文字）, "by": 書いたプログラム}
+def nonce_dir():
+    return Path(os.environ.get("QD_NONCE_DIR") or HERE.parents[1] / "nonce")
+
+
+def nonce_shared(chain, now=None):
+    """ほかのプログラムも含めて、このアドレスが最後に出した番号。無い・古い・読めない・別のアドレスのものは -1。"""
+    try:
+        j = json.loads((nonce_dir() / f"{chain.split('@')[0]}.json").read_text(encoding="utf-8"))
+        if str(j.get("owner", "")).lower() == OWNER.lower() and 0 <= (time.time() if now is None else now) - float(j["t"]) < NONCE_KEEP_SEC:
+            return int(j["nonce"])
+    except Exception:  # noqa: BLE001
+        pass
+    return -1
+
+
+def nonce_share(chain, nonce, by="liq_flash_l2"):
+    """送った番号を書く。もっと先の番号がもう書いてあれば書かない。失敗しても何も起こさない（False を返すだけ）。"""
+    try:
+        name = chain.split("@")[0]
+        if not name or nonce_shared(chain) > nonce:
+            return False
+        d = nonce_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f".{name}.{os.getpid()}.{threading.get_ident()}.tmp"
+        tmp.write_text(json.dumps({"nonce": int(nonce), "t": time.time(), "owner": OWNER.lower(), "by": by}), encoding="utf-8")
+        os.replace(tmp, d / f"{name}.json")      # 読む側が書きかけを見ないように、置き換えで出す
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 class Outbox:
     """同じチェーンの市場どうしで、番号（nonce）と、待っている取引が使いうる残高（wei）を共有する。"""
-    def __init__(self):
-        self.lock, self.last, self.at, self.wei = threading.Lock(), -1, 0.0, 0
+    def __init__(self, chain=""):
+        self.lock, self.last, self.at, self.wei, self.chain = threading.Lock(), -1, 0.0, 0, chain
 
     def next_nonce(self, pending):
-        return max(pending, self.last + 1) if time.time() - self.at < NONCE_KEEP_SEC else pending
+        own = self.last if time.time() - self.at < NONCE_KEEP_SEC else -1
+        return max(pending, own + 1, (nonce_shared(self.chain) if self.chain else -1) + 1)
+
+    def note(self, nonce):
+        """出した番号を覚え、ほかのプログラムにも見えるように書く。"""
+        self.last, self.at = nonce, time.time()
+        if self.chain:
+            nonce_share(self.chain, nonce)
 
 
 _OUT, _OUT_LOCK = {}, threading.Lock()
@@ -454,7 +497,7 @@ _OUT, _OUT_LOCK = {}, threading.Lock()
 
 def outbox(chain):
     with _OUT_LOCK:
-        return _OUT.setdefault(chain.split("@")[0], Outbox())
+        return _OUT.setdefault(chain.split("@")[0], Outbox(chain.split("@")[0]))
 
 
 def submit(fn, *a):
@@ -1302,7 +1345,7 @@ class Chain(threading.Thread):
                 self._error(e)
                 h = "0x" + kec(bytes.fromhex(raw.removeprefix("0x"))).hex()
             if not private:                  # 非公開の口では入らないことがある：番号を使ったことにしない（次の送信が同じ番号で置き換える）
-                box.last, box.at = nonce, time.time()
+                box.note(nonce)
             box.wei += wei
         self.s["sent"] += 1
         lat = round((time.time() - ev["t_detect"]) * 1000)

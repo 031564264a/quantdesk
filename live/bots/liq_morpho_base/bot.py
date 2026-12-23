@@ -471,6 +471,44 @@ def find_routes(coll, loan):
 LOCK = threading.Lock()
 
 
+# 12-24 オーナー決定（案 C）：同じアドレスから送るプログラム（この bot・liq_flash_l2・送る係 live/ai_live.py）は、送った後に
+# 「最後に出した番号と時刻」をチェーンごとのファイルに書き、番号を決める側は max(pending, 最後 + 1) を使う。ロックは持たない。
+# 10 秒より古い記録は使わない。書けない・読めないときは今までどおり pending だけ。送る条件・上限・守りは変えない。
+# 場所と中身は live/bots/liq_flash_l2/bot.py と同じ（bot は自己完結なので、同じ関数をここにも置く）：
+# live/nonce/base.json（QD_NONCE_DIR で変えられる）、{"nonce": 番号, "t": UNIX 秒, "owner": 送り元（小文字）, "by": 書いたプログラム}
+NONCE_KEEP_SEC, NONCE_CHAIN = 10, "base"
+
+
+def nonce_dir():
+    return Path(os.environ.get("QD_NONCE_DIR") or HERE.parents[1] / "nonce")
+
+
+def nonce_shared(now=None):
+    """ほかのプログラムも含めて、このアドレスが Base で最後に出した番号。無い・古い・読めない・別のアドレスのものは -1。"""
+    try:
+        j = json.loads((nonce_dir() / f"{NONCE_CHAIN}.json").read_text(encoding="utf-8"))
+        if str(j.get("owner", "")).lower() == OWNER.lower() and 0 <= (time.time() if now is None else now) - float(j["t"]) < NONCE_KEEP_SEC:
+            return int(j["nonce"])
+    except Exception:  # noqa: BLE001
+        pass
+    return -1
+
+
+def nonce_share(nonce):
+    """送った番号を書く。もっと先の番号がもう書いてあれば書かない。失敗しても何も起こさない。"""
+    try:
+        if nonce_shared() > nonce:
+            return False
+        d = nonce_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f".{NONCE_CHAIN}.{os.getpid()}.{threading.get_ident()}.tmp"
+        tmp.write_text(json.dumps({"nonce": int(nonce), "t": time.time(), "owner": OWNER.lower(), "by": "liq_morpho_base"}), encoding="utf-8")
+        os.replace(tmp, d / f"{NONCE_CHAIN}.json")
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def log_event(ev):
     with LOCK, open(HERE / f"{MODE}.jsonl", "a") as f:
         f.write(json.dumps(ev) + "\n")
@@ -1054,10 +1092,11 @@ class Bot:
         need = int((cost + SAFETY_USD) / max(w["lpx"], 1e-12) * 10 ** w["ldec"]) + 1
         min_profit = max(best["profit"] * 8 // 10, need)
         data = liq_data(best["mp"], w["user"], best["seized"], best["shares"], best["route"], min_profit)
-        nonce = int(rpc("eth_getTransactionCount", [OWNER, "pending"]), 16)
+        nonce = max(int(rpc("eth_getTransactionCount", [OWNER, "pending"]), 16), nonce_shared() + 1)
         tx = {"chainId": CHAIN_ID, "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee, "gas": gas,
               "to": CONTRACT, "value": 0, "data": "0x" + data.hex()}
         h = rpc("eth_sendRawTransaction", [sign_tx(tx, self.signer)])
+        nonce_share(nonce)
         self.s["sent"] += 1
         log_event({"event": "sent", **ev, "tx": h, "min_profit": min_profit})
         rec = None

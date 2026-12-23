@@ -28,3 +28,12 @@ if sys.platform == "win32":
     def _post(url, *a, **k):
         return (_keep.post if str(url).startswith("http://127.0.0.1:") else _new)(url, *a, **k)
     requests.post = _post
+
+
+# 12-24：番号（nonce）の共有のファイル（live/nonce/）を、テストごとに空の場所へ向ける（本物の場所に書かない・テストどうしで混ざらない）。
+import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def _nonce_dir(tmp_path, monkeypatch):
+    monkeypatch.setenv("QD_NONCE_DIR", str(tmp_path / "nonce"))

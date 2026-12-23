@@ -703,7 +703,7 @@ class Follow(threading.Thread):
             if raw is None:
                 raw = a.sign_tx(liq, ch.signer)
             h = a.rpc(self.n, "eth_sendRawTransaction", [raw])
-            self.box.last, self.box.at = nonce, time.time()
+            self.box.note(nonce)
         self.s["sent"] += 1
         self.s["sent_more"] = self.s.get("sent_more", 0) + 1
         ch.s["sent"] = ch.s.get("sent", 0) + 1
@@ -731,7 +731,7 @@ class Follow(threading.Thread):
             try:
                 raws = [ready, a.sign_tx(liq, ch.signer)]
             except Exception as e:  # noqa: BLE001  1 本目はもう出た：番号を進め、最悪の額を損に数えさせる（guarded_send）
-                self.box.last, self.box.at = nonce, time.time()
+                self.box.note(nonce)
                 raise AnchorSent(f"{type(e).__name__}: {e}"[:160]) from e
             self._sign_ms(t1)
             self.s["presign_used"] = self.s.get("presign_used", 0) + 1
@@ -748,7 +748,7 @@ class Follow(threading.Thread):
                     a.rpc(self.n, "eth_sendRawTransaction", [raws[0]])
                 except Exception as e2:  # noqa: BLE001
                     self._err(e2)
-        self.box.last, self.box.at = nonce + 1, time.time()
+        self.box.note(nonce + 1)
         self.s["sent"] += 1
         ch.s["sent"] = ch.s.get("sent", 0) + 1
         return h, time.time(), cost
