@@ -3,7 +3,7 @@
  "chain": "monad",
  "by": "scout",
  "asked": "12-05 の値下がりの約 10 時間を、まだ使っていない清算・競売の印 37 個（Maker 型の Kick・Take など）で読む。公開ノードが断ったチェーンの分",
- "answered_at": "2026-12-24 08:16:09 JST",
+ "answered_at": "2026-12-24 08:24:50 JST",
  "lane": "research",
  "calls": [
   {
@@ -154,7 +154,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x79f9a23",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -264,7 +272,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 7,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x79fc1fb",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -377,12 +393,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 1000,
-   "failed_from_block": "0x79fd0d3",
-   "max_calls": 300
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 109.0
   },
   {
    "method": "eth_getLogs",
@@ -415,9 +430,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 8,
    "chunk_blocks": 100,
    "failed_from_block": "0x79fe5eb",
    "max_calls": 300
@@ -452,7 +470,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 214.8
   },
   {
    "method": "eth_getLogs",
@@ -485,7 +507,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "message": "getLogs request exceeded max allowed range",
+    "code": -32012
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x79ff7e3",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -1163,6 +1193,5 @@
    "failed_from_block": "0x7a095b3",
    "max_calls": 300
   }
- ],
- "incomplete": 6
+ ]
 }
