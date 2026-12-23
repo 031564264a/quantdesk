@@ -128,6 +128,12 @@ RATE_UP_SEC = 60.0
 # 断りが 0.5% 以下の提供元は 2 割だけ下げ、もとの半分より下げない。3 回続けて断られたら、または 0.5% を超えたら、今までどおり半分ずつ。外す秒数は変えない。
 RARE_REFUSAL = 0.005
 RARE_MIN_CALLS = 200
+# 12-23 16:00 meta（P172 の続き）：速さは戻ったが live:polygon の待ちは 0.31 のまま。待ちの 26〜29% は polygon_public が 1 回の 429 で 10 秒休んでいる間、
+# 残りは本番に出た単位（unit）が同じ polygon_public・drpc を先に使い切っている間だった。
+# ① めったに断らない提供元の最初の 1 回は 3 秒だけ外す（続けば今までどおり倍々）。② 本番が空きに困ったチェーンでは、その後 60 秒、unit は
+# 本番の第一候補（live の付いた pub_ 以外）を最後に使う。模擬は notes/meta/2026-12-23-1600.md
+RARE_COOLDOWN = 3.0
+UNIT_YIELD_SEC = 60.0
 FAIL_ALPHA = 0.05        # 失敗の割合（指数平均）の重み
 FAIL_HALF_SEC = 600.0    # 使われない間は 10 分で半分に忘れる（後回しのまま戻れなくなるのを防ぐ）
 FAIL_DEMOTE = 0.12       # これを超えたら、ほかの提供元より後に使う
@@ -291,6 +297,7 @@ class Provider:
 
     def back_off(self, now: float, kind: str) -> float:
         """外す秒数を返す。同時に飛んでいた要求がまとめて断られても 1 回と数える。"""
+        rare = False
         if now >= self.cooldown_until:
             self.streak += 1
             if kind == "rate_limited":
@@ -301,6 +308,8 @@ class Provider:
                 else:
                     self.rate_now = max(min(RATE_MIN, self.rps), now_rps / 2)
                 self.rate_at = now
+            if rare and self.streak == 1:
+                return RARE_COOLDOWN
         return min(BACKOFF_MAX[kind], BACKOFF_FIRST[kind] * 2 ** min(20, max(0, self.streak - 1)))
 
     def rps_ok(self, now: float, room: int = 0) -> bool:
@@ -324,6 +333,7 @@ class Router:
         self.clock = clock
         self.sleep = sleep
         self.max_waits = max_waits
+        self.live_short = {}                 # チェーン -> 本番が最後に「空きの提供元が無い」に当たった時刻
         self.live_seen = {}                  # チェーン -> 本番が最後に呼んだ時刻
         self.unit_waiting = defaultdict(int)  # 同じく、本番に出た作り手の単位の待ち
         self.live_waiting = defaultdict(int)  # チェーン -> いま空きを待っている本番の呼び出しの数
@@ -373,6 +383,7 @@ class Router:
         cands = []
         top = lane in ("live", UNIT_LANE)
         live_on = not top and now - self.live_seen.get(chain, -1e18) <= LIVE_ACTIVE_SEC
+        aside = lane == UNIT_LANE and now - self.live_short.get(chain, -1e18) <= UNIT_YIELD_SEC
         for p in self.on_chain(chain):
             if not lane_ok(lane, p) or now < p.cooldown_until:
                 continue
@@ -395,10 +406,14 @@ class Router:
             if lane == "research" and rem < self.research_block:
                 continue                      # 枠が減ったら research から断る
             keyed = 0 if (lane == "live" and p.name.startswith("pub_")) else 1   # live はキー付きの提供元を先に
+            if aside and "live" in p.lanes and not p.name.startswith("pub_"):
+                keyed = 0                     # 本番の第一候補は最後に使う（ほかが空いていなければ使う）
             sound = 0 if p.fail_score(now) > FAIL_DEMOTE else 1   # 12-22：失敗の多い提供元は後回し
             cands.append((sound, keyed, rem, p))
         if not cands:
             self.pick_miss_by[f"{lane}:{chain}"] += 1
+            if lane == "live":
+                self.live_short[chain] = now
             return None
         cands.sort(key=lambda c: c[:3], reverse=True)
         return cands[0][-1]

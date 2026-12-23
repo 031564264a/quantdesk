@@ -15,7 +15,7 @@ def prov(calls=10000, refused=12, rps=10):
 
 def test_rare_refusal_cuts_a_little():
     p = prov()
-    assert p.back_off(100.0, "rate_limited") == 10      # 外す秒数は変えない
+    assert p.back_off(100.0, "rate_limited") == 3      # 最初の 1 回は 3 秒（12-23 16:00。前は 10 秒）
     assert p.eff_rps() == pytest.approx(8.0)
 
 
