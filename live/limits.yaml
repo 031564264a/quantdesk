@@ -8,7 +8,10 @@ n_daily_loss_usd: 20       # 12-23 オーナー指示で 2 → 20。1日の損�
 # 12-22 オーナー指示「許可されたチェーンの一覧は取り下げ。選択肢を狭めたくない」：下の表は出してよいチェーンの一覧ではない。
 # 表に無いチェーンにも出してよく、そのときは 1 回・1 日の金額の上限で守る。0 と書いたチェーンだけ出さない。
 # 12-23：arbitrum 0.5 → 3（12-05 の大口 10 件の基本料金は 0.37〜1.20 gwei。ふだんは 0.02）。
-max_gas_gwei: {ethereum: 0.7, arbitrum: 3, base: 0.5, polygon: 500, optimism: 0.5, scroll: 0.5, ink: 0.5, gnosis: 5, mantle: 100, avalanche: 25, bsc: 1, hyperevm: 1, celo: 250}
+# 12-23 13:20 オーナー許可「はい」（P169 の提案どおり）：avalanche 25 → 230、gnosis 5 → 1000、hyperevm 1 → 20、base 0.5 → 0.85。
+# 12-05 の底の基本料金の中央値は avalanche 191・gnosis 12.8・hyperevm 39・base 0.35（最大 1.13）で、前の値では送れない時があった。
+# 新しい値は、150 万ガスの清算が 1 回の上限（x_per_tx_usd 2 ドル）に届く値段の少し下。金額の上限は変えていない。
+max_gas_gwei: {ethereum: 0.7, arbitrum: 3, base: 0.85, polygon: 500, optimism: 0.5, scroll: 0.5, ink: 0.5, gnosis: 1000, mantle: 100, avalanche: 230, bsc: 1, hyperevm: 20, celo: 250}
 # 12-23 オーナー許可「rainも時刻の直前に送る」：時刻に合わせて 8 本続けて送る単位だけの、1 本のガス価格の上限（gwei）。前は無し → 2700。
 # 8 本の合計が最悪でも x_per_tx_usd（1 ドル）に入る値段に、送る係がさらに下げる。過去 14 日の勝者のうち 5 日は 1,361 gwei 以下だった。
 burst_max_gwei: {fb_keeper_rain_poly: 2700}
