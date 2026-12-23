@@ -460,19 +460,43 @@ def burst_quiet(chain, now=None):
     return any(c["chain"] == chain and (now + 20) % c["period"] < 32 for c in BURST.values())
 
 
+_CID = {}      # チェーン → chainId。変わらない値なので 1 回だけ聞く（12-24。前は送るたびに往復 1 回）。送信が失敗したら捨てて聞き直す
+
+
+def chain_id(chain):
+    if chain not in _CID:
+        _CID[chain] = int(rpc(chain, "eth_chainId", []), 16)
+    return _CID[chain]
+
+
+_EARLY_NONCE = {}      # チェーン → 確認の読み取りと同時に読み始めた番号（Future）。execute が send_tx の直前に置き、send_tx が 1 回で取り出す
+
+
 def send_tx(chain, signer, to, data, gas, max_fee, tip):
+    """_EARLY_NONCE に番号があれば、それを使う（12-24。前は確認が全部終わってから読んでいた＝往復 1 回分遅い）。
+    読めていなければ今までどおりここで読む。同じアドレスの別の送信が間に入ると番号が重なり、この 1 本は入らない（損は無い。署名の間は前も同じ）。"""
     import rlp
+    nonce = _EARLY_NONCE.pop(chain, None)      # 必ず取り出す（この先で断っても、古い番号を次の送信に残さない）
     if burst_quiet(chain):
         raise RuntimeError("時刻に合わせて送る単位に番号を譲る（開く前後の 32 秒）")
     t0 = time.time()
-    nonce = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16)
-    cid = int(rpc(chain, "eth_chainId", []), 16)
+    try:
+        nonce = int(nonce.result(3), 16) if nonce is not None else None
+    except Exception:  # noqa: BLE001
+        nonce = None
+    if nonce is None:
+        nonce = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16)
+    cid = chain_id(chain)
     f = [cid, nonce, tip, max_fee, gas, bytes.fromhex(to[2:]) if to else b"", 0, bytes.fromhex(data[2:]), []]
     digest = kec(b"\x02" + rlp.encode(f))
     t1 = time.time()
     v, r, s = signer.sign_digest(digest)
     t2 = time.time()
-    h = rpc(chain, "eth_sendRawTransaction", ["0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()])
+    try:
+        h = rpc(chain, "eth_sendRawTransaction", ["0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()])
+    except Exception:
+        _CID.pop(chain, None)      # 覚えた chainId が違っていた場合に備えて、次は聞き直す
+        raise
     _SEND_MS.update(nonce_ms=_ms(t0, t1), sign_ms=_ms(t1, t2), send_ms=_ms(t2, time.time()))      # 計測だけ
     return h
 
@@ -533,10 +557,11 @@ def native_usd(chain):
 
 
 def fees(chain, limits):
+    f_tip = AUX_POOL.submit(rpc, chain, "eth_maxPriorityFeePerGas", [])      # 12-24：最新ブロックと同時に聞く（前は順番＝往復 2 回）
     blk = rpc(chain, "eth_getBlockByNumber", ["latest", False])
     base = int(blk.get("baseFeePerGas") or "0x0", 16)
     try:
-        tip = int(rpc(chain, "eth_maxPriorityFeePerGas", []), 16)
+        tip = int(f_tip.result(), 16)
     except RuntimeError:
         tip = 0
     g = chain_cap(limits, chain)
@@ -930,9 +955,19 @@ def _probe_read(chain, to, data, toks, at=None):
     return net
 
 
-def _net_after(chain, to, data, cash, fee=None):
-    """(読めたか, 理由, 残るお金の USD)。ログで見る方法と残高で見る方法のうち、使えるほうで確かめる。"""
-    ways = [lambda: cash_delta(chain, to, _sim_logs(chain, to, data), cash), lambda: _net_usd(chain, _probe_net(chain, to, data, fee), cash)]
+def sim_early(chain, to, data):
+    """閉じ込めの確認に使う試しの実行（ログで見る方法）を、ほかの読み取りと同時に出しておく（12-24）。返すのは Future か None。
+    判断（CASH 以外が残らないか・ガス代を引いてプラスか）は今までどおり no_trap_check が、全部の答えがそろってから行う。
+    残高で見る方法のチェーン（PROBE_FIRST）は手数料が決まってからでないと聞けないので、今までどおり後で聞く。"""
+    if not CASH.get(chain) or chain in PROBE_FIRST:
+        return None
+    return AUX_POOL.submit(_sim_logs, chain, to, data)
+
+
+def _net_after(chain, to, data, cash, fee=None, logs=None):
+    """(読めたか, 理由, 残るお金の USD)。ログで見る方法と残高で見る方法のうち、使えるほうで確かめる。
+    logs（sim_early の Future）があれば、ログで見る方法はその答えを使う（同じ読み取りを先に出しただけ。失敗の扱いも同じ）。"""
+    ways = [lambda: cash_delta(chain, to, logs.result() if logs is not None else _sim_logs(chain, to, data), cash), lambda: _net_usd(chain, _probe_net(chain, to, data, fee), cash)]
     errs = []
     for way in ways[1:] if chain == "zksync" else reversed(ways) if chain in PROBE_FIRST else ways:
         try:
@@ -952,12 +987,12 @@ def _token_usd(chain, token, kind):
     return _llama_usd(f"{LLAMA_CHAIN.get(chain, chain)}:{token}")
 
 
-def no_trap_check(chain, to, data, gas_usd, fee=None):
+def no_trap_check(chain, to, data, gas_usd, fee=None, logs=None):
     """(送ってよいか, 理由, 純益 USD)。自分に残るのが換金できるお金だけで、その価値がガス代を超えるときだけ True。"""
     cash = CASH.get(chain)
     if not cash:
         return False, f"{chain} は換金できるお金の表（CASH）に無い：閉じ込めを確かめられない", None
-    ok, why, usd = _net_after(chain, to, data, cash, fee)
+    ok, why, usd = _net_after(chain, to, data, cash, fee, logs)
     if not ok:
         return False, why, None
     if usd - gas_usd <= 0:
@@ -1036,6 +1071,7 @@ def _net_usd(chain, net, cash):
 
 
 BAL_POOL = ThreadPoolExecutor(max_workers=2)
+AUX_POOL = ThreadPoolExecutor(max_workers=8)      # 12-24：POOL の中の仕事（fees）から出す読み取り・番号・試しの実行。POOL に入れ子で出すと詰まるので分ける
 PRIV_POOL = ThreadPoolExecutor(max_workers=6)
 _PRIV_SEEN = {}
 _DEC = {}                                     # (チェーン, トークン) → 桁。変わらないので 1 回だけ聞く
@@ -1686,6 +1722,7 @@ def execute(signer_cls=KmsSigner, now=None):
             try:
                 t_seen = time.time()
                 stage = stage_before(v, chain, t_seen)
+                f_nonce = f_logs = None
                 pre = pre_open(chain, unit, to, data, it["opens_at"], limits) if it.get("opens_at") else None
                 if pre and pre[0]:
                     report["skipped"][f"{unit}@{chain}"] = "開く前：" + pre[0]
@@ -1701,6 +1738,9 @@ def execute(signer_cls=KmsSigner, now=None):
                     f_gas = POOL.submit(rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
                     f_fee, f_px = POOL.submit(fees, chain, limits), POOL.submit(native_usd, chain)
                     f_bal = BAL_POOL.submit(rpc, chain, "eth_getBalance", [OWNER, "latest"])
+                    # 12-24：番号と、閉じ込めの確認の試しの実行も同時に出す（前は確認の後に順番に聞いていた）。使うのは、下の確認を全部通った後だけ
+                    f_nonce = AUX_POOL.submit(rpc, chain, "eth_getTransactionCount", [OWNER, "pending"])
+                    f_logs = sim_early(chain, to, data)
                     f_call.result()
                     gas = int(int(f_gas.result(), 16) * 1.2)
                     max_fee, tip, cap = f_fee.result()
@@ -1725,7 +1765,7 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = "開く前：間に合わない" if time.time() > deadline else None
                 elif not why:
                     t_trap = time.time()
-                    safe, why_t, net_usd = no_trap_check(chain, to, data, cost, (gas, floor))   # 12-18 16:55：閉じ込めの守りと dry run の純益
+                    safe, why_t, net_usd = no_trap_check(chain, to, data, cost, (gas, floor), f_logs)   # 12-18 16:55：閉じ込めの守りと dry run の純益
                     stage["trap_ms"] = _ms(t_trap, time.time())
                     if not safe and net_usd is not None and max_fee < cap:
                         # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
@@ -1749,7 +1789,10 @@ def execute(signer_cls=KmsSigner, now=None):
                     report["skipped"][f"{unit}@{chain}"] = "同じ借り手への取引の結果を待っている"
                     continue
                 _SEND_MS.clear()
+                if f_nonce is not None:
+                    _EARLY_NONCE[chain] = f_nonce
                 h = send_tx(chain, signer, to, data, gas, max_fee, tip)
+                _EARLY_NONCE.pop(chain, None)
                 t_sent = time.time()
                 stage.update(_SEND_MS)
                 state[unit] = now

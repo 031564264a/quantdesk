@@ -285,7 +285,8 @@ def test_parallel_reads_never_send_when_any_check_fails(tmp_path, monkeypatch):
     log = []
     _exec_env(m, monkeypatch, ctr, {"eth_call": boom}, log)         # 12-23 夜：試算もほかの読み取りと同時に聞く（往復 1 回分速い）。取り消しなら送らないのは同じ
     m.execute(signer_cls=lambda k: object(), now=now)
-    assert "eth_call" in log and "eth_simulateV1" not in log and "debug_traceCall" not in log and not sent      # 閉じ込めの試算までは進まない
+    # 12-24：閉じ込めの確認に使う試しの実行も同時に聞くようにした（往復 1 回分速い）ので、eth_simulateV1 は聞かれてよい。送らないのは同じ
+    assert "eth_call" in log and not sent
     _exec_env(m, monkeypatch, ctr)
     r = m.execute(signer_cls=lambda k: object(), now=now)
     assert len(sent) == 1 and r["sent"][0]["block"] == 16
@@ -367,7 +368,7 @@ def test_pre_open_refuses(tmp_path, monkeypatch):
 
 def test_pre_open_after_open_uses_the_usual_check(tmp_path, monkeypatch):
     _, r, sent, calls, _ = _pre(tmp_path, monkeypatch, head_ts=OPEN + 11, clock=OPEN + 13.0)
-    assert sent == [] and "試算で取り消し" in r["skipped"][KICK + "@ethereum"] and "eth_simulateV1" not in calls
+    assert sent == [] and "試算で取り消し" in r["skipped"][KICK + "@ethereum"] 
 
 
 def test_pre_open_is_only_for_listed_unit(tmp_path, monkeypatch):
