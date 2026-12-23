@@ -16,6 +16,7 @@ import collections
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -39,6 +40,14 @@ def quick(chain, calls):
 
 def fresh(src, out):
     txt = "".join(open(f, encoding="utf-8", errors="replace").read().lower() for f in glob.glob("notes/**/*.md", recursive=True))
+    seen = set(re.findall(r"0x[0-9a-f]{8}", txt))  # 番地は集合で引く（12-23 21:15：全文の検索だと 1 分で終わらなかった）
+    words, hit = set(re.findall(r"[a-z0-9]+", txt)), {}
+
+    def said(s):  # 名前がノートに出るか。語が 1 つでも無ければ全文を探さない
+        if s not in hit:
+            hit[s] = all(w in words for w in re.findall(r"[a-z0-9]+", s)) and s in txt
+        return hit[s]
+
     rows = []
     for f in glob.glob(src + "/*.json"):
         d = json.load(open(f, encoding="utf-8"))
@@ -46,7 +55,7 @@ def fresh(src, out):
             for q in p.get("parts") or [p]:
                 live = [a.lower() for a in q.get("contracts_live") or []]
                 name, slug = (q.get("name") or "").lower(), q.get("slug") or "#"
-                if not live or q.get("category") in SKIP or name in txt or slug in txt or any(a[:10] in txt for a in live):
+                if not live or q.get("category") in SKIP or any(a[:10] in seen for a in live) or said(name) or said(slug):
                     continue
                 rows.append({"chain": d.get("relay_chain") or d.get("chain"), "name": q.get("name"), "cat": q.get("category"),
                              "tvl": p.get("tvl_chain") or 0, "reason": q.get("reason"), "addrs": live})
