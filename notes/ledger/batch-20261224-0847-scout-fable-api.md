@@ -112,3 +112,17 @@
 依頼 scout-fable-api-20261224-0847-bsc：3 件
 
 依頼 scout-fable-api-20261224-0847-zksync：3 件
+
+## 追記（08:50〜09:00 JST、受領書で確かめた。rpc_quick）
+
+| チェーン | 送り主 | 呼び出し先 | 回数 | 種類 | 差し引き | 判定 |
+|---|---|---|---|---|---|---|
+| base | 0x5bd27fdc95a8d777280548fe43907e3fb87be977 | 0x0fce3e7c1a4df92bc653a4bed9e8956972be7fcc | 3 | 手持ちの売り買い（0xc799ba26：契約の USDC −2,183.44 と WETH +1.5291 の入れ替え。0x578c45bd：USDC −66.07 と WETH +0.0463。0x5664efc8：手持ちのトークン 0x3f5bf3ed −14.075 と WETH +0.0035） | 輪でない。流し見の +152.67 ドルは片側だけを数えた値 | まねない（own_funds） |
+| bsc | 0x96968c3a6beab68cbf0b5a0dce4013e6b8fc6b01 | 0xdbe4a7cb9887ec5b2f5e655269def6cf3f3bbf5f | 5 | 手持ちの売り（0xad841344：0xf2ec5084 −37.97 と USDT +108.89。0x03d8025b：0x7c821751 を売って USDT +59.37。0xb5b2edce：0x0e63b9c2 −86.37 と USDT +344.61） | 輪でない | まねない（own_funds） |
+| zksync | 0x08b00ceee2fb66029b53d76110b19eeaabfd1e65 | 0x5aea5775959fbc2557cc8789bc1bf90a239d9a91（WETH） | 3 | 0xd0e30db0＝deposit（ETH を包むだけ） | 0 | まねない（包むだけ。受領書は読んでいない） |
+| pls | 0x7f2dd8073cacaeec59b42ec62141ba6cb5541db2 | 0x3e9c37dbda883565493fd36f998df2dd180bc2fa | 1（清算 10 回） | 写しの貸し借り（unFederal・Fuse の Badger の組）の放置された借り手の清算。台帳の番地の無い 3 行（0x6e2aa5bb・0x8e0b2eb3・0x6b576972）は全部この 1 取引 | WPLS +1,295,965、ガス 2,873 PLS ＝ 約 +6.57 ドル | 保留（小さい・放置。earners/2026-12-24-pls-forkcopy-sweep） |
+| pls | 0x953c1ba7029c92741a1739dcd18a8a462109b618 | （契約を置く取引） | 1（清算 20 回） | 写しの Aave v3（0x87870bca）の清算 | 橋の USDC +3.995、ガス 5,867 PLS | 保留（同上） |
+| pls | 0x88e2e7aed8b708e8bcb18eff96493e802548df42 | 0xd4096f9d7e72c5b09a46e72890b4b7205f79c57c | 1 | 同上 | WPLS +944、ガス 675 PLS ＝ ほぼ 0 | まねない（0.01 ドル未満） |
+
+- 番地の無い行（tools/scout_batch_unseen.py）：台帳 600 行のうち 3（上の pls）、借り手 400 のうち 1（pls 0x6ead6939、Uniswap v3 型から 126 回・この 24 時間は 0 回。読んでいない）。
+- research の単位（tools/scout_batch_research.py）：132 本（結果に取引なし 77 本）、拾った取引 397 件、新しい 103 件を 11 チェーンの依頼に出した（scout-fable-api-20261224-0858-research-*。答え待ち）。
