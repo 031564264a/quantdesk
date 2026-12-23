@@ -1,0 +1,27 @@
+name: fb_liq_morpho_unichain
+author: builder/fable-5.2
+type: liquidation            # Morpho（Unichain）。呼び返しの中で担保を Uniswap v4 で 1〜3 段に売って返す 1 取引
+template: none
+chain: unichain
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: まとまって起きる, counterpart: 借り手, competition: 呼び手 3 者。割れてから 9 ブロック以内に取られた, capital: なし}
+earner_evidence: >
+  契約 0xa8fcef0f8959befccd10060df57e51fad3fb44cc：0x7c0b5014b8fa08044a62244415d2891c248888b426da556ae9751c9ea0605434（+30.572497 USDC）、
+  0x4c5b9ed7f3e56995b007b58273d1d2009c6a1de0dbbac72c2642663c13342d44（+10.603704 USDC）。契約 0x27c52abeea146737c72e699d0dacdc1cb9e29cec：
+  0x32ed948a645cfa4f5133a5b8ddd9e9946583d7a7324fc5bf60166f8c65e71dca（塵）。12-05 の値下がり（約 6.7 時間）に Liquidate 9 件。2026-12-23 に公開ノードの受領書で読んだ。
+simulates: >
+  MorphoV4Liquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。返済を 50 ドルから刻んで試し、利益（借入の通貨 USDC・USD₮0 の増分）がいちばん大きい形を選ぶ。
+  過去の再現（公開ノード）：0x7c0b5014… の 1 つ前のブロックで +30.483846 USDC、0x4c5b9ed7… の 1 つ前で +10.603704 USDC（相手と同じ）。
+unverified: >
+  勝てるか（相手は割れてから 9 ブロック＝約 9 秒以内。この単位は 30 秒おき＋割れる寸前は 1 秒おき）。中継に unichain の paper レーンがあり、eth_getLogs と state override が通るか。
+  ガス代に L1 の分が足されるか（相手の受領書は 453,193 ガスで 0.000154 ETH）。借り手の全員（SEEDS は 12-05 に清算された 6 人だけ。残りは単位が Borrow の印から覚える）。USD₮0 の市場の売り場。
+expectation:
+  expected: "値下がりの日だけの相手。12-05 は 9 件（黒字は 2 件：+30.57・+10.60 USDC、残りは塵）。市場は小さい（借入 WBTC/USDC 17.6 千ドル・WETH/USDC 10.3 千ドル）。ふだんの日は機会 0 の見込み（異常ではない）"
+  good_signs: ["値下がりのときに candidates が出て sim_ok になる", "race_cum の won が増える"]
+  bad_signs: ["lost_race だけが増える", "sim_revert_swap ばかり（売り場の値段がオラクルに追いつく前）", "rpc_range・rpc_denied が続く（中継に unichain が無い・ログを断る）"]
+  compare: ["positive：0 → 1 以上", "race_cum の won / lost"]

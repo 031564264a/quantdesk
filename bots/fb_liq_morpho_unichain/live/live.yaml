@@ -1,0 +1,10 @@
+# 12-23 作り手（builder-fable-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：Morpho の清算の呼び返しの中で、担保を Uniswap v4 の PoolManager（hooks なしのプールだけ）で 1〜3 段に売って返す。新しく書いた契約（Base の MorphoLiquidator の v4 版）。
+# owner だけが呼べる・利益が minProfit 未満や換金不足は取り消し・利益（USDC か USD₮0）は同じ取引で owner へ。元手なし。
+# 出すには、live/ai_live.py の CASH に unichain（USDC 0x078d782b…・USD₮0 0x9151434b…）と、owner のアドレスに Unichain のガス代（ETH）が要る（どれも作り手は触らない）。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoV4Liquidator
+chains: [unichain]
+# constructor(owner, morpho, manager, weth)
+args_unichain: [0x8f5ae9cddb9f68de460c77730b018ae7e04a140a, 0x1f98400000000000000000000000000000000004, 0x4200000000000000000000000000000000000006]
