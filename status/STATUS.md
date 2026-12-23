@@ -1,4 +1,4 @@
-# STATUS（12-23 18:37 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 18:40 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-23 18:29 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
-- card 12-23 18:30 codex claimed liq_aave_fork:aave_auto_manta_0x2f9bb7
 - card 12-23 18:30 codex error liq_aave_fork:aave_auto_manta_0x2f9bb7
+- card 12-23 18:39 openrouter:google claimed liq_aave_fork:aave_auto_gnosis_0xfb9b49
+- card 12-23 18:39 openrouter:google error liq_aave_fork:aave_auto_gnosis_0xfb9b49
 - codex 12-23 17:28  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 17:59  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 18:30  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 18:29 openrouter:google HTTP 401 
-- free 12-23 18:29 openrouter:google cardfill: HTTP 401 
 - free 12-23 18:30 openrouter:google no_card 
+- free 12-23 18:39 openrouter:google HTTP 401 
+- free 12-23 18:39 openrouter:google cardfill: HTTP 401 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P159 中継が「eth_getLogs spans at most 10 blocks a call」（-32602、pls）を単位にそのまま返す。（open **close）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P177 dRPC の月の無料枠が切れた（「User monthly free request limit has been reached」code（open（オーナー・研究）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 67 / notes の全ページ 11615
+- 渡したページ 67 / notes の全ページ 11616
