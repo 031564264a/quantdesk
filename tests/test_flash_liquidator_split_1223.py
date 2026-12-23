@@ -120,8 +120,8 @@ def test_guards_stay_the_same(m):
 def test_only_polygon_uses_the_split_contract():
     """12-23 オーナー許可：入れ替えてよいのは Polygon だけ。ほかの市場は今の契約のまま。"""
     import hashlib
-    assert [n for n, c in bot.CHAINS.items() if bot.art_of(c) is bot.ART_SPLIT] == ["polygon"]
-    assert not any(c.get("split") for c in bot.load_targets().values())
+    assert [n for n, c in bot.CHAINS.items() if bot.art_of(c) is bot.ART_DODO] == ["polygon"]      # 12-23 13:17：DODO 版に
+    assert not any(c.get("split") or c.get("dodo") for c in bot.load_targets().values())
     src = (BOTDIR / "contracts" / "src" / "FlashLiquidatorSplit.sol").read_text(encoding="utf-8")
     assert hashlib.sha256(src.encode()).hexdigest() == bot.ART_SPLIT["source_sha256"]
 

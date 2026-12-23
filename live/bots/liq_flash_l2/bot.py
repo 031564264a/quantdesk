@@ -46,9 +46,12 @@ RUNTIME = ART["deployedBytecode"]
 ART_SPLIT = json.loads((HERE / "FlashLiquidatorSplit.json").read_text())      # 担保を 4 本までの道に分けて売る版（12-23 オーナー許可、Polygon だけ）
 
 
+ART_DODO = json.loads((HERE / "FlashLiquidatorDodo.json").read_text())      # 分けて売る版に、DODO V2 の売り場を足したもの（12-23 13:17 オーナー指示、Polygon だけ）
+
+
 def art_of(c):
     """その市場に置く契約。CHAINS の split が True なら分けて売る版。"""
-    return ART_SPLIT if c.get("split") else ART
+    return ART_DODO if c.get("dodo") else ART_SPLIT if c.get("split") else ART
 
 
 def same_code(code, art):
@@ -119,7 +122,7 @@ SAFETY_USD = 0.01  # 12-15 19:34 オーナー指示「小さくても利益が�
 # プール：bots/liq_paper_aave/markets.json で確かめ済み。ルーター：Uniswap の公式の配置一覧（SwapRouter02）。
 CHAINS = {
     "polygon": {"chain_id": 137, "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
-                "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45", "split": True,
+                "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45", "split": True, "dodo": True,
                 "wnative": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270", "block_sec": 2.0, "log_chunk": 2000, "l1_fee_usd": 0.0, "graph_id": "Co2URyXjnxaw8WqxKyVHdirq9Ahhm5vcTs4dMedAq211"},
     "arbitrum": {"chain_id": 42161, "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
                  "router": "0x68b3465833fb72A70ecDF485E0e4C7bD8665Fc45",
@@ -649,6 +652,7 @@ class Chain(threading.Thread):
         self.n, self.c = name, cfg
         self.limits, self.ledger, self.signer = limits, ledger, signer
         self.contract = os.environ.get(f"CONTRACT_{name.upper().replace('@', '_')}", "") if MODE == "send" else DRY_ADDR
+        self.dodo = bool(cfg.get("dodo")) if MODE != "send" else False
         self.split = bool(cfg.get("split")) if MODE != "send" else False      # 本番は、置いてある契約を check_contract で見てから True にする
         self.s = stats.setdefault(name, {})
         for k in ("blocks", "candidates", "sim_ok", "sim_positive", "sim_revert", "skipped", "sent", "landed", "reverted", "errors"):
@@ -1275,7 +1279,11 @@ class Chain(threading.Thread):
             return
         try:
             code = rpc(self.n, "eth_getCode", [self.contract, "latest"]).lower()
-            self.split = same_code(code, ART_SPLIT)
+            if len(code) <= 2:      # 遅れている提供元は空を返すことがある：読めるまで確かめ直す
+                raise RuntimeError("empty code")
+            self.dodo = same_code(code, ART_DODO)
+            self.split = self.dodo or same_code(code, ART_SPLIT)
+            self.s["contract_dodo"] = self.dodo
             self.s["contract_split"], self.s["contract_outdated"] = self.split, not same_code(code, art_of(self.c))
             self.s.pop("contract_check_error", None)
         except Exception as e:  # noqa: BLE001

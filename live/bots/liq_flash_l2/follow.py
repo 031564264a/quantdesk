@@ -33,7 +33,7 @@ GAS_SPEC = 24_000_000            # 1 回の試算に並べる清算のガスの�
 
 
 def gas_cap(plan):
-    return GAS_SPLIT if plan["fee"].startswith("split:") else GAS_SIM
+    return GAS_SPLIT if plan["fee"].startswith(("split:", "dodo")) else GAS_SIM
 
 
 def within_gas(spec):
@@ -54,6 +54,28 @@ WETH_FEES = ("500/500", "500/3000")
 # 契約が分けて売る版（bot.py の ch.split）のときだけ。返す額は 500 ドルきざみ
 SPLIT_MIN_USD, SPLIT_UNIT, SPLIT_GAIN = 5000, 500, 0.5
 SPLIT_STEPS = (1, 2, 3, 4, 6, 8, 10, 14, 20)
+
+
+# 12-23 13:17 オーナー指示「利益が出る方を優先」（notes/2026-12-23-1250-polygon-dodo-route.md）：DODO V2 のプールでも売る。
+# 契約が DODO 版（bot.py の ch.dodo）のときだけ。まねた相手 0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa（99489697）
+DODO_MIN_USD = 3000      # 小さい清算では今までの道の方が残る（99498139：借入 1,169 ドルで 64.2 → 56.9 ドル）
+DODO_POOL, DODO_BASE, DODO_QUOTE = ("0x1093ced81987bf532c2b7907b2a8525cd0c17295", "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
+                                    "0x2791bca1f2de4661ed88a30c99a7a9449aa84174")      # WPOL を売って USDC.e を受け取る
+DODO_TAIL = {"0xc2132d05d31c914a87c6611c10748aeb04b58e8f": 100, "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359": 100,      # 借入が USDT・USDC・DAI・WETH なら
+             "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063": 100, "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619": 500}      # Uniswap v3 で続けて替える
+
+
+def dodo_path(coll, debt):
+    """FlashLiquidatorDodo の DODO の道：担保 ffffff プール USDC.e [手数料 借入]。使えない組なら None。"""
+    c, d, x = coll.lower(), debt.lower(), lambda a: bytes.fromhex(a[2:])
+    if c != DODO_BASE or (d != DODO_QUOTE and d not in DODO_TAIL):
+        return None
+    p = x(c) + b"\xff\xff\xff" + x(DODO_POOL) + x(DODO_QUOTE)
+    return p if d == DODO_QUOTE else p + DODO_TAIL[d].to_bytes(3, "big") + x(d)
+
+
+def is_dodo(path):
+    return path[20:23] == b"\xff\xff\xff"
 
 
 def best_split(quotes, cap, unit_cost):
@@ -160,7 +182,8 @@ class Follow(threading.Thread):
             for amt in self.amounts(d_bal, d_usd, total):
                 got = min(int(amt * d_px * self.bonus.get(c, 1.05) / c_px * 10 ** c_dec / 10 ** d_dec), c_bal)
                 weth = [r for r in a.weth_routes(c, d, self.n) if r[0].rsplit(":", 1)[-1] in WETH_FEES]
-                for name, path in a.routes(c, d, ch.c, self.n) + weth:
+                dodo = dodo_path(c, d) if getattr(ch, "dodo", False) is True and d_usd >= DODO_MIN_USD else None
+                for name, path in a.routes(c, d, ch.c, self.n) + weth + ([("dodo", dodo)] if dodo else []):
                     opts.append((c, amt, got, name, path))
         if not opts:
             return []
@@ -195,7 +218,8 @@ class Follow(threading.Thread):
                 mid = o[4][23:43] if len(o[4]) > 43 else b""       # 途中の通貨が違えば、使うプールは全部別（受取額を足してよい）
                 if mid not in legs or p > legs[mid][0]:
                     legs[mid] = (p, o[4])
-        paths = [p for _, p in sorted(legs.values(), key=lambda x: -x[0])[:3]]
+        top3 = sorted(legs.values(), key=lambda x: (not is_dodo(x[1]), -x[0]))[:3]      # DODO は量が多いほど有利なので、小さい額の順位では落とさない
+        paths = [p for _, p in sorted(top3, key=lambda x: -x[0])]
         if len(paths) < 2:
             return []
         bonus = self.bonus.get(c, 1.05)
@@ -219,6 +243,12 @@ class Follow(threading.Thread):
     def quote(self, part):
         """経路ごとの受取額。薄いプールの見積もりはガスを使い切り、まとめた全部が「out of gas」になるので、そのときは 1 本ずつ聞き直す。"""
         a = self.api
+        dodo = [i for i, o in enumerate(part) if is_dodo(o[4])]
+        if dodo:
+            out = dict(zip(dodo, self.quote_dodo([part[i] for i in dodo])))
+            rest = [i for i in range(len(part)) if i not in out]
+            out.update(zip(rest, self.quote([part[i] for i in rest]) if rest else []))
+            return [out[i] for i in range(len(part))]
         calls = [(self.quoter, a.sel("quoteExactInput(bytes,uint256)") + encode(["bytes", "uint256"], [o[4], o[2]])) for o in part]
         try:
             res = a.multicall(self.n, calls)
@@ -229,6 +259,18 @@ class Follow(threading.Thread):
                 raise
             return [x for o in part for x in self.quote([o])]
         return [int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else None for ok, b in res]
+
+    def quote_dodo(self, part):
+        """DODO で受け取る USDC.e を聞き、続きがあれば Uniswap v3 の見積もりに渡す。"""
+        a = self.api
+        res = a.multicall(self.n, [(DODO_POOL, a.sel("querySellBase(address,uint256)") + encode(["address", "uint256"], [a.OWNER, o[2]])) for o in part])
+        got = [int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else None for ok, b in res]
+        tail = [i for i, o in enumerate(part) if got[i] and len(o[4]) > 63]
+        if tail:
+            more = self.quote([(None, None, got[i], "", part[i][4][43:]) for i in tail])
+            for i, v in zip(tail, more):
+                got[i] = v
+        return got
 
     def prep(self):
         a, ch = self.api, self.ch

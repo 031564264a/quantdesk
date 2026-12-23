@@ -81,6 +81,8 @@ def test_morpho_redeploy_when_outdated(tmp_path, monkeypatch):
         if not send:
             return 0, "base: owner 0x 残高 $1.0000 / ガス 1 / maxFee 0.1 gwei / 上限の費用 $0.0100\n"
         return 0, "status 0x1 契約のアドレス: 0x" + "4" * 40 + "\n"
-    assert m.morpho_redeploy(rep, today, lim, deploy=deploy, code=lambda c, a: "0x") is True
+    # 空の返事（読めなかった）では出さない。中身が違う（古い版）ときだけ入れ直す
+    assert m.morpho_redeploy(rep, today, lim, deploy=lambda k, s: 1 / 0, code=lambda c, a: "0x") is False and rep["morpho"].startswith("code_unreadable")
+    assert m.morpho_redeploy(rep, today, lim, deploy=deploy, code=lambda c, a: "0xaaaa") is True
     t = m.MORPHO_ENV.read_text()
     assert "CONTRACT_BASE=0x" + "4" * 40 in t and t.count("CONTRACT_BASE=") == 1 and "KMS_KEY_ID=abc" in t

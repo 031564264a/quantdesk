@@ -202,7 +202,7 @@ def _ar(tmp_path, monkeypatch, new_code=None):
     m.markets = lambda: ["polygon"]
     old, new = "0x" + "1" * 40, "0x" + "2" * 40
     m.ENV.write_text(f"KMS_KEY_ID=abc\nCONTRACT_POLYGON={old}\nCONTRACT_BASE=0x{'3' * 40}\n")
-    want = json.loads((BOT / "FlashLiquidatorSplit.json").read_text())["deployedBytecode"]
+    want = json.loads((BOT / m.SPLIT_ART).read_text())["deployedBytecode"]
     codes, sent = {old: "0xaaaa", new: new_code or want}, []
 
     def deploy(market, key, send):
@@ -233,6 +233,44 @@ def test_swap_keeps_the_old_contract_when_the_new_code_is_wrong(tmp_path, monkey
     for k in (60, 300):
         r = go(m.SPLIT_NOT_BEFORE + k)
     assert sent == ["polygon"] and not runs and f"CONTRACT_POLYGON={old}" in m.ENV.read_text() and "deploy_failed" in r["split_polygon"]
+
+
+@pytest.mark.parametrize("bad", ["empty", "error"])
+def test_unreadable_code_never_deploys_a_second_copy(tmp_path, monkeypatch, bad):
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+
+    def code(c, a):
+        if bad == "error":
+            raise RuntimeError("no capacity for lane")
+        return "0x"
+    rep, today = {"deployed": []}, {"deploys": 0, "spent_est_usd": 0.0}
+    try:
+        assert not m.split_redeploy(rep, today, {}, deploy=lambda *a: sent.append(a), code=code, now=m.SPLIT_NOT_BEFORE + 60)
+    except RuntimeError:
+        assert bad == "error"
+    assert not sent
+
+
+def test_relay_error_is_not_read_as_empty_code(tmp_path, monkeypatch):
+    import requests
+    m = _ar(tmp_path, monkeypatch)[0]
+    monkeypatch.setattr(requests, "post", lambda *a, **k: NS(json=lambda: {"error": {"message": "no capacity"}}))
+    with pytest.raises(RuntimeError):
+        m.code_at("polygon", "0x" + "1" * 40)
+
+
+def test_mark_stays_when_the_env_cannot_be_written(tmp_path, monkeypatch):
+    m, go, sent, runs, old, new = _ar(tmp_path, monkeypatch)
+    real = m.os.replace
+
+    def rep(a, b):
+        if str(b) == str(m.ENV):
+            raise PermissionError("read only")
+        return real(a, b)
+    monkeypatch.setattr(m.os, "replace", rep)
+    for k in (60, 300, 600):
+        go(m.SPLIT_NOT_BEFORE + k)
+    assert sent == ["polygon"] and f"CONTRACT_POLYGON={old}" in m.ENV.read_text()
 
 
 def test_split_gets_enough_gas_but_the_batch_stays_bounded():

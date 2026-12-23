@@ -42,7 +42,9 @@ MORPHO_ENV = ETC / "liq_morpho_base.env"
 MORPHO_SERVICE = "qd-live-liq-morpho-base"
 RELAY = "http://127.0.0.1:8545/live/"
 # 12-23 04:26 オーナー許可「担保を分けて売る契約に、Polygon の本番を入れ替えてよいか → おねがいします」：入れ替えてよいのはこの市場だけ
+# 12-23 13:17 オーナー指示「利益が出る方を優先します」（問い：Polygon の清算の契約を、DODO でも売れる新しい版に入れ替えてよいか）：DODO 版にもう 1 度だけ
 SPLIT_MARKETS = ("polygon",)
+SPLIT_ART = "FlashLiquidatorDodo.json"
 SPLIT_NOT_BEFORE = 1797984600      # 2026-12-23 09:10 JST。同じ POL を使う RAIN（09:00）の値段を下げないように、その後で入れ替える
 
 
@@ -112,7 +114,9 @@ def code_at(chain, addr):
     import requests
     j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": "eth_getCode", "params": [addr, "latest"]},
                       headers={"X-QD-Caller": "auto_release", "X-QD-Fresh": "1"}, timeout=20).json()
-    return (j.get("result") or "0x").lower()
+    if not isinstance(j.get("result"), str):      # 12-23：読めなかったのを「中身が違う」と取り違えて、もう 1 つデプロイしない
+        raise RuntimeError(f"eth_getCode {str(j.get('error'))[:120]}")
+    return j["result"].lower()
 
 
 def run_morpho_deploy(key_id, send):
@@ -143,7 +147,11 @@ def morpho_redeploy(report, today, limits, save=lambda: None, deploy=run_morpho_
     want = json.loads((MORPHO_DIR / "MorphoLiquidator.json").read_text())["deployedBytecode"].lower()
     want = want if want.startswith("0x") else "0x" + want
     cur = env.get("CONTRACT_BASE", "")
-    if cur and code("base", cur) == want:
+    have = code("base", cur) if cur else None
+    if have is not None and len(have) <= 2:      # 読めなかった：もう 1 つデプロイしない
+        report["morpho"] = f"code_unreadable {cur}（何もしない）"
+        return False
+    if cur and have == want:
         report["morpho"] = f"latest {cur}"
         return False
     if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
@@ -180,10 +188,10 @@ def morpho_redeploy(report, today, limits, save=lambda: None, deploy=run_morpho_
 
 
 def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, code=code_at, now=None):
-    """Polygon の契約を、担保を分けて売る版（FlashLiquidatorSplit）に 1 度だけ入れ替える。新しい契約の中身を確かめてから切り替える。前の契約は残る。"""
+    """Polygon の契約を、担保を分けて売り DODO でも売れる版（SPLIT_ART）に 1 度だけ入れ替える。新しい契約の中身を確かめてから切り替える。前の契約は残る。"""
     changed = False
     for m in SPLIT_MARKETS:
-        env, chain, tag = read_env(ENV), m.split("@")[0], m + ":split"
+        env, chain, tag = read_env(ENV), m.split("@")[0], m + ":dodo"
         cur, key_id = env.get(env_key(m), ""), env.get("KMS_KEY_ID")
         if not cur or not key_id or limits.get("max_gas_gwei", {}).get(chain, 1) <= 0:
             continue
@@ -191,8 +199,12 @@ def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, 
             report["split_" + m] = "09:10 JST まで待つ（RAIN の後）"
             continue
         norm = lambda c: c.lower().removeprefix("0x")  # noqa: E731
-        want = norm(json.loads((BOT_DIR / "FlashLiquidatorSplit.json").read_text())["deployedBytecode"])
-        if norm(code(chain, cur)) == want:
+        want = norm(json.loads((BOT_DIR / SPLIT_ART).read_text())["deployedBytecode"])
+        have = norm(code(chain, cur))
+        if not have:
+            report["split_" + m] = f"code_unreadable {cur}（今の契約を読めない。何もしない）"
+            continue
+        if have == want:
             report["split_" + m] = f"latest {cur}"
             continue
         if tag in today.setdefault("deploy_failed", []):
@@ -226,15 +238,15 @@ def split_redeploy(report, today, limits, save=lambda: None, deploy=run_deploy, 
         if not same:
             report["split_" + m] = f"code_mismatch {addr.group(1)}（切り替えない。今日はもう出さない）"
             continue
-        today["deploy_failed"].remove(tag)
         body = re.sub(rf"(?m)^{env_key(m)}=.*\n?", "", ENV.read_text()).rstrip("\n")
         tmp = ENV.with_name(ENV.name + ".tmp")      # 途中で止まっても設定を失わないように、別のファイルに書いて入れ替える
-        tmp.write_text(body + f"\n# {jst(now)} auto_release（オーナー許可 12-23 04:26）。前の契約 {cur}\n{env_key(m)}={addr.group(1)}\n")
+        tmp.write_text(body + f"\n# {jst(now)} auto_release（オーナー許可 12-23 13:17）。前の契約 {cur}\n{env_key(m)}={addr.group(1)}\n")
         st = ENV.stat()
         os.chmod(tmp, st.st_mode & 0o777)
         if hasattr(os, "chown"):
             os.chown(tmp, st.st_uid, st.st_gid)
         os.replace(tmp, ENV)
+        today["deploy_failed"].remove(tag)      # 設定を書き終えてから外す（書けなかったときに、同期のたびに出し直さない）
         report["split_" + m] = f"deployed {addr.group(1)}（前 {cur}）"
         report["deployed"].append({"market": tag, "contract": addr.group(1), "cost_est_usd": cost, "t": jst(now)})
         changed = True
