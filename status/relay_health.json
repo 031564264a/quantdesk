@@ -1,177 +1,178 @@
 {
- "updated": "2026-12-23 19:04 JST",
+ "updated": "2026-12-23 19:19 JST",
  "ok": false,
- "t": 1798020299,
- "calls": 233032,
- "waits": 93169,
- "denied": 141,
- "over_2s": 2085,
+ "t": 1798021168,
+ "calls": 227147,
+ "waits": 96909,
+ "denied": 212,
+ "over_2s": 2323,
  "clogged": [
   {
    "lane": "live",
    "chain": "polygon",
-   "calls": 5760,
-   "waits": 2945,
+   "calls": 5532,
+   "waits": 2774,
    "denied": 0,
-   "wait_rate": 0.511,
-   "in_a_row": 9,
+   "wait_rate": 0.501,
+   "in_a_row": 10,
    "why": {
     "method": "eth_call",
-    "share": 0.49,
+    "share": 0.52,
     "reasons": {
-     "rps": 0.48,
-     "cooldown": 0.47,
-     "method": 0.05
+     "rps": 0.49,
+     "cooldown": 0.48,
+     "method": 0.03
+    }
+   }
+  },
+  {
+   "lane": "live",
+   "chain": "avalanche",
+   "calls": 4381,
+   "waits": 1108,
+   "denied": 0,
+   "wait_rate": 0.253,
+   "in_a_row": 1,
+   "why": {
+    "method": "eth_call",
+    "share": 0.56,
+    "reasons": {
+     "cooldown": 0.49,
+     "rps": 0.45,
+     "method": 0.06
     }
    }
   },
   {
    "lane": "paper",
    "chain": "polygon",
-   "calls": 11385,
-   "waits": 8151,
-   "denied": 43,
-   "wait_rate": 0.716,
-   "in_a_row": 9,
+   "calls": 10339,
+   "waits": 8166,
+   "denied": 56,
+   "wait_rate": 0.79,
+   "in_a_row": 10,
    "why": {
     "method": "eth_call",
-    "share": 0.86,
+    "share": 0.89,
     "reasons": {
-     "cooldown": 0.54,
+     "cooldown": 0.55,
      "rps": 0.31,
-     "yield": 0.1
+     "yield": 0.11
     }
    }
+  },
+  {
+   "lane": "research",
+   "chain": "polygon",
+   "calls": 370,
+   "waits": 6041,
+   "denied": 55,
+   "wait_rate": 16.327,
+   "in_a_row": 29,
+   "why": null
   },
   {
    "lane": "paper",
    "chain": "base",
-   "calls": 24562,
-   "waits": 6534,
-   "denied": 2,
-   "wait_rate": 0.266,
-   "in_a_row": 3,
+   "calls": 21756,
+   "waits": 5668,
+   "denied": 4,
+   "wait_rate": 0.261,
+   "in_a_row": 4,
    "why": {
     "method": "eth_getLogs",
-    "share": 0.77,
+    "share": 0.82,
     "reasons": {
-     "cooldown": 0.46,
-     "rps": 0.19,
-     "method": 0.15
+     "cooldown": 0.44,
+     "rps": 0.21,
+     "method": 0.16
     }
    }
   },
   {
    "lane": "research",
    "chain": "base",
-   "calls": 972,
-   "waits": 5204,
-   "denied": 5,
-   "wait_rate": 5.354,
-   "in_a_row": 28,
-   "why": null
-  },
-  {
-   "lane": "research",
-   "chain": "bsc",
-   "calls": 944,
-   "waits": 4372,
-   "denied": 0,
-   "wait_rate": 4.631,
-   "in_a_row": 9,
+   "calls": 968,
+   "waits": 5595,
+   "denied": 14,
+   "wait_rate": 5.78,
+   "in_a_row": 29,
    "why": null
   },
   {
    "lane": "research",
    "chain": "avalanche",
-   "calls": 610,
-   "waits": 3597,
-   "denied": 15,
-   "wait_rate": 5.897,
-   "in_a_row": 9,
+   "calls": 402,
+   "waits": 4237,
+   "denied": 24,
+   "wait_rate": 10.54,
+   "in_a_row": 10,
    "why": null
   },
   {
    "lane": "paper",
    "chain": "optimism",
-   "calls": 8591,
-   "waits": 3213,
+   "calls": 8116,
+   "waits": 1996,
    "denied": 0,
-   "wait_rate": 0.374,
-   "in_a_row": 1,
+   "wait_rate": 0.246,
+   "in_a_row": 2,
    "why": {
     "method": "eth_getLogs",
-    "share": 0.95,
+    "share": 0.99,
     "reasons": {
-     "cooldown": 0.55,
-     "old": 0.27,
-     "rps": 0.11
+     "cooldown": 0.46,
+     "old": 0.28,
+     "span": 0.12
     }
    }
-  },
-  {
-   "lane": "research",
-   "chain": "polygon",
-   "calls": 238,
-   "waits": 2205,
-   "denied": 16,
-   "wait_rate": 9.265,
-   "in_a_row": 28,
-   "why": null
   },
   {
    "lane": "paper",
    "chain": "bsc",
-   "calls": 4547,
-   "waits": 2181,
+   "calls": 4208,
+   "waits": 1670,
    "denied": 0,
-   "wait_rate": 0.48,
-   "in_a_row": 9,
+   "wait_rate": 0.397,
+   "in_a_row": 10,
    "why": {
     "method": "eth_getLogs",
-    "share": 1.0,
+    "share": 0.99,
     "reasons": {
      "method": 0.54,
      "cooldown": 0.23,
-     "old": 0.13
+     "old": 0.14
     }
    }
   },
   {
    "lane": "research",
-   "chain": "hyperevm",
-   "calls": 26,
-   "waits": 1035,
-   "denied": 20,
-   "wait_rate": 39.808,
-   "in_a_row": 5,
+   "chain": "arbitrum",
+   "calls": 845,
+   "waits": 1308,
+   "denied": 0,
+   "wait_rate": 1.548,
+   "in_a_row": 6,
    "why": null
   },
   {
-   "lane": "paper",
-   "chain": "hyperevm",
-   "calls": 3439,
-   "waits": 997,
-   "denied": 20,
-   "wait_rate": 0.29,
-   "in_a_row": 6,
-   "why": {
-    "method": "eth_getBalance",
-    "share": 0.8,
-    "reasons": {
-     "yield": 0.53,
-     "cooldown": 0.47
-    }
-   }
+   "lane": "research",
+   "chain": "bsc",
+   "calls": 1028,
+   "waits": 1291,
+   "denied": 0,
+   "wait_rate": 1.256,
+   "in_a_row": 10,
+   "why": null
   },
   {
    "lane": "research",
    "chain": "robinhood",
-   "calls": 712,
-   "waits": 870,
+   "calls": 860,
+   "waits": 1105,
    "denied": 0,
-   "wait_rate": 1.222,
-   "in_a_row": 28,
+   "wait_rate": 1.285,
+   "in_a_row": 29,
    "why": null
   }
  ],
@@ -244,6 +245,7 @@
   "pub_apechain_0",
   "pub_arb-nova_1",
   "pub_arbitrum_1",
+  "pub_arbitrum_2",
   "pub_arbitrum_3",
   "pub_arbitrum_5",
   "pub_arbitrum_6",
@@ -264,12 +266,11 @@
   "pub_base_9",
   "pub_berachain_0",
   "pub_berachain_1",
-  "pub_berachain_3",
   "pub_berachain_5",
+  "pub_bittensor-evm-mainnet_0",
   "pub_bob_1",
-  "pub_btt_1",
-  "pub_celo_0",
-  "pub_celo_2"
+  "pub_bsc_6",
+  "pub_btt_1"
  ],
  "history": [
   {
@@ -2436,6 +2437,44 @@
     "research:0g",
     "research:metis",
     "paper:scroll"
+   ]
+  },
+  {
+   "t": 1798021168,
+   "calls": 227147,
+   "waits": 96909,
+   "denied": 212,
+   "over_2s": 2323,
+   "clogged": [
+    "live:polygon",
+    "live:avalanche",
+    "paper:polygon",
+    "research:polygon",
+    "paper:base",
+    "research:base",
+    "research:avalanche",
+    "paper:optimism",
+    "paper:bsc",
+    "research:arbitrum",
+    "research:bsc",
+    "research:robinhood",
+    "research:hyperevm",
+    "paper:hyperevm",
+    "research:berachain",
+    "research:xdc",
+    "research:opbnb",
+    "research:fraxtal",
+    "research:taiko",
+    "research:story",
+    "research:arc",
+    "research:etn-mainnet",
+    "research:apechain",
+    "paper:zkcro",
+    "research:arbitrum-nova",
+    "paper:ink",
+    "research:boba",
+    "research:citrea",
+    "research:kaia-mainnet"
    ]
   }
  ]
