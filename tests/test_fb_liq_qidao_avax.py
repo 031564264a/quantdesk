@@ -336,3 +336,24 @@ def test_slow_list_continues_next_time_and_keeps_old_ids(monkeypatch):
     st["list_t"] = 0
     old = list(st["ids"])
     assert u.load(st) is False and st["ids"] == old                                          # 読み直しの途中は前の一覧のまま
+
+
+def test_vaults_without_collateral_are_not_watched(monkeypatch):
+    """12-23：担保がほぼ空の金庫は、割れたままでも清算が成り立たない。見張り続けず、試算もしない。"""
+    pct, asked = {1: 2, 2: 163, 3: 54, 4: 55}, []
+
+    def multi(calls, block="latest"):
+        out = []
+        for _a, d in calls:
+            i = u.num(d[4:])
+            if d[:4] == u.S_COST:
+                asked.append(i)
+            out.append(u.word(pct[i] if d[:4] == u.S_PCT else 0))
+        return out
+    monkeypatch.setattr(u, "multi", multi)
+    monkeypatch.setattr(u, "study", lambda *a: None)
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: "0x64")
+    st = {"ids": [[0, i] for i in pct], "min_pct": [135, 130], "debt_mai": 1.0, "list_t": u.time.time()}
+    r = u.step(st)
+    assert r["errors"] == 0 and r["dead_n"] == 2 and sorted(asked) == [2, 4] and r["fail_kind"] == {"no_opportunity": 1}
+    assert [x[2] for x in r["near"]] == [4, 2]

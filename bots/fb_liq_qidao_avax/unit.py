@@ -49,6 +49,7 @@ MIN_COST = 10 ** 17                                          # 払う MAI がこ
 GAS_FALLBACK, SIM_GAS = 800_000, 8_000_000                   # 相手の受領書は 65 万・72 万ガス
 LIST_EVERY_SEC = 6 * 3600                                    # 借金のある番号の読み直し
 NEAR_EVERY_SEC = 300                                         # 担保率の読み直し（近い順の表示と、見る頻度を決めるため）
+MIN_PCT = 55                                                 # 担保率がこれより低い金庫は清算が成り立たない（借金の半分 × 1.1 の担保が無い）。見ない
 NEAR = 1.05                                                  # 担保率 ÷ 下限 がこれより小さい金庫があれば、1 回の中で新しいブロックを見続ける
 WATCH_SEC = 18
 # 1 回の multicall に入れる番号の数。12-23 11:00 paper-judge：1,000 → 200。1,000 個は要求が約 51 万文字になり、提供元が payload_too_large で断って 49 回中 49 回失敗した
@@ -197,8 +198,10 @@ def nearest(state):
     """下限にいちばん近い金庫（担保率 ÷ 下限）。"""
     ids = state["ids"]
     r = in_parts([(VAULTS[k][0], S_PCT + word(i)) for k, i in ids])
-    rows = sorted([round(num(b) / state["min_pct"][k], 3), VAULTS[k][0][:10], i] for (k, i), b in zip(ids, r) if len(b) >= 32 and num(b))
-    state.update({"near": rows[:5], "near_t": time.time()})
+    pct = [(k, i, num(b)) for (k, i), b in zip(ids, r) if len(b) >= 32 and num(b)]
+    # 12-23 15:36：担保がほぼ空の 4 つが割れたまま残っていて、毎回 19 秒見張り、試算 540 件が全部取り消しだった
+    rows = sorted([round(x / state["min_pct"][k], 3), VAULTS[k][0][:10], i] for k, i, x in pct if x >= MIN_PCT)
+    state.update({"near": rows[:5], "near_t": time.time(), "dead": [[k, i] for k, i, x in pct if x < MIN_PCT]})
 
 
 def look(ids, block="latest"):
@@ -333,7 +336,8 @@ def study(state, res, head):
 def once(state, res, head):
     """1 ブロック分を見る。"""
     t0 = time.time()
-    opens = look(state["ids"])
+    dead = {tuple(x) for x in state.get("dead", [])}
+    opens = look([x for x in state["ids"] if tuple(x) not in dead])
     eps = state.setdefault("episodes", [])
     now = {(VAULTS[k][0], i) for k, i, _ in opens}
     for e in eps:
@@ -388,7 +392,7 @@ def _step(state, res):
             return
     if t0 - state.get("near_t", 0) > NEAR_EVERY_SEC:
         nearest(state)
-    res.update({"debtors": len(state["ids"]), "debt_mai": state["debt_mai"], "near": state["near"], "looks": 0})
+    res.update({"debtors": len(state["ids"]), "debt_mai": state["debt_mai"], "near": state["near"], "dead_n": len(state.get("dead", [])), "looks": 0})
     while True:
         once(state, res, head)
         res["looks"] += 1
