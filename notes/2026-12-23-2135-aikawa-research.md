@@ -3,7 +3,7 @@
 - 仕分けた件数：流し見の当たり **673,645 件**（累計。51,173 組・46 チェーン。前の回 668,022 から +5,623。サーバーの値だけ）。深掘り候補は 1 組（ethereum 0x57352421）で、受領書で自分の USDT 422 枚でトークンを買う人と確かめた。この回に出して同じ回に届いた受領書の答え **185 取引・133 組**（35 本）：深掘り候補 2 組はどちらも 1 セント未満、値段待ち 56、公開の入口の利用者 45、増えない 29、マイナス 1。表は ledger/batch-20261223-2110-fable-hits・batch-20261223-2130-fable-answers。
 - 受領書の依頼：**732 取引**（2110-fgather 23 チェーン 646、2110-fresearch 13 チェーン 84、2110-fhits-ethereum 2。前の依頼との重なり 0）。ethereum（258）・bsc（199）の答えはまだ。
 - research の単位：**132 本**（結果に取引の無いもの 84）。拾った取引 316 件、うち新しい 84 件を 13 チェーンの依頼に入れ、同じ回に答えが届いた。プラスの輪は無い＝稼ぎ手 0。
-- 手で読んだもの（公開ノード、tools/rpc_quick.py）：Flare の Morpho の Borrow の印 441 区間（市場の始まりから全部）、Katana の CreateMarket 115 市場と 2 市場の Borrow・Liquidate（1,968＋1,026 件）、Kaia の CreateMarket 12 市場、借り手の position 362 件、昔のブロックの状態 34 点。
+- 手で読んだもの（公開ノード、tools/rpc_quick.py）：Flare の Morpho の Borrow の印 441 区間（市場の始まりから全部）、Katana の CreateMarket 115 市場と 2 市場の Borrow・Liquidate（1,968＋1,026 件）、Kaia の CreateMarket 12 市場、借り手の position 430 件（Flare 117・Katana 90＋223）、昔のブロックの状態 34 点。
 - DefiLlama：chains_done_this_round 351／376（前の回 344）、tvl_share_done 1.0、protocols_with_candidates 171。番地も名前もノートに無い行は 1,531（うち貸し借り 38・派生 34）。この回に判定した行は **9**（protocols/llama-20261223-2130-fable-unseen-lending-2）。候補の無い理由：no_logs 7（読み取り用の契約・代理）、candidates の 2 行は LP の手数料の引き出しとトークンの送金。
 
 ## 深掘りした相手
