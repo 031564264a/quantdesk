@@ -91,6 +91,7 @@ def ranges(head, sec, days, parts):
 def make(a):
     names = [c["name"] for c in git_json("status/public_rpcs.json")]
     names = [n for n in names if n not in SKIP and (not a.only or n in a.only.split(","))][:a.chains]
+    names += [n for n in (a.only or "").split(",") if n and n not in names]   # 公開ノードの一覧に無いチェーン（hyperevm など）は --only で足す
     with ThreadPoolExecutor(6) as ex:
         sp = dict(zip(names, ex.map(speed, names)))
     for n in names:
