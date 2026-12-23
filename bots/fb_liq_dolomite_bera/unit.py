@@ -368,6 +368,8 @@ def attempt(a, owed, held, eth_usd, gas_price, block="latest"):
     gain = 1 + RAKE * spread / E18
     cap = min(vhd * 0.98, vow * px[owed] / px[held] * gain, MAX_HELD_USD * E36 / px[held])      # 1 回に売る担保の上限
     row = {"account": a[0], "number": str(a[1]), "owed": owed, "held": held, "debt_usd": round(vow * px[owed] / E36, 2), "spread": spread / E18}
+    if tow not in CASH and tow not in EXIT:      # 12-23 監査 c：前はここで KeyError になり、通信の失敗（rpc_denied）と数えていた。BYUSD など
+        return dict(row, why="no_route")         # 借りた通貨の残り（利益）を、送る係が認める通貨へ替えるプールが無い
     exit_pool = ZERO if tow in CASH else EXIT[tow]
     out_usd = px[owed] / E36 if exit_pool == ZERO else 1e-6                                      # USDC.e は 6 桁
     for _ in range(2):

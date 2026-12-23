@@ -25,7 +25,7 @@
      同じ eth_call の中で先に全市場の利息を足してから読む。
   4. BenqiLiquidator.liquidate(...) を eth_call で試算する：Aave v3 で借りる → 清算 → redeem → 売る → 返す。担保は大きい方から 2 つ、
      大きさは上限の 2% まで小さくして試す。
-  5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents も初めの 1 回だけ）。
+  5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents は開いている間 RESEND_SEC ごと）。
   6. 他人の清算と見比べて won_race / lost_race / unknown を数え、1 つ前のブロックで自分ならいくらだったかを replay_cum に残す。
 他人の利益・replay の額は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
@@ -140,6 +140,7 @@ SKIP_DUST_SEC = 6 * 3600
 # 返す通貨を用意できない借入の市場。qiBUSD（通貨は BUSD 0x9c9e5fd8…）：Aave v3 は貸さず（ReserveInactive）、見つかった 5 つのプールの BUSD は合計 約 387 だけ
 # （12-23 09:03 の RPC、status/rpc_answers/judge-20261223-0900-benqi-busd-pools.json）。36 回の機会が全部この市場の取り消しだった
 NO_BORROW = {"0x872670ccae8c19557cc9443eff587d7086b8043a"}
+RESEND_SEC = 10           # 開いている同じ機会の依頼を出し直す間隔（送る係は同じ単位を 60 秒に 1 回まで、直前の確認が通ったときだけ送る）
 SKIP_FAIL_SEC = 900
 DEBT_ROUND_SEC = 600      # 借金の額を 1 周読み直したら、次はこの時間がたってから（前は 20 秒ごとに全員）
 SCAN_SEC = 5              # 新しいログを読む間隔。見張りは毎回
@@ -964,11 +965,16 @@ def _step(state, res):
             skip[borrower] = t0 + SKIP_FAIL_SEC
             continue
         positive_now += 1
-        if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数え、依頼も 1 回だけ出す
+        if borrower not in eps:      # 同じ借り手の同じ機会は 1 回だけ数える
             eps[borrower] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
             res["sim_positive_step"] += 1
             res["positive"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+        # 12-23 監査 c：依頼は RESEND_SEC ごとに出し直す。前は最初の 1 回だけで、送る係がその 1 回を見送ると（直前の確認の失敗・送信の間隔 60 秒）、
+        # 開いている間ずっと送られなかった
+        ep = eps[borrower]
+        if t0 - ep.get("sent_t", 0) >= RESEND_SEC:
+            ep["sent_t"] = int(t0)
             res.setdefault("intents", []).append({
                 "chain": CHAIN, "why": f"{borrower[:10]} 純益 {net:.4f} ドル",
                 "data": "0x" + liq_data(pair["t_debt"], pair["t_coll"], borrower, best["repay"], best["route"],

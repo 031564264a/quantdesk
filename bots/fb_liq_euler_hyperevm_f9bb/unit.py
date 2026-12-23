@@ -68,7 +68,10 @@ PRICE_KEY = "coingecko:hyperliquid"
 PRICE_URL = "https://coins.llama.fi/prices/current/" + PRICE_KEY
 PRICE_TTL = 300
 L1_FEE_USD = 0.0             # HyperEVM は L1 に載せる分が無い
-GAS_FLOOR_WEI = 83 * 10 ** 9  # ガスの単価の下限：相手の証拠の取引が払った 82.7 gwei（優先料の競り）。eth_gasPrice がこれより安くてもこれで数える
+GAS_FLOOR_WEI = 83 * 10 ** 9  # 相手の証拠の取引が払った単価 82.7 gwei（優先料の競り）。12-23 からは低い方の GAS_MIN_WEI で数える
+# 12-23 監査 c：83 gwei で数えると 1 回 約 6〜7 ドルになり、それより小さい利益は全部「赤字」と判定する。本番に出てからの他人の清算 5 件のうち 4 件は 0.29〜2.27 gwei
+# （約 0.02〜0.2 ドル）で入っていた。送る係が払うのは「基本料金 × 2 ＋ 目安のチップ」（いま 約 0.25 gwei）なので、それより高い 3 gwei を下限にする
+GAS_MIN_WEI = 3 * 10 ** 9
 SIM_GAS = 3_000_000          # 試算 1 回のガス上限（付けないと中継に「重すぎる」と断られる。相手の清算は 102 万）
 LOG_CHUNK = 1000             # 1 回の eth_getLogs の幅（断られたら半分にする）
 BACK_MAX = 1_300_000         # さかのぼる上限（1 秒 1 ブロックとして約 15 日。台帳の 13 日 31 件を覆う）
@@ -653,7 +656,7 @@ def _step(state, res):
     eth_usd, gas_price = 0.0, 0
     if bad:
         eth_usd = eth_price(state, t0)
-        gas_price = max(int(rpc("eth_gasPrice", []), 16), GAS_FLOOR_WEI)
+        gas_price = max(int(rpc("eth_gasPrice", []), 16), min(GAS_FLOOR_WEI, GAS_MIN_WEI))
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
