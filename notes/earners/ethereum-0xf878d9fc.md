@@ -1,0 +1,5 @@
+# ethereum 0xf878d9fcfe07af1963dc16d5d44eb16211a40031
+
+Monolith（SwanUSD）の清算。契約 0x71b137a93a325a93552eb0e9ba9091df1ff9a8e4。12-05 に 5 人・3 取引、差し引き +0.0302 ETH（作り手への支払いとガスの後）。中身は 2026-12-23-ethereum-monolith-swanusd-liquidation。
+
+証拠の取引：0x0820c0a97927fc3a6ca8f6884cb57eb9503b9f098c20d9f951cdda93c93ca932 0x300cde0d1045ccf0dc1cfe6aa3f8147e6af2c798b71007f693cbedd1156c6a8c 0x1b2a5507c2c087f8e616c24c36fa4f14c48ddb4cb0550b0a73aabd59243a2ad9

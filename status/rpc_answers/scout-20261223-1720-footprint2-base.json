@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "12-05 の値下がりで清算した相手（2 チェーン以上に出る契約とそのチェーンの上位）が受け取ったトークンの Transfer。清算の印に無い市場を逆に探す",
- "answered_at": "2026-12-23 18:47:47 JST",
+ "answered_at": "2026-12-23 19:19:41 JST",
  "lane": "research",
  "calls": [
   {
@@ -39,9 +39,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 2000,
    "failed_from_block": "0x3ef8a2b",
    "max_calls": 30
@@ -165,12 +165,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f0748b",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -205,10 +208,13 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
    "chunks": 2,
-   "chunk_blocks": 400,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f0c2ab",
    "max_calls": 30
   },
@@ -245,12 +251,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f110cb",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -285,9 +294,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 400,
    "failed_from_block": "0x3f15eeb",
    "max_calls": 30
@@ -325,10 +337,13 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 400,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f1ad0b",
    "max_calls": 30
   },
@@ -366,8 +381,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "User monthly free request limit has been reached",
+    "code": 37
    },
    "result_so_far": [],
    "chunks": 2,
@@ -376,6 +391,5 @@
    "max_calls": 30
   }
  ],
- "incomplete": 5,
- "busy": 2
+ "busy": 1
 }
