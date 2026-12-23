@@ -41,6 +41,7 @@ MULTICALL3 = "0xca11bde05977b3631167028862be2a173976ca11"
 FEES = (100, 500, 2500, 3000, 10000)
 MIN_CHUNK, FWD_CHUNKS, LOG_LAG = 100, 4, 2
 IDS_CHUNK, IDS_CHUNKS = 400, 4           # 一覧の読み直し：1 回に 400 個 × 4（Base の 12,102 個で 約 8 回、Arbitrum の 37,687 個で 約 24 回で 1 周）
+IDS_SEC = 20                             # 一覧の読み直しの間隔。本番の速い回（毎ブロック）では、間の回を loanInfo だけにして短くする（12-24 07:00 のサーバーでは 1 回 5.8〜11.2 秒のほとんどがこれ）
 INFO_CHUNK, INFO_GAS = 12, 8_000_000     # loanInfo は 1 人 約 30〜41 万ガス（eth_estimateGas で測った）
 HOT_RATIO = 1.25                         # 担保 ÷ 借金がこれより低い人は毎回読む
 SWEEP_SEC, SWEEP_MOVE = 120, 0.01        # 全員を読み直す間隔・値動き
@@ -387,11 +388,14 @@ def _step(state, res):
             res["positive"] += 1
             res["sim_positive_step"] += 1
             res["est_net_usd"] = round(res["est_net_usd"] + net, 4)
-    races(state, takes_since(state, head, res))
-    refresh_ids(state, res)
+    if not res.get("intents"):                   # 依頼が出来た回は、ほかの読み取りを待たせずにすぐ渡す（他人の清算の見比べと一覧は次の回）
+        races(state, takes_since(state, head, res))
+        if now - state.get("ids_t", 0) >= IDS_SEC:
+            refresh_ids(state, res)
+            state["ids_t"] = now
     seen = sum(x["debt"] for x in loans.values())
-    res.update({"head": head, "eth_usd": eth, "gas_gwei": round(gas_price / 1e9, 5), "nfts": state["nfts"], "laps": state.get("laps", 0), "with_debt": len(loans),
+    res.update({"head": head, "eth_usd": eth, "gas_gwei": round(gas_price / 1e9, 5), "nfts": state.get("nfts"), "laps": state.get("laps", 0), "with_debt": len(loans),
                 "debt_usd_market": round(word(vinfo) / 1e6, 2) if ok2 and len(vinfo) >= 32 else None, "debt_usd_seen": round(seen, 2), "read_now": len(ids), "halted_now": halted,
                 "broken_now": len(open_), "nearest": [{"id": i, "hf": x["ratio"], "debt_usd": round(x["debt"], 2)} for i, x in sorted(loans.items(), key=lambda kv: kv[1]["ratio"]) if x["ratio"] and x["debt"] >= 20][:8],
-                "scan": {"fwd": state["fwd"], "chunk": state["chunk"]}, "race_cum": state["race_cum"], "last_takes": (state.get("takes") or [])[-3:],
+                "scan": {"fwd": state.get("fwd"), "chunk": state.get("chunk")}, "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-3:],
                 "top_liquidators": sorted((state.get("liquidators") or {}).items(), key=lambda kv: -kv[1])[:5]})

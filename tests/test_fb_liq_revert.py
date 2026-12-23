@@ -21,6 +21,7 @@ def u(request):
     spec = importlib.util.spec_from_file_location(request.param + "_unit", ROOT / "bots" / request.param / "unit.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
+    m.IDS_SEC = 0                                                   # 一覧は毎回読む（間隔を見るテストだけ戻す）
     return m
 
 
@@ -164,6 +165,32 @@ def test_open_loan_counts_once_and_resends(u, ch, monkeypatch):
     ch.loan[6] = (1000.0, 1100.0, 0)
     run(u, st, ch)
     assert st["open"] == {}
+
+
+def test_intent_is_handed_over_before_slow_reads(u, ch, monkeypatch):
+    """依頼が出来た回は、ログと一覧を読まずに返す。次の回で読む（見比べは取りこぼさない）。"""
+    st, asked = {}, []
+    run(u, st, ch, 2)
+    monkeypatch.setattr(u, "refresh_ids", lambda *a: asked.append("ids"))
+    real = u.takes_since
+    monkeypatch.setattr(u, "takes_since", lambda *a: asked.append("logs") or real(*a))
+    ch.loan[6] = (1000.0, 990.0, 970.0)
+    r = run(u, st, ch)
+    assert len(r["intents"]) == 1 and asked == []
+    run(u, st, ch)
+    assert asked == ["logs", "ids"]
+
+
+def test_list_is_reread_only_every_interval(u, ch, monkeypatch):
+    u.IDS_SEC, n = 20, []
+    real = u.refresh_ids
+    monkeypatch.setattr(u, "refresh_ids", lambda *a: n.append(1) or real(*a))
+    st = {}
+    run(u, st, ch, 3)
+    assert len(n) == 1
+    st["ids_t"] -= 20
+    run(u, st, ch)
+    assert len(n) == 2
 
 
 def test_picks_the_better_route_and_two_sided_lp(u, ch):
