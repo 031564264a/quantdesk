@@ -1,4 +1,4 @@
-# STATUS（12-23 16:16 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 16:19 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -42,9 +42,9 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 15:56  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 16:15 openrouter:google cardfill: HTTP 401 
 - free 12-23 16:16 openrouter:google HTTP 401 
 - free 12-23 16:16 openrouter:google cardfill: HTTP 401 
+- free 12-23 16:17 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P159 中継が「eth_getLogs spans at most 10 blocks a call」（-32602、pls）を単位にそのまま返す。（open **close）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P175 fb_liq_aave2_avax の試算の取り消しが 14:34 から約 30 分ごとに約 11 件ずつ増える（機会 14 → 39、うち（fixing（次の回に理）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 56 / notes の全ページ 11439
+- 渡したページ 56 / notes の全ページ 11451
