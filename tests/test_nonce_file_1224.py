@@ -108,3 +108,33 @@ def test_send_paths_pick_and_note(path, pick, note):
     src = (ROOT / path).read_text(encoding="utf-8")
     assert re.search(pick, src) and re.search(note, src)
     assert "self.box.last, self.box.at =" not in src and "box.last, box.at =" not in src
+
+
+def test_sender_shares_the_same_file(tmp_path, monkeypatch):
+    """送る係（live/ai_live.py）も同じ場所・同じ形で読み書きする（常駐の bot が書いた番号の次を使う）。"""
+    import importlib.util
+    import json
+    import time
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("ai_live_nonce_c", root / "live/ai_live.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    d = tmp_path / "n"
+    monkeypatch.setenv("QD_NONCE_DIR", str(d))
+    m._NONCE.clear()
+    assert m.nonce_pick("polygon", 7) == 7                      # ファイルが無ければ読んだ番号のまま
+    d.mkdir()
+    (d / "polygon.json").write_text(json.dumps({"nonce": 9, "t": time.time(), "owner": m.OWNER.lower(), "by": "liq_flash_l2"}))
+    assert m.nonce_pick("polygon", 7) == 10 and m.nonce_pick("base", 7) == 7
+    (d / "polygon.json").write_text(json.dumps({"nonce": 9, "t": time.time() - 11, "owner": m.OWNER.lower(), "by": "x"}))
+    assert m.nonce_pick("polygon", 7) == 7                      # 10 秒より古い記録は使わない
+    (d / "polygon.json").write_text(json.dumps({"nonce": 9, "t": time.time(), "owner": "0x" + "1" * 40, "by": "x"}))
+    assert m.nonce_pick("polygon", 7) == 7                      # 別のアドレスの記録は使わない
+    (d / "polygon.json").write_text("{broken")
+    assert m.nonce_pick("polygon", 7) == 7                      # 読めなくても止まらない
+    m.nonce_note("polygon", 12)
+    j = json.loads((d / "polygon.json").read_text())
+    assert j["nonce"] == 12 and j["owner"] == m.OWNER.lower() and j["by"] == "ai_live"
+    m._NONCE.clear()
+    assert m.nonce_pick("polygon", 7) == 13

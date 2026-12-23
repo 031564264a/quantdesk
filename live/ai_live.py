@@ -893,10 +893,44 @@ NONCE_KEEP_SEC = 10
 _NONCE, _NONCE_LOCK = {}, threading.Lock()
 
 
+# 12-24 オーナー決定（案 C）：常駐の bot（live/bots/liq_flash_l2・liq_morpho_base）とも、最後に出した番号をファイルで知らせ合う。
+# 場所と中身は live/bots/liq_flash_l2/bot.py と同じ：live/nonce/<チェーン>.json（QD_NONCE_DIR で変えられる）、
+# {"nonce": 番号, "t": UNIX 秒, "owner": 送り元（小文字）, "by": 書いたプログラム}。ロックは持たない。10 秒より古い・別のアドレス・読めないものは使わない。
+# 書けない・読めないときは今までどおり（pending と、このプロセスの中の記録だけ）。送る条件・上限・守りは変えない。
+def nonce_dir():
+    return Path(os.environ.get("QD_NONCE_DIR") or ROOT / "live" / "nonce")
+
+
+def nonce_shared(chain, now=None):
+    try:
+        j = json.loads((nonce_dir() / f"{chain.split('@')[0]}.json").read_text(encoding="utf-8"))
+        if str(j.get("owner", "")).lower() == OWNER.lower() and 0 <= (time.time() if now is None else now) - float(j["t"]) < NONCE_KEEP_SEC:
+            return int(j["nonce"])
+    except Exception:  # noqa: BLE001
+        pass
+    return -1
+
+
+def nonce_share(chain, nonce):
+    try:
+        name = chain.split("@")[0]
+        if not name or nonce_shared(chain) > nonce:
+            return False
+        d = nonce_dir()
+        d.mkdir(parents=True, exist_ok=True)
+        tmp = d / f".{name}.{os.getpid()}.{threading.get_ident()}.tmp"
+        tmp.write_text(json.dumps({"nonce": int(nonce), "t": time.time(), "owner": OWNER.lower(), "by": "ai_live"}), encoding="utf-8")
+        os.replace(tmp, d / f"{name}.json")
+        return True
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def nonce_pick(chain, read):
     with _NONCE_LOCK:
         last, at = _NONCE.get(chain, (-1, 0.0))
-    return max(read, last + 1) if time.time() - at < NONCE_KEEP_SEC else read
+    own = last if time.time() - at < NONCE_KEEP_SEC else -1
+    return max(read, own + 1, nonce_shared(chain) + 1)
 
 
 def nonce_note(chain, nonce):
@@ -905,6 +939,7 @@ def nonce_note(chain, nonce):
         last, at = _NONCE.get(chain, (-1, 0.0))
         if nonce >= last or time.time() - at >= NONCE_KEEP_SEC:
             _NONCE[chain] = (nonce, time.time())
+    nonce_share(chain, nonce)
 
 
 class Waiter:
