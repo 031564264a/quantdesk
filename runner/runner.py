@@ -57,6 +57,9 @@ FAST_WORKERS = int(os.environ.get("RUNNER_FAST_WORKERS", "16"))
 HEAD_POLL_SEC = float(os.environ.get("RUNNER_HEAD_POLL_SEC", "0.25"))
 HEAD_MIN_SEC, HEAD_MAX_SEC = float(os.environ.get("RUNNER_HEAD_MIN_SEC", "1.5")), 3.0      # 間隔が 1 秒より短いチェーンの聞く間隔／長いチェーンで一度に待つ上限
 HEAD_BACK = 50
+# 12-23 13:15：単位を毎ブロック動かしたら、本番の清算 bot（Aave v3 の大口を同じブロックで取る follow）の Polygon の空き待ちが
+# 1 分 約 85 → 約 200 回に増えた。Polygon の稼ぎの大半は follow の側なので、単位は 4 秒おきにして提供元の枠を譲る
+HEAD_GAP = {"polygon": 4.0}
 FAST_IDLE_SEC = 30          # ブロックが読めないときも、この間隔では動かす（前と同じ）
 HEAD_RELAY = os.environ.get("RUNNER_HEAD_RELAY", "http://127.0.0.1:8545/paper/")
 
@@ -162,7 +165,7 @@ class Heads(threading.Thread):
                     first = (n, now)
                 elif n - first[0] >= 5:
                     self.block_sec[c] = (now - first[1]) / (n - first[0])
-                wait = head_wait(self.block_sec.get(c), now - (new_at or now))
+                wait = max(HEAD_GAP.get(c, 0), head_wait(self.block_sec.get(c), now - (new_at or now)))
             except Exception:  # noqa: BLE001
                 pass
             time.sleep(wait)

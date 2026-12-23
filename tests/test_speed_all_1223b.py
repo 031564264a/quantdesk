@@ -163,3 +163,26 @@ def test_the_morpho_bot_checks_its_contract_again_after_a_failed_start(monkeypat
     src = (ROOT / "live/bots/liq_morpho_base/bot.py").read_text(encoding="utf-8")
     loop = src[src.index("if now - self.last_logs > 30:"):]
     assert loop.index("self.check_contract()") < loop.index("self.check_logs(head)")
+
+
+def test_polygon_units_leave_room_for_the_live_bot(monkeypatch):
+    r = load("runner/runner.py", "runner_speed4")
+    waits = []
+
+    class Stop(BaseException):
+        pass
+
+    def sleep(x):
+        waits.append(x)
+        raise Stop
+
+    monkeypatch.setattr(r, "ask_head", lambda c: 5)
+    monkeypatch.setattr(r.time, "sleep", sleep)
+    for c in ("polygon", "base"):
+        h = r.Heads()
+        h.chains = {c}
+        try:
+            h.watch(c)
+        except Stop:
+            pass
+    assert waits == [4.0, r.HEAD_POLL_SEC]
