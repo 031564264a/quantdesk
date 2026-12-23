@@ -56,6 +56,7 @@ MAX_DEPLOYS_PER_DAY = 0
 INTENT_MAX_AGE = 90                           # 依頼が古すぎれば送らない（秒）。12-17 02:17：30 秒ごとの単位に合わせて短く
 # 12-23 オーナー指示（fb_peg_frxusd_eth の改善）：非公開の口（中継の qd_sendPrivate）だけに送る単位。失敗してもガス代がかからない
 PRIVATE = {"fb_peg_frxusd_eth": "ethereum", "fb_peg_frxusd_v4_eth": "ethereum",
+           "fb_redeem_yamato_eth": "ethereum",       # 同じ理由（12-05 は 2 者が同じ償還を取り合った）
            "fb_keeper_fxusd_eth": "ethereum",        # 12-23 18:35 稼ぎ手：開いたブロックの中で取られることが多い。先に取られても損 0 にする（公開の口には出さない）
            "fb_liq_midnight_eth": "ethereum"}         # 12-23 17:40：期限（12-26 00:00 JST）の直後は先着。先に取られても損 0 にする
 SKIPS_PER_UNIT, SKIPS_MAX = 20, 200           # 送らなかった理由の記録の数（note_skips）
