@@ -74,5 +74,5 @@ Opus 5.6 の稼ぎ手（`earner-pc`）と Fable 5.2 の稼ぎ手（`earner-fable
 - 受け取ったものが同じ取引の中で換金できるお金に戻る手口だけを本番用にする（sUSDX の 3.00 ドルは戻らなかった）。
 - **送る直前の「閉じ込めの確認」が動かないチェーンでは、本番に出しても 1 本も送れない。** 新しいチェーンは live/ を付ける前に、eth_simulateV1・debug_traceCall・eth_createAccessList のどれかが中継で通るかを requests/rpc で確かめる。zkSync Era は 12-23 19:25 の確認で、送る係が使う 2 つ（debug_traceCall の callTracer と、state override つきの eth_call）が 6 回中 6 回通ったので、live/ を付けてよい（本物の依頼ではまだ動いていない）。
 - **審査済みの単位（live/ai_reviewed.json に sha256 がある）の live/Contract.sol は書き換えない**（12-23 meta、P180。tests/test_reviewed_versions_1223.py が落ちる）。デプロイ済みなら、直した版は別の単位にする。まだデプロイしていなければ、ai_reviewed.json のその単位の行を消して push し、判定役にもう一度審査を頼む。
-- 自分が作ったものを自分で本番に出さない（`live/ai_reviewed.json` は判定役が載せる）。本番用の契約（`live/Contract.sol`・`live.yaml`）と依頼（intents）は、**単位を作るときに一緒に付ける**（12-22 オーナー指示「利益が出た時点で本番デプロイ」。eth_call で 1 回プラスになれば ai_live.py が自動で出す）。
+- 自分が作ったものを自分で本番に出さない（`live/ai_reviewed.json` は判定役が載せる）。本番用の契約（`live/Contract.sol`・`live.yaml`）と依頼（intents）は、**単位を作るときに一緒に付ける**（12-22 オーナー指示「利益が出た時点で本番デプロイ」。eth_call で 1 回プラスになれば ai_live.py が自動で出す）。（12-23 オーナー決定）ただし、相手の受領書の残り（ガス代の後）が 1 件 0.05 ドル未満の市場には live/ を付けず、paper で数だけ見る。審査済みになっても、置かれるのは試算のプラスか依頼が 1 回出た時。
 - 見積もりのガス代・L1 手数料は、自分の受領書の実際の値と比べて決める（12-22：Base の L1 手数料を 0.02 ドルとしていたが、実際は約 0.000015 ドル）。

@@ -27,7 +27,7 @@ memory: user
 作るもの：1〜3 個の新しい paper の単位 bots/fb_<短い名前>/（1 市場・1 相手ごと）。種類は自由（清算・裁定・オークション・harvest・keeper など）。既存（live/bots/*、bots/fb_*、bots/cx_*、bots/ds_*）と重ならない。チェーンは絞らない・優先もしない（12-22 オーナー指示「全チェーン見る」）。選ぶ順は、確かめた純益 × まねられる形か（1 取引で取り消せるか）。毎回 notes/profit/latest.md の原因の重みを読み、重い原因を減らすものから選ぶ（12-22 時点：見る bot の無い市場が約 54%。morpho_ethereum のフラッシュローンの清算、aave2_ethereum の試算の失敗の直し）。同じブロックに届く作りにする。Ethereum の本番のガスの上限は今 0.3 gwei（「0 なので出せない」は古い）。limits.yaml に無いチェーンも paper は作り、本番に要る上限をオーナーへの提案に書く。
 - 単位の先頭のコメントに、まねた相手（アドレス・契約・関数・証拠の取引）を必ず書く。根拠が無いものは作らない。
 - 書き方は bots/fb_liq_moonwell_base・bots/fb_liq_aavefork_arb と runner/README.md を写す。unit.py（INTERVAL_SEC 30 以上、本番で送るのと同じ取引を eth_call で試算、won_race/lost_race/unknown、中継の接続切れは 1 回やり直す）、オフラインで動くテスト tests/test_fb_<名前>.py。自己完結（他の bot や quantdesk を import しない）。paper の RPC は 127.0.0.1:8545/paper/<chain> だけ。コードに private_key などの言葉も書かない。
-- 本番用の契約は、1 取引の中で「借りる → 稼ぐ → 元の通貨に戻す → 返す → 最低利益に届かなければ取り消す」まで終わる手口のときだけ（live/Contract.sol・live/live.yaml、guarantor は flashloan_revert か atomic_revert、intents は fb_liq_moonwell_base と同じ形）。利益は元の通貨で数え、オラクルの評価で数えない。受け取ったものを持ち続ける型は paper のみ。live/ai_reviewed.json には載せない。
+- 本番用の契約は、1 取引の中で「借りる → 稼ぐ → 元の通貨に戻す → 返す → 最低利益に届かなければ取り消す」まで終わる手口のときだけ（live/Contract.sol・live/live.yaml、guarantor は flashloan_revert か atomic_revert、intents は fb_liq_moonwell_base と同じ形）。利益は元の通貨で数え、オラクルの評価で数えない。受け取ったものを持ち続ける型は paper のみ。live/ai_reviewed.json には載せない。（12-23 オーナー決定）ただし、相手の受領書の残り（ガス代の後）が 1 件 0.05 ドル未満の市場には live/ を付けず、paper で数だけ見る。審査済みになっても、置かれるのは試算のプラスか依頼が 1 回出た時。
 - 単位ごとに notes/fb/ に短いノート。作れるものが無ければ理由を notes/fb/ に 1 行。
 
 ## 共通の決まり（全員）

@@ -591,6 +591,20 @@ def changed_after_review(unit, src):
     return bool(m) and hashlib.sha256(src.encode()).hexdigest() != m.group(1)
 
 
+# 開く時刻が前もって決まっていて、プラスを見てから置くと間に合わない単位。審査済みなら先に置く（BURST・PRE_OPEN・early.UNITS も同じ扱い）
+DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth"}
+
+
+def plus_seen(unit, chain, v):
+    """この単位を置いてよいか（置く前だけに見る。もう置いた契約の送信は止めない）。12-23 オーナー決定：審査済みでも、試算のプラスか依頼が
+    初めて出た時に置く。前は載せるとすぐ置き、本番の損 9.02 ドルのうち 8.48 ドルがデプロイ代だった（notes/proposals/2026-12-23-deploy-cost.md）。"""
+    if unit in DEPLOY_FIRST or unit in BURST or unit in PRE_OPEN or unit in early.UNITS:
+        return True
+    if ((v.get("totals") or {}).get("positive_verified") or 0) >= 1:
+        return True
+    return any(isinstance(i, dict) and i.get("chain") == chain and not i.get("due_at") for i in (v.get("latest") or {}).get("intents") or [])
+
+
 def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
     report = {"updated": jst(), "mode": "deploy", "units": {}}
     key = ready(report)
@@ -616,6 +630,9 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                 continue
             if changed_after_review(unit, cfg["src"]):
                 report["units"].setdefault(unit, {})[chain] = "契約が審査の後に変わった（審査がもう一度要る）"
+                continue
+            if not plus_seen(unit, chain, b.get(unit) or {}):
+                report["units"].setdefault(unit, {})[chain] = "plus_waiting（審査済み。試算のプラスか依頼が 1 回出たら置く）"
                 continue
             if MAX_DEPLOYS_PER_DAY and today["deploys"] >= MAX_DEPLOYS_PER_DAY:
                 report["units"].setdefault(unit, {})[chain] = "daily_cap"

@@ -17,7 +17,7 @@ def m(tmp_path, monkeypatch):
     unit.mkdir(parents=True)
     (unit / "live.yaml").write_text("x")
     for k, v in {"ROOT": tmp_path, "LEDGER": tmp_path / "led.json", "REG": tmp_path / "reg.json", "ready": lambda r: "k",
-                 "load_limits": lambda: {}, "board": lambda: {}, "finish": lambda r: r, "native_usd": lambda c: 1000.0,
+                 "load_limits": lambda: {}, "board": lambda: {"fb_x": {"totals": {"positive_verified": 1}}}, "finish": lambda r: r, "native_usd": lambda c: 1000.0,
                  "gate": lambda u, b: (True, [], {"chains": ["base"], "src": ""}), "fees": lambda c, lim: (10 ** 9, 0, 10 ** 9),
                  "rpc": lambda c, meth, p: hex(10 ** 5) if meth == "eth_estimateGas" else hex(10 ** 18)}.items():
         monkeypatch.setattr(m, k, v)

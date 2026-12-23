@@ -1,0 +1,54 @@
+"""12-23 オーナー決定：審査済みでも、試算のプラスか依頼が 1 回出るまで置かない。時刻が決まっている単位は先に置く。"""
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(tmp_path, monkeypatch, unit, board):
+    s = importlib.util.spec_from_file_location("ail_plus", ROOT / "live" / "ai_live.py")
+    m = importlib.util.module_from_spec(s)
+    s.loader.exec_module(m)
+    d = tmp_path / "bots" / unit / "live"
+    d.mkdir(parents=True)
+    (d / "live.yaml").write_text("x")
+    sent = []
+    for k, v in {"ROOT": tmp_path, "LEDGER": tmp_path / "led.json", "REG": tmp_path / "reg.json", "ready": lambda r: "k",
+                 "load_limits": lambda: {}, "board": lambda: {unit: board}, "finish": lambda r: r, "native_usd": lambda c: 1000.0,
+                 "gate": lambda u, b: (True, [], {"chains": ["base", "celo"], "src": ""}), "fees": lambda c, lim: (10 ** 9, 0, 10 ** 9),
+                 "rpc": lambda c, meth, p: hex(10 ** 5) if meth == "eth_estimateGas" else hex(10 ** 18),
+                 "send_tx": lambda c, *a: sent.append(c) or "0xh",
+                 "wait_receipt": lambda c, h: {"status": "0x1", "contractAddress": "0x" + "22" * 20}}.items():
+        monkeypatch.setattr(m, k, v)
+    rep = m.deploy(compile_fn=lambda *a: ("60", []), signer_cls=lambda k: "s")["units"][unit]
+    return m, sent, rep
+
+
+@pytest.mark.parametrize("board", [{}, {"totals": {"positive": 9, "positive_verified": 0}, "latest": {"intents": None}},
+                                   {"latest": {"intents": [{"chain": "base", "due_at": 1}, {"chain": "bsc"}]}}])
+def test_no_plus_no_deploy_and_no_cost(tmp_path, monkeypatch, board):
+    m, sent, rep = load(tmp_path, monkeypatch, "fb_x", board)
+    assert sent == [] and all(v.startswith("plus_waiting") for v in rep.values()) and not m.REG.exists()
+
+
+def test_deploys_at_first_plus_or_intent(tmp_path, monkeypatch):
+    m, sent, rep = load(tmp_path, monkeypatch, "fb_x", {"latest": {"intents": [{"chain": "celo", "data": "0x"}]}})
+    assert sent == ["celo"] and rep["base"].startswith("plus_waiting")      # 依頼が出たチェーンだけ
+    assert list(json.loads(m.REG.read_text())["fb_x"]) == ["celo"]
+
+
+def test_verified_plus_deploys(tmp_path, monkeypatch):
+    assert load(tmp_path, monkeypatch, "fb_x", {"totals": {"positive_verified": 1}})[1] == ["base", "celo"]
+
+
+@pytest.mark.parametrize("unit", ["fb_keeper_rain_poly", "fb_keeper_vlcvx_kick_eth", "fb_liq_midnight_eth", "fb_liq_aave2_avax"])
+def test_timed_units_go_first(tmp_path, monkeypatch, unit):
+    assert load(tmp_path, monkeypatch, unit, {})[1] == ["base", "celo"]
+
+
+def test_already_deployed_units_keep_sending():
+    src = (ROOT / "live" / "ai_live.py").read_text(encoding="utf-8")
+    assert src.count("plus_seen(") == 2      # 定義と deploy の中だけ。送る側（execute・gate）は見ない
