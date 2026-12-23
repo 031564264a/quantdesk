@@ -26,9 +26,15 @@ rpc:
   reserve_for_live: 0.2     # 各プロバイダの枠のうち live 専用に残す割合
   research_reserve_block: 0.3  # 残り枠がこれを下回ったら research を断る（16:40：0.5→0.3。公開ノードの月の枠は自分で決めた目安なので）
   cache_ttl_sec: 2
+  # 12-24（オーナー指示 Phase 2）：research の列（流し見・調査）は 1 秒 30 回まで。超えた分は入口で最長 2 秒待たせる（断らない）。
+  # 中継は 1 プロセスで 1 コアをほぼ使い切っていて、research（1 秒 31〜60 回）の分だけ本番の処理が遅れる。0 で上限なし
+  research_max_rps: 30
   pending_feeds:            # 12-22：まだ入っていない取引（pending）の受け取り。0x6fadcf72 は Chainlink の値段の更新（forward）
     # 12-23：2 本を同時に聞き、先に届いた方を使う（PC で測ると quiknode の方が更新 20 件中 20 件で先、中央値 約 0.3 秒）。どちらが先だったかは relay_stats の sources
-    - {chain: polygon, urls: ["wss://polygon-bor-rpc.publicnode.com", "wss://rpc-mainnet.matic.quiknode.pro"], selectors: ["0x6fadcf72"]}
+    # 12-24（オーナー指示 Phase 2）：3 本目 blockmachine を足す。PC で 3 分測ると更新 172 件中 138 件・中央値 445 ms 遅れで、速さには効かない。
+    # 役目は予備：quiknode はサーバーで 30〜45 分ごとに回数の上限で断られ、その間は publicnode 1 本だけになる（それが切れると何も届かない）。
+    # 口ごとの欠落・遅れ・切断は relay_stats の pending_feeds.polygon.sources（recent_missed・late_ms_p50/p90・drops・quota_refused・up_sec）
+    - {chain: polygon, urls: ["wss://polygon-bor-rpc.publicnode.com", "wss://rpc-mainnet.matic.quiknode.pro", "wss://rpc-polygon.blockmachine.io"], selectors: ["0x6fadcf72"]}
   providers:                # 鍵はURLごと環境変数で渡す（Secrets Manager → ALCHEMY_ARB_URL）
     - {name: alchemy, chains: [arbitrum], url: "${ALCHEMY_ARB_URL}", rps: 10, monthly: 1000000, lanes: [live, paper]}
     - {name: arb_public, chains: [arbitrum], url: "https://arb1.arbitrum.io/rpc", rps: 3, monthly: 300000, lanes: [live, paper, research]}  # 12-22 同じ

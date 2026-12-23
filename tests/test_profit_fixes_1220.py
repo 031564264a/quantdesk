@@ -51,7 +51,7 @@ def test_relay_reuses_connections_and_falls_back(monkeypatch):
     monkeypatch.setattr(rr, "_SESSION", S())
     monkeypatch.setattr(requests, "post", lambda url, **k: calls.append("plain") or Resp())
     body, ms = rr.http_send(P(), {"method": "eth_chainId"})
-    assert body == {"result": "0x1"} and calls == ["session", "plain"]   # 切れていた接続は張り直して 1 回だけ
+    assert body == {"result": "0x1"} and calls == ["session", "session", "plain"]   # 12-24：切れていた接続は、まず置き場の中で張り直す。それも駄目なら前と同じ requests
     monkeypatch.setenv("QD_RELAY_KEEPALIVE", "0")
     calls.clear()
     rr.http_send(P(), {"method": "eth_chainId"})

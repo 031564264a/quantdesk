@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 import os
 import re
+import sys
 import threading
 import time
 from collections import OrderedDict, defaultdict, deque
@@ -195,6 +196,7 @@ LANE_RANK = {"live": 0, "paper": 1, "research": 2}
 # OOM で落ちていた（2026-12-13 12:37Z・12:48Z）。ログはキャッシュせず、件数と大きさに上限を設けて古い順に捨てる。
 SEND_POOL = ThreadPoolExecutor(max_workers=96)      # 送信を複数の提供元に同時に出す。12-23：24 → 96（RAIN は 0.6 秒に 8 本 × 9 か所。遅い提供元が 3 つあると、最後の 1 本が 0.2 秒待たされた）
 NO_CACHE = {"eth_getLogs", "eth_estimateGas", "eth_sendRawTransaction"}
+PINNED_READS = {"eth_call", "eth_getBalance", "eth_getCode", "eth_getStorageAt"}
 CACHE_MAX_ENTRIES = 2000
 CACHE_MAX_ITEM_BYTES = 64_000
 
@@ -207,6 +209,24 @@ LIVE_ACTIVE_SEC = 10.0
 # 12-22：本番に出た作り手の単位（live/ai_deployed.json）は runner で動き、中継の paper の列を使う。本番優先のせいで後回しになっていたので、
 # 中継の中だけの列「unit」に移す：本番の次に優先（4 割の取り分けを受けない・空きを待つ間は paper・research に渡さない・待ちは 0.05 秒刻み）
 UNIT_LANE = "unit"
+# 12-24（オーナー指示 Phase 2「常駐本番 bot 専用の RPC 利用枠を確保する」）：本番 bot（live）が動いているチェーンでは、本番に出た作り手の単位（unit）も
+# 本番の第一候補の提供元（公開ノードの一覧 pub_ 以外で、live に使えるもの）の毎秒の枠の 3 割を空けておく。前は unit が全部使えた
+# （Polygon の polygon_public は unit 2,183 回・live 1,625 回で、live の空き待ちの理由が「polygon_public=rps」だった）。
+# 公開ノード（pub_）は空けない：空けると unit の待ちが大きく伸びる（模擬：notes/2026-12-24-0500-rpc-feeds.md）。
+# 0 で前の動きに戻る（中継の再起動で効く）
+UNIT_LIVE_ROOM = float(os.environ.get("QD_RELAY_UNIT_ROOM", "0.3"))
+# 12-24（同「同一条件の重複 RPC リクエストを統合する」）：同じ列・同じチェーン・同じメソッド・同じ引数の要求が、先の 1 本の往復の途中に来たら、
+# その答えを待って一緒に受け取る（提供元への往復は 1 本）。答えが出た後に来た要求は一緒にしない（それは下のキャッシュの話）。
+# 速さ・新しさが要る要求（live・unit の列、X-QD-Fresh）は、先の 1 本が出てから 0.05 秒以内のときだけ一緒にする＝ほぼ同時だけ。
+# 送信・番号（nonce）・ガスの見積もり・送る直前の試算は一緒にしない（1 本ずつ提供元に聞く）
+JOIN_MAX_AGE_FRESH = 0.05
+NO_JOIN = {"eth_sendRawTransaction", "eth_sendTransaction", "eth_getTransactionCount", "eth_estimateGas", "eth_simulateV1", "debug_traceCall"}
+JOIN_ON = os.environ.get("QD_RELAY_JOIN", "1") != "0"
+JOIN_WAIT_SEC = 12.0
+# 12-24（同「安全に共有可能な情報をキャッシュする」）：番号で指定した古いブロック（最新より PINNED_MIN_DEPTH 以上前）の読み取りは、
+# 答えが変わらないので長く共有する。新しいブロックは付け替わること（reorg）があるので、前と同じ 2 秒のまま
+PINNED_MIN_DEPTH = 256
+PINNED_TTL = 600.0
 LIVE_WAIT_SPLIT = 4    # 12-22：live の空き待ちは 0.2 秒を 4 つに刻む（空いたらすぐ送る。待てる長さの合計は同じ）
 # 12-20 meta（研究 notes/proposals/2026-12-20-live-base-after-share.md の 2）：live の呼び出しでは公開ノード（pub_）の時間切れを短く。
 # 前：pub_base_2 は calls 1,257 のうち timeout 446（35%）で、live の見張りが 8 秒待たされていた（liq_flash_l2 base watch_mc_ms p90 3,268 ms）。
@@ -372,6 +392,17 @@ class Router:
         self.refusal_skips = 0      # 12-22 meta（P135）：断ると分かっている提供元に送らずに済ませた回数
         self.pending_fallback = defaultdict(int)   # 12-20：pending を Flashblocks の提供元で読めず、ふつうの提供元に戻した回数
         self.callers = defaultdict(int)   # (呼び出し元, レーン, チェーン) -> 回数。bot は X-QD-Caller ヘッダで名乗る
+        # 12-24（Phase 2）
+        self.live_real = {}                  # チェーン -> 本番 bot（live の列そのもの。unit は含めない）が最後に呼んだ時刻
+        self.head_seen = {}                  # チェーン -> 提供元が返した一番新しいブロック番号
+        self.inflight = {}                   # (列, fresh, チェーン, メソッド, 引数) -> [始めた時刻, Event, 答え]
+        self.join_lock = threading.Lock()
+        self.joined = defaultdict(int)       # "列:メソッド" -> 先の 1 本と一緒に答えを受け取った回数（提供元への往復を省いた数）
+        self.join_miss = 0                   # 一緒に待ったが答えが使えず、自分で聞き直した回数
+        self.pinned_hits = 0                 # 古いブロックの読み取りを長いキャッシュから返した回数
+        # 12-24（送信経路の担当の頼み。数えるだけで、配り方は変えない）：送信の道をチェーンごと・口ごとに比べる
+        self.send_n = defaultdict(lambda: {"broadcasts": 0, "targets": 0, "ok": 0, "first_ms_sum": 0.0, "first": defaultdict(int)})   # チェーン -> …
+        self.send_by = defaultdict(lambda: {"sent": 0, "ok": 0, "ok_ms_sum": 0.0, "refused": 0})                                      # (チェーン, 口) -> …
 
     def on_chain(self, chain) -> list:
         """そのチェーンを持つ提供元だけ。12-22：前は 1 回の選択で全 581 個を何度も見ていた（1 回 0.049 → 0.018 ms）。"""
@@ -383,12 +414,18 @@ class Router:
             self._by_chain, self._by_chain_n = dict(idx), len(self.providers)
         return self._by_chain.get(chain, [])
 
-    def _cache_key(self, chain, method, params):
+    def _cache_key(self, chain, method, params, pk=None):
+        pk = json.dumps(params, sort_keys=True) if pk is None else pk
         if method in IMMUTABLE:
-            return (chain, method, json.dumps(params, sort_keys=True)), None
+            return (chain, method, pk), None
         if method == "eth_getBlockByNumber" and params and params[0] not in ("latest", "pending", "safe", "finalized"):
-            return (chain, method, json.dumps(params, sort_keys=True)), None
-        return (chain, method, json.dumps(params, sort_keys=True)), self.cache_ttl  # 短時間だけ共有
+            return (chain, method, pk), None
+        if method in PINNED_READS:
+            need = self._block_need(method, params)[0]
+            head = self.head_seen.get(chain)
+            if need is not None and head is not None and head - need >= PINNED_MIN_DEPTH:
+                return (chain, method, pk), PINNED_TTL
+        return (chain, method, pk), self.cache_ttl  # 短時間だけ共有
 
     def pick(self, lane: str, chain: str, method: str | None = None, skip=(), need_block: int | None = None,
              span: int | None = None) -> Provider | None:
@@ -397,13 +434,15 @@ class Router:
         top = lane in ("live", UNIT_LANE)
         live_on = not top and now - self.live_seen.get(chain, -1e18) <= LIVE_ACTIVE_SEC
         aside = lane == UNIT_LANE and now - self.live_short.get(chain, -1e18) <= UNIT_YIELD_SEC
+        unit_room = lane == UNIT_LANE and now - self.live_real.get(chain, -1e18) <= LIVE_ACTIVE_SEC   # 本番 bot が動いているチェーンだけ
         for p in self.on_chain(chain):
             if not lane_ok(lane, p) or now < p.cooldown_until:
                 continue
             shared = live_on and "live" in p.lanes
             if lane == UNIT_LANE and self.live_waiting[chain] and "live" in p.lanes:
                 continue                      # 清算の本番 bot が待っていれば先に譲る
-            if (shared and (self.live_waiting[chain] or self.unit_waiting[chain])) or not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else 0):
+            room = int(p.eff_rps() * LIVE_RPS_SHARE) if shared else int(p.eff_rps() * UNIT_LIVE_ROOM) if unit_room and "live" in p.lanes and not p.name.startswith("pub_") else 0
+            if (shared and (self.live_waiting[chain] or self.unit_waiting[chain])) or not p.rps_ok(now, room):
                 continue
             if p.name in skip or (method and p.bad_methods.get(method, 0) > now):
                 continue
@@ -451,6 +490,7 @@ class Router:
         """数えるだけで、選び方は変えない。理由は pick と同じ順ではなく、直し方の違うものを先に見る。"""
         now, key, out = self.clock(), self._age_key(chain, method), self.wait_why[f"{lane}:{chain}:{method}"]
         live_on = lane not in ("live", UNIT_LANE) and now - self.live_seen.get(chain, -1e18) <= LIVE_ACTIVE_SEC
+        unit_room = lane == UNIT_LANE and now - self.live_real.get(chain, -1e18) <= LIVE_ACTIVE_SEC
         for p in self.on_chain(chain):
             if not lane_ok(lane, p) or p.pending:
                 continue
@@ -474,7 +514,7 @@ class Router:
                 why = "head"
             elif shared and (self.live_waiting[chain] or self.unit_waiting[chain]):
                 why = "yield"
-            elif not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else 0):
+            elif not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else int(p.eff_rps() * UNIT_LIVE_ROOM) if unit_room and "live" in p.lanes and not p.name.startswith("pub_") else 0):
                 why = "rps"
             else:
                 why = "other"
@@ -614,18 +654,69 @@ class Router:
 
     def call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0) -> dict:
         """send(provider, payload) -> (json, latency_ms) を注入（テスト・実HTTP共通）。
-        fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。"""
+        fresh=True はキャッシュを読まない（X-QD-Fresh: 1。速さが要る bot 用。2 秒のキャッシュは 0.5 秒以内の反応を壊す）。
+        12-24：同じ要求が往復の途中にあれば、その答えを一緒に受け取る（JOIN_MAX_AGE_FRESH・NO_JOIN の説明）。"""
+        if _depth or not JOIN_ON or method in NO_JOIN or method.startswith("qd_"):
+            return self._call(lane, chain, method, params, send, fresh, _depth)
+        try:
+            pk = json.dumps(params, sort_keys=True)
+        except (TypeError, ValueError):
+            return self._call(lane, chain, method, params, send, fresh, _depth)
+        jk = (lane, fresh, chain, method, pk)
+        strict = fresh or lane in ("live", UNIT_LANE)
+        mine = None
+        with self.join_lock:
+            now, ent = self.clock(), self.inflight.get(jk)
+            if ent is not None and strict and now - ent[0] > JOIN_MAX_AGE_FRESH:
+                ent = None                    # 先の 1 本は少し前に出た：新しさが要る要求は自分で聞く（次に来る要求は、この新しい 1 本と一緒にする）
+            if ent is None:
+                mine = self.inflight[jk] = [now, threading.Event(), None]
+        if ent is not None:
+            ent[1].wait(JOIN_WAIT_SEC)
+            res = ent[2]
+            if isinstance(res, dict) and "result" in res:
+                with self.lock:
+                    self.joined[f"{lane}:{method}"] += 1
+                    self.callers_live(lane, chain)
+                return dict(res)              # 呼び出し元が id を書き換えるので、写しを渡す
+            if isinstance(res, dict) and (res.get("error") or {}).get("code") == -32005 and str(res["error"].get("message", "")).startswith("no capacity"):
+                return dict(res)              # 先の 1 本が空きを待ちきれなかった：同じだけ待ち直さず、同じ答えを返す
+            with self.lock:
+                self.join_miss += 1           # 先の 1 本が失敗・断り・時間切れ：自分で聞く
+            return self._call(lane, chain, method, params, send, fresh, _depth, pk)
+        try:
+            res = self._call(lane, chain, method, params, send, fresh, _depth, pk)
+            if mine is not None:
+                mine[2] = res
+            return res
+        finally:
+            if mine is not None:
+                with self.join_lock:
+                    if self.inflight.get(jk) is mine:
+                        del self.inflight[jk]
+                mine[1].set()
+
+    def callers_live(self, lane, chain):
+        """本番の列が動いていることを覚える（lock の中で呼ぶ）。"""
+        now = self.clock()
+        if lane in ("live", UNIT_LANE):
+            self.live_seen[chain] = now
+        if lane == "live":
+            self.live_real[chain] = now
+
+    def _call(self, lane: str, chain: str, method: str, params: list, send, fresh: bool = False, _depth: int = 0, pk=None) -> dict:
         if method == "eth_sendRawTransaction" and lane == "live":
             out = self._broadcast(chain, params, send)
             if out is not None:
                 return out
-        key, ttl = self._cache_key(chain, method, params)
+        key, ttl = self._cache_key(chain, method, params, pk)
         with self.lock:
-            if lane in ("live", UNIT_LANE):
-                self.live_seen[chain] = self.clock()
+            self.callers_live(lane, chain)
             hit = self.cache.get(key) if method not in NO_CACHE and not fresh else None
             if hit and (ttl is None or self.clock() - hit[0] <= ttl):
                 self.cache_hits += 1
+                if ttl == PINNED_TTL:
+                    self.pinned_hits += 1
                 return hit[1]
         tried = set()
         # 12-20（要因 1「利益の 8 割は同じブロックで取られる」）：「pending」を指す呼び出しは、pending を正しく返す提供元
@@ -797,7 +888,9 @@ class Router:
             if method == "eth_blockNumber" and isinstance(res.get("result"), str):
                 try:
                     with self.lock:
-                        p.heads[chain] = int(res["result"], 16)
+                        p.heads[chain] = h = int(res["result"], 16)
+                        if h > self.head_seen.get(chain, 0):
+                            self.head_seen[chain] = h
                 except ValueError:
                     pass
             if "result" in res and method not in NO_CACHE:
@@ -821,13 +914,26 @@ class Router:
         if not ps:
             return None
         body = {"jsonrpc": "2.0", "id": 1, "method": "eth_sendRawTransaction", "params": params}
+        t0 = self.clock()
+        with self.lock:
+            self.send_n[chain]["broadcasts"] += 1
+            self.send_n[chain]["targets"] += len(ps)
 
         def one(p):
             try:
                 res, ms = send(p, dict(body))
                 p.latency_ms_sum += ms
+                ok = isinstance(res, dict) and isinstance(res.get("result"), str)
+                with self.lock:                      # 最初の 1 本より後に答えた口もここで数える（口ごとの速さを比べるため）
+                    b = self.send_by[(chain, p.name)]
+                    b["sent"] += 1
+                    b["ok" if ok else "refused"] += 1
+                    b["ok_ms_sum"] += ms if ok else 0.0
                 return p, res
             except Exception as e:  # noqa: BLE001
+                with self.lock:
+                    self.send_by[(chain, p.name)]["sent"] += 1
+                    self.send_by[(chain, p.name)]["refused"] += 1
                 return p, {"error": {"code": -32000, "message": f"{type(e).__name__}"}}
         errs, known = [], False
         for f in as_completed([SEND_POOL.submit(one, p) for p in ps]):
@@ -835,6 +941,10 @@ class Router:
             if isinstance(res, dict) and isinstance(res.get("result"), str):
                 with self.lock:
                     self.sent_first[p.name] += 1
+                    n = self.send_n[chain]
+                    n["ok"] += 1
+                    n["first"][p.name] += 1
+                    n["first_ms_sum"] += (self.clock() - t0) * 1000
                 return res
             err = (res or {}).get("error") if isinstance(res, dict) else None
             msg = str(err.get("message") if isinstance(err, dict) else err)
@@ -865,8 +975,28 @@ class Router:
             while len(self.cache) > CACHE_MAX_ENTRIES:
                 self.cache.popitem(last=False)
 
+    def send_stats(self) -> dict:
+        """チェーンごと：本番用の口の数（今使える数）と、同時に出した送信で最初に答えた口・口ごとの成功と速さ。"""
+        now, out = self.clock(), {}
+        with self.lock:
+            for chain in {c for p in self.providers if "live" in p.lanes for c in p.chains}:
+                ps = [p for p in self.on_chain(chain) if "live" in p.lanes]
+                ok = [p for p in ps if p.bad_methods.get("eth_sendRawTransaction", 0) <= now]
+                n = self.send_n.get(chain) or {"broadcasts": 0, "targets": 0, "ok": 0, "first_ms_sum": 0.0, "first": {}}
+                out[chain] = {"live_providers": len(ps), "can_send": len(ok), "ready_now": sum(1 for p in ok if now >= p.cooldown_until),
+                              "names": sorted(p.name for p in ps),
+                              "broadcasts": n["broadcasts"], "ok": n["ok"],
+                              "targets_avg": round(n["targets"] / n["broadcasts"], 1) if n["broadcasts"] else None,
+                              "first_ms_avg": round(n["first_ms_sum"] / n["ok"], 1) if n["ok"] else None,
+                              "first": dict(n["first"]),
+                              "by": {name: {"sent": b["sent"], "ok": b["ok"], "refused": b["refused"],
+                                            "ok_ms_avg": round(b["ok_ms_sum"] / b["ok"], 1) if b["ok"] else None}
+                                     for (c, name), b in self.send_by.items() if c == chain}}
+        return out
+
     def stats(self) -> dict:
         return {
+            "live_send": self.send_stats(),
             "providers": [{"name": p.name, "calls": p.calls, "remaining": round(p.remaining_frac(), 3),
                            "errors": dict(p.errors), "avg_ms": round(p.latency_ms_sum / p.calls, 1) if p.calls else None,
                            "log_range": dict(p.log_range), "heads": dict(p.heads), "last_err": dict(p.last_err),
@@ -882,6 +1012,8 @@ class Router:
             "handler_ms": handler_ms_stats(),
             "handler_by": {k: {**v, "sum": round(v["sum"], 1)} for k, v in list(HANDLER_BY.items())},
             "pending_fallback": dict(self.pending_fallback),
+            "joined": dict(self.joined), "join_miss": self.join_miss, "pinned_hits": self.pinned_hits,
+            "http": dict(HTTP_STATS), "cpu_sample": cpu_sample_stats(),
         }
 
 
@@ -970,6 +1102,65 @@ RAW_OK = re.compile(rb'\s*\{\s*(?:"jsonrpc"\s*:\s*"2\.0"\s*,\s*|"id"\s*:\s*1\s*,
 
 _SESSION = None
 _SESSION_LOCK = threading.Lock()
+HTTP_POOLS = int(os.environ.get("QD_RELAY_HTTP_POOLS", "1024"))
+HTTP_STATS = defaultdict(int)     # stale_retry：切れていた接続を張り直した回数、fallback：それも失敗して requests に戻した回数
+
+
+# 12-24（Phase 2「RPC Relay の CPU プロファイルを取得する」）：本番の中継がどこで CPU を使っているかを、動かしたまま数える。
+# 0.2 秒に 1 回、全スレッドの「いま実行している行」を見て数えるだけ（1 回 0.1 ms 程度）。GET / の cpu_sample に出る。
+# 待っているだけのスレッド（通信の待ち・眠り）も数に入るので、idle の印で分けてある。QD_RELAY_SAMPLE_HZ=0 で止まる
+SAMPLE_HZ = float(os.environ.get("QD_RELAY_SAMPLE_HZ", "5"))
+_SAMPLE = {"n": 0, "threads": 0, "busy": 0, "by": defaultdict(int), "started": False}
+_IDLE = {("socket.py", "readinto"), ("socket.py", "accept"), ("ssl.py", "read"), ("ssl.py", "recv_into"), ("ssl.py", "recv"), ("ssl.py", "do_handshake"),
+         ("threading.py", "wait"), ("threading.py", "_wait_for_tstate_lock"), ("selectors.py", "select"), ("socketserver.py", "serve_forever"),
+         ("connection.py", "recv_events"), ("thread.py", "_worker"), ("queue.py", "get"), ("messages.py", "get"), ("socket.py", "create_connection")}
+
+
+def _sample_once(me=None):
+    fr = sys._current_frames()
+    _SAMPLE["n"] += 1
+    _SAMPLE["threads"] += len(fr)
+    for tid, f in fr.items():
+        if tid == me:
+            continue
+        c = f.f_code
+        leaf = (os.path.basename(c.co_filename), c.co_name)
+        if leaf in _IDLE:
+            continue
+        if leaf == ("rpc_relay.py", "_call") or leaf == ("rpc_relay.py", "call"):
+            key = f"{leaf[0]}:{leaf[1]}:{f.f_lineno}"          # 中継の本体は行まで（眠っている行と計算の行を分ける）
+        else:
+            b = f.f_back
+            key = f"{leaf[0]}:{leaf[1]}" + (f" < {os.path.basename(b.f_code.co_filename)}:{b.f_code.co_name}" if b is not None else "")
+        _SAMPLE["by"][key] += 1
+        _SAMPLE["busy"] += 1
+    if len(_SAMPLE["by"]) > 4000:                               # 増えすぎたら少ないものを捨てる
+        for k in [k for k, v in _SAMPLE["by"].items() if v <= 1]:
+            del _SAMPLE["by"][k]
+
+
+def start_cpu_sampler():
+    if SAMPLE_HZ <= 0 or _SAMPLE["started"]:
+        return
+    _SAMPLE["started"] = True
+
+    def loop():
+        me = threading.get_ident()
+        while True:
+            time.sleep(1.0 / SAMPLE_HZ)
+            try:
+                _sample_once(me)
+            except Exception:  # noqa: BLE001  数えるだけの係なので、何があっても中継は止めない
+                pass
+    threading.Thread(target=loop, daemon=True, name="cpu-sample").start()
+
+
+def cpu_sample_stats(top: int = 40) -> dict:
+    n = _SAMPLE["n"]
+    by = sorted(list(_SAMPLE["by"].items()), key=lambda x: -x[1])[:top]
+    return {"samples": n, "hz": SAMPLE_HZ, "threads_avg": round(_SAMPLE["threads"] / n, 1) if n else None,
+            "busy_avg": round(_SAMPLE["busy"] / n, 2) if n else None,       # 待ち以外の行にいたスレッドの平均の数（1 を大きく超えれば、1 プロセスの頭打ち＝GIL 待ち）
+            "top": [[k, v, round(v / n, 3)] for k, v in by]}
 
 
 class _Reply:
@@ -1000,7 +1191,9 @@ class _FastSession:
         import certifi
         import requests
         import urllib3
-        self.pool = urllib3.PoolManager(num_pools=256, maxsize=32, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
+        # 12-24（Phase 2「接続プールを最適化する」）：提供元は約 580 個（ホストは約 500）。置き場が 256 だと、あふれたホストの接続が閉じられ、
+        # 次の 1 回で TLS の握手をやり直していた。ホストの数より多くする
+        self.pool = urllib3.PoolManager(num_pools=HTTP_POOLS, maxsize=32, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
         self.headers = {"User-Agent": requests.utils.default_user_agent(), "Accept": "*/*", "Accept-Encoding": "gzip, deflate",
                         "Content-Type": "application/json"}
 
@@ -1089,10 +1282,21 @@ def http_send(p: Provider, payload: dict, timeout: float = SEND_TIMEOUT):
         s = _session()
         try:
             r = (s or requests).post(p.resolved_url(), json=payload, timeout=timeout)
+        except requests.Timeout:
+            raise
         except requests.ConnectionError:
             if s is None:
                 raise
-            r = requests.post(p.resolved_url(), json=payload, timeout=timeout)   # 使い回した接続が相手に切られていた：張り直して 1 回だけ
+            # 使い回した接続が相手に切られていた：張り直して 1 回だけ。12-24：前は requests.post で 1 回きりの接続を作って捨てていた
+            # （次の要求がまた握手）。置き場（s）でやり直せば、新しい接続がそのまま残る。それも駄目なら前と同じ requests
+            HTTP_STATS["stale_retry"] += 1
+            try:
+                r = s.post(p.resolved_url(), json=payload, timeout=timeout)
+            except requests.Timeout:
+                raise
+            except requests.ConnectionError:
+                HTTP_STATS["fallback"] += 1
+                r = requests.post(p.resolved_url(), json=payload, timeout=timeout)
     except requests.Timeout as e:
         raise TimeoutError from e
     if r.status_code == 429:
@@ -1330,8 +1534,95 @@ def build_router(cfg: dict) -> Router:
     return Router(ps, rc["reserve_for_live"], rc["research_reserve_block"], rc["cache_ttl_sec"])
 
 
+class _Headers(dict):
+    """見出しの名前を小文字でそろえた辞書（do_POST と http.server が使う get・[] だけ）。"""
+
+    def get(self, k, d=None):
+        return dict.get(self, k.lower(), d)
+
+    def __getitem__(self, k):
+        return dict.get(self, k.lower())
+
+
+# 12-24（Phase 2「RPC Relay の処理負荷を削減する」）：http.server は見出しをメール用の解析器で読み、答えのたびに日付の見出しを作る。
+# 中継の入口の CPU（手元で 1 回 約 0.3 ms）の 3〜4 割がそこだった。bot からの要求は形が決まっているので、行を分けるだけにする。
+# 形が違う要求は前と同じ読み方に任せる。QD_RELAY_FASTPARSE=0 で前の動きに戻る（中継の再起動で効く）
+FAST_PARSE = os.environ.get("QD_RELAY_FASTPARSE", "1") != "0"
+MAX_HEADERS = 100
+
+
+def fast_parse_request(h) -> bool | None:
+    """BaseHTTPRequestHandler.parse_request の代わり。None は「前の読み方に任せる」（まだ 1 行目しか読んでいない）。"""
+    try:
+        line = h.raw_requestline.decode("iso-8859-1").rstrip("\r\n")
+    except Exception:  # noqa: BLE001
+        return None
+    w = line.split(" ")
+    if len(w) != 3 or w[2] not in ("HTTP/1.1", "HTTP/1.0") or not w[1].startswith("/"):
+        return None
+    h.requestline, (h.command, h.path, h.request_version) = line, w
+    h.close_connection = w[2] == "HTTP/1.0"
+    hd = _Headers()
+    for _ in range(MAX_HEADERS + 1):
+        ln = h.rfile.readline(65537)
+        if len(ln) > 65536:
+            h.send_error(431, "Line too long")
+            return False
+        if ln in (b"\r\n", b"\n", b""):
+            break
+        k, sep, v = ln.decode("iso-8859-1").partition(":")
+        if sep:
+            hd[k.strip().lower()] = v.strip()
+    else:
+        h.send_error(431, "Too many headers")
+        return False
+    h.headers = hd
+    conn = (hd.get("connection") or "").lower()
+    if conn == "close":
+        h.close_connection = True
+    elif conn == "keep-alive":
+        h.close_connection = False
+    if (hd.get("expect") or "").lower() == "100-continue":
+        h.wfile.write(b"HTTP/1.1 100 Continue\r\n\r\n")
+    return True
+
+
+class LaneGate:
+    """12-24（Phase 2）：research の列の入口。中継は 1 プロセスで、4 CPU にした後は 1 コアをほぼ使い切っている（0.82〜0.88 コア＋CPU 待ち 0.3）。
+    research（流し見・調査。1 秒 31〜60 回＝全体の約 4 分の 1）が多い間は、本番の要求の処理もその分だけ遅れる。
+    1 秒あたりの数を超えた research の要求は、入口で少し待たせる（断らない。最長 max_wait 秒）。待っている間は CPU を使わない。"""
+
+    def __init__(self, rps: float, max_wait: float = 2.0, clock=time.monotonic, sleep=time.sleep):
+        self.rps, self.max_wait, self.clock, self.sleep = float(rps or 0), max_wait, clock, sleep
+        self.next_at, self.lock = 0.0, threading.Lock()
+        self.waited, self.wait_sum = 0, 0.0
+
+    def enter(self) -> float:
+        if self.rps <= 0:
+            return 0.0
+        with self.lock:
+            now = self.clock()
+            at = max(now, self.next_at)
+            wait = at - now
+            if wait > self.max_wait:          # 並びすぎ：これ以上は待たせない（列を伸ばさない）
+                wait = self.max_wait
+            else:
+                self.next_at = at + 1.0 / self.rps
+            if wait > 0:
+                self.waited += 1
+                self.wait_sum += wait
+        if wait > 0:
+            self.sleep(wait)
+        return wait
+
+    def stats(self) -> dict:
+        return {"rps": self.rps, "waited": self.waited, "wait_ms_avg": round(1000 * self.wait_sum / self.waited, 1) if self.waited else None}
+
+
 def serve(cfg: dict):
     router = build_router(cfg)
+    gate = LaneGate(cfg["rpc"].get("research_max_rps", 0))
+    start_cpu_sampler()
     feeds = start_feeds(cfg["rpc"].get("pending_feeds"))   # 12-22：まだ入っていない取引の受け取り（pending_feed.py。読むだけ）
     host, port = cfg["rpc"]["listen"].split(":")
 
@@ -1342,6 +1633,10 @@ def serve(cfg: dict):
         wbufsize = -1
         disable_nagle_algorithm = True
         timeout = 300
+
+        def parse_request(self):
+            ok = fast_parse_request(self) if FAST_PARSE else None
+            return super().parse_request() if ok is None else ok
 
         def do_POST(self):
             parts = self.path.strip("/").split("/")
@@ -1367,6 +1662,8 @@ def serve(cfg: dict):
             elif str(body["method"]).startswith("qd_"):      # 中継が自分で答える（待ち時間は handler_ms に数えない）
                 res = feed_answer(feeds, parts[1], body["method"], body.get("params", []))
             else:
+                if lane == "research":
+                    gate.enter()                 # 待たせた時間は handler_ms に含める（t0 の後）
                 res = router.call(lane, parts[1], body["method"], body.get("params", []),
                                   lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p)), fresh=fresh)
                 note_handler_ms(lane, (time.monotonic() - t0) * 1000, parts[1])
@@ -1380,6 +1677,10 @@ def serve(cfg: dict):
             self._reply(out)
 
         def _reply(self, out):
+            if FAST_PARSE:                       # 見出しは決まった 3 行だけ（日付・Server は bot が使っていない）。本文と 1 回で書く
+                self.wfile.write(b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: %d\r\n%s\r\n"
+                                 % (len(out), b"Connection: close\r\n" if self.close_connection else b"") + out)
+                return
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(out)))
@@ -1387,7 +1688,7 @@ def serve(cfg: dict):
             self.wfile.write(out)
 
         def do_GET(self):
-            out = json.dumps({**router.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}}, indent=1).encode()
+            out = json.dumps({**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}}, indent=1).encode()
             self._reply(out)
 
         def log_message(self, *a):
