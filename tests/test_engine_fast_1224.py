@@ -144,3 +144,14 @@ def test_paper_runner_waits_only_while_the_fast_runner_says_crash(tmp_path):
     put({"crash": True, "until": "x"})
     e.refresh(now)
     assert not e.crash(now)
+
+
+def test_reviewed_units_keep_running_in_a_crash(tmp_path):
+    """12-24 paper-judge（P194）：急落の時だけ開く単位は、急落の間に止まるとプラスが出ず、いつまでも置かれない。審査済みだけは止めない。"""
+    m = _m()
+    keep = m.crash_keep()
+    assert {"fb_liq_revert_base", "fb_liq_revert_arb"} <= keep and "fb_liq_revert_eth" not in keep
+    m.REVIEWED = tmp_path / "none.json"
+    assert m.crash_keep() == frozenset()                                                                # 読めなければ前の動き（全部止める）
+    src = (ROOT / "runner" / "runner.py").read_text(encoding="utf-8")
+    assert src.count('if hold and (name not in keep or u.get("research")):') == 1                      # 調査専用の回しは今までどおり止める

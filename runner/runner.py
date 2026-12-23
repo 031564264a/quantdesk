@@ -52,6 +52,7 @@ RESEARCH_INTERVAL_SEC = int(os.environ.get("RESEARCH_INTERVAL_SEC", "7200"))
 # 依頼（intents）は 1 分ごとの成績表を待たずに、回が終わった直後に runner/intents/<単位>.json に書く（送る係が 0.05 秒ごとに見る）。
 # 前：単位は最短 30 秒ごと＋成績表の書き出しが 60 秒ごと＋送る係が 1〜5 秒ごと＝依頼が届くまで最大 約 95 秒。
 DEPLOYED = Path(os.environ.get("RUNNER_DEPLOYED", str(ROOT / "live" / "ai_deployed.json")))
+REVIEWED = ROOT / "live" / "ai_reviewed.json"
 INTENTS_DIR = Path(os.environ.get("RUNNER_INTENTS", str(OUT.parent / "intents")))
 FAST_WORKERS = int(os.environ.get("RUNNER_FAST_WORKERS", "16"))
 HEAD_POLL_SEC = float(os.environ.get("RUNNER_HEAD_POLL_SEC", "0.25"))
@@ -124,6 +125,16 @@ def write_board(path, d):
     tmp = path.with_name(f".{path.name}.tmp")
     tmp.write_text(json.dumps(d, indent=1))
     os.replace(tmp, path)
+
+
+def crash_keep():
+    """急落の間も止めない paper の単位：審査済み（live/ai_reviewed.json）で、まだ本番に置かれていないもの（置かれた単位は qd-runner-fast が動かす）。
+    12-24 paper-judge（P194）：置くのは試算のプラスか依頼が 1 回出た時（12-23 オーナー決定）。急落の時だけ開く市場の単位が急落の間に止まると、
+    プラスが出ず、いつまでも置かれない。読めなければ空（前の動き＝全部止める）。"""
+    try:
+        return frozenset(json.loads(REVIEWED.read_text(encoding="utf-8")))
+    except Exception:  # noqa: BLE001
+        return frozenset()
 
 
 def fast_units():
@@ -592,6 +603,7 @@ def main():
             if away != was:
                 heads.chains = {c for n, cs in fast.items() if n not in away for c in cs}
         hold = bool(other) and other.crash(now)      # 急落の間、paper の回は始めない（本番の単位は qd-runner-fast が動かす）
+        keep = crash_keep() if hold else frozenset()      # 審査済みでまだ置かれていない単位だけは動かし続ける
         order = list(units.items())
         if fast:      # 熱い単位（機会・依頼が出たばかり）から先に動かす。同時に動かせる本数が足りないときに効く
             order.sort(key=lambda x: 0 if pace.hot.get(x[0], 0) > now else 1)
@@ -615,7 +627,7 @@ def main():
                 running.add(name)
                 fast_pool.submit(run, name)
                 continue
-            if hold:
+            if hold and (name not in keep or u.get("research")):
                 continue
             if u.get("research"):
                 if sum(1 for n in running if units.get(n, {}).get("research")) >= RESEARCH_WORKERS:
