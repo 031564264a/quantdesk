@@ -1,6 +1,6 @@
 {
  "base": {
-  "blocks": 616067,
+  "blocks": 616473,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,51 +9,51 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 319,
+  "errors": 330,
   "sim_best_net_usd": null,
-  "borrowers": 3764,
+  "borrowers": 3759,
   "watching": 200,
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
   "graph": "no_key:unset",
   "contract_outdated": false,
   "seeded_from_dryrun": 200,
   "backfill_back": 68107028,
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017640,
   "zombies_skipped": 0,
   "scan_sec": {
-   "p50": 24.1,
-   "p90": 42.6,
-   "n": 7
+   "p50": 26.5,
+   "p90": 26.5,
+   "n": 1
   },
   "loop_ms": {
-   "p50": 78.8,
-   "p90": 131.8,
-   "n": 300
+   "p50": 155.9,
+   "p90": 1619.3,
+   "n": 41
   },
   "head_gap": {
-   "p50": 1,
-   "p90": 2,
-   "n": 300
+   "p50": 2,
+   "p90": 7,
+   "n": 37
   },
   "watch_mc_ms": {
-   "p50": 70.6,
-   "p90": 123.3,
-   "n": 300
+   "p50": 129.7,
+   "p90": 307.8,
+   "n": 33
   },
   "tag": "pending",
-  "pending_checks": 356396,
+  "pending_checks": 356804,
   "twin": false,
   "backfill_seen": 68099028,
-  "debt_seen_usd": 164599603,
-  "watch_over": 54,
+  "debt_seen_usd": 164555990,
+  "watch_over": 55,
   "watch_small": 100,
-  "warm": 289,
-  "warm_sec": 0.1,
-  "first_watch_sec": 5.7,
+  "warm": 287,
+  "warm_sec": 0.14,
+  "first_watch_sec": 5.3,
   "interest_live": {
    "armed": 0,
-   "sims": 3,
+   "sims": 1,
    "sim_ok": 0,
    "sent": 0,
    "errors": 0,
@@ -61,23 +61,24 @@
    "probe": [
     {
      "user": "0x218370c9ba53ed4fe9dfcf86d6d99b5ca6ee7393",
-     "due_at": 1798524921,
+     "due_at": 1798524991,
      "debt_usd": 105.09,
      "ok": true,
-     "profit_usd": 4.677946
+     "profit_usd": 4.677947
     }
    ],
-   "probe_at": 1798016878
+   "probe_at": 1798017622
   },
   "contract_split": false,
   "warm_promoted": 24,
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
- "updated": 1798017475,
+ "updated": 1798017652,
  "mode": "send",
  "loss_today_usd": 0.0,
  "polygon": {
-  "blocks": 241269,
+  "blocks": 241364,
   "candidates": 3028,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -86,11 +87,11 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 1326,
+  "errors": 1334,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 138,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conn",
   "seeded_from_dryrun": 138,
@@ -160,35 +161,35 @@
   "skip_no_coll": 1108,
   "backoff_users": 1,
   "backfill_back": 94731868,
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017638,
   "zombies_skipped": 2,
   "scan_sec": {
-   "p50": 18.9,
+   "p50": 23.4,
    "p90": 34.0,
-   "n": 7
+   "n": 8
   },
   "loop_ms": {
-   "p50": 122.3,
-   "p90": 472.4,
-   "n": 300
+   "p50": 313.0,
+   "p90": 1336.6,
+   "n": 22
   },
   "head_gap": {
    "p50": 1,
-   "p90": 1,
-   "n": 300
+   "p90": 2,
+   "n": 14
   },
   "watch_mc_ms": {
-   "p50": 235.9,
-   "p90": 552.3,
-   "n": 300
+   "p50": 306.3,
+   "p90": 477.0,
+   "n": 3
   },
   "tag": "latest",
   "twin": false,
   "follow": {
    "send": true,
-   "updates": 58247,
-   "aave_updates": 18542,
-   "update_failed": 1145,
+   "updates": 58371,
+   "aave_updates": 18578,
+   "update_failed": 1147,
    "ready": 3,
    "not_positive": 0,
    "not_cash": 0,
@@ -198,37 +199,11 @@
    "won_race": 2,
    "lost_race": 0,
    "unknown": 1,
-   "errors": 463,
+   "errors": 465,
    "feeds": 32,
    "near": 40,
-   "planned": 38,
-   "best_plans": [
-    {
-     "user": "0xe509a882c7555ccfb7ed99328ffce0002d017f62",
-     "hf": 1.00057,
-     "est_usd": 58.2059
-    },
-    {
-     "user": "0x67d475139070ecdd102a1df00ca55f51047ad0a9",
-     "hf": 1.00072,
-     "est_usd": 31.0432
-    },
-    {
-     "user": "0x335247c96c09eec2b86f88fa09a217777a3aaebb",
-     "hf": 1.00229,
-     "est_usd": 27.5375
-    },
-    {
-     "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
-     "hf": 1.00265,
-     "est_usd": 1.4902
-    },
-    {
-     "user": "0xc42c928d6a8eee1b200b72076cb3b9879c741c94",
-     "hf": 1.00287,
-     "est_usd": 6.9012
-    }
-   ],
+   "planned": 0,
+   "best_plans": [],
    "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to est",
    "min_hf_recent": [
     1.00057,
@@ -286,18 +261,18 @@
    "batch_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)"
   },
   "backfill_seen": 94731868,
-  "debt_seen_usd": 24145034,
+  "debt_seen_usd": 24145371,
   "watch_over": 0,
   "watch_small": 41,
   "warm": 237,
-  "warm_sec": 0.66,
-  "first_watch_sec": 6.8,
+  "warm_sec": 0.41,
+  "first_watch_sec": 26.2,
   "interest_live": {
    "armed": 0,
-   "sims": 7,
+   "sims": 3,
    "sim_ok": 0,
    "sent": 0,
-   "errors": 1,
+   "errors": 0,
    "skipped": {},
    "probe": [
     {
@@ -305,33 +280,32 @@
      "due_at": 1798547485,
      "debt_usd": 1162.96,
      "ok": true,
-     "profit_usd": 51.779277
+     "profit_usd": 51.779257
     },
     {
      "user": "0x8d2b080b013c2e9c07f4476c4ba6b466d85ab0dc",
      "due_at": 1800621254,
      "debt_usd": 635.62,
      "ok": true,
-     "profit_usd": 48.213495
+     "profit_usd": 48.20263
     },
     {
      "user": "0x73c2309a0bc6f30873577266adccd7a3d0ce1f5b",
      "due_at": 1802315871,
      "debt_usd": 27.16,
      "ok": true,
-     "profit_usd": 0.232545
+     "profit_usd": 0.232765
     }
    ],
-   "probe_at": 1798016882,
-   "last_error": "RuntimeError: {\"message\": \"User monthly free request limit has been reached\", \"code\": 37}"
+   "probe_at": 1798017630
   },
   "contract_split": true,
-  "warm_promoted": 30,
+  "warm_promoted": 31,
   "v2": {
    "follow": {
     "send": false,
-    "updates": 17335,
-    "aave_updates": 2437,
+    "updates": 17459,
+    "aave_updates": 2453,
     "update_failed": 216,
     "ready": 0,
     "not_positive": 0,
@@ -342,7 +316,7 @@
     "won_race": 0,
     "lost_race": 0,
     "unknown": 0,
-    "errors": 1204,
+    "errors": 1209,
     "feeds": 32,
     "near": 40,
     "planned": 39,
@@ -385,39 +359,40 @@
      1.0004,
      1.0004
     ],
-    "last_error": "RuntimeError: {\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
+    "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/polygon (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to est",
     "batch_failed": 16,
     "batch_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=4)"
    },
    "watching": 120
   },
-  "contract_dodo": true
+  "contract_dodo": true,
+  "scan_missed": 0
  },
  "arbitrum": {
-  "blocks": 326863,
-  "candidates": 3863,
+  "blocks": 327080,
+  "candidates": 3864,
   "sim_ok": 0,
   "sim_positive": 0,
-  "sim_revert": 18970,
+  "sim_revert": 18980,
   "skipped": 1965,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 4898,
+  "errors": 4908,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
-  "backfill_error": "\"message: API key disabled, json-rpc code: -32051, rest code: 403\"",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 200,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/arbitrum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "borrowers": 8430,
+  "borrowers": 8379,
   "seeded_from_dryrun": 200,
   "skip_no_coll": 1965,
-  "skip_half_dust": 1897,
+  "skip_half_dust": 1898,
   "last_revert": "{\"code\": 3, \"message\": \"execution reverted\", \"data\": \"0x\"}",
   "revert_by_kind": {
-   "full:nodata": 17073,
-   "full:Error(string)": 1897
+   "full:nodata": 17082,
+   "full:Error(string)": 1898
   },
   "revert_samples": {
    "full:nodata": [
@@ -449,45 +424,45 @@
   },
   "backoff_users": 1,
   "backfill_back": 505833111,
-  "last_error_at": 1798015443,
+  "last_error_at": 1798017638,
   "zombies_skipped": 1,
   "scan_sec": {
-   "p50": 27.7,
+   "p50": 30.6,
    "p90": 41.4,
-   "n": 7
+   "n": 8
   },
   "loop_ms": {
-   "p50": 189.9,
-   "p90": 508.0,
-   "n": 300
+   "p50": 132.1,
+   "p90": 2203.1,
+   "n": 25
   },
   "head_gap": {
-   "p50": 2,
-   "p90": 3,
-   "n": 300
+   "p50": 3,
+   "p90": 6,
+   "n": 22
   },
   "watch_mc_ms": {
-   "p50": 175.8,
-   "p90": 467.3,
-   "n": 300
+   "p50": 154.7,
+   "p90": 1499.7,
+   "n": 8
   },
   "tag": "latest",
   "twin": false,
-  "backfill_seen": 505833111,
-  "debt_seen_usd": 204072318,
+  "backfill_seen": 505713111,
+  "debt_seen_usd": 204127038,
   "watch_over": 64,
   "watch_small": 97,
   "warm": 370,
-  "warm_sec": 0.48,
-  "first_watch_sec": 11.8,
+  "warm_sec": 0.35,
+  "first_watch_sec": 23.7,
   "warm_promoted": 29,
   "contract_split": false,
   "interest_live": {
    "armed": 0,
-   "sims": 8,
+   "sims": 4,
    "sim_ok": 0,
    "sent": 0,
-   "errors": 1,
+   "errors": 0,
    "skipped": {},
    "probe": [
     {
@@ -495,14 +470,14 @@
      "due_at": 1798334604,
      "debt_usd": 192.21,
      "ok": true,
-     "profit_usd": 8.54297
+     "profit_usd": 8.548008
     },
     {
      "user": "0xbbf278a0351981b9ae3d7465bb1c76f3ba5e988f",
      "due_at": 1799824159,
      "debt_usd": 2041.29,
      "ok": true,
-     "profit_usd": 8.6755
+     "profit_usd": 8.675508
     },
     {
      "user": "0x93f7d5c4dc3d5ece07bc17ac17d1eaaad38bbb80",
@@ -512,13 +487,13 @@
      "profit_usd": 1.733059
     }
    ],
-   "probe_at": 1798016882,
-   "last_error": "RuntimeError: {\"message\": \"User monthly free request limit has been reached\", \"code\": 37}"
+   "probe_at": 1798017624
   },
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
  "base@aave_auto_base_0x8f44fd": {
-  "blocks": 557676,
+  "blocks": 558191,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -527,41 +502,41 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 193,
+  "errors": 204,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "borrowers": 1340,
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
   "seeded_from_dryrun": 1,
   "backfill_back": 47621470,
   "watching": 1,
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017640,
   "zombies_skipped": 201,
   "scan_sec": {
-   "p50": 24.5,
-   "p90": 81.5,
-   "n": 7
+   "p50": 23.0,
+   "p90": 23.0,
+   "n": 1
   },
   "loop_ms": {
-   "p50": 25.9,
-   "p90": 51.1,
-   "n": 300
+   "p50": 54.4,
+   "p90": 1249.5,
+   "n": 56
   },
   "head_gap": {
    "p50": 1,
-   "p90": 2,
-   "n": 300
+   "p90": 5,
+   "n": 52
   },
   "tag": "pending",
-  "pending_checks": 491927,
+  "pending_checks": 492450,
   "twin": false,
-  "debt_seen_usd": 10397,
+  "debt_seen_usd": 10399,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 0,
-  "first_watch_sec": 3.2,
+  "first_watch_sec": 2.9,
   "backfill_seen": 47541470,
   "contract_split": false,
   "interest_live": {
@@ -574,14 +549,15 @@
    "probe": []
   },
   "watch_mc_ms": {
-   "p50": 24.4,
-   "p90": 44.2,
-   "n": 300
+   "p50": 45.3,
+   "p90": 142.9,
+   "n": 50
   },
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
  "ethereum": {
-  "blocks": 24888,
+  "blocks": 24901,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -590,50 +566,50 @@
   "sent": 1,
   "landed": 0,
   "reverted": 1,
-  "errors": 424,
+  "errors": 434,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "seeded_from_dryrun": 200,
-  "borrowers": 21444,
+  "borrowers": 629,
   "backfill_back": 23811215,
   "watching": 200,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017639,
   "zombies_skipped": 0,
   "scan_sec": {
-   "p50": 23.1,
+   "p50": 23.6,
    "p90": 57.2,
-   "n": 7
+   "n": 8
   },
   "loop_ms": {
-   "p50": 24.8,
-   "p90": 66.2,
-   "n": 300
+   "p50": 88.1,
+   "p90": 1263.8,
+   "n": 21
   },
   "head_gap": {
    "p50": 1,
    "p90": 1,
-   "n": 300
+   "n": 2
   },
   "watch_mc_ms": {
-   "p50": 134.7,
-   "p90": 312.7,
+   "p50": 135.6,
+   "p90": 305.1,
    "n": 300
   },
   "tag": "latest",
   "twin": false,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "backfill_seen": 23811215,
-  "debt_seen_usd": 7106170734,
+  "debt_seen_usd": 7102303849,
   "watch_over": 177,
   "watch_small": 50,
-  "warm": 431,
-  "warm_sec": 0.21,
+  "warm": 429,
+  "warm_sec": 0.32,
   "first_watch_sec": 29.6,
   "interest_live": {
    "armed": 0,
-   "sims": 9,
+   "sims": 3,
    "sim_ok": 0,
    "sent": 0,
    "errors": 1,
@@ -641,27 +617,27 @@
    "probe": [
     {
      "user": "0xe426e3dfd7d11a87c1674e4146dc9bfedb87569d",
-     "due_at": 1798360895,
+     "due_at": 1798360904,
      "debt_usd": 468.12,
      "ok": true,
      "profit_usd": 18.724169
     },
     {
      "user": "0x2d4551046e470274dd0f0bc0da16dacfed13feae",
-     "due_at": 1800018549,
+     "due_at": 1800018559,
      "debt_usd": 23.6,
      "ok": true,
      "profit_usd": 0.946175
     },
     {
      "user": "0x6f1e5e1256856e586ce4792c1288f82c7a389d70",
-     "due_at": 1802123706,
+     "due_at": 1802124716,
      "debt_usd": 20.85,
      "ok": true,
      "profit_usd": 0.744229
     }
    ],
-   "probe_at": 1798016878,
+   "probe_at": 1798017625,
    "last_error": "ConnectionError: HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to es"
   },
   "contract_split": false,
@@ -675,16 +651,16 @@
   "contract_dodo": false
  },
  "ethereum@spark_ethereum": {
-  "blocks": 26493,
-  "candidates": 561,
+  "blocks": 26506,
+  "candidates": 563,
   "sim_ok": 0,
   "sim_positive": 0,
   "sim_revert": 0,
-  "skipped": 557,
+  "skipped": 559,
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 405,
+  "errors": 408,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
@@ -692,40 +668,40 @@
   "borrowers": 2633,
   "backfill_back": 23811166,
   "watching": 37,
-  "skip_no_coll": 557,
+  "skip_no_coll": 559,
   "backoff_users": 2,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017640,
   "zombies_skipped": 220,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "scan_sec": {
-   "p50": 3.6,
-   "p90": 10.8,
-   "n": 7
+   "p50": 10.0,
+   "p90": 10.0,
+   "n": 1
   },
   "loop_ms": {
-   "p50": 25.6,
-   "p90": 64.7,
-   "n": 300
+   "p50": 68.2,
+   "p90": 1150.8,
+   "n": 43
   },
   "head_gap": {
    "p50": 1,
    "p90": 1,
-   "n": 300
+   "n": 2
   },
   "watch_mc_ms": {
-   "p50": 73.8,
-   "p90": 168.8,
-   "n": 300
+   "p50": 175.3,
+   "p90": 175.3,
+   "n": 2
   },
   "tag": "latest",
   "twin": false,
   "backfill_seen": 23811166,
-  "debt_seen_usd": 1468243974,
+  "debt_seen_usd": 1468253350,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 15,
-  "warm_sec": 0.11,
+  "warm_sec": 0.05,
   "first_watch_sec": 6.3,
   "interest_live": {
    "armed": 0,
@@ -738,10 +714,11 @@
   },
   "contract_split": false,
   "warm_promoted": 3,
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
  "ethereum@ethereum_lido": {
-  "blocks": 26671,
+  "blocks": 26684,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -750,7 +727,7 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 416,
+  "errors": 419,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
@@ -759,38 +736,38 @@
   "backfill_back": 23811116,
   "watching": 20,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017640,
   "zombies_skipped": 1,
   "scan_sec": {
-   "p50": 1.0,
-   "p90": 8.7,
-   "n": 7
+   "p50": 2.2,
+   "p90": 2.2,
+   "n": 1
   },
   "loop_ms": {
-   "p50": 25.4,
-   "p90": 63.9,
-   "n": 300
+   "p50": 68.7,
+   "p90": 745.2,
+   "n": 53
   },
   "head_gap": {
    "p50": 1,
    "p90": 1,
-   "n": 300
+   "n": 2
   },
   "watch_mc_ms": {
-   "p50": 71.7,
-   "p90": 134.4,
-   "n": 300
+   "p50": 110.1,
+   "p90": 110.1,
+   "n": 2
   },
   "tag": "latest",
   "twin": false,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "backfill_seen": 23811116,
-  "debt_seen_usd": 55098908,
+  "debt_seen_usd": 55029763,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 9,
-  "warm_sec": 0.02,
-  "first_watch_sec": 1.4,
+  "warm_sec": 0.32,
+  "first_watch_sec": 1.5,
   "interest_live": {
    "armed": 0,
    "sims": 0,
@@ -801,10 +778,11 @@
    "probe": []
   },
   "contract_split": false,
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
  "scroll": {
-  "blocks": 152266,
+  "blocks": 152338,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -813,42 +791,228 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 360,
+  "errors": 363,
   "sim_best_net_usd": null,
   "contract_outdated": false,
   "graph": "no_key:unset",
   "seeded_from_dryrun": 2,
-  "borrowers": 127,
-  "backfill_back": 31817655,
+  "borrowers": 131,
+  "backfill_back": 31737655,
   "watching": 2,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/scroll (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conne",
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017640,
   "zombies_skipped": 0,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/scroll (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', po",
   "scan_sec": {
-   "p50": 9.4,
-   "p90": 14.8,
-   "n": 7
+   "p50": 10.8,
+   "p90": 10.8,
+   "n": 1
   },
   "loop_ms": {
-   "p50": 30.0,
-   "p90": 74.7,
-   "n": 300
+   "p50": 69.3,
+   "p90": 291.9,
+   "n": 58
   },
   "head_gap": {
    "p50": 1,
    "p90": 1,
-   "n": 300
+   "n": 11
   },
   "watch_mc_ms": {
-   "p50": 40.4,
-   "p90": 72.2,
-   "n": 300
+   "p50": 151.0,
+   "p90": 195.2,
+   "n": 11
   },
   "tag": "latest",
   "twin": false,
-  "backfill_seen": 31817655,
+  "backfill_seen": 31737655,
   "debt_seen_usd": 19757,
+  "watch_over": 0,
+  "watch_small": 0,
+  "warm": 0,
+  "first_watch_sec": 0.7,
+  "interest_live": {
+   "armed": 0,
+   "sims": 0,
+   "sim_ok": 0,
+   "sent": 0,
+   "errors": 0,
+   "skipped": {},
+   "probe": []
+  },
+  "contract_split": false,
+  "contract_dodo": false,
+  "scan_missed": 0
+ },
+ "optimism": {
+  "blocks": 151420,
+  "candidates": 0,
+  "sim_ok": 0,
+  "sim_positive": 0,
+  "sim_revert": 0,
+  "skipped": 0,
+  "sent": 0,
+  "landed": 0,
+  "reverted": 0,
+  "errors": 173,
+  "sim_best_net_usd": null,
+  "contract_outdated": false,
+  "graph": "no_key:unset",
+  "seeded_from_dryrun": 14,
+  "borrowers": 1918,
+  "backfill_back": 156127713,
+  "watching": 14,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
+  "last_error_at": 1798017640,
+  "zombies_skipped": 1,
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
+  "scan_sec": {
+   "p50": 24.8,
+   "p90": 24.8,
+   "n": 1
+  },
+  "loop_ms": {
+   "p50": 50.3,
+   "p90": 282.7,
+   "n": 46
+  },
+  "head_gap": {
+   "p50": 1,
+   "p90": 2,
+   "n": 11
+  },
+  "watch_mc_ms": {
+   "p50": 79.5,
+   "p90": 2555.6,
+   "n": 8
+  },
+  "tag": "latest",
+  "twin": false,
+  "backfill_seen": 156121713,
+  "debt_seen_usd": 13255076,
+  "watch_over": 0,
+  "watch_small": 5,
+  "warm": 16,
+  "first_watch_sec": 6.8,
+  "warm_sec": 0.87,
+  "interest_live": {
+   "armed": 0,
+   "sims": 0,
+   "sim_ok": 0,
+   "sent": 0,
+   "errors": 0,
+   "skipped": {},
+   "probe": []
+  },
+  "contract_split": false,
+  "contract_dodo": false,
+  "scan_missed": 0
+ },
+ "ink": {
+  "blocks": 210457,
+  "candidates": 0,
+  "sim_ok": 0,
+  "sim_positive": 0,
+  "sim_revert": 0,
+  "skipped": 0,
+  "sent": 0,
+  "landed": 0,
+  "reverted": 0,
+  "errors": 349,
+  "sim_best_net_usd": null,
+  "contract_outdated": false,
+  "graph": "no_key:unset",
+  "seeded_from_dryrun": 12,
+  "borrowers": 774,
+  "backfill_back": 57721361,
+  "watching": 12,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connecti",
+  "last_error_at": 1798017640,
+  "zombies_skipped": 0,
+  "scan_sec": {
+   "p50": 22.6,
+   "p90": 22.6,
+   "n": 1
+  },
+  "loop_ms": {
+   "p50": 143.4,
+   "p90": 1654.7,
+   "n": 47
+  },
+  "head_gap": {
+   "p50": 1,
+   "p90": 2,
+   "n": 19
+  },
+  "watch_mc_ms": {
+   "p50": 116.6,
+   "p90": 193.5,
+   "n": 40
+  },
+  "tag": "latest",
+  "twin": false,
+  "backfill_seen": 57695361,
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=",
+  "debt_seen_usd": 524612467,
+  "watch_over": 0,
+  "watch_small": 0,
+  "warm": 4,
+  "warm_sec": 1.15,
+  "first_watch_sec": 3.4,
+  "interest_live": {
+   "armed": 0,
+   "sims": 0,
+   "sim_ok": 0,
+   "sent": 0,
+   "errors": 0,
+   "skipped": {},
+   "probe": []
+  },
+  "contract_split": false,
+  "warm_promoted": 4,
+  "contract_dodo": false,
+  "scan_missed": 0
+ },
+ "optimism@aave_auto_optimism_0x801e0d": {
+  "blocks": 155734,
+  "candidates": 0,
+  "sim_ok": 0,
+  "sim_positive": 0,
+  "sim_revert": 0,
+  "skipped": 0,
+  "sent": 0,
+  "landed": 0,
+  "reverted": 0,
+  "errors": 143,
+  "sim_best_net_usd": null,
+  "contract_outdated": false,
+  "graph": "no_key:unset",
+  "seeded_from_dryrun": 0,
+  "borrowers": 1,
+  "backfill_back": 156157713,
+  "watching": 0,
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
+  "last_error_at": 1798017638,
+  "zombies_skipped": 0,
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
+  "scan_sec": {
+   "p50": 18.6,
+   "p90": 18.6,
+   "n": 1
+  },
+  "loop_ms": {
+   "p50": 26.6,
+   "p90": 1162.2,
+   "n": 23
+  },
+  "head_gap": {
+   "p50": 1,
+   "p90": 1,
+   "n": 12
+  },
+  "tag": "latest",
+  "twin": false,
+  "debt_seen_usd": 0,
   "watch_over": 0,
   "watch_small": 0,
   "warm": 0,
@@ -863,193 +1027,11 @@
    "probe": []
   },
   "contract_split": false,
-  "contract_dodo": false
- },
- "optimism": {
-  "blocks": 151348,
-  "candidates": 0,
-  "sim_ok": 0,
-  "sim_positive": 0,
-  "sim_revert": 0,
-  "skipped": 0,
-  "sent": 0,
-  "landed": 0,
-  "reverted": 0,
-  "errors": 162,
-  "sim_best_net_usd": null,
-  "contract_outdated": false,
-  "graph": "no_key:unset",
-  "seeded_from_dryrun": 14,
-  "borrowers": 1916,
-  "backfill_back": 156167713,
-  "watching": 14,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "last_error_at": 1798015442,
-  "zombies_skipped": 1,
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
-  "scan_sec": {
-   "p50": 68.7,
-   "p90": 88.7,
-   "n": 7
-  },
-  "loop_ms": {
-   "p50": 24.8,
-   "p90": 78.4,
-   "n": 300
-  },
-  "head_gap": {
-   "p50": 1,
-   "p90": 1,
-   "n": 300
-  },
-  "watch_mc_ms": {
-   "p50": 42.4,
-   "p90": 109.9,
-   "n": 300
-  },
-  "tag": "latest",
-  "twin": false,
-  "backfill_seen": 156167713,
-  "debt_seen_usd": 13239542,
-  "watch_over": 0,
-  "watch_small": 5,
-  "warm": 16,
-  "first_watch_sec": 4.4,
-  "warm_sec": 0.03,
-  "interest_live": {
-   "armed": 0,
-   "sims": 0,
-   "sim_ok": 0,
-   "sent": 0,
-   "errors": 0,
-   "skipped": {},
-   "probe": []
-  },
-  "contract_split": false,
-  "contract_dodo": false
- },
- "ink": {
-  "blocks": 210322,
-  "candidates": 0,
-  "sim_ok": 0,
-  "sim_positive": 0,
-  "sim_revert": 0,
-  "skipped": 0,
-  "sent": 0,
-  "landed": 0,
-  "reverted": 0,
-  "errors": 340,
-  "sim_best_net_usd": null,
-  "contract_outdated": false,
-  "graph": "no_key:unset",
-  "seeded_from_dryrun": 12,
-  "borrowers": 776,
-  "backfill_back": 57761361,
-  "watching": 12,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connecti",
-  "last_error_at": 1798015442,
-  "zombies_skipped": 0,
-  "scan_sec": {
-   "p50": 14.6,
-   "p90": 17.2,
-   "n": 7
-  },
-  "loop_ms": {
-   "p50": 109.5,
-   "p90": 134.1,
-   "n": 300
-  },
-  "head_gap": {
-   "p50": 1,
-   "p90": 1,
-   "n": 300
-  },
-  "watch_mc_ms": {
-   "p50": 98.9,
-   "p90": 125.9,
-   "n": 300
-  },
-  "tag": "latest",
-  "twin": false,
-  "backfill_seen": 57769361,
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=",
-  "debt_seen_usd": 524611604,
-  "watch_over": 0,
-  "watch_small": 0,
-  "warm": 4,
-  "warm_sec": 0.03,
-  "first_watch_sec": 3.0,
-  "interest_live": {
-   "armed": 0,
-   "sims": 0,
-   "sim_ok": 0,
-   "sent": 0,
-   "errors": 0,
-   "skipped": {},
-   "probe": []
-  },
-  "contract_split": false,
-  "warm_promoted": 4,
-  "contract_dodo": false
- },
- "optimism@aave_auto_optimism_0x801e0d": {
-  "blocks": 155661,
-  "candidates": 0,
-  "sim_ok": 0,
-  "sim_positive": 0,
-  "sim_revert": 0,
-  "skipped": 0,
-  "sent": 0,
-  "landed": 0,
-  "reverted": 0,
-  "errors": 140,
-  "sim_best_net_usd": null,
-  "contract_outdated": false,
-  "graph": "no_key:unset",
-  "seeded_from_dryrun": 0,
-  "borrowers": 1,
-  "backfill_back": 156197713,
-  "watching": 0,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "last_error_at": 1798015441,
-  "zombies_skipped": 0,
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
-  "scan_sec": {
-   "p50": 69.1,
-   "p90": 89.1,
-   "n": 7
-  },
-  "loop_ms": {
-   "p50": 0.1,
-   "p90": 37.5,
-   "n": 300
-  },
-  "head_gap": {
-   "p50": 1,
-   "p90": 1,
-   "n": 300
-  },
-  "tag": "latest",
-  "twin": false,
-  "debt_seen_usd": 0,
-  "watch_over": 0,
-  "watch_small": 0,
-  "warm": 0,
-  "first_watch_sec": 0.1,
-  "interest_live": {
-   "armed": 0,
-   "sims": 0,
-   "sim_ok": 0,
-   "sent": 0,
-   "errors": 0,
-   "skipped": {},
-   "probe": []
-  },
-  "contract_split": false,
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
  "bsc": {
-  "blocks": 271114,
+  "blocks": 271406,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1058,7 +1040,7 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 133,
+  "errors": 144,
   "sim_best_net_usd": null,
   "tag": "latest",
   "contract_outdated": false,
@@ -1069,36 +1051,36 @@
   "zombies_skipped": 0,
   "watching": 5,
   "scan_sec": {
-   "p50": 62.5,
-   "p90": 363.0,
-   "n": 7
+   "p50": 24.7,
+   "p90": 24.7,
+   "n": 1
   },
   "loop_ms": {
-   "p50": 29.0,
-   "p90": 58.5,
-   "n": 300
+   "p50": 60.9,
+   "p90": 1376.5,
+   "n": 53
   },
   "head_gap": {
    "p50": 1,
-   "p90": 1,
-   "n": 300
+   "p90": 3,
+   "n": 34
   },
   "watch_mc_ms": {
-   "p50": 27.6,
-   "p90": 52.5,
-   "n": 300
+   "p50": 49.9,
+   "p90": 161.6,
+   "n": 46
   },
-  "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connecti",
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017639,
   "twin": false,
   "backfill_seen": 136133431,
-  "debt_seen_usd": 31688330,
+  "debt_seen_usd": 31688291,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 54,
-  "warm_sec": 0.04,
-  "first_watch_sec": 4.2,
+  "warm_sec": 0.99,
+  "first_watch_sec": 3.5,
   "interest_live": {
    "armed": 0,
    "sims": 0,
@@ -1110,10 +1092,11 @@
   },
   "contract_split": false,
   "warm_promoted": 9,
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
  "avalanche": {
-  "blocks": 182319,
+  "blocks": 182436,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1122,47 +1105,47 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 446,
+  "errors": 457,
   "sim_best_net_usd": null,
   "tag": "latest",
   "contract_outdated": false,
   "graph": "no_key:unset",
   "seeded_from_dryrun": 35,
-  "borrowers": 1594,
+  "borrowers": 1595,
   "backfill_back": 97609673,
   "zombies_skipped": 0,
   "watching": 35,
   "scan_sec": {
-   "p50": 32.9,
-   "p90": 53.7,
-   "n": 7
+   "p50": 25.4,
+   "p90": 25.4,
+   "n": 1
   },
   "loop_ms": {
-   "p50": 119.0,
-   "p90": 678.3,
-   "n": 300
+   "p50": 107.7,
+   "p90": 1672.5,
+   "n": 39
   },
   "head_gap": {
    "p50": 1,
-   "p90": 2,
-   "n": 300
+   "p90": 3,
+   "n": 17
   },
   "watch_mc_ms": {
-   "p50": 85.0,
-   "p90": 441.8,
-   "n": 300
+   "p50": 90.4,
+   "p90": 937.6,
+   "n": 32
   },
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/avalanche (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1',",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/avalanche (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017640,
   "twin": false,
-  "backfill_seen": 97591673,
-  "debt_seen_usd": 62032472,
+  "backfill_seen": 97581673,
+  "debt_seen_usd": 62063508,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 59,
-  "warm_sec": 0.13,
-  "first_watch_sec": 4.5,
+  "warm_sec": 0.23,
+  "first_watch_sec": 4.4,
   "interest_live": {
    "armed": 0,
    "sims": 0,
@@ -1174,10 +1157,11 @@
   },
   "contract_split": false,
   "warm_promoted": 34,
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
  "bsc@aave_auto_bsc_0xcb0620": {
-  "blocks": 271885,
+  "blocks": 272180,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1186,46 +1170,46 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 132,
+  "errors": 142,
   "sim_best_net_usd": null,
   "tag": "latest",
   "contract_outdated": false,
   "graph": "no_key:unset",
   "seeded_from_dryrun": 6,
   "borrowers": 1014,
-  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=",
   "zombies_skipped": 8,
   "watching": 6,
   "scan_sec": {
-   "p50": 61.5,
-   "p90": 111.9,
-   "n": 7
+   "p50": 23.4,
+   "p90": 23.4,
+   "n": 1
   },
   "loop_ms": {
-   "p50": 31.8,
-   "p90": 63.1,
-   "n": 300
+   "p50": 64.9,
+   "p90": 1326.4,
+   "n": 59
   },
   "head_gap": {
    "p50": 1,
-   "p90": 1,
-   "n": 300
+   "p90": 3,
+   "n": 36
   },
   "watch_mc_ms": {
-   "p50": 29.5,
-   "p90": 58.3,
-   "n": 300
+   "p50": 45.3,
+   "p90": 118.9,
+   "n": 53
   },
   "backfill_back": 136215431,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connecti",
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017640,
   "twin": false,
-  "debt_seen_usd": 79804,
+  "debt_seen_usd": 79793,
   "watch_over": 0,
   "watch_small": 6,
   "warm": 4,
-  "warm_sec": 0.01,
-  "first_watch_sec": 2.7,
+  "warm_sec": 1.23,
+  "first_watch_sec": 2.2,
   "interest_live": {
    "armed": 0,
    "sims": 0,
@@ -1237,10 +1221,11 @@
   },
   "contract_split": false,
   "backfill_seen": 136215431,
-  "contract_dodo": false
+  "contract_dodo": false,
+  "scan_missed": 0
  },
  "optimism@aave_auto_optimism_0x345d28": {
-  "blocks": 20817,
+  "blocks": 20889,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1249,7 +1234,7 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 37,
+  "errors": 42,
   "sim_best_net_usd": null,
   "tag": "latest",
   "interest_live": {
@@ -1265,22 +1250,22 @@
   "contract_outdated": false,
   "twin": false,
   "loop_ms": {
-   "p50": 25.0,
-   "p90": 72.8,
-   "n": 300
+   "p50": 50.8,
+   "p90": 393.2,
+   "n": 57
   },
   "head_gap": {
    "p50": 1,
-   "p90": 1,
-   "n": 300
+   "p90": 2,
+   "n": 11
   },
   "seeded_from_dryrun": 1,
   "borrowers": 48,
   "graph": "no_key:unset",
   "backfill_seen": 158454421,
-  "backfill_back": 158436421,
+  "backfill_back": 158396421,
   "zombies_skipped": 3,
-  "debt_seen_usd": 40996,
+  "debt_seen_usd": 40994,
   "watch_over": 0,
   "watch_small": 0,
   "warm": 0,
@@ -1288,17 +1273,18 @@
   "scan_sec": {
    "p50": 67.3,
    "p90": 77.3,
-   "n": 7
+   "n": 8
   },
-  "first_watch_sec": 1.1,
+  "first_watch_sec": 0.9,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /live/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new con",
-  "last_error_at": 1798015442,
+  "last_error_at": 1798017640,
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', ",
   "contract_dodo": false,
   "watch_mc_ms": {
-   "p50": 36.7,
-   "p90": 94.8,
-   "n": 300
-  }
+   "p50": 137.2,
+   "p90": 299.5,
+   "n": 11
+  },
+  "scan_missed": 0
  }
 }
