@@ -127,8 +127,9 @@ def test_how_often_a_head_is_asked():
     r = load("runner/runner.py", "runner_speed3")
     assert r.head_wait(None, 0) == r.HEAD_POLL_SEC
     assert r.head_wait(0.25, 0) == r.HEAD_MIN_SEC
-    assert r.head_wait(2.0, 0) == 1.5 and r.head_wait(2.0, 1.5) == r.HEAD_POLL_SEC
-    assert r.head_wait(12.0, 0) == r.HEAD_MAX_SEC and r.head_wait(12.0, 9) == r.HEAD_POLL_SEC
+    # 12-24：来そうな時刻の 75% から 0.25 秒おき → 90% まで待って 0.5 秒だけ 0.1 秒おき、その後は 0.25 秒おき（聞く回数は同じ。tests/test_engine_fast_1224.py）
+    assert abs(r.head_wait(2.0, 0) - 1.8) < 1e-9 and r.head_wait(2.0, 1.8) == r.HEAD_NEAR_SEC and r.head_wait(2.0, 2.4) == r.HEAD_POLL_SEC
+    assert r.head_wait(12.0, 0) == r.HEAD_MAX_SEC and r.head_wait(12.0, 11.4) == r.HEAD_POLL_SEC
 
 
 def test_parallel_reads_keep_the_order(monkeypatch):

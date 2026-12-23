@@ -57,6 +57,7 @@ FAST_WORKERS = int(os.environ.get("RUNNER_FAST_WORKERS", "16"))
 HEAD_POLL_SEC = float(os.environ.get("RUNNER_HEAD_POLL_SEC", "0.25"))
 HEAD_MIN_SEC, HEAD_MAX_SEC = float(os.environ.get("RUNNER_HEAD_MIN_SEC", "1.5")), 3.0      # 間隔が 1 秒より短いチェーンの聞く間隔／長いチェーンで一度に待つ上限
 HEAD_BACK = 50
+HEAD_NEAR_FRAC, HEAD_NEAR_SEC, HEAD_NEAR_SPAN = 0.9, float(os.environ.get("RUNNER_HEAD_NEAR_SEC", "0.1")), 0.5
 # 12-23 13:15：単位を毎ブロック動かしたら、本番の清算 bot（Aave v3 の大口を同じブロックで取る follow）の Polygon の空き待ちが
 # 1 分 約 85 → 約 200 回に増えた。Polygon の稼ぎの大半は follow の側なので、単位は 4 秒おきにして提供元の枠を譲る
 HEAD_GAP = {"polygon": 4.0}
@@ -84,6 +85,16 @@ class Elsewhere:
     def __init__(self, path=None):
         self.path, self.key, self.serving, self.board, self.mtime = path or FAST_OUT, None, frozenset(), {}, 0
         self.since = {}          # 単位 → 向こうに移ったと最初に知った時刻
+        self.alert = {}          # qd-runner-fast が書いた警報（急落の間、paper の回を始めない）
+
+    def crash(self, now):
+        """qd-runner-fast が「急落」と言っているか。成績表が古い・期限を過ぎた・長すぎる（CRASH_HOLD_SEC）ときは False＝paper を止めたままにしない。"""
+        a = self.alert
+        try:
+            return bool(a.get("crash")) and now - self.mtime <= FAST_ALIVE_SEC and now < float(a.get("until") or 0) \
+                and now - float(a.get("since") or now) <= CRASH_HOLD_SEC
+        except (TypeError, ValueError):
+            return False
 
     def refresh(self, now):
         try:
@@ -91,6 +102,7 @@ class Elsewhere:
             if (st.st_mtime_ns, st.st_size) != self.key:
                 d = json.loads(self.path.read_text())
                 self.serving, self.board = frozenset(d.get("serving") or []), d.get("board") or {}
+                self.alert = d.get("alert") or {}
                 self.key, self.mtime = (st.st_mtime_ns, st.st_size), st.st_mtime
                 self.since = {n: self.since.get(n, now) for n in self.serving}
         except Exception:  # noqa: BLE001 — 無い・書いている途中：前に読んだものを、古くなるまで使う
@@ -134,12 +146,17 @@ def ask_head(c):
 
 def head_wait(block_sec, since_new):
     """次に番号を聞くまでの秒数。ブロックの間隔が分かれば、次が来そうな時刻の少し前までは聞かない（聞く回数を増やしすぎない）。
-    間隔が 1 秒より短いチェーン（Base・Arbitrum）は、聞けばいつも新しいので HEAD_MIN_SEC ごと。"""
+    間隔が 1 秒より短いチェーン（Base・Arbitrum）は、聞けばいつも新しいので HEAD_MIN_SEC ごと。
+    12-24：前は間隔の 75% から 0.25 秒おき（気づく遅れは平均 約 125 ms）。今は 90% まで待ち、そこから HEAD_NEAR_SEC（0.1 秒）おきに
+    HEAD_NEAR_SPAN 秒だけ細かく聞く（平均 約 50 ms）。それを過ぎても来ないブロック（遅れている）は前と同じ 0.25 秒おき＝聞く回数は増やさない。"""
     if block_sec is None:
         return HEAD_POLL_SEC
     if block_sec < 1:
         return HEAD_MIN_SEC
-    return max(HEAD_POLL_SEC, min(HEAD_MAX_SEC, block_sec * 0.75 - since_new))
+    first = block_sec * HEAD_NEAR_FRAC
+    if since_new < first:
+        return max(HEAD_NEAR_SEC, min(HEAD_MAX_SEC, first - since_new))
+    return HEAD_NEAR_SEC if since_new < first + HEAD_NEAR_SPAN else HEAD_POLL_SEC
 
 
 class Heads(threading.Thread):
@@ -151,6 +168,8 @@ class Heads(threading.Thread):
         super().__init__(daemon=True)
         self.chains, self.h, self.block_sec, self.workers = set(), {}, {}, {}
         self.seen = {}      # チェーン → いまの最新ブロックに気づいた時刻（計測だけ。動かすかどうかには使わない）
+        self.event = threading.Event()      # 12-24：新しいブロックに気づいたら main を起こす（前は main が 0.05 秒おきに見に来るのを待っていた）
+        self.polls = {}     # チェーン → 番号を聞いた回数（計測だけ）
 
     def watch(self, c):
         first = new_at = None      # (番号, 時刻)：ブロックの間隔は、見始めてからの平均で測る
@@ -158,9 +177,11 @@ class Heads(threading.Thread):
             wait = 1.0
             try:
                 n, now = ask_head(c), time.time()
+                self.polls[c] = self.polls.get(c, 0) + 1
                 if n > self.h.get(c, -1):
                     self.h[c], new_at = n, now
                     self.seen[c] = now
+                    self.event.set()
                 elif n < self.h[c] - HEAD_BACK:      # 大きく戻った：前の番号がおかしい。数え直す
                     self.h[c], first = n, None
                 if first is None or now - first[1] > 600:
@@ -186,6 +207,110 @@ def fast_due(chains, heads, last_heads, last_start, now):
     if now - last_start >= FAST_IDLE_SEC:
         return True
     return any(heads.get(c) is not None and heads[c] > last_heads.get(c, -1) for c in chains)
+
+
+# 12-24 オーナー指示（巡回エンジン）：「機会の少ない bot の巡回頻度を動的に下げる」「清算条件に近い借り手を優先監視」「急落時には高収益市場の
+# 監視資源を増やす」。本番に出た単位は全部が毎ブロック動いていた（48 本中 38 本は出てから機会 0 件）。notes/2026-12-24-0500-engine-fast.md
+#   下げる条件（全部を満たすときだけ）：COOL_MIN_RUNS 回以上動いた／出てから機会・プラスの試算・依頼が 1 回も無い／時刻に合わせて送る単位でない／
+#     清算の線に近い借り手がいない（単位が nearest に書く HF の最小が COOL_HF 以上。HF を書かない単位は「分からない」）／警報が出ていない。
+#     → HF が分からない単位は COOL_GAP_SEC（6 秒）おき、HF が COLD_HF 以上と分かる単位は COLD_GAP_SEC（12 秒）おき。
+#   戻す条件（どれか 1 つ）：その回に機会・プラスの試算・依頼が出た（HOT_SEC の間は「熱い」＝先に動かす）／HF が COOL_HF を割った／
+#     同じチェーンのどれかの単位に機会が出た・値段が ALERT_SEC の間に ALERT_MOVE 以上動いた（そのチェーンの警報）／
+#     2 本以上の単位で値段が CRASH_MOVE 以上動いた・ALERT_CHAINS 以上のチェーンで警報（全体の警報＝急落）。警報の間は誰も間隔を空けない。
+#   全体の警報の間、paper の runner（qd-runner・qd-runner-ds）は新しい回を始めない（CPU と中継の枠を本番の単位に回す。最長 CRASH_HOLD_SEC）。
+COOL = os.environ.get("RUNNER_COOL", "1") == "1"
+COOL_MIN_RUNS, COOL_GAP_SEC, COLD_GAP_SEC = 3000, 6.0, 12.0
+COOL_HF, COLD_HF, HF_MIN_DEBT_USD = 1.02, 1.05, 50.0
+HOT_SEC, ALERT_SEC, ALERT_MOVE, CRASH_MOVE, ALERT_CHAINS, CRASH_HOLD_SEC = 1800, 600, 0.01, 0.02, 3, 1800
+# 時刻に合わせて送る単位（live/ai_live.py の DEPLOY_FIRST・PRE_OPEN・BURST、live/early.py の UNITS、live/feed_burst.py の FEED_BURST）。
+# 開く瞬間に依頼を出すので間隔を空けない。一覧がずれないことは tests/test_engine_fast_1224.py が見る。単位の側で NO_COOL = True と書いても同じ
+NO_COOL = frozenset(x for x in os.environ.get("RUNNER_NO_COOL", "").split(",") if x) | {
+    "fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_keeper_vlcvx_kick_eth", "fb_keeper_rain_poly", "fb_liq_moola_celo",
+    "fb_liq_aave2_avax", "fb_liq_aave2v3_avax", "fb_liq_aave2_curve_avax", "fb_liq_aave2_poly_3f4a", "fb_liq_aave2_curve_poly", "fb_liq_aave2_loop_poly"}
+
+
+def min_hf(latest):
+    """単位が nearest に書いた借り手（{"hf": .., "debt_usd": ..} の一覧）のうち、借入が HF_MIN_DEBT_USD 以上の人の HF の最小。読めなければ None。"""
+    best = None
+    try:
+        for x in (latest or {}).get("nearest") or []:
+            if isinstance(x, dict) and isinstance(x.get("hf"), (int, float)) and 0 < x["hf"] < 100 \
+                    and (not isinstance(x.get("debt_usd"), (int, float)) or x["debt_usd"] >= HF_MIN_DEBT_USD):
+                best = x["hf"] if best is None else min(best, x["hf"])
+    except Exception:  # noqa: BLE001
+        return None
+    return best
+
+
+def found(res):
+    """この回に、機会・プラスの試算・依頼のどれかが出たか。"""
+    num = lambda k: res.get(k) if isinstance(res.get(k), (int, float)) else 0  # noqa: E731
+    return bool(res.get("intents")) or num("opportunities") > 0 or num("sim_positive_step") > 0 or num("sim_positive_now") > 0
+
+
+class Pace:
+    """単位ごとの「次の回までに空ける秒数」と、チェーン・全体の警報。数字を持つだけで、RPC は聞かない（単位が返した成績だけを見る）。"""
+
+    def __init__(self):
+        self.hot, self.chain_alert, self.crash_until, self.crash_why, self.px, self.movers = {}, {}, 0.0, "", {}, {}
+        self.lock = threading.Lock()
+
+    def note(self, name, chains, res, now):
+        """1 回の成績から、熱い単位・値動き・警報を更新する。"""
+        with self.lock:
+            if found(res):
+                self.hot[name] = now + HOT_SEC
+                for c in chains:
+                    self.chain_alert[c] = (now + ALERT_SEC, f"{name} に機会")
+            for k in ("native_usd", "eth_usd"):
+                v = res.get(k)
+                if not isinstance(v, (int, float)) or v <= 0:
+                    continue
+                key = (k, name)
+                q = [x for x in self.px.get(key, []) if now - x[0] <= ALERT_SEC] + [(now, v)]
+                self.px[key] = q
+                move = max(abs(v / x[1] - 1) for x in q)
+                if move >= ALERT_MOVE:
+                    for c in chains:
+                        self.chain_alert[c] = (now + ALERT_SEC, f"{k} が {ALERT_SEC // 60} 分で {move * 100:.1f}% 動いた")
+                if move >= CRASH_MOVE:      # 1 本の単位の値段の読み違いで全体を動かさない：2 本以上が同じ時期に言ったときだけ
+                    self.movers[name] = now + ALERT_SEC
+                    n = sum(1 for t in self.movers.values() if t > now)
+                    if n >= 2:
+                        self.crash_until, self.crash_why = now + ALERT_SEC, f"{n} 本の単位で値段が {ALERT_SEC // 60} 分に {CRASH_MOVE * 100:.0f}% 以上動いた"
+            live = [c for c, (t, _) in self.chain_alert.items() if t > now]
+            if len(live) >= ALERT_CHAINS and self.crash_until < now + ALERT_SEC / 2:
+                self.crash_until, self.crash_why = now + ALERT_SEC, f"{len(live)} チェーンで警報"
+
+    def crash(self, now):
+        return self.crash_until > now
+
+    def alert(self, chains, now):
+        return self.crash(now) or any(self.chain_alert.get(c, (0, ""))[0] > now for c in chains)
+
+    def tier(self, name, mod, chains, sb, now):
+        """(段, 空ける秒数)。段は hot・normal・cool・cold。空ける秒数は、前の回の開始からこの秒数たつまで次を始めない、の意味（0 は毎ブロック）。"""
+        if self.hot.get(name, 0) > now:
+            return "hot", 0.0
+        if not COOL or name in NO_COOL or getattr(mod, "NO_COOL", False) or self.alert(chains, now):
+            return "normal", 0.0
+        t = (sb or {}).get("totals") or {}
+        if (sb or {}).get("fast_runs", 0) < COOL_MIN_RUNS or (sb or {}).get("had_intent") \
+                or (t.get("opportunities") or 0) > 0 or (t.get("positive_verified") or 0) > 0:
+            return "normal", 0.0
+        hf = min_hf((sb or {}).get("latest"))
+        if hf is not None and hf < COOL_HF:
+            return "normal", 0.0
+        return ("cold", COLD_GAP_SEC) if hf is not None and hf >= COLD_HF else ("cool", COOL_GAP_SEC)
+
+    def report(self, now):
+        return {"crash": self.crash(now), "why": self.crash_why if self.crash(now) else "", "until": int(self.crash_until),
+                "chains": {c: w for c, (t, w) in self.chain_alert.items() if t > now}, "hot": sorted(n for n, t in self.hot.items() if t > now)}
+
+
+def pct3(xs):
+    x = sorted(xs)
+    return {"p50": x[len(x) // 2], "p95": x[int((len(x) - 1) * 0.95)], "p99": x[int((len(x) - 1) * 0.99)], "n": len(x)} if x else None
 
 
 def write_intents(name, res, t, heads, tm=None):
@@ -342,6 +467,7 @@ def main():
     heads = Heads()
     heads.start()
     fast, last_heads, last_start = {}, {}, {}
+    pace, tiers, start_ms, crash_since = Pace(), {}, [], [0.0]
     last_scan = 0
     other, away, last_away = (None if FAST_ONLY else Elsewhere()), frozenset(), 0
 
@@ -355,6 +481,15 @@ def main():
             st = {}
         t0, c0 = time.time(), time.thread_time()
         seen0 = {c: heads.seen.get(c) for c in fast.get(name, ())}
+        if name in fast:
+            # 12-24：bot 間で安全に分けられる読み取り（runner がもう知っている最新ブロックと警報）を、単位のモジュールに置く。
+            # 使うかどうかは単位しだい（globals().get("RUNNER_CTX")）。import は要らず、state にも入れない（自己完結の決まりは同じ）
+            u["mod"].RUNNER_CTX = {"heads": {c: heads.h.get(c) for c in fast[name]}, "head_seen": seen0,
+                                   "alert": pace.alert(fast[name], t0), "crash": pace.crash(t0)}
+            late = [t0 - v for v in seen0.values() if v]
+            if late:
+                start_ms.append(round(min(late) * 1000))
+                del start_ms[:-2000]
         try:
             res = sanitize(name, u["dir"], u["mod"].step(st) or {})
             if other and other.taken(name, time.time()):
@@ -374,9 +509,12 @@ def main():
                 sb["cpu_ms"] = round(0.9 * sb.get("cpu_ms", cpu) + 0.1 * cpu, 1)
             if name in fast:
                 write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]}, {"t0": round(t0, 3), "head_seen": seen0})
+                pace.note(name, fast[name], res, time.time())
                 with lock:
                     sb["fast"] = 1
                     sb["fast_runs"] = sb.get("fast_runs", 0) + 1
+                    if res.get("intents"):
+                        sb["had_intent"] = 1
         except Exception as e:  # noqa: BLE001
             with lock:
                 sb["fail_streak"] += 1
@@ -432,13 +570,29 @@ def main():
                        "board": {n: board[n] for n in units if n in board} if FAST_ONLY else board}
                 if FAST_ONLY:
                     rep["serving"] = sorted(n for n in units if getattr(units[n]["mod"], "ENABLED", True))
+                if fast:      # 12-24 計測と警報：段ごとの本数・ブロックに気づいてから動かし始めるまで・見張りの回数。alert は paper の runner が読む
+                    al = pace.report(now)
+                    crash_since[0] = (crash_since[0] or now) if al["crash"] else 0.0
+                    al["since"] = int(crash_since[0])
+                    rep["alert"] = al
+                    rep["tiers"] = {k: sum(1 for v in tiers.values() if v == k) for k in ("hot", "normal", "cool", "cold")}
+                    rep["start_ms"] = pct3(start_ms)
+                    rep["heads"] = {c: {"block_sec": round(heads.block_sec[c], 3) if c in heads.block_sec else None, "polls": heads.polls.get(c, 0)}
+                                    for c in sorted(heads.chains)}
+                    for n, k in tiers.items():
+                        if n in board:
+                            board[n]["tier"] = k
                 write_board(OUT, rep)
         if other and now - last_away >= 1:
             last_away, was = now, away
             away = other.refresh(now)
             if away != was:
                 heads.chains = {c for n, cs in fast.items() if n not in away for c in cs}
-        for name, u in list(units.items()):
+        hold = bool(other) and other.crash(now)      # 急落の間、paper の回は始めない（本番の単位は qd-runner-fast が動かす）
+        order = list(units.items())
+        if fast:      # 熱い単位（機会・依頼が出たばかり）から先に動かす。同時に動かせる本数が足りないときに効く
+            order.sort(key=lambda x: 0 if pace.hot.get(x[0], 0) > now else 1)
+        for name, u in order:
             if not getattr(u["mod"], "ENABLED", True) or name in running or now < next_run.get(name, 0):
                 continue
             if board.get(name, {}).get("paused_until", 0) > now:
@@ -446,12 +600,19 @@ def main():
             if name in away and not u.get("research"):
                 continue
             if name in fast and not u.get("research"):
+                tiers[name], gap = pace.tier(name, u["mod"], fast[name], board.get(name), now)
+                if gap and now - last_start.get(name, 0) < gap:
+                    # 空けている間に来たブロックは「もう見た」ことにする：空け終わった後の最初の新しいブロックで動かす（ブロックの途中で動かさない）
+                    last_heads[name] = {c: heads.h.get(c, -1) for c in fast[name]}
+                    continue
                 if not fast_due(fast[name], heads.h, last_heads.get(name, {}), last_start.get(name, 0), now):
                     continue
                 last_heads[name] = {c: heads.h.get(c, -1) for c in fast[name]}
                 last_start[name] = now
                 running.add(name)
                 fast_pool.submit(run, name)
+                continue
+            if hold:
                 continue
             if u.get("research"):
                 if sum(1 for n in running if units.get(n, {}).get("research")) >= RESEARCH_WORKERS:
@@ -463,7 +624,11 @@ def main():
             next_run[name] = now + max(30, int(getattr(u["mod"], "INTERVAL_SEC", 300)))
             running.add(name)
             pool.submit(run, name)
-        time.sleep(0.05 if fast else 1)
+        if fast:      # 12-24：新しいブロックに気づいたらすぐ起きる（前は 0.05 秒おきに見るだけ＝平均 25 ms 遅い）。何も無ければ前と同じ 0.05 秒
+            heads.event.wait(0.05)
+            heads.event.clear()
+        else:
+            time.sleep(1)
 
 
 if __name__ == "__main__":
