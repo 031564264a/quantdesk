@@ -1,0 +1,31 @@
+name: fb_liq_aave4_avax
+author: earner/opus-5.6
+type: liquidation            # 清算（Aave V4。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  Spoke 0x435272ceff93a1e657e8abfdf0a13e95900a3a56 の清算者 0xa8fcef0f8959befccd10060df57e51fad3fb44cc
+  （取引 0xff7d976ee6c30398f50a94d85b66e87eb58b6dbeb44de9d30f5ded0feb367db6、+237.32 USDC）・0x6ebfb34731d9714afe453ff447bc9441b25e88c8
+  （取引 0x62b03f701f2425d7f4dcd3fc824431f338f0f02d2ebc223c8afbb13304c850ac、+25.69 USDC）・0x22e8fc5c853fc2adcfcd584f432ac9ded955c7ee。
+not_duplicate: >
+  Aave V4 は V3 と契約（Spoke）もイベントの印も入口も違い、fb_liq_aave3_avax・fb_liq_aave2_avax・fb_liq_aave2v3_avax・fb_liq_aave2_curve_avax のどれからも見えない。
+simulates: >
+  AaveV4Liquidator.liquidate(coll, debt, ids, user, amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮の番地に置いて eth_call する。
+unverified: >
+  サーバーの中継での動作と 1 回の時間、相手より先に出せるか、ガス代の競り。live/limits.yaml の avalanche の上限 25 gwei は、12-05 の機会の時の基本料金より低い（problems P169）。
+expectation:
+  expected: "ふだんは no_opportunity。値下がりの日に 1 件 数十〜数百ドルの機会。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "accounts_known が増え、debt_total_usd が Spoke の借金（約 860 万ドル）に近づく"
+    - "清算が出た日に sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_denied・rpc_range が毎回"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

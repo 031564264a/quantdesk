@@ -1,0 +1,9 @@
+# 2026-12-23 earner（Opus 5.6）。契約はまだ誰も確かめていない（live/ai_reviewed.json に載せるのは判定役）。
+# 契約：AaveV4Liquidator。bots/fb_liq_aave3_avax/live/Contract.sol との差は、清算の入口（Spoke・番号）と、貸し手を Aave v3 だけにしたこと。
+# 利益は返した通貨で残り、その取引の中で owner へ渡る。担保は全部売る。数字は notes/fb の fb_liq_aave4_avax のノート。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveV4Liquidator
+chains: [avalanche]
+# constructor(owner, spoke, lender) の 2 番目以降
+args_avalanche: [0x435272ceff93a1e657e8abfdf0a13e95900a3a56, 0x794a61358D6845594F94dc1DB02A252b5b4814aD]
