@@ -38,6 +38,7 @@ PRES = ("0xa7272afc21f9c321024ed93892a1abfeb621c374", "0xe279c8c7a5c90546ad58d85
         "0x9231db26a7a7a2bc81abb13331edae458b2871b6",     # cbETH / USDC
         "0x9bfc0a7884cf6165dc0c2d105af307de056bfea7",     # wstETH / USDC
         "0x9ca1dad919221d920b889aacf3023a5cea23165f")     # WETH / USDC
+SLOW = ()
 # 入れていない：0x1d11866c（EURC 借入）・0xd577d9dc（eUSD 借入）。利益が live/ai_live.py の CASH に無い通貨で残る
 EARNERS = ("0x1b18c1d3445630cfe6e0744e1b2d6ab7985d06ef", "0x1b18c1d3445630cfe6e0744e1b2d6ab7985d06ef")
 MIDS = (WETH, USDC, "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf")
@@ -53,8 +54,11 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_
 DRY_ADDR = "0x00000000000000000000000000000000000fb1c7"    # 仮の契約の置き場所（state override）
 ZERO = "0x" + "0" * 40
 
-HF_MAX = 1.12             # ふつうの清算の線での健全度。早期清算の線は 1.033 なので、約 8% の値下がりまでの人を先に集めておく
+HF_MAX = 1.40             # ふつうの清算の線での健全度。早期清算の線は 1.033 なので、約 26% の値下がりまでの人を先に集めておく
+# 12-23 17:00：1.12 → 1.40。サーバーの最初の 4 回は、Base で 133 人を聞いて許しのある人が 0 人（12-05 に清算された人たちは、いま 1.18 より上にいる）
 API_TTL = 120
+PAGES = 3                 # 市場ごとに読むページ（1,000 人ずつ、借金の大きい順）
+NEAR_MIN_USD = 100.0      # これより小さい借金の人だけなら、くり返さない
 NEAR = 0.985              # 借入の割合 ÷ 早期清算の線。これ以上の人がいるあいだは、1 回の中で読み直し続ける
 LOOP_SEC, LOOP_GAP = 20, 1.0
 READ_MAX = 600            # くり返しの中で読む人数（線に近い順）
@@ -220,8 +224,8 @@ def load_markets(state):
     return m
 
 
-Q = """query($c:[Int!], $m:[String!]){ marketPositions(first:1000, orderBy: BorrowShares, orderDirection: Desc,
-  where:{healthFactor_lte:%s, chainId_in:$c, marketUniqueKey_in:$m}) { items { user{address} } } }""" % HF_MAX
+Q = """query($c:[Int!], $m:[String!]){ marketPositions(first:1000, skip:%d, orderBy: BorrowShares, orderDirection: Desc,
+  where:{healthFactor_lte:%s, chainId_in:$c, marketUniqueKey_in:$m}) { items { user{address} } } }"""
 
 
 def refresh_users(state, now, res):
@@ -233,8 +237,13 @@ def refresh_users(state, now, res):
         try:
             key = "0x" + m["id"]
             if key not in seen:
-                got = (api(Q, {"c": [CHAIN_ID], "m": [key]}).get("marketPositions") or {}).get("items", [])
-                seen[key] = [x["user"]["address"].lower() for x in got]
+                xs = []
+                for page in range(PAGES):
+                    got = (api(Q % (1000 * page, HF_MAX), {"c": [CHAIN_ID], "m": [key]}).get("marketPositions") or {}).get("items", [])
+                    xs += [x["user"]["address"].lower() for x in got]
+                    if len(got) < 1000:
+                        break
+                seen[key] = list(dict.fromkeys(xs))
             r = multicall([(MORPHO, S_AUTH + addr_word(x) + addr_word(pre)) for x in seen[key]])
             users[pre] = [x for x, (ok, b) in zip(seen[key], r) if ok and len(b) >= 32 and word_int(b)]
         except Exception as e:  # noqa: BLE001
@@ -514,7 +523,9 @@ def _step(state, res):
         state["episodes"].pop(k)          # 清算できなくなった → 次は新しい機会として数える
     state["skip"] = {k: v for k, v in state.get("skip", {}).items() if v > t0}
     done = try_rows(state, rows, head, native, res)
-    near = [(r["pre"], r["user"]) for r in rows if NEAR <= r["near"]][:READ_MAX]
+    # ふつうの清算の線の先（早期清算はもうできない）・小さすぎる借金・急がない市場（SLOW）の人のためには、くり返さない
+    near = [(r["pre"], r["user"]) for r in rows if NEAR <= r["near"] and r["pre"] not in SLOW and (r["max"] or r["near"] <= 1)
+            and r["debt"] * unit_usd(state["markets"][r["pre"]]["mp"][0], native) >= NEAR_MIN_USD][:READ_MAX]
     while near and not done and time.time() - t0 < LOOP_SEC:
         time.sleep(LOOP_GAP)
         head = int(rpc("eth_blockNumber", []), 16)

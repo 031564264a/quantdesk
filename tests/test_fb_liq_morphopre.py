@@ -110,8 +110,11 @@ def test_judge_counts_races():
 
 # ---------- anvil ----------
 
+HTTP = requests.Session()      # 接続を使い回す（1 回ごとに開くと、全テストを同時に流したとき PC の一時ポートを使い切る。WinError 10048）
+
+
 def _rpc(url, m, p):
-    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=20).json()
+    j = HTTP.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=20).json()
     if "error" in j:
         raise RuntimeError(j["error"])
     return j["result"]
@@ -183,7 +186,7 @@ def env(chain, monkeypatch):
     """毎回、4 人の持ち高を作り直す。ALICE・BOB は 84.5%、CAROL は健全、DEAD は許しが無い。"""
     e, u = chain, chain["u"]
     for k, v in {"RELAY": e["url"], "MORPHO": e["mo"], "FACTORY": e["fac"], "MULTICALL3": e["mc"], "PRES": (e["pre"],), "WETH": A(0x77), "USDC": e["loan"], "USD6": (e["loan"],),
-                 "MIDS": (e["loan"],), "WRAP": "", "FACTORIES": ((e["fac"], "uint24", (500, 3000)),), "LOOP_SEC": 0}.items():
+                 "MIDS": (e["loan"],), "WRAP": "", "SLOW": (), "FACTORIES": ((e["fac"], "uint24", (500, 3000)),), "LOOP_SEC": 0}.items():
         monkeypatch.setattr(u, k, v)
     monkeypatch.setattr(u, "native_price", lambda state, now: 1500.0)
     e["t"](e["orc"], "set(uint256)", [60_000 * 10 ** 34])
@@ -284,3 +287,39 @@ def test_step_when_unsellable_or_quiet(env, monkeypatch):
     monkeypatch.setattr(u, "api", lambda q, v: (_ for _ in ()).throw(RuntimeError("api: down")))
     r = u.step({"users": {e["pre"]: [CAROL]}})                                       # API が落ちても、前の一覧で見続ける
     assert r["watching"] == 1 and r["fail_kind"] == {"rpc_denied": 1} and r["positive"] == 0
+
+
+@need_evm
+def test_loop_only_for_people_worth_watching(env, monkeypatch):
+    """12-23 17:00：毎回 20 秒くり返していた（ほこりの借金 1 人と、急がない市場のため）。"""
+    e, u = env, env["u"]
+    monkeypatch.setattr(u, "LOOP_SEC", 0.6)
+    monkeypatch.setattr(u, "LOOP_GAP", 0.1)
+    put = lambda ltv, coll=10 ** 8: e["t"](e["mo"], "set(bytes32,address,uint128,uint128,address,bool)",      # noqa: E731
+                                           [e["id"], ALICE, int(60_000 * ltv * 10 ** 12 * coll / 10 ** 8), coll, e["pre"], True])
+    look = lambda: (lambda r: (r["errors"], r["near_n"], r["looks"] > 1))(u.step({}))      # noqa: E731
+    put(0.828)
+    assert look() == (0, 1, True)                       # 線のすぐ手前の大きい借金：くり返す
+    put(0.828, 10 ** 5)
+    assert look() == (0, 0, False)                      # 約 50 ドルの借金
+    put(0.90)
+    assert look() == (0, 0, False)                      # もうふつうの清算の線の先
+    put(0.828)
+    monkeypatch.setattr(u, "SLOW", (e["pre"],))
+    assert look() == (0, 0, False)                      # 急がない市場
+
+
+def test_users_are_read_in_pages(monkeypatch):
+    u, asked = load(UNITS[0]), []
+
+    def api(q, v):
+        asked.append(q.split("skip:")[1].split(",")[0])
+        n = 1000 if len(asked) == 1 else 3
+        return {"marketPositions": {"items": [{"user": {"address": A(len(asked) * 10_000 + i)}} for i in range(n)]}}
+    monkeypatch.setattr(u, "api", api)
+    monkeypatch.setattr(u, "multicall", lambda calls: [(True, encode(["bool"], [True]))] * len(calls))
+    st, res = {"markets": {u.PRES[0]: {"id": "ab"}}}, {"fail_kind": {}, "errors": 0}
+    u.refresh_users(st, 1000.0, res)
+    assert asked == ["0", "1000"] and st["asked"] == 1003 and len(st["users"][u.PRES[0]]) == 1003 and res["errors"] == 0
+    u.refresh_users(st, 1000.0 + u.API_TTL - 1, res)
+    assert len(asked) == 2                              # 2 分は聞き直さない
