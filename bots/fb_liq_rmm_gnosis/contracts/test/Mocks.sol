@@ -121,8 +121,11 @@ contract Lending {
     mapping(address => Token) public aToken;
     mapping(address => uint256) public getAssetPrice;
     mapping(address => uint256) public hf;
+    mapping(address => uint256) public getReserveNormalizedIncome;
 
-    function set(address t, Token a, uint256 price) external { (aToken[t], getAssetPrice[t]) = (a, price); }
+    function set(address t, Token a, uint256 price) external { (aToken[t], getAssetPrice[t]) = (a, price); getReserveNormalizedIncome[t] = 1e27; }
+
+    function setIndex(address t, uint256 i) external { getReserveNormalizedIncome[t] = i; }
 
     function setHf(address u, uint256 h) external { hf[u] = h; }
 

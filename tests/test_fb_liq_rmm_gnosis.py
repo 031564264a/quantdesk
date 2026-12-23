@@ -248,6 +248,10 @@ def offer(m, i, debt, price, amount, buyer="0x" + "00" * 20):
     m["e"].tx(m["yam"], "set(uint256,address,address,address,uint256,uint256,uint256)", i, a, m["usdc"], buyer, price, amount * unit, unit)
 
 
+def e_left(m, i):
+    return u.num(u.multi([(m["yam"], u.S_SHOW + u.word(i))])[0], 5)
+
+
 def clean(m, who):
     return all(m["e"].bal(t, who) == 0 for t in (m["usdc"], m["ax"], m["au"], m["artw"], *m["toks"]))
 
@@ -287,7 +291,7 @@ def test_two_cheap_offers_are_used_in_order(market):
     r = u.step({})
     assert len(r["intents"]) == 1 and r["cheapest"]["WXDAI"][0][1] == 12
     assert m["e"].send(m["bot"], bytes.fromhex(r["intents"][0]["data"][2:]))["status"] == "0x1" and clean(m, m["bot"])
-    assert u.offers_now([12])[m["wx"]] == []                                    # 安い方は使い切った
+    assert u.offers_now([12])[m["wx"]] == [] and e_left(m, 12) == 10                                    # 安い方は使い切った
 
 
 @need_evm
@@ -370,3 +374,25 @@ def test_stranger_cannot_block_by_sending_dust(market):
         e.tx(t, "mint(address,uint256)", m["bot"], 3)
     e.tx(m["wx"], "mint(address,uint256)", m["lending"], 3)
     assert e.send(m["bot"], bytes.fromhex(r["intents"][0]["data"][2:]))["status"] == "0x1" and clean(m, m["bot"])
+
+
+@need_evm
+def test_bought_amount_never_rounds_down(market):
+    """利息の指数で丸めても、引き出せる量が買った量を下回らない（下回ると記録の上で 1 粒残り、送る係が止める）。"""
+    m, e = market, market["e"]
+    ray = 10 ** 27
+    back = lambda a, idx: (((a * ray + idx // 2) // idx) * idx + ray // 2) // ray  # noqa: E731
+    offer(m, 11, "u", 120_000, 5000)
+    data = bytes.fromhex(u.step({})["intents"][0]["data"][2:])
+    job = u.decode([u.JOB, "uint256"], data[4:])[0]
+    asked = job[6][0][2]
+    assert asked <= job[3] - 8                                                  # 増やしても、返した額（プールに戻る現金）を超えない
+    down = [i for i in (ray + ray // 10 + k * 7_777_777_777_777_777_777_777 for k in range(400)) if back(asked, i) < asked][:2]
+    assert len(down) == 2                                                       # 素直に買うと 1 粒減る指数
+    for idx in down:
+        snap = _rpc(e.url, "evm_snapshot", [])
+        e.tx(m["lending"], "setIndex(address,uint256)", m["usdc"], idx)
+        assert e.send(m["bot"], data)["status"] == "0x1"
+        got = 5000 * 10 ** 6 - e_left(m, 11)
+        assert asked < got <= asked + 8 and back(got, idx) >= got
+        _rpc(e.url, "evm_revert", [snap])

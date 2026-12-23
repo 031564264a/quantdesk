@@ -33,6 +33,7 @@ interface IHelper {
 }
 
 interface IAavePool {
+    function getReserveNormalizedIncome(address asset) external view returns (uint256);
     function withdraw(address asset, uint256 amount, address to) external returns (uint256);
 }
 
@@ -77,6 +78,7 @@ contract RmmLiquidator {
     uint256 private active; // slot 9：take の実行中だけ 1
 
     uint256 private constant V2_FEE = 30;
+    uint256 private constant RAY = 1e27;
     bytes4 private constant HELPER_LIQUIDATE = 0x1dfca0e8;
     bytes4 private constant HELPER_PRICE = 0xc59670d7;
 
@@ -133,7 +135,7 @@ contract RmmLiquidator {
         uint256 due = amounts[0] + fees[0];
         Job memory job = abi.decode(data, (Job));
         _swapCurve(wxdai, 0, 1, job.toUsdc);
-        _buy(job.offers);
+        _buy(job.offers, IAavePool(lending).getReserveNormalizedIncome(job.debt));
         _seize(job);
         uint256 last = job.legs.length - 1;
         for (uint256 k = 0; k <= last; k++) {
@@ -149,9 +151,15 @@ contract RmmLiquidator {
     }
 
     /// YAM の売り注文を順に買う。価格が変わっていれば YAM が取り消す。
-    function _buy(Offer[] memory offers) private {
+    /// 預かり証の残高は利息の指数で丸められ、買った量より 1 粒少なくなることがある。すると記録の上で「1 粒残った」と見え、
+    /// 送る係（閉じ込めの確認）が止める。丸めた後の残高が買った量以上になるまで、量を 1 粒ずつ増やす（最大 8 粒）。
+    function _buy(Offer[] memory offers, uint256 index) private {
         _approve(usdc, yam, type(uint256).max);
-        for (uint256 k = 0; k < offers.length; k++) IYam(yam).buy(offers[k].id, offers[k].price, offers[k].amount);
+        for (uint256 k = 0; k < offers.length; k++) {
+            uint256 a = offers[k].amount;
+            for (uint256 n = 0; n < 8 && (((a * RAY + index / 2) / index) * index + RAY / 2) / RAY < a; n++) a++;
+            IYam(yam).buy(offers[k].id, offers[k].price, a);
+        }
         _approve(usdc, yam, 0);
     }
 
