@@ -48,6 +48,10 @@ LOG_TIMEOUT_SEC = 200
 RETRY_WAITS = (5, 15)      # 混雑の失敗のあと待つ秒（この回数だけ出し直す）
 MAX_ROUNDS = 3             # 読めなかった分だけを次の回に読み直す。読めた数が増えない回がこれだけ続いたら、読めた分で「済み」にする
 PER_REQUEST_SEC = 300      # 1 つの依頼が 1 回に使える時間（大きな依頼 1 つが後ろの全部を止めないように）
+# 12-24 稼ぎ手（P191）：依頼を 1 本ずつ順に読んでいて、15 分の 1 回で済むのは 1〜7 本、40,000 回の枠のうち使うのは 100〜300 回だった（待ち 288 本、
+#   うち軽いもの 8 本）。待っているのはほとんど提供元の答えなので、チェーンの違う依頼だけを同時に進める。
+#   同じチェーンは今までどおり 1 本ずつ（1 つのチェーンにかかる重さは変えない）。1 にすると前と同じ動き。
+WORKERS = int(os.environ.get("RPC_REQ_WORKERS", "3"))
 ID_RE = re.compile(r"^[A-Za-z0-9_.\-]{1,100}$")
 TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 # ラップした native（WETH・WPOL など）の包み・ほどき。残高は変わるのに Transfer が出ない
@@ -79,6 +83,18 @@ class Budget:
                 return False
             self.calls -= 1
             return True
+
+
+class Slice:
+    """全体の予算のうち、1 つの依頼が使える時間だけを短くしたもの（呼び出しの数は全体の予算から引く）。"""
+    def __init__(self, whole, sec):
+        self.whole, self.until = whole, min(whole.until, time.time() + sec)
+
+    def left(self):
+        return min(self.until, self.whole.until) - time.time()
+
+    def take(self):
+        return self.left() > 0 and self.whole.take()
 
 
 def make_rpc(chain, budget, post=None):
@@ -407,7 +423,8 @@ def in_turn(reqs, done, tried):
     return out
 
 
-def step(root, post=None, budget=None):
+def step(root, post=None, budget=None, workers=None):
+    import threading
     root = Path(root)
     outdir = root / "data" / "rpc_answers"
     outdir.mkdir(parents=True, exist_ok=True)
@@ -415,54 +432,80 @@ def step(root, post=None, budget=None):
     state = json.loads(state_p.read_text()) if state_p.exists() else {"done": {}}
     budget = budget or Budget(MAX_CALLS_PER_RUN, DEADLINE_SEC)
     rounds = state.setdefault("rounds", {})    # まだ済んでいない依頼 -> 読めた数が増えなかった回数
+    tried = state.setdefault("tried", {})      # まだ済んでいない依頼 -> 最後に読んだ時刻
+    did = []
+    queue = in_turn(load_requests(root), state["done"], tried)
+    active, stop = set(), threading.Event()    # いま読んでいるチェーン、中継につながらない印
+    cond = threading.Condition()               # queue・active・state・did はこの鍵の中だけで触る
 
     def save():
         tmp = state_p.with_suffix(".tmp")
         tmp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, state_p)
-    did = []
-    tried = state.setdefault("tried", {})      # まだ済んでいない依頼 -> 最後に読んだ時刻
-    for req in in_turn(load_requests(root), state["done"], tried):
+
+    def pick():
+        """次の依頼：順番は in_turn のまま、いま読んでいるチェーンのものだけ後に回す。終わりなら None。"""
+        with cond:
+            while queue and budget.ok() and not stop.is_set():
+                for i, req in enumerate(queue):
+                    if str(req.get("chain", "")) not in active:
+                        active.add(str(req.get("chain", "")))
+                        return queue.pop(i)
+                cond.wait(1)
+            return None
+
+    def one(req):
         rid = str(req.get("id", ""))
-        if rid in state["done"]:
-            continue
-        if not budget.ok():
-            break
+        with cond:
+            if rid in state["done"]:
+                return
+        prev = None
         if "_bad" in req or not ID_RE.match(rid) or not re.match(r"^[a-z0-9_\-]{2,40}$", str(req.get("chain", ""))):
             res = {"id": rid, "error": req.get("_bad") or "bad_id_or_chain（id は英数字と ._-、chain は中継のチェーン名：base・arbitrum など）"}
         else:
-            prev = None
-            if rid in rounds:
+            with cond:
+                resumed = rid in rounds
+                tried[rid] = time.time()
+            if resumed:
                 try:
                     prev = json.loads((outdir / f"{rid}.json").read_text(encoding="utf-8"))
                 except Exception:  # noqa: BLE001  （無い・壊れている：最初から読む）
                     prev = None
-            tried[rid] = time.time()
-            whole = budget.until
-            budget.until = min(whole, time.time() + PER_REQUEST_SEC)
-            try:
-                res = answer(req, make_rpc(req["chain"], budget, post), prev)
-            finally:
-                budget.until = whole
+            res = answer(req, make_rpc(req["chain"], Slice(budget, PER_REQUEST_SEC), post), prev)
         safe = rid if ID_RE.match(rid) else re.sub(r"[^A-Za-z0-9_.\-]", "_", rid)[:100] or "bad"
         (outdir / f"{safe}.json").write_text(json.dumps(res, ensure_ascii=False, indent=None if len(res.get("txs") or []) > 50 else 1), encoding="utf-8")
-        if res.get("relay_down"):
-            rounds.setdefault(rid, 0)
-            save()
-            break      # 中継につながらない：この回はやめる
-        unread = res.get("incomplete", 0) + res.get("busy", 0)
-        if unread:       # 時間切れ・混雑：済みにせず、次の回に続きから。ほかの依頼へ進む
-            before = (prev.get("incomplete", 0) + prev.get("busy", 0)) if prev else None
-            stuck = before is not None and unread >= before and _blocks_read(res) <= _blocks_read(prev)
-            rounds[rid] = rounds.get(rid, 0) + (1 if stuck else 0)
-            if rounds[rid] < MAX_ROUNDS:
-                save()
-                continue
-        rounds.pop(rid, None)
-        tried.pop(rid, None)
-        state["done"][rid] = res.get("answered_at") or jst("%Y-%m-%d %H:%M:%S JST")
-        did.append(rid)
-        save()         # 1 件ごとに残す（途中で止められても、済んだ分を読み直さない）
+        with cond:
+            if res.get("relay_down"):
+                rounds.setdefault(rid, 0)
+                stop.set()      # 中継につながらない：この回はやめる
+                return save()
+            unread = res.get("incomplete", 0) + res.get("busy", 0)
+            if unread:       # 時間切れ・混雑：済みにせず、次の回に続きから。ほかの依頼へ進む
+                before = (prev.get("incomplete", 0) + prev.get("busy", 0)) if prev else None
+                stuck = before is not None and unread >= before and _blocks_read(res) <= _blocks_read(prev)
+                rounds[rid] = rounds.get(rid, 0) + (1 if stuck else 0)
+                if rounds[rid] < MAX_ROUNDS:
+                    return save()
+            rounds.pop(rid, None)
+            tried.pop(rid, None)
+            state["done"][rid] = res.get("answered_at") or jst("%Y-%m-%d %H:%M:%S JST")
+            did.append(rid)
+            save()         # 1 件ごとに残す（途中で止められても、済んだ分を読み直さない）
+
+    def work():
+        while (req := pick()) is not None:
+            try:
+                one(req)
+            finally:
+                with cond:
+                    active.discard(str(req.get("chain", "")))
+                    cond.notify_all()
+
+    from concurrent.futures import ThreadPoolExecutor
+    n = max(1, workers or WORKERS)
+    with ThreadPoolExecutor(max_workers=n) as ex:
+        for f in [ex.submit(work) for _ in range(n)]:
+            f.result()       # 中の例外は前と同じく外へ出す
     save()
     pending = [r.get("id") for r in load_requests(root) if str(r.get("id")) not in state["done"]]
     index = {"updated": jst("%Y-%m-%d %H:%M JST"), "answered_this_run": did,
