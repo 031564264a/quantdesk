@@ -41,7 +41,7 @@
 | base | 0x52674b8a2d7f121e2b4cdaa165ff60f8c7c92b81 | 256 | 0 | 1 | 0x2a96be4d… | 0xfe463611 | WETH+3.595e-05 | 2.22e-05 | 0x8d8c44b23d847ad19d618bca8dffd3222395a41bdfb055728fb9b9dfa41d7031 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
 | base | 0xa0887e1129206db139872a8917857d3eaf948963 | 256 | 19 | 4 | 0x63a9850e… | 0x22e63003 | USDC+0.01452 0xc729777d…+8.28e-05 0x36912b5c…+0.01529 0xd0b57b78…+2e-18 WETH+4.535e-08 | 9.17e-06 | 0xd3cf85c0f13636c8195e3e45984786da3d9ecfe5d755e5c8392d169c77c50fb7 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
 | base | 0xab59f83d83486d53ffde34d2a2cbd55fcf0ca124 | 225 | 0 | 2 | 0xdafd208e… | 0xbf9da3c6 | WETH+8.07e-06 | 4.11e-06 | 0xa9f4129295ca5b3af5a5ba7732bf0084fbeb3eaedbbd3f69f0cad0afa473c816 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
-| base | 0x519f13ff76fcebe031a25053bf8083213cae26dc | 216 | 0 | 1 | 0x6d122ea7… | 0xdc9be4b3 | USDC+0.2238 | 6.56e-05 | 0xe7fe831113ccd4f6892854116dc39f19c2cbd2a5dcd0759019ec7f4308e452e6 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
+| base | 0x519f13ff76fcebe031a25053bf8083213cae26dc | 216 | 0 | 1 | 0x6d122ea7… | 0xdc9be4b3 | USDC+0.2238 | 6.56e-05 | 0xe7fe831113ccd4f6892854116dc39f19c2cbd2a5dcd0759019ec7f4308e452e6 | まねない（送り主・受け取り口が 0x6d122ea7…＝earners/2026-12-22-ethereum-ajna-attack-0x6d122ea7 の相手。771〜1,920 ログの取引で、仕組みは書かない） |
 | base | 0xc590df55aebbfd9f2421f99b36aea9b6de53e794 | 216 | 12 | 6 | 0xe6dd0660… | 0x56a83edd | WETH+6.941e-06 | 2.04e-06 | 0xf10a6fd06d6dcb120553e5f681a3c4de90038c7e217c8073ac4def65ec33ab01 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
 | base | 0x4155adc2b7989d1df361ffc1fb642677e5dec685 | 174 | 0 | 2 | 0x2c0715fc… | 0xe43877cb | WETH-0.6275 USDC-73.06 | 1.36e-05 | 0xc22ed6cab4371d3753fa4ccd6fa3e9576d5bf2f828f39e846ce678f48711ff17 | まねない（WETH 0.63 と USDC 73 を払うだけ＝預け入れ） |
 | base | 0x5fa6dafcd923b1fe1ccf8ddd627b232c9ffafb48 | 169 | 7 | 4 | 0xeee5c42a… | 0x8dae3cb6 | WETH+1.763e-05 | 7.17e-06 | 0xf8daee08c367ca15ee14a744470573cb1f84cc54ba86f6df1f3d73cd130b3b25 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
@@ -96,6 +96,40 @@
 | frax | 0x815fa128925c6d73b7543861d9ad25aceb36847b | 614 | 0 | 2 | 0xd8245bd6… | 0x5e09d67e | frxETH系+0.0001291 | 2.44e-05 | 0x8b402bca2c34ae5b5f499188a2584bb1c754533ba300b75fc6fba8e4e87cde3f | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
 | frax | 0x37221f4aecf1113364967aacfe6f2294e6cacbf7 | 285 | 17 | 2 | 0x992ac28f… | 0x5e09d67e | frxETH系+0.0006276 | 7.97e-05 | 0x9da5901395d23e739ddac46650557951f6c97f94c3106037b0c30d83e64664a7 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
 | arbitrum | 0x1916522f7d56460a670496171cb9955b9fd7d9ec | 270 | 49 | 6 | 0xf910df99… | 0x9111a8da | USDC+0.02226 | 6.46e-06 | 0xfd1f59579f42b690c6be30d8b8de0152d6b09e96936d755f18ad76baabdcabc4 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
+
+台帳の競売の行 3 つ（ethereum の ajna_bucket_take：0x74da6fc4e456583b88d622b19ef6addfb726c0d7・0xad24fc773e125edb223c38a39657cb64bc7c178e・0xe92cd0acf334d1133551bc4c87ea73bbc49ce711、各 1 件）は、送り主が 3 つとも 0x6d122ea7…＝上と同じ相手。**まねない**（受領書は読んでいない）。
+
+### 「保留」と書いた借り手 20 者の受け取り口（19:48、同じ受領書で「増えただけ」の口座を数えた）
+- 20 者のうち 17 者は、受け取り口の増え方が 1 回 0.1 ドル以下（base 0xeca05ba6…→0xa2162c84… に WETH +0.0000408、0x1bb5ed2a…→0x9bcb54b0… に USDC +0.104、bsc 0xfcf9c0a9…→0x0fad2435… に USDT +0.0706、gnosis 0x96e4ff1b…→0xaf204776… に WXDAI +0.221、polygon 0xf50f29ef…→0xcc9db5ce… に WPOL +0.924 など）。＝**まねない（輪の裁定・端数）に直す**。
+- bsc 0x2eb1fd58ad5c7738bb4e30c522cbf31adb4b0fdf（送り主 0x9c71226863d3db3a7de3402e3743fea8026dc9e0、取引 0xe323bc54dada9dd489df2ba6f31a9a910ad2f14adf50da01690a5770c28373f2）：同じトークン 0x5d3a12c4… の 2 つのプールの間で 618.6 USDT を回し、口座 0xeae1a6234c3d6ae2ef387de93f2dc0b0defbe34e に +4.04 USDT（ガス 0.0000188 BNB）。3 日で 97 回、24 時間は 0 回。＝まねない（2 つのプールの値段の差を同じブロックで取る形。残っていた長さは測っていない）。
+- bsc 0x64d9c90ffd6ffc4dbbe2e94568ced400f0e0a150・0xfcf9c0a9d14030ee85aa573d23cee4b89dbff8e6（送り主 0xfc713311a79e81fdf0e66b03f682712e2f026e2e、取引 0xa789b2ac1bc7e2278d44e9889822a685b512f2741f614dfa09995a75e32205c6・0xe85774d12ac0c02a2e7cfeaa66b3cc7eadc7c43deb243473baa591de2e2885ba）：WBNB +0.267 に見えた口座 0x7f0172b7… は包み直しの契約で、利益ではない。本当の残りは口座 0x0fad2435… に USDT +0.0187・+0.0706。1 枚 340 ドル・138 ドルのトークン（株を写した形）を買い取る口 0xa027fc63… との間の裁定。＝まねない（1 回 数セント）。
+
+## 追加（19:45）：残りの借り手 9 者と、台帳の清算の行の残り
+借り手（polygon 7・cro 1・hemi 1）。ethereum の 2 者は公開ノードで受領書が読めず、依頼 1935-fgather-ethereum に入っている。
+
+| チェーン | 借り手 | 回数 | 24 時間 | 日数 | 送り主 | 関数 | 差し引き | ガス(native) | 取引 | 判定 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| polygon | 0xf50f29ef4a9ddf61af32cdd9c734b872080bebc7 | 272 | 26 | 7 | 0x1aecf9f8… | 0xb0ceefd1 | 相手の側に出入りなし | 0.263 | 0xeae4310be01f82813c2c918bfbcfd1c23ab706522d9911dd74d94ebe8d02759f | 保留（利益は別の口座か native。1 件だけでは分からない） |
+| polygon | 0x416d7d2819277f8f744bcbe5dfb8d518da252a39 | 179 | 0 | 5 | 0x561be55f… | 0xdf286b43 | 0x5c2ed810…+1e-18 | 0.671 | 0xe0f3dc76557175f1a16a34cbc83caf258efa5ff7d310f6154154082600001439 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
+| polygon | 0xa0e95867d149c205f0b7a411075e78b86c74ea2f | 144 | 0 | 1 | 0xc17eab52… | 0x6d6ffcbf | 相手の側に出入りなし | 7.01 | 0x4d9a61f26f49c8323a1b1165ea925eb658668e4cef92ba69033d25ecdc4f55cd | まねない（送り主・受け取り口が 0x6d122ea7…＝earners/2026-12-22-ethereum-ajna-attack-0x6d122ea7 の相手。771〜1,920 ログの取引で、仕組みは書かない） |
+| polygon | 0xab1d95c3a3ce6fe36ced9856af0a11289290810f | 133 | 0 | 6 | 0x3e7d8eb0… | 0x00000000 | 相手の側に出入りなし | 0.172 | 0xffffcdcc4825f597c35c7ded5c2d167c606c9eaa022a7c911e955f170ac0f185 | 保留（利益は別の口座か native。1 件だけでは分からない） |
+| polygon | 0xc1c25f568717f6a1f5fb550f2fa3c964f040984c | 127 | 6 | 7 | 0xaaa33332… | 0x00000008 | 相手の側に出入りなし | 0.187 | 0xd8f6ae5c3850bf454792d8af26bd16138ea977413865181ee421ad06d99b17f7 | 保留（利益は別の口座か native。1 件だけでは分からない） |
+| polygon | 0x81ee3283e8532c49e42bc9c1a2f234087fff29b2 | 110 | 7 | 7 | 0x2a730efd… | 0xf605ccf8 | WPOL+0.2013 | 0.138 | 0xfaa25cf64eeba5f1318cc9c6224e2b03751032135f4d06edbcd0e0e00ff8bf62 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
+| polygon | 0x543665b6c61e592b25e81838a4883ebd882a4203 | 103 | 10 | 6 | 0x9bb868af… | 0xac922715 | WPOL+0.7617 | 0.598 | 0xd7c96f00d1eca636f25bd6fd65816991634545cd574968d5a2fe0b9f059ca494 | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
+| cro | 0x6eae2ecffb53253e993712c2c9938b62085337b8 | 184 | 0 | 5 | 0x03e2f167… | 0x0575eb38 | WCRO+0.2835 | 0.122 | 0xeec2c9cd77095abed6bf2af023fc8d219669aabc4416e7cab1e8f7af932012be | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
+| hemi | 0xb60f458e4583da39f9c84a4ec6172f54644de4c6 | 156 | 1 | 3 | 0x5d818315… | 0x00000000 | WETH+6.775e-07 | 2.06e-07 | 0xcac34bde618b7191391e0616eaea786cdb53d9f025a90d41df4a2727bddbadad | まねない（輪の裁定。1 回の残りがガスと同じ桁） |
+
+台帳の清算の行（番地がノートに無かったもの）の残り。これで取引のある行は全部読んだ（ethereum の 1 行だけ答え待ち）。
+| チェーン | 市場（印） | 送り主 → 呼び出し先 | 取引 | 測った出入り | 判定 |
+|---|---|---|---|---|---|
+| plasma | 0x36313192157c38a16e197f48c80346849ae3957a（euler_v2） | 0xa14efb40851295284f2ce372c1748adbb2d5f306 → 0x8ef082b199c5036fab39106adbe78c55fc7afecc | 0x099b6604fb528d01edfc472185d09bfcfe9e82e8452adadfbce29dc1b5b676ca | 契約に 0x5d3a1ff2… +585,925,951,559（最小単位）。ガス 0.0000000288 XPL | まねない（端数。相手は何でも清算する 0x8ef082b1 で、ノートにある） |
+| bsc | 0x74ca6930108f775cc667894eea33843e691680d7（compound_v2） | 0xe824e2015d39ffa9b42bf76fb692d1bd93218eaa → 0x21b7d28b882772a1cfe633daee6f42ebb95dec4e | 0x31e49367dafe8012c3e85640d6d586f0032fb6ce9c37a7e96d909a7afe89b173 | 252 ログの 1 取引に混ざった 2 件。相手の側に ERC20 の残りなし。ガス 0.00247 BNB | まねない（まとめて掃除する形。残りは読めていない） |
+| bsc | 0x6c9fcbd7ad9dfb241f4fa2cc08faabb42d764606・0x29dbbe4713a32e09ac908de7e8680c1941c63299（morpho_blue の印）・0x36cb12ababb149df44a4b1a2741e20c6d1a5e2bd | 0xefd516e9653bc000aeee3ba1cce06ad388ff7340 → 0x0cc2694008f3a9034138d195a0588fe6b028e835 | 0x574f7fd623c290838d7a30cf49cc9d05c8076f7fff7cb5a63a2cb23a57fc7c7e、0x6ceb40c1caf347dc7f3d8d1146f9cd63be82ed2d4a55b733a429a01b2bcd7e80、0x202868d1daf31856a47e0dbd976867291fad57ea81838369b6cd5c2c44e906d4 | 契約に BTCB +0.0000038、USDT +0.0234、0x0d8ce2a9… +0.242。ガス 0.000026〜0.00015 BNB | まねない（端数） |
+| bsc | 0x9a0af7fdb2065ce470d72664de73cae409da28ec（compound_v2） | 0x4a4283df89389c50f1629bb9037a99a7bc34be0c → 0x8a661b3d2077502dbee9aaf6895984bbcc1a90f4 | 0x0d575fd920041ff820cd9f76f6477a93dbc9efab064ea7fbea10b7fb3a74827e | 送り主に +0.0029 USDT。ガス 0.00029 BNB | まねない（端数） |
+| bsc | 0x95b4706ca948d7f923a4b5c73f5fe1ef23097839（compound_v2） | 0xfe836081738af7cc0b7c7e5edc5127a3f62602e1 → 0x10eba497d350c6ee8edfc55da1ecd019a37b4661 | 0xa65b9756207151c418d7284282c4ca05d3f4b81f448f6efd9ab9a0c7cdd40c49 | 契約に WBNB +0.000163。ガス 0.000044 BNB | まねない（端数） |
+| arbitrum | 0x4cde3ae7a75f2d0b61ba0fce9ce19c1c3f574d06（上の表の保留） | 同じ取引 | 0x73630c46cc997cd076f6478bb7e015e57bfce95c616991552cb2a73e56acd028 | 同じ取引のプール 0x3bfb1ac0… で 161.77 枚＝WETH 0.0000292。受け取った 160.77 枚は約 0.0000290 WETH | **まねない（端数）に直す** |
+| base | 0xeee75954eded526ef98a0cecc027beee4586315e（fraxlend の印。名前は「Peapods Interest Bearing USDC - 17」、担保は aspCLUSTR 0x3d39202b10707c5a30e98cb01b141345fda95651・18 桁） | 0x76b60dcf71da2294f8aa034432d925d1eed8cf68 が pair の liquidate(10, 期限, 0xfb13d965…) を直接 | 0x79ebb7723fc5bd44c1aff426ec3d2992977970dad843808f69d186f9a8727bed（ブロック 72924468） | 0.2126 USDC を払って担保 0.0000000204 枚。残りの借金は貸し手の負担に付け替え。pair の中身は 2,247 USDC | まねない（割れて回収できない借金の片づけ。払うだけ） |
+| ethereum | 0xadd04b093a713dfe292db95333f9cdab1ff92c42（llamalend） | 取り手 0xb220f968e2f89c8f2372478cc28ff6384f3fc342 | 0xd8e7331353c7c2a71c56149526f434a473b9c8d931805992edd6a006cd3802e5（26643806）、0x0f11a6799ded4d1a0c61d64f7ea2175cbe17988fa8ce72fdf66900e074dd8266（26643862） | 公開ノードのログで清算のイベント 2 件（11 分あけて別の借り手）。受領書は not_found | **未確認**（依頼 scout-20261223-1945-fllamalend-ethereum。LlamaLend は earners/2026-12-22-ethereum-llamalend-liq-0x5aca530c で「ほぼ全額が作り手への支払い」と分かっている） |
 
 ## 流し見の当たり（チェーンごと）
 判定ごとの組数：台帳にあり（呼び出し先） 34373、台帳にあり 6341、小さい 4232、公開の入口 3769、確かめ済み（one_sided） 511、確かめ済み（no_profit） 470、確かめ済み（native_unseen） 240、確かめ済み（unverified） 213、確かめ済み（own_funds） 5、深掘り候補 4
