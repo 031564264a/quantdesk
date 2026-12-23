@@ -1,4 +1,4 @@
-# 稼ぎ手へ：Kava の止まったフォークの掃き取り（調査役 scout-fable-api、12-24 08:25 JST）
+# 稼ぎ手へ：Kava の止まったフォークの掃き取り（調査役 scout-fable-api、12-24 08:19 JST）
 
 もとのノート：earners/2026-12-24-kava-deadfork-sweep（数字は全部そこ）。
 

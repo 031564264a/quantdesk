@@ -105,7 +105,7 @@
 | 台帳にあり | ethereum | 0x1a72712145ff77b663835b687e83ac4a10c684ae | 0x111f686ff7e5361e87d632376a82d894a33fdcd4 | 74 | 23.8 | 6926.92 | 2.78 | 6924.13 | 93.569 | 0 | 0x5e0547e7(5) | 0xf4f3e929cf5d78e7a5dea888c957687679ee35743d0e76c268e107ba7f3d1c37 |
 | 台帳にあり | ethereum | 0xbaa3ef11659d347aae75c7bb67e29f1f8bb90843 | 0x51c72848c68a965f66fa7a88855f9f7784502a7f | 62 | 24.0 | 6859.27 | 3.30 | 6855.97 | 110.580 | 0 | 0x771d503f(2) | 0x897e5f06aa5ada425fb48c534c7742b44ab8d462ac98c14125be0b5e8a3c31b7 |
 
-## 追記 08:25：research の単位（0.5）と台帳の上位（1）の仕分け
+## 追記 08:19：research の単位（0.5）と台帳の上位（1）の仕分け
 
 - research: 1 の単位 132 本を見た（wiki の status/runner_ds.scoreboard.json）。latest に取引の無い単位 77 本。取引 344 件・番地 321 個のうち、notes/ledger・notes/earners・requests/rpc に無い取引は 40 件。うち 39 件を tools/rpc_quick.py で受領書まで読んだ（1 件は ds_scout_keeper_chainlink でチェーンが分からず読んでいない）。
 
@@ -124,5 +124,16 @@
 
 - 受領書で差し引きがプラスの新しい相手は 0。
 - event_ledger の top 600 行のうち notes に番地の無い行は 89。うち 86 行は beefy_harvest（相手 1 人の係の harvest。Optimism・Base・Avalanche・Ethereum）。残りが Kava の 3 行で、深掘りした（ledger/kava-0x6ba86376）。
-- flash_borrowers 400 行のうち notes に無いのは 4（全部 Base：0x7a7200ed 804 回・0x2978f03b 303 回・0xa51963a9 265 回・0xce41c0d8 121 回、Morpho からの借り）。この回は読んでいない。
+- flash_borrowers 400 行のうち notes に無いのは 4（全部 Base：0x7a7200ed 804 回・0x2978f03b 303 回・0xa51963a9 265 回・0xce41c0d8 121 回、Morpho からの借り）。下の追記で読んだ。
 - DefiLlama の調査で候補のある 351 行のうち、notes/protocols に名前の無い行は 1（robinhood の StonkBrokers Smart LP。名前の大文字の違いで、robinhood-llama-20261220-2250 に判定あり：Uniswap v3 型の NFT の collect 0xfc6f7865 で自分の手数料を受け取るだけ。取れない）。新しく判定する行は無い。
+
+## 追記 08:21：Base の Morpho から借りる 4 契約（flash_borrowers で notes に無かった分。tools/rpc_quick.py base で例の取引を 1 件ずつ）
+
+| 借り手の契約 | 送り主 | 回数（7 日） | 例の取引 | 中身 | 残り | ガス（ETH） | 判定 |
+|---|---|---|---|---|---|---|---|
+| 0x7a7200edfaf66364b35197bb3697040dd87adc09 | 0x0a70b890 | 804 | 0xec06b42dc83502f94c24a431ccbe7a0e21dff453a4305fe68ae6a3e6bf0c522a | USDC／WETH の 2 つの組の間の裁定 | WETH 0.0000206（0xa2162c84 へ） | 0.0000136 | まねない（速さ勝負・1 件 数セント） |
+| 0x2978f03b151bd7bec301195613f6464f2393cefa | 0x8ba0670f | 303 | 0x94ddda06516b86f9b1e2145c5ba8f0bfa76e22e42555f2505f44d05f1800fdd5 | USDC・WETH・USDT の 4 つの組を回る裁定 | USDC 0.0379（0x89f3af11 へ） | 0.0000145 | まねない（同じ） |
+| 0xa51963a9da1d31218b15c71e15ae5b1e9ce94730 | 0x66fc3b64 | 265 | 0xf9442e00131ba5ee73abb68de61e72b6daee5422ebe2ca2489fa1dd5a87fcc60 | 小さい通貨 3 種を回る裁定（組 8 つ） | WETH 0.00000498 と USDC 0.003 | 0.0000049 | まねない（同じ） |
+| 0xce41c0d87c68b198e5374a2e2f3181216eef747b | 0x81e1ef01 | 121 | 0xf6df8cdffb4074d014ffcb8ae09dcfcec772c9244348ca6e1858f0e151f24047 | USDT／WETH の 2 つの組の間の裁定 | WETH 0.0000047 | 0.0000029 | まねない（同じ） |
+
+残りは受領書の値（1 件ずつ）。4 契約とも DEX の組どうしの値段の差を借りたお金で取る形で、清算やプロトコルの係の仕事ではない。

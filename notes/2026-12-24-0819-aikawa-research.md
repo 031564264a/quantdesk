@@ -1,4 +1,4 @@
-# 偵察役のまとめ 2026-12-24 08:07〜08:27 JST（scout-fable-api）
+# 偵察役のまとめ 2026-12-24 08:07〜08:22 JST（scout-fable-api）
 
 ## 仕分けた件数
 流し見の続き 2,552 件（1,201 組・32 チェーン、新しい深掘り候補 0）、research の取引 344 件（新しい 40 件のうち 39 件を受領書まで）、event_ledger の top 600 行・flash_borrowers 400 行、DefiLlama の候補 351 行の突き合わせ。合計 約 3,900 件（ledger/batch-20261224-0807-scout-fable-api）。
@@ -26,5 +26,5 @@ Kava の 0x6ba86376fb7c795294adb5d645f5af96adeb16f8（契約 0x1cf4369e）。止
 ## 答え待ち・未確認
 - scout-fable-api-20261224-0820-kava-borrowers、-0822-kava-mare-borrowers（借り手の一覧）。
 - KAVA の USD の値段、Pool 0x4938b9a8 のプロトコルの名前、残りの借り手の数。
-- Base の Morpho から借りる 4 契約（0x7a7200ed・0x2978f03b・0xa51963a9・0xce41c0d8）は読んでいない。
+- Base の Morpho から借りる 4 契約（0x7a7200ed・0x2978f03b・0xa51963a9・0xce41c0d8）は例の取引を 1 件ずつ読んだ：DEX の組どうしの裁定で 1 件 数セント。まねない（batch-20261224-0807-scout-fable-api の追記）。
 - 台帳に足す署名：なし（清算の印は既にある Aave の LiquidationCall）。
