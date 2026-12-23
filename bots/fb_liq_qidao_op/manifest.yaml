@@ -1,0 +1,23 @@
+name: fb_liq_qidao_op
+author: builder/opus-5.6
+type: liquidation            # QiDao（MAI の借金）の清算。借りる → MAI を買う → 清算 → 担保を WETH に戻す → 返す を 1 取引
+template: none
+chain: optimism
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の QiDaoLiquidator）
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: active, competition: いる（12-05 は 2 者以上）, capital: フラッシュ}
+earner_evidence: >
+  0x0808f11ef556e619624d958c9edfe1452655ced0（契約 0x04c9024b33b9e327bd0b7b3c4b1a31afc1b0a0c8）。12-05 の 22 分で 10 件、+0.304 ETH。
+  証拠の取引：0xddacfc026995ab09ef0cf7fc73f64cd065f4e9572dfa9a0692af7f3726f31776（160413425、WETH の金庫 0x062016cd29fabb26c52bab646878987fc9b0bc55、+0.0206 ETH）、
+  0xe3b088cf39040173520addcf833b40d044d9ac063b480aa1ea0666dd31d06066（160412851、yvETH、+0.0103 ETH）、
+  0x787ba6d51737d818240bd0dbb95593079c8bc16284733b91a12457b34b3dbcc7（160413449、Beefy の Curve の持ち分、+0.248 ETH）。
+  この契約の形を 1 つ前のブロックで動かすと +0.02087・+0.01073・+0.24829 WETH。
+expectation:
+  expected: "ふだんは機会 0（ETH があと約 19% 下がるまで、小口の WBTC の 1 件を除いて割れる金庫が無い）。値下がりの日に数十〜数百ドル。"
+  good_signs: ["replay_cum に positive が出る", "値下がりの日に positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回（state override か multicall が中継を通らない）", "debtors が 0", "race_cum が lost_race だけ"]
+  compare: ["near の 1 番目（1.0 を割ると清算できる）", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]

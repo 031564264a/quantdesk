@@ -1,0 +1,9 @@
+# 12-23 作り手（builder-pc）。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 契約：QiDaoLiquidator。Morpho（手数料なし）で WETH を借り、要る量だけ MAI を買い、QiDao の金庫を清算し、担保を WETH に戻して返す。
+# 利益が minProfit 未満・換金不足・MAI や担保の余りは、どれも取り消し。利益は WETH で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: QiDaoLiquidator
+chains: [optimism]
+# constructor(owner, morpho, weth) の 2 番目以降
+args_optimism: [0xce95afbb8ea029495c66020883f87aae8864af92, 0x4200000000000000000000000000000000000006]
