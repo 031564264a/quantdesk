@@ -249,7 +249,7 @@ def net_usd(profit_usd, gas, gas_price_wei, native_usd):
 # ---------- ルート ----------
 
 def find_routes(state, coll, loan, now):
-    """担保 → 借入の資産のルート候補 [[(pool, 0, tokenOut), ...], ...]。直のプール、そのあと WETH・USDC を挟む 2 段。
+    """担保 → 借入の資産のルート候補 [[(pool, 0, tokenOut), ...], ...]。直のプール、そのあと WETH・USDC などを挟む 2 段、WBTC から WETH・USDT を挟む 3 段。
     プールは Uniswap v3 の工場の getPool が返すものだけ、受け取る側の通貨の残高が多い順。1 時間覚える。"""
     coll, loan = coll.lower(), loan.lower()
     if coll == loan:
@@ -260,6 +260,10 @@ def find_routes(state, coll, loan, now):
         return c["r"]
     mids = [m.lower() for m in MIDS + WIDE_MIDS]
     legs = [(coll, loan)] + [x for m in mids if m.lower() not in (coll, loan) for x in ((coll, m.lower()), (m.lower(), loan))]
+    # 12-23 15:35：BTC の仲間は WBTC → USDC の直が 0.3% のプールしか深くない。WBTC の後に WETH か USDT をはさむ 3 段も候補にする（契約の上限は 3 段）
+    wbtc = WIDE_MIDS[0].lower()
+    vias = [m.lower() for m in (WNATIVE, MIDS[2]) if m.lower() not in (coll, loan)] if wbtc not in (coll, loan) else []
+    legs += [(wbtc, v) for v in vias]
     n = len(V3_FEES) + 1
     res = multicall([c for a, b in legs for c in [(V3_FACTORY, S_V3POOL + encode(["address", "address", "uint24"], [a, b, f])) for f in V3_FEES]
                      + [(V2_FACTORY, S_V2PAIR + encode(["address", "address"], [a, b]))]])
@@ -284,7 +288,9 @@ def find_routes(state, coll, loan, now):
         two = [[(p1, k1, m), (p2, k2, loan)] for _, p1, k1 in best[(coll, m)][:3] for _, p2, k2 in best[(m, loan)][:2]]
         first.append(two[0])
         rest += two[1:]
-    routes = (first + rest)[:MAX_ROUTES_BATCH]
+    three = [[(best[(coll, wbtc)][0][1], best[(coll, wbtc)][0][2], wbtc), (p2, k2, v), (p3, k3, loan)]
+             for v in vias if best[(coll, wbtc)] for _, p2, k2 in best[(wbtc, v)][:2] for _, p3, k3 in best[(v, loan)][:2]]
+    routes = (first + three + rest)[:MAX_ROUTES_BATCH]
     memo[coll + ":" + loan] = {"t": now, "r": routes}
     if len(memo) > 120:
         state["routes"] = dict(sorted(memo.items(), key=lambda kv: -kv[1]["t"])[:60])

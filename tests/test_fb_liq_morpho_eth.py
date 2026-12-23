@@ -227,6 +227,27 @@ def test_find_routes_direct_then_two_hop(monkeypatch):
     assert u.find_routes({}, ch.coll, ch.loan, 0.0) == [[(A(0x7002), 0, u.WNATIVE.lower()), (A(0x9001), 0, ch.loan)]]
 
 
+def test_btc_collateral_gets_three_hop_routes(monkeypatch):
+    """12-23：cbBTC → WBTC → WETH か USDT → USDC。WBTC → USDC の直しか深くなければ、2 段は 0.3% の手数料を払う。"""
+    wbtc, cb, weth, usdc, usdt = u.WIDE_MIDS[0].lower(), u.WIDE_MIDS[1].lower(), u.WNATIVE.lower(), u.USDC.lower(), u.MIDS[2].lower()
+    pools = {(cb, wbtc, 100): A(1), (wbtc, usdc, 3000): A(2), (wbtc, weth, 500): A(3), (weth, usdc, 500): A(4), (wbtc, usdt, 500): A(5), (usdt, usdc, 100): A(6)}
+
+    def mc(calls, *a, **k):
+        out = []
+        for to, d in calls:
+            if d[:4] == u.S_V3POOL:
+                x, y, f = decode(["address", "address", "uint24"], d[4:])
+                out.append((True, encode(["address"], [pools.get((x, y, f), u.ZERO)])))
+            else:
+                out.append((True, encode(["uint256"], [10 ** 18 if d[:4] == u.S_BALANCE else 0])))
+        return out
+    monkeypatch.setattr(u, "multicall", mc)
+    r = u.find_routes({}, cb, usdc, 0.0)
+    assert r[0] == [(A(1), 0, wbtc), (A(2), 0, usdc)]                                     # 前からの 2 段が先
+    assert [(A(1), 0, wbtc), (A(3), 0, weth), (A(4), 0, usdc)] in r and [(A(1), 0, wbtc), (A(5), 0, usdt), (A(6), 0, usdc)] in r
+    assert max(map(len, r)) == 3 and all(len(x) < 3 for x in u.find_routes({}, wbtc, usdc, 0.0))
+
+
 def test_step_counts_callback_liquidation_once(monkeypatch):
     ch = FakeChain()
     _patch(monkeypatch, ch)
