@@ -1,0 +1,142 @@
+{
+ "id": "earner-20261223-2135-morpho-7d-unichain",
+ "chain": "unichain",
+ "by": "earner-fable",
+ "asked": "unichain の Morpho（0x8f5ae9cd）の直近 7 日の Liquidate の印（公開ノードは getLogs を断る）。12-05 に相手 0xa8fcef0f が 1 件 +30.57・+10.60 USDC を元手なしで残した（v4 で売る）。直近 24 時間の上乗せ 111 ドルの 1 件（清算者 0x04402f01）の取引を知り、fb_liq_morpho_unichain の見込みを測る。あわせて、送る直前の確かめ（eth_createAccessList・eth_simulateV1・debug_traceCall）が中継で通るか",
+ "answered_at": "2026-12-23 21:19:55 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+     "fromBlock": "0x3f95eff",
+     "toBlock": "0x402997f",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [],
+   "chunks": 37,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x3fc1e1f",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_createAccessList",
+   "params": [
+    {
+     "from": "0x0000000000000000000000000000000000000001",
+     "to": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+     "data": "0x8da5cb5b"
+    },
+    "latest"
+   ],
+   "result": {
+    "accessList": [
+     {
+      "address": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+      "storageKeys": [
+       "0x0000000000000000000000000000000000000000000000000000000000000000"
+      ]
+     }
+    ],
+    "gasUsed": "0x65b8"
+   },
+   "ms": 127.1
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x0000000000000000000000000000000000000001",
+         "to": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+         "data": "0x8da5cb5b"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "result": [
+    {
+     "baseFeePerGas": "0x0",
+     "blobGasUsed": "0x9c40",
+     "calls": [
+      {
+       "gasUsed": "0x5cbc",
+       "logs": [],
+       "maxUsedGas": "0x5cbc",
+       "returnData": "0x000000000000000000000000ee2ef0382f1023033c8c7b28cc8a7c67278eb372",
+       "status": "0x1"
+      }
+     ],
+     "difficulty": "0x0",
+     "excessBlobGas": "0x0",
+     "extraData": "0x01000000fa0000000c000000000007a120",
+     "gasLimit": "0x3938700",
+     "gasUsed": "0x5cbc",
+     "hash": "0x8b977bec776c58d509628dfe672538916128ee74f1a0294588ef5699606fb10c",
+     "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "miner": "0x4200000000000000000000000000000000000011",
+     "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "nonce": "0x0000000000000000",
+     "number": "0x4029ca5",
+     "parentBeaconBlockRoot": "0xc3bf79c24d382de5e62a3a4d86e2456cc1088c9842bc4d48934f45acd983c73d",
+     "parentHash": "0xf05272ab4121c00c4c285574029cf9942989cf67ab555979d3a39d7c3586076e",
+     "receiptsRoot": "0x4168380ca6706184c3c93c04299e2f8466695e2d4ace513a7e023b0c35238f66",
+     "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+     "size": "0x2a9",
+     "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "timestamp": "0x6b2bbc6c",
+     "transactions": [
+      "0x56c4e1c929e5b43e6a46ae18324de2c376fe562bbfe01dcf8482492b5e23aceb"
+     ],
+     "transactionsRoot": "0x92bef79c9b7c07eff8c1a157c2e3c3d8beb29a734f9fd13318c8c15fd7da04f7",
+     "uncles": [],
+     "withdrawals": [],
+     "withdrawalsRoot": "0x0000000000000000000000000000000000000000000000000000000000000000"
+    }
+   ],
+   "ms": 26.4
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x0000000000000000000000000000000000000001",
+     "to": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+     "data": "0x8da5cb5b"
+    },
+    "latest",
+    {
+     "tracer": "callTracer"
+    }
+   ],
+   "result": {
+    "from": "0x0000000000000000000000000000000000000001",
+    "gas": "0x23c34600",
+    "gasUsed": "0x5cbc",
+    "to": "0x8f5ae9cddb9f68de460c77730b018ae7e04a140a",
+    "input": "0x8da5cb5b",
+    "output": "0x000000000000000000000000ee2ef0382f1023033c8c7b28cc8a7c67278eb372",
+    "value": "0x0",
+    "type": "CALL"
+   },
+   "ms": 121.9
+  }
+ ]
+}
