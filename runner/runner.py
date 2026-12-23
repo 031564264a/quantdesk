@@ -216,7 +216,7 @@ def fast_due(chains, heads, last_heads, last_start, now):
 #     → HF が分からない単位は COOL_GAP_SEC（6 秒）おき、HF が COLD_HF 以上と分かる単位は COLD_GAP_SEC（12 秒）おき。
 #   戻す条件（どれか 1 つ）：その回に機会・プラスの試算・依頼が出た（HOT_SEC の間は「熱い」＝先に動かす）／HF が COOL_HF を割った／
 #     同じチェーンのどれかの単位に機会が出た・値段が ALERT_SEC の間に ALERT_MOVE 以上動いた（そのチェーンの警報）／
-#     2 本以上の単位で値段が CRASH_MOVE 以上動いた・ALERT_CHAINS 以上のチェーンで警報（全体の警報＝急落）。警報の間は誰も間隔を空けない。
+#     2 本以上の単位で値段が CRASH_MOVE 以上動いた・ALERT_CHAINS 以上のチェーンで値段が ALERT_MOVE 以上動いた（全体の警報＝急落。機会だけでは出さない）。警報の間は誰も間隔を空けない。
 #   全体の警報の間、paper の runner（qd-runner・qd-runner-ds）は新しい回を始めない（CPU と中継の枠を本番の単位に回す。最長 CRASH_HOLD_SEC）。
 COOL = os.environ.get("RUNNER_COOL", "1") == "1"
 COOL_MIN_RUNS, COOL_GAP_SEC, COLD_GAP_SEC = 3000, 6.0, 12.0
@@ -253,6 +253,7 @@ class Pace:
 
     def __init__(self):
         self.hot, self.chain_alert, self.crash_until, self.crash_why, self.px, self.movers = {}, {}, 0.0, "", {}, {}
+        self.moved = {}     # チェーン → 値動きの警報の期限。急落（全体の警報）はこれだけで数える
         self.lock = threading.Lock()
 
     def note(self, name, chains, res, now):
@@ -273,14 +274,16 @@ class Pace:
                 if move >= ALERT_MOVE:
                     for c in chains:
                         self.chain_alert[c] = (now + ALERT_SEC, f"{k} が {ALERT_SEC // 60} 分で {move * 100:.1f}% 動いた")
+                        self.moved[c] = now + ALERT_SEC
                 if move >= CRASH_MOVE:      # 1 本の単位の値段の読み違いで全体を動かさない：2 本以上が同じ時期に言ったときだけ
                     self.movers[name] = now + ALERT_SEC
                     n = sum(1 for t in self.movers.values() if t > now)
                     if n >= 2:
                         self.crash_until, self.crash_why = now + ALERT_SEC, f"{n} 本の単位で値段が {ALERT_SEC // 60} 分に {CRASH_MOVE * 100:.0f}% 以上動いた"
-            live = [c for c, (t, _) in self.chain_alert.items() if t > now]
+            # 12-24 meta：機会の警報は数えない。機会はふだんから 3 チェーンで重なり、過去 26 時間に当てはめると値動きが無くても急落が 6 回・時間の 12.8% になり、paper が止まる
+            live = [c for c, t in self.moved.items() if t > now]
             if len(live) >= ALERT_CHAINS and self.crash_until < now + ALERT_SEC / 2:
-                self.crash_until, self.crash_why = now + ALERT_SEC, f"{len(live)} チェーンで警報"
+                self.crash_until, self.crash_why = now + ALERT_SEC, f"{len(live)} チェーンで値段が {ALERT_SEC // 60} 分に {ALERT_MOVE * 100:.0f}% 以上動いた"
 
     def crash(self, now):
         return self.crash_until > now

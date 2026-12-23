@@ -104,13 +104,18 @@ def test_price_move_alerts_and_crash_needs_two_units():
     p.note("fb_q", ["base"], {"eth_usd": -1, "native_usd": "x"}, now)                                  # 変な値は無視
 
 
-def test_three_chains_alerting_is_a_crash():
+def test_three_chains_moving_is_a_crash_but_opportunities_alone_are_not():
     m = _m()
     p, now = m.Pace(), 1000.0
     for i, c in enumerate(("base", "optimism", "arbitrum")):
         assert not p.crash(now)
         p.note(f"fb_{i}", [c], {"opportunities": 1}, now)
-    assert p.crash(now)
+    assert not p.crash(now) and len(p.report(now)["chains"]) == 3      # 機会はふだんから重なる：チェーンの警報だけで、paper は止めない
+    for i, c in enumerate(("base", "optimism", "arbitrum")):
+        assert not p.crash(now + 60)
+        p.note(f"fb_{i}", [c], {"eth_usd": 1500.0}, now)
+        p.note(f"fb_{i}", [c], {"eth_usd": 1480.0}, now + 60)          # 1.4%：急落の 2% には届かないが、3 チェーンで動いた
+    assert p.crash(now + 60) and not p.crash(now + 60 + m.ALERT_SEC + 1)
 
 
 def test_paper_runner_waits_only_while_the_fast_runner_says_crash(tmp_path):
