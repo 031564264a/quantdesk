@@ -411,6 +411,11 @@ def test_routes_prefer_the_cheap_pool_when_it_is_deep_enough(monkeypatch):
     monkeypatch.setattr(u, "multicall", mc)
     assert u.find_routes(u.WBTC) == [[[A(2), u.USDC]], [[A(3), u.WETH], [A(5), u.USDC]]]
     assert u.find_routes(u.USDC) == [[]] and u.find_routes(A(0xBAD)) == []
+    # 12-23 15:35：cbBTC は 3 段。WBTC から USDT か WETH をはさむ（WBTC → USDC の直は 0.3%）
+    pools.update({(u.CBBTC, u.WBTC, 100): (A(6), 145 * 10 ** 8), (u.WBTC, u.USDT, 500): (A(7), 2_227_922 * 10 ** 6), (u.USDT, u.USDC, 100): (A(8), 7_285_075 * 10 ** 6)})
+    r = u.find_routes(u.CBBTC)
+    assert r == [[[A(6), u.WBTC], [A(2), u.USDC]], [[A(6), u.WBTC], [A(7), u.USDT], [A(8), u.USDC]], [[A(6), u.WBTC], [A(3), u.WETH], [A(5), u.USDC]]]
+    assert all(len(x) <= 3 and x[-1][1] == u.USDC for x in r + u.find_routes(u.WBTC))      # 契約の上限は 3 段
 
 
 def test_watch_window(monkeypatch):

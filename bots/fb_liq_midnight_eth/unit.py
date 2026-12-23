@@ -307,6 +307,15 @@ def find_routes(coll):
         p2 = best_pool(mid, USDC, MID_MIN[USDC]) if p1 else None
         if p1 and p2:
             out.append([[p1, mid], [p2, USDC]])
+    # 12-23 15:35：3 段（契約の上限）。BTC の仲間は WBTC → USDC の直が 0.3% のプールしか深くなく、USDT か WETH をはさむ方が約 0.45% 高く売れる
+    for m1, m2 in ((WBTC, USDT), (WBTC, WETH), (WETH, USDT)):
+        if coll in (m1, m2):
+            continue
+        ps = [best_pool(coll, m1, MID_MIN[m1])]
+        for a, b in ((m1, m2), (m2, USDC)):
+            ps.append(best_pool(a, b, MID_MIN[b]) if ps[-1] else None)
+        if ps[-1]:
+            out.append([[ps[0], m1], [ps[1], m2], [ps[2], USDC]])
     return out
 
 
