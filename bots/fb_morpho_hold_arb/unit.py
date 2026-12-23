@@ -163,6 +163,10 @@ def word_int(b, i=0):
 def rpc_kind(e):
     """RPC・API の失敗 → 理由コード。"""
     m = str(e).lower()
+    if "archive requests require" in m or "personal token" in m:
+        # 12-24 earner-fable：鍵の無い提供元が、少し前のブロックのログを「Archive requests require a personal token」と断る。
+        # 単位の誤りではないので errors に数えない（rpc_ で始めない）。中継が提供元を回すので、次の回に同じ所からまた読む。
+        return "provider_archive"
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
     if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m):
