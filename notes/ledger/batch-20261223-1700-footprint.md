@@ -6,7 +6,7 @@
 
 | チェーン | 市場 | 12-05 の件数 | 測った手取り | 残っていた長さ | 判定 |
 |---|---|---|---|---|---|
-| **zksync** | Venus・Aave v3・Compound v2 型 | 38 | 1 者（0xec06c27b）で 約 960 ドル | 0〜2 秒 | **保留**（earners/2026-12-23-zksync-single-liquidator-0xec06c27b） |
+| **zksync** | Venus・Aave v3・Compound v2 型 | 38 | 1 人の運営者（0xec06c27b）が 約 960 ドル | 0〜2 秒 | **保留**（earners/2026-12-23-zksync-single-liquidator-0xec06c27b） |
 | **arbitrum** | Venus Core（Comptroller 0x317c1a5739f39046e20b08ac9beea3f10fd43326、vUSDT 0xb9f9117d4200dc296f9acd1e8be1937df834a2fd、vUSDC 0x7d8609f8da70ff9027e9bc5229af4f6727662707） | 13（6 区間は読めず、下限） | 下の表。大きい 5 件で WETH 1.1299 ＋ 約 604 ドル | 0〜1 ブロック（0.25 秒） | まねない（速さ勝負。取り手 6 者以上） |
 | plasma | Fluid の金庫 6 個（LogLiquidate 0x80fd9cc6…） | 67（読めない区間 0） | 6 者の合計 約 236 USDe・7 USD₮0・24 XPL ほか。ガスの合計 約 795 XPL（XPL の値段は未確認） | 見ていない | まねない（全部足しても小さく、いちばん取った 0x7002fdf7 は 201.6 USDe のために 714 XPL のガス） |
 | optimism | Compound v2 型 0x896aecb9e73bf21c50855b7874729596d0e511cb（pUSDC・pUSDT・pDAI） | 21 | 読んでいない。返済の最大は 733・654 ドル、ほかは 60 ドル以下 | 見ていない | まねない（端数） |
