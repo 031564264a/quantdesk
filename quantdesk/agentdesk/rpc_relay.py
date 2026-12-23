@@ -30,9 +30,12 @@ COOLDOWN = {"rate_limited": 60, "timeout": 20, "server_error": 30, "bad_response
 #  以前は rate_limited にも plan にも当たらず呼び出し元へ返り、fb_liq_aave2_poly_3f4a の errors が runs の 51%（rpc_denied 419）になった。
 # 文面の「Pro key を作る（x402 で USDC を払う）」には従わない（支払いはオーナーだけ）。そのメソッドだけ別の提供元に回す。
 # 12-23 paper-judge（P143）：-32000「method not available」（is が無い形）も同じ扱い。呼び出し元へそのまま返り、Ethereum の単位 4 本の eth_getLogs が失敗していた。
+# 12-23 稼ぎ手（P176）：Ankr の鍵が提供元の側で止められ、文字列のエラー「message: API key disabled, json-rpc code: -32051, rest code: 403」になった。
+#  16:19〜16:34 JST から呼び出し元へそのまま返り、単位 20 本以上と本番の liq_flash_l2 の読みが失敗していた。提供元ごと 1 時間外して別へ回す。
 PLAN_ERR = re.compile(r"free plan|upgrade|not available on|is not available|method not available|does not exist|"
                       r"not[ _]supported|unsupported|method[ _]not[ _]found|not whitelisted|forbidden|unauthori[sz]ed|"
-                      r"disabled on public tier|methods disabled|requires an api key|payment required", re.I)
+                      r"disabled on public tier|methods disabled|requires an api key|payment required|"
+                      r"api key (?:is |has been |was )?(?:disabled|deactivated|suspended|revoked|expired)", re.I)
 PLAN_CODES = {401, 402, 403, 404, -32601}
 # 要求の形によって一部の提供元だけが断るエラー（allnodes/publicnode の -32701「Please specify an address」）。
 # 提供元を止めず、その要求だけ別の提供元に回す（2026-12-13 16:13Z：arb_paper_ink 51 周回中 26、soneium 27 件がこれで失敗。
