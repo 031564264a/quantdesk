@@ -23,7 +23,7 @@ def u():
     spec = importlib.util.spec_from_file_location("fb_liq_dlend_frax_unit", UNITDIR / "unit.py")
     m = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(m)
-    m.SEED_USERS, m.SEED_BLOCK = (A,), 100
+    m.SEED_USERS, m.SEED_BLOCK, m.FIRST_BLOCK = (A,), 100, 101       # 古い側は、それを見るテストだけで動かす
     return m
 
 
@@ -46,6 +46,8 @@ class Chain:
             return encode(["uint256"] * 15, w)
         if to == u.ORACLE:
             return encode(["uint256"], [33 * 10 ** 6])
+        if s == "18160ddd":
+            return encode(["uint256"], [500 * 10 ** 6])
         if s == "70a08231":
             if to == "0x" + hex(int(u.DUSD, 16) ^ 2)[2:].rjust(40, "0"):
                 return encode(["uint256"], [int(self.acct[arg][1] * 1e6)])
@@ -187,6 +189,22 @@ def test_ranges_are_read_twice_and_late_finds_count_once(u, ch):
     assert st["users"] == [A, B] and r["scan"]["found_again"] == 2 and sum(r["race_cum"].values()) == 1 and st["again"] == 1001
     st["again"] = 101                                      # もう 1 度読んでも二重に数えない
     assert sum(u.step(st)["race_cum"].values()) == 1
+
+
+def test_back_scan_finds_old_borrowers_and_ignores_old_liquidations(u, ch, monkeypatch):
+    monkeypatch.setattr(u, "SEED_BLOCK", 80_000)
+    monkeypatch.setattr(u, "FIRST_BLOCK", 45_000)
+    ch.head, ch.acct[B] = 80_010, (10, 5, 1.3)
+    ch.logs = [{"blockNumber": hex(47_000), "transactionHash": "0x1", "logIndex": "0x0", "topics": [u.T_BORROW, topic(u.DUSD), topic(B), topic("0x0")], "data": "0x"},
+               {"blockNumber": hex(79_000), "transactionHash": "0x2", "logIndex": "0x1", "topics": [u.T_LIQ, topic(u.SFRXUSD), topic(u.DUSD), topic(A)],
+                "data": "0x" + encode(["uint256", "uint256", "address", "bool"], [10 ** 6, 1, B, False]).hex()}]
+    st = {}
+    r = u.step(st)
+    assert r["scan"]["back"] == 50_000 and st["users"] == [A] and sum(r["race_cum"].values()) == 0 and r["debt_usd_market"] == 500
+    r = u.step(st)
+    assert st["users"] == [A, B] and r["scan"]["back"] == 44_999 and r["errors"] == 0
+    u.step(st)
+    assert st["back"] == 44_999
 
 
 def test_unread_account_is_an_error_not_healthy(u, ch, monkeypatch):

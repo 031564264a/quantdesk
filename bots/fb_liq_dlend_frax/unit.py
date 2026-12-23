@@ -72,24 +72,42 @@ EXITS = [[(P_SFRX, 0, 0, 1, SFRXUSD), (P_MINT, 3, 0, 0, FRXUSD), (P_USDC, 0, 0, 
          [(P_DUSD, 0, 1, 0, FRXUSD), (P_USDC, 0, 0, 1, USDC)]]                               # dUSD → frxUSD → USDC（浅い）
 PATHS = [(0, 0), (0, 1), (1, 0), (1, 1)]     # (route の番号, exit の番号)
 
-SEED_BLOCK = 45616698      # ここまでの借り手は下の種に入っている（requests/rpc の earner-20261224-0145-frax-dlend-borrowers1〜3）
+SEED_BLOCK = 45616698      # 新しい側はここから。下の種は、これより前のログを一部だけ読んで見つけた人（全員ではない：12-24 02:06 に、借金 80,090 のうち見えていたのは 1,552）
 SEED_USERS = (
     "0x3035e1d5baee7ec3b4f69883b8b13a28b90bb20a",
+    "0x3a652f60622d22cde49de3d9b5e9d0dcd4d6c32a",
+    "0xb0ad65e4725d298123e1bdd4c899267fc49f1c8f",
+    "0xd3b2f039a8c03e1320e7c0a374b8f63947cb3f8b",
     "0x01364de2447805727204d872c9f39857ddfd3d65",
+    "0xa734288da3ace7f9a5e5caa6df929126f2e67d52",
     "0x837cdfacb71e3d561801296d31eaa78d3f961612",
     "0xb2f97ac76b8f5857486725b7151a5243fa59d08d",
     "0xdc90f04a9d7b6cb30674007dda5dfa108ada082c",
     "0xec0bd02b8e2bbbc835e1a405e96a74d5d85086bd",
+    "0x9f643a408f3a287ca0d019176c288e2c5a8da7c4",
+    "0x8dc6f16e36fc44bc213eb8415ca1cb9b27675739",
     "0xdd8936decb7baea1ca39d414aca4ab431c437f33",
+    "0x9f27616c076bd643d86946a50c6657d977d441b4",
+    "0x24a072ec5110081dc7b495fee0d7b99557bf787e",
     "0x342ae0cfdc62063d166fc34cc577213c206b757a",
+    "0xe32e647a120f05062a7bc849864b9ad9d481ff3b",
+    "0xf56f98be601c5f795627b86046d5798bdf2f0e5f",
+    "0x36dc260fe7e1c681ca3ec4749ca88b8a2b688eed",
     "0xf60de76791c2f09995df52aa1c6e2e7dcf1e75d7",
+    "0x8700e7004f70661bc9d794cb2209c053bfb7d798",
+    "0x388947110a5ab3d1d85481c9616ed62b47b0bfff",
     "0xe170ed9d77792397271d564c7161351d69fe9300",
+    "0x932bdd2d5e21475e62d2fea8158fc5974507cb1a",
     "0x2d42d6bb3d18a7be35d76b599aee9d3358b22b3e",
+    "0x4e680a0b4bd303347bca1576306fe6c909dc14bb",
+    "0xd37dfc0f67ad030f7cd7474c8a8c6a9cf4351adf",
     "0xc6320ebe5da5161c4fdeed05022cf24ef1fee365",
 )
 LOG_CHUNK = 5000             # 公開ノードの上限
 FWD_CHUNKS = 12              # 1 回に最大 6 万ブロックまで追いつく（30 秒で約 15 ブロック進む）
 LOG_LAG = 2
+FIRST_BLOCK = 11_404_174     # この時点で Pool はまだ無い（12-24 に eth_getCode で確認。作られたのはここから 14,255,218 の間）
+BACK_CHUNKS = 6              # 古い側へ 1 回に 3 万ブロック（約 10 時間で全部）
 AGAIN_LAG = 900              # 30 分遅れでもう 1 度読む
 MC_CHUNK = 100
 MAX_CANDIDATES = 4
@@ -210,7 +228,26 @@ def scan(state, head, res):
                 break
             takes += read_logs(state, logs, key == "again")
             state[key] = to + 1
+    back_scan(state, res)
     return takes
+
+
+def back_scan(state, res):
+    """古い側の借り手を集める。昔の清算は勝ち負けに数えない。断られたら、その区間から次の回に続ける。"""
+    state.setdefault("back", SEED_BLOCK)
+    for _ in range(BACK_CHUNKS):
+        to = state["back"]
+        if to < FIRST_BLOCK:
+            return
+        frm = max(to - LOG_CHUNK + 1, FIRST_BLOCK)
+        try:
+            logs = rpc("eth_getLogs", [{"address": POOL, "fromBlock": hex(frm), "toBlock": hex(to), "topics": [[T_BORROW, T_LIQ]]}], 30) or []
+        except Exception as e:  # noqa: BLE001
+            state["back_refused"] = state.get("back_refused", 0) + 1
+            fail(res, rpc_kind(e), f"back:{e}")
+            return
+        read_logs(state, logs, False)
+        state["back"] = frm - 1
 
 
 def read_logs(state, logs, again):
@@ -394,9 +431,10 @@ def _step(state, res):
             else:
                 fail(res, "sim_negative")
         res["candidates"].append(row)
+    sup = multicall([(tok["debt"], "0x18160ddd")])           # 市場全体の借金。上の合計との差が「まだ見えていない借り手」
     near = [x for x in rows if x[0] >= 1][:8]
     state["near"] = {x[3]: round(x[0], 8) for x in near}
-    res.update({"head": head, "borrowers": len(state["users"]), "with_debt": len(rows), "debt_usd_total": round(sum(x[1] for x in rows), 2), "broken_now": len(broken),
+    res.update({"head": head, "borrowers": len(state["users"]), "with_debt": len(rows), "debt_usd_total": round(sum(x[1] for x in rows), 2), "debt_usd_market": round(word(sup[0], 0) / 1e6, 2) if sup[0] else None, "broken_now": len(broken),
                 "borrow_rate": round(rate, 4), "native_usd": native, "gas_gwei": gas_price / 1e9, "gas_usd": round(gas_usd, 5),
                 "due": [{"user": u, "hf": round(h, 4), "debt_usd": round(d, 2), "days": due_days(h, rate)} for h, d, _c, u in near],
-                "scan": {"fwd": state["fwd"], "again": state["again"], "found_again": state.get("found_again", 0)}, "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:]})
+                "scan": {"fwd": state["fwd"], "again": state["again"], "back": state.get("back"), "back_refused": state.get("back_refused", 0), "found_again": state.get("found_again", 0)}, "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:]})
