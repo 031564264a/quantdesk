@@ -17,3 +17,57 @@ def test_ledger_text_skips_waiting_rows_of_candcheck(tmp_path, monkeypatch):
     assert "0xaaaaaaaaaa" not in led and "0xbbbbbbbbbb" not in led
     assert "0xcccccccccc" in led
     assert "0xeeeeeeeeee" in led  # ほかの表の扱いは変えない
+
+
+def _run(tmp_path, monkeypatch, capsys, hits, argv, main_claims=None):
+    """wiki と main の読み取りを差し替えて main() を動かし、出した文を返す。"""
+    import json
+    (tmp_path / "notes" / "ledger").mkdir(parents=True, exist_ok=True)
+    monkeypatch.chdir(tmp_path)
+    claims = main_claims or {}
+
+    def git(*a):
+        if a[0] == "ls-tree":
+            return "\n".join(claims) if H.CLAIMS in a else "status/scout_tx_hits/2026-12-24.jsonl"
+        if a[1].startswith("origin/main:"):
+            return claims[a[1].split(":", 1)[1]]
+        return "\n".join(json.dumps(h) for h in hits) if a[1].endswith(".jsonl") else ""
+    monkeypatch.setattr(H, "git", git)
+    monkeypatch.setattr(sys, "argv", ["x", *argv])
+    H.main()
+    return capsys.readouterr().out
+
+
+def _hit(fr, t, n):
+    return {"chain": "base", "from": "0x" + fr * 40, "to": "0x" + "9" * 40, "tx": "0x%064x" % n, "t": t, "net_usd": 5, "gas_usd": 0.1, "block": n}
+
+
+def test_claim_continues_after_the_other_scout(tmp_path, monkeypatch, capsys):
+    """12-24 P192：ほかの調査役が終えた所の続きだけを出す。繰り返しの判定には前の 24 時間も使う。"""
+    import time
+    now = int(time.time())
+    done = now - 3600
+    hits = [_hit("a", now - 9000, 1), _hit("a", now - 8000, 2),                             # 終わった分だけの相手
+            _hit("b", now - 9000, 3), _hit("b", now - 8000, 4), _hit("b", now - 60, 5)]     # 続きにも出た相手：合わせて 3 回・2 時間以上
+    mine = {"notes/claims/hits--scout-pc.txt": f"0 {done} scout-pc x\n"}
+    out = _run(tmp_path, monkeypatch, capsys, hits, ["--claim", "scout-fable-api"], mine)
+    assert "0x" + "a" * 40 not in out
+    row = [x for x in out.splitlines() if "0x" + "b" * 40 in x][0]
+    assert "深掘り候補" in row and "| 3 |" in row
+    w = (tmp_path / "notes/claims/hits--scout-fable-api.txt").read_text().split()
+    assert int(w[0]) == done - H.OVERLAP_SEC and int(w[1]) == now - 60
+
+
+def test_without_claim_nothing_changes(tmp_path, monkeypatch, capsys):
+    import time
+    now = int(time.time())
+    out = _run(tmp_path, monkeypatch, capsys, [_hit("a", now - 9000, 1)], [], {"notes/claims/hits--scout-pc.txt": f"0 {now} scout-pc x\n"})
+    assert "0x" + "a" * 40 in out and not (tmp_path / "notes/claims").exists()
+
+
+def test_first_claim_reads_everything_and_bad_claims_are_ignored(tmp_path, monkeypatch, capsys):
+    import time
+    now = int(time.time())
+    bad = {"notes/claims/hits--x.txt": f"0 {now + 999999} x\n", "notes/claims/hits--y.txt": "こわれた\n"}
+    out = _run(tmp_path, monkeypatch, capsys, [_hit("a", now - 90000, 1)], ["--claim", "scout-pc"], bad)
+    assert "0x" + "a" * 40 in out

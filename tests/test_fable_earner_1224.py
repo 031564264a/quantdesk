@@ -164,3 +164,18 @@ def test_runner_script_keeps_the_key_away_from_the_agent():
     assert (ROOT / "deploy/qd-fable-earner.timer").exists() and "run_earner.sh" in (ROOT / "deploy/qd-fable-earner.service").read_text()
     prompt = (ROOT / "agents_fable/earner_prompt.md").read_text(encoding="utf-8")
     assert "push はできない" in prompt and "live/limits.yaml" in prompt and "earner-fable-api" in prompt
+
+
+def test_cost_is_read_from_the_whole_output(tmp_path):
+    """12-24 P193：費用が末尾 1,500 字より前にあっても記録に残る。"""
+    s = (ROOT / "agents_fable/run_earner.sh").read_text(encoding="utf-8")
+    line = next(x for x in s.splitlines() if x.startswith("COST="))
+    (tmp_path / "res.json").write_text('{"type":"result","num_turns":81,"total_cost_usd":12.345,"result":"' + "x" * 5000 + '","uuid":"u"}', newline="\n")
+    bash = "C:/Program Files/Git/bin/bash.exe" if os.name == "nt" else "bash"
+    p = subprocess.run([bash, "-c", f'RES=res.json; {line}\necho "$COST"; ls'], cwd=tmp_path, capture_output=True, text=True)
+    assert '"total_cost_usd":12.345' in p.stdout and '"num_turns":81' in p.stdout and "res.json" not in p.stdout, p.stderr
+
+
+def test_claims_can_be_published(tmp_path):
+    m = load("agents_fable/publish.py", "pub_claims")
+    assert m.ALLOW.match("notes/claims/fb_liq_x--earner-fable-api.txt") and m.ALLOW.match("notes/claims/hits--scout-fable-api.txt")

@@ -15,13 +15,15 @@
 
 使い方（clone の根で）:
   git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki
-  PYTHONUTF8=1 python tools/scout_batch_hits.py [--since-t <unix 秒>] [--top 60] [--out notes/ledger/batch-....md]
+  PYTHONUTF8=1 python tools/scout_batch_hits.py [--claim <役の名前>] [--since-t <unix 秒>] [--top 60] [--out notes/ledger/batch-....md]
+  --claim scout-pc など：ほかの調査役が仕分け終えた所の続きだけを仕分け、終わった所を notes/claims/hits--<役の名前>.txt に書く（すぐ commit・push する）。
 """
 import argparse
 import glob
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import time
 from collections import defaultdict
@@ -78,6 +80,35 @@ def requested_txs():
 
 MANY_CALLERS = 8
 
+# 12-24 meta（P192）：PC と API の調査役が同じ当たりを別々に仕分けていた（12-24 06:57 の 25,657 件と 07:20 の 31,985 件。同じ候補の受領書を 3 組以上 2 回読んだ）。
+CLAIMS = "notes/claims"
+CONTEXT_SEC = 24 * 3600   # 「3 回以上・2 時間以上」を見るため、集計には続きの始まりより前の分も入れる
+OVERLAP_SEC = 900         # 遅れて wiki に入った当たりを落とさないための重なり
+
+
+def claimed_until(root="."):
+    """どの調査役かが仕分け終えた最後の時刻（unix 秒）。origin/main と手元の両方を見る。無ければ 0。"""
+    texts = []
+    for p in glob.glob(os.path.join(root, CLAIMS, "hits--*.txt")):
+        texts.append(open(p, encoding="utf-8").read())
+    for n in git("ls-tree", "-r", "--name-only", "origin/main", CLAIMS).split():
+        if os.path.basename(n).startswith("hits--"):
+            texts.append(git("show", "origin/main:" + n))
+    ends = [0]
+    for t in texts:
+        w = t.split()
+        if len(w) >= 2 and w[1].isdigit() and int(w[1]) <= time.time() + 600:
+            ends.append(int(w[1]))
+    return max(ends)
+
+
+def write_claim(who, start, end, root="."):
+    os.makedirs(os.path.join(root, CLAIMS), exist_ok=True)
+    p = os.path.join(root, CLAIMS, "hits--%s.txt" % who)
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        f.write("%d %d %s %s JST\n" % (start, end, who, time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 9 * 3600))))
+    return p
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -86,7 +117,15 @@ def main():
     ap.add_argument("--out", default="")
     ap.add_argument("--request", default="", help="深掘り候補の取引（1 組 3 件まで・まだ頼んでいないもの）を requests/rpc/<prefix>-<chain>.json に書く")
     ap.add_argument("--request-chains", default="", help="依頼を書くチェーン（, 区切り。空なら全部）")
+    ap.add_argument("--claim", default="", help="役の名前。ほかの調査役が終えた所の続きだけを仕分け、終わった所を notes/claims に書く")
     a = ap.parse_args()
+    if a.claim and not re.match(r"^[a-z0-9\-]{3,40}$", a.claim):
+        ap.error("--claim は役の名前（英小文字・数字・-）")
+    new_from = 0
+    if a.claim:
+        until = claimed_until()
+        new_from = a.since_t or (max(0, until - OVERLAP_SEC) if until else 0)
+        a.since_t = max(0, new_from - CONTEXT_SEC) if new_from else 0
 
     names = [n for n in git("ls-tree", "-r", "--name-only", "origin/wiki", "status/scout_tx_hits").split()
              if "/scan-" not in n and n.endswith(".jsonl")]
@@ -120,6 +159,11 @@ def main():
     # 1 人が 3 回以上呼ぶ利用者がいると上の条件から漏れ、深掘り候補に混ざっていた。前 659 組 → 後は notes のまとめに記録）
     auto_pub = {k for k, v in callers.items()
                 if (len(v) >= 5 and max(v.values()) <= 2) or len(v) >= MANY_CALLERS}
+
+    total_rows = len(rows)
+    if new_from:          # 続きの分に当たりがある組だけを出す（回数・幅・純益は前の 24 時間も入れて数える）
+        g = {k: hs for k, hs in g.items() if any(h.get("t", 0) >= new_from for h in hs)}
+        rows = [h for h in rows if h.get("t", 0) >= new_from]
 
     out = []
     verdicts = defaultdict(int)
@@ -168,6 +212,9 @@ def main():
     L = []
     L.append("当たり %d 件（重なり除く）、送り主×呼び出し先 %d 組、チェーン %d。額はサーバーの流し見の値（受領書での確かめは別）。"
              % (len(rows), len(g), len({r["chain"] for r in out})))
+    if new_from:
+        L.append("続きだけ：%s JST より後に当たりのある組。回数・幅・純益はその前の 24 時間も入れた値（集計に使った当たり %d 件）。"
+                 % (time.strftime("%m-%d %H:%M", time.gmtime(new_from + 9 * 3600)), total_rows))
     L.append("")
     L.append("判定ごとの組数：" + "、".join("%s %d" % kv for kv in sorted(verdicts.items(), key=lambda kv: -kv[1])))
     L.append("")
@@ -211,6 +258,8 @@ def main():
     if a.out:
         head = "# 流し見の当たりのまとめ仕分け（%s JST、tools/scout_batch_hits.py）\n\n" % time.strftime("%Y-%m-%d %H:%M")
         open(a.out, "w", encoding="utf-8").write(head + text)
+    if a.claim and rows:
+        print("名札：" + write_claim(a.claim, new_from, max(h.get("t", 0) for h in rows)) + "（すぐ commit・push する）")
     print(text[:6000])
 
 

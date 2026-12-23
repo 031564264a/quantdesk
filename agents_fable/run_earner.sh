@@ -70,8 +70,9 @@ RES=$(mktemp)
 RC=$?
 kill $LOOP 2>/dev/null
 publish
-TXT=$(tail -c 1500 "$RES" | tr -d '\000'); rm -f "$RES"
-COST=$(printf '%s' "$TXT" | grep -o '"total_cost_usd":[0-9.]*' | tail -n 1)
+TXT=$(tail -c 1500 "$RES" | tr -d '\000')
+# 12-24 meta（P193）：費用は出力の途中にあり、末尾 1,500 字だけを見ていたので記録に残らなかった（07:32 の回）。全体から取る
+COST=$(tr -d '\000' < "$RES" | grep -oE '"(total_cost_usd|num_turns)": ?[0-9.eE+-]+' | sort -u | tr '\n' ' '); rm -f "$RES"
 if printf '%s' "$TXT" | grep -qiE 'credit balance|usage limit|exceeded your|spend limit|rate_limit_error|authentication_error|invalid x-api-key'; then
   note api_exhausted "rc=$RC $(printf '%s' "$TXT" | tail -c 300)"
 elif [ $RC -eq 0 ] || [ $RC -eq 124 ]; then

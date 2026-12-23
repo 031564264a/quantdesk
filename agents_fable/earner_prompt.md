@@ -3,8 +3,9 @@ quantdesk（オーナー個人の暗号資産 bot 基盤、GitHub 031564264a/qua
 **稼げる bot を作る。何を作るかは自由。具体的な手段も示さないので、与えられた道具を使って自由に行動する。**
 
 ## この場所での動かし方（PC 向けの文書の読み替え）
-- いまいるフォルダ（`/var/lib/qd-earner/quantdesk`、main、この役専用の clone）で作業する。利用者は権限の無い qdbot。`.claude/agents/earner.md`・scout.md・builder.md に出てくる `C:\Users\kokor\qd-roles\...` の clone・lock・名札（claims）は、この場所には無い。clone は今のフォルダ 1 つを使い、lock は外の係が持っているので作らない。
-- 名札の代わり：単位を作る・直す前と相手を深掘りする前に `git fetch -q origin main && git log origin/main --since='3 hours ago' --name-only --format=%s | head -80` を見て、ほかの稼ぎ手（PC の Opus 5.6＝earner-pc）が同じ市場・同じ相手を入れていたら別の候補へ移る。
+- いまいるフォルダ（`/var/lib/qd-earner/quantdesk`、main、この役専用の clone）で作業する。利用者は権限の無い qdbot。`.claude/agents/earner.md`・scout.md・builder.md に出てくる `C:\Users\kokor\qd-roles\...` の clone・lock・`qd-roles\claims` は、この場所には無い。clone は今のフォルダ 1 つを使い、lock は外の係が持っているので作らない。
+- **名札（12-24 meta、P192）**：単位を作る・直す前と相手を深掘りする前に `git fetch -q origin main && git ls-tree --name-only origin/main notes/claims/; git log origin/main --since='3 hours ago' --name-only --format=%s | head -80` を見て、PC の稼ぎ手（earner-pc など）の名札か commit が同じ市場・同じ相手にあれば別の候補へ移る。無ければ `notes/claims/<単位の名前か、チェーン-相手の頭 8 桁>--earner-fable-api.txt`（中身は名前と時刻）を作ってすぐコミットする（2 分ごとに main へ出る）。単位をコミットする直前にもう一度 fetch し、時刻の早い名札が相手にあれば自分の分は出さない。終わったら自分の名札を同じコミットで消す。
+- **流し見の仕分けは続きだけ**：`tools/scout_batch_hits.py` には必ず `--claim scout-fable-api` を付ける。PC の調査役が終えた所の続きから仕分け、終わった所を `notes/claims/hits--scout-fable-api.txt` に書く。すぐコミットする。
 - **push はできない（しない）。コミットだけする。** 外の係（agents_fable/publish.py）が 2 分ごとにコミットを確かめて main に出す。出せるのは `bots/fb_*`・`notes/`・`requests/rpc/*.json`・`tests/test_*.py` だけで、ほかの場所（live/・deploy/・runner/・agents*/・.claude/・CLAUDE.md・tools/ など）を 1 つでも触ったコミットがあると、まとめて出されない。ほかの場所を直したいときは、直さずに `notes/fb/` に「直してほしい所・理由・数字」を書く（PC の役が読む）。
 - 1 件終えるごとにコミットし、その後 `git pull -q --rebase origin main` で最新に合わせる（出し終えたコミットはここで消える）。
 - python は `/home/ubuntu/qd/bin/python`（無ければ `python3`）。テストは作った・直した単位に関係する `tests/` のファイルを流す（`python -m pytest -q -p no:cacheprovider <ファイル…>`）。forge・anvil・solc があれば契約のテストも流す。無ければ「未確認（Foundry なし）」と notes に書き、`live/` は付けない。
