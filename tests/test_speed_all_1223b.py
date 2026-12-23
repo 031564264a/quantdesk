@@ -135,7 +135,7 @@ def test_parallel_reads_keep_the_order(monkeypatch):
     u = load("bots/fb_liq_aave2_poly_3f4a/unit.py", "poly_speed")
     seen = set()
 
-    def part(p):
+    def part(p, gas=None):
         seen.add(threading.get_ident())
         time.sleep(0.02 if p[0][0] == 0 else 0)
         return [(True, c[0]) for c in p]

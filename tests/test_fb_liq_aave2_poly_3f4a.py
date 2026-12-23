@@ -845,7 +845,7 @@ def test_dust_near_accounts_are_not_read_every_run():
                  far: [unit, 2 * 10 ** 18]}}
     reads = []
 
-    def fake_multicall(calls):
+    def fake_multicall(calls, *_a):
         reads.append([c[1][-20:].hex() for c in calls])
         return [(False, b"")] * len(calls)
     orig = u.multicall

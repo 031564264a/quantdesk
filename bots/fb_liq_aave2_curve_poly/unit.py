@@ -543,6 +543,8 @@ FWD_START = 20000
 MAX_BORROWERS = 12000
 MC_CHUNK = 30             # まとめ読み 1 回の件数（写し元は 150 で out of gas。v2 の getUserAccountData は資産の数だけ回る）
 MC_GAS = 10_000_000       # まとめ読みのガス上限
+ACCT_CHUNK = 60           # 口座の読み（getUserAccountData）だけは 60 人ずつ。12-23 サーバーで 4 回とも全員読めた（P179、status/rpc_answers/meta-20261223-2110-aave2-poly-mcsize.json）
+ACCT_GAS = 20_000_000     # 口座の読みのガス上限（1 人あたりは MC_GAS ÷ MC_CHUNK と同じ）
 INTENT_REPEAT_SEC = 600   # 同じ機会の依頼を出し直すまでの時間
 # 12-19 23:55：依頼は「速い回」でだけ出す（notes/fb/2026-12-19-2345-intent-too-old-fast-path.md）。送る係は成績表の last_ok（＝回の始まり）から 90 秒を
 # 超えた依頼を黙って捨て、成績表は 60 秒に 1 回しか書かれない。1 回 58〜75 秒のこの単位の依頼は、見える前に 90 秒を超える。
@@ -653,24 +655,24 @@ def call(to, data, frm=None, override=None, gas=None):
     return bytes.fromhex(rpc("eth_call", [tx, "latest"] + ([override or {}, {"time": hex(int(_AT["t"]))}] if _AT["t"] else [override] if override else []))[2:])
 
 
-def multicall(calls):
-    out = []
-    for i in range(0, len(calls), MC_CHUNK):
-        out += _multicall_part([(c[0], bytes(c[1])) for c in calls[i:i + MC_CHUNK]])
+def multicall(calls, n=None, gas=None):
+    out, n = [], n or MC_CHUNK
+    for i in range(0, len(calls), n):
+        out += _multicall_part([(c[0], bytes(c[1])) for c in calls[i:i + n]], gas)
     return out
 
 
-def _multicall_part(part):
+def _multicall_part(part, gas=None):
     """ガス上限つきのまとめ読み。out of gas なら半分に割ってやり直す（1 件でも足りなければ失敗として返す）。"""
     try:
-        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]), gas=MC_GAS)
+        ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]), gas=gas or MC_GAS)
     except RpcError as e:
         if "out of gas" not in str(e).lower() and "gas" not in str(e.data).lower():
             raise
         if len(part) == 1:
             return [(False, b"")]
         mid = len(part) // 2
-        return _multicall_part(part[:mid]) + _multicall_part(part[mid:])
+        return _multicall_part(part[:mid], gas) + _multicall_part(part[mid:], gas)
     return list(decode(["(bool,bytes)[]"], ret)[0])
 
 
@@ -1026,6 +1028,16 @@ def scan(state, head, res):
     return fresh
 
 
+def read_accts(users):
+    """口座のまとめ読み。中で失敗した人だけ、狭い幅（MC_CHUNK）で 1 回読み直す（ガスが足りないと、エラーにならず中の失敗になることがあるため）。"""
+    calls = [(POOL, S_ACCOUNT + addr_word(b)) for b in users]
+    res = list(multicall(calls, ACCT_CHUNK, ACCT_GAS))
+    bad = [i for i, (ok, _) in enumerate(res) if not ok]
+    for i, r in zip(bad, multicall([calls[i] for i in bad]) if bad else []):
+        res[i] = r
+    return res
+
+
 def unhealthy(state):
     """getUserAccountData で healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。"""
     bs = list(state.get("borrowers", {}))
@@ -1053,7 +1065,7 @@ def unhealthy(state):
         state["rest_t"] = now
     state["rest_cur"] = cur + len(part)
     read = list(dict.fromkeys(near + fresh + part))
-    res = multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in read])
+    res = read_accts(read)
     for b, (ok, ret) in zip(read, res):
         if ok and len(ret) >= 192:
             hfm[b] = [word_int(ret, 1), min(word_int(ret, 5), HF_CAP)]
