@@ -48,3 +48,16 @@
 
 - Compound v2 型の cToken 0x58333b7d0644b52e0e56cc3803ca94af9e0b52c3（1 件目の取引で 4 回の清算、DAI 132.9）。
 - 別の Aave 型 Pool 0x4492aebccccc52fb3d95834622d05404aca6657a（3 件目で 1 回）。
+
+## 追記 08:22：同じ取引で触っていた 2 つの契約の中身（中継 kava、latest）
+
+| 契約 | 型 | 残っている現物（借りられていない分） | 借金の残り |
+|---|---|---|---|
+| comptroller 0x4804357ace69330524ceb18f2a647c3c162e1f95（ma トークン 5 市場） | Compound v2 型 | maDAI 0x58333b7d：DAI 19,185／maUSDT 0x92e17fd2：USDT 37,655／maETH 0x0b6c2a9d：ETH 62.08 | USDC 346,775・WKAVA 868,579・USDT 33,114・DAI 7,852・ETH 4.59 |
+| Pool 0x4492aebccccc52fb3d95834622d05404aca6657a（7 資産） | Aave v2 型 | DAI 3,964・USDT 490 | USDC 36,450・WKAVA 63,506 |
+| Pool 0x4938b9a8（上の本体、6 資産） | Aave v2 型 | USDT 2,771・DAI 539・WBTC 0.0894 | USDC 183,939・WKAVA 235,322・USDT 875・WBTC 0.745・ETH 7.11 |
+
+- 現物はどれも Multichain の通貨。DEX の組が薄い（1 組に WKAVA 150〜2,200）ので、一度に売れる量は組の深さで決まる。相手が 0.1 KAVA で止めたのはこのため。
+- 相手の財布は Kava だけで動いている（中継の 112 チェーンで nonce を読んだ。Kava 8、104 チェーンは 0、7 チェーンは読めず：lens・edu-chain・astar・worldchain・dexalot・bitci・moonbeam）。
+- Pool 0x4938b9a8 の置かれたブロックは 4,493,213（eth_getCode の二分探し）。直前の 2,000 ブロック・10 万前・100 万前の各 2,000 ブロックに Pool のイベントは 0 件。
+- 借り手の全員の一覧は依頼した（答え待ち）：scout-fable-api-20261224-0820-kava-borrowers（Aave 型 2 つ）、scout-fable-api-20261224-0822-kava-mare-borrowers（ma トークン 5 市場）。答えが来たら getUserAccountData・getAccountLiquidity で健全度 1 未満の残りを数える。
