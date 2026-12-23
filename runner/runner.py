@@ -150,6 +150,7 @@ class Heads(threading.Thread):
     def __init__(self):
         super().__init__(daemon=True)
         self.chains, self.h, self.block_sec, self.workers = set(), {}, {}, {}
+        self.seen = {}      # チェーン → いまの最新ブロックに気づいた時刻（計測だけ。動かすかどうかには使わない）
 
     def watch(self, c):
         first = new_at = None      # (番号, 時刻)：ブロックの間隔は、見始めてからの平均で測る
@@ -159,6 +160,7 @@ class Heads(threading.Thread):
                 n, now = ask_head(c), time.time()
                 if n > self.h.get(c, -1):
                     self.h[c], new_at = n, now
+                    self.seen[c] = now
                 elif n < self.h[c] - HEAD_BACK:      # 大きく戻った：前の番号がおかしい。数え直す
                     self.h[c], first = n, None
                 if first is None or now - first[1] > 600:
@@ -186,11 +188,14 @@ def fast_due(chains, heads, last_heads, last_start, now):
     return any(heads.get(c) is not None and heads[c] > last_heads.get(c, -1) for c in chains)
 
 
-def write_intents(name, res, t, heads):
+def write_intents(name, res, t, heads, tm=None):
     """回が終わった直後に、この回の依頼（無ければ空）を書く。送る係はこのファイルを成績表より先に読む。"""
     INTENTS_DIR.mkdir(parents=True, exist_ok=True)
     tmp = INTENTS_DIR / f".{name}.tmp"
-    tmp.write_text(json.dumps({"t": t, "heads": heads, "intents": res.get("intents") or []}))
+    d = {"t": t, "heads": heads, "intents": res.get("intents") or []}
+    if tm:      # 12-24 計測だけ：回を始めた時刻（t0）と、そのとき最新だったブロックに気づいた時刻（head_seen）。送る係が工程ごとの所要を出すのに使う
+        d["tm"] = tm
+    tmp.write_text(json.dumps(d))
     os.replace(tmp, INTENTS_DIR / f"{name}.json")
 RESEARCH_WORKERS = int(os.environ.get("RESEARCH_WORKERS", "2"))
 
@@ -349,6 +354,7 @@ def main():
         except Exception:  # noqa: BLE001
             st = {}
         t0, c0 = time.time(), time.thread_time()
+        seen0 = {c: heads.seen.get(c) for c in fast.get(name, ())}
         try:
             res = sanitize(name, u["dir"], u["mod"].step(st) or {})
             if other and other.taken(name, time.time()):
@@ -367,7 +373,7 @@ def main():
                 cpu = (time.thread_time() - c0) * 1000      # 1 回の CPU（ならした値。単位の中の別スレッドは入らない）。どの単位が重いかを次から分けるため
                 sb["cpu_ms"] = round(0.9 * sb.get("cpu_ms", cpu) + 0.1 * cpu, 1)
             if name in fast:
-                write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]})
+                write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]}, {"t0": round(t0, 3), "head_seen": seen0})
                 with lock:
                     sb["fast"] = 1
                     sb["fast_runs"] = sb.get("fast_runs", 0) + 1

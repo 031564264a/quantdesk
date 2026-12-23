@@ -251,6 +251,7 @@ def board():
             v["latest"] = {**(v.get("latest") or {}), "intents": j.get("intents") or []}
             v["last_ok"] = float(j["t"])
             v["intent_heads"] = j.get("heads")
+            v["intent_tm"] = j.get("tm")
             b[f.stem] = v
     return b
 
@@ -463,12 +464,17 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
     import rlp
     if burst_quiet(chain):
         raise RuntimeError("時刻に合わせて送る単位に番号を譲る（開く前後の 32 秒）")
+    t0 = time.time()
     nonce = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16)
     cid = int(rpc(chain, "eth_chainId", []), 16)
     f = [cid, nonce, tip, max_fee, gas, bytes.fromhex(to[2:]) if to else b"", 0, bytes.fromhex(data[2:]), []]
     digest = kec(b"\x02" + rlp.encode(f))
+    t1 = time.time()
     v, r, s = signer.sign_digest(digest)
-    return rpc(chain, "eth_sendRawTransaction", ["0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()])
+    t2 = time.time()
+    h = rpc(chain, "eth_sendRawTransaction", ["0x" + (b"\x02" + rlp.encode(f + [v, r, s])).hex()])
+    _SEND_MS.update(nonce_ms=_ms(t0, t1), sign_ms=_ms(t1, t2), send_ms=_ms(t2, time.time()))      # 計測だけ
+    return h
 
 
 def wait_receipt(chain, h, tries=60):
@@ -1035,6 +1041,49 @@ _PRIV_SEEN = {}
 _DEC = {}                                     # (チェーン, トークン) → 桁。変わらないので 1 回だけ聞く
 POOL = ThreadPoolExecutor(max_workers=6)      # 送る前の読み取りを同時に聞く
 _SIGNERS = {}
+# 12-24 計測だけ（送るかどうかには使わない）：工程ごとの所要（ms）。notes/2026-12-24-0330-stage-timing.md
+_SEND_MS, _STAGE_SKIP, _PICK = {}, {}, {"seen": {}, "ms": [], "warm": False}
+
+
+def _ms(a, b):
+    return round((b - a) * 1000)
+
+
+def stage_before(v, chain, t_seen):
+    """依頼を受け取るまでの工程：ブロックに気づく → 単位を動かし始める（start_ms）→ 単位が見つけて依頼を書く（step_ms）→ 送る係が調べ始める（pickup_ms）。"""
+    out = {}
+    try:
+        tm, t = v.get("intent_tm") or {}, float(v.get("last_ok") or 0)
+        hs, t0 = (tm.get("head_seen") or {}).get(chain), tm.get("t0")
+        if hs and t0:
+            out["start_ms"] = _ms(hs, t0)
+        if t0:
+            out["step_ms"] = _ms(t0, t)
+        if t:
+            out["pickup_ms"] = _ms(t, t_seen)
+    except (TypeError, ValueError):
+        pass
+    return out
+
+
+def note_pickup(unit, v, now):
+    """中身のある新しい依頼を、書かれてから何 ms 後に見たか（最近 500 件）。起動の直後に溜まっていた分は数えない。"""
+    p = _PICK
+    if p["seen"].get(unit) == v.get("last_ok"):
+        return
+    p["seen"][unit] = v.get("last_ok")
+    if p["warm"]:
+        try:
+            p["ms"] = p["ms"][-499:] + [_ms(float(v.get("last_ok") or 0), now)]
+        except (TypeError, ValueError):
+            pass
+
+
+def pct(xs):
+    x = sorted(xs)
+    return {"p50": x[len(x) // 2], "p95": x[int((len(x) - 1) * 0.95)], "p99": x[int((len(x) - 1) * 0.99)], "n": len(x)} if x else None
+
+
 _SKIP_LOG = {"rows": None}                    # 送らなかった依頼の履歴（note_skips）
 
 
@@ -1058,6 +1107,7 @@ def note_skips(report, b, out):
                 old["why"] = str(why)[:200]
             else:
                 rows.append({"unit": key, "run": run, "at": report["updated"], "age_ms": round((time.time() - run) * 1000),
+                             **({"stage_ms": _STAGE_SKIP.pop(key)} if key in _STAGE_SKIP else {}),
                              "intent": str(its[0].get("why", ""))[:100], "head": (v.get("intent_heads") or {}).get(chain),
                              "first": str(why)[:200], "why": str(why)[:200]})
         # 12-23 17:50：全体で 40 件だと、時刻待ちを続ける 1 単位（RAIN）が 23 件を占めて、ほかの単位の理由を押し出していた
@@ -1567,7 +1617,8 @@ def _sim_at(chain, to, data, at, gas=None):
 
 
 def execute(signer_cls=KmsSigner, now=None):
-    now = now or time.time()
+    now0 = time.time()
+    now = now or now0
     report = {"updated": jst(now), "mode": "execute", "sent": [], "skipped": {}}
     key = ready(report)
     if not key:
@@ -1596,6 +1647,8 @@ def execute(signer_cls=KmsSigner, now=None):
                 private_unit(unit, chains, selector_of(cfg["src"], cfg["entry"]), v, limits, today, state, lambda: cached_signer(signer_cls, key), report, now)
             continue
         its = latest.get("intents") or []
+        if its:
+            note_pickup(unit, v, time.time())
         if unit in early.UNITS:                    # 利息だけで割れる時刻に合わせる依頼（due_at 付き）。12-23 オーナー許可、Aave v2 の 6 単位だけ
             for it in [i for i in its if i.get("due_at")]:
                 try:
@@ -1632,6 +1685,7 @@ def execute(signer_cls=KmsSigner, now=None):
                 continue                           # いま取れる依頼（いつもの道）は止めない
             try:
                 t_seen = time.time()
+                stage = stage_before(v, chain, t_seen)
                 pre = pre_open(chain, unit, to, data, it["opens_at"], limits) if it.get("opens_at") else None
                 if pre and pre[0]:
                     report["skipped"][f"{unit}@{chain}"] = "開く前：" + pre[0]
@@ -1655,6 +1709,7 @@ def execute(signer_cls=KmsSigner, now=None):
                         bal = int(f_bal.result(), 16)
                     except Exception:  # noqa: BLE001
                         bal = None
+                    stage["quote_ms"] = _ms(t_seen, time.time())
                     floor = min(cap, (max_fee - tip) * 9 // 16 + tip)      # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）
                     if max_fee < cap:                  # 上限で切られていないときだけ、max_fee = 基本料金 × 2 + チップ と分かる
                         room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
@@ -1669,7 +1724,9 @@ def execute(signer_cls=KmsSigner, now=None):
                 if not why and pre:                    # 閉じ込めと純益は pre_open が時刻を進めた試算で確かめた
                     why = "開く前：間に合わない" if time.time() > deadline else None
                 elif not why:
+                    t_trap = time.time()
                     safe, why_t, net_usd = no_trap_check(chain, to, data, cost, (gas, floor))   # 12-18 16:55：閉じ込めの守りと dry run の純益
+                    stage["trap_ms"] = _ms(t_trap, time.time())
                     if not safe and net_usd is not None and max_fee < cap:
                         # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
                         # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）を割るなら今までどおり送らない。どう転んでもガス代は受け取る額を超えない
@@ -1680,18 +1737,26 @@ def execute(signer_cls=KmsSigner, now=None):
                         why = why_t
                 if why:
                     report["skipped"][f"{unit}@{chain}"] = why
+                    _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}
                     continue
+                if pre:
+                    stage["pre_ms"] = _ms(t_seen, time.time())
+                t_key = time.time()
                 signer = signer or cached_signer(signer_cls, key)
+                stage["signer_ms"] = _ms(t_key, time.time())      # 署名の係の用意（2 回目からは使い回しで 0）
                 mine, done = early.claim_data(unit, data)      # 割れる時刻に合わせた 1 本の結果を待っている間は、同じ借り手に 2 本目を出さない
                 if not mine:
                     report["skipped"][f"{unit}@{chain}"] = "同じ借り手への取引の結果を待っている"
                     continue
+                _SEND_MS.clear()
                 h = send_tx(chain, signer, to, data, gas, max_fee, tip)
                 t_sent = time.time()
+                stage.update(_SEND_MS)
                 state[unit] = now
                 seen.append(hk)
                 del seen[:-500]
                 rec = wait_receipt(chain, h, 30)
+                stage["receipt_ms"] = _ms(t_sent, time.time())      # 受領書が読めるまで（0.5 秒おきに聞くので、その刻みを含む）
                 done()
                 used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx if rec else cost
                 today["loss_usd"] = round(today["loss_usd"] + used, 6)
@@ -1722,12 +1787,16 @@ def execute(signer_cls=KmsSigner, now=None):
                                        "intent_age_ms": round((time.time() - float(v.get("last_ok") or 0)) * 1000),
                                        "age_at_send_ms": round((t_sent - float(v.get("last_ok") or 0)) * 1000),
                                        "check_ms": round((t_sent - t_seen) * 1000), "block": rec and int(rec.get("blockNumber") or "0x0", 16),
-                                       "intent_head": (v.get("intent_heads") or {}).get(chain), "pre_open": bool(pre)})
+                                       "intent_head": (v.get("intent_heads") or {}).get(chain), "pre_open": bool(pre), "stage_ms": stage})
                 if it.get("opens_at"):
                     break                              # 残りは同じ機会の小さい版。2 本目は出さない
             except Exception as e:  # noqa: BLE001
                 report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"
+                _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}
     save_ledger(led, before)
+    _PICK["warm"] = True
+    report["pickup_ms"] = pct(_PICK["ms"])      # 計測だけ：中身のある依頼が書かれてから、送る係が見るまで
+    report["execute_ms"] = _ms(now0, time.time())
     note_skips(report, b, OUT.with_name("ai_live_exec.json"))
     if report["sent"]:
         # 12-20 00:20：送った取引の記録が次の回（1 分後）に上書きされて消え、「どの単位がどの取引で稼いだか」を後から追えなかった。
