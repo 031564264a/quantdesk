@@ -67,3 +67,31 @@ def test_rpc_waits_for_relay_restart(monkeypatch):
     monkeypatch.setattr(T.requests, "post", lambda *a, **k: (_ for _ in ()).throw(requests.exceptions.ConnectionError("down")))
     with pytest.raises(requests.exceptions.ConnectionError):
         T.rpc("base", "eth_blockNumber", [])
+
+
+def test_long_export_does_not_eat_the_reading_time():
+    """12-23 11:24：書き出し 1,236 秒・読む＋保存 227 秒。前は毎周書き出していた。"""
+    assert T.export_due({}, 1e9)
+    assert not T.export_due({"export_at": 1000, "export_sec": 5}, 1500) and T.export_due({"export_at": 1000, "export_sec": 5}, 1601)
+    slow = {"export_at": 1000, "export_sec": 1236}
+    assert not T.export_due(slow, 1000 + 3500) and T.export_due(slow, 1000 + 3601)      # 最長 1 時間
+    assert not T.export_due({"export_at": 1000, "export_sec": 400}, 1000 + 1100)
+
+
+def _simulate(due, export_sec, hours=24):
+    t, st, read = 0.0, {}, 0
+    while t < hours * 3600:
+        t0 = t
+        t += 227
+        read += 1
+        if due(st, t0 + 1e6):
+            t += export_sec
+            st = {"export_at": t + 1e6, "export_sec": export_sec}
+        t = max(t + 1, t0 + T.CYCLE_SEC)
+    return read
+
+
+def test_reading_rounds_per_day():
+    old = _simulate(lambda s, t: True, 1236)
+    new = _simulate(T.export_due, 1236)
+    assert old < 62 and new > 4 * old, (old, new)

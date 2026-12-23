@@ -326,6 +326,8 @@ class Router:
         self.pick_miss_by = defaultdict(int)
         # 12-20 meta（研究 live-base-after-share の 1）：実際に 0.2 秒寝た回数。pick_miss は「候補が空」の回数で、待ちの回数ではなかった
         self.rps_wait_by = defaultdict(int)
+        # 12-23 meta（P167）：待ちに入った要求 1 件につき 1 回、提供元ごとに「なぜ使えなかったか」を数える。"lane:chain:method" -> {"提供元=理由": 回数}
+        self.wait_why = defaultdict(lambda: defaultdict(int))
         self.sent_first = defaultdict(int)         # 12-23：同時に出した送信に、どの提供元が最初に答えたか
         self.cache_hits = 0
         self.split_calls = 0
@@ -402,6 +404,39 @@ class Router:
                 continue
             return True
         return False
+
+    def _note_wait(self, lane, chain, method, tried, need, span, age, no_addr, size):
+        """数えるだけで、選び方は変えない。理由は pick と同じ順ではなく、直し方の違うものを先に見る。"""
+        now, key, out = self.clock(), self._age_key(chain, method), self.wait_why[f"{lane}:{chain}:{method}"]
+        live_on = lane not in ("live", UNIT_LANE) and now - self.live_seen.get(chain, -1e18) <= LIVE_ACTIVE_SEC
+        for p in self.on_chain(chain):
+            if not lane_ok(lane, p) or p.pending:
+                continue
+            o, big = p.old_logs.get(key), p.too_big.get(chain)
+            shared = live_on and "live" in p.lanes
+            if now < p.cooldown_until:
+                why = "cooldown"
+            elif p.bad_methods.get(method, 0) > now:
+                why = "method"
+            elif big and size >= big[0] and now - big[1] <= REFUSE_SEC:
+                why = "size"
+            elif o and age is not None and age >= o[0] and now - o[1] <= REFUSE_SEC:
+                why = "old"
+            elif no_addr and now - p.no_addr.get(chain, -1e18) <= REFUSE_SEC:
+                why = "no_addr"
+            elif p.name in tried:
+                why = "tried"
+            elif span is not None and p.log_range.get(chain) is not None and span > p.log_range[chain]:
+                why = "span"
+            elif need is not None and p.heads.get(chain) is not None and p.heads[chain] < need:
+                why = "head"
+            elif shared and (self.live_waiting[chain] or self.unit_waiting[chain]):
+                why = "yield"
+            elif not p.rps_ok(now, int(p.eff_rps() * LIVE_RPS_SHARE) if shared else 0):
+                why = "rps"
+            else:
+                why = "other"
+            out[f"{p.name}={why}"] += 1
 
     def _split_plan(self, lane, chain, method, tried, refusers, span, need=None):
         """（分ける幅, 分けずに読める提供元が毎秒の上限で混んでいるだけか）。分けても読める先が無ければ幅は None。"""
@@ -614,6 +649,9 @@ class Router:
                 return self._split_logs(lane, chain, params, p[1], send, _depth)
             if p == "wait":                      # 1秒あたりの上限だけが理由なら、少し待って送る
                 waits += 1
+                if waits == 1 and lane != "research":
+                    with self.lock:
+                        self._note_wait(lane, chain, method, tried, need, span, age, no_addr, size)
                 if waits % split == 1 or split == 1:      # 数え方は前と同じ「0.2 秒を 1 回」（前後を比べるため）
                     with self.lock:
                         self.rps_wait_by[f"{lane}:{chain}"] += 1
@@ -796,7 +834,7 @@ class Router:
                           for p in self.providers],
             "sent_first": dict(self.sent_first),
             "usage": {f"{l}:{n}": c for (l, n), c in self.usage.items()},
-            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "denied_by_method": dict(self.denied_by_method), "denied_last": dict(self.denied_last), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "refusal_skips": self.refusal_skips, "cache_entries": len(self.cache),
+            "keyed_probe": KEYED_PROBE, "denied": dict(self.denied), "denied_by": dict(self.denied_by), "denied_by_method": dict(self.denied_by_method), "denied_last": dict(self.denied_last), "pick_miss_by": dict(self.pick_miss_by), "rps_wait_by": dict(self.rps_wait_by), "wait_why": {k: dict(v) for k, v in list(self.wait_why.items())}, "cache_hits": self.cache_hits, "log_splits": self.split_calls, "empty_logs_caught": self.empty_logs_caught, "refusal_skips": self.refusal_skips, "cache_entries": len(self.cache),
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
             "handler_ms": handler_ms_stats(),

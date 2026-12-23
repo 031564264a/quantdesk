@@ -36,6 +36,9 @@ MAX_BLOCKS = 120                   # 1 チェーン 1 回に読むブロック�
 MIN_PROFIT_USD = 0.0001
 MAX_PROFIT_USD = 2000
 EXPORT_TOP = 300
+# 12-23 meta（P166）：書き出しは最短 10 分ごと。ただし前の書き出しに長くかかったら、その 3 倍は次をしない（最長 1 時間）。
+# 11:24 の回は、読む 186 秒・保存 41 秒に対して書き出し 1,236 秒で、読むのは時間の 13% だけだった
+EXPORT_SEC, EXPORT_MAX_SEC, EXPORT_REST = 600, 3600, 3
 COUNTS_SEC = 6 * 3600              # 12-23 meta（P166）：呼び出し先・送り主・トークンの総数（表を全部なめる）は 6 時間に 1 回だけ数える
 RELAY_WAITS = (0.2, 1, 3, 6, 10)   # 12-23 meta（P166）：中継の再起動（数秒〜十数秒）を待つ。前は 0.2 秒だけで、10:01 の回は 90 本中 71 本が失敗した
 ROOT = Path(__file__).resolve().parents[1]
@@ -355,11 +358,13 @@ def export(con, now, cmeta=None, state=None):
     h24 = "SUM(CASE WHEN day = ? THEN txs WHEN day = ? THEN txs * ? ELSE 0 END)"
     st = state if state is not None else {}
     if now - (st.get("counts") or {}).get("at", 0) > COUNTS_SEC:
+        t_counts = time.time()
         st["counts"] = {
             "at": now,
             "contracts": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, addr FROM contract_day)"),
             "actors": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, actor FROM actor_day)"),
             "tokens": one("SELECT COUNT(*) FROM token")}
+        st["counts_sec"] = round(time.time() - t_counts)
     tot = {
         "txs_total": one("SELECT SUM(txs) FROM chain_day"), "blocks_total": one("SELECT SUM(blocks) FROM chain_day"),
         "txs_24h": round(one(f"SELECT {h24} FROM chain_day", today, today - 1, left)),
@@ -394,6 +399,11 @@ def export(con, now, cmeta=None, state=None):
     rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), **tot, "by_chain": by_chain, "earners": earners}
     EXPORT.write_text(json.dumps(rep, ensure_ascii=False))
     return rep
+
+
+def export_due(state, t0):
+    rest = min(EXPORT_MAX_SEC, max(EXPORT_SEC, EXPORT_REST * state.get("export_sec", 0)))
+    return t0 - state.get("export_at", 0) > rest
 
 
 def pick_chains(known, bad):
@@ -464,15 +474,17 @@ def step(state):
     state["prices"] = {k: list(v) for k, v in pcache.items() if now - v[2] <= 3600}
     out = {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": len(errs), "txs_scanned": txs, "blocks_scanned": blocks,
            "profitable_txs_found": profits, "chains_ok": len(results) - len(errs), "errors_detail": dict(list(errs.items())[:8])}
-    if t0 - state.get("export_at", 0) > 600:
+    if export_due(state, t0):
         rep = export(con, now, state.get("cmeta"), state)
-        state["export_at"] = t0
+        state["export_at"] = time.time()         # 終わった時刻から数える（始めた時刻からだと、長い書き出しの直後にまた始まる）
+        state["export_sec"] = round(state["export_at"] - t_save)
         state["summary"] = {k: rep[k] for k in ("updated", "txs_total", "txs_24h", "blocks_total", "blocks_skipped", "coverage", "chains",
                                                  "contracts", "actors", "tokens", "profit_txs", "earner_actors")}
         state["earners"] = rep["earners"][:200]
     con.close()
     # どこで時間がかかっているか（秒）と、この周までの累計の CPU 秒。tx_skim.txt に出る
-    out = {"sec": {"read": round(t_read - t0), "save": round(t_save - t_read), "export": round(time.time() - t_save), "cpu_total": round(time.process_time())}, **out}
+    out = {"sec": {"read": round(t_read - t0), "save": round(t_save - t_read), "export": round(time.time() - t_save),
+                   "counts": state.get("counts_sec"), "cpu_total": round(time.process_time())}, **out}
     out.update(state.get("summary", {}))
     out["earners"] = state.get("earners", [])
     return out
