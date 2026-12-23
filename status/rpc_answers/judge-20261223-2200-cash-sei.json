@@ -1,0 +1,163 @@
+{
+ "id": "judge-20261223-2200-cash-sei",
+ "chain": "sei",
+ "by": "paper-judge",
+ "asked": "Sei の WSEI・USDC・USD₮0（symbol・decimals、0 枚の transfer を試して閉じ込めの確認が動くか、ガス代の残高）",
+ "answered_at": "2026-12-23 22:03:36 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045753454900000000000000000000000000000000000000000000000000000000",
+   "ms": 53.4
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000012",
+   "ms": 87.2
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000",
+   "ms": 233.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000006",
+   "ms": 84.5
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9151434b16b9763660705744891fa906f660ecc5",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000007555344e282ae3000000000000000000000000000000000000000000000000000",
+   "ms": 381.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x9151434b16b9763660705744891fa906f660ecc5",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000006",
+   "ms": 211.5
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+         "to": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+         "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32601,
+    "message": "the method eth_simulateV1 does not exist/is not available"
+   },
+   "ms": 5504.7
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+     "to": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+     "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true,
+      "onlyTopCall": false
+     }
+    }
+   ],
+   "result": {
+    "from": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+    "gas": "0x989680",
+    "gasUsed": "0x67c1",
+    "to": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+    "input": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000",
+    "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "logs": [
+     {
+      "address": "0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7",
+      "topics": [
+       "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+       "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+       "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3"
+      ],
+      "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "position": "0x0"
+     }
+    ],
+    "value": "0x0",
+    "type": "CALL"
+   },
+   "ms": 776.6
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 644.7
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": [],
+   "result": "0xcce416600",
+   "ms": 451.0
+  }
+ ]
+}

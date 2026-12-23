@@ -1,0 +1,152 @@
+{
+ "id": "judge-20261223-2200-cash-plume",
+ "chain": "plume-mainnet",
+ "by": "paper-judge",
+ "asked": "Plume の WPLUME（symbol・decimals、0 枚の transfer を試して閉じ込めの確認が動くか、ガス代の残高）",
+ "answered_at": "2026-12-23 22:03:33 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000657504c554d450000000000000000000000000000000000000000000000000000",
+   "ms": 489.3
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ],
+   "result": "0x0000000000000000000000000000000000000000000000000000000000000012",
+   "ms": 97.0
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+         "to": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+         "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "result": [
+    {
+     "baseFeePerGas": "0x0",
+     "blobGasUsed": "0x0",
+     "calls": [
+      {
+       "returnData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+       "logs": [
+        {
+         "address": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+         "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+          "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3"
+         ],
+         "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+         "blockNumber": "0x6ceef77",
+         "transactionHash": "0x11c7133d9380c3a2b09fca791f9186b9fb4d315e897135c898d0a4d7bd5b00d4",
+         "transactionIndex": "0x0",
+         "blockHash": "0x03f70dea6aad04f45b86fcb81a10b08d9c8d47be3d7afe0f67e9b8b862428df7",
+         "blockTimestamp": "0x6b2bc6b2",
+         "logIndex": "0x0",
+         "removed": false
+        }
+       ],
+       "gasUsed": "0x6708",
+       "maxUsedGas": "0x6708",
+       "status": "0x1"
+      }
+     ],
+     "difficulty": "0x1",
+     "extraData": "0x8af0d8753829a956474c21119849e905f8b1802ea4d35b5b221416aa19f79078",
+     "gasLimit": "0x4000000000000",
+     "gasUsed": "0x6708",
+     "hash": "0x03f70dea6aad04f45b86fcb81a10b08d9c8d47be3d7afe0f67e9b8b862428df7",
+     "l1BlockNumber": "0x1974e90",
+     "logsBloom": "0x00000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000002000200000000000000000000000010000000000000000000000000000000000040000000000000000000000000000000080000000000000000000000",
+     "miner": "0xa4b000000000000000000073657175656e636572",
+     "mixHash": "0x000000000000c0e70000000001974e90000000000000003d0000000000000000",
+     "nonce": "0x0000000000000000",
+     "number": "0x6ceef77",
+     "parentBeaconBlockRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "parentHash": "0x4ca404a2a0fae23d8931caa7e24a60e862f1d77f62f615e53ce21d00c429f4be",
+     "receiptsRoot": "0x310cae5d6e62355c770e0b5b2b40c84c09e8e0b311f9b6a81b0c4373ccdfdb51",
+     "sendCount": "0xc0e7",
+     "sendRoot": "0x8af0d8753829a956474c21119849e905f8b1802ea4d35b5b221416aa19f79078",
+     "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+     "size": "0x2de",
+     "stateRoot": "0xf4cd05aa778bd66803dd5a3b73b24bf548e7d11e14d04cafdebbeb88ef04ae37",
+     "timestamp": "0x6b2bc6b2",
+     "transactions": [
+      "0x11c7133d9380c3a2b09fca791f9186b9fb4d315e897135c898d0a4d7bd5b00d4"
+     ],
+     "transactionsRoot": "0xb7a6538526e7405bbcc0b79a6d083175bbec366d9e7c59a2b7065abf0ef99ae2",
+     "uncles": [],
+     "withdrawals": [],
+     "withdrawalsRoot": "0x56e81f171bcc55a6ff8345e692c0f86e5b48e01b996cadc001622fb5e363b421"
+    }
+   ],
+   "ms": 1124.6
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+     "to": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+     "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true,
+      "onlyTopCall": false
+     }
+    }
+   ],
+   "error": {
+    "code": -32401,
+    "message": "authenticated API key required for method"
+   },
+   "ms": 488.4
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 1124.2
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": [],
+   "result": "0xe8d4a51000",
+   "ms": 423.2
+  }
+ ]
+}
