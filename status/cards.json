@@ -1,5 +1,5 @@
 {
- "updated": 1798052652,
+ "updated": 1798053548,
  "cards": [
   {
    "id": "liq_comp2:comp2_manta_0x033f5e",
@@ -520,10 +520,10 @@
    "market": "aave_auto_mantle_0xcfa5ae",
    "pool": "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3",
    "wnative": null,
-   "count_24h": 435,
+   "count_24h": 416,
    "net_pos_usd": 14.79,
    "n_liquidators": 10,
-   "slow_share": 0.75,
+   "slow_share": 0.73,
    "liquidators": [
     "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
     "0x45f738ff1a525fac9933307ae7eb8648d5893433",
@@ -631,17 +631,17 @@
    },
    "routes": {
     "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d": {
-     "n": 21,
+     "n": 18,
      "contract": "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
      "selector": "0x3948af85",
      "flash": {
-      "uniswap_v3": 19,
-      "aave_v3": 2
+      "aave_v3": 2,
+      "uniswap_v3": 16
      },
      "pools": {
-      "v3:0x262255f4770aebe2d0c8b97a46287dcecc2a0aff": 9,
       "v3:0x0d290c8e7f3ffa5267de4b1f9f6f6d8d578624ac": 1,
       "v3:0x9608fecddbeea59cff57f61353f6654962500566": 2,
+      "v3:0x262255f4770aebe2d0c8b97a46287dcecc2a0aff": 6,
       "v3:0x16867d00d45347a2ded25b8cdb7022b3171d4ae0": 1,
       "v3:0xa125af1a4704044501fe12ca9567ef1550e430e8": 10,
       "v3:0x94d692afff21e045691971a20df4a9adb482ddf6": 9,
@@ -653,34 +653,42 @@
      },
      "examples": [
       {
-       "tx": "0x6c1e207276cac69d08e0da9e5f907d514680b10f70636d7e3d757c77853ad83d",
-       "net_usd": -0.1113,
+       "tx": "0x5e12c02e0e0cbd8ec43a5d19f951483826e14717cff62db6d827d6cd5f8df44d",
+       "net_usd": 0.0277,
        "contract": "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
        "flash": [
         {
-         "by": "uniswap_v3",
-         "lender": "0x54169896d28dec0ffabe3b16f90f71323774949f"
+         "by": "aave_v3",
+         "lender": "0x458f293454fe0d67ec0655f3672301301dd51422"
         }
        ],
        "swaps": [
         {
-         "pool": "0x262255f4770aebe2d0c8b97a46287dcecc2a0aff",
+         "pool": "0x0d290c8e7f3ffa5267de4b1f9f6f6d8d578624ac",
          "kind": "v3",
          "in": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
-         "in_amt": "2108469",
-         "out": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
-         "out_amt": "11210323664235389091"
+         "in_amt": "773192",
+         "out": "0x779ded0c9e1022225f8e0630b35a9b54be713736",
+         "out_amt": "772903"
+        },
+        {
+         "pool": "0x9608fecddbeea59cff57f61353f6654962500566",
+         "kind": "v3",
+         "in": "0x779ded0c9e1022225f8e0630b35a9b54be713736",
+         "in_amt": "772903",
+         "out": "0xc96de26018a54d51c097160568752c4e3bd6c364",
+         "out_amt": "1696"
         }
        ],
        "kept": {
-        "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8": "651907973374983137",
-        "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae": "17710"
+        "0xc96de26018a54d51c097160568752c4e3bd6c364": "101",
+        "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae": "2327"
        },
        "selector": "0x3948af85"
       },
       {
-       "tx": "0x6c1e207276cac69d08e0da9e5f907d514680b10f70636d7e3d757c77853ad83d",
-       "net_usd": -0.1113,
+       "tx": "0x263d1e2576865f7ee66d18094dab3fd32b1b2a89569ab6ae437c41c06ec37d84",
+       "net_usd": -0.1228,
        "contract": "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
        "flash": [
         {
@@ -693,14 +701,14 @@
          "pool": "0x262255f4770aebe2d0c8b97a46287dcecc2a0aff",
          "kind": "v3",
          "in": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
-         "in_amt": "2108469",
+         "in_amt": "1430738",
          "out": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
-         "out_amt": "11210323664235389091"
+         "out_amt": "7659971555314753728"
         }
        ],
        "kept": {
-        "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8": "651907973374983137",
-        "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae": "17710"
+        "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8": "758781063641790843",
+        "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae": "8283"
        },
        "selector": "0x3948af85"
       }
@@ -3779,6 +3787,12 @@
    "template": null,
    "status": "needs_template",
    "note": "notes/earners/gnosis-0xdb913583.md"
+  },
+  {
+   "id": "earner:gnosis-0xf25e1047.md",
+   "template": null,
+   "status": "needs_template",
+   "note": "notes/earners/gnosis-0xf25e1047.md"
   },
   {
    "id": "earner:linea-0x0cc26940.md",

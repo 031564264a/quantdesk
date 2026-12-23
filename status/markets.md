@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-24 04:04 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-24 04:19 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -7,7 +7,7 @@
 | comp2_manta_0x033f5e | ◎ | 7.866 | 15 | 17.48 | 17.48 | 2 | 0.8 | 0.0 | 0x928dff78 0xab1ee4ec |
 | morpho_base | ◎ | 4.008 | 16 | 100.31 | 88.65 | 12 | 0.38 | 0.0 | 0x639e40ed 0xf3a9ebcd 0x02ef3976 |
 | aave_auto_gnosis_0xfb9b49 | ◎ | 3.656 | 8 | 9.97 | 9.97 | 3 | 1.0 | 9.97 | 0x10497611 0xf25e1047 0x6c69c1e8 |
-| aave_auto_mantle_0xcfa5ae | ◎ | 1.257 | 435 | 14.79 | 11.86 | 10 | 0.75 | 0.29 | 0x9208b0db 0x45f738ff 0x0cc26940 |
+| aave_auto_mantle_0xcfa5ae | ◎ | 1.228 | 416 | 14.79 | 11.86 | 10 | 0.73 | 0.29 | 0x9208b0db 0x45f738ff 0x0cc26940 |
 | aave_auto_sonic_0xedc3cf | ◎ | 0.979 | 2 | 0.89 | 0.88 | 1 | 1.0 | 0.89 | 0xc31e9378 |
 | aave_ethereum | ◎ | 0.88 | 8 | 52.82 | 13.37 | 6 | 0.0 | 0.0 | 0xf5b304d8 0x00acd500 0x89c2e0ff |
 | aave_auto_sei_0x4a4d9a |  | 0.429 | 13 | 0.39 | 0.25 | 1 | 1.0 | 0.39 | 0x2a33f05f |
@@ -21,7 +21,7 @@
 | morpho_arbitrum |  | 0.016 | 4 | 0.48 | 0.2 | 3 | 0.0 | 0.0 | 0x2c3c5ecb 0x4bcad9cd ? |
 | aave_auto_metis_0x65dec6 |  | 0.011 | 6 | 0.01 | 0.01 | 1 | 1.0 | 0.01 | 0xba4fe5f2 |
 | aave2_polygon |  | 0.004 | 3 | 0.07 | 0.03 | 2 | 0.0 | 0.0 | 0x3cb2452c 0x71018de0 |
-| comp2_base_0xedc817 |  | 0.0 | 6 | 0.0 | 0.0 | 3 | None | 0.0 | 0x7094b06e 0x1b00e4d8 0xfa943094 |
+| comp2_base_0xedc817 |  | 0.0 | 7 | 0.0 | 0.0 | 3 | None | 0.0 | 0x1b00e4d8 0x7094b06e 0xfa943094 |
 | comp2_sei_0xc3c9e3 |  | 0.0 | 6 | 0.0 | 0.0 | 3 | 0.5 | 0.0 | 0xaf23e0e3 0xca44ea3a 0x2a33f05f |
 | aave_auto_manta_0x2f9bb7 |  | 0.0 | 105 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x928dff78 |
 | comp2_unichain_0x13f327 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x66faa9c8 |
@@ -58,7 +58,7 @@
 | comp2_polygon_0x73cf8c |  | 0.0 | 228 | 0.0 | 0.0 | 3 | 1.0 | 0.0 | 0x78281abf 0xfaaef909 0x6c4dad16 |
 | comp2_optimism_0x811cd5 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xb70fb6e5 |
 | morpho_auto_hyperevm_0x68e37d |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x1d22eae0 |
-| comp2_base_0x628ff6 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x82732709 |
+| comp2_base_0x628ff6 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0x82732709 |
 | comp2_bsc_0xeca881 |  | 0.0 | 8 | 0.0 | 0.0 | 2 | 1.0 | 0.0 | 0x08707932 ? |
 | comp2_bsc_0xc4ef42 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_bsc_0xbf762c |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x08707932 |
