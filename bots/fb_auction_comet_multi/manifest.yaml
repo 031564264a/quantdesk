@@ -17,9 +17,9 @@ not_duplicate: >
 simulates: >
   CometBuyer.buy(comet, asset, baseAmount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮の番地に置いて eth_call する。
 unverified: >
-  サーバーの中継での動作と 1 回の時間、相手より先に出せるか。12-05 の再現は 1 つ前のブロックでの試算で、実現した額ではない。
+  サーバーの中継での動作と 1 回の時間、相手より先に出せるか（Base の大口は、いまの速さでは負ける見込み）。12-05 の再現は 1 つ前のブロックでの試算で、実現した額ではない。
 expectation:
-  expected: "ふだんは no_opportunity（在庫は塵だけ）。値下がりの日に、1 件 数十〜数百ドルの機会が数秒〜数十分 残る。静かな日の 0 件を理由に止めない。"
+  expected: "ふだんは no_opportunity（在庫は塵だけ）。値下がりの日に、1 件 数十〜千数百ドルの機会が開く（Base の大口は 0.4〜1 秒、Arbitrum・Optimism の一部は数秒〜30 秒）。静かな日の 0 件を理由に止めない。"
   good_signs:
     - "chains に 5 チェーンとも stock_usd が出て、errors が 0 に近い"
     - "在庫が出た日に sim_positive_step が 1 以上"

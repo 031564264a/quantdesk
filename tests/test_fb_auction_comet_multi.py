@@ -87,6 +87,9 @@ def test_routes_have_the_earners_paths(monkeypatch):
     r = u.find_routes("optimism", wst, usdt)
     assert [h[2] for h in r[2]] == [c["weth"], usdt] and [h[2] for h in r[-1]] == [c["weth"], c["usdc"], usdt] and len(r) <= u.MAX_ROUTES
     assert all(len(x) <= 2 and x[-1][2] == c["weth"] for x in u.find_routes("optimism", wst, c["weth"]))
+    b = u.CHAINS["base"]                       # 12-05 の相手の売り場：cbETH は Curve で WETH に、tBTC は Curve で cbBTC にしてから USDC に
+    r = u.find_routes("base", b["pools"][1][2], b["usdc"])
+    assert any(x[0] == ["0xfac15a759d0f887bc7f5ab874491258cf6ec8ace", 5, b["pools"][1][3]] and x[-1][2] == b["usdc"] for x in r) and len(r) <= u.MAX_ROUTES
     assert u.find_routes("optimism", c["weth"], c["usdc"]) == [[[c["weth"][:6] + c["usdc"][2:6] + s, 0, c["usdc"]]] for s in ("", "x")]
 
 
@@ -96,6 +99,27 @@ def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):
     assert all(k in r for k in ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "fail_kind"))
     assert r["errors"] == len(u.CHAINS) and r["positive"] == 0 and "intents" not in r and "offers" not in r
     json.dumps(r)
+
+
+def test_a_silent_chain_rests_and_does_not_slow_the_others(monkeypatch):
+    seen = []
+
+    def one(state, chain, t0, res):
+        seen.append(chain)
+        if chain == "base":
+            raise requests.exceptions.ReadTimeout("slow")
+        if chain == "polygon":
+            raise u.RpcError({"message": "no capacity for lane paper"})
+    monkeypatch.setattr(u, "one_chain", one)
+    st = {}
+    assert u.step(st)["errors"] == 2 and sorted(seen) == sorted(u.CHAINS)
+    seen.clear()
+    r = u.step(st)
+    assert sorted(seen) == sorted(set(u.CHAINS) - {"base"}) and r["chains"]["base"] == {"rest": True} and r["errors"] == 1      # 枠の断りはすぐ返るので休ませない
+    st["rest"]["base"] = 0
+    seen.clear()
+    u.step(st)
+    assert "base" in seen
 
 
 def test_warm_finds_routes_before_the_stock_appears(monkeypatch):
@@ -233,6 +257,8 @@ def test_contract_as_real_transactions(env):
     before = _bal(usd, env["admin"])
     assert go(2280 * 10 ** 6, [[env["curve"], 5, env["weth"]], [env["deep"], 0, usd]], 1, lt={**lot, "asset": env["lst"]}) == "0x1"
     assert _bal(usd, env["admin"]) - before == 1990 * 12 * 10 ** 5 - 2280 * 10 ** 6 - 1_140_000
+    env["t"](env["lst"], "mint(address,uint256)", [env["comet"], E18])                      # 番号が uint256 の型の Curve（Base の cbETH）
+    assert go(2280 * 10 ** 6, [[env["curve"], 7, env["weth"]], [env["deep"], 0, usd]], 1, lt={**lot, "asset": env["lst"]}) == "0x1"
     assert [_bal(env[k], c) for k in ("usd", "weth", "lst")] == [0, 0, 0] and int(_rpc(env["url"], "eth_getBalance", [c, "latest"]), 16) == 0
     # 外からの呼び戻しと、他人が始めたフラッシュローンは断る
     for cb in ("uniswapV3SwapCallback", "algebraSwapCallback", "pancakeV3SwapCallback"):

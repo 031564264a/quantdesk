@@ -4,7 +4,7 @@ pragma solidity 0.8.24;
 /// Compound v3（Comet）が引き取った担保の割引売りを、1 つのトランザクションで買って売る契約（bots/fb_auction_comet_multi、2026-12-23 earner）。
 /// 骨組みは bots/fb_liq_aave4_avax/live/Contract.sol（判定役が確かめた AaveV4Liquidator）。変えたのは次だけ：
 ///   1. 清算の入口の代わりに Comet.buyCollateral（誰でも呼べる。Comet が決めた割引の値段で売る）
-///   2. Curve の 2 つ組のプール（種類 4・5）を足した。native の ETH で受け取ったら同じ取引の中で WETH に包む
+///   2. Curve の 2 つ組のプール（種類 4〜7）を足した。native の ETH で受け取ったら同じ取引の中で WETH に包む
 ///   3. 担保や途中の通貨が売れ残ったら全体を取り消す（Unsold）
 /// まねた相手：0xf000042d2b48921c234f15d167e7874f594f303e（取引 0x8b1d76797711b31942e9b3b56b62f8c1d00f2c89e7ad1f5a0f435ed46781aca7、Optimism、+0.0735 WETH）。
 /// 流れ：Aave v3 から base（USDC・USDT・WETH）を借りる → 割引の担保を買う → ルート（最大 3 段）で base に戻す → 借りた分と手数料を返す →
@@ -32,7 +32,7 @@ interface ILender {
 }
 
 /// ルートの 1 段：pool に tokenIn を渡して tokenOut を受け取る。
-/// kind：0 = 集中流動性（Uniswap v3 型・Algebra 型）、3 = Uniswap v2 型のペア（手数料 0.3%）、4 = Curve（0 番 → 1 番）、5 = Curve（1 番 → 0 番）。
+/// kind：0 = 集中流動性（Uniswap v3 型・Algebra 型）、3 = Uniswap v2 型のペア（手数料 0.3%）、4・5 = Curve の番号が int128 の型（0→1・1→0）、6・7 = 番号が uint256 の型（0→1・1→0）。
 struct Hop {
     address pool;
     uint8 kind;
@@ -52,6 +52,10 @@ interface IUniV2Pair {
 
 interface ICurvePool {
     function exchange(int128 i, int128 j, uint256 dx, uint256 minDy) external returns (uint256);
+}
+
+interface ICurveCryptoPool {
+    function exchange(uint256 i, uint256 j, uint256 dx, uint256 minDy) external returns (uint256);
 }
 
 contract CometBuyer {
@@ -145,10 +149,13 @@ contract CometBuyer {
             _transfer(tokenIn, h.pool, amountIn);
             (uint256 o0, uint256 o1) = zeroForOne ? (uint256(0), out) : (out, uint256(0));
             IUniV2Pair(h.pool).swap(o0, o1, address(this), "");
-        } else if (h.kind == 4 || h.kind == 5) {
+        } else if (h.kind >= 4 && h.kind <= 7) {
             _approve(tokenIn, h.pool, amountIn);
-            (int128 i, int128 j) = h.kind == 4 ? (int128(0), int128(1)) : (int128(1), int128(0));
-            ICurvePool(h.pool).exchange(i, j, amountIn, 0); // 受け取りの下限は、最後の返済と minProfit で確かめる
+            // 受け取りの下限は、最後の返済と minProfit で確かめる
+            if (h.kind == 4) ICurvePool(h.pool).exchange(int128(0), int128(1), amountIn, 0);
+            else if (h.kind == 5) ICurvePool(h.pool).exchange(int128(1), int128(0), amountIn, 0);
+            else if (h.kind == 6) ICurveCryptoPool(h.pool).exchange(uint256(0), uint256(1), amountIn, 0);
+            else ICurveCryptoPool(h.pool).exchange(uint256(1), uint256(0), amountIn, 0);
             _approve(tokenIn, h.pool, 0);
             if (address(this).balance > 0) IWETH(weth).deposit{value: address(this).balance}();
         } else {

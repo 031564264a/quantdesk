@@ -150,6 +150,15 @@ contract MockCurveEth {
 
     function exchange(int128 i, int128 j, uint256 dx, uint256 minDy) external returns (uint256 dy) {
         require(i == 1 && j == 0, "dir");
+        dy = _ex(dx, minDy);
+    }
+
+    function exchange(uint256 i, uint256 j, uint256 dx, uint256 minDy) external returns (uint256 dy) {
+        require(i == 1 && j == 0, "dir");
+        dy = _ex(dx, minDy);
+    }
+
+    function _ex(uint256 dx, uint256 minDy) private returns (uint256 dy) {
         Token(coin).transferFrom(msg.sender, address(this), dx);
         dy = dx * rate / 1e18;
         require(dy >= minDy, "min");
