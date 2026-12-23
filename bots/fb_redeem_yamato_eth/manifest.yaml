@@ -1,0 +1,28 @@
+name: fb_redeem_yamato_eth
+author: builder/opus-5.6
+type: arbitrage              # 償還の裁定（CJPY を Curve で買い、Yamato で 1 枚 = 1 円の ETH に償還する。1 取引、利益不足は取り消し）
+template: none               # 型の表に Yamato の償還は無い
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手は使わない。償還できない・返せない・CJPY が残る・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 償還の裁定, continuity: 大きい値下がりの日だけ, counterpart: protocol, competition: 1 件は 144 秒残り・1 件は 1 ブロック, capital: フラッシュ（手数料なし）}
+earner_evidence: >
+  Yamato 0x02fe72b2e9ff717ebf3049333b184e9cd984f257 の redeem(uint256,bool)。
+  0xa0f1c3ad83e07d97b5e7030e177718be175275ea の 0x1e2d08fa1857c91bf2135acccba7ea7a5e179a7c43e7b620cf91ace6a22beacd は 8.4529 WETH → 11.2721 ETH（手元に +2.5372 ETH）、
+  0x559cedf006cd7753bdc6fcc674611c458c92ce4a の 0x58e19cccdb06369432b2628bc46153a6af7afe35cb090962f6a44a05da9c3dfe は 3.3300 WETH → 4.3729 ETH（手元に +0.1834 ETH）。
+not_duplicate: >
+  fb_redeem_zkusd_linea は Linea の ZKUSD、fb_redeem_lai_bsc は BSC の LAI、fb_redeem_base_6b29 は Base の USDL。Yamato を見る単位は無い。
+simulates: >
+  YamatoRedeemArb.arb(direct, viaCrv, minProfit)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は WETH の増分 − ガス代。
+unverified: >
+  本番で先に着けるか。次にいつ開くか（12-23 の借り手の並びでは、契約の値段が約 3 割下がるまで大きくは開かない）。
+  値下がりの日のガス代は今の live/limits.yaml の上限（ethereum 2 gwei・1 回 5 ドル）を超えるので、上限のままでは送られない。
+expectation:
+  expected: "ふだんは cap_cjpy 0・no_opportunity・probe は No pledges are redeemed。値下がりの日だけ開く"
+  good_signs: ["edge_pct と price_jpy が毎回出る", "cap_missed が 0 のまま", "値下がりの日に won_race が出る"]
+  bad_signs: ["cap_missed が増える（合図が当てにならない）", "開いているのに sim_revert_protocol が続く"]
+  compare: ["12-05 の再現：26559881 で純益 0.587 ETH、26559892 で 3.190 ETH → 次に開いた日の candidate.net_eth"]

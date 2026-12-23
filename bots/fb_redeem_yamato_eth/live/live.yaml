@@ -1,0 +1,8 @@
+# 12-23 作り手（builder-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：YamatoRedeemArb。Morpho から WETH を借り、Curve で CJPY を買い、Yamato.redeem で ETH に替え、余った CJPY は売り戻し、返して、残りの WETH を owner へ。
+# CJPY が 1 wei でも増えて残る・返せない・利益が 0 か minProfit 未満なら取り消し。宛先は契約の定数だけ。
+# 注意：12-05 に開いた時の基本料金は 15.8〜53 gwei・約 300 万ガス（0.05〜0.16 ETH）。今の live/limits.yaml（ethereum 2 gwei・1 回 5 ドル）では、値下がりの日の大きい分は送れない。
+guarantor: atomic_revert
+entry: arb
+contract: YamatoRedeemArb
+chains: [ethereum]
