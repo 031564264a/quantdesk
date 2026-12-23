@@ -65,7 +65,17 @@ CL_TICKS = (1, 10, 50, 100, 200, 2000)
 AERO_V2_FACTORY = "0x420DD381b31aEf6683db6B902084cB0FFECe40Da"     # getPool(a,b,bool stable)
 AERO_NEW_FACTORIES = ("0x8E6a9FCd1d638CC760Ffba397605Fe3355dE76D2", "0x78589E876edcEbdce72ee3436ab3c9AD3a7cEF2D")  # getPool(a,b)
 UNI_V2_FACTORY = "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6"     # getPair(a,b)
-MAX_ROUTES = 12             # 1 回の試算で試すルートの数（直のプール全部＋経由の上位）
+MAX_ROUTES = 12             # 1 件ずつ試すとき（まとめ読みが使えないとき）のルートの数
+# 12-23（稼ぎ手）：ルートは市場ごとに約 30 本あり、12 本の打ち切りで、深い WETH・cbBTC 経由の道が落ちていた。
+# 契約に「届くはずのない最低利益」を渡すと、取り消しの中身 NotEnoughProfit(実際の利益, …) に利益が入って返る。Multicall3 で 1 回の eth_call に
+# 何通りも入れ、全部のルートを試す（owner の欄だけ、読み取りの中で Multicall3 に置き換える。チェーンの上は何も変わらない）。
+# 12-05 の再現（実際の清算の 1 秒前に割れていた 33 人、ガスの前）：黒字 13 → 28 人、合計 187 → 860 ドル（うち 1 人が 519 ドル）。notes/fb/2026-12-23-1020-morpho-base-all-routes.md
+MAX_ROUTES_BATCH = 40
+BATCH = 10                  # 1 回の eth_call に入れる数（深いプールを端まで売る試算はガスが重く、44 件で上限を超えた）
+PROBE = (10, 100)           # 1 段目：借金の 1/10 と 1/100 で全部のルート
+TOP_ROUTES = 5              # 2 段目：良い順にこの本数だけ、全部の額で試す
+GOOD_SEC = 10               # 同じ市場の良いルートを使い回す秒数（値下がりの日は同じ市場で何百人も同時に割れる）
+BATCH_OFF_SEC = 600         # まとめ読みが断られたら、この間は 1 件ずつの形に戻す
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 OWNER = os.environ.get("KMS_ADDRESS", "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3")
 DRY_ADDR = "0x00000000000000000000000000000000000f1a55"
@@ -117,6 +127,9 @@ RETRY_SEC = 20              # 同じ借り手を試し直す間隔
 # 「清算できる・見込み 3,489 万ドル」に見え、見込みの大きい順に毎ブロック 4 秒の枠を使い切っていた（sim_deferred 54.6 万回、
 # 試算の失敗 21 万回、試算プラス 0）。API が付けた担保の USD と、オラクルで計算した担保の USD が FAKE_ORACLE_X 倍以上違えば試さない。
 FAKE_ORACLE_X = 3.0
+FRESH_SEC = 1800            # 12-23（稼ぎ手）：割れてからこの間は、失敗しても待ちを FRESH_MAX_SEC までにする。値下がりの最中は、いま赤字でも
+FRESH_MIN_USD = 0.5         # 清算報酬の見込みがこれ以上の人だけ
+FRESH_RETRY_SEC, FRESH_MAX_SEC = 2, 15          # 数秒後に黒字になる（市場の値段がオラクルに追いつく）。前は 20 秒から倍々で最大 1 時間
 RETRY_MAX_SEC = 3600        # 12-15 21:20 Opus：試算が続けて失敗する借り手は間隔を倍々に。12-16 02:20：640→3600 秒（P56）
 BLOCK_BUDGET_SEC = 4.0      # 12-16 02:20 Opus（P56）：1 ブロックで試算に使う時間の上限。超えたら残りは次のブロックへ（sim_deferred）。
                             # 試算 1 件＝ルート最大 12×量 5＝60 回の eth_call で約 10 秒かかり、1 回の on_block が数十分続いて
@@ -386,6 +399,18 @@ def dry_override():
     return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {slot(0): word(OWNER), slot(1): word(MORPHO)}}}
 
 
+NO_PROFIT = 2 ** 255        # 届かない最低利益。利益の額を取り消しの中身で受け取る
+S_NEP = sel("NotEnoughProfit(uint256,uint256)")
+
+
+def probe_override(target, dry):
+    """まとめ読みの中だけ、契約の owner（slot 0）を Multicall3 に見せる。"""
+    slot0 = "0x" + "0" * 64
+    o = dry_override()[DRY_ADDR] if dry else {"stateDiff": {}}
+    o["stateDiff"] = {**o["stateDiff"], slot0: "0x" + MULTICALL3[2:].lower().rjust(64, "0")}
+    return {target: o}
+
+
 def liq_data(mp, borrower, seized, shares, route, min_profit):
     """route は [(pool, kind, tokenOut), ...]（担保 → 借入の資産）。"""
     return S_LIQ + encode(["(address,address,address,address,uint256)", "address", "uint256", "uint256",
@@ -439,7 +464,7 @@ def find_routes(coll, loan):
         for p1, k1 in first[:4]:
             for p2, k2 in second[:3]:
                 routes.append([(p1, k1, mid), (p2, k2, loan)])
-    return routes[:MAX_ROUTES]
+    return routes[:MAX_ROUTES_BATCH]
 
 
 LOCK = threading.Lock()
@@ -552,6 +577,9 @@ class Bot:
         self.fails = {}       # 借り手ごとの続けての試算失敗の回数（間隔を倍々に）
         self.routes = {}      # market -> [route, ...]（担保 → 借入。見つけたら覚えておく。1 時間で作り直す）
         self.routes_t = {}
+        self.good = {}        # market -> (時刻, 良かったルート)
+        self.open_since = None  # 借り手 -> 清算できるようになったのを最初に見た時刻（None は起動して最初の回）
+        self.batch_off, self.batch_bad = 0.0, 0     # まとめ読みを使わない期限、続けて断られた回数
         self.best_route = {}  # market -> 前回プラスだったルート（先に試す）
         self.outdated = False # send で、デプロイ済みの契約が v2 でない（オーナーの再デプロイ待ち）
         self.eth_usd = None
@@ -745,8 +773,13 @@ class Bot:
         cands.sort(key=lambda c: (self.fails.get(c[1], 0), -c[0]))
         self.s["liquidatable_now"] = len(cands)
         self.s["best_potential_usd"] = round(cands[0][0], 4) if cands else 0
+        # 最初の 1 回に既に割れている人は、何日も残っている不良の借り手とみる（起動のたびに速く試し直して中継を混ませない）
+        since = now if self.open_since is not None else now - FRESH_SEC
+        self.open_since = {c[1]: (self.open_since or {}).get(c[1], since if c[0] >= FRESH_MIN_USD else now - FRESH_SEC) for c in cands}
         for pot, k, w, bs, coll in cands:
-            wait = min(RETRY_SEC * 2 ** self.fails.get(k, 0), RETRY_MAX_SEC)
+            n = min(self.fails.get(k, 0), 12)
+            fresh = now - self.open_since[k] < FRESH_SEC
+            wait = min(FRESH_RETRY_SEC * 2 ** n, FRESH_MAX_SEC) if fresh else min(RETRY_SEC * 2 ** n, RETRY_MAX_SEC)
             if now - self.tried.get(k, 0) > wait:
                 if time.time() - now > BLOCK_BUDGET_SEC:
                     self.s["sim_deferred"] = self.s.get("sim_deferred", 0) + 1
@@ -782,13 +815,107 @@ class Bot:
             rs.insert(0, b)
         return rs
 
+    def simulate_batch(self, w, bs, coll, deadline=None):
+        """全部のルート × 額を、まとめ読み 2 往復で試す → 良いもの（無ければ None）。読み取りが断られたら例外のまま返す。"""
+        m = w["market"]
+        p = self.params[m]
+        mp = (p[0], p[1], p[2], p[3], p[4])
+        dry = MODE != "send" or self.outdated
+        target = DRY_ADDR if dry else CONTRACT
+        override = probe_override(target, dry)
+        lock = threading.Lock()
+        got = {}
+
+        def ask(part):
+            calls = [(target, liq_data(mp, w["user"], seized, shares, route, NO_PROFIT)) for route, seized, shares in part]
+            try:
+                ret = call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls]), override=override)
+            except RuntimeError as e:
+                if "gas" not in str(e).lower():
+                    raise
+                if len(part) == 1:
+                    return                      # 1 つでも重すぎる試算は、取れないものとして飛ばす
+                k = len(part) // 2
+                ask(part[:k])
+                ask(part[k:])
+                return
+            with lock:
+                for (route, seized, shares), (_, d) in zip(part, decode(["(bool,bytes)[]"], ret)[0]):
+                    if d[:4] == S_NEP:
+                        profit = int.from_bytes(d[4:36], "big")
+                        if profit > 0:
+                            got[(tuple(route), seized, shares)] = profit
+                    else:
+                        self.s["sim_revert"] += 1
+                        rk = self.s.setdefault("revert_by_kind", {})
+                        kind = "batch:0x" + d[:4].hex() if d else "batch:nodata"
+                        rk[kind] = rk.get(kind, 0) + 1
+
+        def ask_all(trials):
+            trials = [t for t in trials if t[1] or t[2]]
+            list(SIM_POOL.map(ask, [trials[i:i + BATCH] for i in range(0, len(trials), BATCH)]))
+
+        t0 = time.time()
+        routes = [list(map(tuple, r)) for r in self.market_routes(m, p)]
+        if not routes:
+            rk = self.s.setdefault("revert_by_kind", {})
+            rk["no_route"] = rk.get("no_route", 0) + 1
+            return None
+        at, good = self.good.get(m, (0, []))
+        reused = bool(good) and t0 - at < GOOD_SEC
+        if not reused:
+            # 借金より担保が少ない人は、借金の 1/10 でも担保を超えることがあるので、担保の 1/10 も試す
+            ask_all([x for r in routes for x in [(r, 0, bs // n) for n in PROBE] + [(r, coll // 10, 0)]])
+            top = {}
+            for (r, _, _), v in got.items():
+                top[r] = max(top.get(r, 0), v)
+            good = [list(r) for r in sorted(top, key=lambda r: -top[r])[:TOP_ROUTES]]
+            self.good[m] = (t0, good)
+        if good and (deadline is None or time.time() < deadline + 4):
+            ask_all([x for r in good for x in [(r, 0, bs // n) for n in (1, 2, 4, 20, 50)] + [(r, 0, bs // 100)] * reused
+                     + [(r, 0, bs // 10)] * reused + [(r, coll, 0), (r, coll * 9 // 10, 0), (r, coll // 2, 0), (r, coll // 10, 0)]])
+        self.s["batch_sims"] = self.s.get("batch_sims", 0) + 1
+        self.s["batch_ms_last"] = round((time.time() - t0) * 1000)
+        if not got:
+            self.good.pop(m, None)
+            return None
+        (route, seized, shares), profit = max(got.items(), key=lambda x: x[1])
+        route = list(route)
+        self.best_route[m] = route
+        kinds = self.s.setdefault("sim_ok_by_kind", {})
+        k = "+".join(str(h[1]) for h in route) or "same"
+        kinds[k] = kinds.get(k, 0) + 1
+        i = routes.index(route) if route in routes else -1
+        if i >= MAX_ROUTES:
+            self.s["best_beyond_12"] = self.s.get("best_beyond_12", 0) + 1       # 前の打ち切りなら捨てていた道
+        return {"mp": mp, "seized": seized, "shares": shares, "route": route, "profit": profit,
+                "profit_usd": round(profit / 10 ** w["ldec"] * w["lpx"], 6)}
+
     def simulate(self, w, bs, coll, deadline=None):
+        if time.time() >= self.batch_off:
+            if deadline is not None and time.time() > deadline:
+                self.s["sim_cut"] = self.s.get("sim_cut", 0) + 1
+                return None
+            try:
+                best = self.simulate_batch(w, bs, coll, deadline)
+                self.batch_bad = 0
+                return best
+            except Exception as e:  # noqa: BLE001
+                self.batch_bad += 1
+                if self.batch_bad >= 3:         # 1 回の接続切れでは戻さない
+                    self.batch_off, self.batch_bad = time.time() + BATCH_OFF_SEC, 0
+                self.s["batch_errors"] = self.s.get("batch_errors", 0) + 1
+                self.s["batch_last_error"] = str(e)[:200]
+        return self.simulate_one(w, bs, coll, deadline)
+
+    def simulate_one(self, w, bs, coll, deadline=None):
+        """前からの形：1 件ずつ eth_call する。まとめ読みが使えないときだけ。"""
         p = self.params[w["market"]]
         mp = (p[0], p[1], p[2], p[3], p[4])
         dry = MODE != "send" or self.outdated
         override = dry_override() if dry else None
         target = DRY_ADDR if dry else CONTRACT
-        routes = self.market_routes(w["market"], p)
+        routes = self.market_routes(w["market"], p)[:MAX_ROUTES]
         if not routes:
             rk = self.s.setdefault("revert_by_kind", {})
             rk["no_route"] = rk.get("no_route", 0) + 1

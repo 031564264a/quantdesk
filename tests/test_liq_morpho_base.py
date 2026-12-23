@@ -109,11 +109,87 @@ def test_dryrun_simulate_picks_profit(env, monkeypatch):
     # 工場は anvil に無いので、ルートは見つけた体で渡す（Aerodrome 等の探し方は test_find_routes で確かめる）
     b.routes[mid], b.routes_t[mid] = [[(env["pool"], 0, env["loan"])]], time.time()
     w = {"market": mid, "user": "0x000000000000000000000000000000000000beef", "ldec": 18, "lpx": 1.0}
-    best = b.simulate(w, 100 * 10 ** 18, 200 * 10 ** 18)
+    best = b.simulate_one(w, 100 * 10 ** 18, 200 * 10 ** 18)
     # 返済 shares 100 → 利益 5、担保 200 を全部取る → 返済 190.48・利益 9.52。大きい方を選ぶ
     assert best is not None and best["seized"] == 200 * 10 ** 18 and best["shares"] == 0
     assert best["profit"] == 200 * 10 ** 18 - 200 * 10 ** 18 * 10000 // 10500
     assert abs(best["profit_usd"] - 9.5238) < 1e-3
+
+
+@need_evm
+def test_batch_finds_the_deep_route_beyond_twelve(env, monkeypatch):
+    """12-23：良い道が 13 本目より後にあっても見つける。利益は 1 件ずつの形と 1 wei まで同じで、チェーンの上は何も変わらない。"""
+    admin = _rpc(env["url"], "eth_accounts", [])[0]
+    monkeypatch.setattr(bot, "RELAY", env["url"])
+    monkeypatch.setattr(bot, "MORPHO", env["morpho"])
+    monkeypatch.setattr(bot, "MULTICALL3", _deploy(env["url"], admin, "MockMulticall"))
+    b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger_b.json"), None)
+    b.s = {**b.s, "sim_revert": 0, "revert_by_kind": {}, "best_beyond_12": 0}
+    mid = "0x" + "11" * 32
+    b.params[mid] = (env["loan"], env["coll"], "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
+    good, dead = [(env["pool"], 0, env["loan"])], [("0x" + "66" * 20, 0, env["loan"])]
+    b.routes[mid], b.routes_t[mid] = [dead] * 14 + [good], time.time()
+    w = {"market": mid, "user": "0x000000000000000000000000000000000000beef", "ldec": 18, "lpx": 1.0}
+    assert b.simulate_one(w, 100 * 10 ** 18, 200 * 10 ** 18) is None            # 前の形：12 本で打ち切って見つからない
+    head = _rpc(env["url"], "eth_blockNumber", [])
+    best = b.simulate(w, 100 * 10 ** 18, 200 * 10 ** 18)
+    assert best["route"] == good and best["seized"] == 200 * 10 ** 18 and best["shares"] == 0
+    assert best["profit"] == 200 * 10 ** 18 - 200 * 10 ** 18 * 10000 // 10500
+    assert b.s["best_beyond_12"] == 1 and b.s["batch_sims"] == 1 and "batch_errors" not in b.s
+    assert _rpc(env["url"], "eth_blockNumber", []) == head
+    # 2 人目は良い道を使い回し、全部の道を探し直さない
+    n = []
+    real = bot.call
+    monkeypatch.setattr(bot, "call", lambda *a, **k: n.append(1) or real(*a, **k))
+    assert b.simulate(w, 100 * 10 ** 18, 200 * 10 ** 18)["profit"] == best["profit"] and len(n) == 2
+
+
+def test_batch_error_falls_back_and_gas_error_splits(monkeypatch):
+    b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger_f.json"), None)
+    b.s = {**b.s, "sim_revert": 0, "revert_by_kind": {}, "batch_errors": 0}
+    mid = "0x" + "11" * 32
+    b.params[mid] = ("0x" + "44" * 20, "0x" + "55" * 20, "0x" + "22" * 20, "0x" + "33" * 20, 86 * 10 ** 16)
+    b.routes[mid], b.routes_t[mid] = [[("0x" + "66" * 20, 0, "0x" + "44" * 20)]], time.time()
+    w = {"market": mid, "user": "0x000000000000000000000000000000000000beef", "ldec": 18, "lpx": 1.0}
+    used = []
+    monkeypatch.setattr(b, "simulate_one", lambda *a: used.append(1))
+    monkeypatch.setattr(bot, "call", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("state override not supported")))
+    for _ in range(3):
+        b.simulate(w, 10 ** 18, 10 ** 18)
+    assert len(used) == 3 and b.s["batch_errors"] == 3 and b.batch_off > time.time() + 500
+    b.batch_off, sizes = 0.0, []
+
+    def heavy(to, data, override=None):
+        calls = decode(["bool", "(address,bytes)[]"], data[4:])[1]
+        sizes.append(len(calls))
+        if len(calls) > 2:
+            raise RuntimeError("out of gas: gas required exceeds: 45000000")
+        return encode(["(bool,bytes)[]"], [[(False, bot.S_NEP + encode(["uint256", "uint256"], [7, bot.NO_PROFIT]))] * len(calls)])
+    monkeypatch.setattr(bot, "call", heavy)
+    assert b.simulate(w, 10 ** 18, 10 ** 18)["profit"] == 7 and max(sizes) > 2 and len(used) == 3
+    # 本番（send）では、デプロイ済みの契約の owner だけを読み取りの中で置き換え、コードは差し込まない
+    o = bot.probe_override("0x" + "aa" * 20, False)["0x" + "aa" * 20]
+    assert list(o) == ["stateDiff"] and len(o["stateDiff"]) == 1
+
+
+def test_fresh_borrowers_are_retried_quickly(monkeypatch):
+    """割れたばかりの人は失敗しても最大 15 秒で試し直す。起動の時点で割れていた人は前のまま（20 秒から倍々）。"""
+    b = bot.Bot({}, bot.Ledger("/tmp/_morpho_ledger_r.json"), None)
+    mid, orc = "0x" + "11" * 32, "0x" + "22" * 20
+    b.params[mid], b.mkt[mid] = ("0x" + "44" * 20, "0x" + "55" * 20, orc, "0x" + "33" * 20, 86 * 10 ** 16), (10 ** 24, 10 ** 24)
+    mk = lambda u: {"market": mid, "user": u, "ldec": 18, "lpx": 1.0}  # noqa: E731
+    b.watch["old:" + mid], b.snap["old:" + mid] = mk("old"), (1000 * 10 ** 18, 1100 * 10 ** 18)
+    clock, tried = [1000.0], []
+    monkeypatch.setattr(bot.time, "time", lambda: clock[0])
+    monkeypatch.setattr(b, "borrow_total", lambda m, head: b.mkt[m])
+    monkeypatch.setattr(bot, "to_assets", lambda s, *a: s)
+    monkeypatch.setattr(b, "handle", lambda w, *a: tried.append((w["user"], clock[0])) or False)
+    b.on_block(1, {orc: 10 ** 36})
+    b.watch["new:" + mid], b.snap["new:" + mid] = mk("new"), (1000 * 10 ** 18, 1100 * 10 ** 18)
+    for i in range(120):
+        clock[0] += 1
+        b.on_block(2 + i, {orc: 10 ** 36})
+    assert sum(u == "new" for u, _ in tried) >= 9 and sum(u == "old" for u, _ in tried) <= 3
 
 
 @need_evm
@@ -246,7 +322,7 @@ def test_simulate_stops_at_deadline(monkeypatch):
     w = {"market": mid, "user": "0x000000000000000000000000000000000000beef", "ldec": 18, "lpx": 1.0}
     assert b.simulate(w, 10 ** 18, 10 ** 18, deadline=time.time() - 1) is None
     assert n == [] and b.s["sim_cut"] == 1
-    assert b.simulate(w, 10 ** 18, 10 ** 18) is None and len(n) == 6   # 12-16 23:50：1 段目だけ（3 ルート×（借金の 1/10・担保の 1/10））。通らなければ 2 段目は無い
+    assert b.simulate_one(w, 10 ** 18, 10 ** 18) is None and len(n) == 6   # 12-16 23:50：1 段目だけ（3 ルート×（借金の 1/10・担保の 1/10））。通らなければ 2 段目は無い
 
 
 def test_copy_route_from_others_liquidation(monkeypatch):

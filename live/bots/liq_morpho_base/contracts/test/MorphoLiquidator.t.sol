@@ -60,6 +60,18 @@ interface ICallback {
 
 /// Morpho Blue のまね：1 share = 1 asset、価格 1:1、清算のボーナス bonusBps。
 /// 実物と同じく、担保を先に送り → コールバック → 返済額を transferFrom で引き取る。
+/// tests/test_liq_morpho_base.py 用。まとめ読み（本物の Multicall3 の tryAggregate と同じ形）
+contract MockMulticall {
+    struct Call { address target; bytes callData; }
+
+    struct Result { bool success; bytes returnData; }
+
+    function tryAggregate(bool, Call[] calldata c) external payable returns (Result[] memory r) {
+        r = new Result[](c.length);
+        for (uint256 i; i < c.length; i++) (r[i].success, r[i].returnData) = c[i].target.call(c[i].callData);
+    }
+}
+
 contract MockMorpho {
     uint256 public bonusBps;
     uint256 public collLeft;
