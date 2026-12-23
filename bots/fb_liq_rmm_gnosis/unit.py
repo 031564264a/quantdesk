@@ -12,7 +12,7 @@
   預かり証の買値 ÷ 1.0998（清算のおまけ）を上回れば残る。不動産トークンは係から DEX のプールへ直接送られ、こちらは 1 度も持たない。
 速さ：競わない。12-20 に取られるまでの約 25 日を 8 点で読むと、どの点でも上限 146〜255 ドルの機会が開いていた。だから 1 分ごとに見れば足りる。
 やること：プールの残りと売り注文を読む → 借り手に関係ない上限を計算 → プラスなら、割れた借り手の持ち物から売るトークンを選ぶ → 本番と同じ calldata を eth_call
-  （契約が無い間は state override）→ ガスを引いてプラスなら依頼を出す。1 回に 1 件だけ（次の回は減った後のプールで計算し直す）。
+  （契約が無い間は state override）→ ガスを引いてプラスなら依頼を出す。1 回に 1 件だけ（次の回は減った後のプールで計算し直し、続きがあればすぐ出す）。
 割り込みはしない。未確定の取引は見ない。自己完結。
 """
 import json
@@ -456,13 +456,15 @@ def _step(state, res):
                 continue
             res["sim_positive_now"] = 1
             last = eps[-1] if eps else None
-            if last is None or head - last["block"] >= RESEND_BLOCKS or row["net_usd"] > 1.1 * last["net_usd"]:
+            # 上限が 2 割以上減った＝1 件目が通ったか、だれかに取られた。同じ機会の出し直しではないので、待たずに残りを出す
+            moved = last is not None and top < 0.8 * last["bound"]
+            if last is None or moved or head - last["block"] >= RESEND_BLOCKS or row["net_usd"] > 1.1 * last["net_usd"]:
                 res["intents"] = [{"chain": CHAIN, "why": f"RMM の清算 {user[:10]} 純益 {row['net_usd']:.2f} ドル",
                                    "data": "0x" + take_data(job, min_profit_for(row)).hex()}]
                 # 開きっぱなしの同じ機会を何度も足さない：前より小さい・同じ額なら数えない
-                if last is None or head - last["block"] > 5000 or row["net_usd"] > 1.1 * last["net_usd"]:
+                if last is None or moved or head - last["block"] > 5000 or row["net_usd"] > 1.1 * last["net_usd"]:
                     res.update({"sim_positive_step": 1, "positive": 1, "est_net_usd": row["net_usd"]})
-                eps.append({"block": head, "user": user, "net_usd": row["net_usd"]})
+                eps.append({"block": head, "user": user, "net_usd": row["net_usd"], "bound": top})
             break
     study(state, res, head)
     res.update({"race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:], "last_episodes": eps[-3:], "sec": round(time.time() - t0, 2)})

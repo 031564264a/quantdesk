@@ -323,6 +323,22 @@ def test_same_opportunity_is_not_sent_again_until_it_changes(market):
 
 
 @need_evm
+def test_rest_is_sent_right_after_the_first_one_lands(market, monkeypatch):
+    """1 取引に入りきらない機会は、1 件目が通ったら待たずに続きを出す。"""
+    m, e = market, market["e"]
+    monkeypatch.setattr(u, "MAX_LEGS", 3)
+    offer(m, 11, "x", 120_000, 5000)
+    st, gains = {}, []
+    for _ in range(2):
+        r = u.step(st)
+        assert len(r["intents"]) == 1 and r["positive"] == 1 and r["candidate"]["legs"] == 3
+        gains.append(r["candidate"]["net_usd"])
+        assert "intents" not in u.step(st)                                       # まだ通っていない間は出し直さない
+        assert e.send(m["bot"], bytes.fromhex(r["intents"][0]["data"][2:]))["status"] == "0x1" and clean(m, m["bot"])
+    assert 0 < gains[1] < 1.1 * gains[0]
+
+
+@need_evm
 def test_new_offer_numbers_are_found(market):
     m = market
     offer(m, 15, "u", 120_000, 5000)
