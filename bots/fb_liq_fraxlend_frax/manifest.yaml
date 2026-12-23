@@ -1,0 +1,22 @@
+name: fb_liq_fraxlend_frax
+author: builder-pc/opus-5.6
+type: liquidation            # Fraxlend の清算。Balancer Vault で frxUSD を借りる → 清算 → Curve で売る → 返す → 残りを USDC に替える、を 1 取引
+template: none
+chain: frax
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: true       # paper だけ。live/ も依頼（intents）も無い（証拠が塵の 1 件だけのため）
+balance_usd: 0
+guarantor: atomic_revert     # 契約は contracts/src/FraxlendLiquidator.sol（未デプロイ）。利益不足・換金不足・売れ残りは全部取り消し
+earner_evidence: >
+  送り主 0xbac73f802bf3dcf7f88e7187a849a0e21f667538 → 契約 0x26774a716eb5f0948dbd2f605aa52c3954f0d376 が、
+  組 0x8eda613ec96992d3c42bcd9ac2ae58a92929ceb2（WFRAX / frxUSD）を清算した
+  0xda49377881e9905334ffc988f556574019d53d6ccfab0db8e04d071b19ee59e7（ブロック 45373180）。塵の 1 件（残り 0.00000157 frxUSD）。大きい清算の証拠はまだ無い。
+not_duplicate: Fraxtal の Fraxlend を見る単位は無い（fb_liq_dlend_frax は dTRINITY の Pool、fb_liq_fraxlend_hyperevm は HyperEVM の 1 組）。
+unverified: 塵でない清算が過去にあったか、サーバーの中継（paper/frax）での動き、L1 の手数料、相手より先に出せるか。
+expectation:
+  expected: "ふだんは機会 0。担保が値下がりして book の near の 3 番目（あと何 % で割れるか）が 0 になった時だけ出る。"
+  good_signs: ["book の WFRAX・sfrxETH・ezETH の cover が 0.995 以上になる", "replay_cum に positive が出る", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回", "cover が 2 日たっても 0.9 未満", "vault_frxusd が 50 を下回る（借り先が空）"]
+  compare: ["cover と known（借り手の集まり方）", "near の 3 番目", "race_cum の won_race ÷（won_race＋lost_race）"]
