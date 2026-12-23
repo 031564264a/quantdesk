@@ -1,7 +1,7 @@
-# avalanche 0x995be1ca945174d5ba75410c1e658a41eb13a2fa（scout: ds_scout_earners_avalanche、2026-12-23 12:04 JST 更新）
+# avalanche 0x995be1ca945174d5ba75410c1e658a41eb13a2fa（scout: ds_scout_earners_avalanche、2026-12-23 16:49 JST 更新）
 
-- 手口：selector 0xd0295134（呼び出し先 0xde5c314a604b3445349222156c6ec9d83880270f）
-- 直近24時間：120 回、推定利益 -1.282374 ドル、平均ガス代 0.010686 ドル
+- 手口：selector 0xd0295134（呼び出し先 0x6203c968ae2c15a562c53e0258fcb62e8139bd3e）
+- 直近24時間：120 回、推定利益 -1.6265 ドル、平均ガス代 0.013554 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0xedb67a82fe16f30f384faf241d4602d8ec6812d5cc4cac74501bd8b826c79f58, 0xbb9746ec0f6dbe1c0c43f87079c5b783d098c2fcdd639bd14056f945abc82500
+- 証拠の取引：0x593ed7b876e1756930a67909e7476afe743c59b205d7d5fd489d2dacf781911e, 0x9f3d98add2bf9016576ca4299f172ac92e4236164a3c709f4d7c6299aa47d647
 - 出典：scout 単位 ds_scout_earners_avalanche の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
