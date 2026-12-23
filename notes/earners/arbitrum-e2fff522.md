@@ -1,0 +1,4 @@
+# arbitrum 0xd6ec97b4524e4083cc39f8b058b84c64d876b221
+輪の裁定（契約 0xe2fff52205d60ef8bcda3a22eae9bdb0d0c46e52、関数 0xd137b392）。Morpho・Balancer V2 の無料の借り入れで WETH⇄ARB などを回す。細かい数字は ledger/arbitrum-0xe2fff522。
+証拠の取引：0xf73c2d5bbae54995525c573dfb482dc6b74ba6558e245766329b21fc93577336 0x329533e331b70fcd217097ed93af215a89f2f3f7caa4009204dbc4cfbdc4b68e 0x5492e6d75be7009aa9272e4376af3199a586b60b8bbbd39d11349baabb899da5
+判定：まねない（速さ勝負、窓 0.25〜1 秒）。
