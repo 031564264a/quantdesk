@@ -1,0 +1,36 @@
+name: fb_liq_midnight_bid_eth
+author: builder/opus-5.6
+type: liquidation            # 期限切れの清算（Morpho Midnight。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・売り残しはどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  0x844124693a429cb9ed04472a23d6aebfd1395dfe（取引 0x218fcc25820b341939e6bd23d0cd47ae0b04674d18c0a424cb0b2997d7b65ee9・
+  0x4d229d94ba163be94a7c7af3683dc2cc12108fea244f10a99ab38910a3ef6753・0x403ebec1664a3183f795c86fcfe5f446d9f50deb266b814e46bb8e5c99a06c90）と
+  0xf1d1aba8bd488c0f0b1ea4d2085b243091f9d410（取引 0xd314f7f395c36496585415ad5e93ccae15b30dee940a1bfecd744f6d99aa9ddc、100.34 USDC を返済、残り 0.606 USDC）。
+  11 月の 4 件はどれも小さく、合計の残りは 1 ドル未満。notes/earners/2026-12-23-base-morpho-midnight-maturity.md。
+not_duplicate: >
+  fb_liq_midnight_eth と同じ市場・同じ探し方で、契約だけが違う（利益の 70% をブロックの作り手に直接払う）。両方を本番に出すと同じ借り手に 2 本送る。
+  fb_liq_midnight_base は Base の決め打ちの市場だけ。Ethereum の Midnight を見る単位は無い（2026-12-23）。
+simulates: >
+  MidnightBidLiquidator.liquidate(id, index, users, borrow, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮のアドレスに置いて
+  eth_call する。返す額は 2,000 USDC から順に大きくして、いちばん残る額を選ぶ。
+unverified: >
+  70% で Midnight の期限の直後に勝てるか（割合の根拠は、同じ Ethereum の別の手口 9 例）。
+  12-25 の期限で返されずに残る額。中継の paper レーンで、時刻を進めた試し（eth_call の 4 番目の引数）と古いログの読み取りが通るか。
+expectation:
+  expected: "12-25 15:00 UTC までは no_opportunity。users が増え、rehearsal.rows に 120・600・1,800 秒後の見込みが並ぶ。"
+  good_signs:
+    - "left の known_usd が all_usd に近づく（借り手を集め切れている）"
+    - "期限の後に first_positive が埋まり、won_race が lost_race より多い"
+  bad_signs:
+    - "期限の前の日になっても known_usd が all_usd の半分に届かない・holes が増え続ける"
+    - "rehearsal.error が出続ける（中継が時刻の上書きを断っている。期限の後の試算には影響しない）"
+  compare:
+    - "won_race・lost_race・unknown"
+    - "positive_verified（sim_positive_step の合計）"

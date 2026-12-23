@@ -1,0 +1,11 @@
+# 2026-12-23 builder（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# 期限切れの借り手を清算する。Morpho Blue の flashLoan（手数料なし）→ Midnight の liquidate（0x9e580092）を人数分（最後の人は一部だけでもよい）→ 担保を売る → 返す。
+# 利益（minProfit を通った後）の 70% は WETH に替えて block.coinbase に払い、残りは USDC と WETH でその取引の中で owner へ渡る。取り消しなら何も払わない。
+# 次に使う日：2026-12-25 15:00 UTC（返されずに残った人がいれば、期限の 1〜5 分後から黒字の見込み）。
+# 売り残し・換金不足・minProfit（ガス代の 1.5 倍以上）未満は、全体を取り消す。
+guarantor: atomic_revert
+entry: liquidate
+contract: MidnightBidLiquidator
+chains: [ethereum]
+# constructor(owner, morpho, midnight, weth, bidPool) の 2 番目以降
+args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0x471686c42792f93528b000bef54bc10e3aa2045f, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640]
