@@ -802,3 +802,13 @@ def test_accounts_first(monkeypatch):
             assert order[0] == "accounts"
             n.append(order.count("logs"))
         assert n == ([1, 0, 1, 1] if name == "calm" else [1, 0, 0, 1]), (name, n)
+
+
+def test_borrower_with_no_collateral_left_is_dust(monkeypatch):       # P175：担保が 0.01 ドル未満なら、借金が大きくても試算しない
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    one = ch.one
+    ch.one = lambda to, data: encode(["uint256"], [10 ** 9]) if to.lower() == ch.tok[ch.coll][0] and data[:4] == u.S_BALANCE else one(to, data)
+    r = u.step(st)
+    assert r["opportunities"] == 0 and not ch.sim_calls and "intents" not in r and r["fail_kind"] == {"dust_skipped": 1}

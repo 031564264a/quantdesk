@@ -76,6 +76,8 @@ CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallb
              # 12-23 05:00 paper-judge：Reserve の Folio の競売（bidCallback）と Uniswap v4 の PoolManager（unlockCallback）が必ず呼び返す名前（変えられない。
              # 呼び出し元の確かめは静的検査が今までどおり求める）
              "bidCallback", "unlockCallback",
+             # 12-23 17:00 paper-judge：Morpho の PreLiquidation が必ず呼び返す名前（変えられない。呼び出し元の確かめは静的検査が今までどおり求める）
+             "onPreLiquidate",
              # 12-23 10:00 paper-judge：Dolomite の DolomiteMargin が売り手の役に必ず呼び返す名前（変えられない。同上）
              "exchange"}
 BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]

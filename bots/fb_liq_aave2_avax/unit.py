@@ -119,6 +119,7 @@ SIZES = ((1, 1), (1, 2), (1, 10))   # 返済額：借入の全部（上限を超
 MIN_DEBT_USD = 0.5        # これ未満の借入は塵として試算しない（相手の例は返済 2〜9.4 ドルで +0.02〜0.40 ドル）
 STEP_BUDGET_SEC = 22
 SKIP_DUST_SEC = 6 * 3600
+MIN_COLL_USD = 0.01       # 12-23 17:00 paper-judge（P175）：担保がこれ未満の借り手は、清算しても受け取る物が無い（貸し倒れ）。試算しない
 SKIP_FAIL_SEC = 1800
 GAS_FALLBACK = 1_200_000
 
@@ -786,7 +787,7 @@ def _step(state, res):
             fail(res, "price_unreliable")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
-        if pair["debt_usd"] < MIN_DEBT_USD:
+        if pair["debt_usd"] < MIN_DEBT_USD or pair["coll_usd"] < MIN_COLL_USD:
             fail(res, "dust_skipped")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
