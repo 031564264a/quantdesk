@@ -15,6 +15,7 @@
 import copy
 import functools
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -47,6 +48,7 @@ HDR = {"X-QD-Caller": "ai_live", "X-QD-Fresh": "1"}
 # 12-20（要因 1「利益の 8 割は同じブロックで取られる」）：単位の依頼を拾う間隔 5 秒 → 1 秒（12-17 に 20 → 5 秒）。
 # 依頼が無い回はファイルを読むだけで RPC を使わない。単位そのものは runner の最短 30 秒ごとなので、同じブロックには届かない
 EXEC_POLL_SEC = float(os.environ.get("QD_AI_EXEC_POLL_SEC", "1"))
+EXEC_WATCH_SEC = 0.05                         # 依頼のフォルダを見る間隔（inotify が使えるときは、その知らせでもっと早く起きる）
 REG = ROOT / "live" / "ai_deployed.json"     # {単位: {チェーン: 契約}}（このプログラムだけが書く）
 LEDGER = ROOT / "live" / "ai_ledger.json"
 OUT = ROOT / "wiki" / "status" / "ai_live.json"
@@ -193,7 +195,7 @@ def _save_ledger(led, before):
         old = before.get(k)
         if v == old:
             continue
-        if k == "_sent_hashes":
+        if k in ("_sent_hashes", "_settled"):      # _settled（12-24）：帳簿に入れ終えた結果待ちの番号。数と同じ 1 回の書き込みで残す
             have = cur.setdefault(k, [])
             have += [h for h in v if h not in have]
             del have[:-500]
@@ -237,13 +239,34 @@ def _board_file(f):
     return b
 
 
+_INTENT_CACHE = {}   # 12-24：依頼のファイル（約 70 本）を毎回読み直していた（手元で 1 周 19 ms）。変わったものだけ読む
+
+
+def _intent_file(f):
+    """依頼のファイルの中身。変わっていなければ前に読んだものを返す（runner は一時ファイルに書いて置き換えるので、書きかけは見えない）。
+    中身のある依頼は呼ぶ側に写しを渡す（覚えたものを書き換えさせない）。読めないものは覚えない。"""
+    try:
+        st = os.stat(f)
+        key = (st.st_mtime_ns, st.st_size, getattr(st, "st_ino", 0))
+    except OSError:
+        return None
+    hit = _INTENT_CACHE.get(str(f))
+    if not hit or hit[0] != key:
+        j = jload(f, None)
+        if not isinstance(j, dict):
+            return j
+        hit = _INTENT_CACHE[str(f)] = (key, j)
+    j = hit[1]
+    return copy.deepcopy(j) if j.get("intents") else dict(j)
+
+
 def board():
     b = {}
     for f in SB:
         b.update(_board_file(f))
     # 12-20（同じブロックに届くように）：1 分ごとの成績表より新しい依頼のファイルがあれば、そちらを使う
     for f in INTENTS_DIR.glob("*.json") if INTENTS_DIR.exists() else []:
-        j = jload(f, None)
+        j = _intent_file(f)
         if not isinstance(j, dict) or "t" not in j:
             continue
         v = dict(b.get(f.stem) or {})
@@ -437,7 +460,7 @@ class KmsSigner:
         from botocore.config import Config
         # 12-23：既定の待ちは 60 秒。1 本が固まると、時刻に合わせて送る単位がその日を逃す
         self.kms = boto3.client("kms", region_name=os.environ.get("AWS_REGION", "us-east-1"),
-                                config=Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 2}))
+                                config=Config(connect_timeout=2, read_timeout=3, retries={"max_attempts": 2}, tcp_keepalive=True))      # 12-24：つないだ口を保つ（使い回しは cached_signer）
         self.key_id = key_id
 
     def sign_digest(self, digest):
@@ -486,6 +509,7 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
         nonce = None
     if nonce is None:
         nonce = int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"]), 16)
+    nonce = nonce_pick(chain, nonce)      # このプロセスが直前に出した番号より前には戻らない（別の提供元の pending にまだ出ていないことがある）
     cid = chain_id(chain)
     f = [cid, nonce, tip, max_fee, gas, bytes.fromhex(to[2:]) if to else b"", 0, bytes.fromhex(data[2:]), []]
     digest = kec(b"\x02" + rlp.encode(f))
@@ -497,6 +521,7 @@ def send_tx(chain, signer, to, data, gas, max_fee, tip):
     except Exception:
         _CID.pop(chain, None)      # 覚えた chainId が違っていた場合に備えて、次は聞き直す
         raise
+    nonce_note(chain, nonce)
     _SEND_MS.update(nonce_ms=_ms(t0, t1), sign_ms=_ms(t1, t2), send_ms=_ms(t2, time.time()))      # 計測だけ
     return h
 
@@ -589,7 +614,376 @@ def ledger():
 def others_loss():
     """ほかの本番 bot が今日失った額（USD）。1 日の上限は全部の bot の合計で数える（12-23 オーナー指示）。あるのに読めなければ例外（送らない）。"""
     day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    return sum(max(0.0, (jload_strict(p).get(day) or {}).get("loss_usd", 0.0)) for p in sorted((ROOT / "live" / "bots").glob("*/ledger.json")))
+    # 12-24：受領書を待っている自分の送信の最悪の額（held_usd）も足す。1 日の上限を見る所（execute・非公開・時刻に合わせる道）は全部ここを通る
+    return sum(max(0.0, (jload_strict(p).get(day) or {}).get("loss_usd", 0.0)) for p in sorted((ROOT / "live" / "bots").glob("*/ledger.json"))) + held_usd()
+
+
+# ---- 12-24：受領書を待つ間、ほかの依頼を止めない（notes/2026-12-24-0500-send-path.md）----
+# 前は送る係が 1 本のスレッドで、受領書を待つ間（最短 0.5 秒、最長 51 秒）はどの単位の依頼も見なかった。
+# qd-ai-exec の常駐の回（ASYNC_RECEIPT）だけ、受領書は別のスレッドで待つ。まねたのは live/bots/liq_flash_l2/follow.py の guarded_send：
+#   送る前に最悪の額（ガス代の上限）を押さえる（held_usd。1 日の上限の計算に入る）→ 結果が出たら次の回の頭で帳簿に入れる → 帳簿を書いてから押さえを外す。
+# 帳簿を書くのは今までどおり execute の 1 本だけ（待つスレッドは帳簿に触れない）。同じチェーンは結果が出るまで次を送らない（番号を重ねない）。
+# 押さえと結果待ちは live/ai_pending.json にも残し、再起動の後に引き継ぐ（recover_pending）。
+ASYNC_RECEIPT = False
+SETTLE_POOL = ThreadPoolExecutor(max_workers=8)
+_SETTLE_LOCK = threading.RLock()
+_HELD = {}          # 押さえの番号 → 結果待ちの最悪の額（USD）
+_INFLIGHT = {}      # チェーン → 押さえの番号（結果待ちの取引がある）
+_DONE = []          # 結果が出た送信（settle_result の返り値）。次の execute が帳簿に入れてから消す
+_GONE = []          # 帳簿には入ったが、結果待ちのファイルから消せなかった行（次の回でもう一度消す。それまで押さえは残す）
+_HOLD_SEQ = itertools.count(1)
+_WAKE = threading.Event()
+_WAITER = [None]
+
+
+def held_usd():
+    """結果待ちの送信の最悪の額の合計。送る係（常駐）はメモリの値。ほかのプロセス（qd-sync が動かす deploy など）は、送る係が残したファイルを読む
+    （読めなければ例外＝上限の計算ができないので、呼ぶ側は送らない・出さない）。"""
+    if not ASYNC_RECEIPT:
+        return sum(float(j.get("cost") or 0.0) for j in (jload_strict(pending_path()).get("jobs") or {}).values())
+    with _SETTLE_LOCK:
+        return sum(_HELD.values())
+
+
+def chain_busy(chain):
+    with _SETTLE_LOCK:
+        return chain in _INFLIGHT
+
+
+def pending_path():
+    return ROOT / "live" / "ai_pending.json"      # 結果待ちの送信（qd-ai-exec だけが書く）
+
+
+def _pending_write(change):
+    """_SETTLE_LOCK の中で呼ぶ。読めない・書けないときは例外（送る前なら、送らない側に倒れる）。"""
+    d = jload_strict(pending_path())
+    change(d.setdefault("jobs", {}))
+    jsave_atomic(pending_path(), d)
+
+
+def _job_json(job):
+    return {k: v for k, v in job.items() if k != "done"}
+
+
+def hold_add(job):
+    """送る前に呼ぶ：最悪の額を押さえ、チェーンを「結果待ち」にし、ファイルに残す。ファイルに書けなければ例外（送らない）。"""
+    with _SETTLE_LOCK:
+        k = job["hold"] = f"{int(time.time() * 1000)}-{os.getpid()}-{next(_HOLD_SEQ)}"
+        _pending_write(lambda jobs: jobs.__setitem__(k, _job_json(job)))
+        _HELD[k], _INFLIGHT[job["chain"]] = float(job["cost"]), k
+    return k
+
+
+def hold_sent(job):
+    """送った直後：取引のハッシュをファイルに足す。書けなくても送信は取り消せないので例外にしない
+    （そのまま再起動すると「ハッシュが分からない結果待ち」になり、最悪の額を損に数える）。"""
+    try:
+        with _SETTLE_LOCK:
+            _pending_write(lambda jobs: jobs.__setitem__(job["hold"], _job_json(job)))
+    except Exception as e:  # noqa: BLE001
+        print("ai_pending", str(e)[:160])
+
+
+def hold_drop(job):
+    """送らなかった（send_tx が例外）とき：押さえとファイルの行を外す。"""
+    with _SETTLE_LOCK:
+        k = job.get("hold")
+        _HELD.pop(k, None)
+        if _INFLIGHT.get(job["chain"]) == k:
+            del _INFLIGHT[job["chain"]]
+        try:
+            _pending_write(lambda jobs: jobs.pop(k, None))
+        except Exception as e:  # noqa: BLE001
+            print("ai_pending", str(e)[:160])
+
+
+def _wake():
+    _WAKE.set()
+    w = _WAITER[0]
+    if w is not None:
+        w.poke()
+
+
+def settle_result(job, rec):
+    """受領書（無ければ None）から、帳簿に足す数と記録の 1 行を作る。帳簿には触れない（足すのは apply_result）。"""
+    chain, to, cost, npx = job["chain"], job["to"], job["cost"], job["npx"]
+    used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx if rec else cost
+    ok_tx = bool(rec) and rec.get("status") == "0x1"
+    # 12-22：利益は受領書のログから数える（前は送る前の試算。Moonwell の 5 件は実際の受け取り 0.033 ドルを 0.012 と書いていた）
+    got = None
+    if ok_tx and "logs" in rec:
+        try:
+            read, _, usd = cash_delta(chain, to, rec["logs"], CASH.get(chain) or {})
+            got = round(usd, 6) if read else None
+        except Exception:  # noqa: BLE001
+            got = None
+    row = {"unit": job["unit"], "chain": chain, "tx": job["h"], "status": rec and rec.get("status"),
+           "gas_usd": round(used, 4), "received_usd": got,
+           "profit_is": "estimate_before_send" if got is None else "receipt", "why": job["why"][:120],
+           # 12-23：intent_age_ms は受領書を待った後の時刻なので「送るまで」ではない。送るまでは age_at_send_ms、そのうち調べる時間は check_ms
+           "intent_age_ms": round((time.time() - job["last_ok"]) * 1000),
+           "age_at_send_ms": round((job["t_sent"] - job["last_ok"]) * 1000),
+           "check_ms": round((job["t_sent"] - job["t_seen"]) * 1000), "block": rec and int(rec.get("blockNumber") or "0x0", 16),
+           "intent_head": job["intent_head"], "pre_open": job["pre"], "stage_ms": job["stage"]}
+    return {"job": job, "used": used, "ok": ok_tx, "got": got, "row": row}
+
+
+def apply_result(res, today, state, led=None):
+    """settle_result の数を、その日の帳簿（today）と単位ごとの最後の送信（state）に足す。順番と中身は 12-23 までの execute と同じ。
+    led を渡すと、押さえの番号を帳簿の _settled に足す（数と同じ 1 回の書き込みで残る。その後で止まっても、再起動の後に 2 度数えない）。"""
+    job, used, ok_tx, got = res["job"], res["used"], res["ok"], res["got"]
+    if led is not None and job.get("hold"):
+        led.setdefault("_settled", []).append(job["hold"])
+    today["loss_usd"] = round(today["loss_usd"] + used, 6)
+    today["sent"] += 1
+    # 12-17 01:58：通知とダッシュボード用に、成功・取り消しと利益（送る直前の試算の純益。依頼の why の「純益 X ドル」）を帳簿に残す
+    if not ok_tx:
+        state[job["unit"]] = job["now"] + SEND_GAP - job["gap"]      # 次は now + SEND_GAP から（間隔の短い単位も、取り消し・受領書なしの後は普通に休む）
+    today["landed" if ok_tx else "reverted"] = today.get("landed" if ok_tx else "reverted", 0) + 1
+    pm = re.search(r"純益\s*([0-9.]+)\s*ドル", job["why"])
+    if got is not None:
+        today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got, 0.0), 6)
+        today["loss_usd"] = round(today["loss_usd"] + max(-got, 0.0), 6)
+    elif ok_tx and pm:
+        today["profit_usd"] = round(today.get("profit_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
+
+
+def _settle_bg(job):
+    """別のスレッドで受領書を待つ。帳簿には触れず、結果を _DONE に置いて送る係を起こす。何が起きても、チェーンの「結果待ち」は必ず外す
+    （押さえた額は、帳簿に入るまで外さない）。受領書が読めない・計算できないときは、最悪の額を損として数える側に倒す。"""
+    res = None
+    try:
+        try:
+            rec = wait_receipt(job["chain"], job["h"], 30)
+        except Exception:  # noqa: BLE001
+            rec = None
+        job["stage"]["receipt_ms"] = _ms(job["t_sent"], time.time())      # 受領書が読めるまで（0.5 秒おきに聞くので、その刻みを含む）
+        try:
+            job["done"]()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            res = settle_result(job, rec)
+        except Exception as e:  # noqa: BLE001
+            res = settle_result(job, None)
+            res["row"]["settle_error"] = str(e)[:160]
+    finally:
+        with _SETTLE_LOCK:
+            if res is None:      # ここまで来るのは想定外：最悪の額を損にする最小の 1 行
+                res = {"job": job, "used": job["cost"], "ok": False, "got": None,
+                       "row": {"unit": job["unit"], "chain": job["chain"], "tx": job.get("h"), "status": None, "gas_usd": round(job["cost"], 4),
+                               "received_usd": None, "profit_is": "estimate_before_send", "why": str(job.get("why"))[:120], "settle_error": "unexpected"}}
+            _DONE.append(res)
+            if _INFLIGHT.get(job["chain"]) == job["hold"]:
+                del _INFLIGHT[job["chain"]]
+        _wake()
+
+
+def take_done():
+    with _SETTLE_LOCK:
+        return list(_DONE)
+
+
+def _forget(keys):
+    """_SETTLE_LOCK の中で呼ぶ：結果待ちのファイルから消し、消せたら押さえを外す。消せなければ押さえも残す
+    （押さえが残るのは安全な側。次の回でもう一度消す）。"""
+    try:
+        if keys:
+            _pending_write(lambda jobs: [jobs.pop(k, None) for k in keys])
+    except Exception as e:  # noqa: BLE001
+        print("ai_pending", str(e)[:160])
+        _GONE.extend(k for k in keys if k not in _GONE)
+        return
+    for k in keys:
+        _HELD.pop(k, None)
+        if k in _GONE:
+            _GONE.remove(k)
+
+
+def drop_done(settled):
+    """帳簿を書いた後に呼ぶ：結果の列から消し、押さえた額を外す（帳簿に入った後なので、外しても上限の計算から漏れない）。"""
+    with _SETTLE_LOCK:
+        for res in settled:
+            if res in _DONE:
+                _DONE.remove(res)
+        _forget([res["job"].get("hold") for res in settled] + list(_GONE))
+
+
+def recover_pending():
+    """起動の直後に 1 回：前の起動が残した結果待ちを引き継ぐ（押さえた額・チェーンの結果待ち・送り済みの印）。
+    ハッシュが分かるものは受領書を待ち直す。分からないもの（送る直前か直後に止まった）は、最悪の額を損として数える。
+    ファイルが読めなければ例外：呼ぶ側は、引き継げるまで execute を始めない（押さえが消えたまま送らない）。"""
+    led, _ = ledger()
+    before = copy.deepcopy(led)
+    with _SETTLE_LOCK:
+        jobs = dict(jload_strict(pending_path()).get("jobs") or {})
+        booked = [k for k in jobs if k in (led.get("_settled") or [])]      # 帳簿には入っていて、ファイルから消す前に止まった行：数え直さない
+        if booked:
+            _pending_write(lambda js: [js.pop(k, None) for k in booked])
+            jobs = {k: v for k, v in jobs.items() if k not in booked}
+    if not jobs:
+        return 0
+    state, seen = led.setdefault("_last_send", {}), led.setdefault("_sent_hashes", [])
+    for job in jobs.values():      # 送り済みの印と最後の送信の時刻（回の終わりに書く前に止まっていても、同じ依頼を 2 度送らない）
+        if job.get("hk") and job["hk"] not in seen:
+            seen.append(job["hk"])
+        state[job["unit"]] = max(state.get(job["unit"], 0), job.get("now") or 0)
+    del seen[:-500]
+    save_ledger(led, before)
+    for k, job in jobs.items():
+        job = {**job, "hold": k, "done": lambda: None}
+        job["t_sent"] = job.get("t_sent") or job.get("t_seen") or time.time()
+        with _SETTLE_LOCK:
+            _HELD[k] = float(job["cost"])
+            if job.get("h"):
+                _INFLIGHT[job["chain"]] = k
+        if job.get("h"):
+            SETTLE_POOL.submit(_settle_bg, job)
+        else:
+            res = settle_result(job, None)
+            res["row"]["settle_error"] = "再起動でハッシュが分からない：最悪の額を損に数えた"
+            with _SETTLE_LOCK:
+                _DONE.append(res)
+    return len(jobs)
+
+
+def write_history(report, now):
+    """12-20 00:20：送った取引の記録が次の回に上書きされて消え、「どの単位がどの取引で稼いだか」を後から追えなかった。
+    送信の履歴を別のファイルに足していく（新しい 300 件）。"""
+    if not report["sent"]:
+        return
+    try:
+        hp = OUT.with_name("ai_live_sent.json")
+        hist = (json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}).get("sent") or []
+        hist += [{**x, "at": jst(now)} for x in report["sent"]]
+        jsave(hp, {"updated": jst(now), "sent": hist[-300:]})
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def settle_only(report, now):
+    """入口のスイッチが無い・停止スイッチがある回でも、もう出した取引の結果だけは帳簿に入れる（送信はしない）。"""
+    settled = take_done()
+    if not settled:
+        return
+    led, today = ledger()
+    before = copy.deepcopy(led)
+    state = led.setdefault("_last_send", {})
+    for res in settled:
+        apply_result(res, today, state, led)
+        report["sent"].append(res["row"])
+    save_ledger(led, before)
+    drop_done(settled)
+    write_history(report, now)
+
+
+def _hot(b, unit, now):
+    """この単位に、まだ新しい中身のある依頼があるか（先に調べる順番を決めるためだけ。送るかどうかには使わない）。"""
+    v = b.get(unit) or {}
+    try:
+        return bool((v.get("latest") or {}).get("intents")) and now - float(v.get("last_ok") or 0) <= INTENT_MAX_AGE
+    except (TypeError, ValueError):
+        return False
+
+
+# ---- 番号（nonce）：送る係のプロセスの中では 1 か所で数える ----
+# 送った直後は、別の提供元の pending にまだ出ていないことがある（live/bots/liq_flash_l2/bot.py の Outbox と同じ考え・同じ 10 秒）。
+# このプロセスが最後に出した番号を覚え、読んだ番号がそれ以下なら次の番号にする。常駐の bot（別のプロセス）の番号はここでは分からない。
+NONCE_KEEP_SEC = 10
+_NONCE, _NONCE_LOCK = {}, threading.Lock()
+
+
+def nonce_pick(chain, read):
+    with _NONCE_LOCK:
+        last, at = _NONCE.get(chain, (-1, 0.0))
+    return max(read, last + 1) if time.time() - at < NONCE_KEEP_SEC else read
+
+
+def nonce_note(chain, nonce):
+    """ノードが受け取った取引の番号を覚える（受け取りが確かなときだけ呼ぶ。出せなかった番号を覚えると、次の取引が詰まる）。"""
+    with _NONCE_LOCK:
+        last, at = _NONCE.get(chain, (-1, 0.0))
+        if nonce >= last or time.time() - at >= NONCE_KEEP_SEC:
+            _NONCE[chain] = (nonce, time.time())
+
+
+class Waiter:
+    """依頼のフォルダに新しいファイルが置かれたら起きる（Linux の inotify。runner は一時ファイルに書いて os.replace するので「移動して来た」を待つ）。
+    使えないとき（Linux でない・フォルダが無い・失敗）は、時間まで眠るだけ＝今までの 0.05 秒ごとの見張りと同じ。
+    知らせはただの「起きろ」で、中身は読まない：起きた後に、今までどおりファイルの更新時刻と中身を自分で見る。書く側（qdbot）は何も変えない。"""
+    MASK = 0x80 | 0x400 | 0x800       # IN_MOVED_TO | IN_DELETE_SELF | IN_MOVE_SELF
+    GONE = 0x400 | 0x800 | 0x8000     # フォルダが消えた・動いた・見張りが外れた（IN_IGNORED）→ 見張りを付け直す
+
+    def __init__(self, path, use=True):
+        self.path, self.fd, self.wd, self.libc, self.tried, self.r, self.w = str(path), None, None, None, 0.0, None, None
+        self.events, self.use, self.spins = 0, use, 0
+
+    def _open(self):
+        if not self.use or not sys.platform.startswith("linux") or self.wd is not None or time.time() - self.tried < 5:
+            return
+        self.tried = time.time()
+        try:
+            import ctypes
+            import ctypes.util
+            if self.libc is None:
+                self.libc = ctypes.CDLL(ctypes.util.find_library("c") or "libc.so.6", use_errno=True)
+            if self.fd is None:
+                fd = self.libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+                if fd < 0:
+                    return
+                self.fd = fd
+                self.r, self.w = os.pipe()
+                os.set_blocking(self.r, False)
+                os.set_blocking(self.w, False)
+            wd = self.libc.inotify_add_watch(self.fd, self.path.encode(), self.MASK)
+            self.wd = wd if wd >= 0 else None
+        except Exception:  # noqa: BLE001
+            self.wd = None
+
+    def poke(self):
+        """ほかのスレッドから起こす（受領書が出たとき）。"""
+        if self.w is not None:
+            try:
+                os.write(self.w, b"x")
+            except OSError:
+                pass
+
+    def wait(self, timeout):
+        """timeout 秒まで待つ。フォルダの知らせで起きたら True。"""
+        self._open()
+        if self.fd is None or self.wd is None:
+            _WAKE.wait(timeout)
+            _WAKE.clear()
+            return False
+        import select
+        _WAKE.clear()
+        t0 = time.time()
+        try:
+            rd, _, _ = select.select([self.fd, self.r], [], [], timeout)
+        except (OSError, ValueError):
+            time.sleep(timeout)
+            return False
+        # 知らせが読み切れずに、待たずに戻り続ける形（CPU を使い切る）への守り：続けて 200 回すぐ戻ったら、inotify をやめて今までの見張りに戻す
+        self.spins = self.spins + 1 if time.time() - t0 < 0.001 else 0
+        if self.spins >= 200:
+            self.use, self.wd = False, None
+            print("inotify をやめた（待たずに戻り続けた）")
+        got = False
+        for fd in rd:
+            try:
+                buf = os.read(fd, 65536)
+            except OSError:
+                continue
+            if fd != self.fd:
+                continue
+            got, i = True, 0
+            self.events += 1
+            while i + 16 <= len(buf):      # struct inotify_event { int wd; uint32 mask, cookie, len; char name[len]; }
+                mask, n = int.from_bytes(buf[i + 4:i + 8], sys.byteorder), int.from_bytes(buf[i + 12:i + 16], sys.byteorder)
+                if mask & self.GONE:
+                    self.wd, self.tried = None, 0.0
+                i += 16 + n
+        return got
 
 
 def ready(report):
@@ -1493,6 +1887,7 @@ def burst(unit, to, data, opens_at, signer, limits):
             raise RuntimeError("1 日の損失の上限")
         time.sleep(max(0.0, opens_at - 14 - time.time()))      # 番号は、ほかの送信が止まってから（burst_quiet は 20 秒前から）読む
         nonce, cid = _retry(lambda: (int(rpc(chain, "eth_getTransactionCount", [OWNER, "pending"], timeout=3), 16), int(rpc(chain, "eth_chainId", [], timeout=3), 16)), opens_at - 5)
+        nonce = nonce_pick(chain, nonce)      # 12-24：番号は 1 か所で数える（このプロセスが直前に出した番号より前に戻らない）
         # まだ 1 本も出していないので、署名の失敗（KMS の一時的な断り）はやり直してよい
         raws = _retry(lambda: list(BURST_POOL.map(lambda i: raw_tx(cid, nonce + i, signer, to, data, gas, top, tip), range(n))), opens_at - 3)
         row.update(expected_usd=round(usd, 4), gwei=round(top / 1e9), gas=gas, worst_usd=round(worst, 4), ready_before_sec=round(opens_at - time.time(), 2))
@@ -1516,12 +1911,13 @@ def burst(unit, to, data, opens_at, signer, limits):
             jobs.append((off, time.time() - start, BURST_POOL.submit(rpc, chain, "eth_sendRawTransaction", [raw])))
         led, today = ledger()
         before = copy.deepcopy(led)
-        for off, sent_at, j in jobs:
+        for i, (off, sent_at, j) in enumerate(jobs):
             t = {"offset": off, "sent": round(sent_at, 3)}
             row["txs"].append(t)
             used = gas * top / 1e18 * npx            # 受領書が無ければ最悪の額を損に数える
             try:
                 t["tx"] = j.result(15)
+                nonce_note(chain, nonce + i)
                 rec = wait_receipt(chain, t["tx"], 12)
                 if rec:
                     used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx
@@ -1658,6 +2054,7 @@ def execute(signer_cls=KmsSigner, now=None):
     report = {"updated": jst(now), "mode": "execute", "sent": [], "skipped": {}}
     key = ready(report)
     if not key:
+        settle_only(report, now)      # もう出した取引の結果だけは帳簿に入れる（送信はしない）
         return finish(report, OUT.with_name("ai_live_exec.json"), quiet=not report["sent"])
     limits = load_limits()
     reg = jload_strict(REG)
@@ -1665,10 +2062,15 @@ def execute(signer_cls=KmsSigner, now=None):
     before = copy.deepcopy(led)
     state = led.setdefault("_last_send", {})
     seen = led.setdefault("_sent_hashes", [])           # 同じ依頼を 2 度送らない
+    settled = take_done()                               # 12-24：別のスレッドで待っていた受領書の結果を、この回の帳簿に入れる（書くのは回の終わり）
+    for res in settled:
+        apply_result(res, today, state, led)
+        report["sent"].append(res["row"])
     b = board()
     signer = None
     private_settle(today, report, now)
-    for unit, chains in sorted(reg.items(), key=lambda x: x[0] not in PRE_OPEN):      # 開く時刻が決まっている単位を先に
+    # 開く時刻が決まっている単位を先に。12-24：その次に、中身のある依頼がある単位を先に（前は台帳の順で、依頼のある単位が後ろだと前の単位の関門の分だけ待った）
+    for unit, chains in sorted(reg.items(), key=lambda x: (x[0] not in PRE_OPEN, not _hot(b, x[0], now))):
         v = b.get(unit) or {}
         latest = v.get("latest") or {}
         ok, probs, cfg = gate(unit, b)
@@ -1697,6 +2099,8 @@ def execute(signer_cls=KmsSigner, now=None):
         gap = SEND_GAP_OK.get(unit, SEND_GAP)
         if now - state.get(unit, 0) < gap:
             continue
+        if not its:                                # 12-24：依頼の無い単位は、関数の番号の計算もしない（下のループは何もしないので同じ）
+            continue
         sel = selector_of(cfg["src"], cfg["entry"])
         for it in its[:3]:
             chain, data = str(it.get("chain", "")), str(it.get("data", ""))
@@ -1719,6 +2123,9 @@ def execute(signer_cls=KmsSigner, now=None):
                 report["skipped"][f"{unit}@{chain}"] = feed_burst.arm(sys.modules[__name__], unit, to, it, lambda: cached_signer(signer_cls, key), limits,
                                                                       time.time(), jload(ROOT / "live" / "ai_reviewed.json", {}))
                 continue                           # いま取れる依頼（いつもの道）は止めない
+            if chain_busy(chain):                  # 12-24：このチェーンに結果待ちの取引がある。番号（nonce）を重ねないよう、結果が出てから（前は全チェーンが待っていた）
+                report["skipped"][f"{unit}@{chain}"] = "同じチェーンの前の取引の結果を待っている"
+                continue
             try:
                 t_seen = time.time()
                 stage = stage_before(v, chain, t_seen)
@@ -1788,70 +2195,56 @@ def execute(signer_cls=KmsSigner, now=None):
                 if not mine:
                     report["skipped"][f"{unit}@{chain}"] = "同じ借り手への取引の結果を待っている"
                     continue
+                job = {"unit": unit, "chain": chain, "to": to, "h": None, "cost": cost, "npx": npx, "why": str(it.get("why", "")),
+                       "last_ok": float(v.get("last_ok") or 0), "intent_head": (v.get("intent_heads") or {}).get(chain), "pre": bool(pre),
+                       "t_seen": t_seen, "t_sent": None, "stage": stage, "gap": gap, "now": now, "hk": hk, "hold": None, "done": done}
+                if ASYNC_RECEIPT:
+                    try:
+                        hold_add(job)              # 送る前に、最悪の額を 1 日の上限から押さえてファイルに残す。書けなければ送らない
+                    except Exception:
+                        done()
+                        raise
                 _SEND_MS.clear()
                 if f_nonce is not None:
                     _EARLY_NONCE[chain] = f_nonce
-                h = send_tx(chain, signer, to, data, gas, max_fee, tip)
+                try:
+                    h = send_tx(chain, signer, to, data, gas, max_fee, tip)
+                except BaseException:
+                    if ASYNC_RECEIPT:              # 送れなかった：押さえを外す（数え方は前と同じ。前も、ここの例外は損に数えていない）
+                        hold_drop(job)
+                        done()
+                    raise
                 _EARLY_NONCE.pop(chain, None)
                 t_sent = time.time()
                 stage.update(_SEND_MS)
+                job["h"], job["t_sent"] = h, t_sent
                 state[unit] = now
                 seen.append(hk)
                 del seen[:-500]
-                rec = wait_receipt(chain, h, 30)
-                stage["receipt_ms"] = _ms(t_sent, time.time())      # 受領書が読めるまで（0.5 秒おきに聞くので、その刻みを含む）
-                done()
-                used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx if rec else cost
-                today["loss_usd"] = round(today["loss_usd"] + used, 6)
-                today["sent"] += 1
-                # 12-17 01:58：通知とダッシュボード用に、成功・取り消しと利益（送る直前の試算の純益。依頼の why の「純益 X ドル」）を帳簿に残す
-                ok_tx = bool(rec) and rec.get("status") == "0x1"
-                if not ok_tx:
-                    state[unit] = now + SEND_GAP - gap      # 次は now + SEND_GAP から（間隔の短い単位も、取り消し・受領書なしの後は普通に休む）
-                today["landed" if ok_tx else "reverted"] = today.get("landed" if ok_tx else "reverted", 0) + 1
-                pm = re.search(r"純益\s*([0-9.]+)\s*ドル", str(it.get("why", "")))
-                # 12-22：利益は受領書のログから数える（前は送る前の試算。Moonwell の 5 件は実際の受け取り 0.033 ドルを 0.012 と書いていた）
-                got = None
-                if ok_tx and "logs" in rec:
-                    try:
-                        read, _, usd = cash_delta(chain, to, rec["logs"], CASH.get(chain) or {})
-                        got = round(usd, 6) if read else None
-                    except Exception:  # noqa: BLE001
-                        got = None
-                if got is not None:
-                    today["profit_usd"] = round(today.get("profit_usd", 0.0) + max(got, 0.0), 6)
-                    today["loss_usd"] = round(today["loss_usd"] + max(-got, 0.0), 6)
-                elif ok_tx and pm:
-                    today["profit_usd"] = round(today.get("profit_usd", 0.0) + float(pm.group(1)) + used, 6)   # why の純益はガス代を引いた後
-                report["sent"].append({"unit": unit, "chain": chain, "tx": h, "status": rec and rec.get("status"),
-                                       "gas_usd": round(used, 4), "received_usd": got,
-                                       "profit_is": "estimate_before_send" if got is None else "receipt", "why": str(it.get("why", ""))[:120],
-                                       # 12-23：intent_age_ms は受領書を待った後の時刻なので「送るまで」ではない。送るまでは age_at_send_ms、そのうち調べる時間は check_ms
-                                       "intent_age_ms": round((time.time() - float(v.get("last_ok") or 0)) * 1000),
-                                       "age_at_send_ms": round((t_sent - float(v.get("last_ok") or 0)) * 1000),
-                                       "check_ms": round((t_sent - t_seen) * 1000), "block": rec and int(rec.get("blockNumber") or "0x0", 16),
-                                       "intent_head": (v.get("intent_heads") or {}).get(chain), "pre_open": bool(pre), "stage_ms": stage})
+                if ASYNC_RECEIPT:
+                    hold_sent(job)
+                    SETTLE_POOL.submit(_settle_bg, job)      # 受領書は別のスレッドで待つ。結果は次の回の頭で帳簿と report["sent"] に入る
+                    report.setdefault("pending", []).append({"unit": unit, "chain": chain, "tx": h, "worst_usd": round(cost, 4)})
+                else:
+                    rec = wait_receipt(chain, h, 30)
+                    stage["receipt_ms"] = _ms(t_sent, time.time())      # 受領書が読めるまで（0.5 秒おきに聞くので、その刻みを含む）
+                    done()
+                    res = settle_result(job, rec)
+                    apply_result(res, today, state)
+                    report["sent"].append(res["row"])
                 if it.get("opens_at"):
                     break                              # 残りは同じ機会の小さい版。2 本目は出さない
             except Exception as e:  # noqa: BLE001
                 report["skipped"][f"{unit}@{chain}"] = f"試算で取り消し・エラー：{str(e)[:260]}"
                 _STAGE_SKIP[f"{unit}@{chain}"] = {**stage, "checked_ms": _ms(t_seen, time.time())}
     save_ledger(led, before)
+    drop_done(settled)                          # 帳簿に入った後で、押さえた額と結果待ちのファイルの行を外す
     _PICK["warm"] = True
     report["pickup_ms"] = pct(_PICK["ms"])      # 計測だけ：中身のある依頼が書かれてから、送る係が見るまで
     report["execute_ms"] = _ms(now0, time.time())
     note_skips(report, b, OUT.with_name("ai_live_exec.json"))
-    if report["sent"]:
-        # 12-20 00:20：送った取引の記録が次の回（1 分後）に上書きされて消え、「どの単位がどの取引で稼いだか」を後から追えなかった。
-        # 送信の履歴を別のファイルに足していく（新しい 300 件）。利益は送る直前の試算（estimate）で、受領書からの実測ではないと明記する
-        try:
-            hp = OUT.with_name("ai_live_sent.json")
-            hist = (json.loads(hp.read_text(encoding="utf-8")) if hp.exists() else {}).get("sent") or []
-            hist += [{**x, "at": jst(now)} for x in report["sent"]]
-            jsave(hp, {"updated": jst(now), "sent": hist[-300:]})
-        except Exception:  # noqa: BLE001
-            pass
-    return finish(report, OUT.with_name("ai_live_exec.json"), quiet=not report["sent"])
+    write_history(report, now)
+    return finish(report, OUT.with_name("ai_live_exec.json"), quiet=not (report["sent"] or report.get("pending")))
 
 
 def finish(report, out=OUT, quiet=False):
@@ -1871,17 +2264,36 @@ if __name__ == "__main__":
     elif cmd == "execute":
         threading.Thread(target=_burst_check_loop, daemon=True).start()
         threading.Thread(target=_burst_timing_loop, daemon=True).start()
+        # 12-24：受領書を別のスレッドで待つ（QD_AI_EXEC_ASYNC=0 で前の形に戻せる）。前の起動が残した結果待ちを引き継げるまで、execute は始めない
+        ASYNC_RECEIPT = os.environ.get("QD_AI_EXEC_ASYNC", "1") != "0"
+        while True:
+            try:
+                n = recover_pending()
+                if n:
+                    print("recover_pending", n)
+                break
+            except Exception as e:  # noqa: BLE001
+                print("recover_pending", str(e)[:200])
+                time.sleep(2)
+        # フォルダの知らせ（inotify）で起きるのは QD_AI_EXEC_INOTIFY=1 のときだけ（12-24：Linux で試せていないので、まず切っておく）。
+        # 切ってあれば今までどおり 0.05 秒ごとに見る（受領書が出たときだけ、待たずに起きる）
+        waiter = _WAITER[0] = Waiter(INTENTS_DIR, use=os.environ.get("QD_AI_EXEC_INOTIFY", "0") == "1")
         last_sig, last_run = None, 0.0      # qd-ai-exec.service が動かす。依頼のファイルが変わったらすぐ、無くても 1 秒ごと
         while True:
             sig = intents_signature()
             hot = sig != last_sig and fresh_intents(last_sig, sig)
             last_sig = sig
-            if hot or time.time() - last_run >= EXEC_POLL_SEC:
+            # 受領書の結果が出たら、次の見回りを待たずに帳簿に入れる（0.2 秒より詰めない：帳簿が読めないときに回り続けない）
+            if hot or time.time() - last_run >= EXEC_POLL_SEC or (_DONE and time.time() - last_run >= 0.2):
                 last_run = time.time()
                 try:
                     execute()
                 except Exception as e:  # noqa: BLE001
                     print("execute", e)
-            time.sleep(0.05)
+            try:
+                waiter.wait(EXEC_WATCH_SEC)
+            except Exception as e:  # noqa: BLE001
+                print("waiter", str(e)[:120])
+                time.sleep(EXEC_WATCH_SEC)
     elif cmd == "gate":
         print(json.dumps({u: gate(u)[:2] for u in sys.argv[2:]}, ensure_ascii=False, indent=1))

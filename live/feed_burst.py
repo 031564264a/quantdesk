@@ -125,6 +125,8 @@ def settle(api, unit, to, row, jobs, p):
         used, won = p["worst"], 0.0
         try:
             t["tx"] = j.result(15)
+            if "nonce" in t:
+                getattr(api, "nonce_note", lambda c, n: None)(chain, t["nonce"])      # 12-24：番号は送る係の中の 1 か所で数える
             rec = api.wait_receipt(chain, t["tx"], 12)
             if rec:
                 used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * p["npx"]
@@ -161,17 +163,17 @@ def fire(api, unit, to, data, at, signer, limits):
         time.sleep(max(0.0, at - 7 - time.time()))
         p = plan(api, unit, to, data, at, limits)
         row.update(expected_usd=round(p["usd"], 2), gwei=round(p["top"] / 1e9, 1), gas=p["gas"], worst_usd=round(p["worst"] * len(c["offsets"]), 4))
-        nonce = int(api.rpc(chain, "eth_getTransactionCount", [api.OWNER, "pending"], timeout=3), 16)
+        nonce = getattr(api, "nonce_pick", lambda c, n: n)(chain, int(api.rpc(chain, "eth_getTransactionCount", [api.OWNER, "pending"], timeout=3), 16))
         cid = int(api.rpc(chain, "eth_chainId", [], timeout=3), 16)
         raws = list(api.BURST_POOL.map(lambda i: api.raw_tx(cid, nonce + i, signer, to, data, p["gas"], p["top"], p["tip"]), range(len(c["offsets"]))))
         if time.time() > at + c["offsets"][0] + 0.5:
             raise RuntimeError("間に合わない")
         jobs = []
-        for off, raw in zip(c["offsets"], raws):
+        for i, (off, raw) in enumerate(zip(c["offsets"], raws)):
             time.sleep(max(0.0, at + off - time.time()))
             if api.KILL.exists() or not api.SWITCH.exists():
                 break
-            t = {"offset": off, "sent": round(time.time() - at, 3)}
+            t = {"offset": off, "sent": round(time.time() - at, 3), "nonce": nonce + i}
             row["txs"].append(t)
             jobs.append((t, api.BURST_POOL.submit(api.rpc, chain, "eth_sendRawTransaction", [raw])))
         if jobs:

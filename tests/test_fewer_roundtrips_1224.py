@@ -60,6 +60,7 @@ def test_send_uses_the_early_nonce_and_falls_back_when_it_failed(tmp_path, monke
     m.send_tx("base", Sig(), to, "0x12", 21000, 10, 1)
     assert "eth_getTransactionCount" not in calls and m._EARLY_NONCE == {}                                                 # 先に読んだ番号を使う
     assert rlp.decode(bytes.fromhex(sent[-1][0][4:]))[1] == b"\x09"
+    m._NONCE.clear()      # 12-24：直前に出した番号の覚え（nonce_pick）を消して、読んだ番号をそのまま使う形で確かめる
     m._EARLY_NONCE["base"] = _fut(err=RuntimeError("timeout"))
     m.send_tx("base", Sig(), to, "0x12", 21000, 10, 1)
     assert calls.count("eth_getTransactionCount") == 1                                             # 読めていなければ、今までどおりここで読む

@@ -270,7 +270,7 @@ def check(api, chain, row, at, gas, limits, npx=None):
     base = int(r["blk"]["baseFeePerGas"], 16)
     usd, used = r["usd"]
     top, tip, cost = price(usd, floor_usd[2], gas, used, base, int(r["bal"], 16), npx, limits, chain, room(api, limits))
-    return {"usd": usd, "used": used, "top": top, "tip": tip, "cost": cost, "base": base, "nonce": int(r["nonce"], 16), "npx": npx,
+    return {"usd": usd, "used": used, "top": top, "tip": tip, "cost": cost, "base": base, "nonce": getattr(api, "nonce_pick", lambda c, n: n)(chain, int(r["nonce"], 16)), "npx": npx,
             "head": int(r["blk"]["number"], 16)}
 
 
@@ -419,6 +419,7 @@ def settle(api, chain, row, gas, p, raw, log):
     used, won, ok = p["cost"], 0.0, False
     try:
         log["tx"] = api.rpc(chain, "eth_sendRawTransaction", [raw], 6)
+        getattr(api, "nonce_note", lambda c, n: None)(chain, p["nonce"])      # 12-24：番号は送る係の中の 1 か所（ai_live.nonce_pick）で数える
         rec = api.wait_receipt(chain, log["tx"], 30)
         if rec:
             used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice") or "0x0", 16) / 1e18 * p["npx"]
