@@ -1,7 +1,7 @@
-# ink 0x1eaa95e81c890110d6c37fbcf94caafa03782d28（scout: ds_scout_thin_backrun_ink_soneium、2026-12-23 18:04 JST 更新）
+# ink 0x1eaa95e81c890110d6c37fbcf94caafa03782d28（scout: u_scout_tx_earners、2026-12-23 21:34 JST 更新）
 
-- 手口：thin-pool backrun: 同一ブロック内で同じプールに逆方向の Swap（2本目以降）を送る。送信者の ERC20 正味増減 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（window 300 blocks・300.0 秒、×288.0 で 24 時間換算）（呼び出し先 0xa8514e3bc7b6730170a00b3c0be438ca9e7308c7）
-- 直近24時間：288.0 回、推定利益 7.7647 ドル、平均ガス代 0.065713 ドル
-- 速さ勝負：yes
-- 証拠の取引：0x3a2b8c81afbdf409880f336e71ff7c49884ebd6d7b8572d6a4573c6f329abe9a
-- 出典：scout 単位 ds_scout_thin_backrun_ink_soneium の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：selector 0x3593564c（全取引の流し見で検出）（呼び出し先 0x112908dac86e20e7241b0927479ea3bf935d1fa0）
+- 直近24時間：15 回、推定利益 465.56 ドル、平均ガス代 0.0009 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x2ea65d0ca634211cb01be82c3a97df9b0d1182229d9384198b3c84f2dab2ab94, 0xc1b6e309819c3598b4874b4f6cfb6aaac159c1669279f0273373c8c0c5c88ce1, 0x7b148048a63f51f08d5ee6e83f93f2a4b785cebd5a1fdbef4f035e4ed5b16ded, 0x932972646a7b66ffbd87c273717c53cc06889ebd3844a4f7aca09b5bbe8f50d8, 0xcea621d1cedba45f014ec216c49a5abd75a0ded176607717adf0e8537389a609
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
