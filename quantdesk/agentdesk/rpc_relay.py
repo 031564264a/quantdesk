@@ -869,6 +869,62 @@ _SESSION = None
 _SESSION_LOCK = threading.Lock()
 
 
+class _Reply:
+    """http_send が使う分だけの答え（requests.Response と同じ名前）。"""
+    __slots__ = ("status_code", "content")
+
+    def __init__(self, status_code, content):
+        self.status_code, self.content = status_code, content
+
+    @property
+    def text(self):
+        return self.content.decode("utf-8", "replace")
+
+    def json(self):
+        return json.loads(self.content)
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            import requests
+            raise requests.HTTPError(f"status {self.status_code}")
+
+
+class _FastSession:
+    """urllib3 を直接使う Session の代わり（12-23 meta、P161）。requests は 1 回ごとに見出し・Cookie・URL を組み直し、中継の CPU を使っていた
+    （手元の測定：1 回 0.45〜0.53 → 0.29〜0.30 ms）。例外の種類・証明書・時間切れの数え方は requests と同じにする。"""
+
+    def __init__(self):
+        import certifi
+        import requests
+        import urllib3
+        self.pool = urllib3.PoolManager(num_pools=256, maxsize=32, cert_reqs="CERT_REQUIRED", ca_certs=certifi.where())
+        self.headers = {"User-Agent": requests.utils.default_user_agent(), "Accept": "*/*", "Accept-Encoding": "gzip, deflate",
+                        "Content-Type": "application/json"}
+
+    def post(self, url, json=None, timeout=None):
+        import requests
+        import urllib3
+        from urllib3 import exceptions as ue
+        try:
+            r = self.pool.request("POST", url, body=_dumps(json), headers=self.headers, retries=False, redirect=False,
+                                  timeout=urllib3.Timeout(connect=timeout, read=timeout))
+        except ue.NewConnectionError as e:             # v1 系では ConnectTimeoutError の子なので先に見る
+            raise requests.ConnectionError("connect") from e
+        except ue.ConnectTimeoutError as e:
+            raise requests.ConnectTimeout("connect timeout") from e
+        except ue.ReadTimeoutError as e:
+            raise requests.ReadTimeout("read timeout") from e
+        except ue.HTTPError as e:
+            raise requests.ConnectionError(type(e).__name__) from e
+        if 300 <= r.status < 400:                      # 転送はまれ：前と同じ requests に任せる
+            return requests.post(url, json=json, timeout=timeout)
+        return _Reply(r.status, r.data)
+
+
+def _dumps(payload) -> bytes:
+    return json.dumps(payload, allow_nan=False).encode()
+
+
 def _session():
     """提供元への接続を使い回す（12-20：前は 1 回ごとに接続を張り直していた＝毎回 TLS の握手。研究役の提案 relay-keepalive・relay-overhead）。
     urllib3 の接続の置き場はスレッド間で使える。QD_RELAY_KEEPALIVE=0 で元の動きに戻せる（中継の再起動で効く）。"""
@@ -876,7 +932,9 @@ def _session():
     if os.environ.get("QD_RELAY_KEEPALIVE", "1") == "0":
         return None
     with _SESSION_LOCK:
-        if _SESSION is None:
+        if _SESSION is None and os.environ.get("QD_RELAY_FASTHTTP", "1") != "0":   # 0 で requests に戻せる（中継の再起動で効く）
+            _SESSION = _FastSession()
+        elif _SESSION is None:
             import requests
             from requests.adapters import HTTPAdapter
             s = requests.Session()
@@ -1189,6 +1247,12 @@ def serve(cfg: dict):
                 return
             body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
             caller = (self.headers.get("X-QD-Caller") or "unknown")[:40]
+            if not isinstance(body, dict) or not isinstance(body.get("method"), str):
+                # 12-23 meta（P163）：まとめた要求（リスト）は受けない。前はここで落ちて、答えずに接続を切っていた
+                router.callers[(caller, parts[0], "bad_request")] += 1
+                self._reply(json.dumps({"jsonrpc": "2.0", "id": None, "error": {
+                    "code": -32600, "message": "send one JSON-RPC object per request (batch is not supported)"}}).encode())
+                return
             router.callers[(caller, parts[0], parts[1])] += 1
             fresh = self.headers.get("X-QD-Fresh") == "1"
             t0 = time.monotonic()
@@ -1210,6 +1274,9 @@ def serve(cfg: dict):
                     res = json.loads(res["_raw"])
                 res["id"] = body.get("id", 1)
                 out = json.dumps(res).encode()
+            self._reply(out)
+
+        def _reply(self, out):
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(out)))
@@ -1218,11 +1285,7 @@ def serve(cfg: dict):
 
         def do_GET(self):
             out = json.dumps({**router.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}}, indent=1).encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(out)))
-            self.end_headers()
-            self.wfile.write(out)
+            self._reply(out)
 
         def log_message(self, *a):
             pass
