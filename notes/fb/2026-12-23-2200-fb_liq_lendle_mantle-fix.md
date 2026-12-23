@@ -40,3 +40,9 @@
 - 隣のプールから借りる形（src 3）は、借入の通貨が隣にあるかを先に読む。
 
 まねた相手：0x45f738ff1a525fac9933307ae7eb8648d5893433（送り主 0x4dde0002…、関数 0xa356237d。取引 0xdbbbd39f4ffcbf89343282befb2d1d6dbd5e65950f6bf8b9b5f996183a575951・0x8f998c0fb00b72bb2b903c55fdbe06b0c1f60cdbc941b9214e0a6768d36ab8f1）。
+
+## 追記：同じ原因がほかの単位にあるか（22:05）
+成績表で「試算の取り消しが 20 回以上」の fb_ の単位 25 本を見た。売り場の名前違いが理由と読めるものは、ほかに無かった：
+- fb_liq_aave2_eth（121 回）・fb_liq_aave2_avax（69 回）・fb_liq_benqi_avax（38 回）は、担保が 0 の借り手（AMPL の借金など、hf 0・coll_usd 0）＝取れるものが無い。理由は BAL#528・transfer reverted・0x90cd6f24 と記録されている。
+- fb_liq_qidao_avax（693 回）は、今は割れている金庫が 0（open_now 0、借金の合計 595 MAI）。
+- fb_liq_moonwell_base（1,165 回）・fb_morpho_hold_base（3,830 回）は、プラスの回もある＝先に取られた分。
