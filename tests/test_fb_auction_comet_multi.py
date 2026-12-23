@@ -101,25 +101,30 @@ def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):
     json.dumps(r)
 
 
-def test_a_silent_chain_rests_and_does_not_slow_the_others(monkeypatch):
+def test_a_slow_chain_rests_and_does_not_slow_the_others(monkeypatch):
     seen = []
 
     def one(state, chain, t0, res):
         seen.append(chain)
-        if chain == "base":
-            raise requests.exceptions.ReadTimeout("slow")
-        if chain == "polygon":
+        if chain == "polygon":                # 枠が無いという返事が遅い（本物は約 20 秒）
+            u.time.sleep(0.15)
+            raise u.RpcError({"message": "no capacity for lane paper"})
+        if chain == "optimism":               # 在庫があって試算に時間がかかった
+            u.time.sleep(0.15)
+            res["chains"][chain] = {"lots": 2}
+        if chain == "base":                   # すぐ返った断り
             raise u.RpcError({"message": "no capacity for lane paper"})
     monkeypatch.setattr(u, "one_chain", one)
+    monkeypatch.setattr(u, "SLOW_SEC", 0.1)
     st = {}
     assert u.step(st)["errors"] == 2 and sorted(seen) == sorted(u.CHAINS)
     seen.clear()
     r = u.step(st)
-    assert sorted(seen) == sorted(set(u.CHAINS) - {"base"}) and r["chains"]["base"] == {"rest": True} and r["errors"] == 1      # 枠の断りはすぐ返るので休ませない
-    st["rest"]["base"] = 0
+    assert sorted(seen) == sorted(set(u.CHAINS) - {"polygon"}) and r["chains"]["polygon"] == {"rest": True}       # 在庫のある所と、すぐ返った所は休ませない
+    st["rest"]["polygon"] = 0
     seen.clear()
     u.step(st)
-    assert "base" in seen
+    assert "polygon" in seen
 
 
 def test_warm_finds_routes_before_the_stock_appears(monkeypatch):
