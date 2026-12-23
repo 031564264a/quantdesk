@@ -137,9 +137,11 @@ def clean(monkeypatch):
 
 def setup(tmp_path, monkeypatch, chain="polygon", start=T0 + 1, **kw):
     clock = Clock(start)
+    off = kw.pop("off", {})
     api = Api(tmp_path, clock, chain, **kw)
     monkeypatch.setattr(e, "time", clock)
     monkeypatch.setattr(e.Watch, "start", lambda self: None)       # 同じスレッドで run() を呼ぶ
+    monkeypatch.setattr(e, "OFF", off)               # 仕組みのテストは、止めていない状態で行う
     return api, clock
 
 
@@ -429,3 +431,14 @@ def test_unit_failure_keeps_the_usual_intents(unit, monkeypatch):
         raise RuntimeError("x")
     monkeypatch.setattr(m, "early", boom)
     assert m.step({})["intents"] == ["usual"]
+
+
+def test_avalanche_is_off_and_polygon_is_on(tmp_path, monkeypatch):
+    """12-23 夜：30 日の再現で赤字だった Avalanche は依頼を受けない。Polygon は受ける。"""
+    off = dict(e.OFF)
+    assert list(off) == ["avalanche"]
+    api, _ = setup(tmp_path, monkeypatch, "avalanche", off=off)
+    assert "止めている" in give(api)
+    assert ("avalanche", USER.lower()) not in e._WATCH and ("avalanche", USER.lower()) not in e._ROWS and api.sent == []
+    api, _ = setup(tmp_path, monkeypatch, "polygon", off=off)
+    assert give(api) == "割れる時刻を待っている"

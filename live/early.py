@@ -29,6 +29,10 @@ UNITS = {"fb_liq_aave2_avax": "avalanche", "fb_liq_aave2v3_avax": "avalanche", "
 # （過去 9 件の勝者のブロックは、割れる秒の 0.02〜1.8 秒後。大口は 0.4〜1.0 秒後）
 CHAINS = {"avalanche": {"pool": "0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C", "block_sec": None, "offset": 0.0, "late": 1.0, "min_tip": 0},
           "polygon": {"pool": "0x8dFf5E27EA6b7AC08EbFdf9eB090F32ee9a30fcf", "block_sec": 1.5, "offset": 0.30, "late": 0.35, "min_tip": 30 * 10 ** 9}}
+# 止めているチェーン（依頼は受けない）。12-23 夜：過去 30 日の利息の型 23 件に今の値段の決め方を当てると、Avalanche は全部勝っても −3.8 ドル
+# （勝率 50% で −21.8）。取り消しでもガスの上限の半分を払い（大口で 1 回 5 ドル）、大きい 3 件の勝者は 3,709・4,025・6,129 gwei で上限 2,500 を超える。
+# Polygon は損益 0 の勝率が 12%（負けても使った分だけ）なので続ける。notes/deposit-1223/interest-30d.md。再開するときは数字で確かめてから消す
+OFF = {"avalanche": "Avalanche は止めている（30 日の再現で、全部勝っても赤字）"}
 ARM_SEC, LATE_SEC = 1200, 60     # 割れる見込みの何秒前から、何秒後まで受けるか
 ROW_SEC = 150                    # 単位がこの秒数、同じ人の依頼を出さなければ捨てる（返した・値段が動いた）
 SPAN_SEC = 900                   # 割れる時刻を探す幅（見込みから）
@@ -462,6 +466,8 @@ def arm(api, unit, to, it, selector, signer_fn, now, reviewed):
     chain, data, due = str(it.get("chain", "")), str(it.get("data", "")), it.get("due_at")
     if UNITS.get(unit) != chain or not chain:
         return "割れる前の送信を許していない単位・チェーン"
+    if chain in OFF:
+        return OFF[chain]
     if unit not in reviewed:
         return "契約がまだ審査されていない"
     if not to:
