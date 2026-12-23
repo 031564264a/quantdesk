@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "まとめ仕分け：まだ依頼していない証拠の取引の受領書の要約（tools/scout_batch_gather.py）",
- "answered_at": "2026-12-23 20:34:53 JST",
+ "answered_at": "2026-12-23 20:53:32 JST",
  "lane": "research",
  "txs": [
   {
@@ -204,10 +204,7 @@
   },
   {
    "tx": "0x881d4cd8fdc5163feae853f56b3566997413d286d35dd2c1937f053e17b43c30",
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   }
+   "error": "not_found"
   },
   {
    "tx": "0xdbfd72a1901cbb8d4fa24c58ede91a974531444c1c20f8aec1cd373473984494",
@@ -395,10 +392,33 @@
   },
   {
    "tx": "0xe9241a0d9a038bbc42513892003c9ec521582d403ab3ef98e15878fb10c1dc81",
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   }
+   "block": 71889724,
+   "status": 1,
+   "from": "0x682718efd1bd558afa17d02b1cd328bc705b5cef",
+   "to": "0xf59b378eea9aec70646acfcc04c44e275d06229d",
+   "selector": "0xe00d469f",
+   "value_wei": "0",
+   "gas_used": 1474607,
+   "gas_cost_wei": "8848238321647",
+   "n_logs": 60,
+   "erc20_net": {
+    "0x0000000000000000000000000000000000000000": {
+     "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee": "-131414809175468745"
+    },
+    "0x682718efd1bd558afa17d02b1cd328bc705b5cef": {
+     "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee": "125156961119494043",
+     "0x4200000000000000000000000000000000000006": "1371942200934541982",
+     "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": "-4382284"
+    },
+    "0x9beb95cced809c0667bbb6577ee4066ac5cc1156": {
+     "0x3f5bf3edac59d650d8fdf9657a71f2f904a3a4ee": "6257848055974702"
+    },
+    "0xec3c3755b9ded4a2960ef50c9b48c1694ce274c2": {
+     "0x4200000000000000000000000000000000000006": "-1371942200934541982",
+     "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf": "4382284"
+    }
+   },
+   "wrap_net": {}
   },
   {
    "tx": "0xe93a2686e60a51b9b924f679be7f77357b52363b478e54155cb091cf4505baf0",
@@ -662,6 +682,5 @@
    "tx": "0xbbe913220a4041b64d473ea57bddc6514a11a809b4233679cedbf86584ebf48a",
    "error": "not_found"
   }
- ],
- "busy": 2
+ ]
 }
