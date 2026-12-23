@@ -208,7 +208,8 @@ def _mc_part(part, block):
         return list(decode(["(bool,bytes)[]"], call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]), block=block))[0])
     except RpcError as e:
         m = str(e).lower()
-        if len(part) > 1 and ("out of gas" in m or "gas required exceeds" in m):      # 重すぎたら半分に割る
+        if len(part) > 1 and ("out of gas" in m or "gas required exceeds" in m or ("reverted" in m and e.data in ("", "0x"))):
+            # 重すぎたら半分に割る。12-23：zkSync の提供元は、ガス切れを「execution reverted・data 0x」とだけ返す（tryAggregate(false) は中の失敗では取り消しにならない）
             h = len(part) // 2
             return _mc_part(part[:h], block) + _mc_part(part[h:], block)
         raise

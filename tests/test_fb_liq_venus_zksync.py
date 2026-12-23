@@ -461,3 +461,45 @@ def test_log_range_is_halved_when_refused(env, monkeypatch):
     st = {}
     r = u.step(st)
     assert r["fail_kind"].get("rpc_range", 0) >= 1 and st["chunk"] < u.LOG_CHUNK and r["borrowers"] == 0
+
+
+def test_empty_revert_of_a_batch_is_split(monkeypatch):
+    """12-23：提供元がガス切れを「execution reverted・data 0x」で返しても、半分に割って全員を読む（前は 1 回分の見張りが丸ごと落ちた）。
+    1 人でもだめなとき・理由の付いた取り消しのときは、そのまま例外にする。"""
+    calls = []
+
+    def limited(to, data, frm=None, override=None, block="latest"):
+        part = decode(["bool", "(address,bytes)[]"], data[4:])[1]
+        calls.append(len(part))
+        if len(part) > limit:
+            raise u.RpcError(err)
+        return encode(["(bool,bytes)[]"], [[(True, c[1]) for c in part]])
+    monkeypatch.setattr(u, "call", limited)
+    want = [("0x" + "11" * 20, bytes([i])) for i in range(100)]
+    limit, err = 50, {"code": 3, "message": "execution reverted", "data": "0x"}
+    assert [r[1] for r in u.multicall(want)] == [c[1] for c in want] and calls == [100, 50, 50]
+    limit = 0
+    with pytest.raises(u.RpcError):
+        u.multicall(want[:4])
+    calls.clear()
+    limit, err = 50, {"code": 3, "message": "execution reverted", "data": "0x08c379a0"}
+    with pytest.raises(u.RpcError):
+        u.multicall(want)
+    assert calls == [100]
+
+
+def test_log_width_comes_back_to_just_under_the_refused_one(monkeypatch):
+    """12-23：提供元の上限が 3,800 ブロックのとき、2,500 に下がったきりだった幅が 3,000 台に戻って止まる（古い側のさかのぼりが速くなる）。"""
+    seen = []
+
+    def logs(vs, frm, to):
+        seen.append(to - frm)
+        if to - frm > 3800:
+            raise u.RpcError({"code": -32000, "message": "block range limit is 3800"})
+        return []
+    monkeypatch.setattr(u, "get_logs", logs)
+    st = {"market": {"v": []}, "fwd": 40_000_000, "back": 39_000_000, "back_floor": 1}
+    for _ in range(12):
+        u.scan(st, 40_000_000 + u.LOG_LAG, {"fail_kind": {}, "errors": 0})
+    late = seen[-12:]
+    assert min(late) > 3000 and max(late) <= 3800 and len(set(late)) == 1

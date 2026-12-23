@@ -171,7 +171,8 @@ def _mc_part(part, block):
         return list(decode(["(bool,bytes)[]"], call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]), block=block))[0])
     except RpcError as e:
         m = str(e).lower()
-        if len(part) > 1 and ("out of gas" in m or "gas required exceeds" in m):      # 重すぎたら半分に割る
+        if len(part) > 1 and ("out of gas" in m or "gas required exceeds" in m or ("reverted" in m and e.data in ("", "0x"))):
+            # 重すぎたら半分に割る。12-23：zkSync の提供元は、ガス切れを「execution reverted・data 0x」とだけ返す（tryAggregate(false) は中の失敗では取り消しにならない）
             h = len(part) // 2
             return _mc_part(part[:h], block) + _mc_part(part[h:], block)
         raise
@@ -362,6 +363,7 @@ def scan(state, head, res):
             k = rpc_kind(e)
             fail(res, k, "logs:" + str(e)[:100])
             if k == "rpc_range" and chunk > MIN_CHUNK:
+                state["chunk_cap"] = max(MIN_CHUNK, chunk * 9 // 10)      # 断られた幅より少し狭い所を上限として覚える
                 chunk = state["chunk"] = max(MIN_CHUNK, chunk // 2)
             return None
 
@@ -389,6 +391,7 @@ def scan(state, head, res):
             break
         add(got[0])
         state["back"] = frm
+        chunk = state["chunk"] = max(chunk, min(state.get("chunk_cap", LOG_CHUNK), chunk * 5 // 4))      # 12-23：狭くした幅を、断られない所まで戻す
     return fresh
 
 
