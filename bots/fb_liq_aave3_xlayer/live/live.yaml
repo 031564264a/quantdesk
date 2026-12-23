@@ -1,0 +1,10 @@
+# 2026-12-23 earner-fable-pc（Fable 5.2）。審査前（live/ai_reviewed.json には載っていない。載せるのは判定役）。
+# 契約：AaveForkLiquidator。bots/fb_liq_aave3_linea/live/Contract.sol（12-23 03:00 に判定役が確かめたもの）と 1 文字も変えていない（tests が確かめる）。
+# 清算するプール自身の flashLoanSimple（src 2、手数料 0.05%）で借りる。Morpho・Vault・別の Pool（aave）は置かない（0）。
+# X Layer（okb）は live/ai_live.py の CASH・NATIVE_CG にまだ無い。足すまで送られない（notes/fb/2026-12-23-2005-fb_liq_aave3_xlayer.md）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [okb]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_okb: [0xe3f3caefdd7180f884c01e57f65df979af84f116, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000]
