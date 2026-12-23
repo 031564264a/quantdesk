@@ -1,0 +1,9 @@
+# 2026-12-23 builder-fable（Fable 5.2）。契約の確認は作った本人以外がする（live/ai_reviewed.json には載せていない）。
+# 契約：VenusFlashLiquidator。PancakeSwap v3 の 0.01% のプールの flash で借り、Venus Core の liquidateBorrow → redeem → SyncSwap で換金して返す。
+# 本番に要るもの：live/ai_live.py の CALLBACKS に pancakeV3FlashCallback（プールが必ず呼び返す名前。呼び出し元は契約が確かめている）。
+guarantor: atomic_revert
+entry: liquidate
+contract: VenusFlashLiquidator
+chains: [zksync]
+# constructor(owner, comptroller) の 2 番目
+args_zksync: [0xdde4d098d9995b659724ae6d5e3fb9681ac941b1]
