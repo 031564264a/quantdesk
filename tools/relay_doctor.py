@@ -22,6 +22,7 @@ CLOG_STREAK = 3
 BAD_SEC, REBUILD_SEC = 86400, 6 * 3600
 HISTORY = 192
 KEY_DEAD = re.compile(r"api key (?:is |has been |was )?(?:disabled|deactivated|suspended|revoked|expired)", re.I)   # 12-23 meta（P176）：直せるのはオーナーだけなので、名前を出す
+QUOTA_OUT = re.compile(r"monthly (?:free )?(?:request |usage |credit )?(?:limit|quota)|payment required", re.I)   # 12-23 meta（P177）：無料枠の使い切り・支払い待ち。点検には何も出ていなかった
 FAIL_KINDS = ("timeout", "server_error", "rate_limited", "bad_response")
 
 
@@ -115,13 +116,17 @@ def examine(st, public, state, now):
     actions = [f"公開ノード {n} を 24 時間外す（失敗が続いた）" for n in new_bad]
     if rebuild:
         actions.append("公開ノードの一覧を作り直して中継を再起動")
-    dead = sorted(p["name"] for p in st.get("providers") or [] if (p.get("cooldown_sec") or 0) > 0
-                  and KEY_DEAD.search(str(((p.get("last_err") or {}).get("plan_limited") or {}).get("message", ""))))
+    plan = {p["name"]: str(((p.get("last_err") or {}).get("plan_limited") or {}).get("message", ""))
+            for p in st.get("providers") or [] if (p.get("cooldown_sec") or 0) > 0}
+    dead = sorted(k for k, m in plan.items() if KEY_DEAD.search(m))
+    out = sorted(k for k, m in plan.items() if QUOTA_OUT.search(m) and k not in dead)
     if dead:
         actions.append(f"鍵が止められている提供元 {len(dead)}（オーナーの確認が要る）")
+    if out:
+        actions.append(f"無料枠の使い切り・支払い待ちの提供元 {len(out)}（{'・'.join(sorted({k.split('_')[0] for k in out}))}）")
     hist = ((state.get("history") or []) + [row])[-HISTORY:]
     rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "ok": not clogged, **row,
-           "clogged": clogged[:12], "actions": actions, "key_dead": dead, "excluded_nodes": len(bad),
+           "clogged": clogged[:12], "actions": actions, "key_dead": dead, "quota_out": out, "excluded_nodes": len(bad),
            "slowed": sorted((p["name"] for p in st.get("providers") or [] if p.get("rps_now", 0) < p.get("rps", 0)))[:40],
            "history": hist}
     new = {"snap": cur, "clog": streaks, "strikes": {} if rebuild else strikes, "bad": bad, "history": hist,

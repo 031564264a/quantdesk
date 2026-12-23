@@ -85,6 +85,9 @@ TWIN_POLL_SEC = 15.0      # 本番と同じ市場の試し打ち：見直しの�
 # 見張る借り手がいない市場は 1 秒（前は 0.2〜0.5 秒おきに番号だけ読み、中継の枠を使っていた）
 FAST_BLOCK_SEC, SLOW_POLL_SEC, IDLE_POLL_SEC = 1.0, 0.25, 1.0
 HEAD_SHARE_SEC = 0.15     # 同じチェーンの市場どうしでブロック番号を使い回す時間
+# 12-23 meta（P172）：新しいブロックを見た直後、次がまだ来ない間は番号を聞かない（秒）。Polygon は 12 の時間帯の平均がどれも 1.44〜1.53 秒おき。
+# dRPC の月の枠が切れて中継の空きが減り、待ちの割合が 0.22 → 0.83 になった。間隔が安定しているチェーンだけに書く
+HEAD_QUIET_SEC = {"polygon": 0.9}
 TAG = threading.local()   # チェーンごとのスレッドで「latest」か「pending」か
 FULL_SCAN_SEC = 600
 WATCH_HF = 1.05
@@ -461,7 +464,7 @@ def submit(fn, *a):
     return POOL.submit(job)
 
 
-_HEADS, _HEAD_LOCKS = {}, {}
+_HEADS, _HEAD_LOCKS, _HEAD_NEW = {}, {}, {}
 _HEADS_LOCK = threading.Lock()
 
 
@@ -472,9 +475,12 @@ def head_of(chain):
         lk = _HEAD_LOCKS.setdefault(c, threading.Lock())
     with lk:
         t, h = _HEADS.get(c, (0.0, None))
-        if h is None or time.monotonic() - t > HEAD_SHARE_SEC:
-            h = int(rpc(c, "eth_blockNumber", []), 16)
+        now = time.monotonic()
+        if h is None or now - t > HEAD_SHARE_SEC and now - _HEAD_NEW.get(c, -1e9) >= HEAD_QUIET_SEC.get(c, 0.0):
+            old, h = h, int(rpc(c, "eth_blockNumber", []), 16)
             _HEADS[c] = (time.monotonic(), h)
+            if old is not None and h == old + 1:      # 2 つ以上進んだとき（遅れているとき）は休まない
+                _HEAD_NEW[c] = time.monotonic()
         return h
 
 
