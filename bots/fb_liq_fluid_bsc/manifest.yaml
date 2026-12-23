@@ -1,0 +1,22 @@
+name: fb_liq_fluid_bsc
+author: earner/opus-5.6
+type: liquidation            # Fluid（Instadapp）の金庫（T1 型）の清算。借りる → 清算 → 売る → 返す を 1 取引
+template: none
+chain: bsc
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（0x8f73b65b（Morpho の写し）のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（contracts/Contract.sol の FluidLiquidator）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: active, competition: いる（12-05 の 17 件は 6 者、首位が 12 件）, capital: フラッシュ}
+earner_evidence: >
+  Fluid の VaultFactory 0x324c5dc1fc42c7a4d43d92df1eba58a54d13bf2d の BSC の金庫（Venus Flux）。12-05 の値下がりの日の、読めた 1 万ブロックに清算 17 件。
+  まねる相手 0xa8fcef0f8959befccd10060df57e51fad3fb44cc が 12 件。
+  0x39088191b78d10e1bcbee488e1d1eddedcdc3c0967adc9539036a90a6df0a4b7（137443286、178.14 USDC を返し +4.80921 USDC）、
+  0x8cb0945eccb01e7ea14ec25412302fbf0c03fcae3ec1f88ab3bd233d5e5a00cf（137443206、8.27 USDC を返し +0.24407 USDC）。
+expectation:
+  expected: "値下がりの日に集中。静かな日の件数と、何ブロック開いているかは未測定（調査役の 35 日分の依頼 scout-20261223-2312-venusflux-bsc-0/1 と race・replay で見る）。"
+  good_signs: ["replay_cum に positive が出る", "positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回（state override か multicall が中継を通らない）", "replay_cum が same_block ばかり", "race_cum が lost_race だけ"]
+  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]

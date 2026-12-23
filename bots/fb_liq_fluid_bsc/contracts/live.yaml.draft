@@ -1,0 +1,10 @@
+# 12-23 稼ぎ手（earner-pc）。審査前（live/ai_reviewed.json には載せていない。作った役は載せない）。
+# 契約：FluidLiquidator（fb_liq_fluid_base と同じ中身に、PancakeSwap v3 と BSC の貸し手の呼び返しの入口を足したもの）。
+# 手数料なしのフラッシュローンで借り、Fluid（Venus Flux）の金庫（T1 型）の清算を返し、担保をプール直で売って返す。
+# 利益が minProfit 未満・換金不足・返す通貨や担保の余りは、どれも取り消し。利益は USDT・USDC・WBNB で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: FluidLiquidator
+chains: [bsc]
+# constructor(owner, 貸し手, WBNB) の 2 番目以降
+args_bsc: [0x8f73b65b4caaf64fba2af91cc5d4a2a1318e5d8c, 0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c]
