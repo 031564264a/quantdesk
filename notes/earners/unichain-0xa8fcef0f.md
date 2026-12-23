@@ -1,0 +1,5 @@
+# unichain 0xa8fcef0f8959befccd10060df57e51fad3fb44cc
+
+Morpho（Unichain）の清算者の契約。担保を Uniswap v4 で売って返す・元手なし（notes/earners/2026-12-23-unichain-morpho-liquidation.md）。
+
+証拠の取引：0x7c0b5014b8fa08044a62244415d2891c248888b426da556ae9751c9ea0605434、0x4c5b9ed7f3e56995b007b58273d1d2009c6a1de0dbbac72c2642663c13342d44、0x2a2067d8831dd60baf4b01a3c822d453258067c1ebec7888a3145297c4f49f2b
