@@ -1,4 +1,4 @@
-"""fb_auction_comet_multi：Compound v3（Comet）が引き取った担保の割引売りを、5 チェーンで見て、本番で送るのと同じ取引の eth_call で試算する paper の単位。
+"""fb_auction_comet_multi：Compound v3（Comet）が引き取った担保の割引売りを、6 チェーンで見て、本番で送るのと同じ取引の eth_call で試算する paper の単位。
 
 作り手：earner（Claude Opus 5.6、2026-12-23）。実資金なし・送信なし・鍵なし。
 まねた相手（notes/earners/2026-12-23-comet-buycollateral-crash-day.md）：
@@ -9,7 +9,7 @@
 
 しくみ：割れた口座は absorb で Comet に引き取られ、担保は Comet の在庫になる。準備金が目標より少ない間、誰でも buyCollateral で割引の値段で買える。
 やること（1 回）：チェーンごとに在庫を 1 回のまとめ読みで見る → 在庫があれば CometBuyer.buy(...)（live/Contract.sol：Aave v3 のフラッシュローン → 買う → 売る → 返す）を
-  道 × 額でまとめて試す → ガス後プラスなら依頼（intents）を出す → 在庫が減ったら、他人の買い取りと見比べて won_race / lost_race を数える。
+  道 × 額でまとめて試す → 送る係が見込む費用が 1 回の上限に収まるものから、いちばん残るものを選ぶ（12-23 P174）→ ガス後プラスなら依頼（intents）を出す → 在庫が減ったら、他人の買い取りと見比べて won_race / lost_race を数える。
 自分では引き取り（absorb）を起こさない（引き取りと同じ取引で買う速さ勝負には入らない）。
 他人の利益は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
@@ -73,6 +73,13 @@ CHAINS = {
         "usdc": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
         "native_src": ("0xc3d688b66703497daa19211eedff47f25384cdc3", "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"),
         "v3": (UNI, PANCAKE), "cl": (), "alg": (), "pools": (), "l1_usd": 0.0, "min_usd": 100.0},
+    # 12-23：12-05 の買い取り 3 件（0xa571bb54…・0x0b7a2547…）は全部小さい（合わせて 約 27 ドル）。相手の売り場 0x586733…・0x903753… は PancakeSwap の工場から見つかる
+    "linea": {
+        "comets": ("0x8d38a3d6b3c3b7d96d6536da7eef94a9d7dbc991",),
+        "lender": "0xc47b8c00b0f69a36fa203ffeac0334874574a8ac", "weth": "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f",
+        "usdc": "0x176211869ca2b568f2a7d4ee941e073a821ee1ff",
+        "native_src": ("0x8d38a3d6b3c3b7d96d6536da7eef94a9d7dbc991", "0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f"),
+        "v3": ("0x31fafd4889fa1269f7a13a66ee0fb458f27d72a9", PANCAKE), "cl": ("0xae334f70a7fc44fcc2df9e6a37bc032497cf80f1",), "alg": (), "pools": (), "l1_usd": 0.0, "min_usd": 5.0},
 }
 V3_FEES = (100, 500, 2500, 3000, 10000)
 CL_TICKS = (1, 10, 50, 100, 200)
@@ -83,10 +90,16 @@ MARKET_TTL, ROUTES_TTL = 6 * 3600, 6 * 3600
 WARM_SEC = 20                                   # 静かな間に、1 チェーンにつきこの秒数ごとに 1 組ずつ道を調べておく（在庫が出てから探すと最初の数秒を失う）
 MAX_ROUTES, TOP_ROUTES = 20, 3
 FRACS = ((1, 1), (1, 2), (1, 5), (1, 20))      # 在庫のうち買う割合
-ABS_USD = (300.0, 1000.0, 3000.0, 10000.0, 30000.0, 100000.0, 300000.0)      # 割合のほかに試す額（ドル）。売り場が浅いときは小さい額だけ黒字になる
+ABS_USD = (300.0, 1000.0, 3000.0, 10000.0, 15000.0, 20000.0, 25000.0, 30000.0, 40000.0, 50000.0, 70000.0, 100000.0, 300000.0)      # 割合のほかに試す額（ドル）。売り場が浅いときは小さい額だけ黒字になる
 NO_PROFIT = 2 ** 255                            # 届かない最低利益（まとめて試すとき）
 PROBE_BATCH, PROBE_GAS, SIM_GAS = 8, 30_000_000, 8_000_000
 GAS_FALLBACK = 1_200_000
+# 送る係（live/ai_live.py の execute・fees・fit_fee）が 1 回の費用をどう見込むか。値は live/limits.yaml の写し（12-23）。上げ下げはここではしない
+TX_LIMIT_USD = 2.0                              # x_per_tx_usd。これを超える見込みの取引は送られない
+TX_ROOM = 0.999                                 # 送る係が上限に掛ける余り
+GAS_CAP_GWEI = {"ethereum": 0.7, "arbitrum": 3.0, "base": 0.85, "polygon": 500.0, "optimism": 0.5}      # max_gas_gwei。無いチェーンは価格の上限なし
+FEE_HEADROOM = 1.15                             # 見てから送るまでに基本料金が上がる分（12-05 の Arbitrum は 1 秒で 約 7%、送るまで 0.6〜3.4 秒）
+ONE_GAS, MAX_GAS_ASKS = 1_600_000, 16           # このガスまで払えるなら、いちばん良い 1 つだけ見積もる。払えないときに 1 度に見積もる候補の数
 MAX_LOTS = 3                                    # 1 回に 1 チェーンで試算する在庫の数（大きい順）
 STEP_BUDGET_SEC = 24
 SLOW_SEC = 3                                    # これより長くかかって、しかも読めなかったチェーンは、REST_SEC 休ませる。読めたなら遅くても休ませない（在庫を見落とす）（12-23 14:20：Polygon の「枠が無い」の返事が約 20 秒かかり、1 回が 20.3 秒だった）
@@ -412,8 +425,85 @@ def probe(chain, lot, jobs, reverts, block="latest", deadline=None):
     return out
 
 
-def simulate(state, chain, lot, now, deadline, reverts, block="latest"):
-    """全部の道を 2 通りの額で比べ、良い道だけ残りの額も試す。最後に、いちばん良いものを本番と同じ取引で確かめる。"""
+def send_cost(gas, fee, px):
+    """送る係が見込む 1 回の費用（ドル）。gas は見積もり、fee は (基本料金, チップ, ガス価格の上限か None)（wei）。live/ai_live.py と同じ式：
+    ガスは 1.2 倍。1 ガスの値段は 基本料金 × 2 + チップ。上限の額に入らなければ、基本料金 × 1.125 + チップ まで下げてよい。"""
+    base, tip, cap = fee
+    gas, cap = int(gas * 1.2), base * 2 + tip if cap is None else cap
+    top_fee, tip = min(base * 2 + tip, cap), min(tip, cap)
+    if top_fee < cap:                               # 上限の表に無いチェーンは、送る係も下げない（基本料金の 2 倍のまま）
+        room = int(TX_LIMIT_USD * TX_ROOM / px * 1e18 / gas)
+        if room >= (top_fee - tip) * 9 // 16 + tip:
+            top_fee = min(top_fee, room)
+    return gas * top_fee / 1e18 * px
+
+
+def fits(gas, fee, px, headroom=FEE_HEADROOM):
+    """基本料金が headroom 倍に上がっても、送る係の見込みが 1 回の上限に収まるか。"""
+    return send_cost(gas, (int(fee[0] * headroom), fee[1], fee[2]), px) <= TX_LIMIT_USD
+
+
+def read_fee(chain):
+    """→ (ガス価格, (基本料金, チップ, 上限))。基本料金が読めなければ、ガス価格で代える。"""
+    def ask(method, params):
+        try:
+            return rpc(chain, method, params)
+        except Exception:  # noqa: BLE001
+            return None
+    with ThreadPoolExecutor(2) as ex:
+        blk, tip = ex.submit(ask, "eth_getBlockByNumber", ["latest", False]), ex.submit(ask, "eth_maxPriorityFeePerGas", [])
+        price = int(rpc(chain, "eth_gasPrice", []), 16)
+        blk, tip = blk.result(), int(tip.result() or "0x0", 16)
+    cap = GAS_CAP_GWEI.get(chain)
+    return price, (int((blk or {}).get("baseFeePerGas") or hex(price), 16), tip, None if cap is None else int(cap * 1e9))
+
+
+def spread(xs, n):
+    """順番を保ったまま、端から端まで n 個以内に間引く。"""
+    return xs if len(xs) <= n else [xs[i * (len(xs) - 1) // (n - 1)] for i in range(n)]
+
+
+def choose(chain, lot, got, fee, px, block="latest"):
+    """試した (道, 額) から出すものを決める。→ ({route, amount, profit, data, gas, over}, 確認の答え か None)
+    送る係の見込みが 1 回の上限に収まるもののうち、ガス代の後にいちばん残るもの。値上がりの余り（FEE_HEADROOM）まで見て無ければ、いまの基本料金で収まるもの。どれも収まらなければ、今までどおり利益が最大のもの（over = True）。"""
+    best = {}
+    for g in sorted(got, key=lambda g: -g["profit"]):
+        if g["profit"] > 0:
+            best.setdefault((g["amount"], len(g["route"])), g)      # 段の数が違えばガスも違うので、額と段の数ごとに 1 つ
+    cands = [{**g, "data": buy_data(lot, g["amount"], g["route"])} for g in best.values()]
+    if not cands:
+        return None, None
+    usd = lambda g: g["profit"] / lot["scale"] * lot["base_usd"] - g["gas"][0] * (fee[0] + fee[1]) / 1e18 * px  # noqa: E731
+    with ThreadPoolExecutor(MAX_GAS_ASKS + 1) as ex:                # 本番と同じ取引の確認と、ガスの見積もりは同時に聞く（窓は数秒しか開かない）
+        check = ex.submit(confirm, chain, cands[0]["data"], block)
+
+        def ask(xs):
+            for g, gas in zip(xs, ex.map(lambda g: gas_of(chain, g["data"], block), xs)):
+                g["gas"] = gas
+
+        def fit(room):
+            return [g for g in cands if g.get("gas", (0, ""))[1] == "estimate" and fits(g["gas"][0], fee, px, room)]
+        ask(cands[:1] if fits(ONE_GAS, fee, px) else spread(cands, MAX_GAS_ASKS))
+        rest = [g for g in cands if "gas" not in g]
+        if not fit(FEE_HEADROOM) and rest and cands[0]["gas"][1] == "estimate":
+            ask(spread(rest, MAX_GAS_ASKS))
+        ok = fit(FEE_HEADROOM) or fit(1)
+        pick = max(ok, key=usd) if ok else cands[0]
+        pick["over"] = not ok and pick["gas"][1] == "estimate"
+        return pick, check.result() if pick is cands[0] else confirm(chain, pick["data"], block)
+
+
+def confirm(chain, data, block="latest"):
+    """本番と同じ取引（最低利益 0）の試算。→ 利益か、読めなかった理由（RpcError）。"""
+    try:
+        return decode(["uint256"], call(chain, DRY_ADDR, data, frm=DRY_OWNER, override=dry_override(chain), block=block, gas=SIM_GAS))[0]
+    except RpcError as e:
+        return e
+
+
+def simulate(state, chain, lot, now, deadline, reverts, fee, px, block="latest"):
+    """全部の道を 2 通りの額で比べ、良い道だけ残りの額も試す。最後に、送る係の上限に収まる中でいちばん良いものを本番と同じ取引で確かめる。
+    fee は (ガス価格, (基本料金, チップ, 上限)) を返す関数（試している間に読み終わる）。"""
     routes = routes_for(state, chain, lot, now)
     if not routes:
         reverts.append(("sim_revert_route", "no_pool"))
@@ -428,20 +518,13 @@ def simulate(state, chain, lot, now, deadline, reverts, block="latest"):
     rest = [x for x in amounts if x not in first]
     if rest and top and time.time() < deadline:       # いちばん小さい額でも通らなければ、大きい額は試さない
         got += probe(chain, lot, [(rt, x) for x in rest for rt in top[:TOP_ROUTES]], reverts, block, deadline)
-    if not got:
+    if not any(g["profit"] > 0 for g in got):
         return None
-    best = max(got, key=lambda g: g["profit"])
-    if best["profit"] <= 0:
+    pick, profit = choose(chain, lot, got, fee()[1], px, block)
+    if isinstance(profit, RpcError):
+        reverts.append(classify_revert(profit))
         return None
-    data = buy_data(lot, best["amount"], best["route"])
-    with ThreadPoolExecutor(1) as ex:                   # 本番と同じ取引の確認と、ガスの見積もりは同時に聞く（窓は数秒しか開かない）
-        gas = ex.submit(gas_of, chain, data, block)
-        try:
-            profit = decode(["uint256"], call(chain, DRY_ADDR, data, frm=DRY_OWNER, override=dry_override(chain), block=block, gas=SIM_GAS))[0]
-        except RpcError as e:
-            reverts.append(classify_revert(e))
-            return None
-        return {**best, "profit": profit, "data": data, "gas": gas.result()}
+    return {**pick, "profit": profit}
 
 
 def gas_of(chain, data, block="latest"):
@@ -504,7 +587,7 @@ def one_chain(state, chain, t0, res):
         fail(res, "price_unreliable", chain)
         return
     pool = ThreadPoolExecutor(1)
-    price = pool.submit(rpc, chain, "eth_gasPrice", [])      # 試算と同時に聞く
+    price = pool.submit(read_fee, chain)      # 試算と同時に聞く
     pool.shutdown(wait=False)
     deadline = t0 + STEP_BUDGET_SEC
     for lot in todo[:MAX_LOTS]:
@@ -514,7 +597,7 @@ def one_chain(state, chain, t0, res):
         ek, reverts = f"{chain}|{lot['key']}", []
         res["opportunities"] += ek not in eps and ek not in state.setdefault("seen_lots", {})
         state.setdefault("seen_lots", {})[ek] = int(t0)
-        best = simulate(state, chain, lot, t0, deadline, reverts)
+        best = simulate(state, chain, lot, t0, deadline, reverts, price.result, native_usd)
         for _, name in reverts:
             res["revert_detail"][name] = res["revert_detail"].get(name, 0) + 1
         c = {"chain": chain, "comet": lot["comet"], "asset": lot["asset"], "stock_usd": round(lot["usd"], 2), "block": head}
@@ -526,17 +609,18 @@ def one_chain(state, chain, t0, res):
             eps.pop(ek, None)
             continue
         gas, src = best["gas"]
-        gas_price = int(price.result(), 16)
+        gas_price, fee = price.result()
         p_usd = best["profit"] / lot["scale"] * lot["base_usd"]
         cost = gas * gas_price / 1e18 * native_usd + CHAINS[chain]["l1_usd"]
         net = p_usd - cost
         c.update({"result": "sim_ok", "amount": str(best["amount"]), "hops": len(best["route"]), "profit_usd": round(p_usd, 6), "gas": gas, "gas_src": src,
-                  "gas_usd": round(cost, 6), "net_usd": round(net, 6)})
+                  "gas_usd": round(cost, 6), "net_usd": round(net, 6), "send_usd": round(send_cost(gas, fee, native_usd), 4), "over_limit": best["over"]})
         if net <= 0:
             fail(res, "sim_negative")
             eps.pop(ek, None)
             continue
         res["sim_positive_now"] += 1
+        res["over_limit_now"] += best["over"]           # 1 回の上限（TX_LIMIT_USD）に収まるものが無かった在庫の数。依頼は出すが、送る係が見送る見込み
         if t0 - asked.get(ek, 0) >= INTENT_REPEAT_SEC:
             asked[ek] = int(t0)
             res["offers"].append((net, {"chain": chain, "why": f"Comet {lot['comet'][:8]} の {lot['asset'][:8]} 純益 {net:.4f} ドル",
@@ -551,7 +635,7 @@ def one_chain(state, chain, t0, res):
 def step(state: dict) -> dict:
     t0 = time.time()
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}, "chains": {}, "candidates": [],
-           "revert_detail": {}, "sim_positive_now": 0, "offers": []}
+           "revert_detail": {}, "sim_positive_now": 0, "over_limit_now": 0, "offers": []}
     state["seen_lots"] = {k: t for k, t in state.get("seen_lots", {}).items() if t0 - t < 3600}      # 1 時間見えなかった在庫は、次に出たら新しい機会
     state["asked"] = {k: t for k, t in state.get("asked", {}).items() if t0 - t < 3600}
     for k in ("market", "stock", "episodes", "routes"):

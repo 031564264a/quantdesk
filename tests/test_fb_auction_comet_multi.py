@@ -53,7 +53,7 @@ def test_gate_and_manifest():
     from agents_ds.builder import check_code
     from live.ai_live import CASH, NATIVE_CG, static_check
     src = (UNITDIR / "unit.py").read_text(encoding="utf-8")
-    # 5 チェーンを同時に見るための 1 つだけ例外（fb_keeper_ripcord と同じ使い方）
+    # 6 チェーンを同時に見るための 1 つだけ例外（fb_keeper_ripcord と同じ使い方）
     assert check_code(src) == ["使えない import: concurrent.futures"] and "8545/live" not in src and "8545/paper/" in src and "@@" not in src
     m = yaml.safe_load((UNITDIR / "manifest.yaml").read_text(encoding="utf-8"))
     y = yaml.safe_load((UNITDIR / "live" / "live.yaml").read_text(encoding="utf-8"))
@@ -78,6 +78,70 @@ def test_amounts_and_floor():
     assert xs == sorted(xs, reverse=True) and xs[0] == lot["need"] and xs[-1] == 300 * 10 ** 6 and max(xs) <= lot["need"]
     assert u.amounts_of({**lot, "need": 100 * 10 ** 6, "usd": 100.0})[0] == 100 * 10 ** 6
     assert u.min_profit_floor(1000, 1.0, 0.1) == 500 and u.min_profit_floor(1000, 1.0, 0.5) == 751 and u.min_profit_floor(1000, 1.0, 5) == 1000
+
+
+def test_send_cost_is_the_senders_formula(monkeypatch):
+    """単位の見込みが、送る係（live/ai_live.py の fees → fit_fee → 費用）と同じ数になること。上限の写しが本物より高くないこと。"""
+    import yaml
+    from live import ai_live
+    lim = yaml.safe_load((ROOT / "live" / "limits.yaml").read_text(encoding="utf-8"))
+    assert u.TX_LIMIT_USD <= lim["x_per_tx_usd"]
+    for ch in u.CHAINS:
+        real = ai_live.chain_cap(lim, ch)
+        assert (u.GAS_CAP_GWEI.get(ch) is None) == (real is None) and (real is None or u.GAS_CAP_GWEI[ch] <= real), ch
+    for ch, base, tip, px in (("arbitrum", 1_137_000_000, 0, 1335.8), ("arbitrum", 1_700_000_000, 0, 1335.8), ("arbitrum", 20_000_000, 0, 1335.8),
+                              ("base", 350_000_000, 1_000_000, 1335.8), ("polygon", 300 * 10 ** 9, 30 * 10 ** 9, 0.1), ("linea", 1_137_000_000, 10 ** 7, 1335.8)):
+        cap = u.GAS_CAP_GWEI.get(ch)
+        limits = {"max_gas_gwei": {} if cap is None else {ch: cap}}
+        monkeypatch.setattr(ai_live, "rpc", lambda c, m, p: {"baseFeePerGas": hex(base)} if m == "eth_getBlockByNumber" else hex(tip))
+        for est in (650_000, 900_000, 1_434_971):
+            mf, t, top = ai_live.fees(ch, limits)
+            gas = int(est * 1.2)
+            if mf < top:
+                mf = ai_live.fit_fee(mf, (mf - t) * 9 // 16 + t, gas, px, u.TX_LIMIT_USD * 0.999)
+            assert u.send_cost(est, (base, tip, None if cap is None else int(cap * 1e9)), px) == pytest.approx(gas * mf / 1e18 * px, rel=1e-9), (ch, est)
+
+
+def _choose(monkeypatch, base_gwei, gas, profits, fail=()):
+    lot = {"comet": u.ZERO, "asset": u.ZERO, "scale": 10 ** 6, "base_usd": 1.0}
+    got = [{"route": [[u.ZERO, 0, u.ZERO]] * h, "amount": x, "profit": int(p * 1e6)} for (x, h), p in profits.items()]
+    size = {u.buy_data(lot, g["amount"], g["route"]): (g["amount"], len(g["route"])) for g in got}
+    asked = []
+
+    def gas_of(ch, data, block="latest"):
+        asked.append(size[data])
+        return (u.GAS_FALLBACK, "fallback") if size[data] in fail else (gas[size[data]], "estimate")
+    monkeypatch.setattr(u, "gas_of", gas_of)
+    monkeypatch.setattr(u, "confirm", lambda ch, data, block="latest": int(profits[size[data]] * 1e6))
+    pick, profit = u.choose("x", lot, got, (int(base_gwei * 1e9), 0, 3 * 10 ** 9), 1335.8)
+    return pick, profit, asked
+
+
+def test_choose_the_best_that_fits_the_limit(monkeypatch):
+    # 12-05 の Arbitrum、ブロック 530253487 の本物の値（1 段）
+    gas = {(100000, 1): 1434971, (70000, 1): 1157663, (50000, 1): 987398, (40000, 1): 939944, (30000, 1): 856315, (20000, 1): 784749, (10000, 1): 712249}
+    usd = {(100000, 1): 2742.72, (70000, 1): 2299.4, (50000, 1): 1815.18, (40000, 1): 1520.57, (30000, 1): 1191.12, (20000, 1): 826.81, (10000, 1): 428.31}
+    pick, profit, asked = _choose(monkeypatch, 0.02, gas, usd)                 # ふだんの基本料金：前と同じものを、見積もり 1 回で選ぶ
+    assert (pick["amount"], pick["over"], asked) == (100000, False, [(100000, 1)]) and profit == 2742720000
+    pick, profit, _ = _choose(monkeypatch, 1.137 / u.FEE_HEADROOM, gas, usd)
+    assert (pick["amount"], pick["over"], profit) == (40000, False, 1520570000)
+    assert _choose(monkeypatch, 1.137, gas, usd)[0]["amount"] == 20000            # 基本料金が 1.15 倍に上がっても収まるもの
+    pick, _, _ = _choose(monkeypatch, 1.45, gas, usd)                          # 余りまでは無理でも、いまの値段なら収まるもの
+    assert (pick["amount"], pick["over"]) == (10000, False)
+    pick, profit, _ = _choose(monkeypatch, 2.0, gas, usd)                      # どれも収まらない：前と同じものを選び、印を付ける
+    assert (pick["amount"], pick["over"], profit) == (100000, True, 2742720000)
+    # 段の少ない道は、利益が少し小さくても収まれば選ばれる
+    pick, _, _ = _choose(monkeypatch, 1.137, {(9, 3): 1_200_000, (9, 1): 700_000}, {(9, 3): 100, (9, 1): 90})
+    assert len(pick["route"]) == 1 and not pick["over"]
+    # 見積もりが読めないものは、収まるとは言わない。1 つも読めなければ前と同じもの
+    assert _choose(monkeypatch, 1.137, gas, usd, fail={(20000, 1)})[0]["amount"] == 10000
+    pick = _choose(monkeypatch, 1.137, gas, usd, fail=set(gas))[0]
+    assert pick["amount"] == 100000 and pick["gas"][1] == "fallback" and not pick["over"]
+
+
+def test_spread_keeps_both_ends():
+    assert u.spread([1, 2, 3], 12) == [1, 2, 3] and u.spread(list(range(30)), 12)[0] == 0 and u.spread(list(range(30)), 12)[-1] == 29
+    assert len(set(u.spread(list(range(30)), 12))) == 12
 
 
 def test_routes_have_the_earners_paths(monkeypatch):
@@ -299,6 +363,7 @@ def test_step_on_chain(env, monkeypatch, l1_number):
     co, a, amt, hops, minp = decode(["address", "address", "uint256", u.HOP, "uint256"], raw[4:])
     assert raw[:4] == u.S_BUY and (co, a) == (env["comet"], weth) and hops == ((env["deep"], 0, usd),) and str(amt) == c["amount"]
     assert 0 < minp <= c["profit_usd"] * 10 ** 6 and "to" not in r["intents"][0]
+    assert c["over_limit"] is False and 0 < c["send_usd"] <= u.TX_LIMIT_USD and r["over_limit_now"] == 0
     json.dumps(st), json.dumps(r)
     # 2 回目：同じ機会は数え直さず、すぐには依頼も出し直さない
     r = u.step(st)
@@ -311,6 +376,11 @@ def test_step_on_chain(env, monkeypatch, l1_number):
     assert env["t"](env["comet"], "buyCollateral(address,uint256,uint256,address)", [weth, 0, 1900 * 10 ** 6, env["other"]], env["other"])["status"] == "0x1"
     r = u.step(st)
     assert r["race_cum"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r["races_last"][-1]["who"] == env["other"].lower()
+    # 上限に収まるものが無い → 前と同じものを選び、成績に「上限を超える」と出す
+    with monkeypatch.context() as mp:
+        mp.setattr(u, "TX_LIMIT_USD", 1e-9)
+        r = u.step(st)
+        assert r["over_limit_now"] == 1 and r["candidates"][0]["over_limit"] is True and r["candidates"][0]["result"] == "sim_ok"
     # 浅い売り場だけなら、全部ではなく黒字になる額を選ぶ
     st["routes"][key]["r"] = [[[env["shallow"], 0, usd]]]
     c = u.step(st)["candidates"][0]
