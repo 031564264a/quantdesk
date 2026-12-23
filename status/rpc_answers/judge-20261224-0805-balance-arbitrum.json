@@ -1,0 +1,25 @@
+{
+ "id": "judge-20261224-0805-balance-arbitrum",
+ "chain": "arbitrum",
+ "by": "paper-judge",
+ "asked": "fb_liq_revert_* を急落の日のガス代で置けるか（ガス代の残高）",
+ "answered_at": "2026-12-24 08:18:22 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ],
+   "result": "0x638cdfa1975a2",
+   "ms": 2108.8
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": [],
+   "result": "0x1320f90",
+   "ms": 368.3
+  }
+ ]
+}
