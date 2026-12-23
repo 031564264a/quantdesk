@@ -1,0 +1,694 @@
+{
+ "id": "scout-20261223-1840-trove1-monad-1",
+ "chain": "monad",
+ "by": "scout",
+ "asked": "Liquity v1 型の清算（番地を絞らず）を 12-05 00:00 から約 2 日。ノートに無い小さい分家を見つける",
+ "answered_at": "2026-12-24 08:03:16 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a1cca3",
+     "toBlock": "0x7a1e02a"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a1d473",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a1e02b",
+     "toBlock": "0x7a1f3b2"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 297.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a1f3b3",
+     "toBlock": "0x7a2073a"
+    }
+   ],
+   "error": {
+    "message": "getLogs request exceeded max allowed range",
+    "code": -32012
+   },
+   "ms": 482.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a2073b",
+     "toBlock": "0x7a21ac2"
+    }
+   ],
+   "error": {
+    "message": "getLogs request exceeded max allowed range",
+    "code": -32012
+   },
+   "ms": 276.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a21ac3",
+     "toBlock": "0x7a22e4a"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a21b8b",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a22e4b",
+     "toBlock": "0x7a241d2"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 140.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a241d3",
+     "toBlock": "0x7a2555a"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7a241d3",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a2555b",
+     "toBlock": "0x7a268e2"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a2555b",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a268e3",
+     "toBlock": "0x7a27c6a"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 148.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a27c6b",
+     "toBlock": "0x7a28ff2"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 173.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a28ff3",
+     "toBlock": "0x7a2a37a"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7a28ff3",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a2a37b",
+     "toBlock": "0x7a2b702"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 6,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a2a443",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a2b703",
+     "toBlock": "0x7a2ca8a"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7a2b703",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a2ca8b",
+     "toBlock": "0x7a2de12"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x7a2cb53",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a2de13",
+     "toBlock": "0x7a2f19a"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 6,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a2df3f",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a2f19b",
+     "toBlock": "0x7a30522"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a2f19b",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a30523",
+     "toBlock": "0x7a318aa"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a3090b",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a318ab",
+     "toBlock": "0x7a32c32"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a318ab",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a32c33",
+     "toBlock": "0x7a33fba"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7a32c33",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a33fbb",
+     "toBlock": "0x7a35342"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 6,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a34407",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a35343",
+     "toBlock": "0x7a366ca"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7a35343",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a366cb",
+     "toBlock": "0x7a37a52"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a366cb",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a37a53",
+     "toBlock": "0x7a38dda"
+    }
+   ],
+   "error": {
+    "message": "getLogs request exceeded max allowed range",
+    "code": -32012
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7a37a53",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a38ddb",
+     "toBlock": "0x7a3a162"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 372.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a3a163",
+     "toBlock": "0x7a3b4ea"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 412.3
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a3b4eb",
+     "toBlock": "0x7a3c872"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a3b8d3",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a3c873",
+     "toBlock": "0x7a3dbfa"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 8,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7a3ca03",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a3dbfb",
+     "toBlock": "0x7a3ef82"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "ms": 133.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a3ef83",
+     "toBlock": "0x7a4030a"
+    }
+   ],
+   "error": {
+    "code": -32012,
+    "message": "getLogs request exceeded max allowed range"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7a3ef83",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x7a4030b",
+     "toBlock": "0x7a41692"
+    }
+   ],
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x7a406f3",
+   "max_calls": 300
+  }
+ ]
+}
