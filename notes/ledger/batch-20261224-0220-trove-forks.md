@@ -35,3 +35,17 @@
 - PXDC・INCD は 12-22 の償還の調べ（earners/2026-12-22-pulsechain-redeem-pxdc-incd）では「償還だけ」を見ていて、清算の報酬は見ていなかった。型は fb_keeper_liquidloans_pls（同じチェーン・同じ Liquity v1 型、報酬 200 USDL ＋ 0.5%）と同じで、違いは担保が PLS でなく PLSX・INC であること（売る道が 1 本増える）と、固定の報酬が 50 枚であること。
 - **まねる相手（清算の取引）はまだ 1 件も手元に無い**ので、単位は作っていない（根拠の無いものは作らない）。答えに清算と取り手が出たら、fb_keeper_liquidloans_pls を写して PXDC・INCD の paper の単位を作る。出なければ閉じる。
 - 大きさの目安：PXDC の下から 8 個が割れると、固定 400 PXDC ＋ 担保の 0.5%（約 1,780 ドル）。ただし PLSX が 約 64% 下がった時だけで、LiquidLoans の実績（10 件中 9 件が開いた最初のブロック）から見て速さの勝負になる見込み。
+
+## 追記 02:35：PXDC・INCD の清算は過去に起きている・売り道
+- **過去に清算があった跡**：Stability Pool の P（預けた額のうち残っている割合）が PXDC 0.470・INCD 0.035。清算で借金を肩代わりするたびに減る数字なので、どちらも過去に清算が起きている（いつ・だれが、は答え待ち）。Stability Pool の残りは PXDC 135,755・INCD 13,021（借金 222,964・74,138 に対して）。
+- 売り道（PulseX v2、工場 0x29ea7545def87022badc76323f373ea1e707c523 の getPair と getReserves）：
+
+| 組 | プール | 深さ | 使えるか |
+|---|---|---|---|
+| PLSX/WPLS | 0x149b2c629e652f2e89e11cd57e5d4d77ee166f9f（token0 = PLSX） | 542 億 PLSX・370 億 WPLS | 使える（担保の 0.5% を売る） |
+| INC/WPLS | 0x5b9661276708202dd1a0dd2346a3856b00d3c251（token0 = INC） | 21.5 万 INC・98 億 WPLS | 使える |
+| PXDC/WPLS | 0x6b07085e26f2308f0d4b52cdeaa6418c18a513be | 9.46 PXDC | 使えない（塵） |
+| INCD/WPLS | 0xcca279c838fdc135f242755a0c999ad28441f8b7 | 14.18 INCD | 使えない（塵） |
+
+- 固定の報酬 50 PXDC・50 INCD は WPLS の組では売れない。償還の取り手は DAI 経由で PXDC を買っていた（1 PXDC ＝ 1.036 DAI、取引 0x5a608e0c…）ので、売るなら同じ DAI の組を逆に通す。**単位を作るなら、担保の分（WPLS に売れる）だけを利益に数え、固定の報酬は「売り道を確かめるまで 0」と数える**（換金できないものを残さない決まり）。
+- 担保のトークン：PLSX 0x95b303987a60c71504d99aa1b13b4da07b0790ab・INC 0x2fa878ab3f87cc1c9737fc071108f904c0b0c95d（symbol() と、ActivePool の残高＝getEntireSystemColl と同じ額で確かめた）。
