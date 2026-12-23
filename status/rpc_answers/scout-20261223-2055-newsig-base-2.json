@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "12-05 の値下がりの約 10 時間を、まだ使っていない清算・競売の印 37 個（Maker 型の Kick・Take など）で読む。公開ノードが断ったチェーンの分",
- "answered_at": "2026-12-23 21:25:01 JST",
+ "answered_at": "2026-12-23 21:49:48 JST",
  "lane": "research",
  "calls": [
   {
@@ -77,7 +77,10 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 2000,
@@ -309,11 +312,14 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x3f1f35d",
+   "chunks": 4,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x3f1f4ed",
    "max_calls": 30
   },
   {
@@ -349,9 +355,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 10,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3f20d25",
+   "failed_from_block": "0x3f214f5",
    "max_calls": 30
   },
   {
@@ -384,14 +390,16 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 66195575 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 10,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3f20eb5",
+   "failed_from_block": "0x3f21045",
    "max_calls": 30
   }
  ],
- "incomplete": 1,
- "busy": 3
+ "incomplete": 1
 }
