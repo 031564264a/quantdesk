@@ -104,3 +104,25 @@
 | 台帳にあり | ethereum | 0x1f70e93e1d057428ec526f8babc8c60075b17cd4 | 0x278d858f05b94576c1e6f73285886876ff6ef8d2 | 101 | 23.4 | 6977.20 | 16.41 | 6960.79 | 68.919 | 0 | 0x42e3dcf3(1) | 0x168c6a3fbdfc458f2afc0d333595b684e4d40fdb569275cc0cb599bd1d5400b7 |
 | 台帳にあり | ethereum | 0x1a72712145ff77b663835b687e83ac4a10c684ae | 0x111f686ff7e5361e87d632376a82d894a33fdcd4 | 74 | 23.8 | 6926.92 | 2.78 | 6924.13 | 93.569 | 0 | 0x5e0547e7(5) | 0xf4f3e929cf5d78e7a5dea888c957687679ee35743d0e76c268e107ba7f3d1c37 |
 | 台帳にあり | ethereum | 0xbaa3ef11659d347aae75c7bb67e29f1f8bb90843 | 0x51c72848c68a965f66fa7a88855f9f7784502a7f | 62 | 24.0 | 6859.27 | 3.30 | 6855.97 | 110.580 | 0 | 0x771d503f(2) | 0x897e5f06aa5ada425fb48c534c7742b44ab8d462ac98c14125be0b5e8a3c31b7 |
+
+## 追記 08:25：research の単位（0.5）と台帳の上位（1）の仕分け
+
+- research: 1 の単位 132 本を見た（wiki の status/runner_ds.scoreboard.json）。latest に取引の無い単位 77 本。取引 344 件・番地 321 個のうち、notes/ledger・notes/earners・requests/rpc に無い取引は 40 件。うち 39 件を tools/rpc_quick.py で受領書まで読んだ（1 件は ds_scout_keeper_chainlink でチェーンが分からず読んでいない）。
+
+| チェーン | 単位 | 件数 | 送り主 → 呼び出し先 | 種類 | 判定 |
+|---|---|---|---|---|---|
+| sonic | ds_scout_forensics_sonic・ds_scout_sonic_dex_earners | 14 | 0x86de987c → 0x9282a6c6（0xdb3e2198）、0xb333efe4・0x6be7685d → 0xe4ba0871、0x0bf708b9・0xc6d5ad3c → 0xaa52bb81 | USDC を払って wS・WETH を受け取るふつうの交換（自分の資金） | own_funds。まねない |
+| ethereum | ds_scout_earners_ethereum | 3 | 0x5b43453f → 0xe4169852 | 十数種の通貨が出入りする在庫持ちの契約（台帳にあり） | 台帳にあり |
+| ethereum | ds_scout_thin_backrun_ethereum | 3 | 0xe50c47f6・0x95fc4dd5 → 0x7b1d1181（0xdd9d4fa0） | 手数料を value で払う集約の交換 | own_funds。まねない |
+| bsc | ds_scout_forensics_bsc | 4 | 0x0f0067cd → 0xdd34ec2a | 通貨 0x92aa03 を売って WBNB（自分の資金） | own_funds。まねない |
+| linea | ds_scout_forensics_linea | 4 | 0xe359e9e0・0xd3851012 → 0x2ac721a6 | 契約が WETH を 0.000009〜0.000013 だけ受け取る。ガス 0.000006〜0.00001 ETH | 黒字だが 1 件 0.01 ドル前後。小さい |
+| scroll | ds_scout_forensics_scroll | 5 | 0x8f314cf5 → 0x95e41186・0xc9c6ef79、0xdfcdc02f → 0x80e38291・0x5ef1d466 | 前の 3 件は WETH 0.0000013〜0.0000022 の受け取りだけ（ガス 0.0000007〜0.0000009）、後の 2 件は WETH を売って USDC | 小さい／own_funds |
+| zksync | ds_scout_bridged_lag_zksync | 2 | 0x9452ed6d → 0xbe7d1fd1（0x38ed1739） | USDC を払って WETH（ふつうの交換） | own_funds。まねない |
+| gnosis | ds_scout_leftover_fork_liquidators | 1 | 0x07bf3459 → 0x6c69c1e8（0x567b36d7） | RealT RMM の清算（earners/gnosis-0x07bf3459 にあり） | 台帳にあり |
+| polygon | ds_scout_dex_swap_polygon | 1 | 0xe0ccdee0 → 0xeb1bc98b | 契約が USDT 3.03 を払う | 片側だけ。まねない |
+| plasma | ds_scout_thin_backrun_plasma | 1 | 0x46565eed → 0x00000000…（0x8f5c3522） | 通貨の出入りなし | no_profit |
+
+- 受領書で差し引きがプラスの新しい相手は 0。
+- event_ledger の top 600 行のうち notes に番地の無い行は 89。うち 86 行は beefy_harvest（相手 1 人の係の harvest。Optimism・Base・Avalanche・Ethereum）。残りが Kava の 3 行で、深掘りした（ledger/kava-0x6ba86376）。
+- flash_borrowers 400 行のうち notes に無いのは 4（全部 Base：0x7a7200ed 804 回・0x2978f03b 303 回・0xa51963a9 265 回・0xce41c0d8 121 回、Morpho からの借り）。この回は読んでいない。
+- DefiLlama の調査で候補のある 351 行のうち、notes/protocols に名前の無い行は 1（robinhood の StonkBrokers Smart LP。名前の大文字の違いで、robinhood-llama-20261220-2250 に判定あり：Uniswap v3 型の NFT の collect 0xfc6f7865 で自分の手数料を受け取るだけ。取れない）。新しく判定する行は無い。
