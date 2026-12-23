@@ -1,4 +1,4 @@
-# STATUS（12-23 14:34 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 14:37 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-23 14:23 codex error liq_aave_fork:aave_auto_mantle_0xcfa5ae
-- card 12-23 14:25 openrouter:google claimed liq_aave_fork:aave_auto_manta_0x2f9bb7
 - card 12-23 14:25 openrouter:google error liq_aave_fork:aave_auto_manta_0x2f9bb7
+- card 12-23 14:36 openrouter:google claimed liq_aave_fork:aave_auto_fantom_0x9fad24
+- card 12-23 14:36 openrouter:google error liq_aave_fork:aave_auto_fantom_0x9fad24
 - codex 12-23 13:22  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 13:53  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 14:23  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 14:25 openrouter:google HTTP 401 
-- free 12-23 14:25 openrouter:google cardfill: HTTP 401 
-- free 12-23 14:26 openrouter:google no_card 
+- free 12-23 14:36 openrouter:google HTTP 401 
+- free 12-23 14:36 openrouter:google cardfill: HTTP 401 
+- free 12-23 14:37 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P164 research の hyperevm が、直近 10 回の点検のうち 9 回で詰まっている（09:34 版：217 回の呼び出しに待ち 4（fixing （12-2）
