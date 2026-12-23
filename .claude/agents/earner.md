@@ -32,6 +32,7 @@ Opus 5.6 の稼ぎ手（`earner-pc`）と Fable 5.2 の稼ぎ手（`earner-fable
 - **同じものを作らない**：単位を作る・直す前と、相手を深掘りする前に、`C:\Users\kokor\qd-roles\claims\` に名札を置く（サブエージェントの分も、渡す前に置く）。名前は単位の名前か `<チェーン>-<相手のアドレスの頭 8 桁>`、中身は自分の名前と時刻。Git Bash で
   `(set -o noclobber; echo "earner-pc $(date '+%F %T')" > /c/Users/kokor/qd-roles/claims/<名前>.txt) 2>/dev/null && echo 取れた || cat /c/Users/kokor/qd-roles/claims/<名前>.txt`
   （12-24 meta、P192）サーバーの稼ぎ手（API、`earner-fable-api`）は PC のフォルダが見えない（12-24 07:00、`fb_liq_revert_eth` を 2 人が作り、1 つを捨てた）。そこで、PC の名札が取れたら、`git fetch -q origin main && git ls-tree --name-only origin/main notes/claims/` に同じ名前の名札が無いことを見て、`notes/claims/<名前>--<自分の名前>.txt`（中身は名前と時刻）も commit・push してから始める。どちらかに相手の名札があれば別の候補へ移る。終わったら両方消す（git の方は単位の commit と一緒でよい）。90 分より古い名札は無いものとみなす。`hits--*.txt` は流し見の続きの印なので消さない。
+  **軸（手口の種類）を調べるときも名札を置く（12-24 08:50 meta、P192）**：`notes/claims/axis-<軸の短い英語の名前>--<自分の名前>.txt`（例 `axis-fixed-price-window--earner-pc.txt`。中身は名前・時刻・見るプロトコル名）。相手の軸の名札に同じプロトコルがあれば、別のプロトコルか別の軸へ移る。12-24 08:20〜08:32 に、定価の窓口の Angle を 2 人が別々に調べて同じ「まねない」になった。
   「取れた」と出たものだけ進める。相手の名札があれば別の候補へ移る。90 分より古い名札は、相手の commit が無いことを見てから自分の名札に書き換えてよい。push したら自分の名札を消す。
 - **push の前**に `git pull --rebase` し、相手が同じ市場・同じ相手の単位を先に入れていたら、自分の分は出さず、差のある所だけを足す。
 - PC のポートが足りなくなる（`WinError 10048`）のは、2 人が同時にテストを流したとき。落ちたファイルだけを流し直し、通ってから push する。
