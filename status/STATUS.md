@@ -1,4 +1,4 @@
-# STATUS（12-23 14:19 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 14:21 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-23 14:11 openrouter:google error liq_aave_fork:aave_auto_hyperevm_0xcecce
-- card 12-23 14:13 openrouter:google claimed liq_aave_fork:aave_auto_sei_0x4a4d9a
 - card 12-23 14:13 openrouter:google error liq_aave_fork:aave_auto_sei_0x4a4d9a
+- card 12-23 14:21 openrouter:google claimed liq_aave_fork:hyperlend_hyperevm
+- card 12-23 14:21 openrouter:google error liq_aave_fork:hyperlend_hyperevm
 - codex 12-23 12:52  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 13:22  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 13:53  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 14:13 openrouter:google HTTP 401 
-- free 12-23 14:13 openrouter:google cardfill: HTTP 401 
 - free 12-23 14:14 openrouter:google no_card 
+- free 12-23 14:21 openrouter:google HTTP 401 
+- free 12-23 14:21 openrouter:google cardfill: HTTP 401 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P162 中継が、最新のブロックをまだ持っていない提供元の断り「block not found: 26689207」（ethereum）を単位にそのま（open （12-23 ）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P173 paper の Base の枠が足りず、低頻度の単位が「no capacity for lane paper」や読み取りの時間切れで失敗する（open（12-23 1）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 56 / notes の全ページ 11287
+- 渡したページ 56 / notes の全ページ 11289
