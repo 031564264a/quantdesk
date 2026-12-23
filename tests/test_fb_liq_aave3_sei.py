@@ -1012,3 +1012,26 @@ def test_seed_borrowers_and_back_budget(monkeypatch):
     st, res = {"markets": {}, "fwd": 50_000, "back": 50_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
     u.scan(*((st, 50_100, 1000.0, res) if u.scan.__code__.co_argcount == 4 else (st, 50_100, res)))
     assert len(asked) == 2          # 新しい側 1 回と、古い側 1 回だけ
+
+
+def test_back_scan_rests_when_the_provider_has_no_old_logs(monkeypatch):
+    """古いログを持たない提供元に当たったら、エラーに数えず 30 分休み、そのあと同じ所から続ける。新しい側は止めない。"""
+    clock, asked, old = [10_000.0], [], [True]
+
+    def logs(lo, hi):
+        asked.append((lo, hi))
+        if hi < 40_000 and old[0]:
+            raise u.RpcError({"code": -32000, "message": "requested fromBlock 1 is before earliest available block 40000"})
+        return []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "get_logs", logs)
+    st, res = {"fwd": 50_000, "back": 40_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
+    u.scan(st, 50_100, res)
+    assert res["errors"] == 0 and res["fail_kind"] == {} and st["back"] == 40_000 and len(asked) == 2
+    clock[0] += 60
+    u.scan(st, 50_200, res)
+    assert len(asked) == 3 and asked[-1][0] > 50_000          # 休んでいる間は新しい側だけ
+    clock[0] += u.BACK_WAIT_SEC
+    old[0] = False
+    u.scan(st, 50_300, res)
+    assert st["back"] < 40_000 and res["errors"] == 0

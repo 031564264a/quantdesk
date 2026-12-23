@@ -125,6 +125,7 @@ HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）�
 # 前もって集めた借り手は無い（0 人）。単位が自分でさかのぼる。SEED_FROM〜SEED_TO は「読み終わっている範囲」で、0 は「無し」
 SEED_FROM, SEED_TO = 0, 0
 SEED_HEX = ""
+BACK_WAIT_SEC = 1800       # 12-23 21:00：中継の提供元は古いログを約 10 万ブロックしか持たないことがあり、毎回 1 つエラーを出して止まっていた。休んで、別の提供元に当たるのを待つ
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 25         # 売り場の値段が戻った瞬間に利益が出るので、次の回にはもう一度試す
@@ -605,7 +606,7 @@ def scan(state, head, res):
         fresh += liqs
         state["fwd"] = to + 1
     back_t = time.time()
-    for _ in range(BACK_CHUNKS):
+    for _ in range(BACK_CHUNKS if back_t >= state.get("back_wait", 0) else 0):
         if time.time() - back_t > HEAVY_BUDGET_SEC:
             break
         to = state["back"] - 1
@@ -615,7 +616,10 @@ def scan(state, head, res):
         try:
             b, _liqs = parse_logs(get_logs(frm, to))
         except Exception as e:  # noqa: BLE001
-            shrink(e, "logs_back")
+            if "earliest available" in str(e).lower():      # 提供元がそこより古いログを持っていない：不具合ではないので、しばらく休む
+                state["back_wait"] = time.time() + BACK_WAIT_SEC
+            else:
+                shrink(e, "logs_back")
             break
         for k, v in b.items():
             known.setdefault(k, v)
@@ -936,7 +940,7 @@ def _step(state, res):
         "head": head, "reserves": len(state["reserves"]), "base_unit": str(state["unit"]), "unit_src": state.get("unit_src"),
         "borrowers": len(state.get("borrowers", {})), "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
-                 "chunk": state.get("chunk", LOG_CHUNK)},
+                 "chunk": state.get("chunk", LOG_CHUNK), "back_wait": int(max(0, state.get("back_wait", 0) - time.time()))},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
