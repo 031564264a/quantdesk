@@ -207,6 +207,13 @@ def test_back_scan_finds_old_borrowers_and_ignores_old_liquidations(u, ch, monke
     assert st["back"] == 44_999
 
 
+def test_seeds_added_later_reach_a_running_unit(u, ch):
+    st = {}
+    u.step(st)
+    u.SEED_USERS, ch.acct[B] = (A, B.upper().replace("0X", "0x")), (10, 5, 1.3)
+    assert u.step(st)["borrowers"] == 2 and u.step(st)["borrowers"] == 2
+
+
 def test_unread_account_is_an_error_not_healthy(u, ch, monkeypatch):
     real = u.multicall
     monkeypatch.setattr(u, "multicall", lambda calls: [None if d.startswith("0xbf92857c") else b for (_a, d), b in zip(calls, real(calls))])

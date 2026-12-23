@@ -390,7 +390,8 @@ def step(state: dict) -> dict:
 
 
 def _step(state, res):
-    state.setdefault("users", [u.lower() for u in SEED_USERS])
+    users = state.setdefault("users", [])
+    users += [u for u in (x.lower() for x in SEED_USERS) if u not in set(users)]      # 後から足した種も、動いている単位に届くように毎回足す
     head = int(rpc("eth_blockNumber", []), 16)
     takes = scan(state, head, res)
     races(state, takes)
