@@ -34,6 +34,6 @@
 - 見直す時：健全度が 0.9 を割る急落（emergencyLiquidationThreshold。待ちなしで開くかは未確認）。そのときは取り分が大きく開く可能性がある。0x7f216501 の健全度 1.242 が 1.0 に近づいたら読み直す（ETH が約 2 割下がると割れる計算）。
 
 ## 未確認
-- 11 月（liquidationStart 1793800967 の 0x77df7b5a…）の清算の件数（24 区間のうち 14 が断られた）。4 か月ぶんの全件数。
+- 11 月（liquidationStart 1793800967 の 0x77df7b5a…）の後 24,000 ブロックは清算 0 件（22:40 に 24 区間とも読めた＝開いただけで返された）。4 か月ぶんの全件数は未確認。
 - OpenLiquidation に当たる印の名前（InitiateLiquidation(address)・CancelLiquidation(address) は 0 件）。
 - 3 件目（0xc0ffeeba…）の手元の残り。
