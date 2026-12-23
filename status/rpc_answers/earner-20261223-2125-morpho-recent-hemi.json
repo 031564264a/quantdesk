@@ -1,0 +1,28 @@
+{
+ "id": "earner-20261223-2125-morpho-recent-hemi",
+ "chain": "hemi",
+ "by": "earner-fable",
+ "asked": "hemi の Morpho（0xa4ca2c2e。getCode 15,582 バイト＝ほかのチェーンと同じ形、owner() も読めた）の直近 600,000 ブロックの Liquidate の印。Morpho の公開 API の一覧に無いチェーンで、Katana・Plume・Unichain では同じ調べ方で清算の相手が見つかった（coverage_axes「プロトコルの公開 API の一覧に無いチェーン」）",
+ "answered_at": "2026-12-23 21:37:39 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xa4ca2c2e25b97da19879201ba49422bc6f181f42",
+     "fromBlock": "0x529a6c",
+     "toBlock": "0x5bc22c",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x54869b",
+   "note": "範囲が広すぎるので 30 回（126000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+{
+ "id": "earner-20261223-2125-morpho-recent-etlk",
+ "chain": "etlk",
+ "by": "earner-fable",
+ "asked": "etlk の Morpho（0xbce7364e。getCode 15,582 バイト＝ほかのチェーンと同じ形、owner() も読めた）の直近 600,000 ブロックの Liquidate の印。Morpho の公開 API の一覧に無いチェーンで、Katana・Plume・Unichain では同じ調べ方で清算の相手が見つかった（coverage_axes「プロトコルの公開 API の一覧に無いチェーン」）",
+ "answered_at": "2026-12-23 21:35:55 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xbce7364e63c3b13c73e9977a83c9704e2aca876e",
+     "fromBlock": "0x39afa3b",
+     "toBlock": "0x3a421fb",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 300,
+   "chunk_blocks": 1000,
+   "partial_to_block": "0x39f8a32",
+   "note": "範囲が広すぎるので 300 回（299000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  }
+ ]
+}

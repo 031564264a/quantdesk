@@ -22,3 +22,11 @@ Transfer に出ない報酬を探すため、直近 約 3 日から 180 ブロ�
 
 ## 4. Moonwell（Base）の準備金の売り出し
 市場の準備金（totalReserves）を、WETH は 1 日おきに 38 日分、USDC・cbBTC・cbETH は 3 日おきに 36 日分並べた。4 つとも一度も減っていない＝売り出しは動いていない。まねない。
+
+## 5. Uniswap v4 の中の残高（ERC-6909）で受け取る相手（21:40）
+仮説：利益を PoolManager の中の残高で持つ相手は、ERC20 の Transfer に出ないので見えていない。
+測定：PoolManager の Transfer（0x1b3d7edb…）を直近で読み、受け取りの多い番地を並べた（base 18 万・ethereum 1.8 万・arbitrum 24 万・optimism 6 万・polygon 6 万・bsc 1.2 万ブロック。unichain は 12 区間中 11 が読めず未確認）。上位はほぼ全部ノートに無い番地だった。
+中を見た 8 個：
+- フックの手数料の入れ物とみられるもの：ethereum 0x40e37db475f5e29b544d92b7af416de2400560cc（1.8 万ブロックで +0.917 ETH）・0x322dcec4958c14e021a9f1cd49df11b9457968cc・0x96db997ac2a09176b5940a9c82641ef63b0f28ec、base 0xcb4ddeb5feff09255d9e9fdf1795f19f2890bc01・0xfae34bd1311b37d315bf412cc1a4e441f07f4517。利用者の売買のたびに増える＝作った人の収入で、まねる仕事ではない。
+- 自分で売買している口座：ethereum 0x82ccba35ad0c7a62230ef8ff337ac67f4cce0ea5（送り主 0xae8a6ed6 ほかが PoolManager の unlock を直接呼ぶ）。読めた 3 件は受け取り 0.000092・0.000106 ETH・0.527 USDC に対しガス 0.000084〜0.000097 ETH＝残りは 1 件 0.02 ドルほどから 0.4 ドルほど（受け取りの側だけの数字。払いは未確認）。base 0x78b8fd43fdbe7b786badf54fe394f3eae2445b96（自分の契約で同じ組を往復）は中身を読んでいない。
+結論：見えていない置き場は本当にあるが、中身を見た範囲で元手なし・だれでも取れる利益は無い。

@@ -1,0 +1,32 @@
+{
+ "id": "earner-20261223-2125-morpho-recent-sei",
+ "chain": "sei",
+ "by": "earner-fable",
+ "asked": "sei の Morpho（0xc9cdac20。getCode 15,582 バイト＝ほかのチェーンと同じ形、owner() も読めた）の直近 1,500,000 ブロックの Liquidate の印。Morpho の公開 API の一覧に無いチェーンで、Katana・Plume・Unichain では同じ調べ方で清算の相手が見つかった（coverage_axes「プロトコルの公開 API の一覧に無いチェーン」）",
+ "answered_at": "2026-12-23 21:39:30 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xc9cdac20fceaaf616f7eb0bb6cd2c69dcfa9094c",
+     "fromBlock": "0xed5cdf3",
+     "toBlock": "0xeecb153",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ],
+   "error": {
+    "code": -32000,
+    "message": "requested fromBlock 248892915 is before earliest available block 250294757"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0xed5cdf3",
+   "max_calls": 300
+  }
+ ]
+}
