@@ -482,7 +482,7 @@ def wait_receipt(chain, h, tries=60):
 # （前は無いチェーンを全部 ETH とみなしていた。BTC がガス代のチェーンだと費用を 1/30 に見誤る）
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
-             "berachain": "berachain-bera", "flr": "flare-networks", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
+             "berachain": "berachain-bera", "flr": "flare-networks", "plume-mainnet": "plume", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
              "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
@@ -762,6 +762,8 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     "flr": {"0x1d80c49bbbcd1c0911346656b529df9e5c2f783d": "price", "0xfbda5f676cb37624f28265a144a48b0d6e87d3b6": "usd"},
     # 12-23 paper-judge：pls（PulseChain）＝WPLS（ラップした native、18 桁）。symbol・decimals をサーバーの RPC で確かめた（status/rpc_answers/judge-20261223-0800-cash-pls.json）
     "pls": {"0xa1077a294dde1b09bb078844df40758a5d0f9a27": "price"},
+    # 12-23 builder-pc：plume-mainnet＝WPLUME（ラップした native、18 桁）。symbol()・decimals() を公開 RPC で読んだ。pUSD（0xdddd73f5…）は決まりの一覧に無いので入れない
+    "plume-mainnet": {"0xea237441c92cae6fc17caaf9a7acb3f953be4bd1": "price"},
 }
 
 

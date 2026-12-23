@@ -1,0 +1,24 @@
+name: fb_liq_morpho_plume
+author: builder/opus-5.6
+type: liquidation            # Morpho（Plume）。コールバックの中で担保を売って（WPLUME）か発行元で現金に替えて（nALPHA・nTBILL）返す 1 取引
+template: none
+chain: plume-mainnet
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足・売れ残りは取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: WPLUME は値下がりの日にまとまる・nALPHA と nTBILL は小口がたまに, counterpart: 借り手, competition: 取り手 8 者以上。割れてから数秒が多い, capital: なし}
+earner_evidence: >
+  0x1f2f9ba9e565b3ef873872bf78a5c0988df8a880d937163132a8b913be31df60（返済 20.00・残り 3.35 pUSD）、0xa549f72f1581f3f334a85fc628ebaf71edde2bfcac3b6248d6a17884a3eb1594（10.09・137.18 PLUME）、
+  0xf9482fc02dd69f54fe822ce0540e0f19912a80246ec75047599bd92a863211f6（nALPHA 12.65・0.31）、0x3cf5766dc25ced74e7bea100fa9d51f04d63958972390516af16a703d368155e（nTBILL 3.11・0.077）。2026-12-23 に公開 RPC の受領書で読んだ。
+simulates: >
+  MorphoPlumeLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は WPLUME の増分。
+unverified: >
+  勝てるか。サーバーから Plume の受付までの時間。送る係の「閉じ込めの確認」が Plume の中継で動くか。
+expectation:
+  expected: "PLUME が大きく下がるまで WPLUME の機会は 0（異常ではない）。nTBILL・nALPHA は数日に 1 件、0.05〜0.3 ドル"
+  good_signs: ["replay_cum の positive が増える", "race_cum.won_race が 1 以上"]
+  bad_signs: ["replay_cum が healthy_before ばかり（同じブロックでしか取れない）", "sim_revert_protocol が続く（道の誤り）"]
+  compare: ["replay_cum.positive の件数と額", "race_cum"]

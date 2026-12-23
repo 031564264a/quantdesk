@@ -1,0 +1,9 @@
+# 12-23 作り手（builder-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：MorphoPlumeLiquidator。owner だけが呼べる・コールバックは Morpho といま呼んでいるプールだけ・利益が minProfit 未満や換金不足や売れ残りは取り消し・利益は同じ取引で WPLUME（ラップした native）にして owner へ。元手なし。
+# 出すには、owner のアドレスに Plume のガス代（PLUME）が要る（入れるのはオーナー）。live/ai_live.py の LLAMA_CHAIN に plume-mainnet の行が無い間は、WPLUME の値段が読めず送らない側に倒れる見込み（未確認）。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoPlumeLiquidator
+chains: [plume-mainnet]
+# constructor(owner, morpho)
+args_plume-mainnet: [0x42b18785ce0aed7bf7ca43a39471ed4c0a3e0bb5]
