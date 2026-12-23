@@ -1,0 +1,41 @@
+name: fb_liq_mendi_linea
+author: builder-fable-pc/claude-fable-5-2
+type: liquidation            # 清算（Compound v2 型。フラッシュローン＋清算＋換金を 1 取引、利益不足はリバート）
+template: none
+chain: linea
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert
+earner_evidence: >
+  Linea の Mendi（Comptroller 0x1b4d3b0421ddc1eb216d230bc01527422fb93103）の清算者（notes/earners/2026-12-24-linea-mendi-liquidators.md：約 6.5 日で 753 件・返済 約 9,697 ドル・取り手 21 者）。
+  0x7eaa6066b53bfc82ac878d414379759d42853888（関数 0x00000000）：取引 0x1186d567e9d6fd0fdda23062e550a92f779d8c5e4091921577053d9522f4cc73（ブロック 32,796,164、gasUsed 919,062、ガス代 0.001412669 ETH）で
+  借り手 0x124920d8231db2a27d1c02825d2a848111b3b204 の meUSDT の借金 401.970685 USDT を返し、meWETH を取って 0.289878972 WETH に redeem、プール 0x7160570b… で 418.703181 USDT に替え、16.712397 USDT が残る（ガス後 約 +14.58 ドル）。
+  0x5a043bce5543d2a80f5ae4b008b8bee7e1cf3230（関数 0x09c5eabe）：取引 0xb4da5b5d57404bb457b5355d84eff56fb81634adc974f4951e458b0ce4b659c3（ブロック 32,796,161、gasUsed 624,845）で
+  60.141855 USDC を返し、Etherex の WETH/USDC プール 0x90e8a5b881d211f418d77ba8978788b62544914b で売って 0.001831264 WETH が残る（約 +2.71 ドル）。
+  受領書は 12-24 03:05 JST に tools/rpc_quick.py linea（公開ノード）で読んだ。
+  再現（12-24 03:10 JST、rpc.linea.build、ブロック 32,796,163＝0x1186d567 の 1 つ前、この単位の契約を state override で置いた eth_call）：
+  同じ借り手・同じ返済 401.970685 USDT で、WETH → USDC（Etherex 0x90e8a5b8）→ USDT（Etherex 0x35521ec6）の 2 段で売ると利益 12.054362 USDT（ガス前。Aave の手数料 0.05% を引いた後）。
+not_duplicate: >
+  Mendi を見る単位は無い（bots/・live/bots を Comptroller 0x1b4d3b04 と meToken の番地で grep して 0 件。fb_liq_aave3_linea は Aave v3 の Pool、fb_redeem_zkusd_linea は別の契約）。
+simulates: >
+  CForkLiquidator.liquidate(src=1, mDebt, mColl, borrower, repay, route, minProfit) を、実行後バイトコードを state override で仮のアドレスに置いて eth_call（SIM_GAS）する。
+  Aave v3（Linea）の flashLoanSimple → liquidateBorrow → redeem → Etherex・Uniswap v3 のプール直（最大 3 段）で借入の資産に替える → 返す。
+unverified: >
+  相手は手数料なしで借りる（プールの swap の中）・SyncSwap や 0x7160570b（種類が違うプール。factory() が取り消される）でも売るが、この契約は集中流動性（uniswapV3SwapCallback）だけ。
+  WETH/USDT の直のプール 6 つは 400 ドルの返済では足りないか取り消された（2 段なら通る）。0xb4da5b5d の再現はできない（1 つ前のブロックでは借り手が割れていない＝同じブロックの値段の更新の後に取られた）。
+  中継の paper/linea で古いログが読めるか、DAI・WBTC・wstETH などを Aave から借りられるか（借りられなければ sim_revert_protocol）、30 秒おきで間に合う割合は race_cum で測る。
+expectation:
+  expected: "shortfall のある借り手が見つかり、試算まで進む。多くは塵（dust_skipped）。値下がりの日に sim_positive_step が立つ。"
+  good_signs:
+    - "markets が 9、evidence_markets_match に 2 つとも出る"
+    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad（アドレス違い）"
+    - "rpc_range・rpc_denied が毎回"
+    - "race_cum が lost_race ばかりで sim_positive_step が 0 のまま"
+  compare:
+    - "positive_verified：0 → 1 以上"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

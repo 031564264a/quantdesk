@@ -1,0 +1,10 @@
+# 2026-12-24 builder-fable-pc。fb_liq_moonwell_base の live.yaml の写し（Linea の Mendi）。契約は 1 字も違わない（tests/test_fb_liq_mendi_linea.py が確かめる）。
+# Aave v3（Linea）の Pool の flashLoanSimple（src 1、手数料 0.05%）で借りて liquidateBorrow → 担保の meToken を redeem → Etherex・Uniswap v3 のプールを直接呼んで売る → 返す。
+# 利益が minProfit（試算の利益の半分とガス代の 1.5 倍の大きい方）未満なら取り消し。利益はその取引の中で owner へ。Morpho は Linea に置かない（0。src 0 は使わない）。
+# 単位は、利益が WETH・USDC・USDT で残る組だけを依頼に出す（返済 2 ドル未満・残り 0.05 ドル未満は出さない）。
+guarantor: atomic_revert
+entry: liquidate
+contract: CForkLiquidator
+chains: [linea]
+# constructor(owner, morpho, aavePool, wnative) の 2 番目以降
+args_linea: [0x0000000000000000000000000000000000000000, 0xc47b8C00b0f69a36fa203Ffeac0334874574a8Ac, 0xe5d7c2a44ffddf6b295a15c148167daaaf5cf34f]
