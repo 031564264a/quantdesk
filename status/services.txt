@@ -1,4 +1,4 @@
-更新: 2026-12-23 16:11 JST
+更新: 2026-12-23 16:16 JST
 qd-ai-exec.service active
 qd-bot-fast-aave-small.service active
 qd-bot-liq-flash-dryrun.service active
@@ -24,20 +24,20 @@ qd-sync.timer active
 qd-wiki-daily.timer active
 qd-wiki-push.timer active
                total        used        free      shared  buff/cache   available
-Mem:            7776        3241         537           2        4319        4534
-mem qd-ai-exec.service 51MB
-mem qd-bot-fast-aave-small.service 31MB
-mem qd-bot-liq-flash-dryrun.service 182MB
-mem qd-live-liq-flash-l2.service 114MB
+Mem:            7776        3337         405           2        4354        4438
+mem qd-ai-exec.service 49MB
+mem qd-bot-fast-aave-small.service 32MB
+mem qd-bot-liq-flash-dryrun.service 183MB
+mem qd-live-liq-flash-l2.service 115MB
 mem qd-live-liq-morpho-base.service 85MB
 mem qd-notify.service 17MB
-mem qd-relay.service 567MB
-mem qd-rpc-requests.service 124MB
+mem qd-relay.service 613MB
+mem qd-rpc-requests.service 129MB
 mem qd-runner-ds.service 105MB
-mem qd-runner-fast.service 666MB
-mem qd-runner.service 485MB
-mem qd-tx-skim.service 777MB
-loadavg 46.43 38.23 31.17 29/807 3026511 nproc 2
+mem qd-runner-fast.service 780MB
+mem qd-runner.service 486MB
+mem qd-tx-skim.service 775MB
+loadavg 24.32 30.53 29.83 31/768 3058109 nproc 2
 weight qd-ai-exec.service 1000
 weight qd-bot-fast-aave-small.service 30
 weight qd-bot-liq-flash-dryrun.service 30
@@ -49,20 +49,20 @@ weight qd-runner-ds.service 30
 weight qd-runner-fast.service 500
 weight qd-runner.service 10
 weight qd-tx-skim.service 10
-cpu qd-ai-exec.service 30s since Wed 2026-12-23 06:50:17 UTC
-cpu qd-bot-fast-aave-small.service 50s since Wed 2026-12-23 06:05:53 UTC
-cpu qd-bot-liq-flash-dryrun.service 66s since Wed 2026-12-23 06:50:20 UTC
-cpu qd-live-liq-flash-l2.service 348s since Wed 2026-12-23 06:50:15 UTC
-cpu qd-live-liq-morpho-base.service 127s since Wed 2026-12-23 06:50:16 UTC
+cpu qd-ai-exec.service 37s since Wed 2026-12-23 06:50:17 UTC
+cpu qd-bot-fast-aave-small.service 54s since Wed 2026-12-23 06:05:53 UTC
+cpu qd-bot-liq-flash-dryrun.service 96s since Wed 2026-12-23 06:50:20 UTC
+cpu qd-live-liq-flash-l2.service 427s since Wed 2026-12-23 06:50:15 UTC
+cpu qd-live-liq-morpho-base.service 157s since Wed 2026-12-23 06:50:16 UTC
 cpu qd-notify.service 6s since Tue 2026-12-22 19:57:52 UTC
-cpu qd-relay.service 115s since Wed 2026-12-23 07:07:42 UTC
-cpu qd-rpc-requests.service 2s since Wed 2026-12-23 07:07:54 UTC
-cpu qd-runner-ds.service 226s since Wed 2026-12-23 06:05:53 UTC
-cpu qd-runner-fast.service 2017s since Wed 2026-12-23 06:05:53 UTC
-cpu qd-runner.service 445s since Wed 2026-12-23 06:05:53 UTC
-cpu qd-tx-skim.service 1728s since Wed 2026-12-23 03:03:10 UTC
-cpu_pressure some avg10=96.80 avg60=95.78 avg300=94.70 total=37248271518
-proc_stat cpu  5268695 812165 558305 228653 88555 0 103778 1417641 0 0
+cpu qd-relay.service 256s since Wed 2026-12-23 07:07:42 UTC
+cpu qd-rpc-requests.service 3s since Wed 2026-12-23 07:07:54 UTC
+cpu qd-runner-ds.service 242s since Wed 2026-12-23 06:05:53 UTC
+cpu qd-runner-fast.service 2169s since Wed 2026-12-23 06:05:53 UTC
+cpu qd-runner.service 479s since Wed 2026-12-23 06:05:53 UTC
+cpu qd-tx-skim.service 1754s since Wed 2026-12-23 03:03:10 UTC
+cpu_pressure some avg10=89.97 avg60=93.06 avg300=93.99 total=37526117528
+proc_stat cpu  5305134 817486 562757 229486 88561 0 104595 1428894 0 0
 bots_running 2
 -- No entries --
 relay: 0 0 active running 
@@ -84,5 +84,4 @@ Dec 23 07:07:46 ip-172-31-22-67 start_relay.sh[2996018]: [relay] keyed providers
 exec qd-bot-liq-flash-dryrun: path=/bin/bash
 exec qd-live-liq-flash-l2: path=/home/ubuntu/qd/bin/python
 enabled_bots: qd-bot-fast-aave-small.service qd-bot-liq-flash-dryrun.service qd-runner-ds.service qd-runner-fast.service qd-runner.service 
-Dec 23 06:59:08 ip-172-31-22-67 bash[2931769]: restarted qd-relay
 Dec 23 07:07:42 ip-172-31-22-67 bash[2969908]: restarted qd-relay
