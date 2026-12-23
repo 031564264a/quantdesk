@@ -156,6 +156,9 @@ MAX_SPLIT_CHUNKS = 40
 # 12-23 meta（P160）：前は、幅を制限しない提供元が一瞬混んでいるだけでも、すぐに分けていた。分ける幅は、eth_getLogs を断って外されている提供元の上限からも
 # 取っていた。bsc では pub_bsc_9 の 25 で、fb_liq_aavefork_bsc_cb06 の 1,000 ブロックが 40 本になり、2,000 ブロックは「40 chunks of 25」のエラーになっていた。
 SPLIT_AFTER_WAITS = 10   # 0.2 秒 × この回数（2 秒）待っても空かなければ分ける
+# 12-23 meta（P164）：research は急がないので 5 秒待つ。hyperevm では、一度も断っていない pn1 が 2 秒混んだだけで drpc の 100 ブロックずつに分かれ、
+# 1 回の読みが 10 回以上になって、同じ 1 秒の枠を自分で食いつぶしていた
+SPLIT_AFTER_RESEARCH = 25
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
              "eth_getBlockByHash"}
@@ -585,7 +588,7 @@ class Router:
                     # 幅を制限しない提供元が毎秒の上限で混んでいるだけなら、先に少し待つ（P160）
                     lim, wide = self._split_plan(lane, chain, method, tried, refusers, span, need)
                     fits = lim and (span + lim - 1) // lim <= MAX_SPLIT_CHUNKS
-                    if lim and (not wide or (fits and waits >= SPLIT_AFTER_WAITS * split)):
+                    if lim and (not wide or (fits and waits >= (SPLIT_AFTER_RESEARCH if lane == "research" else SPLIT_AFTER_WAITS) * split)):
                         p = ("split", lim)
                 if p is None and need is not None and _depth < 2 and any(q.heads.get(chain) is not None
                                                                           and q.heads[chain] < need for q in self.on_chain(chain)):

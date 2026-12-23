@@ -63,3 +63,16 @@ def test_lagging_wide_provider_is_not_waited_for():
     a.heads["bsc"] = 900                               # 要るブロックより遅れている
     assert len(logs(r, send, 300)["result"]) == 3
     assert used == [("narrow", 100)] * 3 and t[0] == 0
+
+
+def test_research_waits_five_seconds_before_splitting():
+    """P164：急がない research は、幅の広い提供元が 2 秒より長く混んでいても、5 秒までは分けない。"""
+    r, send, used, t, a = setup(narrow=100, narrow_blocked=False)
+    a.rps_ok = lambda now, room=0: t[0] >= 3.0
+    assert logs(r, send, 1000, "research")["result"]
+    assert used == [("wide", 1000)] and t[0] < 3.5
+    used.clear()
+    a.rps_ok = lambda now, room=0: False
+    t0 = t[0]
+    assert len(logs(r, send, 500, "research")["result"]) == 5
+    assert used == [("narrow", 100)] * 5 and 4.9 <= t[0] - t0 <= 5.3
