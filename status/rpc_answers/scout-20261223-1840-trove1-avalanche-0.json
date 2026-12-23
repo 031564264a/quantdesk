@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "scout",
  "asked": "Liquity v1 型の清算（番地を絞らず）を 12-05 00:00 から約 2 日。ノートに無い小さい分家を見つける",
- "answered_at": "2026-12-24 06:03:23 JST",
+ "answered_at": "2026-12-24 07:33:41 JST",
  "lane": "research",
  "calls": [
   {
@@ -92,12 +92,8 @@
      "toBlock": "0x617b346"
     }
    ],
-   "error": "TimeoutError: timed out",
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x6179fbf",
-   "max_calls": 30
+   "result": [],
+   "ms": 1763.8
   },
   {
    "method": "eth_getLogs",
@@ -201,12 +197,9 @@
      "toBlock": "0x61814ee"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 800,
-   "failed_from_block": "0x6180de7",
-   "max_calls": 30
+   "result": [],
+   "chunks": 9,
+   "chunk_blocks": 800
   },
   {
    "method": "eth_getLogs",
@@ -246,12 +239,8 @@
      "toBlock": "0x6183bfe"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x6182877",
-   "max_calls": 30
+   "result": [],
+   "ms": 5883.2
   },
   {
    "method": "eth_getLogs",
@@ -267,7 +256,15 @@
      "toBlock": "0x6184f86"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x6183fe7",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -283,7 +280,15 @@
      "toBlock": "0x618630e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x6184f87",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -299,9 +304,12 @@
      "toBlock": "0x6187696"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x618630f",
    "max_calls": 30
@@ -344,7 +352,15 @@
      "toBlock": "0x6189da6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x6188a1f",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -360,9 +376,12 @@
      "toBlock": "0x618b12e"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x6189da7",
    "max_calls": 30
@@ -490,8 +509,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
    },
    "result_so_far": [],
    "chunks": 2,
@@ -548,9 +567,12 @@
      "toBlock": "0x61960f6"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x6194d6f",
    "max_calls": 30
@@ -644,6 +666,5 @@
    "ms": 207.3
   }
  ],
- "incomplete": 8,
- "busy": 2
+ "busy": 4
 }

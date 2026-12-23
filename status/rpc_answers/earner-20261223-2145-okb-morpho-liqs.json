@@ -3,7 +3,7 @@
  "chain": "okb",
  "by": "earner",
  "asked": "X Layer の Morpho（xBTC・株のトークン担保）の清算：直近 約 70 万ブロックと、12-05 の前後（ブロックの間隔 約 1 秒と置いた。時刻は答えのブロックで確かめる）",
- "answered_at": "2026-12-24 06:27:57 JST",
+ "answered_at": "2026-12-24 07:39:18 JST",
  "lane": "research",
  "calls": [
   {
@@ -176,8 +176,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0xeb00c490e888286357dc5b0a35d37d9260d11ab5",
      "blockHash": "0x1d92d03755f215538e99cc63f7d57c5657d55841a91fff9c87529a1b79c48c77",
@@ -196,10 +195,10 @@
      "transactionIndex": "0x64"
     }
    ],
-   "chunks": 19,
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4a12e40",
-   "max_calls": 30
+   "partial_to_block": "0x4a1da1f",
+   "note": "範囲が広すぎるので 30 回（116000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -215,12 +214,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 24,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4a34950",
-   "max_calls": 30
+   "partial_to_block": "0x4a3a70f",
+   "note": "範囲が広すぎるので 30 回（116000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -236,8 +234,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0xeb00c490e888286357dc5b0a35d37d9260d11ab5",
      "blockHash": "0x2251b44a5fbc89d67a047d00b22bdfb208921ce0d9603bf66c0e031e8a8ac111",
@@ -254,12 +251,29 @@
      ],
      "transactionHash": "0x6d3caf5c0f76ee15b74957c5dc95c09c31b7c836a78f12703d556099c585f754",
      "transactionIndex": "0x1a"
+    },
+    {
+     "address": "0xeb00c490e888286357dc5b0a35d37d9260d11ab5",
+     "blockHash": "0x56ba8028cbf412d102d440d7385b3964e11c259e2e3e6860f4bcb3e60f496a67",
+     "blockNumber": "0x4a4f2fc",
+     "blockTimestamp": "0x6b174888",
+     "data": "0x00000000000000000000000000000000000000000000000000000000000360bc000000000000000000000000000000000000000000000000000000337f24043c000000000000000000000000000000000000000000000000000121eacf3165a500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "logIndex": "0x146",
+     "removed": false,
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41",
+      "0xdfd1a7454eb7ae5dbbd4399f35e0207255ab479b3ceaf42cd6ec5cf2cbb8ddcc",
+      "0x000000000000000000000000d79841bd3b3b2ea2cae1fc8f67cfebcb041d9f18",
+      "0x00000000000000000000000027faead3c3184d9ccb54035b81bef0ed69f29cc0"
+     ],
+     "transactionHash": "0x5456594a03bc54f2ec9fd018282c39fd08d6e2c8ec3c1c60fb1560eca157efa0",
+     "transactionIndex": "0x15"
     }
    ],
-   "chunks": 16,
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4a49940",
-   "max_calls": 30
+   "partial_to_block": "0x4a573ff",
+   "note": "範囲が広すぎるので 30 回（116000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getBlockByNumber",
@@ -388,6 +402,5 @@
    },
    "ms": 298.1
   }
- ],
- "incomplete": 3
+ ]
 }

@@ -3,7 +3,7 @@
  "chain": "okb",
  "by": "earner",
  "asked": "X Layer の Morpho の Borrow の印（fb_liq_morpho_xlayer の借り手の種。単位が自分でさかのぼると 100 ブロックずつで約 20 時間かかる。research レーンは 5,000 ブロックずつ読めていた）",
- "answered_at": "2026-12-24 06:08:53 JST",
+ "answered_at": "2026-12-24 07:34:07 JST",
  "lane": "research",
  "calls": [
   {
@@ -328,12 +328,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 24,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4768848",
-   "max_calls": 30
+   "partial_to_block": "0x476e607",
+   "note": "範囲が広すぎるので 30 回（116000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -349,9 +348,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 29,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x47426e8",
+   "failed_from_block": "0x47501a8",
    "max_calls": 30
   },
   {
@@ -366,12 +365,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 24,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x472dec8",
-   "max_calls": 30
+   "partial_to_block": "0x4733c87",
+   "note": "範囲が広すぎるので 30 回（116000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -387,10 +385,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x46fa2a8",
-   "max_calls": 300
+   "chunks": 10,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x4702f48",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -404,13 +402,45 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 9,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x46f25a8",
-   "max_calls": 30
+   "result": [
+    {
+     "address": "0xeb00c490e888286357dc5b0a35d37d9260d11ab5",
+     "blockHash": "0x7b1699d6d0f546e26e071aa6d5ff1cb6534d76c636ecf8748293bd7a866f92b5",
+     "blockNumber": "0x46f7b00",
+     "blockTimestamp": "0x6ae1d08c",
+     "data": "0x000000000000000000000000feed46c11f57b7126a773eec6ae9ca7ae1c03c9a00000000000000000000000000000000000000000000000000000000000de2b0000000000000000000000000000000000000000000000000000000d3e03a0c00",
+     "logIndex": "0x3",
+     "removed": false,
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0x7effe9a2d6a6391ba812ddbf3c8fb2154cfcf554b4778a5a1ca32ac6175a3c87",
+      "0x000000000000000000000000feed46c11f57b7126a773eec6ae9ca7ae1c03c9a",
+      "0x000000000000000000000000feed46c11f57b7126a773eec6ae9ca7ae1c03c9a"
+     ],
+     "transactionHash": "0x8953dc3c7152dedc93af88ac4f5e3a31e8ed622c159bac9560de2e62752e2313",
+     "transactionIndex": "0x2"
+    },
+    {
+     "address": "0xeb00c490e888286357dc5b0a35d37d9260d11ab5",
+     "blockHash": "0x5c51acf57cd870ac64b3a48bdab4d6a0376f4afee10780adabb5f0cba8fe9d1a",
+     "blockNumber": "0x46f7b1d",
+     "blockTimestamp": "0x6ae1d0a9",
+     "data": "0x000000000000000000000000feed46c11f57b7126a773eec6ae9ca7ae1c03c9a00000000000000000000000000000000000000000000000000000000000de2b0000000000000000000000000000000000000000000000000000000d3e03a0c00",
+     "logIndex": "0x10",
+     "removed": false,
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0x4fe466ca8f5224ff9d9d67165c08754edfad9e2f5a55c20196cf47f47467f256",
+      "0x000000000000000000000000feed46c11f57b7126a773eec6ae9ca7ae1c03c9a",
+      "0x000000000000000000000000feed46c11f57b7126a773eec6ae9ca7ae1c03c9a"
+     ],
+     "transactionHash": "0x61dfa43f3c785706092a294171d75af209309b0d208cbed5632672efb550c7ad",
+     "transactionIndex": "0x7"
+    }
+   ],
+   "chunks": 17,
+   "chunk_blocks": 4000
   }
  ],
- "incomplete": 5
+ "incomplete": 2
 }
