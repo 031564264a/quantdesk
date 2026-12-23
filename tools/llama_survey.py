@@ -52,6 +52,7 @@ EVENT_NAMES = {   # よく出るイベント（名前が分かると scout が�
     "0x1c411e9a96e071241c2f21f7726b17ae89e3cab4c78be50e062b03a9fffbbad1": "Sync",
     "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286": "LiquidationCall(aave)",
     "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41": "Liquidate(morpho)",
+    "0xd5b01f148b35d6069b626af105bf8881bc2e30ee1ce3de4630903abab0ba8580": "PreLiquidate(morpho)",
     "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52": "LiquidateBorrow(compound)",
     "0x9850ab1af75177e4a9201c65a2cf7976d5d28e40ef63494b44366f86b2f9412e": "AbsorbCollateral(comet)",
     "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65": "Withdrawal(weth)",

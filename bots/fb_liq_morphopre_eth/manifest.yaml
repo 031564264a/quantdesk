@@ -1,0 +1,31 @@
+name: fb_liq_morphopre_eth
+author: earner/opus-5.6
+type: liquidation            # Morpho Blue の早期清算（PreLiquidation）。元手なしの 1 取引、利益不足は取り消し
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  0x75984cc09f1afcdd8afcc83911b6b132d7a66976 が 0x17880b70a6253592a6a9fc8bafaf6f570188c42eaf577c26312f2748545df28b（返済 230,345.65 USDC、cbBTC 担保）
+  0xa0000470c3e42e9ecc0ddf083cdce04c6c344457 が 0x3a5118064fb950dd6935259a21b8839be47f06c9adffa3702892dc530cfc57f5（返済 28,677.19 USDC、cbBTC 担保）
+  1.2 万ブロックで 244 件。取り手は 20 者以上。ほかに静かな日も pufETH / WETH の小口が 2.5 日に 30 件以上。
+not_duplicate: >
+  fb_liq_morpho_*・liq_morpho_base はふつうの清算（LLTV を割った人）だけを見る。早期清算は契約も入口もイベントの印も違い、どの単位からも見えない。
+simulates: >
+  PreLiquidator.liquidate(pre, borrower, maxShares, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮の番地に置いて eth_call する。
+unverified: >
+  サーバーの中継での動作と 1 回の時間、相手より先に出せるか、勝者の手取り（作り手への支払いの後）。見ていない早期清算の契約がほかにあるか（依頼 earner-20261223-1725-preliq-factory-*）。
+expectation:
+  expected: "ふだんは機会 0（Ethereum は pufETH の小口が 1 日 十数回あるが、ガス代と同じ桁）。値下がりの日に数十件。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "watching が 1 以上で、errors が 0"
+    - "値下がりの日に sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "watching が 0 のまま（API の形か、許しの読み方が違う）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

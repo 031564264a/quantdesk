@@ -1,0 +1,9 @@
+# 2026-12-23 earner（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# Morpho Blue の早期清算（PreLiquidation）。相手の契約は公式の工場が作ったものだけ。返す額は契約がその場の上限に切り下げる。
+# 元手なし（担保を先に受け取り、売った代金から返す）。利益が minProfit（ガス代の 1.5 倍以上）未満・換金不足・売り残しは取り消し。利益は同じ取引で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: PreLiquidator
+chains: [ethereum]
+# constructor(owner, morpho, factory) の 2 番目以降
+args_ethereum: ["0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb", "0x6ff33615e792e35ed1026ea7caccf42d9bf83476"]

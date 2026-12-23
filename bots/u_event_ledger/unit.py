@@ -49,6 +49,8 @@ EXPORT = Path(__file__).resolve().parent / "export.json"
 SIGS = [
     ("aave", "liquidation", "LiquidationCall(address,address,address,uint256,uint256,address,bool)", "high"),
     ("morpho_blue", "liquidation", "Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)", "high"),
+    # 12-23：Morpho の早期清算。Liquidate とは別の契約・別の印で、12-05 に Ethereum・Base で数百件あったのに 1 件も数えていなかった
+    ("morpho_pre", "liquidation", "PreLiquidate(bytes32,address,address,uint256,uint256,uint256)", "high"),
     ("compound_v2", "liquidation", "LiquidateBorrow(address,address,uint256,address,uint256)", "high"),
     ("comet_absorb", "liquidation", "AbsorbCollateral(address,address,address,uint256,uint256)", "high"),
     ("comet_buy", "auction", "BuyCollateral(address,address,uint256,uint256)", "high"),
