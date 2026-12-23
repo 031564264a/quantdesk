@@ -1,0 +1,10 @@
+# 2026-12-23 稼ぎ手（earner-pc）。live/ai_reviewed.json には載せていない（契約の確認は判定役）。
+# 契約：AaveLoopLiquidator。bots/fb_liq_aave2_curve_poly/live/Contract.sol との差は 2 点だけ（ファイルの先頭に書いた）：Curve の道の向きと、Aave v2 からの引き出し。
+# まねた相手：清算 0x71034972ac55010b778457cb75c36b7d313420ed（0x60eef781…9325、+19.48 USDC.e）、売り道 0x60f4f21788f4723832262e33ca26c234262a6d83（0x3aa750d3…0349）。
+# 利益が minProfit（試算の半分とガス代の 1.5 倍の大きい方）未満なら取り消し。利益はその取引の中で owner へ。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveLoopLiquidator
+chains: [polygon]
+# constructor(owner, pool, morpho, vault, lender) の 2 番目以降
+args_polygon: [0x8dFf5E27EA6b7AC08EbFdf9eB090F32ee9a30fcf, 0x1bF0c2541F820E775182832f06c0B7Fc27A25f67, 0xBA12222222228d8Ba445958a75a0704d566BF2C8, 0x794a61358D6845594F94dc1DB02A252b5b4814aD]

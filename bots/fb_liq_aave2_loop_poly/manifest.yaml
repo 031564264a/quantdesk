@@ -1,0 +1,33 @@
+name: fb_liq_aave2_loop_poly
+author: earner/opus-5.6
+type: liquidation            # 清算（Aave v2、ステーブルの担保）。受け取った預かり証を Curve で割安な amWETH に替える。1 取引、利益不足は取り消し
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  清算：0x71034972ac55010b778457cb75c36b7d313420ed（取引 0x60eef781c037b54e85531ff041ee65a8eed1b33ece07206bc02da69dbc879325、+19.48 USDC.e）・
+  0xf18401443033029c04b9f30979f9f422d973a5c2（取引 0x35f6a7d6c07900b9cc80bb668ce37a7e561b21ba6a31b0d7d61f77607385ccc4、+11.49 USDC.e）。
+  売り道：0x60f4f21788f4723832262e33ca26c234262a6d83（取引 0x3aa750d3280cb4770271aa8d45ab8cf7c5ee170da48428e2cfdfdfdd16670349）。
+not_duplicate: >
+  同じ Pool の fb_liq_aave2_curve_poly は WBTC・WETH の担保だけ、fb_liq_aave2_poly_3f4a は担保を元の通貨で受け取る形。この単位はステーブルの担保を預かり証で受け取り、Curve の値段の差も取る。
+simulates: >
+  AaveLoopLiquidator.liquidate(src, coll, debt, user, amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮の番地に置いて eth_call する。
+  割れる 2 分前からは、次のブロックの時刻に進めて同じ試算をする。
+unverified: >
+  サーバーの中継が時刻を進めた eth_call を通すか（paper レーン）。いま割れそうな人の数と額（借り手の一覧がそろうまで約 1 日半）。相手より先に出せるか：送る係は「いまの時刻の試算」が通ってから送るので、
+  割れた最初のブロックには間に合わない見込み。
+expectation:
+  expected: "1 日 1 件前後。多くは 1〜3 ドル、たまに 60 ドルほど。"
+  good_signs:
+    - "interest_due に人が出る（due_n が 1 以上）"
+    - "sim_positive_step が 1 以上で、race_cum の won_race が増える"
+  bad_signs:
+    - "errors が毎回増える（時刻を進めた読み取りが中継で断られている）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
