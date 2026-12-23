@@ -13,6 +13,7 @@
 失っても上限は limits.yaml の範囲（合計 10 ドル）。契約は資金を持たない形（フラッシュローン、利益はその取引の中で owner へ）を関門で求める。
 """
 import copy
+import functools
 import hashlib
 import json
 import math
@@ -245,6 +246,18 @@ def intents_signature():
         return ()
 
 
+def fresh_intents(old, new):
+    """前に見た時から変わったファイルのどれかに、中身のある依頼があるか。12-23：空の依頼（何も無かった回）でも毎回 execute を起こし、
+    CPU を使っていた。空の分は 1 秒ごとの回が読む。読めないファイルは「ある」とみなす（見逃さない側に倒す）。"""
+    was = dict(old or ())
+    for name, t in new:
+        if was.get(name) != t:
+            d = jload(INTENTS_DIR / name, None)
+            if not isinstance(d, dict) or d.get("intents"):
+                return True
+    return False
+
+
 def rpc(chain, method, params, timeout=15):
     j = requests.post(RELAY + chain, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params},
                       headers=HDR, timeout=timeout).json()
@@ -317,6 +330,42 @@ def compile_src(src, name):
     return c["bin"], c["abi"]
 
 
+_FILE_CACHE = {}   # 12-23：依頼のファイルが変わるたびに全単位の契約を読んで検査し直し、1 回 109 ms（送る係の CPU 0.34 コアのほとんど）を使っていた
+
+
+def _by_file(p, make):
+    """make(p) の結果を、ファイルの更新時刻と大きさが変わるまで覚える。失敗（例外）は覚えない。呼び出し側は中を書き換えない。"""
+    st = os.stat(p)
+    key, k = (st.st_mtime_ns, st.st_ctime_ns, st.st_size), (str(p), make)
+    hit = _FILE_CACHE.get(k)
+    if hit and hit[0] == key:
+        return hit[1]
+    v = make(p)
+    _FILE_CACHE[k] = (key, v)
+    return v
+
+
+def _read_src(p):
+    return Path(p).read_text()
+
+
+def _read_json(p):
+    return json.loads(Path(p).read_text())
+
+
+@functools.lru_cache(maxsize=512)
+def _static_cached(src, entry):
+    """同じソース・同じ entry の検査は 1 度だけ。中身が 1 文字でも違えば検査し直す。"""
+    return tuple(static_check(src, entry))
+
+
+def _reviewed():
+    try:
+        return _by_file(ROOT / "live" / "ai_reviewed.json", _read_json)
+    except Exception:  # noqa: BLE001
+        return {}
+
+
 def gate(unit, b=None):
     """単位を本番に出してよいか。(ok, 問題の一覧, 設定) を返す。"""
     d = ROOT / "bots" / unit / "live"
@@ -325,7 +374,7 @@ def gate(unit, b=None):
         return False, ["live/Contract.sol と live/live.yaml が無い"], None
     if (ROOT / "bots" / unit / "DISABLED").exists():
         return False, ["単位が止まっている"], None
-    cfg = load_yaml_flat(d / "live.yaml")
+    cfg = _by_file(d / "live.yaml", load_yaml_flat)
     if cfg.get("guarantor") not in GUARANTORS:
         probs.append(f"guarantor が {sorted(GUARANTORS)} でない")
     entry = cfg.get("entry", "")
@@ -338,11 +387,11 @@ def gate(unit, b=None):
         for a in cfg[k] if isinstance(cfg[k], list) else [cfg[k]]:
             if not re.fullmatch(r"0x[0-9a-fA-F]{40}", a):
                 probs.append(f"{k} の {a} がアドレスでない")
-    src = (d / "Contract.sol").read_text()
-    probs += static_check(src, entry)
+    src = _by_file(d / "Contract.sol", _read_src)
+    probs += _static_cached(src, entry)
     v = (b or board()).get(unit) or {}
     tot = v.get("totals") or {}
-    reviewed = jload(ROOT / "live" / "ai_reviewed.json", {})      # 12-17 オーナー指示：Opus が確かめた契約は paper のプラスを待たない
+    reviewed = _reviewed()      # 12-17 オーナー指示：Opus が確かめた契約は paper のプラスを待たない
     # 12-18 meta（P68）：見積もりだけの positive では通さない。eth_call で確かめた positive_verified だけを数える
     if unit not in reviewed and (tot.get("positive_verified") or 0) < 1:
         probs.append("paper の試算でプラスが 1 回も無い" if (tot.get("positive") or 0) < 1
@@ -1521,8 +1570,10 @@ if __name__ == "__main__":
         last_sig, last_run = None, 0.0      # qd-ai-exec.service が動かす。依頼のファイルが変わったらすぐ、無くても 1 秒ごと
         while True:
             sig = intents_signature()
-            if sig != last_sig or time.time() - last_run >= EXEC_POLL_SEC:
-                last_sig, last_run = sig, time.time()
+            hot = sig != last_sig and fresh_intents(last_sig, sig)
+            last_sig = sig
+            if hot or time.time() - last_run >= EXEC_POLL_SEC:
+                last_run = time.time()
                 try:
                     execute()
                 except Exception as e:  # noqa: BLE001

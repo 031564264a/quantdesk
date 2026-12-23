@@ -55,6 +55,8 @@ DEPLOYED = Path(os.environ.get("RUNNER_DEPLOYED", str(ROOT / "live" / "ai_deploy
 INTENTS_DIR = Path(os.environ.get("RUNNER_INTENTS", str(OUT.parent / "intents")))
 FAST_WORKERS = int(os.environ.get("RUNNER_FAST_WORKERS", "16"))
 HEAD_POLL_SEC = float(os.environ.get("RUNNER_HEAD_POLL_SEC", "0.25"))
+HEAD_MIN_SEC, HEAD_MAX_SEC = float(os.environ.get("RUNNER_HEAD_MIN_SEC", "1.5")), 3.0      # 間隔が 1 秒より短いチェーンの聞く間隔／長いチェーンで一度に待つ上限
+HEAD_BACK = 50
 FAST_IDLE_SEC = 30          # ブロックが読めないときも、この間隔では動かす（前と同じ）
 HEAD_RELAY = os.environ.get("RUNNER_HEAD_RELAY", "http://127.0.0.1:8545/paper/")
 
@@ -119,24 +121,58 @@ def fast_units():
             if isinstance(v, dict) and not u.startswith("_")}
 
 
+def ask_head(c):
+    import urllib.request
+    req = urllib.request.Request(HEAD_RELAY + c, data=json.dumps(
+        {"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}).encode(),
+        headers={"Content-Type": "application/json", "X-QD-Caller": "runner_heads", "X-QD-Fresh": "1"})
+    return int(json.loads(urllib.request.urlopen(req, timeout=3).read())["result"], 16)
+
+
+def head_wait(block_sec, since_new):
+    """次に番号を聞くまでの秒数。ブロックの間隔が分かれば、次が来そうな時刻の少し前までは聞かない（聞く回数を増やしすぎない）。
+    間隔が 1 秒より短いチェーン（Base・Arbitrum）は、聞けばいつも新しいので HEAD_MIN_SEC ごと。"""
+    if block_sec is None:
+        return HEAD_POLL_SEC
+    if block_sec < 1:
+        return HEAD_MIN_SEC
+    return max(HEAD_POLL_SEC, min(HEAD_MAX_SEC, block_sec * 0.75 - since_new))
+
+
 class Heads(threading.Thread):
-    """チェーンごとの最新ブロックを読む（中継の paper レーン、標準ライブラリだけ）。"""
+    """チェーンごとの最新ブロックを読む（中継の paper レーン、標準ライブラリだけ）。
+    12-23：前は 1 本のスレッドで全チェーンを順番に聞いていて、1 周 約 2.7 秒かかっていた（本番の単位はどれも 1 分に 22 回しか動かなかった）。
+    → チェーンごとに別のスレッドで聞く。1 つのチェーンの提供元が遅くても、ほかを待たせない。"""
 
     def __init__(self):
         super().__init__(daemon=True)
-        self.chains, self.h = set(), {}
+        self.chains, self.h, self.block_sec, self.workers = set(), {}, {}, {}
+
+    def watch(self, c):
+        first = new_at = None      # (番号, 時刻)：ブロックの間隔は、見始めてからの平均で測る
+        while c in self.chains:
+            wait = 1.0
+            try:
+                n, now = ask_head(c), time.time()
+                if n > self.h.get(c, -1):
+                    self.h[c], new_at = n, now
+                elif n < self.h[c] - HEAD_BACK:      # 大きく戻った：前の番号がおかしい。数え直す
+                    self.h[c], first = n, None
+                if first is None or now - first[1] > 600:
+                    first = (n, now)
+                elif n - first[0] >= 5:
+                    self.block_sec[c] = (now - first[1]) / (n - first[0])
+                wait = head_wait(self.block_sec.get(c), now - (new_at or now))
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(wait)
 
     def run(self):
-        import urllib.request
         while True:
             for c in list(self.chains):
-                try:
-                    req = urllib.request.Request(HEAD_RELAY + c, data=json.dumps(
-                        {"jsonrpc": "2.0", "id": 1, "method": "eth_blockNumber", "params": []}).encode(),
-                        headers={"Content-Type": "application/json", "X-QD-Caller": "runner_heads", "X-QD-Fresh": "1"})
-                    self.h[c] = int(json.loads(urllib.request.urlopen(req, timeout=3).read())["result"], 16)
-                except Exception:  # noqa: BLE001
-                    pass
+                if not (self.workers.get(c) and self.workers[c].is_alive()):
+                    self.workers[c] = threading.Thread(target=self.watch, args=(c,), daemon=True)
+                    self.workers[c].start()
             time.sleep(HEAD_POLL_SEC)
 
 
@@ -309,7 +345,7 @@ def main():
             st = json.loads(statef.read_text()) if statef.exists() else {}
         except Exception:  # noqa: BLE001
             st = {}
-        t0 = time.time()
+        t0, c0 = time.time(), time.thread_time()
         try:
             res = sanitize(name, u["dir"], u["mod"].step(st) or {})
             if other and other.taken(name, time.time()):
@@ -325,6 +361,8 @@ def main():
                 merge(sb, res)
                 sb["last_ok"] = int(t0)
                 sb["last_sec"] = round(time.time() - t0, 2)
+                cpu = (time.thread_time() - c0) * 1000      # 1 回の CPU（ならした値。単位の中の別スレッドは入らない）。どの単位が重いかを次から分けるため
+                sb["cpu_ms"] = round(0.9 * sb.get("cpu_ms", cpu) + 0.1 * cpu, 1)
             if name in fast:
                 write_intents(name, res, time.time(), {c: heads.h.get(c) for c in fast[name]})
                 with lock:

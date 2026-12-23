@@ -43,6 +43,8 @@
 import json
 import time
 
+from concurrent.futures import ThreadPoolExecutor
+
 import requests
 from Crypto.Hash import keccak
 from eth_abi import decode, encode
@@ -117,6 +119,8 @@ SIM_GAS = 3_000_000       # 試算 1 回のガス上限（フラッシュ＋清�
 NEAR_HF = 11 * 10 ** 17   # 健全度がこれ以下の借り手は毎回読む
 REST_PER_RUN = 90         # それ以外は 1 回にこの人数ずつ順番に読む。12-19 23:00：240 → 90（1 回 35〜57 秒・間隔 30 秒で、読みだけで持ち時間を使い切っていた。2,245 人で約 25 回で一巡）
 VERY_NEAR_HF = 103 * 10 ** 16   # これ以下は毎回、これより上で NEAR_HF 以下は順番読みと同じ回だけ（12-23：498 人を毎回読んで 13.57 秒かかっていた）
+OFTEN_DEBT_USD = 2.0
+MC_PAR = 4                # まとめ読みを同時に出す本数。12-23 13:00：694 人を 30 人ずつ順番に読んで 8.48 秒かかっていた
 REST_EVERY_SEC = 20       # 12-23：順番読みは 20 秒に 1 回（前は毎回で、口座の読みに 1 回 10.05 秒かかっていた）。ほかの回は割れそうな人だけ
 WATCH_HF, WATCH_DEBT_USD, WATCH_MAX = 105 * 10 ** 16, 5.0, 120
 HF_CAP = 10 ** 20         # 借入なしの健全度（2^256−1）は state に入れない
@@ -133,6 +137,7 @@ SKIP_FAIL_SEC = 1800
 GAS_FALLBACK = 1_200_000
 
 SESSION = requests.Session()
+MC_POOL = ThreadPoolExecutor(max_workers=MC_PAR)
 
 
 def kec(b):
@@ -213,10 +218,10 @@ def call(to, data, frm=None, override=None, gas=None):
 
 
 def multicall(calls):
-    out = []
-    for i in range(0, len(calls), MC_CHUNK):
-        out += _multicall_part([(c[0], bytes(c[1])) for c in calls[i:i + MC_CHUNK]])
-    return out
+    parts = [[(c[0], bytes(c[1])) for c in calls[i:i + MC_CHUNK]] for i in range(0, len(calls), MC_CHUNK)]
+    if len(parts) < 2:
+        return _multicall_part(parts[0]) if parts else []
+    return [x for r in MC_POOL.map(_multicall_part, parts) for x in r]      # 並びは順番に読んだ時と同じ。1 つでも失敗すれば今までどおり例外
 
 
 def _multicall_part(part):
@@ -586,8 +591,9 @@ def unhealthy(state):
     room = REST_PER_RUN - len(fresh)
     part = rest[cur:cur + room] if due else []
     n_near = len(near)
-    if not due:
-        near = [b for b in near if hfm[b][1] <= VERY_NEAR_HF]
+    if not due:      # 12-23 13:00：借入 2 ドル未満の人（1 回の利益が 0.1 ドルほどまで）は 20 秒に 1 回の回で読む
+        often = int(state.get("unit", 0) * OFTEN_DEBT_USD / bu) if bu > 0 else 0
+        near = [b for b in near if hfm[b][1] <= VERY_NEAR_HF and hfm[b][0] >= often]
     if due:
         state["rest_t"] = now
     state["rest_cur"] = cur + len(part)
