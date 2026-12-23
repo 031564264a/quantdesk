@@ -1,0 +1,24 @@
+name: fb_liq_morpho_xlayer
+author: earner/opus-5.6
+type: liquidation            # Morpho（X Layer）。コールバックの中で担保をプールで 1〜2 段に売って返す 1 取引
+template: none
+chain: okb
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: 借り手, competition: 未確認（見つけた清算は 8 セントの 1 件。割れたのと同じブロックの見込み）, capital: なし}
+earner_evidence: >
+  0xca3a2de74150cb144a52b946d28511d78205fa2b0aadb248f43363c7b22ccc63（契約 0x0fde709e5cf24b03dabbf8f1639ef4ca3e728457。返済 0.901212 USDC・残り +0.076076 USDC）。
+  2026-12-23 に公開ノードのログと受領書で読んだ。証拠はこの 1 件だけ。
+simulates: >
+  MorphoLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。返済を 100 ドルから刻んで試し、利益（USDC の増分）がいちばん大きい形を選ぶ。
+unverified: >
+  株のトークン担保の清算がこれまでに起きたか（まだ 0 件しか見ていない）。勝てるか。借り手の大半（SEEDS は 5 人。scan_back がさかのぼる）。wGOOGLx は売り場がほぼ空。
+expectation:
+  expected: "ふだんは機会 0。株や BTC が大きく下がった日に出る"
+  good_signs: ["scan.back が下がり、n_known が増える", "race_cum の won_race が 1 以上"]
+  bad_signs: ["errors が続く", "lost_race だけが増える", "sim_revert_swap が続く（売り場が薄い）"]
+  compare: ["n_known：5 → 100 以上", "race_cum の won / lost", "positive：0 → 1 以上"]
