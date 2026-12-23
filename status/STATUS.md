@@ -1,4 +1,4 @@
-# STATUS（12-24 02:35 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 02:37 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -11,7 +11,7 @@
 - 健康診断：問題なし
 - liq_flash_l2：候補 7572・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 46283・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 46399・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 26 → 同じ取引の試算プラス 9 → 本番 試算プラス 45・着地 1
@@ -33,18 +33,18 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-24 02:34 openrouter:google error liq_aave_fork:aave_soneium
-- card 12-24 02:35 openrouter:google claimed liq_aave_fork:hyperlend_hyperevm
 - card 12-24 02:35 openrouter:google error liq_aave_fork:hyperlend_hyperevm
+- card 12-24 02:36 openrouter:google claimed liq_aave_fork:aave_auto_mantle_0xcfa5ae
+- card 12-24 02:36 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
 - codex 12-24 01:11  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-24 01:42  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-24 02:13  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-24 02:34 openrouter:google cardfill: HTTP 401 
-- free 12-24 02:35 openrouter:google HTTP 401 
 - free 12-24 02:35 openrouter:google cardfill: HTTP 401 
+- free 12-24 02:36 openrouter:google HTTP 401 
+- free 12-24 02:36 openrouter:google cardfill: HTTP 401 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P162 中継が、最新のブロックをまだ持っていない提供元の断り「block not found: 26689207」（ethereum）を単位にそのま（open （12-23 ）
