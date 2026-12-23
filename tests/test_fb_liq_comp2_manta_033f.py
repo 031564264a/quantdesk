@@ -338,3 +338,47 @@ def test_market_config_bad(chain, monkeypatch):
     monkeypatch.setattr(u, "rpc", zero_price)
     r = u.step({})
     assert r["errors"] == 1 and r["fail_kind"] == {"market_config_bad": 1}
+
+
+# ---------- 12-24：読み取りの 1 回の人数（3,000,000 ガスを超えて 28 回中 26 回断られた） ----------
+
+def _fake_multicall(monkeypatch, limit):
+    """limit 人より多い読み取りを「out of gas」で断る偽の call。読んだ人数の列を返す。"""
+    sizes = []
+
+    def fake(to, data, frm=None, override=None, block_override=None):
+        calls = decode(["(address,bool,bytes)[]"], bytes(data)[4:])[0]
+        n = (len(calls) - 1) // 2
+        sizes.append(n)
+        assert calls[0][2] == u.S_ACCRUE                       # どの回も先に利息を足す
+        if n > limit:
+            raise u.RpcError({"code": -32003, "message": "out of gas: gas required exceeds: 3000000"})
+        rows = [(True, b"")]
+        for _ in range(n):
+            rows.append((True, encode(["uint256", "uint256", "uint256"], [0, 5, 0])))
+            rows.append((True, encode(["uint256", "uint256", "uint256", "uint256"], [0, 7, 9, EX])))
+        return encode(["(bool,bytes)[]"], [rows])
+    monkeypatch.setattr(u, "call", fake)
+    return sizes
+
+
+def test_read_accounts_chunk_is_small(monkeypatch):
+    sizes = _fake_multicall(monkeypatch, 10**9)
+    users = ["0x" + ("%040x" % i) for i in range(1, 31)]
+    got = u.read_accounts(users)
+    assert u.MC_CHUNK <= 15 and max(sizes) <= u.MC_CHUNK and sum(sizes) == 30
+    assert set(got) == set(users) and got[users[0]] == (5, 0, 7, 9, EX)
+
+
+def test_read_accounts_splits_on_out_of_gas(monkeypatch):
+    sizes = _fake_multicall(monkeypatch, 4)
+    users = ["0x" + ("%040x" % i) for i in range(1, 31)]
+    got = u.read_accounts(users)
+    assert set(got) == set(users)                              # 半分に割って全員を読み切る
+    assert any(n > 4 for n in sizes) and all(n <= 4 for n in sizes if n in (1, 2, 3, 4))
+
+
+def test_read_accounts_one_user_out_of_gas_is_raised(monkeypatch):
+    _fake_multicall(monkeypatch, 0)
+    with pytest.raises(u.RpcError):
+        u.read_accounts(["0x" + "33" * 20])

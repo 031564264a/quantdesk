@@ -69,7 +69,8 @@ FWD_CHUNKS = 3
 BACK_CHUNKS = 4
 HEAVY_BUDGET_SEC = 6
 MAX_BORROWERS = 20_000
-MC_CHUNK = 100
+MC_CHUNK = 12                # 1 回の eth_call で読む人数。12-24：30 人を 1 回で読むと 3,000,000 ガスを超えて断られた（28 回中 26 回）。
+                             # eth_estimateGas は 0 人 86,196・1 人 164,909・3 人 243,967・7 人 511,508（1 人 約 4〜8 万）＝ 12 人で約 100 万
 SWEEP_N = 300                # 1 回に順に読む人数
 HOT_LIQ_USD = 50.0           # 余裕がこれより小さい人は毎回読む
 HOT_N = 200
@@ -331,13 +332,21 @@ def read_accounts(users):
     """1 回の eth_call の中で、先に accrueInterest を呼んでから余裕と残高を読む（利息を足した後の値）。
     返す：{借り手: (余裕, 不足, sbSTONE の残高, 借金, 交換比)}。"""
     out = {}
-    for i in range(0, len(users), MC_CHUNK):
-        part = users[i:i + MC_CHUNK]
+    todo = [users[i:i + MC_CHUNK] for i in range(0, len(users), MC_CHUNK)]
+    while todo:
+        part = todo.pop(0)
         calls = [(CTOKEN, True, S_ACCRUE)]
         for u_ in part:
             calls.append((COMPTROLLER, True, S_LIQUIDITY + addr_word(u_)))
             calls.append((CTOKEN, True, S_SNAPSHOT + addr_word(u_)))
-        raw = call(MULTICALL3, S_AGG3 + encode(["(address,bool,bytes)[]"], [calls]))
+        try:
+            raw = call(MULTICALL3, S_AGG3 + encode(["(address,bool,bytes)[]"], [calls]))
+        except RpcError as e:
+            if "out of gas" in str(e).lower() and len(part) > 1:      # 市場に多く入っている人が混ざると足りない。半分に割って読み直す
+                h = len(part) // 2
+                todo[:0] = [part[:h], part[h:]]
+                continue
+            raise
         rows = decode(["(bool,bytes)[]"], raw)[0]
         for k, u_ in enumerate(part):
             (ok1, r1), (ok2, r2) = rows[1 + 2 * k], rows[2 + 2 * k]
