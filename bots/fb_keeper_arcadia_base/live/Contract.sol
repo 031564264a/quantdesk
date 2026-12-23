@@ -33,6 +33,7 @@ contract ArcadiaKeeper {
     address public usdc; // slot 5：売り場の token0
     address public cbbtc; // slot 6：売り場の token1
     address public market; // slot 7：Uniswap v3 の USDC/cbBTC 0.05%
+    uint256 private active; // slot 8：売っている間だけ 1（12-23 paper-judge：コールバックの実行中の印）
 
     uint160 private constant MAX_LIMIT = 1461446703485210103287273052203988822378723970341; // TickMath.MAX_SQRT_RATIO - 1
 
@@ -74,7 +75,9 @@ contract ArcadiaKeeper {
         uint256 before = token.balanceOf(owner);
         if (pool == 2) {
             p.withdrawFromLendingPool(reward, address(this));
+            active = 1;
             IUniV3Pool(market).swap(owner, false, int256(reward), MAX_LIMIT, "");
+            active = 0;
             uint256 left = IERC20(cbbtc).balanceOf(address(this));
             if (left != 0) revert NotAllSold(left);
         } else {
@@ -84,9 +87,9 @@ contract ArcadiaKeeper {
         if (got < minOut || got == 0) revert NotEnough(got, minOut);
     }
 
-    /// 売り場への支払い。決めた売り場にだけ、cbBTC を払う（売り場は、この契約が swap を呼んだ時だけ呼び返す）。
+    /// 売り場への支払い。決めた売り場にだけ、売っている間だけ、cbBTC を払う（売り場は、この契約が swap を呼んだ時だけ呼び返す）。
     function uniswapV3SwapCallback(int256, int256 amount1, bytes calldata) external {
-        if (msg.sender != market) revert NotMarket();
+        if (msg.sender != market || active != 1) revert NotMarket();
         if (!IERC20(cbbtc).transfer(msg.sender, uint256(amount1))) revert TokenCallFailed();
     }
 

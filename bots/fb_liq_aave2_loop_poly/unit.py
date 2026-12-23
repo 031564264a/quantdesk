@@ -143,6 +143,7 @@ S_PROVIDER_V2 = sel("getAddressesProvider()")
 S_ORACLE = sel("getPriceOracle()")
 S_UNIT = sel("BASE_CURRENCY_UNIT()")
 S_RDATA = sel("getReserveData(address)")
+S_USERCONF = sel("getUserConfiguration(address)")
 S_ACCOUNT = sel("getUserAccountData(address)")
 S_PRICE = sel("getAssetPrice(address)")
 S_NEP = sel("NotEnoughProfit(uint256,uint256)")
@@ -392,6 +393,15 @@ def reserve_tokens(ret):
     return word_addr(ret[32 * i:32 * i + 32]), word_addr(ret[32 * (i + 1):32 * (i + 2)]), word_addr(ret[32 * (i + 2):32 * (i + 3)])
 
 
+def reserve_use(ret):
+    """getReserveData の戻り値 → {"id": 資産の番号, "off": 担保として清算できない資産か}。
+    12-23 13:00 paper-judge：v2 は清算の線（設定の 16〜31 ビット）が 0 の資産を担保に選ぶと Error 43 で必ず取り消される（Polygon の USDT）。
+    v3 は eMode だけの担保があるので、線では決めず、借り手の設定だけで見る。"""
+    if word_int(ret, 7) < 2 ** 16:
+        return {"id": word_int(ret, 7), "off": False}
+    return {"id": word_int(ret, 11) if len(ret) >= 32 * 12 else None, "off": (word_int(ret, 0) >> 16) & 0xFFFF == 0}
+
+
 def load_market(state, now):
     """プールから資産・オラクル・aToken／借入トークンを読む。読めなければ ValueError("market_config_bad")。"""
     if state.get("reserves") and now - state.get("market_t", 0) < MARKET_TTL:
@@ -418,7 +428,7 @@ def load_market(state, now):
         toks = reserve_tokens(rr) if okr else None
         if not toks or not okd or len(rd) < 32 or toks[0] == ZERO:
             continue
-        reserves[a] = {"a": toks[0], "s": toks[1], "v": toks[2], "dec": word_int(rd)}
+        reserves[a] = {"a": toks[0], "s": toks[1], "v": toks[2], "dec": word_int(rd), **reserve_use(rr)}
     if not reserves or oracle == ZERO or unit <= 0:
         raise ValueError("market_config_bad")
     state.update({"reserves": reserves, "oracle": oracle, "unit": unit, "market_t": now})
@@ -622,11 +632,16 @@ def positions_of(state, user):
             if r[k] != ZERO:
                 calls.append((r[k], S_BALANCE + addr_word(user)))
                 idx.append((a, k))
+    calls.append((POOL, S_USERCONF + addr_word(user)))
     res = multicall(calls)
+    okc, conf = res[-1] if len(res) == len(calls) else (False, b"")
+    conf = word_int(conf) if okc and len(conf) >= 32 else None      # 読めなければ今までどおり（残高だけで決める）
     pos = {}
     for (a, k), (ok, ret) in zip(idx, res):
         v = word_int(ret) if ok and len(ret) >= 32 else 0
         p = pos.setdefault(a, {"asset": a, "dec": rs[a]["dec"], "coll": 0, "debt": 0})
+        if k == "a" and (rs[a].get("off") or (conf is not None and rs[a].get("id") is not None and not conf >> (2 * rs[a]["id"] + 1) & 1)):
+            v = 0           # 担保として使われていない預け入れは清算できない（Error 43）
         p["coll" if k == "a" else "debt"] += v
     return [p for p in pos.values() if p["coll"] or p["debt"]]
 

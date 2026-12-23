@@ -219,7 +219,7 @@ def test_unsold_cbbtc_and_callback_guard(world):
     assert e.why(m["bot"], u.run_data(2, [("start", a)], 1)) == name("NotAllSold(uint256)")
     e.tx(m["toks"][2], "mint(address,uint256)", ["address", "uint256"], [m["bot"], E8])
     cb = u.sel("uniswapV3SwapCallback(int256,int256,bytes)") + encode(["int256", "int256", "bytes"], [0, E8, b""])
-    assert e.why(m["bot"], cb) == e.why(m["bot"], cb, m["pools"][0]) == name("NotMarket()")
+    assert e.why(m["bot"], cb) == e.why(m["bot"], cb, m["pools"][0]) == e.why(m["bot"], cb, m["market"]) == name("NotMarket()")     # 売り場からでも、売っている間だけ
     for sig, types, args in (("rescue(address,uint256)", ["address", "uint256"], [m["toks"][2], E8]), ("sweep(uint256)", ["uint256"], [0])):
         assert e.why(m["bot"], u.sel(sig) + encode(types, args), e.other) == name("NotOwner()")
         assert e.send(m["bot"], u.sel(sig) + encode(types, args))["status"] == "0x1"

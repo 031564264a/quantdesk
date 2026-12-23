@@ -1,53 +1,47 @@
-# 判定 2026-12-23 13:00 JST（Opus・paper 判定役、PC）
+# 判定 2026-12-23 14:00 JST（Opus・paper 判定役、PC）
 
-前回は 12-23 12:00。数字は wiki 12:43 版（前の値は 11:34 版）。research: 1 の単位は判定しない。
+前回は 12-23 13:00。成績は wiki 13:38 版、前の値は 12:48 版（前回のノートの表は 11:34・12:43 版）。research: 1 の単位は判定しない。
 
-**promote 3（新しい単位の契約を確かめて審査済みに載せた）・fix 1（同じ形の 15 単位）・demote 0・ほかは wait。** 本番の点検は ok（problems 0、12:43）。
+**promote 3（新しい単位の契約を確かめて審査済みに載せた）・fix 2・demote 0・ほかは wait。** 本番の点検は ok（problems 0、13:39）。前回から新しい送信は無い。
 
 ## promote：契約を確かめて載せた 3 単位
 | 単位 | チェーン | 回数 | paper のプラス | 待っている出来事 |
 |---|---|---|---|---|
-| fb_liq_qidao_poly | Polygon | 106 | 0 | 金庫 169d4704 の 55〜57 番（余裕の比 1.154） |
-| fb_liq_aave2_curve_poly | Polygon | 50 | 0 | WETH・WBTC の急な値下がり |
-| fb_liq_aave2_curve_avax | Avalanche | 8 | 0 | 同じ |
+| fb_liq_aave4_avax | Avalanche | 10 | 0 | 一番近い人は余裕の比 1.047（借入 1,591 ドル） |
+| fb_liq_aave4_op | Optimism | まだ成績に無い | 0 | 値下がり（12-05 は 1 日に約 700 件） |
+| fb_liq_aave2_loop_poly | Polygon | 62 | 0 | 利息で割れる人（今は 0 人） |
 
-- 3 つとも live/Contract.sol を最後まで読み、静的検査も通った。確かめた内容は live/ai_reviewed.json と live/requests/ にある。
-- paper のプラスは 0 回。12-05 の再現（作った役の測定）は動かし直していない。
-- デプロイは未確認（live/ai_live.py が自動で行う。次の回に ai_live.json で見る）。
-- Curve の 2 単位は、預かり証の丸めで黒字の依頼が止まることがある（P170）。守りを緩める話なので、オーナーに聞く。
+- 3 つとも live/Contract.sol を最後まで読んだ。静的検査と、手元のチェーン（anvil）でのテストも通った。確かめた内容は live/ai_reviewed.json と live/requests/ にある。
+- 根拠はオーナー指示（12-19 22:50・12-22 19:50）で、サーバーの paper のプラスではない。過去の再現は作った役の測定で、動かし直していない。
+- デプロイは未確認（live/ai_live.py が自動で行う。次の回に見る）。
+- loop_poly は預かり証の丸めで黒字の依頼が止まることがある（P170、オーナーの判断待ち）。
 
-## fix：担保に使えない預け入れを選んでいた（P171）
-前回残すようにした取り消しの文字が読めた。**fb_liq_aave2_poly_3f4a の取り消しは全部 Error 43（この担保は清算できない）**で、4 人とも担保に USDT を選んでいた。
-単位は残高の大きさだけで担保を選び、清算の線が 0 の資産か、担保の印が無い預け入れかを見ていなかった。
-- 直し：線と借り手の設定を読み、使えない預け入れを外す。同じコードを持つ、動いている 15 単位に入れた。
-- 今の 4 人は借入 0.55〜1.69 ドルで、損は小さい。大口でも同じ形なら逃していたはずだが、実際に逃した件は確かめていない。
-- 直す前：11:34 → 12:43 で機会 +8・取り消し +8。次の回は Error 43 が 0 のはず。
-- USDT の線が本当に 0 かは未確認（RPC の依頼 judge-20261223-1300-poly-usdt-collateral の答え待ち）。
+## fix
+1. **fb_keeper_arcadia_base：** cbBTC を売るときのコールバックが、呼び元は見るが「実行中の印」を見ていなかった。決めた売り場しか呼べないので、実害のある形は見つけていないが、決まりの条件なので印を足した（契約・埋め込みのコード・テスト）。**今回は載せていない。** 直した版を次の回に読み直して決める。
+2. **fb_liq_aave2_loop_poly：** 前回の直し（使えない預け入れを担保に選ばない、P171）が入っていない写しだった。Polygon の USDT は清算の線が 0 と RPC の答えで確かめられた。この単位は USDT の預かり証も扱うので、そのままでは必ず取り消される候補を選びえた。同じ直しを入れた。
 
-## 前回の直しの結果
-- **fb_liq_dolomite_arb：効いた。** 機会 +602 に対し dust_skipped +2,143（前は 2,368 と 2,368 で同じ数）。機会 +602 は直しが入る前の回の分を含む可能性があり、分けて測っていない。
-- **fb_liq_aave_mantle_agni：** 借入 0xfc421ad3（GHO）を買えるプールは、知っている 3 つの工場の 75 通りの組で 0 件。機会 8 → 11 は同じ 1 人（0.52 ドル）。GHO の借り手は今の売り場では取れない。別の工場を探すのは作り手の仕事として残す。
+## 前回の分の確認
+- **P171（Error 43）：効いたかはまだ言えない。** fb_liq_aave2_poly_3f4a の機会は 37 → 45。記録に残る 4 件は Error 43 で、ブロック 99528400・99528421。版の頭 99530095 より約 1,700 前で、直しの push（12:57）の前とみられる。次の回に 45 から増えないことを見る。
+- **前回載せた qidao_poly・aave2_curve_poly・aave2_curve_avax：** 速い runner（本番に出た単位が回る側）に入り、ai_live.json の止まっている一覧に無い。デプロイ済みとみられるが、契約の番地は読めていない。
 
-## 本番の送信
-fb_liq_moonwell_split_base が 12:28 に 1 件：受け取り 0.0352 − ガス 0.0113 = **+0.0239 ドル**（受領書、0xd2615f68…547c）。受領書のある 2 件の合計は +0.0459 ドル。frxUSD の 2 単位は関門で止まっている（「単位が止まっている」）。
+## 新しい問題：Base の paper の枠（P173）
+約 50 分で、低頻度の Base の単位が 17〜37% の回で失敗した。arcadia 17/68、euler_base_c64f 18/49、ripcord 17/98、morpho_hold_base 9/49、sumer_base 8/49。速い runner の Base の単位は 0。中継の配分の話なのでメタ役に渡す。
 
-| 次に比べる値 | 11:34 版 | 12:43 版 |
+| 次に比べる値 | 12:48 版 | 13:38 版 |
 |---|---|---|
-| fb_liq_aave2_poly_3f4a の機会 / sim_revert_protocol | 29 / 13 | 37 / 21 |
-| fb_liq_dolomite_arb の機会 / dust_skipped | 9,076 / 7,630 | 9,678 / 9,773 |
-| fb_liq_aave_mantle_agni の機会 | 8 | 11 |
-| fb_liq_moola_celo の機会（プラス） | 1（1） | 4（1） |
-| fb_liq_moonwell_split_base の機会 / プラス | 114 / 15 | 118 / 16 |
-| fb_liq_morpho_eth の機会 / 回 / errors | 1,094 / 1,727 / 69 | 1,098 / 1,862 / 71 |
-| fb_liq_qidao_op の errors / 回 | 54 / 716 | 54 / 2,044 |
-| fb_liq_dolomite_bera の errors / 回 | 13 / 300 | 15 / 501 |
+| fb_liq_aave2_poly_3f4a の機会 | 37 | 45 |
+| fb_liq_dolomite_arb の機会 / 回 | 9,678 / 646 | 9,678 / 786 |
+| fb_liq_aave_mantle_agni の機会 | 11 | 12 |
+| fb_liq_aave2_avax の機会 | 0 | 1 |
+| fb_liq_moola_celo の機会 / プラス / errors | 4 / 1 / 53 | 10 / 1 / 57 |
+| fb_liq_moonwell_split_base の機会 / プラス | 118 / 16 | 118 / 16 |
+| fb_liq_morpho_eth の機会 / 回 / errors | 1,098 / 1,874 / 71 | 1,217 / 1,972 / 72 |
 | fb_liq_euler_arb_0a1e の errors | 2,483 | 2,483 |
-| fb_liq_benqi_avax の機会 / 回 | 38 / 4,571 | 38 / 5,764 |
+| fb_morpho_hold_base の機会 / errors | 18,071 / 269 | 18,138 / 278 |
 
-errors の増えは、どの単位も 1 時間で 0〜3。moola_celo の新しい 3 件は、借入 0.67〜2.14 ドルの小口で換金不足か赤字。
-
-## 引き継ぎ
-- **ガス価格の上限（P169）：** 稼ぎ手の提案（avalanche 25 → 230 など）は、この役では変えていない（この役の指示は limits.yaml に触らない）。上限のままだと、今回載せた curve_avax は 12-05 のような日に送れない。運用役かオーナーに。
+- dolomite_arb の機会は 140 回で +0。塵を数えない直しの後、増えていない。
+- morpho_eth の +119 はプラス 0。売れない担保（道が無い・売りの試算が取り消し）が並んでいるが、+119 の内訳は分けて見ていない。
+- mantle_agni の +1 は前と同じ 1 人（GHO、0.52 ドル）。aave2_avax の +1 は理由が成績に残っておらず未確認。
 
 ## deposit_needed（入金はオーナーだけ）
 fb_liq_moola_celo（CELO 残高 0）・fb_keeper_liquidloans_pls（PLS 残高 0）。
@@ -56,9 +50,9 @@ fb_liq_moola_celo（CELO 残高 0）・fb_keeper_liquidloans_pls（PLS 残高 0�
 - 清算の単位（fb_liq_*）：割れた、小口でない借り手。fb_liq_morpho_eth は回数を理由に止めない。
 - fb_liq_midnight_eth：12-24 の回で決める（期限 12-26 00:00 JST）。fb_liq_amply_zkcro：担保の残る割れた口座。
 - fb_keeper_rain_poly・fb_keeper_vlcvx_kick_eth：12-24 09:00 JST。fb_keeper_curve_fees_eth：月曜の回収。fb_keeper_cooler_eth：01-10 ごろの回で載せる。
-- fb_keeper_ripcord・usdn_eth・liquity2_eth・enosys_flr・liquidloans_pls・fb_auction_hai_op：値下がり（余裕は今回は読み直していない）。
+- fb_keeper_ripcord：一番近いのは GOLD3x で、あと 1.57% の値動き。usdn_eth・liquity2_eth・enosys_flr・liquidloans_pls・fb_auction_hai_op：値下がり（余裕は読み直していない）。
 - fb_auction_folio_base：次の競売。fb_redeem_lai_bsc・zkusd_linea：安い売り物。fb_redeem_base_6b29：償還の差。fb_keeper_sovryn_rsk：protocol の再開。
-- fb_morpho_hold_arb・base（8・9 のまま）：担保を持ち続ける手口なので出さない。ds_bridged_lag_measure・cx_*・fb_probe_flr_pending：変化なし。
+- fb_morpho_hold_arb・base（8・9 のまま）：担保を持ち続ける手口なので出さない。ds_bridged_lag_measure・cx_*・fb_probe_flr_pending：判定は変わらず。
 
 ## 1A に一番近い候補と足りないもの
 出していない単位で eth_call のプラスがあるのは、入金待ちの fb_liq_moola_celo（1 回）だけ。足りないのは CELO の残高。
