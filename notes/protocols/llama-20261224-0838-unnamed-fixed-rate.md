@@ -10,3 +10,7 @@
 | HYDT Protocol（BSC の 1 ドルの通貨） | bsc 0x9810512be701801954449408966c630595d0cd51、準備金 0xc5161ae3437c08036b98bdb58cfe6bbff876c177 に 136.35 BNB | 発行 89,340、市場は Pancake v3 で 0.798。準備金の引き出しは役の付いた口だけに見える（だれでも戻せる関数は見つけていない＝関数の名前は未確認） | 保留（償還の口が分からない） |
 
 本物の Transmuter 型を番地なしで探した結果（Swap の印、base・bsc・polygon・ethereum・arbitrum・optimism・avalanche・gnosis・sonic・linea・berachain の約 1 日）：使われているのは既に閉じた Angle（ethereum）だけ。
+
+## RIF on Chain（Rootstock、前の回の「保留」を閉じる。08:42 JST）
+注文の待ち行列 0x47f5014115d3bb29b20b5168ee75050d6f8c3bf1 の注文は累計 2,775 件（直近 28,800 ブロック＝約 10 日で 15 件、待ち 0）。最後の実行はブロック 9520856 の 0xf59735d9e9d034806bafe0b1c7cedce76816b9614095e7a104c7ab7c8ae8df92 で、値段の係の投票 0xd99a43ba443068ea539ceb623ae24e6c9910b975（0x6d605c98）の中で一緒に実行される。同じ中身を無関係の番地から eth_call すると「Voter oracle is not part of this round」で断られ、実行した 0x3b37b993398bcc5157d2ac4df256b4185ad165cb の残高はガスの分だけ減った。
+判定：**取れない**（この入口は選ばれた値段の係だけ。別の入口は見つけていない）。注文は待ち行列に入ってから実行されるので、1 取引で往復する裁定もできない＝fb_arb_moc_rsk に USDRIF の側は足せない見込み。
