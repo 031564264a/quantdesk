@@ -51,6 +51,9 @@ FACTORIES = (
     ("slipstream", "0x5e7BB104d84c7CB9B682AaC2F3d509f5F406809A", 0, "getPool(address,address,int24)", ("int24", (1, 50, 100, 200))),
     ("aerodrome_v2", "0x420DD381b31aEf6683db6B902084cB0FFECe40Da", 4, "getPool(address,address,bool)", ("bool", (True, False))),
     ("uniswap_v2", "0x8909Dc15e40173Ff4699343b6eB8132c65e18eC6", 3, "getPair(address,address)", None),
+    # 12-23：Aerodrome の集中流動性の工場は 3 つある。前は 1 つ目だけ。深いプールの多くは 2 つ目、相手が USDL を買ったプールは 3 つ目
+    ("slipstream2", "0x9cb220581b91b0c83223012fe69688b92ad07a76", 0, "getPool(address,address,int24)", ("int24", (1, 10, 50, 100, 200))),
+    ("slipstream3", "0xade65c38cd4849adba595a4323a8c7ddfe89716a", 0, "getPool(address,address,int24)", ("int24", (1, 10, 50, 100, 200))),
 )
 # 相手が USDL を買ったプール（RPC の答え fb-20261218-1735-redeem-base-6b29-shape2：コードは 0x942e97a4… への最小プロキシ、
 # token0 = USDL 0x78e8cf65…6414、token1 = USDC、fee() = 500、factory() = 0xade65c38…716a。相手の契約 0x0de33e0b は

@@ -257,7 +257,7 @@ def test_find_pools_asks_the_factories_once_an_hour(monkeypatch):
     monkeypatch.setattr(u, "try_aggregate", agg)
     st = {}
     assert u.find_pools(st, STABLE, 1000) == {POOL: [0, u.WETH]}
-    assert len(asked[0]) == 2 * (4 + 4 + 2 + 1)
+    assert len(asked[0]) == 2 * (4 + 4 + 2 + 1 + 5 + 5)
     assert u.find_pools(st, STABLE, 1000 + u.POOLS_TTL - 1) == {POOL: [0, u.WETH]} and len(asked) == 1
     u.find_pools(st, STABLE, 1000 + u.POOLS_TTL + 1)
     assert len(asked) == 2

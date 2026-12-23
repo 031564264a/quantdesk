@@ -22,6 +22,7 @@
 """
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 from Crypto.Hash import keccak
@@ -44,7 +45,8 @@ EVIDENCE_POOL = "0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef"   # cbBTC/USDC（�
 UNI_FACTORY = "0x33128a8fc17869897dce68ed026d694621f6fdfd"     # Uniswap v3（Base）
 UNI_FEES = (100, 500, 3000)
 CL_TICKS = (1, 10, 50, 100, 200)                               # Aerodrome の集中流動性。工場は起動時に CL_FACTORIES から
-CL_FACTORIES = ("0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a",)
+# 12-23 15:10：新しい方の工場（0x9cb22058）を足した。cbBTC/USDC でいちばん深いプール 0x42609aa1（USDC 約 310 万、手数料 0.027%）はこちらにだけある
+CL_FACTORIES = ("0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a", "0x9cb220581b91b0c83223012fe69688b92ad07a76")
 ETH_FEED = "0x71041dddad3595f9ced3dccfbe3d1f4b0a16bb70"        # Chainlink ETH/USD（Base）
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 
@@ -57,7 +59,9 @@ LOG_CHUNK = 10_000
 BACK_CHUNKS = 8
 BACK_MAX = 30_000_000     # さかのぼる上限（約 70 日。Base は 1 秒に約 5 ブロック）
 MC_CHUNK = 100
-WATCH_FROM = 60           # 期限の何秒後から細かく見るか（11 月は 83 秒で黒字になった）
+# 期限の何秒後から細かく見るか。12-23 15:10 に 60 → 1：黒字になる時を決めるのは経過時間ではなく、値段の窓口と市場のずれ（11-27 は −46〜−8 bp で動き、
+# 105 秒目に窓口が更新されて一度に開いた）。ずれが逆なら期限の直後に開くので、60 秒を待たない
+WATCH_FROM = 1
 WATCH_TO = 660
 HOT_BEFORE = 120
 WATCH_SEC = 24            # 細かく見る 1 回の長さ
@@ -67,7 +71,9 @@ SMALL_BATCHES = ((3, 20), (10, 40))     # 大きい人を先に取られたあ�
 PROBE = 2_000 * 10 ** 6   # 売り場ごとに最初に試す額。これで返す額に届かなければ、その売り場では大きい額も届かないので飛ばす
 PARTS = tuple(n * 10 ** 6 for n in (5_000, 10_000, 20_000, 50_000, 100_000, 200_000))      # 一部だけ返す額。小さい方から、利益が減るまで
 MAX_USERS = 30
-MAX_POOLS = 3
+MAX_POOLS = 4
+RANK_USD = 10_000 * 10 ** 6   # 売り場を並べる物差し：この額を売ったときに残る割合（手数料と滑り）
+SIM_WORKERS = 4           # まとめた試算を並べて送る本数
 SIM_GAS = 25_000_000
 BATCH_GAS = 40_000_000    # 1 回の eth_call にまとめる試算のガスの合計（11-27 の再現は 2 人 58 万・18 人 209 万）
 GAS_FALLBACK = 600_000
@@ -99,6 +105,7 @@ S_BALANCE = sel("balanceOf(address)")
 S_V3POOL = sel("getPool(address,address,uint24)")
 S_CLPOOL = sel("getPool(address,address,int24)")
 S_ANSWER = sel("latestAnswer()")
+S_SLOT0, S_LIQUIDITY, S_FEE = sel("slot0()"), sel("liquidity()"), sel("fee()")
 MARKET_ABI = "(uint256,address,address,(address,uint256,uint256,address)[],uint256,uint256,address,address)"
 REVERT_KIND = {
     "0x" + sel("SwapShort(uint256,uint256)").hex(): ("sim_revert_swap", "SwapShort"),
@@ -253,17 +260,31 @@ def load_markets(state, now):
     state["markets"], state["markets_t"] = out, now
 
 
+def sale_share(coll, slot0, liquidity, fee):
+    """RANK_USD 分の coll を売ったとき、いまの値段の何割が残るか（手数料と、今の幅の中での滑り）。読めなければ 0。"""
+    sp, liq, f = (int.from_bytes(x[1][:32], "big") if x[0] and len(x[1]) >= 32 else 0 for x in (slot0, liquidity, fee))
+    if not sp or not liq or f >= 10 ** 6:
+        return 0.0
+    sp /= 2 ** 96
+    zero = int(coll, 16) < int(USDC, 16)                  # coll が token0 か
+    price = sp * sp if zero else 1 / (sp * sp)            # coll 1 単位あたりの USDC（生の数）
+    x = RANK_USD / price
+    net = x * (1 - f / 1e6)
+    out = liq * (sp - 1 / (1 / sp + net / liq)) if zero else liq * (1 / sp - 1 / (sp + net / liq))
+    return out / RANK_USD
+
+
 def find_pools(coll):
-    """coll/USDC の集中流動性のプール。USDC の残高が多い順。"""
+    """coll/USDC の集中流動性のプール。RANK_USD を売って多く残る順（12-23 までは USDC の残高の順で、手数料は見ていなかった）。"""
     ab = encode(["address", "address"], [coll, USDC])
     qs = [(UNI_FACTORY, S_V3POOL + ab + encode(["uint24"], [f])) for f in UNI_FEES]
     qs += [(fac, S_CLPOOL + ab + encode(["int24"], [t])) for fac in CL_FACTORIES for t in CL_TICKS]
     found = [EVIDENCE_POOL] + [word_addr(r[:32]) for ok, r in multicall(qs) if ok and len(r) >= 32 and word_addr(r[:32]) != ZERO]
     found = list(dict.fromkeys(found))
-    bal = multicall([(t, S_BALANCE + addr_word(p)) for p in found for t in (USDC, coll)])
-    amt = lambda i: int.from_bytes(bal[i][1][:32], "big") if bal[i][0] and len(bal[i][1]) >= 32 else 0  # noqa: E731
-    ok = [(amt(2 * i), p) for i, p in enumerate(found) if amt(2 * i) > 10 ** 9 and amt(2 * i + 1) > 0]      # 両方を持つものだけ
-    return [p for _n, p in sorted(ok, reverse=True)[:MAX_POOLS]]
+    got = multicall([q for p in found for q in ((USDC, S_BALANCE + addr_word(p)), (coll, S_BALANCE + addr_word(p)), (p, S_SLOT0), (p, S_LIQUIDITY), (p, S_FEE))])
+    amt = lambda x: int.from_bytes(x[1][:32], "big") if x[0] and len(x[1]) >= 32 else 0  # noqa: E731
+    ok = [(sale_share(coll, *got[5 * i + 2:5 * i + 5]), amt(got[5 * i]), p) for i, p in enumerate(found) if amt(got[5 * i]) > 10 ** 9 and amt(got[5 * i + 1]) > 0]      # 両方を持つものだけ
+    return [p for _s, _n, p in sorted(ok, reverse=True)[:MAX_POOLS]]
 
 
 def get_logs(ids, topic, frm, to):
@@ -381,7 +402,8 @@ def try_pools(mid, m, index, debts, users, coll):
     sizes += [(g, sum(debts[u] for u in g) + 1) for g in groups(debts, users, coll)]
     jobs = [(pool, g, a) for pool in m["pools"].get(str(index), []) for g, a in sizes]
     try:
-        got = [x for part in batches(jobs) for x in sim_split(mid, index, part)]
+        with ThreadPoolExecutor(max_workers=SIM_WORKERS) as ex:                 # 順番は保たれる
+            got = [x for r in ex.map(lambda part: sim_split(mid, index, part), batches(jobs)) for x in r]
     except Exception as e:  # noqa: BLE001
         good, why = try_pools_slow(mid, m, index, debts, users, coll)
         return good, [*why, ("batch_failed", "batch_failed:" + str(e)[:60])]

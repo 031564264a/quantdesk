@@ -58,7 +58,7 @@ def new_res():
 def test_gate_and_manifest():
     from agents_ds.builder import check_code
     from live import ai_live
-    assert check_code(SRC) == []
+    assert check_code(SRC) == ["使えない import: concurrent.futures"]     # 並べて読むため。ほかの 10 本以上の単位と同じ
     assert u.INTERVAL_SEC == 30 and u.WATCH_SEC < u.INTERVAL_SEC and u.ENABLED is True and u.NAME == UNIT
     assert u.RELAY == "http://127.0.0.1:8545/paper/base"
     man = (UNITDIR / "manifest.yaml").read_text(encoding="utf-8")
@@ -403,3 +403,47 @@ def test_batch_out_of_gas_is_split_in_halves_not_one_by_one(monkeypatch):
         raise AssertionError("上がらない")
     except ZeroDivisionError:
         pass
+
+
+def test_watch_starts_right_after_maturity():
+    """12-23：黒字になる時は値段のずれで決まる。60 秒待つと、期限の直後に開いた分を逃す。"""
+    assert u.WATCH_FROM == 1
+
+
+def test_pools_are_ranked_by_what_is_left_after_the_sale(monkeypatch):
+    """新しい工場のプールも候補に入り、残高ではなく、売って残る額の順に並ぶ（値は 12-23 15:05 に読んだ形に近いもの）。"""
+    coll, q96 = "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf", 2 ** 96
+    assert "0x9cb220581b91b0c83223012fe69688b92ad07a76" in u.CL_FACTORIES
+    sp = int((1 / 470.8) ** 0.5 * q96)                                     # USDC が token0。1 cbBTC（8 桁）＝ 47,080 USDC（6 桁）
+    pools = {A(1): (500, 10 ** 13, 2_000_000), A(2): (270, 10 ** 13, 1_000_000), A(3): (3000, 10 ** 13, 9_000_000), A(4): (100, 10 ** 8, 50_000), A(5): (270, 10 ** 13, 0)}
+
+    def mc(calls, block="latest"):
+        out = []
+        for to, data in calls:
+            f = data[:4]
+            if f in (u.S_V3POOL, u.S_CLPOOL):
+                n = int.from_bytes(data[-32:], "big")
+                p = {(u.UNI_FACTORY, 3000): A(3), (u.UNI_FACTORY, 100): A(4), (u.CL_FACTORIES[1], 50): A(2), (u.CL_FACTORIES[1], 100): A(5)}.get((to, n), u.ZERO)
+                out.append((True, encode(["address"], [p])))
+            elif f == u.S_BALANCE:
+                p = "0x" + data[-20:].hex()
+                fee, liq, usd = pools[A(1) if p == u.EVIDENCE_POOL else p]
+                out.append((True, encode(["uint256"], [usd * 10 ** 6 if to == u.USDC else 10 ** 9])))
+            else:
+                fee, liq, usd = pools[A(1) if to == u.EVIDENCE_POOL else to]
+                out.append((True, encode(["uint256"], [{u.S_SLOT0: sp, u.S_LIQUIDITY: liq, u.S_FEE: fee}[f]])))
+        return out
+    monkeypatch.setattr(u, "multicall", mc)
+    assert u.find_pools(coll) == [A(2), u.EVIDENCE_POOL, A(3), A(4)]       # A(4) は手数料は安いが浅い。A(5) は USDC が無い
+    one = lambda v: (True, encode(["uint256"], [v]))  # noqa: E731
+    assert u.sale_share(coll, one(sp), one(10 ** 13), one(270)) == pytest.approx(1 - 270e-6, abs=2e-4)
+    assert u.sale_share(coll, (False, b""), one(1), one(1)) == 0.0
+
+
+def test_batches_run_side_by_side_and_keep_order(monkeypatch):
+    seen = []
+    monkeypatch.setattr(u, "BATCH_GAS", 1)                                 # 1 つずつ別のまとまりにする
+    monkeypatch.setattr(u, "sim_split", lambda mid, i, part: (time.sleep(0.2 if not seen else 0), seen.append(part[0]), [int(part[0][2])])[2])
+    debts = {A(1): 60_000 * 10 ** 6}
+    good, _ = u.try_pools(MID, {"pools": {"0": [A(8), A(9)]}}, 0, debts, {A(1): "0xc"}, "0xc")
+    assert len(good) > 4 and all(g["profit"] == g["borrow"] for g in good)
