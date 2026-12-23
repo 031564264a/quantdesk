@@ -9,6 +9,7 @@
 使い方: relay_doctor.py [リポジトリ]　出力: wiki/status/relay_health.json（今回・問題・対策・直近 2 日の履歴）
 """
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -20,6 +21,7 @@ NODE_MIN, NODE_FAIL, NODE_STRIKES = 20, 0.30, 3   # 公開ノード：20 回以�
 CLOG_STREAK = 3
 BAD_SEC, REBUILD_SEC = 86400, 6 * 3600
 HISTORY = 192
+KEY_DEAD = re.compile(r"api key (?:is |has been |was )?(?:disabled|deactivated|suspended|revoked|expired)", re.I)   # 12-23 meta（P176）：直せるのはオーナーだけなので、名前を出す
 FAIL_KINDS = ("timeout", "server_error", "rate_limited", "bad_response")
 
 
@@ -113,9 +115,13 @@ def examine(st, public, state, now):
     actions = [f"公開ノード {n} を 24 時間外す（失敗が続いた）" for n in new_bad]
     if rebuild:
         actions.append("公開ノードの一覧を作り直して中継を再起動")
+    dead = sorted(p["name"] for p in st.get("providers") or [] if (p.get("cooldown_sec") or 0) > 0
+                  and KEY_DEAD.search(str(((p.get("last_err") or {}).get("plan_limited") or {}).get("message", ""))))
+    if dead:
+        actions.append(f"鍵が止められている提供元 {len(dead)}（オーナーの確認が要る）")
     hist = ((state.get("history") or []) + [row])[-HISTORY:]
     rep = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "ok": not clogged, **row,
-           "clogged": clogged[:12], "actions": actions, "excluded_nodes": len(bad),
+           "clogged": clogged[:12], "actions": actions, "key_dead": dead, "excluded_nodes": len(bad),
            "slowed": sorted((p["name"] for p in st.get("providers") or [] if p.get("rps_now", 0) < p.get("rps", 0)))[:40],
            "history": hist}
     new = {"snap": cur, "clog": streaks, "strikes": {} if rebuild else strikes, "bad": bad, "history": hist,
