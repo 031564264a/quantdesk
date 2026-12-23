@@ -1,4 +1,4 @@
-# STATUS（12-23 15:49 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 15:58 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 7401・試算プラス 0・送信 1・着地 0
+- liq_flash_l2：候補 7410・試算プラス 0・送信 1・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 43004・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 43432・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 26 → 同じ取引の試算プラス 9 → 本番 試算プラス 45・着地 1
@@ -33,25 +33,25 @@
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-23 15:44 openrouter:google error liq_aave_fork:aave_auto_hyperevm_0xcecce
-- card 12-23 15:45 openrouter:google claimed liq_aave_fork:aave_auto_sei_0x4a4d9a
-- card 12-23 15:45 openrouter:google error liq_aave_fork:aave_auto_sei_0x4a4d9a
-- codex 12-23 14:23  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
-ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
+- card 12-23 15:55 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
+- card 12-23 15:57 openrouter:google claimed liq_aave_fork:aave_auto_manta_0x2f9bb7
+- card 12-23 15:57 openrouter:google error liq_aave_fork:aave_auto_manta_0x2f9bb7
 - codex 12-23 14:54  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 15:25  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 15:45 openrouter:google HTTP 401 
-- free 12-23 15:45 openrouter:google cardfill: HTTP 401 
-- free 12-23 15:46 openrouter:google no_card 
+- codex 12-23 15:56  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
+ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
+- free 12-23 15:57 openrouter:google HTTP 401 
+- free 12-23 15:57 openrouter:google cardfill: HTTP 401 
+- free 12-23 15:58 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P159 中継が「eth_getLogs spans at most 10 blocks a call」（-32602、pls）を単位にそのまま返す。（open **close）
 - P162 中継が、最新のブロックをまだ持っていない提供元の断り「block not found: 26689207」（ethereum）を単位にそのま（open （12-23 ）
 - P164 research の hyperevm が、直近 10 回の点検のうち 9 回で詰まっている（09:34 版：217 回の呼び出しに待ち 4（fixing （12-2）
 - P170 送る直前の「閉じ込め」の確かめ（live/ai_live.py の cash_delta）が、Aave v2 の預かり証の丸めで出る最小単位（open（12-23 1）
-- P171 Aave 型の単位が、担保として使えない預け入れ（清算の線が 0 の資産、担保の印が無い預け入れ）を担保に選び、必ず取り消される。fb_li（fixing（次の回に数）
+- P175 fb_liq_aave2_avax の試算の取り消しが 14:34 から約 30 分ごとに約 11 件ずつ増える（機会 14 → 39、うち（fixing（次の回に理）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 56 / notes の全ページ 11414
+- 渡したページ 56 / notes の全ページ 11416
