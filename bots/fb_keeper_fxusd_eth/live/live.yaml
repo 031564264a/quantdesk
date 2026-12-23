@@ -1,0 +1,9 @@
+# 2026-12-23 稼ぎ手（earner-pc、Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# f(x) Protocol（fxUSD）の組み替え。Morpho Blue の flashLoan（手数料なし）で USDC を借りる → rebalance で担保を 2.5% 引きで受け取る → 売る → 返す → USDC だけ owner へ。
+# 開いていない・売り残し・換金不足・minProfit（ガス代の 1.5 倍以上）未満は、全体を取り消す。
+guarantor: atomic_revert
+entry: rebalance
+contract: FxRebalancer
+chains: [ethereum]
+# constructor(owner, morpho, base, usdc) の 2 番目以降
+args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0x65c9a641afceb9c0e6034e558a319488fa0fa3be, 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48]
