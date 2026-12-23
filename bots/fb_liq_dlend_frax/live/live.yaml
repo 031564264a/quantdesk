@@ -1,0 +1,10 @@
+# 2026-12-24 earner-pc（Opus 5.6）。審査前（live/ai_reviewed.json には載っていない。載せるのは判定役）。
+# 契約：DlendLiquidator（新しい形）。dUSD のフラッシュ発行 → 清算 → Curve と frxUSD の窓口で換金 → 返す → 利益を USDC にして owner へ。
+# 審査で見てほしい所：①onFlashLoan は dUSD からだけ・自分が始めた時だけ ②プールへの承認は毎回 0 に戻す ③売り残しは取り消し ④利益は残高の差で数える。
+# ガス代の通貨は FRAX。KMS のアドレスの残高は 0（12-24 01:51 に読んだ）＝入金が無いと置けない。
+guarantor: atomic_revert
+entry: liquidate
+contract: DlendLiquidator
+chains: [frax]
+# constructor(owner, pool, dusd) の 2 番目以降
+args_frax: [0xd76c827ee2ce1e37c37fc2ce91376812d3c9bce2, 0x788d96f655735f52c676a133f4dfc53cec614d4a]

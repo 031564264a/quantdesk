@@ -5,9 +5,9 @@ pragma solidity 0.8.24;
 /// 流れ：
 ///   1. 借入の通貨 dUSD を、dUSD 自身のフラッシュ発行（ERC-3156、手数料 0・上限なし。12-24 に maxFlashLoan・flashFee で確認）で受け取る
 ///   2. pool.liquidationCall(担保, dUSD, 借り手, 額, false) → 担保を受け取る
-///   3. route（Curve のプール、最大 3 段）で担保を全部 dUSD に替える
+///   3. route（Curve のプールと frxUSD ⇔ sfrxUSD の両替の窓口、最大 4 段）で担保を全部 dUSD に替える
 ///   4. フラッシュ発行の分を返す（dUSD が自分で引き取って燃やす）→ 残りの dUSD が利益
-///   5. exit（最大 2 段）で利益を換金できる通貨（USDC）に替え、同じ取引の中で owner へ
+///   5. exit（最大 3 段）で利益を換金できる通貨（USDC）に替え、同じ取引の中で owner へ
 /// 1 回の最大損失の保証（guarantor: atomic_revert）：返済に足りない・利益が minProfit 未満・担保か途中の通貨の売り残しは、どれも全体が取り消し。失うのはガス代だけ。
 /// 呼べるのは owner だけ。フラッシュ発行の呼び返しは、自分が始めた清算の中で dUSD からだけ受ける。
 /// 始める前から契約にあった残高には触らない（売り残しは「始める前より増えたか」で見る）。
@@ -32,7 +32,13 @@ interface ICurveU256 {
     function exchange(uint256 i, uint256 j, uint256 dx, uint256 minDy) external returns (uint256);
 }
 
-/// kind：0 = 番号が int128 のプール（StableSwap-NG）、1 = 番号が uint256 のプール（Twocrypto・Tricrypto）
+interface IVault4626 {
+    function deposit(uint256 assets, address receiver) external returns (uint256);
+    function redeem(uint256 shares, address receiver, address owner) external returns (uint256);
+}
+
+/// kind：0 = 番号が int128 のプール（StableSwap-NG）、1 = 番号が uint256 のプール（Twocrypto・Tricrypto）、
+/// 2 = ERC-4626 の窓口に預けて持ち分を受け取る（frxUSD → sfrxUSD）、3 = 持ち分を返して元の通貨を受け取る（sfrxUSD → frxUSD）。2・3 は i・j を使わない
 struct Hop {
     address pool;
     uint8 kind;
@@ -76,7 +82,7 @@ contract DlendLiquidator {
     ) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
         if (active != 0) revert Busy();
-        if (route.length > 3 || exit.length > 2) revert BadRoute();
+        if (route.length > 4 || exit.length > 3) revert BadRoute();
         if (route.length == 0 ? collateral != dusd : route[route.length - 1].tokenOut != dusd) revert BadRoute();
         active = 1;
         uint256 before = IERC20(dusd).balanceOf(address(this));
@@ -121,6 +127,8 @@ contract DlendLiquidator {
             _approve(tokenIn, h.pool, amount);
             if (h.kind == 0) ICurveI128(h.pool).exchange(int128(uint128(h.i)), int128(uint128(h.j)), amount, 0);
             else if (h.kind == 1) ICurveU256(h.pool).exchange(h.i, h.j, amount, 0);
+            else if (h.kind == 2) IVault4626(h.pool).deposit(amount, address(this));
+            else if (h.kind == 3) IVault4626(h.pool).redeem(amount, address(this), address(this));
             else revert BadRoute();
             _approve(tokenIn, h.pool, 0);
             uint256 left = IERC20(tokenIn).balanceOf(address(this));

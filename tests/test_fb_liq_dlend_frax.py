@@ -120,7 +120,7 @@ def test_no_positive_when_gas_is_larger_or_sale_fails(u, ch):
     assert r["positive"] == 0 and r["fail_kind"]["sim_negative"] == 1
     ch.profit = lambda c, amt: u.sel("SwapShort(uint256,uint256)") + "00" * 64
     r = u.step({})
-    assert r["positive"] == 0 and r["errors"] == 0 and r["fail_kind"]["sim_revert_swap"] == len(u.SIZES)
+    assert r["positive"] == 0 and r["errors"] == 0 and r["fail_kind"]["sim_revert_swap"] == len(u.SIZES) * len(u.PATHS)
 
 
 def test_pool_refusal_stops_trying_sizes(u, ch):
@@ -171,12 +171,19 @@ def test_unread_account_is_an_error_not_healthy(u, ch, monkeypatch):
 
 
 def test_routes_are_connected(u):
-    for c, hops in [*u.ROUTES.items(), (u.DUSD, u.EXIT)]:
+    for c, hops in [*((c, h) for c, hs in u.ROUTES.items() for h in hs), *((u.DUSD, h) for h in u.EXITS)]:
         at = c
-        for _p, kind, i, j, out in hops:
-            assert kind in (0, 1) and i != j and out != at
+        for p, kind, i, j, out in hops:
+            assert out != at and (i != j if kind in (0, 1) else p == u.P_MINT and (at, out) == ((u.FRXUSD, u.SFRXUSD) if kind == 2 else (u.SFRXUSD, u.FRXUSD)))
             at = out
-        assert at == (u.USDC if c == u.DUSD else u.DUSD) and len(hops) <= (2 if c == u.DUSD else 3)
+        assert at == (u.USDC if c == u.DUSD else u.DUSD) and len(hops) <= (3 if c == u.DUSD else 4)
+
+
+def test_best_of_the_four_paths_is_used(u, ch, monkeypatch):
+    ch.acct[A] = (150, 100, 0.99)
+    monkeypatch.setattr(u, "simulate", lambda c, who, amt, path=(0, 0): {(0, 0): 5, (0, 1): 9, (1, 0): 7, (1, 1): 8}[path] * 10 ** 5)
+    r = u.step({})
+    assert r["candidates"][0]["path"] == (0, 1) and r["candidates"][0]["profit_usdc"] == 0.9
 
 
 def test_topics_and_no_forbidden_words(u):
@@ -188,15 +195,30 @@ def test_topics_and_no_forbidden_words(u):
             assert not re.search(r"private_key|secret|mnemonic|8545/live", s) and "@@" not in s, f
 
 
-def test_static_check_of_contract():
-    sys.path.insert(0, str(ROOT / "live"))
-    ai_live = pytest.importorskip("ai_live")
-    assert ai_live.static_check((UNITDIR / "contracts" / "Contract.sol").read_text(encoding="utf-8"), "liquidate") == []
+def test_live_files_pass_the_gate_checks(u):
+    sys.path.insert(0, str(ROOT))
+    from live import ai_live
+    sol, cfg = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8"), ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
+    assert ai_live.static_check(sol, cfg["entry"]) == [] and cfg["guarantor"] == "atomic_revert" and cfg["chains"] == [u.CHAIN]
+    assert ai_live.selector_of(sol, cfg["entry"]) == u.SEL_LIQ
+    assert [a.lower() for a in cfg["args_frax"]] == [u.POOL, u.DUSD]
+    assert set(ai_live.CASH["frax"]) == {u.USDC, u.WFRAX} and ai_live.WRAPPED_NATIVE["frax"] == u.WFRAX and "frax" in ai_live.NATIVE_CG
+
+
+def test_intent_is_the_simulated_call_with_a_floor(u, ch):
+    ch.acct[A] = (150, 100, 0.99)
+    st = {}
+    r = u.step(st)
+    it = r["intents"]
+    assert len(it) == 1 and it[0]["chain"] == "frax" and "intents" not in u.step(st)
+    c, who, amt, route, ex, floor = decode(["address", "address", "uint256", u.HOPS, u.HOPS, "uint256"], bytes.fromhex(it[0]["data"][10:]))
+    assert (c, who, amt, floor) == (u.SFRXUSD, A, 100 * 10 ** 6, 2 * 10 ** 6) and ex[-1][4] == u.USDC      # 利益 4 USDC の半分
+    assert u.min_profit_for(1000, 0.0006) == 901 and u.min_profit_for(1000, 1) == 1000
 
 
 @pytest.mark.skipif(not SOLC, reason="solc が無い")
 def test_embedded_runtime_matches_source(u):
-    out = subprocess.run([SOLC, "--optimize", "--optimize-runs", "200", "--bin-runtime", str(UNITDIR / "contracts" / "Contract.sol")], capture_output=True).stdout.decode()
+    out = subprocess.run([SOLC, "--optimize", "--optimize-runs", "200", "--bin-runtime", str(UNITDIR / "live" / "Contract.sol")], capture_output=True).stdout.decode()
     b = out.split(":DlendLiquidator")[1].split("Binary of the runtime part:")[1].split()[0]
     cut = lambda h: h[:-2 * (int(h[-4:], 16) + 2)]  # noqa: E731  末尾の metadata（ファイルの場所で変わる）を除く
     assert cut(b) == cut(u.RUNTIME[2:])
@@ -206,4 +228,4 @@ def test_embedded_runtime_matches_source(u):
 def test_contract_with_forge(tmp_path):
     p = subprocess.run([FORGE, "test", "--root", str(UNITDIR), "--use", SOLC, "--offline"], capture_output=True, env={**os.environ, "FOUNDRY_OUT": str(tmp_path / "out")})
     out = p.stdout.decode("utf-8", "replace")
-    assert p.returncode == 0 and "10 passed; 0 failed; 0 skipped" in out, out[-3000:] + p.stderr.decode("utf-8", "replace")[-1000:]
+    assert p.returncode == 0 and "11 passed; 0 failed; 0 skipped" in out, out[-3000:] + p.stderr.decode("utf-8", "replace")[-1000:]

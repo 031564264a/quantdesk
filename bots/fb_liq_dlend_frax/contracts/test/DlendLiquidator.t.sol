@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-import {DlendLiquidator, Hop} from "../Contract.sol";
+import {DlendLiquidator, Hop} from "../../live/Contract.sol";
 
 /// 偽の dUSD（手数料 0 のフラッシュ発行）・Pool・Curve で、DlendLiquidator の計算と守りを確かめる。RPC は使わない。
 
@@ -98,6 +98,29 @@ contract Curve {
 
     function exchange(uint256 i, uint256 j, uint256 dx, uint256) external returns (uint256) {
         return _ex(i, j, dx);
+    }
+}
+
+contract Vault {
+    Token public a; // 元の通貨
+    Token public s; // 持ち分
+
+    constructor(Token a_, Token s_) {
+        a = a_;
+        s = s_;
+    }
+
+    // 1 持ち分 = 1.25。Fraxtal の窓口と同じで、持ち分は承認で引き取る
+    function deposit(uint256 v, address to) external returns (uint256) {
+        a.transferFrom(msg.sender, address(this), v);
+        s.transfer(to, v * 100 / 125);
+        return v * 100 / 125;
+    }
+
+    function redeem(uint256 v, address to, address from) external returns (uint256) {
+        s.transferFrom(from, address(this), v);
+        a.transfer(to, v * 125 / 100);
+        return v * 125 / 100;
     }
 }
 
@@ -222,8 +245,31 @@ contract DlendLiquidatorTest {
         require(!ok && bytes4(ret) == DlendLiquidator.BadCallback.selector, "foreign flash");
     }
 
+    // 担保 1,050 → 窓口に預けて 840 → 窓口で戻して 1,050 → dUSD 1,048.95。利益 48.95 → 窓口 39.16 → 窓口 48.95 → USDC 48.4605
+    function test_vault_hops_both_ways() public {
+        Token s = new Token();
+        Vault cv = new Vault(c, s);
+        Vault dv = new Vault(d, s);
+        Vault fv = new Vault(f, s);
+        s.mint(address(cv), 1e12);
+        s.mint(address(dv), 1e12);
+        f.mint(address(fv), 1e12);
+        c.mint(address(cv), 1e12);
+        Hop[] memory r = new Hop[](3);
+        r[0] = Hop(address(cv), 2, 0, 0, address(s));
+        r[1] = Hop(address(cv), 3, 0, 0, address(c));
+        r[2] = Hop(address(cd), 0, 0, 1, address(d));
+        Hop[] memory e = new Hop[](3);
+        e[0] = Hop(address(dv), 2, 0, 0, address(s));
+        e[1] = Hop(address(fv), 3, 0, 0, address(f));
+        e[2] = Hop(address(fu), 1, 0, 1, address(u));
+        require(L.liquidate(address(c), USER, 1000e6, r, e, 1) == 48460500, "profit");
+        _empty();
+        require(s.balanceOf(address(L)) == 0 && s.allowance(address(L), address(cv)) == 0 && c.allowance(address(L), address(cv)) == 0, "left");
+    }
+
     function test_bad_route() public {
-        Hop[] memory r = _r(2);
+        Hop[] memory r = _r(4);
         Hop[] memory none;
         (bool ok, bytes4 err) = _try(address(c), 1000e6, r, none, 0);
         require(!ok && err == DlendLiquidator.BadRoute.selector, "kind");

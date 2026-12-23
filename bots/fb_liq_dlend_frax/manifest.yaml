@@ -15,7 +15,7 @@ earner_evidence: >
 not_duplicate: >
   Fraxtal の貸し借りを見る単位は無い（fb_peg_frxusd_eth・fb_peg_frxusd_v4_eth は Ethereum の発行・償還で停止中）。
 simulates: >
-  DlendLiquidator.liquidate(担保, 借り手, 返済額, route, exit, minProfit)（contracts/Contract.sol、未デプロイ）を state override で仮のアドレスに置いて eth_call する。
+  DlendLiquidator.liquidate(担保, 借り手, 返済額, route, exit, minProfit)（live/Contract.sol、未デプロイ）を state override で仮のアドレスに置いて eth_call する。
   値段の窓口だけを差し替えた試算で、実在の借り手の清算が本物の Pool・dUSD・Curve を通って最後まで動くことを確かめた（12-24 01:46）。
 unverified: >
   サーバーの中継（paper/frax）での動作と 1 回の時間、相手より先に出せるか、値段の窓口がいつ更新されるか、L1 の手数料。

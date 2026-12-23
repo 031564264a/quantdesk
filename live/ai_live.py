@@ -485,7 +485,7 @@ def wait_receipt(chain, h, tries=60):
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
              "berachain": "berachain-bera", "flr": "flare-networks", "plume-mainnet": "plume", "okb": "okb", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
-             "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "apechain": "apecoin",
+             "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "frax": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
                                         "arbitrum_nova", "katana", "abstract")}}
@@ -720,7 +720,7 @@ NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 T_DEPOSIT = "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"      # WETH9 の Deposit(address indexed dst, uint wad)
 T_WITHDRAWAL = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"   # WETH9 の Withdrawal(address indexed src, uint wad)
-LLAMA_CHAIN = {"gnosis": "xdai", "zksync": "era", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare", "pls": "pulse"}
+LLAMA_CHAIN = {"gnosis": "xdai", "zksync": "era", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare", "pls": "pulse", "frax": "fraxtal"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
     # 12-23（稼ぎ手）：WSEI（18 桁）・USDC（6 桁）・USD₮0（6 桁）。symbol()・decimals() を公開 RPC で確かめた
     "sei": {"0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "price", "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392": "usd",
@@ -789,9 +789,13 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # 12-23 23:00 paper-judge：unichain＝WETH（18 桁）・USDC（6 桁）。symbol・decimals と、閉じ込めの確認の読み取り（eth_simulateV1・debug_traceCall）をサーバーの RPC で確かめた
     # （status/rpc_answers/judge-20261223-2200-cash-unichain.json）。USD₮0（0x9151434b…）は決まりの一覧に無いので入れない＝USD₮0 で利益が残る依頼は送られない
     "unichain": {"0x4200000000000000000000000000000000000006": "price", "0x078d782b760474a361dda0af3839290b0ef57ad6": "usd"},
+    # 12-24 稼ぎ手（earner-pc）：frax（Fraxtal）＝WFRAX（ラップした native の FRAX、18 桁）・USDC（6 桁）。symbol()・decimals() を公開 RPC で読み、
+    # 閉じ込めの確認の読み取り（eth_simulateV1・debug_traceCall・eth_createAccessList）が通ることも確かめた。frxUSD・dUSD は決まりの一覧に無いので入れない（fb_liq_dlend_frax は利益を同じ取引で USDC に替える）
+    "frax": {"0xfc00000000000000000000000000000000000002": "price", "0xdcc0f2d8f90fde85b10ac1c8ab57dc0ae946a543": "usd"},
 }
 # 12-23 22:00 paper-judge：DefiLlama でのチェーンの名前を確かめていないチェーンの、ラップした native。1 枚はいつでも native 1 枚にほどけるので、native の値段で数える
-WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1", "okb": "0xe538905cf8410324e03a5a23c1c177a474d59b2b"}
+WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1", "okb": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
+                  "frax": "0xfc00000000000000000000000000000000000002"}
 
 
 def _sim_logs(chain, to, data):
