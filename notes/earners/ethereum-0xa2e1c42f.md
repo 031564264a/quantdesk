@@ -1,0 +1,5 @@
+# ethereum 0xa2e1c42f5cd9f6b88894e6ad8a85dbd8d02ac496
+
+Lazy Summer の Raft（0xeccd16aa1ae0b32b231a3b5ffe8567abf68616e2）の値下がり競売で報酬トークンを買い、Uniswap で売る。元手なし。詳しくは 2026-12-24-ethereum-summer-raft-reward-auction.md。
+
+証拠の取引：0xf6a3e8008643381e4ce040cd857afe1a172973da92e1e881ae9826dc2ac115b9 0x7633844a808ada2de107434c12e627fb233285e8e337b3bc1687c46dcd9b121c
