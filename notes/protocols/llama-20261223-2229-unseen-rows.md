@@ -1,4 +1,4 @@
-# DefiLlama の調査（2026-12-23 22:35 JST、scout-pc）
+# DefiLlama の調査（2026-12-23 22:29 JST、scout-pc）
 
 調べ方：wiki の status/llama_survey を全部開き、番地も名前もノート・bots・requests に無い行を TVL の順に並べた（TVL 20 万ドル以上で 149 行。DEX 28・運用者 18・RWA 18 など、清算や報酬の無い種類がほとんど）。貸し借り・派生・CDP で契約の読めるものを RPC で見た。earner_candidates は 286 件あり、送り主は全員ノートに既出＝新しい候補 0。
 
