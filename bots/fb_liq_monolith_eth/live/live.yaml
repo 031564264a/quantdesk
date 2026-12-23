@@ -1,0 +1,10 @@
+# 2026-12-23 builder（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# Monolith（SwanUSD ほか）の清算。Morpho Blue の flashLoan（手数料なし）で USDC → USDS → Lender の buy → liquidate（何人でも）→ 担保を WETH に → 要る分だけ USDC に → 返す。
+# 利益は WETH で残り、minProfit（ガス代の 1.5 倍以上）を通った後、一部（単位の依頼では 30%）を block.coinbase に払い、残りは全部その取引の中で owner へ渡る。取り消しなら何も払わない。
+# 清算の 1 件でも断られる・売り残し・換金不足・自前のステーブルや USDS の残り・minProfit 未満は、全体を取り消す。
+guarantor: atomic_revert
+entry: liquidate
+contract: MonolithLiquidator
+chains: [ethereum]
+# constructor(owner, morpho, psm, usdc, usds, weth, usdcPool) の 2 番目以降
+args_ethereum: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0xa188eec8f81263234da3622a406892f3d630f98c, 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48, 0xdc035d45d973e3ec169d2276ddab16f1e407384f, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640]

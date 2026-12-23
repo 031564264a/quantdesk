@@ -1,0 +1,34 @@
+name: fb_liq_monolith_eth
+author: builder/opus-5.6
+type: liquidation            # 清算（Monolith。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・売り残し・ステーブルの余りはどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  送り主 0xf878d9fcfe07af1963dc16d5d44eb16211a40031、契約 0x71b137a93a325a93552eb0e9ba9091df1ff9a8e4
+  （取引 0x300cde0d1045ccf0dc1cfe6aa3f8147e6af2c798b71007f693cbedd1156c6a8c 差し引き +0.0056 ETH・
+  0x1b2a5507c2c087f8e616c24c36fa4f14c48ddb4cb0550b0a73aabd59243a2ad9 差し引き +0.0240 ETH）。
+  notes/earners/2026-12-23-ethereum-monolith-swanusd-liquidation.md。
+not_duplicate: >
+  Monolith の Lender（0x4ed5c728…・0xf8b349da… ほか、工場 2 つ）を見る単位は無い（2026-12-23）。
+simulates: >
+  MonolithLiquidator.liquidate(lender, users, repays, borrow, route, minProfit, bidBps)（live/Contract.sol、未デプロイ）を state override で仮のアドレスに置いて
+  eth_call する。全員・1 人ずつ・同じ人を続けて・一部だけ、の案をまとめて試し、残りがいちばん大きいものを選ぶ。
+unverified: >
+  中継の paper レーンで動くか。30% の払いで相手に勝てるか。sINV の売り場。本番の純益（すべて試算で、未実現）。
+expectation:
+  expected: "ふだんは no_opportunity。near にいちばん割れに近い人が並び、rehearsal.rows の SwanUSD の行が ok=true。"
+  good_signs:
+    - "known_debt の 0x4ed5c728 が市場の借金（約 43 万）に近い"
+    - "割れた時に positive が立ち、won_race が lost_race より多い"
+  bad_signs:
+    - "rehearsal の ok が false・error（道か上書きが通っていない）"
+    - "third_party_liqs が出たのに positive が 0 のまま"
+  compare:
+    - "won_race・lost_race・unknown"
+    - "positive_verified（sim_positive_step の合計）"
