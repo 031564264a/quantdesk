@@ -416,6 +416,8 @@ def read_logs(state, res, frm, to):
         fail(res, kind, "logs:" + str(e)[:120])
         state["chunk"] = max(MIN_CHUNK, state.get("chunk", LOG_CHUNK) // 2)
         return None
+    if "chunk" in state:
+        state["chunk"] = min(LOG_CHUNK, state["chunk"] + MIN_CHUNK)      # 一度断られて狭めた幅は、通るたびに戻す
     known, liqs = set(state["who"]), []
     for lg in logs:
         t = lg["topics"]
