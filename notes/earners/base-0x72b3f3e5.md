@@ -1,7 +1,7 @@
-# base 0x72b3f3e526a1b40f71ed3628f2ab57796f3d8d2b（scout: u_scout_tx_earners、2026-12-23 02:45 JST 更新）
+# base 0x72b3f3e526a1b40f71ed3628f2ab57796f3d8d2b（scout: ds_scout_thin_backrun_base、2026-12-23 10:05 JST 更新）
 
-- 手口：selector 0x24856bc3（全取引の流し見で検出）（呼び出し先 0x6ff5693b99212da76ad316178a184ab56d299b43）
-- 直近24時間：30 回、推定利益 484.83 ドル、平均ガス代 0.0015 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0xb869e41738ef14bc656ba7feef3188a4ad6eb97db57ac086e5818f8e299f50fc, 0x017eadc7bbb48a9fc784e0a5565a82e0ba55429032920a41a06dca1daa7dca39, 0xf72406d29f6c51ffc2a9e1db092a9b404715748d077d84eb8d47b6b168df16ff, 0x964432b81a99cfbfbe66e0dfca6fbf460f89fd7de93309817f578f9556184d32, 0xfd55441e67ca7a317bfac43bd304c2f79df883fe50c45f3fc0997a8f4e37ad47
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：thin-pool backrun: 同一ブロック・同一プールで最初の Swap と逆方向の Swap を行う tx の送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（呼び出し先 0x6ff5693b99212da76ad316178a184ab56d299b43）
+- 直近24時間：1440.0 回、推定利益 -177.3939 ドル、平均ガス代 0.001538 ドル
+- 速さ勝負：yes
+- 証拠の取引：0xbe7c7eb7ef8fe250b30d91a78582549071033d042c35673aacfefaa02512b761
+- 出典：scout 単位 ds_scout_thin_backrun_base の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

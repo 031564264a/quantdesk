@@ -1,0 +1,25 @@
+{
+ "id": "judge-20261223-1000-bera-balance",
+ "chain": "berachain",
+ "by": "paper-judge",
+ "asked": "fb_liq_dolomite_bera のデプロイ代と送信のガス代が足りるか",
+ "answered_at": "2026-12-23 10:03:29 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x4cd00e387622c35bddb9b4c962c136462338bc31",
+    "latest"
+   ],
+   "result": "0xd8ff80adbd837e5",
+   "ms": 78.8
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": [],
+   "result": "0x77359400",
+   "ms": 40.8
+  }
+ ]
+}
