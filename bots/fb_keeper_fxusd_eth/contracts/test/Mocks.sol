@@ -29,6 +29,17 @@ contract Tok {
     }
 }
 
+/// ほどける WETH（本物と同じ：withdraw で ETH を送り返す）。ETH はテストが先に入れておく。
+contract Weth is Tok {
+    receive() external payable {}
+
+    function withdraw(uint256 v) external {
+        balanceOf[msg.sender] -= v;
+        (bool ok,) = msg.sender.call{value: v}("");
+        require(ok, "eth");
+    }
+}
+
 interface ICb {
     function onMorphoFlashLoan(uint256, bytes calldata) external;
     function uniswapV3SwapCallback(int256, int256, bytes calldata) external;

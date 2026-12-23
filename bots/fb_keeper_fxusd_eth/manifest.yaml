@@ -16,7 +16,7 @@ earner_evidence: >
 not_duplicate: >
   fxUSD を見る単位は無い。
 simulates: >
-  FxRebalancer.rebalance(pool, coll, amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は残った USDC − ガス代。
+  FxRebalancer.rebalance(pool, coll, amount, route, minProfit, bidBps)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は、作り手への払いの後に残る USDC − ガス代。
 unverified: >
   本番で先に着けるか。サーバーの中継の paper レーンで動くか。ふだんの日に開くか。
 expectation:
