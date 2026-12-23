@@ -66,12 +66,10 @@ def test_gate_and_manifest():
     assert u.USDC in ai_live.CASH[u.CHAIN]            # 利益は送る係が換金できると認める通貨だけ
 
 
-def test_paths_stay_in_one_venue():
+def test_hops():
     key = lambda n, f, a, b: f"{n}-{f}-{min(a, b)}-{max(a, b)}"  # noqa: E731
     pools = {key("uni", 500, u.CBETH, u.WETH): "0x01", key("uni", 500, u.WETH, u.USDC): "0x02", key("slip", 100, u.WETH, u.USDC): "0x03"}
-    assert u.paths(u.CBETH, pools) == [(("uni", 500, u.WETH), ("uni", 500, u.USDC))]
-    assert set(u.paths(u.WETH, pools)) == {(("uni", 500, u.USDC),), (("slip", 100, u.USDC),)}
-    assert u.hops(u.CBETH, u.paths(u.CBETH, pools)[0], pools) == [("0x01", u.WETH), ("0x02", u.USDC)]
+    assert u.hops(u.CBETH, (("uni", 500, u.WETH), ("slip", 100, u.USDC)), pools) == [("0x01", u.WETH), ("0x03", u.USDC)]     # 売り場をまたいでよい
 
 
 def test_errors_are_counted_not_raised(monkeypatch):
@@ -84,8 +82,11 @@ def test_errors_are_counted_not_raised(monkeypatch):
 
 # ---------- anvil ----------
 
+HTTP = requests.Session()          # 接続を使い回す（1 回ごとにつなぐと、並べて動かしたとき Windows のポートが足りなくなる。12-23 に WinError 10048）
+
+
 def _rpc(url, m, p):
-    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=10).json()
+    j = HTTP.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=10).json()
     if "error" in j:
         raise RuntimeError(j["error"])
     return j["result"]
@@ -124,7 +125,7 @@ class Env:
 
     def why(self, to, data, frm=None):
         """取り消しの中身（最初の 4 バイト）。"""
-        j = requests.post(self.url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [
+        j = HTTP.post(self.url, json={"jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [
             {"from": frm or self.admin, "to": to, "data": "0x" + data.hex(), "gas": hex(3_000_000)}, "latest"]}, timeout=10).json()
         return bytes.fromhex(j["error"]["data"][2:10])
 
@@ -177,7 +178,7 @@ def market(anvil, monkeypatch):
         monkeypatch.setattr(u, k, x)
     real = u.rpc                     # anvil のガス価格は本物と違うので、0.02 gwei に固定する
     monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: hex(2 * 10 ** 7) if m == "eth_gasPrice" else real(m, p, timeout))
-    return {"e": e, "v": v, "usdc": usdc, "weth": weth, "cbeth": cbeth, "btc": btc, "mai": mai, "wrapped": wrapped, "morpho": morpho, "v3": v3,
+    return {"e": e, "v": v, "usdc": usdc, "weth": weth, "cbeth": cbeth, "btc": btc, "mai": mai, "wrapped": wrapped, "morpho": morpho, "v3": v3, "slip": slip,
             "bot": e.deploy("QiDaoLiquidator", ["address"] * 5, [e.admin, morpho, usdc, mai, stable])}
 
 
@@ -189,7 +190,8 @@ def job(m, flash, times=1, route=None, vid=3):
     if route is None:
         pool = lambda a, b: u.multi([(m["v3"], u.sel("getPool(address,address,uint24)") + u.pad(a) + u.pad(b) + u.u256(500))])[0][1][12:32].hex()  # noqa: E731
         route = [("0x" + pool(m["cbeth"], m["weth"]), m["weth"]), ("0x" + pool(m["weth"], m["usdc"]), m["usdc"])]
-    return (m["v"]["eth"], vid, m["cbeth"], flash, times, route)
+    legs = route if route and isinstance(route[0][0], int) else [(10000, route)] if route else []
+    return (m["v"]["eth"], vid, m["cbeth"], flash, times, legs)
 
 
 def data(m, j, mp=0):
@@ -228,6 +230,27 @@ def test_unit_finds_and_real_tx_pays_owner(market, k, col, debt, price, rounds, 
 
 
 @need_evm
+def test_thin_pools_are_split_and_real_tx_pays(market):
+    """12-05 の 751 番の形：どの売り場も 1 か所では赤字、分ければ黒字。割合は合計 1 万で、売り残しは出ない。"""
+    m, e = market, market["e"]
+    p0 = "0x" + u.multi([(m["v3"], u.sel("getPool(address,address,uint24)") + u.pad(m["cbeth"]) + u.pad(m["weth"]) + u.u256(500))])[0][1][12:32].hex()
+    e.tx(p0, "setDepth(address,uint256)", m["cbeth"], 3 * E18)
+    p1 = e.deploy("Pool", ["address", "address", "uint256", "uint256"], [m["cbeth"], m["weth"], E18, E18])
+    e.tx(p1, "setDepth(address,uint256)", m["cbeth"], 3 * E18)
+    e.tx(m["slip"], "set(address,address,uint24,address)", m["cbeth"], m["weth"], 1, p1)
+    for x in ("cbeth", "weth"):
+        e.tx(m[x], "mint(address,uint256)", p1, 10 ** 26)
+    put(m, "eth", 3, 610 * E18 // 1000, 1000 * E18, 2000)
+    assert e.why(m["bot"], data(m, job(m, 503 * 10 ** 6))) == u.sel("SwapShort(uint256,uint256)")          # 1 か所だけなら赤字
+    r = u.step({})
+    assert r["errors"] == 0 and r["positive"] == 1 and r["candidate"]["legs"] == 2 and r["candidate"]["rounds"] == 1, r
+    before = e.bal(m["usdc"], e.admin)
+    assert e.send(m["bot"], bytes.fromhex(r["intents"][0]["data"][2:]))["status"] == "0x1"
+    assert e.bal(m["usdc"], e.admin) - before == r["candidate"]["profit_raw"] > 0
+    assert all(e.bal(m[t], w) == 0 for t in ("weth", "cbeth", "mai", "wrapped") for w in (m["bot"], e.admin))
+
+
+@need_evm
 def test_healthy_or_market_below_oracle_is_not_sent(market):
     """12-05 の 751 番：清算できる状態でも、市場の値段が金庫の値段より 2 割安い間は赤字。依頼を出さない。"""
     m = market
@@ -261,6 +284,9 @@ def test_reverts_protect_the_owner(market):
     assert e.why(m["bot"], data(m, job(m, full), ok + 1)) == u.sel("NotEnoughProfit(uint256,uint256)")   # 1 足りなくても取り消し
     assert e.why(m["bot"], data(m, job(m, full)), e.other) == u.sel("NotOwner()")
     assert e.why(m["bot"], data(m, job(m, full, route=[]))) == u.sel("BadRoute()")
+    r1 = job(m, full)[5][0][1]
+    assert e.why(m["bot"], data(m, job(m, full, route=[(10001, r1), (0, r1)]))) == u.sel("BadRoute()")     # 割合の合計が 1 を超える
+    assert e.why(m["bot"], data(m, job(m, full, route=[(5000, r1), (0, r1[:1])]))) == u.sel("BadRoute()")  # USDC で終わらない道
     assert e.why(m["bot"], data(m, job(m, 100 * 10 ** 6))) == u.sel("NotLiquidatable()")       # MAI が足りない
     assert e.why(m["bot"], data(m, job(m, full, vid=2))) == u.sel("NotLiquidatable()")         # 借金の無い番号
     assert e.send(m["morpho"], u.sel("poke(address,bytes)") + encode(["address", "bytes"], [m["bot"], b""]))["status"] == "0x0"

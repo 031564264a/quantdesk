@@ -45,11 +45,19 @@ contract Morpho {
     function poke(address bot, bytes calldata d) external { ICb(bot).onMorphoFlashLoan(1, d); }
 }
 
-/// 決まった比で替える v3 型のプール。outPerIn は 1e18 が 1 倍（最小単位どうし）。
+/// 決まった比で替える v3 型のプール。outPerIn は 1e18 が 1 倍（最小単位どうし）。depth を決めると、売るほど値段が下がる。
 contract Pool {
     address public token0;
     address public token1;
     mapping(address => uint256) public rate;
+    mapping(address => uint256) depth;
+
+    function setDepth(address t, uint256 x) external { depth[t] = x; }
+
+    function quote(address t, uint256 x) public view returns (uint256 out) {
+        out = x * rate[t] / 1e18;
+        if (depth[t] > 0) out = out * depth[t] / (depth[t] + x);
+    }
 
     constructor(address a, address b, uint256 rateA, uint256 rateB) {
         (token0, token1) = a < b ? (a, b) : (b, a);
@@ -59,7 +67,7 @@ contract Pool {
 
     function swap(address to, bool z, int256 x, uint160, bytes calldata d) external returns (int256, int256) {
         (address i, address o) = z ? (token0, token1) : (token1, token0);
-        uint256 out = uint256(x) * rate[i] / 1e18;
+        uint256 out = quote(i, uint256(x));
         uint256 b0 = Token(i).balanceOf(address(this));
         Token(o).transfer(to, out);
         (int256 a0, int256 a1) = z ? (x, -int256(out)) : (-int256(out), x);
@@ -172,7 +180,7 @@ contract V3Factory {
             }
             address q = getPool(a, b, f);
             require(q != address(0), "no pool");
-            x = x * Pool(q).rate(a) / 1e18;
+            x = Pool(q).quote(a, x);
             i += 23;
         }
         return x;

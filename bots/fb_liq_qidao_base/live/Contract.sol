@@ -8,7 +8,7 @@ pragma solidity 0.8.24;
 ///   1. Morpho Blue のフラッシュローン（手数料なし）で USDC を借りる
 ///   2. Aerodrome の安定プールで MAI を買う
 ///   3. vault.liquidateVault(id, 0) を、清算できる間・MAI が足りる間、最大 times 回。getPaid() で担保を受け取る
-///   4. 包まれた担保は leave() でほどき、USDC に売る。余った MAI も同じプールで売り戻す
+///   4. 包まれた担保は leave() でほどき、決めた割合で複数の売り場に分けて USDC に売る（急落の日は 1 か所では売り切れない）。余った MAI は同じプールで売り戻す
 ///   5. 借りた分を返し、残りの USDC を owner へ
 /// 1 回の最大損失の保証（guarantor: atomic_revert）：利益不足・換金不足・清算の失敗・担保や MAI の余りは、どれも取り消し。失うのはガス代だけ。
 /// 呼べるのは owner だけ。コールバックは、自分が始めた取引の中で、いま呼んでいる相手からだけ受け付ける。
@@ -50,13 +50,19 @@ struct Hop {
     address tokenOut;
 }
 
+/// 担保のうち bps（1 万分の 1）を、この道で売る。最後の道は残り全部。
+struct Leg {
+    uint256 bps;
+    Hop[] route; // underlying → USDC
+}
+
 struct Job {
     address vault;
     uint256 id;
     address underlying; // ほどいた後の通貨。担保がそのままなら vault.collateral() と同じ
     uint256 flashAmt; // 借りる USDC
     uint256 times; // 清算をくり返す上限（1 回で借金の半分）
-    Hop[] route; // underlying → USDC
+    Leg[] legs;
 }
 
 contract QiDaoLiquidator {
@@ -98,8 +104,11 @@ contract QiDaoLiquidator {
     function take(Job calldata job, uint256 minProfit) external returns (uint256 profit) {
         if (msg.sender != owner) revert NotOwner();
         if (active != 0) revert Busy();
-        uint256 n = job.route.length;
-        if (n == 0 || n > 3 || job.route[n - 1].tokenOut != usdc || job.underlying == usdc || job.underlying == mai) revert BadRoute();
+        if (job.legs.length == 0 || job.legs.length > 5 || job.underlying == usdc || job.underlying == mai) revert BadRoute();
+        for (uint256 k = 0; k < job.legs.length; k++) {
+            uint256 n = job.legs[k].route.length;
+            if (n == 0 || n > 3 || job.legs[k].route[n - 1].tokenOut != usdc) revert BadRoute();
+        }
         active = 1;
         address col = IQiVault(job.vault).collateral();
         uint256 before = _bal(usdc);
@@ -143,7 +152,13 @@ contract QiDaoLiquidator {
             IWrapped(col).leave(got);
             got = _bal(job.underlying) - u0;
         }
-        _sell(job.route, job.underlying, got);
+        uint256 left = got;
+        for (uint256 k = 0; k < job.legs.length; k++) {
+            uint256 part = k + 1 == job.legs.length ? left : got * job.legs[k].bps / 10000;
+            if (part > left) revert BadRoute();
+            left -= part;
+            _sell(job.legs[k].route, job.underlying, part);
+        }
         if (have > MAI_DUST) _stable(mai, have);
         else if (have > 0) _transfer(mai, DEAD, have);
         uint256 cash = _bal(usdc);
