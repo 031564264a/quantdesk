@@ -123,6 +123,11 @@ BACKOFF_FIRST = {"rate_limited": 10, "timeout": 20, "server_error": 30}
 BACKOFF_MAX = {"rate_limited": 3600, "timeout": 900, "server_error": 900}
 RATE_MIN = 1.0
 RATE_UP_SEC = 60.0
+# 12-23 meta（P172 の polygon）：めったに断らない提供元まで、1 回の 429 で速さを半分にしていた。polygon_public（毎秒 10）は 9,908 回中 12 回（0.12%）の
+# 断りで、9 回の版の速さが平均 4.8（1.13〜10）。戻りは 1 分に 1 ずつなので、数分に 1 回の断りで下がったままになる。
+# 断りが 0.5% 以下の提供元は 2 割だけ下げ、もとの半分より下げない。3 回続けて断られたら、または 0.5% を超えたら、今までどおり半分ずつ。外す秒数は変えない。
+RARE_REFUSAL = 0.005
+RARE_MIN_CALLS = 200
 FAIL_ALPHA = 0.05        # 失敗の割合（指数平均）の重み
 FAIL_HALF_SEC = 600.0    # 使われない間は 10 分で半分に忘れる（後回しのまま戻れなくなるのを防ぐ）
 FAIL_DEMOTE = 0.12       # これを超えたら、ほかの提供元より後に使う
@@ -289,7 +294,12 @@ class Provider:
         if now >= self.cooldown_until:
             self.streak += 1
             if kind == "rate_limited":
-                self.rate_now = max(min(RATE_MIN, self.rps), self.eff_rps() / 2)
+                now_rps = self.eff_rps()
+                rare = self.calls >= RARE_MIN_CALLS and self.errors["rate_limited"] <= self.calls * RARE_REFUSAL
+                if rare and self.streak <= 2:
+                    self.rate_now = min(now_rps, max(self.rps / 2, now_rps * 0.8))
+                else:
+                    self.rate_now = max(min(RATE_MIN, self.rps), now_rps / 2)
                 self.rate_at = now
         return min(BACKOFF_MAX[kind], BACKOFF_FIRST[kind] * 2 ** min(20, max(0, self.streak - 1)))
 
