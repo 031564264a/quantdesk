@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-24 06:19 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-24 06:34 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -7,7 +7,7 @@
 | comp2_manta_0x033f5e | ◎ | 8.39 | 12 | 17.48 | 17.48 | 2 | 0.86 | 0.0 | 0x928dff78 0xab1ee4ec |
 | morpho_base | ◎ | 4.251 | 17 | 100.49 | 88.65 | 12 | 0.41 | 0.0 | 0x639e40ed 0x68da2a0b 0x5dca64f3 |
 | aave_auto_gnosis_0xfb9b49 | ◎ | 3.656 | 8 | 9.97 | 9.97 | 3 | 1.0 | 9.97 | 0x10497611 0xf25e1047 0x6c69c1e8 |
-| aave_auto_mantle_0xcfa5ae | ◎ | 1.361 | 355 | 12.23 | 11.86 | 8 | 0.79 | 0.17 | 0x9208b0db 0x45f738ff 0x0cc26940 |
+| aave_auto_mantle_0xcfa5ae | ◎ | 1.361 | 349 | 12.23 | 11.86 | 8 | 0.79 | 0.17 | 0x9208b0db 0x45f738ff 0x0cc26940 |
 | aave_ethereum | ◎ | 1.056 | 7 | 52.81 | 13.37 | 5 | 0.0 | 0.0 | 0xf5b304d8 0x89c2e0ff 0x8a71df34 |
 | aave_auto_sonic_0xedc3cf | ◎ | 0.979 | 2 | 0.89 | 0.88 | 1 | 1.0 | 0.89 | 0xc31e9378 |
 | aave_arbitrum |  | 0.416 | 4 | 3.57 | 3.15 | 3 | 0.25 | 0.0 | 0x139a46da 0x2c3c5ecb 0x06451dae |
@@ -20,13 +20,10 @@
 | comp2_sei_0xa26b9b |  | 0.016 | 4 | 1874.87 | 937.55 | 2 | 1.0 | 0.02 | 0x6e8f0ac2 0x2a33f05f |
 | morpho_arbitrum |  | 0.016 | 4 | 0.48 | 0.2 | 3 | 0.0 | 0.0 | 0x2c3c5ecb 0x4bcad9cd ? |
 | aave_auto_metis_0x65dec6 |  | 0.011 | 6 | 0.01 | 0.01 | 1 | 1.0 | 0.01 | 0xba4fe5f2 |
-| aave_polygon |  | 0.01 | 4 | 0.3 | 0.27 | 3 | 0.0 | 0.0 | 0x36f611e6 0xab6fec51 ? |
 | aave2_polygon |  | 0.004 | 3 | 0.07 | 0.03 | 2 | 0.0 | 0.0 | 0x3cb2452c 0x71018de0 |
-| aave2_ethereum |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x9fc77f42 |
-| comp2_sei_0xc3c9e3 |  | 0.0 | 4 | 0.0 | 0.0 | 2 | 0.0 | 0.0 | 0xca44ea3a 0xaf23e0e3 |
+| aave_polygon |  | 0.001 | 3 | 0.03 | 0.03 | 3 | 0.0 | 0.0 | 0x36f611e6 0xab6fec51 ? |
 | aave_scroll |  | 0.0 | 7 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1caf78c3 |
 | comp2_sei_0xc68351 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
-| morpho_auto_bsc_0x8f73b6 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_ethereum_0xa94d49 |  | 0.0 | 1 | 3.86 | 3.86 | 1 | 1.0 | 0.0 | 0x2bee7be9 |
 | aave_auto_optimism_0x8fd4af |  | 0.0 | 5 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x551c92e9 |
 | morpho_auto_berachain_0x241472 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xb21b4b2e |
@@ -38,6 +35,7 @@
 | comp2_base_0xedc817 |  | 0.0 | 6 | 0.0 | 0.0 | 3 | None | 0.0 | 0x7094b06e 0x1b00e4d8 0xfa943094 |
 | euler_base_0x882018 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x0d7ad0f3 |
 | comp2_bsc_0xfd5840 |  | 0.0 | 11 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x08707932 |
+| comp2_sei_0xc3c9e3 |  | 0.0 | 3 | 0.0 | 0.0 | 2 | None | 0.0 | 0xaf23e0e3 0xca44ea3a |
 | aave_base |  | 0.0 | 4 | 0.0 | 0.0 | 1 | 0.75 | 0.0 | 0x1acd9023 |
 | comp2_ethereum_0x922bb5 |  | 0.0 | 5 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_ethereum_0x3f5fa4 |  | 0.0 | 10 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
@@ -66,4 +64,7 @@
 | comp2_ethereum_0x5d3a53 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x00acd500 |
 | comp2_sei_0xd1e6a6 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x6e8f0ac2 |
 | comp2_ethereum_0xf80eee |  | 0.0 | 1 | 21.43 | 21.43 | 1 | 0.0 | 0.0 | 0x255f5640 |
-| aave_zksync |  | 0.0 | 6 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xdb17a3d5 |
+| aave_zksync |  | 0.0 | 7 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xdb17a3d5 |
+| aave_auto_kava_0x4938b9 |  | 0.0 | 68 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| aave_auto_kava_0x4492ae |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| comp2_kava_0x58333b |  | 0.0 | 4 | 0.0 | 0.0 | 1 | None | 0.0 | ? |

@@ -1,4 +1,4 @@
-# sonic 0xde2bc25b0399692e052a00bf4755f03f752866fe（scout: ds_scout_thin_backrun_sonic、2026-12-24 06:16 JST 更新）
+# sonic 0xde2bc25b0399692e052a00bf4755f03f752866fe（scout: ds_scout_thin_backrun_sonic、2026-12-24 06:20 JST 更新）
 
 - 手口：thin-pool backrun: pool 0xb1bc4b830fcba2184b92e15b9133c41160518038 で reserve の約 6% のスワップの 0 ブロック後に逆方向スワップ（呼び出し先 0xde2bc25b0399692e052a00bf4755f03f752866fe）
 - 直近24時間：1 回、推定利益 3.6315 ドル、平均ガス代 0.000638 ドル

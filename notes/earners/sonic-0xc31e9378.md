@@ -1,4 +1,4 @@
-# sonic 0xc31e93787fcd5702bc7f22f4231a400eed3d30ef（scout: ds_scout_leftover_liq、2026-12-24 06:16 JST 更新）
+# sonic 0xc31e93787fcd5702bc7f22f4231a400eed3d30ef（scout: ds_scout_leftover_liq、2026-12-24 06:20 JST 更新）
 
 - 手口：Aave v3 互換の清算（LiquidationCall）。利益＝担保受取量×llama 実価格−債務返済量×同実価格−実測ガス（呼び出し先 0xedc3cfb1aa36c570cc1d374876268bdda2d460cc）
 - 直近24時間：1 回、推定利益 0.0159 ドル、平均ガス代 0.001085 ドル

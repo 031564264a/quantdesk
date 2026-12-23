@@ -1,4 +1,4 @@
-# arbitrum 0x05b7a0d2d5aacfaacbc3f71fd1834d28e7d9bdb0（scout: ds_scout_xvenue_l2_stables、2026-12-24 06:16 JST 更新）
+# arbitrum 0x05b7a0d2d5aacfaacbc3f71fd1834d28e7d9bdb0（scout: ds_scout_xvenue_l2_stables、2026-12-24 06:20 JST 更新）
 
 - 手口：cross-venue USDC swap: multiple DEX pools; net USDC flow minus measured gas (5min window, 24h scaled cap 288x)（呼び出し先 0x93c30e6e09f698cfea99b09b5166ed90cfaedd17）
 - 直近24時間：288 回、推定利益 219937.5358 ドル、平均ガス代 0.004286 ドル

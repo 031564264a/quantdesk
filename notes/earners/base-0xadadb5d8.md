@@ -1,4 +1,4 @@
-# base 0xadadb5d8bd5d8417f4d4b39b9c14db4fb50dd535（scout: ds_scout_thin_backrun_base、2026-12-24 06:16 JST 更新）
+# base 0xadadb5d8bd5d8417f4d4b39b9c14db4fb50dd535（scout: ds_scout_thin_backrun_base、2026-12-24 06:20 JST 更新）
 
 - 手口：thin-pool backrun: 同一ブロック・同一プールで最初の Swap と逆方向の Swap を行う tx の送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（呼び出し先 0x6cdf74550330dd5122f02e7fce1ec2610e32bc66）
 - 直近24時間：1440.0 回、推定利益 -4.0446 ドル、平均ガス代 0.002809 ドル

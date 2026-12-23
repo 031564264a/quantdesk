@@ -1,4 +1,4 @@
-# polygon 0xf70da97812cb96acdf810712aa562db8dfa3dbef（scout: ds_scout_forensics_polygon、2026-12-24 06:16 JST 更新）
+# polygon 0xf70da97812cb96acdf810712aa562db8dfa3dbef（scout: ds_scout_forensics_polygon、2026-12-24 06:20 JST 更新）
 
 - 手口：swap/arb 系 tx の送信者トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x2d9fb478 → 呼び出し先 0x4cd00e387622c35bddb9b4c962c136462338bc31。窓 640 ブロックの標本（24時間換算なし）（呼び出し先 0x4cd00e387622c35bddb9b4c962c136462338bc31）
 - 直近24時間：3 回、推定利益 13982.557 ドル、平均ガス代 0.002314 ドル

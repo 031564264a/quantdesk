@@ -1,4 +1,4 @@
-# gnosis 0xf25e10471a58d4f07813a2523891703eb8c09694（scout: ds_scout_leftover_fork_liquidators、2026-12-24 06:16 JST 更新）
+# gnosis 0xf25e10471a58d4f07813a2523891703eb8c09694（scout: ds_scout_leftover_fork_liquidators、2026-12-24 06:20 JST 更新）
 
 - 手口：liquidationCall（Aave v3 互換フォークの清算）（呼び出し先 0xfb9b496519fca8473fba1af0850b6b8f476bfdb3）
 - 直近24時間：7 回、推定利益 34.8675 ドル、平均ガス代 0.000264 ドル

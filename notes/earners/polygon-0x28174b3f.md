@@ -1,4 +1,4 @@
-# polygon 0x28174b3fedec475bbb5b700332147df7fc4e073a（scout: ds_scout_polygon_earners、2026-12-24 06:16 JST 更新）
+# polygon 0x28174b3fedec475bbb5b700332147df7fc4e073a（scout: ds_scout_polygon_earners、2026-12-24 06:20 JST 更新）
 
 - 手口：selector 0xa9059cbb（from と to を区別。receipt の ERC20 純増×実価格 − 実測ガス）（呼び出し先 0xb9bd3711ce82cd8f04fa4277d41b544db29294f0）
 - 直近24時間：600 回、推定利益 -25200.323598 ドル、平均ガス代 0.001798 ドル

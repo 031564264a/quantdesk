@@ -1,4 +1,4 @@
-# ethereum 0xf5b304d83a104832202312f506bfdc64b213d02e（scout: ds_scout_leftover_rare_collateral、2026-12-24 06:17 JST 更新）
+# ethereum 0xf5b304d83a104832202312f506bfdc64b213d02e（scout: ds_scout_leftover_rare_collateral、2026-12-24 06:32 JST 更新）
 
 - 手口：Aave v3 LiquidationCall の清算者（希少担保の取りこぼし scout: 担保 0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 / 観測 3 回・うち希少担保 1 回）（呼び出し先 0x87870bca3f3fd6335c3f4ce8392d69350b4fa4e2）
 - 直近24時間：3 回、推定利益 30.8384 ドル、平均ガス代 1.57214 ドル

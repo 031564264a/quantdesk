@@ -1,4 +1,4 @@
-# polygon 0x0f7e22dee11e587516268e0fd5c0877a1393c2b6（scout: ds_scout_block_earners、2026-12-24 06:16 JST 更新）
+# polygon 0x0f7e22dee11e587516268e0fd5c0877a1393c2b6（scout: ds_scout_block_earners、2026-12-24 06:20 JST 更新）
 
 - 手口：selector 0x74eabc3f（同一アドレスの反復・実測ガス控除後プラス）（呼び出し先 0x5a76c173b597bd28f31ffcebd0ea2dfdedec1b11）
 - 直近24時間：2 回、推定利益 0.311 ドル、平均ガス代 0.003133 ドル

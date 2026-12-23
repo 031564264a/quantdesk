@@ -1,4 +1,4 @@
-# ink 0x9ad4b62096e16ffd2befb40c5b2c1e7ab2734624（scout: ds_scout_forensics_ink_soneium、2026-12-24 06:16 JST 更新）
+# ink 0x9ad4b62096e16ffd2befb40c5b2c1e7ab2734624（scout: ds_scout_forensics_ink_soneium、2026-12-24 06:20 JST 更新）
 
 - 手口：DEX Swap 送信者（V2/V3 Swap ログ→receipt の Transfer を 1 tx ずつ分解。送信者の ERC20 正味×DefiLlama 実価格 − 実測ガス。送付ネイティブは未計上。top_tokens 0xef172ee53fbbe945ae2bd6ccff93384acf9cf19d）（呼び出し先 0xb38a3523b484cc18714832046cd9ef4fefcd4efc）
 - 直近24時間：288.96 回、推定利益 35255.9177 ドル、平均ガス代 0.003351 ドル

@@ -1,4 +1,4 @@
-# bsc 0x4cbf2db3838341becb185892c3af576dc04e2498（scout: ds_scout_dex_swap_bnb、2026-12-24 06:16 JST 更新）
+# bsc 0x4cbf2db3838341becb185892c3af576dc04e2498（scout: ds_scout_dex_swap_bnb、2026-12-24 06:20 JST 更新）
 
 - 手口：同一 tx で複数プールを跨ぐ Uniswap v3 型スワップ。tx 前後の WBNB/USDT/USDC 純増（実 Transfer 集計、実測ガス差引後）がプラスの送信者（アトミック裁定/MEV の疑い）（呼び出し先 0x2f68417a18da681589f4ea64b9cc9839209acff7）
 - 直近24時間：1 回、推定利益 2.3702 ドル、平均ガス代 0.052482 ドル

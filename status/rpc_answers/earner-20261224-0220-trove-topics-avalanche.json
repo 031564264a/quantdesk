@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner-fable-pc",
  "asked": "Liquity v1・v2 と同じ作りの貸し借り（清算を呼ぶと固定の報酬＋担保の 0.5%、元手なし）を、番地を絞らず印で探す。TroveOperation・Liquidation（v2）と TroveUpdated・Liquidation（v1）の 4 つ、直近 約 24 時間（速いチェーンは 36 万ブロックまで）",
- "answered_at": "2026-12-24 05:16:11 JST",
+ "answered_at": "2026-12-24 06:22:56 JST",
  "lane": "research",
  "calls": [
   {
@@ -44,9 +44,12 @@
      "toBlock": "0x6316bbd"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 800,
    "failed_from_block": "0x631689e",
    "max_calls": 300
@@ -68,10 +71,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
    },
-   "ms": 10207.7
+   "ms": 6270.3
   },
   {
    "method": "eth_getLogs",
@@ -112,10 +115,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
    },
-   "ms": 10206.6
+   "ms": 5490.0
   },
   {
    "method": "eth_getLogs",
@@ -133,7 +136,11 @@
      "toBlock": "0x6312d3d"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 2123.2
   },
   {
    "method": "eth_getLogs",
@@ -239,7 +246,11 @@
      "toBlock": "0x630df1d"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 1652.1
   },
   {
    "method": "eth_getLogs",
@@ -257,7 +268,11 @@
      "toBlock": "0x630cf7d"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 10700.0
   },
   {
    "method": "eth_getLogs",
@@ -275,7 +290,11 @@
      "toBlock": "0x630bfdd"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 18222.7
   },
   {
    "method": "eth_getLogs",
@@ -293,7 +312,8 @@
      "toBlock": "0x630b03d"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 6956.2
   },
   {
    "method": "eth_getLogs",
@@ -311,9 +331,15 @@
      "toBlock": "0x630a09d"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x63090fe",
+   "max_calls": 300
   }
- ],
- "incomplete": 7,
- "busy": 2
+ ]
 }

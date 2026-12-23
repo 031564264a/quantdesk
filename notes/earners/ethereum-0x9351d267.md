@@ -1,4 +1,4 @@
-# ethereum 0x9351d267aec9deeb35ca456f514b7a19d2f2382c（scout: ds_scout_liq_morpho_eth、2026-12-24 06:16 JST 更新）
+# ethereum 0x9351d267aec9deeb35ca456f514b7a19d2f2382c（scout: ds_scout_liq_morpho_eth、2026-12-24 06:20 JST 更新）
 
 - 手口：Morpho Blue Liquidate（担保受け取り−債務返済−実測ガス、llama実価格）（呼び出し先 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb）
 - 直近24時間：1 回、推定利益 15.7875 ドル、平均ガス代 0.125094 ドル

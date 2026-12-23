@@ -1,4 +1,4 @@
-# polygon 0x4dbdbea75f2cabe22f1d65713a9bd845a82121bb（scout: ds_scout_polygon_pool_afd2、2026-12-24 06:16 JST 更新）
+# polygon 0x4dbdbea75f2cabe22f1d65713a9bd845a82121bb（scout: ds_scout_polygon_pool_afd2、2026-12-24 06:20 JST 更新）
 
 - 手口：selector 0xd286f3cf（router 0x25a4b842cb200e9148ff5a11babf80488c8d8b07 への反復スワップ。送信者の ERC20 純増×llama 実価格 − 送ったネイティブ − 実測ガス）（呼び出し先 0x25a4b842cb200e9148ff5a11babf80488c8d8b07）
 - 直近24時間：1440 回、推定利益 182.7918 ドル、平均ガス代 0.003608 ドル

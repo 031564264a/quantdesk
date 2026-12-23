@@ -1,4 +1,4 @@
-# zksync 0x3835f15d3139ad43456c663f7caac6e8ffe4e22e（scout: ds_scout_liq_minor_l2、2026-12-24 06:16 JST 更新）
+# zksync 0x3835f15d3139ad43456c663f7caac6e8ffe4e22e（scout: ds_scout_liq_minor_l2、2026-12-24 06:32 JST 更新）
 
 - 手口：清算(LiquidationCall/LiquidateBorrow)を繰り返す清算人。利益＝清算人宛 ERC20 純増（llama 実価格・小数桁）−実測ガス。価格/ガス欠損は評価不能に分離。（呼び出し先 0xdb17a3d58bef41783a1fb885be65f324d263bcc2）
 - 直近24時間：3 回、推定利益 -0.2964 ドル、平均ガス代 0.049374 ドル
