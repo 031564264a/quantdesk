@@ -117,6 +117,7 @@ S_DY = (sel("get_dy(int128,int128,uint256)"), sel("get_dy(uint256,uint256,uint25
 HEAD = [sel(s) for s in ("updateExchangeRate()", "previewAddInterest()", "maxLTV()", "dirtyLiquidationFee()", "cleanLiquidationFee()", "protocolLiquidationFee()")]
 T_LIQ = "0x" + kec(b"Liquidate(address,uint256,uint256,uint256,uint256,uint256,uint256)").hex()
 T_BORROW = "0x" + kec(b"BorrowAsset(address,address,uint256,uint256)").hex()
+T_REPAY = "0x" + kec(b"RepayAsset(address,address,uint256,uint256)").hex()      # 払った人・借り手の順（借り手は 2 番目）
 
 
 class RpcError(RuntimeError):
@@ -321,10 +322,13 @@ def min_profit_for(row):
 
 def read_logs(state, frm, to, pairs=None):
     """借りた人を一覧に足し、清算の記録を返す。断られたら例外。"""
-    logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": pairs or list(MARKETS), "topics": [[T_BORROW, T_LIQ]]}], 30) or []
+    logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": pairs or list(MARKETS), "topics": [[T_BORROW, T_LIQ, T_REPAY]]}], 30) or []
     liqs = []
     for lg in logs:
-        p, a = lg["address"].lower(), "0x" + lg["topics"][1][-40:].lower()        # どちらも 1 番目が借り手
+        # 借りた・清算されたは 1 番目が借り手、返したは 2 番目。返した記録も読む：一部だけ返した人は、借りた記録まで下らなくても見つかる
+        # （12-24：FXB2026 の変わり目 4 つのうち 3 つは返済だけだった）。
+        k = 2 if lg["topics"][0] == T_REPAY and len(lg["topics"]) > 2 else 1
+        p, a = lg["address"].lower(), "0x" + lg["topics"][k][-40:].lower()
         if p in MARKETS and a not in state["who"][p]:
             state["who"][p].append(a)
         if p in MARKETS and lg["topics"][0] == T_LIQ:
@@ -363,7 +367,10 @@ def look_back(state, res):
     """古い借り手を、新しい方からさかのぼって集める。合計が変わった所だけを二分して探し、その狭い範囲の記録だけを読む。
     見えている持ち分が合計の 99.5% に届いた市場は止める。seek[組] = {hi, sig, lo, step}：hi より上は調べ終わり。"""
     t0, n = time.time(), 0
-    for pair in MARKETS:
+    # 見えていない借金（frxUSD）の多い組から。12-24：並び順だと WFRAX（残り 2.8%）が枠を使い切り、FXB2026（8.27 万・見えている分 0）など
+    # 5 組が 145 回のあいだ 1 歩も進まなかった（借金 17.8 万のうち 11.5 万が見えないまま）。
+    hidden = state.get("hidden", {})
+    for pair in sorted(MARKETS, key=lambda p: -hidden.get(p, 0)):
         if state.get("cover", {}).get(pair, 0) >= COVER_OK:
             continue
         sk = state.setdefault("seek", {}).setdefault(pair, {"hi": SEED_BLOCK, "sig": None, "lo": None, "step": 50_000})
@@ -437,6 +444,7 @@ def once(state, res, head):
     for p, mk in mks.items():
         mine = [r for r in rows if r[0] == p]
         state["cover"][p] = round(sum(r[2] for r in mine) / mk["ts"], 5) if mk["ts"] else 1.0
+        state.setdefault("hidden", {})[p] = round(mk["tb"] / 1e18 * max(0.0, 1 - state["cover"][p]), 1)      # look_back の順番に使う
         state["who"][p] = [r[1] for r in mine if r[3] >= MIN_DEBT] + [r[1] for r in mine if r[3] < MIN_DEBT][:300]     # 借金の無い人も覚えておく（また借りれば戻る）
         near = sorted((r for r in mine if r[3] >= MIN_DEBT and r[4]), key=lambda r: -r[5])
         # near：[借り手, 借金, 割れるまでの担保の値下がり（%）]
@@ -447,7 +455,8 @@ def once(state, res, head):
     for e in eps:
         if "gone_block" not in e and not any(r[1] == e["who"] and r[0] == e["pair"] for r in opens):
             e["gone_block"] = head
-    res.update({"head": head, "debtors": len(live), "open_now": len(opens), "vault_frxusd": round(cash / 1e18, 2), "frax_usd": round(usd, 4), "book": book})
+    res.update({"head": head, "debtors": len(live), "open_now": len(opens), "vault_frxusd": round(cash / 1e18, 2), "frax_usd": round(usd, 4), "book": book,
+                "hidden_debt": round(sum(state["hidden"].get(p, 0) for p in mks), 1)})      # 借り手が見つかっていない借金の合計（frxUSD）
     positive = 0
     gas_price = int(rpc("eth_gasPrice", []), 16) if opens else 0
     for r in sorted(opens, key=lambda r: -r[3])[:MAX_OPEN]:

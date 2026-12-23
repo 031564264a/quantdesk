@@ -122,6 +122,39 @@ def test_look_back_finds_every_borrower(monkeypatch):
     assert list(st["seek"]) == [PAIR, p2]                                # 全員見えている市場は探さない
 
 
+def test_look_back_starts_with_the_most_hidden_debt(monkeypatch):
+    """見えていない借金の多い組から探す（並び順だと 1 つ目の組が枠を使い切り、後ろの組が進まなかった）。"""
+    ps = list(u.MARKETS)
+    asked = []
+
+    def sums(pair, b):
+        asked.append(pair)
+        return 7                                  # どこまで下っても変わらない（1 つ目の組が枠を使い切る形）
+    monkeypatch.setattr(u, "sums", sums)
+    st = {"who": {p: [] for p in ps}, "cover": {ps[0]: 0.97, ps[1]: 0.76, ps[3]: 0.0, **{p: 1.0 for p in (ps[2], ps[4], ps[5])}},
+          "hidden": {ps[0]: 448.0, ps[1]: 14735.0, ps[3]: 82676.0}}
+    u.look_back(st, {"fail_kind": {}, "errors": 0})
+    assert set(asked) == {ps[3]} and len(asked) == u.BACK_CALLS      # 枠はいちばん見えていない組に使う
+    assert st["seek"][ps[3]]["hi"] < u.SEED_BLOCK and st["seek"][ps[0]]["hi"] == u.SEED_BLOCK
+    st["hidden"][ps[3]], st["cover"][ps[3]], asked[:] = 0.0, 1.0, []  # 見つけ終わったら次に多い組へ
+    u.look_back(st, {"fail_kind": {}, "errors": 0})
+    assert set(asked) == {ps[1]}
+
+
+def test_read_logs_takes_borrower_from_repay(monkeypatch):
+    """返済の記録は 2 番目が借り手（1 番目は払った人）。清算の記録だけを返す。"""
+    w = lambda x: "0x" + "0" * 24 + x * 20
+    logs = [{"address": PAIR, "topics": [u.T_REPAY, w("aa"), w("bb")], "data": "0x"},
+            {"address": PAIR, "topics": [u.T_BORROW, w("cc"), w("dd")], "data": "0x"},
+            {"address": PAIR, "topics": [u.T_LIQ, w("ee")], "data": "0x"}]
+    seen = []
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: seen.append(p[0]["topics"][0]) or logs)
+    st = {"who": {p: [] for p in u.MARKETS}}
+    liqs = u.read_logs(st, 1, 2)
+    assert st["who"][PAIR] == ["0x" + "bb" * 20, "0x" + "cc" * 20, "0x" + "ee" * 20] and liqs == [logs[2]]
+    assert u.T_REPAY in seen[0] and u.T_REPAY == "0x" + u.kec(b"RepayAsset(address,address,uint256,uint256)").hex()
+
+
 def test_scan_reads_twice_and_retries_refused_range(monkeypatch):
     asked, refuse = [], [True]
 
