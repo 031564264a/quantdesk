@@ -21,6 +21,7 @@
 割り込み（サンドイッチ・フロントラン）はしない。誰でも呼べる清算の関数を、清算できる状態の借り手に対して試算するだけ。自己完結。
 """
 import json
+import re
 import time
 
 import requests
@@ -44,9 +45,17 @@ USDC = "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
 V3_FACTORY = "0x1F98431c8aD98523631AE4a59f267346ea31F984"   # Uniswap v3（ETH のドル価格を WETH/USDC 0.05% のプールから読む。ガス代の換算だけに使う）
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 L1_FEE_USD = 0.01
-LOG_CHUNK = 10000
+# 12-24 builder-fable-api：research レーンで測った（head 536,107,323）。幅 10000 は 3 回中 1 回「log range 9999 needs more than 40 chunks
+# of 100」と中継に断られ、5000・2500・2000・1000・625・500・250・156・100・50 は各 3 回とも通った（中継が提供元の幅 100 に自分で分ける。
+# 上限は 40 本 ＝ 4000 ブロック、幅 50 の提供元なら 2000）。始めの幅は、どの提供元でも通る 2000 にする。
+LOG_CHUNK = 2000
 LOG_CHUNK_MIN = 100       # 中継の提供元でいちばん狭い幅（logs_range_too_large の上限）
-FWD_START = 20000
+LOG_TRIES = 8             # 1 回の中で、幅を狭めて同じ所から読み直す回数の上限
+LOG_BUDGET_SEC = 15       # ログ読みに使う時間の上限（1 本目は必ず読む）
+LOG_REGROW_SEC = 3600     # 断られた幅は 1 時間は試し直さない（中継が断った提供元を覚えている時間と同じ）
+FWD_START = 10000         # 始めに戻る幅（1 回で読み切れる LOG_CHUNK × FWD_CHUNKS。前は 20000）
+FWD_MAX_GAP = 40000       # これより遅れたら FWD_START まで読み飛ばす（約 2.8 時間ぶん。飛ばした数は log_skipped）
+RELAY_SPLIT = re.compile(r"more than (\d+) chunks of (\d+)")
 
 CAPITAL_USD = 10.0        # 元手の上限（live/limits.yaml の全体の上限と同じ額。これを超える返済は est_net_usd に入れない）
 WATCH_HF = 1.02
@@ -169,6 +178,9 @@ def rpc_kind(e):
         return "provider_archive"
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
+    if "beyond current head" in m or "above the latest" in m:
+        # 12-24：「block range extends beyond current head block」は提供元の遅れ。前は "range" に先に当たって rpc_range に数えていた
+        return "rpc_lag"
     if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m):
         return "rpc_range"
     if "beyond" in m or "above the latest" in m or "not found" in m or "lag" in m:
@@ -337,6 +349,15 @@ def parse_liqs(logs):
     return out
 
 
+def narrower(chunk, err):
+    """断られた幅 → 次に試す幅。中継が「more than N chunks of L」と言えば N × L 以下、そうでなければ半分。"""
+    nxt = chunk // 2
+    m = RELAY_SPLIT.search(str(err))
+    if m:
+        nxt = min(nxt, int(m.group(1)) * int(m.group(2)))
+    return max(LOG_CHUNK_MIN, nxt)
+
+
 def scan(state, head, res):
     """他人の清算（Liquidate）のログを新しい側へ読む。"""
     tip = max(0, head - LOG_LAG)
@@ -344,27 +365,44 @@ def scan(state, head, res):
         state["fwd"] = max(0, tip - FWD_START)
     # 12-19 13:45：Arbitrum の中継には eth_getLogs の幅が 100 ブロックまでの提供元がある（logs_range_too_large。RPC の答え
     # fb-20261219-1255-silo1-arb-dryrun で確認）。幅 10000 のままだと毎回断られて他人の清算を読めない（rpc_range）。
-    # 断られたら幅を 1/4 にして覚え（下限 LOG_CHUNK_MIN）、その幅では追いつけない古い分は読み飛ばす（飛ばした数を log_skipped に出す）。
-    chunk = max(LOG_CHUNK_MIN, min(LOG_CHUNK, int(state.get("log_chunk") or LOG_CHUNK)))
-    if tip - state["fwd"] > chunk * FWD_CHUNKS * 4:
-        state["log_skipped"] = state.get("log_skipped", 0) + (tip - chunk * FWD_CHUNKS) - state["fwd"]
-        state["fwd"] = tip - chunk * FWD_CHUNKS
-    fresh = []
-    for _ in range(FWD_CHUNKS):
+    # 12-24 builder-fable-api：前の直しは「断られたら 1/4 にして次の回に」「幅は戻さない」「幅 × 20 より遅れたら読み飛ばす」だった。
+    # 幅が 100 に落ちたまま（1 回 500 ブロック。Arbitrum は 1 分に約 240 ブロック進む）で、中継の空き待ち（no capacity）が 8 回ほど続くと
+    # 2000 ブロック遅れて読み飛ばしていた（log_skipped 40,209 ブロック）。直し：断られたら同じ回の中で幅を半分にして同じ所から読み直す。
+    # 遅れているときは幅を倍に戻す（断られた幅は 1 時間試さない）。読み飛ばすのは FWD_MAX_GAP を超えたときだけ。
+    now = time.time()
+    base = chunk = max(LOG_CHUNK_MIN, min(LOG_CHUNK, int(state.get("log_chunk") or LOG_CHUNK)))
+    ref = state.get("log_refused")              # [断られた幅, 時刻]
+    if chunk < LOG_CHUNK and tip - state["fwd"] >= chunk:
+        nxt = min(LOG_CHUNK, chunk * 2)
+        if not ref or nxt < ref[0] or now - ref[1] > LOG_REGROW_SEC:
+            chunk = nxt
+    if tip - state["fwd"] > FWD_MAX_GAP:
+        state["log_skipped"] = state.get("log_skipped", 0) + (tip - FWD_START) - state["fwd"]
+        state["fwd"] = tip - FWD_START
+    fresh, done, tries = [], 0, 0
+    while done < FWD_CHUNKS and tries < LOG_TRIES:
         frm = state["fwd"]
         to = min(frm + chunk - 1, tip)
-        if frm > to:
+        if frm > to or (done and time.time() - now > LOG_BUDGET_SEC):
             break
         try:
             logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": MORPHO, "topics": [T_LIQ]}], 30) or []
         except Exception as e:  # noqa: BLE001
             kind = rpc_kind(e)
+            if kind == "rpc_range" and to - frm + 1 > LOG_CHUNK_MIN:
+                # 幅のせいで断られた：読めなかったわけではないので errors に数えない（log_shrunk）。同じ所から狭い幅で読み直す
+                state["log_refused"] = [to - frm + 1, int(now)]
+                chunk = narrower(to - frm + 1, e)
+                tries += 1
+                fail(res, "log_shrunk")
+                continue
             fail(res, kind, "logs:" + str(e)[:120])
-            if kind == "rpc_range" and chunk > LOG_CHUNK_MIN:
-                state["log_chunk"] = max(LOG_CHUNK_MIN, chunk // 4)
             break
         fresh += parse_liqs(logs)
         state["fwd"] = to + 1
+        done += 1
+    state["log_chunk"] = chunk if (done or tries) else base     # 1 本も読めず幅のせいでもない失敗では、幅を変えない
+    res["log_behind"] = max(0, tip + 1 - state["fwd"])
     return fresh
 
 

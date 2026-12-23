@@ -395,9 +395,7 @@ def test_evm_own_funds_liquidation_via_override(env, monkeypatch):
         u.call(env["morpho"], data, frm=u.DRY_OWNER)
 
 
-def test_log_range_refused_shrinks_chunk_and_catches_up(monkeypatch):
-    """12-19 13:45：eth_getLogs の幅が 100 ブロックまでの提供元（logs_range_too_large）に当たっても、幅を狭めて他人の清算を読める。
-    前は幅 10000 のまま毎回断られていた（成績表の rpc_range）。"""
+def _log_env(monkeypatch, limit, msg, clock=None):
     ch = FakeChain()
     _patch(monkeypatch, ch)
     widths = []
@@ -407,22 +405,95 @@ def test_log_range_refused_shrinks_chunk_and_catches_up(monkeypatch):
         if method == "eth_getLogs":
             w = int(params[0]["toBlock"], 16) - int(params[0]["fromBlock"], 16) + 1
             widths.append(w)
-            if w > 100:
-                raise u.RpcError({"code": -32602, "message": "logs_range_too_large; see https://example.invalid"})
+            if w > limit["w"]:
+                raise u.RpcError({"code": -32602, "message": msg % w if "%d" in msg else msg})
             return []
         return inner(method, params, timeout)
 
     monkeypatch.setattr(u, "rpc", rpc)
+    if clock is not None:
+        monkeypatch.setattr(u.time, "time", lambda: clock["t"])
+    return ch, widths
+
+
+def test_log_range_refused_retries_narrower_in_same_step(monkeypatch):
+    """12-19 13:45：eth_getLogs の幅が 100 ブロックまでの提供元（logs_range_too_large）に当たっても、幅を狭めて他人の清算を読める。
+    12-24：断られた同じ回の中で半分にして同じ所から読み直す（前は 1 回に 1 段ずつ・4 回ぶん rpc_range で、遅れた分は読み飛ばしていた）。"""
+    ch, widths = _log_env(monkeypatch, {"w": 100}, "logs_range_too_large; see https://example.invalid")
     st = {}
-    kinds = []
-    for _ in range(6):
-        r = u.step(st)
-        kinds.append(r["fail_kind"].get("rpc_range", 0))
-    assert kinds[:4] == [1, 1, 1, 1] and kinds[4:] == [0, 0]      # 10000 → 2500 → 625 → 156 → 100
-    assert st["log_chunk"] == u.LOG_CHUNK_MIN == 100 and widths[-1] <= 100
+    r = u.step(st)
+    assert widths == [2000, 1000, 500, 250, 125] + [100] * 5      # 同じ回の中で 100 まで狭めて 5 本読む
+    assert r["errors"] == 0 and "rpc_range" not in r["fail_kind"] and r["fail_kind"]["log_shrunk"] == 5
     tip = ch.head - u.LOG_LAG
-    assert st["fwd"] == tip + 1                                   # 先頭まで追いついた
-    assert r["log_chunk"] == 100 and r["log_skipped"] == st["log_skipped"] > 0
+    assert st["log_chunk"] == u.LOG_CHUNK_MIN == 100 and st["fwd"] == tip - u.FWD_START + 500
+    assert r["log_behind"] == u.FWD_START - 500 + 1 and r["log_skipped"] == 0      # 読み飛ばさない
+    del widths[:]
+    r = u.step(st)                                                # 断られた幅（125）以上には 1 時間戻さない
+    assert widths == [100] * 5 and r["errors"] == 0 and "log_shrunk" not in r["fail_kind"]
+    assert st["fwd"] == tip - u.FWD_START + 1000
+
+
+def test_log_chunk_grows_back_when_behind(monkeypatch):
+    """12-24：サーバーの state は log_chunk 100 のまま。遅れていて、断られた記録が無い（か 1 時間より古い）なら幅を倍に戻す。"""
+    clock = {"t": 3_000_000.0}
+    limit = {"w": 10 ** 9}
+    ch, widths = _log_env(monkeypatch, limit, "logs_range_too_large", clock)
+    tip = ch.head - u.LOG_LAG
+    st = {"fwd": tip - 30000, "log_chunk": 100, "log_skipped": 7}
+    seen = []
+    for _ in range(5):
+        u.step(st)
+        seen.append(st["log_chunk"])
+    assert seen == [200, 400, 800, 1600, 2000]
+    assert st["log_skipped"] == 7                                 # 30000 ブロックの遅れは読み飛ばさない（前は 2000 を超えると飛ばした）
+    assert st["fwd"] == tip - 30000 + 5 * (200 + 400 + 800 + 1600 + 2000)
+    # 幅 500 までの提供元に変わった：同じ回の中で 1000 → 500 に狭め、1 時間は 1000 以上を試さない
+    limit["w"] = 500
+    del widths[:]
+    r = u.step(st)
+    assert widths[:3] == [2000, 1000, 500] and st["log_chunk"] == 500 and r["errors"] == 0
+    del widths[:]
+    u.step(st)
+    assert not widths or max(widths) == 500
+    st["fwd"] = tip - 5000
+    clock["t"] += u.LOG_REGROW_SEC + 1                            # 1 時間たったら 1 段だけ試し直す
+    limit["w"] = 10 ** 9
+    del widths[:]
+    u.step(st)
+    assert widths[0] == 1000 and st["log_chunk"] == 1000
+
+
+def test_relay_split_message_sets_width_directly(monkeypatch):
+    """中継の断り「log range N needs more than 40 chunks of L」からは、通る幅（40 × L）以下へ 1 回で移る。"""
+    assert u.narrower(2000, "log range 2000 needs more than 40 chunks of 25; ask for a smaller range") == 1000
+    assert u.narrower(2000, "log range 2000 needs more than 40 chunks of 10; ask for a smaller range") == 400
+    assert u.narrower(2000, "logs_range_too_large") == 1000 and u.narrower(150, "x") == 100
+    ch, widths = _log_env(monkeypatch, {"w": 400}, "log range %d needs more than 40 chunks of 10; ask for a smaller range")
+    st = {}
+    r = u.step(st)
+    assert widths == [2000] + [400] * 5 and r["errors"] == 0 and st["log_chunk"] == 400
+
+
+def test_far_behind_skips_only_past_max_gap(monkeypatch):
+    ch, widths = _log_env(monkeypatch, {"w": 10 ** 9}, "x")
+    tip = ch.head - u.LOG_LAG
+    st = {"fwd": tip - u.FWD_MAX_GAP - 1000, "log_chunk": 2000}
+    r = u.step(st)
+    assert r["log_skipped"] == u.FWD_MAX_GAP + 1000 - u.FWD_START
+    assert st["fwd"] == tip - u.FWD_START + 5 * 2000
+
+
+def test_lag_and_capacity_are_not_counted_as_range(monkeypatch):
+    """12-24：「block range extends beyond current head block」は遅れ（rpc_lag）。前は rpc_range に数え、幅を狭めていた。"""
+    assert u.rpc_kind(RuntimeError('{"code": -32602, "message": "block range extends beyond current head block"}')) == "rpc_lag"
+    assert u.rpc_kind(RuntimeError('{"code": -32005, "message": "no capacity for lane paper"}')) == "rpc_denied"
+    assert u.rpc_kind(RuntimeError('{"code": -32005, "message": "log range 9999 needs more than 40 chunks of 100; ask for a smaller range"}')) == "rpc_range"
+    ch, widths = _log_env(monkeypatch, {"w": 0}, "block range extends beyond current head block")
+    tip = ch.head - u.LOG_LAG
+    st = {"fwd": tip - 300, "log_chunk": 100}
+    r = u.step(st)
+    assert len(widths) == 1 and r["fail_kind"].get("rpc_lag") == 1 and "rpc_range" not in r["fail_kind"]
+    assert st["fwd"] == tip - 300 and st["log_chunk"] == 100      # 位置も幅も変えない（次の回に同じ所から）
 
 
 def test_sim_budget_starts_after_reading(monkeypatch):
