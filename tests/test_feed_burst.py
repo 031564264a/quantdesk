@@ -158,4 +158,4 @@ def test_arm_needs_review_the_right_chain_and_time(tmp_path, monkeypatch):
 def test_only_the_permitted_unit_and_the_executor_restarts_with_it():
     assert list(fb.FEED_BURST) == [U]
     sh = (Path(__file__).resolve().parents[1] / "deploy/qd-sync.sh").read_text(encoding="utf-8")
-    assert "(ai_live|feed_burst)" in sh and "live/feed_burst.py 2>/dev/null" in sh
+    assert "(ai_live|feed_burst|early)" in sh and "live/feed_burst.py $R/live/early.py 2>/dev/null" in sh

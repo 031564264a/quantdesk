@@ -334,7 +334,7 @@ def call(to, data, frm=None, override=None, block="latest"):
     tx = {"to": to, "data": "0x" + data.hex()}
     if frm:
         tx["from"] = frm
-    return bytes.fromhex(rpc("eth_call", [tx, block] + ([override] if override else []))[2:])
+    return bytes.fromhex(rpc("eth_call", [tx, block] + ([override or {}, {"time": hex(int(_AT["t"]))}] if _AT["t"] else [override] if override else []))[2:])
 
 
 def _mc_part(part, block):
@@ -1043,6 +1043,100 @@ def _step(state, res):
     })
 
 
+# ---------- 利息だけで割れる借り手（12-23 オーナー許可：この市場の 6 単位だけ） ----------
+# 前は「割れた」のを見てから依頼を出し、必ず 1 ブロック以上遅れた（Avalanche は 10 件中 10 件を最初のブロックで取られた）。
+# 利息は時刻だけで決まるので、割れる時刻と、その時刻に進めた試算で通る取引を先に作り、due_at を付けて依頼に入れる。
+# 送るのは live/early.py だけ（割れる時刻を自分で確かめ直し、3 単位のうち 1 本だけを選ぶ）。ここは読み取りだけ。
+# 値段が動くと割れる時刻も額も変わるので、EARLY_EVERY_SEC ごとに計算し直し、EARLY_KEEP_SEC ごとに取引を作り直す。
+EARLY_HF = 1.002             # これより低い人だけ計算する（1 時間に減る健全度は、年 500% の利息でも 0.0006）
+EARLY_AHEAD_SEC = 3600       # 何秒先までに割れる人を拾うか
+EARLY_ARM_SEC = 900          # 割れる何秒前から、依頼に入れるか
+EARLY_EVERY_SEC, EARLY_KEEP_SEC = 20, 60
+EARLY_MIN_USD = 2.0          # 借金がこれ未満なら、もうけ（約 5%）がガス代に届かない
+EARLY_MAX = 2                # 1 回に取引を作る人数（重い試算を増やしすぎない）
+EARLY_SIM_SEC = 12
+EARLY_LATE_SEC = 30          # 割れた後、この秒数までは依頼に残す
+EARLY_FLOOR = 0.95           # 契約の最低利益＝試算の利益の 95%。送る係はガス代をこの額より下に抑えるので、通れば必ず黒字
+_AT = {"t": None}            # eth_call を、この時刻に進めて読む（None＝今のまま）
+
+
+def early_near(state):
+    """健全度が 1 のすぐ上の人（近い順）。もう割れている人（不良債権など）は、いつもの道に任せる。"""
+    return [b for _, b in sorted((v[1], b) for b, v in state.get("acct", {}).items() if v and v[0] >= EARLY_MIN_USD and 1 <= v[1] < EARLY_HF)]
+
+
+def early_hf(users):
+    out = {}
+    for b, (ok, ret) in zip(users, multicall([(POOL, S_ACCOUNT + addr_word(b)) for b in users])):
+        if ok and len(ret) >= 192 and word_int(ret, 1) > 0:
+            out[b] = word_int(ret, 5)
+    return out
+
+
+def early_best(state, user, prices, base_usd, now):
+    """→ (pair, best)。通る取引が無ければ best は None。"""
+    return best_of(state, user, positions_of(state, user), prices, base_usd, now, time.time() + EARLY_SIM_SEC, [])
+
+
+def early_due(users, now):
+    """今と EARLY_AHEAD_SEC 後の健全度 → {借り手: 割れる時刻}。間は直線とみなす（1 時間の利息は十分に直線）。もう割れている人・割れない人は入れない。"""
+    t = int(now)
+    try:
+        _AT["t"] = t
+        a = early_hf(users)
+        _AT["t"] = t + EARLY_AHEAD_SEC
+        b = early_hf(users)
+    finally:
+        _AT["t"] = None
+    return {u: t + int(EARLY_AHEAD_SEC * (a[u] - 10 ** 18) / (a[u] - b[u])) for u in users if u in a and u in b and a[u] >= 10 ** 18 > b[u]}
+
+
+def early_plan(state, user, due, now):
+    """割れた直後の時刻に進めた試算で、いちばん良い取引を作る。→ 依頼 1 件か None"""
+    prices = read_prices(state)
+    base_usd, _native = base_and_native(prices, state["unit"])
+    if base_usd <= 0:
+        return None
+    try:
+        _AT["t"] = due + 30          # 見込みのずれ（12-23 の再現で最大 約 20 秒）の分だけ後ろ
+        pair, best = early_best(state, user, prices, base_usd, now)
+    finally:
+        _AT["t"] = None
+    if not best or best["profit"] <= 0:
+        return None
+    usd = value_usd(best["profit"], pair["debt_dec"], prices.get(pair["debt"], 0), state["unit"], base_usd)
+    floor = max(1, int(best["profit"] * EARLY_FLOOR))
+    return {"chain": CHAIN, "user": user, "due_at": due, "usd": round(usd, 6), "why": f"{user[:10]} 利息で割れる 試算 {usd:.4f} ドル",
+            "data": "0x" + liq_data(best["lender"], pair["coll"], pair["debt"], user, best["amount"], best["route"], floor).hex()}
+
+
+def early(state, res):
+    """もうすぐ利息だけで割れる人の依頼を足す。"""
+    now, plans = time.time(), state.setdefault("early", {})
+    if state.get("reserves") and now - state.get("early_t", 0) >= EARLY_EVERY_SEC:
+        state["early_t"] = now
+        near = early_near(state)[:MC_CHUNK]
+        state["early_due"] = dict(sorted(early_due(near, now).items(), key=lambda x: x[1])[:20]) if near else {}
+    due = state.get("early_due", {})
+    for u in [u for u, p in plans.items() if not (u in due or 0 <= now - p["due_at"] < EARLY_LATE_SEC)]:
+        plans.pop(u)                 # 返した・値段が動いて遠のいた・もう過ぎた
+    made = 0
+    for u, at in due.items():
+        p = plans.get(u)
+        if at - now > EARLY_ARM_SEC or made >= EARLY_MAX or (p and now - p["t"] < EARLY_KEEP_SEC and abs(p["due_at"] - at) <= 10):
+            continue
+        made += 1
+        it = early_plan(state, u, at, now)
+        if it:
+            plans[u] = {"t": now, **it}
+        else:
+            plans.pop(u, None)       # 今の値段では通らない：古い取引を残さない
+    if due:
+        res["early_due"] = [{"user": u, "due_at": at, "usd": (plans.get(u) or {}).get("usd")} for u, at in list(due.items())[:8]]
+    if plans:
+        res.setdefault("intents", []).extend({k: v for k, v in p.items() if k != "t"} for p in plans.values())
+
+
 def step(state: dict) -> dict:
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
     try:
@@ -1052,6 +1146,10 @@ def step(state: dict) -> dict:
         k = rpc_kind(e)
         res["fail_kind"][k] = res["fail_kind"].get(k, 0) + 1
         res["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
+    try:
+        early(state, res)
+    except Exception as e:  # noqa: BLE001  読めなくても、いつもの依頼は止めない
+        fail(res, rpc_kind(e), "early:" + str(e)[:120])
     return res
 
 

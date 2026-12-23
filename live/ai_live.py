@@ -32,8 +32,9 @@ from Crypto.Hash import keccak
 from eth_abi import decode, encode
 
 try:
-    from live import feed_burst
+    from live import early, feed_burst
 except ImportError:                          # python live/ai_live.py として動くとき
+    import early
     import feed_burst
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -853,13 +854,18 @@ def _probe_net(chain, to, data, fee=None):
     body = data[10:]
     words = {"0x" + body[i + 24:i + 64].lower() for i in range(0, len(body) - 63, 64)      # 引数に出てくる番地も足す（道が変わったときのため）
              if body[i:i + 24] == "0" * 24 and body[i + 24:i + 32].strip("0")}
-    toks = sorted(({x["address"].lower() for x in r["accessList"]} | set(CASH.get(chain) or {}) | words) - {OWNER.lower()})
+    return _probe_read(chain, to, data, {x["address"].lower() for x in r["accessList"]} | set(CASH.get(chain) or {}) | words)
+
+
+def _probe_read(chain, to, data, toks, at=None):
+    """toks（トークンの候補）と native の残高が、同じ取引の前と後でどう変わるか。at があれば、時刻だけをその秒に進めて試す。"""
+    toks = sorted(set(toks) - {OWNER.lower()})
     if len(toks) > PROBE_MAX:
         raise RuntimeError(f"触る契約が多すぎる（{len(toks)}）")
     arg = encode(["address", "bytes", "address[]"], [to, bytes.fromhex(data[2:]), toks])
     call = {"from": OWNER, "to": OWNER, "data": "0x" + (kec(b"probe(address,bytes,address[])")[:4] + arg).hex()}
     try:
-        out = rpc(chain, "eth_call", [call, "latest", {OWNER: {"code": PROBE_CODE}}], timeout=15)
+        out = rpc(chain, "eth_call", [call, "latest", {OWNER: {"code": PROBE_CODE}}, *([{"time": hex(int(at))}] if at else [])], timeout=15)
     except RuntimeError as e:
         raise RuntimeError(f"試しに動かすと取り消し：{str(e)[:160]}" if "revert" in str(e).lower() else str(e)) from e
     a, b = decode(["uint256[]", "uint256[]"], bytes.fromhex(out[2:]))      # override が効かない提供元は空を返す → ここで例外
@@ -1547,10 +1553,20 @@ def execute(signer_cls=KmsSigner, now=None):
                 _PRIV_SEEN[unit] = v.get("last_ok")
                 private_unit(unit, chains, selector_of(cfg["src"], cfg["entry"]), v, limits, today, state, lambda: cached_signer(signer_cls, key), report, now)
             continue
+        its = latest.get("intents") or []
+        if unit in early.UNITS:                    # 利息だけで割れる時刻に合わせる依頼（due_at 付き）。12-23 オーナー許可、Aave v2 の 6 単位だけ
+            for it in [i for i in its if i.get("due_at")]:
+                try:
+                    why = early.arm(sys.modules[__name__], unit, chains.get(str(it.get("chain", ""))), it, selector_of(cfg["src"], cfg["entry"]),
+                                    lambda: cached_signer(signer_cls, key), time.time(), _reviewed())
+                except Exception as e:  # noqa: BLE001  ここの失敗で、ほかの単位の送信を止めない
+                    why = f"受け取れない：{str(e)[:120]}"
+                report.setdefault("early", {})[f"{unit}@{it.get('chain')}:{str(it.get('user'))[:10]}"] = why
+            its = [i for i in its if not i.get("due_at")]
         if now - state.get(unit, 0) < SEND_GAP:
             continue
         sel = selector_of(cfg["src"], cfg["entry"])
-        for it in (latest.get("intents") or [])[:3]:
+        for it in its[:3]:
             chain, data = str(it.get("chain", "")), str(it.get("data", ""))
             to = chains.get(chain)
             why = None
@@ -1620,12 +1636,17 @@ def execute(signer_cls=KmsSigner, now=None):
                     report["skipped"][f"{unit}@{chain}"] = why
                     continue
                 signer = signer or cached_signer(signer_cls, key)
+                mine, done = early.claim_data(unit, data)      # 割れる時刻に合わせた 1 本の結果を待っている間は、同じ借り手に 2 本目を出さない
+                if not mine:
+                    report["skipped"][f"{unit}@{chain}"] = "同じ借り手への取引の結果を待っている"
+                    continue
                 h = send_tx(chain, signer, to, data, gas, max_fee, tip)
                 t_sent = time.time()
                 state[unit] = now
                 seen.append(hk)
                 del seen[:-500]
                 rec = wait_receipt(chain, h, 30)
+                done()
                 used = int(rec["gasUsed"], 16) * int(rec.get("effectiveGasPrice", "0x0"), 16) / 1e18 * npx if rec else cost
                 today["loss_usd"] = round(today["loss_usd"] + used, 6)
                 today["sent"] += 1
