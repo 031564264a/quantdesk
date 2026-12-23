@@ -137,7 +137,7 @@ def test_parallel_reads_keep_the_order(monkeypatch):
 
     def part(p, gas=None):
         seen.add(threading.get_ident())
-        time.sleep(0.02 if p[0][0] == 0 else 0)
+        time.sleep(0.02 if p[0][0] == 0 else 0.005)      # 0 だと、混んだ PC では 1 本のスレッドが全部片づけてしまい落ちることがある
         return [(True, c[0]) for c in p]
 
     monkeypatch.setattr(u, "_multicall_part", part)

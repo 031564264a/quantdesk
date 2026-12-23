@@ -880,6 +880,7 @@ class Router:
             "callers": {f"{c}:{l}:{n}": v for (c, l, n), v in self.callers.items()},
             "chains": sorted({c for p in self.providers for c in p.chains}),
             "handler_ms": handler_ms_stats(),
+            "handler_by": {k: {**v, "sum": round(v["sum"], 1)} for k, v in list(HANDLER_BY.items())},
             "pending_fallback": dict(self.pending_fallback),
         }
 
@@ -889,7 +890,18 @@ class Router:
 HANDLER_MS = defaultdict(lambda: {"n": 0, "sum": 0.0, "max": 0.0, "over_2s": 0})
 
 
-def note_handler_ms(lane: str, ms: float):
+# 12-24 meta（P179）：同じものをレーン・チェーンごとに。rps_wait_by は「0.2 秒寝た回数」（1 回の呼び出しが何度も数えられる）なので、
+# 「詰まり」と出た所で bot が実際に何ミリ秒待たされたかが分からなかった
+HANDLER_BY = defaultdict(lambda: {"n": 0, "sum": 0.0, "over_500ms": 0, "over_2s": 0})
+
+
+def note_handler_ms(lane: str, ms: float, chain: str | None = None):
+    if chain:
+        b = HANDLER_BY[f"{lane}:{chain}"]
+        b["n"] += 1
+        b["sum"] += ms
+        b["over_500ms"] += 1 if ms > 500 else 0
+        b["over_2s"] += 1 if ms > 2000 else 0
     h = HANDLER_MS[lane]
     h["n"] += 1
     h["sum"] += ms
@@ -1357,7 +1369,7 @@ def serve(cfg: dict):
             else:
                 res = router.call(lane, parts[1], body["method"], body.get("params", []),
                                   lambda p, pl: http_send(p, pl, timeout=send_timeout(lane, p)), fresh=fresh)
-                note_handler_ms(lane, (time.monotonic() - t0) * 1000)
+                note_handler_ms(lane, (time.monotonic() - t0) * 1000, parts[1])
             if "_raw" in res and body.get("id", 1) == 1:
                 out = res["_raw"]
             else:

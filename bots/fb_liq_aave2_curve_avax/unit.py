@@ -256,6 +256,7 @@ a0f74ea08a3134c969e76eaeab9a199947d25f58 9b0494f197bca84de1173389cdda55122137bf1
 """
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
+PRICE_IDLE_SEC = 60       # 試す人がいない回に、値段とガス価格を読む間隔（12-24 P179）
 SKIP_FAIL_SEC = 300        # 値下がりの間は状況がすぐ変わるので短い
 FRESH_DEBT_USD, FRESH_RETRY_SEC = 300.0, 8     # 大きめの借金は、失敗しても 8 秒後にまた試す（値下がりの最中は Curve の値段が数秒で変わる）
 INTENT_REPEAT_SEC = 60     # 同じ機会の依頼を出し直すまでの時間
@@ -956,16 +957,20 @@ def _step(state, res):
     bad_set = {b for b, _, _ in bad}
     for b in [b for b in eps if b not in bad_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
+    skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
+    state["skip"] = skip
+    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
-    if bad:
+    # 12-24 meta（P179）：試す人がいない回（割れている人が全員 skip 中）は、値段とガス価格を PRICE_IDLE_SEC に 1 回だけ読む。試す人がいれば必ず今の値を読む
+    if bad and (todo or t0 - state.get("price_t", 0) >= PRICE_IDLE_SEC):
         prices = read_prices(state)
         fix_unit(state, prices)
         base_usd, native_usd = base_and_native(prices, state["unit"])
         gas_price = int(rpc("eth_gasPrice", []), 16)
+        state["price_t"], state["px_seen"] = t0, [native_usd, gas_price]
+    elif bad:
+        native_usd, gas_price = state.get("px_seen") or [0.0, 0]      # 表示だけ（試す人はいない）
     cands, revert_detail, positive_now = [], {}, 0
-    skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
-    state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
     # 12-19 23:00：試算の持ち時間は読み終わってから数える（読みが STEP_BUDGET_SEC を超えた回に、試算の前で時間切れになっていた。
     # fb_liq_aave2_poly_3f4a は 307 回で機会 0 だった。notes/fb/2026-12-19-2300-fix-sim-starved-by-reading.md）
     deadline = max(deadline, time.time() + 14)
