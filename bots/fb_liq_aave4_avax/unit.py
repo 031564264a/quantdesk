@@ -649,13 +649,16 @@ def amounts_of(pair):
     return sorted((x for x in xs if x > 0), reverse=True)
 
 
-def probe(user, pair, jobs, reverts, block="latest"):
+def probe(user, pair, jobs, reverts, block="latest", deadline=None):
     """(道, 額) をまとめて試す。届かない最低利益（NO_PROFIT）を渡すので、どれも取り消され（互いに影響しない）、
     取り消しの中身 NotEnoughProfit(実際の利益, …) から利益が分かる。owner の欄だけ、読み取りの中で Multicall3 に置き換える。
     → [{route, amount, profit}]（通らないものは入らない）"""
     out, override = [], dry_override(MULTICALL3)
 
     def part(js):
+        if deadline and time.time() > deadline:       # 12-23 14:20：ガス切れのたびに半分に割るので、持ち時間を過ぎたら止める
+            reverts.append(("budget_cut", "budget_cut"))
+            return
         calls = [(DRY_ADDR, liq_data(pair, user, x, rt, NO_PROFIT)) for rt, x in js]
         try:
             res = decode(["(bool,bytes)[]"], call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, calls]),
@@ -687,14 +690,14 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
         return None
     amounts = amounts_of(pair)
     first = [amounts[0]] + ([amounts[len(amounts) // 2]] if len(amounts) > 1 else [])
-    got = probe(user, pair, [(rt, x) for x in first for rt in routes], reverts, block)
+    got = probe(user, pair, [(rt, x) for x in first for rt in routes], reverts, block, deadline)
     top = []
     for g in sorted(got, key=lambda g: -g["profit"]):
         if g["route"] not in top:
             top.append(g["route"])
     rest = [x for x in amounts if x not in first]
     if rest and time.time() < deadline:            # どの道も通らなければ、売り場が浅い → 残りの小さい額で全部の道をもう一度
-        got += probe(user, pair, [(rt, x) for x in rest for rt in (top[:TOP_ROUTES] or routes)], reverts, block)
+        got += probe(user, pair, [(rt, x) for x in rest for rt in (top[:TOP_ROUTES] or routes)], reverts, block, deadline)
     if not got:
         return None
     best = max(got, key=lambda g: g["profit"])

@@ -306,3 +306,21 @@ def test_probe_reads_profit_without_changing_state(env):
     # Algebra 型のプール（呼び戻しの名前が違う）でも売れる：0.495 個 × 2,010 ＝ 994.95
     assert u.probe(ALICE, pair, [([[env["alg"], 0, env["debt"]]], 900 * 10 ** 6)], reverts)[0]["profit"] == 94_950_000 - 450_000
     assert u.probe(CAROL, pair, [(good, 900 * 10 ** 6)], reverts) == [] and reverts[-1] == ("sim_revert_protocol", "HealthFactorNotBelowThreshold")
+
+
+def test_probe_stops_at_the_deadline(monkeypatch):
+    """毎回ガス切れで半分に割れ続けても、持ち時間を過ぎたら止まる。"""
+    now, calls = [100.0], []
+
+    def slow(*a, **k):
+        calls.append(1)
+        now[0] += 1
+        raise u.RpcError({"message": "out of gas"})
+    monkeypatch.setattr(u, "call", slow)
+    monkeypatch.setattr(u.time, "time", lambda: now[0])
+    rt, rev = [[A(1), 0, USDC]], []
+    assert u.probe(A(2), _pair(900), [(rt, 1)] * 32, rev, deadline=105.0) == [] and len(calls) == 6
+    assert ("budget_cut", "budget_cut") in rev
+    calls.clear()
+    u.probe(A(2), _pair(900), [(rt, 1)] * 32, rev)
+    assert len(calls) == 60                       # 持ち時間が無いと、割り切るまで続く（前の動き）

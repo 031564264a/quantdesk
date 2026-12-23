@@ -1,0 +1,30 @@
+name: fb_auction_comet_multi
+author: earner/opus-5.6
+type: auction                # Compound v3 が引き取った担保の割引売り（フラッシュローン ＋ 買い ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: optimism              # ほかに arbitrum・base・polygon・ethereum（1 つの単位で 5 チェーンを同時に見る）
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・売り切れはどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  0xf000042d2b48921c234f15d167e7874f594f303e（Optimism の取引 0x8b1d76797711b31942e9b3b56b62f8c1d00f2c89e7ad1f5a0f435ed46781aca7 で +0.0735 WETH、
+  Arbitrum の取引 0xa5d2b2076b3b3abd6d21f5326f9011914cf27954980ae2c37a9599eb7df13139 で +0.624 WETH。どちらも Comet.buyCollateral で買って同じ取引で売る）。
+not_duplicate: >
+  auction_paper_comet（止めてある。静かな日の 1,819 回で機会 0）は在庫を数えるだけで、売る道も契約も無かった。ほかに Comet を見る単位は無い。
+simulates: >
+  CometBuyer.buy(comet, asset, baseAmount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮の番地に置いて eth_call する。
+unverified: >
+  サーバーの中継での動作と 1 回の時間、相手より先に出せるか。12-05 の再現は 1 つ前のブロックでの試算で、実現した額ではない。
+expectation:
+  expected: "ふだんは no_opportunity（在庫は塵だけ）。値下がりの日に、1 件 数十〜数百ドルの機会が数秒〜数十分 残る。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "chains に 5 チェーンとも stock_usd が出て、errors が 0 に近い"
+    - "在庫が出た日に sim_positive_step が 1 以上"
+  bad_signs:
+    - "market_config_bad、または rpc_denied が毎回"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
