@@ -187,9 +187,22 @@ def words(b, k=1):
     return [int.from_bytes(b[32 * i:32 * i + 32], "big") for i in range(k)] if len(b) >= 32 * k else None
 
 
+def multi_split(calls, block="latest"):
+    """multi と同じ。中継の先のガスの上限を超えたら、半分ずつに分けて聞き直す（12-23：重い口座が混ざると、小さく分けても超えた）。"""
+    try:
+        return multi(calls, block)
+    except RpcError as e:
+        if "out of gas" not in str(e).lower():
+            raise
+        if len(calls) == 1:
+            return [(False, b"")]                          # 1 つでも超える口座は、読めないものとして飛ばす
+        k = len(calls) // 2
+        return multi_split(calls[:k], block) + multi_split(calls[k:], block)
+
+
 def spread_calls(calls, size, block="latest"):
     """重い読み取りを分けて同時に聞く。"""
-    parts = list(POOL.map(lambda i: multi(calls[i:i + size], block), range(0, len(calls), size)))
+    parts = list(POOL.map(lambda i: multi_split(calls[i:i + size], block), range(0, len(calls), size)))
     return [r for p in parts for r in p]
 
 

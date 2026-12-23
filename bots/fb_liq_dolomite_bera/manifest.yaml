@@ -1,0 +1,22 @@
+name: fb_liq_dolomite_bera
+author: earner/opus-5.6
+type: liquidation            # Dolomite（dYdX solo 型の貸し借り）の清算。自分の契約が売り手の役もして担保を売り、残りを引き出す（1 取引）
+template: none
+chain: berachain
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（フラッシュローンも要らない）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益が下限に届かない・売った額が足りない・担保や売り残しがあるときは全部取り消し（live/Contract.sol の DolomiteSelfTrader）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: active, competition: いる（約 20 日で 7 者）, capital: なし}
+earner_evidence: >
+  DolomiteMargin 0x003ca23fd5f0ca87d01f6ec6cd14a8ae60c2b97d（Berachain）。約 20 日で 113 件・7 者・返した額 約 15.9 万ドル（ほとんどが 12-05 前後）。
+  代行 0x8564f36e53ac4f16a2c0b8449cf98d51c3438efd を普通の口座から呼んだ 0x8defac3f807375bc078748f0c2d18d580e333b89 の
+  0x9d7986f9ce30a21bbc3a8d30e38333e4890dd7f7053f1daf2e80a14166de80a6（29730996、+189.8 BUSD）、
+  0x51e4adfeb977fda36487ac8559808ccf4bddc5ce の 0x3fccfe50b5f66f60543232e0ee7c72429574f982ffc36e33ac4192ebed2520bc（29730779）。
+expectation:
+  expected: "ふだんは機会 0。値下がりの日に、同じ大口を何回にも分けて 1 回 100〜300 ドル。証拠の 2 件の再現は +185 と +303 ドル（ガスの後）。"
+  good_signs: ["replay_cum に positive_back20 が出る", "permissioned_now や open_now が 1 以上", "accounts と borrowers が増える"]
+  bad_signs: ["errors が毎回", "last_takes の known が false ばかり（借り手の一覧に穴がある）", "back_err が続き scan.back が進まない"]
+  compare: ["replay_cum の positive_back1 と positive_back20", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]

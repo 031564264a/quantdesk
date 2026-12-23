@@ -100,6 +100,23 @@ def test_scan_halves_on_refusal_and_goes_back(monkeypatch):
     assert st["bchunk"] == was // 2
 
 
+def test_out_of_gas_is_halved_and_keeps_order(monkeypatch):
+    """12-23 サーバー：まとめ読みが out of gas になり、その回が丸ごと止まっていた。"""
+    def fake(calls, block="latest", *a):
+        if len(calls) > 3 or ("heavy", b"") in calls:
+            raise u.RpcError({"code": -32000, "message": "out of gas"})
+        return [(True, c[0].encode()) for c in calls]
+    monkeypatch.setattr(u, "multi", fake)
+    calls = [(str(i), b"") for i in range(10)] + [("heavy", b"")] + [("z", b"")]
+    assert u.spread_calls(calls, 6) == [(True, str(i).encode()) for i in range(10)] + [(False, b""), (True, b"z")]
+
+    def down(*a):
+        raise u.RpcError({"message": "upstream unavailable"})
+    monkeypatch.setattr(u, "multi", down)
+    with pytest.raises(u.RpcError):                                              # ほかの失敗は隠さない
+        u.spread_calls(calls, 6)
+
+
 def test_errors_are_counted_not_raised(monkeypatch):
     def boom(*a, **k):
         raise RuntimeError("Max retries exceeded")
