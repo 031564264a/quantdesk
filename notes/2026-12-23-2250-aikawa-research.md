@@ -44,3 +44,6 @@
 ## 台帳に足す署名・直し（提案）
 - event_ledger に cap の Liquidate(address,address,address,uint256,uint256)＝0x8246cc71ab01533b5bebc672a636df812f10637ad720797319d5741d5ebb3962（Lender 0x15622c3d…）と、Gravita 型の VesselLiquidated(address,address,uint256,uint256,uint8)＝0x39bd24c0cc7c11940a19ed0ec77cf1a6d4ea1149f82d15a064003a7cbda7966a。
 - 調査の表の候補（earner_candidates）は「トークンが増えた送り主」なので利用者の受け取りが大半。契約の番地がノートに無い行（tools で数秒）を先に見る方が当たる。
+
+## テスト
+- pytest（22:57 終了）：3,085 件通過・4 件失敗・4 件エラー（終了コード 1）。失敗とエラーは前の回と同じ 5 ファイル（test_fb_liq_comp2_base_fd68・comp2_eth_de2a・moola_celo・moonwell_dust_base・test_fb_auction_hai_op）と test_fb_keeper_fxusd_eth の 1 件（この回は触っていない単位）。この回が足したコードは tools/scout_batch_unusedsigs.py とそのテスト 2 件（通過）だけ。
