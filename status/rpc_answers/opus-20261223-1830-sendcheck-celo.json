@@ -1,0 +1,382 @@
+{
+ "id": "opus-20261223-1830-sendcheck-celo",
+ "chain": "celo",
+ "by": "opus",
+ "asked": "送る直前の閉じ込めの確認（試しに動かす読み取り）がこのチェーンで動くか。0 枚の transfer を試すだけ",
+ "answered_at": "2026-12-23 17:49:06 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+         "to": "0x471ece3750da237f93b8e339c536989b8978a438",
+         "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "result": [
+    {
+     "hash": "0xe3ce7703680ab919e9c34d7ca0dac52991df8255fa1b7385eab239b05cc30e50",
+     "parentHash": "0x04cdfebe16a75c4aad897443085a0d583172a946cae7b23484b49ae3700fc007",
+     "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+     "miner": "0x4200000000000000000000000000000000000011",
+     "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "transactionsRoot": "0xb6932f080148b340dba88ddce839f3fdc931aed096df00ebd10c6eb4e99fd186",
+     "receiptsRoot": "0x551cea2a2b1ad47845ce64bd6d7ebaa1e08f9cea7546a3649f9af6ed5670fa75",
+     "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000002000200000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000004000000",
+     "difficulty": "0x0",
+     "number": "0x52202ad",
+     "gasLimit": "0x1c9c380",
+     "gasUsed": "0x99a8",
+     "timestamp": "0x6b2b8b0e",
+     "extraData": "0x0100000190000000050000002e90edd000",
+     "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "nonce": "0x0000000000000000",
+     "baseFeePerGas": "0x0",
+     "withdrawalsRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "blobGasUsed": "0x64",
+     "excessBlobGas": "0x0",
+     "parentBeaconBlockRoot": "0x066a8c1cdd72845267bbf28e33594d8aba917ca1d88f49888f703e7e692ad970",
+     "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "size": "0x2ec",
+     "uncles": [],
+     "transactions": [
+      "0xf33a8a128ec63b3f9b56b5cf1dd62fec54dfab4135518bb49ed21da804295b08"
+     ],
+     "withdrawals": [],
+     "calls": [
+      {
+       "returnData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+       "logs": [
+        {
+         "address": "0x471ece3750da237f93b8e339c536989b8978a438",
+         "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+          "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3"
+         ],
+         "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+         "blockHash": "0xe3ce7703680ab919e9c34d7ca0dac52991df8255fa1b7385eab239b05cc30e50",
+         "blockNumber": "0x52202ad",
+         "blockTimestamp": "0x6b2b8b0e",
+         "transactionHash": "0xf33a8a128ec63b3f9b56b5cf1dd62fec54dfab4135518bb49ed21da804295b08",
+         "transactionIndex": "0x0",
+         "logIndex": "0x0",
+         "removed": false
+        }
+       ],
+       "gasUsed": "0x99a8",
+       "maxUsedGas": "0x99a8",
+       "status": "0x1"
+      }
+     ]
+    }
+   ],
+   "ms": 18.8
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+     "to": "0x471ece3750da237f93b8e339c536989b8978a438",
+     "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "error": {
+    "code": -32053,
+    "message": "API key is not allowed to access method"
+   },
+   "ms": 728.4
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 168.3
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+         "to": "0x471ece3750da237f93b8e339c536989b8978a438",
+         "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "result": [
+    {
+     "hash": "0xe3ce7703680ab919e9c34d7ca0dac52991df8255fa1b7385eab239b05cc30e50",
+     "parentHash": "0x04cdfebe16a75c4aad897443085a0d583172a946cae7b23484b49ae3700fc007",
+     "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+     "miner": "0x4200000000000000000000000000000000000011",
+     "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "transactionsRoot": "0xb6932f080148b340dba88ddce839f3fdc931aed096df00ebd10c6eb4e99fd186",
+     "receiptsRoot": "0x551cea2a2b1ad47845ce64bd6d7ebaa1e08f9cea7546a3649f9af6ed5670fa75",
+     "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000002000200000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000004000000",
+     "difficulty": "0x0",
+     "number": "0x52202ad",
+     "gasLimit": "0x1c9c380",
+     "gasUsed": "0x99a8",
+     "timestamp": "0x6b2b8b0e",
+     "extraData": "0x0100000190000000050000002e90edd000",
+     "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "nonce": "0x0000000000000000",
+     "baseFeePerGas": "0x0",
+     "withdrawalsRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "blobGasUsed": "0x64",
+     "excessBlobGas": "0x0",
+     "parentBeaconBlockRoot": "0x066a8c1cdd72845267bbf28e33594d8aba917ca1d88f49888f703e7e692ad970",
+     "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "size": "0x2ec",
+     "uncles": [],
+     "transactions": [
+      "0xf33a8a128ec63b3f9b56b5cf1dd62fec54dfab4135518bb49ed21da804295b08"
+     ],
+     "withdrawals": [],
+     "calls": [
+      {
+       "returnData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+       "logs": [
+        {
+         "address": "0x471ece3750da237f93b8e339c536989b8978a438",
+         "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+          "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3"
+         ],
+         "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+         "blockHash": "0xe3ce7703680ab919e9c34d7ca0dac52991df8255fa1b7385eab239b05cc30e50",
+         "blockNumber": "0x52202ad",
+         "blockTimestamp": "0x6b2b8b0e",
+         "transactionHash": "0xf33a8a128ec63b3f9b56b5cf1dd62fec54dfab4135518bb49ed21da804295b08",
+         "transactionIndex": "0x0",
+         "logIndex": "0x0",
+         "removed": false
+        }
+       ],
+       "gasUsed": "0x99a8",
+       "maxUsedGas": "0x99a8",
+       "status": "0x1"
+      }
+     ]
+    }
+   ],
+   "ms": 491.0
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+     "to": "0x471ece3750da237f93b8e339c536989b8978a438",
+     "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "error": {
+    "code": -32053,
+    "message": "API key is not allowed to access method"
+   },
+   "ms": 504.6
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 54.9
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+         "to": "0x471ece3750da237f93b8e339c536989b8978a438",
+         "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ],
+   "result": [
+    {
+     "hash": "0xe3ce7703680ab919e9c34d7ca0dac52991df8255fa1b7385eab239b05cc30e50",
+     "parentHash": "0x04cdfebe16a75c4aad897443085a0d583172a946cae7b23484b49ae3700fc007",
+     "sha3Uncles": "0x1dcc4de8dec75d7aab85b567b6ccd41ad312451b948a7413f0a142fd40d49347",
+     "miner": "0x4200000000000000000000000000000000000011",
+     "stateRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "transactionsRoot": "0xb6932f080148b340dba88ddce839f3fdc931aed096df00ebd10c6eb4e99fd186",
+     "receiptsRoot": "0x551cea2a2b1ad47845ce64bd6d7ebaa1e08f9cea7546a3649f9af6ed5670fa75",
+     "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000002000200000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000004000000",
+     "difficulty": "0x0",
+     "number": "0x52202ad",
+     "gasLimit": "0x1c9c380",
+     "gasUsed": "0x99a8",
+     "timestamp": "0x6b2b8b0e",
+     "extraData": "0x0100000190000000050000002e90edd000",
+     "mixHash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "nonce": "0x0000000000000000",
+     "baseFeePerGas": "0x0",
+     "withdrawalsRoot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+     "blobGasUsed": "0x64",
+     "excessBlobGas": "0x0",
+     "parentBeaconBlockRoot": "0x066a8c1cdd72845267bbf28e33594d8aba917ca1d88f49888f703e7e692ad970",
+     "requestsHash": "0xe3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "size": "0x2ec",
+     "uncles": [],
+     "transactions": [
+      "0xf33a8a128ec63b3f9b56b5cf1dd62fec54dfab4135518bb49ed21da804295b08"
+     ],
+     "withdrawals": [],
+     "calls": [
+      {
+       "returnData": "0x0000000000000000000000000000000000000000000000000000000000000001",
+       "logs": [
+        {
+         "address": "0x471ece3750da237f93b8e339c536989b8978a438",
+         "topics": [
+          "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+          "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+          "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3"
+         ],
+         "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+         "blockHash": "0xe3ce7703680ab919e9c34d7ca0dac52991df8255fa1b7385eab239b05cc30e50",
+         "blockNumber": "0x52202ad",
+         "blockTimestamp": "0x6b2b8b0e",
+         "transactionHash": "0xf33a8a128ec63b3f9b56b5cf1dd62fec54dfab4135518bb49ed21da804295b08",
+         "transactionIndex": "0x0",
+         "logIndex": "0x0",
+         "removed": false
+        }
+       ],
+       "gasUsed": "0x99a8",
+       "maxUsedGas": "0x99a8",
+       "status": "0x1"
+      }
+     ]
+    }
+   ],
+   "ms": 24.1
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+     "to": "0x471ece3750da237f93b8e339c536989b8978a438",
+     "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true
+     }
+    }
+   ],
+   "result": {
+    "from": "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+    "gas": "0x2faf080",
+    "gasUsed": "0x99a8",
+    "to": "0x471ece3750da237f93b8e339c536989b8978a438",
+    "input": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000",
+    "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "calls": [
+     {
+      "from": "0x471ece3750da237f93b8e339c536989b8978a438",
+      "gas": "0x2ee9d55",
+      "gasUsed": "0x3052",
+      "to": "0xfea1b35f1d5f2a58532a70e7a32e6f2d3bc4f7b1",
+      "input": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000",
+      "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "calls": [
+       {
+        "from": "0x471ece3750da237f93b8e339c536989b8978a438",
+        "gas": "0x2e2ddc8",
+        "gasUsed": "0x2328",
+        "to": "0x00000000000000000000000000000000000000fd",
+        "input": "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000",
+        "value": "0x0",
+        "type": "CALL"
+       }
+      ],
+      "logs": [
+       {
+        "address": "0x471ece3750da237f93b8e339c536989b8978a438",
+        "topics": [
+         "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+         "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3",
+         "0x000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d3"
+        ],
+        "data": "0x0000000000000000000000000000000000000000000000000000000000000000",
+        "position": "0x1",
+        "index": "0x0"
+       }
+      ],
+      "value": "0x0",
+      "type": "DELEGATECALL"
+     }
+    ],
+    "value": "0x0",
+    "type": "CALL"
+   },
+   "ms": 1724.9
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ],
+   "result": "0x0",
+   "ms": 468.7
+  }
+ ]
+}

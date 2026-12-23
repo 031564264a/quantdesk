@@ -1,4 +1,4 @@
-# STATUS（12-23 17:49 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 17:52 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,7 +8,7 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：**要対応** liq_flash_l2@polygon seed_stale（試し打ちの見張りの一覧が 84 分更新されていない）
+- 健康診断：**要対応** liq_flash_l2@polygon seed_stale（試し打ちの見張りの一覧が 87 分更新されていない）
 - liq_flash_l2：候補 7449・試算プラス 0・送信 1・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 44502・試算プラス 0・送信 0・着地 0
@@ -42,9 +42,9 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 17:28  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 17:48 openrouter:google no_card 
 - free 12-23 17:49 openrouter:google HTTP 401 
 - free 12-23 17:49 openrouter:google cardfill: HTTP 401 
+- free 12-23 17:50 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P158 調査の依頼（requests/rpc）の待ちが増え続ける：05:43 の 78 件 → 07:40 の 224 件。1 回に答えるのは 1〜（open （12-23 ）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P170 送る直前の「閉じ込め」の確かめ（live/ai_live.py の cash_delta）が、Aave v2 の預かり証の丸めで出る最小単位（open（12-23 1）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 67 / notes の全ページ 11553
+- 渡したページ 67 / notes の全ページ 11554
