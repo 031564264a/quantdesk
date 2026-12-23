@@ -1,0 +1,111 @@
+{
+ "id": "earner-20261223-1922-zksync-check-methods",
+ "by": "earner",
+ "why": "earner.md の「zkSync は送る直前の確認が動かない」（18:30 の測定）と、18:17 の直し（P178）のどちらが今の状態か。送る係が使う 2 つの読み取りを、中継で 3 回ずつ",
+ "chain": "zksync",
+ "txs": [],
+ "calls": [
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true,
+      "onlyTopCall": false
+     }
+    }
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true,
+      "onlyTopCall": false
+     }
+    }
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true,
+      "onlyTopCall": false
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "balance": "0xde0b6b3a7640000"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "balance": "0xde0b6b3a7640000"
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "from": "0x1111111111111111111111111111111111111111",
+     "to": "0x5aea5775959fbc2557cc8789bc1bf90a239d9a91",
+     "data": "0x18160ddd"
+    },
+    "latest",
+    {
+     "0x1111111111111111111111111111111111111111": {
+      "balance": "0xde0b6b3a7640000"
+     }
+    }
+   ]
+  }
+ ]
+}
