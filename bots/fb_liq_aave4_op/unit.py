@@ -1,0 +1,707 @@
+"""fb_liq_aave4_op：Optimism の Aave V4（ether.fi のカードの貸し借り。Spoke 0xdffcc3536d932eb51df51a7f5fa407c4270d5308）の清算を、
+本番で送るのと同じ取引の eth_call で試算する paper の単位。
+
+作り手：builder（Claude Opus 5.6、2026-12-23）。実資金なし・送信なし・鍵なし。
+まねた相手（notes/earners/2026-12-23-optimism-aave-v4-etherfi-liquidation.md）：
+  0x65689d973c483cc37bfefeb5365ce950cd7a1cfc … 証拠の取引 0xba188593495860aa04b3478441311c21ca8b6d9a9df926179e52c4596a8164e0（ブロック 160408540）
+    Morpho Blue のフラッシュローン → Spoke の清算（614.93 USDC を返済）→ liquidETH を Uniswap v4 で WETH → Uniswap v3 で USDC → 返す。+38.701631 USDC。
+  0xa8fcef0f8959befccd10060df57e51fad3fb44cc … 証拠の取引 0x8f492590114496f8d9ce29a57ed5cb9cb26a3df0c0fdd3d90f20087df84ee955（ブロック 160415418）
+    weETH を Uniswap v4 で wstETH → Curve で ETH → USDC ほか。+291.28 USDC。
+確かめたこと（12-23、公開 RPC。過去のブロックの状態での eth_call。ガス代の前）：
+  証拠の取引の 1 つ前のブロックで同じ額（614.934802 USDC）を当てると 38.701631 USDC ＝ 相手の受領書と 1 単位まで同じ。
+  12-05 の清算のうち、この単位が扱う組（返済の大きい 100 件）で 71 件は 1 つ前のブロックの終わりで健全度が 1 を割っていた。
+  そのうち 66 件をこの単位の探し方で 1 つ前のブロックに当てると 52 件で利益が出た（weETH 48 件中 45、WETH 7 件中 5、USDC 2 件中 1、liquidETH 9 件中 1。
+  最大 417.76 ドル、通った道の多くは weETH →（v4）wstETH →（Curve）WETH → USDC）。5 ブロック前にも割れていたものは 21 件・合計 615 ドル。
+  **1 件ずつ別々に当てた額で、同じ借り手（0x34a82ad6…）が 26 件を占める。足し算は取れる額ではない。勝率も入っていない。**
+  借りる額の決め方（残る担保の 1,000 ドルの決まり）はこの再現の後に直した。直した後の形は手元のテストだけで確かめた。
+
+やること（1 回 = 30 秒ごと）：
+  1. 番号 → トークン・桁を Spoke から、値段を Spoke のオラクルから読む。
+  2. Borrow・LiquidationCall のログで借り手を集める（新しい側へ進む＋古い側へさかのぼる）。
+  3. 全員は少しずつ順に、健全度 1.10 未満・借金 50 ドル以上の人は毎回、getUserAccountData で読む。
+  4. 健全度が 1 を割った人は、担保（売り場のあるものだけ）× 借金（USDC・USDT・WETH だけ）の組で、
+     AaveV4Liquidator.liquidate(...) を eth_call で試算する：借りる → 清算 → 売る → 返す。売り場が浅ければ額を下げて探す。
+  5. ガス後プラスなら sim_positive_step（同じ借り手の同じ機会は 1 回だけ。依頼 intents も初めの 1 回だけ）。
+  6. 他人の清算と見比べて won_race / lost_race / unknown を数える。
+売り場の無い担保（liquidUSD・sETHFI・株の預かり証など）は試さない。受け取った担保が 1 つでも売り残れば、契約が全体を取り消す。
+他人の利益は est_net_usd に数えない。割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
+"""
+import json
+import time
+
+import requests
+from Crypto.Hash import keccak
+from eth_abi import decode, encode
+
+INTERVAL_SEC = 30
+ENABLED = True
+NAME = "fb_liq_aave4_op"
+CHAIN = "optimism"
+RELAY = "http://127.0.0.1:8545/paper/" + CHAIN
+SPOKE = "0xdffcc3536d932eb51df51a7f5fa407c4270d5308"
+EARNERS = ("0x65689d973c483cc37bfefeb5365ce950cd7a1cfc", "0xa8fcef0f8959befccd10060df57e51fad3fb44cc")
+EVIDENCE_TX = "0xba188593495860aa04b3478441311c21ca8b6d9a9df926179e52c4596a8164e0"
+MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
+MORPHO = "0xce95AfbB8EA029495c66020883F87aaE8864AF92"      # 証拠の取引の貸し手（手数料なし。12-23 は USDC 18.2 万・WETH 70 が借りられる）
+AAVE = "0x794a61358D6845594F94dc1DB02A252b5b4814aD"        # Aave v3 の Pool（手数料 0.05%。Morpho に足りないときだけ）
+MANAGER = "0x9a13F98Cb987694C9F086b1F5eB990EeA8264Ec3"     # Uniswap v4 の PoolManager（証拠の取引の売り場）
+WETH = "0x4200000000000000000000000000000000000006"
+USDC = "0x0b2c639c533813f4aa9d7837caf62653d097ff85"
+USDT = "0x94b008aa00579c1307b0ef2c499ad98a8ce58e58"
+USDT0 = "0x01bff41798a0bcf287b996046ca68b395dbc1071"
+WSTETH = "0x1f32b1c2345538c0c6f582fcb022739c4a194ebb"
+WEETH = "0x5a7facb970d094b6c7ff1df0ea68d99e6e73cbff"
+LIQUIDETH = "0xf0bb20865277abd641a307ece5ee04e79073416c"
+ZERO = "0x" + "0" * 40
+DEBTS = (USDC, USDT, WETH)       # 利益が残る通貨。換金できるお金だけ（EURC の借金は試さない）
+
+
+def v4(fee, spacing, native=0):
+    """Uniswap v4 の 1 段の x（手数料 << 32 | 刻み << 8 | WETH の側が native なら 1）。hooks の無いプールだけ。"""
+    return fee << 32 | spacing << 8 | native
+
+
+# 売り場（12-23 にプールの token0・token1・手数料と、v4 は PositionManager の poolKeys で確かめた。並びは試す順）
+TO_WETH = {
+    WETH: [[]],
+    WEETH: [[[ZERO, 1, WETH, v4(100, 1)]],                                                            # v4 の weETH/WETH（12-23 はここがいちばん深い）
+            [[ZERO, 1, WSTETH, v4(500, 5)], ["0xb90b9b1f91a01ea22a182cd84c1e22222e39b415", 2, WETH, 1 << 8]],   # 相手の道：v4 で wstETH → Curve で ETH
+            [[ZERO, 1, WSTETH, v4(500, 5)], ["0x04f6c85a1b00f6d9b75f91fd23835974cc07e65c", 0, WETH, 0]],
+            [["0x9fca040a3e506bd02ee1d34c5da4288b5cae25d1", 0, WETH, 0]],
+            [["0xd0f92f5d756bf223574dfa3ef284a35c3c046289", 3, WETH, 0]]],
+    LIQUIDETH: [[[ZERO, 1, WETH, v4(100, 1)]]],                                                       # 相手の道（証拠の取引）
+}
+FROM_WETH = {
+    WETH: [[]],
+    USDC: [[["0xc1738d90e2e26c35784a0d3e3d8a9f795074bca4", 0, USDC, 0]],                              # 相手の道（v3 0.3%。いちばん深い）
+           [["0xca231d91ec00385a54e541f504617d2197f9b7c3", 0, USDC, 0]],
+           [["0x1fb3cf6e48f1e7b10213e7b6d87d4c073c7fdb7b", 0, USDC, 0]]],
+    USDT: [[["0xc858a329bf053be78d6239c4a4343b8fbd21472b", 0, USDT, 0]],
+           [["0xdd0c6bae8ad5998c358b823df15a2a4181da1b80", 0, USDT, 0]]],
+}
+STABLE = {      # ドルの通貨どうし
+    (USDC, USDT): [[["0xba2b011b3de41274946e6ef93337b451fe47d727", 0, USDT, 0]], [["0x84ce89b4f6f67e523a81a82f9f2f14d84b726f6b", 0, USDT, 0]],
+                   [["0xa73c628eaf6e283e26a7b1f8001cf186aa4c0e8e", 0, USDT, 0]]],
+    (USDT, USDC): [[["0xba2b011b3de41274946e6ef93337b451fe47d727", 0, USDC, 0]], [["0x84ce89b4f6f67e523a81a82f9f2f14d84b726f6b", 0, USDC, 0]],
+                   [["0xa73c628eaf6e283e26a7b1f8001cf186aa4c0e8e", 0, USDC, 0]]],
+    (USDT0, USDC): [[["0xf7f575f2c0f6c99fa9efe1bde9e11fa10be4fef9", 0, USDC, 0]],
+                    [["0x8714dfabca929021b215bcff65104d1c5054b6a8", 0, USDT, 0], ["0xba2b011b3de41274946e6ef93337b451fe47d727", 0, USDC, 0]]],
+    (USDT0, USDT): [[["0x8714dfabca929021b215bcff65104d1c5054b6a8", 0, USDT, 0]], [["0x4da46c6afe7322b66efefda1f702605cbe08e0bd", 0, USDT, 0]]],
+}
+STABLE_TO_WETH = {
+    USDC: [[["0xc1738d90e2e26c35784a0d3e3d8a9f795074bca4", 0, WETH, 0]], [["0xca231d91ec00385a54e541f504617d2197f9b7c3", 0, WETH, 0]]],
+    USDT: [[["0xc858a329bf053be78d6239c4a4343b8fbd21472b", 0, WETH, 0]], [["0xdd0c6bae8ad5998c358b823df15a2a4181da1b80", 0, WETH, 0]]],
+}
+SELLABLE = (WETH, USDC, USDT, USDT0, WEETH, LIQUIDETH)
+
+GAS_FALLBACK = 1_900_000     # 見積もれないときのガス（証拠の取引は 1,957,908）
+L1_FEE_USD = 0.002           # Optimism の L1 に載せる分（多めに見る）
+NATIVE_MIN_USD = 50.0
+DRY_ADDR = "0x00000000000000000000000000000000d1a4d1a4"    # 仮の置き場所（契約は未デプロイ）
+DRY_OWNER = "0x00000000000000000000000000000000d1a40001"   # 仮の owner（eth_call の from に使うだけ）
+
+STEP_BUDGET_SEC = 24
+SIM_GAS = 8_000_000          # 試算のガスの上限（無いと中継に断られて revert_no_data に化ける）
+MARKET_TTL = 6 * 3600
+HEAVY_SEC, HEAVY_BUDGET_SEC = 20, 5      # さかのぼりと全員の読み直しは 20 秒に 1 回・5 秒まで
+SCAN_SEC, RACE_SEC = 5, 15
+LOG_CHUNK, MIN_CHUNK, LOG_LAG = 5000, 125, 2
+FWD_CHUNKS, BACK_CHUNKS, FWD_START = 3, 6, 2000
+BACK_MAX = 1_800_000         # さかのぼる上限（2 秒で 1 ブロック ＝ 約 41 日。この Spoke の清算は 11-13 から出ている）
+MAX_BORROWERS = 40_000
+MC_CHUNK, SWEEP_CHUNKS = 60, 10
+HOT_HF, HOT_N, HOT_MIN_USD = 1.10, 300, 50.0
+MIN_DEBT_USD = 20.0          # これ未満の借金は塵として試算しない
+MAX_CANDIDATES, MAX_PAIRS = 5, 3
+SKIP_DUST_SEC, SKIP_FAIL_SEC = 6 * 3600, 120
+DUST_LEFT_USD = 1000.0       # 一部だけ返して残る借金がこれ未満になる額は Spoke が断る（MustNotLeaveDust）
+MAX_BONUS = 1.15             # 使う担保の取り分の上限（liquidETH 1.15、weETH・WETH 1.10、ドルの通貨 1.05）
+PROBE_USD, STEP_UP = 300.0, 3.0      # 道を比べるときの額と、額を上げていく倍率（売り場は浅く、12-05 に通ったのは 3 千〜8 千ドルだった）
+TOP_ROUTES, REFINE = 2, 3    # 額を上げる道の数と、通らなかった額との間を詰める回数
+SESSION = requests.Session()
+
+
+def sel(sig):
+    return keccak.new(digest_bits=256, data=sig.encode()).digest()[:4]
+
+
+def topic(sig):
+    return "0x" + keccak.new(digest_bits=256, data=sig.encode()).hexdigest()
+
+
+# 12-23 に eth_getLogs で実際のログが返ることを確かめた（引数の数・indexed とも）
+T_BORROW = topic("Borrow(uint256,address,address,uint256,uint256)")
+T_LIQ = topic("LiquidationCall(uint256,uint256,address,address,bool,uint256,uint256,(int256,int256,uint256),uint256,uint256,uint256)")
+LOG_TOPICS = [T_BORROW, T_LIQ]
+HOP = "(address,uint8,address,uint256)[]"
+S_LIQUIDATE = sel("liquidate(uint8,uint256,uint256,address,uint256," + HOP + ",uint256)")
+S_TRY = sel("tryAggregate(bool,(address,bytes)[])")
+S_COUNT = sel("getReserveCount()")
+S_RESERVE = sel("getReserve(uint256)")
+S_ORACLE = sel("ORACLE()")
+S_PRICE = sel("getReservePrice(uint256)")
+S_ACCOUNT = sel("getUserAccountData(address)")
+S_DEBT = sel("getUserTotalDebt(uint256,address)")
+S_SUPPLY = sel("getUserSuppliedAssets(uint256,address)")
+S_STATUS = sel("getUserReserveStatus(uint256,address)")
+S_BALANCE = sel("balanceOf(address)")
+# 契約のエラー → 理由コード（agents/failure_codes.md）
+REVERT_KIND = {
+    "0x" + sel("SwapShort(uint256,uint256)").hex(): ("sim_revert_swap", "SwapShort"),
+    "0x" + sel("Unsold(address,uint256)").hex(): ("sim_revert_swap", "Unsold"),
+    "0x" + sel("BadRoute()").hex(): ("sim_revert_route", "BadRoute"),
+    "0x" + sel("BadSource()").hex(): ("sim_revert_protocol", "BadSource"),
+    "0x" + sel("NotEnoughProfit(uint256,uint256)").hex(): ("sim_negative", "NotEnoughProfit"),
+    "0x" + sel("TokenCallFailed()").hex(): ("sim_revert_protocol", "TokenCallFailed"),
+    "0x" + sel("HealthFactorNotBelowThreshold()").hex(): ("sim_revert_protocol", "HealthFactorNotBelowThreshold"),
+    "0x" + sel("MustNotLeaveDust()").hex(): ("sim_revert_protocol", "MustNotLeaveDust"),
+}
+
+
+class RpcError(RuntimeError):
+    def __init__(self, err):
+        self.err = err if isinstance(err, dict) else {"message": str(err)}
+        super().__init__(json.dumps(self.err)[:300])
+
+    @property
+    def data(self):
+        d = self.err.get("data")
+        if isinstance(d, dict):
+            d = d.get("data")
+        return d if isinstance(d, str) and d.startswith("0x") else ""
+
+
+def rpc(method, params, timeout=20):
+    body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
+    try:
+        r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+    except requests.exceptions.ConnectionError:
+        time.sleep(0.2)          # 中継の接続切れは 1 回だけ新しい接続でやり直す
+        r = requests.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
+    j = r.json()
+    if "error" in j:
+        raise RpcError(j["error"])
+    return j["result"]
+
+
+def call(to, data, frm=None, override=None, block="latest", gas=None):
+    tx = {"to": to, "data": "0x" + data.hex()}
+    if frm:
+        tx["from"] = frm
+    if gas:
+        tx["gas"] = hex(gas)
+    return bytes.fromhex(rpc("eth_call", [tx, block] + ([override] if override else []))[2:])
+
+
+def _mc_part(part, block):
+    try:
+        return list(decode(["(bool,bytes)[]"], call(MULTICALL3, S_TRY + encode(["bool", "(address,bytes)[]"], [False, part]), block=block))[0])
+    except RpcError as e:
+        m = str(e).lower()
+        if len(part) > 1 and ("out of gas" in m or "gas required exceeds" in m):      # 重すぎたら半分に割る
+            h = len(part) // 2
+            return _mc_part(part[:h], block) + _mc_part(part[h:], block)
+        raise
+
+
+def multicall(calls, block="latest"):
+    out = []
+    for i in range(0, len(calls), MC_CHUNK):
+        out += _mc_part([(c[0], bytes(c[1])) for c in calls[i:i + MC_CHUNK]], block)
+    return out
+
+
+def word_addr(b):
+    return "0x" + bytes(b)[12:32].hex()
+
+
+def word_int(b, i=0):
+    return int.from_bytes(bytes(b)[32 * i:32 * i + 32], "big")
+
+
+def uid(i, user):
+    return encode(["uint256", "address"], [i, user])
+
+
+def rpc_kind(e):
+    """RPC の失敗 → 理由コード。"""
+    m = str(e).lower()
+    if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
+        return "rpc_denied"
+    if "range" in m or "too many results" in m or "response size" in m or ("exceed" in m and "log" in m) or "limit" in m:
+        return "rpc_range"
+    if "beyond" in m or "above the latest" in m or "not found" in m or "lag" in m:
+        return "rpc_lag"
+    return "rpc_denied"
+
+
+def classify_revert(e):
+    """試算のリバート → (理由コード, 細かい名前)。"""
+    d = e.data if isinstance(e, RpcError) else ""
+    if d[:10] in REVERT_KIND:
+        return REVERT_KIND[d[:10]]
+    m = str(e).lower()
+    if "revert" in m or d:
+        return "sim_revert_protocol", (d[:10] or "revert_no_data")
+    return rpc_kind(e), "rpc"
+
+
+# ---------- 試算する取引 ----------
+
+def dry_override():
+    """未デプロイの契約を仮のアドレスに置く state override（owner・spoke・morpho・aave・manager・weth は slot 0〜5）。"""
+    return {DRY_ADDR: {"code": RUNTIME, "stateDiff": {"0x" + i.to_bytes(32, "big").hex(): "0x" + a[2:].lower().rjust(64, "0")
+                                                      for i, a in enumerate((DRY_OWNER, SPOKE, MORPHO, AAVE, MANAGER, WETH))}}}
+
+
+def liq_data(src, coll_id, debt_id, user, amount, route, min_profit=0):
+    """本番で送るのと同じ calldata。route は [(pool, kind, tokenOut, x), ...]（担保の資産 → 借入の資産）。"""
+    return S_LIQUIDATE + encode(["uint8", "uint256", "uint256", "address", "uint256", HOP, "uint256"],
+                                [src, coll_id, debt_id, user, amount, [tuple(h) for h in route], min_profit])
+
+
+def min_profit_floor(profit, p_usd, cost_usd):
+    """本番の minProfit（借りた通貨の量）：試算の利益の半分と、ガス代の 1.5 倍の大きい方。試算の利益は超えない。"""
+    if p_usd <= 0:
+        return max(1, profit)
+    floor = int(profit * min(1.0, 1.5 * cost_usd / p_usd)) + 1
+    return max(1, min(profit, max(profit // 2, floor)))
+
+
+def net_usd(profit_usd, gas, gas_price_wei, native_usd):
+    """(ガス代のドル, 純益)。"""
+    cost = gas * gas_price_wei / 1e18 * native_usd + L1_FEE_USD
+    return cost, profit_usd - cost
+
+
+def routes_for(coll, debt):
+    """担保 → 借入のルート候補（ここに書いた売り場だけ）。WETH までの道 × いちばん深い売り場と、いちばん良い道 × 別の売り場。"""
+    if coll == debt:
+        return [[]]
+    if (coll, debt) in STABLE:
+        return STABLE[(coll, debt)]
+    if coll in STABLE_TO_WETH and debt == WETH:
+        return STABLE_TO_WETH[coll]
+    if coll in TO_WETH and debt in FROM_WETH:
+        return [a + b for a in TO_WETH[coll] for b in FROM_WETH[debt][:1]] + [TO_WETH[coll][0] + b for b in FROM_WETH[debt][1:]]
+    return []
+
+
+# ---------- 市場・借り手 ----------
+
+def load_market(state, now):
+    """番号 → トークン・桁。読めなければ ValueError("market_config_bad")。"""
+    if state.get("reserves") and now - state.get("market_t", 0) < MARKET_TTL:
+        return
+    try:
+        n = word_int(call(SPOKE, S_COUNT))
+        oracle = word_addr(call(SPOKE, S_ORACLE)[:32])
+        rows = multicall([(SPOKE, S_RESERVE + encode(["uint256"], [i])) for i in range(min(n, 200))])
+    except Exception:  # noqa: BLE001
+        raise ValueError("market_config_bad") from None
+    rs = {}
+    for i, (ok, r) in enumerate(rows):
+        if ok and len(r) >= 224 and 0 < word_int(r, 3) <= 18:      # 7 語（トークン・Hub・番号・桁・…）
+            rs[str(i)] = {"t": word_addr(r[:32]), "dec": word_int(r, 3)}
+    if not rs or oracle == ZERO or not any(r["t"] in DEBTS for r in rs.values()):
+        raise ValueError("market_config_bad")
+    state.update({"reserves": rs, "oracle": oracle, "market_t": now})
+
+
+def read_prices(state, block="latest"):
+    """{番号: 1 個のドル}（オラクルは 8 桁）。使う番号だけ。"""
+    ids = [i for i, r in state["reserves"].items() if r["t"] in SELLABLE]
+    res = multicall([(state["oracle"], S_PRICE + encode(["uint256"], [int(i)])) for i in ids], block)
+    return {i: (word_int(r) / 1e8 if ok and len(r) >= 32 else 0.0) for i, (ok, r) in zip(ids, res)}
+
+
+def lender_cash(block="latest"):
+    """Morpho Blue が貸せる量 {通貨: 量}。"""
+    res = multicall([(t, S_BALANCE + encode(["address"], [MORPHO])) for t in DEBTS], block)
+    return {t: (word_int(r) if ok and len(r) >= 32 else 0) for t, (ok, r) in zip(DEBTS, res)}
+
+
+def get_logs(frm, to):
+    return rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": SPOKE, "topics": [LOG_TOPICS]}], 30) or []
+
+
+def parse_logs(logs):
+    """→ (借り手 {addr: block}, 清算 [{block, tx, liquidator, user, coll, debt, amount}])。借り手はどちらも topic の 3 番目。"""
+    borrowers, liqs = {}, []
+    for lg in logs:
+        t = lg.get("topics") or [""]
+        if t[0] not in LOG_TOPICS or len(t) < 4:
+            continue
+        blk, b = int(lg["blockNumber"], 16), "0x" + t[3][-40:].lower()
+        borrowers[b] = max(borrowers.get(b, 0), blk)
+        d = bytes.fromhex((lg.get("data") or "0x")[2:])
+        if t[0] == T_LIQ and len(d) >= 96:
+            liqs.append({"block": blk, "tx": lg.get("transactionHash"), "liquidator": word_addr(d[:32]), "user": b,
+                         "coll": int(t[1], 16), "debt": int(t[2], 16), "amount": word_int(d, 2)})
+    return borrowers, liqs
+
+
+def heavy_due(state):
+    """重い読み取り（さかのぼり・全員の読み直し）をしてよい回か。1 回の step に 1 度だけ呼ぶ。"""
+    now = time.time()
+    state["heavy"] = now - state.get("heavy_t", 0) >= HEAVY_SEC
+    if state["heavy"]:
+        state["heavy_t"] = now
+    return state["heavy"]
+
+
+def scan(state, head, res):
+    """ログを読む：新しい側（清算の見比べに使う）と、古い側（借り手を増やす）。→ 新しい側の清算の一覧"""
+    known = state.setdefault("borrowers", {})
+    tip = max(0, head - LOG_LAG)
+    if "fwd" not in state:
+        state["fwd"] = max(0, tip - FWD_START)
+        state["back"] = state["fwd"]
+        state["back_floor"] = max(0, tip - BACK_MAX)
+    chunk = max(MIN_CHUNK, min(LOG_CHUNK, state.get("chunk", LOG_CHUNK)))
+    fresh = []
+
+    def shrink(e, where):
+        k = rpc_kind(e)
+        fail(res, k, where + ":" + str(e)[:120])
+        if k == "rpc_range":
+            state["chunk"] = max(MIN_CHUNK, chunk // 2)
+
+    for _ in range(FWD_CHUNKS):
+        frm = state["fwd"]
+        to = min(frm + chunk - 1, tip)
+        if frm > to:
+            break
+        try:
+            b, liqs = parse_logs(get_logs(frm, to))
+        except Exception as e:  # noqa: BLE001
+            shrink(e, "logs_fwd")
+            break
+        known.update({k: max(v, known.get(k, 0)) for k, v in b.items()})
+        fresh += liqs
+        state["fwd"] = to + 1
+    back_t = time.time()
+    for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
+        if time.time() - back_t > HEAVY_BUDGET_SEC:
+            break
+        to = state["back"] - 1
+        frm = max(state["back_floor"], to - chunk + 1)
+        if to < frm:
+            break
+        try:
+            b, _liqs = parse_logs(get_logs(frm, to))
+        except Exception as e:  # noqa: BLE001
+            shrink(e, "logs_back")
+            break
+        for k, v in b.items():
+            known.setdefault(k, v)
+        state["back"] = frm
+    if len(known) > MAX_BORROWERS:
+        state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
+    return fresh
+
+
+def read_accounts(bs, block="latest"):
+    """getUserAccountData → {addr: (借金のドル, 健全度)}。借金が無い人は None。
+    戻り値は 7 語：(危険度, 担保の率の平均, 健全度 1e18, 担保のドル 1e26, 借金のドル 1e53, 担保の数, 借金の数)。12-23 に証拠の借り手で確かめた。"""
+    out = {}
+    for b, (ok, ret) in zip(bs, multicall([(SPOKE, S_ACCOUNT + encode(["address"], [b])) for b in bs], block)):
+        if ok and len(ret) >= 224:
+            debt = word_int(ret, 4)
+            out[b] = (debt / 1e53, word_int(ret, 2) / 1e18) if debt > 0 else None
+    return out
+
+
+def unhealthy(state, res):
+    """健全度 < 1 の借り手 [(addr, 借金のドル, 健全度)]（借金が大きい順）。全員は順に少しずつ、割れそうな人（hot）だけを毎回読む。"""
+    known, seen = state.setdefault("borrowers", {}), state.setdefault("acct", {})
+    for b in [b for b in seen if b not in known]:
+        seen.pop(b)
+    n = SWEEP_CHUNKS * MC_CHUNK if state.get("heavy", True) else 0
+    todo = [b for b in known if b not in seen][:n]              # まだ読んでいない人が先
+    if len(todo) < n and seen:
+        ks, at = list(seen), state.get("sweep_at", 0) % len(seen)
+        more = ks[at:at + n - len(todo)]
+        state["sweep_at"] = at + len(more)
+        todo += more
+    hot = sorted((b for b, v in seen.items() if v and v[0] >= HOT_MIN_USD and v[1] < HOT_HF), key=lambda b: seen[b][1])[:HOT_N]
+    fresh, t = set(), time.time()
+    order = list(dict.fromkeys(hot + todo))
+    for i in range(0, len(order), MC_CHUNK):
+        if i >= len(hot) and time.time() - t > HEAVY_BUDGET_SEC:      # 割れそうな人は必ず、残りは時間のある分だけ
+            break
+        try:
+            seen.update(read_accounts(order[i:i + MC_CHUNK]))
+            fresh |= set(order[i:i + MC_CHUNK])
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "accounts:" + str(e)[:120])
+            break
+    live = {b: v for b, v in seen.items() if v}
+    near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
+    res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
+                "heavy": state.get("heavy", True), "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
+    return sorted(((b, v[0], v[1]) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
+
+
+def positions_of(state, user, block="latest"):
+    """売れる担保と、返せる借金だけ → {"colls": [(番号, ドル)], "debts": [(番号, 量, ドル)]}（どちらもドルの大きい順）"""
+    prices = state["prices"]
+    ids = [i for i in prices if prices[i] > 0]
+    calls = []
+    for i in ids:
+        calls += [(SPOKE, S_STATUS + uid(int(i), user)), (SPOKE, S_SUPPLY + uid(int(i), user)), (SPOKE, S_DEBT + uid(int(i), user))]
+    res = multicall(calls, block)
+    colls, debts = [], []
+    for k, i in enumerate(ids):
+        (oks, st), (okc, c), (okd, d) = res[3 * k:3 * k + 3]
+        r = state["reserves"][i]
+        usd = prices[i] / 10 ** r["dec"]
+        if oks and len(st) >= 64 and okc and word_int(st, 0) and word_int(c):      # 担保として使っている分だけ
+            colls.append((int(i), word_int(c) * usd))
+        if okd and len(d) >= 32 and word_int(d) and r["t"] in DEBTS:
+            debts.append((int(i), word_int(d), word_int(d) * usd))
+    return {"colls": sorted(colls, key=lambda x: -x[1]), "debts": sorted(debts, key=lambda x: -x[2])}
+
+
+def pairs_of(pos):
+    """試す（担保, 借金）の組。清算できる大きさ（小さい方のドル）の大きい順。"""
+    out = [(c, d, dq, cu, du) for c, cu in pos["colls"] for d, dq, du in pos["debts"]]      # 担保と借金が同じ通貨のこともある（売らずに返せる）
+    return sorted((p for p in out if min(p[3], p[4]) >= MIN_DEBT_USD), key=lambda p: -min(p[3], p[4]))[:MAX_PAIRS]
+
+
+def amounts_for(debt_amt, debt_usd, coll_usd):
+    """試す返済額（小さい順）。一部だけ返して、残る借金か残る担保が DUST_LEFT_USD 未満になる額は Spoke が断るので外す
+    （担保の側も同じ：12-05 のブロック 160413501、担保 1,920.63 ドルで 901〜1,762 USDC は MustNotLeaveDust、1,800 以上は通った）。
+    最後は全部か、担保を取り切る額。多すぎる分は Spoke が引き取らない（1,800 と 3,000 で利益が同じだった）。"""
+    top = int(debt_amt * min(1.001, 1.02 * coll_usd / debt_usd)) + 1
+    hi = min(debt_usd - DUST_LEFT_USD * 1.02, (coll_usd - DUST_LEFT_USD * 1.02) / MAX_BONUS)
+    xs, x = [], PROBE_USD
+    while x < hi:
+        xs.append(int(debt_amt / debt_usd * x))
+        x *= STEP_UP
+    if hi > PROBE_USD:
+        xs.append(int(debt_amt / debt_usd * hi))
+    return [v for v in xs if v < top] + [top]
+
+
+def simulate(state, user, pair, deadline, reverts, block="latest"):
+    """本番と同じ取引を eth_call。→ いちばん利益の出た {src, route, amount, profit, data}（全部取り消しなら None）"""
+    c, d, debt_amt, coll_usd, debt_usd = pair
+    rs = state["reserves"]
+    routes = routes_for(rs[str(c)]["t"], rs[str(d)]["t"])
+    if not routes:
+        reverts.append(("sim_revert_route", "no_pool"))
+        return None
+    override, cash = dry_override(), state["cash"].get(rs[str(d)]["t"], 0)
+
+    def attempt(route, amount):
+        if amount <= 0 or time.time() > deadline:
+            return None
+        src = 0 if amount <= cash else 3
+        data = liq_data(src, c, d, user, amount, route)
+        try:
+            profit = decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override, block=block, gas=SIM_GAS))[0]
+        except Exception as e:  # noqa: BLE001
+            reverts.append(classify_revert(e))
+            return None
+        return {"src": src, "route": route, "amount": amount, "profit": profit, "data": data}
+
+    sizes = amounts_for(debt_amt, debt_usd, coll_usd)
+    got = [g for g in (attempt(rt, sizes[0]) for rt in routes) if g]      # いちばん小さい額で道を比べて、良い 2 本だけ額を上げる
+    if not got and len(sizes) > 1:
+        got = [g for g in (attempt(rt, sizes[0] // 6) for rt in routes) if g]
+        sizes = [sizes[0] // 6] + sizes
+    for best in sorted(got, key=lambda g: -g["profit"])[:TOP_ROUTES]:
+        rt, above = best["route"], None
+        for a in sizes[1:]:                   # 小さい額から。通らないか利益が減ったら、良かった額との間を詰める
+            g = attempt(rt, a)
+            if not g or g["profit"] <= best["profit"]:
+                above = a
+                break
+            best = g
+        for _ in range(REFINE if above else 0):
+            mid = (best["amount"] + above) // 2
+            g = attempt(rt, mid)
+            if g and g["profit"] > best["profit"]:
+                best = g
+            else:
+                above = mid
+        got.append(best)
+    return max(got, key=lambda g: g["profit"]) if got else None
+
+
+def best_of(state, user, block, deadline, reverts):
+    """組ごとに試して、いちばんドルの多いもの。→ (組, 試算) か (組, None)"""
+    pairs = pairs_of(positions_of(state, user, block))
+    out = (pairs[0] if pairs else None, None, 0.0)
+    for p in pairs:
+        g = simulate(state, user, p, deadline, reverts, block)
+        if g:
+            r = state["reserves"][str(p[1])]
+            v = g["profit"] / 10 ** r["dec"] * state["prices"][str(p[1])]
+            if out[1] is None or v > out[2]:
+                out = (p, g, v)
+    return out
+
+
+def gas_of(data):
+    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + data.hex()}
+    try:
+        return int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16), "estimate"
+    except Exception:  # noqa: BLE001
+        return GAS_FALLBACK, "fallback"
+
+
+def fail(res, kind, detail=None):
+    fk = res["fail_kind"]
+    fk[kind] = fk.get(kind, 0) + 1
+    if kind.startswith("rpc_"):
+        res["errors"] += 1
+    if detail:
+        res.setdefault("error_detail", []).append(detail[:160])
+        res["error_detail"] = res["error_detail"][-6:]
+
+
+def judge_races(state, fresh, known_before, res):
+    """他人の清算と見比べる：先にガス後プラスの試算ができていた → won_race、借り手は知っていたが試算できていなかった → lost_race。"""
+    race = {"won_race": 0, "lost_race": 0, "unknown": 0}
+    eps = state.setdefault("episodes", {})
+    by = state.setdefault("liquidators", {})
+    for lq in fresh:
+        by[lq["liquidator"]] = by.get(lq["liquidator"], 0) + 1
+        ep = eps.get(lq["user"])
+        if ep and lq["block"] > ep["block"]:
+            race["won_race"] += 1
+            state.setdefault("won", []).append({"user": lq["user"], "our_block": ep["block"], "their_block": lq["block"],
+                                               "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]})
+            state["won"] = state["won"][-10:]
+            eps.pop(lq["user"], None)
+        elif lq["user"] in known_before:
+            race["lost_race"] += 1
+            fail(res, "race_lost")
+        else:
+            race["unknown"] += 1
+    if len(by) > 200:
+        state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
+    cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
+    for k, v in race.items():
+        cum[k] = cum.get(k, 0) + v
+    return race
+
+
+def _step(state, res):
+    t0 = time.time()
+    head = int(rpc("eth_blockNumber", []), 16)
+    try:
+        load_market(state, t0)
+    except ValueError:
+        fail(res, "market_config_bad", "Spoke の番号・オラクルが読めない")
+        res["errors"] += 1
+        return
+    first, known_before = "fwd" not in state, set(state.get("borrowers", {}))
+    fresh = scan(state, head, res) if first else []
+    race = judge_races(state, fresh, known_before, res)
+    if not first:
+        state["heavy"] = False          # 全員の読み直しは、下のログ読みの後だけ（割れた人の試算を先に）
+    bad = unhealthy(state, res)
+    eps = state.setdefault("episodes", {})
+    bad_set = {b for b, _, _ in bad}
+    native_usd, gas_price = 0.0, 0
+    if bad:
+        state["prices"], state["cash"] = read_prices(state), lender_cash()
+        native_usd = next((p for i, p in state["prices"].items() if state["reserves"][i]["t"] == WETH), 0.0)
+        gas_price = int(rpc("eth_gasPrice", []), 16)
+    cands, revert_detail, positive_now = [], {}, 0
+    skip = {b: x for b, x in state.get("skip", {}).items() if x > t0 and b in bad_set}
+    state["skip"] = skip
+    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
+    deadline = max(t0 + STEP_BUDGET_SEC, time.time() + 14)      # 試算の持ち時間は、読み終わってから 14 秒は取る
+    for user, debt_usd, hf in todo:
+        if time.time() > deadline:
+            res["budget_cut"] = 1
+            break
+        if debt_usd < MIN_DEBT_USD:
+            fail(res, "dust_skipped")
+            skip[user] = t0 + SKIP_DUST_SEC
+            continue
+        if native_usd < NATIVE_MIN_USD:
+            fail(res, "price_unreliable", "WETH の値段が取れない")
+            continue
+        reverts = []
+        try:
+            pair, best, p_usd = best_of(state, user, "latest", deadline, reverts)
+        except Exception as e:  # noqa: BLE001
+            fail(res, rpc_kind(e), "simulate:" + str(e)[:120])
+            continue
+        if pair is None:                # 売れる担保か、返せる借金が無い
+            fail(res, "not_sellable")
+            skip[user] = t0 + SKIP_FAIL_SEC
+            continue
+        res["opportunities"] += 1
+        for _k, name in reverts:
+            revert_detail[name] = revert_detail.get(name, 0) + 1
+        c = {"user": user, "hf": round(hf, 5), "coll_id": pair[0], "debt_id": pair[1], "debt_usd": round(pair[4], 2), "coll_usd": round(pair[3], 2), "block": head}
+        cands.append(c)
+        if best is None:
+            kinds = [k for k, _ in reverts] or ["sim_revert_protocol"]
+            c["result"] = max(set(kinds), key=kinds.count)
+            fail(res, c["result"])
+            skip[user] = t0 + SKIP_FAIL_SEC
+            continue
+        gas, gas_src = gas_of(best["data"])
+        cost, net = net_usd(p_usd, gas, gas_price, native_usd)
+        c.update({"result": "sim_ok", "src": best["src"], "hops": len(best["route"]), "amount": str(best["amount"]), "profit_usd": round(p_usd, 6),
+                  "gas": gas, "gas_src": gas_src, "gas_usd": round(cost, 6), "net_usd": round(net, 6)})
+        if net <= 0:
+            fail(res, "sim_negative")
+            skip[user] = t0 + SKIP_FAIL_SEC
+            continue
+        positive_now += 1
+        if user in eps:                 # 同じ借り手の同じ機会は 1 回だけ数え、依頼も 1 回だけ出す
+            continue
+        # 本番の依頼。送り先は送る係（live の固定のプログラム）がデプロイした契約に決まる
+        res.setdefault("intents", []).append({
+            "chain": CHAIN, "why": f"{user[:10]} 純益 {net:.4f} ドル",
+            "data": "0x" + liq_data(best["src"], pair[0], pair[1], user, best["amount"], best["route"],
+                                    min_profit_floor(best["profit"], p_usd, cost)).hex()})
+        eps[user] = {"block": head, "t": int(t0), "net_usd": round(net, 6)}
+        res["sim_positive_step"] += 1
+        res["positive"] += 1
+        res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
+    if not todo:
+        fail(res, "no_opportunity")
+    if not first and t0 - state.get("scan_t", 0) >= (RACE_SEC if todo else SCAN_SEC):
+        state["scan_t"], known_before = t0, set(state.get("borrowers", {}))
+        fresh = scan(state, head, res)
+        race = judge_races(state, fresh, known_before, res)
+        if state.get("heavy"):
+            unhealthy(state, res)          # 順ぐりの読み直し。ここで割れていた人は、次の回に試す
+    for b in [b for b in eps if b not in bad_set]:
+        eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える（見比べの後で消す）
+    by = state.get("liquidators", {})
+    res.update({
+        "head": head, "reserves": len(state["reserves"]), "borrowers": len(state.get("borrowers", {})),
+        "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
+        "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"), "chunk": state.get("chunk", LOG_CHUNK)},
+        "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"), "won_examples": state.get("won", [])[-3:],
+        "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5], "earner_seen": sum(by.get(e, 0) for e in EARNERS),
+        "sim_positive_now": positive_now, "open_episodes": len(eps), "candidates": cands[:5], "revert_detail": revert_detail,
+        "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
+    })
+
+
+def step(state: dict) -> dict:
+    res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
+    try:
+        _step(state, res)
+    except Exception as e:  # noqa: BLE001
+        res["errors"] += 1
+        k = rpc_kind(e)
+        res["fail_kind"][k] = res["fail_kind"].get(k, 0) + 1
+        res["last_error"] = (type(e).__name__ + ": " + str(e))[:200]
+    return res
+
+
+# AaveV4Liquidator の実行後バイトコード（live/Contract.sol を solc 0.8.24・optimizer 200 で作ったもの。
+# tests/ のテストが、ソースをコンパイルし直した結果と一致することを確かめる）。
+RUNTIME = "0x6080604052600436106100a8575f3560e01c80637a4e4ecf116100625780637a4e4ecf146101aa578063819faf7b146101c95780638da5cb5b146101e857806391dd734614610206578063d8fbc83314610232578063fa461e3314610251575f80fd5b80631b11d0ff146100b35780632996af88146100e757806331f57072146101145780633fc8cef31461013557806347bfbcc61461016c578063481c6a751461018b575f80fd5b366100af57005b5f80fd5b3480156100be575f80fd5b506100d26100cd366004611bb8565b610270565b60405190151581526020015b60405180910390f35b3480156100f2575f80fd5b50610106610101366004611c3d565b61036e565b6040519081526020016100de565b34801561011f575f80fd5b5061013361012e366004611cf5565b610653565b005b348015610140575f80fd5b50600554610154906001600160a01b031681565b6040516001600160a01b0390911681526020016100de565b348015610177575f80fd5b50600154610154906001600160a01b031681565b348015610196575f80fd5b50600454610154906001600160a01b031681565b3480156101b5575f80fd5b506101336101c4366004611d3d565b6106f0565b3480156101d4575f80fd5b50600354610154906001600160a01b031681565b3480156101f3575f80fd5b505f54610154906001600160a01b031681565b348015610211575f80fd5b50610225610220366004611d67565b6107b6565b6040516100de9190611df3565b34801561023d575f80fd5b50600254610154906001600160a01b031681565b34801561025c575f80fd5b5061013361026b366004611e0c565b610cd6565b6003545f906001600160a01b03163314158061029557506001600160a01b0384163014155b806102a35750600654600114155b156102c157604051630d84beff60e31b815260040160405180910390fd5b5f61030b876102d08882611e6f565b86868080601f0160208091040260200160405190810160405280939291908181526020018383808284375f92019190915250610d5692505050565b9050876001600160a01b0316816001600160a01b03161461033f57604051630d84beff60e31b815260040160405180910390fd5b6003546103609089906001600160a01b031661035b898b611e6f565b61101e565b506001979650505050505050565b5f80546001600160a01b03163314610399576040516330cd747160e01b815260040160405180910390fd5b600654156103ba57604051633ef3337560e01b815260040160405180910390fd5b60048311156103dc5760405163c4c321d160e01b815260040160405180910390fd5b5f6103e6896111f1565b90505f6103f2896111f1565b90508415610448576001600160a01b0381168686610411600182611e82565b81811061042057610420611e95565b90506080020160400160208101906104389190611ea9565b6001600160a01b0316141561045f565b806001600160a01b0316826001600160a01b031614155b1561047d5760405163c4c321d160e01b815260040160405180910390fd5b60016006556040516370a0823160e01b81523060048201525f906001600160a01b038316906370a0823190602401602060405180830381865afa1580156104c6573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906104ea9190611ec4565b905061051f8c838a8e8e8e8d8d60405160200161050b959493929190611edb565b604051602081830303815290604052611263565b6040516370a0823160e01b81523060048201525f906001600160a01b038416906370a0823190602401602060405180830381865afa158015610563573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906105879190611ec4565b9050818111610596575f6105a0565b6105a08282611e82565b9450858510156105d25760405163c7cdcdad60e01b815260048101869052602481018790526044015b60405180910390fd5b5f60065580156105f3575f546105f39084906001600160a01b031683611381565b604080516001600160a01b0386811682528581166020830152918101879052908b16907fa98cdf85495941fc3fee7f350b000897f77368ee1a39e7ab44323e1ceb4fd2b39060600160405180910390a25050505098975050505050505050565b6002546001600160a01b0316331415806106705750600654600114155b1561068e57604051630d84beff60e31b815260040160405180910390fd5b5f6106cf848585858080601f0160208091040260200160405190810160405280939291908181526020018383808284375f92019190915250610d5692505050565b6002549091506106ea9082906001600160a01b03168661101e565b50505050565b5f546001600160a01b0316331461071a576040516330cd747160e01b815260040160405180910390fd5b6001600160a01b03821661079b5760055f9054906101000a90046001600160a01b03166001600160a01b031663d0e30db0826040518263ffffffff1660e01b81526004015f604051808303818588803b158015610775575f80fd5b505af1158015610787573d5f803e3d5ffd5b50506005546001600160a01b031694505050505b5f546107b29083906001600160a01b031683611381565b5050565b6004546060906001600160a01b0316331415806107e457506004546007546001600160a01b03908116911614155b806107f25750600654600114155b1561081057604051630d84beff60e31b815260040160405180910390fd5b5f808061081f85870187611feb565b9250925092505f836060015160011660011490505f81801561084e57506005546001600160a01b038581169116145b610858578361085a565b5f5b90505f82801561087c575060055460408701516001600160a01b039081169116145b61088a57856040015161088c565b5f5b90505f816001600160a01b0316836001600160a01b03161090505f336001600160a01b031663f3cd914c6040518060a00160405280856108cc57866108ce565b875b6001600160a01b03168152602001856108e757876108e9565b865b6001600160a01b0316815260200160208c60600151901c62ffffff16815260200160088c60600151901c60020b81526020015f6001600160a01b0316815250604051806060016040528086151581526020018a61094590612072565b8152602001866109695773fffd8963efd1fc6a506488495d951d5263988d25610970565b6401000276a45b6001600160a01b03168152506040518363ffffffff1660e01b815260040161099992919061208c565b6020604051808303815f875af11580156109b5573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906109d99190611ec4565b90505f80836109ed5782608084901d6109f4565b608083901d835b915091505f82600f0b121580610a0d57505f81600f0b13155b15610a2b5760405163c4c321d160e01b815260040160405180910390fd5b5f610a3583612110565b6001600160801b031690506001600160a01b038716610b1057600554604051632e1a7d4d60e01b8152600481018390526001600160a01b0390911690632e1a7d4d906024015f604051808303815f87803b158015610a91575f80fd5b505af1158015610aa3573d5f803e3d5ffd5b50505050336001600160a01b03166311da60b4826040518263ffffffff1660e01b815260040160206040518083038185885af1158015610ae5573d5f803e3d5ffd5b50505050506040513d601f19601f82011682018060405250810190610b0a9190611ec4565b50610bd2565b604051632961046560e21b81526001600160a01b0388166004820152339063a5841194906024015f604051808303815f87803b158015610b4e575f80fd5b505af1158015610b60573d5f803e3d5ffd5b50505050610b6f873383611381565b336001600160a01b03166311da60b46040518163ffffffff1660e01b81526004016020604051808303815f875af1158015610bac573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610bd09190611ec4565b505b604051630b0d9c0960e01b81526001600160a01b03871660048201523060248201526001600160801b03831660448201819052903390630b0d9c09906064015f604051808303815f87803b158015610c28575f80fd5b505af1158015610c3a573d5f803e3d5ffd5b5050506001600160a01b0388169050610cb25760055f9054906101000a90046001600160a01b03166001600160a01b031663d0e30db0826040518263ffffffff1660e01b81526004015f604051808303818588803b158015610c9a575f80fd5b505af1158015610cac573d5f803e3d5ffd5b50505050505b60405180602001604052805f8152509c505050505050505050505050505b92915050565b6007546001600160a01b031633141580610cf957506008546001600160a01b0316155b80610d075750600654600114155b15610d2557604051630d84beff60e31b815260040160405180910390fd5b5f808513610d335783610d35565b845b600854909150610d4f906001600160a01b03163383611381565b5050505050565b5f805f80606085806020019051810190610d70919061213d565b929650909450925090505f610d84856111f1565b9050610d8f846111f1565b6040516370a0823160e01b81523060048201529096505f906001600160a01b038316906370a0823190602401602060405180830381865afa158015610dd6573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610dfa9190611ec4565b600154909150610e159088906001600160a01b03168c61101e565b6001546040516330be9d1b60e21b815260048101889052602481018790526001600160a01b038681166044830152606482018d90525f60848301529091169063c2fa746c9060a4015f604051808303815f87803b158015610e74575f80fd5b505af1158015610e86573d5f803e3d5ffd5b5050600154610ea292508991506001600160a01b03165f61101e565b825115610f7b576040516370a0823160e01b815230600482015281906001600160a01b038416906370a0823190602401602060405180830381865afa158015610eed573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610f119190611ec4565b610f1b9190611e82565b90505f5b8351811015610f7957610f4c848281518110610f3d57610f3d611e95565b60200260200101518484611446565b9150838181518110610f6057610f60611e95565b6020908102919091010151604001519250600101610f1f565b505b6040516370a0823160e01b81523060048201525f906001600160a01b038916906370a0823190602401602060405180830381865afa158015610fbf573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190610fe39190611ec4565b9050898110156110105760405163ba0e3cc360e01b815260048101829052602481018b90526044016105c9565b505050505050509392505050565b604080516001600160a01b0384811660248301525f604480840182905284518085039091018152606490930184526020830180516001600160e01b031663095ea7b360e01b179052925183929187169161107791612258565b5f604051808303815f865af19150503d805f81146110b0576040519150601f19603f3d011682016040523d82523d5f602084013e6110b5565b606091505b50915091508115806110e357508051158015906110e35750808060200190518101906110e19190612273565b155b1561110157604051631fa04fcd60e11b815260040160405180910390fd5b825f0361110f575050505050565b604080516001600160a01b038681166024830152604480830187905283518084039091018152606490920183526020820180516001600160e01b031663095ea7b360e01b1790529151918716916111669190612258565b5f604051808303815f865af19150503d805f811461119f576040519150601f19603f3d011682016040523d82523d5f602084013e6111a4565b606091505b5090925090508115806111d357508051158015906111d35750808060200190518101906111d19190612273565b155b15610d4f57604051631fa04fcd60e11b815260040160405180910390fd5b6001546040516377778db360e01b8152600481018390525f916001600160a01b0316906377778db39060240160e060405180830381865afa158015611238573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061125c9190612292565b5192915050565b8360ff165f036112fc576002546001600160a01b031661129657604051637bbdd1c960e01b815260040160405180910390fd5b60025460405163701195a160e11b81526001600160a01b039091169063e0232b42906112ca90869086908690600401612326565b5f604051808303815f87803b1580156112e1575f80fd5b505af11580156112f3573d5f803e3d5ffd5b505050506106ea565b8360ff16600303611368576003546001600160a01b031661133057604051637bbdd1c960e01b815260040160405180910390fd5b6003546040516310ac2ddf60e21b81526001600160a01b03909116906342b0b77c906112ca9030908790879087905f9060040161234c565b604051637bbdd1c960e01b815260040160405180910390fd5b604080516001600160a01b038481166024830152604480830185905283518084039091018152606490920183526020820180516001600160e01b031663a9059cbb60e01b17905291515f928392908716916113dc9190612258565b5f604051808303815f865af19150503d805f8114611415576040519150601f19603f3d011682016040523d82523d5f602084013e61141a565b606091505b50915091508115806111d357508051158015906111d35750808060200190518101906111d19190612273565b5f8115806114695750826001600160a01b031684604001516001600160a01b0316145b156114875760405163c4c321d160e01b815260040160405180910390fd5b6040516370a0823160e01b81523060048201525f906001600160a01b038516906370a0823190602401602060405180830381865afa1580156114cb573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906114ef9190611ec4565b60408087015190516370a0823160e01b81523060048201529192505f916001600160a01b03909116906370a0823190602401602060405180830381865afa15801561153c573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906115609190611ec4565b90505f86604001516001600160a01b0316866001600160a01b0316109050866020015160ff165f0361169c578651600780546001600160a01b039283166001600160a01b0319918216811790925560088054938a16939091169290921790915563128acb08308388816115e75773fffd8963efd1fc6a506488495d951d5263988d256115ee565b6401000276a45b60405160e086901b6001600160e01b03191681526001600160a01b03948516600482015292151560248401526044830191909152909116606482015260a060848201525f60a482015260c40160408051808303815f875af1158015611655573d5f803e3d5ffd5b505050506040513d601f19601f820116820180604052508101906116799190612394565b5050600780546001600160a01b0319908116909155600880549091169055611a27565b866020015160ff1660010361179b57600454600780546001600160a01b0319166001600160a01b03928316908117909155604080518a5184166020808301919091528b015160ff1681830152908a015183166060808301919091528a0151608082015291881660a083015260c08201879052906348c894919060e0016040516020818303038152906040526040518263ffffffff1660e01b81526004016117439190611df3565b5f604051808303815f875af115801561175e573d5f803e3d5ffd5b505050506040513d5f823e601f3d908101601f1916820160405261178591908101906123b6565b50600780546001600160a01b0319169055611a27565b866020015160ff166002036118ea576117b886885f01518761101e565b86516060880151604051630f7c084960e21b815260ff600883901c8116600f90810b6004840152921690910b6024820152604481018790525f60648201526001600160a01b0390911690633df02124906084016020604051808303815f875af1158015611827573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061184b9190611ec4565b5061185a86885f01515f61101e565b60055460408801516001600160a01b03908116911614801561187b57505f47115b156118e55760055f9054906101000a90046001600160a01b03166001600160a01b031663d0e30db0476040518263ffffffff1660e01b81526004015f604051808303818588803b1580156118cd575f80fd5b505af11580156118df573d5f803e3d5ffd5b50505050505b611a27565b866020015160ff16600303611a0e5786516040516378a051ad60e11b8152600481018790526001600160a01b0388811660248301529091169063f140a35a90604401602060405180830381865afa158015611947573d5f803e3d5ffd5b505050506040513d601f19601f8201168201806040525081019061196b9190611ec4565b935061197b86885f015187611381565b86516001600160a01b031663022c0d9f826119965785611998565b5f5b836119a3575f6119a5565b865b6040516001600160e01b031960e085901b16815260048101929092526024820152306044820152608060648201525f608482015260a4015f604051808303815f87803b1580156119f3575f80fd5b505af1158015611a05573d5f803e3d5ffd5b50505050611a27565b60405163c4c321d160e01b815260040160405180910390fd5b6040516370a0823160e01b81523060048201525f9086906001600160a01b038916906370a0823190602401602060405180830381865afa158015611a6d573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190611a919190611ec4565b611a9b9190611e6f565b905083811115611ada5786611ab08583611e82565b604051633c85dd3960e11b81526001600160a01b03909216600483015260248201526044016105c9565b60408089015190516370a0823160e01b815230600482015284916001600160a01b0316906370a0823190602401602060405180830381865afa158015611b22573d5f803e3d5ffd5b505050506040513d601f19601f82011682018060405250810190611b469190611ec4565b611b509190611e82565b98975050505050505050565b6001600160a01b0381168114611b70575f80fd5b50565b5f8083601f840112611b83575f80fd5b50813567ffffffffffffffff811115611b9a575f80fd5b602083019150836020828501011115611bb1575f80fd5b9250929050565b5f805f805f8060a08789031215611bcd575f80fd5b8635611bd881611b5c565b955060208701359450604087013593506060870135611bf681611b5c565b9250608087013567ffffffffffffffff811115611c11575f80fd5b611c1d89828a01611b73565b979a9699509497509295939492505050565b60ff81168114611b70575f80fd5b5f805f805f805f8060e0898b031215611c54575f80fd5b8835611c5f81611c2f565b975060208901359650604089013595506060890135611c7d81611b5c565b94506080890135935060a089013567ffffffffffffffff80821115611ca0575f80fd5b818b0191508b601f830112611cb3575f80fd5b813581811115611cc1575f80fd5b8c60208260071b8501011115611cd5575f80fd5b60208301955080945050505060c089013590509295985092959890939650565b5f805f60408486031215611d07575f80fd5b83359250602084013567ffffffffffffffff811115611d24575f80fd5b611d3086828701611b73565b9497909650939450505050565b5f8060408385031215611d4e575f80fd5b8235611d5981611b5c565b946020939093013593505050565b5f8060208385031215611d78575f80fd5b823567ffffffffffffffff811115611d8e575f80fd5b611d9a85828601611b73565b90969095509350505050565b5f5b83811015611dc0578181015183820152602001611da8565b50505f910152565b5f8151808452611ddf816020860160208601611da6565b601f01601f19169290920160200192915050565b602081525f611e056020830184611dc8565b9392505050565b5f805f8060608587031215611e1f575f80fd5b8435935060208501359250604085013567ffffffffffffffff811115611e43575f80fd5b611e4f87828801611b73565b95989497509550505050565b634e487b7160e01b5f52601160045260245ffd5b80820180821115610cd057610cd0611e5b565b81810381811115610cd057610cd0611e5b565b634e487b7160e01b5f52603260045260245ffd5b5f60208284031215611eb9575f80fd5b8135611e0581611b5c565b5f60208284031215611ed4575f80fd5b5051919050565b5f60808083018884526020886020860152604060018060a01b03808a1660408801526060608060608901528489865260a0890190508a95505f5b8a811015611f6b578635611f2881611b5c565b8416825286860135611f3981611c2f565b60ff168287015286850135611f4d81611b5c565b84168286015286830135838301529587019590870190600101611f15565b509d9c50505050505050505050505050565b634e487b7160e01b5f52604160045260245ffd5b6040516080810167ffffffffffffffff81118282101715611fb457611fb4611f7d565b60405290565b604051601f8201601f1916810167ffffffffffffffff81118282101715611fe357611fe3611f7d565b604052919050565b5f805f83850360c0811215611ffe575f80fd5b608081121561200b575f80fd5b50612014611f91565b843561201f81611b5c565b8152602085013561202f81611c2f565b6020820152604085013561204281611b5c565b6040820152606085810135908201529250608084013561206181611b5c565b9295929450505060a0919091013590565b5f600160ff1b820161208657612086611e5b565b505f0390565b5f61012060018060a01b0380865116845280602087015116602085015262ffffff6040870151166040850152606086015160020b60608501528060808701511660808501528451151560a0850152602085015160c08501528060408601511660e085015250806101008401526121078184015f815260200190565b95945050505050565b5f81600f0b6f7fffffffffffffffffffffffffffffff19810361213557612135611e5b565b5f0392915050565b5f805f806080808688031215612151575f80fd5b85519450602080870151945060408088015161216c81611b5c565b8095505060608089015167ffffffffffffffff8082111561218b575f80fd5b818b0191508b601f83011261219e575f80fd5b8151818111156121b0576121b0611f7d565b6121be868260051b01611fba565b818152868101925060079190911b83018601908d8211156121dd575f80fd5b928601925b818410156122465787848f0312156121f8575f80fd5b612200611f91565b845161220b81611b5c565b81528488015161221a81611c2f565b818901528487015161222b81611b5c565b818801528486015186820152835292870192918601916121e2565b9a9d999c50979a505050505050505050565b5f8251612269818460208701611da6565b9190910192915050565b5f60208284031215612283575f80fd5b81518015158114611e05575f80fd5b5f60e082840312156122a2575f80fd5b60405160e0810181811067ffffffffffffffff821117156122c5576122c5611f7d565b60405282516122d381611b5c565b815260208301516122e381611b5c565b8060208301525060408301516040820152606083015160608201526080830151608082015260a083015160a082015260c083015160c08201528091505092915050565b60018060a01b0384168152826020820152606060408201525f6121076060830184611dc8565b6001600160a01b038681168252851660208201526040810184905260a0606082018190525f9061237e90830185611dc8565b905061ffff831660808301529695505050505050565b5f80604083850312156123a5575f80fd5b505080516020909101519092909150565b5f602082840312156123c6575f80fd5b815167ffffffffffffffff808211156123dd575f80fd5b818401915084601f8301126123f0575f80fd5b81518181111561240257612402611f7d565b612415601f8201601f1916602001611fba565b915080825285602082850101111561242b575f80fd5b61243c816020840160208601611da6565b5094935050505056fea26469706673582212200928cc8e5f05257067902431b2ad19395e25816dc358cd37c72da3d30bc7e5cb64736f6c63430008180033"

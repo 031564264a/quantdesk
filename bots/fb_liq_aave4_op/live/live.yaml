@@ -1,0 +1,9 @@
+# 2026-12-23 builder-pc（Opus 5.6）。まだ判定役が契約を確かめていない（live/ai_reviewed.json には載せていない）。
+# 契約：AaveV4Liquidator。借りる → Aave V4 の Spoke で清算 → 担保を全部売る → 返す → 最低利益に届かなければ取り消し。
+# 売り残しが 1 つでもあれば取り消すので、担保のトークンは契約に残らない。利益は返した通貨（USDC・USDT・WETH）で owner へ渡る。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveV4Liquidator
+chains: [optimism]
+# constructor(owner, spoke, morpho, aave, manager, weth) の 2 番目以降
+args_optimism: [0xdffcc3536d932eb51df51a7f5fa407c4270d5308, 0xce95AfbB8EA029495c66020883F87aaE8864AF92, 0x794a61358D6845594F94dc1DB02A252b5b4814aD, 0x9a13F98Cb987694C9F086b1F5eB990EeA8264Ec3, 0x4200000000000000000000000000000000000006]
