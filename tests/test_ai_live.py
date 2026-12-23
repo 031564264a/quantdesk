@@ -283,9 +283,9 @@ def test_parallel_reads_never_send_when_any_check_fails(tmp_path, monkeypatch):
     m.execute(signer_cls=lambda k: object(), now=now)
     assert not sent
     log = []
-    _exec_env(m, monkeypatch, ctr, {"eth_call": boom}, log)         # 取り消される依頼は、ほかの読み取りを出さない（中継を使わない）
+    _exec_env(m, monkeypatch, ctr, {"eth_call": boom}, log)         # 12-23 夜：試算もほかの読み取りと同時に聞く（往復 1 回分速い）。取り消しなら送らないのは同じ
     m.execute(signer_cls=lambda k: object(), now=now)
-    assert log == ["eth_call"] and not sent
+    assert "eth_call" in log and "eth_simulateV1" not in log and "debug_traceCall" not in log and not sent      # 閉じ込めの試算までは進まない
     _exec_env(m, monkeypatch, ctr)
     r = m.execute(signer_cls=lambda k: object(), now=now)
     assert len(sent) == 1 and r["sent"][0]["block"] == 16

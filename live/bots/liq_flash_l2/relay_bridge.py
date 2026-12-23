@@ -27,7 +27,11 @@ QUOTE_URL = "https://api.relay.link/quote"
 # 12-19：mantle（MNT で受け取る。ガス代は MNT のため）を足した。polygon と同じく、違う通貨で受け取るのでドル建てで比べる
 DEST = {"arbitrum": 42161, "optimism": 10, "ink": 57073, "scroll": 534352, "polygon": 137, "mantle": 5000,
         "avalanche": 43114, "bsc": 56, "hyperevm": 999, "ethereum": 1,
-        "linea": 59144, "berachain": 80094}   # avalanche＝AVAX・bsc＝BNB・hyperevm＝HYPE で受け取る
+        "linea": 59144, "berachain": 80094,   # avalanche＝AVAX・bsc＝BNB・hyperevm＝HYPE で受け取る
+        # 12-23 夜：gnosis（xDAI）・celo（CELO）を足した。過去 24 時間の全チェーンの清算で、遅くても取れた 10.71 ドルのうち 9.97 ドルが Gnosis の RMM、
+        # 上乗せ 367 ドルが Celo の Moola だったのに、どちらも残高 0 で契約を置けなかった（notes/2026-12-23-2000-where-the-money-is.md）。
+        # Relay の見積もり（Arbitrum から 0.001 ETH）：gnosis 1.517 → 1.485 ドル、celo 1.517 → 1.482 ドル。守りはほかの送り先と同じ
+        "gnosis": 100, "celo": 42220}
 ETH_DEST = {"arbitrum", "optimism", "ink", "scroll", "ethereum", "linea"}  # 受け取りも ETH。polygon は POL（ネイティブ）で受け取る
 BASE_CHAIN_ID = 8453
 # 12-23 オーナー許可「はい、分配機能を直してください」：送り元に Arbitrum を足した（ビットバンクが安く出金できるのは Arbitrum）。
@@ -86,7 +90,7 @@ def check_quote(q, owner, amount_wei, same_currency=True, origin_id=BASE_CHAIN_I
 
 def main():
     if len(sys.argv) < 2 or sys.argv[1] not in DEST:
-        raise SystemExit("使い方: relay_bridge.py <arbitrum|optimism|ink|scroll|polygon|mantle|avalanche|bsc|hyperevm|ethereum|linea|berachain> [--from base|arbitrum] [--amount-eth 0.0008] [--send]")
+        raise SystemExit("使い方: relay_bridge.py <arbitrum|optimism|ink|scroll|polygon|mantle|avalanche|bsc|hyperevm|ethereum|linea|berachain|gnosis|celo> [--from base|arbitrum] [--amount-eth 0.0008] [--send]")
     dest = sys.argv[1]
     send = "--send" in sys.argv
     chain = sys.argv[sys.argv.index("--from") + 1] if "--from" in sys.argv else "base"

@@ -994,7 +994,7 @@ BAL_POOL = ThreadPoolExecutor(max_workers=2)
 PRIV_POOL = ThreadPoolExecutor(max_workers=6)
 _PRIV_SEEN = {}
 _DEC = {}                                     # (チェーン, トークン) → 桁。変わらないので 1 回だけ聞く
-POOL = ThreadPoolExecutor(max_workers=4)      # 送る前の読み取りを同時に聞く
+POOL = ThreadPoolExecutor(max_workers=6)      # 送る前の読み取りを同時に聞く
 _SIGNERS = {}
 _SKIP_LOG = {"rows": None}                    # 送らなかった依頼の履歴（note_skips）
 
@@ -1601,11 +1601,14 @@ def execute(signer_cls=KmsSigner, now=None):
                     _, gas, max_fee, tip, cost, deadline = pre
                     cap, npx = max_fee, native_usd(chain) or 0
                 else:
-                    rpc(chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
+                    # 12-23 夜：下の読み取りと同時に聞く（前は、この答えを待ってから次を聞いていた＝往復 1 回分遅い。本番の確認は 0.56〜3.35 秒かかっていた）。
+                    # 取り消し・読めないときは、今までどおりここで例外になって送らない
+                    f_call = POOL.submit(rpc, chain, "eth_call", [{"from": OWNER, "to": to, "data": data}, "latest"])   # 利益が無ければ契約が取り消す
                     # 12-23（稼ぎ手）：ガス・手数料・値段は互いに関係ないので同時に聞く（前は順番に聞いていた）。どれか読めなければ今までどおり送らない
                     f_gas = POOL.submit(rpc, chain, "eth_estimateGas", [{"from": OWNER, "to": to, "data": data}])
                     f_fee, f_px = POOL.submit(fees, chain, limits), POOL.submit(native_usd, chain)
                     f_bal = BAL_POOL.submit(rpc, chain, "eth_getBalance", [OWNER, "latest"])
+                    f_call.result()
                     gas = int(int(f_gas.result(), 16) * 1.2)
                     max_fee, tip, cap = f_fee.result()
                     npx = f_px.result() or 0

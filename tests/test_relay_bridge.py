@@ -99,7 +99,7 @@ def run(monkeypatch, tmp_path, args, bal=6_150_000 * 10 ** 9, codes=(200,), orig
     return asked, sent, signed
 
 
-@pytest.mark.parametrize("dest,cid", [("ethereum", 1), ("linea", 59144), ("berachain", 80094)])
+@pytest.mark.parametrize("dest,cid", [("ethereum", 1), ("linea", 59144), ("berachain", 80094), ("gnosis", 100), ("celo", 42220)])
 def test_from_arbitrum(monkeypatch, tmp_path, dest, cid):
     asked, sent, signed = run(monkeypatch, tmp_path, [dest, "--from", "arbitrum", "--amount-eth", "0.003", "--send"], codes=(429, 200))
     assert len(asked) == 2 and (asked[0]["originChainId"], asked[0]["destinationChainId"]) == (42161, cid)
