@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout",
  "asked": "12-05 の値下がりの始め（02:00 JST から）を、永久先物の清算の印（GMX V1 と同じ作り・Perp v2・Synthetix v3・Pika 型）で番地を絞らずに読む。だれでも清算を呼べて報酬の出る市場を探す",
- "answered_at": "2026-12-24 03:45:53 JST",
+ "answered_at": "2026-12-24 05:10:17 JST",
  "lane": "research",
  "calls": [
   {
@@ -150,7 +150,8 @@
      "toBlock": "0x5de841f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3500.5
   },
   {
    "method": "eth_getLogs",
@@ -170,7 +171,8 @@
      "toBlock": "0x5de8613"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 28197.1
   },
   {
    "method": "eth_getLogs",
@@ -190,7 +192,11 @@
      "toBlock": "0x5de8807"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
+   "ms": 31451.6
   },
   {
    "method": "eth_getLogs",
@@ -210,7 +216,8 @@
      "toBlock": "0x5de89fb"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 23072.9
   },
   {
    "method": "eth_getLogs",
@@ -230,7 +237,8 @@
      "toBlock": "0x5de8bef"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 6974.9
   },
   {
    "method": "eth_getLogs",
@@ -250,8 +258,8 @@
      "toBlock": "0x5de8de3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 29199.7
   }
- ],
- "incomplete": 6
+ ]
 }
