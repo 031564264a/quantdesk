@@ -921,6 +921,10 @@ def is_slow_error(err: dict, method: str) -> bool:
     # （1 時間で fb_liq_euler_arb_0a1e 137・fb_liq_fluid_arb 24・fb_liq_silo1_all_arb 20 件が失敗していた）。本当に引数が悪ければ、次の提供元の断りが返る
     if method == "eth_getLogs" and err.get("code") == -32602 and msg.strip().lower() == "invalid_params":
         return True
+    # 12-23 23:14 稼ぎ手：説明の無い「Invalid parameters」（-32602、Ethereum）。同じ形の試算がほとんどの回は通るのに、一部の提供元だけが断り、
+    # fb_liq_morpho_eth（12 分で 24 回中 9 回）など 7 単位の試算・読みが落ちていた。別の提供元へ回す。本当に引数が悪ければ、最後の断りが返る
+    if err.get("code") == -32602 and msg.strip().lower().rstrip(".") == "invalid parameters":
+        return True
     return bool(SLOW_ERR.search(msg)) or (method == "eth_getLogs" and bool(SLOW_LOGS_ERR.search(msg) or LOGS_MISSING_ERR.search(msg)))
 
 

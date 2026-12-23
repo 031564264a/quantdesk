@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 import requests
-from eth_abi import encode
+from eth_abi import decode, encode
 
 ROOT = Path(__file__).resolve().parents[1]
 UNIT = "fb_liq_rmm_gnosis"
@@ -412,3 +412,24 @@ def test_bought_amount_never_rounds_down(market):
         got = 5000 * 10 ** 6 - e_left(m, 11)
         assert asked < got <= asked + 8 and back(got, idx) >= got
         _rpc(e.url, "evm_revert", [snap])
+
+
+def test_read_is_split_when_a_provider_refuses_the_gas(monkeypatch):
+    """12-23：3,000 万ガスを断る提供元でも、半分ずつ 1,600 万で全部を順番どおりに読む。ほかの断りは今までどおり例外。"""
+    seen = []
+
+    def strict(method, params, timeout=20):
+        gas = int(params[0]["gas"], 16)
+        part = decode(["(address,bool,bytes)[]"], bytes.fromhex(params[0]["data"][10:]))[0]
+        seen.append((len(part), gas))
+        if gas > 17_000_000:
+            raise u.RpcError({"code": -32000, "message": msg})
+        return "0x" + encode(["(bool,bytes)[]"], [[(c[2] != b"\x00", c[2]) for c in part]]).hex()
+    monkeypatch.setattr(u, "rpc", strict)
+    calls = [("0x" + "11" * 20, bytes([i])) for i in range(7)]
+    msg = "Block gas limit exceeded"
+    assert u.multi(calls) == [b""] + [bytes([i]) for i in range(1, 7)]
+    assert seen == [(7, u.READ_GAS), (4, u.READ_GAS_MIN), (3, u.READ_GAS_MIN)]
+    msg = "rate limited"
+    with pytest.raises(u.RpcError):
+        u.multi(calls)

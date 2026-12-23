@@ -55,6 +55,7 @@ MAX_USERS = 25                                               # 持ち物を読�
 TRY_USERS = 6                                                # 1 回に試算する案の数
 MIN_NET_USD, MIN_BOUND_USD = 0.05, 0.10
 SIM_GAS, GAS_FALLBACK = 16_000_000, 13_000_000
+READ_GAS, READ_GAS_MIN = 30_000_000, 16_000_000      # まとめ読みに付けるガス
 CHUNK, ACC_CHUNK = 350, 10                                   # getUserAccountData は 1 人 約 250 万ガス（持ち物の合計を数えるため）
 SETUP_SEC, ACC_SEC, BASKET_SEC, OFFER_SEC = 6 * 3600, 1800, 900, 1800
 RESEND_BLOCKS = 60                                           # 約 5 分
@@ -165,10 +166,22 @@ def multi(calls, block="latest", chunk=CHUNK):
     """[(番地, bytes)] → [戻り値。取り消しは b""]。"""
     out = []
     for k in range(0, len(calls), chunk):
-        data = S_AGG + encode(["(address,bool,bytes)[]"], [[(a, True, bytes(d)) for a, d in calls[k:k + chunk]]])
-        raw = rpc("eth_call", [{"to": MULTICALL3, "data": "0x" + data.hex(), "gas": "0x1c9c380"}, tag(block)], 40)
-        out += [bytes(b) if ok else b"" for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
+        out += _multi_part(calls[k:k + chunk], block, READ_GAS)
     return out
+
+
+def _multi_part(part, block, gas):
+    """12-23：Gnosis の 1 ブロックのガスは 1,700 万。READ_GAS（3,000 万）を「Block gas limit exceeded」で断る提供元に当たると、
+    その回の見張りが丸ごと落ちていた（326 回中 5 回）。断られたら半分ずつ、上限の内の READ_GAS_MIN で読み直す（1 件あたりのガスは減らない）。"""
+    data = S_AGG + encode(["(address,bool,bytes)[]"], [[(a, True, bytes(d)) for a, d in part]])
+    try:
+        raw = rpc("eth_call", [{"to": MULTICALL3, "data": "0x" + data.hex(), "gas": hex(gas)}, tag(block)], 40)
+    except RpcError as e:
+        if len(part) > 1 and "gas limit" in str(e).lower():
+            h = (len(part) + 1) // 2
+            return _multi_part(part[:h], block, READ_GAS_MIN) + _multi_part(part[h:], block, READ_GAS_MIN)
+        raise
+    return [bytes(b) if ok else b"" for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
 
 
 def setup(state, block="latest"):
