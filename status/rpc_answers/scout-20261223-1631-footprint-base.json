@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "何でも清算する相手 8 契約が 12-05 の値下がりの時間に受け取ったトークン（知らない市場を足あとから探す）",
- "answered_at": "2026-12-23 17:49:46 JST",
+ "answered_at": "2026-12-23 18:05:12 JST",
  "lane": "research",
  "calls": [
   {
@@ -410,7 +410,10 @@
      "toBlock": "0x3f1bca9"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 66173972 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [
     {
      "address": "0x628ff693426583d9a7fb391e54366292f509d457",
@@ -5513,9 +5516,9 @@
      "blockTimestampMs": "0x1a243438848"
     }
    ],
-   "chunks": 10,
+   "chunks": 12,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3f1ba52",
+   "failed_from_block": "0x3f1bbe2",
    "max_calls": 30
   },
   {
@@ -8100,6 +8103,5 @@
    "failed_from_block": "0x3f21e52",
    "max_calls": 30
   }
- ],
- "incomplete": 1
+ ]
 }
