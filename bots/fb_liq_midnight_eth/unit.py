@@ -321,7 +321,7 @@ def find_routes(coll):
 
 def routes_of(state, coll, now):
     r = state.setdefault("routes", {}).get(coll)
-    if not r or now - r["t"] > ROUTES_TTL:
+    if not r or (now - r["t"] > ROUTES_TTL and not state.get("hot")):      # 期限の前後は読み直さない（最初のブロックに遅れる）
         r = state["routes"][coll] = {"t": now, "r": find_routes(coll)}
     return r["r"]
 
@@ -668,6 +668,7 @@ def _step(state, res):
     head = res["head"] = int(rpc("eth_blockNumber", []), 16)
     # 12-23：期限の前後は古い側を読まない（1 回 12.88 秒のうち多くがさかのぼりで、期限の直後に見る時間が無くなる）
     hot = any(-HOT_BEFORE <= t0 - m["maturity"] <= WATCH_TO for m in state.get("markets", {}).values() if m["loan"] == USDC)
+    state["hot"] = hot
     fresh = scan(state, head, res, back=not hot)
     try:
         load_markets(state)

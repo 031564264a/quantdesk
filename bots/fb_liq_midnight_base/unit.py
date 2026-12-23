@@ -246,8 +246,12 @@ def parse_market(raw):
     return {"loan": m[2].lower(), "colls": [c[0].lower() for c in m[3]], "maturity": m[4]}
 
 
+def is_hot(state, now):
+    return any(-HOT_BEFORE <= now - m["maturity"] <= WATCH_TO for m in state["markets"].values())
+
+
 def load_markets(state, now):
-    if state.get("markets") and now - state.get("markets_t", 0) < MARKETS_TTL:
+    if state.get("markets") and (now - state.get("markets_t", 0) < MARKETS_TTL or is_hot(state, now)):      # 期限の前後は読み直さない（最初のブロックに遅れる）
         return
     out = {}
     for i in MARKET_IDS:
@@ -510,7 +514,7 @@ def _step(state, res):
         return
     head = int(rpc("eth_blockNumber", []), 16)
     # 12-23：期限の 2 分前から 11 分後までは古い側を読まない（さかのぼりの遅れで、黒字になる 83 秒後を見逃さないように）
-    hot = any(-HOT_BEFORE <= t0 - m["maturity"] <= WATCH_TO for m in state["markets"].values())
+    hot = is_hot(state, t0)
     fresh = scan(state, head, res, back=not hot)
     due = [(i, m) for i, m in state["markets"].items() if m["maturity"] + WATCH_FROM - WATCH_SEC <= t0 <= m["maturity"] + WATCH_TO]
     log = state.setdefault("watch_log", [])

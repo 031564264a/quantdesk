@@ -540,3 +540,13 @@ def test_batch_out_of_gas_is_split_in_halves_not_one_by_one(monkeypatch):
         raise AssertionError("上がらない")
     except ZeroDivisionError:
         pass
+
+
+def test_routes_are_not_reread_around_maturity(monkeypatch):
+    asked = []
+    monkeypatch.setattr(u, "find_routes", lambda c: asked.append(c) or [["new"]])
+    old = {"t": 0, "r": [["old"]]}
+    now = u.ROUTES_TTL + 1
+    assert u.routes_of({"routes": {"0xc": dict(old)}, "hot": True}, "0xc", now) == [["old"]] and asked == []
+    assert u.routes_of({"routes": {"0xc": dict(old)}, "hot": False}, "0xc", now) == [["new"]]
+    assert u.routes_of({"routes": {}, "hot": True}, "0xc", now) == [["new"]] and len(asked) == 2      # 知らない担保は、その時でも探す

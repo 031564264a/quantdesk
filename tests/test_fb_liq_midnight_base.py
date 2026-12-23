@@ -447,3 +447,16 @@ def test_batches_run_side_by_side_and_keep_order(monkeypatch):
     debts = {A(1): 60_000 * 10 ** 6}
     good, _ = u.try_pools(MID, {"pools": {"0": [A(8), A(9)]}}, 0, debts, {A(1): "0xc"}, "0xc")
     assert len(good) > 4 and all(g["profit"] == g["borrow"] for g in good)
+
+
+def test_markets_are_not_reread_around_maturity(monkeypatch):
+    asked = []
+    monkeypatch.setattr(u, "call", lambda *a, **k: asked.append(1) or (_ for _ in ()).throw(RuntimeError("x")))
+    now = 10 ** 9
+    for after, reads in ((-u.HOT_BEFORE, 0), (5, 0), (u.WATCH_TO, 0), (u.WATCH_TO + 1, 1), (-u.HOT_BEFORE - 1, 1)):
+        asked.clear()
+        try:
+            u.load_markets({"markets": {MID: {"maturity": now - after}}, "markets_t": now - u.MARKETS_TTL - 1}, now)
+        except RuntimeError:
+            pass
+        assert len(asked) == reads, after
