@@ -1575,11 +1575,11 @@
   "kind": "aave_auto",
   "addr": "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3",
   "native": null,
-  "count_24h": 366,
-  "net_pos_usd": 2.92,
-  "max_net_usd": 1.16,
+  "count_24h": 367,
+  "net_pos_usd": 14.78,
+  "max_net_usd": 11.86,
   "n_liquidators": 9,
-  "slow_share": 0.71,
+  "slow_share": 0.69,
   "slow_catchable_net_usd": 0.29,
   "slow_self_funded_net_usd": null,
   "slow_unrealized_net_usd": null,
@@ -2089,10 +2089,35 @@
       "selector": "0x8cd9bb89"
      }
     ]
+   },
+   "0x5d521b4fdaf119fecfdf5b89cdff04c471b5fd88": {
+    "n": 1,
+    "contract": "0xed9576a1eac869511184de15fcd2732ac80841f1",
+    "selector": "0x55f86501",
+    "flash": {
+     "uniswap_v3": 1
+    },
+    "pools": {},
+    "examples": [
+     {
+      "tx": "0x80e0b2cc4bf91bd81da227e46feb9eeedb559ab62f918b5d021ae9e03b31570b",
+      "net_usd": 11.8639,
+      "contract": "0xed9576a1eac869511184de15fcd2732ac80841f1",
+      "flash": [
+       {
+        "by": "uniswap_v3",
+        "lender": "0xefe8bfd40352b9c14b64c06f5e699b3d46ca4ffc"
+       }
+      ],
+      "swaps": [],
+      "kept": {},
+      "selector": "0x55f86501"
+     }
+    ]
    }
   },
   "price_suspect": 0,
-  "score": 0.263,
+  "score": 1.297,
   "target": true
  },
  {
@@ -3628,99 +3653,6 @@
   },
   "price_suspect": 0,
   "score": 0.015,
-  "target": false
- },
- {
-  "market": "euler_plasma_0x363131",
-  "chain": "plasma",
-  "kind": "euler",
-  "addr": "0x36313192157c38a16e197f48c80346849ae3957a",
-  "native": null,
-  "count_24h": 1,
-  "net_pos_usd": 0.0,
-  "max_net_usd": 0.0,
-  "n_liquidators": 1,
-  "slow_share": 0.0,
-  "slow_catchable_net_usd": 0.0,
-  "slow_self_funded_net_usd": null,
-  "slow_unrealized_net_usd": null,
-  "bad_debt": 0,
-  "top_liquidators": [
-   "0x8ef082b199c5036fab39106adbe78c55fc7afecc"
-  ],
-  "evidence": [
-   {
-    "tx": "0x099b6604fb528d01edfc472185d09bfcfe9e82e8452adadfbce29dc1b5b676ca",
-    "block": 40956836,
-    "liquidator": "0x8ef082b199c5036fab39106adbe78c55fc7afecc",
-    "sender": "0xa14efb40851295284f2ce372c1748adbb2d5f306",
-    "user": "0x16b58403d2768988c82eada42330785e1c1aa4e0",
-    "coll": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
-    "debt": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
-    "debt_amt": "951083011735163686",
-    "net_usd": 0.0004,
-    "bucket": "no_health_check",
-    "market_id": null,
-    "c_coll": null,
-    "route": {
-     "contract": "0x8ef082b199c5036fab39106adbe78c55fc7afecc",
-     "flash": [],
-     "swaps": [
-      {
-       "pool": "0x2d84d79c852f6842abe0304b70bbaa1506add457",
-       "kind": "curve",
-       "in": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
-       "in_amt": "951630",
-       "out": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
-       "out_amt": "951083597661115245"
-      }
-     ],
-     "kept": {
-      "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34": "585925951559"
-     },
-     "selector": "0x00000000"
-    },
-    "self_funded": false,
-    "kept_usd": 0.0,
-    "unrealized": false,
-    "builder_pay_usd": null
-   }
-  ],
-  "routes": {
-   "0x8ef082b199c5036fab39106adbe78c55fc7afecc": {
-    "n": 1,
-    "contract": "0x8ef082b199c5036fab39106adbe78c55fc7afecc",
-    "selector": "0x00000000",
-    "flash": {},
-    "pools": {
-     "curve:0x2d84d79c852f6842abe0304b70bbaa1506add457": 1
-    },
-    "examples": [
-     {
-      "tx": "0x099b6604fb528d01edfc472185d09bfcfe9e82e8452adadfbce29dc1b5b676ca",
-      "net_usd": 0.0004,
-      "contract": "0x8ef082b199c5036fab39106adbe78c55fc7afecc",
-      "flash": [],
-      "swaps": [
-       {
-        "pool": "0x2d84d79c852f6842abe0304b70bbaa1506add457",
-        "kind": "curve",
-        "in": "0xb8ce59fc3717ada4c02eadf9682a9e934f625ebb",
-        "in_amt": "951630",
-        "out": "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34",
-        "out_amt": "951083597661115245"
-       }
-      ],
-      "kept": {
-       "0x5d3a1ff2b6bab83b63cd9ad0787074081a52ef34": "585925951559"
-      },
-      "selector": "0x00000000"
-     }
-    ]
-   }
-  },
-  "price_suspect": 0,
-  "score": 0.0,
   "target": false
  },
  {
