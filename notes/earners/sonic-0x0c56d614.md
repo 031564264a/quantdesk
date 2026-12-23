@@ -1,4 +1,4 @@
-# sonic 0x0c56d61464c626d57f5360c865c7bd1edcd09aa3（scout: ds_scout_bridged_lag_sonic、2026-12-24 06:16 JST 更新）
+# sonic 0x0c56d61464c626d57f5360c865c7bd1edcd09aa3（scout: ds_scout_bridged_lag_sonic、2026-12-24 06:17 JST 更新）
 
 - 手口：executor two-sided net: wS/USDC.e Transfer × DefiLlama − native − actual gas; beneficiary/pool/router one-sided flows excluded（呼び出し先 0xe4ba08712c404042b8eefc3fdf3b603c977500df）
 - 直近24時間：750 回、推定利益 1.0342 ドル、平均ガス代 0.000296 ドル
