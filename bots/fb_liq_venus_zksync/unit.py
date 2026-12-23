@@ -88,6 +88,7 @@ SIZES = ((1, 1), (1, 2), (1, 4), (1, 10))   # 返せる上限（借金の半分�
 STEP_BUDGET_SEC = 24
 SKIP_DUST_SEC = 6 * 3600
 SKIP_FAIL_SEC = 25
+SKIP_NO_ROUTE_SEC = 1800  # 売る道が 1 本も無い借り手を次に見るまで（道の一覧は 6 時間に 1 回しか読み直さない）
 
 SESSION = requests.Session()
 
@@ -262,8 +263,10 @@ def max_repay(debt_amount, debt_price, coll_usd, close=0.5, incentive=1.1):
     return max(0, min(int(debt_amount * close), by_coll))
 
 
-def pick_pair(positions, flash=None):
+def pick_pair(positions, flash=None, sellable=None):
     """借り手の建玉から（借入の vToken, 担保の vToken）を選ぶ。借入は flash で借りられるものでドル最大、担保はドル最大。
+    sellable(担保の資産, 借入の資産) を渡すと、売る道のある組をドルの大きい順に探す（12-24 P185：いちばん大きい担保が wUSDM だと、ほかの担保を試さなかった）。
+    どの組にも道が無ければ、前と同じ組を返す（no_route と数える）。
     positions：[{"v", "asset", "coll_usd", "debt_usd", "debt", "price", "member"}]"""
     flash = FLASH_POOLS if flash is None else flash
     debts = [p for p in positions if p["debt"] > 0 and p["asset"] in flash and p["price"] > 0]
@@ -272,6 +275,9 @@ def pick_pair(positions, flash=None):
         return None
     d = max(debts, key=lambda p: p["debt_usd"])
     c = max(colls, key=lambda p: p["coll_usd"])
+    if sellable is not None:
+        by_usd = sorted(colls, key=lambda p: -p["coll_usd"])
+        d, c = next(((x, y) for x in sorted(debts, key=lambda p: -p["debt_usd"]) for y in by_usd if sellable(y["asset"], x["asset"])), (d, c))
     return {"v_debt": d["v"], "debt": d["asset"], "debt_amount": d["debt"], "debt_price": d["price"], "debt_usd": d["debt_usd"],
             "v_coll": c["v"], "coll": c["asset"], "coll_usd": c["coll_usd"],
             "coll_total_usd": sum(p["coll_usd"] for p in colls)}
@@ -545,7 +551,7 @@ def try_users(state, res, bad, head, t0, deadline, cands, revert_detail):
             fail(res, "price_unreliable", "WETH の値段が取れない")
             continue
         try:
-            pair = pick_pair(positions_of(state, user, prices))
+            pair = pick_pair(positions_of(state, user, prices), sellable=lambda c, d: bool(routes_for(state, c, d, t0)))
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
@@ -576,7 +582,7 @@ def try_users(state, res, bad, head, t0, deadline, cands, revert_detail):
             top = max(set(kinds), key=kinds.count)
             fail(res, top)
             c["result"] = top
-            skip[user] = t0 + SKIP_FAIL_SEC
+            skip[user] = t0 + (SKIP_NO_ROUTE_SEC if top == "no_route" else SKIP_FAIL_SEC)
             continue
         gas, gas_src = gas_of(best["data"])
         p_usd = usd(best["profit"], pair["debt_price"])

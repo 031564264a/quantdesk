@@ -66,6 +66,8 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"too many arguments, want at most \d+|state overrides are not served|^\s*parse error\s*$|"
                                # 12-23 09:00 paper-judge（P162）：最新のブロックをまだ持っていない提供元（番号を指定した eth_call。ethereum・celo）
                                r"^\s*block not found: (?:0x)?[0-9a-f]+\s*$|^\s*unknown block\s*$|"
+                               # 12-24 paper-judge（P184）：同じく遅れた提供元の「block is out of range」（celo、-32019）。前は eth_getLogs だけ回し、番号を指定した eth_call は呼び出し元へ返していた
+                               r"^\s*block is out of range\s*$|"
                                # 12-23 meta（P172）：古い状態を持っていないだけの断り。前は「無料枠切れ」と読んで提供元ごと 1 時間外していた
                                #  （arb_public の「unsupported block number」、pub_polygon_6 の「historical state … is not available」、cro・xrplevm の「height N is not available, lowest height is M」）
                                r"unsupported block number|historical state \S+ is not available|height \d+ is not available, lowest height|"
