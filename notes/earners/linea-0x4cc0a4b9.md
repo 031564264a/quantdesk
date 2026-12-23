@@ -1,4 +1,4 @@
-# linea 0x4cc0a4b92dcb4d4b30dca8c0e78e14b973adaae0（scout: ds_scout_dex_swap_linea、2026-12-24 06:20 JST 更新）
+# linea 0x4cc0a4b92dcb4d4b30dca8c0e78e14b973adaae0（scout: ds_scout_dex_swap_linea、2026-12-24 06:37 JST 更新）
 
 - 手口：DEX swap（Swap ログ複数）を同一 tx で実行。利益＝USDC/USDT の実 Transfer 純増−実測ガス（Linea 専用 scout）（呼び出し先 ）
 - 直近24時間：1 回、推定利益 1160.024938 ドル、平均ガス代 0.008241 ドル

@@ -1,4 +1,4 @@
-# optimism 0x1b824b7309884440ab1cdee08695abfc939b888a（scout: ds_scout_xvenue_l2_stables、2026-12-24 06:25 JST 更新）
+# optimism 0x1b824b7309884440ab1cdee08695abfc939b888a（scout: ds_scout_xvenue_l2_stables、2026-12-24 06:37 JST 更新）
 
 - 手口：cross-venue USDC swap: multiple DEX pools; net USDC flow minus measured gas (5min window, 24h scaled cap 288x)（呼び出し先 0x98374401eab7eca7c5b8243a834c0dc6b4dd4c69）
 - 直近24時間：288 回、推定利益 13322.9303 ドル、平均ガス代 0.004385 ドル

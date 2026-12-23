@@ -1,4 +1,4 @@
-# linea 0x7eaa6066b53bfc82ac878d414379759d42853888（scout: ds_scout_crash_liq_leftovers、2026-12-24 06:20 JST 更新）
+# linea 0x7eaa6066b53bfc82ac878d414379759d42853888（scout: ds_scout_crash_liq_leftovers、2026-12-24 06:37 JST 更新）
 
 - 手口：Aave系の清算（LiquidationCall）・マイナーL2の急落取りこぼし窓（呼び出し先 0xc47b8c00b0f69a36fa203ffeac0334874574a8ac）
 - 直近24時間：8 回、推定利益 695.6575 ドル、平均ガス代 1.295554 ドル

@@ -1,4 +1,4 @@
-# wan 0xc19e6f0b3c8f149c87f727a009e52d25d7c67964（scout: ds_scout_chain_access、2026-12-24 06:20 JST 更新）
+# wan 0xc19e6f0b3c8f149c87f727a009e52d25d7c67964（scout: ds_scout_chain_access、2026-12-24 06:37 JST 更新）
 
 - 手口：Swap/LiquidationCall の receipt 観測（トークン純増・ガス実測）（呼び出し先 0x61e7a66804e85b4b09326be738d2f98a6445c2c6）
 - 直近24時間：3 回、推定利益 0.0 ドル、平均ガス代 0.0 ドル

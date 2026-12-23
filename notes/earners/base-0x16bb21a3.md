@@ -1,4 +1,4 @@
-# base 0x16bb21a3089eebf9fc1da0816fad3cc76f309418（scout: ds_scout_xvenue_gap_earners、2026-12-24 06:20 JST 更新）
+# base 0x16bb21a3089eebf9fc1da0816fad3cc76f309418（scout: ds_scout_xvenue_gap_earners、2026-12-24 06:37 JST 更新）
 
 - 手口：cross-venue-split 型の候補: Swap tx の送信者トークン正味増減（receipt の Transfer × llama 実価格）−送付ネイティブ−ガス。selector 0x046e38c3 → 呼び出し先 0x16bb21a3089eebf9fc1da0816fad3cc76f309418（呼び出し先 0x16bb21a3089eebf9fc1da0816fad3cc76f309418）
 - 直近24時間：1 回、推定利益 0.2397 ドル、平均ガス代 0.004141 ドル

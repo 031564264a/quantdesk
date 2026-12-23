@@ -1,4 +1,4 @@
-# ethereum 0xe41698520e4817b55c1841859a36847d50f0c82f（scout: ds_scout_dex_swap_ethereum、2026-12-24 06:20 JST 更新）
+# ethereum 0xe41698520e4817b55c1841859a36847d50f0c82f（scout: ds_scout_dex_swap_ethereum、2026-12-24 06:37 JST 更新）
 
 - 手口：multi-hop DEX swap（Swap ログ 平均 11.6 件の tx）。利益＝呼び出し先の契約 のネイティブ残高増分＋ERC20 Transfer 純増×価格−実測ガス（呼び出し先 0xe41698520e4817b55c1841859a36847d50f0c82f）
 - 直近24時間：5 回、推定利益 6510.336391 ドル、平均ガス代 1.58529 ドル

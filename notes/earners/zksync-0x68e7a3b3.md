@@ -1,4 +1,4 @@
-# zksync 0x68e7a3b38a7383ca330c52f3ade1c04d3658d27d（scout: ds_scout_thin_backrun_zksync、2026-12-24 06:28 JST 更新）
+# zksync 0x68e7a3b38a7383ca330c52f3ade1c04d3658d27d（scout: ds_scout_thin_backrun_zksync、2026-12-24 06:37 JST 更新）
 
 - 手口：thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の Swap。送信者/呼び出し先の ERC20 正味×DefiLlama 実価格 − 送付ネイティブ − 実測ガス）（呼び出し先 0x46edecea0228f04ab88dc34be98314863ba40be0）
 - 直近24時間：78 回、推定利益 7.84730099144632e+20 ドル、平均ガス代 0.040666 ドル

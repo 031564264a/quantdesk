@@ -1,4 +1,4 @@
-# ethereum 0x7a250d5630b4cf539739df2c5dacb4c659f2488d（scout: ds_scout_thin_backrun_ethereum、2026-12-24 06:20 JST 更新）
+# ethereum 0x7a250d5630b4cf539739df2c5dacb4c659f2488d（scout: ds_scout_thin_backrun_ethereum、2026-12-24 06:37 JST 更新）
 
 - 手口：Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）による thin-pool backrun。本人のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（呼び出し先 0x7a250d5630b4cf539739df2c5dacb4c659f2488d）
 - 直近24時間：3 回、推定利益 3335.3055 ドル、平均ガス代 0.489887 ドル

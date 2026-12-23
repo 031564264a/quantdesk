@@ -1,4 +1,4 @@
-# ethereum 0x0392b4cc79fbb0f38d8942866c0302ae01c2b194（scout: ds_scout_bundler_profit、2026-12-24 06:20 JST 更新）
+# ethereum 0x0392b4cc79fbb0f38d8942866c0302ae01c2b194（scout: ds_scout_bundler_profit、2026-12-24 06:37 JST 更新）
 
 - 手口：ERC-4337 handleOps（バンドラー報酬 actualGasCost − tx 実測ガス代）（呼び出し先 0x0000000071727de22e5e9d8baf0edac6f37da032）
 - 直近24時間：2769.2 回、推定利益 51.5408 ドル、平均ガス代 0.057223 ドル
