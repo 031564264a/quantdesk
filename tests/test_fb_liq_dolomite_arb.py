@@ -337,6 +337,7 @@ def test_dust_collateral_is_not_tried(market, monkeypatch):
     monkeypatch.setattr(u, "simulate", lambda *a: pytest.fail("塵で試しの実行をした"))
     r = u.step({})
     assert r["open_now"] == 1 and r["fail_kind"] == {"dust_skipped": 1} and "intents" not in r, r
+    assert r["opportunities"] == 0                                               # 塵は機会に数えない（12-23）
 
 
 @need_evm

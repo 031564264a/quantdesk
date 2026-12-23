@@ -139,6 +139,9 @@ def test_classify_revert_and_rpc_kind():
     assert u.classify_revert(err("BadRoute()")) == ("sim_revert_route", "BadRoute")
     assert u.classify_revert(err("NotEnoughProfit(uint256,uint256)"))[0] == "sim_negative"
     assert u.classify_revert(u.RpcError({"code": 3, "message": "execution reverted: 45"})) == ("sim_revert_protocol", "revert_no_data")
+    text = u.RpcError({"code": 3, "message": "execution reverted", "data": "0x08c379a0" + u.encode(["string"], ["42"]).hex()})
+    assert u.classify_revert(text) == ("sim_revert_protocol", "Error:42")       # 理由の文字を残す（12-23）
+    assert u.classify_revert(u.RpcError({"code": 3, "message": "x", "data": "0x08c379a0"})) == ("sim_revert_protocol", "0x08c379a0")
     assert u.classify_revert(requests.ConnectionError("Connection aborted")) == ("rpc_denied", "rpc")
     assert u.rpc_kind(u.RpcError({"message": "query exceeds max block range 5000"})) == "rpc_range"
     assert u.rpc_kind(u.RpcError({"message": "rate limit exceeded"})) == "rpc_denied"

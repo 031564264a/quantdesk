@@ -578,12 +578,13 @@ def once(state, res, head):
     gas_price, best = int(ask_gas.result(), 16), {}
     runs = [(it, POOL_TOP.submit(attempt, it[0], it[1], it[2], res["eth_usd"], gas_price)) for it in opens[:8]]
     for (a, o, h), f in runs:
-        res["opportunities"] += 1
         try:
             row = f.result()
         except RpcError as e:
+            res["opportunities"] += 1
             fail(res, classify(e), str(e)[:120])
             continue
+        res["opportunities"] += row.get("why") != "dust_skipped"      # 12-23 paper-judge：1 ドル未満の同じ口座を毎ブロック数え、1 時間で 2,368 増えていた
         if "why" in row:
             fail(res, row["why"])
             continue

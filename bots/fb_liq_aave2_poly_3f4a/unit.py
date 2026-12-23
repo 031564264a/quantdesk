@@ -265,6 +265,11 @@ def classify_revert(e):
         return REVERT_KIND[d[:10]]
     m = str(e).lower()
     if "revert" in m or d:
+        if d[:10] == "0x08c379a0":       # 12-23 paper-judge：Error(string) の中身を残す（番号だけでは、なぜ取り消されたか後から分からない）
+            try:
+                return "sim_revert_protocol", "Error:" + decode(["string"], bytes.fromhex(d[10:]))[0][:60]
+            except Exception:  # noqa: BLE001
+                pass
         return "sim_revert_protocol", (d[:10] or "revert_no_data")
     return rpc_kind(e), "rpc"
 
