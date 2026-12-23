@@ -240,6 +240,21 @@ chown ubuntu:ubuntu $R/wiki/status/relay_stats.json 2>/dev/null
   # 12-23：CPU の待ち（pressure）と、機械の側に取られた時間（steal。/proc/stat の 8 番目）
   echo "cpu_pressure $(head -1 /proc/pressure/cpu 2>/dev/null)"
   echo "proc_stat $(head -1 /proc/stat 2>/dev/null)"
+  # 12-24（notes/2026-12-24-0300-load-cause.md）：loadavg 20〜30 の内訳を分けるための計測だけ（読むだけ。止める・変える操作は無い）。
+  #   I/O とメモリの待ち、サービスごとの「CPU を待った時間」とスレッドの数、ディスクの読み書き、スワップ・ページの出し入れ、走れる状態のスレッドの持ち主
+  echo "io_pressure $(head -1 /proc/pressure/io 2>/dev/null)"
+  echo "mem_pressure $(head -1 /proc/pressure/memory 2>/dev/null)"
+  echo "vmstat $(grep -E '^(pgmajfault|pswpin|pswpout|pgscan_direct|oom_kill) ' /proc/vmstat 2>/dev/null | tr '\n' ' ')"
+  echo "swap $(awk '/SwapTotal|SwapFree/ {printf "%s%s ", $1, $2}' /proc/meminfo 2>/dev/null)"
+  echo "ctxt $(awk '/^ctxt|^processes|^procs_running|^procs_blocked/ {printf "%s=%s ", $1, $2}' /proc/stat 2>/dev/null)"
+  awk '$3 ~ /^(nvme[0-9]+n[0-9]+|xvd[a-z]+|sd[a-z]+)$/ {print "disk " $3 " reads=" $4 " read_sectors=" $6 " writes=" $8 " write_sectors=" $10 " io_ms=" $13}' /proc/diskstats 2>/dev/null
+  for s in $(systemctl list-units 'qd-*' --type=service --state=active --no-legend --plain | awk '{print $1}'); do
+    g=/sys/fs/cgroup/system.slice/$s
+    [ -d $g ] || continue
+    echo "cg $s threads=$(cat $g/pids.current 2>/dev/null) cpu_wait_usec=$(awk '/^some/ {sub("total=","",$5); print $5}' $g/cpu.pressure 2>/dev/null) io_wait_usec=$(awk '/^some/ {sub("total=","",$5); print $5}' $g/io.pressure 2>/dev/null) $(awk '{for(i=2;i<=NF;i++) if ($i ~ /^(rbytes|wbytes)=/) {split($i,a,"="); t[a[1]]+=a[2]}} END {printf "rbytes=%d wbytes=%d", t["rbytes"], t["wbytes"]}' $g/io.stat 2>/dev/null)"
+  done
+  # 走れる状態（R）のスレッドを、その瞬間に持っているプログラム（上位 8）。loadavg の中身
+  ps -eLo stat=,comm= 2>/dev/null | awk '$1 ~ /^R/ {n[$2]++} END {for (k in n) print n[k], k}' | sort -rn | head -8 | sed 's/^/runnable /'
   echo "bots_running $(systemctl list-units 'qd-bot-*' --state=active --no-legend --plain | wc -l)"
   journalctl -u 'qd-bot-*' --since -15min -p warning --no-pager | tail -n 30
   # 中継と同期自身の様子（中継が activating のままなら再起動を繰り返している）
