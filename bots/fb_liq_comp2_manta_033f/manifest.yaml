@@ -1,0 +1,43 @@
+name: fb_liq_comp2_manta_033f
+author: builder-fable/fable-5.2
+type: liquidation            # 清算（Compound v2 型。flash ＋ 清算 ＋ redeem を 1 取引、利益不足は取り消し）
+template: none
+chain: manta
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない。live/ は付けていない
+guarantor: atomic_revert     # 試算する契約は、清算・redeem の失敗と利益不足をどれも取り消す（失うのはガス代だけ）
+labels: {type: 清算, continuity: 利息で割れる（時刻が前もって分かる）, counterpart: active, competition: 割れる最初のブロックで取られる（優先手数料の入札）, capital: フラッシュ}
+earner_evidence: >
+  sbSTONE（cToken 0x033f5e084a627cc420980ed9b1476c84a92fc5d4、Comptroller 0x9f53cd350c3ac49ce6ce673abff647e5fe79a3cc）の清算者
+  0xab1ee4eccca4983f910124c91b29c4d4a26e5180（送り主 0x6678235f0b40631364dbba76d6b1d7b788dd20f7、関数 0xebf6e91d）。
+  証拠の取引 0xa98f3f6d5bf005787785ba25ff07a8a15da2a5ada9b9a5419681e99bd31e3ff1（ブロック 10381799）：プール 0x366b5139… の flash で 0.202 STONE を返済、
+  redeem 0.21225 STONE、手元に +0.010232 STONE、ガス代 0.00536 ETH（12.12 gwei）。12-24 に公開 RPC（tools/rpc_quick.py）で受領書を読んだ。
+  稼ぎ手のノート：notes/earners/2026-12-24-manta-0xab1ee4ec.md。
+not_duplicate: >
+  Manta の Compound v2 型を見る単位は無い（fb_liq_aavefork_manta_2f9b は Aave 型の Pool 0x2f9bb73a…）。
+simulates: >
+  CompFlashLiquidator.liquidate(flashPool, cDebt, cColl, borrower, repay, route=[], minProfit)（fb_liq_venus_zksync の live/Contract.sol と同じ実行後バイトコード）を
+  state override で仮のアドレスに置いて eth_call する。集中流動性プールの flash → liquidateBorrow → redeem → 返す。
+  12-24 にブロック 10381798 の状態（時刻だけ 1 ブロック先）で相手の清算を再現：+0.010031320 STONE（相手の残りから前の持ち分を引いた 0.010031321 と一致）。
+unverified: >
+  サーバーの中継（paper/manta）が eth_call の時刻の上書き（4 つ目の引数）を通すか（通さなければ「次のブロックで割れる人」の試算が全部失敗になり、
+  割れた後の人だけを見る）。Borrow のログの形（直近 3 万ブロックに 1 件も無かった）。古い側の借り手の一覧が読み切れるか（単位が自分でさかのぼる。約 520 回分）。
+  L1 に載せる分の実際の額。ETH の値段は STONE の値段で代用している。
+  本番に要るもの：live/ai_live.py の CASH に manta が無い（STONE は CASH でない）。利益を STONE のまま残す今の契約では送られない。
+expectation:
+  expected: "ふだんは機会 0。借り手が利息で割れる時だけ出る（24 時間に塵でない清算は 1 件・粗利 0.0100 STONE）。割れる最初のブロックで取られるので、won_race は少ない見込み。"
+  good_signs:
+    - "borrowers が増え、nearest に eta_sec が出る（割れる時刻が前もって見える）"
+    - "sim_positive_step が 1 以上で ahead が true（割れる 1 ブロック前に試算が通る）"
+    - "race_cum.won_race が 1 以上（見てから 2 ブロック以上残っていた）"
+  bad_signs:
+    - "fail_kind に market_config_bad（3 回続いたら止める）"
+    - "race_cum が lost_race ばかり（見る前に取られる。last_winner.gas_gwei が相手の入札）"
+    - "sized_debt が 0 のまま（塵でない借り手がいない＝止める）"
+  compare:
+    - "race_cum の won_race ÷（won_race＋lost_race＋unknown）"
+    - "last_winner.gas_gwei（勝者の入札）と candidates の net_at_earner_bid_usd"
+    - "sized_debt（返済 1 ドル以上になる借り手の数）と nearest の eta_sec"
