@@ -559,6 +559,7 @@ SIM_GAS = 6_000_000       # 試算 1 回のガス上限（相手の実際のガ�
 NEAR_HF = 102 * 10 ** 16   # 健全度がこれ以下の借り手は毎回読む
 REST_PER_RUN = 90         # それ以外は 1 回にこの人数ずつ順番に読む。12-19 23:00：240 → 90（1 回 35〜57 秒・間隔 30 秒で、読みだけで持ち時間を使い切っていた。2,245 人で約 25 回で一巡）
 VERY_NEAR_HF = 1002 * 10 ** 15   # これ以下は毎回、これより上で NEAR_HF 以下は順番読みと同じ回だけ（12-23：498 人を毎回読んで 13.57 秒かかっていた）
+PRICE_IDLE_SEC = 60       # 試す人がいない回に、値段とガス価格を読む間隔（12-23 P179）
 REST_EVERY_SEC = 20       # 12-23：順番読みは 20 秒に 1 回（前は毎回で、口座の読みに 1 回 10.05 秒かかっていた）。ほかの回は割れそうな人だけ
 HF_CAP = 10 ** 20         # 借入なしの健全度（2^256−1）は state に入れない
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
@@ -1331,17 +1332,22 @@ def _step(state, res):
     next_ts = int(rpc("eth_getBlockByNumber", [hex(head), False])["timestamp"], 16) + BLOCK_STEP if soon else None
     for b in [b for b in eps if b not in bad_set]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
+    skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
+    state["skip"] = skip
+    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
-    if bad or not state.get("base_usd"):
+    # 12-23 meta（P179）：試す人がいない回（割れている人が全員 skip 中）は、値段とガス価格を PRICE_IDLE_SEC に 1 回だけ読む。試す人がいれば必ず今の値を読む
+    need_px = bool(todo) or t0 - state.get("price_t", 0) >= PRICE_IDLE_SEC
+    if need_px and (bad or not state.get("base_usd")):
         prices = read_prices(state)
         base_usd, native_usd = base_and_native(prices, state["unit"])
         if base_usd > 0:
             state["base_usd"] = base_usd       # 次の回の「塵でない借り手」の線引きに使う
         gas_price = int(rpc("eth_gasPrice", []), 16)
+        state["price_t"], state["px_seen"] = t0, [native_usd, gas_price]
+    else:
+        native_usd, gas_price = state.get("px_seen") or [0.0, 0]      # 表示だけ（試す人はいない）
     cands, revert_detail, positive_now = [], {}, 0
-    skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
-    state["skip"] = skip
-    todo = [x for x in bad if x[0] not in skip][:MAX_CANDIDATES]
     deadline = max(deadline, time.time() + CAND_BUDGET_SEC)      # 読みが長引いた回も、試算には必ず時間を残す
     for user, _debt_base, hf in todo:
         if time.time() > deadline:
