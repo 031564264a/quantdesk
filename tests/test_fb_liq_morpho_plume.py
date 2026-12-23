@@ -54,7 +54,7 @@ def test_gate_and_manifest():
     assert ai_live.static_check(SOL, cfg["entry"]) == [] and ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_RUN.hex()
     # 利益は WPLUME（換金の表にある）で受け取る。pUSD は表に入れない
     assert u.EXIT[2] == u.WPLUME and ai_live.CASH[u.CHAIN] == {u.WPLUME: "price"} and ai_live.NATIVE_CG[u.CHAIN] == "plume"
-    assert all(len(m) == 66 for m in u.SEEDS) and sum(map(len, u.SEEDS.values())) == 83
+    assert all(len(m) == 66 for m in u.SEEDS) and sum(map(len, u.SEEDS.values())) == 83 + 228     # 12-24：抜けていた nALPHA 86% の市場を足した
     assert "0xd6a9438156a97dac217812e5db6e0df79fc2714d" in u.SEEDS[list(u.SEEDS)[0]]        # WPLUME の市場の借金のほぼ全部
 
 
@@ -99,6 +99,20 @@ def test_scan_shrinks_and_learns_new_borrowers(monkeypatch):
         got += u.scan(st, top + 1200, res)
     assert got == [(top + 900, "0x2", by, b + m)] and {a, b} <= set(st["users"][m]) and st["fwd"] == top + 1200 - u.LOG_LAG + 1
     assert a not in u.SEEDS[m]                                                     # 元の一覧は書き換えない
+
+
+def test_new_seed_market_reaches_a_running_unit():
+    """12-24：前は種を最初の 1 回しか入れなかった。動いている単位の状態（古い 3 市場だけ・途中で覚えた人つき）にも、足した市場が届く。"""
+    big, m0 = "0x7a96549cae736c913d12c78ee4c155c2d2f874031fce5acdd07bdbf23d7644c7", list(u.SEEDS)[0]
+    learned = "0x" + "11" * 20
+    st = {"users": {m: sorted(us) for m, us in u.SEEDS.items() if m != big}, "fwd": 5}
+    st["users"][m0].append(learned)
+    got = u.known(st)
+    assert set(got[big]) == set(u.SEEDS[big]) and "0xe5a43bf9ab2e494c6c95a0b821ed6b58cb67a890" in got[big]
+    assert learned in got[m0] and st["fwd"] == 5
+    got[big].append(learned)                       # 後で覚えた人は、次の回も残る（毎回入れ直さない）
+    assert learned in u.known(json.loads(json.dumps(st)))[big]
+    assert all(len(set(v)) == len(v) for v in got.values())
 
 
 def test_judge():
