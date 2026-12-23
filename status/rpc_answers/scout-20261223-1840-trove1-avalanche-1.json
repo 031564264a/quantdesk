@@ -1,0 +1,121 @@
+{
+ "id": "scout-20261223-1840-trove1-avalanche-1",
+ "chain": "avalanche",
+ "by": "scout",
+ "asked": "Liquity v1 型の清算（番地を絞らず）を 12-05 00:00 から約 2 日。ノートに無い小さい分家を見つける",
+ "answered_at": "2026-12-23 19:16:30 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x619af17",
+     "toBlock": "0x619c29e"
+    }
+   ],
+   "result": [],
+   "chunks": 3,
+   "chunk_blocks": 4000
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x619c29f",
+     "toBlock": "0x619d626"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x619c29f",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x619d627",
+     "toBlock": "0x619e9ae"
+    }
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x619d627",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x619e9af",
+     "toBlock": "0x619fd36"
+    }
+   ],
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x619e9af",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x4152c73dd2614c4f9fc35e8c9cf16013cd588c75b49a4c1673ecffdcbcda9403",
+       "0xea67486ed7ebe3eea8ab3390efd4a3c8aae48be5bea27df104a8af786c408434"
+      ]
+     ],
+     "fromBlock": "0x619fd37",
+     "toBlock": "0x61a09af"
+    }
+   ],
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 17245.5
+  }
+ ],
+ "busy": 1
+}
