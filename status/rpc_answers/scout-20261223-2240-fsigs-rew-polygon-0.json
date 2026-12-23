@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-fable-pc",
  "asked": "12-05 00:00〜10:00 JST。notes・requests で一度も使っていないイベントの印（清算・償還 21 個／呼んだ人への報酬 12 個）を番地を絞らず探す。公開ノードがログを断ったチェーン",
- "answered_at": "2026-12-24 00:23:57 JST",
+ "answered_at": "2026-12-24 02:21:08 JST",
  "lane": "research",
  "calls": [
   {
@@ -31,14 +31,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 98460590 is older than that; use an API key for older blocks"
    },
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x5de63ae",
-   "max_calls": 30
+   "ms": 10226.6
   },
   {
    "method": "eth_getLogs",
@@ -98,15 +94,8 @@
      "toBlock": "0x5de9e45"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x5de8abe",
-   "max_calls": 30
+   "result": [],
+   "ms": 4686.5
   },
   {
    "method": "eth_getLogs",
@@ -132,15 +121,8 @@
      "toBlock": "0x5deb1cd"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x5de9e46",
-   "max_calls": 30
+   "result": [],
+   "ms": 2796.1
   },
   {
    "method": "eth_getLogs",
@@ -172,6 +154,5 @@
    },
    "ms": 15602.4
   }
- ],
- "busy": 3
+ ]
 }
