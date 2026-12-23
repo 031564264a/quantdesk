@@ -18,7 +18,7 @@
 | 0xdd4c9e5d…（44434009） | 取り消し | **+3.567732 USDC** | +3.565323 dUSD |
 
 ## 作ったもの
-契約（dUSD のフラッシュ発行 → 清算 → Curve と frxUSD ⇔ sfrxUSD の窓口で換金 → USDC で owner へ）・単位・forge 11 件・pytest 18 件。`live/` 付き・**審査前・未デプロイ**。送る係の表（CASH・NATIVE_CG・WRAPPED_NATIVE・LLAMA_CHAIN）に frax を足した。
+契約（dUSD のフラッシュ発行 → 清算 → Curve と frxUSD ⇔ sfrxUSD の窓口で換金 → USDC で owner へ）・単位・forge 11 件・pytest 19 件。`live/` 付き・**審査前・未デプロイ**。送る係の表（CASH・NATIVE_CG・WRAPPED_NATIVE・LLAMA_CHAIN）に frax を足した。
 Fraxtal を見る単位：0 → 1。
 
 ## 見込みと、確かめていないこと
@@ -37,3 +37,6 @@ Fraxtal を見る単位：0 → 1。
 
 ## 見つけた不具合（サーバーの依頼の答え）
 earner-20261224-0140-dlend-frax-liqs の答えは「150 日で清算 2 件・エラー 0」だったが、台帳には同じ期間に 22 件ある。空の答えを返す提供元に当たると、0 件と区別できない。**依頼の答えの「0 件」は、台帳か別の読みで確かめてから使う。** この単位は同じ区間を 30 分遅れでもう 1 度読む（scan.found_again に、読み直しで見つけた数が出る）。
+
+## 追記（02:10）：サーバーでの動き
+最初の版は 20 回・errors 0・1 回 0.81 秒（中継の paper/frax が通る）。後から足した借り手の種が動いている単位に届かない作りだったので直した（前 7 人のまま → 後 28 人の見込み。次の回に確かめる）。
