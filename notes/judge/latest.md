@@ -1,54 +1,56 @@
-# 判定 2026-12-23 18:00 JST（Opus・paper 判定役、PC）
+# 判定 2026-12-23 19:00 JST（Opus・paper 判定役、PC）
 
-前回は 12-23 17:00。成績は wiki 17:42 版、前の値は 16:37 版（一部は 17:51 版まで見た）。research: 1 の単位は判定しない。
+前回は 12-23 18:00。成績は wiki 18:40 版、前の値は 17:43 版。research: 1 の単位は判定しない。
 
-**promote 2（契約を確かめて審査済みに載せた）・fix 0・demote 0・ほかは wait。** 新しい送信は無い（最後は 12:28）。paper の新しいプラスも 0。
+**promote 1（契約を確かめて審査済みに載せた）・fix 0・demote 0・ほかは wait。** 新しい送信は無い（最後は 12:28）。paper の新しいプラスは fb_liq_moonwell_split_base の +2（合計 +0.017 ドル）だけ。
 
 ## オーナーに見てほしいこと
-- **ankr の鍵：** 無効のまま（P176）。17:34 の中継の点検で、止まっている提供元は 14。確かめて戻せるのはオーナーだけ。
-- **残高：** fb_liq_rmm_gnosis は Gnosis の残高が 0（作り手が 17:36 に確認）で、入金があるまでデプロイされない。作り手の見積もりは 0.5 xDAI で足りる。いまは機会が無い（上限 0.03 ドル）ので急がない。
+- **Ethereum のガスの上限：** 作り手の提案（notes/fb/2026-12-23-1835-fb_keeper_fxusd_eth.md の末尾）は、非公開の口だけに出す単位に限り、上限を「2 gwei・1 回 5 ドル」から「利益の 5 割まで・1 回 100 ドルまで」に分けるもの。今の上限と残高（0.0029 ETH、約 4.4 ドル）では、値下がりの日の大きい窓（Yamato の +3.35 ETH など、ガスの前）は送れない。上げるなら入金も要る。この役は limits.yaml に触っていない。
+- **鍵と枠：** ankr は無効のまま（P176）、dRPC の月の無料枠も切れたまま（P177）。
+- **入金待ち（残高 0）：** CELO・PLS・xDAI、これから zkSync の ETH（fb_liq_aave3_zksync）。
 
-## promote：契約を確かめて載せた 2 単位
-| 単位 | チェーン | サーバーの回数 | paper のプラス | 見通し |
-|---|---|---|---|---|
-| fb_liq_aave3_zksync | zkSync Era | 18 | 0 | 割れてから 1〜3 ブロックで取られる。値下がりの日だけ。残りの借金は約 57,000 ドル |
-| fb_liq_rmm_gnosis | Gnosis | 5 | 0 | 預かり証が安く売られると日単位で開く。12-20 の試算は 1 取引 +71.21 ドル |
+## promote：fb_keeper_fxusd_eth（Ethereum、fxUSD の組み替え）
+- live/Contract.sol を最後まで読んだ。確かめた内容と弱いところは live/ai_reviewed.json と live/requests/fb_keeper_fxusd_eth.md にある。静的検査は問題 0、単位のテストは通る。
+- 根拠はオーナー指示（12-19 22:50・12-22 19:50）で、サーバーの paper のプラスではない（8 回・機会 0）。
+- 見通し：値下がりの日だけ。今の上限で送れるのは 12-05 の再現で 2 つの窓。この再現は作った役の測定で、動かし直していない。
+- 12-24 09:00 の vlCVX（1 回 1 ドルまで）の分は、デプロイの後も残高に残る計算。
 
-- どちらも live/Contract.sol を最後まで読んだ。確かめた内容と弱いところは live/ai_reviewed.json と live/requests/<単位>.md にある。
-- zksync は、審査済みの fb_liq_aave3_linea と契約の本体を比べ、違いはコールバック 1 つの追加だけだった。
-- rmm は、読んだ後の 17:46 に作り手が契約を変えたので、差分を読んで新しい版で載せた。
-- 根拠はオーナー指示（12-19 22:50・12-22 19:50）で、サーバーの paper のプラスではない。過去の再現は作った役の測定で、動かし直していない。
-- 未確認：デプロイ、zkSync の残高、送る直前の閉じ込めの確認が zkSync で動くか（依頼 opus-20261223-1830-sendcheck-zksync の答え待ち）。
+## 載せなかった：fb_redeem_yamato_eth（wait）
+契約（sha256:6dacf449cc8fe5273886bd9ff40675470c2b7a7518ce424dbfec33c2ba4d9cae）は最後まで読み、守りに問題は見つからなかった。owner だけ・呼び元と実行中の印・宛先は定数・CJPY が残れば取り消し・利益は WETH で owner へ。
+載せない理由は上限：1 回 約 300 万ガスなので、1 回 5 ドルでは約 1.1 gwei までしか払えない。12-05 に開いた時の基本料金は 15.8〜53 gwei だった。今デプロイしても残高を減らすだけになる。
+待つ出来事：ガスの上限が変わるか、償還できる枠（cap_cjpy、いま 0）が低いガスの日に開くこと。
 
 ## 前回の分の確認
-- **P175（fb_liq_aave2_avax）は効いた：** 直しが入った 17:03 の版から 17:51 の版まで、機会は 78 のまま +0（前は 26 / 時）。17:44 に会話の Opus が借り手の一覧を広げたので、機会は増えうる。
-- **デプロイ：** fb_liq_morphopre_base・fb_liq_fraxlend_hyperevm・fb_liq_midnight_eth（会話の Opus が 17:19 に載せた）は、止まっている一覧に無い。デプロイ済みとみられるが、契約の番地は読めていない。fb_keeper_mento_cdp_celo は入金待ち。
-- **見張りの人数：** morphopre_base 0 → 6 人、fraxlend 0 → 3 人（借金 39,560 USDT0）。どちらも集め方の直しが効いた。
-- **RPC の断り：** 鍵の断りが残る単位の記録は 72 → 21。代わりに 17:33 の版から「月の無料枠を使い切った」が 54 → 67 件（17:42）。会話の Opus が 17:41 に外し方を足し（1f6f2d248）、17:48 の版で 34 件。errors の増えはほぼこの 2 つなので、単位の fix にはしない。
-- **本番 liq_flash_l2（Polygon）：** 見張りの一覧が 87 分更新されていない（17:51）。無料枠の断りが原因とみられ、直しは反映待ち。
+- **デプロイ：** fb_liq_aave3_zksync・fb_liq_rmm_gnosis はどちらも deposit_needed（残高 0）。契約の関門は通っている。
+- **zkSync の送る直前の確認：** 依頼の答えは「使える方法が無い」（eth_simulateV1 は無し、debug_traceCall は引数の形で断り）。稼ぎ手が 18:17 に残高の比べへ直した（P178）。本物の取引では、まだ動いていない。
+- **errors の合計（research を除く）：** 17:22→17:43 は +1,819、17:43→18:40 は +698。無料枠の断りが出ている単位は 26 → 10、鍵の断りは 6 → 3。中継の直しが効いた。残りは中継と提供元の側の断りが中心なので、単位の fix にはしない。
+- **moonwell_split_base の +2：** どちらも依頼には至っていない。単位が「次の回で確かめ直す」3 回・「余裕が足りない」1 回で止めた。1 件 0.01 ドル前後なので、直さない。
+- **稼ぎ手が 18:33 に止めた 2 単位**（fb_liq_aavefork_avax_b702・fb_liq_aavefork_arb）は、記録どおり機会 0。戻さない。
 
-| 次に比べる値 | 16:37 版 | 17:42 版 |
+| 次に比べる値 | 17:43 版 | 18:40 版 |
 |---|---|---|
-| fb_liq_aave2_avax の機会 / errors | 65 / 815 | 78 / 1,027 |
-| fb_liq_aave2_poly_3f4a の errors | 977 | 1,326 |
-| fb_liq_fraxlend_hyperevm の回 / errors | 0 / 0 | 276 / 115 |
-| fb_liq_morpho_eth の機会 / 回 / errors | 1,358 / 2,322 / 73 | 1,477 / 2,454 / 75 |
-| fb_liq_moola_celo の機会 / プラス / errors | 28 / 1 / 65 | 34 / 1 / 72 |
-| fb_liq_moonwell_split_base の機会 / プラス / errors | 118 / 16 / 1,221 | 118 / 16 / 1,408 |
-| fb_redeem_base_6b29 の機会 / errors | 8 / 400 | 8 / 614 |
-| fb_morpho_hold_base の機会 / errors | 18,512 / 297 | 18,636 / 312 |
+| fb_liq_aave2_avax の機会 / errors | 78 / 1,027 | 78 / 1,047 |
+| fb_liq_aave2_poly_3f4a の errors | 1,326 | 1,354 |
+| fb_liq_aavefork_bsc_cb06 の errors | 2,162 | 2,323 |
+| fb_liq_fraxlend_hyperevm の回 / errors | 276 / 115 | 571 / 162 |
+| fb_liq_hyperlend_alg_hyperevm の errors | 110 | 148 |
+| fb_liq_morpho_eth の機会 / 回 / errors | 1,477 / 2,454 / 75 | 1,481 / 2,566 / 75 |
+| fb_liq_moola_celo の機会 / プラス / errors | 34 / 1 / 72 | 40 / 1 / 75 |
+| fb_liq_moonwell_split_base の機会 / プラス / errors | 118 / 16 / 1,408 | 122 / 18 / 1,411 |
+| fb_redeem_base_6b29 の機会 / errors | 8 / 614 | 8 / 622 |
+| fb_morpho_hold_base の機会 / errors | 18,636 / 312 | 18,749 / 317 |
 
-fb_liq_morpho_eth の +119 は全部が売りの取り消し（売り先の無い担保の試し直し）。プラスは 0。
+aavefork_bsc_cb06 の errors +161 は、古いログを読む所だけの断り（P176）。新しい側の読みは最新まで進んでいる（scan.fwd 141,002,084、先頭 141,002,085）。
 
 ## deposit_needed（入金はオーナーだけ）
-fb_liq_moola_celo・fb_keeper_mento_cdp_celo（CELO 残高 0）・fb_keeper_liquidloans_pls（PLS 残高 0）。これから fb_liq_rmm_gnosis（xDAI 残高 0）。
+fb_liq_moola_celo・fb_keeper_mento_cdp_celo（CELO）、fb_keeper_liquidloans_pls（PLS）、fb_liq_rmm_gnosis（xDAI）、fb_liq_aave3_zksync（zkSync の ETH）。どれも残高 0。
 
 ## wait（待っている出来事）
 - 清算の単位（fb_liq_*）：割れた、小口でない借り手。fb_liq_morpho_eth は回数を理由に止めない。
-- fb_liq_morphopre_eth：静かな日の小口が paper でプラスになったら出す。この 1 時間に 1 件を他人に取られた（返済 0.003 枚の小口）。
-- fb_liq_midnight_eth：期限 12-26 00:00 JST。fb_liq_amply_zkcro：担保の残る割れた口座。
-- fb_keeper_rain_poly・fb_keeper_vlcvx_kick_eth：12-24 09:00 JST。vlcvx の予行は +168.73 ドル（ガス代を引いた後、先を越されなければの額）。fb_keeper_curve_fees_eth：月曜の回収。fb_keeper_cooler_eth：01-10 ごろの回で載せる。
-- fb_auction_comet_multi・fb_keeper_arcadia_base・ripcord・usdn_eth・liquity2_eth・enosys_flr・liquidloans_pls・fb_auction_hai_op：値下がり。ripcord で一番近いのは Ethereum の GOLD3x（あと 1.89%）。
+- fb_liq_midnight_eth：期限 12-26 00:00 JST。fb_liq_morphopre_eth：静かな日の小口が paper でプラスになったら出す。fb_liq_amply_zkcro：担保の残る割れた口座。
+- fb_keeper_rain_poly・fb_keeper_vlcvx_kick_eth：12-24 09:00 JST。vlcvx の予行は +165.75 ドル（ガス代を引いた後、29 人分、先を越されなければの額。本番は 1 回 1 ドルの上限に合わせて人数を絞るので、これより小さい）。
+- fb_keeper_curve_fees_eth：12-28 09:00 JST。fb_keeper_cooler_eth：01-14 の期限（01-10 ごろの回で載せる）。
+- fb_auction_comet_multi・fb_keeper_arcadia_base・ripcord・usdn_eth・liquity2_eth・enosys_flr・liquidloans_pls・fb_auction_hai_op：値下がり。
 - fb_auction_folio_base：次の競売。fb_redeem_lai_bsc・zkusd_linea：安い売り物。fb_redeem_base_6b29：償還の差。fb_keeper_sovryn_rsk：protocol の再開。
 - fb_morpho_hold_arb・base（8・9 のまま）：担保を持ち続ける手口なので出さない。ds_bridged_lag_measure・cx_*・fb_probe_flr_pending：判定は変わらず。
 
