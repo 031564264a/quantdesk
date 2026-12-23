@@ -12,10 +12,18 @@
   2. 更新の取引が pending に現れる → 「更新 → 清算」の順に並べた試算（eth_simulateV1）を同時に出す
   3. 試算が成功し、ガス代の上限を引いて黒字で、利益が換金できる通貨のときだけ送る（守りは bot.py の send と同じ）
 SEND が False の間は送らず、間に合っていたか（競争相手の取引が見えた時刻との差）だけを記録する。
+
+12-24（notes/2026-12-24-0200-polygon-follow-faster.md）：
+  - 1 本目（自分あての 0 円）は中身が番号とガス価格だけで決まるので、試算を待つ間に署名しておく（presign）。
+    送るのは今までどおり、試算が通って守りを全部通った後だけ。試算の後に残る署名は清算の 1 回。
+  - type 2 でチップと上限が違う更新も対象にする。チップと上限をそのまま写せば、base fee がいくつでも更新と同じ順位になる。
+    ガス代の見積もり・1 回と 1 日の上限・残高の確認は、上限（maxFeePerGas）の方で数える（多めに数える側）。
 """
 import itertools
 import threading
 import time
+from collections import OrderedDict
+from concurrent.futures import ThreadPoolExecutor
 
 from eth_abi import decode, encode
 
@@ -30,6 +38,12 @@ PREP_SEC, PLAN_SEC, FEED_SEC = 20, 180, 3600
 GAS_SIM = 3_000_000
 GAS_SPLIT = 6_000_000            # 分けて売る組（12-23 の再現：99490305 で 386 万・99489697 で 292 万。300 万では必ず取り消しになる）
 GAS_SPEC = 24_000_000            # 1 回の試算に並べる清算のガスの合計（前と同じ 8 人 × 300 万。提供元の上限を超えないように）
+# 12-24：1 本目（自分あて）を試算の間に署名しておく。KMS の署名は 1 回ごとに料金がかかるので、1 日の回数に上限を置く。
+# Aave の feed の更新は 1 日 約 24,500 件（12-24 の 400 ブロックで 170 件）だが、同じ番号・同じ価格の 1 本は使い回すので、
+# 署名は価格の種類の数だけ（同じ 400 ブロックで 16 種類＝1 日 約 2,300 回）。上限を超えた後は前と同じ（試算の後に 2 本とも署名）
+PRESIGN = True
+PRESIGN_MAX_DAY = 5_000
+PRESIGN_KEEP = 16                # 覚えておく署名済みの 1 本目の数（最近使った順。番号が進めば古いものは使えないので捨てる）
 
 
 def gas_cap(plan):
@@ -128,12 +142,32 @@ def inner_target(tx):
     return ("0x" + d[34:74]).lower() if d.startswith(FORWARD) and len(d) >= 74 else None
 
 
+class Fee(int):
+    """更新の取引のガス価格。値そのものは上限（maxFeePerGas。ガス代・上限・残高はこれで数える）、tip はチップ。
+    legacy と、チップ＝上限の type 2 は tip も同じ値。"""
+    def __new__(cls, cap, tip=None):
+        o = super().__new__(cls, cap)
+        o.tip = int(cap) if tip is None else int(tip)
+        return o
+
+
+def fees(price, add=0):
+    """(チップ, 上限)。add は後ろに並べる wei（清算は 1）。両方に同じだけ足すので、base fee がいくつでも順位は更新＋add。"""
+    return int(getattr(price, "tip", price)) + add, int(price) + add
+
+
 def gas_price(tx):
-    """更新の取引のガス価格。後ろに並ぶために同じ値を使う。読めなければ None。"""
-    v = tx.get("maxFeePerGas") or tx.get("gasPrice")
-    if tx.get("type") in ("0x2", 2) and tx.get("maxPriorityFeePerGas") != tx.get("maxFeePerGas"):
-        return None       # base fee しだいで順番が変わる更新は対象にしない
-    return int(v, 16) if v else None
+    """更新の取引のガス価格（Fee）。後ろに並ぶために同じ値を使う。読めなければ None。
+    12-24：type 2 でチップと上限が違う更新も、2 つをそのまま写す（前は対象外）。順位は min(チップ, 上限 − base fee) で決まるので、
+    2 つとも同じなら base fee がいくつでも更新と同じ順位になる。"""
+    try:
+        if tx.get("type") in ("0x2", 2):
+            cap, tip = int(tx["maxFeePerGas"], 16), int(tx["maxPriorityFeePerGas"], 16)
+            return Fee(cap, tip) if 0 < tip <= cap else None
+        v = tx.get("gasPrice") or tx.get("maxFeePerGas")
+        return Fee(int(v, 16)) if v and int(v, 16) > 0 else None
+    except (KeyError, TypeError, ValueError):
+        return None       # 読めない更新は対象にしない
 
 
 def amounts(debt_bal, debt_usd, total_debt_usd):
@@ -145,6 +179,10 @@ def amounts(debt_bal, debt_usd, total_debt_usd):
     if debt_usd < 5000:
         return [debt_bal // 2, full]
     return [debt_bal // 2] + [int(debt_bal * u / debt_usd) for u in (10_000, 5_000, 2_500) if u < debt_usd / 2]
+
+
+class AnchorSent(Exception):
+    """1 本目（自分あて）を出した後で、清算を出せなかった。RuntimeError にしない（guarded_send が最悪の額を損として数える）。"""
 
 
 class Follow(threading.Thread):
@@ -163,6 +201,8 @@ class Follow(threading.Thread):
         self.done = {}
         self.box = api.outbox(self.n)      # 番号は、同じチェーンを見張る bot.py の送信と共有する
         self.ms = []
+        # 先に署名した 1 本目：{(番号, チップ, 上限): 署名済みの取引}。別のプールで署名する（api.submit の POOL の中で待つと詰まる）
+        self.anchors, self.alock, self.pre_pool, self.pre_job, self.pre_day = OrderedDict(), threading.Lock(), ThreadPoolExecutor(2), None, ["", 0]
 
     amounts = staticmethod(amounts)      # Aave v2（follow_v2.py）は半分だけ
     MORE_GETS = ()
@@ -314,9 +354,12 @@ class Follow(threading.Thread):
                 if 1 <= hf < NEAR_HF:
                     near.append((hf, u))
         near.sort()
+        # 12-24：見張りの幅が足りているかを数字で見る（HF が NEAR_HF 未満の人数と、切り捨てた後のいちばん遠い人の HF）
+        self.s["near_band"] = len(near)
         near = near[:NEAR_MAX]
         self.near = near
         self.s["near"] = len(near)
+        self.s["near_max_hf"] = round(near[-1][0], 5) if near else None
         now = time.time()
         for _, u in near:
             old = self.plans.get(u)
@@ -409,12 +452,16 @@ class Follow(threading.Thread):
             return None
         self.s["aave_updates"] += 1
         price, near = gas_price(tx), [(h, u) for h, u in self.near if self.plans.get(u, (0, []))[1]]
+        if price is not None and price.tip != price:
+            self.s["float_updates"] = self.s.get("float_updates", 0) + 1      # チップと上限が違う更新の数（12-24 から対象）
         if price is None or not near:
             return None
         est = lambda u: self.plans[u][1][0]["est_usd"]  # noqa: E731
         spec = within_gas([(u, self.plans[u][1][0]) for u in sorted([u for h, u in near if h < SPEC_HF], key=est, reverse=True)[:SPEC_MAX]])
         # 番号（nonce）は試算と同時に読み始める（前は送る直前に読んでいた）。新しさは同じ
         nonce = self.api.submit(self.api.rpc, self.n, "eth_getTransactionCount", [self.api.OWNER, "pending"]) if SEND and self.api.MODE == "send" else None
+        if nonce is not None and PRESIGN:      # 1 本目（自分あて）を、試算を待つ間に署名しておく。送るのは守りを通った後だけ
+            self.pre_job = self.pre_pool.submit(self.presign, nonce, price)
         tried = {u for u, _ in spec}
         try:
             hf, got = self.sim_all(tx, [u for _, u in near], spec)
@@ -435,7 +482,7 @@ class Follow(threading.Thread):
         if not got or any(est(u) > 1.5 * max(r["profit_usd"] for r in got) for u in hit if u not in {r["user"] for r in got}):
             more = [self.api.submit(self.sim_liq, tx, u, p) for u, p in rest[:12]]
             got += [r for j in more if (r := j.result())]
-        ev = {"event": "follow", "chain": self.n, "t": t_seen, "oracle_tx": tx["hash"], "gas_gwei": price / 1e9, "hit": hit[:5],
+        ev = {"event": "follow", "chain": self.n, "t": t_seen, "oracle_tx": tx["hash"], "gas_gwei": price / 1e9, "tip_gwei": price.tip / 1e9, "hit": hit[:5],
               "hf_ms": round((t_hf - t_seen) * 1000), "ready_ms": round((time.time() - t_seen) * 1000), "ok": len(got)}
         top = {}
         for x in sorted(got, key=lambda r: -r["profit_usd"]):
@@ -522,6 +569,49 @@ class Follow(threading.Thread):
         with self.box.lock:       # 更新が続けて来ると別のスレッドが同時に送る。同じ番号を使わない
             return self._send2(data, gas, cost, price, nonce)
 
+    # ---- 1 本目（自分あて）を先に署名しておく ----
+    def anchor_tx(self, nonce, tip, cap):
+        """自分あての 0 円・21,000 ガス。中身は番号とガス価格だけで決まる（先に署名したものも、後で署名するものも同じ）。"""
+        return {"chainId": self.ch.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": cap,
+                "gas": 21000, "to": self.api.OWNER, "value": 0, "data": "0x"}
+
+    def presign(self, early, price):
+        """試算を待つ間に 1 本目を署名して覚える。ここでは送らない（送るのは _send2。守りを通った後）。
+        署名できなくても何も変わらない（_send2 が前と同じく 2 本とも署名する）。"""
+        try:
+            day = time.strftime("%Y-%m-%d", time.gmtime())
+            if self.pre_day[0] != day:
+                self.pre_day[:] = [day, 0]
+            tip, cap = fees(price)
+            key = (self.box.next_nonce(int(early.result(2), 16)), tip, cap)
+            with self.alock:
+                if key in self.anchors:      # 同じ番号・同じ価格の 1 本はもうある（中身が同じ）
+                    self.anchors.move_to_end(key)
+                    self.s["presign_cached"] = self.s.get("presign_cached", 0) + 1
+                    return
+                if self.pre_day[1] >= PRESIGN_MAX_DAY:
+                    self.s["presign_over_day"] = self.s.get("presign_over_day", 0) + 1
+                    return
+                self.pre_day[1] += 1
+            t = time.time()
+            raw = self.api.sign_tx(self.anchor_tx(*key), self.ch.signer)
+            self._sign_ms(t)
+            with self.alock:
+                self.anchors[key] = raw
+                while len(self.anchors) > PRESIGN_KEEP:
+                    self.anchors.popitem(last=False)
+            self.s["presigned"] = self.s.get("presigned", 0) + 1
+            self.s["presigned_today"] = self.pre_day[1]
+        except Exception as e:  # noqa: BLE001
+            self.s["presign_failed"] = self.s.get("presign_failed", 0) + 1
+            self.s["presign_error"] = f"{type(e).__name__}: {e}"[:160]
+
+    def _sign_ms(self, t):
+        """KMS の署名 1 回の所要（最近 50 回）。前は記録が無かった。"""
+        self.sign_ms = (getattr(self, "sign_ms", None) or [])[-49:] + [round((time.time() - t) * 1000)]
+        x = sorted(self.sign_ms)
+        self.s["sign_ms"] = {"p50": x[len(x) // 2], "p90": x[int((len(x) - 1) * 0.9)], "n": len(x)}
+
     def send_more(self, best, gas, cost, price):
         """2 人目から：先に出した清算のすぐ次の番号で 1 本だけ。値段は同じ（1 wei だけ高い）なので、1 人目のすぐ後ろに入る。"""
         a, ch = self.api, self.ch
@@ -531,7 +621,8 @@ class Follow(threading.Thread):
             if time.time() - self.box.at > 5:      # 1 人目から離れすぎた（番号が分からない）
                 raise RuntimeError("first tx is too old")
             nonce = self.box.last + 1
-            raw = a.sign_tx({"chainId": ch.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": price + 1, "maxFeePerGas": price + 1,
+            tip, cap = fees(price, 1)
+            raw = a.sign_tx({"chainId": ch.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": cap,
                              "gas": gas, "to": ch.contract, "value": 0, "data": "0x" + data.hex()}, ch.signer)
             h = a.rpc(self.n, "eth_sendRawTransaction", [raw])
             self.box.last, self.box.at = nonce, time.time()
@@ -547,13 +638,29 @@ class Follow(threading.Thread):
         except Exception:  # noqa: BLE001
             nonce = int(a.rpc(self.n, "eth_getTransactionCount", [a.OWNER, "pending"]), 16)
         nonce = self.box.next_nonce(nonce)       # 送った直後は、別の提供元の pending にまだ出ていないことがある
-        mk = lambda i, p, g, to, d: {"chainId": ch.c["chain_id"], "nonce": nonce + i, "maxPriorityFeePerGas": p, "maxFeePerGas": p,  # noqa: E731
-                                     "gas": g, "to": to, "value": 0, "data": d}
-        raws = [j.result() for j in [a.submit(a.sign_tx, t, ch.signer) for t in
-                                     (mk(0, price, 21000, a.OWNER, "0x"), mk(1, price + 1, gas, ch.contract, "0x" + data.hex()))]]
-        first = a.submit(a.rpc, self.n, "eth_sendRawTransaction", [raws[0]])
-        time.sleep(SEND_GAP_SEC)
+        (tip, cap), (tip1, cap1) = fees(price), fees(price, 1)
+        liq = {"chainId": ch.c["chain_id"], "nonce": nonce + 1, "maxPriorityFeePerGas": tip1, "maxFeePerGas": cap1,
+               "gas": gas, "to": ch.contract, "value": 0, "data": "0x" + data.hex()}
+        with self.alock:      # 先に署名した 1 本目。番号か価格が違えば使わない（番号が進んだ・別の更新のもの）
+            ready = self.anchors.pop((nonce, tip, cap), None)
+        t0 = time.time()
+        if ready is None:     # 前と同じ：2 本を同時に署名してから出す
+            raws = [j.result() for j in [a.submit(a.sign_tx, t, ch.signer) for t in (self.anchor_tx(nonce, tip, cap), liq)]]
+            self._sign_ms(t0)
+            first, t1 = a.submit(a.rpc, self.n, "eth_sendRawTransaction", [raws[0]]), time.time()
+        else:                 # 1 本目は清算の署名を待たずに出す（同じ価格の中は着いた順）。清算の署名はその間に 1 回
+            first, t1 = a.submit(a.rpc, self.n, "eth_sendRawTransaction", [ready]), time.time()
+            try:
+                raws = [ready, a.sign_tx(liq, ch.signer)]
+            except Exception as e:  # noqa: BLE001  1 本目はもう出た：番号を進め、最悪の額を損に数えさせる（guarded_send）
+                self.box.last, self.box.at = nonce, time.time()
+                raise AnchorSent(f"{type(e).__name__}: {e}"[:160]) from e
+            self._sign_ms(t1)
+            self.s["presign_used"] = self.s.get("presign_used", 0) + 1
+        time.sleep(max(0.0, SEND_GAP_SEC - (time.time() - t1)))
         h = a.rpc(self.n, "eth_sendRawTransaction", [raws[1]])
+        self.s["send_timing"] = (self.s.get("send_timing") or [])[-9:] + [{"presigned": ready is not None, "first_ms": round((t1 - t0) * 1000),
+                                                                           "liq_ms": round((time.time() - t0) * 1000)}]
         try:
             first.result(8)
         except Exception as e:  # noqa: BLE001

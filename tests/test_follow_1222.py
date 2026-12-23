@@ -211,10 +211,14 @@ def test_not_ready(fx, monkeypatch, kw, key):
         assert fx.s[key] == 1
 
 
-def test_unrelated_feed_and_floating_price_make_no_rpc(fx, monkeypatch):
+def test_unrelated_feed_and_unreadable_price_make_no_rpc(fx, monkeypatch):
+    """12-24：チップと上限が違う更新は対象になった（下の test_floating_…）。読めない価格の更新は今までどおり何もしない。"""
     monkeypatch.setattr(bot, "rpc", lambda *a, **k: pytest.fail("rpc"))
     assert go(fx, oracle_tx(to="0x" + "cd" * 20)) is None
-    assert go(fx, oracle_tx(type="0x2", maxFeePerGas=hex(P), maxPriorityFeePerGas=hex(P - 5))) is None
+    assert go(fx, oracle_tx(type="0x2", maxFeePerGas=hex(P))) is None                                          # チップが無い
+    assert go(fx, oracle_tx(type="0x2", maxFeePerGas=hex(P), maxPriorityFeePerGas=hex(P + 5))) is None         # チップが上限より大きい
+    assert go(fx, oracle_tx(type="0x2", maxFeePerGas="zz", maxPriorityFeePerGas=hex(P))) is None
+    assert go(fx, oracle_tx(gasPrice="0x0")) is None
 
 
 def test_guards_not_cash_kill_limit_balance(fx, monkeypatch):
@@ -393,3 +397,228 @@ def test_a_refused_follower_keeps_the_first_and_frees_its_hold(fx, monkeypatch, 
     go(fx)
     assert [ev["user"] for ev, s in laters] == [users[0]] and laters[0][1][0] == "0xh8"
     assert fx.ch.ledger.held == pytest.approx(laters[0][1][2]) and fx.s["errors"] == 1 and fx.box.last == 8
+
+
+# ---- 12-24：1 本目を先に署名する・チップと上限が違う更新（notes/2026-12-24-0200-polygon-follow-faster.md） ----
+BEST = {"collateral": WPOL, "debt": USDC, "amount": 10 ** 8, "fee": "direct:500", "path": b"\x01" * 43, "debt_price": 10 ** 8, "debt_dec": 6,
+        "est_usd": 15.0, "user": USER, "profit": 18 * 10 ** 6, "profit_usd": 18.0, "gas_used": 900_000}
+
+
+def test_gas_price_copies_tip_and_cap():
+    g = follow.gas_price
+    assert g({"type": "0x0", "gasPrice": hex(P)}) == P and g({"type": "0x0", "gasPrice": hex(P)}).tip == P
+    same = g({"type": "0x2", "maxFeePerGas": hex(P), "maxPriorityFeePerGas": hex(P), "gasPrice": hex(P - 9)})
+    assert same == P and same.tip == P                                  # type 2 は gasPrice（実効の値）ではなく上限を使う
+    fl = g({"type": "0x2", "maxFeePerGas": hex(4 * P), "maxPriorityFeePerGas": hex(P // 4)})
+    assert fl == 4 * P and fl.tip == P // 4
+    assert follow.fees(fl) == (P // 4, 4 * P) and follow.fees(fl, 1) == (P // 4 + 1, 4 * P + 1)
+    assert follow.fees(P, 1) == (P + 1, P + 1)                          # ただの整数（前からの呼び方）はチップ＝上限
+
+
+def live(fx, monkeypatch, hold_sim=True, sign=None, **kw):
+    """本番（MODE=send）の 1 回分。署名と送信を順に記録する。hold_sim：試算の返事を、先の署名が終わるまで待たせる。"""
+    log, sim = [], sim_rpc(**kw)
+
+    def rpc(chain, method, params, timeout=8, bulk=False):
+        if method == "eth_sendRawTransaction":
+            log.append(("send", params[0]))
+            return "0xh%d" % params[0]["nonce"]
+        if method == "eth_simulateV1" and hold_sim and fx.pre_job is not None:
+            fx.pre_job.result(5)
+        if method == "eth_simulateV1":
+            log.append(("sim", None))
+        return sim(chain, method, params, timeout, bulk)
+
+    def sign_tx(tx, signer):
+        log.append(("sign", tx))
+        return sign(tx) if sign else tx
+    monkeypatch.setattr(bot, "rpc", rpc)
+    monkeypatch.setattr(bot, "sign_tx", sign_tx)
+    monkeypatch.setattr(bot, "MODE", "send")
+    return log
+
+
+def test_first_tx_is_signed_while_simulating_and_sent_before_the_second_signature(fx, monkeypatch):
+    """前：試算の後に署名 2 回 → 1 本目。後：1 本目は試算の間に署名済みで、試算の後は「1 本目を送る → 清算を署名 → 清算を送る」。"""
+    log = live(fx, monkeypatch)
+    ev = go(fx)
+    kinds = [k for k, _ in log]
+    assert ev["sent"][0] == "0xh8" and kinds.index("sign") < kinds.index("sim")          # 1 本目の署名は試算の返事より前
+    after = log[kinds.index("sim") + 1:]
+    assert [k for k, _ in after if k == "sign"] == ["sign"]                               # 試算の後の署名は 1 回（清算）
+    a, b = [t for k, t in after if k == "send"]
+    assert (a["nonce"], a["to"], a["gas"], a["value"], a["data"]) == (7, bot.OWNER, 21000, 0, "0x") and a["maxFeePerGas"] == a["maxPriorityFeePerGas"] == P
+    assert (b["nonce"], b["to"], b["value"]) == (8, fx.ch.contract, 0) and b["maxFeePerGas"] == b["maxPriorityFeePerGas"] == P + 1
+    sends = [i for i, (k, t) in enumerate(after) if k == "send"]
+    liq_sign = next(i for i, (k, t) in enumerate(after) if k == "sign")
+    assert after[liq_sign][1]["to"] == fx.ch.contract and liq_sign < sends[1]             # 清算は署名してから送る
+    assert fx.s["presigned"] == 1 and fx.s["presign_used"] == 1 and fx.anchors == {} and fx.box.last == 8
+    assert fx.s["send_timing"][-1]["presigned"] is True and fx.s["sign_ms"]["n"] == 2
+
+
+@pytest.mark.parametrize("kw,skip", [({"hf": 1.0001}, None), ({"liq_ok": False}, None), ({"profit": 20_000}, "not_positive"), ({}, "kill_switch"),
+                                     ({}, "balance"), ({}, "daily_loss_limit"), ({}, "quiet")])
+def test_a_presigned_first_tx_is_never_sent_without_the_guards(fx, monkeypatch, kw, skip):
+    """先に署名してあっても、試算が通らない・赤字・停止スイッチ・残高・1 日の上限・RAIN の時間のどれかに掛かれば 1 本も送らない。"""
+    log = live(fx, monkeypatch, **kw)
+    if skip == "kill_switch":
+        bot.KILL.write_text("")
+    if skip == "balance":
+        fx.balance = 10 ** 17
+    if skip == "daily_loss_limit":
+        fx.ch.ledger.add(loss_usd=1.999)
+    if skip == "quiet":
+        monkeypatch.setattr(bot, "quiet", lambda chain, now=None: True)
+    ev = go(fx)
+    fx.pre_job.result(5)
+    assert [k for k, _ in log if k == "send"] == [] and fx.s["sent"] == 0 and fx.s["presigned"] == 1
+    assert [t["to"] for k, t in log if k == "sign"] == [bot.OWNER]                        # 署名したのは自分あての 1 本だけ
+    if skip:
+        assert ev["skip"] == skip
+
+
+def test_not_cash_debt_is_not_sent_even_with_a_presigned_first_tx(fx, monkeypatch):
+    log = live(fx, monkeypatch)
+    fx.plans[USER][1][0]["debt"] = LINK
+    assert go(fx)["skip"] == "not_cash" and [k for k, _ in log if k == "send"] == []
+
+
+def test_no_presign_outside_live_mode(fx, monkeypatch):
+    log = live(fx, monkeypatch)
+    monkeypatch.setattr(bot, "MODE", "dryrun")
+    assert go(fx)["sent"] is None and fx.pre_job is None and [k for k, _ in log if k in ("sign", "send")] == []
+
+
+def test_a_stale_presigned_tx_is_not_used_when_the_nonce_moved(fx, monkeypatch):
+    """先の署名の後に、同じアドレスの別の送信で番号が進んだ：古い 1 本は使わず、前と同じく 2 本とも署名する。"""
+    log = live(fx, monkeypatch)
+    fx.anchors[(7, P, P)] = {"stale": True}
+    fx.box.last, fx.box.at = 8, time.time()
+    h, _, _ = fx.send(BEST, 1_170_000, 0.02, follow.Fee(P))
+    sent = [t for k, t in log if k == "send"]
+    assert h == "0xh10" and [t["nonce"] for t in sent] == [9, 10] and all("stale" not in t for t in sent)
+    assert sorted(t["nonce"] for k, t in log if k == "sign") == [9, 10] and fx.s.get("presign_used", 0) == 0
+    assert fx.s["send_timing"][-1]["presigned"] is False
+
+
+def test_a_presigned_tx_for_another_price_is_not_used(fx, monkeypatch):
+    log = live(fx, monkeypatch)
+    fx.anchors[(7, P - 1, P)] = {"other": True}
+    fx.anchors[(7, P, P + 1)] = {"other": True}
+    fx.send(BEST, 1_170_000, 0.02, follow.Fee(P))
+    assert all("other" not in t for k, t in log if k == "send") and len([1 for k, _ in log if k == "sign"]) == 2
+
+
+def test_same_nonce_and_price_is_signed_once(fx, monkeypatch):
+    """更新が続いても、番号と価格が同じなら 1 本目の署名（KMS）は 1 回だけ。"""
+    log = live(fx, monkeypatch, hf=1.0001)
+    for _ in range(3):
+        go(fx)
+        fx.pre_job.result(5)
+    assert len([1 for k, _ in log if k == "sign"]) == 1 and fx.s["presigned"] == 1 and fx.s["presign_cached"] == 2
+    go(fx, oracle_tx(gasPrice=hex(P + 10 ** 9)))
+    fx.pre_job.result(5)
+    assert fx.s["presigned"] == 2 and set(fx.anchors) == {(7, P, P), (7, P + 10 ** 9, P + 10 ** 9)}
+
+
+def test_presign_has_a_daily_cap_and_a_small_memory(fx, monkeypatch):
+    log = live(fx, monkeypatch, hf=1.0001)
+    monkeypatch.setattr(follow, "PRESIGN_MAX_DAY", 2)
+    monkeypatch.setattr(follow, "PRESIGN_KEEP", 1)
+    for i in range(4):
+        go(fx, oracle_tx(gasPrice=hex(P + i)))
+        fx.pre_job.result(5)
+    assert len([1 for k, _ in log if k == "sign"]) == 2 and fx.s["presign_over_day"] == 2 and list(fx.anchors) == [(7, P + 1, P + 1)]
+
+
+def test_the_most_used_price_stays_in_memory(fx, monkeypatch):
+    """よく来る価格（12-24 の実測で 170 件中 125 件が同じ 325 gwei）の 1 本は、ほかの価格が続いても捨てない（最近使った順）。"""
+    log = live(fx, monkeypatch, hf=1.0001)
+    monkeypatch.setattr(follow, "PRESIGN_KEEP", 2)
+    for d in (0, 1, 0, 2, 0, 3, 0):
+        go(fx, oracle_tx(gasPrice=hex(P + d)))
+        fx.pre_job.result(5)
+    assert len([1 for k, _ in log if k == "sign"]) == 4 and list(fx.anchors) == [(7, P + 3, P + 3), (7, P, P)]
+
+
+def test_send_still_works_when_presign_fails(fx, monkeypatch):
+    """先の署名が失敗しても、前と同じ道（試算の後に 2 本とも署名）で送る。"""
+    n = []
+
+    def sign(tx):
+        n.append(1)
+        if len(n) == 1:
+            raise OSError("kms throttled")
+        return tx
+    log = live(fx, monkeypatch, sign=sign)
+    ev = go(fx)
+    assert ev["sent"][0] == "0xh8" and fx.s["presign_failed"] == 1 and [t["nonce"] for k, t in log if k == "send"] == [7, 8]
+    assert fx.s["send_timing"][-1]["presigned"] is False
+
+
+def test_a_failed_second_signature_after_the_first_was_sent_counts_the_worst_case(fx, monkeypatch):
+    """1 本目を出した後で清算の署名に失敗：番号を 1 つ進め、最悪の額を損に数える（1 日の上限に入る）。"""
+    def sign(tx):
+        if tx["to"] != bot.OWNER:
+            raise RuntimeError("kms down")
+        return tx
+    log = live(fx, monkeypatch, sign=sign)
+    with pytest.raises(follow.AnchorSent):
+        go(fx)
+    for _ in range(200):                  # 1 本目の送信は裏のスレッド
+        if any(k == "send" for k, _ in log):
+            break
+        time.sleep(0.01)
+    assert [t["nonce"] for k, t in log if k == "send"] == [7] and fx.box.last == 7
+    assert fx.ch.ledger.rows and fx.ch.ledger.rows[-1]["loss_usd"] > 0 and fx.ch.ledger.held == 0 and fx.s["sent"] == 0
+
+
+def test_floating_fee_update_is_followed_with_the_same_tip_and_cap(fx, monkeypatch):
+    """12-24：type 2 でチップと上限が違う更新。1 本目は 2 つをそのまま写し、清算は両方 1 wei 高い。費用は上限で数える。"""
+    tip, cap = 75 * 10 ** 9, 400 * 10 ** 9
+    log = live(fx, monkeypatch)
+    ev = go(fx, oracle_tx(type="0x2", maxFeePerGas=hex(cap), maxPriorityFeePerGas=hex(tip), gasPrice=hex(325 * 10 ** 9)))
+    a, b = [t for k, t in log if k == "send"]
+    assert (a["maxPriorityFeePerGas"], a["maxFeePerGas"]) == (tip, cap) and (b["maxPriorityFeePerGas"], b["maxFeePerGas"]) == (tip + 1, cap + 1)
+    assert ev["gas_gwei"] == 400 and ev["tip_gwei"] == 75 and fx.s["float_updates"] == 1
+    assert ev["gas_cost_usd"] == pytest.approx((1_170_000 + 21000) * (cap + 1) / 1e18 * 0.054, rel=1e-4)      # 実効の 325 ではなく上限の 400 で数える
+    # 順位：min(チップ, 上限 − base fee) が、base fee がいくつでも「更新 = 1 本目 < 清算（+1）」
+    for base in (0, 250 * 10 ** 9, 330 * 10 ** 9, 399 * 10 ** 9):
+        eff = lambda t: min(t["maxPriorityFeePerGas"], t["maxFeePerGas"] - base)  # noqa: E731
+        assert eff(a) == min(tip, cap - base) and eff(b) == eff(a) + 1
+
+
+def test_floating_fee_is_checked_against_the_limits_by_its_cap(fx, monkeypatch):
+    """上限（maxFeePerGas）がガス価格の上限を超える更新には、チップが小さくても並ばない。"""
+    log = live(fx, monkeypatch)
+    ev = go(fx, oracle_tx(type="0x2", maxFeePerGas=hex(501 * 10 ** 9), maxPriorityFeePerGas=hex(30 * 10 ** 9)))
+    assert ev["skip"] == "gas_price_over_cap" and [k for k, _ in log if k == "send"] == []
+    fx.done = {}
+    fx.ch.limits["x_per_tx_usd"] = 0.02                                   # 1 回の上限も上限の価格で数える（400 gwei × 119 万ガス ＝ 0.0257 ドル）
+    ev = go(fx, oracle_tx(type="0x2", maxFeePerGas=hex(400 * 10 ** 9), maxPriorityFeePerGas=hex(30 * 10 ** 9)))
+    assert ev["skip"] == "gas_cost_over_per_tx_limit" and [k for k, _ in log if k == "send"] == []
+
+
+def test_followers_copy_the_floating_fee_too(fx, monkeypatch):
+    users, out, laters = _three(fx, monkeypatch, [27, 58, 31])
+    tip, cap = 75 * 10 ** 9, 400 * 10 ** 9
+    go(fx, oracle_tx(type="0x2", maxFeePerGas=hex(cap), maxPriorityFeePerGas=hex(tip)))
+    assert [(t["maxPriorityFeePerGas"], t["maxFeePerGas"]) for t in out] == [(tip, cap)] + [(tip + 1, cap + 1)] * 3
+    assert [t["nonce"] for t in out] == [7, 8, 9, 10]
+
+
+def test_prep_reports_how_wide_the_watch_is(fx, monkeypatch):
+    """12-24：見張りの幅（40 人）が足りているかを数字で見る。往復は増えない。"""
+    users = ["0x%040x" % (0xB0 + i) for i in range(45)]
+    hfs = [1.0 + (i + 1) * 0.0004 for i in range(45)]
+    fx.ch.watch, fx.feeds_at = users, time.time()
+    fx.ch.balance_quote, fx.ch.native_usd = lambda: 1, lambda: 0.05
+    calls = []
+
+    def mc(chain, cs, par=False):
+        calls.append(len(cs))
+        return [(True, encode(["uint256"] * 6, [0, 0, 0, 0, 0, int(h * 1e18)])) for h in hfs]
+    monkeypatch.setattr(bot, "multicall", mc)
+    monkeypatch.setattr(fx, "make_plan", lambda u: [])
+    fx.prep()
+    assert calls == [45] and fx.s["near_band"] == 45 and fx.s["near"] == 40 and fx.s["near_max_hf"] == round(hfs[39], 5)
