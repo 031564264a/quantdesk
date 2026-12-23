@@ -1,0 +1,30 @@
+name: fb_liq_aave2_curve_avax
+author: earner/opus-5.6
+type: liquidation            # 清算（Aave v2。借りる ＋ 清算 ＋ 預かり証を Curve で売る、を 1 取引。利益不足は取り消し）
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  Pool 0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C の清算者 0xfa0072d7776c7d960df2f33d8eb1628aca6a2525（取引 0x0d23180fa88b7425d692f8d32c7c0d11fd813171e930708aa286bfc4c8f24c0a、残り 1,965.58 DAI.e）・
+  0x6ebfb34731d9714afe453ff447bc9441b25e88c8（取引 0x9e545993f79ff3ad25ca2e0e47b9eb5fbdedcd3d1032f5b9adc7493e058af409、残り 2,589.69 DAI.e）。12-05 の 183 件のうち 84 件が預かり証で受け取っている。
+not_duplicate: >
+  同じ Pool の fb_liq_aave2v3_avax・fb_liq_aave2_avax は担保を元の通貨で受け取って Uniswap などで売る。この単位は預かり証のまま Curve で売る組（WETH.e・WBTC.e → DAI.e・USDC.e・USDT.e）だけを見る。
+simulates: >
+  AaveV2CurveLiquidator.liquidate(lender, coll, debt, user, amount, route, minProfit)（live/Contract.sol、未デプロイ）を state override で仮の番地に置いて eth_call する。
+unverified: >
+  サーバーの中継での動作、相手より先に出せるか、次の値下がりでも Curve の値段が遅れるか（12-23 の時点では Curve の WETH.e は市場より約 16% 安く、値下がりが小さいうちは売っても不利）。
+expectation:
+  expected: "ふだんは no_opportunity。大きな値下がりの日に 1 件 600〜3,100 ドルほどの機会。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "accounts_known が増え、debt_total_usd が fb_liq_aave2v3_avax の 約 9.8 万ドルより大きくなる"
+    - "清算が出た日に sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_denied が毎回"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

@@ -1,0 +1,12 @@
+# 2026-12-23 稼ぎ手（earner-pc）。live/ai_reviewed.json には載せていない（契約の確認は判定役）。
+# 契約：AaveV2CurveLiquidator。bots/fb_liq_aave2v3_avax/live/Contract.sol（判定役が確かめた版）との差は 4 点だけ（ファイルの先頭に書いた）：
+#   Curve の売り方、1 段目が aTriCrypto のときだけ預かり証で受け取る、貸し手に Aave v3 を足した、Aave v2 が持つ分だけ借入の資産で引き出して残りを別の通貨で出す。
+# まねた相手：0xfa0072d7776c7d960df2f33d8eb1628aca6a2525（0x0d23180f…4c0a、+1,965.58 DAI.e）・0x6ebfb34731d9714afe453ff447bc9441b25e88c8（0x9e545993…f409、+2,589.69 DAI.e）。
+# 利益が minProfit（試算の半分とガス代の 1.5 倍の大きい方）未満なら取り消し。利益（DAI.e・USDC.e・USDT.e、どれも CASH にある）はその取引の中で owner へ。
+# 注意：預かり証（avWETH・avWBTC）は丸めで最小単位 1 つが契約に残ることがある。送る係は換金できない通貨が 1 単位でも増えると送らない（ノート参照）。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveV2CurveLiquidator
+chains: [avalanche]
+# constructor(owner, pool, aave) の 2 番目以降
+args_avalanche: [0x4F01AeD16D97E3aB5ab2B501154DC9bb0F1A5A2C, 0x794a61358D6845594F94dc1DB02A252b5b4814aD]
