@@ -3,7 +3,7 @@
  "chain": "hyperevm",
  "by": "scout",
  "asked": "まとめ仕分け：まだ依頼していない証拠の取引の受領書の要約（tools/scout_batch_gather.py）",
- "answered_at": "2026-12-23 11:35:07 JST",
+ "answered_at": "2026-12-23 11:49:57 JST",
  "lane": "research",
  "txs": [
   {
@@ -238,10 +238,26 @@
   },
   {
    "tx": "0x2a7f8e79f81acfff4ad93008845019affb909be02e1fa60ba4573c6e024093f0",
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   }
+   "block": 54629379,
+   "status": 1,
+   "from": "0x459308d471f36f52a69048299581b8b204dc2901",
+   "to": "0xafbe3a3c9970a38d6ec6eb3da77bf76baaff5d93",
+   "selector": "0x00560000",
+   "value_wei": "54629379",
+   "gas_used": 161122,
+   "gas_cost_wei": "195025774444878",
+   "n_logs": 4,
+   "erc20_net": {
+    "0x65818645f86f5019680ad79ba7606943d672a5e9": {
+     "0x5555555555555555555555555555555555555555": "-11654838588108429572",
+     "0xb88339cb7199b77e23db6e890353e22632ba630f": "778494911"
+    },
+    "0xafbe3a3c9970a38d6ec6eb3da77bf76baaff5d93": {
+     "0x5555555555555555555555555555555555555555": "11654838588108429572",
+     "0xb88339cb7199b77e23db6e890353e22632ba630f": "-778494911"
+    }
+   },
+   "wrap_net": {}
   },
   {
    "tx": "0xf9d8f33565c60c33364e7936be723f5e3cc5d711fa3483e4c34c30a7c9d83ee4",
@@ -452,10 +468,26 @@
   },
   {
    "tx": "0xbfbf46485c57e689ae883a48f7781b20ab7a7d47b5f3497ec9fa69760ad2ee6a",
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   }
+   "block": 54155515,
+   "status": 1,
+   "from": "0x8109ea0f4f8b4a63b97781b5a2bc58ff7a1aa26d",
+   "to": "0x76d91074b46ff76e04fe59a90526a40009943fd2",
+   "selector": "0xa026383e",
+   "value_wei": "0",
+   "gas_used": 122694,
+   "gas_cost_wei": "26159031568098",
+   "n_logs": 3,
+   "erc20_net": {
+    "0x54175d986b00292b669b9aefa0a466d12b8215d6": {
+     "0x9b498c3c8a0b8cd8ba1d9851d40d186f1872b44e": "-570944876246767835980",
+     "0x5555555555555555555555555555555555555555": "482453283164626880"
+    },
+    "0x8109ea0f4f8b4a63b97781b5a2bc58ff7a1aa26d": {
+     "0x9b498c3c8a0b8cd8ba1d9851d40d186f1872b44e": "570944876246767835980",
+     "0x5555555555555555555555555555555555555555": "-482453283164626880"
+    }
+   },
+   "wrap_net": {}
   },
   {
    "tx": "0x762a5f4232953d9f89bf38c6afbd121744bcc90385bd5e865b756431614708a9",
@@ -687,6 +719,5 @@
    },
    "wrap_net": {}
   }
- ],
- "busy": 2
+ ]
 }
