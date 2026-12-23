@@ -1,4 +1,4 @@
-2026-12-23 12:01:04
+2026-12-23 12:04:05
 ● qd-fable-builder.timer - run the builder back-to-back (every minute; skips while the previous run holds the lock)
      Loaded: loaded (/etc/systemd/system/qd-fable-builder.timer; enabled; preset: enabled)
      Active: active (running) since Tue 2026-12-22 19:25:50 UTC; 16h ago
@@ -17,31 +17,17 @@ Dec 22 19:25:50 ip-172-31-22-67 systemd[1]: Started qd-free-builder.timer - run 
 
 ● qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)
      Loaded: loaded (/etc/systemd/system/qd-free-builder.service; static)
-     Active: activating (start) since Wed 2026-12-23 12:01:00 UTC; 4s ago
+     Active: activating (start) since Wed 2026-12-23 12:04:00 UTC; 5s ago
 TriggeredBy: ● qd-free-builder.timer
-   Main PID: 771506 (bash)
-      Tasks: 3 (limit: 8169)
-     Memory: 35.2M (peak: 35.2M)
-        CPU: 621ms
+   Main PID: 791199 (bash)
+      Tasks: 4 (limit: 8169)
+     Memory: 9.5M (peak: 53.1M)
+        CPU: 1.190s
      CGroup: /system.slice/qd-free-builder.service
-             ├─771506 /bin/bash /home/ubuntu/quantdesk/agents_free/run_builder.sh
-             ├─771519 /bin/bash /home/ubuntu/quantdesk/agents_free/run_builder.sh
-             └─771520 /snap/aws-cli/2312/bin/aws secretsmanager get-secret-value --secret-id quantdesk/rpc --region us-east-1 --query SecretString --output text
+             └─791199 /bin/bash /home/ubuntu/quantdesk/agents_free/run_builder.sh
 
-Dec 23 12:01:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 23 12:04:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
 --- journal
-Dec 23 11:51:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
-Dec 23 11:51:11 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
-Dec 23 11:51:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.046s CPU time.
-Dec 23 11:52:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
-Dec 23 11:52:09 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
-Dec 23 11:52:09 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
-Dec 23 11:52:09 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.082s CPU time, 51.4M memory peak, 0B memory swap peak.
-Dec 23 11:53:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
-Dec 23 11:53:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
-Dec 23 11:53:11 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
-Dec 23 11:53:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.242s CPU time.
-Dec 23 11:54:02 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
 Dec 23 11:54:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
 Dec 23 11:54:11 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
 Dec 23 11:54:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 1.973s CPU time.
@@ -70,3 +56,15 @@ Dec 23 12:00:10 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated
 Dec 23 12:00:10 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
 Dec 23 12:00:10 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 1.956s CPU time.
 Dec 23 12:01:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 23 12:01:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
+Dec 23 12:01:11 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
+Dec 23 12:01:11 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.177s CPU time, 35.2M memory peak, 0B memory swap peak.
+Dec 23 12:02:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 23 12:02:08 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
+Dec 23 12:02:08 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
+Dec 23 12:02:08 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.162s CPU time.
+Dec 23 12:03:02 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
+Dec 23 12:03:12 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Deactivated successfully.
+Dec 23 12:03:12 ip-172-31-22-67 systemd[1]: Finished qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder).
+Dec 23 12:03:12 ip-172-31-22-67 systemd[1]: qd-free-builder.service: Consumed 2.159s CPU time.
+Dec 23 12:04:00 ip-172-31-22-67 systemd[1]: Starting qd-free-builder.service - quantdesk free-LLM earner (Gemini/Groq/OpenRouter free tiers; same gates as DeepSeek builder)...
