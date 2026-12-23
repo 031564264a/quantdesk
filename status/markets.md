@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-23 12:52 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-23 13:01 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -10,7 +10,7 @@
 | aave_ethereum | ◎ | 2.881 | 8 | 49.38 | 13.37 | 6 | 0.25 | 0.01 | 0x00acd500 0xf5b304d8 0xfd5df491 |
 | morpho_base | ◎ | 1.891 | 16 | 34.14 | 19.94 | 9 | 0.4 | 0.0 | 0x639e40ed 0xf3a9ebcd 0x82592f6d |
 | morpho_auto_polygon_0x1bf0c2 | ◎ | 0.876 | 2 | 17.51 | 17.51 | 2 | 0.0 | 0.0 | 0x5d294e25 ? |
-| aave_auto_mantle_0xcfa5ae |  | 0.242 | 244 | 3.03 | 1.16 | 8 | 0.54 | 0.29 | 0x9208b0db 0x0cc26940 0x5d521b4f |
+| aave_auto_mantle_0xcfa5ae |  | 0.26 | 267 | 3.02 | 1.16 | 8 | 0.59 | 0.29 | 0x9208b0db 0x45f738ff 0x0cc26940 |
 | aave_auto_sei_0x4a4d9a |  | 0.215 | 14 | 0.39 | 0.25 | 2 | 1.0 | 0.39 | 0x2a33f05f 0x5273ccd6 |
 | aave2_polygon |  | 0.173 | 11 | 12.13 | 11.46 | 7 | 0.0 | 0.0 | 0x44c20ac4 0xa66c1e29 0x5d294e25 |
 | hyperlend_hyperevm |  | 0.08 | 6 | 0.93 | 0.93 | 5 | 0.33 | 0.0 | 0x459f0826 0xf10f41fc 0xa9d5b82b |
@@ -66,7 +66,10 @@
 | morpho_auto_bsc_0x8f73b6 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_ethereum_0xa94d49 |  | 0.0 | 1 | 3.86 | 3.86 | 1 | 1.0 | 0.0 | 0x2bee7be9 |
 | morpho_auto_berachain_0x241472 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xb21b4b2e |
-| comp2_ethereum_0x760810 |  | 0.0 | 6 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| comp2_ethereum_0x760810 |  | 0.0 | 7 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | spark_ethereum |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x031e8f07 |
 | euler_base_0x882018 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x0d7ad0f3 |
 | aave_base |  | 0.0 | 3 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1acd9023 |
+| comp2_ethereum_0x922bb5 |  | 0.0 | 5 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| comp2_ethereum_0x3f5fa4 |  | 0.0 | 7 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
+| comp2_ethereum_0x6a4fb3 |  | 0.0 | 3 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
