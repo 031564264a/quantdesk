@@ -78,6 +78,10 @@ MAX_POOLS = 40            # 覚えておくステーブルのプールの数
 MAX_ROUTES = 6            # 1 回に見積もるルートの数（相手が使ったプールを先に）
 WALK = 6                  # 償還の順に読む Trove の数（担保率の低い方から）
 SIZES_WEI = (2 * 10 ** 16, 15 * 10 ** 16, 10 ** 18)     # 借りる WETH：0.02・0.15・1
+# 12-23 監査：上の 3 つだけだと、間の量が得な回を小さく取っていた（12-23 05:41、ブロック 73908593 は 0.02 で 0.08 ドル、0.125 なら 0.57 ドル）。
+# 割安が見えたときだけ間の量も見積もり、見込みの良い FINE_KEEP 個を試す（割安でない間の読み取りは増えない）
+FINE_WEI = tuple(x * 10 ** 15 for x in (35, 60, 90, 125, 200, 300, 450, 700))
+FINE_KEEP, QUOTE_CHUNK = 3, 18         # 見積もりは 1 回の eth_call に 18 通りまで（今までの最大 = ルート 6 × 大きさ 3 と同じ）
 SWAP_MARGIN_BPS = 5       # 買えた量のうち償還に回す割合の余裕（送るまでにプールが少し動いても SwapShort にならないように）
 MAX_ITER = 10             # redeemCollateral の maxIterations
 MAX_FEE = 10 ** 18        # maxFeePercentage（上限いっぱい。損は契約の「WETH が増えなければ取り消し」で止める）
@@ -603,7 +607,18 @@ def read_price(cfg):
 
 
 def read_tail(cfg, price):
-    """償還される順（担保率の低い方から）に Trove を WALK 個まで読む。"""
+    """償還される順（担保率の低い方から）に Trove を WALK 個まで読む。
+    12-23 監査：1 個ずつたどると 7 往復かかる。前の回の並びをまとめて 1 回で読み、つながりが今も同じならそれを使う。"""
+    known = cfg.get("tail_known") or []
+    if known:
+        q = [(cfg["sorted"], S_GETLAST)] + [x for a in known for x in (
+            (cfg["sorted"], S_GETPREV + enc_addr(a)), (TROVE_MANAGER, S_ICR + encode(["address", "uint256"], [a, price])), (TROVE_MANAGER, S_DEBTCOLL + enc_addr(a)))]
+        ret = try_aggregate(q)
+        if all(ok and len(r) >= 32 for ok, r in ret) and all(len(ret[3 + 3 * i][1]) >= 64 for i in range(len(known))):
+            links = [word_addr(ret[0][1][:32])] + [word_addr(ret[1 + 3 * i][1][:32]) for i in range(len(known) - 1)]
+            if links == known:
+                return [{"addr": a, "icr": word_int(ret[2 + 3 * i][1]), "debt": word_int(ret[3 + 3 * i][1], 0), "coll": word_int(ret[3 + 3 * i][1], 1)}
+                        for i, a in enumerate(known)]
     out = []
     cur = word_addr(call(cfg["sorted"], S_GETLAST)[:32])
     for _ in range(WALK):
@@ -622,16 +637,25 @@ def read_tail(cfg, price):
 
 # ---------- 試算 ----------
 
-def quote(routes, stable):
+def quote(routes, stable, sizes=None, first=None, answers=None):
     """見積もり：ルート × 大きさをまとめて 1 回の eth_call（owner を Multicall3 にした state override）。
     契約は WETH を借りてステーブルを買ったところで Quote(買えた量) を返して取り消す。→ {(ルートの番号, 借りる額): 買えた量}"""
+    # first：同じ eth_call の先頭で一緒に読むもの（価格・手数料。往復を減らす）。答えは answers に入れる
     calls, idx = [], []
     for i, route in enumerate(routes):
-        for amt in SIZES_WEI:
+        for amt in sizes or SIZES_WEI:
             calls.append((DRY_ADDR, redeem_data(amt, route, make_plan(stable))))
             idx.append((i, amt))
     out, reverts = {}, {}
-    for key, (ok, ret) in zip(idx, try_aggregate(calls, override=dry_override(MULTICALL3))):
+    parts = [calls[i:i + QUOTE_CHUNK] for i in range(0, len(calls), QUOTE_CHUNK)]
+    got = []
+    for n, p in enumerate(parts):
+        head = list(first or []) if n == 0 else []
+        ret = try_aggregate(head + p, override=dry_override(MULTICALL3))
+        if head:
+            answers.extend(ret[:len(head)])
+        got += ret[len(head):]
+    for key, (ok, ret) in zip(idx, got):
         d = "0x" + bytes(ret).hex()
         if not ok and d[:10] == E_QUOTE and len(ret) >= 36 and word_int(ret[4:]) > 0:
             out[key] = word_int(ret[4:])
@@ -724,61 +748,77 @@ def _step(state, res):
     if not routes:
         fail(res, "no_opportunity", "ステーブルのプールが見つからない（WETH・USDC との組）")
         return
-    quotes, q_reverts = quote(routes, stable)
+    # 価格・手数料は見積もりと同じ eth_call で読む（別々だと 2 往復ふえる）。読めなければ前のやり方で読み直す
+    ans = []
+    quotes, q_reverts = quote(routes, stable, first=[(cfg["feed"], S_FETCH), (TROVE_MANAGER, S_RATE)], answers=ans)
+    price, rate = [word_int(x) if ok and len(x) >= 32 else 0 for ok, x in ans]
+    price, rate = price or read_price(cfg), rate or None
     revert_detail = dict(q_reverts)
     res["revert_detail"] = revert_detail
     if not quotes:
         fail(res, "sim_revert_swap", "どのルートでもステーブルが買えない")
         return
-    price = read_price(cfg)
-    tail = read_tail(cfg, price) if price else []
+    fine = {}
+    if price and any(got * (10 ** 18 - (rate or 0)) // price > amt for (_, amt), got in quotes.items()):      # 割安が見えた：間の量も見積もる
+        try:
+            use = sorted({max((quotes[(i, a)], i) for i in range(len(routes)) if (i, a) in quotes)[1] for a in SIZES_WEI if any((i, a) in quotes for i in range(len(routes)))})
+            fine = {(use[i], a): v for (i, a), v in quote([routes[i] for i in use], stable, FINE_WEI)[0].items()}      # もとの量でいちばん良かったルートだけ
+        except Exception as e:  # noqa: BLE001  足せないだけ。もとの 3 つはそのまま試す
+            res["fine_error"] = str(e)[:120]
+    tail = read_tail(dict(cfg, tail_known=state.get("tail_known")), price) if price else []
+    state["tail_known"] = [t["addr"] for t in tail]
     res["feed_price"] = round(price / 1e18, 2)
     res["tail"] = [{"trove": t["addr"], "icr_pct": round(t["icr"] / 1e16, 2), "debt": round(t["debt"] / 1e18, 2)} for t in tail[:3]]
-    try:
-        res["redeem_fee_bps"] = round(word_int(call(TROVE_MANAGER, S_RATE)) / 1e14, 2)
-    except Exception:  # noqa: BLE001
-        res["redeem_fee_bps"] = None
+    res["redeem_fee_bps"] = None if rate is None else round(rate / 1e14, 2)
     if not tail:
         fail(res, "no_opportunity", "価格か Trove の並びが読めない")
         return
     # 大きさごとに、いちばん多く買えるルートを選ぶ
-    cands = []
-    for amt in SIZES_WEI:
+    def build(quotes, amt):
         best = max(((quotes[(i, amt)], i) for i in range(len(routes)) if (i, amt) in quotes), default=None)
         if not best:
-            continue
+            return None
         got, i = best
         want = got * (10000 - SWAP_MARGIN_BPS) // 10000
         h = plan_hints(tail, price, want, cfg)
         if not h:
-            continue
+            return None
         # ステーブル 1 個の買値（ドル。プロトコルの価格で割ったもの）。1 − 買値 − 手数料 が償還の利ざや
-        cands.append({"amount": amt, "route": routes[i], "plan": make_plan(stable, h["amount"], h), "hints": h, "bought": got,
-                      "stable_px": round(amt * price / 1e18 / got, 6)})
+        return {"amount": amt, "route": routes[i], "plan": make_plan(stable, h["amount"], h), "hints": h, "bought": got,
+                "stable_px": round(amt * price / 1e18 / got, 6)}
+    cands = [c for c in (build(quotes, a) for a in SIZES_WEI) if c]
+    # 間の量：償還で戻る見込み − 借りる額 が大きい順（手数料は今の率。量で少し上がる分は試算が確かめる）
+    more_c = sorted((c for c in (build(fine, a) for a in FINE_WEI) if c),
+                    key=lambda c: c["amount"] - c["hints"]["amount"] * (10 ** 18 - (rate or 0)) // price)[:FINE_KEEP] if fine else []
     if cands:
         res["stable_px"] = cands[0]["stable_px"]
     if not cands:
         fail(res, "no_opportunity", "償還できる Trove が無い（担保率が最低ラインより上のものが読めた範囲に無い）")
         return
     state["sim_block"] = state.get("sim_block") or head
+    n_base = len(cands)
+    cands = cands + more_c
     sims = simulate(cands)
     rows, best, gaps, kinds = [], None, [], {}
-    for c, s in zip(cands, sims):
+    for n, (c, s) in enumerate(zip(cands, sims)):
         row = {"weth": round(c["amount"] / 1e18, 4), "hops": len(c["route"]), "pool": c["route"][-1][0], "stable_px": c["stable_px"],
                "redeem": str(c["plan"][2]), "full": c["hints"]["full"], "partial": c["hints"]["partial"],
                "cut": c["hints"]["amount"] < c["bought"] * (10000 - SWAP_MARGIN_BPS) // 10000}
         if s["profit"] is None:
             row.update({"result": s["revert"], "gap_bps": s["gap_bps"]})
+        if s["profit"] is None and n < n_base:
             revert_detail[s["revert"]] = revert_detail.get(s["revert"], 0) + 1
             kinds[s["kind"]] = kinds.get(s["kind"], 0) + 1
             if s["gap_bps"] is not None:
                 gaps.append(s["gap_bps"])
-        else:
+        elif s["profit"] is not None:
             row.update({"result": "sim_ok", "profit_raw": str(s["profit"])})
             if best is None or s["profit"] > best[0]:
                 best = (s["profit"], c, row)
         rows.append(row)
-    res["candidates"] = rows
+    res["candidates"] = rows[:n_base]
+    if more_c:
+        res["fine"] = rows[n_base:]
     res["best_gap_bps"] = min(gaps) if gaps else None
     live = False
     if best is None:
