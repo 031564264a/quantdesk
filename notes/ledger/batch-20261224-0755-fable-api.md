@@ -192,3 +192,8 @@
 | gnosis | 0x5eac6bb5368054236c6a1a6b7f299c9813ade293 | 0xe43e60736b1cb4a75ad25240e2f9a62bff65c0c0 | 0x38ed1739 | 5 | 5 | 0.00 | 両側の売買・両側の売買 | まねない（自己資金の売買・公開の入口） | 0x19ac3078910f8193f099d7aa24e37b224ccd7399c6d5bdcd60344a710b0abe9c |
 | bsc | 0xf8a8f0f977e2ba067583688f564b02635820f3aa | 0x1893432123ab1d66952ebd9fce47690dcdbd148a | 0x05120000 | 3 | 2 | 0.00 | 片側の受け取り・片側の受け取り | 下の「片側の受け取り」の表 | 0x8b29147d4cce2b2ae13da886071dad2dbf89dc80f65875bdd14f49e7c2590c0c |
 | bsc | 0x7dff756e64c66c6fb32b2c74de1fb8b6cc2e9731 | 0x1893432123ab1d66952ebd9fce47690dcdbd148a | 0x070a0000 | 5 | 2 | 0.00 | 片側の受け取り・片側の受け取り | 下の「片側の受け取り」の表 | 0x375f686757b8c918a115e70d453622032f200bb4c6386a2e0027c96fcfdc90a1 |
+
+## 読めなかった 18 組の読み直し（07:55、1 組 3 件まで・54 件を頼み 27 件読めた）
+- 12 組が読めた：10 組は両側の売買（上の表の「未確認」のうち、ethereum 0x17a29f09→0xb9114302、base 0x8164f055→0xd5fb8a18、base 0x3da7fac5→0xbe910f33、ethereum 0x4da1cfbf→0x956332e8、hyperevm 0x7a9d577f→0x98cd77ea、hyperevm 0xacc3e5d6→0xa09c58f1・0xf49a33df・0x2ebd7b85、hyperevm 0x514277d0→0x5bf391b8、avalanche 0x063cb8d9→0x493b0009、ethereum 0xee6bf113→0x6076dfc4、ethereum 0x3e0954d9→0x63b2d3b0 は「まねない（自己資金の売買）」に読み替える）。
+- 片側の受け取り 2 組：ethereum 0x00000000ff…→0x8b5d6e6905…（関数の位置に WETH の番地の頭 0xc4c02aaa が入る詰めた形。+0.000149 WETH・ガス 0.000047 ETH・ログ 13、+0.3589 WETH・ガス 0.000158 ETH・ログ 29）、ethereum 0x0784991e6c…→0x6e8122ade2…（0x00000233、+0.000252 WETH・ガス 0.000011 ETH・ログ 6、7 日で 107 回）。どちらもプールの間の裁定の形＝まねない（速さ勝負）。
+- まだ読めない 6 組（未確認のまま）：base 0x92547516→0x0a532f05（0xb06b7b98）、hyperevm 0xf5f3ef37→0x72ac0f8f（0x497006ca）、ethereum 0xd0d053da→0x034e3445（0xe089cd98）、ethereum 0x57f2b32e（自分あて 0xe9ae5c53）。残りの 2 組は 3 件中 1 件だけ読めて両側の売買。
