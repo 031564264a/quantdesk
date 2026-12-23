@@ -201,16 +201,32 @@ RELAY_SPLIT = re.compile(r"needs more than (\d+) chunks of (\d+)")
 MAX_RELAY_SPLIT_CALLS = 30   # 中継が 1 回を最大 40 に分けて読むので、こちらの回数は少なくする（30 × 40 ＝ 提供元へ 1,200 回まで）
 
 
-def _range_max(err):
+# 12-23：断りの文の中の上限（pharos「within 1,000 blocks」、stable「blocks distance: 1024」）と、数の無い断り（monad・celo・etlk・gnosis）
+RANGE_NUM = re.compile(r"(?:within|distance:|limited to|up to|at most|max(?:imum)?(?: is| of|:)?)\s+([\d,]+)(?:\s+blocks?\b|\s*$)", re.I)
+RANGE_WIDE = re.compile(r"block range (?:is )?too (?:large|wide)|blocks distance|request is too complex/large", re.I)
+MIN_LOG_STEP = 100
+
+
+def _range_max(err, span=None):
     """「範囲が広すぎる」エラーなら提供元の 1 回の上限ブロック数を返す（分からなければ None）。
     12-19 P92：Base の research レーンは {"reason": "logs_range_too_large", "max": 100} で断る。
     12-22：中継は「log range 5000 needs more than 40 chunks of 100; ask for a smaller range」と断る（data に max が無い）。
-    読み取れずにあきらめ、この日の答え 30 件・110 呼び出しが失敗していた。40 × 100 ＝ 4,000 ブロックずつなら中継が読める。"""
+    読み取れずにあきらめ、この日の答え 30 件・110 呼び出しが失敗していた。40 × 100 ＝ 4,000 ブロックずつなら中継が読める。
+    12-23：断りの文だけに上限がある提供元と、上限を言わない提供元も読む。後者は span（いま聞いた幅）の 1/5 ずつに縮める。
+    前は 1 回であきらめ、答え 441 呼び出しが失敗のまま残り、Pharos の Morpho（約 1.75 億ドル）は「清算 0 件」と読み違えられていた。"""
     if not isinstance(err, dict):
         return None
     m = RELAY_SPLIT.search(str(err.get("message", "")))
     if m:
         return int(m.group(1)) * int(m.group(2)) or None
+    msg = str(err.get("message", ""))
+    if RANGE_WIDE.search(msg):
+        m = RANGE_NUM.search(msg)
+        d = err.get("data") if isinstance(err.get("data"), dict) else {}
+        n = int(m.group(1).replace(",", "")) if m else int(d["max"]) if str(d.get("max", "")).isdigit() else 0
+        if n and (span is None or n < span):
+            return n
+        return max(MIN_LOG_STEP, span // 5) if span and span > MIN_LOG_STEP else None
     d = err.get("data") if isinstance(err.get("data"), dict) else {}
     if "range" not in str(d.get("reason", "")) + str(err.get("message", "")):
         return None
@@ -233,7 +249,7 @@ def get_logs_split(rpc, params, prev=None):
     at = _resume_at(prev, lo, hi)
     if at is None and hi - lo + 1 <= LOG_CHUNK:
         r = rpc("eth_getLogs", params)
-        if "error" not in r or not _range_max(r["error"]):
+        if "error" not in r or not _range_max(r["error"], hi - lo + 1):
             return r
     out, n, step, a, max_calls = [], 0, LOG_CHUNK, lo, MAX_LOG_CALLS
     if at is not None:       # 回数の上限（max_calls）も前の回からの通算で数える
@@ -247,7 +263,7 @@ def get_logs_split(rpc, params, prev=None):
         r = rpc("eth_getLogs", [{**f, "fromBlock": hex(a), "toBlock": hex(b)}])
         n += r.get("error") != "budget_exhausted"      # 呼ばなかった分は数えない
         if "error" in r:
-            m = _range_max(r["error"])
+            m = _range_max(r["error"], b - a + 1)
             if m and m < step:
                 step = m  # 同じ区切りを細かく読み直す
                 if RELAY_SPLIT.search(str(r["error"].get("message", ""))):

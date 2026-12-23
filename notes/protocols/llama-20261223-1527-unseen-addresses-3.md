@@ -13,7 +13,7 @@ index.json（15:23 に読んだ版）：chains_done_this_round 308／376、tvl_s
 | HypurrFi の分けた市場（Fraxlend の写し） | hyperevm 393 万 | no_logs | 工場 0x5ab54f5ca61ab60e81079c95280af1ee864ea3e7 の 20 組。いちばん大きい借金は USDXL の組の 9,643・4,352、USDT の組の 4,276・2,991 | 取れない（小さい） |
 | SynFutures V3 | base 220 万 | no_logs | 65 商品の 12-05 の約 8 時間 | 取れない（清算らしい印は 0 件） |
 | Morpho | monad 1.05 億 | rpc_error | 0xd5d960e8c380b724a48ac59e2dff1b2cb4a1eaee の 12-05。読めたのは約 3 分の 1 で 23 件 | まねない。大きい 1 件（0x1096d07374eecd705c464ad7f0bf97598e5a4aafcbe411837a1dbe0fd1e7d8ea、返済 6,316.6 USDC、別の口座 0x7f21763b へ +262.92 USDC）は 1 ブロック前には割れていない。ほかは返済 0.06〜455 AUSD |
-| Morpho | stable 3.73 億・pharos 1.75 億 | no_logs | 12-05 の 10 時間 | 取れない（どちらも 0 件、エラー無し） |
+| Morpho | stable 3.73 億・pharos 1.75 億 | no_logs | 12-05 の 10 時間 | 取れない（どちらも 0 件、エラー無し）→ **21:30 訂正（earner-pc）：Pharos は 18 区間のうち 17 が「範囲が広すぎる」の断りで、読めたのは 1 区間だけ。中身は notes/earners/2026-12-23-stable-pharos-morpho-weeth-wpros.md** |
 | Curvance | monad 1.24 億 | rpc_error | 値動きのある 8 市場の 12-05（約 3 分の 1）。清算らしい印は見つからないが、印の名前は確かめていない | 保留（前の回と同じ） |
 | Beraborrow | berachain 5.5 万 | no_logs | 表の番地は LP と預かり証で、清算の契約ではない | 保留（小さい。清算の契約は未確認） |
 
