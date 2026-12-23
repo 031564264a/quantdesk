@@ -207,7 +207,7 @@ class Follow(threading.Thread):
                 got = min(int(amt * d_px * self.bonus.get(c, 1.05) / c_px * 10 ** c_dec / 10 ** d_dec), c_bal)
                 weth = [r for r in a.weth_routes(c, d, self.n) if r[0].rsplit(":", 1)[-1] in WETH_FEES]
                 dodo = dodo_path(c, d) if getattr(ch, "dodo", False) is True and d_usd >= DODO_MIN_USD else None
-                for name, path in a.routes(c, d, ch.c, self.n) + weth + ([("dodo", dodo)] if dodo else []):
+                for name, path in a.routes(c, d, ch.c, self.n) + weth + a.usdt_routes(c, d, self.n) + ([("dodo", dodo)] if dodo else []):
                     opts.append((c, amt, got, name, path))
         if not opts:
             return []

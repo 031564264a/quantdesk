@@ -31,3 +31,13 @@ def test_every_market_has_the_usdc_hop_and_usdc_is_cash(name):
     rs = bot.routes(a, b, CFG[name], name)
     assert len(rs) == 4 + 6 + 6 and sum(p.hex()[46:86] == usdc[2:].lower() for n, p in rs if n.startswith("hop")) == 6
     assert not any(p.hex()[46:86] == usdc[2:].lower() for n, p in bot.routes(usdc, b, CFG[name], name) if n.startswith("hop"))
+
+
+def test_usdt_hop_only_for_dai_on_polygon():
+    weth, usdc, dai, usdt = "0x7ceB23fD6bC0adD59E62ac25578270cFf1b9f619", bot.USDC["polygon"], "0x8f3Cf7ad23Cd3CaDbD9735AFf958023239c6A063", "0xc2132D05D31c914a87C6611C10748AEb04B58e8F"
+    for a, b in ((weth, dai), (dai, usdc)):
+        rs = bot.usdt_routes(a, b, "polygon")
+        assert len(rs) == 6 and all(p.hex()[46:86] == usdt[2:].lower() and n.startswith("hop:usdt:") for n, p in rs)
+        assert not {p for _, p in rs} & {p for _, p in bot.routes(a, b, {"wnative": bot.WETH_MID["polygon"]}, "polygon")}
+    assert bot.usdt_routes(weth, usdc, "polygon") == bot.usdt_routes(usdt, dai, "polygon") == bot.usdt_routes(dai, dai, "polygon") == []
+    assert bot.usdt_routes(weth, dai, "arbitrum") == [] and bot.USDT_ONLY["polygon"] in bot.CASH_TOKENS["polygon"] and bot.USDT_MID["polygon"] in bot.CASH_TOKENS["polygon"]

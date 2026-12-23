@@ -621,6 +621,22 @@ def weth_routes(coll, debt, chain):
     return [(f"hop:weth:{f1}/{f2}", v3_path([coll, mid, debt], [f1, f2])) for f1, f2 in HOP_FEES]
 
 
+# 12-23：Polygon の DAI は USD₮0 とのプールがいちばん深いのに、それを挟む道が無かった（notes/fb/ の flashl2-usdc-route の追記）。
+# 平常時の 1 万ドル分の見積もりでは DAI への売りが 826 → 約 9,900 ドル。12-05 の実例 32 件では、DAI の絡まない組は 1 件も良くならなかったので DAI だけ
+USDT_MID = {"polygon": "0xc2132d05d31c914a87c6611c10748aeb04b58e8f"}
+USDT_ONLY = {"polygon": "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063"}
+USDT_FEES = ((500, 100), (100, 500), (100, 100), (3000, 100), (500, 500), (3000, 500))
+
+
+def usdt_routes(coll, debt, chain):
+    mid = USDT_MID.get(chain.split("@")[0])
+    if not mid or mid in (coll.lower(), debt.lower()) or coll.lower() == debt.lower():
+        return []
+    if USDT_ONLY[chain.split("@")[0]] not in (coll.lower(), debt.lower()):
+        return []
+    return [(f"hop:usdt:{f1}/{f2}", v3_path([coll, mid, debt], [f1, f2])) for f1, f2 in USDT_FEES]
+
+
 def routes(coll, debt, chain_cfg, chain):
     """直のプール（手数料 4 段）を先に、だめなら 2 段（WETH／USDC 経由）。"""
     if coll.lower() == debt.lower():
@@ -1012,7 +1028,7 @@ class Chain(threading.Thread):
         # 担保と量の順番は前と同じ。本番は最初に通った組の中でいちばん利益の大きい経路で送る
         for c_asset, _, _, _, _ in coll_opts:
             for kind, amount in kinds:
-                rs = routes(c_asset, d_asset, self.c, self.n)
+                rs = routes(c_asset, d_asset, self.c, self.n) + usdt_routes(c_asset, d_asset, self.n)
                 for group in ([r for r in rs if not r[0].startswith("hop")], [r for r in rs if r[0].startswith("hop")]):
                     jobs = [(fee, path, submit(self._try, liq_data(c_asset, d_asset, user, amount, path, 0), override)) for fee, path in group]
                     hit = False
@@ -1067,7 +1083,7 @@ class Chain(threading.Thread):
             self.s["skip_no_coll"] = self.s.get("skip_no_coll", 0) + 1
             return None
         for c_asset, _, _, _, c_usd in opts:
-            rs = routes(c_asset, d_asset, self.c, self.n) + weth_routes(c_asset, d_asset, self.n)
+            rs = routes(c_asset, d_asset, self.c, self.n) + weth_routes(c_asset, d_asset, self.n) + usdt_routes(c_asset, d_asset, self.n)
             if getattr(self, "dodo", False) is True:      # 12-23 16:00：もう割れている大口も DODO で売る（道は follow.py と同じ表）
                 import follow
                 p = follow.dodo_path(c_asset, d_asset)
