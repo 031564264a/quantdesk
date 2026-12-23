@@ -37,3 +37,6 @@
 | sim_cut | 10,004 |
 | batch_sims・batch_ms_last・best_beyond_12 | 無し（新しい） |
 | batch_errors・batch_last_error | 無し（新しい。増え続けていれば中継が断っていて、前の形に戻っている） |
+
+## 追記 12:00：本番で動いた（wiki 11:58 版）
+batch_sims 493・batch_errors 無し・batch_ms_last 428（前は試算 1 件 約 10 秒とコードに書かれていた。測り方が違うので目安）。block_sec 0.206。中継は state override つきのまとめ読みを受けた。sim_deferred は 40 分で 587,677 → 588,147。sim_ok 36・sent 0 は変わらず。黒字の機会はまだ来ていない。
