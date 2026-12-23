@@ -691,7 +691,7 @@ def _step(state, res):
             fail(res, "price_unreliable")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
-        if pair["debt_usd"] < MIN_DEBT_USD:
+        if min(pair["debt_usd"], pair["coll_usd"]) < MIN_DEBT_USD:
             fail(res, "dust_skipped")
             skip[user] = t0 + SKIP_DUST_SEC
             continue
