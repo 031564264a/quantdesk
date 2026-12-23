@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "earner",
  "asked": "Revert Lend と同じ作りの金庫（LP が担保。清算の印 Liquidate(uint256,address,address,uint256×6)）がほかのチェーンにあるか。12-05 の急落の日",
- "answered_at": "2026-12-24 07:04:04 JST",
+ "answered_at": "2026-12-24 07:53:36 JST",
  "lane": "research",
  "calls": [
   {
@@ -17,11 +17,8 @@
      "toBlock": "0x5decb8c"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 11732.2
+   "result": [],
+   "ms": 1195.4
   },
   {
    "method": "eth_getLogs",
@@ -52,10 +49,10 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
    },
-   "ms": 11989.3
+   "ms": 10659.7
   },
   {
    "method": "eth_getLogs",
@@ -96,11 +93,8 @@
      "toBlock": "0x5df2d34"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 26892.6
+   "result": [],
+   "ms": 7368.8
   },
   {
    "method": "eth_getLogs",
@@ -127,11 +121,9 @@
      "toBlock": "0x5df5444"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 30342.9
+   "result": [],
+   "chunks": 3,
+   "chunk_blocks": 4000
   },
   {
    "method": "eth_getLogs",
@@ -145,10 +137,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/pol/host"
    },
-   "ms": 28180.8
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5df5445",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -162,10 +158,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
    },
-   "ms": 37949.6
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5df67cd",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -201,6 +201,5 @@
    },
    "ms": 10637.5
   }
- ],
- "busy": 6
+ ]
 }
