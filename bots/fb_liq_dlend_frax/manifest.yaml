@@ -1,0 +1,26 @@
+name: fb_liq_dlend_frax
+author: earner/opus-5.6
+type: liquidation            # 清算（Aave v3 型。dUSD のフラッシュ発行 ＋ 清算 ＋ Curve で換金を 1 取引、利益不足は取り消し）
+template: none
+chain: frax
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 返済不足・利益が minProfit 未満・売り残しはどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  同じ dTRINITY dLEND の Sonic 版の清算者 0x899282abc395f959b8612c5fb03cb3cafd5c9a8a の
+  0x073e70d3b252f8a446382859d83dbd3eedd5f06fce0a1c9a79fb2c45bae62262（dUSD のフラッシュ発行 → 清算 → 売って返す。残り 2.971363 USDC）。
+not_duplicate: >
+  Fraxtal の貸し借りを見る単位は無い（fb_peg_frxusd_eth・fb_peg_frxusd_v4_eth は Ethereum の発行・償還で停止中）。
+simulates: >
+  DlendLiquidator.liquidate(担保, 借り手, 返済額, route, exit, minProfit)（contracts/Contract.sol、未デプロイ）を state override で仮のアドレスに置いて eth_call する。
+  値段の窓口だけを差し替えた試算で、実在の借り手の清算が本物の Pool・dUSD・Curve を通って最後まで動くことを確かめた（12-24 01:46）。
+unverified: >
+  サーバーの中継（paper/frax）での動作と 1 回の時間、相手より先に出せるか、値段の窓口がいつ更新されるか、L1 の手数料。
+expectation:
+  expected: "借り手は年利 約 102% の利息で割れていく。due の日数が近い人から順に機会が出る。"
+  good_signs: ["due の先頭の days が毎日 1 ずつ以上減る", "割れた人が出た時に sim_positive_step が増える"]
+  bad_signs: ["error_detail に pool_45 が続く（健全度の読みと Pool の判定がずれている）", "race_cum.lost_race ばかり", "borrow_rate が大きく下がる"]
+  compare: ["Fraxtal を見る単位 0 → 1", "positive_verified と race_cum"]
