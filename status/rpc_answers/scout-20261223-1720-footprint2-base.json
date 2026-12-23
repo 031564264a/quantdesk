@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "12-05 の値下がりで清算した相手（2 チェーン以上に出る契約とそのチェーンの上位）が受け取ったトークンの Transfer。清算の印に無い市場を逆に探す",
- "answered_at": "2026-12-23 20:18:37 JST",
+ "answered_at": "2026-12-23 20:42:26 JST",
  "lane": "research",
  "calls": [
   {
@@ -39,7 +39,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [
     {
      "address": "0x4200000000000000000000000000000000000006",
@@ -178,7 +181,7 @@
      "blockTimestampMs": "0x1a241ae5698"
     }
    ],
-   "chunks": 26,
+   "chunks": 27,
    "chunk_blocks": 400,
    "failed_from_block": "0x3efb13b",
    "max_calls": 30
@@ -527,6 +530,5 @@
    "failed_from_block": "0x3f1fb2b",
    "max_calls": 30
   }
- ],
- "incomplete": 1
+ ]
 }
