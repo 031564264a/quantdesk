@@ -99,6 +99,7 @@ FWD_START = 2000
 MAX_BORROWERS = 12000     # 12-23：3,000 → 12,000。毎回読むのは割れそうな人だけにした（前は 1,483 人の全員を毎回読んで 1 回 13.6 秒）
 HEAVY_SEC = 20            # さかのぼりと、順ぐりの読み直しは 20 秒に 1 回
 HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）
+BACK_REST_SEC = 3 * 3600  # 古いログを「鍵が要る」と断られたら、さかのぼりを 3 時間休む（前は 20 秒ごとに聞き直して、約 3 時間で errors +208）
 SWEEP_CHUNKS = 4          # 重い回に順に読む人数 ÷ MC_CHUNK
 HOT_HF = 1.10             # これより低い人を毎回読む
 HOT_N = 450
@@ -220,6 +221,10 @@ def rpc_kind(e):
         # 12-19 judge：中継の BSC の提供元の一つは最新 250 ブロックの logs しか出さない（さかのぼりで断られ、rpc_denied 1237/2511 runs）。
         # 単位の誤りではなく提供元の窓なので errors に数えない（rpc_ で始めない）。中継は提供元を回すので次の回にまた読む。
         return "provider_window"
+    if "archive requests require" in m or "personal token" in m:
+        # 12-24 earner-fable（meta P の依頼）：古いログを、鍵の無い提供元が「Archive requests require a personal token」と断る。
+        # 単位の誤りではなく提供元の持ち物の話なので errors に数えない（rpc_ で始めない）。さかのぼりは BACK_REST_SEC 休む。
+        return "provider_archive"
     if "connection" in m or "max retries" in m or "timed out" in m or "rate limit" in m:
         return "rpc_denied"
     if "beyond current head" in m:        # 範囲が広いのではなく、提供元が遅れているだけ（hyperlend と同じ直し）
@@ -543,7 +548,9 @@ def scan(state, head, res):
         state["fwd"] = to + 1
         grow(to - frm + 1)
     back_t = time.time()
-    for _ in range(BACK_CHUNKS if heavy_due(state) else 0):
+    heavy = heavy_due(state)
+    resting = back_t < state.get("back_rest_until", 0)      # 古いログを断られた後は休む（新しい側と清算の見張りは続ける）
+    for _ in range(BACK_CHUNKS if heavy and not resting else 0):
         if time.time() - back_t > HEAVY_BUDGET_SEC:
             break
         to = state["back"] - 1
@@ -554,7 +561,11 @@ def scan(state, head, res):
             b, _liqs = parse_logs(get_logs(frm, to))
         except Exception as e:  # noqa: BLE001
             shrink(e, "logs_back")
+            if rpc_kind(e) == "provider_archive":
+                state["back_rest_until"] = time.time() + BACK_REST_SEC
+                state["back_rest_n"] = state.get("back_rest_n", 0) + 1
             break
+        state.pop("back_rest_until", None)
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
@@ -797,6 +808,7 @@ def _step(state, res):
         "head": head, "reserves": len(state["reserves"]), "base_unit": str(state["unit"]),
         "borrowers": len(state.get("borrowers", {})), "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
+                 "back_rest_until": int(state.get("back_rest_until", 0)), "back_rest_n": state.get("back_rest_n", 0),
                  "chunk": state.get("chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
