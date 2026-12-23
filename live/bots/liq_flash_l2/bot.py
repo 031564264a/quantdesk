@@ -90,6 +90,9 @@ HEAD_SHARE_SEC = 0.15     # 同じチェーンの市場どうしでブロック�
 HEAD_QUIET_SEC = {"polygon": 0.9}
 TAG = threading.local()   # チェーンごとのスレッドで「latest」か「pending」か
 FULL_SCAN_SEC = 600
+SCAN_RETRY_WAITS = (5, 20)   # 全体の見直しで落ちた分を読み直すまでの秒
+SCAN_GIVE_UP = 8             # 続けてこの回数落ちたら、その回はやめて間をあける
+SCAN_MISS_MAX = 0.2          # 読めない割合がこれを超えたら、その見直しは使わない（前の一覧のまま）
 WATCH_HF = 1.05
 # 12-23（notes/fb/2026-12-23-0347-flashl2-warm-list.md）：12-05 に割れた借金 1,000 ドル以上の 19 人のうち 5 人は、10 分前の HF が 1.05〜1.09 で、
 # 10 分おきの見直しでは割れるまでに見張りに入らなかった。1.15 までの人を別の一覧（warm）で短い間隔で読み直し、近づいたら見張りに入れる
@@ -801,14 +804,44 @@ class Chain(threading.Thread):
             self.s["graph_error"] = str(e).replace(GRAPH_API_KEY, "***")[:200]
         self.s["graph"] = self.graph_state
 
+    def read_all(self, calls):
+        """全体の見直し用の読み取り。CHUNK ごとに読み、混雑などで落ちた分だけ間をあけて読み直す（2 回まで）。最後まで読めない分は None。
+        12-23 18:50：Polygon は 45,246 人＝約 300 回に分けて読み、1 回でも「no capacity」や時間切れだと全体を捨てていた。
+        そのため見張りの一覧が 87 分更新されず（1 回の失敗が 1% でも、全部通るのは 5%）、本番に古い一覧を渡していた。"""
+        parts, out = [calls[i:i + CHUNK] for i in range(0, len(calls), CHUNK)], {}
+        for wait in (0, *SCAN_RETRY_WAITS):
+            left = [i for i in range(len(parts)) if i not in out]
+            if not left:
+                break
+            time.sleep(wait)
+            fails = 0
+            for i in left:
+                try:
+                    out[i] = multicall(self.n, parts[i])
+                    fails = 0
+                except (RuntimeError, requests.exceptions.RequestException) as e:
+                    self._error(e)
+                    fails += 1
+                    if fails >= SCAN_GIVE_UP:      # 続けて落ちる＝いまは提供元が居ない。間をあけてから残りを読む
+                        break
+        missed = len(parts) - len(out)
+        self.s["scan_missed"] = missed
+        if missed > len(parts) * SCAN_MISS_MAX:
+            raise RuntimeError(f"全体の見直し：{len(parts)} 回のうち {missed} 回が読めない")
+        return [x for i, p in enumerate(parts) for x in (out.get(i) or [None] * len(p))]
+
     def full_scan(self):
         zombies, seen = 0, 0.0
         users = list(self.users)
-        res = multicall(self.n, [(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users])
+        res = self.read_all([(self.c["pool"], S_UAD + encode(["address"], [u])) for u in users])
         w, warm, small = [], [], set()
-        for u, (ok, b) in zip(users, res):
-            if not ok:
+        keep = set(self.watch)
+        for u, r in zip(users, res):
+            if r is None and u in keep:      # 今回読めなかった人：前の見張りに居たなら残す（読めないうちに外さない）
+                w.append((u, 1.0))
+            if r is None or not r[0]:
                 continue
+            b = r[1]
             coll, debt, _, lt, _, hf = decode(["uint256"] * 6, b[:192])
             if debt == 0:
                 self.users.discard(u)

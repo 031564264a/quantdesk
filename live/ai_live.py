@@ -29,7 +29,7 @@ from pathlib import Path
 
 import requests
 from Crypto.Hash import keccak
-from eth_abi import encode
+from eth_abi import decode, encode
 
 try:
     from live import feed_burst
@@ -782,6 +782,94 @@ def _sim_logs(chain, to, data):
     return out
 
 
+# 12-23 18:40：eth_simulateV1 も debug_traceCall も使えないチェーンがある。サーバーの中継で 3 回ずつ試すと、Avalanche は 6 回中 1 回、
+# Flare・Kaia・Scroll は 0 回しか動かず、そこに出した 11 単位は機会があっても「試しに動かせない」で 1 本も送れなかった。
+# → ログの代わりに残高を直接比べる。(1) eth_createAccessList で、その取引が触る契約を全部出す（残高が動くトークンは必ず触る）
+#   (2) eth_call の state override で OWNER の番地に計りもの（live/probe/BalanceProbe.sol。デプロイしない）を置き、
+#   同じ取引の前と後で、触った契約すべての balanceOf（OWNER と自分の契約）と native の残高を読む。
+# 守りの中身は同じ：CASH 以外が 1 つでも増えるなら送らない・増えた USD がガス代以下なら送らない・読めなければ送らない。
+PROBE_FIRST = {"avalanche", "flr", "kaia-mainnet", "scroll"}      # ログを出す方法が無い（ほぼ無い）と測ったチェーン：待たずに残高で見る
+PROBE_MAX = 150                                                   # 触る契約がこれより多い取引は確かめない（＝送らない）
+PROBE_CODE = "0x" + (
+    "6080604052600436106100225760003560e01c80630fb5c7e01461002e57600080fd5b3661002957005b600080fd5b34801561003a57600080fd5b50"
+    "61004e6100493660046103ca565b610065565b60405161005c9291906104e2565b60405180910390f35b6060806100738785856100ff565b91506000"
+    "80886001600160a01b03168888604051610092929190610510565b6000604051808303816000865af19150503d80600081146100cf57604051915060"
+    "1f19603f3d011682016040523d82523d6000602084013e6100d4565b606091505b5091509150816100e657805160208201fd5b6100f18987876100ff"
+    "565b925050509550959350505050565b60608161010d816002610536565b61011890600261054d565b67ffffffffffffffff81111561013057610130"
+    "610560565b604051908082528060200260200182016040528015610159578160200160208202803683370190505b50915060005b8181101561022957"
+    "61019785858381811061017c5761017c610576565b9050602002016020810190610191919061058c565b30610298565b836101a3836002610536565b"
+    "815181106101b3576101b3610576565b6020026020010181815250506101ef8585838181106101d4576101d4610576565b9050602002016020810190"
+    "6101e9919061058c565b87610298565b836101fb836002610536565b61020690600161054d565b8151811061021657610216610576565b6020908102"
+    "91909101015260010161015f565b504782610237836002610536565b8151811061024757610247610576565b60209081029190910101526001600160"
+    "a01b0385163182610269836002610536565b61027490600161054d565b8151811061028457610284610576565b602002602001018181525050509392"
+    "505050565b60006213d6205a116102d65760405162461bcd60e51b815260206004820152600360248201526267617360e81b60448201526064016040"
+    "5180910390fd5b6040516001600160a01b0383811660248301526000918291861690620f42409060440160408051601f198184030181529181526020"
+    "820180516001600160e01b03166370a0823160e01b1790525161032e91906105ae565b6000604051808303818686fa925050503d806000811461036a"
+    "576040519150601f19603f3d011682016040523d82523d6000602084013e61036f565b606091505b509150915081801561038357506020815110155b"
+    "61038f576000196103a3565b808060200190518101906103a391906105dd565b925050505b92915050565b80356001600160a01b03811681146103c5"
+    "57600080fd5b919050565b6000806000806000606086880312156103e257600080fd5b6103eb866103ae565b9450602086013567ffffffffffffffff"
+    "8082111561040857600080fd5b818801915088601f83011261041c57600080fd5b81358181111561042b57600080fd5b89602082850101111561043d"
+    "57600080fd5b60208301965080955050604088013591508082111561045b57600080fd5b818801915088601f83011261046f57600080fd5b81358181"
+    "111561047e57600080fd5b8960208260051b850101111561049357600080fd5b9699959850939650602001949392505050565b600081518084526020"
+    "80850194506020840160005b838110156104d7578151875295820195908201906001016104bb565b509495945050505050565b6040815260006104f5"
+    "60408301856104a6565b828103602084015261050781856104a6565b95945050505050565b8183823760009101908152919050565b634e487b7160e0"
+    "1b600052601160045260246000fd5b80820281158282048414176103a8576103a8610520565b808201808211156103a8576103a8610520565b634e48"
+    "7b7160e01b600052604160045260246000fd5b634e487b7160e01b600052603260045260246000fd5b60006020828403121561059e57600080fd5b61"
+    "05a7826103ae565b9392505050565b6000825160005b818110156105cf57602081860181015185830152016105b5565b506000920191825250919050"
+    "565b6000602082840312156105ef57600080fd5b505191905056fea164736f6c6343000818000a")
+
+
+def _probe_net(chain, to, data, fee=None):
+    """同じ取引を試しに動かし、{トークン: 自分（OWNER と契約）の残高の増減} を返す。確かめられなければ例外。"""
+    tx = {"from": OWNER, "to": to, "data": data}
+    # この方法だけは提供元が「送り手がガス代を払えるか」も見る（手数料 0 は断られる）。省くと提供元の大きな既定値で残高不足になるので、
+    # 本番で送るときのガスの量（一覧を付けると増えるので 1.5 倍）と、次のブロックに入れる下限の手数料を渡す
+    pay = {"gas": hex(int(fee[0] * 1.5)), "maxFeePerGas": hex(fee[1]), "maxPriorityFeePerGas": "0x0"} if fee else {}
+    r = rpc(chain, "eth_createAccessList", [{**tx, **pay}, "latest"], timeout=15)
+    if r.get("error"):
+        raise RuntimeError(f"試しに動かすと取り消し：{str(r['error'])[:160]}")
+    if not isinstance(r.get("accessList"), list):
+        raise RuntimeError("触る契約の一覧が読めない")
+    body = data[10:]
+    words = {"0x" + body[i + 24:i + 64].lower() for i in range(0, len(body) - 63, 64)      # 引数に出てくる番地も足す（道が変わったときのため）
+             if body[i:i + 24] == "0" * 24 and body[i + 24:i + 32].strip("0")}
+    toks = sorted(({x["address"].lower() for x in r["accessList"]} | set(CASH.get(chain) or {}) | words) - {OWNER.lower()})
+    if len(toks) > PROBE_MAX:
+        raise RuntimeError(f"触る契約が多すぎる（{len(toks)}）")
+    arg = encode(["address", "bytes", "address[]"], [to, bytes.fromhex(data[2:]), toks])
+    call = {"from": OWNER, "to": OWNER, "data": "0x" + (kec(b"probe(address,bytes,address[])")[:4] + arg).hex()}
+    try:
+        out = rpc(chain, "eth_call", [call, "latest", {OWNER: {"code": PROBE_CODE}}], timeout=15)
+    except RuntimeError as e:
+        raise RuntimeError(f"試しに動かすと取り消し：{str(e)[:160]}" if "revert" in str(e).lower() else str(e)) from e
+    a, b = decode(["uint256[]", "uint256[]"], bytes.fromhex(out[2:]))      # override が効かない提供元は空を返す → ここで例外
+    if not len(a) == len(b) == 2 * len(toks) + 2:
+        raise RuntimeError("残高の数が合わない")
+    net, bad = {NATIVE_PSEUDO: b[-2] + b[-1] - a[-2] - a[-1]}, 2 ** 256 - 1
+    for i, t in enumerate(toks):
+        x, y = a[2 * i:2 * i + 2], b[2 * i:2 * i + 2]
+        if all(v == bad for v in (*x, *y)):
+            continue                                   # balanceOf が無い＝トークンではない（プール・ルーターなど）
+        if bad in (*x, *y):
+            raise RuntimeError(f"{t} の残高が読めない")
+        net[t] = sum(y) - sum(x)
+    return net
+
+
+def _net_after(chain, to, data, cash, fee=None):
+    """(読めたか, 理由, 残るお金の USD)。ログで見る方法と残高で見る方法のうち、使えるほうで確かめる。"""
+    ways = [lambda: cash_delta(chain, to, _sim_logs(chain, to, data), cash), lambda: _net_usd(chain, _probe_net(chain, to, data, fee), cash)]
+    errs = []
+    for way in reversed(ways) if chain in PROBE_FIRST else ways:
+        try:
+            return way()
+        except Exception as e:  # noqa: BLE001
+            errs.append(str(e)[:120])
+            if "取り消し" in str(e):               # 動かせた結果の取り消し：別の方法で聞き直しても同じ
+                break
+    return False, "試しに動かせない：" + " / ".join(errs), None
+
+
 def _token_usd(chain, token, kind):
     if token == NATIVE_PSEUDO:
         return native_usd(chain)
@@ -790,16 +878,12 @@ def _token_usd(chain, token, kind):
     return _llama_usd(f"{LLAMA_CHAIN.get(chain, chain)}:{token}")
 
 
-def no_trap_check(chain, to, data, gas_usd):
+def no_trap_check(chain, to, data, gas_usd, fee=None):
     """(送ってよいか, 理由, 純益 USD)。自分に残るのが換金できるお金だけで、その価値がガス代を超えるときだけ True。"""
     cash = CASH.get(chain)
     if not cash:
         return False, f"{chain} は換金できるお金の表（CASH）に無い：閉じ込めを確かめられない", None
-    try:
-        logs = _sim_logs(chain, to, data)
-    except Exception as e:  # noqa: BLE001
-        return False, f"試しに動かせない：{str(e)[:160]}", None
-    ok, why, usd = cash_delta(chain, to, logs, cash)
+    ok, why, usd = _net_after(chain, to, data, cash, fee)
     if not ok:
         return False, why, None
     if usd - gas_usd <= 0:
@@ -848,6 +932,11 @@ def cash_delta(chain, to, logs, cash):
         if frm in me and dst in me:
             continue
         net[tok] = net.get(tok, 0) + (amt if dst in me else 0) - (amt if frm in me else 0)
+    return _net_usd(chain, net, cash)
+
+
+def _net_usd(chain, net, cash):
+    """トークンごとの増減 → (よいか, 理由, USD)。CASH に無いトークンが増えていれば「閉じ込めの恐れ」で断る。"""
     usd = 0.0
     for tok, n in net.items():
         if n == 0:
@@ -1484,6 +1573,7 @@ def execute(signer_cls=KmsSigner, now=None):
                         bal = int(f_bal.result(), 16)
                     except Exception:  # noqa: BLE001
                         bal = None
+                    floor = min(cap, (max_fee - tip) * 9 // 16 + tip)      # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）
                     if max_fee < cap:                  # 上限で切られていないときだけ、max_fee = 基本料金 × 2 + チップ と分かる
                         room = min(limits.get("x_per_tx_usd", 0), limits.get("n_daily_loss_usd", 0) - others_loss() - today["loss_usd"] + today.get("deploy_usd", 0.0)) * 0.999
                         max_fee = fit_fee(max_fee, (max_fee - tip) * 9 // 16 + tip, gas, npx, room, bal)
@@ -1497,7 +1587,7 @@ def execute(signer_cls=KmsSigner, now=None):
                 if not why and pre:                    # 閉じ込めと純益は pre_open が時刻を進めた試算で確かめた
                     why = "開く前：間に合わない" if time.time() > deadline else None
                 elif not why:
-                    safe, why_t, net_usd = no_trap_check(chain, to, data, cost)   # 12-18 16:55：閉じ込めの守りと dry run の純益
+                    safe, why_t, net_usd = no_trap_check(chain, to, data, cost, (gas, floor))   # 12-18 16:55：閉じ込めの守りと dry run の純益
                     if not safe and net_usd is not None and max_fee < cap:
                         # 12-23：基本料金の 2 倍で数えると赤字でも、払う上限（maxFeePerGas）を受け取る額に収まるまで下げれば黒字。
                         # 次のブロックに入れる下限（基本料金 × 1.125 ＋ チップ）を割るなら今までどおり送らない。どう転んでもガス代は受け取る額を超えない
