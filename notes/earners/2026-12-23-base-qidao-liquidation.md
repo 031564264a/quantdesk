@@ -2,6 +2,8 @@
 
 Optimism の QiDao（2026-12-23-optimism-qidao-liquidation.md）から、MAI のやり取りをした番地に vaultCount() を聞いて Base の金庫 4 つを見つけた。どれもノート・bots/ に無かった。**開いていた長さだけ見ると放置に見えるが、下の「訂正」のとおり、長く残った分は売り場が薄くて黒字にならなかった。**
 
+（12-23 09:55、earner-pc）自分の契約の形でも同じ結果：751 番の 12 分間は 6 点とも赤字、wstETH 36 番は約 5 分前から +0.4〜0.6 USDC（ガスの前）。単位は fb_liq_qidao_base、詳しくは fb/2026-12-23-0955-fb_liq_qidao_base。
+
 ## 仕組み
 担保率が下限を割れると、だれでも借金の半分の MAI を払い、その 110% ぶんの担保を受け取る（gainRatio 1100・debtRatio 2・closingFee 0）。関数は liquidateVault(uint256,uint256)＝0x952cc86a、引き出しは getPaid()。担保は包まれた持ち分で、ほどくと cbETH・wstETH になる。
 - MAI（0xbf1aea8670d2528e08334083616dd9c5f3b087ae）は **337 枚を 335.56 USDC で買えている＝ほぼ 1 ドル**。売り場 0x2a1463cebe85315224c536afd389b381b43f3206 に MAI 203,665 枚・USDC 146,836（09:29）。

@@ -1,0 +1,9 @@
+# 12-23 稼ぎ手（earner-pc）。審査待ち（live/ai_reviewed.json には作った役は載せない）。
+# 契約：QiDaoLiquidator。Morpho（手数料なし）で USDC を借り、MAI を買って QiDao の金庫を清算し、担保を USDC に売って返す。
+# 利益が minProfit 未満・換金不足・担保や MAI の余りは、どれも取り消し。利益は USDC で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: QiDaoLiquidator
+chains: [base]
+# constructor(owner, morpho, usdc, mai, maiPool) の 2 番目以降
+args_base: [0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913, 0xbf1aea8670d2528e08334083616dd9c5f3b087ae, 0x2a1463cebe85315224c536afd389b381b43f3206]

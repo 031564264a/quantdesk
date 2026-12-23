@@ -1,0 +1,22 @@
+name: fb_liq_qidao_base
+author: earner/opus-5.6
+type: liquidation            # QiDao（MAI の借金）の金庫の清算。借りる → MAI を買う → 清算 → 売る → 返す を 1 取引
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Morpho のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の QiDaoLiquidator）
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: active, competition: いる（12-05 は 6 者）, capital: フラッシュ}
+earner_evidence: >
+  金庫 0x654a31ba7d714cfcab19b17d0066171c1a292349（wstETH）・0x7333fd58d8d73a8e5fc1a16c8037ada4f580fa2b（cbETH）・
+  0x8d6cebd76f18e1558d4db88138e2defb3909fad6（WETH）・0x806c0287f0e7124567c35d9a2a20b79c94179313（cbBTC）。12-05 の 10 時間に 8 件。
+  証拠の取引：0x5f8523afbbccaf0a392d864160a5d03b3f99a0787873d2ff0f9f513ef76f952e（66176508、337.25 MAI を返し +46.30 USDC。この契約の再現は 1 ブロック前で +46.47、3 回続ける形で +74.21）、
+  0xd43c226f6d98a2c6c487fd02fcccfaf73e8ae53188de13df7559c605f67dff61（66170861、+2.35 USDC。再現は 16 ブロック前から黒字）。
+expectation:
+  expected: "ふだんは機会 0。ETH が大きく下がった日に数件・1 件 0.4〜70 ドル。ETH が 25〜30% 下がると wstETH の 39 番・45 番（借金 4.1 万 MAI）が割れる。"
+  good_signs: ["replay_cum に positive が出る", "positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回", "ids_unread が増える", "open_now が続くのに sim_revert_swap ばかり（市場が金庫の値段より安い）"]
+  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]
