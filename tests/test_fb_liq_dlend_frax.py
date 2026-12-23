@@ -174,6 +174,21 @@ def test_refused_logs_are_read_again_and_accounts_still_checked(u, ch):
     assert r["errors"] == 1 and r["positive"] == 0 and "last_error" in r
 
 
+def test_ranges_are_read_twice_and_late_finds_count_once(u, ch):
+    ch.acct[B] = (10, 5, 1.3)
+    st = {}
+    u.step(st)                                             # 1 回目：提供元が空を返した
+    assert st["fwd"] == 999 and st["again"] == 101 and st["users"] == [A]
+    ch.logs = [{"blockNumber": hex(500), "transactionHash": "0x1", "logIndex": "0x0", "topics": [u.T_BORROW, topic(u.DUSD), topic(B), topic("0x0")], "data": "0x"},
+               {"blockNumber": hex(600), "transactionHash": "0x2", "logIndex": "0x1", "topics": [u.T_LIQ, topic(u.SFRXUSD), topic(u.DUSD), topic(B)],
+                "data": "0x" + encode(["uint256", "uint256", "address", "bool"], [10 ** 6, 1, A, False]).hex()}]
+    ch.head = 1900 + u.LOG_LAG                             # 遅れて同じ区間を読み直す
+    r = u.step(st)
+    assert st["users"] == [A, B] and r["scan"]["found_again"] == 2 and sum(r["race_cum"].values()) == 1 and st["again"] == 1001
+    st["again"] = 101                                      # もう 1 度読んでも二重に数えない
+    assert sum(u.step(st)["race_cum"].values()) == 1
+
+
 def test_unread_account_is_an_error_not_healthy(u, ch, monkeypatch):
     real = u.multicall
     monkeypatch.setattr(u, "multicall", lambda calls: [None if d.startswith("0xbf92857c") else b for (_a, d), b in zip(calls, real(calls))])

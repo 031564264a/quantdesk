@@ -6,12 +6,13 @@
 証拠の取引（Sonic、ブロック 77703611）：0x073e70d3b252f8a446382859d83dbd3eedd5f06fce0a1c9a79fb2c45bae62262
   dUSD 2.9475 を dUSD 自身のフラッシュ発行で出す → liquidationCall → 受け取った担保（scETH → WETH）を売る → dUSD を買い戻して燃やす → 残り 2.971363 USDC。
   この単位は同じ手順を Fraxtal の Pool・dUSD・Curve で行うだけ（Sonic の dUSD は約 3 セントに落ちているので額は比べられない。Fraxtal の dUSD は約 1 ドル）。
-Fraxtal の同じ Pool での過去の清算（約 150 日で 2 件だけ。requests/rpc の earner-20261224-0140-dlend-frax-liqs の答え）：
-  契約 0x2840ddba8adfde19a137c3918235dca20ad219d1 の 0xdd4c9e5d7fdb342188bc78cc0e3cd3afc34fa2b5e4241ec17e24b48c41977ef7（ブロック 44434009）：
-    dUSD 71.869926 を返し、sfrxUSD 61.7316 を Curve 0x5ecfa694 で売って +3.565323 dUSD。ガス 0.222 FRAX（300 gwei。約 0.07 ドル）、ブロックの 1 番目。
-    1 つ前のブロックの健全度は 1.0000000220＝**利息でちょうど割れた最初のブロック**で取っている（値動きではない）。
-  0xf0ab950ce2dbc6af4bff3d9bdcb82e634aafd6e0 の 0xc9bdc8c4cad4a41672e7a419e52d2ae435884e08db49852e1a6dfa87480f024f（ブロック 39330827）：
-    dUSD 54.640615 を返し、sfrxUSD 47.6781 を持ったまま。割れてから 300〜600 ブロック（10〜20 分）残っていた。
+Fraxtal の同じ Pool での清算（wiki status/event_ledger.json：12-12〜12-18 に 22 件・送り主 7 人・dUSD の返済は合計 1,103.87。受領書は 4 件読んだ）：
+  契約 0x2840ddba8adfde19a137c3918235dca20ad219d1（送り主 0x287a382d8cb23eb33f9dbcd86182a0252423b08c）
+    0x0bfe3b0d735181c1c84e0546afae23997b3cc22d3cec3bf2314cd4e6d3728bb4（ブロック 45245961、12-15）：dUSD 997.640288 を返し、sfrxUSD 854.9089 を Curve 0x5ecfa694 で売って **+50.211005 dUSD**。
+      ガス 0.2457 FRAX（340 gwei。約 0.08 ドル）、ブロックの 1 番目（取引 6 件）。
+    0xdd4c9e5d7fdb342188bc78cc0e3cd3afc34fa2b5e4241ec17e24b48c41977ef7（ブロック 44434009）：dUSD 71.869926 を返して +3.565323 dUSD。300 gwei。
+    どちらも 1 つ前のブロックの健全度は 1.00000004・1.00000002＝**利息でちょうど割れた最初のブロック**で取っている（値動きではない）。
+  0xf0ab950ce2dbc6af4bff3d9bdcb82e634aafd6e0 の 0xc9bdc8c4cad4a41672e7a419e52d2ae435884e08db49852e1a6dfa87480f024f（ブロック 39330827）：割れてから 300〜600 ブロック（10〜20 分）残っていた。
 **注意**：直近の相手は割れる最初のブロックに合わせて送っている。割れたのを見てから送るこの単位は、その相手がいる間は 1 ブロック負ける（時刻合わせの送信は
   live/early.py にあるが、オーナーの許可は Aave v2 の 6 単位だけ。広げるかはオーナーが決める）。まず race_cum で、相手が毎回来るかを数える。
 なぜ見る値打ちがあるか：借入は dUSD だけで、12-24 01:42 の借入年利は 102.4%。借り手は値動きが無くても利息だけで毎日 約 0.28% ずつ近づくので、
@@ -73,17 +74,23 @@ PATHS = [(0, 0), (0, 1), (1, 0), (1, 1)]     # (route の番号, exit の番号)
 
 SEED_BLOCK = 45616698      # ここまでの借り手は下の種に入っている（requests/rpc の earner-20261224-0145-frax-dlend-borrowers1〜3）
 SEED_USERS = (
+    "0x3035e1d5baee7ec3b4f69883b8b13a28b90bb20a",
+    "0x01364de2447805727204d872c9f39857ddfd3d65",
+    "0x837cdfacb71e3d561801296d31eaa78d3f961612",
     "0xb2f97ac76b8f5857486725b7151a5243fa59d08d",
     "0xdc90f04a9d7b6cb30674007dda5dfa108ada082c",
     "0xec0bd02b8e2bbbc835e1a405e96a74d5d85086bd",
     "0xdd8936decb7baea1ca39d414aca4ab431c437f33",
+    "0x342ae0cfdc62063d166fc34cc577213c206b757a",
     "0xf60de76791c2f09995df52aa1c6e2e7dcf1e75d7",
     "0xe170ed9d77792397271d564c7161351d69fe9300",
     "0x2d42d6bb3d18a7be35d76b599aee9d3358b22b3e",
+    "0xc6320ebe5da5161c4fdeed05022cf24ef1fee365",
 )
 LOG_CHUNK = 5000             # 公開ノードの上限
 FWD_CHUNKS = 12              # 1 回に最大 6 万ブロックまで追いつく（30 秒で約 15 ブロック進む）
 LOG_LAG = 2
+AGAIN_LAG = 900              # 30 分遅れでもう 1 度読む
 MC_CHUNK = 100
 MAX_CANDIDATES = 4
 SIZES = ((1, 1), (1, 2), (1, 4), (1, 10), (1, 25), (1, 60), (1, 150))   # 借金に対する割合。取れる上限は Pool が決める
@@ -184,32 +191,48 @@ def rpc_kind(e):
 # ---------- 借り手 ----------
 
 def scan(state, head, res):
-    """新しい側のログ：借り手を足し、他人の清算を見つける。断られた区間は飛ばさず、次の回に読み直す。"""
-    known = set(state["users"])
-    fwd, takes = state.setdefault("fwd", SEED_BLOCK + 1), []
-    for _ in range(FWD_CHUNKS):
-        to = min(fwd + LOG_CHUNK - 1, head - LOG_LAG)
-        if to < fwd:
-            break
-        try:
-            logs = rpc("eth_getLogs", [{"address": POOL, "fromBlock": hex(fwd), "toBlock": hex(to), "topics": [[T_BORROW, T_LIQ]]}], 30) or []
-        except Exception as e:  # noqa: BLE001
-            res["errors"] += 1
-            fail(res, rpc_kind(e), f"logs:{e}")
-            break
-        for lg in logs:
-            t = lg["topics"]
-            if t[0].lower() == T_BORROW:
-                u = "0x" + t[2][-40:].lower()
-                if u not in known:
-                    known.add(u)
-                    state["users"].append(u)
-            else:
-                d = bytes.fromhex(lg["data"][2:])
-                takes.append({"block": int(lg["blockNumber"], 16), "tx": lg["transactionHash"], "coll": "0x" + t[1][-40:].lower(), "user": "0x" + t[3][-40:].lower(),
-                              "repay": word(d, 0) / 1e6, "by": "0x" + d[76:96].hex()})
-        fwd = to + 1
-    state["fwd"] = fwd
+    """新しい側のログ：借り手を足し、他人の清算を見つける。断られた区間は飛ばさず、次の回に読み直す。
+    空の答えを返す提供元がある（12-24：同じ区間を 1 回読んだだけの依頼は、12 日で 22 件ある清算を 1 件しか返さなかった）ので、同じ区間を AGAIN_LAG ブロック遅れでもう 1 度読む。"""
+    takes, last = [], head - LOG_LAG
+    state.setdefault("fwd", SEED_BLOCK + 1)
+    state.setdefault("again", SEED_BLOCK + 1)
+    for key, end in (("fwd", last), ("again", last - AGAIN_LAG)):
+        for _ in range(FWD_CHUNKS):
+            frm = state[key]
+            to = min(frm + LOG_CHUNK - 1, end)
+            if to < frm or (key == "again" and to - frm + 1 < min(LOG_CHUNK, AGAIN_LAG)):      # 読み直しは、たまってから 1 回で読む
+                break
+            try:
+                logs = rpc("eth_getLogs", [{"address": POOL, "fromBlock": hex(frm), "toBlock": hex(to), "topics": [[T_BORROW, T_LIQ]]}], 30) or []
+            except Exception as e:  # noqa: BLE001
+                res["errors"] += 1
+                fail(res, rpc_kind(e), f"logs:{e}")
+                break
+            takes += read_logs(state, logs, key == "again")
+            state[key] = to + 1
+    return takes
+
+
+def read_logs(state, logs, again):
+    known, done, takes = set(state["users"]), state.setdefault("done", []), []
+    for lg in logs:
+        t, key = lg["topics"], f'{lg.get("transactionHash")}:{lg.get("logIndex")}'
+        if t[0].lower() == T_BORROW:
+            u = "0x" + t[2][-40:].lower()
+            if u not in known:
+                known.add(u)
+                state["users"].append(u)
+                state["found_again"] = state.get("found_again", 0) + again
+        elif key not in done:
+            d = bytes.fromhex(lg["data"][2:])
+            takes.append({"block": int(lg["blockNumber"], 16), "tx": lg["transactionHash"], "coll": "0x" + t[1][-40:].lower(), "user": "0x" + t[3][-40:].lower(),
+                          "repay": word(d, 0) / 1e6, "by": "0x" + d[76:96].hex()})
+            done.append(key)
+            state["found_again"] = state.get("found_again", 0) + again
+            if takes[-1]["user"] not in known:
+                known.add(takes[-1]["user"])
+                state["users"].append(takes[-1]["user"])
+    state["done"] = done[-300:]
     return takes
 
 
@@ -376,4 +399,4 @@ def _step(state, res):
     res.update({"head": head, "borrowers": len(state["users"]), "with_debt": len(rows), "debt_usd_total": round(sum(x[1] for x in rows), 2), "broken_now": len(broken),
                 "borrow_rate": round(rate, 4), "native_usd": native, "gas_gwei": gas_price / 1e9, "gas_usd": round(gas_usd, 5),
                 "due": [{"user": u, "hf": round(h, 4), "debt_usd": round(d, 2), "days": due_days(h, rate)} for h, d, _c, u in near],
-                "scan": {"fwd": state["fwd"]}, "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:]})
+                "scan": {"fwd": state["fwd"], "again": state["again"], "found_again": state.get("found_again", 0)}, "race_cum": state.get("race_cum"), "last_takes": (state.get("takes") or [])[-5:]})

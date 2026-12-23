@@ -10,8 +10,9 @@ exploration_only: false
 balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
 guarantor: atomic_revert     # 返済不足・利益が minProfit 未満・売り残しはどれも取り消し（失うのはガス代だけ）
 earner_evidence: >
-  同じ dTRINITY dLEND の Sonic 版の清算者 0x899282abc395f959b8612c5fb03cb3cafd5c9a8a の
-  0x073e70d3b252f8a446382859d83dbd3eedd5f06fce0a1c9a79fb2c45bae62262（dUSD のフラッシュ発行 → 清算 → 売って返す。残り 2.971363 USDC）。
+  Fraxtal の同じ Pool の清算者 0x2840ddba8adfde19a137c3918235dca20ad219d1 の
+  0x0bfe3b0d735181c1c84e0546afae23997b3cc22d3cec3bf2314cd4e6d3728bb4（12-15、997.64 dUSD を返して +50.211005 dUSD、ガス 約 0.08 ドル）。
+  手順の手本は Sonic 版の清算者 0x899282abc395f959b8612c5fb03cb3cafd5c9a8a の 0x073e70d3b252f8a446382859d83dbd3eedd5f06fce0a1c9a79fb2c45bae62262（dUSD のフラッシュ発行）。
 not_duplicate: >
   Fraxtal の貸し借りを見る単位は無い（fb_peg_frxusd_eth・fb_peg_frxusd_v4_eth は Ethereum の発行・償還で停止中）。
 simulates: >
