@@ -6,7 +6,8 @@ from quantdesk.agentdesk import rpc_relay as rr
 MSG = "message: API key disabled, json-rpc code: -32051, rest code: 403"      # 本物の文面（wiki の live_liq_flash_l2.stats_send.json）
 
 
-@pytest.mark.parametrize("err", [MSG, {"code": -32051, "message": "API key disabled"}])
+@pytest.mark.parametrize("err", [MSG, {"code": -32051, "message": "API key disabled"},
+                                 {"message": "User monthly free request limit has been reached", "code": 37}])
 @pytest.mark.parametrize("method,params", [("eth_getBalance", ["0x" + "0" * 40, "latest"]), ("eth_call", [{"to": "0x" + "1" * 40, "data": "0x"}, "latest"]),
                                            ("eth_getLogs", [{"fromBlock": "0x1", "toBlock": "0x5", "address": "0x" + "1" * 40}])])
 def test_disabled_key_goes_to_other_provider_once(err, method, params):
@@ -29,3 +30,5 @@ def test_disabled_key_goes_to_other_provider_once(err, method, params):
 def test_revert_text_is_not_a_plan_error():
     assert rr.is_plan_error({"code": None, "message": MSG})
     assert not rr.is_plan_error({"code": 3, "message": "execution reverted: key disabled"})
+    assert not rr.is_plan_error({"code": 3, "message": "execution reverted: monthly limit reached"})
+    assert not rr.is_plan_error({"code": 429, "message": "request limit reached"})      # 毎秒の混雑は今までどおり短い休み
