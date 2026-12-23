@@ -1,4 +1,4 @@
-# STATUS（12-23 12:01 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 12:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P167 paper の optimism が 5 回続けて詰まり（10:49 版：3,143 回に待ち 3,661。断りは 0）（fixing （12-2）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 55 / notes の全ページ 11110
+- 渡したページ 55 / notes の全ページ 11130
