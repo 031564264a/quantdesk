@@ -57,6 +57,9 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                r"too many arguments, want at most \d+|state overrides are not served|^\s*parse error\s*$|"
                                # 12-23 09:00 paper-judge（P162）：最新のブロックをまだ持っていない提供元（番号を指定した eth_call。ethereum・celo）
                                r"^\s*block not found: (?:0x)?[0-9a-f]+\s*$|^\s*unknown block\s*$|"
+                               # 12-23 meta（P172）：古い状態を持っていないだけの断り。前は「無料枠切れ」と読んで提供元ごと 1 時間外していた
+                               #  （arb_public の「unsupported block number」、pub_polygon_6 の「historical state … is not available」、cro・xrplevm の「height N is not available, lowest height is M」）
+                               r"unsupported block number|historical state \S+ is not available|height \d+ is not available, lowest height|"
                                r"archived blocks queried", re.I)      # 12-23 meta（P152）
 # 12-23 paper-judge（P143）：提供元の中での時間切れも、その要求だけ別の提供元へ回す。前は呼び出し元へそのまま返していた。
 #  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）
@@ -86,6 +89,7 @@ RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many reques
 # 前：bsc_public（毎秒 10 回の一番速い BSC の提供元）の 5,577 回中 2,809 回が「Archive requests require a personal token」、
 # pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
 OLD_LOGS_ERR = re.compile(r"only the latest \d+ blocks are served|archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b|"
+                          r"unsupported block number|historical state \S+ is not available|height \d+ is not available, lowest height|"
                           r"pruned|archived blocks queried", re.I)
 # 12-23 稼ぎ手：過去のブロックを指定しても、断らずに黙って「今」の状態で答える提供元。HyperEVM の公式ノードは、0x3294c49 を指定した
 # getBlockNumber() に今の 0x3414d7b を返した。過去の再現・「何ブロック前から清算できたか」が、エラーにならずに間違う（割れていない、に化ける）。
@@ -720,7 +724,7 @@ class Router:
                     note_last_err(p, "plan_limited", err, method, self.clock())
                     # 12-20 meta（P115）：chainstack_base の文面は「Archive, Debug and Trace requests are not available on your current plan」
                     # （method eth_getLogs）。古いブロックの読みだけの断りなので、eth_call など本番 bot の読みまで 1 時間失わないようメソッドだけ外す
-                    if err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key|archive|debug|trace", str(err.get("message", "")), re.I):
+                    if err.get("code") == -32601 or re.search(r"method|does not exist|requires an api key|archive|debug|trace|core evm requests", str(err.get("message", "")), re.I):
                         # 12-16 02:20 Opus（P55）：swiftnodes 等の「eth_getLogs requires an API key」はそのメソッドだけ外す
                         # （cx_scroll/ink_liquidator_mirror が毎回この文言で失敗していた。提供元ごと外すと他のメソッドまで失う）
                         p.bad_methods[method] = self.clock() + METHOD_BLOCK_SEC   # そのメソッドだけ外す

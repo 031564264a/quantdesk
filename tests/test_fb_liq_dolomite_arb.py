@@ -336,8 +336,19 @@ def test_dust_collateral_is_not_tried(market, monkeypatch):
     market["put"](E18 // 10, 45 * 10 ** 6)                                       # 担保 0.2 ドル・借金 45 ドル（焦げ付き）
     monkeypatch.setattr(u, "simulate", lambda *a: pytest.fail("塵で試しの実行をした"))
     r = u.step({})
-    assert r["open_now"] == 1 and r["fail_kind"] == {"dust_skipped": 1} and "intents" not in r, r
-    assert r["opportunities"] == 0                                               # 塵は機会に数えない（12-23）
+    assert r["hot"] == r["open_now"] == 0 and r["hot_dust"] == 1 and r["fail_kind"] == {"no_opportunity": 1}, r   # 毎ブロック聞かない（12-23 P172）
+    a = (market["who"], str(market["num"]))
+    assert u.attempt(a, 0, 1, 2000.0, 10 ** 7)["why"] == "dust_skipped"          # 聞いた後で減っていても、試しの実行はしない
+
+
+@need_evm
+def test_only_the_dust_pair_is_dropped(market):
+    """同じ口座の 2 つ目の担保が塵でも、1 つ目は今までどおり見る。"""
+    m = market
+    m["put"](1000 * E18, 1800 * 10 ** 6)
+    m["e"].tx(m["mg"], "setBal(address,uint256,uint256,int256)", m["who"], m["num"], 2, 10 ** 14)          # WETH 0.2 ドル
+    r = u.step({})
+    assert r["hot"] == 1 and r["hot_dust"] == 1 and r["positive"] == 1, r
 
 
 @need_evm

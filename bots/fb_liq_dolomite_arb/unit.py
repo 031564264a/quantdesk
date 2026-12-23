@@ -513,7 +513,11 @@ def warm(state, res):
     picked = [split(k) for _, k, _ in lows[:HOT_MAX]]
     pos = positions(picked)
     px = prices([m for p in pos for m, *_ in p])
-    state["hot"] = [[list(a), o, h] for a, p in zip(picked, pos) for o, h in pick_pairs(p, px)]
+    pairs = [(a, o, h, next(v for m, _, s, v in p if m == h and s) * px.get(h, 0) / E36) for a, p in zip(picked, pos) for o, h in pick_pairs(p, px)]
+    # 12-23 meta（P172）：担保の全部でも MIN_HELD_USD に届かない組は、清算できても必ず dust_skipped になるので毎ブロック聞かない
+    # （値段が読めない組は残す。0.9 は次の読み直しまでの値上がりの分）
+    state["hot"] = [[list(a), o, h] for a, o, h, usd in pairs if usd >= 0.9 * MIN_HELD_USD or not px.get(h)]
+    res["hot_dust"] = len(pairs) - len(state["hot"])
     state["warm_t"] = now
     res.update({"debt_usd": round(total), "borrowers": sum(1 for t in state["accts"].values() if t <= now), "low": len(lows),
                 "nearest": [{"account": k[:10], "ratio": round(r, 4), "debt_usd": round(d, 1)} for r, k, d in lows[:4]]})
@@ -621,7 +625,7 @@ def _step(state, res):
     res.update({"eth_usd": round(eth_price(), 2), "looks": 0})
     if t0 - state.get("warm_t", 0) > WARM_SEC:
         warm(state, res)
-        state["last_warm"] = {k: res[k] for k in ("debt_usd", "borrowers", "low", "nearest")}
+        state["last_warm"] = {k: res[k] for k in ("debt_usd", "borrowers", "low", "nearest", "hot_dust")}
     while True:
         once(state, res, head)
         res["looks"] += 1
