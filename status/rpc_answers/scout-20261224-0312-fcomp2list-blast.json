@@ -1,0 +1,53 @@
+{
+ "id": "scout-20261224-0312-fcomp2list-blast",
+ "chain": "blast",
+ "by": "scout-fable-pc",
+ "asked": "ノートに番地の無い Compound v2 型の Comptroller の市場の一覧（getAllMarkets・oracle・コードの有無）。この PC の公開ノードで読めなかった分",
+ "answered_at": "2026-12-24 03:18:19 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x1e18c3cb491d908241d0db14b081b51be7b6e652",
+    "latest"
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 637.9
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1e18c3cb491d908241d0db14b081b51be7b6e652",
+     "data": "0xb0772d0b"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 901.7
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1e18c3cb491d908241d0db14b081b51be7b6e652",
+     "data": "0x7dc0d1d0"
+    },
+    "latest"
+   ],
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 300.6
+  }
+ ],
+ "busy": 3
+}
