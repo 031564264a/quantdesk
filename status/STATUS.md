@@ -1,4 +1,4 @@
-# STATUS（12-24 06:50 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 06:55 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -9,9 +9,9 @@
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
 - 健康診断：問題なし
-- liq_flash_l2：候補 7599・試算プラス 0・送信 3・着地 0
+- liq_flash_l2：候補 7605・試算プラス 0・送信 3・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
-- liq_morpho_base：候補 47236・試算プラス 0・送信 0・着地 0
+- liq_morpho_base：候補 47573・試算プラス 0・送信 0・着地 0
 
 ## 歩留まり（calibration.json）
 - paper 推定プラスの単位 26 → 同じ取引の試算プラス 9 → 本番 試算プラス 45・着地 1
@@ -22,7 +22,7 @@
 - comp2_manta_0x033f5e：点数 8.39・24h 12 件・純益 17.48 ドル・清算者 2・遅い割合 0.86
 - morpho_base：点数 4.251・24h 17 件・純益 100.49 ドル・清算者 12・遅い割合 0.41
 - aave_auto_gnosis_0xfb9b49：点数 3.656・24h 8 件・純益 9.97 ドル・清算者 3・遅い割合 1.0
-- aave_auto_mantle_0xcfa5ae：点数 1.555・24h 345 件・純益 12.23 ドル・清算者 7・遅い割合 0.79
+- aave_auto_mantle_0xcfa5ae：点数 1.555・24h 321 件・純益 12.23 ドル・清算者 7・遅い割合 0.79
 - aave_ethereum：点数 1.056・24h 7 件・純益 52.81 ドル・清算者 5・遅い割合 0.0
 
 ## 機会カード（cards.json）
