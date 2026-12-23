@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout",
  "asked": "12-05 の値下がりの約 10 時間を、まだ使っていない清算・競売の印 37 個（Maker 型の Kick・Take など）で読む。公開ノードが断ったチェーンの分",
- "answered_at": "2026-12-23 21:59:37 JST",
+ "answered_at": "2026-12-23 22:49:33 JST",
  "lane": "research",
  "calls": [
   {
@@ -37,7 +37,10 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/pol/host"
+   },
    "result_so_far": [],
    "chunks": 2,
    "chunk_blocks": 4000,
@@ -74,9 +77,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x5de6002",
    "max_calls": 30
@@ -148,9 +154,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x5de738a",
    "max_calls": 30
@@ -267,7 +276,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5de9a9a",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -340,7 +357,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 28970.3
   },
   {
    "method": "eth_getLogs",
@@ -372,9 +393,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 10936.3
   }
  ],
- "incomplete": 5,
- "busy": 4
+ "busy": 7
 }
