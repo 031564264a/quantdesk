@@ -2,6 +2,9 @@
 pragma solidity 0.8.24;
 
 /// Aave 型（v2・v3 のフォーク）の清算を 1 つのトランザクションで行う契約（bots/fb_liq_aave2_avax、2026-12-17 Fable）。
+/// bots/fb_liq_lendle_mantle（12-23 earner-fable）：下の契約に agniSwapCallback・fusionXV3SwapCallback・butterSwapCallback を足した
+///   （bots/fb_liq_aave_mantle_agni の 3 つと 1 文字も違わない。中身は uniswapV3SwapCallback と同じ）。Lendle の清算者が売る 13 プールの工場は
+///   Agni 0x25780dc8…・FusionX 0x530d2766…・0xeeca0a86… の 3 つで、どれも uniswapV3SwapCallback では支払いを取りに来ない（12-23 に factory() を読んだ）。
 /// 中身は bots/fb_liq_aavefork_arb/live/Contract.sol（12-17 14:55 に Opus が確かめた AaveForkLiquidator）に、
 /// 「別の Aave v3 の Pool から借りる口（src 3）」を足したもの。足したのは、aave（slot 7）・constructor の 5 番目の引数・
 /// liquidate の src 3 の分岐・executeOperation が aave からの呼び戻しも受けること、の 4 か所だけ。
@@ -210,6 +213,27 @@ contract AaveForkLiquidator {
 
     /// 集中流動性プールのコールバック：いま呼んでいるプールにだけ、渡すと決めたトークンを、求められた量だけ払う。
     function uniswapV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
+        uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
+        _transfer(curTokenIn, msg.sender, pay);
+    }
+
+    /// 同じコールバックの別名（Mantle の Agni のプールはこの名前で呼び戻す）。確かめることも払い方も上と同じ。
+    function agniSwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
+        uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
+        _transfer(curTokenIn, msg.sender, pay);
+    }
+
+    /// FusionX のプール用。上と同じ。
+    function fusionXV3SwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
+        if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
+        uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
+        _transfer(curTokenIn, msg.sender, pay);
+    }
+
+    /// Butter のプール用。上と同じ。
+    function butterSwapCallback(int256 amount0Delta, int256 amount1Delta, bytes calldata) external {
         if (msg.sender != curPool || curPool == address(0) || active != 1) revert BadCallback();
         uint256 pay = amount0Delta > 0 ? uint256(amount0Delta) : uint256(amount1Delta);
         _transfer(curTokenIn, msg.sender, pay);

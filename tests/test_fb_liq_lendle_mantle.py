@@ -48,6 +48,7 @@ u = load()
 ANVIL, SOLC = tool("anvil"), tool("solc")
 need_evm = pytest.mark.skipif(not (ANVIL and SOLC), reason="anvil/solc が無い")
 POOL0 = "0x" + "90" * 20       # にせの換金プール
+NEW_CB = ("agniSwapCallback", "fusionXV3SwapCallback", "butterSwapCallback")   # 12-23：Lendle の売り場 13 本の工場 3 つの呼び返しの名前（プールのコードで確認）
 REQUIRED = ("opportunities", "est_net_usd", "positive", "errors", "sim_positive_step", "fail_kind")
 E18 = 10 ** 18
 
@@ -83,9 +84,18 @@ def test_gate_and_manifest():
     assert ai_live.selector_of(sol, cfg["entry"]) == "0x" + u.S_LIQUIDATE.hex()
     assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.POOL.lower(), u.MORPHO.lower(), u.VAULT.lower(), u.AAVE.lower()]
     assert "payable" not in ai_live.strip_comments(sol)
-    # 契約は fb_liq_aave2_avax の live/Contract.sol（src 3 つき）と 1 文字も違わない写し（読み比べるだけ。import はしない）
-    assert sol == (ROOT / "bots" / "fb_liq_aave2_avax" / "live" / "Contract.sol").read_text()
-    assert u.RUNTIME == load_other("fb_liq_aave2_avax").RUNTIME                # 埋め込みも、既にある写しと同じもの
+    # 12-23：契約は fb_liq_aave2_avax の live/Contract.sol（src 3 つき）に、fb_liq_aave_mantle_agni の 3 つの呼び返しを足しただけ
+    # （読み比べるだけ。import はしない）。足した分を取り除くと、元の写しと 1 文字も違わない
+    base = (ROOT / "bots" / "fb_liq_aave2_avax" / "live" / "Contract.sol").read_text(encoding="utf-8")
+    agni = (ROOT / "bots" / "fb_liq_aave_mantle_agni" / "live" / "Contract.sol").read_text(encoding="utf-8")
+    sol8 = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
+    added = agni[agni.index("    /// 同じコールバックの別名"):agni.index("    /// 契約に残ったトークンを owner に戻す")]
+    assert added.count("function ") == 3 and all(n + "(int256 amount0Delta" in added for n in NEW_CB) and added in sol8
+    note = [ln for ln in sol8.splitlines(True) if ln not in base.splitlines(True) and ln not in added.splitlines(True)]
+    assert len(note) == 3 and all(ln.startswith("///") for ln in note)       # ほかに増えたのは先頭の説明 3 行だけ
+    assert sol8.replace(added, "").replace("".join(note), "") == base
+    assert set(NEW_CB) <= ai_live.CALLBACKS and u.RUNTIME != load_other("fb_liq_aave2_avax").RUNTIME
+    assert all(u.sel(n + "(int256,int256,bytes)").hex() in u.RUNTIME for n in NEW_CB)   # 埋め込みにも 3 つの名前の入口がある
     assert u.EARNER in u.EARNERS and u.EARNER in src and u.EVIDENCE_TX in src      # まねた相手と証拠は単位の先頭にも書く
     assert u.EARNER_SENDER in man and u.EARNER_CONTRACT in man and u.EARNER_CONTRACT in src and u.AAVE in man
     assert all(e in man and e in src for e in u.EARNERS) and len(set(u.EARNERS)) == 5      # 数えるだけの相手も名前を書く
@@ -625,6 +635,7 @@ class VenueChain(FakeChain):
 def test_venues_come_from_the_earners_pools(monkeypatch):
     ch = VenueChain()
     monkeypatch.setattr(u, "rpc", ch.rpc)
+    monkeypatch.setattr(u, "CASH", u.CASH + (ch.debt,))    # 12-23：借入（相手の例の 8 桁の通貨）は換金できるお金の表に無い。ここは売り場の読みを見るテストなので足す
     st = {}
     r = u.step(st)
     assert r["errors"] == 0, r
@@ -716,6 +727,11 @@ class NoUnitChain(FakeChain):
     def one(self, to, data):
         if to.lower() == self.oracle and data[:4] == u.S_UNIT:
             raise u.RpcError({"code": 3, "message": "execution reverted"})
+        if to.lower() == self.pool and data[:4] == u.S_ACCOUNT and not self.usd8:
+            # 12-23：口座の合計もネイティブ建て・18 桁で返す（本物の v2 と同じ。借入 90 USDC ＝ 3 MNT）
+            who = decode(["address"], data[4:])[0].lower()
+            hf = 9 * E18 // 10 if (who == self.user and self.liquidatable) else 2 * E18
+            return encode(["uint256"] * 6, [5 * E18, 3 * E18 if who == self.user else 0, 0, 8000, 7500, hf])
         return super().one(to, data)
 
 
@@ -741,3 +757,96 @@ def test_fix_unit_only_touches_the_default():
     assert st["unit"] == E18
     u.fix_unit(st, {u.STABLES[1].lower(): 99_990_000})   # 2 つ目のステーブルでも見分ける
     assert st == {"unit": 10 ** 8, "unit_src": "guess_usd8"}
+
+
+# ---------- 12-23：売り場の呼び返しの名前・借りられる通貨・塵・換金できる通貨 ----------
+
+@need_evm
+@pytest.mark.parametrize("name", NEW_CB)
+def test_evm_sells_in_pools_that_call_back_by_another_name(env, monkeypatch, tmp_path, name):
+    """Lendle の売り場と同じ名前で支払いを取りに来るプールで、隣のプールから借りて清算 → 換金 → 返済まで通る。
+    直す前の埋め込み（呼び返し 1 つ）では取り消しになる＝12-18 に 718 回中 718 回 取り消しだった理由。"""
+    _point(monkeypatch, env)
+    src = tmp_path / "M.sol"
+    src.write_text((UNITDIR / "contracts" / "test" / "Mocks.sol").read_text(encoding="utf-8").replace("uniswapV3SwapCallback", name), encoding="utf-8")
+    art = solc_json(src)["MockCLPool"]["bin"]
+    admin = _rpc(env["url"], "eth_accounts", [])[0]
+
+    def tx(to, data):
+        q = {"from": admin, "data": "0x" + data, "gas": hex(6_000_000)}
+        r = _receipt(env["url"], _rpc(env["url"], "eth_sendTransaction", [{**q, "to": to} if to else q]))
+        assert r["status"] == "0x1"
+        return r["contractAddress"]
+    cl = tx(None, art + encode(["address", "address", "uint256"], [env["coll"], env["debt"], 2000 * 10 ** 6]).hex())
+    tx(env["debt"], (u.sel("mint(address,uint256)") + encode(["address", "uint256"], [cl, 10 ** 12])).hex())
+    route = [[cl, 0, env["debt"]]]
+    want = _sim(env, 3, env["alice"], 900 * 10 ** 6, [[env["cl"], 0, env["debt"]]])     # 元の名前のプールでの利益（隣のプールの手数料の後）
+    assert 0 < want < 90 * 10 ** 6 and _sim(env, 3, env["alice"], 900 * 10 ** 6, route) == want
+    # 呼び返しは、いま呼んでいるプールからだけ：外から直に呼ぶと断る
+    with pytest.raises(u.RpcError):
+        u.call(u.DRY_ADDR, u.sel(name + "(int256,int256,bytes)") + encode(["int256", "int256", "bytes"], [1, 0, b""]),
+               frm=A(0xBAD), override=u.dry_override())
+    monkeypatch.setattr(u, "RUNTIME", load_other("fb_liq_aave2_avax").RUNTIME)
+    with pytest.raises(u.RpcError):
+        _sim(env, 3, env["alice"], 900 * 10 ** 6, route)
+
+
+def test_pick_pair_only_borrows_what_the_lender_has():
+    px = {A(1): 10 ** 8, A(2): 3000 * 10 ** 8, A(4): 10 ** 8}
+    pos = [{"asset": A(1), "dec": 6, "coll": 0, "debt": 90 * 10 ** 6},
+           {"asset": A(4), "dec": 6, "coll": 0, "debt": 5 * 10 ** 6},
+           {"asset": A(2), "dec": 18, "coll": E18 // 20, "debt": 0}]
+    assert u.pick_pair(pos, px, 10 ** 8, 1.0, [])["debt"] == A(1)              # 一覧が読めなかった回は絞らない
+    p = u.pick_pair(pos, px, 10 ** 8, 1.0, [A(4), A(2)])                       # いちばん大きい借入は隣のプールに無い → 次の借入
+    assert (p["debt"], p["amount"], p["coll"]) == (A(4), 5 * 10 ** 6, A(2))
+    assert u.pick_pair(pos, px, 10 ** 8, 1.0, [A(7)]) == {"no_flash": True}
+
+
+class FlashChain(FakeChain):
+    """隣のプール（フラッシュローンの貸し手）の通貨の一覧も答える。"""
+    flash = ()
+
+    def one(self, to, data):
+        if to.lower() == u.AAVE.lower() and data[:4] == u.S_RESERVES:
+            return encode(["address[]"], [list(self.flash)])
+        return super().one(to, data)
+
+
+def test_debt_the_lender_lacks_is_skipped_without_a_simulation(monkeypatch):
+    ch = FlashChain()
+    ch.flash = (ch.coll,)                      # 借入（USDC）は隣のプールに無い
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    r = u.step(st)
+    assert r["errors"] == 0 and r["flash_assets"] == 1 and ch.sim_calls == []
+    assert r["fail_kind"] == {"sim_revert_route": 1} and r["revert_detail"] == {"no_flash": 1} and "intents" not in r
+    assert u.step(st)["skipped_accounts"] == 1          # しばらく読み直さない
+    ch2 = FlashChain()
+    ch2.flash = (ch2.debt, ch2.coll)           # ある → 今までどおり試算して依頼を出す
+    monkeypatch.setattr(u, "rpc", ch2.rpc)
+    r2 = u.step(_state_with_route(ch2))
+    assert r2["sim_positive_step"] == 1 and len(r2["intents"]) == 1 and r2["flash_assets"] == 2
+
+
+def test_profit_left_in_a_token_that_is_not_cash_is_not_sent(monkeypatch):
+    """利益は借入の通貨で残る。換金できるお金（WMNT・WETH・USDC・USDT）以外なら、プラスに数えず依頼も出さない。"""
+    assert set(u.CASH) == {u.WNATIVE, u.WETH, u.USDC, u.USDT} and u.DEBT_EVIDENCE not in u.CASH
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    monkeypatch.setattr(u, "CASH", (u.WNATIVE,))
+    r = u.step(_state_with_route(ch))
+    assert r["opportunities"] == 1 and r["sim_positive_step"] == 0 and r["positive"] == 0 and r["est_net_usd"] == 0.0
+    assert r["fail_kind"] == {"not_sellable": 1} and r["candidates"][0]["result"] == "sim_ok_not_cash" and "intents" not in r
+
+
+def test_dust_accounts_are_dropped_before_reading_positions(monkeypatch):
+    """口座の借入の合計が塵なら、建玉（balanceOf）を読まずに外す。前は 1 回 4 人ずつ読んで塵と分かっていた。"""
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    monkeypatch.setattr(u, "MIN_DEBT_USD", 91.0)      # 口座の借入は 90 ドル
+    seen = []
+    orig = ch.one
+    monkeypatch.setattr(ch, "one", lambda to, data: (seen.append(data[:4]), orig(to, data))[1])
+    r = u.step(_state_with_route(ch))
+    assert r["unhealthy_accounts"] == 1 and r["dust_accounts"] == 1 and r["opportunities"] == 0
+    assert r["fail_kind"] == {"no_opportunity": 1} and u.S_BALANCE not in seen and ch.sim_calls == []
