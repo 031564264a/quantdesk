@@ -33,7 +33,7 @@
 ## 次に作る上位（この回の分。上の 3 つまでが証拠つき）
 | 順 | 種類 | 資金のあるチェーンで作れるか | 1 取引で取り消せるか | quantdesk にあるか | 換金の確かめ |
 |---|---|---|---|---|---|
-| 1 | Monad の Euler V2 の清算（FXRP 担保の eUSDC-12 0x1905eddf5943ef6c92ccf1469bd40fc2cb4a77b0 と shMON 担保の eUSDC-7） | Monad は live/limits.yaml に無い（paper だけ） | はい（担保を売って返す。相手の 0x23fd8b74… と同じ形） | 型は fb_liq_euler_arb_0a1e・base_c64f。Monad の単位は 0 本 | 12-05 に 118 万 WMON を 1 取引で 8,200 USDC に売れている。FXRP の売り場は未確認 |
+| 1 | Monad の Euler V2 の清算（FXRP 担保の eUSDC-12 0x1905eddf5943ef6c92ccf1469bd40fc2cb4a77b0 と shMON 担保の eUSDC-7） | Monad は live/limits.yaml に無い（paper だけ） | はい（担保を売って返す。相手の 0x23fd8b74… と同じ形） | 型は fb_liq_euler_arb_0a1e・base_c64f。Monad の単位は 0 本 | 12-05 に 118 万 WMON を 1 取引で 8,200 USDC に売れている。FXRP の売り場は未確認。eUSDC-12 は担保 263 万ドル × 68% ÷ 借金 126 万ドル＝1.42 で、FXRP が −30% まで割れない（01:54 追記） |
 | 2 | Base の WETH／USDC／USDT の輪（0x5cc4d28f と同じ） | Base で作れる | はい | 輪の単位はあり（負け続き） | USDC で受け取る。窓 0.2 秒以下なので順位は低い |
 | 3 | Ethereum の Beefy の harvest のまとめ呼び | Ethereum（ガスの上限 2 gwei） | はい | 止めた keeper の単位あり | WETH で受け取る。報酬＝ガスで残らない |
 この回は「まねできて、残りがガスを超える」新しい相手は見つからなかった。
