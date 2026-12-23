@@ -341,7 +341,7 @@ def test_watch_window(monkeypatch):
             res["intents"] = [1]
         return {"net_usd": -1.0}
     monkeypatch.setattr(u, "look", look)
-    base = {"markets_t": 10_000.0, "users": {}, "fwd": 1, "back": 1, "back_floor": 1, "debts_t": 10_000.0}
+    base = {"markets_t": 10_000.0, "markets_v": u.MARKETS_V, "users": {}, "fwd": 1, "back": 1, "back_floor": 1, "debts_t": 10_000.0}
     st = {**base, "markets": {MID: {"maturity": 10_000 - u.WATCH_FROM + 5, "pools": {}, "colls": []}}}
     r = u.step(st)
     assert r["errors"] == 0 and looks[0] >= 10_005 and len(looks) == 4 and r["watch_n"] == 4 and "no_opportunity" not in r["fail_kind"]
@@ -456,7 +456,21 @@ def test_markets_are_not_reread_around_maturity(monkeypatch):
     for after, reads in ((-u.HOT_BEFORE, 0), (5, 0), (u.WATCH_TO, 0), (u.WATCH_TO + 1, 1), (-u.HOT_BEFORE - 1, 1)):
         asked.clear()
         try:
-            u.load_markets({"markets": {MID: {"maturity": now - after}}, "markets_t": now - u.MARKETS_TTL - 1}, now)
+            u.load_markets({"markets": {MID: {"maturity": now - after}}, "markets_t": now - u.MARKETS_TTL - 1, "markets_v": u.MARKETS_V}, now)
         except RuntimeError:
             pass
         assert len(asked) == reads, after
+
+
+def test_markets_are_reread_when_the_pool_search_changes(monkeypatch):
+    """売り場の探し方を変えたら（番号が違えば）、6 時間を待たずに読み直す。期限の前後は読み直さない。"""
+    asked = []
+    monkeypatch.setattr(u, "call", lambda *a, **k: asked.append(1) or (_ for _ in ()).throw(RuntimeError("x")))
+    now = 10 ** 9
+    for ver, to_maturity, reads in ((u.MARKETS_V, 10 ** 5, 0), (None, 10 ** 5, 1), (None, 0, 0)):
+        asked.clear()
+        try:
+            u.load_markets({"markets": {MID: {"maturity": now + to_maturity}}, "markets_t": now, "markets_v": ver}, now)
+        except RuntimeError:
+            pass
+        assert len(asked) == reads, (ver, to_maturity)

@@ -75,6 +75,7 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（鍵�
 ZERO = "0x" + "0" * 40
 
 ROUTES_TTL = 6 * 3600
+ROUTES_V = 2              # find_routes を変えたら 1 つ上げる（12-23 16:10：3 段の道を足しても、覚えてある前の一覧を最大 6 時間使い続けていた）
 LOG_CHUNK, MIN_CHUNK = 2_000, 100
 FWD_CHUNKS, BACK_CHUNKS = 5, 6
 BACK_MAX = 700_000        # さかのぼる上限（約 97 日）
@@ -321,8 +322,8 @@ def find_routes(coll):
 
 def routes_of(state, coll, now):
     r = state.setdefault("routes", {}).get(coll)
-    if not r or (now - r["t"] > ROUTES_TTL and not state.get("hot")):      # 期限の前後は読み直さない（最初のブロックに遅れる）
-        r = state["routes"][coll] = {"t": now, "r": find_routes(coll)}
+    if not r or ((now - r["t"] > ROUTES_TTL or r.get("v") != ROUTES_V) and not state.get("hot")):      # 期限の前後は読み直さない（最初のブロックに遅れる）
+        r = state["routes"][coll] = {"t": now, "v": ROUTES_V, "r": find_routes(coll)}
     return r["r"]
 
 

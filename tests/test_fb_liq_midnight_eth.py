@@ -328,7 +328,7 @@ def looker(env, monkeypatch):
     monkeypatch.setattr(u, "call", lambda to, data, **k: encode(["int256"], [1467 * 10 ** 8]) if to == u.ETH_FEED else real(to, data, **k))
     monkeypatch.setattr(u, "read_debts", lambda st, mid, everyone=False: {x: DEBTS.get(x, 0) for x in st["users"][mid]})
     m = {"loan": env.usdc, "colls": [env.btc, env.usdc], "maturity": 1000}
-    st = {"users": {MID: {x: [env.btc] for x in (*DEBTS, A(0xDEAD))}}, "routes": {env.btc: {"t": 10 ** 12, "r": [[[env.pool, env.usdc]]]}}}
+    st = {"users": {MID: {x: [env.btc] for x in (*DEBTS, A(0xDEAD))}}, "routes": {env.btc: {"t": 10 ** 12, "v": u.ROUTES_V, "r": [[[env.pool, env.usdc]]]}}}
     return m, st
 
 
@@ -550,3 +550,9 @@ def test_routes_are_not_reread_around_maturity(monkeypatch):
     assert u.routes_of({"routes": {"0xc": dict(old)}, "hot": True}, "0xc", now) == [["old"]] and asked == []
     assert u.routes_of({"routes": {"0xc": dict(old)}, "hot": False}, "0xc", now) == [["new"]]
     assert u.routes_of({"routes": {}, "hot": True}, "0xc", now) == [["new"]] and len(asked) == 2      # 知らない担保は、その時でも探す
+    # 道の探し方を変えたら（番号が違えば）、6 時間を待たずに読み直す。期限の前後は読み直さない
+    fresh = {"t": now, "r": [["old"]]}
+    st = {"routes": {"0xc": dict(fresh)}, "hot": True}
+    assert u.routes_of(st, "0xc", now) == [["old"]] and len(asked) == 2
+    st["hot"] = False
+    assert u.routes_of(st, "0xc", now) == [["new"]] and u.routes_of(st, "0xc", now) == [["new"]] and len(asked) == 3

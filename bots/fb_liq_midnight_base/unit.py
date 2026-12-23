@@ -55,6 +55,7 @@ DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（鍵�
 ZERO = "0x" + "0" * 40
 
 MARKETS_TTL = 6 * 3600
+MARKETS_V = 2             # find_pools を変えたら 1 つ上げる（12-23 16:10：売り場を足しても、覚えてある前の一覧を最大 6 時間使い続けていた）
 LOG_CHUNK = 10_000
 BACK_CHUNKS = 8
 BACK_MAX = 30_000_000     # さかのぼる上限（約 70 日。Base は 1 秒に約 5 ブロック）
@@ -251,7 +252,7 @@ def is_hot(state, now):
 
 
 def load_markets(state, now):
-    if state.get("markets") and (now - state.get("markets_t", 0) < MARKETS_TTL or is_hot(state, now)):      # 期限の前後は読み直さない（最初のブロックに遅れる）
+    if state.get("markets") and ((now - state.get("markets_t", 0) < MARKETS_TTL and state.get("markets_v") == MARKETS_V) or is_hot(state, now)):      # 期限の前後は読み直さない（最初のブロックに遅れる）
         return
     out = {}
     for i in MARKET_IDS:
@@ -261,7 +262,7 @@ def load_markets(state, now):
             out[i] = m
     if not out:
         raise ValueError("market_config_bad")
-    state["markets"], state["markets_t"] = out, now
+    state["markets"], state["markets_t"], state["markets_v"] = out, now, MARKETS_V
 
 
 def sale_share(coll, slot0, liquidity, fee):
