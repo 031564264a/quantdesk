@@ -315,7 +315,8 @@ if [ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]; then
     dir=$(systemctl show -p WorkingDirectory --value $s | sed "s#^$R/##")
     [ -n "$dir" ] || continue
     # 12-17 02:15：コミットの時刻ではなく、サーバーにファイルが届いた時刻（更新日時）で比べる（コミットの直後に起動していると見逃していた）
-    ct=$(cd $R && $U git ls-files -z -- "$dir" | xargs -0 -r stat -c %Y 2>/dev/null | sort -n | tail -1); ct=${ct:-0}   # git が管理するファイルだけ（bot が書く stats などは数えない）
+    # 12-23 12:40：上限の表（live/limits.yaml）も見る。bot は起動の時にだけ読むので、12:18 に変えた上限が 12:37 になっても効いていなかった（下げた時も効かない）
+    ct=$(cd $R && $U git ls-files -z -- "$dir" live/limits.yaml | xargs -0 -r stat -c %Y 2>/dev/null | sort -n | tail -1); ct=${ct:-0}   # git が管理するファイルだけ（bot が書く stats などは数えない）
     st=$(started_at $s); st=${st:-$ct}
     [ "$ct" -gt "$st" ] && { systemctl restart $s; echo "restarted $s (code newer)"; }
   done

@@ -140,3 +140,11 @@ def test_only_profit_still_there_in_a_later_block_is_kept():
     sb = {"totals": {}, "latest": {}}
     rn.merge(sb, {"opportunities": 1, "est_net_usd": 5.0, "positive": 1})             # 試し実行をしない単位
     assert "seen_gain" not in sb
+
+
+def test_a_changed_limit_restarts_the_live_bots():
+    """上限の表を変えたら、本番 bot が読み直す（12-23：2 → 10 ドルが 19 分効いていなかった）。"""
+    sh = (ROOT / "deploy/qd-sync.sh").read_text(encoding="utf-8")
+    live = sh[sh.index("for s in $(systemctl list-units 'qd-live-*'"):]
+    assert 'git ls-files -z -- "$dir" live/limits.yaml |' in live[:live.index("done")]
+    assert sh.index("[ -f /etc/quantdesk/AUTO_RELEASE ] && [ ! -f /etc/quantdesk/KILL ]") < sh.index("live/limits.yaml |")
