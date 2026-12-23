@@ -1,0 +1,4 @@
+# optimism 0x0808f11ef556e619624d958c9edfe1452655ced0
+
+QiDao（MAI）の清算。契約 0x04c9024b33b9e327bd0b7b3c4b1a31afc1b0a0c8。詳しくは 2026-12-23-optimism-qidao-liquidation.md。利益は ETH にほどいて送り主に渡る（受領書の ERC20 だけでは見えないことがある）。
+証拠の取引：0x787ba6d51737d818240bd0dbb95593079c8bc16284733b91a12457b34b3dbcc7、0xddacfc026995ab09ef0cf7fc73f64cd065f4e9572dfa9a0692af7f3726f31776、0x53cc378ee6a4899fbf079468505af7b705c012e70aee6f0b2b5a88a1f1f7a589
