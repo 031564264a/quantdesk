@@ -37,3 +37,14 @@
 - TokensPurchased(uint256,address,uint256,uint256)＝0xe8d7e55108ae7ddb60173461d2950c7a8e22a7ac7f442825564fe84c8c6f9a38
 - ArkRewardTokenAuctionStarted(uint256,address,address,uint256)＝0x5b66543d3d25b638d45065504e7ba2610119c2ce1a07781059cd1dfd67f483c6
 - LiquidatePosition（GMX V1 型）＝0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f（許可制の確認が済んでいない金庫を見つけるため。優先は低い）
+
+## 追記（03:06）
+- 値下がり競売の「買った」「始まった」の名前 15 個（TokensPurchased・RewardsSold・ReservesPurchased・DutchAuctionStarted など。Lazy Summer の 2 つを含む）を Ethereum の直近 約 3.5 日（25 区間・全部読めた）で番地を絞らずに読んだ：当たり 1 件だけ（0x8711963f110ad3b80aedce4e361fb60f9f4bcd62e88a93f68b3f2226209b8d51、0.037 と 0.021 の交換）。いま Ethereum でこの名前の競売は動いていない。
+- Moonwell の準備金の売りは、base の約 120 日のうち読めた 99／130 区間で動いた跡なし（earners/2026-12-24-ethereum-summer-raft-reward-auction の最後の表）。
+
+## 答え待ち
+- scout-20261224-0241-perpliq-（base・arbitrum・bsc・polygon・avalanche・berachain・cro・unichain の 8 本）：12-05 02:00 からの永久先物の清算の印。03:06 の時点で答え 0。次の回は、出てきた金庫に inPrivateLiquidationMode() を聞くだけで閉じられる。
+- scout-20261224-0225-gather-ethereum・-bsc（622 取引）。
+
+## テスト
+pytest（03:06 終了）：3,250 件通過・失敗 0。この回はノートと依頼だけで、コードは変えていない。
