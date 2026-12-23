@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "何でも清算する相手 8 契約が 12-05 の値下がりの時間に受け取ったトークン（知らない市場を足あとから探す）",
- "answered_at": "2026-12-23 17:29:14 JST",
+ "answered_at": "2026-12-23 17:35:01 JST",
  "lane": "research",
  "calls": [
   {
@@ -92,7 +92,10 @@
      "toBlock": "0x3f18211"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [
     {
      "address": "0x60a3e35cc302bfa44cb288bc5a4f316fdb1adb42",
@@ -263,11 +266,62 @@
      "logIndex": "0xb1",
      "removed": false,
      "blockTimestampMs": "0x1a2430f8570"
+    },
+    {
+     "address": "0x5f5c479fe590cd4442a05ae4a941dd991a633b8e",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x000000000000000000000000445d26765c566a9574baba2c05a14dede89e1b44",
+      "0x000000000000000000000000a8fcef0f8959befccd10060df57e51fad3fb44cc"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000012e6f7",
+     "blockHash": "0x3de1f143533084322d4516b9f3ee4025d12b01a8d3b922e9c551fe44f5adcf64",
+     "blockNumber": "0x3f17405",
+     "blockTimestamp": "0x6b133768",
+     "transactionHash": "0x064419821c6af1766d5b9b0f957d74619c11cb0124a39a7cf8fd3d8f3a81fb01",
+     "transactionIndex": "0x2d",
+     "logIndex": "0x5c",
+     "removed": false,
+     "blockTimestampMs": "0x1a243107098"
+    },
+    {
+     "address": "0x4200000000000000000000000000000000000006",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x0000000000000000000000005f5c479fe590cd4442a05ae4a941dd991a633b8e",
+      "0x000000000000000000000000a8fcef0f8959befccd10060df57e51fad3fb44cc"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000e6a57e46aea0",
+     "blockHash": "0x3de1f143533084322d4516b9f3ee4025d12b01a8d3b922e9c551fe44f5adcf64",
+     "blockNumber": "0x3f17405",
+     "blockTimestamp": "0x6b133768",
+     "transactionHash": "0x064419821c6af1766d5b9b0f957d74619c11cb0124a39a7cf8fd3d8f3a81fb01",
+     "transactionIndex": "0x2d",
+     "logIndex": "0x62",
+     "removed": false,
+     "blockTimestampMs": "0x1a243107098"
+    },
+    {
+     "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+     "topics": [
+      "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+      "0x0000000000000000000000003b190783a47db6acb11c0899ecf31f47896f3a17",
+      "0x000000000000000000000000a8fcef0f8959befccd10060df57e51fad3fb44cc"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000005ccbc",
+     "blockHash": "0x3de1f143533084322d4516b9f3ee4025d12b01a8d3b922e9c551fe44f5adcf64",
+     "blockNumber": "0x3f17405",
+     "blockTimestamp": "0x6b133768",
+     "transactionHash": "0x064419821c6af1766d5b9b0f957d74619c11cb0124a39a7cf8fd3d8f3a81fb01",
+     "transactionIndex": "0x2d",
+     "logIndex": "0x66",
+     "removed": false,
+     "blockTimestampMs": "0x1a243107098"
     }
    ],
-   "chunks": 4,
+   "chunks": 9,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3f1733a",
+   "failed_from_block": "0x3f1797a",
    "max_calls": 30
   },
   {
@@ -292,11 +346,14 @@
      "toBlock": "0x3f19599"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 4,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3f189e2",
+   "failed_from_block": "0x3f191b2",
    "max_calls": 30
   },
   {
@@ -321,7 +378,7 @@
      "toBlock": "0x3f1a921"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -345,7 +402,7 @@
      "toBlock": "0x3f1bca9"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [
     {
      "address": "0x628ff693426583d9a7fb391e54366292f509d457",
@@ -5193,8 +5250,8 @@
      "blockTimestampMs": "0x1a2433f6420"
     }
    ],
-   "chunks": 2,
-   "chunk_blocks": 2000,
+   "chunks": 4,
+   "chunk_blocks": 400,
    "failed_from_block": "0x3f1b0f2",
    "max_calls": 30
   },
@@ -5220,7 +5277,11 @@
      "toBlock": "0x3f1d031"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
+   "ms": 32351.8
   },
   {
    "method": "eth_getLogs",
@@ -5244,7 +5305,11 @@
      "toBlock": "0x3f1e3b9"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 21015.5
   },
   {
    "method": "eth_getLogs",
@@ -5268,7 +5333,15 @@
      "toBlock": "0x3f1f741"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 66184162, earliest available 72500000"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x3f1e3ba",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -5292,12 +5365,15 @@
      "toBlock": "0x3f20ac9"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid argument 0: missing required field 'address' for log filter"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 400,
    "failed_from_block": "0x3f1f742",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -5321,7 +5397,10 @@
      "toBlock": "0x3f21e51"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [
     {
      "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
@@ -7721,7 +7800,7 @@
      "blockTimestampMs": "0x1a243906028"
     }
    ],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 2000,
    "failed_from_block": "0x3f21a6a",
    "max_calls": 30
@@ -7748,8 +7827,12 @@
      "toBlock": "0x3f231d9"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 15612.0
   }
  ],
- "incomplete": 10
+ "busy": 3
 }
