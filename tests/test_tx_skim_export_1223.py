@@ -1,0 +1,69 @@
+"""12-23 meta（P166）：流し見の書き出し。24 時間の数え方・総数の使い回し・中継の再起動を待つこと。"""
+import sys
+from pathlib import Path
+
+import pytest
+import requests
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import tx_skim as T  # noqa: E402
+
+DAY = 86400
+
+
+@pytest.fixture
+def con(tmp_path, monkeypatch):
+    monkeypatch.setattr(T, "DB", tmp_path / "s.db")
+    monkeypatch.setattr(T, "EXPORT", tmp_path / "e.json")
+    c = T.db()
+    yield c
+    c.close()
+
+
+def test_24h_does_not_jump_at_utc_midnight(con):
+    d = 20000
+    con.executemany("INSERT INTO chain_day VALUES(?,?,?,?,?)", [("base", d - 1, 10, 900, 0), ("base", d, 10, 1000, 0), ("base", d + 1, 0, 0, 0)])
+    before = T.export(con, (d + 1) * DAY - 1)          # 日付が変わる 1 秒前：今日 1000 ＋ 昨日のほぼ 0
+    after = T.export(con, (d + 1) * DAY)               # 変わった直後：今日 0 ＋ 昨日 1000 の全部
+    assert before["txs_24h"] == after["txs_24h"] == 1000
+    assert before["by_chain"][0]["txs_24h"] == after["by_chain"][0]["txs_24h"] == 1000
+    assert T.export(con, d * DAY + DAY // 4)["txs_24h"] == 1000 + 675
+
+
+def test_counts_reused_for_6h(con):
+    now, st = 20000 * DAY, {}
+    con.execute("INSERT INTO token VALUES('base','0x1',1,1)")
+    assert T.export(con, now, {}, st)["tokens"] == 1
+    con.execute("INSERT INTO token VALUES('base','0x2',1,1)")
+    assert T.export(con, now + 600, {}, st)["tokens"] == 1
+    assert T.export(con, now + T.COUNTS_SEC + 1, {}, st)["tokens"] == 2
+
+
+def test_earner_top_contract_and_tx_count(con):
+    d = 20000
+    con.executemany("INSERT INTO profit VALUES(?,?,?,?,?,?,?,?)",
+                    [("base", f"0x{i}", d * DAY + i, "0xa", "0xc1" if i < 3 else "0xc2", "0x", 1.0, 0.1) for i in range(4)])
+    con.executemany("INSERT INTO actor_day VALUES(?,?,?,?,?,?)", [("base", d, "0xa", 5, 4, 4.0), ("base", d - 1, "0xa", 3, 0, 0.0), ("base", d - 9, "0xa", 50, 0, 0.0)])
+    e = T.export(con, d * DAY + 100)["earners"][0]
+    assert (e["contract"], e["count_7d"], e["txs_7d"], e["hit_rate"]) == ("0xc1", 4, 8, 0.5)
+
+
+def test_rpc_waits_for_relay_restart(monkeypatch):
+    calls, slept = [], []
+
+    class R:
+        def json(self):
+            return {"result": "0x1"}
+
+    def post(*a, **k):
+        calls.append(1)
+        if len(calls) < 5:
+            raise requests.exceptions.ConnectionError("refused")
+        return R()
+    monkeypatch.setattr(T.requests, "post", post)
+    monkeypatch.setattr(T.time, "sleep", slept.append)
+    assert T.rpc("base", "eth_blockNumber", []) == "0x1" and sum(slept) > 10
+    calls.clear()
+    monkeypatch.setattr(T.requests, "post", lambda *a, **k: (_ for _ in ()).throw(requests.exceptions.ConnectionError("down")))
+    with pytest.raises(requests.exceptions.ConnectionError):
+        T.rpc("base", "eth_blockNumber", [])

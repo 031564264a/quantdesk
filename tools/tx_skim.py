@@ -36,6 +36,8 @@ MAX_BLOCKS = 120                   # 1 チェーン 1 回に読むブロック�
 MIN_PROFIT_USD = 0.0001
 MAX_PROFIT_USD = 2000
 EXPORT_TOP = 300
+COUNTS_SEC = 6 * 3600              # 12-23 meta（P166）：呼び出し先・送り主・トークンの総数（表を全部なめる）は 6 時間に 1 回だけ数える
+RELAY_WAITS = (0.2, 1, 3, 6, 10)   # 12-23 meta（P166）：中継の再起動（数秒〜十数秒）を待つ。前は 0.2 秒だけで、10:01 の回は 90 本中 71 本が失敗した
 ROOT = Path(__file__).resolve().parents[1]
 DB = ROOT / "data" / "tx_skim.db"
 STATE = ROOT / "data" / "tx_skim_state.json"
@@ -102,11 +104,14 @@ LOCK = threading.Lock()
 
 def rpc(chain, method, params, timeout=30):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
-    try:
-        j = requests.post(RELAY + chain, json=body, headers=HDR, timeout=timeout).json()
-    except requests.exceptions.ConnectionError:
-        time.sleep(0.2)
-        j = requests.post(RELAY + chain, json=body, headers=HDR, timeout=timeout).json()
+    for wait in RELAY_WAITS + (None,):
+        try:
+            j = requests.post(RELAY + chain, json=body, headers=HDR, timeout=timeout).json()
+            break
+        except requests.exceptions.ConnectionError:
+            if wait is None:
+                raise
+            time.sleep(wait)
     if "error" in j:
         raise RuntimeError(str(j["error"])[:200])
     return j["result"]
@@ -341,31 +346,41 @@ def save(con, r, now):
     con.executemany("INSERT OR IGNORE INTO profit VALUES(?,?,?,?,?,?,?,?)", r["profits"])
 
 
-def export(con, now, cmeta=None):
+def export(con, now, cmeta=None, state=None):
     one = lambda q, *a: con.execute(q, a).fetchone()[0] or 0   # noqa: E731
     d7 = now // 86400 - 6
+    today, left = now // 86400, 1 - (now % 86400) / 86400          # left＝直近 24 時間のうち、昨日（UTC）に入る割合
+    # 12-23 meta（P166）：txs_24h は日ごとの表からの見積もり＝今日の分＋昨日の分 × left。前は合計が「昨日と今日の全部」（24〜48 時間ぶん）、
+    # チェーンごとが「今日の分だけ」で、毎朝 9 時（JST）に見かけだけ大きく落ちていた
+    h24 = "SUM(CASE WHEN day = ? THEN txs WHEN day = ? THEN txs * ? ELSE 0 END)"
+    st = state if state is not None else {}
+    if now - (st.get("counts") or {}).get("at", 0) > COUNTS_SEC:
+        st["counts"] = {
+            "at": now,
+            "contracts": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, addr FROM contract_day)"),
+            "actors": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, actor FROM actor_day)"),
+            "tokens": one("SELECT COUNT(*) FROM token")}
     tot = {
         "txs_total": one("SELECT SUM(txs) FROM chain_day"), "blocks_total": one("SELECT SUM(blocks) FROM chain_day"),
-        "txs_24h": one("SELECT SUM(txs) FROM chain_day WHERE day >= ?", now // 86400 - 1),
+        "txs_24h": round(one(f"SELECT {h24} FROM chain_day", today, today - 1, left)),
         "chains": one("SELECT COUNT(DISTINCT chain) FROM chain_day"),
-        "contracts": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, addr FROM contract_day)"),
-        "actors": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, actor FROM actor_day)"),
-        "tokens": one("SELECT COUNT(*) FROM token"),
+        **{k: st["counts"][k] for k in ("contracts", "actors", "tokens")},
         "profit_txs": one("SELECT COUNT(*) FROM profit"),
         "earner_actors": one("SELECT COUNT(*) FROM (SELECT DISTINCT chain, frm FROM profit)"),
     }
     by_chain = [{"chain": c, "txs": t, "blocks": b, "skipped": k, "coverage": round(b / (b + k), 3) if b + k else None,
-                 "txs_24h": t1 or 0} for c, t, b, k, t1 in
-                con.execute("SELECT chain, SUM(txs), SUM(blocks), SUM(skipped), SUM(CASE WHEN day >= ? THEN txs END) FROM chain_day "
-                            "GROUP BY chain ORDER BY 2 DESC", (now // 86400,)).fetchall()]
+                 "txs_24h": round(t1 or 0)} for c, t, b, k, t1 in
+                con.execute("SELECT chain, SUM(txs), SUM(blocks), SUM(skipped), " + h24 + " FROM chain_day "
+                            "GROUP BY chain ORDER BY 2 DESC", (today, today - 1, left)).fetchall()]
     tot["blocks_skipped"] = sum(x["skipped"] or 0 for x in by_chain)
     tot["coverage"] = round(tot["blocks_total"] / (tot["blocks_total"] + tot["blocks_skipped"]), 3) if tot["blocks_total"] else None
     earners = []
-    q = ("SELECT p.chain, p.frm, COUNT(*), SUM(p.net_usd), COUNT(DISTINCT p.ts / 86400), COUNT(DISTINCT p.dst), MAX(p.tx), "
-         "(SELECT dst FROM profit p2 WHERE p2.chain = p.chain AND p2.frm = p.frm GROUP BY dst ORDER BY COUNT(*) DESC LIMIT 1), "
-         "(SELECT SUM(n) FROM actor_day a WHERE a.chain = p.chain AND a.actor = p.frm AND a.day >= ?) "
-         "FROM profit p WHERE p.ts >= ? GROUP BY p.chain, p.frm ORDER BY COUNT(DISTINCT p.ts / 86400) DESC, COUNT(*) DESC LIMIT ?")
-    for ch, f, n, s, days, dsts, tx, top, ntx in con.execute(q, (d7, d7 * 86400, EXPORT_TOP)).fetchall():
+    # 12-23 meta（P166）：先に上位 EXPORT_TOP 人を決めてから、その人だけの「一番多い呼び出し先」と「全取引の数」を引く（前は全員 3.5 万人ぶん引いていた）
+    q = ("SELECT chain, frm, COUNT(*), SUM(net_usd), COUNT(DISTINCT ts / 86400), COUNT(DISTINCT dst), MAX(tx) "
+         "FROM profit WHERE ts >= ? GROUP BY chain, frm ORDER BY COUNT(DISTINCT ts / 86400) DESC, COUNT(*) DESC LIMIT ?")
+    for ch, f, n, s, days, dsts, tx in con.execute(q, (d7 * 86400, EXPORT_TOP)).fetchall():
+        top = con.execute("SELECT dst FROM profit WHERE chain = ? AND frm = ? GROUP BY dst ORDER BY COUNT(*) DESC LIMIT 1", (ch, f)).fetchone()[0]
+        ntx = con.execute("SELECT SUM(n) FROM actor_day WHERE chain = ? AND day BETWEEN ? AND ? AND actor = ?", (ch, d7, today + 1, f)).fetchone()[0]
         earners.append({"chain": ch, "address": f, "contract": top, "method": "全取引の流し見（ERC20 の両側の出入り − ガス）",
                         "count_7d": n, "est_profit_usd_7d": round(s, 4), "days": days, "contracts": dsts, "txs_7d": ntx or n,
                         "hit_rate": round(n / ntx, 3) if ntx else None, "evidence_tx": [tx], "speed_race": "unknown",
@@ -426,6 +441,7 @@ def step(state):
             except Exception:  # noqa: BLE001
                 pass
     now = int(time.time())
+    t_read = time.time()
     con = db()
     errs = {}
     txs = blocks = profits = 0
@@ -444,16 +460,19 @@ def step(state):
         blocks += len(r["blocks"])
         profits += len(r["profits"])
     con.commit()
+    t_save = time.time()
     state["prices"] = {k: list(v) for k, v in pcache.items() if now - v[2] <= 3600}
     out = {"opportunities": 0, "est_net_usd": 0, "positive": 0, "errors": len(errs), "txs_scanned": txs, "blocks_scanned": blocks,
            "profitable_txs_found": profits, "chains_ok": len(results) - len(errs), "errors_detail": dict(list(errs.items())[:8])}
     if t0 - state.get("export_at", 0) > 600:
-        rep = export(con, now, state.get("cmeta"))
+        rep = export(con, now, state.get("cmeta"), state)
         state["export_at"] = t0
         state["summary"] = {k: rep[k] for k in ("updated", "txs_total", "txs_24h", "blocks_total", "blocks_skipped", "coverage", "chains",
                                                  "contracts", "actors", "tokens", "profit_txs", "earner_actors")}
         state["earners"] = rep["earners"][:200]
     con.close()
+    # どこで時間がかかっているか（秒）と、この周までの累計の CPU 秒。tx_skim.txt に出る
+    out = {"sec": {"read": round(t_read - t0), "save": round(t_save - t_read), "export": round(time.time() - t_save), "cpu_total": round(time.process_time())}, **out}
     out.update(state.get("summary", {}))
     out["earners"] = state.get("earners", [])
     return out
