@@ -13,8 +13,9 @@ labels: {type: 清算, continuity: 値下がりの日にまとまる（100 日�
 earner_evidence: >
   0x4a83706e2545b91ae31d81ee6a36a9765aa450418d28f658d44c85245c183da7（返済 189,486・残り 8,926 USDT0）、0x308d22602c6841f75efc70cf0d9be20ccf855ec3b17e480645e53799d9c9f886（121,673・5,760）、
   0xe10152eea60489d1d37f3aafe4a622d7cdac5eb74fc2d24db929a87614f81643（108,320・3,036）。ガスは 1 回 20〜135,000 FLR（1 FLR = 約 0.004 ドル）。2026-12-22 に公開 RPC の受領書で読んだ。
+  FXRP 借入・stXRP 担保（12-23 に足した）：0xc4e371e0d39615d9b4f5c0f33a0c02c03dd3eeba5abd29d9b57212274ab2de5d（返済 9,139.52 FXRP・残り 1,147.68 FXRP）。
 simulates: >
-  MorphoSplitLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は USDT0 の増分。
+  MorphoSplitLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は同じ取引の中で WFLR に替えて数える（WFLR 借入はそのまま）。
 unverified: >
   勝てるか。1 つ前のブロックで割れていた分にも相手が居る。サーバーから Flare の受付までの時間。
 expectation:

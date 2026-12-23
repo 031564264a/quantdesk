@@ -8,6 +8,9 @@
   契約 0x15400515…：0xe10152eea60489d1d37f3aafe4a622d7cdac5eb74fc2d24db929a87614f81643（返済 108,320・残り 3,036 USDT0。1 つ前のブロックで割れていた）
 割れ方：値段（FTSO）が 1〜2 秒ごとに少しずつ動く。297 件のうち 1 つ前のブロックで割れていたのは 144 件・返済 360,857 ドル（額で約 1 割）。残りは割れたのと同じブロックで取られた。
 この単位で測ること：1 つ前のブロックの状態で、自分の契約ならいくら残ったか（replay）。見えてから動く形で届く分がどれだけあるか。
+12-23 21:10：FXRP 借入・stXRP 担保（0x6b8a18ea…）と WFLR 借入の 2 市場を足した。前は USDT0 借入の 3 市場だけで、借金 約 178 万ドル分を見ていなかった。
+  まねた相手（notes/earners/flr-0x415da9a9.md）：契約 0x415da9a9a7573a9a3ede42b64696aed56772f125 の 0xc4e371e0d39615d9b4f5c0f33a0c02c03dd3eeba5abd29d9b57212274ab2de5d（返済 9,139 FXRP・残り 1,147.68 FXRP）ほか。
+  値段でなく利息で割れるので、割れる秒は前もって分かる（stats の soon）。相手はその最初の 1 秒に入る。
 健全度は、市場の前の更新からの利息を足して見る（notes/fb/2026-12-22-2345-morpho-interest.md）。
 割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
@@ -29,14 +32,17 @@ USDT0 = "0xe7cd86e13ac4309349f30b3435a9d337750fc82d"
 WFLR = "0x1d80c49bbbcd1c0911346656b529df9e5c2f783d"
 FXRP = "0xad552a648c74d49e10027ab8a618a3ad4901c5be"
 STXRP = "0x4c18ff3c89632c3dd62e796c0afa5c07c4c1b2b3"
-DECIMALS = {USDT0: 6}                                      # 借入の通貨
+STFLR = "0x0988c6ba244a90c07a917ebe609eb3264be716ff"
+DECIMALS = {USDT0: 6, FXRP: 6, WFLR: 18}                   # 借入の通貨
 PRICE_POOL = "0x19228319d394d871e78e428286418c5df3b9d857"  # WFLR/USDT0（token0 = WFLR、Algebra 型なので globalState）。ドル換算にも使う
 # 12-23：利益の USDT0 は送る係の「換金できるお金」の表に無いので、同じ取引の中で WFLR（ラップした native）に替えてから受け取る
 EXIT = (PRICE_POOL, 0, WFLR)
+FXRP_POOL = "0x9f6c46f190351275e47d7ad8d3f2c9487569211e"   # WFLR/FXRP（token0 = WFLR、Algebra 型）。FXRP のドル換算と、FXRP で残った利益の出口
 NO_EXIT = ("0x" + "0" * 40, 0, "0x" + "0" * 40)           # 替えない（分け方を選ぶときと、他人の清算の再現は USDT0 のまま数える）
-# 相手が売ったプール（集中流動性。払いを求める名前は 3 種類：uniswap・algebra・enosysdexV3）。担保ごとの売り道 [(プール, 受け取る通貨), …]
+EXITS = {USDT0: EXIT, FXRP: (FXRP_POOL, 0, WFLR), WFLR: NO_EXIT}   # 借入の通貨ごとの出口。どれも最後は WFLR で受け取る（WFLR 借入はそのまま）
+# 相手が売ったプール（集中流動性。払いを求める名前は 3 種類：uniswap・algebra・enosysdexV3）。(借入, 担保) ごとの売り道 [(プール, 受け取る通貨), …]
 PATHS = {
-    FXRP: (
+    (USDT0, FXRP): (
         (("0x927485d88a66253c63af9163dca5f21c25a57393", USDT0),),
         (("0x686f53f0950ef193c887527ec027e6a574a4dbe1", USDT0),),
         (("0x88d46717b16619b37fa2dfd2f038defb4459f1f7", USDT0),),
@@ -44,18 +50,148 @@ PATHS = {
         (("0x9f6c46f190351275e47d7ad8d3f2c9487569211e", WFLR), ("0x19228319d394d871e78e428286418c5df3b9d857", USDT0)),
     ),
     # stXRP 担保（lltv 0.625、上乗せ約 12.7%）：FXRP に替えてから売る。相手 0xabcacd2d の 0x5aca71afcc3440d8b04b2c028c71b75f6a363a4b5b40c2735d70a50e06f12974（返済 59,837）と同じ道
-    STXRP: (
+    (USDT0, STXRP): (
         (("0x2a91d9296ee2fe4139b49c7071b2f29f59a9f9ae", FXRP), ("0x927485d88a66253c63af9163dca5f21c25a57393", USDT0)),
         (("0xa4ce7dafc6fb5aceedd0070620b72ab8f09b0770", FXRP), ("0x686f53f0950ef193c887527ec027e6a574a4dbe1", USDT0)),
         (("0xffed33d28ca65e52e927849f456d8e820b324508", FXRP), ("0x88d46717b16619b37fa2dfd2f038defb4459f1f7", USDT0)),
     ),
-    WFLR: (
+    (USDT0, WFLR): (
         (("0x3c2a7b76795e58829faaa034486d417dd0155162", USDT0),),
         (("0x19228319d394d871e78e428286418c5df3b9d857", USDT0),),
+    ),
+    # 相手 0x415da9a9 の道（10,297 stXRP を 0.9990 で売った）と、相手 0xf24729a1 の道（28,612 stXRP を 0.9966）、同じ組の 3 つ目
+    (FXRP, STXRP): (
+        (("0xa4ce7dafc6fb5aceedd0070620b72ab8f09b0770", FXRP),),
+        (("0x2a91d9296ee2fe4139b49c7071b2f29f59a9f9ae", FXRP),),
+        (("0xffed33d28ca65e52e927849f456d8e820b324508", FXRP),),
+    ),
+    # stFLR/WFLR（Algebra 型。12-23 の残高は 3,306 万 stFLR・1.76 億 WFLR。ほかの stFLR の売り場は塵）
+    (WFLR, STFLR): ((("0x54b971682f4438ebd0c3ff4dcba67fb7e16b9de4", WFLR),),),
+    (WFLR, FXRP): (
+        (("0xb4cb11a84cfbd8f6336dc9417ac45c1f8e5b59e7", WFLR),),
+        ((FXRP_POOL, WFLR),),
     ),
 }
 MULTICALL3 = "0xcA11bde05977b3631167028862bE2a173976CA11"
 SEEDS = {
+    # 12-23 21:05：市場ができてからの Borrow のログ全部（ブロック 45,000,000〜77,489,000）と position() から。3 市場とも借金の持ち分の 100%
+    "0x6b8a18ea4606d1acf814d6038cbbc80e828c165a436b988abe60f2e25a73386e": (
+        "0x084a1f7bae6e2965464b23a25a33ac909663ca49",
+        "0x0fb84d111ebb558d6c69956aa9eed6458d3b2dbc",
+        "0x190be392ead324d1c0cde171e4f270a7b0869e38",
+        "0x23db34af8161765072484fe27d0e5f496d3d051f",
+        "0x24281fc2ac7910365a61c238e8577c5d3d729eb3",
+        "0x24302468cbb8d640b705ed80342a57b237fc4356",
+        "0x248813fdd7b94acd1da0d28f7ccfbf0f91f274ac",
+        "0x26fb4b9893747f0a17bacb02467633c5499bca1a",
+        "0x2847d1f55dafd5bbdf2bb98bc522c72e52d63989",
+        "0x285b699a1fbc7f0b6a73ce83d5b1ef35fc6f7a37",
+        "0x29566e4affd4403b09f43b1b38348e52612bf867",
+        "0x2c7270e2bc0f9d339948e9704c000148a5f7e50d",
+        "0x3297de9500d47029d661fad791915386811ff3d8",
+        "0x3b7ca5fcb9c9ead3f6ee845d0a75a4e47d655d30",
+        "0x3f2e4593dde481ff8e883ec03d58a2ccc43e8f6f",
+        "0x426492b41b572ba6c09418170dc43067dda941eb",
+        "0x42c09d7b142f6a715c15b3e02264456510862da6",
+        "0x4485b10ad3ff29066938922059c5cb1e5e8ee8b6",
+        "0x454a79ba28e97f6a71d933350f77fc8296d6c66c",
+        "0x4e503f18b10fe8cbe2266856501af2d1d3ec8d4c",
+        "0x52a53bcc9e78843c6b8ff470db29dd8f6cf2116e",
+        "0x5a46184426a9219d01ca4a1df8fe51bb6d27b57c",
+        "0x5d0ca3b33d0d915a0cef127442d7a0ebcc3e9151",
+        "0x5db882efacfc8f3e8e2fd5801571664c44d5f013",
+        "0x5ff244ac70830273d14a2a665b798214376f044f",
+        "0x69df14df6c4bcc9b0055480bf6875ee9cf2c1eca",
+        "0x6f07b9907cac249c19515e90edb1ccc0b97c9ea4",
+        "0x724f3eefdd10ab398fccd0d45224b979c5d616ce",
+        "0x8a92694ada4a39e89425ed79169de3365bfd127a",
+        "0x8c6092ac322bdee7ebf9197dc4589396588ead82",
+        "0x920e1f925dfd798a23bec451bea9d85011b8ee9b",
+        "0x9682e3d0999a98b6f54921a63da6c911b0542fa6",
+        "0xa7a6e2224b9ebff6a45b4e7eb996e13645e83a01",
+        "0xa9a4825b42b2afd8c6fa62520cad2d9949267b95",
+        "0xabf6e7cb3bf8f5f079256fdd21ba38bc4a4dbbfc",
+        "0xad323f51ac7741dac8847762e50f4e569e1ea3a2",
+        "0xae08b783e61008245945caeebf46fa949e6466c4",
+        "0xb1127be05282d73a055addff6535f1717bb73eaa",
+        "0xb794ff71dd5eebb60595ade7611aaa9963e36105",
+        "0xb900495dc24487fa10f7be6b753f18d20ad8e3da",
+        "0xbab1059a5ddaee7f716051f81795b952cb86daac",
+        "0xbb5b694c2789ec888b036506a7e4dd55549f244c",
+        "0xc199657314fb5ee33ea9157f0107e4b81f09328e",
+        "0xc7a618ed9eeb219be5ed8a155f498f5e27225efd",
+        "0xc7b6a325574f73cc057ffa3df02c079e48dd502a",
+        "0xcdf837f687f07369e7d14a9b7410b799c145708d",
+        "0xedb7b1e92b8d3621b46843ad024949f10438374b",
+        "0xf17dcca8cf9b7d38ece03d7785e6c9130f3418d1",
+        "0xfcf22a072feecd6c929136fc4002cb2caeafa152",
+        "0xfd25636391e484f758c139a528be1ec1c0a6347d",
+    ),
+    "0x0e0a9c0b2ffc51d7c503c78a45dfa69db632d170c4e17cabc6fba42a32789121": (
+        "0x084a1f7bae6e2965464b23a25a33ac909663ca49",
+        "0x09ec36b6cf27285205b8f6617d59e0e9705d865a",
+        "0x0c0577ab2b70cce459a1e8509e3d16986b8f6836",
+        "0x0fb84d111ebb558d6c69956aa9eed6458d3b2dbc",
+        "0x230e5e4f5d43ec972f892218052dc2002c68c3a6",
+        "0x24281fc2ac7910365a61c238e8577c5d3d729eb3",
+        "0x28bb200b4e273890d6f96da1ad6c29c31538a8ab",
+        "0x29f748e18c46412fc2d839d6b5172d6f96d0e5b5",
+        "0x33744add94c41ef87eadf820400a604ad13eb664",
+        "0x35b275c4f8ac2240bf9c63dcd352ed0190b81f3a",
+        "0x3b7ca5fcb9c9ead3f6ee845d0a75a4e47d655d30",
+        "0x454a79ba28e97f6a71d933350f77fc8296d6c66c",
+        "0x4a9f3be867a691362134f9476630799861d24a29",
+        "0x4e503f18b10fe8cbe2266856501af2d1d3ec8d4c",
+        "0x576c32aa28ece6d69550a1f57fdc6a0b2c5df773",
+        "0x64e09b072e51e25d8cfc28fe142e199556dbc296",
+        "0x681ad9ce67f1f19851750497f2c28c2c1067174c",
+        "0x691f887455b2600bb759a8d1fa6a349ac2320786",
+        "0x69df14df6c4bcc9b0055480bf6875ee9cf2c1eca",
+        "0x6bb47e157c880476c9c7285b60c9ee291957bb30",
+        "0x6d04683250c103f5960b5dd6972c5a8a974c430c",
+        "0x724f3eefdd10ab398fccd0d45224b979c5d616ce",
+        "0x7b76339eab89a39bb78dfe0db2abbf6a80e960e6",
+        "0x7c5a59bc1c62599778b1554d7d3ff6385e42567e",
+        "0x80e57320ee6eb682eede08f9f2d7d94dbda606cf",
+        "0x94e41152905b821f0af3ad6a68dc2e0e33f78c94",
+        "0x98e50a8f0f9354e9f247a7789d5ccd79b238fbab",
+        "0x998b507f146ca9bfe01781607e7f2324980b64c9",
+        "0xa9a4825b42b2afd8c6fa62520cad2d9949267b95",
+        "0xad323f51ac7741dac8847762e50f4e569e1ea3a2",
+        "0xae08b783e61008245945caeebf46fa949e6466c4",
+        "0xb0364f7739a0bf119e528c1b6e3a59f8a06df11b",
+        "0xb5b5ac6f6064f0de452149e9c7bac376bf71f734",
+        "0xbab1059a5ddaee7f716051f81795b952cb86daac",
+        "0xc049a853f360f73d11d81bfd2f8111c6d0ca0e21",
+        "0xc48e307d6969ade25ea283abf64f83880667882a",
+        "0xd140d7c2dc434f24046bd238518fd72612ee8165",
+        "0xd901fbcc69fb2bfb316b76ff16dfa175688abcf9",
+        "0xde2507fac23b70f8de57c17c738d7aac7910e218",
+        "0xe82715a0fb7f67d2ec89d45535f8b0c006c6e7dd",
+        "0xef623407d4ddc88f5310095c1a1b443409869252",
+        "0xf1bee8834c4745726172dfbe9edc9ff08ef2245c",
+        "0xfcf22a072feecd6c929136fc4002cb2caeafa152",
+        "0xfd95f724c2464f23445285424ba6279a43b5655c",
+    ),
+    "0xf87b6fecf09dc0b726d16ac28dfcbe6a9fe9605d352cade79ca4e81fd5b19c90": (
+        "0x089ff0806f469ec7264c545308c30e1858454525",
+        "0x09ec36b6cf27285205b8f6617d59e0e9705d865a",
+        "0x1e7c46af38620353272e3f03dc6f9cf5cf25a009",
+        "0x208c63635a05a83410d00c0bf03645f9475e5a5c",
+        "0x2c9297896f609718fd2feecfaca019cfd8d2d1b7",
+        "0x43c75c59487a42e431794ea7ec3c9de84536fa50",
+        "0x576c32aa28ece6d69550a1f57fdc6a0b2c5df773",
+        "0x5a46184426a9219d01ca4a1df8fe51bb6d27b57c",
+        "0x98e50a8f0f9354e9f247a7789d5ccd79b238fbab",
+        "0x9a118e1580591828fc73ac3f133e4ef0f2bc7778",
+        "0xae3435f5f4521e59fc25f349f548ab4194523eaa",
+        "0xcb08337125e313c3987ce98509285739f6b34910",
+        "0xdda2b787abc18b66bebba9090a47f38d4694c452",
+        "0xde2507fac23b70f8de57c17c738d7aac7910e218",
+        "0xedb7b1e92b8d3621b46843ad024949f10438374b",
+        "0xf2a0c7f8ff61efaf3dad4609f81e105de2f84cc7",
+        "0xf7c6617195317247ae33a4e9577f2137a8a3516b",
+    ),
     "0xe2e99372706821cd408529c1cca9f33b8d2df52eaf35bc4796952f1be4b87402": (
         "0x0377e72127e5b37d116b742db3ba9c1c0411b631",
         "0x095b9cc1d4c17f23d0320e89b2670b21bdd97de1",
@@ -172,6 +308,7 @@ SEEDS = {
         "0x7b7a7e296855111208f6249cf1245f9bc06d4e6c",
         "0x7bb03f16defcbaf880e943fcc2f4b6327cf70d96",
         "0x7c4fc71fbd441a0f953c3b1fc2f14b2355d5b329",
+        "0x7c2da8124d84db178d0e2d1a0867bac37dee879a",
         "0x7d999e1f695afc6f4acc54022f80d838c8c5076a",
         "0x7d9c51abf9ee88672358c654c6942d3e201b7b09",
         "0x8005380999f6024cbbae0c82d616f6a801f437fb",
@@ -310,6 +447,7 @@ NEAR_HF = 1.0005               # これ未満の借り手が居る間は、1 回
 NEAR_SEC, NEAR_GAP = 24, 1.0
 # 12-23：Flare の FXRP・WFLR は送るだけでガスを多く使う。75020275 の再現（2 本に分けて売る）は 840 万、WFLR に替えると 959 万。前の上限 600 万では、最後の確かめが必ず取り消されていた
 SIM_GAS, SEND_GAS, GAS_FALLBACK = 16_000_000, 40_000_000, 10_000_000     # まとめて試すときの 1 通り分・最後の 1 本・見積もれないとき（ブロックの上限は 7,000 万）
+FXRP_MIN, FXRP_MAX = 0.05, 50.0   # FXRP の値段（12-23 は約 0.77 ドル）。外なら 0 として、FXRP 借入の市場だけ数えない
 PX_MIN, PX_MAX = 0.0005, 1.0  # FLR の値段（12-22 は約 0.004 ドル）がこの外なら読み違いとして数えない
 REPLAY_MAX = 3                 # 1 回に再現する他人の清算の数
 SIM_BATCH = 3                  # 1 回の eth_call でまとめて試す数
@@ -456,8 +594,12 @@ def min_profit_for(profit, cost_units):
 # ---------- 読む ----------
 
 def known(state):
-    if "users" not in state:
-        state["users"] = {m: sorted(us) for m, us in SEEDS.items()}
+    n = sum(map(len, SEEDS.values()))
+    if state.get("seed_n") != n:                            # 種を足した版が動き始めたら、前から覚えている人に足す（前は最初の 1 回しか入れなかった）
+        us = state.setdefault("users", {})
+        for m, xs in SEEDS.items():
+            us[m] = sorted(set(us.get(m, ())) | set(xs))
+        state["seed_n"] = n
     return state["users"]
 
 
@@ -472,25 +614,34 @@ def load_markets(state, now):
     return ps
 
 
-def flr_usd(state, now):
+def prices(state, now):
+    """{通貨: 1 枚のドル}。FLR と FXRP はプールの値段から（ドル換算だけに使う。清算の判定は Morpho のオラクル）。FLR が読めなければ空。"""
     c = state.get("px")
-    if c and now - c["t"] < 60:
-        return c["p"]
-    b = multicall([(PRICE_POOL, S_STATE)])[0]
+    if c and now - c["t"] < 60 and "x" in c:
+        return {USDT0: 1.0, WFLR: c["p"], FXRP: c["x"]}
+    b, bx = multicall([(PRICE_POOL, S_STATE), (FXRP_POOL, S_STATE)])
     p = (word(b) / 2 ** 96) ** 2 * 1e12 if b else 0.0
-    p = p if PX_MIN < p < PX_MAX else 0.0
-    if p:
-        state["px"] = {"t": now, "p": p}
-    return p
+    r = (word(bx) / 2 ** 96) ** 2 * 1e12 if bx else 0.0     # 1 WFLR が何 FXRP か
+    if not PX_MIN < p < PX_MAX:
+        return {}
+    x = p / r if r else 0.0
+    x = x if FXRP_MIN < x < FXRP_MAX else 0.0
+    state["px"] = {"t": now, "p": p, "x": x}
+    return {USDT0: 1.0, WFLR: p, FXRP: x}
 
 
-def usd(token, amount, flr):
-    return amount / 10 ** DECIMALS[token]                   # USDT0 = 1 ドル
+def usd(token, amount, px):
+    return amount / 10 ** DECIMALS[token] * px.get(token, 0.0)
+
+
+def markets_of(state, ps):
+    """値段・売り道のある市場。"""
+    return [m for m in known(state) if m in ps and ps[m][0] in DECIMALS and (ps[m][0], ps[m][1]) in PATHS]
 
 
 def read(state, ps, only=None):
     """見張りの借り手を全部読む。→ (ブロックの時刻, [{key, market, user, debt, limit, hf, …}])"""
-    pairs = only or [(m, x) for m in known(state) if m in ps and ps[m][0] in DECIMALS and ps[m][1] in PATHS for x in known(state)[m]]
+    pairs = only or [(m, x) for m in markets_of(state, ps) for x in known(state)[m]]
     ms = list(dict.fromkeys(m for m, _ in pairs))
     r = multicall([(MULTICALL3, S_TS)] + [(MORPHO, S_MKT + bytes.fromhex(m[2:])) for m in ms] + [(ps[m][2], S_PRICE) for m in ms]
                   + [(MORPHO, S_POS + bytes.fromhex(m[2:]) + pad(x)) for m, x in pairs])
@@ -515,16 +666,16 @@ def read(state, ps, only=None):
     return ts, out
 
 
-def paths_of(coll, flr):
-    """担保の売り道を、売り場の深さ（最後のプールの USDT0 と、途中のプールの WFLR の小さい方。ドル）の順に。→ [(深さ, 道)]"""
-    ps = PATHS.get(coll, ())
+def paths_of(loan, coll, px):
+    """担保の売り道を、売り場の深さ（通るプールが持つ、受け取る通貨のいちばん小さい額。ドル）の順に。→ [(深さ, 道)]"""
+    ps = PATHS.get((loan, coll), ())
     q = [(tok, S_BAL + pad(pool)) for path in ps for pool, tok in path]
     got, out = iter(multicall(q)) if q else iter(()), []
     for path in ps:
         v = []
         for _, tok in path:
             b = next(got)
-            v.append((word(b) if b else 0) / (1e18 / max(flr, 1e-9) if tok == WFLR else 1e6))
+            v.append(usd(tok, word(b) if b else 0, px))
         if min(v) > 0:
             out.append((min(v), path))
     return sorted(out, key=lambda x: -x[0])
@@ -585,9 +736,9 @@ def simulate_many(p, jobs):
     return out
 
 
-def best_plan(p, flr):
+def best_plan(p, px):
     """借金を全部返す形を、売り道の分け方を変えて試す。売り切れなければ小さく分ける。→ ((利益, seized, shares, legs, 割合) か None, 取り消しの理由の数)"""
-    ps, kinds = paths_of(p["mp"][1], flr), {}
+    ps, kinds = paths_of(p["mp"][0], p["mp"][1], px), {}
     if not ps:
         return None, {"no_route": 1}
     depth, paths = [d for d, _ in ps], [x for _, x in ps]
@@ -631,21 +782,23 @@ def best_plan(p, flr):
     return ((best[0], best[1], best[2], legs_of(best[3], paths), best[4]) if best else None), kinds
 
 
-def evaluate(state, res, p, head, now, flr):
-    row = {"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 6), "debt_usd": round(usd(p["mp"][0], p["debt"], flr), 2), "by_interest": int(p["raw_debt"] <= p["limit"])}
+def evaluate(state, res, p, head, now, px):
+    loan, flr = p["mp"][0], px[WFLR]
+    exit_hop = EXITS[loan]
+    row = {"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 6), "debt_usd": round(usd(loan, p["debt"], px), 2), "by_interest": int(p["raw_debt"] <= p["limit"])}
     res["candidates"].append(row)
     res["opportunities"] += 1
-    best, kinds = best_plan(p, flr)
+    best, kinds = best_plan(p, px)
     if not best:
         k = max(kinds, key=kinds.get)
         row["result"] = k
         return fail(res, k)
     loan_profit, seized, shares, legs, part = best
-    profit = simulate(p, seized, shares, legs, EXIT)         # 選んだ形を、本番と同じ送り方（利益は WFLR）でもう 1 回確かめる
+    profit = simulate(p, seized, shares, legs, exit_hop)         # 選んだ形を、本番と同じ送り方（利益は WFLR）でもう 1 回確かめる
     if isinstance(profit, str):
         row["result"] = profit
         return fail(res, profit)
-    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + liq_data(p, seized, shares, legs, 1, EXIT).hex()}
+    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + liq_data(p, seized, shares, legs, 1, exit_hop).hex()}
     try:
         gas = int(rpc("eth_estimateGas", [tx, "latest", dry_override()]), 16)
     except Exception:  # noqa: BLE001
@@ -653,12 +806,12 @@ def evaluate(state, res, p, head, now, flr):
     gas_wei = gas * int(rpc("eth_gasPrice", []), 16)         # ガスも利益も FLR なので、そのまま比べられる
     cost = gas_wei / E18 * flr
     net = profit / E18 * flr - cost
-    row.update({"result": "sim_ok", "profit": profit, "profit_usdt0": round(loan_profit / 1e6, 4), "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5), "part": part, "bps": [x for x, _ in legs]})
+    row.update({"result": "sim_ok", "profit": profit, "loan_profit_usd": round(usd(loan, loan_profit, px), 4), "gas": gas, "gas_usd": round(cost, 5), "net_usd": round(net, 5), "part": part, "bps": [x for x, _ in legs]})
     if net < MIN_NET_USD:
         return fail(res, "sim_negative" if net <= 0 else "dust_skipped")
     res["sim_positive_now"] += 1
     res.setdefault("intents", []).append({"chain": CHAIN, "why": f"Flare の Morpho の清算 {p['user'][:10]} 純益 {net:.3f} ドル",
-                                          "data": "0x" + liq_data(p, seized, shares, legs, min_profit_for(profit, gas_wei), EXIT).hex()})
+                                          "data": "0x" + liq_data(p, seized, shares, legs, min_profit_for(profit, gas_wei), exit_hop).hex()})
     eps = state.setdefault("episodes", {})
     if p["key"] not in eps:                                 # 同じ機会は 1 回だけ数える
         eps[p["key"]] = {"block": head, "net_usd": round(net, 5)}
@@ -667,14 +820,14 @@ def evaluate(state, res, p, head, now, flr):
         res["est_net_usd"] = round(res["est_net_usd"] + net, 6)
 
 
-def replay(state, liqs, ps, flr, res):
+def replay(state, liqs, ps, px, res):
     """他人の清算を、その 1 つ前のブロックの状態で自分の契約でも試算する。自分の利益（est_net_usd）には入れない。
     healthy_before ＝ 1 つ前ではまだ割れていない（見えてから動く形では届かない）。positive ＝ 1 つ前で割れていて、残りがプラス。"""
     cum, last = state.setdefault("replay_cum", {}), state.setdefault("replay", [])
     for b, tx, by, key in liqs[-REPLAY_MAX:]:
         who, m = key[:42], key[42:]
         e = {"block": b, "tx": tx, "by": by}
-        if m not in ps or ps[m][0] not in DECIMALS:
+        if m not in ps or (ps[m][0], ps[m][1]) not in PATHS:
             continue
         BLOCK[0] = hex(b - 1)
         try:
@@ -684,8 +837,8 @@ def replay(state, liqs, ps, flr, res):
             if not p or p["debt"] <= p["limit"]:
                 e["result"] = "healthy_before" if p else "unread"
             else:
-                best, kinds = best_plan(p, flr)
-                e.update({"debt_usd": round(p["debt"] / 1e6, 1), "profit_usd": round(best[0] / 1e6, 2) if best else None, "result": "positive" if best else max(kinds, key=kinds.get)})
+                best, kinds = best_plan(p, px)
+                e.update({"debt_usd": round(usd(ps[m][0], p["debt"], px), 1), "profit_usd": round(usd(ps[m][0], best[0], px), 2) if best else None, "result": "positive" if best else max(kinds, key=kinds.get)})
         except Exception as ex:  # noqa: BLE001
             e["result"], e["error"] = rpc_kind(ex), str(ex)[:120]
         finally:
@@ -756,15 +909,15 @@ def _step(state, res):
         liqs = scan(state, head, res)
         judge(state, liqs, res)
     ps = load_markets(state, now)
-    flr = flr_usd(state, now)
-    if not flr:
+    px = prices(state, now)
+    if not px:
         return fail(res, "price_unreliable")
     looks = 0
     while True:
         ts, rows = read(state, ps)
         looks += 1
-        rows = [p for p in rows if usd(p["mp"][0], p["debt"], flr) >= MIN_DEBT_USD]
-        bad = sorted((p for p in rows if p["debt"] > p["limit"]), key=lambda p: -usd(p["mp"][0], p["debt"], flr))
+        rows = [p for p in rows if usd(p["mp"][0], p["debt"], px) >= MIN_DEBT_USD]
+        bad = sorted((p for p in rows if p["debt"] > p["limit"]), key=lambda p: -usd(p["mp"][0], p["debt"], px))
         near = min((p["hf"] for p in rows), default=9.0)
         # 割れる寸前の人が居る間は、次の回を待たずに 1 秒ごとに読み直す
         if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:
@@ -775,7 +928,7 @@ def _step(state, res):
     state["watched"] = [p["key"] for p in rows]
     for p in bad[:MAX_CANDIDATES]:
         try:
-            evaluate(state, res, p, head, now, flr)
+            evaluate(state, res, p, head, now, px)
         except Exception as e:  # noqa: BLE001
             fail(res, rpc_kind(e), "simulate:" + str(e)[:110])
     if not bad:
@@ -788,13 +941,22 @@ def _step(state, res):
             eps[k]["gone_block"] = head                     # 健全に戻った・取られた（取られた分は次のログ読みで数える）
         elif head - eps[k]["gone_block"] > 5000:
             del eps[k]
-    replay(state, liqs, ps, flr, res)
+    replay(state, liqs, ps, px, res)
     close = sorted(rows, key=lambda p: p["hf"])[:5]
-    res.update({"watching": len(rows), "liquidatable": len(bad), "looks": looks, "flr_usd": round(flr, 6), "race_cum": state.get("race_cum"),
+    res.update({"watching": len(rows), "liquidatable": len(bad), "looks": looks, "flr_usd": round(px[WFLR], 6), "fxrp_usd": round(px[FXRP], 4), "race_cum": state.get("race_cum"),
                 "last_takes": (state.get("takes") or [])[-5:], "episodes": dict(list(eps.items())[-5:]), "n_known": sum(len(x) for x in known(state).values()),
-                "nearest": [{"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": round(usd(p["mp"][0], p["debt"], flr), 2),
+                "nearest": [{"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": round(usd(p["mp"][0], p["debt"], px), 2),
                              "next_cross_sec": cross_in(p, ts)} for p in close],
+                "soon": soon(rows, ts, px), "by_market": {m[:10]: [sum(p["market"] == m for p in rows), round(sum(usd(p["mp"][0], p["debt"], px) for p in rows if p["market"] == m))] for m in markets_of(state, ps)},
+                "skipped_markets": sorted(m[:10] for m in known(state) if m in ps and m not in markets_of(state, ps)),
                 "scan": {"fwd": state.get("fwd"), "chunk": state.get("chunk")}, "sec": round(time.time() - now, 2)})
+
+
+def soon(rows, ts, px, n=5):
+    """値段が動かないとき、利息だけで先に割れる順（割れる時刻は unix 秒）。相手はこの秒のブロックの先頭に入る。"""
+    v = [(cross_in(p, ts), p) for p in rows if p["hf"] < 1.03]
+    v = sorted((x for x in v if x[0] is not None), key=lambda x: x[0])[:n]
+    return [{"user": p["user"], "market": p["market"][:10], "at": ts + t, "days": round(t / 86400, 2), "debt_usd": round(usd(p["mp"][0], p["debt"], px), 2)} for t, p in v]
 
 
 def step(state: dict) -> dict:

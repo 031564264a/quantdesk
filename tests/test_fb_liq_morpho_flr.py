@@ -57,7 +57,7 @@ def test_gate_and_manifest():
     assert u.EXIT[2] == u.WFLR and ai_live.CASH[u.CHAIN][u.WFLR] == "price" and u.USDT0 not in ai_live.CASH[u.CHAIN]
     assert ai_live.NATIVE_CG[u.CHAIN] == "flare-networks" and ai_live.LLAMA_CHAIN[u.CHAIN] == "flare"
     assert '"' + UNIT + '"' in (ROOT / "live" / "ai_reviewed.json").read_text(encoding="utf-8")      # 12-23 04:00 paper-judge が契約を確かめて載せた
-    assert all(len(m) == 66 for m in u.SEEDS) and sum(map(len, u.SEEDS.values())) == 235
+    assert all(len(m) == 66 for m in u.SEEDS) and sum(map(len, u.SEEDS.values())) == 347
 
 
 def test_every_callback_checks_its_caller():
@@ -68,10 +68,13 @@ def test_every_callback_checks_its_caller():
 
 
 def test_paths_are_connected_and_end_in_the_loan():
-    assert set(u.PATHS) == {u.FXRP, u.STXRP, u.WFLR}
-    for coll, ps in u.PATHS.items():
+    assert set(u.PATHS) == {(u.USDT0, u.FXRP), (u.USDT0, u.STXRP), (u.USDT0, u.WFLR), (u.FXRP, u.STXRP), (u.WFLR, u.STFLR), (u.WFLR, u.FXRP)}
+    assert {k[0] for k in u.PATHS} == set(u.DECIMALS) == set(u.EXITS)
+    for loan, hop in u.EXITS.items():                                              # 受け取るのは必ず WFLR
+        assert hop == u.NO_EXIT if loan == u.WFLR else hop[2] == u.WFLR
+    for (loan, coll), ps in u.PATHS.items():
         for path in ps:
-            assert path[-1][1] == u.USDT0 and coll not in [t for _, t in path] and all(len(p) == 42 and p == p.lower() for p, _ in path)
+            assert path[-1][1] == loan and coll not in [t for _, t in path] and all(len(p) == 42 and p == p.lower() for p, _ in path)
 
 
 def test_legs_always_sum_to_10000():
@@ -109,6 +112,25 @@ def test_scan_shrinks_and_learns_new_borrowers(monkeypatch):
         got += u.scan(st, top + 1200, res)
     assert got == [(top + 900, "0x2", by, b + m)] and {a, b} <= set(st["users"][m]) and st["fwd"] == top + 1200 - u.LOG_LAG + 1
     assert a not in u.SEEDS[m]                                                     # 元の一覧は書き換えない
+
+
+def test_new_seeds_are_added_to_a_running_state():
+    """12-23：前は最初の 1 回しか種を入れず、足した市場の古い借り手が動いている単位に届かなかった。"""
+    m, new, a = list(u.SEEDS)[0], "0x" + "11" * 20, next(iter(u.SEEDS))
+    st = {"users": {m: [new]}}
+    us = u.known(st)
+    assert set(us) == set(u.SEEDS) and new in us[m] and set(u.SEEDS[a]) <= set(us[a])
+    us[m].append("0x" + "22" * 20)
+    assert u.known(st)[m] == us[m]                                                 # 2 回目からは触らない
+
+
+def test_soon_uses_interest_only():
+    p = {"user": "0xa", "market": "0x" + "1" * 64, "mp": (u.FXRP,), "shares": 10 ** 12, "tba": 10 ** 12, "tbs": 10 ** 18, "last": 1000, "rate": 10 ** 9, "hf": 1.001, "debt": 10 ** 6, "limit": 1_001_000}
+    r = u.soon([p, {**p, "rate": 0, "user": "0xb"}, {**p, "hf": 1.2, "user": "0xc"}], 1000, {u.FXRP: 0.8})
+    assert [x["user"] for x in r] == ["0xa"] and r[0]["debt_usd"] == 0.8
+    q = {**p, "shares": p["shares"]}
+    at = r[0]["at"] - 1000
+    assert u.debt_of(q["shares"], u.with_interest(q["tba"], q["rate"], at), q["tbs"]) > q["limit"] >= u.debt_of(q["shares"], u.with_interest(q["tba"], q["rate"], at - 1), q["tbs"])
 
 
 def test_judge():
@@ -195,6 +217,7 @@ def world(anvil, monkeypatch):
     p3 = e.deploy("MockPool", T6, [wf, fx, 4, 750 * 10 ** 12, 500_000 * 10 ** 6, 3])       # 1 WFLR(18) = 0.004/0.75 FXRP(6)
     p4 = e.deploy("MockPool", T6, [wf, us, 4, 10 ** 15, 10 ** 26, 2])                      # 1 WFLR = 0.004 USDT0
     e.tx(p4, "setSqrt(uint160)", ["uint160"], [int((0.004 / 1e12) ** 0.5 * 2 ** 96)])
+    e.tx(p3, "setSqrt(uint160)", ["uint160"], [int((0.004 / 0.75 / 1e12) ** 0.5 * 2 ** 96)])
     e.tx(ora, "set(uint256)", ["uint256"], [75 * 10 ** 34])
     for tok, who, amt in ((us, p1, 1_000_000 * 10 ** 6), (us, p2, 500_000 * 10 ** 6), (us, p4, 200_000 * 10 ** 6), (wf, p3, 10 ** 26), (wf, p4, 10 ** 26), (fx, morpho, 10 ** 15)):
         e.tx(tok, "mint(address,uint256)", ["address", "uint256"], [who, amt])
@@ -202,8 +225,8 @@ def world(anvil, monkeypatch):
     e.tx(morpho, "create((address,address,address,address,uint256))", [u.MP], [mp])
     from Crypto.Hash import keccak
     mid = "0x" + keccak.new(digest_bits=256, data=encode([u.MP], [mp])).hexdigest()
-    paths = {fx: (((p1, us),), ((p2, us),), ((p3, wf), (p4, us)))}
-    for k, x in {"RELAY": e.url, "MORPHO": morpho, "USDT0": us, "WFLR": wf, "FXRP": fx, "DECIMALS": {us: 6}, "PATHS": paths, "PRICE_POOL": p4, "EXIT": (p4, 0, wf), "MULTICALL3": e.deploy("Multicall"),
+    paths = {(us, fx): (((p1, us),), ((p2, us),), ((p3, wf), (p4, us)))}
+    for k, x in {"RELAY": e.url, "MORPHO": morpho, "USDT0": us, "WFLR": wf, "FXRP": fx, "DECIMALS": {us: 6, fx: 6, wf: 18}, "PATHS": paths, "PRICE_POOL": p4, "FXRP_POOL": p3, "EXIT": (p4, 0, wf), "EXITS": {us: (p4, 0, wf), fx: (p3, 0, wf), wf: u.NO_EXIT}, "MULTICALL3": e.deploy("Multicall"),
                  "SEEDS": {mid: (USER,)}, "SEEDED_TO": 0, "NEAR_SEC": 0}.items():
         monkeypatch.setattr(u, k, x)
     real = u.rpc
@@ -245,7 +268,7 @@ def test_small_debt_full_repay_split_and_real_send(world):
     lif = 1 / (1 - 0.3 * 0.23)
     assert c["result"] == "sim_ok" and c["part"] == "full" and sum(c["bps"]) == 10000 and len(c["bps"]) == 3, r       # 4 種類のうち 3 種類の払いの名前を通る
     ideal = 10_000 * lif * 0.75 / 0.73 - 10_000
-    assert ideal * 0.85 < c["profit_usdt0"] < ideal and ideal * 0.84 < c["profit"] / 1e18 * 0.004 < ideal and r["positive"] == 1 and u.step(st)["positive"] == 0
+    assert ideal * 0.85 < c["loan_profit_usd"] < ideal and ideal * 0.84 < c["profit"] / 1e18 * 0.004 < ideal and r["positive"] == 1 and u.step(st)["positive"] == 0
     real_send(m, r)
     _rpc(m["e"].url, "anvil_mine", [hex(5)])
     st["scan_t"] = 0
@@ -262,11 +285,64 @@ def test_large_debt_repays_only_what_the_pools_can_take(world):
     r = u.step({})
     c = r["candidates"][0]
     assert c["result"] == "sim_ok" and c["part"].startswith("1/") and c["profit"] > 0 and len(c["bps"]) >= 2, r
-    rows = [(0, 2_000_000 * 10 ** 12 // d, u.legs_of(w, u.PATHS[m["fx"]])) for d in (40, 100) for w in ([1, 0, 0], [3, 2, 0], [2, 1, 1])]
+    rows = [(0, 2_000_000 * 10 ** 12 // d, u.legs_of(w, u.PATHS[(m["us"], m["fx"])])) for d in (40, 100) for w in ([1, 0, 0], [3, 2, 0], [2, 1, 1])]
     pos = {"mp": m["mp"], "user": USER}
     assert u.simulate_many(pos, rows) == [u.simulate(pos, *x) for x in rows]            # まとめて試した値は、1 本ずつ試した値と同じ（互いに影響しない）
-    one = u.simulate({"mp": m["mp"], "user": USER}, 0, 2_000_000 * 10 ** 12 // int(c["part"][2:]), u.legs_of([1], [u.PATHS[m["fx"]][0]]))
-    assert isinstance(one, str) or one < c["profit_usdt0"] * 1e6                                 # 1 本で売るより残る
+    one = u.simulate({"mp": m["mp"], "user": USER}, 0, 2_000_000 * 10 ** 12 // int(c["part"][2:]), u.legs_of([1], [u.PATHS[(m["us"], m["fx"])][0]]))
+    assert isinstance(one, str) or one < c["loan_profit_usd"] * 1e6                                 # 1 本で売るより残る
+    real_send(m, r)
+
+
+def other_market(m, monkeypatch, loan, coll, price, paths):
+    """同じ Morpho に、借入の通貨が違う市場を足して見張らせる。→ 借り手を置く関数"""
+    from Crypto.Hash import keccak
+    e = m["e"]
+    ora = e.deploy("Oracle")
+    e.tx(ora, "set(uint256)", ["uint256"], [price])
+    mp = (loan, coll, ora, m["irm"], 625 * 10 ** 15)
+    e.tx(m["irm"], "set(uint256)", ["uint256"], [0])
+    e.tx(m["morpho"], "create((address,address,address,address,uint256))", [u.MP], [mp])
+    mid = "0x" + keccak.new(digest_bits=256, data=encode([u.MP], [mp])).hexdigest()
+    monkeypatch.setattr(u, "SEEDS", {mid: (USER,)})
+    monkeypatch.setattr(u, "PATHS", {(loan, coll): paths})
+    return ora, lambda d, c: e.tx(m["morpho"], "put(bytes32,address,uint128,uint128)", ["bytes32", "address", "uint128", "uint128"], [bytes.fromhex(mid[2:]), USER, d, c])
+
+
+@need_evm
+def test_fxrp_loan_pays_out_in_wflr(world, monkeypatch):
+    """FXRP 借入・stXRP 担保の形：担保を FXRP に売って返し、残った FXRP を WFLR に替えて受け取る。"""
+    m, e = world, world["e"]
+    st = e.deploy("Token")
+    a, b = sorted((st, m["fx"]))
+    pool = e.deploy("MockPool", ["address", "address", "uint256", "uint256", "uint256", "uint256"], [a, b, 1, 1, 10 ** 13, 3])
+    for tok, who, amt in ((m["fx"], pool, 10 ** 13), (st, m["morpho"], 10 ** 15)):
+        e.tx(tok, "mint(address,uint256)", ["address", "uint256"], [who, amt])
+    ora, put = other_market(m, monkeypatch, m["fx"], st, 10 ** 36, (((pool, m["fx"]),),))
+    put(9_000 * 10 ** 6, 14_500 * 10 ** 6)                                         # 上限 9,062.5：健全
+    s = {}
+    assert u.step(s)["liquidatable"] == 0
+    e.tx(ora, "set(uint256)", ["uint256"], [99 * 10 ** 34])
+    left = e.bal(m["fx"], e.admin)
+    r = u.step(s)
+    c = r["candidates"][0]
+    assert c["result"] == "sim_ok" and c["part"] == "full" and r["positive"] == 1, r
+    ideal = 9_000 * (1 / (1 - 0.3 * 0.375) / 0.99 - 1) * 0.75                      # おまけ 12.7% と値段の差（ドル）
+    assert ideal * 0.95 < c["loan_profit_usd"] < ideal * 1.001 and ideal * 0.9 < c["profit"] / 1e18 * 0.004 <= ideal * 1.001
+    assert c["debt_usd"] == pytest.approx(9_000 * 0.75, rel=1e-3) and r["by_market"][c["market"]] == [1, pytest.approx(6750, abs=2)]
+    real_send(m, r)
+    assert e.bal(m["fx"], e.admin) == left and e.bal(st, m["bot"]) == 0
+
+
+@need_evm
+def test_wflr_loan_needs_no_exit(world, monkeypatch):
+    m, e = world, world["e"]
+    ora, put = other_market(m, monkeypatch, m["wf"], m["fx"], 1875 * 10 ** 47, (((m["pools"][2], m["wf"]),),))     # 1 FXRP = 187.5 WFLR（桁の差 12）
+    put(100_000 * 10 ** 18, 860 * 10 ** 6)                                         # 上限 100,781 WFLR：健全
+    s = {}
+    assert u.step(s)["liquidatable"] == 0
+    e.tx(ora, "set(uint256)", ["uint256"], [184 * 10 ** 46 + 10 ** 47 // 100])
+    r = u.step(s)
+    assert r["candidates"] and r["candidates"][0]["result"] == "sim_ok", r
     real_send(m, r)
 
 
@@ -289,7 +365,7 @@ def test_bad_routes_and_low_profit_revert(world):
     m, e = world, world["e"]
     m["put"](10_000 * 10 ** 6, 17_600 * 10 ** 6)
     e.tx(m["ora"], "set(uint256)", ["uint256"], [73 * 10 ** 34])
-    p, ok = {"mp": m["mp"], "user": USER}, u.legs_of([1, 1], u.PATHS[m["fx"]][:2])
+    p, ok = {"mp": m["mp"], "user": USER}, u.legs_of([1, 1], u.PATHS[(m["us"], m["fx"])][:2])
     sh, before = 10_000 * 10 ** 12, e.bal(m["us"], e.admin)
     bad = {"利益が足りない": (ok, 10 ** 12), "割合が 10000 でない": ([(5000, ok[0][1])], 1), "道が無い": ([], 1),
            "最後が借入の通貨でない": ([(10000, [(m["pools"][2], 0, m["wf"])])], 1), "担保と違う種類の番号": ([(10000, [(m["pools"][0], 9, m["us"])])], 1)}
