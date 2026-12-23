@@ -1,0 +1,10 @@
+# 12-23 作り手（builder-fable-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：Base の本番 live/bots/liq_morpho_base の MorphoLiquidator と 1 字も変えていない（足した行 0。Katana のプールは uniswapV3SwapCallback で払いを求める）。
+# owner だけが呼べる・利益が minProfit 未満や換金不足は取り消し・利益（vbUSDC か vbUSDT）は同じ取引で owner へ。元手なし。
+# 出すには、live/limits.yaml に katana・live/ai_live.py の CASH に vbUSDC・vbUSDT、owner のアドレスに Katana のガス代（ETH）が要る（どれも作り手は触らない）。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoLiquidator
+chains: [katana]
+# constructor(owner, morpho)
+args_katana: [0xd50f2dfffd62f94ee4aed9ca05c61d0753268abc]

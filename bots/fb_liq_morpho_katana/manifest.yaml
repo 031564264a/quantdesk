@@ -1,0 +1,26 @@
+name: fb_liq_morpho_katana
+author: builder/fable-5.2
+type: liquidation            # Morpho（Katana）。コールバックの中で担保をプールで 2〜3 段に売って返す 1 取引
+template: none
+chain: katana
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。返しきれない・利益不足は取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: まとまって起きる, counterpart: 借り手, competition: 呼び手 6 者以上。大口は同じブロック・小口は売り場の値段が追いつくまで残る, capital: なし}
+earner_evidence: >
+  0x2e8ab53b6286a80d0795fa114d42372154fa892b2e7830e2b5d5c1ac06b34b59（+0.948671 vbUSDC）、0x5ba947427fb820104685f3ccfd15ab47e265c1fc9777b330d87510c23eba1e26（+0.123185 vbUSDC）、
+  0x5820778acf9f978ed59c742d5818c98af158144c25e83d2e5f014c4bb89fdd84（+0.691232 vbUSDT）、0x1ca95b07a3933bd22cb46ae82940925b39f1a00da4ef18008cf5f94e04dff464（+0.009584 vbETH）。
+  12-05 の値下がり（約 6.7 時間）に Liquidate 217 件・返済の合計 約 19.2 万ドル。2026-12-23 に公開ノードの受領書で読んだ（earner-fable-pc）。
+simulates: >
+  MorphoLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。返済を 50 ドルから刻んで試し、利益（借入の通貨 vbUSDC・vbUSDT の増分）がいちばん大きい形を選ぶ。
+unverified: >
+  勝てるか（相手は同じ借り手を中央値 5 ブロックおきに取る。この単位は 30 秒おき＋割れる寸前は 1 秒おき）。中継に katana の paper レーンがあるか（12-23 の config/agentdesk.yaml には無い）。
+  中継の先のノードで過去のログと state override が通るか。ガス代に L1 の分が足されるか。足した 15 市場の担保の売り場。古い側のさかのぼり（scan_back）が中継の先のノードで 50 万ブロックの幅を返すか。
+expectation:
+  expected: "値下がりの日だけの相手。12-05 は 217 件（1 件の残りは 0.1〜13 ドル）。ふだんの日は直近 7 日で清算 2 件だけ（返済 9.62 ドルと 0）。いま（12-23）いちばん近いのは vbWBTC の HF 1.2516（借金 2,928 ドル）・1.2796（862）・1.3409（2,771）、大口は HF 1.4986（131,124）。BTC が約 20% 下がるまで機会は 0 の見込み（異常ではない）"
+  good_signs: ["値下がりのときに candidates が出て sim_ok になる", "race_cum の won が増える"]
+  bad_signs: ["lost_race だけが増える", "sim_revert_swap ばかり（売り場の値段がオラクルに追いつく前に相手が別の道で取っている）"]
+  compare: ["positive：0 → 1 以上", "race_cum の won / lost"]
