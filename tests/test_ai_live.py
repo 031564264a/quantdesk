@@ -655,3 +655,38 @@ def test_reason_for_not_sending_is_kept(tmp_path, monkeypatch):
         b["u"]["last_ok"] = 200.0 + i
         rows = note("x")
     assert len(rows) == m.SKIPS_PER_UNIT and rows[-1]["run"] == 259.0
+
+
+def _gap_run(tmp_path, monkeypatch, unit, status):
+    tmp_path.mkdir()
+    m = _load(tmp_path, monkeypatch)
+    m.SWITCH.write_text("")
+    ctr = "0x" + "22" * 20
+    m.REG.write_text(json.dumps({unit: {"base": ctr}}))
+    sel = m.selector_of(GOOD, "liquidate")
+    clock, sent = [1_000_000.0], []
+    monkeypatch.setattr(m, "board", lambda: {unit: {"last_ok": clock[0] - 1, "latest": {"intents": [{"chain": "base", "data": sel + f"{int(clock[0]):064x}"}]}}})
+    monkeypatch.setattr(m, "gate", lambda u, b=None: (True, [], {"src": GOOD, "entry": "liquidate"}))
+
+    def rpc(chain, method, params, timeout=15):
+        if method == "eth_call":
+            return hex(6)
+        if method == "eth_simulateV1":
+            return [{"calls": [{"status": "0x1", "logs": [{"address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", "data": hex(10 ** 6),
+                    "topics": [m.T_TRANSFER, "0x" + "0" * 24 + "99" * 20, "0x" + "0" * 24 + ctr[2:]]}]}]}]
+        return {"eth_estimateGas": "0x5208", "eth_getBlockByNumber": {"baseFeePerGas": "0x1"}, "eth_maxPriorityFeePerGas": "0x0", "eth_getBalance": hex(10 ** 18),
+                "eth_getTransactionReceipt": {"status": status, "gasUsed": "0x5208", "effectiveGasPrice": "0x1", "logs": []}}[method]
+    monkeypatch.setattr(m, "rpc", rpc)
+    monkeypatch.setattr(m, "native_usd", lambda c: 3000.0)
+    monkeypatch.setattr(m, "send_tx", lambda *a: sent.append(clock[0] - 1_000_000.0) or "0xh")
+    monkeypatch.setattr(m.time, "sleep", lambda s: None)
+    for t in range(0, 126, 1):                       # 1 秒ごとに、中身の違う依頼が来る
+        clock[0] = 1_000_000.0 + t
+        m.execute(signer_cls=lambda k: object(), now=clock[0])
+    return sent
+
+
+def test_short_gap_only_after_success_and_only_for_the_listed_unit(tmp_path, monkeypatch):
+    assert _gap_run(tmp_path / "a", monkeypatch, "fb_liq_midnight_base", "0x1")[:4] == [0, 3, 6, 9]
+    assert _gap_run(tmp_path / "b", monkeypatch, "fb_liq_midnight_base", "0x0") == [0, 60, 120]      # 取り消しの後は前と同じ 60 秒
+    assert _gap_run(tmp_path / "c", monkeypatch, "cx_a", "0x1") == [0, 60, 120]

@@ -488,7 +488,8 @@ def look(state, mid, m, now, res):
         if net <= 0:
             fail(res, "sim_negative")
             return row
-        key = ",".join(best["users"])[:200]
+        # 12-23 19:20：残りの借金も目印に入れる。前は同じ人たちだと 20 秒待ったので、一部を返した（か他人が返した）後の残りをすぐ出せなかった
+        key = ",".join(best["users"])[:200] + ":" + str(sum(debts.get(u, 0) for u in best["users"]))
         sent = state.setdefault("sent", {})
         if now - sent.get(key, 0) >= RESEND_SEC:
             first = key not in sent

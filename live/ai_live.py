@@ -68,6 +68,9 @@ PRIVATE_KEEP = 330                            # 送り先は 25 ブロック（�
 PRIVATE_PAY = 0.95                            # ガス代（チップ込み）に払ってよいのは受け取る額のここまで
 PRIVATE_BID = 0.9                             # 残る利益のうち、作り手へのチップに回す割合。12-23 09:10：0.5 では 20 本出して 0 本。相手は約 98.6% を払う（失敗の損は 0）
 SEND_GAP = 60                                 # 同じ単位の送信の間隔（秒）
+# 12-23 19:20 稼ぎ手：成功した後の間隔だけを短くする単位（秒）。取り消しになったら、今までどおり SEND_GAP だけ休む（空振りのガス代は増えない）。
+# 11-27 の Base の Midnight は、期限の 60〜120 秒後の 60 秒で 97 件が清算された。60 秒に 1 本では、最初の 1 本の残りを全部逃す
+SEND_GAP_OK = {"fb_liq_midnight_base": 3}
 SOLC_VERSION = "0.8.24"
 GUARANTORS = {"atomic_revert", "flashloan_revert"}
 CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallback", "executeOperation", "onMorphoFlashLoan", "onMorphoLiquidate",
@@ -1563,7 +1566,8 @@ def execute(signer_cls=KmsSigner, now=None):
                     why = f"受け取れない：{str(e)[:120]}"
                 report.setdefault("early", {})[f"{unit}@{it.get('chain')}:{str(it.get('user'))[:10]}"] = why
             its = [i for i in its if not i.get("due_at")]
-        if now - state.get(unit, 0) < SEND_GAP:
+        gap = SEND_GAP_OK.get(unit, SEND_GAP)
+        if now - state.get(unit, 0) < gap:
             continue
         sel = selector_of(cfg["src"], cfg["entry"])
         for it in its[:3]:
@@ -1652,6 +1656,8 @@ def execute(signer_cls=KmsSigner, now=None):
                 today["sent"] += 1
                 # 12-17 01:58：通知とダッシュボード用に、成功・取り消しと利益（送る直前の試算の純益。依頼の why の「純益 X ドル」）を帳簿に残す
                 ok_tx = bool(rec) and rec.get("status") == "0x1"
+                if not ok_tx:
+                    state[unit] = now + SEND_GAP - gap      # 次は now + SEND_GAP から（間隔の短い単位も、取り消し・受領書なしの後は普通に休む）
                 today["landed" if ok_tx else "reverted"] = today.get("landed" if ok_tx else "reverted", 0) + 1
                 pm = re.search(r"純益\s*([0-9.]+)\s*ドル", str(it.get("why", "")))
                 # 12-22：利益は受領書のログから数える（前は送る前の試算。Moonwell の 5 件は実際の受け取り 0.033 ドルを 0.012 と書いていた）

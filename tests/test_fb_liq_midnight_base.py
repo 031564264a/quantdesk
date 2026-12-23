@@ -323,6 +323,10 @@ def test_look_finds_the_best_group_and_asks_once(env, monkeypatch):
     res3 = new_res()
     u.look(st, MID, m, 1084 + u.RESEND_SEC, res3)
     assert len(res3["intents"]) == 1 and res3["sim_positive_step"] == 0 and res3["est_net_usd"] == 0.0
+    monkeypatch.setattr(u, "read_debts", lambda mid, us: {x: DEBTS.get(x, 0) - (1000 if x == BIG else 0) for x in us})
+    res4 = new_res()
+    u.look(st, MID, m, 1085 + u.RESEND_SEC, res4)                          # 借金が減っていれば（一部が返された後）、待たずに次を出す。数え直しはしない
+    assert len(res4["intents"]) == 1 and res4["sim_positive_step"] == 0 and res4["est_net_usd"] == 0.0
 
 
 def test_watch_window(monkeypatch):
