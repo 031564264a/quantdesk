@@ -10,7 +10,8 @@
 | FEI（畳まれた。DAI と 1:1 の交換口） | 0x7842186cdd11270c4af8c0a99a5e0589c7f249ce との出入り、16,000 ブロック（約 53 時間） | 発行 5 回・1,593 FEI、受け取り口へ 2,202 FEI。受領書 4 件の残りは 0.00003〜0.0001 ETH で、ガス 0.00003〜0.00015 ETH と同じ桁 | まねない（すでに取られて端数） |
 | Interest Protocol（ethereum 103.6 万） | 0x4aae9823fb4c70490f1d802fc697f3fff8d5cbe3 | 金庫 121 個の借金（vaultLiability）が全部 0。合計の借金の値だけは 0 でなく、理由は未確認 | 取れない（清算する相手がいない） |
 | Balmy（DCA。base・bsc は前の回で未確認だった） | 0xa5adc5484f9997fbf7d405b9aa62a7d88883c345 | paused() が 8 チェーン（ethereum・base・arbitrum・optimism・polygon・bsc・gnosis・avalanche）とも 1 | 取れない（止まっている） |
-| Stake DAO（ethereum 8,940 万） | Accountant 0x93b4b9bd266ffa8af68e39edfa8cfe2a62011ce0 | 呼んだ人の取り分 getHarvestFeePercent は 0.025% | 保留（依頼 scout-20261223-1545-stakedao-accountant-ethereum の答え待ち） |
+| Stake DAO（ethereum 8,940 万） | Accountant 0x93b4b9bd266ffa8af68e39edfa8cfe2a62011ce0 の harvest（呼んだ人の取り分は CRV の 0.025%） | 43,200 ブロック（約 6 日）で 61 取引、うち 53 は 0x1b8b73c4dca9de562d0bf52a894cde108c766160。この 1 者が分けた CRV は 375,941 枚 → 取り分は計算で 約 94 CRV、ガスは 0.00955 ETH。同じ仕事の 0x52364e87 は 4 件で 約 4.07 CRV を 0.000354 WETH に換えているので、94 CRV は 約 0.0082 ETH＝**ガスとほぼ同じか少し赤字** | まねない |
+| Carbon DeFi（ethereum 55.8 万） | 手数料の競売 Vortex 0xd053dcd7037af7204cece544ea9f227824d79801（値段が時間で下がる。始めた人に 0.5%） | 60 日で始め 63 取引・買い 97 件。動いた額は合わせて 約 13.5 ETH（ETH の売り 6.82、ほかのトークンに払われた ETH 6.65）。受領書の残り：0x2bd0579a2d… で 1.0413 ETH 払って 1.0422、0xcf421928c1… で 0.7561 → 0.7565、0xcfb9ea5636… で 0.1648 → 0.1649。1 回 0.0001〜0.0009 ETH、ガス 0.00001〜0.0002 ETH | まねない（全員で 1 日 数十セントとみられる） |
 | Size Lending・TermMax・Teller | 調査の表 | base の Size は 6 ドル。TermMax・Teller は前の回と同じ | 取れない（小さい） |
 
 ## Lybra V1 で起きていること
