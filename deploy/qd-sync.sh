@@ -129,6 +129,8 @@ fi
 # 12-16 06:40：無料 AI（OpenRouter）の作り手の診断。timer・service の状態、直近のログ、run_builder.sh が残した止まった理由（鍵の値は含まない）
 [ -f $R/agents_free/run_log.jsonl ] && tail -n 40 $R/agents_free/run_log.jsonl > $R/wiki/status/free_builder.tail.jsonl
 [ -f $R/agents_fable/run_log.jsonl ] && tail -n 40 $R/agents_fable/run_log.jsonl > $R/wiki/status/fable_builder.tail.jsonl
+# 12-24：稼ぎ手（API。agents_fable/run_earner.sh）の記録。PC の見張り（qd-fable-api-watch）が読む
+[ -f $R/agents_fable/earner_log.jsonl ] && tail -n 40 $R/agents_fable/earner_log.jsonl > $R/wiki/status/fable_earner.tail.jsonl
 { date '+%F %T'; systemctl status qd-fable-builder.timer qd-free-builder.timer qd-free-builder.service --no-pager 2>&1 | head -40
   echo "--- journal"; journalctl -u qd-free-builder.service --since -2h --no-pager 2>&1 | tail -n 40; } > $R/wiki/status/free_builder_diag.txt
 # 12-16 23:10：Codex（Astra）の作り手の診断（22:31 から記録が止まった切り分け）。timer・service・ロック・休みのファイル・journal
@@ -286,7 +288,7 @@ if [ "$OLD" != "$NEW" ]; then
 fi
 # 12-15 22:00：作り手（Codex・無料 AI）の timer を確実に入れる。21:45 の services.txt に qd-free-builder.timer が無かった（一度も有効化されていない）。
 # 中身が /etc と違うか、有効でなければ、service と timer を置き直して有効化・再起動する。結果は wiki status/builder_install.txt に残す。
-for t in qd-fable-builder qd-free-builder qd-cx-builder; do
+for t in qd-fable-builder qd-free-builder qd-cx-builder qd-fable-earner; do
   # 12-16 06:30：06:06 のオーナーの確認で qd-free-builder.timer は「enabled だが inactive (dead)・Trigger n/a」＝一度も start されていなかった。
   # enabled だけ見ていたので直さなかった。動いていない（is-active でない）ときも入れ直す。
   if ! systemctl is-enabled -q $t.timer 2>/dev/null || ! systemctl is-active -q $t.timer 2>/dev/null \

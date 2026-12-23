@@ -1,0 +1,10 @@
+[Unit]
+Description=quantdesk Fable 5.2 earner (Claude Code on the Anthropic API, runs as qdbot; same job as the PC earner)
+After=qd-relay.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+WorkingDirectory=/home/ubuntu/quantdesk
+ExecStart=/bin/bash /home/ubuntu/quantdesk/agents_fable/run_earner.sh
+TimeoutStartSec=3900

@@ -1,0 +1,9 @@
+[Unit]
+Description=run the Fable earner (API) back-to-back (every minute; skips while the previous run holds the lock)
+
+[Timer]
+OnCalendar=*:*:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
