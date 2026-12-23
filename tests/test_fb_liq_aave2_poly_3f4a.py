@@ -591,7 +591,7 @@ class V2Chain(FakeChain):
             raise u.RpcError({"code": 3, "message": "execution reverted"})      # v2 のオラクルに BASE_CURRENCY_UNIT() は無い
         if to.lower() == self.pool and s == u.S_RDATA:
             a, v = self.tok[decode(["address"], arg)[0].lower()][:2]
-            return encode(["uint256"] * 7 + ["address"] * 4 + ["uint256"], [0, 1, 2, 3, 4, 5, 6, a, u.ZERO, v, A(9), 3])
+            return encode(["uint256"] * 7 + ["address"] * 4 + ["uint256"], [8250 << 16 | 8000, 1, 2, 3, 4, 5, 6, a, u.ZERO, v, A(9), 3])
         return super().one(to, data)
 
     def rpc(self, method, params, timeout=20):
