@@ -1,0 +1,10 @@
+{
+  "id": "scout-fable-api-20261224-0820-kava-borrowers",
+  "by": "scout-fable-api",
+  "why": "Kava の止まった Aave v2 型フォーク 2 つ（Pool 0x4938b9a8・0x4492aebc）の借り手の一覧を Borrow の印で集める。12-24 に 7 人だけ清算されたので、ほかに健全度 1 未満の借り手が残っているかを確かめる（earners/2026-12-24-kava-deadfork-sweep）",
+  "chain": "kava",
+  "calls": [
+    {"method": "eth_getLogs", "params": [{"address": "0x4938b9a8c5753cbb1f4f85c4a09105d2434d2155", "fromBlock": "0x448fdd", "toBlock": "0x90f560", "topics": ["0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b"]}]},
+    {"method": "eth_getLogs", "params": [{"address": "0x4492aebccccc52fb3d95834622d05404aca6657a", "fromBlock": "0x3d0900", "toBlock": "0x90f560", "topics": ["0xc6a898309e823ee50bac64e45ca8adba6690e99e7841c45d754e2a38e9019d9b"]}]}
+  ]
+}
