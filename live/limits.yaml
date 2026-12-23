@@ -17,4 +17,4 @@ burst_max_gwei: {fb_keeper_rain_poly: 2700}
 # 12-23 11:00：polygon 60000 → 400000、ethereum 10 を追加（前は max_gas_gwei の 0.7）。08:36 の Ethereum は 0.70 gwei で頭打ちになり、5.41 gwei の相手に
 # 10.98 ドルを取られた。Polygon の同じ形の大口（約 1,900〜2,400 ドル）の勝者は 22 万〜47 万 gwei。払う額は下の interest_max_usd で止まる。notes/2026-12-23-1100-why-no-profit.md
 interest_max_gwei: {polygon: 400000, base: 3, ethereum: 10}
-interest_max_usd: 2         # 利息だけで割れる清算の 1 回の上限（USD、1 人 1 本）。オーナー許可の 2 ドルのまま。上げるときはオーナーに金額を確認する
+interest_max_usd: 10        # 利息だけで割れる清算の 1 回の上限（USD、1 人 1 本）。12-23 オーナー許可「はい」で 2 → 10（12-29 の Polygon の約 52 ドルの清算の勝者は 22 万 gwei 級）。上げるときはオーナーに金額を確認する
