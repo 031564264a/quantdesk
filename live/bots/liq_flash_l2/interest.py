@@ -8,7 +8,7 @@
   2. その時刻が近い人だけ、「次のブロックの時刻」に進めた本番と同じ清算の試算をくり返す（通らなければ何もしない）
   3. 通って、ガス代の上限を引いて黒字なら、すぐ 1 本だけ送る。1 人に 1 本（外れたら、いつもの見張りに任せる）
 割り込みではない：ほかの人の取引を見て前に入ることはしない。時刻で開く清算に、開く時刻に合わせて出すだけ。
-損の上限：早すぎた・先を越されたら取り消しになり、失うのはガス代だけ。その額が EARLY_USD（2 ドル。12-23 オーナー許可「2ドルに上げてください」）を超えないようにチップを抑え、超えるときは送らない。
+損の上限：早すぎた・先を越されたら取り消しになり、失うのはガス代だけ。その額が limits.yaml の interest_max_usd（書いていなければ EARLY_USD＝2 ドル。12-23 オーナー許可「2ドルに上げてください」）を超えないようにチップを抑え、超えるときは送らない。
 送る前の守り（換金できる通貨だけ・1 回と 1 日の上限・停止スイッチ・RAIN の時間・最低利益）は bot.py の send をそのまま通る。
 """
 import json
@@ -21,9 +21,9 @@ PROBE_SEC, PROBE_MAX = 1800, 3    # 30 分ごとに、近い 3 人の「割れ�
 LEAD_SEC = 0.2                    # 1 秒より短いブロックのチェーン：署名と送信にかかる分だけ早く始める
 SIGN_SEC = 0.15                   # 番号の読み取りと署名の分だけ早く始める
 LAND_SEC = {"polygon": 0.3}       # 作り始めから何秒後に出すと先頭に入るか（12-23 サーバーの測定：+0.25〜+0.45 秒に見えた取引。早いと 1 つ前のブロックに入る）
-GAS = 700_000                     # ガスの上限。成功に使うのは約 41 万（12-23 の試し実行：Arbitrum 40.1 万・Polygon 41.1 万・Base 41.3 万）
-FAIL_GAS = 400_000                # 早すぎて取り消しになったときのガス（12-23 の試算：Polygon 38.3 万・Base 27.8 万・Arbitrum 28.4 万）
-EARLY_USD = SKIP_USD = 2.0        # 12-23 オーナー許可「2ドルに上げてください」（前は 0.05・0.10）。標準のチップでも超えるなら送らない
+GAS = 700_000                     # ガスの上限。成功に使うのは約 41 万（12-23 の試し実行：Arbitrum 40.1 万・Polygon 41.1 万・Base 41.3 万）。ただし途中で要る量は多い（12-23 10:50：Polygon で 63.6 万を下回ると失敗）ので、これより下げない
+FAIL_GAS = 420_000                # 早すぎて取り消しになったときのガス（12-23 10:55 の試算：担保を分けて売る版の Polygon の契約で 40.8 万。前の版は 38.3 万・Base 27.8 万・Arbitrum 28.4 万）
+EARLY_USD = 2.0        # 12-23 オーナー許可「2ドルに上げてください」（前は 0.05・0.10）。標準のチップでも超えるなら送らない
 
 
 def next_times(stamps):
@@ -39,10 +39,10 @@ def next_times(stamps):
     return stamps[-1] + g, stamps[-1] + 2 * g, float(stamps[-1] + g)
 
 
-def limit_fee(max_fee, tip, base, tip_std, native):
-    """早すぎたときの損が EARLY_USD に収まるまでチップを下げる（標準のチップより下げない）。(maxFeePerGas, チップ, 早すぎたときの損 USD)"""
+def limit_fee(max_fee, tip, base, tip_std, native, early_usd=EARLY_USD):
+    """早すぎたときの損が early_usd に収まるまでチップを下げる（標準のチップより下げない）。(maxFeePerGas, チップ, 早すぎたときの損 USD)"""
     floor = base + base // 8
-    top = int(EARLY_USD / native * 1e18 / FAIL_GAS)
+    top = int(early_usd / native * 1e18 / FAIL_GAS)
     max_fee = min(max_fee, max(top, floor + tip_std))
     tip = max(min(tip, max_fee - floor), min(tip_std, max_fee))
     return max_fee, tip, FAIL_GAS * min(max_fee, base + tip) / 1e18 * native
@@ -129,7 +129,10 @@ class Interest(threading.Thread):
     def limits(self):
         lim, up = self.ch.limits, (self.ch.limits.get("interest_max_gwei") or {}).get(self.n.split("@")[0])
         cap = lim.get("max_gas_gwei") or {}
-        if up is None or cap.get(self.n.split("@")[0]) == 0:      # 0 と書いたチェーンは出さない
+        if cap.get(self.n.split("@")[0]) == 0:      # 0 と書いたチェーンは出さない
+            return lim
+        lim = {**lim, "x_per_tx_usd": lim.get("interest_max_usd", min(EARLY_USD, lim.get("x_per_tx_usd", 0)))}      # 12-23：この清算だけの 1 回の上限
+        if up is None:
             return lim
         return {**lim, "max_gas_gwei": {**cap, self.n.split("@")[0]: up}}
 
@@ -145,15 +148,15 @@ class Interest(threading.Thread):
             bal = max(0, bal - a.outbox(self.n).wei)
         gas, l1, lim = self.gas_limit(), ch.c["l1_fee_usd"], self.limits()
         max_fee, tip = a.bid(self.n, best["profit_usd"], base, tip_std, gas, native, l1, lim, ch.ledger.loss_today(), bal)
-        max_fee, tip, early = limit_fee(max_fee, tip, base, tip_std, native)
+        max_fee, tip, early = limit_fee(max_fee, tip, base, tip_std, native, lim.get("x_per_tx_usd", 0))
         cost = gas * max_fee / 1e18 * native + l1
         ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": a.MODE, **best, "interest": True, "at": int(at),
               "gas_cost_cap_usd": round(cost, 6), "net_usd_worst": round(best["profit_usd"] - cost, 6), "cap_gas": gas, "balance_wei": bal,
               "early_loss_usd": round(early + l1, 6), "base_gwei": base / 1e9, "tip_gwei": tip / 1e9, "max_fee_gwei": max_fee / 1e9, "t_detect": time.time()}
         why = None
-        if early + l1 > SKIP_USD:
+        if early + l1 > lim.get("x_per_tx_usd", 0):
             why = "early_loss"
-        elif ev["net_usd_worst"] < a.SAFETY_USD or cost > ch.limits.get("x_per_tx_usd", 0):
+        elif ev["net_usd_worst"] < a.SAFETY_USD or cost > lim.get("x_per_tx_usd", 0):
             why = "cost"                      # send は見積もり（eth_estimateGas）に進むが、割れる前は必ず失敗する
         else:
             why = a.preflight(cost, lim, ch.ledger, self.n, max_fee, base)

@@ -1164,7 +1164,7 @@ class Chain(threading.Thread):
             return
         # 12-23：上限のガス（cap_gas）で数えた費用が 1 回の上限を超えるときは、必ず見送りになるので、実際の見積もりで数え直す
         # （Arbitrum の cap_gas は 250 万。12-05 の基本料金 0.37 gwei でも 約 1.4 ドルになり、利益が何百ドルでも 1 ドルの上限で止まっていた）
-        if ev["net_usd_worst"] >= SAFETY_USD and ev["gas_cost_cap_usd"] <= self.limits.get("x_per_tx_usd", 0):
+        if ev["net_usd_worst"] >= SAFETY_USD and ev["gas_cost_cap_usd"] <= (limits or self.limits).get("x_per_tx_usd", 0):
             # 12-20（要因 1）：ガスの上限（cap_gas）で払っても黒字なら、見積もり（eth_estimateGas）を待たずに上限で送る。
             # 払うのは実際に使ったガスだけ（上限ではない）。損の上限は cap_gas × max_fee で、送る前の判断に入っている
             gas = min(ev["cap_gas"], GAS_LIMIT_MAX)
@@ -1174,7 +1174,7 @@ class Chain(threading.Thread):
             data0 = liq_data(best["collateral"], best["debt"], ev["user"], best["amount"], bytes.fromhex(best["path"]), 0)
             est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data0.hex()}]), 16)
             gas = min(int(est * 1.3), GAS_LIMIT_MAX)
-            room = min(self.limits.get("x_per_tx_usd", 0), self.limits.get("n_daily_loss_usd", 0) - self.ledger.loss_today()) * 0.999 - self.c["l1_fee_usd"]
+            room = min((limits or self.limits).get("x_per_tx_usd", 0), self.limits.get("n_daily_loss_usd", 0) - self.ledger.loss_today()) * 0.999 - self.c["l1_fee_usd"]
             if ev.get("base_gwei"):
                 max_fee = fit_fee(max_fee, int(ev["base_gwei"] * 1.125e9) + tip, gas, native, room, ev.get("balance_wei"))
             cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]

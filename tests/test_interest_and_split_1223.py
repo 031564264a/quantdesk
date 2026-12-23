@@ -107,6 +107,21 @@ def test_bids_up_to_two_dollars_but_never_more(b):
     assert ar.gas_limit() == 702_604
 
 
+def test_interest_cap_is_one_number_in_limits(b):
+    """12-23 11:00：利息の清算の 1 回の上限は limits.yaml の interest_max_usd だけで決まる。ふつうの清算の 1 回の上限は動かない。"""
+    got = {}
+    for usd in (None, 2, 10):
+        lim = {"max_gas_gwei": {"polygon": 500}, "interest_max_gwei": {"polygon": 400000}, **({"interest_max_usd": usd} if usd else {})}
+        it, out, _ = _it(b, limits=lim)
+        it.ch.balance_quote = lambda: 10 ** 21
+        it.try_all([{"user": U, "due_at": 1000}], 1000)
+        ev = out[0][1]
+        assert ev["gas_cost_cap_usd"] <= (usd or 2) and ev["early_loss_usd"] <= (usd or 2) and it.ch.limits["x_per_tx_usd"] == 2
+        got[usd] = out[0][3]
+    assert got[None] == got[2] and got[10] > 4 * got[2] and got[10] > 220_000e9      # 12-05〜09 の勝者は 22 万 gwei
+    assert b.load_limits()["interest_max_usd"] == 2                                 # 上げるのはオーナーが金額を確認してから
+
+
 def test_kill_switch_and_scanner_are_respected(b):
     it, out, _ = _it(b)
     b.KILL.write_text("")
