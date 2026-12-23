@@ -120,6 +120,8 @@ if [ -d $R/bots/u_scout_tx_earners/hits ]; then
   chown -R ubuntu:ubuntu $R/wiki/status/scout_tx_hits
 fi
 [ -f $R/runner/scoreboard_ds.json ] && cp $R/runner/scoreboard_ds.json $R/wiki/status/runner_ds.scoreboard.json
+# 12-24 07:00 meta（P186）：本番の単位を動かす qd-runner-fast の警報・段・動かし始めるまでの時間（上の表の同じ欄は qd-runner-ds の分で、いつも 0）
+[ -f $R/runner/scoreboard_fast.json ] && jq -c '{updated, units, active, alert, tiers, start_ms, heads}' $R/runner/scoreboard_fast.json > $R/wiki/status/runner_fast.json 2>/dev/null || true
 [ -f $R/agents_ds/builder_log.jsonl ] && tail -n 50 $R/agents_ds/builder_log.jsonl > $R/wiki/status/deepseek_builder.tail.jsonl
 [ -f $R/agents_cx/builder_log.jsonl ] && tail -n 50 $R/agents_cx/builder_log.jsonl > $R/wiki/status/codex_builder.tail.jsonl
 [ -f $R/agents_local/labels.json ] && cp $R/agents_local/labels.json $R/wiki/status/unit_labels.json || { [ -f $R/agents_local/labels_seed.json ] && cp $R/agents_local/labels_seed.json $R/wiki/status/unit_labels.json; }

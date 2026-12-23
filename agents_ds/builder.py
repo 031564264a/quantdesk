@@ -230,45 +230,8 @@ def log(rec):
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 
-def harvest_scouts():
-    """scout の単位が見つけた「稼いでいる主体」を notes/earners/ に書き、commit する（判定役と作り手が読む）。"""
-    # DeepSeek の scout（ds_scout_*）に加え、Claude が作った全取引の流し見（u_scout_*、本体の runner）も読む（2026-12-14 12:44）
-    board = {}
-    for f in ("scoreboard_ds.json", "scoreboard.json"):
-        sb = ROOT / "runner" / f
-        try:
-            board.update(json.loads(sb.read_text()).get("board", {}))
-        except Exception:  # noqa: BLE001
-            continue
-    n = 0
-    ed = ROOT / "notes" / "earners"
-    ed.mkdir(parents=True, exist_ok=True)
-    for unit, v in board.items():
-        if not unit.startswith(("ds_scout_", "u_scout_")) or not isinstance(v, dict):
-            continue
-        for e in (v.get("latest") or {}).get("earners", [])[:10]:
-            addr = str(e.get("address", "")).lower()
-            chain = re.sub(r"[^a-z0-9-]", "", str(e.get("chain", "")).lower())
-            if not re.fullmatch(r"0x[0-9a-f]{40}", addr) or not chain:
-                continue
-            f = ed / f"{chain}-{addr[:10]}.md"
-            body = (f"# {chain} {addr}（scout: {unit}、{jst()} 更新）\n\n"
-                    f"- 手口：{e.get('method','')}（呼び出し先 {e.get('contract','')}）\n"
-                    f"- 直近24時間：{e.get('count_24h','?')} 回、推定利益 {e.get('est_profit_usd_24h','?')} ドル、平均ガス代 {e.get('gas_usd_avg','?')} ドル\n"
-                    f"- 速さ勝負：{e.get('speed_race','unknown')}\n"
-                    f"- 証拠の取引：{', '.join(map(str, (e.get('evidence_tx') or [])[:5]))}\n"
-                    f"- 出典：scout 単位 {unit} の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）\n")
-            old = f.read_text() if f.exists() else ""
-            same = re.sub(r"、[0-9: -]+JST 更新", "", old) == re.sub(r"、[0-9: -]+JST 更新", "", body)
-            if (not f.exists() or "scout:" in old[:200]) and not same:
-                f.write_text(body)
-                n += 1
-    if n:
-        git("add", "notes/earners")
-        git("-c", "user.name=DeepSeek earner", "-c", "user.email=deepseek@quantdesk.local", "commit", "-qm",
-            f"earn/{LLM_NAME}: scout の結果から稼いでいる主体 {n} 件を notes/earners に記録")
-        git("push", "-q", "origin", "HEAD:main")
-    return n
+# 稼ぎ手の記録（scout → notes/earners）は tools/harvest_earners.py（qd-sync が 15 分ごと）だけが書く。
+# 12-24 07:00 meta（P187）：ここにも同じ処理があり、出典の文の違いで互いに上書きし合い、中身の同じコミットが毎分出ていた。
 
 
 # 新しい単位の枠（2026-12-14 12:10 オーナー指示「指示を無視していたら対応」）
@@ -377,9 +340,6 @@ def main():
         print("API キーがない（DS_API_KEY / DEEPSEEK_API_KEY）")
         return
     git("pull", "-q", "--rebase", "origin", "main")
-    harvested = harvest_scouts()
-    if harvested:
-        log({"at": jst(), "result": "earners_recorded", "count": harvested})
     slot, why_no = new_slot()
     fixed_this_run = recent_fix_pushed(480)   # 19:25：1 回の起動（約 8 分）で直すのは 1 つまで。残りの周は新規に使う
     locked = [d.name for d in (ROOT / "bots").glob("ds_*") if d.is_dir() and fixed_recently(d.name)]
@@ -422,7 +382,7 @@ def main():
         rt = (usage.get("completion_tokens_details") or {}).get("reasoning_tokens", 0)
         log({"at": jst(), "error": f"JSON でない: {e}", "reasoning_exhausted": bool(rt and rt >= body["max_tokens"] * 0.9), "usage": usage})
         return
-    rec = {"at": jst(), "kind": out.get("kind"), "name": out.get("name"), "why": out.get("why"),
+    rec = {"at": jst(), "card": os.environ.get("DS_CARD") or None, "kind": out.get("kind"), "name": out.get("name"), "why": out.get("why"),
            "evidence": out.get("earner_evidence"), "usage": usage}
     if out.get("kind") not in ("new_unit", "new_scout", "fix_unit"):
         log({**rec, "result": "skip"})
@@ -576,6 +536,34 @@ def ask_llm(system, user):
     return json.loads(m.group(0)) if m else {}
 
 
+CARD_REST_SEC = 86400
+
+
+def next_card(cards):
+    """型の無いカードのうち、直近 24 時間にまだ聞いていない最初の 1 枚。無ければ None（LLM を呼ばない）。
+    12-24 07:00 meta（P187）：10 分ごとに替わる番号で選んでいたのに毎分起動するので、同じカードを続けて何回も聞いていた。"""
+    done = set()
+    if LOG.exists():
+        for line in LOG.read_text(encoding="utf-8").splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get("stage") == "card" and time.time() - r.get("ts", 0) < CARD_REST_SEC:
+                done.add(r.get("card"))
+    return next((c for c in cards if c.get("status") == "needs_template" and c.get("id") not in done), None)
+
+
+def card_note(c):
+    """カードが指す稼ぎ手のノートの本文（相手のアドレス・呼び出し先・証拠の取引）。12-24 07:00 meta：名前しか渡しておらず、
+    Fable が「本文が無い」と断り続けて 1 日の呼び出しの枠を使い切っていた。"""
+    ed = (ROOT / "notes" / "earners").resolve()
+    f = (ROOT / str(c.get("note") or "")).resolve()
+    if not c.get("note") or f.parent != ed or not f.is_file():
+        return ""
+    return f"\n\n## カードの相手のノート（{c['note']}）\n" + f.read_text(encoding="utf-8", errors="replace")[:6000]
+
+
 def run_rounds():
     """1回の起動で複数の bot を作る（オーナー指示 2026-12-14：もっと増やす）。
     上限：DS_ROUNDS 回（既定 4）、ds_ の単位は DS_MAX_UNITS 個まで（既定 400、t3.micro のメモリ保護）。"""
@@ -597,12 +585,14 @@ def run_rounds():
             # 単位は「本番で送るのと同じ取引の eth_call」の結果を sim_positive_step、失敗の理由を fail_kind で返す（agents/failure_codes.md）。
             cards = (json.loads((ROOT / "wiki" / "status" / "cards.json").read_text()).get("cards", [])
                      if (ROOT / "wiki" / "status" / "cards.json").exists() else [])
-            nt = [c for c in cards if c.get("status") == "needs_template"]
-            if nt:
-                c = nt[int(time.time() // 600) % len(nt)]
+            c = next_card(cards)
+            if c:
+                os.environ["DS_CARD"] = c["id"]
+                log({"card": c["id"], "stage": "card"})   # "at" を書かない：run_builder.sh は "at" のある行を呼び出し回数に数える
                 os.environ["DS_ROUND"] = ("1/1 機会カード（型がまだ無い）：" + json.dumps(c, ensure_ascii=False)
                                           + "。このカードの相手の手口をまねる new_unit を 1 つ作る。step は sim_positive_step（本番と同じ取引の eth_call がガス後プラスだった回数）と"
-                                          " fail_kind（agents/failure_codes.md のコード）を必ず返す。片側だけの見積もりは est_net_usd に入れない。")
+                                          " fail_kind（agents/failure_codes.md のコード）を必ず返す。片側だけの見積もりは est_net_usd に入れない。"
+                                          + card_note(c))
                 main()
                 return
         if not did:
