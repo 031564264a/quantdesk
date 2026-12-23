@@ -690,3 +690,16 @@ def test_short_gap_only_after_success_and_only_for_the_listed_unit(tmp_path, mon
     assert _gap_run(tmp_path / "a", monkeypatch, "fb_liq_midnight_base", "0x1")[:4] == [0, 3, 6, 9]
     assert _gap_run(tmp_path / "b", monkeypatch, "fb_liq_midnight_base", "0x0") == [0, 60, 120]      # 取り消しの後は前と同じ 60 秒
     assert _gap_run(tmp_path / "c", monkeypatch, "cx_a", "0x1") == [0, 60, 120]
+
+
+def test_wrapped_native_is_priced_as_native(monkeypatch):
+    """12-23 22:00 paper-judge：Plume・X Layer のラップした native は native の値段で数える。値段が無ければ None（送らない）。"""
+    from live import ai_live as al
+    asked = []
+    monkeypatch.setattr(al, "_llama_usd", lambda k: asked.append(k) or {"coingecko:plume": 0.008, "coingecko:okb": 50.0}.get(k))
+    for ch, px in (("plume-mainnet", 0.008), ("okb", 50.0)):
+        w = al.WRAPPED_NATIVE[ch]
+        assert al.CASH[ch][w] == "price" and al._token_usd(ch, w, "price") == px
+    assert asked == ["coingecko:plume", "coingecko:okb"]
+    monkeypatch.setattr(al, "_llama_usd", lambda k: None)
+    assert al._token_usd("okb", al.WRAPPED_NATIVE["okb"], "price") is None

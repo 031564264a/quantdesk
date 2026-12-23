@@ -91,6 +91,8 @@ CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallb
              "onPreLiquidate",
              # 12-23 20:00 paper-judge：PancakeSwap v3 のプールの flash が必ず呼び返す名前（変えられない。中身は uniswapV3FlashCallback と同じ形。同上）
              "pancakeV3FlashCallback",
+             # 12-23 22:00 paper-judge：Sei の DragonSwap と工場 0x0596a046 のプールが必ず呼び返す名前（変えられない。中身は uniswapV3SwapCallback と同じ形。同上）
+             "dragonswapV2SwapCallback", "xeiV3SwapCallback",
              # 12-23 10:00 paper-judge：Dolomite の DolomiteMargin が売り手の役に必ず呼び返す名前（変えられない。同上）
              "exchange"}
 BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]
@@ -482,7 +484,7 @@ def wait_receipt(chain, h, tries=60):
 # （前は無いチェーンを全部 ETH とみなしていた。BTC がガス代のチェーンだと費用を 1/30 に見誤る）
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
-             "berachain": "berachain-bera", "flr": "flare-networks", "plume-mainnet": "plume", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
+             "berachain": "berachain-bera", "flr": "flare-networks", "plume-mainnet": "plume", "okb": "okb", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
              "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
@@ -764,7 +766,12 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     "pls": {"0xa1077a294dde1b09bb078844df40758a5d0f9a27": "price"},
     # 12-23 builder-pc：plume-mainnet＝WPLUME（ラップした native、18 桁）。symbol()・decimals() を公開 RPC で読んだ。pUSD（0xdddd73f5…）は決まりの一覧に無いので入れない
     "plume-mainnet": {"0xea237441c92cae6fc17caaf9a7acb3f953be4bd1": "price"},
+    # 12-23 22:00 paper-judge：okb（X Layer）＝WOKB（ラップした native、18 桁）・USDC（6 桁）。symbol・decimals をサーバーの RPC で確かめた
+    # （status/rpc_answers/judge-20261223-2000-okb-cash.json）。USDG・USD₮0 は入れない（fb_liq_aave3_xlayer は利益を同じ取引で USDC に替える）
+    "okb": {"0xe538905cf8410324e03a5a23c1c177a474d59b2b": "price", "0xb6ceceab302e2e4948951ee7843fc24e92933061": "usd"},
 }
+# 12-23 22:00 paper-judge：DefiLlama でのチェーンの名前を確かめていないチェーンの、ラップした native。1 枚はいつでも native 1 枚にほどけるので、native の値段で数える
+WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1", "okb": "0xe538905cf8410324e03a5a23c1c177a474d59b2b"}
 
 
 def _sim_logs(chain, to, data):
@@ -908,7 +915,7 @@ def _net_after(chain, to, data, cash, fee=None):
 
 
 def _token_usd(chain, token, kind):
-    if token == NATIVE_PSEUDO:
+    if token == NATIVE_PSEUDO or token == WRAPPED_NATIVE.get(chain):
         return native_usd(chain)
     if kind == "usd":
         return 1.0

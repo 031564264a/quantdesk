@@ -1,0 +1,78 @@
+{
+ "id": "judge-20261223-2200-cash-plume",
+ "by": "paper-judge",
+ "why": "Plume の WPLUME（symbol・decimals、0 枚の transfer を試して閉じ込めの確認が動くか、ガス代の残高）",
+ "chain": "plume-mainnet",
+ "txs": [],
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_simulateV1",
+   "params": [
+    {
+     "blockStateCalls": [
+      {
+       "calls": [
+        {
+         "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+         "to": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+         "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+        }
+       ]
+      }
+     ],
+     "traceTransfers": true
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "debug_traceCall",
+   "params": [
+    {
+     "from": "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+     "to": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1",
+     "data": "0xa9059cbb000000000000000000000000721c2c3c94f6a5ad72673aefd150a405ce79a1d30000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "latest",
+    {
+     "tracer": "callTracer",
+     "tracerConfig": {
+      "withLog": true,
+      "onlyTopCall": false
+     }
+    }
+   ]
+  },
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x721c2C3c94f6A5ad72673aefd150A405Ce79a1D3",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  }
+ ]
+}

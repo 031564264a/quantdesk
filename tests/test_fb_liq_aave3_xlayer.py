@@ -102,7 +102,8 @@ def test_gate_and_manifest():
     assert u0.CASH_OUT == u0.USDC_REAL == "0xb6ceceab302e2e4948951ee7843fc24e92933061" and u0.NO_EXIT == (u0.USDC_REAL, u0.WNATIVE)
     assert u0.exits_for({}, u0.USDC_REAL, 0) == [[]] == u0.exits_for({}, u0.WNATIVE, 0)
     assert u.SRCS == (2,) and u.MORPHO == u.AAVE == u.ZERO and u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 30
-    # X Layer（okb）は CASH・NATIVE_CG にまだ無い（足すのは判定役。notes/fb/2026-12-23-2005-fb_liq_aave3_xlayer.md）。無い間は送られない
+    # X Layer（okb）は 12-23 22:00 に判定役が CASH・NATIVE_CG に足した：受け取る通貨（USDC・WOKB）が換金できるお金の表と合っている
+    assert set(ai_live.CASH["okb"]) == {u0.USDC_REAL, u0.WNATIVE} and ai_live.NATIVE_CG["okb"] == "okb"
     assert u0.CHAIN == "okb" and u0.LOG_CHUNK == 100 and u0.SEED_HEX == "" and u0.CL_TICKS == () and u0.SYNC_FACTORY == u0.CL_FACTORY == u0.ZERO
     qs = u0.pool_queries(u0.XETH, u0.USDC)      # 空の工場には聞かない：相手の工場（Uniswap v3 型）だけ
     assert qs and all(k == 0 and f == u0.V3_FACTORIES[0] and d[:4] == u0.S_V3POOL for f, d, k in qs)
