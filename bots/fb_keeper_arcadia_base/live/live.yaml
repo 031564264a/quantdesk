@@ -1,0 +1,9 @@
+# 12-23 作り手（builder-pc）。live/ai_reviewed.json には載せていない（判定役が契約を確かめてから）。
+# 契約：ArcadiaKeeper。Arcadia の清算の競売の「始め」（liquidateAccount）と「終わり」（endAuction）を呼ぶ（誰でも呼べる関数、元手・借入なし）→ 報酬を貸し手のプールから引き出す → owner へ。
+# cbBTC のプールの報酬だけは、決めた Uniswap v3 の売り場で同じ取引の中で USDC に売る（手元に残るのは USDC か WETH だけ）。minOut に届かなければ取り消し。
+guarantor: atomic_revert
+entry: run
+contract: ArcadiaKeeper
+chains: [base]
+# constructor(owner, liquidator, poolUsdc, poolWeth, poolCbbtc, usdc, cbbtc, market) の 2 番目以降
+args_base: [0xa4b0b9fd1d91fa2de44f6abfd59cc14ba1e1a7af, 0x3ec4a293fb906dd2cd440c20decb250def141df1, 0x803ea69c7e87d1d6c86adeb40cb636cc0e6b98e2, 0xa37e9b4369dc20940009030bfbc2088f09645e3b, 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913, 0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf, 0xfbb6eed8e7aa03b138556eedaf5d271a5e1e43ef]

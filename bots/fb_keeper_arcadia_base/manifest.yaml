@@ -1,0 +1,25 @@
+name: fb_keeper_arcadia_base
+author: builder/opus-5.6
+type: keeper                 # 清算の競売を始めた人・終わらせた人に出る報酬（借金の 0.12% ずつ）
+template: none
+chain: base
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。owner に届いた USDC・WETH が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 報酬（清算の呼び出し）, continuity: 値下がりの日に偏る, counterpart: protocol, competition: 始めは 1〜5 秒で取られる・終わりは少しゆるい, capital: なし}
+earner_evidence: >
+  終わり 0xc516ae3b37b820ec4660433e3bb11c4228f60203 の 0x14c80c195e3f917296857f1fbf71bc2def1c2b80a6e1d4a6044fa1e658b16768、
+  始め 0x4da6fa436965c02fd72088e95eb84038ebc299aa の 0x87f880233ba9319f8b716e21c5d7fd39c4ea8c63dfb1b9e4d114116982082ea2
+  （notes/earners/2026-12-23-base-arcadia-liquidation-keeper.md）。
+simulates: >
+  ArcadiaKeeper.run(pool, accounts, ends, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた USDC・WETH − ガス代。
+unverified: >
+  本番で先に着けるか（始めの半分は 10 ブロック＝2 秒で消える）。WETH・cbBTC のプールの本物の競売（調べた期間は全部 USDC のプール）。サーバーの中継で過去のブロックの eth_call（open_before）が読めるか。
+expectation:
+  expected: "ふだんは no_opportunity。値下がりの日だけ動く。30 秒おきの paper のうちは、大半が race_lost"
+  good_signs: ["accounts が 200 前後", "debt_usd_total が 120 万ドル前後", "nearest が埋まる", "blocks_open が 1 以上の won_race が出る"]
+  bad_signs: ["market_config_bad", "accounts が 0 のまま", "sim_revert_protocol が続く"]
+  compare: ["再現：12-05 の 10 時間は、始め 55 件・終わり 16 件が 1 ブロック前に取れた → この単位が見た数"]
