@@ -32,7 +32,7 @@ READ_METHODS = {
     "eth_getTransactionCount", "eth_gasPrice", "eth_feeHistory", "eth_estimateGas",
     "debug_traceTransaction", "trace_transaction",
     # 12-23 18:30：試しに動かすだけの読み取り（署名も送信もしない）。送る直前の「閉じ込めの確認」がそのチェーンで動くかを確かめるため
-    "eth_simulateV1", "debug_traceCall",
+    "eth_simulateV1", "debug_traceCall", "eth_createAccessList",
 }
 MAX_CALLS_PER_RUN = int(os.environ.get("RPC_REQ_MAX_CALLS", "40000"))   # 12-18 16:10 オーナー指示「1 回あたり数千件処理できるように」：600 → 40,000
 DEADLINE_SEC = int(os.environ.get("RPC_REQ_DEADLINE", "780"))
