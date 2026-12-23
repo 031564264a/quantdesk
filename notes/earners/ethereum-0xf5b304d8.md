@@ -4,4 +4,4 @@
 - 直近24時間：3 回、推定利益 30.8384 ドル、平均ガス代 1.57214 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x174260067bf574cf6600cfbec72555145b0d0dbc9e92d407859eff6667375489, 0x4e9aa36aad2ecafeba1770646807ade78c6f02252daf9241c9756bf61ccc90c4, 0x98a83ae707b2f2829532edb1aa7861c0ff6ec4c8ebe1f105d70320f7f54a2ac2
-- 出典：scout 単位 ds_scout_leftover_rare_collateral の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 出典：scout 単位 ds_scout_leftover_rare_collateral の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

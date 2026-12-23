@@ -4,4 +4,4 @@
 - 直近24時間：1269 回、推定利益 7299.17 ドル、平均ガス代 0.004 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x8c7af47e718d272453edbf79cc0e088ddcbfad9a51b265bb45bcac649b5e6b52, 0xd91458d7aa680285945fd5e8b5fdf8a4eaff658cbbc6a9962d483b8401cb5deb, 0x07c04c3ce96bf610ea77d5b01dae4b8f27ae388ba5ac48c53d0a3578dd2ed7c4, 0x1c48e4c13ecab366b41ddde5920ecc0acfbc0b4f3c9d23f54143ee5fd259de47, 0x665027933a3cdf49a9a6581b75dad349102efa8e5394ef3f7f28dadc8a1067d9
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

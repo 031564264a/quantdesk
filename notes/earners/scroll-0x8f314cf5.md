@@ -4,4 +4,4 @@
 - 直近24時間：144.0 回、推定利益 0.5056 ドル、平均ガス代 0.000387 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x08ea854baefce4c0d55f64d1431d1f7a4560767eb2c6b665962559d74519438f
-- 出典：scout 単位 ds_scout_bridged_lag_scroll の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 出典：scout 単位 ds_scout_bridged_lag_scroll の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
