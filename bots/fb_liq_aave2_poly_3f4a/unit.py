@@ -430,7 +430,8 @@ def reserve_use(ret):
 
 def load_market(state, now):
     """プールから資産・オラクル・aToken／借入トークンを読む。読めなければ ValueError("market_config_bad")。"""
-    if state.get("reserves") and now - state.get("market_t", 0) < MARKET_TTL:
+    rs = state.get("reserves")      # 12-23 15:00 paper-judge：前の版が覚えた一覧（担保に使えるかの印 off が無い）は読み直す（P171）
+    if rs and now - state.get("market_t", 0) < MARKET_TTL and all("off" in r for r in rs.values()):
         return
     try:
         assets = [a.lower() for a in decode(["address[]"], call(POOL, S_RESERVES))[0]]

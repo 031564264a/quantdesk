@@ -52,3 +52,18 @@ def test_only_enabled_collateral(name, monkeypatch):
     for r in rs.values():                                              # 前の版が覚えた市場の記憶（id・off が無い）でも落ちない
         r.pop("id"), r.pop("off")
     assert run((True, encode(["uint256"], [0])))[USDT] == (121, 0)
+
+
+@pytest.mark.parametrize("name", UNITS)
+def test_old_market_memory_is_reread(name, monkeypatch):
+    """12-23 15:00：直しの前に覚えた一覧（off が無い）は、期限の内でも読み直す。印があれば読み直さない。"""
+    u = load(name)
+
+    def boom(*_a, **_k):
+        raise RuntimeError("read")
+    monkeypatch.setattr(u, "call", boom)
+    monkeypatch.setattr(u, "multicall", boom)
+    row = {"a": BIG(1), "s": u.ZERO, "v": BIG(2), "dec": 6}
+    with pytest.raises((ValueError, RuntimeError)):
+        u.load_market({"reserves": {USDT: dict(row)}, "market_t": 1000}, 1001)
+    u.load_market({"reserves": {USDT: {**row, "id": 2, "off": True}}, "market_t": 1000}, 1001)
