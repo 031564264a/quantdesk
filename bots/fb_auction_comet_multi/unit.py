@@ -76,7 +76,8 @@ CL_TICKS = (1, 10, 50, 100, 200)
 
 DRY_ADDR = "0x00000000000000000000000000000000000fc0e7"    # 仮の置き場所（契約は未デプロイ）
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"   # 仮の owner（eth_call の from に使うだけ）
-MARKET_TTL, ROUTES_TTL = 6 * 3600, 3600
+MARKET_TTL, ROUTES_TTL = 6 * 3600, 6 * 3600
+WARM_SEC = 20                                   # 静かな間に、1 チェーンにつきこの秒数ごとに 1 組ずつ道を調べておく（在庫が出てから探すと最初の数秒を失う）
 MAX_ROUTES, TOP_ROUTES = 18, 3
 FRACS = ((1, 1), (1, 2), (1, 5), (1, 20))      # 在庫のうち買う割合
 ABS_USD = (300.0, 1000.0, 3000.0, 10000.0, 30000.0, 100000.0, 300000.0)      # 割合のほかに試す額（ドル）。売り場が浅いときは小さい額だけ黒字になる
@@ -322,12 +323,25 @@ def find_routes(chain, asset, base):
 def routes_for(state, chain, lot, now):
     key = f"{chain}|{lot['asset']}|{lot['base']}"
     c = state.setdefault("routes", {}).get(key)
-    if c and now - c["t"] < ROUTES_TTL:
+    if c and (c["r"] or now - c["t"] < 600):    # 古くても、在庫があるときは調べ直さずに使う（調べ直しは warm が静かな間にやる）
         return c["r"]
     r = find_routes(chain, lot["asset"], lot["base"])
-    if r:
-        state["routes"][key] = {"t": now, "r": r}
+    state["routes"][key] = {"t": now, "r": r}
     return r
+
+
+def warm(state, chain, m, now):
+    """静かな間に、まだ調べていない（か、いちばん古い）組の道を 1 つ調べる。→ (調べた組, 全部の組)"""
+    rs = state.setdefault("routes", {})
+    keys = list(dict.fromkeys(f"{chain}|{a}|{v['base']}" for v in m["comets"].values() for a in v["assets"]))
+    old = min(keys, key=lambda k: rs.get(k, {}).get("t", 0), default=None)
+    t = state.setdefault("warm_t", {})
+    if old and now - rs.get(old, {}).get("t", 0) >= ROUTES_TTL and now - t.get(chain, 0) >= WARM_SEC:
+        t[chain] = now
+        _, a, b = old.split("|")
+        r = find_routes(chain, a, b)
+        rs[old] = {"t": now, "r": r or rs.get(old, {}).get("r", [])}
+    return sum(k in rs for k in keys), len(keys)
 
 
 # ---------- 試算 ----------
@@ -471,6 +485,7 @@ def one_chain(state, chain, t0, res):
     for k in [k for k in eps if k.startswith(chain + "|") and k.split("|", 1)[1] not in {x["key"] for x in todo}]:
         eps.pop(k)
     if not todo:
+        row["routes"] = "%d/%d" % warm(state, chain, m, t0)
         return
     if not (0.01 < native_usd < 100000 and 0.01 < weth_usd < 100000):
         fail(res, "price_unreliable", chain)

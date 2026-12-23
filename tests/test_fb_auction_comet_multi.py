@@ -98,6 +98,21 @@ def test_step_returns_required_keys_when_rpc_is_down(monkeypatch):
     json.dumps(r)
 
 
+def test_warm_finds_routes_before_the_stock_appears(monkeypatch):
+    m = {"comets": {"0xc1": {"base": "0xb", "assets": {"0xa1": {}, "0xa2": {}}}, "0xc2": {"base": "0xb", "assets": {"0xa1": {}}}}}
+    asked = []
+    monkeypatch.setattr(u, "find_routes", lambda ch, a, b: asked.append((a, b)) or [["r" + a]])
+    st, lot = {}, {"asset": "0xa1", "base": "0xb"}
+    assert u.warm(st, "x", m, 10 ** 9) == (1, 2)
+    assert u.warm(st, "x", m, 10 ** 9 + 1) == (1, 2) and len(asked) == 1            # 続けては聞かない
+    assert u.warm(st, "x", m, 10 ** 9 + 20) == (2, 2) and asked == [("0xa1", "0xb"), ("0xa2", "0xb")]
+    assert u.warm(st, "x", m, 10 ** 9 + 60) == (2, 2) and len(asked) == 2            # 全部そろえば、古くなるまで聞かない
+    assert u.routes_for(st, "x", lot, 10 ** 9 + 10 * u.ROUTES_TTL) == [["r0xa1"]] and len(asked) == 2      # 在庫があるときは古くてもすぐ使う
+    monkeypatch.setattr(u, "find_routes", lambda *a: [])
+    u.warm(st, "x", m, 10 ** 9 + 2 * u.ROUTES_TTL)
+    assert st["routes"]["x|0xa1|0xb"]["r"] == [["r0xa1"]]                             # 読めなかった回に、前の道を消さない
+
+
 def test_probe_stops_at_the_deadline(monkeypatch):
     monkeypatch.setattr(u, "call", lambda *a, **k: pytest.fail("時間切れの後に呼んだ"))
     rev, lot = [], {"comet": u.ZERO, "asset": u.ZERO}
@@ -240,6 +255,7 @@ def test_step_on_chain(env, monkeypatch, l1_number):
         monkeypatch.setattr(u, "S_BLOCK", u.sel("tenTimesBlockNumber()"))
     key = f"x|{weth}|{usd}"
     st = {"routes": {key: {"t": time.time(), "r": [[[env[k], 0, usd]] for k in ("bad", "shallow", "deep")]}}}
+    st["warm_t"] = {"x": time.time() + 999}       # 偽の売り場には取引所の一覧が無いので、先の下調べは止めておく
     r = u.step(st)
     assert r["errors"] == 0 and r["opportunities"] == 0 and r["fail_kind"] == {"no_opportunity": 1}, r
     env["t"](weth, "mint(address,uint256)", [env["comet"], 10 * E18])            # 引き取りで在庫が 10 個（割引の値段で 19,000 ドル）
