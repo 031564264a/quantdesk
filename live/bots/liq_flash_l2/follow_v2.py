@@ -161,6 +161,11 @@ class FollowV2(follow.Follow):
         self.pools = {}
 
     @staticmethod
+    def plan_amounts(amts, *_):
+        """Aave v2 には「端数を残さない」決まり（v3.3 の MustNotLeaveDust）が無い：額は外さず足さない。"""
+        return [(a, a) for a in amts]
+
+    @staticmethod
     def amounts(debt_bal, debt_usd, total_debt_usd):
         """v2 は 1 回に半分まで。少し多めに渡し（プールが半分に切り詰める）、余りはそのまま返す。"""
         half = debt_bal // 2

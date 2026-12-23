@@ -20,6 +20,7 @@ SEND が False の間は送らず、間に合っていたか（競争相手の�
     ガス代の見積もり・1 回と 1 日の上限・残高の確認は、上限（maxFeePerGas）の方で数える（多めに数える側）。
 """
 import itertools
+import json
 import threading
 import time
 from collections import OrderedDict
@@ -60,7 +61,11 @@ def within_gas(spec):
     return out
 TOP_JOBS = 3
 QUOTE_CHUNK = 4
-MULTI_MAX = 3               # 1 回の更新で割れた人に続けて送る数（12-23、notes/fb/2026-12-23-0355-follow-multi.md。前は 1 人だけ）
+# 1 回の更新で割れた人に続けて送る数（12-23、notes/fb/2026-12-23-0355-follow-multi.md。前は 1 人だけ）。
+# 12-24：3 → 5（notes/2026-12-24-0500-win-rate.md）。12-03〜05 の「更新のすぐ後ろ」の清算 1,703 件で、同じブロックの上位 3 件は上乗せの 93.2%、5 件は 97.9%。
+# 外れても損はガス代だけ（その日の更新の値段は最大 1,917 gwei＝1 本の最悪 0.35 ドル。1 回・1 日の上限はそのまま preflight と帳簿が見る）
+MULTI_MAX = 5
+MORE_PRESIGN = True         # 2 人目からの清算を、1 人目を出している間に署名しておく（送るのは今までどおり守りを通った後、番号も中身も同じときだけ）
 # 12-23（notes/fb/2026-12-23-0345-follow-weth-route.md）：WETH を挟む道も見積もる。勝者の 24 件のうち大口 3 件で、いちばん良い道の見積もりが
 # 合計 187 → 396 ドルになった。読む回数を増やしすぎないよう、良かった手数料の組だけ
 WETH_FEES = ("500/500", "500/3000")
@@ -181,6 +186,32 @@ def amounts(debt_bal, debt_usd, total_debt_usd):
     return [debt_bal // 2] + [int(debt_bal * u / debt_usd) for u in (10_000, 5_000, 2_500) if u < debt_usd / 2]
 
 
+# 12-24（notes/2026-12-24-0500-win-rate.md）：Aave v3.3 は「借入を全部返す／その担保を全部受け取る／どちらにも 1,000 ドル以上残す」のどれかでないと
+# 取り消す（MustNotLeaveDust）。担保が 2 つ以上ある人は、半分の返済で担保に端数が残って落ちていた。12-05 の 98479312 で勝者
+# （0x705dfa3a… ほか）が取った 0x7bd0fd5c…（借入 USDC 2,427 ドル、担保 AAVE 1,346 ドルを全部）・0xcb160df6…（担保 WETH 1,320 ドルを全部）の形をまねる
+DUST_USD, CLOSE_ALL_USD, ALL_COLL_EXTRA = 1000.0, 2000.0, 0.005
+
+
+def plan_amounts(amts, d_bal, d_usd, c_usd, bonus, total):
+    """担保 1 つについて試す返済額 [(頼む額, 実際に返る額)]。必ず落ちる額（端数が残る）は外し、「この担保を全部受け取る」額を足す。
+    担保を全部受け取るときは少し多めに頼む（Aave は担保の分だけ返させ、余りはフラッシュローンの返済に戻る。全額の 0.1% 増しと同じ考え方）。"""
+    if d_bal <= 0 or d_usd <= 0 or c_usd <= 0 or bonus <= 0:
+        return [(a, a) for a in amts]
+    out, all_c = [], c_usd / bonus                     # この担保を全部受け取るのに要る返済額（USD）
+    for amt in amts:
+        a = min(amt, d_bal) * d_usd / d_bal
+        if a * bonus >= c_usd:                         # 担保の方が先に尽きる：下の「全部受け取る」で扱う（前は返す額を多く見て赤字と数えていた）
+            continue
+        if amt < d_bal and (d_usd - a < DUST_USD or c_usd - a * bonus < DUST_USD):
+            continue                                   # 借入も担保も残り、どちらかが 1,000 ドル未満：MustNotLeaveDust
+        out.append((amt, amt))
+    cap = d_usd if min(c_usd, d_usd) < CLOSE_ALL_USD else min(d_usd, total / 2)      # どちらかが 2,000 ドル未満なら全額まで、それ以外は半分まで
+    if all_c < d_usd and all_c <= cap:
+        real = int(d_bal * all_c / d_usd)
+        out.append((real + int(real * ALL_COLL_EXTRA) + 1, real))
+    return out
+
+
 class AnchorSent(Exception):
     """1 本目（自分あて）を出した後で、清算を出せなかった。RuntimeError にしない（guarded_send が最悪の額を損として数える）。"""
 
@@ -205,6 +236,7 @@ class Follow(threading.Thread):
         self.anchors, self.alock, self.pre_pool, self.pre_job, self.pre_day = OrderedDict(), threading.Lock(), ThreadPoolExecutor(2), None, ["", 0]
 
     amounts = staticmethod(amounts)      # Aave v2（follow_v2.py）は半分だけ
+    plan_amounts = staticmethod(plan_amounts)      # Aave v2 には端数の決まりが無い（follow_v2.py は何も外さない）
     MORE_GETS = ()
 
     # ---- 準備 ----
@@ -239,11 +271,12 @@ class Follow(threading.Thread):
             return []
         d, d_bal, d_dec, d_px, d_usd = cash[0]
         total = sum(x[4] for x in debts)
-        opts = []
+        opts, real_of = [], {}
         for c, c_bal, c_dec, c_px, c_usd in cols[:2]:
             if not c_px or c_usd < min(d_usd, total / 2) * 0.25:
                 continue
-            for amt in self.amounts(d_bal, d_usd, total):
+            for amt, real in self.plan_amounts(self.amounts(d_bal, d_usd, total), d_bal, d_usd, c_usd, self.bonus.get(c, 1.05), total):
+                real_of[(c, amt)] = real           # 見積もりの利益は、実際に返る額で数える（頼む額は少し多い）
                 got = min(int(amt * d_px * self.bonus.get(c, 1.05) / c_px * 10 ** c_dec / 10 ** d_dec), c_bal)
                 weth = [r for r in a.weth_routes(c, d, self.n) if r[0].rsplit(":", 1)[-1] in WETH_FEES]
                 dodo = dodo_path(c, d) if getattr(ch, "dodo", False) is True and d_usd >= DODO_MIN_USD else None
@@ -253,12 +286,13 @@ class Follow(threading.Thread):
             return []
         same = [o for o in opts if o[3] == "same"]
         quote = [o for o in opts if o[3] != "same"]
-        out = [(o[2] - o[1], o) for o in same]
+        cost = lambda o: real_of.get((o[0], o[1]), o[1])  # noqa: E731
+        out = [(o[2] - cost(o), o) for o in same]
         for i in range(0, len(quote), QUOTE_CHUNK):
             part = quote[i:i + QUOTE_CHUNK]
             for o, got in zip(part, self.quote(part)):
                 if got:
-                    out.append((got - o[1] - o[1] // 2000, o))
+                    out.append((got - cost(o) - cost(o) // 2000, o))
         if getattr(ch, "split", False) is True and d_usd >= SPLIT_MIN_USD:
             try:
                 out += self.split_opts(out, d_bal, d_dec, d_px, d_usd, cols)
@@ -375,6 +409,7 @@ class Follow(threading.Thread):
         self.s["best_plans"] = [{"user": u, "hf": round(h, 5), "est_usd": self.plans[u][1][0]["est_usd"]}
                                 for h, u in near if self.plans.get(u, (0, []))[1]][:5]
         self.balance, self.native = ch.balance_quote(), ch.native_usd()
+        self.s["prep_sec"] = round(time.time() - now, 2)      # 12-24：計画の作り直しにかかった秒（値下がりの日に 20 秒の周期に収まっているかを見る）
 
     def prep_loop(self):
         while True:
@@ -492,6 +527,8 @@ class Follow(threading.Thread):
             return ev
         best, *others = list(top.values())[:MULTI_MAX]
         base = dict(ev)
+        if others and nonce is not None and PRESIGN and MORE_PRESIGN:
+            self.presign_more(others, price, nonce)
         out = self.decide(tx, price, best, ev, nonce)
         if out is not None and not out.get("skip"):      # 1 人目を出せたときだけ、残りの人もそのすぐ後ろの番号で出す
             for x in others:
@@ -504,11 +541,14 @@ class Follow(threading.Thread):
             self.native = self.ch.native_usd()
         return self.native
 
+    def gas_cost(self, best, price):
+        """(ガスの上限, 最悪の費用 USD)。decide と、2 人目からの署名の前倒しが同じ値を使う。"""
+        gas = min(int(best["gas_used"] * 1.3), max(self.api.GAS_LIMIT_MAX, gas_cap(best)))
+        return gas, (gas + 21000) * (price + 1) / 1e18 * self.native_usd()
+
     def decide(self, tx, price, best, ev, nonce=None, more=False):
         a, ch = self.api, self.ch
-        native = self.native_usd()
-        gas = min(int(best["gas_used"] * 1.3), max(a.GAS_LIMIT_MAX, gas_cap(best)))
-        cost = (gas + 21000) * (price + 1) / 1e18 * native
+        gas, cost = self.gas_cost(best, price)
         ev.update({"user": best["user"], "collateral": best["collateral"], "debt": best["debt"], "amount": best["amount"], "fee": best["fee"],
                    "profit_usd": round(best["profit_usd"], 6), "gas": gas, "gas_cost_usd": round(cost, 6)})
         why = None
@@ -612,18 +652,56 @@ class Follow(threading.Thread):
         x = sorted(self.sign_ms)
         self.s["sign_ms"] = {"p50": x[len(x) // 2], "p90": x[int((len(x) - 1) * 0.9)], "n": len(x)}
 
+    def more_tx(self, data, gas, price, nonce):
+        tip, cap = fees(price, 1)
+        return {"chainId": self.ch.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": cap,
+                "gas": gas, "to": self.ch.contract, "value": 0, "data": "0x" + data.hex()}
+
+    def more_data(self, best, cost):
+        a = self.api
+        need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
+        return a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
+
+    def presign_more(self, others, price, early):
+        """2 人目からの清算を、1 人目を署名して出している間に署名しておく。ここでは送らない：送るのは send_more で、decide の守り
+        （CASH・黒字・残高・上限・帳簿の押さえ）を通った後、番号・ガス・中身が同じ取引のときだけ。番号は 1 人目が 2 つ使う前提で先に決める
+        （途中の人を見送る・別の送信が入ると番号がずれて使えない＝今までどおり署名し直す）。失敗しても何も変わらない。"""
+        try:
+            day = time.strftime("%Y-%m-%d", time.gmtime())
+            n0 = self.box.next_nonce(int(early.result(0.05), 16)) + 2      # 番号がまだ読めていなければ待たない（1 人目を遅らせない）
+            for i, x in enumerate(others):
+                with self.alock:
+                    if self.pre_day[0] != day:
+                        self.pre_day[:] = [day, 0]
+                    if self.pre_day[1] >= PRESIGN_MAX_DAY:
+                        return
+                    self.pre_day[1] += 1
+                gas, cost = self.gas_cost(x, price)
+                liq = self.more_tx(self.more_data(x, cost), gas, price, n0 + i)
+                x["_pre"] = {json.dumps(liq, sort_keys=True): self.api.submit(self.api.sign_tx, liq, self.ch.signer)}
+                self.s["more_presigned"] = self.s.get("more_presigned", 0) + 1
+        except Exception as e:  # noqa: BLE001
+            self.s["presign_failed"] = self.s.get("presign_failed", 0) + 1
+            self.s["presign_error"] = f"{type(e).__name__}: {e}"[:160]
+
     def send_more(self, best, gas, cost, price):
         """2 人目から：先に出した清算のすぐ次の番号で 1 本だけ。値段は同じ（1 wei だけ高い）なので、1 人目のすぐ後ろに入る。"""
         a, ch = self.api, self.ch
-        need = int((cost + a.SAFETY_USD) * 1e8 * 10 ** best["debt_dec"] / best["debt_price"]) + 1
-        data = a.liq_data(best["collateral"], best["debt"], best["user"], best["amount"], best["path"], max(best["profit"] * 8 // 10, need))
+        data = self.more_data(best, cost)
         with self.box.lock:
             if time.time() - self.box.at > 5:      # 1 人目から離れすぎた（番号が分からない）
                 raise RuntimeError("first tx is too old")
             nonce = self.box.last + 1
-            tip, cap = fees(price, 1)
-            raw = a.sign_tx({"chainId": ch.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": cap,
-                             "gas": gas, "to": ch.contract, "value": 0, "data": "0x" + data.hex()}, ch.signer)
+            liq = self.more_tx(data, gas, price, nonce)
+            raw, job = None, (best.get("_pre") or {}).get(json.dumps(liq, sort_keys=True))
+            if job is not None:          # 番号・ガス・中身が全部同じ取引の署名だけを使う（1 つでも違えば今までどおり署名し直す）
+                try:
+                    raw = job.result(1)
+                    self.s["more_presign_used"] = self.s.get("more_presign_used", 0) + 1
+                except Exception:  # noqa: BLE001
+                    raw = None
+            if raw is None:
+                raw = a.sign_tx(liq, ch.signer)
             h = a.rpc(self.n, "eth_sendRawTransaction", [raw])
             self.box.last, self.box.at = nonce, time.time()
         self.s["sent"] += 1

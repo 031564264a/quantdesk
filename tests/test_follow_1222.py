@@ -355,6 +355,7 @@ def _three(fx, monkeypatch, profits, send=None):
 
 def test_one_update_sends_up_to_three_borrowers_behind_one_self_tx(fx, monkeypatch):
     """12-23：前は 1 回の更新で 1 人だけ。後は利益の大きい順に 3 人まで、番号を続けて出す。"""
+    monkeypatch.setattr(follow, "MULTI_MAX", 3)
     users, out, laters = _three(fx, monkeypatch, [27, 58, None, 31, 5])
     go(fx)
     assert [t["nonce"] for t in out] == [7, 8, 9, 10] and out[0]["to"] == bot.OWNER and {t["to"] for t in out[1:]} == {fx.ch.contract}
@@ -622,3 +623,114 @@ def test_prep_reports_how_wide_the_watch_is(fx, monkeypatch):
     monkeypatch.setattr(fx, "make_plan", lambda u: [])
     fx.prep()
     assert calls == [45] and fx.s["near_band"] == 45 and fx.s["near"] == 40 and fx.s["near_max_hf"] == round(hfs[39], 5)
+
+
+# ---- 12-24：続けて送る数 3 → 5・2 人目からの署名を前倒し（notes/2026-12-24-0500-win-rate.md） ----
+def _signed(fx, monkeypatch, profits, **kw):
+    users, out, laters = _three(fx, monkeypatch, profits, **kw)
+    signs = []
+
+    def sign_tx(tx, signer):
+        signs.append(dict(tx))
+        return tx
+    monkeypatch.setattr(bot, "sign_tx", sign_tx)
+    return users, out, laters, signs
+
+
+def test_one_update_sends_up_to_five_borrowers(fx, monkeypatch):
+    """前：3 人まで。後：利益の大きい順に 5 人まで（6 人目は出さない）。番号は続き、値段は 1 人目と同じ。"""
+    assert follow.MULTI_MAX == 5
+    users, out, laters, signs = _signed(fx, monkeypatch, [27, 58, 9, 31, 5, 44, 12])
+    go(fx)
+    assert [t["nonce"] for t in out] == [7, 8, 9, 10, 11, 12] and out[0]["to"] == bot.OWNER and {t["to"] for t in out[1:]} == {fx.ch.contract}
+    assert [ev["user"] for ev, _ in laters] == [users[i] for i in (1, 5, 3, 0, 6)] and fx.s["sent"] == 5 and fx.s["sent_more"] == 4
+    assert [t["maxFeePerGas"] for t in out] == [P] + [P + 1] * 5 and all(t["value"] == 0 for t in out)
+    for t, p in zip(out[1:], (58, 44, 31, 27, 12)):
+        assert int(t["data"][2 + 8 + 64 * 5:2 + 8 + 64 * 6], 16) == p * 10 ** 6 * 8 // 10
+
+
+def test_followers_are_signed_early_and_sent_unchanged(fx, monkeypatch):
+    """2 人目からは、1 人目を出す前に署名が始まっている。送る取引は、前倒ししないときと 1 バイトも変わらない。"""
+    users, out, laters, signs = _signed(fx, monkeypatch, [58, 31, 27])
+    go(fx)
+    assert fx.s["more_presigned"] == 2 and fx.s["more_presign_used"] == 2
+    assert len([t for t in signs if t["to"] == fx.ch.contract]) == 3          # 清算 3 本の署名は 1 回ずつ（署名し直していない）
+    early = out[:]
+    fx.done, fx.box.last, fx.box.at, out[:] = {}, -1, 0.0, []
+    monkeypatch.setattr(follow, "MORE_PRESIGN", False)
+    go(fx)
+    assert out == early and [t["nonce"] for t in out] == [7, 8, 9, 10] and fx.s["more_presigned"] == 2
+
+
+def test_an_early_signature_with_a_stale_nonce_is_not_used(fx, monkeypatch):
+    """2 人目を見送ると 3 人目の番号が 1 つ前にずれる。先に署名したもの（番号が違う）は使わず、正しい番号で署名し直す。"""
+    users, out, laters, signs = _signed(fx, monkeypatch, [58, 31, 27])
+    fx.plans[users[1]][1][0]["debt"] = "0x" + "ee" * 20                       # 2 人目は CASH でない借入：見送る
+    go(fx)
+    assert [t["nonce"] for t in out] == [7, 8, 9] and users[2][2:] in out[2]["data"]
+    assert fx.s.get("more_presign_used", 0) == 0
+    assert sorted(t["nonce"] for t in signs if t["to"] == fx.ch.contract) == [8, 9, 9, 10]      # 9・10 が先の署名、もう 1 つの 9 が署名し直し
+    assert not [t for t in out if t["nonce"] == 10]                          # 番号 10 で署名した取引は、どこにも出ていない
+
+
+@pytest.mark.parametrize("guard", ["kill_switch", "daily_loss_limit", "not_cash"])
+def test_early_signed_followers_are_never_sent_without_the_guards(fx, monkeypatch, tmp_path, guard):
+    users, out, laters, signs = _signed(fx, monkeypatch, [58, 31, 27])
+    if guard == "kill_switch":
+        bot.KILL.write_text("")
+    elif guard == "daily_loss_limit":                                        # 1 人目の分しか枠が無い
+        fx.ch.ledger = bot.Ledger(tmp_path / "l.json")
+        fx.ch.limits["n_daily_loss_usd"] = fx.gas_cost({"gas_used": 900_000, "fee": "direct:500"}, P)[1] * 1.5
+    else:                                                                    # 2 人目・3 人目の借入が CASH でない
+        for u in users[1:]:
+            fx.plans[u][1][0]["debt"] = "0x" + "ee" * 20
+    go(fx)
+    assert len(out) == {"kill_switch": 0, "daily_loss_limit": 2, "not_cash": 2}[guard]
+    assert not [t for t in out if t["nonce"] > 8]
+
+
+def test_followers_go_out_when_early_signing_fails(fx, monkeypatch):
+    users, out, laters = _three(fx, monkeypatch, [58, 31, 27])
+    early = [2]
+
+    def sign_tx(tx, signer):
+        if tx["to"] == fx.ch.contract and tx["nonce"] > 8 and early[0] > 0:      # 先の署名 2 回だけ落ちる
+            early[0] -= 1
+            raise TimeoutError("kms")
+        return tx
+    monkeypatch.setattr(bot, "sign_tx", sign_tx)
+    go(fx)
+    assert [t["nonce"] for t in out] == [7, 8, 9, 10] and fx.s["sent"] == 3
+
+
+# ---- 12-24：端数が残って必ず落ちる額を外し、「担保を全部受け取る」額を足す（notes/2026-12-24-0500-win-rate.md） ----
+def test_plan_amounts_drops_doomed_amounts_and_adds_all_of_the_collateral():
+    pa, usdc = follow.plan_amounts, 10 ** 6
+    # 0x7bd0fd5c…（98479312）：借入 USDC 2,427、担保 AAVE 1,346（上乗せ 7.5%）。半分（1,213）は担保に 42 ドル残って落ちる → 担保を全部（1,252）
+    got = pa([2427 * usdc // 2, 2430 * usdc], 2427 * usdc, 2427.0, 1346.0, 1.075, 2427.0)
+    assert len(got) == 1 and 1251 * usdc < got[0][1] < 1253 * usdc and got[0][1] < got[0][0] < got[0][1] * 1.006
+    # 担保が十分ある（今までどおり）：半分と全額をそのまま
+    assert pa([1500 * usdc, 3003 * usdc], 3000 * usdc, 3000.0, 9000.0, 1.05, 3000.0) == [(1500 * usdc, 1500 * usdc), (3003 * usdc, 3003 * usdc)]
+    # 借入が 2 つあって、この借入は 1,527 ドル：半分は借入に 763 ドル残って落ちる。全額は残す
+    assert pa([763 * usdc, 1529 * usdc], 1527 * usdc, 1527.0, 4945.0, 1.085, 4018.0) == [(1529 * usdc, 1529 * usdc)]
+    # 両方 2,000 ドル以上のときは半分まで：担保を全部受け取る額が半分を超えるなら足さない
+    assert pa([5000 * usdc], 10_000 * usdc, 10_000.0, 8_000.0, 1.05, 10_000.0) == [(5000 * usdc, 5000 * usdc)]
+    # 大口の小分け（1 万・5,000・2,500 ドル）は変わらない
+    big = [50_000 * usdc, 10_000 * usdc, 5_000 * usdc, 2_500 * usdc]
+    assert pa(big, 100_000 * usdc, 100_000.0, 150_000.0, 1.05, 100_000.0) == [(a, a) for a in big]
+
+
+def test_make_plan_takes_all_of_a_small_collateral(fx, monkeypatch):
+    """前：半分の返済だけを見積もり、本番の試算で MustNotLeaveDust。後：担保を全部受け取る額で計画が立つ（利益は実際に返る額で数える）。"""
+    aave = "0xd6df932a45c0f255f85145f286ea0b292b21c90b"
+    fx.bonus = {aave: 1.075}
+    fx.ch.positions = lambda u: ([(USDC, 2427 * 10 ** 6, 6, 10 ** 8, 2427.0)], [(aave, 14 * 10 ** 18, 18, 9614 * 10 ** 6, 1346.0)])
+    monkeypatch.setattr(fx, "quote", lambda part: [int(got / 1e18 * 96.14 * 0.99 * 1e6) for c, amt, got, name, path in part])
+    plans = fx.make_plan(USER)
+    assert plans and all(1252 * 10 ** 6 < p["amount"] < 1260 * 10 ** 6 for p in plans)          # 半分（1,213）の案は無い
+    assert 60 < plans[0]["est_usd"] < 82                                                        # 1,346 × 0.99 − 1,252 ≒ 80（頼む額 1,258 で数えると 74）
+
+
+def test_v2_keeps_its_amounts():
+    spec = importlib.util.spec_from_file_location("follow_v2_t", Path(follow.__file__).with_name("follow_v2.py"))
+    assert "def plan_amounts(amts, *_)" in Path(spec.origin).read_text(encoding="utf-8")
