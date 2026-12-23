@@ -160,7 +160,7 @@ def test_negative_and_reverted_are_not_counted(u, ch):
 def test_logs_add_borrowers_and_judge_races(u, ch):
     m = u.MARKETS["152"]
     ch.logs = [{"address": m["debt"], "topics": [u.T_TRANSFER, u.ZERO32, topic(B)], "data": "0x" + "00" * 32, "blockNumber": hex(500)},
-               {"address": m["debt"], "topics": [u.T_TRANSFER, topic(B), u.ZERO32], "data": "0x" + "00" * 32, "blockNumber": hex(501)}]      # 返済（ゼロ番地へ）は借り手ではない
+               {"address": m["debt"], "topics": [u.T_TRANSFER, topic(B), u.ZERO32], "data": "0x" + "00" * 32, "blockNumber": hex(501)}]      # 全部返した後の記録
     ch.acct[("152", B)] = (950.0, 1000.0, 600.0)
     st = {}
     r = u.step(st)
@@ -175,8 +175,18 @@ def test_logs_add_borrowers_and_judge_races(u, ch):
     assert u.step(st)["race_cum"] == {"won_race": 1, "lost_race": 1, "unknown": 1}
 
 
+def test_partial_repayer_is_a_borrower(u, ch):
+    """一部だけ返した人は、返済（ゼロ番地への移動）の記録しか無くても借り手に足す。ゼロ番地は足さない。"""
+    m = u.MARKETS["152"]
+    ch.logs = [{"address": m["debt"], "topics": [u.T_TRANSFER, topic(B), u.ZERO32], "data": "0x" + "00" * 32, "blockNumber": hex(500)}]
+    ch.acct[("152", B)] = (950.0, 1000.0, 600.0)
+    st = {}
+    r = u.step(st)
+    assert st["users"]["152"] == [B] and r["positive"] == 1
+
+
 def test_back_scan_narrows_rests_and_is_not_an_error(u, ch):
-    u.SEED_BLOCK, u.FIRST_BLOCK, u.BACK_CHUNK = 500_000, 300_000, 50_000
+    u.SEED_BLOCK, u.FIRST_BLOCK, u.BACK_CHUNK, u.BACK_CHUNKS = 500_000, 300_000, 50_000, 4
     ch.head = 500_100
     st = {}
     u.step(st)
@@ -190,6 +200,9 @@ def test_back_scan_narrows_rests_and_is_not_an_error(u, ch):
     st, ch.down = {}, {"back": "query exceeds max block range"}
     r = u.step(st)
     assert st["back_chunk"] == 25_000 and st["back"] == 500_000 and r["errors"] == 0 and r["fail_kind"]["back_refused"] == 1
+    ch.down = {"back": "no capacity for lane paper"}
+    u.step(st)
+    assert "back_rest" not in st and st["back"] == 500_000                   # 中継が混んでいるだけなら休まず、次の回に同じ所から
     ch.down = {"back": "upstream unavailable"}
     u.step(st)
     n = len([1 for *_, f in ch.asked if not f])

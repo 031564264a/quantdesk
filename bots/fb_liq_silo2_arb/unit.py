@@ -59,13 +59,15 @@ MARKETS = {
             "debt": "0x2ef3c48e2cae249720e694bb5a2eafbb86bdcfc7", "hook": "0xae453ac5d7d213ee38cb5f9804c21f9118277266", "oracle": "0x51ff9e921fd78b86ee59ae25ae855aa98f0b1d46",
             "config": "0xb6c4fcebf4b865a2234cd32b4d5f69a471260de3", "coll": "0x1bf1311fcf914a69dd5805c9b06b72f80539cb3f", "routes": _pt("0x214d1950027863f5e1ec6369797d9a51ef1bb66f")},
 }
-SEED_USERS = {"115": (), "145": (), "152": ()}
+# 12-24 06:40：直近 約 15 日（531,160,001〜536,060,000）に一部を返した人のうち、借金が 0.8 USDC より多い 5 人（合計 約 2,436 USDC。115 番の借金 4,358 の 56%）
+SEED_USERS = {"115": ("0x47e05bb20a14c9a27fa8706af83fff7a480de47f", "0x8bc6b3fd67be8d0ad383b71e6f6b1fbafe0716e8", "0x26a92d07ac9215f50171c84e48383350595090a5",
+                      "0x07f616983f89734689f8e3f9d3f8c593ad53920b", "0xdedc8073e380c306627190ec146a3cbdc3a92832"), "145": (), "152": ()}
 BY_DEBT = {m["debt"]: k for k, m in MARKETS.items()}
 SEED_BLOCK = 536_044_000     # 新しい側はここから、古い側はここまで
-FIRST_BLOCK = 350_000_000    # 古い側の底（1 秒 約 3.6 ブロックで約 600 日前。市場が作られた時期はまだ確かめていない）
+FIRST_BLOCK = 320_000_000    # 古い側の底。12-24 06:31 に eth_getCode で確かめた：3 市場の借金の契約は 320,000,000 ではまだ無く、340,000,000（115）・380,000,000（145）・420,000,000（152）にはある
 LOG_CHUNK, MIN_CHUNK = 5000, 100                  # 新しい側。Arbitrum の提供元は 100 まで断ることがある
 BACK_CHUNK, BACK_MIN = 50_000, 1000               # 古い側は広く読む（番地で絞るので数は少ない）
-FWD_CHUNKS, BACK_CHUNKS = 6, 4
+FWD_CHUNKS, BACK_CHUNKS = 6, 12                  # 12-24 06:40：古い側 4 → 12（3.3 時間で 1,490 万ブロックしか進まず、借り手が 0 人のままだった）
 LOG_LAG = 2
 MC_CHUNK = 100
 MAX_CANDIDATES = 4
@@ -172,14 +174,15 @@ def rpc_kind(e):
 # ---------- 借り手 ----------
 
 def read_logs(state, logs):
-    """借金の持ち分を受け取った人を、その市場の借り手に足す。→ 他人の清算 [{market, block, tx, ids, words}]"""
+    """借金の持ち分を受け取った人・減らした人（一部だけ返した人は、まだ借金が残っている）を、その市場の借り手に足す。→ 他人の清算 [{market, block, tx, ids, words}]"""
     takes, hooks = [], {m["hook"]: k for k, m in MARKETS.items()}
     for lg in logs:
         t, src = lg.get("topics") or [""], (lg.get("address") or "").lower()
-        if t[0] == T_TRANSFER and len(t) >= 3 and src in BY_DEBT and t[2] != ZERO32:
-            us, u = state["users"][BY_DEBT[src]], "0x" + t[2][-40:].lower()
-            if u not in us:
-                us.append(u)
+        if t[0] == T_TRANSFER and len(t) >= 3 and src in BY_DEBT:
+            us = state["users"][BY_DEBT[src]]
+            for u in ("0x" + x[-40:].lower() for x in t[1:3] if x != ZERO32):
+                if u not in us:
+                    us.append(u)
         elif t[0] == T_LIQ and src in hooks:
             d = bytes.fromhex((lg.get("data") or "0x")[2:])
             takes.append({"market": hooks[src], "block": int(lg["blockNumber"], 16), "tx": lg.get("transactionHash"), "ids": ["0x" + x[-40:].lower() for x in t[1:]],
@@ -217,10 +220,10 @@ def scan(state, head, res):
         try:
             read_logs(state, rpc("eth_getLogs", [{"address": list(BY_DEBT), "fromBlock": hex(frm), "toBlock": hex(to), "topics": [T_TRANSFER]}], 30) or [])
         except Exception as e:  # noqa: BLE001
-            state["back_refused"] = state.get("back_refused", 0) + 1      # 古いログの断りはエラーに数えない。広すぎれば半分に、それ以外は 10 分休む
+            state["back_refused"] = state.get("back_refused", 0) + 1      # 古いログの断りはエラーに数えない。広すぎれば半分に、混んでいるだけなら次の回、それ以外は 10 分休む
             if rpc_kind(e) == "rpc_range" and state["back_chunk"] > BACK_MIN:
                 state["back_chunk"] = max(BACK_MIN, state["back_chunk"] // 2)
-            else:
+            elif "no capacity" not in str(e):      # 中継が混んでいるだけなら次の回に続ける（12-24：3.3 時間で 11 回、10 分ずつ休んでいた）
                 state["back_rest"] = time.time() + 600
             fail(res, "back_refused", f"back:{e}")
             break

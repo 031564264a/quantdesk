@@ -729,6 +729,19 @@ def test_evm_big_borrower_is_retried_every_run_but_bad_debt_rests(env):
     assert state["skip"][V2] - state["skip"][V1] == pytest.approx(u.SKIP_FAIL_SEC)      # V1 は休まない（次の回にはもう切れている）
 
 
+def test_evm_big_borrower_is_retried_after_one_refusal(env, monkeypatch):
+    """割れた直後に金庫が 1 回断っても（状態を見た直後の休みなど）、大きい借り手は 30 分休まず、次の回に取る。"""
+    e = env
+    e["account"](V1, e["cv"], 1000 * E6, 960 * E6)
+    state, real = {}, u.pick_collateral
+    monkeypatch.setattr(u, "pick_collateral", lambda *a, **k: (None, "E_LiquidationCoolOff"))
+    r = u.step(state)
+    assert r["fail_kind"] == {"sim_revert_protocol": 1} and "intents" not in r
+    monkeypatch.setattr(u, "pick_collateral", real)
+    r = u.step(state)
+    assert r["skipped_accounts"] == 0 and r["sim_positive_step"] == 1 and len(r["intents"]) == 1
+
+
 def test_evm_usdt0_profit_is_not_counted_or_sent(env, monkeypatch):
     """利益が USDT0 で残る清算は、試算が通っても黒字に数えず、依頼も出さない（送る係の「換金できるお金」に無い）。"""
     e = env

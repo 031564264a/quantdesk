@@ -663,7 +663,7 @@ def test_multicall_other_errors_still_raise(monkeypatch):
 def test_contract_same_as_moonwell_base():
     a = (ROOT / "bots" / "fb_liq_moonwell_base" / "live" / "Contract.sol").read_bytes()
     b = (ROOT / "bots" / "fb_liq_mendi_linea" / "live" / "Contract.sol").read_bytes()
-    assert a == b
+    assert a.replace(b"\r\n", b"\n") == b.replace(b"\r\n", b"\n")      # Windows の clone では改行の形だけ違うことがある
 
 
 def test_linea_constants():

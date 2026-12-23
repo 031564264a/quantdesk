@@ -791,7 +791,7 @@ def _step(state, res):
             revert_detail[why] = revert_detail.get(why, 0) + 1
             c["result"] = why
             cands.append(c)
-            skip[account] = t0 + SKIP_FAIL_SEC
+            skip[account] = t0 + rest      # 12-24：借金 100 ドル以上は次の回にまた聞く（割れた直後の 1 回の断りで 30 分休むと、開いた窓を逃す）
             continue
         px = token_usd(pick["debt"], eth_usd)
         if px <= 0 or eth_usd <= 0:
