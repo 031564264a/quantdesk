@@ -1,0 +1,35 @@
+name: fb_liq_euler_monad
+author: builder/fable-5.2
+type: liquidation            # 清算（Euler V2）。この単位は借り手の健全度と借金を数えるだけ（純益は未確認）
+template: none
+chain: monad
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: true       # 数えるだけ。positive・est_net_usd・依頼は出さない。本番用の契約は付けない
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+labels: {type: 清算, continuity: 値下がりの日だけ（12-05 の底で 5 件）, counterpart: active, competition: いる（4 者・窓 約 0.3 秒）, capital: 売って返す}
+earner_evidence: >
+  notes/protocols/monad-euler-v2.md・notes/ledger/monad-0xdc3e7a86.md（受領書は調査役が公開ノードで読んだ）：
+  清算の契約 0xdc3e7a8663d0f94b9f27d4c04d40063553a3fa65（送り主 0x51972d96…、関数 0x3ba792fc）。
+  証拠の取引 0x23fd8b74f8568a40c9e5ce8d8a2e2aa5aacd630c755cd2041b947458970848a6（Monad・ブロック 127,991,408・12-05）：
+  金庫 eUSDC-7 0x5792753b66eb5213e416755546abbcc1aef1008a で shMON 担保の借り手を清算、返済 8,200 USDC、残り 約 404.8 WMON（約 2.8 ドル）、ガス 0.506 MON。
+  1 ブロック前だけ通る（窓 約 0.3 秒）。小さい例 0x5a5224789eb4d5b123be2c6281dcddfa907d351372f80638c6ce398b3b8c7670（返済 91.39 USDC・+0.7296 USDC）。
+not_duplicate: >
+  Monad を見る単位は 0 本だった（bots に monad の名前なし）。Euler V2 の単位は Arbitrum・Base・HyperEVM だけ。
+simulates: >
+  送る取引の試算はしない。金庫の accountLiquidity（担保 ÷ 借金）と checkLiquidation（開いているか）を読むだけ。
+unverified: >
+  純益（換金のルート・ガス代）、Monad の換金できるお金の表、送り主 0x51972d96 のアドレスの全体、金庫が作られたブロック（さかのぼりの底）、
+  中継の先の遅れたノードが新しい側のログに空を返すかどうか。
+expectation:
+  expected: "ふだんの日は清算 0 件。借り手はさかのぼりで少しずつ増える（毎回読めれば 1 日 約 570 万ブロック）。値下がりの日に nearest の hf が 1 に近づき、race_cum が増える。"
+  good_signs:
+    - "debt_vault_count が 31 前後、borrowers と debt_usd_seen が日ごとに増える"
+    - "nearest に hf 1.1 以下の借り手が出る、opportunities（開いているのを見た数）が 1 以上"
+  bad_signs:
+    - "rpc_lag が半分を超える（中継の先の遅れたノード）"
+    - "race_cum が lost_race・unknown ばかり（60 秒おきでは窓 0.3 秒に届かない）"
+  compare:
+    - "debt_usd_seen：0 → 金庫の借金の合計（約 1,670 万ドル）に対する割合"
+    - "race_cum の won_race ÷（won_race＋lost_race＋unknown）"
