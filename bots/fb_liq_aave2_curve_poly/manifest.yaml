@@ -1,0 +1,21 @@
+name: fb_liq_aave2_curve_poly
+author: earner/claude-opus-5-6
+type: liquidation            # 清算（Aave v2。フラッシュローン＋清算＋預かり証を Curve で換金を 1 取引、利益不足は取り消し）
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: active, competition: いる（12-05 の 3 件は 5〜60 ブロック残っていた）, capital: フラッシュ}
+earner_evidence: >
+  Polygon の Aave v2（0x8dFf5E27EA6b7AC08EbFdf9eB090F32ee9a30fcf）、2026-12-05。
+  契約 0xa8fcef0f8959befccd10060df57e51fad3fb44cc：0x9f597ba97da3493136a0775302c0bd85a348eb0f9ad8118a053f469bd74f5d05（+9,537.65 USDT）。
+  契約 0xbdbd76180979c70474183e472b2702db9d8d1dfb：0x3ffe782a67674e8a9cecf0ba180bf7b40a2a25a9529fe885ff969dee7fe9148f（+21,658.25 USDC.e）。
+  どちらも預かり証（amWBTC・amWETH）を Curve の aTriCrypto 0x92215849c439E1f8612b6646060B4E3E5ef822cC で am3CRV に替え、0x445FE580eF8d70FF569aB36e80c647af338db351 でステーブルに戻している。
+not_duplicate: >
+  同じプールの fb_liq_aave2_poly_3f4a は Uniswap 型のプールで売る。同じ 3 件を 1 つ前のブロックで試すと、道を 28 本・額を 300 ドルまで広げても全部 換金不足だった。この単位は Curve で売る道だけを受け持つ。
+simulates: AaveCurveLiquidator.liquidate(src, collateral, debt, user, debtToCover, route, minProfit)（live/Contract.sol、未デプロイ）を state override で置いて eth_call する。
+unverified: サーバーの中継で動くか。Curve の値段の遅れが次の値下がりでも出るか。相手より先に出せるか。
