@@ -1,0 +1,22 @@
+name: fb_liq_qidao_poly
+author: builder/opus-5.6
+type: liquidation            # QiDao（MAI の借金）の金庫の清算。借りる → MAI を買う → 清算 → 売る → 返す を 1 取引
+template: none
+chain: polygon
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Balancer のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の QiDaoLiquidator）
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: active, competition: いる（12-05 は 7 契約で 9 件）, capital: フラッシュ}
+earner_evidence: >
+  金庫 0x169d47043cc0c94c39fa327941c56cb0344dc508（WBTC）・0x3bcbac61456c9c9582132d1493a00e318ea9c122（wstETH）。12-05 のブロック 98462000〜98501999（約 17 時間）に 9 件。
+  証拠の取引：0x3956f413e17daf0848db1e09fe9240e251227e34138c182ca8db37a553c268c0（98472918、WBTC の 34 番、+62.51 USDC.e、ガス代 21.4 POL。再現は 2 ブロック前から）、
+  0x320e11dab08fd99e588e20ac7c7bc4d1950a244595a9d9c941c2407c7fcf7c10（98486816、WBTC の 70 番、+170.96 USDC.e、ガス代 92.6 POL。再現は 2 ブロック前から）、
+  0x089261ffcdb48539bb2d1530682f7bb4ef7e18ad4744abeb5a3ebc4058af9639（98481112、wstETH の 240 番、+2.02 USDC.e、ガス代 0.41 POL）。
+expectation:
+  expected: "ふだんは機会 0。BTC がここから約 13% 下がると WBTC の 55・56・57 番が割れる。12-05 は 1 件 0.3〜190 ドル。黒字の窓は 2〜3 ブロック（3〜5 秒）が多い。"
+  good_signs: ["replay_cum に positive が出る", "positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回", "listing が続く", "race_cum が lost_race だけ"]
+  compare: ["replay_cum の positive の割合", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]

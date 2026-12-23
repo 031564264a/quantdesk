@@ -1,0 +1,9 @@
+# 12-23 作り手（builder-pc）。審査待ち（live/ai_reviewed.json には作った役は載せない）。
+# 契約：QiDaoLiquidator。Balancer（手数料なし）で USDC.e を借り、MAI をちょうど買って QiDao の金庫を清算し、担保を USDC.e に売って返す。
+# 利益が minProfit 未満・換金不足・担保や MAI の余りは、どれも取り消し。利益は USDC.e で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: QiDaoLiquidator
+chains: [polygon]
+# constructor(owner, balancer, cash, mai, maiPool) の 2 番目以降
+args_polygon: [0xba12222222228d8ba445958a75a0704d566bf2c8, 0x2791bca1f2de4661ed88a30c99a7a9449aa84174, 0xa3fa99a148fa48d14ed51d610c367c61876997f1, 0x160532d2536175d65c03b97b0630a9802c274dad]
