@@ -1,0 +1,70 @@
+{
+ "id": "earner-20261223-2040-morpho-crash-soneium",
+ "chain": "soneium",
+ "by": "earner-fable",
+ "asked": "soneium の Morpho（0xe75fc5ea。getCode は 15,583 バイト）の 12-05 の値下がりの時刻（31644632 の前後 約 6.7 時間）の Liquidate の印。公開ノードは 403・502 で読めなかった。Katana・Plume では同じ時刻に 217・131 件あり、少しずつ取る清算が残っていた（earners/2026-12-23-katana-morpho-liquidation）",
+ "answered_at": "2026-12-23 20:48:18 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xe75fc5ea6e74b824954349ca351eb4e671ada53a",
+     "fromBlock": "0x1e2c468",
+     "toBlock": "0x1e2d01f",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1416.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xe75fc5ea6e74b824954349ca351eb4e671ada53a",
+     "fromBlock": "0x1e2d020",
+     "toBlock": "0x1e2dbd7",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 450.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xe75fc5ea6e74b824954349ca351eb4e671ada53a",
+     "fromBlock": "0x1e2dbd8",
+     "toBlock": "0x1e2e78f",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 1671.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0xe75fc5ea6e74b824954349ca351eb4e671ada53a",
+     "fromBlock": "0x1e2e790",
+     "toBlock": "0x1e2f347",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 2053.3
+  }
+ ]
+}

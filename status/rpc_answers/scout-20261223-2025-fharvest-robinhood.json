@@ -3,7 +3,7 @@
  "chain": "robinhood",
  "by": "scout",
  "asked": "台帳の harvest の行で番地がノートに無いもの（tools/scout_batch_unseen.py）の受領書。公開ノードは not_found・証明書エラー",
- "answered_at": "2026-12-23 20:33:54 JST",
+ "answered_at": "2026-12-23 20:51:22 JST",
  "lane": "research",
  "txs": [
   {
@@ -267,10 +267,31 @@
   },
   {
    "tx": "0x1392a4b36733016eafa5b497bf5c560a62a35208896f0466d0e3ba18698f826e",
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   }
+   "block": 140681485,
+   "status": 1,
+   "from": "0x8fbbf24a5c7869337d3ed9b3fbd2f79207f6e3a7",
+   "to": "0xac00d7bdfe3d9243c356e6efd68cb0fabdf4e97e",
+   "selector": "0x4641257d",
+   "value_wei": "0",
+   "gas_used": 227677,
+   "gas_cost_wei": "4566745266000",
+   "n_logs": 12,
+   "erc20_net": {
+    "0xee0ba443f8871ea3f98b820410025a13213a1635": {
+     "0x0bd7d308f8e1639fab988df18a8011f41eacad73": "-94844370479083",
+     "0xded852de9fe9ba9b6f27f39e8e81cf851a5c79cc": "-275008901166192252029"
+    },
+    "0xac00d7bdfe3d9243c356e6efd68cb0fabdf4e97e": {
+     "0xded852de9fe9ba9b6f27f39e8e81cf851a5c79cc": "275008901166192252029"
+    },
+    "0x266311a44e70363b3d168bcb38cf38cbf2ccc51f": {
+     "0x0bd7d308f8e1639fab988df18a8011f41eacad73": "948443704790"
+    },
+    "0xfd8ece014ac4ebc526325213ae5fb31b5f4e8ae8": {
+     "0x0bd7d308f8e1639fab988df18a8011f41eacad73": "93895926774293"
+    }
+   },
+   "wrap_net": {}
   },
   {
    "tx": "0x96475b5194b8a03a88315a4c62181d007bf1eff5804d355f863fbff8101efaaa",
@@ -419,6 +440,5 @@
    },
    "wrap_net": {}
   }
- ],
- "busy": 1
+ ]
 }

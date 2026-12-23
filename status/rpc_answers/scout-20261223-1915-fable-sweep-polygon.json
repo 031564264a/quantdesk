@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-fable-pc",
  "asked": "polygon の 0x9cacc286 が 12-19 21:30〜12-20 03:00 JST に 2,436 取引で掃除した清算（LiquidateBorrow）を市場ごとに数える。番地は絞らない",
- "answered_at": "2026-12-23 20:29:48 JST",
+ "answered_at": "2026-12-23 20:48:20 JST",
  "lane": "research",
  "calls": [
   {
@@ -17,7 +17,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 37757.9
   },
   {
    "method": "eth_getLogs",
@@ -30,7 +31,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 27441.5
   },
   {
    "method": "eth_getLogs",
@@ -102,7 +107,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 34387.1
   },
   {
    "method": "eth_getLogs",
@@ -115,7 +121,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 35240.5
   },
   {
    "method": "eth_getLogs",
@@ -145,11 +152,8 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 18120.7
+   "result": [],
+   "ms": 19788.8
   },
   {
    "method": "eth_getLogs",
@@ -166,7 +170,7 @@
     "code": -32005,
     "message": "no capacity for lane research"
    },
-   "ms": 10482.1
+   "ms": 10392.3
   },
   {
    "method": "eth_getLogs",
@@ -183,7 +187,7 @@
     "code": -32005,
     "message": "no capacity for lane research"
    },
-   "ms": 16859.3
+   "ms": 14436.5
   },
   {
    "method": "eth_getLogs",
@@ -200,9 +204,8 @@
     "code": -32005,
     "message": "no capacity for lane research"
    },
-   "ms": 15440.9
+   "ms": 10369.3
   }
  ],
- "incomplete": 4,
  "busy": 4
 }
