@@ -74,7 +74,9 @@ CALLBACKS = {"uniswapV3SwapCallback", "pancakeV3SwapCallback", "algebraSwapCallb
              "siloLiquidationCallback",
              # 12-23 05:00 paper-judge：Reserve の Folio の競売（bidCallback）と Uniswap v4 の PoolManager（unlockCallback）が必ず呼び返す名前（変えられない。
              # 呼び出し元の確かめは静的検査が今までどおり求める）
-             "bidCallback", "unlockCallback"}
+             "bidCallback", "unlockCallback",
+             # 12-23 10:00 paper-judge：Dolomite の DolomiteMargin が売り手の役に必ず呼び返す名前（変えられない。同上）
+             "exchange"}
 BANNED = [r"selfdestruct", r"delegatecall", r"tx\.origin", r"\bcreate2?\s*\(", r"assembly\s*\{[^}]*\bcall\b"]
 
 
@@ -423,6 +425,10 @@ NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalan
                                         "arbitrum_nova", "katana", "abstract")}}
 
 
+# 12-23 paper-judge：上の名前で値段が返らないチェーン（pls は 09:40 に price_unknown）は、ラップした native の番地でもう 1 回聞く。どちらも無ければ None のまま（送らない）
+NATIVE_ALT = {"pls": "pulse:0xa1077a294dde1b09bb078844df40758a5d0f9a27"}
+
+
 def chain_cap(limits, chain):
     """ガス価格の上限（gwei）。表に無いチェーンは None＝価格の上限なし（1 回・1 日の金額の上限だけで守る）。0 は「出さない」。
     12-22 オーナー指示「許可されたチェーンの一覧は取り下げ。選択肢を狭めたくない」"""
@@ -450,7 +456,8 @@ def _llama_usd(key):
 
 def native_usd(chain):
     cg = NATIVE_CG.get(chain)
-    return _llama_usd(f"coingecko:{cg}") if cg else None
+    px = _llama_usd(f"coingecko:{cg}") if cg else None
+    return px or (_llama_usd(NATIVE_ALT[chain]) if chain in NATIVE_ALT else None)
 
 
 def fees(chain, limits):

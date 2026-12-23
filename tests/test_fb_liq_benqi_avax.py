@@ -113,6 +113,8 @@ def test_pick_pair_caps_by_close_factor_collateral_and_cash():
     assert u.pick_pair([d], E18 // 2, E18) is None
     c2 = {**c, "m": A(3), "bal": E18}
     assert u.pick_pair([d, c, c2], E18 // 2, E18, exclude=A(2))["t_coll"] == A(3)          # 2 番目の担保
+    busd = {**d, "m": next(iter(u.NO_BORROW)), "borrow": 9000 * 10 ** 6}      # 12-23：返す通貨を用意できない市場は選ばない
+    assert u.pick_pair([busd, c], E18 // 2, E18) is None and u.pick_pair([busd, d, c], E18 // 2, E18)["t_debt"] == A(1)
 
 
 def test_event_signatures_and_parse():

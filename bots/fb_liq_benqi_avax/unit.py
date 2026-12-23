@@ -137,6 +137,9 @@ b9629fe4a3fbbc019547985b166522ed6fca1836 d670a99b9ad6b9fe256294f51cfe5f38e51d54a
 """
 STEP_BUDGET_SEC = 100
 SKIP_DUST_SEC = 6 * 3600
+# 返す通貨を用意できない借入の市場。qiBUSD（通貨は BUSD 0x9c9e5fd8…）：Aave v3 は貸さず（ReserveInactive）、見つかった 5 つのプールの BUSD は合計 約 387 だけ
+# （12-23 09:03 の RPC、status/rpc_answers/judge-20261223-0900-benqi-busd-pools.json）。36 回の機会が全部この市場の取り消しだった
+NO_BORROW = {"0x872670ccae8c19557cc9443eff587d7086b8043a"}
 SKIP_FAIL_SEC = 900
 DEBT_ROUND_SEC = 600      # 借金の額を 1 周読み直したら、次はこの時間がたってから（前は 20 秒ごとに全員）
 SCAN_SEC = 5              # 新しいログを読む間隔。見張りは毎回
@@ -329,7 +332,7 @@ def net_usd(profit, debt_price, gas, gas_price_wei, avax_usd):
 def pick_pair(positions, close_factor, incentive, exclude=None):
     """借り手の建玉から（借入の市場, 担保の市場, 返済の上限）を選ぶ。どちらもドルで最大の市場。
     返済は closeFactor まで、かつ取れる担保（ボーナス込み）が「担保」と「その市場の現金」の小さい方の 98% を超えない額。"""
-    debts = [p for p in positions if p["borrow"] > 0 and p["price"] > 0]
+    debts = [p for p in positions if p["borrow"] > 0 and p["price"] > 0 and p["m"].lower() not in NO_BORROW]
     colls = [p for p in positions if p["bal"] > 0 and p["price"] > 0 and p["m"] != exclude]
     if not debts or not colls:
         return None
@@ -924,7 +927,8 @@ def _step(state, res):
             fail(res, rpc_kind(e), "positions:" + str(e)[:120])
             continue
         if pair is None or pair["repay"] <= 0 or pair["repay_usd"] < MIN_REPAY_USD:
-            fail(res, "price_unreliable" if pair is None else "dust_skipped")
+            stuck = pair is None and any(p["borrow"] > 0 and p["m"].lower() in NO_BORROW for p in positions)
+            fail(res, "no_route" if stuck else "price_unreliable" if pair is None else "dust_skipped")
             skip[borrower] = t0 + SKIP_DUST_SEC
             continue
         if avax_usd <= 0 or gas_price <= 0:

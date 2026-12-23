@@ -222,6 +222,17 @@ def test_price_is_remembered_for_a_minute_but_failures_are_not(tmp_path, monkeyp
     assert m.native_usd("no_such_chain") is None
 
 
+def test_native_price_falls_back_to_the_wrapped_token_only_where_listed(tmp_path, monkeypatch):
+    """12-23：pls は CoinGecko の名前で値段が返らなかった。ラップした native の番地で聞き直す。それも無ければ None（送らない）。"""
+    m = _load(tmp_path, monkeypatch)
+    have = {}
+    monkeypatch.setattr(m, "_llama_usd", lambda k: have.get(k))
+    assert m.native_usd("pls") is None and m.native_usd("base") is None
+    have[m.NATIVE_ALT["pls"]] = 0.00002
+    assert m.native_usd("pls") == 0.00002 and m.native_usd("base") is None
+    assert m.NATIVE_ALT["pls"].split(":")[1] in m.CASH["pls"]
+
+
 def _exec_env(m, monkeypatch, ctr, over=None, log=None):
     """execute を動かすための偽の中継。over で method ごとの答え（例外も可）を差し替える。"""
     usdc = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"

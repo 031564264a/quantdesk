@@ -62,8 +62,10 @@ def test_gate_and_manifest():
     assert cfg["guarantor"] == "atomic_revert" and cfg["entry"] == "liquidate" and cfg["chains"] == [u.CHAIN]
     assert [a.lower() for a in cfg["args_" + u.CHAIN]] == [u.MARGIN, u.PROXY]
     # exchange は DolomiteMargin から呼ばれる売り手の役で、中で margin と「清算の途中」を確かめている（test_nobody_else_can_pull_tokens）。
-    # 送る係の検査はこの名前を知らないので 1 件だけ残る。検査を変えるかは判定役が決める（作った役は変えない）。ほかの問題は 0 であること
-    assert ai_live.static_check(sol, "liquidate") == ["exchange を owner 以外が呼べる"]
+    # 12-23 10:00 paper-judge：契約を読んで exchange を CALLBACKS に足し、審査済みに載せた。呼び出し元の確かめを消すと、今までどおり止まる
+    assert ai_live.static_check(sol, "liquidate") == []
+    assert ai_live.static_check(sol.replace("if (msg.sender != margin || !busy) revert NotAllowed();", ""), "liquidate") == ["callback exchange が呼び出し元を確かめていない"]
+    assert UNIT in ai_live.jload(ROOT / "live" / "ai_reviewed.json", {}) and not ai_live.changed_after_review(UNIT, sol)
     assert ai_live.selector_of(sol, "liquidate") == "0x" + u.S_TAKE.hex()
     assert u.CASH <= set(ai_live.CASH[u.CHAIN])            # 利益は送る係が換金できると認める通貨だけ
 

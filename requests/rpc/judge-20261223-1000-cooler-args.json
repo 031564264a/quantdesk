@@ -1,0 +1,169 @@
+{
+ "id": "judge-20261223-1000-cooler-args",
+ "by": "paper-judge",
+ "why": "fb_keeper_cooler_eth の契約の constructor の番地（gOHM・WETH・SwapRouter・貸し手 3 つ）が本物か、売り場（0.3%・1%）があるか",
+ "chain": "ethereum",
+ "calls": [
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0ab87046fbb341d058f17cbc4c1133f25a20a52f",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x0ab87046fbb341d058f17cbc4c1133f25a20a52f",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+     "data": "0x313ce567"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe592427a0aece92de3edee1f18e0157c05861564",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe592427a0aece92de3edee1f18e0157c05861564",
+     "data": "0x4aa4a4fc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd6a6e8d9e82534bd65821142fccd91ec9cf31880",
+     "data": "0x0690b59e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xd6a6e8d9e82534bd65821142fccd91ec9cf31880",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe6343ad0675c9b8d3f32679ae6adba0766a2ab4c",
+     "data": "0x0690b59e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0xe6343ad0675c9b8d3f32679ae6adba0766a2ab4c",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1e094fe00e13fd06d64eea4fb3cd912893606fe0",
+     "data": "0x0690b59e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1e094fe00e13fd06d64eea4fb3cd912893606fe0",
+     "data": "0xc45a0155"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "data": "0x1698ee820000000000000000000000000ab87046fbb341d058f17cbc4c1133f25a20a52f000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000000000000000bb8"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x1f98431c8ad98523631ae4a59f267346ea31f984",
+     "data": "0x1698ee820000000000000000000000000ab87046fbb341d058f17cbc4c1133f25a20a52f000000000000000000000000c02aaa39b223fe8d0a0e5c4f27ead9083c756cc20000000000000000000000000000000000000000000000000000000000002710"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xd6a6e8d9e82534bd65821142fccd91ec9cf31880",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xe6343ad0675c9b8d3f32679ae6adba0766a2ab4c",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x1e094fe00e13fd06d64eea4fb3cd912893606fe0",
+    "latest"
+   ]
+  }
+ ]
+}
