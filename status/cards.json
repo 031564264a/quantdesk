@@ -1,5 +1,5 @@
 {
- "updated": 1797993291,
+ "updated": 1797994186,
  "cards": [
   {
    "id": "liq_aave_v2:aave2_ethereum",
@@ -1012,10 +1012,10 @@
    "market": "aave_auto_mantle_0xcfa5ae",
    "pool": "0xcfa5ae7c2ce8fadc6426c1ff872ca45378fb7cf3",
    "wnative": null,
-   "count_24h": 246,
-   "net_pos_usd": 3.07,
+   "count_24h": 245,
+   "net_pos_usd": 3.04,
    "n_liquidators": 8,
-   "slow_share": 0.5,
+   "slow_share": 0.52,
    "liquidators": [
     "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
     "0x0cc2694008f3a9034138d195a0588fe6b028e835",
@@ -1123,20 +1123,19 @@
    },
    "routes": {
     "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d": {
-     "n": 20,
+     "n": 19,
      "contract": "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
      "selector": "0x3948af85",
      "flash": {
-      "aave_v3": 4,
-      "uniswap_v3": 15
+      "uniswap_v3": 15,
+      "aave_v3": 3
      },
      "pools": {
-      "v3:0x36f66548cda219c6fc037037cee063b9f28b13ef": 1,
-      "v3:0x9608fecddbeea59cff57f61353f6654962500566": 3,
       "v3:0x16867d00d45347a2ded25b8cdb7022b3171d4ae0": 2,
       "v3:0x262255f4770aebe2d0c8b97a46287dcecc2a0aff": 10,
       "v3:0xa125af1a4704044501fe12ca9567ef1550e430e8": 5,
       "v3:0x0d290c8e7f3ffa5267de4b1f9f6f6d8d578624ac": 1,
+      "v3:0x9608fecddbeea59cff57f61353f6654962500566": 2,
       "v3:0x94d692afff21e045691971a20df4a9adb482ddf6": 3,
       "v2:0x198c826af31938736539e7025d81caa7b8952094": 1,
       "v2:0xbacd8c1591333ff6ec52610c72ae534a6e28c860": 1,
@@ -1145,40 +1144,6 @@
       "v3:0xf9b5f2babdd388737be702dd732fb6b6bfe9dc20": 1
      },
      "examples": [
-      {
-       "tx": "0xd2f88548ef1b2e380b747b8772b5460afc76bfdb298eb7ceb4a53a3f57ef3d0b",
-       "net_usd": 0.0315,
-       "contract": "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
-       "flash": [
-        {
-         "by": "aave_v3",
-         "lender": "0x458f293454fe0d67ec0655f3672301301dd51422"
-        }
-       ],
-       "swaps": [
-        {
-         "pool": "0x36f66548cda219c6fc037037cee063b9f28b13ef",
-         "kind": "v3",
-         "in": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
-         "in_amt": "841851",
-         "out": "0x779ded0c9e1022225f8e0630b35a9b54be713736",
-         "out_amt": "842416"
-        },
-        {
-         "pool": "0x9608fecddbeea59cff57f61353f6654962500566",
-         "kind": "v3",
-         "in": "0x779ded0c9e1022225f8e0630b35a9b54be713736",
-         "in_amt": "842416",
-         "out": "0xc96de26018a54d51c097160568752c4e3bd6c364",
-         "out_amt": "1848"
-        }
-       ],
-       "kept": {
-        "0xc96de26018a54d51c097160568752c4e3bd6c364": "110",
-        "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9": "2534"
-       },
-       "selector": "0x3948af85"
-      },
       {
        "tx": "0xdcfed3500e4bf57e569e95804762805b8dbecb9ddd026d816b1d2020af43a520",
        "net_usd": 0.011,
@@ -1192,6 +1157,40 @@
        "swaps": [],
        "kept": {
         "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9": "37420"
+       },
+       "selector": "0x3948af85"
+      },
+      {
+       "tx": "0xe4bc17d23df6dd484882bba9b1b7f69178283ce0d8a51cb36c0996a82261bd77",
+       "net_usd": 0.0476,
+       "contract": "0x9208b0dba0d1658c1aaa0ca88df8e7183ed5473d",
+       "flash": [
+        {
+         "by": "uniswap_v3",
+         "lender": "0x54169896d28dec0ffabe3b16f90f71323774949f"
+        }
+       ],
+       "swaps": [
+        {
+         "pool": "0x16867d00d45347a2ded25b8cdb7022b3171d4ae0",
+         "kind": "v3",
+         "in": "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9",
+         "in_amt": "1015292",
+         "out": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
+         "out_amt": "1016342"
+        },
+        {
+         "pool": "0x262255f4770aebe2d0c8b97a46287dcecc2a0aff",
+         "kind": "v3",
+         "in": "0x201eba5cc46d216ce6dc03f6a759e8e766e956ae",
+         "in_amt": "1016342",
+         "out": "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8",
+         "out_amt": "5188749075595649858"
+        }
+       ],
+       "kept": {
+        "0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8": "336409798825416846",
+        "0x09bc4e0d864854c6afb6eb9a9cdf58ac190d0df9": "3056"
        },
        "selector": "0x3948af85"
       }
