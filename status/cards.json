@@ -1,5 +1,5 @@
 {
- "updated": 1797989695,
+ "updated": 1797990578,
  "cards": [
   {
    "id": "liq_aave_v2:aave2_ethereum",
@@ -2419,7 +2419,7 @@
     "skip": 0,
     "rejected": 0,
     "pushed": 0,
-    "last": "codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.\nERROR: You\u2019ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore"
+    "last": "HTTP 401"
    },
    "routes": {
     "0x928dff78de3464f0ca7bf0e54ddec4afac43fba7": {
@@ -2794,6 +2794,141 @@
         "0x5555555555555555555555555555555555555555": "3099740913332684"
        },
        "selector": "0x817a50bf"
+      }
+     ]
+    }
+   },
+   "live_allowed": true
+  },
+  {
+   "id": "liq_aave_fork:spark_ethereum",
+   "template": "liq_aave_fork",
+   "status": "covered",
+   "chain": "ethereum",
+   "market": "spark_ethereum",
+   "pool": "0xC13e21B648A5Ee794902342038FF3aDAB66BE987",
+   "wnative": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+   "count_24h": 1,
+   "net_pos_usd": 0.0,
+   "n_liquidators": 1,
+   "slow_share": 1.0,
+   "liquidators": [
+    "0x031e8f07611322c57effc3c71b86ff71ef2f18cf"
+   ],
+   "evidence": [],
+   "attempts": null,
+   "routes": {
+    "0x031e8f07611322c57effc3c71b86ff71ef2f18cf": {
+     "n": 1,
+     "contract": "0x031e8f07611322c57effc3c71b86ff71ef2f18cf",
+     "selector": "0x3bb52701",
+     "flash": {
+      "morpho": 5
+     },
+     "pools": {
+      "curve:0x9efe1a1cbd6ca51ee8319afc4573d253c3b732af": 2,
+      "v3:0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640": 3,
+      "v4:0x000000000004444c5dc75cb358380d2e3de08a90": 1,
+      "v3:0x202a6012894ae5c288ea824cbc8a9bfb26a49b93": 1,
+      "v3:0x11b815efb8f581194ae79006d24e0d814b7697f6": 1
+     },
+     "examples": [
+      {
+       "tx": "0x2c368b98c2cb9a4561425eb5926a36406131c1ad900cb24fd2a10f0e08b37ef6",
+       "net_usd": -0.3889,
+       "contract": "0x031e8f07611322c57effc3c71b86ff71ef2f18cf",
+       "flash": [
+        {
+         "by": "morpho",
+         "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+        },
+        {
+         "by": "morpho",
+         "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+        },
+        {
+         "by": "morpho",
+         "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+        },
+        {
+         "by": "morpho",
+         "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+        },
+        {
+         "by": "morpho",
+         "lender": "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
+        }
+       ],
+       "swaps": [
+        {
+         "pool": "0x9efe1a1cbd6ca51ee8319afc4573d253c3b732af",
+         "kind": "curve",
+         "in": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+         "in_amt": "61697366858697",
+         "out": "0xae78736cd615f374d3085123a210448e74fc6393",
+         "out_amt": "53075109197177"
+        },
+        {
+         "pool": "0x9efe1a1cbd6ca51ee8319afc4573d253c3b732af",
+         "kind": "curve",
+         "in": "0xae78736cd615f374d3085123a210448e74fc6393",
+         "in_amt": "2968060048989",
+         "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+         "out_amt": "3449276994351"
+        },
+        {
+         "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+         "kind": "v3",
+         "in": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+         "in_amt": "160944",
+         "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+         "out_amt": "105881237570865"
+        },
+        {
+         "pool": "0x000000000004444c5dc75cb358380d2e3de08a90",
+         "kind": "v4",
+         "in": "0x514910771af9ca656af840dff83e8264ecf986ca",
+         "in_amt": "17435831802959",
+         "out": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+         "out_amt": "134"
+        },
+        {
+         "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+         "kind": "v3",
+         "in": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+         "in_amt": "13",
+         "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+         "out_amt": "7898490312"
+        },
+        {
+         "pool": "0x88e6a0c2ddd26feeb64f039a2c41296fcb3f5640",
+         "kind": "v3",
+         "in": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+         "in_amt": "745",
+         "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+         "out_amt": "489706399358"
+        },
+        {
+         "pool": "0x202a6012894ae5c288ea824cbc8a9bfb26a49b93",
+         "kind": "v3",
+         "in": "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee",
+         "in_amt": "199469255912",
+         "out": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+         "out_amt": "221494139099"
+        },
+        {
+         "pool": "0x11b815efb8f581194ae79006d24e0d814b7697f6",
+         "kind": "v3",
+         "in": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+         "in_amt": "19",
+         "out": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+         "out_amt": "336"
+        }
+       ],
+       "kept": {
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "7171749168615"
+       },
+       "selector": "0x3bb52701"
       }
      ]
     }

@@ -1,0 +1,211 @@
+{
+ "id": "earner-20261223-0718-fraxlend-crash-frax",
+ "chain": "frax",
+ "by": "earner",
+ "asked": "Fraxlend の清算（Liquidate）を値下がりの 12-04 23:00〜12-05 11:00 JST に全契約で読む。前の答えはエラーが多く未確認のまま（10% の清算料、元手はフラッシュローン）",
+ "answered_at": "2026-12-23 10:44:54 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2ab74ff",
+     "toBlock": "0x2ab7cce",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 11615.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2ab7ccf",
+     "toBlock": "0x2ab849e",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 3051.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2ab849f",
+     "toBlock": "0x2ab8c6e",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 17684.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2ab8c6f",
+     "toBlock": "0x2ab943e",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 13175.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2ab943f",
+     "toBlock": "0x2ab9c0e",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 15378.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2ab9c0f",
+     "toBlock": "0x2aba3de",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 17408.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2aba3df",
+     "toBlock": "0x2ababae",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 18278.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2ababaf",
+     "toBlock": "0x2abb37e",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 12135.8
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2abb37f",
+     "toBlock": "0x2abbb4e",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0x19031d9104d6242da19cc2ae0d29e60f2e37e426",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8",
+      "0x000000000000000000000000e4f69f4fdc322b8d55624423f113aa9c07d8e1e4"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000002a685ce1f8f515c10000000000000000000000000000000000000000000000db8fbd17ecc20dec0e0000000000000000000000000000000000000000000000e36ab1bc1f4e8628b400000000000000000000000000000000000000000000000000dd8ef4f02ecc3200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "blockHash": "0x04050db1690692d851fecba361bb1cbfb26f7fd259825ac7671f21eb6f171dd2",
+     "blockNumber": "0x2abb527",
+     "blockTimestamp": "0x6b1347a5",
+     "transactionHash": "0x3c42d64780d9bfbf82add3d113659230d99480fd203b82e1600acc9b2a68046f",
+     "transactionIndex": "0x1",
+     "logIndex": "0x9",
+     "removed": false
+    },
+    {
+     "address": "0x4f968317721b9c300afbff3fd37365637318271d",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8",
+      "0x0000000000000000000000002b76d89318b1c674bd1fe49491b2674326089cea"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000a38c1be665f1a00000000000000000000000000000000000000000000000035609e615caba5390000000000000000000000000000000000000000000000003edd93fe627d64cf0000000000000000000000000000000000000000000000000000356738216fa700000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "blockHash": "0x9d7f62abf2e43236bd480c08f04c86a82fef41a302fdbe69b713d8e5799f0353",
+     "blockNumber": "0x2abb6fb",
+     "blockTimestamp": "0x6b134b4d",
+     "transactionHash": "0xa6d5f842c12a5d126eb8009d610349a0eb01a08f1e383189350f135a81998c84",
+     "transactionIndex": "0x1",
+     "logIndex": "0x6",
+     "removed": false
+    }
+   ],
+   "ms": 134.1
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2abbb4f",
+     "toBlock": "0x2abc31e",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [],
+   "ms": 897.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x2abc31f",
+     "toBlock": "0x2abc95f",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8"
+     ]
+    }
+   ],
+   "result": [
+    {
+     "address": "0x4f968317721b9c300afbff3fd37365637318271d",
+     "topics": [
+      "0x821de4e13fff1938b3806eb2859b6a5d55111f00dcf286f8a793584228ff36f8",
+      "0x000000000000000000000000f9e1d1e9f22c96752356adfd377231528c7e851e"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000002a18af60d03920000000000000000000000000000000000000000000000000d5772a4cb24e5d80000000000000000000000000000000000000000000000000fb69735fd86e87100000000000000000000000000000000000000000000000000000dbeeae624a400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "blockHash": "0x1626fe628cc644968612b88a7032bdc2aba5400d4e55786aaca1fff4235d6066",
+     "blockNumber": "0x2abc867",
+     "blockTimestamp": "0x6b136e25",
+     "transactionHash": "0xf2428156023aacf867b09ec5ca5a8d135d10a712a2e6ec2e0f6692f1ad659d20",
+     "transactionIndex": "0x1",
+     "logIndex": "0x6",
+     "removed": false
+    }
+   ],
+   "ms": 1094.6
+  }
+ ]
+}
