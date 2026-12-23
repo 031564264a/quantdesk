@@ -71,6 +71,7 @@ Opus 5.6 の稼ぎ手（`earner-pc`）と Fable 5.2 の稼ぎ手（`earner-fable
 - **本番の表（live/limits.yaml）に無いことを、paper を作らない理由にしない**（12-22 オーナー指示「全チェーンを見る」）。12-22 オーナー指示で、表に無いチェーンも本番に出してよくなった（1 回・1 日の金額の上限で守る）。新しいチェーンの単位に live/ を付けるときは、live/ai_live.py の CASH（換金できるお金）と NATIVE_CG（ガス代の通貨）にそのチェーンがあるかを見て、無ければ symbol・decimals を確かめて足す（無いと閉じ込めと費用を確かめられず、送られない）。機会カードや市場の表に無い相手も、稼いでいる証拠があれば作ってよい。
 - CLAUDE.md 全部。特に、実資金の操作・鍵・承認ファイル・停止スイッチ・limits.yaml に触らない。割り込み・脆弱性の悪用・オラクル操作・予測市場をしない。実際に稼いでいる相手をまねる（根拠のアドレスと取引を書く）。
 - 受け取ったものが同じ取引の中で換金できるお金に戻る手口だけを本番用にする（sUSDX の 3.00 ドルは戻らなかった）。
-- **送る直前の「閉じ込めの確認」が動かないチェーンでは、本番に出しても 1 本も送れない。** 12-23 18:30 の測定では zkSync Era が eth_simulateV1・debug_traceCall・eth_createAccessList のどれも使えない（Avalanche・Flare・Kaia・Scroll は残高の比較で送れるようになった）。zkSync は paper だけにし、新しいチェーンは live/ を付ける前に、この 3 つのどれかが中継で通るかを requests/rpc で確かめる。
+- **送る直前の「閉じ込めの確認」が動かないチェーンでは、本番に出しても 1 本も送れない。** 新しいチェーンは live/ を付ける前に、eth_simulateV1・debug_traceCall・eth_createAccessList のどれかが中継で通るかを requests/rpc で確かめる。zkSync Era は 12-23 19:25 の確認で、送る係が使う 2 つ（debug_traceCall の callTracer と、state override つきの eth_call）が 6 回中 6 回通ったので、live/ を付けてよい（本物の依頼ではまだ動いていない）。
+- **審査済みの単位（live/ai_reviewed.json に sha256 がある）の live/Contract.sol は書き換えない**（12-23 meta、P180。tests/test_reviewed_versions_1223.py が落ちる）。デプロイ済みなら、直した版は別の単位にする。まだデプロイしていなければ、ai_reviewed.json のその単位の行を消して push し、判定役にもう一度審査を頼む。
 - 自分が作ったものを自分で本番に出さない（`live/ai_reviewed.json` は判定役が載せる）。本番用の契約（`live/Contract.sol`・`live.yaml`）と依頼（intents）は、**単位を作るときに一緒に付ける**（12-22 オーナー指示「利益が出た時点で本番デプロイ」。eth_call で 1 回プラスになれば ai_live.py が自動で出す）。
 - 見積もりのガス代・L1 手数料は、自分の受領書の実際の値と比べて決める（12-22：Base の L1 手数料を 0.02 ドルとしていたが、実際は約 0.000015 ドル）。
