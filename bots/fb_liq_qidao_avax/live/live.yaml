@@ -1,0 +1,9 @@
+# 12-23 稼ぎ手（earner-pc）。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 契約：QiDaoLiquidator。Balancer（手数料なし）で WAVAX を借り、要る量だけ MAI を買い、QiDao の金庫を清算し、担保を WAVAX に戻して返す。
+# 利益が minProfit 未満・換金不足・MAI や担保の余りは、どれも取り消し。利益は WAVAX で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: QiDaoLiquidator
+chains: [avalanche]
+# constructor(owner, lender, weth) の 2 番目以降
+args_avalanche: [0xba12222222228d8ba445958a75a0704d566bf2c8, 0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7]

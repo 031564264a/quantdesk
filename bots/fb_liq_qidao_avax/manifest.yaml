@@ -1,0 +1,22 @@
+name: fb_liq_qidao_avax
+author: earner/opus-5.6
+type: liquidation            # QiDao（MAI の借金）の清算。借りる → MAI を買う → 清算 → 担保を WAVAX に戻す → 返す を 1 取引
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Balancer のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・換金不足・清算の失敗・換金できない通貨の余りは全部取り消し（live/Contract.sol の QiDaoLiquidator）
+labels: {type: 清算, continuity: 値下がりの日だけ, counterpart: active, competition: いる（12-05 は 4 者。大きい 3 件は 2〜42 分残っていた）, capital: フラッシュ}
+earner_evidence: >
+  12-05 の 3 件、ガスの後で合計 +16.3 AVAX。金庫 0xfa19c1d104f4aefb8d5564f02b3adca1b515da58。
+  0x3bab7d89d4265d2c6fa73faf221858fd03e871d23a7b4ae03bd3554624c95272（+10.58）、
+  0xd1bdf7c12ff7d3a2fd76c9dd3f5f188b5598ebaaa5d32b4b5bbe46274aa52515（102231013、+4.20）、
+  0x6244c6a15d0782b7c508f87a9d7ecf8350e6f35cf41121ba10dbc3e85b4b9576（102232774、+1.54）。
+expectation:
+  expected: "ふだんは機会 0（AVAX があと約 12% 下がるまで、黒字で割れる金庫が無い）。2 割下がった日に約 200 ドル（計算）。"
+  good_signs: ["replay_cum に positive が出る", "値下がりの日に positive が 1 以上", "race_cum.won_race が 1 以上"]
+  bad_signs: ["errors が毎回", "debtors が 0（31 前後のはず）", "race_cum が lost_race だけ"]
+  compare: ["near の 1 番目（1.0 を割ると清算できる）", "decide_sec", "race_cum の won_race ÷（won_race＋lost_race）"]
