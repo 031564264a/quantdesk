@@ -1,4 +1,4 @@
-# STATUS（12-23 17:13 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 17:15 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -42,9 +42,9 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 16:57  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 17:10 openrouter:google no_card 
 - free 12-23 17:13 openrouter:google HTTP 401 
 - free 12-23 17:13 openrouter:google cardfill: HTTP 401 
+- free 12-23 17:14 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P158 調査の依頼（requests/rpc）の待ちが増え続ける：05:43 の 78 件 → 07:40 の 224 件。1 回に答えるのは 1〜（open （12-23 ）
