@@ -17,8 +17,8 @@
 ## 次に作る上位（順は前の回のまま）
 | 順 | もの | 1 取引で取り消せるか・換金 | quantdesk に |
 |---|---|---|---|
-| 1 | Avalanche の Aave V4 の清算（earners/2026-12-23-avalanche-aave-v4-liquidation） | できる。相手は USDC・USDt に替えている | 13:05 の時点で無し |
-2 以降は notes/fb/2026-12-23-1305-next の順。この回に確かめ直したものは無い。
+| 1 | Avalanche の Aave V4 の清算（earners/2026-12-23-avalanche-aave-v4-liquidation） | できる。相手は USDC・USDt に替えている | **できた**：fb_liq_aave4_avax・fb_liq_aave4_op（稼ぎ手、13 時台）。次は Base（番地 0x17905db0、担保に株のトークンあり）と Arc の番地を足すか |
+2 以降は notes/fb の新しい next の順。この回に、証拠つきで新しく足せる候補は無い。
 
 ## 終えられなかったこと
 - Base の Aave V4 の 12-05：44 区間のうち読めたのは 13 区間だけ（依頼 1245-aavev4-liq-base-*、残りは予算切れ）。0 件とは言えない。
