@@ -21,4 +21,4 @@ expectation:
   expected: "初回の 8 回ほどで表を作る（Cooler 1,132 個）。2027-01-14 までは positive 0・errors 0 が普通。next_expiries と rehearsal が更新される"
   good_signs: ["table が 100 件前後", "rehearsal が sim_ok", "期限切れの後に intents が出る"]
   bad_signs: ["scan が何時間も終わらない", "rehearsal が revert_no_data（時刻の上書きが中継で通らない）", "last_takes が lost_race ばかり（待つ時間を短くする合図）"]
-  compare: ["過去 300 日の表に当てはめた額：すぐ取る 約 8 ドル → 今の決め方 約 203 ドル（11 件）"]
+  compare: ["過去 300 日の表に当てはめた額：すぐ取る 約 8 ドル → 今の決め方 約 203 ドル（11 件）。過去のブロックで契約を動かした再現は 12 件 +213.59 ドル（ガスの後）"]
