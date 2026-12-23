@@ -1,5 +1,5 @@
 {
- "updated": 1798033954,
+ "updated": 1798034673,
  "cards": [
   {
    "id": "liq_aave_fork:aave_auto_celo_0x970b12",
@@ -350,10 +350,10 @@
    "market": "aave_polygon",
    "pool": "0x794a61358D6845594F94dc1DB02A252b5b4814aD",
    "wnative": "0x0d500B1d8E8eF31E21C99d1Db9A6444d3ADf1270",
-   "count_24h": 10,
-   "net_pos_usd": 142.27,
-   "n_liquidators": 7,
-   "slow_share": 0.22,
+   "count_24h": 9,
+   "net_pos_usd": 142.13,
+   "n_liquidators": 6,
+   "slow_share": 0.25,
    "liquidators": [
     "0x5d294e2558f1c610a563a0ec03c2160e5c0de413",
     "0x44c20ac427916e6a06a77f0c2499317cb83c8f2e",
@@ -744,13 +744,13 @@
    "market": "aave_ethereum",
    "pool": "0x87870Bca3F3fD6335C3F4ce8392D69350B4fA4E2",
    "wnative": "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
-   "count_24h": 9,
+   "count_24h": 10,
    "net_pos_usd": 61.12,
    "n_liquidators": 7,
-   "slow_share": 0.11,
+   "slow_share": 0.1,
    "liquidators": [
-    "0x00acd5005200e7009beb000000e35e1e002b5565",
     "0xf5b304d83a104832202312f506bfdc64b213d02e",
+    "0x00acd5005200e7009beb000000e35e1e002b5565",
     "0x187d8899bf0d525809c14cac67d857587c759437"
    ],
    "evidence": [
@@ -825,50 +825,8 @@
    ],
    "attempts": null,
    "routes": {
-    "0x00acd5005200e7009beb000000e35e1e002b5565": {
-     "n": 2,
-     "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
-     "selector": "0x01018787",
-     "flash": {},
-     "pools": {
-      "v4:0x000000000004444c5dc75cb358380d2e3de08a90": 1
-     },
-     "examples": [
-      {
-       "tx": "0x3a09154ec3493c84952be02ef83b99ec27751343aeecdb564323a7089246e986",
-       "net_usd": 0.0072,
-       "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
-       "flash": [],
-       "swaps": [
-        {
-         "pool": "0x000000000004444c5dc75cb358380d2e3de08a90",
-         "kind": "v4",
-         "in": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
-         "in_amt": "19200508422464342162",
-         "out": "0xdac17f958d2ee523a2206206994597c13d831ec7",
-         "out_amt": "172884"
-        }
-       ],
-       "kept": {
-        "0xdac17f958d2ee523a2206206994597c13d831ec7": "172884"
-       },
-       "selector": "0x01018787"
-      },
-      {
-       "tx": "0xa771ef37c447e0f9ebca838dc80893eac08434dddc31d84e9e60911a3fd69849",
-       "net_usd": 0.019,
-       "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
-       "flash": [],
-       "swaps": [],
-       "kept": {
-        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "7577252590157235"
-       },
-       "selector": "0x0102c02a"
-      }
-     ]
-    },
     "0xf5b304d83a104832202312f506bfdc64b213d02e": {
-     "n": 2,
+     "n": 3,
      "contract": "0xf5b304d83a104832202312f506bfdc64b213d02e",
      "selector": "0x009740b7",
      "flash": {
@@ -911,6 +869,48 @@
         "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "8672756193047344"
        },
        "selector": "0x009741e2"
+      }
+     ]
+    },
+    "0x00acd5005200e7009beb000000e35e1e002b5565": {
+     "n": 2,
+     "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
+     "selector": "0x01018787",
+     "flash": {},
+     "pools": {
+      "v4:0x000000000004444c5dc75cb358380d2e3de08a90": 1
+     },
+     "examples": [
+      {
+       "tx": "0x3a09154ec3493c84952be02ef83b99ec27751343aeecdb564323a7089246e986",
+       "net_usd": 0.0072,
+       "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
+       "flash": [],
+       "swaps": [
+        {
+         "pool": "0x000000000004444c5dc75cb358380d2e3de08a90",
+         "kind": "v4",
+         "in": "0x4c9edd5852cd905f086c759e8383e09bff1e68b3",
+         "in_amt": "19200508422464342162",
+         "out": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+         "out_amt": "172884"
+        }
+       ],
+       "kept": {
+        "0xdac17f958d2ee523a2206206994597c13d831ec7": "172884"
+       },
+       "selector": "0x01018787"
+      },
+      {
+       "tx": "0xa771ef37c447e0f9ebca838dc80893eac08434dddc31d84e9e60911a3fd69849",
+       "net_usd": 0.019,
+       "contract": "0x00acd5005200e7009beb000000e35e1e002b5565",
+       "flash": [],
+       "swaps": [],
+       "kept": {
+        "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "7577252590157235"
+       },
+       "selector": "0x0102c02a"
       }
      ]
     }
