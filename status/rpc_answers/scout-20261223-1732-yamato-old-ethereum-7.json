@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "scout",
  "asked": "Yamato の償還を、前の値下がり（2026 年 1〜6 月）まで数える",
- "answered_at": "2026-12-24 05:48:23 JST",
+ "answered_at": "2026-12-24 07:07:17 JST",
  "lane": "research",
  "calls": [
   {
@@ -144,7 +144,9 @@
      "toBlock": "0x18196ef"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -162,7 +164,15 @@
      "toBlock": "0x181aa77"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x18196f0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -180,7 +190,15 @@
      "toBlock": "0x181bdff"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x181aa78",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -198,7 +216,8 @@
      "toBlock": "0x181d187"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 8094.5
   },
   {
    "method": "eth_getLogs",
@@ -253,9 +272,9 @@
      "toBlock": "0x1820c1f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 1000,
    "failed_from_block": "0x1820838",
    "max_calls": 30
@@ -276,7 +295,12 @@
      "toBlock": "0x1821fa7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x1821008",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -296,9 +320,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 1000,
-   "failed_from_block": "0x1822778",
+   "failed_from_block": "0x1822b60",
    "max_calls": 30
   },
   {
@@ -317,7 +341,8 @@
      "toBlock": "0x18246b7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 5171.5
   },
   {
    "method": "eth_getLogs",
@@ -335,12 +360,9 @@
      "toBlock": "0x1825a3f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 1000,
-   "failed_from_block": "0x1825270",
-   "max_calls": 30
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -376,7 +398,15 @@
      "toBlock": "0x182814f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x1826dc8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -648,5 +678,6 @@
    "ms": 1118.2
   }
  ],
- "incomplete": 12
+ "incomplete": 3,
+ "busy": 2
 }
