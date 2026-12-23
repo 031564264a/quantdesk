@@ -143,3 +143,23 @@ def test_parallel_reads_keep_the_order(monkeypatch):
     monkeypatch.setattr(u, "_multicall_part", part)
     assert u.multicall([(i, b"") for i in range(100)]) == [(True, i) for i in range(100)]
     assert u.multicall([]) == [] and 1 < len(seen) <= u.MC_PAR
+
+
+def test_the_morpho_bot_checks_its_contract_again_after_a_failed_start(monkeypatch):
+    m = load("live/bots/liq_morpho_base/bot.py", "morpho_check")
+    monkeypatch.setattr(m, "MODE", "send")
+    b = type("B", (), {"s": {}, "outdated": False})()
+
+    def down(*a, **k):
+        raise RuntimeError("connection refused")
+
+    monkeypatch.setattr(m, "rpc", down)
+    m_check = next(v for v in vars(m).values() if isinstance(v, type) and "check_contract" in vars(v)).check_contract
+    m_check(b)
+    assert "refused" in b.s["contract_check_error"]
+    monkeypatch.setattr(m, "rpc", lambda *a, **k: "0x00")
+    m_check(b)
+    assert "contract_check_error" not in b.s and b.outdated is True
+    src = (ROOT / "live/bots/liq_morpho_base/bot.py").read_text(encoding="utf-8")
+    loop = src[src.index("if now - self.last_logs > 30:"):]
+    assert loop.index("self.check_contract()") < loop.index("self.check_logs(head)")

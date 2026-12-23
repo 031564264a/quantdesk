@@ -1173,6 +1173,7 @@ class Bot:
             code = rpc("eth_getCode", [CONTRACT, "latest"]).lower()
             self.outdated = code != "0x" + RUNTIME.lower().removeprefix("0x")
             self.s["contract_outdated"] = self.outdated
+            self.s.pop("contract_check_error", None)
         except Exception as e:  # noqa: BLE001
             self.s["contract_check_error"] = str(e)[:120]
 
@@ -1215,6 +1216,8 @@ class Bot:
                         self.last_px = px
                         self.on_block(head, px)
                 if now - self.last_logs > 30:
+                    if self.s.get("contract_check_error"):      # 12-23：起動が中継の入れ替えと重なると契約を確かめないまま動いていた。読めるまで 30 秒ごとに読み直す
+                        self.check_contract()
                     self.check_logs(head)
                     self.last_logs = now
             except Exception as e:  # noqa: BLE001
