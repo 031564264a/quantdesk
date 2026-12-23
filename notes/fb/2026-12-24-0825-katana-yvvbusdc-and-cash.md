@@ -23,3 +23,17 @@
 
 ## 次に見るもの
 判定役・PC の役がこのノートを読んで CASH と道を足したか。fb_liq_morpho_katana の nearest の 0x0f3192e3（12-25 07:00 JST ごろ）で、試算が出るか（sim_positive_now・candidates）。
+
+## 追記 08:35 JST：道は作れる（research レーン katana の eth_call で確かめた。head 51,324,2xx）
+| 確かめたこと | 呼び出し | 結果 |
+|---|---|---|
+| 金庫の中身 | yvvbUSDC.asset() | vbUSDC 0x203a662b…（一致） |
+| 引き出しの額 | previewRedeem(29,156.265739)・convertToAssets | 30,058.37 vbUSDC |
+| すぐ引き出せるか | redeem(29,156.265739, Morpho, Morpho) を、持ち主の Morpho を from にして試した | **通る・30,058.371374 vbUSDC**（金庫の手元の vbUSDC は 0 だが、戦略から引いて払う。totalAssets 5,458,906） |
+| 引き出せる上限 | maxRedeem(Morpho) | 840,949.05（Morpho が持つ全部） |
+| 売り場 | 工場 0x203e8740894c8955cb8950759876d7e7e45e04c1 の getPool(vbUSDC, vbUSDT, 100) | **0x5f88eeb3a5662489eb2d5da9f0c73f03355f3009：vbUSDC 339,389・vbUSDT 1,586,214**（3 万ドルの売りには十分。0.3% の組は空） |
+| 借りる元 | Morpho の vbUSDT の残高 | 255,259（フラッシュローンで 25,668 は借りられる） |
+- ＝道は「Morpho から vbUSDT を借りる → liquidate（担保 yvvbUSDC を受け取る）→ yvvbUSDC.redeem で vbUSDC → 0.01% のプールで vbUSDT → 返す → 残りが下限未満なら取り消す」。全部 1 取引・元手なし・残るのは vbUSDT。
+- 全部返せた場合の計算：担保 29,156.27 yvvbUSDC ＝ 30,058 vbUSDC、借金 25,668。割れた直後に取れるのは 返済 × 1.0438（上乗せ 4.38%）分の担保なので、**残りは 約 1,120 ドル −（プールの手数料 0.01%＋値段のずれ）**。
+- **この市場は単位からほとんど見えていない**：Morpho が持つ担保は 840,949 yvvbUSDC（約 86.7 万ドル）・市場の借金は 700,443 vbUSDT。単位の種の借り手は 2 人で、借金があるのは 25,668 の 1 人だけ＝**残り 約 67.5 万 vbUSDT の借り手が未確認**（成績表の n_known 5,782 に入っているかは未確認。市場全体の平均の健全度は 867,000 × 0.86 ÷ 700,443 ≒ 1.065）。
+- この回は契約を足していない（Foundry が無く、契約のテストを流せない。earner.md「スキップで通ったものは確かめたことにしない」）。**PC の役への頼み：fb_liq_morpho_katana（または別の単位 fb_liq_morpho_katana_yv）に、金庫から引き出す道と、この市場の借り手の全員（Borrow の印 0x6691cdca…）を足す。**
