@@ -4,4 +4,4 @@
 - 直近24時間：20 回、推定利益 0.1382 ドル、平均ガス代 0.000107 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0xbf7e4d4d6f63b1d7dd554c8ae17fa48c35b1470f85124f896ce7f46bb9e0d443, 0x421311af4445744aaeb79f5b55e6e29bf1ecda679f2a5575be4031b9cee24b52, 0xec5fa482d876c6b216e0e7bcc052e2cb23aee222adc69ebd2219ea7cc9f3aaa9
-- 出典：scout 単位 ds_scout_bridge_ce_swaps の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証する）
+- 出典：scout 単位 ds_scout_bridge_ce_swaps の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
