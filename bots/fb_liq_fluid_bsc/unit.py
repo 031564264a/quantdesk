@@ -7,7 +7,9 @@
   0x39088191b78d10e1bcbee488e1d1eddedcdc3c0967adc9539036a90a6df0a4b7（ブロック 137443286、BTCB/USDC、178.14 USDC を返し、残り +4.80921 USDC・ガス 0.000071 BNB）
   0x8cb0945eccb01e7ea14ec25412302fbf0c03fcae3ec1f88ab3bd233d5e5a00cf（137443206、BNB/USDC、8.27 USDC を返し、+0.24407 USDC・ガス 0.000043 BNB）
   0xd2238b12f465e890fa73580a9f201a65c0988b31e50ea6eed264bfb545e264e5（137443206、BNB/USDT、15.75 USDT を返し、+0.48792 USDT・ガス 0.000034 BNB）
-  ガスの値段は 0.06〜0.1 gwei（17 件中 16 件）で、値段の競りはほとんど無い。**何ブロック開いていたかは、過去の状態が読めず分かっていない**（race と replay で測る）。
+  ガスの値段は 0.06〜0.1 gwei（17 件中 16 件）で、値段の競りはほとんど無い。
+  12-24 に過去の状態で確かめた：3 件とも 1 つ前のブロックで、この契約の試算が黒字（ガスを引いて +5.53・+0.23・+0.47 ドル）。3 ブロック前にはどれもまだ無い（速さ勝負）。
+  値下がりの日の 33 件の抜き出しでは、8 ブロック（3.6 秒）前から開いていたのは 6 件。値動きの無い約 16 日間（12-24 まで）は清算の跡が 0。notes/fb/2026-12-24-0205-fluid-bsc-replay.md
 fb_liq_fluid_base との違い：売り場は PancakeSwap v3 と Uniswap v3。借りる先は 0x8f73b65b…（Morpho Blue の写し）。通貨は全部 18 桁。
 しくみ：vault.liquidate(debt, colPerDebt, to, absorb) は誰でも呼べる。to に 0x…dEaD を渡すと「取れる担保・返す額」を書いた取り消しになるので、
   全部の金庫を 1 回の eth_call で見られる。absorb = true は、金庫がすでに肩代わりした借金の分も含む。
@@ -383,7 +385,7 @@ def best_of(state, res, v, avail, eth_usd, gas_price, block="latest"):
 def study(state, res, head, eth_usd):
     """取られた清算を読む。1 つ前のブロックの状態で再現し、先に見えていたかを残す。"""
     tip = head - 1
-    state.setdefault("fwd", max(0, tip - 900))
+    state.setdefault("fwd", max(0, tip - 200))      # 12-24：900 だと「最新の 250 ブロックだけ」の提供元に当たり、起動のたびに 1 回エラーになった
     frm, to = state["fwd"], min(tip, state["fwd"] + state.get("chunk", LOG_CHUNK) - 1)
     if frm > to:
         return
