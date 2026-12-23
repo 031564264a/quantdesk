@@ -516,6 +516,12 @@ def judge(state, liqs, res):
         state["takes"] = (state.get("takes") or [])[-14:] + [{"block": b, "tx": tx, "by": by, "user": key[:42], "race": r, "ours": e}]
 
 
+def worth_usd(p):
+    """清算で動かせる額（ドル）＝借金と担保の値段の小さい方。担保の値段は、借りてよい上限（limit）を lltv で割り戻す。
+    担保がほぼ 0 の貸し倒れは、借金が大きくても取るものが無い（12-23 paper-judge。Katana で 4 人が試算の枠を毎回ふさぎ、割れる寸前の 1 秒ごとの読み直しも止めていた）。"""
+    return usd(p["mp"][0], min(p["debt"], p["limit"] * E18 // max(p["mp"][4], 1)))
+
+
 def _step(state, res):
     now = time.time()
     head = int(rpc("eth_blockNumber", []), 16)
@@ -537,10 +543,10 @@ def _step(state, res):
         ts, rows = read(state, ps, pairs) if pairs else (int(now), [])
         looks += 1
         n_read = n_read or len(pairs)
-        rows = [p for p in rows if usd(p["mp"][0], p["debt"]) >= MIN_DEBT_USD]
+        rows = [p for p in rows if worth_usd(p) >= MIN_DEBT_USD]
         if full and looks == 1:
             state["full_t"], state["watched"] = now, [p["key"] for p in rows]
-        bad = sorted((p for p in rows if p["debt"] > p["limit"]), key=lambda p: -usd(p["mp"][0], p["debt"]))
+        bad = sorted((p for p in rows if p["debt"] > p["limit"]), key=lambda p: -worth_usd(p))
         near = min((p["hf"] for p in rows), default=9.0)
         # 割れる寸前の人が居る間は、次の回を待たずに 1 秒ごとに読み直す
         if bad or near >= NEAR_HF or time.time() - now > NEAR_SEC:

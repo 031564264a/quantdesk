@@ -58,8 +58,8 @@ def test_gate_and_manifest():
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["chains"] == [u.CHAIN] and cfg["args_" + u.CHAIN] == [u.MORPHO, u.MANAGER, u.WETH]
     assert ai_live.static_check(SOL, cfg["entry"]) == [] and ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_RUN.hex()
-    if u.CHAIN in ai_live.CASH:                                                    # 12-23 の時点では unichain は CASH に無い（判定役に頼む）。足されたら、利益の通貨が入っていること
-        assert set(u.DECIMALS) <= set(ai_live.CASH[u.CHAIN])
+    # 12-23 23:00 判定役：CASH は WETH と USDC だけ。USD₮0 で利益が残る依頼は、送る直前の確かめが断る
+    assert set(ai_live.CASH[u.CHAIN]) == {u.WETH, u.USDC}
     assert all(len(m) == 66 for m in u.SEEDS) and len(u.SEEDS) == 5 and all(len(x) == 42 and x == x.lower() for us in u.SEEDS.values() for x in us)
     assert all(len(a) == 42 and a == a.lower() for a in (u.MORPHO, u.MANAGER, u.WETH, u.USDC, u.USDT0, u.PRICE_ORACLE))
 

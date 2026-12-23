@@ -786,6 +786,9 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # 12-23 22:00 paper-judge：okb（X Layer）＝WOKB（ラップした native、18 桁）・USDC（6 桁）。symbol・decimals をサーバーの RPC で確かめた
     # （status/rpc_answers/judge-20261223-2000-okb-cash.json）。USDG・USD₮0 は入れない（fb_liq_aave3_xlayer は利益を同じ取引で USDC に替える）
     "okb": {"0xe538905cf8410324e03a5a23c1c177a474d59b2b": "price", "0xb6ceceab302e2e4948951ee7843fc24e92933061": "usd"},
+    # 12-23 23:00 paper-judge：unichain＝WETH（18 桁）・USDC（6 桁）。symbol・decimals と、閉じ込めの確認の読み取り（eth_simulateV1・debug_traceCall）をサーバーの RPC で確かめた
+    # （status/rpc_answers/judge-20261223-2200-cash-unichain.json）。USD₮0（0x9151434b…）は決まりの一覧に無いので入れない＝USD₮0 で利益が残る依頼は送られない
+    "unichain": {"0x4200000000000000000000000000000000000006": "price", "0x078d782b760474a361dda0af3839290b0ef57ad6": "usd"},
 }
 # 12-23 22:00 paper-judge：DefiLlama でのチェーンの名前を確かめていないチェーンの、ラップした native。1 枚はいつでも native 1 枚にほどけるので、native の値段で数える
 WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1", "okb": "0xe538905cf8410324e03a5a23c1c177a474d59b2b"}
