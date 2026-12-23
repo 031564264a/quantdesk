@@ -690,7 +690,7 @@ NATIVE_PSEUDO = "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"   # eth_simulateV1 
 T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
 T_DEPOSIT = "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"      # WETH9 の Deposit(address indexed dst, uint wad)
 T_WITHDRAWAL = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"   # WETH9 の Withdrawal(address indexed src, uint wad)
-LLAMA_CHAIN = {"gnosis": "xdai", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare", "pls": "pulse"}
+LLAMA_CHAIN = {"gnosis": "xdai", "zksync": "era", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare", "pls": "pulse"}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
     "ethereum": {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": "price", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": "usd",
                  "0xdac17f958d2ee523a2206206994597c13d831ec7": "usd", "0x6b175474e89094c44da98b954eedeac495271d0f": "usd"},
@@ -708,6 +708,9 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     "scroll": {"0x5300000000000000000000000000000000000004": "price", "0x06efdbff2a14a7c8e15944d1f4a48f9f95f663a4": "usd"},
     "gnosis": {"0xe91d153e0b41518a2ce8dd3d7944fa863463a97d": "usd", "0xddafbb505ad214d7b80b1f830fccc89b60fb7a83": "usd"},
     "ink": {"0x4200000000000000000000000000000000000006": "price"},
+    # 12-23 稼ぎ手：zksync＝WETH（18 桁）・USDC・USDC.e・USDT（6 桁）。symbol()・decimals() を公開 RPC で読んだ（17:40）
+    "zksync": {"0x5aea5775959fbc2557cc8789bc1bf90a239d9a91": "price", "0x1d17cbcf0d6d143135ae902365d2e5e2a16538d4": "usd",
+               "0x3355df6d4c9c3035724fd0e3914de96a5a83aaf4": "usd", "0x493257fd37edb34451f62edf8d2a0c418852ba4c": "usd"},
     # 12-19 オーナー指示「Mantle を本番に出す」。symbol() をサーバーの RPC で確かめた（status/rpc_answers/pc-20261219-1330-mantle-live-check.json）：
     # WMNT・WETH・USDC・USDT。稼ぎ手が中継に使う USDT0（0x779ded0c…）は決まりの一覧（ラップした native・WETH・USDC・USDT・DAI）に無いので入れない
     "mantle": {"0x78c1b0c915c4faa5fffa6cabf0219da63d7f4cb8": "price", "0xdeaddeaddeaddeaddeaddeaddeaddeaddead1111": "price",
