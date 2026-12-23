@@ -51,7 +51,7 @@ def test_gate_and_manifest():
     man = (UNITDIR / "manifest.yaml").read_text(encoding="utf-8")
     for key in ("name: " + UNIT, "type:", "template:", "earner_evidence:", "chain: " + u.CHAIN, "0xca3a2de74150cb144a52b946d28511d78205fa2b0aadb248f43363c7b22ccc63"):
         assert key in man
-    assert "0xca3a2de74150cb144a52b946d28511d78205fa2b0aadb248f43363c7b22ccc63" in src[:3000] and "0x0fde709e5cf24b03dabbf8f1639ef4ca3e728457" in src[:3000]
+    assert "0xca3a2de74150cb144a52b946d28511d78205fa2b0aadb248f43363c7b22ccc63" in src[:4000] and "0x332039a7ec61f2c6bd848b48c3c3efd1f25aa425ca26a03282f5b8cd759d0eac" in src[:4000] and "0x0fde709e5cf24b03dabbf8f1639ef4ca3e728457" in src[:4000]
     cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
     assert cfg["guarantor"] == "atomic_revert" and cfg["chains"] == [u.CHAIN] and cfg["args_" + u.CHAIN] == [u.MORPHO]
     assert ai_live.static_check(SOL, cfg["entry"]) == [] and ai_live.selector_of(SOL, cfg["entry"]) == "0x" + u.S_RUN.hex()
