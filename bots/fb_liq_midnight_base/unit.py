@@ -56,7 +56,7 @@ ZERO = "0x" + "0" * 40
 
 MARKETS_TTL = 6 * 3600
 MARKETS_V = 2             # find_pools を変えたら 1 つ上げる（12-23 16:10：売り場を足しても、覚えてある前の一覧を最大 6 時間使い続けていた）
-LOG_CHUNK = 10_000
+LOG_CHUNK, MIN_CHUNK = 10_000, 500     # 断られたら半分に縮め、通ったら倍に戻す（12-24 07:00。縮めないと、止まった後の遅れが 2,000 ブロックを超えた時に新しい側を読めなくなる）
 BACK_CHUNKS = 8
 BACK_MAX = 30_000_000     # さかのぼる上限（約 70 日。Base は 1 秒に約 5 ブロック）
 MC_CHUNK = 100
@@ -315,19 +315,30 @@ def scan(state, head, res, back=True):
                 d = bytes.fromhex(lg["data"][2:])
                 fresh.append({"block": int(lg["blockNumber"], 16), "tx": lg["transactionHash"], "by": word_addr(d[:32]),
                               "user": user, "repaid": int.from_bytes(d[64:96], "big") / 1e6})
+    width = lambda: state.get("chunk", LOG_CHUNK)  # noqa: E731
     try:
         while state["fwd"] <= head:
-            hi = min(state["fwd"] + LOG_CHUNK - 1, head)
-            take(state["fwd"], hi, True)
+            hi = min(state["fwd"] + width() - 1, head)
+            try:
+                take(state["fwd"], hi, True)
+            except Exception as e:  # noqa: BLE001
+                if rpc_kind(e) != "rpc_range" or width() <= MIN_CHUNK:
+                    raise
+                state["chunk"] = max(MIN_CHUNK, min(width(), hi - state["fwd"] + 1) // 2)      # 同じ回のうちに、狭い幅で読み直す
+                continue
             state["fwd"] = hi + 1
         for _ in range(BACK_CHUNKS if back else 0):
             hi = state["back"] - 1
-            lo = max(state["back_floor"], hi - LOG_CHUNK + 1)
+            lo = max(state["back_floor"], hi - width() + 1)
             if hi < lo:
                 break
             take(lo, hi, False)
             state["back"] = lo
+        if state.get("chunk"):
+            state["chunk"] = min(LOG_CHUNK, state["chunk"] * 2)
     except Exception as e:  # noqa: BLE001
+        if rpc_kind(e) == "rpc_range":
+            state["chunk"] = max(MIN_CHUNK, width() // 2)
         fail(res, rpc_kind(e), "logs:" + str(e)[:120])
     return fresh
 

@@ -121,6 +121,28 @@ def test_scan_collects_borrowers_and_takes(monkeypatch):
     assert fresh == [{"block": 101, "tx": "0x2", "by": u.EARNERS[0], "user": A(7), "repaid": 17318.827613}]
 
 
+def test_wide_log_range_is_halved_and_read_in_the_same_run(monkeypatch):
+    """12-24：中継が 2,000 ブロックより広い読み取りを断っても、同じ回のうちに狭い幅で追いつく（前は同じ幅で断られ続けた）。"""
+    got = []
+
+    def logs(ids, topic, lo, hi):
+        if hi - lo + 1 > 2000:
+            raise u.RpcError({"code": -32005, "message": "log range 10000 needs more than 40 chunks of 50; ask for a smaller range"})
+        got.append((lo, hi))
+        return []
+    monkeypatch.setattr(u, "get_logs", logs)
+    st, res = {"markets": {MID: {}}, "fwd": 1, "back": 1, "back_floor": 1}, new_res()
+    u.scan(st, 9_000, res, back=False)
+    assert st["fwd"] == 9_001 and res["errors"] == 0
+    assert got[0][0] == 1 and got[-1][1] == 9_000 and all(b[0] == a[1] + 1 for a, b in zip(got, got[1:]))   # 抜けが無い
+    st, res = {"markets": {MID: {}}, "fwd": 101, "back": 50_000, "back_floor": 1}, new_res()
+    for _ in range(3):
+        u.scan(st, 100, res)
+    assert res["errors"] == 3 and st["chunk"] == 1250                      # 古い側は 1 回に 1 段ずつ縮める
+    u.scan(st, 100, res)
+    assert res["errors"] == 3 and st["back"] == 50_000 - 8 * 1250 and st["chunk"] == 2500
+
+
 # ---------- anvil ----------
 
 def _rpc(url, m, p):

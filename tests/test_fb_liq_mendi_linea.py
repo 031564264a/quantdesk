@@ -736,3 +736,33 @@ def test_seen_debt_is_counted_a_little_at_a_time(monkeypatch):
     monkeypatch.setattr(u, "multicall", lambda c: 1 / 0)
     u.note_debts(st, res, now + u.DEBT_EVERY_SEC)
     assert res["debt_error"] and res["debt_total_usd"] == 25 * 14 * 5
+
+
+def test_old_borrowers_are_searched_to_the_start_and_big_ones_kept(monkeypatch):
+    """12-24 paper-judge：覚えてある 30 日の底が 0 に下がる。未読の人が多い間は待つ。あふれたら借金の小さい人から捨てる。"""
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda m, a, b: asked.append((a, b)) or [])
+    st = {"markets": {A(1): A(2)}, "fwd": 2_000_000, "back": 700_000, "back_floor": 700_000}
+    u.scan(st, 2_000_000, {"errors": 0, "fail_kind": {}})
+    assert st["back_floor"] == 0 and st["back"] == 700_000 - u.BACK_CHUNKS * u.LOG_CHUNK
+    st.update({"borrowers": {A(100 + i): 5 for i in range(u.UNREAD_MAX + 1)}, "back_t": 0})
+    back = st["back"]
+    u.scan(st, 2_000_001, {"errors": 0, "fail_kind": {}})
+    assert st["back"] == back
+    monkeypatch.setattr(u, "MAX_BORROWERS", 2)
+    st.update({"borrowers": {A(1): 9, A(2): 1, A(3): 5}, "debt": {A(1): 3.0, A(2): 5000.0}})
+    u.scan(st, 2_000_002, {"errors": 0, "fail_kind": {}})
+    assert set(st["borrowers"]) == {A(2), A(3)}
+
+
+def test_small_debts_leave_the_watch_list(monkeypatch):
+    ms, bs = [A(1), A(2)], [A(100), A(101), A(102)]
+    owed = {A(100): 10 ** 18, A(101): 50 * 10 ** 18, A(102): 0}           # 値段 1 ドル（1e18）
+
+    def mc(calls):
+        return [(True, (10 ** 18 if to == "oracle" else (owed["0x" + bytes(d)[-20:].hex()] if to == A(1) else 0)).to_bytes(32, "big")) for to, d in calls]
+    monkeypatch.setattr(u, "multicall", mc)
+    st = {"markets": dict.fromkeys(ms, A(9)), "oracle": "oracle", "fwd": 100_000, "borrowers": {bs[0]: 1, bs[1]: 1, bs[2]: 99_999}}
+    res = {}
+    u.note_debts(st, res, time.time())
+    assert set(st["borrowers"]) == {bs[1], bs[2]} and res["small_dropped"] == 1 and res["debt_total_usd"] == 50.0

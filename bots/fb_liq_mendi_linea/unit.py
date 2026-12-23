@@ -74,8 +74,11 @@ MARKETS_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
 LOG_CHUNK = 2000
 FWD_CHUNKS = 5            # 新しい側：1 回に最大 1 万ブロック
-BACK_CHUNKS = 4           # 古い側：1 回に 8,000 ブロックずつさかのぼる
-BACK_MAX = 1_300_000      # さかのぼる上限（Linea は 1 ブロック 約 2 秒 → 約 30 日）
+BACK_CHUNKS = 8           # 古い側：1 回に 16,000 ブロックずつさかのぼる
+# 12-24 07:00 paper-judge：130 万（約 30 日）→ 始まりまで。30 日を読み切っても見えた借金は 31,047 ドルで、市場の 約 197,375 ドルの 16% だった（昔に借りたままの人が見えない）
+BACK_MAX = 99_000_000
+KEEP_BLOCKS = 5000        # 借りたばかりの人は、借金の読みが古い提供元に当たっても捨てないよう、約 3 時間は残す
+UNREAD_MAX = 600          # 借金をまだ読んでいない人がこれより多い間は、さかのぼりを待つ（読む前に MAX_BORROWERS で捨てないため）
 BACK_REST_SEC = 3 * 3600  # 古いログを「鍵が要る」と断られたら、さかのぼりを 3 時間休む（fb_liq_aavefork_bsc_cb06 の写し）
 FWD_START = 3000          # 初回は 3,000 ブロック前から
 MAX_BORROWERS = 4000
@@ -451,7 +454,8 @@ def scan(state, head, res):
     if "fwd" not in state:
         state["fwd"] = max(0, head - FWD_START)
         state["back"] = state["fwd"]
-        state["back_floor"] = max(0, head - BACK_MAX)
+    state["back_floor"] = max(0, head - BACK_MAX)      # 毎回計算する（BACK_MAX を広げたら、覚えてある底も下がる）
+    unread = sum(1 for b in known if b not in state.get("debt", {}))
     fresh = []
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -467,7 +471,7 @@ def scan(state, head, res):
         fresh += liqs
         state["fwd"] = to + 1
     resting = time.time() < state.get("back_rest_until", 0)      # 古いログを断られた後は休む（新しい側と清算の見張りは続ける）
-    for _ in range(BACK_CHUNKS if not resting and back_due(state) else 0):
+    for _ in range(BACK_CHUNKS if not resting and unread <= UNREAD_MAX and back_due(state) else 0):
         to = state["back"] - 1
         frm = max(state["back_floor"], to - LOG_CHUNK + 1)
         if to < frm:
@@ -485,7 +489,8 @@ def scan(state, head, res):
             known.setdefault(k, v)
         state["back"] = frm
     if len(known) > MAX_BORROWERS:
-        keep = sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS]
+        debt = state.get("debt", {})                    # まだ読んでいない人と、借金の大きい人を残す（前は新しい順で、昔に借りた大口から捨てていた）
+        keep = sorted(known.items(), key=lambda kv: (-debt.get(kv[0], float("inf")), -kv[1]))[:MAX_BORROWERS]
         state["borrowers"] = dict(keep)
     return fresh
 
@@ -524,8 +529,14 @@ def note_debts(state, res, now):
                 rows = got[(i + 1) * len(ms):(i + 2) * len(ms)]
                 if rows and all(ok and len(r) >= 32 for ok, r in rows):
                     debt[b] = round(sum(usd(int.from_bytes(r[:32], "big"), p) for (_ok, r), p in zip(rows, px)), 2)
+                    # 借金の合計が最小の返済に届かない人は清算の対象にならない。見張りから外して毎回の読み取りを減らす（また借りれば新しい側のログで戻る）
+                    if min(px) > 0 and debt[b] < MIN_REPAY_USD and known[b] < state.get("fwd", 0) - KEEP_BLOCKS:
+                        known.pop(b)
+                        debt.pop(b)
+                        state["small_dropped"] = state.get("small_dropped", 0) + 1
         except Exception as e:  # noqa: BLE001
             res["debt_error"] = str(e)[:120]
+    res["small_dropped"] = state.get("small_dropped", 0)
     res["debts_known"], res["debt_total_usd"] = len(debt), round(sum(debt.values()), 2)
 
 
