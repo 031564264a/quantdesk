@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout",
  "asked": "12-05 の値下がりの約 10 時間を、まだ使っていない清算・競売の印 37 個（Maker 型の Kick・Take など）で読む。公開ノードが断ったチェーンの分",
- "answered_at": "2026-12-23 21:33:35 JST",
+ "answered_at": "2026-12-23 21:59:37 JST",
  "lane": "research",
  "calls": [
   {
@@ -37,11 +37,12 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 10443.3
+   "error": "TimeoutError: timed out",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5de6002",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -73,11 +74,12 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 10417.4
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5de6002",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -146,12 +148,9 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 1,
    "chunk_blocks": 4000,
    "failed_from_block": "0x5de738a",
    "max_calls": 30
@@ -191,7 +190,11 @@
     "code": -32005,
     "message": "no capacity for lane research"
    },
-   "ms": 10407.4
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5de8712",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -264,15 +267,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x5de9a9a",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -345,11 +340,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 15646.5
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -381,12 +372,9 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 16808.3
+   "error": "budget_exhausted"
   }
  ],
- "busy": 9
+ "incomplete": 5,
+ "busy": 4
 }

@@ -1,9 +1,3 @@
-2026-12-23T11:57:50Z live_now rc=0 sec=18 push rc=0 
-2026-12-23T11:58:43Z live_now rc=0 sec=11 push rc=0 
-2026-12-23T11:59:46Z live_now rc=0 sec=12 push rc=0 
-2026-12-23T12:00:43Z live_now rc=0 sec=11 push rc=0 
-2026-12-23T12:01:44Z live_now rc=0 sec=12 push rc=0 
-2026-12-23T12:02:48Z live_now rc=0 sec=14 push rc=0 
 2026-12-23T12:03:43Z live_now rc=0 sec=10 push rc=0 
 2026-12-23T12:04:43Z live_now rc=0 sec=11 push rc=0 
 2026-12-23T12:05:48Z live_now rc=0 sec=15 push rc=0 
@@ -58,12 +52,18 @@
 2026-12-23T12:54:37Z live_now rc=0 sec=5 push rc=0 
 2026-12-23T12:55:43Z live_now rc=0 sec=11 push rc=0 
 2026-12-23T12:56:51Z live_now rc=0 sec=18 push rc=0 
+2026-12-23T12:57:45Z live_now rc=0 sec=13 push rc=0 
+2026-12-23T12:58:49Z live_now rc=0 sec=17 push rc=0 
+2026-12-23T12:59:43Z live_now rc=0 sec=11 push rc=0 
+2026-12-23T13:00:47Z live_now rc=0 sec=13 push rc=0 
+2026-12-23T13:01:43Z live_now rc=0 sec=11 push rc=0 
+2026-12-23T13:02:43Z live_now rc=0 sec=9 push rc=0 
 --- systemctl
-● qd-livestatus.service - quantdesk: push live status (live_now.json) to the livestatus branch for the realtime dashboard
+○ qd-livestatus.service - quantdesk: push live status (live_now.json) to the livestatus branch for the realtime dashboard
      Loaded: loaded (/etc/systemd/system/qd-livestatus.service; static)
-     Active: activating (start) since Wed 2026-12-23 12:57:30 UTC; 3s ago
+     Active: inactive (dead) since Wed 2026-12-23 13:02:44 UTC; 29s ago
 TriggeredBy: ● qd-livestatus.timer
-   Main PID: 1137359 (bash)
-      Tasks: 15 (limit: 8169)
-     Memory: 23.1M (peak: 23.6M)
-        CPU: 351ms
+    Process: 1174105 ExecStart=/bin/bash /home/ubuntu/quantdesk/deploy/qd-livestatus.sh (code=exited, status=0/SUCCESS)
+   Main PID: 1174105 (code=exited, status=0/SUCCESS)
+        CPU: 1.231s
+
