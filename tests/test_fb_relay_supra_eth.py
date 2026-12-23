@@ -69,6 +69,10 @@ class Chain:
             call, tag = params
             if call["to"] == u.ETH_USD:
                 return "0x" + word(1500 * 10 ** 8)
+            if call["to"] == u.QUOTER:
+                assert call["data"][:10] == "0xc6a5026a" and u.SUPRA[2:] in call["data"] and u.WETH[2:] in call["data"]
+                amount = int(call["data"][10 + 128:10 + 192], 16)
+                return "0x" + word(amount * 53 // 10 ** 9) + word(0) * 3          # 1 SUPRA ＝ 0.000000053 WETH
             assert call["from"] == u.PROBE_FROM and call["value"] == "0x1" and call["gas"] == hex(u.SIM_GAS)
             tx = "0x" + call["data"][10:]
             blk, _, _, opened, _ = self.d[tx]
@@ -125,6 +129,9 @@ def test_same_block_race_is_not_slow_and_noncash_not_money():
     rows = {r["tx"][2:4]: r for r in res["last_takes"]}
     assert rows["b1"]["open_blocks"] == 0 and rows["b1"]["stop"] == "0xe66caa47@1"
     assert rows["b2"]["cash"] is False and rows["b2"]["net_usd"] is None and rows["b2"]["open_blocks"] == 1200
+    # SUPRA の手数料は、今のプールで売った見積もりを別に数える（5,075 SUPRA × 0.000000053 WETH × 1,500 ドル ＝ 0.4035 ドル、ガス 0.2205 ドル）
+    assert abs(rows["b2"]["sell_quote_usd"] - 0.4035) < 1e-3 and abs(rows["b2"]["net_if_sold_usd"] - 0.183) < 2e-3
+    assert res["observed_supra_n"] == 1 and abs(res["observed_supra_net_if_sold_usd"] - 0.183) < 2e-3 and "sell_quote_usd" not in rows["b1"]
     assert rows["b3"]["open_blocks"] is None and rows["b3"]["stop"] == "via_other_contract"
     assert res["observed_deliveries"] == 3 and res["observed_cash_deliveries"] == 2 and res["observed_slow_n"] == 0
     assert res["senders"] == [(BY, 3)] or res["senders"] == [[BY, 3]]

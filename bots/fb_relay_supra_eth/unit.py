@@ -12,6 +12,7 @@
   1. 届けの印（topic0 0xb7e47434…）ごとに、送り主が受け取った手数料（受領書の Transfer。WETH・USDC・USDT だけをお金に数える）− ガス代。
   2. 相手の取引の中身を無関係の番地から前のブロックで流し、何ブロック前まで通ったか（＝届けられる状態で残っていた長さの下限）。
   3. その間のいちばん安い base fee で届けた場合の残り（上限。優先手数料 0 の仮定）。
+  3b. 手数料が SUPRA（橋の先のトークン）の届けは、今のプールで売った額（QuoterV2 の見積もり）を別に数える（observed_supra_*。お金には数えない）。
   4. 状態の更新（0x96abcaba の印 0x3a1be277…）の回数と最後の更新からの時間（届けの前ぶれ。12-24 07:55 JST：直近 40 時間 0 件）、
      契約の入れ替え（Upgraded）と、最後の届けからの時間（12-24 07:40 JST：26657539 の後 約 5 日 届けの印が無く、26691394 に入れ替えがあった）。
 他人の利益は est_net_usd・positive・opportunities に数えない（observed_* にだけ書く）。自己完結。
@@ -36,6 +37,10 @@ T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
 ETH_USD = "0x5f4ec3df9cbd43714fe2740f5e3616155c5b8419"         # Chainlink ETH/USD（ドル換算だけ）
 CASH = {"0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": ("WETH", 18), "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": ("USDC", 6),
         "0xdac17f958d2ee523a2206206994597c13d831ec7": ("USDT", 6)}
+SUPRA = "0xdc7404100a092c898e93708ef73f3322a7acc213"           # 橋の先のトークン（symbol SUPRA・18 桁）。手数料がこれで払われる届けがある（25 日 216 件中 91 件）
+WETH = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"
+QUOTER = "0x61ffe014ba17989e743c5f6cb21bf9697530b21e"         # Uniswap v3 の QuoterV2。SUPRA/WETH 0.3% のプール 0x424d61a7…（12-24 08:10 JST：5,462 SUPRA → 0.00028986 WETH）
+SUPRA_FEE = 3000
 PROBE_FROM = "0x000000000000000000000000000000000000dead"   # 無関係の番地（eth_call の from に使うだけ）
 SIM_GAS = 1_500_000
 DEPTHS = (1, 5, 25, 100, 300, 600, 1200)                    # 何ブロック前の状態で流すか
@@ -93,6 +98,12 @@ def eth_usd():
     return p if 100 < p < 100_000 else 0.0
 
 
+def supra_quote_weth(amount):
+    """SUPRA を今のプールで売った額（WETH の最小単位）。届けた時の値段ではなく、今の値段。"""
+    data = "0xc6a5026a" + SUPRA[2:].rjust(64, "0") + WETH[2:].rjust(64, "0") + hex(amount)[2:].rjust(64, "0") + hex(SUPRA_FEE)[2:].rjust(64, "0") + "0" * 64
+    return int(rpc("eth_call", [{"to": QUOTER, "data": data, "gas": hex(SIM_GAS)}, "latest"])[2:66], 16)
+
+
 def fee_of(receipt):
     """送り主が受け取ったトークン → (トークン, 最小単位の額)。いちばん額の大きい 1 種類（届け 1 件に手数料は 1 つ）。"""
     me = receipt["from"].lower()[2:]
@@ -144,8 +155,16 @@ def study(lg, px, res):
     sym, dec = CASH.get(token, ("", 18))
     fee_usd = (amt / 10 ** dec) * (px if sym == "WETH" else 1.0) if sym else 0.0
     gas_usd = gas * price / 1e18 * px
+    quote_usd = None
+    if token == SUPRA and amt:
+        try:
+            quote_usd = supra_quote_weth(amt) / 1e18 * px
+        except Exception as e:  # noqa: BLE001
+            fail(res, "rpc_denied", "quote:" + str(e)[:60])
     row = {"block": block, "tx": lg["transactionHash"], "by": rc["from"].lower(), "token": sym or token, "fee": round(amt / 10 ** dec, 8), "cash": bool(sym),
            "gas": gas, "gwei": round(price / 1e9, 4), "fee_usd": round(fee_usd, 4), "gas_usd": round(gas_usd, 4), "net_usd": round(fee_usd - gas_usd, 4) if sym else None}
+    if quote_usd is not None:
+        row.update(sell_quote_usd=round(quote_usd, 4), net_if_sold_usd=round(quote_usd - gas_usd, 4))   # 同じ取引で売る形にした場合（売りのガスは入れていない）
     if tx.get("to", "").lower() == BRIDGE and int(rc.get("status", "0x1"), 16) == 1:
         ok, stop = window(tx, block, res)
         row.update(open_blocks=ok, open_sec=ok * BLOCK_SEC, stop=stop)
@@ -221,7 +240,8 @@ def summarize(state, res, head):
     res.update({
         "head": head, "scan": state.get("scan"), "pending": len(state.get("pending") or []),
         "observed_deliveries": cum["n"], "observed_cash_deliveries": cum["cash_n"], "observed_net_usd": round(cum["net_usd"], 4),
-        "observed_unread": cum.get("unread", 0), "observed_slow_n": cum["slow_n"], "observed_slow_net_usd": round(cum["slow_net_usd"], 4),      # 5 ブロック以上残っていた届けだけ
+        "observed_unread": cum.get("unread", 0),
+        "observed_supra_n": cum.get("supra_n", 0), "observed_supra_net_if_sold_usd": round(cum.get("supra_net_if_sold_usd", 0.0), 4), "observed_slow_n": cum["slow_n"], "observed_slow_net_usd": round(cum["slow_net_usd"], 4),      # 5 ブロック以上残っていた届けだけ
         "open_sec_median": opens[len(opens) // 2] if opens else None, "open_sec_min": opens[0] if opens else None,
         "senders": sorted(cum["by"].items(), key=lambda kv: -kv[1])[:6],
         "last_delivery_block": last or None, "idle_hours": round((head - last) * BLOCK_SEC / 3600, 1) if last else None,
@@ -261,6 +281,9 @@ def _step(state, res):
             state["last_block"] = max(state.get("last_block", 0), row["block"])
             cum["n"] += 1
             cum["by"][row["by"]] = cum["by"].get(row["by"], 0) + 1
+            if row.get("sell_quote_usd") is not None:
+                cum["supra_n"] = cum.get("supra_n", 0) + 1
+                cum["supra_net_if_sold_usd"] = cum.get("supra_net_if_sold_usd", 0.0) + row["net_if_sold_usd"]
             if row["cash"]:
                 cum["cash_n"] += 1
                 cum["net_usd"] += row["net_usd"]
