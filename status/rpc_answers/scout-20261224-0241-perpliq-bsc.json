@@ -1,0 +1,317 @@
+{
+ "id": "scout-20261224-0241-perpliq-bsc",
+ "chain": "bsc",
+ "by": "scout",
+ "asked": "12-05 の値下がりの始め（02:00 JST から）を、永久先物の清算の印（GMX V1 と同じ作り・Perp v2・Synthetix v3・Pika 型）で番地を絞らずに読む。だれでも清算を呼べて報酬の出る市場を探す",
+ "answered_at": "2026-12-24 03:45:17 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830caca",
+     "toBlock": "0x830ceb1"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 17792.2
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830ceb2",
+     "toBlock": "0x830d299"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137416870 is older than that; use an API key for older blocks"
+   },
+   "ms": 16341.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830d29a",
+     "toBlock": "0x830d681"
+    }
+   ],
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 137417870 is older than that; use an API key for older blocks"
+   },
+   "ms": 16500.5
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830d682",
+     "toBlock": "0x830da69"
+    }
+   ],
+   "result": [
+    {
+     "address": "0x7c09a8df940cf1d14d4c24f90aca39ee619f0864",
+     "topics": [
+      "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+      "0x09ac8d26c8514e0344f5b97c423944df2ed71e2235a0264dc4b2421fc3176543",
+      "0x0000000000000000000000002b51211150b0cb781daa11677796080fa8b78852"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000000991fd00000000000000000000000000000000000000000000000000000000000991fd0",
+     "blockNumber": "0x830da40",
+     "transactionHash": "0x9d0dfbe2d0e6e020b1869e7391312720c387d0b94d189144af74fcfbb1c2b39f",
+     "transactionIndex": "0x5f",
+     "blockHash": "0x943a890c26a6c3174e81af3c4eef5f0fa69dc6b2eaeea9f70b21cf96c30788ca",
+     "blockTimestamp": "0x6b12f8af",
+     "logIndex": "0x1d8",
+     "removed": false
+    }
+   ],
+   "ms": 2491.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830da6a",
+     "toBlock": "0x830de51"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 4868.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830de52",
+     "toBlock": "0x830e239"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 3806.6
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830e23a",
+     "toBlock": "0x830e621"
+    }
+   ],
+   "result": [],
+   "ms": 1896.4
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830e622",
+     "toBlock": "0x830ea09"
+    }
+   ],
+   "result": [
+    {
+     "address": "0x7c09a8df940cf1d14d4c24f90aca39ee619f0864",
+     "topics": [
+      "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+      "0x77d023bda6a2518945894edfbbe32b64f497c889d616e720a77312e8a9cc4b2b",
+      "0x000000000000000000000000505d33aaf5f71a6c7634e7608b91c1e27ec2f27c"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000005dfd3290000000000000000000000000000000000000000000000000000000005dfd329",
+     "blockNumber": "0x830ea05",
+     "transactionHash": "0xdacb675602b997cbc53574058f197dc2155862af965242f9f51418cf405d662c",
+     "transactionIndex": "0xe0",
+     "blockHash": "0x7868563475b0eef1c607a47ba6e76c826a9e1c6bcb0dc6ae57c9a8582077164b",
+     "blockTimestamp": "0x6b12ffc8",
+     "logIndex": "0x91e",
+     "removed": false
+    }
+   ],
+   "ms": 1840.0
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830ea0a",
+     "toBlock": "0x830edf1"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 4457.7
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830edf2",
+     "toBlock": "0x830f1d9"
+    }
+   ],
+   "result": [],
+   "ms": 6851.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830f1da",
+     "toBlock": "0x830f5c1"
+    }
+   ],
+   "result": [],
+   "ms": 4406.9
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x2e1f85a64a2f22cf2f0c42584e7c919ed4abe8d53675cff0f62bf1e95a1c676f",
+       "0xd9aced30440caca81570436bc942f816cfd95a3f08f700a2aeb6334c7cb5b497",
+       "0xd583c0e2965aae317f4a9a6603c0c75602b9bc97dc7c5fc6446b0ba8d3ff1bb2",
+       "0x26ef135389b1c68384b54bcb8b8c6b329a4cc302ab22474b8991fa4e957def35",
+       "0x6f7734c2b603545392ede46279193d0b944bffb5d4c822bb78cd37eb6c2aadc9",
+       "0x2fe68525253654c21998f35787a8d0f361905ef647c854092430ab65f2f15022"
+      ]
+     ],
+     "fromBlock": "0x830f5c2",
+     "toBlock": "0x830f9a9"
+    }
+   ],
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "ms": 3727.0
+  }
+ ]
+}
