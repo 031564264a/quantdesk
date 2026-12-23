@@ -173,6 +173,8 @@ def test_classify_revert_and_rpc_kind():
     assert u.classify_revert(err("BadRoute()")) == ("sim_revert_route", "BadRoute")
     assert u.classify_revert(err("NotEnoughProfit(uint256,uint256)"))[0] == "sim_negative"
     assert u.classify_revert(u.RpcError({"code": 3, "message": "execution reverted: 45"})) == ("sim_revert_protocol", "revert_no_data")
+    text = u.RpcError({"code": 3, "message": "execution reverted", "data": "0x08c379a0" + encode(["string"], ["BAL#528"]).hex()})
+    assert u.classify_revert(text) == ("sim_revert_protocol", "Error:BAL#528")       # 理由の文字を残す（12-23）
     assert u.classify_revert(requests.ConnectionError("Connection aborted")) == ("rpc_denied", "rpc")
     assert u.rpc_kind(u.RpcError({"message": "query exceeds max block range 5000"})) == "rpc_range"
     assert u.rpc_kind(u.RpcError({"message": "rate limit exceeded"})) == "rpc_denied"
@@ -356,6 +358,7 @@ def test_step_reports_revert_reason_and_lost_race(monkeypatch):
     assert r["candidates"][0]["result"] == "sim_revert_swap"
     r2 = u.step(st)       # だめだった借り手はしばらく飛ばす
     assert r2["skipped_accounts"] == 1 and r2["opportunities"] == 0 and r2["fail_kind"] == {"no_opportunity": 1}
+    assert r2["candidates"] == [] and [m["reverts"] for m in r2["misses"]] == [{"SwapShort": len(u.SRCS) * len(u.SIZES)}]   # 理由は次の回にも残る（12-23）
     # 試算でプラスを見ないまま他人が清算 → lost_race（理由コード race_lost）。知らなかった借り手 → unknown
     ch.head += 100
     ch.logs_extra = [_liq_log(ch.head - 5, ch.user, A(0x51)), _liq_log(ch.head - 4, A(0xFEED), A(0x51))]

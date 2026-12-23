@@ -244,6 +244,11 @@ def classify_revert(e):
         return REVERT_KIND[d[:10]]
     m = str(e).lower()
     if "revert" in m or d:
+        if d[:10] == "0x08c379a0":       # 12-23 paper-judge：Error(string) の中身を残す（fb_liq_aave2_poly_3f4a と同じ）
+            try:
+                return "sim_revert_protocol", "Error:" + decode(["string"], bytes.fromhex(d[10:]))[0][:60]
+            except Exception:  # noqa: BLE001
+                pass
         return "sim_revert_protocol", (d[:10] or "revert_no_data")
     return rpc_kind(e), "rpc"
 
@@ -802,6 +807,8 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
+            names = [n for _, n in reverts]     # 12-23 16:00 paper-judge：理由を回をまたいで残す（candidates は次の回で消える）
+            state["misses"] = ((state.get("misses") or []) + [{**c, "reverts": {n: names.count(n) for n in sorted(set(names))[:6]}}])[-12:]
             skip[user] = t0 + SKIP_FAIL_SEC
             continue
         gas, gas_src = gas_of(best["data"])
@@ -852,7 +859,7 @@ def _step(state, res):
         "evidence_pools_found": [p for p in ALL_EVIDENCE_POOLS if p in found],
         "venue_factories": (state.get("venues") or {}).get("factories", []) + (state.get("venues") or {}).get("factories_v2", []),
         "sim_positive_now": positive_now, "open_episodes": len(eps),
-        "candidates": cands[:5], "revert_detail": revert_detail,
+        "candidates": cands[:5], "revert_detail": revert_detail, "misses": state.get("misses", []),
         "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 
