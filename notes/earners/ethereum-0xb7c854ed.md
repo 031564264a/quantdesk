@@ -1,0 +1,5 @@
+# ethereum 0xb7c854ed55a7bf36de3217aff276a54d6812dd20
+
+f(x) Protocol（fxUSD）の組み替えを取った送り主（契約 0xfa653acca123c3d4af1f5f24daf8cf57de963beb）。詳しくは 2026-12-23-ethereum-fxusd-rebalance.md。
+
+証拠の取引：0x2a9287faf6291073793b6b15019e6333a88179328cb5ac59423f18a9dfec7be3、0xda51ce61f302da70ff2f98f480bc773c0b5f067595ed40d0f61f099cde59d74f

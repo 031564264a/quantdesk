@@ -1,4 +1,4 @@
-# STATUS（12-23 18:22 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 18:25 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -8,8 +8,8 @@
 
 ## 本番（実資金）
 - サービス：qd-live-liq-flash-l2.service, qd-live-liq-morpho-base.service
-- 健康診断：**要対応** liq_flash_l2@polygon seed_stale（試し打ちの見張りの一覧が 117 分更新されていない）
-- liq_flash_l2：候補 7455・試算プラス 0・送信 1・着地 0
+- 健康診断：**要対応** liq_flash_l2@polygon seed_stale（試し打ちの見張りの一覧が 120 分更新されていない）
+- liq_flash_l2：候補 7461・試算プラス 0・送信 1・着地 0
 - morpho_hold_base：候補 2319・試算プラス 16・送信 1・着地 1
 - liq_morpho_base：候補 44621・試算プラス 0・送信 0・着地 0
 
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P177 dRPC の月の無料枠が切れた（「User monthly free request limit has been reached」code（open（オーナー・研究）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 67 / notes の全ページ 11596
+- 渡したページ 67 / notes の全ページ 11599
