@@ -19,6 +19,7 @@
 割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
 import json
+import re
 import time
 
 import requests
@@ -429,17 +430,35 @@ def scan(state, head, res):
     return liqs
 
 
+BACK_LIMIT_RE = re.compile(r"more than (\d+) chunks of (\d+)")
+BACK_NO_ARCHIVE = ("Archive requests", "missing trie node", "pruned")
+BACK_PAUSE_SEC = 1800
+
+
 def scan_back(state, res):
     """古い側の Borrow を 1 区間だけさかのぼって、借り手を覚える（SEEDED_TO より前の Borrow は読んでいない）。断られたら幅を 4 分の 1 にして次の回に。"""
     top = state.setdefault("back", SEEDED_TO - 1)
     if top < BACK_FLOOR:
         return
-    chunk = max(BACK_MIN, min(BACK_CHUNK, state.get("back_chunk", BACK_CHUNK)))
+    if time.time() < state.get("back_pause_until", 0):       # 提供元に古いログが無い間は、さかのぼりだけ休む（エラーに数えない）
+        return
+    cap = min(BACK_CHUNK, state.get("back_cap") or BACK_CHUNK)   # 中継が教えた 1 回の幅の上限（12-23：Katana は 100×40、Unichain は 1000×40）
+    chunk = max(BACK_MIN, min(cap, state.get("back_chunk", cap)))
     frm = max(BACK_FLOOR, top - chunk + 1)
     try:
         logs = rpc("eth_getLogs", [{"address": MORPHO, "fromBlock": hex(frm), "toBlock": hex(top), "topics": [T_BORROW]}], 40) or []
     except Exception as e:  # noqa: BLE001
-        fail(res, rpc_kind(e), "back:" + str(e)[:110])
+        msg = str(e)
+        lim = BACK_LIMIT_RE.search(msg)
+        if lim:                                              # 「needs more than 40 chunks of 100」＝上限は 40×100。次からその幅で読む（広げて断られるのを繰り返さない）
+            state["back_cap"] = state["back_chunk"] = max(BACK_MIN, int(lim.group(1)) * int(lim.group(2)))
+            res["back_cap"] = state["back_cap"]
+            return
+        if any(k in msg for k in BACK_NO_ARCHIVE):           # 古いログを持たない提供元。30 分休む
+            state["back_pause_until"] = time.time() + BACK_PAUSE_SEC
+            res["back_paused"] = msg[:80]
+            return
+        fail(res, rpc_kind(e), "back:" + msg[:110])
         state["back_chunk"] = max(BACK_MIN, chunk // 4)
         return
     users = known(state)
@@ -447,7 +466,7 @@ def scan_back(state, res):
         m, who = lg["topics"][1].lower(), "0x" + lg["topics"][2][-40:].lower()
         if who not in users.setdefault(m, []):
             users[m].append(who)
-    state["back"], state["back_chunk"] = frm - 1, min(BACK_CHUNK, chunk * 2)
+    state["back"], state["back_chunk"] = frm - 1, min(cap, chunk * 2)
 
 
 def judge(state, liqs, res):

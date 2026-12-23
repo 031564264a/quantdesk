@@ -395,3 +395,31 @@ def test_callbacks_cannot_be_called_by_others(world):
     assert u.word(e.view(m["p1"], "leaked()")) == 0 and u.word(e.view(m["p1"], "spy()")) == int(a, 16)
     assert e.bal(m["us"], e.admin) - before == r["candidates"][0]["profit"] + 10 ** 9   # 置いてあった分も owner に戻る。ほかへは出ない
     assert e.bal(m["us"], a) == e.bal(m["co"], a) == e.bal(m["et"], a) == 0
+
+
+def test_scan_back_learns_relay_limit_and_pauses_without_archive(monkeypatch):
+    """12-23：中継は「needs more than 40 chunks of N」と断る。上限 40×N を覚えて、広げて断られるのを繰り返さない。古いログを持たない提供元では、さかのぼりだけ休む。"""
+    asked, mode = [], {"m": "limit"}
+
+    def rpc(method, p, timeout=20):
+        f, to = int(p[0]["fromBlock"], 16), int(p[0]["toBlock"], 16)
+        asked.append(to - f + 1)
+        if mode["m"] == "archive":
+            raise u.RpcError({"code": -32602, "message": "Archive requests require a personal token."})
+        if to - f + 1 > 4000:
+            raise u.RpcError({"code": -32005, "message": "log range %d needs more than 40 chunks of 100; ask for a smaller range" % (to - f + 1)})
+        return []
+    monkeypatch.setattr(u, "rpc", rpc)
+    st, res = {}, {"fail_kind": {}, "errors": 0}
+    top = u.SEEDED_TO - 1
+    u.scan_back(st, res)                                         # 1 回目は断られる → 上限 4,000 を覚える（エラーに数えない）
+    assert st["back_cap"] == 4000 and st["back_chunk"] == 4000 and st["back"] == top and res["errors"] == 0 and res["fail_kind"] == {}
+    for _ in range(3):
+        u.scan_back(st, res)                                     # 以後は 4,000 のまま進み、断られない
+    assert asked[1:] == [4000, 4000, 4000] and st["back"] == top - 12000 and st["back_chunk"] == 4000 and res["errors"] == 0
+    mode["m"] = "archive"
+    u.scan_back(st, res)                                         # 古いログが無い → 休む。エラーに数えず、位置も動かさない
+    assert st["back"] == top - 12000 and st["back_pause_until"] > u.time.time() + 1700 and res["errors"] == 0 and "back_paused" in res
+    n = len(asked)
+    u.scan_back(st, res)                                         # 休みの間は聞かない
+    assert len(asked) == n
