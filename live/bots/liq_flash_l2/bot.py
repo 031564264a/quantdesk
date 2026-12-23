@@ -117,6 +117,7 @@ REVERT_NAMES = {"0x2075cc10": "InvalidBurnAmount", "0xb629b0e4": "MustNotLeaveDu
                 "0x9e3e6060": "LiquidationGraceSentinelCheckFailed", "0x91037009": "PriceOracleSentinelCheckFailed"}
 FEES = (500, 3000, 100, 10000)  # Uniswap v3 の手数料の段階。試算で一番よいものを使う
 GAS_LIMIT_MAX = 3_000_000
+TIP_KEEP_WEI, TIP_KEEP_UNDER_USD = {"polygon": 8 * 10 ** 18}, 20.0      # 12-23：ガス価格の上限を 3000 gwei に上げたので、小さい利益で POL を減らさない
 SAFETY_USD = 0.01  # 12-15 19:34 オーナー指示「小さくても利益が出るなら拾う」：0.02→0.01
 
 # プール：bots/liq_paper_aave/markets.json で確かめ済み。ルーター：Uniswap の公式の配置一覧（SwapRouter02）。
@@ -491,12 +492,14 @@ def rpc(chain, method, params, timeout=8, bulk=False):
     return j["result"]
 
 
-def call(chain, to, data, frm=None, override=None, block="latest"):
+def call(chain, to, data, frm=None, override=None, block="latest", gas=None):
     if block == "latest":
         block = getattr(TAG, "v", "latest")
     tx = {"to": to, "data": "0x" + data.hex()}
     if frm:
         tx["from"] = frm
+    if gas:
+        tx["gas"] = hex(gas)
     params = [tx, block] + ([override] if override else [])
     return bytes.fromhex(rpc(chain, "eth_call", params, 15)[2:])
 
@@ -1022,6 +1025,10 @@ class Chain(threading.Thread):
             return None
         for c_asset, _, _, _, c_usd in opts:
             rs = routes(c_asset, d_asset, self.c, self.n) + weth_routes(c_asset, d_asset, self.n)
+            if getattr(self, "dodo", False) is True:      # 12-23 16:00：もう割れている大口も DODO で売る（道は follow.py と同じ表）
+                import follow
+                p = follow.dodo_path(c_asset, d_asset)
+                rs += [("dodo", p)] if p else []
             ok = run(c_asset, [("part", part(PROBE_USD), fee, path) for fee, path in rs])
             if not ok:
                 continue
@@ -1030,7 +1037,7 @@ class Chain(threading.Thread):
                 sizes.append(("half", d_bal // 2))
             if c_usd >= d_usd * 1.05:
                 sizes.append(("full", d_bal + d_bal // 1000 + 1))
-            more = run(c_asset, [(k, a, x["fee"], bytes.fromhex(x["path"])) for x in ok[:PROBE_KEEP] for k, a in sizes])
+            more = run(c_asset, [(k, a, x["fee"], bytes.fromhex(x["path"])) for i, x in enumerate(ok) if i < PROBE_KEEP or x["fee"] == "dodo" for k, a in sizes])
             self.s["partial_ok"] = self.s.get("partial_ok", 0) + 1
             return max(ok + more, key=lambda x: x["profit"])
         return None
@@ -1038,7 +1045,7 @@ class Chain(threading.Thread):
     def _try(self, data, override):
         """試算 1 回。(戻り値, 失敗の理由) を返す。取引の失敗ではない例外（時間切れなど）はそのまま上げる。"""
         try:
-            return call(self.n, self.contract, data, frm=OWNER, override=override), None
+            return call(self.n, self.contract, data, frm=OWNER, override=override, gas=GAS_LIMIT_MAX), None      # 送れる枠より重い道は「成功」にしない（12-23）
         except RuntimeError as e:
             return None, e
 
@@ -1112,6 +1119,11 @@ class Chain(threading.Thread):
                     self.wait[user] = before
                 self.back_off(user)
 
+    def for_tip(self, bal_wei, profit_usd):
+        """チップに使ってよい残高。Polygon は利益が小さい清算で POL を使い切らない（毎朝の RAIN と、値段の更新の後ろに並ぶ清算の分を残す）。"""
+        keep = TIP_KEEP_WEI.get(self.n, 0) if profit_usd < TIP_KEEP_UNDER_USD else 0
+        return bal_wei if bal_wei is None or not keep else max(0, bal_wei - keep)
+
     def _handle(self, user, head):
         t_detect = time.time()
         self.s["candidates"] += 1
@@ -1130,15 +1142,24 @@ class Chain(threading.Thread):
         if bal_wei is not None:
             bal_wei = max(0, bal_wei - outbox(self.n).wei)      # 結果を待っている取引が使いうる分は残す
         cap_gas = 1_200_000 if self.n != "arbitrum" else 2_500_000  # Arbitrum は L1 分もガスに含まれる
+        # 12-23 16:00：2 段の道と DODO は 120 万では足りない（12-05 の Polygon の 6 件は 131〜205 万。見積もりなしで送るとガス切れで必ず取り消しになる）
+        # 一部だけ返す大きい借金（size が付く）は、直の道でも値が大きく動いてガスが増えるので同じ扱い
+        two_step = str(best.get("fee", "")).startswith(("hop", "dodo")) or bool(best.get("size"))
+        if self.n == "polygon":
+            cap_gas = GAS_LIMIT_MAX      # POL は安い（300 万ガスを 500 gwei で 0.11 ドル）
+        elif two_step and self.n.split("@")[0] != "ethereum":
+            cap_gas = 2_500_000
         max_fee, tip = bid(self.n, best["profit_usd"], base, tip_std, cap_gas, native, self.c["l1_fee_usd"], self.limits,
                            self.ledger.loss_today() if self.ledger else 0.0,
-                           bal_wei)
+                           self.for_tip(bal_wei, best["profit_usd"]))
         cost_cap = cap_gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]
         net = best["profit_usd"] - cost_cap
         ev = {"chain": self.n, "block": head, "user": user, "t": time.time(), "mode": MODE, **best,
               "gas_cost_cap_usd": round(cost_cap, 6), "net_usd_worst": round(net, 6), "cap_gas": cap_gas, "balance_wei": bal_wei,
               "base_gwei": base / 1e9, "tip_gwei": tip / 1e9, "tip_std_gwei": tip_std / 1e9, "max_fee_gwei": max_fee / 1e9,
               "tag": getattr(TAG, "v", "latest"), "t_detect": t_detect}
+        if two_step and cap_gas < 2_500_000:      # Ethereum はガスが高く、枠を広げるとチップが下がるので、送る前に実際のガスを見積もる
+            ev["need_estimate"] = True
         if net > 0:
             self.s["sim_positive"] += 1
             if self.s["sim_best_net_usd"] is None or net > self.s["sim_best_net_usd"]:
@@ -1168,7 +1189,9 @@ class Chain(threading.Thread):
             return
         # 12-23：上限のガス（cap_gas）で数えた費用が 1 回の上限を超えるときは、必ず見送りになるので、実際の見積もりで数え直す
         # （Arbitrum の cap_gas は 250 万。12-05 の基本料金 0.37 gwei でも 約 1.4 ドルになり、利益が何百ドルでも 1 ドルの上限で止まっていた）
-        if ev["net_usd_worst"] >= SAFETY_USD and ev["gas_cost_cap_usd"] <= (limits or self.limits).get("x_per_tx_usd", 0):
+        # 12-23 16:30：残高で払えない枠のときも見積もる（ガスの枠を 250 万に広げたので、残高の少ない Base などで送信そのものが断られる）
+        short = ev.get("balance_wei") is not None and ev["cap_gas"] * max_fee > ev["balance_wei"]
+        if not short and not ev.get("need_estimate") and ev["net_usd_worst"] >= SAFETY_USD and ev["gas_cost_cap_usd"] <= (limits or self.limits).get("x_per_tx_usd", 0):
             # 12-20（要因 1）：ガスの上限（cap_gas）で払っても黒字なら、見積もり（eth_estimateGas）を待たずに上限で送る。
             # 払うのは実際に使ったガスだけ（上限ではない）。損の上限は cap_gas × max_fee で、送る前の判断に入っている
             gas = min(ev["cap_gas"], GAS_LIMIT_MAX)
@@ -1179,6 +1202,9 @@ class Chain(threading.Thread):
             est = int(rpc(self.n, "eth_estimateGas", [{"from": OWNER, "to": self.contract, "data": "0x" + data0.hex()}]), 16)
             gas = min(int(est * 1.3), GAS_LIMIT_MAX)
             room = min((limits or self.limits).get("x_per_tx_usd", 0), self.limits.get("n_daily_loss_usd", 0) - self.ledger.loss_today()) * 0.999 - self.c["l1_fee_usd"]
+            if limits is None and ev.get("base_gwei") and (short or ev.get("need_estimate")):      # チップも実際のガスで決め直す（枠で決めた値だと 1 回の上限に当たる）
+                max_fee, tip = bid(self.n, best["profit_usd"], int(ev["base_gwei"] * 1e9), int(ev["tip_std_gwei"] * 1e9), gas, native, self.c["l1_fee_usd"],
+                                   self.limits, self.ledger.loss_today(), self.for_tip(ev.get("balance_wei"), best["profit_usd"]))
             if ev.get("base_gwei"):
                 max_fee = fit_fee(max_fee, int(ev["base_gwei"] * 1.125e9) + tip, gas, native, room, ev.get("balance_wei"))
             cost = gas * max_fee / 1e18 * native + self.c["l1_fee_usd"]

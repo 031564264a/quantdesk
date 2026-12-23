@@ -11,12 +11,15 @@ n_daily_loss_usd: 20       # 12-23 オーナー指示で 2 → 20。1日の損�
 # 12-23 13:20 オーナー許可「はい」（P169 の提案どおり）：avalanche 25 → 230、gnosis 5 → 1000、hyperevm 1 → 20、base 0.5 → 0.85。
 # 12-05 の底の基本料金の中央値は avalanche 191・gnosis 12.8・hyperevm 39・base 0.35（最大 1.13）で、前の値では送れない時があった。
 # 新しい値は、150 万ガスの清算が 1 回の上限（x_per_tx_usd 2 ドル）に届く値段の少し下。金額の上限は変えていない。
-max_gas_gwei: {ethereum: 0.7, arbitrum: 3, base: 0.85, polygon: 500, optimism: 0.5, scroll: 0.5, ink: 0.5, gnosis: 1000, mantle: 100, avalanche: 230, bsc: 1, hyperevm: 20, celo: 250}
+# 12-23 16:00：ethereum 0.7 → 2、arbitrum 3 → 5、base 0.85 → 2、polygon 500 → 3000、optimism 0.5 → 2、gnosis 1000 → 2500、avalanche 230 → 570、hyperevm 20 → 50。
+# 決め方は 13:20 と同じ（150 万ガスで 1 回の上限に届く値段の前後。先に止めるのは金額の上限）。polygon だけは POL が安く、3000 gwei・400 万ガスで約 0.9 ドル。
+# 12-05 の Polygon の大口 60 件のうち 13 件（上乗せの 21%）は、500 gwei の上限だけで勝者の値段に届かなかった。
+max_gas_gwei: {ethereum: 2, arbitrum: 5, base: 2, polygon: 3000, optimism: 2, scroll: 0.5, ink: 0.5, gnosis: 2500, mantle: 100, avalanche: 570, bsc: 1, hyperevm: 50, celo: 250}
 # 12-23 オーナー許可「rainも時刻の直前に送る」：時刻に合わせて 8 本続けて送る単位だけの、1 本のガス価格の上限（gwei）。前は無し → 2700。
-# 8 本の合計が最悪でも x_per_tx_usd（1 ドル）に入る値段に、送る係がさらに下げる。過去 14 日の勝者のうち 5 日は 1,361 gwei 以下だった。
+# 8 本の合計が最悪でも 1 ドル（ai_live.py の timed_cap で固定。x_per_tx_usd を上げても変わらない）に入る値段に、送る係がさらに下げる。過去 14 日の勝者のうち 5 日は 1,361 gwei 以下だった。
 burst_max_gwei: {fb_keeper_rain_poly: 2700}
 # 12-23 オーナー許可「2ドルに上げてください」：利息だけで割れる清算だけの、ガス価格の上限（gwei）。表に無いチェーンは max_gas_gwei のまま。
-# 前は polygon 500・base 0.5。Polygon の同じ形の大口の勝者は 5.1 万〜22.1 万 gwei。金額は x_per_tx_usd（2 ドル）で止まる。
+# 前は polygon 500・base 0.5。Polygon の同じ形の大口の勝者は 5.1 万〜22.1 万 gwei。金額は下の interest_max_usd で止まる。
 # 12-23 11:00：polygon 60000 → 400000、ethereum 10 を追加（前は max_gas_gwei の 0.7）。08:36 の Ethereum は 0.70 gwei で頭打ちになり、5.41 gwei の相手に
 # 10.98 ドルを取られた。Polygon の同じ形の大口（約 1,900〜2,400 ドル）の勝者は 22 万〜47 万 gwei。払う額は下の interest_max_usd で止まる。notes/2026-12-23-1100-why-no-profit.md
 interest_max_gwei: {polygon: 400000, base: 3, ethereum: 10}

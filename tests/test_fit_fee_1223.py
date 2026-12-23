@@ -32,7 +32,7 @@ def test_fit_fee(m):
 
 def test_limits_file_and_timed_cap():
     lim = ai_live.load_limits()
-    assert lim["max_gas_gwei"]["arbitrum"] == 3 and lim["x_per_tx_usd"] <= lim["n_daily_loss_usd"] == 20 and lim["X_total_at_risk_usd"] == 150
+    assert lim["max_gas_gwei"]["arbitrum"] == 5 and lim["x_per_tx_usd"] <= lim["n_daily_loss_usd"] == 20 and lim["X_total_at_risk_usd"] == 150
     assert ai_live.timed_cap(lim) == 1 and ai_live.timed_cap({"x_per_tx_usd": 0.5, "n_daily_loss_usd": 2}) == 0.5 and ai_live.timed_cap({}) == 0
 
 

@@ -27,6 +27,7 @@ FEED_BURST = {"fb_liq_moola_celo": {
     "tip_gwei": 2.0}}
 DROP = 0.985                 # 試算で仮に置く値段：今の 98.5%
 MIN_USD = 5.0                # 仮の試算の受け取りがこれ未満なら送らない（外れのガス代に見合わない）
+TX_USD = 2.0                 # 3 本の合計の上限。全体の 1 回の上限を 5 ドルに上げても、許可をもらったときの 2 ドルのまま（12-23）
 DAY_USD = 3.0                # この単位の 1 日（UTC）の損の上限。オーナーに示した見込み（1 日 約 2.9 ドル）に合わせた
 MAX_GAS = 3_000_000
 ARM_MIN, ARM_MAX = 8, 300    # 予定の何秒前の依頼を受けるか
@@ -103,7 +104,7 @@ def plan(api, unit, to, data, at, limits):
     worst = gas * top / 1e18 * npx                            # 1 本の最悪
     if usd < max(MIN_USD, 3 * worst * n):
         raise RuntimeError(f"受け取りの見込みが小さい（{usd:.2f} ドル）")
-    if worst * n > limits.get("x_per_tx_usd", 0):
+    if worst * n > min(limits.get("x_per_tx_usd", 0), TX_USD):
         raise RuntimeError("1 回の上限")
     bal = int(api.rpc(chain, "eth_getBalance", [api.OWNER, "latest"], timeout=4), 16)
     if bal < gas * top * n:

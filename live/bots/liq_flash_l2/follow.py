@@ -59,23 +59,47 @@ SPLIT_STEPS = (1, 2, 3, 4, 6, 8, 10, 14, 20)
 # 12-23 13:17 オーナー指示「利益が出る方を優先」（notes/2026-12-23-1250-polygon-dodo-route.md）：DODO V2 のプールでも売る。
 # 契約が DODO 版（bot.py の ch.dodo）のときだけ。まねた相手 0x5f6ff18d4bd6b4b8a72566de92993d7197a91dfa（99489697）
 DODO_MIN_USD = 3000      # 小さい清算では今までの道の方が残る（99498139：借入 1,169 ドルで 64.2 → 56.9 ドル）
-DODO_POOL, DODO_BASE, DODO_QUOTE = ("0x1093ced81987bf532c2b7907b2a8525cd0c17295", "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270",
-                                    "0x2791bca1f2de4661ed88a30c99a7a9449aa84174")      # WPOL を売って USDC.e を受け取る
-DODO_TAIL = {"0xc2132d05d31c914a87c6611c10748aeb04b58e8f": 100, "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359": 100,      # 借入が USDT・USDC・DAI・WETH なら
+_USDCE, _USDC = "0x2791bca1f2de4661ed88a30c99a7a9449aa84174", "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359"
+DODO_POOLS = {      # 担保 → (プール, 受け取る通貨)。担保はどれもプールの base（sellBase）
+    "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270": ("0x1093ced81987bf532c2b7907b2a8525cd0c17295", _USDCE),      # WPOL
+    # 12-23 15:40（notes/2026-12-23-1600-crash-day-weights.md）：12-05 の大口 60 件のうち 28 件（上乗せの 69%）で勝者が使っていた 2 つ
+    "0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6": ("0x4b2d96a6b63609ce629888e0829673c577aa97eb", _USDC),       # WBTC
+    "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619": ("0x4b543e89351faa242cb0172b2da0cdb52db699b4", _USDCE),      # WETH
+}
+DODO_TAIL = {"0xc2132d05d31c914a87c6611c10748aeb04b58e8f": 100, _USDC: 100, _USDCE: 100,      # 借入が受け取る通貨と違えば
              "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063": 100, "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619": 500}      # Uniswap v3 で続けて替える
 
 
 def dodo_path(coll, debt):
-    """FlashLiquidatorDodo の DODO の道：担保 ffffff プール USDC.e [手数料 借入]。使えない組なら None。"""
+    """FlashLiquidatorDodo の DODO の道：担保 ffffff プール 受け取る通貨 [手数料 借入]。使えない組なら None。"""
     c, d, x = coll.lower(), debt.lower(), lambda a: bytes.fromhex(a[2:])
-    if c != DODO_BASE or (d != DODO_QUOTE and d not in DODO_TAIL):
+    pool, quote = DODO_POOLS.get(c, (None, None))
+    if not pool or d == c or (d != quote and d not in DODO_TAIL):
         return None
-    p = x(c) + b"\xff\xff\xff" + x(DODO_POOL) + x(DODO_QUOTE)
-    return p if d == DODO_QUOTE else p + DODO_TAIL[d].to_bytes(3, "big") + x(d)
+    p = x(c) + b"\xff\xff\xff" + x(pool) + x(quote)
+    return p if d == quote else p + DODO_TAIL[d].to_bytes(3, "big") + x(d)
 
 
 def is_dodo(path):
     return path[20:23] == b"\xff\xff\xff"
+
+
+def pools(path):
+    """道が通るプール（通貨の組と手数料、DODO はプールの番地）。同じプールを 2 本の道で使うと、別々に聞いた受取額は足せない。"""
+    out = set()
+    if is_dodo(path):
+        out.add(path[23:43])
+        path = path[43:]
+    for i in range(0, len(path) - 42, 23):
+        out.add((frozenset((path[i:i + 20], path[i + 23:i + 43])), path[i + 20:i + 23]))
+    return out
+
+
+def steps(cap, dodo):
+    """見積もる量（きざみの数）。DODO は量が多くても値段がほとんど下がらないので、返せる上限までの 8 等分と、
+    ほかの道の分（1,000〜6,000 ドル）を残した量も聞く（前は 1 本 1 万ドルで頭打ち）。"""
+    more = {*(cap * i // 8 for i in range(1, 9)), *(cap - k for k in (2, 4, 8, 12))} if dodo else set()
+    return sorted({k for k in {*SPLIT_STEPS, *more} if 0 < k <= cap})
 
 
 def best_split(quotes, cap, unit_cost):
@@ -212,13 +236,14 @@ class Follow(threading.Thread):
         top = max(one, key=lambda x: x[0])
         c = top[1][0]
         _, _, c_dec, c_px, c_usd = next(x for x in cols if x[0] == c)
-        small, legs = min(o[1] for _, o in one if o[0] == c), {}
-        for p, o in one:
-            if o[0] == c and o[1] == small:
-                mid = o[4][23:43] if len(o[4]) > 43 else b""       # 途中の通貨が違えば、使うプールは全部別（受取額を足してよい）
-                if mid not in legs or p > legs[mid][0]:
-                    legs[mid] = (p, o[4])
-        top3 = sorted(legs.values(), key=lambda x: (not is_dodo(x[1]), -x[0]))[:3]      # DODO は量が多いほど有利なので、小さい額の順位では落とさない
+        small, top3, used = min(o[1] for _, o in one if o[0] == c), [], set()
+        # DODO は量が多いほど有利なので、小さい額の順位では落とさない。使うプールが重ならない道だけを足す（12-23 15:50：USDC→DAI の薄いプールを
+        # DODO の続きとほかの道の両方で使い、98479238・98482446 が取り消しになっていた）
+        for p, path in sorted(((p, o[4]) for p, o in one if o[0] == c and o[1] == small), key=lambda x: (not is_dodo(x[1]), -x[0])):
+            uses = pools(path) | {path[23:43] if len(path) > 43 else b""}      # 途中の通貨も別にする（前からの決まり）
+            if len(top3) < 3 and not uses & used:
+                top3.append((p, path))
+                used |= uses
         paths = [p for _, p in sorted(top3, key=lambda x: -x[0])]
         if len(paths) < 2:
             return []
@@ -226,7 +251,7 @@ class Follow(threading.Thread):
         cap = int(min(d_usd / 2, (c_usd - 1000) / bonus) // SPLIT_UNIT)      # 半分まで。残る担保も 1,000 ドルを切らせない（MustNotLeaveDust）
         amt = int(d_bal * SPLIT_UNIT / d_usd)
         got = int(amt * d_px * bonus / c_px * 10 ** c_dec / 10 ** d_dec)
-        ask = [(i, k, (c, amt * k, got * k, "", p)) for i, p in enumerate(paths) for k in SPLIT_STEPS if k <= cap]
+        ask = [(i, k, (c, amt * k, got * k, "", p)) for i, p in enumerate(paths) for k in steps(cap, is_dodo(p))]
         quotes = [{} for _ in paths]
         for i in range(0, len(ask), QUOTE_CHUNK):
             part = ask[i:i + QUOTE_CHUNK]
@@ -261,9 +286,9 @@ class Follow(threading.Thread):
         return [int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else None for ok, b in res]
 
     def quote_dodo(self, part):
-        """DODO で受け取る USDC.e を聞き、続きがあれば Uniswap v3 の見積もりに渡す。"""
+        """DODO で受け取る額を聞き、続きがあれば Uniswap v3 の見積もりに渡す。"""
         a = self.api
-        res = a.multicall(self.n, [(DODO_POOL, a.sel("querySellBase(address,uint256)") + encode(["address", "uint256"], [a.OWNER, o[2]])) for o in part])
+        res = a.multicall(self.n, [("0x" + o[4][23:43].hex(), a.sel("querySellBase(address,uint256)") + encode(["address", "uint256"], [a.OWNER, o[2]])) for o in part])
         got = [int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else None for ok, b in res]
         tail = [i for i, o in enumerate(part) if got[i] and len(o[4]) > 63]
         if tail:
@@ -444,7 +469,7 @@ class Follow(threading.Thread):
             why = "not_cash"
         elif best["profit_usd"] - cost < a.SAFETY_USD:
             why = "not_positive"
-        elif self.balance is not None and self.balance < (gas + 21000) * (price + 1):
+        elif self.balance is not None and self.balance - self.box.wei < (gas + 21000) * (price + 1):      # 結果を待っている取引が使いうる分は残す
             why = "balance"
         else:
             why = a.preflight(cost, ch.limits, ch.ledger, self.n, price + 1, 0)

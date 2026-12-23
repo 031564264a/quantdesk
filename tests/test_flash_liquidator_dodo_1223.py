@@ -128,12 +128,13 @@ def test_artifact_is_the_tested_contract(d):
 
 
 # ---- bot の側 ----
-WPOL, USDT, USDCE = F.DODO_BASE, "0xc2132d05d31c914a87c6611c10748aeb04b58e8f", F.DODO_QUOTE
+WPOL, USDT, USDCE = "0x0d500b1d8e8ef31e21c99d1db9a6444d3adf1270", "0xc2132d05d31c914a87c6611c10748aeb04b58e8f", F._USDCE
+POOL = F.DODO_POOLS[WPOL][0]
 
 
 def test_dodo_path_shape():
     p = F.dodo_path(WPOL, USDT)
-    assert len(p) == 86 and F.is_dodo(p) and p[:20].hex() == WPOL[2:] and p[23:43].hex() == F.DODO_POOL[2:] and p[43:63].hex() == USDCE[2:] and p[-20:].hex() == USDT[2:]
+    assert len(p) == 86 and F.is_dodo(p) and p[:20].hex() == WPOL[2:] and p[23:43].hex() == POOL[2:] and p[43:63].hex() == USDCE[2:] and p[-20:].hex() == USDT[2:]
     assert len(F.dodo_path(WPOL, USDCE)) == 63 and F.dodo_path(USDT, WPOL) is None and F.dodo_path(WPOL, "0x" + "ab" * 20) is None
 
 
@@ -154,8 +155,103 @@ def test_dodo_quote_feeds_the_tail_and_keeps_order():
 
     def mc(n, calls):
         seen.append([to for to, _ in calls])
-        return [(True, encode(["uint256", "uint256"], [900 if to == F.DODO_POOL else 890, 0])) for to, _ in calls]
+        return [(True, encode(["uint256", "uint256"], [900 if to == POOL else 890, 0])) for to, _ in calls]
     f.api.multicall = mc
     uni = bot.v3_path([WPOL, USDT], [500])
     got = f.quote([(WPOL, 1, 1000, "u", uni), (WPOL, 1, 1000, "dodo", F.dodo_path(WPOL, USDT)), (WPOL, 1, 1000, "dodo", F.dodo_path(WPOL, USDCE))])
-    assert got == [890, 890, 900] and seen[0] == [F.DODO_POOL] * 2
+    assert got == [890, 890, 900] and seen[0] == [POOL] * 2
+
+
+WBTC, WETH, USDC, DAI = "0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6", "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619", F._USDC, "0x8f3cf7ad23cd3cadbd9735aff958023239c6a063"
+
+
+@pytest.mark.parametrize("coll,quote", [(WBTC, USDC), (WETH, USDCE)])
+def test_wbtc_and_weth_pools(coll, quote):
+    p = F.dodo_path(coll, quote)
+    assert len(p) == 63 and p[23:43].hex() == F.DODO_POOLS[coll][0][2:] and p[-20:].hex() == quote[2:]
+    assert F.dodo_path(coll, USDT)[43:63].hex() == quote[2:] and F.dodo_path(coll, coll) is None
+    assert F.dodo_path(WBTC, WETH)[-23:-20] == (500).to_bytes(3, "big")
+
+
+def test_pools_find_a_shared_tail():
+    """98479238・98482446：USDC→DAI の薄いプールを 2 本の道で使い、受取額を足してしまっていた。"""
+    dodo, hop = F.dodo_path(WBTC, DAI), bot.v3_path([WBTC, USDC, DAI], [500, 100])
+    assert F.pools(dodo) & F.pools(hop) and not F.pools(dodo) & F.pools(bot.v3_path([WBTC, WETH, DAI], [500, 3000]))
+    assert F.pools(bot.v3_path([USDC, DAI], [100])) == F.pools(bot.v3_path([DAI, USDC], [100])) and len(F.pools(dodo)) == 2
+
+
+def test_steps_reach_the_cap_only_for_dodo():
+    assert max(F.steps(110, True)) == 110 and max(F.steps(110, False)) == 20 and max(F.steps(5, True)) == 5 and F.steps(0, True) == []
+
+
+def test_split_never_uses_a_pool_twice():
+    ch = NS(n="polygon", s={}, split=True, dodo=True, c=bot.CHAINS["polygon"],
+            positions=lambda u: ([(DAI, 100_000 * 10 ** 18, 18, 10 ** 8, 100_000.0)], [(WBTC, 60_000 * 10 ** 18, 18, 10 ** 8, 60_000.0)]))
+    f = F.Follow(ch, bot)
+    f.quote = lambda part: [o[2] - (o[2] // 50 if F.is_dodo(o[4]) else o[2] ** 2 // (100_000 * 10 ** 18)) for o in part]
+    plan = f.make_plan(USER)[0]
+    assert plan["fee"].startswith("split:") and plan["amount"] > 20_000 * 10 ** 18      # 前は 1 本 1 万ドルで頭打ち
+    legs, used = F.decode(["uint16[]", "bytes[]"], plan["path"])[1], set()
+    for p in legs:
+        assert not F.pools(p) & used
+        used |= F.pools(p)
+
+
+def _handled(n, fee):
+    """_handle が send に渡す中身。"""
+    ch, got = bot.Chain.__new__(bot.Chain), []
+    ch.n, ch.c, ch.limits, ch.ledger, ch.reserves, ch.wait, ch.big, ch.contract = n, {"l1_fee_usd": 0.0}, bot.load_limits(), None, {}, {}, set(), bot.DRY_ADDR
+    ch.s = dict.fromkeys(("candidates", "sim_ok", "sim_positive", "skipped"), 0) | {"sim_best_net_usd": None}
+    ch._quotes = {}
+    ch.ask_quotes = lambda head: None
+    ch.quotes = lambda head: (1.0, (10 ** 9, 2 * 10 ** 9, 0))
+    ch.simulate = lambda u: {"profit_usd": 50.0, "fee": fee, "debt": USDC, "collateral": WETH}
+    ch.send = lambda best, ev, *a: got.append(ev)
+    return ch, got
+
+
+@pytest.mark.parametrize("n,fee,cap,est", [("polygon", "direct:500", 3_000_000, None), ("polygon", "dodo", 3_000_000, None), ("base", "hop:weth:500/500", 2_500_000, None),
+                                           ("base", "direct:500", 1_200_000, None), ("arbitrum", "direct:500", 2_500_000, None), ("ethereum", "hop:x:500/500", 1_200_000, True)])
+def test_gas_room_for_two_step_routes(monkeypatch, n, fee, cap, est):
+    monkeypatch.setattr(bot, "MODE", "send")
+    monkeypatch.setattr(bot, "preflight", lambda *a: None)
+    ch, got = _handled(n, fee)
+    ch._handle(USER, 1)
+    assert got[0]["cap_gas"] == cap and got[0].get("need_estimate") is est
+
+
+def _send(monkeypatch, n, est, ev_x, profit, max_fee, tip, bal):
+    """send が preflight に渡す（費用, maxFeePerGas）。実際には送らない。"""
+    import types
+    seen, polls = [], []
+    ch = bot.Chain.__new__(bot.Chain)
+    ch.n, ch.c, ch.limits, ch.contract, ch.ledger = n, {"l1_fee_usd": 0.0}, bot.load_limits(), bot.DRY_ADDR, types.SimpleNamespace(loss_today=lambda: 0.0)
+    ch.s = {"skipped": 0}
+    monkeypatch.setattr(bot, "quiet", lambda n: False)
+    monkeypatch.setattr(bot, "log_event", lambda e: polls.append(e["event"]))
+    monkeypatch.setattr(bot, "rpc", lambda c, m, p, *a: hex(est))
+    monkeypatch.setattr(bot, "preflight", lambda cost, lim, led, c, mf, base: seen.append((cost, mf)) or "stop")
+    debt = next(iter(bot.CASH_TOKENS[n]))
+    best = {"debt": debt, "collateral": WETH, "amount": 1, "path": "", "profit": 10 ** 8, "profit_usd": profit, "debt_price": 10 ** 8, "debt_dec": 6}
+    ch.send(best, {"user": USER, "net_usd_worst": 1.0, "gas_cost_cap_usd": 1.0, "balance_wei": bal, "tip_std_gwei": 0.001, **ev_x}, max_fee, tip, 1500.0)
+    return seen, polls
+
+
+def test_low_balance_chain_still_sends(monkeypatch):
+    """Base 0.00057 ETH・基本料金 0.3 gwei：250 万の枠では残高を超えるが、実際のガス 100 万なら払える。"""
+    bal = 570_000_000_000_000
+    seen, _ = _send(monkeypatch, "base", 1_000_000, {"cap_gas": 2_500_000, "base_gwei": 0.3}, 50.0, 601_000_000, 1_000_000, bal)
+    assert seen and 1_300_000 * seen[0][1] <= bal and seen[0][1] >= 0.3375e9
+
+
+def test_ethereum_two_step_rebids_with_real_gas(monkeypatch):
+    seen, _ = _send(monkeypatch, "ethereum", 1_700_000, {"cap_gas": 1_200_000, "base_gwei": 0.3, "need_estimate": True}, 50.0, 2 * 10 ** 9, 15 * 10 ** 8, 10 ** 17)
+    assert seen and seen[0][0] <= 5.0
+
+
+def test_small_profit_keeps_pol():
+    ch = bot.Chain.__new__(bot.Chain)
+    ch.n = "polygon"
+    assert ch.for_tip(12 * 10 ** 18, 5.0) == 4 * 10 ** 18 and ch.for_tip(12 * 10 ** 18, 500.0) == 12 * 10 ** 18 and ch.for_tip(None, 5.0) is None and ch.for_tip(1, 5.0) == 0
+    ch.n = "base"
+    assert ch.for_tip(5, 1.0) == 5

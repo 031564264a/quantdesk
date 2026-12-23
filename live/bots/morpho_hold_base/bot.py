@@ -203,7 +203,7 @@ def risk_check(limits, ledger, repay_usd, gas_cap_usd, max_fee_wei, base_fee_wei
         return "kill_switch"
     if repay_usd > MAX_REPAY_USD + 1e-9:
         return "repay_over_cap"
-    if repay_usd * DRAWDOWN + gas_cap_usd > limits.get("x_per_tx_usd", 0):
+    if repay_usd * DRAWDOWN + gas_cap_usd > min(limits.get("x_per_tx_usd", 0), 2):      # 全体の 1 回の上限を 5 ドルに上げても、この bot は前の 2 ドルのまま
         return "per_tx_limit"
     # 12-23：全体の上限が 150 ドル・1 日が 20 ドルに上がっても、担保を持ち続けるこの bot は始めの約束（合計 10 ドル・1 日 2 ドル）のまま
     if ledger.day()["loss_usd"] + gas_cap_usd > min(limits.get("n_daily_loss_usd", 0), 2):

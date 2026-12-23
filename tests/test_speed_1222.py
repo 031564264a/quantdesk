@@ -80,7 +80,7 @@ def test_simulate_picks_best_direct_route_and_skips_hops(monkeypatch):
     monkeypatch.setattr(c, "positions", lambda u: ([(D, 10**9, 6, 10**8, 1000.0)], [(A, 10**21, 18, 10**8, 2000.0)]))
     pays = {100: None, 500: 3, 3000: 8, 10000: None}
 
-    def call(n, to, data, frm=None, override=None, block="latest"):
+    def call(n, to, data, frm=None, override=None, block="latest", gas=None):
         fee = next((f for f in pays if m.v3_path([A, D], [f]) in data), "hop")
         seen.append(fee)
         if pays.get(fee) is None:
