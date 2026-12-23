@@ -26,8 +26,11 @@
              （notes/2026-12-18-1645-aikawa-research.md の提案。当たりの 6 割以上がこれ）
 """
 import argparse
+import atexit
 import json
+import os
 import subprocess
+import threading
 import sys
 from collections import defaultdict
 
@@ -92,8 +95,32 @@ AUTO_PUBLIC_MIN_SENDERS = 5
 AUTO_PUBLIC_MAX_EACH = 2
 
 
+_CAT = {}                                                    # 作業フォルダ → 動かしたままの git cat-file --batch
+_CAT_LOCK = threading.Lock()
+
+
 def git_show(path):
-    return subprocess.run(["git", "show", f"origin/wiki:{path}"], capture_output=True, check=True).stdout
+    """wiki のファイルの中身。1 件ごとに git を起動すると 3,250 件で 1 分を超えるので、1 つの git cat-file --batch に続けて聞く（12-23）。
+    無いファイルは今までどおり CalledProcessError。"""
+    ref = f"origin/wiki:{path}"
+    with _CAT_LOCK:
+        here = os.getcwd()
+        p = _CAT.get(here)
+        if p is None or p.poll() is not None:
+            p = _CAT[here] = subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+            atexit.register(p.kill)
+        p.stdin.write(ref.encode() + b"\n")
+        p.stdin.flush()
+        head = p.stdout.readline().split()
+        if len(head) != 3 or head[1] != b"blob":
+            if len(head) == 3 and head[2].isdigit():         # フォルダなど。中身を読み捨てて次に備える
+                p.stdout.read(int(head[2]) + 1)
+            raise subprocess.CalledProcessError(128, ["git", "cat-file", "--batch", ref], stderr=b" ".join(head))
+        size = int(head[2])
+        out = p.stdout.read(size + 1)
+    if len(out) != size + 1:
+        raise subprocess.CalledProcessError(1, ["git", "cat-file", "--batch", ref], stderr="途中で切れた".encode())
+    return out[:size]
 
 
 def list_answers():
