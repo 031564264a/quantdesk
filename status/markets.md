@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-23 10:58 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-23 11:01 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -31,9 +31,9 @@
 | comp2_ethereum_0x8e4e02 |  | 0.0 | 1 | 0.28 | 0.28 | 1 | 0.0 | 0.0 | 0xd1c6aca7 |
 | comp2_base_0xfd68f9 |  | 0.0 | 11 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x1fb6b07e |
 | comp2_sei_0xc3c9e3 |  | 0.0 | 5 | 0.0 | 0.0 | 3 | 0.25 | 0.0 | 0xca44ea3a 0xaf23e0e3 0x2a33f05f |
-| comet_ethereum_0x3afdc9 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x2641ae0d |
-| comet_ethereum_0xc3d688 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x2641ae0d |
-| comet_ethereum_0xa17581 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x2641ae0d |
+| comet_ethereum_0x3afdc9 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x2641ae0d |
+| comet_ethereum_0xc3d688 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x2641ae0d |
+| comet_ethereum_0xa17581 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x2641ae0d |
 | comp2_avalanche_0xd8fcda |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | euler_plasma_0x363131 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x8ef082b1 |
 | aave_auto_fantom_0x9fad24 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |

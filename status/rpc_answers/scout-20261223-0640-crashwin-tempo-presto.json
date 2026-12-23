@@ -3,7 +3,7 @@
  "chain": "tempo-presto",
  "by": "scout",
  "asked": "12-05 00:00〜10:00 JST の清算（Liquity 型・Aave 型・Compound 型）を番地を絞らず探す。公開ノードが断ったチェーン",
- "answered_at": "2026-12-23 10:46:22 JST",
+ "answered_at": "2026-12-23 10:59:15 JST",
  "lane": "research",
  "calls": [
   {
@@ -22,9 +22,9 @@
      "toBlock": "0x31cc772"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x31cb3eb",
    "max_calls": 30
@@ -45,12 +45,9 @@
      "toBlock": "0x31cdafa"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
-   "failed_from_block": "0x31cd713",
-   "max_calls": 30
+   "result": [],
+   "chunks": 3,
+   "chunk_blocks": 4000
   },
   {
    "method": "eth_getLogs",
@@ -68,9 +65,9 @@
      "toBlock": "0x31cee82"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "RemoteDisconnected: Remote end closed connection without response",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 4000,
    "failed_from_block": "0x31cdafb",
    "max_calls": 30
@@ -91,7 +88,7 @@
      "toBlock": "0x31d020a"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -109,7 +106,7 @@
      "toBlock": "0x31d1592"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -127,7 +124,7 @@
      "toBlock": "0x31d291a"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -145,7 +142,7 @@
      "toBlock": "0x31d3ca2"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -163,7 +160,7 @@
      "toBlock": "0x31d502a"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "RemoteDisconnected: Remote end closed connection without response"
   },
   {
    "method": "eth_getLogs",
@@ -181,7 +178,7 @@
      "toBlock": "0x31d63b2"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -199,7 +196,7 @@
      "toBlock": "0x31d773a"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -217,7 +214,7 @@
      "toBlock": "0x31d8ac2"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -235,7 +232,7 @@
      "toBlock": "0x31d9e4a"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -253,7 +250,7 @@
      "toBlock": "0x31db1d2"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   },
   {
    "method": "eth_getLogs",
@@ -271,8 +268,9 @@
      "toBlock": "0x31db912"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "URLError: <urlopen error [Errno 111] Connection refused>"
   }
  ],
- "incomplete": 14
+ "relay_down": 13,
+ "incomplete": 13
 }
