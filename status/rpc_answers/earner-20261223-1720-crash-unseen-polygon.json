@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "earner",
  "asked": "12-05 の値下がりで、まだ数えていない清算・報酬の印 38 個（番地を絞らない）",
- "answered_at": "2026-12-23 18:06:35 JST",
+ "answered_at": "2026-12-23 18:24:14 JST",
  "lane": "research",
  "calls": [
   {
@@ -57,14 +57,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
    },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x5de63a7",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -117,11 +117,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
    },
-   "ms": 10200.3
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5deb1c7",
+   "max_calls": 30
   }
- ],
- "busy": 2
+ ]
 }
