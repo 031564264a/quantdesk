@@ -3,7 +3,7 @@
  "chain": "ethereum",
  "by": "scout",
  "asked": "Yamato（Ethereum の円の借入）の償還・sweep を誰がいつ呼んだか（報酬 1%）",
- "answered_at": "2026-12-24 04:58:31 JST",
+ "answered_at": "2026-12-24 06:15:24 JST",
  "lane": "research",
  "calls": [
   {
@@ -51,7 +51,8 @@
      "toBlock": "0x18e6e0c"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 737.6
   },
   {
    "method": "eth_getLogs",
@@ -62,7 +63,12 @@
      "toBlock": "0x18e8194"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 1000,
+   "failed_from_block": "0x18e75dd",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -73,7 +79,8 @@
      "toBlock": "0x18e951c"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 972.5
   },
   {
    "method": "eth_getLogs",
@@ -84,7 +91,8 @@
      "toBlock": "0x18ea8a4"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1014.8
   },
   {
    "method": "eth_getLogs",
@@ -95,7 +103,39 @@
      "toBlock": "0x18ebc2c"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [
+    {
+     "removed": false,
+     "logIndex": "0xd3",
+     "transactionIndex": "0x17",
+     "transactionHash": "0x5a4c285a9d73d0dc62544c30fce0b8ff5313577a1742746e0a6a460f2b0b6787",
+     "blockHash": "0x69f0bf09efd47e449a338b966cbc022a5c4abf672a280fd6931ed7900253cc45",
+     "blockNumber": "0x18eaaf5",
+     "blockTimestamp": "0x6ac3c38b",
+     "address": "0x02fe72b2e9ff717ebf3049333b184e9cd984f257",
+     "data": "0x000000000000000000000000000000000000000000002be280becb6bf1200000",
+     "topics": [
+      "0x0516911bcc3a0a7412a44601057c0a0a1ec628bde049a84284bc428866534488",
+      "0x000000000000000000000000932759561a5736d823fd60aa57e2b186cde0c980"
+     ]
+    },
+    {
+     "removed": false,
+     "logIndex": "0x18b",
+     "transactionIndex": "0x82",
+     "transactionHash": "0x5bcc6d3050be30982437cc99acfe34e45868c35c0a4661567f83eb968fe11374",
+     "blockHash": "0xf2446445b108b84daedc29f32a1380ba029eefcd81ff9811381cf33f2444b983",
+     "blockNumber": "0x18eab08",
+     "blockTimestamp": "0x6ac3c46f",
+     "address": "0x02fe72b2e9ff717ebf3049333b184e9cd984f257",
+     "data": "0x00000000000000000000000000000000000000000000000029a2241af62c0000",
+     "topics": [
+      "0x7084f5476618d8e60b11ef0d7d3f06914655adb8793e28ff7f018d4c76d505d5",
+      "0x000000000000000000000000932759561a5736d823fd60aa57e2b186cde0c980"
+     ]
+    }
+   ],
+   "ms": 791.7
   },
   {
    "method": "eth_getLogs",
@@ -106,7 +146,8 @@
      "toBlock": "0x18ecfb4"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1181.7
   },
   {
    "method": "eth_getLogs",
@@ -153,11 +194,11 @@
      "toBlock": "0x18f1dd4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 6,
    "chunk_blocks": 1000,
-   "failed_from_block": "0x18f0e35",
+   "failed_from_block": "0x18f19ed",
    "max_calls": 30
   },
   {
@@ -193,11 +234,11 @@
      "toBlock": "0x18f586c"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 6,
    "chunk_blocks": 1000,
-   "failed_from_block": "0x18f4cb5",
+   "failed_from_block": "0x18f5485",
    "max_calls": 30
   },
   {
@@ -285,12 +326,9 @@
      "toBlock": "0x18fe124"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 1000,
-   "failed_from_block": "0x18fd56d",
-   "max_calls": 30
+   "result": [],
+   "chunks": 6,
+   "chunk_blocks": 1000
   },
   {
    "method": "eth_getLogs",
@@ -377,5 +415,6 @@
    "ms": 222.2
   }
  ],
- "incomplete": 9
+ "incomplete": 1,
+ "busy": 2
 }
