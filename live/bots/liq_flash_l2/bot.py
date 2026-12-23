@@ -1176,7 +1176,7 @@ class Chain(threading.Thread):
             return
         self.send(best, ev, max_fee, tip, native)
 
-    def send(self, best, ev, max_fee, tip, native, cur=None, limits=None):
+    def send(self, best, ev, max_fee, tip, native, cur=None, limits=None, private=False):
         if quiet(self.n):
             self.s["skipped"] += 1
             self.s["skip_quiet"] = self.s.get("skip_quiet", 0) + 1
@@ -1223,7 +1223,7 @@ class Chain(threading.Thread):
             log_event({"event": "skip_" + why, **ev, "gas": gas})
             return
         cur = self._cur if cur is None else cur      # interest.py は別のスレッドから呼ぶので、見張りの記録と混ぜない
-        box, wei = outbox(self.n), gas * max_fee
+        box, wei = outbox(self.n), 0 if private else gas * max_fee      # private：同じ番号の取引は 1 本しか入らないので、残高を二重に押さえない
         with box.lock:       # 番号を読んでから送り終わるまで、同じチェーンのほかの市場を待たせる（同じ番号を使わない）
             nonce = box.next_nonce(int(rpc(self.n, "eth_getTransactionCount", [OWNER, "pending"]), 16))
             tx = {"chainId": self.c["chain_id"], "nonce": nonce, "maxPriorityFeePerGas": tip, "maxFeePerGas": max_fee,
@@ -1234,7 +1234,7 @@ class Chain(threading.Thread):
                 log_event({"event": "skip_daily_loss_limit", **ev, "gas": gas})
                 return
             try:
-                h = rpc(self.n, "eth_sendRawTransaction", [raw])
+                h = rpc(self.n, "qd_sendPrivate" if private else "eth_sendRawTransaction", [raw])      # private：取り消しになる取引はブロックに入らない口
             except RuntimeError:             # 断られた：出ていない
                 self.ledger.release(cost)
                 raise
@@ -1242,7 +1242,8 @@ class Chain(threading.Thread):
                 # 返事が来ない：届いたかもしれないので、番号と損の枠を押さえたまま、ハッシュで結果を見る
                 self._error(e)
                 h = "0x" + kec(bytes.fromhex(raw.removeprefix("0x"))).hex()
-            box.last, box.at = nonce, time.time()
+            if not private:                  # 非公開の口では入らないことがある：番号を使ったことにしない（次の送信が同じ番号で置き換える）
+                box.last, box.at = nonce, time.time()
             box.wei += wei
         self.s["sent"] += 1
         lat = round((time.time() - ev["t_detect"]) * 1000)
@@ -1250,20 +1251,20 @@ class Chain(threading.Thread):
         self.inflight[ev["user"]] = cur["before"]
         cur["sent"] = True
         self.s["inflight_max"] = max(self.s.get("inflight_max", 0), len(self.inflight))
-        t = threading.Thread(target=self._finish, args=(h, ev, cost, wei, max_fee, native, getattr(TAG, "v", "latest")), daemon=True)
+        t = threading.Thread(target=self._finish, args=(h, ev, cost, wei, max_fee, native, getattr(TAG, "v", "latest"), private), daemon=True)
         try:
             log_event({"event": "sent", **ev, "tx": h, "gas": gas, "min_profit": min_profit, "lat_ms": lat})
         finally:
             t.start()
         return t
 
-    def _finish(self, h, ev, cost, wei, max_fee, native, tag):
+    def _finish(self, h, ev, cost, wei, max_fee, native, tag, private=False):
         """裏で受領書を待ち、損益を帳簿に書き、押さえた枠を返す。何が起きても、枠と借り手は必ず戻す。"""
         TAG.v = tag
         user, landed, booked = ev["user"], False, False
         try:
             rec = None
-            for gap in [0.2] * 15 + [1] * 57:
+            for gap in [0.2] * 15 + [1] * 57 + ([5] * 54 if private else []):      # 非公開の口は 25 ブロック（約 5 分）試して捨てる
                 time.sleep(gap)
                 try:
                     rec = rpc(self.n, "eth_getTransactionReceipt", [h])
@@ -1271,6 +1272,11 @@ class Chain(threading.Thread):
                     rec = None
                 if rec:
                     break
+            if not rec and private:          # 入らなかった：ガス代はかからない
+                booked = True
+                self.s["private_dropped"] = self.s.get("private_dropped", 0) + 1
+                log_event({"event": "private_dropped", "tx": h, "loss_usd": 0.0})
+                return
             if not rec:
                 # 届いたか分からない：最悪の場合（ガス上限すべて）を損失として数える
                 booked = True

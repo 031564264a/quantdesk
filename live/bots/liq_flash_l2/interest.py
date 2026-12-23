@@ -22,6 +22,15 @@ LEAD_SEC = 0.2                    # 1 秒より短いブロックのチェーン
 SIGN_SEC = 0.15                   # 番号の読み取りと署名の分だけ早く始める
 LAND_SEC = {"polygon": 0.3}       # 作り始めから何秒後に出すと先頭に入るか（12-23 サーバーの測定：+0.25〜+0.45 秒に見えた取引。早いと 1 つ前のブロックに入る）
 GAS = 700_000                     # ガスの上限。成功に使うのは約 41 万（12-23 の試し実行：Arbitrum 40.1 万・Polygon 41.1 万・Base 41.3 万）。ただし途中で要る量は多い（12-23 10:50：Polygon で 63.6 万を下回ると失敗）ので、これより下げない
+GAS_OF = {"ethereum": 500_000}    # 12-23 16:50：Ethereum の契約は 48 万で通る（40 万は失敗。過去の 2 件で確認）。枠が小さいほど、同じ残高で高い値段を出せる
+# 12-23 16:50：この清算を非公開の口（中継の qd_sendPrivate）だけに出すチェーン。取り消しになる取引はブロックに入らないので、負けても損は 0。公開の口には出さない
+PRIVATE = {"ethereum"}
+# 12-23 16:50：できたばかりの借り手をログから拾うチェーン。本番になってからの Aave v3 の清算（6 チェーン、上乗せ 83 ドル）のほぼ全部が、
+# 割れる直前の形を作って約 25 ブロック（5 分）で割れる 1 人（0xea80638d…）の 7 回分で、10 分おきの一覧では 1 回しか間に合わなかった
+FRESH = {"ethereum"}
+# FRESH のチェーンだけ、担保と借入が別の通貨の人も見る（wstETH と WETH のように、時刻を進めるだけで割れる人だけが残る）。担保を売る分のガスを足す
+PAIR_GAS, PAIR_FEES = 300_000, (100, 500, 3000)
+FRESH_BACK, FRESH_MAX = 50, 30    # 始めにさかのぼるブロック数、1 回に調べる人数
 FAIL_GAS = 420_000                # 早すぎて取り消しになったときのガス（12-23 10:55 の試算：担保を分けて売る版の Polygon の契約で 40.8 万。前の版は 38.3 万・Base 27.8 万・Arbitrum 28.4 万）
 EARLY_USD = 2.0        # 12-23 オーナー許可「2ドルに上げてください」（前は 0.05・0.10）。標準のチップでも超えるなら送らない
 
@@ -56,6 +65,7 @@ class Interest(threading.Thread):
         self.fast = ch.c["block_sec"] <= 1 or self.n.split("@")[0] == "base"      # Base は 0.2 秒おき（12-23 実測）
         self.fired, self.pos, self.q, self.l1 = {}, {}, (0.0, None), (0.0, 2_500_000)
         self.stamps, self.last, self._rows, self.probe_at = [], None, (0.0, []), 0.0
+        self.fresh, self.seen, self.fresh_at = {}, None, 0.0      # {借り手: 割れる見込み}、読み終えたブロック
 
     # ---- 読み取り ----
     def rows(self):
@@ -66,17 +76,54 @@ class Interest(threading.Thread):
             except (OSError, ValueError):
                 got = self._rows[1]           # 書いている途中：前の一覧を使う
             self._rows = (time.time(), got)
-        return self._rows[1]
+        if not self.fresh:
+            return self._rows[1]
+        self.fresh = {u: r for u, r in self.fresh.items() if time.time() - r["due_at"] < KEEP_SEC}
+        return [r for r in self._rows[1] if r["user"] not in self.fresh] + list(self.fresh.values())
+
+    def scan_fresh(self):
+        """新しいブロックの借入・引き出しから、もうすぐ利息だけで割れる人を拾う（送らない。送るのは step の試算が通ったときだけ）。"""
+        a = self.api
+        head = int(a.head_of(self.n))
+        lo = max(head - FRESH_BACK, self.seen + 1 if self.seen is not None else 0)
+        if lo > head:
+            return
+        logs = a.rpc(self.n, "eth_getLogs", [{"address": self.ch.c["pool"], "fromBlock": hex(lo), "toBlock": hex(head),
+                                             "topics": [[a.T_BORROW, "0x" + a.kec(b"Withdraw(address,address,address,uint256)").hex()]]}])
+        users = list(dict.fromkeys("0x" + lg["topics"][2][-40:].lower() for lg in logs if len(lg.get("topics") or []) > 2))
+        users, now = users[-FRESH_MAX:], int(time.time())
+        got = [[], []]
+        if users:                             # 今と 1 日後の健全度を、全員まとめて 2 回の読み取りで
+            tx = {"to": a.MULTICALL3, "data": "0x" + (a.S_TRY + a.encode(["bool", "(address,bytes)[]"], [False, [(self.ch.c["pool"], a.S_UAD + a.encode(["address"], [u])) for u in users]])).hex()}
+            got = [a.decode(["(bool,bytes)[]"], bytes.fromhex(a.rpc(self.n, "eth_call", [tx, "latest", *more])[2:]))[0] for more in ((), ({}, {"time": hex(now + 86400)}))]
+        for u, (ok0, b0), (ok1, b1) in zip(users, *got):
+            self.pos.pop(u, None)             # 形が変わったので読み直す
+            self.fresh.pop(u, None)
+            h0, h1 = (int.from_bytes(b[160:192], "big") / 1e18 for b in (b0, b1)) if ok0 and ok1 else (0, 0)
+            if not h1 < h0 or h0 < 1:         # 割れない・もう割れている（いつもの見張りが取る）
+                continue
+            due = int(now + (h0 - 1) / (h0 - h1) * 86400)
+            if due - now > ARM_SEC * 2:       # 遠い人は 10 分おきの一覧に任せる
+                continue
+            p = self.position(u)
+            if not p:
+                continue
+            self.fresh[u] = {"user": u, "asset": p[0], "debt_usd": round(p[4], 2), "hf": round(h0, 10), "due_at": due}
+            if self.n in PRIVATE:
+                self.fired.pop(u, None)       # 形を作り直した＝新しい清算。負けても損 0 の口なので、前の回の 1 時間の待ちを引き継がない
+            self.s["fresh_found"] = self.s.get("fresh_found", 0) + 1
+            self.s["fresh_last"] = {"user": u, "due_at": due, "debt_usd": round(p[4], 2), "seen_at": now}
+        self.seen = head                      # 途中で失敗したら進めない（次の回に同じ所から）
 
     def position(self, user):
-        """担保と借入が同じ 1 つの通貨のままか。(資産, 借入の量, 小数, 値段, 借入 USD) か None。1 分使い回す。"""
+        """担保と借入が 1 つずつか。(借入の資産, 量, 小数, 値段, 借入 USD, 担保の資産) か None。担保と借入が違う人は FRESH のチェーンだけ。1 分使い回す。"""
         t, p = self.pos.get(user, (0.0, None))
         if time.time() - t > 60:
             if self.ch.reserves is None:
                 self.ch.load_reserves()
             debts, cols = self.ch.positions(user)
             debts, cols = [d for d in debts if d[1]], [c for c in cols if c[1]]
-            p = debts[0] if len(debts) == len(cols) == 1 and debts[0][0] == cols[0][0] else None
+            p = (*debts[0], cols[0][0]) if len(debts) == len(cols) == 1 and (debts[0][0] == cols[0][0] or self.n in FRESH) else None
             self.pos[user] = (time.time(), p)
         return p
 
@@ -93,12 +140,12 @@ class Interest(threading.Thread):
     def sim(self, user, p, at, extra=1000):
         """時刻を at に進めた、本番と同じ清算の試算。いちばん利益の大きい額の dict か None。extra：返す額の余り（1/extra）。"""
         a = self.api
-        asset, bal, dec, px, usd = p
-        full, path = bal + bal // extra + 1, a.v3_path([asset, asset], [500])
-        best = None
-        for amount in ([full] if usd < 2000 else [bal // 2, full]):
+        asset, bal, dec, px, usd, coll = p
+        full, best = bal + bal // extra + 1, None
+        for amount, fee in [(x, f) for x in ([full] if usd < 2000 else [bal // 2, full]) for f in ((500,) if coll == asset else PAIR_FEES)]:
+            path = a.v3_path([coll, asset], [fee])
             self.s["sims"] += 1
-            tx = {"from": a.OWNER, "to": self.ch.contract, "data": "0x" + a.liq_data(asset, asset, user, amount, path, 0).hex()}
+            tx = {"from": a.OWNER, "to": self.ch.contract, "data": "0x" + a.liq_data(coll, asset, user, amount, path, 0).hex()}
             try:
                 profit = int(a.rpc(self.n, "eth_call", [tx, "latest", {}, {"time": hex(int(at))}], 2), 16)
             except RuntimeError as e:         # 取り消し（まだ割れていない・一部しか返せない）は当たり前。それ以外は数える
@@ -106,7 +153,7 @@ class Interest(threading.Thread):
                     self._err(e)
                 continue
             if best is None or profit > best["profit"]:
-                best = {"collateral": asset, "debt": asset, "amount": amount, "fee": "same", "path": path.hex(), "profit": profit,
+                best = {"collateral": coll, "debt": asset, "amount": amount, "fee": "same" if coll == asset else fee, "path": path.hex(), "profit": profit,
                         "profit_usd": round(profit * px / 10 ** dec / 1e8, 6), "debt_price": px, "debt_dec": dec}
         return best
 
@@ -114,7 +161,7 @@ class Interest(threading.Thread):
     def gas_limit(self):
         """ガスの上限。小さいほど、同じ金額と残高で高い値段を出せる。Arbitrum は Ethereum に書く分（L1）を聞いて足し、聞けなければ前と同じ 250 万。"""
         if self.n != "arbitrum":
-            return GAS
+            return GAS_OF.get(self.n, GAS)
         if time.time() - self.l1[0] > 60:
             a, gas = self.api, 2_500_000
             try:
@@ -146,7 +193,7 @@ class Interest(threading.Thread):
         native, base, tip_std, bal = self.quote()
         if bal is not None:
             bal = max(0, bal - a.outbox(self.n).wei)
-        gas, l1, lim = self.gas_limit(), ch.c["l1_fee_usd"], self.limits()
+        gas, l1, lim = self.gas_limit() + (PAIR_GAS if best["collateral"] != best["debt"] else 0), ch.c["l1_fee_usd"], self.limits()
         max_fee, tip = a.bid(self.n, best["profit_usd"], base, tip_std, gas, native, l1, lim, ch.ledger.loss_today(), bal)
         max_fee, tip, early = limit_fee(max_fee, tip, base, tip_std, native, lim.get("x_per_tx_usd", 0))
         cost = gas * max_fee / 1e18 * native + l1
@@ -166,7 +213,7 @@ class Interest(threading.Thread):
         ch.inflight[user] = None              # いつもの見張りが同じ人に同時に出さないように、先に印を付ける
         t = None
         try:
-            t = ch.send(best, ev, max_fee, tip, native, cur={"before": None, "sent": False}, limits=lim)
+            t = ch.send(best, ev, max_fee, tip, native, cur={"before": None, "sent": False}, limits=lim, **({"private": True} if self.n in PRIVATE else {}))
         finally:
             if t is None:
                 ch.inflight.pop(user, None)
@@ -232,6 +279,12 @@ class Interest(threading.Thread):
 
     def once(self):
         now = time.time()
+        if self.n in FRESH and now - self.fresh_at >= 5:
+            self.fresh_at = now
+            try:
+                self.scan_fresh()
+            except Exception as e:  # noqa: BLE001  拾えなくても、一覧からの送信は止めない
+                self._err(e)
         due = [r for r in self.rows() if -KEEP_SEC < r["due_at"] - now < ARM_SEC and now - self.fired.get(r["user"], -1e9) > FIRE_GAP_SEC
                and r["user"] not in self.ch.inflight]
         self.s["armed"] = len(due)
