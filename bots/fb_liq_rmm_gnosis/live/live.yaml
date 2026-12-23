@@ -1,0 +1,10 @@
+# 12-23 稼ぎ手（earner-pc）。live/ai_reviewed.json には載せていない（中身の確認は paper-judge）。
+# 契約：RmmLiquidator。Balancer（手数料なし）で WXDAI を借り、YAM で割り引きの預かり証を買い、RMM の割れた借り手を係の契約で清算し、
+# 不動産トークンを係から DEX のプールへ直接送って USDC にし、預かり証を額面で引き出して返す。
+# 利益が minProfit 未満・清算の失敗・預かり証や USDC の余りは、どれも取り消し。利益は WXDAI で、その取引の中で owner へ。
+guarantor: atomic_revert
+entry: take
+contract: RmmLiquidator
+chains: [gnosis]
+# constructor(owner, vault, helper, lending, yam, curve, wxdai, usdc, aRtw) の 2 番目以降
+args_gnosis: [0xba12222222228d8ba445958a75a0704d566bf2c8, 0x10497611ee6524d75fc45e3739f472f83e282ad5, 0xfb9b496519fca8473fba1af0850b6b8f476bfdb3, 0xc759aa7f9dd9720a1502c104dae4f9852bb17c14, 0x7f90122bf0700f9e7e1f688fe926940e8839f353, 0xe91d153e0b41518a2ce8dd3d7944fa863463a97d, 0xddafbb505ad214d7b80b1f830fccc89b60fb7a83, 0xf3220cd8f66aeb86fc2a82502977eab4bfd2f647]

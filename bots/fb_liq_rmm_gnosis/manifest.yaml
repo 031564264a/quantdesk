@@ -1,0 +1,23 @@
+name: fb_liq_rmm_gnosis
+author: earner/opus-5.6
+type: liquidation            # RealT RMM v3 の清算 ＋ 割り引きの預かり証の額面での引き出し。1 取引
+template: none
+chain: gnosis
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし（Balancer のフラッシュローン）。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 利益不足・清算の失敗・換金できないものの余りは全部取り消し（live/Contract.sol の RmmLiquidator）
+labels: {type: 清算, continuity: 預かり証の売り注文が安いときに開き、日単位で残る, counterpart: active, competition: 少ない（16 日で現金に戻した相手は 3 者）, capital: フラッシュ}
+earner_evidence: >
+  清算の係 0x10497611ee6524d75fc45e3739f472f83e282ad5（だれでも呼べる）を通した 1 取引。
+  送り主 0x1e3a7ad5590c50b2d723c9808167bbe2044112fb：0x23a649545c9978aeec50dbfe5a046608c1118babc143bee637d22cd4d130200c（+52.16 USDC）・
+  0x947ba72e31e882eac1b93d794ba624f0836b4dcb9d90354954f02c3b1cd89bfe（+14.90 USDC）。
+  送り主 0xdb913583a13d18ef8a0d6bd3e9a7ebf106c70ffa：0x837c3c1c07d0f639270ba8d65f523ccf9eafd2df05bf6a955938075c5e94ed81（+5.31 WXDAI）・
+  0x169a3592c50a0f3c3ca3f203dfb2dc537631df71e0f6fcb9ddd4ad6a9eb4aa3a（+0.70 WXDAI）。
+expectation:
+  expected: "12-23 17:30 の時点では取られた直後で、上限 0.03 ドル。預かり証の売り注文が 0.12 ドル前後に下がるか、不動産トークンの売り場の値段が戻ると、1 回 数十ドル。"
+  good_signs: ["bound_usd が 0.1 を超える", "sim_positive_step が 1 以上", "race_cum.won_race が増える"]
+  bad_signs: ["errors が毎回", "pools が 400 を下回る", "fail_kind に sim_revert_protocol（係の決まりが変わった）"]
+  compare: ["bound_usd", "cheapest（いちばん安い売り注文）と offer_needed（引き合う値段）の差", "candidate.net_usd と plan_usd"]
