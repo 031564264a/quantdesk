@@ -1,4 +1,4 @@
-# STATUS（12-23 19:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 19:13 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -26,25 +26,25 @@
 - morpho_base：点数 1.995・24h 14 件・純益 33.35 ドル・清算者 8・遅い割合 0.38
 
 ## 機会カード（cards.json）
-- blocked 3, covered 8, needs_template 22, ready 8
+- blocked 3, covered 8, needs_template 22, ready 7
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
 - qd-ds-builder.timer active
 - qd-fable-builder.timer active
 - qd-free-builder.timer active
-- card 12-23 18:59 openrouter:google error liq_aave_fork:aave_auto_mantle_0xcfa5ae
-- card 12-23 19:01 codex claimed liq_aave_fork:aave_auto_manta_0x2f9bb7
-- card 12-23 19:01 codex error liq_aave_fork:aave_auto_manta_0x2f9bb7
+- card 12-23 19:09 openrouter:google error liq_aave_fork:aave_auto_gnosis_0xfb9b49
+- card 12-23 19:11 openrouter:google claimed liq_aave_fork:aave_auto_fantom_0x9fad24
+- card 12-23 19:11 openrouter:google error liq_aave_fork:aave_auto_fantom_0x9fad24
 - codex 12-23 17:59  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 18:30  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
 - codex 12-23 19:01  RuntimeError: codex exit 1: visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2026 10:06 PM.
 ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explore/pro), visit https://chatgpt.com/settings/usage to purchase more credits or try again at Dec 26th, 2 
-- free 12-23 18:59 openrouter:google HTTP 401 
-- free 12-23 18:59 openrouter:google cardfill: HTTP 401 
-- free 12-23 19:00 openrouter:google no_card 
+- free 12-23 19:11 openrouter:google HTTP 401 
+- free 12-23 19:11 openrouter:google cardfill: HTTP 401 
+- free 12-23 19:12 openrouter:google no_card 
 
 ## 未解決の問題（notes/problems.md の新しい 5 件）
 - P162 中継が、最新のブロックをまだ持っていない提供元の断り「block not found: 26689207」（ethereum）を単位にそのま（open （12-23 ）
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P179 同じ市場を 3 つの単位が別々に見張り、同じ借り手を 3 回読んでいる。Polygon の Aave v2（fb_liq_aave2_pol（open（12-23 1）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 67 / notes の全ページ 11664
+- 渡したページ 67 / notes の全ページ 11669
