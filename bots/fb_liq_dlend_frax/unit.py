@@ -6,8 +6,15 @@
 証拠の取引（Sonic、ブロック 77703611）：0x073e70d3b252f8a446382859d83dbd3eedd5f06fce0a1c9a79fb2c45bae62262
   dUSD 2.9475 を dUSD 自身のフラッシュ発行で出す → liquidationCall → 受け取った担保（scETH → WETH）を売る → dUSD を買い戻して燃やす → 残り 2.971363 USDC。
   この単位は同じ手順を Fraxtal の Pool・dUSD・Curve で行うだけ（Sonic の dUSD は約 3 セントに落ちているので額は比べられない。Fraxtal の dUSD は約 1 ドル）。
-Fraxtal の Pool での過去の清算者：未確認（答え待ち）
-なぜ速さを競わないと見るか：借入は dUSD だけで、12-24 01:42 の借入年利は 102.4%。借り手は値動きが無くても利息だけで毎日 約 0.28% ずつ近づくので、
+Fraxtal の同じ Pool での過去の清算（約 150 日で 2 件だけ。requests/rpc の earner-20261224-0140-dlend-frax-liqs の答え）：
+  契約 0x2840ddba8adfde19a137c3918235dca20ad219d1 の 0xdd4c9e5d7fdb342188bc78cc0e3cd3afc34fa2b5e4241ec17e24b48c41977ef7（ブロック 44434009）：
+    dUSD 71.869926 を返し、sfrxUSD 61.7316 を Curve 0x5ecfa694 で売って +3.565323 dUSD。ガス 0.222 FRAX（300 gwei。約 0.07 ドル）、ブロックの 1 番目。
+    1 つ前のブロックの健全度は 1.0000000220＝**利息でちょうど割れた最初のブロック**で取っている（値動きではない）。
+  0xf0ab950ce2dbc6af4bff3d9bdcb82e634aafd6e0 の 0xc9bdc8c4cad4a41672e7a419e52d2ae435884e08db49852e1a6dfa87480f024f（ブロック 39330827）：
+    dUSD 54.640615 を返し、sfrxUSD 47.6781 を持ったまま。割れてから 300〜600 ブロック（10〜20 分）残っていた。
+**注意**：直近の相手は割れる最初のブロックに合わせて送っている。割れたのを見てから送るこの単位は、その相手がいる間は 1 ブロック負ける（時刻合わせの送信は
+  live/early.py にあるが、オーナーの許可は Aave v2 の 6 単位だけ。広げるかはオーナーが決める）。まず race_cum で、相手が毎回来るかを数える。
+なぜ見る値打ちがあるか：借入は dUSD だけで、12-24 01:42 の借入年利は 102.4%。借り手は値動きが無くても利息だけで毎日 約 0.28% ずつ近づくので、
   割れる時刻を前もって計算できる（due に出す。年利は動くので目安）。
 元手：要らない。dUSD は自分自身のフラッシュ発行（ERC-3156）を手数料 0・上限なしで出す（maxFlashLoan・flashFee で確認）。
 売り場（12-24 01:55 の残高）：sfrxUSD → dUSD は Curve 0x5ecfa694（dUSD 23,198・sfrxUSD 16,853）、frxUSD ⇔ sfrxUSD は窓口 0xbfc4d34d（frxUSD 146,808）、
@@ -211,9 +218,10 @@ def races(state, takes):
     for x in takes:
         mine = (state.get("open") or {}).get(x["user"])
         seen = (state.get("seen_block") or {}).get(x["user"])
-        k = "won_race" if mine and mine["block"] < x["block"] else "lost_race" if seen else "unknown"
+        hf = (state.get("near") or {}).get(x["user"])        # 前の回の健全度。1.001 未満なら「割れる最初のブロックで取られた」＝見ていて負けた
+        k = "won_race" if mine and mine["block"] < x["block"] else "lost_race" if seen or (hf is not None and hf < 1.001) else "unknown"
         cum[k] += 1
-        state["takes"] = (state.get("takes") or [])[-19:] + [{**x, "race": k}]
+        state["takes"] = (state.get("takes") or [])[-19:] + [{**x, "race": k, "hf_before": hf}]
         (state.get("open") or {}).pop(x["user"], None)
 
 
@@ -364,6 +372,7 @@ def _step(state, res):
                 fail(res, "sim_negative")
         res["candidates"].append(row)
     near = [x for x in rows if x[0] >= 1][:8]
+    state["near"] = {x[3]: round(x[0], 8) for x in near}
     res.update({"head": head, "borrowers": len(state["users"]), "with_debt": len(rows), "debt_usd_total": round(sum(x[1] for x in rows), 2), "broken_now": len(broken),
                 "borrow_rate": round(rate, 4), "native_usd": native, "gas_gwei": gas_price / 1e9, "gas_usd": round(gas_usd, 5),
                 "due": [{"user": u, "hf": round(h, 4), "debt_usd": round(d, 2), "days": due_days(h, rate)} for h, d, _c, u in near],

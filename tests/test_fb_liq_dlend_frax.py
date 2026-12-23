@@ -153,6 +153,17 @@ def test_new_borrower_and_races_from_logs(u, ch):
     assert r["last_takes"][0]["by"] == A and r["last_takes"][0]["repay"] == 3.0
 
 
+def test_taken_in_the_very_first_block_is_a_loss_not_unknown(u, ch):
+    ch.acct[A] = (150, 100, 1.0002)
+    st = {}
+    u.step(st)
+    take = encode(["uint256", "uint256", "address", "bool"], [3 * 10 ** 6, 10 ** 18, B, False]).hex()
+    ch.head, ch.acct[A] = 1100, (80, 50, 1.1)
+    ch.logs = [{"blockNumber": hex(1050), "transactionHash": "0x2", "topics": [u.T_LIQ, topic(u.SFRXUSD), topic(u.DUSD), topic(A)], "data": "0x" + take}]
+    r = u.step(st)
+    assert r["race_cum"]["lost_race"] == 1 and r["last_takes"][0]["hf_before"] == 1.0002
+
+
 def test_refused_logs_are_read_again_and_accounts_still_checked(u, ch):
     ch.down = "eth_getLogs"
     st = {}
