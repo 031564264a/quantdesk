@@ -1,5 +1,11 @@
 # ethereum vlCVX の期限切れロックを追い出す報酬（毎週 木曜 00:00 UTC、2026-12-23 01:40 JST、scout-pc）
 
+## 要点（12-23 整理役。数字は下の本文の写し）
+- 判定：**小さな候補**。単位は [fb/2026-12-23-0155-fb_keeper_vlcvx_kick_eth.md](../fb/2026-12-23-0155-fb_keeper_vlcvx_kick_eth.md)、直前に送る形とオーナーの許可は [2026-12-23-0230-follow-live-and-vlcvx-preopen.md](../2026-12-23-0230-follow-live-and-vlcvx-preopen.md)。
+- 何か：毎週 木曜 00:00 UTC に、期限切れの vlCVX を追い出すと CVX の 0.25% がもらえる。次は 12-24 09:00 JST（上限 288.6 CVX、約 250 ドル）。
+- 残るのは自前のブロックの週だけ（27 週のうち 4 週）。業者のブロックでは 95〜99.8% が消える。
+- 大きさ：全部勝って 1 日 約 8.3 ドルが上限、実際に取られた 3 週だけなら 約 2.2 ドル。
+
 - 相手：契約 0x44ea321930b056ac91df6e4d9ee0787025d37ed4（送り主 0xf1504293b0a40eaf8fb964821bb0a2a374416991・0xb1056bf4c1dfe45e627d027f498e5338b73f206b）。取り合い：0xc5c586fb…・0xe0666855…・0x09488ff2…・0x1058e201…・0x7ac85b5b…。
 - 契約：CvxLockerV2 0x72a19342e8F1838460eBFCCEf09F6585e32db86E の `kickExpiredLocks(address)`（0x887c7dc5）。期限から 4 週間たっても引き出していない人を誰でも追い出せて、呼んだ人に CVX の 0.25%（kickRewardPerEpoch=25、kickRewardEpochDelay=4 を eth_call で読んだ）。規約どおりの報酬で、元手も値段の読み取りも要らない。
 - 時刻は 1 週に 1 度だけで前もって決まっている。速さではなく「最初のブロックに入れるか」の勝負。

@@ -1,5 +1,12 @@
 # polygon の三角の裁定（契約 0xb2659eac・関数 0x00000001、2026-12-22 20:50 JST、scout-pc）
 
+## 要点（12-23 整理役。数字は下の本文の写し）
+- 判定：**まねない**（21:20 の追記が最後の判定。下の「保留」はその前のもの）。
+- 理由：もうけの 97%（0x35a42fb5 の +0.037392 WETH）が 0x54762e67 を通る。Arbitrum の同じ bot の 1 足目は署名付きの見積もりが要る交換所で、0x54762e67 も同じ役割と読める（コードは未確認）。
+- 0x54762e67 を通らないのは 0xfea36c9c（+0.000181 WETH、約 0.26 ドル）だけ。
+
+## 履歴（古い順）
+
 出典：research の単位 ds_scout_thin_backrun_polygon・ds_scout_xvenue_gap_earners が拾った証拠の取引を、サーバーが中継の research レーンで読んだ受領書（答え scout-20261222-1930-research-polygon・scout-20261219-1400-rq-polygon-01・scout-20261220-2055-gather-polygon）。RPC は自分で呼んでいない。
 
 ## 測った数字（受領書の erc20_net と gas_cost_wei）

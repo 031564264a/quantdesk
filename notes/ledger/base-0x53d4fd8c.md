@@ -10,3 +10,5 @@
 ## 12-18 09:30 JST 追記（受領書を読んだ・basescan を web-fetch で）
 - 0x33192a70…（送り主 0x74ffc1fd）：Morpho から WETH 0.074076 → プール 0x8f905f09 で USDC 109.225846 → プール 0x66c4aa1f で WETH 0.074078177 → 返す。契約に WETH +0.0000023・USDC +0.0013、手数料 0.0000020 ETH。差し引き約 +0.0017 ドル（ETH 1434 ドル換算）。
 - 判定：**深掘り済み・まねない**（ALTBC 型プール 2 つの輪・1 取引 0.2 セント。earners/2026-12-18-base-altbc-flash-cycle.md）。
+
+- 同じ相手の別のノート（scout の自動記録など）：[base-0x53d4fd8c.md](../earners/base-0x53d4fd8c.md)（12-23 整理役が追記）
