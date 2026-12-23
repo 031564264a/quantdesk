@@ -167,6 +167,7 @@ def ai_paper(deployed):
 # 12-22：P59（12-17 17:45）より前に、売れない担保をオラクルの値段で利益に数えた分（回数, ドル）。直した後のプラスは 0 回なので引く。
 # 成績が作り直されて回数がこれより減ったら引かない
 PAPER_OLD_MARK = {"fb_morpho_hold_arb": (8, 6.5245), "fb_morpho_hold_base": (9, 3.8789), "fb_liq_moola_celo": (1, 0.0391)}
+PAPER_BASIS = "kept"          # 利益の数え方の版
 PAPER_FRESH_SEC = 2 * 3600   # この時間のうちに動いた単位だけを「動いている」とする
 
 
@@ -180,13 +181,16 @@ def _man(unit, key):
 
 def paper_view(prev, deployed, now=None):
     """12-22 オーナー「本番ダッシュボードの下に paper のダッシュボードも。同じ項目で利益なども」。
-    利益に数えるのは、本番と同じ取引の試し実行（eth_call）でプラスを確かめた単位（totals.positive_verified）だけ。
+    12-23 オーナー指示：利益に数えるのは、試し実行（eth_call）でプラスになり、**後のブロックでもまだ取れた分**だけ
+    （runner の totals.kept_verified・est_net_kept_usd）。見えただけの額は seen_usd に分け、合計に入れない。
     試し実行をしていない単位の est_net_usd は式だけの値（12-22 は 1 単位で 2.6 万ドルなど実態と離れた値がある）なので、
     calc_usd に分け、合計に入れない。今日の分と出来事は、前の回（1 分前）からの差を足す。"""
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now))
     jst = time.gmtime(now + 9 * 3600)
     prev = prev if isinstance(prev, dict) else {}
+    if prev.get("basis") != PAPER_BASIS:          # 数え方が変わった：前の額との差を損益にしない
+        prev = {}
     last, cur = prev.get("last") or {}, {}
     today = prev.get("today") if prev.get("day") == day else None
     today = dict(today or {"profit_usd": 0.0, "loss_usd": 0.0, "since": time.strftime("%m-%d %H:%M", jst)})
@@ -205,11 +209,13 @@ def paper_view(prev, deployed, now=None):
             n_old, usd_old = PAPER_OLD_MARK.get(unit, (0, 0.0))
             if n_old and pos >= n_old:
                 pos, est = pos - n_old, round(est - usd_old, 6)
-            ok = pos > 0
+            seen, kept = est if pos > 0 else None, t.get("kept_verified") or 0
+            ok = kept > 0
             if ok:
+                est = t.get("est_net_kept_usd") or 0.0
                 cur[unit] = [est, runs]
                 total["profit_usd" if est >= 0 else "loss_usd"] += abs(est)
-                total["count"] += pos
+                total["count"] += kept
                 old = last.get(unit) or ([0.0, 0] if last else None)        # 初めてプラスを確かめた単位は 0 からの差
                 diff = est - old[0] if old and runs >= old[1] else 0.0      # runs が減った＝成績の作り直し（損益にしない）
                 if abs(diff) > 1e-9:
@@ -219,16 +225,17 @@ def paper_view(prev, deployed, now=None):
             if now - (v.get("last_ok") or 0) >= PAPER_FRESH_SEC or (R / "bots" / unit / "DISABLED").exists():
                 stopped += 1
                 continue
-            calc_only += not ok and est != 0
+            calc = est if not ok and seen is None and est else None      # 試し実行をしていない単位の式だけの値
+            calc_only += calc is not None
             fk, rc = t.get("fail_by_kind") or {}, lt.get("race_cum") or {}
             units.append({"bot": unit, "chain": _man(unit, "chain"), "author": _man(unit, "author"), "live": unit in deployed,
                           "watching": next((lt[k] for k in ("watched_accounts", "watching", "borrowers", "accounts") if isinstance(lt.get(k), int)), None),
                           "candidates": t.get("opportunities"), "sim_ok": pos + (fk.get("sim_negative") or 0),
                           "sim_positive": pos, "won": rc.get("won_race"), "lost": rc.get("lost_race"),
-                          "errors": t.get("errors"), "net_usd": est if ok else None, "calc_usd": est if not ok and est else None})
+                          "errors": t.get("errors"), "net_usd": est if ok else None, "seen_usd": seen, "kept": kept, "calc_usd": calc})
     units.sort(key=lambda x: (-(x["net_usd"] or 0), -x["sim_positive"], -(x["candidates"] or 0), x["bot"]))
     return {"day": day, "total": total, "today": today, "units": units, "stopped": stopped, "calc_only": calc_only,
-            "events": events[-20:], "last": cur}
+            "events": events[-20:], "last": cur, "basis": PAPER_BASIS}
 
 
 def diag():

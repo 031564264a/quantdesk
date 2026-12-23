@@ -118,6 +118,7 @@ NEAR_HF = 11 * 10 ** 17   # 健全度がこれ以下の借り手は毎回読む
 REST_PER_RUN = 90         # それ以外は 1 回にこの人数ずつ順番に読む。12-19 23:00：240 → 90（1 回 35〜57 秒・間隔 30 秒で、読みだけで持ち時間を使い切っていた。2,245 人で約 25 回で一巡）
 VERY_NEAR_HF = 103 * 10 ** 16   # これ以下は毎回、これより上で NEAR_HF 以下は順番読みと同じ回だけ（12-23：498 人を毎回読んで 13.57 秒かかっていた）
 REST_EVERY_SEC = 20       # 12-23：順番読みは 20 秒に 1 回（前は毎回で、口座の読みに 1 回 10.05 秒かかっていた）。ほかの回は割れそうな人だけ
+WATCH_HF, WATCH_DEBT_USD, WATCH_MAX = 105 * 10 ** 16, 5.0, 120
 HF_CAP = 10 ** 20         # 借入なしの健全度（2^256−1）は state に入れない
 MAX_CANDIDATES = 4        # 1 回に試算する借り手の数
 MAX_ROUTES = 6
@@ -609,6 +610,10 @@ def unhealthy(state):
     unit = state.get("unit") or 1
     state["read_stats"]["debt_total_base"] = round(sum(hfm[b][0] for b in bs if b in hfm) / unit, 4)      # 基準通貨（v2 の Polygon は ETH）
     state["read_stats"]["debt_total_usd"] = round(state["read_stats"]["debt_total_base"] * bu, 2)
+    # 12-23：値段の更新の後ろに並ぶ見張り（live/bots/liq_flash_l2/follow_v2.py、計測だけ）に渡す借り手。借入の大きい順
+    least = int(unit * WATCH_DEBT_USD / bu) if bu > 0 else 0
+    w = [b for b in bs if least and b in hfm and hfm[b][0] >= least and 10 ** 18 <= hfm[b][1] <= WATCH_HF]
+    state["watch"] = sorted(w, key=lambda b: -hfm[b][0])[:WATCH_MAX]
     out = [(b, hfm[b][0], hfm[b][1]) for b in bs if b in hfm and hfm[b][0] > 0 and 0 < hfm[b][1] < 10 ** 18]
     return sorted(out, key=lambda x: -x[1])
 
@@ -890,7 +895,7 @@ def _step(state, res):
         "won_examples": state.get("won", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
         "earner_seen": sum(by.get(e, 0) for e in EARNERS), "earner0_seen": by.get(EARNER0, 0),
-        "read": state.get("read_stats"),
+        "read": state.get("read_stats"), "watch": state.get("watch") or [],
         "evidence_pools_found": [p for p in EVIDENCE_POOLS if p in found],
         "sim_positive_now": positive_now, "open_episodes": len(eps),
         "candidates": cands[:5], "revert_detail": revert_detail, "misses": state["misses"],

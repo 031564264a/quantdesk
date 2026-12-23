@@ -118,6 +118,9 @@ class Follow(threading.Thread):
         self.box = api.outbox(self.n)      # 番号は、同じチェーンを見張る bot.py の送信と共有する
         self.ms = []
 
+    amounts = staticmethod(amounts)      # Aave v2（follow_v2.py）は半分だけ
+    MORE_GETS = ()
+
     # ---- 準備 ----
     def load_feeds(self):
         """Aave の値段の出どころをたどり、更新の宛先になる契約の一覧を作る（出どころ → aggregator() など 3 段）。"""
@@ -126,7 +129,7 @@ class Follow(threading.Thread):
         res = a.multicall(self.n, [(ch.oracle, a.sel("getSourceOfAsset(address)") + encode(["address"], [x])) for x in assets])
         cur = {"0x" + b[12:32].hex() for ok, b in res if ok and len(b) >= 32}
         seen = set(cur)
-        gets = [a.sel(g) for g in ("aggregator()", "BASE_TO_USD_AGGREGATOR()", "ASSET_TO_USD_AGGREGATOR()", "ASSET_TO_PEG()", "PEG_TO_BASE()")]
+        gets = [a.sel(g) for g in ("aggregator()", "BASE_TO_USD_AGGREGATOR()", "ASSET_TO_USD_AGGREGATOR()", "ASSET_TO_PEG()", "PEG_TO_BASE()")] + list(self.MORE_GETS)
         for _ in range(3):
             q = [(x, g) for x in cur for g in gets]
             cur = {"0x" + b[12:32].hex() for ok, b in a.multicall(self.n, q) if ok and len(b) == 32 and not any(b[:12]) and any(b[12:])} - seen
@@ -154,7 +157,7 @@ class Follow(threading.Thread):
         for c, c_bal, c_dec, c_px, c_usd in cols[:2]:
             if not c_px or c_usd < min(d_usd, total / 2) * 0.25:
                 continue
-            for amt in amounts(d_bal, d_usd, total):
+            for amt in self.amounts(d_bal, d_usd, total):
                 got = min(int(amt * d_px * self.bonus.get(c, 1.05) / c_px * 10 ** c_dec / 10 ** d_dec), c_bal)
                 weth = [r for r in a.weth_routes(c, d, self.n) if r[0].rsplit(":", 1)[-1] in WETH_FEES]
                 for name, path in a.routes(c, d, ch.c, self.n) + weth:

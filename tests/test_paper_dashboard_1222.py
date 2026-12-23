@@ -23,9 +23,11 @@ def ln(tmp_path):
 
 
 def board(m, **units):
+    """(取れた額, 取れた回数, 回数[, 見えただけの額])"""
     (m.R / "runner" / "scoreboard_ds.json").write_text(json.dumps({"board": {
-        u: {"runs": r, "last_ok": T0, "totals": {"est_net_usd": e, "positive_verified": pv, "opportunities": 5}, "latest": {"race_cum": {"won_race": 1, "lost_race": 2}}}
-        for u, (e, pv, r) in units.items()}}))
+        u: {"runs": r, "last_ok": T0, "totals": {"est_net_usd": seen[0] if seen else e, "positive_verified": pv, "opportunities": 5,
+                                                           **({"est_net_kept_usd": e, "kept_verified": pv} if pv and not seen else {})}, "latest": {"race_cum": {"won_race": 1, "lost_race": 2}}}
+        for u, (e, pv, r, *seen) in units.items()}}))
 
 
 def test_only_verified_profit_is_counted(ln):
@@ -56,10 +58,20 @@ def test_today_and_events_follow_the_differences(ln):
     assert ln.paper_view(p, {}, T0 + 86400)["today"]["profit_usd"] == 0.0
 
 
-def test_old_unsellable_marks_are_not_profit(ln):
-    board(ln, fb_morpho_hold_arb=(6.5245, 8, 10), fb_morpho_hold_base=(4.0789, 10, 10))
+def test_seen_but_taken_by_others_is_not_profit(ln):
+    """12-23 オーナー指示：見えただけ（後のブロックで消えた）の額は利益に入れない。frxUSD は paper 5.89 ドル・本番 0 本だった。"""
+    board(ln, fb_peg=(0, 41, 10, 5.89), fb_morpho_hold_arb=(0, 8, 10, 6.5245), fb_a=(0.5, 1, 10))
     p = ln.paper_view(None, {}, T0)
-    assert p["total"]["profit_usd"] == pytest.approx(0.2) and p["total"]["count"] == 1 and p["calc_only"] == 0
+    assert p["total"] == {"profit_usd": 0.5, "loss_usd": 0.0, "count": 1} and p["calc_only"] == 0
+    u = {x["bot"]: x for x in p["units"]}
+    assert (u["fb_peg"]["net_usd"], u["fb_peg"]["seen_usd"]) == (None, 5.89) and u["fb_morpho_hold_arb"]["seen_usd"] is None
+
+
+def test_changing_the_way_of_counting_is_not_a_loss(ln):
+    board(ln, fb_a=(0.5, 1, 10))
+    old = {"day": "2026-12-22", "last": {"fb_a": [5.89, 9]}, "today": {"profit_usd": 3.0, "loss_usd": 0.0, "since": "x"}, "events": [{"bot": "fb_a"}]}
+    p = ln.paper_view({**old, "day": ln.time.strftime("%Y-%m-%d", ln.time.gmtime(T0))}, {}, T0)
+    assert p["today"]["loss_usd"] == p["today"]["profit_usd"] == 0.0 and p["events"] == [] and p["basis"] == ln.PAPER_BASIS
 
 
 def test_page_has_paper_part_below_live():

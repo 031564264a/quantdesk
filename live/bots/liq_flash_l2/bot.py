@@ -1452,6 +1452,14 @@ def main():
                 follow.Follow(t, sys.modules[__name__]).start()
     except Exception as e:  # noqa: BLE001
         stats["follow_error"] = f"{type(e).__name__}: {e}"[:200]
+    # 12-23 オーナー許可「はい、お願いします」：同じ形を Polygon の Aave v2 に広げる。計測だけで送らない（follow_v2.py）
+    try:
+        import follow_v2
+        for t in threads:
+            if t.n == "polygon":
+                follow_v2.FollowV2(t, sys.modules[__name__]).start()
+    except Exception as e:  # noqa: BLE001
+        stats["follow_v2_error"] = f"{type(e).__name__}: {e}"[:200]
     # 12-23 オーナー許可：利息だけで割れる清算を、割れる最初のブロックに合わせて送る（interest.py）
     if MODE == "send":
         try:

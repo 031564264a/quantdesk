@@ -188,8 +188,32 @@ def sanitize(name, unit_dir, res):
         res.pop("est_net_usd")
         res["est_net_rejected"] = 1
     return res
+def keep(sb, res):
+    """12-23 オーナー指示（paper の利益の数え方を直す）：プラスを見つけた回では利益に数えず、**後のブロックでもまだプラスだった分だけ**
+    totals.kept_verified・est_net_kept_usd に足す。前は見えた時点で全部足し、frxUSD は paper 10.6 ドル・本番 68 本で 0 本だった。
+    見つけた取引が入れるのは早くて次のブロックなので、そこで他人に取られていたら取れていない。
+    sim_positive_now（いまプラスの数）から、この回に新しく見つけた数を引いた残り＝前から続いている分。"""
+    head, now, new = res.get("head"), res.get("sim_positive_now"), res.get("sim_positive_step") or 0
+    if not isinstance(head, int) or not isinstance(now, (int, float)) or not isinstance(new, (int, float)):
+        return
+    w = sb.get("seen_gain")
+    if w and head > w["head"]:
+        left = min(w["n"], max(0, now - new))
+        t = sb["totals"]
+        if left:
+            t["kept_verified"] = t.get("kept_verified", 0) + left
+            t["est_net_kept_usd"] = round(t.get("est_net_kept_usd", 0) + w["usd"] * left / w["n"], 6)
+        t["gone_verified"] = t.get("gone_verified", 0) + w["n"] - left
+        sb.pop("seen_gain")
+        w = None
+    if new > 0 and isinstance(res.get("est_net_usd"), (int, float)):
+        w = w or {"head": head, "n": 0, "usd": 0.0}
+        sb["seen_gain"] = {"head": w["head"], "n": w["n"] + new, "usd": w["usd"] + res["est_net_usd"]}
+
+
 def merge(sb, res):
     """1 回分の成績（sanitize 済み）を単位の成績表に足す。"""
+    keep(sb, res)
     # 12-18 Opus：本番の依頼（intents）は「この回に出したもの」だけ。前は出さなかった回も古い依頼が latest に残り、
     # 送る係（ai_live）が 30 秒ごとに同じ古い清算を試して取り消されていた（fb_liq_moonwell_base：LiquidateFailed(3) が続く）
     if "intents" not in res:
