@@ -1,10 +1,11 @@
 """fb_liq_revert_arb：Revert Lend（Uniswap v3 の LP を担保に USDC を貸す金庫）の清算を、本番で送るのと同じ取引の eth_call で試算する paper の単位。
 
-作り手：earner-pc（Claude Opus 5.6、2026-12-24）。実資金なし・送信なし・鍵なし。同じ中身を fb_liq_revert_base と fb_liq_revert_arb に置く（違うのは「チェーンごとの値」だけ。テストで確かめる）。
+作り手：earner-pc（Claude Opus 5.6、2026-12-24）。実資金なし・送信なし・鍵なし。同じ中身を fb_liq_revert_base・fb_liq_revert_arb・fb_liq_revert_eth に置く（違うのは「チェーンごとの値」だけ。テストで確かめる）。
 根拠：notes/earners/2026-12-24-revert-lend-liquidation.md（scout-pc。件数・受領書・残っていた長さ）。
 まねた相手：送り主 0x862a6d56013c803d3a07b180882898bbf60aceaa → 契約 0xe9e8489181c13d5b4c5471de0fc540ef5dad38fc（Base 34 件）・0x1eaf2060ca863556f9c2773c750574c831fcc22c（Arbitrum 49 件）。
 証拠の取引：Base 0xd3a9ef9bfb12c9a56447bd6e31fca693dd65429aa77b4b33e417c5b03a7235e5（12-05、USDC 7,641.80 を返して +150.39 USDC、ガス 0.000384 ETH。割れてから 12〜15 秒残っていた）
           Arbitrum 0xde2554ec16adc57379a11bb0ead61c110d22f2c36c7584b744f4f97765ca0580（USDC 12,059.83 を返して +294.35 USDC、ガス 0.000367 ETH）
+          Ethereum 0xae72fd3ebe714d523268b6c5fc21ad77bfe51496fc1ee59b48be39ca10f3558d（12-05、USDC 2,053.63 を返して +0.0314 WETH、ガス 0.0018 ETH。割れてから 約 48 秒残っていた）
 なぜ取れる見込みがあるか：金庫の値段の係は、プールの値段と Chainlink が 2% より離れると止まる（PriceDifferenceExceeded）。急落の間は清算できず、追いついた時にまとめて開く。
   その後に数秒〜26 秒残っていた例がある（Base の大きい 18 件のうち 5 件）。静かな日の大きい件は同じブロックの速さ勝負で、負ける見込みが高い（race_cum で測る）。
 元手：要らない（Morpho のフラッシュローン、手数料 0）。受け取った LP の中身は同じ取引の中で全部 USDC に戻す。
@@ -22,7 +23,7 @@ from eth_abi import decode, encode
 INTERVAL_SEC = 30
 ENABLED = True
 
-# ---- チェーンごとの値（ここだけが 2 つの単位で違う）----
+# ---- チェーンごとの値（ここだけが 3 つの単位で違う）----
 NAME = "fb_liq_revert_arb"
 CHAIN = "arbitrum"
 VAULT = "0x74e6afef5705beb126c6d3bf46f8fad8f3e07825"          # Revert Lend の USDC の金庫（asset() で確認）

@@ -51,6 +51,8 @@ SIGS = [
     ("morpho_blue", "liquidation", "Liquidate(bytes32,address,address,uint256,uint256,uint256,uint256,uint256)", "high"),
     # 12-23：Morpho の早期清算。Liquidate とは別の契約・別の印で、12-05 に Ethereum・Base で数百件あったのに 1 件も数えていなかった
     ("morpho_pre", "liquidation", "PreLiquidate(bytes32,address,address,uint256,uint256,uint256)", "high"),
+    # 12-24：Revert Lend（Uniswap v3 の LP が担保）。Arbitrum 142 件・Base 62 件あったのに 1 件も数えていなかった
+    ("revert_lend", "liquidation", "Liquidate(uint256,address,address,uint256,uint256,uint256,uint256,uint256,uint256)", "high"),
     ("compound_v2", "liquidation", "LiquidateBorrow(address,address,uint256,address,uint256)", "high"),
     ("comet_absorb", "liquidation", "AbsorbCollateral(address,address,address,uint256,uint256)", "high"),
     ("comet_buy", "auction", "BuyCollateral(address,address,uint256,uint256)", "high"),

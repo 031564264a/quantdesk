@@ -1,4 +1,4 @@
-"""bots/fb_liq_revert_base・fb_liq_revert_arb のテスト（ネットワークなし）。契約そのものは contracts/test/RevertLiquidator.t.sol を forge で動かす。"""
+"""bots/fb_liq_revert_base・fb_liq_revert_arb・fb_liq_revert_eth のテスト（ネットワークなし）。契約そのものは contracts/test/RevertLiquidator.t.sol を forge で動かす。"""
 import importlib.util
 import json
 import re
@@ -10,7 +10,7 @@ import pytest
 from eth_abi import decode, encode
 
 ROOT = Path(__file__).resolve().parents[1]
-UNITS = {"fb_liq_revert_base": "base", "fb_liq_revert_arb": "arbitrum"}
+UNITS = {"fb_liq_revert_base": "base", "fb_liq_revert_arb": "arbitrum", "fb_liq_revert_eth": "ethereum"}
 FORGE, SOLC = shutil.which("forge"), shutil.which("solc")
 E6 = 10 ** 6
 BTC, P1, P2, P3, P4 = ("0x" + x * 20 for x in ("b7", "d1", "d2", "d3", "d4"))
@@ -235,13 +235,12 @@ def test_min_profit(u):
     assert u.min_profit_for(10 * E6, .05) == 5 * E6 and u.min_profit_for(100_000, .05) == 75_001 and u.min_profit_for(50_000, .05) == 50_000
 
 
-def test_two_units_differ_only_in_chain_values():
+def test_units_differ_only_in_chain_values():
     srcs = [(ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8") for n in UNITS]
     cut = [re.sub(r"# ---- チェーンごとの値.*?# ---- ここまで ----", "", s, flags=re.S).replace(n, "X", 1) for s, n in zip(srcs, UNITS)]
     # 先頭の 1 行（単位の名前）だけは違ってよい
-    assert cut[0].split("\n", 1)[1] == cut[1].split("\n", 1)[1]
-    a, b = ((ROOT / "bots" / n / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n") for n in UNITS)
-    assert a == b
+    assert len({c.split("\n", 1)[1] for c in cut}) == 1
+    assert len({(ROOT / "bots" / n / "live" / "Contract.sol").read_bytes().replace(b"\r\n", b"\n") for n in UNITS}) == 1
 
 
 def test_source_gate_and_live_files(u):
@@ -252,7 +251,8 @@ def test_source_gate_and_live_files(u):
     assert check_code(src) == [] and "8545/live" not in src and not re.search("private_key|secret|mnemonic", src)
     assert u.CHAIN == UNITS[u.NAME] and u.RELAY.endswith("/paper/" + u.CHAIN)
     man = (d / "manifest.yaml").read_text(encoding="utf-8")
-    tx = {"base": "0xd3a9ef9bfb12c9a56447bd6e31fca693dd65429aa77b4b33e417c5b03a7235e5", "arbitrum": "0xde2554ec16adc57379a11bb0ead61c110d22f2c36c7584b744f4f97765ca0580"}[u.CHAIN]
+    tx = {"base": "0xd3a9ef9bfb12c9a56447bd6e31fca693dd65429aa77b4b33e417c5b03a7235e5", "arbitrum": "0xde2554ec16adc57379a11bb0ead61c110d22f2c36c7584b744f4f97765ca0580",
+          "ethereum": "0xae72fd3ebe714d523268b6c5fc21ad77bfe51496fc1ee59b48be39ca10f3558d"}[u.CHAIN]
     for must in ("0x862a6d56013c803d3a07b180882898bbf60aceaa", tx):
         assert must in src and must in man
     sol = (d / "live" / "Contract.sol").read_text(encoding="utf-8")

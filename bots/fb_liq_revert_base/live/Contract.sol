@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-/// Revert Lend（Uniswap v3 の LP を担保に USDC を貸す金庫）の清算を 1 つのトランザクションで行う契約（bots/fb_liq_revert_base・fb_liq_revert_arb、2026-12-24 earner-pc）。
+/// Revert Lend（Uniswap v3 の LP を担保に USDC を貸す金庫）の清算を 1 つのトランザクションで行う契約（bots/fb_liq_revert_base・fb_liq_revert_arb・fb_liq_revert_eth、2026-12-24 earner-pc）。
 /// 流れ：
 ///   1. USDC を Morpho のフラッシュローン（手数料 0）で受け取る
 ///   2. 金庫の liquidate(tokenId, …) → 金庫が USDC を引き取り、LP をほどいた token0・token1 を渡す。金庫は作る時に決めた 1 つだけ

@@ -1,0 +1,25 @@
+name: fb_liq_revert_eth
+author: earner/opus-5.6
+type: liquidation            # 清算（Revert Lend。フラッシュローン ＋ 清算 ＋ LP の中身の換金を 1 取引、利益不足は取り消し）
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: flashloan_revert  # 返済不足・利益が minProfit 未満・売り残し・受け取りの食い違いはどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  送り主 0x862a6d56013c803d3a07b180882898bbf60aceaa（契約は Base 0xe9e8489181c13d5b4c5471de0fc540ef5dad38fc・Arbitrum 0x1eaf2060ca863556f9c2773c750574c831fcc22c）。
+  Ethereum の証拠：0xae72fd3ebe714d523268b6c5fc21ad77bfe51496fc1ee59b48be39ca10f3558d（12-05、2,053.63 USDC を返して +0.0314 WETH、ガス 0.0018 ETH。約 48 秒残っていた）、0x366672609ea44c06ed985dc6229b554df0499da7ff048ff8d9b7d1ff10eb7c95（22,703.94 USDC、+0.3013 WETH、ガス 0.1512 ETH）。
+not_duplicate: >
+  Revert Lend を見る単位は無い。fb_liq_revert_base・fb_liq_revert_arb は別のチェーンの同じ中身（契約は同じ。チェーンごとの値だけ違う）。
+simulates: >
+  RevertLiquidator.liquidate(tokenId, token0, token1, 返す額, 道0, 道1, minProfit)（live/Contract.sol、未デプロイ）を state override で仮のアドレスに置いて eth_call する。金庫 0xa2754543f69dc036764bbfad16d2a74f5cd15667。
+unverified: >
+  相手より先に出せるか（静かな日の大きい件は同じブロックの取り合い）。サーバーの中継での 1 回の秒数。
+expectation:
+  expected: "ふだんは機会 0。値動きの日（1 割以上の値下がり）に開く。"
+  good_signs: ["debt_usd_seen が debt_usd_market に一致する", "値下がりの日に halted_now が増え、その後 sim_positive_step が出る", "race_cum.won_race"]
+  bad_signs: ["debt_usd_seen が debt_usd_market より少ないまま", "race_cum.unknown が増える（一覧に無い人が清算されている）", "race_cum.lost_race ばかり"]
+  compare: ["Revert Lend を見る単位 0 → 2", "positive_verified と race_cum"]

@@ -1,5 +1,5 @@
 # 2026-12-24 earner-pc（Opus 5.6）。審査前（live/ai_reviewed.json には載っていない。載せるのは判定役）。
-# 契約：RevertLiquidator（新しい形。fb_liq_revert_base と fb_liq_revert_arb で 1 字も同じ）。Morpho のフラッシュローン → Revert Lend の清算 → LP の token0・token1 を v3 のプールで USDC に戻す → 返す → 利益を owner へ。
+# 契約：RevertLiquidator（新しい形。fb_liq_revert_base・fb_liq_revert_arb・fb_liq_revert_eth で 1 字も同じ）。Morpho のフラッシュローン → Revert Lend の清算 → LP の token0・token1 を v3 のプールで USDC に戻す → 返す → 利益を owner へ。
 # 審査で見てほしい所：①呼び返し 3 つ（Morpho・Uniswap v3・PancakeSwap v3）が、自分が始めた時の相手からだけか ②金庫は作る時の 1 つだけ ③承認は毎回 0 に戻す ④売り残し・受け取りの食い違いは取り消し ⑤利益は残高の差。
 guarantor: flashloan_revert
 entry: liquidate
