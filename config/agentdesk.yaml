@@ -29,6 +29,12 @@ rpc:
   # 12-24（オーナー指示 Phase 2）：research の列（流し見・調査）は 1 秒 30 回まで。超えた分は入口で最長 2 秒待たせる（断らない）。
   # 中継は 1 プロセスで 1 コアをほぼ使い切っていて、research（1 秒 31〜60 回）の分だけ本番の処理が遅れる。0 で上限なし
   research_max_rps: 30
+  # 12-24 オーナー指示「中継を複数プロセスに分けて」：チェーンごとに担当の係（プロセス）を分ける（rpc_relay.py の Shards の説明）。
+  # relay_workers は係の数（入口のプロセスとは別）。0 で前の 1 プロセスに戻る。relay_pin はチェーン → 係の番号（0 は入口のプロセス）。
+  # 書いていないチェーンは名前から決まる係。割り振りは 12-24 の要求の割合から：Polygon 7.6%（pending の受け口と同じプロセスに置く）、
+  # Base 19.5%、Avalanche 9.6%・Arbitrum 9.5%・Ink 3.3%・Mantle 2.9%、BSC 7.3%・Optimism 5.8%・Ethereum 5.8%・Berachain 3.6%、残り約 25% は 3 つに散る
+  relay_workers: 3
+  relay_pin: {polygon: 0, base: 1, avalanche: 2, arbitrum: 2, ink: 2, mantle: 2, bsc: 3, optimism: 3, ethereum: 3, berachain: 3}
   pending_feeds:            # 12-22：まだ入っていない取引（pending）の受け取り。0x6fadcf72 は Chainlink の値段の更新（forward）
     # 12-23：2 本を同時に聞き、先に届いた方を使う（PC で測ると quiknode の方が更新 20 件中 20 件で先、中央値 約 0.3 秒）。どちらが先だったかは relay_stats の sources
     # 12-24（オーナー指示 Phase 2）：3 本目 blockmachine を足す。PC で 3 分測ると更新 172 件中 138 件・中央値 445 ms 遅れで、速さには効かない。

@@ -1519,14 +1519,16 @@ def probe_keyed(ps: list, send=None, timeout=6.0) -> list:
     return kept
 
 
-def build_router(cfg: dict) -> Router:
+def build_router(cfg: dict, mine=None) -> Router:
+    """mine（チェーン名 → この係の担当か）を渡すと、担当のチェーンの提供元だけで作る（分けた係。Shards の説明）。"""
     rc = cfg["rpc"]
-    ps = [Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")))
-          for d in rc["providers"]]
-    ps += providers_from_chains(ps)
+    keep = (lambda ps: ps) if mine is None else (lambda ps: [p for p in ps if any(mine(c) for c in p.chains)])
+    ps = keep([Provider(d["name"], d["chains"], d["url"], d["rps"], d["monthly"], d["lanes"], pending=bool(d.get("pending")))
+               for d in rc["providers"]])
+    ps += keep(providers_from_chains(ps))
     if os.environ.get("QD_RELAY_KEYED", "1") != "0":
-        ps += probe_keyed(providers_from_keys(ps))
-    ps += providers_from_public(ps)
+        ps += probe_keyed(keep(providers_from_keys(ps)))
+    ps += keep(providers_from_public(ps))
     for p in ps:   # 12-22 オーナー指示：dRPC は本番で送ってよいチェーンでは本番にも使う（前は paper・research だけで、本番は混む公開ノードに頼っていた）
         if p.name.startswith("drpc_") and "live" not in p.lanes and not set(p.chains) & LIVE_OFF_CHAINS:
             p.lanes = ["live", *p.lanes]
@@ -1619,12 +1621,202 @@ class LaneGate:
         return {"rps": self.rps, "waited": self.waited, "wait_ms_avg": round(1000 * self.wait_sum / self.waited, 1) if self.waited else None}
 
 
+# 12-24 オーナー指示「中継を複数プロセスに分けて」：中継は 1 プロセスで 1 コアを使い切っていた（4 CPU にしても 0.90 コア＋CPU 待ち、
+# 同時に計算しようとするスレッドが平均 28 本、live の中継内の平均 69.6 → 161 ms）。チェーンごとに担当の係（プロセス）を分ける。
+#   - 入口は今までどおり 127.0.0.1:8545 の 1 つ（bot は何も変えない）。入口のプロセス（係 0）は自分の担当のチェーンをその場で処理し、
+#     ほかの係のチェーンは、要求をそのまま（読まずに）その係へ渡して答えを返す。係は 127.0.0.1 の 8546 から順に待つ。
+#   - 提供元はチェーンごとに別なので、毎秒の枠・冷まし・覚えたことは担当の係の中だけで数えれば足りる（係をまたいで同じ枠を二重に使わない）。
+#   - pending の受け口（Polygon）と qd_pending… の答えは入口のプロセスだけが持つ。
+#   - 係が起きていない・落ちた・渡すのに失敗したときは、入口のプロセスが自分で処理する（入口は全部のチェーンの提供元を持ったまま）。落ちた係は起こし直す。
+#   - 担当：config の relay_pin（チェーン → 係の番号。0 は入口）。書いていないチェーンは名前から決まる係（1〜relay_workers）。
+#   - GET / は全部の係の数字を足して返す（係ごとの内訳は shards）。
+# config の relay_workers: 0、または環境変数 QD_RELAY_WORKERS=0 で、前の 1 プロセスに戻る。
+import zlib  # noqa: E402
+
+
+def shard_of(chain: str, workers: int, pin: dict) -> int:
+    """このチェーンの担当の係（0 は入口のプロセス）。"""
+    if workers <= 0:
+        return 0
+    v = (pin or {}).get(chain)
+    if isinstance(v, int) and 0 <= v <= workers:
+        return v
+    return 1 + zlib.crc32(chain.encode()) % workers
+
+
+def _is_feed_method(raw: bytes) -> bool:
+    """入口のプロセスが自分で答える要求（pending の受け口）か。qd_warm・qd_sendPrivate は担当の係に渡す。"""
+    try:
+        m = json.loads(raw).get("method")
+    except Exception:  # noqa: BLE001  読めない要求は入口でいつもの断り方をする
+        return True
+    return not isinstance(m, str) or (m.startswith("qd_") and m not in ("qd_warm", "qd_sendPrivate"))
+
+
+def merge_stats(own: dict, parts: dict, owned) -> dict:
+    """入口のプロセスの数字（own）に、係の数字（parts：番号 → GET / の答え）を足す。owned(チェーン) は入口の担当か。"""
+    def add(a, b):
+        if isinstance(a, dict) and isinstance(b, dict):
+            return {k: (add(a[k], b[k]) if k in a and k in b else a.get(k, b.get(k))) for k in {**a, **b}}
+        if isinstance(a, bool) or isinstance(b, bool):
+            return a
+        if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+            return a + b
+        if isinstance(a, list) and isinstance(b, list):
+            return a + b
+        return a if a is not None else b
+    own = dict(own)
+    special = ("providers", "live_send", "chains", "handler_ms", "cpu_sample", "keyed_probe", "research_gate", "pending_feeds", "denied_last", "shards")
+    out = {k: v for k, v in own.items() if k not in special}
+    for st in parts.values():
+        out = add(out, {k: v for k, v in st.items() if k not in special})
+    # 提供元・送信の道：担当の係の数字だけを使う（入口は全部のチェーンの提供元を持つが、渡した分は数えていない）
+    out["providers"] = [p for p in own.get("providers", []) if any(owned(c) for c in p.get("chains", []))] + [p for st in parts.values() for p in st.get("providers", [])]
+    out["live_send"] = {**{c: v for c, v in (own.get("live_send") or {}).items() if owned(c)}, **{c: v for st in parts.values() for c, v in (st.get("live_send") or {}).items()}}
+    out["chains"] = sorted(set(own.get("chains", [])) | {c for st in parts.values() for c in st.get("chains", [])})
+    out["denied_last"] = {**{k: v for st in parts.values() for k, v in (st.get("denied_last") or {}).items()}, **(own.get("denied_last") or {})}
+    hm = {}
+    for st in [own, *parts.values()]:
+        for lane, v in (st.get("handler_ms") or {}).items():
+            h = hm.setdefault(lane, {"n": 0, "sum": 0.0, "max_ms": 0.0, "over_2s": 0})
+            h["n"] += v.get("n", 0)
+            h["sum"] += (v.get("avg_ms") or 0) * v.get("n", 0)
+            h["max_ms"] = max(h["max_ms"], v.get("max_ms") or 0)
+            h["over_2s"] += v.get("over_2s", 0)
+    out["handler_ms"] = {lane: {"n": h["n"], "avg_ms": round(h["sum"] / h["n"], 1) if h["n"] else None, "max_ms": h["max_ms"], "over_2s": h["over_2s"]} for lane, h in hm.items()}
+    for k in ("cpu_sample", "keyed_probe", "research_gate", "pending_feeds"):
+        if k in own:
+            out[k] = own[k]
+    return out
+
+
+class Shards:
+    """入口のプロセスが持つ：係（子のプロセス）を起こす・見張る・要求を渡す。"""
+
+    def __init__(self, workers: int, pin: dict, base_port: int, spawn=None, clock=time.monotonic):
+        import urllib3
+        self.n, self.pin, self.base_port, self.clock = workers, dict(pin or {}), base_port, clock
+        self.spawn = spawn or self._spawn
+        self.proc, self.ready, self.started, self.restarts = {}, {}, {}, defaultdict(int)
+        self.forwarded, self.fallback, self.lock = defaultdict(int), defaultdict(int), threading.Lock()
+        self.pool = {i: urllib3.HTTPConnectionPool("127.0.0.1", base_port + i, maxsize=128, block=False, retries=False) for i in range(1, workers + 1)}
+        self.timeout = urllib3.Timeout(connect=0.5, read=240)
+
+    def owner(self, chain: str) -> int:
+        return shard_of(chain, self.n, self.pin)
+
+    def _spawn(self, i: int):
+        import subprocess
+        env = {**os.environ, "QD_RELAY_SHARD": f"{i}/{self.n}", "QD_RELAY_SHARD_PORT": str(self.base_port + i)}
+        return subprocess.Popen([sys.executable, "-m", "quantdesk.agentdesk.cli", "rpc", "serve"], env=env)
+
+    def ping(self, i: int) -> bool:
+        try:
+            return self.pool[i].request("GET", "/ping", timeout=1.0, retries=False).status == 200
+        except Exception:  # noqa: BLE001
+            return False
+
+    def tick(self):
+        """係を起こす・落ちていたら起こし直す（5 秒は空ける）・答えるようになったら「起きた」にする。"""
+        now = self.clock()
+        for i in range(1, self.n + 1):
+            p = self.proc.get(i)
+            if p is None or p.poll() is not None:
+                self.ready[i] = False
+                if now - self.started.get(i, -1e18) >= 5:
+                    if p is not None:
+                        self.restarts[i] += 1
+                    self.started[i] = now
+                    try:
+                        self.proc[i] = self.spawn(i)
+                    except Exception as e:  # noqa: BLE001
+                        print("shard spawn", i, str(e)[:160])
+                continue
+            ok = self.ping(i)
+            if ok != self.ready.get(i):
+                print(f"shard {i} {'ready' if ok else 'not answering'}")
+            self.ready[i] = ok
+
+    def watch(self):
+        def loop():
+            while True:
+                try:
+                    self.tick()
+                except Exception as e:  # noqa: BLE001
+                    print("shards", str(e)[:160])
+                time.sleep(1)
+        threading.Thread(target=loop, daemon=True, name="shards").start()
+
+    def forward(self, chain: str, path: str, raw: bytes, headers) -> bytes | None:
+        """担当の係に要求をそのまま渡し、答えの本文を返す。入口の担当・係が起きていない・失敗したときは None（入口が自分で処理する）。"""
+        i = self.owner(chain)
+        if i == 0 or not self.ready.get(i):
+            if i:
+                self.fallback[i] += 1
+            return None
+        h = {"Content-Type": "application/json"}
+        for k in ("X-QD-Caller", "X-QD-Fresh"):
+            v = headers.get(k)
+            if v:
+                h[k] = v
+        try:
+            r = self.pool[i].urlopen("POST", path, body=raw, headers=h, timeout=self.timeout, retries=False)
+            if r.status == 200:
+                self.forwarded[i] += 1
+                return r.data
+        except Exception:  # noqa: BLE001  係が落ちた・固まった：入口が自分で処理する（読み取りは同じ答え、送信は同じ署名済みの取引なので重ねても害が無い）
+            pass
+        self.fallback[i] += 1
+        return None
+
+    def stats(self) -> dict:
+        """係ごとの GET / の答え（取れなければ入れない）と、渡した数。"""
+        parts = {}
+        for i in range(1, self.n + 1):
+            if not self.ready.get(i):
+                continue
+            try:
+                parts[i] = json.loads(self.pool[i].request("GET", "/", timeout=5.0, retries=False).data)
+            except Exception:  # noqa: BLE001
+                pass
+        info = {str(i): {"ready": bool(self.ready.get(i)), "port": self.base_port + i, "restarts": self.restarts[i],
+                         "forwarded": self.forwarded[i], "fallback": self.fallback[i],
+                         "pid": getattr(self.proc.get(i), "pid", None),
+                         "cpu_sample": (parts.get(i) or {}).get("cpu_sample"), "handler_ms": (parts.get(i) or {}).get("handler_ms"),
+                         "research_gate": (parts.get(i) or {}).get("research_gate"),
+                         "chains_pinned": sorted(c for c, v in self.pin.items() if v == i)}
+                for i in range(1, self.n + 1)}
+        return parts, info
+
+
 def serve(cfg: dict):
-    router = build_router(cfg)
-    gate = LaneGate(cfg["rpc"].get("research_max_rps", 0))
+    rc = cfg["rpc"]
+    host, port = rc["listen"].split(":")
+    workers = int(os.environ.get("QD_RELAY_WORKERS", rc.get("relay_workers", 0)) or 0)
+    pin = rc.get("relay_pin") or {}
+    me = os.environ.get("QD_RELAY_SHARD", "")            # 係として起こされたとき "番号/全体の数"
+    shards = None
+    if me:
+        idx, workers = int(me.split("/")[0]), int(me.split("/")[1])
+        host, port = "127.0.0.1", os.environ["QD_RELAY_SHARD_PORT"]
+        router = build_router(cfg, mine=lambda c: shard_of(c, workers, pin) == idx)
+        feeds = {}
+        parent = os.getppid()
+
+        def orphan():      # 入口のプロセスがいなくなったら、係も終わる
+            while True:
+                time.sleep(2)
+                if os.getppid() != parent:
+                    os._exit(0)
+        threading.Thread(target=orphan, daemon=True, name="orphan").start()
+    else:
+        router = build_router(cfg)
+        feeds = start_feeds(rc.get("pending_feeds"))   # 12-22：まだ入っていない取引の受け取り（pending_feed.py。読むだけ）
+        if workers > 0:
+            shards = Shards(workers, pin, int(port))
+            shards.watch()
+    gate = LaneGate(rc.get("research_max_rps", 0))
     start_cpu_sampler()
-    feeds = start_feeds(cfg["rpc"].get("pending_feeds"))   # 12-22：まだ入っていない取引の受け取り（pending_feed.py。読むだけ）
-    host, port = cfg["rpc"]["listen"].split(":")
 
     class H(BaseHTTPRequestHandler):
         # 12-22（速さ）：接続を使い回す（前は 1 回ごとに接続とスレッドを作り直していた）。見出しと本文は 1 回で書き、
@@ -1643,7 +1835,13 @@ def serve(cfg: dict):
             if len(parts) != 2 or parts[0] not in LANE_RANK:
                 self.send_error(404, "use /<live|paper|research>/<chain>")
                 return
-            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            raw = self.rfile.read(int(self.headers["Content-Length"]))
+            if shards is not None and shards.owner(parts[1]) and not (b"qd_" in raw and _is_feed_method(raw)):
+                out = shards.forward(parts[1], self.path, raw, self.headers)      # ほかの係の担当：読まずに渡す
+                if out is not None:
+                    self._reply(out)
+                    return
+            body = json.loads(raw)
             caller = (self.headers.get("X-QD-Caller") or "unknown")[:40]
             if not isinstance(body, dict) or not isinstance(body.get("method"), str):
                 # 12-23 meta（P163）：まとめた要求（リスト）は受けない。前はここで落ちて、答えずに接続を切っていた
@@ -1688,8 +1886,15 @@ def serve(cfg: dict):
             self.wfile.write(out)
 
         def do_GET(self):
-            out = json.dumps({**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}}, indent=1).encode()
-            self._reply(out)
+            if self.path == "/ping":
+                self._reply(b'{"ok": true}')
+                return
+            st = {**router.stats(), "research_gate": gate.stats(), "pending_feeds": {c: f.stats() for c, f in feeds.items()}}
+            if shards is not None:
+                parts, info = shards.stats()
+                st = merge_stats(st, parts, lambda c: shards.owner(c) == 0)
+                st["shards"] = info
+            self._reply(json.dumps(st, indent=1).encode())
 
         def log_message(self, *a):
             pass
