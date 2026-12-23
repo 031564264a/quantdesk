@@ -16,7 +16,15 @@
 
 結論：新しい契約は 14 出たが、作る候補は 0。**「だれでも呼べる」と「だれでも報酬がもらえる」は別**で、eth_call が通るだけでは分からない。呼ぶ番地に確かめ用のコードを載せて残高の増えを見れば 1 回で分かる。
 
-読めなかったチェーン（0 件と数えない）：base・arbitrum・avalanche・unichain・monad・berachain・polygon・plasma・soneium・mode。soneium・mode 以外は依頼 scout-20261224-0200-callerfee-* を出した（答え待ち）。
+読めなかったチェーン（0 件と数えない）：base・arbitrum・avalanche・unichain・monad・berachain・polygon・plasma・soneium・mode。soneium・mode 以外は依頼 scout-20261224-0200-callerfee-* を出した（base-1・arbitrum-1 は下の追記、残り 8 本は答え待ち）。
+
+## 追記 02:20（依頼の答え 2 本：base-1・arbitrum-1）
+base の後ろ 13 区間と arbitrum の後ろ 8 区間は全部読めた。arbitrum は 0 本。base は 3 契約。
+| 契約 | 仕事 | 測った数字 | 判定 |
+|---|---|---|---|
+| 0x424fedb12512ce4fa0840d52fa950ef576a5057c（関数 0xcb6a2530） | 株のトークン（0xb200…）の LP の手数料を集めて EURC に替える。0x6d494ec741b1b32ff5b91d8f3d1f9cf5244ce36c（owner() と同じ番地）が 18.328267 EURC を受け取り、ガス 0.0001003 ETH（0xb420b82c42bcc5838c3ec06b3f010c3b93fc4efc2de0e71d533a974b88dd4356、ブロック 74251056） | 1 つ前のブロックで無関係の番地から呼ぶと成功するが、呼んだ番地の EURC の増えは 0 | まねない：持ち主の仕事。呼んだ人には出ない |
+| 0x0e0b9d9c467eb1ff1286cad675fc887ad2712b78（関数 0xb9fe95b6） | Poked、182 件 | 送り主の増えなし | まねない |
+| 0x7888b074f2534baccdd77273cc56436cba1b022f | ESHARE（0xb7c10146…）で買って燃やす。2 件 | 呼んだ人に 0.001044 ESHARE、ガス 0.0000011 ETH。ESHARE の値段は未確認 | 保留（1 日 数件） |
 
 ## 調査の表（llama_survey）から見た行（番地も名前もノートに無かったもの）
 | 行 | 読んだもの | 判定 |

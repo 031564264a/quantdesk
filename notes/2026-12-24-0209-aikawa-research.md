@@ -36,9 +36,12 @@ index.json：chains_done_this_round 384／376、tvl_share_done 1.0、protocol_ro
 黒字・元手なし・換金できる・相手の取引あり、がそろった新しいものは **0 件**。
 
 ## 答え待ち・できなかったこと
-- scout-20261224-0200-callerfee-*（base・arbitrum・avalanche・unichain・monad・berachain・polygon・plasma、10 本）、scout-20261224-0130-gather-ethereum・bsc・base。
+- scout-20261224-0200-callerfee-*（base・arbitrum・avalanche・unichain・monad・berachain・polygon・plasma、10 本のうち base-1・arbitrum-1 は 02:18 に届いて読んだ。残り 8 本）、scout-20261224-0130-gather-ethereum・bsc・base。
 - **scout-20261223-2222-newmkt-*・2224-newmkt-*（68 本）は出してから 3 時間半たっても答えが 0**。後から出した依頼は返っているので、1 本 30 区間 × 5 万ブロックが重すぎて毎回時間切れになっている見込み（未確認）。待ちの列は 291 本。出し直すなら 5,000 ブロックずつ・チェーンを絞る。公開ノードで読めた分は ethereum に新しい Morpho（0x60024355b0ebae2cf5bb6fccf261f47b01d745cc、借金 0.2 USDC）と新しい Aave 型（0x64b761d848206f447fe2dd461b0c635ec39ebb27、トークン 0x07041776f5007aca2a54844f50503a18a72a8b68）、本物の Morpho に PT-ONyc-14JAN2027 担保・USDC 借入 約 63 万ドル（満期 2027-01-14）。
 - Base の公開ノードは印だけのログ（番地なし）を 43 区間中 40 以上断った。
 
 ## 台帳に足す署名（提案）
 BuyAndBurn(uint256,uint256,address)＝0x1b3ed074…（TITANX の仲間）・Bonded(uint256,address,uint256,uint256)（Bond Protocol）。どちらも残りが小さいので優先は低い。
+
+## テスト
+pytest（02:16 終了）：3,198 件通過・エラー 3 件（test_fb_keeper_fxusd_bid_eth・test_fb_keeper_fxusd_eth。試しの鎖が答えを返さなかった）。この 2 ファイルだけ回し直すと 22 件とも通過。この回はノートと依頼だけで、コードは変えていない。
