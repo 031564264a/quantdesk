@@ -1158,6 +1158,10 @@ class Bot:
         while len(cp) > HOT_MAX:
             cp.pop(next(iter(cp)))
         log_event({"event": "copy_route", "market": mid, **cp[mid]})
+        # 12-23（監査 b）：負けた理由（位置・ガスの単価・払った額）が残っておらず、毎回オンチェーンを読み直していた。記録だけで、送る判断には使わない
+        win = {k: int(rc.get(f) or "0x0", 16) for k, f in (("idx", "transactionIndex"), ("gas_used", "gasUsed"), ("gas_price", "effectiveGasPrice"), ("l1_fee", "l1Fee"))}
+        log_event({"event": "winner", "market": mid, "tx": lg["transactionHash"], "block": int(lg.get("blockNumber") or "0x0", 16), "idx": win["idx"], "gas_used": win["gas_used"],
+                   "gas_gwei": win["gas_price"] / 1e9, "cost_eth": (win["gas_used"] * win["gas_price"] + win["l1_fee"]) / 1e18, "to": rc.get("to")})
 
     def save(self):
         self.s["updated"] = int(time.time())
