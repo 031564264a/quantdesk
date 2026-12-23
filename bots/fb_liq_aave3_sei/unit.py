@@ -616,7 +616,9 @@ def scan(state, head, res):
         try:
             b, _liqs = parse_logs(get_logs(frm, to))
         except Exception as e:  # noqa: BLE001
-            if "earliest available" in str(e).lower():      # 提供元がそこより古いログを持っていない：不具合ではないので、しばらく休む
+            # 提供元がそこより古いログを持っていない：不具合ではないので、しばらく休む。
+            # 12-23 23:20：Sei の別の提供元は同じことを「state at height N is unavailable: failed to load state」と言う（成績表で errors 21／244 回、全部これ）
+            if any(w in str(e).lower() for w in ("earliest available", "state at height", "failed to load state")):
                 state["back_wait"] = time.time() + BACK_WAIT_SEC
             else:
                 shrink(e, "logs_back")

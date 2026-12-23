@@ -1035,3 +1035,26 @@ def test_back_scan_rests_when_the_provider_has_no_old_logs(monkeypatch):
     old[0] = False
     u.scan(st, 50_300, res)
     assert st["back"] < 40_000 and res["errors"] == 0
+
+
+def test_back_scan_rests_when_the_provider_has_pruned_old_state(monkeypatch):
+    """Sei の提供元の別の言い方（state at height N is unavailable）でも、エラーに数えず休む。ほかの断りは今までどおりエラー。"""
+    clock, asked, msg = [10_000.0], [], ["state at height 250273816 is unavailable: failed to load state at height 250273816; state sync"]
+
+    def logs(lo, hi):
+        asked.append((lo, hi))
+        if hi < 40_000:
+            raise u.RpcError({"code": -32000, "message": msg[0]})
+        return []
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "get_logs", logs)
+    st, res = {"fwd": 50_000, "back": 40_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
+    u.scan(st, 50_100, res)
+    assert res["errors"] == 0 and res["fail_kind"] == {} and st["back"] == 40_000
+    assert st["back_wait"] == clock[0] + u.BACK_WAIT_SEC
+    clock[0] += 60
+    u.scan(st, 50_200, res)
+    assert asked[-1][0] > 50_000 and res["errors"] == 0          # 休んでいる間は新しい側だけ
+    msg[0], st2, res2 = "internal error", {"fwd": 50_000, "back": 40_000, "back_floor": 0}, {"fail_kind": {}, "errors": 0}
+    u.scan(st2, 50_100, res2)
+    assert "back_wait" not in st2 and (res2["errors"] or res2["fail_kind"] or res2.get("error_detail"))
