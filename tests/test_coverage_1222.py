@@ -87,6 +87,36 @@ def test_native_payment_is_not_a_candidate():
     assert next(iter(cache.values()))["kind"] == "unread"
 
 
+def test_block_proposer_is_not_a_candidate():
+    """12-23：送り主がそのブロックの作り手（miner）なら候補にしない。作り手でなければ形はそのまま。ブロックが読めなければ印を付けない。"""
+    g = {"pls|" + CT + "|0xaa": {"n": 9, "senders": 1, "med_usd": 1.0, "tx": "0x1"}}
+    ans = {"eth_getTransactionReceipt": rc((USDC, ME, P1, 5), (USDC, P1, ME, 8)),
+           "eth_getTransactionByHash": {"value": "0x0", "from": ME.upper().replace("0X", "0x"), "blockNumber": "0x10"},
+           "eth_getBlockByNumber": {"miner": ME}}
+    calls = []
+    rpc_for = lambda ch: lambda m, p: calls.append((m, p)) or {"result": ans[m]}  # noqa: E731
+    cache = {}
+    assert c.classify_new(g, cache, rpc_for, 1000, 10) == 1
+    assert next(iter(cache.values())) == {"kind": "proposer", "gain": {USDC: "3"}, "at": 1000, "native": "0", "proposer": True}
+    assert calls[-1] == ("eth_getBlockByNumber", ["0x10", False])
+    n = len(calls)
+    assert c.classify_new(g, cache, rpc_for, 1000, 10) == 0 and len(calls) == n           # 読み直さない
+    ans["eth_getBlockByNumber"] = {"miner": P2}
+    cache = {}
+    c.classify_new(g, cache, rpc_for, 1000, 10)
+    assert next(iter(cache.values())) == {"kind": "roundtrip", "gain": {USDC: "3"}, "at": 1000, "native": "0", "proposer": False}
+    ans["eth_getBlockByNumber"] = None
+    cache = {}
+    c.classify_new(g, cache, rpc_for, 1000, 10)
+    assert next(iter(cache.values())) == {"kind": "roundtrip", "gain": {USDC: "3"}, "at": 1000, "native": "0"}
+    # native を払った取引では、ブロックは読まない（呼び出しを増やさない）
+    ans["eth_getTransactionByHash"] = {"value": "0x1", "from": ME, "blockNumber": "0x10"}
+    calls.clear()
+    cache = {}
+    c.classify_new(g, cache, rpc_for, 1000, 10)
+    assert next(iter(cache.values()))["kind"] == "native_paid" and all(m != "eth_getBlockByNumber" for m, _ in calls)
+
+
 def test_checked_contracts_leave_the_list_but_stay_in_the_count(tmp_path):
     """前に調べて閉じた契約は一覧と 3 枠から外し、数（blind_total）には残す。残りは 21 番目より後ろも必ず回ってくる（P149）。"""
     root, st, data = _setup(tmp_path)

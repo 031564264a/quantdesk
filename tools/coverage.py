@@ -6,6 +6,7 @@
      roundtrip＝同じ取引で同じ通貨が出て、増えて戻る（元手の要らない形の候補）／one_sided＝受け取りだけ（報酬か、ただの受け取りか要確認）／
      inventory＝渡した通貨と受け取った通貨が違う（在庫の売買。利益は評価額の差。まねしない）／spend・none。
      native_paid＝取引に native を付けて払っている（受領書には出ない。12-22：roundtrip・one_sided の上位 9 件のうち、読めた 7 件が全部これ＝普通の買い物）。
+     proposer＝送り主がそのブロックの作り手（miner）。自分のブロックの先頭で取るので、まねできない（12-23）。
   3. 盲点の契約：この 7 日に清算・harvest・償還が 20 回以上あるのに、どの単位にもアドレスが無いもの。notes/ledger・notes/protocols に出てくれば「調べた」とみなし、一覧と 3 枠から外す（数は blind_total に残す）。
   4. 観測そのものの薄い所：流し見の割合が低いチェーン、1 件も拾えていない署名、notes/coverage_axes.md の「最後に確かめた日」が古い軸。
   5. 今回の 3 枠：2・3・4 から 1 つずつ。時刻で順番に回す（同じ上位だけを見続けない）。
@@ -148,6 +149,19 @@ def classify_new(groups, cache, rpc_for, now, limit):
                     row = {"kind": "unread", "gain": {}, "at": int(now)}
                 elif paid > 0:
                     row["kind"] = "native_paid"
+                else:
+                    # 12-23：送り主がそのブロックの作り手なら、自分のブロックの先頭に入れて取っている＝まねできない
+                    # （PulseChain の 0xa56ae371：上乗せ 0・位置 1 で 1 件 +455 ドル。notes/ledger/batch-20261223-2218-pls-redeem-all-receipts）
+                    tx = t["result"]
+                    if tx.get("from") and tx.get("blockNumber"):
+                        b = rpc_for(ch)("eth_getBlockByNumber", [tx["blockNumber"], False])
+                        if b.get("error") == "budget_exhausted":
+                            return done
+                        miner = (b.get("result") or {}).get("miner") if isinstance(b.get("result"), dict) else None
+                        if miner:
+                            row["proposer"] = miner.lower() == tx["from"].lower()
+                            if row["proposer"]:
+                                row["kind"] = "proposer"
             cache[k] = row
             done += 1
     return done
