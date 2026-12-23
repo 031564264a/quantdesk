@@ -1,13 +1,23 @@
-"""fb_keeper_mento_cdp_celo：偽のチェーンで動かす（ネットワークなし）。数字は 12-23 の本物の回（ブロック 86,107,598〜599）に合わせた。"""
+"""fb_keeper_mento_cdp_celo：偽のチェーンで動かす（ネットワークなし）。数字は 12-23 の本物の回（ブロック 86,107,598〜599）に合わせた。
+後半は anvil に為替プール・補充・Uniswap v3 のまね（contracts/test/Mocks.sol）を置き、契約の利益・下限・取り消し・残り 0 を確かめる（anvil・solc が無ければ飛ばす。飛ばしたら確かめたことにしない）。"""
 import importlib.util
 import json
+import shutil
+import socket
+import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
+import requests
 from eth_abi import decode, encode
 
 ROOT = Path(__file__).resolve().parents[1]
-UNIT = ROOT / "bots" / "fb_keeper_mento_cdp_celo" / "unit.py"
+sys.path.insert(0, str(ROOT))
+UNITDIR = ROOT / "bots" / "fb_keeper_mento_cdp_celo"
+UNIT = UNITDIR / "unit.py"
+SOL = UNITDIR / "live" / "Contract.sol"
 SENDER = "0x734c6d8ad360dee39a72f63641da9574e1421396"
 E18 = 10 ** 18
 START = 86_107_598
@@ -27,7 +37,7 @@ class Chain:
     def __init__(self, u):
         self.u, self.now, self.head = u, 1_798_008_000.0, START
         self.sp, self.market, self.last, self.logs, self.down, self.calls = 5000.8474, 1.3206, 1_796_973_127, [], set(), []
-        self.quote_ok = True
+        self.quote_ok, self.closed, self.sim_revert = True, False, False
         u.rpc, u.time = self.rpc, self
 
     def time(self):
@@ -44,6 +54,8 @@ class Chain:
         name = next((k for k, v in u.POOLS.items() if to in v or (s in (u.S_CONFIG, u.S_REBALANCE) and "0x" + d[-20:].hex() == v[0])), None)
         gbp = name == "GBPm"
         if s == u.S_STATE:
+            if self.closed:
+                raise ValueError(u.FX_CLOSED)
             return w(E18, 1.27611 * E18 if gbp else E18, 1, 1, 0, 3333, 9999 if gbp else 500)
         if s == u.S_RESERVES:
             return w(7591 * E18, 10 ** 12 + (int(self.refill() * E18) if gbp and "GBPm" in done else 0), self.now)
@@ -81,7 +93,16 @@ class Chain:
             return [x[0] for x in self.logs if lo <= int(x[0]["blockNumber"], 16) <= hi]
         if method == "eth_getTransactionReceipt":
             return next(x[1] for x in self.logs if x[0]["transactionHash"] == params[0])
+        if method == "eth_estimateGas":
+            return hex(900_000)
         d = bytes.fromhex(params[0]["data"][2:])
+        if params[0]["to"] == self.u.DRY_ADDR:
+            assert params[2] == self.u.dry_override() and params[0]["from"] == self.u.DRY_OWNER
+            if self.sim_revert:
+                raise self.u.RpcError({"code": 3, "message": "execution reverted"})
+            fpmm, market, refill, pay, low = decode(["address", "address", "bool", "uint256", "uint256"], d[4:])
+            assert (fpmm, market, refill, low) == (self.u.POOLS["GBPm"][0], self.u.MARKETS["GBPm"], True, 1)
+            return "0x" + encode(["uint256"], [int(pay / 1e12 * (self.market / 1.27995 - 1.0011))]).hex()
         if params[0]["to"] != self.u.MULTICALL3:
             return "0x" + encode(["uint256"], [int(self.sp_before * E18)]).hex()
         out, done = [], set()
@@ -129,10 +150,14 @@ def test_deposits_above_floor_open_once(u):
     r = go(u, st)
     want = 1400 * 1.3206 - 1400 * 1.27995 * 1.0011
     assert r["positive"] == r["opportunities"] == 1 and r["table"]["GBPm"]["best"]["gross_usd"] == pytest.approx(want, abs=0.01), r
-    assert r["est_net_usd"] == pytest.approx(want - u.GAS_UNITS * 200e9 / 1e18 * 0.0478, abs=0.01) and r["open"]["GBPm"]["first_ok"] == START
+    assert r["est_net_usd"] == pytest.approx(want - 900_000 * 200e9 / 1e18 * 0.0478, abs=0.01) and r["open"]["GBPm"]["first_ok"] == START
+    low = decode(["address", "address", "bool", "uint256", "uint256"], bytes.fromhex(r["intents"][0]["data"][10:]))[4]
+    assert len(r["intents"]) == 1 and low == pytest.approx(want / 2 * 1e6, abs=2)
     c.now += 30
     r = go(u, st)
-    assert r["positive"] == 0 and r["sim_positive_now"] == 1 and r["est_net_usd"] == 0
+    assert r["positive"] == 0 and r["sim_positive_now"] == 1 and r["est_net_usd"] == 0 and "intents" not in r      # 1 分以内は出し直さない
+    c.now += 30
+    assert len(go(u, st)["intents"]) == 1
     c.market = 1.27
     r = go(u, st)
     assert r["open"] == {} and r["fail_kind"].get("sim_negative") == 1 and r["sim_positive_now"] == 0
@@ -183,3 +208,169 @@ def test_errors_are_counted(u):
     c.down = {"eth_call"}
     r = go(u, st)
     assert r["errors"] >= 1 and "timeout" in r["last_error"] and r["positive"] == 0
+
+
+def test_weekend_is_not_an_error(u):
+    c, st = Chain(u), {}
+    c.sp, c.closed = 7000.0, True
+    r = go(u, st)
+    assert r["errors"] == 0 and r["table"] == {k: {"closed": True} for k in u.POOLS} and r["opportunities"] == 0
+
+
+def test_failed_full_run_is_not_counted(u):
+    c, st = Chain(u), {}
+    c.sp, c.sim_revert = 7000.0, True
+    r = go(u, st)
+    assert r["positive"] == 0 and "intents" not in r and r["fail_kind"].get("sim_revert_swap") == 1 and "sim_negative" not in r["fail_kind"]
+
+
+def test_min_profit(u):
+    assert u.min_profit_for(1000, 0) == 500 and u.min_profit_for(10 ** 6, 0.5) == 750_000 and u.min_profit_for(10 ** 6, 9) == 10 ** 6
+
+
+def test_gate(u):
+    from agents_ds.builder import check_code
+    from live import ai_live
+    assert check_code(UNIT.read_text(encoding="utf-8")) == []
+    cfg = ai_live.load_yaml_flat(UNITDIR / "live" / "live.yaml")
+    src = SOL.read_text(encoding="utf-8")
+    assert cfg["guarantor"] == "atomic_revert" and cfg["chains"] == ["celo"] and cfg["args_celo"] == [u.STRATEGY, u.USDM, u.USDT, u.CASH_POOL]
+    assert ai_live.static_check(src, cfg["entry"]) == [] and ai_live.selector_of(src, cfg["entry"]) == "0x" + u.S_RUN.hex()
+    assert u.USDT in ai_live.CASH["celo"]
+
+
+# ---------- anvil ----------
+
+def tool(name):
+    for d in (Path("/opt/tools"), Path.home() / ".foundry" / "bin"):
+        if (d / name).exists():
+            return str(d / name)
+    return shutil.which(name)
+
+
+ANVIL, SOLC = tool("anvil"), tool("solc")
+need_evm = pytest.mark.skipif(not (ANVIL and SOLC), reason="anvil/solc が無い")
+
+
+def solc_json(path):
+    out = subprocess.run([SOLC, "--optimize", "--optimize-runs", "200", "--combined-json", "bin,bin-runtime", str(path)], capture_output=True, text=True, check=True).stdout
+    return {k.split(":")[-1]: v for k, v in json.loads(out)["contracts"].items()}
+
+
+def _rpc(url, m, p):
+    j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": m, "params": p}, timeout=10).json()
+    if "error" in j:
+        raise RuntimeError(j["error"])
+    return j["result"]
+
+
+class Env:
+    def __init__(self, url, u):
+        self.url, self.u = url, u
+        self.arts = {**solc_json(UNITDIR / "contracts" / "test" / "Mocks.sol"), "Bot": solc_json(SOL)["MentoRefill"]}
+        self.admin, self.other = _rpc(url, "eth_accounts", [])[:2]
+
+    def wait(self, h):
+        for _ in range(300):
+            r = _rpc(self.url, "eth_getTransactionReceipt", [h])
+            if r:
+                return r
+            time.sleep(0.02)
+        raise TimeoutError
+
+    def deploy(self, name, types=(), args=()):
+        r = self.wait(_rpc(self.url, "eth_sendTransaction", [{"from": self.admin, "data": "0x" + self.arts[name]["bin"] + encode(list(types), list(args)).hex(), "gas": hex(6_000_000)}]))
+        assert r["status"] == "0x1"
+        return r["contractAddress"].lower()
+
+    def send(self, to, data, frm=None):
+        return self.wait(_rpc(self.url, "eth_sendTransaction", [{"from": frm or self.admin, "to": to, "data": "0x" + data.hex(), "gas": hex(3_000_000)}]))
+
+    def tx(self, to, sig, types=(), args=()):
+        assert self.send(to, self.u.sel(sig) + encode(list(types), list(args)))["status"] == "0x1"
+
+    def why(self, to, data, frm=None):
+        """取り消しの理由の先頭 4 バイト（通れば None）。"""
+        try:
+            _rpc(self.url, "eth_call", [{"from": frm or self.admin, "to": to, "data": "0x" + data.hex()}, "latest"])
+        except RuntimeError as e:
+            return e.args[0]["data"][:10]
+        return None
+
+    def bal(self, tok, who):
+        return int(_rpc(self.url, "eth_call", [{"to": tok, "data": "0x" + (self.u.sel("balanceOf(address)") + encode(["address"], [who])).hex()}, "latest"]), 16)
+
+
+@pytest.fixture(params=[False, True], ids=["fx_is_token1", "fx_is_token0"])
+def world(u, request):
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    p = subprocess.Popen([ANVIL, "--port", str(port), "--silent"])
+    url = f"http://127.0.0.1:{port}"
+    try:
+        for _ in range(100):
+            try:
+                _rpc(url, "eth_chainId", [])
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(0.1)
+        e = Env(url, u)
+        usdm, usdt, fx = (e.deploy("Token") for _ in range(3))
+        fpmm = e.deploy("MockFpmm", ["address", "address", "uint256"], [usdm, fx, int(1.28 * E18)])
+        strat = e.deploy("MockStrategy")
+        flip = request.param                                             # 売り場の並びは 2 通りとも通ること
+        rate = int(1.32 * 10 ** 6) if flip else 10 ** 36 // int(1.32 * 10 ** 6)          # USDT は 6 桁
+        market = e.deploy("MockV3", ["address", "address", "uint256"], [fx, usdt, rate] if flip else [usdt, fx, rate])
+        cash = e.deploy("MockV3", ["address", "address", "uint256"], [usdt, usdm, 10 ** 30])
+        for t, who in ((usdm, cash), (usdt, market), (fx, strat), (usdt, cash), (usdm, fpmm)):
+            e.tx(t, "mint(address,uint256)", ["address", "uint256"], [who, 10 ** 26])
+        e.tx(strat, "set(uint256)", ["uint256"], [1000 * E18])
+        bot = e.deploy("Bot", ["address"] * 5, [e.admin, strat, usdm, usdt, cash])
+        run = lambda refill=True, pay=1280 * E18, low=1, pool=fpmm, mk=market: u.S_RUN + encode(["address", "address", "bool", "uint256", "uint256"], [pool, mk, refill, pay, low])  # noqa: E731
+        yield {"e": e, "usdm": usdm, "usdt": usdt, "fx": fx, "fpmm": fpmm, "strat": strat, "market": market, "cash": cash, "bot": bot, "run": run, "flip": flip}
+    finally:
+        p.terminate()
+
+
+@need_evm
+def test_embedded_code_matches_source(u):
+    cut = lambda h: h[: -2 * (int(h[-4:], 16) + 2)]  # noqa: E731
+    assert cut(u.RUNTIME[2:]) == cut(solc_json(SOL)["MentoRefill"]["bin-runtime"])
+
+
+@need_evm
+def test_profit_reaches_owner_and_nothing_stays(u, world):
+    """補充した 1,000 枚を 1,280 で買い、1,320 で売る ＝ 40 USDT。"""
+    m, e = world, world["e"]
+    name = lambda s: "0x" + u.sel(s).hex()  # noqa: E731
+    want = int(_rpc(e.url, "eth_call", [{"from": e.admin, "to": m["bot"], "data": "0x" + m["run"]().hex()}, "latest"]), 16)
+    assert want == pytest.approx(40 * 10 ** 6, abs=5)
+    assert e.why(m["bot"], m["run"](low=want + 1)) == name("NotEnoughProfit(uint256,uint256)")
+    e.tx(m["usdt"], "mint(address,uint256)", ["address", "uint256"], [m["bot"], 7])               # 前からある残りは利益に数えない
+    assert e.why(m["bot"], m["run"](low=want + 1)) == name("NotEnoughProfit(uint256,uint256)")
+    assert e.why(m["bot"], m["run"](), e.other) == name("NotOwner()")
+    assert e.send(m["bot"], m["run"](low=want))["status"] == "0x1"
+    assert e.bal(m["usdt"], e.admin) == want and e.bal(m["usdt"], m["bot"]) == 7 and e.bal(m["usdm"], m["bot"]) == e.bal(m["fx"], m["bot"]) == 0
+    assert e.send(m["bot"], m["run"]())["status"] == "0x0"                                      # 休みの間（補充できない）は取り消し
+    assert e.why(m["bot"], u.sel("rescue(address,uint256)") + encode(["address", "uint256"], [m["usdt"], 7]), e.other) == name("NotOwner()")
+    assert e.send(m["bot"], u.sel("rescue(address,uint256)") + encode(["address", "uint256"], [m["usdt"], 7]))["status"] == "0x1"
+
+
+@need_evm
+def test_losses_leftovers_and_strangers_are_refused(u, world):
+    m, e = world, world["e"]
+    name = lambda s: "0x" + u.sel(s).hex()  # noqa: E731
+    d = encode(["address"], [m["usdt"]])
+    e.tx(m["usdt"], "mint(address,uint256)", ["address", "uint256"], [m["bot"], 9])
+    for pool in (m["cash"], m["market"]):                                                       # 本物の売り場からでも、run の外では払わない
+        assert e.send(pool, u.sel("poke(address,bytes)") + encode(["address", "bytes"], [m["bot"], d]))["status"] == "0x0"
+    assert e.why(m["bot"], u.sel("uniswapV3SwapCallback(int256,int256,bytes)") + encode(["int256", "int256", "bytes"], [1, 0, d])) == name("NotPool()")
+    assert e.bal(m["usdt"], m["bot"]) == 9
+    assert e.why(m["bot"], m["run"](mk=m["cash"])) == name("BadPool()")
+    e.tx(m["fpmm"], "setShort(bool)", ["bool"], [True])                                         # USDm が残る形
+    assert e.why(m["bot"], m["run"]()) == name("Leftover()")
+    e.tx(m["fpmm"], "setShort(bool)", ["bool"], [False])
+    e.tx(m["market"], "setRate(uint256)", ["uint256"], [int(1.27 * 10 ** 6) if m["flip"] else 10 ** 36 // int(1.27 * 10 ** 6)])      # 市場が安い
+    assert e.send(m["bot"], m["run"]())["status"] == "0x0" and e.bal(m["usdt"], m["bot"]) == 9

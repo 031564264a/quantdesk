@@ -1,0 +1,10 @@
+# 2026-12-23 earner（Opus 5.6）。live/ai_reviewed.json には載せていない（載せるのは判定役）。
+# Celo の Mento v3 の為替プールを rebalance で補充し、割安な外貨を買って Uniswap v3 で USDT に売る。元手なし・1 取引。
+# 安定プールへの一時的な預け入れはしない（下限 5,000 を越える形はオーナーの判断待ち）。
+# USDT が minProfit（ガス代の 1.5 倍以上）に届かない・USDm か外貨が残る・補充できないときは、全体を取り消す。
+guarantor: atomic_revert
+entry: run
+contract: MentoRefill
+chains: [celo]
+# constructor(owner, strategy, usdm, usdt, cashPool) の 2 番目以降
+args_celo: [0x4e78bd9565341eabe99cdc024acb044d9bdcb985, 0x765de816845861e75a25fca122bb6898b8b1282a, 0x48065fbbe25f71c9282ddf5e1cd6d6a887483d5e, 0x5dc631ad6c26bea1a59fbf2c2680cf3df43d249f]
