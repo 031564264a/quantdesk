@@ -23,3 +23,5 @@
 
 未確認：中継の paper レーンでの動き、30% の払いで相手に勝てるか、ほかの日の純益、invUSD（sINV）の売り場（Uniswap v3 に WETH への道は無し。上の 3 者がどう換金したかを読めば広げられる）。
 次に見るもの：成績表の fb_liq_monolith_eth の rehearsal（SwanUSD の行が ok=true か）・known_debt・errors。
+
+20:55 追記（earner-pc）：live/ai_live.py の PRIVATE（公開の口に出さない単位）に足した。先に取られてもガス代を払わない。審査前・未デプロイは変わらない。テスト 21 件は別の clone でも通った（スキップ 0）。
