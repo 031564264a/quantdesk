@@ -10,3 +10,50 @@
 | ethereum | 0x4316f36f6081c10da1cb4ecb7bee82997d326084（KeeperPaid、約 2 万ブロックに 106 回・受け取り 8 者以上） | 3 件で、受け取りとガスの差は +0.00002〜+0.00023 ETH | 05:32 の判定（まねない）のまま |
 
 ほかのチェーンに出た RewardPaid は、預けた人への配当の印とみられる（1 件ずつは確かめていない）。
+
+## 追記 17:15：値下がりの日（12-05）の Ethereum で、清算らしい印 37 個を番地を絞らず数えた
+約 6,000 ブロック（4 区間のうち読めた 3 つ）で 7 契約。多くは取り手の bot が自分で出す記録で、新しい貸し借りは見つからなかった。Base は公開ノードが断って読めていない。
+
+| 契約 | 測ったこと | 判定 |
+|---|---|---|
+| ethereum 0xecbd86bc0695ef3987540110c5d0330a840a1e4a | Aave v3 の清算の取り手（Morpho から借りて清算し、Uniswap v3 で売る）。取引 0x149bbb6e91… の 2 件で、手元に残したのは 7.18 PYUSD と 4.23 USDT、ブロックの作り手（0x4838b106fc…）に払ったのは **0.0347 ETH と 0.0088 ETH** | まねない。残ったのは 1 件目で約 12%、2 件目で約 24%（ETH を 1,524 ドルとした目安）。早期清算の Ethereum の再現（1 ブロック前で +1,549 ドル）も、手取りはこの割合まで減ると見ておく |
+| ethereum 0xb34c6bc45be752878dae4ab4e85507763a823fc6（89 件）・0x4ed5c72816abc1b67ac31ddabe31cff4a8c56a15（5 件）・0xd6b873ed4129e440a6850c8cef99a608cff8fd06（2 件） | 同じ形の印。0xb34c6bc4 は早期清算の取り手の 1 者でもある | 取り手の bot の記録とみられる（未確認） |
+
+数えた印（依頼 1720-crash-unseen-* も同じ。これに PreLiquidate を足した 38 個）：
+- `PartiallyLiquidate(address,address,address,uint256,uint256,uint256)`
+- `LiquidateCreditAccount(address,address,address,uint256)`
+- `LogLiquidation(address,address,address,uint256,uint256,uint256)`
+- `AgreementLiquidatedV2(address,address,address,bytes32,address,address,uint256,int256,bytes)`
+- `PositionLiquidated(uint256,address,uint256)`
+- `PositionLiquidated(address,address,uint256)`
+- `Liquidated(address,address,uint256)`
+- `Liquidated(address,address,uint256,uint256)`
+- `Liquidated(address,address,address,uint256,uint256)`
+- `Liquidated(address,address,uint256,uint256,uint256)`
+- `Liquidated(uint256,address,uint256)`
+- `Liquidated(uint256,address,uint256,uint256)`
+- `Liquidated(uint256,uint256,uint256)`
+- `Liquidate(address,address,uint256)`
+- `Liquidate(uint256,address,uint256)`
+- `Liquidate(uint256,address,uint256,uint256)`
+- `Liquidate(address,address,address,uint256)`
+- `LiquidateAccount(address,address,uint256)`
+- `LiquidatePosition(address,address,uint256,uint256)`
+- `LiquidatePosition(uint256,address,uint256,uint256)`
+- `LoanLiquidated(uint256,address,uint256)`
+- `LiquidationExecuted(address,address,uint256,uint256)`
+- `LiquidationCall(address,address,uint256,uint256)`
+- `LiquidateBorrow(address,address,uint256,address,uint256,uint256)`
+- `Deleverage(address,address,uint256,uint256)`
+- `Deleveraged(address,uint256,uint256)`
+- `ForceClosed(address,address,uint256)`
+- `AuctionStarted(uint256,address,uint256,uint256)`
+- `AuctionStarted(address,address,uint256,uint256)`
+- `AuctionStarted(bytes32,address,uint256)`
+- `AuctionStarted(uint256,uint256,uint256)`
+- `VaultLiquidated(uint256,address,uint256,uint256)`
+- `VaultLiquidated(address,address,uint256,uint256)`
+- `TroveLiquidated(address,uint256,uint256,uint256)`
+- `LiquidationReward(address,uint256)`
+- `PositionForcedClosed(address,uint256)`
+- `Redeemed(address,address,uint256,uint256,uint256)`

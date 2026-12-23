@@ -1,4 +1,4 @@
-# STATUS（12-23 17:04 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-23 17:07 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -22,11 +22,11 @@
 - aave2_ethereum：点数 221.845・24h 4 件・純益 1478.97 ドル・清算者 4・遅い割合 0.5
 - aave_polygon：点数 32.458・24h 23 件・純益 1366.66 ドル・清算者 8・遅い割合 0.09
 - aave_auto_celo_0x970b12：点数 18.368・24h 3 件・純益 367.35 ドル・清算者 2・遅い割合 0.0
-- aave_ethereum：点数 2.509・24h 9 件・純益 54.89 ドル・清算者 7・遅い割合 0.22
-- morpho_base：点数 1.995・24h 14 件・純益 33.35 ドル・清算者 8・遅い割合 0.38
+- aave_auto_gnosis_0xfb9b49：点数 10.967・24h 2 件・純益 9.97 ドル・清算者 1・遅い割合 1.0
+- aave_ethereum：点数 2.013・24h 8 件・純益 54.89 ドル・清算者 6・遅い割合 0.12
 
 ## 機会カード（cards.json）
-- blocked 3, covered 8, needs_template 22, ready 7
+- blocked 3, covered 8, needs_template 22, ready 8
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
