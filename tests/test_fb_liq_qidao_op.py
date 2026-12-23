@@ -295,3 +295,53 @@ def test_taken_by_others_is_replayed(market):
     r = u.step(st)
     assert r["race_cum"] == {"won_race": 0, "lost_race": 1, "unknown": 0} and r["replay_cum"] == {"positive": 1, "dust": 1}, r
     assert st["takes"][0]["id"] == 5 and 35 < st["takes"][0]["net_usd"] < 42 and st["takes"][0]["by"] == e.admin.lower()
+
+
+# ---------- 12-23 11:00 paper-judge：番号の一覧を小さく分けて読む ----------
+
+def _fake_chain(monkeypatch, n):
+    """金庫ごとに n 個の番号。10 番ごとに借金 1 MAI。まとめ読み 1 回ごとの件数を返す。"""
+    seen = []
+    index = {v[0]: k for k, v in enumerate(u.VAULTS)}
+
+    def multi(calls, block="latest"):
+        seen.append(len(calls))
+        out = []
+        for a, d in calls:
+            if d[:4] == u.S_DEBT:
+                assert a in index
+                out.append(u.word(E18 if u.num(d[4:]) % 10 == 0 else 0))
+            else:
+                out.append(u.word(n - 1 if d[:4] == u.sel("vaultCount()") else 30))
+        return out
+    monkeypatch.setattr(u, "multi", multi)
+    return seen
+
+
+def test_list_is_read_in_small_parts(monkeypatch):
+    seen = _fake_chain(monkeypatch, 450)
+    st = {}
+    assert u.load(st) is True and "scan" not in st
+    assert max(seen) <= u.CHUNK == 200
+    assert st["ids_all"] == 450 * len(u.VAULTS) and len(st["ids"]) == 45 * len(u.VAULTS) and st["debt_mai"] == 45.0 * len(u.VAULTS)
+    data = u.S_AGG + encode(["(address,bool,bytes)[]"], [[(u.VAULTS[0][0], True, u.S_DEBT + u.word(1))] * u.CHUNK])
+    assert len(data) * 2 < 128_000                 # 要求の大きさ（文字数）。前の 1,000 個は 50 万を超えていた
+
+
+def test_slow_list_continues_next_time_and_keeps_old_ids(monkeypatch):
+    seen = _fake_chain(monkeypatch, 450)
+    clock = [1000.0]
+    monkeypatch.setattr(u.time, "time", lambda: clock.__setitem__(0, clock[0] + 6) or clock[0])      # 1 回聞くたびに 6 秒たつ
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: "0x64")
+    st = {}
+    r = u.step(st)
+    assert r["listing"] == 1 and r["errors"] == 0 and 0 < r["ids_read"] == st["scan"]["pos"] < 450 * len(u.VAULTS) and "ids" not in st
+    json.dumps(st)                                 # 状態は保存できる形
+    for _ in range(20):
+        if u.load(st):
+            break
+    assert len(st["ids"]) == 45 * len(u.VAULTS) == len({tuple(x) for x in st["ids"]})      # 抜けも重なりも無い
+    assert seen.count(len(u.VAULTS) * 2 + len(u.MAI_POOLS)) == 1                             # 最初の読みは 1 回だけ
+    st["list_t"] = 0
+    old = list(st["ids"])
+    assert u.load(st) is False and st["ids"] == old                                          # 読み直しの途中は前の一覧のまま

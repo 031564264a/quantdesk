@@ -832,6 +832,8 @@ def _step(state, res):
             fail(res, top)
             c["result"] = top
             cands.append(c)
+            # 12-23 11:00 paper-judge：機会 6 回が全部取り消しで、次の回に消えてどの通貨か分からなかった。直近 8 件を残す
+            state["misses"] = ((state.get("misses") or []) + [{**c, "reverts": sorted({n for _, n in reverts})[:6]}])[-8:]
             skip[user] = t0 + SKIP_FAIL_SEC
             continue
         gas, gas_src = gas_of(best["data"])
@@ -880,7 +882,7 @@ def _step(state, res):
         "evidence_pools_found": [p for p in ALL_EVIDENCE_POOLS if p in found],
         "venue_factories": (state.get("venues") or {}).get("factories", []) + (state.get("venues") or {}).get("factories_v2", []),
         "sim_positive_now": positive_now, "open_episodes": len(eps),
-        "candidates": cands[:5], "revert_detail": revert_detail,
+        "candidates": cands[:5], "revert_detail": revert_detail, "misses": state.get("misses", []),
         "native_usd": round(native_usd, 4), "gas_price_gwei": round(gas_price / 1e9, 6), "sec": round(time.time() - t0, 2),
     })
 

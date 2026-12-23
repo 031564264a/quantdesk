@@ -49,7 +49,7 @@ PLAN_CODES = {401, 402, 403, 404, -32601}
 #  scout_tx_hits の linea 62%・avalanche 55%・polygon 44% がこれで失敗していた。過去のログを出せる別の提供元へその要求だけ回す）。
 REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'address'|maximum of \d+ addresses|archive requests? require|personal token|most recent \d+ blocks|"
                                r"keyless requests|missing trie node|state (?:is )?not available|pruned|"
-                               r"header not found|payload too large|state_window|"
+                               r"header not found|payload[ _]too[ _]large|state_window|"
                                # 12-23 paper-judge（P146）：次の 4 つは呼び出し元へそのまま返っていた。その要求だけ別の提供元へ回す（提供元は止めない）
                                r"can.?t route your request|"      # 12-23：dRPC の code 12（時刻を進めた試算の 13 件中 7 件がこれで失敗していた）
                                r"not allowed to access blockchain|historical queries outside|node_syncing|endpoint will not serve|"
@@ -508,7 +508,7 @@ class Router:
             o = d.get(key)
             fresh = o and self.clock() - o[1] <= REFUSE_SEC
             d[key] = (min(v, o[0]) if fresh else v, self.clock())
-        if code == 413 and size:
+        if (code == 413 or re.search(r"payload[ _]too[ _]large", msg, re.I)) and size:
             keep_min(p.too_big, chain, size)
         elif no_addr and NO_ADDR_ERR.search(msg):
             p.no_addr[chain] = self.clock()
@@ -839,6 +839,10 @@ def note_last_err(p, kind: str, err, method, at: float):
 def is_slow_error(err: dict, method: str) -> bool:
     """提供元の中での時間切れか、その範囲のログを持っていない断りで、別の提供元なら答えられる見込みのあるものか。"""
     msg = str(err.get("message", ""))
+    # 12-23 11:00 paper-judge（P168）：blockvectra は eth_getLogs を、理由の分からない「invalid_params」（data.reason も同じ）だけで断る。同じ要求を別の提供元へ回す
+    # （1 時間で fb_liq_euler_arb_0a1e 137・fb_liq_fluid_arb 24・fb_liq_silo1_all_arb 20 件が失敗していた）。本当に引数が悪ければ、次の提供元の断りが返る
+    if method == "eth_getLogs" and err.get("code") == -32602 and msg.strip().lower() == "invalid_params":
+        return True
     return bool(SLOW_ERR.search(msg)) or (method == "eth_getLogs" and bool(SLOW_LOGS_ERR.search(msg) or LOGS_MISSING_ERR.search(msg)))
 
 

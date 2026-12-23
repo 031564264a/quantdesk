@@ -63,7 +63,9 @@ LIST_EVERY_SEC = 6 * 3600                                    # 借金のある�
 NEAR_EVERY_SEC = 300                                         # 担保率の読み直し（近い順の表示と、見る頻度を決めるため）
 NEAR = 1.05                                                  # 担保率 ÷ 下限 がこれより小さい金庫があれば、1 回の中で新しいブロックを見続ける
 WATCH_SEC = 18
-CHUNK = 1000                                                 # 1 回の multicall に入れる番号の数
+# 1 回の multicall に入れる番号の数。12-23 11:00 paper-judge：1,000 → 200。1,000 個は要求が約 51 万文字になり、提供元が payload_too_large で断って 49 回中 49 回失敗した
+CHUNK = 200
+LIST_SEC = 15                                                # 番号の一覧を読むのに 1 回で使う秒数。残りは次の回に続きから読む
 RESEND_BLOCKS = 15                                           # 約 30 秒（1 ブロック 2 秒）
 MAX_TRY = 6                                                  # 1 ブロックで試算する金庫の数（払う MAI の多い順）
 LOG_CHUNK, MIN_CHUNK = 1000, 100
@@ -178,17 +180,31 @@ def in_parts(calls, block="latest"):
 
 
 def load(state):
-    """借金のある番号 [[金庫の番号, id], …]・担保率の下限・プールの手数料。"""
-    r = multi([(v[0], sel("vaultCount()")) for v in VAULTS] + [(v[0], sel("_minimumCollateralPercentage()")) for v in VAULTS]
-              + [(VELO_FACTORY, sel("getFee(address,bool)") + pad(p) + word(0)) for p, _ in MAI_POOLS])
-    n = len(VAULTS)
-    if any(len(x) < 32 for x in r):
-        raise RuntimeError("金庫か手数料が読めない")
-    keys = [(k, i) for k in range(n) for i in range(num(r[k]) + 1)]
-    debts = in_parts([(VAULTS[k][0], S_DEBT + word(i)) for k, i in keys])      # 存在しない番号は空（取り消し）か 0
-    ids = [[k, i] for (k, i), b in zip(keys, debts) if len(b) >= 32 and num(b) >= MIN_DEBT]
-    state.update({"ids": ids, "min_pct": [num(x) for x in r[n:2 * n]], "fees": [num(x) for x in r[2 * n:]],
-                  "debt_mai": round(sum(num(b) for b in debts if len(b) >= 32) / E18, 1), "list_t": time.time()})
+    """借金のある番号 [[金庫の番号, id], …]・担保率の下限・プールの手数料。LIST_SEC で切り、続きは次の回。読み終えたら True。"""
+    t0, scan = time.time(), state.get("scan")
+    if not scan:
+        r = multi([(v[0], sel("vaultCount()")) for v in VAULTS] + [(v[0], sel("_minimumCollateralPercentage()")) for v in VAULTS]
+                  + [(VELO_FACTORY, sel("getFee(address,bool)") + pad(p) + word(0)) for p, _ in MAI_POOLS])
+        n = len(VAULTS)
+        if any(len(x) < 32 for x in r):
+            raise RuntimeError("金庫か手数料が読めない")
+        scan = state["scan"] = {"counts": [num(x) + 1 for x in r[:n]], "min_pct": [num(x) for x in r[n:2 * n]], "fees": [num(x) for x in r[2 * n:]],
+                                "pos": 0, "ids": [], "debt": 0}
+    keys = [(k, i) for k, c in enumerate(scan["counts"]) for i in range(c)]
+    while scan["pos"] < len(keys):
+        if time.time() - t0 > LIST_SEC:
+            return False
+        part = keys[scan["pos"]:scan["pos"] + CHUNK]
+        for (k, i), b in zip(part, multi([(VAULTS[k][0], S_DEBT + word(i)) for k, i in part])):      # 存在しない番号は空（取り消し）か 0
+            if len(b) >= 32:
+                scan["debt"] += num(b)
+                if num(b) >= MIN_DEBT:
+                    scan["ids"].append([k, i])
+        scan["pos"] += len(part)
+    state.update({"ids": scan["ids"], "min_pct": scan["min_pct"], "fees": scan["fees"], "debt_mai": round(scan["debt"] / E18, 1), "ids_all": len(keys),
+                  "list_t": time.time()})
+    del state["scan"]
+    return True
 
 
 def nearest(state):
@@ -389,7 +405,11 @@ def _step(state, res):
     head = int(rpc("eth_blockNumber", []), 16)
     state.setdefault("first_block", head)
     if "ids" not in state or t0 - state.get("list_t", 0) > LIST_EVERY_SEC:
-        load(state)
+        done = load(state)
+        res["ids_read"] = state["ids_all"] if done else state["scan"]["pos"]
+        if "ids" not in state:                 # 初めての一覧がまだ途中。読み直しの途中なら、前の一覧で見続ける
+            res.update({"head": head, "listing": 1, "sec": round(time.time() - t0, 2)})
+            return
     if t0 - state.get("near_t", 0) > NEAR_EVERY_SEC:
         nearest(state)
     res.update({"debtors": len(state["ids"]), "debt_mai": state["debt_mai"], "near": state["near"], "looks": 0})

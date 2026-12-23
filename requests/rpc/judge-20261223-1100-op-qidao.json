@@ -1,0 +1,66 @@
+{
+ "id": "judge-20261223-1100-op-qidao",
+ "chain": "optimism",
+ "by": "paper-judge",
+ "why": "fb_liq_qidao_op のデプロイ代が足りるか。Morpho の番地にコードと WETH があるか、金庫の MAI・担保が本物か",
+ "calls": [
+  {
+   "method": "eth_getBalance",
+   "params": [
+    "0x4cd00e387622c35bddb9b4c962c136462338bc31",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_gasPrice",
+   "params": []
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0xce95afbb8ea029495c66020883f87aae8864af92",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x4200000000000000000000000000000000000006",
+     "data": "0x70a08231000000000000000000000000ce95afbb8ea029495c66020883f87aae8864af92"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x062016cd29fabb26c52bab646878987fc9b0bc55",
+     "data": "0x570b2b84"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x062016cd29fabb26c52bab646878987fc9b0bc55",
+     "data": "0xd8dfeb45"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x062016cd29fabb26c52bab646878987fc9b0bc55",
+     "data": "0xa7c6a100"
+    },
+    "latest"
+   ]
+  }
+ ]
+}
