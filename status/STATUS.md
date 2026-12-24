@@ -1,4 +1,4 @@
-# STATUS（12-25 02:23 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 02:29 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -25,7 +25,7 @@
 - comp2_sei_0xa26b9b：点数 187.487・24h 3 件・純益 1874.87 ドル・清算者 1・遅い割合 0.0
 - aave_auto_arbitrum_0x3ff516：点数 37.636・24h 7 件・純益 74.71 ドル・清算者 2・遅い割合 1.0
 - aave_ethereum：点数 25.337・24h 3 件・純益 506.73 ドル・清算者 2・遅い割合 0.0
-- aave_metis：点数 2.214・24h 2 件・純益 7.38 ドル・清算者 2・遅い割合 0.5
+- comp2_ethereum_0xf80eee：点数 0.776・24h 4 件・純益 23.29 ドル・清算者 3・遅い割合 0.0
 
 ## 機会カード（cards.json）
 - blocked 11, covered 10, needs_template 30, ready 6
