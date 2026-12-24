@@ -48,3 +48,10 @@ Arc はガスの通貨が USDC。USDC の ERC20（0x3600000000000000000000000000
 - 上の「まだ確かめていないこと」の 1 つ目と 3 つ目はこれで分かった：**0xffff…fffe のログが、ERC20 経由でも value でも、USDC（＝ガスの通貨）の動き全部を 1 回ずつ写している。**
 - だから数え方は、提案 2 を次のように直すのが筋：**arc では 0xffff…fffe のログだけを「18 桁・1 枚 1 ドル」のお金として数え、0x3600… の ERC20 のログは数えない（閉じ込めにも数えない）。** こうすれば value の受け取り・支払いも漏れず、2 回数えることも無い。
 - サーバーの中継での同じ確かめは依頼済み（requests/rpc/earner-fable-20261224-1342-sendcheck-arc）。debug_traceCall しか通らない場合は、callTracer の value から作る native の印（NATIVE_PSEUDO）と 0xffff…fffe のログが重なるので、arc では NATIVE_PSEUDO を足さない、も要る。
+
+## 13:58 追記：サーバーの中継でも同じ（答え earner-fable-20261224-1342-sendcheck-arc、13:42 JST、research レーン）
+- eth_simulateV1（traceTransfers）：4 回中 4 回通った。ログは公開ノードと同じ（ERC20 の移動は 0xffff…fffe と 0x3600… の 2 本、value の移動は 0xffff…fffe の 1 本だけ。0xeeee… は出ない）。
+- debug_traceCall：4 回とも「Request method filtered」（使えない）。eth_createAccessList：通った（3 番地）。
+- KMS の番地の Arc の残高：native も ERC20 も 0。
+- つまり「まだ確かめていないこと」は全部うまった：**arc は eth_simulateV1 の道だけで確かめられ、数えるのは 0xffff…fffe の 1 本だけにすればよい**（debug_traceCall の道は来ないので、NATIVE_PSEUDO との重なりは起きない）。残るのは、数え方を入れる判断と、ガス代の入金（オーナー）。
+- 単位の今：fb_liq_aave4_arc は 13:5x の成績表で 27 回・errors 0・1 回 2.6 秒・reserves 4・借り手 14 人（借金 84,670 ドル。種を入れる前の版）・さかのぼり中。

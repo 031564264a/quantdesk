@@ -50,3 +50,69 @@ date: 2026-12-24
 
 # 次に比べるもの
 Robinhood の Morpho の 1 件あたりの「売った後の残り」と、Dune の差（中央値 175 ドル）。
+
+# 追記（12-24 15:30）残りのダッシュボード
+## Compound（https://dune.com/1inch/compound-liquidators 、2026-01-01〜12-20、保存 12-23）
+- 清算 18,369 件（v3 の absorb 13,374・v2 4,995）・清算者 662。収入 1,233 万ドル・作り手への払い 486 万（39%）・ガス 29 万・損益 717 万ドル。
+- 中央値は 0.68 ドル、1 ドル未満の「くず」が 11,753 件。v3 は absorb では収入 0、買い取り（buyCollateral、値引き 平均 5.2%）で稼ぐ。
+## Spark（https://dune.com/1inch/spark-liquidators 、Ethereum・Gnosis、保存 12-23）
+- 清算 3,984 件・清算者 157。上乗せ 367 万ドル・払い 149 万（40%）・ガス 15 万・損益 204 万ドル。中央値 0.15 ドル。払いが上乗せを超えて赤字の上位者もいる（0x22330d95… −1.8 万ドル）。
+## Aave の最新の明細（集計 8899110、12-19 16:02〜12-21 01:43 の 40 件）
+| チェーン | 件 | 上乗せ | ガス | 清算者 |
+|---|---|---|---|---|
+| polygon | 7 | 395.1 | 3.74 | 6 |
+| avalanche | 5 | 178.1 | 97.46 | 5 |
+| ethereum | 4 | 15.7 | 4.66（払い 38.3） | 4 |
+| scroll | 3 | 10.8 | 0.08 | 3 |
+| arbitrum・base・optimism・ink | 21 | 0.8 | 0.25 | — |
+- Polygon は 1 件（0x5d294e25…、372 ドル）が大半。Avalanche はガスが上乗せの 55%（うちの測定「次のブロックでガスの競り」と合う）。うちの 9 日分の並び（Polygon が最大）と同じ。
+## Morpho の最新の明細（集計 8896509、保存 10-05）
+- Robinhood の大きい 1 件：PONS / USDG 38.5%、返済 6,034 ドル・差 1,029 ドル（市場の値段つき）、清算者 0x53a340f4…、取引 0x69bdca77…。担保は株ではなくミームのトークンもある。
+## 読めなかったもの
+- Venus（warcin、集計 3971034）：保存済みの結果が無い。Morpho 公式の清算者の成績（集計 6680830）は 1 者（0x36331e29…）だけの保存。chaininsight の「Liquidators Profit on Aave / Compound」は古い版（v2 の時代）で未読。
+## 追加の結論
+- Aave・Compound・Spark とも、Ethereum では上乗せの 36〜40% が作り手への払い。残り 6 割が清算者に残る（売る前）。上位は少数（Aave は 1 者で 22%）。
+- Compound v3 の買い取り（値引き 5%）は、うちに単位が無い形。Dune の清算者 0xf000042d…（買い取り 476 回・払いは収入の 5%・損益 20.9 万ドル）がまねる相手の候補（未確認：チェーン）。
+
+# 追記（12-24 16:00）清算以外のダッシュボード（オーナー指示「dune からもっと調査して」）
+探した言葉：OEV・searcher・euler liquidation・fluid liquidation・moonwell・liquidations。「atomic arb」と集計の名前の検索はエラーで読めなかった。
+
+## 1. Uniswap の TokenJar（溜まった手数料を UNI を燃やして受け取る）— 運営者ごとの損益がある
+https://dune.com/house_of_wizard/uniswap-tokenjar-fees-burns-and-searcher-economics （集計 9072761、保存 11-16、期間 07-01〜11-04、値は「受け取った額 − UNI の費用 − ガス」の控えめな版。作り手への払いは入っていない）
+| チェーン | 1 位の運営者 | 回数 | 手残り | 利ざや | プラスの回の割合 |
+|---|---|---|---|---|---|
+| Arbitrum | 0x16f09eaa… | 105（チェーンの 55%） | 27,291 | 2.6% | 74% |
+| Arbitrum | 2 位 0x113cdac3… | 22 | 10,052 | 5.1% | 95% |
+| Base | 0x9815527a… | 236（35%） | 311,246（うち 1 回が 292,428） | 12.5% | 37% |
+| Base | 2 位 0xfcbb899b… | 130 | 4,837 | 0.4% | 45% |
+| Ethereum | 0xfeefee6e… | 164 | 173,211 | 6.2% | 12% |
+| Ethereum | 0xae2fc483… | 43 | −147,992（ガス 139,476） | −16% | 7% |
+- 1 回に UNI が要る（L2 は 2,000 UNI、Ethereum は 4,000 UNI。1 回 約 8,000〜18,000 ドル）。利ざやはどのチェーンも 0 の近く。**Arbitrum だけ、プラスの回が 7〜9 割**。
+- Robinhood も対象（8〜9 月に回数が急増）。この保存分の上位 40 行には Robinhood の行が出ていない（未読）。
+- うちの記録：coverage_axes.md に Firepit として 12-23 に 1 行あり、「1.5 ETH に見えて残ったのは 0.0003 ETH」（Ethereum）。Arbitrum は見ていない。
+- 分かれ目（未確認）：UNI を同じ取引の中で借りて返せるか（借りられれば元手なし）。Arbitrum の 1 位の受領書 3 件で確かめる。
+
+## 2. Sonic の scUSD・scETH の償還の裁定（契約が公開・検証済み）
+https://dune.com/h4md1/sonic-scusd-and-sceth-peg-arb-searcher
+- 送り主 0x84AA3770…、契約 ScusdPeggerFlasher 0x53a9d18e…・ScethPeggerFlasher 0xaf993916…。Balancer V3（Beets）で手数料 0 で借りる → KyberSwap で額面より安く買う → Trevee（Rings）の Teller の bulkWithdraw で 1:1 に償還 → 返す。失敗すれば全部取り消し。
+- 利益は契約の ArbExecuted（topic0 0xf2df36d3…）にそのまま出る。**保存済みの結果が無く、金額は未読**（イベントを中継から読めば測れる）。
+- うちの単位は無い。型は fb_redeem_*（償還）と同じ。
+
+## 3. Base の裁定の実態（30 日、06-16〜07-16）
+https://dune.com/dogo/the-one-shot-searcher-myth-base-mev-30-days （説明文から。表の保存は無し）
+- 「1 回だけで 1,000 ドル以上」に見える行の大半は、値段の付かないトークンを利益と数えた誤り。本物は 30 日で 287 件・約 11.7 万ドル。
+- その 60% が 2 日（06-24・06-25 の急落）、道は WETH ↔ cbBTC ↔ USDC の三角。勝者は同じブロックに複数の番地から撃つ（1 番地は 1 ブロック 1 発なので）。優先手数料は急落のとき 約 20 倍。
+- うちへの意味：成績表の「大きい利益」は、入れた側のトークンに値段が付いているかを先に見る（うちの frxUSD の 10.58 ドルも同じ疑いで止めてある）。
+
+## 4. Moonwell の競り（Base、WETH の市場）
+https://dune.com/jorel/moonwell-oev-dashboard （集計 6658962、保存 11-16、70 件）
+- 清算者の取り分は 作り手側（プロトコル）の取り分の 約 25 倍（例：02-05 の 1 件で 112,021 対 4,386 ドル）。大半が 02-05〜02-06 の急落の 2 日。保存分の最後は 05-20。
+- うちの本番の fb_liq_moonwell_split_base と同じ市場。急落の日にまとまる、というのは今までの見立てと同じ。
+
+## 5. そのほか（中身は未読・古い）
+API3 系の Silo（Arbitrum・Optimism）・Fluid（Arbitrum）・Kinza・Benqi・Rho の OEV、Morpho OEV（161094）、Euler Liquidations（63514、v1 の時代）、Venus - Liquidations（106914）。
+
+## 稼ぎ手・偵察への引き継ぎ（優先の順）
+1. Sonic の scUSD・scETH：ArbExecuted を 30 日分読み、回数・1 回の利益・相手が 1 者だけかを測る。プラスなら償還の単位を 1 本。
+2. TokenJar（Arbitrum）：1 位の受領書で UNI の出どころ（借りているか・持っているか）を見る。借りられないなら元手が要るので見送り。
+3. Robinhood の Morpho：担保の売り先。
