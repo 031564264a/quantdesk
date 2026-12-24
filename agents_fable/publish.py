@@ -7,12 +7,14 @@
 - リンク（symlink）・submodule は出さない。
 - bots/ に足した行に、鍵の言葉（private_key・secret・mnemonic）や本番のレーン（8545/live）が無い。
 - もう main に入っているパッチ（patch-id が同じ）は飛ばす。
+- main とぶつかるパッチは、それと、それに頼るコードだけを残し、ほかは出す（残したものは結果の left）。
 使い方：publish.py <push 用の clone> <パッチのフォルダ（git format-patch の出力）>   → 結果を JSON で 1 行出す。
 """
 import json
 import re
 import subprocess
 import sys
+from email.header import decode_header, make_header
 from pathlib import Path
 
 ALLOW = re.compile(r"^(bots/fb_[A-Za-z0-9_]+/.+|notes/.+|requests/rpc/[A-Za-z0-9_.\-]+\.json|tests/test_[A-Za-z0-9_]+\.py)$")
@@ -51,29 +53,74 @@ def problems(repo):
     return out
 
 
-def publish(repo, patches):
-    repo, files = Path(repo).resolve(), sorted(Path(patches).resolve().glob("*.patch"))
-    if not files:
-        return {"result": "nothing"}
+def touched(text):
+    return set(re.findall(r"^diff --git a/(\S+)", text, re.M))
+
+
+def left(files, held=()):
+    """main に出ていないパッチ（ファイル名と題名）。run_earner.sh が回の終わりに別の場所へ残す。"""
+    out = []
+    for f in files:
+        m = re.search(r"^Subject: (.*(?:\n[ \t].*)*)", f.read_text(encoding="utf-8", errors="replace"), re.M)
+        subject = str(make_header(decode_header(m.group(1).replace("\n", "")))) if m else ""
+        out.append({"file": f.name, "subject": re.sub(r"^\[PATCH[^]]*\]\s*", "", subject)[:80], **({"why": held[f]} if f in held else {})})
+    return out
+
+
+def apply_each(repo, new):
+    """1 件ずつ当てる。当たらないものだけを残し、ほかは出す（12-24 09:37：1 件のぶつかりで全部が止まった）。
+    残したものと同じ単位・同じファイルのコード（bots/・tests/）は、半分だけ出ると壊れるので一緒に残す。"""
+    held, units, paths, detail = {}, set(), set(), ""
+    for f in new:
+        text = f.read_text(encoding="utf-8", errors="replace")
+        mine = touched(text)
+        code = {x for x in mine if x.startswith(("bots/", "tests/"))}
+        if code and (code & paths or any(u in text for u in units)):
+            held[f] = "depends"
+        else:
+            a = git(repo, "-c", "user.name=Fable earner (API)", "-c", "user.email=fable-api@quantdesk.local", "am", "-q", "--3way", str(f))
+            if a.returncode == 0:
+                continue
+            git(repo, "am", "--abort")
+            held[f] = "conflict"
+            detail = detail or scrub((a.stdout or "") + " | " + (a.stderr or ""))[-500:]
+        paths |= code
+        units |= {x.split("/")[1] for x in code if x.startswith("bots/")}
+    return held, detail
+
+
+def publish_once(repo, files):
     for cmd in (("am", "--abort"), ("fetch", "-q", "origin", "main"), ("checkout", "-q", "-B", "work", "origin/main"), ("reset", "-q", "--hard", "origin/main"), ("clean", "-qfd")):
         git(repo, *cmd)
     have = patch_ids(repo, git(repo, "log", "-p", "-300", "--no-merges", "origin/main").stdout)
     new = [f for f in files if not (patch_ids(repo, f.read_text(encoding="utf-8", errors="replace")) & have)]
     if not new:
         return {"result": "nothing", "already": len(files)}
-    a = git(repo, "-c", "user.name=Fable earner (API)", "-c", "user.email=fable-api@quantdesk.local", "am", "-q", "--3way", *[str(f) for f in new])
-    if a.returncode != 0:
-        git(repo, "am", "--abort")
+    held, detail = apply_each(repo, new)
+    rest = {"left": left(held, held)} if held else {}
+    n = int(git(repo, "rev-list", "--count", "origin/main..HEAD").stdout.strip() or 0)
+    if not n:
         git(repo, "reset", "-q", "--hard", "origin/main")
-        return {"result": "apply_failed", "detail": scrub((a.stdout or "") + " | " + (a.stderr or ""))[-500:], "files": sorted({x for f in new for x in re.findall(r"^diff --git a/(\S+)", f.read_text(encoding="utf-8", errors="replace"), re.M)})[:12]}
+        return {"result": "apply_failed", "detail": detail, **rest} if held else {"result": "nothing", "already": len(files)}
     bad = problems(repo)
     if bad:
         git(repo, "reset", "-q", "--hard", "origin/main")
-        return {"result": "rejected", "reason": bad[:8], "commits": len(new)}
+        return {"result": "rejected", "reason": bad[:8], "commits": n, "left": left(new, held)}
     p = git(repo, "push", "-q", "origin", "HEAD:main")
-    if p.returncode != 0:      # ほかの役が先に push した：次の回（2 分後）にやり直す
-        return {"result": "push_failed", "detail": scrub(p.stderr)[-200:], "commits": len(new)}
-    return {"result": "pushed", "commits": len(new), "head": git(repo, "rev-parse", "--short", "HEAD").stdout.strip()}
+    if p.returncode != 0:
+        return {"result": "push_failed", "detail": scrub(p.stderr)[-200:], "commits": n, "left": left(new, held)}
+    return {"result": "pushed", "commits": n, "head": git(repo, "rev-parse", "--short", "HEAD").stdout.strip(), **rest}
+
+
+def publish(repo, patches, tries=3):
+    repo, files = Path(repo).resolve(), sorted(Path(patches).resolve().glob("*.patch"))
+    if not files:
+        return {"result": "nothing"}
+    for _ in range(tries):      # ほかの役が先に push したときは、最新に当て直してすぐやり直す
+        r = publish_once(repo, files)
+        if r["result"] != "push_failed":
+            break
+    return r
 
 
 if __name__ == "__main__":

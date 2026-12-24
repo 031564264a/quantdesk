@@ -34,13 +34,33 @@ fi
 sudo -n install -d -o qdbot -g qdbot -m 755 $W 2>/dev/null
 Q() { sudo -n -u qdbot env HOME=$W "$@"; }
 [ -d $W/quantdesk/.git ] || Q git clone -q https://github.com/031564264a/quantdesk.git $W/quantdesk 2>/dev/null
-Q git -C $W/quantdesk fetch -q origin main 2>/dev/null && Q git -C $W/quantdesk checkout -q -B main origin/main && Q git -C $W/quantdesk reset -q --hard origin/main && Q git -C $W/quantdesk clean -qfd
-[ "$(Q git -C $W/quantdesk rev-parse --abbrev-ref HEAD 2>/dev/null)" = main ] || { unset K; note no_workdir "qdbot の clone を用意できない（$W/quantdesk）"; exit 0; }
 if [ ! -d $P/.git ]; then
   git clone -q "$(git -C $R remote get-url origin)" $P 2>/dev/null
   H=$(git -C $R config credential.helper); [ -n "$H" ] && git -C $P config credential.helper "$H"
 fi
 [ -d $P/.git ] || { unset K; note no_workdir "main に出す係の clone を用意できない（$P）"; exit 0; }
+HELD=$W/held      # main に出せなかったコミット。次の回の稼ぎ手が読んでやり直す（earner_prompt.md）
+LASTOUT=
+publish() {      # publish keep＝回の始めと終わり。出せなかった分を $HELD に残す（次の回の始めに作業場所を main に戻すので、残さないと消える）
+  D=$(mktemp -d)
+  Q git -C $W/quantdesk format-patch -q --stdout origin/main..HEAD 2>/dev/null > $D/all.mbox
+  [ -s $D/all.mbox ] && git -C $P mailsplit -o$D $D/all.mbox >/dev/null 2>&1 && for f in $D/0*; do [ -f "$f" ] && mv "$f" "$f.patch"; done
+  if ls $D/*.patch >/dev/null 2>&1; then
+    OUT=$(flock $P.lock $PY agents_fable/publish.py $P $D 2>&1 | tail -n 1)      # 出す係を 2 つ同時に動かさない
+    case "$OUT" in *'"result": "nothing"'*|"$LASTOUT") ;; *) note publish "$OUT" ;; esac      # 同じ失敗は 1 回だけ書く
+    LASTOUT=$OUT
+    if [ "$1" = keep ]; then
+      Q mkdir -p $HELD
+      # 結果が読めない（publish.py が落ちた）ときは全部残す
+      if printf '%s' "$OUT" | jq -e .result >/dev/null 2>&1; then NAMES=$(printf '%s' "$OUT" | jq -r '.left[]?.file'); else NAMES=$(cd $D && ls *.patch); fi
+      for f in $NAMES; do Q tee "$HELD/$(date +%s)-$f" < "$D/$f" >/dev/null; done
+    fi
+  fi
+  rm -rf $D
+}
+[ -d $W/quantdesk/.git ] && publish keep      # 前の回が途中で切れて残った分
+Q git -C $W/quantdesk fetch -q origin main 2>/dev/null && Q git -C $W/quantdesk checkout -q -B main origin/main && Q git -C $W/quantdesk reset -q --hard origin/main && Q git -C $W/quantdesk clean -qfd
+[ "$(Q git -C $W/quantdesk rev-parse --abbrev-ref HEAD 2>/dev/null)" = main ] || { unset K; note no_workdir "qdbot の clone を用意できない（$W/quantdesk）"; exit 0; }
 # 鍵の受け渡し係を起こす（この回だけの合言葉）
 T=$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n'); PF=$(mktemp)
 QD_UP_KEY="$K" QD_TOKEN="$T" $PY agents_fable/key_proxy.py > "$PF" 2>/dev/null &
@@ -49,16 +69,6 @@ unset K
 for i in $(seq 1 50); do [ -s "$PF" ] && break; sleep 0.1; done
 PORT=$(head -n 1 "$PF"); rm -f "$PF"
 [ -z "$PORT" ] && { kill $PX 2>/dev/null; note failed "鍵の受け渡し係が起きない"; exit 0; }
-publish() {
-  D=$(mktemp -d)
-  Q git -C $W/quantdesk format-patch -q --stdout origin/main..HEAD 2>/dev/null > $D/all.mbox
-  [ -s $D/all.mbox ] && git -C $P mailsplit -o$D $D/all.mbox >/dev/null 2>&1 && for f in $D/0*; do [ -f "$f" ] && mv "$f" "$f.patch"; done
-  if ls $D/*.patch >/dev/null 2>&1; then
-    OUT=$($PY agents_fable/publish.py $P $D 2>&1 | tail -n 1)
-    case "$OUT" in *'"result": "nothing"'*) ;; *) note publish "$OUT" ;; esac
-  fi
-  rm -rf $D
-}
 ( while sleep 120; do publish; done ) &
 LOOP=$!
 trap 'kill $LOOP $PX 2>/dev/null' EXIT
@@ -68,8 +78,8 @@ RES=$(mktemp)
     timeout 3300 "$CL" -p --model "${M:-claude-fable-5-2}" --permission-mode acceptEdits \
     --allowedTools "Bash Read Edit Write Glob Grep Agent Task WebSearch TodoWrite" --output-format json < $R/agents_fable/earner_prompt.md ) > "$RES" 2>&1
 RC=$?
-kill $LOOP 2>/dev/null
-publish
+kill $LOOP 2>/dev/null; wait $LOOP 2>/dev/null
+publish keep
 TXT=$(tail -c 1500 "$RES" | tr -d '\000')
 # 12-24 meta（P193）：費用は出力の途中にあり、末尾 1,500 字だけを見ていたので記録に残らなかった（07:32 の回）。全体から取る
 COST=$(tr -d '\000' < "$RES" | grep -oE '"(total_cost_usd|num_turns)": ?[0-9.eE+-]+' | sort -u | tr '\n' ' '); rm -f "$RES"

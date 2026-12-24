@@ -179,3 +179,70 @@ def test_cost_is_read_from_the_whole_output(tmp_path):
 def test_claims_can_be_published(tmp_path):
     m = load("agents_fable/publish.py", "pub_claims")
     assert m.ALLOW.match("notes/claims/fb_liq_x--earner-fable-api.txt") and m.ALLOW.match("notes/claims/hits--scout-fable-api.txt")
+
+
+def conflict(tmp_path):
+    """notes/axes.md を、ほかの役と稼ぎ手が同じ行で変えた状態（12-24 09:37 と同じ）。"""
+    origin, src, push = setup(tmp_path)
+    commit(src, {"notes/axes.md": "a\n", "bots/fb_a/unit.py": "A = 1\n"})
+    g(src, "push", "-q", "origin", "HEAD:main")
+    other = tmp_path / "other"
+    subprocess.run(["git", "clone", "-q", str(origin), str(other)], check=True, capture_output=True)
+    g(other, "config", "core.autocrlf", "false")
+    return origin, src, push, other
+
+
+def test_one_conflict_does_not_stop_the_others(tmp_path):
+    m = load("agents_fable/publish.py", "fable_publish6")
+    origin, src, push, other = conflict(tmp_path)
+    commit(other, {"notes/axes.md": "other\n"})
+    g(other, "push", "-q", "origin", "HEAD:main")
+    commit(src, {"notes/axes.md": "mine\n"}, "軸の表を直す")
+    commit(src, {"bots/fb_b/unit.py": "B = 1\n"})
+    r = m.publish(push, patches(src, tmp_path))
+    assert r["result"] == "pushed" and r["commits"] == 1, r
+    assert [(x["subject"], x["why"]) for x in r["left"]] == [("軸の表を直す", "conflict")]
+    assert g(origin, "show", "main:notes/axes.md") == "other\n" and g(origin, "show", "main:bots/fb_b/unit.py") == "B = 1\n"
+    r = m.publish(push, patches(src, tmp_path))      # 次の回：出た分は 2 度出さず、残りは残ったまま
+    assert r["result"] == "apply_failed" and len(r["left"]) == 1, r
+    assert g(push, "status", "--porcelain").strip() == ""
+
+
+def test_code_that_depends_on_a_held_commit_is_held_too(tmp_path):
+    m = load("agents_fable/publish.py", "fable_publish7")
+    origin, src, push, other = conflict(tmp_path)
+    commit(other, {"bots/fb_a/unit.py": "A = 9\n"})
+    g(other, "push", "-q", "origin", "HEAD:main")
+    commit(src, {"bots/fb_a/unit.py": "A = 2\n"})
+    commit(src, {"bots/fb_a/extra.py": "X = 1\n"})
+    commit(src, {"tests/test_fb_a.py": "UNIT = 'bots/fb_a/unit.py'\n"})
+    commit(src, {"notes/ok.md": "ok\n"})
+    r = m.publish(push, patches(src, tmp_path))
+    assert r["result"] == "pushed" and r["commits"] == 1 and [x["why"] for x in r["left"]] == ["conflict", "depends", "depends"], r
+    names = g(origin, "ls-tree", "-r", "--name-only", "main")
+    assert "notes/ok.md" in names and "extra.py" not in names and "test_fb_a" not in names
+
+
+def test_push_race_is_retried_at_once(tmp_path):
+    m = load("agents_fable/publish.py", "fable_publish8")
+    origin, src, push, other = conflict(tmp_path)
+    commit(src, {"notes/mine.md": "m\n"})
+    real, n = m.git, [0]
+
+    def racing(repo, *a, **kw):
+        if a[0] == "push" and not n[0]:      # 出す直前に、ほかの役が先に push する
+            n[0] = 1
+            commit(other, {"notes/race.md": "r\n"})
+            g(other, "push", "-q", "origin", "HEAD:main")
+        return real(repo, *a, **kw)
+
+    m.git = racing
+    r = m.publish(push, patches(src, tmp_path))
+    assert r["result"] == "pushed" and n[0] == 1, r
+    assert {"notes/mine.md", "notes/race.md"} <= set(g(origin, "ls-tree", "-r", "--name-only", "main").split())
+
+
+def test_runner_keeps_what_was_not_published(tmp_path):
+    s = (ROOT / "agents_fable/run_earner.sh").read_text(encoding="utf-8")
+    assert s.index("&& publish keep") < s.index("reset -q --hard origin/main") < s.index('"$CL" -p') < s.rindex("publish keep")
+    assert "/var/lib/qd-earner/held/" in (ROOT / "agents_fable/earner_prompt.md").read_text(encoding="utf-8")
