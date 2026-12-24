@@ -1,7 +1,7 @@
-# zksync 0xfffffffffffff5bc66346f257c5b6b347024c4e5（scout: u_scout_tx_earners、2026-12-24 17:23 JST 更新）
+# zksync 0xffffffffffff33d0427b161a5ff3428a0ed8ca7d（scout: ds_scout_thin_backrun_zksync、2026-12-24 17:37 JST 更新）
 
-- 手口：selector 0x023a36c1（全取引の流し見で検出）（呼び出し先 0x0f9c0dcd7d751113b7d0a52c2360b099a8dcc251）
-- 直近24時間：13 回、推定利益 209.78 ドル、平均ガス代 0.0138 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0x37b7e5928483fe39f4e886426486b593cd83fc68627432ab59dfa3b1dc397776, 0xbe0361004b9b994f5212ac20b31c4bde71680ddec54f375bbe6524c94155224c, 0x4e7a09997a01bf492993e0acc2d007de63f3afe9b87dfd6b14b8035e0d18bc2b, 0x905e385e0678b9aff929b32f845c4fe69201b68d79ecfc66666767c5a3c9be30, 0xafa1acf95788b871b79022921ac0baea4110ad271045bc998ac522b6cfcea215
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：thin-pool backrun 候補（同一ブロック内で同一プールに反対方向の Swap。送信者/呼び出し先の ERC20 正味×DefiLlama 実価格 − 送付ネイティブ − 実測ガス）（呼び出し先 0x8cc4947ac60260f61d3a3742fe8ed724554c22f9）
+- 直近24時間：60 回、推定利益 1.581381963723704e+18 ドル、平均ガス代 0.019351 ドル
+- 速さ勝負：yes
+- 証拠の取引：0x1e0fac476569e48cb167e09a4ba9fc18e2b3a57bfdc49f00835f7971f5d7ad02, 0xad4d818ed00c033fbab49d12251c0b0ecd29c2442532b45529815a510216a712
+- 出典：scout 単位 ds_scout_thin_backrun_zksync の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
