@@ -719,7 +719,7 @@ def test_intent_leaves_at_once_and_next_run_starts_from_the_unseen_market(monkey
 
 
 def test_rehearsal_reaches_every_market(monkeypatch):
-    """12-25：予行は前の回の続きから。前は毎回 1 つ目の市場から始め、時間切れで後ろの市場を一度も試していなかった。"""
+    """12-25：予行は前の回の続きから。前は毎回 1 つ目の市場から始め、中継が混むと後ろの市場が時間切れになっていた。"""
     clock = [4_000.0]
     monkeypatch.setattr(u.time, "time", lambda: clock[0])
     monkeypatch.setattr(u, "prices", lambda: (1_500.0, 10 ** 9))
@@ -778,3 +778,21 @@ def test_growing_profit_is_asked_again_every_block(monkeypatch):
         if k < 2:
             profit[0] = profit[0] * 13 // 10
     assert asked == [1, 1, 1, 0, 0, 0]                     # 前（60 秒）は [1, 0, 0, 0, 0, 1]
+
+
+def test_early_after_maturity_only_tries_sizes_that_can_win():
+    """12-25：期限の直後は、足りないと分かっている大きい額を試さない（試算のガスが 3 割以上減る）。後の時間は前と同じ。"""
+    usd = [24_780_902, 15_969_619, 784_190, 553_199, 216_641, 20_000, 5_000, 300, 50, 20]
+    debts = {A(100 + i): x * 10 ** 6 for i, x in enumerate(usd)}
+    users, m = {a: [A(5)] for a in debts}, {"maturity": 1_000_000}
+
+    def parts(after):
+        rows = u.plans(debts, users, A(5), u.early_cap(m, m["maturity"] + after))
+        return [a for r in rows for _, a in r], sum(u.job_gas((0, us, a, [])) for r in rows for us, a in r)
+    full, gas_full = parts(3_000)
+    assert max(full) == sum(debts.values()) + 1 and u.early_cap(m, m["maturity"] + 901) is None and u.early_cap(m, 999_000) is None
+    early, gas_early = parts(120)
+    assert max(early) == 500_000 * 10 ** 6 and set(early) <= set(full) and gas_early < 0.7 * gas_full
+    assert max(parts(600)[0]) == 1_000_000 * 10 ** 6
+    few = {A(7): 40_000 * 10 ** 6}                          # 残りが少なければ、全部返す案も早い時間から試す
+    assert max(a for r in u.plans(few, {A(7): [A(5)]}, A(5), 500_000 * 10 ** 6) for _, a in r) == 40_000 * 10 ** 6 + 1

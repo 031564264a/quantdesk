@@ -90,6 +90,9 @@ WATCH_SEC = 22
 REHEARSE_BUDGET = 40      # 予行に使う時間（予行の始めから数える。前は回の始めから 22 秒で、集める時間だけで過ぎて 0 行になっていた）
 WATCH_GAP = 12
 AMOUNTS = tuple(n * 10 ** 6 for n in (2_000, 5_000, 10_000, 20_000, 50_000, 100_000, 200_000, 500_000, 1_000_000, 2_000_000))
+# 期限からの秒数ごとの、試す額の上限。12-25：予行の記録（36 時間から 44 版）で、いちばん良い額の最大は 120 秒後 20 万・600 秒後 50 万・1,800 秒後 50 万。
+# 大きい額（と全員を一度に返す重い試算）は早い時間には毎回「足りない」で、1 市場の試算が 2 回の読み取りに分かれて 6〜36 秒かかっていた
+EARLY_CAPS = ((180, 500_000 * 10 ** 6), (900, 1_000_000 * 10 ** 6))
 SMALL = 5_000 * 10 ** 6   # これより小さい人だけをまとめた組も試す（大きい人を先に取られたあと）
 MAX_USERS = 25
 SIM_GAS = 25_000_000
@@ -417,7 +420,13 @@ def read_debts(state, mid, everyone=False):
     return out
 
 
-def plans(debts, users, coll):
+def early_cap(m, t):
+    """期限からの時刻 t で試す額の上限（USDC の最小単位）。None＝上限なし。"""
+    after = t - m.get("maturity", 0)
+    return next((cap for sec, cap in EARLY_CAPS if 0 <= after <= sec), None)
+
+
+def plans(debts, users, coll, cap=None):
     """(借り手の並び, 返す額) の列を 2 種類：大きい人から小さい額で順に／小さい人だけをまとめて。額は小さい順。"""
     order = sorted((u for u, d in debts.items() if d > 0 and coll in users.get(u, [])), key=lambda u: -debts[u])
     out = []
@@ -427,7 +436,7 @@ def plans(debts, users, coll):
         if not us:
             continue
         rows = []
-        for a in [x for x in AMOUNTS if x < total] + [total + 1]:
+        for a in [x for x in [y for y in AMOUNTS if y < total] + [total + 1] if cap is None or x <= cap]:
             n, s = 0, 0
             while n < len(us) and s < a - 1:
                 s += debts[us[n]]
@@ -486,7 +495,7 @@ def search(state, mid, m, debts, now, eth_usd, gas_price, at=None):
     まとめて試せないときは search_slow（前からの 1 つずつ）に落とす。→ (いちばん残る案 or None, 失敗の名前の数)"""
     users, jobs, whys = state["users"].get(mid, {}), [], {}
     for index, coll in enumerate(m["colls"]):
-        rowsets = plans(debts, users, coll)
+        rowsets = plans(debts, users, coll, early_cap(m, at or now))
         routes = routes_of(state, coll, now) if rowsets else []
         if rowsets and not routes:
             whys["no_route"] = whys.get("no_route", 0) + 1
@@ -525,7 +534,7 @@ def search_slow(state, mid, m, debts, now, eth_usd, gas_price, at=None):
     def note(name):
         whys[name] = whys.get(name, 0) + 1
     for index, coll in enumerate(m["colls"]):
-        rowsets = plans(debts, users, coll)
+        rowsets = plans(debts, users, coll, early_cap(m, at or now))
         if not rowsets:
             continue
         routes = routes_of(state, coll, now)
@@ -629,7 +638,7 @@ def rehearse(state, t0):
     """期限の前の試し：いまの借金が期限の後も残っていたら、を時刻だけ進めて試す。成績には数えない。"""
     began = time.time()
     eth, gp = prices()
-    out, done = [], state.setdefault("rehearsed", {})      # done：市場＋秒 → 最後に予行した時刻。12-25：前は毎回 1 つ目の市場から始め、3 つ目より後ろは一度も試していなかった
+    out, done = [], state.setdefault("rehearsed", {})      # done：市場＋秒 → 最後に予行した時刻。12-25：前は毎回 1 つ目の市場から始め、中継が混むと後ろの市場が時間切れになっていた
     todo = [(mid, m, sec) for mid, m in sorted(state["markets"].items(), key=lambda kv: kv[1]["maturity"])
             if m["loan"] == USDC and t0 < m["maturity"] < t0 + REHEARSE_DAYS * 86_400 for sec in REHEARSE_AT]
     todo.sort(key=lambda x: done.get(f"{x[0][:10]}:{x[2]}", 0))      # 長く試していないものから（同じなら期限の近い順のまま）
