@@ -72,6 +72,8 @@ REQUEST_SHAPE_ERR = re.compile(r"specify an address|missing required field 'addr
                                # 12-23 meta（P172）：古い状態を持っていないだけの断り。前は「無料枠切れ」と読んで提供元ごと 1 時間外していた
                                #  （arb_public の「unsupported block number」、pub_polygon_6 の「historical state … is not available」、cro・xrplevm の「height N is not available, lowest height is M」）
                                r"unsupported block number|historical state \S+ is not available|height \d+ is not available, lowest height|"
+                               # 12-24 paper-judge（P199）：同じく古い状態を持っていない提供元の「insufficient changesets to revert to block #N」（fraxtal、-32603）
+                               r"insufficient changesets to revert|"
                                r"archived blocks queried", re.I)      # 12-23 meta（P152）
 # 12-23 paper-judge（P143）：提供元の中での時間切れも、その要求だけ別の提供元へ回す。前は呼び出し元へそのまま返していた。
 #  - 「failsafe timeout policy exceeded on network-level after 351ms」（Ethereum の提供元。fb_liq_morpho_eth・fb_peg_frxusd_eth）
@@ -102,6 +104,7 @@ RATE_ERR = re.compile(r"cu limit exceeded|request(?:s)? too fast|too many reques
 # pub_somnia_2 は 1,351 回中 1,351 回が「Please specify an address」で、毎秒の枠を使っていた。
 OLD_LOGS_ERR = re.compile(r"only the latest \d+ blocks are served|archive requests? require|personal token|most recent \d+ blocks|keyless requests|state_window|historical queries outside|^\s*not found\s*$|^\s*unknown state\b|"
                           r"unsupported block number|historical state \S+ is not available|height \d+ is not available, lowest height|"
+                          r"insufficient changesets to revert|"
                           r"pruned|archived blocks queried", re.I)
 # 12-23 稼ぎ手：過去のブロックを指定しても、断らずに黙って「今」の状態で答える提供元。HyperEVM の公式ノードは、0x3294c49 を指定した
 # getBlockNumber() に今の 0x3414d7b を返した。過去の再現・「何ブロック前から清算できたか」が、エラーにならずに間違う（割れていない、に化ける）。
