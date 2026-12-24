@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-24 17:54:04 JST",
+ "answered_at": "2026-12-24 19:18:25 JST",
  "lane": "research",
  "calls": [
   {
@@ -138,11 +138,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 36428501, earliest available 73980000"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x22b82f1",
+   "failed_from_block": "0x22bd111",
    "max_calls": 300
   },
   {
@@ -159,9 +162,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x22cf609",
+   "failed_from_block": "0x22d1d19",
    "max_calls": 300
   },
   {
@@ -176,9 +179,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 36610251, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 7,
    "chunk_blocks": 5000,
    "failed_from_block": "0x22e9031",
    "max_calls": 300
@@ -388,11 +394,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 37718451, earliest available 74570000"
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x23f5911",
+   "failed_from_block": "0x23f8021",
    "max_calls": 300
   },
   {
@@ -429,12 +438,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 11,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x242c7f9",
-   "max_calls": 300
+   "chunks": 19,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x242f6d9",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -698,9 +710,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 39276001, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2574de1",
    "max_calls": 300
@@ -2454,5 +2469,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 109
+ "incomplete": 104
 }
