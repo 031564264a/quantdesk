@@ -102,6 +102,8 @@ MARKET_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
 VENUES_TTL = 24 * 3600
 MIN_CHUNK = 125
+CHUNK_UP_OK = 40          # 古い側がこの回数続けて読めたら、縮んだ幅を 2 倍に戻す（12-25：fb_liq_aave3_main_eth で断り 3 回のあと 2,000 → 250 に縮んだまま、さかのぼりが 8 分の 1 の速さだった。P139 の写し）
+BACK_TIMEOUT = 10         # さかのぼりの 1 回の待ち（30 秒の時間切れの間、割れた人を見られない。時間切れでも幅を縮める）
 LOG_LAG = 2               # ログは最新から 2 ブロック手前まで（提供元の遅れで「範囲が先頭を超える」と断られるのを避ける）
 FWD_CHUNKS = 3            # 1 回に最大 6,000 ブロックまで追いつく（30 秒で 2〜3 ブロック進む）
 BACK_CHUNKS = 8           # 古い側：1 回に 16,000 ブロックずつ（HEAVY_BUDGET_SEC の中で）
@@ -531,9 +533,9 @@ def read_prices(state, block="latest"):
     return {a: (word_int(r) if ok and len(r) >= 32 else 0) for a, (ok, r) in zip(assets + extra, res)}
 
 
-def get_logs(frm, to):
+def get_logs(frm, to, timeout=30):
     """topics では絞らず手元で選ぶ（中継の paper レーンは topics の入れ子で空を返したことがある）。"""
-    return rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": POOL}], 30) or []
+    return rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": POOL}], timeout) or []
 
 
 def parse_logs(logs):
@@ -604,17 +606,24 @@ def scan(state, head, res):
         if time.time() - back_t > HEAVY_BUDGET_SEC:
             break
         to = state["back"] - 1
-        frm = max(state["back_floor"], to - chunk + 1)
+        width = max(MIN_CHUNK, min(LOG_CHUNK, state.get("back_chunk", LOG_CHUNK)))
+        frm = max(state["back_floor"], to - width + 1)
         if to < frm:
             break
         try:
-            b, _liqs = parse_logs(get_logs(frm, to))
+            b, _liqs = parse_logs(get_logs(frm, to, BACK_TIMEOUT))
         except Exception as e:  # noqa: BLE001
-            shrink(e, "logs_back")
+            k = rpc_kind(e)
+            fail(res, k, "logs_back:" + str(e)[:120])
+            if k == "rpc_range" or "timed out" in str(e).lower():
+                state["back_chunk"], state["back_ok"] = max(MIN_CHUNK, width // 2), 0
             break
         for k, v in b.items():
             known.setdefault(k, v)
         state["back"] = frm
+        state["back_ok"] = state.get("back_ok", 0) + 1
+        if state["back_ok"] >= CHUNK_UP_OK and width < LOG_CHUNK:
+            state["back_chunk"], state["back_ok"] = min(LOG_CHUNK, width * 2), 0
     if len(known) > MAX_BORROWERS:
         state["borrowers"] = dict(sorted(known.items(), key=lambda kv: -kv[1])[:MAX_BORROWERS])
     return fresh
@@ -889,7 +898,7 @@ def _step(state, res):
         "head": head, "reserves": len(state["reserves"]), "base_unit": str(state["unit"]), "unit_src": state.get("unit_src"),
         "borrowers": len(state.get("borrowers", {})), "unhealthy_accounts": len(bad), "skipped_accounts": len(bad) - len(todo),
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
-                 "chunk": state.get("chunk", LOG_CHUNK)},
+                 "chunk": state.get("chunk", LOG_CHUNK), "back_chunk": state.get("back_chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
         "won_examples": state.get("won", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],

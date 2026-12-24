@@ -103,6 +103,15 @@ def units():
     # 本番の清算 bot（単位ではない）が見ている所
     out += [("live:liq_flash_l2_aave3_poly", False), ("live:liq_flash_l2_aave3_arb", False), ("live:liq_flash_l2_aave3_base", False),
             ("live:liq_morpho_base", False)]
+    # 12-25：targets.json で足した市場が抜けていて、BSC・Optimism・Avalanche の Aave v3 本体が別の分家の単位に当たって見えていた
+    try:
+        t = json.loads((ROOT / "live" / "bots" / "liq_flash_l2" / "targets.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        t = {}
+    for k in t:
+        ch, _, sub = k.partition("@")
+        if not sub or "spark" in sub:      # 「@aave_auto_…」は名前の無い分家なので数えない
+            out.append((f"live:liq_flash_l2_{'spark' if sub else 'aave3'}_{CHAIN.get(ch, ch)}", False))
     return out
 
 
@@ -140,6 +149,7 @@ def main():
                 slug = re.sub(r"[^a-z0-9]", "", p["name"].lower().split(" ")[0])
                 fit = [w for w in words if w not in NAMED or w in norm(p["name"])] + [slug]
                 have = [u for u, off in U if any(w in u for w in fit) and re.search(rf"_({'|'.join(sorted({c, ch.lower().replace(' ', '')} | LONG.get(c, set())))})(_|$)|_multi(_|$)", u)]
+                have.sort(key=lambda u: words[0] not in u)      # 型の名前（aave3 など）が入る単位を先に出す（表は 3 つまで）
                 exact = [u for u in have if slug and slug in u]
                 rows.append((usd, p["name"], ch, c, exact or have, bool(ct.get(f"{ch}-borrowed"))))
         rows.sort(reverse=True)

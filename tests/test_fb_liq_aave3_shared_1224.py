@@ -139,7 +139,7 @@ def test_unpriced_profit_is_zero(u):
 
 
 def test_far_behind_scan_jumps(u, monkeypatch):
-    monkeypatch.setattr(u, "get_logs", lambda f, t: [])
+    monkeypatch.setattr(u, "get_logs", lambda f, t, timeout=30: [])
     s = {"fwd": 1000, "back": 1000, "back_floor": 1000}
     u.scan(s, 10_000_000, {"fail_kind": {}, "errors": 0})
     assert s["scan_jumped"] == 1 and s["fwd"] > 10_000_000 - u.FWD_START
@@ -333,7 +333,7 @@ def test_unsold_collateral_is_visible_to_the_trap_check(env):
 def test_whole_step_counts_once_and_sends_only_with_an_executor(env, monkeypatch, deployed):
     """1 回分を通しで流す：プラスは 1 回だけ数え、依頼は共有の契約があるときだけ 1 回出す。後から置かれたら、続いている機会の依頼も出す。"""
     u = env["u"]
-    for a, b in (("get_logs", lambda f, t: []), ("SEED_USERS", (env["who"],)), ("WNATIVE", env["k"]), ("STABLES", (env["x"],)), ("NATIVE_MIN_USD", 0),
+    for a, b in (("get_logs", lambda f, t, timeout=30: []), ("SEED_USERS", (env["who"],)), ("WNATIVE", env["k"]), ("STABLES", (env["x"],)), ("NATIVE_MIN_USD", 0),
                  ("routes_for", lambda s, a, b, n: env["state"]["routes"].get(a + "|" + b, {"r": []})["r"])):
         monkeypatch.setattr(u, a, b)
     ex = A(0xABCD)

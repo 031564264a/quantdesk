@@ -64,3 +64,11 @@ def test_skip_list_and_named_words(tmp_path, monkeypatch):
     assert cell["MachFi", "Sonic"] == cell["MachFi", "Base"] == "見た（12-24 保留）" and cell["Keom Protocol", "Base"] == "**無し**"
     assert cell["Morpho Blue", "Flare"] == "fb_liq_morpho_flr"
     assert "まだ見ていないのは **2 行**（見て作らないと決めた・保留は 4 行）" in t
+
+
+def test_live_targets_are_counted():
+    """12-25：本番の清算 bot が targets.json で見ている本体の市場が表に出る。名前の無い分家は出ない。"""
+    names = [u for u, off in mod().units() if u.startswith("live:")]
+    assert {"live:liq_flash_l2_aave3_bsc", "live:liq_flash_l2_aave3_op", "live:liq_flash_l2_aave3_avax",
+            "live:liq_flash_l2_aave3_eth", "live:liq_flash_l2_spark_eth"} <= set(names)
+    assert not any("auto" in u for u in names)
