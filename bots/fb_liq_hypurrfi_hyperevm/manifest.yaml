@@ -1,0 +1,38 @@
+name: fb_liq_hypurrfi_hyperevm
+author: builder-fable-pc/fable-5.2
+type: liquidation            # 清算（Aave v3 の形。借りる → 清算 → 売る → 返す を 1 取引、利益不足は取り消し）
+template: none
+chain: hyperevm
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 共有の実行契約の minProfit に届かなければ全部取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: たまに, counterpart: active, competition: いる（12 者・高いガス価格）, capital: フラッシュ}
+earner_evidence: >
+  HypurrFi Pooled の Pool 0xceCcE0EB9DD2Ef7996e01e25DD70e461F918A14b の LiquidationCall（ブロック 53,000,000〜53,500,000、12-25 に公開ノードで読んだ）：136 件・清算者 12 者・返済の合計 約 3,368 ドル（いまの値段で換算）。
+  (1) 契約 0x680f9ff92cb601d8cfd840d0ccff5d28e492fab7（送り主 0x1fe28f35efcbd751ae6bea1e1be677eafee0f686、関数 0x56d04439、8 件・約 1,531 ドル）：
+  取引 0x4aff41055f261ed28760c0a571f90c1869d773ece11b650c58474256ec2ea2c1（ブロック 53036409。695.45 USDT0 を返済 → UBTC → WHYPE（0x0d6ecb91）→ USDT0（Algebra 型 0xaad2e0b0）→ 残り 39.57 USDT0、ガス 0.3454 HYPE）、
+  0x9fcb2ff6f165cc7d81622a249c007a71412781e04ec0cb174dd1616366e7da4e（53166715。残り 0.7153 WHYPE、ガス 0.3594 HYPE）。
+  (2) 契約 0xbc7ac8e4bec8c15525c99aaa826738431686e82a（関数 0xf056eaaa、29 件・約 697 ドル）：取引 0xd46dea528a3ff4b0b754042ce3445c0c1b63049f80d0927f4c2e0f1d61ce4438（53079678。残り 12.94 USDT0、ガス 0.0535 HYPE）。
+  (3) 同じチェーン・同じ型の勝者：HyperLend の清算 0x7a0ea1f770eef7e6e4d1233a76db16f797c872b5（証拠 0xf1ee11ded1ed937542b1b79e2bdb27682b5c7d8b65c5c53a7255804ebc4febd3、notes/earners/hyperevm-0x7a0ea1f7.md）。
+not_duplicate: >
+  この Pool（0xceCcE0EB…A14b）を見る単位は無い（notes/coverage/type_by_chain.md で「HypurrFi Pooled｜Hyperliquid L1｜無し」）。fb_liq_hyperlend_hyperevm・fb_liq_hyperlend_alg_hyperevm は別の Pool（0x00A89d7a…1A8b）。
+simulates: >
+  共有の実行契約（live/shared/Executor.sol）を state override で置き、本番と同じ run(...) を eth_call する。
+  12-25 01:46 に公開ノードで、割れている小口の借り手 0x243bcac7…（借金 0.199 USDe）に対して全体（Morpho のフラッシュ → liquidationCall → UETH → WHYPE → USDe → 返す → WHYPE に替える）が通り、NoProfit から 0.0000143 WHYPE を読めた（ガスの見積もり 985,993）。
+unverified: >
+  サーバーの中継での動作と 1 回の時間・ログの幅、借り手の一覧（さかのぼりが終わるまで見えない人が居る。前もって入れたのは清算された 91 人だけ）、相手より先に出せるか、HyperEVM の共有の契約（まだ置かれていない）。
+expectation:
+  expected: "ほぼ 0（月に 0〜数ドル）。値下がりの 5 日（12-04〜12-08）でも返済の合計は約 3,368 ドル・最大 695 ドル。静かな日は 0。大きい件は相手が高いガス価格で取るので lost_race が大半の見込み。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "reserves が 19、accounts_known が増え、hot・nearest・debt_total_usd が出る"
+    - "割れた人が出たとき sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_range・rpc_denied が毎回"
+    - "割れた人が居るのに sim_revert_route か sim_revert_swap だけが続く"
+    - "race_cum が lost_race だけ（＝速さで負けている）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"
