@@ -157,10 +157,10 @@ def test_hidden_open_only_after_update(u, ch):
     full = 2433.0
     seize = full * 1.1 / 40_000
     out_full = seize * 40_000 * 0.994 * 0.3 / (0.3 + seize)
-    assert out_full - full * 1.003 < 0 < p["net_usd"]
-    # 見積もりの中身：受け取り − 返す額 × 1.003 − ガス代
+    assert out_full - full < 0 < p["net_usd"]
+    # 見積もりの中身：受け取り − 返す額 − ガス代（売る道の最後のプールから借りるので、別の借り賃は無い）
     gas_usd = 70_000_000 * u.GAS_UNITS / 1e18 * 1300.0
-    assert p["net_usd"] == pytest.approx((p["got"] - p["repay"] * 1.003) / 1e6 - gas_usd, abs=1e-3)
+    assert p["net_usd"] == pytest.approx((p["got"] - p["repay"]) / 1e6 - gas_usd, abs=1e-3)
     assert p["seize"] == int(p["repay"] * 1.1 * ch.mant("USDT", True) / ch.mant("WBTC", True))
     assert r["positive"] == 1 and r["est_net_usd"] == pytest.approx(p["net_usd"]) and "positive_verified" not in r
     assert st["open"][BIG]["since_block"] == ch.head

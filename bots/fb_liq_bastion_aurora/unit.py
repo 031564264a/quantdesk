@@ -8,7 +8,7 @@
     0x0f7f8409c14ed2a403aa55b662bf008ecf495a337be7852ccee00702ba256f11（12-15。616.57 USDT を返して +8.7879 wNEAR＝約 20 ドル。約 4 時間以上残っていた）
   - 送り主 0x416b45645effc2fcb125f3b2073c2bf3864f88f3 → 契約 0x6ea598e27d47cc6484d703d1fbd8aca7cb32a7e8：
     0xdb0a4ddc20b03fae4179e06db5e06763578d94492a69390f838d933876cf7799（12-17。693.64 USDT を返して +3.0859 USDT。10 分以上残っていた）
-期待値：ふだんは 0。BTC が約 12% 下がった日に 1 件 約 3〜30 ドル（いちばん大きい借り手は借金 約 4,866 USDT・担保 WBTC。今の売り場の深さでは、返済 約 850 USDT で約 30 ドルが上限で、借金の半分まで返すと約 −132 ドル。12-25 01:27 の見積もり）。相手の 3 件のうち 2 件は 10 分以上残っていた
+期待値：ふだんは 0。BTC が約 12% 下がった日に 1 件 約 3〜30 ドル（いちばん大きい借り手は借金 約 4,866 USDT・担保 WBTC。今の売り場の深さでは、返済 約 850 USDT で約 34 ドルが上限で、借金の半分まで返すと約 −122 ドル。12-25 01:27 の見積もり）。相手の 3 件のうち 2 件は 10 分以上残っていた
 うまくいっている印：nearest が出て、covered_pct（見つけた借り手の借金 ÷ 市場の借金）が 1 日ほどで 90% を超える。値下がりの日に hidden_open が 1 以上になり、plan の net_usd がプラス、won_race が付く
 だめな印：update_fail が毎回 5（更新の関数が呼べなくなった）。covered_pct が 2 日たっても 60% 未満（借り手の探し方が足りない）。unhealthy_accounts が 1 以上なのに quote_fail が続く（売り場が切れた）
 待っている出来事：BTC の約 12% の値下がり（更新後の値段 約 47,855 → 約 42,240 ドル）。最後に起きた清算は 2026-12-17 00:40 JST（ブロック 229,313,267）、その前は 12-15・12-06
@@ -23,7 +23,8 @@
 やること（1 回）：
   1. Borrow と LiquidateBorrow のログを前へ（新しい分）と後ろへ（古い分を少しずつ）読み、借り手の一覧を作る。
   2. Multicall3 の 1 回の eth_call で「5 市場の更新 → 値段 → 借り手ごとの余り・不足と各市場の残高」を読む（状態は変えない）。更新なしの読みも 1 回して、差（hidden_open）を数える。
-  3. 更新後に不足がある借り手は、返す額を 6 通り試し、受け取る担保を Trisolaris で借金の通貨に売った見積もりから、借りた分（0.3% の手数料つき）とガス代を引く。
+  3. 更新後に不足がある借り手は、返す額を 6 通り試し、受け取る担保を Trisolaris で借金の通貨に売った見積もりから、返す額とガス代を引く
+     （担保と借金が同じ通貨のときは、別に借りる手数料 0.3% も引く）。清算でプロトコルの取り分は引かれない（相手の 0xdb0a4ddc… の受領書：借り手から出た cWBTC 8,823,268 が全部 WBTC に替わった）。
   4. 清算のログから、だれがいつ取ったかを残す（先に見積もりでプラスを出していた → won_race、見ていたのに出せていなかった → lost_race、見ていなかった → unknown）。
 割り込みはしない。未確定の取引は見ない。自己完結（ほかの bot を import しない）。
 """
@@ -201,7 +202,9 @@ def plan(user, snaps, prices, gas_usd):
         if via is None:
             continue
         unit_usd = price_usd(pd, MARKETS[di][3]) / 10 ** MARKETS[di][3]
-        net = (got - repay * (1 + FLASH_FEE)) * unit_usd - gas_usd
+        # 借りる元：売る道の最後のプールから借金の通貨を先に受け取り、担保で払う（相手の 0xdb0a4ddc… と同じ。手数料は売り値に入っている）。
+        # 担保と借金が同じ通貨のときだけ、別のプールから借りる手数料 0.3% を引く
+        net = (got - repay * (1 + (FLASH_FEE if via == "same" else 0))) * unit_usd - gas_usd
         if best is None or net > best["net_usd"]:
             best = {"repay": repay, "repay_usd": round(repay * unit_usd, 2), "seize": seize, "got": got, "via": via, "net_usd": round(net, 4)}
     return {**out, **best} if best else {**out, "why": "quote_fail"}
