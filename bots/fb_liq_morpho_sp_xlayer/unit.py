@@ -18,6 +18,7 @@
 割り込み（サンドイッチ・フロントラン）はしない。自己完結（他の bot を import しない）。
 """
 import json
+import math
 import re
 import time
 
@@ -180,10 +181,29 @@ def limit_of(coll, price, lltv):
     return coll * price // E36 * lltv // E18
 
 
+GROW_MIN_SEC, GROW_MAX_SEC = 6 * 3600, 7 * 86400
+
+
+def price_growth(state, m, ts, price):
+    """担保（金庫の株）の値段の伸び（1 秒あたりの割合）。6 時間ぶんの記録がたまるまでは None。
+    12-24：値段は動かないと置いた見込みは「約 21 日で割れる」だったが、過去 14 日は株が年 約 3.7%・借金が年 約 3.3% で、健全度は下がっていなかった。"""
+    a = state.setdefault("px_anchor", {}).setdefault(m, {"t0": ts, "p0": price})
+    if ts - a["t0"] >= GROW_MAX_SEC // 2 and "t1" not in a:
+        a["t1"], a["p1"] = ts, price                         # 古い方を捨てるときの次の起点
+    if ts - a["t0"] >= GROW_MAX_SEC and "t1" in a:
+        a["t0"], a["p0"] = a.pop("t1"), a.pop("p1")
+    if ts - a["t0"] < GROW_MIN_SEC or not a["p0"]:
+        return None
+    return (price / a["p0"] - 1) / (ts - a["t0"])
+
+
 def cross_in(p, ts, horizon=90 * 86400):
-    """値段が動かないとき、あと何秒で利息だけで割れるか。割れていれば 0、horizon までに割れなければ None。"""
+    """あと何秒で利息だけで割れるか。割れていれば 0、horizon までに割れなければ None。
+    担保の値段の伸び p["grow"]（1 秒あたり）があれば上限も同じ速さで伸ばす。無ければ値段は動かないと置く（割れる時刻は早めに出る）。"""
+    g = p.get("grow") or 0.0
+
     def over(t):
-        return debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts + t - p["last"]), p["tbs"]) > p["limit"]
+        return debt_of(p["shares"], with_interest(p["tba"], p["rate"], ts + t - p["last"]), p["tbs"]) > p["limit"] * math.exp(g * t)   # 借金は複利で増えるので、担保も複利で伸ばす
     if over(0):
         return 0
     if not over(horizon):
@@ -276,6 +296,7 @@ def read(state, ps, pairs):
     live = [m for m in mk if mk[m][2] and ps[m][3] != ZERO]
     rate = {m: word(b) for m, b in zip(live, multicall([(ps[m][3], S_RATE + encode([MP, MK], [tuple(ps[m]), tuple(mk[m])])) for m in live]) if live else []) if b}
     out, hf = [], state.setdefault("hf", {})
+    grow = {m: price_growth(state, m, ts, px[m]) if px.get(m) else None for m in ms}
     for (m, x), b in zip(pairs, r[1 + 2 * n:]):
         if not b or len(b) < 96 or m not in mk or not px.get(m):
             continue
@@ -284,7 +305,7 @@ def read(state, ps, pairs):
             hf[x + m] = 99.0                                  # 借金なし（次に全員を読むときまで外す）
             continue
         p = {"key": x + m, "market": m, "user": x, "mp": ps[m], "asset": state["assets"][m], "shares": shares, "coll": coll, "tba": mk[m][2], "tbs": mk[m][3], "last": mk[m][4],
-             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4])}
+             "rate": rate.get(m, 0), "limit": limit_of(coll, px[m], ps[m][4]), "grow": grow[m]}
         p["debt"] = debt_of(shares, with_interest(p["tba"], p["rate"], ts - p["last"]), p["tbs"])
         p["raw_debt"] = debt_of(shares, p["tba"], p["tbs"])
         p["hf"] = p["limit"] / max(p["debt"], 1)
@@ -578,7 +599,8 @@ def _step(state, res):
                 "vault_cash_usd": {m[:10]: round(v / 10 ** ASSET_DEC[state["assets"][m]], 2) for m, v in cash.items()},
                 "n_known": sum(len(x) for x in known(state).values()), "n_markets": len([m for m in known(state) if m in ps and ps[m][0] in DECIMALS and state.get("assets", {}).get(m) in ASSET_DEC]),
                 "nearest": [{"user": p["user"], "market": p["market"][:10], "hf": round(p["hf"], 5), "debt_usd": round(usd(p["mp"][0], p["debt"]), 2),
-                             "next_cross_sec": cross_in(p, ts)} for p in close],
+                             "next_cross_sec": cross_in(p, ts), "cross_basis": "price_fixed" if p.get("grow") is None else "price_growth",
+                             "coll_growth_apr": None if p.get("grow") is None else round(p["grow"] * 365 * 86400, 5)} for p in close],
                 "scan": {"fwd": state.get("fwd"), "chunk": state.get("chunk"), "back": state.get("back"), "back_chunk": state.get("back_chunk")}, "sec": round(time.time() - now, 2)})
 
 

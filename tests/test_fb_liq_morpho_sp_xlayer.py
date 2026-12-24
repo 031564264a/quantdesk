@@ -82,6 +82,23 @@ def test_cross_time():
     assert u.debt_of(p["shares"], p["tba"], p["tbs"]) < p["limit"]                  # 利息なしの見方では健全
 
 
+def test_cross_time_follows_collateral_growth():
+    """担保の株が借金の利息より速く増えるなら、利息では割れない（12-24：X Layer の 599 万ドルの借り手。値段固定の見込みは 21 日だった）。"""
+    p = {"shares": 10 ** 15, "tba": 10 ** 9, "tbs": 10 ** 15, "rate": 10 ** 11, "last": 1000, "limit": 1_000_100_000}
+    fixed = u.cross_in(p, 1000)
+    assert u.cross_in({**p, "grow": 1.2e-7}, 1000) is None                        # 借金は 1 秒 1e-7、担保は 1.2e-7
+    slow = u.cross_in({**p, "grow": 0.5e-7}, 1000)
+    assert fixed < slow < 3 * fixed                                               # 担保の伸びが半分なら、約 2 倍かかる
+    st = {}
+    assert u.price_growth(st, "0xm", 1000, 10 ** 36) is None                       # 記録が 6 時間たまるまでは出さない
+    assert u.price_growth(st, "0xm", 1000 + u.GROW_MIN_SEC - 1, 2 * 10 ** 36) is None
+    g = u.price_growth(st, "0xm", 1000 + 86400, int(1.0001 * 10 ** 36))
+    assert g == pytest.approx(1e-4 / 86400, rel=1e-6)
+    u.price_growth(st, "0xm", 1000 + 4 * 86400, int(1.0004 * 10 ** 36))             # 3.5 日を過ぎたら次の起点を覚える
+    g = u.price_growth(st, "0xm", 1000 + 8 * 86400, int(1.0008 * 10 ** 36))         # 7 日を過ぎたら起点を入れ替える
+    assert st["px_anchor"]["0xm"]["t0"] == 1000 + 4 * 86400 and g == pytest.approx((1.0008 / 1.0004 - 1) / (4 * 86400), rel=1e-6)
+
+
 def test_best_size_stops_when_profit_stops_growing(monkeypatch):
     """プールの深さで頭打ち：1,000 → 2 万 → 20 万と増え、100 万で減る → 20 万で止める（その先は試さない）。"""
     p = {"mp": [u.USDC, "0xv", "0xo", "0xi", 945 * 10 ** 15], "asset": u.USDG, "shares": 6 * 10 ** 18, "debt": 6_000_000 * 10 ** 6, "user": "0x" + "11" * 20}
