@@ -17,6 +17,7 @@ UNIT = "fb_liq_fluid_poly"
 UNITDIR = ROOT / "bots" / UNIT
 sys.path.insert(0, str(ROOT))
 E18 = 10 ** 18
+ZERO = "0x" + "00" * 20
 
 
 def tool(name):
@@ -185,18 +186,19 @@ def anvil():
 def market(anvil, monkeypatch):
     """ETH = 2000 USDC、WBTC = 60000 USDC、GHO = 1 USDC。金庫は WBTC/USDC、ETH/USDC、USDC/ETH、WBTC/GHO と、別の型が 1 つ。"""
     e = anvil
-    usdc, wbtc, weth, gho = (e.deploy("Token") for _ in range(4))
+    usdc, wbtc, weth, gho, usdt = (e.deploy("Token") for _ in range(5))
     morpho = e.deploy("Morpho")
     pools = {}
     v3 = e.deploy("V3Factory")
-    rates = {(weth, usdc): (2000 * 10 ** 6, 10 ** 18 * E18 // (2000 * 10 ** 6)), (wbtc, usdc): (600 * E18, E18 // 600), (gho, usdc): (10 ** 6, 10 ** 12 * E18)}
+    rates = {(weth, usdc): (2000 * 10 ** 6, 10 ** 18 * E18 // (2000 * 10 ** 6)), (wbtc, usdc): (600 * E18, E18 // 600), (gho, usdc): (10 ** 6, 10 ** 12 * E18),
+             (usdt, usdc): (E18 * 9999 // 10000, E18 * 9999 // 10000)}
     for (a, b), (ra, rb) in rates.items():
         p = pools[(a, b)] = e.deploy("Pool", ["address", "address", "uint256", "uint256"], [a, b, ra, rb])
         e.tx(v3, "set(address,address,uint24,address)", a, b, 500, p)
         e.tx(a, "mint(address,uint256)", p, 10 ** 26)
         e.tx(b, "mint(address,uint256)", p, 10 ** 26)
     e.tx(weth, "deposit()", value=100 * E18)                     # ほどくための ETH
-    for t in (usdc, weth):
+    for t in (usdc, weth, usdt):
         e.tx(t, "mint(address,uint256)", morpho, 10 ** 24)
     ausd = e.deploy("Token")                                     # AUSD は Fluid DEX でしか買えない
     dex, dexes = e.deploy("FluidDex", ["address", "address"], [ausd, usdc]), e.deploy("DexFactory")
@@ -210,16 +212,19 @@ def market(anvil, monkeypatch):
     for k in ("btc", "gho", "ausd"):
         e.tx(wbtc, "mint(address,uint256)", v[k], 10 ** 10)
     e.tx(usdc, "mint(address,uint256)", v["owe_eth"], 10 ** 12)
+    v["mix"] = e.deploy("VaultT3", ["address"] * 3, [wbtc, usdc, usdt])        # 借金が USDC と USDT の配合
+    v["mix_eth"] = e.deploy("VaultT3", ["address"] * 3, [u.NATIVE, usdc, usdt], 20 * E18)
+    e.tx(wbtc, "mint(address,uint256)", v["mix"], 10 ** 10)
     for a in (*v.values(), e.deploy("OtherType")):
         e.tx(f, "add(address)", a)
     price = e.deploy("Price", ["uint160"], [int((2000 / 1e12) ** 0.5 * 2 ** 96)])
     eth_pool = e.deploy("Price", ["uint160"], [int((1e12 / 2000) ** 0.5 * 2 ** 96)])
     for k, x in {"RELAY": e.url, "FACTORY": f, "DEX_FACTORY": dexes, "MORPHO": morpho, "QUOTER": v3, "V3_FACTORY": v3, "PRICE_POOL": price, "ETH_POOL": eth_pool, "MULTICALL3": e.deploy("Multicall"),
-                 "WETH": weth, "USDC": usdc, "USDT": usdc, "WBTC": wbtc, "MIDS": (usdc, weth, wbtc), "CASH": {usdc: 6, weth: 18}, "WATCH_SEC": 0}.items():
+                 "WETH": weth, "USDC": usdc, "USDT": usdt, "WBTC": wbtc, "MIDS": (usdc, weth, wbtc), "CASH": {usdc: 6, usdt: 6, weth: 18}, "WATCH_SEC": 0}.items():
         monkeypatch.setattr(u, k, x)
     real = u.rpc                     # anvil のガス価格は本物と違うので、0.02 gwei に固定する
     monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: hex(2 * 10 ** 7) if m == "eth_gasPrice" else real(m, p, timeout))
-    return {"e": e, "v": v, "usdc": usdc, "wbtc": wbtc, "weth": weth, "gho": gho, "ausd": ausd, "dex": dex, "morpho": morpho, "pool": pools[(wbtc, usdc)],
+    return {"e": e, "v": v, "usdc": usdc, "usdt": usdt, "wbtc": wbtc, "weth": weth, "gho": gho, "ausd": ausd, "dex": dex, "morpho": morpho, "pool": pools[(wbtc, usdc)],
             "bot": e.deploy("FluidLiquidator", ["address"] * 3, [e.admin, morpho, weth])}
 
 
@@ -249,7 +254,7 @@ def test_unit_finds_and_real_tx_pays_owner(market, k, col, debt, short, token, w
     st = {}
     r = u.step(st)
     assert r["errors"] == 0 and r["positive"] == r["sim_positive_step"] == 1, r
-    assert r["vaults"] == 5 and r["vaults_all"] == 6                           # 別の型は外す
+    assert r["vaults"] == 7 and r["vaults_smart"] == 2 and r["vaults_all"] == 8                           # 別の型は外す
     before = e.bal(m[token], e.admin)
     data = bytes.fromhex(r["intents"][0]["data"][2:])
     assert e.send(m["bot"], data)["status"] == "0x1"
@@ -287,7 +292,7 @@ def test_vault_that_would_underflow_is_blocked_not_tried(market):
     r = u.step({})
     assert r["big_now"] == 1 and r["positive"] == 0 and "intents" not in r and r["blocked"][0]["vault"] == m["v"]["btc"]
     assert r["fail_kind"] == {"same_state": 1}
-    job = (m["v"]["btc"], m["usdc"], m["wbtc"], m["usdc"], 1000 * 10 ** 6, 0, True, [], [(m["pool"], 0, 0, 0, m["usdc"])])
+    job = (m["v"]["btc"], m["usdc"], m["wbtc"], m["usdc"], 1000 * 10 ** 6, 0, True, 0, ZERO, 0, [], [(m["pool"], 0, 0, 0, m["usdc"])])
     assert e.why(m["bot"], u.S_TAKE + encode([u.JOB, "uint256"], [job, 0])) == u.PANIC      # 本当に送っても桁あふれで断られる
 
 
@@ -296,7 +301,7 @@ def test_reverts_protect_the_owner(market):
     m, e = market, market["e"]
     opened(m, "btc", 10 ** 8, 57_000 * 10 ** 6)
     route = [(m["pool"], 0, 0, 0, m["usdc"])]
-    data = lambda amt, mp, rout=route: u.S_TAKE + encode([u.JOB, "uint256"], [(m["v"]["btc"], m["usdc"], m["wbtc"], m["usdc"], amt, 0, True, [], rout), mp])  # noqa: E731
+    data = lambda amt, mp, rout=route: u.S_TAKE + encode([u.JOB, "uint256"], [(m["v"]["btc"], m["usdc"], m["wbtc"], m["usdc"], amt, 0, True, 0, ZERO, 0, [], rout), mp])  # noqa: E731
     full = 57_000 * 10 ** 6
     assert e.why(m["bot"], data(full, 3_000 * 10 ** 6 + 1)) == u.sel("NotEnoughProfit(uint256,uint256)")   # 1 足りなくても取り消し
     assert e.why(m["bot"], data(full, 0), e.other) == u.sel("NotOwner()")
@@ -338,3 +343,61 @@ def test_fluid_dex_hop_direction_and_quote():
     assert to == "0xdex" and d[:4] == u.S_DEXIN and d[4:36] == bytes(32) and d[-20:].hex() == u.DEAD[2:]
     assert u.quote_read((("fdex", 0, lo),), False, u.DEX_RESULT + (7).to_bytes(32, "big")) == 7
     assert u.quote_read((("fdex", 0, lo),), False, u.PANIC + bytes(32)) == 0 and u.quote_read((("uni", 500, lo),), False, bytes(31) + b"\x05") == 0
+
+
+def mix(m, k, col, shares, extra=0):
+    """1 持ち分 = 1.8 USDC + 0.26 USDT。"""
+    m["e"].tx(m["v"][k], "set(uint256,uint256,uint256,uint256,uint256)", col, shares, 1_800_000, 260_000, extra)
+
+
+@need_evm
+@pytest.mark.parametrize("k,col,extra", [("mix", 10 ** 8, 0), ("mix", 10 ** 8, 7 * 10 ** 6), ("mix_eth", 10 * E18, 0)])
+def test_two_token_debt_vault_pays_owner(market, k, col, extra):
+    """借金が 2 通貨の配合の金庫：単位の依頼を本当に送る。比が 0.1% ほど動いても通り、余った USDT は USDC に戻って契約にも owner にも残らない。"""
+    m, e = market, market["e"]
+    worth = 60_000 if k == "mix" else 20_000
+    shares = worth * 95 * E18 // 206                                          # 担保の値打ちの 95% 分の借金
+    mix(m, k, col, shares)
+    r = u.step({})
+    assert r["errors"] == 0 and r["positive"] == 1 and r["candidate"]["vault"] == m["v"][k], r
+    if extra:
+        mix(m, k, col, shares, extra)                                         # 依頼を出した後に USDT の分が増えた
+    before = e.bal(m["usdc"], e.admin)
+    assert e.send(m["bot"], bytes.fromhex(r["intents"][0]["data"][2:]))["status"] == "0x1"
+    got = e.bal(m["usdc"], e.admin) - before
+    assert got == pytest.approx(worth * 0.05 * 10 ** 6 - extra, rel=0.005)
+    if not extra:
+        assert got == r["candidate"]["profit_raw"]
+    assert all(e.bal(m[t], m["bot"]) == 0 for t in ("usdc", "usdt", "wbtc", "weth")) and e.bal(m["usdt"], e.admin) == e.bal(m["wbtc"], e.admin) == 0
+    assert int(_rpc(e.url, "eth_getBalance", [m["bot"], "latest"]), 16) == 0
+
+
+@need_evm
+def test_two_token_debt_vault_reverts(market):
+    m, e = market, market["e"]
+    shares = 27_000 * E18
+    mix(m, "mix", 10 ** 8, shares)                                            # 55,620 ドルの借金に 60,000 ドルの担保
+    pool = u.multi([(u.V3_FACTORY, u.sel("getPool(address,address,uint24)") + u.pad(m["usdc"]) + u.pad(m["usdt"]) + (500).to_bytes(32, "big"))])[0][1]
+    buy, out = [("0x" + pool[-20:].hex(), 0, 0, 0, m["usdt"])], [(m["pool"], 0, 0, 0, m["usdc"])]
+
+    def data(mp=0, two=m["usdt"], rin=buy, flash=56_000 * 10 ** 6, pay2=7_100 * 10 ** 6, debt=m["usdc"]):
+        return u.S_TAKE + encode([u.JOB, "uint256"], [(m["v"]["mix"], debt, m["wbtc"], m["usdc"], flash, 0, True, shares, two, pay2, rin, out), mp])
+    assert e.why(m["bot"], data(5_000 * 10 ** 6)) == u.sel("NotEnoughProfit(uint256,uint256)")
+    assert e.why(m["bot"], data(), e.other) == u.sel("NotOwner()")
+    bad = u.sel("BadRoute()")
+    assert e.why(m["bot"], data(rin=[])) == bad and e.why(m["bot"], data(two=m["usdc"])) == bad and e.why(m["bot"], data(two=m["wbtc"])) == bad
+    assert e.why(m["bot"], data(rin=[(*buy[0][:1], 1, 0, 0, m["usdt"])])) == bad and e.why(m["bot"], data(pay2=56_000 * 10 ** 6)) == bad
+    assert e.why(m["bot"], data(debt=m["gho"])) == bad
+    assert e.send(m["bot"], data(pay2=6_000 * 10 ** 6))["status"] == "0x0"     # 2 番目の通貨が足りなければ取り消し
+    mix(m, "mix", 10 ** 8, 30_000 * E18)                                       # 61,800 ドルの借金：赤字なので出さない
+    r = u.step({})
+    assert r["positive"] == 0 and "intents" not in r
+
+
+def test_two_token_calldata_shape():
+    v = ["0x" + "11" * 20, u.ETH, u.USDC, 0, 18, u.USDT, "0x" + "22" * 20]
+    assert u.smart(v) and not u.smart(v[:5]) and u.ask(v, 5)[:4] == u.S_PERFECT and u.ask(v[:5], 5)[:4] == u.S_LIQ
+    assert u.debt_usd(v, 100 * E18, 0.06) == pytest.approx(206)
+    from eth_abi import decode
+    job, _ = decode([u.JOB, "uint256"], u.take_data(v, (1.0, u.USDC, 9, [], [], (7, 3)), 0)[4:])
+    assert job[7:10] == (7, u.USDT, 3) and decode([u.JOB, "uint256"], u.take_data(v[:5], (1.0, u.USDC, 9, [], []), 0)[4:])[0][7:10] == (0, ZERO, 0)

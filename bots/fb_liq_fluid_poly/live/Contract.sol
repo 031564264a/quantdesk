@@ -2,7 +2,9 @@
 pragma solidity 0.8.24;
 
 /// Fluid（Instadapp）の金庫（T1 型）の清算を、元手なしの 1 取引で取る契約（bots/fb_liq_fluid_poly、2026-12-24 作り手 earner-pc）。
-/// 中身は bots/fb_liq_fluid_base の契約に、Fluid DEX で交換する段（kind 2）を足しただけ。weth には、ラップした native ＝ WPOL を渡す。まねた相手：Polygon の
+/// 中身は bots/fb_liq_fluid_base の契約に、Fluid DEX で交換する段（kind 2）と、借金が USDC・USDT の配合の金庫（T3 型、shares が 1 以上）を足しただけ。
+/// T3 型でまねた相手：0xd1df62213069081dbad7d22a6315084b8615aed6（0xd044b85cf2b4cdf8764c2ea86e55ef0db3d45471b6c58d10cb7761d00f87ade4、+3.12 USDC）。
+/// weth には、ラップした native ＝ WPOL を渡す。まねた相手：Polygon の
 ///   0xa0000470c3e42e9ecc0ddf083cdce04c6c344457（証拠の取引 0xf71cfd56a76c5244d82ba32ea51360e6778188e1e5b445419dfd165811eb78b1）と
 ///   0xa8fcef0f8959befccd10060df57e51fad3fb44cc（0x8a8d932659b5ddb027f5208bc6be97182eac078d95c9e73ff93fda21ca2649a1）。
 /// 流れ：
@@ -31,6 +33,18 @@ interface IFluidVaultT1 {
         external
         payable
         returns (uint256 actualDebtAmt, uint256 actualColAmt);
+}
+
+/// 借金が Fluid DEX の持ち分（2 通貨の配合）の金庫（TYPE() = 30000）。持ち分の数を決めて、2 通貨を交換所の比で返す。
+interface IFluidVaultT3 {
+    function liquidatePerfect(
+        uint256 debtShares,
+        uint256 token0PerShareMax,
+        uint256 token1PerShareMax,
+        uint256 colPerUnitDebt,
+        address to,
+        bool absorb
+    ) external payable returns (uint256, uint256, uint256, uint256);
 }
 
 interface ICLPool {
@@ -65,6 +79,9 @@ struct Job {
     uint256 flashAmt;
     uint256 minColPerDebt; // 1e18 の借金あたりの担保の下限（Fluid の colPerUnitDebt）
     bool absorb;
+    uint256 shares; // 0 = T1 型。1 以上 = 借金が 2 通貨の配合の金庫で、返す持ち分の数（debt = flashToken、routeIn は debt2 を買う 1 段）
+    address debt2; // 配合のもう片方の通貨（T1 型では使わない）
+    uint256 pay2In; // debt2 を買うのに使う flashToken の量。余った debt2 は同じプールで戻す
     Hop[] routeIn;
     Hop[] routeOut;
 }
@@ -109,12 +126,19 @@ contract FluidLiquidator {
         address debt = _erc(job.debt);
         address col = _erc(job.collateral);
         if (debt == col) revert BadRoute();
-        _checkRoute(job.routeIn, job.flashToken, debt);
+        if (job.shares == 0) {
+            _checkRoute(job.routeIn, job.flashToken, debt);
+        } else {
+            // 買うのは Uniswap v3 型の 1 段だけ（余りを同じプールで戻すため）
+            if (debt != job.flashToken || job.debt2 == debt || job.debt2 == col || job.routeIn.length != 1 || job.routeIn[0].kind != 0 || job.pay2In >= job.flashAmt) revert BadRoute();
+            _checkRoute(job.routeIn, job.flashToken, job.debt2);
+        }
         _checkRoute(job.routeOut, col, job.flashToken);
         active = 1;
         uint256 before = _bal(job.flashToken);
         uint256 debt0 = _bal(debt);
         uint256 col0 = _bal(col);
+        uint256 two0 = job.shares == 0 ? 0 : _bal(job.debt2);
         IMorphoFlash(morpho).flashLoan(job.flashToken, job.flashAmt, abi.encode(job));
         uint256 afterBal = _bal(job.flashToken);
         profit = afterBal > before ? afterBal - before : 0;
@@ -122,6 +146,7 @@ contract FluidLiquidator {
         // 換金できない通貨を手元に残さない
         if (debt != job.flashToken && _bal(debt) > debt0) revert Leftover(debt, _bal(debt) - debt0);
         if (col != job.flashToken && _bal(col) > col0) revert Leftover(col, _bal(col) - col0);
+        if (job.shares != 0 && _bal(job.debt2) > two0) revert Leftover(job.debt2, _bal(job.debt2) - two0);
         active = 0;
         _transfer(job.flashToken, owner, afterBal);
         emit Taken(job.vault, job.flashToken, profit);
@@ -139,6 +164,15 @@ contract FluidLiquidator {
     function onMorphoFlashLoan(uint256 assets, bytes calldata data) external {
         if (msg.sender != morpho || active != 1) revert BadCallback();
         Job memory job = abi.decode(data, (Job));
+        uint256 got = job.shares == 0 ? _payOne(job, assets) : _payTwo(job, assets);
+        _route(job.routeOut, _erc(job.collateral), got);
+        uint256 have = _bal(job.flashToken);
+        if (have < assets) revert SwapShort(have, assets);
+        _approve(job.flashToken, morpho, assets);
+    }
+
+    /// T1 型：1 通貨で返す。戻り値は届いた担保。
+    function _payOne(Job memory job, uint256 assets) private returns (uint256 got) {
         uint256 pay = _route(job.routeIn, job.flashToken, assets);
         uint256 value;
         if (job.debt == NATIVE) {
@@ -147,7 +181,7 @@ contract FluidLiquidator {
         } else {
             _approve(job.debt, job.vault, pay);
         }
-        (, uint256 got) = IFluidVaultT1(job.vault).liquidate{value: value}(pay, job.minColPerDebt, address(this), job.absorb);
+        (, got) = IFluidVaultT1(job.vault).liquidate{value: value}(pay, job.minColPerDebt, address(this), job.absorb);
         if (job.debt != NATIVE) {
             _approve(job.debt, job.vault, 0);
             // 金庫は頼んだ額より数 wei 少なく引き取ることがある。買った通貨の端数（100 万分の 1 まで）は捨て、換金できないものを残さない
@@ -155,10 +189,28 @@ contract FluidLiquidator {
             if (job.debt != job.flashToken && dust > 0 && dust <= pay / 1e6) _transfer(job.debt, DEAD, dust);
         }
         if (address(this).balance > 0) IWETH(weth).deposit{value: address(this).balance}(); // 届いた ETH と、返ってきた余り
-        _route(job.routeOut, _erc(job.collateral), got);
-        uint256 have = _bal(job.flashToken);
-        if (have < assets) revert SwapShort(have, assets);
-        _approve(job.flashToken, morpho, assets);
+    }
+
+    /// 配合の型：2 通貨を交換所の比で返す。引き取られる量は金庫が決めるので、担保は残高の差で数える。
+    function _payTwo(Job memory job, uint256 assets) private returns (uint256) {
+        Hop memory h = job.routeIn[0];
+        address col = _erc(job.collateral);
+        uint256 col0 = _bal(col);
+        uint256 have2 = _bal(job.debt2);
+        uint256 bought = _swap(h, job.flashToken, job.pay2In);
+        _approve(job.debt, job.vault, assets - job.pay2In);
+        _approve(job.debt2, job.vault, bought);
+        // 通貨の上限は承認した量で決まるので、ここでは十分大きい値を渡す
+        IFluidVaultT3(job.vault).liquidatePerfect(job.shares, 1e30, 1e30, job.minColPerDebt, address(this), job.absorb);
+        _approve(job.debt, job.vault, 0);
+        _approve(job.debt2, job.vault, 0);
+        uint256 left = _bal(job.debt2) - have2;
+        if (left > 0) {
+            h.tokenOut = job.flashToken;
+            _swap(h, job.debt2, left);
+        }
+        if (address(this).balance > 0) IWETH(weth).deposit{value: address(this).balance}();
+        return _bal(col) - col0;
     }
 
     function _route(Hop[] memory r, address tokenIn, uint256 amt) private returns (uint256) {

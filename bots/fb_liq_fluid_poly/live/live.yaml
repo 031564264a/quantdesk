@@ -1,5 +1,5 @@
 # 12-24 作り手（earner-pc）。未審査（live/ai_reviewed.json には作った本人は載せない）。
-# 契約：FluidLiquidator（fb_liq_fluid_base の中身に、Fluid DEX で交換する段 kind 2 を足したもの）。Morpho（手数料なし）で借り、Fluid の金庫（T1 型）の清算を返し、担保をプール直か Fluid DEX で売って返す。
+# 契約：FluidLiquidator（fb_liq_fluid_base の中身に、Fluid DEX で交換する段 kind 2 を足したもの）。Morpho（手数料なし）で借り、Fluid の金庫の清算を返し（T1 型は 1 通貨、T3 型は USDC・USDT の 2 通貨を交換所の比で）、担保をプール直か Fluid DEX で売って返す。
 # 利益が minProfit 未満・換金不足・返す通貨や担保の余りは、どれも取り消し。利益は USDC・USDT・WPOL・WETH で、その取引の中で owner へ。
 guarantor: atomic_revert
 entry: take

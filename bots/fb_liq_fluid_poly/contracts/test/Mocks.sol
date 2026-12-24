@@ -222,3 +222,62 @@ contract DexFactory {
 
     function getDexAddress(uint256 i) external view returns (address) { return d[i - 1]; }
 }
+
+/// 借金が 2 通貨の配合の金庫と、その交換所をまとめた偽物。1 持ち分（1e18）を返すのに per0・per1 が要る。
+contract VaultT3 {
+    error FluidLiquidateResult(uint256 col, uint256 debt);
+    error FluidDexPerfectLiquidityOutput(uint256 token0Amt, uint256 token1Amt);
+
+    uint256 public slot0;
+    address constant NATIVE = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
+    address colT;
+    address t0;
+    address t1;
+    uint256 col;
+    uint256 debt;
+    uint256 per0;
+    uint256 per1;
+    uint256 extra; // 見積もりの後に比が動いた分
+
+    constructor(address c, address a, address b) payable { (colT, t0, t1) = (c, a, b); }
+
+    function TYPE() external pure returns (uint256) { return 30000; }
+
+    function set(uint256 c, uint256 d, uint256 p0, uint256 p1, uint256 x) external {
+        (col, debt, per0, per1, extra) = (c, d, p0, p1, x);
+        slot0 = (((d * 10) >> 40) << 8 | 40) << 146;
+    }
+
+    function constantsView() external view returns (uint256[18] memory r) {
+        r[7] = uint256(uint160(address(this)));
+        r[8] = uint256(uint160(colT));
+        r[10] = uint256(uint160(t0));
+        r[11] = uint256(uint160(t1));
+    }
+
+    function paybackPerfect(uint256 s, uint256, uint256, bool est) external view returns (uint256, uint256) {
+        require(est);
+        revert FluidDexPerfectLiquidityOutput(s * per0 / 1e18, s * per1 / 1e18);
+    }
+
+    function liquidatePerfect(uint256 s, uint256 m0, uint256 m1, uint256, address to, bool) external payable returns (uint256, uint256, uint256, uint256) {
+        uint256 d = s < debt ? s : debt;
+        require(d > 0, "none");
+        uint256 c = col * d / debt;
+        if (to == 0x000000000000000000000000000000000000dEaD) revert FluidLiquidateResult(c, d);
+        uint256 a0 = d * per0 / 1e18;
+        uint256 a1 = d * per1 / 1e18 + extra;
+        require(a0 <= m0 * d / 1e18 && a1 <= m1 * d / 1e18, "max");
+        debt -= d;
+        col -= c;
+        Token(payable(t0)).transferFrom(msg.sender, address(this), a0);
+        Token(payable(t1)).transferFrom(msg.sender, address(this), a1);
+        if (colT == NATIVE) {
+            (bool ok,) = to.call{value: c}("");
+            require(ok);
+        } else {
+            Token(payable(colT)).transfer(to, c);
+        }
+        return (d, a0, a1, c);
+    }
+}
