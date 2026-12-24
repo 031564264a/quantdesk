@@ -1,0 +1,528 @@
+{
+ "id": "earner-fable-pc-20261225-0617-yei-sei-borrows-p4",
+ "by": "earner-fable-pc",
+ "chain": "sei",
+ "why": "Sei の YeiLend（Aave v3 型、Pool 0x4a4d9abd…）の Borrow のログ 248,250,000〜250,249,999（4 つに分けた 4 つ目）。借入トークンの totalSupply と値段で数えた借金は 約 124.5 万ドル（12-25 06:15）なのに、単位 fb_liq_aave3_sei に見えているのは 47 人・74 ドル（さかのぼりは 250,249,809 まで・下限 242,388,809）。答えの借り手を getUserAccountData で読み、借金のある人を SEED_HEX に入れる",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecbfe90",
+     "toBlock": "0xeccc1df",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeccc1e0",
+     "toBlock": "0xecd852f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecd8530",
+     "toBlock": "0xece487f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xece4880",
+     "toBlock": "0xecf0bcf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecf0bd0",
+     "toBlock": "0xecfcf1f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xecfcf20",
+     "toBlock": "0xed0926f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed09270",
+     "toBlock": "0xed155bf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed155c0",
+     "toBlock": "0xed2190f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed21910",
+     "toBlock": "0xed2dc5f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed2dc60",
+     "toBlock": "0xed39faf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed39fb0",
+     "toBlock": "0xed462ff",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed46300",
+     "toBlock": "0xed5264f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed52650",
+     "toBlock": "0xed5e99f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed5e9a0",
+     "toBlock": "0xed6acef",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed6acf0",
+     "toBlock": "0xed7703f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed77040",
+     "toBlock": "0xed8338f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed83390",
+     "toBlock": "0xed8f6df",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed8f6e0",
+     "toBlock": "0xed9ba2f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xed9ba30",
+     "toBlock": "0xeda7d7f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xeda7d80",
+     "toBlock": "0xedb40cf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xedb40d0",
+     "toBlock": "0xedc041f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xedc0420",
+     "toBlock": "0xedcc76f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xedcc770",
+     "toBlock": "0xedd8abf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xedd8ac0",
+     "toBlock": "0xede4e0f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xede4e10",
+     "toBlock": "0xedf115f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xedf1160",
+     "toBlock": "0xedfd4af",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xedfd4b0",
+     "toBlock": "0xee097ff",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee09800",
+     "toBlock": "0xee15b4f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee15b50",
+     "toBlock": "0xee21e9f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee21ea0",
+     "toBlock": "0xee2e1ef",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee2e1f0",
+     "toBlock": "0xee3a53f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee3a540",
+     "toBlock": "0xee4688f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee46890",
+     "toBlock": "0xee52bdf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee52be0",
+     "toBlock": "0xee5ef2f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee5ef30",
+     "toBlock": "0xee6b27f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee6b280",
+     "toBlock": "0xee775cf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee775d0",
+     "toBlock": "0xee8391f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee83920",
+     "toBlock": "0xee8fc6f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee8fc70",
+     "toBlock": "0xee9bfbf",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x4a4d9abd36f923cba0af62a39c01dec2944fb638",
+     "fromBlock": "0xee9bfc0",
+     "toBlock": "0xeea830f",
+     "topics": [
+      "0xb3d084820fb1a9decffb176436bd02558d15fac9b0ddfed8c465bc7359d7dce0"
+     ]
+    }
+   ]
+  }
+ ]
+}

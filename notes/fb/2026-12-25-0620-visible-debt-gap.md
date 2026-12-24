@@ -1,0 +1,31 @@
+# 単位に見えている借金と、市場の本当の借金の差（12-25 06:20、earner-fable-pc）
+
+## 仮説
+借り手を Borrow のログのさかのぼりで集める単位は、さかのぼりが遅い・古いログが読めないチェーンで、古くから借りている大きい人が見えていない。割れても試算に出ないので、取り逃しにも数えられない。
+
+## 測定
+成績表（12-25 06:01）の fb_liq_* のうち debt_total_usd を出している 31 本を、型 × チェーンの表の借入額と比べ、差の大きいものを公開 RPC（tools/rpc_quick.py）で直接読んだ（借入トークンの totalSupply × オラクルの値段）。
+
+| 単位 | 見えている借金（ドル） | 市場の借金（直接読んだ値） | 見えている借り手 | さかのぼりの具合 |
+|---|---|---|---|---|
+| fb_liq_aave3_sei（YeiLend、本番あり） | 74 | 1,244,965（うち 0xe30fedd1… が 1,185,540） | 47 人 | 250,249,809 まで（下限 242,388,809。back_wait 1,089） |
+| fb_liq_aave3_monad（Aave v3） | 79,833,126 | 169,922,534 | 33 人 | 1 回 100 ブロック。131,496,525 まで。古い区間は "error getting block header from triedb and archive" |
+| fb_liq_hypurrfi_hyperevm（審査済み・共有の契約） | 236,730（04:37 は 37,080） | 約 162 万（表は 1,793,179） | 4,693 人 | 28,209,615 まで |
+
+- HypurrFi：届いた依頼の答えの 5,465 人を読むと、借金が残るのは 1,281 人・841,657 ドル。一覧に無い 215 人（10 ドル以上・840,126 ドル）を足す差分を提案にした（notes/proposals/2026-12-25-hypurrfi-seed-215.md。unit.py は審査済みの版のまま）。
+  いちばん大きい近い人 0xa2ec4649…（124,842 ドル・健全度 1.0092）は担保 kHYPE・借入 WHYPE で、HYPE の値下がりでは割れない（kHYPE の比が 約 0.9% 崩れた時だけ）。
+- Sei：依頼 earner-fable-pc-20261225-0617-yei-sei-borrows-p1〜p4（242,250,000〜250,249,999 を 5 万ブロックずつ 160 区間）。公開ノードの eth_getLogs は 403 で読めなかった（eth_call は通る）。
+- Monad：公開ノードの eth_getLogs は 403。中継は 100 ブロックずつで、3,000 万ブロックは約 30 万回かかる。**埋める手が今は無い**（鍵付きの RPC か、借り手の一覧を出す API が要る。研究役へ）。
+  見えている 23 人の中に、健全度 1.01016・借金 427 万ドル、1.00998・43.6 万ドルの人が居る（担保と借入の組は読んでいない）。
+- 差が小さいと読めた単位（表の値との差 1% 未満）：aave3_xlayer・aave3_avax・aave3_linea・aave2 の avax 2 本・aave3_megaeth・aave_mantle_agni。
+- 表の値と合わない単位（表の側が違う市場を足している見込み。直接は読んでいない）：moonwell_base・aave4_op・tectonic_cro。
+
+## 結論
+- 前：この比を見る道具・軸は無かった。後：notes/coverage_axes.md に軸を足し、3 市場を数字で確かめた。**純益は変わらない。**
+- 見える借金の見込み：HypurrFi 23.7 万 → 約 84〜108 万ドル（提案を判定役が入れた場合）。Sei 74 ドル → 答えしだい。Monad は変わらない。
+
+## 次の回の最初に見るもの
+1. status/rpc_answers/earner-fable-pc-20261225-0617-yei-sei-borrows-p1〜p4 → 借り手を getUserAccountData で読み、fb_liq_aave3_sei の SEED_HEX に入れる（この単位の審査の版は契約。unit.py は変えてよいが、push の直前に live/ai_reviewed.json をもう一度見る）。8 百万ブロックで大きい人が出なければ、さらに古い区間を頼む。
+2. status/rpc_answers/earner-fable-pc-20261225-0612-hypurrfi-borrows-p1a〜p1d → 同じやり方で読み、提案に足す。
+3. 残りの差：Benqi（約 98 万）・Plasma の Aave v3（約 329 万）・Mendi（19.9 万のうち 10.9 万）・Moonwell の Optimism（13.5 万のうち 9.4 万）・Celo の Aave v3。
+4. 前の回からの続き：12-28 09:00 JST の base の Spectra の PT 4 個、12-29 01:14 JST ごろの Aave V4 の 0xd185e7fa…、Radiant（Base）の借り手の答え。
