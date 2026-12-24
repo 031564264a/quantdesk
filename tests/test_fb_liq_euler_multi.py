@@ -79,6 +79,26 @@ def test_min_profit(u):
     assert u.min_profit_for(1000, 1, 1e-6) == 1000                     # 見込みは超えない
 
 
+def test_revert_reason_is_kept(u, monkeypatch):
+    """割れた人の試算が取り消された時、何番目の手順の何という理由かが行に残る（12-25 paper-judge）。"""
+    boom = bytes.fromhex("08c379a0") + encode(["string"], ["no cash"])
+    data = u.E_STEP + encode(["uint256", "bytes"], [0, u.E_STEP + encode(["uint256", "bytes"], [2, boom])])
+    err = u.RpcError({"message": "execution reverted", "data": "0x" + data.hex()})
+    assert u.revert_name(err) == "0.2:no cash"
+    assert u.revert_name(u.RpcError({"message": "reverted", "data": "0x12345678"})) == ":0x12345678"
+    assert u.revert_name(u.RpcError({"message": "execution reverted"})) == ":no_data"
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: (_ for _ in ()).throw(err))
+    monkeypatch.setattr(u, "run_data", lambda *a, **k: b"")
+    q = {"user": A(1), "vault": A(9), "hf": 0.98, "usd": 100.0, "coll": A(2), "casset": A(3), "debt": A(4), "repay": 64, "yield": 70}
+    monkeypatch.setattr(u, "quotes", lambda *a: ([q], None))
+    monkeypatch.setattr(u, "forms", lambda *a: [{"how": "loan", "route": [], "lender": None, "out": []}])
+    res = {"candidates": [], "opportunities": 0, "fail_kind": {}, "errors": 0}
+    assert u.evaluate("bsc", {}, res, {"user": A(1), "vault": A(9), "hf": 0.98, "usd": 100.0}, 0, {}) is False
+    row = res["candidates"][0]
+    assert row["result"] == "sim_revert_protocol" and row["tried"] == [{"coll": A(3), "debt": A(4), "repay": 64, "reverts": {"loan 0.2:no cash": len(u.SIZES)}}]
+    assert json.dumps(res)
+
+
 def test_executor_comes_from_runner(u):
     assert u.executor("linea") is None
     u.RUNNER_CTX = {"executors": {"linea": "0x" + "AB" * 20}}

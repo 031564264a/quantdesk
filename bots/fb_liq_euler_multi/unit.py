@@ -623,6 +623,24 @@ def why_of(e):
     return ("sim_revert_protocol" if d or "revert" in str(e).lower() else rpc_kind(e)), None
 
 
+def revert_name(e):
+    """取り消しの中身 → 「手順の番号の並び:文か 4 バイト」。StepFailed を内側までほどく（12-25 paper-judge：割れた人が居ても取り消しの理由が残らなかった）。"""
+    d, path = bytes.fromhex(e.data[2:]) if isinstance(e, RpcError) and e.data else b"", []
+    while d[:4] == E_STEP and len(path) < 6:
+        try:
+            i, d = decode(["uint256", "bytes"], d[4:])
+        except Exception:  # noqa: BLE001
+            break
+        path.append(str(i))
+    name = "0x" + d[:4].hex() if len(d) >= 4 else "no_data"
+    if d[:4] == bytes.fromhex("08c379a0"):
+        try:
+            name = decode(["string"], d[4:])[0][:40]
+        except Exception:  # noqa: BLE001
+            pass
+    return ".".join(path) + ":" + name
+
+
 def simulate(chain, q, repay, form):
     """最低利益を大きくして呼び、NoProfit に出る額を儲けとして読む → (儲け, 理由)。"""
     tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + run_data(chain, q, repay, form, 2 ** 200).hex(), "gas": hex(SIM_GAS)}
@@ -631,6 +649,9 @@ def simulate(chain, q, repay, form):
         return None, "sim_revert_protocol"
     except RpcError as e:
         kind, got = why_of(e)
+        if kind == "sim_revert_protocol":
+            seen, k = q.setdefault("reverts", {}), form["how"] + " " + revert_name(e)
+            seen[k] = seen.get(k, 0) + 1
         return (got, None) if kind == "profit" else (None, kind)
 
 
@@ -705,6 +726,8 @@ def evaluate(chain, st, res, p, now, px):
             best, q = b, x
     if not best:
         row["result"] = max(kinds, key=kinds.get)
+        # 何を売れず・どこで取り消されたか（12-25 paper-judge）
+        row["tried"] = [{"coll": x["casset"], "debt": x["debt"], "repay": x["repay"], "reverts": dict(sorted(x.get("reverts", {}).items(), key=lambda t: -t[1])[:3])} for x in qs[:2]]
         fail(res, row["result"])
         return False
     me = executor(chain)
