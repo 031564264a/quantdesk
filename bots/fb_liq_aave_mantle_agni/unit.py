@@ -215,7 +215,8 @@ class RpcError(RuntimeError):
 PIN = {"block": "latest", "until": None, "lost": 0}      # 1 回の間だけ：読むブロックと、待ってよい時刻（step が始めに入れ、終わりに戻す）
 # 固定したブロックの状態をまだ（もう）持っていないノードの返事。12-25 05:35 に本番で「no available upstreams」が 259 回で 7 回出て、その回が丸ごと失敗していた
 NO_STATE = ("no available upstreams", "header not found", "missing trie", "state not available", "state is not available", "unknown block", "block not found",
-            "historical state")
+            "historical state", "latest consensus block", "beyond current head", "greater than latest", "after last accepted", "unfinalized",
+            "block does not exist", "could not find block", "block is out of range", "future block")
 
 
 def rpc(method, params, timeout=20):

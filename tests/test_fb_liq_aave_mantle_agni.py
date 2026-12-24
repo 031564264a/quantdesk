@@ -1117,7 +1117,8 @@ def test_market_read_failure_is_not_a_bad_config(monkeypatch):
     assert "market_config_bad" not in u.step({})["fail_kind"]
 
 
-def test_a_node_without_the_pinned_block_does_not_lose_the_round(monkeypatch):
+@pytest.mark.parametrize("why", ["no available upstreams to process a request", "requested block is above the latest consensus block 0x642487b"])
+def test_a_node_without_the_pinned_block_does_not_lose_the_round(monkeypatch, why):
     """12-25 05:35 の本番：固定したブロックをまだ持たないノードの「no available upstreams」で、259 回のうち 7 回が丸ごと失敗していた。"""
     asked, bad = [], [1]
     monkeypatch.setattr(u.time, "sleep", lambda s: None)
@@ -1126,7 +1127,7 @@ def test_a_node_without_the_pinned_block_does_not_lose_the_round(monkeypatch):
         asked.append(p[1])
         if p[1] != "latest" and bad[0] > 0:
             bad[0] -= 1
-            raise u.RpcError({"code": 1, "message": "no available upstreams to process a request"})
+            raise u.RpcError({"code": 1, "message": why})
         return "0x01"
     monkeypatch.setattr(u, "rpc", rpc)
     monkeypatch.setitem(u.PIN, "block", "0x64")
