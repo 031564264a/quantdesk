@@ -3,7 +3,7 @@
  "chain": "arc",
  "by": "earner-fable-pc",
  "asked": "Arc の Morpho（0x34cd0407、契約ができたのは 1,205,137〜1,214,407 の間）の CreateMarket を、単位 fb_liq_morpho_arc がさかのぼらない範囲（BACK_FLOOR 30,900,000 より前）で全部読む。単位は 8 市場しか知らず、古い市場とその借り手が抜けていないかの突き合わせ（notes/coverage_axes.md の Morpho の行）",
- "answered_at": "2026-12-24 23:06:18 JST",
+ "answered_at": "2026-12-24 23:21:25 JST",
  "lane": "research",
  "calls": [
   {
@@ -821,12 +821,11 @@
      "toBlock": "0xd739a7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 21,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0xd43ff0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0xd4c0d7",
+   "note": "範囲が広すぎるので 30 回（138000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -840,12 +839,11 @@
      "toBlock": "0xdbcd87"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 14,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0xd84b18",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0xd93577",
+   "note": "範囲が広すぎるので 30 回（130000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -949,12 +947,11 @@
      "toBlock": "0xf744c7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 36,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0xf57008",
-   "max_calls": 300
+   "result": [],
+   "chunks": 37,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0xf57007",
+   "note": "範囲が広すぎるので 37 回（180000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1251,12 +1248,11 @@
      "toBlock": "0x14082c7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x13beee8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x13dd347",
+   "note": "範囲が広すぎるので 30 回（124000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1270,12 +1266,42 @@
      "toBlock": "0x14516a7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x14082c8",
-   "max_calls": 300
+   "result": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac",
+      "0x9bd953647610205cd0869118035ca1b021ed5d7654b8a9a013032b549d0abe12"
+     ],
+     "data": "0x0000000000000000000000003600000000000000000000000000000000000000000000000000000000000000a6db07ebf438d91aa653746fc05523e435645525000000000000000000000000632de25165b997110e92764b940494ea7ff1fe87000000000000000000000000f02615d094fc02fc031c35fe705e175aa4653f200000000000000000000000000000000000000000000000000bef55718ad60000",
+     "blockHash": "0xc4c505118303fc39847d04de56eb46a491bd00268137b75d3944af7ea7324b44",
+     "blockNumber": "0x1409c69",
+     "blockTimestamp": "0x6aa967cf",
+     "transactionHash": "0xe239f2a8b4b62a74636ebc1de3a3bc4fe775ad0e3a8833c0f393dec936f599e1",
+     "transactionIndex": "0x1",
+     "logIndex": "0x1",
+     "removed": false
+    },
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac",
+      "0x126759c350bb65bf782cf9fbfe09fb9cbd32c5a39d26c2194994049ddb3b7e5c"
+     ],
+     "data": "0x00000000000000000000000036000000000000000000000000000000000000000000000000000000000000000b2b2b2076d95dda7817e785989fe353fe955ef90000000000000000000000006b585b7217e29f11a3b743a6a7bb84754cba6727000000000000000000000000f02615d094fc02fc031c35fe705e175aa4653f200000000000000000000000000000000000000000000000000bef55718ad60000",
+     "blockHash": "0x326f6e96d189c2614a5731b8dff363414f36665e01d7ccea731d4d13decaff4e",
+     "blockNumber": "0x1409cef",
+     "blockTimestamp": "0x6aa96813",
+     "transactionHash": "0xc6123fd6c64584a0347abe444bc62e64d723e6bf428c0f4ffe0ca253b9b170c0",
+     "transactionIndex": "0x0",
+     "logIndex": "0x0",
+     "removed": false
+    }
+   ],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x14299ef",
+   "note": "範囲が広すぎるので 30 回（137000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1291,10 +1317,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x14516a8",
-   "max_calls": 300
+   "chunks": 19,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x1466e68",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1310,9 +1336,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x149aa88",
+   "failed_from_block": "0x14a0c30",
    "max_calls": 300
   },
   {
@@ -1886,5 +1912,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 50
+ "incomplete": 45
 }

@@ -1,4 +1,4 @@
-# STATUS（12-24 23:22 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 23:38 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -23,7 +23,7 @@
 - comp2_sei_0xa26b9b：点数 187.487・24h 3 件・純益 1874.87 ドル・清算者 1・遅い割合 0.0
 - aave_auto_arbitrum_0x3ff516：点数 37.636・24h 7 件・純益 74.71 ドル・清算者 2・遅い割合 1.0
 - comp2_manta_0x033f5e：点数 6.118・24h 5 件・純益 17.48 ドル・清算者 2・遅い割合 0.6
-- morpho_base：点数 3.558・24h 9 件・純益 90.05 ドル・清算者 8・遅い割合 0.22
+- morpho_base：点数 5.762・24h 7 件・純益 89.75 ドル・清算者 6・遅い割合 0.29
 
 ## 機会カード（cards.json）
 - blocked 1, covered 8, needs_template 29, ready 15
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P213 共有の実行契約を直して審査し直しても、もう置いたチェーンでは古い版が使われ続ける（open）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 64 / notes の全ページ 13850
+- 渡したページ 64 / notes の全ページ 13863
