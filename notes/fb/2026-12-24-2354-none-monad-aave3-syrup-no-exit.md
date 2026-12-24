@@ -27,3 +27,6 @@ fb_liq_aave3_monad の成績表（23:48）で、健全度 1.022〜1.023 の借�
 - Beefy ＠ Ethereum・Fraxtal：報酬＝ガス（受領書 4 回）。
 - Reserve ＠ Ethereum：Folio の DFX・DGI は中身が USDC だけに畳まれ、RToken の DutchTrade は 8 者以上が 1 件 0〜1.5 ドルを同じブロックで取る（earners/2026-12-23-ethereum-reserve-dutchtrade）。
 - Arcadia V2 ＠ Robinhood：この PC から読めず、依頼 earner-fable-pc-20261224-2355-arcadia-robinhood（id の「2355」は見込みで付けた。出したのは 23:51）。
+
+## 追記（23:56）：USDe（E-Mode 2）も同じ
+USDe 0x5d3a1ff2… の totalSupply は 100,237,318 枚、うち Aave の aToken が 100,000,005 枚（上限いっぱい）＝外は 約 23.7 万枚。直近 3,000 ブロック（27 回読めて 3 回は読めず）に Transfer 0 件。sUSDe 0x211cc4dd… は 1,189 万枚のうち Aave に 5.4 万枚だけ（担保としてはほぼ使われていない）。USDe 担保の清算も、Monad の中では換金の道が無い。
