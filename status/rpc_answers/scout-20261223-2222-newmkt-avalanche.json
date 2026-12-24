@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "scout-pc",
  "asked": "貸し借りの市場の作成の印を直近 14.0 日",
- "answered_at": "2026-12-24 10:54:43 JST",
+ "answered_at": "2026-12-24 11:21:26 JST",
  "lane": "research",
  "calls": [
   {
@@ -300,9 +300,18 @@
      "toBlock": "0x62bb4c8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a5da-d476-7028-bcb1-1798695eecdc"
+    }
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 4000,
    "failed_from_block": "0x62b6555",
    "max_calls": 30
@@ -485,9 +494,18 @@
      "toBlock": "0x628a0e4"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a5da-80a4-7284-9c40-40fbeb1906be"
+    }
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 4000,
    "failed_from_block": "0x6282679",
    "max_calls": 30
@@ -801,11 +819,11 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
    },
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 11,
    "chunk_blocks": 4000,
    "failed_from_block": "0x62301d5",
    "max_calls": 30
@@ -834,12 +852,21 @@
      "toBlock": "0x622791c"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a5da-dcac-7373-bfb1-f53b492a4da0"
+    }
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x621db89",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -865,9 +892,18 @@
      "toBlock": "0x621db88"
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a5db-ce81-7200-ba94-f984041f073d"
+    }
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 4000,
    "failed_from_block": "0x621517d",
    "max_calls": 30
@@ -936,12 +972,21 @@
      "toBlock": "0x620a060"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a5de-700d-7608-8ba6-84517c0d5f43"
+    }
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x62002cd",
-   "max_calls": 300
+   "chunks": 4,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x620220d",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1023,7 +1068,5 @@
    "failed_from_block": "0x61edb2d",
    "max_calls": 30
   }
- ],
- "incomplete": 4,
- "busy": 2
+ ]
 }
