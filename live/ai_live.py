@@ -480,7 +480,7 @@ def burst_quiet(chain, now=None):
     """時刻に合わせて続けて送る単位（BURST）が番号（nonce）を使っている間か（開く 20 秒前〜12 秒後）。同じアドレスのほかの取引を
     その間に出すと番号がずれ、続けて送る分が届かない（12-23 の再確認）。"""
     now = time.time() if now is None else now
-    return any(c["chain"] == chain and (now + 20) % c["period"] < 32 for c in BURST.values())
+    return any(c["chain"] == chain and (now + 20) % c["period"] < 32 for u, c in BURST.items() if u not in BURST_OFF)
 
 
 _CID = {}      # チェーン → chainId。変わらない値なので 1 回だけ聞く（12-24。前は送るたびに往復 1 回）。送信が失敗したら捨てて聞き直す
@@ -1656,6 +1656,10 @@ BURST = {"fb_keeper_rain_poly": {"chain": "polygon", "period": 86400, "block_sec
                                  # 12-23 05:30：サーバーの時計で 240 ブロックを数え、先頭 5 番目までに入るのは作り始めの +0.25〜+0.45 秒に見えた取引、
                                  # +0.2 秒より前は約 7 割が 1 つ前のブロックに入ると分かったので後ろへ寄せた（前は -0.35〜+0.28）。送ってから見えるまで約 0.05 秒とみる
                                  "offsets": (0.16, 0.21, 0.26, 0.30, 0.34, 0.38, 0.43, 0.48)}}
+# 12-24 オーナー指示「rainやめる」：ここに書いた単位は送らない（予行・時刻の測定もしない、ほかの送信も待たせない）。
+# BURST からは消さない：消すと、いつもの道（開いた後の試算で送る）に入ってしまう。戻すときは、ここと bots/<単位>/DISABLED と
+# live/bots/liq_flash_l2/bot.py の QUIET の 3 か所（オーナーの指示があるときだけ）
+BURST_OFF = {"fb_keeper_rain_poly"}
 # 依頼を見たら、開く時刻のこの秒数前から別スレッドで待つ。12-23 の再確認：前は 85 秒。execute は 1 本ずつなので、ほかの単位の
 # 受領書待ち（最大 約 55 秒）や値段の読み取り（最大 20 秒）が重なると、受ける時間を過ぎてその日を逃しうる
 BURST_ARM_SEC = 300
@@ -1989,6 +1993,8 @@ def burst_check(now=None):
     p = OUT.with_name("ai_live_burst_check.json")
     rows = ((jload(p, None) or {}).get("rows") or [])[-47:]
     for unit, c in BURST.items():
+        if unit in BURST_OFF:
+            continue
         to, at = (jload_strict(REG).get(unit) or {}).get(c["chain"]), int(now // c["period"] + 1) * c["period"]
         if not to or at - now < 600:
             continue
@@ -2020,7 +2026,7 @@ def burst_timing(n=60):
     PC から測ると、時計のずれと通信の遠さで 0.3 秒ほど動いてしまう。0.05 秒ごとに [見えた数, 5 番目まで, 10 番目まで] を足していく。"""
     p = OUT.with_name("ai_live_burst_timing.json")
     old = jload(p, None) or {}
-    for chain in {c["chain"] for c in BURST.values()}:
+    for chain in {c["chain"] for u, c in BURST.items() if u not in BURST_OFF}:
         head = int(rpc(chain, "eth_blockNumber", [], timeout=4), 16) - 2
         lo = max(head - n, int((old.get(chain) or {}).get("to") or 0))       # 数えた所の続きから（境目の 1 つは時刻だけ使う）
         blocks = list(BURST_POOL.map(lambda i: rpc(chain, "eth_getBlockByNumber", [hex(i), False], timeout=6), range(lo, head + 1)))
@@ -2062,6 +2068,8 @@ def _burst_check_loop():
 
 def arm_burst(unit, to, it, signer_cls, key, limits, now):
     """依頼を見たら、その回の 1 度だけ、別スレッドで開く時刻を待つ（待つ間も、ほかの単位は送れる）。返り値は状態の文。"""
+    if unit in BURST_OFF:
+        return "続けて送る：オーナーの指示で止めている"
     c, at = BURST[unit], it.get("opens_at")
     if it.get("chain") != c["chain"] or not isinstance(at, int) or at % c["period"]:
         return "続けて送ることを許していないチェーン・時刻"

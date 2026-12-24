@@ -7,7 +7,9 @@ from tests.test_follow_1222 import bot, follow
 DAY = 1797984000
 
 
-def test_quiet_covers_the_whole_rain_burst_only_on_polygon():
+def test_quiet_covers_the_whole_rain_burst_only_on_polygon(monkeypatch):
+    assert not bot.quiet("polygon", DAY)          # 12-24 オーナー指示「rainやめる」：いまは空けない
+    monkeypatch.setattr(bot, "QUIET", {"polygon": (86400, 20, 12)})
     assert DAY % 86400 == 0
     for dt, want in ((-21, False), (-19, True), (-14, True), (0, True), (11, True), (13, False), (3600, False)):
         assert bot.quiet("polygon", DAY + dt) is want, dt

@@ -507,6 +507,7 @@ def test_burst_uses_the_early_time_when_the_last_read_hangs(tmp_path, monkeypatc
 
 def test_burst_check_only_simulates_and_reports(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "BURST_OFF", set())
     m.jsave(m.REG, {RAIN: {"polygon": "0x" + "22" * 20}})
     monkeypatch.setattr(m, "load_limits", lambda: {})
     asked = []
@@ -522,6 +523,7 @@ def test_burst_check_only_simulates_and_reports(tmp_path, monkeypatch):
 
 def test_burst_timing_counts_arrivals_against_the_build_start(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "BURST_OFF", set())
     stamps = {i: 1000 + i // 2 * 3 + i % 2 for i in range(0, 200)}      # 0・1・3・4・6 …（1.5 秒ごと）
     true = lambda i: 1000 + 1.5 * i  # noqa: E731
     seen = {f"{i}-{k}": true(i) - 1.5 + (-0.12 if k == 0 else 0.5) for i in range(200) for k in range(7)}
@@ -544,6 +546,7 @@ def test_burst_timing_counts_arrivals_against_the_build_start(tmp_path, monkeypa
 
 def test_nobody_else_uses_the_nonce_during_the_burst(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "BURST_OFF", set())
     assert [m.burst_quiet("polygon", DAY + x) for x in (-21, -20, 0, 11, 12)] == [False, True, True, True, False] and not m.burst_quiet("base", DAY)
     monkeypatch.setattr(m, "burst_quiet", lambda c: True)
     monkeypatch.setattr(m, "rpc", lambda *a, **k: (_ for _ in ()).throw(AssertionError("番号も読まない")))
@@ -566,6 +569,7 @@ def test_burst_survives_a_few_failed_reads(tmp_path, monkeypatch):
 
 def test_burst_is_armed_once_and_only_for_rain(tmp_path, monkeypatch):
     m = _load(tmp_path, monkeypatch)
+    monkeypatch.setattr(m, "BURST_OFF", set())
     ran = []
     monkeypatch.setattr(m, "burst", lambda *a: ran.append(a[0]))
     assert list(m.BURST) == [RAIN] and RAIN not in m.PRE_OPEN
@@ -576,6 +580,22 @@ def test_burst_is_armed_once_and_only_for_rain(tmp_path, monkeypatch):
     arm(it, DAY - 60), arm(it, DAY - 50)
     m._BURSTS[(RAIN, DAY)].join(5)
     assert ran == [RAIN]
+
+
+def test_rain_is_stopped_by_the_owner(tmp_path, monkeypatch):
+    """12-24 オーナー指示「rainやめる」：依頼が来ても送らない・予行もしない・ほかの送信を待たせない・いつもの道にも入らない。"""
+    m = _load(tmp_path, monkeypatch)
+    m.jsave(m.REG, {RAIN: {"polygon": "0x" + "22" * 20}})
+    no = lambda *a, **k: (_ for _ in ()).throw(AssertionError("呼ばない"))  # noqa: E731
+    for f in ("burst", "burst_plan", "rpc", "load_limits"):
+        monkeypatch.setattr(m, f, no)
+    it = {"chain": "polygon", "data": "0x11", "opens_at": DAY}
+    assert "止めている" in m.arm_burst(RAIN, "0x" + "22" * 20, it, lambda k: object(), "k", {}, DAY - 60) and not m._BURSTS
+    m.burst_check(DAY - 5000.0)
+    m.burst_timing()
+    assert not m.burst_quiet("polygon", DAY)
+    assert RAIN in m.BURST                                              # 消すと、いつもの道で送ってしまう
+    assert (m.ROOT / "bots" / RAIN / "DISABLED").exists() or (Path(__file__).resolve().parents[1] / "bots" / RAIN / "DISABLED").exists()
 
 
 def test_wrap_and_unwrap_are_counted_once(tmp_path, monkeypatch):
