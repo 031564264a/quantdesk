@@ -122,7 +122,7 @@ def main():
     known = chains()
     board = wiki("runner_ds.scoreboard.json")["board"]
     units = {k: v for k, v in board.items() if v.get("research")}
-    asked = " ".join(open(f, encoding="utf-8").read().lower() for f in glob.glob(os.path.join(ROOT, "requests", "rpc", "*.json")))
+    asked = " ".join(open(f, encoding="utf-8", errors="replace").read().lower() for f in glob.glob(os.path.join(ROOT, "requests", "rpc", "*.json")))
     # 12-25：公開ノードで読んだ分（tools/scout_batch_quickrcpt.py）は依頼のファイルを消すので、次の回も「新しい」に戻っていた
     # （12-25 00:36 の 16 件 → 01:13 の 44 件 → 01:38 の 61 件と、同じ取引を読み直していた）。research の仕分けのノートに
     # 出ている取引（先頭 12 文字で書かれたものも）は済みに数える。
