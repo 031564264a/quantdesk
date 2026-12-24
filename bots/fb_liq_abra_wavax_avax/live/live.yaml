@@ -1,0 +1,8 @@
+# 12-24 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
+# 契約：AbraWavaxLiquidator。箱（BentoBox）から WAVAX を借り（手数料 0.05%）、Trader Joe v1 の組で MIM を買い、公開の liquidate で借金を返し、受け取った担保で返して、残りの WAVAX を owner へ。
+# fb_liq_abra_weth_arb の契約との違い：番地、代金の借り方（組の先渡しでなく箱の貸し出し。Trader Joe の呼び戻しの名前 joeCall は送る係の検査で許されていないため）、組の通貨の順（MIM が先）、清算の上乗せ（12.5%）。
+# 元手・外への承認の残りは無い（MIM の承認は使い切る額だけ）。払えない・利益が minProfit 未満・MIM が残るときは取り消し。宛先は決まった番地だけ。
+guarantor: atomic_revert
+entry: liquidate
+contract: AbraWavaxLiquidator
+chains: [avalanche]

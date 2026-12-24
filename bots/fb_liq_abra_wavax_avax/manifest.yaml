@@ -1,0 +1,26 @@
+name: fb_liq_abra_wavax_avax
+author: earner-pc/opus-5.6
+type: liquidation            # Abracadabra（WAVAX 担保）。返す通貨 MIM が市場で約 0.016 ドルなので、受け取った担保がほぼ丸ごと残る
+template: none
+chain: avalanche
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 署名の鍵を持たない。送信しない（送るのは live/ai_live.py だけ）
+guarantor: atomic_revert     # 元手なし。払えない・利益不足・MIM が残るときは取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日に固まる（12-03〜12-05 で 13 取引、大きいのは 2 件）, counterpart: 借り手, competition: 大きい件は割れた次のブロックで取られた・小口は残ることがある, capital: なし}
+earner_evidence: >
+  0xb4dfe729ae66fdb0c1d70ad70c9052b5184bfa294a7dc61295a97f27c02a4c44（+14.61646 WAVAX）、0xfdf79b87390f57e29de36eb8ab9550920d9c6b6d6fa8232fcf4b798c6213844a（+25.19867 WAVAX）。
+  送り主 0x4fb384597a3f7a3e5a31e3534813c54a94e1509a。notes/earners/2026-12-24-avalanche-abracadabra-cheap-mim-liquidation.md
+not_duplicate: >
+  この Cauldron 0x3cfed0439ab822530b1ffbd19536d897ef30d2a2 を見ている単位は無い（12-24 に git grep で 0 件）。fb_liq_abra_weth_arb は Arbitrum の別の Cauldron。
+simulates: >
+  AbraWavaxLiquidator.liquidate(...)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は WAVAX の増分。
+unverified: >
+  割れた次のブロックで先に入れるか。借り手の名簿の全部（依頼 earner-20261224-1215-abra-avax-borrowers-0〜3 の答え待ち）。MIM の売り場が今の深さで残っているか。
+expectation:
+  expected: "ふだんは機会 0（異常ではない）。いちばん大きい借り手（担保 524 WAVAX）が割れるのは AVAX 3.72 ドル（12-24 は 5.84 ドル）"
+  good_signs: ["割れたときに sim_positive_step が 1 以上", "collateral_wavax が 3,170 に近づく（名簿がそろう）"]
+  bad_signs: ["lost_race だけが増える", "PoolTooSmall・Leftover が出る（MIM の売り場が変わった）"]
+  compare: ["過去の再現：ブロック 102229872 で 14.616357 WAVAX、102230154 で 25.198499 WAVAX"]
