@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 04:21:21 JST",
+ "answered_at": "2026-12-25 05:00:41 JST",
  "lane": "research",
  "calls": [
   {
@@ -1349,9 +1349,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x344f9a2",
+   "failed_from_block": "0x3450d2a",
    "max_calls": 300
   },
   {
@@ -1366,11 +1366,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 17,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x3469f82",
+   "failed_from_block": "0x346f572",
    "max_calls": 30
   },
   {
@@ -1385,9 +1388,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 55061598, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3481a6a",
    "max_calls": 300
@@ -1562,12 +1568,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 9,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3564b3a",
-   "max_calls": 30
+   "partial_to_block": "0x3566c09",
+   "note": "範囲が広すぎるので 30 回（43400 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1787,9 +1792,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 15,
    "chunk_blocks": 400,
-   "failed_from_block": "0x3670092",
+   "failed_from_block": "0x3670b82",
    "max_calls": 30
   },
   {
@@ -1861,9 +1866,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 57456598, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x36ca5e2",
    "max_calls": 300
@@ -1880,9 +1888,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x36e2c82",
    "max_calls": 300
@@ -1901,9 +1912,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 6,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x36fb322",
+   "failed_from_block": "0x3702852",
    "max_calls": 300
   },
   {
@@ -1920,9 +1931,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x37139c2",
+   "failed_from_block": "0x371745a",
    "max_calls": 300
   },
   {
@@ -1937,9 +1948,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x372c062",
    "max_calls": 300
@@ -1956,9 +1970,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3744702",
    "max_calls": 300
@@ -1977,9 +1994,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x375cda2",
+   "failed_from_block": "0x375e12a",
    "max_calls": 300
   },
   {
@@ -2591,5 +2608,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 55
+ "incomplete": 48
 }
