@@ -1,0 +1,25 @@
+name: fb_liq_layerbank_rsk
+author: earner-pc/opus-5.6
+type: liquidation            # Aave v3 型（LayerBank）の清算。元手なしの 1 取引
+template: none
+chain: rsk
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # contract/LbLiq.sol：払えない・利益が下限未満・借金の通貨が残るなら全体を取り消す（live/ には置いていない）
+labels: {type: 清算, continuity: 値動きの大きい日に固まる, counterpart: borrower, competition: 多くは値段の更新と同じブロック。1 ブロック残ることもある, capital: なし（ガス代の rBTC だけ）}
+earner_evidence: >
+  0x2840ddba8adfde19a137c3918235dca20ad219d1 の 0x5dc539db7521766bfd77329f66a1d52cf9b0db1a3d8b8ff94c846a0cdade7256（+1,682.206224 USDT0）、
+  0xf4e93bce08bc9c1aa3353e51128b45d48e565b3b の 0xeb3c36b0361ea1d461a12f3872755c1ee5e08e7cf4fbf1417213dafdf3ec2b35（+2,745.815263 USDT0）、
+  0x4412c7c8656db6e820bc8090f80721c09a733c37 の 0x4bcd868a9816c0b7f31268f392cbcfe00b9c6731572e0338662b401004e1f18e
+simulates: >
+  contract/LbLiq.sol の liq() を、契約の作成の eth_call で各ブロックの終わりの状態に通す。利益は全部 WRBTC で数え、ガス代（測ったガス + 6 万）を引く。
+unverified: >
+  いまの借り手のうち何割を見つけられるか（coverage_pct）。次のブロックで相手と重なったときに勝てるか。本番で送れるか（閉じ込めの確認の方法が Rootstock に無い）。
+expectation:
+  expected: "ふだんは機会 0。coverage_pct が数時間で上がる。値下がりの日に 1 件 100〜2,000 ドル"
+  good_signs: ["coverage_pct が 60 以上", "race_cum の won_race が増える"]
+  bad_signs: ["hunt の unread・empty が増える", "skipped_blocks が増える（中継が遅い）", "observed_contested_usd だけが増える（いつも次のブロックで取られる）"]
+  compare: ["過去の再現：9468085 で 20,000 USDRIF を返して 2,178 ドル、9468657 で DOC 2,407 を返して 261 ドル"]
