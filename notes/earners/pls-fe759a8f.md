@@ -1,0 +1,4 @@
+# pls 0xfe759a8f145518defc241118cff8ec744ccf0a0e
+
+PulseChain に写った FiRM・Compound 型の割れた借り手の掃き取り（元手なし）。詳しくは [[2026-12-25-pls-forkcopy-firm-silo-sweep]]。
+証拠の取引：0x40ffbee9bc24696b454c1192cc2d77093b9869f33934f4501c6b4266e7b3d188、0xf0198666b993d5275c86098a31d69d955508da6f9027bcc7d5fe82ba812478a6、0xf5f4baac0b7bcd36054f0a945d4bd730ce72de5036921036388cc90bb0691ba6
