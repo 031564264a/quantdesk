@@ -45,13 +45,18 @@
 | fb_liq_silo2_avax | unit.py bb07c39bf822（共有の契約） | 問題なし（最初から最後まで読んだ。番地は表に固定し、毎回 getConfig と突き合わせて違えば止まる。呼ぶ先は Aave の Pool・hook・Blackhole の 3 つのプールだけ。利益は WAVAX か USDt、残りは sweep） | 採算の数字が無い。清算できて売り場もある借金は 約 2,900 ドルだけ、見えている借り手は 1 人（健全度 1.062・270 ドル・利息だけなら 約 979 日後）。この市場の清算の実例は未確認 | 151 番の借り手（XAUt0 担保・約 968 ドル）が due に出る、または清算の実例が出る | 12-25 04:46 |
 | fb_liq_aave3_metis | unit.py 61b36ce3a025（共有の契約） | 問題なし（手順・道・試算・依頼の所を読んだ。呼ぶ先は Pool・Hercules のプール・Netswap のルーターだけ。ルーターへの承認は今持つ分だけ。利益は m.USDC・m.USDT・WETH） | 急がない：大きい 1 件（借金 11,909 ドル、上限 約 298 ドル）が割れるのは 約 90 日後（2027-03 の終わり、金利が今のままなら）。CASH に metis が無い（依頼 judge-20261225-0446-cash-metis）。残高も未確認 | CASH の答えが来る。0xca1f6d7d… の健全度が 1.02 を切る（今 1.056） | 12-25 04:46 |
 | fb_liq_aavefork_dlend_eth | unit.py 3189c12cc558（共有の契約） | 問題なし（metis・soneium との差を読んだ。dUSD 自身の発行で借り、固定した Curve の 3 つのプールと Uniswap v3 で売る。利益は USDT か WETH） | 採算が合わない：借金は全部で 1,568 ドル、全員が割れても割増の合計は 約 90 ドル。担保はほぼ sfrxETH で、清算の実例も未確認 | 清算の実例が 1 件出る | 12-25 04:46 |
-| fb_liq_aavefork_kaskad_robinhood | unit.py 850d9a113cb6（共有の契約） | 問題なし（soneium との差を読んだ。Uniswap v3 のプールの flash で借りる。売る道のプールは借り先から外す。利益は WETH） | 清算は始まりから 2 件だけで、勝者の残りが未確認（依頼 judge-20261225-0446-kaskad-winner）。値動きで割れる人は NVDA と WETH が両方 約 38% 下がってから。CASH に robinhood が無い（依頼 judge-20261225-0446-cash-robinhood） | 2 つの依頼の答え | 12-25 04:46 |
+| fb_liq_aavefork_zona_robinhood | unit.py a050cebce303（共有の契約） | 問題なし（kaskad_robinhood との差を読んだ。違いは Pool・種の借り手・ガス代の計算に使う値段だけ） | 採算の数字が無い。清算は始まりから 0 件、借金は全部で 3,884 ドル・4 人、いちばん近い人で健全度 1.128（担保は値動きの小さい SGOV） | 清算の実例が 1 件出る、または健全度が 1.03 を切る人が出る | 12-25 05:51 |
+| fb_liq_silo2_sonic | unit.py 5b54b92d1fe0（共有の契約） | 問題なし（最初から最後まで読んだ。番地は表に固定し、毎回 getConfig と突き合わせる。呼ぶ先は Aave の Pool・別の番号の silo・hook・固定した 6 つのプールだけ。利益は wS・USDC・WETH、残りは sweep） | CASH に sonic が無く、足すまで 1 本も送れない（依頼 judge-20261225-0551-cash-sonic）。市場は 1 日 約 1 ドル、16 件中 12 件は割れたそのブロックで取られ、10 ブロック以上残った 2 件は上乗せ 0.06 ドル以下 | 依頼の答えが来たら CASH に足し、置く費用と比べて決める | 12-25 05:51 |
+| fb_liq_comp2_small_arb | unit.py（12-25 05:51 に判定役がログの幅を直した版、共有の契約） | 手順を作る所・道・試算は問題なし（依頼を出す終わりの所は未読） | 採算の数字が無い。清算の実例が 0 件（race_cum が全部 0）、割れている 78 人は塵か値段の取れない担保 | 清算の実例が 1 件出る | 12-25 05:51 |
+| fb_liq_starlay_astr | unit.py 4e55030c00d5（共有の契約） | 冒頭の説明と設定だけ読んだ。手順は読んでいない（下の理由で先に止まるため） | 送れない：Astar の口には eth_simulateV1・debug_traceCall・eth_createAccessList がどれも無く（依頼 tbc6-20261225-astr-guard）、送る直前の閉じ込めの確認ができない。直近 14 日の返済は全部で 207 ドル | 閉じ込めの確認が通る Astar の口が中継に入る | 12-25 05:51 |
 
 - 12-24 14:00 より前の行は、notes/judge/ の前の回の記録から写した（この回に契約は読み直していない）。
 
 ## まだ読んでいないもの（古い順。次の回はここから 5 本）
-12-25 04:46 の後の未読（古い順）：fb_liq_aavefork_superlend_etherlink（試算の故障 P220 が先）・fb_liq_aavefork_zona_robinhood・fb_liq_silo2_sonic・fb_liq_comp2_small_arb・fb_liq_silo3_xdc・fb_liq_starlay_astr。04:44 に届いた Compound v2 型（old_*・tectonic_rooms）は live/ の有無から見る。
-1. fb_liq_aavefork_kaskad_robinhood の採算（依頼 judge-20261225-0446-kaskad-winner）。
+12-25 05:51 の後の未読（古い順）：fb_liq_comp2_old_arb・fb_liq_comp2_old_poly・fb_liq_sumer_arb・fb_liq_sumer_bera。ほかに fb_liq_silo2_sonic の CASH（依頼 judge-20261225-0551-cash-sonic）。
+- fb_liq_aave3_metis は CASH に足しても送れない：Metis の口にも eth_simulateV1・debug_traceCall・eth_createAccessList が無い（依頼 tbc-1-20261225-0250-cash-metis）。通る口が入るまで載せない。
+- fb_liq_aavefork_superlend_etherlink は止めた（P220）。
+- fb_liq_silo3_xdc・fb_liq_aavefork_kaskad_robinhood は 12-25 05:51 に載せた。
 wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い単位が出たら、この後ろに足す。
 - 急がない（earner-pc、12-25 00:55）：fb_liq_aave2_phiat_pls（`shared: executor`）。手順を作るのは unit.py の run_data。新しい所は、PulseX の池から借りて同じ通貨で返す形（pick_lender：売り買いに使わない池を選ぶ）と、ルーターへの承認を使い終わったら 0 に戻す所。待っている出来事は値下がりの日で、時刻は決まっていない。過去の 1 件の再現は +2,670 万 PLS（勝者 +2,787 万 PLS、未実現）。期待値は小さい（1 ブロック以上残った分は直近 60 日で全員の合計 約 26 ドル）。出すには PLS のガス代（オーナーの入金）と、pls の共有の実行契約が要る。作った役は載せていない。
 
