@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算（PreLiquidate）の全件：件数・取り手・額。どの単位も見ていない仕組み",
- "answered_at": "2026-12-24 16:17:13 JST",
+ "answered_at": "2026-12-24 17:28:37 JST",
  "lane": "research",
  "calls": [
   {
@@ -5264,9 +5264,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/base/host"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3e8fa00",
    "max_calls": 300
@@ -5284,10 +5287,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3e9bd50",
-   "max_calls": 300
+   "chunks": 2,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x3e9c520",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -7788,7 +7791,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [
     {
      "address": "0xd577d9dcff3e46e97d2b859df6d6c68a7dbb6612",
@@ -14757,7 +14760,7 @@
      "blockTimestampMs": "0x1a242c1c4c0"
     }
    ],
-   "chunks": 6,
+   "chunks": 7,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3f11050",
    "max_calls": 300
@@ -15854,7 +15857,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [
     {
      "address": "0xe279c8c7a5c90546ad58d85d112b8c7b63811aaf",
@@ -15911,10 +15914,10 @@
      "blockTimestampMs": "0x1a243a73000"
     }
    ],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 3,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x3f23548",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -21590,7 +21593,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 9,
    "chunk_blocks": 5000,
@@ -21626,7 +21629,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 6,
    "chunk_blocks": 5000,
@@ -21644,9 +21647,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x3ff1a10",
    "max_calls": 300
@@ -21724,6 +21727,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 19,
- "busy": 2
+ "incomplete": 17,
+ "busy": 3
 }
