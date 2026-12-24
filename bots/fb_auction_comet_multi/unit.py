@@ -97,7 +97,8 @@ GAS_FALLBACK = 1_200_000
 # 送る係（live/ai_live.py の execute・fees・fit_fee）が 1 回の費用をどう見込むか。値は live/limits.yaml の写し（12-23）。上げ下げはここではしない
 TX_LIMIT_USD = 5.0                              # x_per_tx_usd（12-23 オーナー許可で 2 → 5、P174）。これを超える見込みの取引は送られない
 TX_ROOM = 0.999                                 # 送る係が上限に掛ける余り
-GAS_CAP_GWEI = {"ethereum": 0.7, "arbitrum": 3.0, "base": 0.85, "polygon": 500.0, "optimism": 0.5}      # max_gas_gwei。無いチェーンは価格の上限なし
+# live/limits.yaml の max_gas_gwei の写し。無いチェーンは価格の上限なし。12-24：表が 12-22〜23 に上がったのに古いままだった（ethereum 0.7・arbitrum 3・base 0.85・polygon 500・optimism 0.5）
+GAS_CAP_GWEI = {"ethereum": 2.0, "arbitrum": 5.0, "base": 2.0, "polygon": 3000.0, "optimism": 2.0}
 FEE_HEADROOM = 1.15                             # 見てから送るまでに基本料金が上がる分（12-05 の Arbitrum は 1 秒で 約 7%、送るまで 0.6〜3.4 秒）
 ONE_GAS, MAX_GAS_ASKS = 1_600_000, 16           # このガスまで払えるなら、いちばん良い 1 つだけ見積もる。払えないときに 1 度に見積もる候補の数
 MAX_LOTS = 3                                    # 1 回に 1 チェーンで試算する在庫の数（大きい順）
