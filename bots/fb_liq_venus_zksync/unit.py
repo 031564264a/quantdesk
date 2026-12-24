@@ -52,6 +52,12 @@ FLASH_POOLS = {
     USDCE: ("0x3aef05a8e7d7a83f5527eded214e0b24a87d0991", "0x3832fb996c49792e71018f948f5bddd987778424"),   # USDC/USDC.e、USDC.e/USDT
     USDT: ("0x3832fb996c49792e71018f948f5bddd987778424",),
     USDC: ("0x3aef05a8e7d7a83f5527eded214e0b24a87d0991",),
+    # 12-24 earner-fable-api：WETH の借金（27.7 万ドル＝全体 53.2 万ドルの 52%）に借りる先が無く、unsupported_debt で見ていなかった。
+    # 手数料の安い順（額が足りず断られたら次へ）：PancakeSwap v3 WETH/USDC.e 0.01%（8.5 WETH）・同 0.05%（21.7 WETH）・
+    # Uniswap v3 WETH/ZK 0.3%（32.4 WETH）。量は 12-24 09:40 JST の balanceOf。契約は変えない（プールは依頼の中身、
+    # 呼び返しは pancakeV3FlashCallback・uniswapV3FlashCallback の両方を持つ）。売る道は SyncSwap だけなので、借りるプールと重ならない。
+    WNATIVE: ("0x7c0e7d6066af191977a4483b445b5c06fc41ecd6", "0x291d9f9764c72c9ba6ff47b451a9f7885ebf9977",
+              "0x3d7264539e6e3f596bb485e3091f3ae02ad01ef8"),
 }
 SYNC_FACTORY = "0xf2dad89f2788a8cd54625c60b55cd3d2d0aca7cb"   # SyncSwap の Classic の工場（getPool(WETH,USDC.e) = 0x80115c70 を確かめた）
 MIDS = (WNATIVE, USDCE, USDT)                                # 2 段のルートの中継
@@ -478,7 +484,7 @@ def simulate(state, user, pair, now, deadline, reverts, block="latest"):
                     continue
                 if profit > 0 and (best is None or profit > best["profit"]):
                     best = {"profit": profit, "amount": amount, "route": route, "flash": fp, "data": data}
-                break                           # 借りる先は 1 つ通れば足りる（手数料は同じ 0.01%）
+                break                           # 借りる先は 1 つ通れば足りる（FLASH_POOLS は手数料の安い順）
         if best is not None and (num, den) != SIZES[0] and best["amount"] != amount:
             break                               # 小さくしても良くならなかった
     return best

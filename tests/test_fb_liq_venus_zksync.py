@@ -139,10 +139,17 @@ def test_pick_pair():
            {"v": "vweth", "asset": u.WNATIVE, "debt": 9, "price": 1, "debt_usd": 900.0, "coll_usd": 700.0, "member": True},
            {"v": "vwbtc", "asset": "0xbb", "debt": 0, "price": 1, "debt_usd": 0.0, "coll_usd": 900.0, "member": False},
            {"v": "vusdce", "asset": u.USDCE, "debt": 100, "price": 10 ** 30, "debt_usd": 100.0, "coll_usd": 50.0, "member": True}]
-    p = u.pick_pair(pos)
-    # WETH の借金（flash で借りられない）は選ばない。担保に入れていない vWBTC は選ばない
+    old = {k: v for k, v in u.FLASH_POOLS.items() if k != u.WNATIVE}
+    p = u.pick_pair(pos, flash=old)
+    # 借りる先の無い借金は選ばない（12-24 までの WETH）。担保に入れていない vWBTC は選ばない
     assert (p["v_debt"], p["v_coll"], p["debt_amount"], p["coll_total_usd"]) == ("vusdt", "vweth", 500, 750.0)
-    assert u.pick_pair(pos[1:3]) is None and u.pick_pair([pos[0]]) is None
+    assert u.pick_pair(pos[1:3], flash=old) is None and u.pick_pair([pos[0]]) is None
+    # 12-24：WETH にも借りる先を置いた（市場の借金の 52% が WETH）。ドルのいちばん大きい WETH の借金を選ぶ
+    p = u.pick_pair(pos)
+    assert (p["v_debt"], p["debt"], p["debt_amount"], p["v_coll"]) == ("vweth", u.WNATIVE, 9, "vweth")
+    assert len(u.FLASH_POOLS[u.WNATIVE]) == 3 and all(len(a) == 42 and a == a.lower() for a in u.FLASH_POOLS[u.WNATIVE])
+    sells = {h for k in ("0x80115c70",) for h in (k,)}                       # 売る道は SyncSwap だけ。借りるプールとは別の番地
+    assert not any(a.startswith(tuple(sells)) for v in u.FLASH_POOLS.values() for a in v)
 
 
 def test_classify_revert_and_rpc_kind():
