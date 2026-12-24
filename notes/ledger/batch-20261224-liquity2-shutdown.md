@@ -1,0 +1,33 @@
+番地 733 個・8 チェーン（読めない 2：flare, swellchain）、Liquity v2 型の枝 29、うち shutdown 済み 9
+
+| チェーン | 調査の表の行 | TroveManager | 元の番地 | shutdownTime | 借金（枚） | Trove の数 |
+|---|---|---|---|---|---|---|
+| arbitrum | extra | 0x56698cd47d5194c2b7f947ac8370b3cb7359e709 | 0x7f7fbc2711c0d6e8ef757dbb82038032dd168e68 | 0 | 20,935 | 3 |
+| arbitrum | extra | 0x285b3d3813d7a132d3f1ab48bb5a585e1363cdeb | 0x7f7fbc2711c0d6e8ef757dbb82038032dd168e68 | 0 | 472 | 1 |
+| arbitrum | extra | 0x4895d30b7e18b67872a7542d9e876ce444244311 | 0x7f7fbc2711c0d6e8ef757dbb82038032dd168e68 | 0 | 416 | 1 |
+| arbitrum | extra | 0xffd282a7184dbbe2e142156a08860f2be994fb98 | 0x7f7fbc2711c0d6e8ef757dbb82038032dd168e68 | 0 | 298 | 1 |
+| arbitrum | extra | 0x8d7b268cc6d33b460428d8e938de26573596bc85 | 0x7f7fbc2711c0d6e8ef757dbb82038032dd168e68 | 0 | 224 | 1 |
+| arbitrum | extra | 0x76bb92e886d61da119ee8eb3fbcbc722da346550 | 0x7f7fbc2711c0d6e8ef757dbb82038032dd168e68 | 0 | 190 | 1 |
+| arbitrum | extra | 0xcfc1b1098d53951811210b6b88feb6a8572267fe | 0x7f7fbc2711c0d6e8ef757dbb82038032dd168e68 | 1785513111 | 137 | 1 |
+| arbitrum | extra | 0xbdd4ab4128c414520b3669e155b7ecfb348af7f0 | 0x7f7fbc2711c0d6e8ef757dbb82038032dd168e68 | 1785513022 | 0 | 0 |
+| ethereum | extra | 0xa2895d6a3bf110561dfe4b71ca539d84e1928b22 | 0xf949982b91c8c61e952b3ba942cbbfaef5386684 | 0 | 10,285,191 | 74 |
+| ethereum | extra | 0x7bcb64b2c9206a5b699ed43363f6f98d4776cf5a | 0xf949982b91c8c61e952b3ba942cbbfaef5386684 | 0 | 5,100,297 | 87 |
+| ethereum | extra | 0xb2b2abeb5c357a234363ff5d180912d319e3e19e | 0xf949982b91c8c61e952b3ba942cbbfaef5386684 | 0 | 3,876,140 | 17 |
+| ethereum | extra | 0xf8a25a2e4c863bb7cea7e4b4eeb3866bb7f11718 | 0x33d68055cd54061991b2e98b9ab326ffce4d60fe | 0 | 88,758 | 9 |
+| ethereum | extra | 0x53ce82ac43660aab1f80fecd1d74afe7a033d505 | 0x33d68055cd54061991b2e98b9ab326ffce4d60fe | 0 | 14,151 | 1 |
+| ethereum | extra | 0x478e7c27193aca052964c3306d193446027630b0 | 0x33d68055cd54061991b2e98b9ab326ffce4d60fe | 0 | 14,076 | 2 |
+| ethereum | extra | 0x085abee74f74e343647bdd2d68927e59163a0904 | 0xcff0dcab01563e5324ef9d0adb0677d9c167d791 | 1796565299 | 1,591 | 1 |
+| ethereum | extra | 0x0291c873838f7b62d743952d268bebe9ace1efa4 | 0xcff0dcab01563e5324ef9d0adb0677d9c167d791 | 0 | 718 | 1 |
+| ethereum | extra | 0x7aff0173e3d7c5416d8caa3433871ef07568220d | 0x33d68055cd54061991b2e98b9ab326ffce4d60fe | 0 | 28 | 1 |
+| ethereum | extra | 0xfb17d0402ae557e3efa549812b95e931b2b63bce | 0x33d68055cd54061991b2e98b9ab326ffce4d60fe | 0 | 0 | 2 |
+| ethereum | extra | 0x7bd47eca45ee18609d3d64ba683ce488ca9320a3 | 0x33d68055cd54061991b2e98b9ab326ffce4d60fe | 0 | 0 | 1 |
+| ethereum | extra | 0xa0290af48d2e43162a1a05ab9d01a4ca3a8b60cb | 0xcff0dcab01563e5324ef9d0adb0677d9c167d791 | 1751757731 | 0 | 0 |
+| ethereum | extra | 0x53a5de1b94d7409f75fff49fd81a823fb874bf71 | 0xcff0dcab01563e5324ef9d0adb0677d9c167d791 | 1750868183 | 0 | 0 |
+| ethereum | extra | 0x9dc845b500853f17e238c36ba120400dbea1d02a | 0xcff0dcab01563e5324ef9d0adb0677d9c167d791 | 1751499035 | 0 | 0 |
+| ethereum | extra | 0x64454c84dc289c7cde7e2ee2f87ae1196bc9cd36 | 0xcff0dcab01563e5324ef9d0adb0677d9c167d791 | 1750254683 | 0 | 0 |
+| ethereum | extra | 0x2ba8e31b6c1c9f46046315406e840dbabea803a8 | 0xcff0dcab01563e5324ef9d0adb0677d9c167d791 | 1750124495 | 0 | 0 |
+| ethereum | extra | 0x7f1171686e6028c321517edb6dd70321164b6343 | 0xcff0dcab01563e5324ef9d0adb0677d9c167d791 | 1750124495 | 0 | 0 |
+| hyperevm | extra | 0x3100f4e7bda2ed2452d9a57eb30260ab071bbe62 | 0x9de1e57049c475736289cb006212f3e1dce4711b | 0 | 4,687,237 | 71 |
+| hyperevm | extra | 0x7c07bb77b1cf9a5b40d92f805c10d90c90957e4a | 0x9de1e57049c475736289cb006212f3e1dce4711b | 0 | 463,390 | 19 |
+| hyperevm | extra | 0xbbe5f227275f24b64bd290a91f55723a00214885 | 0x9de1e57049c475736289cb006212f3e1dce4711b | 0 | 62,440 | 6 |
+| hyperevm | extra | 0x58446c58caa8a6f6cc8be343f812ebf0b997c001 | 0x9de1e57049c475736289cb006212f3e1dce4711b | 0 | 6,149 | 1 |
