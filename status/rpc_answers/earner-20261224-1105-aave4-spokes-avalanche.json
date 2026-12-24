@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner-pc",
  "asked": "Aave V4 の、単位が見ていない Spoke（連動する通貨どうしの入口）の借り手と清算を全期間読む",
- "answered_at": "2026-12-24 13:42:26 JST",
+ "answered_at": "2026-12-24 14:49:04 JST",
  "lane": "research",
  "calls": [
   {
@@ -468,10 +468,7 @@
      "toBlock": "0x5cb277f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "removed": false,
@@ -586,9 +583,9 @@
      "removed": false
     }
    ],
-   "chunks": 35,
+   "chunks": 37,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5c8f118",
+   "failed_from_block": "0x5c91828",
    "max_calls": 300
   },
   {
@@ -941,10 +938,7 @@
      "toBlock": "0x5dd76ff"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0x3b517594277c67307cf2d7cbe6fe1d4399b68c41",
@@ -1123,9 +1117,9 @@
      "removed": false
     }
    ],
-   "chunks": 34,
+   "chunks": 36,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5db4098",
+   "failed_from_block": "0x5db67a8",
    "max_calls": 300
   },
   {
@@ -1256,14 +1250,28 @@
      "toBlock": "0x5eb329f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 6,
+   "error": "budget_exhausted",
+   "result_so_far": [
+    {
+     "address": "0xaf22446124e566e54845f65b722e4dcbf12b650a",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd",
+      "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "0x000000000000000000000000e08af7283607f7884012c79fc585763eae5de506",
+      "0x000000000000000000000000e08af7283607f7884012c79fc585763eae5de506"
+     ],
+     "data": "0x0000000000000000000000000000000000000000000000000000000bf2cb2e190000000000000000000000000000000000000000000000000000000bfee77f9e",
+     "blockNumber": "0x5e6ff9b",
+     "transactionHash": "0x808b557d4d2158fa760bb177d82626b0daeb4ea8f01755eab829525dda2f5966",
+     "transactionIndex": "0x0",
+     "blockHash": "0x9cdcdae055d7b8130d67dc37f756b24c21db823c44b8712f7f2ccf225bbc80f6",
+     "logIndex": "0xb",
+     "removed": false
+    }
+   ],
+   "chunks": 8,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5e6d958",
+   "failed_from_block": "0x5e70068",
    "max_calls": 300
   },
   {
@@ -1425,10 +1433,7 @@
      "toBlock": "0x5f8ee3f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [
     {
      "address": "0x3b517594277c67307cf2d7cbe6fe1d4399b68c41",
@@ -22631,5 +22636,5 @@
    "chunk_blocks": 5000
   }
  ],
- "busy": 4
+ "incomplete": 4
 }
