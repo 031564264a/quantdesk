@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner-pc",
  "asked": "Avalanche の Abracadabra（WAVAX 担保）の借り手の名簿を作る（fb_liq_abra_wavax_avax）。LogBorrow だけ",
- "answered_at": "2026-12-24 23:41:24 JST",
+ "answered_at": "2026-12-24 23:56:57 JST",
  "lane": "research",
  "calls": [
   {
@@ -1843,12 +1843,9 @@
      "toBlock": "0x5a1f49f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 20,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x59f83a0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 52,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -1948,12 +1945,9 @@
      "toBlock": "0x5b8d7ff"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 37,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5b7b308",
-   "max_calls": 300
+   "result": [],
+   "chunks": 52,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2029,12 +2023,11 @@
      "toBlock": "0x5c81a3f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 22,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5c5ad28",
-   "max_calls": 30
+   "partial_to_block": "0x5c62a27",
+   "note": "範囲が広すぎるので 30 回（123000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -2066,9 +2059,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 24,
+   "chunks": 25,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5cda050",
+   "failed_from_block": "0x5cdaff0",
    "max_calls": 30
   },
   {
@@ -2083,12 +2076,9 @@
      "toBlock": "0x5d38bef"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 50,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5d37868",
-   "max_calls": 300
+   "result": [],
+   "chunks": 51,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2102,15 +2092,11 @@
      "toBlock": "0x5d75c7f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
+   "result": [],
    "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x5d5aae8",
-   "max_calls": 30
+   "partial_to_block": "0x5d5aae7",
+   "note": "範囲が広すぎるので 30 回（139000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -2189,9 +2175,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 28,
+   "chunks": 46,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5e4f110",
+   "failed_from_block": "0x5e650a0",
    "max_calls": 300
   },
   {
@@ -2206,15 +2192,9 @@
      "toBlock": "0x5ea6f4f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 42,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x5e9bf88",
-   "max_calls": 300
+   "result": [],
+   "chunks": 51,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2230,9 +2210,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 24,
+   "chunks": 26,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5ec4410",
+   "failed_from_block": "0x5ec6b20",
    "max_calls": 300
   },
   {
@@ -2247,10 +2227,7 @@
      "toBlock": "0x5f2106f"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 5,
    "chunk_blocks": 5000,
@@ -2326,9 +2303,12 @@
      "toBlock": "0x60152af"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Unknown state. First available state is 1",
+    "code": 27
+   },
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 7,
    "chunk_blocks": 4000,
    "failed_from_block": "0x5fde3c8",
    "max_calls": 30
@@ -2347,9 +2327,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 16,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x6018d48",
+   "failed_from_block": "0x6028b30",
    "max_calls": 300
   },
   {
@@ -2364,11 +2344,14 @@
      "toBlock": "0x608f3cf"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 8,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x60536c8",
+   "failed_from_block": "0x605abf8",
    "max_calls": 300
   },
   {
@@ -2383,12 +2366,9 @@
      "toBlock": "0x60cc45f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x6090758",
-   "max_calls": 300
+   "result": [],
+   "chunks": 50,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2402,12 +2382,9 @@
      "toBlock": "0x61094ef"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x60cc460",
-   "max_calls": 300
+   "result": [],
+   "chunks": 50,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2421,11 +2398,14 @@
      "toBlock": "0x614657f"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32000,
+    "message": "not found"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x61094f0",
+   "failed_from_block": "0x6115840",
    "max_calls": 300
   },
   {
@@ -2440,12 +2420,9 @@
      "toBlock": "0x618360f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x6146580",
-   "max_calls": 300
+   "result": [],
+   "chunks": 50,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2459,12 +2436,9 @@
      "toBlock": "0x61c069f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x6183610",
-   "max_calls": 300
+   "result": [],
+   "chunks": 50,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -2478,14 +2452,11 @@
      "toBlock": "0x61cf0ff"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x61c06a0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 12,
+   "chunk_blocks": 5000
   }
  ],
- "incomplete": 20,
- "busy": 3
+ "incomplete": 9,
+ "busy": 1
 }

@@ -18,3 +18,7 @@
 - IPOR（USDT・USDC・DAI）：**取れない（開いている建玉が 0 件。閉じて預け金をもらう対象が無い）**。stETH の池は読み口が違い未確認だが、新しい建玉の印が 20 万ブロックで 3 件だった（12-23 の読み）ので、あっても数件 × 25 ドルの一度きり。
 - Optimism PerpsV2：**取れない（動いていない）**。残りの建玉は ETH 25.67・BTC 0.85 だけで 22 時間 動き 0。報酬は建玉の大きさの割合なので、全部が割れても一度きりで数百ドルに届かない。借り手の一覧は読んでいない（未確認）。
 - 調査の表の Derivatives で TVL 100 万ドル以上の 70 行を並べた：大きい順に Hyperliquid・PancakeSwap Perps（Aster）・Lighter・Extended・ApeX・Nado・dYdX は注文板や運営の係が清算する形で、EVM に「だれでも呼べて報酬が出る」関数が無い（番地なし・adapter_unreadable・no_module）。GMX・MUX・Alpaca Perps・Symmio 系（BMX Freestyle）は係の名簿つき。番地があって未確認なのは azverse-perps（arbitrum 0x91ba5258…、5,050 万ドル・no_logs）と elfi（base）で、次の回に関数番号から読む。
+
+## 追記 23:58：azverse-perps（Arbitrum 0x91ba525861c16aa8cd4d6974e4058cc846f42ebe、調査の表で 5,050 万ドル・no_logs）
+- 測定：代理（中身 0x94a99081475d0b5b887c5a03fcd9b81e52c264de、関数番号 84 個、役の名簿 grantRole あり）。536,116,211〜536,316,211（約 14 時間）のログ 132 件＝33 取引 × 4 印。受領書 2 件（0x392dafd3…・0x92b5669a…、関数 0x37b8edf4）はどちらも契約から利用者へ USDT が出るだけ（43.69・36.46 USDT、ガス 約 0.0000063 ETH）。
+- 結論：**取れない**。チェーンの外で取引する Perps の預かり金庫で、利用者が自分の引き出しを出しているだけ。清算も呼んだ人への報酬もチェーン上に無い。調査の表の「no_logs」は読んだ範囲が短かっただけ。

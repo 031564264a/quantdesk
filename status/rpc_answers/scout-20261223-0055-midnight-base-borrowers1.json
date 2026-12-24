@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-24 23:16:40 JST",
+ "answered_at": "2026-12-24 23:57:22 JST",
  "lane": "research",
  "calls": [
   {
@@ -741,9 +741,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 45017080 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 400,
    "failed_from_block": "0x2aee7a8",
    "max_calls": 30
@@ -816,9 +819,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 45037290, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 400,
    "failed_from_block": "0x2af35c8",
    "max_calls": 30
@@ -1389,9 +1395,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 45212100 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 400,
    "failed_from_block": "0x2b1e160",
    "max_calls": 30
@@ -1976,7 +1985,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 3,
    "chunk_blocks": 400,
@@ -1996,11 +2005,11 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 5,
    "chunk_blocks": 400,
-   "failed_from_block": "0x2b4b598",
+   "failed_from_block": "0x2b4b8b8",
    "max_calls": 30
   },
   {
@@ -2917,12 +2926,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 400,
-   "failed_from_block": "0x2b90d50",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -3519,12 +3523,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 400,
-   "failed_from_block": "0x2bbdff8",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -3880,7 +3879,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 3,
    "chunk_blocks": 400,
@@ -3900,7 +3899,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2bda5e0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3915,7 +3919,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2bdb4b8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3930,7 +3942,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2bdc840",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3945,7 +3962,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2bddee8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -43908,6 +43930,5 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 2681,
- "busy": 3
+ "incomplete": 2680
 }
