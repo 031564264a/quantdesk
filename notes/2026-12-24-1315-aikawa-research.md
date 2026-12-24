@@ -28,7 +28,7 @@ index.json：chains_done_this_round 454／376（一覧だけのチェーンを�
 | ethereum Venus の Core（Comptroller 0x687a01ecf6d3907658f7a7c714749fac32336d1b）。取り手 0x3bf88fcc6ef008df2b2d2bafee3a529652bf5e68・0xfe6e8f41f37e5ae914e830637260d4f222cb91b4・0xbc034f2327b1d2fc51fe9e197dbc35c17f592672 ほか 3 者 | Compound v2 型の清算 | 33 日で 15 件・返済 計 約 11.7 万ドル。大きい 5 件の手元の残りは −0.019〜+0.396 ETH（前後のブロックの残高）。ガスは 34〜342 gwei、1 件は作り手への支払いで差 0.33 ETH のうち手元 0.009 ETH | 約 20 ドル（6 者の合計。5 件の残り 0.44 ETH ÷ 33 日、ETH 約 1,530 ドル） | 呼べる | まねない（ガスと作り手への支払いが利益の 55〜100%） |
 | cro Mimas（Comptroller 0xdd8c94211dd19155effbd57eab6d4e0de31a3b9e）。取り手 0x3417ef71a5a995de52ae911cb3d75d2ecce47add ほか 3 契約 | Compound v2 型の清算 | 33 分で 15 件・返済 計 約 5 ドル。残り 1 件 0.003〜0.017 ドル、赤字 1 件 | 1 ドル未満 | 呼べる | まねない |
 | ethereum Reservoir の 0x580cb2bd64bbcecb40eaff341f45a7f641ff3119 | 金庫から Morpho への資金の移し替え | 受領書 2 件。送り主には何も来ない | 0 | 許可つきの係 | 取れない |
-| arc Aave V4 の入口 0x18dde098d25722c14e09842a6fa7db6aafc395a2（syrupUSDC 担保） | 清算（まだ起きていない） | 担保 59,999,999 syrupUSDC（約 7,195 万ドル）・借金 64,705,951 USDC・担保の率 92%・入口全体の健全度 1.0232。Arc の syrupUSDC の 96% がここ | 0（清算 0 件） | 呼べる見込み（未確認） | 保留。受け取りを同じ取引で売る場が無い見込み |
+| arc Aave V4 の入口 0x18dde098d25722c14e09842a6fa7db6aafc395a2（syrupUSDC 担保） | 清算（まだ起きていない） | 担保 59,999,999 syrupUSDC（約 7,195 万ドル）・借金 64,705,951 USDC・担保の率 92%・入口全体の健全度 1.0232。Arc の syrupUSDC の 96% がここ | 0（清算 0 件） | 呼べる見込み（未確認） | 作らない（13:17 追記：担保の値上がり 年 約 4.4% ＞ 借金の利息 年 約 3.0% で、利息では割れない。受け取りを同じ取引で売る場も無い見込み） |
 
 ## 仮説・測定・結論
 - 仮説 1：番地がノートに無い・借金 55 万ドルの Venus の Core（Ethereum）は、見ている人が少なく長く残る。測定：割れていた長さは 1〜6 ブロック、取り手 6 者、勝者の手元は利益の 0〜45%。結論：違った。番地がノートに無いことは「手つかず」の印にならない。
@@ -47,7 +47,7 @@ index.json：chains_done_this_round 454／376（一覧だけのチェーンを�
 
 ## 答え待ち・未確認
 - **次の回の最初に読む**：scout-fable-pc-20261224-1309-arc-aave4-liq（清算、約 6.9 日）、-1311-arc-aave4-syrup-borrowers・-1313-arc-aave4-core-borrowers（借り手、約 17 日）。借り手が出たら getUserAccountData（0xb843bdc3… と 0x18dde098…）で健全度の分布を読む。
-- syrupUSDC の入口：USDC の借入年利・syrupUSDC の値上がりの速さ（＝利息で割れる時刻）、Arc の DEX に syrupUSDC のプールがあるか、は未確認。
+- syrupUSDC の入口：13:17 に昔のブロックで測った（借金の伸び 年 約 3.0%・担保の値上がり 年 約 4.4%＝利息では割れない）。Arc の DEX に syrupUSDC のプールがあるかは未確認。
 - Venus の Core：26564117 の清算が 72〜84 秒残っていた間、各ブロックで黒字だったかは測っていない。
 - Reservoir の 0x73fe186a…（発行・償還の利用者と読んだ）の受領書は読んでいない。
 - scout-fable-pc-20261224-1245-research-optimism・-ethereum は、同じ 24 件を公開 RPC で読み終えている（答えは確かめ直しにだけ使う）。
