@@ -279,3 +279,34 @@ def test_taken_by_others_is_replayed(market, monkeypatch):
     u.study(st, res, head + 2, 2000.0)
     assert st["race_cum"] == {"won_race": 0, "lost_race": 1, "unknown": 0} and st["replay_cum"] == {"positive": 1, "other_type": 1}, st["takes"]
     assert st["takes"][0]["net_usd"] > 2000
+
+
+def test_thin_and_missing_pools_are_not_used(monkeypatch):
+    """無いプールと薄いプールは道に入れない。1 つが out of gas でも、ほかの道の見積もりは残る。"""
+    good, thin = "0x" + "01" * 20, "0x" + "02" * 20
+    have = {(good, u.USDC): 5_000 * 10 ** 6, (good, u.WETH): 3 * E18, (thin, u.USDC): 5_000 * 10 ** 6, (thin, u.WETH): 10 ** 12}
+
+    def multi(calls, block="latest"):
+        out = []
+        for to, d in calls:
+            if to == u.V3_FACTORY:
+                pair = {"0x" + d[16:36].hex(), "0x" + d[48:68].hex()}
+                fee = int.from_bytes(d[68:100], "big")
+                p = {500: good, 3000: thin}.get(fee) if pair == {u.USDC, u.WETH} else None
+                out.append((True, bytes.fromhex((p or "0x" + "00" * 20)[2:].rjust(64, "0"))))
+            else:
+                out.append((True, have[("0x" + d[-20:].hex(), to)].to_bytes(32, "big")))
+        return out
+    monkeypatch.setattr(u, "multi", multi)
+    bad = u.thin_pools([["0xv", u.WETH, u.USDC, 18, 6]], 1500.0)
+    assert u.pool_key(u.USDC, u.WETH, 500) not in bad and u.pool_key(u.WETH, u.USDC, 3000) in bad and u.pool_key(u.WETH, u.USDC, 100) in bad
+    monkeypatch.setattr(u, "THIN", {"v": frozenset(bad)})
+    assert u.paths(u.WETH, u.USDC) == [((500, u.USDC),)] and u.paths(u.WETH, u.USDT) == []
+    assert u.quote_best(u.WETH, u.USDT, [1, 2]) == [None, None]
+
+    def heavy(calls, block="latest"):                              # 2 番目の見積もりだけが重い
+        if any(c[1] == b"heavy" for c in calls):
+            raise u.RpcError({"code": -32000, "message": "out of gas"})
+        return [(True, c[1]) for c in calls]
+    monkeypatch.setattr(u, "multi", heavy)
+    assert u.multi_split([("a", b"1"), ("a", b"heavy"), ("a", b"3")]) == [(True, b"1"), (False, b""), (True, b"3")]

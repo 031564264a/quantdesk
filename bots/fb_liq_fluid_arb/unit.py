@@ -47,9 +47,12 @@ DRY_ADDR = "0x00000000000000000000000000000000000fb1c4"    # 仮の置き場所�
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"
 E18 = 10 ** 18
 MIN_NET_USD = 0.05
+MIN_POOL_USD = 1000.0                                     # これより中身の少ないプールは売り場にしない
 MIN_DEBT_USD = 5.0                                         # これより小さい残りは試算しない
 SHARES = (1.0, 0.5, 0.25, 0.1, 0.03, 0.01)                 # 取れる額のうち返す割合。売り場が浅いと小さい方が儲かる
 GAS_FALLBACK, SIM_GAS = 900_000, 12_000_000
+MIDS, FEES = (WETH, WBTC, USDC, USDT), (100, 500, 3000)    # 2 段の道の中継・手数料
+THIN = {"v": frozenset()}                                  # 使わないプール（無い・薄い）。_step が state から入れる
 LIST_EVERY_SEC = 6 * 3600                                  # 金庫の一覧の読み直し
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
 LOG_CHUNK, MIN_CHUNK = 5000, 100                          # 1 ブロック 0.25 秒。30 秒で約 120 ブロック進む
@@ -153,6 +156,19 @@ def multi(calls, block="latest"):
     return [(ok, bytes(b)) for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
 
 
+def multi_split(calls, block="latest"):
+    """multi と同じ。中継の先のガスの上限を超えたら、半分ずつに分けて聞き直す（薄いプールの見積もり 1 つで、まとめ読みの全部が落ちる）。"""
+    try:
+        return multi(calls, block)
+    except RpcError as e:
+        if "out of gas" not in str(e).lower():
+            raise
+        if len(calls) == 1:
+            return [(False, b"")]
+        k = len(calls) // 2
+        return multi_split(calls[:k], block) + multi_split(calls[k:], block)
+
+
 def list_vaults():
     """T1 型の金庫の一覧 [番地, 担保, 返す通貨, 担保の桁, 返す通貨の桁]。TYPE() を持つものは別の型（配合の持ち分を扱う）なので外す。"""
     n = int(rpc("eth_call", [{"to": FACTORY, "data": "0x" + sel("totalVaults()").hex()}, "latest"]), 16)
@@ -207,8 +223,32 @@ def paths(a, b):
     """a → b の候補。[(手数料, 次の通貨), …] の並び。"""
     if a == b:
         return [()]
-    one = [((f, b),) for f in (100, 500, 3000)]
-    return one + [((f, m), (g, b)) for m in (WETH, WBTC, USDC, USDT) if m not in (a, b) for f in (100, 500, 3000) for g in (100, 500, 3000)]
+    use = lambda x, y, f: pool_key(x, y, f) not in THIN["v"]  # noqa: E731
+    one = [((f, b),) for f in FEES if use(a, b, f)]
+    return one + [((f, m), (g, b)) for m in MIDS if m not in (a, b) for f in FEES if use(a, m, f) for g in FEES if use(m, b, g)]
+
+
+def pool_key(a, b, f):
+    return f"{min(a, b)}-{max(a, b)}-{f}"
+
+
+def thin_pools(vaults, eth_usd):
+    """使いそうな組のうち、プールが無いか、値段の分かる側の中身が MIN_POOL_USD に届かないもの。
+    薄いプールに大きい額の見積もりを聞くと out of gas になり、同じまとめ読みの良い道まで全部落ちる（12-24：5 万ドル分で読めた 7 組中 3 組）。"""
+    toks = sorted({erc(t) for v in vaults for t in v[1:3]} | set(MIDS))
+    keys = [(a, b, f) for i, a in enumerate(toks) for b in toks[i + 1:] if {a, b} & set(MIDS) for f in FEES]
+    unit = {USDC: 1e-6, USDT: 1e-6, WETH: eth_usd / E18, WBTC: 30 * eth_usd / 1e8}
+
+    def many(calls):
+        return [x for i in range(0, len(calls), 200) for x in multi(calls[i:i + 200])]
+    pools = ["0x" + d[-20:].hex() if ok and len(d) >= 32 else "0x" + "00" * 20
+             for ok, d in many([(V3_FACTORY, sel("getPool(address,address,uint24)") + pad(a) + pad(b) + f.to_bytes(32, "big")) for a, b, f in keys])]
+    asks = [(k, t, p) for k, p in zip(keys, pools) if int(p, 16) for t in k[:2] if t in unit]
+    ok_keys = {k for k, p in zip(keys, pools) if int(p, 16)}
+    for (k, t, _), (ok, d) in zip(asks, many([(t, sel("balanceOf(address)") + pad(p)) for _, t, p in asks]) if asks else []):
+        if not ok or int.from_bytes(d[:32], "big") * unit[t] < MIN_POOL_USD:
+            ok_keys.discard(k)
+    return sorted(pool_key(*k) for k in keys if k not in ok_keys)
 
 
 def packed(a, path):
@@ -223,9 +263,11 @@ def quote_best(a, b, amounts, block="latest"):
     if a == b:
         return [(x, ()) for x in amounts]
     ps = paths(a, b)
+    if not ps:
+        return [None] * len(amounts)
 
     def one(x):                    # 1 回の eth_call が重くなりすぎないよう、額ごとに分けて同時に聞く
-        r = multi([(QUOTER, S_QUOTE + encode(["bytes", "uint256"], [packed(a, p), x])) for p in ps], block)
+        r = multi_split([(QUOTER, S_QUOTE + encode(["bytes", "uint256"], [packed(a, p), x])) for p in ps], block)
         got = [(int.from_bytes(d[:32], "big"), p) for (ok, d), p in zip(r, ps) if ok and len(d) >= 32]
         return max(got) if got and max(got)[0] else None
     return list(POOL.map(one, amounts))
@@ -444,7 +486,12 @@ def _step(state, res):
     if "vaults" not in state or t0 - state.get("list_t", 0) > LIST_EVERY_SEC:
         state["vaults"], state["n_all"] = list_vaults()
         state["list_t"] = t0
-    res.update({"vaults": len(state["vaults"]), "vaults_all": state["n_all"], "looks": 0})
+        state.pop("thin", None)
+    if "thin" not in state:
+        res["eth_usd"] = eth_price()
+        state["thin"] = thin_pools(state["vaults"], res["eth_usd"])
+    THIN["v"] = frozenset(state["thin"])
+    res.update({"vaults": len(state["vaults"]), "vaults_all": state["n_all"], "pools_skipped": len(state["thin"]), "looks": 0})
     while True:
         once(state, res, head)
         res["looks"] += 1
