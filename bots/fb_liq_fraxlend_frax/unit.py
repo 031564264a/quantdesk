@@ -67,6 +67,9 @@ SEEDS = {       # 12-24 に記録から見つけた借り手（全員ではな�
         "0xf0ab950ce2dbc6af4bff3d9bdcb82e634aafd6e0",
         "0x3f3b9b0f14def5817a61437ccb25ccbbd4853ffd",
         "0x8074ed7aea09a7f371af44dabd4de6c42839929b",
+        "0x1d8ac69ed56f6dbd336e949fe9a8b6b1f7b6f076",
+        "0xa7bf8f67045ef716ee87ded1faadff10f226c02d",
+        "0xa06b4f71b94ec6b59e0633c015772d3f1efdf7ca",
     ),
     "0x19031d9104d6242da19cc2ae0d29e60f2e37e426": (        # ezETH
         "0xbfb6260b8f3dd89e419d7312c67164c198957191",
@@ -74,6 +77,20 @@ SEEDS = {       # 12-24 に記録から見つけた借り手（全員ではな�
     ),
     "0x032578d99b1070682a5e171012be1756a50a17d4": (        # FXB26
         "0x2066a3d7ac72eb573a3565c51feed5eb446ba6d5",
+        "0x8db98764ada29b55a23f7a8cb07be6f74f0d0e75",
+        "0xbb852c40eeefc464d613456238c9c125a835c754",
+        "0xcedc112e98ad03a8684c5a4dccb5b5938e31d30c",
+        "0xadece7ed035bd94e7110537048a22ae37a1bcd68",
+    ),
+    "0x3e92765ee2b009b104a8a7baf3759b159c19aba1": (        # FXB29（12-24 09:05 に直した look_back を research レーンで回して見つけた 8 人。上の sfrxETH の後ろ 3 人・FXB26 の後ろ 4 人も同じ）
+        "0xe531b4ae572b4ad14a83d873c7a0f1eb22e2f6c4",
+        "0x2e8fba7125cfad75b8bc750832b06acae9729b16",
+        "0x29f08b038392be4b491f548e24924e2abccebfac",
+        "0x30432a286eeb8500b3c74acb338a61cbfedf6b1b",
+        "0xc6ef452b0de9e95ccb153c2a5a7a90154aab3419",
+        "0x8b846dbee489686d983d56781a6d06fe319b244b",
+        "0x995a4c9db57e69d3b12b1c9e38c610b1345baa0d",
+        "0x8301a2c86615edf08d8980eccca8287322423390",
     ),
 }
 SEED_BLOCK = 45_622_000      # 新しい側の記録はここから。これより前の借り手は種とさかのぼり（look_back）で集める
