@@ -71,15 +71,63 @@ def walk(o, chain, known, out, key=""):
             out.append((chain, h.lower()))
 
 
+PC_CLAIMS = os.environ.get("QD_PC_CLAIMS", r"C:\Users\kokor\qd-roles\claims")   # 同じ PC の調査役どうしの名札（git には無い）
+RUNNING_SEC = 900
+
+
+def pc_running(who, d=None, now=None):
+    """同じ PC のほかの調査役が 15 分以内に research の取引を読み始めていれば、その名前を返す。いなければ自分の印を置いて None。
+
+    12-25 01:09〜01:20：scout-pc と scout-fable-pc が同じ新しい取引 44 件を別々に読んだ（流し見の続きと同じむだ。
+    tools/scout_batch_hits.py の pc_running と同じ作り。道具どうしで import しないので写してある）。フォルダが無い所では何もしない。"""
+    import time
+    d = PC_CLAIMS if d is None else d
+    now = time.time() if now is None else now
+    if not d or not os.path.isdir(d):
+        return None
+    p = os.path.join(d, "research-running.txt")
+    for _ in range(2):
+        try:
+            w = open(p, encoding="utf-8").read().split()
+            if len(w) >= 2 and w[0] != who and w[1].isdigit() and now - int(w[1]) < RUNNING_SEC:
+                return w[0]
+            os.remove(p)
+        except FileNotFoundError:
+            pass
+        except OSError:
+            return None
+        try:
+            fd = os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            continue
+        except OSError:
+            return None
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write("%s %d\n" % (who, now))
+        return None
+    return None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prefix", required=True)
     ap.add_argument("--dry", action="store_true")
+    ap.add_argument("--who", default="", help="役の名前。同じ PC の相手が 15 分以内に読み始めていれば、この回は任せて飛ばす")
     a = ap.parse_args()
+    if a.who:
+        other = pc_running(a.who)
+        if other:
+            print("いま %s が research の新しい取引を読んでいる（15 分以内に始めた）。この回は任せて飛ばす。" % other)
+            return
     known = chains()
     board = wiki("runner_ds.scoreboard.json")["board"]
     units = {k: v for k, v in board.items() if v.get("research")}
     asked = " ".join(open(f, encoding="utf-8").read().lower() for f in glob.glob(os.path.join(ROOT, "requests", "rpc", "*.json")))
+    # 12-25：公開ノードで読んだ分（tools/scout_batch_quickrcpt.py）は依頼のファイルを消すので、次の回も「新しい」に戻っていた
+    # （12-25 00:36 の 16 件 → 01:13 の 44 件 → 01:38 の 61 件と、同じ取引を読み直していた）。research の仕分けのノートに
+    # 出ている取引（先頭 12 文字で書かれたものも）は済みに数える。
+    noted = " ".join(open(f, encoding="utf-8").read().lower()
+                     for f in glob.glob(os.path.join(ROOT, "notes", "ledger", "batch-*research*.md")))
     by = defaultdict(dict)
     empty, nochain, seen = [], 0, 0
     for name, v in sorted(units.items()):
@@ -89,7 +137,7 @@ def main():
             empty.append(name)
         for chain, h in got:
             seen += 1
-            if h in asked:
+            if h in asked or h[:12] in noted:
                 continue
             if not chain:
                 nochain += 1
