@@ -1,0 +1,11 @@
+# 12-24 作り手（builder-fable-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない。判定役へ）。
+# 契約：Base の本番 live/bots/liq_morpho_base の MorphoLiquidator と 1 字も変えていない（fb_liq_morpho_katana と同じ。Monad の Uniswap v3 のプールは uniswapV3SwapCallback で払いを求める）。
+# owner だけが呼べる・利益が minProfit 未満や換金不足は取り消し・利益（USDC）は同じ取引で owner へ。元手なし。
+# 12-24 に公開ノードの最新のブロックで、同じコードを仮の番地に置いて WMON・WBTC・WETH の市場の清算を eth_call で通した（notes/fb/2026-12-24-1215-fb_liq_morpho_monad.md）。
+# live/ai_live.py の CASH・NATIVE_CG に monad を足した（12-24）。owner の Monad の MON（ガス代）の残高は未確認。
+guarantor: atomic_revert
+entry: liquidate
+contract: MorphoLiquidator
+chains: [monad]
+# constructor(owner, morpho)
+args_monad: [0xd5d960e8c380b724a48ac59e2dff1b2cb4a1eaee]

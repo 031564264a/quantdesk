@@ -1,12 +1,12 @@
 name: fb_liq_morpho_monad
 author: builder/fable-5.2
-type: liquidation            # 清算（Morpho Blue）。この単位は借り手の健全度と借金を数えるだけ（純益は未確認）
+type: liquidation            # 清算（Morpho Blue）。割れた借り手は本番と同じ取引を eth_call で試算する（WMON・WETH・WBTC の市場。ほかの市場は数えるだけ）
 template: none
 chain: monad
 runner_unit: true
 interval_sec: 60
 enabled: true
-exploration_only: true       # 数えるだけ。positive・est_net_usd・依頼は出さない。本番用の契約は付けない
+exploration_only: false      # 12-24 builder-fable-pc：契約（live/）と試算を足した。試算がガス代の後で 0.05 ドル以上なら positive・依頼を出す
 balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
 labels: {type: 清算, continuity: 値下がりの日だけ（12-05 の約 2.5 時間に 117 件）, counterpart: active, competition: いる（大きい 5 件は 5 者・同じブロック）, capital: 売って返す}
 earner_evidence: >
@@ -16,9 +16,10 @@ earner_evidence: >
 not_duplicate: >
   Monad を見る Morpho の単位は 0 本だった（bots の monad は fb_liq_euler_monad だけ）。
 simulates: >
-  送る取引の試算はしない。Morpho の market・position とオラクルの price を読んで hf を数えるだけ。
+  Morpho の market・position とオラクルの price を読んで hf を数え、割れた人は live/Contract.sol の liquidate を state override の eth_call で試算する
+  （売る道は Uniswap v3 の WMON/USDC 0x659bd0bc4167ba25c62e05656f78043e7ed4a9da・WETH/USDC 0x25ef1a21…5bf1・WBTC/USDC 0xb0b083e0…0373）。
 unverified: >
-  純益（換金のルート・ガス代）、Monad の換金できるお金の表、Morpho が置かれたブロック（さかのぼりの底）、前回の更新からの利息（hf をわずかに高く見る）、
+  PT-USDat・strUSD・XAUt0・AUSD 建ての市場の売る道と純益、相手の売り場 0x264123a9…670e と Uniswap v4 の使い方、owner の MON の残高、Morpho が置かれたブロック（さかのぼりの底）、前回の更新からの利息（hf をわずかに高く見る）、
   中継の先の遅れたノードが新しい側のログに空を返すかどうか、小口の取り手 0x320e6fe2 の利益。
 expectation:
   expected: "ふだんの日は清算 0 件。市場と借り手はさかのぼりで少しずつ増える。値下がりの日に nearest の hf が 1 に近づき、race_cum が増える（60 秒おきなので lost_race・unknown が多い見込み）。"

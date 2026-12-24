@@ -546,7 +546,7 @@ def wait_receipt(chain, h, tries=60):
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
              "berachain": "berachain-bera", "flr": "flare-networks", "plume-mainnet": "plume", "okb": "okb", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
-             "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "frax": "frax-share", "apechain": "apecoin",
+             "monad": "monad", "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "frax": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
                                         "arbitrum_nova", "katana", "abstract")}}
@@ -1260,6 +1260,10 @@ CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ド�
     # 12-24 稼ぎ手（earner-pc）：frax（Fraxtal）＝WFRAX（ラップした native の FRAX、18 桁）・USDC（6 桁）。symbol()・decimals() を公開 RPC で読み、
     # 閉じ込めの確認の読み取り（eth_simulateV1・debug_traceCall・eth_createAccessList）が通ることも確かめた。frxUSD・dUSD は決まりの一覧に無いので入れない（fb_liq_dlend_frax は利益を同じ取引で USDC に替える）
     "frax": {"0xfc00000000000000000000000000000000000002": "price", "0xdcc0f2d8f90fde85b10ac1c8ab57dc0ae946a543": "usd"},
+    # 12-24 作り手（builder-fable-pc）：monad＝WMON（ラップした native、18 桁）・USDC（6 桁）。symbol()・decimals() を公開 RPC（tools/rpc_quick.py）で読んだ。
+    # AUSD は決まりの一覧に無いので入れない（fb_liq_morpho_monad は利益を USDC で受け取る）。NATIVE_CG の "monad"（CoinGecko の名前）と、
+    # 閉じ込めの確認の読み取り（eth_simulateV1・debug_traceCall）が Monad で通るかは未確認＝通らなければ送られない（判定役が確かめる）
+    "monad": {"0x3bd359c1119da7da1d913d1c4d2b7c461115433a": "price", "0x754704bc059f8c67012fed69bc8a327a5aafb603": "usd"},
 }
 # 12-23 22:00 paper-judge：DefiLlama でのチェーンの名前を確かめていないチェーンの、ラップした native。1 枚はいつでも native 1 枚にほどけるので、native の値段で数える
 WRAPPED_NATIVE = {"plume-mainnet": "0xea237441c92cae6fc17caaf9a7acb3f953be4bd1", "okb": "0xe538905cf8410324e03a5a23c1c177a474d59b2b",
