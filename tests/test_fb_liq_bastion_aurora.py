@@ -232,24 +232,31 @@ def test_scan_shrinks_chunk_and_fills_gap(u, ch):
     st = {}
     u.step(st)
     back = st["scan"]["back"]
-    ch.log_limit = 6_000
+    ch.log_limit = 3_000
     r = u.step(st)
     assert r["fail_kind"].get("rpc_range") == 1 and r["errors"] == 1 and st["scan"]["chunk"] == u.BACK_CHUNK // 2 and st["scan"]["back"] == back
     r = u.step(st)
     assert r["errors"] == 0 and st["scan"]["back"] == back - u.BACK_CALLS * (u.BACK_CHUNK // 2)
-    # 長く止まっていた：新しい 5,000 ブロックだけ先に読み、間は「空白」に積んで後ろへの読みが埋める
+    # 長く止まっていた：新しい 3,000 ブロックだけ先に読み、間は「空白」に積んで後ろへの読みが埋める
+    ch.log_limit = None
     old_fwd = st["scan"]["fwd"]
-    ch.head += 12_000
+    ch.head += 6_000
     ch.borrow_log(old_fwd + 100, NEW)
     back = st["scan"]["back"]
     u.step(st)
-    # 後ろへの読み 4 回のうち 2 回（5,000 ＋ 2,000 ブロック）が空白を埋め、残りの 2 回がいつもの続きを読む
-    assert st["scan"]["fwd"] == ch.head and st["scan"]["back"] == back - 2 * st["scan"]["chunk"]
+    # 後ろへの読み 3 回のうち 2 回（2,000 ＋ 1,000 ブロック）が空白を埋め、残りの 1 回がいつもの続きを読む
+    assert st["scan"]["fwd"] == ch.head and st["scan"]["back"] == back - st["scan"]["chunk"]
     assert st["scan"]["gaps"] == [] and NEW in st["b"]
+    # 新しい分の読みが断られ続けても、空白は 1 回しか積まれない
+    ch.head += 9_000
+    ch.log_limit = 1
+    u.step(st)
+    u.step(st)
+    assert len(st["scan"]["gaps"]) == 1
 
 
 def test_scan_stops_at_floor(u, ch):
-    st = {"scan": {"fwd": ch.head, "back": u.BACK_FLOOR + 15_000, "chunk": u.BACK_CHUNK}}
+    st = {"scan": {"fwd": ch.head, "back": u.BACK_FLOOR + 9_000, "chunk": u.BACK_CHUNK}}
     u.step(st)
     assert st["scan"]["back"] == u.BACK_FLOOR
     n = ch.calls.count("eth_getLogs")

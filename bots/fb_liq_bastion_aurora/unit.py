@@ -76,7 +76,8 @@ GAS_UNITS = 1_200_000                                      # 相手の取引の�
 DUST_USD = 1.0                                             # これ未満の借金は毎回は読まない
 MIN_DEBT_USD = 5.0                                         # これ未満の借金の不足は見積もらない（dust_skipped）
 MAX_READ, ROTATE = 60, 20                                  # 1 回に読む借り手（近い順）と、順番に読み直す残り
-FWD_MAX, BACK_CALLS, BACK_CHUNK, BACK_MIN = 5_000, 4, 10_000, 1_000
+# 中継の Aurora の道はログを 100 ブロックずつ・1 回 40 個まで（＝4,000 ブロック）しか読まない（12-25 01:41 の成績表：「log range 5000 needs more than 40 chunks of 100」）
+FWD_MAX, BACK_CALLS, BACK_CHUNK, BACK_MIN = 3_000, 3, 4_000, 500
 BACK_FLOOR = 60_000_000                                    # 本体のコードは 60,000,000 では空、62,000,000 ではある（12-25 01:34、公開ノードの eth_getCode）。これより前は読まない
 SESSION = requests.Session()
 
@@ -236,6 +237,7 @@ def scan(state, res, head):
         sc.setdefault("gaps", []).append([lo, head - FWD_MAX - 1])
         sc["gaps"] = sc["gaps"][-50:]
         lo = head - FWD_MAX
+        sc["fwd"] = lo - 1                          # 空白は 1 回だけ積む（下の読みが断られても、次の回に同じ空白を積み直さない）
     if lo <= head:
         try:
             read(lo, head)
