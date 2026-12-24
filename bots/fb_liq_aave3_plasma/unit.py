@@ -188,7 +188,34 @@ class RpcError(RuntimeError):
         return d if isinstance(d, str) and d.startswith("0x") else ""
 
 
+# ---------- 12-25：1 回の読み取りと試算を同じブロックに固定し、待ちを残り時間までにする（notes/fb/2026-12-25-mantle-agni-feedback.md の直しの写し） ----------
+PIN = {"block": None, "until": None, "read": set(), "lost": 0}      # 1 回の間だけ：読むブロック・待ってよい時刻・健全度を読めた借り手
+NO_STATE = ("no available upstreams", "header not found", "missing trie", "state not available", "state is not available", "unknown block", "block not found",
+            "historical state", "latest consensus block", "beyond current head", "greater than latest", "after last accepted", "unfinalized",
+            "block does not exist", "could not find block", "block is out of range", "future block")      # 固定したブロックをまだ（もう）持っていないノードの返事
+PIN_GRACE_SEC = 24           # STEP_BUDGET_SEC を過ぎても待つのはここまで（試算の 14 秒と、重い回の読み取りの分）
+
+
 def rpc(method, params, timeout=20):
+    if PIN["until"] is not None:
+        left = PIN["until"] - time.time()
+        if left <= 0.2:
+            raise requests.exceptions.ReadTimeout("timed out: この回の持ち時間が終わった")
+        timeout = min(timeout, left)
+    if PIN["block"] and method in ("eth_call", "eth_estimateGas") and len(params) > 1 and params[1] == "latest":
+        for again in (0, 1):
+            try:
+                return _rpc_send(method, [params[0], PIN["block"], *params[2:]], timeout)
+            except RpcError as e:
+                if not any(x in str(e).lower() for x in NO_STATE):
+                    raise
+                if not again:
+                    time.sleep(0.3)
+        PIN["block"], PIN["lost"] = None, PIN["lost"] + 1      # そのブロックの状態を持つノードが無い → この回の残りは今までどおり最新で読む
+    return _rpc_send(method, params, timeout)
+
+
+def _rpc_send(method, params, timeout=20):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     try:
         r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
@@ -634,6 +661,12 @@ def read_accounts(state, bs):
     return out
 
 
+def _read(got):
+    """この回に健全度を読めた借り手を覚える（読めなかった人の古い値を、今の値として使わないため）。"""
+    PIN["read"].update(got)
+    return got
+
+
 def unhealthy(state, res):
     """healthFactor < 1 の借り手 [(addr, 借入の合計（基準通貨）, hf)]（借入が大きい順）。
     全員は順に少しずつ読み、割れそうな人（hot）だけを毎回読む（借り手が多いので、全員を毎回は読めない）。"""
@@ -649,15 +682,15 @@ def unhealthy(state, res):
         todo += more
     hot = sorted((b for b, v in seen.items() if v and v[0] >= HOT_MIN_USD and v[1] < HOT_HF), key=lambda b: seen[b][1])[:HOT_N]
     try:
-        seen.update(read_accounts(state, list(dict.fromkeys(hot + todo))))
+        seen.update(_read(read_accounts(state, list(dict.fromkeys(hot + todo)))))
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "accounts:" + str(e)[:120])
-        seen.update(read_accounts(state, hot[:MC_CHUNK]))       # 重いときも、いちばん割れそうな人だけは読む
+        seen.update(_read(read_accounts(state, hot[:MC_CHUNK])))       # 重いときも、いちばん割れそうな人だけは読む
     live = {b: v for b, v in seen.items() if v}
     near = sorted((v[1], b) for b, v in live.items() if v[0] >= HOT_MIN_USD and v[1] >= 1)[:3]
     res.update({"hot": len(hot), "accounts_known": len(seen), "with_debt": len(live), "debt_total_usd": round(sum(v[0] for v in live.values())),
                 "nearest": [{"user": b, "hf": round(h, 5), "debt_usd": round(live[b][0], 2)} for h, b in near]})
-    fresh = set(hot) | set(todo)
+    fresh = PIN["read"]             # この回に読めた人だけ（読めなかった人の古い健全度は使わない）
     return sorted(((b, v[0], int(v[1] * 1e18)) for b, v in live.items() if b in fresh and 0 < v[1] < 1), key=lambda x: -x[1])
 
 
@@ -803,6 +836,7 @@ def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
     head = int(rpc("eth_blockNumber", []), 16)
+    PIN["block"] = hex(head)
     try:
         load_market(state, t0)
     except ValueError:
@@ -815,7 +849,8 @@ def _step(state, res):
     bad = unhealthy(state, res)
     eps = state.setdefault("episodes", {})
     bad_set = {b for b, _, _ in bad}
-    for b in [b for b in eps if b not in bad_set]:
+    gone = PIN["read"] | (set(eps) - set(state.get("borrowers", {})))      # 読めて健全だった人だけ「終わった機会」とする（読めなかっただけの人を消すと、同じ利益を 2 回数える）
+    for b in [b for b in eps if b not in bad_set and b in gone]:
         eps.pop(b)          # 清算できる状態でなくなった → 次に戻ってきたら新しい機会として数える
     prices, base_usd, native_usd, gas_price = {}, 0.0, 0.0, 0
     if bad:
@@ -925,6 +960,17 @@ def _step(state, res):
 
 
 def step(state: dict) -> dict:
+    PIN.update(block=None, until=time.time() + STEP_BUDGET_SEC + PIN_GRACE_SEC, read=set(), lost=0)
+    try:
+        res = _step_run(state)
+        if PIN["lost"]:
+            res["pin_lost"] = PIN["lost"]
+        return res
+    finally:
+        PIN.update(block=None, until=None, read=set())
+
+
+def _step_run(state: dict) -> dict:
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
     try:
         _step(state, res)

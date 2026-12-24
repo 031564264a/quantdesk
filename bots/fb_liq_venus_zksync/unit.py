@@ -568,28 +568,47 @@ def fail(res, kind, detail=None):
         res["error_detail"] = res["error_detail"][-6:]
 
 
+OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信者（公開の番地）。清算の取引の from がこれなら、本当に着地して勝った
+
+
+def ours(tx):
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    try:
+        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def judge_races(state, fresh, known_before, res):
-    """他人の清算と見比べる：先にガス後プラスの試算ができていた → won_race、借り手は知っていたが試算できていなかった → lost_race。"""
-    race = {"won_race": 0, "lost_race": 0, "unknown": 0}
+    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
+    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
+    race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
     eps = state.setdefault("episodes", {})
     by = state.setdefault("liquidators", {})
+    cum = state.setdefault("race_cum", dict(race))
+    if "sim_first" not in cum:
+        old = cum.get("won_race", 0)
+        cum.update({"won_race": 0, "lost_race": cum.get("lost_race", 0) + old, "sim_first": old})
     for lq in fresh:
         by[lq["liquidator"]] = by.get(lq["liquidator"], 0) + 1
         ep = eps.get(lq["user"])
-        if ep and lq["block"] > ep["block"]:
-            race["won_race"] += 1
-            state.setdefault("won", []).append({"user": lq["user"], "our_block": ep["block"], "their_block": lq["block"],
-                                               "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]})
-            state["won"] = state["won"][-10:]
-            eps.pop(lq["user"], None)
-        elif lq["user"] in known_before:
-            race["lost_race"] += 1
+        simmed = bool(ep and lq["block"] > ep["block"])
+        race["sim_first"] += simmed
+        if simmed and ours(lq["tx"]):
+            out = "won_race"
+        elif simmed or lq["user"] in known_before:
+            out = "lost_race"
             fail(res, "race_lost")
         else:
-            race["unknown"] += 1
+            out = "unknown"
+        race[out] += 1
+        if simmed:
+            state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
+                                                            "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]}])[-10:]
+            eps.pop(lq["user"], None)
+    state.pop("won", None)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
-    cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for k, v in race.items():
         cum[k] = cum.get(k, 0) + v
     return race
@@ -747,7 +766,7 @@ def _step(state, res):
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
                  "chunk": state.get("chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
-        "won_examples": state.get("won", [])[-3:],
+        "race_examples": state.get("races", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
         "earner_seen": sum(by.get(e, 0) for e in EARNERS),
         "sim_positive_now": positive_now, "open_episodes": len(eps),

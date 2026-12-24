@@ -174,7 +174,34 @@ class RpcError(RuntimeError):
         return d if isinstance(d, str) and d.startswith("0x") else ""
 
 
+# ---------- 12-25：1 回の読み取りと試算を同じブロックに固定し、待ちを残り時間までにする（notes/fb/2026-12-25-mantle-agni-feedback.md の直しの写し） ----------
+PIN = {"block": None, "until": None, "read": set(), "lost": 0}      # 1 回の間だけ：読むブロック・待ってよい時刻・健全度を読めた借り手
+NO_STATE = ("no available upstreams", "header not found", "missing trie", "state not available", "state is not available", "unknown block", "block not found",
+            "historical state", "latest consensus block", "beyond current head", "greater than latest", "after last accepted", "unfinalized",
+            "block does not exist", "could not find block", "block is out of range", "future block")      # 固定したブロックをまだ（もう）持っていないノードの返事
+PIN_GRACE_SEC = 24           # STEP_BUDGET_SEC を過ぎても待つのはここまで（試算の 14 秒と、重い回の読み取りの分）
+
+
 def rpc(method, params, timeout=20):
+    if PIN["until"] is not None:
+        left = PIN["until"] - time.time()
+        if left <= 0.2:
+            raise requests.exceptions.ReadTimeout("timed out: この回の持ち時間が終わった")
+        timeout = min(timeout, left)
+    if PIN["block"] and method in ("eth_call", "eth_estimateGas") and len(params) > 1 and params[1] == "latest":
+        for again in (0, 1):
+            try:
+                return _rpc_send(method, [params[0], PIN["block"], *params[2:]], timeout)
+            except RpcError as e:
+                if not any(x in str(e).lower() for x in NO_STATE):
+                    raise
+                if not again:
+                    time.sleep(0.3)
+        PIN["block"], PIN["lost"] = None, PIN["lost"] + 1      # そのブロックの状態を持つノードが無い → この回の残りは今までどおり最新で読む
+    return _rpc_send(method, params, timeout)
+
+
+def _rpc_send(method, params, timeout=20):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     try:
         r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
@@ -751,6 +778,7 @@ def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
     head = int(rpc("eth_blockNumber", []), 16)
+    # HyperEVM は固定しない：公式ノードは番号を指定しても今の状態で答えるので、中継が 3 ブロック（約 3 秒）より前の読みを回さない
     verdict = shape_verdict(state, t0)
     res["shape_verdict"] = verdict
     if not verdict.startswith("ok"):
@@ -877,6 +905,17 @@ def _step(state, res):
 
 
 def step(state: dict) -> dict:
+    PIN.update(block=None, until=time.time() + STEP_BUDGET_SEC + PIN_GRACE_SEC, read=set(), lost=0)
+    try:
+        res = _step_run(state)
+        if PIN["lost"]:
+            res["pin_lost"] = PIN["lost"]
+        return res
+    finally:
+        PIN.update(block=None, until=None, read=set())
+
+
+def _step_run(state: dict) -> dict:
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
     try:
         _step(state, res)

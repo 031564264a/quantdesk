@@ -377,8 +377,8 @@ def test_real_deploy_and_send(env):
 
 
 @need_evm
-def test_step_end_to_end_counts_once_then_won_race(env, monkeypatch):
-    """単位を丸ごと動かす：ログから借り手を見つける → 割れた人を試算 → 依頼を 1 回だけ出す → 他人が清算したら won_race。"""
+def test_step_end_to_end_counts_once_then_sim_first(env, monkeypatch):
+    """単位を丸ごと動かす：ログから借り手を見つける → 割れた人を試算 → 依頼を 1 回だけ出す → 他人が清算したら sim_first と lost_race。"""
     _point(monkeypatch, env)
     url, me = env["url"], _rpc(env["url"], "eth_accounts", [])[1]
     snap = _rpc(url, "evm_snapshot", [])
@@ -405,9 +405,9 @@ def test_step_end_to_end_counts_once_then_won_race(env, monkeypatch):
         for _ in range(3):
             _rpc(url, "evm_mine", [])
         r3 = u.step(st)
-        assert r3["third_party_liqs"] == 1 and r3["race"] == {"won_race": 1, "lost_race": 0, "unknown": 0}, r3
+        assert r3["third_party_liqs"] == 1 and r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 0, "sim_first": 1}, r3
         assert r3["top_liquidators"][0][0] == bot.lower() and r3["sim_positive_step"] == 0 and r3["unhealthy_accounts"] == 0
-        assert r3["won_examples"][0]["our_net_usd"] == r["est_net_usd"]            # 自分の試算の額。相手の利益は数えない
+        assert r3["race_examples"][0]["our_net_usd"] == r["est_net_usd"]            # 自分の試算の額。相手の利益は数えない
         json.dumps(r3)
     finally:
         _rpc(url, "evm_revert", [snap])

@@ -635,7 +635,34 @@ class RpcError(RuntimeError):
         return d if isinstance(d, str) and d.startswith("0x") else ""
 
 
+# ---------- 12-25：1 回の読み取りと試算を同じブロックに固定し、待ちを残り時間までにする（notes/fb/2026-12-25-mantle-agni-feedback.md の直しの写し） ----------
+PIN = {"block": None, "until": None, "read": set(), "lost": 0}      # 1 回の間だけ：読むブロック・待ってよい時刻・健全度を読めた借り手
+NO_STATE = ("no available upstreams", "header not found", "missing trie", "state not available", "state is not available", "unknown block", "block not found",
+            "historical state", "latest consensus block", "beyond current head", "greater than latest", "after last accepted", "unfinalized",
+            "block does not exist", "could not find block", "block is out of range", "future block")      # 固定したブロックをまだ（もう）持っていないノードの返事
+PIN_GRACE_SEC = 24           # STEP_BUDGET_SEC を過ぎても待つのはここまで（試算の 14 秒と、重い回の読み取りの分）
+
+
 def rpc(method, params, timeout=20):
+    if PIN["until"] is not None:
+        left = PIN["until"] - time.time()
+        if left <= 0.2:
+            raise requests.exceptions.ReadTimeout("timed out: この回の持ち時間が終わった")
+        timeout = min(timeout, left)
+    if PIN["block"] and method in ("eth_call", "eth_estimateGas") and len(params) > 1 and params[1] == "latest":
+        for again in (0, 1):
+            try:
+                return _rpc_send(method, [params[0], PIN["block"], *params[2:]], timeout)
+            except RpcError as e:
+                if not any(x in str(e).lower() for x in NO_STATE):
+                    raise
+                if not again:
+                    time.sleep(0.3)
+        PIN["block"], PIN["lost"] = None, PIN["lost"] + 1      # そのブロックの状態を持つノードが無い → この回の残りは今までどおり最新で読む
+    return _rpc_send(method, params, timeout)
+
+
+def _rpc_send(method, params, timeout=20):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     try:
         r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
@@ -1278,28 +1305,47 @@ def fail(res, kind, detail=None):
         res["error_detail"] = res["error_detail"][-6:]
 
 
+OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信者（公開の番地）。清算の取引の from がこれなら、本当に着地して勝った
+
+
+def ours(tx):
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    try:
+        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def judge_races(state, fresh, known_before, res):
-    """他人の清算と見比べる：先にガス後プラスの試算ができていた → won_race、借り手は知っていたが試算できていなかった → lost_race。"""
-    race = {"won_race": 0, "lost_race": 0, "unknown": 0}
+    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
+    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
+    race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
     eps = state.setdefault("episodes", {})
     by = state.setdefault("liquidators", {})
+    cum = state.setdefault("race_cum", dict(race))
+    if "sim_first" not in cum:
+        old = cum.get("won_race", 0)
+        cum.update({"won_race": 0, "lost_race": cum.get("lost_race", 0) + old, "sim_first": old})
     for lq in fresh:
         by[lq["liquidator"]] = by.get(lq["liquidator"], 0) + 1
         ep = eps.get(lq["user"])
-        if ep and lq["block"] > ep["block"]:
-            race["won_race"] += 1
-            state.setdefault("won", []).append({"user": lq["user"], "our_block": ep["block"], "their_block": lq["block"],
-                                               "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]})
-            state["won"] = state["won"][-10:]
-            eps.pop(lq["user"], None)
-        elif lq["user"] in known_before:
-            race["lost_race"] += 1
+        simmed = bool(ep and lq["block"] > ep["block"])
+        race["sim_first"] += simmed
+        if simmed and ours(lq["tx"]):
+            out = "won_race"
+        elif simmed or lq["user"] in known_before:
+            out = "lost_race"
             fail(res, "race_lost")
         else:
-            race["unknown"] += 1
+            out = "unknown"
+        race[out] += 1
+        if simmed:
+            state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
+                                                            "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]}])[-10:]
+            eps.pop(lq["user"], None)
+    state.pop("won", None)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
-    cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for k, v in race.items():
         cum[k] = cum.get(k, 0) + v
     return race
@@ -1309,6 +1355,7 @@ def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
     head = int(rpc("eth_blockNumber", []), 16)
+    PIN["block"] = hex(head)
     try:
         load_market(state, t0)
     except ValueError:
@@ -1439,7 +1486,7 @@ def _step(state, res):
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"), "back_seen": state.get("back_seen"),
                  "chunk": state.get("chunk", LOG_CHUNK), "back_chunk": state.get("back_chunk", BACK_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
-        "won_examples": state.get("won", [])[-3:],
+        "race_examples": state.get("races", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
         "earner_seen": sum(by.get(e, 0) for e in EARNERS), "earner0_seen": by.get(EARNER0, 0),
         "read": state.get("read_stats"),
@@ -1548,6 +1595,17 @@ def early(state, res):
 
 
 def step(state: dict) -> dict:
+    PIN.update(block=None, until=time.time() + STEP_BUDGET_SEC + PIN_GRACE_SEC, read=set(), lost=0)
+    try:
+        res = _step_run(state)
+        if PIN["lost"]:
+            res["pin_lost"] = PIN["lost"]
+        return res
+    finally:
+        PIN.update(block=None, until=None, read=set())
+
+
+def _step_run(state: dict) -> dict:
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
     try:
         _step(state, res)

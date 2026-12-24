@@ -284,14 +284,14 @@ def test_step_counts_verified_profit_once_and_emits_intent(monkeypatch):
     ch.head += 1
     r2 = u.step(st)
     assert len(r2["intents"]) == 1 and r2["sim_positive_step"] == 0
-    # 他人が清算した（こちらが試算でプラスを見た後のブロック）→ won_race
+    # 他人が清算した（こちらが試算でプラスを見た後のブロック）→ 先に試算できた（sim_first）が、取られたので lost_race
     ch.head += 300
     ch.logs_extra = [_liq_log(ch.head - 10, ch.user, u.EARNERS[0])]
     ch.liquidatable = False
     r3 = u.step(st)
-    assert r3["race"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r3["earner_seen"] == 1
-    assert r3["won_examples"][0]["their_tx"] == "0x77" and r3["open_episodes"] == 0
-    assert r3["fail_kind"] == {"no_opportunity": 1} and r3["sim_positive_step"] == 0 and "intents" not in r3
+    assert r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 0, "sim_first": 1} and r3["earner_seen"] == 1
+    assert r3["race_examples"][0]["their_tx"] == "0x77" and r3["open_episodes"] == 0
+    assert r3["fail_kind"] == {"race_lost": 1, "no_opportunity": 1} and r3["sim_positive_step"] == 0 and "intents" not in r3
 
 
 def test_user_curve_cannot_handle_is_left_to_the_other_unit(monkeypatch):

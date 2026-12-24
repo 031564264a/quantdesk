@@ -22,7 +22,7 @@ def load(name):
 
 
 def test_units_are_found():
-    assert len(PINNED) >= 5 and len(READS) >= 3 and len(RACES) >= 5
+    assert len(PINNED) >= 35 and len(READS) >= 20 and len(RACES) >= 20
 
 
 @pytest.mark.parametrize("name", PINNED)
