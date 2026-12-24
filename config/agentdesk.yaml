@@ -57,7 +57,9 @@ rpc:
     # 12-20 14:05：rps 10 では 14 分で 4,375 回あふれた（6,141 回中、平均 48ms・エラー 0）→ 20 に。試し打ち（paper）は外して本番に空ける
     - {name: base_flashblocks, chains: [base], url: "https://mainnet-preconf.base.org", rps: 20, monthly: 60000000, lanes: [live], pending: true}
     - {name: op_public, chains: [optimism], url: "https://optimism-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策
-    - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-18 05:30 Opus P65 live:polygon の断り対策
+    # 12-24 10:00：polygon_public の毎秒の枠 10 → 20。Polygon で速くて使える口はここだけ（平均 43.6 ms、10,012 回で断り 0）。dRPC・Ankr は月の無料枠が切れて休み、
+    # ほかの公開の口は 113〜697 ms。本番の要求は枠が空くのを待っていた（live:polygon 平均 94.7 ms、待ち 1,609 回）。断られ始めたら中継が自分で枠を下げる
+    - {name: polygon_public, chains: [polygon], url: "https://polygon-bor-rpc.publicnode.com", rps: 20, monthly: 60000000, lanes: [live, paper, research]}  # 12-18 05:30 Opus P65 live:polygon の断り対策
     - {name: avax_public, chains: [avalanche], url: "https://avalanche-c-chain-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
     - {name: bsc_public, chains: [bsc], url: "https://bsc-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 オーナーが本番に出すチェーン（limits.yaml）の live の提供元
     - {name: gnosis_public, chains: [gnosis], url: "https://gnosis-rpc.publicnode.com", rps: 10, monthly: 30000000, lanes: [live, paper, research]}  # 12-19 meta P85 limits が許す本番チェーンの live の断り対策

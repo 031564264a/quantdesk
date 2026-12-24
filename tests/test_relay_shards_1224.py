@@ -109,6 +109,7 @@ def test_requests_go_to_the_owner_and_come_back(monkeypatch):
     assert {p["name"] for p in st["providers"]} == {"p_w1", "p_w2"}                          # 入口の提供元は、入口の担当のチェーンの分だけ（ここでは無い）
     assert st["usage"]["live:p"] == len(routers["p"].seen) + len(routers["w1"].seen) + len(routers["w2"].seen)
     assert st["callers"]["liq_morpho_base:live:base"] == 1
+    assert st["shards"]["1"]["fwd_live_n"] == 1 and st["shards"]["1"]["fwd_live_avg_ms"] is not None and st["shards"]["2"]["fwd_live_n"] == 0      # 本番の要求だけの渡す時間
     assert st["shards"]["1"]["fwd_avg_ms"] is not None and "rss_mb" in st and "rss_mb" in st["shards"]["1"]      # 渡す手間とメモリが係ごとに見える
 
 

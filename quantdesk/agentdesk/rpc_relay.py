@@ -1749,6 +1749,7 @@ class Shards:
         self.proc, self.ready, self.started, self.restarts = {}, {}, {}, defaultdict(int)
         self.forwarded, self.fallback, self.lock = defaultdict(int), defaultdict(int), threading.Lock()
         self.fwd_ms = defaultdict(float)      # 係 -> 渡して答えが返るまでの合計（係の中の時間＋渡す手間。入口から見た時間）
+        self.fwd_live = defaultdict(lambda: [0, 0.0])   # 係 -> 本番（live）の要求だけの [回数, 合計 ms]。係の handler_ms.live と比べれば渡す手間が出る
         self.pool = {i: urllib3.HTTPConnectionPool("127.0.0.1", base_port + i, maxsize=128, block=False, retries=False) for i in range(1, workers + 1)}
         self.timeout = urllib3.Timeout(connect=0.5, read=240)
 
@@ -1814,7 +1815,12 @@ class Shards:
             r = self.pool[i].urlopen("POST", path, body=raw, headers=h, timeout=self.timeout, retries=False)
             if r.status == 200:
                 self.forwarded[i] += 1
-                self.fwd_ms[i] += (time.perf_counter() - t0) * 1000
+                ms = (time.perf_counter() - t0) * 1000
+                self.fwd_ms[i] += ms
+                if path.startswith("/live/"):
+                    f = self.fwd_live[i]
+                    f[0] += 1
+                    f[1] += ms
                 return r.data
         except Exception:  # noqa: BLE001  係が落ちた・固まった：入口が自分で処理する（読み取りは同じ答え、送信は同じ署名済みの取引なので重ねても害が無い）
             pass
@@ -1834,6 +1840,7 @@ class Shards:
         info = {str(i): {"ready": bool(self.ready.get(i)), "port": self.base_port + i, "restarts": self.restarts[i],
                          "forwarded": self.forwarded[i], "fallback": self.fallback[i],
                          "fwd_avg_ms": round(self.fwd_ms[i] / self.forwarded[i], 1) if self.forwarded[i] else None,
+                         "fwd_live_n": self.fwd_live[i][0], "fwd_live_avg_ms": round(self.fwd_live[i][1] / self.fwd_live[i][0], 1) if self.fwd_live[i][0] else None,
                          "rss_mb": (parts.get(i) or {}).get("rss_mb"),
                          "pid": getattr(self.proc.get(i), "pid", None),
                          "cpu_sample": (parts.get(i) or {}).get("cpu_sample"), "handler_ms": (parts.get(i) or {}).get("handler_ms"),
