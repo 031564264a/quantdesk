@@ -103,7 +103,7 @@ def test_account_scales_match_a_real_answer(monkeypatch):
     raw = b"".join(x.to_bytes(32, "big") for x in (0, 0xA217B21DE090000, 0xDE0B6B3A6124C83, 0xF800AEDBC9988703BA9242,
                                                    0x248FA63A4767443DE0EC705E96B8406D78AFD11C409AB, 1, 1))
     monkeypatch.setattr(u, "multicall", lambda calls, block="latest": [(True, raw)])
-    debt, hf = u.read_accounts({}, [A(1)])[A(1)]
+    debt, hf = u.read_accounts([A(1)])[A(1)]
     assert debt == pytest.approx(2.19, abs=0.01) and 0.9999 < hf < 1
 
 
@@ -324,7 +324,7 @@ def test_step_on_chain(env, monkeypatch):
     # 2 回目：同じ機会は数え直さず、依頼も出し直さない。60 秒たっても残っていれば依頼だけ出し直す
     r = u.step(st)
     assert r["sim_positive_step"] == 0 and "intents" not in r and r["sim_positive_now"] == 2
-    st["asked"][ALICE] -= u.INTENT_REPEAT_SEC
+    st["asked"][ALICE][0] -= u.ASK_GAP
     r = u.step(st)
     assert len(r["intents"]) == 1 and r["sim_positive_step"] == 0
     # 他人が清算した → won_race（こちらが先に試算でプラスを見ていた）
@@ -340,7 +340,7 @@ def test_probe_reads_profit_without_changing_state(env):
     pos = u.positions_of(st, ALICE)
     assert pos == [{"id": 0, "asset": env["coll"], "dec": 18, "coll": 900 * E18 // 12, "debt": 0},
                    {"id": 1, "asset": env["debt"], "dec": 18, "coll": 0, "debt": 90 * E18}]
-    pair = u.pick_pair(pos, u.read_prices(st), u.UNIT_USD, 1.0)
+    pair = u.pairs_of(pos, u.read_prices(st))[0]
     good, bad = [[env["cl"], 0, env["debt"]]], [[env["bad"], 0, env["debt"]]]
     got = u.probe(ALICE, pair, [(good, 90 * E18), (bad, 90 * E18), (good, 90 * E18)], reverts)
     assert [g["profit"] for g in got] == [gain(90 * E18, 12980) - 45 * E18 // 1000] * 2          # 1 件目が取り消されているので、3 件目も同じ額
