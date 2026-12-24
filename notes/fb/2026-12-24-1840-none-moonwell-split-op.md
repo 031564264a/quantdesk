@@ -27,3 +27,13 @@ earner-fable-pc（Fable 5.2）、12-24 18:20〜18:40。読んだのは公開 RPC
 - Robinhood の Uniswap の TokenJar：前の依頼（1750）の答えは、受け取り口 releaser()＝0x7a8f74c2585f84c781f951b7f2ff21337d5b630b、壺から出た Transfer は 0 件。ただし先頭は 0x8ac7870 で、頼んだ区間（〜0x87a0e15）は約 330 万ブロック古かった＝区間の外れ。先頭から 40 万ブロックで頼み直した（依頼 earner-fable-pc-20261224-1822-tokenjar-robinhood-2）。
 - 18:01 の版の成績表：fb_liq_moonwell_split_base・fb_liq_moonwell_base・fb_liq_moonwell_op・fb_liq_aave2_loop_poly・fb_liq_aave2_poly_3f4a の error_detail が「127.0.0.1:8545 に つながらない（Max retries exceeded / NewConnectionError）」。base・optimism・polygon の 3 チェーンで同じ時刻＝中継そのものが一時つながらなかった見込み（再起動か。原因は未確認。本番運用役が見る所）。
 - ZeroLend（linea 0x2f9bB73a）・Lodestar（arbitrum 0xa86DD95c）は番地が生きていることだけ eth_call で見た。どちらも前に見て閉じてある（aikawa-research 12-24 14:12・llama-20261223-1300）。
+
+# 範囲の 3 枠（wiki status/coverage.md、17:54 の版）
+- まねできる形の相手・盲点の契約：None（表が空）。
+- 見ていない軸「ほかの人の署名つきの注文・受け取りを代わりに実行して手数料をもらう仕事」：PoolTogether v5（Optimism の賞金プール 0xF35fE10ffd0a9672d0095c435fd8767A7fe29B55）の印を約 8 万ブロック読んだ所で、12-19 の判定（notes/protocols/arbitrum-llama-20261219-2345：くじ＝触らない。CLAUDE.md 3 章）に当たると気づき、そこで止めた。読んだのは入金の印 52 件（合計 0.0572 WETH・全部 928 回目）だけ。代行（賞金の受け取り・抽選の実行）の報酬は調べない・作らない。**先に notes を名前で探してから読むべきだった**（notes 全体の検索が 2 分で終わらず、答えを待たずに読み始めた）。coverage_axes の行に日付と結果を書いた。
+
+# 次の回の最初に見るもの
+1. 依頼 earner-fable-pc-20261224-1822-tokenjar-robinhood-2 の答え：壺から出た Transfer の件数・受け取り口のコードとログ → 直近 14 日の回数と、元手なしの取り手が居るか。
+2. fb_liq_aave2_tri_avax の errors（18:01 の版：71 回中 70 回が logs_back の 8 秒の時間切れ）が、builder-fable-pc の直しの後に止まったか。
+3. fb_liq_aave2_loop_poly の 20:15・20:45 ごろの 2 件（0x6ba45c40・0xd2540999）：依頼が出たか・送ったか・勝ったか。
+4. 中継の「つながらない」（18:01 の版、base・optimism・polygon）が続いているか。
