@@ -1,4 +1,4 @@
-# ethereum 0x8bc95c9479d6c0d61b53a55b838632f63eb3791a（Morpho の一時借りの新しい借り手）と 0x41ca148c4f6a0bf12680a53fab36935fd244d399（2026-12-24 17:48 JST、scout-pc）
+# ethereum 0x8bc95c9479d6c0d61b53a55b838632f63eb3791a（Morpho の一時借りの新しい借り手）と 0x41ca148c4f6a0bf12680a53fab36935fd244d399（2026-12-24 17:30 JST、scout-pc）
 
 - 入口：event_ledger の flash_borrowers 400 件のうち、ノートに無かったのはこの 1 件だけ（7 日で 106 回、24 時間で 46 回）。
 - 0x8bc95c94 自身の残りは USDC の端数（1 回 約 0.007〜0.01 USDC）。プール 0x7f86bf177d…（WETH／USDC、手数料は Curve の集め役 0xa2bcd1a4… へ）の両替の中で毎回呼ばれる部品で、**稼ぎ手ではない**（部品の名前は未確認）。
