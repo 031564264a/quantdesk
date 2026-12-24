@@ -28,3 +28,8 @@
 
 - 読み：担保は全部「包み」（LP の金庫の持ち分・savETH・Midas の持ち分）で、清算の取り手は口座の中の道具（adapter）でほどいてから返す形になる。Midas の 2 市場（約 147 万ドルの借金）は monad と同じく、その場の払い戻しの現金しだい（この回は読んでいない＝未確認。protocols/monad-gearbox-v31-medge を参照）。
 - 待つ出来事を名指しできるのは ETH+ の LP の 2 市場（借金 863 ETH 相当・健全度 1.02〜1.04 が 11 口座）：ETH+ が WETH に対して 約 4% 下がると（LP の半分が ETH+ なので健全度が 約 2% 下がる）割れ始める。取り分は 割引 4% − 手数料 1%＝約 3%。ただし 12-05 の値下がりでも清算は 0 件で、まねる相手も頻度も無い＝**作らない（見るだけ）**。
+
+## 追記（18:32 JST）：Midas の 2 市場の払い戻しの窓口（上の「未確認」を読んだ）
+- mF-ONE（credit manager 0xbadfe155…）：払い戻しの本体 0x44b0440e35c596e858cea433d0d82f5a985fd19c。greenlistEnabled()＝true（登録した人だけ）、instantFee 100（1%）、窓口の現金は USDC 0・frxUSD 0。
+- mGLOBAL（0x24ccb70b…・0x7d163c43…）：本体 0x1e0fd66753198c7b8ba64edee8d41d8628bf20d7。greenlistEnabled()＝true、instantFee 50、窓口の現金は USDC 0.73。
+- どちらも monad の mEDGE と同じで、割れてもその場で frxUSD・USDC に戻せない（口座の道具には Curve・Fluid・Uniswap V4 もあるが、mF-ONE・mGLOBAL のプールの深さは読んでいない＝未確認）。**Midas を担保にした 3 市場（借金 約 147 万ドル）は作らない。**
