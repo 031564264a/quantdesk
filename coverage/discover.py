@@ -71,7 +71,79 @@ def fetch_all():
             time.sleep(7)
         return out
 
+    def l2beat():
+        """一覧には橋・証明器・DeFi もまざるので、1 件ずつ読んで layer（layer2・layer3）があるものだけ残す。"""
+        ids = [p["id"] for p in get_json("https://api.ethbeat.org/v1/projects", timeout=60) if not p.get("isArchived")]
+
+        def one(i):
+            try:
+                d = get_json(f"https://api.ethbeat.org/v1/project/{i}", timeout=30)
+                return {k: d.get(k) for k in ("id", "slug", "name", "chainId", "layer", "type", "hostChain", "stacks", "stage")}
+            except Exception:  # noqa: BLE001
+                return None
+        with ThreadPoolExecutor(6) as ex:
+            return [d for d in ex.map(one, ids) if d and d.get("layer") in ("layer2", "layer3")]
+
+    def dexscreener():
+        """DEX Screener には全件の一覧が無いので、よく使われるトークン名で検索し、出てきた (チェーン, DEX) の組を集める。"""
+        seen = {}
+        for q in DS_QUERIES:
+            try:
+                j = get_json("https://api.dexscreener.com/latest/dex/search?q=" + q, timeout=30)
+            except Exception:  # noqa: BLE001
+                continue
+            for pr in j.get("pairs") or []:
+                k = (pr.get("chainId"), pr.get("dexId"))
+                o = seen.setdefault(k, {"chainId": k[0], "dexId": k[1], "pairs": 0, "liq_usd": 0, "labels": []})
+                o["pairs"] += 1
+                o["liq_usd"] += (pr.get("liquidity") or {}).get("usd") or 0
+                for lb in pr.get("labels") or []:
+                    if lb not in o["labels"]:
+                        o["labels"].append(lb)
+            time.sleep(0.3)
+        return list(seen.values())
+
+    def cmc_exchanges():
+        """CoinMarketCap の公開ページが使っている一覧（鍵の要らない読み取り。公式の API は鍵が要るので使わない）。"""
+        out = []
+        for start in range(1, 3000, 100):
+            j = get_json(f"https://api.coinmarketcap.com/data-api/v3/exchange/listing?start={start}&limit=100", timeout=40, tries=3)
+            rows = (j.get("data") or {}).get("exchanges") or []
+            out += rows
+            if len(rows) < 100:
+                break
+            time.sleep(1)
+        return out
+
+    def gh_hyperlane():
+        """GitHub hyperlane-xyz/hyperlane-registry：チェーンごとの metadata.yaml（chainId・RPC・種類）。"""
+        import yaml
+        names = [x["name"] for x in get_json("https://api.github.com/repos/hyperlane-xyz/hyperlane-registry/contents/chains", timeout=40)
+                 if x.get("type") == "dir"]
+
+        def one(n):
+            try:
+                import requests
+                t = requests.get(f"https://raw.githubusercontent.com/hyperlane-xyz/hyperlane-registry/main/chains/{n}/metadata.yaml", timeout=20).text
+                return yaml.safe_load(t)
+            except Exception:  # noqa: BLE001
+                return None
+        with ThreadPoolExecutor(8) as ex:
+            return [m for m in ex.map(one, names) if isinstance(m, dict)]
+
+    def gh_llama_adapters():
+        """GitHub DefiLlama/DefiLlama-Adapters の projects/ のフォルダ名（API の一覧に出る前のプロトコルも入っている）。"""
+        top = get_json("https://api.github.com/repos/DefiLlama/DefiLlama-Adapters/git/trees/main", timeout=40)
+        sha = next(x["sha"] for x in top["tree"] if x["path"] == "projects")
+        return [x["path"] for x in get_json(f"https://api.github.com/repos/DefiLlama/DefiLlama-Adapters/git/trees/{sha}", timeout=60)["tree"]]
+
     jobs = {
+        # L2BEAT：l2beat.com の API は 12-15 に終了し、後継の api.ethbeat.org へ転送される（12-24 オーナー確認のうえ使用）
+        "l2beat": l2beat,
+        "dexscreener": dexscreener,
+        "coinmarketcap_exchanges": cmc_exchanges,
+        "github_hyperlane_registry": gh_hyperlane,
+        "github_defillama_adapters": gh_llama_adapters,
         "ethereum_lists": lambda: get_json("https://chainid.network/chains.json"),
         "chainlist": lambda: get_json("https://chainlist.org/rpcs.json"),
         "llama_chains": lambda: get_json("https://api.llama.fi/v2/chains"),
@@ -88,7 +160,8 @@ def fetch_all():
     with ThreadPoolExecutor(6) as ex:
         list(ex.map(lambda kv: grab(*kv), jobs.items()))
     # 回数の制限がある情報源は、取れなかった回は前回の取得分を使う（使ったことを sources に残す）
-    for name in ("geckoterminal_networks", "coingecko_exchanges", "coingecko_derivatives", "coingecko_platforms"):
+    for name in ("geckoterminal_networks", "coingecko_exchanges", "coingecko_derivatives", "coingecko_platforms", "dexscreener",
+                 "coinmarketcap_exchanges", "github_hyperlane_registry", "github_defillama_adapters", "l2beat"):
         if raw.get(name):
             save(f"cache_{name}.json", {"at": now(), "rows": raw[name]})
         else:
@@ -103,6 +176,12 @@ def fetch_all():
         raw["nonevm_seed"] = []
         src["nonevm_seed"] = {"ok": False, "error": str(e)[:200]}
     return raw, src
+
+
+DS_QUERIES = ["WETH", "USDC", "USDT", "WBTC", "DAI", "ETH", "BTC", "SOL", "BNB", "MATIC", "AVAX", "TRX", "TON", "SUI", "APT", "NEAR", "ATOM",
+              "OSMO", "INJ", "SEI", "HYPE", "S", "MNT", "CRO", "KAVA", "CELO", "GLMR", "FTM", "ONE", "XDAI", "WMATIC", "WBNB", "WAVAX", "stETH",
+              "wstETH", "USDe", "FRAX", "LINK", "UNI", "AAVE", "CAKE", "PEPE", "DOGE", "XRP", "ADA", "HBAR", "ALGO", "EGLD", "STX", "ICP", "FLR",
+              "CORE", "BERA", "MON", "PLS", "KLAY", "KAIA", "ROSE", "METIS", "ZK", "STRK", "OP", "ARB", "BLAST", "MODE", "TAIKO", "LINEA"]
 
 
 def usable_rpc(u):
@@ -148,6 +227,7 @@ def merge_chains(raw):
             if usable_rpc(u):
                 (r["ws"] if u.startswith("ws") else r["rpc"]).append(u)
         r["native_symbol"] = (c.get("nativeCurrency") or {}).get("symbol")
+        r["explorers"] = [{"url": e.get("url"), "standard": e.get("standard"), "name": e.get("name")} for e in c.get("explorers") or [] if e.get("url")]
     for c in raw.get("chainlist") or []:
         cid = c.get("chainId")
         if not cid:
@@ -239,6 +319,42 @@ def merge_chains(raw):
         add_src(r, "geckoterminal")
         add_alias(r, a.get("name"), n.get("id"))
         r["geckoterminal_id"] = n.get("id")
+    for m in raw.get("github_hyperlane_registry") or []:
+        proto, cid, nm = m.get("protocol"), m.get("chainId"), m.get("displayName") or m.get("name")
+        if proto == "ethereum" and isinstance(cid, int):
+            r = rec(f"eip155:{cid}", nm, "evm")
+        elif proto in ("cosmos", "cosmosnative") and cid:
+            r = rec(f"cosmos:{cid}", nm, "cosmos")
+        else:
+            s_ = slug(m.get("name"))
+            r = chains[alias[s_]] if s_ in alias else rec(f"{proto or 'name'}:{s_}", nm, proto or "unknown")
+        add_src(r, "github_hyperlane_registry")
+        add_alias(r, m.get("name"), m.get("displayName"))
+        if m.get("isTestnet"):
+            r["testnet"] = True
+        if proto == "ethereum":
+            for x in m.get("rpcUrls") or []:
+                if usable_rpc(x.get("http")):
+                    r["rpc"].append(x["http"])
+            for e in m.get("blockExplorers") or []:
+                if e.get("apiUrl") or e.get("url"):
+                    r.setdefault("explorers", []).append({"url": e.get("url"), "api": e.get("apiUrl"), "standard": e.get("family"), "name": e.get("name")})
+    for p in raw.get("l2beat") or []:
+        cands = [slug(p.get("slug")), slug(p.get("name")), slug(p.get("id"))]
+        key = f"eip155:{p['chainId']}" if isinstance(p.get("chainId"), int) else next((alias[x] for x in cands if x and x in alias), None)
+        r = (chains.get(key) or rec(key, p.get("name"), "evm")) if key else rec(f"name:{slug(p.get('slug') or p.get('name'))}", p.get("name"), "unknown")
+        r["l2_type"], r["l2_host"] = p.get("type"), p.get("hostChain")
+        add_src(r, "l2beat")
+        add_alias(r, p.get("name"), p.get("slug"))
+        r["l2_stacks"] = p.get("stacks")
+    for d in raw.get("dexscreener") or []:
+        s_ = slug(d.get("chainId"))
+        if not s_:
+            continue
+        r = chains[alias[s_]] if s_ in alias else rec(f"name:{s_}", d.get("chainId"), "unknown")
+        add_src(r, "dexscreener")
+        add_alias(r, d.get("chainId"))
+        r["dexscreener_id"] = d.get("chainId")
     # DefiLlama の protocols にだけ名前が出るチェーン（v2/chains に無いもの）
     seen = set()
     for p in raw.get("llama_protocols") or []:
@@ -282,6 +398,30 @@ def merge_protocols(raw, alias):
             r["sources"].append("defillama_dexs")
         r["dex_volume_24h_usd"] = p.get("total24h")
         r["chains"] = sorted(set(r["chains"]) | {ck(c) for c in p.get("chains") or []})
+    # DEX Screener：DEX の id を既存の名前に寄せ、寄らないものを「DefiLlama に無い DEX」として足す
+    bases = {re.sub(r"(v\d+|amm|clmm|swap|finance|exchange|protocol|dex)$", "", slug(x)) for p in protos.values() for x in (p["slug"], p["name"]) if x}
+    bases |= {slug(p["slug"]) for p in protos.values()}
+    for d in raw.get("dexscreener") or []:
+        did = slug(d.get("dexId"))
+        if not did:
+            continue
+        b = re.sub(r"(v\d+|amm|clmm|swap|finance|exchange|protocol|dex)$", "", did)
+        hit = did in bases or b in bases or any(x.startswith(b) for x in bases if len(b) >= 5)
+        if hit:
+            continue
+        r = protos.setdefault("ds-" + did, {"slug": "ds-" + did, "name": d.get("dexId"), "category": "Dexs", "chains": [], "tvl_usd": None,
+                                            "sources": ["dexscreener"], "illegal": False, "has_liquidation_category": False,
+                                            "has_arb_category": True, "chain_tvl": {}, "not_on_defillama": True})
+        r["chains"] = sorted(set(r["chains"]) | {ck(d.get("chainId"))})
+    # GitHub の DefiLlama-Adapters：API の一覧のどのプロトコルにも使われていないフォルダ（一覧に出る前・外されたもの）
+    mods = {(p.get("llama_module") or "").split("/")[0].lower() for p in protos.values()}
+    for name in raw.get("github_defillama_adapters") or []:
+        if name.lower() in mods or name.startswith(("helper", "config", ".")) or name.endswith((".js", ".json", ".md")):
+            continue
+        protos.setdefault("gh-" + slug(name), {"slug": "gh-" + slug(name), "name": name, "category": None, "chains": [], "tvl_usd": None,
+                                               "sources": ["github_defillama_adapters"], "illegal": False, "has_liquidation_category": False,
+                                               "has_arb_category": False, "chain_tvl": {}, "not_on_defillama": True,
+                                               "url": f"https://github.com/DefiLlama/DefiLlama-Adapters/tree/main/projects/{name}"})
     return protos
 
 
@@ -382,6 +522,15 @@ def merge_venues(raw):
                                    "country": e.get("country"), "derivatives_oi_btc": e.get("open_interest_btc"),
                                    "volume_24h_btc": e.get("trade_volume_24h_btc"), "sources": ["coingecko_derivatives"],
                                    "ccxt_id": None, "url": e.get("url"), "perp_pairs": e.get("number_of_perpetual_pairs")}
+    for e in raw.get("coinmarketcap_exchanges") or []:
+        s_ = slug(e.get("name"))
+        v = venues.get(s_) or venues.get(slug(re.sub(r"exchange|global|\.com", "", e.get("name") or "", flags=re.I)))
+        if v:
+            v["sources"].append("coinmarketcap")
+        else:
+            venues["cmc" + s_] = {"key": "cmc:" + str(e.get("slug")), "name": e.get("name"), "kind": "dex" if e.get("dexStatus") else "spot",
+                                  "sources": ["coinmarketcap"], "ccxt_id": None, "url": "https://coinmarketcap.com/exchanges/" + str(e.get("slug")),
+                                  "cmc_status": e.get("status")}
     CC_ALIAS = {"coinbaseexchange": "coinbase", "okx": "okx", "gate": "gate", "htx": "htx", "cryptocomexchange": "cryptocom",
                 "binanceus": "binanceus", "kucoin": "kucoin", "bitgetfutures": "bitget"}
     by_name = {}
@@ -408,7 +557,7 @@ def main():
     venues, ccxt_ver = merge_venues(raw)
     # 重複排除の数字（要件 2）：情報源ごとの行数の合計 → まとめた後の数
     raw_rows = sum(len(raw.get(k) or []) for k in ("ethereum_lists", "chainlist", "llama_chains", "coingecko_platforms",
-                                                   "cosmos_registry", "nonevm_seed", "geckoterminal_networks"))
+                                                   "cosmos_registry", "nonevm_seed", "geckoterminal_networks", "github_hyperlane_registry", "dexscreener", "l2beat"))
     prev = load("chains.json", {})
     prev_p = load("protocols.json", {})
     new_chains = sorted(set(chains) - set(prev)) if prev else []

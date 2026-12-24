@@ -84,3 +84,44 @@ def test_no_send_or_sign_in_coverage_code():
             assert b not in s, f"{p.name}: {b}"
         if p.name != "common.py":      # common.py は「中継を通さない」と説明に書いているだけ
             assert "127.0.0.1:8545" not in s, p.name
+
+
+def test_enum_verdict_needs_family_borrow_and_open_permission():
+    """列挙の段：「清算ができる」は 系統を読めた＋借入がある＋だれでも呼べる の 3 つがそろったときだけ。"""
+    import enum_scan as E
+    c = {"name": "x"}
+
+    def m(family, perm, sub):
+        r = E.mk("eip155:1", c, "0x" + "ab" * 20, family, "test")
+        r["permission"], r["sub_with_borrow"], r["sim"] = perm, sub, "s"
+        return E.finish(r)["status"]
+    assert m("aave_v3", "open", 3) == "can"
+    assert m("aave_v3", "open", 0) == "no_borrow"
+    assert m("aave_v3", "denied", 3) == "infeasible"
+    assert m("aave_v3", "unclear", 3) == "unexplored"
+    assert m("unknown", "open", 3) == "unexplored"
+
+
+def test_enum_v2_swap_sim_reads_callback():
+    """v2 型の池の試算：置いたコードが返す (sender, amount0) を読んで、池が送り出して呼び戻しまで進んだことを確かめる。"""
+    import enum_scan as E
+    from common import RpcError
+
+    class Fake:
+        def __init__(self, msg):
+            self.msg = msg
+
+        def call(self, *a, **k):
+            raise RpcError(self.msg)
+    good = '{"code": 3, "message": "execution reverted", "data": "0x' + E.QUOTER[2:].rjust(64, "0") + hex(1234)[2:].rjust(64, "0") + '"}'
+    assert E.quote_v2(Fake(good), "0xpool", True, 1234, "latest") == (True, None)
+    assert E.quote_v2(Fake(good), "0xpool", True, 999, "latest")[0] is False
+    assert E.quote_v2(Fake('{"code": -32602, "message": "too many arguments"}'), "0xpool", True, 1, "latest")[0] is None
+    assert E.quote_v2(Fake('{"code": 3, "message": "execution reverted: LOCKED"}'), "0xpool", True, 1, "latest")[0] is False
+
+
+def test_nonevm_multi_counts_only_pools_with_liquidity():
+    """非 EVM の池の集計：残高のある池だけを数え、同じ組に 2 つ以上ある組を候補にする（組の向きは問わない）。"""
+    import nonevm_scan as N
+    r = N.multi([("a", "b", True), ("b", "a", True), ("a", "c", True), ("a", "c", False), ("x", None, True)])
+    assert r == {"pools": 5, "pools_with_liquidity": 3, "pairs": 2, "pairs_multi_pool": 1}
