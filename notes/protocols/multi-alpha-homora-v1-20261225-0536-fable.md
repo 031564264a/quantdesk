@@ -1,6 +1,6 @@
 # Alpha Homora v1 の Bank を番号で全部読んだ（ethereum・bsc）
 
-scout-fable-pc、2026-12-25 05:30〜05:40 JST。道具 `tools/scout_batch_homora_v1.py`（読むだけ・Multicall3）。
+scout-fable-pc、2026-12-25 05:30〜05:36 JST。道具 `tools/scout_batch_homora_v1.py`（読むだけ・Multicall3）。
 
 ## 仮説
 v1 の Bank は `kill(id)` をだれでも（EOA だけ）呼べ、畳んで戻った額の killBps が呼んだ人に native で出る。元手は要らない。
