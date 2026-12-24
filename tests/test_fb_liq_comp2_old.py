@@ -1,4 +1,4 @@
-"""bots/fb_liq_comp2_old_aurora・_arb・_poly と fb_liq_comp2_basic_iotex のテスト（tests/test_fb_liq_impermax.py を写した）。
+"""bots/fb_liq_comp2_old_aurora・_arb・_poly ・fb_liq_comp2_basic_iotex・fb_liq_sumer_arb・_bera のテスト（tests/test_fb_liq_impermax.py を写した）。
 
 前半はネットワークなし。後半は anvil に Compound v2 型の市場と池のまね（fb_liq_comp2_old_arb の contracts/test/Mocks.sol）と、
 共有の実行契約そのもの（live/shared/Executor.sol）を置き、単位が作る calldata を流す（anvil・solc が無ければ飛ばす）。
@@ -18,8 +18,8 @@ from eth_abi import encode
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-UNITS = ("fb_liq_comp2_old_aurora", "fb_liq_comp2_old_arb", "fb_liq_comp2_old_poly", "fb_liq_comp2_basic_iotex")
-LIVE = ("fb_liq_comp2_old_arb", "fb_liq_comp2_old_poly")
+UNITS = ("fb_liq_comp2_old_aurora", "fb_liq_comp2_old_arb", "fb_liq_comp2_old_poly", "fb_liq_comp2_basic_iotex", "fb_liq_sumer_arb", "fb_liq_sumer_bera")
+LIVE = ("fb_liq_comp2_old_arb", "fb_liq_comp2_old_poly", "fb_liq_sumer_arb", "fb_liq_sumer_bera")
 E18 = 10 ** 18
 
 
@@ -83,7 +83,7 @@ def test_config_is_well_formed(u):
 
 
 def test_units_differ_only_in_config():
-    """本体は 4 つとも同じ（1 つ直したら全部を直すため）。違うのは先頭の設定だけ。"""
+    """本体は全部同じ（1 つ直したら全部を直すため）。違うのは先頭の設定だけ。"""
     body = {(ROOT / "bots" / n / "unit.py").read_text(encoding="utf-8").split('MULTICALL3 = "', 1)[1] for n in UNITS}
     assert len(body) == 1
 
@@ -154,14 +154,14 @@ def chain():
 class Env:
     """借入の通貨 D（6 桁のドル）・担保の通貨 C（1 枚 2 ドル、18 桁）・現金 W（1 枚 2 ドル、18 桁。C とは別）。"""
 
-    def __init__(self, u, chain, monkeypatch, venue, pull=False):
+    def __init__(self, u, chain, monkeypatch, venue, pull=False, sumer=False):
         self.u, (self.url, self.arts) = u, chain
         self.me = _rpc(self.url, "eth_accounts", [])[0]
         t, d = self.t, self.d
         self.D, self.C, self.W = d("Token"), d("Token"), d("Token")
         self.orc = d("Oracle")
-        self.com = d("Comptroller", ["address"], [self.orc])
-        self.cD, self.cC, self.cW = (d("CToken", ["address", "address"], [x, self.com]) for x in (self.D, self.C, self.W))
+        self.com = d("SumerComptroller" if sumer else "Comptroller", ["address"], [self.orc])
+        self.cD, self.cC, self.cW = (d("SumerToken" if sumer else "CToken", ["address", "address"], [x, self.com]) for x in (self.D, self.C, self.W))
         for c, p in ((self.cD, 10 ** 30), (self.cC, 2 * E18), (self.cW, 2 * E18)):
             t(self.com, "add(address)", ["address"], [c])
             t(self.orc, "set(address,uint256)", ["address", "uint256"], [c, p])
@@ -185,7 +185,7 @@ class Env:
                 t(p, "sync()")
                 t(f2, "set(address,address,address)", ["address"] * 3, [a, b, p])
         for k, v in (("RELAY", self.url), ("COMPS", (("mock", self.com, None, pull),)), ("CASH", {self.D: (6, None), self.W: (18, self.cW)}), ("NATIVE_REF", self.cW),
-                     ("NATIVE_C", ()), ("V3_FACTORIES", ((f3, "uint24", (500, 3000)),)), ("V2_FACTORIES", ((f2, 30, router, True),)), ("SEEDS", {}),
+                     ("NATIVE_C", ()), ("V3_FACTORIES", ((f3, "uint24", (500, 3000)),)), ("SUMER", sumer), ("V2_FACTORIES", ((f2, 30, router, True),)), ("SEEDS", {}),
                      ("OVERRIDE_OK", True), ("BACK_FLOOR", 1), ("LOG_CHUNK", 5000), ("L1_USD", 0.0)):
             monkeypatch.setattr(u, k, v)
 
@@ -309,3 +309,19 @@ def test_without_state_override_nothing_is_claimed_before_the_contract_exists(ch
     monkeypatch.setattr(u, "RUNNER_CTX", {"executors": {u.CHAIN: ex}}, raising=False)
     r = u.step({})
     assert r["sim_positive_step"] == 1 and len(r["intents"]) == 1
+
+
+@need_evm
+def test_sumer_kind_reads_its_own_functions(chain, monkeypatch):
+    """Sumer 型：getAccountLiquidity・closeFactor・報奨の関数は取り消される。別の関数と並びで読み、同じ通貨どうしの清算（実例の形）を通す。"""
+    u = load("fb_liq_sumer_arb")
+    e = Env(u, chain, monkeypatch, "v3", sumer=True)
+    who = e.borrower(7, e.cW, 100 * E18, e.cW, 151 * E18)
+    ex = e.d("SharedExecutor", ["address"], [e.me])
+    monkeypatch.setattr(u, "RUNNER_CTX", {"executors": {u.CHAIN: ex}}, raising=False)
+    monkeypatch.setattr(u, "SEEDS", {"mock": (who,)})
+    r = u.step({})
+    assert r["errors"] == 0 and r["sim_positive_step"] == 1 and r["candidate"]["user"] == who, r
+    before = e.bal(e.W, e.me)
+    e.tx({"to": ex, "data": r["intents"][0]["data"]})
+    assert abs((e.bal(e.W, e.me) - before) * 2 / E18 - r["candidate"]["profit_usd"]) < 0.001

@@ -1,0 +1,22 @@
+name: fb_liq_sumer_arb
+author: earner/opus-5.6
+type: liquidation            # Compound v2 型の清算。先に借入の通貨を受け取る → 返済 → 担保を引き出す → 池へ払う → 残りを現金に、を 1 取引
+template: none
+chain: arbitrum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "利息だけで割れる（借金も担保も wstETH の回し借り）", counterpart: active, competition: いる（少ない。約 78 日で 4 者以上）, capital: フラッシュ}
+earner_evidence: >
+  Arbitrum の Sumer の清算者（受領書を 12-25 に読んだ。どれも元手なしで、借金も担保も wstETH）：
+  0x5ac9bc14376bf2727c6211960cf3cec1e2f295bd（tx 0x9b28eb22b7b1d0581f7164619dfe98773da45cd76aa88e1cc5405fbfdef1ff0a、+0.006260 wstETH。tx 0x5bd4503848b8882a63667e1e27c6dec42b38e95f598de22af1a39bd8ca13077c、+0.014683 wstETH）、
+  0x10d1b4a53ed2702632386adde9232b6b1bf39ae6（tx 0xf7273bba1b13b74468f5a67d07e0b358b1b340bdb60a42b46d324498648ee89f、ブロック 535530417、+0.008514 wstETH）、
+  0xeb413e39ebacfcfaae52404c971b66c5ca609ddd（tx 0xfc674935b2bb8e73c17e8d8817dd4b9f06bbfeb83f8bdee97a2d8d897bbb8072、+0.027489 wstETH）。
+expectation:
+  expected: "1 回 約 11〜50 ドル（返済の 1.75%）、約 10〜14 日に 1 回。ガスは 約 0.03 ドル。未実現"
+  good_signs: ["sim_positive_step が出る", "nearest_usd の余裕が 0 に近づく"]
+  bad_signs: ["last_takes に lost_race だけが並ぶ", "misses が no_route・sim_revert_protocol だけ", "errors が毎回"]
+  compare: ["race_cum", "misses の cap_usd", "borrowers と log_back"]

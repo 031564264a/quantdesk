@@ -28,12 +28,12 @@ contract Oracle {
 contract Comptroller {
     address[] ms;
     Oracle public oracle;
-    uint256 public closeFactorMantissa = 0.5e18;
-    uint256 public liquidationIncentiveMantissa = 1.1e18;
     constructor(Oracle o) { oracle = o; }
     function add(address m) external { ms.push(m); }
     function getAllMarkets() external view returns (address[] memory) { return ms; }
-    function getAccountLiquidity(address a) public view returns (uint256, uint256, uint256) {
+    function shortOf(address a) external view returns (uint256 s) { (, , s) = _liq(a); }
+    function getAccountLiquidity(address a) public view virtual returns (uint256, uint256, uint256) { return _liq(a); }
+    function _liq(address a) internal view returns (uint256, uint256, uint256) {
         uint256 c; uint256 d;
         for (uint256 i; i < ms.length; i++) {
             uint256 p = oracle.getUnderlyingPrice(ms[i]);
@@ -42,6 +42,8 @@ contract Comptroller {
         }
         return c > d ? (uint256(0), c - d, uint256(0)) : (uint256(0), uint256(0), d - c);
     }
+    function closeFactorMantissa() external view virtual returns (uint256) { return 0.5e18; }
+    function liquidationIncentiveMantissa() external view virtual returns (uint256) { return 1.1e18; }
 }
 
 contract CToken {      // 1 枚 ＝ 中の通貨 2
@@ -61,10 +63,10 @@ contract CToken {      // 1 枚 ＝ 中の通貨 2
         for (uint256 i; i < who.length; i++) { debt[who[i]] += owed[who[i]]; owed[who[i]] = 0; }
         return 0;
     }
-    function getAccountSnapshot(address a) external view returns (uint256, uint256, uint256, uint256) { return (0, balanceOf[a], debt[a], 2e18); }
+    function getAccountSnapshot(address a) external view virtual returns (uint256, uint256, uint256, uint256) { return (0, balanceOf[a], debt[a], 2e18); }
     function liquidateBorrow(address b, uint256 repay, address coll) external returns (uint256) {
         accrueInterest(); CToken(coll).accrueInterest();
-        (, , uint256 short) = com.getAccountLiquidity(b);
+        uint256 short = com.shortOf(b);
         if (short == 0) return 3;                    // 取り消さず番号だけ返す（本物の古い市場と同じ）
         if (repay > debt[b] / 2) return 17;
         Token(underlying).transferFrom(msg.sender, address(this), repay);
@@ -80,6 +82,20 @@ contract CToken {      // 1 枚 ＝ 中の通貨 2
         if (n * 2 > getCash()) return 14;
         balanceOf[msg.sender] -= n; Token(underlying).transfer(msg.sender, n * 2); return 0;
     }
+}
+
+// Sumer 型：読む関数の名前と答えの並びが違う
+contract SumerComptroller is Comptroller {
+    constructor(Oracle o) Comptroller(o) {}
+    function getAccountLiquidity(address) public pure override returns (uint256, uint256, uint256) { revert(); }
+    function closeFactorMantissa() external pure override returns (uint256) { revert(); }
+    function liquidationIncentiveMantissa() external pure override returns (uint256) { revert(); }
+    function getHypotheticalAccountLiquidity(address a, address, uint256, uint256) external view returns (uint256 l, uint256 s) { (, l, s) = _liq(a); }
+}
+
+contract SumerToken is CToken {
+    constructor(address u, Comptroller c) CToken(u, c) {}
+    function getAccountSnapshot(address a) external view override returns (uint256, uint256, uint256, uint256) { return (balanceOf[a], debt[a], 2e18, 1e18); }
 }
 
 interface ICb {

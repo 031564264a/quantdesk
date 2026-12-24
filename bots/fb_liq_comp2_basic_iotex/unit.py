@@ -49,6 +49,7 @@ V3_FACTORIES = (("0xf36788bf206f75f29f99aa9d418fd8164b3b8198", "uint24", (100, 5
 # Uniswap v2 型の工場：(番地, 手数料 bps, ルーター, 先に受け取れるか＝呼び返しが uniswapV2Call か)
 V2_FACTORIES = (("0xda257cbe968202dea212bbb65ab49f174da58b9d", 30, "0x147cdae2bf7e809b9789ad0765899c06b361c5ce", False),)
 OVERRIDE_OK = False   # eth_call で仮の置き場所（state override）が使えるか（12-24 に公開ノードで確かめた）
+SUMER = False   # Sumer 型（読む関数の名前と答えの並びが違う Compound v2 の分かれ）か
 L1_USD = 0.0
 CHUNK, ACC_N = 100, 20   # まとめ読みの数と、利息を足して読む人数
 LOG_CHUNK, FWD_START, BACK_FLOOR = 5000, 20000, 12000000
@@ -69,6 +70,7 @@ MARKETS_TTL, POOLS_TTL, FULL_EVERY_SEC, RESEND_SEC, SKIP_SEC = 6 * 3600, 3600, 6
 HOT_N, TURN_N = 40, 40                                       # 利息を足して毎回読む人数（余裕の少ない順）と、順番に回す人数
 MAX_TRY, MAX_TODO, STEP_BUDGET_SEC = 14, 5, 60
 LOG_ADDRS, MIN_CHUNK = 10, 100
+SUMER_CF, SUMER_INC = E18 // 2, 11 * E18 // 10
 SQRT_MIN, SQRT_MAX = 4295128740, 1461446703485210103287273052203988822378723970341
 SESSION = requests.Session()
 
@@ -171,12 +173,13 @@ def load_markets(state, now):
     out = []
     for name, comp, usd_ref, pull in COMPS:
         allm, cf, inc, orc = multicall([(comp, cd(s)) for s in ("getAllMarkets()", "closeFactorMantissa()", "liquidationIncentiveMantissa()", "oracle()")])
-        if allm is None or not num(cf) or not num(inc) or not addr(orc):
+        cf, inc = num(cf) or SUMER_CF, num(inc) or SUMER_INC      # Sumer 型は読む関数が無い（控えめな定数で上限を決め、儲けは試算で見る）
+        if allm is None or not addr(orc):
             raise ValueError("市場が読めない：" + name)
         cts = [a.lower() for a in decode(["address[]"], allm)[0]]
         und = multicall([(c, cd("underlying()")) for c in cts if c not in NATIVE_C])
         it = iter(und)
-        out.append({"name": name, "comp": comp, "ref": usd_ref, "pull": pull, "cf": num(cf), "inc": num(inc), "oracle": addr(orc),
+        out.append({"name": name, "comp": comp, "ref": usd_ref, "pull": pull, "cf": cf, "inc": inc, "oracle": addr(orc),
                     "ct": [(c, None if c in NATIVE_C else addr(next(it))) for c in cts]})
     state["mk"], state["mk_t"] = out, now
     return out
@@ -190,6 +193,20 @@ def pulls(m):
 def before(m):
     """読む前に同じ eth_call の中で呼ぶもの：値段の更新（ある市場だけ）と、全市場の利息。"""
     return pulls(m) + [(c, cd("accrueInterest()")) for c, _ in m["ct"]]
+
+
+def ask_liquidity(m, a):
+    """余裕・不足を聞く呼び出し。Sumer 型の getAccountLiquidity は取り消されるので、増減 0 の getHypotheticalAccountLiquidity で聞く。"""
+    if SUMER:
+        return m["comp"], cd("getHypotheticalAccountLiquidity(address,address,uint256,uint256)", a, m["ct"][0][0], 0, 0)
+    return m["comp"], cd("getAccountLiquidity(address)", a)
+
+
+def told(g):
+    """答え → (余裕, 不足)。読めなければ None。Sumer 型は 2 語、ふつうは (エラー番号, 余裕, 不足)。"""
+    if SUMER:
+        return (num(g), num(g, 1)) if num(g, 1) is not None else None
+    return (num(g, 1), num(g, 2)) if num(g, 2) is not None and num(g) == 0 else None
 
 
 def load_prices(mk):
@@ -332,7 +349,7 @@ def liquidity(m, users, acc=True):
     out, todo = {}, [users[i:i + n] for i in range(0, len(users), n)]
     while todo:
         part = todo.pop()
-        calls = pre + [(m["comp"], cd("getAccountLiquidity(address)", a)) for a in part]
+        calls = pre + [ask_liquidity(m, a) for a in part]
         try:
             got = multicall(calls, len(calls))[len(pre):]
         except RpcError:
@@ -343,8 +360,8 @@ def liquidity(m, users, acc=True):
             todo += [part[:len(part) // 2], part[len(part) // 2:]]
             continue
         for a, g in zip(part, got):
-            if num(g, 2) is not None and num(g) == 0:
-                out[a] = (num(g, 1), num(g, 2))
+            if told(g):
+                out[a] = told(g)
             elif not acc:
                 out[a] = (0, 0)                                # 値段が古いなどで市場が断る人。清算も断られるので、次の全員読みまで見ない
     return out
@@ -358,8 +375,11 @@ def positions(m, user):
     out = []
     for i, (c, u_) in enumerate(m["ct"]):
         s, cash = got[2 * i], got[2 * i + 1]
-        if num(s, 3) is not None and num(s) == 0 and (num(s, 1) or num(s, 2)):
-            out.append({"ct": c, "und": u_, "bal": num(s, 1), "debt": num(s, 2), "ex": num(s, 3), "cash": num(cash) or 0})
+        if num(s, 3) is None:
+            continue
+        w = (0, num(s), num(s, 1), num(s, 2)) if SUMER else [num(s, j) for j in range(4)]       # Sumer 型の並びは（担保, 借金, 換算, 割引）
+        if w[0] == 0 and (w[1] or w[2]):
+            out.append({"ct": c, "und": u_, "bal": w[1], "debt": w[2], "ex": w[3], "cash": num(cash) or 0})
     return out
 
 
