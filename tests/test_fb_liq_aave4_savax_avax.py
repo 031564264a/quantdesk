@@ -169,6 +169,19 @@ def test_scan_stops_at_the_first_block(monkeypatch):
     assert st["back_floor"] <= st["back"]
 
 
+def test_running_state_takes_the_raised_floor(monkeypatch):
+    """12-24 13:05：下限を 8,900 万から、担保も借金も 0 だと確かめた 9,030 万に上げた。動いている途中の状態でも新しい下限で止まる。"""
+    asked = []
+    monkeypatch.setattr(u, "get_logs", lambda a, b: asked.append((a, b)) or [])
+    head, res = 103_940_000, {"fail_kind": {}, "errors": 0}
+    st = {"fwd": head - 100, "back": u.FIRST_BLOCK + 2 * u.LOG_CHUNK, "back_floor": 89_000_000, "chunk": 5000, "borrowers": {}}
+    for _ in range(2):
+        st["heavy_t"] = 0
+        u.scan(st, head, res)
+    old_side = [a for a, b in asked if b < head - 100]
+    assert old_side == [u.FIRST_BLOCK + u.LOG_CHUNK, u.FIRST_BLOCK] and st["back"] == st["back_floor"] == u.FIRST_BLOCK and res["errors"] == 0
+
+
 # ---------- anvil ----------
 
 def _rpc(url, m, p):
