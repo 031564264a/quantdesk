@@ -57,6 +57,11 @@ contract MockV3 {
     address public token1;
     uint256 public rate;
     uint256 public fee;
+    uint256 public cap; // 0 でなければ、1 回に受け取る量はここまで（売り場が尽きた時のまね）
+
+    function setCap(uint256 x) external {
+        cap = x;
+    }
 
     constructor(address a, address b, uint256 rateAtoB, uint256 fee_) {
         (token0, token1, rate) = a < b ? (a, b, rateAtoB) : (b, a, 1e36 / rateAtoB);
@@ -67,7 +72,7 @@ contract MockV3 {
         uint256 i;
         uint256 o;
         if (amount > 0) {
-            i = uint256(amount);
+            i = cap > 0 && uint256(amount) > cap ? cap : uint256(amount);
             o = (z ? i * rate / 1e18 : i * 1e18 / rate) * (10000 - fee) / 10000;
         } else {
             o = uint256(-amount);

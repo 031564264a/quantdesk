@@ -570,10 +570,10 @@ def plan(chain, q, repay, form, me):
     return steps, cash, sweep
 
 
-def run_data(chain, q, repay, form, min_profit, me=DRY_ADDR):
+def run_data(chain, q, repay, form, min_profit, me=DRY_ADDR, count=None):
     """本番で送るのと同じ calldata（共有の実行契約の run）。"""
     steps, cash, sweep = plan(chain, q, repay, form, me)
-    return S_RUN + encode([STEP + "[]", "address", "uint256", "address[]"], [steps, cash, min_profit, sweep])
+    return S_RUN + encode([STEP + "[]", "address", "uint256", "address[]"], [steps, count or cash, min_profit, sweep])       # count＝売れ残りを数える時だけ、その通貨
 
 
 def to_cash(chain, st, token, now):
@@ -641,9 +641,9 @@ def revert_name(e):
     return ".".join(path) + ":" + name
 
 
-def simulate(chain, q, repay, form):
-    """最低利益を大きくして呼び、NoProfit に出る額を儲けとして読む → (儲け, 理由)。"""
-    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + run_data(chain, q, repay, form, 2 ** 200).hex(), "gas": hex(SIM_GAS)}
+def simulate(chain, q, repay, form, count=None):
+    """最低利益を大きくして呼び、NoProfit に出る額を儲けとして読む → (儲け, 理由)。count＝その通貨がいくら残るかを読む。"""
+    tx = {"from": DRY_OWNER, "to": DRY_ADDR, "data": "0x" + run_data(chain, q, repay, form, 2 ** 200, count=count).hex(), "gas": hex(SIM_GAS)}
     try:
         rpc(chain, "eth_call", [tx, "latest", {DRY_ADDR: {"code": RUNTIME}}], 30)
         return None, "sim_revert_protocol"
@@ -671,9 +671,12 @@ def best_form(chain, st, q, now, px):
             sims += 1
             got, why = simulate(chain, q, rep, f)
             if got:
-                cash = plan(chain, q, rep, f, DRY_ADDR)[1]
+                _, cash, sweep = plan(chain, q, rep, f, DRY_ADDR)
                 v = usd(chain, cash, got, px)
                 if best is None or v > best["usd"]:
+                    if any(simulate(chain, q, rep, f, t)[0] != 0 for t in sweep if t not in CHAINS[chain]["cash"]):
+                        kinds["unsold"] = kinds.get("unsold", 0) + 1      # 売り場が尽きて、換金できない通貨が残る（閉じ込め）。この大きさは使わない
+                        continue
                     best = {"form": f, "repay": rep, "profit": got, "cash": cash, "usd": v}
                 elif v < best["usd"] and best["form"]["how"] == f["how"] and best["form"]["route"] == f["route"]:
                     break                             # 同じ道で小さくしても減るだけ

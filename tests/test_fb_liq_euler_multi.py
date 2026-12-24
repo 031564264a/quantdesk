@@ -365,3 +365,19 @@ def test_vault_seen_only_in_logs_is_counted_but_not_sent(env):
     e.u.SEEDS["t"].clear()
     res = u.step({"chains": {"t": {"acc": {who: dv}}}})
     assert res["positive"] == 1 and res["candidates"][0]["unchecked_vault"] == 1 and not res["intents"]
+
+
+@need_evm
+def test_unsold_collateral_is_never_left(env):
+    """売り場が途中で尽きると担保が残る。利益の額は出ていても、その大きさは使わない（換金できない通貨を持たない）。"""
+    e, u = env, env.u
+    with_executor(e)
+    p = pool(e, e.other, e.cash, 10 ** 6, 10 ** 24, 10 ** 12)
+    e.t(p, "setCap(uint256)", [280 * E18])
+    _, cv, _ = market(e, e.cash, e.other, USD6, USD18, 1000 * 10 ** 6, 1050 * E18)
+    e.cfg["lenders"] = [("aave", e.aave)]
+    res = u.step({})
+    row = res["candidates"][0]
+    assert row["result"] == "sim_ok"
+    deliver(e, res, [e.cash, e.other, cv])
+    assert e.bal(e.other, e.me) == 0
