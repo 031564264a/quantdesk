@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 01:17:03 JST",
+ "answered_at": "2026-12-25 02:02:27 JST",
  "lane": "research",
  "calls": [
   {
@@ -818,9 +818,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 15,
+   "chunks": 22,
    "chunk_blocks": 400,
-   "failed_from_block": "0x25d9039",
+   "failed_from_block": "0x25d9b29",
    "max_calls": 30
   },
   {
@@ -1015,11 +1015,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 40728001, earliest available 73500000"
+   },
    "result_so_far": [],
-   "chunks": 11,
+   "chunks": 17,
    "chunk_blocks": 400,
-   "failed_from_block": "0x26d6df1",
+   "failed_from_block": "0x26d75c1",
    "max_calls": 30
   },
   {
@@ -1078,11 +1081,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 40992051 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 7,
    "chunk_blocks": 400,
-   "failed_from_block": "0x2717919",
+   "failed_from_block": "0x2717c39",
    "max_calls": 30
   },
   {
@@ -1270,11 +1276,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 16,
+   "chunks": 20,
    "chunk_blocks": 400,
-   "failed_from_block": "0x2800b91",
+   "failed_from_block": "0x2801041",
    "max_calls": 30
   },
   {
@@ -1837,11 +1846,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 11,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2a6a661",
+   "failed_from_block": "0x2a769b1",
    "max_calls": 300
   },
   {
@@ -1858,9 +1867,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2a82d01",
+   "failed_from_block": "0x2a86799",
    "max_calls": 300
   },
   {
@@ -2605,5 +2614,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 57
+ "incomplete": 53,
+ "busy": 1
 }
