@@ -354,3 +354,9 @@ def test_prices_at_asks_the_collateral_with_time_moved(u, monkeypatch):
     assert u.prices_at(0, 1000) == (7, 8)
     (m, p), = seen
     assert m == "eth_call" and p[0]["to"] == u.MARKETS[0][0] and p[1:] == ["latest", {}, {"time": hex(1000)}]
+
+
+def test_seeds_belong_to_listed_pools(u):
+    pools = {m[0] for m in u.MARKETS}
+    assert set(u.SEEDS) <= pools and sum(len(v) for v in u.SEEDS.values()) >= 3
+    assert all(a == a.lower() and len(a) == 42 for v in u.SEEDS.values() for a in v)
