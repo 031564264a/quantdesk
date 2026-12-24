@@ -1,11 +1,12 @@
-# 偵察役のまとめ 2026-12-24 12:43〜13:15 JST（scout-fable-pc）
+# 偵察役のまとめ 2026-12-24 12:43〜13:23 JST（scout-fable-pc。13:17〜13:23 に追記）
 
 ## 仕分けた件数
 - 流し見の続き 2,904 件（1,347 組・30 チェーン。深掘り候補 1 組は受領書 3 件で利用者の売りと確認。ledger/batch-20261224-1243-scout-fable-pc）。
 - research の新しい取引 24 件（受領書を全部読んだ。ledger/batch-20261224-1248-scout-fable-pc-research）。
 - 台帳の top 600・借り手の名簿 400・流し見の稼ぎ手 300 を番地で突き合わせ、ノートに無い 91 件を仕分け（受領書 12 件。ledger/batch-20261224-1300-scout-fable-pc-ledger-unseen）。
 - Ethereum の Venus の Core：清算 15 件・借り入れ 15 件（サーバーの答え）、受領書 15 件。
-- 取引の合計 2,955 件。受領書を自分で読んだのは 56 件（tools/rpc_quick.py、公開 RPC）。累計は数え直していない（前の回のまとめに足す形）。
+- Arc の Aave V4：清算 8 件（公開ノードのログ）、受領書 8 件（13:22 追記）。
+- 取引の合計 2,963 件。受領書を自分で読んだのは 64 件（tools/rpc_quick.py、公開 RPC）。累計は数え直していない（前の回のまとめに足す形）。
 
 ## research の単位（0.5）
 132 本を見た（結果に取引なし 81 本）。拾った取引 383 件、新しい 24 件（optimism 22・ethereum 2）。受領書でプラスの輪は、前からノートにある Optimism の端数の輪（1 回 0.01 ドル未満）だけ。まねる相手 0。
@@ -19,7 +20,7 @@ index.json：chains_done_this_round 454／376（一覧だけのチェーンを�
 | cro Mimas | 取り手あり・1 件 0.02 ドル未満＝取れない | protocols/cro-mimas |
 | mode の Compound v2 型（Ionic の残り） | 1 件 0.006 ドル未満＝取れない | ledger/batch-20261224-1300-scout-fable-pc-ledger-unseen |
 | monad・ethereum Reservoir Protocol | Monad は橋のトークンだけ、Ethereum の候補は資金の割り当ての係＝取れない | protocols/monad-reservoir |
-| arc Aave V4 | 保留（答え待ち） | protocols/arc-aave-v4・ledger/arc-0x17288dfc |
+| arc Aave V4 | 値動きの入口：取り手あり（6 者）・速さ勝負＝後回し。syrupUSDC の入口：作らない | protocols/arc-aave-v4・ledger/arc-0x17288dfc・earners/2026-12-24-arc-aave-v4-liquidation |
 候補の無い行の理由：Arc の Aave V4 と Monad の Reservoir は no_logs・rpc_error だったが、どちらも「アダプタの番地がイベントを出さない」（Hub・橋のトークン）が本当の理由。
 
 ## 深掘りした相手
@@ -30,6 +31,8 @@ index.json：chains_done_this_round 454／376（一覧だけのチェーンを�
 | ethereum Reservoir の 0x580cb2bd64bbcecb40eaff341f45a7f641ff3119 | 金庫から Morpho への資金の移し替え | 受領書 2 件。送り主には何も来ない | 0 | 許可つきの係 | 取れない |
 | arc Aave V4 の入口 0x18dde098d25722c14e09842a6fa7db6aafc395a2（syrupUSDC 担保） | 清算（まだ起きていない） | 担保 59,999,999 syrupUSDC（約 7,195 万ドル）・借金 64,705,951 USDC・担保の率 92%・入口全体の健全度 1.0232。Arc の syrupUSDC の 96% がここ | 0（清算 0 件） | 呼べる見込み（未確認） | 作らない（13:17 追記：担保の値上がり 年 約 4.4% ＞ 借金の利息 年 約 3.0% で、利息では割れない。受け取りを同じ取引で売る場も無い見込み） |
 
+| arc Aave V4 の値動きの入口 0xb843bdc3a87a05e77e07df9fe48928b3a34b134d。取り手 0xa8fcef0f8959befccd10060df57e51fad3fb44cc（送り主 0xe15aa18ec20a2bd677e3dae67256f5cbe2c6f16a）・0x554550794ac35aa5675e71cf4e2b78e3578fa4d2・0x8c83519ecf8638d61392c3810068a181d4e0b81b ほか 3 者（13:22 追記） | Aave V4 の清算（cirBTC を売って返す） | 12-05 の読めた 4 万ブロック（約 5.6 時間）で 8 件・残り 計 約 88 ドル（1 件 0.04〜64 ドル、返済の約 1.4%）。ガス 0.02〜1 USDC。割れてから 0.5〜1 秒（1〜2 ブロック）で取られた（4 人を昔のブロックで測定） | 値下がりの日だけ。その日で 100 ドル前後（6 者の合計） | 呼べる | 後回し（速さ勝負。earners/2026-12-24-arc-aave-v4-liquidation） |
+
 ## 仮説・測定・結論
 - 仮説 1：番地がノートに無い・借金 55 万ドルの Venus の Core（Ethereum）は、見ている人が少なく長く残る。測定：割れていた長さは 1〜6 ブロック、取り手 6 者、勝者の手元は利益の 0〜45%。結論：違った。番地がノートに無いことは「手つかず」の印にならない。
 - 仮説 2：台帳の上位に、番地がノートに無い稼ぎ手が残っている。測定：1,300 件中 91 件が無く、77 件は係の harvest、清算 7 件は 1 件 0.02 ドル未満。結論：残っていない。
@@ -37,8 +40,8 @@ index.json：chains_done_this_round 454／376（一覧だけのチェーンを�
 - 分かったこと：Aave V4 は Hub の番地（調査の表の行）から getAssetCount・getSpokeCount・getSpokeAddress で入口が全部出る。Arc では 8 つのうち 3 つに借金があり、いちばん大きい入口（6,471 万ドル）はどのノートにも単位にも無かった。
 
 ## 次に作る上位 5 件
-この回に、まねできる形で新しく見つかった相手は 0 件（埋めない）。市場としての候補は 1 つ：
-1. Arc の Aave V4 の値動きの入口 0xb843bdc3a87a05e77e07df9fe48928b3a34b134d（借金 442 万ドル：USDC・EURC・WETH・cirBTC）。種類：清算。1 取引で取り消せる形（fb_liq_aave4_avax と同じ）。quantdesk に Arc の単位は無い。まねる相手は答え待ち（12-05 前後の清算 16 件は notes/fb の 12-23 21:46 と earners/2026-12-23-avalanche-aave-v4-liquidation にあるが、取り手の番地と残りは 3 件しか読めていない）。換金（13:18 追記）：cirBTC は売れる（工場 0xf0db7b58… の cirBTC/USDC 0.01% のプール 0x82916bee18fcef517b26c72d7cb5f13694e1db41 に 133.8 cirBTC・422 万 USDC）。WETH・EURC はこの工場ではほぼ空＝ cirBTC 担保の借り手だけが対象。速さを競わない形かどうかも未確認。
+速さを競わない形で新しく見つかった相手は 0 件（埋めない）。速さを競う清算の候補が 1 つ：
+1. Arc の Aave V4 の値動きの入口 0xb843bdc3a87a05e77e07df9fe48928b3a34b134d（借金 442 万ドル：USDC・EURC・WETH・cirBTC）。種類：清算。1 取引で取り消せる形（fb_liq_aave4_avax と同じ）。quantdesk に Arc の単位は無い。まねる相手（13:22 追記、受領書で確認）：0xa8fcef0f8959befccd10060df57e51fad3fb44cc（取引 0x9801f267c9eef96ad30b48d120621cf37349d50828afdfd1ffdcb7c10c2566e3・0x5f461f5f72ff583a8e924d67153cf820d46872ecbde514f06dfb76c15682f2e1）と 0x554550794ac35aa5675e71cf4e2b78e3578fa4d2（取引 0xa6094d43dca52b92ef2609df18086f33486956758423f6e4d57a3ce4466f9d49、+64.03 USDC）。換金（13:18 追記）：cirBTC は売れる（工場 0xf0db7b58… の cirBTC/USDC 0.01% のプール 0x82916bee18fcef517b26c72d7cb5f13694e1db41 に 133.8 cirBTC・422 万 USDC）。WETH・EURC はこの工場ではほぼ空＝ cirBTC 担保の借り手だけが対象。**速さを競う形**（割れてから 0.5〜1 秒で取られる・取り手 6 者）なので、優先順では後ろ。
 前の回までの上位（11:48 のまとめの表）は変えていない。
 
 ## 台帳に足すべき署名

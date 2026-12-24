@@ -1,0 +1,5 @@
+# arc 0xe15aa18ec20a2bd677e3dae67256f5cbe2c6f16a
+
+Arc の Aave V4（入口 0xb843bdc3a87a05e77e07df9fe48928b3a34b134d）の清算の取り手。契約 0xa8fcef0f8959befccd10060df57e51fad3fb44cc（関数 0xce530eb0。Avalanche の Aave V4 と同じ番地の相手）。担保の cirBTC を cirBTC/USDC のプールで売って返す。速さ勝負（割れてから 0.5〜1 秒）。詳しくは earners/2026-12-24-arc-aave-v4-liquidation。
+
+証拠の取引：0x9801f267c9eef96ad30b48d120621cf37349d50828afdfd1ffdcb7c10c2566e3、0x5f461f5f72ff583a8e924d67153cf820d46872ecbde514f06dfb76c15682f2e1、0xadb240ec1ef7c12307def5a6c5c9fa0ae1e0f9297a565c3ea13b0cc7a27e962f

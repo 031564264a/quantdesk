@@ -7,3 +7,5 @@
 - この回に測ったこと：入口ごとの借金（0x18dde098… 6,469〜6,471 万ドル＝ syrupUSDC 担保・USDC 借り、0xb843bdc3… 442 万ドル＝ USDC・EURC・WETH・cirBTC、0x4164ebca… 5.8 万ドル）。直近 約 13.9 時間は 3 つの入口とも清算 0 件、syrupUSDC の入口は借り入れも 0 件。
 - 依頼（答え待ち）：scout-fable-pc-20261224-1309-arc-aave4-liq（清算、約 6.9 日）、scout-fable-pc-20261224-1311-arc-aave4-syrup-borrowers（借り手、約 17 日）。
 - quantdesk：Aave V4 の単位は ethereum・avalanche・optimism にある（fb_liq_aave4_*）。Arc のものは無い。作るなら入口 0xb843bdc3…（WETH・cirBTC の担保）で、fb_liq_aave4_avax の写し。syrupUSDC の入口は換金の道が見つかるまで作らない。
+
+- 13:22 追記（取り手を受領書で確かめた）：値動きの入口 0xb843bdc3… は **取り手あり（6 者）・速さ勝負**。12-05 07:53〜09:54 JST ごろの 8 件で、残りは返済の約 1.4%（1 件 0.04〜64 ドル、計 約 88 ドル）、割れてから 0.5〜1 秒で取られる。だれが・どの関数で・何を受け取り・何を払うかは earners/2026-12-24-arc-aave-v4-liquidation の表。判定：保留 → **後回し（速さを競う清算。作るなら fb_liq_aave4_avax の写しで cirBTC 担保だけ）**。

@@ -1,0 +1,197 @@
+{
+ "id": "scout-fable-pc-20261224-1311-arc-aave4-syrup-borrowers",
+ "chain": "arc",
+ "by": "scout-fable-pc",
+ "asked": "Arc の Aave V4 の syrupUSDC の入口 0x18dde098…（USDC の借金 6,469 万ドル）の Borrow。直近 約 17 日（300 万ブロックを 30 万ずつ 10 本）。借り手の一覧を作り、getUserAccountData で健全度の分布と、利息だけで 1 を割る時刻を読む（直近 14 時間は公開ノードで 0 件だった）",
+ "answered_at": "2026-12-24 13:17:28 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x23f034a",
+     "toBlock": "0x2439729"
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x2410ad1",
+   "note": "範囲が広すぎるので 30 回（133000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x23a6f6a",
+     "toBlock": "0x23f0349"
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x23c4fe1",
+   "note": "範囲が広すぎるので 30 回（123000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x235db8a",
+     "toBlock": "0x23a6f69"
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x237b819",
+   "note": "範囲が広すぎるので 30 回（122000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x23147aa",
+     "toBlock": "0x235db89"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x23147aa",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x22cb3ca",
+     "toBlock": "0x23147a9"
+    }
+   ],
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x22e80b9",
+   "note": "範囲が広すぎるので 30 回（118000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x2281fea",
+     "toBlock": "0x22cb3c9"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x22846fa",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x2238c0a",
+     "toBlock": "0x2281fe9"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x2238c0a",
+   "max_calls": 300
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x21ef82a",
+     "toBlock": "0x2238c09"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 17,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x21ffde2",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x21a644a",
+     "toBlock": "0x21ef829"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 12,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x21b279a",
+   "max_calls": 30
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x18dde098d25722c14e09842a6fa7db6aafc395a2",
+     "topics": [
+      "0xef18174796a5d2f91d51dc5e907a4d7867bbd6e800f6225168e0453d581d0dcd"
+     ],
+     "fromBlock": "0x215d06a",
+     "toBlock": "0x21a6449"
+    }
+   ],
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 0,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x215d06a",
+   "max_calls": 300
+  }
+ ],
+ "incomplete": 6
+}
