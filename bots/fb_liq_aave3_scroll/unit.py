@@ -5,7 +5,7 @@ eth_call で試算する paper の単位（bots/fb_liq_aave3_linea の写し。�
 earner.md 0e（まねた型を同じ仕組みのある全部のチェーンに当てる）の 1 行：notes/coverage/type_by_chain.md「Aave V3｜Scroll｜175,412 ドル｜無し」。
 まねた相手（notes/earners/2026-12-17-scroll-0x167cb476.md）：
   契約 0x167cb4765161f04fe4f4b980af178173cca00244（送り主 0x327400743a7410bb722b54b7aad786aee8546475、selector 0xd9e53db7）
-証拠の取引（受領書を tools/rpc_quick.py で読んだ。12-24 18:50）：
+証拠の取引（受領書を tools/rpc_quick.py で読んだ。12-24 18:40）：
   0xdf1c244b2d75df501b3007cbbb3f0506a612a9d9a717d84c891db117fb607da7（ブロック 36802329、status 1、ガス 738,664）
     Pool 自身のフラッシュ → liquidationCall（担保 WETH 0.8824・借入 USDC）→ SyncSwap の Classic のプール 0x814a23b0（Vault 0x7160570b から USDC 1,134.359079 が出た）で WETH → USDC。
     earners のノート（サーバーの測定）では返済 1,133.79 USDC・+61.21 ドル。受領書の残りの額そのものは私は数え直していない。

@@ -1,4 +1,4 @@
-# fb_liq_aave3_scroll：Scroll の Aave v3 の清算（契約つき・審査前・未デプロイ。2026-12-24 19:10 JST、builder-fable-pc）
+# fb_liq_aave3_scroll：Scroll の Aave v3 の清算（契約つき・審査前・未デプロイ。2026-12-24 18:47 JST、builder-fable-pc）
 
 earner.md 0e の 1 行（notes/coverage/type_by_chain.md「Aave V3｜Scroll｜175,412 ドル｜無し」）。bots/fb_liq_aave3_linea の写し。契約は同じファイル（sha 同じ。tests が比べる）。
 まねた相手：契約 0x167cb4765161f04fe4f4b980af178173cca00244（notes/earners/2026-12-17-scroll-0x167cb476.md）、取引 0xdf1c244b2d75df501b3007cbbb3f0506a612a9d9a717d84c891db117fb607da7。
@@ -16,7 +16,7 @@ earner.md 0e の 1 行（notes/coverage/type_by_chain.md「Aave V3｜Scroll｜17
 - **前 → 後**：fb_ の単位で Scroll の Aave v3 を見るもの 0 → 1。
 - **結論**：作る。取り合い（同じブロック〜直後）なので、勝てるかは race_cum で見る。
 
-## 確かめた番地（全部 eth_call。12-24 18:45〜19:00）
+## 確かめた番地（全部 eth_call。12-24 18:38〜18:46）
 | もの | 番地 | 確かめ方 |
 |---|---|---|
 | Pool | 0x11fCfe756c05AD438e312a7fd934381537D3cFfe | getReservesList() = 5（WETH・USDC・wstETH 0xf610a9df・weETH 0x01f0a316・SCR 0xd29687c8。symbol() で確認）、FLASHLOAN_PREMIUM_TOTAL() = 5 |
