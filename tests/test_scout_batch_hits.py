@@ -33,6 +33,7 @@ def _run(tmp_path, monkeypatch, capsys, hits, argv, main_claims=None):
             return claims[a[1].split(":", 1)[1]]
         return "\n".join(json.dumps(h) for h in hits) if a[1].endswith(".jsonl") else ""
     monkeypatch.setattr(H, "git", git)
+    monkeypatch.setattr(H, "PC_CLAIMS", str(tmp_path / "no-pc-claims"))   # 本物の PC の名札のフォルダに触らない
     monkeypatch.setattr(sys, "argv", ["x", *argv])
     H.main()
     return capsys.readouterr().out

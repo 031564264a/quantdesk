@@ -102,6 +102,43 @@ def claimed_until(root="."):
     return max(ends)
 
 
+PC_CLAIMS = os.environ.get("QD_PC_CLAIMS", r"C:\Users\kokor\qd-roles\claims")   # 同じ PC の調査役どうしの名札（git には無い）
+RUNNING_SEC = 900
+
+
+def pc_running(who, d=None, now=None):
+    """同じ PC のほかの調査役が、いま（15 分以内に）流し見の続きを仕分け始めていれば、その名前を返す。いなければ自分の印を置いて None。
+
+    12-25 01:09：scout-pc と scout-fable-pc が同じ分に始め、どちらも相手の名札（git、push の後にしか見えない）を見る前に
+    同じ続き 6,053 件を仕分けた（12-25 00:26・00:28 も同じ）。始める時に PC のフォルダへ印を置き、後から来た方は任せて飛ばす。
+    フォルダが無い所（サーバー）では何もしない。"""
+    d = PC_CLAIMS if d is None else d
+    now = time.time() if now is None else now
+    if not d or not os.path.isdir(d):
+        return None
+    p = os.path.join(d, "hits-running.txt")
+    for _ in range(2):
+        try:
+            w = open(p, encoding="utf-8").read().split()
+            if len(w) >= 2 and w[0] != who and w[1].isdigit() and now - int(w[1]) < RUNNING_SEC:
+                return w[0]
+            os.remove(p)           # 古い印か自分の印
+        except FileNotFoundError:
+            pass
+        except OSError:
+            return None
+        try:
+            fd = os.open(p, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        except FileExistsError:
+            continue               # 同時に置かれた。読み直す
+        except OSError:
+            return None
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
+            f.write("%s %d\n" % (who, now))
+        return None
+    return None
+
+
 def write_claim(who, start, end, root="."):
     os.makedirs(os.path.join(root, CLAIMS), exist_ok=True)
     p = os.path.join(root, CLAIMS, "hits--%s.txt" % who)
@@ -123,6 +160,10 @@ def main():
         ap.error("--claim は役の名前（英小文字・数字・-）")
     new_from = 0
     if a.claim:
+        other = pc_running(a.claim)
+        if other:
+            print("いま %s が同じ続きを仕分けている（15 分以内に始めた）。この回の流し見は任せて飛ばす（深掘りと見ていない軸へ）。" % other)
+            return
         until = claimed_until()
         new_from = a.since_t or (max(0, until - OVERLAP_SEC) if until else 0)
         a.since_t = max(0, new_from - CONTEXT_SEC) if new_from else 0
