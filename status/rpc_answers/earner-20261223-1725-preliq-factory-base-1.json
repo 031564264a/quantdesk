@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 02:52:45 JST",
+ "answered_at": "2026-12-25 03:36:22 JST",
  "lane": "research",
  "calls": [
   {
@@ -1314,11 +1314,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 42091551, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 6,
    "chunk_blocks": 400,
-   "failed_from_block": "0x28241f9",
+   "failed_from_block": "0x2824389",
    "max_calls": 30
   },
   {
@@ -1333,12 +1336,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 6,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 400,
-   "failed_from_block": "0x283efa9",
-   "max_calls": 30
+   "partial_to_block": "0x2841528",
+   "note": "範囲が広すぎるので 30 回（34600 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1352,7 +1354,10 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [
     {
      "address": "0x8cd16b62e170ee0ba83d80e1f80e6085367e2aef",
@@ -1383,11 +1388,26 @@
      "transactionIndex": "0x32",
      "logIndex": "0x17c",
      "removed": false
+    },
+    {
+     "address": "0x8cd16b62e170ee0ba83d80e1f80e6085367e2aef",
+     "topics": [
+      "0xc36ddf254f2ae7c3a2c82dc525fed9a804cdaf8102b19b3caa5aeda5afcca382",
+      "0x000000000000000000000000757624b9faca2792f24d311f0586182cbdf0eb18"
+     ],
+     "data": "0x9103c3b4e834476c9a62ea009ba2c884ee42e94e6e314a26f04d3124341918360000000000000000000000000000000000000000000000000a688906bd8b0000000000000000000000000000000000000000000000000000016345785d8a000000000000000000000000000000000000000000000000000006f05b59d3b200000000000000000000000000000000000000000000000000000e043da6172500000000000000000000000000000000000000000000000000000e4b4b8af6a70000000000000000000000000000663becd10dae6c4a3dcd89f1d76c1174199639b9",
+     "blockHash": "0x5b071f9bd93de7609742056bee14198d66db284d0c3fbdf1cbfd15ddba7c9f6c",
+     "blockNumber": "0x285242a",
+     "blockTimestamp": "0x6994a537",
+     "transactionHash": "0x642a35196207bf26bc0d142cd4882401c9993ea0425807516cbac6f9c9cb833a",
+     "transactionIndex": "0x4f",
+     "logIndex": "0x108",
+     "removed": false
     }
    ],
-   "chunks": 5,
+   "chunks": 30,
    "chunk_blocks": 400,
-   "failed_from_block": "0x2851951",
+   "failed_from_block": "0x2853ed1",
    "max_calls": 30
   },
   {
@@ -1807,9 +1827,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2a39921",
+   "failed_from_block": "0x2a3d3b9",
    "max_calls": 300
   },
   {
@@ -2061,9 +2081,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 45577025, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2b76f41",
    "max_calls": 300
@@ -2080,11 +2103,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 9,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2b8f5e1",
+   "failed_from_block": "0x2b99221",
    "max_calls": 300
   },
   {
@@ -2099,11 +2125,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 45781001, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2ba7c81",
+   "failed_from_block": "0x2ba9009",
    "max_calls": 300
   },
   {
@@ -2118,9 +2147,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 45876001, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2bc0321",
    "max_calls": 300
@@ -2137,11 +2169,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 45986001, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x2bd89c1",
+   "failed_from_block": "0x2bdb0d1",
    "max_calls": 300
   },
   {
@@ -2158,10 +2193,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x2bf1061",
-   "max_calls": 300
+   "chunks": 9,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2bf1ce1",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2175,9 +2210,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x2c09701",
    "max_calls": 300
@@ -2196,10 +2234,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x2c21da1",
-   "max_calls": 300
+   "chunks": 5,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2c259c9",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2215,10 +2253,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x2c3a441",
-   "max_calls": 300
+   "chunks": 4,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x2c3cce1",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2620,5 +2658,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 46
+ "incomplete": 37
 }
