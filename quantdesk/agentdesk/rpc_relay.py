@@ -197,6 +197,11 @@ SPLIT_AFTER_RESEARCH = 25
 # 結果が変わらないメソッド（ブロック番号やハッシュが固定されている場合）
 IMMUTABLE = {"eth_chainId", "net_version", "eth_getTransactionReceipt", "eth_getTransactionByHash",
              "eth_getBlockByHash"}
+# 12-24 meta（P205）：公開ノードが、ある取引の受領書を「無い」（null）と答えることがある。前はその null を「変わらない答え」として控え、
+# 聞き直しても控えから null が返っていた（u_earner_verify：ethereum 175 件中 87 件・base 43 件中 16 件が null）。
+# null は控えない。急がない列（paper・research）では、別の提供元に最大 2 回まで聞き直す
+NULL_RETRY = {"eth_getTransactionReceipt", "eth_getTransactionByHash"}
+NULL_RETRY_MAX = 2
 LANE_RANK = {"live": 0, "paper": 1, "research": 2}
 # キャッシュの上限。以前は期限切れの項目も消さずに溜め続け、eth_getLogs の大きな結果で中継が 400MB 近くまで膨らみ
 # OOM で落ちていた（2026-12-13 12:37Z・12:48Z）。ログはキャッシュせず、件数と大きさに上限を設けて古い順に捨てる。
@@ -414,6 +419,7 @@ class Router:
         self.join_lock = threading.Lock()
         self.joined = defaultdict(int)       # "列:メソッド" -> 先の 1 本と一緒に答えを受け取った回数（提供元への往復を省いた数）
         self.join_miss = 0                   # 一緒に待ったが答えが使えず、自分で聞き直した回数
+        self.null_rescued = 0                # null の受領書を、別の提供元で読めた回数（P205）
         self.pinned_hits = 0                 # 古いブロックの読み取りを長いキャッシュから返した回数
         # 12-24（送信経路の担当の頼み。数えるだけで、配り方は変えない）：送信の道をチェーンごと・口ごとに比べる
         self.send_n = defaultdict(lambda: {"broadcasts": 0, "targets": 0, "ok": 0, "first_ms_sum": 0.0, "first": defaultdict(int)})   # チェーン -> …
@@ -775,6 +781,7 @@ class Router:
             tried |= self._latest_only(chain, method, params)
         behind_res = None                    # 大きく遅れた先頭の答え（ほかに答える提供元が無いときだけ返す）
         empty_res, empty_from = None, None   # 12-16 07:20：空の eth_getLogs を 1 回だけ別の提供元で確かめる
+        null_res, nulls = None, 0            # 12-24（P205）：null の受領書を別の提供元で確かめる
         while True:
             with self.lock:
                 p = self.pick(lane, chain, method, tried, need, span)
@@ -803,6 +810,8 @@ class Router:
                 elif p is None:
                     if empty_res is not None:          # 確かめる先が無い：最初の空の答えを返す
                         return empty_res
+                    if null_res is not None:           # 聞き直す先が無い：null をそのまま返す（控えない）
+                        return null_res
                     if behind_res is not None:
                         return behind_res
                     if last_plan_err is not None:      # どの提供元でも断られた：最後のエラーをそのまま返す
@@ -940,6 +949,15 @@ class Router:
                         continue
                 except ValueError:
                     pass
+            if res.get("result", 0) is None:
+                if method in NULL_RETRY and lane in ("paper", "research") and not fresh and nulls < NULL_RETRY_MAX:
+                    null_res, nulls = res, nulls + 1
+                    continue
+                if ttl is None:
+                    return res                # 「まだ無い」は変わる答えなので、ずっと残る控えには入れない
+            elif nulls:
+                with self.lock:
+                    self.null_rescued += 1
             if "result" in res and method not in NO_CACHE:
                 self._cache_put(key, res, ttl)
             return res
@@ -1059,7 +1077,7 @@ class Router:
             "handler_ms": handler_ms_stats(),
             "handler_by": {k: {**v, "sum": round(v["sum"], 1)} for k, v in list(HANDLER_BY.items())},
             "pending_fallback": dict(self.pending_fallback),
-            "joined": dict(self.joined), "join_miss": self.join_miss, "pinned_hits": self.pinned_hits,
+            "joined": dict(self.joined), "join_miss": self.join_miss, "pinned_hits": self.pinned_hits, "null_rescued": self.null_rescued,
             "http": dict(HTTP_STATS), "cpu_sample": cpu_sample_stats(),
         }
 
