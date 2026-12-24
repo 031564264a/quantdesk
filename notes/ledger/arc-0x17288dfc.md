@@ -1,6 +1,8 @@
 # arc 0x17288dfc86205301064577b98b02b81017e6f79c（Aave V4 の Hub。2026-12-24 13:09 JST、scout-fable-pc）
 
-判定：**保留（借金のある入口 3 つの清算の件数は RPC の依頼 scout-fable-pc-20261224-1309-arc-aave4-liq の答え待ち。単位は無い）**。
+判定：**値動きの入口 0xb843bdc3… は後回し（取り手 6 者・割れてから 0.5〜1 秒の速さ勝負。13:22 に受領書 8 件で確かめた。earners/2026-12-24-arc-aave-v4-liquidation）。syrupUSDC の入口 0x18dde098… は作らない（利息では割れない・売り場なし。下の 13:17 追記）。単位は無い**。
+
+（13:09 の時点の判定は「保留・答え待ち」だった。）
 
 - 見つけ方：調査の表（llama_survey）で番地がノート・bots に無い行を TVL の順に並べた中の、Arc の Aave V4（TVL 1.38 億ドル、理由 no_logs）。この番地は Hub で、イベントは入口（Spoke）が出すので調査の表では 0 件に見える。
 - 測ったこと（eth_call、公開ノード rpc.beamrpc.com、13:07 JST の latest。tools/scout_batch_aave4_spokes.py に Hub の getAssetCount()＝5・getSpokeCount・getSpokeAddress で出した 8 つの入口を渡した。借金は getReserveTotalDebt × 値段の係の getReservePrice）：
