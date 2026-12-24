@@ -18,6 +18,8 @@
 | base 0x4450a862…→0x74a1c3bc…（借り手 0x9e4fc46a…、0xbefe9597…） | Morpho から借りる輪の裁定 | 1 回 +2.04 USDC・ガス 0.0000657 ETH、24 時間 192 回 | **まねない**（速さ勝負） |
 | Size Credit（Base の 2 市場） | 期日つきの貸し借り | 借りの番号 1,228 個とも残り 0、清算の取り分 0% | **まねない**（前の回までの結論と同じ） |
 
+追記（05:19）：crvUSD の発行市場の値下がりの日（ブロック 26,551,000〜26,570,999、20 区間中 18 区間）の Liquidate は 84 件・うち他人による清算 67 件・取り手 8 者以上。上の 3 人のうち 2 人はこの時にも別の市場で清算されていた（earners のノートに追記）。取り合いは濃い＝保留のまま。
+
 ## DefiLlama の調査（3b）
 - index.json：chains_done_this_round **579／613**（前の回 557）、tvl_share_done 1.0、行 18,863、list_rows_seen 18,645／18,645、protocols_with_candidates **171**（変わらず）、次は Taraxa。
 - 候補つきで番地も名前も notes・bots・requests に無い行：**0**（tools/scout_batch_llama_unseen.py --with-candidates）。候補なしの未読 88 行は上から全部 EVM でない貸し借り（tron・solana・near・sui・stellar ほか）＝読み取り口が無く未確認のまま。
