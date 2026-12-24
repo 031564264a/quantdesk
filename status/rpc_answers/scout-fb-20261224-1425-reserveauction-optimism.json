@@ -1,0 +1,31 @@
+{
+ "id": "scout-fb-20261224-1425-reserveauction-optimism",
+ "chain": "optimism",
+ "by": "scout-fable-pc",
+ "asked": "Moonwell ReserveAutomation（準備金を WELL で買う競売）の買い手と番地を、印 ReservesPurchased・SaleInitiated で 30 日分探す（番地は絞らない）",
+ "answered_at": "2026-12-24 14:21:20 JST",
+ "lane": "research",
+ "calls": [
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "fromBlock": "0x98892ac",
+     "toBlock": "0x99c68cc",
+     "topics": [
+      [
+       "0xe566118251a7af580a18e9ae7f986da216a7f0429315bb06864fc5ab9e4e672c",
+       "0xf4a4bbf7ca8f7ef8e09e5907210ebf28912ef21bea74fe4644a19d03734fce4d",
+       "0x9c06fad1d7781813d5f1cd438471749dd033bb45049d8225724bb71f07123895"
+      ]
+     ]
+    }
+   ],
+   "result": [],
+   "chunks": 60,
+   "chunk_blocks": 5000,
+   "partial_to_block": "0x98d268b",
+   "note": "範囲が広すぎるので 60 回（300000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
+  }
+ ]
+}

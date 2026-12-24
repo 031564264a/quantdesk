@@ -3,7 +3,7 @@
  "chain": "bsc",
  "by": "earner",
  "asked": "Euler v2 の清算が 12-05 の値下がりの 12 時間に何件あったか（このチェーンの Euler を見る単位は無い）。公開ノードは制限で読めなかった",
- "answered_at": "2026-12-24 13:15:37 JST",
+ "answered_at": "2026-12-24 14:22:04 JST",
  "lane": "research",
  "calls": [
   {
@@ -85,7 +85,11 @@
      "toBlock": "0x8309f7d"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 10348.5
   },
   {
    "method": "eth_getLogs",
@@ -1625,6 +1629,5 @@
    },
    "ms": 6629.3
   }
- ],
- "incomplete": 1
+ ]
 }
