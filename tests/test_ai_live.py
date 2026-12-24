@@ -185,6 +185,8 @@ def test_cash_table_covers_every_reviewed_units_chain():
     from live import ai_live as al
     root = _P(__file__).resolve().parents[1]
     for unit in _j.loads((root / "live" / "ai_reviewed.json").read_text(encoding="utf-8")):
+        if unit.startswith("_"):      # _shared_executor（共有の実行契約）は単位ではない
+            continue
         cfg = al.load_yaml_flat(root / "bots" / unit / "live" / "live.yaml")
         for ch in cfg["chains"]:
             assert ch in al.CASH and all(t == t.lower() and len(t) == 42 for t in al.CASH[ch]), (unit, ch)

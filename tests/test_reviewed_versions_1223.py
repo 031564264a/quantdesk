@@ -20,6 +20,8 @@ def stale(reviewed, read):
 
 
 def source(u):
+    if u == al.SHARED_KEY:      # 共有の実行契約は単位ではなく、正本は live/shared/Executor.sol
+        return al.SHARED_SRC.read_text(encoding="utf-8")
     return (ROOT / "bots" / u / "live" / "Contract.sol").read_text(encoding="utf-8")
 
 

@@ -36,5 +36,5 @@
 - 共有の単位の審査の相手は unit.py（手順を作るプログラム）。審査の文に sha256 があれば、変わったらつなぐ前にもう一度審査。
 
 ## 今の版
-sha256:f2aa0d8fb8ac7a0c7a6d169873283ead87a24d039bf4f8251b16710da94182cc（12-24、会話の Claude が作成。**未審査**）
-テスト：live/shared/test/Executor.t.sol（forge、9 本）・tests/test_shared_executor_1224.py。
+sha256:f2aa0d8fb8ac7a0c7a6d169873283ead87a24d039bf4f8251b16710da94182cc（12-24、会話の Claude が作成。**12-24 18:50 に判定役が審査して通した**。中身は live/ai_reviewed.json の _shared_executor）
+テスト：live/shared/test/Executor.t.sol（forge、9 本）・Callbacks.t.sol（判定役、8 本）・tests/test_shared_executor_1224.py。
