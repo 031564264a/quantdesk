@@ -1,7 +1,7 @@
-# zksync 0xfffffffffffff5bc66346f257c5b6b347024c4e5（scout: u_scout_tx_earners、2026-12-24 15:37 JST 更新）
+# zksync 0xfffffffffffff5bc66346f257c5b6b347024c4e5（scout: u_scout_tx_earners、2026-12-24 15:52 JST 更新）
 
 - 手口：selector 0x023a36c1（全取引の流し見で検出）（呼び出し先 0x0f9c0dcd7d751113b7d0a52c2360b099a8dcc251）
-- 直近24時間：28 回、推定利益 601.21 ドル、平均ガス代 0.0129 ドル
+- 直近24時間：26 回、推定利益 574.4 ドル、平均ガス代 0.0131 ドル
 - 速さ勝負：unknown
 - 証拠の取引：0x6e1c9171e39d67724d425d0ac4591493f4a7bced4e238eeb447864ee471c771f, 0xf4300fe9b88ba781d5adcef7b3f18950b0e2ec40b04750d598e2911c2815cc0b, 0x1c0d59908c698f0f6d38e5d397fad94538566987a635643472483a3028149fcf, 0xbc82449c76725e1936c8d086ed764ca4eacf2147bc9789f22b9564768daeb502, 0x55bec500ad95c871ffebe910d026e7b30167e7662255ac2bb3bbeec8fada71b0
 - 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
