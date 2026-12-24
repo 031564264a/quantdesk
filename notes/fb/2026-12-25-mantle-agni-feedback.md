@@ -124,3 +124,9 @@ runner は 1 プロセス（Python は同時に 1 コア）なので、毎ブロ
   - 形が違う 7 本：aave2_phiat_pls（1 回の中で新しいブロックを待って読み直すので、固定すると見逃す）・euler_multi・morpho_stable_pharos・silo2_avax・silo2_sonic・sio2_astr・starlay_astr
 - 全部の単位に残っているもの：額と組の選び方をガス代の後で比べる（2 本を除く）、失敗の理由でやり直しの間隔を変える（25 秒の単位が多いが、写した中では aave2_eth・aave2_curve_poly・aavefork_bsc_cb06・aavefork_mantle_d9a4・hyperlend_alg・moola_celo・Euler 3 本・moonwell 3 本・mendi_linea が 1800 秒のまま）。
 - HyperEVM は番号を固定しない：公式ノードは番号を指定しても今の状態で答えるため、中継が約 3 秒より前の読みを回さない。
+
+## 写した後のサーバーの数字（06:09 に push、06:18 に見た）
+- won_race の新しい数え方が、入れた 24 本すべてで動いている。
+- 失敗：写した 38 本は 1,000 回に 14（4,639 回で 65）→ 11（1,724 回で 19）。写していない単位は同じ 2 つの時間帯で 8.4 → 8.0。差は小さく、良くなったとは言えない。悪くはなっていない。
+- fb_liq_aave_mantle_agni：177 回で失敗 0。固定したブロックを読めず最新に切り替えた回が 1 回（pin_lost）。
+- fb_liq_aave3_monad は写す前からほぼ毎回失敗している（25 回で 22、写した後 10 回で 10）。この直しとは別の問題。
