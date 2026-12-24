@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.24;
 
-/// Morpho Blue の清算を 1 つのトランザクションで行う契約（live/bots/liq_morpho_base、v2：2026-12-15 22:50 Opus）。
+/// Morpho Blue の清算を 1 つのトランザクションで行う契約（live/bots/liq_morpho_base、v2：2026-12-15 22:50 Opus）に、包みをほどく段（kind 4）を足した版（fb_liq_morpho_eth、2026-12-24）。
 /// v2 の変更（オーナー指示 12-15「Aerodrome でも売れる清算プログラムを作る」）：
 ///   Base の小型トークン担保（TOSHI・WMTX・KTA・USR など）の流動性は Aerodrome にあり、v1 の Uniswap v3 直のスワップでは返済額に届かず全部リバートしていた。
 ///   v2 はルーターを使わず、プールを直接呼ぶ。1 回の清算で最大 3 段のプールを通せる。プールの種類：
@@ -9,6 +9,7 @@ pragma solidity 0.8.24;
 ///     1 = Aerodrome の旧プール（getAmountOut(amountIn, tokenIn) と swap(out0, out1, to, data)）
 ///     2 = Aero の新しいプール（MEV 税を含む getAmountOutWithTotalFee で受取額を出す）
 ///     3 = Uniswap v2 のペア（getReserves と 0.3% の手数料で受取額を出す）
+///     4 = 1:1 で中身に戻せる包みをほどく（12-24 に fb_liq_morpho_eth だけに足した。Morpho の dCOMP → COMP。プールではないので pool には包み自身を書く）
 /// 流れ：Morpho.liquidate → 担保がこの契約に届き onMorphoLiquidate → 担保をルートで借入の資産に替える → Morpho が返済額を引き取る → 残り（利益）を owner へ。
 /// 元手は要らない（Morpho が先に担保を渡し、返済はコールバックの後に引き取る。手数料なし）。
 /// 1 回の最大損失の保証（guarantor: atomic_revert）：
@@ -57,6 +58,12 @@ interface IV2Pool {
     function swap(uint256 amount0Out, uint256 amount1Out, address to, bytes calldata data) external;
     function getAmountOut(uint256 amountIn, address tokenIn) external view returns (uint256);
     function getAmountOutWithTotalFee(uint256 amountIn, address tokenIn) external view returns (uint256);
+}
+
+/// 1:1 で中身に戻せる包み（Morpho の dCOMP・OpenZeppelin の ERC20Wrapper）
+interface IWrapped {
+    function underlying() external view returns (address);
+    function withdrawTo(address account, uint256 amount) external returns (bool);
 }
 
 interface IUniV2Pair {
@@ -135,6 +142,12 @@ contract MorphoLiquidator {
     function _swap(Hop memory h, address tokenIn, uint256 amountIn) private returns (uint256 out) {
         if (amountIn == 0 || h.tokenOut == tokenIn) revert BadRoute();
         uint256 b0 = IERC20(h.tokenOut).balanceOf(address(this));
+        if (h.kind == 4) {
+            // 包みをほどく段：pool は包みのトークン自身、tokenOut はその中身だけ
+            if (h.pool != tokenIn || IWrapped(tokenIn).underlying() != h.tokenOut) revert BadRoute();
+            if (!IWrapped(tokenIn).withdrawTo(address(this), amountIn)) revert TokenCallFailed();
+            return IERC20(h.tokenOut).balanceOf(address(this)) - b0;
+        }
         bool zeroForOne = tokenIn < h.tokenOut; // token0 はアドレスの小さい方
         if (h.kind == 0) {
             curPool = h.pool;

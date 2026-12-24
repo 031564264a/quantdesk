@@ -8,7 +8,7 @@ interval_sec: 30
 enabled: true
 exploration_only: false
 balance_usd: 0               # 元手なし。鍵なし・送信なし。試算がプラスなら依頼（intents）を出す
-guarantor: atomic_revert     # live/（Base の本番と同じ契約）。eth_call で 1 回プラスになれば ai_live がデプロイする（12-22 オーナー指示）
+guarantor: atomic_revert     # live/（Base の本番の契約 ＋ 包みをほどく段）。eth_call で 1 回プラスになれば ai_live がデプロイする（12-22 オーナー指示）
 labels: {type: 清算, continuity: 値段が動いたとき, counterpart: active, competition: いる, capital: 元手なし}
 earner_evidence: >
   Morpho Blue 0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb。契約 0x41e8e31ee3f52c3b9f5a971c0c7be27950b9732e の取引

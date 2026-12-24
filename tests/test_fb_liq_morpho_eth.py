@@ -6,7 +6,10 @@
 import importlib.util
 import json
 import math
+import shutil
+import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -36,6 +39,17 @@ def A(n):
     return "0x%040x" % n
 
 
+def without_unwrap(sol):
+    """12-24 に足した 4 か所（見出し 2 行・interface・kind 4 の段）を取り除く。"""
+    def cut(s, a, b):
+        i = s.index(a)
+        return s[:i] + s[s.index(b, i):]
+    sol = sol.replace("に、包みをほどく段（kind 4）を足した版（fb_liq_morpho_eth、2026-12-24）", "")
+    sol = cut(sol, "///     4 = 1:1", "/// 流れ：")
+    sol = cut(sol, "/// 1:1 で中身に戻せる包み", "interface IUniV2Pair")
+    return cut(sol, "        if (h.kind == 4) {", "        bool zeroForOne")
+
+
 def test_gate_and_manifest():
     from agents_ds.builder import check_code
     src = (UNITDIR / "unit.py").read_text(encoding="utf-8")
@@ -46,10 +60,10 @@ def test_gate_and_manifest():
     for key in ("name: " + UNIT, "type:", "template:", "earner_evidence:", "chain: " + u.CHAIN):
         assert key in man
     assert all(e in man for e in u.EARNERS) and u.EVIDENCE_TX in man and u.MORPHO in man and u.EARNER_CONTRACT in man
-    # 本番用の契約は Base の本番と同じもの。関門の静的検査を通り、入口の番号は依頼と同じ
+    # 本番用の契約は、Base の本番のものに「包みをほどく段」を足しただけ。足した所を取り除くと 1 字も違わない。関門の静的検査を通り、入口の番号は依頼と同じ
     from live import ai_live
     sol = (UNITDIR / "live" / "Contract.sol").read_text(encoding="utf-8")
-    assert sol == (ROOT / "live/bots/liq_morpho_base/contracts/src/MorphoLiquidator.sol").read_text(encoding="utf-8")
+    assert without_unwrap(sol) == (ROOT / "live/bots/liq_morpho_base/contracts/src/MorphoLiquidator.sol").read_text(encoding="utf-8")
     assert ai_live.static_check(sol, "liquidate") == [] and ai_live.selector_of(sol, "liquidate") == "0x" + u.S_RUN.hex()
     assert u.CASH == set(ai_live.CASH["ethereum"])
     bad = sol.replace("if (msg.sender != morpho || active != 1) revert BadCallback();", "")
@@ -59,7 +73,6 @@ def test_gate_and_manifest():
 
 def test_runtime_is_the_live_contract_and_has_the_entry():
     art = json.loads((ROOT / "live" / "bots" / "liq_morpho_base" / "MorphoLiquidator.json").read_text(encoding="utf-8"))
-    assert u.RUNTIME == art["deployedBytecode"]                 # 本番の liq_morpho_base と同じコード
     fn = [a for a in art["abi"] if a["type"] == "function" and a["name"] == "liquidate"][0]
     assert [i["type"] for i in fn["inputs"]] == ["tuple", "address", "uint256", "uint256", "tuple[]", "uint256"]
     assert u.S_RUN.hex() in u.RUNTIME                           # 入口の関数番号がコードの中にある
@@ -547,6 +560,103 @@ def _base_test():
 
 base_t = _base_test()
 env = base_t.env          # anvil と偽の契約
+
+
+def solc_json(path):
+    out = subprocess.run([base_t.SOLC if hasattr(base_t, "SOLC") else shutil.which("solc"), "--optimize", "--optimize-runs", "200", "--combined-json", "bin,bin-runtime", str(path)],
+                         capture_output=True, text=True, check=True).stdout
+    return {k.split(":")[-1]: v for k, v in json.loads(out)["contracts"].items()}
+
+
+@base_t.need_evm
+def test_runtime_matches_source():
+    cut = lambda h: h[: -2 * (int(h[-4:], 16) + 2)]  # noqa: E731    # 末尾の metadata は比べない
+    assert cut(u.RUNTIME[2:]) == cut(solc_json(UNITDIR / "live" / "Contract.sol")["MorphoLiquidator"]["bin-runtime"])
+
+
+@base_t.need_evm
+def test_wrapped_collateral_is_unwrapped_sold_and_repaid(env, monkeypatch):
+    """dCOMP の形：担保は包みで、プールは中身にしか無い。清算 → ほどく → 売る → 返す が 1 取引で通り、利益は中身を直に売る形と同じ。何も残らない。"""
+    url = env["url"]
+    admin, other = base_t._rpc(url, "eth_accounts", [])[:2]
+
+    def rpc(method, params, timeout=20):
+        j = requests.post(url, json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).json()
+        if "error" in j:
+            raise u.RpcError(j["error"])
+        return j["result"]
+
+    def deploy(code, types, args):
+        h = rpc("eth_sendTransaction", [{"from": admin, "data": "0x" + code + encode(types, args).hex(), "gas": hex(6_000_000)}])
+        for _ in range(200):
+            r = rpc("eth_getTransactionReceipt", [h])
+            if r:
+                assert r["status"] == "0x1"
+                return r["contractAddress"].lower()
+            time.sleep(0.02)
+        raise TimeoutError
+    wrap = deploy(solc_json(UNITDIR / "contracts" / "test" / "Wrapped.sol")["Wrapped"]["bin"], ["address"], [env["coll"]])
+    bot = deploy(solc_json(UNITDIR / "live" / "Contract.sol")["MorphoLiquidator"]["bin"], ["address", "address"], [admin, env["morpho"]])
+    base_t._tx(url, admin, wrap, "mint(address,uint256)", ["address", "uint256"], [env["morpho"], 10 ** 24])
+    base_t._tx(url, admin, env["coll"], "mint(address,uint256)", ["address", "uint256"], [wrap, 10 ** 24])
+    monkeypatch.setattr(u, "rpc", rpc)
+    monkeypatch.setattr(u, "MORPHO", env["morpho"])
+    sell, un = (env["pool"], 0, env["loan"]), (wrap, 4, env["coll"])
+    mp = lambda c: [env["loan"], c, "0x" + "22" * 20, "0x" + "33" * 20, 625 * 10 ** 15]  # noqa: E731
+    want = u.simulate(mp(env["coll"]), A(0xBEEF), 100 * E18, 0, [sell])[0]
+    got, data = u.simulate(mp(wrap), A(0xBEEF), 100 * E18, 0, [un, sell])
+    assert got == want > 0
+    for bad in ([(env["pool"], 4, env["coll"]), sell],              # 包みでない番地をほどかせない
+                [(wrap, 4, env["loan"])],                           # 中身と違う受け取りを言わせない
+                [sell]):                                            # ほどかずに売ろうとする
+        with pytest.raises(u.RpcError):
+            u.simulate(mp(wrap), A(0xBEEF), 100 * E18, 0, bad)
+    bal = lambda t, w: int(rpc("eth_call", [{"to": t, "data": "0x" + (u.S_BALANCE + encode(["address"], [w])).hex()}, "latest"]), 16)  # noqa: E731
+    send = lambda frm, d: base_t._rpc(url, "eth_call", [{"from": frm, "to": bot, "data": "0x" + d.hex(), "gas": hex(3_000_000)}, "latest"])  # noqa: E731
+    with pytest.raises(Exception):
+        send(other, data)                                           # owner 以外は呼べない
+    snap = rpc("evm_snapshot", [])
+    b0 = bal(env["loan"], admin)
+    h = rpc("eth_sendTransaction", [{"from": admin, "to": bot, "data": "0x" + data.hex(), "gas": hex(3_000_000)}])
+    for _ in range(200):
+        r = rpc("eth_getTransactionReceipt", [h])
+        if r:
+            break
+        time.sleep(0.02)
+    assert r["status"] == "0x1" and bal(env["loan"], admin) - b0 == want
+    assert bal(wrap, bot) == bal(env["coll"], bot) == bal(env["loan"], bot) == 0
+    rpc("evm_revert", [snap])
+    base_t._tx(url, admin, wrap, "setCut(uint256)", ["uint256"], [50 * E18])      # 包みが半分しか返さなければ、返済に届かず全部取り消し
+    with pytest.raises(u.RpcError) as e:
+        u.simulate(mp(wrap), A(0xBEEF), 100 * E18, 0, [un, sell])
+    assert u.revert_kind(e.value) == "sim_revert_swap"
+
+
+def test_wrapped_routes_and_dollar_sizes(monkeypatch):
+    """包みの担保は「ほどく → 中身の道」。大口は、借金の 1/100 より小さいドル建ての額も試す。小口の試し方は前のまま。"""
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    w = A(0xD0C0)
+    monkeypatch.setattr(u, "WRAPPED", {w: ch.coll})
+    inner = u.find_routes({}, ch.coll, ch.loan, 0.0)
+    assert u.find_routes({}, w, ch.loan, 0.0) == [[(w, 4, ch.coll)] + r for r in inner] and max(map(len, inner)) == 2
+    assert u.find_routes({}, w, ch.coll, 0.0) == [[(w, 4, ch.coll)]]
+    asked = []
+
+    def probe(p, trials):
+        asked.append([t[1:3] for t in trials])
+        return {}, {}, 1
+    monkeypatch.setattr(u, "probe", probe)
+    p = {"mp": [ch.loan, ch.coll, A(1), A(2), 625 * 10 ** 15], "user": A(5), "borrowed": 15_000_000 * 10 ** 6, "shares": 15 * E18, "collateral": 2_000_000 * E18,
+         "price": 12 * 10 ** 24, "lltv": 625 * 10 ** 15, "ldec": 6, "lpx": 1.0}
+    u.best_batch(p, inner)
+    assert asked[0] == [(0, 10 ** 16)] * 2                                        # 道は 1 万ドル分で比べる
+    assert {(0, v * 10 ** 12) for v in (5_000, 15_000, 40_000, 100_000)} <= set(asked[1])
+    asked.clear()
+    u.best_batch(dict(p, borrowed=5_000 * 10 ** 6), inner)
+    assert asked[0] == [(0, 15 * E18 // 50)] * 2 and len(asked[1]) == 2 * (1 + len(u.SIZE_DIVS) + len(u.SHARE_DIVS))
+    c = "0x91d14789071e5e195ffc9f745348736677de3292"
+    assert load().WRAPPED == {c: "0xc00e94cb662c3520282e6f5717214004a7f26888"}
 
 
 @base_t.need_evm
