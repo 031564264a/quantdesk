@@ -1,5 +1,5 @@
 {
- "updated": 1798080021,
+ "updated": 1798080212,
  "cards": [
   {
    "id": "liq_comp2:comp2_ethereum_0x1ebfd3",
@@ -321,6 +321,132 @@
         "0x9151434b16b9763660705744891fa906f660ecc5": "183"
        },
        "selector": "0x114d4750"
+      }
+     ]
+    }
+   },
+   "live_allowed": true
+  },
+  {
+   "id": "liq_aave_fork:aave_auto_arbitrum_0x3ff516",
+   "template": "liq_aave_fork",
+   "status": "ready",
+   "chain": "arbitrum",
+   "market": "aave_auto_arbitrum_0x3ff516",
+   "pool": "0x3ff516b89ea72585af520b64285eca5e4a0a8986",
+   "wnative": null,
+   "count_24h": 2,
+   "net_pos_usd": 51.19,
+   "n_liquidators": 1,
+   "slow_share": 1.0,
+   "liquidators": [
+    "0x92611498e66aba5f20761ddd3ae94f3336b0941f"
+   ],
+   "evidence": [
+    {
+     "tx": "0xb7ab8b57dc0e3da9341f1952cbdb18f65ab4edc534385ea7c0c99b8521e6ac31",
+     "block": 536157192,
+     "liquidator": "0x92611498e66aba5f20761ddd3ae94f3336b0941f",
+     "sender": "0x151e8469dcdebbc42a9dccfc22df8052ccb10a84",
+     "user": "0x820bf93571c588fc2f828a962ff2651bf041b1a6",
+     "coll": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+     "debt": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+     "debt_amt": "2050158746",
+     "net_usd": 51.1858,
+     "bucket": ">300s",
+     "market_id": null,
+     "c_coll": null,
+     "route": {
+      "contract": "0x92611498e66aba5f20761ddd3ae94f3336b0941f",
+      "flash": [
+       {
+        "by": "morpho",
+        "lender": "0x6c247b1f6182318877311737bac0844baa518f5e"
+       }
+      ],
+      "swaps": [
+       {
+        "pool": "0xbe3ad6a5669dc0b8b12febc03608860c31e2eef6",
+        "kind": "v3",
+        "in": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+        "in_amt": "39205489",
+        "out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "out_amt": "39163593"
+       },
+       {
+        "pool": "0x0e4831319a50228b9e450861297ab92dee15b44f",
+        "kind": "v3",
+        "in": "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f",
+        "in_amt": "58505",
+        "out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "out_amt": "27585716"
+       }
+      ],
+      "kept": {
+       "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "66749309",
+       "0x56ea05c0c3b665f67538909343fb3becb4fe5714": "76932206",
+       "0x02e9293ba265b02a0a603a6443921c32dc64a173": "39205489",
+       "0xc412dae04ee97d0cdd338f0be231db6762c3554c": "58505"
+      },
+      "paid": {},
+      "selector": "0xe6bd5697"
+     },
+     "self_funded": false,
+     "kept_usd": null,
+     "unrealized": false,
+     "builder_pay_usd": null
+    }
+   ],
+   "attempts": null,
+   "routes": {
+    "0x92611498e66aba5f20761ddd3ae94f3336b0941f": {
+     "n": 1,
+     "contract": "0x92611498e66aba5f20761ddd3ae94f3336b0941f",
+     "selector": "0xe6bd5697",
+     "flash": {
+      "morpho": 1
+     },
+     "pools": {
+      "v3:0xbe3ad6a5669dc0b8b12febc03608860c31e2eef6": 1,
+      "v3:0x0e4831319a50228b9e450861297ab92dee15b44f": 1
+     },
+     "examples": [
+      {
+       "tx": "0xb7ab8b57dc0e3da9341f1952cbdb18f65ab4edc534385ea7c0c99b8521e6ac31",
+       "net_usd": 51.1858,
+       "contract": "0x92611498e66aba5f20761ddd3ae94f3336b0941f",
+       "flash": [
+        {
+         "by": "morpho",
+         "lender": "0x6c247b1f6182318877311737bac0844baa518f5e"
+        }
+       ],
+       "swaps": [
+        {
+         "pool": "0xbe3ad6a5669dc0b8b12febc03608860c31e2eef6",
+         "kind": "v3",
+         "in": "0xfd086bc7cd5c481dcc9c85ebe478a1c0b69fcbb9",
+         "in_amt": "39205489",
+         "out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+         "out_amt": "39163593"
+        },
+        {
+         "pool": "0x0e4831319a50228b9e450861297ab92dee15b44f",
+         "kind": "v3",
+         "in": "0x2f2a2543b76a4166549f7aab2e75bef0aefc5b0f",
+         "in_amt": "58505",
+         "out": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+         "out_amt": "27585716"
+        }
+       ],
+       "kept": {
+        "0xaf88d065e77c8cc2239327c5edb3a432268e5831": "66749309",
+        "0x56ea05c0c3b665f67538909343fb3becb4fe5714": "76932206",
+        "0x02e9293ba265b02a0a603a6443921c32dc64a173": "39205489",
+        "0xc412dae04ee97d0cdd338f0be231db6762c3554c": "58505"
+       },
+       "paid": {},
+       "selector": "0xe6bd5697"
       }
      ]
     }

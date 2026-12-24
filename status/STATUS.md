@@ -1,4 +1,4 @@
-# STATUS（12-24 11:40 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-24 11:43 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -21,12 +21,12 @@
 ## 狙う清算市場（markets.md。点数＝純益×（遅い割合＋0.1）÷清算者の数 の上位）
 - comp2_ethereum_0x1ebfd3：点数 582.564・24h 3 件・純益 11651.27 ドル・清算者 2・遅い割合 None
 - comp2_sei_0xa26b9b：点数 187.487・24h 3 件・純益 1874.87 ドル・清算者 1・遅い割合 0.0
+- aave_auto_arbitrum_0x3ff516：点数 56.309・24h 2 件・純益 51.19 ドル・清算者 1・遅い割合 1.0
 - comp2_manta_0x033f5e：点数 8.39・24h 12 件・純益 17.48 ドル・清算者 2・遅い割合 0.86
 - aave_auto_gnosis_0xfb9b49：点数 4.833・24h 10 件・純益 13.18 ドル・清算者 3・遅い割合 1.0
-- morpho_base：点数 2.5・24h 11 件・純益 89.63 ドル・清算者 10・遅い割合 0.18
 
 ## 機会カード（cards.json）
-- blocked 1, covered 8, needs_template 27, ready 12
+- blocked 1, covered 8, needs_template 27, ready 13
 
 ## 作り手（直近）
 - qd-cx-builder.timer active
@@ -54,4 +54,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P195 中継のメモリが 4 プロセスに分けた後も伸び続けている（open （12-24 ）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 70 / notes の全ページ 12958
+- 渡したページ 70 / notes の全ページ 12959
