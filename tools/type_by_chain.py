@@ -19,7 +19,9 @@ FAMILIES = {
     "Morpho の清算": (["Morpho Blue"], ["morpho"]),
     "Euler v2 の清算": (["Euler V2"], ["euler"]),
     "Silo の清算": (["Silo V1", "Silo V2"], ["silo"]),
-    "Liquity 型の償還・清算": (["Liquity V1", "Liquity V2"], ["redeem", "liquity", "trove", "bold"]),
+    "Liquity 型の償還・清算": (["Liquity V1", "Liquity V2"], ["redeem", "liquity", "trove", "bold",
+                           # 12-25：keeper_ で始まる Liquity 型の単位が当たらず、PulseChain の 4 行が「無し」と出ていた
+                           "liquidloans", "powercity", "nerite", "felix", "quill", "stabilize", "enosys"]),
     "Dolomite の清算": (["Dolomite"], ["dolomite"]),
     "Fluid の清算": (["Fluid Lending"], ["fluid"]),
     # 12-24 meta（P212）：表が清算の型だけだと、埋めるほど清算に偏る。いま動いている清算以外の型も同じ表に載せる
