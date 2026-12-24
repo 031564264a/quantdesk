@@ -25,10 +25,11 @@
 
 ## 判定役へ
 作った本人なので ai_reviewed.json には載せない。見てほしい所：onFlashLoan の呼び出し元の確かめ（箱・自分・WAVAX・busy）、箱の承認（決まった本体だけ）、MIM の承認が使い切る額だけなこと。
+**プラスが出るのは割れた瞬間だけ**なので、置くのを待つと最初の 1 件は必ず逃す。Arbitrum 版は 12-24 11:00 のオーナー決定で先に置く扱い（live/ai_live.py の DEPLOY_FIRST）だが、許可はその 1 本だけ。Avalanche 版も同じにするかは**オーナーの返事が要る**（この役は足していない）。
 デプロイ代が何日で戻るか：まだ言えない。清算の頻度は 12-03〜12-08 しか読んでおらず（大きい 2 件はどちらも 12-05）、残りは依頼 earner-20261224-1225-abra-avax-repays の答え待ち。
 
 ## 次の回の最初に見るもの
 0. 答え earner-20261224-1225-abra-avax-repays：清算の頻度（返した人が借り手と違う行）。
 1. 答え earner-20261224-1215-abra-avax-borrowers-0〜3 → SEEDS に足す（見えた借金を 2,888 に近づける）。公開ノードで読めなかった 23 区間は -3 に入れた。
 2. 成績表の errors・sec・watching・insolvent・collateral_wavax。
-3. 速さ：値段の係 0x0824545b22dd6dc644c8b66d7923e613816ff63a の更新の印を、live/ の速い道に載せられるか。
+3. 速さ：値段の係 0x0824545b22dd6dc644c8b66d7923e613816ff63a の元は Chainlink の AVAX/USD 0x0a77230d17318075983913bc2145db16c7366156（中の集計 0xcfbfe648ba88bf7d9776d970417a0b26c315feb4）。割れる値段は 1 人ずつ前もって計算できる（nearest）。更新の印を見て動く道は、いまの live/ には無い（ai_live.py の速い道は単位ごと・feed_burst は Celo の Moola だけ）。
