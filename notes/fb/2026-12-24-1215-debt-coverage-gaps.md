@@ -15,6 +15,17 @@
 | fb_liq_aave3_xlayer | 62,508,353 | 77,373,803 | 0.808 | 進行中（100 ブロックずつ。残り 約 900 万ブロック） |
 | fb_liq_aave3_avax・aave3_linea・aave3_zksync・aave_mantle・aave_mantle_agni・hyperlend_alg | | | 0.966〜1.000 | 穴なし |
 
+## Compound v2 型も測った（12:17、道具に足した。Σ totalBorrows × getUnderlyingPrice ÷ 1e36）
+| 単位 | 見ている借金（ドル） | 市場全体（ドル） | 割合 | 見立て |
+|---|---|---|---|---|
+| fb_liq_mendi_linea | 57,833 | 198,409 | 0.291 | さかのぼり中（25,834,429 まで。下限 0）。「addresses x blocks exceeds」で断られる回がある |
+| fb_liq_moonwell_op | 73,738 | 135,802 | 0.543 | さかのぼりは上限（130 万ブロック）まで読み終わり。古い借り手 約 6.2 万ドル分を知らない |
+| fb_liq_benqi_avax | 23,045,508 | 26,358,600 | 0.874 | 約 331 万ドル分を知らない。さかのぼりは下限まで読み終わり |
+| fb_liq_moonwell_base | 13,405,305 | 14,671,753 | 0.914 | 12-23 に全期間（62,954 人）を読み、20 ドル以上の 828 人を入れてある。残りの 127 万ドルは 20 ドル未満の人と、その後に増えた分の見込み（未確認） |
+
+- 成績表に debt_total_usd が無くて測れなかった：fb_liq_comp2_manta_033f・fb_liq_moonwell_split_base・fb_liq_tectonic_cro。
+- BSC の cb06：公開ノードは古い Borrow のログを 2,000〜50,000 ブロックのどの幅でも「limit exceeded」で断った（117,000,000・100,000,000・80,000,000・71,000,000 から）。鍵付きの提供元が要る（researcher の「鍵付き RPC」の件に材料として渡す）。
+
 - 測れなかった：Aave v2 型の 3 単位（getReserveData の並びが違う）と zkCronos の Amply（Multicall3 の呼び出しが通らない）。
 - Morpho の fb_liq_morpho_monad は別の形の穴：AUSD 建ての 2 市場（借金 8,621,777＋2,322,794 枚）をドルに数えていなかった。**前**：market_debt_usd 7,398,959・unpriced_borrowers 5（6 人中）。**後**：AUSD（symbol・decimals＝6 を公開ノードで確かめた）を 1 枚 1 ドルに足した（6e63eb56e）。サーバーの後の値は未確認。借り手は 6 人・284 万ドルしか知らず、借金の 約 85% の持ち主が見えていない（builder-fable-pc が契約つきに作り直す中で見る）。
 
@@ -31,5 +42,5 @@
 ## 次の回の最初に見るもの
 1. Sei の依頼 2 本の答え → 借り手を SEED_HEX・SEED_FROM・SEED_TO に入れ、道具で割合を測り直す。
 2. 成績表の fb_liq_morpho_monad：market_debt_usd（約 1,830 万になるはず）・unpriced_borrowers。
-3. 道具を Aave v2 型・Compound 型（totalBorrows）・Morpho（market の totalBorrowAssets）へ広げ、残りの単位を測る。
+3. 道具を Aave v2 型・Morpho（market の totalBorrowAssets）・Euler へ広げ、残りの単位を測る（Compound 型は 12:17 に足した）。fb_liq_benqi_avax の 331 万ドルは、古い借り手の読み（Moonwell の 12-23 と同じやり方）を頼むか決める。
 4. BSC の cb06：古いログを持つ提供元が要る（残り 4,700 万ブロック）。requests/rpc に出せる量か、下限を決める。

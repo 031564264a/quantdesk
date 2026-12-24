@@ -5,11 +5,12 @@
 （12-24：fb_liq_morpho_monad は借金の 約 85% の借り手を知らなかった）。
 
 読むだけ。RPC は tools/rpc_quick.py（公開ノード）だけ。1 単位 4 呼び出し（Multicall3 でまとめる）。
+Compound v2 型（COMPTROLLER = のある単位）は Σ totalBorrows × getUnderlyingPrice ÷ 1e36。
 市場全体の借金 = Σ 変動の借金トークンの totalSupply × 値段の係の getAssetPrice ÷ BASE_CURRENCY_UNIT。
 単位の値は wiki の成績表（先に git fetch origin +refs/heads/wiki:refs/remotes/origin/wiki）。
 
 使い方（clone の根で）:
-  PYTHONUTF8=1 python tools/scout_batch_debtcover.py                 bots/ の POOL = のある fb_liq_* を全部
+  PYTHONUTF8=1 python tools/scout_batch_debtcover.py                 bots/ の POOL = か COMPTROLLER = のある fb_liq_* を全部
   PYTHONUTF8=1 python tools/scout_batch_debtcover.py fb_liq_aave3_avax fb_liq_aave3_linea
 出力：単位・チェーン・見ている借金・市場全体の借金・割合（1 行ずつ）。0.8 未満は「借り手が抜けている疑い」。
 """
@@ -99,10 +100,31 @@ def market_debt(chain, pool, oracle=None):
     return total, len(assets), bad
 
 
+S_MARKETS, S_CORACLE, S_BORROWS, S_UPRICE = sel("getAllMarkets()"), sel("oracle()"), sel("totalBorrows()"), sel("getUnderlyingPrice(address)")
+
+
+def market_debt_comp(chain, comptroller):
+    """Compound v2 型：Σ totalBorrows × getUnderlyingPrice ÷ 1e36（値段は 36 − 桁 で届くので桁は要らない）。"""
+    first = quick(chain, [(comptroller, S_MARKETS), (comptroller, S_CORACLE)])
+    ms, oracle = list(decode(["address[]"], first[0])[0]), addr(first[1][:32])
+    calls = []
+    for m in ms:
+        calls += [(m, S_BORROWS), (oracle, S_UPRICE + encode(["address"], [m]))]
+    r = multi(chain, calls)
+    total, bad = 0.0, 0
+    for i in range(len(ms)):
+        (okb, b), (okp, p) = r[2 * i], r[2 * i + 1]
+        if not okb or not okp or len(b) < 32 or len(p) < 32 or not int.from_bytes(p[:32], "big"):
+            bad += 0 if (okb and len(b) >= 32 and not int.from_bytes(b[:32], "big")) else 1
+            continue
+        total += int.from_bytes(b[:32], "big") * int.from_bytes(p[:32], "big") / 1e36
+    return total, len(ms), bad
+
+
 def unit_conf(name):
     src = open(os.path.join(ROOT, "bots", name, "unit.py"), encoding="utf-8").read()
     g = lambda k: (re.search(r'^%s\s*=\s*"([^"]+)"' % k, src, re.M) or [None, None])[1]
-    return g("CHAIN"), g("POOL"), g("ORACLE")
+    return g("CHAIN"), g("POOL"), g("ORACLE"), g("COMPTROLLER") or g("UNITROLLER")
 
 
 def board():
@@ -124,13 +146,13 @@ def main(argv):
     seen = board()
     for n in names:
         try:
-            chain, pool, oracle = unit_conf(n)
+            chain, pool, oracle, comp = unit_conf(n)
         except OSError:
             continue
-        if not chain or not pool or n not in seen:
+        if not chain or not (pool or comp) or n not in seen:
             continue
         try:
-            total, k, bad = market_debt(chain, pool, oracle)
+            total, k, bad = market_debt(chain, pool, oracle) if pool else market_debt_comp(chain, comp)
         except Exception as e:
             print(json.dumps({"unit": n, "chain": chain, "error": str(e)[:160]}, ensure_ascii=False))
             continue
