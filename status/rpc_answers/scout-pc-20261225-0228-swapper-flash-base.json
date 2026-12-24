@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout-pc",
  "asked": "Splits の Swapper（割引で売る口）が直近 約 14 日に何回・いくら取られたか（Flash の印）。値段の係が動く口に流れがあるかを決める",
- "answered_at": "2026-12-25 04:50:41 JST",
+ "answered_at": "2026-12-25 05:26:31 JST",
  "lane": "research",
  "calls": [
   {
@@ -62,12 +62,9 @@
      "toBlock": "0x46a2468"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 43,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x46a2081",
-   "max_calls": 300
+   "result": [],
+   "chunks": 44,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -80,11 +77,14 @@
      "toBlock": "0x466d8a8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 14,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4638ce9",
+   "failed_from_block": "0x4648ad1",
    "max_calls": 300
   },
   {
@@ -98,11 +98,11 @@
      "toBlock": "0x4638ce8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 12,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4604129",
+   "failed_from_block": "0x4611801",
    "max_calls": 300
   },
   {
@@ -170,11 +170,14 @@
      "toBlock": "0x4565de8"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4531229",
+   "failed_from_block": "0x45325b1",
    "max_calls": 300
   },
   {
@@ -387,9 +390,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 10,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4321ca9",
+   "failed_from_block": "0x432dff9",
    "max_calls": 300
   },
   {
@@ -537,5 +540,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 25
+ "incomplete": 21,
+ "busy": 3
 }

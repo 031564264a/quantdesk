@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 05:00:50 JST",
+ "answered_at": "2026-12-25 05:26:33 JST",
  "lane": "research",
  "calls": [
   {
@@ -2749,9 +2749,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4c63aa0",
    "max_calls": 300
@@ -2779,9 +2782,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4cace80",
    "max_calls": 300
@@ -3007,9 +3013,18 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a9bc-4907-7180-9f35-e64d2d3bb421"
+    }
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4ead9a0",
    "max_calls": 300
@@ -3934,12 +3949,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x56f9a00",
-   "max_calls": 300
+   "chunks": 8,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x56ff7c0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3964,11 +3982,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5742de0",
+   "failed_from_block": "0x5747c00",
    "max_calls": 300
   },
   {
@@ -3994,12 +4015,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x578c1c0",
-   "max_calls": 300
+   "chunks": 9,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x5792f20",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4026,10 +4050,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x57d55a0",
-   "max_calls": 300
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x57d74e0",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -4056,9 +4080,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x581e980",
+   "failed_from_block": "0x581fd08",
    "max_calls": 300
   },
   {
@@ -4086,9 +4110,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x5867d60",
+   "failed_from_block": "0x58690e8",
    "max_calls": 300
   },
   {
@@ -4782,5 +4806,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 45
+ "incomplete": 39
 }
