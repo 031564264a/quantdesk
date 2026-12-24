@@ -1,6 +1,6 @@
 {
  "polygon": {
-  "blocks": 229989,
+  "blocks": 229997,
   "candidates": 2760,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -9,7 +9,7 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 2495,
+  "errors": 2499,
   "sim_best_net_usd": null,
   "backfill_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}",
   "watching": 135,
@@ -82,7 +82,7 @@
   "skip_no_coll": 706,
   "backoff_users": 2,
   "backfill_back": 94532837,
-  "last_error_at": 1798085149,
+  "last_error_at": 1798085269,
   "zombies_skipped": 208,
   "lost_liq": {
    "watched": 15,
@@ -90,8 +90,8 @@
    "unknown": 5
   },
   "loop_ms": {
-   "p50": 1533.6,
-   "p90": 10013.7,
+   "p50": 1485.7,
+   "p90": 10013.5,
    "n": 300
   },
   "head_gap": {
@@ -239,7 +239,7 @@
   "interest_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}"
  },
  "arbitrum": {
-  "blocks": 238739,
+  "blocks": 238750,
   "candidates": 8421,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -411,8 +411,8 @@
    "n": 18
   },
   "loop_ms": {
-   "p50": 163.2,
-   "p90": 838.2,
+   "p50": 162.9,
+   "p90": 828.8,
    "n": 300
   },
   "head_gap": {
@@ -500,7 +500,7 @@
   "interest_error": "{\"code\": -32005, \"message\": \"no capacity for lane paper\"}"
  },
  "base": {
-  "blocks": 258099,
+  "blocks": 258110,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -531,12 +531,12 @@
   },
   "loop_ms": {
    "p50": 150.5,
-   "p90": 5392.5,
+   "p90": 5474.7,
    "n": 300
   },
   "head_gap": {
    "p50": 76,
-   "p90": 92,
+   "p90": 101,
    "n": 300
   },
   "watch_mc_ms": {
@@ -545,7 +545,7 @@
    "n": 300
   },
   "tag": "pending",
-  "pending_checks": 62540,
+  "pending_checks": 62551,
   "twin": true,
   "backfill_seen": 65165539,
   "debt_seen_usd": 274044990,
@@ -565,11 +565,11 @@
   "scan_missed": 0,
   "interest_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port"
  },
- "updated": 1798085155,
+ "updated": 1798085335,
  "mode": "dryrun",
  "loss_today_usd": 0.0,
  "scroll": {
-  "blocks": 228631,
+  "blocks": 228643,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -583,8 +583,8 @@
   "graph": "no_key:ok",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/scroll (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', po",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/scroll (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new conn",
-  "borrowers": 169,
-  "backfill_back": 27165716,
+  "borrowers": 168,
+  "backfill_back": 27125716,
   "watching": 3,
   "last_error_at": 1798083116,
   "zombies_skipped": 0,
@@ -596,11 +596,11 @@
   "scan_sec": {
    "p50": 15.6,
    "p90": 21.5,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
-   "p50": 156.6,
-   "p90": 672.6,
+   "p50": 155.9,
+   "p90": 667.7,
    "n": 300
   },
   "head_gap": {
@@ -615,18 +615,26 @@
   },
   "tag": "latest",
   "twin": true,
-  "backfill_seen": 27165716,
+  "backfill_seen": 27137716,
   "debt_seen_usd": 19619,
   "watch_over": 0,
   "watch_small": 0,
   "warm": 2,
-  "interest_same": 0,
-  "interest_due": [],
+  "interest_same": 1,
+  "interest_due": [
+   {
+    "user": "0xd34f4d0a111a7f5feb281f43545950fffc98dbaa",
+    "asset": "0x5300000000000000000000000000000000000004",
+    "debt_usd": 21.29,
+    "hf": 1.00846137,
+    "due_at": 1799405032
+   }
+  ],
   "interest_error": "{\"code\": -32602, \"message\": \"too many arguments, want at most 3\"}",
   "scan_missed": 0
  },
  "optimism": {
-  "blocks": 228306,
+  "blocks": 228318,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -640,9 +648,9 @@
   "graph": "no_key:ok",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
-  "borrowers": 2782,
+  "borrowers": 2789,
   "watching": 17,
-  "backfill_back": 151663353,
+  "backfill_back": 151623353,
   "last_error_at": 1798083118,
   "zombies_skipped": 2,
   "lost_liq": {
@@ -651,12 +659,12 @@
    "unknown": 0
   },
   "scan_sec": {
-   "p50": 53.0,
+   "p50": 44.1,
    "p90": 88.0,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
-   "p50": 133.5,
+   "p50": 133.3,
    "p90": 322.5,
    "n": 300
   },
@@ -672,8 +680,8 @@
   },
   "tag": "latest",
   "twin": true,
-  "backfill_seen": 151663353,
-  "debt_seen_usd": 12376801,
+  "backfill_seen": 151623353,
+  "debt_seen_usd": 12369962,
   "watch_over": 0,
   "watch_small": 5,
   "warm": 19,
@@ -682,7 +690,7 @@
   "scan_missed": 0
  },
  "ethereum": {
-  "blocks": 49330,
+  "blocks": 49342,
   "candidates": 1,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -694,7 +702,7 @@
   "errors": 2496,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "borrowers": 21423,
+  "borrowers": 21424,
   "watching": 200,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ethereum (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
@@ -746,8 +754,8 @@
    "n": 18
   },
   "loop_ms": {
-   "p50": 99.9,
-   "p90": 239.3,
+   "p50": 101.0,
+   "p90": 265.4,
    "n": 300
   },
   "head_gap": {
@@ -807,7 +815,7 @@
   "interest_error": "{\"code\": -32602, \"message\": \"Invalid parameters\"}"
  },
  "ethereum@spark_ethereum": {
-  "blocks": 54768,
+  "blocks": 54780,
   "candidates": 420,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -834,13 +842,13 @@
    "unknown": 0
   },
   "scan_sec": {
-   "p50": 15.9,
+   "p50": 14.5,
    "p90": 21.3,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
-   "p50": 90.4,
-   "p90": 249.7,
+   "p50": 90.8,
+   "p90": 266.1,
    "n": 300
   },
   "head_gap": {
@@ -861,7 +869,7 @@
   },
   "twin": true,
   "backfill_seen": 23811025,
-  "debt_seen_usd": 1473119921,
+  "debt_seen_usd": 1473120860,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 13,
@@ -870,7 +878,7 @@
   "scan_missed": 0
  },
  "bsc": {
-  "blocks": 343780,
+  "blocks": 343792,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -895,13 +903,13 @@
    "unknown": 0
   },
   "scan_sec": {
-   "p50": 27.6,
+   "p50": 27.3,
    "p90": 64.7,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
    "p50": 29.9,
-   "p90": 133.3,
+   "p90": 134.0,
    "n": 300
   },
   "head_gap": {
@@ -917,7 +925,7 @@
   "tag": "latest",
   "twin": true,
   "backfill_seen": 132927831,
-  "debt_seen_usd": 36601996,
+  "debt_seen_usd": 36596089,
   "watch_over": 0,
   "watch_small": 1,
   "warm": 55,
@@ -926,7 +934,7 @@
   "scan_missed": 0
  },
  "avalanche": {
-  "blocks": 251611,
+  "blocks": 251621,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -935,14 +943,14 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 568,
+  "errors": 569,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 1615,
   "watching": 36,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/avalanche (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1',",
-  "last_error_at": 1798085114,
+  "last_error_at": 1798085259,
   "backfill_back": 97497292,
   "zombies_skipped": 0,
   "lost_liq": {
@@ -956,13 +964,13 @@
    "n": 18
   },
   "loop_ms": {
-   "p50": 461.7,
-   "p90": 5715.0,
+   "p50": 496.4,
+   "p90": 5749.7,
    "n": 300
   },
   "head_gap": {
    "p50": 16,
-   "p90": 22,
+   "p90": 23,
    "n": 300
   },
   "watch_mc_ms": {
@@ -983,7 +991,7 @@
   "interest_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)"
  },
  "ethereum@ethereum_lido": {
-  "blocks": 55520,
+  "blocks": 55532,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1010,11 +1018,11 @@
   "scan_sec": {
    "p50": 3.0,
    "p90": 9.5,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
-   "p50": 104.3,
-   "p90": 240.1,
+   "p50": 109.3,
+   "p90": 251.7,
    "n": 300
   },
   "head_gap": {
@@ -1029,7 +1037,7 @@
   },
   "tag": "latest",
   "twin": true,
-  "debt_seen_usd": 55268732,
+  "debt_seen_usd": 55268747,
   "backfill_seen": 23811125,
   "watch_over": 0,
   "watch_small": 1,
@@ -1039,7 +1047,7 @@
   "scan_missed": 0
  },
  "ink": {
-  "blocks": 272286,
+  "blocks": 272298,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1052,10 +1060,10 @@
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=",
-  "watching": 17,
-  "borrowers": 923,
+  "watching": 16,
+  "borrowers": 918,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/ink (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
-  "backfill_back": 53185085,
+  "backfill_back": 53145085,
   "last_error_at": 1798083113,
   "zombies_skipped": 0,
   "lost_liq": {
@@ -1064,12 +1072,12 @@
    "unknown": 0
   },
   "scan_sec": {
-   "p50": 21.6,
+   "p50": 21.4,
    "p90": 33.3,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
-   "p50": 179.8,
+   "p50": 177.7,
    "p90": 435.7,
    "n": 300
   },
@@ -1090,17 +1098,17 @@
   },
   "tag": "latest",
   "twin": true,
-  "backfill_seen": 53185085,
-  "debt_seen_usd": 525367863,
+  "backfill_seen": 53145085,
+  "debt_seen_usd": 525458271,
   "watch_over": 0,
-  "watch_small": 3,
+  "watch_small": 2,
   "warm": 7,
   "interest_same": 2,
   "interest_due": [],
   "scan_missed": 0
  },
  "base@aave_auto_base_0x8f44fd": {
-  "blocks": 394767,
+  "blocks": 394777,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1109,15 +1117,15 @@
   "sent": 0,
   "landed": 0,
   "reverted": 0,
-  "errors": 694,
+  "errors": 695,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
   "borrowers": 1363,
-  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/base (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connec",
+  "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)",
   "backfill_back": 45291668,
-  "backfill_error": "{\"code\": 4444, \"message\": \"pruned history unavailable\"}",
+  "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
   "watching": 3,
-  "last_error_at": 1798084748,
+  "last_error_at": 1798085244,
   "zombies_skipped": 201,
   "lost_liq": {
    "watched": 0,
@@ -1127,22 +1135,22 @@
   "scan_sec": {
    "p50": 43.9,
    "p90": 84.2,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
-   "p50": 150.2,
-   "p90": 4765.1,
+   "p50": 151.2,
+   "p90": 5043.5,
    "n": 300
   },
   "head_gap": {
    "p50": 76,
-   "p90": 102,
+   "p90": 103,
    "n": 300
   },
   "tag": "pending",
-  "pending_checks": 292143,
+  "pending_checks": 292153,
   "twin": true,
-  "debt_seen_usd": 13099,
+  "debt_seen_usd": 13098,
   "backfill_seen": 44741668,
   "watch_over": 0,
   "watch_small": 1,
@@ -1152,7 +1160,7 @@
   "scan_missed": 0
  },
  "optimism@aave_auto_optimism_0x801e0d": {
-  "blocks": 184764,
+  "blocks": 184776,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1167,7 +1175,7 @@
   "borrowers": 1,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/optimism (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new co",
   "backfill_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=20)",
-  "backfill_back": 151771353,
+  "backfill_back": 151731353,
   "watching": 0,
   "last_error_at": 1798084750,
   "zombies_skipped": 0,
@@ -1177,13 +1185,13 @@
    "unknown": 0
   },
   "scan_sec": {
-   "p50": 31.0,
+   "p50": 27.4,
    "p90": 51.7,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
-   "p50": 140.4,
-   "p90": 292.9,
+   "p50": 140.3,
+   "p90": 283.9,
    "n": 300
   },
   "head_gap": {
@@ -1201,7 +1209,7 @@
   "backfill_seen": 152411353
  },
  "bsc@aave_auto_bsc_0xcb0620": {
-  "blocks": 181647,
+  "blocks": 181659,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1213,7 +1221,7 @@
   "errors": 305,
   "sim_best_net_usd": null,
   "graph": "no_key:ok",
-  "backfill_error": "{\"code\": -32002, \"message\": \"keyless requests are served for the most recent 10000 blocks only; block 140983789 is older than that; use an API key for older blo",
+  "backfill_error": "{\"code\": 4444, \"message\": \"pruned history unavailable\"}",
   "watching": 6,
   "last_error": "HTTPConnectionPool(host='127.0.0.1', port=8545): Max retries exceeded with url: /paper/bsc (Caused by NewConnectionError(\"HTTPConnection(host='127.0.0.1', port=8545): Failed to establish a new connect",
   "last_error_at": 1798084747,
@@ -1226,13 +1234,13 @@
    "unknown": 0
   },
   "scan_sec": {
-   "p50": 23.2,
+   "p50": 22.5,
    "p90": 50.9,
-   "n": 18
+   "n": 19
   },
   "loop_ms": {
-   "p50": 29.1,
-   "p90": 142.0,
+   "p50": 29.5,
+   "p90": 143.0,
    "n": 300
   },
   "head_gap": {
@@ -1247,7 +1255,7 @@
   },
   "tag": "latest",
   "twin": true,
-  "debt_seen_usd": 81933,
+  "debt_seen_usd": 81926,
   "watch_over": 0,
   "watch_small": 6,
   "warm": 4,
@@ -1257,7 +1265,7 @@
   "scan_missed": 0
  },
  "optimism@aave_auto_optimism_0x345d28": {
-  "blocks": 7297,
+  "blocks": 7309,
   "candidates": 0,
   "sim_ok": 0,
   "sim_positive": 0,
@@ -1281,19 +1289,19 @@
    "n": 300
   },
   "graph": "no_key:ok",
-  "backfill_seen": 154122193,
-  "borrowers": 51,
-  "backfill_back": 154044193,
+  "backfill_seen": 154018193,
+  "borrowers": 52,
+  "backfill_back": 154004193,
   "zombies_skipped": 3,
-  "debt_seen_usd": 33651,
+  "debt_seen_usd": 33618,
   "watch_over": 0,
   "watch_small": 0,
   "warm": 1,
   "watching": 1,
   "scan_sec": {
-   "p50": 33.9,
+   "p50": 33.7,
    "p90": 57.6,
-   "n": 18
+   "n": 19
   },
   "lost_liq": {
    "watched": 0,
