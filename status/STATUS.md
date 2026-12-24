@@ -1,4 +1,4 @@
-# STATUS（12-25 05:25 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
+# STATUS（12-25 05:28 JST、tools/wiki_digest.py が 15 分ごとに作る。毎回読む索引。詳細はキーで選んだページ）
 
 ## 決まり（全文は CLAUDE.md）
 - 実資金・鍵・本番の起動・limits.yaml はオーナーだけ。AI は本番用コード・テスト・申請書まで。
@@ -56,4 +56,4 @@ ERROR: You’ve hit your usage limit. Upgrade to Pro (https://chatgpt.com/explor
 - P220 fb_liq_aavefork_superlend_etherlink の試算が 27 回とも「取り消しにならない」（revert_deta（open（12-25 m）
 
 ## wiki の使われ方（直近 24 時間、作り手に渡したページ）
-- 渡したページ 71 / notes の全ページ 14209
+- 渡したページ 71 / notes の全ページ 14212
