@@ -1,0 +1,281 @@
+{
+ "id": "scout-pc-20261225-0106-morpho-robinhood-lp",
+ "by": "scout-pc",
+ "why": "robinhood の Morpho で、LP の包みを担保にした清算（1 件 約 15 ドル、0xbadfade0…）。市場の番号・借り手・担保の中身・清算の件数を読む",
+ "chain": "robinhood",
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0xd9026b8e5234f5e7e68040132b65152ef8288f98c9c9cc6930de4063bce9f2e5"
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x85f62ac",
+    false
+   ]
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+     "data": "0x95d89b41"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+     "data": "0x06fdde03"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+     "data": "0x18160ddd"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+     "data": "0x0dfe1681"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+     "data": "0xd21220a7"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+     "data": "0xc4a7761e"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+     "data": "0x16f0115b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x177b1c381fbec82805a07729cb1ad3c325ea6bbc",
+     "data": "0x38d52e0f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x871d93c",
+     "toBlock": "0x876460b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x86d6c6c",
+     "toBlock": "0x871d93b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x868ff9c",
+     "toBlock": "0x86d6c6b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x86492cc",
+     "toBlock": "0x868ff9b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x86025fc",
+     "toBlock": "0x86492cb"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x85bb92c",
+     "toBlock": "0x86025fb"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x8574c5c",
+     "toBlock": "0x85bb92b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x852df8c",
+     "toBlock": "0x8574c5b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x84e72bc",
+     "toBlock": "0x852df8b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x84a05ec",
+     "toBlock": "0x84e72bb"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x845991c",
+     "toBlock": "0x84a05eb"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xa4946ede45d0c6f06a0f5ce92c9ad3b4751452d2fe0e25010783bcab57a67e41"
+     ],
+     "fromBlock": "0x8412c4c",
+     "toBlock": "0x845991b"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x9d53d5e3bd5e8d4cbfa6db1ca238aea02e651010",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac"
+     ],
+     "fromBlock": "0x8521c3c",
+     "toBlock": "0x85f62ac"
+    }
+   ]
+  }
+ ]
+}
