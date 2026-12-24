@@ -125,7 +125,12 @@ def fresh_head(now):
     for i in range(4):
         h = int(rpc("eth_blockNumber", []), 16)
         if h > head:
-            ts = int((rpc("eth_getBlockByNumber", [hex(h), False]) or {}).get("timestamp", "0x0"), 16)
+            # 12-24 paper-judge：できたばかりのブロックは、少し遅れた提供元に当たると空で返る（時刻 0 → 遅れたノードと取り違えた）。少し前のブロックの時刻で見る
+            blk = rpc("eth_getBlockByNumber", [hex(max(0, h - 3 - 20 * i)), False])
+            if not blk:
+                time.sleep(0.5)
+                continue
+            ts = int(blk.get("timestamp", "0x0"), 16)
             head, age = h, abs(now - ts)
         if age <= HEAD_MAX_AGE_SEC:
             break
