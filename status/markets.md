@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-24 17:53 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-24 17:55 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -9,20 +9,20 @@
 | aave_auto_arbitrum_0x3ff516 | ◎ | 37.636 | 7 | 74.71 | 51.19 | 2 | 1.0 | 55.7 | 0x2413b935 0x92611498 |
 | comp2_manta_0x033f5e | ◎ | 8.041 | 16 | 17.48 | 17.48 | 2 | 0.82 | 0.0 | 0x928dff78 0xab1ee4ec |
 | morpho_base | ◎ | 3.294 | 11 | 90.12 | 88.65 | 10 | 0.27 | 0.0 | 0x68da2a0b 0x8cafc438 0x84412469 |
-| aave_auto_mantle_0xcfa5ae | ◎ | 1.448 | 131 | 12.48 | 11.86 | 5 | 0.48 | 0.0 | 0x9208b0db 0x5d521b4f 0x4783a040 |
+| aave_auto_mantle_0xcfa5ae | ◎ | 1.448 | 154 | 12.48 | 11.86 | 5 | 0.48 | 0.0 | 0x9208b0db 0x5d521b4f 0x4783a040 |
 | aave_auto_sonic_0xedc3cf |  | 0.979 | 2 | 0.89 | 0.88 | 1 | 1.0 | 0.89 | 0xc31e9378 |
 | comp2_ethereum_0xf80eee |  | 0.776 | 4 | 23.29 | 21.43 | 3 | 0.0 | 0.0 | 0x255f5640 ? 0xcb794305 |
 | aave_arbitrum |  | 0.416 | 4 | 3.57 | 3.15 | 3 | 0.25 | 0.0 | 0x139a46da 0x2c3c5ecb 0x06451dae |
 | aave_metis |  | 0.369 | 3 | 7.38 | 7.38 | 2 | 0.0 | 0.0 | 0xba4fe5f2 0x47b6f4f9 |
 | aave_ethereum |  | 0.312 | 2 | 6.23 | 6.23 | 2 | 0.0 | 0.0 | 0x4e7d9772 0xf5b304d8 |
 | aave_soneium |  | 0.237 | 2 | 0.79 | 0.79 | 2 | 0.5 | 0.0 | 0x253d84c2 0x47b6f4f9 |
+| aave_auto_gnosis_0xfb9b49 |  | 0.216 | 10 | 6.47 | 2.23 | 3 | None | 0.0 | 0x10497611 0x6c69c1e8 0xf25e1047 |
 | aave_auto_sei_0x4a4d9a |  | 0.128 | 6 | 0.35 | 0.27 | 3 | 1.0 | 0.35 | 0x6e8f0ac2 0xe3dd0570 0x6399dd2f |
-| aave_auto_gnosis_0xfb9b49 |  | 0.107 | 8 | 3.21 | 2.19 | 3 | None | 0.0 | 0x10497611 0x6c69c1e8 0xf25e1047 |
 | morpho_ethereum |  | 0.089 | 3 | 0.62 | 0.62 | 3 | 0.33 | 0.0 | 0x9351d267 0xfc2b40c3 0x7a0487f3 |
 | aave2_avalanche |  | 0.043 | 4 | 1.73 | 1.73 | 4 | 0.0 | 0.0 | 0xe1e76758 0x02c8a539 0xa468ddc0 |
 | aave_auto_metis_0x65dec6 |  | 0.022 | 8 | 0.02 | 0.01 | 1 | 1.0 | 0.02 | 0xba4fe5f2 |
 | morpho_arbitrum |  | 0.016 | 4 | 0.48 | 0.2 | 3 | 0.0 | 0.0 | 0x2c3c5ecb 0x4bcad9cd ? |
-| aave_auto_manta_0x2f9bb7 |  | 0.0 | 104 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x928dff78 |
+| aave_auto_manta_0x2f9bb7 |  | 0.0 | 85 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x928dff78 |
 | comp2_sei_0xc3c9e3 |  | 0.0 | 3 | 0.0 | 0.0 | 2 | None | 0.0 | 0xaf23e0e3 0xca44ea3a |
 | aave_avalanche |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xd8d4e969 |
 | aave_optimism |  | 0.0 | 1 | 0.25 | 0.25 | 1 | 0.0 | 0.0 | 0xd156f522 |

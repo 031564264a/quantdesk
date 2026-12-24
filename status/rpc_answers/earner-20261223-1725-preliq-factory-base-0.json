@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-24 16:29:51 JST",
+ "answered_at": "2026-12-24 17:48:31 JST",
  "lane": "research",
  "calls": [
   {
@@ -155,11 +155,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 26,
    "chunk_blocks": 2000,
-   "failed_from_block": "0x1681b80",
+   "failed_from_block": "0x168ee70",
    "max_calls": 30
   },
   {
@@ -198,10 +201,10 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x16b28c0",
-   "max_calls": 300
+   "chunks": 14,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x16bb178",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -215,12 +218,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x16caf60",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 2000,
+   "partial_to_block": "0x16dcc87",
+   "note": "範囲が広すぎるので 30 回（73000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -807,9 +809,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x198ef80",
+   "failed_from_block": "0x1990308",
    "max_calls": 300
   },
   {
@@ -824,9 +826,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 26900000, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x19a7620",
    "max_calls": 300
@@ -843,12 +848,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x19bfcc0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2504,5 +2509,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 106
+ "incomplete": 102,
+ "busy": 1
 }
