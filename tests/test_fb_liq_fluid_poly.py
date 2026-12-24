@@ -401,3 +401,23 @@ def test_two_token_calldata_shape():
     from eth_abi import decode
     job, _ = decode([u.JOB, "uint256"], u.take_data(v, (1.0, u.USDC, 9, [], [], (7, 3)), 0)[4:])
     assert job[7:10] == (7, u.USDT, 3) and decode([u.JOB, "uint256"], u.take_data(v[:5], (1.0, u.USDC, 9, [], []), 0)[4:])[0][7:10] == (0, ZERO, 0)
+
+
+def test_thin_pools_are_not_used(monkeypatch):
+    """中身の薄いプールは見積もりのまとめ読みを out of gas で落とすので、売り場にしない。値段の分からない通貨は、分かる側だけで見る。"""
+    monkeypatch.setattr(u, "ETH_USD", {"v": 1500.0})
+    odd = "0x" + "99" * 20
+    key = lambda f, a, b: f"uni-{f}-{min(a, b)}-{max(a, b)}"  # noqa: E731
+    pools = {key(500, u.WBTC, u.USDC): "0x" + "01" * 20, key(3000, u.WBTC, u.USDC): "0x" + "02" * 20, key(500, odd, u.USDC): "0x" + "03" * 20, "fdex-0-a-b": "0xdex"}
+    have = {("0x" + "01" * 20, u.USDC): 5_000 * 10 ** 6, ("0x" + "01" * 20, u.WBTC): 10 ** 7,          # 5,000 ドル・4,500 ドル
+            ("0x" + "02" * 20, u.USDC): 9_000 * 10 ** 6, ("0x" + "02" * 20, u.WBTC): 10 ** 4,          # 片側が 4.5 ドル
+            ("0x" + "03" * 20, u.USDC): 2_000 * 10 ** 6, ("0x" + "03" * 20, odd): 1}
+    monkeypatch.setattr(u, "multi", lambda calls, block="latest": [(True, have[("0x" + d[-20:].hex(), t)].to_bytes(32, "big")) for t, d in calls])
+    assert set(u.thick(pools, 0.06)) == {key(500, u.WBTC, u.USDC), key(500, odd, u.USDC), "fdex-0-a-b"}
+
+
+def test_three_step_route_ends_with_bridged_usdc():
+    key = lambda f, a, b: f"uni-{f}-{min(a, b)}-{max(a, b)}"  # noqa: E731
+    pools = {key(500, u.WBTC, u.ETH): "0x01", key(500, u.ETH, u.USDCE): "0x02", key(100, u.USDCE, u.USDC): "0x03"}
+    assert u.paths(u.WBTC, u.USDC, pools) == [(("uni", 500, u.ETH), ("uni", 500, u.USDCE), ("uni", 100, u.USDC))]
+    assert u.paths(u.WBTC, u.USDT, pools) == [] and u.paths(u.USDC, u.USDT, pools) == []

@@ -49,7 +49,8 @@ USDT = "0xc2132d05d31c914a87c6611c10748aeb04b58e8f"
 WBTC = "0x1bfd67037b42cf73acf2047067bd4f2c47d9bfd6"
 ETH = "0x7ceb23fd6bc0add59e62ac25578270cff1b9f619"
 CASH = {USDC: 6, USDT: 6, WETH: 18, ETH: 18}               # 借りる通貨＝利益の通貨。live/ai_live.py の換金できるお金に入っているものだけ
-MIDS = (USDC, USDT, WETH, ETH, WBTC)                       # 2 段の道の中継
+USDCE = "0x2791bca1f2de4661ed88a30c99a7a9449aa84174"       # 橋の USDC。ETH・WBTC の深いプールがこちら側にある（通り道にだけ使う）
+MIDS = (USDC, USDT, WETH, ETH, WBTC, USDCE)                       # 2 段の道の中継
 VENUES = {"uni": (100, 500, 3000)}                         # 売り場 → 手数料（契約の kind 0 で売れる）
 DEX_FACTORY = "0x91716c4eda1fb55e84bf8b4c7085f84285c19085" # Fluid DEX の工場。交換所は kind 2、1 段の道だけに使う
 ETH_USD = {"v": 0.0}                                       # eth_price() が POL の値段と一緒に読む
@@ -59,11 +60,12 @@ DRY_ADDR = "0x00000000000000000000000000000000000fb1c7"    # 仮の置き場所�
 DRY_OWNER = "0x00000000000000000000000000000000000fb0e1"
 E18 = 10 ** 18
 MIN_NET_USD = 0.05
+MIN_POOL_USD = 1000.0                                     # これより中身の少ないプールは売り場にしない
 MIN_DEBT_USD = 5.0                                         # これより小さい残りは試算しない
 SHARES = (1.0, 0.5, 0.25, 0.1, 0.03, 0.01)                 # 取れる額のうち返す割合。売り場が浅いと小さい方が儲かる
 GAS_FALLBACK, SIM_GAS = 900_000, 12_000_000
 T3, SHARE_USD_E6 = 30000, 2_060_000                       # 借金が 2 通貨の配合の型・1 持ち分のだいたいの値段（12-05 の実測 194.91 ドル = 94.62 持ち分）
-LIST_FORM = 2                                              # 一覧の形の版。変わったら 6 時間を待たずに読み直す
+LIST_FORM = 4                                              # 一覧の形の版。変わったら 6 時間を待たずに読み直す
 LIST_EVERY_SEC = 6 * 3600                                  # 金庫の一覧の読み直し
 RESEND_BLOCKS = 20                                         # 約 30 秒（Polygon は 1 ブロック 約 1.5 秒）
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
@@ -285,7 +287,21 @@ def erc(t):
     return WETH if t == NATIVE else t
 
 
-def load_pools(vaults):
+def thick(pools, eth_usd):
+    """中身の薄いプールを外す。薄いプールに大きい額の見積もりを聞くと、まとめ読みの全部が out of gas で落ちて、分けて聞き直すうちに数秒かかる（12-24）。"""
+    ks = [k for k in pools if k.startswith("uni-")]
+    asks = [(t, pools[k]) for k in ks for t in k.split("-")[2:]]
+    bal = {}
+    for i in range(0, len(asks), 200):
+        part = asks[i:i + 200]
+        for a, (ok, b) in zip(part, multi([(t, sel("balanceOf(address)") + pad(p)) for t, p in part])):
+            bal[a] = int.from_bytes(b[:32], "big") if ok and len(b) >= 32 else 0
+    unit = {USDC: 1e-6, USDT: 1e-6, USDCE: 1e-6, WETH: eth_usd / E18, ETH: ETH_USD["v"] / E18, WBTC: 30 * ETH_USD["v"] / 1e8}
+    # 値段の分かる側が両方とも（片方しか分からなければその側が）MIN_POOL_USD 以上
+    return {k: p for k, p in pools.items() if k not in ks or all(bal[(t, p)] * unit[t] >= MIN_POOL_USD for t in k.split("-")[2:] if t in unit)}
+
+
+def load_pools(vaults, eth_usd):
     """使いそうな組のプールを 1 回で全部聞く → {"売り場-手数料-小さい番地-大きい番地": プール}。"""
     toks = sorted({erc(t) for v in vaults for t in v[1:3] + v[5:6]} | set(MIDS))
     keys = [(n, f, a, b) for i, a in enumerate(toks) for b in toks[i + 1:] if {a, b} & set(MIDS) for n, fs in VENUES.items() for f in fs]
@@ -296,6 +312,7 @@ def load_pools(vaults):
         for (n, f, a, b), (ok, d) in zip(part, r):
             if ok and int.from_bytes(d[-20:], "big"):
                 out[f"{n}-{f}-{a}-{b}"] = "0x" + d[-20:].hex()
+    out = thick(out, eth_usd)
     out.update(load_dexes(set(toks)))
     return out
 
@@ -326,6 +343,9 @@ def paths(a, b, pools):
         out += [((n, f, b),) for f in fs if pool_of(pools, n, f, a, b)]
         out += [((n, f, m), (n, g, b)) for m in MIDS if m not in (a, b)
                 for f in fs if pool_of(pools, n, f, a, m) for g in fs if pool_of(pools, n, g, m, b)]
+        # 3 段は「… → USDC.e → USDC」で終わるものだけ（98395641 の勝者が使った深い道）
+        out += [((n, f, m), (n, g, USDCE), (n, h, b)) for m in (ETH, WETH) if b == USDC and a not in (m, USDCE)
+                for f in fs if pool_of(pools, n, f, a, m) for g in fs if pool_of(pools, n, g, m, USDCE) for h in fs if pool_of(pools, n, h, USDCE, b)]
     return out
 
 
@@ -589,9 +609,10 @@ def _step(state, res):
     state.setdefault("first_block", head)
     if state.get("list_form") != LIST_FORM or t0 - state.get("list_t", 0) > LIST_EVERY_SEC:
         state["vaults"], state["n_all"] = list_vaults()
-        state["pools"] = load_pools(state["vaults"])
+        res["eth_usd"] = eth_price()
+        state["pools"] = load_pools(state["vaults"], res["eth_usd"])
         state["list_t"], state["list_form"] = t0, LIST_FORM
-    res.update({"vaults": len(state["vaults"]), "vaults_all": state["n_all"], "vaults_smart": sum(map(smart, state["vaults"])), "looks": 0})
+    res.update({"vaults": len(state["vaults"]), "vaults_all": state["n_all"], "vaults_smart": sum(map(smart, state["vaults"])), "pools": len(state["pools"]), "looks": 0})
     while True:
         once(state, res, head)
         res["looks"] += 1
