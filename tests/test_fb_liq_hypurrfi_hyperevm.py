@@ -416,3 +416,83 @@ def test_shared_executor_answers_both_callbacks_used_here():
     for sig in ("uniswapV3SwapCallback(int256,int256,bytes)", "algebraSwapCallback(int256,int256,bytes)", "onMorphoFlashLoan(uint256,bytes)",
                 "executeOperation(address,uint256,uint256,address,bytes)"):
         assert u.sel(sig).hex() in u.RUNTIME, sig
+
+
+# ---------- 12-25：2 番目の借入（売らない組）と、割れる時刻の見積もり ----------
+
+def _near_user(u):
+    """いちばん近い借り手 0xc26b06d7… の形：担保 WHYPE、借入は wstHYPE（大）と WHYPE（小）。"""
+    prices = {u.WNATIVE: 6139663491, u.WSTHYPE: 6381883963}
+    positions = [{"asset": u.WNATIVE, "dec": 18, "coll": 71_562 * 10 ** 15, "debt": 21_518 * 10 ** 15},
+                 {"asset": u.WSTHYPE, "dec": 18, "coll": 0, "debt": 44_670 * 10 ** 15}]
+    return positions, prices
+
+
+def test_second_debt_prefers_the_collateral_of_the_same_asset():
+    u = load(UNITS[0])
+    positions, prices = _near_user(u)
+    first = u.pick_pair(positions, prices, 10 ** 8, 1.0)
+    assert (first["coll"], first["debt"]) == (u.WNATIVE, u.WSTHYPE)
+    second = u.pick_pair(positions, prices, 10 ** 8, 1.0, skip_debt=first["debt"])
+    assert (second["coll"], second["debt"], second["amount"]) == (u.WNATIVE, u.WNATIVE, 21_518 * 10 ** 15)
+    assert 1300 < second["debt_usd"] < 1340
+    # 借入が 1 つだけなら 2 番目は無い
+    assert u.pick_pair(positions[1:] + [{"asset": u.WNATIVE, "dec": 18, "coll": 1, "debt": 0}], prices, 10 ** 8, 1.0, skip_debt=u.WSTHYPE) is None
+    # 同じ資産の担保が借入の半分に足りなければ、いちばん大きい担保のまま
+    positions[0]["coll"], extra = 10 ** 15, {"asset": u.KHYPE, "dec": 18, "coll": 50 * 10 ** 18, "debt": 0}
+    alt = u.pick_pair(positions + [extra], {**prices, u.KHYPE: 6200000000}, 10 ** 8, 1.0, skip_debt=u.WSTHYPE)
+    assert (alt["coll"], alt["debt"]) == (u.KHYPE, u.WNATIVE)
+
+
+@pytest.mark.parametrize("first_profit,second_profit,want_debt", [
+    (10 ** 17, 6 * 10 ** 17, "second"),      # 売らない組の方がドルで大きい → そちら
+    (9 * 10 ** 17, 10 ** 17, "first"),       # いちばん大きい借入の方が大きい → 今までどおり
+    (None, 10 ** 17, "second"),              # いちばん大きい借入は道が無い（取り消し）→ 2 番目だけでも出す
+    (10 ** 17, None, "first"),
+])
+def test_best_of_compares_the_two_debts_in_usd(monkeypatch, first_profit, second_profit, want_debt):
+    u = load(UNITS[0])
+    positions, prices = _near_user(u)
+    asked = []
+
+    def fake(state, user, pair, now, deadline, reverts, block="latest"):
+        asked.append((pair["coll"], pair["debt"]))
+        p = first_profit if pair["debt"] == u.WSTHYPE else second_profit
+        return None if p is None else {"profit": p, "paid": u.CASH_OUT, "data": b""}
+
+    monkeypatch.setattr(u, "simulate", fake)
+    pair, best = u.best_of({"unit": 10 ** 8}, A(7), positions, prices, 1.0, 0, 10 ** 12, [])
+    assert asked == [(u.WNATIVE, u.WSTHYPE), (u.WNATIVE, u.WNATIVE)]
+    assert pair["debt"] == (u.WNATIVE if want_debt == "second" else u.WSTHYPE)
+    assert best["profit"] == (second_profit if want_debt == "second" else first_profit)
+
+
+def test_small_second_debt_is_not_simulated(monkeypatch):
+    u = load(UNITS[0])
+    positions, prices = _near_user(u)
+    positions[0]["debt"] = 10 ** 15          # 0.06 ドル＝いちばん大きい借入の 1 割に届かない
+    asked = []
+    monkeypatch.setattr(u, "simulate", lambda state, user, pair, *a, **k: asked.append(pair["debt"]) or {"profit": 1, "paid": u.CASH_OUT})
+    pair, _best = u.best_of({"unit": 10 ** 8}, A(7), positions, prices, 1.0, 0, 10 ** 12, [])
+    assert asked == [u.WSTHYPE] and pair["debt"] == u.WSTHYPE
+
+
+def test_same_asset_pair_needs_no_pool_and_pays_in_cash():
+    u = load(UNITS[0])
+    assert u.find_routes(u.WNATIVE, u.WNATIVE) == [[]]
+    assert u.exits_for({}, u.WNATIVE, 0) == [[]]
+    data = u.run_data(A(9), u.MORPHO, u.WNATIVE, u.WNATIVE, A(7), 10 ** 18, [], 5, ())
+    steps, paid, min_profit, sweep = decode([u.STEP, "address", "uint256", "address[]"], data[4:])
+    assert len(steps) == 1 and paid.lower() == u.CASH_OUT and min_profit == 5 and list(sweep) == []      # 受け取りは WHYPE だけ。途中の通貨なし
+
+
+def test_cross_eta_follows_a_steady_fall():
+    u = load(UNITS[0])
+    st, user = {}, A(7)
+    assert u.cross_eta(st, user, 1.0008433, 1000.0) == {}                 # 1 回目は覚えるだけ
+    assert u.cross_eta(st, user, 1.0008430, 1300.0) == {}                 # 10 分未満は出さない
+    day7 = 1000.0 + 589_505
+    got = u.cross_eta(st, user, 1.0004789, day7)                          # 12-25 に読んだ本物の 2 点
+    assert 8.5 * 86400 < got["cross_in_sec"] < 9.5 * 86400 and got["hf_per_day"] < 0
+    assert u.cross_eta(st, user, 1.0009, day7 + 60) == {}                 # 上がったら出さない
+    assert u.cross_eta(st, user, 1.0001, 1000.0 + u.CROSS_KEEP_SEC + 1) == {} and st["hf_first"][user] == [1000.0 + u.CROSS_KEEP_SEC + 1, 1.0001]
