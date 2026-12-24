@@ -3,7 +3,7 @@
  "chain": "avalanche",
  "by": "earner",
  "asked": "Euler v2 の清算が 12-05 の値下がりの 12 時間に何件あったか（このチェーンの Euler を見る単位は無い）。公開ノードは制限で読めなかった",
- "answered_at": "2026-12-24 13:13:19 JST",
+ "answered_at": "2026-12-24 14:21:20 JST",
  "lane": "research",
  "calls": [
   {
@@ -99,7 +99,11 @@
      "toBlock": "0x6177986"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32701,
+    "message": "Please specify an address in your request or, to remove restrictions, order a dedicated full node here: https://www.allnodes.com/avax/host"
+   },
+   "ms": 13763.9
   },
   {
    "method": "eth_getLogs",
@@ -188,7 +192,11 @@
      "toBlock": "0x6178d0e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 16430.4
   },
   {
    "method": "eth_getLogs",
@@ -201,7 +209,11 @@
      "toBlock": "0x61790f6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 18942.6
   },
   {
    "method": "eth_getLogs",
@@ -290,7 +302,11 @@
      "toBlock": "0x617a47e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 13327.8
   },
   {
    "method": "eth_getLogs",
@@ -303,7 +319,8 @@
      "toBlock": "0x617a866"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 76140.8
   },
   {
    "method": "eth_getLogs",
@@ -519,7 +536,7 @@
      "toBlock": "0x617d746"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -584,7 +601,11 @@
      "toBlock": "0x617eace"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 34743.3
   },
   {
    "method": "eth_getLogs",
@@ -597,7 +618,7 @@
      "toBlock": "0x617eeb6"
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -610,7 +631,11 @@
      "toBlock": "0x617f29e"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 17229.4
   },
   {
    "method": "eth_getLogs",
@@ -717,6 +742,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 28,
- "busy": 1
+ "incomplete": 21,
+ "busy": 6
 }
