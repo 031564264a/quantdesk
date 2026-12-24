@@ -690,3 +690,91 @@ def test_routes_are_not_reread_around_maturity(monkeypatch):
     assert u.routes_of(st, "0xc", now) == [["old"]] and len(asked) == 2
     st["hot"] = False
     assert u.routes_of(st, "0xc", now) == [["new"]] and u.routes_of(st, "0xc", now) == [["new"]] and len(asked) == 3
+
+
+def test_intent_leaves_at_once_and_next_run_starts_from_the_unseen_market(monkeypatch):
+    """12-25：依頼が出たら残りの市場を待たずに回を終える（前は全部の市場を試し終わるまで渡さなかった）。次の回は見ていない市場から始める。"""
+    clock = [10_000_000.0]
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u.time, "sleep", lambda s: clock.__setitem__(0, clock[0] + s))
+    monkeypatch.setattr(u, "rpc", lambda *a, **k: "0x64")
+    monkeypatch.setattr(u, "scan", lambda st, h, r, back=True: [])
+    monkeypatch.setattr(u, "load_markets", lambda st: None)
+    mids, looks, good = ["0x" + c * 64 for c in "abcd"], [], {"0x" + "a" * 64}
+
+    def look(st, i, m, now, res):
+        looks.append(i)
+        clock[0] += 20                                     # 1 市場に 20 秒かかる
+        if i in good:
+            res.setdefault("intents", []).append({"chain": u.CHAIN, "data": "0x", "why": i})
+            good.discard(i)
+        return {"net_usd": 1.0}
+    monkeypatch.setattr(u, "look", look)
+    st = {"users": {}, "rehearse_t": clock[0], "markets": {i: {"loan": u.USDC, "maturity": clock[0] - 5, "colls": []} for i in mids}}
+    t0 = clock[0]
+    r = u.step(st)
+    assert looks == mids[:1] and len(r["intents"]) == 1 and clock[0] - t0 == 20      # 前の作りでは 4 市場ぶんの 80 秒
+    r = u.step(st)
+    assert looks[1:] == mids[1:] + mids[:1] and "intents" not in r                   # 見ていない 3 つが先、見た市場は最後
+
+
+def test_rehearsal_reaches_every_market(monkeypatch):
+    """12-25：予行は前の回の続きから。前は毎回 1 つ目の市場から始め、時間切れで後ろの市場を一度も試していなかった。"""
+    clock = [4_000.0]
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    monkeypatch.setattr(u, "prices", lambda: (1_500.0, 10 ** 9))
+    monkeypatch.setattr(u, "read_debts", lambda st, mid: {A(7): 5})
+    seen = set()
+
+    def search(state, mid, m, debts, now, eth, gp, at=None):
+        clock[0] += 15
+        seen.add((mid, at - m["maturity"]))
+        return None, {"x": 1}
+    monkeypatch.setattr(u, "search", search)
+    mids = ["0x" + c * 64 for c in "abcd"]
+    st = {"markets": {i: {"loan": u.USDC, "maturity": 90_000} for i in mids}}
+    for _ in range(4):
+        u.rehearse(st, 4_000.0)
+        clock[0] += 1_800
+    assert seen == {(i, s) for i in mids for s in u.REHEARSE_AT}
+
+
+def test_one_failed_part_does_not_redo_everything_slowly(monkeypatch):
+    """12-25：まとまりの 1 つが読めなくても、読めた分で決める。全部だめなときだけ 1 つずつの試しに落とす。"""
+    monkeypatch.setattr(u, "routes_of", lambda st, c, now: [[[A(9), u.USDC]]])
+    monkeypatch.setattr(u, "BATCH_GAS", 1)                 # 1 つずつ別のまとまりにする
+    slow, n = [], [0]
+    monkeypatch.setattr(u, "search_slow", lambda *a, **k: slow.append(1) or (None, {}))
+
+    def split(mid, jobs, at=None):
+        n[0] += 1
+        if n[0] == 1 or slow is None:
+            raise RuntimeError("Read timed out.")
+        return [50 * 10 ** 6] * len(jobs)
+    monkeypatch.setattr(u, "sim_split", split)
+    st = {"users": {MID: {A(7): [A(5)]}}}
+    best, why = u.search(st, MID, {"colls": [A(5)]}, {A(7): 9_000 * 10 ** 6}, 0, 1_500.0, 10 ** 8)
+    assert best and best["profit"] == 50 * 10 ** 6 and why == {"part_failed": 1} and not slow
+
+    def dead(mid, jobs, at=None):
+        raise RuntimeError("Read timed out.")
+    monkeypatch.setattr(u, "sim_split", dead)
+    best, why = u.search(st, MID, {"colls": [A(5)]}, {A(7): 9_000 * 10 ** 6}, 0, 1_500.0, 10 ** 8)
+    assert best is None and slow == [1] and list(why) == ["batch_failed:Read timed out."]
+
+
+def test_growing_profit_is_asked_again_every_block(monkeypatch):
+    """12-25：取り分が 1 ブロックで 1.2 倍以上に増えている間は、毎ブロック依頼を出し直す。増えていなければ出し直さない。"""
+    profit = [100 * 10 ** 6]
+    monkeypatch.setattr(u, "prices", lambda: (1_500.0, 10 ** 8))
+    monkeypatch.setattr(u, "read_debts", lambda st, mid, everyone=False: {A(7): 9_000 * 10 ** 6})
+    monkeypatch.setattr(u, "search", lambda *a, **k: ({"rank": 1.0, "profit": profit[0], "route": [[A(9), u.USDC]], "users": [A(7)], "borrow": 10 ** 9, "index": 0, "mid": MID}, {}))
+    monkeypatch.setattr(u, "gas_usd", lambda best, eth, gp: (0.1, 700_000, "x"))
+    st, m, asked = {"users": {MID: {A(7): [A(5)]}}}, {"loan": u.USDC, "maturity": 1_000, "colls": [A(5)]}, []
+    for k in range(6):                                     # 6 ブロック：初めの 3 回は増え、後の 3 回は同じ
+        res = new_res()
+        u.look(st, MID, m, 1_060 + 12 * k, res)
+        asked.append(len(res.get("intents", [])))
+        if k < 2:
+            profit[0] = profit[0] * 13 // 10
+    assert asked == [1, 1, 1, 0, 0, 0]                     # 前（60 秒）は [1, 0, 0, 0, 0, 1]

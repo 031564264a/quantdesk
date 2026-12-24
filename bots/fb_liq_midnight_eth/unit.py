@@ -96,7 +96,7 @@ SIM_GAS = 25_000_000
 BATCH_GAS = 40_000_000    # 1 回の eth_call にまとめる試算のガスの合計（多くのノードの上限 5,000 万より下）
 GAS_FIRST, GAS_NEXT = 700_000, 300_000      # 順位づけだけに使う見積もり（1 人の実測は 53〜75 万）。選んだものは eth_estimateGas で測る
 FLOOR_X = 1.5             # 利益がガス代の何倍なら依頼を出すか（minProfit の下限も同じ）
-RESEND_SEC = 60           # 同じ組の依頼を出し直すまで。さらに、借金が減ったか純益が 1.2 倍になったときだけ
+RESEND_SEC = 12           # 同じ組の依頼を出し直すまで（12-25：60 → 12＝1 ブロック。送る係は非公開の口に 10 秒ごとに出し直せて、入らなければ損 0。取り分は毎秒増えるので、古い利益のままのチップで 60 秒待たない）。さらに、借金が減ったか純益が 1.2 倍になったときだけ
 REHEARSE_SEC = 1_800
 REHEARSE_AT = (120, 600, 1_800)
 REHEARSE_DAYS = 10
@@ -493,12 +493,20 @@ def search(state, mid, m, debts, now, eth_usd, gas_price, at=None):
         jobs += [(index, us, borrow, route) for rows in rowsets for route in routes for us, borrow in rows]
     if not jobs:
         return None, whys
-    try:
-        got = [x for part in batches(jobs) for x in sim_split(mid, part, at)]
-    except Exception as e:  # noqa: BLE001
+    parts, errs = batches(jobs), []
+
+    def one(part):
+        try:
+            return sim_split(mid, part, at)
+        except Exception as e:  # noqa: BLE001
+            errs.append(str(e)[:60])
+            return ["part_failed"] * len(part)
+    done = [one(p) for p in parts]
+    if len(errs) == len(parts):      # 1 つも読めないときだけ、1 つずつの試しに落とす（前は 1 つの失敗で全部を遅い方にやり直していた）
         best, whys = search_slow(state, mid, m, debts, now, eth_usd, gas_price, at)
-        whys["batch_failed:" + str(e)[:60]] = 1
+        whys["batch_failed:" + errs[0]] = 1
         return best, whys
+    got = [x for d in done for x in d]
     best = None
     for (index, us, borrow, route), p in zip(jobs, got):
         if isinstance(p, str):
@@ -621,19 +629,22 @@ def rehearse(state, t0):
     """期限の前の試し：いまの借金が期限の後も残っていたら、を時刻だけ進めて試す。成績には数えない。"""
     began = time.time()
     eth, gp = prices()
-    out = []
-    for mid, m in sorted(state["markets"].items(), key=lambda kv: kv[1]["maturity"]):
-        if m["loan"] != USDC or not t0 < m["maturity"] < t0 + REHEARSE_DAYS * 86_400:
-            continue
-        debts = read_debts(state, mid)
-        if not any(debts.values()):
-            continue
-        for sec in REHEARSE_AT:
+    out, done = [], state.setdefault("rehearsed", {})      # done：市場＋秒 → 最後に予行した時刻。12-25：前は毎回 1 つ目の市場から始め、3 つ目より後ろは一度も試していなかった
+    todo = [(mid, m, sec) for mid, m in sorted(state["markets"].items(), key=lambda kv: kv[1]["maturity"])
+            if m["loan"] == USDC and t0 < m["maturity"] < t0 + REHEARSE_DAYS * 86_400 for sec in REHEARSE_AT]
+    todo.sort(key=lambda x: done.get(f"{x[0][:10]}:{x[2]}", 0))      # 長く試していないものから（同じなら期限の近い順のまま）
+    seen_debts = {}
+    for mid, m, sec in todo:
+        if mid not in seen_debts:
+            seen_debts[mid] = read_debts(state, mid)
+        debts = seen_debts[mid]
+        if any(debts.values()):
             s0 = time.time()
             if s0 > began + REHEARSE_BUDGET:
                 out.append({"mid": mid[:10], "sec": sec, "why": {"out_of_time": 1}})      # 黙って 0 行にしない
                 return out
             best, why = search(state, mid, m, debts, t0, eth, gp, at=m["maturity"] + sec)
+            done[f"{mid[:10]}:{sec}"] = int(began)
             out.append({"mid": mid[:10], "sec": sec, "rank_usd": round(best["rank"], 2) if best else None, "n": len(best["users"]) if best else 0,
                         "borrow_usd": round(best["borrow"] / 1e6) if best else None, "why": why, "took": round(time.time() - s0, 2)})
     return out
@@ -683,12 +694,15 @@ def _step(state, res):
     log = state.setdefault("watch_log", [])
     while due:
         now = time.time()
-        for i in due:
+        looked = state.setdefault("tail_t", {})
+        for i in sorted(due, key=lambda x: looked.get(x, 0)):      # 12-25：いちばん長く見ていない市場から
             if now < mk[i]["maturity"] + WATCH_FROM:
                 continue
             log.append(look(state, i, mk[i], now, res))
-            state.setdefault("tail_t", {})[i] = now
+            looked[i] = now
             now = time.time()
+            if res.get("intents"):      # 12-25：残りの市場を待たずに送る係へ渡す（前は全部の市場を試し終わるまで渡さず、cbBTC の市場だけで 13〜24 秒遅れた）
+                break
         fast = any(now < mk[i]["maturity"] + FAST_TO for i in due)
         if res.get("intents") or not fast or time.time() + WATCH_GAP > t0 + WATCH_SEC:      # 依頼が出たら早く終えて送る係に渡す
             break

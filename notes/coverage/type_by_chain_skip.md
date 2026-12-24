@@ -56,3 +56,4 @@
 | 12-25 | Aave v2 型の清算 | Phiat Protocol ＠ Pulse | 埋めた：fb_liq_aave2_phiat_pls（12-25 00:52、earner-pc。生きている借金は 約 5.1 万ドルで、表の 73 万ドルの大半は担保 0。fb/2026-12-25-0052-fb_liq_aave2_phiat_pls） |
 | 12-25 | 写しの貸し借りの清算（表に無い） | FiRM・Silo v1・Aave v3 の写し ＠ Pulse | 作らない（いまは）。割れた人のうち、取ってプラスになる人は 0（PulseX などの池の中身から計算）。次は約 78 日後に 約 27 ドルの 1 人（fb/2026-12-25-0038-none-pls-forkcopy-liquidations） |
 | 12-25 | Aave v3 型の清算（表に無い） | Liberty Lend PulseChain ＠ Pulse | 次の候補（小さい）。借金 約 3,740 ドル・清算 26 件で返済 計 約 35 ドル（earners/2026-12-25-pls-phiat-liquidation） |
+| 12-25 | Aave v3 型の清算 | Aave V3 ＠ Binance・Optimism・Avalanche（突き合わせの誤り） | 本番の liq_flash_l2 が targets.json で本体の Pool を見ている（Avalanche は fb_liq_aave3_avax も）。BSC の専用の単位は作らない：12-05 の清算 30 件のうち 1 つ前のブロックで取れたのは 2 件・342 ドル、5 つ前は 0 件（ledger/batch-20261223-1145-bsc-crash）。Optimism は 24 時間で 1 件・0 ドル。fb/2026-12-25-0125-backfill-chunk-stuck |
