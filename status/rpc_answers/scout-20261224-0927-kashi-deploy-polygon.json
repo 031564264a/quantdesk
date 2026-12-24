@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Sushi の BentoBox から作られた Kashi の組の一覧（放置された借りを数えるため）",
- "answered_at": "2026-12-24 11:05:35 JST",
+ "answered_at": "2026-12-24 11:36:34 JST",
  "lane": "research",
  "calls": [
   {
@@ -124,9 +124,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "ranges over 100 blocks are not supported on free plan",
+    "code": 35
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 4,
    "chunk_blocks": 5000,
    "failed_from_block": "0xf6a888",
    "max_calls": 300
@@ -165,12 +168,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0xfe0f10",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -206,12 +212,32 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x105b030",
-   "max_calls": 300
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [
+    {
+     "address": "0x0319000133d3ada02600f0875d2cf03d442c3367",
+     "topics": [
+      "0xd62166f3c2149208e51788b1401cc356bf5da1fc6c7886a32e18570f57d88b3b",
+      "0x000000000000000000000000b527c5295c4bc348cbb3a2e96b2494fd292075a7",
+      "0x0000000000000000000000004e966acb88205c1782001fe9dc75995ae31e8770"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000d500b1d8e8ef31e21c99d1db9a6444d3adf12700000000000000000000000000d500b1d8e8ef31e21c99d1db9a6444d3adf127000000000000000000000000000632cfe43d8f9f8e6cd0d39ffa3d4fa7ec73cfb00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000327e23a4855b6f663a28c5161541d69af8973302000000000000000000000000327e23a4855b6f663a28c5161541d69af89733020000000000000000000000000000000000000000000000000de0b6b3a7640000",
+     "blockNumber": "0x105b2cf",
+     "transactionHash": "0x7ec114ea121f74839402ad1767cc8e641d113631aa026bd2d17eeb01856664ea",
+     "transactionIndex": "0x49",
+     "blockHash": "0x9dfbb4adbba1f2115a5c728a38091abe5868ab168c7132a61d963d85ca6703ae",
+     "blockTimestamp": "0x60f9a040",
+     "logIndex": "0x15f",
+     "removed": false
+    }
+   ],
+   "chunks": 5,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x105eac8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -225,12 +251,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 5000,
+   "chunks": 4,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x109a7d0",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -266,12 +295,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 5000,
+   "chunks": 5,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x1115c78",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -329,12 +361,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 18650400 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x11c9390",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -618,5 +653,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 6
+ "busy": 3
 }
