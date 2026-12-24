@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-25 07:56:58 JST",
+ "answered_at": "2026-12-25 08:26:57 JST",
  "lane": "research",
  "calls": [
   {
@@ -33140,7 +33140,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -33155,7 +33155,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -33170,11 +33170,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 25261.2
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -37017,7 +37013,8 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3660.2
   },
   {
    "method": "eth_getLogs",
@@ -37493,7 +37490,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 23159.9
   },
   {
    "method": "eth_getLogs",
@@ -38800,7 +38801,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 23999.5
   },
   {
    "method": "eth_getLogs",
@@ -38860,7 +38865,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 44170.0
   },
   {
    "method": "eth_getLogs",
@@ -64093,6 +64102,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 1696,
+ "incomplete": 1695,
  "busy": 3
 }

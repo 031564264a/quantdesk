@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "scout",
  "asked": "Morpho Midnight（Base）の 12-25 15:00 UTC 期限の市場の借り手（担保を入れた人）の一覧",
- "answered_at": "2026-12-25 07:51:27 JST",
+ "answered_at": "2026-12-25 08:21:26 JST",
  "lane": "research",
  "calls": [
   {
@@ -8315,12 +8315,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2d1ec80",
-   "max_calls": 30
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 26702.8
   },
   {
    "method": "eth_getLogs",
@@ -10119,7 +10118,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
+   "ms": 15299.0
   },
   {
    "method": "eth_getLogs",
@@ -10217,12 +10220,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x2dad9a8",
-   "max_calls": 30
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -10237,9 +10235,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 2000,
    "failed_from_block": "0x2daf500",
    "max_calls": 30
@@ -10618,7 +10619,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -10633,7 +10634,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2dcae68",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -10663,11 +10672,7 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 33089.3
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -10682,7 +10687,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "budget_exhausted",
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2dce900",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -10712,7 +10722,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 20159.6
   },
   {
    "method": "eth_getLogs",
@@ -10727,7 +10741,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": "TimeoutError: timed out"
   },
   {
    "method": "eth_getLogs",
@@ -10742,7 +10756,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
+   "ms": 30331.6
   },
   {
    "method": "eth_getLogs",
@@ -44540,6 +44558,6 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 2271,
- "busy": 2
+ "incomplete": 2266,
+ "busy": 5
 }
