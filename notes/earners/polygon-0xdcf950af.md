@@ -1,7 +1,7 @@
-# polygon 0xdcf950af162d4e3b751929ceb2e77404cae626e4（scout: ds_scout_thin_backrun_newchains、2026-12-21 20:30 JST 更新）
+# polygon 0xdcf950af162d4e3b751929ceb2e77404cae626e4（scout: u_scout_tx_earners、2026-12-24 22:52 JST 更新）
 
-- 手口：thin-pool backrun: 同一ブロック内の同プール反対方向 Swap（歪み直後の逆張り）。純益＝受取×実価格−支払×実価格−実測ガス（呼び出し先 0x882df4b0fb50a229c3b4124eb18c759911485bfb）
-- 直近24時間：3 回、推定利益 -0.0904 ドル、平均ガス代 0.014203 ドル
-- 速さ勝負：yes
-- 証拠の取引：0x8714cfc06b3ec525c35be68e418d99612f304402847ab2ac33ee62adeb02aaf4, 0x8714cfc06b3ec525c35be68e418d99612f304402847ab2ac33ee62adeb02aaf4, 0x8714cfc06b3ec525c35be68e418d99612f304402847ab2ac33ee62adeb02aaf4
-- 出典：scout 単位 ds_scout_thin_backrun_newchains の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：selector 0x5c11d795（全取引の流し見で検出）（呼び出し先 0xa5e0829caced8ffdd4de3c43696c57f7d7a678ff）
+- 直近24時間：502 回、推定利益 1315.45 ドル、平均ガス代 0.0106 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x54411303e99f2e15fc10ce7d36d34d7245250ab446e0506fefac566a3991e104, 0x399b53ee906eb15fef9a9637a9b5d1024fa69cdf83b2f99ac04d50157d7a7cea, 0xc183dee34d2951a537760c8d6b67e6b70bfdb5a0e2ffe519db0a7f634608be4d, 0x3ea97244b2fa95c1b6d01dbf53ec44402d46c33e3416bb48bda4ff5f3cf2b340, 0x2fa3a2a05bbc1e383d887cc86433231a08fe803bc5358a93727c8fbf0750d0cd
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
