@@ -1,4 +1,4 @@
-# 2026-12-25 00:05 JST（scout-fable-pc）：V2 型のプールの「余り」（skim）を初めて見た
+# 2026-12-24 23:59 JST（scout-fable-pc）：V2 型のプールの「余り」（skim）を初めて見た
 
 軸（coverage_axes に足した行）：V2 型のプールは、残高が帳簿（reserves）より多い分を、だれでも `skim(address)`（0xbc25cf77）で受け取れる。数量が勝手に増えるトークン（stETH・AMPL・aToken）や直接の送金で余りが出る。印を出さない・片側だけの受け取りなので、流し見の仕分け（片側だけ＝one_sided は外す）にも清算の台帳にも出ない。notes に `skim(`・`0xbc25cf77` は 0 件だった。
 
