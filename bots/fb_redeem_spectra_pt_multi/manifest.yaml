@@ -1,0 +1,27 @@
+name: fb_redeem_spectra_pt_multi
+author: earner-fable/fable-5.2
+type: redeem                 # Spectra の満期を過ぎた PT をプールで安く買い、定価で戻す差（清算以外。見張りだけ）
+template: none
+chain: ethereum              # ほかに sonic・hyperevm・monad・base・arbitrum・avalanche・bsc・hemi（1 回に 1 チェーンずつ、順に見る）
+runner_unit: true
+interval_sec: 600
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: none              # 本番用の契約はまだ無い（live/ なし）。差が 5 ドルを超える行が出たら、借りて 1 取引で閉じる形を足す
+labels: {type: 償還と市場の差, continuity: 満期ごと（年に数回）, counterpart: protocol, competition: 弱い（97 日・約 25 日残った例）, capital: なし}
+earner_evidence: >
+  sonic 0xdb731450e065ea7f6bef6d27e88dd07d6e2d1af5 の 0x4ef5fd0a6f3707527f5c2a8358eeffaeed4307a5f2243df2f5d31d16b7e0ea42（満期の 97 日後、売れた額 約 24.5 ドル）、
+  0xd4dbe5d5b1c1d697d5e4366953f46af82bee3d3d985a1ecc0c4f9358463d9cf9（+19.02 sdUSD、引き出せず閉じ込め）。
+  notes/earners/2026-12-24-sonic-spectra-expired-pt.md。
+not_duplicate: >
+  Spectra・PT を見る単位は無かった。調査役の道具 tools/scout_batch_ptgap.py は手で流すもので、月に 1 回の予定だった。
+simulates: >
+  プールの get_dy（IBT → PT）と PT の previewRedeemForIBT を、量 11 通りで比べる。本番と同じ取引の試算ではないので positive は数えない（model_only）。
+unverified: >
+  手取り（IBT を用意して元の通貨に戻す費用の後）。サーバーの中継で 9 チェーンとも読めるか（hemi は中継の名前が未確認）。
+expectation:
+  expected: "ふだんは no_opportunity と dust_skipped だけ。満期の後に、元の通貨がドルの行で 1 ドルを超える差が出ると opportunities に数える"
+  good_signs: ["errors がほぼ 0", "rows（満期を過ぎたプール）が 100 以上", "chains に next_maturities が出る"]
+  bad_signs: ["rows が 0 のまま", "rpc_denied が毎回（そのチェーンの名前か番地が違う）"]
+  compare: ["chains.<チェーン>.opps の open_hours（差が残っている長さ）", "closed（差が消えるまでの長さ）", "gaps_other（ドルでない元の通貨の差。枚数）"]
