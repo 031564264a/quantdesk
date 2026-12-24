@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "earner-fable-pc",
  "asked": "Polygon の Aave 型の Pool 0x15ec48a4…（単位 fb_liq_aavefork_poly_15ec）の Borrow のログ 89,193,653〜90,623,653。単位は 977 回のうち 592 回がエラー（logs_back が毎回「Historical queries outside the latest 128 blocks require an API key」）で、借り手を 3 人しか知らない。答えを SEED_HEX に入れる",
- "answered_at": "2026-12-25 05:42:05 JST",
+ "answered_at": "2026-12-25 06:01:30 JST",
  "lane": "research",
  "calls": [
   {
@@ -96,12 +96,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 21,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x55da6e5",
-   "max_calls": 30
+   "partial_to_block": "0x55e3384",
+   "note": "範囲が広すぎるので 30 回（116000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -164,6 +163,5 @@
    "failed_from_block": "0x564230d",
    "max_calls": 300
   }
- ],
- "incomplete": 1
+ ]
 }
