@@ -112,6 +112,7 @@ PROBE2 = (1, 20)
 TOP_ROUTES = 2
 MIN_DEBT_USD = 0.5        # これ未満の借入は塵として試算しない（相手の例は返済 2〜9.4 ドルで +0.02〜0.40 ドル）
 HEAVY_BUDGET_SEC = 5      # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
+BACK_TIMEOUT = 8          # 古い側の eth_getLogs を待つ秒数。12-24 17:31：30 秒の時間切れで 1 回 45.38 秒かかり、割れそうな人を見ない時間ができた（fb_liq_aave2_eth の 12-24 の直しと同じ）
 # 前もって集めた借り手（12-23 監査：ブロック 4600000〜103871269 の Borrow のログを抜けなく読み、いま 5 ドル以上借りている 590 人。
 # 市場の借金 約 1,250,311 ドルの 100.0%。頭の 0x は省く）。この範囲は読み終わっているので、さかのぼりは要らない
 SEED_FROM, SEED_TO = 4600000, 103871269
@@ -687,9 +688,9 @@ def read_prices(state, block="latest"):
     return {a: (word_int(r) if ok and len(r) >= 32 else 0) for a, (ok, r) in zip(assets + extra, res)}
 
 
-def get_logs(frm, to):
+def get_logs(frm, to, timeout=30):
     return rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": POOL,
-                                "topics": [LOG_TOPICS]}], 30) or []
+                                "topics": [LOG_TOPICS]}], timeout) or []
 
 
 def parse_logs(logs):
@@ -749,8 +750,8 @@ def scan(state, head, res):
     def shrink(e, where):
         k = rpc_kind(e)
         fail(res, k, where + ":" + str(e)[:120])
-        if k == "rpc_range":
-            state["chunk"] = max(MIN_CHUNK, chunk // 2)
+        if k == "rpc_range" or (where == "logs_back" and "timed out" in str(e).lower()):
+            state["chunk"] = max(MIN_CHUNK, chunk // 2)   # 古い側の時間切れは、幅を半分にして同じ所からやり直す
 
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -774,7 +775,7 @@ def scan(state, head, res):
         if to < frm:
             break
         try:
-            b, _liqs = parse_logs(get_logs(frm, to))
+            b, _liqs = parse_logs(get_logs(frm, to, BACK_TIMEOUT))
         except Exception as e:  # noqa: BLE001
             shrink(e, "logs_back")
             break

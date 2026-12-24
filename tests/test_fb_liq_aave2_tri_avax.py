@@ -121,7 +121,7 @@ def test_paid_back_borrowers_are_dropped_and_scan_waits(monkeypatch):
     assert u.unhealthy(st, {"fail_kind": {}, "errors": 0}) == [] and set(st["borrowers"]) == {A(1)} == set(st["acct"])
     # まだ読んでいない人がたまっている間は、古い側へさかのぼらない
     asked = []
-    monkeypatch.setattr(u, "get_logs", lambda a, b: asked.append((a, b)) or [])
+    monkeypatch.setattr(u, "get_logs", lambda a, b, timeout=30: asked.append((a, b)) or [])
     monkeypatch.setattr(u, "UNREAD_MAX", 0)
     u.scan({"borrowers": {A(1): 1}}, 10 ** 6, {"fail_kind": {}, "errors": 0})
     fwd = len(asked)
@@ -129,6 +129,30 @@ def test_paid_back_borrowers_are_dropped_and_scan_waits(monkeypatch):
     monkeypatch.setattr(u, "UNREAD_MAX", 1)
     u.scan({"borrowers": {A(1): 1}}, 10 ** 6, {"fail_kind": {}, "errors": 0})
     assert len(asked) == 2 * fwd + u.BACK_CHUNKS
+
+
+def test_back_scan_waits_short_and_halves_chunk_on_timeout(monkeypatch):
+    """古い側のログは BACK_TIMEOUT 秒だけ待ち、時間切れなら幅を半分にして同じ所からやり直す（12-24：30 秒待って 1 回 45 秒）。"""
+    waits = []
+
+    def get_logs(a, b, timeout=30):
+        waits.append((a, b, timeout))
+        if timeout != 30:
+            raise requests.exceptions.ReadTimeout("HTTPConnectionPool(host='127.0.0.1', port=8545): Read timed out. (read timeout=8)")
+        return []
+    monkeypatch.setattr(u, "get_logs", get_logs)
+    monkeypatch.setattr(u, "SEED_HEX", "")
+    st, res = {"borrowers": {}}, {"fail_kind": {}, "errors": 0}
+    u.scan(st, 10 ** 6, res)
+    back = [w for w in waits if w[2] != 30]
+    assert len(back) == 1 and back[0][2] == u.BACK_TIMEOUT < 30          # 落ちたらその回はやめる
+    assert st["chunk"] == u.LOG_CHUNK // 2 and st["back"] == back[0][1] + 1  # 幅は半分、位置は進めない
+    waits.clear()
+    st["heavy_t"] = 0
+    u.scan(st, 10 ** 6, res)
+    back2 = [w for w in waits if w[2] != 30]
+    assert back2[0][1] == back[0][1] and back2[0][1] - back2[0][0] + 1 == u.LOG_CHUNK // 2
+    assert st["chunk"] == max(u.MIN_CHUNK, u.LOG_CHUNK // 4)
 
 
 def _liq_log(blk, user, liquidator, tx="0x77", coll=A(0xC0), debt=A(0xD0)):
