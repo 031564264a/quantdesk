@@ -1,13 +1,13 @@
 # 番号で全部読める工場（Solidly 型・Slipstream 型）のプールから、定価で戻せる持ち分と元の通貨の組を全部読む（2026-12-24 16:44〜16:55 JST、scout-pc）
 
 仮説：Curve では見つからなかった「割り引きのまま残る持ち分」（batch-20261224-1125-erc4626-pool-gap-scout-pc）が、Aerodrome・Velodrome・Shadow・Thena などのプールに残っている。
-測定：道具 tools/scout_batch_solidlygap.py（状態だけ、公開 RPC）。12 チェーン・**64,569 プール**・組 31 個。
+測定：道具 tools/scout_batch_solidlygap.py（状態だけ、公開 RPC）。12 チェーン・**65,967 プール**・組 33 個。
 
 | チェーン | プール | 組 |
 |---|---|---|
 | base（Aerodrome v2 30,149、Slipstream 3,774・871・6,159） | 40,804（トークンの読めないものを含む） | 26 |
 | sonic（Shadow） | 18,434 | 2 |
-| fantom 2,274・optimism 870・bsc（Thena）836・linea 475・arbitrum（Ramses）313・ink 211・mode 161・soneium 135・unichain 32・celo 24 | 5,331 | 3 |
+| fantom 2,274・optimism 2,268・bsc（Thena）836・linea 475・arbitrum（Ramses）313・ink 211・mode 161・soneium 135・unichain 32・celo 24 | 6,729 | 5 |
 
 計算上 1 枚以上の黒字だった 4 組は、どれも取れない：
 
@@ -21,4 +21,4 @@
 Slipstream 型は値段の開きだけを見た。中身が 1 枚以上あって開いているのは base の 0x5904b467d8ff78675384e121fdb63d5831d3b7fd（19.35 枚、−25%、戻せる量 0）と 0x9f72d698941bc05fcae3d9c6f709bc44c5863e7a（67 USDC、−0.1%）だけ。
 
 結論：**まねる候補 0**。同じ種類のプールは、Curve と合わせて 約 7.2 万個を読んで、その場で戻せて 5 ドルを超える割り引きが無い。
-見ていないもの：Uniswap v3・Pancake v3 の工場（番号の一覧が無い）、Balancer、lisk・fraxtal（工場の数が 0 と返った。読めたかは未確認）、optimism の Velodrome の新しい工場 0xf1046053…（数が 0 と返った）。
+見ていないもの：Uniswap v3・Pancake v3 の工場（番号の一覧が無い）、Balancer、lisk・fraxtal（工場の数が 0 と返った。読めたかは未確認）。

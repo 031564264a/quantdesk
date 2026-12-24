@@ -46,9 +46,10 @@ def pools(ch, facs, ln, at, cap=30000):
 
 def go(ch):
     n2, p2 = pools(ch, V2.get(ch, []), 'allPairsLength()', 'allPairs(uint256)')
-    if not any(n2.values()):
-        n2b, p2 = pools(ch, V2.get(ch, []), 'allPoolsLength()', 'allPools(uint256)')
-        n2 = n2b
+    rest = [f for f in V2.get(ch, []) if not n2.get(f)]      # 新しい版は allPools。工場ごとに見る（まとめて見ると片方を落とす）
+    n2b, p2b = pools(ch, rest, 'allPoolsLength()', 'allPools(uint256)')
+    n2.update(n2b)
+    p2 = sorted(set(p2) | set(p2b))
     n3, p3 = pools(ch, CL.get(ch, []), 'allPoolsLength()', 'allPools(uint256)')
     P = p2 + p3
     r = mcall(ch, [(p, enc(s, [])) for p in P for s in ('token0()', 'token1()')])
