@@ -55,6 +55,9 @@ MIN_NET_USD = 0.05
 MIN_DEBT_USD = 5.0
 MIN_HELD_USD = 1.0                                          # 受け取る担保がこれより小さければ試さない（割引 5〜9% では MIN_NET_USD に届くかどうか）
 HOT_RATIO, WARM_SEC, HOT_MAX = 1.5, 120, 150               # 担保 ÷ 借金（市場ごとの割引の後）がこれより低い口座をブロックごとに試す。残りは WARM_SEC おき
+# 12-24 meta（P209。1 分 約 270 回で unit の arbitrum の約 4 割）：毎ブロック試すのはこの比より低い口座だけ。上の口座は 1 回の最初のブロックで必ず試す。
+# Berachain の fb_liq_dolomite_bera と同じ値（割れるのは約 1.15 から。向こうの getMarginRatio は 0.15。Arbitrum の値は依頼 meta-20261224-1815-dolomite-arb-margin の答え待ち）
+EACH_RATIO = 1.25
 SPLIT_USD, SPLIT_N, SPLIT_K = 1000.0, 10, 5                # 担保がこの額以上なら、売る量を 10 等分して、最大 5 つの売り場に配る案も試す
 GAS_FALLBACK, SIM_GAS = 2_500_000, 15_000_000
 WATCH_SEC = 18                                             # 1 回の中で、新しいブロックを見続ける秒数
@@ -516,7 +519,8 @@ def warm(state, res):
     pairs = [(a, o, h, next(v for m, _, s, v in p if m == h and s) * px.get(h, 0) / E36) for a, p in zip(picked, pos) for o, h in pick_pairs(p, px)]
     # 12-23 meta（P172）：担保の全部でも MIN_HELD_USD に届かない組は、清算できても必ず dust_skipped になるので毎ブロック聞かない
     # （値段が読めない組は残す。0.9 は次の読み直しまでの値上がりの分）
-    state["hot"] = [[list(a), o, h] for a, o, h, usd in pairs if usd >= 0.9 * MIN_HELD_USD or not px.get(h)]
+    ratio = {k: round(r, 4) for r, k, _ in lows[:HOT_MAX]}
+    state["hot"] = [[list(a), o, h, ratio[a[0] + ":" + a[1]]] for a, o, h, usd in pairs if usd >= 0.9 * MIN_HELD_USD or not px.get(h)]
     res["hot_dust"] = len(pairs) - len(state["hot"])
     state["warm_t"] = now
     res.update({"debt_usd": round(total), "borrowers": sum(1 for t in state["accts"].values() if t <= now), "low": len(lows),
@@ -567,14 +571,22 @@ def study(state, res, head, eth_usd):
 
 # ---------- 1 回 ----------
 
-def once(state, res, head):
-    """1 ブロック分：近い口座を全部試し、清算できるものを本番と同じ形で動かす。"""
+def due_now(hot, live, full):
+    """このブロックで試す組。full（回の最初のブロック）は全部、ほかは割れそうな口座と、いま割れている口座（live）だけ。"""
+    return [(tuple(r[0]), r[1], r[2]) for r in hot
+            if full or len(r) < 4 or r[3] < EACH_RATIO or r[0][0] + ":" + r[0][1] in live]
+
+
+def once(state, res, head, full=True):
+    """1 ブロック分：近い口座を試し、清算できるものを本番と同じ形で動かす。"""
     t0 = time.time()
-    hot = [(tuple(a), o, h) for a, o, h in state.get("hot", [])]
+    live = {e["key"] for e in state.get("episodes", []) if "gone_block" not in e} | set(state.get("open_keys", []))
+    hot = due_now(state.get("hot", []), live, full)
     ask_gas = GAS_POOL.submit(rpc, "eth_gasPrice", [])
     opens = probe(hot) if hot else []
     eps = state.setdefault("episodes", [])
     now = {a[0] + ":" + a[1] for a, _, _ in opens}
+    state["open_keys"] = sorted(now)
     for e in eps:
         if "gone_block" not in e and e["key"] not in now:
             e["gone_block"] = head
@@ -627,7 +639,8 @@ def _step(state, res):
         warm(state, res)
         state["last_warm"] = {k: res[k] for k in ("debt_usd", "borrowers", "low", "nearest", "hot_dust")}
     while True:
-        once(state, res, head)
+        once(state, res, head, full=res["looks"] == 0)
+        res["probed"] = res.get("probed", 0) + res["hot"]        # この回で試した組の数（前は hot × looks）
         res["looks"] += 1
         if res.get("intents"):
             break                                          # 依頼が出たら、すぐ送る係に渡す
