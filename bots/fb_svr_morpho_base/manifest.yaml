@@ -1,0 +1,21 @@
+name: fb_svr_morpho_base
+author: opus-chat            # 会話の Opus（2026-12-24 オーナー指示「利益が出ない原因を全て特定して、重み付けして改善してください」）
+type: liquidation            # 清算（Morpho Blue・Base）。Chainlink SVR の競りの落札額と、うちの試算を比べる計測
+template: none
+chain: base
+runner_unit: true
+interval_sec: 300
+enabled: true
+exploration_only: true       # 計測だけ。入札・送信・鍵なし。live/ は付けない
+balance_usd: 0
+guarantor: none_paper_only
+labels: {type: 清算（競りの計測）, continuity: 値段が動いたとき, counterpart: active, competition: 競り（入札額で決まる）, capital: 参加するなら保証金}
+earner_evidence: >
+  競りの受け口 Atlas 0x583dcFef0D240DC80753F0F0B26513feE27D9B77 の落札者。0x11e89279bc… の
+  0x692faf29ca6bcc3cb9cd97903d3f016218e9510132982936ccf6787c4cb878a9、0x1a19a7efc4… の
+  0x8bf3eae5475245cdca1e7fb087cc3a39e71f71f002b1eb06a390a030e50458ea。14 日で 71 件・利益 約 7.0 万ドルのうち 81% を入札で払っていた。
+expectation:
+  expected: "静かな日は morpho が 0〜数件。値下がりの日に 1 日 10 件以上。would_win は 3〜4 割、1 件の margin は数ドル〜数十ドル"
+  good_signs: ["cum.replayed が増え errors が少ない", "cum.margin_usd ÷ 日数 が、保証金を預ける手間に見合う（目安 1 日 3 ドル以上）"]
+  bad_signs: ["cum.no_price や skipped_blocks が増える", "would_win が 0 のまま 30 件"]
+  compare: ["過去 14 日の再現（notes/2026-12-24-1330-why-no-profit-svr.md）と、これからの cum.would_win ÷ replayed・margin_usd"]
