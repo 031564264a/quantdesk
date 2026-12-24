@@ -30,3 +30,6 @@
 - gateway 0x4b0e8bb9… の USDC は 3 日前まで 0、2 日前から 58.17（口座 0x2e322e22… の申し込み分が数日かけて払われた＝日数のかかる払い戻しは動いている）。
 - なので上の「見張る条件 (2)」は、過去 60 日に一度も満たされていない。**判定を「保留」から「作らない（換金できない担保。待っても条件がそろう見込みが薄い）」に下げる。** 割れた口座を取れるのは、USDC を自分で出して mEDGE を受け取り、数日かかる払い戻しを待てる人だけ（元手 5.3 万ドル・1 取引で終わらない）。
 - 残す価値があるのは道具（tools/scout_batch_gearbox31.py）：同じ読み方で、担保がその場で売れる市場に線の近い口座が出たら候補になる。この回は ethereum の 25 口座（WETH・wstETH・frxUSD、健全度 1.02 以上）と monad の 4 口座だけで、該当なし。
+
+## 追記（18:29 JST）：残りのチェーン（同じ道具）
+plasma：管理者 9・credit manager 27・口座 271（読めない 1）・借金のある口座 0。hemi：管理者 1・credit manager 8・口座 4（4 つとも読めない＝未確認）。berachain：管理者 1・credit manager 0。avalanche：管理者 2・credit manager 0。base・unichain・katana・hyperevm：AddressProvider が無い。lisk・etherlink：読めない（未確認）。**借金のある v3.1 の口座は ethereum 28・monad 4 だけ。**
