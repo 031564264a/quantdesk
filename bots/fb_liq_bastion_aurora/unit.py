@@ -75,7 +75,8 @@ GAS_UNITS = 1_200_000                                      # 相手の取引の�
 DUST_USD = 1.0                                             # これ未満の借金は毎回は読まない
 MIN_DEBT_USD = 5.0                                         # これ未満の借金の不足は見積もらない（dust_skipped）
 MAX_READ, ROTATE = 60, 20                                  # 1 回に読む借り手（近い順）と、順番に読み直す残り
-FWD_MAX, BACK_CALLS, BACK_CHUNK, BACK_MIN, BACK_FLOOR = 5_000, 4, 10_000, 1_000, 0
+FWD_MAX, BACK_CALLS, BACK_CHUNK, BACK_MIN = 5_000, 4, 10_000, 1_000
+BACK_FLOOR = 60_000_000                                    # 本体のコードは 60,000,000 では空、62,000,000 ではある（12-25 01:34、公開ノードの eth_getCode）。これより前は読まない
 SESSION = requests.Session()
 
 

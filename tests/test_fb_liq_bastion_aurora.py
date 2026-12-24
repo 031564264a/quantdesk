@@ -27,7 +27,7 @@ class Chain:
 
     def __init__(self, u):
         self.u = u
-        self.head = 1_000_000
+        self.head = 100_000_000
         self.gas_price = 70_000_000        # 0.07 gwei
         self.stored = {"ETH": 1300.0, "NEAR": 2.2, "USDC": 1.0, "USDT": 1.0, "WBTC": 48_000.0}
         self.fresh = dict(self.stored)
@@ -246,6 +246,15 @@ def test_scan_shrinks_chunk_and_fills_gap(u, ch):
     # 後ろへの読み 4 回のうち 2 回（5,000 ＋ 2,000 ブロック）が空白を埋め、残りの 2 回がいつもの続きを読む
     assert st["scan"]["fwd"] == ch.head and st["scan"]["back"] == back - 2 * st["scan"]["chunk"]
     assert st["scan"]["gaps"] == [] and NEW in st["b"]
+
+
+def test_scan_stops_at_floor(u, ch):
+    st = {"scan": {"fwd": ch.head, "back": u.BACK_FLOOR + 15_000, "chunk": u.BACK_CHUNK}}
+    u.step(st)
+    assert st["scan"]["back"] == u.BACK_FLOOR
+    n = ch.calls.count("eth_getLogs")
+    u.step(st)
+    assert st["scan"]["back"] == u.BACK_FLOOR and ch.calls.count("eth_getLogs") == n      # 下まで読んだら、後ろへは読まない（新しい分は head が同じなので 0 回）
 
 
 def test_update_failure_and_rpc_error_are_visible(u, ch, monkeypatch):

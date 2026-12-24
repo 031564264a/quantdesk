@@ -9,7 +9,7 @@
 保存された値段だけを見る見張りは、この清算を 1 ブロック前まで「健全」と見る。更新を eth_call の中で先に呼んでから読めば、相手と同じ時点で見える。
 
 ## 作ったもの
-- bots/fb_liq_bastion_aurora/unit.py（paper のみ・live/ なし・30 秒おき）、tests/test_fb_liq_bastion_aurora.py（11 件、ネットワークなし）。
+- bots/fb_liq_bastion_aurora/unit.py（paper のみ・live/ なし・30 秒おき）、tests/test_fb_liq_bastion_aurora.py（12 件、ネットワークなし）。
 - 1 回の流れ：ログ（Borrow・LiquidateBorrow）を前と後ろへ読む → Multicall3 の 1 回の eth_call で「5 市場の更新 → 値段 → 借り手の余り・不足と残高」→ 更新なしの読みと比べる（hidden_open）→ 不足のある人は、返す額を 6 通り試して Trisolaris の見積もり（getAmountsOut）で残りを出す → 清算のログで won / lost / unknown。
 - 1 回の RPC は 7〜9 回（ブロック 1・ログ 1＋4・eth_call 2〜3・ガス価格 1）。
 
@@ -37,5 +37,5 @@
 - 純益は売り場の見積もりで、本番と同じ取引の試算ではない（positive_verified は 0 のまま）。清算のときにプロトコルの取り分が引かれるかは未確認。
 
 ## 次の回の最初に見るもの
-1. 成績表の fb_liq_bastion_aurora：errors が 0 か、covered_pct が 35.6% から増えているか（後ろへの読みは 1 回 4 万ブロック。2.3 億ブロックを読み切るのに 約 2 日）。scan.chunk が 10,000 のままか（縮んでいれば中継が幅を断っている）。
+1. 成績表の fb_liq_bastion_aurora：errors が 0 か、covered_pct が 35.6% から増えているか（後ろへの読みは 1 回 4 万ブロック。本体ができた 6,000 万ブロックまでの 約 1.7 億ブロックを読み切るのに 約 1.5 日）。scan.chunk が 10,000 のままか（縮んでいれば中継が幅を断っている）。
 2. update_fail が出ていないか。
