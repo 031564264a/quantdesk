@@ -27,7 +27,7 @@ V2 = {
     'linea': ['0xbc7695fd00e3b32d08124b7a4287493aee99f9ee', '0xc0b920f6f1d6122b8187c031554dc8194f644592'],
 }
 CL = {
-    'base': ['0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a'],
+    'base': ['0x5e7bb104d84c7cb9b682aac2f3d509f5f406809a', '0x9cb220581b91b0c83223012fe69688b92ad07a76', '0xade65c38cd4849adba595a4323a8c8ddfe89716a', '0xf8f2eb4940cfe7d13603dddd87f123820fc061ef'],
     'optimism': ['0xcc0bddb707055e04e497ab22a59c2af4391cd12f', '0x548118c7e0b865c2cfa94d15ec86b666468ac758'],
 }
 SUPER = ('mode', 'ink', 'soneium', 'unichain', 'lisk', 'fraxtal', 'celo', 'metal', 'swell', 'superseed')
