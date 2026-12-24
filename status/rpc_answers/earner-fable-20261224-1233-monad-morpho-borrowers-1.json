@@ -3,7 +3,7 @@
  "chain": "monad",
  "by": "earner-fable-pc",
  "asked": "Monad の Morpho（0xd5d960e8、単位 fb_liq_morpho_monad）の Borrow を新しい側から 300 万ブロックずつ読む（130480000〜133479999）。単位は借り手 6 人・284 万ドルしか知らず、市場の借金 約 1,834 万（USDC 740 万＋AUSD 1,094 万）の 約 85% の持ち主が見えていない。中継は 1 回 100 ブロックで、単位のさかのぼりは底まで 約 27 時間かかる。公開ノードは 1,000 ブロック読めたので 1,000 ずつに分けた。答えの借り手を単位の種に足す",
- "answered_at": "2026-12-24 21:21:26 JST",
+ "answered_at": "2026-12-24 21:51:27 JST",
  "lane": "research",
  "calls": [
   {
@@ -11150,7 +11150,9 @@
      "toBlock": "0x7ea5247"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -13738,7 +13740,9 @@
      "toBlock": "0x7e7e147"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -16016,12 +16020,9 @@
      "toBlock": "0x7e5aec7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 100,
-   "failed_from_block": "0x7e5aba8",
-   "max_calls": 300
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -19442,12 +19443,27 @@
      "toBlock": "0x7e2a56f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 100,
-   "failed_from_block": "0x7e2a250",
-   "max_calls": 300
+   "result": [
+    {
+     "address": "0xd5d960e8c380b724a48ac59e2dff1b2cb4a1eaee",
+     "topics": [
+      "0x570954540bed6b1304a87dfe815a5eda4a648f7097a16240dcd85c9b5fd42a43",
+      "0xe35c5abc6418b6319b014e07aa3c86163a870a957284128f03cf7a9e414f8899",
+      "0x000000000000000000000000837dd1e0bf0b1fbcad58876142a82487a0afe645",
+      "0x0000000000000000000000009c76e91bf08e712a713e3bab2f5ae01f6ec8845a"
+     ],
+     "data": "0x0000000000000000000000009c76e91bf08e712a713e3bab2f5ae01f6ec8845a0000000000000000000000000000000000000000000000000000000007270e0000000000000000000000000000000000000000000000000000006960de863580",
+     "blockHash": "0xd6aa86d1ac2d832a5069145dbc2b5730918960e26412f9ae0d946202a29eb2b6",
+     "blockNumber": "0x7e2a53d",
+     "blockTimestamp": "0x6b271b83",
+     "transactionHash": "0x318f30c17960972d133fd11b9b2b3c286fd3cd63a8b7e24b0d6ad4451f168974",
+     "transactionIndex": "0x7",
+     "logIndex": "0x14",
+     "removed": false
+    }
+   ],
+   "chunks": 12,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -21137,7 +21153,9 @@
      "toBlock": "0x7e10f2f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 9,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -22195,7 +22213,8 @@
      "toBlock": "0x7e0152f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 101.9
   },
   {
    "method": "eth_getLogs",
@@ -28820,12 +28839,9 @@
      "toBlock": "0x7da1607"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 100,
-   "failed_from_block": "0x7da134c",
-   "max_calls": 300
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -28901,7 +28917,8 @@
      "toBlock": "0x7da027f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 90.5
   },
   {
    "method": "eth_getLogs",
@@ -33591,12 +33608,9 @@
      "toBlock": "0x7d5bcbf"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 8,
-   "chunk_blocks": 100,
-   "failed_from_block": "0x7d5bb94",
-   "max_calls": 300
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -35496,7 +35510,15 @@
      "toBlock": "0x7d41ac7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 10,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7d41a00",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -36951,12 +36973,9 @@
      "toBlock": "0x7d2da77"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 3,
-   "chunk_blocks": 100,
-   "failed_from_block": "0x7d2d758",
-   "max_calls": 300
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -41871,12 +41890,8 @@
      "toBlock": "0x7cec77f"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x7cec398",
-   "max_calls": 300
+   "result": [],
+   "ms": 537.8
   },
   {
    "method": "eth_getLogs",
@@ -43070,7 +43085,15 @@
      "toBlock": "0x7cddd1f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7cdd938",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49278,12 +49301,9 @@
      "toBlock": "0x7c8a917"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 9,
-   "chunk_blocks": 100,
-   "failed_from_block": "0x7c8a850",
-   "max_calls": 300
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -49425,9 +49445,12 @@
      "toBlock": "0x7c889d7"
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
    "result_so_far": [],
-   "chunks": 2,
+   "chunks": 3,
    "chunk_blocks": 200,
    "failed_from_block": "0x7c886b8",
    "max_calls": 300
@@ -49462,12 +49485,8 @@
      "toBlock": "0x7c88207"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x7c87e20",
-   "max_calls": 300
+   "result": [],
+   "ms": 91.9
   },
   {
    "method": "eth_getLogs",
@@ -49481,7 +49500,8 @@
      "toBlock": "0x7c87e1f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 222.8
   },
   {
    "method": "eth_getLogs",
@@ -49495,7 +49515,15 @@
      "toBlock": "0x7c87a37"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 7,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c877e0",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49509,7 +49537,9 @@
      "toBlock": "0x7c8764f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -49523,7 +49553,15 @@
      "toBlock": "0x7c87267"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c86e80",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49537,7 +49575,11 @@
      "toBlock": "0x7c86e7f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 222.1
   },
   {
    "method": "eth_getLogs",
@@ -49551,7 +49593,15 @@
      "toBlock": "0x7c86a97"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 8,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c868a4",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49565,7 +49615,8 @@
      "toBlock": "0x7c866af"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 190.5
   },
   {
    "method": "eth_getLogs",
@@ -49579,7 +49630,8 @@
      "toBlock": "0x7c862c7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 69.4
   },
   {
    "method": "eth_getLogs",
@@ -49593,7 +49645,8 @@
      "toBlock": "0x7c85edf"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 271.1
   },
   {
    "method": "eth_getLogs",
@@ -49607,7 +49660,15 @@
      "toBlock": "0x7c85af7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c85710",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49621,7 +49682,9 @@
      "toBlock": "0x7c8570f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 12,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -49635,7 +49698,8 @@
      "toBlock": "0x7c85327"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 133.6
   },
   {
    "method": "eth_getLogs",
@@ -49649,7 +49713,8 @@
      "toBlock": "0x7c84f3f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 203.1
   },
   {
    "method": "eth_getLogs",
@@ -49663,7 +49728,8 @@
      "toBlock": "0x7c84b57"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 162.6
   },
   {
    "method": "eth_getLogs",
@@ -49677,7 +49743,15 @@
      "toBlock": "0x7c8476f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 11,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c8470c",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49691,7 +49765,11 @@
      "toBlock": "0x7c84387"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 34.3
   },
   {
    "method": "eth_getLogs",
@@ -49705,7 +49783,15 @@
      "toBlock": "0x7c83f9f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c83bb8",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49719,7 +49805,8 @@
      "toBlock": "0x7c83bb7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 216.2
   },
   {
    "method": "eth_getLogs",
@@ -49733,7 +49820,15 @@
      "toBlock": "0x7c837cf"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c833e8",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49747,7 +49842,8 @@
      "toBlock": "0x7c833e7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 102.7
   },
   {
    "method": "eth_getLogs",
@@ -49761,7 +49857,11 @@
      "toBlock": "0x7c82fff"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 235.6
   },
   {
    "method": "eth_getLogs",
@@ -49775,7 +49875,8 @@
      "toBlock": "0x7c82c17"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 258.2
   },
   {
    "method": "eth_getLogs",
@@ -49789,7 +49890,11 @@
      "toBlock": "0x7c8282f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 39.9
   },
   {
    "method": "eth_getLogs",
@@ -49803,7 +49908,8 @@
      "toBlock": "0x7c82447"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 63.1
   },
   {
    "method": "eth_getLogs",
@@ -49817,7 +49923,15 @@
      "toBlock": "0x7c8205f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c81d40",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49831,7 +49945,9 @@
      "toBlock": "0x7c81c77"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -49845,7 +49961,15 @@
      "toBlock": "0x7c8188f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x7c814a8",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49859,7 +49983,8 @@
      "toBlock": "0x7c814a7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 243.3
   },
   {
    "method": "eth_getLogs",
@@ -49873,7 +49998,9 @@
      "toBlock": "0x7c810bf"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -49887,7 +50014,8 @@
      "toBlock": "0x7c80cd7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 58.3
   },
   {
    "method": "eth_getLogs",
@@ -49901,7 +50029,8 @@
      "toBlock": "0x7c808ef"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 423.7
   },
   {
    "method": "eth_getLogs",
@@ -49915,7 +50044,8 @@
      "toBlock": "0x7c80507"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 61.2
   },
   {
    "method": "eth_getLogs",
@@ -49929,7 +50059,9 @@
      "toBlock": "0x7c8011f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -49943,7 +50075,15 @@
      "toBlock": "0x7c7fd37"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c7f950",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49957,7 +50097,8 @@
      "toBlock": "0x7c7f94f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 123.9
   },
   {
    "method": "eth_getLogs",
@@ -49971,7 +50112,15 @@
      "toBlock": "0x7c7f567"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 7,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c7f374",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -49985,7 +50134,11 @@
      "toBlock": "0x7c7f17f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 71.7
   },
   {
    "method": "eth_getLogs",
@@ -49999,7 +50152,15 @@
      "toBlock": "0x7c7ed97"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c7e9b0",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50013,7 +50174,8 @@
      "toBlock": "0x7c7e9af"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 81.7
   },
   {
    "method": "eth_getLogs",
@@ -50027,7 +50189,15 @@
      "toBlock": "0x7c7e5c7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x7c7e1e0",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50041,7 +50211,15 @@
      "toBlock": "0x7c7e1df"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 11,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c7e17c",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50055,7 +50233,15 @@
      "toBlock": "0x7c7ddf7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c7da10",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50069,7 +50255,15 @@
      "toBlock": "0x7c7da0f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c7d628",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50083,7 +50277,8 @@
      "toBlock": "0x7c7d627"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 61.0
   },
   {
    "method": "eth_getLogs",
@@ -50097,7 +50292,8 @@
      "toBlock": "0x7c7d23f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 491.2
   },
   {
    "method": "eth_getLogs",
@@ -50111,7 +50307,15 @@
      "toBlock": "0x7c7ce57"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c7ca70",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50125,7 +50329,8 @@
      "toBlock": "0x7c7ca6f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 105.0
   },
   {
    "method": "eth_getLogs",
@@ -50139,7 +50344,15 @@
      "toBlock": "0x7c7c687"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 3,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x7c7c368",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50153,7 +50366,11 @@
      "toBlock": "0x7c7c29f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 30.1
   },
   {
    "method": "eth_getLogs",
@@ -50167,7 +50384,15 @@
      "toBlock": "0x7c7beb7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 9,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c7bd8c",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50181,7 +50406,15 @@
      "toBlock": "0x7c7bacf"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 4,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c7b7b0",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50195,7 +50428,8 @@
      "toBlock": "0x7c7b6e7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 758.1
   },
   {
    "method": "eth_getLogs",
@@ -50209,7 +50443,8 @@
      "toBlock": "0x7c7b2ff"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 65.6
   },
   {
    "method": "eth_getLogs",
@@ -50223,7 +50458,15 @@
      "toBlock": "0x7c7af17"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c7ac5c",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50237,7 +50480,8 @@
      "toBlock": "0x7c7ab2f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 176.2
   },
   {
    "method": "eth_getLogs",
@@ -50251,7 +50495,9 @@
      "toBlock": "0x7c7a747"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -50265,7 +50511,8 @@
      "toBlock": "0x7c7a35f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 73.2
   },
   {
    "method": "eth_getLogs",
@@ -50279,7 +50526,15 @@
      "toBlock": "0x7c79f77"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 9,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c79e4c",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50293,7 +50548,15 @@
      "toBlock": "0x7c79b8f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c797a8",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50307,7 +50570,8 @@
      "toBlock": "0x7c797a7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 73.4
   },
   {
    "method": "eth_getLogs",
@@ -50321,7 +50585,8 @@
      "toBlock": "0x7c793bf"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 458.0
   },
   {
    "method": "eth_getLogs",
@@ -50335,7 +50600,15 @@
      "toBlock": "0x7c78fd7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c78cb8",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50349,7 +50622,11 @@
      "toBlock": "0x7c78bef"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 28.8
   },
   {
    "method": "eth_getLogs",
@@ -50363,7 +50640,8 @@
      "toBlock": "0x7c78807"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 261.4
   },
   {
    "method": "eth_getLogs",
@@ -50377,7 +50655,8 @@
      "toBlock": "0x7c7841f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 107.5
   },
   {
    "method": "eth_getLogs",
@@ -50391,7 +50670,15 @@
      "toBlock": "0x7c78037"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c77c50",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50405,7 +50692,9 @@
      "toBlock": "0x7c77c4f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -50419,7 +50708,15 @@
      "toBlock": "0x7c77867"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c77610",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50433,7 +50730,8 @@
      "toBlock": "0x7c7747f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 651.4
   },
   {
    "method": "eth_getLogs",
@@ -50447,7 +50745,15 @@
      "toBlock": "0x7c77097"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 7,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c76ea4",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50461,7 +50767,8 @@
      "toBlock": "0x7c76caf"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 121.3
   },
   {
    "method": "eth_getLogs",
@@ -50475,7 +50782,15 @@
      "toBlock": "0x7c768c7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c764e0",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50489,7 +50804,8 @@
      "toBlock": "0x7c764df"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 190.9
   },
   {
    "method": "eth_getLogs",
@@ -50503,7 +50819,9 @@
      "toBlock": "0x7c760f7"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -50517,7 +50835,8 @@
      "toBlock": "0x7c75d0f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 81.4
   },
   {
    "method": "eth_getLogs",
@@ -50531,7 +50850,15 @@
      "toBlock": "0x7c75927"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c75540",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50545,7 +50872,9 @@
      "toBlock": "0x7c7553f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -50559,7 +50888,8 @@
      "toBlock": "0x7c75157"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 461.3
   },
   {
    "method": "eth_getLogs",
@@ -50573,7 +50903,15 @@
      "toBlock": "0x7c74d6f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x7c74988",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50587,7 +50925,8 @@
      "toBlock": "0x7c74987"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 118.7
   },
   {
    "method": "eth_getLogs",
@@ -50601,7 +50940,9 @@
      "toBlock": "0x7c7459f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 11,
+   "chunk_blocks": 100
   },
   {
    "method": "eth_getLogs",
@@ -50615,7 +50956,11 @@
      "toBlock": "0x7c741b7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 74.3
   },
   {
    "method": "eth_getLogs",
@@ -50629,7 +50974,15 @@
      "toBlock": "0x7c73dcf"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c739e8",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50643,7 +50996,15 @@
      "toBlock": "0x7c739e7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c73600",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50657,7 +51018,8 @@
      "toBlock": "0x7c735ff"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 114.1
   },
   {
    "method": "eth_getLogs",
@@ -50671,7 +51033,8 @@
      "toBlock": "0x7c73217"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 366.3
   },
   {
    "method": "eth_getLogs",
@@ -50685,7 +51048,15 @@
      "toBlock": "0x7c72e2f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 2,
+   "chunk_blocks": 200,
+   "failed_from_block": "0x7c72a48",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50699,7 +51070,9 @@
      "toBlock": "0x7c72a47"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -50713,7 +51086,8 @@
      "toBlock": "0x7c7265f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 238.9
   },
   {
    "method": "eth_getLogs",
@@ -50727,7 +51101,15 @@
      "toBlock": "0x7c72277"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c71e90",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50741,7 +51123,8 @@
      "toBlock": "0x7c71e8f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 92.6
   },
   {
    "method": "eth_getLogs",
@@ -50755,7 +51138,15 @@
      "toBlock": "0x7c71aa7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c716c0",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50769,7 +51160,9 @@
      "toBlock": "0x7c716bf"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -50783,7 +51176,15 @@
      "toBlock": "0x7c712d7"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 1,
+   "chunk_blocks": 5000,
+   "failed_from_block": "0x7c70ef0",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50797,7 +51198,9 @@
      "toBlock": "0x7c70eef"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -50811,7 +51214,9 @@
      "toBlock": "0x7c70b07"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "chunks": 1,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -50825,7 +51230,8 @@
      "toBlock": "0x7c7071f"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 432.8
   },
   {
    "method": "eth_getLogs",
@@ -50839,7 +51245,15 @@
      "toBlock": "0x7c70337"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "result_so_far": [],
+   "chunks": 5,
+   "chunk_blocks": 100,
+   "failed_from_block": "0x7c70018",
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -50853,7 +51267,11 @@
      "toBlock": "0x7c6ff4f"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32603,
+    "message": "Internal error: error getting block header from triedb and archive"
+   },
+   "ms": 12.8
   },
   {
    "method": "eth_getLogs",
@@ -50867,8 +51285,8 @@
      "toBlock": "0x7c6fb67"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 55.2
   }
- ],
- "incomplete": 116
+ ]
 }
