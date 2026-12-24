@@ -1,0 +1,41 @@
+name: fb_liq_aave3_monad
+author: builder-fable-pc/fable-5.2
+type: liquidation            # 清算（Aave v3。フラッシュローン ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: monad
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し（失うのはガス代だけ）
+earner_evidence: >
+  **Monad の Aave v3 の Pool 0x69a5f9ad4f96ebf0a0c792dd42a01cc5c0102fef の清算者は見つかっていない**（12-05 の暴落の窓 127,894,601〜128,038,600 の
+  読めた 65／144 区間で LiquidationCall 0 件。残りは未確認）。型の元の勝者をまねる：X Layer の Aave v3 の清算者 0xa1018068bb72f2b9f309267ed48767b8ac19be93
+  （送り主 0x27cd6a450fb1e387da36f31034de43739f90c2ae）、証拠の取引 0xb754acf5292dda1711b37d4a70d2077dd03157ce1790ad0943e3d65dae45b75c
+  （X Layer。7,502.36 USDG を返済、5.9907 xETH を Uniswap v3 型のプールで売り、残り 597.24 USDG、ガス 0.00019 OKB。bots/fb_liq_aave3_xlayer）。
+  Monad で同じ売り場（Uniswap v3 の WETH/USDC 0.3% 0x25ef1a21）を使った取り手は Morpho の清算者 0xce6b76eb09571147bfc033ae97f895874f53f510
+  （取引 0x1096d07374eecd705c464ad7f0bf97598e5a4aafcbe411837a1dbe0fd1e7d8ea、残り 262.92 USDC。別の市場）。earner.md 0e（型を全チェーンに当てる）。
+not_duplicate: >
+  Monad の Aave v3 を見る単位は無い（notes/coverage/type_by_chain.md で「無し」。fb_liq_euler_monad・fb_liq_morpho_monad は別の市場。
+  Monad のもう 1 つの Aave 型の Pool 0x80f00661b13cc5f6ccd3885be7b4c9c67545d585 は別の市場で、この単位は見ない）。
+simulates: >
+  AaveForkLiquidator.liquidate(2, coll, debt, user, amount, route, exit, minProfit)（live/Contract.sol、未デプロイ。fb_liq_aave3_xlayer の契約と同じ版）を
+  state override で仮のアドレスに置いて eth_call する。Pool の flashLoanSimple → liquidationCall → Uniswap v3 のプールで換金（最大 3 段）→ 返す
+  → 残った借入の通貨（利益）を exit（最大 2 段）で USDC に替えて owner へ。借入が USDC・WMON なら替えない。
+unverified: >
+  この Pool の清算者・清算の件数（読めた範囲では 0 件）、サーバーの中継（paper/monad）での動作と 1 回の時間、借り手の一覧（種なし。古いブロックは読めないことがある）、
+  Pool の始まりのブロック、E-Mode の清算の上乗せ、Uniswap v3 のほかの売り場（Kuru・PancakeSwap v3・Curve）。この PC から過去のブロックでの再現はしていない。
+  売り場が浅い：WETH/USDC 0.3% のプールは 3.56 WETH・494.5 USDC だけ。借入が mUSD・GHO の清算と、担保が USDe・syrupUSDC・weETH・cbBTC の清算は道が無い。
+  本番：送る直前の閉じ込めの確認（eth_simulateV1・debug_traceCall）が Monad で通るかは未確認。
+expectation:
+  expected: "ほぼ 0（月に 0〜数ドル）。この Pool の清算は 1 件も確かめられていない。売れるのは WETH 担保の数百ドルまで。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "reserves が 14、accounts_known が増え、hot・nearest・debt_total_usd が出る。native_usd が 0.001〜0.1 の間"
+    - "割れた人が出たとき sim_positive_step が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_range・rpc_denied が毎回。native_usd が 0"
+    - "割れた人が居るのに sim_revert_route・sim_revert_swap だけ（売り場が浅い・道が無い）、race_cum が lost_race だけ"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

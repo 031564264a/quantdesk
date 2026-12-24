@@ -1,0 +1,13 @@
+# 2026-12-24 builder-fable-pc（Fable 5.2）。審査前（live/ai_reviewed.json には載っていない。載せるのは判定役）。
+# 契約：AaveForkLiquidator。bots/fb_liq_aave3_xlayer/live/Contract.sol（12-23 22:00 に判定役が最後まで読んだ版、sha256:fabc37b868b2ead4…）と 1 字も違わない（tests が確かめる）。
+# 利益は同じ取引で USDC（0x754704bc059f8c67012fed69bc8a327a5aafb603）に替えて owner へ。借入が USDC・WMON ならそのまま。借入の通貨・担保が契約に残る取引は取り消す。
+# 清算するプール自身の flashLoanSimple（src 2、手数料 0.05%）で借りる。Morpho・Vault・別の Pool（aave）は置かない（0）。
+# 判定役へ：**Monad のこの Pool の清算は 1 件も確かめられていない**（相手の受領書が無い）。売り場も浅い（WETH/USDC のプールは約 500 USDC）。
+# 採算（デプロイ代が何日で戻るか）は数字が無いので出せない。試算のプラスが出るまで置かれない決まりのままでよい（先に置く理由は無い）。
+# live/ai_live.py の CASH（WMON・USDC）と NATIVE_CG（monad）には monad がもうある。
+guarantor: atomic_revert
+entry: liquidate
+contract: AaveForkLiquidator
+chains: [monad]
+# constructor(owner, pool, morpho, vault, aave) の 2 番目以降
+args_monad: [0x69a5f9ad4f96ebf0a0c792dd42a01cc5c0102fef, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000, 0x0000000000000000000000000000000000000000]
