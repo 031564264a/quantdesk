@@ -89,7 +89,10 @@ handover() {      # handover <stage> <最後の報告>
 if [ -f agents_fable/EARNER_PAUSE ]; then
   unset K
   [ -d $W/quantdesk/.git ] || exit 0
-  publish keep; handover done "$(printf '%s' "$LAST" | jq -r '.detail // empty' 2>/dev/null)"
+  # 12-24 11:20 meta（P202）：直前の回が書いた最後の報告を引き継ぐ。前は記録の 1 行（末尾 200 字）で上書きし、報告が消えていた
+  OLD=$(sed -n '/^## 最後の報告$/,/^## main に出せなかったコミット（held）$/p' $HO/summary.md 2>/dev/null | sed '1d;$d')
+  [ -z "$OLD" ] && OLD=$(printf '%s' "$LAST" | jq -r '.detail // empty' 2>/dev/null)
+  publish keep; handover done "$OLD"
   note paused "agents_fable/EARNER_PAUSE がある。引き継ぎを書いて休む"; exit 0
 fi
 [ -d $W/quantdesk/.git ] && publish keep      # 前の回が途中で切れて残った分

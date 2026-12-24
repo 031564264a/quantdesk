@@ -92,12 +92,14 @@ mkdir -p $R/data/rpc_answers && chown ubuntu:ubuntu $R/data/rpc_answers
 systemctl is-active -q qd-rpc-requests || systemd-run --quiet --collect --unit=qd-rpc-requests --uid=ubuntu \
   -p RuntimeMaxSec=840 -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/rpc_requests.py $R >/dev/null 2>&1 || true
 # 12-22 オーナー指示「常に自分の確認している範囲が狭い可能性を探すように」：1 時間に 1 回、見ている範囲を測る（読むだけ・別のユニット・低い優先度）
+# 12-24 11:20 meta（P201）：名前を qd-coverage → qd-coverage-view に。同じ名前の deploy/qd-coverage.service（網羅調査、09:08 に追加）が下の cp で置かれ、
+# systemd-run が起動できず、09:06 から測定が止まっていた。失敗も見えるように、起動の結果を coverage_run.txt に出す
 if [ -z "$(find $R/data/coverage.json -mmin -50 2>/dev/null)" ]; then
-  systemctl is-active -q qd-coverage || systemd-run --quiet --collect --unit=qd-coverage --uid=ubuntu -p RuntimeMaxSec=420 -p MemoryMax=400M -p CPUWeight=30 \
-    -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/coverage.py $R >/dev/null 2>&1 || true
+  systemctl is-active -q qd-coverage-view || systemd-run --quiet --collect --unit=qd-coverage-view --uid=ubuntu -p RuntimeMaxSec=420 -p MemoryMax=400M -p CPUWeight=30 \
+    -p WorkingDirectory=$R /home/ubuntu/qd/bin/python $R/tools/coverage.py $R >$R/data/coverage_start.txt 2>&1 || true
 fi
 for f in coverage.json coverage.md; do [ -f $R/data/$f ] && cp -u $R/data/$f $R/wiki/status/$f && chown ubuntu:ubuntu $R/wiki/status/$f; done
-journalctl -u qd-coverage -n 5 --no-pager > $R/wiki/status/coverage_run.txt 2>&1 || true
+{ cat $R/data/coverage_start.txt 2>/dev/null; journalctl -u qd-coverage-view -n 5 --no-pager; } > $R/wiki/status/coverage_run.txt 2>&1 || true
 journalctl -u qd-rpc-requests -n 3 --no-pager > $R/data/rpc_answers/last_run.txt 2>&1 || true
 mkdir -p $R/wiki/status/rpc_answers
 for f in $R/data/rpc_answers/*.json $R/data/rpc_answers/last_run.txt; do
