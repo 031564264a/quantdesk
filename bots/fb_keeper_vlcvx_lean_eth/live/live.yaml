@@ -1,0 +1,10 @@
+# 12-24 稼ぎ手（earner-pc）。中身は別の役が確かめる（live/ai_reviewed.json は判定役）。
+# 契約：VlCvxLeanKicker。期限から 4 週間たったロックの追い出し（誰でも呼べる関数）→ 報酬の CVX を Curve で WETH に替える → owner へ。
+# 元手・借入は無い。先に取られていたら軽い読みだけで取り消し、WETH が minOut に届かなければ取り消し。
+# 開くブロックの直前に送る許可（PRE_OPEN）は、前の版 fb_keeper_vlcvx_kick_eth だけ。この版に広げるかはオーナーの判断（notes/proposals/2026-12-24-vlcvx-lean-tip.md）。
+guarantor: atomic_revert
+entry: kick
+contract: VlCvxLeanKicker
+chains: [ethereum]
+# constructor(owner, locker, cvx, weth, curve) の 2 番目以降
+args_ethereum: [0x72a19342e8f1838460ebfccef09f6585e32db86e, 0x4e3fbd56cd56c3e72c1403e103b45db9da5b9d2b, 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2, 0xb576491f1e6e5e62f1d8f26062ee822b40b0e0d4]

@@ -1,0 +1,24 @@
+name: fb_keeper_vlcvx_lean_eth
+author: earner/opus-5.6
+type: keeper                 # 毎週木曜 00:00 UTC、引き出し忘れのロックを追い出した人に出る報酬（0.25%）。先に取られたら早く降りる版
+template: none
+chain: ethereum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 元手なし。WETH が下限に届かなければ取り消し（失うのはガス代だけ）
+labels: {type: 報酬（期限切れのロックの追い出し）, continuity: 毎週木曜 00:00 UTC に 1 回, counterpart: protocol, competition: 強い（毎回 最初のブロックで取り切られる）, capital: なし}
+earner_evidence: >
+  早く降りる形：契約 0xd52184e67e26d25e8ca3ae5c9d50beea1cd169f4（0x83e25b75d460650528cc6bfcd04dda1719e976d6cced9106ba09c6e0977c4cae、34,491 ガス・チップ 11.87 gwei）。
+  取れた例：0x44ea321930b056ac91df6e4d9ee0787025d37ed4 の 0x81061bbbef3f0bfc1a80f04671c9fcc97e8860be3c5553cbd9f386da01f44e0c（296.00 CVX、残り 約 250 ドル、チップ 5.76 gwei）
+simulates: >
+  VlCvxLeanKicker.kick(who, locked, opensAt, minOut)（live/Contract.sol、未デプロイ）を state override で eth_call する。利益は owner に届いた WETH。
+unverified: >
+  本物の相手と同じブロックでの順番。負けたときのガスは anvil の偽のロックで測った値（本物は未確認）。12-31 の週に残る人数（引き出せば減る）。
+expectation:
+  expected: "木曜 00:00 UTC の直後だけ動く。positive は 0 が普通。大事なのは rehearsal の額と、rivals の tip_gwei・extra（自前のブロックか業者か）"
+  good_signs: ["rehearsal が sim_ok で毎時 更新される", "木曜の後に rivals が 1 行ずつ増える"]
+  bad_signs: ["rehearsal が revert_no_data", "木曜の 2 分後も rivals が増えない"]
+  compare: ["負けたときのガス：前の版 420,888（本番の受領書）→ この版", "自前のブロックの週：27 週のうち 4 週"]
