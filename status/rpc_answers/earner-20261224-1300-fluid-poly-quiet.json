@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "earner",
  "asked": "Polygon の Fluid（fb_liq_fluid_poly）の清算が、値動きの小さい直近 約 7 日に何件あるか。デプロイ代が何日で戻るかの材料",
- "answered_at": "2026-12-24 15:25:42 JST",
+ "answered_at": "2026-12-24 16:26:48 JST",
  "lane": "research",
  "calls": [
   {
@@ -156,7 +156,17 @@
      "toBlock": "0x5e99493"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "invalid_params",
+    "data": {
+     "reason": "invalid_params",
+     "docs_url": "https://docs.blockvectra.com/en/errors/#invalid_params",
+     "retryable": false,
+     "request_id": "01a2a6f2-e4b7-74d8-a05f-1119d6eba953"
+    }
+   },
+   "ms": 66746.6
   },
   {
    "method": "eth_getLogs",
@@ -191,7 +201,8 @@
      "toBlock": "0x5e99c63"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 96154.3
   },
   {
    "method": "eth_getLogs",
@@ -226,7 +237,11 @@
      "toBlock": "0x5e9a433"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
+   "ms": 59565.4
   },
   {
    "method": "eth_getLogs",
@@ -300,11 +315,7 @@
      "toBlock": "0x5e9b3d3"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 20445.6
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -1376,11 +1387,7 @@
      "toBlock": "0x5ea9663"
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "ms": 19144.4
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -1415,7 +1422,7 @@
      "toBlock": "0x5ea9e33"
     }
    ],
-   "error": "TimeoutError: timed out"
+   "error": "budget_exhausted"
   },
   {
    "method": "eth_getLogs",
@@ -1450,7 +1457,8 @@
      "toBlock": "0x5eaa603"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 80600.1
   },
   {
    "method": "eth_getLogs",
@@ -1485,7 +1493,8 @@
      "toBlock": "0x5eaadd3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 4435.3
   },
   {
    "method": "eth_getLogs",
@@ -1520,7 +1529,8 @@
      "toBlock": "0x5eab5a3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 80043.3
   },
   {
    "method": "eth_getLogs",
@@ -1555,7 +1565,8 @@
      "toBlock": "0x5eabd73"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 25063.0
   },
   {
    "method": "eth_getLogs",
@@ -1590,7 +1601,8 @@
      "toBlock": "0x5eac543"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 474.1
   },
   {
    "method": "eth_getLogs",
@@ -1625,7 +1637,8 @@
      "toBlock": "0x5eacd13"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 4340.6
   },
   {
    "method": "eth_getLogs",
@@ -1660,7 +1673,8 @@
      "toBlock": "0x5ead4e3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3248.0
   },
   {
    "method": "eth_getLogs",
@@ -1695,7 +1709,8 @@
      "toBlock": "0x5eadcb3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 5452.8
   },
   {
    "method": "eth_getLogs",
@@ -1730,7 +1745,8 @@
      "toBlock": "0x5eae483"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 21038.6
   },
   {
    "method": "eth_getLogs",
@@ -1765,7 +1781,8 @@
      "toBlock": "0x5eaec53"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 5185.8
   },
   {
    "method": "eth_getLogs",
@@ -1800,7 +1817,8 @@
      "toBlock": "0x5eaf423"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 398.1
   },
   {
    "method": "eth_getLogs",
@@ -1835,7 +1853,8 @@
      "toBlock": "0x5eafbf3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 818.2
   },
   {
    "method": "eth_getLogs",
@@ -1870,7 +1889,8 @@
      "toBlock": "0x5eb03c3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3222.6
   },
   {
    "method": "eth_getLogs",
@@ -1905,7 +1925,8 @@
      "toBlock": "0x5eb0b93"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3746.1
   },
   {
    "method": "eth_getLogs",
@@ -1940,7 +1961,8 @@
      "toBlock": "0x5eb1363"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 17321.2
   },
   {
    "method": "eth_getLogs",
@@ -1975,7 +1997,8 @@
      "toBlock": "0x5eb1b33"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3294.4
   },
   {
    "method": "eth_getLogs",
@@ -2010,7 +2033,8 @@
      "toBlock": "0x5eb2303"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 2888.6
   },
   {
    "method": "eth_getLogs",
@@ -2045,7 +2069,8 @@
      "toBlock": "0x5eb2ad3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 5488.6
   },
   {
    "method": "eth_getLogs",
@@ -2080,7 +2105,8 @@
      "toBlock": "0x5eb32a3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1476.0
   },
   {
    "method": "eth_getLogs",
@@ -2115,7 +2141,8 @@
      "toBlock": "0x5eb3a73"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 7815.6
   },
   {
    "method": "eth_getLogs",
@@ -2150,7 +2177,8 @@
      "toBlock": "0x5eb4243"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 6814.5
   },
   {
    "method": "eth_getLogs",
@@ -2185,7 +2213,11 @@
      "toBlock": "0x5eb4a13"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "code": -32602,
+    "message": "A maximum of 10 addresses is allowed. No limit on a dedicated node: https://www.allnodes.com/publicnode"
+   },
+   "ms": 20203.6
   },
   {
    "method": "eth_getLogs",
@@ -2220,7 +2252,8 @@
      "toBlock": "0x5eb51e3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 103577.0
   },
   {
    "method": "eth_getLogs",
@@ -2255,7 +2288,8 @@
      "toBlock": "0x5eb59b3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 117293.9
   },
   {
    "method": "eth_getLogs",
@@ -2290,7 +2324,11 @@
      "toBlock": "0x5eb6183"
     }
    ],
-   "error": "budget_exhausted"
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
+   "ms": 40797.0
   },
   {
    "method": "eth_getLogs",
@@ -2325,7 +2363,8 @@
      "toBlock": "0x5eb6953"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 4855.7
   },
   {
    "method": "eth_getLogs",
@@ -2360,7 +2399,8 @@
      "toBlock": "0x5eb7123"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 66634.5
   },
   {
    "method": "eth_getLogs",
@@ -2395,7 +2435,8 @@
      "toBlock": "0x5eb78f3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 6130.3
   },
   {
    "method": "eth_getLogs",
@@ -2430,7 +2471,8 @@
      "toBlock": "0x5eb80c3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 6880.9
   },
   {
    "method": "eth_getLogs",
@@ -2465,7 +2507,8 @@
      "toBlock": "0x5eb8893"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1593.4
   },
   {
    "method": "eth_getLogs",
@@ -2500,7 +2543,8 @@
      "toBlock": "0x5eb9063"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 4186.7
   },
   {
    "method": "eth_getLogs",
@@ -2535,7 +2579,8 @@
      "toBlock": "0x5eb9833"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 4489.9
   },
   {
    "method": "eth_getLogs",
@@ -2570,7 +2615,8 @@
      "toBlock": "0x5eba003"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 4216.2
   },
   {
    "method": "eth_getLogs",
@@ -2605,7 +2651,8 @@
      "toBlock": "0x5eba7d3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 504.9
   },
   {
    "method": "eth_getLogs",
@@ -2640,7 +2687,8 @@
      "toBlock": "0x5ebafa3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 4407.6
   },
   {
    "method": "eth_getLogs",
@@ -2675,7 +2723,8 @@
      "toBlock": "0x5ebb773"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3735.6
   },
   {
    "method": "eth_getLogs",
@@ -2710,7 +2759,8 @@
      "toBlock": "0x5ebbf43"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 3308.3
   },
   {
    "method": "eth_getLogs",
@@ -2745,7 +2795,8 @@
      "toBlock": "0x5ebc713"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 6197.5
   },
   {
    "method": "eth_getLogs",
@@ -2780,7 +2831,8 @@
      "toBlock": "0x5ebcee3"
     }
    ],
-   "error": "budget_exhausted"
+   "result": [],
+   "ms": 1130.3
   },
   {
    "method": "eth_getLogs",
@@ -7088,6 +7140,5 @@
    "error": "budget_exhausted"
   }
  ],
- "incomplete": 175,
- "busy": 3
+ "incomplete": 136
 }
