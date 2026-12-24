@@ -281,7 +281,8 @@ def run_data(i, ids, toks, min_profit, me=DRY_ADDR):
     steps = [(m[1], ZERO, ZERO, 0, c_batch(m, ids))]
     for t in toks:
         steps += sell_steps(t, me)
-    return S_RUN + encode(["(address,address,address,uint256,bytes)[]", "address", "uint256", "address[]"], [steps, PROFIT, min_profit, []])
+    sweep = sorted({s[2] for s in steps if s[2] != ZERO})      # 売り場が浅くて売り残した分は owner に戻す（契約に残さない。12-24 paper-judge）
+    return S_RUN + encode(["(address,address,address,uint256,bytes)[]", "address", "uint256", "address[]"], [steps, PROFIT, min_profit, sweep])
 
 
 def simulate(i, ids, usd, gas_price):

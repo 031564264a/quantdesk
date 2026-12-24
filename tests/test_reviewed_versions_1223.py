@@ -22,7 +22,11 @@ def stale(reviewed, read):
 def source(u):
     if u == al.SHARED_KEY:      # 共有の実行契約は単位ではなく、正本は live/shared/Executor.sol
         return al.SHARED_SRC.read_text(encoding="utf-8")
-    return (ROOT / "bots" / u / "live" / "Contract.sol").read_text(encoding="utf-8")
+    own = ROOT / "bots" / u / "live" / "Contract.sol"
+    if not own.exists():        # 12-24：shared: executor の単位は自分の契約を持たない。審査の相手は手順を作る unit.py
+        assert al.load_yaml_flat(own.with_name("live.yaml"))["shared"] == "executor"
+        own = ROOT / "bots" / u / "unit.py"
+    return own.read_text(encoding="utf-8")
 
 
 def test_reviewed_contracts_are_the_reviewed_version():

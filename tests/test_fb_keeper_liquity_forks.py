@@ -93,7 +93,8 @@ def test_every_received_token_is_gone_after_the_steps(u):
         toks = [t for t in m[7] if t != u.PROFIT]
         steps, profit, low, sweep = decode(["(address,address,address,uint256,bytes)[]", "address", "uint256", "address[]"], u.run_data(i, ["5", "7"] if m[2] == "v2" else [A(5), A(7)], toks, 9)[4:])
         assert steps[0][0] == m[1] and steps[0][4] == u.c_batch(m, ["5", "7"] if m[2] == "v2" else [A(5), A(7)])
-        assert profit == u.PROFIT and low == 9 and not sweep
+        assert profit == u.PROFIT and low == 9
+        assert set(sweep) == {s[2] for s in steps if s[2] != "0x" + "0" * 40} and set(toks) <= set(sweep)      # 売り残しは owner へ
         for t in toks:
             assert any(s[2] == t for s in steps[1:])
 

@@ -58,10 +58,16 @@ MARKETS_TTL = 6 * 3600
 ROUTES_TTL = 6 * 3600
 LOG_CHUNK = 2000
 FWD_CHUNKS = 5            # 新しい側：1 回に最大 1 万ブロック
-BACK_CHUNKS = 4           # 古い側：1 回に 8,000 ブロックずつさかのぼる
-BACK_MAX = 1_300_000      # さかのぼる上限（約 30 日）
+BACK_CHUNKS = 4           # 古い側：1 回に BACK_CHUNK ×4 ブロックずつさかのぼる
+BACK_CHUNK, BACK_CHUNK_MIN = 20_000, 2000    # 古い側の幅。広すぎると断られたら半分にする
+# さかのぼる上限。12-24 paper-judge：130 万（約 30 日）→ 4,200 万（約 2 年半）。それより前から借りている人を知らず、
+# 割れてから 300 秒より長く残っていた清算（0xd7036d0f…、ブロック 161,257,342、相手の手残り 約 150 ドル）を逃した。読み終わりまで 約 4.4 時間の計算
+BACK_MAX = 42_000_000
+HOT_SHARE = 0.10          # 余裕（ドル）が借金のこの割合より小さい人は毎回読む
+HOT_ROOM_USD = 500.0      # 借金がまだ分からない人は、余裕がこれより小さい時だけ毎回読む
+SWEEP_CHUNKS = 1          # ほかの人は 1 回にこの数のまとめ読みずつ、順ぐりに読む
 FWD_START = 3000          # 初回は 3,000 ブロック前から
-MAX_BORROWERS = 4000
+MAX_BORROWERS = 20_000    # 12-24：4,000 → 20,000（超えると古い借り手から捨てるので、さかのぼる意味が無くなる）
 MC_CHUNK = 150
 MAX_CANDIDATES = 8        # 1 回に試算する借り手の数
 MAX_ROUTES = 8
@@ -460,6 +466,7 @@ def scan(state, head, res):
         state["fwd"] = max(0, head - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, head - BACK_MAX)
+    state["back_floor"] = min(state["back_floor"], max(0, state["fwd"] - BACK_MAX))      # 前の上限で読み終わっていた分の続きを読む
     fresh = []
     for _ in range(FWD_CHUNKS):
         frm = state["fwd"]
@@ -476,13 +483,17 @@ def scan(state, head, res):
         state["fwd"] = to + 1
     for _ in range(BACK_CHUNKS if back_due(state) else 0):
         to = state["back"] - 1
-        frm = max(state["back_floor"], to - LOG_CHUNK + 1)
+        width = state.get("back_chunk", BACK_CHUNK)
+        frm = max(state["back_floor"], to - width + 1)
         if to < frm:
             break
         try:
             b, _liqs = parse_logs(get_logs(markets, frm, to))
         except Exception as e:  # noqa: BLE001
-            fail(res, rpc_kind(e), "logs_back:" + str(e)[:120])
+            kind = rpc_kind(e)
+            fail(res, kind, "logs_back:" + str(e)[:120])
+            if kind == "rpc_range":
+                state["back_chunk"] = max(BACK_CHUNK_MIN, width // 2)
             break
         for k, v in b.items():
             known.setdefault(k, v)
@@ -493,14 +504,32 @@ def scan(state, head, res):
     return fresh
 
 
-def shortfalls(state):
-    """getAccountLiquidity で shortfall > 0 の借り手 [(addr, shortfall)]（大きい順）。"""
-    bs = list(state.get("borrowers", {}))
-    out = []
+def shortfalls(state, info=None):
+    """getAccountLiquidity で shortfall > 0 の借り手 [(addr, shortfall)]（大きい順）。
+    12-24：全期間の借り手を見るので、fb_liq_moonwell_base と同じ読み方にした。割れそうな人・読んだことが無い人は毎回、ほかの人は順ぐりに読む。
+    借金がまだ分からない人は、余裕が HOT_ROOM_USD より小さい時だけ毎回読む。"""
+    known, room, debt = state.get("borrowers", {}), state.setdefault("room", {}), state.get("debt", {})
+    for b in [b for b in room if b not in known]:
+        room.pop(b)
+    now = time.time()
+    skip = {b for b, u in state.get("skip", {}).items() if u > now and room.get(b, 0) < 0}      # 今は試さない人（塵・取り尽くした不良債権）は順ぐりで足りる
+    hot = [b for b in known if b not in skip and (b not in room or room[b] < (HOT_SHARE * debt[b] if b in debt else HOT_ROOM_USD))]
+    hs = set(hot)
+    cold = [b for b in known if b not in hs]
+    at = state.get("room_at", 0) % len(cold) if cold else 0
+    more = cold[at:at + SWEEP_CHUNKS * MC_CHUNK]
+    state["room_at"] = at + len(more)
+    bs = hot + more
+    ms = set(more)
+    out = [(b, -room[b]) for b in skip if b in known and b not in ms]        # 読まない回も「不足あり」のまま扱う
+    if info is not None:
+        info.update({"hot": len(hot), "read_now": len(bs)})
     res = multicall([(COMPTROLLER, S_LIQUIDITY + addr_word(b)) for b in bs])
     for b, (ok, ret) in zip(bs, res):
         if ok and len(ret) >= 96:
-            err, _liq, sf = decode(["uint256", "uint256", "uint256"], ret[:96])
+            err, liq, sf = decode(["uint256", "uint256", "uint256"], ret[:96])
+            if err == 0:
+                room[b] = round((liq - sf) / 1e18, 2)
             if err == 0 and sf > 0:
                 out.append((b, sf))
     return sorted(out, key=lambda x: -x[1])
@@ -681,7 +710,7 @@ def _step(state, res):
     race = judge_races(state, fresh, known_before, res)
     parts["logs"] = round(time.time() - t1, 2)
     t1 = time.time()
-    short = shortfalls(state)
+    short = shortfalls(state, res)
     parts["accounts"] = round(time.time() - t1, 2)
     eps = state.setdefault("episodes", {})
     short_set = {b for b, _ in short}

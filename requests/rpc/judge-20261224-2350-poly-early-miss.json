@@ -1,0 +1,63 @@
+{
+ "id": "judge-20261224-2350-poly-early-miss",
+ "by": "paper-judge",
+ "why": "fb_liq_aave2_loop_poly の本番の 1 本（取り消し、−1.834 ドル）の理由と、同じ借り手 0xd2540999 をだれが何ブロック目・何番目に取ったか",
+ "chain": "polygon",
+ "txs": [
+  "0x728ec8a7c107eb33441d24b7645f6c22276751794428a4af8f88737c82c976d2"
+ ],
+ "calls": [
+  {
+   "method": "eth_getTransactionReceipt",
+   "params": [
+    "0x728ec8a7c107eb33441d24b7645f6c22276751794428a4af8f88737c82c976d2"
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5efd940",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5efd941",
+    false
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x5efd942",
+    false
+   ]
+  },
+  {
+   "method": "debug_traceTransaction",
+   "params": [
+    "0x728ec8a7c107eb33441d24b7645f6c22276751794428a4af8f88737c82c976d2",
+    {
+     "tracer": "callTracer"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x8dff5e27ea6b7ac08ebfdf9eb090f32ee9a30fcf",
+     "fromBlock": "0x5efd8dc",
+     "toBlock": "0x5efdb34",
+     "topics": [
+      "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286",
+      null,
+      null,
+      "0x000000000000000000000000d25409999bb8f0c01c6e1f6bdf396504278bfad9"
+     ]
+    }
+   ]
+  }
+ ]
+}
