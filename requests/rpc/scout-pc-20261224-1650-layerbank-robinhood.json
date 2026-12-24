@@ -1,0 +1,266 @@
+{
+ "id": "scout-pc-20261224-1650-layerbank-robinhood",
+ "chain": "robinhood",
+ "by": "scout-pc",
+ "asked": "Robinhood の LayerBank（115.7 万ドル。12-23 21:30 から「未確認（依頼に回す）」のまま依頼が無かった）の市場の一覧・設定・直近のイベントと、12-05 の値下がりのころの Robinhood 全体の清算の印（番地を絞らない）",
+ "calls": [
+  {
+   "method": "eth_getCode",
+   "params": [
+    "0x7ed03a856d52172f9501ab0176f184bad287e546",
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getBlockByNumber",
+   "params": [
+    "0x7ce4e5e",
+    false
+   ]
+  },
+  {
+   "method": "eth_blockNumber",
+   "params": []
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0x375a7cba"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0x8b95e335"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0x05308b9f"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0x8c765e94"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0x5c975abb"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0x8da5cb5b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0xd1946dbc"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0xb0772d0b"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_call",
+   "params": [
+    {
+     "to": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "data": "0x0542975c"
+    },
+    "latest"
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "fromBlock": "0x8a73a1d",
+     "toBlock": "0x8abcdfc"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "fromBlock": "0x8a2a63d",
+     "toBlock": "0x8a73a1c"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "address": "0x7ed03a856d52172f9501ab0176f184bad287e546",
+     "fromBlock": "0x89e125d",
+     "toBlock": "0x8a2a63c"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+      ]
+     ],
+     "fromBlock": "0x7cb411e",
+     "toBlock": "0x7ccc7bd"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+      ]
+     ],
+     "fromBlock": "0x7ccc7be",
+     "toBlock": "0x7ce4e5d"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+      ]
+     ],
+     "fromBlock": "0x7ce4e5e",
+     "toBlock": "0x7cfd4fd"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+      ]
+     ],
+     "fromBlock": "0x7cfd4fe",
+     "toBlock": "0x7d15b9d"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+      ]
+     ],
+     "fromBlock": "0x7d15b9e",
+     "toBlock": "0x7d2e23d"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+      ]
+     ],
+     "fromBlock": "0x7d2e23e",
+     "toBlock": "0x7d468dd"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+      ]
+     ],
+     "fromBlock": "0x7d468de",
+     "toBlock": "0x7d5ef7d"
+    }
+   ]
+  },
+  {
+   "method": "eth_getLogs",
+   "params": [
+    {
+     "topics": [
+      [
+       "0x298637f684da70674f26509b10f07ec2fbc77a335ab1e7d6215a4b2484d8bb52",
+       "0xe413a321e8681d831f4dbccbca790d2952b56f977908e45be37335533e005286"
+      ]
+     ],
+     "fromBlock": "0x7d5ef7e",
+     "toBlock": "0x7d7761d"
+    }
+   ]
+  }
+ ]
+}
