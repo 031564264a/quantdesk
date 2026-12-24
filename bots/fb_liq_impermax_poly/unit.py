@@ -224,6 +224,31 @@ def cross_at(i, k, acc, t, horizon=60 * 86400):
     return hi
 
 
+def prices_at(i, at):
+    """時刻 at に担保の契約が使う値段。値段の係は時間平均（TWAP）で、組の値段が動かなくても時刻が進むだけで平均が今の値段に寄る。"""
+    raw = bytes.fromhex(rpc("eth_call", [{"to": MARKETS[i][0], "data": "0x" + sel("getPrices()").hex()}, "latest", {}, {"time": hex(at)}], 30)[2:])
+    if len(raw) < 64 or not num(raw) or not num(raw, 1):
+        raise RuntimeError("値段が読めない")
+    return num(raw), num(raw, 1)
+
+
+def due_at(i, k, acc, t, horizon=60 * 86400):
+    """割れる時刻。cross_at は「値段が今のまま」と数えるので、その時刻の値段を読んで数え直す（12-25：Base の本物の借り手で 495 秒 早く出ていた。
+    そのため下見の試算が INSUFFICIENT_SHORTFALL で取り消しになっていた）。読めなければ cross_at の答えのまま。"""
+    c = cross_at(i, k, acc, t, horizon)
+    for _ in range(4):
+        if not c or c <= t:
+            break
+        try:
+            c2 = cross_at(i, {**k, "p": prices_at(i, c)}, acc, t, horizon)
+        except Exception:  # noqa: BLE001  （時刻を進めた読み取りを断る提供元）
+            break
+        if c2 is None or abs(c2 - c) <= 1:
+            return c2 and max(c, c2)
+        c = c2
+    return c
+
+
 def usd_of(i, raw, eth):
     """現金の側の通貨の額 → ドル。"""
     c = MARKETS[i][5 + MARKETS[i][10]]
@@ -468,7 +493,7 @@ def look(state, res, rows, head, full):
     if full and time.time() - state.get("reh_t", 0) > REHEARSE_EVERY_SEC:
         state["reh_t"], reh = time.time(), []
         for h, i, a, acc, usd in table[:4]:
-            c = cross_at(i, ks[i], acc, ts, REHEARSE_AHEAD)
+            c = due_at(i, ks[i], acc, ts, REHEARSE_AHEAD)
             if not c or h < 1:
                 continue
             gas_price = gas_price or int(rpc("eth_gasPrice", []), 16)

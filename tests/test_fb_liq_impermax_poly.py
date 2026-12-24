@@ -325,3 +325,32 @@ def test_healthy_borrower_is_refused_and_others_cannot_run(env):
     ex = env["d"]("SharedExecutor", ["address"], [A(0x1234)])
     with pytest.raises(RuntimeError):
         _rpc(env["url"], "eth_call", [{"from": env["me"], "to": ex, "data": "0x" + u.run_data(0, ok, 0, E18, E18, 1, ex).hex()}, "latest"])
+
+
+def test_due_at_uses_the_price_of_that_time(u, monkeypatch):
+    """12-25：値段の係は時間平均なので、割れる時刻はその時刻の値段で数え直す。"""
+    k = {"p": (100, 1), "acc": (0, 0)}
+    # 割れる時刻が値段だけで決まる形：今の値段 100 → 2,000 秒、時刻 2,000 の値段 110 → 2,500 秒、時刻 2,500 の値段 110 → 2,500 秒
+    monkeypatch.setattr(u, "cross_at", lambda i, k, acc, t, h=0: {100: 2000, 110: 2500, 999: None}[k["p"][0]])
+    asked = []
+    monkeypatch.setattr(u, "prices_at", lambda i, at: asked.append(at) or (110, 1))
+    assert u.due_at(0, k, (1, 1, 1), 1000) == 2500 and asked == [2000, 2500]
+    # その時刻の値段だと割れない → None（時刻が決まっていない）
+    monkeypatch.setattr(u, "prices_at", lambda i, at: (999, 1))
+    assert u.due_at(0, k, (1, 1, 1), 1000) is None
+    # 時刻を進めた読み取りが断られたら、前と同じ答え
+    def no(i, at):
+        raise u.RpcError({"message": "unsupported"})
+    monkeypatch.setattr(u, "prices_at", no)
+    assert u.due_at(0, k, (1, 1, 1), 1000) == 2000
+    # もう割れている人は読み直さない
+    monkeypatch.setattr(u, "cross_at", lambda i, k, acc, t, h=0: t)
+    assert u.due_at(0, k, (1, 1, 1), 1000) == 1000
+
+
+def test_prices_at_asks_the_collateral_with_time_moved(u, monkeypatch):
+    seen = []
+    monkeypatch.setattr(u, "rpc", lambda m, p, timeout=20: seen.append((m, p)) or "0x" + encode(["uint256", "uint256"], [7, 8]).hex())
+    assert u.prices_at(0, 1000) == (7, 8)
+    (m, p), = seen
+    assert m == "eth_call" and p[0]["to"] == u.MARKETS[0][0] and p[1:] == ["latest", {}, {"time": hex(1000)}]
