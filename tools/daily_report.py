@@ -30,6 +30,22 @@ def label_of(manifest, key):
     return m.group(1) if m else "未記入"
 
 
+def pnl_lines(st, now):
+    """本番の全部（単位の送る係 ai_live も含む）の、これまでと直近 24 時間の送信・利益・損失。元は status/pnl.json。読めなければ空。
+    12-25 meta（P216）：日誌は live_*.stats_send だけを数え、単位の送信 29 回と 12-24 の取り消し（−1.83 ドル）が載っていなかった。"""
+    try:
+        d = json.loads((st / "pnl.json").read_text(encoding="utf-8"))
+        s, t = d["sum"], float(d["t"])
+        ev = [e for e in d["events"] if float(e["t"]) > now - 86400]
+        add = lambda k: sum(float(e.get(k) or 0) for e in ev)  # noqa: E731
+        p, lo = add("profit_usd"), add("loss_usd")
+        old = "" if now - t < 3600 else f"。**pnl.json が {(now - t) / 3600:.0f} 時間前から更新されていない**"
+        return [f"- 24 時間：{p - lo:+.2f} ドル（利益 {p:.2f}・損失 {lo:.2f}・送信 {add('sent'):.0f} 回・デプロイ {add('deploys'):.0f} 回。損失はデプロイ代を含む。pnl.json の events の合計）{old}",
+                f"- これまでの全部の本番（単位の送る係も含む）：送信 {int(s['sent'])} 回・デプロイ {int(s['deploys'])} 回"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
 def report(root, st, board, now=None):
     now = now or time.time()
     day = time.strftime("%Y-%m-%d", time.gmtime(now + 9 * 3600))
@@ -85,8 +101,8 @@ def report(root, st, board, now=None):
         pass
     lines = [f"# 日誌 {day}（{time.strftime('%H:%M', time.gmtime(now + 9 * 3600))} JST 更新、毎日同じ項目）", "",
              "## 損益（本番）",
-             (pnl_line or f"- 累計：{profit:+.2f} ドル") + f"（本番の送信 {sum(x['sent'] for x in live)} 回・成功 {sum(x['landed'] for x in live)} 回・取り消し {sum(x['reverted'] for x in live)} 回）",
-             "- 24 時間：未計測（本番の利益を日ごとに残す記録が無い。送信が始まったら足す）", "",
+             (pnl_line or f"- 累計：{profit:+.2f} ドル") + f"（単位を除く本番 bot の送信 {sum(x['sent'] for x in live)} 回・成功 {sum(x['landed'] for x in live)} 回・取り消し {sum(x['reverted'] for x in live)} 回）",
+             *(pnl_lines(st, now) or ["- 24 時間：未計測（pnl.json が読めない）"]), "",
              "## 体数",
              f"- 本番：{len(live)} 体（送信モード）＋試し打ち {dry} 体",
              f"- paper：{len(act)} 体が稼働（止めたもの {len(units) - len(act)} 体）",

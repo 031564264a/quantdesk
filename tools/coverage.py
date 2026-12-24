@@ -48,6 +48,19 @@ def method_of(unit):
     return "その他"
 
 
+def liq_all(root, units):
+    """清算に関わる単位（計測も含む）の数。名前が清算のものに、manifest の labels の type に「清算」とあるもの（清算を呼んだ人への報酬など）を足す。
+    12-25 meta（P217）：fb_keeper_* の Liquity 型は「報酬」と数えられ、清算への偏りが小さく見えていた。"""
+    n = 0
+    for u in units:
+        try:
+            m = re.search(r"^labels:\s*\{?\s*type:\s*([^,}\n]+)", (root / "bots" / u / "manifest.yaml").read_text(encoding="utf-8", errors="replace"), re.M)
+        except OSError:
+            m = None
+        n += method_of(u) == "清算" or bool(m and "清算" in m.group(1))
+    return n
+
+
 def active_units(root):
     """動いている単位（調査・道具の u_ と scout を除く）と、そのコードにあるアドレス。"""
     units, addrs = [], set()
@@ -264,7 +277,7 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
             "見ていない軸": axes[0][1] if axes else None}
     n7, s7 = sum(b["n_7d"] for b in by_sig.values()), sum(b["seen_n_7d"] for b in by_sig.values())
     out = {"updated": time.strftime("%Y-%m-%d %H:%M JST", time.gmtime(now + 9 * 3600)), "active_units": len(units), "unit_methods": dict(mix.most_common()),
-           "liq_share": round(mix["清算"] / max(1, len(units)), 3), "groups": len(groups), "groups_by_kind": dict(kinds.most_common()), "classified_now": new,
+           "liq_share": round(mix["清算"] / max(1, len(units)), 3), "liq_all_share": round(liq_all(root, units) / max(1, len(units)), 3), "groups": len(groups), "groups_by_kind": dict(kinds.most_common()), "classified_now": new,
            "inventory_second": dict(collections.Counter(cache[k]["second"] for k in groups if k in cache and "second" in cache[k])),
            "flipped_by_second": sum(1 for k in groups if k in cache and "second" in cache[k] and cache[k]["kind"] in GAIN_KINDS),
            "events_7d": n7, "events_seen_share": round(s7 / max(1, n7), 3), "events_checked_share": round(known / max(1, n7), 3),
@@ -273,14 +286,14 @@ def build(root, status, data, now, rpc_for, limit=CLASSIFY_PER_RUN):
            "blind_total": len(blind), "blind_unchecked": len(unchecked), "skim_coverage": skim.get("coverage"), "thin_chains": thin[:20],
            "axes_oldest": [{"last": d, "axis": a} for d, a in axes[:10]], "pick": pick}
     hist = [h for h in jload(data / "coverage_history.json", []) if h["day"] != out["updated"][:10]]
-    hist.append({"day": out["updated"][:10], **{k: out[k] for k in ("active_units", "liq_share", "events_seen_share", "events_checked_share", "events_open_seen_share", "blind_total", "blind_unchecked", "skim_coverage")},
+    hist.append({"day": out["updated"][:10], **{k: out[k] for k in ("active_units", "liq_share", "liq_all_share", "events_seen_share", "events_checked_share", "events_open_seen_share", "blind_total", "blind_unchecked", "skim_coverage")},
                  "methods": len(mix), "roundtrip": kinds["roundtrip"], "unclassified": kinds["まだ"]})
     out["history"] = hist[-30:]
     return out, cache
 
 
 def to_md(o):
-    L = [f"# 見ている範囲（{o['updated']}）", "", f"- 動いている単位 {o['active_units']} 本の手法：" + "、".join(f"{k} {v}" for k, v in o["unit_methods"].items()),
+    L = [f"# 見ている範囲（{o['updated']}）", "", f"- 動いている単位 {o['active_units']} 本の手法：" + "、".join(f"{k} {v}" for k, v in o["unit_methods"].items()) + f"。清算を呼ぶ報酬なども足すと、清算に関わる単位（計測も含む）は {o['liq_all_share']:.0%}",
          f"- 台帳の上位の契約で 7 日に起きた {o['events_7d']} 件のうち、見ている契約の分は {o['events_seen_share']:.0%}。調べて閉じた契約も足すと {o['events_checked_share']:.0%}。閉じた契約を除くと、見ている分は {o['events_open_seen_share']:.0%}。20 回以上あるのに見ていない契約 {o['blind_total']}（うち、まだ調べていない {o['blind_unchecked']}）",
          "- 繰り返しの相手の形：" + "、".join(f"{k} {v}" for k, v in o["groups_by_kind"].items()), "", "## 今回の 3 枠",
          *(f"- {k}：{json.dumps(v, ensure_ascii=False) if isinstance(v, dict) else v}" for k, v in o["pick"].items()), "", "## 取引の中で増えている相手",

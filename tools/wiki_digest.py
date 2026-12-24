@@ -300,8 +300,13 @@ def status_md(mrows, cds, cal):
     for k, v in cal["live"].items():
         if "send" in k:
             lines.append(f"- {k.replace('live_', '').replace('.stats_send', '')}：候補 {v['candidates']}・試算プラス {v['sim_positive']}・送信 {v['sent']}・着地 {v['landed']}")
+    try:   # 12-25 meta（P216）：上の行は常駐の本番 bot だけ。単位の送る係（ai_live）も含む損益を出す
+        import daily_report
+        lines += daily_report.pnl_lines(ST, NOW)
+    except ImportError:
+        pass
     f = cal["funnel"]
-    lines += ["", "## 歩留まり（calibration.json）",
+    lines += ["", "## 歩留まり（calibration.json。本番の側は常駐の bot だけで、単位の送信は入っていない）",
               f"- paper 推定プラスの単位 {f['paper_est_positive_units']} → 同じ取引の試算プラス {f['paper_verified_units']} → 本番 試算プラス {f['live_sim_positive']}・着地 {f['live_landed']}",
               f"- 判断：{cal['verdict']}"]
     stop = [k for k, g in cal["groups"].items() if g["stop_candidate"]]

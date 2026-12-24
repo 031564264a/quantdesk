@@ -160,3 +160,15 @@ def test_checked_note_may_use_the_common_chain_name(tmp_path):
     ok = lambda ch, a: m.is_checked({"chain": ch, "addr": a + "0" * 32}, marks)  # noqa: E731
     assert ok("cro", "0xafb3258b") and ok("plume-mainnet", "0x2a8d6a5f") and ok("base", "0x11111111")
     assert not ok("cro", "0x11111111") and not ok("base", "0xafb3258b") and not ok("cro", "0x22222222")
+
+
+def test_liq_all_counts_keeper_that_calls_liquidation(tmp_path):
+    """P217：名前が keeper でも、清算を呼んだ報酬の単位は清算の側に足す。名前だけの割合（liq_share）は前の日と比べるため変えない。"""
+    root, st, data = _setup(tmp_path)
+    for n, man in (("fb_keeper_trove", "type: keeper\nlabels: {type: 報酬（清算の呼び出し）, continuity: x}\n"), ("fb_keeper_fee", "labels:\n  type: 報酬\n  note: 清算ではない\n")):
+        (root / "bots" / n).mkdir()
+        (root / "bots" / n / "unit.py").write_text("")
+        (root / "bots" / n / "manifest.yaml").write_text(man, encoding="utf-8")
+    o, _ = c.build(root, st, data, 1_797_900_000, lambda ch: lambda m, p: {"result": None})
+    assert o["liq_share"] == 0.25 and o["liq_all_share"] == 0.5 and o["history"][-1]["liq_all_share"] == 0.5
+    assert "50%" in c.to_md(o)
