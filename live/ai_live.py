@@ -1062,9 +1062,12 @@ def changed_after_review(unit, src):
 # プラスが出るのは値下がりで割れた瞬間（約 0.25 秒）だけなので、待つと最初の 1 回を必ず逃す。審査（ai_reviewed.json）・送る前の守り・金額の上限は変わらない
 DEPLOY_FIRST = {"fb_liq_midnight_base", "fb_liq_midnight_eth", "fb_liq_abra_weth_arb"}
 # 12-24 14:00 オーナー指示（「あなたが全て判断してデプロイして」）：審査済みのうち、プラスを待つと最初の 1 回を逃し、デプロイ代が小さく、
-# ガスの残高があるチェーンのものだけ先に置く（notes/2026-12-24-1400-place-ahead.md）。開く時刻は決まっていないので、runner の間隔（NO_COOL）は変えない。
+# 判定役の採算に入るものを先に置く（notes/2026-12-24-1400-place-ahead.md）。開く時刻は決まっていないので、runner の間隔（NO_COOL）は変えない。
 # 審査（ai_reviewed.json）・送る前の守り・金額の上限・停止スイッチは変わらない
-PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb"}
+# 12-24 14:40 オーナー指示（「ガスの残高があること → 後で出せばいいので必要ない」）：残高 0 のチェーンの審査済みも入れる。
+# 残高が足りない間は deposit_needed と出るだけで、費用はかからない。入金されたら置く
+PLACE_AHEAD = {"fb_liq_revert_base", "fb_liq_revert_arb",
+               "fb_liq_aave3_zksync", "fb_liq_venus_zksync", "fb_liq_aave3_xlayer", "fb_liq_morpho_plume", "fb_liq_aave3_sei"}
 
 
 def plus_seen(unit, chain, v):
