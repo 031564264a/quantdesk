@@ -1,7 +1,7 @@
-# mantle 0x655cdce9c2ac6869129cb32d9f6cb9f18c727da0（scout: u_scout_tx_earners、2026-12-23 23:49 JST 更新）
+# mantle 0x655cdce9c2ac6869129cb32d9f6cb9f18c727da0（scout: ds_scout_earners_bsc_celo_mantle、2026-12-24 09:34 JST 更新）
 
-- 手口：selector 0x414bf389（全取引の流し見で検出）（呼び出し先 0x5628a59df0ecac3f3171f877a94beb26ba6dfaa0）
-- 直近24時間：34 回、推定利益 857.26 ドル、平均ガス代 0.0029 ドル
+- 手口：tx.from 自身が両側の資産を動かした swap（selector 0x414bf389、Swap の sender=ルーターは稼ぎ手にしない）（呼び出し先 0x5628a59df0ecac3f3171f877a94beb26ba6dfaa0）
+- 直近24時間：240 回、推定利益 31.190719 ドル、平均ガス代 0.002425 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x22ebbc103ebd7d672b5dcf05bacb7b2148612de697dc847f8407673ca557a513, 0x1985eacbde3c3efa4eef9e1ad8918e260685b1d480356d7f6a038e776e382f48, 0x9e89eff3b4f91549a30e4c3d8850e20e93fb5838c9030f59c7059abd1dd8b312, 0x17fba3e0bfbb4da250ff4e9e1c64177a2b3288ec631a3ea71517e4cd27b1fba1, 0xfde52b06d8d9ad190b7d4253fcee257058b0543323fedc22564564269d174105
-- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x4eb9fcfa934902f7e05c019ac8cbaf96fb94e32730cd2868565290d60e618b89, 0x7cb0f4b93be64e5cd84565bb99b41658438da67300453e1a723209fb09657dfd, 0x56cab481743ba8fc3d5094de55ebfcc41d20b4603b5b951cc3e0bcb7bca22d04
+- 出典：scout 単位 ds_scout_earners_bsc_celo_mantle の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
