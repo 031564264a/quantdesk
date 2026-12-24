@@ -39,7 +39,7 @@ MOCT = "0x9ac7fe28967b30e3a4e6e03286d715b42b453d10"       # MOC のトークン
 # 途中のトークン → (WRBTC とのプール, DOC とのプール, 途中のトークンの桁)。並びはどれも WRBTC < 途中 < DOC（token0 → token1）。手数料は全部 0.3%
 ROUTES = {"usdt0": ("0xaef6fabf3b0c9e5f9d6d5170afc703a633479bbd", "0x92f29ba3ef9f2ee02d4b3d0efa25f16972963bfa", USDT0, 6),
           "moc": ("0xbe092d38045ef7f9cdc5014278a4239e896bf5ca", "0x7cea64466aedf4d3471b13306c9cad457073713b", MOCT, 18),
-          # 12-24 09:25：もう 1 つの工場（0x46b3fdf7b5cde91ac049936bf0bdb12c5d22202e）の同じ組。勝者 0x4412c7c8 が使っていた（証拠：0xd62b3fc2c2d4fa3b3f60c893671512c98badf002d44e65825b3a09e3afaf7ca5）
+          # 12-24 09:18：もう 1 つの工場（0x46b3fdf7b5cde91ac049936bf0bdb12c5d22202e）の同じ組。勝者 0x4412c7c8 が使っていた（証拠：0xd62b3fc2c2d4fa3b3f60c893671512c98badf002d44e65825b3a09e3afaf7ca5）
           "us": ("0xaef6fabf3b0c9e5f9d6d5170afc703a633479bbd", "0x2d934b965dacbc92e50e806699ecf54d3eb5132c", USDT0, 6),
           "su": ("0x6d778c369cb386d50f4ee676c5c264374c52fd71", "0x92f29ba3ef9f2ee02d4b3d0efa25f16972963bfa", USDT0, 6),
           "ss": ("0x6d778c369cb386d50f4ee676c5c264374c52fd71", "0x2d934b965dacbc92e50e806699ecf54d3eb5132c", USDT0, 6)}
