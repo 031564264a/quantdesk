@@ -400,3 +400,14 @@ def _deploy(env, me):
 
 def _bal(env, tok, who):
     return int(_rpc(env["url"], "eth_call", [{"to": tok, "data": "0x" + (u.sel("balanceOf(address)") + u.addr_word(who)).hex()}, "latest"]), 16)
+
+
+def test_empty_accounts_are_not_hot_but_stay_in_the_sweep():
+    """12-25：余裕も不足も 0 の人（返し終わった口座）は、数秒おきの読み直しに入れない。順番の読み直しには残す。"""
+    st = {"borrowers": {"0x" + "a" * 40: {"liq": 0.0, "short": 0, "t": 5}, "0x" + "b" * 40: {"liq": 12.5, "short": 0, "t": 6},
+                        "0x" + "c" * 40: {"liq": 0.0, "short": 3.0, "t": 7}, "0x" + "d" * 40: {"liq": None, "short": 0, "t": 0},
+                        "0x" + "e" * 40: {"liq": 9000.0, "short": 0, "t": 8}}}
+    assert u.hot_users(st) == ["0x" + "c" * 40, "0x" + "b" * 40]          # 不足のある人が先、空の人・遠い人・未読の人は入らない
+    assert u.is_empty(st["borrowers"]["0x" + "a" * 40]) and not u.is_empty(st["borrowers"]["0x" + "c" * 40])
+    assert not u.is_empty(st["borrowers"]["0x" + "d" * 40])
+    assert "0x" + "a" * 40 in u.sweep_users(st)
