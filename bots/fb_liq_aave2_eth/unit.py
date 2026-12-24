@@ -164,7 +164,34 @@ class RpcError(RuntimeError):
         return d if isinstance(d, str) and d.startswith("0x") else ""
 
 
+# ---------- 12-25：1 回の読み取りと試算を同じブロックに固定し、待ちを残り時間までにする（notes/fb/2026-12-25-mantle-agni-feedback.md の直しの写し） ----------
+PIN = {"block": None, "until": None, "read": set(), "lost": 0}      # 1 回の間だけ：読むブロック・待ってよい時刻・健全度を読めた借り手
+NO_STATE = ("no available upstreams", "header not found", "missing trie", "state not available", "state is not available", "unknown block", "block not found",
+            "historical state", "latest consensus block", "beyond current head", "greater than latest", "after last accepted", "unfinalized",
+            "block does not exist", "could not find block", "block is out of range", "future block")      # 固定したブロックをまだ（もう）持っていないノードの返事
+PIN_GRACE_SEC = 24           # STEP_BUDGET_SEC を過ぎても待つのはここまで（試算の 14 秒と、重い回の読み取りの分）
+
+
 def rpc(method, params, timeout=20):
+    if PIN["until"] is not None:
+        left = PIN["until"] - time.time()
+        if left <= 0.2:
+            raise requests.exceptions.ReadTimeout("timed out: この回の持ち時間が終わった")
+        timeout = min(timeout, left)
+    if PIN["block"] and method in ("eth_call", "eth_estimateGas") and len(params) > 1 and params[1] == "latest":
+        for again in (0, 1):
+            try:
+                return _rpc_send(method, [params[0], PIN["block"], *params[2:]], timeout)
+            except RpcError as e:
+                if not any(x in str(e).lower() for x in NO_STATE):
+                    raise
+                if not again:
+                    time.sleep(0.3)
+        PIN["block"], PIN["lost"] = None, PIN["lost"] + 1      # そのブロックの状態を持つノードが無い → この回の残りは今までどおり最新で読む
+    return _rpc_send(method, params, timeout)
+
+
+def _rpc_send(method, params, timeout=20):
     body = {"jsonrpc": "2.0", "id": 1, "method": method, "params": params}
     try:
         r = SESSION.post(RELAY, json=body, headers={"X-QD-Caller": NAME}, timeout=timeout)
@@ -581,33 +608,51 @@ def positions_of(state, user):
     return [p for p in pos.values() if p["coll"] or p["debt"]]
 
 
+ECON = {}      # この回の値段（step が入れる）：試算の利益とガス代を同じドルで比べるため
+
+
+def by_net(oks, pair):
+    """通った試算の中から、ガス代の後の額がいちばん大きいものを選ぶ。1 位との差がガス代の見込みより小さい相手だけ、ガスを見積もって比べる。"""
+    oks = sorted(oks, key=lambda x: -x["profit"])
+    if len(oks) < 2 or not (ECON.get("prices") or {}).get(pair["debt"]):      # 借入の値段が無ければ、ガス代と比べられない
+        return oks[0] if oks else None
+
+    def usd(x):
+        return value_usd(x["profit"], pair["debt_dec"], ECON["prices"].get(pair["debt"], 0), ECON["unit"], ECON["base"])
+    room = GAS_FALLBACK * ECON["gas"] / 1e18 * ECON["native"]
+    near = [x for x in oks if usd(oks[0]) - usd(x) < room][:3]
+    if len(near) < 2:
+        return oks[0]
+    return max(near, key=lambda x: net_usd(usd(x), gas_of(x["data"])[0], ECON["gas"], ECON["native"])[1])
+
+
 def simulate(state, user, pair, now, deadline, reverts):
-    """本番と同じ取引を eth_call。→ 最良の {src, route, amount, profit, data}（全部リバートなら None）"""
+    """本番と同じ取引を eth_call。→ ガス代の後でいちばん良い {src, route, amount, profit, data}（全部リバートなら None）。
+    最初に通った貸し手で打ち切らず、良い 2 本の道をほかの貸し手でも試す（手数料と借りられる額が貸し手で違う）。"""
     routes = routes_for(state, pair["coll"], pair["debt"], now)
     if not routes:
         reverts.append(("sim_revert_route", "no_pool"))
         return None
-    best = None
-    override = dry_override()
+    oks, override = [], dry_override()
     for src in SRCS:
-        for route in routes:
-            for num, den in SIZES:
-                if time.time() > deadline:
-                    return best
-                amount = pair["amount"] * num // den
-                if amount <= 0:
-                    continue
-                data = liq_data(src, pair["coll"], pair["debt"], user, amount, route)
-                try:
-                    profit = decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override))[0]
-                except Exception as e:  # noqa: BLE001
-                    reverts.append(classify_revert(e))
-                    continue
-                if best is None or profit > best["profit"]:
-                    best = {"src": src, "route": route, "amount": amount, "profit": profit, "data": data}
-        if best is not None:
-            break
-    return best
+        top = sorted(oks, key=lambda x: -x["profit"])
+        plan = [(r, pair["amount"] * num // den) for r in routes for num, den in SIZES]
+        if top:
+            other = next((x for x in top if x["route"] != top[0]["route"]), None)
+            plan = [(x["route"], x["amount"]) for x in (top[0], other) if x]
+        for route, amount in plan:
+            if time.time() > deadline:
+                return by_net(oks, pair)
+            if amount <= 0:
+                continue
+            data = liq_data(src, pair["coll"], pair["debt"], user, amount, route)
+            try:
+                profit = decode(["uint256"], call(DRY_ADDR, data, frm=DRY_OWNER, override=override))[0]
+            except Exception as e:  # noqa: BLE001
+                reverts.append(classify_revert(e))
+                continue
+            oks.append({"src": src, "route": route, "amount": amount, "profit": profit, "data": data})
+    return by_net(oks, pair)
 
 
 def gas_of(data):
@@ -628,28 +673,47 @@ def fail(res, kind, detail=None):
         res["error_detail"] = res["error_detail"][-6:]
 
 
+OUR_SENDER = "0x721c2c3c94f6a5ad72673aefd150a405ce79a1d3"    # うちの送信者（公開の番地）。清算の取引の from がこれなら、本当に着地して勝った
+
+
+def ours(tx):
+    """その清算はうちの取引か（from がうちの送信者）。読めなければ False。"""
+    try:
+        return ((rpc("eth_getTransactionByHash", [tx]) or {}).get("from") or "").lower() == OUR_SENDER
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def judge_races(state, fresh, known_before, res):
-    """他人の清算と見比べる：先にガス後プラスの試算ができていた → won_race、借り手は知っていたが試算できていなかった → lost_race。"""
-    race = {"won_race": 0, "lost_race": 0, "unknown": 0}
+    """チェーンに載った清算と見比べる：won_race（うちの取引が着地した）・lost_race（知っていた人をほかに取られた）・unknown（知らなかった人）。
+    sim_first は、清算より前のブロックで試算がプラスだった数。先に試算できただけでは勝ちと数えない（12-25 まではこれを won_race と数えていた）。"""
+    race = {"won_race": 0, "lost_race": 0, "unknown": 0, "sim_first": 0}
     eps = state.setdefault("episodes", {})
     by = state.setdefault("liquidators", {})
+    cum = state.setdefault("race_cum", dict(race))
+    if "sim_first" not in cum:
+        old = cum.get("won_race", 0)
+        cum.update({"won_race": 0, "lost_race": cum.get("lost_race", 0) + old, "sim_first": old})
     for lq in fresh:
         by[lq["liquidator"]] = by.get(lq["liquidator"], 0) + 1
         ep = eps.get(lq["user"])
-        if ep and lq["block"] > ep["block"]:
-            race["won_race"] += 1
-            state.setdefault("won", []).append({"user": lq["user"], "our_block": ep["block"], "their_block": lq["block"],
-                                               "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]})
-            state["won"] = state["won"][-10:]
-            eps.pop(lq["user"], None)
-        elif lq["user"] in known_before:
-            race["lost_race"] += 1
+        simmed = bool(ep and lq["block"] > ep["block"])
+        race["sim_first"] += simmed
+        if simmed and ours(lq["tx"]):
+            out = "won_race"
+        elif simmed or lq["user"] in known_before:
+            out = "lost_race"
             fail(res, "race_lost")
         else:
-            race["unknown"] += 1
+            out = "unknown"
+        race[out] += 1
+        if simmed:
+            state["races"] = ((state.get("races") or []) + [{"user": lq["user"], "out": out, "our_block": ep["block"], "their_block": lq["block"],
+                                                            "their_tx": lq["tx"], "liquidator": lq["liquidator"], "our_net_usd": ep["net_usd"]}])[-10:]
+            eps.pop(lq["user"], None)
+    state.pop("won", None)
     if len(by) > 200:
         state["liquidators"] = dict(sorted(by.items(), key=lambda kv: -kv[1])[:100])
-    cum = state.setdefault("race_cum", {"won_race": 0, "lost_race": 0, "unknown": 0})
     for k, v in race.items():
         cum[k] = cum.get(k, 0) + v
     return race
@@ -659,6 +723,7 @@ def _step(state, res):
     t0 = time.time()
     deadline = t0 + STEP_BUDGET_SEC
     head = int(rpc("eth_blockNumber", []), 16)
+    PIN["block"] = hex(head)
     try:
         load_market(state, t0)
     except ValueError:
@@ -680,6 +745,7 @@ def _step(state, res):
         if base_usd > 0:
             state["base_usd"] = base_usd       # 次の回の「塵」の線引きと、見ている借金のドルに使う
         gas_price = int(rpc("eth_gasPrice", []), 16)
+        ECON.update(prices=prices, unit=state["unit"], base=base_usd, native=native_usd, gas=gas_price)
     cands, revert_detail, positive_now = [], {}, 0
     skip = {b: u for b, u in state.get("skip", {}).items() if u > t0 and b in bad_set}
     state["skip"] = skip
@@ -767,7 +833,7 @@ def _step(state, res):
         "scan": {"fwd": state.get("fwd"), "back": state.get("back"), "back_floor": state.get("back_floor"),
                  "chunk": state.get("chunk", LOG_CHUNK)},
         "third_party_liqs": len(fresh), "race": race, "race_cum": state.get("race_cum"),
-        "won_examples": state.get("won", [])[-3:],
+        "race_examples": state.get("races", [])[-3:],
         "top_liquidators": sorted(by.items(), key=lambda kv: -kv[1])[:5],
         "earner_seen": sum(by.get(e, 0) for e in EARNERS),
         "evidence_pools_found": [p for p in EVIDENCE_POOLS if p in found],
@@ -781,6 +847,17 @@ def _step(state, res):
 
 
 def step(state: dict) -> dict:
+    PIN.update(block=None, until=time.time() + STEP_BUDGET_SEC + PIN_GRACE_SEC, read=set(), lost=0)
+    try:
+        res = _step_run(state)
+        if PIN["lost"]:
+            res["pin_lost"] = PIN["lost"]
+        return res
+    finally:
+        PIN.update(block=None, until=None, read=set())
+
+
+def _step_run(state: dict) -> dict:
     res = {"opportunities": 0, "est_net_usd": 0.0, "positive": 0, "errors": 0, "sim_positive_step": 0, "fail_kind": {}}
     try:
         _step(state, res)

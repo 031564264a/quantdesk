@@ -282,7 +282,7 @@ def test_step_counts_verified_profit_once_and_emits_intent(monkeypatch):
     src, coll, debt, user, amount, hops, minp = ch.sim_calls[0]
     assert (src, coll, debt, user, amount, minp) == (u.SRCS[0], ch.coll, ch.debt, ch.user, 90 * 10 ** 6, 0)
     assert hops == ((u.EVIDENCE_POOLS[0], 0, ch.debt),)
-    assert len(ch.sim_calls) == len(u.SIZES)       # 大きさを変えて試し、最大の利益（全額）を選んだ
+    assert len(ch.sim_calls) == len(u.SIZES) + 1       # 大きさを変えて試し、いちばん良い道と額を 2 番目の貸し手でも試した
     # 本番の依頼：同じ関数・同じ中身で、minProfit は試算の利益の半分
     it = r["intents"]
     assert len(it) == 1 and it[0]["chain"] == u.CHAIN and it[0]["data"][:10] == "0x" + u.S_LIQUIDATE.hex()
@@ -297,14 +297,14 @@ def test_step_counts_verified_profit_once_and_emits_intent(monkeypatch):
     r2 = u.step(st)
     assert r2["sim_positive_step"] == 0 and r2["est_net_usd"] == 0.0 and r2["sim_positive_now"] == 1 and r2["open_episodes"] == 1
     assert len(r2["intents"]) == 1
-    # 他人が清算した（こちらが試算でプラスを見た後のブロック）→ won_race
+    # 他人が清算した（こちらが試算でプラスを見た後のブロック）→ 先に試算できた（sim_first）が、取られたので lost_race
     ch.head += 300
     ch.logs_extra = [_liq_log(ch.head - 10, ch.user, u.EARNER)]
     ch.liquidatable = False
     r3 = u.step(st)
-    assert r3["race"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r3["earner_seen"] == 1
-    assert r3["won_examples"][0]["their_tx"] == "0x77" and r3["open_episodes"] == 0
-    assert r3["fail_kind"] == {"no_opportunity": 1} and r3["sim_positive_step"] == 0 and "intents" not in r3
+    assert r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 0, "sim_first": 1} and r3["earner_seen"] == 1
+    assert r3["race_examples"][0]["their_tx"] == "0x77" and r3["open_episodes"] == 0
+    assert r3["fail_kind"] == {"race_lost": 1, "no_opportunity": 1} and r3["sim_positive_step"] == 0 and "intents" not in r3
 
 
 def test_step_reports_revert_reason_and_lost_race(monkeypatch):
@@ -322,7 +322,7 @@ def test_step_reports_revert_reason_and_lost_race(monkeypatch):
     ch.head += 100
     ch.logs_extra = [_liq_log(ch.head - 5, ch.user, A(0x51)), _liq_log(ch.head - 4, A(0xFEED), A(0x51))]
     r3 = u.step(st)
-    assert r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 1} and r3["fail_kind"].get("race_lost") == 1
+    assert r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 1, "sim_first": 0} and r3["fail_kind"].get("race_lost") == 1
 
 
 def test_bad_debt_without_collateral_is_not_simulated(monkeypatch):
@@ -530,7 +530,7 @@ def test_evm_simulate_and_gas(env, monkeypatch):
     pair = {"coll": env["coll"], "debt": env["debt"], "amount": 900 * 10 ** 6, "debt_dec": 6}
     reverts = []
     best = u.simulate(st, env["alice"], pair, time.time(), time.time() + 30, reverts)
-    assert best["src"] == 0 and best["profit"] == 90 * 10 ** 6 and best["amount"] == 900 * 10 ** 6 and reverts == []
+    assert best["src"] == 0 and best["profit"] == 90 * 10 ** 6 and best["amount"] == 900 * 10 ** 6 and len(reverts) <= 1      # 2 番目の貸し手も試す（ここでは断られるか、手数料で負ける）
     gas, src = u.gas_of(best["data"])
     assert src == "estimate" and 100_000 < gas < 800_000
 
