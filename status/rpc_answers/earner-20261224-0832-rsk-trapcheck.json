@@ -3,7 +3,7 @@
  "chain": "rsk",
  "by": "earner-pc",
  "asked": "Rootstock で、送る直前の閉じ込めの確認に使う読み取り（debug_traceCall・eth_createAccessList・eth_call の state override）が中継なら通るか（fb_arb_moc_rsk。公開ノードでは全部だめ）。3 つ目は override が効けば 0x2a を返す",
- "answered_at": "2026-12-24 09:28:28 JST",
+ "answered_at": "2026-12-24 09:57:18 JST",
  "lane": "research",
  "calls": [
   {
@@ -98,10 +98,10 @@
     "latest"
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32601,
+    "message": "method not found"
    },
-   "ms": 658.8
+   "ms": 797.6
   },
   {
    "method": "eth_call",
@@ -183,6 +183,5 @@
    },
    "ms": 1017.6
   }
- ],
- "busy": 1
+ ]
 }
