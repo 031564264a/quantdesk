@@ -55,7 +55,8 @@ MAX_ROUTES = 5            # 1 件ずつ試すとき（まとめ読みが使え�
 # 12-23（稼ぎ手）：道は 5 本・額は 3 つだけで、深い WBTC・cbBTC 経由や 2 番目に深いプールが落ちていた。届かない最低利益を渡すと、取り消しの中身
 # NotEnoughProfit(実際の利益, …) に利益が入って返るので、Multicall3 で何通りもまとめて読む（契約の owner の欄だけ、読み取りの中で Multicall3 に見せる）。
 # 12-05 の大きい順 30 件のうち 1 つ前で割れていた 14 件：黒字 6 → 10 件、合計 2,765 → 5,828 ドル（ガスの前）。notes/fb/2026-12-23-1200-morpho-eth-all-routes.md
-MAX_ROUTES_BATCH = 40
+LAST_POOLS = 3            # 最後の段（挟む通貨 → 借入）は残高の多い順にこの本数。12-24：2 → 3（WETH/USDT 0.05% が残高 3 番目で外れていた。0xf7de8a の 1 つ前の再現で 239 → 358 USDT、ガスの前。notes/fb/2026-12-24-1210-morpho-eth-last-pools.md）
+MAX_ROUTES_BATCH = 64
 WIDE_MIDS = ("0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599", "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf")   # WBTC・cbBTC も挟む
 PROBE_DIV = 50            # 1 段目：借金の 1/50 で全部の道
 TOP_ROUTES = 5            # 2 段目：良い順にこの本数だけ、全部の額で試す
@@ -285,11 +286,11 @@ def find_routes(state, coll, loan, now):
     for m in mids:
         if m in (coll, loan) or not best.get((coll, m)) or not best.get((m, loan)):
             continue
-        two = [[(p1, k1, m), (p2, k2, loan)] for _, p1, k1 in best[(coll, m)][:3] for _, p2, k2 in best[(m, loan)][:2]]
+        two = [[(p1, k1, m), (p2, k2, loan)] for _, p1, k1 in best[(coll, m)][:3] for _, p2, k2 in best[(m, loan)][:LAST_POOLS]]
         first.append(two[0])
         rest += two[1:]
     three = [[(best[(coll, wbtc)][0][1], best[(coll, wbtc)][0][2], wbtc), (p2, k2, v), (p3, k3, loan)]
-             for v in vias if best[(coll, wbtc)] for _, p2, k2 in best[(wbtc, v)][:2] for _, p3, k3 in best[(v, loan)][:2]]
+             for v in vias if best[(coll, wbtc)] for _, p2, k2 in best[(wbtc, v)][:2] for _, p3, k3 in best[(v, loan)][:LAST_POOLS]]
     routes = (first + three + rest)[:MAX_ROUTES_BATCH]
     memo[coll + ":" + loan] = {"t": now, "r": routes}
     if len(memo) > 120:

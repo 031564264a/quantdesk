@@ -227,6 +227,18 @@ def test_find_routes_direct_then_two_hop(monkeypatch):
     assert u.find_routes({}, ch.coll, ch.loan, 0.0) == [[(A(0x7002), 0, u.WNATIVE.lower()), (A(0x9001), 0, ch.loan)]]
 
 
+def test_third_deepest_last_pool_is_kept(monkeypatch):
+    """12-24：WETH/USDT 0.05% は残高では 3 番目で、先頭 2 本で切ると外れていた（0xf7de8a の清算で 239 → 358 USDT）。"""
+    ch = FakeChain()
+    _patch(monkeypatch, ch)
+    weth = u.WNATIVE.lower()
+    ch.pools.update({(weth, ch.loan, 3000): A(0x9002), (weth, ch.loan, 100): A(0x9003), (weth, ch.loan, 10000): A(0x9004)})
+    ch.depth.update({A(0x9002): 10 ** 14, A(0x9003): 10 ** 12, A(0x9004): 10 ** 11})
+    r = u.find_routes({}, ch.coll, ch.loan, 0.0)
+    assert [x[1][0] for x in r if len(x) == 2] == [A(0x9002), A(0x9001), A(0x9003)]      # 深い順に 3 本。4 本目は入らない
+    assert len(r) <= u.MAX_ROUTES_BATCH
+
+
 def test_btc_collateral_gets_three_hop_routes(monkeypatch):
     """12-23：cbBTC → WBTC → WETH か USDT → USDC。WBTC → USDC の直しか深くなければ、2 段は 0.3% の手数料を払う。"""
     wbtc, cb, weth, usdc, usdt = u.WIDE_MIDS[0].lower(), u.WIDE_MIDS[1].lower(), u.WNATIVE.lower(), u.USDC.lower(), u.MIDS[2].lower()
