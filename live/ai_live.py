@@ -51,6 +51,13 @@ EXEC_POLL_SEC = float(os.environ.get("QD_AI_EXEC_POLL_SEC", "1"))
 EXEC_WATCH_SEC = 0.05                         # 依頼のフォルダを見る間隔（inotify が使えるときは、その知らせでもっと早く起きる）
 REG = ROOT / "live" / "ai_deployed.json"     # {単位: {チェーン: 契約}}（このプログラムだけが書く）
 LEDGER = ROOT / "live" / "ai_ledger.json"
+# 12-24 オーナー指示（「1 市場＝1 bot＝1 契約でなくてよい。複数掛け持つように」「2 で」）：共有の実行契約。チェーンごとに 1 つだけ置き、
+# live.yaml に shared: executor と書いた単位は、自分の契約を置かずにこれを使う（手順だけを依頼で渡す）。置くのは最初の 1 回だけ。
+# 守りは同じ：run は owner だけ・利益が minProfit 増えなければ取り消し・送る前の試算と閉じ込めの確認・金額の上限・停止スイッチ。
+# 共有の契約そのものは、審査の一覧（ai_reviewed.json）の "_shared_executor" に今の版の sha256 が載っているときだけ使う。
+SHARED_SRC = ROOT / "live" / "shared" / "Executor.sol"
+SHARED_REG = ROOT / "live" / "ai_shared.json"   # {チェーン: 共有の契約}（このプログラムだけが書く）
+SHARED_KEY = "_shared_executor"
 OUT = ROOT / "wiki" / "status" / "ai_live.json"
 PRIV = ROOT / "live" / "ai_private.json"     # 非公開の口に出して、結果を待っている取引（execute だけが書く）
 SB = [ROOT / "runner" / "scoreboard_ds.json", ROOT / "runner" / "scoreboard.json"]
@@ -420,11 +427,26 @@ def gate(unit, b=None):
     """単位を本番に出してよいか。(ok, 問題の一覧, 設定) を返す。"""
     d = ROOT / "bots" / unit / "live"
     probs = []
-    if not (d / "Contract.sol").exists() or not (d / "live.yaml").exists():
+    if not (d / "live.yaml").exists():
+        return False, ["live/Contract.sol と live/live.yaml が無い"], None
+    cfg = _by_file(d / "live.yaml", load_yaml_flat)
+    shared = cfg.get("shared")
+    if not shared and not (d / "Contract.sol").exists():
         return False, ["live/Contract.sol と live/live.yaml が無い"], None
     if (ROOT / "bots" / unit / "DISABLED").exists():
         return False, ["単位が止まっている"], None
-    cfg = _by_file(d / "live.yaml", load_yaml_flat)
+    if shared:
+        if shared != "executor" or not SHARED_SRC.exists():
+            return False, ["shared は executor だけ"], None
+        if (d / "Contract.sol").exists():
+            probs.append("shared の単位に Contract.sol がある（どちらか 1 つ）")
+        if cfg.get("entry") != "run":
+            probs.append("shared の単位の entry は run")
+        if any(k.startswith("args_") for k in cfg):
+            probs.append("shared の単位に args_ は書けない（共有の契約の引数は owner だけ）")
+        m = re.search(r"sha256:([0-9a-f]{64})", str(_reviewed().get(SHARED_KEY, "")))
+        if not m or hashlib.sha256(_by_file(SHARED_SRC, _read_src).encode()).hexdigest() != m.group(1):
+            probs.append("共有の契約が未審査（ai_reviewed.json の _shared_executor に今の版の sha256 が無い）")
     if cfg.get("guarantor") not in GUARANTORS:
         probs.append(f"guarantor が {sorted(GUARANTORS)} でない")
     entry = cfg.get("entry", "")
@@ -437,8 +459,10 @@ def gate(unit, b=None):
         for a in cfg[k] if isinstance(cfg[k], list) else [cfg[k]]:
             if not re.fullmatch(r"0x[0-9a-fA-F]{40}", a):
                 probs.append(f"{k} の {a} がアドレスでない")
-    src = _by_file(d / "Contract.sol", _read_src)
+    src = _by_file(SHARED_SRC if shared else d / "Contract.sol", _read_src)
     probs += _static_cached(src, entry)
+    if shared:
+        cfg = {**cfg, "contract": "SharedExecutor"}
     v = (b or board()).get(unit) or {}
     tot = v.get("totals") or {}
     reviewed = _reviewed()      # 12-17 オーナー指示：Opus が確かめた契約は paper のプラスを待たない
@@ -1093,6 +1117,8 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
     reg = jload_strict(REG)
     led, today = ledger()
     before, reg0 = copy.deepcopy(led), copy.deepcopy(reg)
+    shared_reg = jload(SHARED_REG, {})
+    shared0 = copy.deepcopy(shared_reg)
     b = board()
     signer = None
     for d in sorted((ROOT / "bots").glob("*/live/live.yaml")):
@@ -1107,7 +1133,16 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
             if chain_cap(limits, chain) == 0:
                 report["units"].setdefault(unit, {})[chain] = "chain_off（limits.yaml で 0）"
                 continue
-            if changed_after_review(unit, cfg["src"]):
+            if cfg.get("shared"):
+                # 共有の単位の審査は unit.py（手順を作るプログラム）が相手。審査の後に変わっていたら、つなぐ前にもう一度審査
+                if changed_after_review(unit, _read_src(ROOT / "bots" / unit / "unit.py")):
+                    report["units"].setdefault(unit, {})[chain] = "unit.py が審査の後に変わった（審査がもう一度要る）"
+                    continue
+                if shared_reg.get(chain):      # そのチェーンにもう置いてある：つなぐだけ（費用 0）
+                    reg.setdefault(unit, {})[chain] = shared_reg[chain]
+                    report["units"].setdefault(unit, {})[chain] = f"shared {shared_reg[chain]}（置いてある共有の契約を使う。費用 0）"
+                    continue
+            elif changed_after_review(unit, cfg["src"]):
                 report["units"].setdefault(unit, {})[chain] = "契約が審査の後に変わった（審査がもう一度要る）"
                 continue
             if not plus_seen(unit, chain, b.get(unit) or {}):
@@ -1154,11 +1189,17 @@ def deploy(compile_fn=compile_src, signer_cls=KmsSigner):
                     continue
                 today["deploy_failed"].remove(tried)
                 reg.setdefault(unit, {})[chain] = rec["contractAddress"]
+                if cfg.get("shared"):
+                    shared_reg[chain] = rec["contractAddress"]
+                    jsave_atomic(SHARED_REG, shared_reg)      # すぐ残す（次の単位が同じチェーンにもう 1 つ置かない）
+                    shared0 = copy.deepcopy(shared_reg)
                 report["units"].setdefault(unit, {})[chain] = f"deployed {rec['contractAddress']}"
             except Exception as e:  # noqa: BLE001
                 report["units"].setdefault(unit, {})[chain] = f"error {str(e)[:160]}"
     if reg != reg0:
         jsave_atomic(REG, reg)
+    if shared_reg != shared0:
+        jsave_atomic(SHARED_REG, shared_reg)
     save_ledger(led, before)
     return finish(report)
 

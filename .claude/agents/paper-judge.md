@@ -59,3 +59,6 @@ memory: user
 4. **最後に起きたときにも拾えていなかったなら、検知漏れとして fix**：その時のブロックで単位の検知を再現し、拾えるまで直す。
 5. **期限が近いものは paper を待たない**：窓の時刻が次の判定より先なら、その回に契約を審査し、通れば live/ai_reviewed.json に載せる（採算の 1 行は書く。送る前の守り・金額の上限は変わらない）。
 6. **一度きりで取り切ったら、すぐ止める**（manifest に DISABLED と理由「取り切り」）。契約に残った残高があれば、owner が引き出せることを notes に書く（引き出しはオーナー）。
+
+## 共有の実行契約の審査（12-24 オーナー指示）
+`live/shared/Executor.sol` が `live/ai_reviewed.json` の `_shared_executor` に無い、または sha256 が今の版と違うときは、**次の回に最優先で審査する**（live/shared/README.md の「守り」の 5 点と、呼び返し 12 個が名指しした相手だけを受けるか、利益の確かめを飛ばす道が無いか、残高を残す道が無いか）。通れば `"_shared_executor": "<確かめた内容> sha256:<64 桁>"` を書く。通らなければ理由を notes/judge/review_queue.md に書く。`shared: executor` の単位の審査は、unit.py が組む手順（宛先・cb・profitToken・minProfit がガス代より大きいか）を見る。
