@@ -1,0 +1,38 @@
+name: fb_liq_venus_arb
+author: earner-fable-pc/fable-5.2
+type: liquidation            # 清算（Venus Core。flash ＋ 清算 ＋ redeem ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: arbitrum
+runner_unit: true
+interval_sec: 30
+enabled: true
+exploration_only: false
+balance_usd: 0               # paper のみ。署名の鍵を持たない。送信しない
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算や redeem の失敗はどれも取り消し（失うのはガス代だけ）
+labels: {type: 清算, continuity: 値下がりの日に集中, counterpart: 借り手, competition: いる（12-05 の 13 件は 6 者。割れてから 0〜4 ブロック）, capital: フラッシュ}
+earner_evidence: >
+  Comptroller 0x317c1a5739f39046e20b08ac9beea3f10fd43326 の清算者 0xa8fcef0f8959befccd10060df57e51fad3fb44cc（12-05 の 13 件中 3 件）と
+  0x566998e901cdb1e4fe65ba7f95c58f921eba7f55（4 件）。12-24 に公開 RPC の受領書で読んだ。
+  0x796ffad49ae60fb773740c1b5dd159b1336d4caa51e51bd20955f00468f3d565（3,878.45 USDC を返済、WBTC/USDC 0.05% で売り、残り +170.60 USDC、ガス 0.000747 ETH）、
+  0x5bb384b9fbbe45fe7af34e4346b6da645eedcde3db46054ad9b7a43c53070949（17,885.81 USDT を返済、WBTC → USDC → USDT、残り +116.44 USDT、ガス 0.000694 ETH）。
+  過去のブロックでの再現：1 件目は 1 つ前のブロックで +151.88 USDC、5 つ前はまだ健全。2 件目は 1 つ前でもまだ健全（同じブロックで取られた）。
+not_duplicate: >
+  Arbitrum の Venus を見る単位は無い（fb_liq_venus_zksync は zkSync、fb_liq_venus_bsc は BSC）。型 × チェーンの表の「Venus Core Pool ＠ Arbitrum 単位 無し」の行。
+simulates: >
+  VenusFlashLiquidator.liquidate(flashPool, vDebt, vColl, borrower, repay, route, minProfit)（live/Contract.sol、未デプロイ。fb_liq_venus_zksync と同じ版）を
+  state override で仮のアドレスに置いて eth_call する。Uniswap v3 のプールの flash → liquidateBorrow → redeem → Uniswap v3 で換金（最大 2 段）→ 返す。
+unverified: >
+  サーバーの中継（paper/arbitrum）でログ 50,000 ブロックと state override が通るか、借り手の一覧が古い側（約 3.3 億ブロック）まで読み切れるか、
+  割れてから 0〜4 ブロックで取られる中で先に出せるか、本番の実際のガスの量。Venus が Arbitrum に出た日のブロックは読んでいない。
+expectation:
+  expected: "ふだんは機会 0。値下がりの日に 1 件 0.1〜170 ドルが数件（12-05 は 13 件・6 者）。取れるのは一部。静かな日の 0 件を理由に止めない。"
+  good_signs:
+    - "borrowers が増えていき、nearest_liq_usd が出る"
+    - "清算が出た日に sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+  bad_signs:
+    - "fail_kind に market_config_bad、または rpc_range・rpc_denied が毎回"
+    - "清算が出たのに race_cum が lost_race と unknown だけ"
+    - "no_route・sim_revert_swap が続く（売り道の誤り）"
+  compare:
+    - "positive_verified（sim_positive_step の合計）"
+    - "race_cum の won_race ÷（won_race＋lost_race）"

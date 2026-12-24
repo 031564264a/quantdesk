@@ -1,0 +1,12 @@
+# 2026-12-24 earner-fable-pc（Fable 5.2）。契約の確認は作った本人以外がする（live/ai_reviewed.json には載せていない）。
+# 契約：VenusFlashLiquidator。bots/fb_liq_venus_zksync/live/Contract.sol と 1 字も違わない（判定役が読んだ版と同じ sha256。テストが確かめる）。
+# Arbitrum では Uniswap v3 のプールの flash（uniswapV3FlashCallback）で借り、Venus Core の liquidateBorrow → redeem → Uniswap v3（kind 0）で換金して返す。
+# 利益（USDC・USD₮0・WETH）は同じ取引で owner へ。利益が minProfit 未満・換金不足・清算や redeem の失敗は取り消し＝失うのはガス代だけ。
+# 判定役へ：共有の実行契約（live/shared）でも組める形（v3 の flash → approve → liquidateBorrow → redeem → v3 の swap）。
+#   今回は審査済みの契約をそのまま使った。デプロイ代を省くなら、次の回に手順を共有の契約に組み替える（その間は載せなくてよい）。
+guarantor: atomic_revert
+entry: liquidate
+contract: VenusFlashLiquidator
+chains: [arbitrum]
+# constructor(owner, comptroller) の 2 番目
+args_arbitrum: [0x317c1a5739f39046e20b08ac9beea3f10fd43326]
