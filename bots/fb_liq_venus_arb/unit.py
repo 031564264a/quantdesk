@@ -447,6 +447,14 @@ def read_liquidity(state, users, block="latest"):
     return bad
 
 
+def nearest_accounts(known, now=None):
+    """成績表の「近い人」3 人。空の口座・dust・小口（small。Venus の清算が断る大きさ）は出さない。
+    12-25：小口を外す前は、3 人とも余裕 0.00〜0.28 ドルの小口で、借金の大きい近い人が見えなかった。"""
+    now = time.time() if now is None else now
+    return sorted((b["liq"], a) for a, b in known.items() if b.get("liq") is not None and not b.get("dust")
+                  and not is_empty(b) and b.get("small", 0) <= now)[:3]
+
+
 def is_empty(b):
     """余裕も不足も 0 ＝ 担保も借金も無い（返し終わった）人。12-25：サーバーで borrowers 54 人のうち hot 40 人・nearest が 3 人とも 0.0 で、
     数秒おきの読み直しと「いちばん近い人」が空の口座で埋まっていた。順番の読み直し（sweep_users）には残すので、また借りれば戻る。"""
@@ -717,7 +725,7 @@ def _step(state, res):
         fail(res, "no_opportunity")
     known = state.get("borrowers", {})
     by = state.get("liquidators", {})
-    near = sorted((b["liq"], a) for a, b in known.items() if b.get("liq") is not None and not b.get("dust") and not is_empty(b))[:3]
+    near = nearest_accounts(known)
     res.update({
         "head": head, "markets": len(state["market"]["v"]), "borrowers": len(known),
         "read_once": sum(1 for b in known.values() if b.get("liq") is not None), "empty": sum(1 for b in known.values() if is_empty(b)), "hot": len(hot_users(state)), "small": sum(1 for b in known.values() if b.get("small", 0) > time.time()), "polls": polls,

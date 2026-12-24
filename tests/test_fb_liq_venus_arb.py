@@ -429,3 +429,12 @@ def test_small_accounts_leave_the_hot_list_for_six_hours(monkeypatch):
     st["borrowers"][tiny]["small"] = 1                                # 期限が切れたら戻る
     assert tiny in u.hot_users(st)
 
+
+def test_nearest_accounts_skip_empty_dust_and_small():
+    """12-25：成績表の「近い人」に、空の口座・dust・小口（small の印が生きている人）を出さない。印が切れた人は戻る。"""
+    a, b, c, d, e = ("0x" + ch * 40 for ch in "abcde")
+    now = 1_000_000.0
+    known = {a: {"liq": 0.01, "short": 0, "small": now + 3600}, b: {"liq": 120.0, "short": 0}, c: {"liq": 0.0, "short": 0},
+             d: {"liq": 5.0, "short": 0, "dust": True}, e: {"liq": 0.02, "short": 0, "small": now - 1}}
+    assert u.nearest_accounts(known, now=now) == [(0.02, e), (120.0, b)]
+
