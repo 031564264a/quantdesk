@@ -1,4 +1,4 @@
-# 清算の市場の表（u_liq_missed の 24 時間、12-24 17:58 JST）
+# 清算の市場の表（u_liq_missed の 24 時間、12-24 18:02 JST）
 
 点数＝純益 ×（60 秒以上前から取れた割合＋0.1）÷ 清算者の数（24h 2 件以上・純益プラスのみ）。上位 6 を狙う。
 
@@ -22,7 +22,7 @@
 | aave2_avalanche |  | 0.043 | 4 | 1.73 | 1.73 | 4 | 0.0 | 0.0 | 0xe1e76758 0x02c8a539 0xa468ddc0 |
 | aave_auto_metis_0x65dec6 |  | 0.022 | 8 | 0.02 | 0.01 | 1 | 1.0 | 0.02 | 0xba4fe5f2 |
 | morpho_arbitrum |  | 0.016 | 4 | 0.48 | 0.2 | 3 | 0.0 | 0.0 | 0x2c3c5ecb 0x4bcad9cd ? |
-| aave_auto_manta_0x2f9bb7 |  | 0.0 | 72 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x928dff78 |
+| aave_auto_manta_0x2f9bb7 |  | 0.0 | 62 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x928dff78 |
 | comp2_sei_0xc3c9e3 |  | 0.0 | 3 | 0.0 | 0.0 | 2 | None | 0.0 | 0xaf23e0e3 0xca44ea3a |
 | aave_avalanche |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xd8d4e969 |
 | aave_optimism |  | 0.0 | 1 | 0.25 | 0.25 | 1 | 0.0 | 0.0 | 0xd156f522 |
@@ -44,7 +44,7 @@
 | comet_ethereum_0x3afdc9 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x2641ae0d |
 | comet_ethereum_0xa17581 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x2641ae0d |
 | morpho_auto_polygon_0x1bf0c2 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | 0x5d6f8199 |
-| aave_auto_mode_0x04c3f4 |  | 0.0 | 10 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xe4089b64 |
+| aave_auto_mode_0x04c3f4 |  | 0.0 | 11 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0xe4089b64 |
 | comp2_mode_0x434162 |  | 0.0 | 1 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
 | comp2_mode_0xd13be8 |  | 0.0 | 4 | 0.0 | 0.0 | 1 | 1.0 | 0.0 | 0x7c82f6a8 |
 | comp2_mode_0x71ef7e |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | ? |
@@ -52,3 +52,4 @@
 | euler_unichain_0x218c9e |  | 0.0 | 1 | 0.0 | 0.0 | 1 | 0.0 | 0.0 | 0x6cef9a1c |
 | euler_ethereum_0x45c3b5 |  | 0.0 | 1 | 99.38 | 99.38 | 1 | 0.0 | 0.0 | 0x10629a41 |
 | euler_arbitrum_0xeaced9 |  | 0.0 | 2 | 0.0 | 0.0 | 1 | None | 0.0 | 0x953c1ba7 |
+| aave_scroll |  | 0.0 | 1 | 0.04 | 0.04 | 1 | 0.0 | 0.0 | 0x87681f3b |

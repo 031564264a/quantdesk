@@ -22,6 +22,8 @@
 - index.json：chains_done_this_round 495、tvl_share_done 1.0、protocols_with_candidates 171。候補つきで番地・名前がノートに無い行は 0。
 - この回に読んだ行 12 件（貸し借り以外・候補なし・TVL 30 万ドル以上。protocols/llama-20261224-1748-fable-unseen-yield）：kaia superearn・mezo mezo-vaults・ethereum gro・cronos savanna-finance／cgo-finance／autofarm・polygon autofarm・xdc fathom-vault・fuse solid-yield＝呼んだ人の取り分の入口なし（取れない）。hyperevm harmonix-finance／pear-vaults・monad blueberry＝代理・写しで未確認。
 
+- 追加で 1 行：ethereum の Avalon USDa（CDP、TVL 約 1.11 億ドル、no_logs、番地 6 個がノートに無かった）＝清算 liquidate(address) は役を持つ番地だけ（無関係の番地からの eth_call が 0xe2517d3f）。取れない（protocols/ethereum-avalon-usda）。この回の llama_survey は計 13 行。
+
 ## 次に作る上位（証拠つき）
 この回に、稼ぎ手がすぐ単位にできる新しい候補は **0 件**。
 1. （作らない）USDaf の urgentRedemption：償還、ethereum、1 取引で取り消せる形、quantdesk に無い、換金は相手の取引で WBTC → WETH → USDC まで通っている。証拠 0x8dda02206f8bac7c33d7702e6cc68dca3f0f11ad10b6ddc06a8e98453463dacc。残りが 1 件 0.00005 ETH 以下。
