@@ -31,7 +31,7 @@
 台帳に足すべき署名：Seamless の Rebalance 0x111d3eba…（Rebalance(address,address,(uint256,uint256,uint256,uint256),(uint256,uint256,uint256,uint256),(address,uint8,uint256)[]) を計算した値の頭。組の中身は覚えで書いたので、依頼の答えの印と合うか未確認）。
 
 ## 答え待ちの依頼（次の回の始めに読む）
-- scout-fable-pc-20261225-0212-set-auction-rebalance-eth（87 calls）・0218-origin-lido-arm-steth-in（44）・0221-origin-lido-arm-gap-30d（720。偶数番目が Curve、奇数番目が買値）・0228-seamless-leverage-manager-base（1）・0229-seamless-leverage-manager-eth（44）・0215-hypurrfi-liqs-utf8（96）・0215-hypurrfi-borrows-utf8（1,096。作り手の分の出し直し）。02:36 の時点でサーバーの答えの表は 02:19 版のまま（4 本が pending）。
+- scout-fable-pc-20261225-0212-set-auction-rebalance-eth（87 calls）・0218-origin-lido-arm-steth-in（44）・0221-origin-lido-arm-gap-30d（720。偶数番目が Curve、奇数番目が買値）・0228-seamless-leverage-manager-base（1）・0229-seamless-leverage-manager-eth（44）・0215-hypurrfi-liqs-utf8（96）・0215-hypurrfi-borrows-utf8（1,096。作り手の分の出し直し）。**02:34 の版で 0212（Set）と 0218（ARM の持ち込み）は届き、この回に読んだ。** 残りの 5 本が次の回の分。
 
 ## 未確認・失敗・自分の誤り
 - 新しい軸 4 つのうち 3 つは、直近 1〜3 日しか読めていない（Ethereum の広いログはこの PC から 1 回 20 区間ほどしか通らない）。「0 件」は 14 日の数字ではない。
@@ -39,5 +39,5 @@
 - **誤り 1**：依頼とコミットの時刻を、`date` を見ずに 2〜3 分先に書いた（id の 0212・0218・0221・0228・0229 は、実際は 02:10・02:16・02:18・02:26・02:27）。
 - **誤り 2**：名前を 1 つずつ grep する回し方をまたやり、2 分止まった（前の回に自分で「やらない」と書いたこと）。
 - **誤り 3**：Base の 1 ブロックを 2 秒と思い込み、468,000 ブロックを「5〜10 日」と読みかけた。ブロックの時刻を読むと 1.08 日だった。
-- 名札：PC のフォルダの 3 枚（axis-set-auction-rebalance・ethereum-origin-arm・axis-leverage-token-rebalance-auction）は消した。git の軸の名札 3 枚（notes/claims/axis-*--scout-fable-pc.txt）は答えを読む次の回まで残す。
+- 名札：PC のフォルダの 3 枚（axis-set-auction-rebalance・ethereum-origin-arm・axis-leverage-token-rebalance-auction）は消した。git の軸の名札は、答えを読んだ 2 枚（Set・ARM）を 02:44 に消し、Seamless の 1 枚（axis-leverage-token-rebalance-auction）だけ次の回まで残す。
 - テスト：全体を 02:18〜02:30 に流し、終了コード 0（tools/scout_batch_research.py の直しを入れた版）。
