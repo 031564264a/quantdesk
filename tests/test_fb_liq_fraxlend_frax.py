@@ -155,6 +155,30 @@ def test_read_logs_takes_borrower_from_repay(monkeypatch):
     assert u.T_REPAY in seen[0] and u.T_REPAY == "0x" + u.kec(b"RepayAsset(address,address,uint256,uint256)").hex()
 
 
+def test_alt_source_reads_depth_and_caches(monkeypatch):
+    """dUSD の発行額ごとに、手に入る frxUSD と往復の目減りを残す。10 分は読み直さない。読めない額は 0。"""
+    calls = []
+
+    def multi(cs, block="latest"):
+        to, data = cs[0]
+        calls.append(to)
+        x = int.from_bytes(data[-32:], "big")
+        if to == u.DUSD_SFRX and data[4:36] == u.word(0):            # dUSD → sfrxUSD（6 桁 → 18 桁、1.25 dUSD で 1 枚）
+            return [(x <= 10_000 * 10 ** 6, u.word(x * 10 ** 12 * 4 // 5))]
+        if to == u.DUSD_SFRX:                                        # sfrxUSD → dUSD（0.1% 引かれる）
+            return [(True, u.word(x * 5 // 4 // 10 ** 12 * 999 // 1000))]
+        return [(True, u.word(x * 5 // 4 if data[:4] == u.sel("previewRedeem(uint256)") else x * 4 // 5))]
+    monkeypatch.setattr(u, "multi", multi)
+    st = {}
+    rows = u.alt_source(st, 1000.0)
+    assert rows[0] == [2000, 2000.0, 2.0] and rows[1] == [10000, 10000.0, 10.0] and rows[2] == [15000, 0.0, None]
+    n = len(calls)
+    assert u.alt_source(st, 1000.0 + u.ALT_SEC - 1) == rows and len(calls) == n
+    u.alt_source(st, 1000.0 + u.ALT_SEC + 1)
+    assert len(calls) > n
+    json.dumps(st)
+
+
 def test_scan_reads_twice_and_retries_refused_range(monkeypatch):
     asked, refuse = [], [True]
 

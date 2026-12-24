@@ -231,6 +231,31 @@ def standing(mk, pair, who, shares, coll):
     return [pair, who, shares, debt, coll, debt * mk["ex"] // E18 * ONE // coll if coll else 0]
 
 
+# もう 1 つの借り先の深さ（測るだけ。契約はまだ Vault からしか借りない）。12-24：Vault の frxUSD は 560 枚で、FXB2026 の 7.25 万・sfrxETH の 6.1 万の
+# 借り手が割れても 1% も取れない。dUSD は手数料 0 のフラッシュ発行ができ（fb_liq_dlend_frax で確認）、dUSD → sfrxUSD（Curve）→ frxUSD（窓口）で
+# 1 万枚を往復 約 0.14% の目減りで用意できた。ここではその額と目減りを 10 分に 1 回読んで結果に残す。
+DUSD_SFRX = "0x5ecfa6940a33a2dad5c473896452f018c6c04577"        # Curve：dUSD(0・6 桁) / sfrxUSD(1)
+FRX_WINDOW = "0xbfc4d34db83553725ec6c768da71d2d9c1456b55"       # frxUSD ⇔ sfrxUSD の窓口（previewRedeem・previewDeposit）
+ALT_SIZES, ALT_SEC = (2_000, 10_000, 15_000), 600
+
+
+def alt_source(state, now):
+    """dUSD を n 枚フラッシュ発行したときに手に入る frxUSD と、同じ道を戻したときの dUSD の目減り。[[n, frxUSD, 目減り]]。読めなければ前の値。"""
+    old = state.get("alt") or {}
+    if now - old.get("t", 0) < ALT_SEC:
+        return old.get("rows")
+    one = lambda to, data: (lambda r: num(r[1]) if r[0] and len(r[1]) >= 32 else 0)(multi([(to, data)])[0])
+    rows = []
+    for n in ALT_SIZES:
+        sfrx = one(DUSD_SFRX, S_DY[0] + word(0) + word(1) + word(n * 10 ** 6))
+        frx = one(FRX_WINDOW, sel("previewRedeem(uint256)") + word(sfrx)) if sfrx else 0
+        back = one(FRX_WINDOW, sel("previewDeposit(uint256)") + word(frx)) if frx else 0
+        dusd = one(DUSD_SFRX, S_DY[0] + word(1) + word(0) + word(back)) if back else 0
+        rows.append([n, round(frx / 1e18, 2), round(n - dusd / 1e6, 2) if dusd else None])      # 読めない・戻せない額は None
+    state["alt"] = {"t": now, "rows": rows}
+    return rows
+
+
 def look(who, block="latest"):
     """{組: [借り手]} → ({組: 市場}, 借り手の行, Vault の frxUSD, FRAX の値段（ドル）)。"""
     pairs = list(who)
@@ -515,7 +540,13 @@ def _step(state, res):
     look_back(state, res)
     res.update({"known": sum(map(len, who.values())), "fwd": state.get("fwd"), "found": state.get("found", 0), "seek": {MARKETS[p][0]: s["hi"] for p, s in state.get("seek", {}).items()},
                 "race_cum": state.get("race_cum"), "replay_cum": state.get("replay_cum"), "last_takes": (state.get("takes") or [])[-3:],
-                "last_episodes": state.get("episodes", [])[-3:], "sec": round(time.time() - t0, 2)})
+                "last_episodes": state.get("episodes", [])[-3:]})
+    try:
+        res["alt_source"] = alt_source(state, t0)      # [dUSD の発行額, 手に入る frxUSD, 往復の目減り（dUSD）]
+    except Exception as e:  # noqa: BLE001
+        res["alt_source"] = (state.get("alt") or {}).get("rows")
+        res.setdefault("error_detail", []).append("alt:" + str(e)[:80])
+    res["sec"] = round(time.time() - t0, 2)
 
 
 def step(state: dict) -> dict:
