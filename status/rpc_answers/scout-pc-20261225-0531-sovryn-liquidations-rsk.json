@@ -3,7 +3,7 @@
  "chain": "rsk",
  "by": "scout-pc",
  "asked": "Sovryn（rsk）は 2026-11-01 05:10 JST から停止中で、清算できる借金が 14 件・残り 約 7,155 ドル＋0.0107 WRBTC 分たまっている。止まる前の清算者（まねる相手）を出す。印は Liquidate の宣言から計算した値で、当たっているかは未確認",
- "answered_at": "2026-12-25 05:36:38 JST",
+ "answered_at": "2026-12-25 06:01:09 JST",
  "lane": "research",
  "calls": [
   {
@@ -85,8 +85,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32601,
+    "message": "the method eth_getLogs does not exist/is not available"
    },
    "result_so_far": [],
    "chunks": 1,
@@ -107,14 +107,14 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "message": "the method eth_getLogs does not exist/is not available",
+    "code": -32601
    },
    "result_so_far": [],
-   "chunks": 1,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 4000,
    "failed_from_block": "0x8d7efa",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -129,8 +129,8 @@
     }
    ],
    "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
+    "code": -32601,
+    "message": "the method eth_getLogs does not exist/is not available"
    },
    "result_so_far": [],
    "chunks": 1,
@@ -271,5 +271,5 @@
    "max_calls": 300
   }
  ],
- "busy": 9
+ "busy": 6
 }
