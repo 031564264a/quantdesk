@@ -15,3 +15,16 @@
   6. 設定：fees()＝（利息の手数料 10〜20%、清算の手数料 1〜2%、清算の割引 96〜97.5%）＝取り手の取り分は 約 2〜3%。lossPolicy あり（焦げ付きの清算は許可制の見込み。未確認）。
 - 結論：Ethereum の Gearbox は、古い版が空・今の版は 28 口座 約 800 万ドルで、値下がりの日（12-05）に清算が 1 件も無い。まねる相手がいない＝ふるい (a) で落ちる。**作らない**。見直す条件：WETH・wstETH の輪の担保（LRT など）の値段の係が離れた日に、同じ印をもう一度読む。
 - 間違いやすい所：調査の表の番地からは v3.1 の credit manager に着かない。上の 2. の道（AddressProvider → MarketConfiguratorFactory → contractsRegister）でたどる。arbitrum・sonic・monad・etherlink の v3.1 は同じ道で読めるはず（この回は読んでいない＝未確認）。
+
+## 追記（18:31 JST）：借金のある市場の担保の中身（collateralTokensCount・getTokenByMask・liquidationThresholds・priceOracle.getPrice・balanceOf を Multicall3 で）
+| credit manager | name() | 借りる通貨・借金 | 口座が持つ担保（値段の係の評価） | その担保の清算の線 |
+|---|---|---|---|---|
+| 0x79c6c1ce… | Tier #I | WETH 549.6 | wmooCurveETH+-WETH（Beefy に入れた Curve の ETH+/WETH の LP）約 103 万ドル | 90% |
+| 0x9fb5493d… | Beefy ETH+ strategy | wstETH 313.9 | 同じ LP の包み 約 71 万ドル | 90% |
+| 0x0f4e4432… | savETH CM | wstETH 2,443.1 | savETH 約 563 万ドル | 91.5% |
+| 0xbadfe155… | mF-ONE strategy | frxUSD 996,774 | mF-ONE（Midas）約 147 万ドル | 84% |
+| 0x24ccb70b…・0x7d163c43… | mGLOBAL Strategy | frxUSD 468,900 | mGLOBAL（Midas）約 66 万ドル | 82% |
+| 0xfc896a60… | Beefy StakeDAO WBTC/cbBTC/hemiBTC | WBTC 2.45 | LP の包み 約 15 万ドル | 90% |
+
+- 読み：担保は全部「包み」（LP の金庫の持ち分・savETH・Midas の持ち分）で、清算の取り手は口座の中の道具（adapter）でほどいてから返す形になる。Midas の 2 市場（約 147 万ドルの借金）は monad と同じく、その場の払い戻しの現金しだい（この回は読んでいない＝未確認。protocols/monad-gearbox-v31-medge を参照）。
+- 待つ出来事を名指しできるのは ETH+ の LP の 2 市場（借金 863 ETH 相当・健全度 1.02〜1.04 が 11 口座）：ETH+ が WETH に対して 約 4% 下がると（LP の半分が ETH+ なので健全度が 約 2% 下がる）割れ始める。取り分は 割引 4% − 手数料 1%＝約 3%。ただし 12-05 の値下がりでも清算は 0 件で、まねる相手も頻度も無い＝**作らない（見るだけ）**。
