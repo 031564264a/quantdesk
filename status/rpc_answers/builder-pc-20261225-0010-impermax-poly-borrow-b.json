@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 03:41:24 JST",
+ "answered_at": "2026-12-25 03:56:27 JST",
  "lane": "research",
  "calls": [
   {
@@ -1070,11 +1070,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 13,
+   "chunks": 16,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x421fbc0",
+   "failed_from_block": "0x4221b00",
    "max_calls": 30
   },
   {
@@ -1100,11 +1103,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 10,
+   "chunks": 17,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4269f40",
+   "failed_from_block": "0x4271470",
    "max_calls": 300
   },
   {
@@ -1231,9 +1234,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 6,
+   "chunks": 12,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4386608",
+   "failed_from_block": "0x438c3c8",
    "max_calls": 30
   },
   {
@@ -1873,9 +1876,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x493e000",
+   "failed_from_block": "0x4940710",
    "max_calls": 300
   },
   {
@@ -2167,9 +2170,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x4bd2280",
+   "failed_from_block": "0x4bd3220",
    "max_calls": 30
   },
   {
@@ -2575,9 +2578,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4f89540",
+   "failed_from_block": "0x4f8e360",
    "max_calls": 300
   },
   {
@@ -4201,5 +4204,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 71
+ "incomplete": 69,
+ "busy": 1
 }
