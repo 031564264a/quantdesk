@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "builder-pc",
  "asked": "fb_liq_impermax_poly の借り手の名簿：Polygon の Impermax の生きている 5 池（貸し出し口 10 個）の借りた印。担保の合計のうち今知っている口座は 0〜31%",
- "answered_at": "2026-12-25 01:41:33 JST",
+ "answered_at": "2026-12-25 01:56:59 JST",
  "lane": "research",
  "calls": [
   {
@@ -359,12 +359,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3c14dc0",
-   "max_calls": 300
+   "chunks": 6,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x3c19028",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -389,11 +392,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 8,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x3c600e0",
+   "failed_from_block": "0x3c62fc0",
    "max_calls": 30
   },
   {
@@ -421,9 +427,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 9,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x3cab400",
+   "failed_from_block": "0x3caf280",
    "max_calls": 30
   },
   {
@@ -449,12 +455,33 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x3cf0960",
-   "max_calls": 300
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
+   "result_so_far": [
+    {
+     "address": "0x0887097b64bdd5c23d9d65d28e1124b8f689f3d7",
+     "topics": [
+      "0x33f3048bd4e6af45e53afb722adfd57dbde82da7e93e44db921fb4b8c6a70c4b",
+      "0x000000000000000000000000f117a35038cdcffaaea6f953438e048d9440a9c2",
+      "0x000000000000000000000000225170393fcd06f3295ada2bf33002c8ec94b8e4",
+      "0x000000000000000000000000225170393fcd06f3295ada2bf33002c8ec94b8e4"
+     ],
+     "data": "0x000000000000000000000000000000000000000000000000000000000bebe910000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000037eb5ec000000000000000000000000000000000000000000000000000000000f6a9efc00000000000000000000000000000000000000000000000000000000a9ff2069",
+     "blockNumber": "0x3cf0e67",
+     "transactionHash": "0x33f6a96ecea9d361bb2acb2b16109920a8dfc116ca394ced0a5cdea88b5d2d60",
+     "transactionIndex": "0x83",
+     "blockHash": "0x181b0703e6ffe19d27122ca3a1abda603b9c23fda92d90c9d240458c172ac081",
+     "blockTimestamp": "0x6729a554",
+     "logIndex": "0x308",
+     "removed": false
+    }
+   ],
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x3cf1900",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1637,7 +1664,7 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": "budget_exhausted",
    "result_so_far": [],
    "chunks": 5,
    "chunk_blocks": 4000,
@@ -1697,12 +1724,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4819080",
-   "max_calls": 300
+   "chunks": 3,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x481a020",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1727,9 +1757,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "message": "Historical queries outside the latest 128 blocks require an API key from https://gate.thymelabs.io",
+    "code": -32001
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x4862460",
    "max_calls": 300
@@ -4105,6 +4138,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 96,
- "busy": 1
+ "incomplete": 92
 }

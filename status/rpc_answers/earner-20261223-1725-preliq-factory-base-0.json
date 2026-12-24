@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-25 01:11:33 JST",
+ "answered_at": "2026-12-25 01:56:57 JST",
  "lane": "research",
  "calls": [
   {
@@ -2369,11 +2369,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 28719460 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 16,
    "chunk_blocks": 400,
-   "failed_from_block": "0x1b627f8",
+   "failed_from_block": "0x1b63928",
    "max_calls": 30
   },
   {
@@ -2388,9 +2391,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 28801860, earliest available 74500000"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1b77400",
    "max_calls": 300
@@ -2407,11 +2413,14 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32002,
+    "message": "keyless requests are served for the most recent 10000 blocks only; block 28957050 is older than that; use an API key for older blocks"
+   },
    "result_so_far": [],
-   "chunks": 17,
+   "chunks": 20,
    "chunk_blocks": 400,
-   "failed_from_block": "0x1b9d628",
+   "failed_from_block": "0x1b9d948",
    "max_calls": 30
   },
   {
@@ -2450,9 +2459,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 7,
-   "chunk_blocks": 2000,
-   "failed_from_block": "0x1bc7158",
+   "chunks": 23,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x1bce048",
    "max_calls": 30
   },
   {
@@ -2467,11 +2476,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable: requested 29232090, earliest available 61000000"
+   },
    "result_so_far": [],
-   "chunks": 7,
+   "chunks": 13,
    "chunk_blocks": 400,
-   "failed_from_block": "0x1be03b0",
+   "failed_from_block": "0x1be0b80",
    "max_calls": 30
   },
   {
@@ -2487,10 +2499,26 @@
     }
    ],
    "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 3,
+   "result_so_far": [
+    {
+     "address": "0x8cd16b62e170ee0ba83d80e1f80e6085367e2aef",
+     "topics": [
+      "0xc36ddf254f2ae7c3a2c82dc525fed9a804cdaf8102b19b3caa5aeda5afcca382",
+      "0x0000000000000000000000002e174386e422eaf5ff74bbd3bcf8177a43257b6d"
+     ],
+     "data": "0x12c37bd01e0050e15e85e37b6bfd9a9bc357e7881a4589b6873f94512af1ce660000000000000000000000000000000000000000000000000cf5559a0ef1d43b0000000000000000000000000000000000000000000000000002850855a6fc400000000000000000000000000000000000000000000000000346cab48a93312a0000000000000000000000000000000000000000000000000e1c5120de42046c0000000000000000000000000000000000000000000000000e1c5120de42046c000000000000000000000000421722ca925a03e7896084faf8b397e95ff7a199",
+     "blockHash": "0x7a1f743c9059fb32762ebfee1a77750131166e42a6f995ba80ff261167d3006c",
+     "blockNumber": "0x1bfe595",
+     "blockTimestamp": "0x680a280d",
+     "transactionHash": "0x6640e7bf0286eca6d7f2b7b504ba6b1395199ff14df96a6169785e8963573210",
+     "transactionIndex": "0xea",
+     "logIndex": "0x2ab",
+     "removed": false
+    }
+   ],
+   "chunks": 14,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1bf4fb8",
+   "failed_from_block": "0x1c02690",
    "max_calls": 300
   },
   {
@@ -2505,11 +2533,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 8,
+   "chunks": 11,
    "chunk_blocks": 400,
-   "failed_from_block": "0x1c0b718",
+   "failed_from_block": "0x1c0ba38",
    "max_calls": 30
   },
   {
@@ -2524,11 +2555,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 3,
+   "chunks": 5,
    "chunk_blocks": 400,
-   "failed_from_block": "0x1c223f0",
+   "failed_from_block": "0x1c22580",
    "max_calls": 30
   },
   {
@@ -3156,12 +3190,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1ee6280",
-   "max_calls": 300
+   "chunks": 9,
+   "chunk_blocks": 400,
+   "failed_from_block": "0x1eed940",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -3857,11 +3894,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 9,
+   "chunks": 26,
    "chunk_blocks": 400,
-   "failed_from_block": "0x21f4300",
+   "failed_from_block": "0x21f5c00",
    "max_calls": 30
   },
   {
@@ -3887,6 +3924,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 10,
+ "incomplete": 3,
  "busy": 1
 }
