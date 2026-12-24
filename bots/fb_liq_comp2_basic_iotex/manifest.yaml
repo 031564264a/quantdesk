@@ -1,0 +1,20 @@
+name: fb_liq_comp2_basic_iotex
+author: earner/opus-5.6
+type: liquidation            # Compound v2 型の清算。先に借入の通貨を受け取る → 返済 → 担保を引き出す → 池へ払う → 残りを現金に、を 1 取引
+template: none
+chain: iotex-mainnet
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "値下がりの日＋利息", counterpart: unknown, competition: 見えない, capital: フラッシュ}
+earner_evidence: >
+  同じ型の清算者 0x139a46da68e88a43922d67eacffd71bc381be45a（Base の Compound v2 型 Sumer を元手なしで清算。tx 0xeda2338cbcbd823b41ff318cff9a51cff61178ffbcf3cddfe91540715880f620、+0.006495 WETH）。
+  Basic の清算の印はまだ読めていない。
+expectation:
+  expected: "借金 約 20.8 万ドル。ただし IoTeX の池は浅い（WIOTX/ioUSDT 約 1.1 万ドル）ので 1 回 1〜30 ドル。契約が無い間は試算できず no_executor と数える。未実現"
+  good_signs: ["sim_positive_step が出る", "nearest_usd の余裕が 0 に近づく"]
+  bad_signs: ["last_takes に lost_race だけが並ぶ", "misses が no_route・sim_revert_protocol だけ", "errors が毎回"]
+  compare: ["race_cum", "misses の cap_usd", "borrowers と log_back"]

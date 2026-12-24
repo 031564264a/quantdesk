@@ -1,0 +1,20 @@
+name: fb_liq_comp2_old_aurora
+author: earner/opus-5.6
+type: liquidation            # Compound v2 型の清算。先に借入の通貨を受け取る → 返済 → 担保を引き出す → 池へ払う → 残りを現金に、を 1 取引
+template: none
+chain: aurora
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。単位は依頼（intents）を出すだけで、鍵なし・送信なし
+guarantor: atomic_revert     # 最低利益に届かなければ全部取り消し（共有の実行契約 live/shared/Executor.sol）
+labels: {type: 清算, continuity: "値下がりの日＋利息", counterpart: active, competition: いる（少ない）, capital: フラッシュ}
+earner_evidence: >
+  Aurora の Aurigami・Bastion の清算者。0x83d706df8e21c691a36e24423a9a07d8f2972004（tx 0xc44a70b62e98892c162b03eace61fa62b46c20d73215d9be9ef3e3017209d9a4、ブロック 230300030）、
+  0x06981319e3aa23ce61b391f1177e03ba40cd39ea（tx 0xc3af1c036ddd9cb2ba48ad7786ef2c407b332937ed27f0b48f3b507686059e22、+0.0996 NEAR）。
+expectation:
+  expected: "清算の印は Aurigami 1,774 件・Bastion の 3 部屋 1,613 件（開始から）。いまの借金は小口が中心で 1 回 0.1〜数ドルの見込み。未実現"
+  good_signs: ["sim_positive_step が出る", "nearest_usd の余裕が 0 に近づく"]
+  bad_signs: ["last_takes に lost_race だけが並ぶ", "misses が no_route・sim_revert_protocol だけ", "errors が毎回"]
+  compare: ["race_cum", "misses の cap_usd", "borrowers と log_back"]

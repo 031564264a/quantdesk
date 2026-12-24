@@ -1,0 +1,20 @@
+name: fb_liq_tectonic_l_cro
+author: earner/opus-5.6
+type: liquidation            # 清算（Compound v2 型の Tectonic の別の部屋。flash ＋ 清算 ＋ 換金を 1 取引、利益不足は取り消し）
+template: none
+chain: cro
+runner_unit: true
+interval_sec: 60
+enabled: true
+exploration_only: false
+balance_usd: 0               # 元手なし。鍵なし・送信なし
+guarantor: atomic_revert     # 利益が minProfit 未満・換金不足・清算の失敗はどれも取り消し
+labels: {type: 清算, continuity: "値下がりの日＋利息", counterpart: unknown, competition: 見えない, capital: フラッシュ}
+earner_evidence: >
+  Cronos の Tectonic の本体の部屋の清算者 0x128f15865e4040f0507ecfa7a5c4f582fe573bb8（tx 0xb8e3992c1bef80ed88543bdd0cb25c49b632d7faa08f095739dfc56329400005、+12.921822 USDC）、
+  0x0b4fce53def43152b00034cdc96f8fbb8c1b56fb（tx 0xb917650fc65e1224368dc92da175e55e2730593a84807d6e871efa833c7d6fca、+208.812616 USDC）。この部屋での清算の有無は未確認。
+expectation:
+  expected: "借金 約 2.8 万 ドルの小さな部屋。割れれば 1 回 0.5〜50 ドル。未実現"
+  good_signs: ["機会が出た回に sim_positive_step", "race_log の open_before が長い"]
+  bad_signs: ["hist.last_block が増えない", "race_cum が lost_race ばかり"]
+  compare: ["race_cum", "positive_verified", "hist.n_borrowers"]
