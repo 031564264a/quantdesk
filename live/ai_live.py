@@ -546,6 +546,7 @@ def wait_receipt(chain, h, tries=60):
 NATIVE_CG = {"polygon": "polygon-ecosystem-token", "bsc": "binancecoin", "avalanche": "avalanche-2", "gnosis": "xdai",
              "sonic": "sonic-3", "mantle": "mantle", "celo": "celo", "hyperevm": "hyperliquid", "sei": "sei-network", "kaia-mainnet": "kaia",
              "berachain": "berachain-bera", "flr": "flare-networks", "plume-mainnet": "plume", "okb": "okb", "pls": "pulsechain", "metis": "metis-token", "moonbeam": "moonbeam", "cronos": "crypto-com-chain", "cro": "crypto-com-chain",
+             "arc": "usd-coin",      # 12-24：Arc はガスの通貨が USDC（18 桁で数える）
              "monad": "monad", "fantom": "fantom", "opbnb": "binancecoin", "fraxtal": "frax-share", "frax": "frax-share", "apechain": "apecoin",
              **{c: "ethereum" for c in ("ethereum", "base", "arbitrum", "optimism", "scroll", "ink", "linea", "blast", "mode", "zksync",
                                         "unichain", "soneium", "worldchain", "taiko", "manta", "zora", "lisk", "bob", "swellchain",
@@ -1196,7 +1197,16 @@ T_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef
 T_DEPOSIT = "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"      # WETH9 の Deposit(address indexed dst, uint wad)
 T_WITHDRAWAL = "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"   # WETH9 の Withdrawal(address indexed src, uint wad)
 LLAMA_CHAIN = {"gnosis": "xdai", "zksync": "era", "avalanche": "avax", "hyperevm": "hyperliquid", "kaia-mainnet": "kaia", "cro": "cronos", "flr": "flare", "pls": "pulse", "frax": "fraxtal"}
+# 12-24（オーナー決定「Arc のお金の数え方の提案を送る係に入れますか → はい」、notes/proposals/2026-12-24-arc-cash-counting.md）
+# ガスの通貨が ERC20 でもあるチェーン：チェーン -> (native の動きを写す番地, 同じお金の ERC20)。
+# Arc は USDC（0x3600…、6 桁）がガスの通貨で、USDC の動きは ERC20 経由でも value でも 0xffff…fffe の Transfer（18 桁）に 1 回ずつ写り、
+# ERC20 のときは 0x3600… の Transfer（6 桁）も出る（受領書 0xa6094d43… と、公開ノード・サーバーの中継の eth_simulateV1 で確かめた）。
+# 数え方（_net_usd）：ERC20 の分は数えず、写し（残高で見る方法では native の増減）だけを native 1 本として数える。両方に出たら数えられないので送らない。
+NATIVE_MIRROR = {"arc": ("0xfffffffffffffffffffffffffffffffffffffffe", "0x3600000000000000000000000000000000000000")}
 CASH = {   # チェーン -> {トークン（小文字）: 種類}。usd＝ドル建ての安定通貨、price＝値段を DefiLlama で引く
+    # 12-24 稼ぎ手（earner-fable-pc）：arc＝USDC（6 桁。ガスの通貨と同じお金）。数え方は上の NATIVE_MIRROR。eth_simulateV1 はサーバーの中継で 4 回中 4 回、
+    # eth_createAccessList も通った（status/rpc_answers/earner-fable-20261224-1342-sendcheck-arc.json）。debug_traceCall は使えない。
+    "arc": {"0x3600000000000000000000000000000000000000": "usd"},
     # 12-23（稼ぎ手）：WSEI（18 桁）・USDC（6 桁）・USD₮0（6 桁）。symbol()・decimals() を公開 RPC で確かめた
     "sei": {"0xe30fedd158a2e3b13e9badaeabafc5516e95e8c7": "price", "0xe15fc38f6d8c56af07bbcbe3baf5708a2bf42392": "usd",
             "0x9151434b16b9763660705744891fa906f660ecc5": "usd"},
@@ -1495,6 +1505,14 @@ def cash_delta(chain, to, logs, cash):
 def _net_usd(chain, net, cash):
     """トークンごとの増減 → (よいか, 理由, USD)。CASH に無いトークンが増えていれば「閉じ込めの恐れ」で断る。"""
     usd = 0.0
+    if chain in NATIVE_MIRROR:
+        mirror, erc = NATIVE_MIRROR[chain]
+        net = dict(net)
+        a, b = net.pop(mirror, 0), net.pop(NATIVE_PSEUDO, 0)
+        if a and b:
+            return False, f"{chain}：native の動きが写しと native の両方に出て、数えられない", None
+        net.pop(erc, None)                     # 同じお金の ERC20 の分は数えない（写し・native に 1 回ずつ出ている）
+        net[NATIVE_PSEUDO] = a or b
     for tok, n in net.items():
         if n == 0:
             continue

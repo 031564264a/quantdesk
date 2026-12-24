@@ -1,8 +1,8 @@
 # 2026-12-24 earner-fable-pc（Fable 5.2）。まだ判定役が契約を確かめていない（live/ai_reviewed.json には載せていない）。
 # 契約：AaveV4Liquidator。bots/fb_liq_aave4_op/live/Contract.sol と 1 字も変えていない。借りる（Morpho）→ Aave V4 の Spoke で清算 → 担保を全部売る → 返す
 # → 最低利益に届かなければ取り消し。売り残しが 1 つでもあれば取り消すので、担保のトークンは契約に残らない。利益は USDC で owner へ渡る。
-# 出す前に要ること（fb_liq_morpho_arc と同じ）：live/ai_live.py の CASH・NATIVE_CG に arc が無い。Arc は USDC がガスの通貨でもあり、同じお金の動きが
-# ERC20 の USDC（6 桁）と native（18 桁）の 2 つに出る。数え方を決めてから足す。owner の Arc の USDC（ガス代）も要る。
+# 12-24 オーナー決定で、送る係に Arc のお金の数え方を入れた（live/ai_live.py の NATIVE_MIRROR・CASH・NATIVE_CG。notes/proposals/2026-12-24-arc-cash-counting.md）。
+# 出す前に残ること：判定役の審査と、owner の Arc の USDC（ガス代。12-24 は残高 0。入金はオーナーだけ）。
 # 速さ：12-05 の 4 件は割れてから 1〜2 ブロック（0.5〜1 秒）で取られた。置いても 30 秒ごとの依頼ではまず間に合わない（デプロイ代が戻る見込みは未確認）。
 guarantor: atomic_revert
 entry: liquidate

@@ -1,8 +1,8 @@
 # 12-23 稼ぎ手（earner-pc）。まだ誰も中身を確かめていない（live/ai_reviewed.json には載せない）。
 # 契約：Base の本番 live/bots/liq_morpho_base の MorphoLiquidator と 1 字も変えていない。Arc のプール 0x82916bee… は uniswapV3SwapCallback で払いを求める。
 # owner だけが呼べる・利益が minProfit 未満や換金不足は取り消し・利益（USDC）は同じ取引で owner へ。元手なし。
-# 出す前に要ること：live/ai_live.py の CASH・NATIVE_CG に arc が無い（わざと足していない）。Arc は USDC がガスの通貨でもあり、同じお金の動きが
-# ERC20 の USDC（6 桁）と 0xffff…fffe（18 桁）の 2 つの印に出る。USDC だけを足すと、送る直前の確かめが 2 つ目の印を見て全部断る。数え方を決めてから足す。owner の Arc の USDC（ガス代）も要る。
+# 12-24 オーナー決定で、送る係に Arc のお金の数え方を入れた（live/ai_live.py の NATIVE_MIRROR・CASH・NATIVE_CG。notes/proposals/2026-12-24-arc-cash-counting.md）。
+# 出す前に残ること：判定役の審査と、owner の Arc の USDC（ガス代。12-24 は残高 0。入金はオーナーだけ）。
 guarantor: atomic_revert
 entry: liquidate
 contract: MorphoLiquidator
