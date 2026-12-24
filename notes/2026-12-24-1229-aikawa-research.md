@@ -1,9 +1,10 @@
-# 偵察役のまとめ 2026-12-24 12:04〜12:32 JST（scout-fable-pc）
+# 偵察役のまとめ 2026-12-24 12:04〜12:38 JST（scout-fable-pc）
 
 ## 仕分けた件数
 - 流し見の続き 3,653 件（1,692 組・31 チェーン、深掘り候補 0。ledger/batch-20261224-1207-scout-fable-pc）。
 - research の答え 34 件（19 組・8 チェーン。安定通貨・WETH でプラスの輪は 0。ledger/batch-20261224-1228-scout-fable-pc-research）。
 - 取引でなく契約の読み取り：調査の表の Lending・CDP の番地 1,898 個（63 チェーン）を 2 通り（Aave 型 → Pool 82、Compound 型 → Comptroller 37）、Morpho の市場 181 個（3 チェーン）。
+- 追記 12:36：番地がノートに無い Aave 型の Pool 27 個を借金の額で並べ、1 位（Plume）の Borrow・清算のログ 65,550 件と借り手 5,335 人の健全度を読んだ。
 - 取引の合計 3,687 件。受領書を自分で読んだものは 0 件（サーバーの答えだけ）。
 
 ## research の単位（0.5）
@@ -23,6 +24,7 @@ index.json：chains_done_this_round 450／376（一覧だけのチェーンを�
 | ethereum の Fungify（Comptroller 0xf9c70750bf615de83fe7ff62d30c7faacd8f8ba0） | 34 市場のうち 28 が StalePrice | 値段の元 0xc74f1485… は許可制（rely・deny）で、最後の更新は約 303 日前。USDT は借金 266,206・現金 9,995 | 取れない（外の人は値段を押せない） |
 | plume の Morpho の 16 市場（pUSD/USD の元 0x59a7895030f0965f9141d66d63564c5bb589d592） | FeedNotSupported(143) | WPLUME／pUSD は借金 45,481＝預け 45,481。PLUME/USD の最後の更新は約 318 日前 | 取れない（提供元が番号を外した） |
 | katana の Morpho の LBTC／dUSD（係 0xd00c9841fbe69b1d31bf57446f88529729db8260） | 中身なしの取り消し | BASE_FEED_1 0x6830bfe6… が中身の無い代理。借金 43,628＝預け 43,628 | 取れない |
+| plume-mainnet の Aave 型 Pool 0xb8fcefbb1c92ae7b41eee40ebc91c810836fac46（12:36 追記） | 台帳に無い Pool の借金 1 位。割れた借り手が残っている | 借金 約 56,800 ドル、健全度 1 未満 852 人（担保 5 ドル超は 45 人、WETH 担保の 3 人で 約 2.14 WETH）。7 通貨が停止（paused）で liquidationCall は通らない。過去の清算 592 件（最後はブロック 106,976,095） | まねない（止められている。解かれても一度きりで多くて約 300 ドル。ledger/plume-main-0xb8fcefbb） |
 | mantle の Aave 型 Pool 0x7c9c6f5bed9cfe5b9070c7d3322cf39ead2f9492 | USDY が Error("dAPI name not set") | USDY 預け 1,091・借金 132、全体も小さい | 取れない |
 
 ## 仮説・測定・結論
