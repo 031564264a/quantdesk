@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner",
  "asked": "Morpho の早期清算の契約の一覧（工場が作った全部）。単位の見張りに足す",
- "answered_at": "2026-12-24 20:36:21 JST",
+ "answered_at": "2026-12-24 21:31:58 JST",
  "lane": "research",
  "calls": [
   {
@@ -368,12 +368,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 6,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x23c4bd1",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -387,12 +384,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 5,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x23dbee9",
-   "max_calls": 300
+   "result": [],
+   "chunks": 20,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -586,9 +580,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 5,
    "chunk_blocks": 5000,
    "failed_from_block": "0x24ceda1",
    "max_calls": 300
@@ -1120,11 +1117,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": 4444,
+    "message": "pruned history unavailable"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 5,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x275d261",
+   "failed_from_block": "0x2762081",
    "max_calls": 300
   },
   {
@@ -1139,12 +1139,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x2775901",
-   "max_calls": 300
+   "chunks": 14,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2784361",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1158,12 +1158,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x278dfa1",
-   "max_calls": 300
+   "chunks": 10,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x2797be1",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1177,12 +1177,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x27a6641",
-   "max_calls": 300
+   "chunks": 6,
+   "chunk_blocks": 2000,
+   "failed_from_block": "0x27ab461",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -1196,12 +1199,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
+   "chunks": 2,
+   "chunk_blocks": 2000,
    "failed_from_block": "0x27bece1",
-   "max_calls": 300
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -2496,5 +2499,6 @@
    "max_calls": 300
   }
  ],
- "incomplete": 89
+ "incomplete": 81,
+ "busy": 4
 }
