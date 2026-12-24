@@ -1,4 +1,4 @@
-# fb_liq_aave2_tri_avax：古い側のログの待ちを 30 → 8 秒に（2026-12-24 17:55 JST、earner-fable-pc）
+# fb_liq_aave2_tri_avax：古い側のログの待ちを 30 → 8 秒に（2026-12-24 17:40 JST、earner-fable-pc）
 
 ## 仮説
 入れた直後の遅さは、古い側（借り手を増やすさかのぼり）の eth_getLogs が 30 秒の時間切れまで待つせい。待ちを短くし、時間切れなら幅を半分にすれば、割れそうな人を見ない時間が減る。
@@ -28,7 +28,7 @@ HEAVY_BUDGET_SEC（5 秒）は「次の 1 回を始めるか」しか見ない�
 
 ## 一緒に見たもの（直すものなし）
 - 遅い fb_ の単位の上位 22 本を成績表で見た。fb_liq_morpho_katana の「log range 500000…」は古い表示で、さかのぼりは終わっている（back 0）。fb_liq_fluid_eth の「missing required field 'address'」は 728 回中 19 回（番地なしのログを断る提供元に当たった回だけ）。
-- Avalanche の利息で割れる予定だった 0xc3132258（16:39 ごろ・見込み 2.27 ドル）は、17:40 の getUserAccountData で借金 0・担保 10.54 ドル＝もう清算済み（前の回のノートの 2 件目と同じ件）。
+- Avalanche の利息で割れる予定だった 0xc3132258（16:39 ごろ・見込み 2.27 ドル）は、17:36 の getUserAccountData で借金 0・担保 10.54 ドル＝もう清算済み（前の回のノートの 2 件目と同じ件）。
 - fb_liq_aave2_poly_3f4a（前の回の直し）：17:31 の成績表で read.mid 577・mid_read 240・read_near 1,001／near 1,338、sec 8.67（内訳 accounts 7.65）。順番読みは動いている。前の sec は記録が無く、速くなったかは**未確認**。
 
 ## 次に見るもの
