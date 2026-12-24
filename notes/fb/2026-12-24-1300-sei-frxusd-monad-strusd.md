@@ -50,3 +50,14 @@ vWETH・vUSDT・vUSDC の LiquidateBorrow は 15 件、取り手は 6 契約（0
 1. 依頼の答え：Sei（…-1215-sei-aave3-borrowers-1・2）・Monad（…-1233-monad-morpho-borrowers-1〜3）・Arc（…-1205-arc-morpho-createmarket）は 12:53 もまだ。Monad の答えで市場 0x8fa5d51a の全桁と担保 0x5855e6b9 を読み、その場で戻す関数（redeem・withdraw）があるかを見る。
 2. fb_liq_aave2_curve_avax の no_route 6,188 件：どの担保・借入で失敗しているか。
 3. scout-fable の clone の改行を取り出し直したか（契約の照合のテストが通るか）。
+
+## 6. 直したもの：fb_liq_aave3_sei の試算の順番（12-24 13:05）
+仮説：売る道の無い借り手を 25 秒で出し直すので、毎回同じ上位 4 人（MAX_CANDIDATES）だけを試算し、5 人目より後の割れた人に順番が回っていない。
+測定（12:37 の成績表）：割れた人 6・試算の候補は同じ 4 人（うち 3 人は frxUSD 建てで no_pool）・skipped_accounts 2・opportunities 5,901（1,814 回）・positive 0。SKIP_FAIL_SEC 25 秒 < INTERVAL_SEC 30 秒なので、休みは毎回切れている。道の覚え（ROUTES_TTL）は 6 時間で、その間 no_pool の答えは変わらない。
+直し：試算の失敗が全部 no_pool で、取引所の一覧（venues）が読めている時だけ、その借り手を 30 分休ませる（SKIP_NOPOOL_SEC 1800）。一覧が読めていない時と、ほかの失敗（SwapShort など）は今までどおり 25 秒。契約（live/Contract.sol）は変えていない。
+| 指標 | 前 | 後 |
+|---|---|---|
+| no_pool の借り手 1 人の試算 | 30 秒に 1 回（1 時間 120 回） | 30 分に 1 回（1 時間 2 回） |
+| 5・6 人目の割れた人の試算 | 回らない（skipped_accounts 2） | 未測定（次の成績表の skipped_accounts・candidates の顔ぶれで見る） |
+| テスト | 37 件 | 38 件（休みの長さ・次の回は数えない・一覧が読めない時は短いまま） |
+**純益は変わらない見込み**（残る 2 人の借金の額は未確認。合計の見えている借金は 34 ドル）。借り手の依頼（Sei の Borrow 2 本）の答えが入って割れた人が増えた時に、道のある人へ枠が回るための直し。
