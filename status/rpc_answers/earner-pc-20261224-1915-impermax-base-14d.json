@@ -3,7 +3,7 @@
  "chain": "base",
  "by": "earner-pc",
  "asked": "Base の Impermax・Tarot の大きい 4 池（貸し出し口 8 個）の清算と借り入れを 約 14 日ぶん数える（前の依頼は budget_exhausted と pruned history で読めなかった）。勝者の回数・額と、単位が知らない借り手を拾う",
- "answered_at": "2026-12-24 21:46:57 JST",
+ "answered_at": "2026-12-24 22:41:53 JST",
  "lane": "research",
  "calls": [
   {
@@ -114,8 +114,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0xb72b27daf51d83b238c43f7d7ce6b461a774249b",
      "topics": [
@@ -225,10 +224,8 @@
      "blockTimestampMs": "0x1a26c1e3498"
     }
    ],
-   "chunks": 39,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4271858",
-   "max_calls": 300
+   "chunks": 60,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -254,12 +251,9 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 35,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x42b5e18",
-   "max_calls": 300
+   "result": [],
+   "chunks": 60,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -285,8 +279,7 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [
+   "result": [
     {
      "address": "0xc7703c21f25251588bb7a6f5d8890b09c0bc469a",
      "topics": [
@@ -306,10 +299,8 @@
      "blockTimestampMs": "0x1a271ce0288"
     }
    ],
-   "chunks": 38,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x4302c90",
-   "max_calls": 300
+   "chunks": 60,
+   "chunk_blocks": 5000
   },
   {
    "method": "eth_getLogs",
@@ -337,9 +328,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 18,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x431da40",
+   "failed_from_block": "0x43339d0",
    "max_calls": 300
   },
   {
@@ -490,11 +481,11 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": "TimeoutError: timed out",
    "result_so_far": [],
-   "chunks": 4,
+   "chunks": 13,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x4490bc0",
+   "failed_from_block": "0x449a800",
    "max_calls": 300
   },
   {
@@ -738,13 +729,17 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32005,
+    "message": "no capacity for lane research"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 33,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x46d5ca0",
+   "failed_from_block": "0x46fcda0",
    "max_calls": 300
   }
  ],
- "incomplete": 17
+ "incomplete": 12,
+ "busy": 2
 }
