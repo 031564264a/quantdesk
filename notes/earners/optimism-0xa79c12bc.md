@@ -1,7 +1,7 @@
-# optimism 0xa79c12bcf11133af01b6b20f16f8aafaecdebc93（scout: ds_scout_thin_backrun_optimism、2026-12-25 04:22 JST 更新）
+# optimism 0xa79c12bcf11133af01b6b20f16f8aafaecdebc93（scout: ds_scout_forensics_optimism、2026-12-25 07:08 JST 更新）
 
-- 手口：thin-pool backrun: 同一ブロック内で同じプールに反対方向の Swap を含む tx の送信者のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（selector 0x42a7d6c1,0x43a08d06,0x43a6af81,0x43faec2e）（呼び出し先 0xbed703ac827c05069e88135bbffbc985876c38fd）
-- 直近24時間：4 回、推定利益 0.000232 ドル、平均ガス代 1.5e-05 ドル
-- 速さ勝負：yes
-- 証拠の取引：0x0ccd5ae86f8d756fb582159a08f4e30091c2734516f7d6d4b43cd9f91610ca1c, 0x46a5bf8bee7f1950d222c6e9940e092ee5df71742bd189bae49e0a38abd26883, 0x4bfeb4e8b972555d3e00f688d682d82d835cd8a673d221fffc4d0de14b4a8a6e, 0x6a959d7be36eea08fbb4d9eb7df0a6557bdc904158fc4c20b19a141c1381185f
-- 出典：scout 単位 ds_scout_thin_backrun_optimism の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：Swap tx の送信者トークン正味増減（receipt の Transfer × DefiLlama 実価格）−送付ネイティブ−ガス。selector 0x42d4eb20 → 呼び出し先 0xbed703ac827c05069e88135bbffbc985876c38fd（pool 0x36b34113cd2daef6782558ac1647b70407afaeb3）（呼び出し先 0xbed703ac827c05069e88135bbffbc985876c38fd）
+- 直近24時間：1200 回、推定利益 0.0015 ドル、平均ガス代 1.8e-05 ドル
+- 速さ勝負：unknown
+- 証拠の取引：0x330290894491f1093dec5aca2c11c5223041ae7363db680a99e7b254aa6886ab, 0xabac918fcf1aa3ed912ab3adc668cc1c7c357e11440d7dbf4575e22d18ecd9c6, 0x9c6d8630ec77399904094d707b73e6b933a582d1acf1111c0b519732e743e411, 0xecdd43d4ea7c41663ee43da997942e7c48f7c39fce28a0923ebad98e017b2747
+- 出典：scout 単位 ds_scout_forensics_optimism の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）

@@ -1,7 +1,7 @@
-# ethereum 0x45a490cc2cbe0ba46b642b0f91f465c820ecba0e（scout: ds_scout_dex_swap_ethereum、2026-12-24 12:37 JST 更新）
+# ethereum 0x45a490cc2cbe0ba46b642b0f91f465c820ecba0e（scout: ds_scout_thin_backrun_ethereum、2026-12-25 07:08 JST 更新）
 
-- 手口：multi-hop DEX swap（Swap ログ 平均 3.0 件の tx）。利益＝呼び出し先の契約 のネイティブ残高増分＋ERC20 Transfer 純増×価格−実測ガス（呼び出し先 0x45a490cc2cbe0ba46b642b0f91f465c820ecba0e）
-- 直近24時間：1 回、推定利益 0.109339 ドル、平均ガス代 0.091968 ドル
-- 速さ勝負：unknown
-- 証拠の取引：0x38f88cb9df7f37b69e05768a8e303850ee4e6a59a8a1ff0aaceec2e0a5849b02
-- 出典：scout 単位 ds_scout_dex_swap_ethereum の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 手口：Uniswap V2 系プールで同一ブロック内の逆方向 Swap（2 本目）による thin-pool backrun。本人のトークン正味 × DefiLlama 実価格 − 送付ネイティブ − 実測ガス（呼び出し先 0x45a490cc2cbe0ba46b642b0f91f465c820ecba0e）
+- 直近24時間：5 回、推定利益 65.2682 ドル、平均ガス代 0.031922 ドル
+- 速さ勝負：yes
+- 証拠の取引：0xdab0efd1b22b339eef04f2dd93de8474c6451d8ef7f5a35ce70fa489b25c0baf, 0x5a9cb7a2659ed32a510f4b0b9c5efc1560b1882ce31970c6fc56a6db16d79fc2, 0x71517b912304162e2b753faf01a07689af4250ce766f402360a9d0c91355968e
+- 出典：scout 単位 ds_scout_thin_backrun_ethereum の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
