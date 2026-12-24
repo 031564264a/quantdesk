@@ -1,4 +1,4 @@
-# 偵察役のまとめ 2026-12-24 17:19〜17:55 JST（scout-pc）
+# 偵察役のまとめ 2026-12-24 17:19〜18:12 JST（scout-pc）
 
 ## 仕分けた件数
 - 流し見の続き 3,905 件（1,775 組・33 チェーン）。サーバーの値での仕分け。深掘り候補 0（ledger/batch-20261224-1720-hits）。24 時間の判定で出た bsc 0x2cd9e2da は受領書で両替と分かった。
@@ -15,6 +15,7 @@
 | ethereum Metronome v1 の毎日 0 時（UTC）の移し替え（0x1d917a87・0xf62b10b2・0x5ac17a35 ほか、契約 0x686e5ac5） | 15 日分・毎日 1 回。抜ける額 1 日 約 0.011〜0.0135 ETH の 8〜9 割がブロックの作り手へ。最後の 14 日の手残りは全員で 0.0061 ETH（約 9.5 ドル） | まねない（earners/ethereum-1d917a87） |
 | ethereum 0x8bc95c94（Morpho の新しい借り手）と輪の 0x41ca148c | 53 取引。輪の 48 件の残り 0.006168 ETH（約 16.8 時間） | 部品／まねない（同じブロックの取り合い。ledger/ethereum-0x8bc95c94-0x41ca148c） |
 | NFT の売り場の差（Seaport 1.6、8 チェーン） | ethereum 9,027 取引ほか、同じ取引で買って売る裁定 0 件 | まねる相手なし（ledger/batch-20261224-1732-nft-and-avantis-scout-pc） |
+| 0 時（UTC）の最初のブロックにだけ出る呼び出し（11 チェーン、新しい道具 scout_batch_midnight） | RAIN と Metronome を両方拾えた。新しい相手 0 | まねる相手なし（ledger/batch-20261224-1800-midnight-scout-pc） |
 | base Avantis の注文の実行 | 実行 5 件を流し直し、無関係の番地は 5 件とも断り | 取れない（許可制） |
 
 ## DefiLlama の調査（3b）
