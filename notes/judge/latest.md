@@ -1,63 +1,59 @@
-# 判定 2026-12-25 03:00 JST（Opus・paper 判定役、PC）
+# 判定 2026-12-25 04:46 JST（Opus・paper 判定役、PC）
 
-成績は wiki 02:43 版、差は 01:44 版から（約 1 時間）。research: 1 の単位は判定しない。
+成績は wiki 04:37 版、差は 02:42 版から（約 2 時間）。research: 1 の単位は判定しない。
 
-**載せた 0・直した 0・止めた 0・残りは wait。** 本番に近い単位（fb_*）で、試算のプラスが新しく出たものは 0。新しい送信も 0（合計 11 件のまま）。
+**載せた 2（どちらも共有の実行契約）・直した 1 原因（同じ作りの 5 単位）・止めた 0・残りは wait。** 試算のプラスが新しく出た fb_* は 0。新しい送信も 0。
 
-## 審査（新しい 3 本を読んだ。どれも手順に問題は無い。載せないのは採算の数字が無いため）
-| 単位 | 結果 | 理由 |
+## 載せた
+| 単位 | 採算 | 弱いところ |
 |---|---|---|
-| fb_liq_morpho_xdc | 載せない | 当たれば 1 回 約 500〜1,100 ドルの見込み（作り手の計算、未実現）。ただし唯一の大きい実例の相手は、署名つきの値段を自分で渡して同じ取引で取った。大口の健全度は 1.153（XDC が 約 13% 下がると割れる）で、急がない |
-| fb_liq_hypurrfi_hyperevm | 載せない（答え待ち） | 作り手が読んだ大きい件の勝者は 約 437 gwei、うちの上限は 50 gwei。静かな時期の勝者のガス価格を依頼した |
-| fb_liq_aave2_radiant_base | 載せない | 清算の実例 0 件、借金は全部で 約 3.9 万ドル、23 日動き無し |
+| fb_liq_hypurrfi_hyperevm | 静かな時期 約 10 日の 80 ドル超の 5 件で、勝者の残りはガス後 約 26・3・0（読めず）・5・2.5 ドル＝1 日 約 3.6 ドル。勝者のガスは 6.6〜60.8 gwei で、4 件はうちの上限 50 gwei に入る。デプロイ代 0.01〜0.3 ドル（見込み）。1 割取れて 1 日以内、30 日に収まる線は 約 0.3% | 勝率は未測定。割れてから何ブロック残るかは依頼中。知っている借金は 約 3.7 万 / 162 万ドル |
+| fb_liq_aave3_soneium | 審査済みの fb_liq_aavefork_sake_soneium と同じ契約を使うので、追加のデプロイ代は 0 | 12-05 の大きい 5 件は 1〜4 ブロックしか残らず、30 秒おきでは取れる見込みは低い。残高 0。入金を急ぐ理由は無い |
 
-読み方：morpho_xdc は unit.py を最初から最後まで。hypurrfi は手順・道・試算・依頼の所と、審査済みの fb_liq_aavefork_sake_soneium との差。radiant は hypurrfi との差（設定と Algebra の 2 行だけ）。
+## 審査したが載せない（理由は review_queue.md）
+fb_liq_silo2_avax（清算できる借金 約 2,900 ドル、実例なし）・fb_liq_aave3_metis（大きい 1 件は 約 90 日後、CASH 未登録）・fb_liq_aavefork_dlend_eth（全員割れても 約 90 ドル）・fb_liq_aavefork_kaskad_robinhood（実例 2 件、勝者の残りを依頼）。手順の問題はどれも無い。
+fb_liq_impermax_poly は答えが来て「載せない」で確定：唯一の清算の残りは +0.397 USDC、ガス 1.04 POL。
 
-## fb_liq_euler_multi の取り消しの理由が分かった（前回足した記録で）
-- 前：割れた人の試算が全部取り消しで、手順の誤りか市場のせいか分からなかった。
-- 後（02:43 の成績）：
-  - bsc の 109 ドルの人：貸し手から借りる形の 8 回は、清算・引き出し・売りまで通り、最後の返済で足りない（loan 0:transferFrom reverted）。残りは売り場のプールで取り消し（pool 0・loan 0.4）。
-  - avalanche の 19.8 万ドルの人：担保 0x68088c91… の売り場が無い。
-- 読み：**手順の誤りではなく、担保が借金の分だけ売れない市場。** 直す所は無い。実のある清算は Unichain の 40 日で 1 件だけなので、載せない。
+## 直した：Compound v2 型の 5 単位（P221）
+- 仮説：fb_liq_comp2_segment_bob のエラーは、100 人分の口座を 1 回で読み、BOB の口のガスの上限 1,000 万を超えるため。fb_liq_comp2_small_arb のエラーは、ログの時間切れで幅を縮めないため。
+- 前：segment_bob は 82 回中 50 エラー（04:52 の版では 97 回中 60）、small_arb は 67 回中 21（同 78 回中 28）。
+- 直し：口座は 25 人ずつ、ガス切れなら半分ずつ読み直す。1 人でも読めなければエラーにして「健全」とみなさない。ログは時間切れでも幅を半分、続けて 20 回読めたら倍に戻す。
+- 後：**未測定**（次の回に、エラーの増え方を上の数字と比べる）。
+- segment_bob は直っても、担保 0x811bb0cc… の売り場が無い取り消し（sim_revert_route 46）が残る。live/ は無い。
 
-## 依頼の答え
-- **base-euler-21538a**：担保 0x57ae2feb… は「Credified Credit Token」（CRCLDIT、6 桁）。発行の全部が Euler の金庫の中にある。4 人とも借金の全額（約 0.7 万〜2.0 万 USDC）を今すぐ清算できる状態だが、換金できる売り場が見つからず、USDC の金庫の現金も 0。**取れない機会**なので、fb_liq_euler_base_c64f の機会の数（+8）は良い印ではない。
-- **impermax-poly-liqs2**：12-04〜12-06 の全部の区間が読めて、清算は 1 件だけ（ブロック 0x5df0090、返済 9.97 USDC、清算者 0xa8fcef0f…）。小さい。勝者の残りを依頼した。
+## 新しく見つけた故障（P220、まだ直していない）
+fb_liq_aavefork_superlend_etherlink は、試算が 27 回とも「取り消しにならない」。必ず取り消しになる作りなので、試算が動いていない。Etherlink の口が仮の契約（state override）を無視している疑いで、依頼 judge-20261225-0446-etlk-override で確かめる。この単位の「機会 55・プラス 0」は読まない。
 
 ## 数字の差（気をつけるもの）
-| 単位 | 後（約 1 時間） | 読み |
+| 単位 | 後 | 読み |
 |---|---|---|
-| fb_liq_hypurrfi_hyperevm（新） | 43 回、errors 19、借り手 215 人・借金 5,963 ドル | errors は古いログの読みの時間切れ。5,477 万 → 5,175 万ブロックまで進んでいる。市場全体の借金は 約 162 万ドルなので、まだ大口を知らない。待つ |
-| fb_liq_aave2_radiant_base（新） | 26 回、errors 12、借り手 0 人 | 同じ時間切れ。26 回で 約 20 万ブロック。残り 約 6,000 万なので、作り手の見込み（約 12 時間）より長く、**数日**かかる（計算）。待つ |
-| fb_liq_layerbank_robinhood（新） | 27 回、errors 0、借金 80.3 万ドル、いちばん近い人 1.076 | 動いている。live/ は無い。待つ |
-| fb_liq_morpho_xdc（新） | 4 回、errors 0 | 動いている。待つ |
-| fb_liq_silo1_op | 機会 +316、プラス 0 | 金庫に現金が無い残り。待つ |
-| fb_liq_aave3_sei | 機会 +72、プラス 0 | 1 ドル未満の塵。待つ |
-| fb_liq_moonwell_op | 借り手 480 → 556 人 | 増えている。待つ |
-| ds_bridged_lag_measure | プラス +1（0.90 ドル） | 差を測るだけの単位で、同じ取引の eth_call ではない。数えない |
+| fb_liq_aave2_radiant_base | 117 回、errors 66、借り手 0 | さかのぼりが 約 2 時間で 約 60 万ブロック。残り 約 5,900 万で、このままなら 1 週間以上。300 回で実例も借り手も無ければ止めるか決める |
+| fb_liq_hypurrfi_hyperevm | 126 回、errors 43、借金あり 312 人 | さかのぼりは 5,175 万 → 4,300 万。続いている |
+| fb_liq_aave2_eth | +40 errors / 87 回 | 古いログの時間切れ。機会の読みは動いている。待つ |
+| fb_liq_silo1_op・fb_liq_aave3_sei・fb_liq_euler_multi | 機会 +364・+136・+180、プラス 0 | 前の回と同じ理由（現金の無い金庫・塵・売れない担保） |
+| fb_liq_starlay_astr | 割れた人 90、取り消し 34 | 中の理由は担保の受け取りか売りの失敗（SafeERC20: low-level call failed）。次の回の審査で見る |
+| ds_bridged_lag_measure | プラス +2（1.19 ドル） | 差を測るだけの単位。数えない |
 
 ## 頼みごと
-- meta（Soneium の WETH）：前の回で済み。
-- meta（fb_liq_aave2_loop_poly のガスの上限を下げる）：**やらない。** 単位は止めてある。前の回の数字では、相手が利益の 約 90% を払うので、上限を下げて届いても残りは 1 件 0.5 ドル未満。
-- meta（live/early.py が空の答えで見張りをやめる件）：この回は見ていない。live-ops に任せる。
-- 稼ぎ手（成功した後の間隔 60 → 3 秒）：**今は入れない。** 対象の 6 単位は本番の成功がまだ 0 件で、効き目を測れない。どれかが 1 件成功したら決める。
+- meta（Soneium の WETH）：済み。meta（fb_liq_aave2_loop_poly のガスの上限）：やらない（単位は止めてある）。稼ぎ手（成功後の間隔 60 → 3 秒）：対象の成功がまだ 0 件なので、入れない。meta（live/early.py の空の答え）：見ていない。live-ops に任せる。
 
 ## wait（待っている出来事）
-**12-25 06:51 JST ごろ：fb_liq_impermax_base（時刻を進めた試算 +10.70 ドル、未実現）**、16:14 ごろにもう 1 件（+0.51 ドル）。**12-26 00:00：Midnight の単位。** 12-28 09:00：fb_keeper_curve_fees_eth。12-29 02:27 ごろ：Aave V4 の 1 件。12-31 09:00：vlCVX。2027-01-14：fb_keeper_cooler_eth。ほかの清算と Liquity 型は値下がり。
+**12-25 08:15 JST ごろ：fb_liq_impermax_base（WETH/TKN、借金 2,847 ドル。前の回の見込み 06:51 から遅れた）。12-26 00:00：Midnight の単位。** 12-28 09:00：fb_keeper_curve_fees_eth。12-29 02:27 ごろ：Aave V4 の 1 件。12-31 09:00：vlCVX。2027-01-14：fb_keeper_cooler_eth。2027-03 の終わり：fb_liq_aave3_metis。ほかの清算と Liquity 型は値下がり。
 
 ## オーナーに決めてほしいこと（前の回から変わらない）
 1. **12-26 00:00 まで**：Midnight（Ethereum）の前に、ガスの上限を 2 → 5 gwei にするか、送る番地に 約 0.01 ETH を足すか。notes/proposals/2026-12-25-midnight-gas-tonight.md
-2. 割れる時刻に合わせた Polygon の送信を続けるか。次は 12-25 10:27 ごろ（借金 19 ドル）、17:55 ごろ（112 ドル）。この大きさは止めるのを勧める。何もしなければ続く。
+2. 割れる時刻に合わせた Polygon の送信を続けるか。止めるのを勧める。何もしなければ続く。
 3. vlCVX（12-30 の夜まで）：notes/proposals/2026-12-24-vlcvx-lean-tip.md
 4. fb_liq_impermax_base を、割れる時刻に合わせて送ってよいか：notes/proposals/2026-12-24-impermax-timed.md
 
 ## 次の回の最初に見るもの
-1. 12-25 06:51 の 1 件：依頼が出たか、だれが何ブロック目に取ったか。
-2. 依頼 judge-20261225-0300-hypurrfi-winners（50 gwei 以下の勝者が居れば採算を書く）・judge-20261225-0300-impermax-poly-tx。
-3. fb_liq_hypurrfi_hyperevm・fb_liq_aave2_radiant_base の scan.back と errors。
+1. status/ai_live.json の fb_liq_hypurrfi_hyperevm（置かれたか、deposit_needed か）と、08:15 ごろの impermax。
+2. 依頼 judge-20261225-0446-（hypurrfi-window・etlk-override・kaskad-winner・cash-metis・cash-robinhood）。
+3. segment_bob・small_arb のエラーの増え方。
+4. 未審査の残り（review_queue.md）。
 
 ## 1A に一番近い候補と足りないもの
-fb_liq_impermax_base（12-25 の朝。足りないのは速さ）。
+fb_liq_impermax_base（足りないのは速さ）。
 
 ## テスト
-Linux が要る 3 ファイルを除く全部を 8 組に分けて同時に回した：4,585 件が成功、失敗 0。
+Linux が要る 3 ファイルを除く 377 ファイルを 8 組に分けて回した：4,869 件が成功、失敗 3。3 件はこの回の変更と関係がない：test_min_profit_floor（04:44 に入った 3 単位の書き方）、test_rpc_requests_resume（負荷。単独では通る）、test_fb_liq_aavefork_tbc2_1225 の kinza（anvil の受領書待ち）。main を取り込んだ後に、この 3 件と、変えた単位・送る係・共有の契約・取り込んだ moonwell_split_base のテストを回し直し、338 件が全部成功（全体の回し直しはしていない）。

@@ -131,6 +131,46 @@ def test_step_survives_a_dead_relay(u, monkeypatch):
     assert r["errors"] == 1 and "intents" not in r
 
 
+def test_reads_split_when_the_node_runs_out_of_gas(u, monkeypatch):
+    """1 回のガスの上限に当たったら半分ずつ読み、順番を保って全員分を返す（12-25、segment_bob は 82 回中 50 回これで止まっていた）。"""
+    from eth_abi import decode
+    sizes = []
+
+    def rpc(method, params, timeout=20):
+        part = decode(["bool", "(address,bytes)[]"], bytes.fromhex(params[0]["data"][10:]))[1]
+        if len(part) > 7:
+            raise u.RpcError({"code": -32003, "message": "out of gas: gas required exceeds: 10000000"})
+        sizes.append(len(part))
+        return "0x" + encode(["(bool,bytes)[]"], [[(True, b) for _, b in part]]).hex()
+    monkeypatch.setattr(u, "rpc", rpc)
+    calls = [(A(i + 1), bytes([i])) for i in range(60)]
+    assert u.multi(calls, u.ACC_CHUNK) == [b for _, b in calls] and max(sizes) <= 7
+
+    def dead(*a, **k):
+        raise u.RpcError({"code": -32003, "message": "out of gas"})
+    monkeypatch.setattr(u, "rpc", dead)
+    with pytest.raises(u.RpcError):          # 1 人でも読めない時は、健全とみなさずエラーにする
+        u.multi(calls[:4])
+
+
+def test_log_width_shrinks_on_timeout_and_recovers(u, monkeypatch):
+    st = {"comps": {"c": {"m": {A(1): [A(2), 0]}}}, "users": [], "episodes": [], "first_block": 1, "fwd": 10 ** 12, "back": 10 ** 12}
+    bad = [True]
+
+    def logs(state, frm, to):
+        if bad[0]:
+            raise requests.exceptions.ReadTimeout("Read timed out. (read timeout=30)")
+        return []
+    monkeypatch.setattr(u, "get_logs", logs)
+    go = lambda: u.follow(st, {"fail_kind": {}, "errors": 0}, 10 ** 12)  # noqa: E731
+    go()
+    assert st["chunk"] == u.LOG_CHUNK // 2 and st["back"] == 10 ** 12      # 読めなかった区間は飛ばさない
+    bad[0] = False
+    for _ in range(30):
+        go()
+    assert st["chunk"] == u.LOG_CHUNK
+
+
 # ---------- anvil ----------
 
 def solc_json(path, *extra):

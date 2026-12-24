@@ -81,6 +81,7 @@ MAX_USERS, MAX_TRY, MAX_ROUTES, STEP_BUDGET_SEC = 6, 24, 5, 100
 MARKETS_TTL, ROUTES_TTL, FULL_EVERY_SEC = 6 * 3600, 3 * 3600, 600
 SKIP_DUST_SEC, SKIP_FAIL_SEC, RESEND_SEC = 6 * 3600, 900, 30
 MAX_BORROWERS, MIN_CHUNK, ADDR_PER_CALL = 4000, 50, 10
+ACC_CHUNK, CHUNK_UP_OK = 25, 20                               # 口座の健全度は 1 人が重いので少しずつ。ログの幅は、続けて読めた回数がこれに届いたら倍に戻す
 SQRT_MIN, SQRT_MAX = 4295128740, 1461446703485210103287273052203988822378723970341
 SESSION = requests.Session()
 
@@ -175,13 +176,21 @@ def over():
     return {DRY_ADDR: {"code": RUNTIME}}
 
 
-def multi(calls):
-    """[(番地, bytes)] → [戻り値。取り消しは b""]。Multicall3 の無いチェーンでは、仮の置き場所に置いた実行契約の同じ関数で読む。"""
-    out = []
+def multi(calls, size=0):
+    """[(番地, bytes)] → [戻り値。取り消しは b""]。Multicall3 の無いチェーンでは、仮の置き場所に置いた実行契約の同じ関数で読む。
+    ノードの 1 回のガスの上限（BOB は 1,000 万）を超えたら、半分ずつに分けて読み直す。"""
+    out, size = [], size or CHUNK
     to = MULTICALL3 or DRY_ADDR
-    for k in range(0, len(calls), CHUNK):
-        data = enc("tryAggregate(bool,(address,bytes)[])", False, [(a, bytes(d)) for a, d in calls[k:k + CHUNK]])
-        raw = rpc("eth_call", [{"to": to, "data": "0x" + data.hex()}, "latest"] + ([] if MULTICALL3 else [over()]), 30)
+    for k in range(0, len(calls), size):
+        part = calls[k:k + size]
+        data = enc("tryAggregate(bool,(address,bytes)[])", False, [(a, bytes(d)) for a, d in part])
+        try:
+            raw = rpc("eth_call", [{"to": to, "data": "0x" + data.hex()}, "latest"] + ([] if MULTICALL3 else [over()]), 30)
+        except RpcError as e:
+            if "out of gas" not in str(e).lower() or len(part) < 2:
+                raise
+            out += multi(part, (len(part) + 1) // 2)
+            continue
         out += [bytes(b) if ok else b"" for ok, b in decode(["(bool,bytes)[]"], bytes.fromhex(raw[2:]))[0]]
     return out
 
@@ -493,12 +502,16 @@ def follow(state, res, head):
             except Exception as e:  # noqa: BLE001
                 bad = True
                 fail(res, rpc_kind(e), f"logs_{side}:" + str(e)[:110])
-                if rpc_kind(e) == "rpc_range":
+                state["chunk_ok"] = 0
+                if rpc_kind(e) == "rpc_range" or "timed out" in str(e).lower():      # 時間切れも、幅が広すぎる印
                     state["chunk"] = max(MIN_CHUNK, w // 2)
                 break
             known += sorted(us - set(known))
             fresh += liqs if side == "fwd" else []
             state[side] = to + 1 if side == "fwd" else frm
+            state["chunk_ok"] = state.get("chunk_ok", 0) + 1
+            if state["chunk_ok"] >= CHUNK_UP_OK and w < LOG_CHUNK:
+                state["chunk"], state["chunk_ok"] = min(LOG_CHUNK, w * 2), 0
     if len(known) > MAX_BORROWERS:
         res["borrowers_cut"] = len(known) - MAX_BORROWERS
         del known[:-MAX_BORROWERS]
@@ -527,7 +540,7 @@ def _step(state, res):
     watch = users if full else [u for u in users if u in set(state.get("hot", []))]
     ask = [(c, u) for c in state["comps"] for u in watch]
     short, hot = [], set()
-    for (c, u), b in zip(ask, multi([(c, enc("getAccountLiquidity(address)", u)) for c, u in ask])):
+    for (c, u), b in zip(ask, multi([(c, enc("getAccountLiquidity(address)", u)) for c, u in ask], ACC_CHUNK)):
         if len(b) < 96 or num(b):
             continue
         if num(b, 2):
