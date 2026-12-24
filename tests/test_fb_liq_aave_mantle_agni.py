@@ -103,7 +103,7 @@ def test_gate_and_manifest():
     assert u.EARNER_OWNFUNDS in man and u.EARNERS == (u.EARNER, u.EARNER_OWNFUNDS)      # まねない相手も名前を書いて数える
     # 相手と同じ：プール自身のフラッシュだけ。Morpho・Balancer は置かない（Mantle にあるか確かめられない）
     assert u.SRCS == (2,) and u.MORPHO == u.ZERO and u.VAULT == u.ZERO and u.STEP_BUDGET_SEC < u.INTERVAL_SEC == 60
-    assert u.GAS_FALLBACK == 0 and u.L1_FEE_USD == 0.0          # ガスは見積もりだけを使い、見積もれない回は数えない
+    assert u.GAS_FALLBACK == 0 and u.L1_FEE_USD == 0.001 and u.BID_SHARE == 0.39       # 見積もれない回は数えない。L1 と入札は証拠の 2 件の受領書から
     assert len(u.SEED_USERS) == 3 and u.EVIDENCE_ASSETS[:2] == (u.WNATIVE, u.USDC) and u.MIDS[0] == u.MID_EVIDENCE
     assert u.EVIDENCE_POOLS[:2] == ("0x8fb12e957edbefd0105857fef675d621c8629a71", "0x36f66548cda219c6fc037037cee063b9f28b13ef")
     assert u.EVIDENCE_V2_POOLS == () and all(x == x.lower() for x in u.ALL_EVIDENCE_POOLS + u.SEED_USERS + u.EARNERS)
@@ -218,6 +218,8 @@ class FakeChain:
         self.max_range = None
         self.bad_market = False
         self.no_gas = False
+        self.gas = lambda data: 500_000
+        self.sender = A(0x5E4D)
 
     def one(self, to, data):
         s, arg = data[:4], data[4:]
@@ -267,11 +269,14 @@ class FakeChain:
             base = [_borrow_log(self.head - 500, self.user)]
             return [lg for lg in base + self.logs_extra if lo <= int(lg["blockNumber"], 16) <= hi]
         if method == "eth_estimateGas":
-            assert params[2] == u.dry_override()
+            assert params[2] == u.dry_override() and params[1] == hex(self.head)
             if self.no_gas:
                 raise u.RpcError({"code": -32000, "message": "method not supported"})
-            return hex(500_000)
+            return hex(self.gas(bytes.fromhex(params[0]["data"][2:])))
+        if method == "eth_getTransactionByHash":
+            return {"from": self.sender}
         if method == "eth_call":
+            assert params[1] == hex(self.head)      # 1 回の中の読み取り・試算は、全部が同じブロック番号
             tx = params[0]
             to, data = tx["to"].lower(), bytes.fromhex(tx["data"][2:])
             if to == u.MULTICALL3.lower():
@@ -311,9 +316,10 @@ def test_step_counts_verified_profit_once_and_emits_intent(monkeypatch):
     assert r["errors"] == 0, r
     assert r["reserves"] == 2 and r["unhealthy_accounts"] == 1 and r["borrowers"] == 1 + len(u.SEED_USERS)
     assert r["opportunities"] == 1 and r["sim_positive_step"] == 1 and r["positive"] == 1
-    # 利益 2.5 ドル − ガス（500,000 × 0.01 gwei × 3000 ドル ＝ 0.015）− L1 の分
-    assert r["est_net_usd"] == pytest.approx(2.5 - 0.015 - u.L1_FEE_USD, abs=1e-6)
+    # 利益 2.5 ドル − ガス（500,000 × 0.01 gwei × 3000 ドル ＝ 0.015）− L1 の分。数える額は、相手と同じ割合を優先手数料に払った後
     c = r["candidates"][0]
+    assert c["net_usd"] == pytest.approx(2.5 - 0.015 - u.L1_FEE_USD, abs=1e-6)
+    assert r["est_net_usd"] == c["net_after_bid_usd"] == pytest.approx(2.5 * (1 - u.BID_SHARE) - 0.015 - u.L1_FEE_USD, abs=1e-6)
     assert c["result"] == "sim_ok" and c["gas_src"] == "estimate" and c["debt_usd"] == pytest.approx(90) and c["hf"] == 0.9
     assert r["evidence_assets_listed"] == [a for a in u.EVIDENCE_ASSETS if a in ch.tok] and r["unit_src"] == "oracle"
     assert r["evidence_pools_found"] == [] and r["venue_factories"] == []
@@ -336,14 +342,15 @@ def test_step_counts_verified_profit_once_and_emits_intent(monkeypatch):
     r2 = u.step(st)
     assert r2["sim_positive_step"] == 0 and r2["est_net_usd"] == 0.0 and r2["sim_positive_now"] == 1 and r2["open_episodes"] == 1
     assert len(r2["intents"]) == 1
-    # 他人が清算した（こちらが試算でプラスを見た後のブロック）→ won_race
+    # 他人が清算した（こちらが試算でプラスを見た後のブロック）→ 先に見つけていたが、取ったのはほかの人＝lost_race
     ch.head += 300
     ch.logs_extra = [_liq_log(ch.head - 10, ch.user, u.EARNER)]
     ch.liquidatable = False
     r3 = u.step(st)
-    assert r3["race"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r3["earner_seen"] == 1
-    assert r3["won_examples"][0]["their_tx"] == "0x77" and r3["open_episodes"] == 0
-    assert r3["fail_kind"] == {"no_opportunity": 1} and r3["sim_positive_step"] == 0 and "intents" not in r3
+    assert r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 0, "detected_first": 1, "sim_first": 1} and r3["earner_seen"] == 1
+    assert r3["race_examples"][0]["their_tx"] == "0x77" and r3["race_examples"][0]["out"] == "lost_race" and r3["open_episodes"] == 0
+    assert r3["funnel"] == {"detected": 1, "sim_tried": 2, "sim_ok": 2, "gas_ok": 2, "net_positive": 1}
+    assert r3["fail_kind"] == {"no_opportunity": 1, "race_lost": 1} and r3["sim_positive_step"] == 0 and "intents" not in r3
 
 
 def test_step_reports_revert_reason_and_lost_race(monkeypatch):
@@ -361,7 +368,7 @@ def test_step_reports_revert_reason_and_lost_race(monkeypatch):
     ch.head += 100
     ch.logs_extra = [_liq_log(ch.head - 5, ch.user, A(0x51)), _liq_log(ch.head - 4, A(0xFEED), A(0x51))]
     r3 = u.step(st)
-    assert r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 1} and r3["fail_kind"].get("race_lost") == 1
+    assert r3["race"] == {"won_race": 0, "lost_race": 1, "unknown": 1, "detected_first": 1, "sim_first": 0} and r3["fail_kind"].get("race_lost") == 1
 
 
 def test_gas_makes_it_negative(monkeypatch):
@@ -621,7 +628,7 @@ def test_venues_come_from_the_earners_pools(monkeypatch):
     assert (src, coll, debt, user, amount) == (2, ch.coll, ch.debt, ch.user, 90 * 10 ** 6)
     assert hops == ((u.EVIDENCE_POOLS[0], 0, ch.mid), (u.EVIDENCE_POOLS[1], 0, ch.debt))
     # 利益 2.5 ドル − ガス（500,000 × 0.01 gwei × 0.5 ドル ＝ 0.0000025）。L1 の分は見積もりに含まれる前提
-    assert r["sim_positive_step"] == 1 and r["est_net_usd"] == pytest.approx(2.5 - 0.0000025, abs=1e-6) and r["native_usd"] == 0.5
+    assert r["sim_positive_step"] == 1 and r["est_net_usd"] == pytest.approx(2.5 * (1 - u.BID_SHARE) - 0.0000025 - u.L1_FEE_USD, abs=1e-6) and r["native_usd"] == 0.5
     assert r["candidates"][0]["hops"] == 2
     args = decode(["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"],
                   bytes.fromhex(r["intents"][0]["data"][10:]))
@@ -824,3 +831,287 @@ def test_big_debt_tries_small_amounts_on_every_route_first(monkeypatch):
     best = run(lambda n, v: v * .05 if n == 1 else None)                       # 深い売り場なら全額まで増やす
     assert best["amount"] == 6000 * 10 ** 6
     assert run(lambda n, v: 1, usd=900)["amount"] == 900 * 10 ** 6 and {v for _, v in asked} == {900, 450, 90}
+
+
+# ---------- 12-25：外からの指摘を受けた直し ----------
+
+ARGS = ["uint8", "address", "address", "address", "uint256", "(address,uint8,address)[]", "uint256"]
+ECON = {"usd": lambda v: v / 10 ** 6, "gas_price": 10 ** 9, "native_usd": 1000.0}       # ガス 100 万で 1 ドル
+
+
+def _sims(monkeypatch, profit, gas=lambda src, pool: 100_000):
+    """call と gas_of を差し替える。profit(貸し手, プール番号, 額) → 利益（ドル）か None（取り消し）。"""
+    asked = []
+
+    def call(to, data, frm=None, override=None):
+        src, _, _, _, amount, hops, _ = decode(ARGS, data[4:])
+        n = int(hops[0][0], 16)
+        asked.append((src, n, amount))
+        p = profit(src, n, amount)
+        if p is None:
+            raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0xba0e3cc3"})
+        return encode(["uint256"], [int(p * 10 ** 6)])
+
+    def gas_of(data):
+        src, _, _, _, _, hops, _ = decode(ARGS, data[4:])
+        g = gas(src, int(hops[0][0], 16))
+        return (g, "estimate") if g else (0, "fallback")
+    monkeypatch.setattr(u, "call", call)
+    monkeypatch.setattr(u, "gas_of", gas_of)
+    return asked
+
+
+def _pair(usd=90):
+    return {"coll": A(8), "debt": A(9), "amount": usd * 10 ** 6, "debt_usd": usd}
+
+
+def test_route_is_chosen_by_net_after_gas(monkeypatch):
+    """利益 3 ドル・ガス 2 ドルの道より、利益 2 ドル・ガス 0.1 ドルの道を選ぶ。追い越せない候補のガスは見積もらない。"""
+    r1, r2, r3 = ([[A(n), 0, A(9)]] for n in (1, 2, 3))
+    monkeypatch.setattr(u, "routes_for", lambda *a: [r1, r2, r3])
+    gas = {1: 2_000_000, 2: 100_000, 3: 100_000}
+    seen = []
+    _sims(monkeypatch, lambda s, n, a: {1: 3, 2: 2, 3: 1}[n] * a / 90e6, lambda s, n: (seen.append(n), gas[n])[1])
+    best = u.simulate({}, A(5), _pair(), 0, time.time() + 30, [], ECON)
+    assert best["route"] == r2 and best["net"] == pytest.approx(2 - 0.1 - u.L1_FEE_USD) and seen == [1, 2]
+    assert u.simulate({}, A(5), _pair(), 0, time.time() + 30, [])["route"] == r1          # 前の選び方（ガスを引く前）ならこちら
+    gas[1] = 0                                                                            # 1 番のガスが見積もれなくても、見積もれた 2 番を使う
+    assert u.simulate({}, A(5), _pair(), 0, time.time() + 30, [], ECON)["route"] == r2
+    gas.update({2: 0, 3: 0})
+    assert u.simulate({}, A(5), _pair(), 0, time.time() + 30, [], ECON)["gas_src"] == "fallback"
+
+
+def test_every_lender_is_compared(monkeypatch):
+    """最初の貸し手（Morpho）が通っても打ち切らない：同じ道・同じ額で Balancer も試し、ガス代の後で比べる。"""
+    r1, r2 = ([[A(n), 0, A(9)]] for n in (1, 2))
+    monkeypatch.setattr(u, "routes_for", lambda *a: [r1, r2])
+    monkeypatch.setattr(u, "SRCS", (0, 1))
+    asked = _sims(monkeypatch, lambda s, n, a: n * a / 90e6, lambda s, n: {0: 900_000, 1: 200_000}[s])
+    best = u.simulate({}, A(5), _pair(), 0, time.time() + 30, [], ECON)
+    assert best["src"] == 1 and best["route"] == r2 and best["net"] == pytest.approx(2 - 0.2 - u.L1_FEE_USD)
+    assert len([x for x in asked if x[0] == 1]) == 2          # 2 つ目の貸し手は、良い 2 本だけ
+    asked = _sims(monkeypatch, lambda s, n, a: None if s == 0 else 1)          # 最初の貸し手が全部だめなら、次の貸し手で道を全部試す
+    assert u.simulate({}, A(5), _pair(), 0, time.time() + 30, [], ECON)["src"] == 1 and len([x for x in asked if x[0] == 1]) == 6
+
+
+def test_partial_sizes_stop_after_dust_revert(monkeypatch):
+    """一部の返済が MustNotLeaveDust で断られたら、残りの道は全額だけ試す（証拠の取引：18 回 → 7 回）。"""
+    routes = [[[A(n), 0, A(9)]] for n in range(1, 7)]
+    monkeypatch.setattr(u, "routes_for", lambda *a: routes)
+    assert u.DUST_LEFT == "0xb629b0e4"
+    n = []
+
+    def call(to, data, frm=None, override=None):
+        amount = decode(ARGS, data[4:])[4]
+        n.append(amount)
+        if amount < 90 * 10 ** 6:
+            raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0xb629b0e4"})
+        return encode(["uint256"], [5])
+    monkeypatch.setattr(u, "call", call)
+    assert u.simulate({}, A(5), _pair(), 0, time.time() + 30, [])["profit"] == 5 and len(n) == 7
+
+
+def test_pairs_are_ranked_by_what_can_be_taken():
+    """最大の担保・最大の借入の 1 組だけでなく、有効な組を全部、取れる額の上限の順に並べる。"""
+    px = {A(1): 10 ** 8, A(2): 10 ** 8, A(3): 10 ** 8, A(4): 10 ** 8}
+    pos = [{"asset": A(1), "dec": 6, "coll": 0, "debt": 90 * 10 ** 6}, {"asset": A(2), "dec": 6, "coll": 0, "debt": 40 * 10 ** 6},
+           {"asset": A(3), "dec": 6, "coll": 100 * 10 ** 6, "debt": 0}, {"asset": A(4), "dec": 6, "coll": 95 * 10 ** 6, "debt": 0}]
+    got = u.pick_pairs(pos, px, 10 ** 8, 1.0, {A(3): 0.05, A(4): 0.15})
+    assert [(p["coll"], p["debt"]) for p in got] == [(A(4), A(1)), (A(4), A(2)), (A(3), A(1)), (A(3), A(2))]
+    assert got[0]["max_usd"] == pytest.approx(95 / 1.15 * 0.15)
+
+
+class TwoCollChain(FakeChain):
+    """担保が 2 つ。大きい方（coll）は売れない（SwapShort）、小さい方（coll2）は売れる。"""
+
+    def __init__(self):
+        super().__init__()
+        self.coll2 = u.WETH.lower()
+        self.tok[self.coll2] = (A(0xA5), A(0xB5), 18, 3000 * 10 ** 8)
+
+    def one(self, to, data):
+        if data[:4] == u.S_BALANCE and to.lower() == A(0xA5):
+            return encode(["uint256"], [E18 // 25 if decode(["address"], data[4:])[0].lower() == self.user else 0])
+        return super().one(to, data)
+
+    def rpc(self, method, params, timeout=20):
+        if method == "eth_call" and params[0]["to"].lower() == u.DRY_ADDR.lower():
+            a = decode(ARGS, bytes.fromhex(params[0]["data"][10:]))
+            if a[1] == self.coll:
+                self.sim_calls.append(a)
+                raise u.RpcError({"code": 3, "message": "execution reverted", "data": "0xba0e3cc3"})
+        return super().rpc(method, params, timeout)
+
+
+def test_second_pair_is_tried_when_the_biggest_fails(monkeypatch):
+    ch = TwoCollChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = {"routes": {c + "|" + ch.debt: {"t": time.time(), "r": [[[POOL0, 0, ch.debt]]]} for c in (ch.coll, ch.coll2)}}
+    r = u.step(st)
+    c = r["candidates"][0]
+    assert r["sim_positive_step"] == 1 and c["coll"] == ch.coll2 and c["pairs"] == c["pairs_tried"] == 2
+    assert decode(ARGS, bytes.fromhex(r["intents"][0]["data"][10:]))[1] == ch.coll2
+
+
+def test_failed_read_does_not_reuse_old_health(monkeypatch):
+    """この回に読めなかった人の前の健全度は使わない。機会も「終わった」とみなさず、同じ機会を 2 回数えない。"""
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    assert u.step(st)["sim_positive_step"] == 1
+    one = ch.one
+
+    def broken(to, data):
+        if data[:4] == u.S_ACCOUNT and decode(["address"], data[4:])[0].lower() == ch.user:
+            raise u.RpcError({"code": 3, "message": "execution reverted"})
+        return one(to, data)
+    ch.one, ch.head = broken, ch.head + 1
+    r = u.step(st)
+    assert r["accounts_unread"] == 1 and r["unhealthy_accounts"] == 0 and "intents" not in r and r["open_episodes"] == 1
+    ch.one, ch.head = one, ch.head + 1
+    r = u.step(st)
+    assert r["sim_positive_step"] == 0 and r["est_net_usd"] == 0 and r["sim_positive_now"] == 1      # 数え直さない（前は 2 回目として数えた）
+    ch.liquidatable, ch.head = False, ch.head + 1
+    assert u.step(st)["open_episodes"] == 0                                                           # 読めて健全 → ここで初めて終わり
+
+
+def test_rpc_failure_is_retried_next_round(monkeypatch):
+    """試算の RPC が答えない → 「取れない」と決めず、次の回にすぐやり直す（前は 30 分飛ばした）。"""
+    ch = FakeChain()
+    st, down = _state_with_route(ch), [True]
+
+    def rpc(method, params, timeout=20):
+        if down[0] and method == "eth_call" and params[0]["to"].lower() == u.DRY_ADDR.lower():
+            raise requests.ReadTimeout("timed out")
+        return ch.rpc(method, params, timeout)
+    monkeypatch.setattr(u, "rpc", rpc)
+    r = u.step(st)
+    assert r["candidates"][0]["result"] == "unverified" and st["skip"] == {} and r["sim_positive_step"] == 0
+    down[0] = False
+    ch.head += 1
+    assert u.step(st)["sim_positive_step"] == 1
+
+
+def test_retry_follows_the_reason_and_state_changes():
+    st, now = {}, 1000.0
+    u.hold(st, "a", "rpc_denied", [90, .9], now)
+    assert not u.held_back(st, "a", [90, .9], now)
+    u.hold(st, "a", "sim_revert_swap", [90, .9], now)
+    assert u.held_back(st, "a", [90, .9], now + 29) and not u.held_back(st, "a", [90, .9], now + 30)
+    assert not u.held_back(st, "a", [90, .897], now + 1) and not u.held_back(st, "a", [93, .9], now + 1)      # 健全度・借入が動いた → すぐ
+    for _ in range(12):
+        u.hold(st, "a", "sim_revert_swap", [90, .9], now)
+    assert st["skip"]["a"]["t"] == now + u.RETRY_MAX_SEC
+    u.hold(st, "b", "sim_revert_route", [90, .9], now)                       # 道が無い：値段が動いても直らない。借入が変われば見直す
+    assert u.held_back(st, "b", [90, .5], now + 3600) and not u.held_back(st, "b", [95, .9], now + 1)
+    st["skip"]["c"] = 9e9                                                    # 前の版の記録（時刻だけ）は使わない
+    assert not u.held_back(st, "c", [1, 1], now)
+
+
+def test_big_borrowers_do_not_hold_the_slots_forever(monkeypatch):
+    """1 回に試す人数を超えて割れていても、順番に全員を試す（前は大きい 4 人がプラスのままだと、5 人目から永久に見なかった）。"""
+    ch = FakeChain()
+    users = [A(0xC000 + i) for i in range(u.MAX_CANDIDATES * 2 + 1)]
+    one = ch.one
+
+    def many(to, data):
+        if data[:4] in (u.S_ACCOUNT, u.S_BALANCE):
+            who = decode(["address"], data[4:])[0].lower()
+            data = data[:4] + encode(["address"], [ch.user if who in users else A(1)])
+        return one(to, data)
+    ch.one = many
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = {**_state_with_route(ch), "borrowers": {x: 0 for x in users}}
+    got = set()
+    for _ in range(3):
+        got |= {c["user"] for c in u.step(st)["candidates"]}
+        ch.head += 1
+        time.sleep(0.002)
+    assert got == set(users)
+
+
+def test_won_race_needs_our_own_transaction(monkeypatch):
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = {**_state_with_route(ch), "race_cum": {"won_race": 3, "lost_race": 2, "unknown": 1}}
+    u.step(st)
+    ch.head += 10
+    ch.logs_extra, ch.liquidatable, ch.sender = [_liq_log(ch.head - 5, ch.user, A(0x51))], False, u.OUR_SENDER
+    r = u.step(st)
+    assert r["race"]["won_race"] == 1 and r["race"]["lost_race"] == 0 and "race_lost" not in r["fail_kind"]
+    # 前の版の「won_race 3」は先に見つけただけの数 → 新しい欄へ移し、勝ちには数えない
+    assert r["race_cum"] == {"won_race": 1, "lost_race": 5, "unknown": 1, "detected_first": 4, "sim_first": 4}
+
+
+def test_waits_never_pass_the_step_budget(monkeypatch):
+    """RPC の待ちは、その回の残り時間まで。残りが無ければ呼ばない。step が終われば固定は外れる。"""
+    waits, clock = [], [1000.0]
+
+    class S:
+        def post(self, url, json=None, headers=None, timeout=None):
+            waits.append(timeout)
+            clock[0] += timeout                  # いつも時間切れまで答えない提供元
+            raise requests.ReadTimeout("timed out")
+    monkeypatch.setattr(u, "SESSION", S())
+    monkeypatch.setattr(u.time, "time", lambda: clock[0])
+    r = u.step({})
+    assert r["fail_kind"] == {"rpc_denied": 1} and clock[0] - 1000 <= u.STEP_BUDGET_SEC and u.PIN == {"block": "latest", "until": None}
+    monkeypatch.setitem(u.PIN, "until", clock[0] + 5)
+    assert u.wait_left(20) == 5 and u.wait_left(2) == 2
+    clock[0] += 4.9
+    with pytest.raises(requests.exceptions.Timeout):
+        u.wait_left(20)
+
+
+def test_older_head_is_ignored(monkeypatch):
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = _state_with_route(ch)
+    u.step(st)
+    ch.head -= 3
+    r = u.step(st)
+    assert r["fail_kind"] == {"rpc_lag": 1} and st["head"] == ch.head + 3 and "candidates" not in r
+    ch.head -= 1000                              # 大きく戻った（前の番号の方がおかしい）なら、そこから続ける
+    assert "candidates" in u.step(st)
+
+
+def test_runner_head_saves_a_call(monkeypatch):
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    monkeypatch.setattr(u, "RUNNER_CTX", {"heads": {"mantle": ch.head}, "head_seen": {"mantle": time.time()}}, raising=False)
+    u.step(_state_with_route(ch))
+    assert "eth_blockNumber" not in ch.methods
+    u.RUNNER_CTX["head_seen"]["mantle"] = time.time() - 5
+    assert u.pinned_head() == ch.head and "eth_blockNumber" in ch.methods
+
+
+def test_price_move_and_new_borrow_trigger_a_read(monkeypatch):
+    """値段が動いたら、20 秒の順番を待たずに SWEEP_HF 未満を読む。借りた・返したばかりの人も読む。"""
+    assert not u.price_moved({}, {"x": 100}) and not u.price_moved({"sweep_px": {"x": 100}}, {"x": 101}) and u.price_moved({"sweep_px": {"x": 100}}, {"x": 97})
+    bs = [A(i) for i in range(1, 5)]
+    seen = {bs[0]: (10 ** 10, 14 * 10 ** 17), bs[1]: (10 ** 10, 3 * E18), bs[2]: None, bs[3]: (10 ** 10, 2 * E18)}
+    read = []
+    monkeypatch.setattr(u, "read_accounts", lambda x: (read.append(list(x)), {b: seen[b] for b in x})[1])
+    st = {"borrowers": dict.fromkeys(bs, 0), "acct": dict(seen), "heavy": False, "unit": 10 ** 8, "touched": [bs[3]]}
+    assert u.unhealthy(st, {}, 7) == [] and read == [[bs[3]]] and st["touched"] == [] and st["acct"][bs[3]][2] == 7
+    u.unhealthy(st, {}, 8, True)
+    assert read[-1] == [bs[0]]
+
+
+def test_debt_cover(monkeypatch):
+    st = {"reserves": {A(1): {"s": u.ZERO, "v": A(2), "dec": 6}}, "unit": 10 ** 8, "acct": {A(5): (75 * 10 ** 8, E18), A(6): None}}
+    monkeypatch.setattr(u, "multicall", lambda c: [(True, encode(["uint256"], [100 * 10 ** 6])) for _ in c])
+    assert u.debt_cover(st, {A(1): 10 ** 8}, 1.0, 10 ** 6) == {"market_debt_usd": 100.0, "debt_cover_pct": 75.0}
+    monkeypatch.setattr(u, "multicall", None)                                 # 1 時間は読み直さない
+    assert u.debt_cover(st, {A(1): 10 ** 8}, 1.0, 10 ** 6 + 60)["debt_cover_pct"] == 75.0
+
+
+def test_market_read_failure_is_not_a_bad_config(monkeypatch):
+    ch = FakeChain()
+
+    def rpc(method, params, timeout=20):
+        if method == "eth_call":
+            raise u.RpcError({"code": -32005, "message": "no capacity for lane paper"})
+        return ch.rpc(method, params, timeout)
+    monkeypatch.setattr(u, "rpc", rpc)
+    assert "market_config_bad" not in u.step({})["fail_kind"]

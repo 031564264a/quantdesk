@@ -44,7 +44,7 @@ expectation:
   expected: "清算は 1 日 0〜4 件。まねた相手は数秒後に取るので 60 秒おきでは lost_race になりやすい。遅くても取れた分は 1 日 0.6 ドルほど。先に見える回（won_race）と試算のプラスがあるかを数字で確かめる。"
   good_signs:
     - "reserves が 1 以上、evidence_assets_listed に WMNT と借入の資産、venue_factories が 1 つ以上、evidence_pools_found に相手の 2 プール"
-    - "sim_positive_step が 1 以上、race_cum.won_race が 1 以上"
+    - "sim_positive_step が 1 以上、race_cum.sim_first が 1 以上（着地の勝ちは won_race）"
     - "earner_seen が増える（相手が同じプールで清算している）"
   bad_signs:
     - "fail_kind に market_config_bad（プール・オラクルが読めない。3 回続いたら止める）"
@@ -54,4 +54,5 @@ expectation:
   compare:
     - "positive_verified（sim_positive_step の合計）：0 → 1 以上"
     - "fail_by_kind の内訳（market_config_bad / sim_revert_swap / sim_revert_route / sim_revert_protocol / sim_negative / race_lost / dust_skipped / price_unreliable）"
-    - "race_cum の won_race ÷（won_race＋lost_race）"
+    - "race_cum：detected_first（先に割れを見つけた）・sim_first（先に試算でプラス）・won_race（うちの取引が着地した。12-25 から意味を変えた）・lost_race"
+    - "funnel：detected → sim_tried → sim_ok → gas_ok → net_positive、debt_cover_pct（借入残高の網羅率）"
