@@ -97,7 +97,10 @@ GAS_FALLBACK = 1_200_000  # eth_estimateGas が使えないとき
 MIN_REPAY_USD = 1.0
 # 12-24：借入のログは約 90 日ぶんしか読まないので、それより前に借りたままの人（市場の借金 約 2,636 万ドルのうち 約 318 万ドル）を知らなかった。
 # Comptroller は借りる・返す・報酬を受け取るたびに DistributedBorrowerReward（借り手が indexed）を出すので、1 つの契約だけで全市場の借り手が分かる
-OLD_FLOOR, OLD_CHUNK, OLD_CHUNK_MIN, OLD_CHUNKS = 3_000_000, 10_000, 1_000, 2      # 重い回（30 秒に 1 回）に 2 か所ずつ、新しい方から
+OLD_FLOOR, OLD_CHUNK, OLD_CHUNK_MIN = 3_000_000, 10_000, 1_000
+# 12-24 17:00：重い回ごとに 2 か所・人数の上限なしで入れたら refresh が 29 秒になった（その間は割れた人を見られない）。1 分に 1 か所・60 人までにし、
+# 同じ回の借金の読み直しが OLD_SLOW_SEC を超えたら休む。60 人を超えた所は、次の回に残りを読む
+OLD_EVERY_SEC, OLD_PEOPLE, OLD_SLOW_SEC = 60, 60, 2
 OLD_SEEN = 3000           # 借金が無いと分かった人を覚えておく数（同じ人を何度も読まない）
 BACK_TIMEOUT = 4  # さかのぼりの 1 回の待ち。長く待つと、その間は割れた人を見られない
 HEAVY_BUDGET_SEC = 3  # さかのぼりに使う時間の上限（1 回）。越えたら残りは次の重い回に回す
@@ -619,36 +622,36 @@ def scan(state, head, now, res):
 
 def scan_old(state):
     """90 日より前の側：報酬の配布のログから人を拾い、借金が MIN_DEBT_USD 以上の人だけを借り手に足す。読めない範囲は飛ばさず、次の回にやり直す。"""
-    if state.get("back", 0) > state.get("back_floor", 0):
+    if state.get("back", 0) > state.get("back_floor", 0) or time.time() - state.get("old_t", 0) < OLD_EVERY_SEC:
         return                   # 近い側（借入のログ）が先
+    state["old_t"] = time.time()
     o = state.setdefault("old", {"at": state["back_floor"], "chunk": OLD_CHUNK, "found": 0, "found_usd": 0.0, "seen": [], "err": None})
-    t0 = time.time()
-    for _ in range(OLD_CHUNKS):
-        to = o["at"] - 1
-        frm = max(OLD_FLOOR, to - o["chunk"] + 1)
-        if to < frm or time.time() - t0 > HEAVY_BUDGET_SEC:
-            return
-        try:
-            logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": state["core"], "topics": [[T_DBR]]}], BACK_TIMEOUT) or []
-            who = dict.fromkeys("0x" + lg["topics"][3][-40:].lower() for lg in logs if len(lg.get("topics") or []) > 3)
-            seen = set(o["seen"])
-            ask = [a for a in who if a not in state["borrowers"] and a not in seen]
-            debts = read_debts(state, ask) if ask else {}
-        except Exception as e:  # noqa: BLE001
-            o["err"], o["chunk"] = str(e)[:120], max(OLD_CHUNK_MIN, o["chunk"] // 2)
-            return
-        if len(debts) < len(ask):
-            o["err"] = f"debts {len(debts)}/{len(ask)}"      # 読めなかった人が居る：同じ所をもう一度
-            return
-        for a, v in debts.items():
-            if v >= MIN_DEBT_USD:
-                state["borrowers"][a] = frm
-                state.setdefault("debt", {})[a] = v
-                o["found"] += 1
-                o["found_usd"] = round(o["found_usd"] + v, 2)
-            else:
-                o["seen"].append(a)
-        o["seen"] = o["seen"][-OLD_SEEN:]
+    to = o["at"] - 1
+    frm = max(OLD_FLOOR, to - o["chunk"] + 1)
+    if to < frm:
+        return
+    try:
+        logs = rpc("eth_getLogs", [{"fromBlock": hex(frm), "toBlock": hex(to), "address": state["core"], "topics": [[T_DBR]]}], BACK_TIMEOUT) or []
+        who = dict.fromkeys("0x" + lg["topics"][3][-40:].lower() for lg in logs if len(lg.get("topics") or []) > 3)
+        seen = set(o["seen"])
+        todo = [a for a in who if a not in state["borrowers"] and a not in seen]
+        ask = todo[:OLD_PEOPLE]
+        debts = read_debts(state, ask) if ask else {}
+    except Exception as e:  # noqa: BLE001
+        o["err"], o["chunk"] = str(e)[:120], max(OLD_CHUNK_MIN, o["chunk"] // 2)
+        return
+    for a, v in debts.items():
+        if v >= MIN_DEBT_USD:
+            state["borrowers"][a] = frm
+            state.setdefault("debt", {})[a] = v
+            o["found"] += 1
+            o["found_usd"] = round(o["found_usd"] + v, 2)
+        else:
+            o["seen"].append(a)
+    o["seen"] = o["seen"][-OLD_SEEN:]
+    if len(debts) < len(ask):
+        o["err"] = f"debts {len(debts)}/{len(ask)}"      # 読めなかった人が居る：同じ所をもう一度
+    elif len(todo) == len(ask):
         o["at"], o["err"], o["chunk"] = frm, None, min(OLD_CHUNK, o["chunk"] * 5 // 4)
 
 
@@ -738,8 +741,10 @@ def refresh(state, now, res):
     known = state["borrowers"]
     try:
         if state.get("heavy", True):
+            t = time.time()
             refresh_debts(state)
-            scan_old(state)
+            if time.time() - t < OLD_SLOW_SEC:
+                scan_old(state)
     except Exception as e:  # noqa: BLE001
         fail(res, rpc_kind(e), "debts:" + str(e)[:120])
     debt = state.setdefault("debt", {})
