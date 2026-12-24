@@ -115,6 +115,21 @@ def units():
     return out
 
 
+_TXT = {}
+
+
+def multi_has(u, c, ch):
+    """名前に _multi がある単位は、unit.py にそのチェーンの名前が書いてある時だけ「見ている」と数える
+    （12-25：前は _multi なら全チェーンに当てていて、Comet の Unichain・Mantle など見ていない行が「単位あり」と出た）。"""
+    if "_multi" not in u or u.startswith("live:"):
+        return False
+    if u not in _TXT:
+        f = ROOT / "bots" / u / "unit.py"
+        _TXT[u] = f.read_text(encoding="utf-8", errors="ignore").lower() if f.exists() else ""
+    names = {c, ch.lower(), ch.lower().replace(" ", "")} | LONG.get(c, set())
+    return any(re.search(rf"[\"'/]{re.escape(n)}[\"'/]", _TXT[u]) for n in names)
+
+
 def main():
     if len(sys.argv) > 1:
         P = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
@@ -148,7 +163,7 @@ def main():
                 c = CHAIN.get(ch.lower(), ch.lower().replace(" ", ""))
                 slug = re.sub(r"[^a-z0-9]", "", p["name"].lower().split(" ")[0])
                 fit = [w for w in words if w not in NAMED or w in norm(p["name"])] + [slug]
-                have = [u for u, off in U if any(w in u for w in fit) and re.search(rf"_({'|'.join(sorted({c, ch.lower().replace(' ', '')} | LONG.get(c, set())))})(_|$)|_multi(_|$)", u)]
+                have = [u for u, off in U if any(w in u for w in fit) and re.search(rf"_({'|'.join(sorted({c, ch.lower().replace(' ', '')} | LONG.get(c, set())))})(_|$)", u) or multi_has(u, c, ch)]
                 have.sort(key=lambda u: words[0] not in u)      # 型の名前（aave3 など）が入る単位を先に出す（表は 3 つまで）
                 exact = [u for u in have if slug and slug in u]
                 rows.append((usd, p["name"], ch, c, exact or have, bool(ct.get(f"{ch}-borrowed"))))
