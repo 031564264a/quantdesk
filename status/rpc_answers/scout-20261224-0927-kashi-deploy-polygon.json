@@ -3,7 +3,7 @@
  "chain": "polygon",
  "by": "scout-pc",
  "asked": "Sushi の BentoBox から作られた Kashi の組の一覧（放置された借りを数えるため）",
- "answered_at": "2026-12-24 10:37:17 JST",
+ "answered_at": "2026-12-24 11:05:35 JST",
  "lane": "research",
  "calls": [
   {
@@ -40,11 +40,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 12,
+   "chunks": 26,
    "chunk_blocks": 4000,
-   "failed_from_block": "0xe7d790",
+   "failed_from_block": "0xe8a2b0",
    "max_calls": 30
   },
   {
@@ -81,15 +84,11 @@
      ]
     }
    ],
-   "error": {
-    "code": -32005,
-    "message": "no capacity for lane research"
-   },
-   "result_so_far": [],
-   "chunks": 4,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0xef0768",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0xf0a577",
+   "note": "範囲が広すぎるので 30 回（121000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -103,12 +102,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0xf29d60",
-   "max_calls": 300
+   "chunks": 9,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0xf32230",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -124,9 +126,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0xf68178",
+   "failed_from_block": "0xf6a888",
    "max_calls": 300
   },
   {
@@ -141,9 +143,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0xfa3e80",
    "max_calls": 300
@@ -179,9 +184,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x101dfa0",
    "max_calls": 300
@@ -219,9 +227,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 2,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x10980c0",
+   "failed_from_block": "0x109a7d0",
    "max_calls": 300
   },
   {
@@ -260,9 +268,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 3,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x11121e0",
+   "failed_from_block": "0x1115c78",
    "max_calls": 300
   },
   {
@@ -340,11 +348,31 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 4,
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
+   "result_so_far": [
+    {
+     "address": "0x0319000133d3ada02600f0875d2cf03d442c3367",
+     "topics": [
+      "0xd62166f3c2149208e51788b1401cc356bf5da1fc6c7886a32e18570f57d88b3b",
+      "0x000000000000000000000000b527c5295c4bc348cbb3a2e96b2494fd292075a7",
+      "0x000000000000000000000000878006b26cecfa0abaf46ca786b20aa51c8b28f1"
+     ],
+     "data": "0x00000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000100000000000000000000000000b8cb8a7f4c2885c03e57e973c74827909fdc20320000000000000000000000008f3cf7ad23cd3cadbd9735aff958023239c6a06300000000000000000000000000632cfe43d8f9f8e6cd0d39ffa3d4fa7ec73cfb00000000000000000000000000000000000000000000000000000000000000800000000000000000000000000000000000000000000000000000000000000060000000000000000000000000fc539a559e170f848323e19dfd660075205100850000000000000000000000009896a1ea7a00f5f32ab131ebbee07487b0af31d00000000000000000000000000000000000000000000000000de0b6b3a7640000",
+     "blockNumber": "0x120baa6",
+     "transactionHash": "0xf6d78941754e77a97f3f4d5c9e2bab5bdc775ff2a975e08ea9b701db967ed6dc",
+     "transactionIndex": "0x140",
+     "blockHash": "0xa5a5a080285942cdd2a40bb99c71fcb4f8a74bd7e2515f652a954e90be99d141",
+     "blockTimestamp": "0x613a1f48",
+     "logIndex": "0x1ad",
+     "removed": false
+    }
+   ],
+   "chunks": 13,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x1209300",
+   "failed_from_block": "0x1211000",
    "max_calls": 30
   },
   {
@@ -359,9 +387,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 5,
+   "chunks": 6,
    "chunk_blocks": 4000,
    "failed_from_block": "0x1246b60",
    "max_calls": 30
@@ -378,9 +409,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x1280540",
    "max_calls": 300
@@ -419,9 +453,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 1,
+   "chunks": 2,
    "chunk_blocks": 5000,
    "failed_from_block": "0x12fb9e8",
    "max_calls": 300
@@ -438,12 +475,15 @@
      ]
     }
    ],
-   "error": "TimeoutError: timed out",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 2,
-   "chunk_blocks": 4000,
+   "chunks": 1,
+   "chunk_blocks": 5000,
    "failed_from_block": "0x13376f0",
-   "max_calls": 30
+   "max_calls": 300
   },
   {
    "method": "eth_getLogs",
@@ -457,11 +497,14 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 7,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x1374780",
+   "failed_from_block": "0x137bcb0",
    "max_calls": 300
   },
   {
@@ -476,12 +519,15 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x13b1810",
-   "max_calls": 300
+   "chunks": 7,
+   "chunk_blocks": 4000,
+   "failed_from_block": "0x13b79b8",
+   "max_calls": 30
   },
   {
    "method": "eth_getLogs",
@@ -495,9 +541,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x13ee8a0",
    "max_calls": 300
@@ -514,9 +563,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x142b930",
    "max_calls": 300
@@ -533,9 +585,12 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x14689c0",
    "max_calls": 300
@@ -552,14 +607,16 @@
      ]
     }
    ],
-   "error": "budget_exhausted",
+   "error": {
+    "code": -32602,
+    "message": "Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+   },
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 1,
    "chunk_blocks": 5000,
    "failed_from_block": "0x14a5a50",
    "max_calls": 300
   }
  ],
- "incomplete": 20,
- "busy": 2
+ "incomplete": 6
 }
