@@ -3,7 +3,7 @@
  "chain": "arc",
  "by": "earner-fable-pc",
  "asked": "Arc の Morpho（0x34cd0407、契約ができたのは 1,205,137〜1,214,407 の間）の CreateMarket を、単位 fb_liq_morpho_arc がさかのぼらない範囲（BACK_FLOOR 30,900,000 より前）で全部読む。単位は 8 市場しか知らず、古い市場とその借り手が抜けていないかの突き合わせ（notes/coverage_axes.md の Morpho の行）",
- "answered_at": "2026-12-24 23:51:55 JST",
+ "answered_at": "2026-12-25 00:06:30 JST",
  "lane": "research",
  "calls": [
   {
@@ -1073,12 +1073,11 @@
      "toBlock": "0x1174fe7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 6,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x11315e0",
-   "max_calls": 30
+   "partial_to_block": "0x1148cdf",
+   "note": "範囲が広すぎるので 30 回（119000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1092,12 +1091,11 @@
      "toBlock": "0x11be3c7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 9,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x117ffb0",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x119382f",
+   "note": "範囲が広すぎるので 30 回（125000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1111,12 +1109,11 @@
      "toBlock": "0x12077a7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 13,
+   "result": [],
+   "chunks": 30,
    "chunk_blocks": 4000,
-   "failed_from_block": "0x11cb6b8",
-   "max_calls": 30
+   "partial_to_block": "0x11dc057",
+   "note": "範囲が広すぎるので 30 回（122000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1552,12 +1549,11 @@
      "toBlock": "0x1852ce7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1809908",
-   "max_calls": 300
+   "result": [],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x182891f",
+   "note": "範囲が広すぎるので 30 回（127000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1571,12 +1567,57 @@
      "toBlock": "0x189c0c7"
     }
    ],
-   "error": "budget_exhausted",
-   "result_so_far": [],
-   "chunks": 0,
-   "chunk_blocks": 5000,
-   "failed_from_block": "0x1852ce8",
-   "max_calls": 300
+   "result": [
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac",
+      "0xefccbba5cae67e7550c03a872967998faab0b3d013a095876be2e693c63be272"
+     ],
+     "data": "0x000000000000000000000000bef5f6d51cb62b58e6a8f77868681825c6fe21c1000000000000000000000000360000000000000000000000000000000000000000000000000000000000000053a48de00cc4f7a82c376fb61bef01cf2e565262000000000000000000000000f02615d094fc02fc031c35fe705e175aa4653f200000000000000000000000000000000000000000000000000d1d507e40be8000",
+     "blockHash": "0xd8029cf4c72af6345a99d49aedf2287a975e5ccc3f5cd0ce9bd20aca60613df4",
+     "blockNumber": "0x18533a4",
+     "blockTimestamp": "0x6acc3d88",
+     "transactionHash": "0x6d779c67d300008afb377dd5f235a15c194827694db04cdcf17b7f18cca31943",
+     "transactionIndex": "0x0",
+     "logIndex": "0x0",
+     "removed": false
+    },
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac",
+      "0x7c62fa8a4f25b2b9e4c313929339336fcc8f8ef8bc2cc72d8802794606e74ba5"
+     ],
+     "data": "0x000000000000000000000000f197ffc28c23e0309b5559e7a166f2c6164c80aa0000000000000000000000003600000000000000000000000000000000000000000000000000000000000000ef90a19e9dcf0d515f6f755441a2a13a75d6312a000000000000000000000000f02615d094fc02fc031c35fe705e175aa4653f200000000000000000000000000000000000000000000000000cb2bba6f17b8000",
+     "blockHash": "0x3c172d7027f4454e61a14501d1c2ab2e5741604a7d483fc7f911151ec8850c86",
+     "blockNumber": "0x18533b8",
+     "blockTimestamp": "0x6acc3d92",
+     "transactionHash": "0xe45d0616eb4b8690c051781350223016503087b7d5feb42b5d3a5d43cb2fe430",
+     "transactionIndex": "0x0",
+     "logIndex": "0x0",
+     "removed": false
+    },
+    {
+     "address": "0x34cd04070dd72b14e241112f6d83812df5af7fcd",
+     "topics": [
+      "0xac4b2400f169220b0c0afdde7a0b32e775ba727ea1cb30b35f935cdaab8683ac",
+      "0xda3af290c5c600edf299d6c83c8e056255c80ed773c0369ab4f9d2f0ca29606f"
+     ],
+     "data": "0x000000000000000000000000bef5f6d51cb62b58e6a8f77868681825c6fe21c100000000000000000000000036000000000000000000000000000000000000000000000000000000000000001362febadbec4709a2907a51044715756a75b338000000000000000000000000f02615d094fc02fc031c35fe705e175aa4653f200000000000000000000000000000000000000000000000000d1d507e40be8000",
+     "blockHash": "0x32a0dad7bdf539a993b4650d64e95a380f930ffbade406abc83482ec34ede1f6",
+     "blockNumber": "0x1865854",
+     "blockTimestamp": "0x6accd208",
+     "transactionHash": "0xd888f167f9c240245f62c5b4aa33587052b927eae7823d67b0491c8ecd7d555b",
+     "transactionIndex": "0x1",
+     "logIndex": "0x1",
+     "removed": false
+    }
+   ],
+   "chunks": 30,
+   "chunk_blocks": 4000,
+   "partial_to_block": "0x1871147",
+   "note": "範囲が広すぎるので 30 回（124000 ブロック）で打ち切った。範囲を分けて別の id で出し直す"
   },
   {
    "method": "eth_getLogs",
@@ -1592,9 +1633,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 34,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x189c0c8",
+   "failed_from_block": "0x18c58d8",
    "max_calls": 300
   },
   {
@@ -1611,9 +1652,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 14,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x18e54a8",
+   "failed_from_block": "0x18f6618",
    "max_calls": 300
   },
   {
@@ -1630,9 +1671,9 @@
    ],
    "error": "budget_exhausted",
    "result_so_far": [],
-   "chunks": 0,
+   "chunks": 4,
    "chunk_blocks": 5000,
-   "failed_from_block": "0x192e888",
+   "failed_from_block": "0x19336a8",
    "max_calls": 300
   },
   {
@@ -1902,5 +1943,5 @@
    "max_calls": 300
   }
  ],
- "incomplete": 35
+ "incomplete": 30
 }
