@@ -1,7 +1,7 @@
-# polygon 0x668917bc1ccf8334799d4dd06cb747a0eb96dcfb（scout: ds_scout_dex_swap_polygon、2026-12-23 02:30 JST 更新）
+# polygon 0x668917bc1ccf8334799d4dd06cb747a0eb96dcfb（scout: u_scout_tx_earners、2026-12-25 01:22 JST 更新）
 
-- 手口：Uniswap v3 型のスワップ循環。同一 tx で 2 回以上スワップし、tx 前後の WMATIC/WETH/USDC/USDT 純増（実 Transfer 集計）− 実測ガスがプラスの送信者（アトミック裁定/MEV）（呼び出し先 None）
-- 直近24時間：1 回、推定利益 50.0781 ドル、平均ガス代 0.0215 ドル
+- 手口：selector 0xe21fd0e9（全取引の流し見で検出）（呼び出し先 0x6131b5fae19ea4f9d964eac0408e4408b66337b5）
+- 直近24時間：21 回、推定利益 287.84 ドル、平均ガス代 0.0098 ドル
 - 速さ勝負：unknown
-- 証拠の取引：0x59a60741367bedeceb0353452eec7aded117059be001075f41df1a1ff45b4f41
-- 出典：scout 単位 ds_scout_dex_swap_polygon の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
+- 証拠の取引：0x5103e838b994f1fae31590c2cd657a3b2a01f7252e149c2642ffdb0291ecfc81, 0x2b009f42a712c92de9a918a95e4a107f3bd31b397e216f45dbb39dd53fe6110d, 0x6da0bcea343289c60108374087272836b3863bade06e621e4809bab742ad7a55, 0x31bb6a9836f04d8b2d99143a76b7f3049e0d3a901c89bb1186d15a6c4d1fd4ff, 0x6ab594117dfce1d5126406960ac21ef14e1806106b99bba0068290acb167428f
+- 出典：scout 単位 u_scout_tx_earners の自動記録（判定役が確かめる前の数字。u_earner_verify が receipt で検証し、u_copy_replay が自分から出したらどうなるかを試す）
