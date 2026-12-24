@@ -233,7 +233,7 @@ def test_step_finds_simulates_and_emits_once(monkeypatch):
     st = {}
     r = u.step(st)
     assert r["errors"] == 0, r
-    assert r["reserves"] == 3 and r["borrowers"] == 1 and r["unhealthy_accounts"] == 1 and r["opportunities"] == 1
+    assert r["reserves"] == 3 and r["borrowers"] == 1 + len(u.SEED_USERS) and r["unhealthy_accounts"] == 1 and r["opportunities"] == 1
     assert r["sim_positive_step"] == 1 and r["positive"] == 1
     c = r["candidates"][0]
     assert (c["coll_id"], c["debt_id"], c["result"], c["hf"]) == (1, 0, "sim_ok", 0.98) and c["debt_usd"] == pytest.approx(4000)
@@ -256,6 +256,15 @@ def test_step_finds_simulates_and_emits_once(monkeypatch):
     r3 = u.step(st)
     assert r3["race"] == {"won_race": 1, "lost_race": 0, "unknown": 0} and r3["earner_seen"] == 1 and r3["open_episodes"] == 0
     assert r3["won_examples"][0]["their_tx"] == "0x77" and r3["fail_kind"] == {"no_opportunity": 1}
+
+
+def test_seed_users_are_known_from_the_first_step(monkeypatch):
+    assert len(u.SEED_USERS) == 23 and len(set(u.SEED_USERS)) == 23 and all(len(b) == 42 and b == b.lower() for b in u.SEED_USERS)
+    ch = FakeChain()
+    monkeypatch.setattr(u, "rpc", ch.rpc)
+    st = {}
+    r = u.step(st)
+    assert set(u.SEED_USERS) <= set(st["borrowers"]) and r["borrowers"] == 24 and r["with_debt"] == 1      # 23 人＋ログの 1 人。借金が無い人は数えない
 
 
 def test_lender_short_amounts_are_not_tried(monkeypatch):

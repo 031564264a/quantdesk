@@ -52,6 +52,15 @@ POOL = "0x82916bee18fcef517b26c72d7cb5f13694e1db41"        # cirBTC/USDC 0.01%�
 DEBTS = (USDC,)                  # 利益が残る通貨。換金できるお金だけ（EURC・WETH・cirBTC の借金は試さない）
 ROUTES = {(CIRBTC, USDC): [[[POOL, 0, USDC, 0]]]}          # 相手の道（証拠の取引と同じプール）
 SELLABLE = (USDC, CIRBTC)
+# 12-24 13:37 に借り手と分かっていた 23 人（Borrow のログ 92 件から。全員ではない。残りは scan がさかのぼって覚える）
+SEED_USERS = tuple("""
+    0x04a839119e92a2773f9b6262ba3705dfa258e26d 0x16b983a6071748727015371808cb20315adf4968 0x185cfafca1f2d364c1acb7d568b0f221623d40ed 0x1913e4578c1ce0f5eb0c21f6be08a303f2d6bf53
+    0x19cc79477e462da2b43deefdfff21d464190236a 0x1a2dcf05e1db330a16215b9225311cfc6774b731 0x2a31ac4348c8ea3f2ab8411908d6503e1b1f19ec 0x36ff615e08ef58fef38b0bd011124f5eed81209f
+    0x40534e513df8277870b81e97b5107b3f39de4f15 0x4b7ddce3f1e50b728b98c07165677ebb51621191 0x6dbae42c6b49e0cbc3a17f1fafed6453c4283b7b 0x7f5155487bcad15713e58f581223cb262993cde5
+    0x7fb73fd28af2f41f337c8870b34c6381c6afbe0a 0x805468f9290a3f6e2a7df28d5a0e7350e54d2934 0x938d63238618fd1b489413c5b059beca31cc60aa 0x96984b246a8e1dfd89b0fe7296241acd92fc76a7
+    0x9f3fe1f07d6ec7c1d5d6ee71249cc2ff826d3018 0xca244e53a9626af297a9faf1670bffbb5288d27e 0xd7ad196009fbe5c4210db626719af5439d43e5b9 0xdc8bd0351671197f1988bdae5070c1a90f84c78e
+    0xe95b9c8f7087c70e5db8c74756c1da6708c48e42 0xf0d79bf2a025e2ad1585371df8d845e43ae1dcbe 0xff653908bd39fb1457464a4a060dffb36867503b
+""".split())
 
 GAS_FALLBACK = 800_000       # 見積もれないときのガス（証拠の取引は 711,198）
 L1_FEE_USD = 0.0             # Arc は L1 に載せる分が無い
@@ -308,6 +317,8 @@ def scan(state, head, res):
     known = state.setdefault("borrowers", {})
     tip = max(0, head - LOG_LAG)
     if "fwd" not in state:
+        for b in SEED_USERS:
+            known.setdefault(b, 0)
         state["fwd"] = max(0, tip - FWD_START)
         state["back"] = state["fwd"]
         state["back_floor"] = max(0, tip - BACK_MAX)
