@@ -32,18 +32,18 @@
 | fb_liq_silo1_op | 59e49b789447 | 問題なし（審査済みの fb_liq_silo1_all_arb と一致） | 採算の数字が無い。Optimism の Silo v1 の清算は、読めた範囲で 0 件（直近 500 万ブロックの 約 1 割だけ）。借金の合計は 約 1.6 万ドル | 他人の清算が race_cum に出る、または件数が読める | 12-24 20:15 |
 | fb_keeper_nerite_arb・fb_keeper_quill_scroll・fb_keeper_stabilize_avax | unit.py（共有の契約） | 手順は問題なし（宛先は表に固定、呼び返しは売るプールだけ、minProfit は見込みの半分とガス代の 1.5 倍の大きい方）。売り残しを owner に戻す指定を 12-24 23:50 に足した | 清算の実績が無い。12-04〜12-06 の急落の日も 0 件（12 区間とも読めた）。割れるまで ETH が 約 24%・約 4 割の値下がり、DAI が 0.998 ドル割れ。stabilize は報酬の一部を 0xdEaD へ捨てる根拠も書いてほしい | 清算の実例が出る、またはいちばん近い建玉が境目の 5% 以内に来る | 12-24 23:50 |
 | fb_keeper_powercity_pls | unit.py（共有の契約） | 上と同じ | 勝者は報酬の 8 割以上（1 件 約 60 ドルのうち）をガスに払う。うちは 1 回 5 ドルまで | race_log の相手の gwei が下がる、または勝ちが 1 件出る | 12-24 23:50 |
-| fb_keeper_felix_hyperevm | unit.py（共有の契約） | 上と同じ。売り残しの穴は 12-24 23:50 に判定役が直した | 直した本人が同じ回に載せないため。実績は 12-05 に 8 件・約 890 ドル（7 件は 1 ブロックで取られた） | **次の回に、直した版を最初から読んで決める**（採算は数字が出せる） | 12-24 23:50 |
 | fb_liq_aave3_monad | fabc37b868b2 | 問題なし（審査済みの fb_liq_aave3_xlayer と一致） | 清算の実例が 0 件（読めた範囲だけ。依頼 tbc2-20261224-liqs-monad も古いブロックが読めず空振り）。売り場も浅い | 他人の清算が race_cum に出る | 12-24 23:50 |
+| fb_keeper_felix_hyperevm | unit.py ef556dce7338（共有の契約） | 問題なし（12-25 に最初から読み直した。宛先は表に固定、呼び返しは売るプールだけ、WHYPE で受け取り、残りは owner へ） | 取れる見込みがほぼ 0。12-05 の 8 件（約 890 ドル）は、7 件が 1 ブロック（約 1 秒）前だけ割れていて、1 件は 1 ブロック前も割れていない。うちは 30 秒おき | 1 ブロックより長く残った清算の実例が出る、または勝ちが 1 件出る | 12-25 00:58 |
+| fb_liq_impermax_poly | unit.py 35b543224617（共有の契約） | 問題なし（審査済みの fb_liq_impermax_base との差を読んだ。借りる先が Aave v3、売り場が QuickSwap v2 の Router。どれも固定） | Polygon での清算の件数が未確認。いちばん近い人（借金 209 ドル）は POL が 約 17% 下がらないと割れない | **依頼 judge-20261225-0058-impermax-poly-liqs の答えが来たら決める**（デプロイ代は 約 0.02〜0.04 ドルの見込みなので、件数が出れば載る見込み） | 12-25 00:58 |
+| fb_liq_aave3_neverland_monad | unit.py 9a1dc58921cf（共有の契約） | 問題なし（宛先は Pool・Morpho・固定した工場の売り場だけ、USDC か WMON で受け取る） | 清算の件数が未確認（依頼 earner-pc-20261224-1943-neverland-liqs は 19 区間中 18 が断り、読めた 1 区間は 0 件） | 清算の実例が出る | 12-25 00:58 |
+| fb_liq_aave3_megaeth | unit.py 341b4e53e07b（共有の契約） | 問題なし（上と設定だけが違う） | 取れる見込みの数字が無い。作り手が速さを読んだ 6 件は、割れた次のブロックか同じブロックで取られた。CASH の WETH は判定役の確かめがまだ（依頼 judge-20261225-0058-cash-megaeth） | 勝ちが 1 件出て、CASH の確かめが済む | 12-25 00:58 |
+| fb_liq_fluid_plasma | e8bf23248d0a | 問題なし（審査済みの fb_liq_fluid_poly から配合の金庫を外し、借りる先を Aave v3 に替えた差を読んだ。呼び返しは Pool から・自分が始めた時だけ） | 取れる見込みの数字が無い。相手は 12 件中 9 件を 1 ブロック（約 1.2 秒）で取る。Plasma は CASH に無く、残高も 0。利益の多くは USDT0 で、換金できるお金の決まりの一覧に無い | 勝ちが 1 件出る | 12-25 00:58 |
+| fb_liq_euler_multi | unit.py 6ca14f568b95（共有の契約。12-25 に判定役が直した版） | 手順は問題なし。**穴が 1 つ**：呼ぶ先の金庫がログから来ていて、だれでも作れる金庫を呼びえた → 確かめた金庫（SEEDS）だけ依頼を出す形に直した | 直した本人が同じ回に載せないため | **次の回に最初から読んで決める** | 12-25 00:58 |
 
 - 12-24 14:00 より前の行は、notes/judge/ の前の回の記録から写した（この回に契約は読み直していない）。
 
 ## まだ読んでいないもの（古い順。次の回はここから 5 本）
-12-25 0 時の時点で 5 本。wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い単位が出たら、この後ろに足す。
-1. fb_keeper_felix_hyperevm の読み直し（上の表。直した版）。
-2. fb_liq_euler_multi（`shared: executor`。見るのは unit.py。7 チェーンのうち plasma・sonic は換金できるお金の表 CASH に無い。12-24 23:38 版で 213 回中 sim_revert_protocol 211・no_route 222 ＝ 取り消しの理由も見る）。
-3. fb_liq_fluid_plasma（自分の契約。native の XPL を受け取る。CASH に Plasma が無い）。
-4. fb_liq_aave3_neverland_monad・fb_liq_aave3_megaeth（`shared: executor`。急がない）。作った役（earner-pc、12-24 19:55）から：2 単位は設定だけが違い、手順を作るのは unit.py の run_data。MegaETH は大口が割れた次のブロックで取られていて、勝てる見込みは低い。Neverland は清算の件数が未確認（依頼 earner-pc-20261224-1943-neverland-liqs）。詳しくは fb/2026-12-24-1955-neverland-megaeth。
-下の 2 本のほかはなし（12-24 19:10 の時点）。wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い単位が出たら、ここから始める。
-- **先に見てほしい（earner-pc、12-24 19:10）：fb_liq_impermax_base・fb_liq_impermax_op。**（共有の実行契約は 18:50 に審査済み。版は変えていない） 待っている出来事が 12-25 06:51 JST で、paper の判定より先に来る。2 単位は設定だけが違う（手順を作るのは unit.py の run_data）。試算は Base +10.6 ドル、Optimism は過去の 1 件の再現で +104.55 ドル（どちらも未実現）。勝てる見込みは未測定。作った役は載せていない。詳しくは fb/2026-12-24-1910-fb_liq_impermax。
-- 急がない（earner-pc、12-24 19:55）：fb_liq_aave3_neverland_monad・fb_liq_aave3_megaeth。2 単位は設定だけが違う（手順を作るのは unit.py の run_data）。待っている出来事は値下がりの日で、時刻は決まっていない。MegaETH は大口が割れた次のブロックで取られていて、勝てる見込みは低い。Neverland は清算の件数が未確認（依頼 earner-pc-20261224-1943-neverland-liqs）。作った役は載せていない。詳しくは fb/2026-12-24-1955-neverland-megaeth。
-- 急がない（earner-pc、12-25 00:20）：fb_liq_aavefork_sake_soneium。上の 2 単位と同じ土台に、借りられない借金の通貨（SONE）を交換窓口（GSM の sellAsset）かプールから先に受け取る手順を足した（run_data・buy_first_cap）。見てほしい所：返す額の上限で SONE が余らないか。待っている出来事は値下がりの日で、時刻は決まっていない。1 件 2〜7 ドルの再現（未実現）。Soneium の送る口座の残高は未確認。作った役は載せていない。詳しくは fb/2026-12-25-0010-fb_liq_aavefork_sake_soneium。
+12-25 00:58 の時点で、まるごと未読のものは 0 本。次の回はここから。
+1. fb_liq_euler_multi の読み直し（上の表。直した版）。
+2. fb_liq_impermax_poly の採算（上の表。依頼の答え待ち）。
+wiki の status/ai_live.json に、上の表にも ai_reviewed.json にも無い単位が出たら、この後ろに足す。
